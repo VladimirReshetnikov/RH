@@ -1,5 +1,50 @@
-/.lake/
-__pycache__/
-*.pyc
+# Lean and Lake build artifacts
+.lake/
 *.olean
 *.ilean
+
+# General build output
+[Bb]in/
+[Oo]bj/
+out/
+build/
+dist/
+
+# IDE and user-specific files
+.vs/
+.vscode/
+*.DotSettings.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Python proof-support tooling
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.venv/
+venv/
+
+# Logs and operating-system metadata
+*.log
+.DS_Store
+Thumbs.db
+
+# LaTeX auxiliary files
+*.aux
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.idx
+*.ind
+*.ilg
