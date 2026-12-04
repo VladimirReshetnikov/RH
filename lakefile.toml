@@ -1,0 +1,19 @@
+name = "RH"
+defaultTargets = ["ConciseIPRA", "IPRADerivations", "GRHArticle"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.32.0"
+
+[[lean_lib]]
+name = "ConciseIPRA"
+srcDir = "Logic/PrimitiveRecursiveArithmetic/ConciseIPRA/Lean"
+
+[[lean_lib]]
+name = "IPRADerivations"
+srcDir = "Logic/PrimitiveRecursiveArithmetic/Derivations/Lean"
+
+[[lean_lib]]
+name = "GRHArticle"
+srcDir = "Analysis/GeneralizedRiemannHypothesis/Lean"
