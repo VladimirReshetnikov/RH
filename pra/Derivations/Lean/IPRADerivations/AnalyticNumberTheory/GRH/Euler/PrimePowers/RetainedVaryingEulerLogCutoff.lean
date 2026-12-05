@@ -14,15 +14,15 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Signum (sg_succ)
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb congrGb)
 open ComplexPhase (logSample subst_logSample)
-open GaussianRationalHorner (qmul subst_qmul)
+open GaussianRationalHorner (qmul qzero subst_qmul)
 open GaussianRationalReciprocal (power subst_power)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalFiniteSum (sum termsEqual multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalNaturalScale (natScale natScale_as_product subst_natScale)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
-open RetainedGaussianDirichletHyperbola (cell subst_cell factorBody)
+open RetainedGaussianDirichletHyperbola (cell subst_cell cell_body_at cell_zero_past_dividend)
 open RetainedPrimePowerConvolution (divisorBit subst_divisorBit)
 open StandardGaussianFiniteFolds (naturalPoint)
 open NonprincipalExponentCoefficient (subst_naturalPoint)
@@ -143,7 +143,7 @@ def binomialCell (i j r z : PTm n) : PTm n :=
 
 ipra_subst binomialCell [subst_natScale,subst_readOrder,subst_cell,subst_orderInput,PTm.subst_succ]
 
-private theorem binomial_cell_at (l k x i j r : PTm n) :
+theorem binomial_cell_at (l k x i j r : PTm n) :
     Γ ⊢[PRAAx] binomialCell i j r (cutoffData l k x) ≐
       natScale (gb k r)
         (cell eulerOrderBody dirichletOrderBody (succ i) (succ j) (orderData l r (monus k r) x)) := by
@@ -212,5 +212,14 @@ theorem binomial_cell_sum (q o c l K p a b u v den i j k : PTm n) :
   have weight := (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
     (sum_multiply f M (succ k) Y)
   exact weight.eqTrans (split_masked_row q o c l K p a b u v den m d k (Common.one_le_succ i)).eqSymm
+
+/-- The binomial weight leaves the original zero padding past the
+dividend unchanged. -/
+theorem binomial_cell_zero (i j r z : PTm n) (h : Γ ⊢[PRAAx] le (succ i) j) :
+    Γ ⊢[PRAAx] binomialCell i j r z ≐ qzero := by
+  have cleared := cell_zero_past_dividend eulerOrderBody dirichletOrderBody i j (orderInput r z) h
+  rw [cell_body_at] at cleared
+  exact (natScale_as_product _ _).eqTrans
+    ((qmul_congr (.eqRefl _) cleared).eqTrans (qmul_zero_right _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerLogCutoff

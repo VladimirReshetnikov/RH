@@ -346,7 +346,7 @@ def higherBody : PTm 2 :=
   qmul (fold (field 3 x) (var 0) (quo (field 11 x) (var 0)) (fstT (var 1)))
     (inst2 body (var 0) x)
 
-private theorem higher_body_at (q ordinal c l K p a b tpos tneg den m d k : PTm n) :
+theorem higher_body_at (q ordinal c l K p a b tpos tneg den m d k : PTm n) :
     let x := data q ordinal c l K p a b tpos tneg den m
     Γ ⊢[PRAAx] inst2 higherBody d (pairT k x) ≐
       qmul (fold l d (quo m d) k) (convRow q ordinal c l K p a b tpos tneg den m d) := by
@@ -368,18 +368,10 @@ private theorem higher_body_at (q ordinal c l K p a b tpos tneg den m d k : PTm 
       with [readClock,.eqRefl d,readQuotient,readOrder] using [subst_fold]
   have rowEq := (congrInst2 body (.eqRefl d) (snd_pair (Γ := Γ) k x)).eqTrans
     (body_at q ordinal c l K p a b tpos tneg den m d)
-  have args : (fun i : Fin 2 => Syn.subst ![d, z] (![var 0, sndT (var 1)] i)) = ![d, sndT z] := by
-    funext i
-    fin_cases i
-    · change Syn.subst ![d, z] (var 0) = d
-      simp only [Syn.subst_var,Matrix.cons_val_zero]
-    · change Syn.subst ![d, z] (sndT (var 1)) = sndT z
-      rw [subst_sndT,Syn.subst_var]
-      rfl
-  change Γ ⊢[PRAAx] inst2 higherBody d z ≐
+  change Γ ⊢[PRAAx] Syn.subst ![d,z] higherBody ≐
     qmul (fold l d (quo m d) k) (convRow q ordinal c l K p a b tpos tneg den m d)
-  simp only [higherBody,inst2,GaussianRationalHorner.subst_qmul,subst_fold,subst_field,subst_ap2,
-    subst_fstT,subst_sndT,Syn.subst_subst,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,args]
+  simp only [higherBody,GaussianRationalHorner.subst_qmul,subst_fold,subst_field,subst_ap2,
+    subst_fstT,subst_sndT,subst_inst2,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
   exact qmul_congr logEq rowEq
 
 /-- The finite Dirichlet convolution at internal log order `k`, with
