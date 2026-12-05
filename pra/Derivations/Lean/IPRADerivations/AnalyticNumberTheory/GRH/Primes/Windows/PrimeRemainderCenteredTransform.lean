@@ -36,39 +36,44 @@ open PrimeRemainderTwistOrdinal (table)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The original rational positive rate (a^{-3}). -/
-def rate (a : PTm n) : PTm n := radiusPoint one (pw a (num 3))
+/-- The positive rational sample node (g/a³) of the original cubic mesh. -/
+def rateAt (a g : PTm n) : PTm n := radiusPoint g (pw a (num 3))
+
+/-- The first original cubic-mesh node. -/
+def rate (a : PTm n) : PTm n := rateAt a one
 
 /-- The shifted quotient which uses the regularized mean at (1+t)
 and its original normalized point-one center. -/
 def transform (g c t : PTm n) : PTm n :=
   quotient (qsub (quotient g (qadd qone t)) c) t
 
+ipra_subst rateAt
 ipra_subst rate
 ipra_subst transform
 
-private theorem rate_lower (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
-    Γ ⊢[PRAAx] lower (rate a) one (pw a (num 3)) := by
+private theorem rate_lower (a g : PTm n) (ha : Γ ⊢[PRAAx] le one a)
+    (hg : Γ ⊢[PRAAx] le one g) : Γ ⊢[PRAAx] lower (rateAt a g) one (pw a (num 3)) := by
   let A := pw a (num 3)
   have hA : Γ ⊢[PRAAx] le one A := pw_one_le ha (num 3)
-  have e : Γ ⊢[PRAAx] normSq (radiusNumerator one) ≐ one :=
-    (radius_numerator_norm one).eqTrans (one_mul one)
-  exact lower_from_representation (rate a) (radiusNumerator one) A one A hA hA
-    (radius_represents one A hA) (le_congr (by ipra_ring)
-      ((by ipra_ring : Γ ⊢[PRAAx] A*A ≐ (A*A)*one).eqTrans
-        (congrMul (.eqRefl (A*A)) e.eqSymm)) (le_refl (A*A)))
+  have norm : Γ ⊢[PRAAx] le one (normSq (radiusNumerator g)) :=
+    le_congr (one_mul one) (radius_numerator_norm g).eqSymm
+      (AnalyticNumberTheory.PhiLower.le_mul_mono hg hg)
+  exact lower_from_representation (rateAt a g) (radiusNumerator g) A one A hA hA
+    (radius_represents g A hA)
+    (le_congr (by ipra_ring) (.eqRefl _)
+      (AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl (A*A)) norm))
 
-private theorem unit_shift_lower (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
-    Γ ⊢[PRAAx] lower (qadd qone (rate a)) one one := by
+private theorem unit_shift_lower (a g : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
+    Γ ⊢[PRAAx] lower (qadd qone (rateAt a g)) one one := by
   let A := pw a (num 3)
-  let N := A+one
+  let N := A+g
   have hA : Γ ⊢[PRAAx] le one A := pw_one_le ha (num 3)
   have scale : Γ ⊢[PRAAx] radiusPoint A A ≐ qone :=
     (GaussianDominantPairAlgebra.radius_congr (one_mul A).eqSymm (one_mul A).eqSymm).eqTrans
       ((radius_rescale one one A (le_refl one) hA).eqTrans GaussianDominantPairAlgebra.radius_one)
-  have shift : Γ ⊢[PRAAx] qadd qone (rate a) ≐ radiusPoint N A :=
-    (qadd_congr scale.eqSymm (.eqRefl _)).eqTrans (radius_add_same A one A hA)
-  have hAN : Γ ⊢[PRAAx] le A N := le_of_eq_add (d := one) (.eqRefl _)
+  have shift : Γ ⊢[PRAAx] qadd qone (rateAt a g) ≐ radiusPoint N A :=
+    (qadd_congr scale.eqSymm (.eqRefl _)).eqTrans (radius_add_same A g A hA)
+  have hAN : Γ ⊢[PRAAx] le A N := le_of_eq_add (d := g) (.eqRefl _)
   have sq : Γ ⊢[PRAAx] le (A*A) (N*N) :=
     LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono hAN hAN
   have near := lower_from_representation (radiusPoint N A) (radiusNumerator N) A one one
@@ -78,26 +83,34 @@ private theorem unit_shift_lower (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
         (by ipra_ring : Γ ⊢[PRAAx] normSq (radiusNumerator N) ≐ one*one*normSq (radiusNumerator N))) sq)
   exact lower_congr shift.eqSymm (.eqRefl _) (.eqRefl _) near
 
-/-- At the original cubic rate, errors in the two independent observations
-are amplified by at most the exact inverse rate. -/
-theorem distance_at_rate {a g g' c c' E F K : PTm n}
-    (ha : Γ ⊢[PRAAx] le one a) (hK : Γ ⊢[PRAAx] le one K)
+/-- At any positive node of the original cubic mesh, errors in the two independent observations
+are amplified by at most the common denominator (a³). -/
+theorem distance_at_positive_node {a j g g' c c' E F K : PTm n}
+    (ha : Γ ⊢[PRAAx] le one a) (hj : Γ ⊢[PRAAx] le one j) (hK : Γ ⊢[PRAAx] le one K)
     (hg : Γ ⊢[PRAAx] distanceBounded g g' E K)
     (hc : Γ ⊢[PRAAx] distanceBounded c c' F K) :
-    Γ ⊢[PRAAx] distanceBounded (transform g c (rate a)) (transform g' c' (rate a))
+    Γ ⊢[PRAAx] distanceBounded (transform g c (rateAt a j)) (transform g' c' (rateAt a j))
       (pw a (num 3)*(E+F)) K := by
-  let t := rate a
+  let t := rateAt a j
   let u := qadd qone t
-  have hi := inverse_bound u one one (le_refl one) (le_refl one) (unit_shift_lower a ha)
+  have hi := inverse_bound u one one (le_refl one) (le_refl one) (unit_shift_lower a j ha)
   have step := distance_mul_left_one hK hi hg
   have means : Γ ⊢[PRAAx] distanceBounded (quotient g u) (quotient g' u) E K :=
     distance_congr (qmul_commutative (reciprocal u) g) (qmul_commutative (reciprocal u) g')
       (one_mul E) (.eqRefl K) step
   have difference := difference_distance (quotient g u) (quotient g' u) c c' E F K hK means hc
   have hA := pw_one_le ha (num 3)
-  have bound := distance_mul_left_one hK (inverse_bound t one _ (le_refl one) hA (rate_lower a ha)) difference
+  have bound := distance_mul_left_one hK (inverse_bound t one _ (le_refl one) hA (rate_lower a j ha hj)) difference
   exact distance_congr (qmul_commutative (reciprocal t) (qsub (quotient g u) c))
     (qmul_commutative (reciprocal t) (qsub (quotient g' u) c')) (.eqRefl _) (.eqRefl _) bound
+
+theorem distance_at_rate {a g g' c c' E F K : PTm n}
+    (ha : Γ ⊢[PRAAx] le one a) (hK : Γ ⊢[PRAAx] le one K)
+    (hg : Γ ⊢[PRAAx] distanceBounded g g' E K)
+    (hc : Γ ⊢[PRAAx] distanceBounded c c' F K) :
+    Γ ⊢[PRAAx] distanceBounded (transform g c (rate a)) (transform g' c' (rate a))
+      (pw a (num 3)*(E+F)) K :=
+  distance_at_positive_node ha (le_refl one) hK hg hc
 
 /-- Pay the full inverse-rate loss from inserting a later center name. -/
 def centerPrecision (r a : PTm n) : PTm n :=
