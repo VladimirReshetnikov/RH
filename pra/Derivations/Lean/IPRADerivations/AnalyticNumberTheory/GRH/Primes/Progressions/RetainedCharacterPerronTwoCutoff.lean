@@ -32,7 +32,8 @@ open GeneratedExponentTables (count)
 open PrimePowerCutoffTable (retainedCount)
 open ComparatorHarmonicProgressions (harmonicWeight harmonicUnit)
 open RetainedCharacterPerronAggregate (nonprincipalAverageSum principalRow rowBudget average_sum_against_progression
-  nonprincipalReportObservation principalRowError reportOrdinalsAccepted certified_report_literal_average)
+  nonprincipalReportObservation principalRowError principalRetainedRowError reportOrdinalsAccepted
+  certified_report_literal_average certified_report_literal_average_retained)
 open RetainedComparatorHarmonicCutoff (rowErrorDenominator row_error_denominator_positive)
 open RetainedCharacterColumnCancellation (columnPrecision)
 open RetainedPrimePowerEulerName (clock charClock)
@@ -252,23 +253,75 @@ theorem harmonic_gap_of_centered_pair_at_observations (s₁ s₂ y h₁ h₂ q D
     (Common.one_le_succ _) (factorial_positive L) pos
     (two_cutoff_distance_at_observations s₁ s₂ y h₁ h₂ q D r A B hq hy hh₁ hh₂ hD hB hc₁ hc₂ center) pay
 
-/-- The certified literal radius at either cutoff, with the common
-factorial horizon fixed at twice the smaller cutoff. -/
-def literalReportRadius (N y q D : PTm n) : PTm n × PTm n :=
+private def literalReportRadiusOf (principalError : PTm n → PTm n → PTm n → PTm n → PTm n → PTm n)
+    (N y q D : PTm n) : PTm n × PTm n :=
   let h := reportHT y
   let L := reportLT N
   let p := sampleClock q (reportJT q y) L
   let X := two*N
   let E := rowErrorDenominator p X D
   let R := (num 5637*count q+num 5638)*(succ (isqrt y)*(L*L))
-  (principalRowError p y h X D+R*E, E)
+  (principalError p y h X D+R*E, E)
+
+/-- The certified literal radius at either cutoff, with the common
+factorial horizon fixed at twice the smaller cutoff. -/
+def literalReportRadius (N y q D : PTm n) : PTm n × PTm n :=
+  literalReportRadiusOf principalRowError N y q D
+
+/-- The literal radius when only retained prime powers pay the row error. -/
+def literalRetainedReportRadius (N y q D : PTm n) : PTm n × PTm n :=
+  literalReportRadiusOf principalRetainedRowError N y q D
+
+private def literalReportPairRadiusOf (N : PTm n) (low high : PTm n × PTm n) : PTm n × PTm n :=
+  (low.2*(two*high.1+reportHT N*high.2)+num 4*low.1*high.2, two*high.2*low.2)
 
 /-- The radius for the doubled-cutoff comparison, including the difference
 between the two actual smoothing widths. -/
 def literalReportPairRadius (N q D : PTm n) : PTm n × PTm n :=
-  let low := literalReportRadius N N q D
-  let high := literalReportRadius N (two*N) q D
-  (low.2*(two*high.1+reportHT N*high.2)+num 4*low.1*high.2, two*high.2*low.2)
+  literalReportPairRadiusOf N (literalReportRadius N N q D) (literalReportRadius N (two*N) q D)
+
+/-- The doubled-cutoff radius with the retained prime-power counts at both cutoffs. -/
+def literalRetainedReportPairRadius (N q D : PTm n) : PTm n × PTm n :=
+  literalReportPairRadiusOf N
+    (literalRetainedReportRadius N N q D) (literalRetainedReportRadius N (two*N) q D)
+
+private theorem literal_report_pair_of_reports (v₁ v₂ N q D : PTm n)
+    (principalError : PTm n → PTm n → PTm n → PTm n → PTm n → PTm n)
+    (hN : Γ ⊢[PRAAx] le (num 100) N) (hD : Γ ⊢[PRAAx] le one D)
+    (endpoint : ∀ (v y : PTm n), (Γ ⊢[PRAAx] le N y) → (Γ ⊢[PRAAx] le y (two*N)) →
+      (Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y))) →
+      (Γ ⊢[PRAAx] leftCertificateBit q N y ≐ one) → (Γ ⊢[PRAAx] reportOrdinalsAccepted N y q) →
+      let s := nonprincipalReportObservation v q y (succ (reportJT q y))
+      let R := literalReportRadiusOf principalError N y q D
+      Γ ⊢[PRAAx] distanceBounded (perronValue s y (reportHT y) q (two*N) D)
+        (center y (reportHT y)) R.1 R.2)
+    (hv₁ : Γ ⊢[PRAAx] le v₁ (majorantBits q (reportJT q N)))
+    (hv₂ : Γ ⊢[PRAAx] le v₂ (majorantBits q (reportJT q (two*N))))
+    (hleft₁ : Γ ⊢[PRAAx] leftCertificateBit q N N ≐ one)
+    (hleft₂ : Γ ⊢[PRAAx] leftCertificateBit q N (two*N) ≐ one)
+    (hord₁ : Γ ⊢[PRAAx] reportOrdinalsAccepted N N q)
+    (hord₂ : Γ ⊢[PRAAx] reportOrdinalsAccepted N (two*N) q) :
+    let X := two*N
+    let s₁ := nonprincipalReportObservation v₁ q N (succ (reportJT q N))
+    let s₂ := nonprincipalReportObservation v₂ q X (succ (reportJT q X))
+    let low := perronValue s₁ N (reportHT N) q X D
+    let high := perronValue s₂ X (reportHT X) q X D
+    let R := literalReportPairRadiusOf N
+      (literalReportRadiusOf principalError N N q D) (literalReportRadiusOf principalError N X q D)
+    Γ ⊢[PRAAx] le one R.2 ⋏ distanceBounded high (qadd low low) R.1 R.2 := by
+  intro X s₁ s₂ low high R
+  let B₁ := literalReportRadiusOf principalError N N q D
+  let B₂ := literalReportRadiusOf principalError N X q D
+  have hNX : Γ ⊢[PRAAx] le N X := cutoff_range N
+  have hX : Γ ⊢[PRAAx] le one X := le_trans (le_trans (Common.one_le_succ (num 99)) hN) hNX
+  have hB₁ : Γ ⊢[PRAAx] le one B₁.2 := row_error_denominator_positive
+    (sampleClock q (reportJT q N) (reportLT N)) X D hX hD
+  have hB₂ : Γ ⊢[PRAAx] le one B₂.2 := row_error_denominator_positive
+    (sampleClock q (reportJT q X) (reportLT N)) X D hX hD
+  exact .andI (positive_product _ _ (positive_product _ _ Common.one_le_two hB₂) hB₁)
+    (actual_report_values_at_double low high N B₁.1 B₁.2 B₂.1 B₂.2 hN hB₁ hB₂
+      (endpoint v₁ N (le_refl N) hNX hv₁ hleft₁ hord₁)
+      (endpoint v₂ X hNX (le_refl X) hv₂ hleft₂ hord₂))
 
 /-- The literal Perron values from two accepted reports are close to
 doubling at the shared factorial mesh. Each report uses its own observation
@@ -289,25 +342,38 @@ theorem certified_literal_report_pair (v₁ v₂ N q D : PTm n)
     let high := perronValue s₂ X (reportHT X) q X D
     let R := literalReportPairRadius N q D
     Γ ⊢[PRAAx] le one R.2 ⋏ distanceBounded high (qadd low low) R.1 R.2 := by
-  intro X s₁ s₂ low high R
-  let J₁ := reportJT q N
-  let J₂ := reportJT q X
-  let L := reportLT N
-  let B₁ := literalReportRadius N N q D
-  let B₂ := literalReportRadius N X q D
-  have hNX : Γ ⊢[PRAAx] le N X := cutoff_range N
-  have hX : Γ ⊢[PRAAx] le one X := le_trans (le_trans (Common.one_le_succ (num 99)) hN) hNX
-  have allowed (J : PTm n) : Γ ⊢[PRAAx] le (succ J) (J+num 8) :=
-    le_of_eq_add (d := num 7) (by ipra_ring)
-  have hB₁ : Γ ⊢[PRAAx] le one B₁.2 := row_error_denominator_positive (sampleClock q J₁ L) X D hX hD
-  have hB₂ : Γ ⊢[PRAAx] le one B₂.2 := row_error_denominator_positive (sampleClock q J₂ L) X D hX hD
-  have atLow : Γ ⊢[PRAAx] distanceBounded low (center N (reportHT N)) B₁.1 B₁.2 :=
-    certified_report_literal_average v₁ N N q (succ J₁) X D
-      hN (le_refl N) hNX hq hqN hv₁ (le_refl _) (allowed J₁) hleft₁ hord₁ hX hD hNX
-  have atHigh : Γ ⊢[PRAAx] distanceBounded high (center X (reportHT X)) B₂.1 B₂.2 :=
-    certified_report_literal_average v₂ N X q (succ J₂) X D
-      hN hNX (le_refl X) hq hqN hv₂ (le_refl _) (allowed J₂) hleft₂ hord₂ hX hD (le_refl X)
-  exact .andI (positive_product _ _ (positive_product _ _ Common.one_le_two hB₂) hB₁)
-    (actual_report_values_at_double low high N B₁.1 B₁.2 B₂.1 B₂.2 hN hB₁ hB₂ atLow atHigh)
+  refine literal_report_pair_of_reports v₁ v₂ N q D principalRowError hN hD ?_
+    hv₁ hv₂ hleft₁ hleft₂ hord₁ hord₂
+  intro v y hy hyX hv hleft hord
+  have hX : Γ ⊢[PRAAx] le one (two*N) :=
+    le_trans (le_trans (Common.one_le_succ (num 99)) hN) (cutoff_range N)
+  exact certified_report_literal_average v N y q (succ (reportJT q y)) (two*N) D
+    hN hy hyX hq hqN hv (le_refl _) (le_of_eq_add (d := num 7) (by ipra_ring)) hleft hord hX hD hyX
+
+/-- The same actual reports with the principal logarithm error charged
+only at retained prime powers. -/
+theorem certified_literal_retained_report_pair (v₁ v₂ N q D : PTm n)
+    (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (hq : Γ ⊢[PRAAx] le one q) (hqN : Γ ⊢[PRAAx] le q N) (hD : Γ ⊢[PRAAx] le one D)
+    (hv₁ : Γ ⊢[PRAAx] le v₁ (majorantBits q (reportJT q N)))
+    (hv₂ : Γ ⊢[PRAAx] le v₂ (majorantBits q (reportJT q (two*N))))
+    (hleft₁ : Γ ⊢[PRAAx] leftCertificateBit q N N ≐ one)
+    (hleft₂ : Γ ⊢[PRAAx] leftCertificateBit q N (two*N) ≐ one)
+    (hord₁ : Γ ⊢[PRAAx] reportOrdinalsAccepted N N q)
+    (hord₂ : Γ ⊢[PRAAx] reportOrdinalsAccepted N (two*N) q) :
+    let X := two*N
+    let s₁ := nonprincipalReportObservation v₁ q N (succ (reportJT q N))
+    let s₂ := nonprincipalReportObservation v₂ q X (succ (reportJT q X))
+    let low := perronValue s₁ N (reportHT N) q X D
+    let high := perronValue s₂ X (reportHT X) q X D
+    let R := literalRetainedReportPairRadius N q D
+    Γ ⊢[PRAAx] le one R.2 ⋏ distanceBounded high (qadd low low) R.1 R.2 := by
+  refine literal_report_pair_of_reports v₁ v₂ N q D principalRetainedRowError hN hD ?_
+    hv₁ hv₂ hleft₁ hleft₂ hord₁ hord₂
+  intro v y hy hyX hv hleft hord
+  have hX : Γ ⊢[PRAAx] le one (two*N) :=
+    le_trans (le_trans (Common.one_le_succ (num 99)) hN) (cutoff_range N)
+  exact certified_report_literal_average_retained v N y q (succ (reportJT q y)) (two*N) D
+    hN hy hyX hq hqN hv (le_refl _) (le_of_eq_add (d := num 7) (by ipra_ring)) hleft hord hX hD hyX
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronTwoCutoff

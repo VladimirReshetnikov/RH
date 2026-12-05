@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedPrimePowerDenseReindex
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPrincipalMixedPerronColumns
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedComparatorHarmonicRetiming
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedPerronPrimeCutoff
@@ -20,7 +21,9 @@ open GaussianCoefficientNameBounds (bounded_radius_mono_one)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (multiply_distance_bound)
+open PrimePowerCutoffTable (retainedCount)
 open PrincipalTaylorCommonHead (unitSample)
+open RetainedPrimePowerDenseReindex (sum_distance_retained)
 open StandardGaussianFiniteFolds (naturalPoint)
 open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
@@ -91,6 +94,14 @@ theorem row_error_denominator_positive (p X D : PTm n)
     Γ ⊢[PRAAx] le one (rowErrorDenominator p X D) :=
   positive_product _ _ (Common.one_le_succ (num 63)) (mesh_denominator_positive p X D hX hD)
 
+/-- The same inactive prime-power mask vanishes after harmonic retiming. -/
+theorem harmonic_coefficient_inactive (q o c X D j : PTm n) (off : Γ ⊢[PRAAx] indicator j ≐ zero) :
+    Γ ⊢[PRAAx] harmonicCoefficient q o c X D j ≐ qzero := by
+  have mask : Γ ⊢[PRAAx] naturalPoint (indicator j) ≐ qzero := by
+    change Γ ⊢[PRAAx] naturalPoint (indicator j) ≐ naturalPoint zero
+    ipra_congr (naturalPoint (var 0) : PTm 1) with [off] using [subst_naturalPoint]
+  exact (qmul_congr mask (.eqRefl _)).eqTrans (qmul_zero_left _)
+
 /-- Every active prime-power row uses its actual prime base on the
 common factorial scale. The zero rows are unchanged. -/
 theorem coefficient_against_harmonic (q o c p X D j : PTm n)
@@ -108,12 +119,8 @@ theorem coefficient_against_harmonic (q o c p X D j : PTm n)
   refine .orE cases ?_ ?_
   · let Δ := (indicator j ≐ zero) :: Γ
     have off : Δ ⊢[PRAAx] indicator j ≐ zero := Prf.hyp0
-    have mask : Δ ⊢[PRAAx] naturalPoint (indicator j) ≐ qzero := by
-      change Δ ⊢[PRAAx] naturalPoint (indicator j) ≐ naturalPoint zero
-      ipra_congr (naturalPoint (var 0) : PTm 1) with [off] using [subst_naturalPoint]
-    have harmonicZero : Δ ⊢[PRAAx] harmonicCoefficient q o c X D j ≐ qzero :=
-      (qmul_congr mask (.eqRefl _)).eqTrans (qmul_zero_left _)
-    exact distance_congr (coefficient_inactive q o c p j off).eqSymm harmonicZero.eqSymm
+    exact distance_congr (coefficient_inactive q o c p j off).eqSymm
+      (harmonic_coefficient_inactive q o c X D j off).eqSymm
       (.eqRefl A) (.eqRefl E)
       (distance_radius_mono_same pos.wk (zero_le A)
         (GaussianRationalPowerDifference.distance_refl_zero qzero E pos.wk))
@@ -208,6 +215,46 @@ theorem principal_coefficient_against_harmonic (q p X D j : PTm n)
 def harmonicCutoff (s y q o X D : PTm n) : PTm n :=
   cutoff harmonicBody y (harmonicData q o (charClock s) X D)
 
+private theorem cutoff_comparator_rows (s y q o X D : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hX : Γ ⊢[PRAAx] le one X) (hD : Γ ⊢[PRAAx] le one D)
+    (hy : Γ ⊢[PRAAx] le y X) :
+    let x := coefficientData q o (charClock s) (clock s)
+    let z := harmonicData q o (charClock s) X D
+    let A := rowErrorNumerator (clock s) X D
+    let E := rowErrorDenominator (clock s) X D
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (succ y)) ⟶
+      distanceBounded (inst2 coefficientBody (var 0) (Syn.shift x)) (inst2 harmonicBody (var 0) (Syn.shift z))
+        (Syn.shift A) (Syn.shift E) ⋏
+      ((indicator (var 0) ≐ zero) ⟶
+        (inst2 coefficientBody (var 0) (Syn.shift x) ≐ inst2 harmonicBody (var 0) (Syn.shift z)))) := by
+  intro x z A E
+  refine .allI (.impI ?_)
+  let sh := fun t : PTm n => Syn.shift t
+  let i : PTm (n+1) := var 0
+  let Δ := lt i (succ (sh y)) :: Γ.map Fm.shift
+  have hi : Δ ⊢[PRAAx] le i (sh X) :=
+    le_trans (Order.le_of_lt_succ Prf.hyp0) (Order.shift_le hy).wk
+  have hqs : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
+  have shiftedOrdinal : Γ.map Fm.shift ⊢[PRAAx] lt (sh o) (count (sh q)) := by
+    simpa only [Syn.shift,sh,subst_count] using Order.shift_lt ho
+  have hos : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := shiftedOrdinal.wk
+  have hXs : Δ ⊢[PRAAx] le one (sh X) := (Order.shift_one_le hX).wk
+  have hDs : Δ ⊢[PRAAx] le one (sh D) := (Order.shift_one_le hD).wk
+  have hc : Δ ⊢[PRAAx] le (num 552) (charClock (sh s)) := le_add_left _ _
+  have source := coefficient_body_at (Γ := Δ) (sh q) (sh o) (charClock (sh s)) (clock (sh s)) i
+  have target := harmonic_body_at (Γ := Δ) (sh q) (sh o) (charClock (sh s)) (sh X) (sh D) i
+  have e := distance_congr source.eqSymm target.eqSymm (.eqRefl _) (.eqRefl _)
+    (coefficient_against_harmonic (sh q) (sh o) (charClock (sh s)) (clock (sh s)) (sh X) (sh D) i hqs hos hc hXs hDs hi)
+  have off : Δ ⊢[PRAAx] (indicator i ≐ zero) ⟶
+      (inst2 coefficientBody i (coefficientData (sh q) (sh o) (charClock (sh s)) (clock (sh s))) ≐
+        inst2 harmonicBody i (harmonicData (sh q) (sh o) (charClock (sh s)) (sh X) (sh D))) := by
+    refine .impI ?_
+    exact (source.wk.eqTrans (coefficient_inactive _ _ _ _ _ Prf.hyp0)).eqTrans
+      (target.wk.eqTrans (harmonic_coefficient_inactive _ _ _ _ _ _ Prf.hyp0)).eqSymm
+  simpa only [A,E,x,z,sh,Δ,i,Syn.shift,subst_coefficientData,subst_harmonicData,subst_charClock,subst_clock,
+    subst_rowErrorNumerator,subst_rowErrorDenominator,ConciseIPRA.PTm.subst_succ] using Prf.andI e off
+
 /-- The common comparator factorial retimes the entire original cutoff
 without changing the character clock or dropping the proper powers. -/
 theorem cutoff_against_harmonic (s y q o X D : PTm n)
@@ -223,23 +270,24 @@ theorem cutoff_against_harmonic (s y q o X D : PTm n)
   let z := harmonicData q o (charClock s) X D
   refine sum_distance coefficientBody harmonicBody (succ y) x z A E
     (row_error_denominator_positive (clock s) X D hX hD) (.allI (.impI ?_))
-  let sh := fun t : PTm n => Syn.shift t
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (succ (sh y)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] le i (sh X) :=
-    le_trans (Order.le_of_lt_succ Prf.hyp0) (Order.shift_le hy).wk
-  have hqs : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
-  have shiftedOrdinal : Γ.map Fm.shift ⊢[PRAAx] lt (sh o) (count (sh q)) := by
-    simpa only [Syn.shift,sh,subst_count] using Order.shift_lt ho
-  have hos : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := shiftedOrdinal.wk
-  have hXs : Δ ⊢[PRAAx] le one (sh X) := (Order.shift_one_le hX).wk
-  have hDs : Δ ⊢[PRAAx] le one (sh D) := (Order.shift_one_le hD).wk
-  have hc : Δ ⊢[PRAAx] le (num 552) (charClock (sh s)) := le_add_left _ _
-  have e := distance_congr (coefficient_body_at (sh q) (sh o) (charClock (sh s)) (clock (sh s)) i).eqSymm
-    (harmonic_body_at (sh q) (sh o) (charClock (sh s)) (sh X) (sh D) i).eqSymm (.eqRefl _) (.eqRefl _)
-    (coefficient_against_harmonic (sh q) (sh o) (charClock (sh s)) (clock (sh s)) (sh X) (sh D) i hqs hos hc hXs hDs hi)
-  simpa only [A,E,x,z,sh,Δ,i,Syn.shift,subst_coefficientData,subst_harmonicData,subst_charClock,subst_clock,
-    subst_rowErrorNumerator,subst_rowErrorDenominator,ConciseIPRA.PTm.subst_succ] using e
+  exact ((cutoff_comparator_rows s y q o X D hq ho hX hD hy).allOpen.wk.impE Prf.hyp0).andE₁
+
+/-- The log retiming error is charged only at the live prime-power rows. -/
+theorem cutoff_against_harmonic_retained (s y q o X D : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hX : Γ ⊢[PRAAx] le one X) (hD : Γ ⊢[PRAAx] le one D)
+    (hy : Γ ⊢[PRAAx] le y X) :
+    Γ ⊢[PRAAx] distanceBounded (cutoff coefficientBody y (coefficientData q o (charClock s) (clock s)))
+      (harmonicCutoff s y q o X D) (retainedCount y*rowErrorNumerator (clock s) X D)
+      (rowErrorDenominator (clock s) X D) := by
+  let x := coefficientData q o (charClock s) (clock s)
+  let z := harmonicData q o (charClock s) X D
+  let A := rowErrorNumerator (clock s) X D
+  let E := rowErrorDenominator (clock s) X D
+  refine sum_distance_retained coefficientBody harmonicBody y x z A E
+    (row_error_denominator_positive (clock s) X D hX hD) (.allI (.impI ?_))
+  have row := (cutoff_comparator_rows s y q o X D hq ho hX hD hy).allOpen.wk.impE Prf.hyp0
+  exact .andI (.impI row.andE₁.wk) row.andE₂
 
 /-- The original sampled Perron average reaches the all-prime-power
 comparator weights with its original short-interval error and mesh error. -/
@@ -255,5 +303,20 @@ theorem sampled_average_against_harmonic (s y h q o X D : PTm n)
     (row_error_denominator_positive (clock s) X D hX hD)
     (RetainedPerronPrimeCutoff.sampled_average_unsmoothing s y h q o hq ho hh)
     (cutoff_against_harmonic s y q o X D hq ho hX hD hy)
+
+/-- After unsmoothing, the mesh error counts only the retained rows of
+the original prime-power cutoff. -/
+theorem sampled_average_against_harmonic_retained (s y h q o X D : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hh : Γ ⊢[PRAAx] le one h) (hX : Γ ⊢[PRAAx] le one X) (hD : Γ ⊢[PRAAx] le one D)
+    (hy : Γ ⊢[PRAAx] le y X) :
+    let E := rowErrorDenominator (clock s) X D
+    Γ ⊢[PRAAx] distanceBounded (sampledAverage s y h q o) (harmonicCutoff s y q o X D)
+      ((h*(num 65*binaryLength (y+h)))*E + (retainedCount y*rowErrorNumerator (clock s) X D)*num 64)
+      (num 64*E) :=
+  distance_triangle _ _ _ _ _ _ _ (Common.one_le_succ (num 63))
+    (row_error_denominator_positive (clock s) X D hX hD)
+    (RetainedPerronPrimeCutoff.sampled_average_unsmoothing s y h q o hq ho hh)
+    (cutoff_against_harmonic_retained s y q o X D hq ho hX hD hy)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedComparatorHarmonicCutoff

@@ -37,7 +37,8 @@ open RetainedPrimePowerCoefficients (base indicator subst_base subst_indicator)
 open RetainedPrimePowerEulerName (charClock clock)
 open RetainedRightPerronSmoothedAverage (sampledAverage)
 open RetainedComparatorHarmonicCutoff (harmonicBody harmonicData subst_harmonicData harmonic_body_at harmonicCoefficient
-  harmonicCutoff rowErrorNumerator rowErrorDenominator sampled_average_against_harmonic)
+  harmonicCutoff rowErrorNumerator rowErrorDenominator sampled_average_against_harmonic
+  sampled_average_against_harmonic_retained)
 open PrimePowerCutoffTable (cutoffTable retainedCount shift_cutoffTable shift_retainedCount)
 open StandardGaussianFiniteFolds (naturalPoint)
 
@@ -208,6 +209,22 @@ theorem sampled_average_against_character_row (s y h q o X D : PTm n)
       ((h*(num 65*binaryLength (y+h)))*F+(succ y*rowErrorNumerator (clock s) X D)*num 64) (num 64*F) :=
   distance_congr (.eqRefl _) (scheduled_harmonic_cutoff_readback s y q o X D ho) (.eqRefl _) (.eqRefl _)
     (sampled_average_against_harmonic s y h q o X D hq ho hh hX hD hy)
+
+/-- The original sampled average reaches its exact character entry
+with a mesh error for only the retained prime-power rows. -/
+theorem sampled_average_against_character_row_retained (s y h q o X D : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hh : Γ ⊢[PRAAx] le one h) (hX : Γ ⊢[PRAAx] le one X) (hD : Γ ⊢[PRAAx] le one D)
+    (hy : Γ ⊢[PRAAx] le y X) :
+    let M := harmonicDyadicMesh X D
+    let L := harmonicDyadicHorizon X D
+    let F := rowErrorDenominator (clock s) X D
+    Γ ⊢[PRAAx] distanceBounded (sampledAverage s y h q o)
+      (inst2 (columnSumBody matrixBody) o (pairT (retainedCount y)
+        (weightedData q (charClock s) M L (cutoffTable y))))
+      ((h*(num 65*binaryLength (y+h)))*F+(retainedCount y*rowErrorNumerator (clock s) X D)*num 64) (num 64*F) :=
+  distance_congr (.eqRefl _) (scheduled_harmonic_cutoff_readback s y q o X D ho) (.eqRefl _) (.eqRefl _)
+    (sampled_average_against_harmonic_retained s y h q o X D hq ho hh hX hD hy)
 
 /-- The principal coefficient on the common comparator factorial scale,
 with the unit mask at the prime-power index itself. -/

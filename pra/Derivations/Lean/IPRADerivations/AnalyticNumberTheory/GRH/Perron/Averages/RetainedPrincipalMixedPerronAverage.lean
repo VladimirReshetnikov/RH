@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPrincipalMixedPerronRetiming
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedRightPerronSmoothedAverage
+import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedPrimePowerDenseReindex
 
 /-! The principal Euler Perron sum compared to the sampled short-interval smoothing ramp. -/
 
@@ -39,12 +40,14 @@ open GaussianReciprocalHorner (qadd_zero_right qmul_associative)
 open GaussianReconstructionRoots (distance_triangle)
 open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
 open PrincipalTaylorCommonHead (unitSample)
+open PrimePowerCutoffTable (retainedCount)
 open RetainedEulerWeightedProduct (logWeight)
 open RetainedPrimeAverageUnsmoothing
   (average_distance cutoff literal_average_eq rampBody rampNumerator ramp_body_at smoothed
     subst_rampNumerator subst_windowData window_at windowBody windowData)
 open RetainedPrimePowerCoefficients (base exponent indicator indicator_support)
 open RetainedPrimePowerConvolution (log_weight_bound)
+open RetainedPrimePowerDenseReindex (sum_distance_retained)
 open RetainedPrimePowerEulerName (clock shell subst_clock subst_shell)
 open RetainedPrincipalMixedPerronColumns
   (coefficient coefficientBody mixed_window_eq_prime_power_fold perronData perron_summand_at subst_coefficient subst_perronData)
@@ -63,6 +66,16 @@ private theorem coefficient_bound (q p N B : PTm n) (hN : Γ ⊢[PRAAx] le N (un
   exact bound_congr (.eqRefl _) (Common.mul_one_right B) (.eqRefl _)
     (bounded_product_one_left (le_refl one) (log_weight_bound p N B hN) character)
 
+private theorem coefficient_at_inactive (q p N : PTm n) (inactive : Γ ⊢[PRAAx] indicator N ≐ zero) :
+    Γ ⊢[PRAAx] coefficient q p N ≐ qzero := by
+  let log := ComplexPhase.logSample p (base N)
+  have bit : Γ ⊢[PRAAx] naturalPoint (indicator N) ≐ naturalPoint zero := by
+    ipra_congr (naturalPoint (var 0) : PTm 1) with [inactive]
+      using [NonprincipalExponentCoefficient.subst_naturalPoint]
+  have weight : Γ ⊢[PRAAx] logWeight p N ≐ qzero :=
+    (qmul_congr bit (.eqRefl log)).eqTrans (qmul_zero_left _)
+  exact (qmul_congr weight (.eqRefl _)).eqTrans (qmul_zero_left _)
+
 private theorem coefficient_at_small (q p N : PTm n) (hN : Γ ⊢[PRAAx] lt N two) :
     Γ ⊢[PRAAx] coefficient q p N ≐ qzero := by
   have choice : Γ ⊢[PRAAx] (indicator N ≐ zero) ⋎ (indicator N ≐ one) := by
@@ -76,13 +89,7 @@ private theorem coefficient_at_small (q p N : PTm n) (hN : Γ ⊢[PRAAx] lt N tw
       (le_congr (pw_one (base N)) (.eqRefl _) (AnalyticNumberTheory.PowerCleared.pw_le_exp (Common.pos_of_one_le
         (le_trans Common.one_le_two head)) hit.andE₂.andE₁))
     exact le_lt_absurd _ (le_congr (.eqRefl _) hit.andE₂.andE₂ large) hN.wk
-  let log := ComplexPhase.logSample p (base N)
-  have bit : Γ ⊢[PRAAx] naturalPoint (indicator N) ≐ naturalPoint zero := by
-    ipra_congr (naturalPoint (var 0) : PTm 1) with [inactive]
-      using [NonprincipalExponentCoefficient.subst_naturalPoint]
-  have weight : Γ ⊢[PRAAx] logWeight p N ≐ qzero :=
-    (qmul_congr bit (.eqRefl log)).eqTrans (qmul_zero_left _)
-  exact (qmul_congr weight (.eqRefl _)).eqTrans (qmul_zero_left _)
+  exact coefficient_at_inactive q p N inactive
 
 private def principalBody : PTm 2 := coefficient (fstT (var 1)) (sndT (var 1)) (var 0)
 
@@ -152,6 +159,38 @@ theorem sampled_average_against_cutoff_sum (q p y h : PTm n) (g : PTm 2) (x A E 
         (inst2 g (var 0) (Syn.shift x)) (Syn.shift A) (Syn.shift E) := .impE rows.allOpen.wk Prf.hyp0
     exact distance_congr (principal_body_at (Syn.shift q) (Syn.shift p) (var 0)).eqSymm
       (.eqRefl _) (.eqRefl _) (.eqRefl _) step
+  exact distance_congr (.eqRefl _) (.eqRefl _)
+    (congrAdd (.eqRefl _) (Common.mul_one_right _)) (one_mul E)
+    (distance_triangle _ _ _ _ _ _ _ (le_refl one) hE ramp retimed)
+
+/-- If the retimed terms vanish off the prime powers, only active cutoff
+rows contribute to the retiming cost. -/
+theorem sampled_average_against_retained_cutoff_sum (q p y h : PTm n) (g : PTm 2) (x A E : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hE : Γ ⊢[PRAAx] le one E)
+    (rows : Γ ⊢[PRAAx] Fm.all (lt (var 0) (succ (Syn.shift y)) ⟶
+      ((indicator (var 0) ≐ one) ⟶
+        distanceBounded (coefficient (Syn.shift q) (Syn.shift p) (var 0))
+          (inst2 g (var 0) (Syn.shift x)) (Syn.shift A) (Syn.shift E)) ⋏
+      ((indicator (var 0) ≐ zero) ⟶ (inst2 g (var 0) (Syn.shift x) ≐ qzero)))) :
+    Γ ⊢[PRAAx] distanceBounded (sampledAverage q p y h) (sum g (succ y) x)
+      ((h*binaryLength (y+h))*E+retainedCount y*A) E := by
+  have ramp := average_distance principalBody y h (pairT q p) (binaryLength (y+h)) one hh (le_refl one)
+    (principal_window_bound q p y h)
+  have retimed : Γ ⊢[PRAAx] distanceBounded (cutoff principalBody y (pairT q p)) (sum g (succ y) x)
+      (retainedCount y*A) E := by
+    refine sum_distance_retained principalBody g y (pairT q p) x A E hE (.allI (.impI ?_))
+    simp only [Syn.shift,subst_pairT,PTm.subst_succ]
+    let sh (t : PTm n) := Syn.shift t
+    let j : PTm (n+1) := var 0
+    let Δ := lt j (succ (sh y)) :: Γ.map Fm.shift
+    have live : Δ ⊢[PRAAx] lt j (succ (sh y)) := Prf.hyp0
+    have step := rows.allOpen.wk.impE live
+    have read := principal_body_at (Γ := Δ) (sh q) (sh p) j
+    refine .andI (.impI ?_) (.impI ?_)
+    · exact distance_congr read.wk.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (step.andE₁.wk.impE Prf.hyp0)
+    · exact read.wk.eqTrans ((coefficient_at_inactive (sh q) (sh p) j Prf.hyp0).eqTrans
+        (step.andE₂.wk.impE Prf.hyp0).eqSymm)
   exact distance_congr (.eqRefl _) (.eqRefl _)
     (congrAdd (.eqRefl _) (Common.mul_one_right _)) (one_mul E)
     (distance_triangle _ _ _ _ _ _ _ (le_refl one) hE ramp retimed)
