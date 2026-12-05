@@ -45,14 +45,14 @@ private theorem subst_positive_numerator {m : ℕ} (σ : Fin n → PTm m) (q : P
     Syn.subst σ (GaussianPositiveRealArithmetic.numerator q) = GaussianPositiveRealArithmetic.numerator (Syn.subst σ q) := by
   simp only [GaussianPositiveRealArithmetic.numerator,RationalSupMetric.numeratorOf,PTm.subst_monus,subst_fstT,subst_sndT]
 
-private theorem subst_physicalNumerator {m : ℕ} (σ : Fin n → PTm m) (grid : Grid) (x Q l L r i : PTm n) :
+theorem subst_physicalNumerator {m : ℕ} (σ : Fin n → PTm m) (grid : Grid) (x Q l L r i : PTm n) :
     Syn.subst σ (physicalNumerator grid x Q l L r i) =
       physicalNumerator grid (Syn.subst σ x) (Syn.subst σ Q) (Syn.subst σ l) (Syn.subst σ L) (Syn.subst σ r) (Syn.subst σ i) := by
   simp [physicalNumerator,nodeNumerator,multiplierNumerator,input,subst_scalarAt,subst_clock,
     subst_powerClock,subst_scalarSum,RationalSupMetric.subst_denominatorOf,
     subst_radiusPoint,pw,fact,subst_ap2]
 
-private theorem subst_physicalDenominator {m : ℕ} (σ : Fin n → PTm m) (grid : Grid) (x Q l L r i : PTm n) :
+theorem subst_physicalDenominator {m : ℕ} (σ : Fin n → PTm m) (grid : Grid) (x Q l L r i : PTm n) :
     Syn.subst σ (physicalDenominator grid x Q l L r i) =
       physicalDenominator grid (Syn.subst σ x) (Syn.subst σ Q) (Syn.subst σ l) (Syn.subst σ L) (Syn.subst σ r) (Syn.subst σ i) := by
   simp [physicalDenominator,nodeDenominator,multiplierDenominator,input,subst_scalarAt,subst_clock,
