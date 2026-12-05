@@ -18,46 +18,18 @@ open StandardArithmetic
 open StandardGaussianFiniteFolds (eval_numeral)
 open PrincipalRightBoxGrid (denominator meshBase first vertex)
 open PrincipalApproximantBounds (derivativeCap)
-open PrincipalRightGridFormula (denominatorT firstT samplingPrecisionT read_denominatorT read_firstT)
+open PrincipalRightGridFormula (denominatorT samplingPrecisionT read_denominatorT allActive first_index second_index holds_allActive)
 open NonprincipalExponentRightBox (vertexGuard vertexGuard_iff GridCertified)
 open NonprincipalExponentTaylorTable (pack subst_pack computedApproximant)
 open scoped Fm
 
 variable {n : ℕ}
 
-/-- Hypotheses on a pair of in-range grid indices, then the indicated test. -/
-private def allActive (q L H D : PTm n) (body : Fm PTm (n+2)) : Fm PTm n :=
-  let up := fun t : PTm n => Syn.shift (Syn.shift t)
-  let S := denominatorT q L H D
-  .all (.all (lt (var 1) (up (succ (num 4*S))) ⟶ lt (var 0) (up (succ (two*H*S))) ⟶
-    le (up (firstT q L H D)) (var 1) ⟶ body))
-
 /-- The exact bounded formula checking the literal nonprincipal Horner values. -/
 def gridFormula (C q h J L H D : PTm n) : Fm PTm n :=
   let up := fun t : PTm n => Syn.shift (Syn.shift t)
   allActive q L H D (vertexGuard (up C) (up q) (up h) (up J) (up (samplingPrecisionT D)) (up D)
     (up (denominatorT q L H D)) (up H) (var 1) (var 0))
-
-private theorem holds_all (A : Fm PTm (n+1)) (e : Fin n → ℕ) :
-    naturalTerms.Holds (.all A) e ↔ ∀ x, naturalTerms.Holds A (Fin.cases x e) := Iff.rfl
-
-private theorem holds_imp (A B : Fm PTm n) (e : Fin n → ℕ) :
-    naturalTerms.Holds (A ⟶ B) e ↔ (naturalTerms.Holds A e → naturalTerms.Holds B e) := Iff.rfl
-
-private theorem first_index (e : Fin n → ℕ) (i j : ℕ) :
-    termValue (var 1 : PTm (n+2)) (Fin.cases j (Fin.cases i e)) = i := rfl
-
-private theorem second_index (e : Fin n → ℕ) (i j : ℕ) :
-    termValue (var 0 : PTm (n+2)) (Fin.cases j (Fin.cases i e)) = j := rfl
-
-private theorem holds_allActive (q L H D : PTm n) (body : Fm PTm (n+2)) (e : Fin n → ℕ) :
-    let S := denominator (termValue q e) (termValue L e) (termValue H e) (termValue D e)
-    naturalTerms.Holds (allActive q L H D body) e ↔ ∀ i j : ℕ,
-      i < 4*S+1 → j < 2*termValue H e*S+1 →
-      first (termValue q e) (termValue L e) (termValue H e) (termValue D e) ≤ i →
-      naturalTerms.Holds body (Fin.cases j (Fin.cases i e)) := by
-  simp only [allActive,holds_all,holds_imp,holds_lt,holds_le,first_index,second_index,eval_shift,
-    eval_succ,eval_mul,eval_numeral,eval_zero,Nat.zero_add,Nat.reduceAdd,read_denominatorT,read_firstT]
 
 /-- The bounded object formula is exactly the finite certificate in the
 arbitrary-modulus nonprincipal right-box theorem. -/

@@ -17,12 +17,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open DirichletCharacter StandardArithmetic Polynomial
-open StandardGaussian (readInteger_nat)
 open StandardGaussianFiniteFolds (eval_numeral)
-open StandardGaussianCoefficientError (read_rationalLE)
 open RationalIntegerNormalization (normalize)
 open RationalArgmin (rationalLE)
-open QuadraticRightBoxGrid (centeredVertex normSquare read_normalize read_centeredVertex read_normSquare re_box_lower)
+open QuadraticRightBoxGrid (centeredVertex normSquare read_centeredVertex read_vertexGuard_iff re_box_lower)
 open PrincipalRightBoxGrid (denominator first vertex principal_box_margin_of_vertices)
 open PrincipalTaylorScheduledTable (scheduledTableF read_scheduled_program)
 open PrincipalTaylorComputedApproximation (computedApproximant computedApproximant_error)
@@ -65,19 +63,9 @@ theorem vertex_margin (q J k D S H i j : ℕ) (hD : 0 < D) (hS : 0 < S)
     (hc : naturalTerms.Holds (vertexGuard (num q) (num J) (num k) (num D)
       (num S) (num H) (num i) (num j)) (Fin.elim0 : Fin 0 → ℕ)) :
     1/(D : ℝ) ≤ ‖(computedApproximant q J k).eval (vertex S H i j)‖ := by
-  let e : Fin 0 → ℕ := Fin.elim0
-  have h := read_rationalLE _ _ e hc
-  have hDen : 0 < termValue ((num D : PTm 0)*num D) e := by
-    simp only [eval_mul,eval_numeral]
-    exact Nat.mul_pos hD hD
-  have hS' : 0 < termValue (num S : PTm 0) e := by rwa [eval_numeral]
-  rw [read_normalize _ _ _ hDen,readInteger_nat,read_normSquare,read_scheduled_program,
-    read_centeredVertex _ _ _ _ _ _ hS',sub_add_cancel,eval_mul] at h
-  have hOne : termValue (one : PTm 0) e = 1 := rfl
-  simp only [eval_numeral,hOne,Nat.cast_one,Nat.cast_mul] at h
-  have hsq : (1/(D : ℝ))^2 = 1/((D : ℝ)*D) := by rw [div_pow,one_pow,pow_two]
-  rw [← hsq] at h
-  exact le_of_sq_le_sq h (by positivity)
+  have h := (read_vertexGuard_iff _ (num D) (Fin.elim0 : Fin 0 → ℕ) (by rwa [eval_numeral])).1 hc
+  rw [read_scheduled_program,read_centeredVertex _ _ _ _ _ _ (by rwa [eval_numeral]),sub_add_cancel] at h
+  simpa only [eval_numeral] using h
 
 /-- The literal rational mesh gives the original lower margin for the actual principal function. -/
 theorem principal_box_margin (q J L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)

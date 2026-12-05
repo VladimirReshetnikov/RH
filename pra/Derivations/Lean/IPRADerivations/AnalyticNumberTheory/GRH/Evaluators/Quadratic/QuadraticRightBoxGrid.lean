@@ -22,14 +22,14 @@ open StandardArithmetic
 open StandardGaussian (readGaussian readRational readInteger readInteger_nat read_represented_model
   readRational_congr)
 open StandardGaussianFiniteFolds (eval_numeral)
-open StandardGaussianCoefficientError (read_add read_multiply read_rationalLE)
+open StandardGaussianCoefficientError (read_add read_multiply read_rationalLE_iff)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
 open RationalArgmin (rationalLE)
 open QuarticTaylorApproximation (anchor mem_inner_disk_of_rectangle)
 open QuadraticCharacterReading (character character_ne_principal)
 open QuadraticTaylorScheduledTable (scheduledTableF read_scheduled_program)
 open QuadraticTaylorComputedApproximation (computedApproximant computedApproximant_error)
-open PrincipalRightBoxGrid (denominator first vertex exists_near_vertex)
+open PrincipalRightBoxGrid (denominator first vertex convex_inBox mesh_payment_of_cap_le box_margin_of_vertices)
 open ComplexQuarticBoxCover (InBox left)
 open QuarticSplitLogDerivative (comparisonPrecision comparison_payment)
 open Set
@@ -88,23 +88,25 @@ theorem read_normSquare (v : PTm n) (e : Fin n → ℕ) :
     readRational (sndT v) e*readRational (sndT v) e
   rfl
 
+theorem read_vertexGuard_iff (v D : PTm n) (e : Fin n → ℕ) (hD : 0 < termValue D e) :
+    naturalTerms.Holds (rationalLE (normalize (ZT.ofNat one) (D*D)) (normSquare v)) e ↔
+      1/(termValue D e : ℝ) ≤ ‖readGaussian v e‖ := by
+  have hd : 0 < termValue (D*D) e := by rw [eval_mul]; exact Nat.mul_pos hD hD
+  have hOne : termValue (one : PTm n) e = 1 := rfl
+  rw [read_rationalLE_iff,read_normalize _ _ _ hd,readInteger_nat,read_normSquare,
+    hOne,eval_mul,Nat.cast_one,Nat.cast_mul]
+  have hsq : (1/(termValue D e : ℝ))^2 = 1/((termValue D e : ℝ)*termValue D e) := by
+    rw [div_pow,one_pow,pow_two]
+  rw [← hsq]
+  exact ⟨fun h => le_of_sq_le_sq h (by positivity),fun h => pow_le_pow_left₀ (by positivity) h _⟩
+
 theorem vertex_margin (q J k D S H i j : ℕ) (hD : 0 < D) (hS : 0 < S)
     (hc : naturalTerms.Holds (vertexGuard (num q) (num J) (num k) (num D)
       (num S) (num H) (num i) (num j)) (Fin.elim0 : Fin 0 → ℕ)) :
     1/(D : ℝ) ≤ ‖(computedApproximant q J k).eval (vertex S H i j)‖ := by
-  let e : Fin 0 → ℕ := Fin.elim0
-  have h := read_rationalLE _ _ e hc
-  have hDen : 0 < termValue ((num D : PTm 0)*num D) e := by
-    simp only [eval_mul,eval_numeral]
-    exact Nat.mul_pos hD hD
-  have hS' : 0 < termValue (num S : PTm 0) e := by rwa [eval_numeral]
-  rw [read_normalize _ _ _ hDen,readInteger_nat,read_normSquare,read_scheduled_program,
-    read_centeredVertex _ _ _ _ _ _ hS',sub_add_cancel,eval_mul] at h
-  have hOne : termValue (one : PTm 0) e = 1 := rfl
-  simp only [eval_numeral,hOne,Nat.cast_one,Nat.cast_mul] at h
-  have hsq : (1/(D : ℝ))^2 = 1/((D : ℝ)*D) := by rw [div_pow,one_pow,pow_two]
-  rw [← hsq] at h
-  exact le_of_sq_le_sq h (by positivity)
+  have h := (read_vertexGuard_iff _ (num D) (Fin.elim0 : Fin 0 → ℕ) (by rwa [eval_numeral])).1 hc
+  rw [read_scheduled_program,read_centeredVertex _ _ _ _ _ _ (by rwa [eval_numeral]),sub_add_cancel] at h
+  simpa only [eval_numeral] using h
 
 theorem re_box_lower {L H : ℕ} {z : ℂ} (hz : InBox L H z) : 1/32 ≤ z.re := by
   have hh := hz.1
@@ -114,20 +116,8 @@ theorem re_box_lower {L H : ℕ} {z : ℂ} (hz : InBox L H z) : 1/32 ≤ z.re :=
 theorem norm_box_change {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
     (L H : ℕ) {z w : ℂ} (hz : InBox L H z) (hw : InBox L H w) :
     ‖χ.LFunction z-χ.LFunction w‖ ≤ (QuarticSplitLogDerivative.derivativeCap q H : ℝ)*‖z-w‖ := by
-  let U := {x : ℂ | InBox L H x}
-  have hv₁ : Convex ℝ {x : ℂ | x.re ∈ Icc (left L) 4} :=
-    (convex_Icc _ _).linear_preimage (Complex.reCLM : ℂ →ₗ[ℝ] ℝ)
-  have hv₂ : Convex ℝ {x : ℂ | x.im ∈ Icc (-(H : ℝ)) H} :=
-    (convex_Icc _ _).linear_preimage (Complex.imCLM : ℂ →ₗ[ℝ] ℝ)
-  have hU : Convex ℝ U := by
-    have he : U = {x : ℂ | x.re ∈ Icc (left L) 4} ∩ {x : ℂ | x.im ∈ Icc (-(H : ℝ)) H} := by
-      ext x
-      simp only [U,InBox,mem_setOf_eq,mem_inter_iff,mem_Icc,abs_le]
-      tauto
-    rw [he]
-    exact hv₁.inter hv₂
   have hd := DirichletCharacter.differentiable_LFunction hχ
-  refine hU.norm_image_sub_le_of_norm_hasDerivWithin_le
+  refine (convex_inBox L H).norm_image_sub_le_of_norm_hasDerivWithin_le
     (fun x _ => (hd x).hasDerivAt.hasDerivWithinAt) (fun x hx => ?_) hw hz
   exact QuarticSplitLogDerivative.norm_nonprincipal_derivative_le χ hχ H
     (re_box_lower hx) hx.2.1 (hx.2.2.trans (by linarith))
@@ -135,11 +125,6 @@ theorem norm_box_change {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (h�
 theorem mesh_payment (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D) :
     (QuarticSplitLogDerivative.derivativeCap q H : ℝ)*(2/(denominator q L H D : ℝ))
       ≤ 1/(4*(D : ℝ)) := by
-  let S := denominator q L H D
-  have hS : (0 : ℝ) < S := by
-    unfold S denominator PrincipalRightBoxGrid.meshBase PrincipalApproximantBounds.derivativeCap
-    positivity
-  have hD' : (0 : ℝ) < D := Nat.cast_pos.2 hD
   have hcap : (QuarticSplitLogDerivative.derivativeCap q H : ℝ) ≤
       (PrincipalApproximantBounds.derivativeCap q H : ℝ) := by
     unfold QuarticSplitLogDerivative.derivativeCap PrincipalApproximantBounds.derivativeCap
@@ -148,19 +133,7 @@ theorem mesh_payment (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D) :
       norm_num
       nlinarith only [sq_nonneg (H : ℝ),Nat.cast_nonneg (α := ℝ) H]
     nlinarith only [mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg (α := ℝ) q)]
-  have hcomp : 8*(D : ℝ)*(PrincipalApproximantBounds.derivativeCap q H : ℝ) ≤ S := by
-    have hn : 8*D*PrincipalApproximantBounds.derivativeCap q H ≤ S := by
-      unfold S denominator PrincipalRightBoxGrid.meshBase
-      exact Nat.le_mul_of_pos_right _ (by positivity)
-    exact_mod_cast hn
-  calc
-    _ ≤ (PrincipalApproximantBounds.derivativeCap q H : ℝ)*(2/(S : ℝ)) :=
-      mul_le_mul_of_nonneg_right hcap (by positivity)
-    _ ≤ _ := by
-      apply (le_div_iff₀ (by positivity)).2
-      calc
-        _ = (8*(D : ℝ)*(PrincipalApproximantBounds.derivativeCap q H : ℝ))/(S : ℝ) := by ring
-        _ ≤ 1 := (div_le_one hS).2 hcomp
+  exact mesh_payment_of_cap_le q L H D (QuarticSplitLogDerivative.derivativeCap q H) hq hL hD hcap
 
 /-- The finite rational checks on the actual quadratic polynomial give
 the original uniform margin for its L-function throughout the box. -/
@@ -170,30 +143,19 @@ theorem LFunction_box_margin (q J L H D : ℕ) (hq : Nat.Prime q) (hq₂ : q ≠
     letI : NeZero q := ⟨hq.ne_zero⟩
     1/(2*(D : ℝ)) ≤ ‖(character q hq).LFunction z‖ := by
   letI : NeZero q := ⟨hq.ne_zero⟩
-  let F := (character q hq).LFunction
   let S := denominator q L H D
   let k := comparisonPrecision q J D 0
-  have hqp : 0 < q := hq.pos
   have hS : 0 < S := by
+    have _ := hq.pos
     unfold S denominator PrincipalRightBoxGrid.meshBase PrincipalApproximantBounds.derivativeCap
     positivity
-  obtain ⟨i,j,hi,hw,hdist⟩ := exists_near_vertex q L H D hL hD hz
-  let w := vertex S H i.val j.val
-  let P := computedApproximant q J k
-  have hcert : 1/(D : ℝ) ≤ ‖P.eval w‖ := vertex_margin q J k D S H i.val j.val hD hS (hc i j hi)
-  have hheight : |w.im| ≤ (J : ℝ)+8 := hw.2.2.trans (by exact_mod_cast hHJ)
-  have he : ‖P.eval w-F w‖ ≤ 1/(4*(D : ℝ)) :=
-    (computedApproximant_error q J k hq hq₂
-      (mem_inner_disk_of_rectangle J (re_box_lower hw) hw.2.1 hheight)).trans
-      (comparison_payment q J D 0 hD).1
-  have hd := norm_box_change (character q hq) (character_ne_principal q hq hq₂) L H hz hw
-  have ht := hd.trans ((mul_le_mul_of_nonneg_left hdist (by positivity)).trans (mesh_payment q L H D hqp hL hD))
-  have hp := norm_sub_norm_le (P.eval w) (F w)
-  have hf := norm_sub_norm_le (F w) (F z)
-  rw [norm_sub_rev] at hf
-  have hadd : (1 : ℝ)/D = 1/(4*(D : ℝ))+1/(4*(D : ℝ))+1/(2*(D : ℝ)) := by ring
-  rw [hadd] at hcert
-  change _ ≤ ‖F z‖
-  linarith only [hcert,he,hp,hf,ht]
+  refine box_margin_of_vertices q L H D hL hD (character q hq).LFunction (computedApproximant q J k).eval
+    (fun w hw => (computedApproximant_error q J k hq hq₂
+      (mem_inner_disk_of_rectangle J (re_box_lower hw) hw.2.1 (hw.2.2.trans (by exact_mod_cast hHJ)))).trans
+      (comparison_payment q J D 0 hD).1)
+    (fun z w hz hw hdist =>
+      (norm_box_change (character q hq) (character_ne_principal q hq hq₂) L H hz hw).trans
+        ((mul_le_mul_of_nonneg_left hdist (Nat.cast_nonneg _)).trans (mesh_payment q L H D hq.pos hL hD)))
+    (fun i j hi => vertex_margin q J k D S H i.val j.val hD hS (hc i j hi)) hz
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuadraticRightBoxGrid

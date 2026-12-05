@@ -27,7 +27,7 @@ open QuarticTaylorApproximation (mem_inner_disk_of_rectangle)
 open QuadraticRightBoxGrid (re_box_lower)
 open QuarticTaylorContour (cutoff_lt_two)
 
-private theorem mesh_pos (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D) :
+theorem mesh_pos (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D) :
     0 < denominator q L H D := by unfold denominator meshBase derivativeCap; positivity
 
 /-- All active rational vertices are inside that same closed report box. -/
@@ -57,6 +57,17 @@ theorem vertex_in_box (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D)
     have h := (div_le_iff₀ hS).2 hj'
     linarith only [h]
 
+/-- A margin of `2/D` and approximation error at most `1/(4D)` pay the `1/D` vertex guard. -/
+theorem vertex_margin_of_approx {D : ℕ} {v w : ℂ} (hm : 2/(D : ℝ) ≤ ‖w‖)
+    (he : ‖v-w‖ ≤ 1/(4*(D : ℝ))) : 1/(D : ℝ) ≤ ‖v‖ := by
+  have hn := norm_sub_norm_le w v
+  rw [norm_sub_rev] at hn
+  have h' : (0 : ℝ) ≤ 1/(D : ℝ) := by positivity
+  have hscale : (2 : ℝ)/D - 1/(4*(D : ℝ)) ≥ 1/(D : ℝ) := by
+    rw [show (2 : ℝ)/D - 1/(4*(D : ℝ)) = (7/4)*(1/(D : ℝ)) by ring]
+    linarith only [h']
+  linarith only [hscale,he,hm,hn]
+
 /-- An explicit uniform margin pays every literal principal vertex check
 at the given rational resolution. -/
 theorem gridCertified_of_margin (q J L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)
@@ -73,16 +84,7 @@ theorem gridCertified_of_margin (q J L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 
   have hheight : |w.im| ≤ (J : ℝ)+8 := hw.2.2.trans (by exact_mod_cast hHJ)
   have he := (computedApproximant_error q J k (mem_inner_disk_of_rectangle J (re_box_lower hw)
     hw.2.1 hheight)).trans (sampling_payment D hD)
-  have hm := hmargin w hw
-  have hn := norm_sub_norm_le (LFunctionTrivChar₁ q w)
-    ((PrincipalTaylorComputedApproximation.computedApproximant q J k).eval w)
-  rw [norm_sub_rev] at hn
-  have hpay : 1/(D : ℝ) ≤ ‖(PrincipalTaylorComputedApproximation.computedApproximant q J k).eval w‖ := by
-    have h' : (0 : ℝ) ≤ 1/(D : ℝ) := by positivity
-    have hscale : (2 : ℝ)/D - 1/(4*(D : ℝ)) ≥ 1/(D : ℝ) := by
-      rw [show (2 : ℝ)/D - 1/(4*(D : ℝ)) = (7/4)*(1/(D : ℝ)) by ring]
-      linarith only [h']
-    linarith only [hscale,he,hm,hn]
+  have hpay := vertex_margin_of_approx (hmargin w hw) he
   let e : Fin 0 → ℕ := Fin.elim0
   apply (vertexGuard_iff (num q) (num J) (num k) (num D) (num S) (num H) (num i.val) (num j.val) e
     (by rwa [eval_numeral]) (by rwa [eval_numeral])).2

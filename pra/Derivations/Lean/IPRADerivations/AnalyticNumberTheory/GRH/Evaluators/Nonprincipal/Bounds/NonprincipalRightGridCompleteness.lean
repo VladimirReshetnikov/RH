@@ -17,11 +17,10 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open DirichletCharacter Polynomial
 open StandardGaussianFiniteFolds (eval_numeral)
-open PrincipalRightBoxGrid (denominator first meshBase vertex)
-open PrincipalApproximantBounds (derivativeCap)
+open PrincipalRightBoxGrid (denominator first vertex)
 open PrincipalRightGridFormula (denominatorT samplingPrecisionT read_denominatorT read_samplingPrecisionT)
 open PrincipalRightRationalGrid (samplingPrecision sampling_payment)
-open PrincipalRightGridCompleteness (vertex_in_box exists_resolution_of_zero_free)
+open PrincipalRightGridCompleteness (mesh_pos vertex_in_box vertex_margin_of_approx exists_resolution_of_zero_free)
 open NonprincipalExponentRightBox (GridCertified vertexGuard_iff LFunction_box_margin)
 open NonprincipalExponentCoefficient (TableMatches)
 open NonprincipalExponentTaylorTable (computedApproximant computedApproximant_error)
@@ -48,7 +47,7 @@ theorem gridCertified_of_margin (C q h J L H D : PTm n) (e : Fin n → ℕ)
   let k := samplingPrecisionT D
   let P := computedApproximant C q h J k e
   have hQ : 0 < Q := Nat.pos_of_ne_zero (NeZero.ne Q)
-  have hS : 0 < S := by unfold S denominator meshBase derivativeCap; positivity
+  have hS : 0 < S := mesh_pos Q L' H' D' hQ hL hD
   change ∀ i : Fin (4*S+1), ∀ j : Fin (2*H'*S+1), first Q L' H' D' ≤ i.val → _
   intro i j hi
   have hw := vertex_in_box Q L' H' D' hQ hL hD hi (Nat.le_of_lt_succ i.isLt) (Nat.le_of_lt_succ j.isLt)
@@ -59,15 +58,7 @@ theorem gridCertified_of_margin (C q h J L H D : PTm n) (e : Fin n → ℕ)
       (mem_inner_disk_of_rectangle J' (re_box_lower hw) hw.2.1 hheight)).trans ?_
     rw [show termValue k e = samplingPrecision D' from read_samplingPrecisionT D e]
     exact sampling_payment D' hD
-  have hm := hmargin w hw
-  have hn := norm_sub_norm_le (χ.LFunction w) (P.eval w)
-  rw [norm_sub_rev] at hn
-  have hpay : 1/(D' : ℝ) ≤ ‖P.eval w‖ := by
-    have h' : (0 : ℝ) ≤ 1/(D' : ℝ) := by positivity
-    have hscale : (2 : ℝ)/D' - 1/(4*(D' : ℝ)) ≥ 1/(D' : ℝ) := by
-      rw [show (2 : ℝ)/D' - 1/(4*(D' : ℝ)) = (7/4)*(1/(D' : ℝ)) by ring]
-      linarith only [h']
-    linarith only [hscale,he,hm,hn]
+  have hpay := vertex_margin_of_approx (hmargin w hw) he
   have hS' : 0 < termValue (denominatorT q L H D) e := by rw [read_denominatorT]; exact hS
   apply (vertexGuard_iff C q h J k D (denominatorT q L H D) H (num i.val) (num j.val) e hD hS').2
   simpa only [P,w,S,Q,L',H',D',eval_numeral,read_denominatorT] using hpay

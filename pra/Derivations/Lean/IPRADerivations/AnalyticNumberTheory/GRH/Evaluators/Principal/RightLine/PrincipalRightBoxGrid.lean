@@ -148,27 +148,72 @@ theorem principal_partial_box_error (q L H D : ℕ) [NeZero q] (hD : 0 < D)
       field_simp [hq'.ne', hD'.ne', show B ≠ 0 by positivity, show B+1 ≠ 0 by positivity]
       ring
 
-/-- The Cauchy cap provides a modulus of continuity on the convex box. -/
-theorem principal_box_change (q L H : ℕ) [NeZero q] {z w : ℂ}
-    (hz : InBox L H z) (hw : InBox L H w) :
-    ‖LFunctionTrivChar₁ q z-LFunctionTrivChar₁ q w‖ ≤ (derivativeCap q H : ℝ)*‖z-w‖ := by
-  let U := {x : ℂ | InBox L H x}
+theorem convex_inBox (L H : ℕ) : Convex ℝ {x : ℂ | InBox L H x} := by
   have hv₁ : Convex ℝ {x : ℂ | x.re ∈ Icc (left L) 4} :=
     (convex_Icc _ _).linear_preimage (Complex.reCLM : ℂ →ₗ[ℝ] ℝ)
   have hv₂ : Convex ℝ {x : ℂ | x.im ∈ Icc (-(H : ℝ)) H} :=
     (convex_Icc _ _).linear_preimage (Complex.imCLM : ℂ →ₗ[ℝ] ℝ)
-  have hU : Convex ℝ U := by
-    have he : U = {x : ℂ | x.re ∈ Icc (left L) 4} ∩ {x : ℂ | x.im ∈ Icc (-(H : ℝ)) H} := by
-      ext x
-      simp only [U,InBox,mem_setOf_eq,mem_inter_iff,mem_Icc,abs_le]
-      tauto
-    rw [he]
-    exact hv₁.inter hv₂
-  refine hU.norm_image_sub_le_of_norm_hasDerivWithin_le
+  have he : {x : ℂ | InBox L H x} =
+      {x : ℂ | x.re ∈ Icc (left L) 4} ∩ {x : ℂ | x.im ∈ Icc (-(H : ℝ)) H} := by
+    ext x
+    simp only [InBox,mem_setOf_eq,mem_inter_iff,mem_Icc,abs_le]
+    tauto
+  rw [he]
+  exact hv₁.inter hv₂
+
+/-- The Cauchy cap provides a modulus of continuity on the convex box. -/
+theorem principal_box_change (q L H : ℕ) [NeZero q] {z w : ℂ}
+    (hz : InBox L H z) (hw : InBox L H w) :
+    ‖LFunctionTrivChar₁ q z-LFunctionTrivChar₁ q w‖ ≤ (derivativeCap q H : ℝ)*‖z-w‖ := by
+  refine (convex_inBox L H).norm_image_sub_le_of_norm_hasDerivWithin_le
     (fun x _ => ((differentiable_LFunctionTrivChar₁ q x).hasDerivAt).hasDerivWithinAt)
     (fun x hx => ?_) hw hz
   exact norm_principal_derivative_le q H (by linarith [(half_le_left L).trans hx.1]) hx.2.1
     (hx.2.2.trans (by linarith))
+
+theorem mesh_payment_of_cap_le (q L H D C : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D)
+    (hC : (C : ℝ) ≤ (derivativeCap q H : ℝ)) :
+    (C : ℝ)*(2/(denominator q L H D : ℝ)) ≤ 1/(4*(D : ℝ)) := by
+  let S := denominator q L H D
+  have hS : (0 : ℝ) < S := by unfold S denominator meshBase derivativeCap; positivity
+  have hD' : (0 : ℝ) < D := Nat.cast_pos.2 hD
+  have hcomp : 8*(D : ℝ)*(derivativeCap q H : ℝ) ≤ S := by
+    have hn : 8*D*derivativeCap q H ≤ S := by
+      unfold S denominator meshBase
+      exact Nat.le_mul_of_pos_right _ (by positivity)
+    exact_mod_cast hn
+  calc
+    _ ≤ (derivativeCap q H : ℝ)*(2/(S : ℝ)) := mul_le_mul_of_nonneg_right hC (by positivity)
+    _ ≤ _ := by
+      apply (le_div_iff₀ (by positivity)).2
+      calc
+        _ = (8*(D : ℝ)*(derivativeCap q H : ℝ))/(S : ℝ) := by ring
+        _ ≤ 1 := (div_le_one hS).2 hcomp
+
+/-- Any function whose box variation over two mesh steps and whose vertex
+approximation error each stay within `1/(4D)` inherits a uniform `1/(2D)`
+lower bound from checked `1/D` vertex margins. -/
+theorem box_margin_of_vertices (q L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)
+    (F V : ℂ → ℂ)
+    (heval : ∀ w, InBox L H w → ‖V w-F w‖ ≤ 1/(4*(D : ℝ)))
+    (hchange : ∀ z w, InBox L H z → InBox L H w → ‖z-w‖ ≤ 2/(denominator q L H D : ℝ) →
+      ‖F z-F w‖ ≤ 1/(4*(D : ℝ)))
+    (hc : let S := denominator q L H D
+      ∀ i : Fin (4*S+1), ∀ j : Fin (2*H*S+1), first q L H D ≤ i.val →
+        1/(D : ℝ) ≤ ‖V (vertex S H i.val j.val)‖) {z : ℂ} (hz : InBox L H z) :
+    1/(2*(D : ℝ)) ≤ ‖F z‖ := by
+  let S := denominator q L H D
+  obtain ⟨i,j,hi,hw,hdist⟩ := exists_near_vertex q L H D hL hD hz
+  let w := vertex S H i.val j.val
+  have hcert : 1/(D : ℝ) ≤ ‖V w‖ := hc i j hi
+  have he := heval w hw
+  have ht := hchange z w hz hw hdist
+  have hp := norm_sub_norm_le (V w) (F w)
+  have hf := norm_sub_norm_le (F w) (F z)
+  rw [norm_sub_rev] at hf
+  have hadd : (1 : ℝ)/D = 1/(4*(D : ℝ))+1/(4*(D : ℝ))+1/(2*(D : ℝ)) := by ring
+  rw [hadd] at hcert
+  linarith only [hcert,he,hp,hf,ht]
 
 /-- Each checked finite vertex margin transfers to the actual
 regularized principal function everywhere on the box. -/
@@ -178,34 +223,14 @@ theorem principal_box_margin_of_vertices (q L H D : ℕ) [NeZero q] (hL : 0 < L)
     (hc : let S := denominator q L H D
       ∀ i : Fin (4*S+1), ∀ j : Fin (2*H*S+1), first q L H D ≤ i.val →
         1/(D : ℝ) ≤ ‖V (vertex S H i.val j.val)‖) {z : ℂ} (hz : InBox L H z) :
-    1/(2*(D : ℝ)) ≤ ‖LFunctionTrivChar₁ q z‖ := by
-  let S := denominator q L H D
-  obtain ⟨i,j,hi,hw,hdist⟩ := exists_near_vertex q L H D hL hD hz
-  let w := vertex S H i.val j.val
-  have hcert : 1/(D : ℝ) ≤ ‖V w‖ := hc i j hi
-  have he := heval w hw
-  have hd := principal_box_change q L H hz hw
-  have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
-  have hD' : (0 : ℝ) < D := Nat.cast_pos.2 hD
-  have hcap : (0 : ℝ) < derivativeCap q H := by unfold derivativeCap; positivity
-  have hS : (0 : ℝ) < S := by unfold S denominator meshBase derivativeCap; positivity
-  have hcomp : 8*(D : ℝ)*(derivativeCap q H : ℝ) ≤ S := by
-    have hn : 8*D*derivativeCap q H ≤ S := by
-      unfold S denominator meshBase
-      exact Nat.le_mul_of_pos_right _ (by positivity)
-    exact_mod_cast hn
-  have hbudget : (derivativeCap q H : ℝ)*(2/(S : ℝ)) ≤ 1/(4*(D : ℝ)) := by
-    apply (le_div_iff₀ (by positivity)).2
-    calc
-      _ = (8*(D : ℝ)*(derivativeCap q H : ℝ))/(S : ℝ) := by ring
-      _ ≤ 1 := (div_le_one hS).2 hcomp
-  have ht := hd.trans ((mul_le_mul_of_nonneg_left hdist hcap.le).trans hbudget)
-  have hp := norm_sub_norm_le (V w) (LFunctionTrivChar₁ q w)
-  have hf := norm_sub_norm_le (LFunctionTrivChar₁ q w) (LFunctionTrivChar₁ q z)
-  rw [norm_sub_rev] at hf
-  have hadd : (1 : ℝ)/D = 1/(4*(D : ℝ))+1/(4*(D : ℝ))+1/(2*(D : ℝ)) := by ring
-  rw [hadd] at hcert
-  linarith only [hcert,he,hp,hf,ht]
+    1/(2*(D : ℝ)) ≤ ‖LFunctionTrivChar₁ q z‖ :=
+  box_margin_of_vertices q L H D hL hD (LFunctionTrivChar₁ q) V heval
+    (fun _ _ hz hw hdist =>
+      (principal_box_change q L H hz hw).trans
+        ((mul_le_mul_of_nonneg_left hdist (Nat.cast_nonneg _)).trans
+          (mesh_payment_of_cap_le q L H D (derivativeCap q H)
+            (Nat.pos_of_ne_zero (NeZero.ne q)) hL hD le_rfl)))
+    hc hz
 
 /-- Each checked finite vertex margin transfers to the actual
 regularized principal function everywhere on the box. -/

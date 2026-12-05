@@ -17,18 +17,16 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open DirichletCharacter Polynomial StandardArithmetic
-open StandardGaussian (readInteger_nat)
 open StandardGaussianFiniteFolds (eval_numeral)
-open StandardGaussianCoefficientError (read_rationalLE_iff)
 open RationalIntegerNormalization (normalize)
 open RationalArgmin (rationalLE)
-open QuadraticRightBoxGrid (centeredVertex normSquare read_normalize read_normSquare read_centeredVertex
+open QuadraticRightBoxGrid (centeredVertex normSquare read_centeredVertex read_vertexGuard_iff
   re_box_lower norm_box_change mesh_payment)
-open PrincipalRightBoxGrid (denominator meshBase first vertex exists_near_vertex)
+open PrincipalRightBoxGrid (denominator meshBase first vertex box_margin_of_vertices)
 open PrincipalRightRationalGrid (samplingPrecision sampling_payment)
 open PrincipalRightGridFormula (denominatorT samplingPrecisionT read_denominatorT read_samplingPrecisionT)
 open PrincipalApproximantBounds (derivativeCap)
-open ComplexQuarticBoxCover (InBox left)
+open ComplexQuarticBoxCover (InBox)
 open NonprincipalExponentCoefficient (TableMatches)
 open NonprincipalExponentTaylorTable (scheduledTable computedApproximant read_scheduled computedApproximant_error)
 open QuarticTaylorApproximation (anchor innerRadius mem_inner_disk_of_rectangle)
@@ -54,14 +52,8 @@ theorem vertexGuard_iff (C q h J k D S H i j : PTm n) (e : Fin n → ℕ)
     naturalTerms.Holds (vertexGuard C q h J k D S H i j) e ↔
       1/(termValue D e : ℝ) ≤ ‖(computedApproximant C q h J k e).eval
         (vertex (termValue S e) (termValue H e) (termValue i e) (termValue j e))‖ := by
-  have hd : 0 < termValue (D*D) e := by rw [eval_mul]; exact Nat.mul_pos hD hD
-  have hOne : termValue (one : PTm n) e = 1 := rfl
-  rw [vertexGuard,read_rationalLE_iff,read_normalize _ _ _ hd,readInteger_nat,read_normSquare,
-    read_scheduled,read_centeredVertex _ _ _ _ _ _ hS,sub_add_cancel,hOne,eval_mul,Nat.cast_one,Nat.cast_mul]
-  have hsq : (1/(termValue D e : ℝ))^2 = 1/((termValue D e : ℝ)*termValue D e) := by
-    rw [div_pow,one_pow,pow_two]
-  rw [← hsq]
-  exact ⟨fun h => le_of_sq_le_sq h (by positivity),fun h => pow_le_pow_left₀ (by positivity) h _⟩
+  rw [vertexGuard,read_vertexGuard_iff _ _ _ hD,read_scheduled,
+    read_centeredVertex _ _ _ _ _ _ hS,sub_add_cancel]
 
 /-- The actual rational mesh tests give the report margin on the whole box. -/
 theorem LFunction_box_margin (C q h J L H D : PTm n) (e : Fin n → ℕ)
@@ -77,32 +69,19 @@ theorem LFunction_box_margin (C q h J L H D : PTm n) (e : Fin n → ℕ)
   let J' := termValue J e
   let S := denominator Q L' H' D'
   let k := samplingPrecisionT D
-  let P := computedApproximant C q h J k e
-  let F := χ.LFunction
   have hQ : 0 < Q := Nat.pos_of_ne_zero (NeZero.ne Q)
   have hS : 0 < S := by unfold S denominator meshBase derivativeCap; positivity
-  obtain ⟨i,j,hi,hw,hdist⟩ := exists_near_vertex Q L' H' D' hL hD hz
-  let w := vertex S H' i.val j.val
   have hS' : 0 < termValue (denominatorT q L H D) e := by rw [read_denominatorT]; exact hS
-  have hcert : 1/(D' : ℝ) ≤ ‖P.eval w‖ := by
-    have hv := (vertexGuard_iff C q h J k D (denominatorT q L H D) H (num i.val) (num j.val)
-      e hD hS').1 (hc i j hi)
-    simpa only [P,w,S,Q,L',H',D',eval_numeral,read_denominatorT] using hv
-  have hheight : |w.im| ≤ (J' : ℝ)+8 := hw.2.2.trans (by exact_mod_cast hHJ)
-  have he : ‖P.eval w-F w‖ ≤ 1/(4*(D' : ℝ)) := by
-    refine (computedApproximant_error C q h J k e χ hχ hh hrows
-      (mem_inner_disk_of_rectangle J' (re_box_lower hw) hw.2.1 hheight)).trans ?_
-    rw [show termValue k e = samplingPrecision D' from read_samplingPrecisionT D e]
-    exact sampling_payment D' hD
-  have hd := norm_box_change χ hχ L' H' hz hw
-  have ht := hd.trans ((mul_le_mul_of_nonneg_left hdist (by positivity)).trans (mesh_payment Q L' H' D' hQ hL hD))
-  have hp := norm_sub_norm_le (P.eval w) (F w)
-  have hf := norm_sub_norm_le (F w) (F z)
-  rw [norm_sub_rev] at hf
-  have hadd : (1 : ℝ)/D' = 1/(4*(D' : ℝ))+1/(4*(D' : ℝ))+1/(2*(D' : ℝ)) := by ring
-  rw [hadd] at hcert
-  change 1/(2*(D' : ℝ)) ≤ ‖F z‖
-  linarith only [hcert,he,hp,hf,ht]
+  refine box_margin_of_vertices Q L' H' D' hL hD χ.LFunction (computedApproximant C q h J k e).eval
+    (fun w hw => (computedApproximant_error C q h J k e χ hχ hh hrows
+      (mem_inner_disk_of_rectangle J' (re_box_lower hw) hw.2.1 (hw.2.2.trans (by exact_mod_cast hHJ)))).trans
+      (by rw [show termValue k e = samplingPrecision D' from read_samplingPrecisionT D e]; exact sampling_payment D' hD))
+    (fun z w hz hw hdist =>
+      (norm_box_change χ hχ L' H' hz hw).trans
+        ((mul_le_mul_of_nonneg_left hdist (Nat.cast_nonneg _)).trans (mesh_payment Q L' H' D' hQ hL hD)))
+    (fun i j hi => by
+      have hv := (vertexGuard_iff C q h J k D (denominatorT q L H D) H (num i.val) (num j.val) e hD hS').1 (hc i j hi)
+      simpa only [S,Q,L',H',D',eval_numeral,read_denominatorT] using hv) hz
 
 /-- Literal rational certification gives the comparison for any common
 split approximation to the same analytic character. -/

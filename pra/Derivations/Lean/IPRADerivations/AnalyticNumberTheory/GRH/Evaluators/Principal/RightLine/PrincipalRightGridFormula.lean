@@ -16,10 +16,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open DirichletCharacter StandardArithmetic Polynomial
-open StandardGaussian (readInteger_nat)
 open StandardGaussianFiniteFolds (eval_numeral)
-open StandardGaussianCoefficientError (read_rationalLE_iff)
-open QuadraticRightBoxGrid (read_normalize read_normSquare read_centeredVertex)
+open QuadraticRightBoxGrid (read_centeredVertex read_vertexGuard_iff)
 open QuarticTaylorBudgets (strictBinaryLength read_strictBinaryLength)
 open PrincipalRightBoxGrid (denominator first meshBase vertex)
 open PrincipalRightRationalGrid (samplingPrecision vertexGuard GridCertified)
@@ -103,14 +101,15 @@ theorem vertexGuard_iff (q J k D S H i j : PTm n) (e : Fin n → ℕ) (hD : 0 < 
     (hS : 0 < termValue S e) : naturalTerms.Holds (vertexGuard q J k D S H i j) e ↔
       1/(termValue D e : ℝ) ≤ ‖(computedApproximant (termValue q e) (termValue J e)
         (termValue k e)).eval (vertex (termValue S e) (termValue H e) (termValue i e) (termValue j e))‖ := by
-  have hd : 0 < termValue (D*D) e := by rw [eval_mul]; exact Nat.mul_pos hD hD
-  have hOne : termValue (one : PTm n) e = 1 := rfl
-  rw [vertexGuard,read_rationalLE_iff,read_normalize _ _ _ hd,readInteger_nat,read_normSquare,
-    read_scheduled_program,read_centeredVertex _ _ _ _ _ _ hS,sub_add_cancel,hOne,eval_mul,Nat.cast_one,Nat.cast_mul]
-  have hsq : (1/(termValue D e : ℝ))^2 = 1/((termValue D e : ℝ)*termValue D e) := by
-    rw [div_pow,one_pow,pow_two]
-  rw [← hsq]
-  exact ⟨fun h => le_of_sq_le_sq h (by positivity),fun h => pow_le_pow_left₀ (by positivity) h _⟩
+  rw [vertexGuard,read_vertexGuard_iff _ _ _ hD,
+    read_scheduled_program,read_centeredVertex _ _ _ _ _ _ hS,sub_add_cancel]
+
+/-- Hypotheses on a pair of in-range grid indices, then the indicated test. -/
+def allActive (q L H D : PTm n) (body : Fm PTm (n+2)) : Fm PTm n :=
+  let up := fun t : PTm n => Syn.shift (Syn.shift t)
+  let S := denominatorT q L H D
+  .all (.all (lt (var 1) (up (succ (num 4*S))) ⟶ lt (var 0) (up (succ (two*H*S))) ⟶
+    le (up (firstT q L H D)) (var 1) ⟶ body))
 
 /-- Every active pair of bounded mesh indices passes its rational guard. -/
 def gridFormula (q J L H D : PTm n) : Fm PTm n :=
@@ -121,11 +120,26 @@ def gridFormula (q J L H D : PTm n) : Fm PTm n :=
   .all (.all (lt (var 1) (up (succ (num 4*S))) ⟶ lt (var 0) (up (succ (two*H*S))) ⟶
     le (up I) (var 1) ⟶ vertexGuard (up q) (up J) (up k) (up D) (up S) (up H) (var 1) (var 0)))
 
-private theorem first_index (e : Fin n → ℕ) (i j : ℕ) :
+theorem first_index (e : Fin n → ℕ) (i j : ℕ) :
     termValue (var 1 : PTm (n+2)) (Fin.cases j (Fin.cases i e)) = i := rfl
 
-private theorem second_index (e : Fin n → ℕ) (i j : ℕ) :
+theorem second_index (e : Fin n → ℕ) (i j : ℕ) :
     termValue (var 0 : PTm (n+2)) (Fin.cases j (Fin.cases i e)) = j := rfl
+
+private theorem holds_all (A : Fm PTm (n+1)) (e : Fin n → ℕ) :
+    naturalTerms.Holds (.all A) e ↔ ∀ x, naturalTerms.Holds A (Fin.cases x e) := Iff.rfl
+
+private theorem holds_imp (A B : Fm PTm n) (e : Fin n → ℕ) :
+    naturalTerms.Holds (A ⟶ B) e ↔ (naturalTerms.Holds A e → naturalTerms.Holds B e) := Iff.rfl
+
+theorem holds_allActive (q L H D : PTm n) (body : Fm PTm (n+2)) (e : Fin n → ℕ) :
+    let S := denominator (termValue q e) (termValue L e) (termValue H e) (termValue D e)
+    naturalTerms.Holds (allActive q L H D body) e ↔ ∀ i j : ℕ,
+      i < 4*S+1 → j < 2*termValue H e*S+1 →
+      first (termValue q e) (termValue L e) (termValue H e) (termValue D e) ≤ i →
+      naturalTerms.Holds body (Fin.cases j (Fin.cases i e)) := by
+  simp only [allActive,holds_all,holds_imp,holds_lt,holds_le,first_index,second_index,eval_shift,
+    eval_succ,eval_mul,eval_numeral,eval_zero,Nat.zero_add,Nat.reduceAdd,read_denominatorT,read_firstT]
 
 set_option maxRecDepth 1500 in
 private theorem holds_vertex_margin (q J L H D : PTm n) (e : Fin n → ℕ)
@@ -139,24 +153,11 @@ private theorem holds_vertex_margin (q J L H D : PTm n) (e : Fin n → ℕ)
         1/(termValue D e : ℝ) ≤ ‖P.eval (vertex S (termValue H e) i j)‖ := by
   let up := fun t : PTm n => Syn.shift (Syn.shift t)
   let S := denominatorT q L H D
-  let I := firstT q L H D
   let k := samplingPrecisionT D
-  let X := lt (var 1) (up (succ (num 4*S)))
-  let Y := lt (var 0) (up (succ (two*H*S)))
-  let A := le (up I) (var 1)
   let G := vertexGuard (up q) (up J) (up k) (up D) (up S) (up H) (var 1) (var 0)
   let v : ℕ → ℕ → Fin (n+2) → ℕ := fun i j => Fin.cases j (Fin.cases i e)
-  change (∀ i j : ℕ, naturalTerms.Holds X (v i j) → naturalTerms.Holds Y (v i j) →
-    naturalTerms.Holds A (v i j) → naturalTerms.Holds G (v i j)) ↔ _
-  have hx (i j : ℕ) : naturalTerms.Holds X (v i j) ↔
-      i < 4*denominator (termValue q e) (termValue L e) (termValue H e) (termValue D e)+1 := by
-    simp only [X,v,up,S,holds_lt,first_index,eval_shift,eval_succ,eval_mul,eval_numeral,read_denominatorT]
-  have hy (i j : ℕ) : naturalTerms.Holds Y (v i j) ↔
-      j < 2*termValue H e*denominator (termValue q e) (termValue L e) (termValue H e) (termValue D e)+1 := by
-    simp only [Y,v,up,S,holds_lt,second_index,eval_shift,eval_succ,eval_mul,eval_zero,Nat.zero_add,Nat.reduceAdd,read_denominatorT]
-  have ha (i j : ℕ) : naturalTerms.Holds A (v i j) ↔
-      first (termValue q e) (termValue L e) (termValue H e) (termValue D e) ≤ i := by
-    simp only [A,v,up,I,holds_le,eval_shift,first_index,read_firstT]
+  change naturalTerms.Holds (allActive q L H D G) e ↔ _
+  refine (holds_allActive q L H D G e).trans ?_
   have hg (i j : ℕ) : naturalTerms.Holds G (v i j) ↔
       1/(termValue D e : ℝ) ≤ ‖(computedApproximant (termValue q e) (termValue J e)
         (samplingPrecision (termValue D e))).eval
@@ -167,11 +168,8 @@ private theorem holds_vertex_margin (q J L H D : PTm n) (e : Fin n → ℕ)
       simpa only [v,up,S,eval_shift,read_denominatorT] using hS
     have he := vertexGuard_iff (up q) (up J) (up k) (up D) (up S) (up H) (var 1) (var 0) (v i j) hd hs
     simpa only [G,v,up,S,k,eval_shift,read_denominatorT,read_samplingPrecisionT,first_index,second_index] using he
-  constructor
-  · intro h i j hi hj hf
-    exact (hg i j).1 (h i j ((hx i j).2 hi) ((hy i j).2 hj) ((ha i j).2 hf))
-  · intro h i j hi hj hf
-    exact (hg i j).2 (h i j ((hx i j).1 hi) ((hy i j).1 hj) ((ha i j).1 hf))
+  exact forall₂_congr fun i j => imp_congr_right fun _ => imp_congr_right fun _ =>
+    imp_congr_right fun _ => hg i j
 
 /-- The exact finite certificate used by the principal contour is the
 standard reading of a single bounded object formula. -/
