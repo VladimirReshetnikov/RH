@@ -107,4 +107,60 @@ theorem central_mass (grid : Grid) (horizon : PTm 1) (x : PTm n)
     PTm.subst_mul, subst_ap2, PTm.subst_monus, PTm.subst_num, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
     Matrix.cons_val_one, Matrix.cons_val_zero] using lower
 
+/-- The next weight at horizon `N+1` pays the current weight at horizon
+`N` and leaves the same expression at horizon `N+1`. -/
+private theorem weight_step (i S N : PTm n) (hi : Γ ⊢[PRAAx] le i N) :
+    Γ ⊢[PRAAx] weight i S N+weight (succ i) S (succ N) ≐ weight i S (succ N) := by
+  let d := monus N i
+  have next : Γ ⊢[PRAAx] weight (succ i) S (succ N) ≐
+      num 9*(pw S i*S)*pw (succ S) d :=
+    congrMul (congrMul (.eqRefl _) (pw_succ S i))
+      (congrAp2 powF (succ_monus_succ N i) (.eqRefl _))
+  have old : Γ ⊢[PRAAx] weight i S (succ N) ≐
+      num 9*pw S i*(pw (succ S) d*succ S) :=
+    congrMul (.eqRefl _)
+      ((congrAp2 powF (Common.monus_succ_of_le hi) (.eqRefl _)).eqTrans (pw_succ _ _))
+  exact (congrAdd (.eqRefl _) next).eqTrans
+    ((by unfold weight d; ipra_ring : Γ ⊢[PRAAx]
+      weight i S N+num 9*(pw S i*S)*pw (succ S) d ≐ num 9*pw S i*(pw (succ S) d*succ S)).eqTrans old.eqSymm)
+
+private theorem weight_at (grid : Grid) (horizon : PTm 1) (i x : PTm n) :
+    inst2 (geometricGrid grid horizon).weight i x =
+      weight i (Grid.scalarAt grid.denominator x) (Grid.scalarAt horizon x) := by
+  simp only [geometricGrid, weight, inst2, Grid.scalarAt, PTm.subst_mul, subst_ap2, PTm.subst_monus,
+    PTm.subst_num, ConciseIPRA.PTm.subst_succ, Syn.subst_subst, Syn.subst_var, Matrix.cons_val_one,
+    Matrix.cons_val_zero]
+
+/-- The exact geometric prefix weighs at most `S+1` times its common
+denominator. This is the zeroth moment used in bounding the tails. -/
+theorem total_mass (grid : Grid) (horizon : PTm 1) (x : PTm n) :
+    let S := Grid.scalarAt grid.denominator x
+    let N := Grid.scalarAt horizon x
+    Γ ⊢[PRAAx] le (ap2 (sumF (geometricGrid grid horizon).weight) N x)
+      (num 9*pw (succ S) (succ N)) := by
+  intro S N
+  let f := (geometricGrid grid horizon).weight
+  let g := (geometricGrid grid (succ horizon)).weight
+  have bound := sum_le_of_decrease (Γ := Γ) f g N x (.allI (.impI (by
+    rw [weight_at, weight_at, weight_at]
+    have hs : Grid.scalarAt (succ horizon) (Syn.shift x) = succ (Syn.shift N) := by
+      simp only [Grid.scalarAt, N, Syn.shift, ConciseIPRA.PTm.subst_succ, Syn.subst_subst]
+    have hd : Grid.scalarAt grid.denominator (Syn.shift x) = Syn.shift S := by
+      simp only [Grid.scalarAt, S, Syn.shift, Syn.subst_subst]
+    have hn : Grid.scalarAt horizon (Syn.shift x) = Syn.shift N := by
+      simp only [Grid.scalarAt, N, Syn.shift, Syn.subst_subst]
+    rw [hs, hd, hn]
+    exact le_congr (weight_step (var 0) (Syn.shift S) (Syn.shift N) (le_of_lt Prf.hyp0)).eqSymm
+      (.eqRefl _) (le_refl _))))
+  rw [show inst2 g zero x = weight zero S (succ N) by
+    unfold g
+    rw [weight_at]
+    simp only [Grid.scalarAt, N, S, ConciseIPRA.PTm.subst_succ]] at bound
+  have atZero : Γ ⊢[PRAAx] weight zero S (succ N) ≐ num 9*pw (succ S) (succ N) := by
+    unfold weight
+    refine (congrMul (congrMul (.eqRefl _) (pw_zero S))
+      (congrAp2 powF (monus_zero (succ N)) (.eqRefl _))).eqTrans ?_
+    ipra_ring
+  exact le_trans (le_add_right _ _) (le_congr (.eqRefl _) atZero bound)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaGeometricWeights
