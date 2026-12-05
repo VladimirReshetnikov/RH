@@ -16,6 +16,10 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Combinatorics.BinomialTwo (bt bt_at binomial_two)
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb)
 open Products (fact)
+open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack subst_pack)
+open GaussianReciprocalHorner (qmul_associative)
+open GaussianRationalPowerAlgebra (qmul_commutative)
 open ComplexPhase (logSample subst_logSample)
 open GammaEulerConstantName (mesh subst_mesh)
 open GammaEulerMesh (factorial_positive)
@@ -24,8 +28,8 @@ open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radiu
 open GaussianEulerDecayFactorBounds (fraction_is_radius_point)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteSum (sum subst_sum)
-open GaussianRationalHorner (positive_product qadd qmul)
+open GaussianRationalFiniteSum (sum subst_sum termsEqual multiplyBody multiply_body_at sum_multiply)
+open GaussianRationalHorner (positive_product qadd qmul subst_qmul)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalNaturalScale (naturalPoint natScale natScale_as_product)
 open GaussianRationalPowerDifference (budget bounded_sum_one power_distance_bound)
@@ -135,5 +139,76 @@ theorem log_power_at_divisor (l m d T k : PTm n)
     ipra_congr (logSample (var 0) (var 1) : PTm 2) with [.eqRefl l,prod] using [subst_logSample]
   exact distance_congr (congrAp2 powerF (.eqRefl _) log) (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (log_power_product l d e T k hd₁ he (le_congr prod.eqSymm (.eqRefl _) hT))
+
+/-- Attach a fixed observed factor to each of the two sampled log powers. -/
+def weightedRow (l a b k A B j : PTm n) : PTm n :=
+  natScale (gb k j)
+    (qmul (qmul (power (logSample l a) j) A) (qmul (power (logSample l b) (monus k j)) B))
+
+ipra_subst weightedRow
+
+def weightedData (l a b k A B : PTm n) : PTm n := pack ![l,a,b,k,A,B]
+
+ipra_subst weightedData [subst_pack]
+
+private def field (i : Fin 6) (x : PTm n) : PTm n := at1 (projections 6 i) x
+
+private theorem subst_field {r : ℕ} (i : Fin 6) (σ : Fin n → PTm r) (x : PTm n) :
+    Syn.subst σ (field i x) = field i (Syn.subst σ x) := at1_subst _ _ _
+
+def weightedBody : PTm 2 :=
+  let x := var 1
+  weightedRow (field 0 x) (field 1 x) (field 2 x) (field 3 x) (field 4 x) (field 5 x) (var 0)
+
+theorem weighted_body_at (l a b k A B j : PTm n) :
+    Γ ⊢[PRAAx] inst2 weightedBody j (weightedData l a b k A B) ≐ weightedRow l a b k A B j := by
+  let xs : Fin 6 → PTm n := ![l,a,b,k,A,B]
+  let x := weightedData l a b k A B
+  have read (i : Fin 6) : Γ ⊢[PRAAx] field i x ≐ xs i := projections_pack xs i
+  change Γ ⊢[PRAAx] inst2 weightedBody j x ≐ weightedRow (xs 0) (xs 1) (xs 2) (xs 3) (xs 4) (xs 5) j
+  simp only [weightedBody,inst2,subst_weightedRow,subst_field,Syn.subst_var,
+    Matrix.cons_val_zero,Matrix.cons_val_one]
+  ipra_congr (weightedRow (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
+    with [read 0,read 1,read 2,read 3,read 4,read 5,.eqRefl j] using [subst_weightedRow]
+
+private theorem multiply_weighted_row (l a b k A B j : PTm n)
+    (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) (hj : Γ ⊢[PRAAx] le j k) :
+    Γ ⊢[PRAAx] inst2 (multiplyBody (radiusBody bt)) j (pairT (qmul A B) (foldData l a b k)) ≐
+      weightedRow l a b k A B j := by
+  let P := power (logSample l a) j
+  let Q := power (logSample l b) (monus k j)
+  let c := gb k j
+  let C := naturalPoint c
+  have row := (multiply_body_at (radiusBody bt) (qmul A B) j (foldData l a b k)).eqTrans
+    (qmul_congr (.eqRefl _) (fold_row l a b k j ha hb hj))
+  have grouped : Γ ⊢[PRAAx] qmul (qmul P Q) (qmul A B) ≐ qmul (qmul P A) (qmul Q B) := by
+    have rotate : Γ ⊢[PRAAx] qmul Q (qmul A B) ≐ qmul A (qmul Q B) :=
+      (qmul_associative Q A B).eqSymm.eqTrans
+        ((qmul_congr (qmul_commutative Q A) (.eqRefl B)).eqTrans (qmul_associative A Q B))
+    exact (qmul_associative P Q (qmul A B)).eqTrans
+      ((qmul_congr (.eqRefl P) rotate).eqTrans (qmul_associative P A (qmul Q B)).eqSymm)
+  refine row.eqTrans ((qmul_congr (.eqRefl _) (natScale_as_product c (qmul P Q))).eqTrans ?_)
+  refine (qmul_commutative (qmul A B) (qmul C (qmul P Q))).eqTrans ?_
+  refine (qmul_associative C (qmul P Q) (qmul A B)).eqTrans ?_
+  exact (qmul_congr (.eqRefl C) grouped).eqTrans (natScale_as_product c _).eqSymm
+
+/-- At the original finite cutoff, multiplication of the binomial logarithm
+fold by the observed product equals the sum of independently weighted factors. -/
+theorem weighted_fold (l a b k A B : PTm n)
+    (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] sum weightedBody (succ k) (weightedData l a b k A B) ≐
+      qmul (fold l a b k) (qmul A B) := by
+  have rows : Γ ⊢[PRAAx] termsEqual weightedBody (multiplyBody (radiusBody bt)) (succ k)
+      (weightedData l a b k A B) (pairT (qmul A B) (foldData l a b k)) := by
+    refine .allI (.impI ?_)
+    simp only [Syn.shift,subst_weightedData,subst_pairT,subst_qmul,subst_foldData,PTm.subst_succ]
+    let sh (w : PTm n) := Syn.shift w
+    let j : PTm (n+1) := var 0
+    let Δ := lt j (succ (sh k)) :: Γ.map Fm.shift
+    exact (weighted_body_at (Γ := Δ) (sh l) (sh a) (sh b) (sh k) (sh A) (sh B) j).eqTrans
+      (multiply_weighted_row (sh l) (sh a) (sh b) (sh k) (sh A) (sh B) j
+        (Order.shift_one_le ha).wk (Order.shift_one_le hb).wk (Order.le_of_lt_succ Prf.hyp0)).eqSymm
+  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ rows).eqTrans
+    ((sum_multiply _ _ _ _).eqTrans (qmul_commutative (qmul A B) (fold l a b k)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterLogProductPowers
