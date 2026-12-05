@@ -8,26 +8,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthRectangularDeter
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthCarryCoefficientDeterminant (monic_carry_coefficient_mul_det_at)
-open HeckeColengthColumnPrefixDeterminant (columnExponentSum subst_columnExponentSum
-  column_exponent_sum_zero column_exponent_sum_succ determinantDigit subst_determinantDigit
-  determinant_digit_congr combine_power_scale)
-open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord subst_firstMonicIrreducibleWord)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
-open HeckeColengthMonicWordLift (prescribedMonicWord subst_prescribedMonicWord lift_monic_word_lt)
+open HeckeColengthColumnPrefixDeterminant (columnExponentSum determinantDigit determinant_digit_congr
+  monic_prefix_det_scale_of_step)
+open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
+open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthMonicWordLift (prescribedMonicWord lift_monic_word_lt)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (unitVector)
-open HeckeColengthPivotSelection (carryColumn)
-open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthRectangularPrefix (rectangularCoefficientPrefix subst_rectangularCoefficientPrefix
   rectangular_coefficient_prefix_zero rectangular_coefficient_prefix_succ monic_rectangular_prefix_pivot_live)
-open HeckeColengthResidueDeterminant (residue_determinant_coordinate_reduced)
 open HeckeColengthResidueIdentityDeterminant (monic_residue_identity_det_at)
-open HeckeColengthResidueMatrixIdentity (residueIdentity subst_residueIdentity)
-open HeckeColengthResidueMatrixProduct (residueMatrixProduct residueMatrixProductRect)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueMatrixIdentity (residueIdentity)
+open HeckeColengthResidueMatrixProduct (residueMatrixProductRect)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 
 set_option autoImplicit false
 set_option maxHeartbeats 660000
@@ -46,77 +41,37 @@ theorem monic_rectangular_prefix_det_scale_at (p D S A E m r H N l : PTm k)
     (Γ ⊢[PRAAx] determinantDigit P C (rectangularCoefficientPrefix P C A p E m r N) m l ≐
       rem (pw p (columnExponentSum E N) * determinantDigit P C (residueIdentity P m) m l) (modulus P)) := by
   intro q C P hl
-  let p' := Syn.shift p
-  let D' := Syn.shift D
-  let S' := Syn.shift S
-  let H' := Syn.shift H
-  let A' := Syn.shift A
-  let E' := Syn.shift E
-  let m' := Syn.shift m
-  let r' := Syn.shift r
-  let l' := Syn.shift l
-  let q' := pw p' (succ H')
-  let F' := prescribedMonicWord p' (succ H') D'
-  let C' := monicProductWord q' D' F'
-  let P' := rawPacketFromTensor q' D' C' S'
-  let j : PTm (k+1) := var 0
-  let I := determinantDigit P' C' (rectangularCoefficientPrefix P' C' A' p' E' m' r' j) m' l' ≐
-    rem (pw p' (columnExponentSum E' j) * determinantDigit P' C' (residueIdentity P' m') m' l') (modulus P')
-  have hp : Γ ⊢[PRAAx] le two p := (prime_of_test hpc).andE₁
-  have hq : Γ ⊢[PRAAx] le two q := le_trans hp (le_base_pw (Order.lt_succ_of_le (zero_le H)))
-  have qPos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
-  have baseDet := residue_determinant_coordinate_reduced (modulus P) (productTable P C) (width P) (unitVector P) (residueIdentity P m) m l qPos hl
-  have upto : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · let x := determinantDigit P C (residueIdentity P m) m l
-      have e := (congrAp2 powF (column_exponent_sum_zero (Γ := Γ) E) (.eqRefl p)).eqTrans (pw_zero p)
-      have scale : Γ ⊢[PRAAx] pw p (columnExponentSum E zero) * x ≐ x :=
-        (congrMul e (.eqRefl x)).eqTrans (one_mul x)
-      have base := (determinant_digit_congr P C m l (rectangular_coefficient_prefix_zero P C A p E m r)).eqTrans
-        (baseDet.eqSymm.eqTrans (congrAp2 remF scale.eqSymm (.eqRefl (modulus P))))
-      simpa only [I, q', F', C', P', p', D', S', H', A', E', m', r', l', j, Fm.subst_eq,
-        subst_determinantDigit, subst_rectangularCoefficientPrefix, subst_residueIdentity, subst_rawPacketFromTensor, subst_monicProductWord,
-        subst_prescribedMonicWord, subst_columnExponentSum, pw, rem, subst_ap2, PTm.subst_mul, modulus,
-        subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using base
-    · refine .impI ?_
-      let Δ := lt j (Syn.shift N) :: I :: Γ.map Fm.shift
-      have past : Δ ⊢[PRAAx] I := Prf.hyp0.wk
-      have jLt : Δ ⊢[PRAAx] lt j r' := lt_of_lt_of_le Prf.hyp0 (Order.shift_le hN).wk.wk
-      have hpc' : Δ ⊢[PRAAx] le one (ap1 primeCode p') := by
-        simpa only [Δ, p', Syn.shift, subst_ap1] using (Order.shift_one_le hpc).wk.wk
-      have found' : Δ ⊢[PRAAx] lt (firstMonicIrreducibleWord p' D') (pw p' D') := by
-        simpa only [Δ, p', D', Syn.shift, pw, subst_ap2, subst_firstMonicIrreducibleWord] using (Order.shift_lt found).wk.wk
-      have hl' : Δ ⊢[PRAAx] lt l' (width P') := by
-        simpa only [Δ, l', p', D', H', S', q', C', P', F', P, C, q, Syn.shift, width,
-          subst_fstT, subst_sndT, subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord,
-          pw, subst_ap2, ConciseIPRA.PTm.subst_succ] using (Order.shift_lt hl).wk.wk
-      have hq' : Δ ⊢[PRAAx] le two q' := le_trans (prime_of_test hpc').andE₁
-        (le_base_pw (Order.lt_succ_of_le (zero_le H')))
-      have fit := lift_monic_word_lt p' q' D' (firstMonicIrreducibleWord p' D') (le_trans le_one_two hq')
-      have live := monic_rectangular_prefix_pivot_live p' D' S' A' E' m' r' H' j hpc'
-        (Order.shift_one_le hD).wk.wk found' (Order.shift_one_le hm).wk.wk jLt
-      let K := rectangularCoefficientPrefix P' C' A' p' E' m' r' j
-      let X := residueMatrixProductRect P' C' K A' m' r'
-      let a := pw p' (entry E' j)
-      let M := carryColumn P' C' X a m' j
-      have nextK : Δ ⊢[PRAAx] rectangularCoefficientPrefix P' C' A' p' E' m' r' (succ j) ≐
-          residueMatrixProduct P' C' M K m' := rectangular_coefficient_prefix_succ P' C' A' p' E' m' r' j
-      have scale := monic_carry_coefficient_mul_det_at q' D' F' S' (unitVector P') X K a m' j l' hq'
-        (Order.shift_one_le hD).wk.wk fit live hl'
-      have step : Δ ⊢[PRAAx] determinantDigit P' C' (rectangularCoefficientPrefix P' C' A' p' E' m' r' (succ j)) m' l' ≐
-          rem (a * determinantDigit P' C' K m' l') (modulus P') :=
-        (determinant_digit_congr P' C' m' l' nextK).eqTrans scale
-      have pos := raw_packet_modulus_positive q' D' C' S' (le_trans le_one_two hq')
-      have next := step.eqTrans ((congrAp2 remF (congrMul (.eqRefl (pw p' (entry E' j))) past) (.eqRefl (modulus P'))).eqTrans
-        (combine_power_scale p' (modulus P') E' j (determinantDigit P' C' (residueIdentity P' m') m' l') pos))
-      simpa only [I, q', F', C', P', p', D', S', H', A', E', m', r', l', j, Fm.subst_eq,
-        subst_determinantDigit, subst_rectangularCoefficientPrefix, subst_residueIdentity, subst_rawPacketFromTensor, subst_monicProductWord,
-        subst_prescribedMonicWord, subst_columnExponentSum, pw, rem, subst_ap2, PTm.subst_mul, modulus,
-        subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift] using next
-  simpa only [I, q', F', C', P', p', D', S', H', A', E', m', r', l', j, Fm.subst_eq,
-    subst_determinantDigit, subst_rectangularCoefficientPrefix, subst_residueIdentity, subst_rawPacketFromTensor, subst_monicProductWord,
-    subst_prescribedMonicWord, subst_columnExponentSum, pw, rem, subst_ap2, PTm.subst_mul, modulus,
-    subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using upto
+  let seq : PTm (k+1) :=
+    rectangularCoefficientPrefix (Syn.shift P) (Syn.shift C) (Syn.shift A) (Syn.shift p) (Syn.shift E)
+      (Syn.shift m) (Syn.shift r) (var 0)
+  have hzero : Γ ⊢[PRAAx] Syn.subst (Syn.inst zero) seq ≐ residueIdentity P m := by
+    simp only [seq, subst_rectangularCoefficientPrefix, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+    exact rectangular_coefficient_prefix_zero P C A p E m r
+  have res := monic_prefix_det_scale_of_step p D S (residueIdentity P m) E m H N l seq hpc hD found hl hzero
+    (fun hpc' hD' found' hq' fit hl' hP' hC' => by
+      let P' := rawPacketFromTensor (pw (Syn.shift p) (succ (Syn.shift H))) (Syn.shift D)
+        (monicProductWord (pw (Syn.shift p) (succ (Syn.shift H))) (Syn.shift D)
+          (prescribedMonicWord (Syn.shift p) (succ (Syn.shift H)) (Syn.shift D))) (Syn.shift S)
+      let C' := monicProductWord (pw (Syn.shift p) (succ (Syn.shift H))) (Syn.shift D)
+        (prescribedMonicWord (Syn.shift p) (succ (Syn.shift H)) (Syn.shift D))
+      have jLt : _ ⊢[PRAAx] lt (var 0) (Syn.shift r) := lt_of_lt_of_le Prf.hyp0 (Order.shift_le hN).wk
+      have live := monic_rectangular_prefix_pivot_live (Syn.shift p) (Syn.shift D) (Syn.shift S)
+        (Syn.shift A) (Syn.shift E) (Syn.shift m) (Syn.shift r) (Syn.shift H) (var 0)
+        hpc' hD' found' (Order.shift_one_le hm).wk jLt
+      let K := rectangularCoefficientPrefix P' C' (Syn.shift A) (Syn.shift p) (Syn.shift E)
+        (Syn.shift m) (Syn.shift r) (var 0)
+      let X := residueMatrixProductRect P' C' K (Syn.shift A) (Syn.shift m) (Syn.shift r)
+      have nextK := rectangular_coefficient_prefix_succ (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
+        P' C' (Syn.shift A) (Syn.shift p) (Syn.shift E) (Syn.shift m) (Syn.shift r) (var 0)
+      have scale := monic_carry_coefficient_mul_det_at (pw (Syn.shift p) (succ (Syn.shift H)))
+        (Syn.shift D) (prescribedMonicWord (Syn.shift p) (succ (Syn.shift H)) (Syn.shift D))
+        (Syn.shift S) (unitVector P') X K (pw (Syn.shift p) (entry (Syn.shift E) (var 0)))
+        (Syn.shift m) (var 0) (Syn.shift l) hq' hD' fit live hl'
+      simp only [seq, subst_rectangularCoefficientPrefix, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+      simpa only [P, C, q, P', C', hP', hC', determinantDigit, K] using
+        (determinant_digit_congr P' C' (Syn.shift m) (Syn.shift l) nextK).eqTrans scale)
+  simp only [seq, subst_rectangularCoefficientPrefix, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at res
+  exact res
 
 /-- In the original local residue basis, the determinant of the
 computed square carrying certificate is the scheduled scalar. -/
