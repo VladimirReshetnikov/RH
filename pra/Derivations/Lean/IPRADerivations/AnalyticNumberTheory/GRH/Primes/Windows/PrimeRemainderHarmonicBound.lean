@@ -99,7 +99,8 @@ The two natural character columns are the existing quadratic encoding. -/
 def twistedResidue (d q j : PTm n) : PTm n :=
   eqb (rem j q) (rem one q) * (monus one (inst2 quadP j d)+inst2 quadM j d)
 
-private theorem twisted_residue_le_two (d q j : PTm n) :
+/-- The restriction to one residue class preserves the quadratic twist bound. -/
+theorem twisted_residue_le_two (d q j : PTm n) :
     Γ ⊢[PRAAx] le (twistedResidue d q j) two := by
   have positive : Γ ⊢[PRAAx] le (inst2 quadM j d) one :=
     le_trans (le_add_left _ _) (le_congr (qc_quad_split j d).eqSymm (.eqRefl _)
