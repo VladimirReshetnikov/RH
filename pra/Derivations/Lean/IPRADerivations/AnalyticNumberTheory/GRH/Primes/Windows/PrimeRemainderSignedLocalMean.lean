@@ -118,7 +118,7 @@ theorem normalized_polynomial_length (q d J L sBase sTwist a g K : PTm n) :
     Γ ⊢[PRAAx] length (normalizedPolynomial q d J L sBase sTwist a g K) ≐ succ K :=
   (scaled_length _ _).eqTrans (added_length _ _ _)
 
-private theorem mean_factor_bound (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+theorem mean_factor_bound (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] bounded (meanFactor q) one one := by
   let P := phi q
   let V := naturalPoint P
