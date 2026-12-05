@@ -31,12 +31,14 @@ open RetainedVaryingEulerCutoffClock (cutoffClock clock_accepts_floor)
 open RetainedVaryingEulerLogCutoff (cutoffData subst_cutoffData orderData subst_orderData orderInput subst_orderInput
   readOrder subst_readOrder order_input_at eulerOrderBody)
 open RetainedVaryingEulerLogTail (rate mass subst_rate subst_mass dyadic_factor_rows)
-open RetainedVaryingEulerLogProduct (rectangularOrderBody rectangular_order_at rectangular_order_value binomial_radius)
+open RetainedVaryingEulerLogProduct (subst_commonThreshold rectangularOrderBody rectangular_order_at rectangular_order_value binomial_radius)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
 open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
 open RawCharacterFractionalLogName (observationClock subst_observationClock characterClock tailIndex subst_tailIndex)
 open RawCharacterFractionalLogTail (stage subst_stage)
-open RetainedVaryingEulerLogPrecision (precision minimumCutoff comparison_at_refined_clocks dirichlet_factor_against_name)
+open RetainedVaryingEulerLogPrecision (precision minimumCutoff rectangularClock rectangularRadius rowCost
+  comparison_at_refined_clocks dirichlet_factor_against_name)
+open RetainedVaryingEulerCoefficient (logError)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -79,6 +81,64 @@ def namedCutoff (s b k : PTm n) : PTm n :=
 using the same cutoff in each original sampled factor. -/
 def namedClock (s X b k : PTm n) : PTm n :=
   phasePrecisionFloor (requirements false s b k)+precision X k (unit s)
+
+ipra_subst namedCutoff [minimumCutoff,rectangularClock,rectangularRadius,
+  subst_commonThreshold,subst_unit,subst_requirements,PTm.subst_succ,two]
+
+private theorem subst_log_error {m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
+    Syn.subst σ (logError x) = logError (Syn.subst σ x) := by
+  change Syn.subst σ ((pw (num 3) (num 8)*num 3)*(succ x*(two+two*x))) =
+    (pw (num 3) (num 8)*num 3)*(succ (Syn.subst σ x)*(two+two*(Syn.subst σ x)))
+  simp only [PTm.subst_mul,PTm.subst_add,PTm.subst_num,PTm.subst_succ,pw,subst_ap2,two,
+    LeanProofs.ConciseIPRA.PTm.subst_zero]
+
+ipra_subst namedClock [precision,rowCost,subst_log_error,
+  RetainedVaryingEulerCoefficient.subst_splitLogError,ChangedLevelPrimeFactor.subst_sampleCost,
+  GaussianRootSchedule.subst_binaryLength,subst_phasePrecisionFloor,subst_unit,subst_requirements,
+  PTm.subst_succ,pw,two]
+
+private def cutoffBody : PTm 2 :=
+  namedCutoff (fstT (var 1)) (sndT (var 1)) (var 0)
+
+private def clockBody : PTm 2 :=
+  let v := var 1
+  namedClock (fstT v) (fstT (sndT v)) (sndT (sndT v)) (var 0)
+
+/-- A single cutoff that pays the strict-right recurrence at every
+order through k. -/
+def jointCutoff (s b k : PTm n) : PTm n :=
+  ap2 (sumF cutoffBody) (succ k) (pairT s b)
+
+ipra_subst jointCutoff [subst_ap2,subst_pairT,PTm.subst_succ]
+
+/-- A single sample clock that pays the strict-right recurrence at every
+order through k at the given cutoff. -/
+def jointClock (s X b k : PTm n) : PTm n :=
+  ap2 (sumF clockBody) (succ k) (pairT s (pairT X b))
+
+ipra_subst jointClock [subst_ap2,subst_pairT,PTm.subst_succ]
+
+theorem named_cutoff_le_joint (s b k j : PTm n) (hj : Γ ⊢[PRAAx] le j k) :
+    Γ ⊢[PRAAx] le (namedCutoff s b j) (jointCutoff s b k) := by
+  have entry : Γ ⊢[PRAAx] inst2 cutoffBody j (pairT s b) ≐ namedCutoff s b j := by
+    simp only [cutoffBody,inst2,subst_namedCutoff,subst_fstT,subst_sndT,Syn.subst_var,
+      Matrix.cons_val_zero,Matrix.cons_val_one]
+    ipra_congr (namedCutoff (var 0) (var 1) (var 2) : PTm 3)
+      with [fst_pair s b,snd_pair s b,.eqRefl j] using [subst_namedCutoff]
+  exact le_congr entry (.eqRefl _) (sum_term_le cutoffBody (x := pairT s b) (Order.lt_succ_of_le hj))
+
+theorem named_clock_le_joint (s X b k j : PTm n) (hj : Γ ⊢[PRAAx] le j k) :
+    Γ ⊢[PRAAx] le (namedClock s X b j) (jointClock s X b k) := by
+  let v := pairT s (pairT X b)
+  have tail : Γ ⊢[PRAAx] sndT v ≐ pairT X b := snd_pair s (pairT X b)
+  have entry : Γ ⊢[PRAAx] inst2 clockBody j v ≐ namedClock s X b j := by
+    simp only [clockBody,inst2,subst_namedClock,subst_fstT,subst_sndT,Syn.subst_var,
+      Matrix.cons_val_zero,Matrix.cons_val_one]
+    ipra_congr (namedClock (var 0) (var 1) (var 2) (var 3) : PTm 4)
+      with [fst_pair s _,(congrFst tail).eqTrans (fst_pair X b),(congrSnd tail).eqTrans (snd_pair X b),.eqRefl j]
+      using [subst_namedClock]
+  exact le_congr entry (.eqRefl _) (sum_term_le clockBody (x := v) (Order.lt_succ_of_le hj))
+
 
 theorem named_cutoff_floor (s b k : PTm n) :
     Γ ⊢[PRAAx] le (minimumCutoff b k (unit s)) (namedCutoff s b k) :=
