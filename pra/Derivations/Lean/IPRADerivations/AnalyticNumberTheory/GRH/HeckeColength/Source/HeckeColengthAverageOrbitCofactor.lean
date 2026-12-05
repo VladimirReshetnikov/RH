@@ -12,19 +12,22 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cel
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowProduct (minorTable subst_minorTable minor_lookup)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open HeckeColengthAverageOrbitMinorSearch (orbitMinorRows subst_orbitMinorRows orbitMinorColumns subst_orbitMinorColumns
+  orbitMinorSearchBound subst_orbitMinorSearchBound)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_of_balanced_add)
-open HeckeColengthAverageMomentWeight (momentProfile)
+open HeckeColengthAverageMomentWeight (momentProfile subst_momentProfile)
 open HeckeColengthAverageOrbitGenerators (orbitGeneratorMatrix)
 open HeckeColengthAverageOrbitRankSearch (orbitRank)
 open HeckeColengthAverageOrbitMinorSearch (orbitMinorSearch orbitMinorCandidateDet)
-open HeckeColengthAverageOrbitBorder (orbitBorderWord orbitMinorTable computed_average_trace_bordered_column_relation_all_rows)
-open HeckeColengthAverageComputedTrace (orbitTraceScalarPacket orbit_trace_scalar_packet_fields orbit_trace_scalar_modulus_nontrivial)
+open HeckeColengthAverageOrbitBorder (orbitBorderWord subst_orbitBorderWord orbitMinorTable subst_orbitMinorTable
+  orbit_border_old_block_at orbit_border_edges_at computed_average_trace_bordered_column_relation_all_rows)
+open HeckeColengthAverageComputedTrace (orbitTraceScalarPacket orbit_trace_scalar_packet_fields orbit_trace_scalar_modulus_nontrivial computed_average_trace_denominator_nonzero)
 open HeckeColengthAverageSelectedTrace (packOrbitGenerators)
-open HeckeColengthExponentWords (exponentCount)
+open HeckeColengthExponentWords (exponentCount subst_exponentCount)
 open HeckeColengthPivotMatrix (unitVector)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot_before slot_after)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one sel_zero)
+open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open HeckeColengthAverageTraceNumerator (replaceActionColumn subst_replaceActionColumn replace_action_column_at)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
@@ -341,5 +344,223 @@ theorem computed_average_trace_generator_cramer (p K d a r t c i j : PTm k)
   intro R q U n w w' G A det _
   exact computed_average_trace_generator_cramer_all_rows p K d a r t c i j hp hi hj
 
+
+private def sourceColumnBody : PTm 3 :=
+  let x := var 2
+  cell (fstT x) (entry (fstT (sndT x)) (var 0)) (sndT (sndT x))
+
+private def sourceOrbitColumn (G rows n j : PTm k) : PTm k :=
+  table sourceColumnBody n n (pairT G (pairT rows j))
+
+ipra_subst sourceOrbitColumn [subst_table, subst_pairT]
+
+private theorem source_orbit_column_at (G rows n j x y : PTm k)
+    (hx : Γ ⊢[PRAAx] lt x n) (hy : Γ ⊢[PRAAx] lt y n) :
+    Γ ⊢[PRAAx] cell (sourceOrbitColumn G rows n j) x y ≐ cell G (entry rows x) j := by
+  refine (table_lookup sourceColumnBody n n (pairT G (pairT rows j)) x y hx hy).eqTrans ?_
+  simp only [sourceColumnBody, subst_cell, subst_entry, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_two]
+  have tail := snd_pair (Γ := Γ) G (pairT rows j)
+  exact entry_congr (entry_congr (fst_pair G (pairT rows j)) (entry_congr tail.fstE (.eqRefl x))) tail.sndE
+
+/-- Replace a selected minor column by a source generator restricted to
+the original selected tensor rows. The appended row has no role. -/
+def orbitCramerReplacement (G K d n w j v : PTm k) : PTm k :=
+  replaceActionColumn (orbitMinorTable G K d n w)
+    (sourceOrbitColumn G (orbitMinorRows K d n w) n j) n v
+
+ipra_subst orbitCramerReplacement [subst_replaceActionColumn, subst_orbitMinorTable, subst_sourceOrbitColumn,
+  subst_orbitMinorRows]
+
+/-- The determinant coefficient used for one source column, computed
+from the original minor and selected row word alone. -/
+def orbitCramerCoefficient (R U G K d n w j v : PTm k) : PTm k :=
+  entry (residueDeterminant (modulus R) (productTable R one) (width R) U
+    (orbitCramerReplacement G K d n w j v) n) zero
+
+ipra_subst orbitCramerCoefficient [subst_entry, subst_residueDeterminant, modulus, width, subst_productTable,
+  subst_fstT, subst_sndT, subst_orbitCramerReplacement, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
+
+private theorem border_cramer_replacement_cells (G K d n w i j v x y : PTm k)
+    (hw : Γ ⊢[PRAAx] lt w (orbitMinorSearchBound K d n))
+    (hi : Γ ⊢[PRAAx] lt i (pw K d))
+    (hj : Γ ⊢[PRAAx] lt j (pw K d * exponentCount (momentProfile K d)))
+    (hx : Γ ⊢[PRAAx] lt x n) (hy : Γ ⊢[PRAAx] lt y n) :
+    let big := orbitMinorTable G K d (succ n) (orbitBorderWord K d n w i j)
+    Γ ⊢[PRAAx] cell (borderedCramerReplacement big n v) x y ≐
+      cell (orbitCramerReplacement G K d n w j v) x y := by
+  intro big
+  let small := orbitMinorTable G K d n w
+  let rows := orbitMinorRows K d n w
+  have block := (minor_lookup big n n x y hx hy).eqTrans
+    ((entry_congr (entry_congr (.eqRefl big) (.eqRefl x)) (slot_before n y hy)).eqTrans
+      (orbit_border_old_block_at G K d n w i j x y hw hi hj hx hy))
+  have column := (border_right_column_at big n x y hx hy).eqTrans
+    ((orbit_border_edges_at G K d n w i j x hw hi hj hx).andE₁.eqTrans
+      (source_orbit_column_at G rows n j x y hx hy).eqSymm)
+  have left := replace_action_column_at (minorTable big n n) (borderRightColumn big n) n v x y hx hy
+  have right := replace_action_column_at small (sourceOrbitColumn G rows n j) n v x y hx hy
+  refine left.eqTrans (Prf.eqTrans ?_ right.eqSymm)
+  ipra_congr (sel (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl (eqb y v), column, block]
+    using [sel, PTm.subst_add, PTm.subst_mul, PTm.subst_monus,
+      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+
+/-- The exact bordered replacement determinant is the row-independent
+source coefficient. Only the checked column of the border is used. -/
+theorem orbit_border_cramer_coefficient_at (R U G K d n w i j v : PTm k)
+    (hq : Γ ⊢[PRAAx] le one (modulus R)) (hD : Γ ⊢[PRAAx] lt zero (width R))
+    (hw : Γ ⊢[PRAAx] lt w (orbitMinorSearchBound K d n))
+    (hi : Γ ⊢[PRAAx] lt i (pw K d))
+    (hj : Γ ⊢[PRAAx] lt j (pw K d * exponentCount (momentProfile K d))) :
+    let q := modulus R
+    let T := productTable R one
+    let D := width R
+    let big := orbitMinorTable G K d (succ n) (orbitBorderWord K d n w i j)
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U (borderedCramerReplacement big n v) n) zero ≐
+      orbitCramerCoefficient R U G K d n w j v := by
+  intro q T D big
+  refine residue_determinant_matrix_congr_at q T D U _ _ n zero hq hD
+    (equal_residue_matrices_intro q D n _ _ ?_)
+  let Δ := matrixEntryContext D n Γ
+  let q' := shiftThree q
+  let G' := shiftThree G
+  let K' := shiftThree K
+  let d' := shiftThree d
+  let n' := shiftThree n
+  let w' := shiftThree w
+  let i' := shiftThree i
+  let j' := shiftThree j
+  let v' := shiftThree v
+  let x : PTm (k+3) := var 2
+  let y : PTm (k+3) := var 1
+  have hx : Δ ⊢[PRAAx] lt x n' := matrix_entry_row_bound D n
+  have hy : Δ ⊢[PRAAx] lt y n' := matrix_entry_column_bound D n
+  have hw' : Δ ⊢[PRAAx] lt w' (orbitMinorSearchBound K' d' n') := by
+    simpa only [Δ, K', d', n', w', shiftThree, Syn.shift, Fm.shift, subst_lt, subst_orbitMinorSearchBound] using
+      matrix_entry_hyp D n hw
+  have hi' : Δ ⊢[PRAAx] lt i' (pw K' d') := by
+    simpa only [Δ, K', d', i', shiftThree, Syn.shift, Fm.shift, subst_lt, pw, subst_ap2] using matrix_entry_hyp D n hi
+  have hj' : Δ ⊢[PRAAx] lt j' (pw K' d' * exponentCount (momentProfile K' d')) := by
+    simpa only [Δ, K', d', j', shiftThree, Syn.shift, Fm.shift, subst_lt, pw, subst_ap2, PTm.subst_mul,
+      subst_exponentCount, subst_momentProfile] using matrix_entry_hyp D n hj
+  have read := border_cramer_replacement_cells G' K' d' n' w' i' j' v' x y hw' hi' hj' hx hy
+  simpa only [Δ, big, q', G', K', d', n', w', i', j', v', x, y, shiftThree, Syn.shift, rem,
+    subst_borderedCramerReplacement, subst_orbitMinorTable, subst_orbitBorderWord, subst_orbitCramerReplacement,
+    ConciseIPRA.PTm.subst_succ] using
+    (congrAp2 remF (entry_congr read (.eqRefl (var 0))) (.eqRefl q'))
+
+private def orbitCramerWeightedTerm (R U G K d n w i j v : PTm k) : PTm k :=
+  entry (cell G i (entry (orbitMinorColumns K d n w) v)) zero *
+    orbitCramerCoefficient R U G K d n w j v
+
+ipra_subst orbitCramerWeightedTerm [PTm.subst_mul, subst_entry, subst_cell, subst_orbitMinorColumns,
+  subst_orbitCramerCoefficient, ConciseIPRA.PTm.subst_zero]
+
+private def orbitCramerWeightedData (R U G K d n w i j : PTm k) : PTm k := pairVector 8 ![R,U,G,K,d,n,w,i,j]
+ipra_subst orbitCramerWeightedData [pairVector, subst_pairT]
+
+private def orbitCramerWeightedBody : PTm 2 :=
+  let x := var 1
+  orbitCramerWeightedTerm (pairVectorField 8 x 0) (pairVectorField 8 x 1) (pairVectorField 8 x 2)
+    (pairVectorField 8 x 3) (pairVectorField 8 x 4) (pairVectorField 8 x 5) (pairVectorField 8 x 6)
+    (pairVectorField 8 x 7) (pairVectorField 8 x 8) (var 0)
+
+private theorem orbit_cramer_weighted_body_at (R U G K d n w i j v : PTm k) :
+    Γ ⊢[PRAAx] inst2 orbitCramerWeightedBody v (orbitCramerWeightedData R U G K d n w i j) ≐
+      orbitCramerWeightedTerm R U G K d n w i j v := by
+  simp only [orbitCramerWeightedBody, inst2, subst_orbitCramerWeightedTerm, subst_pairVectorField,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  let data := ![R,U,G,K,d,n,w,i,j]
+  let read (u : Fin 9) : Γ ⊢[PRAAx] pairVectorField 8 (orbitCramerWeightedData R U G K d n w i j) u ≐ data u :=
+    pairVectorField_eq 8 data (.eqRefl _) u
+  have f0 : data 0 = R := rfl
+  have f1 : data 1 = U := rfl
+  have f2 : data 2 = G := rfl
+  have f3 : data 3 = K := rfl
+  have f4 : data 4 = d := rfl
+  have f5 : data 5 = n := rfl
+  have f6 : data 6 = w := rfl
+  have f7 : data 7 = i := rfl
+  have f8 : data 8 = j := rfl
+  ipra_congr (orbitCramerWeightedTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)
+    (var 8) (var 9) : PTm 10) with [read 0, read 1, read 2, read 3, read 4, read 5, read 6, read 7, read 8, .eqRefl v]
+    using [f0, f1, f2, f3, f4, f5, f6, f7, f8]
+
+/-- The row of the selected generator matrix paired with the Cramer
+coefficients of a source column. The coefficients are common to every row. -/
+def orbitCramerWeightedSum (R U G K d n w i j : PTm k) : PTm k :=
+  ap2 (sumF orbitCramerWeightedBody) n (orbitCramerWeightedData R U G K d n w i j)
+
+/-- Reorder the exact weighted sum to use the original generator entries
+and the row-independent coefficient terms. -/
+theorem orbit_border_cramer_weighted_sum (R U G K d n w i j : PTm k)
+    (hq : Γ ⊢[PRAAx] le one (modulus R)) (hD : Γ ⊢[PRAAx] lt zero (width R))
+    (hw : Γ ⊢[PRAAx] lt w (orbitMinorSearchBound K d n))
+    (hi : Γ ⊢[PRAAx] lt i (pw K d))
+    (hj : Γ ⊢[PRAAx] lt j (pw K d * exponentCount (momentProfile K d))) :
+    let big := orbitMinorTable G K d (succ n) (orbitBorderWord K d n w i j)
+    Γ ⊢[PRAAx] borderCramerWeightedSum R U big n ≐ orbitCramerWeightedSum R U G K d n w i j := by
+  intro big
+  refine sum_congr_bounded weightedCramerBody orbitCramerWeightedBody (weightedCramerData R U big n)
+    (orbitCramerWeightedData R U G K d n w i j) n (.allI (.impI ?_))
+  let v : PTm (k+1) := var 0
+  let n' := Syn.shift n
+  let K' := Syn.shift K
+  let d' := Syn.shift d
+  let w' := Syn.shift w
+  let i' := Syn.shift i
+  let j' := Syn.shift j
+  let G' := Syn.shift G
+  let R' := Syn.shift R
+  let U' := Syn.shift U
+  let Δ := lt v n' :: Γ.map Fm.shift
+  let A' := orbitMinorTable G' K' d' (succ n') (orbitBorderWord K' d' n' w' i' j')
+  have live : Δ ⊢[PRAAx] lt v n' := Prf.hyp0
+  have hw' : Δ ⊢[PRAAx] lt w' (orbitMinorSearchBound K' d' n') := by
+    simpa only [w', K', d', n', Syn.shift, subst_orbitMinorSearchBound] using (Order.shift_lt hw).wk
+  have hi' : Δ ⊢[PRAAx] lt i' (pw K' d') := by
+    simpa only [i', K', d', Syn.shift, pw, subst_ap2] using (Order.shift_lt hi).wk
+  have hj' : Δ ⊢[PRAAx] lt j' (pw K' d' * exponentCount (momentProfile K' d')) := by
+    simpa only [j', K', d', Syn.shift, pw, subst_ap2, PTm.subst_mul,
+      subst_exponentCount, subst_momentProfile] using (Order.shift_lt hj).wk
+  have hq' : Δ ⊢[PRAAx] le one (modulus R') := by
+    simpa only [R', modulus, Syn.shift, subst_fstT] using (Order.shift_one_le hq).wk
+  have hD' : Δ ⊢[PRAAx] lt zero (width R') := by
+    simpa only [R', width, Syn.shift, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_zero] using (Order.shift_lt hD).wk
+  have edge := (orbit_border_edges_at G' K' d' n' w' i' j' v hw' hi' hj' live).andE₂
+  have coeff := orbit_border_cramer_coefficient_at R' U' G' K' d' n' w' i' j' v hq' hD' hw' hi' hj'
+  have same : Δ ⊢[PRAAx] weightedCramerTerm R' U' A' n' v ≐
+      orbitCramerWeightedTerm R' U' G' K' d' n' w' i' j' v :=
+    congrMul (entry_congr edge (.eqRefl zero)) coeff
+  have left := weighted_cramer_body_at (Γ := Δ) R' U' A' n' v
+  have right := orbit_cramer_weighted_body_at (Γ := Δ) R' U' G' K' d' n' w' i' j' v
+  simpa only [Δ, v, n', K', d', w', i', j', G', R', U', A', big, Syn.shift, subst_weightedCramerData,
+    subst_orbitCramerWeightedData, subst_orbitMinorTable, subst_orbitBorderWord, ConciseIPRA.PTm.subst_succ] using
+    left.eqTrans (same.eqTrans right.eqSymm)
+
+/-- The actual search-selected determinant scales every generator
+column into the selected columns using a common matrix of Cramer coefficients. -/
+theorem computed_average_trace_generator_coefficient_sum (p K d a r t c i j : PTm k)
+    (hp : Γ ⊢[PRAAx] prime p)
+    (hi : Γ ⊢[PRAAx] lt i (pw K d))
+    (hj : Γ ⊢[PRAAx] lt j (pw K d * exponentCount (momentProfile K d))) :
+    let R := orbitTraceScalarPacket p K d c
+    let q := modulus R
+    let U := unitVector R
+    let n := orbitRank R one K d a r t (pw K d)
+    let w := orbitMinorSearch R one K d a r t n
+    let G := packOrbitGenerators R (orbitGeneratorMatrix K d a r t) (pw K d)
+      (pw K d * exponentCount (momentProfile K d))
+    let det := orbitMinorCandidateDet R one K d a r t n w
+    Γ ⊢[PRAAx] rem (entry (cell G i j) zero * det) q ≐ rem (orbitCramerWeightedSum R U G K d n w i j) q := by
+  intro R q U n w G det
+  have fields := orbit_trace_scalar_packet_fields (Γ := Γ) p K d c
+  have q2 : Γ ⊢[PRAAx] le two q := orbit_trace_scalar_modulus_nontrivial p K d c hp
+  have live : Γ ⊢[PRAAx] lt zero (width R) :=
+    lt_congr (.eqRefl _) fields.andE₂.andE₁.eqSymm (Order.lt_succ_of_le (le_refl zero))
+  have selected := computed_average_trace_denominator_nonzero p K d a r t c hp
+  have sum := orbit_border_cramer_weighted_sum R U G K d n w i j (le_trans le_one_two q2) live selected.andE₁ hi hj
+  exact (computed_average_trace_generator_cramer_all_rows p K d a r t c i j hp hi hj).eqTrans
+    (congrAp2 remF sum (.eqRefl q))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitCofactor
