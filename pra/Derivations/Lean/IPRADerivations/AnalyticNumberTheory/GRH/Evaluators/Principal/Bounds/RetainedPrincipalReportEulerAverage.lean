@@ -48,7 +48,7 @@ open RetainedPerronOuterSideCaps (outerSideRadius)
 open RetainedPerronTurnNormalization (normalizeContour normalize_contour_residue_distance_six)
 open RetainedPrimePowerEulerName (clock shell)
 open RetainedPrincipalCircleCap (actual_principal_mark)
-open RetainedPrincipalFiniteEulerSchedule (observation sampleClock mixed_euler_schedule)
+open RetainedPrincipalFiniteEulerSchedule (observation sampleClock mixed_euler_schedule report_ramp_covered)
 open RetainedPrincipalLeftBinMark (principalRoots)
 open RetainedPrincipalMixedPerronAverage
   (mixed_window_against_sampled_average sampled_average_canonical sampledAverage)
@@ -63,38 +63,57 @@ open RetainedSelectedSignedRectangleClock (selected_height_interval)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem report_cutoff_covered (q y : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    let J := reportJT q y
-    Γ ⊢[PRAAx] le (y+reportHT y) (dyadic (shell (observation q J))) := by
-  intro J
+/-- The cutoff precision for the two principal Perron rows. -/
+def reportPerronPrecision (v q y H : PTm n) : PTm n :=
   let h := reportHT y
-  let V := y+h+one
-  let W := J+num 12
-  let B := majorantBits q J
-  have base : Γ ⊢[PRAAx] le one V := le_add_left _ _
-  have power := le_congr (pw_one V) (.eqRefl _) (pw_le_pw_exp base (Common.one_le_succ (num 2)))
-  have hq20 : Γ ⊢[PRAAx] le one (q+num 20) :=
-    le_trans (Common.one_le_succ (num 19)) (le_add_left _ _)
-  have factor : Γ ⊢[PRAAx] le one (pw (num 10) (num 6)*pw (q+num 20) two) :=
-    positive_product _ _ (pw_one_le (Common.one_le_succ (num 9)) _) (pw_one_le hq20 _)
-  have Jbound : Γ ⊢[PRAAx] le V J :=
-    le_trans power (le_trans
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw V (num 3)) factor)) (le_add_left _ _))
-  have square : Γ ⊢[PRAAx] le W (pw W two) :=
-    le_congr (pw_one W) (.eqRefl _)
-      (pw_le_pw_exp (le_trans (Common.one_le_succ (num 11)) (le_add_left _ _)) Common.one_le_two)
-  have anchorBound : Γ ⊢[PRAAx] le J (anchor J) :=
-    le_trans (le_add_right _ _) (le_trans square
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw W two) (pw_one_le Common.one_le_two _))))
-  have clockBound : Γ ⊢[PRAAx] le B (two*shell (observation q J)) := by
-    dsimp only [observation,shell]
-    ipra_le 23*sl (zero_le B) + 10*sl (zero_le one)
-  exact le_trans (le_add_right (y+h) one) (le_trans Jbound (le_trans anchorBound
-    (le_trans (majorant_caps q J hq).andE₂.andE₁ (unit_monotone clockBound))))
+  let J := reportJT q y
+  let s := observation q J
+  let G := two*shell s
+  succ (binaryLength
+    (precisionCost s (phaseBudget y h) (succ J) v+(num 12*pw (num 3) (G*outerSideRadius J H)+num 46)))
+
+/-- The error numerator and positive denominator of the normalized
+principal report comparison, on the supplied common closure grid. -/
+def reportAverageRadius (v n₀ y q H F : PTm n) : PTm n × PTm n :=
+  let h := reportHT y
+  let J := reportJT q y
+  let L := reportLT n₀
+  let R := principalRoots q J L
+  let N := reportLeftDivisions R J y h
+  let M := reportHeightDivisions R
+  let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
+  let S₀ := meshDenominator N M
+  let U₀ := heightNumerator J N M b
+  let s := observation q J
+  let X := dyadic (shell s)
+  let W := closingWindingIndex s v
+  let p := reportPerronPrecision v q y H
+  let A := commonClosureRefinement J J S₀ U₀ F
+  let S := A*S₀
+  let U := A*U₀
+  let T := principalDifferenceDenominator q J
+  let Y := unit (shell s)
+  let P := sampleClock q J L
+  let X₀ := succ (pred X)
+  let f := refinedBudgetDenominator s p h W
+  let a := cutoffSideBudget (y+h)+cutoffSideBudget y
+  let e := cutoffUniformBudget (y+h) X (succ J) W s p h+cutoffUniformBudget y X (succ J) W s p h
+  let C := (two*U)*(weightNumerator y h*num 4)
+  let I := weightDenominator h S*unit (clock s)
+  let d := h*J
+  let aAvg := (binaryLength X*a)*(f*I)+(binaryLength X*(e*I+C*f))*pred X*d
+  let dAvg := d*(f*I)
+  let aSplit := (two*H)*((num 3*phaseBudget y h)*splitTransferCost q J)
+  let dSplit := num 6*h*unit (succ (reportSplitStage q J L))
+  let aEuler := (two*U)*(weightNumerator y h*refinedRowNumerator q J L T X₀ P Y)
+  let dEuler := weightDenominator h S*refinedRowDenominator q J L T X₀ P Y
+  let aRight := aSplit*dEuler+aEuler*dSplit
+  let dRight := dSplit*dEuler
+  (aRight*dAvg+aAvg*dRight, num 6*(dRight*dAvg))
 
 /-- Both Perron cutoffs are computed at the actual principal marked height. The returned-root
 right edge uses exactly the same row weights and ordinates as the sampled principal average. -/
-theorem normalized_principal_report_right_against_average (v n₀ y q H K F t z : PTm n)
+theorem normalized_principal_report_right_and_average (v n₀ y q H K F t z : PTm n)
     (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀) (hy : Γ ⊢[PRAAx] le (num 100) y)
     (hq : Γ ⊢[PRAAx] le one q)
     (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H)
@@ -112,8 +131,7 @@ theorem normalized_principal_report_right_against_average (v n₀ y q H K F t z 
     let X := dyadic (shell s)
     let G := two*shell s
     let W := closingWindingIndex s v
-    let p := succ (binaryLength
-      (precisionCost s (phaseBudget y h) (succ J) v+(num 12*pw (num 3) (G*outerSideRadius J H)+num 46)))
+    let p := reportPerronPrecision v q y H
     let A := commonClosureRefinement J J S₀ U₀ F
     let S := A*S₀
     let U := A*U₀
@@ -138,7 +156,8 @@ theorem normalized_principal_report_right_against_average (v n₀ y q H K F t z 
     (Γ ⊢[PRAAx] le p K) →
     (Γ ⊢[PRAAx] le (commonRefinementBudgetAtHeight p y h G J J S₀ U₀ H W X) F) →
     (Γ ⊢[PRAAx] le (commonTurnPrecision p y h G J J S₀ H W X) t) →
-    (Γ ⊢[PRAAx] distanceBounded (normalizeContour t z (principalRightFold K y h q J L S H U))
+    (Γ ⊢[PRAAx] le one (num 6*(dRight*dAvg)) ⋏
+      distanceBounded (normalizeContour t z (principalRightFold K y h q J L S H U))
       (sampledAverage q P y h) (aRight*dAvg+aAvg*dRight) (num 6*(dRight*dAvg))) := by
   intro h J L R N M b S₀ U₀ s X G W p A S U T Y P X₀ f a e C I d aAvg dAvg
     aSplit dSplit aEuler dEuler aRight dRight hK hF ht
@@ -162,7 +181,7 @@ theorem normalized_principal_report_right_against_average (v n₀ y q H K F t z 
   have band : Γ ⊢[PRAAx] le (S₀*J) U₀ ⋏ le U₀ (S₀*succ J) := selected_height_interval J N M b hb
   have height : Γ ⊢[PRAAx] le U₀ (S₀*H) := le_trans band.andE₂ (mul_le_mul_left S₀ hWin)
   have geom := refined_window_geometry_at_height_with_refinement s p y h G J J S₀ U₀ H W F hS₀ height hF
-  have hx : Γ ⊢[PRAAx] le (y+h) X := report_cutoff_covered q y hq
+  have hx : Γ ⊢[PRAAx] le (y+h) X := report_ramp_covered q y hq
   have hd : Γ ⊢[PRAAx] le one d := positive_product _ _ hh (le_trans Common.one_le_two hJ)
   have hw : Γ ⊢[PRAAx] le one W := Common.one_le_succ _
   have hp : Γ ⊢[PRAAx] le one p := Common.one_le_succ _
@@ -222,7 +241,42 @@ theorem normalized_principal_report_right_against_average (v n₀ y q H K F t z 
       ((negative_congr (qmul_commutative Z target)).eqTrans (negative_product target Z))
   have normalized := normalize_contour_residue_distance_six t z right (qnegative target) _ _
     (positive_product _ _ hRight hAvg) (distance_congr (.eqRefl _) sign (.eqRefl _) (.eqRefl _) joined)
-  exact distance_congr (.eqRefl _) (negative_involution target (sampled_average_canonical q P y h))
-    (.eqRefl _) (.eqRefl _) normalized
+  exact .andI (positive_product _ _ (Common.one_le_succ (num 5)) (positive_product _ _ hRight hAvg))
+    (distance_congr (.eqRefl _) (negative_involution target (sampled_average_canonical q P y h))
+      (.eqRefl _) (.eqRefl _) normalized)
+
+/-- Compare the returned-root right edge and sampled principal average on
+the same refined grid. -/
+theorem normalized_principal_report_right_against_average (v n₀ y q H K F t z : PTm n)
+    (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H)
+    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8)) :
+    let h := reportHT y
+    let J := reportJT q y
+    let L := reportLT n₀
+    let R := principalRoots q J L
+    let N := reportLeftDivisions R J y h
+    let M := reportHeightDivisions R
+    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
+    let S₀ := meshDenominator N M
+    let U₀ := heightNumerator J N M b
+    let s := observation q J
+    let X := dyadic (shell s)
+    let G := two*shell s
+    let W := closingWindingIndex s v
+    let p := reportPerronPrecision v q y H
+    let A := commonClosureRefinement J J S₀ U₀ F
+    let S := A*S₀
+    let U := A*U₀
+    let P := sampleClock q J L
+    (Γ ⊢[PRAAx] le p K) →
+    (Γ ⊢[PRAAx] le (commonRefinementBudgetAtHeight p y h G J J S₀ U₀ H W X) F) →
+    (Γ ⊢[PRAAx] le (commonTurnPrecision p y h G J J S₀ H W X) t) →
+    (Γ ⊢[PRAAx] distanceBounded (normalizeContour t z (principalRightFold K y h q J L S H U))
+      (sampledAverage q P y h) (reportAverageRadius v n₀ y q H F).1 (reportAverageRadius v n₀ y q H F).2) := by
+  intro h J L R N M b S₀ U₀ s X G W p A S U P hK hF ht
+  exact (normalized_principal_report_right_and_average v n₀ y q H K F t z
+    hn₀ hy hq hWin hH hK hF ht).andE₂
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalReportEulerAverage
