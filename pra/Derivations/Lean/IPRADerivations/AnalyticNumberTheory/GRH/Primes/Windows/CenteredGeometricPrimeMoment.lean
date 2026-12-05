@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderGeometricHinge
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricPrimeWeightedRecurrence
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicUpper
 
 /-! Assemble the two signed columns of the centered prime remainder
@@ -204,5 +204,61 @@ theorem stored_harmonic_slope_bounds (data : Data) (x : PTm n)
       PTm.subst_num,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
   rw [value]
   exact harmonic_slope_bounds _ s _ _ hM hL
+
+open GeometricPrimeWeightedRecurrence (gapAt terminalAt weightedChargeBody prime_remainder_weighted_recurrence)
+
+/-- The comparison column formed from the first occupied rows, the
+lower moments, and the original logarithm and center charges. -/
+def recurrenceColumn (positive : Bool) (data : Data) (x : PTm n) : PTm n :=
+  let g (s : Bool) := gapAt s data.grid data.horizon zero x
+  let c := ap2 (sumF (weightedChargeBody positive data.grid data.horizon (hData data))) (succ (cap data x)) x
+  let offset := if positive then centerCredit data x else centerCharge data x
+  momentScale data x*(totient data x*g (!positive)*c+g true*g false*offset)
+
+/-- The two-sided weighted recurrence transports to the original
+centered moment, with the original total arithmetic error scaled
+by the moment denominator and the totient. -/
+theorem centered_weighted_recurrence (data : Data) (x P : PTm n)
+    (budget : Γ ⊢[PRAAx] le (P*(fact (succ (scalarAt data.grid.order x))*
+      pw (succ (scalarAt data.grid.denominator x)) (succ (succ (scalarAt data.grid.order x)))))
+      (horizon data x))
+    (hN : Γ ⊢[PRAAx] le one (cap data x))
+    (hM : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.mesh x))
+    (hL : Γ ⊢[PRAAx] le (scalarAt data.arithmetic.mesh x*cap data x) (scalarAt data.arithmetic.horizon x))
+    (hCheb : Γ ⊢[PRAAx] le (scalarAt data.arithmetic.mesh x*pw two (two*(two*cap data x)))
+      (scalarAt data.arithmetic.horizon x)) :
+    let K := cap data x
+    let M := scalarAt data.arithmetic.mesh x
+    let F := fact (scalarAt data.arithmetic.horizon x)
+    let g (s : Bool) := gapAt s data.grid data.horizon zero x
+    let T := terminalAt data.grid data.horizon zero x
+    let C := two*fact K*(PrimeRemainderHarmonicBound.logNum M F K+num 4*F)
+    let L := P*(g true*g false*positiveMoment data x+recurrenceColumn false data x)
+    let R := P*(g true*g false*negativeMoment data x+recurrenceColumn true data x)
+    let pay (s : Bool) := (momentScale data x*totient data x)*((g s*T)*C)
+    Γ ⊢[PRAAx] le L (R+pay true) ⋏ le R (L+pay false) := by
+  intro K M F g T C L R pay
+  let W := momentNumerator (hFamily data) (horizon data x) (succ K) x
+  let c (s : Bool) := ap2 (sumF (weightedChargeBody s data.grid data.horizon (hData data))) (succ K) x
+  let J := momentScale data x*totient data x
+  let Z := P*momentScale data x*(g true*g false)*(centerCredit data x+centerCharge data x)
+  let l := P*(g true*g false*W+g true*c false)
+  let r := P*(g false*c true)
+  have e : Γ ⊢[PRAAx] le l (r+(g true*T)*C) ⋏ le r (l+(g false*T)*C) :=
+    prime_remainder_weighted_recurrence data.grid data.horizon (hData data) x P budget hN hM hL hCheb
+  have lEq : Γ ⊢[PRAAx] J*l+Z ≐ L := by
+    dsimp only [J,l,Z,L,positiveMoment,recurrenceColumn,W,c,K]
+    simp only [g,Bool.not_false,Bool.false_eq_true,if_false]
+    ipra_ring
+  have rEq : Γ ⊢[PRAAx] J*r+Z ≐ R := by
+    dsimp only [J,r,Z,R,negativeMoment,recurrenceColumn,c,K]
+    simp only [g,Bool.not_true,if_true]
+    ipra_ring
+  have append {u U : PTm n} (s : Bool) (same : Γ ⊢[PRAAx] J*u+Z ≐ U) :
+      Γ ⊢[PRAAx] J*(u+(g s*T)*C)+Z ≐ U+pay s :=
+    (congrAdd (mul_add _ _ _) (.eqRefl _)).eqTrans
+      ((add_right_comm _ _ _).eqTrans (congrAdd same (.eqRefl _)))
+  exact .andI (le_congr lEq (append true rEq) (add_le_add_right Z (mul_le_mul_left J e.andE₁)))
+    (le_congr rEq (append false lEq) (add_le_add_right Z (mul_le_mul_left J e.andE₂)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeMoment
