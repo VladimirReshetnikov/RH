@@ -356,6 +356,27 @@ private theorem hingeMatrix_at (h : Hinge) (i j x : PTm n) :
   simp only [hingeMatrix, inst3, subst_inst2, subst_pairT, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
 
+/-- Dropping the subtracted term bounds a clipped cell by its
+exact weight times the full large-base power. -/
+theorem hinge_cell_bound (h : Hinge) (i j x : PTm n)
+    (hi : Γ ⊢[PRAAx] le i (scalarAt h.horizon (pairT j x))) :
+    Γ ⊢[PRAAx] le (inst3 (hingeMatrix h) i j x)
+      (inst2 h.weight i (pairT j x)*pw (scalarAt h.largeBase (pairT j x)) (scalarAt h.horizon (pairT j x))) := by
+  rw [hingeMatrix_at,read_hinge,read_factor]
+  let y := pairT j x
+  let B := scalarAt h.largeBase y
+  let N := scalarAt h.horizon y
+  let W := inst2 h.weight i y
+  have cap : Γ ⊢[PRAAx] le (W*pw B (monus N i)*monus (pw B i)
+      (scalarAt h.primePower y*pw (scalarAt h.smallBase y) i))
+      (W*pw B (monus N i)*pw B i) :=
+    mul_le_mul_left _ (Common.monus_le_self _ _)
+  have powerEq : Γ ⊢[PRAAx] pw B (monus N i)*pw B i ≐ pw B N :=
+    (pw_add B (monus N i) i).eqSymm.eqTrans
+      (congrAp2 powF ((add_comm (monus N i) i).eqTrans (eq_add_of_le hi).eqSymm) (.eqRefl B))
+  exact le_congr (.eqRefl _) ((mul_assoc W (pw B (monus N i)) (pw B i)).eqTrans
+    (congrMul (.eqRefl W) powerEq)) cap
+
 /-- Sum the weighted clipped contributions first by integer and then
 across the moment grid. The input horizon is shared by all rows. -/
 def momentNumerator (h : Hinge) (N K x : PTm n) : PTm n :=
