@@ -1,0 +1,127 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCenterName
+import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
+
+/-! Insert the verified point-one center name into the exact shifted
+quotient at the original positive Laplace rate. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 480000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCenteredTransform
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_numerator_norm radius_represents)
+open GaussianExponentialReference (dyadic_rescale)
+open GaussianNamedDifference (difference_distance)
+open GaussianRationalDistanceOrder (distance_congr)
+open GaussianRationalHorner (qadd subst_qadd)
+open GaussianDominantPairAlgebra (subst_radiusPoint)
+open GaussianRationalSyntheticDivision (qadd_congr)
+open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
+open GaussianRationalLowerBounds (lower lower_congr lower_from_representation inverse_bound)
+open GaussianRationalMetric (distanceBounded qsub subst_qsub)
+open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerDifference (distance_refl_zero)
+open GaussianRationalQuotientPerturbation (quotient subst_quotient)
+open ComplexLogarithmRemainder (normSq)
+open GaussianRationalReciprocal (qone reciprocal subst_qone)
+open GaussianRationalRoundedPower (distance_mul_left_one)
+open GaussianRootSchedule (binaryLength binary_length_correct)
+open PrimeRemainderCenterCofinality (centerClock)
+open PrimeRemainderCenterName (source observation_against_name nameF data)
+open PrimeRemainderCenterObservation (center)
+open PrimeRemainderTwistOrdinal (table)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- The original rational positive rate (a^{-3}). -/
+def rate (a : PTm n) : PTm n := radiusPoint one (pw a (num 3))
+
+/-- The shifted quotient which uses the regularized mean at (1+t)
+and its original normalized point-one center. -/
+def transform (g c t : PTm n) : PTm n :=
+  quotient (qsub (quotient g (qadd qone t)) c) t
+
+ipra_subst rate
+ipra_subst transform
+
+private theorem rate_lower (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
+    Γ ⊢[PRAAx] lower (rate a) one (pw a (num 3)) := by
+  let A := pw a (num 3)
+  have hA : Γ ⊢[PRAAx] le one A := pw_one_le ha (num 3)
+  have e : Γ ⊢[PRAAx] normSq (radiusNumerator one) ≐ one :=
+    (radius_numerator_norm one).eqTrans (one_mul one)
+  exact lower_from_representation (rate a) (radiusNumerator one) A one A hA hA
+    (radius_represents one A hA) (le_congr (by ipra_ring)
+      ((by ipra_ring : Γ ⊢[PRAAx] A*A ≐ (A*A)*one).eqTrans
+        (congrMul (.eqRefl (A*A)) e.eqSymm)) (le_refl (A*A)))
+
+private theorem unit_shift_lower (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
+    Γ ⊢[PRAAx] lower (qadd qone (rate a)) one one := by
+  let A := pw a (num 3)
+  let N := A+one
+  have hA : Γ ⊢[PRAAx] le one A := pw_one_le ha (num 3)
+  have scale : Γ ⊢[PRAAx] radiusPoint A A ≐ qone :=
+    (GaussianDominantPairAlgebra.radius_congr (one_mul A).eqSymm (one_mul A).eqSymm).eqTrans
+      ((radius_rescale one one A (le_refl one) hA).eqTrans GaussianDominantPairAlgebra.radius_one)
+  have shift : Γ ⊢[PRAAx] qadd qone (rate a) ≐ radiusPoint N A :=
+    (qadd_congr scale.eqSymm (.eqRefl _)).eqTrans (radius_add_same A one A hA)
+  have hAN : Γ ⊢[PRAAx] le A N := le_of_eq_add (d := one) (.eqRefl _)
+  have sq : Γ ⊢[PRAAx] le (A*A) (N*N) :=
+    LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono hAN hAN
+  have near := lower_from_representation (radiusPoint N A) (radiusNumerator N) A one one
+    hA (le_refl one) (radius_represents N A hA) (le_congr
+      (by ipra_ring : Γ ⊢[PRAAx] A*A ≐ one*one*(A*A))
+      ((radius_numerator_norm N).eqSymm.eqTrans
+        (by ipra_ring : Γ ⊢[PRAAx] normSq (radiusNumerator N) ≐ one*one*normSq (radiusNumerator N))) sq)
+  exact lower_congr shift.eqSymm (.eqRefl _) (.eqRefl _) near
+
+/-- At the original cubic rate, errors in the two independent observations
+are amplified by at most the exact inverse rate. -/
+theorem distance_at_rate {a g g' c c' E F K : PTm n}
+    (ha : Γ ⊢[PRAAx] le one a) (hK : Γ ⊢[PRAAx] le one K)
+    (hg : Γ ⊢[PRAAx] distanceBounded g g' E K)
+    (hc : Γ ⊢[PRAAx] distanceBounded c c' F K) :
+    Γ ⊢[PRAAx] distanceBounded (transform g c (rate a)) (transform g' c' (rate a))
+      (pw a (num 3)*(E+F)) K := by
+  let t := rate a
+  let u := qadd qone t
+  have hi := inverse_bound u one one (le_refl one) (le_refl one) (unit_shift_lower a ha)
+  have step := distance_mul_left_one hK hi hg
+  have means : Γ ⊢[PRAAx] distanceBounded (quotient g u) (quotient g' u) E K :=
+    distance_congr (qmul_commutative (reciprocal u) g) (qmul_commutative (reciprocal u) g')
+      (one_mul E) (.eqRefl K) step
+  have difference := difference_distance (quotient g u) (quotient g' u) c c' E F K hK means hc
+  have hA := pw_one_le ha (num 3)
+  have bound := distance_mul_left_one hK (inverse_bound t one _ (le_refl one) hA (rate_lower a ha)) difference
+  exact distance_congr (qmul_commutative (reciprocal t) (qsub (quotient g u) c))
+    (qmul_commutative (reciprocal t) (qsub (quotient g' u) c')) (.eqRefl _) (.eqRefl _) bound
+
+/-- Pay the full inverse-rate loss from inserting a later center name. -/
+def centerPrecision (r a : PTm n) : PTm n :=
+  r+binaryLength (pw a (num 3))
+
+/-- The original computed finite center can be replaced by its
+regular name in the exact shifted quotient at rate (a^{-3}).
+The positive-rate mean is the same actual input in both terms. -/
+theorem transform_against_named_center (r s k q d J a g : PTm n)
+    (h : Γ ⊢[PRAAx] source q d) (ha : Γ ⊢[PRAAx] le one a)
+    (hs : Γ ⊢[PRAAx] le (centerPrecision r a) s)
+    (hk : Γ ⊢[PRAAx] le (centerClock (centerPrecision r a) q J) k) :
+    Γ ⊢[PRAAx] distanceBounded (transform g (center k q d J (table q d)) (rate a))
+      (transform g (ap2 nameF s (data q d J)) (rate a)) one (unit r) := by
+  let A := pw a (num 3)
+  let R := binaryLength A
+  let p := centerPrecision r a
+  let c := center k q d J (table q d)
+  let c' := ap2 nameF s (data q d J)
+  let W := unit p
+  have hW : Γ ⊢[PRAAx] le one W := unit_positive p
+  have near : Γ ⊢[PRAAx] distanceBounded c c' one W := observation_against_name p s k q d J h hs hk
+  have e := distance_at_rate ha hW (distance_refl_zero g W hW) near
+  exact dyadic_rescale ((binary_length_correct A).andE₁) (le_refl (r+R))
+    (distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring : Γ ⊢[PRAAx] A*(zero+one) ≐ A) (.eqRefl _) e)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCenteredTransform
