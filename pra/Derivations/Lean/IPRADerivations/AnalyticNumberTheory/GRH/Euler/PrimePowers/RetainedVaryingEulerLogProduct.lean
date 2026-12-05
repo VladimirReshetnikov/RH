@@ -36,7 +36,8 @@ open RetainedVaryingEulerCutoff (data subst_data cutoffClocks)
 open RetainedVaryingEulerLogCutoff (readOrder subst_readOrder orderInput subst_orderInput orderData order_input_at
   eulerOrderBody dirichletOrderBody cutoffData subst_cutoffData)
 open RetainedVaryingEulerLogOrderSum (hyperbolaOrderBody hyperbola_order_at hyperbola_order_value)
-open RetainedVaryingEulerLogTail (rate mass subst_rate subst_mass rectangular_near_hyperbola)
+open RawCharacterDyadicRate (gap subst_gap)
+open RetainedVaryingEulerLogTail (rate mass subst_rate subst_mass rectangular_near_hyperbola_at_gap)
 open RetainedVaryingEulerLogHead (momentBudget hyperbolas_near_log_head)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -90,9 +91,9 @@ def commonThreshold (b k E : PTm n) : PTm n :=
 ipra_subst commonThreshold [thresholdAt,splitAt,highScaleAt,lowScaleAt,subst_cutoff,subst_cap,
   subst_binaryLength,subst_rate,subst_mass,PTm.subst_num,two,one,PTm.subst_succ,PTm.subst_zero]
 
-theorem rectangular_orders_near_hyperbolas (q o c l K p a b u v den X k E : PTm n)
-    (hs : Γ ⊢[PRAAx] source q o c p den) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a)
-    (hE : Γ ⊢[PRAAx] le one E) (hX : Γ ⊢[PRAAx] le (commonThreshold b k E) X) :
+theorem rectangular_orders_near_hyperbolas_at_gap (q o c l K p a b g u v den X k E : PTm n)
+    (hs : Γ ⊢[PRAAx] source q o c p den) (hb : Γ ⊢[PRAAx] le one b) (hg : Γ ⊢[PRAAx] le one g) (hgap : Γ ⊢[PRAAx] gap g a b)
+    (hE : Γ ⊢[PRAAx] le one E) (hX : Γ ⊢[PRAAx] le (commonThreshold g k E) X) :
     let z := pairT X (cutoffData l k (data q o c l K p a b u v den))
     Γ ⊢[PRAAx] distanceBounded (sum rectangularOrderBody (succ k) z) (sum hyperbolaOrderBody (succ k) z)
       (succ k*(unit k*two)) E := by
@@ -109,13 +110,15 @@ theorem rectangular_orders_near_hyperbolas (q o c l K p a b u v den X k E : PTm 
     let z' := cutoffData (sh l) (sh k) x'
     have hs' : Δ ⊢[PRAAx] source (sh q) (sh o) (sh c) (sh p) (sh den) := by
       simpa only [Δ,sh,Fm.shift,Syn.shift,subst_source] using hs.shift
-    have hX' : Δ ⊢[PRAAx] le (commonThreshold (sh b) (sh k) (sh E)) (sh X) := by
+    have hX' : Δ ⊢[PRAAx] le (commonThreshold (sh g) (sh k) (sh E)) (sh X) := by
       simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_commonThreshold] using hX.shift
     have order : Ω ⊢[PRAAx] le r (sh k) := Order.le_of_lt_succ Prf.hyp0
     have e : Ω ⊢[PRAAx] le one (sh E) := (Order.shift_one_le hE).wk
-    have plain := rectangular_near_hyperbola (Γ := Ω) (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b)
-      (sh u) (sh v) (sh den) (sh k) r (sh X) (sh E) hs'.wk (Order.shift_one_le hb).wk
-      (Order.shift_lt ha).wk order e hX'.wk
+    have gap' : Δ ⊢[PRAAx] gap (sh g) (sh a) (sh b) := by
+      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_gap] using hgap.shift
+    have plain := rectangular_near_hyperbola_at_gap (Γ := Ω) (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b)
+      (sh g) (sh u) (sh v) (sh den) (sh k) r (sh X) (sh E) hs'.wk (Order.shift_one_le hb).wk
+      (Order.shift_one_le hg).wk gap'.wk order e hX'.wk
     have left := (rectangular_order_at (Γ := Ω) r (sh X) z').eqTrans
       ((rectangular_order_value (sh l) (sh k) x' (sh X) r).eqTrans (natScale_as_product _ _))
     have right := (hyperbola_order_at (Γ := Ω) r (sh X) z').eqTrans
@@ -123,6 +126,16 @@ theorem rectangular_orders_near_hyperbolas (q o c l K p a b u v den X k E : PTm 
     exact distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _)
       (distance_mul_left_one e (binomial_radius (sh k) r order) plain)
   exact sum_distance rectangularOrderBody hyperbolaOrderBody (succ k) z z (unit k*two) E hE rows
+
+theorem rectangular_orders_near_hyperbolas (q o c l K p a b u v den X k E : PTm n)
+    (hs : Γ ⊢[PRAAx] source q o c p den) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a)
+    (hE : Γ ⊢[PRAAx] le one E) (hX : Γ ⊢[PRAAx] le (commonThreshold b k E) X) :
+    let z := pairT X (cutoffData l k (data q o c l K p a b u v den))
+    Γ ⊢[PRAAx] distanceBounded (sum rectangularOrderBody (succ k) z) (sum hyperbolaOrderBody (succ k) z)
+      (succ k*(unit k*two)) E := by
+  have hgap : Γ ⊢[PRAAx] gap b a b :=
+    .andI (le_trans (le_succ_self b) ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+  exact rectangular_orders_near_hyperbolas_at_gap q o c l K p a b b u v den X k E hs hb hb hgap hE hX
 
 /-- The finite binomial sum of the two actual sampled heads approximates
 the next log-weighted Dirichlet sample, with both truncation and row error. -/

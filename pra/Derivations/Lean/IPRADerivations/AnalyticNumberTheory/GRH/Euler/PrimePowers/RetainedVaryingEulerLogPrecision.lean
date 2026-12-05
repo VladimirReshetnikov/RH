@@ -33,7 +33,8 @@ open RetainedVaryingEulerCutoffClock (cutoffClock cutoff_clock_valid clock_accep
 open RetainedVaryingEulerLogCutoff (cutoffData orderData subst_orderData dirichletOrderBody weighted_body_at)
 open RetainedVaryingEulerLogOrderSum (hyperbolaOrderBody)
 open RetainedVaryingEulerLogHead (momentBudget hyperbolas_near_log_head)
-open RetainedVaryingEulerLogProduct (rectangularOrderBody commonThreshold rectangular_orders_near_hyperbolas)
+open RawCharacterDyadicRate (gap)
+open RetainedVaryingEulerLogProduct (rectangularOrderBody commonThreshold rectangular_orders_near_hyperbolas_at_gap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -63,12 +64,12 @@ private theorem row_clock_pays (X k E p : PTm n) (hp : Γ ⊢[PRAAx] le (precisi
     ipra_ring
   exact le_congr numerator.eqSymm (one_mul _).eqSymm (mul_le_mul_right (U*U) cap)
 
-/-- The same bound holds at any independently refined phase and logarithm
-clock, so the finite comparison can be aligned with another observation. -/
-theorem comparison_at_refined_clocks (q o a b u v den floor X k E p : PTm n)
+/-- The rectangular finite comparison uses the certified gap for
+its cutoff and the actual rational rate for every sampled entry. -/
+theorem comparison_at_refined_clocks_at_gap (q o a b g u v den floor X k E p : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
-    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) (hd : Γ ⊢[PRAAx] le one den)
-    (hE : Γ ⊢[PRAAx] le one E) (hX : Γ ⊢[PRAAx] le (minimumCutoff b k E) X)
+    (hb : Γ ⊢[PRAAx] le one b) (hg : Γ ⊢[PRAAx] le one g) (hgap : Γ ⊢[PRAAx] gap g a b) (hd : Γ ⊢[PRAAx] le one den)
+    (hE : Γ ⊢[PRAAx] le one E) (hX : Γ ⊢[PRAAx] le (minimumCutoff g k E) X)
     (hP : Γ ⊢[PRAAx] le (precision X k E) p) :
     let c := p+num 552
     let K := cutoffClock X floor p a b u v den
@@ -98,7 +99,7 @@ theorem comparison_at_refined_clocks (q o a b u v den floor X k E p : PTm n)
     (positive_product _ _ (unit_positive k) Common.one_le_two)
   have hV : Γ ⊢[PRAAx] le one V := positive_product _ _ hT hR
   have first : Γ ⊢[PRAAx] distanceBounded rect hyper R V :=
-    rectangular_orders_near_hyperbolas q o c p K p a b u v den X k V src hb ha hV hX
+    rectangular_orders_near_hyperbolas_at_gap q o c p K p a b g u v den X k V src hb hg hgap hV hX
   have second : Γ ⊢[PRAAx] distanceBounded hyper log (X*momentBudget X B p p k) D :=
     hyperbolas_near_log_head q o c p K p a b u v den X B k src hb phase
       (cutoff_clock_valid X floor p a b u v den) (binary_length_correct X).andE₁
@@ -115,6 +116,23 @@ theorem comparison_at_refined_clocks (q o a b u v den floor X k E p : PTm n)
     dsimp only [T]
     ipra_ring
   exact distance_radius_mono _ _ _ _ _ _ hT hE (le_congr (.eqRefl _) total (le_refl _)) sum
+
+/-- The same bound holds at any independently refined phase and logarithm
+clock, so the finite comparison can be aligned with another observation. -/
+theorem comparison_at_refined_clocks (q o a b u v den floor X k E p : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) (hd : Γ ⊢[PRAAx] le one den)
+    (hE : Γ ⊢[PRAAx] le one E) (hX : Γ ⊢[PRAAx] le (minimumCutoff b k E) X)
+    (hP : Γ ⊢[PRAAx] le (precision X k E) p) :
+    let c := p+num 552
+    let K := cutoffClock X floor p a b u v den
+    let z := pairT X (cutoffData p k (data q o c p K p a b u v den))
+    let w := RawCharacterFractionalLogWeight.data q o c K p p a b u v den (succ k)
+    Γ ⊢[PRAAx] distanceBounded (sum rectangularOrderBody (succ k) z)
+      (sum RawCharacterFractionalLogWeight.body X w) one E := by
+  have hgap : Γ ⊢[PRAAx] gap b a b :=
+    .andI (le_trans (le_succ_self b) ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+  exact comparison_at_refined_clocks_at_gap q o a b b u v den floor X k E p hq ho hb hb hgap hd hE hX hP
 
 /-- At each later cutoff use the explicit common phase and log clock
 computed for the requested precision. -/

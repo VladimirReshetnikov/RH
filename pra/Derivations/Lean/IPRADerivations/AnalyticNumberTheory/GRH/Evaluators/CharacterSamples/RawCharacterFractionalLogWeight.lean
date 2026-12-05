@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterRightStripTail
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterDyadicRate
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
 
@@ -43,6 +43,41 @@ private theorem log_power_budget (B s r k : PTm n) (hB : Γ ⊢[PRAAx] le B (s*s
       (congrMul (.eqRefl _) (pw_pow two r k)) (mul_le_mul_left (pw s k) step))
 
 /-- Multiply an original sampled character row by an arbitrary factor
+whose dyadic radius grows like a kth power of the index logarithm.
+The index stride uses the certified gap rather than the rational denominator. -/
+theorem weighted_factor_bound_at_gap (z q ordinal c K p N a b d u v den B k r : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
+    (hb : Γ ⊢[PRAAx] le one b) (hgap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap d a b) (hd : Γ ⊢[PRAAx] le one den)
+    (hN : Γ ⊢[PRAAx] le (unit (r*stride k d)) N)
+    (hB : Γ ⊢[PRAAx] le B (stride k d*succ r))
+    (hz : Γ ⊢[PRAAx] bounded z (pw B k) one) :
+    Γ ⊢[PRAAx] bounded (qmul z (primeSample q ordinal c K p N a b u v den))
+      (pw (stride k d) k*num 17) (num 16*(N*unit r)) := by
+  let J := r*succ k
+  let C := pw (stride k d) k
+  have height : Γ ⊢[PRAAx] le (unit (J*d)) N :=
+    le_congr (congrAp2 powF (by unfold J stride; ipra_ring) (.eqRefl _)) (.eqRefl _) hN
+  have hn := le_trans (unit_positive (J*d)) height
+  have row := RawCharacterRightStripTail.factor_of_weight (N*unit J) q ordinal c K p N a b u v den
+    (Common.pos_of_one_le hq) ho hc hp hn (positive_product _ _ hn (unit_positive J))
+    (RawCharacterDyadicRate.weight J d K a b N hb hgap height) hd
+  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
+  have denPos (i : PTm n) : Γ ⊢[PRAAx] le one (num 16*(N*unit i)) :=
+    positive_product _ _ h16 (positive_product _ _ hn (unit_positive i))
+  have small := bounded_product_one_left (denPos J) hz row
+  have exp : Γ ⊢[PRAAx] unit (r*k)*unit r ≐ unit J :=
+    (pw_add two (r*k) r).eqSymm.eqTrans (congrAp2 powF (by unfold J; ipra_ring) (.eqRefl _))
+  have cross : Γ ⊢[PRAAx] le ((pw B k*num 17)*(num 16*(N*unit r)))
+      ((C*num 17)*(num 16*(N*unit J))) := by
+    have pay := mul_le_mul_right (num 17*(num 16*N)*unit r) (log_power_budget B (stride k d) r k hB)
+    exact le_congr (by ipra_ring)
+      ((show Γ ⊢[PRAAx] (C*unit (r*k))*(num 17*(num 16*N)*unit r) ≐
+          (C*num 17)*(num 16*N)*(unit (r*k)*unit r) by ipra_ring).eqTrans
+        ((congrMul (.eqRefl _) exp).eqTrans (by ipra_ring))) pay
+  exact bounded_radius_mono _ _ _ _ _ (denPos J) (denPos r) cross small
+
+/-- Multiply an original sampled character row by an arbitrary factor
 whose dyadic radius grows like a kth power of the index logarithm. -/
 theorem weighted_factor_bound (z q ordinal c K p N a b u v den B k r : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
@@ -53,27 +88,11 @@ theorem weighted_factor_bound (z q ordinal c K p N a b u v den B k r : PTm n)
     (hz : Γ ⊢[PRAAx] bounded z (pw B k) one) :
     Γ ⊢[PRAAx] bounded (qmul z (primeSample q ordinal c K p N a b u v den))
       (pw (stride k b) k*num 17) (num 16*(N*unit r)) := by
-  let J := r*succ k
-  let C := pw (stride k b) k
-  have height : Γ ⊢[PRAAx] le (unit (J*b)) N :=
-    le_congr (congrAp2 powF (by unfold J stride; ipra_ring) (.eqRefl _)) (.eqRefl _) hN
-  have row := RawCharacterRightStripTail.fraction_factor_bound q ordinal c K p N a b u v den J
-    (Common.pos_of_one_le hq) ho hc hp hb ha height hd
-  have hn := le_trans (unit_positive _) height
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
-  have denPos (i : PTm n) : Γ ⊢[PRAAx] le one (num 16*(N*unit i)) :=
-    positive_product _ _ h16 (positive_product _ _ hn (unit_positive i))
-  have small := bounded_product_one_left (denPos J) hz row
-  have exp : Γ ⊢[PRAAx] unit (r*k)*unit r ≐ unit J :=
-    (pw_add two (r*k) r).eqSymm.eqTrans (congrAp2 powF (by unfold J; ipra_ring) (.eqRefl _))
-  have cross : Γ ⊢[PRAAx] le ((pw B k*num 17)*(num 16*(N*unit r)))
-      ((C*num 17)*(num 16*(N*unit J))) := by
-    have pay := mul_le_mul_right (num 17*(num 16*N)*unit r) (log_power_budget B (stride k b) r k hB)
-    exact le_congr (by ipra_ring)
-      ((show Γ ⊢[PRAAx] (C*unit (r*k))*(num 17*(num 16*N)*unit r) ≐
-          (C*num 17)*(num 16*N)*(unit (r*k)*unit r) by ipra_ring).eqTrans
-        ((congrMul (.eqRefl _) exp).eqTrans (by ipra_ring))) pay
-  exact bounded_radius_mono _ _ _ _ _ (denPos J) (denPos r) cross small
+  have hgap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
+    .andI (le_trans (le_succ_self b) ha)
+      (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+  exact weighted_factor_bound_at_gap z q ordinal c K p N a b b u v den B k r
+    hq ho hc hp hb hgap hd hN hB hz
 
 /-- The actual sampled coefficient for the positive logarithmic
 weight of order k. -/
