@@ -49,62 +49,18 @@ theorem monic_smith_paid_source_alignment (p D S A n U H W N : PTm k)
     (Γ ⊢[PRAAx] smithDeterminantPaid P C p H (smithStateDeterminant P C U (smithState A n zero U)) W) →
     (Γ ⊢[PRAAx] activeColumnsAgree (modulus P) (width P) (smithStateField state 0) orig cols (smithStateField state 1)) := by
   intro cap q C P state cols B orig input paid
-  let p' := Syn.shift p
-  let D' := Syn.shift D
-  let S' := Syn.shift S
-  let H' := Syn.shift H
-  let W' := Syn.shift W
-  let A' := Syn.shift A
-  let n' := Syn.shift n
-  let U' := Syn.shift U
-  let cap' := succ H'
-  let q' := pw p' cap'
-  let C' := monicProductWord q' D' (prescribedMonicWord p' cap' D')
-  let P' := rawPacketFromTensor q' D' C' S'
-  let t : PTm (k+1) := var 0
-  let I : Fm PTm (k+1) := smithSourceAlignmentBit P' C' p' cap' A' n' U' t ≐ one
-  have result : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
+  have closed : Γ ⊢[PRAAx] smithSourceAlignmentBit P C p cap A n U N ≐ one := by
+    ipra_qfind_upto N with
+      (smithSourceAlignmentBit (Syn.shift P) (Syn.shift C) (Syn.shift p) (Syn.shift cap)
+        (Syn.shift A) (Syn.shift n) (Syn.shift U) (var 0) ≐ one)
     · have cp : Γ ⊢[PRAAx] le two q := le_trans (prime_of_test hpc).andE₁
         (le_base_pw (Order.lt_succ_of_le (zero_le H)))
-      have coeff := lift_monic_word_lt p q D (firstMonicIrreducibleWord p D) (le_trans le_one_two cp)
-      have init := monic_smith_source_alignment_zero q D (prescribedMonicWord p cap D) S p cap A n U cp hD coeff
-      have bit : Γ ⊢[PRAAx] smithSourceAlignmentBit P C p cap A n U zero ≐ one :=
-        (active_columns_agree_reflect _ _ _ _ _ _).iffMpr init
-      simpa only [I, t, p', D', S', H', A', n', U', cap', q', C', P', cap, q, C, P,
-        Fm.subst_eq, subst_smithSourceAlignmentBit, subst_rawPacketFromTensor, subst_monicProductWord,
-        subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using bit
-    · refine .impI ?_
-      let Δ := lt t (Syn.shift N) :: I :: Γ.map Fm.shift
-      have live : Δ ⊢[PRAAx] lt t n' := lt_of_lt_of_le Prf.hyp0 (Order.shift_le bound).wk.wk
-      have hp' : Δ ⊢[PRAAx] le one (ap1 primeCode p') := by
-        simpa only [p', Syn.shift, subst_ap1] using (Order.shift_one_le hpc).wk.wk
-      have hd' : Δ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk.wk
-      have hf' : Δ ⊢[PRAAx] lt (firstMonicIrreducibleWord p' D') (pw p' D') := by
-        simpa only [p', D', Syn.shift, subst_firstMonicIrreducibleWord, pw, subst_ap2] using (Order.shift_lt found).wk.wk
-      have hcanon : Δ ⊢[PRAAx] smithCanonicalBit (modulus P') (width P') A' n' ≐ one := by
-        simpa only [p', D', S', H', A', n', cap', q', C', P', cap, q, C, P, Fm.shift, Syn.shift, Fm.subst_eq,
-          subst_smithCanonicalBit, subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord,
-          modulus, width, subst_fstT, subst_sndT, pw, subst_ap2, ConciseIPRA.PTm.subst_succ,
-          ConciseIPRA.PTm.subst_zero] using input.shift.wk.wk
-      have hpaid : Δ ⊢[PRAAx] smithDeterminantPaid P' C' p' H'
-          (smithStateDeterminant P' C' U' (smithState A' n' zero U')) W' := by
-        simpa only [p', D', S', H', A', n', U', W', cap', q', C', P', cap, q, C, P, Fm.shift, Syn.shift,
-          subst_smithDeterminantPaid, subst_smithStateDeterminant, subst_smithState,
-          subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord,
-          pw, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using paid.shift.wk.wk
-      have step := monic_smith_paid_source_alignment_step p' D' S' A' n' U' H' W' t hp' hd' hf' live
-        hcanon hpaid (Prf.hyp0.wk : Δ ⊢[PRAAx] I)
-      simpa only [I, t, p', D', S', H', A', n', U', cap', q', C', P',
-        Fm.subst_eq, subst_smithSourceAlignmentBit, subst_rawPacketFromTensor, subst_monicProductWord,
-        subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-        Syn.subst_var, Syn.repl_zero, subst_repl_shift] using step
-  have closed : Γ ⊢[PRAAx] smithSourceAlignmentBit P C p cap A n U N ≐ one := by
-    simpa only [I, t, p', D', S', H', A', n', U', cap', q', C', P', cap, q, C, P,
-      Fm.subst_eq, subst_smithSourceAlignmentBit, subst_rawPacketFromTensor, subst_monicProductWord,
-      subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using result
+      exact (active_columns_agree_reflect _ _ _ _ _ _).iffMpr
+        (monic_smith_source_alignment_zero q D (prescribedMonicWord p cap D) S p cap A n U cp hD
+          (lift_monic_word_lt p q D (firstMonicIrreducibleWord p D) (le_trans le_one_two cp)))
+    · ipra_step [hI, hlt] with [hpc, hD, found, bound, input, paid] using [cap, q, C, P, modulus, width]
+      exact monic_smith_paid_source_alignment_step _ _ _ _ _ _ _ _ (var 0) hpc hD found
+        (lt_of_lt_of_le hlt bound) input paid hI
   exact (active_columns_agree_reflect (modulus P) (width P) (smithStateField state 0) orig cols
     (smithStateField state 1)).iffMp closed
 

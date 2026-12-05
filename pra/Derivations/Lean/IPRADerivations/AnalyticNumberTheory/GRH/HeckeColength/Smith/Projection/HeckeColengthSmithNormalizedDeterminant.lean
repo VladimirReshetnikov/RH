@@ -58,89 +58,27 @@ theorem monic_smith_paid_normalized_suffix_inverse (p D S A n U H W t : PTm k)
     (Γ ⊢[PRAAx] productVector Q (productTable P C) d
       (residueSuffixDeterminant P C N (monus n t) t) (residueDiagonalInverse P C N n t) ≐ unitVector P) := by
   intro q F C P Q d N canon paid
-  let T := productTable P C
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let N' := Syn.shift N
-  let Q' := Syn.shift Q
-  let d' := Syn.shift d
-  let T' := Syn.shift T
-  let unit' := Syn.shift (unitVector P)
-  let n' := Syn.shift n
-  let i : PTm (k+1) := var 0
-  let I : Fm PTm (k+1) := productVector Q' T' d'
-    (residueSuffixDeterminant P' C' N' (monus n' i) i) (residueDiagonalInverse P' C' N' n' i) ≐ unit'
-  have upto : Γ ⊢[PRAAx] I.subst (Syn.inst t) := by
-    refine qfIndUpTo t trivial ?_ ?_
-    · have hp := (prime_of_test hpc).andE₁
-      have hq : Γ ⊢[PRAAx] le two q := le_trans hp (le_base_pw (Order.lt_succ_of_le (zero_le H)))
-      have hF := lift_monic_word_lt p q D (firstMonicIrreducibleWord p D) (le_trans le_one_two hq)
-      have base := monic_residue_suffix_inverse_zero q D F S N n hq hD hF
-      simpa only [I, Q', T', d', P', C', N', n', unit', i, Fm.subst_eq, subst_productVector, PTm.subst_monus,
-        subst_residueSuffixDeterminant, subst_residueDiagonalInverse, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift] using base
-    · refine .impI ?_
-      let Δ := lt i (Syn.shift t) :: I :: Γ.map Fm.shift
-      let p' := Syn.shift p
-      let D' := Syn.shift D
-      let S' := Syn.shift S
-      let A' := Syn.shift A
-      let U' := Syn.shift U
-      let H' := Syn.shift H
-      let W' := Syn.shift W
-      let q₁ := pw p' (succ H')
-      let F₁ := prescribedMonicWord p' (succ H') D'
-      let C₁ := monicProductWord q₁ D' F₁
-      let P₁ := rawPacketFromTensor q₁ D' C₁ S'
-      let N₁ := smithNormalizedProjection P₁ C₁ p' (succ H') A' n' U'
-      let o := monus n' (succ i)
-      have prime : Δ ⊢[PRAAx] le one (ap1 primeCode p') := by
-        simpa only [p', Syn.shift, subst_ap1] using (Order.shift_one_le hpc).wk.wk
-      have degree : Δ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk.wk
-      have fit : Δ ⊢[PRAAx] lt (firstMonicIrreducibleWord p' D') (pw p' D') := by
-        simpa only [p', D', Syn.shift, subst_firstMonicIrreducibleWord, pw, subst_ap2] using (Order.shift_lt found).wk.wk
-      have canon₁ : Δ ⊢[PRAAx] smithCanonicalBit (modulus P₁) (width P₁) A' n' ≐ one := by
-        simpa only [P₁, C₁, q₁, F₁, p', D', S', H', A', n', P, C, q, F, Q, d, Fm.shift, Fm.subst_eq, Syn.shift,
-          subst_smithCanonicalBit, modulus, width, subst_fstT, subst_sndT, subst_rawPacketFromTensor,
-          subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ,
-          ConciseIPRA.PTm.subst_zero] using canon.shift.wk.wk
-      have paid₁ : Δ ⊢[PRAAx] smithDeterminantPaid P₁ C₁ p' H'
-          (smithStateDeterminant P₁ C₁ U' (smithState A' n' zero U')) W' := by
-        simpa only [P₁, C₁, q₁, F₁, p', D', S', H', A', n', U', W', P, C, q, F, Fm.shift, Syn.shift,
-          subst_smithDeterminantPaid, subst_smithStateDeterminant, subst_smithState, subst_rawPacketFromTensor,
-          subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ,
-          ConciseIPRA.PTm.subst_zero] using paid.shift.wk.wk
-      have hp := (prime_of_test prime).andE₁
-      have hq : Δ ⊢[PRAAx] le two q₁ := le_trans hp (le_base_pw (Order.lt_succ_of_le (zero_le H')))
-      have hF := lift_monic_word_lt p' q₁ D' (firstMonicIrreducibleWord p' D') (le_trans le_one_two hq)
-      have positive := raw_packet_modulus_positive q₁ D' C₁ S' (le_trans le_one_two hq)
-      have live : Δ ⊢[PRAAx] lt i n' :=
-        lt_of_lt_of_le Prf.hyp0 (Order.shift_le bound).wk.wk
-      have pivotLive : Δ ⊢[PRAAx] lt o n' := Common.monus_succ_lt n' i live
-      have size : Δ ⊢[PRAAx] le (o + succ i) n' :=
-        le_congr ((eq_add_of_le live).eqTrans (add_comm (succ i) o)) (.eqRefl n') (le_refl n')
-      have clear := monic_smith_paid_normalized_suffix_clear p' D' S' A' n' U' H' W' o i
-        prime degree fit size canon₁ paid₁
-      have inverse := residue_inverse_of_product P₁ C₁ (cell N₁ o o) _ positive
-        (monic_smith_paid_normalized_diagonal_unit p' D' S' A' n' U' H' W' o prime degree fit pivotLive canon₁ paid₁)
-      have prior : Δ ⊢[PRAAx] productVector (modulus P₁) (productTable P₁ C₁) (width P₁)
-          (residueSuffixDeterminant P₁ C₁ N₁ (monus n' i) i) (residueDiagonalInverse P₁ C₁ N₁ n' i) ≐ unitVector P₁ := by
-        simpa only [Δ, I, Q', T', d', P', C', N', n', i, unit', T, Q, d, N, P, C, q, F, P₁, C₁, N₁, q₁, F₁,
-          p', D', S', A', U', H', Syn.shift, modulus, width, unitVector, unitWord, residueWordVector,
-          subst_digitRows, subst_fstT, subst_sndT, HeckeColengthPackedProducts.subst_productTable,
-          subst_smithNormalizedProjection, subst_rawPacketFromTensor, subst_monicProductWord,
-          subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ] using (Prf.hyp0.wk : Δ ⊢[PRAAx] I)
-      have next := monic_residue_suffix_inverse_succ q₁ D' F₁ S' N₁ n' i hq degree hF live clear inverse prior
-      simp only [I, Q', T', d', P', C', N', n', unit', i, Fm.subst_eq, subst_productVector, PTm.subst_monus,
-        subst_residueSuffixDeterminant, subst_residueDiagonalInverse, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      simpa only [Δ, I, Q', T', d', P', C', N', n', i, unit', T, Q, d, N, P, C, q, F, P₁, C₁, N₁, q₁, F₁,
-        p', D', S', A', U', H', ConciseIPRA.PTm.subst_succ,
-        Syn.shift, modulus, width, unitVector, unitWord, residueWordVector, subst_digitRows, subst_fstT, subst_sndT,
-        HeckeColengthPackedProducts.subst_productTable, subst_smithNormalizedProjection, subst_rawPacketFromTensor,
-        subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2] using next
-  simpa only [I, Q', T', d', P', C', N', n', unit', i, Fm.subst_eq, subst_productVector, PTm.subst_monus,
-    subst_residueSuffixDeterminant, subst_residueDiagonalInverse, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] using upto
+  ipra_qfind_upto t with
+    (productVector (Syn.shift Q) (Syn.shift (productTable P C)) (Syn.shift d)
+      (residueSuffixDeterminant (Syn.shift P) (Syn.shift C) (Syn.shift N) (monus (Syn.shift n) (var 0)) (var 0))
+      (residueDiagonalInverse (Syn.shift P) (Syn.shift C) (Syn.shift N) (Syn.shift n) (var 0)) ≐
+      Syn.shift (unitVector P))
+  · have hq : Γ ⊢[PRAAx] le two q := le_trans (prime_of_test hpc).andE₁ (le_base_pw (Order.lt_succ_of_le (zero_le H)))
+    exact monic_residue_suffix_inverse_zero q D F S N n hq hD
+      (lift_monic_word_lt p q D (firstMonicIrreducibleWord p D) (le_trans le_one_two hq))
+  · ipra_step [hI, hlt] with [hpc, hD, found, bound, canon, paid]
+      using [q, F, C, P, Q, d, N, modulus, width, unitVector, unitWord, residueWordVector,
+        subst_digitRows, HeckeColengthPackedProducts.subst_productTable]
+    have hq := le_trans (prime_of_test hpc).andE₁ (le_base_pw (Order.lt_succ_of_le (zero_le (Syn.subst (var ∘ Fin.succ) H))))
+    have live := lt_of_lt_of_le hlt bound
+    exact monic_residue_suffix_inverse_succ _ _ _ _ _ _ (var 0) hq hD
+      (lift_monic_word_lt _ _ _ (firstMonicIrreducibleWord _ _) (le_trans le_one_two hq)) live
+      (monic_smith_paid_normalized_suffix_clear _ _ _ _ _ _ _ _ (monus _ (succ (var 0))) (var 0) hpc hD found
+        (le_congr ((eq_add_of_le live).eqTrans (add_comm _ _)) (.eqRefl _) (le_refl _)) canon paid)
+      (residue_inverse_of_product _ _ _ _ (raw_packet_modulus_positive _ _ _ _ (le_trans le_one_two hq))
+        (monic_smith_paid_normalized_diagonal_unit _ _ _ _ _ _ _ _ (monus _ (succ (var 0))) hpc hD found
+          (Common.monus_succ_lt _ _ live) canon paid))
+      hI
 
 /-- The actual normalized Smith projection has an invertible residue
 determinant at the original packet precision. -/

@@ -58,48 +58,20 @@ theorem smith_emitted_column_inverse_live (P C p H A n U j : PTm k)
     Γ ⊢[PRAAx] lt (smithColumnPermutationInverse P C p H A n U j) n := by
   let atIndex := smithColumnPermutationInverse P C p H A n U j
   refine .orE (lt_or_le atIndex n) Prf.hyp0 ?_
-  let Δ := le n atIndex :: Γ
-  have absent : Δ ⊢[PRAAx] neg (lt atIndex n) := .impI
-    (le_lt_absurd Fm.bot (Prf.hyp0.wk : lt atIndex n :: Δ ⊢[PRAAx] le n atIndex) Prf.hyp0)
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let p' := Syn.shift p
-  let H' := Syn.shift H
-  let A' := Syn.shift A
-  let n' := Syn.shift n
-  let U' := Syn.shift U
-  let j' := Syn.shift j
-  let t : PTm (k+1) := var 0
-  let I : Fm PTm (k+1) := smithColumnLive P' C' p' H' A' n' U' t j'
-  have stays : Δ ⊢[PRAAx] I.subst (Syn.inst n) := by
-    refine qfIndUpTo n trivial ?_ ?_
-    · have base := smith_original_column_initially_live (Γ := Δ) P C p H A n U j hj.wk
-      simpa only [I, t, P', C', p', H', A', n', U', j', subst_smithColumnLive,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using base
-    · refine .impI ?_
-      let Λ := lt t (Syn.shift n) :: I :: Δ.map Fm.shift
-      have live : Λ ⊢[PRAAx] lt t n' := Prf.hyp0
-      have width' : Λ ⊢[PRAAx] le one (width P') := by
-        have d : Δ ⊢[PRAAx] le one (width P) := hD.wk
-        simpa only [P', Syn.shift, width, subst_fstT, subst_sndT] using (Order.shift_one_le d).wk.wk
-      have miss : Λ ⊢[PRAAx] neg (lt (smithColumnPermutationInverse P' C' p' H' A' n' U' j') n') := by
-        simpa only [atIndex, P', C', p', H', A', n', U', j', Fm.shift, Syn.shift, subst_neg,
-          subst_lt, subst_smithColumnPermutationInverse] using absent.shift.wk.wk
-      have other : Λ ⊢[PRAAx] neg (j' ≐ smithEmittedColumn P' C' p' H' A' n' U' t) := by
-        refine .impI (miss.wk.impE ?_)
-        let eq := j' ≐ smithEmittedColumn P' C' p' H' A' n' U' t
-        have read := smith_emitted_column_word_at (Γ := eq :: Λ) P' C' p' H' A' n' U' t live.wk
-        exact active_column_of_address (smithEmittedColumnWord P' C' p' H' A' n' U') n' j' t live.wk
-          (read.eqTrans Prf.hyp0.eqSymm)
-      have part := smith_column_prefix_succ_partition P' C' p' H' A' n' U' t j' width' live
-      have step : Λ ⊢[PRAAx] smithColumnLive P' C' p' H' A' n' U' (succ t) j' :=
-        part.iffMpr (.andI (Prf.hyp0.wk : Λ ⊢[PRAAx] I) other)
-      simpa only [I, t, P', C', p', H', A', n', U', j', subst_smithColumnLive, Syn.subst_var,
-        Syn.repl_zero, subst_repl_shift, ConciseIPRA.PTm.subst_succ] using step
-  have final : Δ ⊢[PRAAx] smithColumnLive P C p H A n U n j := by
-    simpa only [I, t, P', C', p', H', A', n', U', j', subst_smithColumnLive,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using stays
-  exact .botE _ ((smith_final_column_absent P C p H A n U j).impE final)
+  have absent : le n atIndex :: Γ ⊢[PRAAx] neg (lt atIndex n) := .impI
+    (le_lt_absurd Fm.bot (Prf.hyp0.wk : lt atIndex n :: le n atIndex :: Γ ⊢[PRAAx] le n atIndex) Prf.hyp0)
+  have mkFinal {Δ} (hj' : Δ ⊢[PRAAx] lt j n) (hd' : Δ ⊢[PRAAx] le one (width P))
+      (abs : Δ ⊢[PRAAx] neg (lt atIndex n)) : Δ ⊢[PRAAx] smithColumnLive P C p H A n U n j := by
+    ipra_qfind_upto n with
+      (smithColumnLive (Syn.shift P) (Syn.shift C) (Syn.shift p) (Syn.shift H)
+        (Syn.shift A) (Syn.shift n) (Syn.shift U) (var 0) (Syn.shift j))
+    · exact smith_original_column_initially_live P C p H A n U j hj'
+    · ipra_step [hI, live] with [hd', abs] using [atIndex, width]
+      refine (smith_column_prefix_succ_partition _ _ _ _ _ _ _ (var 0) _ hd' live).iffMpr ?_
+      refine .andI hI (.impI (abs.wk.impE
+        (active_column_of_address (smithEmittedColumnWord _ _ _ _ _ _ _) _ _ (var 0) live.wk ?_)))
+      exact (smith_emitted_column_word_at _ _ _ _ _ _ _ (var 0) live.wk).eqTrans Prf.hyp0.eqSymm
+  exact .botE _ ((smith_final_column_absent P C p H A n U j).impE (mkFinal hj.wk hD.wk absent))
 
 /-- Reading the emitted address after its actual inverse recovers the
 original column. -/
@@ -121,13 +93,10 @@ theorem smith_emitted_column_inverse_roundtrip (P C p H A n U i : PTm k)
   have bound := smith_emitted_column_original_bound P C p H A n U i hD hi
   have live := smith_emitted_column_inverse_live P C p H A n U j hD bound
   have eq := smith_emitted_column_inverse_at P C p H A n U j hD bound
-  refine .orE (lt_or_le v i) ?_ ?_
-  · let Δ := lt v i :: Γ
-    have no := smith_emitted_columns_distinct (Γ := Δ) P C p H A n U v i hD.wk Prf.hyp0 hi.wk
-    exact .botE _ (no.impE eq.wk)
-  · refine .orE (lt_or_eq_of_le Prf.hyp0) ?_ Prf.hyp0.eqSymm
-    let Δ := lt i v :: le i v :: Γ
-    have no := smith_emitted_columns_distinct (Γ := Δ) P C p H A n U i v hD.wk.wk Prf.hyp0 live.wk.wk
-    exact .botE _ (no.impE eq.wk.wk.eqSymm)
+  refine .orE (lt_or_le v i)
+    (.botE _ ((smith_emitted_columns_distinct P C p H A n U v i hD.wk Prf.hyp0 hi.wk).impE eq.wk))
+    (.orE (lt_or_eq_of_le Prf.hyp0)
+      (.botE _ ((smith_emitted_columns_distinct P C p H A n U i v hD.wk.wk Prf.hyp0 live.wk.wk).impE eq.wk.wk.eqSymm))
+      Prf.hyp0.eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithColumnPermutationInverse
