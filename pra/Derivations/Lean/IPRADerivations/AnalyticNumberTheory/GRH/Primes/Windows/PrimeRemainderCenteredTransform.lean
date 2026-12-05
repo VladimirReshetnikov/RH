@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCenterName
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
+import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaPrimitivePascal
 
 /-! Insert the verified point-one center name into the exact shifted
 quotient at the original positive Laplace rate. -/
@@ -18,7 +19,7 @@ open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qadd subst_qadd)
 open GaussianDominantPairAlgebra (subst_radiusPoint)
-open GaussianRationalSyntheticDivision (qadd_congr)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qadd_sub_cancel qmul_zero_left qzero_add reverse_difference)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation inverse_bound)
 open GaussianRationalMetric (distanceBounded qsub subst_qsub)
@@ -111,6 +112,45 @@ theorem distance_at_rate {a g g' c c' E F K : PTm n}
     Γ ⊢[PRAAx] distanceBounded (transform g c (rate a)) (transform g' c' (rate a))
       (pw a (num 3)*(E+F)) K :=
   distance_at_positive_node ha (le_refl one) hK hg hc
+
+/-- The common subtracted constant in the normalized mean and center
+contributes the reciprocal of (1+t) to their centered transform. -/
+theorem constant_at_positive_node (a g : PTm n)
+    (ha : Γ ⊢[PRAAx] le one a) (hg : Γ ⊢[PRAAx] le one g) :
+    Γ ⊢[PRAAx] transform qone qone (rateAt a g) ≐ qsub GaussianRationalHorner.qzero
+      (reciprocal (qadd qone (rateAt a g))) := by
+  let t := rateAt a g
+  let u := qadd qone t
+  let v := reciprocal u
+  let z : PTm n := GaussianRationalHorner.qzero
+  have at_u : Γ ⊢[PRAAx] qadd v (GaussianRationalHorner.qmul t v) ≐ qone := by
+    have cinv := GaussianRationalReciprocal.reciprocal_canonical (Γ := Γ) u
+    have hinv := GaussianRationalLowerBounds.reciprocal_identity_of_lower u one one
+      (le_refl one) (le_refl one) (unit_shift_lower a g ha)
+    exact (qadd_congr (GaussianReciprocalHorner.qmul_one_right v cinv).eqSymm
+      (qmul_commutative t v)).eqTrans
+      ((GaussianRationalCoefficientScaling.qmul_add v qone t).eqSymm.eqTrans
+        ((qmul_commutative v u).eqTrans hinv))
+  have diff : Γ ⊢[PRAAx] qsub v qone ≐ qsub z (GaussianRationalHorner.qmul t v) := by
+    have read : Γ ⊢[PRAAx] qsub qone v ≐ GaussianRationalHorner.qmul t v :=
+      (qsub_congr at_u.eqSymm (.eqRefl v)).eqTrans
+        (qadd_sub_cancel v (GaussianRationalHorner.qmul t v) (GaussianRationalHorner.qmul_canonical t v))
+    have neg : Γ ⊢[PRAAx] GaussianRationalMetric.qnegative (qsub qone v) ≐
+        GaussianRationalMetric.qnegative (GaussianRationalHorner.qmul t v) := by
+      ipra_congr (GaussianRationalMetric.qnegative (var 0) : PTm 1) with [read]
+    exact (reverse_difference qone v).eqTrans
+      (neg.eqTrans (qzero_add _ (GaussianRationalMetric.qnegative_canonical _)).eqSymm)
+  have cancel : Γ ⊢[PRAAx] GaussianRationalHorner.qmul
+      (GaussianRationalHorner.qmul t v) (reciprocal t) ≐ v := by
+    have ht := GaussianRationalLowerBounds.reciprocal_identity_of_lower t one (pw a (num 3))
+      (le_refl one) (pw_one_le ha (num 3)) (rate_lower a g ha hg)
+    exact (GaussianRationalPowerAlgebra.swap_last t v (reciprocal t)).eqTrans
+      ((qmul_congr ht (.eqRefl v)).eqTrans
+        (GaussianPolynomialDeterminantTerms.one_mul_canonical v (GaussianRationalReciprocal.reciprocal_canonical u)))
+  exact (qmul_congr ((qsub_congr (GaussianPolynomialDeterminantTerms.one_mul_canonical v
+      (GaussianRationalReciprocal.reciprocal_canonical u)) (.eqRefl qone)).eqTrans diff) (.eqRefl _)).eqTrans
+    ((GaussianEulerBetaPrimitivePascal.right_product_difference z (GaussianRationalHorner.qmul t v) (reciprocal t)).eqTrans
+      (qsub_congr (qmul_zero_left (reciprocal t)) cancel))
 
 /-- Pay the full inverse-rate loss from inserting a later center name. -/
 def centerPrecision (r a : PTm n) : PTm n :=

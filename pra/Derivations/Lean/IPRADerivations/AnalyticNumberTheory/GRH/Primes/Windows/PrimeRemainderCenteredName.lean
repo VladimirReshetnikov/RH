@@ -157,6 +157,35 @@ theorem point_name (q d J a : PTm n)
 
 def observationPrecision (r a : PTm n) : PTm n := r+binaryLength (loss a)
 
+/-- Insert two independently certified observations at the internally
+computed precision of the centered name. -/
+theorem against_components (r s q d J a g M C : PTm n)
+    (ha : Γ ⊢[PRAAx] le one a) (hg : Γ ⊢[PRAAx] le one g)
+    (mean : Γ ⊢[PRAAx] distanceBounded M
+      (ap2 PrimeRemainderRealMeanName.nameF (GaussianFastValueCut.exponent (loss a) s)
+        (PrimeRemainderRealMeanName.data q d J (cube a) g)) one (unit (observationPrecision r a)))
+    (cn : Γ ⊢[PRAAx] distanceBounded C
+      (ap2 PrimeRemainderCenterName.nameF (GaussianFastValueCut.exponent (loss a) s)
+        (PrimeRemainderCenterName.data q d J)) one (unit (observationPrecision r a))) :
+    Γ ⊢[PRAAx] distanceBounded (transform M C (rateAt a g))
+      (ap2 nameF s (nodeNameData q d J a g)) one (unit r) := by
+  let p := observationPrecision r a
+  let S := GaussianFastValueCut.exponent (loss a) s
+  let X := nodeData q d J a g
+  let T := transform M C (rateAt a g)
+  have near : Γ ⊢[PRAAx] distanceBounded T (ap2 rawF S X) (loss a) (unit p) :=
+    distance_congr (.eqRefl _) (raw_node_at S q d J a g).eqSymm (by unfold loss cube; ipra_ring) (.eqRefl _)
+      (distance_at_positive_node ha hg (unit_positive p) mean cn)
+  have dyadic := dyadic_rescale ((binary_length_correct (loss a)).andE₁) (le_refl p) near
+  have recoded : Γ ⊢[PRAAx] distanceBounded (ap2 rawF S X)
+      (GaussianFastValueCut.recode (ap2 rawF S X)) zero (unit r) :=
+    distance_radius_mono _ _ zero one zero (unit r) (le_refl _) (unit_positive r)
+    (le_of_eq_add (d := zero) (by ipra_ring))
+    (distance_symmetric _ _ _ _ (le_refl one) (GaussianFastValueCut.recode_distance (ap2 rawF S X)))
+  exact distance_congr (.eqRefl _) (GaussianFastValueCut.name_at rawF (loss a) X s).eqSymm
+    (add_zero one) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive r) dyadic recoded)
+
 /-- All three clocks refer to the original finite observations. -/
 theorem observation_against_node_name (r s t u k q d J a g : PTm n)
     (ha : Γ ⊢[PRAAx] le one a) (h : Γ ⊢[PRAAx] PrimeRemainderRealMeanName.source q d J (cube a) g)
@@ -170,24 +199,11 @@ theorem observation_against_node_name (r s t u k q d J a g : PTm n)
       (ap2 nameF s (nodeNameData q d J a g)) one (unit r) := by
   let p := observationPrecision r a
   let S := GaussianFastValueCut.exponent (loss a) s
-  let X := nodeData q d J a g
-  let T := transform (observation t u q d J (cube a) g) (center k q d J (table q d)) (rateAt a g)
   have hpS : Γ ⊢[PRAAx] le p S := add_le_add₂ hrs (le_of_eq_add (d := two) (.eqRefl _))
   have mean := PrimeRemainderRealMeanName.observation_against_name p S t u q d J (cube a) g
     h hpS ht hu
   have cn := PrimeRemainderCenterName.observation_against_name p S k q d J h.andE₁ hpS hk
-  have near : Γ ⊢[PRAAx] distanceBounded T (ap2 rawF S X) (loss a) (unit p) :=
-    distance_congr (.eqRefl _) (raw_node_at S q d J a g).eqSymm (by unfold loss cube; ipra_ring) (.eqRefl _)
-      (distance_at_positive_node ha h.andE₂.andE₂.andE₁ (unit_positive p) mean cn)
-  have dyadic := dyadic_rescale ((binary_length_correct (loss a)).andE₁) (le_refl p) near
-  have recoded : Γ ⊢[PRAAx] distanceBounded (ap2 rawF S X)
-      (GaussianFastValueCut.recode (ap2 rawF S X)) zero (unit r) :=
-    distance_radius_mono _ _ zero one zero (unit r) (le_refl _) (unit_positive r)
-    (le_of_eq_add (d := zero) (by ipra_ring))
-    (distance_symmetric _ _ _ _ (le_refl one) (GaussianFastValueCut.recode_distance (ap2 rawF S X)))
-  exact distance_congr (.eqRefl _) (GaussianFastValueCut.name_at rawF (loss a) X s).eqSymm
-    (add_zero one) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive r) dyadic recoded)
+  exact against_components r s q d J a g _ _ ha h.andE₂.andE₂.andE₁ mean cn
 
 theorem observation_against_name (r s t u k q d J a : PTm n)
     (h : Γ ⊢[PRAAx] PrimeRemainderCenterName.source q d)
