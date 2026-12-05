@@ -14,15 +14,14 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open CorrectedCharacterWeightedTail (body data finiteValue subst_data)
 open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same distance_radius_scale)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalFiniteSum (sum subst_sum sum_index_congr)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPowerDifference (distance_refl_zero)
-open GaussianRootSchedule (binaryLength binary_length_correct)
+open GaussianRootSchedule (binaryLength)
 open GeneratedExponentTables (block count subst_block subst_count)
-open PrincipalDyadicVariationBudget (weight pathRows path_bound)
-open PrincipalMeanFreeDyadicBound (scale clipped scale_next clipped_done clipped_active clipped_upper subst_clipped)
+open PrincipalDyadicVariationBudget (weight pathRows)
+open PrincipalMeanFreeDyadicBound (scale clipped subst_clipped adjacent_of_shell dyadic_path_bound)
 open RetainedCharacterDyadicCycle (cycleSamplePrecision subst_cycleSamplePrecision)
 open RetainedNonprincipalShortShell (corrected_short_shell)
 
@@ -60,70 +59,23 @@ private theorem adjacent (M V q ordinal u K p a b tpos tneg den R d J i : PTm n)
     Γ ⊢[PRAAx] distanceBounded (state M V q x (succ i))
       (state M V q x i) ((two*q*(num 3*R+num 5))*weight d J i) (two*unit J) := by
   intro x
+  refine adjacent_of_shell (fun U => sum body (q*U) x) (fun h => state_congr x (congrMul (.eqRefl q) h))
+    M V d J i (two*q*(num 3*R+num 5)) hV hd' hi fun hM lSmall _ htB VB _ => ?_
   let t := quo i d
   let B := scale V i
-  let D := two*unit J
-  let C := two*q*(num 3*R+num 5)
-  let stepWeight := weight d J i
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ Common.one_le_two (unit_positive _)
-  have advance : Γ ⊢[PRAAx] le B (scale V (succ i)) :=
-    le_congr (.eqRefl _) (scale_next V i).eqSymm (le_add_right _ _)
-  refine (le_total M B).orE ?_ ?_
-  · let Δ := le M B :: Γ
-    have hM : Δ ⊢[PRAAx] le M B := Prf.hyp0
-    have prev := state_congr x (congrMul (.eqRefl q) (clipped_done M V i hM))
-    have next := state_congr x
-      (congrMul (.eqRefl q) (clipped_done M V (succ i) (le_trans hM advance.wk)))
-    exact distance_congr next.eqSymm prev.eqSymm (.eqRefl _) (.eqRefl _)
-      (distance_radius_mono_same hD.wk (zero_le (C*stepWeight))
-        (distance_refl_zero (sum body (q*M) x) D hD.wk))
-  · let Δ := le B M :: Γ
-    let L := monus (clipped M V (succ i)) B
-    have hM : Δ ⊢[PRAAx] le B M := Prf.hyp0
-    have bh : Δ ⊢[PRAAx] le B (clipped M V (succ i)) := by
-      refine (le_total M (scale V (succ i))).orE ?_ ?_
-      · exact le_congr (.eqRefl _) (clipped_done M V (succ i) Prf.hyp0).eqSymm hM.wk
-      · exact le_congr (.eqRefl _) (clipped_active M V (succ i) Prf.hyp0).eqSymm advance.wk.wk
-    have bEq : Δ ⊢[PRAAx] clipped M V (succ i) ≐ B+L := eq_add_of_le bh
-    have small : Δ ⊢[PRAAx] le (B+L) (B+B) :=
-      le_congr bEq (scale_next V i) (clipped_upper M V (succ i))
-    have lSmall : Δ ⊢[PRAAx] le L B := le_of_add_le_add_right (le_congr (add_comm _ _) (.eqRefl _) small)
-    have ht' : Δ ⊢[PRAAx] le (d*t) i :=
-      le_congr (.eqRefl _) (div_mod_at (x := i) (Common.pos_of_one_le hd'.wk)).andE₁.eqSymm (le_add_right _ _)
-    have below : Δ ⊢[PRAAx] le (unit i) (q*B) := by
-      have h1 : Δ ⊢[PRAAx] le one (q*V) := Common.one_le_mul q V hq.wk hV.wk
-      exact le_congr (one_mul _) (by unfold B scale; ipra_ring) (mul_le_mul_right (unit i) h1)
-    have RV : Δ ⊢[PRAAx] le R (q*B) :=
-      le_trans hRs.wk (le_congr (Common.mul_one_right _) (by unfold B scale; ipra_ring)
-        (mul_le_mul_left (q*V) (unit_positive i)))
-    have shell := corrected_short_shell (q*B) L q ordinal u K p a b tpos tneg den R d t
-      hq.wk ho.wk hu.wk hb.wk hab.wk hd.wk hR.wk RV
-      (le_trans (GaussianExponentialReference.unit_monotone ht') below)
-      (mul_le_mul_left q lSmall) (le_trans (mul_le_mul_left q hM) hp.wk)
-    have half : Δ ⊢[PRAAx] le (two*quo q two) q := Division.mul_quo_le (.eqRefl two)
-    have cap : Δ ⊢[PRAAx] le (num 66*quo q two) (num 64*q) := by
-      ipra_le 33*sl half + 31*sl (zero_le q)
-    have raw : Δ ⊢[PRAAx] distanceBounded (sum body (q*B+q*L) x)
-        (sum body (q*B) x) C (two*unit t) := by
-      refine distance_radius_mono _ _ _ _ _ _
-        (positive_product _ _ (Common.one_le_succ (num 31)) (unit_positive t))
-        (positive_product _ _ Common.one_le_two (unit_positive t)) ?_ shell
-      exact le_congr (by ipra_ring) (by dsimp only [C]; ipra_ring)
-        (mul_le_mul_right ((num 3*R+num 5)*unit t) cap)
-    have pref := state_congr x (congrMul (.eqRefl q) (clipped_active M V i hM))
-    have new : Δ ⊢[PRAAx] q*B+q*L ≐ q*clipped M V (succ i) :=
-      (mul_add _ _ _).eqSymm.eqTrans (congrMul (.eqRefl _) bEq.eqSymm)
-    have r := distance_congr (state_congr x new) pref.eqSymm
-      (.eqRefl _) (.eqRefl _) raw
-    have hTJ : Δ ⊢[PRAAx] le t J :=
-      le_trans (PrincipalDyadicVariationBudget.quotient_le d i hd'.wk) (le_of_lt hi.wk)
-    have denominators : Δ ⊢[PRAAx] D ≐ (two*unit t)*stepWeight := by
-      unfold D stepWeight weight
-      exact (congrMul (.eqRefl _) ((congrAp2 powF (eq_add_of_le hTJ) (.eqRefl _)).eqTrans
-        (pw_add two t (monus J t)))).eqTrans (mul_assoc _ _ _).eqSymm
-    exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) denominators.eqSymm
-      (distance_radius_scale (positive_product _ _ Common.one_le_two (unit_positive t))
-        (unit_positive (monus J t)) r)
+  let L := monus (clipped M V (succ i)) B
+  have shell := corrected_short_shell (q*B) L q ordinal u K p a b tpos tneg den R d t
+    hq.wk ho.wk hu.wk hb.wk hab.wk hd.wk hR.wk (le_trans hRs.wk (mul_le_mul_left q VB))
+    (le_trans htB (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ hq.wk)))
+    (mul_le_mul_left q lSmall) (le_trans (mul_le_mul_left q hM) hp.wk)
+  have half : (le B M :: Γ) ⊢[PRAAx] le (two*quo q two) q := Division.mul_quo_le (.eqRefl two)
+  have cap : (le B M :: Γ) ⊢[PRAAx] le (num 66*quo q two) (num 64*q) := by
+    ipra_le 33*sl half + 31*sl (zero_le q)
+  refine distance_congr (state_congr x (mul_add q B L).eqSymm) (.eqRefl _) (.eqRefl _) (.eqRefl _) ?_
+  refine distance_radius_mono _ _ _ _ _ _
+    (positive_product _ _ (Common.one_le_succ (num 31)) (unit_positive t))
+    (positive_product _ _ Common.one_le_two (unit_positive t)) ?_ shell
+  exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right ((num 3*R+num 5)*unit t) cap)
 
 private def stateBody : PTm 2 :=
   state (fstT (var 1)) (fstT (sndT (var 1))) (fstT (sndT (sndT (var 1))))
@@ -188,17 +140,8 @@ theorem corrected_tail_bound (M V q ordinal u K p a b tpos tneg den R d : PTm n)
     simpa only [Δ,i,sh,Syn.shift,z,C,x,x',subst_stateData,subst_correctedData,PTm.subst_mul,PTm.subst_num,
       PTm.subst_add,PTm.subst_succ,PTm.subst_zero,two,one] using
       distance_congr at1.eqSymm at0.eqSymm (.eqRefl _) (.eqRefl _) step
-  have startEq : Γ ⊢[PRAAx] scale V zero ≐ V :=
-    (congrMul (.eqRefl _) (pw_zero two)).eqTrans (Common.mul_one_right _)
-  have start := clipped_active M V zero (le_congr startEq.eqSymm (.eqRefl _) hVM)
-  have endBound : Γ ⊢[PRAAx] le M (scale V J) :=
-    le_trans (binary_length_correct M).andE₁
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit J) hV))
-  have finish := clipped_done M V J endBound
-  have e0 := (state_at (Γ := Γ) M V q x zero).eqTrans
-    (state_congr x (congrMul (.eqRefl _) (start.eqTrans startEq)))
-  have e1 := (state_at (Γ := Γ) M V q x J).eqTrans
-    (state_congr x (congrMul (.eqRefl _) finish))
-  exact distance_congr e1 e0 (.eqRefl _) (.eqRefl _) (path_bound _ _ _ _ _ hd' rows)
+  exact dyadic_path_bound (fun U => sum body (q*U) x) (fun h => state_congr x (congrMul (.eqRefl q) h))
+    stateBody z M V d C hV hVM hd'
+    (state_at (Γ := Γ) M V q x zero) (state_at (Γ := Γ) M V q x J) rows
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalDyadicBound

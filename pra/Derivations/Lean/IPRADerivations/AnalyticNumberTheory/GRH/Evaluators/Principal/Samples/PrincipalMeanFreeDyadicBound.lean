@@ -47,6 +47,84 @@ theorem clipped_upper (M V i : PTm n) : Γ ⊢[PRAAx] le (clipped M V i) (scale 
   · exact le_congr (clipped_done M V i Prf.hyp0).eqSymm (.eqRefl _) Prf.hyp0
   · exact le_congr (clipped_active M V i Prf.hyp0).eqSymm (.eqRefl _) (le_refl _)
 
+theorem adjacent_of_shell
+    (eval : PTm n → PTm n)
+    (eval_congr : ∀ {Δ : List (Fm PTm n)} {U V : PTm n},
+      (Δ ⊢[PRAAx] U ≐ V) → (Δ ⊢[PRAAx] eval U ≐ eval V))
+    (M V d J i C : PTm n)
+    (hV : Γ ⊢[PRAAx] le one V) (hd' : Γ ⊢[PRAAx] le one d) (hi : Γ ⊢[PRAAx] lt i J)
+    (hshell : let B := scale V i; let Δ := le B M :: Γ; let L := monus (clipped M V (succ i)) B; let t := quo i d;
+      (Δ ⊢[PRAAx] le B M) → (Δ ⊢[PRAAx] le L B) → (Δ ⊢[PRAAx] le (B+L) M) →
+      (Δ ⊢[PRAAx] le (unit (d*t)) B) → (Δ ⊢[PRAAx] le V B) → (Δ ⊢[PRAAx] le t J) →
+      (Δ ⊢[PRAAx] distanceBounded (eval (B+L)) (eval B) C (two*unit t))) :
+    Γ ⊢[PRAAx] distanceBounded (eval (clipped M V (succ i))) (eval (clipped M V i))
+      (C*weight d J i) (two*unit J) := by
+  let t := quo i d
+  let B := scale V i
+  let D := two*unit J
+  let u := weight d J i
+  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ Common.one_le_two (unit_positive _)
+  have advance : Γ ⊢[PRAAx] le B (scale V (succ i)) :=
+    le_congr (.eqRefl _) (scale_next V i).eqSymm (le_add_right _ _)
+  refine (le_total M B).orE ?_ ?_
+  · let Δ := le M B :: Γ
+    have hM : Δ ⊢[PRAAx] le M B := Prf.hyp0
+    have prev := eval_congr (clipped_done M V i hM)
+    have next := eval_congr (clipped_done M V (succ i) (le_trans hM advance.wk))
+    exact distance_congr next.eqSymm prev.eqSymm (.eqRefl _) (.eqRefl _)
+      (distance_radius_mono_same hD.wk (zero_le (C*u)) (distance_refl_zero (eval M) D hD.wk))
+  · let Δ := le B M :: Γ
+    let L := monus (clipped M V (succ i)) B
+    have hM : Δ ⊢[PRAAx] le B M := Prf.hyp0
+    have bh : Δ ⊢[PRAAx] le B (clipped M V (succ i)) := by
+      refine (le_total M (scale V (succ i))).orE ?_ ?_
+      · exact le_congr (.eqRefl _) (clipped_done M V (succ i) Prf.hyp0).eqSymm hM.wk
+      · exact le_congr (.eqRefl _) (clipped_active M V (succ i) Prf.hyp0).eqSymm advance.wk.wk
+    have bEq : Δ ⊢[PRAAx] clipped M V (succ i) ≐ B+L := eq_add_of_le bh
+    have small : Δ ⊢[PRAAx] le (B+L) (B+B) :=
+      le_congr bEq (scale_next V i) (clipped_upper M V (succ i))
+    have lSmall : Δ ⊢[PRAAx] le L B := le_of_add_le_add_right (le_congr (add_comm _ _) (.eqRefl _) small)
+    have endLe : Δ ⊢[PRAAx] le (B+L) M := le_congr bEq (.eqRefl _) (Common.monus_le_self _ _)
+    have ht' : Δ ⊢[PRAAx] le (d*t) i :=
+      le_congr (.eqRefl _) (div_mod_at (x := i) (Common.pos_of_one_le hd'.wk)).andE₁.eqSymm (le_add_right _ _)
+    have below : Δ ⊢[PRAAx] le (unit i) B :=
+      le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit i) hV.wk)
+    have VB : Δ ⊢[PRAAx] le V B :=
+      le_congr (Common.mul_one_right V) (.eqRefl _) (mul_le_mul_left V (unit_positive i))
+    have hTJ : Δ ⊢[PRAAx] le t J :=
+      le_trans (PrincipalDyadicVariationBudget.quotient_le d i hd'.wk) (le_of_lt hi.wk)
+    have raw := hshell hM lSmall endLe (le_trans (GaussianExponentialReference.unit_monotone ht') below) VB hTJ
+    have r := distance_congr (eval_congr bEq).eqSymm (eval_congr (clipped_active M V i hM)).eqSymm
+      (.eqRefl _) (.eqRefl _) raw
+    have denominators : Δ ⊢[PRAAx] D ≐ (two*unit t)*u := by
+      unfold D u weight
+      exact (congrMul (.eqRefl _) ((congrAp2 powF (eq_add_of_le hTJ) (.eqRefl _)).eqTrans
+        (pw_add two t (monus J t)))).eqTrans (mul_assoc _ _ _).eqSymm
+    exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) denominators.eqSymm
+      (distance_radius_scale (positive_product _ _ Common.one_le_two (unit_positive t))
+        (unit_positive (monus J t)) r)
+
+theorem dyadic_path_bound
+    (eval : PTm n → PTm n)
+    (eval_congr : ∀ {U V : PTm n}, (Γ ⊢[PRAAx] U ≐ V) → (Γ ⊢[PRAAx] eval U ≐ eval V))
+    (pathBody : PTm 2) (z M V d C : PTm n)
+    (hV : Γ ⊢[PRAAx] le one V) (hVM : Γ ⊢[PRAAx] le V M) (hd' : Γ ⊢[PRAAx] le one d)
+    (h0 : Γ ⊢[PRAAx] inst2 pathBody zero z ≐ eval (clipped M V zero))
+    (hJ : Γ ⊢[PRAAx] inst2 pathBody (binaryLength M) z ≐ eval (clipped M V (binaryLength M)))
+    (rows : Γ ⊢[PRAAx] pathRows pathBody z d (binaryLength M) C) :
+    Γ ⊢[PRAAx] distanceBounded (eval M) (eval V) (d*C) one := by
+  let J := binaryLength M
+  have startEq : Γ ⊢[PRAAx] scale V zero ≐ V :=
+    (congrMul (.eqRefl _) (pw_zero two)).eqTrans (Common.mul_one_right _)
+  have start := clipped_active M V zero (le_congr startEq.eqSymm (.eqRefl _) hVM)
+  have endBound : Γ ⊢[PRAAx] le M (scale V J) :=
+    le_trans (binary_length_correct M).andE₁
+      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit J) hV))
+  have finish := clipped_done M V J endBound
+  have e0 := h0.eqTrans (eval_congr (start.eqTrans startEq))
+  have e1 := hJ.eqTrans (eval_congr finish)
+  exact distance_congr e1 e0 (.eqRefl _) (.eqRefl _) (path_bound _ _ _ _ _ hd' rows)
+
 private def state (M V q K p a b tpos tneg den i : PTm n) : PTm n :=
   centeredHead (q*clipped M V i) q K p a b tpos tneg den
 
@@ -66,61 +144,16 @@ private theorem adjacent (M V q K p a b tpos tneg den R d J i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i J) :
     Γ ⊢[PRAAx] distanceBounded (state M V q K p a b tpos tneg den (succ i))
       (state M V q K p a b tpos tneg den i) ((q*(num 3*R+num 5))*weight d J i) (two*unit J) := by
-  let t := quo i d
+  refine adjacent_of_shell (fun U => centeredHead (q*U) q K p a b tpos tneg den)
+    (fun h => state_congr q K p a b tpos tneg den (congrMul (.eqRefl q) h))
+    M V d J i (q*(num 3*R+num 5)) hV hd' hi fun hM lSmall _ htB VB _ => ?_
   let B := scale V i
-  let D := two*unit J
-  let C := q*(num 3*R+num 5)
-  let u := weight d J i
-  let X := state M V q K p a b tpos tneg den (succ i)
-  let Y := state M V q K p a b tpos tneg den i
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ Common.one_le_two (unit_positive _)
-  have advance : Γ ⊢[PRAAx] le B (scale V (succ i)) :=
-    le_congr (.eqRefl _) (scale_next V i).eqSymm (le_add_right _ _)
-  refine (le_total M B).orE ?_ ?_
-  · let Δ := le M B :: Γ
-    have hM : Δ ⊢[PRAAx] le M B := Prf.hyp0
-    have prev := state_congr q K p a b tpos tneg den (congrMul (.eqRefl q) (clipped_done M V i hM))
-    have next := state_congr q K p a b tpos tneg den
-      (congrMul (.eqRefl q) (clipped_done M V (succ i) (le_trans hM advance.wk)))
-    exact distance_congr next.eqSymm prev.eqSymm (.eqRefl _) (.eqRefl _)
-      (distance_radius_mono_same hD.wk (zero_le (C*u))
-        (distance_refl_zero (centeredHead (q*M) q K p a b tpos tneg den) D hD.wk))
-  · let Δ := le B M :: Γ
-    let L := monus (clipped M V (succ i)) B
-    have hM : Δ ⊢[PRAAx] le B M := Prf.hyp0
-    have bh : Δ ⊢[PRAAx] le B (clipped M V (succ i)) := by
-      refine (le_total M (scale V (succ i))).orE ?_ ?_
-      · exact le_congr (.eqRefl _) (clipped_done M V (succ i) Prf.hyp0).eqSymm hM.wk
-      · exact le_congr (.eqRefl _) (clipped_active M V (succ i) Prf.hyp0).eqSymm advance.wk.wk
-    have bEq : Δ ⊢[PRAAx] clipped M V (succ i) ≐ B+L := eq_add_of_le bh
-    have small : Δ ⊢[PRAAx] le (B+L) (B+B) :=
-      le_congr bEq (scale_next V i) (clipped_upper M V (succ i))
-    have lSmall : Δ ⊢[PRAAx] le L B := le_of_add_le_add_right (le_congr (add_comm _ _) (.eqRefl _) small)
-    have ht' : Δ ⊢[PRAAx] le (d*t) i :=
-      le_congr (.eqRefl _) (div_mod_at (x := i) (Common.pos_of_one_le hd'.wk)).andE₁.eqSymm (le_add_right _ _)
-    have below : Δ ⊢[PRAAx] le (unit i) (q*B) := by
-      have h1 : Δ ⊢[PRAAx] le one (q*V) := Common.one_le_mul q V hq.wk hV.wk
-      exact le_congr (one_mul _) (by unfold B scale; ipra_ring) (mul_le_mul_right (unit i) h1)
-    have RV : Δ ⊢[PRAAx] le R (q*B) :=
-      le_trans hRs.wk (le_congr (Common.mul_one_right _) (by unfold B scale; ipra_ring)
-        (mul_le_mul_left (q*V) (unit_positive i)))
-    have raw := short_shell_distance_half_unit q (q*B) L K p a b tpos tneg den R d t
-      hq.wk hb.wk hab.wk hd.wk hR.wk RV (le_trans (GaussianExponentialReference.unit_monotone ht') below)
-      (mul_le_mul_left q lSmall) (le_trans (mul_le_mul_left q hM) hp.wk)
-    have pref := state_congr q K p a b tpos tneg den (congrMul (.eqRefl q) (clipped_active M V i hM))
-    have new : Δ ⊢[PRAAx] q*B+q*L ≐ q*clipped M V (succ i) :=
-      (mul_add _ _ _).eqSymm.eqTrans (congrMul (.eqRefl _) bEq.eqSymm)
-    have r := distance_congr (state_congr q K p a b tpos tneg den new) pref.eqSymm
-      (.eqRefl _) (.eqRefl _) raw
-    have hTJ : Δ ⊢[PRAAx] le t J :=
-      le_trans (PrincipalDyadicVariationBudget.quotient_le d i hd'.wk) (le_of_lt hi.wk)
-    have denominators : Δ ⊢[PRAAx] D ≐ (two*unit t)*u := by
-      unfold D u weight
-      exact (congrMul (.eqRefl _) ((congrAp2 powF (eq_add_of_le hTJ) (.eqRefl _)).eqTrans
-        (pw_add two t (monus J t)))).eqTrans (mul_assoc _ _ _).eqSymm
-    exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) denominators.eqSymm
-      (distance_radius_scale (positive_product _ _ Common.one_le_two (unit_positive t))
-        (unit_positive (monus J t)) r)
+  let L := monus (clipped M V (succ i)) B
+  exact distance_congr (state_congr q K p a b tpos tneg den (mul_add q B L).eqSymm) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (short_shell_distance_half_unit q (q*B) L K p a b tpos tneg den R d (quo i d)
+      hq.wk hb.wk hab.wk hd.wk hR.wk (le_trans hRs.wk (mul_le_mul_left q VB))
+      (le_trans htB (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ hq.wk)))
+      (mul_le_mul_left q lSmall) (le_trans (mul_le_mul_left q hM) hp.wk))
 
 private def stateData (M V q K p a b tpos tneg den : PTm n) : PTm n :=
   pack ![M,V,q,K,p,a,b,tpos,tneg,den]
@@ -172,18 +205,11 @@ theorem aligned_tail_unit (M V q K p a b tpos tneg den R d : PTm n)
     have at1 := state_at (Γ := Δ) (sh M) (sh V) (sh q) (sh K) (sh p) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (succ i)
     simpa only [Δ,i,sh,Syn.shift,z,C,subst_stateData,PTm.subst_mul,PTm.subst_num,PTm.subst_add] using
       distance_congr at1.eqSymm at0.eqSymm (.eqRefl _) (.eqRefl _) step
-  have startEq : Γ ⊢[PRAAx] scale V zero ≐ V :=
-    (congrMul (.eqRefl _) (pw_zero two)).eqTrans (Common.mul_one_right _)
-  have start := clipped_active M V zero (le_congr startEq.eqSymm (.eqRefl _) hVM)
-  have endBound : Γ ⊢[PRAAx] le M (scale V J) :=
-    le_trans (binary_length_correct M).andE₁
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit J) hV))
-  have finish := clipped_done M V J endBound
-  have e0 := (state_at (Γ := Γ) M V q K p a b tpos tneg den zero).eqTrans
-    (state_congr q K p a b tpos tneg den (congrMul (.eqRefl _) (start.eqTrans startEq)))
-  have e1 := (state_at (Γ := Γ) M V q K p a b tpos tneg den J).eqTrans
-    (state_congr q K p a b tpos tneg den (congrMul (.eqRefl _) finish))
-  exact distance_congr e1 e0 (.eqRefl _) (.eqRefl _) (path_bound _ _ _ _ _ hd' rows)
+  exact dyadic_path_bound (fun U => centeredHead (q*U) q K p a b tpos tneg den)
+    (fun h => state_congr q K p a b tpos tneg den (congrMul (.eqRefl q) h))
+    stateBody z M V d C hV hVM hd'
+    (state_at (Γ := Γ) M V q K p a b tpos tneg den zero)
+    (state_at (Γ := Γ) M V q K p a b tpos tneg den J) rows
 
 theorem aligned_tail (M V q K p a b tpos tneg den R d : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hV : Γ ⊢[PRAAx] le one V) (hVM : Γ ⊢[PRAAx] le V M)
