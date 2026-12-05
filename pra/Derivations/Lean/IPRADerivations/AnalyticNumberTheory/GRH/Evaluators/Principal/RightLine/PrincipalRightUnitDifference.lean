@@ -21,7 +21,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (canonical canonical_pair evaluate qadd qmul)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalLowerBounds (inverse_bound lower lower_congr reciprocal_identity_of_lower)
-open GaussianRationalMetric (distanceBounded qsub)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (distance_refl_zero product_difference)
 open GaussianRationalReciprocal (reciprocal reciprocal_canonical)
@@ -34,7 +34,7 @@ open PrincipalRawRightStripReport (pole_multiplier_lower)
 open PrincipalRightRawDifference (adjacentQuotient adjacent_increment)
 open PrincipalRightScheduledQuotient (scheduledPrincipalRow)
 open PrincipalRightStripSplitMargin (strip_evaluator_data)
-open PrincipalRightUniformDerivative (derivativeCap outerNumerator scheduled_adjacent_derivative_error)
+open PrincipalRightUniformDerivative (derivativeCap innerNumerator outerNumerator scheduled_adjacent_derivative_error)
 open PrincipalRightUnitPrefix (pole_difference)
 open PrincipalTaylorActiveRadius (centered_vertex_three_eighths_gap)
 open PrincipalTaylorSplit (source)
@@ -68,28 +68,26 @@ private theorem correct_quotient (A D M B : PTm n)
   exact (scalar_scaled_difference (reciprocal A) D (qmul (reciprocal M) A)).eqSymm.eqTrans
     (qsub_congr (qmul_commutative _ _) cancel)
 
-/-- The adjacent real queries on the original right strip give an exact
-product rule for the two values after removing the pole factor. -/
-theorem adjacent_difference_divided (J S H i j A B : PTm n)
-    (hS : Γ ⊢[PRAAx] le one S) (hi : Γ ⊢[PRAAx] le (two*S) i)
+private theorem difference_divided (J z w S A B : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (step : Γ ⊢[PRAAx] qsub w z ≐ radiusPoint one S)
+    (hz : Γ ⊢[PRAAx] lower (qsub z (pole J)) one one)
+    (hw : Γ ⊢[PRAAx] lower (qsub w (pole J)) one one)
     (hA : Γ ⊢[PRAAx] canonical A) (hB : Γ ⊢[PRAAx] canonical B) :
-    let z := centeredVertex J S H i j
-    let w := centeredVertex J S H (succ i) j
     let X := dividePole J z A
     let Y := dividePole J w B
     Γ ⊢[PRAAx] qsub (adjacentQuotient A B S) X ≐
       qmul (qsub w (pole J)) (adjacentQuotient X Y S) := by
-  intro z w X Y
+  intro X Y
   let u := qsub z (pole J)
   let v := qsub w (pole J)
   let W := radiusPoint S one
   let d := qsub Y X
   let r := radiusPoint one S
   have he := (sum_difference_cancel_right w z (GaussianRationalMetric.qnegative (pole J))).eqTrans
-    (adjacent_increment J S H i j hS)
+    step
   have diff : Γ ⊢[PRAAx] qsub B A ≐ qadd (qmul d v) (qmul X r) := by
-    have az := normalized_product J z A (pole_lower J S H i j hS hi) hA
-    have bw := normalized_product J w B (pole_lower J S H (succ i) j hS (le_trans hi (le_succ_self i))) hB
+    have az := normalized_product J z A hz hA
+    have bw := normalized_product J w B hw hB
     exact (qsub_congr (bw.eqSymm.eqTrans (qmul_commutative v Y))
       (az.eqSymm.eqTrans (qmul_commutative u X))).eqTrans
       ((product_difference Y X v u).eqTrans (qadd_congr (.eqRefl _) (qmul_congr (.eqRefl X) he)))
@@ -106,6 +104,50 @@ theorem adjacent_difference_divided (J S H i j A B : PTm n)
   have swapped := expanded.eqTrans (GaussianReciprocalHorner.qadd_commutative (qmul v (adjacentQuotient X Y S)) X)
   exact (qsub_congr swapped (.eqRefl X)).eqTrans
     (qadd_sub_cancel X _ (GaussianRationalHorner.qmul_canonical _ _))
+
+/-- The adjacent real queries on the original right strip give an exact
+product rule for the two values after removing the pole factor. -/
+theorem adjacent_difference_divided (J S H i j A B : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hi : Γ ⊢[PRAAx] le (two*S) i)
+    (hA : Γ ⊢[PRAAx] canonical A) (hB : Γ ⊢[PRAAx] canonical B) :
+    let z := centeredVertex J S H i j
+    let w := centeredVertex J S H (succ i) j
+    let X := dividePole J z A
+    let Y := dividePole J w B
+    Γ ⊢[PRAAx] qsub (adjacentQuotient A B S) X ≐
+      qmul (qsub w (pole J)) (adjacentQuotient X Y S) := by
+  exact difference_divided J _ _ S A B hS (adjacent_increment J S H i j hS)
+    (pole_lower J S H i j hS hi) (pole_lower J S H (succ i) j hS (le_trans hi (le_succ_self i))) hA hB
+
+/-- The finite-difference estimate depends on the real step, with both sample points in the report disk. -/
+theorem scheduled_corrected_row_from_step (q J L z w S : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S)
+    (hz : Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 8))
+    (hw : Γ ⊢[PRAAx] bounded w (innerNumerator J) (num 8))
+    (cz : Γ ⊢[PRAAx] canonical z) (cw : Γ ⊢[PRAAx] canonical w)
+    (step : Γ ⊢[PRAAx] qsub w z ≐ radiusPoint one S)
+    (pz : Γ ⊢[PRAAx] lower (qsub z (pole J)) one one)
+    (pw : Γ ⊢[PRAAx] lower (qsub w (pole J)) one one)
+    (hA : Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) z) one (num 8)) :
+    let k := succ (reportSplitStage q J L)
+    let A := evaluate (source q J k) z
+    let B := evaluate (source q J k) w
+    let X := dividePole J z A
+    let Y := dividePole J w B
+    Γ ⊢[PRAAx] distanceBounded
+      (qmul (reciprocal A) (qmul (qsub w (pole J)) (adjacentQuotient X Y S)))
+      (scheduledPrincipalRow q J L z) (num 8*(derivativeCap q J*outerNumerator J)) S := by
+  intro k A B X Y
+  let D := GaussianRationalHornerDerivative.evaluate (source q J k) z
+  have cA : Γ ⊢[PRAAx] canonical A := GaussianRationalHorner.horner_canonical _ _ _
+  have cB : Γ ⊢[PRAAx] canonical B := GaussianRationalHorner.horner_canonical _ _ _
+  have finite := difference_divided J z w S A B hS step pz pw cA cB
+  have approx := scheduled_adjacent_derivative_error q J k z w S hq hS hz hw cz cw step
+  have inv := inverse_bound A one (num 8) (le_refl one) (Common.one_le_succ (num 7)) hA
+  have near := distance_difference_same _ X _ X _ zero S hS approx (distance_refl_zero X S hS)
+  exact distance_congr (qmul_congr (.eqRefl _) finite)
+    (correct_quotient A D (qsub z (pole J)) (num 8) (Common.one_le_succ (num 7)) hA)
+    (by ipra_ring) (.eqRefl _) (distance_mul_left_one hS inv near)
 
 /-- The exact de-regularized adjacent difference recovers the original
 pole-corrected scheduled quotient with the uniform mesh error. -/
@@ -125,7 +167,6 @@ theorem scheduled_corrected_row_from_adjacent (q J L S H j : PTm n)
       (scheduledPrincipalRow q J L z) (num 8*(derivativeCap q J*outerNumerator J)) S := by
   intro k z w A B X Y
   let i := two*S
-  let D := GaussianRationalHornerDerivative.evaluate (source q J k) z
   have hright : Γ ⊢[PRAAx] le (succ i) (num 4*S) := by
     have h := mul_le_mul_right two hS
     dsimp only [i]
@@ -147,15 +188,8 @@ theorem scheduled_corrected_row_from_adjacent (q J L S H j : PTm n)
   have hA : Γ ⊢[PRAAx] lower A one (num 8) :=
     (strip_evaluator_data q J L S H i j hq hL hS (le_refl i)
       (le_trans (le_succ_self i) hright) hj hH).andE₂.andE₂.andE₁
-  have cA : Γ ⊢[PRAAx] canonical A := GaussianRationalHorner.horner_canonical _ _ _
-  have cB : Γ ⊢[PRAAx] canonical B := GaussianRationalHorner.horner_canonical _ _ _
-  have finite := adjacent_difference_divided J S H i j A B hS (le_refl i) cA cB
-  have approx := scheduled_adjacent_derivative_error q J k z w S hq hS hz hw cz cw
-    (adjacent_increment J S H i j hS)
-  have inv := inverse_bound A one (num 8) (le_refl one) (Common.one_le_succ (num 7)) hA
-  have near := distance_difference_same _ X _ X _ zero S hS approx (distance_refl_zero X S hS)
-  exact distance_congr (qmul_congr (.eqRefl _) finite)
-    (correct_quotient A D (qsub z (pole J)) (num 8) (Common.one_le_succ (num 7)) hA)
-    (by ipra_ring) (.eqRefl _) (distance_mul_left_one hS inv near)
+  exact scheduled_corrected_row_from_step q J L z w S hq hS hz hw cz cw
+    (adjacent_increment J S H i j hS) (pole_lower J S H i j hS (le_refl i))
+    (pole_lower J S H (succ i) j hS (le_succ_self i)) hA
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightUnitDifference
