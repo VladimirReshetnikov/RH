@@ -208,7 +208,8 @@ def column (positive : Bool) (grid : Grid) (endRow p : PTm 1) : PTm 2 :=
   let h := primeHinge grid endRow p
   if positive then positiveBody h else negativeBody h
 
-private theorem prime_geometry_row (positive : Bool) (grid : Grid) (endRow p : PTm 1) (i x : PTm n) :
+/-- Read one row of the actual signed column in the geometric coding. -/
+theorem prime_suffix_row (positive : Bool) (grid : Grid) (endRow p : PTm 1) (i x : PTm n) :
     let h := primeHinge grid endRow p
     let j := crossing h x
     let g := primeGeometry positive grid endRow p
@@ -250,7 +251,7 @@ theorem prime_column_suffix (positive : Bool) (grid : Grid) (endRow p : PTm 1) (
     simp only [Syn.shift,subst_pairT]
     exact congrArg (fun y => pairT y t) jShift
   rw [pairShift]
-  exact prime_geometry_row (Γ := Δ) positive grid endRow p i t
+  exact prime_suffix_row (Γ := Δ) positive grid endRow p i t
 
 /-- The two original prime-kernel suffixes have an exact boundary and
 lower-order forward-difference identity for every numerical moment. -/

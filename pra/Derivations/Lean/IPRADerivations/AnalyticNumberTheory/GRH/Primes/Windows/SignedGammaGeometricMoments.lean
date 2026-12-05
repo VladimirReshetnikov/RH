@@ -289,6 +289,66 @@ theorem geometric_monomial_bound (grid : Grid) (horizon d : PTm 1) (x : PTm n) :
     (le_congr (.eqRefl _) ((congrMul (.eqRefl _) (congrMul (.eqRefl _) base)).eqTrans (by ipra_ring))
       (mul_le_mul_left (fact k) (binomial_moment_bound k S N)))
 
+/-- Coefficient of the terminal row on the denominator `9(S+1)^N`. -/
+def endpointNumerator (k S N : PTm n) : PTm n := pw N k*(num 9*pw S N)
+
+/-- A terminal row above this explicit threshold weighs at most `1/P`.
+The next numerical moment bounds the row with an extra factor of its
+index, after appending the terminal row to the original prefix. -/
+theorem endpoint_numerator_bound (grid : Grid) (endRow d : PTm 1) (x P : PTm n)
+    (budget : Γ ⊢[PRAAx] le
+      (P*(fact (succ (Grid.scalarAt d x))*pw (succ (Grid.scalarAt grid.denominator x))
+        (succ (succ (Grid.scalarAt d x))))) (Grid.scalarAt endRow x)) :
+    let N := Grid.scalarAt endRow x
+    let k := Grid.scalarAt d x
+    let S := Grid.scalarAt grid.denominator x
+    Γ ⊢[PRAAx] le (P*endpointNumerator k S N) (num 9*pw (succ S) N) := by
+  intro N k S
+  let B := succ S
+  let C := fact (succ k)*pw B (succ (succ k))
+  let D := num 9*pw B N
+  let V := endpointNumerator k S N
+  let g := geometricGrid grid (succ endRow)
+  have readN : Grid.scalarAt (succ endRow) x = succ N := by simp only [Grid.scalarAt,N,PTm.subst_succ]
+  have readK : Grid.scalarAt (succ d) x = succ k := by simp only [Grid.scalarAt,k,PTm.subst_succ]
+  have moment := geometric_monomial_bound (Γ := Γ) grid (succ endRow) (succ d) x
+  have mass := total_mass (Γ := Γ) grid (succ endRow) x
+  have hit : Γ ⊢[PRAAx] le (inst2 (monomialBody g (succ d)) N x)
+      (ap2 (sumF (monomialBody g (succ d))) (succ N) x) := term_le_sum _ (le_refl _)
+  have read : Γ ⊢[PRAAx] inst2 (monomialBody g (succ d)) N x ≐ B*(N*V) := by
+    change Γ ⊢[PRAAx] inst2 (monomialBody (geometricGrid grid (succ endRow)) (succ d)) N x ≐ B*(N*V)
+    rw [monomial_at,readN,readK]
+    unfold weight V endpointNumerator
+    have off : Γ ⊢[PRAAx] monus (succ N) N ≐ one :=
+      Common.monus_of_eq (succ_eq_add_one N)
+    exact (congrMul (pw_succ N k) (congrMul (.eqRefl _)
+      ((congrAp2 powF off (.eqRefl _)).eqTrans (pw_one _)))).eqTrans
+      (by dsimp only [B,S]; ipra_ring)
+  have raw : Γ ⊢[PRAAx] le (N*V) (C*D) := by
+    have moments : Γ ⊢[PRAAx] le (ap2 (sumF (monomialBody g (succ d))) (succ N) x)
+        (fact (succ k)*pw B (succ k)*ap2 (sumF g.weight) (succ N) x) := by
+      simpa only [readN,readK] using moment
+    have total : Γ ⊢[PRAAx] le (ap2 (sumF g.weight) (succ N) x)
+        (num 9*pw B (succ (succ N))) := by
+      simpa only [readN] using mass
+    have bound := le_trans (le_trans hit moments) (mul_le_mul_left (fact (succ k)*pw B (succ k)) total)
+    have pn : Γ ⊢[PRAAx] pw B (succ (succ N)) ≐ (pw B N*B)*B :=
+      (pw_succ B (succ N)).eqTrans (congrMul (pw_succ B N) (.eqRefl _))
+    have rhs : Γ ⊢[PRAAx] fact (succ k)*pw B (succ k)*(num 9*pw B (succ (succ N))) ≐ B*(C*D) :=
+      (congrMul (.eqRefl _) (congrMul (.eqRefl _) pn)).eqTrans
+        ((by dsimp only [D]; ipra_ring : Γ ⊢[PRAAx]
+          fact (succ k)*pw B (succ k)*(num 9*((pw B N*B)*B)) ≐
+            B*((fact (succ k)*(pw B (succ k)*B))*D)).eqTrans
+          (congrMul (.eqRefl _) (congrMul (congrMul (.eqRefl _) (pw_succ B (succ k)).eqSymm) (.eqRefl _))))
+    exact Common.mul_cancel_le (Order.succ_le_succ (zero_le S)) (le_congr read rhs bound)
+  have hFact : Γ ⊢[PRAAx] le one (fact (succ k)) :=
+    le_congr (.eqRefl _) (fact_pos _).eqSymm (Order.succ_le_succ (zero_le _))
+  have positive : Γ ⊢[PRAAx] le one C :=
+    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hFact (pw_one_le (Order.succ_le_succ (zero_le S)) _))
+  have scaled : Γ ⊢[PRAAx] le (P*C*V) (C*D) := le_trans (mul_le_mul_right V budget) raw
+  change Γ ⊢[PRAAx] le (P*V) D
+  exact Common.mul_cancel_le positive (le_congr (by ipra_ring) (.eqRefl _) scaled)
+
 private def scaleBody (s : PTm 1) (f : PTm 2) : PTm 2 := Grid.scalarAt s (var 1)*f
 
 private theorem sum_scaleBody (s : PTm 1) (f : PTm 2) (N x : PTm n) :

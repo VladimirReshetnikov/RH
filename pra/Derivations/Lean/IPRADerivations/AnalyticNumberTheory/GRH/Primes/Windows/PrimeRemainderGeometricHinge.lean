@@ -557,6 +557,23 @@ theorem prime_entry_before_horizon_iff (grid : Grid) (horizon p : PTm 1) (x : PT
     have before : (le q K :: Γ) ⊢[PRAAx] lt j (scalarAt h.horizon x) := last ▸ smaller.wk
     exact (Search.search_found test before).andE₁
 
+/-- A prime power that enters a row of the finite scan also fits the
+terminal boundary of that same scan. -/
+theorem prime_entry_at_boundary (grid : Grid) (horizon p : PTm 1) (x : PTm n)
+    (active : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizon p) x) (scalarAt horizon x)) :
+    let h := primeHinge grid horizon p
+    let N := scalarAt horizon x
+    Γ ⊢[PRAAx] le (scalarAt p x*pw (scalarAt h.smallBase x) N) (pw (scalarAt h.largeBase x) N) := by
+  intro h N
+  let j := crossing h x
+  let U := scalarAt h.largeBase x
+  let V := scalarAt h.smallBase x
+  have bases : Γ ⊢[PRAAx] le V U := by
+    simp only [V,U,h,primeHinge,scalarAt,subst_ap2,ConciseIPRA.PTm.subst_succ]
+    exact pw_le_pw _ (le_succ_self _)
+  exact growth_preserves_entry _ V U N j bases (le_of_lt active)
+    (enters_after_crossing h j x bases (le_refl _) active)
+
 /-- A prime power above the final cutoff contributes zero at every
 earlier geometric row. -/
 theorem prime_hinge_zero_beyond_cutoff (grid : Grid) (horizon p : PTm 1) (i x : PTm n)
