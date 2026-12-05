@@ -263,4 +263,34 @@ theorem grh_of_strict_left_reports
     (.andI (RetainedStrictLeftReport.report_accepted N N q hq data.andE₂.andE₁)
       (RetainedStrictLeftReport.report_accepted N (two*N) q hq data.andE₂.andE₂)))
 
+/-- At both original cutoffs, retain the principal left test and only
+the columns before the computed first covered retained column. -/
+def remainingReportInputsAtFrontier {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (CountedDiskPrincipalLeftStripReport.remainingReport q N N ⋏
+   CountedDiskPrincipalLeftStripReport.remainingReport q N (two*N)) ⋏
+    RetainedStrictLeftReport.remainingReport N N q ⋏
+    RetainedStrictLeftReport.remainingReport N (two*N) q
+
+/-- The uniform left reports at the exact retained frontier suffice for
+the closed object GRH sequent. -/
+theorem grh_of_reports_at_frontier
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsAtFrontier reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_strict_left_reports
+  refine .impI ?_
+  have inputs := h.wk.impE Prf.hyp0
+  refine .allI (.impI (.impI ?_))
+  let N := reportCutoff
+  let q : PTm 3 := var 0
+  let Δ := le q (isqrt N) :: dvd q reportModulus :: ([largeRange ⋏ sieveLargeRange] : List (Fm PTm 2)).map Fm.shift
+  have hd : Δ ⊢[PRAAx] dvd q reportModulus := Prf.hyp1
+  have hs : Δ ⊢[PRAAx] le q (isqrt N) := Prf.hyp0
+  have data : Δ ⊢[PRAAx] remainingReportInputsAtFrontier N q := (inputs.allOpen.wk.wk.impE hd).impE hs
+  have hq := (shifted_report_modulus hd hs).andE₂.andE₁
+  exact .andI data.andE₁ (.andI
+    (RetainedStrictLeftReport.strict_left_of_remaining N N q hq data.andE₂.andE₁)
+    (RetainedStrictLeftReport.strict_left_of_remaining N (two*N) q hq data.andE₂.andE₂))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint
