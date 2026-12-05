@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalOrdinateBand
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalUniformPole
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalCofinalFloor
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalPoleCollar
@@ -460,6 +461,32 @@ theorem two_cutoff_certificates_outside_uniform_pole (q N : PTm n)
   .andI (CountedDiskPrincipalRawReport.left_certificate_of_test remainingNodeOutsideUniformPole uniform_pole_payment
     q N N hq hN tested.andE₁)
     (CountedDiskPrincipalRawReport.left_certificate_of_test remainingNodeOutsideUniformPole uniform_pole_payment
+      q N (two*N) hq hN tested.andE₂)
+
+/-- The additional remaining test excludes qualifying nodes close to a
+nonzero ordinate at real part one, on top of the original pole test. -/
+def remainingNodeOutsideOrdinateBand (q J L S H j u : PTm n) : Fm PTm n :=
+  CountedDiskPrincipalOrdinateBand.outsideBand q J L S H j u ⟶ remainingNodeOutsideUniformPole q J L S H j u
+
+private theorem ordinate_band_payment : CountedDiskPrincipalRawReport.paysNodeFloor (@remainingNodeOutsideOrdinateBand n) := by
+  unfold CountedDiskPrincipalRawReport.paysNodeFloor
+  intro Δ q J L S H i j u hq hL hS hH hl hr hj hu M B near test
+  refine (CountedDiskPrincipalOrdinateBand.floor_or_outside q J L S H i j u hq hL hS hH hl hr hj hu near).orE Prf.hyp0 ?_
+  exact uniform_pole_payment q J L S H i j u hq.wk hL.wk hS.wk hH.wk hl.wk hr.wk hj.wk hu.wk near.wk
+    (test.wk.impE Prf.hyp0)
+
+def remainingReportOutsideOrdinateBand (q N y : PTm n) : Fm PTm n :=
+  CountedDiskPrincipalRawReport.reportTest remainingNodeOutsideOrdinateBand q N y
+
+/-- Both original principal bits follow after the pole and nonzero
+ordinate tests have been discharged at their respective report cutoffs. -/
+theorem two_cutoff_certificates_outside_ordinate_band (q N : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (tested : Γ ⊢[PRAAx] remainingReportOutsideOrdinateBand q N N ⋏ remainingReportOutsideOrdinateBand q N (two*N)) :
+    Γ ⊢[PRAAx] (leftCertificateBit q N N ≐ one) ⋏ (leftCertificateBit q N (two*N) ≐ one) :=
+  .andI (CountedDiskPrincipalRawReport.left_certificate_of_test remainingNodeOutsideOrdinateBand ordinate_band_payment
+    q N N hq hN tested.andE₁)
+    (CountedDiskPrincipalRawReport.left_certificate_of_test remainingNodeOutsideOrdinateBand ordinate_band_payment
       q N (two*N) hq hN tested.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalRealBand
