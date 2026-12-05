@@ -1,0 +1,108 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeMoment
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEntryLogarithm
+import IPRADerivations.Analysis.Stirling.Expansions.OddSeries.GaussianStirlingOddCoefficients
+
+/-! Read both endpoints of the geometric log bracket at the exact
+harmonic slope and factorial denominator of the centered prime moment. -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 450000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderHarmonicEntryReadback
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
+open LeanProofs.IPRA.Analysis.Products (fact)
+open SignedGammaWindowSelection (Grid)
+open SignedGammaWindowSelection.Grid (scalarAt)
+open PrimeRemainderGeometricHinge (crossing primeHinge)
+open PrimeRemainderEntryLogarithm (prime_entry_log_bracket)
+open CenteredGeometricPrimeMoment (harmonicSlope)
+open GammaEulerMesh (factorial_positive)
+open GaussianCoefficientNameBounds (unit)
+open GaussianHarmonicLogarithmName (clock sample)
+open GaussianRationalNaturalScale (natScale natScale_as_product naturalPoint)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open RationalGaussianEmbedding (embed embed_congr)
+open GaussianEuclideanDistanceName (fraction fraction_represents)
+open RationalHarmonicInterval (interval horizon common common_value common_canonical at_common numerator)
+open RationalValueBounds (upper upper_congr)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+def mesh (l : PTm n) : PTm n := GammaEulerConstantName.mesh (clock l)
+
+private theorem step_fraction (s M L : PTm n)
+    (hL : Γ ⊢[PRAAx] le (horizon (succ s) s M) L) :
+    let F := fact L
+    let d := monus (S (M*succ s) F) (S (M*s) F)
+    Γ ⊢[PRAAx] interval (succ s) s M ≐ fraction d F := by
+  intro F d
+  let b := S (M*s) F
+  let a := S (M*succ s) F
+  have inc := S_mono F (mul_le_mul_left M (le_succ_self (Γ := Γ) s))
+  have eq := natEq (eq_add_of_le inc)
+  have num : Γ ⊢[PRAAx] ZT.eq (numerator (succ s) s M L) (ZT.ofNat d) := by
+    apply ZT.derive
+    rw [ZT.toZ_ofNat]
+    simp only [numerator, ZT.toZ]
+    dsimp [d]
+    ipra_simps
+    linear_combination eq
+  apply (at_common _ _ _ _ hL).eqSymm.eqTrans
+  have hf : Γ ⊢[PRAAx] le one F := factorial_positive L
+  refine RationalFiniteSum.canonical_equal _ _ _ _ F F (common_canonical _ _ _ _)
+    (RationalNormalForm.normalize_well_formed _ _ hf)
+    (common_value _ _ _ _) (fraction_represents d F hf) hf hf ?_
+  apply ZT.derive
+  simp only [ZT.toZ_mul, ZT.toZ_ofNat]
+  rw [ZT.toZ_eq num, ZT.toZ_ofNat]
+
+theorem row_at_harmonic_slope (l a s L i : PTm n)
+    (hL : Γ ⊢[PRAAx] le (horizon (succ s) s (mesh l)) L) :
+    Γ ⊢[PRAAx] natScale (pw a (num 3)*i) (sample l (succ s) s) ≐
+      embed (fraction (i*harmonicSlope a s (mesh l) L) (fact L)) := by
+  let F := fact L
+  let d := monus (S (mesh l*succ s) F) (S (mesh l*s) F)
+  let m := pw a (num 3)*i
+  have hF : Γ ⊢[PRAAx] le one F := factorial_positive L
+  have vl : Γ ⊢[PRAAx] sample l (succ s) s ≐ GaussianPositiveRationalLogarithm.fraction d F :=
+    (GaussianHarmonicLogarithmName.sample_at l (succ s) s).eqTrans
+      ((embed_congr (step_fraction s (mesh l) L hL)).eqTrans
+        (GaussianStirlingOddCoefficients.fraction_embed d F hF))
+  have scaleValue : Γ ⊢[PRAAx] m*d ≐ i*harmonicSlope a s (mesh l) L := by
+    dsimp only [m,d,F,harmonicSlope]
+    ipra_ring
+  have value : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.fraction (m*d) (one*F) ≐
+      GaussianPositiveRationalLogarithm.fraction (i*harmonicSlope a s (mesh l) L) F := by
+    apply GaussianStirlingOddCoefficients.fraction_equal _ _ _ _
+      (le_congr (.eqRefl _) (one_mul F).eqSymm hF) hF
+    exact (congrMul scaleValue (.eqRefl _)).eqTrans (congrMul (.eqRefl _) (one_mul F).eqSymm)
+  exact (natScale_as_product m _).eqTrans
+    ((qmul_congr (.eqRefl (naturalPoint m)) vl).eqTrans
+      ((GaussianStirlingOddCoefficients.fraction_product m one d F (le_refl _) hF).eqTrans
+        (value.eqTrans (GaussianStirlingOddCoefficients.fraction_embed _ _ hF).eqSymm)))
+
+theorem prime_entry_harmonic_slope_bracket (grid : Grid) (horizonTerm p : PTm 1) (x l L : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizonTerm p) x) (scalarAt horizonTerm x))
+    (hL : Γ ⊢[PRAAx] le (horizon (succ (scalarAt grid.denominator x)) (scalarAt grid.denominator x) (mesh l)) L) :
+    let j := crossing (primeHinge grid horizonTerm p) x
+    let s := scalarAt grid.denominator x
+    let a := scalarAt grid.scale x
+    let C := harmonicSlope a s (mesh l) L
+    let E := pw a (num 3)
+    let log := fstT (ComplexPhase.logSample (clock l) (scalarAt p x))
+    let val := fun i => fstT (embed (fraction (i*C) (fact L)))
+    Γ ⊢[PRAAx] upper (val (pred j)) log (two+two*(E*pred j)) (unit l) ⋏
+      upper log (val j) (two+two*(E*j)) (unit l) := by
+  intro j s a C E log val
+  have bracket := prime_entry_log_bracket grid horizonTerm p x l hS hp hj
+  exact .andI
+    (upper_congr (congrFst (row_at_harmonic_slope l a s L (pred j) hL)) (.eqRefl _) (.eqRefl _) (.eqRefl _) bracket.andE₁)
+    (upper_congr (.eqRefl _) (congrFst (row_at_harmonic_slope l a s L j hL)) (.eqRefl _) (.eqRefl _) bracket.andE₂)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderHarmonicEntryReadback
