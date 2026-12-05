@@ -1787,6 +1787,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedFarCutoffFl
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaWindowSelection
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaMomentBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricWeights
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianRadiusIntegerGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianCommonDenominatorSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FiniteInjectionInverse
