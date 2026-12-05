@@ -23,7 +23,7 @@ open GaussianPolynomialDeterminantTerms (one_mul_canonical)
 open GaussianPolynomialForwardDifferenceGrid (value)
 open GaussianPolynomialForwardDifferenceGridError (rowBound)
 open GaussianPolynomialForwardDifferenceNormalization (coefficient_error inversePower normalized)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qmul)
 open GaussianRationalLowerBounds (lower reciprocal_identity_of_lower)
@@ -98,5 +98,38 @@ theorem moment_against_coefficient (f : PTm 2) (p N K C h R L W A B D E J : PTm 
   have right := coefficient_error V C K GaussianRationalHorner.qzero h R E J hC hR hh hJ hRows
   exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hB hJ
     (distance_symmetric _ _ _ _ hB left) right
+
+/-- At a fine step with inverse bound S, the local Taylor error has
+denominator S^(K+1). After normalization both sources of error have
+a common denominator S. -/
+theorem fine_step_moment_against_coefficient (f : PTm 2) (p N K C h S L W A D E : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hD : Γ ⊢[PRAAx] le one D)
+    (hu : Γ ⊢[PRAAx] bounded (sndT p) one one)
+    (hd : Γ ⊢[PRAAx] lower (qsub (sndT p) qone) one D)
+    (hh : Γ ⊢[PRAAx] GaussianNameReciprocal.lower h S)
+    (hstep : Γ ⊢[PRAAx] distanceBounded (sndT p) qone A S)
+    (hsmall : Γ ⊢[PRAAx] le (N*A) S)
+    (hL : Γ ⊢[PRAAx] bounded (quotient (qsub (sndT p) qone) h) L one)
+    (hWeight : Γ ⊢[PRAAx] termsBounded f N (fstT p) W one)
+    (hC : Γ ⊢[PRAAx] length C ≐ succ K)
+    (hRows : Γ ⊢[PRAAx] rowBound (SignedGammaGeometricDifferences.samples f p N (succ K) zero)
+      (GaussianPolynomialForwardDifferenceGrid.samples C (succ K) GaussianRationalHorner.qzero h)
+      (succ K) E (pw S (succ K))) :
+    Γ ⊢[PRAAx] distanceBounded (scaledMoment f p N K h) (natScale (fact K) (entry C zero))
+      (momentError N K L W A+pw two K*E) S := by
+  let J := pw S (succ K)
+  let P := pw S K
+  let T := pw two K*E
+  let M := momentError N K L W A
+  have hJ : Γ ⊢[PRAAx] le one J := pw_one_le hS (succ K)
+  have compare := moment_against_coefficient f p N K C h S L W A S D E J hS hD hJ hS
+    hu hd hh hstep hsmall hL hWeight hC hRows
+  have exactBudget : Γ ⊢[PRAAx] (M*J+(P*T)*S)*S ≐ (M+T)*(S*J) := by
+    have factor : Γ ⊢[PRAAx] (P*T)*S ≐ T*J :=
+      (by ipra_ring : Γ ⊢[PRAAx] (P*T)*S ≐ T*(P*S)).eqTrans
+        (congrMul (.eqRefl T) (pw_succ S K).eqSymm)
+    exact (congrMul (congrAdd (.eqRefl (M*J)) factor) (.eqRefl S)).eqTrans (by ipra_ring)
+  exact distance_radius_mono _ _ _ _ _ _ (GaussianRationalHorner.positive_product S J hS hJ)
+    hS (le_of_eq_add (d := zero) (exactBudget.eqSymm.eqTrans (add_zero _).eqSymm)) compare
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaMomentJetComparison
