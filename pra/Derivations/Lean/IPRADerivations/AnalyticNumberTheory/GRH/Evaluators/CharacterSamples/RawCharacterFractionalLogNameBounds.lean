@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalLogName
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_den bounded_radius_mono_one)
+open GaussianCoefficientNameBounds (unit subst_unit unit_positive bounded_radius_mono_den bounded_radius_mono_one)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalHorner (qzero qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -18,14 +18,16 @@ open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianRationalFiniteSum (sum sum_index_congr sum_canonical)
-open RawCharacterFractionalLogWeight (stride term term_bound body body_at)
-open RawCharacterFractionalLogTail (stage strideBudget finite_tail)
+open RawCharacterFractionalLogWeight (stride subst_stride term term_bound body body_at)
+open RawCharacterFractionalLogTail (stage strideBudget subst_strideBudget finite_tail)
 open RawCharacterFractionalLogName (source observationClock characterClock tailIndex nameF sample_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def radius (k b : PTm n) : PTm n :=
   two*strideBudget k b+pw (stride k b) k*num 17
+
+ipra_subst radius [subst_strideBudget,subst_stride,pw,two,PTm.subst_num,PTm.subst_succ,PTm.subst_zero]
 
 private theorem stage_zero (k b : PTm n) : Γ ⊢[PRAAx] stage zero k b ≐ one :=
   (congrAp2 powF (zero_mul (stride k b)) (.eqRefl two)).eqTrans (pw_zero two)

@@ -24,7 +24,7 @@ open GaussianRationalLinearProduct (qadd_commutative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open GaussianRationalDistanceOrder (distance_congr)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalFiniteSum (sum sum_canonical)
 open GaussianReconstructionRoots (difference_chain)
 open RetainedMobiusRightStripLower (denominatorLinear)
@@ -96,5 +96,22 @@ theorem euler_moment_against_quotient (s q o a b u v den floor X k : PTm n)
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ Common.one_le_two (denominator_positive b)
   exact isolate H V S U _ _ D (sum_canonical _ _ _) (unit_positive s) hD lower
     (triangular_recurrence_at_cutoff s q o a b u v den floor X k hs hX)
+
+/-- When the right-hand moment and denominator are the same named
+values, the lower-order distance is amplified only by the reciprocal
+bound of the unweighted Dirichlet value. -/
+theorem quotient_lower_part_distance (U V S T A W D : PTm n)
+    (hW : Γ ⊢[PRAAx] le one W) (hD : Γ ⊢[PRAAx] le one D) (hV : Γ ⊢[PRAAx] lower V one D)
+    (h : Γ ⊢[PRAAx] distanceBounded S T A W) :
+    Γ ⊢[PRAAx] distanceBounded (quotient (qsub U S) V) (quotient (qsub U T) V) (D*A) W := by
+  have delta : Γ ⊢[PRAAx] qsub (qsub U S) (qsub U T) ≐ qsub T S :=
+    (qsub_congr (difference_chain U T S).eqSymm (.eqRefl _)).eqTrans
+      (qadd_sub_cancel _ _ (qsub_canonical T S))
+  have swapped := distance_symmetric S T A W hW h
+  have near : Γ ⊢[PRAAx] distanceBounded (qsub U S) (qsub U T) A W :=
+    bound_congr delta.eqSymm (.eqRefl _) (.eqRefl _) swapped
+  have reciprocalBound := inverse_bound V one D (le_refl one) hD hV
+  exact distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
+    (distance_mul_left_one hW reciprocalBound near)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerLogQuotient
