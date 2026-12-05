@@ -1,5 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaSignedSampleJet
 
+import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianCommonDenominatorSum
+import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
+
 /-! The literal gamma mesh samples are scaled finite power series.
 The central geometric ratio and the node-specific rate form a single base. -/
 
@@ -14,16 +18,24 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaGeometricWeights (geometricGrid)
 open SignedGammaLiteralMomentReadback (amplitudeBody)
-open SignedGammaGeometricAmplitudeBound (amplitude_as_geometric_row weightDenominator subst_weightDenominator)
+open SignedGammaGeometricAmplitudeBound
+  (amplitude_as_geometric_row sourceBound subst_sourceBound weightDenominator subst_weightDenominator)
 open SignedGammaGeometricDifferences (rowBody row_at sample term)
 open SignedGammaSignedSampleJet (signedSamples signed_sample_at)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply subst_radiusPoint)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply radius_power subst_radiusPoint)
+open GaussianCommonDenominatorSum (radiusBody radiusData radius_body_at radius_sum subst_radiusData)
+open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum sum_multiply termsEqual)
 open GaussianRationalHorner (qmul qmul_canonical subst_qmul)
-open GaussianRationalMetric (qsub)
+open GaussianCoefficientNameBounds (bounded_radius_mono_one)
+open GaussianFastValueCut (distance_difference_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
+open GaussianRationalMetric (bounded distanceBounded qsub shift_bounded_one shift_distanceBounded)
+open GaussianRationalPowerDifference (budget power_distance_bound)
+open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianRationalPowerAlgebra (power_composition power_product)
 open GaussianRationalReciprocal (power powerF power_zero subst_power)
-open GaussianRationalRoundedPower (multiplication_difference)
+open GaussianRationalRoundedPower (distance_mul_left_one multiplication_difference)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 
@@ -151,5 +163,178 @@ theorem signed_node_as_power_series (grid : Grid) (horizon : PTm 1) (fpos fneg :
   exact (signed_sample_at (amplitudeBody g fpos) (amplitudeBody g fneg) p N K j hj).eqTrans
     ((qsub_congr (sample_as_power_series grid horizon fpos p j)
       (sample_as_power_series grid horizon fneg p j)).eqTrans (multiplication_difference _ _ _))
+
+def geometricNumeratorData (N x U V : PTm n) : PTm n :=
+  pairT x (pairT N (pairT U V))
+
+ipra_subst geometricNumeratorData
+
+def geometricNumeratorBody (f : PTm 2) : PTm 2 :=
+  let p := var 1
+  let i := var 0
+  let x := fstT p
+  let data := sndT p
+  let N := fstT data
+  let U := fstT (sndT data)
+  let V := sndT (sndT data)
+  inst2 f i x*pw U i*pw V (monus N i)
+
+/-- The unweighted coefficients share the exact natural geometric
+numerators U^i V^(N−i) at a rational base U/V. -/
+def geometricNumerator (f : PTm 2) (N x U V : PTm n) : PTm n :=
+  ap2 (sumF (geometricNumeratorBody f)) N (geometricNumeratorData N x U V)
+
+theorem geometric_numerator_row (f : PTm 2) (i N x U V : PTm n) :
+    Γ ⊢[PRAAx] inst2 (geometricNumeratorBody f) i (geometricNumeratorData N x U V) ≐
+      inst2 f i x*pw U i*pw V (monus N i) := by
+  let p := geometricNumeratorData N x U V
+  have head : Γ ⊢[PRAAx] fstT p ≐ x := fst_pair _ _
+  have tail : Γ ⊢[PRAAx] sndT p ≐ pairT N (pairT U V) := snd_pair _ _
+  have count : Γ ⊢[PRAAx] fstT (sndT p) ≐ N := (congrFst tail).eqTrans (fst_pair _ _)
+  have uv : Γ ⊢[PRAAx] sndT (sndT p) ≐ pairT U V := (congrSnd tail).eqTrans (snd_pair _ _)
+  have u : Γ ⊢[PRAAx] fstT (sndT (sndT p)) ≐ U := (congrFst uv).eqTrans (fst_pair _ _)
+  have v : Γ ⊢[PRAAx] sndT (sndT (sndT p)) ≐ V := (congrSnd uv).eqTrans (snd_pair _ _)
+  change Γ ⊢[PRAAx] Syn.subst ![i,p] (geometricNumeratorBody f) ≐ _
+  simp only [geometricNumeratorBody,subst_inst2,PTm.subst_mul,PTm.subst_monus,pw,subst_ap2,subst_fstT,subst_sndT,
+    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  have coefficient : Γ ⊢[PRAAx] inst2 f i (fstT p) ≐ inst2 f i x := by
+    ipra_congr (inst2 f (var 0) (var 1) : PTm 2) with [.eqRefl i,head]
+  exact congrMul (congrMul coefficient (congrAp2 powF (.eqRefl i) u))
+    (congrAp2 powF (congrMonus count (.eqRefl i)) v)
+
+private theorem rational_power_row (f : PTm 2) (i N x U V : PTm n)
+    (hV : Γ ⊢[PRAAx] le one V) (hi : Γ ⊢[PRAAx] le i N) :
+    Γ ⊢[PRAAx] inst2 (powerRow f) i (pairT x (radiusPoint U V)) ≐
+      radiusPoint (inst2 (geometricNumeratorBody f) i (geometricNumeratorData N x U V)) (pw V N) := by
+  let a := inst2 f i x
+  let W := pw V (monus N i)
+  have split : Γ ⊢[PRAAx] pw V N ≐ pw V i*W :=
+    (congrAp2 powF (eq_add_of_le hi) (.eqRefl _)).eqTrans (pw_add V i (monus N i))
+  have hp := pw_one_le hV i
+  have row := (power_row_at f i x (radiusPoint U V)).eqTrans
+    (qmul_congr (.eqRefl _) (radius_power U V i hV))
+  have product := (radius_multiply a one (pw U i) (pw V i) (le_refl one) hp).eqTrans
+    (radius_congr (.eqRefl _) (one_mul _))
+  have expand := (radius_rescale (a*pw U i) (pw V i) W hp
+    (pw_one_le hV (monus N i))).eqSymm
+  exact row.eqTrans (product.eqTrans (expand.eqTrans
+    (radius_congr (geometric_numerator_row f i N x U V).eqSymm split.eqSymm)))
+
+/-- An arbitrary rational base with positive denominator has an exact
+denominator-cleared readback without altering the original coefficients or cutoff. -/
+theorem power_series_at_ratio (f : PTm 2) (N x U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) :
+    Γ ⊢[PRAAx] powerSeries f N x (radiusPoint U V) ≐
+      radiusPoint (geometricNumerator f N x U V) (pw V N) := by
+  let F := powerRow f
+  let G := geometricNumeratorBody f
+  let D := pw V N
+  let p := pairT x (radiusPoint U V)
+  let q := geometricNumeratorData N x U V
+  have rows : Γ ⊢[PRAAx] termsEqual F (radiusBody G) N p (radiusData one D q) := by
+    refine .allI (.impI ?_)
+    let i : PTm (n+1) := var 0
+    let N' := Syn.shift N
+    let x' := Syn.shift x
+    let U' := Syn.shift U
+    let V' := Syn.shift V
+    let D' := pw V' N'
+    let q' := geometricNumeratorData N' x' U' V'
+    let Δ := lt i N' :: Γ.map Fm.shift
+    have hV' : Δ ⊢[PRAAx] le one V' := (Order.shift_one_le hV).wk
+    have src := rational_power_row (Γ := Δ) f i N' x' U' V' hV' (le_of_lt Prf.hyp0)
+    have dst : Δ ⊢[PRAAx] inst2 (radiusBody G) i (radiusData one D' q') ≐
+        radiusPoint (inst2 G i q') D' :=
+      (radius_body_at G one D' q' i).eqTrans (radius_congr (one_mul _) (.eqRefl _))
+    simpa only [Δ,i,x',N',U',V',D',q',F,G,D,p,q,Syn.shift,subst_geometricNumeratorData,subst_radiusPoint,
+      subst_radiusData,subst_pairT,pw,subst_ap2,one,PTm.subst_succ,PTm.subst_zero] using src.eqTrans dst.eqSymm
+  exact (GaussianRationalFiniteSum.sum_congr_bounded F (radiusBody G) N p (radiusData one D q) rows).eqTrans
+    ((radius_sum G one D q N (pw_one_le hV N)).eqTrans (radius_congr (one_mul _) (.eqRefl _)))
+
+/-- At every rational node the two signed series use the same
+cleared denominator, hence the same original clipped cutoffs can be
+used on both integer columns. -/
+theorem signed_series_at_ratio (fpos fneg : PTm 2) (N x U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) :
+    Γ ⊢[PRAAx] qsub (powerSeries fpos N x (radiusPoint U V)) (powerSeries fneg N x (radiusPoint U V)) ≐
+      qsub (radiusPoint (geometricNumerator fpos N x U V) (pw V N))
+        (radiusPoint (geometricNumerator fneg N x U V) (pw V N)) :=
+  qsub_congr (power_series_at_ratio fpos N x U V hV) (power_series_at_ratio fneg N x U V hV)
+
+/-- Moving the base of the finite series costs one uniform power
+difference per original row. The coefficients and cutoff are unchanged. -/
+theorem power_series_distance (f : PTm 2) (N x z w R E Q U : PTm n)
+    (hR : Γ ⊢[PRAAx] le one R) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hz : Γ ⊢[PRAAx] bounded z R one) (hw : Γ ⊢[PRAAx] bounded w R one)
+    (hnear : Γ ⊢[PRAAx] distanceBounded z w E Q) (hSource : Γ ⊢[PRAAx] sourceBound f N x U) :
+    Γ ⊢[PRAAx] distanceBounded (powerSeries f N x z) (powerSeries f N x w) (N*(U*(N*pw R N*E))) Q := by
+  let F := powerRow f
+  let A := U*(N*pw R N*E)
+  have rows : Γ ⊢[PRAAx] termsDistance F F N (pairT x z) (pairT x w) A Q := by
+    refine .allI (.impI ?_)
+    let i : PTm (n+1) := var 0
+    let x' := Syn.shift x
+    let z' := Syn.shift z
+    let w' := Syn.shift w
+    let N' := Syn.shift N
+    let R' := Syn.shift R
+    let E' := Syn.shift E
+    let Q' := Syn.shift Q
+    let U' := Syn.shift U
+    let Δ := lt i N' :: Γ.map Fm.shift
+    have hi : Δ ⊢[PRAAx] lt i N' := Prf.hyp0
+    have hR' : Δ ⊢[PRAAx] le one R' := (Order.shift_one_le hR).wk
+    have hQ' : Δ ⊢[PRAAx] le one Q' := (Order.shift_one_le hQ).wk
+    have source : Γ.map Fm.shift ⊢[PRAAx] sourceBound f N' x' U' := by
+      simpa only [Fm.shift,Syn.shift,subst_sourceBound,N',x',U'] using hSource.shift
+    have source_at : Γ.map Fm.shift ⊢[PRAAx] lt i N' ⟶ le (inst2 f i x') U' := by
+      simpa [sourceBound] using source.allE i
+    let A' := inst2 f i x'
+    have amp : Δ ⊢[PRAAx] bounded (radiusPoint A' one) U' one :=
+      bounded_radius_mono_one (.impE source_at.wk hi) (radius_bounded A' one (le_refl one))
+    have pure := power_distance_bound z' w' R' E' Q' i hQ'
+      (shift_bounded_one hz).wk (shift_bounded_one hw).wk (shift_distanceBounded hnear).wk
+    have before : Δ ⊢[PRAAx] le (pred i) i :=
+      le_congr ((monus_succ i zero).eqTrans (congrPred (monus_zero i))) (.eqRefl _)
+        (Common.monus_le_self i one)
+    have size : Δ ⊢[PRAAx] le (budget R' E' i) (N'*pw R' N'*E') :=
+      mul_le_mul_right E' (Common.mul_le_mul (le_of_lt hi)
+        (pw_le_pw_exp hR' (le_trans before (le_of_lt hi))))
+    have estimate := distance_radius_mono_same hQ' (mul_le_mul_left U' size)
+      (distance_mul_left_one hQ' amp pure)
+    have point := distance_congr (power_row_at (Γ := Δ) f i x' z').eqSymm
+      (power_row_at f i x' w').eqSymm (.eqRefl _) (.eqRefl _) estimate
+    simpa only [Δ,i,F,A,x',z',w',N',R',E',Q',U',Syn.shift,subst_pairT,PTm.subst_mul,pw,subst_ap2] using point
+  exact GaussianRationalRiemannRefinement.sum_distance F F N (pairT x z) (pairT x w) A Q hQ rows
+
+/-- Transfer a fine-clock base error to the actual signed sample
+while keeping the literal coefficient scale and the original cutoff. -/
+theorem signed_node_distance (grid : Grid) (horizon : PTm 1) (fpos fneg : PTm 2)
+    (p j w R E Q Upos Uneg : PTm n)
+    (hj : Γ ⊢[PRAAx] lt j (succ (Grid.scalarAt grid.order (fstT p))))
+    (hR : Γ ⊢[PRAAx] le one R) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hz : Γ ⊢[PRAAx] bounded (nodeBase grid p j) R one) (hw : Γ ⊢[PRAAx] bounded w R one)
+    (hnear : Γ ⊢[PRAAx] distanceBounded (nodeBase grid p j) w E Q)
+    (hpos : Γ ⊢[PRAAx] sourceBound fpos (Grid.scalarAt horizon (fstT p)) (fstT p) Upos)
+    (hneg : Γ ⊢[PRAAx] sourceBound fneg (Grid.scalarAt horizon (fstT p)) (fstT p) Uneg) :
+    let x := fstT p
+    let N := Grid.scalarAt horizon x
+    let K := Grid.scalarAt grid.order x
+    let S := Grid.scalarAt grid.denominator x
+    let C := pw (Grid.scalarAt grid.scale x) K*pw S K*weightDenominator S N
+    let g := geometricGrid grid horizon
+    Γ ⊢[PRAAx] distanceBounded
+      (entry (signedSamples (amplitudeBody g fpos) (amplitudeBody g fneg) p N K) j)
+      (qmul (nodeScale grid horizon x) (qsub (powerSeries fpos N x w) (powerSeries fneg N x w)))
+      (C*(N*((Upos+Uneg)*(N*pw R N*E)))) Q := by
+  intro x N K S C g
+  let z := nodeBase grid p j
+  let T := N*pw R N*E
+  have pos := power_series_distance fpos N x z w R E Q Upos hR hQ hz hw hnear hpos
+  have neg := power_series_distance fneg N x z w R E Q Uneg hR hQ hz hw hnear hneg
+  have diff := distance_difference_same (powerSeries fpos N x z) (powerSeries fneg N x z)
+    (powerSeries fpos N x w) (powerSeries fneg N x w) (N*(Upos*T)) (N*(Uneg*T)) Q hQ pos neg
+  have scale : Γ ⊢[PRAAx] bounded (nodeScale grid horizon x) C one := radius_bounded C one (le_refl one)
+  have total : Γ ⊢[PRAAx] C*(N*(Upos*T)+N*(Uneg*T)) ≐ C*(N*((Upos+Uneg)*T)) := by ipra_ring
+  exact distance_congr (signed_node_as_power_series grid horizon fpos fneg p j hj).eqSymm
+    (.eqRefl _) total (.eqRefl _) (distance_mul_left_one hQ scale diff)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaGeometricPowerSeries
