@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalCofinalFloor
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalPoleCollar
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightStripSplitMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisMargin
@@ -8,7 +9,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.Pri
 width is proportional to the distance from the pole, using the Lipschitz
 bound for the scheduled polynomial. It contains the uniform band from 3/2
 to 2. The Euler reciprocal pays all report nodes with real part at least
-5/4 for a positive report length, independently of the height. -/
+5/4 for a positive report length. On the literal signed grid the cofinal
+Euler comparison pays every real part at least 1+1/R, with
+R=2^floor((meshExponent−10)/2), independently of the height. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 450000
@@ -392,15 +395,27 @@ theorem floor_or_outside_rate (q J L S H j u : PTm n) (hq : Γ ⊢[PRAAx] le one
   exact .orI₁ (PrincipalEulerQueryRate.scheduled_floor q J L a b (imaginaryPositive z) (imaginaryNegative z)
     hq.wk.wk (raw_den_positive z) Prf.hyp1 Prf.hyp0)
 
+/-- The strict upper bound on the real part left over from cofinal Euler
+transport on this exact report grid. -/
+def outsideCofinalStrip (q J L z : PTm n) : Fm PTm n :=
+  let R := CountedDiskPrincipalCofinalFloor.rate q J L
+  lt (R*realNumerator (anchor J) z) (succ R*rawDen z)
+
 def remainingNode (q J L S H j u : PTm n) : Fm PTm n :=
-  outsideRate q J L (chartPoint (vertexCenter J S H j) u) ⟶ fixedStripNode q J L S H j u
+  let z := chartPoint (vertexCenter J S H j) u
+  outsideCofinalStrip q J L z ⟶ outsideRate q J L z ⟶ fixedStripNode q J L S H j u
 
 private theorem remaining_payment : CountedDiskPrincipalRawReport.paysNodeFloor (@remainingNode n) := by
   unfold CountedDiskPrincipalRawReport.paysNodeFloor
   intro Δ q J L S H i j u hq hL hS hH hl hr hj hu M B meshNear remaining
-  refine (floor_or_outside_rate q J L S H j u hq).orE Prf.hyp0 ?_
-  exact fixedStrip_payment q J L S H i j u hq.wk hL.wk hS.wk hH.wk hl.wk hr.wk hj.wk hu.wk
-    meshNear.wk (remaining.wk.impE Prf.hyp0)
+  let R := CountedDiskPrincipalCofinalFloor.rate q J L
+  let z := chartPoint (vertexCenter J S H j) u
+  refine (lt_or_le (R*realNumerator (anchor J) z) (succ R*rawDen z)).orE ?_ ?_
+  · have rest := remaining.wk.impE Prf.hyp0
+    refine (floor_or_outside_rate q J L S H j u hq.wk).orE Prf.hyp0 ?_
+    exact fixedStrip_payment q J L S H i j u hq.wk.wk hL.wk.wk hS.wk.wk hH.wk.wk hl.wk.wk hr.wk.wk
+      hj.wk.wk hu.wk.wk meshNear.wk.wk (rest.wk.impE Prf.hyp0)
+  · exact CountedDiskPrincipalCofinalFloor.strip q J L S H j u hq.wk hS.wk hH.wk hj.wk hu.wk Prf.hyp0
 
 def remainingReport (q N y : PTm n) : Fm PTm n := CountedDiskPrincipalRawReport.reportTest remainingNode q N y
 
