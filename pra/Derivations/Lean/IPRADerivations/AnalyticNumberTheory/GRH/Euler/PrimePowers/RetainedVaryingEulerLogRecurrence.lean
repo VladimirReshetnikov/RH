@@ -284,10 +284,10 @@ theorem last_named_order (l k x X s q o a b u v den : PTm n) :
 
 /-- The finite Euler heads satisfy the triangular log-moment recurrence
 against the original Dirichlet names at one common cutoff and clock. -/
-theorem named_recurrence_at_cutoff (s q o a b u v den floor X k : PTm n)
+theorem named_recurrence_at_refined_clock (s q o a b u v den floor X k p : PTm n)
     (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
-    (hX : Γ ⊢[PRAAx] le (namedCutoff s b k) X) :
-    let p := namedClock s X b k
+    (hX : Γ ⊢[PRAAx] le (namedCutoff s b k) X)
+    (hP : Γ ⊢[PRAAx] le (namedClock s X b k) p) :
     let c := p+num 552
     let K := cutoffClock X (floor+p) p a b u v den
     let z := cutoffData p k (data q o c p K p a b u v den)
@@ -295,22 +295,25 @@ theorem named_recurrence_at_cutoff (s q o a b u v den floor X k : PTm n)
     let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den (succ k))
     Γ ⊢[PRAAx] distanceBounded (sum namedOrderBody (succ k) (pairT X (pairT z d))) U
       (succ k*factorError b k+two) (unit s) := by
-  intro p c K z d U
+  intro c K z d U
   let W := unit s
   let t := succ k
-  have hPrec : Γ ⊢[PRAAx] le (precision X k W) p := named_clock_floor s X b k
+  have hPrec : Γ ⊢[PRAAx] le (precision X k W) p := le_trans (named_clock_floor s X b k) hP
   have hp7 : Γ ⊢[PRAAx] le (num 7) p := le_trans (le_add_right _ _) hPrec
   have hK : Γ ⊢[PRAAx] le p K :=
     le_trans (le_add_left _ _) (clock_accepts_floor X (floor+p) p a b u v den)
   have hLengths : Γ ⊢[PRAAx] le (requirements true s b k) X := le_trans (le_add_left _ _) hX
-  have hClocks : Γ ⊢[PRAAx] le (phasePrecisionFloor (requirements false s b k)) p := le_add_right _ _
+  have hClocks : Γ ⊢[PRAAx] le (phasePrecisionFloor (requirements false s b k)) p :=
+    le_trans (le_add_right _ _) hP
   have src := sampled_source q o a b den p hs hp7
   have guards := cumulative_name_guards s X b k t (le_refl _) hX
   have finite := comparison_at_refined_clocks q o a b u v den (floor+p) X k W p hs.andE₁ hs.andE₂.andE₁
     hs.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₂ (unit_positive s)
     (le_trans (named_cutoff_floor s b k) hX) hPrec
+  have namedPhase := le_trans guards.andE₂.andE₂ (add_le_add_right (num 552) hP)
+  have namedClockPaid := le_trans guards.andE₂.andE₁ hP
   have readback := RawCharacterFractionalLogPrefixAgreement.prefix_against_name s X q o c K p p a b u v den t
-    hs src guards.andE₁ guards.andE₂.andE₂ (le_trans guards.andE₂.andE₁ hK) guards.andE₂.andE₁ guards.andE₂.andE₁
+    hs src guards.andE₁ namedPhase (le_trans namedClockPaid hK) namedClockPaid namedClockPaid
   have cofinal : Γ ⊢[PRAAx] distanceBounded (sum rectangularOrderBody (succ k) (pairT X z)) U two W :=
     distance_congr (.eqRefl _) (RawCharacterFractionalLogName.sample_at s q o a b u v den t).eqSymm
       (by ipra_ring) (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ (unit_positive s) finite readback)
@@ -344,8 +347,41 @@ theorem named_recurrence_at_cutoff (s q o a b u v den floor X k : PTm n)
   exact distance_triangle_same _ _ _ _ _ _ (unit_positive s)
     (distance_symmetric _ _ _ _ (unit_positive s) replace) cofinal
 
+/-- Use the explicit common clock for the complete binomial fold. -/
+theorem named_recurrence_at_cutoff (s q o a b u v den floor X k : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
+    (hX : Γ ⊢[PRAAx] le (namedCutoff s b k) X) :
+    let p := namedClock s X b k
+    let c := p+num 552
+    let K := cutoffClock X (floor+p) p a b u v den
+    let z := cutoffData p k (data q o c p K p a b u v den)
+    let d := nameData s q o a b u v den
+    let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den (succ k))
+    Γ ⊢[PRAAx] distanceBounded (sum namedOrderBody (succ k) (pairT X (pairT z d))) U
+      (succ k*factorError b k+two) (unit s) :=
+  named_recurrence_at_refined_clock s q o a b u v den floor X k _ hs hX (le_refl _)
+
 /-- Separate the newest Euler moment from the lower-order terms in the
 same finite recurrence, with the unweighted named factor on the diagonal. -/
+theorem triangular_recurrence_at_refined_clock (s q o a b u v den floor X k p : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
+    (hX : Γ ⊢[PRAAx] le (namedCutoff s b k) X)
+    (hP : Γ ⊢[PRAAx] le (namedClock s X b k) p) :
+    let c := p+num 552
+    let K := cutoffClock X (floor+p) p a b u v den
+    let x := data q o c p K p a b u v den
+    let z := cutoffData p k x
+    let d := nameData s q o a b u v den
+    let H := sum (shiftBody eulerOrderBody) X (orderData p k zero x)
+    let V := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den zero)
+    let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den (succ k))
+    Γ ⊢[PRAAx] distanceBounded (qadd (sum namedOrderBody k (pairT X (pairT z d))) (qmul H V)) U
+      (succ k*factorError b k+two) (unit s) := by
+  intro c K x z d H V U
+  exact distance_congr (last_named_order p k x X s q o a b u v den)
+    (.eqRefl _) (.eqRefl _) (.eqRefl _) (named_recurrence_at_refined_clock s q o a b u v den floor X k p hs hX hP)
+
+/-- Instantiate the triangular recurrence at its explicit clock. -/
 theorem triangular_recurrence_at_cutoff (s q o a b u v den floor X k : PTm n)
     (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
     (hX : Γ ⊢[PRAAx] le (namedCutoff s b k) X) :
@@ -359,9 +395,7 @@ theorem triangular_recurrence_at_cutoff (s q o a b u v den floor X k : PTm n)
     let V := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den zero)
     let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den (succ k))
     Γ ⊢[PRAAx] distanceBounded (qadd (sum namedOrderBody k (pairT X (pairT z d))) (qmul H V)) U
-      (succ k*factorError b k+two) (unit s) := by
-  intro p c K x z d H V U
-  exact distance_congr (last_named_order p k x X s q o a b u v den)
-    (.eqRefl _) (.eqRefl _) (.eqRefl _) (named_recurrence_at_cutoff s q o a b u v den floor X k hs hX)
+      (succ k*factorError b k+two) (unit s) :=
+  triangular_recurrence_at_refined_clock s q o a b u v den floor X k _ hs hX (le_refl _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerLogRecurrence
