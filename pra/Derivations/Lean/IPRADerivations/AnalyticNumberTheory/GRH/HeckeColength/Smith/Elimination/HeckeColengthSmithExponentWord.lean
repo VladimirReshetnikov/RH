@@ -85,31 +85,17 @@ the live prefix, including the full original width. -/
 theorem smith_emitted_sum_eq_register (P C p H A n U N : PTm k)
     (hN : Γ ⊢[PRAAx] le N n) :
     Γ ⊢[PRAAx] smithStateField (smithElimination P C p H A n U N) 2 ≐ smithExponentPrefixSum P C p H A n U N := by
-  let I : Fm PTm (k+1) :=
-    smithStateField (smithElimination (Syn.shift P) (Syn.shift C) (Syn.shift p) (Syn.shift H)
+  ipra_qfind_upto N with
+    (smithStateField (smithElimination (Syn.shift P) (Syn.shift C) (Syn.shift p) (Syn.shift H)
       (Syn.shift A) (Syn.shift n) (Syn.shift U) (var 0)) 2 ≐
     smithExponentPrefixSum (Syn.shift P) (Syn.shift C) (Syn.shift p) (Syn.shift H)
-      (Syn.shift A) (Syn.shift n) (Syn.shift U) (var 0)
-  have hN' := hN.shift
-  have upto : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · have initial : Γ ⊢[PRAAx] smithStateField (smithElimination P C p H A n U zero) 2 ≐
-          smithExponentPrefixSum P C p H A n U zero :=
-        (smith_state_field_congr 2 (smith_elimination_zero P C p H A n U)).eqTrans
-          ((smith_state_field_at A n zero U 2).eqTrans (sum_zero emitsBody (emitsData P C p H A n U)).eqSymm)
-      ipra_simpa_inst [I, Fm.subst_eq, subst_smithStateField, subst_smithElimination,
-        subst_smithExponentPrefixSum] using initial
-    · refine .impI ?_
-      let Δ0 := lt (var 0) (Syn.shift N) :: I :: Γ.map Fm.shift
-      have ltN0 : Δ0 ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-      have hI : Δ0 ⊢[PRAAx] I := Prf.hyp0.wk
-      simp only [I, Fm.subst_eq, subst_smithStateField, subst_smithElimination,
-        subst_smithExponentPrefixSum, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      simp [Δ0, I, Fm.shift, Syn.shift] at hN' ltN0 hI ⊢
-      exact (smith_exponent_register_succ _ _ _ _ _ _ _ (var 0) (lt_of_lt_of_le ltN0 hN'.wk.wk)).eqTrans
-        ((congrAdd hI (.eqRefl _)).eqTrans
-          ((sum_succ emitsBody (var 0) _).eqTrans (congrAdd (.eqRefl _) (emits_body_at _ _ _ _ _ _ _ (var 0)))).eqSymm)
-  ipra_simpa_inst [I, Fm.subst_eq, subst_smithStateField, subst_smithElimination,
-    subst_smithExponentPrefixSum] using upto
+      (Syn.shift A) (Syn.shift n) (Syn.shift U) (var 0))
+    [subst_smithStateField]
+  · exact (smith_state_field_congr 2 (smith_elimination_zero P C p H A n U)).eqTrans
+      ((smith_state_field_at A n zero U 2).eqTrans (sum_zero emitsBody (emitsData P C p H A n U)).eqSymm)
+  · ipra_step [hI, ltN] with [hN]
+    exact (smith_exponent_register_succ _ _ _ _ _ _ _ (var 0) (lt_of_lt_of_le ltN hN)).eqTrans
+      ((congrAdd hI (.eqRefl _)).eqTrans
+        ((sum_succ emitsBody (var 0) _).eqTrans (congrAdd (.eqRefl _) (emits_body_at _ _ _ _ _ _ _ (var 0)))).eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithExponentWord

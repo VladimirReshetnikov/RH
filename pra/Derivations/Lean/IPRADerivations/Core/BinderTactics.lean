@@ -20,7 +20,11 @@ This module provides:
 * `ipra_elim h at t (with [p₁, ...])? (using [l₁, ...])?`: instantiate a
   universally quantified derivation `h` at `t` and discharge premises;
 * `ipra_qfind_upto N with P (hQF)? [l₁, ...]?` and `ipra_qfind_at`: run
-  (bounded) quantifier-free induction directly on a goal matching `P[N]`.
+  (bounded) quantifier-free induction directly on a goal matching `P[N]`;
+* `ipra_step [hI, hlt] (with [h₁, ...])? (using [l₁, ...])?`: return an induction
+  step goal to the outer context and enter it via `ipra_enter`;
+* `ipra_eqSubst φ using hab, h [l₁, ...]?`: substitute an object-language
+  equality through a formula template `φ`.
 -/
 
 namespace LeanProofs.ConciseIPRA.Prf
@@ -62,6 +66,25 @@ theorem qfInd_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) (P : Fm PTm (n 
     (step : P :: Γ.map Fm.shift ⊢[PRAAx] P.subst (Syn.repl (succ (Syn.var 0)))) :
     Γ ⊢[PRAAx] target :=
   heq ▸ Prf.allE N (PRA.qfInd P hP base step)
+
+/-- Convert a two-premise bounded induction step goal into a universally quantified implication
+in the outer context so `ipra_enter` can shift and weaken outer hypotheses automatically. -/
+theorem step_of_all {n : ℕ} {Γ : List (Fm PTm n)} {P Q R : Fm PTm (n + 1)}
+    (h : Γ ⊢[PRAAx] Fm.all (P ⟶ Q ⟶ R)) : Q :: P :: Γ.map Fm.shift ⊢[PRAAx] R :=
+  ((Prf.allOpen h).wk2.impE Prf.hyp1).impE Prf.hyp0
+
+/-- Convert a one-premise induction step goal into a universally quantified implication
+in the outer context so `ipra_enter` can shift and weaken outer hypotheses automatically. -/
+theorem step1_of_all {n : ℕ} {Γ : List (Fm PTm n)} {P R : Fm PTm (n + 1)}
+    (h : Γ ⊢[PRAAx] Fm.all (P ⟶ R)) : P :: Γ.map Fm.shift ⊢[PRAAx] R :=
+  (Prf.allOpen h).wk.impE Prf.hyp0
+
+/-- Substitute an object-language equality into a formula template `φ`, matching source and goal
+up to simplification of `Syn.inst`. -/
+theorem eqSubst1_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (φ : Fm PTm (n + 1)) {a b : PTm n}
+    {src dst : Fm PTm n} (hsrc : φ.subst (Syn.inst a) = src) (hdst : φ.subst (Syn.inst b) = dst)
+    (hab : Γ ⊢[PRAAx] a ≐ b) (h : Γ ⊢[PRAAx] src) : Γ ⊢[PRAAx] dst :=
+  hdst ▸ Prf.eqSubst1 φ hab (hsrc.symm ▸ h)
 
 namespace BinderTactics
 
@@ -273,3 +296,33 @@ macro_rules
                   ?_ ?_ <;>
         simp [$ls,*, LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift,
           LeanProofs.ConciseIPRA.Syn.repl_zero, LeanProofs.IPRA.subst_repl_shift]))
+
+/-- `ipra_step [hI, hlt] (with [h₁, …])? (using [l₁, …])?`: turn a one- or two-premise induction
+step goal back into a `Γ`-context quantified implication (`step1_of_all` / `step_of_all`) and enter
+it via `ipra_enter`, automatically shifting and weakening outer hypotheses `[h₁, …]`. -/
+syntax "ipra_step " "[" ident,* "]" (" with " "[" ipraCarry,* "]")?
+  (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| ipra_step [$ps,*] $[with [$cs,*]]? $[using [$ls,*]]?) => do
+    if ps.getElems.size == 1 then
+      `(tactic| (refine LeanProofs.IPRA.step1_of_all ?_
+                 ipra_enter [$ps,*] $[with [$cs,*]]? $[using [$ls,*]]?))
+    else
+      `(tactic| (refine LeanProofs.IPRA.step_of_all ?_
+                 ipra_enter [$ps,*] $[with [$cs,*]]? $[using [$ls,*]]?))
+
+/-- `ipra_eqSubst φ using hab, h [l₁, …]?`: transport `h : Γ ⊢ φ[a]` to `Γ ⊢ φ[b]` along `hab : Γ ⊢ a ≐ b`. -/
+syntax "ipra_eqSubst " term:max " using " term ", " term:max (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| ipra_eqSubst $φ using $hab, $h) =>
+    `(tactic| refine LeanProofs.IPRA.eqSubst1_of_eq $φ
+        (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
+        (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
+        $hab $h)
+  | `(tactic| ipra_eqSubst $φ using $hab, $h [$ls,*]) =>
+    `(tactic| refine LeanProofs.IPRA.eqSubst1_of_eq $φ
+        (by simp [$ls,*, LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
+        (by simp [$ls,*, LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
+        $hab $h)

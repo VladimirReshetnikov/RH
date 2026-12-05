@@ -71,65 +71,28 @@ theorem selected_quotient_payment (P C v a W K : PTm k)
     Γ ⊢[PRAAx] productVector Q T d (selectedDeterminant P v W C) (residueWordVector Q d K) ≐
       scalarVector Q d a U := by
   intro Q d T U
-  refine packed_vectors_eq_of_entries d _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let v' := Syn.shift v
-  let a' := Syn.shift a
-  let W' := Syn.shift W
-  let K' := Syn.shift K
-  let Q' := modulus P'
-  let d' := width P'
-  let l : PTm (k+1) := var 0
-  let Δ := lt l (Syn.shift d) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt l d' := by
-    simpa only [Δ, l, P', d', d, Syn.shift, width, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift d))
-  have yes : Δ ⊢[PRAAx] selectedQuotientBit P' C' v' a' W' K' ≐ one := by
-    simpa only [P', C', v', a', W', K', Fm.shift, Fm.subst_eq, Syn.shift, subst_selectedQuotientBit,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using accepted.shift.wk
-  have source := quotient_witness_at P' C' (selectedDeterminant P' v' W' C') a' K' l live yes
-  have target := scaled_unit_coordinate_eq P' a' l live
-  simpa only [Δ, l, P', C', v', a', W', K', Q', d', Q, d, T, U, Syn.shift, quotientProduct, subst_productVector,
-    subst_productTable, subst_selectedDeterminant, subst_scalarVector, modulus, width, unitWord, unitVector,
-    residueWordVector, subst_digitRows, subst_fstT, subst_sndT] using source.eqTrans target
+  refine packed_vectors_eq_of_entries d _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [live] with [accepted] using [Q, d, T, U, modulus, width, unitVector, unitWord, residueWordVector]
+  exact (quotient_witness_at _ _ _ _ _ _ live accepted).eqTrans (scaled_unit_coordinate_eq _ _ _ live)
 
 /-- The literal minor selected from the augmented source has canonical
 digits, including when its width is zero. -/
 theorem smith_selected_minor_canonical (P v W : PTm k)
     (positive : Γ ⊢[PRAAx] le one (modulus P)) :
     Γ ⊢[PRAAx] smithCanonicalBit (modulus P) (width P) (selectedMinor P v W) (order P) ≐ one := by
-  let n := order P
-  let d := width P
-  let A := selectedMinor P v W
-  refine (smith_canonical_bit_reflect (modulus P) d A n).iffMpr (.allI (.impI ?_))
-  let t : PTm (k+1) := var 0
-  let Δ := lt t (Syn.shift (n*n)) :: Γ.map Fm.shift
-  let P' := Syn.shift P
-  let v' := Syn.shift v
-  let W' := Syn.shift W
-  let n' := order P'
-  let Q' := modulus P'
-  let d' := width P'
-  let A' := selectedMinor P' v' W'
-  have live : Δ ⊢[PRAAx] lt t (n'*n') := by
-    simpa only [Δ, n, n', P', order, Syn.shift, PTm.subst_mul, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt t (Syn.shift (n*n)))
-  have hn : Δ ⊢[PRAAx] le one n' := by
-    refine .orE (zero_or_succ n') ?_ ?_
-    · have empty := lt_congr (.eqRefl t) ((congrMul Prf.hyp0 Prf.hyp0).eqTrans (mul_zero zero)) live.wk
-      exact .botE _ (lt_irrefl t _ (lt_of_lt_of_le empty (zero_le t)))
-    · exact le_congr (.eqRefl one) (eq_succ_pred Prf.hyp0).eqSymm (Order.succ_le_succ (zero_le (pred n')))
-  have pos : Δ ⊢[PRAAx] le one Q' := by
-    simpa only [Q', P', modulus, Syn.shift, subst_fstT] using (Order.shift_one_le positive).wk
-  have row := Division.quo_lt_of_lt_mul (Common.pos_of_one_le hn) live
-  have col := rem_lt t n' hn
-  have reduced := divisible_source_column_cell_at Q' d' one A' n' (rem t n') (quo t n') row
-    (selected_minor_source_column_reduced P' v' W' (rem t n') pos col)
-  have read := (smith_matrix_cells_index_at A' n' t live).eqSymm
-  have atIndex := divisible_row_congr Q' d' one read reduced
-  simpa only [Δ, t, P', v', W', n', n, A', A, Q', d', d, Syn.shift, subst_entry, subst_selectedMinor, subst_smithMatrixCells,
-    order, modulus, width, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using atIndex
+  refine (smith_canonical_bit_reflect (modulus P) (width P) (selectedMinor P v W) (order P)).iffMpr ?_
+  ipra_enter [live] with [positive] using [modulus, width, order]
+  have mkHn {Δ} (hl : Δ ⊢[PRAAx] lt (var 0) (order (Syn.shift P) * order (Syn.shift P))) :
+      Δ ⊢[PRAAx] le one (order (Syn.shift P)) := by
+    refine (zero_or_succ _).orE ?_
+      (le_congr (.eqRefl one) (eq_succ_pred Prf.hyp0).eqSymm (Order.succ_le_succ (zero_le _)))
+    exact .botE _ (lt_irrefl (var 0) _ (lt_of_lt_of_le
+      (lt_congr (.eqRefl _) ((congrMul Prf.hyp0 Prf.hyp0).eqTrans (mul_zero zero)) hl.wk) (zero_le _)))
+  have hn := mkHn live
+  exact divisible_row_congr _ _ one (smith_matrix_cells_index_at _ _ (var 0) live).eqSymm
+    (divisible_source_column_cell_at _ _ one _ _ _ _
+      (Division.quo_lt_of_lt_mul (Common.pos_of_one_le hn) live)
+      (selected_minor_source_column_reduced _ _ _ _ positive (rem_lt _ _ hn)))
 
 /-- A successful original search supplies both initial guards for
 the exact selected source matrix, without a separate input matrix

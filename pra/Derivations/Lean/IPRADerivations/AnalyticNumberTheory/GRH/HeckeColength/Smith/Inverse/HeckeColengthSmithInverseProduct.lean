@@ -47,30 +47,10 @@ theorem smith_inverse_dot_support (P C A X r c n i j l : PTm k)
         carryDotTerm (Syn.shift P) (Syn.shift C) (Syn.shift M) (Syn.shift X)
           (Syn.shift i) (Syn.shift j) (var 0) (Syn.shift l) ≐ zero) := by
   intro M
-  refine .allI (.impI (.impI (.impI ?_)))
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let A' := Syn.shift A
-  let X' := Syn.shift X
-  let n' := Syn.shift n
-  let r' := Syn.shift r
-  let c' := Syn.shift c
-  let i' := Syn.shift i
-  let j' := Syn.shift j
-  let l' := Syn.shift l
-  let D := width P'
-  let s : PTm (k+1) := var 0
-  let Δ := neg (s ≐ r') :: neg (s ≐ i') :: lt s n' :: Γ.map Fm.shift
-  let M' := smithRowInverseMatrix P' C' A' r' c' n'
-  have idx : Δ ⊢[PRAAx] lt s n' := Prf.hyp0.wk.wk
-  have live : Δ ⊢[PRAAx] lt l' D := by
-    simpa only [Δ, l', D, P', Syn.shift, width, subst_fstT, subst_sndT] using (Order.shift_lt hl).wk.wk.wk
-  have off : Δ ⊢[PRAAx] neg (i' ≐ s) := Order.ne_symm Prf.hyp0.wk
-  have coefficient := smith_row_inverse_off_at P' C' A' r' c' n' i' s (Order.shift_lt hi).wk.wk.wk idx off Prf.hyp0
-  have cleared := zero_coordinates_congr D coefficient.eqSymm (packed_zero_coordinates (modulus P') D)
-  have res := product_vector_zero (modulus P') (productTable P' C') D (cell M' i' s) (cell X' s j') (.orI₁ cleared)
-  have zeroed : Δ ⊢[PRAAx] carryDotTerm P' C' M' X' i' j' s l' ≐ zero := zero_coordinates_at _ D l' res live
-  simpa only [Δ, M, M', P', C', A', X', r', c', n', i', j', l', s, Syn.shift, subst_smithRowInverseMatrix] using zeroed
+  ipra_enter [idx, hneI, hneR] with [hi, hl] using [M, width]
+  exact zero_coordinates_at _ _ _ (product_vector_zero _ _ _ _ _
+    (.orI₁ (zero_coordinates_congr _ (smith_row_inverse_off_at _ _ _ _ _ _ _ _ hi idx (Order.ne_symm hneI) hneR).eqSymm
+      (packed_zero_coordinates _ _)))) hl
 
 /-- Ordinary rectangle multiplication by the literal inverse coefficients
 reads the same row as executing the inverse bounded shear. -/
@@ -103,31 +83,23 @@ theorem monic_smith_inverse_product_at (q D F S A X r c n N i j l : PTm k)
     ipra_congr (entry (productVector (var 0) (var 1) (var 2) (var 3) (var 4)) (var 5) : PTm 6)
       with [.eqRefl Q, .eqRefl T, .eqRefl d, diag, .eqRefl (cell X i j), .eqRefl l]
   refine (residue_matrix_product_rect_at P C M X n N i j l hi hj hl).eqTrans (.orE (eq_or_ne i r) ?_ ?_)
-  · let Δ := (i ≐ r) :: Γ
-    have same : Δ ⊢[PRAAx] i ≐ r := Prf.hyp0
-    have select : Δ ⊢[PRAAx] sel (eqb i r) zero (term i) ≐ zero := sel_one (eqb_of_eq same)
-    have atPivot : Δ ⊢[PRAAx] term r ≐ term i := by
+  · have same : (i ≐ r) :: Γ ⊢[PRAAx] i ≐ r := Prf.hyp0
+    have atPivot : (i ≐ r) :: Γ ⊢[PRAAx] term r ≐ term i := by
       unfold term
       ipra_congr (carryDotTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
         with [.eqRefl P, .eqRefl C, .eqRefl M, .eqRefl X, .eqRefl i, .eqRefl j, same.eqSymm, .eqRefl l]
-    have pre := total.wk.eqTrans ((congrAdd select (atPivot.eqTrans diagonal.wk)).eqTrans (zero_add _))
-    have keep : Δ ⊢[PRAAx] cell G i j ≐ cell X i j :=
-      (entry_congr (entry_congr (.eqRefl G) same) (.eqRefl j)).eqTrans
-        ((fixed_carry_shear_prefix_pivot_cell_at P C X M N r n j hrN hj).wk.eqTrans
-          (entry_congr (entry_congr (.eqRefl X) same.eqSymm) (.eqRefl j)))
+    have pre := total.wk.eqTrans ((congrAdd (sel_one (eqb_of_eq same)) (atPivot.eqTrans diagonal.wk)).eqTrans (zero_add _))
+    have keep := (entry_congr (entry_congr (.eqRefl G) same) (.eqRefl j)).eqTrans
+      ((fixed_carry_shear_prefix_pivot_cell_at P C X M N r n j hrN hj).wk.eqTrans
+        (entry_congr (entry_congr (.eqRefl X) same.eqSymm) (.eqRefl j)))
     exact (congrAp2 remF pre (.eqRefl Q)).eqTrans ((rem_rem' _ pos.wk).eqTrans
       (congrAp2 remF (entry_congr keep.eqSymm (.eqRefl l)) (.eqRefl Q)))
-  · let Δ := neg (i ≐ r) :: Γ
-    have off : Δ ⊢[PRAAx] neg (i ≐ r) := Prf.hyp0
-    have select : Δ ⊢[PRAAx] sel (eqb i r) zero (term i) ≐ term i := sel_zero (eqb_of_ne off)
-    have pre := total.wk.eqTrans (congrAdd (select.eqTrans diagonal.wk) (.eqRefl (term r)))
-    have remsum : Δ ⊢[PRAAx] rem (rem (entry (cell X i j) l) Q + term r) Q ≐
-        rem (entry (cell X i j) l + term r) Q :=
-      rem_add_congr pos.wk (rem_rem' _ pos.wk) (.eqRefl (rem (term r) Q))
-    have modentry := (entry_congr (fixed_carry_shear_prefix_nonpivot_cell_at P C X M N r n i j
-      hrN.wk hiN.wk hj.wk hi.wk off) (.eqRefl l)).eqTrans
-      (sum_vector_at Q d (cell X i j) (productVector Q T d (cell M i r) (cell X r j)) l hl.wk)
+  · have pre := total.wk.eqTrans (congrAdd ((sel_zero (eqb_of_ne Prf.hyp0)).eqTrans diagonal.wk) (.eqRefl (term r)))
     exact (congrAp2 remF pre (.eqRefl Q)).eqTrans
-      (remsum.eqTrans (rem_eq_of_eq_rem pos.wk modentry).eqSymm)
+      ((rem_add_congr pos.wk (rem_rem' _ pos.wk) (.eqRefl (rem (term r) Q))).eqTrans
+        (rem_eq_of_eq_rem pos.wk
+          ((entry_congr (fixed_carry_shear_prefix_nonpivot_cell_at P C X M N r n i j
+            hrN.wk hiN.wk hj.wk hi.wk Prf.hyp0) (.eqRefl l)).eqTrans
+            (sum_vector_at Q d (cell X i j) (productVector Q T d (cell M i r) (cell X r j)) l hl.wk))).eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithInverseProduct

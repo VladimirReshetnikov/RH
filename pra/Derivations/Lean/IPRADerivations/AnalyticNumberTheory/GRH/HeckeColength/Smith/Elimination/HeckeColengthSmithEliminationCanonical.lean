@@ -77,32 +77,20 @@ theorem smith_elimination_canonical (P C p H A n U N : PTm k)
     (prec : Γ ⊢[PRAAx] modulus P ≐ pw p H) (hN : Γ ⊢[PRAAx] le N n)
     (input : Γ ⊢[PRAAx] smithCanonicalBit (modulus P) (width P) A n ≐ one) :
     Γ ⊢[PRAAx] stateCanonicalBit P (smithElimination P C p H A n U N) ≐ one := by
-  let I : Fm PTm (k+1) := stateCanonicalBit (Syn.shift P)
-    (smithElimination (Syn.shift P) (Syn.shift C) (Syn.shift p) (Syn.shift H)
-      (Syn.shift A) (Syn.shift n) (Syn.shift U) (var 0)) ≐ one
-  have hp' := hp.shift; have hd' := hd.shift; have prec' := prec.shift; have hN' := hN.shift
-  have result : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · have read : Γ ⊢[PRAAx] stateCanonicalBit P (HeckeColengthSmithElimination.smithState A n zero U) ≐
-          smithCanonicalBit (modulus P) (width P) A n := by
-        unfold stateCanonicalBit
-        ipra_congr (smithCanonicalBit (var 0) (var 1) (var 2) (var 3) : PTm 4)
-          with [.eqRefl (modulus P), .eqRefl (width P), smith_state_field_at A n zero U 0, smith_state_field_at A n zero U 1]
-      ipra_simpa_inst [I, Fm.subst_eq, subst_stateCanonicalBit, subst_smithElimination,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
-        (state_canonical_congr P (smith_elimination_zero (Γ := Γ) P C p H A n U)).eqTrans (read.eqTrans input)
-    · refine .impI ?_
-      let Δ0 := lt (var 0) (Syn.shift N) :: I :: Γ.map Fm.shift
-      have ltN0 : Δ0 ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-      have hI : Δ0 ⊢[PRAAx] I := Prf.hyp0.wk
-      simp only [I, Fm.subst_eq, subst_stateCanonicalBit, subst_smithElimination,
-        Syn.subst_var, Syn.repl_zero, subst_repl_shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-      simp [Δ0, I, Fm.shift, Syn.shift] at hp' hd' prec' hN' ltN0 hI ⊢
-      exact (state_canonical_congr _ (smith_elimination_succ _ _ _ _ _ _ _ (var 0))).eqTrans
-        (smith_advance_canonical _ _ _ _ _ _ _ _ hp'.wk.wk hd'.wk.wk prec'.wk.wk
-          (state_canonical_at_width _ _ _
-            (smith_elimination_width_succ _ _ _ _ _ _ _ (var 0) (lt_of_lt_of_le ltN0 hN'.wk.wk)) hI))
-  ipra_simpa_inst [I, Fm.subst_eq, subst_stateCanonicalBit, subst_smithElimination,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using result
+  ipra_qfind_upto N with
+    (stateCanonicalBit (Syn.shift P)
+      (smithElimination (Syn.shift P) (Syn.shift C) (Syn.shift p) (Syn.shift H)
+        (Syn.shift A) (Syn.shift n) (Syn.shift U) (var 0)) ≐ one)
+  · refine (state_canonical_congr P (smith_elimination_zero P C p H A n U)).eqTrans
+      (Prf.eqTrans ?_ input)
+    unfold stateCanonicalBit
+    ipra_congr (smithCanonicalBit (var 0) (var 1) (var 2) (var 3) : PTm 4)
+      with [.eqRefl (modulus P), .eqRefl (width P), smith_state_field_at A n zero U 0,
+        smith_state_field_at A n zero U 1]
+  · ipra_step [hI, ltN] with [hp, hd, prec, hN]
+    exact (state_canonical_congr _ (smith_elimination_succ _ _ _ _ _ _ _ (var 0))).eqTrans
+      (smith_advance_canonical _ _ _ _ _ _ _ _ hp hd prec
+        (state_canonical_at_width _ _ _
+          (smith_elimination_width_succ _ _ _ _ _ _ _ (var 0) (lt_of_lt_of_le ltN hN)) hI))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithEliminationCanonical

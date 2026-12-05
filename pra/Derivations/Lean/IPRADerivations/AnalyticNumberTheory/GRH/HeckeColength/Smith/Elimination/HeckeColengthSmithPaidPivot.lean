@@ -45,13 +45,8 @@ private theorem smith_capped_cell_zero (p H A n d i j : PTm k)
     (reduced : Γ ⊢[PRAAx] divisibleSourceColumn (pw p H) d one (smithMatrixCells A n) (n*n))
     (cap : Γ ⊢[PRAAx] le H (smithMatrixMinimum p H d A n)) :
     Γ ⊢[PRAAx] zeroCoordinates (cell A i j) d := by
-  have hp' := hp.shift; have hd' := hd.shift; have hn' := hn.shift
-  have hi' := hi.shift; have hj' := hj.shift
-  have reduced' := reduced.shift; have cap' := cap.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at hp' hd' hn' hi' hj' reduced' cap' ⊢
-  exact smith_matrix_zero_at_cap _ _ _ _ _ _ _ (var 0)
-    hp'.wk hd'.wk hn'.wk hi'.wk hj'.wk Prf.hyp0 reduced'.wk cap'.wk
+  ipra_enter [hl] with [hp, hd, hn, hi, hj, reduced, cap]
+  exact smith_matrix_zero_at_cap _ _ _ _ _ _ _ (var 0) hp hd hn hi hj hl reduced cap
 
 private theorem smith_capped_det_digit_zero (p H T U A n d l : PTm k)
     (hp : Γ ⊢[PRAAx] le one p) (hd : Γ ⊢[PRAAx] le one d) (hn : Γ ⊢[PRAAx] le one n)
@@ -61,16 +56,13 @@ private theorem smith_capped_det_digit_zero (p H T U A n d l : PTm k)
     Γ ⊢[PRAAx] entry (residueDeterminant (pw p H) T d U A n) l ≐ zero := by
   have allZero : Γ ⊢[PRAAx] ap2 (sumF zero) (count n) zero ≐ zero :=
     sum_zero_of_bounded zero zero (count n) (.allI (.impI (by simp [inst2]; exact .eqRefl zero)))
-  have hp' := hp.shift; have hd' := hd.shift; have hn' := hn.shift
-  have hl' := hl.shift; have reduced' := reduced.shift; have cap' := cap.shift
-  refine (residue_determinant_as_signed_sum_at zero (pw p H) T d U A n l zero hl
-    (.allI (.impI ?_))).eqTrans ((congrAp2 remF allZero (.eqRefl _)).eqTrans (rem_zero _))
-  simp [Fm.shift, Syn.shift, inst2] at hp' hd' hn' hl' reduced' cap' ⊢
+  refine (residue_determinant_as_signed_sum_at zero (pw p H) T d U A n l zero hl ?_).eqTrans
+    ((congrAp2 remF allZero (.eqRefl _)).eqTrans (rem_zero _))
+  ipra_enter [_hi] with [hp, hd, hn, hl, reduced, cap] using [inst2]
   exact (mul_eq_zero_of_right (zero_coordinates_at _ _ _
-    (product_term_zero_at _ _ _ _ _ _ (var 0) zero hn'.wk
-      (smith_capped_cell_zero _ _ _ _ _ _ zero hp'.wk hd'.wk hn'.wk
-        (digit_bound _ (wordCode _ (var 0)) zero hn'.wk) hn'.wk reduced'.wk cap'.wk))
-    hl'.wk)).eqSymm
+    (product_term_zero_at _ _ _ _ _ _ (var 0) zero hn
+      (smith_capped_cell_zero _ _ _ _ _ _ zero hp hd hn
+        (digit_bound _ (wordCode _ (var 0)) zero hn) hn reduced cap)) hl)).eqSymm
 
 /-- At full capped valuation a positive-width packed source matrix has
 zero determinant in the very same residue algebra. -/
@@ -79,12 +71,8 @@ theorem smith_capped_det_zero (p H T U A n d : PTm k)
     (reduced : Γ ⊢[PRAAx] divisibleSourceColumn (pw p H) d one (smithMatrixCells A n) (n*n))
     (cap : Γ ⊢[PRAAx] le H (smithMatrixMinimum p H d A n)) :
     Γ ⊢[PRAAx] zeroCoordinates (residueDeterminant (pw p H) T d U A n) d := by
-  have hp' := hp.shift; have hd' := hd.shift; have hn' := hn.shift
-  have reduced' := reduced.shift; have cap' := cap.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at hp' hd' hn' reduced' cap' ⊢
-  exact smith_capped_det_digit_zero _ _ _ _ _ _ _ (var 0)
-    hp'.wk hd'.wk hn'.wk Prf.hyp0 reduced'.wk cap'.wk
+  ipra_enter [hl] with [hp, hd, hn, reduced, cap]
+  exact smith_capped_det_digit_zero _ _ _ _ _ _ _ (var 0) hp hd hn hl reduced cap
 
 /-- The original paid budget at precision `p^(H+1)` has zeroth
 coordinate exactly `p^H` in the generated monic basis. -/
@@ -143,12 +131,8 @@ theorem monic_paid_smith_pivot_strict (p D S H A n U V W : PTm k)
   let Vdet := productVector Q T d V Fdet
   let paidVector := productVector Q T d Vdet W
   have reducedQ : Δ ⊢[PRAAx] divisibleSourceColumn q d one (smithMatrixCells A n) (n*n) := by
-    let G : Fm PTm (k+1) := divisibleSourceColumn (var 0) (Syn.shift d) one
-      (Syn.shift (smithMatrixCells A n)) (Syn.shift (n*n))
-    ipra_simpa_inst [G, subst_divisibleSourceColumn, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
-      Prf.eqSubst1 G (fields.andE₁.wk : Δ ⊢[PRAAx] _) (by
-        ipra_simpa_inst [G, subst_divisibleSourceColumn, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
-          (reduced.wk : Δ ⊢[PRAAx] _))
+    ipra_eqSubst (divisibleSourceColumn (var 0) (Syn.shift d) one
+      (Syn.shift (smithMatrixCells A n)) (Syn.shift (n*n))) using fields.andE₁.wk, reduced.wk [Q, P, one]
   have raw := smith_capped_det_zero p (succ H) T U A n d hp.wk dPos.wk hn.wk reducedQ
     (Prf.hyp0 : Δ ⊢[PRAAx] le (succ H) z)
   have detEq : Δ ⊢[PRAAx] residueDeterminant q T d U A n ≐ Fdet := by

@@ -10,7 +10,7 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounded_reflection)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open HeckeColengthResidueMatrixRelation (matrixEntryContext shiftThree)
+open HeckeColengthResidueMatrixRelation (matrixEntryContext matrixEntryDimsContext shiftThree)
 open HeckeColengthSmithColumnAction (smithColumnAgreement subst_smithColumnAgreement)
 open TerminalJetResidueProducts (equalResidues)
 
@@ -29,9 +29,7 @@ ipra_subst activeColumnsAgree [subst_lt, subst_smithColumnAgreement, subst_entry
 theorem active_columns_agree_at (Q d A B columns n j : PTm k)
     (agree : Γ ⊢[PRAAx] activeColumnsAgree Q d A B columns n) (hj : Γ ⊢[PRAAx] lt j n) :
     Γ ⊢[PRAAx] smithColumnAgreement Q d A B n j (entry columns j) := by
-  have rule : Γ ⊢[PRAAx] lt j n ⟶ smithColumnAgreement Q d A B n j (entry columns j) := by
-    ipra_simpa_inst [activeColumnsAgree, Fm.subst_imp, subst_lt, subst_smithColumnAgreement, subst_entry] using agree.allE j
-  exact rule.impE hj
+  ipra_elim agree at j with [hj] using [activeColumnsAgree]
 
 private theorem fin_succ_one : Fin.succ (1 : Fin (k+2)) = (2 : Fin (k+3)) := by
   apply Fin.ext
@@ -45,7 +43,7 @@ theorem active_columns_agree_intro (Q d A B columns n : PTm k)
         rem (entry (cell (shiftThree B) (var 1) (entry (shiftThree columns) (var 2))) (var 0)) (shiftThree Q)) :
     Γ ⊢[PRAAx] activeColumnsAgree Q d A B columns n := by
   refine .allI (.impI (.allI (.impI (.allI (.impI ?_)))))
-  simpa only [matrixEntryContext, shiftThree, Syn.shift, subst_cell, subst_entry, Syn.subst_var,
+  simpa only [matrixEntryContext, matrixEntryDimsContext, shiftThree, Syn.shift, subst_cell, subst_entry, Syn.subst_var,
     Fin.succ_zero_eq_one, fin_succ_one] using coords
 
 private def digitsSyntax (Q d W X : PTm k) : BFm k :=

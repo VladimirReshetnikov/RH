@@ -27,28 +27,24 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 private theorem packed_cell_canonical (P W n i j : PTm k)
     (hQ : Γ ⊢[PRAAx] le one (modulus P)) (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n) :
     Γ ⊢[PRAAx] divisibleResidueRow (modulus P) (width P) one (cell (packedSmithInput P W n n) i j) := by
-  have hQ' := hQ.shift; have hi' := hi.shift; have hj' := hj.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at hQ' hi' hj' ⊢
-  exact .andI (lt_congr ((entry_congr (packed_smith_input_at _ _ _ _ _ _ hi'.wk hj'.wk) (.eqRefl _)).eqTrans
-    (raw_input_vector_at _ _ _ (var 0) Prf.hyp0)).eqSymm (.eqRefl _) (rem_lt _ _ hQ'.wk)) (rem_one _)
+  ipra_enter [hl] with [hQ, hi, hj]
+  exact .andI (lt_congr ((entry_congr (packed_smith_input_at _ _ _ _ _ _ hi hj) (.eqRefl _)).eqTrans
+    (raw_input_vector_at _ _ _ (var 0) hl)).eqSymm (.eqRefl _) (rem_lt _ _ hQ)) (rem_one _)
 
 /-- The exact original word layout automatically supplies the
 canonical matrix bit for the full decoded square matrix. -/
 theorem packed_smith_input_canonical (P W n : PTm k)
     (positive : Γ ⊢[PRAAx] le one (modulus P)) :
     Γ ⊢[PRAAx] smithCanonicalBit (modulus P) (width P) (packedSmithInput P W n n) n ≐ one := by
-  have hQ := positive.shift
-  refine (smith_canonical_bit_reflect (modulus P) (width P) (packedSmithInput P W n n) n).iffMpr (.allI (.impI ?_))
-  simp [Fm.shift, Syn.shift] at hQ ⊢
-  let n' := Syn.subst (var ∘ Fin.succ) n
-  refine (fun hn => HeckeColengthSmithRemainder.divisible_row_congr _ _ one
-    (smith_matrix_cells_index_at _ n' (var 0) Prf.hyp0).eqSymm
-    (packed_cell_canonical _ _ n' (quo (var 0) n') (rem (var 0) n') hQ.wk
-      (Division.quo_lt_of_lt_mul (Common.pos_of_one_le hn) Prf.hyp0) (rem_lt _ n' hn))) ?_
-  refine .orE (zero_or_succ n') ?_ ?_
-  · exact .botE _ (lt_irrefl (var 0) _ (lt_of_lt_of_le
-      (lt_congr (.eqRefl _) ((congrMul Prf.hyp0 Prf.hyp0).eqTrans (mul_zero zero)) Prf.hyp0.wk) (zero_le _)))
-  · exact le_congr (.eqRefl one) (eq_succ_pred Prf.hyp0).eqSymm (Order.succ_le_succ (zero_le _))
+  refine (smith_canonical_bit_reflect (modulus P) (width P) (packedSmithInput P W n n) n).iffMpr ?_
+  ipra_enter [live] with [positive]
+  have hn := (zero_or_succ (Syn.shift n)).orE
+    (.botE _ (lt_irrefl (var 0) _ (lt_of_lt_of_le
+      (lt_congr (.eqRefl _) ((congrMul Prf.hyp0 Prf.hyp0).eqTrans (mul_zero zero)) live.wk) (zero_le _))))
+    (le_congr (.eqRefl one) Prf.hyp0.eqSymm (Order.succ_le_succ (zero_le _)))
+  exact HeckeColengthSmithRemainder.divisible_row_congr _ _ one
+    (smith_matrix_cells_index_at _ _ (var 0) live).eqSymm
+    (packed_cell_canonical _ _ _ (quo (var 0) (Syn.shift n)) (rem (var 0) (Syn.shift n)) positive
+      (Division.quo_lt_of_lt_mul (Common.pos_of_one_le hn) live) (rem_lt _ _ hn))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithPackedCanonical
