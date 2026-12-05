@@ -25,13 +25,9 @@ open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_te
 open HeckeColengthResidueAlgebra (productVector packed_vectors_eq_of_entries)
 open HeckeColengthResidueDeterminant
   (residueDeterminant subst_residueDeterminant residue_determinant_coordinate_reduced)
-open HeckeColengthResidueDeterminantCongruence (residue_determinant_matrix_congr_at)
-open HeckeColengthResidueIdentityDeterminant (residue_identity_det_at)
-open HeckeColengthResidueMatrixCongruence (equalResidueMatrices)
-open HeckeColengthResidueMatrixIdentity (residueIdentity)
+open HeckeColengthResidueIdentityDeterminant (empty_residue_det)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthResidueUnitLaws (certified_left_unit_at)
-open HeckeColengthResidueUnitSearch (unitBit subst_unitBit)
 open HeckeColengthSelectedDeterminant (residueWordVector)
 open HeckeColengthSmithCanonicalBit (smithCanonicalBit)
 open HeckeColengthSmithElimination (smithElimination smithStateField smithState smith_state_field_at)
@@ -45,40 +41,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 900000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem empty_residue_det (P C A : PTm k)
-    (positive : Γ ⊢[PRAAx] le one (modulus P)) (cert : Γ ⊢[PRAAx] unitBit P C (unitWord P) ≐ one) :
-    Γ ⊢[PRAAx] residueDeterminant (modulus P) (productTable P C) (width P) (unitVector P) A zero ≐ unitVector P := by
-  refine packed_vectors_eq_of_entries (width P) _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let A' := Syn.shift A
-  let Q := modulus P'
-  let d := width P'
-  let T := productTable P' C'
-  let U := unitVector P'
-  let l : PTm (k+1) := var 0
-  let Δ := lt l (Syn.shift (width P)) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt l d := by
-    simpa only [Δ, P', d, width, Syn.shift, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift (width P)))
-  have hQ : Δ ⊢[PRAAx] le one Q := by
-    simpa only [P', Q, modulus, Syn.shift, subst_fstT] using (Order.shift_one_le positive).wk
-  have cert' : Δ ⊢[PRAAx] unitBit P' C' (unitWord P') ≐ one := by
-    simpa only [P', C', Fm.shift, Fm.subst_eq, Syn.shift, subst_unitBit, unitWord, subst_sndT,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using cert.shift.wk
-  have same : Δ ⊢[PRAAx] equalResidueMatrices Q d zero A' (residueIdentity P' zero) := by
-    refine .allI (.impI ?_)
-    let i : PTm (k+2) := var 0
-    let Λ := lt i (Syn.shift zero) :: Δ.map Fm.shift
-    have empty : Λ ⊢[PRAAx] lt i zero := by
-      simpa only [Λ, Syn.shift, ConciseIPRA.PTm.subst_zero] using
-        (Prf.hyp0 : Λ ⊢[PRAAx] lt i (Syn.shift zero))
-    exact .botE _ (lt_irrefl i _ (lt_of_lt_of_le empty (zero_le i)))
-  have read := residue_determinant_matrix_congr_at Q T d U A' (residueIdentity P' zero) zero l hQ live same
-  simpa only [Δ, P', C', A', Q, d, T, U, l, Syn.shift, subst_entry, subst_residueDeterminant, subst_productTable,
-    width, modulus, unitVector, unitWord, residueWordVector, subst_digitRows, subst_fstT, subst_sndT,
-    ConciseIPRA.PTm.subst_zero] using read.eqTrans (residue_identity_det_at P' C' zero l hQ cert' live)
 
 /-- The final signed pivot vector equals the determinant of the
 original supplied matrix at every address of its actual residue basis. -/

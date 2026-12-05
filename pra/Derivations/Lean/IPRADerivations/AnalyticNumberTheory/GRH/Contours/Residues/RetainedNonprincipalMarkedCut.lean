@@ -244,33 +244,21 @@ open GaussianTaylorSplitCore (returned_status returned_roots_canonical)
 open GaussianRationalSyntheticDivision (canonical_coefficient_at)
 open QuadraticTaylorSplit (horizon splitStage)
 
-/-- At the literal nonprincipal report marks the accepted original bit
-gives the cutoff once the local Horner transport has been paid. -/
-theorem marked_cut_of_certificate_and_transport (n₀ y q ordinal : PTm n)
+/-- Derive the real cutoff from an explicit marked strict-interior geometry
+certificate and a local Horner transport callback at the active floor vertex. -/
+theorem marked_cut_of_geometry (n₀ y q ordinal S X U : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
     (hcert : let A := entry (block q) ordinal
       Γ ⊢[PRAAx] nonprincipalAt (sndT A) q (fstT A) n₀ y ≐ one) :
-    let h := reportHT y
     let J := reportJT q y
     let L := reportLT n₀
     let k := reportSplitStage q J L
     let R := nonprincipalRoots q ordinal J k
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let X := leftNumerator N M a
-    let U := heightNumerator J N M b
     let s (x : PTm n) := Syn.shift x
     let i : PTm (n+1) := var 0
     let r := entry (s R) i
     let hit := crossingBit (s J) (s S) (s X) (s U) r ≐ one
     let A := entry (block (s q)) (s ordinal)
-    let P := source (sndT A) (s q) (fstT A) (s J) (succ (s k))
     let H := s J+num 8
     let D := resolutionT (s q) (s L) H
     let V := denominatorT (s q) (s L) H D
@@ -278,13 +266,26 @@ theorem marked_cut_of_certificate_and_transport (n₀ y q ordinal : PTm n)
     let row := quo (V*rightVertexRow H r) (rawDen r)
     let w := centeredVertex (s J) V H col row
     let bad := lt ((num 8*s L+one)*rawDen r) ((num 16*s L)*rootAbscissa (s J) r)
-    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ hit ⟶ bad ⟶
-      distanceBounded (evaluate P w) (evaluate P r) one (two*D))) →
+    let Θ := bad :: hit :: lt i (length (s R)) :: Γ.map Fm.shift
+    (Γ ⊢[PRAAx] le one S ⋏ le S (num 4*X) ⋏ le U (S*succ J) ⋏
+      .all (lt i (length (s R)) ⟶ (hit ⟶ strictInterior (s J) (s S) (s X) (s U) r))) →
+    ((Θ ⊢[PRAAx] le one (s q)) →
+     (Θ ⊢[PRAAx] lt (s ordinal) (count (s q))) →
+     (Θ ⊢[PRAAx] le one (s L)) →
+     (Θ ⊢[PRAAx] le one (s S)) →
+     (Θ ⊢[PRAAx] le (s S) (num 4*s X)) →
+     (Θ ⊢[PRAAx] le (s U) (s S*succ (s J))) →
+     (Θ ⊢[PRAAx] canonical r) →
+     (Θ ⊢[PRAAx] hit) →
+     (Θ ⊢[PRAAx] strictInterior (s J) (s S) (s X) (s U) r) →
+     (Θ ⊢[PRAAx] bad) →
+     (Θ ⊢[PRAAx] distanceBounded (evaluate (source (sndT A) (s q) (fstT A) (s J)
+        (succ (reportSplitStage (s q) (s J) (s L)))) w)
+        (evaluate (source (sndT A) (s q) (fstT A) (s J)
+          (succ (reportSplitStage (s q) (s J) (s L)))) r) one (two*D))) →
     (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ hit ⟶ realCut (s J) (s L) r)) := by
-  intro h J L k R N M lo hi a b S X U s i r hit A P H D V col row w bad transport
+  intro J L k R s i r hit A H D V col row w bad Θ geom transportAt
   have hL : Γ ⊢[PRAAx] le one L := strictBinaryLength_positive (two*n₀)
-  have hk := report_split_stage_paid q J L hq hL
-  have geom := marked_geometry q ordinal J k y h hq ho hk
   refine .allI (.impI (.impI ?_))
   let Live := lt i (length (s R))
   let Δ := hit :: Live :: Γ.map Fm.shift
@@ -323,22 +324,66 @@ theorem marked_cut_of_certificate_and_transport (n₀ y q ordinal : PTm n)
     rw [atR]
     exact canonical_coefficient_at R' i hc' live'
   refine (lt_or_le ((num 8*s L+one)*rawDen r) ((num 16*s L)*rootAbscissa (s J) r)).orE (.botE _ ?_) Prf.hyp0
-  let Θ := bad :: Δ
-  have failed : Θ ⊢[PRAAx] bad := Prf.hyp0
+  have failed : bad :: Δ ⊢[PRAAx] bad := Prf.hyp0
   have grid := active_floor_vertex q' o' J' L' (s S) (s X) (s U) r
     hq'.wk ho'.wk hL'.wk hS'.wk hX'.wk hU'.wk hc.wk cross.wk strict.wk failed
   let A₀ := entry (block q) ordinal
   have vtx := active_vertex_lower (fun t : Fin n => var t.succ) (sndT A₀) q (fstT A₀) n₀ y col row hcert
-  have hv : Θ ⊢[PRAAx] lower (evaluate (source (sndT A) q' (fstT A) J' (prescribedStage q' J' L')) w) one D := by
+  have hv : bad :: Δ ⊢[PRAAx] lower (evaluate (source (sndT A) q' (fstT A) J' (prescribedStage q' J' L')) w) one D := by
     have raw := ((vtx.wk.wk.wk.impE grid.andE₂.andE₁).impE grid.andE₂.andE₂.andE₁).impE grid.andE₁
     have ctx : (fun f : Fm PTm n => f.subst (fun t => var t.succ)) = Fm.shift := by
       funext f
       rfl
-    simpa only [ctx,Θ,Δ,A,A₀,w,V,D,H,q',J',L',J,L,prescribedStage,Syn.shift,s,subst_sndT,subst_fstT,subst_entry,subst_block] using raw
-  have htransport := ((transport.allOpen.wk.wk.wk.impE live.wk).impE cross.wk).impE failed
-  have loc : Θ ⊢[PRAAx] bounded (entry R' i) (succ (anchor J')) one := atR ▸ grid.andE₂.andE₂.andE₂.andE₁
-  have near : Θ ⊢[PRAAx] distanceBounded (evaluate C w) (evaluate C (entry R' i)) one (two*D) := by
-    simpa only [P,C,shK,atR,q',J'] using htransport
+    simpa only [ctx,Δ,A,A₀,w,V,D,H,q',J',L',J,L,prescribedStage,Syn.shift,s,subst_sndT,subst_fstT,subst_entry,subst_block] using raw
+  have htransport := transportAt hq'.wk ho'.wk hL'.wk hS'.wk hX'.wk hU'.wk hc.wk cross.wk strict.wk failed
+  have loc : bad :: Δ ⊢[PRAAx] bounded (entry R' i) (succ (anchor J')) one := atR ▸ grid.andE₂.andE₂.andE₂.andE₁
+  have near : bad :: Δ ⊢[PRAAx] distanceBounded (evaluate C w) (evaluate C (entry R' i)) one (two*D) :=
+    atR ▸ htransport
   exact certified_vertex_excludes_nearby_root q' o' J' L' w i hq'.wk ho'.wk hk'.wk live'.wk loc hv near
+
+/-- At the literal nonprincipal report marks the accepted original bit
+gives the cutoff once the local Horner transport has been paid. -/
+theorem marked_cut_of_certificate_and_transport (n₀ y q ordinal : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hcert : let A := entry (block q) ordinal
+      Γ ⊢[PRAAx] nonprincipalAt (sndT A) q (fstT A) n₀ y ≐ one) :
+    let h := reportHT y
+    let J := reportJT q y
+    let L := reportLT n₀
+    let k := reportSplitStage q J L
+    let R := nonprincipalRoots q ordinal J k
+    let N := reportLeftDivisions R J y h
+    let M := reportHeightDivisions R
+    let lo := computedBinTable J R false
+    let hi := computedBinTable J R true
+    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
+      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
+    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
+    let S := meshDenominator N M
+    let X := leftNumerator N M a
+    let U := heightNumerator J N M b
+    let s (x : PTm n) := Syn.shift x
+    let i : PTm (n+1) := var 0
+    let r := entry (s R) i
+    let hit := crossingBit (s J) (s S) (s X) (s U) r ≐ one
+    let A := entry (block (s q)) (s ordinal)
+    let P := source (sndT A) (s q) (fstT A) (s J) (succ (s k))
+    let H := s J+num 8
+    let D := resolutionT (s q) (s L) H
+    let V := denominatorT (s q) (s L) H D
+    let col := quo (V*rootAbscissa (s J) r) (rawDen r)
+    let row := quo (V*rightVertexRow H r) (rawDen r)
+    let w := centeredVertex (s J) V H col row
+    let bad := lt ((num 8*s L+one)*rawDen r) ((num 16*s L)*rootAbscissa (s J) r)
+    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ hit ⟶ bad ⟶
+      distanceBounded (evaluate P w) (evaluate P r) one (two*D))) →
+    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ hit ⟶ realCut (s J) (s L) r)) := by
+  intro h J L k R N M lo hi a b S X U s i r hit A P H D V col row w bad transport
+  have geom := marked_geometry q ordinal J k y h hq ho
+    (report_split_stage_paid q J L hq (strictBinaryLength_positive (two*n₀)))
+  refine marked_cut_of_geometry n₀ y q ordinal S X U hq ho hcert geom fun _ _ _ _ _ _ _ cross _ failed => ?_
+  have shK : s k = reportSplitStage (s q) (s J) (s L) := by
+    simp only [s,Syn.shift,k,PrincipalRightLiteralEulerWindow.subst_reportSplitStage]
+  simpa only [P,shK] using ((transport.allOpen.wk.wk.wk.impE Prf.hyp1.wk).impE cross).impE failed
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalMarkedCut

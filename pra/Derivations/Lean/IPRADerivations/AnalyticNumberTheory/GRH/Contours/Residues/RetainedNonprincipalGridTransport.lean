@@ -227,20 +227,17 @@ open NonprincipalReportGridAcceptance (nonprincipalAt)
 open OneSidedReportScaleTerms (reportHT reportJT reportLT)
 open RetainedCrossedRootBin (realCut)
 open RetainedHorizontalMarkSearch (findMark)
-open RetainedHorizontalSelectedDiskScorerCap (nonprincipalRoots subst_nonprincipalRoots)
+open RetainedHorizontalSelectedDiskScorerCap (nonprincipalRoots)
 open RetainedLeftBinMask (mask)
 open RetainedLeftCommonCharge (chargeBody chargeDenominator)
 open RetainedLeftExteriorFold850 (computedBinTable)
 open RetainedLeftWeightedScore (reportBudget reportScoreBody reportScoreData)
-open RetainedNonprincipalMarkedCut (marked_cut_of_certificate_and_transport)
+open RetainedNonprincipalMarkedCut (marked_cut_of_geometry)
 open RetainedNonprincipalMarkedGeometry (marked_geometry)
 open RetainedRadiusMark (radiusMark)
 open RetainedRectangleRootSelection (heightNumerator leftNumerator meshDenominator)
 open RetainedSelectedMeshSchedule (reportHeightDivisions reportLeftDivisions)
 open QuarticTaylorBudgets (strictBinaryLength_positive)
-open GaussianTaylorSplitCore (returned_roots_canonical)
-open GaussianRationalSyntheticDivision (canonical_coefficient_at)
-open GeneratedExponentTables (subst_count)
 
 set_option maxHeartbeats 1400000 in
 /-- The original nonprincipal grid bit supplies the real cutoff of every
@@ -270,61 +267,10 @@ theorem marked_cut_of_certificate (n₀ y q ordinal : PTm n)
     let hit := crossingBit (s J) (s S) (s X) (s U) r ≐ one
     Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ hit ⟶ realCut (s J) (s L) r) := by
   intro h J L k R N M lo hi a b S X U s i r hit
-  let A := entry (block (s q)) (s ordinal)
-  let P := source (sndT A) (s q) (fstT A) (s J) (succ (s k))
-  let H := s J+num 8
-  let D := resolutionT (s q) (s L) H
-  let V := denominatorT (s q) (s L) H D
-  let col := quo (V*rootAbscissa (s J) r) (rawDen r)
-  let row := quo (V*rightVertexRow H r) (rawDen r)
-  let w := centeredVertex (s J) V H col row
-  let bad := lt ((num 8*s L+one)*rawDen r) ((num 16*s L)*rootAbscissa (s J) r)
-  have hL : Γ ⊢[PRAAx] le one L := strictBinaryLength_positive (two*n₀)
-  have hk := report_split_stage_paid q J L hq hL
-  have geom := marked_geometry q ordinal J k y h hq ho hk
-  have transport : Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ hit ⟶ bad ⟶
-      distanceBounded (evaluate P w) (evaluate P r) one (two*D)) := by
-    refine .allI (.impI (.impI (.impI ?_)))
-    let Live := lt i (length (s R))
-    let Δ := bad :: hit :: Live :: Γ.map Fm.shift
-    have live : Δ ⊢[PRAAx] Live := Prf.hyp1.wk
-    have cross : Δ ⊢[PRAAx] hit := Prf.hyp1
-    let q' := s q
-    let o' := s ordinal
-    let J' := s J
-    let L' := s L
-    let k' := reportSplitStage q' J' L'
-    let R' := nonprincipalRoots q' o' J' k'
-    have shK : s k = k' := by
-      simp only [s,Syn.shift,k,k',q',J',L',PrincipalRightLiteralEulerWindow.subst_reportSplitStage]
-    have shR : s R = R' := by
-      simp only [s,Syn.shift,R,subst_nonprincipalRoots,R',q',o',J',← shK]
-    have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk.wk.wk
-    have ho' : Δ ⊢[PRAAx] lt o' (count q') := by
-      simpa only [q',o',s,Syn.shift,Fm.shift,subst_lt,subst_count] using ho.shift.wk.wk.wk
-    have hL' : Δ ⊢[PRAAx] le one L' := (Order.shift_one_le hL).wk.wk.wk
-    have hk' := report_split_stage_paid q' J' L' hq' hL'
-    have hS' : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le geom.andE₁).wk.wk.wk
-    have hX' : Δ ⊢[PRAAx] le (s S) (num 4*s X) := by
-      simpa only [s,Syn.shift,Fm.shift,subst_le,PTm.subst_mul,PTm.subst_num] using geom.andE₂.andE₁.shift.wk.wk.wk
-    have hU' : Δ ⊢[PRAAx] le (s U) (s S*succ J') := by
-      simpa only [J',s,Syn.shift,Fm.shift,subst_le,PTm.subst_mul,PTm.subst_succ]
-        using geom.andE₂.andE₂.andE₁.shift.wk.wk.wk
-    have strict : Δ ⊢[PRAAx] strictInterior J' (s S) (s X) (s U) r :=
-      (geom.andE₂.andE₂.andE₂.allOpen.wk.wk.wk.impE live).impE cross
-    have live' : Δ ⊢[PRAAx] lt i (length R') := shR ▸ live
-    let C := source (sndT A) q' (fstT A) J' (succ k')
-    let B := horizon q' J' (succ k')
-    let T := splitStage q' J' k'
-    have hc' := returned_roots_canonical C B T
-      ((returned_status C B T).eqSymm.eqTrans (split_success q' o' J' k' hq' ho' hk'))
-    have hc : Δ ⊢[PRAAx] canonical r := by
-      change Δ ⊢[PRAAx] canonical (entry (s R) i)
-      rw [shR]
-      exact canonical_coefficient_at R' i hc' live'
-    have near := scheduled_floor_transport q' o' J' L' (s S) (s X) (s U) r hq' ho' hL' hS' hX' hU' hc cross strict
-      (Prf.hyp0 : Δ ⊢[PRAAx] bad)
-    simpa only [P,shK,q',J'] using near
-  exact marked_cut_of_certificate_and_transport n₀ y q ordinal hq ho hcert transport
+  have geom := marked_geometry q ordinal J k y h hq ho
+    (report_split_stage_paid q J L hq (strictBinaryLength_positive (two*n₀)))
+  exact marked_cut_of_geometry n₀ y q ordinal S X U hq ho hcert geom fun hq' ho' hL' hS' hX' hU' hc cross strict failed =>
+    scheduled_floor_transport (s q) (s ordinal) (s J) (s L) (s S) (s X) (s U) r
+      hq' ho' hL' hS' hX' hU' hc cross strict failed
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalGridTransport

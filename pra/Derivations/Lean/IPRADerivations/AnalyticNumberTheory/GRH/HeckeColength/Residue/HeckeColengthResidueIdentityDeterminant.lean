@@ -14,28 +14,29 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianScalarIdentityDeterminant
   (identityRank subst_identityRank identity_rank_word identity_digit)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
 open HeckeColengthPackedMinor (modulus width unitWord)
-open HeckeColengthPackedProducts (productTable)
+open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthPivotMatrix (pivotMatrix subst_pivotMatrix pivot_other_column_at unitVector)
 open HeckeColengthPivotPermutationProduct (pivot_determinant_identity_at)
 open HeckeColengthPivotUnitReading (unit_product)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
 open HeckeColengthResidueAlgebra (productVector subst_productVector productFold subst_productFold
-  product_fold_zero product_fold_succ product_fold_congr_bounded)
-open HeckeColengthResidueDeterminant (residueDeterminant factorBody factorData subst_factorData factor_body_at productTerm)
+  product_fold_zero product_fold_succ product_fold_congr_bounded packed_vectors_eq_of_entries)
+open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant factorBody factorData subst_factorData
+  factor_body_at productTerm)
 open HeckeColengthResidueDeterminantCongruence (residue_determinant_matrix_congr_at)
 open HeckeColengthResidueMatrixCongruence (equalResidueMatrices)
 open HeckeColengthResidueMatrixIdentity (residueIdentity subst_residueIdentity residue_identity_cell_at)
 open HeckeColengthResidueMatrixRelation (shiftThree matrixEntryContext matrix_entry_row_bound matrix_entry_column_bound
   equal_residue_matrices_intro)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
-open HeckeColengthResidueUnitSearch (unitBit)
+open HeckeColengthResidueUnitSearch (unitBit subst_unitBit)
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
 open TerminalRowMultiplicity (subst_digitRows)
 
@@ -133,6 +134,41 @@ theorem residue_identity_det_at (P C m l : PTm k)
   have reduced := (rem_eq_of_eq_rem (Common.pos_of_one_le hq) digit).eqTrans digit.eqSymm
   exact read.eqTrans ((pivot_determinant_identity_at P C zero zero m m l hl).eqTrans
     ((congrAp2 remF (entry_congr product (.eqRefl l)) (.eqRefl (modulus P))).eqTrans reduced))
+
+/-- Any zero-width packed residue matrix has determinant equal to the certified unit vector. -/
+theorem empty_residue_det (P C A : PTm k)
+    (positive : Γ ⊢[PRAAx] le one (modulus P)) (cert : Γ ⊢[PRAAx] unitBit P C (unitWord P) ≐ one) :
+    Γ ⊢[PRAAx] residueDeterminant (modulus P) (productTable P C) (width P) (unitVector P) A zero ≐ unitVector P := by
+  refine packed_vectors_eq_of_entries (width P) _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
+  let P' := Syn.shift P
+  let C' := Syn.shift C
+  let A' := Syn.shift A
+  let Q := modulus P'
+  let d := width P'
+  let T := productTable P' C'
+  let U := unitVector P'
+  let l : PTm (k+1) := var 0
+  let Δ := lt l (Syn.shift (width P)) :: Γ.map Fm.shift
+  have live : Δ ⊢[PRAAx] lt l d := by
+    simpa only [Δ, P', d, width, Syn.shift, subst_fstT, subst_sndT] using
+      (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift (width P)))
+  have hQ : Δ ⊢[PRAAx] le one Q := by
+    simpa only [P', Q, modulus, Syn.shift, subst_fstT] using (Order.shift_one_le positive).wk
+  have cert' : Δ ⊢[PRAAx] unitBit P' C' (unitWord P') ≐ one := by
+    simpa only [P', C', Fm.shift, Fm.subst_eq, Syn.shift, subst_unitBit, unitWord, subst_sndT,
+      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using cert.shift.wk
+  have same : Δ ⊢[PRAAx] equalResidueMatrices Q d zero A' (residueIdentity P' zero) := by
+    refine .allI (.impI ?_)
+    let i : PTm (k+2) := var 0
+    let Λ := lt i (Syn.shift zero) :: Δ.map Fm.shift
+    have empty : Λ ⊢[PRAAx] lt i zero := by
+      simpa only [Λ, Syn.shift, ConciseIPRA.PTm.subst_zero] using
+        (Prf.hyp0 : Λ ⊢[PRAAx] lt i (Syn.shift zero))
+    exact .botE _ (lt_irrefl i _ (lt_of_lt_of_le empty (zero_le i)))
+  have read := residue_determinant_matrix_congr_at Q T d U A' (residueIdentity P' zero) zero l hQ live same
+  simpa only [Δ, P', C', A', Q, d, T, U, l, Syn.shift, subst_entry, subst_residueDeterminant, subst_productTable,
+    width, modulus, unitVector, unitWord, residueWordVector, subst_digitRows, subst_fstT, subst_sndT,
+    ConciseIPRA.PTm.subst_zero] using read.eqTrans (residue_identity_det_at P' C' zero l hQ cert' live)
 
 /-- The generated monic packet supplies the left identity certificate. -/
 theorem monic_residue_identity_det_at (q D F S m l : PTm k)

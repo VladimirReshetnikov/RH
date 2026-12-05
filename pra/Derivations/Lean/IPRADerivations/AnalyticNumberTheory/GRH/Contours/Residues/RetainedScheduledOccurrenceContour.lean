@@ -20,6 +20,7 @@ open GaussianRationalLinearProduct (qadd_zero_right)
 open GaussianRationalSyntheticDivision (qmul_zero_left)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalL1 (rawDen)
+open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open RetainedContourOccurrenceReserve (reserve entry_paid)
 open RetainedInteriorRegularTolerance (regularPrecision original_interior_regular_tolerance_of_local_clearance)
 open RetainedWeightedColumnTolerance (precision)
@@ -61,6 +62,34 @@ def sampleClock (C p B H J y h V R S : PTm n) : PTm n :=
 theorem scale_factor_positive (C p B H J y h V R : PTm n) :
     Γ ⊢[PRAAx] le one (scaleFactor C p B H J y h V R) :=
   positive_product _ _ (refinement_positive _ _ _ _ _ _) (common_denominator_positive R)
+
+/-- Any cost bounded by the tolerance denominator has binary length at most `kernelPrecision`. -/
+theorem binary_length_le_kernel_precision (C y h W H V c : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hW : Γ ⊢[PRAAx] le one W) (hc : Γ ⊢[PRAAx] le c V) :
+    Γ ⊢[PRAAx] le (binaryLength c) (kernelPrecision C y h W H V) := by
+  have Bpos : Γ ⊢[PRAAx] le one (RetainedRightContourKernelError.phaseBudget y h) :=
+    le_trans (pw_one_le (le_trans hy (le_add_right y h)) (num 3)) (le_add_right _ _)
+  have hcost : Γ ⊢[PRAAx] le one (RetainedInteriorRegularRows.cost y h W) :=
+    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 165)) hW) Bpos
+  have h2V : Γ ⊢[PRAAx] le V (two*V) :=
+    le_congr (one_mul V) (.eqRefl _) (mul_le_mul_right V Common.one_le_two)
+  have lhs : Γ ⊢[PRAAx] le one ((num 4*(H+one))*RetainedInteriorRegularRows.cost y h W) :=
+    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 3))
+      (le_trans (le_refl one) (le_add_left one H))) hcost
+  let M := (num 4*(H+one))*RetainedInteriorRegularRows.cost y h W*(two*V)
+  have enough : Γ ⊢[PRAAx] le c M :=
+    le_trans hc (le_trans h2V (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (two*V) lhs)))
+  have fits : Γ ⊢[PRAAx] le (binaryLength c) (binaryLength M) := by
+    refine .orE (lt_or_le (binaryLength M) (binaryLength c)) ?_ Prf.hyp0
+    exact .botE _ ((binary_length_minimal c (binaryLength M) Prf.hyp0).impE
+      (le_trans enough.wk (binary_length_correct (Γ := Γ) M).andE₁.wk))
+  exact le_trans fits (le_add_right _ _)
+
+/-- The scheduled sample clock always pays its underlying kernel precision. -/
+theorem kernel_precision_le_sample_clock (C y h E H V B J R S : PTm n) :
+    let p := kernelPrecision C y h E H V
+    Γ ⊢[PRAAx] le p (sampleClock C p B H J y h V R S) :=
+  le_trans (show Γ ⊢[PRAAx] le _ (requiredClock _ B (H+two) _) from le_add_right _ _) (le_add_right _ _)
 
 /-- The original weighted column agrees with its masked residue times the
 Machin full turn at any paid mesh, row-weight clock, and turn precision. -/

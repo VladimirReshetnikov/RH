@@ -23,10 +23,9 @@ open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminan
 open HeckeColengthResidueDeterminantCongruence (residue_determinant_matrix_congr_at)
 open HeckeColengthResidueDiagonalInverse
   (residueDiagonalInverse subst_residueDiagonalInverse residue_diagonal_inverse_zero residue_diagonal_inverse_succ)
-open HeckeColengthResidueIdentityDeterminant (residue_identity_det_at)
+open HeckeColengthResidueIdentityDeterminant (empty_residue_det)
 open HeckeColengthResidueInverseSearch (residueInverse)
 open HeckeColengthResidueMatrixCongruence (equalResidueMatrices)
-open HeckeColengthResidueMatrixIdentity (residueIdentity)
 open HeckeColengthResidueMatrixRelation (shiftThree matrixEntryContext matrix_entry_row_bound matrix_entry_column_bound
   equal_residue_matrices_intro)
 open HeckeColengthResiduePivotLaplace (clearedOutsidePivot)
@@ -34,7 +33,6 @@ open HeckeColengthResidueProductUnits (monic_residue_unit_square monic_residue_i
 open HeckeColengthResidueSuffix (residueSquareSuffix subst_residueSquareSuffix residue_square_suffix_at)
 open HeckeColengthResidueSuffixDeterminant (monic_residue_suffix_determinant_step)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
-open HeckeColengthResidueUnitSearch (unitBit subst_unitBit)
 open HeckeColengthSelectedDeterminant (residueWordVector)
 open TerminalRowMultiplicity (subst_digitRows)
 
@@ -50,40 +48,6 @@ abbrev residueSuffixDeterminant (P C A o s : PTm k) : PTm k :=
 ipra_subst residueSuffixDeterminant [subst_residueDeterminant, subst_productTable, subst_residueSquareSuffix,
   modulus, width, unitVector, unitWord, residueWordVector, subst_digitRows, subst_fstT, subst_sndT]
 
-private theorem empty_det (P C A : PTm k)
-    (positive : Γ ⊢[PRAAx] le one (modulus P)) (cert : Γ ⊢[PRAAx] unitBit P C (unitWord P) ≐ one) :
-    Γ ⊢[PRAAx] residueDeterminant (modulus P) (productTable P C) (width P) (unitVector P) A zero ≐ unitVector P := by
-  refine packed_vectors_eq_of_entries (width P) _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let A' := Syn.shift A
-  let Q := modulus P'
-  let d := width P'
-  let T := productTable P' C'
-  let U := unitVector P'
-  let l : PTm (k+1) := var 0
-  let Δ := lt l (Syn.shift (width P)) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt l d := by
-    simpa only [Δ, P', d, width, Syn.shift, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift (width P)))
-  have hQ : Δ ⊢[PRAAx] le one Q := by
-    simpa only [P', Q, modulus, Syn.shift, subst_fstT] using (Order.shift_one_le positive).wk
-  have cert' : Δ ⊢[PRAAx] unitBit P' C' (unitWord P') ≐ one := by
-    simpa only [P', C', Fm.shift, Fm.subst_eq, Syn.shift, subst_unitBit, unitWord, subst_sndT,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using cert.shift.wk
-  have same : Δ ⊢[PRAAx] equalResidueMatrices Q d zero A' (residueIdentity P' zero) := by
-    refine .allI (.impI ?_)
-    let i : PTm (k+2) := var 0
-    let Λ := lt i (Syn.shift zero) :: Δ.map Fm.shift
-    have empty : Λ ⊢[PRAAx] lt i zero := by
-      simpa only [Λ, Syn.shift, ConciseIPRA.PTm.subst_zero] using
-        (Prf.hyp0 : Λ ⊢[PRAAx] lt i (Syn.shift zero))
-    exact .botE _ (lt_irrefl i _ (lt_of_lt_of_le empty (zero_le i)))
-  have read := residue_determinant_matrix_congr_at Q T d U A' (residueIdentity P' zero) zero l hQ live same
-  simpa only [Δ, P', C', A', Q, d, T, U, l, Syn.shift, subst_entry, subst_residueDeterminant, subst_productTable,
-    width, modulus, unitVector, unitWord, residueWordVector, subst_digitRows, subst_fstT, subst_sndT,
-    ConciseIPRA.PTm.subst_zero] using read.eqTrans (residue_identity_det_at P' C' zero l hQ cert' live)
-
 /-- At the empty suffix both inverse and determinant are the literal
 unit of the same monic residue packet. -/
 theorem monic_residue_suffix_inverse_zero (q D F S A n : PTm k)
@@ -96,7 +60,7 @@ theorem monic_residue_suffix_inverse_zero (q D F S A n : PTm k)
   intro C P mul
   have cert := raw_packet_tensor_unit_certified q D C S (monic_tensor_unit_search_succeeds q D F hq hD hF)
   have pos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
-  have det := empty_det P C (residueSquareSuffix A (monus n zero) zero) pos cert
+  have det := empty_residue_det P C (residueSquareSuffix A (monus n zero) zero) pos cert
   have inv := residue_diagonal_inverse_zero (Γ := Γ) P C A n
   refine (?_ : Γ ⊢[PRAAx] mul (residueSuffixDeterminant P C A (monus n zero) zero)
       (residueDiagonalInverse P C A n zero) ≐ mul (unitVector P) (unitVector P)).eqTrans

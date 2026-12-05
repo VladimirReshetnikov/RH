@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalL1 (rawDen)
-open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
+open GaussianRootSchedule (binaryLength)
 open OneSidedReportScaleTerms (reportHT reportJT reportLT)
 open PrincipalPoleContourGuards (pole)
 open PrincipalScheduledRootResidual (crossed_clearance)
@@ -32,9 +32,6 @@ open RetainedHorizontalMarkedResidual (height_mesh_positive left_mesh_positive m
 open RetainedHorizontalMarkSearch (findMark)
 open RetainedInteriorCommonMesh (commonDenominator)
 open RetainedInteriorRootSquare (strictInterior realPositive realNegative)
-open RetainedInteriorRegularRows (cost)
-open RetainedInteriorRegularTolerance (regularPrecision)
-open RetainedKernelNumeratorPolynomial (requiredClock)
 open RetainedLeftBinMask (mask)
 open RetainedLeftCommonCharge (chargeBody chargeDenominator)
 open RetainedLeftExteriorFold850 (computedBinTable)
@@ -45,8 +42,8 @@ open RetainedRadiusMark (radiusMark)
 open RetainedRectangleResidueSampling (residueFold)
 open RetainedRectangleRootSelection (crossingBit heightNumerator leftNumerator meshDenominator)
 open RetainedReportHarmonicBudget (principal_residue_at_report_clock)
-open RetainedRightContourKernelError (phaseBudget)
-open RetainedScheduledOccurrenceContour (kernelPrecision sampleClock sampleClockAt scaleFactor)
+open RetainedScheduledOccurrenceContour (kernelPrecision sampleClock
+  binary_length_le_kernel_precision kernel_precision_le_sample_clock)
 open RetainedSelectedMeshSchedule (reportHeightDivisions reportLeftDivisions safetyDenominator)
 open RetainedSelectedSignedRectangleClock (selected_height_interval)
 open RetainedSignedRectangleClock (selected_left_at_least_quarter)
@@ -159,48 +156,6 @@ theorem residue_report_denominator_ge (D n₀ y q : PTm n) :
     Γ ⊢[PRAAx] le D (residueReportDenominator D n₀ y q) :=
   le_trans (le_add_right _ _) (le_succ_self _)
 
-private theorem cross_rounding_clock_paid (R q J y h H D S U : PTm n)
-    (hy : Γ ⊢[PRAAx] le one y)
-    (hD : Γ ⊢[PRAAx] le (roundingCostAt (num 8) q J y h h R) D) :
-    let P := appendPoint R (pole J)
-    let C := capOfRoots y h J S U P
-    let V := succ ((length P+two)*two*D)
-    let W := safetyDenominator R+commonDenominator P
-    let p := kernelPrecision C y h W H V
-    Γ ⊢[PRAAx] le (paidPrecisionAt (num 8) zero q J y h h R)
-      (sampleClock C p (binaryLength (y+h)) H J y h V P S) := by
-  intro P C V W p
-  let B := binaryLength (y+h)
-  let T := scaleFactor C p B H J y h V P*S
-  let costAt := roundingCostAt (num 8) q J y h h R
-  have hW : Γ ⊢[PRAAx] le one W := le_trans (safety_positive R) (le_add_right _ _)
-  have Bpos : Γ ⊢[PRAAx] le one (phaseBudget y h) :=
-    le_trans (BlockChain.one_le_pw' (le_trans hy (le_add_right y h)) (num 3)) (le_add_right _ _)
-  have hcost : Γ ⊢[PRAAx] le one (cost y h W) :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 165)) hW) Bpos
-  have hV : Γ ⊢[PRAAx] le D V :=
-    le_trans (le_congr (one_mul D) (.eqRefl _) (mul_le_mul_right D
-      (positive_product _ _ (le_trans Common.one_le_two (le_add_left _ _)) Common.one_le_two))) (le_succ_self _)
-  have h2V : Γ ⊢[PRAAx] le V (two*V) :=
-    le_congr (one_mul V) (.eqRefl _) (mul_le_mul_right V Common.one_le_two)
-  have lhs : Γ ⊢[PRAAx] le one ((num 4*(H+one))*cost y h W) :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 3))
-      (le_trans (le_refl one) (le_add_left one H))) hcost
-  let M := (num 4*(H+one))*cost y h W*(two*V)
-  have enough : Γ ⊢[PRAAx] le costAt M :=
-    le_trans hD (le_trans hV (le_trans h2V
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (two*V) lhs))))
-  have fits : Γ ⊢[PRAAx] le (binaryLength costAt) (binaryLength M) := by
-    refine .orE (lt_or_le (binaryLength M) (binaryLength costAt)) ?_ Prf.hyp0
-    exact .botE _ ((binary_length_minimal costAt (binaryLength M) Prf.hyp0).impE
-      (le_trans enough.wk (binary_length_correct (Γ := Γ) M).andE₁.wk))
-  have regular : Γ ⊢[PRAAx] le (binaryLength M) p := le_add_right _ _
-  have required : Γ ⊢[PRAAx] le p (requiredClock p B (H+two) T) := le_add_right _ _
-  have sample : Γ ⊢[PRAAx] le (requiredClock p B (H+two) T) (sampleClock C p B H J y h V P S) :=
-    le_add_right _ _
-  exact le_congr (zero_add (binaryLength costAt)).eqSymm (.eqRefl _)
-    (le_trans fits (le_trans regular (le_trans required sample)))
-
 /-- The rounding paid by the original principal report still pays the residue
 when the joint contour and Perron schedule chooses a later row clock. -/
 theorem principal_marked_residue_at_later_clock (D n₀ y q H K : PTm n)
@@ -234,11 +189,19 @@ theorem principal_marked_residue_at_later_clock (D n₀ y q H K : PTm n)
     (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) z))) →
     (Γ ⊢[PRAAx] nativeRootNorm (residueFold K y h J S X U R) y T) := by
   intro h J T R N M lo hi a b S X U P C D' V p K₀ s i z hit hK cut
-  have enough : Γ ⊢[PRAAx] le (roundingCostAt (num 8) q J y h h R) D' :=
-    le_trans (le_add_left _ D) (le_succ_self _)
+  have hV : Γ ⊢[PRAAx] le D' V :=
+    le_trans (le_congr (one_mul D') (.eqRefl _) (mul_le_mul_right D'
+      (positive_product _ _ (le_trans Common.one_le_two (le_add_left _ _)) Common.one_le_two))) (le_succ_self _)
+  have enough : Γ ⊢[PRAAx] le (roundingCostAt (num 8) q J y h h R) V :=
+    le_trans (le_trans (le_add_left _ D) (le_succ_self _)) hV
   have hy₁ := le_trans (Common.one_le_succ (Γ := Γ) (num 99)) hy
-  exact principal_marked_residue_at_report_clock K zero n₀ y q hn hy hyn hq hqn cut
-    (le_trans (cross_rounding_clock_paid R q J y h H D' S U hy₁ enough) hK)
+  have paid : Γ ⊢[PRAAx] le (paidPrecisionAt (num 8) zero q J y h h R) K₀ :=
+    le_congr (zero_add _).eqSymm (.eqRefl _) (le_trans
+      (binary_length_le_kernel_precision C y h (safetyDenominator R+commonDenominator P) H V _ hy₁
+        (le_trans (safety_positive R) (le_add_right _ _)) enough)
+      (kernel_precision_le_sample_clock C y h (safetyDenominator R+commonDenominator P) H V
+        (binaryLength (y+h)) J P S))
+  exact principal_marked_residue_at_report_clock K zero n₀ y q hn hy hyn hq hqn cut (le_trans paid hK)
 
 /-- The scheduled principal right contour and the native residue bound can
 use the very same sample precision. The computed denominator pays the
