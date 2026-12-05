@@ -438,21 +438,12 @@ private theorem negative_row_error (data : Observation) (y : PTm n) (h : Γ ⊢[
   rw [amount,denom]
   exact distance_congr pos neg (mul_comm _ _) (.eqRefl _) delta
 
-private theorem packed_negative_distance (data : Observation) (y : PTm n)
-    (h : Γ ⊢[PRAAx] rowClocks data y) :
-    let t := fstT y
-    let j := crossing (packet data) y
-    let H := N data y
-    Γ ⊢[PRAAx] distanceBounded
-      (mask t j H (geometric data y)) (mask t j H (negativeGeometric data y))
-      (negativeAllowance data (sndT y)) (negativeDenominator data (sndT y)) := by
-  intro t j H
-  let A := negativeAllowance data (sndT y)
-  let D := negativeDenominator data (sndT y)
-  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_succ _
-  have dead {Δ} (hd : Δ ⊢[PRAAx] le one D)
-      (hs : Δ ⊢[PRAAx] mask t j H (geometric data y) ≐ qzero)
-      (hg : Δ ⊢[PRAAx] mask t j H (negativeGeometric data y) ≐ qzero) :=
+private theorem masked_positive_pair_distance (u v t j H A D : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D)
+    (live : Γ ⊢[PRAAx] le one t ⟶ lt j H ⟶ distanceBounded u v A D) :
+    Γ ⊢[PRAAx] distanceBounded (mask t j H u) (mask t j H v) A D := by
+  have dead {Δ} (hd : Δ ⊢[PRAAx] le one D) (hs : Δ ⊢[PRAAx] mask t j H u ≐ qzero)
+      (hg : Δ ⊢[PRAAx] mask t j H v ≐ qzero) :=
     distance_radius_mono_same hd (zero_le A)
       (distance_congr hs.eqSymm hg.eqSymm (.eqRefl _) (.eqRefl _) (distance_refl_zero qzero D hd))
   refine .orE (lt_or_le zero t) ?_ ?_
@@ -465,7 +456,7 @@ private theorem packed_negative_distance (data : Observation) (y : PTm n)
       have read (z : PTm n) : Ω ⊢[PRAAx] mask t j H z ≐ z :=
         (sel_one ht1.wk).eqTrans (sel_one (sg_lt hj))
       exact distance_congr (read _).eqSymm (read _).eqSymm (.eqRefl _) (.eqRefl _)
-        (negative_row_error data y h.wk.wk ht.wk hj)
+        (.impE (.impE live.wk.wk ht.wk) hj)
     · let Ω := le H j::Δ
       have hz : Ω ⊢[PRAAx] sg (monus H j) ≐ zero := sg_le Prf.hyp0
       exact dead hD.wk.wk ((sel_one ht1.wk).eqTrans (sel_zero hz))
@@ -473,6 +464,18 @@ private theorem packed_negative_distance (data : Observation) (y : PTm n)
   · let Δ := le t zero::Γ
     have hz : Δ ⊢[PRAAx] sg (monus t zero) ≐ zero := sg_le Prf.hyp0
     exact dead hD.wk (sel_zero hz) (sel_zero hz)
+
+private theorem packed_negative_distance (data : Observation) (y : PTm n)
+    (h : Γ ⊢[PRAAx] rowClocks data y) :
+    let t := fstT y
+    let j := crossing (packet data) y
+    let H := N data y
+    Γ ⊢[PRAAx] distanceBounded
+      (mask t j H (geometric data y)) (mask t j H (negativeGeometric data y))
+      (negativeAllowance data (sndT y)) (negativeDenominator data (sndT y)) := by
+  intro t j H
+  exact masked_positive_pair_distance _ _ t j H _ _ (Common.one_le_succ _)
+    (.impI (.impI (negative_row_error data y h.wk.wk Prf.hyp1 Prf.hyp0)))
 
 /-- The negative-versus-positive loss in the actual fold is
 the harmonic coefficient mass times e*(T+2)^k/(S+1). -/
@@ -538,5 +541,106 @@ theorem sampled_negative_fold_distance (data : Observation) (smoothing : Smoothi
   have rearrange : Γ ⊢[PRAAx] uniformAllowance data x*mass*Q+negativeAllowance data x*mass*D ≐
       mass*(uniformAllowance data x*Q+negativeAllowance data x*D) := by ipra_ring
   exact distance_congr (.eqRefl _) (.eqRefl _) rearrange (.eqRefl _) bound
+
+open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
+open PrimeRemainderNegativeEntry (negative_weight_sampled_error)
+open PrimeRemainderEntryFold (rowDistances weightedErrorBody weighted_sum_distance_at_radii)
+
+private def decayAllowance (data : Observation) (y : PTm n) : PTm n :=
+  let t := fstT y
+  let e := E data y
+  let w := rootWeight (parameter data.weightClock y) (succ e) e t
+  e*t*succ w*pw (binaryLength t+two) (parameter data.order y)
+
+private def decayDenominator (data : Observation) (x : PTm n) : PTm n :=
+  succ (scalarAt data.grid.denominator x)*unit (scalarAt data.weightClock x)
+
+ipra_subst decayAllowance [E,a,subst_scalarAt,subst_parameter,subst_rootWeight,subst_binaryLength,PTm.subst_num]
+ipra_subst decayDenominator [subst_scalarAt,subst_unit]
+
+/-- Rowwise error numerators on the common dyadic denominator. The
+cutoff-wide logarithm cap is replaced by a bound from the row's own index. -/
+def decayErrorBody (data : Observation) : PTm 2 :=
+  decayAllowance data (pairT (var 0) (var 1))
+
+private theorem decay_body_at (data : Observation) (i x : PTm n) :
+    inst2 (decayErrorBody data) i x = decayAllowance data (pairT i x) := by
+  simp only [decayErrorBody,inst2,subst_decayAllowance,subst_pairT,
+    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+
+private theorem decay_row_error (data : Observation) (y : PTm n) (h : Γ ⊢[PRAAx] rowClocks data y)
+    (hp : Γ ⊢[PRAAx] le one (fstT y))
+    (hj : Γ ⊢[PRAAx] lt (crossing (packet data) y) (N data y)) :
+    Γ ⊢[PRAAx] distanceBounded (geometric data y) (negativeGeometric data y)
+      (decayAllowance data y) (decayDenominator data (sndT y)) := by
+  let t := fstT y
+  let j := crossing (packet data) y
+  let s := S data y
+  let e := E data y
+  let l := parameter data.logarithmClock y
+  let K := parameter data.weightClock y
+  let T := binaryLength t
+  let k := parameter data.order y
+  let v := power (entryLog data y) k
+  let p : PTm 1 := fstT (var 0)
+  let W := negativeWeight j s e t
+  let U := normalizedWeight j s
+  let D := succ s*unit K
+  have atPrime : scalarAt p y = t := by simp only [t,p,scalarAt,subst_fstT,Syn.subst_var]
+  have hp' : Γ ⊢[PRAAx] le one (scalarAt p y) := atPrime ▸ hp
+  have hpT : Γ ⊢[PRAAx] le (scalarAt p y) (pw two T) := atPrime ▸ (binary_length_correct t).andE₁
+  have obs : Γ ⊢[PRAAx] le (two+two*(e*j)) (unit l) :=
+    le_trans (add_le_add_left _ (mul_le_mul_left two (mul_le_mul_left _ (le_of_lt hj))))
+      h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
+  have logs := prime_entry_log_sample_comparison (packedGrid data.grid) (packet data).horizon
+    p y l (parameter data.logarithmHorizon y) T h.andE₁ hp' hpT hj
+    h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+    h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ obs
+  have logBound : Γ ⊢[PRAAx] bounded (entryLog data y) (T+two) one := logs.andE₂.andE₂
+  have hv := bounded_power_integer (entryLog data y) (T+two) k logBound
+  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ s) (unit_positive K)
+  have rd := negative_weight_sampled_error (packedGrid data.grid) (packet data).horizon p y K
+    h.andE₁ h.andE₂.andE₁ hp' hj
+  dsimp only at rd
+  rw [atPrime] at rd
+  have er := distance_mul_left_one hD hv rd
+  have den : decayDenominator data (sndT y) = D := by
+    simp only [decayDenominator,D,s,K,parameter,packed_denominator_at]
+  rw [den]
+  have num : Γ ⊢[PRAAx] pw (T+two) k*(e*t*succ (rootWeight K (succ e) e t)) ≐
+      decayAllowance data y := by dsimp only [decayAllowance,t,e,T,k,K]; ipra_ring
+  exact distance_congr (qmul_commutative v U) (qmul_commutative v W) num (.eqRefl _) er
+
+/-- The actual negative fold is paid by a sum that keeps the original
+decaying Dirichlet weight, plus its upward rounding unit in each row. -/
+theorem decaying_negative_fold_distance (data : Observation) (smoothing : SmoothingData) (x : PTm n)
+    (hClocks : Γ ⊢[PRAAx] cutoffClocks data (scalarAt smoothing.cutoff x) x) :
+    let K := scalarAt smoothing.cutoff x
+    let w := arithmeticCoefficient smoothing
+    Γ ⊢[PRAAx] distanceBounded
+      (sum (weightedBody w (geometricBody data)) (succ K) x)
+      (sum (weightedBody w (negativeBody data)) (succ K) x)
+      (ap2 (sumF (weightedErrorBody w (decayErrorBody data))) (succ K) x) (decayDenominator data x) := by
+  intro K w
+  have hD : Γ ⊢[PRAAx] le one (decayDenominator data x) :=
+    positive_product _ _ (Common.one_le_succ _) (unit_positive _)
+  apply weighted_sum_distance_at_radii _ _ _ _ _ _ _ hD
+  have input := input_clocks_of_cutoff data K x hClocks
+  refine .allI (.impI ?_)
+  let i : PTm (n+1) := var 0
+  let X := Syn.shift x
+  let y := pairT i X
+  let Δ := lt i (Syn.shift (succ K))::Γ.map Fm.shift
+  have row : Δ ⊢[PRAAx] rowClocks data y := .impE (Prf.allOpen input).wk Prf.hyp0
+  have hd : Δ ⊢[PRAAx] le one (decayDenominator data (sndT y)) :=
+    positive_product _ _ (Common.one_le_succ _) (unit_positive _)
+  have er := masked_positive_pair_distance (geometric data y) (negativeGeometric data y)
+    (fstT y) (crossing (packet data) y) (N data y) (decayAllowance data y)
+    (decayDenominator data (sndT y)) hd
+    (.impI (.impI (decay_row_error data y row.wk.wk Prf.hyp1 Prf.hyp0)))
+  have den : Δ ⊢[PRAAx] decayDenominator data (sndT y) ≐ decayDenominator data X := by
+    ipra_congr (decayDenominator data (var 0) : PTm 1) with [snd_pair i X] using [subst_decayDenominator]
+  have got := distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) den er
+  simpa only [Syn.shift,subst_decayDenominator,geometric_at,negative_at,decay_body_at,Δ,X,i,y] using got
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderObservedEntryFold

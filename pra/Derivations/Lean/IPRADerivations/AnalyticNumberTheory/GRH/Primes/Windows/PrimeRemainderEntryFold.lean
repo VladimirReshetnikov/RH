@@ -110,4 +110,61 @@ theorem prime_fold_distance (data : SmoothingData) (f g : PTm 2) (x A D : PTm n)
     (mul_le_mul_left A (coefficient_mass_bound data x hN hM hL hCheb))
     (weighted_sum_distance w f g (succ N) x A D hD h)
 
+/-- Individual row radii on one fixed denominator. The allowance can vary
+with the integer entering the geometric grid. -/
+def rowDistances (f g r : PTm 2) (N x D : PTm n) : Fm PTm n := .all
+  (lt (var 0) (Syn.shift N) ⟶ distanceBounded
+    (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift x))
+    (inst2 r (var 0) (Syn.shift x)) (Syn.shift D))
+
+ipra_subst rowDistances [subst_distanceBounded,Syn.subst_shift,Syn.shift_subst]
+
+def weightedErrorBody (w r : PTm 2) : PTm 2 := w*r
+
+private def radiusLaw (w f g r : PTm 2) (N x D k : PTm n) : Fm PTm n :=
+  le k N ⟶ distanceBounded (sum (weightedBody w f) k x) (sum (weightedBody w g) k x)
+    (ap2 (sumF (weightedErrorBody w r)) k x) D
+
+ipra_subst radiusLaw [subst_ap2]
+
+/-- The weighted error of the actual finite fold is the sum of the
+weighted allowances. This retains each row's Dirichlet decay. -/
+theorem weighted_sum_distance_at_radii (w f g r : PTm 2) (N x D : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] rowDistances f g r N x D) :
+    Γ ⊢[PRAAx] distanceBounded (sum (weightedBody w f) N x) (sum (weightedBody w g) N x)
+      (ap2 (sumF (weightedErrorBody w r)) N x) D := by
+  have ds := Order.shift_one_le hD
+  have hs : Γ.map Fm.shift ⊢[PRAAx] rowDistances f g r (Syn.shift N) (Syn.shift x) (Syn.shift D) := by
+    simpa only [Fm.shift,Syn.shift,subst_rowDistances] using h.shift
+  have all : Γ ⊢[PRAAx] .all (radiusLaw w f g r (Syn.shift N) (Syn.shift x) (Syn.shift D) (var 0)) := by
+    ipra_qfind (⟨le_QF _ _,le_QF _ _⟩) [subst_radiusLaw]
+    · exact .impI (distance_congr (GaussianRationalFiniteSum.sum_zero _ _).eqSymm
+        (GaussianRationalFiniteSum.sum_zero _ _).eqSymm (sum_zero _ _).eqSymm (.eqRefl _)
+        (distance_refl_zero qzero D hD.wk))
+    · refine .impI ?_
+      let i : PTm (n+1) := var 0
+      let X := Syn.shift x
+      let B := Syn.shift D
+      let M := Syn.shift N
+      let Δ := lt i M::radiusLaw w f g r M X B i::Γ.map Fm.shift
+      have rows : Δ ⊢[PRAAx] rowDistances f g r M X B := hs.wk.wk
+      have item : Δ ⊢[PRAAx] lt i M ⟶ distanceBounded (inst2 f i X) (inst2 g i X) (inst2 r i X) B := by
+        simpa only [rowDistances,Fm.subst_imp,subst_lt,subst_distanceBounded,subst_inst2,
+          Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using rows.allE i
+      have er := Prf.impE item (Prf.hyp0 : Δ ⊢[PRAAx] lt i M)
+      have step := GaussianRationalRoundedPower.distance_mul_left_one ds.wk.wk (natural_bounded (inst2 w i X)) er
+      simp only [← weighted_body_at] at step
+      have base := Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] radiusLaw w f g r M X B i)
+        (le_trans (le_succ_self i) (Prf.hyp0 : Δ ⊢[PRAAx] lt i M))
+      have total := GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ ds.wk.wk base step
+      have inc : Δ ⊢[PRAAx] ap2 (sumF (weightedErrorBody w r)) i X+inst2 w i X*inst2 r i X ≐
+          ap2 (sumF (weightedErrorBody w r)) (succ i) X := by
+        simpa only [weightedErrorBody,inst2,PTm.subst_mul] using
+          (sum_succ (Γ := Δ) (weightedErrorBody w r) i X).eqSymm
+      exact distance_congr (GaussianRationalFiniteSum.sum_succ _ _ _).eqSymm
+        (GaussianRationalFiniteSum.sum_succ _ _ _).eqSymm inc (.eqRefl _) total
+  have ready : Γ ⊢[PRAAx] radiusLaw w f g r N x D N := by
+    simpa only [subst_radiusLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE N
+  exact .impE ready (le_refl _)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderEntryFold

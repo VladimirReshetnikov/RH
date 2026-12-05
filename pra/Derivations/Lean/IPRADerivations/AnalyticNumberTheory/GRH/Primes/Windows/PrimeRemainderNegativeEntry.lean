@@ -181,4 +181,64 @@ theorem negative_entry_column (grid : Grid) (horizon p : PTm 1) (j x : PTm n)
     (represents_congr (.eqRefl _) cv (.eqRefl _) full)
     (embed_from_representation _ _ _ (fraction_represents _ _ hZ))
 
+open GaussianRationalMetric (bounded bounded_of_same_denominator)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
+open GaussianRationalRoundedPower (distance_mul_left)
+open GaussianReciprocalHorner (qmul_one_right)
+open GaussianCoefficientNameBounds (unit unit_positive)
+open PrimeRemainderGeometricHinge (prime_entry_dirichlet_weight)
+
+/-- Keep the exact positive geometric weight in the one-step negative
+loss. No terminal cutoff or maximum logarithm enters this bound. -/
+theorem negative_weight_relative_error (grid : Grid) (horizon p : PTm 1) (x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizon p) x) (scalarAt horizon x)) :
+    let j := crossing (primeHinge grid horizon p) x
+    let s := scalarAt grid.denominator x
+    let e := pw (scalarAt grid.scale x) (num 3)
+    Γ ⊢[PRAAx] distanceBounded (normalizedWeight j s) (negativeWeight j s e (scalarAt p x))
+      (e*pw s j) (succ s*pw (succ s) j) := by
+  intro j s e
+  let a := pw s j
+  let b := pw (succ s) j
+  let w := normalizedWeight j s
+  let r := negativeFactor j s e (scalarAt p x)
+  have hb : Γ ⊢[PRAAx] le one b := pw_one_le (le_trans hS (le_succ_self s)) j
+  have hS' : Γ ⊢[PRAAx] le one (succ s) := Common.one_le_succ s
+  have bw : Γ ⊢[PRAAx] bounded w a b :=
+    bounded_of_same_denominator hb (embed_from_representation _ _ _ (fraction_represents a b hb))
+      (le_congr (GaussianDominantPairAlgebra.radius_numerator_norm a).eqSymm (.eqRefl _) (le_refl (a*a)))
+  have er := distance_mul_left hb hS' bw (negative_factor_error grid horizon p x hS ha hp hj)
+  exact distance_congr (qmul_one_right w (embed_canonical _)) (negative_weight_factor j s e (scalarAt p x) hS)
+    (mul_comm a e) (mul_comm b (succ s)) er
+
+/-- Bound the relative entry loss by the decaying original Dirichlet
+weight and one upward rounding unit, before multiplying by the original
+harmonic Mangoldt coefficient. -/
+theorem negative_weight_sampled_error (grid : Grid) (horizon p : PTm 1) (x K : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizon p) x) (scalarAt horizon x)) :
+    let j := crossing (primeHinge grid horizon p) x
+    let s := scalarAt grid.denominator x
+    let e := pw (scalarAt grid.scale x) (num 3)
+    let t := scalarAt p x
+    let w := rootWeight K (succ e) e t
+    Γ ⊢[PRAAx] distanceBounded (normalizedWeight j s) (negativeWeight j s e t)
+      (e*t*succ w) (succ s*unit K) := by
+  intro j s e t w
+  have hs : Γ ⊢[PRAAx] le one (succ s) := Common.one_le_succ s
+  have hB : Γ ⊢[PRAAx] le one (succ s*pw (succ s) j) :=
+    positive_product _ _ hs (pw_one_le hs j)
+  have hD : Γ ⊢[PRAAx] le one (succ s*unit K) := positive_product _ _ hs (unit_positive K)
+  have h : Γ ⊢[PRAAx] le (unit K*pw s j) (succ w*t*pw (succ s) j) :=
+    (prime_entry_dirichlet_weight grid horizon p x K hS ha hp hj).andE₁
+  have fit : Γ ⊢[PRAAx] le ((e*pw s j)*(succ s*unit K)) ((e*t*succ w)*(succ s*pw (succ s) j)) :=
+    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (e*succ s) h)
+  exact distance_radius_mono _ _ _ _ _ _ hB hD fit
+    (negative_weight_relative_error grid horizon p x hS ha hp hj)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderNegativeEntry
