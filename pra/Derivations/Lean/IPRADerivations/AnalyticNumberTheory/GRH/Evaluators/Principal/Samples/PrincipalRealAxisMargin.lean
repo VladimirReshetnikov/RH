@@ -36,7 +36,7 @@ open PrincipalRawPoleSample (lower_weaken)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem real_coordinate (a b tp tn den : PTm n) (hb : Γ ⊢[PRAAx] le one b)
+theorem real_coordinate (a b tp tn den : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hd : Γ ⊢[PRAAx] le one den) (h : Γ ⊢[PRAAx] tp ≐ tn) :
     Γ ⊢[PRAAx] coordinate a b tp tn den ≐ radiusPoint a b := by
   have val : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexPhase.numerator tp tn) ComplexLogarithmRemainder.zeroCode := by

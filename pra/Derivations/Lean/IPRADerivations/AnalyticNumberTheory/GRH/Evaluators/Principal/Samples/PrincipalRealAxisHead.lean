@@ -93,6 +93,8 @@ ipra_subst data [subst_pack]
 
 def mass (q K a b H : PTm n) : PTm n := ap2 (sumF body) H (data q K a b)
 
+ipra_subst mass [subst_ap2,subst_data]
+
 private theorem body_read (q K a b i : PTm n) :
     Γ ⊢[PRAAx] inst2 body i (data q K a b) ≐ eqb (gcd (succ i) q) one * rootWeight K a b (succ i) := by
   let x := data q K a b
@@ -105,6 +107,14 @@ private theorem body_read (q K a b i : PTm n) :
   simp [xs] at bits w
   simpa only [x,body,inst2,subst_rootWeight,SievePairSum.subst_gcd',PTm.subst_mul,subst_eqb,
     subst_field,PTm.subst_succ,one,PTm.subst_zero,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using congrMul bits w
+
+theorem mass_zero (q K a b : PTm n) : Γ ⊢[PRAAx] mass q K a b zero ≐ zero :=
+  sum_zero body (data q K a b)
+
+theorem mass_succ (q K a b H : PTm n) :
+    Γ ⊢[PRAAx] mass q K a b (succ H) ≐ mass q K a b H+
+      eqb (gcd (succ H) q) one*rootWeight K a b (succ H) :=
+  (sum_succ body H (data q K a b)).eqTrans (congrAdd (.eqRefl _) (body_read q K a b H))
 
 theorem one_le_head (q K a b H : PTm n) (hH : Γ ⊢[PRAAx] le one H) :
     Γ ⊢[PRAAx] le (unit K) (mass q K a b H) := by
