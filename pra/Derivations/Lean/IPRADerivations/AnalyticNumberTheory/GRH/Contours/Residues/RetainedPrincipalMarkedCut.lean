@@ -92,7 +92,7 @@ open RightGridVertexTranslation (vertexNumerator centered_vertex_represents)
 
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
-private theorem grid_root_represents (J S X U H r : PTm n)
+theorem grid_root_represents (J S X U H r : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hU : Γ ⊢[PRAAx] le U (S*H))
     (hi : Γ ⊢[PRAAx] strictInterior J S X U r)
     (hr : Γ ⊢[PRAAx] canonical r) :
@@ -294,7 +294,7 @@ open PrincipalTaylorSplit (roots leading status)
 open QuadraticTaylorSplit (horizon splitStage)
 open RetainedInteriorKernelCoordinates (rootAbscissa)
 
-private theorem real_vertex_upper (J S X U r : PTm n)
+theorem real_vertex_upper (J S X U r : PTm n)
     (hS : Γ ⊢[PRAAx] le one S)
     (hi : Γ ⊢[PRAAx] strictInterior J S X U r) :
     Γ ⊢[PRAAx] lt (rootAbscissa J r) (two*rawDen r) := by
