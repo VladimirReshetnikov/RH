@@ -61,25 +61,52 @@ def precision (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n) : PTm 
   let V := ap2 (sumF fneg) (scalarAt H x) x
   baseClock grid H (pairT x zero) (num 4) U V (num 3) (pw Q (succ (scalarAt grid.order x)))
 
-def meshPair (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n) : PTm n :=
+def harmonicClock (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n) : PTm n :=
+  clock (scalarAt grid.denominator x) (scalarAt grid.scale x) Q (succ (scalarAt grid.order x))
+    (precision grid H fpos fneg x Q)
+
+def meshPairAt (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q l : PTm n) : PTm n :=
   let S := scalarAt grid.denominator x
   let a := scalarAt grid.scale x
   let N := succ (scalarAt grid.order x)
   let r := precision grid H fpos fneg x Q
-  let l := clock S a Q N r
   let L := RationalHarmonicInterval.horizon (succ S) S (mesh l)
   pairT x (meshRate S a Q N l L r)
+
+def meshPair (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n) : PTm n :=
+  meshPairAt grid H fpos fneg x Q (harmonicClock grid H fpos fneg x Q)
 
 def namedNodes (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n) : PTm n :=
   physicalData (scalarAt grid.denominator x) (scalarAt grid.scale x) Q (succ (scalarAt grid.order x))
     (precision grid H fpos fneg x Q)
 
+theorem mesh_pair_at_input (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q l : PTm n) :
+    Γ ⊢[PRAAx] fstT (meshPairAt grid H fpos fneg x Q l) ≐ x :=
+  fst_pair x _
+
 theorem mesh_pair_input (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n) :
     Γ ⊢[PRAAx] fstT (meshPair grid H fpos fneg x Q) ≐ x :=
-  fst_pair x _
+  mesh_pair_at_input grid H fpos fneg x Q _
 
 /-- The actual clipped samples and the packed named finite series
 share the row precision Q^(K+1), with numerator one. -/
+theorem literal_approximation_at (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q l : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hQ : Γ ⊢[PRAAx] le one Q)
+    (hFine : Γ ⊢[PRAAx] le (rateFloor (scalarAt grid.denominator x) (scalarAt grid.scale x) (scalarAt H x)) Q)
+    (hl : Γ ⊢[PRAAx] le (harmonicClock grid H fpos fneg x Q) l) :
+    let p := meshPairAt grid H fpos fneg x Q l
+    let y := namedNodes grid H fpos fneg x Q
+    Γ ⊢[PRAAx] GaussianPolynomialForwardDifferenceGridError.rowBound
+      (literalRows grid H fpos fneg p) (modelBuffer grid H fpos fneg physicalBody p y)
+      (nodeCount grid p) one (pw Q (succ (scalarAt grid.order x))) := by
+  intro p y
+  have cubic : Γ ⊢[PRAAx] le (pw (scalarAt grid.scale x) (num 3)) Q :=
+    le_trans (le_add_right _ _) hFine
+  exact row_against_physical_model grid H fpos fneg x Q _ _ _ hS ha hQ
+    (pw_one_le hQ _) cubic (le_refl _) hl
+
 theorem literal_approximation (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n)
     (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
     (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
@@ -89,12 +116,8 @@ theorem literal_approximation (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q
     let y := namedNodes grid H fpos fneg x Q
     Γ ⊢[PRAAx] GaussianPolynomialForwardDifferenceGridError.rowBound
       (literalRows grid H fpos fneg p) (modelBuffer grid H fpos fneg physicalBody p y)
-      (nodeCount grid p) one (pw Q (succ (scalarAt grid.order x))) := by
-  intro p y
-  have cubic : Γ ⊢[PRAAx] le (pw (scalarAt grid.scale x) (num 3)) Q :=
-    le_trans (le_add_right _ _) hFine
-  exact row_against_physical_model grid H fpos fneg x Q _ _ _ hS ha hQ
-    (pw_one_le hQ _) cubic (le_refl _) (le_refl _)
+      (nodeCount grid p) one (pw Q (succ (scalarAt grid.order x))) :=
+  literal_approximation_at grid H fpos fneg x Q _ hS ha hQ hFine (le_refl _)
 
 private def stepGuard (u a S Q : PTm n) : Fm PTm n :=
   let h := radiusPoint one Q
@@ -109,12 +132,12 @@ ipra_subst stepGuard
 /-- The computed finite multiplier supplies both apartness bounds and
 the step size estimate. Its quotient has the same upper bound for
 all refinements, and its denominator for the lower bound uses S alone. -/
-theorem mesh_step (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n)
+theorem mesh_step_at (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q l : PTm n)
     (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
     (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
     (hQ : Γ ⊢[PRAAx] le one Q)
     (hFine : Γ ⊢[PRAAx] le (rateFloor (scalarAt grid.denominator x) (scalarAt grid.scale x) (scalarAt H x)) Q) :
-    let p := meshPair grid H fpos fneg x Q
+    let p := meshPairAt grid H fpos fneg x Q l
     let S := scalarAt grid.denominator x
     let a := scalarAt grid.scale x
     let h := radiusPoint one Q
@@ -128,10 +151,9 @@ theorem mesh_step (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n)
   let N := succ (scalarAt grid.order x)
   let M := pw a (num 3)
   let r := precision grid H fpos fneg x Q
-  let l := clock S a Q N r
   let L := RationalHarmonicInterval.horizon (succ S) S (mesh l)
   let A := harmonicSlope a S (mesh l) L
-  let k := cutoff A (l+powerClock A N r)
+  let k := cutoff A (clock S a Q N r+powerClock A N r)
   let rate := meshRate S a Q N l L r
   have hM := GammaEulerConstantName.mesh_positive (Γ := Γ) (GaussianHarmonicLogarithmName.clock l)
   have hL : Γ ⊢[PRAAx] le (mesh l*succ S) L :=
@@ -144,7 +166,7 @@ theorem mesh_step (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n)
   have capFine : Γ ⊢[PRAAx] le (stepCap a) Q := le_trans (le_add_right _ _) inner
   have small : Γ ⊢[PRAAx] le M Q := le_trans
     (le_congr (.eqRefl M) (by show Γ ⊢[PRAAx] M+M ≐ two*M; ipra_ring) (le_add_right M M)) capFine
-  have kPos := cutoff_positive (Γ := Γ) A (l+powerClock A N r)
+  have kPos := cutoff_positive (Γ := Γ) A (clock S a Q N r+powerClock A N r)
   have apart := multiplier_bounds_of_slope a S (mesh l) L Q k ha hS hM hL hQ kPos sep
   have aCap : Γ ⊢[PRAAx] le A (M*fact L) :=
     le_trans (le_congr (one_mul A) (.eqRefl _) (mul_le_mul_right A hS))
@@ -159,9 +181,26 @@ theorem mesh_step (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n)
   have horiz : Γ ⊢[PRAAx] le (scalarAt H x*stepCap a) Q :=
     le_trans (le_add_left _ _) inner
   have head : Γ ⊢[PRAAx] scalarAt H x ≐ scalarAt H (fstT p) :=
-    Prf.eqCongr H (fun _ => (mesh_pair_input grid H fpos fneg x Q).eqSymm)
+    Prf.eqCongr H (fun _ => (mesh_pair_at_input grid H fpos fneg x Q l).eqSymm)
   exact .andI guards.andE₁ (.andI guards.andE₂.andE₁ (.andI guards.andE₂.andE₂.andE₁
     (.andI guards.andE₂.andE₂.andE₂.andE₁ (.andI guards.andE₂.andE₂.andE₂.andE₂
       (.andI (le_congr (congrMul head (.eqRefl _)) (.eqRefl Q) horiz) (fine_step_lower Q hQ))))))
+
+theorem mesh_step (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x Q : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hQ : Γ ⊢[PRAAx] le one Q)
+    (hFine : Γ ⊢[PRAAx] le (rateFloor (scalarAt grid.denominator x) (scalarAt grid.scale x) (scalarAt H x)) Q) :
+    let p := meshPair grid H fpos fneg x Q
+    let S := scalarAt grid.denominator x
+    let a := scalarAt grid.scale x
+    let h := radiusPoint one Q
+    let u := sndT p
+    let v := quotient (qsub u qone) h
+    Γ ⊢[PRAAx] bounded u one one ⋏ distanceBounded u qone (stepCap a) Q ⋏
+      lower (qsub u qone) one ((two*succ S)*Q) ⋏
+      lower v one (two*succ S) ⋏ bounded v (stepCap a) one ⋏
+      le (scalarAt H (fstT p)*stepCap a) Q ⋏ GaussianNameReciprocal.lower h Q :=
+  mesh_step_at grid H fpos fneg x Q _ hS ha hQ hFine
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaComputedMesh
