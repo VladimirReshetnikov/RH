@@ -67,7 +67,7 @@ private theorem subst_clearingCount {m : ℕ} (σ : Fin n → PTm m) (q d : PTm 
     Syn.subst σ (clearingCount q d) = clearingCount (Syn.subst σ q) (Syn.subst σ d) := by
   simp only [clearingCount,PTm.subst_mul,PTm.subst_succ,subst_count]
 
-private def observedWeight (data : Observation) (t x : PTm n) : PTm n :=
+def observedWeight (data : Observation) (t x : PTm n) : PTm n :=
   realEulerRow (pw (scalarAt data.grid.scale x) (num 3)) (scalarAt data.weightClock x)
     (clock (scalarAt data.logarithmClock x)) (scalarAt data.order x) t
 
@@ -92,7 +92,7 @@ private theorem projected_at (data : Observation) (smoothing : SmoothingData) (i
 
 private def rowCap (b k : PTm n) : PTm n := b*(pw b k)
 
-private theorem observed_weight_bounded (data : Observation) (t x b : PTm n)
+theorem observed_weight_bounded (data : Observation) (t x b : PTm n)
     (ht : Γ ⊢[PRAAx] le one t) (hb : Γ ⊢[PRAAx] le t (pw two b)) :
     Γ ⊢[PRAAx] bounded (observedWeight data t x) (rowCap b (scalarAt data.order x)) one := by
   let E := pw (scalarAt data.grid.scale x) (num 3)
