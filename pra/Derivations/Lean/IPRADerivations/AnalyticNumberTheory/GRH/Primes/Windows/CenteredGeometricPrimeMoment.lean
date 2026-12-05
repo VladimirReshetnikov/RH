@@ -32,25 +32,25 @@ structure Data where
   centerPos : PTm 1
   centerNeg : PTm 1
 
-private def kBody (data : Data) : PTm 2 :=
+def kBody (data : Data) : PTm 2 :=
   pw (var 0) (scalarAt data.grid.order (var 1))*(geometricGrid data.grid data.horizon).weight
 
-private def lBody (data : Data) : PTm 2 := var 0*kBody data
+def lBody (data : Data) : PTm 2 := var 0*kBody data
 
-private def hData (data : Data) : SmoothingData :=
+def hData (data : Data) : SmoothingData :=
   { data.arithmetic with cutoff := lastCutoff data.grid data.horizon }
 
-private def hFamily (data : Data) := primeRemainderHinge data.grid data.horizon (hData data)
+def hFamily (data : Data) := primeRemainderHinge data.grid data.horizon (hData data)
 
 private def horizon (data : Data) (x : PTm n) := scalarAt data.horizon x
 private def cap (data : Data) (x : PTm n) := scalarAt (lastCutoff data.grid data.horizon) x
 private def totient (data : Data) (x : PTm n) := phi (scalarAt data.arithmetic.modulus x)
 
-private def common (data : Data) (x : PTm n) : PTm n :=
+def common (data : Data) (x : PTm n) : PTm n :=
   let h := PrimeRemainderGeometricHinge.primeHinge data.grid data.horizon zero
   fact (cap data x)*pw (scalarAt h.largeBase x) (horizon data x)
 
-private def momentScale (data : Data) (x : PTm n) : PTm n :=
+def momentScale (data : Data) (x : PTm n) : PTm n :=
   let k := scalarAt data.grid.order x
   pw (scalarAt data.grid.scale x) k*pw (scalarAt data.grid.denominator x) k
 
