@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedRepo
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRightStripScan
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedLocalAxisReport
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedLowOrdinateReport
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.SmallCharacterBandDispatch
 
 /-! At the two original counted cutoffs the all-character collar and the
 strict-right Möbius estimate cover every column at or to the right of one. -/
@@ -118,6 +119,12 @@ regions certified independently on the fixed ordinate charts. -/
 def remainingOutsideLowBand (N y q : PTm n) := remainingWhere N y q fun Q J D S H i j =>
   (RetainedLocalAxisReport.outside Q J S i j ⋏ RetainedLowOrdinateReport.outside Q J S i j) ⟶ minimumAt Q J D S H i j
 
+/-- In the three two-residue moduli the remaining grid also omits
+the fixed near-real band across its entire horizontal extent. -/
+def remainingOutsideSmallBand (N y q : PTm n) := remainingWhere N y q fun Q J D S H i j =>
+  ((RetainedLocalAxisReport.outside Q J S i j ⋏ RetainedLowOrdinateReport.outside Q J S i j) ⋏
+    SmallCharacterBandDispatch.outside Q S H j) ⟶ minimumAt Q J D S H i j
+
 /-- Fill the retained portion between the exact integer cutoff and one,
 using the original Taylor and logarithm stages at every ordinate. -/
 theorem strict_left_of_remaining (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
@@ -186,7 +193,7 @@ private theorem refine_points (N y q : PTm n) (source target : PointTest (n+2)) 
       let J := reportJT Q (liftGrid y)
       let H := J+num 8
       let D := resolutionT Q (reportLT (liftGrid N)) H
-      (Θ ⊢[PRAAx] le one Q) → (Θ ⊢[PRAAx] le one S) → (Θ ⊢[PRAAx] le S (num 32*i)) →
+      (Θ ⊢[PRAAx] le one Q) → (Θ ⊢[PRAAx] le one S) → (Θ ⊢[PRAAx] le S (two*i)) →
       (Θ ⊢[PRAAx] le i (num 4*S)) → (Θ ⊢[PRAAx] le j (two*(S*H))) →
       (Θ ⊢[PRAAx] source Q J D S H i j) → (Θ ⊢[PRAAx] target Q J D S H i j)) :
     Γ ⊢[PRAAx] remainingWhere N y q target := by
@@ -223,11 +230,11 @@ private theorem refine_points (N y q : PTm n) (source target : PointTest (n+2)) 
   have first : Δ ⊢[PRAAx] le (up (firstT q L H D)) i := Prf.hyp0.wk
   have before : Δ ⊢[PRAAx] lt i F := Prf.hyp0
   have tested := (((h.allOpen.allOpen.wk.wk.wk.wk.impE col).impE row).impE first).impE before
-  have hl : Δ ⊢[PRAAx] le (up S) (num 32*i) := by
+  have hl : Δ ⊢[PRAAx] le (up S) (two*i) := by
     have first' : Δ ⊢[PRAAx] le (firstT Q (up L) (up H) (up D)) i := by
       simpa only [Q,up,Syn.shift,PrincipalRightGridFormula.subst_firstT] using first
     simpa only [S,Q,up,Syn.shift,subst_denominatorT] using
-      RetainedAxisReportCollar.active_left_guard Q (up L) (up H) (up D) i first'
+      PrincipalRightGridFormula.denominator_le_of_active Q (up L) (up H) (up D) i first'
   have hr : Δ ⊢[PRAAx] le i (num 4*up S) := by
     apply Order.le_of_lt_succ
     simpa only [up,Syn.shift,PTm.subst_mul,PTm.subst_num,PTm.subst_succ] using col
@@ -250,7 +257,8 @@ theorem remaining_of_outside_axis (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] remainingOutsideAxis N y q) : Γ ⊢[PRAAx] remainingReport N y q := by
   apply refine_points N y q _ _ hq h
   intro Θ S i j Q J H D pos hS hl hr hj other
-  exact RetainedLocalAxisReport.minimum_of_outside Q (liftGrid y) (liftGrid N) S i j pos hS hl hr hj other
+  have guard : Θ ⊢[PRAAx] le S (num 32*i) := by ipra_le sl hl + 30*sl (zero_le i)
+  exact RetainedLocalAxisReport.minimum_of_outside Q (liftGrid y) (liftGrid N) S i j pos hS guard hr hj other
 
 theorem report_accepted_of_outside_axis (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] remainingOutsideAxis N y q) :
@@ -271,5 +279,18 @@ theorem report_accepted_of_outside_low_band (N y q : PTm n) (hq : Γ ⊢[PRAAx] 
     (h : Γ ⊢[PRAAx] remainingOutsideLowBand N y q) :
     Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
   report_accepted_of_outside_axis N y q hq (outside_axis_of_low_band N y q hq h)
+
+theorem outside_low_band_of_small_band (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideSmallBand N y q) : Γ ⊢[PRAAx] remainingOutsideLowBand N y q := by
+  apply refine_points N y q _ _ hq h
+  intro Θ S i j Q J H D _ hS half right _ tested
+  refine .impI ?_
+  exact SmallCharacterBandDispatch.minimum_of_outside Q (liftGrid y) (liftGrid N) S i j hS.wk half.wk right.wk
+    (.impI (tested.wk.wk.impE (.andI Prf.hyp1 Prf.hyp0)))
+
+theorem report_accepted_of_small_band (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideSmallBand N y q) :
+    Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
+  report_accepted_of_outside_low_band N y q hq (outside_low_band_of_small_band N y q hq h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedStrictLeftReport
