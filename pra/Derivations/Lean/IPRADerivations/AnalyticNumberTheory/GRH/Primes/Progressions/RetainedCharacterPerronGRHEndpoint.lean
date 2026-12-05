@@ -361,10 +361,14 @@ def remainingReportInputsOutsideNearRealRegions {n : ℕ} (N q : PTm n) : Fm PTm
     RetainedStrictLeftReport.remainingOutsideLowBand N N q ⋏
     RetainedStrictLeftReport.remainingOutsideLowBand N (two*N) q
 
-theorem grh_of_reports_outside_near_real_regions
+private theorem grh_of_report_inputs
+    (test : {n : ℕ} → PTm n → PTm n → Fm PTm n)
+    (reduce : ∀ {k : ℕ} {Θ : List (Fm PTm k)} (N q : PTm k),
+      (Θ ⊢[PRAAx] le one q) → (Θ ⊢[PRAAx] le (num 100) N) →
+      (Θ ⊢[PRAAx] test N q) → (Θ ⊢[PRAAx] acceptedReports N q))
     (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
       Fm.all (dvd (var 0) reportModulus ⟶
-        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideNearRealRegions reportCutoff (var 0))) :
+        le (var 0) (isqrt reportCutoff) ⟶ test reportCutoff (var 0))) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
   apply grh_of_shifted_report_certificates
   refine .impI ?_
@@ -375,10 +379,17 @@ theorem grh_of_reports_outside_near_real_regions
   let Δ := le q (isqrt N) :: dvd q reportModulus :: ([largeRange ⋏ sieveLargeRange] : List (Fm PTm 2)).map Fm.shift
   have hd : Δ ⊢[PRAAx] dvd q reportModulus := Prf.hyp1
   have hs : Δ ⊢[PRAAx] le q (isqrt N) := Prf.hyp0
-  have data : Δ ⊢[PRAAx] remainingReportInputsOutsideNearRealRegions N q := (inputs.allOpen.wk.wk.impE hd).impE hs
   have geometry := shifted_report_modulus hd hs
-  have hq := geometry.andE₂.andE₁
-  have principal := CountedDiskPrincipalNearRealReport.two_cutoff_certificates q N hq geometry.andE₁ data.andE₁
+  exact reduce N q geometry.andE₂.andE₁ geometry.andE₁ ((inputs.allOpen.wk.wk.impE hd).impE hs)
+
+theorem grh_of_reports_outside_near_real_regions
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideNearRealRegions reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_report_inputs (@remainingReportInputsOutsideNearRealRegions) _ h
+  intro k Θ N q hq hN data
+  have principal := CountedDiskPrincipalNearRealReport.two_cutoff_certificates q N hq hN data.andE₁
   exact .andI principal.andE₁ (.andI principal.andE₂
     (.andI (RetainedStrictLeftReport.report_accepted_of_outside_low_band N N q hq data.andE₂.andE₁)
       (RetainedStrictLeftReport.report_accepted_of_outside_low_band N (two*N) q hq data.andE₂.andE₂)))
@@ -396,22 +407,31 @@ theorem grh_of_reports_outside_small_modulus_band
       Fm.all (dvd (var 0) reportModulus ⟶
         le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideSmallBand reportCutoff (var 0))) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
-  apply grh_of_shifted_report_certificates
-  refine .impI ?_
-  have inputs := h.wk.impE Prf.hyp0
-  refine .allI (.impI (.impI ?_))
-  let N := reportCutoff
-  let q : PTm 3 := var 0
-  let Δ := le q (isqrt N) :: dvd q reportModulus :: ([largeRange ⋏ sieveLargeRange] : List (Fm PTm 2)).map Fm.shift
-  have hd : Δ ⊢[PRAAx] dvd q reportModulus := Prf.hyp1
-  have hs : Δ ⊢[PRAAx] le q (isqrt N) := Prf.hyp0
-  have data : Δ ⊢[PRAAx] remainingReportInputsOutsideSmallBand N q := (inputs.allOpen.wk.wk.impE hd).impE hs
-  have geometry := shifted_report_modulus hd hs
-  have hq := geometry.andE₂.andE₁
-  have principal := CountedDiskPrincipalAllModuliRealReport.two_cutoff_certificates q N hq geometry.andE₁ data.andE₁
+  apply grh_of_report_inputs (@remainingReportInputsOutsideSmallBand) _ h
+  intro k Θ N q hq hN data
+  have principal := CountedDiskPrincipalAllModuliRealReport.two_cutoff_certificates q N hq hN data.andE₁
   exact .andI principal.andE₁ (.andI principal.andE₂
     (.andI (RetainedStrictLeftReport.report_accepted_of_small_band N N q hq data.andE₂.andE₁)
       (RetainedStrictLeftReport.report_accepted_of_small_band N (two*N) q hq data.andE₂.andE₂)))
 
+/-- Both literal cutoffs use the fixed principal chart at every positive modulus
+and the exact retained real-chart widths for moduli three, four and six. -/
+def remainingReportInputsOutsideFixedBands {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (CountedDiskPrincipalAllModuliRealReport.fixedRemainingReport q N N ⋏
+   CountedDiskPrincipalAllModuliRealReport.fixedRemainingReport q N (two*N)) ⋏
+    RetainedStrictLeftReport.remainingOutsideExactSmallBand N N q ⋏
+    RetainedStrictLeftReport.remainingOutsideExactSmallBand N (two*N) q
+
+theorem grh_of_reports_outside_fixed_bands
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideFixedBands reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_report_inputs (@remainingReportInputsOutsideFixedBands) _ h
+  intro k Θ N q hq hN data
+  have principal := CountedDiskPrincipalAllModuliRealReport.fixed_two_cutoff_certificates q N hq hN data.andE₁
+  exact .andI principal.andE₁ (.andI principal.andE₂
+    (.andI (RetainedStrictLeftReport.report_accepted_of_exact_small_band N N q hq data.andE₂.andE₁)
+      (RetainedStrictLeftReport.report_accepted_of_exact_small_band N (two*N) q hq data.andE₂.andE₂)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint
