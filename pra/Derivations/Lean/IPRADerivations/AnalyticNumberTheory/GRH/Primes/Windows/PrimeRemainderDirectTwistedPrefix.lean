@@ -90,7 +90,7 @@ ipra_subst directRow [subst_observedWeight,subst_normalizedSignedColumn,subst_sc
 def directBody (data : Observation) (smoothing : SmoothingData) : PTm 2 :=
   directRow data smoothing (var 0) (sndT (var 1)) (fstT (var 1))
 
-private theorem direct_at (data : Observation) (smoothing : SmoothingData) (i x p : PTm n) :
+theorem direct_at (data : Observation) (smoothing : SmoothingData) (i x p : PTm n) :
     Γ ⊢[PRAAx] inst2 (directBody data smoothing) i (pairT p x) ≐ directRow data smoothing i x p := by
   simp only [directBody,inst2,subst_directRow,subst_fstT,subst_sndT,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
