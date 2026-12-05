@@ -128,6 +128,50 @@ theorem original_directions_at_least_allowance (data : Data) (x Q l C T E M F H 
 /-- Divide the exact chart payment by the common powers of the
 geometric denominator and weight. The source denominator still
 appears when the window allowance is in raw integer units. -/
+theorem least_allowance_at_central_mass (data : Data) (x E Q F H G : PTm n)
+    (ha : Γ ⊢[PRAAx] le one (scalarAt data.grid.scale x))
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (hQ : Γ ⊢[PRAAx] le one Q) (hH : Γ ⊢[PRAAx] le one H) :
+    let S := scalarAt data.grid.denominator x
+    let N := scalarAt data.horizon x
+    let a := scalarAt data.grid.scale x
+    let K := scalarAt data.grid.order x
+    let U := pw a (num 3)
+    let L := U*pw (pw a two) K
+    let R := pw (two*two) K
+    let Z := sourceDenominator data x
+    let B := (centralScale S N K)*G
+    Γ ⊢[PRAAx] Fm.iff (le (leastAllowance data x E Q F H) B)
+      (le (((num 9*succ S)*Z)*((E*H+F*Q)*R)) (((Q*H)*L)*(S*G))) := by
+  intro S N a K U L R Z B
+  let A := pw a K
+  let W := pw (succ S) N
+  let P := (A*pw S K*pw S K)*W
+  let O := (E*H+F*Q)*R
+  let D := scaledDenominator data x*pw S K
+  have hP : Γ ⊢[PRAAx] le one P := positive_product _ _
+    (positive_product _ _ (positive_product _ _ (pw_one_le ha K) (pw_one_le hS K)) (pw_one_le hS K))
+    (pw_one_le (Common.one_le_succ S) N)
+  have readPow : Γ ⊢[PRAAx] pw U K ≐ A*pw (pw a two) K :=
+    (congrAp2 powF (.eqRefl K) ((pw_succ a two).eqTrans (mul_comm _ _))).eqTrans (pw_mul_bases a (pw a two) K)
+  have readB : Γ ⊢[PRAAx] B ≐ (S*(pw S K*pw S K)*W)*G := by
+    dsimp only [B, centralScale, W]
+    exact congrMul (congrMul (congrMul (.eqRefl _) (pw_add S K K)) (.eqRefl _)) (.eqRefl _)
+  have readD : Γ ⊢[PRAAx] D*O ≐ P*(((num 9*succ S)*Z)*O) := by
+    dsimp only [D, scaledDenominator, amplitudeScale, momentScale, weightDenominator, P, A, W, S, N, a, K, Z]
+    ipra_ring
+  have readPaid : Γ ⊢[PRAAx] (Q*H)*((U*pw U K)*B) ≐ P*(((Q*H)*L)*(S*G)) :=
+    (congrMul (.eqRefl _) (congrMul (congrMul (.eqRefl _) readPow) readB)).eqTrans
+      (by dsimp only [P,L,W,A]; ipra_ring)
+  have allowance := least_allowance_le_iff data x E Q F H B ha hQ hH
+  refine .andI (.impI ?_) (.impI ?_)
+  · exact Common.mul_cancel_le hP.wk (le_congr readD.wk readPaid.wk (.impE allowance.andE₁.wk Prf.hyp0))
+  · exact .impE allowance.andE₂.wk
+      (le_congr readD.eqSymm.wk readPaid.eqSymm.wk (mul_le_mul_left P Prf.hyp0))
+
+/-- Divide the exact chart payment by the common powers of the
+geometric denominator and weight. The source denominator still
+appears when the window allowance is in raw integer units. -/
 theorem least_allowance_at_window_mass (data : Data) (x E Q F H G : PTm n)
     (ha : Γ ⊢[PRAAx] le one (scalarAt data.grid.scale x))
     (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
@@ -144,31 +188,15 @@ theorem least_allowance_at_window_mass (data : Data) (x E Q F H G : PTm n)
     Γ ⊢[PRAAx] Fm.iff (le (leastAllowance data x E Q F H) B)
       (le (((num 9*succ S)*Z)*((E*H+F*Q)*R)) (((Q*H)*L)*((S*S)*G))) := by
   intro S N a K U L R Z B
-  let A := pw a K
-  let W := pw (succ S) N
-  let P := (A*pw S K*pw S K)*W
-  let O := (E*H+F*Q)*R
-  let D := scaledDenominator data x*pw S K
-  have hP : Γ ⊢[PRAAx] le one P := positive_product _ _
-    (positive_product _ _ (positive_product _ _ (pw_one_le ha K) (pw_one_le hS K)) (pw_one_le hS K))
-    (pw_one_le (Common.one_le_succ S) N)
-  have readPow : Γ ⊢[PRAAx] pw U K ≐ A*pw (pw a two) K :=
-    (congrAp2 powF (.eqRefl K) ((pw_succ a two).eqTrans (mul_comm _ _))).eqTrans (pw_mul_bases a (pw a two) K)
-  have readB : Γ ⊢[PRAAx] B ≐ ((S*S)*(pw S K*pw S K)*W)*G := by
-    dsimp only [B, centralScale, W]
-    exact (congrMul (congrMul (.eqRefl _) (congrMul (congrMul (.eqRefl _) (pw_add S K K)) (.eqRefl _)))
-      (.eqRefl _)).eqTrans (by ipra_ring)
-  have readD : Γ ⊢[PRAAx] D*O ≐ P*(((num 9*succ S)*Z)*O) := by
-    dsimp only [D, scaledDenominator, amplitudeScale, momentScale, weightDenominator, P, A, W, S, N, a, K, Z]
-    ipra_ring
-  have readPaid : Γ ⊢[PRAAx] (Q*H)*((U*pw U K)*B) ≐ P*(((Q*H)*L)*((S*S)*G)) :=
-    (congrMul (.eqRefl _) (congrMul (congrMul (.eqRefl _) readPow) readB)).eqTrans
-      (by dsimp only [P,L,W,A]; ipra_ring)
-  have allowance := least_allowance_le_iff data x E Q F H B ha hQ hH
+  let m := centralScale S N K
+  have core := least_allowance_at_central_mass data x E Q F H (S*G) ha hS hQ hH
+  have budget : Γ ⊢[PRAAx] m*(S*G) ≐ B := by dsimp only [B,m]; ipra_ring
+  have rate : Γ ⊢[PRAAx] S*(S*G) ≐ (S*S)*G := (mul_assoc S S G).eqSymm
   refine .andI (.impI ?_) (.impI ?_)
-  · exact Common.mul_cancel_le hP.wk (le_congr readD.wk readPaid.wk (.impE allowance.andE₁.wk Prf.hyp0))
-  · exact .impE allowance.andE₂.wk
-      (le_congr readD.eqSymm.wk readPaid.eqSymm.wk (mul_le_mul_left P Prf.hyp0))
+  · exact le_congr (.eqRefl _) (congrMul (.eqRefl _) rate).wk
+      (.impE core.andE₁.wk (le_congr (.eqRefl _) budget.eqSymm.wk Prf.hyp0))
+  · exact le_congr (.eqRefl _) budget.wk
+      (.impE core.andE₂.wk (le_congr (.eqRefl _) (congrMul (.eqRefl _) rate.eqSymm).wk Prf.hyp0))
 
 /-- Once a source denominator is included in the window allowance, the
 sufficient reciprocal rate is 18·4^K/(S·a³·a^(2K)). -/
@@ -196,6 +224,33 @@ theorem pay_window_at_reciprocal_rate (data : Data) (x E Q F H G : PTm n)
   have last : Γ ⊢[PRAAx] le ((Z*S)*(num 18*O)) (((Q*H)*L)*((S*S)*(Z*G))) :=
     le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (Z*S) pay)
   exact (least_allowance_at_window_mass data x E Q F H (Z*G) ha hS hQ hH).iffMpr (le_trans first last)
+
+/-- When each literal column is cleared by S, the sufficient rate
+for the original moment allowance is 18·4^K/(a³·a^(2K)). -/
+theorem pay_scaled_columns_at_reciprocal_rate (data : Data) (x E Q F H G : PTm n)
+    (ha : Γ ⊢[PRAAx] le one (scalarAt data.grid.scale x))
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (hQ : Γ ⊢[PRAAx] le one Q) (hH : Γ ⊢[PRAAx] le one H) :
+    let S := scalarAt data.grid.denominator x
+    let N := scalarAt data.horizon x
+    let a := scalarAt data.grid.scale x
+    let K := scalarAt data.grid.order x
+    let U := pw a (num 3)
+    let L := U*pw (pw a two) K
+    let R := pw (two*two) K
+    let Z := sourceDenominator data x
+    (Γ ⊢[PRAAx] le (num 18*((E*H+F*Q)*R)) (((Q*H)*L)*G)) →
+    (Γ ⊢[PRAAx] le (leastAllowance data x E Q F H) (centralScale S N K*(Z*G))) := by
+  intro S N a K U L R Z pay
+  let O := (E*H+F*Q)*R
+  have twice : Γ ⊢[PRAAx] le (succ S) (two*S) :=
+    le_congr (succ_eq_add_one S).eqSymm (by ipra_ring) (add_le_add_left S hS)
+  have first : Γ ⊢[PRAAx] le (((num 9*succ S)*Z)*O) ((Z*S)*(num 18*O)) :=
+    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right O
+      (mul_le_mul_right Z (mul_le_mul_left (num 9) twice)))
+  have last : Γ ⊢[PRAAx] le ((Z*S)*(num 18*O)) (((Q*H)*L)*(S*(Z*G))) :=
+    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (Z*S) pay)
+  exact (least_allowance_at_central_mass data x E Q F H (Z*G) ha hS hQ hH).iffMpr (le_trans first last)
 
 /-- Transfer a paid original moment inequality through an exact signed
 column readback at a positive common integer scale. -/
