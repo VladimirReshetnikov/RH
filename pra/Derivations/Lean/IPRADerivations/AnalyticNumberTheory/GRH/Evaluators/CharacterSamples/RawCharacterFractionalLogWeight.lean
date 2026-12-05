@@ -79,6 +79,11 @@ theorem weighted_factor_bound_at_gap (z q ordinal c K p N a b d u v den B k r : 
 
 /-- Multiply an original sampled character row by an arbitrary factor
 whose dyadic radius grows like a kth power of the index logarithm. -/
+private theorem denominator_gap (a b : PTm n) (ha : Γ ⊢[PRAAx] lt b a) :
+    Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
+  .andI (le_trans (le_succ_self b) ha)
+    (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+
 theorem weighted_factor_bound (z q ordinal c K p N a b u v den B k r : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
     (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
@@ -88,11 +93,8 @@ theorem weighted_factor_bound (z q ordinal c K p N a b u v den B k r : PTm n)
     (hz : Γ ⊢[PRAAx] bounded z (pw B k) one) :
     Γ ⊢[PRAAx] bounded (qmul z (primeSample q ordinal c K p N a b u v den))
       (pw (stride k b) k*num 17) (num 16*(N*unit r)) := by
-  have hgap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
-    .andI (le_trans (le_succ_self b) ha)
-      (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
   exact weighted_factor_bound_at_gap z q ordinal c K p N a b b u v den B k r
-    hq ho hc hp hb hgap hd hN hB hz
+    hq ho hc hp hb (denominator_gap a b ha) hd hN hB hz
 
 /-- The actual sampled coefficient for the positive logarithmic
 weight of order k. -/
@@ -107,6 +109,18 @@ theorem first_term (q ordinal c K p l N a b u v den : PTm n) :
   (qmul_congr (power_one _ (RationalGaussianEmbedding.embed_canonical _)) (.eqRefl _)).eqTrans
     (qmul_commutative _ _)
 
+theorem term_bound_at_gap (q ordinal c K p l N a b g u v den B k r : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
+    (hb : Γ ⊢[PRAAx] le one b) (hgap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap g a b) (hd : Γ ⊢[PRAAx] le one den)
+    (hN : Γ ⊢[PRAAx] le (unit (r*stride k g)) N)
+    (hNB : Γ ⊢[PRAAx] le N (unit B))
+    (hB : Γ ⊢[PRAAx] le B (stride k g*succ r)) :
+    Γ ⊢[PRAAx] bounded (term q ordinal c K p l N a b u v den k)
+      (pw (stride k g) k*num 17) (num 16*(N*unit r)) :=
+  weighted_factor_bound_at_gap _ q ordinal c K p N a b g u v den B k r hq ho hc hp hb hgap hd hN hB
+    (bounded_power_integer _ B k (log_sample_bounded l N B (le_trans (unit_positive _) hN) hNB))
+
 theorem term_bound (q ordinal c K p l N a b u v den B k r : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
     (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
@@ -116,8 +130,7 @@ theorem term_bound (q ordinal c K p l N a b u v den B k r : PTm n)
     (hB : Γ ⊢[PRAAx] le B (stride k b*succ r)) :
     Γ ⊢[PRAAx] bounded (term q ordinal c K p l N a b u v den k)
       (pw (stride k b) k*num 17) (num 16*(N*unit r)) :=
-  weighted_factor_bound _ q ordinal c K p N a b u v den B k r hq ho hc hp hb ha hd hN hB
-    (bounded_power_integer _ B k (log_sample_bounded l N B (le_trans (unit_positive _) hN) hNB))
+  term_bound_at_gap q ordinal c K p l N a b b u v den B k r hq ho hc hp hb (denominator_gap a b ha) hd hN hNB hB
 
 def data (q ordinal c K p l a b u v den k : PTm n) : PTm n :=
   pairT (pairT l k) (prefixData q ordinal c K p a b u v den)
@@ -152,16 +165,16 @@ theorem body_at (q ordinal c K p l a b u v den k i : PTm n)
 
 /-- On any partial dyadic block the original logarithm-weighted sum
 retains one factor two of decay per completed stride. -/
-theorem block_bound (q ordinal c K p l a b u v den M L B k r P : PTm n)
+theorem block_bound_at_gap (q ordinal c K p l a b g u v den M L B k r P : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
     (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
-    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) (hd : Γ ⊢[PRAAx] le one den)
-    (hM : Γ ⊢[PRAAx] le (unit (r*stride k b)) M) (hL : Γ ⊢[PRAAx] le L (M*P))
-    (hCap : Γ ⊢[PRAAx] le (M+L) (unit B)) (hB : Γ ⊢[PRAAx] le B (stride k b*succ r)) :
+    (hb : Γ ⊢[PRAAx] le one b) (hgap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap g a b) (hd : Γ ⊢[PRAAx] le one den)
+    (hM : Γ ⊢[PRAAx] le (unit (r*stride k g)) M) (hL : Γ ⊢[PRAAx] le L (M*P))
+    (hCap : Γ ⊢[PRAAx] le (M+L) (unit B)) (hB : Γ ⊢[PRAAx] le B (stride k g*succ r)) :
     Γ ⊢[PRAAx] bounded (sum (offB body) L (pairT M (data q ordinal c K p l a b u v den k)))
-      ((pw (stride k b) k*num 17)*P) (num 16*unit r) := by
+      ((pw (stride k g) k*num 17)*P) (num 16*unit r) := by
   let x := data q ordinal c K p l a b u v den k
-  let A := pw (stride k b) k*num 17
+  let A := pw (stride k g) k*num 17
   let E := num 16*(M*unit r)
   have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
   have hn := le_trans (unit_positive _) hM
@@ -183,18 +196,20 @@ theorem block_bound (q ordinal c K p l a b u v den M L B k r P : PTm n)
       simpa only [sh,Syn.shift,PTm.subst_num] using (Order.shift_le hc).wk
     have hp' : Δ ⊢[PRAAx] le (num 7) (sh p) := by
       simpa only [sh,Syn.shift,PTm.subst_num] using (Order.shift_le hp).wk
-    have hM' : Δ ⊢[PRAAx] le (unit (sh r*stride (sh k) (sh b))) (sh M) := by
+    have hM' : Δ ⊢[PRAAx] le (unit (sh r*stride (sh k) (sh g))) (sh M) := by
       simpa only [sh,Syn.shift,subst_unit,subst_stride,PTm.subst_mul] using (Order.shift_le hM).wk
     have hCap' : Δ ⊢[PRAAx] le (sh M+sh L) (unit (sh B)) := by
       simpa only [sh,Syn.shift,subst_unit,PTm.subst_add] using (Order.shift_le hCap).wk
-    have hB' : Δ ⊢[PRAAx] le (sh B) (stride (sh k) (sh b)*succ (sh r)) := by
+    have hB' : Δ ⊢[PRAAx] le (sh B) (stride (sh k) (sh g)*succ (sh r)) := by
       simpa only [sh,Syn.shift,subst_stride,PTm.subst_mul,PTm.subst_succ] using (Order.shift_le hB).wk
     have lower : Δ ⊢[PRAAx] le (sh M) N := le_trans (le_add_right _ _) (le_succ_self _)
     have top : Δ ⊢[PRAAx] le N (unit (sh B)) := le_trans
       (le_congr (add_succ (sh M) i) (.eqRefl _) (add_le_add_left (sh M) Prf.hyp0)) hCap'
-    have actual := term_bound (sh q) (sh ordinal) (sh c) (sh K) (sh p) (sh l) N (sh a) (sh b)
+    have gap' : Δ ⊢[PRAAx] RawCharacterDyadicRate.gap (sh g) (sh a) (sh b) := by
+      simpa only [sh,Syn.shift,Fm.shift,RawCharacterDyadicRate.subst_gap] using hgap.shift.wk
+    have actual := term_bound_at_gap (sh q) (sh ordinal) (sh c) (sh K) (sh p) (sh l) N (sh a) (sh b) (sh g)
       (sh u) (sh v) (sh den) (sh B) (sh k) (sh r) hq' ho' hc' hp' (Order.shift_one_le hb).wk
-      (Order.shift_lt ha).wk (Order.shift_one_le hd).wk (le_trans hM' lower) top hB'
+      gap' (Order.shift_one_le hd).wk (le_trans hM' lower) top hB'
     have h16' : Δ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
     have common := bounded_radius_mono_den
       (positive_product _ _ h16' (positive_product _ _ (le_trans (unit_positive _) hM') (unit_positive _)))
@@ -208,5 +223,18 @@ theorem block_bound (q ordinal c K p l a b u v den M L B k r P : PTm n)
     (le_congr (by dsimp only [A]; ipra_ring) (by dsimp only [A,E]; ipra_ring)
       (mul_le_mul_right (A*(num 16*unit r)) hL))
     (sum_bound (offB body) L (pairT M x) A E hE rows)
+
+/-- On any partial dyadic block the original logarithm-weighted sum
+retains one factor two of decay per completed stride. -/
+theorem block_bound (q ordinal c K p l a b u v den M L B k r P : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
+    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) (hd : Γ ⊢[PRAAx] le one den)
+    (hM : Γ ⊢[PRAAx] le (unit (r*stride k b)) M) (hL : Γ ⊢[PRAAx] le L (M*P))
+    (hCap : Γ ⊢[PRAAx] le (M+L) (unit B)) (hB : Γ ⊢[PRAAx] le B (stride k b*succ r)) :
+    Γ ⊢[PRAAx] bounded (sum (offB body) L (pairT M (data q ordinal c K p l a b u v den k)))
+      ((pw (stride k b) k*num 17)*P) (num 16*unit r) :=
+  block_bound_at_gap q ordinal c K p l a b b u v den M L B k r P hq ho hc hp hb
+    (denominator_gap a b ha) hd hM hL hCap hB
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalLogWeight

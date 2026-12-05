@@ -30,7 +30,8 @@ open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor pr
 open RetainedPrimePowerObservationRetiming (character_later log_later)
 open NonprincipalHarmonicLogDyadicBound (log_sample_bounded)
 open RawCharacterFractionalLogWeight (term data subst_data body body_at stride)
-open RawCharacterFractionalLogTail (stage strideBudget finite_tail)
+open RawCharacterDyadicRate (gap)
+open RawCharacterFractionalLogTail (stage strideBudget finite_tail_at_gap)
 open RetainedPrimePowerEulerLine (source)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -126,6 +127,44 @@ theorem same_cutoff (N q ordinal c c' K K' p p' l l' a b u v den B k s : PTm n)
 
 /-- Both literal cutoff samples are compared by retiming only at
 the fixed starting cutoff. The bound is uniform in the terminal cutoffs. -/
+theorem two_cutoff_at_refined_clocks_at_gap (M N r q ordinal c c' K K' p p' l l' a b g u v den k s : PTm n)
+    (hs : Γ ⊢[PRAAx] source q ordinal c p den)
+    (hs' : Γ ⊢[PRAAx] source q ordinal c' p' den)
+    (hb : Γ ⊢[PRAAx] le one b) (hg : Γ ⊢[PRAAx] le one g) (hgap : Γ ⊢[PRAAx] gap g a b)
+    (hc : Γ ⊢[PRAAx] clocks s c c' K K' p p' l l')
+    (hM : Γ ⊢[PRAAx] le (stage r k g) M)
+    (hN : Γ ⊢[PRAAx] le (stage r k g) N) :
+    let A := stage r k g
+    let B := r*stride k g
+    Γ ⊢[PRAAx] distanceBounded
+      (sum body M (data q ordinal c' K' p' l' a b u v den k))
+      (sum body N (data q ordinal c K p l a b u v den k))
+      ((num 4*strideBudget k g)*unit s+(A*rowBudget B k)*unit r) (unit r*unit s) := by
+  let A := stage r k g
+  let B := r*stride k g
+  let U := unit r
+  let V := unit s
+  let C := two*strideBudget k g
+  let D := A*rowBudget B k
+  let x := data q ordinal c' K' p' l' a b u v den k
+  let y := data q ordinal c K p l a b u v den k
+  have hU : Γ ⊢[PRAAx] le one U := unit_positive _
+  have hV : Γ ⊢[PRAAx] le one V := unit_positive _
+  have hUV := positive_product _ _ hU hV
+  have h1 := finite_tail_at_gap M r q ordinal c' K' p' l' a b g u v den k hs' hb hg hgap hM
+  have h2 := same_cutoff A q ordinal c c' K K' p p' l l' a b u v den B k s hs.andE₁ hs.andE₂.andE₁
+    (le_refl _) hb hs.andE₂.andE₂.andE₂.andE₂ hc
+  have first := GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hU hV h1 h2
+  have h3 := distance_symmetric (sum body N y) (sum body A y) C U hU
+    (finite_tail_at_gap N r q ordinal c K p l a b g u v den k hs hb hg hgap hN)
+  have last := distance_radius_mono (sum body A y) (sum body N y) C U (C*V) (U*V) hU hUV
+    (le_congr (.eqRefl _) (by ipra_ring) (le_refl (C*(U*V)))) h3
+  exact distance_congr (.eqRefl _) (.eqRefl _)
+    (by dsimp only [C,D,U,V]; ipra_ring) (.eqRefl _)
+    (distance_triangle_same (sum body M x) (sum body A y) (sum body N y) _ _ _ hUV first last)
+
+/-- Both literal cutoff samples are compared by retiming only at
+the fixed starting cutoff. The bound is uniform in the terminal cutoffs. -/
 theorem two_cutoff_at_refined_clocks (M N r q ordinal c c' K K' p p' l l' a b u v den k s : PTm n)
     (hs : Γ ⊢[PRAAx] source q ordinal c p den)
     (hs' : Γ ⊢[PRAAx] source q ordinal c' p' den)
@@ -139,27 +178,10 @@ theorem two_cutoff_at_refined_clocks (M N r q ordinal c c' K K' p p' l l' a b u 
       (sum body M (data q ordinal c' K' p' l' a b u v den k))
       (sum body N (data q ordinal c K p l a b u v den k))
       ((num 4*strideBudget k b)*unit s+(A*rowBudget B k)*unit r) (unit r*unit s) := by
-  let A := stage r k b
-  let B := r*stride k b
-  let U := unit r
-  let V := unit s
-  let C := two*strideBudget k b
-  let D := A*rowBudget B k
-  let x := data q ordinal c' K' p' l' a b u v den k
-  let y := data q ordinal c K p l a b u v den k
-  have hU : Γ ⊢[PRAAx] le one U := unit_positive _
-  have hV : Γ ⊢[PRAAx] le one V := unit_positive _
-  have hUV := positive_product _ _ hU hV
-  have h1 := finite_tail M r q ordinal c' K' p' l' a b u v den k hs' hb ha hM
-  have h2 := same_cutoff A q ordinal c c' K K' p p' l l' a b u v den B k s hs.andE₁ hs.andE₂.andE₁
-    (le_refl _) hb hs.andE₂.andE₂.andE₂.andE₂ hc
-  have first := GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hU hV h1 h2
-  have h3 := distance_symmetric (sum body N y) (sum body A y) C U hU
-    (finite_tail N r q ordinal c K p l a b u v den k hs hb ha hN)
-  have last := distance_radius_mono (sum body A y) (sum body N y) C U (C*V) (U*V) hU hUV
-    (le_congr (.eqRefl _) (by ipra_ring) (le_refl (C*(U*V)))) h3
-  exact distance_congr (.eqRefl _) (.eqRefl _)
-    (by dsimp only [C,D,U,V]; ipra_ring) (.eqRefl _)
-    (distance_triangle_same (sum body M x) (sum body A y) (sum body N y) _ _ _ hUV first last)
+  have hgap : Γ ⊢[PRAAx] gap b a b :=
+    .andI (le_trans (le_succ_self b) ha)
+      (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+  exact two_cutoff_at_refined_clocks_at_gap M N r q ordinal c c' K K' p p' l l' a b b u v den k s
+    hs hs' hb hb hgap hc hM hN
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalLogRetiming
