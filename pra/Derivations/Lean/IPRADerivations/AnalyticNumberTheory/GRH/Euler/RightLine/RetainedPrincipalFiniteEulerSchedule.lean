@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedReportEulerStage
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightLiteralPrefix
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightUniformSplitTransfer
 
 /-! Finite cutoff and clock choices for the original principal Euler window. -/
 
@@ -11,19 +12,29 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalFiniteEulerS
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexQuarticDyadicTail (dyadic)
+open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedGridResolutionTerm (precisionExponentT resolutionT)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open OneSidedReportScaleTerms (reportHT reportJT)
 open PrincipalRightLiteralPrefix (sourceWeightClock)
+open PrincipalRightUniformDerivative (derivativeCap outerNumerator innerNumerator)
+open PrincipalRightUniformSplitTransfer (splitTransferCost)
 open PrincipalRightUnitPrefix (cutoff cutoff_pays_report)
-open PrincipalTaylorPrescribedBudget (majorantBits majorant_caps)
+open PrincipalTaylorPrescribedBudget (majorantBits majorant_caps prescribedStage prescribed_stage_eq)
+open PrincipalTaylorCommonCutoff (cutoffCostAt)
+open PrincipalTaylorQuarterCoefficientBound (commonCoefficientCap)
+open PrincipalTaylorUniformCoefficientBound (sourceCoefficientCap)
+open QuarticTaylorBudgets (anchor_positive)
 open QuarticTaylorCoefficientProgram (anchor)
 open RetainedPrimePowerEulerName (shell clock)
-open RetainedReportEulerStage (principalDifferenceDenominator)
+open RetainedReportEulerStage
+  (principalDifferenceDenominator principal_difference_radius_paid principal_difference_step_paid)
+open RetainedTaylorDegreeBudget (magnitude blockSize radius_numerators)
 open RetainedRightContourKernelError (phaseBudget)
 open RetainedRightContourValueTransfer (weightNumerator)
+open RetainedTaylorSplitQuotientError (comparisonCost)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -201,5 +212,129 @@ theorem report_ramp_covered (q y : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     change Γ ⊢[PRAAx] le B (two*(num 12*B+num 5))
     ipra_le 23*sl (zero_le B)+10
   exact le_trans cap (pw_le_pw_exp Common.one_le_two exponent)
+
+private theorem literal_coefficient_cap (q J : PTm n) :
+    Γ ⊢[PRAAx] le (sourceCoefficientCap q J) (magnitude q J) := by
+  let A := anchor J
+  let C := cutoffCostAt 3 q A
+  have tail : Γ ⊢[PRAAx] le (monus A one+A+one) (A+A+one) :=
+    add_le_add_right one (add_le_add_right A (Common.monus_le_self A one))
+  have cap : Γ ⊢[PRAAx] le (sourceCoefficientCap q J) (num 5+(C+(A+A+one))) :=
+    add_le_add_left (num 5) (add_le_add_left C tail)
+  have cutoff : Γ ⊢[PRAAx] C ≐ num 144*q*A*A+num 8*q*A+num 36*A*A+num 4*A := by
+    change Γ ⊢[PRAAx] (A+A)*(two*(q*two)*(num 18*A)+two*(q*two))+
+      ((num 4*succ (two*succ (num 3)))*A*A+num 4*A) ≐ _
+    ipra_ring
+  have mag : Γ ⊢[PRAAx] magnitude q J ≐ num 2048*succ q*(succ A*succ A) :=
+    congrMul (congrMul (pw_numeral 2 11) (.eqRefl _)) (Common.pw_two (succ A))
+  refine le_trans cap (le_congr (congrAdd (.eqRefl _) (congrAdd cutoff (.eqRefl _))).eqSymm mag.eqSymm ?_)
+  ipra_le 1904*sl (zero_le (q*A*A)) + 4088*sl (zero_le (q*A)) + 2048*sl (zero_le q) +
+    2012*sl (zero_le (A*A)) + 4090*sl (zero_le A) + sl (zero_le (num 2042))
+
+private theorem literal_disk_caps (q J : PTm n) :
+    let V := RetainedTaylorDegreeBudget.outerNumerator J
+    let C := RetainedTaylorUniformDerivativeBound.derivativeCap q J
+    Γ ⊢[PRAAx] le (outerNumerator J) V ⋏ le (num 8) V ⋏
+      le (derivativeCap q J) C ⋏ le one C := by
+  intro V C
+  let A := anchor J
+  let W := num 8*A
+  have hA : Γ ⊢[PRAAx] le one A := anchor_positive J
+  have h8 : Γ ⊢[PRAAx] le (num 8) W :=
+    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 8) hA)
+  have h3 : Γ ⊢[PRAAx] le (num 3) W :=
+    le_trans (le_of_eq_add (d := num 5) (by ipra_ring)) h8
+  have Wsplit : Γ ⊢[PRAAx] W ≐ num 3+innerNumerator J := eq_add_of_le h3
+  have small : Γ ⊢[PRAAx] le (outerNumerator J) W :=
+    le_congr (.eqRefl _) Wsplit.eqSymm (le_of_eq_add (d := two) (by unfold outerNumerator; ipra_ring))
+  have block : Γ ⊢[PRAAx] blockSize J ≐ num 128*A :=
+    congrMul (pw_numeral 2 7) (.eqRefl A)
+  have grow : Γ ⊢[PRAAx] le (succ W) (num 128*A) := by
+    dsimp only [W]
+    ipra_le sl hA + 119*sl (zero_le A)
+  have big : Γ ⊢[PRAAx] le W V :=
+    Common.le_of_lt_succ (le_congr (.eqRefl _) (block.eqSymm.eqTrans (radius_numerators J).andE₂.andE₂) grow)
+  have v := le_trans small big
+  have c : Γ ⊢[PRAAx] le (derivativeCap q J) C :=
+    Common.mul_le_mul (Common.mul_le_mul (literal_coefficient_cap q J) v) v
+  have hV : Γ ⊢[PRAAx] le one V := (radius_numerators J).andE₁
+  have hM : Γ ⊢[PRAAx] le one (magnitude q J) :=
+    positive_product _ _ (positive_product _ _ (unit_positive (num 11)) (Common.one_le_succ q))
+      (pw_one_le (Common.one_le_succ A) two)
+  exact .andI v (.andI (le_trans h8 big) (.andI c
+    (positive_product _ _ (positive_product _ _ hM hV) hV)))
+
+/-- The derivative and real-step roundoff in the literal Euler row use
+the original report resolution and the fixed real step. -/
+theorem literal_source_difference_paid (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    let B := majorantBits q J
+    let T := principalDifferenceDenominator q J
+    let D := num 16*resolutionT q L (J+num 8)
+    Γ ⊢[PRAAx] le (((num 8*(derivativeCap q J*outerNumerator J))*D+
+      num 288*anchor J*(T*T))*unit B) (T*D) := by
+  intro B T D
+  have bounds := literal_disk_caps (Γ := Γ) q J
+  have lit := mul_le_mul_left (num 8) (Common.mul_le_mul bounds.andE₂.andE₂.andE₁ bounds.andE₁)
+  have source := mul_le_mul_right (unit B)
+    (add_le_add_right (num 288*anchor J*(T*T)) (mul_le_mul_right D lit))
+  exact le_trans source (principal_difference_radius_paid B q J L hq (le_refl B))
+
+private theorem literal_split_cost_paid (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    let B := majorantBits q J
+    Γ ⊢[PRAAx] le (unit B*splitTransferCost q J) (unit (succ (reportSplitStage q J L))) := by
+  intro B
+  let V := RetainedTaylorDegreeBudget.outerNumerator J
+  let C := RetainedTaylorUniformDerivativeBound.derivativeCap q J
+  let C' := derivativeCap q J
+  let R := num 8*(C*V)
+  let E := precisionExponentT q L (J+num 8)
+  let T := principalDifferenceDenominator q J
+  have bounds := literal_disk_caps (Γ := Γ) q J
+  have oneV : Γ ⊢[PRAAx] le one V := (radius_numerators J).andE₁
+  have constant : Γ ⊢[PRAAx] le (num 8) R :=
+    le_congr (Common.mul_one_right (num 8)) (.eqRefl _)
+      (mul_le_mul_left (num 8) (positive_product _ _ bounds.andE₂.andE₂.andE₂ oneV))
+  have derivative : Γ ⊢[PRAAx] le (num 64*C') R :=
+    le_congr (by ipra_ring) (.eqRefl _)
+      (mul_le_mul_left (num 8) (Common.mul_le_mul bounds.andE₂.andE₂.andE₁ bounds.andE₂.andE₁))
+  have sum : Γ ⊢[PRAAx] le (splitTransferCost q J) (two*R) :=
+    le_congr (by dsimp only [splitTransferCost,comparisonCost,C']; ipra_ring) (by ipra_ring)
+      (add_le_add₂ constant derivative)
+  have power : Γ ⊢[PRAAx] unit (succ B) ≐ two*unit B :=
+    (pw_succ two B).eqTrans (mul_comm _ _)
+  have room : Γ ⊢[PRAAx] le (R*unit (succ B)) T :=
+    (principal_difference_step_paid B q J L hq (le_refl B)).andE₁
+  have paid : Γ ⊢[PRAAx] le (unit B*splitTransferCost q J) T :=
+    le_trans (mul_le_mul_left (unit B) sum)
+      (le_congr ((congrMul (.eqRefl R) power).eqTrans (by ipra_ring)) (.eqRefl T) room)
+  have k : Γ ⊢[PRAAx] prescribedStage q J L ≐ E+num 4 := prescribed_stage_eq q J L
+  have kPos : Γ ⊢[PRAAx] le one (prescribedStage q J L) :=
+    le_congr (.eqRefl _) k.eqSymm
+      (le_trans (Common.one_le_succ (num 3)) (le_add_left (num 4) E))
+  have depth : Γ ⊢[PRAAx] le (num 10*B) E := by
+    change Γ ⊢[PRAAx] le (num 10*B) (B*(num 13+num 11*binaryLength (num 128*L)))
+    ipra_le 3*sl (zero_le B) + 11*sl (zero_le (B*binaryLength (num 128*L)))
+  have later : Γ ⊢[PRAAx] le T (unit (succ (reportSplitStage q J L))) :=
+    pw_le_pw_exp Common.one_le_two
+      (le_congr (.eqRefl _) (k.eqSymm.eqTrans (Common.pos_of_one_le kPos))
+        (le_trans depth (le_add_right E (num 4))))
+  exact le_trans paid later
+
+/-- The fixed principal split stage pays the returned-root transfer
+on the original report, including the full right-window weight. -/
+theorem report_split_transfer_paid (q y H L : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hh : Γ ⊢[PRAAx] le one (reportHT y))
+    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8)) :
+    let h := reportHT y
+    let J := reportJT q y
+    Γ ⊢[PRAAx] le ((two*H)*((num 3*phaseBudget y h)*splitTransferCost q J))
+      (num 6*h*unit (succ (reportSplitStage q J L))) := by
+  intro h J
+  have weight : Γ ⊢[PRAAx] le ((two*H)*weightNumerator y h) (num 6*h*unit (majorantBits q J)) :=
+    report_window_weight_paid q y H hq hh hH
+  have paid := literal_split_cost_paid q J L hq
+  have combine := le_trans (mul_le_mul_right (splitTransferCost q J) weight)
+    (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 6*h) paid))
+  exact le_congr (by dsimp only [weightNumerator]; ipra_ring) (.eqRefl _) combine
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalFiniteEulerSchedule
