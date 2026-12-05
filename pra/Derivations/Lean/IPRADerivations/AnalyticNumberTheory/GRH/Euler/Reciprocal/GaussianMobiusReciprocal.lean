@@ -34,9 +34,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- Use a natural part so that no signed subtraction is truncated. -/
 def mask (pos : Bool) : PTm 2 := if pos then GP else GN
 
-private def part (pos : Bool) (B d : PTm n) : PTm n := if pos then muP B d else muN B d
+def part (pos : Bool) (B d : PTm n) : PTm n := if pos then muP B d else muN B d
 
-private theorem mask_at (pos : Bool) (B m d : PTm n) :
+theorem mask_at (pos : Bool) (B m d : PTm n) :
     Γ ⊢[PRAAx] inst2 (mask pos) d (pairT B m) ≐
       (sg d * eqb (rem m d) zero) * part pos B d := by
   cases pos
@@ -64,11 +64,11 @@ def pairTerm (pos : Bool) (w : PTm 2) (x B m d : PTm n) : PTm n :=
 
 ipra_subst pairTerm [GaussianRationalHorner.subst_qmul,subst_factor,subst_inst2,subst_ap2]
 
-private def pairBody (pos : Bool) (w : PTm 2) : PTm 2 :=
+def pairBody (pos : Bool) (w : PTm 2) : PTm 2 :=
   let t : PTm 2 := var 1
   pairTerm pos w (fstT t) (fstT (sndT t)) (sndT (sndT t)) (var 0)
 
-private theorem pair_body_at (pos : Bool) (w : PTm 2) (x B m d : PTm n) :
+theorem pair_body_at (pos : Bool) (w : PTm 2) (x B m d : PTm n) :
     Γ ⊢[PRAAx] inst2 (pairBody pos w) d (pairT x (pairT B m)) ≐ pairTerm pos w x B m d := by
   let t := pairT x (pairT B m)
   have p : Γ ⊢[PRAAx] sndT t ≐ pairT B m := snd_pair _ _
