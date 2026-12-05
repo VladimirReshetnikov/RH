@@ -17,6 +17,7 @@ open GaussianBoundedInverseApartness (lower_near_one factor_lower)
 open GaussianRationalHorner (positive_product)
 open GaussianCoefficientNameBounds (unit_positive)
 open GaussianDyadicRowTail (cutoff)
+open PrincipalTaylorCommonRowError (rawHead)
 open GaussianRootSchedule (binaryLength)
 open PrincipalFactorialEulerProduct (target stage minimum shortStage chainStage)
 open FactorialLevelEulerProduct (modulus)
@@ -74,19 +75,20 @@ def weightFloor (M q J H S j E p : PTm n) :=
   let T := S*E
   weightClock q J zero (ambient H) p T + clocks (modulus q M) N p (T+S) T (j*E) (T*H) T
 
-/-- A lower bound independent of the abscissa denominator and of every
-Euler clock, including the factorial cutoff. -/
-theorem correction_lower (M q J H S j E p K R : PTm n)
+private theorem correction_from_head (M q J H S j E p K C : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S) (hE : Γ ⊢[PRAAx] le one E)
-    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
-    (hR : Γ ⊢[PRAAx] le one R) (hz : Γ ⊢[PRAAx] le S (R*height j (S*H)))
-    (hM : Γ ⊢[PRAAx] le (minimum E) M)
+    (hC : Γ ⊢[PRAAx] le one C) (hM : Γ ⊢[PRAAx] le (minimum E) M)
     (hp : Γ ⊢[PRAAx] le (phaseFloor M q J H S j E) p)
     (hK : Γ ⊢[PRAAx] le (weightFloor M q J H S j E p) K) :
     let T := S*E
-    Γ ⊢[PRAAx] lower (target q M K p (T+S) T (j*E) (T*H) T) one (two*cap q J H R) := by
-  intro T
-  let N := length M q J H E
+    let N := length M q J H E
+    ((Γ ⊢[PRAAx] le one N) → (Γ ⊢[PRAAx] le (num 7) p) →
+      (Γ ⊢[PRAAx] le (outerCutoff q J zero (ambient H)) N) →
+      (Γ ⊢[PRAAx] le (phaseClock N q J zero (ambient H) (box H) (T+S) T (j*E) (T*H) T) p) →
+      (Γ ⊢[PRAAx] le (weightClock q J zero (ambient H) p T) K) →
+      (Γ ⊢[PRAAx] GaussianRationalMetric.bounded (rawHead N q K p (T+S) T (j*E) (T*H) T) C one)) →
+    (Γ ⊢[PRAAx] lower (target q M K p (T+S) T (j*E) (T*H) T) one (two*C)) := by
+  intro T N bound
   let t := stage M E
   let F := phaseClock N q J zero (ambient H) (box H) (T+S) T (j*E) (T*H) T
   let V := t+binaryLength (N*num 316)
@@ -101,9 +103,39 @@ theorem correction_lower (M q J H S j E p K R : PTm n)
   have near := PrincipalFactorialEulerProduct.near_unit q M N K p (T+S) T (j*E) (T*H) T E t
     hq hT hT h7 hE gap hM (le_add_right _ _) (le_add_left _ _) ln
     (le_trans (le_add_right V (num 7)) hV) (le_trans (le_add_left _ _) hK)
-  have up := PrincipalNonzeroOrdinateUpper.shifted_head N q J H S j E K p R hq hS hE hj hH hR hz hn h7 (maximum_left _ _) hF (le_trans (le_add_right _ _) hK)
-  have hc : Γ ⊢[PRAAx] le one (cap q J H R) :=
-    positive_product _ _ (le_trans Common.one_le_two (le_add_right two _)) hR
-  exact factor_lower _ _ one two (cap q J H R) Common.one_le_two hc (lower_near_one _ near) up
+  have up := bound hn h7 (maximum_left _ _) hF (le_trans (le_add_right _ _) hK)
+  exact factor_lower _ _ one two C Common.one_le_two hC (lower_near_one _ near) up
+
+/-- A lower bound independent of the abscissa denominator and of every
+Euler clock, including the factorial cutoff. -/
+theorem correction_lower (M q J H S j E p K R : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S) (hE : Γ ⊢[PRAAx] le one E)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hR : Γ ⊢[PRAAx] le one R) (hz : Γ ⊢[PRAAx] le S (R*height j (S*H)))
+    (hM : Γ ⊢[PRAAx] le (minimum E) M)
+    (hp : Γ ⊢[PRAAx] le (phaseFloor M q J H S j E) p)
+    (hK : Γ ⊢[PRAAx] le (weightFloor M q J H S j E p) K) :
+    let T := S*E
+    Γ ⊢[PRAAx] lower (target q M K p (T+S) T (j*E) (T*H) T) one (two*cap q J H R) := by
+  apply correction_from_head M q J H S j E p K _ hq hS hE
+    (positive_product _ _ (le_trans Common.one_le_two (le_add_right two _)) hR) hM hp hK
+  exact PrincipalNonzeroOrdinateUpper.shifted_head _ q J H S j E K p R hq hS hE hj hH hR hz
+
+def compactCap (q J H R : PTm n) := (two+PrincipalNonzeroOrdinateUpper.compactCap q J H)*R
+
+/-- The correction at a nonzero ordinate has a lower denominator expressed
+entirely in the modulus, chart, height bound, and inverse ordinate bound. -/
+theorem compact_lower (M q J H S j E p K R : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S) (hE : Γ ⊢[PRAAx] le one E)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hR : Γ ⊢[PRAAx] le one R) (hz : Γ ⊢[PRAAx] le S (R*height j (S*H)))
+    (hM : Γ ⊢[PRAAx] le (minimum E) M)
+    (hp : Γ ⊢[PRAAx] le (phaseFloor M q J H S j E) p)
+    (hK : Γ ⊢[PRAAx] le (weightFloor M q J H S j E p) K) :
+    let T := S*E
+    Γ ⊢[PRAAx] lower (target q M K p (T+S) T (j*E) (T*H) T) one (two*compactCap q J H R) := by
+  apply correction_from_head M q J H S j E p K _ hq hS hE
+    (positive_product _ _ (le_trans Common.one_le_two (le_add_right two _)) hR) hM hp hK
+  exact PrincipalNonzeroOrdinateUpper.shifted_head_compact _ q J H S j E K p R hq hS hE hj hH hR hz
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalNonzeroCorrectionLower
