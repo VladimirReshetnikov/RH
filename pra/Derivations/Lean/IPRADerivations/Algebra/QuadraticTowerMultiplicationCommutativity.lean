@@ -51,16 +51,8 @@ def localLaw (h B D T : PTm n) : Fm PTm n := .all
   (lt (var 0) (succ (Syn.shift B)) ⟶ atHeight (Syn.shift h) (Syn.shift B)
     (Syn.shift D) (Syn.shift T) (var 0))
 ipra_subst rowLaw
-@[simp] theorem subst_atWord {k : ℕ} (σ : Fin n → PTm k) (h B D T b u : PTm n) :
-    (atWord h B D T b u).subst σ = atWord (Syn.subst σ h) (Syn.subst σ B) (Syn.subst σ D)
-      (Syn.subst σ T) (Syn.subst σ b) (Syn.subst σ u) := by
-  simp [atWord,Syn.subst_shift,Syn.shift_subst]
-  simp only [Syn.shift,QuadraticTowerArrayCodec.subst_horizon,Syn.subst_subst]
-@[simp] theorem subst_atHeight {k : ℕ} (σ : Fin n → PTm k) (h B D T b : PTm n) :
-    (atHeight h B D T b).subst σ = atHeight (Syn.subst σ h) (Syn.subst σ B) (Syn.subst σ D)
-      (Syn.subst σ T) (Syn.subst σ b) := by
-  simp [atHeight,Syn.subst_shift,Syn.shift_subst]
-  simp only [Syn.shift,QuadraticTowerArrayCodec.subst_horizon,Syn.subst_subst]
+ipra_subst atWord [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
+ipra_subst atHeight [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
 ipra_subst localLaw [Syn.subst_shift, Syn.shift_subst]
 
 def rowSyntax (h B D T b u v : PTm n) : BFm n :=
@@ -157,63 +149,34 @@ theorem base_commutative (B A C b : PTm n) (hb : Γ ⊢[PRAAx] le b B)
 
 theorem local_base (B D : PTm n) : Γ ⊢[PRAAx] localLaw zero B D (QuadraticTowerMultiplicationTable.base B) := by
   refine .allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI ?_))))))))
-  let B' := Syn.shift (Syn.shift (Syn.shift B))
-  let D' := Syn.shift (Syn.shift (Syn.shift D))
-  let b := (var 2 : PTm (n+3))
-  let u := (var 1 : PTm (n+3))
-  let v := (var 0 : PTm (n+3))
-  let Δ := arrayHeight zero (word zero b v) b :: arrayHeight zero (word zero b u) b :: radicandsHeight D' zero b ::
-    lt v (horizon zero b) :: lt u (horizon zero b) :: lt b (succ B') :: ((Γ.map Fm.shift).map Fm.shift).map Fm.shift
-  have ha : Δ ⊢[PRAAx] arrayHeight zero (word zero b u) b := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] arrayHeight zero (word zero b v) b := Prf.hyp0
-  have hr : Δ ⊢[PRAAx] lt b (succ B') := .hyp (by simp [Δ])
-  have hb : Δ ⊢[PRAAx] le b B' := (succ_monus_succ _ _).eqSymm.eqTrans hr
-  simpa [Δ,B',D',b,u,v,Fm.shift,Syn.shift] using base_commutative B' (word zero b u) (word zero b v) b hb ha hc
+  simp [Fm.shift, Syn.shift]
+  exact base_commutative _ _ _ _ (Order.le_of_lt_succ (.hyp (by simp))) Prf.hyp1 Prf.hyp0
 
 theorem local_step (h B D T : PTm n) (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) D T) : Γ ⊢[PRAAx]
     localLaw (succ h) B D (QuadraticTowerMultiplicationTable.step h B T D) := by
-  have ls : ((Γ.map Fm.shift).map Fm.shift).map Fm.shift ⊢[PRAAx]
-      localLaw (Syn.shift (Syn.shift (Syn.shift h)))
-        (budget (Syn.shift (Syn.shift (Syn.shift h))) (Syn.shift (Syn.shift (Syn.shift B))) (Syn.shift (Syn.shift (Syn.shift D))))
-        (Syn.shift (Syn.shift (Syn.shift D))) (Syn.shift (Syn.shift (Syn.shift T))) := by
-    simpa only [Fm.shift,subst_localLaw,QuadraticTowerMultiplicationTable.subst_budget,Syn.shift] using hL.shift.shift.shift
+  have ls := hL.shift.shift.shift
   refine .allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI ?_))))))))
-  let h' := Syn.shift (Syn.shift (Syn.shift h))
-  let B' := Syn.shift (Syn.shift (Syn.shift B))
-  let D' := Syn.shift (Syn.shift (Syn.shift D))
-  let T' := Syn.shift (Syn.shift (Syn.shift T))
-  let b := (var 2 : PTm (n+3))
-  let u := (var 1 : PTm (n+3))
-  let v := (var 0 : PTm (n+3))
-  let Δ := arrayHeight (succ h') (word (succ h') b v) b :: arrayHeight (succ h') (word (succ h') b u) b ::
-    radicandsHeight D' (succ h') b :: lt v (horizon (succ h') b) :: lt u (horizon (succ h') b) :: lt b (succ B') ::
-      ((Γ.map Fm.shift).map Fm.shift).map Fm.shift
-  have ha : Δ ⊢[PRAAx] arrayHeight (succ h') (word (succ h') b u) b := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] arrayHeight (succ h') (word (succ h') b v) b := Prf.hyp0
-  have hd : Δ ⊢[PRAAx] radicandsHeight D' (succ h') b := .hyp (by simp [Δ])
-  have hr : Δ ⊢[PRAAx] lt b (succ B') := .hyp (by simp [Δ])
-  have hb : Δ ⊢[PRAAx] le b B' := (succ_monus_succ _ _).eqSymm.eqTrans hr
-  have lower : Δ ⊢[PRAAx] localLaw h' (budget h' B' D') D' T' := ls.wk.wk.wk.wk.wk.wk
-  simpa [Δ,h',B',D',T',b,u,v,Fm.shift,Syn.shift] using
-    step_commutative h' B' D' T' (word (succ h') b u) (word (succ h') b v) b lower hb hd ha hc
+  simp [Fm.shift, Syn.shift] at ls ⊢
+  exact step_commutative _ _ _ _ _ _ _ ls.wk.wk.wk.wk.wk.wk
+    (Order.le_of_lt_succ (.hyp (by simp))) (.hyp (by simp)) Prf.hyp1 Prf.hyp0
+
+def towerLaw : QuadraticTowerMultiplicationHeight.TowerLaw :=
+  ⟨localLaw, localSyntax, local_formula, subst_localLaw⟩
 
 theorem local_congr {h h' B B' D D' T T' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h')
     (hb : Γ ⊢[PRAAx] B ≐ B') (hd : Γ ⊢[PRAAx] D ≐ D') (ht : Γ ⊢[PRAAx] T ≐ T')
-    (hL : Γ ⊢[PRAAx] localLaw h B D T) : Γ ⊢[PRAAx] localLaw h' B' D' T' := by
-  have p := Prf.eqSubst (localLaw (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
-    ![h,B,D,T] ![h',B',D',T'] (fun i => by fin_cases i; exact hh; exact hb; exact hd; exact ht) (by simpa using hL)
-  simpa using p
+    (hL : Γ ⊢[PRAAx] localLaw h B D T) : Γ ⊢[PRAAx] localLaw h' B' D' T' :=
+  towerLaw.congr hh hb hd ht hL
 
 def forwardLaw (H B D t : PTm n) : Fm PTm n := le t H ⟶ localLaw t (cap H B t D) D (state H B t D)
 def forwardSyntax (H B D t : PTm n) : BFm n := .imp (.le t H)
   (localSyntax t (cap H B t D) D (state H B t D))
 ipra_subst forwardLaw
-theorem forward_formula (H B D t : PTm n) : formula (forwardSyntax H B D t) = forwardLaw H B D t := by
-  simp [forwardSyntax,forwardLaw,formula,local_formula,BFm.le,le]
+theorem forward_formula (H B D t : PTm n) : formula (forwardSyntax H B D t) = forwardLaw H B D t :=
+  towerLaw.fwd_formula H B D t
 
 theorem forward_zero (H B D : PTm n) : Γ ⊢[PRAAx] forwardLaw H B D zero :=
-  .impI (local_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (QuadraticTowerMultiplicationHeight.state_zero H B D).wk.eqSymm (local_base _ D))
+  towerLaw.fwd_zero H B D (local_base _ D)
 
 theorem forward_step (H B D t : PTm n) (ih : Γ ⊢[PRAAx] forwardLaw H B D t) : Γ ⊢[PRAAx]
     forwardLaw H B D (succ t) :=
@@ -222,21 +185,12 @@ theorem forward_step (H B D t : PTm n) (ih : Γ ⊢[PRAAx] forwardLaw H B D t) :
 
 /-- One fixed finite word-pair syntax is reflected before induction. -/
 theorem forward_all (H B D : PTm n) : Γ ⊢[PRAAx] .all
-    (formula (forwardSyntax (Syn.shift H) (Syn.shift B) (Syn.shift D) (var 0))) := by
-  refine Foundations.BoundedSyntaxInduction.induction_of_formula _ (forward_formula _ _ _ _) ?_ ?_
-  · simpa only [subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      forward_zero (Γ := Γ) H B D
-  · simpa only [subst_forwardLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
-      forward_step (Syn.shift H) (Syn.shift B) (Syn.shift D) (var 0) (Prf.hyp0 (Γ := Γ.map Fm.shift))
+    (formula (forwardSyntax (Syn.shift H) (Syn.shift B) (Syn.shift D) (var 0))) :=
+  towerLaw.fwd_all H B D (forward_zero H B D) (forward_step _ _ _ _)
 
 theorem table_commutativity (h B D : PTm n) : Γ ⊢[PRAAx]
-    localLaw h B D (QuadraticTowerMultiplicationTable.table h B D) := by
-  have gate : Γ ⊢[PRAAx] forwardLaw h B D h := by
-    simpa only [forward_formula,subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      (forward_all (Γ := Γ) h B D).allE h
-  exact local_congr (.eqRefl _)
-    (Foundations.BackwardDemand.horizon_final QuadraticTowerMultiplicationTable.demandF h B D)
-    (.eqRefl _) (.eqRefl _) (Prf.impE gate (le_refl h))
+    localLaw h B D (QuadraticTowerMultiplicationTable.table h B D) :=
+  towerLaw.table_law (forward_all h B D)
 
 theorem query_commutative (h B D A C b : PTm n) (hb : Γ ⊢[PRAAx] le b B)
     (hD : Γ ⊢[PRAAx] radicandsHeight D h b) (ha : Γ ⊢[PRAAx] arrayHeight h A b)
@@ -287,8 +241,7 @@ theorem actual_multiplication_commutative_predicate_closed : ([] : List (Fm PTm 
   closeUniv 3 (table_commutativity _ _ _)
 theorem actual_finite_forward_commutativity_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (forwardLaw (var 0) (var 1) (var 2) (var 3)) :=
-  closeUniv 4 (by simpa only [forward_formula,subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    (forward_all (Γ := ([] : List (Fm PTm 4))) (var 0) (var 1) (var 2)).allE (var 3))
+  closeUniv 4 (towerLaw.fwd_at (var 3) (forward_all (var 0) (var 1) (var 2)))
 theorem original_heights_actual_multiplication_commutative_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6
     (le (var 5) (var 1) ⟶ radicandsHeight (var 2) (var 0) (var 5) ⟶ arrayHeight (var 0) (var 3) (var 5) ⟶ arrayHeight (var 0) (var 4) (var 5) ⟶
       QuadraticTowerMultiplicationTable.query (var 0) (var 1) (var 2) (var 3) (var 4) ≐

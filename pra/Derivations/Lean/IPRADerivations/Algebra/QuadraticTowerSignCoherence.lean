@@ -44,11 +44,7 @@ def localLaw (h B C D T U : PTm n) : Fm PTm n := .all
   (lt (var 0) (succ (Syn.shift B)) ⟶ le (var 0) (Syn.shift C) ⟶
     atHeight (Syn.shift h) (Syn.shift B) (Syn.shift C) (Syn.shift D) (Syn.shift T) (Syn.shift U) (var 0))
 ipra_subst rowLaw
-@[simp] theorem subst_atHeight {k : ℕ} (σ : Fin n → PTm k) (h B C D T U b : PTm n) :
-    (atHeight h B C D T U b).subst σ = atHeight (Syn.subst σ h) (Syn.subst σ B) (Syn.subst σ C)
-      (Syn.subst σ D) (Syn.subst σ T) (Syn.subst σ U) (Syn.subst σ b) := by
-  simp [atHeight,Syn.subst_shift,Syn.shift_subst]
-  simp only [Syn.shift,QuadraticTowerArrayCodec.subst_horizon,Syn.subst_subst]
+ipra_subst atHeight [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
 ipra_subst localLaw [Syn.subst_shift, Syn.shift_subst]
 
 def rowSyntax (h B C D T U b u : PTm n) : BFm n :=
@@ -179,27 +175,10 @@ theorem local_step (h B C D T U : PTm n)
     (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) (budget h C D) D T U) : Γ ⊢[PRAAx]
     localLaw (succ h) B C D (QuadraticTowerSignTable.step h B T D) (QuadraticTowerSignTable.step h C U D) := by
   have ls := hL.shift.shift
-  simp only [Fm.shift, subst_localLaw, QuadraticTowerMultiplicationTable.subst_budget] at ls
   refine .allI (.impI (.impI (.allI (.impI (.impI (.impI ?_))))))
-  let h' := Syn.shift (Syn.shift h)
-  let B' := Syn.shift (Syn.shift B)
-  let C' := Syn.shift (Syn.shift C)
-  let D' := Syn.shift (Syn.shift D)
-  let T' := Syn.shift (Syn.shift T)
-  let U' := Syn.shift (Syn.shift U)
-  let b := (var 1 : PTm (n+2))
-  let u := (var 0 : PTm (n+2))
-  let R := horizon (succ h') b
-  let Δ := arrayHeight (succ h') (word (succ h') b u) b :: radicandsHeight D' (succ h') b ::
-    lt u R :: le b C' :: lt b (succ B') :: (Γ.map Fm.shift).map Fm.shift
-  have ha : Δ ⊢[PRAAx] arrayHeight (succ h') (word (succ h') b u) b := Prf.hyp0
-  have hd : Δ ⊢[PRAAx] radicandsHeight D' (succ h') b := .hyp (by simp [Δ])
-  have hbRange : Δ ⊢[PRAAx] lt b (succ B') := .hyp (by simp [Δ])
-  have hb : Δ ⊢[PRAAx] le b B' := (succ_monus_succ _ _).eqSymm.eqTrans hbRange
-  have hc : Δ ⊢[PRAAx] le b C' := .hyp (by simp [Δ])
-  have lower : Δ ⊢[PRAAx] localLaw h' (budget h' B' D') (budget h' C' D') D' T' U' := ls.wk.wk.wk.wk.wk
-  simpa [Δ,h',B',C',D',T',U',b,u,R,Fm.shift,Syn.shift] using
-    step_coherent_at (Γ := Δ) h' B' C' D' T' U' b (word (succ h') b u) lower hb hc hd ha
+  simp [Fm.shift, Syn.shift] at ls ⊢
+  exact step_coherent_at _ _ _ _ _ _ _ _ ls.wk.wk.wk.wk.wk
+    (Order.le_of_lt_succ (.hyp (by simp))) (.hyp (by simp)) Prf.hyp1 Prf.hyp0
 
 theorem read_table_congr (h B S T A : PTm n) (hS : Γ ⊢[PRAAx] S ≐ T) : Γ ⊢[PRAAx] read h B S A ≐ read h B T A :=
   congrAp2 remF (entry_congr hS (.eqRefl _)) (.eqRefl _)
@@ -219,41 +198,31 @@ theorem base_coherent_at (B C b A : PTm n) (hb : Γ ⊢[PRAAx] le b B) (hc : Γ 
 theorem local_base (B C D : PTm n) : Γ ⊢[PRAAx] localLaw zero B C D
     (QuadraticTowerSignTable.base B) (QuadraticTowerSignTable.base C) := by
   refine .allI (.impI (.impI (.allI (.impI (.impI (.impI ?_))))))
-  let B' := Syn.shift (Syn.shift B)
-  let C' := Syn.shift (Syn.shift C)
-  let D' := Syn.shift (Syn.shift D)
-  let b := (var 1 : PTm (n+2))
-  let u := (var 0 : PTm (n+2))
-  let R := horizon zero b
-  let Δ := arrayHeight zero (word zero b u) b :: radicandsHeight D' zero b ::
-    lt u R :: le b C' :: lt b (succ B') :: (Γ.map Fm.shift).map Fm.shift
-  have hbRange : Δ ⊢[PRAAx] lt b (succ B') := .hyp (by simp [Δ])
-  have hb : Δ ⊢[PRAAx] le b B' := (succ_monus_succ _ _).eqSymm.eqTrans hbRange
-  have hc : Δ ⊢[PRAAx] le b C' := .hyp (by simp [Δ])
-  have ha : Δ ⊢[PRAAx] arrayHeight zero (word zero b u) b := Prf.hyp0
-  simpa [Δ,B',C',D',b,u,R,Fm.shift,Syn.shift] using base_coherent_at (Γ := Δ) B' C' b (word zero b u) hb hc ha
-
-theorem local_congr {h h' B B' C C' D D' T T' U U' : PTm n}
-    (hh : Γ ⊢[PRAAx] h ≐ h') (hb : Γ ⊢[PRAAx] B ≐ B') (hc : Γ ⊢[PRAAx] C ≐ C')
-    (hd : Γ ⊢[PRAAx] D ≐ D') (ht : Γ ⊢[PRAAx] T ≐ T') (hu : Γ ⊢[PRAAx] U ≐ U')
-    (hL : Γ ⊢[PRAAx] localLaw h B C D T U) : Γ ⊢[PRAAx] localLaw h' B' C' D' T' U' := by
-  have p := Prf.eqSubst (localLaw (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : Fm PTm 6)
-    ![h,B,C,D,T,U] ![h',B',C',D',T',U']
-      (fun i => by fin_cases i; exact hh; exact hb; exact hc; exact hd; exact ht; exact hu) (by simpa using hL)
-  simpa using p
+  simp [Fm.shift, Syn.shift]
+  exact base_coherent_at _ _ _ _ (Order.le_of_lt_succ (.hyp (by simp))) (.hyp (by simp)) Prf.hyp0
 
 open QuadraticTowerMultiplicationHeight (cap)
 
 def state (H B t D : PTm n) : PTm n := Foundations.DemandRecursion.V QuadraticTowerMultiplicationTable.demandF
   QuadraticTowerSignTable.baseSchema QuadraticTowerSignTable.stepSchema H B t D
+ipra_subst state
+
+def pairedLaw : QuadraticTowerMultiplicationCoherence.PairedTowerLaw :=
+  ⟨localLaw, localSyntax, state, local_formula, subst_localLaw, subst_state⟩
+
+theorem local_congr {h h' B B' C C' D D' T T' U U' : PTm n}
+    (hh : Γ ⊢[PRAAx] h ≐ h') (hb : Γ ⊢[PRAAx] B ≐ B') (hc : Γ ⊢[PRAAx] C ≐ C')
+    (hd : Γ ⊢[PRAAx] D ≐ D') (ht : Γ ⊢[PRAAx] T ≐ T') (hu : Γ ⊢[PRAAx] U ≐ U')
+    (hL : Γ ⊢[PRAAx] localLaw h B C D T U) : Γ ⊢[PRAAx] localLaw h' B' C' D' T' U' :=
+  pairedLaw.congr hh hb hc hd ht hu hL
+
 def forwardLaw (H B C D t : PTm n) : Fm PTm n := le t H ⟶
   localLaw t (cap H B t D) (cap H C t D) D (state H B t D) (state H C t D)
 def forwardSyntax (H B C D t : PTm n) : BFm n := .imp (.le t H)
   (localSyntax t (cap H B t D) (cap H C t D) D (state H B t D) (state H C t D))
-ipra_subst state
 ipra_subst forwardLaw
-theorem forward_formula (H B C D t : PTm n) : formula (forwardSyntax H B C D t) = forwardLaw H B C D t := by
-  simp [forwardSyntax,forwardLaw,formula,local_formula,BFm.le,le]
+theorem forward_formula (H B C D t : PTm n) : formula (forwardSyntax H B C D t) = forwardLaw H B C D t :=
+  pairedLaw.fwd_formula H B C D t
 
 theorem state_zero (H B D : PTm n) : Γ ⊢[PRAAx] state H B zero D ≐ QuadraticTowerSignTable.base (cap H B zero D) := by
   simpa only [state,QuadraticTowerMultiplicationHeight.cap,QuadraticTowerSignTable.baseSchema,
@@ -285,24 +254,12 @@ theorem forward_step (H B C D t : PTm n) (ih : Γ ⊢[PRAAx] forwardLaw H B C D 
     (state_succ H B t D).eqSymm (state_succ H C t D).eqSymm next
 
 theorem forward_all (H B C D : PTm n) : Γ ⊢[PRAAx] .all
-    (formula (forwardSyntax (Syn.shift H) (Syn.shift B) (Syn.shift C) (Syn.shift D) (var 0))) := by
-  refine Foundations.BoundedSyntaxInduction.induction_of_formula _ (forward_formula _ _ _ _ _) ?_ ?_
-  · simpa only [subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      forward_zero (Γ := Γ) H B C D
-  · simpa only [subst_forwardLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
-      forward_step (Syn.shift H) (Syn.shift B) (Syn.shift C) (Syn.shift D) (var 0) (Prf.hyp0 (Γ := Γ.map Fm.shift))
+    (formula (forwardSyntax (Syn.shift H) (Syn.shift B) (Syn.shift C) (Syn.shift D) (var 0))) :=
+  pairedLaw.fwd_all H B C D (forward_zero H B C D) (forward_step _ _ _ _ _)
 
 theorem table_coherence (h B C D : PTm n) : Γ ⊢[PRAAx] localLaw h B C D
-    (QuadraticTowerSignTable.table h B D) (QuadraticTowerSignTable.table h C D) := by
-  have gate : Γ ⊢[PRAAx] forwardLaw h B C D h := by
-    simpa only [forward_formula,subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      (forward_all (Γ := Γ) h B C D).allE h
-  have terminal : Γ ⊢[PRAAx] localLaw h (cap h B h D) (cap h C h D) D (state h B h D) (state h C h D) :=
-    .impE gate (le_refl h)
-  exact local_congr (.eqRefl _)
-    (Foundations.BackwardDemand.horizon_final QuadraticTowerMultiplicationTable.demandF h B D)
-    (Foundations.BackwardDemand.horizon_final QuadraticTowerMultiplicationTable.demandF h C D)
-    (.eqRefl _) (.eqRefl _) (.eqRefl _) terminal
+    (QuadraticTowerSignTable.table h B D) (QuadraticTowerSignTable.table h C D) :=
+  pairedLaw.table_law (forward_all h B C D)
 
 theorem query_cap_independent (h B C D A b : PTm n) (hb : Γ ⊢[PRAAx] le b B) (hc : Γ ⊢[PRAAx] le b C)
     (hD : Γ ⊢[PRAAx] radicandsHeight D h b) (ha : Γ ⊢[PRAAx] arrayHeight h A b) : Γ ⊢[PRAAx]
@@ -342,12 +299,8 @@ theorem actual_independent_sign_tables_coherent_closed : ([] : List (Fm PTm 0)) 
 
 theorem actual_paired_sign_forward_coherent_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     (le (var 4) (var 0) ⟶ localLaw (var 4) (cap (var 0) (var 1) (var 4) (var 3)) (cap (var 0) (var 2) (var 4) (var 3))
-      (var 3) (state (var 0) (var 1) (var 4) (var 3)) (state (var 0) (var 2) (var 4) (var 3))) := by
-  apply closeUniv 5
-  have proof : ([] : List (Fm PTm 5)) ⊢[PRAAx] forwardLaw (var 0) (var 1) (var 2) (var 3) (var 4) := by
-    simpa only [forward_formula,subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      (forward_all (Γ := []) (var 0 : PTm 5) (var 1) (var 2) (var 3)).allE (var 4)
-  exact proof
+      (var 3) (state (var 0) (var 1) (var 4) (var 3)) (state (var 0) (var 2) (var 4) (var 3))) :=
+  closeUniv 5 (pairedLaw.fwd_at (var 4) (forward_all (var 0) (var 1) (var 2) (var 3)))
 
 theorem actual_sign_query_independent_caps_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6
     (le (var 5) (var 1) ⟶ le (var 5) (var 2) ⟶ radicandsHeight (var 3) (var 0) (var 5) ⟶

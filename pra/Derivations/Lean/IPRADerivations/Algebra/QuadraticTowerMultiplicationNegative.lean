@@ -97,45 +97,37 @@ theorem query_double_negative (h B D A C b : PTm n) (hb : Γ ⊢[PRAAx] le (amp 
 
 
 /-- True constructed half identities retain the original raw array. -/
-theorem left_negative (h A : PTm n) : Γ ⊢[PRAAx]
-    leftHalf h (negated (succ h) A) ≐ negated h (leftHalf h A) := by
+private theorem half_negative (h A off : PTm n)
+    (hbound : (lt (var 0) (QuadraticTowerCoefficients.width (Syn.shift h)) :: Γ.map Fm.shift) ⊢[PRAAx]
+      lt (Syn.shift off+var 0) (QuadraticTowerCoefficients.width (succ (Syn.shift h)))) :
+    Γ ⊢[PRAAx] Foundations.RealizerComposition.slice (negated (succ h) A) off (QuadraticTowerCoefficients.width h) ≐
+      negated h (Foundations.RealizerComposition.slice A off (QuadraticTowerCoefficients.width h)) := by
   apply Foundations.SequenceEquality.sequence_equal Foundations.RealizerComposition.sliceBody
     QuadraticTowerCoefficientArithmetic.negativeBody (QuadraticTowerCoefficients.width h)
-      (pairT zero (negated (succ h) A)) (leftHalf h A)
+      (pairT off (negated (succ h) A)) (Foundations.RealizerComposition.slice A off (QuadraticTowerCoefficients.width h))
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (QuadraticTowerCoefficients.width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (QuadraticTowerCoefficients.width (succ (Syn.shift h))) :=
-    lt_of_lt_of_le Prf.hyp0 (QuadraticTowerCoefficientArithmetic.width_le_next _)
   have actual := (Foundations.RealizerComposition.sliceBody_at (Γ := Δ)
-    (negated (succ (Syn.shift h)) (Syn.shift A)) zero (var 0)).eqTrans
-      ((Foundations.SequenceComposition.entry_congr (.eqRefl _) (zero_add _)).eqTrans
-        (QuadraticTowerCoefficientArithmetic.negated_lookup _ _ _ hi))
-  have source : Δ ⊢[PRAAx] entry (leftHalf (Syn.shift h) (Syn.shift A)) (var 0) ≐ entry (Syn.shift A) (var 0) :=
-    (Foundations.RealizerComposition.slice_lookup _ zero _ _ Prf.hyp0).eqTrans
-      (Foundations.SequenceComposition.entry_congr (.eqRefl _) (zero_add _))
-  simpa only [Δ,Syn.shift,subst_pairT,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,
-    QuadraticTowerCoefficientArithmetic.subst_negated,QuadraticTowerCoefficientArithmetic.negative_body_at,
-    QuadraticTowerMultiplicationTable.subst_leftHalf,QuadraticTowerCoefficients.subst_width] using
-      actual.eqTrans (RationalAlgebra.negative_congr source.eqSymm)
-
-theorem right_negative (h A : PTm n) : Γ ⊢[PRAAx]
-    rightHalf h (negated (succ h) A) ≐ negated h (rightHalf h A) := by
-  apply Foundations.SequenceEquality.sequence_equal Foundations.RealizerComposition.sliceBody
-    QuadraticTowerCoefficientArithmetic.negativeBody (QuadraticTowerCoefficients.width h)
-      (pairT (QuadraticTowerCoefficients.width h) (negated (succ h) A)) (rightHalf h A)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (QuadraticTowerCoefficients.width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi := QuadraticTowerCoefficientArithmetic.right_half_bound (Γ := Δ) (Syn.shift h) (var 0) Prf.hyp0
-  have actual := (Foundations.RealizerComposition.sliceBody_at (Γ := Δ)
-    (negated (succ (Syn.shift h)) (Syn.shift A)) (QuadraticTowerCoefficients.width (Syn.shift h)) (var 0)).eqTrans
-      (QuadraticTowerCoefficientArithmetic.negated_lookup _ _ _ hi)
-  have source : Δ ⊢[PRAAx] entry (rightHalf (Syn.shift h) (Syn.shift A)) (var 0) ≐
-      entry (Syn.shift A) (QuadraticTowerCoefficients.width (Syn.shift h)+var 0) :=
+    (negated (succ (Syn.shift h)) (Syn.shift A)) (Syn.shift off) (var 0)).eqTrans
+      (QuadraticTowerCoefficientArithmetic.negated_lookup _ _ _ hbound)
+  have source : Δ ⊢[PRAAx] entry (Foundations.RealizerComposition.slice (Syn.shift A) (Syn.shift off)
+      (QuadraticTowerCoefficients.width (Syn.shift h))) (var 0) ≐ entry (Syn.shift A) (Syn.shift off+var 0) :=
     Foundations.RealizerComposition.slice_lookup _ _ _ _ Prf.hyp0
   simpa only [Δ,Syn.shift,subst_pairT,ConciseIPRA.PTm.subst_succ,QuadraticTowerCoefficients.subst_width,
     QuadraticTowerCoefficientArithmetic.subst_negated,QuadraticTowerCoefficientArithmetic.negative_body_at,
-    QuadraticTowerMultiplicationTable.subst_rightHalf,QuadraticTowerMultiplicationTable.rightHalf,
     Foundations.RealizerComposition.subst_slice] using actual.eqTrans (RationalAlgebra.negative_congr source.eqSymm)
+
+theorem left_negative (h A : PTm n) : Γ ⊢[PRAAx]
+    leftHalf h (negated (succ h) A) ≐ negated h (leftHalf h A) :=
+  half_negative h A zero (by
+    simpa [Syn.shift] using lt_congr (zero_add (var 0)).eqSymm (.eqRefl _)
+      (lt_of_lt_of_le Prf.hyp0 (QuadraticTowerCoefficientArithmetic.width_le_next _)))
+
+theorem right_negative (h A : PTm n) : Γ ⊢[PRAAx]
+    rightHalf h (negated (succ h) A) ≐ negated h (rightHalf h A) :=
+  half_negative h A (QuadraticTowerCoefficients.width h) (by
+    simpa only [Syn.shift,QuadraticTowerCoefficients.subst_width] using
+      QuadraticTowerCoefficientArithmetic.right_half_bound (Syn.shift h) (var 0) Prf.hyp0)
 
 /-- The sign recipe's SAME actual norm is invariant under negation.
 The actual lower cap covers amp(b) by its proved path budget. -/

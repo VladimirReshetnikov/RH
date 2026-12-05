@@ -48,21 +48,9 @@ def localLaw (h B D T : PTm n) : Fm PTm n := .all
   (lt (var 0) (succ (Syn.shift B)) ⟶ atHeight (Syn.shift h) (Syn.shift B)
     (Syn.shift D) (Syn.shift T) (var 0))
 ipra_subst rowLaw
-@[simp] theorem subst_atSecond {k : ℕ} (σ : Fin n → PTm k) (h B D T b u v : PTm n) :
-    (atSecond h B D T b u v).subst σ = atSecond (Syn.subst σ h) (Syn.subst σ B) (Syn.subst σ D)
-      (Syn.subst σ T) (Syn.subst σ b) (Syn.subst σ u) (Syn.subst σ v) := by
-  simp [atSecond,Syn.subst_shift,Syn.shift_subst]
-  simp only [Syn.shift,QuadraticTowerArrayCodec.subst_horizon,Syn.subst_subst]
-@[simp] theorem subst_atWord {k : ℕ} (σ : Fin n → PTm k) (h B D T b u : PTm n) :
-    (atWord h B D T b u).subst σ = atWord (Syn.subst σ h) (Syn.subst σ B) (Syn.subst σ D)
-      (Syn.subst σ T) (Syn.subst σ b) (Syn.subst σ u) := by
-  simp [atWord,Syn.subst_shift,Syn.shift_subst]
-  simp only [Syn.shift,QuadraticTowerArrayCodec.subst_horizon,Syn.subst_subst]
-@[simp] theorem subst_atHeight {k : ℕ} (σ : Fin n → PTm k) (h B D T b : PTm n) :
-    (atHeight h B D T b).subst σ = atHeight (Syn.subst σ h) (Syn.subst σ B) (Syn.subst σ D)
-      (Syn.subst σ T) (Syn.subst σ b) := by
-  simp [atHeight,Syn.subst_shift,Syn.shift_subst]
-  simp only [Syn.shift,QuadraticTowerArrayCodec.subst_horizon,Syn.subst_subst]
+ipra_subst atSecond [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
+ipra_subst atWord [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
+ipra_subst atHeight [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
 ipra_subst localLaw [Syn.subst_shift, Syn.shift_subst]
 
 def rowSyntax (h B D T b u v w : PTm n) : BFm n := .imp (.le (productHeight h b) B)
@@ -109,11 +97,9 @@ theorem local_at (h B D T b u v w : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     simpa [atSecond] using (Prf.impE vg hv).allE w
   exact .impE (.impE (.impE (.impE (.impE (.impE wg hw) hb) hD) ha) hc) he
 
-theorem values_of_equal (h A C : PTm n) (eq : Γ ⊢[PRAAx] A ≐ C) : Γ ⊢[PRAAx] equalValues h A C := by
-  have proof := Prf.eqSubst (Γ := Γ) (Ax := PRAAx) (equalValues (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![h,A,A] ![h,A,C] (fun i => by fin_cases i; exact .eqRefl _; exact .eqRefl _; exact eq)
-      (by simpa using QuadraticTowerMultiplicationZero.values_refl (Γ := Γ) h A)
-  simpa using proof
+theorem values_of_equal (h A C : PTm n) (eq : Γ ⊢[PRAAx] A ≐ C) : Γ ⊢[PRAAx] equalValues h A C :=
+  .allI (.impI (RationalArgmin.rationalEq_congr (.eqRefl _)
+    (Foundations.SequenceComposition.entry_congr eq.shift.wk (.eqRefl _)) (.eqRefl _)))
 
 theorem lookup_associative (h B D T A C E b : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hb : Γ ⊢[PRAAx] le (productHeight h b) B) (hD : Γ ⊢[PRAAx] radicandsHeight D h b)
@@ -272,31 +258,27 @@ theorem pair_product_associative (h B D T a b c e f g d s : PTm n)
       (hz : Γ ⊢[PRAAx] arrayHeight h Z r) : Γ ⊢[PRAAx] m (m X Y) Z ≐ m X (m Y Z) :=
     lookup_associative h K D T X Y Z r hL uK dr hx hy hz
   have ddU := QuadraticTowerMultiplicationHeight.array_mono _ _ _ _ dd ru
+  have lc {A1 A2 E1 E2 : PTm n} (ha : Γ ⊢[PRAAx] A1 ≐ A2) (he : Γ ⊢[PRAAx] E1 ≐ E2) :
+      Γ ⊢[PRAAx] m A1 E1 ≐ m A2 E2 :=
+    QuadraticTowerMultiplicationCoherence.lookup_congr (.eqRefl h) (.eqRefl K) (.eqRefl T) ha he
+  have ac {X1 X2 Y1 Y2 : PTm n} (hx : Γ ⊢[PRAAx] X1 ≐ X2) (hy : Γ ⊢[PRAAx] Y1 ≐ Y2) :
+      Γ ⊢[PRAAx] added h X1 Y1 ≐ added h X2 Y2 :=
+    QuadraticTowerCoefficientArithmetic.added_congr (.eqRefl h) hx hy
   have leftFirst : Γ ⊢[PRAAx]
       firstProduct h K T d (firstProduct h K T d a b c e) (secondProduct h K T a b c e) f g ≐
         added h (added h (m (m a c) f) (m (m (m b e) d) f))
           (added h (m (m (m a e) g) d) (m (m (m b c) g) d)) :=
-    QuadraticTowerCoefficientArithmetic.added_congr (.eqRefl h)
-      (leftR _ _ f acH bedH fr)
-      ((QuadraticTowerMultiplicationCoherence.lookup_congr (.eqRefl h) (.eqRefl K) (.eqRefl T)
-        (leftR _ _ g aeH bcH gr) (.eqRefl d)).eqTrans
-          (leftU _ _ d (nextH _ _ aeH gr) (nextH _ _ bcH gr) ddU))
+    ac (leftR _ _ f acH bedH fr) ((lc (leftR _ _ g aeH bcH gr) (.eqRefl d)).eqTrans
+      (leftU _ _ d (nextH _ _ aeH gr) (nextH _ _ bcH gr) ddU))
   have rightFirst : Γ ⊢[PRAAx]
       firstProduct h K T d a b (firstProduct h K T d c e f g) (secondProduct h K T c e f g) ≐
         added h (added h (m a (m c f)) (m a (m (m e g) d)))
           (added h (m (m b (m c g)) d) (m (m b (m e f)) d)) :=
-    QuadraticTowerCoefficientArithmetic.added_congr (.eqRefl h)
-      (rightR a _ _ ar cfH egdH)
-      ((QuadraticTowerMultiplicationCoherence.lookup_congr (.eqRefl h) (.eqRefl K) (.eqRefl T)
-        (rightR b _ _ br cgH efH) (.eqRefl d)).eqTrans
-          (leftU _ _ d (nextH _ _ br cgH) (nextH _ _ br efH) ddU))
-  have firstMap := QuadraticTowerCoefficientArithmetic.added_congr (.eqRefl h)
-    (QuadraticTowerCoefficientArithmetic.added_congr (.eqRefl h) (asR a c f ar cr fr)
-      (quartic_move h K D T b e f d r hL hComm uK dr br er fr dd beH))
-    (QuadraticTowerCoefficientArithmetic.added_congr (.eqRefl h)
-      (quartic_right h K D T a e g d r hL uK dr ar er gr dd egH)
-      (QuadraticTowerMultiplicationCoherence.lookup_congr (.eqRefl h) (.eqRefl K) (.eqRefl T)
-        (asR b c g br cr gr) (.eqRefl d)))
+    ac (rightR a _ _ ar cfH egdH) ((lc (rightR b _ _ br cgH efH) (.eqRefl d)).eqTrans
+      (leftU _ _ d (nextH _ _ br cgH) (nextH _ _ br efH) ddU))
+  have firstMap := ac
+    (ac (asR a c f ar cr fr) (quartic_move h K D T b e f d r hL hComm uK dr br er fr dd beH))
+    (ac (quartic_right h K D T a e g d r hL uK dr ar er gr dd egH) (lc (asR b c g br cr gr) (.eqRefl d)))
   have firstEq : Γ ⊢[PRAAx]
       firstProduct h K T d (firstProduct h K T d a b c e) (secondProduct h K T a b c e) f g ≐
         firstProduct h K T d a b (firstProduct h K T d c e f g) (secondProduct h K T c e f g) :=
@@ -304,15 +286,15 @@ theorem pair_product_associative (h B D T a b c e f g d s : PTm n)
   have leftSecond : Γ ⊢[PRAAx]
       secondProduct h K T (firstProduct h K T d a b c e) (secondProduct h K T a b c e) f g ≐
         added h (added h (m (m a c) g) (m (m (m b e) d) g)) (added h (m (m a e) f) (m (m b c) f)) :=
-    QuadraticTowerCoefficientArithmetic.added_congr (.eqRefl h) (leftR _ _ g acH bedH gr) (leftR _ _ f aeH bcH fr)
+    ac (leftR _ _ g acH bedH gr) (leftR _ _ f aeH bcH fr)
   have rightSecond : Γ ⊢[PRAAx]
       secondProduct h K T a b (firstProduct h K T d c e f g) (secondProduct h K T c e f g) ≐
         added h (added h (m a (m c g)) (m a (m e f))) (added h (m b (m c f)) (m b (m (m e g) d))) :=
-    QuadraticTowerCoefficientArithmetic.added_congr (.eqRefl h) (rightR a _ _ ar cgH efH) (rightR b _ _ br cfH egdH)
-  have secondMap := QuadraticTowerCoefficientArithmetic.added_congr (.eqRefl h)
-    (QuadraticTowerCoefficientArithmetic.added_congr (.eqRefl h) (asR a c g ar cr gr)
+    ac (rightR a _ _ ar cgH efH) (rightR b _ _ br cfH egdH)
+  have secondMap := ac
+    (ac (asR a c g ar cr gr)
       ((quartic_move h K D T b e g d r hL hComm uK dr br er gr dd beH).eqTrans (asR b (m e g) d br egH dd)))
-    (QuadraticTowerCoefficientArithmetic.added_congr (.eqRefl h) (asR a e f ar er fr) (asR b c f br cr fr))
+    (ac (asR a e f ar er fr) (asR b c f br cr fr))
   have secondEq : Γ ⊢[PRAAx]
       secondProduct h K T (firstProduct h K T d a b c e) (secondProduct h K T a b c e) f g ≐
         secondProduct h K T a b (firstProduct h K T d c e f g) (secondProduct h K T c e f g) :=
@@ -407,27 +389,9 @@ theorem base_associative (B D A C E s : PTm n) (hCap : Γ ⊢[PRAAx] le (product
   exact left.eqTrans ((QuadraticTowerOperandProperness.singleton_congr (RationalAlgebra.multiply_associative _ _ _)).eqTrans right.eqSymm)
 
 theorem local_base (B D : PTm n) : Γ ⊢[PRAAx] localLaw zero B D (QuadraticTowerMultiplicationTable.base B) := by
-  refine .allI (.impI ?_)
-  refine .allI (.impI ?_)
-  refine .allI (.impI ?_)
-  refine .allI (.impI ?_)
-  refine .impI (.impI (.impI (.impI (.impI ?_))))
-  let B' := Syn.shift (Syn.shift (Syn.shift (Syn.shift B)))
-  let D' := Syn.shift (Syn.shift (Syn.shift (Syn.shift D)))
-  let b := (var 3 : PTm (n+4))
-  let u := (var 2 : PTm (n+4))
-  let v := (var 1 : PTm (n+4))
-  let w := (var 0 : PTm (n+4))
-  let Δ := arrayHeight zero (word zero b w) b :: arrayHeight zero (word zero b v) b :: arrayHeight zero (word zero b u) b ::
-    radicandsHeight D' zero b :: le (productHeight zero b) B' :: lt w (horizon zero b) :: lt v (horizon zero b) ::
-    lt u (horizon zero b) :: lt b (succ B') :: (((Γ.map Fm.shift).map Fm.shift).map Fm.shift).map Fm.shift
-  have ha : Δ ⊢[PRAAx] arrayHeight zero (word zero b u) b := .hyp (by simp [Δ])
-  have hc : Δ ⊢[PRAAx] arrayHeight zero (word zero b v) b := Prf.hyp1
-  have he : Δ ⊢[PRAAx] arrayHeight zero (word zero b w) b := Prf.hyp0
-  have hd : Δ ⊢[PRAAx] radicandsHeight D' zero b := .hyp (by simp [Δ])
-  have hb : Δ ⊢[PRAAx] le (productHeight zero b) B' := .hyp (by simp [Δ])
-  simpa [Δ,B',D',b,u,v,w,Fm.shift,Syn.shift] using
-    base_associative B' D' (word zero b u) (word zero b v) (word zero b w) b hb hd ha hc he
+  refine .allI (.impI (.allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))))))))
+  simp [Fm.shift, Syn.shift]
+  exact base_associative _ _ _ _ _ _ (.hyp (by simp)) Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0
 
 theorem local_step (h B D T : PTm n)
     (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) D T)
@@ -435,60 +399,31 @@ theorem local_step (h B D T : PTm n)
     (hDist : Γ ⊢[PRAAx] QuadraticTowerMultiplicationDistributivity.localLaw h (budget h B D) D T)
     (hHeight : Γ ⊢[PRAAx] QuadraticTowerMultiplicationHeight.localLaw h (budget h B D) D T) : Γ ⊢[PRAAx]
     localLaw (succ h) B D (QuadraticTowerMultiplicationTable.step h B T D) := by
-  have ls := hL.shift.shift.shift.shift
-  simp only [Fm.shift,subst_localLaw,QuadraticTowerMultiplicationTable.subst_budget,Syn.shift] at ls
-  have cs := hComm.shift.shift.shift.shift
-  simp only [Fm.shift,QuadraticTowerMultiplicationCommutativity.subst_localLaw,QuadraticTowerMultiplicationTable.subst_budget,Syn.shift] at cs
-  have hs := hHeight.shift.shift.shift.shift
-  simp only [Fm.shift,QuadraticTowerMultiplicationHeight.subst_localLaw,QuadraticTowerMultiplicationTable.subst_budget,Syn.shift] at hs
-  have ds := hDist.shift.shift.shift.shift
-  simp only [Fm.shift,QuadraticTowerMultiplicationDistributivity.subst_localLaw,QuadraticTowerMultiplicationTable.subst_budget,Syn.shift] at ds
-  refine .allI (.impI ?_)
-  refine .allI (.impI ?_)
-  refine .allI (.impI ?_)
-  refine .allI (.impI ?_)
-  refine .impI (.impI (.impI (.impI (.impI ?_))))
-  let h' := Syn.shift (Syn.shift (Syn.shift (Syn.shift h)))
-  let B' := Syn.shift (Syn.shift (Syn.shift (Syn.shift B)))
-  let D' := Syn.shift (Syn.shift (Syn.shift (Syn.shift D)))
-  let T' := Syn.shift (Syn.shift (Syn.shift (Syn.shift T)))
-  let b := (var 3 : PTm (n+4))
-  let u := (var 2 : PTm (n+4))
-  let v := (var 1 : PTm (n+4))
-  let w := (var 0 : PTm (n+4))
-  let Δ := arrayHeight (succ h') (word (succ h') b w) b :: arrayHeight (succ h') (word (succ h') b v) b ::
-    arrayHeight (succ h') (word (succ h') b u) b :: radicandsHeight D' (succ h') b :: le (productHeight (succ h') b) B' ::
-    lt w (horizon (succ h') b) :: lt v (horizon (succ h') b) :: lt u (horizon (succ h') b) :: lt b (succ B') ::
-      (((Γ.map Fm.shift).map Fm.shift).map Fm.shift).map Fm.shift
-  have ha : Δ ⊢[PRAAx] arrayHeight (succ h') (word (succ h') b u) b := .hyp (by simp [Δ])
-  have hc : Δ ⊢[PRAAx] arrayHeight (succ h') (word (succ h') b v) b := Prf.hyp1
-  have he : Δ ⊢[PRAAx] arrayHeight (succ h') (word (succ h') b w) b := Prf.hyp0
-  have hd : Δ ⊢[PRAAx] radicandsHeight D' (succ h') b := .hyp (by simp [Δ])
-  have hb : Δ ⊢[PRAAx] le (productHeight (succ h') b) B' := .hyp (by simp [Δ])
-  have lower : Δ ⊢[PRAAx] localLaw h' (budget h' B' D') D' T' := ls.wk.wk.wk.wk.wk.wk.wk.wk.wk
-  have comm : Δ ⊢[PRAAx] QuadraticTowerMultiplicationCommutativity.localLaw h' (budget h' B' D') D' T' := cs.wk.wk.wk.wk.wk.wk.wk.wk.wk
-  have distribution : Δ ⊢[PRAAx] QuadraticTowerMultiplicationDistributivity.localLaw h' (budget h' B' D') D' T' := ds.wk.wk.wk.wk.wk.wk.wk.wk.wk
-  have heights : Δ ⊢[PRAAx] QuadraticTowerMultiplicationHeight.localLaw h' (budget h' B' D') D' T' := hs.wk.wk.wk.wk.wk.wk.wk.wk.wk
-  simpa [Δ,h',B',D',T',b,u,v,w,Fm.shift,Syn.shift] using
-    step_associative h' B' D' T' (word (succ h') b u) (word (succ h') b v) (word (succ h') b w) b lower comm distribution heights hb hd ha hc he
+  have ls := hL.shift.shift.shift.shift; have cs := hComm.shift.shift.shift.shift
+  have ds := hDist.shift.shift.shift.shift; have hs := hHeight.shift.shift.shift.shift
+  refine .allI (.impI (.allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))))))))
+  simp [Fm.shift, Syn.shift] at ls cs ds hs ⊢
+  exact step_associative _ _ _ _ _ _ _ _ ls.wk.wk.wk.wk.wk.wk.wk.wk.wk
+    cs.wk.wk.wk.wk.wk.wk.wk.wk.wk ds.wk.wk.wk.wk.wk.wk.wk.wk.wk hs.wk.wk.wk.wk.wk.wk.wk.wk.wk
+    (.hyp (by simp)) Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0
+
+def towerLaw : QuadraticTowerMultiplicationHeight.TowerLaw :=
+  ⟨localLaw, localSyntax, local_formula, subst_localLaw⟩
 
 theorem local_congr {h h' B B' D D' T T' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h')
     (hb : Γ ⊢[PRAAx] B ≐ B') (hd : Γ ⊢[PRAAx] D ≐ D') (ht : Γ ⊢[PRAAx] T ≐ T')
-    (hL : Γ ⊢[PRAAx] localLaw h B D T) : Γ ⊢[PRAAx] localLaw h' B' D' T' := by
-  have p := Prf.eqSubst (localLaw (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
-    ![h,B,D,T] ![h',B',D',T'] (fun i => by fin_cases i; exact hh; exact hb; exact hd; exact ht) (by simpa using hL)
-  simpa using p
+    (hL : Γ ⊢[PRAAx] localLaw h B D T) : Γ ⊢[PRAAx] localLaw h' B' D' T' :=
+  towerLaw.congr hh hb hd ht hL
 
 def forwardLaw (H B D t : PTm n) : Fm PTm n := le t H ⟶ localLaw t (cap H B t D) D (state H B t D)
 def forwardSyntax (H B D t : PTm n) : BFm n := .imp (.le t H)
   (localSyntax t (cap H B t D) D (state H B t D))
 ipra_subst forwardLaw
-theorem forward_formula (H B D t : PTm n) : formula (forwardSyntax H B D t) = forwardLaw H B D t := by
-  simp [forwardSyntax,forwardLaw,formula,local_formula,BFm.le,le]
+theorem forward_formula (H B D t : PTm n) : formula (forwardSyntax H B D t) = forwardLaw H B D t :=
+  towerLaw.fwd_formula H B D t
 
 theorem forward_zero (H B D : PTm n) : Γ ⊢[PRAAx] forwardLaw H B D zero :=
-  .impI (local_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (QuadraticTowerMultiplicationHeight.state_zero H B D).wk.eqSymm (local_base _ D))
+  towerLaw.fwd_zero H B D (local_base _ D)
 
 theorem forward_step (H B D t : PTm n) (ih : Γ ⊢[PRAAx] forwardLaw H B D t) : Γ ⊢[PRAAx]
     forwardLaw H B D (succ t) := by
@@ -496,31 +431,17 @@ theorem forward_step (H B D t : PTm n) (ih : Γ ⊢[PRAAx] forwardLaw H B D t) :
   intro Δ ht adjusted
   obtain ⟨commAdjusted, heightAdjusted⟩ :=
     QuadraticTowerMultiplicationDistributivity.comm_height_at_next_budget H B D t ht
-  have distGate : Δ ⊢[PRAAx] QuadraticTowerMultiplicationDistributivity.forwardLaw H B D t := by
-    simpa only [QuadraticTowerMultiplicationDistributivity.forward_formula,QuadraticTowerMultiplicationDistributivity.subst_forwardLaw,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-        (QuadraticTowerMultiplicationDistributivity.forward_all (Γ := Δ) H B D).allE t
-  have distAdjusted := QuadraticTowerMultiplicationDistributivity.local_congr (.eqRefl _)
-    (QuadraticTowerMultiplicationHeight.cap_link H B t D ht) (.eqRefl _) (.eqRefl _)
-    (.impE distGate (le_of_lt ht))
+  have distAdjusted := QuadraticTowerMultiplicationDistributivity.towerLaw.at_next_budget ht
+    (QuadraticTowerMultiplicationDistributivity.forward_all H B D)
   exact local_step t (cap H B (succ t) D) D (state H B t D) adjusted commAdjusted distAdjusted heightAdjusted
 
 /-- The full bounded triple-word predicate, not a host-degree induction. -/
 theorem forward_all (H B D : PTm n) : Γ ⊢[PRAAx] .all
-    (formula (forwardSyntax (Syn.shift H) (Syn.shift B) (Syn.shift D) (var 0))) := by
-  refine Foundations.BoundedSyntaxInduction.induction_of_formula _ (forward_formula _ _ _ _) ?_ ?_
-  · simpa only [subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      forward_zero (Γ := Γ) H B D
-  · simpa only [subst_forwardLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
-      forward_step (Syn.shift H) (Syn.shift B) (Syn.shift D) (var 0) (Prf.hyp0 (Γ := Γ.map Fm.shift))
+    (formula (forwardSyntax (Syn.shift H) (Syn.shift B) (Syn.shift D) (var 0))) :=
+  towerLaw.fwd_all H B D (forward_zero H B D) (forward_step _ _ _ _)
 
-theorem table_associativity (h B D : PTm n) : Γ ⊢[PRAAx] localLaw h B D (QuadraticTowerMultiplicationTable.table h B D) := by
-  have gate : Γ ⊢[PRAAx] forwardLaw h B D h := by
-    simpa only [forward_formula,subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      (forward_all (Γ := Γ) h B D).allE h
-  exact local_congr (.eqRefl _)
-    (Foundations.BackwardDemand.horizon_final QuadraticTowerMultiplicationTable.demandF h B D)
-    (.eqRefl _) (.eqRefl _) (Prf.impE gate (le_refl h))
+theorem table_associativity (h B D : PTm n) : Γ ⊢[PRAAx] localLaw h B D (QuadraticTowerMultiplicationTable.table h B D) :=
+  towerLaw.table_law (forward_all h B D)
 
 theorem query_associative (h B D A C E b : PTm n) (hb : Γ ⊢[PRAAx] le (productHeight h b) B)
     (hD : Γ ⊢[PRAAx] radicandsHeight D h b) (ha : Γ ⊢[PRAAx] arrayHeight h A b)
@@ -579,8 +500,7 @@ theorem actual_associativity_table_predicate_closed : ([] : List (Fm PTm 0)) ⊢
     (localLaw (var 0) (var 1) (var 2) (QuadraticTowerMultiplicationTable.table (var 0) (var 1) (var 2))) := closeUniv 3 (table_associativity _ _ _)
 theorem actual_finite_forward_associativity_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (forwardLaw (var 0) (var 1) (var 2) (var 3)) :=
-  closeUniv 4 (by simpa only [forward_formula,subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    (forward_all (Γ := ([] : List (Fm PTm 4))) (var 0) (var 1) (var 2)).allE (var 3))
+  closeUniv 4 (towerLaw.fwd_at (var 3) (forward_all (var 0) (var 1) (var 2)))
 theorem original_heights_cap_actual_associativity_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7
     (le (productHeight (var 0) (var 6)) (var 1) ⟶ radicandsHeight (var 2) (var 0) (var 6) ⟶ arrayHeight (var 0) (var 3) (var 6) ⟶
       arrayHeight (var 0) (var 4) (var 6) ⟶ arrayHeight (var 0) (var 5) (var 6) ⟶
