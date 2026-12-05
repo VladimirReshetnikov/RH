@@ -8,12 +8,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageMomentWei
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open HeckeColengthDiagonalWeights (pairingWeight pairing_weight_mul_denominator)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open HeckeColengthDiagonalWeights (pairingWeight subst_pairingWeight pairing_weight_mul_denominator)
 open HeckeColengthExponentReading (exponentEquiv)
-open HeckeColengthExponentWords (exponentProfile subst_exponentProfile degree letterCount variableCount exponentCount exponentWords)
+open HeckeColengthExponentWords (exponentProfile subst_exponentProfile degree letterCount variableCount exponentCount exponentWords subst_exponentWords)
 open HeckeColengthPairingDiagonalProvider (pairing_weight_mul_cofactor)
-open HeckeColengthPairingMultinomial (pairingDenominator retained_pairing_denominator_budget retained_pairing_denominator_reads)
+open HeckeColengthPairingMultinomial (pairingDenominator subst_pairingDenominator retained_pairing_denominator_budget retained_pairing_denominator_reads)
 open StandardGaussianFiniteFolds (eval_numeral)
 open scoped BigOperators
 
@@ -30,10 +30,12 @@ ipra_subst momentProfile [subst_exponentProfile, PTm.subst_mul, one, ConciseIPRA
 def momentDenominator (K d i : PTm k) : PTm k :=
   let P := momentProfile K d
   pairingDenominator P (entry (exponentWords P) i)
+ipra_subst momentDenominator [subst_pairingDenominator, subst_entry, subst_exponentWords, subst_momentProfile]
 
 /-- The original `η = p^(K²*f) / multinomial`, at the working precision. -/
 def momentWeight (K d i p h f : PTm k) : PTm k :=
   pairingWeight p h (K*K*f) (momentDenominator K d i)
+ipra_subst momentWeight [subst_pairingWeight, PTm.subst_mul, subst_momentDenominator]
 
 /-- The one-copy denominator has positive value and costs at most `K²*f`
 prime digits, exactly the original `exists_isAverage` payment. -/

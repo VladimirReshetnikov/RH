@@ -11,11 +11,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageDualMatri
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup subst_table)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthAverageOrbitWords (orbitWordIncidence subst_orbitWordIncidence)
-open HeckeColengthAverageMomentWeight (momentProfile momentWeight)
-open HeckeColengthExponentWords (exponentWords)
+open HeckeColengthAverageMomentWeight (momentProfile subst_momentProfile momentWeight subst_momentWeight)
+open HeckeColengthExponentWords (exponentWords subst_exponentWords)
 open HeckeColengthPackedMinor (modulus width unitWord)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
@@ -46,6 +46,8 @@ def monomialDualMatrix (R K d r p h f m : PTm k) : PTm k :=
   let M := entry (exponentWords (momentProfile K d)) m
   let η := momentWeight K d m p h f
   table dualBody (pw K d) (pw K d) (dualData R K d r M η)
+ipra_subst monomialDualMatrix [subst_table, pw, subst_ap2, subst_dualData, subst_entry,
+  subst_exponentWords, subst_momentProfile, subst_momentWeight]
 
 /-- Read the exact local coefficient of the original monomial operator at
 any tensor pair and any coordinate of the common local residue basis. -/

@@ -363,23 +363,47 @@ private theorem source_orbit_column_at (G rows n j x y : PTm k)
   have tail := snd_pair (Γ := Γ) G (pairT rows j)
   exact entry_congr (entry_congr (fst_pair G (pairT rows j)) (entry_congr tail.fstE (.eqRefl x))) tail.sndE
 
-/-- Replace a selected minor column by a source generator restricted to
-the original selected tensor rows. The appended row has no role. -/
-def orbitCramerReplacement (G K d n w j v : PTm k) : PTm k :=
+/-- Replace a selected minor column by another matrix's column restricted
+to the original selected tensor rows. -/
+def orbitCramerReplacementFrom (G E K d n w j v : PTm k) : PTm k :=
   replaceActionColumn (orbitMinorTable G K d n w)
-    (sourceOrbitColumn G (orbitMinorRows K d n w) n j) n v
+    (sourceOrbitColumn E (orbitMinorRows K d n w) n j) n v
 
-ipra_subst orbitCramerReplacement [subst_replaceActionColumn, subst_orbitMinorTable, subst_sourceOrbitColumn,
+ipra_subst orbitCramerReplacementFrom [subst_replaceActionColumn, subst_orbitMinorTable, subst_sourceOrbitColumn,
   subst_orbitMinorRows]
+
+theorem orbit_cramer_replacement_from_at (G E K d n w j v x y : PTm k)
+    (hx : Γ ⊢[PRAAx] lt x n) (hy : Γ ⊢[PRAAx] lt y n) :
+    Γ ⊢[PRAAx] cell (orbitCramerReplacementFrom G E K d n w j v) x y ≐
+      sel (eqb y v) (cell E (entry (orbitMinorRows K d n w) x) j) (cell (orbitMinorTable G K d n w) x y) := by
+  let A := orbitMinorTable G K d n w
+  let rows := orbitMinorRows K d n w
+  refine (replace_action_column_at A (sourceOrbitColumn E rows n j) n v x y hx hy).eqTrans ?_
+  ipra_congr (sel (var 0) (var 1) (var 2) : PTm 3)
+    with [.eqRefl (eqb y v), source_orbit_column_at E rows n j x y hx hy, .eqRefl (cell A x y)]
+    using [sel, PTm.subst_add, PTm.subst_mul, PTm.subst_monus,
+      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+
+/-- A generator replacement samples the original matrix itself. -/
+def orbitCramerReplacement (G K d n w j v : PTm k) : PTm k :=
+  orbitCramerReplacementFrom G G K d n w j v
+
+ipra_subst orbitCramerReplacement [subst_orbitCramerReplacementFrom]
+
+/-- The determinant coefficient of a sampled replacement column. -/
+def orbitCramerCoefficientFrom (R U G E K d n w j v : PTm k) : PTm k :=
+  entry (residueDeterminant (modulus R) (productTable R one) (width R) U
+    (orbitCramerReplacementFrom G E K d n w j v) n) zero
+
+ipra_subst orbitCramerCoefficientFrom [subst_entry, subst_residueDeterminant, modulus, width, subst_productTable,
+  subst_fstT, subst_sndT, subst_orbitCramerReplacementFrom, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
 
 /-- The determinant coefficient used for one source column, computed
 from the original minor and selected row word alone. -/
 def orbitCramerCoefficient (R U G K d n w j v : PTm k) : PTm k :=
-  entry (residueDeterminant (modulus R) (productTable R one) (width R) U
-    (orbitCramerReplacement G K d n w j v) n) zero
+  orbitCramerCoefficientFrom R U G G K d n w j v
 
-ipra_subst orbitCramerCoefficient [subst_entry, subst_residueDeterminant, modulus, width, subst_productTable,
-  subst_fstT, subst_sndT, subst_orbitCramerReplacement, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
+ipra_subst orbitCramerCoefficient [subst_orbitCramerCoefficientFrom]
 
 private theorem border_cramer_replacement_cells (G K d n w i j v x y : PTm k)
     (hw : Γ ⊢[PRAAx] lt w (orbitMinorSearchBound K d n))
@@ -445,7 +469,8 @@ theorem orbit_border_cramer_coefficient_at (R U G K d n w i j v : PTm k)
       subst_exponentCount, subst_momentProfile] using matrix_entry_hyp D n hj
   have read := border_cramer_replacement_cells G' K' d' n' w' i' j' v' x y hw' hi' hj' hx hy
   simpa only [Δ, big, q', G', K', d', n', w', i', j', v', x, y, shiftThree, Syn.shift, rem,
-    subst_borderedCramerReplacement, subst_orbitMinorTable, subst_orbitBorderWord, subst_orbitCramerReplacement,
+    subst_borderedCramerReplacement, subst_orbitMinorTable, subst_orbitBorderWord, subst_orbitCramerReplacement, subst_orbitCramerReplacementFrom,
+    orbitCramerReplacement,
     ConciseIPRA.PTm.subst_succ] using
     (congrAp2 remF (entry_congr read (.eqRefl (var 0))) (.eqRefl q'))
 
