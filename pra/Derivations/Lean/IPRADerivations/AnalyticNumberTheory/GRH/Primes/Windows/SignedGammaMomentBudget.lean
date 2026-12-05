@@ -15,17 +15,17 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The moment order `b+16` for tolerance `1/a^b`. -/
 def order (b : PTm n) : PTm n := num 15+succ b
 
-/-- Pay the signed moment and both tails by the central mass. Here `U = E*a^b`
-clears the tolerance denominator. The four moment numerators and central
-mass already contain the factor `a^(b+16)`, while `J` is an upper bound
-for the two polynomial tails on the same remaining scale. -/
-theorem moment_gap (a b C U c E Bf Bg J m Fp Fn Gp Gn M : PTm n)
-    (ha : Γ ⊢[PRAAx] le one a) (hE : Γ ⊢[PRAAx] le one E)
-    (hU : Γ ⊢[PRAAx] U ≐ E*pw a b)
+/-- Pay the signed moment and both tails by the central mass. The equality
+`U*D = E*a^b` expresses a tolerance of `1/a^b` for remainders whose
+numerators include the extra scale `D`. For the gamma grid, `D = S`
+accounts for the denominator used in the row growth bound. -/
+theorem moment_gap_scaled (a b C U c E D Bf Bg J m Fp Fn Gp Gn M : PTm n)
+    (ha : Γ ⊢[PRAAx] le one a) (hUpos : Γ ⊢[PRAAx] le one U)
+    (hU : Γ ⊢[PRAAx] U*D ≐ E*pw a b)
     (hc : Γ ⊢[PRAAx] le c (U*pw a (num 12)))
     (hf : Γ ⊢[PRAAx] le Fp (Fn+Bf)) (hg : Γ ⊢[PRAAx] le Gn (Gp+Bg))
     (hM : Γ ⊢[PRAAx] le (m*pw a (order b)) M)
-    (bound : Γ ⊢[PRAAx] lt (Bf+Bg+two*C*J) (m*a)) :
+    (bound : Γ ⊢[PRAAx] lt (Bf+Bg+two*C*J) (D*m*a)) :
     Γ ⊢[PRAAx] lt (U*Fp+c*Gn+C*(U+c)*pw a (num 3)*J)
       (U*Fn+c*Gp+E*M) := by
   let A₁₂ := pw a (num 12)
@@ -37,8 +37,6 @@ theorem moment_gap (a b C U c E Bf Bg J m Fp Fn Gp Gn M : PTm n)
     le_congr (pw_zero a) (.eqRefl _) (pw_le_pw_exp ha (zero_le (num 12)))
   have pow15 : Γ ⊢[PRAAx] le one A₁₅ :=
     le_congr (pw_zero a) (.eqRefl _) (pw_le_pw_exp ha (zero_le (num 15)))
-  have powb : Γ ⊢[PRAAx] le one Ab :=
-    le_congr (pw_zero a) (.eqRefl _) (pw_le_pw_exp ha (zero_le b))
   have U12 : Γ ⊢[PRAAx] le U (U*A₁₂) :=
     le_congr (Common.mul_one_right U) (.eqRefl _) (mul_le_mul_left U pow12)
   have exp15 : Γ ⊢[PRAAx] A₁₂*A₃ ≐ A₁₅ :=
@@ -59,27 +57,44 @@ theorem moment_gap (a b C U c E Bf Bg J m Fp Fn Gp Gn M : PTm n)
   have excess : Γ ⊢[PRAAx] le ((U*Bf+c*Bg)+(C*(U+c)*A₃*J)) (U*A₁₅*T) := by
     exact le_congr (.eqRefl _) (by unfold T; ipra_ring)
       (add_le_add₂ (add_le_add₂ (mul_le_mul_right Bf U15) (mul_le_mul_right Bg c15)) tails)
-  have ep : Γ ⊢[PRAAx] le one (E*Ab*A₁₅) := by
-    have product (r s : PTm n) (hr : Γ ⊢[PRAAx] le one r) (hs : Γ ⊢[PRAAx] le one s) :
-        Γ ⊢[PRAAx] le one (r*s) :=
-      le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hr hs)
-    exact product _ _ (product _ _ hE powb) pow15
+  have coefficient : Γ ⊢[PRAAx] le one (U*A₁₅) := Common.one_le_mul _ _ hUpos pow15
   have expFull : Γ ⊢[PRAAx] pw a (order b) ≐ A₁₅*(Ab*a) :=
     (pw_add a (num 15) (succ b)).eqTrans (congrMul (.eqRefl _) (pw_succ a b))
   have available : Γ ⊢[PRAAx] lt (U*A₁₅*T) (E*M) := by
-    have strict : Γ ⊢[PRAAx] lt (E*Ab*A₁₅*T) (E*Ab*A₁₅*(m*a)) :=
-      Order.mul_lt_mul_left ep bound
-    have left : Γ ⊢[PRAAx] E*Ab*A₁₅*T ≐ U*A₁₅*T :=
-      congrMul (congrMul hU.eqSymm (.eqRefl _)) (.eqRefl _)
-    have right : Γ ⊢[PRAAx] E*Ab*A₁₅*(m*a) ≐ E*(m*pw a (order b)) :=
-      (by ipra_ring : Γ ⊢[PRAAx] E*Ab*A₁₅*(m*a) ≐ E*(m*(A₁₅*(Ab*a)))).eqTrans
-        (congrMul (.eqRefl _) (congrMul (.eqRefl _) expFull.eqSymm))
-    exact lt_of_lt_of_le (lt_congr left right strict) (mul_le_mul_left E hM)
+    have strict : Γ ⊢[PRAAx] lt (U*A₁₅*T) (U*A₁₅*(D*m*a)) :=
+      Order.mul_lt_mul_left coefficient bound
+    have rearrange : Γ ⊢[PRAAx] U*A₁₅*(D*m*a) ≐ (U*D)*(m*(A₁₅*a)) := by ipra_ring
+    have substitute : Γ ⊢[PRAAx] (U*D)*(m*(A₁₅*a)) ≐ (E*Ab)*(m*(A₁₅*a)) :=
+      congrMul hU (.eqRefl _)
+    have group : Γ ⊢[PRAAx] (E*Ab)*(m*(A₁₅*a)) ≐ E*(m*(A₁₅*(Ab*a))) := by ipra_ring
+    have right := rearrange.eqTrans (substitute.eqTrans (group.eqTrans
+      (congrMul (.eqRefl _) (congrMul (.eqRefl _) expFull.eqSymm))))
+    exact lt_of_lt_of_le (lt_congr (.eqRefl _) right strict) (mul_le_mul_left E hM)
   have charged : Γ ⊢[PRAAx] le (U*Fp+c*Gn+C*(U+c)*A₃*J) (U*Fn+c*Gp+U*A₁₅*T) := by
     exact le_trans (le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right (C*(U+c)*A₃*J) signed))
       (add_le_add_left (U*Fn+c*Gp) excess)
   exact lt_of_le_of_lt charged
     (le_congr (add_succ _ _) (.eqRefl _) (add_le_add_left (U*Fn+c*Gp) available))
+
+/-- Pay the signed moment and both tails by the central mass. Here `U = E*a^b`
+clears the tolerance denominator. The four moment numerators and central
+mass already contain the factor `a^(b+16)`, while `J` is an upper bound
+for the two polynomial tails on the same remaining scale. -/
+theorem moment_gap (a b C U c E Bf Bg J m Fp Fn Gp Gn M : PTm n)
+    (ha : Γ ⊢[PRAAx] le one a) (hE : Γ ⊢[PRAAx] le one E)
+    (hU : Γ ⊢[PRAAx] U ≐ E*pw a b)
+    (hc : Γ ⊢[PRAAx] le c (U*pw a (num 12)))
+    (hf : Γ ⊢[PRAAx] le Fp (Fn+Bf)) (hg : Γ ⊢[PRAAx] le Gn (Gp+Bg))
+    (hM : Γ ⊢[PRAAx] le (m*pw a (order b)) M)
+    (bound : Γ ⊢[PRAAx] lt (Bf+Bg+two*C*J) (m*a)) :
+    Γ ⊢[PRAAx] lt (U*Fp+c*Gn+C*(U+c)*pw a (num 3)*J)
+      (U*Fn+c*Gp+E*M) := by
+  have power : Γ ⊢[PRAAx] le one (pw a b) :=
+    le_congr (pw_zero a) (.eqRefl _) (pw_le_pw_exp ha (zero_le b))
+  have hUpos := le_congr (.eqRefl _) hU.eqSymm (Common.one_le_mul _ _ hE power)
+  exact moment_gap_scaled a b C U c E one Bf Bg J m Fp Fn Gp Gn M ha hUpos
+    ((Common.mul_one_right U).eqTrans hU) hc hf hg hM
+    (lt_congr (.eqRefl _) (congrMul (one_mul m).eqSymm (.eqRefl _)) bound)
 
 open SignedGammaWindow (kernelWeight tailWeight)
 open SignedGammaWindowSelection (Grid centralBit paidRow targetRow)
@@ -157,6 +172,37 @@ private theorem targetColumn_sum (grid : Grid) (N x : PTm n) :
 
 /-- The signed moment estimates and the central mass allowance give the strict
 comparison of the actual columns searched by the cutoff selector. -/
+theorem grid_moment_gap_scaled (grid : Grid) (N x b D Bf Bg m : PTm n)
+    (ha : Γ ⊢[PRAAx] le one (Grid.scalarAt grid.scale x))
+    (hUpos : Γ ⊢[PRAAx] le one (Grid.scalarAt grid.multiplier x))
+    (hk : Γ ⊢[PRAAx] Grid.scalarAt grid.order x ≐ order b)
+    (hU : Γ ⊢[PRAAx] Grid.scalarAt grid.multiplier x*D ≐
+      Grid.scalarAt grid.tolerance x*pw (Grid.scalarAt grid.scale x) b)
+    (hc : Γ ⊢[PRAAx] le (Grid.scalarAt grid.place x)
+      (Grid.scalarAt grid.multiplier x*pw (Grid.scalarAt grid.scale x) (num 12)))
+    (hf : Γ ⊢[PRAAx] le (componentMoment grid grid.fpos N x) (componentMoment grid grid.fneg N x+Bf))
+    (hg : Γ ⊢[PRAAx] le (componentMoment grid grid.gneg N x) (componentMoment grid grid.gpos N x+Bg))
+    (hM : Γ ⊢[PRAAx] le (m*pw (Grid.scalarAt grid.scale x) (Grid.scalarAt grid.order x))
+      (centralMass grid N x))
+    (bound : Γ ⊢[PRAAx] lt (Bf+Bg+two*Grid.scalarAt grid.growth x*tailMass grid N x)
+      (D*m*Grid.scalarAt grid.scale x)) :
+    Γ ⊢[PRAAx] lt (ap2 (sumF grid.paidColumn) N x) (ap2 (sumF grid.targetColumn) N x) := by
+  let a := Grid.scalarAt grid.scale x
+  let U := Grid.scalarAt grid.multiplier x
+  let c := Grid.scalarAt grid.place x
+  let E := Grid.scalarAt grid.tolerance x
+  let C := Grid.scalarAt grid.growth x
+  have central := le_congr (congrMul (.eqRefl m) (congrAp2 powF hk (.eqRefl a))) (.eqRefl _) hM
+  have gap := moment_gap_scaled a b C U c E D Bf Bg (tailMass grid N x) m
+    (componentMoment grid grid.fpos N x) (componentMoment grid grid.fneg N x)
+    (componentMoment grid grid.gpos N x) (componentMoment grid grid.gneg N x)
+    (centralMass grid N x) ha hUpos hU hc hf hg central bound
+  have paid := paidColumn_sum (Γ := Γ) grid N x
+  simp only [tailScale, Grid.scalarAt, PTm.subst_mul, PTm.subst_add, subst_ap2, PTm.subst_num] at paid
+  exact lt_congr paid.eqSymm (targetColumn_sum grid N x).eqSymm gap
+
+/-- The signed moment estimates and the central mass allowance give the strict
+comparison of the actual columns searched by the cutoff selector. -/
 theorem grid_moment_gap (grid : Grid) (N x b Bf Bg m : PTm n)
     (ha : Γ ⊢[PRAAx] le one (Grid.scalarAt grid.scale x))
     (hE : Γ ⊢[PRAAx] le one (Grid.scalarAt grid.tolerance x))
@@ -174,17 +220,12 @@ theorem grid_moment_gap (grid : Grid) (N x b Bf Bg m : PTm n)
     Γ ⊢[PRAAx] lt (ap2 (sumF grid.paidColumn) N x) (ap2 (sumF grid.targetColumn) N x) := by
   let a := Grid.scalarAt grid.scale x
   let U := Grid.scalarAt grid.multiplier x
-  let c := Grid.scalarAt grid.place x
-  let E := Grid.scalarAt grid.tolerance x
-  let C := Grid.scalarAt grid.growth x
-  have central := le_congr (congrMul (.eqRefl m) (congrAp2 powF hk (.eqRefl a))) (.eqRefl _) hM
-  have gap := moment_gap a b C U c E Bf Bg (tailMass grid N x) m
-    (componentMoment grid grid.fpos N x) (componentMoment grid grid.fneg N x)
-    (componentMoment grid grid.gpos N x) (componentMoment grid grid.gneg N x)
-    (centralMass grid N x) ha hE hU hc hf hg central bound
-  have paid := paidColumn_sum (Γ := Γ) grid N x
-  simp only [tailScale, Grid.scalarAt, PTm.subst_mul, PTm.subst_add, subst_ap2, PTm.subst_num] at paid
-  exact lt_congr paid.eqSymm (targetColumn_sum grid N x).eqSymm gap
+  have power : Γ ⊢[PRAAx] le one (pw a b) :=
+    le_congr (pw_zero a) (.eqRefl _) (pw_le_pw_exp ha (zero_le b))
+  have hUpos := le_congr (.eqRefl _) hU.eqSymm (Common.one_le_mul _ _ hE power)
+  exact grid_moment_gap_scaled grid N x b one Bf Bg m ha hUpos hk
+    ((Common.mul_one_right U).eqTrans hU) hc hf hg hM
+    (lt_congr (.eqRefl _) (congrMul (one_mul m).eqSymm (.eqRefl _)) bound)
 
 /-- Sum the common weight floor over the `S` consecutive rows from `S`
 through `2*S-1`. This supplies the central mass used in `grid_moment_gap`

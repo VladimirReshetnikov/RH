@@ -163,4 +163,47 @@ theorem total_mass (grid : Grid) (horizon : PTm 1) (x : PTm n) :
     ipra_ring
   exact le_trans (le_add_right _ _) (le_congr (.eqRefl _) atZero bound)
 
+open SignedGammaMomentBudget (componentMoment grid_moment_gap_scaled order tailMass)
+
+/-- The central mass scale before multiplication by `a^k`. -/
+def centralScale (S N k : PTm n) : PTm n :=
+  S*pw S (k+k)*pw (succ S) N
+
+/-- The geometric weights supply the central mass at every admissible
+horizon. The signed moment and tail bounds are measured in units of
+`S * centralScale S N k`, matching the extra `S` in the exact growth
+bound. The remaining threshold is a comparison with the window scale. -/
+theorem geometric_moment_gap (grid : Grid) (horizon : PTm 1) (x b Bf Bg G J : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (Grid.scalarAt grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le (Grid.scalarAt grid.denominator x+Grid.scalarAt grid.denominator x)
+      (Grid.scalarAt horizon x))
+    (ha : Γ ⊢[PRAAx] le one (Grid.scalarAt grid.scale x))
+    (hUpos : Γ ⊢[PRAAx] le one (Grid.scalarAt grid.multiplier x))
+    (hk : Γ ⊢[PRAAx] Grid.scalarAt grid.order x ≐ order b)
+    (hU : Γ ⊢[PRAAx] Grid.scalarAt grid.multiplier x*Grid.scalarAt grid.denominator x ≐
+      Grid.scalarAt grid.tolerance x*pw (Grid.scalarAt grid.scale x) b)
+    (hc : Γ ⊢[PRAAx] le (Grid.scalarAt grid.place x)
+      (Grid.scalarAt grid.multiplier x*pw (Grid.scalarAt grid.scale x) (num 12))) :
+    let g := geometricGrid grid horizon
+    let S := Grid.scalarAt grid.denominator x
+    let N := Grid.scalarAt horizon x
+    let m := centralScale S N (Grid.scalarAt grid.order x)
+    (Γ ⊢[PRAAx] le (componentMoment g g.fpos N x) (componentMoment g g.fneg N x+Bf)) →
+    (Γ ⊢[PRAAx] le (componentMoment g g.gneg N x) (componentMoment g g.gpos N x+Bg)) →
+    (Γ ⊢[PRAAx] le (Bf+Bg) (S*m*G)) →
+    (Γ ⊢[PRAAx] le (tailMass g N x) (S*m*J)) →
+    (Γ ⊢[PRAAx] lt (G+two*Grid.scalarAt grid.growth x*J) (Grid.scalarAt grid.scale x)) →
+    (Γ ⊢[PRAAx] lt (ap2 (sumF g.paidColumn) N x) (ap2 (sumF g.targetColumn) N x)) := by
+  intro g S N m hf hg moments tail bound
+  let C := Grid.scalarAt grid.growth x
+  have hmass : Γ ⊢[PRAAx] le one m := by
+    unfold m centralScale
+    refine Common.one_le_mul _ _ ?_ (pw_one_le (Common.one_le_succ _) _)
+    exact Common.one_le_mul _ _ hS (pw_one_le hS _)
+  have total : Γ ⊢[PRAAx] le (Bf+Bg+two*C*tailMass g N x) (S*m*(G+two*C*J)) :=
+    le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ moments (mul_le_mul_left (two*C) tail))
+  have threshold := lt_of_le_of_lt total (Order.mul_lt_mul_left (Common.one_le_mul _ _ hS hmass) bound)
+  exact grid_moment_gap_scaled g N x b S Bf Bg m ha hUpos hk hU hc hf hg
+    (central_mass grid horizon x hS hN) threshold
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaGeometricWeights
