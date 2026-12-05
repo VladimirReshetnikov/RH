@@ -201,6 +201,45 @@ private theorem cross_rounding_clock_paid (R q J y h H D S U : PTm n)
   exact le_congr (zero_add (binaryLength costAt)).eqSymm (.eqRefl _)
     (le_trans fits (le_trans regular (le_trans required sample)))
 
+/-- The rounding paid by the original principal report still pays the residue
+when the joint contour and Perron schedule chooses a later row clock. -/
+theorem principal_marked_residue_at_later_clock (D n₀ y q H K : PTm n)
+    (hn : Γ ⊢[PRAAx] le (num 100) n₀) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (hyn : Γ ⊢[PRAAx] le y (two*n₀)) (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀) :
+    let h := reportHT y
+    let J := reportJT q y
+    let T := reportLT n₀
+    let R := principalRoots q J T
+    let N := reportLeftDivisions R J y h
+    let M := reportHeightDivisions R
+    let lo := computedBinTable J R false
+    let hi := computedBinTable J R true
+    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
+      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
+    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
+    let S := meshDenominator N M
+    let X := leftNumerator N M a
+    let U := heightNumerator J N M b
+    let P := appendPoint R (pole J)
+    let C := capOfRoots y h J S U P
+    let D' := residueReportDenominator D n₀ y q
+    let V := succ ((length P+two)*two*D')
+    let p := kernelPrecision C y h (safetyDenominator R+commonDenominator P) H V
+    let K₀ := sampleClock C p (binaryLength (y+h)) H J y h V P S
+    let s (x : PTm n) := Syn.shift x
+    let i : PTm (n+1) := var 0
+    let z := entry (s R) i
+    let hit := crossingBit (s J) (s S) (s X) (s U) z ≐ one
+    (Γ ⊢[PRAAx] le K₀ K) →
+    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) z))) →
+    (Γ ⊢[PRAAx] nativeRootNorm (residueFold K y h J S X U R) y T) := by
+  intro h J T R N M lo hi a b S X U P C D' V p K₀ s i z hit hK cut
+  have enough : Γ ⊢[PRAAx] le (roundingCostAt (num 8) q J y h h R) D' :=
+    le_trans (le_add_left _ D) (le_succ_self _)
+  have hy₁ := le_trans (Common.one_le_succ (Γ := Γ) (num 99)) hy
+  exact principal_marked_residue_at_report_clock K zero n₀ y q hn hy hyn hq hqn cut
+    (le_trans (cross_rounding_clock_paid R q J y h H D' S U hy₁ enough) hK)
+
 /-- The scheduled principal right contour and the native residue bound can
 use the very same sample precision. The computed denominator pays the
 rounding cost without an additional precision premise. -/
@@ -234,10 +273,6 @@ theorem principal_marked_residue_at_common_clock (D n₀ y q H : PTm n)
     (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) z))) →
     (Γ ⊢[PRAAx] nativeRootNorm (residueFold K y h J S X U R) y T) := by
   intro h J T R N M lo hi a b S X U P C D' V p K s i z hit cut
-  have enough : Γ ⊢[PRAAx] le (roundingCostAt (num 8) q J y h h R) D' :=
-    le_trans (le_add_left _ D) (le_succ_self _)
-  have hy₁ := le_trans (Common.one_le_succ (Γ := Γ) (num 99)) hy
-  exact principal_marked_residue_at_report_clock K zero n₀ y q hn hy hyn hq hqn cut
-    (cross_rounding_clock_paid R q J y h H D' S U hy₁ enough)
+  exact principal_marked_residue_at_later_clock D n₀ y q H K hn hy hyn hq hqn (le_refl _) cut
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalMarkedResidue
