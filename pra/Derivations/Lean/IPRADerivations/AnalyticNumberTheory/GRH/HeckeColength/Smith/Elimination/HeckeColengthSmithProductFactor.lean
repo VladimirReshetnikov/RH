@@ -85,27 +85,13 @@ theorem scalar_vector_divisible_residue (Q d b t Z : PTm k)
     (hQ : Γ ⊢[PRAAx] le one Q) (hb : Γ ⊢[PRAAx] le one b)
     (precision : Γ ⊢[PRAAx] Q ≐ b*t) :
     Γ ⊢[PRAAx] divisibleResidueRow Q d b (scalarVector Q d b Z) := by
+  have hQ' := hQ.shift; have hb' := hb.shift; have prec' := precision.shift
   refine .allI (.impI ?_)
-  let l : PTm (k+1) := var 0
-  let Δ := lt l (Syn.shift d) :: Γ.map Fm.shift
-  let Q' := Syn.shift Q
-  let d' := Syn.shift d
-  let b' := Syn.shift b
-  let t' := Syn.shift t
-  let Z' := Syn.shift Z
-  have live : Δ ⊢[PRAAx] lt l d' := Prf.hyp0
-  have positive : Δ ⊢[PRAAx] le one Q' := (Order.shift_one_le hQ).wk
-  have factorPositive : Δ ⊢[PRAAx] le one b' := (Order.shift_one_le hb).wk
-  have precise : Δ ⊢[PRAAx] Q' ≐ b'*t' := by
-    simpa only [Q', b', t', Fm.shift, Fm.subst_eq, Syn.shift, PTm.subst_mul] using precision.shift.wk
-  let y := b'*entry Z' l
-  have read := scalar_vector_at Q' d' b' Z' l live
-  have reduced := lt_congr read.eqSymm (.eqRefl Q') (rem_lt y Q' positive)
-  have trueMultiple : Δ ⊢[PRAAx] rem y b' ≐ zero :=
-    (congrAp2 remF (zero_add y).eqSymm (.eqRefl b')).eqTrans
-      ((rem_add_mul' (Common.pos_of_one_le factorPositive)).eqTrans (rem_zero b'))
-  have modMod := rem_of_multiple_precision Q' b' t' y positive factorPositive precise
-  have divisible := (congrAp2 remF read (.eqRefl b')).eqTrans (modMod.eqTrans trueMultiple)
-  simpa only [Δ, l, Q', d', b', Z', Syn.shift, subst_entry, subst_scalarVector] using Prf.andI reduced divisible
+  simp [Fm.shift, Syn.shift] at hQ' hb' prec' ⊢
+  exact .andI (lt_congr (scalar_vector_at _ _ _ _ (var 0) Prf.hyp0).eqSymm (.eqRefl _) (rem_lt _ _ hQ'.wk))
+    ((congrAp2 remF (scalar_vector_at _ _ _ _ (var 0) Prf.hyp0) (.eqRefl _)).eqTrans
+      ((rem_of_multiple_precision _ _ _ _ hQ'.wk hb'.wk prec'.wk).eqTrans
+        ((congrAp2 remF (zero_add _).eqSymm (.eqRefl _)).eqTrans
+          ((rem_add_mul' (Common.pos_of_one_le hb'.wk)).eqTrans (rem_zero _)))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithProductFactor

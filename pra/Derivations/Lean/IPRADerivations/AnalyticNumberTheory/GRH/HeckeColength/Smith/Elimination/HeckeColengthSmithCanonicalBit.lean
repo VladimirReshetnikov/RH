@@ -31,12 +31,8 @@ ipra_subst residueFactorBit [bit_subst]
 /-- The bounded bit is equivalent to the existing source residue formula. -/
 theorem residue_factor_bit_reflect (Q d b V : PTm k) :
     Γ ⊢[PRAAx] Fm.iff (residueFactorBit Q d b V ≐ one) (divisibleResidueRow Q d b V) := by
-  simpa only [residueFactorBit, factorSyntax, divisibleResidueRow, formula, BFm.le, lt, le, PTm.subst_monus,
-    Fm.subst_all, Fm.subst_imp, Fm.subst_eq, Fm.subst_and, subst_le, subst_entry, Syn.shift,
-    Syn.subst_var, Syn.up_zero, Syn.up_succ, Foundations.BoundedFormulas.subst_up_shift',
-    subst_ap2, rem, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_succ,
-    Matrix.head_cons, Matrix.tail_cons] using
+  simpa [residueFactorBit, factorSyntax, divisibleResidueRow, formula, BFm.le, lt, le, Syn.shift,
+    Foundations.BoundedFormulas.subst_up_shift'] using
       bounded_reflection (Γ := Γ) (factorSyntax (var 0) (var 1) (var 2) (var 3)) ![Q,d,b,V]
 
 private def canonicalSyntax (q d Z n : PTm k) : BFm k :=
@@ -50,12 +46,8 @@ ipra_subst canonicalTableBit [bit_subst]
 /-- The test reflects the actual retained reduced-input premise. -/
 theorem canonical_table_bit_reflect (q d Z n : PTm k) :
     Γ ⊢[PRAAx] Fm.iff (canonicalTableBit q d Z n ≐ one) (divisibleSourceColumn q d one Z n) := by
-  simpa only [canonicalTableBit, canonicalSyntax, factorSyntax, divisibleSourceColumn, divisibleResidueRow,
-    formula, BFm.le, lt, le, PTm.subst_monus, Fm.subst_all, Fm.subst_imp, Fm.subst_eq, Fm.subst_and, subst_le,
-    subst_entry, Syn.shift, Syn.subst_var, Syn.up_zero, Syn.up_succ,
-    Foundations.BoundedFormulas.subst_up_shift', subst_ap2, rem, one, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.cons_val_succ, Matrix.head_cons, Matrix.tail_cons] using
+  simpa [canonicalTableBit, canonicalSyntax, factorSyntax, divisibleSourceColumn, divisibleResidueRow,
+    formula, BFm.le, lt, le, Syn.shift, Foundations.BoundedFormulas.subst_up_shift'] using
       bounded_reflection (Γ := Γ) (canonicalSyntax (var 0) (var 1) (var 2) (var 3)) ![q,d,Z,n]
 
 /-- Test the input guard in the exact row-major matrix encoding. -/

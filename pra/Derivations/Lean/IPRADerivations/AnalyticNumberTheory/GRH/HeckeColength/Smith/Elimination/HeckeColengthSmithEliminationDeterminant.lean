@@ -109,57 +109,46 @@ private theorem monic_smith_elimination_determinant_core (p D S A n U H W N : PT
     (Γ ⊢[PRAAx] smithStateDeterminant P C U (smithElimination P C p (succ H) A n U N) ≐
       smithStateDeterminant P C U (smithState A n zero U)) := by
   intro q C P input canContinue
-  let p' := Syn.shift p
-  let D' := Syn.shift D
-  let S' := Syn.shift S
-  let A' := Syn.shift A
-  let n' := Syn.shift n
-  let U' := Syn.shift U
-  let H' := Syn.shift H
-  let W' := Syn.shift W
-  let cap := succ H'
-  let q' := pw p' cap
-  let C' := monicProductWord q' D' (prescribedMonicWord p' cap D')
-  let P' := rawPacketFromTensor q' D' C' S'
-  let t : PTm (k+1) := var 0
-  let state := smithElimination P' C' p' cap A' n' U' t
   let initial := smithStateDeterminant P C U (smithState A n zero U)
-  let I : Fm PTm (k+1) := smithStateDeterminant P' C' U' state ≐ Syn.shift initial
+  let I : Fm PTm (k+1) := smithStateDeterminant (Syn.shift P) (Syn.shift C) (Syn.shift U)
+    (smithElimination (Syn.shift P) (Syn.shift C) (Syn.shift p) (Syn.shift (succ H))
+      (Syn.shift A) (Syn.shift n) (Syn.shift U) (var 0)) ≐ Syn.shift initial
+  have hN' := hN.shift; have hpc' := hpc.shift; have hD' := hD.shift
+  have found' := found.shift; have input' := input.shift; have canContinue' := canContinue.shift
   have result : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
     refine qfIndUpTo N trivial ?_ ?_
-    · have ini := state_determinant_congr P C U (smith_elimination_zero (Γ := Γ) P C p (succ H) A n U)
-      simpa only [I, state, initial, P', C', p', D', S', A', n', U', H', cap, q', P, C, q, t, Fm.subst_eq,
-        subst_smithStateDeterminant, subst_smithElimination, subst_rawPacketFromTensor, subst_monicProductWord,
-        subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-        Syn.inst_zero, Syn.subst_inst_shift] using ini
+    · ipra_simpa_inst [I, Fm.subst_eq, subst_smithStateDeterminant, subst_smithElimination] using
+        state_determinant_congr P C U (smith_elimination_zero (Γ := Γ) P C p (succ H) A n U)
     · refine .impI ?_
-      let Δ := lt t (Syn.shift N) :: I :: Γ.map Fm.shift
-      let Aq := smithStateField state 0
-      let w := smithStateField state 1
-      let m := pred w
-      let e := smithStateField state 2
-      let V := smithStateField state 3
-      let Q := modulus P'
-      let d := width P'
-      let T := productTable P' C'
-      have bound : Δ ⊢[PRAAx] le (Syn.shift N) n' := (Order.shift_le hN).wk.wk
-      have ltT : Δ ⊢[PRAAx] lt t (Syn.shift N) := Prf.hyp0
-      have ltN := lt_of_lt_of_le ltT bound
-      have expand := smith_elimination_width_succ P' C' p' cap A' n' U' t ltN
-      have prime' : Δ ⊢[PRAAx] le one (ap1 primeCode p') := by
-        simpa only [p', Syn.shift, subst_ap1] using (Order.shift_one_le hpc).wk.wk
-      have found' : Δ ⊢[PRAAx] lt (firstMonicIrreducibleWord p' D') (pw p' D') := by
-        simpa only [p', D', Syn.shift, subst_firstMonicIrreducibleWord, pw, subst_ap2] using (Order.shift_lt found).wk.wk
-      have Dpos : Δ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk.wk
-      have primePos := le_trans le_one_two (prime_of_test prime').andE₁
+      let Δ0 := lt (var 0) (Syn.shift N) :: I :: Γ.map Fm.shift
+      have ltT : Δ0 ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+      have hI : Δ0 ⊢[PRAAx] I := Prf.hyp0.wk
+      simp only [I, Fm.subst_eq, subst_smithStateDeterminant, subst_smithElimination,
+        Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+      simp [Δ0, I, initial, Fm.shift, Syn.shift, P, C, q] at hN' hpc' hD' found' input' canContinue' ltT hI ⊢
+      let p' := Syn.subst (var ∘ Fin.succ) p; let D' := Syn.subst (var ∘ Fin.succ) D
+      let S' := Syn.subst (var ∘ Fin.succ) S; let A' := Syn.subst (var ∘ Fin.succ) A
+      let n' := Syn.subst (var ∘ Fin.succ) n; let U' := Syn.subst (var ∘ Fin.succ) U
+      let H' := Syn.subst (var ∘ Fin.succ) H; let W' := Syn.subst (var ∘ Fin.succ) W
+      let cap := succ H'; let q' := pw p' cap
+      let C' := monicProductWord q' D' (prescribedMonicWord p' cap D')
+      let P' := rawPacketFromTensor q' D' C' S'
+      let state := smithElimination P' C' p' cap A' n' U' (var 0)
+      let Δ := lt (var 0) (Syn.subst (var ∘ Fin.succ) N) ::
+        (smithStateDeterminant P' C' U' state ≐ smithStateDeterminant P' C' U' (smithState A' n' zero U')) ::
+        List.map Fm.shift Γ
+      let Aq := smithStateField state 0; let m := pred (smithStateField state 1)
+      let e := smithStateField state 2; let V := smithStateField state 3
+      let Q := modulus P'; let d := width P'; let T := productTable P' C'
+      have ltN := lt_of_lt_of_le ltT hN'.wk.wk
+      have expand : Δ ⊢[PRAAx] smithStateField state 1 ≐ succ m :=
+        smith_elimination_width_succ P' C' p' cap A' n' U' (var 0) ltN
+      have prime' : Δ ⊢[PRAAx] le one (ap1 primeCode p') := hpc'.wk.wk
+      have Dpos : Δ ⊢[PRAAx] le one D' := hD'.wk.wk
       have fields := raw_packet_tensor_unit_fields (Γ := Δ) q' D' C' S'
       have dPos : Δ ⊢[PRAAx] le one d := le_congr (.eqRefl one) fields.andE₂.andE₁.eqSymm Dpos
-      have input' : Δ ⊢[PRAAx] smithCanonicalBit Q d A' n' ≐ one := by
-        simpa only [Q, d, P', C', q', p', D', S', H', cap, P, C, q, A', n', Syn.shift, Fm.shift,
-          Fm.subst_eq, subst_smithCanonicalBit, width, modulus, subst_sndT, subst_fstT, subst_rawPacketFromTensor,
-          subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ,
-          ConciseIPRA.PTm.subst_zero] using input.shift.wk.wk
-      have canon := smith_elimination_canonical P' C' p' cap A' n' U' t primePos dPos fields.andE₁ (le_of_lt ltN) input'
+      have canon := smith_elimination_canonical P' C' p' cap A' n' U' (var 0)
+        (le_trans le_one_two (prime_of_test prime').andE₁) dPos fields.andE₁ (le_of_lt ltN) input'.wk.wk
       have exMin : Δ ⊢[PRAAx] stateMinimum P' p' cap state ≐ smithMatrixMinimum p' cap d Aq (succ m) := by
         unfold stateMinimum
         ipra_congr (smithMatrixMinimum (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
@@ -172,32 +161,18 @@ private theorem monic_smith_elimination_determinant_core (p D S A n U H W N : PT
         ipra_congr (productVector (var 0) (var 1) (var 2) (var 3)
           (residueDeterminant (var 0) (var 1) (var 2) (var 4) (var 5) (var 6)) : PTm 7)
           with [.eqRefl Q, .eqRefl T, .eqRefl d, .eqRefl V, .eqRefl U', .eqRefl Aq, expand]
-      have available : Δ ⊢[PRAAx] smithLivePrefix P' C' p' cap A' n' U' (Syn.shift N) ⋎
-          smithDeterminantPaid P' C' p' H' (Syn.shift initial) W' := by
-        simpa only [P', C', q', p', D', S', H', W', cap, P, C, q, A', n', U', initial, Syn.shift, Fm.shift,
-          Fm.subst_or, subst_smithLivePrefix, subst_smithDeterminantPaid, subst_smithStateDeterminant, smithState,
-          pairVector, subst_pairT, subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord,
-          pw, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using canContinue.shift.wk.wk
       have strict : Δ ⊢[PRAAx] lt (smithMatrixMinimum p' cap d Aq (succ m)) cap := by
-        refine .orE available ?_ ?_
-        · have raw := smith_live_prefix_at P' C' p' cap A' n' U' (Syn.shift N) t Prf.hyp0 ltT.wk
-          exact lt_congr exMin.wk (.eqRefl cap) raw
-        · have eq := oldWidth.eqSymm.eqTrans (Prf.hyp0.wk : Δ ⊢[PRAAx] I)
-          have paid := paid_determinant_congr P' C' p' H' W' eq.wk Prf.hyp0
-          exact monic_paid_smith_pivot_strict p' D' S' H' Aq (succ m) U' V W' prime'.wk Dpos.wk
-            (Order.succ_le_succ (zero_le m)) reduced.wk paid
-      have advance := monic_smith_advance_preserves_determinant p' D' S' U' Aq m H' e V prime' Dpos found'
-        strict reduced
-      have step := state_determinant_congr P' C' U' (smith_elimination_succ (Γ := Δ) P' C' p' cap A' n' U' t)
-      have goal := step.eqTrans (advance.eqSymm.eqTrans (oldWidth.eqSymm.eqTrans (Prf.hyp0.wk : Δ ⊢[PRAAx] I)))
-      simpa only [Δ, I, state, P', C', q', p', D', S', H', cap, P, C, q, A', n', U', t, Fm.subst_eq,
-        subst_smithStateDeterminant, subst_smithElimination, subst_rawPacketFromTensor, subst_monicProductWord,
-        subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-        Syn.repl_zero, subst_repl_shift] using goal
-  simpa only [I, state, initial, P', C', p', D', S', A', n', U', H', cap, q', P, C, q, t, Fm.subst_eq,
-    subst_smithStateDeterminant, subst_smithElimination, subst_rawPacketFromTensor, subst_monicProductWord,
-    subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] using result
+        refine .orE canContinue'.wk.wk ?_ ?_
+        · exact lt_congr exMin.wk (.eqRefl cap)
+            (smith_live_prefix_at P' C' p' cap A' n' U' (Syn.subst (var ∘ Fin.succ) N) (var 0) Prf.hyp0 ltT.wk)
+        · exact monic_paid_smith_pivot_strict p' D' S' H' Aq (succ m) U' V W' prime'.wk Dpos.wk
+            (Order.succ_le_succ (zero_le m)) reduced.wk
+            (paid_determinant_congr P' C' p' H' W' (oldWidth.eqSymm.eqTrans hI).wk Prf.hyp0)
+      have advance := monic_smith_advance_preserves_determinant p' D' S' U' Aq m H' e V
+        prime' Dpos found'.wk.wk strict reduced
+      exact (state_determinant_congr P' C' U' (smith_elimination_succ (Γ := Δ) P' C' p' cap A' n' U' (var 0))).eqTrans
+        (advance.eqSymm.eqTrans (oldWidth.eqSymm.eqTrans hI))
+  ipra_simpa_inst [I, Fm.subst_eq, subst_smithStateDeterminant, subst_smithElimination] using result
 
 /-- The actual bounded recurrence preserves the original packed
 determinant product over its live prefix. -/

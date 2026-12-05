@@ -58,53 +58,15 @@ theorem monic_smith_cross_laplace_vector (q D F S U A r c m : PTm k)
     (Γ ⊢[PRAAx] clearedOutsidePivot B m r c d) →
     (Γ ⊢[PRAAx] residueDeterminant Q T d U A (succ m) ≐ productVector Q T d Y E) := by
   intro C P Q d T B X E s Y cleared
+  have hq' := hq.shift; have hD' := hD.shift; have hF' := hF.shift
+  have hr' := hr.shift; have hc' := hc.shift; have cleared' := cleared.shift
   refine packed_vectors_eq_of_entries d _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-  let q' := Syn.shift q
-  let D' := Syn.shift D
-  let F' := Syn.shift F
-  let S' := Syn.shift S
-  let U' := Syn.shift U
-  let A' := Syn.shift A
-  let r' := Syn.shift r
-  let c' := Syn.shift c
-  let m' := Syn.shift m
-  let C' := monicProductWord q' D' F'
-  let P' := rawPacketFromTensor q' D' C' S'
-  let Q' := modulus P'
-  let d' := width P'
-  let T' := productTable P' C'
-  let B' := smithRowClear P' C' A' r' c' (succ m')
-  let X' := smithCrossClear P' C' A' r' c' (succ m')
-  let E' := residueDeterminant Q' T' d' U' (orderedResidueMinor X' m' r' c') m'
-  let s' := residueSignBit Q' (par (r'+c'))
-  let Y' := scalarVector Q' d' s' (cell A' r' c')
-  let l : PTm (k+1) := var 0
-  let Δ := lt l (Syn.shift d) :: Γ.map Fm.shift
-  have hc' : Δ ⊢[PRAAx] lt c' (succ m') := by
-    simpa only [c', m', Syn.shift, ConciseIPRA.PTm.subst_succ] using (Order.shift_lt hc).wk
-  have hr' : Δ ⊢[PRAAx] lt r' (succ m') := by
-    simpa only [r', m', Syn.shift, ConciseIPRA.PTm.subst_succ] using (Order.shift_lt hr).wk
-  have fit : Δ ⊢[PRAAx] lt F' (pw q' D') := by
-    simpa only [F', q', D', Syn.shift, pw, subst_ap2] using (Order.shift_lt hF).wk
-  have live : Δ ⊢[PRAAx] lt l d' := by
-    simpa only [Δ, d', P', C', d, P, C, q', D', F', S', width, Syn.shift, subst_fstT, subst_sndT,
-      subst_rawPacketFromTensor, subst_monicProductWord] using (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift d))
-  have clear : Δ ⊢[PRAAx] clearedOutsidePivot B' m' r' c' d' := by
-    simpa only [Δ, B', B, A', r', c', m', d', P', C', d, P, C, q', D', F', S', width, Syn.shift, Fm.shift,
-      subst_clearedOutsidePivot, subst_smithRowClear, subst_fstT, subst_sndT, subst_rawPacketFromTensor,
-      subst_monicProductWord, ConciseIPRA.PTm.subst_succ] using cleared.shift.wk
-  have expansion := monic_smith_cross_laplace_at q' D' F' S' U' A' r' c' m' l
-    (shift_two_le hq).wk (Order.shift_one_le hD).wk fit hr' hc' live clear
-  have positive := raw_packet_modulus_positive (Γ := Δ) q' D' C' S' (le_trans le_one_two (shift_two_le hq).wk)
-  have scale := product_vector_scale_left Q' T' d' s' (cell A' r' c') E' positive
-  have read :=
-    (entry_congr scale (.eqRefl l)).eqTrans (scalar_vector_at Q' d' s' (productVector Q' T' d' (cell A' r' c') E') l live)
-  have result := expansion.eqTrans read.eqSymm
-  simpa only [Δ, l, q', D', F', S', U', A', r', c', m', C', P', Q', d', T', B', X', E', s', Y',
-    Q, d, T, X, E, s, Y, P, C, Syn.shift, modulus, width, subst_fstT, subst_sndT, subst_cell, subst_entry,
-    subst_scalarVector, subst_productVector, subst_residueDeterminant, subst_residueSignBit, subst_productTable,
-    subst_rawPacketFromTensor, subst_monicProductWord, subst_orderedResidueMinor, subst_smithCrossClear,
-    ConciseIPRA.PTm.subst_succ, subst_ap1, PTm.subst_add] using result
+  simp [Fm.shift, Syn.shift, C, P, Q, d, T, B, X, E, s, Y] at hq' hD' hF' hr' hc' cleared' ⊢
+  exact (monic_smith_cross_laplace_at _ _ _ _ _ _ _ _ _ (var 0)
+    hq'.wk hD'.wk hF'.wk hr'.wk hc'.wk Prf.hyp0 cleared'.wk).eqTrans
+    ((entry_congr (product_vector_scale_left _ _ _ _ _ _
+      (raw_packet_modulus_positive _ _ _ _ (le_trans le_one_two hq'.wk))) (.eqRefl _)).eqTrans
+      (scalar_vector_at _ _ _ _ (var 0) Prf.hyp0)).eqSymm
 
 /-- The running product multiplied by the current determinant is
 invariant after appending the literal signed pivot. -/

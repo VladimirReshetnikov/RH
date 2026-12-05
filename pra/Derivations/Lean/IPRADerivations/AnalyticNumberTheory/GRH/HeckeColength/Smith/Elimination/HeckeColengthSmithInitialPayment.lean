@@ -51,31 +51,11 @@ theorem smith_initial_determinant_eq (P C A n : PTm k)
       (residueDeterminant (var 0) (var 1) (var 2) (var 4) (var 5) (var 6)) : PTm 7)
       with [.eqRefl Q, .eqRefl T, .eqRefl d, smith_state_field_at A n zero U 3, .eqRefl U,
         smith_state_field_at A n zero U 0, smith_state_field_at A n zero U 1]
+  have hQ := positive.shift; have cert' := cert.shift
   refine first.eqTrans (packed_vectors_eq_of_entries d _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_)))
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let A' := Syn.shift A
-  let n' := Syn.shift n
-  let Q' := modulus P'
-  let d' := width P'
-  let T' := productTable P' C'
-  let U' := unitVector P'
-  let E' := residueDeterminant Q' T' d' U' A' n'
-  let l : PTm (k+1) := var 0
-  let Δ := lt l (Syn.shift d) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt l d' := by
-    simpa only [Δ, P', d', d, width, Syn.shift, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift d))
-  have hQ : Δ ⊢[PRAAx] le one Q' := by
-    simpa only [P', Q', modulus, Syn.shift, subst_fstT] using (Order.shift_one_le positive).wk
-  have cert' : Δ ⊢[PRAAx] unitBit P' C' (unitWord P') ≐ one := by
-    simpa only [P', C', Fm.shift, Fm.subst_eq, Syn.shift, subst_unitBit, unitWord, subst_sndT,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using cert.shift.wk
-  have product := (certified_left_unit_at P' C' (unitWord P') E' l hQ cert' live).eqTrans
-    (residue_determinant_coordinate_reduced Q' T' d' U' A' n' l hQ live)
-  simpa only [Δ, P', C', A', n', Q', d', T', U', E', Q, d, T, U, E, l, Syn.shift, subst_entry,
-    subst_residueDeterminant, subst_productVector, subst_productTable, width, modulus, unitVector, unitWord,
-    residueWordVector, subst_digitRows, subst_fstT, subst_sndT] using product
+  simp [Fm.shift, Syn.shift, Q, d, T, U, E] at hQ cert' ⊢
+  exact (certified_left_unit_at _ _ (unitWord _) _ (var 0) hQ.wk cert'.wk Prf.hyp0).eqTrans
+    (residue_determinant_coordinate_reduced _ _ _ _ _ _ (var 0) hQ.wk Prf.hyp0)
 
 /-- The original packed determinant payment directly satisfies the
 initial-state premise of the uniform paid Smith calculation. -/
