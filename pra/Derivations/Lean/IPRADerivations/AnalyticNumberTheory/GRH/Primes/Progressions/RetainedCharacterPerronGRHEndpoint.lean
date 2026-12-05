@@ -434,4 +434,24 @@ theorem grh_of_reports_outside_fixed_bands
     (.andI (RetainedStrictLeftReport.report_accepted_of_exact_small_band N N q hq data.andE₂.andE₁)
       (RetainedStrictLeftReport.report_accepted_of_exact_small_band N (two*N) q hq data.andE₂.andE₂)))
 
+/-- Both original modulus-five tests omit their complete fixed-chart band
+on top of the principal and the three two-unit report reductions. -/
+def remainingReportInputsOutsideFourUnitBand {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (CountedDiskPrincipalAllModuliRealReport.fixedRemainingReport q N N ⋏
+   CountedDiskPrincipalAllModuliRealReport.fixedRemainingReport q N (two*N)) ⋏
+    RetainedStrictLeftReport.remainingOutsideFourUnitBand N N q ⋏
+    RetainedStrictLeftReport.remainingOutsideFourUnitBand N (two*N) q
+
+theorem grh_of_reports_outside_four_unit_band
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideFourUnitBand reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_reports_outside_fixed_bands
+  apply transfer_report_inputs (@remainingReportInputsOutsideFixedBands) (@remainingReportInputsOutsideFourUnitBand) h
+  intro k Θ N q hq data
+  exact .andI data.andE₁ (.andI
+    (RetainedStrictLeftReport.exact_small_band_of_four_unit_band N N q hq data.andE₂.andE₁)
+    (RetainedStrictLeftReport.exact_small_band_of_four_unit_band N (two*N) q hq data.andE₂.andE₂))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint

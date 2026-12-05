@@ -4,6 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedRepo
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedLocalAxisReport
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedLowOrdinateReport
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.SmallCharacterBandDispatch
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.FiveCharacterBandDispatch
 
 /-! At the two original counted cutoffs the all-character collar and the
 strict-right Möbius estimate cover every column at or to the right of one. -/
@@ -129,6 +130,14 @@ def remainingOutsideSmallBand (N y q : PTm n) := remainingWhere N y q fun Q J D 
 def remainingOutsideExactSmallBand (N y q : PTm n) := remainingWhere N y q fun Q J D S H i j =>
   ((RetainedLocalAxisReport.outside Q J S i j ⋏ RetainedLowOrdinateReport.outside Q J S i j) ⋏
     SmallCharacterBandDispatch.outsideExact Q S H j) ⟶ minimumAt Q J D S H i j
+
+
+/-- Retain only the points outside both the exact two-residue real bands
+and the modulus-five four-residue real band at the literal cutoff. -/
+def remainingOutsideFourUnitBand (N y q : PTm n) := remainingWhere N y q fun Q J D S H i j =>
+  (((RetainedLocalAxisReport.outside Q J S i j ⋏ RetainedLowOrdinateReport.outside Q J S i j) ⋏
+    SmallCharacterBandDispatch.outsideExact Q S H j) ⋏ FiveCharacterBandDispatch.outside Q S H j) ⟶
+      minimumAt Q J D S H i j
 
 /-- Fill the retained portion between the exact integer cutoff and one,
 using the original Taylor and logarithm stages at every ordinate. -/
@@ -309,5 +318,18 @@ theorem report_accepted_of_exact_small_band (N y q : PTm n) (hq : Γ ⊢[PRAAx] 
     (h : Γ ⊢[PRAAx] remainingOutsideExactSmallBand N y q) :
     Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
   report_accepted_of_outside_low_band N y q hq (outside_low_band_of_exact_small_band N y q hq h)
+
+theorem exact_small_band_of_four_unit_band (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideFourUnitBand N y q) : Γ ⊢[PRAAx] remainingOutsideExactSmallBand N y q := by
+  apply refine_points N y q _ _ hq h
+  intro Θ S i j Q J H D _ hS half right _ tested
+  refine .impI ?_
+  exact FiveCharacterBandDispatch.minimum_of_outside Q (liftGrid y) (liftGrid N) S i j hS.wk half.wk right.wk
+    (.impI (tested.wk.wk.impE (.andI Prf.hyp1 Prf.hyp0)))
+
+theorem report_accepted_of_four_unit_band (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideFourUnitBand N y q) :
+    Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
+  report_accepted_of_exact_small_band N y q hq (exact_small_band_of_four_unit_band N y q hq h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedStrictLeftReport
