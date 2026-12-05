@@ -4,6 +4,8 @@ import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalar
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Analysis.Polynomials.FiniteDifferences.GaussianPolynomialForwardDifferenceNormalization
 
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalRowBudgetSum
 /-!
 # Normalize the geometric factors at the original arithmetic indices
 
@@ -330,5 +332,49 @@ theorem normalized_against_moment (f : PTm 2) (p N K W A B D : PTm n)
       PTm.subst_add,PTm.subst_mul,GaussianRationalPowerDifference.subst_budget] using result
   exact distance_congr (normalized_as_sum f p N K).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (GaussianRationalRiemannRefinement.sum_distance F G N x x (W*E) B hB rows)
+
+/-- Exact integer readbacks of the original amplitude rows. -/
+def naturalAmplitudeRows (f w : PTm 2) (N x : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift N) ⟶
+    inst2 f (var 0) (Syn.shift x) ≐ radiusPoint (inst2 w (var 0) (Syn.shift x)) one)
+
+ipra_subst naturalAmplitudeRows [Syn.subst_shift, Syn.shift_subst]
+
+private theorem natural_amplitude_at (f w : PTm 2) (N x i : PTm n)
+    (rows : Γ ⊢[PRAAx] naturalAmplitudeRows f w N x) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] inst2 f i x ≐ radiusPoint (inst2 w i x) one := by
+  ipra_elim rows at i with [hi] using [naturalAmplitudeRows]
+
+/-- With exact nonnegative integer amplitudes, sum the actual weights
+instead of using the same uniform row cap at every index. -/
+theorem normalized_against_moment_total_weight (f w : PTm 2) (p N K A B D : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
+    (hu : Γ ⊢[PRAAx] bounded (sndT p) one one)
+    (hne : Γ ⊢[PRAAx] lower (qsub (sndT p) qone) one D)
+    (hstep : Γ ⊢[PRAAx] distanceBounded (sndT p) qone A B)
+    (hsmall : Γ ⊢[PRAAx] le (N*A) B)
+    (hWeight : Γ ⊢[PRAAx] naturalAmplitudeRows f w N (fstT p)) :
+    Γ ⊢[PRAAx] distanceBounded
+      (normalized (samples f p N (succ K) zero) K (qsub (sndT p) qone))
+      (sum (momentBody f) N (pairT p K))
+      (ap2 (sumF w) N (fstT p)*budget (N+N) (N*(N*A)) K) B := by
+  let E := budget (N+N) (N*(N*A)) K
+  have rows : Γ ⊢[PRAAx] GaussianRationalRowBudgetSum.rowBounds (kernelBody f) (momentBody f) w N
+      (pairT p K) (pairT p K) (fstT p) E B := by
+    ipra_enter [hi] with [hB,hD,hu,hne,hstep,hsmall,hWeight] using [GaussianRationalRowBudgetSum.rowBounds, E]
+    let i : PTm (n+1) := var 0
+    let p' := Syn.shift p
+    let K' := Syn.shift K
+    let B' := Syn.shift B
+    let u := sndT p'
+    have amp := natural_amplitude_at f w (Syn.shift N) (fstT p') i hWeight hi
+    have ker := power_error_at_prefix u i (Syn.shift N) K' (Syn.shift A) B' (Syn.shift D)
+      hB hD hu hne hstep (le_of_lt hi) hsmall
+    have mult := distance_mul_left_one hB (radius_bounded (inst2 w i (fstT p')) one (le_refl one)) ker
+    have left := (kernel_at f p' i K').eqTrans (qmul_congr amp (.eqRefl _))
+    have right := (moment_at f p' i K').eqTrans (qmul_congr amp (.eqRefl _))
+    exact distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _) mult
+  exact distance_congr (normalized_as_sum f p N K).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (GaussianRationalRowBudgetSum.total_error _ _ _ N _ _ _ E B hB rows)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaGeometricNormalization
