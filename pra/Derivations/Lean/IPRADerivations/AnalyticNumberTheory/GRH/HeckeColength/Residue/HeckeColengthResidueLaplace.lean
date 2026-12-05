@@ -36,7 +36,7 @@ open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFro
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_fields)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable product_table_dimensions product_table_coordinate_at packedProductDigit)
-open TerminalJetResidueProducts (product_coordinate_width_one)
+open TerminalJetResidueProducts (product_coordinate_width_one rem_sum_factor)
 open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at)
 
 set_option autoImplicit false
@@ -232,6 +232,22 @@ theorem residue_last_row_cofactor_prefix_succ (q T D U A m l n : PTm k) :
   (sum_succ' lastRowBody n (lastRowData q T D U A m l)).eqTrans
     (congrAdd (.eqRefl _) (last_row_body_at q T D U A m l n))
 
+/-- Transfer a common scalar from the sum of the actual cofactor
+products to the sum of a bounded body representing the same residues. -/
+theorem residue_cofactor_prefix_scale (f : PTm 2) (q T D U A m l n a x : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift n) ⟶
+      rem (residueLastRowCofactor (Syn.shift q) (Syn.shift T) (Syn.shift D)
+        (Syn.shift U) (Syn.shift A) (Syn.shift m) (Syn.shift l) (var 0)) (Syn.shift q) ≐
+      rem (Syn.shift a * inst2 f (var 0) (Syn.shift x)) (Syn.shift q))) :
+    Γ ⊢[PRAAx] rem (residueLastRowCofactorPrefix q T D U A m l n) q ≐
+      rem (a * ap2 (sumF f) n x) q := by
+  refine rem_sum_factor lastRowBody f n q a (lastRowData q T D U A m l) x hq (.allI (.impI ?_))
+  have body := last_row_body_at (Γ := lt (var 0) (Syn.shift n) :: Γ.map Fm.shift)
+    (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A) (Syn.shift m) (Syn.shift l) (var 0)
+  simpa only [Syn.shift, subst_lastRowData] using
+    (congrAp2 remF body (.eqRefl (Syn.shift q))).eqTrans (h.allOpen.wk.impE Prf.hyp0)
+
 /-- Sum the signed cofactor products of all columns of the last row. -/
 def residueLastRowCofactorSum (q T D U A m l : PTm k) : PTm k :=
   residueLastRowCofactorPrefix q T D U A m l (succ m)
@@ -313,6 +329,21 @@ private theorem scalar_product_word (q : PTm k) (hq : Γ ⊢[PRAAx] le two q) :
     ((monic_product_word_digit_at q one zero zero zero zero positive (le_refl one) live live live).eqTrans
       ((digit_congr (.eqRefl q) power (.eqRefl zero)).eqTrans digitOne)))
 
+/-- At a nontrivial modulus, the monic quotient by X gives the exact
+modulus, width and multiplication table of the literal scalar packet. -/
+theorem scalar_monic_tensor_dimensions (R : PTm k)
+    (hq : Γ ⊢[PRAAx] le two (modulus R)) (hD : Γ ⊢[PRAAx] width R ≐ one) :
+    let C := monicProductWord (modulus R) one zero
+    let P := rawPacketFromTensor (modulus R) one C zero
+    Γ ⊢[PRAAx] (modulus P ≐ modulus R) ⋏ (width P ≐ width R) ⋏
+      (productTable P C ≐ productTable R one) := by
+  intro C P
+  have fields := raw_packet_tensor_unit_fields (Γ := Γ) (modulus R) one C zero
+  have dEq := fields.andE₂.andE₁.eqTrans hD.eqSymm
+  have cEq := scalar_product_word (modulus R) hq
+  refine .andI fields.andE₁ (.andI dEq ((product_table_dimensions P R C fields.andE₁ dEq).eqTrans ?_))
+  ipra_congr (productTable (var 0) (var 1) : PTm 2) with [.eqRefl R, cEq]
+
 /-- The literal rank-one packet using tensor word one has the same
 cofactor expansion as the generated monic relation X at that modulus. -/
 theorem scalar_residue_last_row_laplace (R U A m : PTm k)
@@ -329,12 +360,10 @@ theorem scalar_residue_last_row_laplace (R U A m : PTm k)
   let D₀ := width P
   let T₀ := productTable P C
   have fields := raw_packet_tensor_unit_fields (Γ := Γ) q one C zero
-  have qEq : Γ ⊢[PRAAx] q₀ ≐ q := fields.andE₁
-  have dEq : Γ ⊢[PRAAx] D₀ ≐ D := fields.andE₂.andE₁.eqTrans hD.eqSymm
-  have cEq := scalar_product_word q hq
-  have tableEq : Γ ⊢[PRAAx] T₀ ≐ T :=
-    (product_table_dimensions P R C qEq dEq).eqTrans (by
-      ipra_congr (productTable (var 0) (var 1) : PTm 2) with [.eqRefl R, cEq])
+  have compare := scalar_monic_tensor_dimensions R hq hD
+  have qEq : Γ ⊢[PRAAx] q₀ ≐ q := compare.andE₁
+  have dEq : Γ ⊢[PRAAx] D₀ ≐ D := compare.andE₂.andE₁
+  have tableEq : Γ ⊢[PRAAx] T₀ ≐ T := compare.andE₂.andE₂
   have FBound : Γ ⊢[PRAAx] lt zero (pw q one) :=
     lt_congr (.eqRefl _) (pw_one q).eqSymm (le_trans le_one_two hq)
   have live : Γ ⊢[PRAAx] lt zero D₀ :=
