@@ -96,12 +96,12 @@ theorem source_row (q ordinal c K p a b tpos tneg den i : PTm n)
   exact (body_at (valueTable (sndT T) q (fstT T) c) q K p a b tpos tneg den i).eqTrans
     (qmul_congr (table_sample_at q ordinal c (succ i) hq) (.eqRefl _))
 
-private theorem coprime_right {N d : PTm n} (hp : Γ ⊢[PRAAx] prime d)
+theorem coprime_right {N d : PTm n} (hp : Γ ⊢[PRAAx] prime d)
     (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (h : Γ ⊢[PRAAx] neg (dvd d N)) :
     Γ ⊢[PRAAx] gcd N d ≐ one :=
   gcd_comm_one hN (gcd_prime hp h)
 
-private theorem nonunit_multiple {N q d : PTm n}
+theorem nonunit_multiple {N q d : PTm n}
     (hp : Γ ⊢[PRAAx] prime d) (hd : Γ ⊢[PRAAx] dvd d N) :
     Γ ⊢[PRAAx] neg (gcd N (q*d) ≐ one) := by
   have hpos := prime_eq_succ_pred hp
@@ -182,6 +182,32 @@ private theorem sum_right (g : PTm 2) (N x y : PTm n) :
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
   simpa only [Syn.shift,subst_pairT] using right_at g (var 0) (Syn.shift x) (Syn.shift y)
 
+/-- Reindex a pointwise prime deletion over an aligned finite Gaussian
+prefix. This statement works for either the retained rows or the principal
+unit mask. The row equation is uniform in the fresh zero-based index. -/
+theorem partition_of_rows (f : PTm 2) (d L X Y : PTm n)
+    (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+    (split : Γ.map Fm.shift ⊢[PRAAx] inst2 f (var 0) (Syn.shift X) ≐
+      qadd (inst2 f (var 0) (Syn.shift Y))
+        (inst2 (multipleBody f) (var 0) (pairT (Syn.shift d) (Syn.shift X)))) :
+    Γ ⊢[PRAAx] sum f (d*L) X ≐ qadd (sum f (d*L) Y) (sum (strideBody f) L (pairT d X)) := by
+  let g := multipleBody f
+  let N := d*L
+  let Z := pairT d X
+  have hsum : Γ ⊢[PRAAx] sum f N X ≐ sum (GaussianRationalFiniteSum.addBody (leftBody f) (rightBody g)) N (pairT Y Z) := by
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    let i : PTm (n+1) := var 0
+    let sh (x : PTm n) := Syn.shift x
+    let Δ := lt i (sh N) :: Γ.map Fm.shift
+    have hread : Δ ⊢[PRAAx] inst2 (GaussianRationalFiniteSum.addBody (leftBody f) (rightBody g)) i (pairT (sh Y) (sh Z)) ≐
+        qadd (inst2 f i (sh Y)) (inst2 g i (sh Z)) := by
+      rw [GaussianRationalFiniteSum.inst2_addBody]
+      exact qadd_congr (left_at f i (sh Y) (sh Z)) (right_at g i (sh Y) (sh Z))
+    simpa only [Δ,sh,N,i,Z,g,Syn.shift,subst_pairT] using
+      (split.wk.eqTrans (by simpa only [Δ,sh,N,i,Z,g,Syn.shift,subst_pairT] using hread.eqSymm))
+  exact hsum.eqTrans ((GaussianRationalFiniteSum.sum_add (leftBody f) (rightBody g) N (pairT Y Z)).eqTrans
+    (qadd_congr (sum_left f N Y Z) ((sum_right g N Y Z).eqTrans (sum_multiples f d L X hd))))
+
 /-- At all shared clocks, the original divisor prefix is the original
 induced prefix plus the exact reindexed fold on positive prime multiples. -/
 theorem aligned_prefix_partition (L q d ordinal c K p a b tpos tneg den : PTm n)
@@ -190,33 +216,14 @@ theorem aligned_prefix_partition (L q d ordinal c K p a b tpos tneg den : PTm n)
     Γ ⊢[PRAAx] shortPrefix (d*L) q ordinal c K p a b tpos tneg den ≐
       qadd (shortPrefix (d*L) (q*d) (changedIndex q (q*d) ordinal) c K p a b tpos tneg den)
         (removedPrefix L q d ordinal c K p a b tpos tneg den) := by
-  let f := body
-  let g := multipleBody body
-  let N := d*L
-  let X := prefixData q ordinal c K p a b tpos tneg den
-  let Y := prefixData (q*d) (changedIndex q (q*d) ordinal) c K p a b tpos tneg den
-  let Z := pairT d X
-  have hsum : Γ ⊢[PRAAx] sum f N X ≐ sum (GaussianRationalFiniteSum.addBody (leftBody f) (rightBody g)) N (pairT Y Z) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let sh (u : PTm n) := Syn.shift u
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (sh N) :: Γ.map Fm.shift
-    have hqs : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift.wk
-    have hps : Δ ⊢[PRAAx] prime (sh d) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hp.shift.wk
-    have his : Δ ⊢[PRAAx] lt (sh ordinal) (count (sh q)) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hi.shift.wk
-    have h := term_split (sh q) (sh d) (sh ordinal) (sh c) (sh K) (sh p) (sh a) (sh b)
-      (sh tpos) (sh tneg) (sh den) i hqs hps his
-    have hread : Δ ⊢[PRAAx] inst2 (GaussianRationalFiniteSum.addBody (leftBody f) (rightBody g)) i (pairT (sh Y) (sh Z)) ≐
-        qadd (inst2 f i (sh Y)) (inst2 g i (sh Z)) := by
-      rw [GaussianRationalFiniteSum.inst2_addBody]
-      exact qadd_congr (left_at f i (sh Y) (sh Z)) (right_at g i (sh Y) (sh Z))
-    simpa only [Δ,sh,i,N,X,Y,Z,f,g,Syn.shift,subst_pairT,subst_prefixData,subst_changedIndex,PTm.subst_mul] using
-      (h.eqTrans (by
-        simpa only [Δ,sh,i,X,Y,Z,f,g,Syn.shift,subst_pairT,subst_prefixData,subst_changedIndex,PTm.subst_mul]
-          using hread.eqSymm))
-  have hremoved := sum_multiples (Γ := Γ) body d L X (prime_eq_succ_pred hp)
-  exact hsum.eqTrans ((GaussianRationalFiniteSum.sum_add (leftBody f) (rightBody g) N (pairT Y Z)).eqTrans
-    (qadd_congr (sum_left f N Y Z) ((sum_right g N Y Z).eqTrans hremoved)))
+  apply partition_of_rows body d L (prefixData q ordinal c K p a b tpos tneg den)
+    (prefixData (q*d) (changedIndex q (q*d) ordinal) c K p a b tpos tneg den) (prime_eq_succ_pred hp)
+  let sh (z : PTm n) := Syn.shift z
+  have hqs : Γ.map Fm.shift ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
+    simpa only [sh,Fm.shift,Fm.subst_eq,Syn.shift,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift
+  have hps : Γ.map Fm.shift ⊢[PRAAx] prime (sh d) := by simpa [sh,Fm.shift,Syn.shift] using hp.shift
+  have his : Γ.map Fm.shift ⊢[PRAAx] lt (sh ordinal) (count (sh q)) := by simpa [sh,Fm.shift,Syn.shift] using hi.shift
+  simpa only [sh,Syn.shift,subst_prefixData,subst_changedIndex,PTm.subst_mul] using
+    term_split (sh q) (sh d) (sh ordinal) (sh c) (sh K) (sh p) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (var 0) hqs hps his
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelPrimePrefix
