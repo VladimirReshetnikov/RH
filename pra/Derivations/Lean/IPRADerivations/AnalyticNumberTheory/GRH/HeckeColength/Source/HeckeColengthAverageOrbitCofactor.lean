@@ -17,7 +17,7 @@ open HeckeColengthAverageMomentWeight (momentProfile)
 open HeckeColengthAverageOrbitGenerators (orbitGeneratorMatrix)
 open HeckeColengthAverageOrbitRankSearch (orbitRank)
 open HeckeColengthAverageOrbitMinorSearch (orbitMinorSearch orbitMinorCandidateDet)
-open HeckeColengthAverageOrbitBorder (orbitBorderWord orbitMinorTable computed_average_trace_bordered_column_relation)
+open HeckeColengthAverageOrbitBorder (orbitBorderWord orbitMinorTable computed_average_trace_bordered_column_relation_all_rows)
 open HeckeColengthAverageComputedTrace (orbitTraceScalarPacket orbit_trace_scalar_packet_fields orbit_trace_scalar_modulus_nontrivial)
 open HeckeColengthAverageSelectedTrace (packOrbitGenerators)
 open HeckeColengthExponentWords (exponentCount)
@@ -281,6 +281,47 @@ private theorem signed_cofactor_prefix (R U A n : PTm k)
 
 /-- At the actual rank-selected trace minor, its determinant times
 each source generator entry is the corresponding weighted Cramer sum. -/
+theorem computed_average_trace_generator_cramer_all_rows (p K d a r t c i j : PTm k)
+    (hp : Γ ⊢[PRAAx] prime p)
+    (hi : Γ ⊢[PRAAx] lt i (pw K d))
+    (hj : Γ ⊢[PRAAx] lt j (pw K d * exponentCount (momentProfile K d))) :
+    let R := orbitTraceScalarPacket p K d c
+    let q := modulus R
+    let U := unitVector R
+    let n := orbitRank R one K d a r t (pw K d)
+    let w := orbitMinorSearch R one K d a r t n
+    let w' := orbitBorderWord K d n w i j
+    let G := packOrbitGenerators R (orbitGeneratorMatrix K d a r t) (pw K d)
+      (pw K d * exponentCount (momentProfile K d))
+    let A := orbitMinorTable G K d (succ n) w'
+    let det := orbitMinorCandidateDet R one K d a r t n w
+    Γ ⊢[PRAAx] rem (entry (cell G i j) zero * det) q ≐ rem (borderCramerWeightedSum R U A n) q := by
+  intro R q U n w w' G A det
+  let z := residueLastRowCofactorPrefix q (productTable R one) (width R) U A n zero n
+  let y := borderCramerWeightedSum R U A n
+  let x := entry (cell G i j) zero * det
+  let sign := monus q one
+  have q2 : Γ ⊢[PRAAx] le two q := orbit_trace_scalar_modulus_nontrivial p K d c hp
+  have q1 := le_trans le_one_two q2
+  have pos := Common.pos_of_one_le q1
+  have fields := orbit_trace_scalar_packet_fields (Γ := Γ) p K d c
+  have cofactors : Γ ⊢[PRAAx] rem z q ≐ rem (sign*y) q :=
+    signed_cofactor_prefix R U A n q2 fields.andE₂.andE₁
+  have cancelX : Γ ⊢[PRAAx] rem (x+z) q ≐ zero :=
+    (congrAp2 remF (add_comm x z) (.eqRefl q)).eqTrans
+      (computed_average_trace_bordered_column_relation_all_rows p K d a r t c i j hp hi hj)
+  have times : Γ ⊢[PRAAx] y+sign*y ≐ q*y :=
+    (congrAdd (one_mul y).eqSymm (.eqRefl _)).eqTrans ((add_mul _ _ _).eqSymm.eqTrans
+      (congrMul (eq_add_of_le q1).eqSymm (.eqRefl y)))
+  have cancelY : Γ ⊢[PRAAx] rem (y+z) q ≐ zero :=
+    (rem_add_congr pos (.eqRefl (rem y q)) cofactors).eqTrans
+      ((congrAp2 remF (times.eqTrans (zero_add _).eqSymm) (.eqRefl q)).eqTrans
+        ((rem_add_mul' pos).eqTrans (rem_zero q)))
+  exact rem_of_balanced_add pos (.eqRefl (x+z)) (.eqRefl (y+z)) (.eqRefl (rem z q))
+    (cancelX.eqTrans cancelY.eqSymm)
+
+/-- At the actual rank-selected trace minor, its determinant times
+each source generator entry is the corresponding weighted Cramer sum. -/
 theorem computed_average_trace_generator_cramer (p K d a r t c i j : PTm k)
     (hp : Γ ⊢[PRAAx] prime p)
     (hi : Γ ⊢[PRAAx] lt i (pw K d))
@@ -297,28 +338,8 @@ theorem computed_average_trace_generator_cramer (p K d a r t c i j : PTm k)
     let det := orbitMinorCandidateDet R one K d a r t n w
     (Γ ⊢[PRAAx] lt n (pw K d)) →
     (Γ ⊢[PRAAx] rem (entry (cell G i j) zero * det) q ≐ rem (borderCramerWeightedSum R U A n) q) := by
-  intro R q U n w w' G A det hn
-  let z := residueLastRowCofactorPrefix q (productTable R one) (width R) U A n zero n
-  let y := borderCramerWeightedSum R U A n
-  let x := entry (cell G i j) zero * det
-  let sign := monus q one
-  have q2 : Γ ⊢[PRAAx] le two q := orbit_trace_scalar_modulus_nontrivial p K d c hp
-  have q1 := le_trans le_one_two q2
-  have pos := Common.pos_of_one_le q1
-  have fields := orbit_trace_scalar_packet_fields (Γ := Γ) p K d c
-  have cofactors : Γ ⊢[PRAAx] rem z q ≐ rem (sign*y) q :=
-    signed_cofactor_prefix R U A n q2 fields.andE₂.andE₁
-  have cancelX : Γ ⊢[PRAAx] rem (x+z) q ≐ zero :=
-    (congrAp2 remF (add_comm x z) (.eqRefl q)).eqTrans
-      (computed_average_trace_bordered_column_relation p K d a r t c i j hp hi hj hn)
-  have times : Γ ⊢[PRAAx] y+sign*y ≐ q*y :=
-    (congrAdd (one_mul y).eqSymm (.eqRefl _)).eqTrans ((add_mul _ _ _).eqSymm.eqTrans
-      (congrMul (eq_add_of_le q1).eqSymm (.eqRefl y)))
-  have cancelY : Γ ⊢[PRAAx] rem (y+z) q ≐ zero :=
-    (rem_add_congr pos (.eqRefl (rem y q)) cofactors).eqTrans
-      ((congrAp2 remF (times.eqTrans (zero_add _).eqSymm) (.eqRefl q)).eqTrans
-        ((rem_add_mul' pos).eqTrans (rem_zero q)))
-  exact rem_of_balanced_add pos (.eqRefl (x+z)) (.eqRefl (y+z)) (.eqRefl (rem z q))
-    (cancelX.eqTrans cancelY.eqSymm)
+  intro R q U n w w' G A det _
+  exact computed_average_trace_generator_cramer_all_rows p K d a r t c i j hp hi hj
+
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitCofactor
