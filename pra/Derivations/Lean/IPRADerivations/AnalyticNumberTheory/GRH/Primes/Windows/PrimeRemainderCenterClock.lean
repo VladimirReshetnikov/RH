@@ -31,7 +31,7 @@ theorem retained_clock_mono (p s q o J : PTm n) (h : Γ ⊢[PRAAx] le p s) :
   exact add_le_add_left (RetainedLocalAxisMargin.targetClock q o J)
     (add_le_add_right (num 3) (add_le_add₂ mesh plus))
 
-private theorem principal_clock_pays (s q J : PTm n) :
+theorem principal_clock_pays (s q J : PTm n) :
     Γ ⊢[PRAAx] le s (PrimeRemainderPrincipalLogDerivative.quotientClock s q J) := by
   let C := binaryLength (PrimeRemainderPrincipalLogDerivative.quotientCost q J)
   let v := s+C
