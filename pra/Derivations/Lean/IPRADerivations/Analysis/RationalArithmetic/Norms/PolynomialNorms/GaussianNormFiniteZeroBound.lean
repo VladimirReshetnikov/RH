@@ -83,17 +83,13 @@ theorem quotient_succ (P D L p g : PTm n) : Γ ⊢[PRAAx]
     Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] at step
   have tail := snd_pair (Γ := Γ) P (pairT D (pairT L p))
   have last := (congrSnd tail).eqTrans (snd_pair D (pairT L p))
-  exact step.eqTrans (update_congr (.eqRefl _) ((congrFst tail).eqTrans (fst_pair D (pairT L p)))
-    ((congrFst last).eqTrans (fst_pair L p)) ((congrSnd last).eqTrans (snd_pair L p)) (.eqRefl _))
+  exact step.eqTrans (update_congr (.eqRefl _) tail.fstE last.fstE last.sndE (.eqRefl _))
 
 theorem quotient_length (P D L p g : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ D) :
     Γ ⊢[PRAAx] length (groupQuotient P D L p g) ≐ succ D := by
-  have all : Γ ⊢[PRAAx] .all
-      (length (groupQuotient (Syn.shift P) (Syn.shift D) (Syn.shift L) (Syn.shift p) (var 0)) ≐ succ (Syn.shift D)) := by
-    ipra_qfind [subst_length, subst_groupQuotient]
-    · exact (congrFst (quotient_zero P D L p)).eqTrans hP
-    · exact (congrFst (quotient_succ _ _ _ _ _)).eqTrans (block_length _ _ _ _ Prf.hyp0)
-  ipra_simpa_inst [Fm.subst_eq,subst_length,subst_groupQuotient,ConciseIPRA.PTm.subst_succ] using all.allE g
+  ipra_qfind_at g with (length (groupQuotient (Syn.shift P) (Syn.shift D) (Syn.shift L) (Syn.shift p) (var 0)) ≐ succ (Syn.shift D))
+  · exact (congrFst (quotient_zero P D L p)).eqTrans hP
+  · exact (congrFst (quotient_succ _ _ _ _ _)).eqTrans (block_length _ _ _ _ Prf.hyp0)
 
 def paddedNorm (P L p g : PTm n) : PTm n := leftPad P (T L p g)
 
@@ -134,18 +130,11 @@ private theorem zero_product_evaluation (P D L p z : PTm n) (hP : Γ ⊢[PRAAx] 
 
 theorem zero_reconstruction (P D L p : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ D)
     (hCan : Γ ⊢[PRAAx] canonicalCoefficients P) : Γ ⊢[PRAAx] reconstruction P D L p zero := by
-  have shiftedLength : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift P) ≐ succ (Syn.shift D) := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hP.shift
-  have grid : Γ ⊢[PRAAx] gridEqual (paddedNorm P L p zero) (accumulatedProduct P D L p zero) (T L p zero+D) := by
-    refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_accumulatedProduct,ConciseIPRA.PTm.subst_zero,paddedNorm,
-      GaussianRationalPolynomialBuffers.subst_leftPad,GaussianNormGroupFactorProduct.subst_T] using
-      (pad_evaluation (Syn.shift P) (T (Syn.shift L) (Syn.shift p) zero) (gridPoint (var 0))).eqTrans
-        (zero_product_evaluation (Syn.shift P) (Syn.shift D) (Syn.shift L) (Syn.shift p)
-          (gridPoint (var 0)) shiftedLength.wk).eqSymm
-  exact GaussianRationalGridCoefficientEquality.coefficients_equal _ _ _ (padded_length _ _ _ _ _ hP)
-    (product_length _ _ _ _) (GaussianPolynomialMonicCompanion.pad_canonical _ _ hCan)
-    (product_canonical _ _ _ _) grid
+  refine GaussianRationalGridCoefficientEquality.coefficients_equal _ _ _ (padded_length _ _ _ _ _ hP)
+    (product_length _ _ _ _) (GaussianPolynomialMonicCompanion.pad_canonical _ _ hCan) (product_canonical _ _ _ _) ?_
+  ipra_enter [_hi] with [hP]
+  exact (pad_evaluation _ _ (gridPoint (var 0))).eqTrans
+    (zero_product_evaluation _ _ _ _ (gridPoint (var 0)) hP).eqSymm
 
 def boundedReconstruction (P D L p g : PTm n) : BFm n :=
   .all (succ (T L p g+D)) (.eq
@@ -154,12 +143,9 @@ def boundedReconstruction (P D L p g : PTm n) : BFm n :=
 
 theorem bounded_of_reconstruction (P D L p g : PTm n) (h : Γ ⊢[PRAAx] reconstruction P D L p g) :
     Γ ⊢[PRAAx] formula (boundedReconstruction P D L p g) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift (succ (T L p g+D))) :: Γ.map Fm.shift
-  have range : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift (T L p g+D))) := by
-    simpa only [Δ,Syn.shift,ConciseIPRA.PTm.subst_succ] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (succ (T L p g+D))))
-  exact .impE h.allOpen.wk ((succ_monus_succ _ _).eqSymm.eqTrans range)
+  ipra_enter [hi] with [h]
+  ipra_elim h at (var 0) with [(succ_monus_succ _ _).eqSymm.eqTrans hi]
+    using [reconstruction, GaussianRationalGridCoefficientEquality.coefficientsEqual, le, formula]
 
 theorem reconstruction_of_bounded (P D L p g : PTm n) (h : Γ ⊢[PRAAx] formula (boundedReconstruction P D L p g)) :
     Γ ⊢[PRAAx] reconstruction P D L p g := by
@@ -176,6 +162,7 @@ theorem reconstruction_of_bounded (P D L p g : PTm n) (h : Γ ⊢[PRAAx] formula
 
 def sourceReconstruction (F G m a c L p g : PTm n) : Fm PTm n :=
   reconstruction (sourceOriginal F G m a c) (degreeBound m a c) L p g
+ipra_subst sourceReconstruction
 
 def sourceTransferInput (F G m a c L p g : PTm n) : Fm PTm n :=
   GaussianRationalBlockFactorTransfer.input (C L p g)
@@ -210,20 +197,10 @@ theorem source_transfer_input (F G m a c L p g : PTm n)
     (hGroup : Γ ⊢[PRAAx] lt g (groupCount L p))
     (hReconstruction : Γ ⊢[PRAAx] sourceReconstruction F G m a c L p g) :
     Γ ⊢[PRAAx] sourceTransferInput F G m a c L p g := by
-  have normShift : Γ.map Fm.shift ⊢[PRAAx] GaussianPolynomialMonicNorm.input
-      (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) := by
-    simpa only [Fm.shift,GaussianPolynomialMonicNorm.subst_input,Syn.shift] using hNorm.shift
-  have pointsShift : Γ.map Fm.shift ⊢[PRAAx] GaussianRationalCurveFibers.sourceInput
-      (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift L) := by
-    simpa only [Fm.shift,GaussianRationalCurveFibers.subst_sourceInput,Syn.shift] using hPoints.shift
-  have reconstructionShift : Γ.map Fm.shift ⊢[PRAAx] sourceReconstruction
-      (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (Syn.shift L) (Syn.shift p) (Syn.shift g) := by
-    simpa [Fm.shift,sourceReconstruction,Syn.shift] using hReconstruction.shift
   refine .andI (C_length _ _ _) (.andI (quotient_length _ _ _ _ _ (GaussianPolynomialMonicNorm.returned_length _ _ _ _ _))
     (.andI (source_quotient_length _ _ _ _ _ _ _ _) (.andI (next_group_nonzero _ _ _ hGroup) ?_)))
-  refine .allI (.impI ?_)
-  simpa [Syn.shift] using base_evaluation (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c)
-    (Syn.shift L) (Syn.shift p) (Syn.shift g) (gridPoint (var 0)) normShift.wk pointsShift.wk reconstructionShift.wk
+  ipra_enter [_hi] with [hNorm, hPoints, hReconstruction]
+  exact base_evaluation _ _ _ _ _ _ _ _ (gridPoint (var 0)) hNorm hPoints hReconstruction
 
 private theorem next_evaluation (F G m a c L p g z : PTm n)
     (hNorm : Γ ⊢[PRAAx] GaussianPolynomialMonicNorm.input F G m a c)
@@ -253,24 +230,12 @@ theorem next_reconstruction (F G m a c L p g : PTm n)
     (hGroup : Γ ⊢[PRAAx] lt g (groupCount L p))
     (hReconstruction : Γ ⊢[PRAAx] sourceReconstruction F G m a c L p g) :
     Γ ⊢[PRAAx] sourceReconstruction F G m a c L p (succ g) := by
-  have normShift : Γ.map Fm.shift ⊢[PRAAx] GaussianPolynomialMonicNorm.input
-      (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) := by
-    simpa only [Fm.shift,GaussianPolynomialMonicNorm.subst_input,Syn.shift] using hNorm.shift
-  have pointsShift : Γ.map Fm.shift ⊢[PRAAx] GaussianRationalCurveFibers.sourceInput
-      (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift L) := by
-    simpa only [Fm.shift,GaussianRationalCurveFibers.subst_sourceInput,Syn.shift] using hPoints.shift
-  have groupShift : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift g) (groupCount (Syn.shift L) (Syn.shift p)) := by
-    simpa [Fm.shift,Syn.shift] using hGroup.shift
-  have reconstructionShift : Γ.map Fm.shift ⊢[PRAAx] sourceReconstruction
-      (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (Syn.shift L) (Syn.shift p) (Syn.shift g) := by
-    simpa [Fm.shift,sourceReconstruction,Syn.shift] using hReconstruction.shift
   refine GaussianRationalGridCoefficientEquality.coefficients_equal _ _ _
     (padded_length _ _ _ _ _ (GaussianPolynomialMonicNorm.returned_length _ _ _ _ _))
     (product_length _ _ _ _) (GaussianPolynomialMonicCompanion.pad_canonical _ _
       (GaussianPolynomialMonicNorm.returned_canonical _ _ _ _ _)) (product_canonical _ _ _ _) ?_
-  refine .allI (.impI ?_)
-  simpa [Syn.shift] using next_evaluation (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c)
-    (Syn.shift L) (Syn.shift p) (Syn.shift g) (gridPoint (var 0)) normShift.wk pointsShift.wk groupShift.wk reconstructionShift.wk
+  ipra_enter [_hi] with [hNorm, hPoints, hGroup, hReconstruction]
+  exact next_evaluation _ _ _ _ _ _ _ _ (gridPoint (var 0)) hNorm hPoints hGroup hReconstruction
 
 private def guardedReconstruction (P D L p g : PTm n) : BFm n :=
   .imp (BFm.le g (groupCount L p)) (boundedReconstruction P D L p g)
@@ -291,12 +256,6 @@ theorem source_reconstruction (F G m a c L p g : PTm n)
   let P := sourceOriginal F G m a c
   let D := degreeBound m a c
   let law := guardedReconstruction (Syn.shift P) (Syn.shift D) (Syn.shift L) (Syn.shift p) (var 0)
-  have normShift : Γ.map Fm.shift ⊢[PRAAx] GaussianPolynomialMonicNorm.input
-      (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) := by
-    simpa only [Fm.shift,GaussianPolynomialMonicNorm.subst_input,Syn.shift] using hNorm.shift
-  have pointsShift : Γ.map Fm.shift ⊢[PRAAx] GaussianRationalCurveFibers.sourceInput
-      (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift L) := by
-    simpa only [Fm.shift,GaussianRationalCurveFibers.subst_sourceInput,Syn.shift] using hPoints.shift
   have initial : Γ ⊢[PRAAx] (formula law).subst (Syn.inst zero) := by
     dsimp only [law]
     rw [subst_guarded_formula]
@@ -308,20 +267,10 @@ theorem source_reconstruction (F G m a c L p g : PTm n)
     dsimp only [law]
     rw [subst_guarded_formula]
     simp only [Syn.repl_zero,Syn.subst_var,subst_repl_shift,guarded_formula]
-    refine .impI ?_
-    let bound := groupCount (Syn.shift L) (Syn.shift p)
-    let Δ := lt (var 0) bound :: formula law :: Γ.map Fm.shift
-    have nextGroup : Δ ⊢[PRAAx] lt (var 0) bound := Prf.hyp0
-    have previous : Δ ⊢[PRAAx] le (var 0) bound ⟶
-        formula (boundedReconstruction (Syn.shift P) (Syn.shift D) (Syn.shift L) (Syn.shift p) (var 0)) := Prf.hyp1
-    have old := reconstruction_of_bounded (Syn.shift P) (Syn.shift D) (Syn.shift L) (Syn.shift p) (var 0)
-      (.impE previous (le_of_lt nextGroup))
-    have next := next_reconstruction (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c)
-      (Syn.shift L) (Syn.shift p) (var 0) normShift.wk.wk pointsShift.wk.wk nextGroup
-      (by simpa [P,D,sourceReconstruction,Syn.shift] using old)
-    have step : Δ ⊢[PRAAx] reconstruction (Syn.shift P) (Syn.shift D) (Syn.shift L) (Syn.shift p) (succ (var 0)) := by
-      simpa [P,D,sourceReconstruction,Syn.shift] using next
-    exact bounded_of_reconstruction _ _ _ _ _ step
+    refine LeanProofs.IPRA.step1_of_all ?_
+    ipra_enter [previous, nextGroup] with [hNorm, hPoints] using [P, D]
+    have old := reconstruction_of_bounded _ _ _ _ (var 0) (.impE previous (le_of_lt nextGroup))
+    exact bounded_of_reconstruction _ _ _ _ _ (next_reconstruction _ _ _ _ _ _ _ (var 0) hNorm hPoints nextGroup old)
   have conclusion := Foundations.BoundedSyntaxInduction.induction_at law g initial advance
   have reached : Γ ⊢[PRAAx] le g (groupCount L p) ⟶ formula (boundedReconstruction P D L p g) := by
     dsimp only [law] at conclusion

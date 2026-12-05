@@ -79,11 +79,9 @@ theorem C_succ (L p g : PTm n) : Γ ⊢[PRAAx]
   exact e.eqTrans (update_congr (.eqRefl _) (fst_pair _ _) (snd_pair _ _) (.eqRefl _))
 
 theorem C_length (L p g : PTm n) : Γ ⊢[PRAAx] length (C L p g) ≐ succ (T L p g) := by
-  have all : Γ ⊢[PRAAx] .all (length (C (Syn.shift L) (Syn.shift p) (var 0)) ≐ succ (T (Syn.shift L) (Syn.shift p) (var 0))) := by
-    ipra_qfind [subst_length, subst_C, subst_T]
-    · exact ((congrFst (C_zero _ _)).eqTrans (singleton_length _)).eqTrans (congrSucc (T_zero _ _)).eqSymm
-    · exact (congrFst (C_succ _ _ _)).eqTrans ((product_length _ _ _ _).eqTrans (congrSucc (T_succ _ _ _)).eqSymm)
-  ipra_simpa_inst [Fm.subst_eq,subst_length,subst_C,subst_T,ConciseIPRA.PTm.subst_succ] using all.allE g
+  ipra_qfind_at g with (length (C (Syn.shift L) (Syn.shift p) (var 0)) ≐ succ (T (Syn.shift L) (Syn.shift p) (var 0)))
+  · exact ((congrFst (C_zero _ _)).eqTrans (singleton_length _)).eqTrans (congrSucc (T_zero _ _)).eqSymm
+  · exact (congrFst (C_succ _ _ _)).eqTrans ((product_length _ _ _ _).eqTrans (congrSucc (T_succ _ _ _)).eqSymm)
 theorem C_canonical (L p g : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients (C L p g) := by
   refine .orE (zero_or_succ g) ?_ ?_
   · exact canonical_coefficients_congr ((C_index_congr _ _ Prf.hyp0).eqTrans (C_zero _ _))
@@ -98,15 +96,13 @@ theorem product_head (P Q N M : PTm n) : Γ ⊢[PRAAx] entry (product P Q N M) z
   (Foundations.SequenceComposition.entry_congr (.eqRefl _) (add_zero zero).eqSymm).eqTrans
     (GaussianRationalPolynomialProductDegree.product_entry_at _ _ _ _ _ _ (empty_zero_prefix _) (empty_zero_prefix _) (zero_le _) (zero_le _))
 theorem C_monic (L p g : PTm n) : Γ ⊢[PRAAx] entry (C L p g) zero ≐ qone := by
-  have all : Γ ⊢[PRAAx] .all (entry (C (Syn.shift L) (Syn.shift p) (var 0)) zero ≐ qone) := by
-    ipra_qfind [subst_entry, subst_C, GaussianRationalSyntheticDivision.subst_qone]
-    · exact (Foundations.SequenceComposition.entry_congr (C_zero _ _) (.eqRefl _)).eqTrans (singleton_lookup _)
-    · exact (Foundations.SequenceComposition.entry_congr (C_succ _ _ _) (.eqRefl _)).eqTrans
-        ((product_head _ _ _ _).eqTrans ((qmul_congr
-          ((recode_congr Prf.hyp0).eqTrans (recode_eq _ qone_canonical))
-          ((recode_congr (H_monic _ _)).eqTrans (recode_eq _ qone_canonical))).eqTrans
-            (GaussianReciprocalHorner.qmul_one_right _ qone_canonical)))
-  ipra_simpa_inst [Fm.subst_eq,subst_entry,subst_C,ConciseIPRA.PTm.subst_zero,GaussianRationalSyntheticDivision.subst_qone] using all.allE g
+  ipra_qfind_at g with (entry (C (Syn.shift L) (Syn.shift p) (var 0)) zero ≐ qone)
+  · exact (Foundations.SequenceComposition.entry_congr (C_zero _ _) (.eqRefl _)).eqTrans (singleton_lookup _)
+  · exact (Foundations.SequenceComposition.entry_congr (C_succ _ _ _) (.eqRefl _)).eqTrans
+      ((product_head _ _ _ _).eqTrans ((qmul_congr
+        ((recode_congr Prf.hyp0).eqTrans (recode_eq _ qone_canonical))
+        ((recode_congr (H_monic _ _)).eqTrans (recode_eq _ qone_canonical))).eqTrans
+          (GaussianReciprocalHorner.qmul_one_right _ qone_canonical)))
 
 theorem C_recoded_head (L p g : PTm n) : Γ ⊢[PRAAx] recode (entry (C L p g) zero) ≐ qone :=
   (recode_congr (C_monic _ _ _)).eqTrans (recode_eq _ qone_canonical)
@@ -157,20 +153,15 @@ The proof derives every factor difference from exact grouping, not raw-code
 inequality or a supplied polynomial nonvanishing invariant. -/
 theorem prefix_value_nonzero (L p g h : PTm n) (hh : Γ ⊢[PRAAx] lt h (groupCount L p))
     (hg : Γ ⊢[PRAAx] le g h) : Γ ⊢[PRAAx] neg (evaluate (C L p g) (selectedX L p h) ≐ qzero) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift h) (groupCount (Syn.shift L) (Syn.shift p)) := by
-    simpa only [Fm.shift,subst_lt,Foundations.FiniteFiberGrouping.subst_groupCount,Syn.shift] using hh.shift
-  have all : Γ ⊢[PRAAx] .all (le (var 0) (Syn.shift h) ⟶
-      neg (evaluate (C (Syn.shift L) (Syn.shift p) (var 0)) (selectedX (Syn.shift L) (Syn.shift p) (Syn.shift h)) ≐ qzero)) := by
-    ipra_qfind (⟨le_QF _ _,by trivial⟩) [Fm.subst_bot, neg, subst_le, GaussianRationalHorner.subst_evaluate, subst_C,
-        GaussianRationalCurveFibers.subst_selectedX, GaussianRationalHorner.subst_qzero]
-    · exact .impI (.impI (.impE GaussianRationalCurveFibers.gaussian_one_nonzero
-        ((C_evaluation_zero _ _ _).wk.wk.eqSymm.eqTrans Prf.hyp0)))
-    · refine .impI ?_
-      exact next_value_step _ _ _ _ hs.wk.wk Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
-  have rule : Γ ⊢[PRAAx] le g h ⟶ neg (evaluate (C L p g) (selectedX L p h) ≐ qzero) := by
-    ipra_simpa_inst [Fm.subst_imp,Fm.subst_eq,Fm.subst_bot,neg,subst_le,GaussianRationalHorner.subst_evaluate,subst_C,
-      GaussianRationalCurveFibers.subst_selectedX,GaussianRationalHorner.subst_qzero] using all.allE g
-  exact .impE rule hg
+  refine .impE ?_ hg
+  ipra_qfind_at g with (le (var 0) (Syn.shift h) ⟶
+      neg (evaluate (C (Syn.shift L) (Syn.shift p) (var 0)) (selectedX (Syn.shift L) (Syn.shift p) (Syn.shift h)) ≐ qzero))
+      (⟨le_QF _ _, by trivial⟩) [neg]
+  · exact .impI (.impI (.impE GaussianRationalCurveFibers.gaussian_one_nonzero
+      ((C_evaluation_zero _ _ _).wk.wk.eqSymm.eqTrans Prf.hyp0)))
+  · refine LeanProofs.IPRA.step1_of_all ?_
+    ipra_enter [ih, hlt] with [hh]
+    exact next_value_step _ _ _ _ hh hlt (.impE ih (le_trans (le_succ_self _) hlt))
 theorem next_group_nonzero (L p g : PTm n) (hg : Γ ⊢[PRAAx] lt g (groupCount L p)) : Γ ⊢[PRAAx]
     neg (evaluate (C L p g) (selectedX L p g) ≐ qzero) := prefix_value_nonzero _ _ _ _ hg (le_refl _)
 

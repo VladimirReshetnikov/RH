@@ -74,11 +74,8 @@ ipra_subst functionZeros [Syn.subst_shift, Syn.shift_subst]
 theorem distinct_at (L i j : PTm n) (h : Γ ⊢[PRAAx] distinct L)
     (hi : Γ ⊢[PRAAx] lt i (length L)) (hj : Γ ⊢[PRAAx] lt j (length L)) (hij : Γ ⊢[PRAAx] lt i j) :
     Γ ⊢[PRAAx] neg (rationalEq (abscissa L j) (abscissa L i) ⋏ rationalEq (ordinate L j) (ordinate L i)) := by
-  have outer : Γ ⊢[PRAAx] lt i (length L) ⟶ distinctFrom L i := by simpa [distinct] using h.allE i
-  have rule : Γ ⊢[PRAAx] lt j (length L) ⟶ lt i j ⟶
-      neg (rationalEq (abscissa L j) (abscissa L i) ⋏ rationalEq (ordinate L j) (ordinate L i)) := by
-    simpa [distinctFrom,neg] using (Prf.impE outer hi).allE j
-  exact .impE (.impE rule hj) hij
+  have outer : Γ ⊢[PRAAx] distinctFrom L i := by ipra_elim h at i with [hi] using [distinct]
+  ipra_elim outer at j with [hj, hij] using [distinctFrom, neg]
 
 private theorem rational_equal_of_embedded {u v a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ embed u) (hb : Γ ⊢[PRAAx] b ≐ embed v)
     (h : Γ ⊢[PRAAx] valueEqual a b) : Γ ⊢[PRAAx] rationalEq u v := by
@@ -101,28 +98,16 @@ theorem mapped_distinct_at (L i j : PTm n) (h : Γ ⊢[PRAAx] distinct L)
 
 theorem mapped_distinct (L : PTm n) (h : Γ ⊢[PRAAx] distinct L) :
     Γ ⊢[PRAAx] GaussianRationalCurveFibers.pointDistinct (points L) := by
-  refine .allI (.impI (.allI (.impI (.impI ?_))))
-  let K := Syn.shift (Syn.shift L)
-  let Δ := (lt (var 1) (length (points K))) :: (Γ.map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] distinct K := by
-    simpa only [Δ,K,Fm.shift,subst_distinct,Syn.shift] using h.shift.shift.wk
-  have hz : (lt (var 1) (var 0) :: lt (var 0) (length (points K)) :: Δ) ⊢[PRAAx]
-      neg (valueEqual (abscissa (points K) (var 0)) (abscissa (points K) (var 1)) ⋏
-        valueEqual (ordinate (points K) (var 0)) (ordinate (points K) (var 1))) :=
-    mapped_distinct_at K (var 1) (var 0) hs.wk.wk Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0
-  simpa [Δ,K,Syn.shift,Fm.shift] using hz
+  ipra_enter [hi, hj, hij] with [h]
+  exact mapped_distinct_at _ (var 1) (var 0) h hi hj hij
 
 theorem curve_at (F m L i : PTm n) (h : Γ ⊢[PRAAx] curveZeros F m L) (hi : Γ ⊢[PRAAx] lt i (length L)) :
     Γ ⊢[PRAAx] rationalEq (monic F m (abscissa L i) (ordinate L i)) scalarZero := by
-  have rule : Γ ⊢[PRAAx] lt i (length L) ⟶ rationalEq (monic F m (abscissa L i) (ordinate L i)) scalarZero :=
-    by simpa [curveZeros] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [curveZeros]
 
 theorem function_at (G m L i : PTm n) (h : Γ ⊢[PRAAx] functionZeros G m L) (hi : Γ ⊢[PRAAx] lt i (length L)) :
     Γ ⊢[PRAAx] rationalEq (bivariate G m (abscissa L i) (ordinate L i)) scalarZero := by
-  have rule : Γ ⊢[PRAAx] lt i (length L) ⟶ rationalEq (bivariate G m (abscissa L i) (ordinate L i)) scalarZero :=
-    by simpa [functionZeros] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [functionZeros]
 
 private theorem monic_values_congr (F m : PTm n) {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
     Γ ⊢[PRAAx] monicValues F m x ≐ monicValues F m y := by
@@ -149,19 +134,11 @@ theorem mapped_function_at (G m a L i : PTm n) (hG : Γ ⊢[PRAAx] rowShape G m 
 theorem mapped_source (F G m a c L : PTm n) (hF : Γ ⊢[PRAAx] rowShape F m c)
     (hG : Γ ⊢[PRAAx] rowShape G m a) (h : Γ ⊢[PRAAx] sourceInput F G m L) :
     Γ ⊢[PRAAx] GaussianRationalCurveFibers.sourceInput (matrix F m (succ c)) (matrix G m (succ a)) m (points L) := by
-  refine .andI (mapped_distinct L (.andE₁ h)) (.andI (.allI (.impI ?_)) (.allI (.impI ?_)))
-  · have shape : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-      simpa only [Fm.shift,GaussianPolynomialMonicCompanion.subst_rowShape,Syn.shift] using hF.shift
-    have source : Γ.map Fm.shift ⊢[PRAAx] curveZeros (Syn.shift F) (Syn.shift m) (Syn.shift L) := by
-      simpa only [Fm.shift,subst_curveZeros,Syn.shift] using (Prf.andE₁ (Prf.andE₂ h)).shift
-    simpa [Syn.shift] using mapped_curve_at (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift L) (var 0)
-      shape.wk source.wk Prf.hyp0
-  · have shape : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift G) (Syn.shift m) (Syn.shift a) := by
-      simpa only [Fm.shift,GaussianPolynomialMonicCompanion.subst_rowShape,Syn.shift] using hG.shift
-    have source : Γ.map Fm.shift ⊢[PRAAx] functionZeros (Syn.shift G) (Syn.shift m) (Syn.shift L) := by
-      simpa only [Fm.shift,subst_functionZeros,Syn.shift] using (Prf.andE₂ (Prf.andE₂ h)).shift
-    simpa [Syn.shift] using mapped_function_at (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift L) (var 0)
-      shape.wk source.wk Prf.hyp0
+  refine .andI (mapped_distinct L (.andE₁ h)) (.andI ?_ ?_)
+  · ipra_enter [hi] with [hF, hC := Prf.andE₁ (Prf.andE₂ h)]
+    exact mapped_curve_at _ _ _ _ (var 0) hF hC hi
+  · ipra_enter [hi] with [hG, hF' := Prf.andE₂ (Prf.andE₂ h)]
+    exact mapped_function_at _ _ _ _ (var 0) hG hF' hi
 
 def pointsF : PR 1 := PTm.toPR (points (var 0) : PTm 1)
 

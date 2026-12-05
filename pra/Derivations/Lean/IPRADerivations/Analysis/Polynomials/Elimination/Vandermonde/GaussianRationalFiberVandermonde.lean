@@ -158,11 +158,8 @@ theorem piece_congr {S S' M M' r r' j j' t t' : PTm n}
     (hS : Γ ⊢[PRAAx] S ≐ S') (hM : Γ ⊢[PRAAx] M ≐ M') (hr : Γ ⊢[PRAAx] r ≐ r')
     (hj : Γ ⊢[PRAAx] j ≐ j') (ht : Γ ⊢[PRAAx] t ≐ t') : Γ ⊢[PRAAx]
     piece S M r j t ≐ piece S' M' r' j' t' := by
-  simpa [piece] using Prf.eqCongr (Γ := Γ) (scaled (var 0) (var 1) : PTm 2)
-    (σ := ![cell M t j,cell S r t]) (σ' := ![cell M' t' j',cell S' r' t']) (fun i => by
-      fin_cases i
-      · exact entry_congr (entry_congr hM ht) hj
-      · exact entry_congr (entry_congr hS hr) ht)
+  ipra_congr (scaled (var 0) (var 1) : PTm 2) with
+    [entry_congr (entry_congr hM ht) hj, entry_congr (entry_congr hS hr) ht] using [piece, cell]
 theorem partial_congr {S S' M M' L L' r r' j j' t t' : PTm n}
     (hS : Γ ⊢[PRAAx] S ≐ S') (hM : Γ ⊢[PRAAx] M ≐ M') (hL : Γ ⊢[PRAAx] L ≐ L')
     (hr : Γ ⊢[PRAAx] r ≐ r') (hj : Γ ⊢[PRAAx] j ≐ j') (ht : Γ ⊢[PRAAx] t ≐ t') : Γ ⊢[PRAAx]
@@ -257,48 +254,33 @@ ipra_subst valueLaw
 theorem prefix_coefficient (S M m L r j t s : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hj : Γ ⊢[PRAAx] lt j m) (ht : Γ ⊢[PRAAx] le t m) (hs : Γ ⊢[PRAAx] le s L) : Γ ⊢[PRAAx]
     entry (partialProduct S M L r j t) s ≐ coefficientSum S M r j t s := by
-  have hsh : Γ.map Fm.shift ⊢[PRAAx] tableShape (Syn.shift M) (Syn.shift m) (Syn.shift L) := by
-    simpa only [Fm.shift,GaussianPolynomialDeterminantTerms.subst_tableShape,Syn.shift] using h.shift
-  have hjsh : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (Syn.shift m) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hj.shift
-  have hssh : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift s) (Syn.shift L) := by simpa only [Fm.shift,subst_le,Syn.shift] using hs.shift
-  have all : Γ ⊢[PRAAx] .all (coefficientLaw (Syn.shift S) (Syn.shift M) (Syn.shift m) (Syn.shift L)
-      (Syn.shift r) (Syn.shift j) (Syn.shift s) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _,trivial⟩) [subst_coefficientLaw]
-    · exact .impI ((entry_congr (prefix_zero _ _ _ _ _) (.eqRefl _)).eqTrans
-        ((zeros_lookup _ _ ((succ_monus_succ _ _).eqTrans hs.wk)).eqTrans (coefficient_sum_zero _ _ _ _ _).eqSymm))
-    · refine .impI ?_
-      let I := coefficientLaw (Syn.shift S) (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift r) (Syn.shift j) (Syn.shift s) (var 0)
-      have ti : le (succ (var 0)) (Syn.shift m) :: I :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
-      exact (entry_congr (prefix_succ _ _ _ _ _ _) (.eqRefl _)).eqTrans
-        ((added_lookup _ _ _ _ ((succ_monus_succ _ _).eqTrans hssh.wk.wk)).eqTrans
-          ((qadd_congr (.impE Prf.hyp1 (le_trans (le_succ_self _) ti))
-            (piece_coefficient _ _ _ _ _ _ _ _ hsh.wk.wk hjsh.wk.wk ti hssh.wk.wk)).eqTrans
-              (coefficient_sum_succ _ _ _ _ _ _).eqSymm))
-  have law : Γ ⊢[PRAAx] coefficientLaw S M m L r j s t := by
-    simpa only [subst_coefficientLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE t
-  exact .impE law ht
+  refine .impE ?_ ht
+  ipra_qfind_at t with (coefficientLaw (Syn.shift S) (Syn.shift M) (Syn.shift m) (Syn.shift L)
+      (Syn.shift r) (Syn.shift j) (Syn.shift s) (var 0)) (⟨le_QF _ _, trivial⟩) [subst_coefficientLaw, coefficientLaw]
+  · exact .impI ((entry_congr (prefix_zero _ _ _ _ _) (.eqRefl _)).eqTrans
+      ((zeros_lookup _ _ ((succ_monus_succ _ _).eqTrans hs.wk)).eqTrans (coefficient_sum_zero _ _ _ _ _).eqSymm))
+  · refine LeanProofs.IPRA.step1_of_all ?_
+    ipra_enter [ih, ti] with [h, hj, hs]
+    exact (entry_congr (prefix_succ _ _ _ _ _ _) (.eqRefl _)).eqTrans
+      ((added_lookup _ _ _ _ ((succ_monus_succ _ _).eqTrans hs)).eqTrans
+        ((qadd_congr (.impE ih (le_trans (le_succ_self _) ti))
+          (piece_coefficient _ _ _ _ _ _ _ _ h hj ti hs)).eqTrans
+            (coefficient_sum_succ _ _ _ _ _ _).eqSymm))
 
 theorem prefix_evaluation (S M m L r j t z : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hj : Γ ⊢[PRAAx] lt j m) (ht : Γ ⊢[PRAAx] le t m) : Γ ⊢[PRAAx]
     evaluate (partialProduct S M L r j t) z ≐ valueSum S M r j t z := by
-  have hsh : Γ.map Fm.shift ⊢[PRAAx] tableShape (Syn.shift M) (Syn.shift m) (Syn.shift L) := by
-    simpa only [Fm.shift,GaussianPolynomialDeterminantTerms.subst_tableShape,Syn.shift] using h.shift
-  have hjsh : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (Syn.shift m) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hj.shift
-  have all : Γ ⊢[PRAAx] .all (valueLaw (Syn.shift S) (Syn.shift M) (Syn.shift m) (Syn.shift L)
-      (Syn.shift r) (Syn.shift j) (Syn.shift z) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _,trivial⟩) [subst_valueLaw]
-    · exact .impI ((evaluate_congr (prefix_zero _ _ _ _ _) (.eqRefl _)).eqTrans
-        ((zeros_evaluation _ _).eqTrans (value_sum_zero _ _ _ _ _).eqSymm))
-    · refine .impI ?_
-      let I := valueLaw (Syn.shift S) (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift r) (Syn.shift j) (Syn.shift z) (var 0)
-      have ti : le (succ (var 0)) (Syn.shift m) :: I :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
-      exact (evaluate_congr (prefix_succ _ _ _ _ _ _) (.eqRefl _)).eqTrans
-        ((added_evaluation _ _ _ _ (prefix_length _ _ _ _ _ _) (piece_length _ _ _ _ _ _ _ hsh.wk.wk hjsh.wk.wk ti)).eqTrans
-          ((qadd_congr (.impE Prf.hyp1 (le_trans (le_succ_self _) ti)) (piece_evaluation _ _ _ _ _ _)).eqTrans
-            (value_sum_succ _ _ _ _ _ _).eqSymm))
-  have law : Γ ⊢[PRAAx] valueLaw S M m L r j z t := by
-    simpa only [subst_valueLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE t
-  exact .impE law ht
+  refine .impE ?_ ht
+  ipra_qfind_at t with (valueLaw (Syn.shift S) (Syn.shift M) (Syn.shift m) (Syn.shift L)
+      (Syn.shift r) (Syn.shift j) (Syn.shift z) (var 0)) (⟨le_QF _ _, trivial⟩) [subst_valueLaw, valueLaw]
+  · exact .impI ((evaluate_congr (prefix_zero _ _ _ _ _) (.eqRefl _)).eqTrans
+      ((zeros_evaluation _ _).eqTrans (value_sum_zero _ _ _ _ _).eqSymm))
+  · refine LeanProofs.IPRA.step1_of_all ?_
+    ipra_enter [ih, ti] with [h, hj]
+    exact (evaluate_congr (prefix_succ _ _ _ _ _ _) (.eqRefl _)).eqTrans
+      ((added_evaluation _ _ _ _ (prefix_length _ _ _ _ _ _) (piece_length _ _ _ _ _ _ _ h hj ti)).eqTrans
+        ((qadd_congr (.impE ih (le_trans (le_succ_self _) ti)) (piece_evaluation _ _ _ _ _ _)).eqTrans
+          (value_sum_succ _ _ _ _ _ _).eqSymm))
 
 
 def productBody : PTm 3 := productCell (fields (var 2) 0) (fields (var 2) 1)
@@ -334,54 +316,42 @@ theorem product_evaluation (S M m L r j z : PTm n) (h : Γ ⊢[PRAAx] tableShape
   (evaluate_congr (product_lookup _ _ _ _ _ _ hr hj) (.eqRefl _)).eqTrans (prefix_evaluation _ _ _ _ _ _ _ _ h hj (le_refl _))
 
 theorem WP_row_cells (R m r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] rowCells (WP R m) m zero r := by
-  refine .allI (.impI ?_)
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hr.shift
-  simpa only [cell,Syn.shift,subst_WP,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using
-    WP_cell_length (Syn.shift R) (Syn.shift m) (Syn.shift r) (var 0) rs.wk Prf.hyp0
+  ipra_enter [hj] with [hr]
+  exact WP_cell_length _ _ _ (var 0) hr hj
 theorem WP_shape (R m : PTm n) : Γ ⊢[PRAAx] tableShape (WP R m) m zero := by
   refine .andI (table_length _ _ _ _) (.andI ?_ ?_)
-  · refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_WP,WP,subst_table] using table_row_length constantBody (Syn.shift m) (Syn.shift m) (Syn.shift R) (var 0) Prf.hyp0
-  · refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_WP,ConciseIPRA.PTm.subst_zero] using WP_row_cells (Syn.shift R) (Syn.shift m) (var 0) Prf.hyp0
+  · ipra_enter [hr]
+    exact table_row_length constantBody _ _ _ (var 0) hr
+  · ipra_enter [hr]
+    exact WP_row_cells _ _ (var 0) hr
 theorem WP_canonical (R m r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     canonicalCoefficients (cell (WP R m) r j) := by
-  refine canonical_coefficients_congr (WP_lookup R m r j hr hj) (.allI (.impI ?_))
-  have hl : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift (singleton (weight R r j))) ≐ one := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_length,Syn.shift,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-      (singleton_length (Γ := Γ) (weight R r j)).shift
-  have hlt := lt_congr (.eqRefl (var 0)) hl.wk (Prf.hyp0 (Ax := PRAAx) (Γ := Γ.map Fm.shift))
-  have zi := (monus_zero _).eqSymm.eqTrans ((succ_monus_succ _ _).eqSymm.eqTrans hlt)
-  have e := (entry_congr (.eqRefl _) zi).eqTrans (singleton_lookup (weight (Syn.shift R) (Syn.shift r) (Syn.shift j)))
-  simpa only [Syn.shift,GaussianRationalMonicReduction.subst_singleton,subst_weight] using
-    GaussianRationalHorner.canonical_congr e (weight_canonical _ _ _)
+  refine canonical_coefficients_congr (WP_lookup R m r j hr hj) ?_
+  ipra_enter [hi]
+  have zi := (monus_zero _).eqSymm.eqTrans
+    ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) (singleton_length _) hi))
+  exact GaussianRationalHorner.canonical_congr
+    ((entry_congr (.eqRefl _) zi).eqTrans (singleton_lookup _)) (weight_canonical _ _ _)
 
 theorem product_row_cells (S M m L r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     rowCells (product S M m L) m L r := by
-  refine .allI (.impI ?_)
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hr.shift
-  simpa only [cell,Syn.shift,subst_product,ConciseIPRA.PTm.subst_succ] using
-    product_cell_length (Syn.shift S) (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift r) (var 0) rs.wk Prf.hyp0
+  ipra_enter [hj] with [hr]
+  exact product_cell_length _ _ _ _ _ (var 0) hr hj
 theorem product_shape (S M m L : PTm n) : Γ ⊢[PRAAx] tableShape (product S M m L) m L := by
   refine .andI (product_length _ _ _ _) (.andI ?_ ?_)
-  · refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_product] using product_row_length (Syn.shift S) (Syn.shift M) (Syn.shift m) (Syn.shift L) (var 0) Prf.hyp0
-  · refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_product] using product_row_cells (Syn.shift S) (Syn.shift M) (Syn.shift m) (Syn.shift L) (var 0) Prf.hyp0
+  · ipra_enter [hr]
+    exact product_row_length _ _ _ _ (var 0) hr
+  · ipra_enter [hr]
+    exact product_row_cells _ _ _ _ (var 0) hr
 
 theorem value_sum_pairing (R M m r j z : PTm n) (hrm : Γ ⊢[PRAAx] lt r m) (hr : Γ ⊢[PRAAx] lt r (length R)) : Γ ⊢[PRAAx]
     valueSum (W R m) M r j m z ≐ GaussianPolynomialMultiplicationMatrix.pairing M m j z (entry R r) := by
-  have rms : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hrm.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (length (Syn.shift R)) := by simpa only [Fm.shift,subst_lt,subst_length,Syn.shift] using hr.shift
-  have e : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual valueBody GaussianPolynomialMultiplicationMatrix.pairingBody m
-      (productData (W R m) M r j z) (GaussianPolynomialMultiplicationMatrix.pairingData M j z (entry R r)) := by
-    refine .allI (.impI ?_)
-    have e := (value_body_at (W (Syn.shift R) (Syn.shift m)) (Syn.shift M) (Syn.shift r) (Syn.shift j) (var 0) (Syn.shift z)).eqTrans
-      ((qmul_congr ((W_lookup _ _ _ _ rms.wk Prf.hyp0).eqTrans (weight_upper _ _ _ rs.wk)) (.eqRefl _)).eqTrans
-        (GaussianPolynomialMultiplicationMatrix.pairing_body_at (Syn.shift M) (Syn.shift j) (Syn.shift z) (entry (Syn.shift R) (Syn.shift r)) (var 0)).eqSymm)
-    simpa only [Syn.shift,subst_productData,subst_W,subst_entry,GaussianPolynomialMultiplicationMatrix.subst_pairingData] using e
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ e).eqTrans
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
     (congrAp3 GaussianRationalHorner.hornerF (GaussianPolynomialMultiplicationMatrix.pairing_length M m j z (entry R r)).eqSymm (.eqRefl _) (.eqRefl _))
+  ipra_enter [ht] with [hrm, hr]
+  exact (value_body_at _ _ _ _ (var 0) _).eqTrans
+    ((qmul_congr ((W_lookup _ _ _ _ hrm ht).eqTrans (weight_upper _ _ _ hr)) (.eqRefl _)).eqTrans
+      (GaussianPolynomialMultiplicationMatrix.pairing_body_at _ _ _ _ (var 0)).eqSymm)
 theorem upper_row_evaluation (R M m L r j z : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hrm : Γ ⊢[PRAAx] lt r m) (hr : Γ ⊢[PRAAx] lt r (length R)) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     evaluate (cell (WM R M m L) r j) z ≐ GaussianPolynomialMultiplicationMatrix.pairing M m j z (entry R r) :=
@@ -423,22 +393,18 @@ theorem polynomial_value_body_at (S M r j t z : PTm n) : Γ ⊢[PRAAx]
       (field_at _ _ _ _ _ 3)) (field_at _ _ _ _ _ 4)
 theorem coefficient_sum_embedding (R M m r j s : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     coefficientSum (W R m) M r j m s ≐ polynomialCoefficientSum (WP R m) M r j m s := by
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hr.shift
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
-  have e := (coefficient_body_at (W (Syn.shift R) (Syn.shift m)) (Syn.shift M) (Syn.shift r) (Syn.shift j) (var 0) (Syn.shift s)).eqTrans
-    ((qmul_congr ((W_lookup _ _ _ _ rs.wk Prf.hyp0).eqTrans (WP_coefficient _ _ _ _ rs.wk Prf.hyp0).eqSymm) (.eqRefl _)).eqTrans
-      (polynomial_coefficient_body_at (WP (Syn.shift R) (Syn.shift m)) (Syn.shift M) (Syn.shift r) (Syn.shift j) (var 0) (Syn.shift s)).eqSymm)
-  simpa only [Syn.shift,subst_productData,subst_W,subst_WP] using e
+  ipra_enter [ht] with [hr]
+  exact (coefficient_body_at _ _ _ _ (var 0) _).eqTrans
+    ((qmul_congr ((W_lookup _ _ _ _ hr ht).eqTrans (WP_coefficient _ _ _ _ hr ht).eqSymm) (.eqRefl _)).eqTrans
+      (polynomial_coefficient_body_at _ _ _ _ (var 0) _).eqSymm)
 theorem value_sum_embedding (R M m r j z : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     valueSum (W R m) M r j m z ≐ polynomialValueSum (WP R m) M r j m z := by
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hr.shift
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
-  have e := (value_body_at (W (Syn.shift R) (Syn.shift m)) (Syn.shift M) (Syn.shift r) (Syn.shift j) (var 0) (Syn.shift z)).eqTrans
-    ((qmul_congr ((W_lookup _ _ _ _ rs.wk Prf.hyp0).eqTrans (WP_evaluation _ _ _ _ (Syn.shift z) rs.wk Prf.hyp0).eqSymm) (.eqRefl _)).eqTrans
-      (polynomial_value_body_at (WP (Syn.shift R) (Syn.shift m)) (Syn.shift M) (Syn.shift r) (Syn.shift j) (var 0) (Syn.shift z)).eqSymm)
-  simpa only [Syn.shift,subst_productData,subst_W,subst_WP] using e
+  ipra_enter [ht] with [hr]
+  exact (value_body_at _ _ _ _ (var 0) _).eqTrans
+    ((qmul_congr ((W_lookup _ _ _ _ hr ht).eqTrans (WP_evaluation _ _ _ _ _ hr ht).eqSymm) (.eqRefl _)).eqTrans
+      (polynomial_value_body_at _ _ _ _ (var 0) _).eqSymm)
 theorem WM_coefficient (R M m L r j s : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) (hs : Γ ⊢[PRAAx] le s L) : Γ ⊢[PRAAx]
     entry (cell (WM R M m L) r j) s ≐ polynomialCoefficientSum (WP R m) M r j m s :=
@@ -451,21 +417,16 @@ theorem WM_evaluation (R M m L r j z : PTm n) (h : Γ ⊢[PRAAx] tableShape M m 
 def scalarShape (T a b : PTm n) : Fm PTm n := (length T ≐ a) ⋏ .all
   (lt (var 0) (Syn.shift a) ⟶ length (entry (Syn.shift T) (var 0)) ≐ Syn.shift b)
 ipra_subst scalarShape [Syn.subst_shift, Syn.shift_subst]
-theorem U_shape (R m : PTm n) : Γ ⊢[PRAAx] scalarShape (U R m) (length R) m := by
-  refine .andI (U_length _ _) (.allI (.impI ?_))
-  simpa only [Syn.shift,subst_U,subst_length] using U_row_length (Syn.shift R) (Syn.shift m) (var 0) Prf.hyp0
-theorem W_shape (R m : PTm n) : Γ ⊢[PRAAx] scalarShape (W R m) m m := by
-  refine .andI (W_length _ _) (.allI (.impI ?_))
-  simpa only [Syn.shift,subst_W] using W_row_length (Syn.shift R) (Syn.shift m) (var 0) Prf.hyp0
+theorem table_scalar_shape (f : PTm 3) (a b x : PTm n) : Γ ⊢[PRAAx] scalarShape (table f a b x) a b := by
+  refine .andI (table_length _ _ _ _) ?_
+  ipra_enter [hr]
+  exact table_row_length f _ _ _ (var 0) hr
+theorem U_shape (R m : PTm n) : Γ ⊢[PRAAx] scalarShape (U R m) (length R) m := table_scalar_shape _ _ _ _
+theorem W_shape (R m : PTm n) : Γ ⊢[PRAAx] scalarShape (W R m) m m := table_scalar_shape _ _ _ _
 
 theorem table_shape_congr {M M' m L : PTm n} (e : Γ ⊢[PRAAx] M ≐ M')
     (h : Γ ⊢[PRAAx] tableShape M m L) : Γ ⊢[PRAAx] tableShape M' m L := by
-  simpa only [GaussianPolynomialDeterminantTerms.subst_tableShape,Syn.subst_var,Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
-    Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (tableShape (var 0) (var 1) (var 2) : Fm PTm 3)
-      ![M,m,L] ![M',m,L] (fun i => by fin_cases i; exact e; exact .eqRefl _; exact .eqRefl _)
-      (by simpa only [GaussianPolynomialDeterminantTerms.subst_tableShape,Syn.subst_var,
-        Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using h)
+  ipra_eqSubst (tableShape (var 0) (Syn.shift m) (Syn.shift L) : Fm PTm (n + 1)) using e, h
 
 
 /-- Bind precisely the polynomial matrix returned by the existing norm
@@ -511,22 +472,8 @@ theorem source_zero_rows (F G m a c L p g : PTm n)
     (hPoints : Γ ⊢[PRAAx] GaussianRationalCurveFibers.sourceInput F G m L) : Γ ⊢[PRAAx]
     firstRowsZero (sourceProduct F G m a c L p g) m (GaussianRationalFiberGrouping.fiberCount L p g)
       (GaussianRationalCurveFibers.selectedX L p g) := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (Syn.shift (Syn.shift m)) ::
-    List.map Fm.shift (lt (var 0) (Syn.shift (GaussianRationalFiberGrouping.fiberCount L p g)) :: Γ.map Fm.shift)
-  have ns : Δ ⊢[PRAAx] GaussianPolynomialMonicNorm.input (Syn.shift (Syn.shift F)) (Syn.shift (Syn.shift G))
-      (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift a)) (Syn.shift (Syn.shift c)) := by
-    simpa only [Δ,List.map_cons,Fm.shift,GaussianPolynomialMonicNorm.subst_input,Syn.shift] using hNorm.shift.shift.wk.wk
-  have ps : Δ ⊢[PRAAx] GaussianRationalCurveFibers.sourceInput (Syn.shift (Syn.shift F)) (Syn.shift (Syn.shift G))
-      (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift L)) := by
-    simpa only [Δ,List.map_cons,Fm.shift,GaussianRationalCurveFibers.subst_sourceInput,Syn.shift] using hPoints.shift.shift.wk.wk
-
-  have rh0 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift (GaussianRationalFiberGrouping.fiberCount L p g))).shift := Prf.hyp1
-  have e := source_zero_row_at (Syn.shift (Syn.shift F)) (Syn.shift (Syn.shift G)) (Syn.shift (Syn.shift m))
-    (Syn.shift (Syn.shift a)) (Syn.shift (Syn.shift c)) (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift g))
-    (var 1) (var 0) ns ps
-    (by simpa only [Fm.shift,subst_lt,Foundations.FiniteFiberGrouping.subst_fiberCount,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using rh0) Prf.hyp0
-  simpa only [Δ,Syn.shift,subst_sourceProduct,GaussianRationalCurveFibers.subst_selectedX] using e
+  ipra_enter [hr, hj] with [hNorm, hPoints]
+  exact source_zero_row_at _ _ _ _ _ _ _ _ (var 1) (var 0) hNorm hPoints hr hj
 
 
 theorem W_upper (R m r j : PTm n) (hrm : Γ ⊢[PRAAx] lt r m) (hr : Γ ⊢[PRAAx] lt r (length R))

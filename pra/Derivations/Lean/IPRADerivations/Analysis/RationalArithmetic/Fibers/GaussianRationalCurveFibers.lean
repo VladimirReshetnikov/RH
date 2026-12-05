@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.Fibers.GaussianRationalFiberGrouping
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.GaussianPolynomialMonicCompanion
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalFiniteRoots
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual ordinate lists and specialized curve roots in each x fiber
@@ -35,44 +36,27 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem values_evaluation_proper (A m x x' y : PTm n) (h : Γ ⊢[PRAAx] valueEqual x x') : Γ ⊢[PRAAx]
     evaluate (values A m x) y ≐ evaluate (values A m x') y := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] valueEqual (Syn.shift x) (Syn.shift x') := by
-    simpa only [Fm.shift,subst_valueEqual,Syn.shift] using h.shift
-  have entries : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      entry (Syn.shift (values A m x)) (var 0) ≐ entry (Syn.shift (values A m x')) (var 0)) := by
-    refine .allI (.impI ?_)
-    have hr : lt (var 0) (Syn.shift m) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
-    have e := (values_lookup (Syn.shift A) (Syn.shift m) (Syn.shift x) (var 0) hr).eqTrans
-      ((evaluation_value_proper _ _ _ hs.wk).eqTrans (values_lookup (Syn.shift A) (Syn.shift m) (Syn.shift x') (var 0) hr).eqSymm)
-    simpa only [Syn.shift,GaussianPolynomialMonicCompanion.subst_values] using e
-  exact (congrAp3 hornerF (values_length A m x) (.eqRefl _) (.eqRefl _)).eqTrans
-    ((GaussianRationalLinearProduct.horner_ext _ _ _ m m entries (le_refl _)).eqTrans
+  refine (congrAp3 hornerF (values_length A m x) (.eqRefl _) (.eqRefl _)).eqTrans
+    ((GaussianRationalLinearProduct.horner_ext _ _ _ m m ?_ (le_refl _)).eqTrans
       (congrAp3 hornerF (values_length A m x').eqSymm (.eqRefl _) (.eqRefl _)))
+  ipra_enter [hr] with [h]
+  exact (values_lookup _ _ _ (var 0) hr).eqTrans
+    ((evaluation_value_proper _ _ _ h).eqTrans (values_lookup _ _ _ (var 0) hr).eqSymm)
 
 theorem monic_values_evaluation_proper (F m x x' y : PTm n) (h : Γ ⊢[PRAAx] valueEqual x x') : Γ ⊢[PRAAx]
     evaluate (monicValues F m x) y ≐ evaluate (monicValues F m x') y := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] valueEqual (Syn.shift x) (Syn.shift x') := by
-    simpa only [Fm.shift,subst_valueEqual,Syn.shift] using h.shift
-  have entries : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (succ m)) ⟶
-      entry (Syn.shift (monicValues F m x)) (var 0) ≐ entry (Syn.shift (monicValues F m x')) (var 0)) := by
-    refine .allI (.impI (.orE (zero_or_succ (var 0)) ?_ ?_))
-    · have e := (entry_congr (.eqRefl _) (Prf.hyp0 : (var 0 ≐ zero) :: lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift ⊢[PRAAx] _)).eqTrans
-        ((monic_head (Syn.shift F) (Syn.shift m) (Syn.shift x)).eqTrans
-          ((monic_head (Syn.shift F) (Syn.shift m) (Syn.shift x')).eqSymm.eqTrans
-            (entry_congr (.eqRefl _) Prf.hyp0.eqSymm)))
-      simpa only [Syn.shift,GaussianPolynomialMonicCompanion.subst_monicValues] using e
-    · let Δ := (var 0 ≐ succ (pred (var 0))) :: lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift
-      have r : Δ ⊢[PRAAx] lt (pred (var 0)) (Syn.shift m) :=
-        (succ_monus_succ _ _).eqSymm.eqTrans
-          (lt_congr (Prf.hyp0 : Δ ⊢[PRAAx] _) (.eqRefl _) (by simpa only [Δ,Syn.shift,ConciseIPRA.PTm.subst_succ] using (Prf.hyp1 : Δ ⊢[PRAAx] _)))
-      have e := (entry_congr (Γ := Δ) (.eqRefl _) Prf.hyp0).eqTrans
-        ((monic_tail (Syn.shift F) (Syn.shift m) (Syn.shift x) (pred (var 0)) r).eqTrans
-          ((evaluation_value_proper _ _ _ hs.wk.wk).eqTrans
-            ((monic_tail (Syn.shift F) (Syn.shift m) (Syn.shift x') (pred (var 0)) r).eqSymm.eqTrans
-              (entry_congr (.eqRefl _) Prf.hyp0.eqSymm))))
-      simpa only [Δ,Syn.shift,GaussianPolynomialMonicCompanion.subst_monicValues] using e
-  exact (congrAp3 hornerF (monic_length F m x) (.eqRefl _) (.eqRefl _)).eqTrans
-    ((GaussianRationalLinearProduct.horner_ext _ _ _ (succ m) (succ m) entries (le_refl _)).eqTrans
+  refine (congrAp3 hornerF (monic_length F m x) (.eqRefl _) (.eqRefl _)).eqTrans
+    ((GaussianRationalLinearProduct.horner_ext _ _ _ (succ m) (succ m) ?_ (le_refl _)).eqTrans
       (congrAp3 hornerF (monic_length F m x').eqSymm (.eqRefl _) (.eqRefl _)))
+  ipra_enter [hr] with [h]
+  refine .orE (zero_or_succ (var 0)) ?_ ?_
+  · exact (entry_congr (.eqRefl _) Prf.hyp0).eqTrans
+      ((monic_head _ _ _).eqTrans ((monic_head _ _ _).eqSymm.eqTrans (entry_congr (.eqRefl _) Prf.hyp0.eqSymm)))
+  · exact (entry_congr (.eqRefl _) Prf.hyp0).eqTrans
+      ((monic_tail _ _ _ (pred (var 0)) ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr Prf.hyp0 (.eqRefl _) hr.wk))).eqTrans
+        ((evaluation_value_proper _ _ _ h.wk).eqTrans
+          ((monic_tail _ _ _ (pred (var 0)) ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr Prf.hyp0 (.eqRefl _) hr.wk))).eqSymm.eqTrans
+            (entry_congr (.eqRefl _) Prf.hyp0.eqSymm))))
 
 def data (L p g : PTm n) : PTm n := pairT L (pairT p g)
 def yBody : PTm 2 := ordinate (fstT (var 1))
@@ -87,14 +71,8 @@ theorem y_body_at (L p g r : PTm n) : Γ ⊢[PRAAx]
     inst2 yBody r (data L p g) ≐ ordinate L (entry (fiber L p g) r) := by
   simp only [yBody,inst2,GaussianRationalFiberGrouping.subst_ordinate,Foundations.MasterCertificate.subst_entry,
     Foundations.FiniteFiberGrouping.subst_fiber,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  apply congrSnd
-  apply entry_congr (fst_pair L (pairT p g))
-  apply entry_congr
-  · apply Foundations.FiniteFiberGrouping.fiber_congr GaussianRationalFiberGrouping.xKeyF
-      (fst_pair L (pairT p g))
-      ((congrFst (snd_pair L (pairT p g))).eqTrans (fst_pair p g))
-      ((congrSnd (snd_pair L (pairT p g))).eqTrans (snd_pair p g))
-  · exact .eqRefl _
+  exact congrSnd (entry_congr (fst_pair _ _) (entry_congr (Foundations.FiniteFiberGrouping.fiber_congr
+    GaussianRationalFiberGrouping.xKeyF (fst_pair _ _) (snd_pair _ _).fstE (snd_pair _ _).sndE) (.eqRefl _)))
 theorem y_length (L p g : PTm n) : Γ ⊢[PRAAx] length (yList L p g) ≐ fiberCount L p g :=
   Foundations.MasterCertificate.sequence_length _ _ _
 theorem y_lookup (L p g r : PTm n) (hr : Γ ⊢[PRAAx] lt r (fiberCount L p g)) : Γ ⊢[PRAAx]
@@ -125,25 +103,16 @@ ipra_subst functionZeros [Syn.subst_shift, Syn.shift_subst]
 theorem point_distinct_at (L i j : PTm n) (h : Γ ⊢[PRAAx] pointDistinct L)
     (hi : Γ ⊢[PRAAx] lt i (length L)) (hj : Γ ⊢[PRAAx] lt j (length L)) (hij : Γ ⊢[PRAAx] lt i j) : Γ ⊢[PRAAx]
     neg (valueEqual (abscissa L j) (abscissa L i) ⋏ valueEqual (ordinate L j) (ordinate L i)) := by
-  have outer : Γ ⊢[PRAAx] lt i (length L) ⟶ pointDistinctFrom L i := by
-    simpa [pointDistinct] using h.allE i
-  have inner := (Prf.impE outer hi).allE j
-  have gate : Γ ⊢[PRAAx] lt j (length L) ⟶ lt i j ⟶
-      neg (valueEqual (abscissa L j) (abscissa L i) ⋏ valueEqual (ordinate L j) (ordinate L i)) := by
-    simpa [pointDistinctFrom,neg] using inner
-  exact .impE (.impE gate hj) hij
+  have inner : Γ ⊢[PRAAx] pointDistinctFrom L i := by ipra_elim h at i with [hi] using [pointDistinct]
+  ipra_elim inner at j with [hj, hij] using [pointDistinctFrom, neg]
 theorem curve_at (F m L i : PTm n) (h : Γ ⊢[PRAAx] curveZeros F m L)
     (hi : Γ ⊢[PRAAx] lt i (length L)) : Γ ⊢[PRAAx]
     evaluate (monicValues F m (abscissa L i)) (ordinate L i) ≐ qzero := by
-  have e : Γ ⊢[PRAAx] lt i (length L) ⟶ evaluate (monicValues F m (abscissa L i)) (ordinate L i) ≐ qzero := by
-    simpa [curveZeros] using h.allE i
-  exact .impE e hi
+  ipra_elim h at i with [hi] using [curveZeros]
 theorem function_at (G m L i : PTm n) (h : Γ ⊢[PRAAx] functionZeros G m L)
     (hi : Γ ⊢[PRAAx] lt i (length L)) : Γ ⊢[PRAAx]
     evaluate (values G m (abscissa L i)) (ordinate L i) ≐ qzero := by
-  have e : Γ ⊢[PRAAx] lt i (length L) ⟶ evaluate (values G m (abscissa L i)) (ordinate L i) ≐ qzero := by
-    simpa [functionZeros] using h.allE i
-  exact .impE e hi
+  ipra_elim h at i with [hi] using [functionZeros]
 
 theorem fiber_index_bound (L p g r : PTm n) (hr : Γ ⊢[PRAAx] lt r (fiberCount L p g)) : Γ ⊢[PRAAx]
     lt (entry (fiber L p g) r) (length L) := Foundations.FiniteFiberGrouping.fiber_bound _ _ _ _ _ hr
@@ -178,52 +147,18 @@ theorem function_root_at (G m L p g r : PTm n) (h : Γ ⊢[PRAAx] functionZeros 
 
 theorem fiber_curve_roots (F m L p g : PTm n) (h : Γ ⊢[PRAAx] curveZeros F m L) : Γ ⊢[PRAAx]
     GaussianRationalFiniteRoots.roots (monicValues F m (abscissa L (representative L p g))) (yList L p g) := by
-  unfold GaussianRationalFiniteRoots.roots
-  refine .allI (.impI ?_)
-  have original : Γ.map Fm.shift ⊢[PRAAx] curveZeros (Syn.shift F) (Syn.shift m) (Syn.shift L) := by
-    simpa only [Fm.shift,subst_curveZeros,Syn.shift] using h.shift
-  have range : lt (var 0) (length (Syn.shift (yList L p g))) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (fiberCount (Syn.shift L) (Syn.shift p) (Syn.shift g)) :=
-    lt_congr (.eqRefl _) (y_length _ _ _) (by simpa only [Syn.shift,subst_yList] using
-      (Prf.hyp0 : lt (var 0) (length (Syn.shift (yList L p g))) :: Γ.map Fm.shift ⊢[PRAAx] _))
-  simpa only [Syn.shift,GaussianPolynomialMonicCompanion.subst_monicValues,
-    GaussianRationalFiberGrouping.subst_abscissa,Foundations.FiniteFiberGrouping.subst_representative,subst_yList] using
-    curve_root_at (Syn.shift F) (Syn.shift m) (Syn.shift L) (Syn.shift p) (Syn.shift g) (var 0) original.wk range
+  ipra_enter [hr] with [h]
+  exact curve_root_at _ _ _ _ _ (var 0) h (lt_congr (.eqRefl _) (y_length _ _ _) hr)
 theorem fiber_function_roots (G m L p g : PTm n) (h : Γ ⊢[PRAAx] functionZeros G m L) : Γ ⊢[PRAAx]
     GaussianRationalFiniteRoots.roots (values G m (abscissa L (representative L p g))) (yList L p g) := by
-  unfold GaussianRationalFiniteRoots.roots
-  refine .allI (.impI ?_)
-  have original : Γ.map Fm.shift ⊢[PRAAx] functionZeros (Syn.shift G) (Syn.shift m) (Syn.shift L) := by
-    simpa only [Fm.shift,subst_functionZeros,Syn.shift] using h.shift
-  have range : lt (var 0) (length (Syn.shift (yList L p g))) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (fiberCount (Syn.shift L) (Syn.shift p) (Syn.shift g)) :=
-    lt_congr (.eqRefl _) (y_length _ _ _) (by simpa only [Syn.shift,subst_yList] using
-      (Prf.hyp0 : lt (var 0) (length (Syn.shift (yList L p g))) :: Γ.map Fm.shift ⊢[PRAAx] _))
-  simpa only [Syn.shift,GaussianPolynomialMonicCompanion.subst_values,
-    GaussianRationalFiberGrouping.subst_abscissa,Foundations.FiniteFiberGrouping.subst_representative,subst_yList] using
-    function_root_at (Syn.shift G) (Syn.shift m) (Syn.shift L) (Syn.shift p) (Syn.shift g) (var 0) original.wk range
+  ipra_enter [hr] with [h]
+  exact function_root_at _ _ _ _ _ (var 0) h (lt_congr (.eqRefl _) (y_length _ _ _) hr)
 
 theorem fiber_ordinates_distinct (L p g : PTm n) (h : Γ ⊢[PRAAx] pointDistinct L) : Γ ⊢[PRAAx]
     GaussianRationalFiniteRoots.distinct (yList L p g) := by
-  unfold GaussianRationalFiniteRoots.distinct
-  refine .allI (.impI ?_)
-  unfold GaussianRationalFiniteRoots.distinctFrom
-  refine .allI (.impI (.impI ?_))
-  let Δ : List (Fm PTm (n+2)) :=
-    lt (var 1) (var 0) :: lt (var 0) (length (Syn.shift (Syn.shift (yList L p g)))) ::
-      Fm.shift (lt (var 0) (length (Syn.shift (yList L p g)))) :: (Γ.map Fm.shift).map Fm.shift
-  have original : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointDistinct (Syn.shift (Syn.shift L)) := by
-    simpa only [Fm.shift,subst_pointDistinct,Syn.shift] using h.shift.shift
-  have irange : Δ ⊢[PRAAx] lt (var 1) (fiberCount (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift g))) := by
-    apply lt_congr (.eqRefl _) (y_length _ _ _)
-    simpa only [Δ,Fm.shift,subst_lt,Foundations.SequenceComposition.subst_length,subst_yList,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using
-      (Prf.hyp (by simp [Δ]) : Δ ⊢[PRAAx] Fm.shift (lt (var 0) (length (Syn.shift (yList L p g)))))
-  have jrange : Δ ⊢[PRAAx] lt (var 0) (fiberCount (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift g))) := by
-    apply lt_congr (.eqRefl _) (y_length _ _ _)
-    simpa only [Δ,subst_yList,Syn.shift] using (Prf.hyp1 : Δ ⊢[PRAAx] _)
-  have out := ordinate_distinct_at (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift g))
-    (var 1) (var 0) (original.wk.wk.wk : Δ ⊢[PRAAx] _) irange jrange (Prf.hyp0 : Δ ⊢[PRAAx] _)
-  simpa only [Δ,Syn.shift,subst_yList,Syn.subst_var,Fin.succ_zero_eq_one,List.map_cons] using out
+  ipra_enter [hi, hj, hij] with [h]
+  exact ordinate_distinct_at _ _ _ (var 1) (var 0) h
+    (lt_congr (.eqRefl _) (y_length _ _ _) hi) (lt_congr (.eqRefl _) (y_length _ _ _) hj) hij
 
 theorem gaussian_one_nonzero : Γ ⊢[PRAAx] neg ((qone : PTm n) ≐ qzero) := by
   refine .impI ?_
@@ -293,32 +228,25 @@ theorem returned_function (F G m L p g : PTm n) : Γ ⊢[PRAAx]
   (program_at _ _ _ _ _ _).sndE.sndE.fstE
 theorem returned_count (F G m L p g : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (sndT (sndT (run F G m L p g)))) ≐ fiberCount L p g :=
-  (congrFst ((congrSnd ((congrSnd (program_at _ _ _ _ _ _).sndE).eqTrans
-    (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (program_at _ _ _ _ _ _).sndE.sndE.sndE.fstE
 theorem returned_x (F G m L p g : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (sndT (sndT (sndT (run F G m L p g))))) ≐ selectedX L p g :=
-  (congrFst ((congrSnd ((congrSnd ((congrSnd ((congrSnd (program_at _ _ _ _ _ _)).eqTrans
-    (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (program_at _ _ _ _ _ _).sndE.sndE.sndE.sndE.fstE
 theorem returned_partition (F G m L p g : PTm n) : Γ ⊢[PRAAx]
     sndT (sndT (sndT (sndT (sndT (run F G m L p g))))) ≐ GaussianRationalFiberGrouping.partitionTotal L p :=
-  (congrSnd ((congrSnd ((congrSnd ((congrSnd ((congrSnd (program_at _ _ _ _ _ _)).eqTrans
-    (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+  (program_at _ _ _ _ _ _).sndE.sndE.sndE.sndE.sndE
 theorem returned_cardinal_partition (F G m L p g : PTm n) : Γ ⊢[PRAAx]
     sndT (sndT (sndT (sndT (sndT (run F G m L p g))))) ≐ length L :=
   (returned_partition _ _ _ _ _ _).eqTrans (GaussianRationalFiberGrouping.cardinal_partition _ _)
 
 theorem roots_congr {C D R S : PTm n} (hC : Γ ⊢[PRAAx] C ≐ D) (hR : Γ ⊢[PRAAx] R ≐ S)
     (h : Γ ⊢[PRAAx] GaussianRationalFiniteRoots.roots C R) : Γ ⊢[PRAAx] GaussianRationalFiniteRoots.roots D S := by
-  have hs : Γ ⊢[PRAAx] (GaussianRationalFiniteRoots.roots (var 0) (var 1) : Fm PTm 2).subst ![C,R] := by simpa using h
-  have out := Prf.eqSubst (GaussianRationalFiniteRoots.roots (var 0) (var 1) : Fm PTm 2)
-    ![C,R] ![D,S] (fun i => by fin_cases i; exact hC; exact hR) hs
-  simpa using out
+  have h1 : Γ ⊢[PRAAx] GaussianRationalFiniteRoots.roots D R := by
+    ipra_eqSubst (GaussianRationalFiniteRoots.roots (var 0) (Syn.shift R) : Fm PTm (n + 1)) using hC, h
+  ipra_eqSubst (GaussianRationalFiniteRoots.roots (Syn.shift D) (var 0) : Fm PTm (n + 1)) using hR, h1
 theorem distinct_congr {R S : PTm n} (hR : Γ ⊢[PRAAx] R ≐ S)
     (h : Γ ⊢[PRAAx] GaussianRationalFiniteRoots.distinct R) : Γ ⊢[PRAAx] GaussianRationalFiniteRoots.distinct S := by
-  have hs : Γ ⊢[PRAAx] (GaussianRationalFiniteRoots.distinct (var 0) : Fm PTm 1).subst ![R] := by simpa using h
-  have out := Prf.eqSubst (GaussianRationalFiniteRoots.distinct (var 0) : Fm PTm 1)
-    ![R] ![S] (fun i => by fin_cases i; exact hR) hs
-  simpa using out
+  ipra_eqSubst (GaussianRationalFiniteRoots.distinct (var 0) : Fm PTm (n + 1)) using hR, h
 theorem returned_certificate (F G m L p g : PTm n) (h : Γ ⊢[PRAAx] sourceInput F G m L) : Γ ⊢[PRAAx]
     certificate (fstT (sndT (run F G m L p g))) (fstT (sndT (sndT (run F G m L p g))))
       (fstT (run F G m L p g)) (fstT (sndT (sndT (sndT (run F G m L p g))))) m :=

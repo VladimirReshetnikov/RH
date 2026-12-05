@@ -123,22 +123,8 @@ theorem buffer_grid_equal (R M m B t x : PTm n)
     (hRoots : Γ ⊢[PRAAx] firstRowsZero (WM R M m B) m t x)
     (ht : Γ ⊢[PRAAx] le t m) : Γ ⊢[PRAAx]
     gridEqual (paddedOriginal M m B t) (factorProduct R M m B t x) (width m B t) := by
-  have ms : Γ.map Fm.shift ⊢[PRAAx] tableShape (Syn.shift M) (Syn.shift m) (Syn.shift B) := by
-    simpa only [Fm.shift,GaussianPolynomialDeterminantTerms.subst_tableShape,Syn.shift] using hM.shift
-  have ds : Γ.map Fm.shift ⊢[PRAAx] GaussianRationalFiniteRoots.distinct (Syn.shift R) := by
-    simpa only [Fm.shift,GaussianRationalFiniteRoots.subst_distinct,Syn.shift] using hDistinct.shift
-  have sizes : Γ.map Fm.shift ⊢[PRAAx] le (length (Syn.shift R)) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_le,subst_length,Syn.shift] using hSize.shift
-  have roots : Γ.map Fm.shift ⊢[PRAAx] firstRowsZero
-      (WM (Syn.shift R) (Syn.shift M) (Syn.shift m) (Syn.shift B)) (Syn.shift m) (Syn.shift t) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRationalFiberVandermonde.subst_firstRowsZero,
-      GaussianRationalFiberVandermonde.subst_WM,Syn.shift] using hRoots.shift
-  have ts : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift t) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using ht.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_paddedOriginal,subst_factorProduct,subst_width] using
-    buffer_evaluation (Syn.shift R) (Syn.shift M) (Syn.shift m) (Syn.shift B) (Syn.shift t) (Syn.shift x)
-      (gridPoint (var 0)) ms.wk ds.wk sizes.wk roots.wk ts.wk
+  ipra_enter [_hi] with [hM, hDistinct, hSize, hRoots, ht]
+  exact buffer_evaluation _ _ _ _ _ _ (gridPoint (var 0)) hM hDistinct hSize hRoots ht
 
 theorem coefficients_factor (R M m B t x : PTm n)
     (hM : Γ ⊢[PRAAx] tableShape M m B)
@@ -152,17 +138,10 @@ theorem coefficients_factor (R M m B t x : PTm n)
 
 theorem coefficients_at (C D N i : PTm n) (h : Γ ⊢[PRAAx] coefficientsEqual C D N)
     (hi : Γ ⊢[PRAAx] le i N) : Γ ⊢[PRAAx] entry C i ≐ entry D i := by
-  have rule : Γ ⊢[PRAAx] le i N ⟶ entry C i ≐ entry D i := by
-    simpa [GaussianRationalGridCoefficientEquality.coefficientsEqual] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [GaussianRationalGridCoefficientEquality.coefficientsEqual]
 theorem coefficients_left_congr {C C' D N : PTm n} (hc : Γ ⊢[PRAAx] C ≐ C')
     (h : Γ ⊢[PRAAx] coefficientsEqual C D N) : Γ ⊢[PRAAx] coefficientsEqual C' D N := by
-  simpa only [GaussianRationalGridCoefficientEquality.subst_coefficientsEqual,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
-      Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (coefficientsEqual (var 0) (var 1) (var 2) : Fm PTm 3)
-        ![C,D,N] ![C',D,N] (fun i => by fin_cases i; exact hc; exact .eqRefl _; exact .eqRefl _)
-        (by simpa only [GaussianRationalGridCoefficientEquality.subst_coefficientsEqual,Syn.subst_var,
-          Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using h)
+  ipra_eqSubst (coefficientsEqual (var 0) (Syn.shift D) (Syn.shift N) : Fm PTm (n + 1)) using hc, h
 theorem pad_congr {C D t u : PTm n} (hc : Γ ⊢[PRAAx] C ≐ D) (ht : Γ ⊢[PRAAx] t ≐ u) : Γ ⊢[PRAAx]
     leftPad C t ≐ leftPad D u := by
   ipra_congr (leftPad (var 0) (var 1) : PTm 2) with [hc, ht]

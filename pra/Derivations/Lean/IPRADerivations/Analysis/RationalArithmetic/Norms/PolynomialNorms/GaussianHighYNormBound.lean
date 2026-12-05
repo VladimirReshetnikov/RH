@@ -52,13 +52,9 @@ theorem remainder_zero_at (F H m a c P i : PTm n) (h : Γ ⊢[PRAAx] input F H m
 
 theorem reduced_points (F H m a c P : PTm n) (h : Γ ⊢[PRAAx] input F H m a c) (hP : Γ ⊢[PRAAx] points F H m P) :
     Γ ⊢[PRAAx] GaussianRationalCurveFibers.sourceInput F (remainder F H m a c) m P := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have ps : Γ.map Fm.shift ⊢[PRAAx] points (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift P) := by
-    simpa [Fm.shift,Syn.shift] using hP.shift
-  refine .andI (.andE₁ hP) (.andI (.andE₁ (.andE₂ hP)) (.allI (.impI ?_)))
-  simpa [Syn.shift] using remainder_zero_at (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c)
-    (Syn.shift P) (var 0) hs.wk ps.wk Prf.hyp0
+  refine .andI (.andE₁ hP) (.andI (.andE₁ (.andE₂ hP)) ?_)
+  ipra_enter [hi] with [h, hP]
+  exact remainder_zero_at _ _ _ _ _ _ (var 0) h hP hi
 
 theorem original_point_bound (F H m a c P : PTm n) (h : Γ ⊢[PRAAx] input F H m a c) (hP : Γ ⊢[PRAAx] points F H m P)
     (hn : Γ ⊢[PRAAx] flag (norm F H m a c) (normWidth H m a c) ≐ one) : Γ ⊢[PRAAx]

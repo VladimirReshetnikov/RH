@@ -35,6 +35,7 @@ def points (F H m L : PTm n) : Fm PTm n := distinct L ⋏ (curveZeros F m L ⋏ 
 
 ipra_subst reduced
 ipra_subst normPolynomial
+ipra_subst points
 
 theorem monic_input (F H m a c N : PTm n) (h : Γ ⊢[PRAAx] input F H m a c N) :
     Γ ⊢[PRAAx] GaussianPolynomialMonicNorm.input F (reduced F H m a c N) m (width a c (succ N)) c :=
@@ -55,14 +56,9 @@ theorem reduced_zero_at (F H m a c N L i : PTm n) (h : Γ ⊢[PRAAx] input F H m
 theorem reduced_points (F H m a c N L : PTm n) (h : Γ ⊢[PRAAx] input F H m a c N)
     (hp : Γ ⊢[PRAAx] points F H m L) : Γ ⊢[PRAAx]
     RationalCurvePointsGaussianEmbedding.sourceInput F (reduced F H m a c N) m L := by
-  refine .andI (.andE₁ hp) (.andI (.andE₁ (.andE₂ hp)) (.allI (.impI ?_)))
-  let Δ := Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] input (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c) (Syn.shift N) := by
-    simpa [Δ, Fm.shift,Syn.shift] using h.shift
-  have hp' : Δ ⊢[PRAAx] points (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift L) := by
-    simpa [Δ,points,Fm.shift,Syn.shift] using hp.shift
-  simpa [Δ,Syn.shift] using reduced_zero_at (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c)
-    (Syn.shift N) (Syn.shift L) (var 0) h'.wk hp'.wk Prf.hyp0
+  refine .andI (.andE₁ hp) (.andI (.andE₁ (.andE₂ hp)) ?_)
+  ipra_enter [hi] with [h, hp]
+  exact reduced_zero_at _ _ _ _ _ _ _ (var 0) h hp hi
 
 theorem finite_zero_bound (F H m a c N L : PTm n) (h : Γ ⊢[PRAAx] input F H m a c N)
     (hp : Γ ⊢[PRAAx] points F H m L)
