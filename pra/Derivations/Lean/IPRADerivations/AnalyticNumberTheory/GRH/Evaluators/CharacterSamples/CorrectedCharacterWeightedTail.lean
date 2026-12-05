@@ -11,9 +11,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open CharacterMeanZeroTable (rowBody correctedTable corrected_cycle_zero subst_correctedTable)
 open ComplexQuarticAbel (phaseBody productBody)
-open ComplexQuarticShellTail (rootData root_at root_at_zero phase_at next_root_at shellDen monotoneDropRows)
-open ComplexQuarticVariation (weightedPhase weighted_phase_geometric_shell weight_relative_decay)
-open GaussianAbelVariation (prefixRadius weightDifference zero_boundary_scaled_bound)
+open ComplexQuarticShellTail (rootData root_at_zero phase_at shellDen monotoneDropRows)
+open ComplexQuarticVariation (weightedPhase weight_relative_decay)
+open GaussianAbelVariation (prefixRadius weightDifference zero_boundary_scaled_bound bandScale bandAllowance
+  bandDen subst_bandScale subst_bandAllowance subst_bandDen bandDen_positive weighted_phase_drop_row)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
 open GaussianPeriodicSums (periodicBody periodicWindow periodic_body_at periodic_window_body_at
   rowRadius window_bound whole_window_zero)
@@ -90,64 +91,6 @@ def allowance (K p R t : PTm n) : PTm n := unit K*(num 9*R*unit p+two*unit t*uni
 ipra_subst scale [subst_unit]
 ipra_subst allowance [subst_unit]
 
-private def bandDen (K p d t : PTm n) : PTm n := unit K*(unit t*unit (d*t)*unit p)
-private def bandScale (p d t : PTm n) : PTm n := num 3*(unit t*unit (d*t)*unit p)
-private def bandAllowance (K p R d t : PTm n) : PTm n := unit K*(num 9*R*unit p+two*unit (d*t))
-
-ipra_subst bandDen [subst_unit]
-ipra_subst bandScale [subst_unit]
-ipra_subst bandAllowance [subst_unit]
-
-private theorem bandDen_positive (K p d t : PTm n) : Γ ⊢[PRAAx] le one (bandDen K p d t) :=
-  GaussianRationalHorner.positive_product _ _ (unit_positive K)
-    (GaussianRationalHorner.positive_product _ _
-      (GaussianRationalHorner.positive_product _ _ (unit_positive t) (unit_positive (d*t))) (unit_positive p))
-
-private theorem weight_drop_at (g : PTm 2) (i x : PTm n) :
-    inst2 (weightDifference g) i x = qsub (inst2 g i x) (inst2 g (succ i) x) := by
-  change Syn.subst ![i,x] (weightDifference g) = _
-  simp only [weightDifference, GaussianRationalMetric.subst_qsub, subst_inst2,
-    ConciseIPRA.PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rfl
-
-private theorem drop_row (start i C q h c K p a b tpos tneg den R d t : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d*a)) (hd : Γ ⊢[PRAAx] le one den)
-    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
-    (hRs : Γ ⊢[PRAAx] le R start) (ht : Γ ⊢[PRAAx] le (unit (d*t)) start) :
-    let x := pairT start (data C q h c K p a b tpos tneg den)
-    let y := rootData start K a b
-    let v := offB rwG
-    Γ ⊢[PRAAx] le (inst2 v (succ i) y) (inst2 v i y) ⋏
-      (le (inst2 v i y) (inst2 v zero y) ⋏
-        bounded (inst2 (weightDifference (offB weightBody)) i x)
-          (bandScale p d t*monus (inst2 v i y) (inst2 v (succ i) y)+bandAllowance K p R d t) (bandDen K p d t)) := by
-  dsimp only
-  let N := succ (start+i)
-  have first_le : Γ ⊢[PRAAx] le (succ start) N :=
-    le_congr (by ipra_ring) (by dsimp only [N]; ipra_ring) (add_le_add_right one (le_add_right start i))
-  have start_le : Γ ⊢[PRAAx] le start N := le_trans (le_succ_self _) first_le
-  have e := root_at (Γ := Γ) start i K a b
-  have e' := next_root_at (Γ := Γ) start i K a b
-  have e0 := root_at_zero (Γ := Γ) start K a b
-  refine .andI (le_congr e'.eqSymm e.eqSymm (rw_anti K a b (le_succ_self N)))
-    (.andI (le_congr e.eqSymm e0.eqSymm (rw_anti K a b first_le)) ?_)
-  have hgap := weighted_phase_geometric_shell K p a b tpos tneg den N R d t
-    (.andI (Common.one_le_succ _) hd) hR (le_trans hRs start_le) hb hab (le_trans ht start_le)
-  have w := weight_at (Γ := Γ) start i C q h c K p a b tpos tneg den
-  have w' : Γ ⊢[PRAAx] inst2 (offB weightBody) (succ i) (pairT start (data C q h c K p a b tpos tneg den)) ≐
-      weightedPhase K p a b tpos tneg den (succ N) := (weight_at (Γ := Γ) start (succ i) C q h c K p a b tpos tneg den).eqTrans (by
-    ipra_congr (weightedPhase (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
-      with [.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,congrSucc (add_succ start i)])
-  rw [weight_drop_at]
-  refine bound_congr (qsub_congr w.eqSymm w'.eqSymm) ?_ (.eqRefl _)
-    (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ (bandDen_positive K p d t) hgap)
-  refine (show Γ ⊢[PRAAx] num 3*monus (rootWeight K a b N) (rootWeight K a b (succ N))*
-      (unit t*unit (d*t)*unit p)+bandAllowance K p R d t ≐
-      bandScale p d t*monus (rootWeight K a b N) (rootWeight K a b (succ N))+bandAllowance K p R d t by
-    unfold bandScale
-    ipra_ring).eqTrans ?_
-  exact congrAdd (congrMul (.eqRefl _) (congrMonus e.eqSymm e'.eqSymm)) (.eqRefl _)
-
 theorem cutoff_difference (start N x : PTm n) : Γ ⊢[PRAAx]
     qsub (sum body (start+N) x) (sum body start x) ≐
       sum (productBody (offB characterBody) (offB weightBody)) N (pairT start x) := by
@@ -172,7 +115,8 @@ private theorem aligned_window_band (J L C q h c K p a b tpos tneg den R d t A D
     Γ ⊢[PRAAx] bounded
       (qsub (finiteValue (start+N) C q h c K p a b tpos tneg den)
         (finiteValue start C q h c K p a b tpos tneg den))
-      (cap*bandScale p d t*rootWeight K a b (succ start)+N*(cap*bandAllowance K p R d t)) (bandDen K p d t) := by
+      (cap*bandScale p (unit (d*t)) t*rootWeight K a b (succ start)+
+        N*(cap*bandAllowance K p R (unit (d*t)))) (bandDen K p (unit (d*t)) t) := by
   dsimp only
   let start := q*J
   let N := q*L
@@ -180,7 +124,8 @@ private theorem aligned_window_band (J L C q h c K p a b tpos tneg den R d t A D
   let y := rootData start K a b
   let T := correctedTable C q h c
   let cap := two*(q*(B+one))
-  let E := bandDen K p d t
+  let Y := unit (d*t)
+  let E := bandDen K p Y t
   have hc := CorrectedCharacterAbel.corrected_radius C q h c B A D hq hD hA hRows hCycle
   have hz := corrected_cycle_zero C q h c hq
   have hzero := (character_window start N C q h c K p a b tpos tneg den).eqTrans
@@ -201,7 +146,7 @@ private theorem aligned_window_band (J L C q h c K p a b tpos tneg den R d t A D
       bound_congr (character_window (s start) (succ (var 0)) (s C) (s q) (s h) (s c)
         (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den)).eqSymm (.eqRefl _) (.eqRefl _) bound
   have hdrop : Γ ⊢[PRAAx] monotoneDropRows (weightDifference (offB weightBody)) (offB rwG)
-      N x y (bandScale p d t) (bandAllowance K p R d t) E := by
+      N x y (bandScale p Y t) (bandAllowance K p R Y) E := by
     refine .allI (.impI ?_)
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     let s (u : PTm n) := Syn.shift u
@@ -211,19 +156,24 @@ private theorem aligned_window_band (J L C q h c K p a b tpos tneg den R d t A D
       simpa [Δ, Fm.shift, Syn.shift, s, start] using ht.shift.wk
     have hR' : Δ ⊢[PRAAx] bounded (ComplexPhase.coefficient (s tpos) (s tneg) (s den)) (s R) one := by
       simpa [Δ, Fm.shift, Syn.shift, s] using hR.shift.wk
-    simpa only [monotoneDropRows, Δ, Syn.shift, s, x, y, E, subst_pairT, subst_data,
-      ComplexQuarticShellTail.subst_rootData, subst_bandScale, subst_bandAllowance, subst_bandDen] using
-      drop_row (s start) (var 0) (s C) (s q) (s h) (s c) (s K) (s p) (s a) (s b)
-        (s tpos) (s tneg) (s den) (s R) (s d) (s t) (Order.shift_one_le hb).wk habs
-        (Order.shift_one_le hd).wk hR' hRs' ht'
+    simpa only [monotoneDropRows, Δ, Syn.shift, s, x, y, Y, E, subst_pairT, subst_data,
+      ComplexQuarticShellTail.subst_rootData, subst_bandScale, subst_bandAllowance, subst_bandDen,
+      subst_unit, PTm.subst_mul] using
+      weighted_phase_drop_row (offB weightBody)
+        (pairT (s start) (data (s C) (s q) (s h) (s c) (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den)))
+        (s start) (var 0) (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) (s R) (s d) (s t) (unit (s d*s t))
+        (Order.shift_one_le hb).wk habs (Order.shift_one_le hd).wk hR' hRs' ht' (unit_positive _) ht'
+        (weight_at (s start) (var 0) (s C) (s q) (s h) (s c) (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den))
+        (weight_at (s start) (succ (var 0)) (s C) (s q) (s h) (s c) (s K) (s p) (s a) (s b)
+          (s tpos) (s tneg) (s den))
+  have de := bandDen_positive (Γ := Γ) K p Y t (unit_positive _)
   have hweighted := zero_boundary_scaled_bound (offB characterBody) (offB weightBody) (offB rwG)
-    N x y cap one (bandScale p d t) (bandAllowance K p R d t) E (le_refl one) (bandDen_positive K p d t)
+    N x y cap one (bandScale p Y t) (bandAllowance K p R Y) E (le_refl one) de
     hzero hpref hdrop
   have er := root_at_zero (Γ := Γ) start K a b
   have leDrop := le_congr (.eqRefl _) er (Common.monus_le_self _ (inst2 (offB rwG) N y))
-  have de := bandDen_positive (Γ := Γ) K p d t
   apply GaussianCoefficientNameBounds.bounded_radius_mono_same de
-    (add_le_add_right (N*(cap*bandAllowance K p R d t)) (mul_le_mul_left (cap*bandScale p d t) leDrop))
+    (add_le_add_right (N*(cap*bandAllowance K p R Y)) (mul_le_mul_left (cap*bandScale p Y t) leDrop))
   exact bound_congr (cutoff_difference start N (data C q h c K p a b tpos tneg den)).eqSymm
     (.eqRefl _) (one_mul E) hweighted
 
@@ -253,17 +203,16 @@ theorem aligned_window_bound (J L C q h c K p a b tpos tneg den R t A D B : PTm 
     ((pw_add two t t).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl _))).eqSymm
   have e : Γ ⊢[PRAAx] T*unit (two*t)*V ≐ T*T*T*V :=
     (congrMul (congrMul (.eqRefl T) sq) (.eqRefl V)).eqTrans (by ipra_ring)
-  have ef : Γ ⊢[PRAAx] bandScale p two t ≐ scale p t := congrMul (.eqRefl _) e
-  have ed : Γ ⊢[PRAAx] bandDen K p two t ≐ shellDen K p t :=
+  have ef : Γ ⊢[PRAAx] bandScale p (unit (two*t)) t ≐ scale p t := congrMul (.eqRefl _) e
+  have ed : Γ ⊢[PRAAx] bandDen K p (unit (two*t)) t ≐ shellDen K p t :=
     (congrMul (.eqRefl U) e).eqTrans (by unfold shellDen; ipra_ring)
-  have ea : Γ ⊢[PRAAx] bandAllowance K p R two t ≐ allowance K p R t :=
-    (congrMul (.eqRefl U) (congrAdd (.eqRefl _) (congrMul (.eqRefl _) sq))).eqTrans (by
-      unfold allowance
-      ipra_ring)
-  exact bound_congr (.eqRefl _)
-    (congrAdd (congrMul (congrMul (.eqRefl cap) ef) (.eqRefl w))
-      (congrMul (.eqRefl (q*L)) (congrMul (.eqRefl cap) ea))) ed
-    (aligned_window_band J L C q h c K p a b tpos tneg den R two t A D B hq hD hA hRows hCycle hb hab hd hR hRs ht)
+  have ea : Γ ⊢[PRAAx] le (bandAllowance K p R (unit (two*t))) (allowance K p R t) :=
+    le_congr (congrMul (.eqRefl U) (congrAdd (.eqRefl _) (congrMul (.eqRefl _) sq))).eqSymm (.eqRefl _)
+      (le_of_eq_add (d := U*(num 6*R*V)) (by unfold allowance; ipra_ring))
+  exact GaussianCoefficientNameBounds.bounded_radius_mono_same (ComplexQuarticShellTail.den_positive K p t)
+    (add_le_add_left (cap*scale p t*w) (mul_le_mul_left (q*L) (mul_le_mul_left cap ea)))
+    (bound_congr (.eqRefl _) (congrAdd (congrMul (congrMul (.eqRefl cap) ef) (.eqRefl w)) (.eqRefl _)) ed
+      (aligned_window_band J L C q h c K p a b tpos tneg den R two t A D B hq hD hA hRows hCycle hb hab hd hR hRs ht))
 
 set_option maxHeartbeats 300000 in
 /-- Cut off a whole number of periods on a geometric band
@@ -295,13 +244,16 @@ theorem aligned_window_geometric (J L C q h c K p a b tpos tneg den R d t A D B 
     weight_relative_decay K a b _ d t hb hab (le_trans ht (le_succ_self _))
   have hNV : Γ ⊢[PRAAx] le N (S*V) :=
     le_trans hL (mul_le_mul_left S (GaussianExponentialReference.unit_monotone hP))
-  apply bounded_radius_mono _ _ _ _ _ (bandDen_positive K p d t) (unit_positive t) _
+  suffices h : Γ ⊢[PRAAx] bounded _ (cap*(num 3+S*(num 3*R+two))) T from
+    GaussianCoefficientNameBounds.bounded_radius_mono_same (unit_positive t)
+      (le_of_eq_add (d := cap*(S*(num 6*R))) (by dsimp only [cap]; ipra_ring)) h
+  apply bounded_radius_mono _ _ _ _ _ (bandDen_positive K p Y t (unit_positive _)) (unit_positive t) _
     (aligned_window_band J L C q h c K p a b tpos tneg den R d t A D B hq hD hA hRows hCycle hb hab hd hR hRs ht)
-  change Γ ⊢[PRAAx] le ((cap*bandScale p d t*w+N*(cap*bandAllowance K p R d t))*T)
-    ((cap*(num 3+S*(num 9*R+two)))*bandDen K p d t)
+  change Γ ⊢[PRAAx] le ((cap*bandScale p Y t*w+N*(cap*bandAllowance K p R Y))*T)
+    ((cap*(num 3+S*(num 3*R+two)))*bandDen K p Y t)
   let scalar (u : PTm n) := Groth.ι (IPRA.Q.mk Γ u)
   ipra_le 3*scalar cap*scalar T*scalar Y*scalar V*sl hW +
-    9*scalar cap*scalar U*scalar R*scalar V*scalar T*sl hL +
+    3*scalar cap*scalar U*scalar R*scalar V*scalar T*sl hL +
     2*scalar cap*scalar U*scalar T*scalar Y*sl hNV using
     dsimp only [bandScale, bandAllowance, bandDen, scalar, T, Y, U, V, N, w]
     ipra_simps
