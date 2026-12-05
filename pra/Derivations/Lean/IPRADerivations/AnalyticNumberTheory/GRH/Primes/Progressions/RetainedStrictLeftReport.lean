@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.SmallOrdinateBandDispatch
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedOriginalRightJoin
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportLeftFrontier
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRightStripScan
@@ -145,6 +146,12 @@ def remainingOutsideFourUnitBand (N y q : PTm n) := remainingWhere N y q fun Q J
 /-- Apply the composite four-unit bands at the same original grid points. -/
 def remainingOutsideFourUnitBands (N y q : PTm n) := remainingWhere N y q fun Q J D S H i j =>
   (precedingBands Q J S H i j ⋏ FourUnitCompositeBandDispatch.outside Q S H j) ⟶ minimumAt Q J D S H i j
+
+/-- On the seven certified moduli the original retained tests need only
+check ordinates outside the common signed band of width 2⁻⁹⁴. -/
+def remainingOutsideSmallOrdinate (N y q : PTm n) := remainingWhere N y q fun Q J D S H i j =>
+  ((RetainedLocalAxisReport.outside Q J S i j ⋏ RetainedLowOrdinateReport.outside Q J S i j) ⋏
+    SmallOrdinateBandDispatch.outside Q S H j) ⟶ minimumAt Q J D S H i j
 
 /-- Fill the retained portion between the exact integer cutoff and one,
 using the original Taylor and logarithm stages at every ordinate. -/
@@ -351,5 +358,18 @@ theorem report_accepted_of_four_unit_bands (N y q : PTm n) (hq : Γ ⊢[PRAAx] l
     (h : Γ ⊢[PRAAx] remainingOutsideFourUnitBands N y q) :
     Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
   report_accepted_of_four_unit_band N y q hq (four_unit_band_of_composite_bands N y q hq h)
+
+theorem low_band_of_small_ordinate (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideSmallOrdinate N y q) : Γ ⊢[PRAAx] remainingOutsideLowBand N y q := by
+  apply refine_points N y q _ _ hq h
+  intro Θ S i j Q J H D _ hS half right _ tested
+  refine .impI ?_
+  exact SmallOrdinateBandDispatch.minimum_of_outside Q (liftGrid y) (liftGrid N) S i j hS.wk half.wk right.wk
+    (.impI (tested.wk.wk.impE (.andI Prf.hyp1 Prf.hyp0)))
+
+theorem report_accepted_of_small_ordinate (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideSmallOrdinate N y q) :
+    Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
+  report_accepted_of_outside_low_band N y q hq (low_band_of_small_ordinate N y q hq h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedStrictLeftReport

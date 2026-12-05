@@ -474,4 +474,24 @@ theorem grh_of_reports_outside_four_unit_bands
     (RetainedStrictLeftReport.four_unit_band_of_composite_bands N N q hq data.andE₂.andE₁)
     (RetainedStrictLeftReport.four_unit_band_of_composite_bands N (two*N) q hq data.andE₂.andE₂))
 
+/-- Both original cutoffs use the fixed principal chart and omit every
+retained point in the common signed band at moduli 3, 4, 5, 6, 8, 10 and 12. -/
+def remainingReportInputsOutsideSmallOrdinate {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (CountedDiskPrincipalAllModuliRealReport.fixedRemainingReport q N N ⋏
+   CountedDiskPrincipalAllModuliRealReport.fixedRemainingReport q N (two*N)) ⋏
+    RetainedStrictLeftReport.remainingOutsideSmallOrdinate N N q ⋏
+    RetainedStrictLeftReport.remainingOutsideSmallOrdinate N (two*N) q
+
+theorem grh_of_reports_outside_small_ordinate
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideSmallOrdinate reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_report_inputs (@remainingReportInputsOutsideSmallOrdinate) _ h
+  intro k Θ N q hq hN data
+  have principal := CountedDiskPrincipalAllModuliRealReport.fixed_two_cutoff_certificates q N hq hN data.andE₁
+  exact .andI principal.andE₁ (.andI principal.andE₂
+    (.andI (RetainedStrictLeftReport.report_accepted_of_small_ordinate N N q hq data.andE₂.andE₁)
+      (RetainedStrictLeftReport.report_accepted_of_small_ordinate N (two*N) q hq data.andE₂.andE₂)))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint
