@@ -2,6 +2,8 @@ import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.Fubini
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeModelGuard
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricPrimeCoefficientMass
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderDecaySchedule
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricTotalAmplitude
 
 /-! Bound the normalized total positive and negative amplitudes of
@@ -130,6 +132,114 @@ def massCaps (data : Data) (x P C : PTm n) : Fm PTm n :=
     le (S*scalarAt data.logSlope x) (A*F)
 
 ipra_subst massCaps [subst_scalarAt, fact, pw, subst_ap2]
+
+open CenteredGeometricPrimeMoment (withHarmonicSlope stored_harmonic_slope_bounds)
+open PrimeRemainderHarmonicBound (logNum)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicUpper (block_up)
+
+private theorem log_num_le_cutoff (M F X : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
+    Γ ⊢[PRAAx] le (logNum M F X) (X*F) := by
+  have mesh_le : Γ ⊢[PRAAx] le M (M*X) :=
+    le_congr (Common.mul_one_right M) (.eqRefl _) (mul_le_mul_left M hX)
+  have exactLog : Γ ⊢[PRAAx] S M F+logNum M F X ≐ S (M*X) F :=
+    (eq_add_of_le (S_mono F mesh_le)).eqSymm
+  have extended := S_mono (Γ := Γ) F (le_add_left (M*X) M)
+  have block := le_trans extended (block_up (M*X) F M)
+  have difference : Γ ⊢[PRAAx] le (logNum M F X) ((M*X)*quo F (succ M)) :=
+    le_of_add_le_add_right (le_congr
+      ((add_comm _ _).eqTrans exactLog).eqSymm (add_comm _ _) block)
+  have quotient : Γ ⊢[PRAAx] le (M*quo F (succ M)) F :=
+    le_trans (mul_le_mul_right (quo F (succ M)) (le_succ_self M))
+      (Division.mul_quo_le (.eqRefl (succ M)))
+  exact le_trans difference (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left X quotient))
+
+/-- The arithmetic mass of the actual clipped source is bounded on its
+original factorial denominator by twice the cutoff plus eight. -/
+theorem arithmetic_mass_cap (data : Data) (x : PTm n)
+    (hX : Γ ⊢[PRAAx] le one (scalarAt (lastCutoff data.grid data.horizon) x))
+    (hM : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.mesh x))
+    (hL : Γ ⊢[PRAAx] le (scalarAt data.arithmetic.mesh x*scalarAt (lastCutoff data.grid data.horizon) x)
+      (scalarAt data.arithmetic.horizon x))
+    (hCheb : Γ ⊢[PRAAx] le (scalarAt data.arithmetic.mesh x*
+      pw two (two*(two*scalarAt (lastCutoff data.grid data.horizon) x)))
+      (scalarAt data.arithmetic.horizon x)) :
+    let X := scalarAt (lastCutoff data.grid data.horizon) x
+    let F := fact (scalarAt data.arithmetic.horizon x)
+    Γ ⊢[PRAAx] le (arithmeticMass data x) (fact X*F*(two*(X+num 4))) := by
+  intro X F
+  let M := scalarAt data.arithmetic.mesh x
+  have mass : Γ ⊢[PRAAx] le (arithmeticMass data x)
+      (two*fact X*(logNum M F X+num 4*F)) :=
+    GeometricPrimeCoefficientMass.coefficient_mass_bound (hData data) x hX hM hL hCheb
+  have pay := mul_le_mul_left (two*fact X) (add_le_add_right (num 4*F) (log_num_le_cutoff M F X hX))
+  exact le_trans mass (le_congr (.eqRefl _) (by ipra_ring) pay)
+
+/-- Supply the arithmetic and slope caps for the original harmonic
+source, leaving the bound on the sampled center on its own denominator. -/
+theorem mass_caps_for_harmonic_source (data : Data) (x C : PTm n)
+    (hX : Γ ⊢[PRAAx] le one (scalarAt (lastCutoff data.grid data.horizon) x))
+    (hM : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.mesh x))
+    (hL : Γ ⊢[PRAAx] le (scalarAt data.arithmetic.mesh x*scalarAt (lastCutoff data.grid data.horizon) x)
+      (scalarAt data.arithmetic.horizon x))
+    (hCheb : Γ ⊢[PRAAx] le (scalarAt data.arithmetic.mesh x*
+      pw two (two*(two*scalarAt (lastCutoff data.grid data.horizon) x)))
+      (scalarAt data.arithmetic.horizon x))
+    (hSlope : Γ ⊢[PRAAx] le (scalarAt data.arithmetic.mesh x*succ (scalarAt data.grid.denominator x))
+      (scalarAt data.arithmetic.horizon x))
+    (center : Γ ⊢[PRAAx] le (scalarAt data.centerNeg x+scalarAt data.centerPos x)
+      (fact (scalarAt data.arithmetic.horizon x)*C)) :
+    Γ ⊢[PRAAx] massCaps (withHarmonicSlope data) x
+      (two*(scalarAt (lastCutoff data.grid data.horizon) x+num 4)) C :=
+  .andI (arithmetic_mass_cap data x hX hM hL hCheb)
+    (.andI center (stored_harmonic_slope_bounds data x hM hSlope).andE₂)
+
+/-- An arithmetic coefficient cap independent of the coarse denominator
+when the geometric scan has at most `S*T` rows. -/
+def primeMassCap (a T : PTm n) : PTm n :=
+  two*(pw (num 9) (pw a (num 3)*T)+num 4)
+
+theorem uniform_mass_caps_for_harmonic_source (data : Data) (x T C : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le (scalarAt data.horizon x) (scalarAt data.grid.denominator x*T))
+    (hM : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.mesh x))
+    (hCheb : Γ ⊢[PRAAx] le (scalarAt data.arithmetic.mesh x*
+      pw two (two*(two*pw (num 9) (pw (scalarAt data.grid.scale x) (num 3)*T))))
+      (scalarAt data.arithmetic.horizon x))
+    (hSlope : Γ ⊢[PRAAx] le (scalarAt data.arithmetic.mesh x*succ (scalarAt data.grid.denominator x))
+      (scalarAt data.arithmetic.horizon x))
+    (center : Γ ⊢[PRAAx] le (scalarAt data.centerNeg x+scalarAt data.centerPos x)
+      (fact (scalarAt data.arithmetic.horizon x)*C)) :
+    Γ ⊢[PRAAx] massCaps (withHarmonicSlope data) x (primeMassCap (scalarAt data.grid.scale x) T) C := by
+  let A := pw (scalarAt data.grid.scale x) (num 3)
+  let X := scalarAt (lastCutoff data.grid data.horizon) x
+  let B := pw (num 9) (A*T)
+  let M := scalarAt data.arithmetic.mesh x
+  let L := scalarAt data.arithmetic.horizon x
+  let F := fact L
+  have cutoffPos : Γ ⊢[PRAAx] le one X := by
+    have floor : Γ ⊢[PRAAx] le (scalarAt data.grid.denominator x*zero) (A*scalarAt data.horizon x) :=
+      le_congr (by ipra_ring) (.eqRefl _) (zero_le _)
+    exact le_congr (pw_zero two) (.eqRefl _)
+      (PrimeRemainderDecaySchedule.last_cutoff_ge_dyadic data.grid data.horizon zero x hS floor)
+  have cutoff : Γ ⊢[PRAAx] le X B :=
+    PrimeRemainderDecaySchedule.last_cutoff_le_power data.grid data.horizon (A*T) x hS
+      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left A hN))
+  have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
+  have exponent : Γ ⊢[PRAAx] le X (two*(two*B)) :=
+    le_trans cutoff (le_trans
+      (le_congr (one_mul B) (.eqRefl _) (mul_le_mul_right B h2))
+      (le_congr (one_mul (two*B)) (.eqRefl _) (mul_le_mul_right (two*B) h2)))
+  have meshRoom : Γ ⊢[PRAAx] le (M*X) L :=
+    le_trans (mul_le_mul_left M (le_trans (le_succ_self X)
+      (le_trans (RationalClosure.succ_le_two_pow X) (pw_le_pw_exp h2 exponent)))) hCheb
+  have chebRoom : Γ ⊢[PRAAx] le (M*pw two (two*(two*X))) L :=
+    le_trans (mul_le_mul_left M (pw_le_pw_exp h2 (mul_le_mul_left two (mul_le_mul_left two cutoff)))) hCheb
+  have caps := mass_caps_for_harmonic_source data x C cutoffPos hM meshRoom chebRoom hSlope center
+  have widened := le_trans caps.andE₁ (mul_le_mul_left (fact X*F)
+    (mul_le_mul_left two (add_le_add_right (num 4) cutoff)))
+  exact .andI widened caps.andE₂
 
 private theorem source_pair_cap (data : Data) (i x T P C : PTm n)
     (hi : Γ ⊢[PRAAx] le i (scalarAt data.horizon x))
