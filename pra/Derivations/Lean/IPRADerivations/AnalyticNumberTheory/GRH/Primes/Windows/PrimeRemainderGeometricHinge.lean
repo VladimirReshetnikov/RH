@@ -87,7 +87,7 @@ private theorem read_negative (h : Hinge) (i x : PTm n) :
   simp only [negativeBody, evaluatedFactor, inst2, PTm.subst_mul, subst_ap2,
     subst_scalarAt, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
 
-private theorem crossing_le (h : Hinge) (x : PTm n) :
+theorem crossing_le (h : Hinge) (x : PTm n) :
     Γ ⊢[PRAAx] le (crossing h x) (scalarAt h.horizon x) :=
   (Search.search_spec (f := enterTest h) (scalarAt h.horizon x) zero x).andE₁
 
@@ -274,6 +274,52 @@ def primeHinge (grid : Grid) (horizon primePower : PTm 1) : Hinge :=
     horizon := horizon
     weight := (geometricGrid grid horizon).weight*pw (var 0) (scalarAt grid.order (var 1)) }
 
+/-- Read both weighted hinge columns as geometric powers over one common
+denominator. The negative column retains the exact prime-power multiplier. -/
+theorem geometric_column_summand (grid : Grid) (horizon p : PTm 1) (i x : PTm n) :
+    let h := primeHinge grid horizon p
+    let N := scalarAt horizon x
+    let S := scalarAt grid.denominator x
+    let U := scalarAt h.largeBase x
+    let V := scalarAt h.smallBase x
+    let m := scalarAt grid.order x
+    let d := monus N i
+    Γ ⊢[PRAAx] (inst2 (positiveBody h) i x ≐ pw i m*(num 9*pw (S*U) i*pw (succ S*U) d)) ⋏
+      (inst2 (negativeBody h) i x ≐ pw i m*(num 9*scalarAt p x*pw (S*V) i*pw (succ S*U) d)) := by
+  intro h N S U V m d
+  let t := scalarAt p x
+  have hor : scalarAt h.horizon x = N := rfl
+  have wt : inst2 h.weight i x = SignedGammaGeometricWeights.weight i S N*pw i m := by
+    simp only [h,primeHinge,geometricGrid,SignedGammaGeometricWeights.weight,inst2,scalarAt,subst_ap2,
+      PTm.subst_mul,PTm.subst_monus,PTm.subst_num,ConciseIPRA.PTm.subst_succ,Syn.subst_subst,
+      Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,N,S,m]
+  have factor : evaluatedFactor h i x = SignedGammaGeometricWeights.weight i S N*pw i m*pw U d := by
+    change inst2 (rowFactor h) i x = _
+    simp only [rowFactor,inst2,PTm.subst_mul,PTm.subst_monus,subst_ap2,subst_scalarAt,
+      Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+    rw [show Syn.subst ![i,x] h.weight = _ from wt,hor]
+  have hk := pw_mul_bases (Γ := Γ) (succ S) U d
+  refine .andI ?_ ?_
+  · rw [read_positive,factor]
+    exact (by
+      unfold SignedGammaGeometricWeights.weight
+      dsimp only [d]
+      ipra_ring : Γ ⊢[PRAAx]
+      (SignedGammaGeometricWeights.weight i S N*pw i m*pw U d)*pw U i ≐
+        pw i m*(num 9*(pw S i*pw U i)*(pw (succ S) d*pw U d))).eqTrans
+      (congrMul (.eqRefl _) (congrMul
+        (congrMul (.eqRefl _) (pw_mul_bases S U i).eqSymm) hk.eqSymm))
+  · rw [read_negative,factor]
+    change Γ ⊢[PRAAx] (SignedGammaGeometricWeights.weight i S N*pw i m*pw U d)*(t*pw V i) ≐ _
+    exact (by
+      unfold SignedGammaGeometricWeights.weight
+      dsimp only [d]
+      ipra_ring : Γ ⊢[PRAAx]
+      (SignedGammaGeometricWeights.weight i S N*pw i m*pw U d)*(t*pw V i) ≐
+        pw i m*(num 9*t*(pw S i*pw V i)*(pw (succ S) d*pw U d))).eqTrans
+      (congrMul (.eqRefl _) (congrMul
+        (congrMul (.eqRefl _) (pw_mul_bases S V i).eqSymm) hk.eqSymm))
+
 /-- Every prime power's clipped contribution to the finite geometric
 moment is the difference of two suffix sums at its computed entry row. -/
 theorem prime_hinge_transform (grid : Grid) (horizon primePower : PTm 1) (x : PTm n) :
@@ -293,6 +339,12 @@ theorem prime_hinge_transform (grid : Grid) (horizon primePower : PTm 1) (x : PT
 private theorem subst_crossing {m : ℕ} (σ : Fin n → PTm m) (h : Hinge) (x : PTm n) :
     Syn.subst σ (crossing h x) = crossing h (Syn.subst σ x) := by
   simp only [crossing, Search.mu, subst_ap2, subst_scalarAt]
+
+/-- Evaluate the scalar program that stores the first occupied row. -/
+theorem crossing_at (h : Hinge) (x : PTm n) :
+    scalarAt (crossing h (var 0)) x = crossing h x := by
+  rw [scalarAt, subst_crossing]
+  rfl
 
 /-- Each integer receives the packed parameter `⟨j,x⟩`. Its coefficient
 can be included in the hinge weight before the two sums are exchanged. -/
@@ -450,6 +502,60 @@ power that has a nonzero hinge contribution along the scan. -/
 def lastCutoff (grid : Grid) (horizon : PTm 1) : PTm 1 :=
   let h := primeHinge grid horizon zero
   quo (pw h.largeBase horizon) (pw h.smallBase horizon)
+
+/-- An integer is present in the active prefix exactly when it fits the
+last active cutoff. The positivity premise excludes the empty grid. -/
+theorem prime_entry_before_horizon_iff (grid : Grid) (horizon p : PTm 1) (x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le one (scalarAt horizon x)) :
+    let h := primeHinge grid horizon p
+    let N := scalarAt horizon x
+    let K := scalarAt (lastCutoff grid (pred horizon)) x
+    Γ ⊢[PRAAx] Fm.iff (lt (crossing h x) N) (le (scalarAt p x) K) := by
+  intro h N K
+  let U := scalarAt h.largeBase x
+  let V := scalarAt h.smallBase x
+  let q := scalarAt p x
+  let j := pred N
+  have last : N = scalarAt h.horizon x := rfl
+  have hN' : Γ ⊢[PRAAx] N ≐ succ j := Common.pos_of_one_le hN
+  have smaller : Γ ⊢[PRAAx] lt j N := Common.pred_lt hN'
+  have step : scalarAt (pred horizon) x = j := by
+    simp only [scalarAt,pred,ConciseIPRA.PTm.subst_app,N,j]
+    congr 1
+    funext i
+    fin_cases i
+    rfl
+  have cut : K = quo (pw U j) (pw V j) := by
+    unfold K lastCutoff
+    simp only [primeHinge, scalarAt, subst_ap2, PTm.subst_num, ConciseIPRA.PTm.subst_succ]
+    rw [show Syn.subst (fun _ => x) (pred horizon) = j from step]
+    simp only [U,V,h,primeHinge,scalarAt,subst_ap2,PTm.subst_num,ConciseIPRA.PTm.subst_succ]
+  have hV : Γ ⊢[PRAAx] le one V := by
+    simp only [V,h,primeHinge,scalarAt,subst_ap2,PTm.subst_num]
+    exact pw_one_le hS _
+  have hd := Common.pos_of_one_le (pw_one_le hV j)
+  have bases : Γ ⊢[PRAAx] le V U := by
+    simp only [V,U,h,primeHinge,scalarAt,subst_ap2,PTm.subst_num,ConciseIPRA.PTm.subst_succ]
+    exact pw_le_pw _ (le_succ_self _)
+  change Γ ⊢[PRAAx] (lt (crossing h x) N ⟶ le q K) ⋏ (le q K ⟶ lt (crossing h x) N)
+  refine .andI (.impI ?_) (.impI ?_)
+  · let Δ := lt (crossing h x) N :: Γ
+    have atLast : Δ ⊢[PRAAx] le (crossing h x) j :=
+      Order.le_of_lt_succ (le_congr (.eqRefl _) hN'.wk Prf.hyp0)
+    have before : Δ ⊢[PRAAx] lt j (scalarAt h.horizon x) := last ▸ smaller.wk
+    have inside := enters_after_crossing h j x bases.wk atLast before
+    rw [cut]
+    exact Division.le_quo_of_mul_le hd.wk (le_congr (mul_comm _ _) (.eqRefl _) inside)
+  · have pay : (le q K :: Γ) ⊢[PRAAx] le (pw V j*K) (pw U j) := by
+      rw [cut]
+      exact Division.mul_quo_le hd.wk
+    have test : (le q K :: Γ) ⊢[PRAAx] inst2 (enterTest h) j x ≐ zero := by
+      rw [enterTest_at]
+      exact le_congr (mul_comm _ _) (.eqRefl _)
+        (le_trans (mul_le_mul_left (pw V j) Prf.hyp0) pay)
+    have before : (le q K :: Γ) ⊢[PRAAx] lt j (scalarAt h.horizon x) := last ▸ smaller.wk
+    exact (Search.search_found test before).andE₁
 
 /-- A prime power above the final cutoff contributes zero at every
 earlier geometric row. -/
