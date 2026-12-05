@@ -47,7 +47,7 @@ theorem precision_of_length (q J L : PTm n)
   .andI (RetainedAxisReportCollar.precision_pays_of_length q J L (le_trans (maximum_left _ _) h))
     (RetainedReportRadiusBudget.precision_pays_of_length _ _ _ _ (le_trans (maximum_right _ _) h))
 
-private theorem chart (S i : PTm n) (h : Γ ⊢[PRAAx] le (num 4*height i S) S) :
+theorem chart_of_quarter_width (S i : PTm n) (h : Γ ⊢[PRAAx] le (num 4*height i S) S) :
     Γ ⊢[PRAAx] le S (num 32*i) ⋏ le i (num 4*S) := by
   let d := height i S
   have a : Γ ⊢[PRAAx] le S (i+d) :=
@@ -76,7 +76,7 @@ theorem minimum (q J L S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   have hR : Γ ⊢[PRAAx] le one R := le_trans (Common.one_le_succ (num 3)) four
   have hx : Γ ⊢[PRAAx] le (two*R*x) S := le_trans (mul_le_mul_right x (maximum_left _ _)) horizontal
   have he : Γ ⊢[PRAAx] le (num 4*E*x) S := le_trans (mul_le_mul_right x (maximum_right _ _)) horizontal
-  have admission := chart S i (le_trans (mul_le_mul_right x (le_trans four
+  have admission := chart_of_quarter_width S i (le_trans (mul_le_mul_right x (le_trans four
     (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right R Common.one_le_two)))) hx)
   refine (lt_or_le (R*y) S).orE ?_ ?_
   · exact RetainedAxisReportCollar.minimum_of_axis q J L S i j hq.wk hS.wk admission.andE₁.wk admission.andE₂.wk
