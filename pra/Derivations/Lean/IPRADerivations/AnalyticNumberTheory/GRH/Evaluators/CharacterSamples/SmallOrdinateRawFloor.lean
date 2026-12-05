@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.SmallOrdinatePrefix
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.SmallOrdinateWeightedPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.SmallOrdinateBudget
 
 /-! A fixed finite observation compares the original signed raw Dirichlet
@@ -45,11 +45,11 @@ theorem of_two (m r : ℕ) (period : TwoResidueCharacterAxis.periodLaw m r) (mpo
     (Common.one_le_succ (num 7)) (le_of_eq_add (d := num 120) (by ipra_ring)) bound
 
 /-- A 36-bit sample of the genuine signed raw name has magnitude at least
-1/256 throughout the physical band |Im(s)| ≤ 2^(-94). -/
-theorem signed_raw (m : ℕ) (floor : realPrefix m) (mpos : 1≤m) (small : m≤12)
+1/256 throughout the physical band |Im(s)| ≤ 2^(-70). -/
+theorem signed_raw_wide (m : ℕ) (floor : realPrefix m) (mpos : 1≤m) (small : m≤12)
     (o a b tp tn den : PTm n) (ho : Γ ⊢[PRAAx] lt o (count (num m))) (hb : Γ ⊢[PRAAx] le one b)
     (half : Γ ⊢[PRAAx] le b (two*a)) (hd : Γ ⊢[PRAAx] le one den)
-    (band : Γ ⊢[PRAAx] le (unit (num 94)*height tp tn) den) :
+    (band : Γ ⊢[PRAAx] le (unit (num 70)*height tp tn) den) :
     Γ ⊢[PRAAx] lower (ap2 RawCharacterGrowingWeightName.nameF (num 36)
       (RawCharacterGrowingWeightName.data (num m) o a b tp tn den one)) one (num 256) := by
   let q : PTm n := num m
@@ -79,7 +79,7 @@ theorem signed_raw (m : ℕ) (floor : realPrefix m) (mpos : 1≤m) (small : m≤
   have low := floor (pred M) o c K p a b tn den j ho hb half hd weights samples jPaid cyPaid
   have base : Γ ⊢[PRAAx] lower A one (num 128) :=
     lower_congr (sum_index_congr CorrectedCharacterWeightedTail.body length (.eqRefl _)) (.eqRefl _) (.eqRefl _) low
-  have widthPos := unit_positive (Γ := Γ) (num 94 : PTm n)
+  have widthPos := unit_positive (Γ := Γ) (num 70 : PTm n)
   have level : Γ ⊢[PRAAx] le (height tp tn) (one*den) := le_congr (one_mul _) (one_mul _).eqSymm
     (le_trans (mul_le_mul_right (height tp tn) widthPos) band)
   have src : Γ ⊢[PRAAx] RawCharacterCauchyName.source q o a b tp tn den one :=
@@ -88,18 +88,31 @@ theorem signed_raw (m : ℕ) (floor : realPrefix m) (mpos : 1≤m) (small : m≤
     (GaussianRationalHorner.positive_product q M hq hm)
   have cofinal : Γ ⊢[PRAAx] distanceBounded X B (comparisonCost q one) (unit s) :=
     name_against_prefix s s q o c K p a b tp tn den one src (le_refl _) Npos (le_add_right _ _) (le_add_right _ _) (le_refl _)
-  have variation : Γ ⊢[PRAAx] distanceBounded B A (N*two) (unit j) :=
-    SmallOrdinatePrefix.short_prefix N q o c K p a b tp tn den j j (num 76) (unit (num 94)) hq ho jPaid hd
-      (SmallOrdinateBudget.cutoff_bound q qm) band SmallOrdinateBudget.phase_room
+  have variation := SmallOrdinateWeightedPrefix.short_prefix N q o c K p a b tp tn den j (num 62) (num 76)
+    (unit (num 70)) (num 25) hq ho jPaid hd hb half (SmallOrdinateBudget.cutoff_bound q qm)
+    (SmallOrdinateBudget.weighted_start q hq) band SmallOrdinateBudget.weighted_phase_room
+  have denom : Γ ⊢[PRAAx] le one (unit (num 25)*unit (num 62)) :=
+    GaussianRationalHorner.positive_product _ _ (unit_positive _) (unit_positive _)
   have h512 := Common.one_le_succ (Γ := Γ) (num 511 : PTm n)
   have e1 := distance_radius_mono X B _ _ one (num 512) (unit_positive s) h512
     (le_congr (mul_comm _ _) (one_mul _).eqSymm (SmallOrdinateBudget.cost_budget q qm)) cofinal
-  have e2 := distance_radius_mono B A _ _ one (num 512) (unit_positive j) h512
-    (le_congr (mul_comm _ _) (one_mul _).eqSymm (SmallOrdinateBudget.row_budget q qm)) variation
+  have e2 := distance_radius_mono B A _ _ one (num 512) denom h512
+    (le_congr (mul_comm _ _) (one_mul _).eqSymm (SmallOrdinateBudget.weighted_error_budget q qm)) variation
   have close := distance_symmetric X A (one+one) (num 512) h512 (distance_triangle_same X B A one one (num 512) h512 e1 e2)
   have fit := distance_radius_mono A X _ _ (one*one) (two*num 128) h512
     (GaussianRationalHorner.positive_product _ _ Common.one_le_two (Common.one_le_succ (num 127)))
     (le_of_eq_add (d := zero) (by ipra_ring)) close
   exact lower_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
     (lower_after_relative_error A X one (num 128) one (Common.one_le_succ (num 127)) (le_refl one) base fit)
+theorem signed_raw (m : ℕ) (floor : realPrefix m) (mpos : 1≤m) (small : m≤12)
+    (o a b tp tn den : PTm n) (ho : Γ ⊢[PRAAx] lt o (count (num m))) (hb : Γ ⊢[PRAAx] le one b)
+    (half : Γ ⊢[PRAAx] le b (two*a)) (hd : Γ ⊢[PRAAx] le one den)
+    (band : Γ ⊢[PRAAx] le (unit (num 94)*height tp tn) den) :
+    Γ ⊢[PRAAx] lower (ap2 RawCharacterGrowingWeightName.nameF (num 36)
+      (RawCharacterGrowingWeightName.data (num m) o a b tp tn den one)) one (num 256) := by
+  have width : Γ ⊢[PRAAx] le (unit (num 70)) (unit (num 94)) :=
+    unit_monotone (Foundations.NumeralPrimes.num_le (a := 70) (b := 94) (by decide))
+  exact signed_raw_wide m floor mpos small o a b tp tn den ho hb half hd
+    (le_trans (mul_le_mul_right (height tp tn) width) band)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SmallOrdinateRawFloor

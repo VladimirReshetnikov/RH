@@ -19,7 +19,7 @@ open QuadraticRightBoxGrid (centeredVertex)
 open RetainedTaylorEvaluationName (scheduled clock)
 open RetainedLowOrdinateCoordinates (localRow row_bounds vertex_recenter)
 open GeneratedExponentTables (count)
-open SmallOrdinateRawFloor (realPrefix signed_raw)
+open SmallOrdinateRawFloor (realPrefix signed_raw_wide)
 open GaussianRootSchedule (binaryLength)
 open PrincipalRightGridFormula (denominatorT firstT)
 open OneSidedReportScaleTerms (reportJT reportLT)
@@ -30,21 +30,27 @@ open PrincipalTaylorPrescribedBudget (prescribedStage)
 open GeneratedVertexNormSamples (values_succ)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem stored (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤12)
+private theorem weaken_width (h S : PTm n)
+    (paid : Γ ⊢[PRAAx] le (unit (num 94)*h) S) :
+    Γ ⊢[PRAAx] le (unit (num 70)*h) S :=
+  le_trans (mul_le_mul_right h
+    (unit_monotone (Foundations.NumeralPrimes.num_le (a := 70) (b := 94) (by decide)))) paid
+
+theorem stored_wide (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤12)
     (o J k S H i j : PTm n) (ho : Γ ⊢[PRAAx] lt o (count (num m)))
     (hk : Γ ⊢[PRAAx] le (clock (num 12)) k) (hS : Γ ⊢[PRAAx] le one S)
     (half : Γ ⊢[PRAAx] le S (two*i)) (right : Γ ⊢[PRAAx] le i (num 4*S))
-    (band : Γ ⊢[PRAAx] le (unit (num 94)*height j (S*H)) S) :
+    (band : Γ ⊢[PRAAx] le (unit (num 70)*height j (S*H)) S) :
     Γ ⊢[PRAAx] lower (scheduled (num m) o J k (centeredVertex J S H i j)) one (num 512) := by
   let q : PTm n := num m
   let s : PTm n := num 12
   let r : PTm n := num 36
-  let W := unit (num 94 : PTm n)
+  let W := unit (num 70 : PTm n)
   let d := height j (S*H)
   let j' := localRow S H one j
   have hq : Γ ⊢[PRAAx] le one q := Foundations.NumeralPrimes.num_le mpos
   have delta : Γ ⊢[PRAAx] le d (S*one) := le_congr (one_mul _) (Common.mul_one_right S).eqSymm
-    (le_trans (mul_le_mul_right d (unit_positive (num 94))) band)
+    (le_trans (mul_le_mul_right d (unit_positive (num 70))) band)
   have lo := le_trans (Common.le_add_monus (S*H) j) (add_le_add_left j (le_trans (le_add_left _ _) delta))
   have hi := le_trans (Common.le_add_monus j (S*H)) (add_le_add_left (S*H) (le_trans (le_add_right _ _) delta))
   have rows := row_bounds S H one j lo hi
@@ -56,7 +62,7 @@ theorem stored (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤12)
   let raw := RawCharacterGrowingWeightName.data q o i S j' (S*one) S one
   let A := ap2 RetainedTaylorEvaluationName.nameF s data
   let B := ap2 RawCharacterGrowingWeightName.nameF r raw
-  have floor : Γ ⊢[PRAAx] lower B one (num 256) := signed_raw m real mpos small o i S j' (S*one) S ho hS half hS
+  have floor : Γ ⊢[PRAAx] lower B one (num 256) := signed_raw_wide m real mpos small o i S j' (S*one) S ho hS half hS
     (le_congr (congrMul (.eqRefl W) same) (.eqRefl _) band)
   have chart : Γ ⊢[PRAAx] le one (J+num 8) := le_trans (Common.one_le_succ (num 7)) (le_add_left _ _)
   have ag := RetainedReportVertexAgreement.cross_agreement_at_vertex q o J S one i j' hq ho hS half right rows.andE₂ chart
@@ -88,13 +94,21 @@ theorem stored (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤12)
       using [RetainedTaylorEvaluationName.subst_scheduled]
   exact lower_congr sameVertex.eqSymm (.eqRefl _) (by ipra_ring) actual
 
-theorem minimum (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤12)
+theorem stored (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤12)
+    (o J k S H i j : PTm n) (ho : Γ ⊢[PRAAx] lt o (count (num m)))
+    (hk : Γ ⊢[PRAAx] le (clock (num 12)) k) (hS : Γ ⊢[PRAAx] le one S)
+    (half : Γ ⊢[PRAAx] le S (two*i)) (right : Γ ⊢[PRAAx] le i (num 4*S))
+    (band : Γ ⊢[PRAAx] le (unit (num 94)*height j (S*H)) S) :
+    Γ ⊢[PRAAx] lower (scheduled (num m) o J k (centeredVertex J S H i j)) one (num 512) :=
+  stored_wide m real mpos small o J k S H i j ho hk hS half right (weaken_width _ _ band)
+
+theorem minimum_wide (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤12)
     (y N S i j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (half : Γ ⊢[PRAAx] le S (two*i)) (right : Γ ⊢[PRAAx] le i (num 4*S)) :
     let q : PTm n := num m
     let J := reportJT q y
     let H := J+num 8
-    (Γ ⊢[PRAAx] le (unit (num 94)*height j (S*H)) S) →
+    (Γ ⊢[PRAAx] le (unit (num 70)*height j (S*H)) S) →
     (Γ ⊢[PRAAx] minimumAt q J (resolutionT q (reportLT N) H) S H i j) := by
   intro q J H band
   let L := reportLT N
@@ -114,8 +128,19 @@ theorem minimum (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤12)
   refine .impI ?_
   let Δ := lt zero (count q) :: Γ
   have live : Δ ⊢[PRAAx] lt o (count q) := Foundations.FiniteHausdorff.index_lt Prf.hyp0 (RationalArgmin.selected_spec _ _ _)
-  have result := stored m real mpos small o J k S H i j live paid.wk hS.wk half.wk right.wk band.wk
+  have result := stored_wide m real mpos small o J k S H i j live paid.wk hS.wk half.wk right.wk band.wk
   exact lower_congr (values_succ q J k z o live).eqSymm (.eqRefl _) (by ipra_ring) result
+
+theorem minimum (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤12)
+    (y N S i j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (half : Γ ⊢[PRAAx] le S (two*i)) (right : Γ ⊢[PRAAx] le i (num 4*S)) :
+    let q : PTm n := num m
+    let J := reportJT q y
+    let H := J+num 8
+    (Γ ⊢[PRAAx] le (unit (num 94)*height j (S*H)) S) →
+    (Γ ⊢[PRAAx] minimumAt q J (resolutionT q (reportLT N) H) S H i j) := by
+  intro q J H band
+  exact minimum_wide m real mpos small y N S i j hS half right (weaken_width _ _ band)
 
 theorem first_rows (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤12) (y N i j : PTm n) :
     let q : PTm n := num m
@@ -135,4 +160,23 @@ theorem first_rows (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤1
     (QuarticTaylorBudgets.strictBinaryLength_positive (two*N)) (unit_positive _)
   exact minimum m real mpos small y N S i j pos (PrincipalRightGridFormula.denominator_le_of_active q L H D i left) right
     (le_trans (mul_le_mul_left (unit (num 94)) row) budget)
+
+theorem first_rows_wide (m : ℕ) (real : realPrefix m) (mpos : 1≤m) (small : m≤12) (y N i j : PTm n) :
+    let q : PTm n := num m
+    let J := reportJT q y
+    let H := J+num 8
+    let L := reportLT N
+    let D := resolutionT q L H
+    let S := denominatorT q L H D
+    (Γ ⊢[PRAAx] le (firstT q L H D) i) → (Γ ⊢[PRAAx] le i (num 4*S)) →
+    (Γ ⊢[PRAAx] le (height j (S*H)) (unit (num 465))) → (Γ ⊢[PRAAx] minimumAt q J D S H i j) := by
+  intro q J H L D S left right row
+  have hq : Γ ⊢[PRAAx] le one q := Foundations.NumeralPrimes.num_le mpos
+  have e : Γ ⊢[PRAAx] unit (num 70)*unit (num 465) ≐ unit (num 127)*unit (num 408) :=
+    (pw_add two _ _).eqSymm.eqTrans ((congrAp2 powF (by ipra_ring) (.eqRefl _)).eqTrans (pw_add two _ _))
+  have budget := le_congr e.eqSymm (.eqRefl _) (SmallCharacterExactWidth.grid_budget q y N hq)
+  have pos := PrincipalRightGridFormula.denominator_positive q L H D hq
+    (QuarticTaylorBudgets.strictBinaryLength_positive (two*N)) (unit_positive _)
+  exact minimum_wide m real mpos small y N S i j pos (PrincipalRightGridFormula.denominator_le_of_active q L H D i left) right
+    (le_trans (mul_le_mul_left (unit (num 70)) row) budget)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SmallOrdinateReport

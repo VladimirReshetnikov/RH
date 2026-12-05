@@ -24,22 +24,26 @@ private def matchesAny (q : PTm n) : List ℕ → Fm PTm n
 
 def named (q : PTm n) : Fm PTm n := matchesAny q moduli
 
-def outside (q S H j : PTm n) : Fm PTm n := neg (named q) ⋎ lt S (unit (num 94)*height j (S*H))
+private def outsideAt (w : ℕ) (q S H j : PTm n) : Fm PTm n := neg (named q) ⋎ lt S (unit (num w)*height j (S*H))
 
-private def query (q y N S i j : PTm n) : Fm PTm n :=
+def outside (q S H j : PTm n) : Fm PTm n := outsideAt 94 q S H j
+
+def outsideWide (q S H j : PTm n) : Fm PTm n := outsideAt 70 q S H j
+
+private def query (w : ℕ) (q y N S i j : PTm n) : Fm PTm n :=
   let J := reportJT q y
   let H := J+num 8
-  le (unit (num 94)*height j (S*H)) S ⟶ minimumAt q J (resolutionT q (reportLT N) H) S H i j
+  le (unit (num w)*height j (S*H)) S ⟶ minimumAt q J (resolutionT q (reportLT N) H) S H i j
 
 ipra_subst query [subst_reportJT,subst_reportLT,subst_minimumAt,PrincipalTaylorPrescribedAcceptance.subst_resolutionT,
   subst_unit,height,Foundations.GapDecision.zabs,Probability.Variance.ad,subst_le,
   PTm.subst_mul,PTm.subst_add,PTm.subst_monus,PTm.subst_num]
 
-private theorem move {a b : PTm n} (y N S i j : PTm n) (e : Γ ⊢[PRAAx] a ≐ b)
-    (h : Γ ⊢[PRAAx] query a y N S i j) : Γ ⊢[PRAAx] query b y N S i j := by
+private theorem move {a b : PTm n} (w : ℕ) (y N S i j : PTm n) (e : Γ ⊢[PRAAx] a ≐ b)
+    (h : Γ ⊢[PRAAx] query w a y N S i j) : Γ ⊢[PRAAx] query w b y N S i j := by
   let up (v : PTm n) := Syn.shift v
-  let P := query (var 0) (up y) (up N) (up S) (up i) (up j)
-  have inst (v : PTm n) : P.subst (Syn.inst v) = query v y N S i j := by
+  let P := query w (var 0) (up y) (up N) (up S) (up i) (up j)
+  have inst (v : PTm n) : P.subst (Syn.inst v) = query w v y N S i j := by
     simp only [up,P,subst_query,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
   exact inst b ▸ Foundations.BoundedSyntaxBackwardInduction.inst_congr P e ((inst a).symm ▸ h)
 
@@ -68,18 +72,18 @@ private theorem prefix_for (m : ℕ) (hm : m ∈ moduli) : SmallOrdinateRawFloor
   · exact SmallOrdinateRawFloor.of_four 10 2 7 FourUnitCharacterCertificates.ten
   · exact SmallOrdinateRawFloor.of_four 12 4 7 FourUnitCharacterCertificates.twelve
 
-private theorem dispatch (q y N S i j : PTm n)
-    (atModulus : ∀ m ∈ moduli, Γ ⊢[PRAAx] query (num m) y N S i j) :
+private theorem dispatch (w : ℕ) (q y N S i j : PTm n)
+    (atModulus : ∀ m ∈ moduli, Γ ⊢[PRAAx] query w (num m) y N S i j) :
     let J := reportJT q y
     let H := J+num 8
     let T := minimumAt q J (resolutionT q (reportLT N) H) S H i j
-    (Γ ⊢[PRAAx] outside q S H j ⟶ T) → (Γ ⊢[PRAAx] T) := by
+    (Γ ⊢[PRAAx] outsideAt w q S H j ⟶ T) → (Γ ⊢[PRAAx] T) := by
   intro J H T prior
-  have cases := select (Γ := Γ) q (query q y N S i j) moduli
-    (fun m hm => .impI (move y N S i j Prf.hyp0.eqSymm (atModulus m hm).wk))
+  have cases := select (Γ := Γ) q (query w q y N S i j) moduli
+    (fun m hm => .impI (move w y N S i j Prf.hyp0.eqSymm (atModulus m hm).wk))
   refine cases.orE ?_ (prior.wk.impE (.orI₁ Prf.hyp0))
-  have ready : query q y N S i j :: Γ ⊢[PRAAx] query q y N S i j := Prf.hyp0
-  exact (lt_or_le S (unit (num 94)*height j (S*H))).orE (prior.wk.wk.impE (.orI₂ Prf.hyp0))
+  have ready : query w q y N S i j :: Γ ⊢[PRAAx] query w q y N S i j := Prf.hyp0
+  exact (lt_or_le S (unit (num w)*height j (S*H))).orE (prior.wk.wk.impE (.orI₂ Prf.hyp0))
     (ready.wk.impE Prf.hyp0)
 
 /-- Discharge every named modulus in the common band in the original report. -/
@@ -89,10 +93,23 @@ theorem minimum_of_outside (q y N S i j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     let H := J+num 8
     let T := minimumAt q J (resolutionT q (reportLT N) H) S H i j
     (Γ ⊢[PRAAx] outside q S H j ⟶ T) → (Γ ⊢[PRAAx] T) := by
-  apply dispatch q y N S i j
+  apply dispatch 94 q y N S i j
   intro m hm
   have real : SmallOrdinateRawFloor.realPrefix m := prefix_for m hm
   simp only [moduli,List.mem_cons,List.not_mem_nil,or_false] at hm
   exact .impI (SmallOrdinateReport.minimum m real (by omega) (by omega) y N S i j hS.wk half.wk right.wk Prf.hyp0)
+
+/-- Discharge every named modulus in the common band in the original report. -/
+theorem minimum_of_outside_wide (q y N S i j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (half : Γ ⊢[PRAAx] le S (two*i)) (right : Γ ⊢[PRAAx] le i (num 4*S)) :
+    let J := reportJT q y
+    let H := J+num 8
+    let T := minimumAt q J (resolutionT q (reportLT N) H) S H i j
+    (Γ ⊢[PRAAx] outsideWide q S H j ⟶ T) → (Γ ⊢[PRAAx] T) := by
+  apply dispatch 70 q y N S i j
+  intro m hm
+  have real : SmallOrdinateRawFloor.realPrefix m := prefix_for m hm
+  simp only [moduli,List.mem_cons,List.not_mem_nil,or_false] at hm
+  exact .impI (SmallOrdinateReport.minimum_wide m real (by omega) (by omega) y N S i j hS.wk half.wk right.wk Prf.hyp0)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SmallOrdinateBandDispatch
