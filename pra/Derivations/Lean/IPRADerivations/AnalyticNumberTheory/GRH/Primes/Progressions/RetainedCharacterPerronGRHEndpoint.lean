@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorHarmonicSmallDivisors
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronReportEndpoint
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalPoleCollar
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRightStripScan
 
 /-! Uniform literal report certification implies the closed object GRH judgment. -/
 
@@ -93,5 +95,41 @@ theorem grh_of_shifted_report_certificates
     geometry.andE₂.andE₂ precision.andE₁ precision.andE₂.andE₁ precision.andE₂.andE₂
     (zero_le _) (zero_le _) accepted.andE₁ accepted.andE₂.andE₁ accepted.andE₂.andE₂.andE₁
     accepted.andE₂.andE₂.andE₂
+
+open OneSidedReportScaleTerms (reportJT reportLT)
+open CountedDiskPrincipalPoleCollar (remainingReport two_cutoff_certificates_of_remaining)
+open RetainedReportRightStripScan (leftMinimum reportOrdinalsAccepted_of_left)
+
+/-- Only the active nodes outside the proved principal strip and pole
+collar, and the active nonprincipal vertices strictly to the left of
+the proved right strip, are required at the two report cutoffs. -/
+def remainingReportInputs {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (remainingReport q N N ⋏ remainingReport q N (two*N)) ⋏
+    leftMinimum q (reportJT q N) (reportLT N) ⋏
+    leftMinimum q (reportJT q (two*N)) (reportLT N)
+
+/-- The restricted inputs at both cutoffs certify the complete original
+grids and suffice for the closed GRH judgment in object iPRA. -/
+theorem grh_of_remaining_report_inputs
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputs reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_shifted_report_certificates
+  refine .impI ?_
+  have inputs := h.wk.impE Prf.hyp0
+  refine .allI (.impI (.impI ?_))
+  let N := reportCutoff
+  let q : PTm 3 := var 0
+  let Δ := le q (isqrt N) :: dvd q reportModulus :: ([largeRange ⋏ sieveLargeRange] : List (Fm PTm 2)).map Fm.shift
+  have hd : Δ ⊢[PRAAx] dvd q reportModulus := Prf.hyp1
+  have hs : Δ ⊢[PRAAx] le q (isqrt N) := Prf.hyp0
+  have data : Δ ⊢[PRAAx] remainingReportInputs N q := (inputs.allOpen.wk.wk.impE hd).impE hs
+  have geometry := shifted_report_modulus hd hs
+  have hq := geometry.andE₂.andE₁
+  have principal := two_cutoff_certificates_of_remaining q N hq geometry.andE₁ data.andE₁
+  exact .andI principal.andE₁ (.andI principal.andE₂
+    (.andI (reportOrdinalsAccepted_of_left N N q hq data.andE₂.andE₁)
+      (reportOrdinalsAccepted_of_left N (two*N) q hq data.andE₂.andE₂)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint

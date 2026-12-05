@@ -275,4 +275,37 @@ theorem inverse_dyadic_upper (p a b m : PTm n) (hs : Γ ⊢[PRAAx] source a b)
   exact RationalArgmin.transitive first (rationalLE_congr (.eqRefl _) rhs
     (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ second (RationalArgmin.reflexive _)))
 
+/-- A lower bound by an inverse dyadic power pays the corresponding
+finite logarithm lower comparison, with the original sample precision. -/
+theorem inverse_dyadic_lower (p a b m : PTm n) (hs : Γ ⊢[PRAAx] source a b)
+    (h : Γ ⊢[PRAAx] le b (a*pw two m)) :
+    Γ ⊢[PRAAx] rationalLE (negative (scaled m (logTwo p)))
+      (add (fstT (sample p a b)) (fraction (num 4+two*m) (unit p))) := by
+  let U := unit p
+  let E := two+two*m
+  let x := sample p (pw one m) (pw two m)
+  let y := natScale m (GaussianHarmonicLogarithmName.sample p one two)
+  have hU := unit_positive (Γ := Γ) p
+  have hs' : Γ ⊢[PRAAx] source one two := .andI (le_refl one) (Common.one_le_succ one)
+  have dist : Γ ⊢[PRAAx] distanceBounded y x E U :=
+    distance_symmetric x y E U hU (power_comparison p one two m hs')
+  have e : Γ ⊢[PRAAx] fstT y ≐ negative (scaled m (logTwo p)) :=
+    (real_scale m (GaussianHarmonicLogarithmName.sample p one two)).eqTrans
+      ((RationalAlgebra.multiply_congr (.eqRefl _) ((harmonic_coordinate p one two).eqTrans (interval_inverse two one _))).eqTrans
+        (RationalAlgebra.multiply_negative _ _))
+  have scalar := GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance y x E U hU dist
+  have cost := order_of_upper _ _ _ _ hU
+    (upper_of_radius _ _ _ _ (radius_congr e (.eqRefl _) (.eqRefl _) (.eqRefl _) scalar))
+  have order : Γ ⊢[PRAAx] le (pw one m*b) (pw two m*a) :=
+    le_congr ((congrMul (pw_base_one m) (.eqRefl _)).eqTrans (one_mul b)).eqSymm (mul_comm _ _) h
+  have cmp := sample_order p (pw one m) (pw two m) a b
+    (GaussianHarmonicLogarithmPower.power_source one two m hs') hs order
+  have sum : Γ ⊢[PRAAx] add (add (fstT (sample p a b)) (fraction two U)) (fraction E U) ≐
+      add (fstT (sample p a b)) (fraction (num 4+two*m) U) :=
+    (RationalAlgebra.add_associative _ _ _).eqTrans (RationalAlgebra.add_congr (.eqRefl _)
+      ((same_fraction_add _ _ _ hU).eqTrans
+        (RationalNonnegativePowers.fraction_congr (by dsimp only [E]; ipra_ring) (.eqRefl U))))
+  exact RationalArgmin.transitive cost (rationalLE_congr (.eqRefl _) sum
+    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ cmp (RationalArgmin.reflexive _)))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskDyadicLog
