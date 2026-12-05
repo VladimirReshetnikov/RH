@@ -25,7 +25,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalFiniteSum (sum sum_singleton sum_canonical sum_index_congr)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open RawCharacterFractionalLogName (tailIndex observationClock characterClock)
-open RawCharacterFractionalLogTail (stage strideBudget finite_tail)
+open RawCharacterFractionalLogTail (stage strideBudget finite_tail_at_gap)
 open RetainedVaryingEulerCutoffClock (cutoffClock clock_accepts_floor)
 open RetainedVaryingEulerProduct (eulerHead dirichletHead logarithmicHead errorNumerator errorDenominator
   threshold dirichlet_head_readback euler_near_quotient)
@@ -34,11 +34,11 @@ open RawCharacterPrunedSampling (shortPrefix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem first_row_zero (q o c l K p a b u v den : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] logarithmicHead q o c l K p a b u v den (stage zero one b) ≐ qzero := by
+private theorem first_row_zero (q o c l K p a b gapDen u v den : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    Γ ⊢[PRAAx] logarithmicHead q o c l K p a b u v den (stage zero one gapDen) ≐ qzero := by
   let x := RawCharacterFractionalLogWeight.data q o c K p l a b u v den one
   let f := RawCharacterFractionalLogWeight.body
-  have stageOne : Γ ⊢[PRAAx] stage zero one b ≐ one :=
+  have stageOne : Γ ⊢[PRAAx] stage zero one gapDen ≐ one :=
     (congrAp2 powF (zero_mul _) (.eqRefl _)).eqTrans (pw_zero two)
   have body := RawCharacterFractionalLogWeight.body_at q o c K p l a b u v den one zero hq
   have log := RawCharacterFractionalLogWeight.first_term (Γ := Γ) q o c K p l one a b u v den
@@ -48,13 +48,14 @@ private theorem first_row_zero (q o c l K p a b u v den : PTm n) (hq : Γ ⊢[PR
   exact (sum_index_congr f stageOne (.eqRefl x)).eqTrans
     (GaussianRationalFiniteSum.sum_singleton f x eq GaussianRationalSyntheticDivision.qzero_canonical)
 
-/-- The actual first logarithmic name is uniformly bounded at every
-precision. Its first row is zero because the sampled logarithm of one vanishes. -/
-theorem logarithmic_name_bound (s q o a b u v den : PTm n)
-    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den) :
+/-- A fixed positive gap bounds the actual first logarithmic name at every precision. -/
+theorem logarithmic_name_bound_at_gap (s q o a b gapDen u v den : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
+    (hGapDen : Γ ⊢[PRAAx] le one gapDen)
+    (hGap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap gapDen a b) :
     Γ ⊢[PRAAx] bounded
       (ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den one))
-      (two*strideBudget one b) one := by
+      (two*strideBudget one gapDen) one := by
   let g := observationClock s one b
   let c := characterClock g
   let r := tailIndex s one b
@@ -64,16 +65,29 @@ theorem logarithmic_name_bound (s q o a b u v den : PTm n)
     le_trans (le_add_right (num 7) D) (le_add_left (num 7+D) (succ s))
   have hEuler : Γ ⊢[PRAAx] source q o c g den :=
     .andI hs.andE₁ (.andI hs.andE₂.andE₁ (.andI (le_add_right _ _) (.andI hSeven hs.andE₂.andE₂.andE₂.andE₂)))
-  have begin : Γ ⊢[PRAAx] le (stage zero one b) A :=
-    GaussianExponentialReference.unit_monotone (mul_le_mul_right _ (zero_le r))
-  have tail := finite_tail A zero q o c g g g a b u v den one hEuler hs.andE₂.andE₂.andE₁
-    hs.andE₂.andE₂.andE₂.andE₁ begin
+  have stageOne : Γ ⊢[PRAAx] stage zero one gapDen ≐ one :=
+    (congrAp2 powF (zero_mul _) (.eqRefl _)).eqTrans (pw_zero two)
+  have begin : Γ ⊢[PRAAx] le (stage zero one gapDen) A :=
+    le_congr stageOne.eqSymm (.eqRefl _) (unit_positive _)
+  have tail := finite_tail_at_gap A zero q o c g g g a b gapDen u v den one
+    hEuler hs.andE₂.andE₂.andE₁ hGapDen hGap begin
   have toZero := distance_congr (.eqRefl _)
-    (first_row_zero q o c g g g a b u v den hs.andE₁) (.eqRefl _) (pw_zero two) tail
+    (first_row_zero q o c g g g a b gapDen u v den hs.andE₁) (.eqRefl _) (pw_zero two) tail
   have actual := bound_congr (GaussianRationalReconstruction.qsub_zero_right _
     (sum_canonical RawCharacterFractionalLogWeight.body A (RawCharacterFractionalLogWeight.data q o c g g g a b u v den one)))
     (.eqRefl _) (.eqRefl _) toZero
   exact bound_congr (RawCharacterFractionalLogName.sample_at s q o a b u v den one).eqSymm (.eqRefl _) (.eqRefl _) actual
+
+/-- The positive gap supplied by the denominator bounds the first logarithmic name. -/
+theorem logarithmic_name_bound (s q o a b u v den : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den) :
+    Γ ⊢[PRAAx] bounded
+      (ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den one))
+      (two*strideBudget one b) one := by
+  have ha := hs.andE₂.andE₂.andE₂.andE₁
+  have hGap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
+    .andI (le_of_lt ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+  exact logarithmic_name_bound_at_gap s q o a b b u v den hs hs.andE₂.andE₂.andE₁ hGap
 
 private theorem char_mono {x y : PTm n} (h : Γ ⊢[PRAAx] le x y) :
     Γ ⊢[PRAAx] le (characterClock x) (characterClock y) :=

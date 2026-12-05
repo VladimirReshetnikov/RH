@@ -40,29 +40,38 @@ theorem quotient_pointCN (q o a b u v den : PTm n) (h : Γ ⊢[PRAAx] source q o
   exact GaussianNameArithmetic.multiply_fast _ _ _ _ (RawCharacterFractionalLogName.name_pointCN q o a b u v den one h)
     (GaussianNameReciprocal.name_fast _ _ _ inv.andE₁ inv.andE₂)
 
-def cost (q o a b u v den : PTm n) :=
+/-- The quotient sampling charge uses a bound at the supplied positive gap. -/
+def costAtGap (q o a b gapDen u v den : PTm n) :=
   let w := witness b
   let B := two*denominatorLinear b
   let x := data q o a b u v den one
   let z := GaussianNameReciprocal.nameData w (data q o a b u v den zero)
   let e := B*GaussianNameReciprocal.R w*two+(GaussianNameReciprocal.modulus w+one)
-  (two*strideBudget one b)*e+(multiplyModulus nameF (GaussianNameReciprocal.nameF nameF) x z+one)
+  (two*strideBudget one gapDen)*e+(multiplyModulus nameF (GaussianNameReciprocal.nameF nameF) x z+one)
 
-theorem sampled_quotient (s q o a b u v den : PTm n) (h : Γ ⊢[PRAAx] source q o a b den)
+def cost (q o a b u v den : PTm n) := costAtGap q o a b b u v den
+
+private theorem denominator_gap (a b : PTm n) (ha : Γ ⊢[PRAAx] lt b a) :
+    Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
+  .andI (le_of_lt ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+
+theorem sampled_quotient_at_gap (s q o a b gapDen u v den : PTm n)
+    (h : Γ ⊢[PRAAx] source q o a b den)
+    (hGapDen : Γ ⊢[PRAAx] le one gapDen)
+    (hGap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap gapDen a b)
     (hs : Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s)) :
     Γ ⊢[PRAAx] distanceBounded (quotient (ap2 nameF s (data q o a b u v den one))
       (ap2 nameF s (data q o a b u v den zero))) (ap2 quotientF s (quotientData q o a b u v den))
-      (cost q o a b u v den) (unit s) := by
+      (costAtGap q o a b gapDen u v den) (unit s) := by
   let w := witness b
   let x := data q o a b u v den one
   let y := data q o a b u v den zero
   let f := GaussianNameReciprocal.nameF nameF
   let z := GaussianNameReciprocal.nameData w y
   let B := two*denominatorLinear b
-  have ha := h.andE₂.andE₂.andE₂.andE₁
-  have gap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b := .andI (le_of_lt ha)
-    (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
-  have low := sample_lower s q o a b u v den b h h.andE₂.andE₂.andE₁ gap hs
+  have hb := h.andE₂.andE₂.andE₁
+  have rawGap := denominator_gap a b h.andE₂.andE₂.andE₂.andE₁
+  have low := sample_lower s q o a b u v den b h hb rawGap hs
   have inv := reciprocal_input q o a b u v den h
   have xcn := RawCharacterFractionalLogName.name_pointCN q o a b u v den one h
   have fcn := GaussianNameReciprocal.name_fast nameF w y inv.andE₁ inv.andE₂
@@ -75,10 +84,18 @@ theorem sampled_quotient (s q o a b u v den : PTm n) (h : Γ ⊢[PRAAx] source q
     (GaussianNameReciprocal.name_sample_error nameF w y s inv.andE₁ inv.andE₂)
   have scalar := distance_triangle_same _ _ _ _ _ _ (unit_positive s) invDiff invAt
   have changed := GaussianRationalRoundedPower.distance_mul_left_one (unit_positive s)
-    (RetainedVaryingEulerNamedReadback.logarithmic_name_bound s q o a b u v den h) scalar
+    (RetainedVaryingEulerNamedReadback.logarithmic_name_bound_at_gap s q o a b gapDen u v den h hGapDen hGap) scalar
   have mult := distance_symmetric _ _ _ _ (unit_positive s)
     (GaussianNameRingLaws.multiply_sample_error nameF f x z s xcn fcn)
   exact distance_triangle_same _ _ _ _ _ _ (unit_positive s) changed mult
+
+theorem sampled_quotient (s q o a b u v den : PTm n) (h : Γ ⊢[PRAAx] source q o a b den)
+    (hs : Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s)) :
+    Γ ⊢[PRAAx] distanceBounded (quotient (ap2 nameF s (data q o a b u v den one))
+      (ap2 nameF s (data q o a b u v den zero))) (ap2 quotientF s (quotientData q o a b u v den))
+      (cost q o a b u v den) (unit s) := by
+  exact sampled_quotient_at_gap s q o a b b u v den h h.andE₂.andE₂.andE₁
+    (denominator_gap a b h.andE₂.andE₂.andE₂.andE₁) hs
 
 def start (q o a b u v den s₀ T : PTm n) :=
   s₀+binaryLength (two*denominatorLinear b+two*T*cost q o a b u v den)

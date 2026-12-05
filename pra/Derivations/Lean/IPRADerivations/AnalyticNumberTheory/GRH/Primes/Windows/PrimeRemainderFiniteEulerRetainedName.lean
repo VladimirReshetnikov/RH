@@ -26,7 +26,7 @@ open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianReciprocalHorner (qmul_one_right)
 open PrimeRemainderRealMeanRows (retained)
-open RetainedEulerLogarithmicDerivative (cost sampled_quotient)
+open RetainedEulerLogarithmicDerivative (costAtGap sampled_quotient_at_gap)
 open RetainedMobiusRightStripLower (denominatorLinear)
 open RetainedVaryingEulerCutoff (eulerBody)
 open RetainedVaryingEulerCutoffClock (cutoffClock)
@@ -62,9 +62,9 @@ private theorem order_zero (q o c l K p a b u v den X : PTm n) :
 
 /-- The error budget at a variable rate is independent of the terminal cutoff and observation clocks. -/
 def rowErrorAtGap (q j a b gapDen : PTm n) : PTm n :=
-  (two*denominatorLinear b)*(succ zero*factorError gapDen zero+two)+cost q j a b zero zero b
+  (two*denominatorLinear b)*(succ zero*factorError gapDen zero+two)+costAtGap q j a b gapDen zero zero b
 
-ipra_subst rowErrorAtGap [RetainedVaryingEulerLogRecurrence.subst_factorError,RetainedEulerLogarithmicDerivative.cost,
+ipra_subst rowErrorAtGap [RetainedVaryingEulerLogRecurrence.subst_factorError,RetainedEulerLogarithmicDerivative.costAtGap,
   RetainedFractionalNameInverse.witness,RetainedMobiusRightStripLower.denominatorLinear,GaussianDyadicPrefixBounds.subst_capLinear,
   GaussianNameReciprocal.subst_R,GaussianNameReciprocal.subst_modulus,GaussianNameReciprocal.subst_nameData,
   GaussianNameArithmetic.subst_multiplyModulus,RawCharacterFractionalLogTail.subst_strideBudget,RawCharacterFractionalLogName.subst_data,
@@ -108,7 +108,7 @@ theorem retained_head_against_quotient_at_gap (s q j a b gapDen floor X p : PTm 
     qmul_congr ((qsub_congr (.eqRefl U) (GaussianRationalFiniteSum.sum_zero _ _)).eqTrans (qsub_zero_right U Ucan)) (.eqRefl _)
   have finite := euler_moment_against_refined_quotient_at_gap s q j a b gapDen zero zero b floor X zero p hs hg hgb hgap hX hp hPrec
   have read := distance_congr (order_zero q j c p K p a b zero zero b X) drop (.eqRefl _) (.eqRefl _) finite
-  have named := sampled_quotient s q j a b zero zero b hs hPrec
+  have named := sampled_quotient_at_gap s q j a b gapDen zero zero b hs hg hgap hPrec
   exact distance_triangle_same _ _ _ _ _ _ (unit_positive s) read named
 
 /-- Any later admissible common cutoff and clock for the zeroth retained
