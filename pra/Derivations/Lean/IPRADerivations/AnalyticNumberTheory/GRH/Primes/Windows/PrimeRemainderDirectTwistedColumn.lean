@@ -66,7 +66,7 @@ def twistedBody : PTm 2 :=
   let v := sndT (var 1)
   twistedRow (fstT u) (sndT u) (fstT v) (sndT v) (var 0)
 
-private theorem twisted_at (q d p t a : PTm n) :
+theorem twisted_at (q d p t a : PTm n) :
     Γ ⊢[PRAAx] inst2 twistedBody a (input q d p t) ≐ twistedRow q d p t a := by
   let z := input q d p t
   have l : Γ ⊢[PRAAx] fstT z ≐ pairT q d := fst_pair _ _

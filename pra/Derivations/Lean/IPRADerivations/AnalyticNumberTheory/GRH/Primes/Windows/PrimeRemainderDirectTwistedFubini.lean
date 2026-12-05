@@ -24,8 +24,11 @@ open GaussianRationalMatrixFiniteSums (negativeBody sum_negative)
 open GeneratedExponentTables (count subst_count)
 open RetainedCharacterColumn (characterColumn columnData)
 open NonprincipalExponentCoefficient (subst_naturalPoint)
-open RetainedCharacterColumnReindex (sampleBody augmented_sum)
-open PrimeRemainderDirectTwistedColumn (twistedBody twistedColumn signedColumn normalizedSignedColumn)
+open RetainedCharacterColumnReindex (sampleBody sample_body_at augmented_sum augmentedSample)
+open ChangedLevelCharacterSamples (sample)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open PrimeRemainderTwistOrdinal (table)
+open PrimeRemainderDirectTwistedColumn (twistedBody twistedColumn twisted_at signedColumn normalizedSignedColumn)
 open PrimeRemainderDirectTwistedPrefix (activeCutoff directBody directProjection direct_at)
 open PrimeRemainderSignedEulerPrefix (observedWeight subst_observedWeight)
 open SignedGammaWindowSelection.Grid (scalarAt)
@@ -115,6 +118,22 @@ theorem matrix_at (w : PTm 2) (i a q d p x : PTm n) :
   simpa only [matrix,inst3,subst_qmul,subst_inst2,subst_pairedSample,subst_fstT,subst_sndT,PTm.subst_succ,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons,z] using
     qmul_congr (congrInst2 w (.eqRefl i) ((congrSnd r).eqTrans (snd_pair p x))) read
+
+/-- Read the switched matrix at the original augmented ordinal and
+at its stored twist ordinal, including the last principal row. -/
+theorem matrix_at_character_samples (w : PTm 2) (i a q d p x : PTm n) :
+    Γ ⊢[PRAAx] inst3 (matrix w) i a (parameters q d p x) ≐
+      qmul (inst2 w i x) (qsub (augmentedSample q p (succ i) a)
+        (sample (q*d) (entry (table q d) a) p (succ i))) :=
+  (matrix_at w i a q d p x).eqTrans (qmul_congr (.eqRefl _) (by
+    let t := succ i
+    let L := RetainedCharacterColumnReindex.data q p t zero
+    let R := pairT (pairT q d) (pairT p t)
+    change Γ ⊢[PRAAx] inst2 (subBody (liftBody true sampleBody) (liftBody false twistedBody)) a (pairT L R) ≐ _
+    rw [sub_body_at]
+    exact GaussianRationalSyntheticDivision.qsub_congr
+      ((lift_at true sampleBody a L R).eqTrans (sample_body_at q p t zero a))
+      ((lift_at false twistedBody a L R).eqTrans (twisted_at q d p t a))))
 
 private theorem subst_characterColumn {m : ℕ} (σ : Fin n → PTm m) (q p t : PTm n) :
     Syn.subst σ (characterColumn q p t) = characterColumn (Syn.subst σ q) (Syn.subst σ p) (Syn.subst σ t) := by
