@@ -1,6 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedKernelBins
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedRectangleResidues
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorResidueBins
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScale
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedWeightBudget
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedUnsmoothing
 
 /-!
 # The weighted sum of the crossed quartic roots
@@ -185,5 +188,144 @@ theorem norm_crossed_sum_le (m J k : PTm n) (e : Fin n → ℕ) (H L : ℕ)
   intro hclear hcut
   exact (norm_sum_le _ _).trans
     (crossed_sum_norm_le m J k e H L hm hk hy hh hsmall hH hL hdyadic hσ hT hclear hcut)
+
+/-- The report cutoff height satisfies the Perron contour margin condition. -/
+theorem report_height_guard {q y Y J : ℕ}
+    (hY : Y = y + OneSidedReportScale.reportH y)
+    (hJ : J = OneSidedReportScale.reportJ q y) :
+    10^6 * ((q : ℝ) + 20)^2 * ((Y : ℝ) + 1)^3 ≤ (J : ℝ) := by
+  have hn : 10^6 * (q + 20)^2 * (Y + 1)^3 ≤ J := by
+    rw [hY, hJ, OneSidedReportScale.reportJ]
+    omega
+  exact_mod_cast hn
+
+/-- Common numerical budget assembly from a selected contour point on any split. -/
+theorem smoothed_average_budget_of_selected {ι : Type*} (ids : Finset ι) (α : ι → ℂ) (lead δ : ℂ)
+    (q n₀ y L J Y : ℕ) (hn : 100 ≤ n₀) (hy : y = n₀ ∨ y = 2 * n₀)
+    (hq : 0 < q) (hq₀ : q ≤ n₀)
+    (hL : L = OneSidedReportScale.reportL n₀)
+    (hY : Y = y + OneSidedReportScale.reportH y)
+    {avg : ℝ}
+    (hbin : ∀ j ≤ J, ∀ a : ℝ, |a + 1/2| ≤ (j : ℝ) + 1/2 →
+      ∀ picked : Finset ι, picked ⊆ ids →
+        (∀ i ∈ picked, 1/4 ≤ (α i).re ∧ (α i).re ≤ 2 ∧ a ≤ (α i).im ∧ (α i).im ≤ a + 1) →
+        (picked.card : ℝ) ≤ 14 * Real.log (1600 * (q : ℝ) * (j + 8)^2))
+    (hcont : ∀ c ∈ Icc (1/4 : ℝ) (3/8),
+      (∀ t : ℝ, (OneSidedSplitPolynomial.splitPolynomial ids α lead).eval ⟨c, t⟩ ≠ 0) →
+      Continuous fun t : ℝ => OneSidedLocalMajorant.phi ids α lead δ ⟨c, t⟩)
+    (hselected :
+      let H := OneSidedReportScale.reportH y
+      let N := OneSidedLeftMesh.meshDivisions ids.card J Y
+      let M := OneSidedHorizontalMesh.horizontalDivisions ids.card
+      let K := smoothingKernel y Y H
+      ∃ a ≤ N, ∃ b ≤ M,
+        let c := OneSidedLeftMesh.abscissa N a
+        let T := OneSidedHorizontalMesh.height J M b
+        c ∈ Icc (1/4 : ℝ) (3/8) ∧ T ∈ Icc (J : ℝ) ((J : ℝ) + 1) ∧
+        (∀ i ∈ ids, c ≤ (α i).re → (α i).re ≤ 2 → |(α i).im| ≤ T →
+          (α i).re < ComplexQuarticBoxCover.left L) ∧
+        (∀ t : ℝ, (OneSidedSplitPolynomial.splitPolynomial ids α lead).eval ⟨c, t⟩ ≠ 0) ∧
+        (∀ i ∈ ids, safetyRadius ids.card < |T - (α i).im| ∧
+          safetyRadius ids.card < |-T - (α i).im|) ∧
+        (∑ v ∈ bins J, weight H v.1 *
+          (∫ t in bottom v..(bottom v + 1), ‖OneSidedLocalMajorant.phi ids α lead δ ⟨c, t⟩‖)) ≤
+          2800 * (∑ v ∈ bins J, weight H v.1 * Real.log (1600 * (q : ℝ) * (v.1 + 8)^2)) ∧
+        avg ≤ (∑ i ∈ crossed ids α c 2 (-T) T, ‖K (α i)‖) +
+          (‖∫ t in -T..T, OneSidedLocalMajorant.phi ids α lead δ ⟨c, t⟩ * K ⟨c, t⟩‖ + 2) /
+            (2 * Real.pi)) :
+    avg ≤ (5740 + 323) * Real.sqrt y * (L : ℝ)^2 + 2 := by
+  let H := OneSidedReportScale.reportH y
+  let K := smoothingKernel y Y H
+  let d := fun j : ℕ => Real.log (1600 * (q : ℝ) * (j + 8)^2)
+  let B := ∑ v ∈ bins J, weight H v.1 * d v.1
+  let M := OneSidedHorizontalMesh.horizontalDivisions ids.card
+  let N := OneSidedLeftMesh.meshDivisions ids.card J Y
+  obtain ⟨hy100, hH10, hL8, hHsquared, hsmall, hdyadic, hd, hlogH, hlogY⟩ :=
+    OneSidedReportScale.report_scale_guards n₀ q y hn hq hq₀ hy
+  rw [← hL] at hL8 hdyadic hd hlogH hlogY
+  have hL₀ : 0 < L := by omega
+  have hH₀ : (0 : ℝ) < H := by exact_mod_cast (show 0 < H by omega)
+  have hyR : (100 : ℝ) ≤ y := by exact_mod_cast hy100
+  have hHR : (y : ℝ) ≤ (H : ℝ) * H := by
+    rw [← pow_two]
+    exact_mod_cast hHsquared
+  have hL8' : (8 : ℝ) ≤ L := by exact_mod_cast hL8
+  have hY' : (Y : ℝ) = (y : ℝ) + H := by exact_mod_cast hY
+  obtain ⟨a, ha, b, hb, hc', hT, hcut, hleft, hclear, hleft_cost, haverage⟩ := hselected
+  let c := OneSidedLeftMesh.abscissa N a
+  let T := OneSidedHorizontalMesh.height J M b
+  have hT₀ : 0 ≤ T := (Nat.cast_nonneg J).trans hT.1
+  have hB₀ : 0 ≤ B := by
+    apply Finset.sum_nonneg
+    intro v _
+    apply mul_nonneg (weight_nonneg _ _)
+    apply Real.log_nonneg
+    have hq₁ : (1 : ℝ) ≤ q := by exact_mod_cast hq
+    have hj₁ : (8 : ℝ) ≤ (v.1 : ℝ) + 8 := by linarith [Nat.cast_nonneg (α := ℝ) v.1]
+    have hs := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 8) hj₁ 2
+    have hh := mul_le_mul hq₁ hs (by norm_num : (0 : ℝ) ≤ 8^2) (by positivity : (0 : ℝ) ≤ q)
+    nlinarith only [hh]
+  have hBmax : B ≤ 2 * (41/4) * (L : ℝ)^2 := by
+    have hsum := OneSidedWeightBudget.weighted_signed_bins_le H J q (L : ℝ) hq hH10 hL8' hd hlogH
+    change B ≤ _ at hsum
+    nlinarith only [hsum]
+  have hres : (∑ i ∈ crossed ids α c 2 (-T) T, ‖K (α i)‖) ≤ ((9/8) * Real.sqrt y) * 14 * B := by
+    have hh := crossed_sum_norm_le_of_bin_count ids α q J H L hbin
+      hyR hH₀ hsmall hHR hL₀ hdyadic hc' hT.2 hclear hcut
+    simpa only [K, B, d, hY'] using hh
+  let f := fun t : ℝ => OneSidedLocalMajorant.phi ids α lead δ ⟨c, t⟩
+  have hf : Continuous f := hcont c hc' hleft
+  have hleft0 :
+      ‖∫ t in -T..T, f t * K ⟨c, t⟩‖ ≤ (y : ℝ)^(3/8 : ℝ) *
+        (∑ v ∈ bins J, weight H v.1 * (∫ t in bottom v..(bottom v + 1), ‖f t‖)) := by
+    simpa only [K, hY'] using
+      OneSidedLeftKernelBudget.weighted_left_integral_le f hf H J hyR hH₀ hsmall hHR hc' hT₀ hT.2
+  have hleft_final :
+      ‖∫ t in -T..T, f t * K ⟨c, t⟩‖ ≤ (y : ℝ)^(3/8 : ℝ) * (2800 * B) :=
+    hleft0.trans (mul_le_mul_of_nonneg_left hleft_cost (by positivity))
+  exact haverage.trans (OneSidedReportScale.assemble_numerical_budget hyR hB₀ hBmax hleft_final hres)
+
+/-- Nonprincipal unsmoothing closure from a selected contour point on any split. -/
+theorem nonprincipal_primePower_bound_of_selected {q : ℕ} (χ : DirichletCharacter ℂ q)
+    {ι : Type*} (ids : Finset ι) (α : ι → ℂ) (lead : ℂ) (n₀ y L J Y : ℕ)
+    (hn : 100 ≤ n₀) (hy : y = n₀ ∨ y = 2 * n₀)
+    (hq : 0 < q) (hq₀ : q ≤ n₀)
+    (hL : L = OneSidedReportScale.reportL n₀)
+    (hY : Y = y + OneSidedReportScale.reportH y)
+    (hbin : ∀ j ≤ J, ∀ a : ℝ, |a + 1/2| ≤ (j : ℝ) + 1/2 →
+      ∀ picked : Finset ι, picked ⊆ ids →
+        (∀ i ∈ picked, 1/4 ≤ (α i).re ∧ (α i).re ≤ 2 ∧ a ≤ (α i).im ∧ (α i).im ≤ a + 1) →
+        (picked.card : ℝ) ≤ 14 * Real.log (1600 * (q : ℝ) * (j + 8)^2))
+    (hselected :
+      let H := OneSidedReportScale.reportH y
+      let N := OneSidedLeftMesh.meshDivisions ids.card J Y
+      let M := OneSidedHorizontalMesh.horizontalDivisions ids.card
+      let K := smoothingKernel y Y H
+      ∃ a ≤ N, ∃ b ≤ M,
+        let c := OneSidedLeftMesh.abscissa N a
+        let T := OneSidedHorizontalMesh.height J M b
+        c ∈ Icc (1/4 : ℝ) (3/8) ∧ T ∈ Icc (J : ℝ) ((J : ℝ) + 1) ∧
+        (∀ i ∈ ids, c ≤ (α i).re → (α i).re ≤ 2 → |(α i).im| ≤ T →
+          (α i).re < ComplexQuarticBoxCover.left L) ∧
+        (∀ t : ℝ, (OneSidedSplitPolynomial.splitPolynomial ids α lead).eval ⟨c, t⟩ ≠ 0) ∧
+        (∀ i ∈ ids, safetyRadius ids.card < |T - (α i).im| ∧
+          safetyRadius ids.card < |-T - (α i).im|) ∧
+        (∑ v ∈ bins J, weight H v.1 *
+          (∫ t in bottom v..(bottom v + 1), ‖OneSidedLocalMajorant.phi ids α lead 0 ⟨c, t⟩‖)) ≤
+          2800 * (∑ v ∈ bins J, weight H v.1 * Real.log (1600 * (q : ℝ) * (v.1 + 8)^2)) ∧
+        ‖(∫ v : ℝ in (y : ℝ)..(Y : ℝ), OneSidedPrimeAverage.finitePrimePowerStep χ Y v) / (H : ℂ)‖ ≤
+          (∑ i ∈ crossed ids α c 2 (-T) T, ‖K (α i)‖) +
+            (‖∫ t in -T..T, OneSidedLocalMajorant.phi ids α lead 0 ⟨c, t⟩ * K ⟨c, t⟩‖ + 2) /
+              (2 * Real.pi)) :
+    ‖∑ r ∈ Finset.range (y + 1), χ r * (ArithmeticFunction.vonMangoldt r : ℝ)‖ ≤
+      6500 * Real.sqrt y * (L : ℝ)^2 := by
+  let H := OneSidedReportScale.reportH y
+  obtain ⟨hy100, hH10, hL8, _, hsmall, _, _, _, hlogY⟩ :=
+    OneSidedReportScale.report_scale_guards n₀ q y hn hq hq₀ hy
+  rw [← hL] at hL8 hlogY
+  have hAvg := smoothed_average_budget_of_selected ids α lead 0 q n₀ y L J Y hn hy hq hq₀ hL hY hbin
+    (fun c _ hleft => OneSidedLeftKernelBudget.continuous_phi_left ids α lead c hleft) hselected
+  rw [hY] at hAvg
+  simpa only using OneSidedUnsmoothing.unsmoothing_6500 χ y H L hy100 (by omega) hL8 hsmall hlogY hAvg
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorResidueBound

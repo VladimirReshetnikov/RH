@@ -2,8 +2,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.PrincipalSelecte
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightGridFormula
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorDiskError
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorResidueBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScale
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedWeightBudget
 
 /-!
 # The centered one-sided estimate for the actual principal split
@@ -18,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalOneSidedPrimeBound
 
 open_ipra
-open Set DirichletCharacter
+open Set
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
@@ -34,17 +32,16 @@ open OneSidedPrimeAverage (finitePrimePowerStep)
 open ComplexQuarticBoxCover (left)
 open QuarticTaylorContour (bins weight bottom)
 open QuarticTaylorResidueBins (bin_count_of_disk_inputs)
-open QuarticTaylorResidueBound (crossed_sum_norm_le_of_bin_count)
+open QuarticTaylorResidueBound (report_height_guard smoothed_average_budget_of_selected)
 open OneSidedLeftMesh (meshDivisions abscissa safetyRadius)
 open OneSidedHorizontalMesh (horizontalDivisions height)
 open OneSidedHorizontalError (smoothingKernel)
 open OneSidedLocalMajorant (phi)
 open OneSidedSplitPolynomial (splitPolynomial)
 open OneSidedRectangleResidues (crossed)
-open OneSidedLeftKernelBudget (continuous_phi_left weighted_left_integral_le)
+open OneSidedLeftKernelBudget (continuous_phi_left)
 open OneSidedRightEdgeError (rightErrorStage)
-open OneSidedWeightBudget (weighted_signed_bins_le)
-open OneSidedReportScale (reportL reportH reportJ report_scale_guards assemble_numerical_budget)
+open OneSidedReportScale (reportL reportH reportJ report_scale_guards)
 open scoped Interval BigOperators
 
 variable {n : ℕ}
@@ -143,77 +140,21 @@ theorem report_primePower_bound
   let ids := Finset.range (termValue (length R) e)
   let α := fun i => readGaussian (entry R (num i)) e
   let lead := readGaussian (leading q J k) e
-  let K := smoothingKernel y (termValue Y e) H
-  let jMax := termValue J e
-  let d := fun j : ℕ => Real.log (1600*(modulus : ℝ)*(j+8)^2)
-  let B := ∑ v ∈ bins jMax, weight H v.1*d v.1
-  let M := horizontalDivisions ids.card
-  let N := meshDivisions ids.card jMax (termValue Y e)
-  obtain ⟨hy100,hH10,hL8,hHsquared,hsmall,hdyadic,hd,hlogH,hlogY⟩ :=
+  obtain ⟨hy100,hH10,hL8,_,hsmall,_,_,_,hlogY⟩ :=
     report_scale_guards n₀ modulus y hn hq hq₀ hy
-  rw [← hL] at hL8 hdyadic hd hlogH hlogY
+  rw [← hL] at hL8 hlogY
   have hL₀ : 0 < termValue L e := by omega
   have hJ₁ : 1 ≤ termValue J e := by rw [hJ]; unfold reportJ; omega
   have hRT : termValue J e+1 ≤ termValue rightHeight e := by rw [hR]; omega
   have hH₁ : 1 ≤ H := by omega
-  have hH₀ : (0 : ℝ) < H := by exact_mod_cast (show 0 < H by omega)
-  have hyR : (100 : ℝ) ≤ y := by exact_mod_cast hy100
-  have hHR : (y : ℝ) ≤ (H : ℝ)*H := by
-    rw [← pow_two]
-    exact_mod_cast hHsquared
-  have hL8' : (8 : ℝ) ≤ termValue L e := by exact_mod_cast hL8
-  have hY' : (termValue Y e : ℝ) = (y : ℝ)+H := by exact_mod_cast hY
-  have hheight : 10^6*((modulus : ℝ)+20)^2*((termValue Y e : ℝ)+1)^3 ≤ (jMax : ℝ) := by
-    have hn : 10^6*(modulus+20)^2*(termValue Y e+1)^3 ≤ jMax := by
-      dsimp only [jMax]
-      rw [hY,hJ,reportJ]
-      dsimp only [modulus]
-      omega
-    exact_mod_cast hn
-  obtain ⟨a,ha,b,hb,hc',hT,hcut,hleft,hclear,hleft_cost,haverage⟩ :=
-    report_centered_average q J L rightHeight D Y e y H hq (by omega) hH₁ hY
-      hL₀ hD hJ₁ hRT hR.le hheight hc
-  let c := abscissa N a
-  let T := height jMax M b
-  have hT₀ : 0 ≤ T := (Nat.cast_nonneg jMax).trans hT.1
+  have hheight := report_height_guard hY hJ
+  have hselected := report_centered_average q J L rightHeight D Y e y H hq (by omega) hH₁ hY
+    hL₀ hD hJ₁ hRT hR.le hheight hc
   have hk : 3 ≤ termValue k e := precision_ge_three q J D s e
-  have hB₀ : 0 ≤ B := by
-    apply Finset.sum_nonneg
-    intro v _
-    apply mul_nonneg
-    · unfold weight
-      split
-      · norm_num
-      · split <;> positivity
-    · apply Real.log_nonneg
-      have hq₁ : (1 : ℝ) ≤ modulus := by exact_mod_cast hq
-      have hj₁ : (8 : ℝ) ≤ (v.1 : ℝ)+8 := by linarith [Nat.cast_nonneg (α := ℝ) v.1]
-      have hs := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 8) hj₁ 2
-      have hh := mul_le_mul hq₁ hs (by norm_num : (0 : ℝ) ≤ 8^2) (by positivity : (0 : ℝ) ≤ modulus)
-      nlinarith only [hh]
-  have hBmax : B ≤ 2*(41/4)*(termValue L e : ℝ)^2 := by
-    have hsum := weighted_signed_bins_le H jMax modulus (termValue L e : ℝ) hq hH10 hL8' hd hlogH
-    change B ≤ _ at hsum
-    nlinarith only [hsum]
-  have hres :
-      (∑ i ∈ crossed ids α c 2 (-T) T, ‖K (α i)‖) ≤
-        ((9/8)*Real.sqrt y)*14*B := by
-    have hh := crossed_sum_norm_le_of_bin_count ids α modulus jMax H (termValue L e)
-      (reported_bin_count q J k e hq hk) hyR hH₀ hsmall hHR hL₀ hdyadic hc' hT.2 hclear hcut
-    simpa only [K,B,d,modulus,hY'] using hh
-  let f := fun t : ℝ => phi ids α lead 1 ⟨c,t⟩
-  have hf : Continuous f := continuous_principal_phi_left ids α lead c (by linarith [hc'.2]) hleft
-  have hleft0 :
-      ‖∫ t in -T..T, f t*K ⟨c,t⟩‖ ≤ (y : ℝ)^(3/8 : ℝ)*
-        (∑ v ∈ bins jMax, weight H v.1*(∫ t in bottom v..(bottom v+1), ‖f t‖)) := by
-    simpa only [K,hY'] using
-      weighted_left_integral_le f hf H jMax hyR hH₀ hsmall hHR hc' hT₀ hT.2
-  have hleft_final :
-      ‖∫ t in -T..T, f t*K ⟨c,t⟩‖ ≤ (y : ℝ)^(3/8 : ℝ)*(2800*B) :=
-    hleft0.trans (mul_le_mul_of_nonneg_left hleft_cost (by positivity))
-  have hnumeric :=
-    assemble_numerical_budget hyR hB₀ hBmax hleft_final hres
-  have hAvg := haverage.trans hnumeric
+  have hAvg := smoothed_average_budget_of_selected ids α lead 1 modulus n₀ y (termValue L e)
+    (termValue J e) (termValue Y e) hn hy hq hq₀ hL hY (reported_bin_count q J k e hq hk)
+    (fun c hc' hleft => continuous_principal_phi_left ids α lead c (by linarith [hc'.2]) hleft)
+    hselected
   rw [hY] at hAvg
   exact principal_unsmoothing_6500 (1 : DirichletCharacter ℂ (termValue q e)) y H (termValue L e)
     hy100 (by omega) hL8 hsmall hlogY hAvg
