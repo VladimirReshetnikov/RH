@@ -49,29 +49,15 @@ theorem monic_rectangular_prefix_det_scale_at (p D S A E m r H N l : PTm k)
     exact rectangular_coefficient_prefix_zero P C A p E m r
   have res := monic_prefix_det_scale_of_step p D S (residueIdentity P m) E m H N l seq hpc hD found hl hzero
     (fun hpc' hD' found' hq' fit hl' hP' hC' => by
-      let P' := rawPacketFromTensor (pw (Syn.shift p) (succ (Syn.shift H))) (Syn.shift D)
-        (monicProductWord (pw (Syn.shift p) (succ (Syn.shift H))) (Syn.shift D)
-          (prescribedMonicWord (Syn.shift p) (succ (Syn.shift H)) (Syn.shift D))) (Syn.shift S)
-      let C' := monicProductWord (pw (Syn.shift p) (succ (Syn.shift H))) (Syn.shift D)
-        (prescribedMonicWord (Syn.shift p) (succ (Syn.shift H)) (Syn.shift D))
-      have jLt : _ ⊢[PRAAx] lt (var 0) (Syn.shift r) := lt_of_lt_of_le Prf.hyp0 (Order.shift_le hN).wk
       have live := monic_rectangular_prefix_pivot_live (Syn.shift p) (Syn.shift D) (Syn.shift S)
         (Syn.shift A) (Syn.shift E) (Syn.shift m) (Syn.shift r) (Syn.shift H) (var 0)
-        hpc' hD' found' (Order.shift_one_le hm).wk jLt
-      let K := rectangularCoefficientPrefix P' C' (Syn.shift A) (Syn.shift p) (Syn.shift E)
-        (Syn.shift m) (Syn.shift r) (var 0)
-      let X := residueMatrixProductRect P' C' K (Syn.shift A) (Syn.shift m) (Syn.shift r)
-      have nextK := rectangular_coefficient_prefix_succ (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-        P' C' (Syn.shift A) (Syn.shift p) (Syn.shift E) (Syn.shift m) (Syn.shift r) (var 0)
-      have scale := monic_carry_coefficient_mul_det_at (pw (Syn.shift p) (succ (Syn.shift H)))
-        (Syn.shift D) (prescribedMonicWord (Syn.shift p) (succ (Syn.shift H)) (Syn.shift D))
-        (Syn.shift S) (unitVector P') X K (pw (Syn.shift p) (entry (Syn.shift E) (var 0)))
-        (Syn.shift m) (var 0) (Syn.shift l) hq' hD' fit live hl'
+        hpc' hD' found' (Order.shift_one_le hm).wk (lt_of_lt_of_le Prf.hyp0 (Order.shift_le hN).wk)
       simp only [seq, subst_rectangularCoefficientPrefix, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      simpa only [P, C, q, P', C', hP', hC', determinantDigit, K] using
-        (determinant_digit_congr P' C' (Syn.shift m) (Syn.shift l) nextK).eqTrans scale)
-  simp only [seq, subst_rectangularCoefficientPrefix, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at res
-  exact res
+      simp only [P, C, q, hP', hC']
+      refine (determinant_digit_congr _ _ _ _ (rectangular_coefficient_prefix_succ _ _ _ _ _ _ _ _)).eqTrans ?_
+      dsimp only [determinantDigit, HeckeColengthRectangularPrefix.rectangularCoefficientStep]
+      exact monic_carry_coefficient_mul_det_at _ _ _ _ _ _ _ _ _ _ _ hq' hD' fit live hl')
+  simpa only [seq, subst_rectangularCoefficientPrefix, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using res
 
 /-- In the original local residue basis, the determinant of the
 computed square carrying certificate is the scheduled scalar. -/

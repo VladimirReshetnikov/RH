@@ -29,20 +29,11 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 private def prefixData (P C A p E m : PTm k) : PTm k := pairVector 5 ![P,C,A,p,E,m]
 ipra_subst prefixData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 6) : PTm k := pairVectorField 5 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 6) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 5 x i
-
-private theorem field_at (P C A p E m : PTm k) (i : Fin 6) :
-    Γ ⊢[PRAAx] field (prefixData P C A p E m) i ≐ ![P,C,A,p,E,m] i :=
-  pairVectorField_eq 5 ![P,C,A,p,E,m] (.eqRefl _) i
-
-private def prefixBase : PTm 1 := field (var 0) 2
+private def prefixBase : PTm 1 := pairVectorField 5 (var 0) 2
 private def prefixStep : PTm 3 :=
   let x := var 2
-  scaledCarryTable (field x 0) (field x 1) (var 1)
-    (pw (field x 3) (entry (field x 4) (var 0))) (field x 5) (var 0)
+  scaledCarryTable (pairVectorField 5 x 0) (pairVectorField 5 x 1) (var 1)
+    (pw (pairVectorField 5 x 3) (entry (pairVectorField 5 x 4) (var 0))) (pairVectorField 5 x 5) (var 0)
 
 /-- Carry the first `N` source coordinates using the diagonal exponent
 word `E`. -/
@@ -54,22 +45,18 @@ ipra_subst carryColumnPrefix [subst_ap2, subst_prefixData]
 theorem carry_column_prefix_zero (P C A p E m : PTm k) :
     Γ ⊢[PRAAx] carryColumnPrefix P C A p E m zero ≐ A := by
   refine (rec2_zero prefixBase prefixStep (prefixData P C A p E m)).eqTrans ?_
-  simp only [prefixBase, subst_field, Syn.subst_var, Matrix.cons_val_zero]
-  exact field_at P C A p E m 2
+  simp only [prefixBase, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero]
+  exact pairVectorField_eq 5 ![P,C,A,p,E,m] (.eqRefl _) 2
 
 theorem carry_column_prefix_succ (P C A p E m N : PTm k) :
     Γ ⊢[PRAAx] carryColumnPrefix P C A p E m (succ N) ≐ scaledCarryTable P C
       (carryColumnPrefix P C A p E m N) (pw p (entry E N)) m N := by
   refine (rec2_succ prefixBase prefixStep N (prefixData P C A p E m)).eqTrans ?_
-  simp only [prefixStep, subst_scaledCarryTable, pw, subst_ap2, subst_entry, subst_field, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  let x := prefixData P C A p E m
-  let B := carryColumnPrefix P C A p E m N
-  change Γ ⊢[PRAAx] scaledCarryTable (field x 0) (field x 1) B (pw (field x 3) (entry (field x 4) N)) (field x 5) N ≐
-    scaledCarryTable P C B (pw p (entry E N)) m N
+  have get := pairVectorField_eq (Γ := Γ) 5 ![P,C,A,p,E,m] (.eqRefl _)
+  simp only [prefixData, carryColumnPrefix, prefixStep, subst_scaledCarryTable, pw, subst_ap2, subst_entry,
+    subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
   ipra_congr (scaledCarryTable (var 0) (var 1) (var 2) (pw (var 3) (entry (var 4) (var 6))) (var 5) (var 6) : PTm 7)
-    with [field_at P C A p E m 0, field_at P C A p E m 1, .eqRefl B, field_at P C A p E m 3,
-      field_at P C A p E m 4, field_at P C A p E m 5, .eqRefl N]
+    with [get 0, get 1, .eqRefl _, get 3, get 4, get 5, .eqRefl N]
 
 /-- The next determinant is scaled by the scheduled source power when
 its pivot is live on the actual preceding computed matrix. -/

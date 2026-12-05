@@ -120,51 +120,20 @@ theorem monic_prescribed_column_prefix_restriction (p D S A E m H J N : PTm k)
     (Γ ⊢[PRAAx] divisibleSourceColumn (modulus P) (width P) one (sourceColumn A m zero) m) →
     (Γ ⊢[PRAAx] divisibleSourceColumn (modulus P) (width P) (pw p (entry E J)) (sourceColumn B m J) m) := by
   intro q C P B first
-  let p' := Syn.shift p
-  let D' := Syn.shift D
-  let S' := Syn.shift S
-  let A' := Syn.shift A
-  let E' := Syn.shift E
-  let m' := Syn.shift m
-  let H' := Syn.shift H
-  let J' := Syn.shift J
-  let q' := pw p' (succ H')
-  let C' := monicProductWord q' D' (prescribedMonicWord p' (succ H') D')
-  let P' := rawPacketFromTensor q' D' C' S'
-  let i : PTm (k+1) := var 0
-  let I := keepsColumn P' C' A' p' E' m' J' i
-  let check := keepSyntax P' C' A' p' E' m' J' i
-  have synth : formula check = I := keep_syntax P' C' A' p' E' m' J' i
-  have upto : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
-    refine synth ▸ induction_at check N ?_ ?_
-    · rw [synth]
-      have base : Γ ⊢[PRAAx] keepsColumn P C A p E m J zero :=
-        .impI (.impI (.botE _ (lt_irrefl zero _ (lt_of_le_of_lt (zero_le J) Prf.hyp1))))
-      simpa only [I, q', C', P', p', D', S', A', E', m', H', J', i, subst_keepsColumn,
-        subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2,
-        ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using base
-    · rw [synth]
-      let Δ := I :: Γ.map Fm.shift
-      have hpc' : Δ ⊢[PRAAx] le one (ap1 primeCode p') := by
-        simpa only [Δ, p', Syn.shift, subst_ap1] using (Order.shift_one_le hpc).wk
-      have found' : Δ ⊢[PRAAx] lt (firstMonicIrreducibleWord p' D') (pw p' D') := by
-        simpa only [Δ, p', D', Syn.shift, pw, subst_ap2, subst_firstMonicIrreducibleWord] using (Order.shift_lt found).wk
-      have he' : Δ ⊢[PRAAx] le (entry E' J') (succ H') := by
-        simpa only [Δ, E', J', H', Syn.shift, subst_entry, ConciseIPRA.PTm.subst_succ] using (Order.shift_le he).wk
-      have first' : Δ ⊢[PRAAx] divisibleSourceColumn (modulus P') (width P') one (sourceColumn A' m' zero) m' := by
-        simpa only [Δ, p', D', H', S', A', m', q', C', P', P, C, q, Fm.shift, Syn.shift,
-          subst_divisibleSourceColumn, subst_sourceColumn, subst_rawPacketFromTensor, subst_monicProductWord,
-          subst_prescribedMonicWord, width, modulus, subst_fstT, subst_sndT, pw, subst_ap2, one,
-          ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using first.shift.wk
-      have next := advance_column p' D' S' A' E' m' H' J' i hpc' (Order.shift_one_le hD).wk found' he' first'
-        (Prf.hyp0 : Δ ⊢[PRAAx] I)
-      simpa only [I, q', C', P', p', D', S', A', E', m', H', J', i, subst_keepsColumn,
-        subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2,
-        ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift] using next
   have kept : Γ ⊢[PRAAx] keepsColumn P C A p E m J N := by
-    simpa only [I, q', C', P', p', D', S', A', E', m', H', J', i, subst_keepsColumn,
-      subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2,
-      ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using upto
+    have upto := induction_at (Γ := Γ)
+      (keepSyntax (Syn.shift P) (Syn.shift C) (Syn.shift A) (Syn.shift p) (Syn.shift E)
+        (Syn.shift m) (Syn.shift J) (var 0)) N
+      (by
+        simp only [keep_syntax, subst_keepsColumn, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+        exact .impI (.impI (.botE _ (lt_irrefl zero _ (lt_of_le_of_lt (zero_le J) Prf.hyp1)))))
+      (by
+        have hpc' := hpc.shift; have hD' := hD.shift; have found' := found.shift
+        have he' := he.shift; have first' := first.shift
+        simp only [keep_syntax, subst_keepsColumn, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+        simp [Fm.shift, Syn.shift, P, C, q] at hpc' hD' found' he' first' ⊢
+        exact advance_column _ _ _ _ _ _ _ _ _ hpc'.wk hD'.wk found'.wk he'.wk first'.wk Prf.hyp0)
+    simpa only [keep_syntax, subst_keepsColumn, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using upto
   exact (kept.impE hJ).impE hN
 
 /-- The prescribed earlier restriction on the original packed selected

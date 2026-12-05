@@ -44,46 +44,16 @@ private theorem fixed_carry_product_residues (q D F S A X a n c : PTm k)
     let G := scaleResidueRow P C B (scaledUnit P a) n p
     (Γ ⊢[PRAAx] lt p n) →
     (Γ ⊢[PRAAx] equalResidueMatrices (modulus P) (width P) n (residueMatrixProduct P C M X n) G) := by
-  intro C P p M B G hp
-  refine equal_residue_matrices_intro (modulus P) (width P) n _ _ ?_
-  let Δ := matrixEntryContext (width P) n Γ
-  let q' := shiftThree q
-  let D' := shiftThree D
-  let F' := shiftThree F
-  let S' := shiftThree S
-  let A' := shiftThree A
-  let X' := shiftThree X
-  let a' := shiftThree a
-  let n' := shiftThree n
-  let c' := shiftThree c
-  let C' := monicProductWord q' D' F'
-  let P' := rawPacketFromTensor q' D' C' S'
-  let p' := choosePivot P' C' (sourceColumn A' n' c') n'
-  let M' := carryColumn P' C' A' a' n' c'
-  have hq' : Δ ⊢[PRAAx] le two q' := by
-    simpa only [Δ, q', shiftThree, Fm.shift, Syn.shift, subst_le, two, one, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using matrix_entry_hyp (width P) n hq
-  have hD' : Δ ⊢[PRAAx] le one D' := by
-    simpa only [Δ, D', shiftThree, Fm.shift, Syn.shift, subst_le, one, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using matrix_entry_hyp (width P) n hD
-  have hF' : Δ ⊢[PRAAx] lt F' (pw q' D') := by
-    simpa only [Δ, F', q', D', shiftThree, Fm.shift, Syn.shift, subst_lt, pw, subst_ap2] using matrix_entry_hyp (width P) n hF
-  have hp' : Δ ⊢[PRAAx] lt p' n' := by
-    simpa only [Δ, q', D', F', S', A', n', c', P', C', p', P, C, p, shiftThree, Fm.shift, Syn.shift,
-      subst_lt, subst_rawPacketFromTensor, subst_monicProductWord, subst_choosePivot, subst_sourceColumn] using
-      matrix_entry_hyp (width P) n hp
-  have hi := matrix_entry_row_bound (Γ := Γ) (width P) n
-  have hj := matrix_entry_column_bound (Γ := Γ) (width P) n
-  have hl : Δ ⊢[PRAAx] lt (var 0) (width P') := by
-    simpa only [Δ, q', D', F', S', P', C', P, C, shiftThree, Syn.shift, width, subst_fstT, subst_sndT,
-      subst_rawPacketFromTensor, subst_monicProductWord] using matrix_entry_digit_bound (Γ := Γ) (width P) n
-  have actual := residue_matrix_product_at P' C' M' X' n' (var 2) (var 1) (var 0) hi hj hl
-  have scale := monic_fixed_carry_matrix_action_at q' D' F' S' A' X' a' n' c' (var 2) (var 1) (var 0)
-    hq' hD' hF' hi hj hp' hl
-  simpa only [Δ, q', D', F', S', A', X', a', n', c', P', C', p', M', P, C, p, M, B, G, shiftThree, Syn.shift,
-    modulus, subst_fstT, subst_sndT, subst_rawPacketFromTensor, subst_monicProductWord, subst_choosePivot, subst_sourceColumn,
-    subst_carryColumn, subst_residueMatrixProduct, subst_fixedCarryShearPrefix, subst_scaleResidueRow,
-    scaledUnit, subst_augmentedCell, ConciseIPRA.PTm.subst_zero, rem] using congrAp2 remF (actual.eqTrans scale.eqSymm) (.eqRefl (modulus P'))
+  dsimp only; intro hp
+  have hq' := hq.shift.shift.shift; have hD' := hD.shift.shift.shift
+  have hF' := hF.shift.shift.shift; have hp' := hp.shift.shift.shift
+  refine .allI (.impI (.allI (.impI (.allI (.impI ?_)))))
+  simp [Fm.shift, Syn.shift] at hq' hD' hF' hp' ⊢
+  exact congrAp2 remF
+    ((residue_matrix_product_at _ _ _ _ _ _ _ _ Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0).eqTrans
+      (monic_fixed_carry_matrix_action_at _ _ _ _ _ _ _ _ _ _ _ _
+        hq'.wk.wk.wk hD'.wk.wk.wk hF'.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp1 hp'.wk.wk.wk Prf.hyp0).eqSymm)
+    (.eqRefl _)
 
 /-- Left multiplication by the actual original coefficient matrix scales
 the determinant of an independent target by the prescribed scalar. -/

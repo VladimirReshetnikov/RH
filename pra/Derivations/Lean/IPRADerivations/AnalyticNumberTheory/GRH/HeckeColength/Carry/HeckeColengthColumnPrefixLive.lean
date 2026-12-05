@@ -77,44 +77,24 @@ theorem monic_prescribed_column_prefix_live (p D S A E m H J : PTm k)
     (Γ ⊢[PRAAx] divisibleSourceColumn (modulus P) (width P) one (sourceColumn A m zero) m) →
     (Γ ⊢[PRAAx] lt (choosePivot P C (sourceColumn (carryColumnPrefix P C A p E m J) m J) m) m) := by
   intro q C P first
-  let p' := Syn.shift p
-  let D' := Syn.shift D
-  let S' := Syn.shift S
-  let H' := Syn.shift H
-  let A' := Syn.shift A
-  let E' := Syn.shift E
-  let m' := Syn.shift m
-  let q' := pw p' (succ H')
-  let C' := monicProductWord q' D' (prescribedMonicWord p' (succ H') D')
-  let P' := rawPacketFromTensor q' D' C' S'
-  let j : PTm (k+1) := var 0
-  let I := livePivot P' C' (carryColumnPrefix P' C' A' p' E' m' j) m' j
+  let I := livePivot (Syn.shift P) (Syn.shift C)
+    (carryColumnPrefix (Syn.shift P) (Syn.shift C) (Syn.shift A) (Syn.shift p) (Syn.shift E) (Syn.shift m) (var 0))
+    (Syn.shift m) (var 0)
   have hm : Γ ⊢[PRAAx] le one m := le_trans (Order.succ_le_succ (zero_le J)) hJ
   have upto : Γ ⊢[PRAAx] I.subst (Syn.inst J) := by
     refine qfIndUpTo J trivial ?_ ?_
-    · have hit := monic_prescribed_source_pivot_live p D S A zero m H hpc hD hm found first
-      have base := lt_congr (pivot_congr P C m zero (carry_column_prefix_zero P C A p E m).eqSymm) (.eqRefl m) hit
-      simpa only [I, livePivot, q', P', C', p', D', S', H', A', E', m', j, subst_lt,
-        subst_choosePivot, subst_sourceColumn, subst_carryColumnPrefix, subst_rawPacketFromTensor,
-        subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ,
-        Syn.inst_zero, Syn.subst_inst_shift, Syn.subst_var] using base
+    · simp only [I, subst_livePivot, subst_carryColumnPrefix, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+      exact lt_congr (pivot_congr P C m zero (carry_column_prefix_zero P C A p E m).eqSymm) (.eqRefl m)
+        (monic_prescribed_source_pivot_live p D S A zero m H hpc hD hm found first)
     · refine .impI ?_
-      let Δ := lt j (Syn.shift J) :: I :: Γ.map Fm.shift
-      have live : Δ ⊢[PRAAx] I := Prf.hyp0.wk
-      have here : Δ ⊢[PRAAx] lt j (Syn.shift J) := Prf.hyp0
-      have next : Δ ⊢[PRAAx] lt (succ j) m' := lt_of_le_of_lt here (Order.shift_lt hJ).wk.wk
-      have hpc' : Δ ⊢[PRAAx] le one (ap1 primeCode p') := by
-        simpa only [Δ, p', Syn.shift, subst_ap1] using (Order.shift_one_le hpc).wk.wk
-      have found' : Δ ⊢[PRAAx] lt (firstMonicIrreducibleWord p' D') (pw p' D') := by
-        simpa only [Δ, p', D', Syn.shift, pw, subst_ap2, subst_firstMonicIrreducibleWord] using (Order.shift_lt found).wk.wk
-      have step := advance_live_pivot p' D' S' A' E' m' H' j hpc' (Order.shift_one_le hD).wk.wk found' next live
-      simpa only [I, q', C', P', p', D', S', H', A', E', m', j, subst_livePivot, subst_carryColumnPrefix,
-        subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2,
-        ConciseIPRA.PTm.subst_succ, Syn.repl_zero, subst_repl_shift, Syn.subst_var] using step
-  simpa only [I, q', P', C', p', D', S', H', A', E', m', j, livePivot, subst_lt, subst_choosePivot,
-    subst_sourceColumn, subst_carryColumnPrefix, subst_rawPacketFromTensor, subst_monicProductWord,
-    subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.inst_zero,
-    Syn.subst_inst_shift, Syn.subst_var] using upto
+      have hpc' := hpc.shift; have hD' := hD.shift; have found' := found.shift; have hJ' := hJ.shift
+      simp only [I, subst_livePivot, subst_carryColumnPrefix, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+      simp [Fm.shift, Syn.shift, P, C, q] at hpc' hD' found' hJ' ⊢
+      exact advance_live_pivot _ _ _ _ _ _ _ _ hpc'.wk.wk hD'.wk.wk found'.wk.wk
+        (lt_of_le_of_lt Prf.hyp0 hJ'.wk.wk) Prf.hyp1
+  simp only [I, subst_livePivot, subst_carryColumnPrefix, Syn.subst_var, Syn.inst_zero,
+    Syn.subst_inst_shift] at upto
+  exact upto
 
 /-- The exact original selected minor starts the checked column prefix. -/
 theorem monic_prescribed_selected_column_prefix_live (p D S v W E H J : PTm k)

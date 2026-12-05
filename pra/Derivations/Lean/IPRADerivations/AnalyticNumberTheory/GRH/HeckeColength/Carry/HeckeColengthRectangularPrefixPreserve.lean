@@ -86,80 +86,28 @@ theorem monic_rectangular_prefix_column_advance (p D S A E n r H c j : PTm k)
     let b := pw p (entry E j)
     (Γ ⊢[PRAAx] c ≐ j ⋎ divisibleSourceColumn (modulus P) (width P) b (sourceColumn B n j) n) →
     (Γ ⊢[PRAAx] divisibleSourceColumn (modulus P) (width P) b (sourceColumn L n j) n) := by
-  intro q C P B L b previous
+  dsimp only; intro previous
+  have hpc' := hpc.shift.shift; have hD' := hD.shift.shift; have found' := found.shift.shift
+  have hc' := hc.shift.shift; have hj' := hj.shift.shift; have he' := he.shift.shift
+  have prior := previous.shift.shift
   refine .allI (.impI (.allI (.impI ?_)))
-  let p' := Syn.shift (Syn.shift p)
-  let D' := Syn.shift (Syn.shift D)
-  let S' := Syn.shift (Syn.shift S)
-  let A' := Syn.shift (Syn.shift A)
-  let E' := Syn.shift (Syn.shift E)
-  let n' := Syn.shift (Syn.shift n)
-  let r' := Syn.shift (Syn.shift r)
-  let H' := Syn.shift (Syn.shift H)
-  let c' := Syn.shift (Syn.shift c)
-  let j' := Syn.shift (Syn.shift j)
-  let q' := pw p' (succ H')
-  let C' := monicProductWord q' D' (prescribedMonicWord p' (succ H') D')
-  let P' := rawPacketFromTensor q' D' C' S'
-  let K' := rectangularCoefficientPrefix P' C' A' p' E' n' r' c'
-  let U' := rectangularCoefficientPrefix P' C' A' p' E' n' r' (succ c')
-  let B' := residueMatrixProductRect P' C' K' A' n' r'
-  let L' := residueMatrixProductRect P' C' U' A' n' r'
-  let b' := pw p' (entry E' j')
-  let i : PTm (k+2) := var 1
-  let l : PTm (k+2) := var 0
-  let Δ := lt l (Syn.shift (Syn.shift (width P))) :: (lt (var 0) (Syn.shift n) :: Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i n' := by
-    have raw : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift n)).shift := Prf.hyp0.wk
-    simpa only [i, n', Fm.shift, Syn.shift, subst_lt, Syn.subst_var, Fin.succ_zero_eq_one] using raw
-  have hl : Δ ⊢[PRAAx] lt l (width P') := by
-    simpa only [Δ, l, P', C', q', p', H', D', S', P, C, q, Syn.shift, width, subst_fstT, subst_sndT,
-      subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2,
-      ConciseIPRA.PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift (Syn.shift (width P))))
-  have hpc' : Δ ⊢[PRAAx] le one (ap1 primeCode p') := by
-    simpa only [Δ, p', Syn.shift, subst_ap1, List.map_cons] using (Order.shift_one_le (Order.shift_one_le hpc)).wk.wk
-  have hD' : Δ ⊢[PRAAx] le one D' := (Order.shift_one_le (Order.shift_one_le hD)).wk.wk
-  have found' : Δ ⊢[PRAAx] lt (firstMonicIrreducibleWord p' D') (pw p' D') := by
-    simpa only [Δ, p', D', Syn.shift, pw, subst_ap2, subst_firstMonicIrreducibleWord, List.map_cons] using
-      (Order.shift_lt (Order.shift_lt found)).wk.wk
-  have hc' : Δ ⊢[PRAAx] lt c' r' := (Order.shift_lt (Order.shift_lt hc)).wk.wk
-  have hj' : Δ ⊢[PRAAx] lt j' r' := (Order.shift_lt (Order.shift_lt hj)).wk.wk
-  have he' : Δ ⊢[PRAAx] le (entry E' j') (succ H') := by
-    simpa only [Δ, E', j', H', Syn.shift, subst_entry, ConciseIPRA.PTm.subst_succ, List.map_cons] using
-      (Order.shift_le (Order.shift_le he)).wk.wk
-  have prior : Δ ⊢[PRAAx] c' ≐ j' ⋎
-      divisibleSourceColumn (modulus P') (width P') b' (sourceColumn B' n' j') n' := by
-    simpa only [Δ, q', C', P', p', D', S', A', E', n', r', H', c', j', q, C, P, B', B, K', b', b, Fm.shift, Syn.shift,
-      Fm.subst_or, Fm.subst_eq, subst_divisibleSourceColumn, subst_sourceColumn, subst_rectangularCoefficientPrefix,
-      subst_residueMatrixProductRect, subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord,
-      width, modulus, subst_fstT, subst_sndT, subst_entry, pw, subst_ap2, List.map_cons,
-      ConciseIPRA.PTm.subst_succ] using previous.shift.shift.wk.wk
-  have divisible : Δ ⊢[PRAAx] rem (entry (cell L' i j') l) b' ≐ zero := by
-    refine .orE prior ?_ ?_
-    · let Ξ := (c' ≐ j') :: Δ
-      have same : Ξ ⊢[PRAAx] c' ≐ j' := Prf.hyp0
-      have exponent := entry_congr (.eqRefl E') same
-      have fit : Ξ ⊢[PRAAx] le (entry E' c') (succ H') :=
-        le_congr exponent.eqSymm (.eqRefl (succ H')) he'.wk
-      have activated := (monic_rectangular_prefix_step_at p' D' S' A' E' n' r' H' c' i l hpc'.wk hD'.wk
-        found'.wk hi.wk hc'.wk fit hl.wk).andE₁
-      have changeColumn := entry_congr (entry_congr (entry_congr (.eqRefl L') (.eqRefl i)) same) (.eqRefl l)
-      have shiftDivisor := congrAp2 powF exponent (.eqRefl p')
-      exact (congrAp2 remF changeColumn shiftDivisor).eqSymm.eqTrans activated
-    · exact monic_rectangular_prefix_preserves_at p' D' S' A' E' n' r' H' c' j' i l hpc'.wk hD'.wk
-        found'.wk hi.wk hc'.wk hj'.wk he'.wk hl.wk Prf.hyp0
-  have hp := le_trans le_one_two (prime_of_test hpc').andE₁
-  have pos : Δ ⊢[PRAAx] le one (modulus P') := by
-    have fields := raw_packet_tensor_unit_fields (Γ := Δ) q' D' C' S'
-    exact le_congr (.eqRefl one) fields.andE₁.eqSymm (pw_one_le hp (succ H'))
-  have cellRead := residue_matrix_product_rect_at P' C' U' A' n' r' i j' l hi hj' hl
-  have read := entry_congr (source_column_at L' n' j' i hi) (.eqRefl l)
-  have bound := lt_congr (read.eqTrans cellRead).eqSymm (.eqRefl _) ((div_mod_at (Common.pos_of_one_le pos)).andE₂)
-  have remZero := (congrAp2 remF read (.eqRefl b')).eqTrans divisible
-  simpa only [Δ, q', C', P', p', D', S', A', E', n', r', H', c', j', q, C, P, L', L, U', b', b, i, l, Syn.shift,
-    subst_entry, subst_sourceColumn, subst_rectangularCoefficientPrefix, subst_residueMatrixProductRect,
-    subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord, modulus, width, subst_fstT,
-    subst_sndT, pw, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Fin.succ_zero_eq_one] using
-    Prf.andI bound remZero
+  simp [Fm.shift, Syn.shift] at hpc' hD' found' hc' hj' he' prior ⊢
+  exact .andI
+    (lt_congr ((entry_congr (source_column_at _ _ _ _ Prf.hyp1) (.eqRefl (var 0))).eqTrans
+      (residue_matrix_product_rect_at _ _ _ _ _ _ _ _ _ Prf.hyp1 hj'.wk.wk Prf.hyp0)).eqSymm
+        (.eqRefl _) ((div_mod_at (Common.pos_of_one_le
+          (le_congr (.eqRefl one) (raw_packet_tensor_unit_fields _ _ _ _).andE₁.eqSymm
+            (pw_one_le (le_trans le_one_two (prime_of_test hpc'.wk.wk).andE₁) _)))).andE₂))
+    ((congrAp2 remF (entry_congr (source_column_at _ _ _ _ Prf.hyp1) (.eqRefl (var 0))) (.eqRefl _)).eqTrans
+      (.orE prior.wk.wk
+        ((congrAp2 remF (entry_congr (entry_congr (entry_congr (.eqRefl _) (.eqRefl _)) Prf.hyp0) (.eqRefl _))
+          (congrAp2 powF (entry_congr (.eqRefl _) Prf.hyp0) (.eqRefl _))).eqSymm.eqTrans
+            (monic_rectangular_prefix_step_at _ _ _ _ _ _ _ _ _ _ _
+              hpc'.wk.wk.wk hD'.wk.wk.wk found'.wk.wk.wk Prf.hyp1.wk hc'.wk.wk.wk
+              (le_congr (entry_congr (.eqRefl _) Prf.hyp0).eqSymm (.eqRefl _) he'.wk.wk.wk)
+              Prf.hyp0.wk).andE₁)
+        (monic_rectangular_prefix_preserves_at _ _ _ _ _ _ _ _ _ _ _ _
+          hpc'.wk.wk.wk hD'.wk.wk.wk found'.wk.wk.wk Prf.hyp1.wk hc'.wk.wk.wk hj'.wk.wk.wk he'.wk.wk.wk
+          Prf.hyp0.wk Prf.hyp0)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthRectangularPrefixPreserve
