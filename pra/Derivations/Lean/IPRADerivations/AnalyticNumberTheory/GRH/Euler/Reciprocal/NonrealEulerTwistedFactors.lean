@@ -57,7 +57,7 @@ private theorem combination_congr {x x' y y' z z' : PTm n} (e : Γ ⊢[PRAAx] x 
   qmul_congr (congrAp2 GaussianRationalReciprocal.powerF (.eqRefl _) e)
     (qmul_congr (congrAp2 GaussianRationalReciprocal.powerF (.eqRefl _) f) g)
 
-private theorem factor_cap (K N a b x y s : PTm n)
+theorem factor_cap (K N a b x y s : PTm n)
     (hx : Γ ⊢[PRAAx] bounded x (unit s+one) (unit s)) (hy : Γ ⊢[PRAAx] bounded y two one)
     (hxy : Γ ⊢[PRAAx] distanceBounded y (qmul x x) (squareBudget cyclicProductBudget) (unit s)) :
     let T := rootWeight K a b N
