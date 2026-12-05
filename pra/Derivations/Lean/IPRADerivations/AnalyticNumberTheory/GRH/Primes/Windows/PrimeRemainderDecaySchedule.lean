@@ -88,7 +88,7 @@ theorem negative_fold_at_precision (data : Observation) (smoothing : SmoothingDa
   exact distance_radius_mono _ _ A D (fact N*F) T (Common.one_le_succ _) hT
     (le_congr (by unfold A negativeCost; ipra_ring) (.eqRefl _) pay) radius
 
-private theorem dyadic_homogeneous (S r H : PTm n)
+theorem dyadic_homogeneous (S r H : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le (S*r) H) :
     Γ ⊢[PRAAx] le (unit r*pw S H) (pw (succ S) H) := by
   have Ssucc := Common.pos_of_one_le hS
