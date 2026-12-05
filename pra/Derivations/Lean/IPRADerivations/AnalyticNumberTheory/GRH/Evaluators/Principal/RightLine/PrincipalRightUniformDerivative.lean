@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Horner.GaussianContractiveHornerTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorUniformCoefficientBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightRawDifference
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalHornerDerivativeDilation
@@ -166,5 +167,56 @@ theorem scheduled_adjacent_derivative_error (q J k z w S : PTm n)
   exact bound_congr ((qsub_congr read (model_derivative q J k z).eqSymm).eqTrans
     (multiplication_difference ir v (GaussianRationalHornerDerivative.evaluate E a))).eqSymm
     (by dsimp only [derivativeCap,R,outerNumerator]; ipra_ring) (by ipra_ring) perturb
+
+def normCap (q J : PTm n) := sourceCoefficientCap q J*outerNumerator J
+
+/-- The original pole-corrected Taylor norm has a stage-independent
+upper bound involving only the chart and the modulus. -/
+theorem scheduled_bound (q J k z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hz : Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 8)) (cz : Γ ⊢[PRAAx] canonical z) :
+    Γ ⊢[PRAAx] bounded (evaluate (source q J k) z) (normCap q J) one := by
+  let E := quarterTable q J k
+  let a := ratio (outerNumerator J) (num 8) z
+  have b := GaussianContractiveHornerTail.prefix_bound E a (sourceCoefficientCap q J) (innerNumerator J)
+    (LeanProofs.IPRA.Foundations.SequenceComposition.length E) (source_coefficients_bounded q J k hq)
+    (model_query J z hz) (le_refl _)
+  exact bound_congr (model_value q J k z cz) (.eqRefl _) (.eqRefl _) b
+
+def valueCap (q J : PTm n) := derivativeCap q J*outerNumerator J+derivativeCap q J
+
+/-- The same bound applies to every original principal Taylor stage and
+every displacement of length at most 1/D in the inner chart. -/
+theorem scheduled_distance (q J k z w D : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hz : Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 8))
+    (hw : Γ ⊢[PRAAx] bounded w (innerNumerator J) (num 8))
+    (cz : Γ ⊢[PRAAx] canonical z) (cw : Γ ⊢[PRAAx] canonical w)
+    (hD : Γ ⊢[PRAAx] le one D) (near : Γ ⊢[PRAAx] distanceBounded w z one D) :
+    Γ ⊢[PRAAx] distanceBounded (evaluate (source q J k) w) (evaluate (source q J k) z) (valueCap q J) D := by
+  let E := quarterTable q J k
+  let P := innerNumerator J
+  let R := outerNumerator J
+  let a := ratio R (num 8) z
+  let b := ratio R (num 8) w
+  let H := derivativeCap q J
+  have za := model_query J z hz
+  have wb := model_query J w hw
+  have coeff := source_coefficients_bounded q J k hq
+  have inv := inverse_unit (Γ := Γ) R (num 8) (Common.one_le_succ (num 7)) (eight_le_outer J)
+  have step : Γ ⊢[PRAAx] distanceBounded b a one D :=
+    GaussianRationalRoundedPower.multiply_distance_bound (inverse R (num 8)) w z one D hD inv near
+  have tangent := GaussianRationalContractiveHorner.derivative_bounded E a P (sourceCoefficientCap q J) za coeff
+  have close := divided_derivative_bound E a b P (sourceCoefficientCap q J) one D coeff za wb hD step
+  have err : Γ ⊢[PRAAx] distanceBounded (dividedValue E a b) (GaussianRationalHornerDerivative.evaluate E a)
+      (H*R) one := GaussianRationalDistanceOrder.distance_radius_mono_den (le_refl one) hD
+      (GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (.eqRefl _)
+        (by dsimp only [H,derivativeCap,R,P,outerNumerator]; ipra_ring) (.eqRefl _) close)
+  have slope := GaussianReconstructionRoots.norm_from_distance _ _ (H*R) one H one (le_refl one) (le_refl one) err tangent
+  have cap : Γ ⊢[PRAAx] bounded (dividedValue E a b) (valueCap q J) one :=
+    bound_congr (.eqRefl _) (by change _ ⊢[PRAAx] _ ≐ H*R+H; ipra_ring) (one_mul _) slope
+  have diff : Γ ⊢[PRAAx] distanceBounded (evaluate E b) (evaluate E a) (valueCap q J) D :=
+    bound_congr (value_increment E a b).eqSymm (one_mul _) (Common.mul_one_right _)
+      (bounded_product _ _ _ _ _ _ hD (le_refl one) step cap)
+  exact GaussianRationalDistanceOrder.distance_congr (model_value q J k w cw) (model_value q J k z cz)
+    (.eqRefl _) (.eqRefl _) diff
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightUniformDerivative
