@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportLinearRateFloor
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalPoleOrdinateFloor
 
 set_option autoImplicit false
 set_option maxHeartbeats 500000
@@ -25,6 +26,7 @@ open GaussianRationalMetric (squaredTolerance)
 open PrincipalRightGridFormula (denominatorT firstT samplingPrecisionT)
 open RightGridVertexMargin (activeVertexContext liftGrid)
 open OneSidedReportScaleTerms (reportJT reportLT)
+open PrincipalPoleOrdinateFloor (height)
 open RationalArgmin (rationalLE)
 open CountedDiskDyadicLog (scaled logTwo)
 
@@ -60,6 +62,23 @@ theorem denominator_factor (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : �
       [.eqRefl q,.eqRefl L,.eqRefl H,scale] using [PrincipalRightGridFormula.subst_denominatorT]
   exact replace.eqTrans (mesh_product q L H (rate q J L) (unit (num 550)))
 
+/-- The gap between one and the original Möbius strip fits in any
+horizontal collar whose inverse width is at most the original rate. -/
+theorem right_collar_width (q J L i W : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le one L)
+    (width : Γ ⊢[PRAAx] le W (rate q J L)) :
+    let H := J+num 8
+    let S := denominatorT q L H (resolutionT q L H)
+    (Γ ⊢[PRAAx] le S i) → (Γ ⊢[PRAAx] lt i (S+excess q J L)) →
+    (Γ ⊢[PRAAx] le (W*height i S) S) := by
+  intro H S hi ht
+  have read : Γ ⊢[PRAAx] height i S ≐ monus i S :=
+    (congrAdd (.eqRefl _) hi).eqTrans (add_zero _)
+  have gap : Γ ⊢[PRAAx] le (height i S) (excess q J L) :=
+    le_congr read.eqSymm (.eqRefl _) (Order.monus_le_of_le_add (le_of_lt ht))
+  exact le_congr (.eqRefl _) (denominator_factor q J L hq hL).eqSymm
+    (Common.mul_le_mul width gap)
+
 private theorem right_guard (i S R P : PTm n) (h : Γ ⊢[PRAAx] S ≐ R*P) (hi : Γ ⊢[PRAAx] le (S+P) i) :
     Γ ⊢[PRAAx] le (succ R*S) (R*i) :=
   le_congr (((mul_add R S P).eqTrans (congrAdd (.eqRefl _) h.eqSymm)).eqTrans (succ_mul R S).eqSymm)
@@ -77,6 +96,42 @@ def leftMinimum (q J L : PTm n) : Fm PTm n :=
     lt (var 1) (liftGrid S+liftGrid P) ⟶
       minimumAt (liftGrid q) (liftGrid J) (liftGrid D) (liftGrid S) (liftGrid H) (var 1) (var 0)))
 
+
+/-- The original active vertices strictly left of real part one. -/
+def strictLeftMinimum (q J L : PTm n) : Fm PTm n :=
+  let H := J+num 8
+  let D := resolutionT q L H
+  let S := denominatorT q L H D
+  .all (.all (lt (var 1) (liftGrid (succ (num 4*S))) ⟶
+    lt (var 0) (liftGrid (succ (two*H*S))) ⟶ le (liftGrid (firstT q L H D)) (var 1) ⟶
+    lt (var 1) (liftGrid S) ⟶
+      minimumAt (liftGrid q) (liftGrid J) (liftGrid D) (liftGrid S) (liftGrid H) (var 1) (var 0)))
+
+/-- A proof on the remaining right-hand columns and the strict-left scan
+suffice for the original residual up to the existing Möbius strip. -/
+theorem leftMinimum_of_strict_left (q J L : PTm n)
+    (h : Γ ⊢[PRAAx] strictLeftMinimum q J L)
+    (right :
+      let H := J+num 8
+      let D := resolutionT q L H
+      let S := denominatorT q L H D
+      let up := @liftGrid n
+      let Δ := lt (var 1) (up S+up (excess q J L)) :: activeVertexContext q L H D Γ
+      Δ ⊢[PRAAx] le (up S) (var 1) ⟶
+        minimumAt (up q) (up J) (up D) (up S) (up H) (var 1) (var 0)) :
+    Γ ⊢[PRAAx] leftMinimum q J L := by
+  let H := J+num 8
+  let D := resolutionT q L H
+  let S := denominatorT q L H D
+  let up := @liftGrid n
+  let Δ := lt (var 1) (up S+up (excess q J L)) :: activeVertexContext q L H D Γ
+  refine .allI (.allI (.impI (.impI (.impI (.impI ?_)))))
+  unfold strictLeftMinimum at h
+  have col : Δ ⊢[PRAAx] lt (var 1) (up (succ (num 4*S))) := hyp2.wk
+  have row : Δ ⊢[PRAAx] lt (var 0) (up (succ (two*H*S))) := Prf.hyp1.wk
+  have first : Δ ⊢[PRAAx] le (up (firstT q L H D)) (var 1) := Prf.hyp0.wk
+  have left := ((h.allOpen.allOpen.wk.wk.wk.wk.impE col).impE row).impE first
+  exact (lt_or_le (var 1) (up S)).orE (left.wk.impE Prf.hyp0) (right.wk.impE Prf.hyp0)
 
 theorem gridMinimum_of_left (q J L : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le one L)
