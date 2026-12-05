@@ -154,6 +154,18 @@ private theorem scheduled_coefficient_bounds (q J k : PTm n) :
 def lip (q J K : PTm n) : PTm n :=
   constant (pred (termCountFor q J K)) (anchor J) (magnitude q J)
 
+/-- A physical displacement inside the anchor disk changes the exact
+scheduled principal polynomial by at most its stored Horner constant
+times that displacement. -/
+theorem source_distance (q J K x y a d : PTm n)
+    (hx : Γ ⊢[PRAAx] bounded x (anchor J) one) (hy : Γ ⊢[PRAAx] bounded y (anchor J) one)
+    (hd : Γ ⊢[PRAAx] le one d) (hxy : Γ ⊢[PRAAx] distanceBounded x y a d) :
+    Γ ⊢[PRAAx] distanceBounded (evaluate (source q J K) x) (evaluate (source q J K) y)
+      (lip q J K*a) d := by
+  have hlen : Γ ⊢[PRAAx] length (source q J K) ≐ succ (pred (termCountFor q J K)) :=
+    (scheduled_length q J K).eqTrans (Common.pos_of_one_le (termCountFor_positive q J K))
+  exact evaluation_bound _ x y _ _ _ a d hlen (scheduled_coefficient_bounds q J K) hx hy hd hxy
+
 def mesh (q J K D : PTm n) : PTm n := num 16*(D*succ (lip q J K))
 
 theorem mesh_paid (q J K D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
@@ -188,7 +200,6 @@ theorem stored_lower (q J L S H j z r B : PTm n)
   let u := entry (grid one M) i
   let x := chartPoint c u
   let y := chartPoint c r
-  let N := pred (termCountFor q J K)
   have hD : Γ ⊢[PRAAx] le one D := unit_positive _
   have hm := mesh_paid q J K D hD
   have hM := le_trans (Common.one_le_succ (num 14)) hm.andE₁
@@ -198,10 +209,7 @@ theorem stored_lower (q J L S H j z r B : PTm n)
   have HU := chart_query_anchor J S H j u hS hH hj hit.andE₂.andE₁
   have HY := chart_query_anchor J S H j r hS hH hj Hr
   have hc := chart_close c u r M hM (distance_symmetric _ _ _ _ hM hit.andE₂.andE₂.andE₂)
-  have hlen : Γ ⊢[PRAAx] length C ≐ succ N :=
-    (scheduled_length q J K).eqTrans (Common.pos_of_one_le (termCountFor_positive q J K))
-  have diff := evaluation_bound C x y N (anchor J) (magnitude q J) two M
-    hlen (scheduled_coefficient_bounds q J K) HU HY hM hc
+  have diff := source_distance q J K x y two M HU HY hM hc
   have fit : Γ ⊢[PRAAx] distanceBounded (evaluate C x) (evaluate C y) one D :=
     distance_radius_mono _ _ _ _ _ _ hM hD
       (le_congr (.eqRefl _) (one_mul _).eqSymm hm.andE₂) diff

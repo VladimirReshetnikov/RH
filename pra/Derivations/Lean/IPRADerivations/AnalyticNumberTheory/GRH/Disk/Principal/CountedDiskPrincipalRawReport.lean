@@ -47,9 +47,31 @@ def nodeFloor (q J L S H j u : PTm n) : Fm PTm n :=
   lower (rawSample q J L (realNumerator (anchor J) z) d
     (imaginaryPositive z) (imaginaryNegative z) d) one (floorDenominator q J L)
 
+/-- An object-language predicate on the report parameters, row
+and signed sample. The column enters through its proximity guard. -/
+abbrev NodeTest (n : ℕ) := PTm n → PTm n → PTm n → PTm n → PTm n → PTm n → PTm n → Fm PTm n
+
+/-- A derivation that turns the chosen test at an eligible node
+into the dyadic floor of its scheduled raw observation. -/
+def paysNodeFloor (test : NodeTest n) : Prop :=
+  ∀ {Δ : List (Fm PTm n)} (q J L S H i j u : PTm n),
+    (Δ ⊢[PRAAx] le one q) → (Δ ⊢[PRAAx] le (num 8) L) →
+    (Δ ⊢[PRAAx] le one S) → (Δ ⊢[PRAAx] le H (J+num 8)) →
+    (Δ ⊢[PRAAx] le S (two*i)) → (Δ ⊢[PRAAx] le i (num 4*S)) →
+    (Δ ⊢[PRAAx] le j (two*(H*S))) → (Δ ⊢[PRAAx] bounded u one one) →
+    let M := mesh q J (succ (reportSplitStage q J L)) (clearanceDenominator q J L)
+    let B := unit (separationPrecision L)
+    (Δ ⊢[PRAAx] distanceBounded (vertexQuery S i) u (M+B) (B*M)) →
+    (Δ ⊢[PRAAx] test q J L S H j u) → (Δ ⊢[PRAAx] nodeFloor q J L S H j u)
+
+private theorem raw_payment : paysNodeFloor (@nodeFloor n) := by
+  unfold paysNodeFloor
+  intros
+  assumption
+
 /-- Only points in the original signed list, inside its chart disk and
 near its column, contribute an arithmetic lower-bound obligation. -/
-def vertexFloor (q J L S H i j : PTm n) : Fm PTm n :=
+def vertexTest (test : NodeTest (n+1)) (q J L S H i j : PTm n) : Fm PTm n :=
   let s (v : PTm n) := Syn.shift v
   let K := succ (reportSplitStage q J L)
   let M := mesh q J K (clearanceDenominator q J L)
@@ -58,7 +80,10 @@ def vertexFloor (q J L S H i j : PTm n) : Fm PTm n :=
   let u := entry xs (var 0)
   .all (lt (var 0) (length xs) ⟶ bounded u one one ⟶
     distanceBounded (s (vertexQuery S i)) u (s M+s B) (s B*s M) ⟶
-    nodeFloor (s q) (s J) (s L) (s S) (s H) (s j) u)
+    test (s q) (s J) (s L) (s S) (s H) (s j) u)
+
+def vertexFloor (q J L S H i j : PTm n) : Fm PTm n :=
+  vertexTest nodeFloor q J L S H i j
 
 private theorem shift_query (S i : PTm n) :
     Syn.shift (vertexQuery S i) = vertexQuery (Syn.shift S) (Syn.shift i) := by
@@ -76,11 +101,11 @@ private theorem shift_stage (q J L : PTm n) :
     PrincipalRightGridFormula.samplingPrecisionT,QuarticTaylorBudgets.subst_strictBinaryLength,
     subst_resolutionT,PTm.subst_add,PTm.subst_num,PTm.subst_succ,PTm.subst_zero]
 
-theorem vertex_bit_of_floor (q J L S H i j : PTm n)
+private theorem vertex_bit_of_test (test : NodeTest (n+1)) (pay : paysNodeFloor test) (q J L S H i j : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
     (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
     (hl : Γ ⊢[PRAAx] le S (two*i)) (hr : Γ ⊢[PRAAx] le i (num 4*S))
-    (hj : Γ ⊢[PRAAx] le j (two*(H*S))) (hf : Γ ⊢[PRAAx] vertexFloor q J L S H i j) :
+    (hj : Γ ⊢[PRAAx] le j (two*(H*S))) (hf : Γ ⊢[PRAAx] vertexTest test q J L S H i j) :
     Γ ⊢[PRAAx] reportCertificateBit q J L S H i j ≐ one := by
   let s (v : PTm n) := Syn.shift v
   let K := succ (reportSplitStage q J L)
@@ -95,7 +120,7 @@ theorem vertex_bit_of_floor (q J L S H i j : PTm n)
     bounded u one one :: lt (var 0) (length xs) :: Γ.map Fm.shift
   apply (certificate_bit (source q J K) c z M B D).iffMpr
   refine .allI (.impI (.impI (.impI ?_)))
-  have paid : Δ ⊢[PRAAx] nodeFloor (s q) (s J) (s L) (s S) (s H) (s j) u :=
+  have tested : Δ ⊢[PRAAx] test (s q) (s J) (s L) (s S) (s H) (s j) u :=
     (((hf.allOpen.wk.wk.wk).impE hyp2).impE Prf.hyp1).impE Prf.hyp0
   have height : Δ ⊢[PRAAx] le (s H) (s J+num 8) := by
     simpa only [s,Syn.shift,PTm.subst_add,PTm.subst_num] using (Order.shift_le hH).wk.wk.wk
@@ -126,19 +151,31 @@ theorem vertex_bit_of_floor (q J L S H i j : PTm n)
       PTm.subst_mul,PTm.subst_succ,PTm.subst_zero]
   have near : Δ ⊢[PRAAx] distanceBounded (s z) u (s M+s B) (s B*s M) := Prf.hyp0
   rw [show s z = vertexQuery (s S) (s i) from shift_query S i, ms, bs] at near
+  have qpos : Δ ⊢[PRAAx] le one (s q) := (Order.shift_one_le hq).wk.wk.wk
+  have spos : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk.wk.wk
+  have inside : Δ ⊢[PRAAx] bounded u one one := Prf.hyp1
+  have paid := pay (s q) (s J) (s L) (s S) (s H) (s i) (s j) u
+    qpos ell spos height column right row inside near tested
   have low := eligible_node_lower (s q) (s J) (s L) (s S) (s H) (s i) (s j) u
-    (Order.shift_one_le hq).wk.wk.wk ell (Order.shift_one_le hS).wk.wk.wk height column right row
-    (show Δ ⊢[PRAAx] bounded u one one from Prf.hyp1) near paid
+    qpos ell spos height column right row inside near paid
   change Δ ⊢[PRAAx] lower (evaluate (s (source q J K)) (chartPoint (s c) u)) (num 3) (s D)
   have sourceShift : s (source q J K) = source (s q) (s J) (s K) := by
     simp only [s,Syn.shift,PrincipalTaylorSplit.subst_source]
   rw [sourceShift,ks,cs,ds]
   exact low
 
-/-- The principal raw-floor statement at a report cutoff. Its three
+theorem vertex_bit_of_floor (q J L S H i j : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hl : Γ ⊢[PRAAx] le S (two*i)) (hr : Γ ⊢[PRAAx] le i (num 4*S))
+    (hj : Γ ⊢[PRAAx] le j (two*(H*S))) (hf : Γ ⊢[PRAAx] vertexFloor q J L S H i j) :
+    Γ ⊢[PRAAx] reportCertificateBit q J L S H i j ≐ one :=
+  vertex_bit_of_test nodeFloor raw_payment q J L S H i j hq hL hS hH hl hr hj hf
+
+/-- Scan a node test at a report cutoff. Its three
 indices range over exactly the columns, rows and signed sample list
 read by the original left certificate. -/
-def reportFloor (q N y : PTm n) : Fm PTm n :=
+def reportTest (test : NodeTest (n+3)) (q N y : PTm n) : Fm PTm n :=
   let J := reportJT q y
   let L := reportLT N
   let H := J+num 8
@@ -151,14 +188,16 @@ def reportFloor (q N y : PTm n) : Fm PTm n :=
   let S := denominatorT q' L' H' (resolutionT q' L' H')
   .all (.all (lt (var 1) (liftGrid (succ (num 4*S₀))) ⟶
     lt (var 0) (liftGrid (succ (two*H*S₀))) ⟶ le (liftGrid (firstT q L H D)) (var 1) ⟶
-    lt (var 1) (two*S) ⟶ vertexFloor q' J' L' S H' (var 1) (var 0)))
+    lt (var 1) (two*S) ⟶ vertexTest test q' J' L' S H' (var 1) (var 0)))
 
-/-- The dyadic floor on the actual raw samples suffices for the report
+def reportFloor (q N y : PTm n) : Fm PTm n := reportTest nodeFloor q N y
+
+/-- A test that pays the raw sample floor suffices for the report
 bit at every cutoff of at least 100. All chart and mesh geometry is
 discharged in iPRA. -/
-theorem left_certificate_of_raw_floor (q N y : PTm n)
+theorem left_certificate_of_test (test : NodeTest (n+3)) (pay : paysNodeFloor test) (q N y : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N)
-    (hf : Γ ⊢[PRAAx] reportFloor q N y) :
+    (hf : Γ ⊢[PRAAx] reportTest test q N y) :
     Γ ⊢[PRAAx] leftCertificateBit q N y ≐ one := by
   let J := reportJT q y
   let L := reportLT N
@@ -183,7 +222,7 @@ theorem left_certificate_of_raw_floor (q N y : PTm n)
   have active : Θ ⊢[PRAAx] le (liftGrid (firstT q L H D)) i :=
     (Prf.hyp0 : Δ ⊢[PRAAx] le (liftGrid (firstT q L H D)) i).wk
   have left : Θ ⊢[PRAAx] lt i (two*S) := Prf.hyp0
-  have floors : Θ ⊢[PRAAx] vertexFloor q' J' L' S H' i j :=
+  have floors : Θ ⊢[PRAAx] vertexTest test q' J' L' S H' i j :=
     ((((hf.allOpen.allOpen.wk.wk.wk.wk).impE col).impE row).impE active).impE left
   have qpos : Θ ⊢[PRAAx] le one q' := (Order.shift_one_le (Order.shift_one_le hq)).wk.wk.wk.wk
   have ell : Θ ⊢[PRAAx] le (num 8) L' := by
@@ -208,8 +247,14 @@ theorem left_certificate_of_raw_floor (q N y : PTm n)
     (le_trans (Common.one_le_succ (num 7)) ell) (unit_positive _)
   have hr : Θ ⊢[PRAAx] le i (num 4*S) :=
     le_trans (le_of_lt left) (mul_le_mul_right _ (by ipra_le 2))
-  exact vertex_bit_of_floor q' J' L' S H' i j qpos ell hS (le_refl _)
+  exact vertex_bit_of_test test pay q' J' L' S H' i j qpos ell hS (le_refl _)
     (PrincipalRightGridFormula.denominator_le_of_active _ _ _ _ _ (first ▸ active)) hr jtop floors
+
+theorem left_certificate_of_raw_floor (q N y : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (hf : Γ ⊢[PRAAx] reportFloor q N y) :
+    Γ ⊢[PRAAx] leftCertificateBit q N y ≐ one :=
+  left_certificate_of_test nodeFloor raw_payment q N y hq hN hf
 
 /-- Both principal certificate bits used in the retained Perron report.
 The second cutoff doubles the height input while preserving the base
