@@ -18,7 +18,7 @@ open HeckeColengthResidueDeterminant
   (residueDeterminant residue_determinant_single_at productTerm factorBody factorData)
 open HeckeColengthSelectedDeterminant (residue_word_vector_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
-open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial)
+open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial subst_factorial)
 open HeckeColengthAverageOrbitMinorSearch (orbitMinorSearch orbitMinorRows orbitMinorColumns
   orbitMinorSearchBound orbitMinorCandidateDet)
 open HeckeColengthAverageOrbitRankSearch (orbitRank orbit_rank_of_nonzero_candidate orbit_rank_selected_nonzero)
@@ -34,7 +34,7 @@ open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthAverageSelectedTrace (packOrbitGenerators selectOrbitMinor selectedAverageTraceDenominator selectedAverageTraceNumerator
   selectedAverageTraceQuotient selected_average_trace_quotient_reads)
-open HeckeColengthPackedMinor (residuePacket modulus width unitWord)
+open HeckeColengthPackedMinor (residuePacket subst_residuePacket modulus width unitWord)
 
 set_option autoImplicit false
 set_option maxHeartbeats 430000
@@ -44,11 +44,14 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 /-- Pay the largest possible incidence determinant valuation above the
 requested destination precision. -/
 def orbitTraceWorkingPrecision (K d c : PTm k) : PTm k := c + succ (factorial (pw K d))
+ipra_subst orbitTraceWorkingPrecision [PTm.subst_add, ConciseIPRA.PTm.subst_succ, subst_factorial, pw, subst_ap2]
 
 /-- All monomial orbit data and weights are scalar. Use the rank-one
 basis with unit coordinate one at the single working precision. -/
 def orbitTraceScalarPacket (p K d c : PTm k) : PTm k :=
   residuePacket (pw p (orbitTraceWorkingPrecision K d c)) one zero zero one
+ipra_subst orbitTraceScalarPacket [subst_residuePacket, pw, subst_ap2, subst_orbitTraceWorkingPrecision,
+  ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
 theorem orbit_trace_scalar_packet_fields (p K d c : PTm k) :
     let R := orbitTraceScalarPacket p K d c

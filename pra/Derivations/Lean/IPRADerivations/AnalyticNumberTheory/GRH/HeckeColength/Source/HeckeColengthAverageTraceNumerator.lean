@@ -126,6 +126,25 @@ theorem orbit_trace_numerator_zero_of_action (q T D U A C n l : PTm k)
       (numerator_body_at q' T' D' U' A' C' n' j l').eqTrans zDet
   exact (congrAp2 remF fold (.eqRefl q)).eqTrans (rem_zero q)
 
+/-- Read the coded numerator through any compiled summand body with
+the same live replacement determinants at the working modulus. -/
+theorem orbit_trace_numerator_as_residue_sum (f : PTm 2) (q T D U A C n l x : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (read : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift n) ⟶
+      rem (entry (residueDeterminant (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U)
+        (replaceActionColumn (Syn.shift A) (Syn.shift C) (Syn.shift n) (var 0)) (Syn.shift n)) (Syn.shift l))
+        (Syn.shift q) ≐ rem (inst2 f (var 0) (Syn.shift x)) (Syn.shift q))) :
+    Γ ⊢[PRAAx] orbitTraceNumerator q T D U A C n l ≐ rem (ap2 (sumF f) n x) q := by
+  refine rem_sum_congr numeratorBody f (numeratorData q T D U A C n l) x n
+    (Common.pos_of_one_le hq) (.allI (.impI ?_))
+  let j : PTm (k+1) := var 0
+  let Δ := lt j (Syn.shift n) :: Γ.map Fm.shift
+  have live : Δ ⊢[PRAAx] lt j (Syn.shift n) := Prf.hyp0
+  have term := numerator_body_at (Γ := Δ) (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U)
+    (Syn.shift A) (Syn.shift C) (Syn.shift n) j (Syn.shift l)
+  have result := (congrAp2 remF term (.eqRefl (Syn.shift q))).eqTrans (read.allOpen.wk.impE live)
+  simpa only [Δ, j, Syn.shift, subst_numeratorData] using result
+
 /-- The literal compiled fold reads the same Cramer determinant sum in
 standard arithmetic. Every summand retains the common residue basis. -/
 theorem orbit_trace_numerator_reads (q T D U A C n l : PTm k) (e : Fin k → ℕ)

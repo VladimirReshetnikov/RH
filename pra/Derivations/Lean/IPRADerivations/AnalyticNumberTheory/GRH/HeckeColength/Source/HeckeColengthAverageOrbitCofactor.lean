@@ -474,23 +474,23 @@ theorem orbit_border_cramer_coefficient_at (R U G K d n w i j v : PTm k)
     ConciseIPRA.PTm.subst_succ] using
     (congrAp2 remF (entry_congr read (.eqRefl (var 0))) (.eqRefl q'))
 
-private def orbitCramerWeightedTerm (R U G K d n w i j v : PTm k) : PTm k :=
+def orbitCramerWeightedTerm (R U G K d n w i j v : PTm k) : PTm k :=
   entry (cell G i (entry (orbitMinorColumns K d n w) v)) zero *
     orbitCramerCoefficient R U G K d n w j v
 
 ipra_subst orbitCramerWeightedTerm [PTm.subst_mul, subst_entry, subst_cell, subst_orbitMinorColumns,
   subst_orbitCramerCoefficient, ConciseIPRA.PTm.subst_zero]
 
-private def orbitCramerWeightedData (R U G K d n w i j : PTm k) : PTm k := pairVector 8 ![R,U,G,K,d,n,w,i,j]
+def orbitCramerWeightedData (R U G K d n w i j : PTm k) : PTm k := pairVector 8 ![R,U,G,K,d,n,w,i,j]
 ipra_subst orbitCramerWeightedData [pairVector, subst_pairT]
 
-private def orbitCramerWeightedBody : PTm 2 :=
+def orbitCramerWeightedBody : PTm 2 :=
   let x := var 1
   orbitCramerWeightedTerm (pairVectorField 8 x 0) (pairVectorField 8 x 1) (pairVectorField 8 x 2)
     (pairVectorField 8 x 3) (pairVectorField 8 x 4) (pairVectorField 8 x 5) (pairVectorField 8 x 6)
     (pairVectorField 8 x 7) (pairVectorField 8 x 8) (var 0)
 
-private theorem orbit_cramer_weighted_body_at (R U G K d n w i j v : PTm k) :
+theorem orbit_cramer_weighted_body_at (R U G K d n w i j v : PTm k) :
     Γ ⊢[PRAAx] inst2 orbitCramerWeightedBody v (orbitCramerWeightedData R U G K d n w i j) ≐
       orbitCramerWeightedTerm R U G K d n w i j v := by
   simp only [orbitCramerWeightedBody, inst2, subst_orbitCramerWeightedTerm, subst_pairVectorField,
@@ -515,6 +515,7 @@ private theorem orbit_cramer_weighted_body_at (R U G K d n w i j v : PTm k) :
 coefficients of a source column. The coefficients are common to every row. -/
 def orbitCramerWeightedSum (R U G K d n w i j : PTm k) : PTm k :=
   ap2 (sumF orbitCramerWeightedBody) n (orbitCramerWeightedData R U G K d n w i j)
+ipra_subst orbitCramerWeightedSum [subst_ap2, subst_orbitCramerWeightedData]
 
 /-- Reorder the exact weighted sum to use the original generator entries
 and the row-independent coefficient terms. -/
