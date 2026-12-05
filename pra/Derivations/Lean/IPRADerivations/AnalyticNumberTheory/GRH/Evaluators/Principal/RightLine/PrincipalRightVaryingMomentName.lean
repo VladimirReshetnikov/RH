@@ -12,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightVaryingMomentNa
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_right)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack subst_pack)
 open GaussianRationalMetric (distanceBounded)
@@ -25,7 +26,8 @@ open GaussianRootAdequacySchedule (binary_power_budget)
 open GaussianRationalPowerDifference (budget)
 open GaussianDyadicRowTail (cutoff subst_cutoff)
 open RetainedVaryingEulerLogTail (rate mass subst_rate subst_mass)
-open PrincipalRightVaryingLogTail (weighted_tail)
+open GaussianRationalHorner (positive_product)
+open PrincipalRightVaryingLogTail (weighted_tail_at_gap)
 open PrincipalRightVaryingMomentRetiming (eulerPrefix subst_eulerPrefix rowBudget subst_rowBudget prefix_later)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -106,6 +108,36 @@ private theorem join_half {x y z : PTm n} (r : PTm n)
   exact distance_radius_mono _ _ _ _ _ _ (unit_positive _) (unit_positive _)
     (le_of_eq_add (d := zero) (price.eqSymm.eqTrans (add_zero _).eqSymm)) h
 
+private def gapSample (r q a b d u v den k : PTm n) : PTm n :=
+  let c := momentClock r d k
+  eulerPrefix q c c c a b u v den (momentCutoff r d k) k
+
+private theorem point_strict_from_gap {a b d : PTm n} (hb : Γ ⊢[PRAAx] le one b)
+    (hGap : Γ ⊢[PRAAx] le (succ d*b) (a*d)) : Γ ⊢[PRAAx] lt b a := by
+  have strict : Γ ⊢[PRAAx] lt (b*d) (succ d*b) :=
+    lt_congr (mul_comm d b) (.eqRefl _) (Order.mul_lt_mul_right hb (le_refl (succ d)))
+  exact Order.lt_of_mul_lt_mul_right (lt_of_lt_of_le strict hGap)
+
+private theorem prefix_against_gap_sample (r q l K p a b d u v den M k : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d)
+    (hGap : Γ ⊢[PRAAx] le (succ d*b) (a*d)) (hden : Γ ⊢[PRAAx] le one den)
+    (hM : Γ ⊢[PRAAx] le (momentCutoff r d k) M)
+    (hl : Γ ⊢[PRAAx] le (momentClock r d k) l)
+    (hK : Γ ⊢[PRAAx] le (momentClock r d k) K)
+    (hp : Γ ⊢[PRAAx] le (momentClock r d k) p) :
+    Γ ⊢[PRAAx] distanceBounded (eulerPrefix q l K p a b u v den M k) (gapSample r q a b d u v den k)
+      one (unit (succ r)) := by
+  let X := momentCutoff r d k
+  let c := momentClock r d k
+  let B := logBound r d k
+  have tail := weighted_tail_at_gap true q l K p a b d u v den k k zero M (tailIndex r d k) hb hd hGap hden
+    (le_refl k) (zero_le _) hM
+  have logCap : Γ ⊢[PRAAx] le X (unit B) := le_refl _
+  have retimed := prefix_later q c l c K c p a b u v den X B k c logCap hb (le_of_lt (point_strict_from_gap hb hGap)) hden
+    (.andI (.andI (le_refl _) hl) (.andI (.andI (le_refl _) hK) (.andI (le_refl _) hp)))
+  exact join_half (succ r) (paid (tailCost d k) (succ (succ r)) tail)
+    (paid (X*rowBudget B k) (succ (succ r)) retimed)
+
 /-- An arbitrary later original finite prefix compares to the computed
 moment sample without comparing the terminal clocks or cutoffs. -/
 theorem prefix_against_sample (r q l K p a b u v den M k : PTm n)
@@ -115,17 +147,8 @@ theorem prefix_against_sample (r q l K p a b u v den M k : PTm n)
     (hK : Γ ⊢[PRAAx] le (momentClock r b k) K)
     (hp : Γ ⊢[PRAAx] le (momentClock r b k) p) :
     Γ ⊢[PRAAx] distanceBounded (eulerPrefix q l K p a b u v den M k) (sample r q a b u v den k)
-      one (unit (succ r)) := by
-  let X := momentCutoff r b k
-  let c := momentClock r b k
-  let B := logBound r b k
-  have tail := weighted_tail true q l K p a b u v den k k zero M (tailIndex r b k) hb ha hden
-    (le_refl k) (zero_le _) hM
-  have logCap : Γ ⊢[PRAAx] le X (unit B) := le_refl _
-  have retimed := prefix_later q c l c K c p a b u v den X B k c logCap hb (le_of_lt ha) hden
-    (.andI (.andI (le_refl _) hl) (.andI (.andI (le_refl _) hK) (.andI (le_refl _) hp)))
-  exact join_half (succ r) (paid (tailCost b k) (succ (succ r)) tail)
-    (paid (X*rowBudget B k) (succ (succ r)) retimed)
+      one (unit (succ r)) :=
+  prefix_against_gap_sample r q l K p a b b u v den M k hb hb (mul_le_mul_right b ha) hden hM hl hK hp
 
 theorem later_sample (r s q a b u v den k : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) (hden : Γ ⊢[PRAAx] le one den)
@@ -181,6 +204,45 @@ theorem prefix_against_name (r s q l K p a b u v den M k : PTm n)
   have named := prefix_against_sample r q _ _ _ a b u v den _ k hb ha hden (moment_cutoff_mono r s b k hrs) c c c
   exact distance_congr (.eqRefl _) (sample_at s q a b u v den k).eqSymm (.eqRefl _) (.eqRefl _)
     (join_half r (prefix_against_sample r q l K p a b u v den M k hb ha hden hM hl hK hp)
+      (distance_symmetric _ _ _ _ (unit_positive (succ r)) named))
+
+/-- A sufficient stage of the unchanged principal Euler name for an
+independent observation made at a fixed gap with scale d. -/
+def nameStageAtGap (r d k : PTm n) : PTm n :=
+  maximum (binaryLength (momentCutoff r d k)) (momentClock r d k)
+
+private theorem sample_cutoff_large (s b k : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] le (unit s) (momentCutoff s b k) := by
+  have hrate : Γ ⊢[PRAAx] le one (rate b k) := positive_product _ _ (Common.one_le_succ _) hb
+  have hidx : Γ ⊢[PRAAx] le s (tailIndex s b k) :=
+    le_trans (le_trans (le_succ_self _) (le_succ_self _)) (le_add_right _ _)
+  exact unit_monotone (le_trans hidx (le_congr (Common.mul_one_right _) (.eqRefl _)
+    (mul_le_mul_left (tailIndex s b k) hrate)))
+
+private theorem sample_clock_large (s b k : PTm n) : Γ ⊢[PRAAx] le s (momentClock s b k) :=
+  le_trans (le_trans (le_succ_self _) (le_succ_self _)) (le_add_right _ _)
+
+/-- Compare the unchanged principal Euler name to an independent
+original observation on a fixed gap. The comparison cutoff and floors
+are uniform as the literal rational denominator changes. -/
+theorem prefix_against_name_at_gap (r s q l K p a b d u v den M k : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d)
+    (hGap : Γ ⊢[PRAAx] le (succ d*b) (a*d)) (hden : Γ ⊢[PRAAx] le one den)
+    (hs : Γ ⊢[PRAAx] le (nameStageAtGap r d k) s) (hM : Γ ⊢[PRAAx] le (momentCutoff r d k) M)
+    (hl : Γ ⊢[PRAAx] le (momentClock r d k) l)
+    (hK : Γ ⊢[PRAAx] le (momentClock r d k) K)
+    (hp : Γ ⊢[PRAAx] le (momentClock r d k) p) :
+    Γ ⊢[PRAAx] distanceBounded (eulerPrefix q l K p a b u v den M k) (ap2 nameF s (input q a b u v den k))
+      one (unit r) := by
+  have hSampleCutoff : Γ ⊢[PRAAx] le (momentCutoff r d k) (momentCutoff s b k) :=
+    le_trans (binary_length_correct (momentCutoff r d k)).andE₁
+      (le_trans (unit_monotone (le_trans (maximum_left _ _) hs)) (sample_cutoff_large s b k hb))
+  have hSampleClock : Γ ⊢[PRAAx] le (momentClock r d k) (momentClock s b k) :=
+    le_trans (le_trans (maximum_right _ _) hs) (sample_clock_large s b k)
+  have named := prefix_against_gap_sample r q _ _ _ a b d u v den _ k hb hd hGap hden
+    hSampleCutoff hSampleClock hSampleClock hSampleClock
+  exact distance_congr (.eqRefl _) (sample_at s q a b u v den k).eqSymm (.eqRefl _) (.eqRefl _)
+    (join_half r (prefix_against_gap_sample r q l K p a b d u v den M k hb hd hGap hden hM hl hK hp)
       (distance_symmetric _ _ _ _ (unit_positive (succ r)) named))
 
 /-- The generated original Euler observations form a Gaussian name at
