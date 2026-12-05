@@ -71,9 +71,9 @@ private theorem vertex_canonical (J S H i j : PTm n) (hS : Γ ⊢[PRAAx] le one 
 
 /-- Moving the real part by 1/E at a fixed signed mesh ordinate costs at
 most the stage-independent principal Taylor Lipschitz numerator. -/
-theorem shifted_value (q J k H S j E : PTm n)
+theorem shifted_value_extended (q J k H S j E : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S) (hE : Γ ⊢[PRAAx] le one E)
-    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 12)) :
     let T := S*E
     Γ ⊢[PRAAx] distanceBounded (principalValue q J k (centeredQuery J (T+S) T (j*E) (T*H) T))
       (principalValue q J k (centeredVertex J S H S j)) (valueCap q J) E := by
@@ -85,9 +85,9 @@ theorem shifted_value (q J k H S j E : PTm n)
   have ord : Γ ⊢[PRAAx] le j (two*(H*S)) := le_congr (.eqRefl _) (by ipra_ring) hj
   have scaled : Γ ⊢[PRAAx] le (j*E) (two*(H*T)) := le_congr (.eqRefl (j*E)) (by dsimp only [T]; ipra_ring)
     (mul_le_mul_right E hj)
-  have inZ := PrincipalTaylorActiveRadius.centered_vertex_three_eighths_gap J S H S j hS
+  have inZ := PrincipalTaylorActiveRadius.centered_vertex_three_eighths_gap_extended J S H S j hS
     (le_of_eq_add (d := S) (by ipra_ring)) (le_of_eq_add (d := num 3*S) (by ipra_ring)) ord hH
-  have inW := PrincipalTaylorActiveRadius.centered_vertex_three_eighths_gap J T H (T+S) (j*E) hT
+  have inW := PrincipalTaylorActiveRadius.centered_vertex_three_eighths_gap_extended J T H (T+S) (j*E) hT
     (by ipra_le sl (zero_le T) + 2*sl (zero_le S)) (by ipra_le sl hST + 2*sl (zero_le T)) scaled hH
   have refined := ChangedLevelGridMesh.centered_vertex_scale (Γ := Γ) J S H S j E hS hE
   have near : Γ ⊢[PRAAx] distanceBounded w z one E := distance_congr (.eqRefl _) refined.eqSymm (.eqRefl _) (.eqRefl _)
@@ -99,6 +99,14 @@ theorem shifted_value (q J k H S j E : PTm n)
     (query_eq_vertex J T H (T+S) (j*E) hT)).eqSymm
     (evaluate_congr (PrincipalTaylorScheduledTable.scheduled_table_at q J k) (.eqRefl z)).eqSymm
     (.eqRefl _) (.eqRefl _) d
+
+theorem shifted_value (q J k H S j E : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S) (hE : Γ ⊢[PRAAx] le one E)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
+    let T := S*E
+    Γ ⊢[PRAAx] distanceBounded (principalValue q J k (centeredQuery J (T+S) T (j*E) (T*H) T))
+      (principalValue q J k (centeredVertex J S H S j)) (valueCap q J) E :=
+  shifted_value_extended q J k H S j E hq hS hE hj (le_trans hH (le_of_eq_add (d := num 4) (by ipra_ring)))
 
 /-- The inverse-height bound R may be chosen once for a whole ordinate
 band. Both the resulting margin and its Taylor stage floor are independent

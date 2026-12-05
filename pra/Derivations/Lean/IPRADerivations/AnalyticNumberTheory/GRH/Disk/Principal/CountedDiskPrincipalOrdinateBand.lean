@@ -49,8 +49,8 @@ private theorem four_le_eight (J : PTm n) : Γ ⊢[PRAAx] le (num 4) (num 8*anch
 
 /-- At abscissa one the actual chart norm leaves a half-unit gap.
 This pays the radius needed by the uniform Lipschitz bound. -/
-theorem center_radius (J S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
-    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
+theorem center_radius_extended (J S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 12)) :
     Γ ⊢[PRAAx] bounded (centeredVertex J S H S j) (monus (num 8*anchor J) (num 4)) (num 8) := by
   let A := anchor J
   let X := monus A one
@@ -62,7 +62,7 @@ theorem center_radius (J S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
   have eb := natEq (eq_add_of_le (four_le_eight (Γ := Γ) J))
   have ea := natEq (anchor_eq_square (Γ := Γ) J)
   have hV : Γ ⊢[PRAAx] le one V := le_trans (Common.one_le_succ _) (le_add_left (num 12) J)
-  have hh : Γ ⊢[PRAAx] le H V := le_trans hH (le_of_eq_add (d := num 4) (by dsimp only [V]; ipra_ring))
+  have hh : Γ ⊢[PRAAx] le H V := hH
   have sq := Common.mul_le_mul hh hh
   have vp := positive_product V V hV hV
   have grow : Γ ⊢[PRAAx] le (H*H) X := by
@@ -103,6 +103,11 @@ theorem center_radius (J S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     try ipra_simps
     ring
 
+theorem center_radius (J S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
+    Γ ⊢[PRAAx] bounded (centeredVertex J S H S j) (monus (num 8*anchor J) (num 4)) (num 8) :=
+  center_radius_extended J S H j hS hj (le_trans hH (le_of_eq_add (d := num 4) (by ipra_ring)))
+
 private theorem width_eight (q J H R : PTm n) : Γ ⊢[PRAAx] le (num 8) (width q J H R) := by
   let E := denominator q J H R
   have hE : Γ ⊢[PRAAx] le one E := Common.one_le_succ _
@@ -111,9 +116,9 @@ private theorem width_eight (q J H R : PTm n) : Γ ⊢[PRAAx] le (num 8) (width 
 
 /-- The exact prescribed polynomial has a three-over-E lower bound at
 any canonical point in the effective neighborhood of the ordinate center. -/
-theorem stored_lower (q J L S H j R z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+theorem stored_lower_extended (q J L S H j R z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
     (hS : Γ ⊢[PRAAx] le one S) (hR : Γ ⊢[PRAAx] le one R)
-    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 12))
     (hn : Γ ⊢[PRAAx] le S (R*height j (S*H)))
     (pay : Γ ⊢[PRAAx] le (PrincipalPrescribedCofinalComparison.cost q J*denominator q J H R) (unit (prescribedStage q J L)))
     (cz : Γ ⊢[PRAAx] canonical z) (near : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J S H S j) one (width q J H R)) :
@@ -129,7 +134,7 @@ theorem stored_lower (q J L S H j R z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL
   have hd := width_eight (Γ := Γ) q J H R
   have hD := le_trans h8 hd
   have small := distance_radius_mono_den h8 hd near
-  have wr := center_radius J S H j hS hj hH
+  have wr := center_radius_extended J S H j hS hj hH
   have room : Γ ⊢[PRAAx] one+monus (num 8*A) (num 4) ≐ innerNumerator J := by
     have e4 := natEq (eq_add_of_le (four_le_eight (Γ := Γ) J))
     have e3 := natEq (eq_add_of_le (PrincipalTaylorActiveRadius.three_le_eight_anchor (Γ := Γ) J))
@@ -138,7 +143,7 @@ theorem stored_lower (q J L S H j R z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL
     ipra_simps
     linear_combination e3-e4
   have inside := bound_congr (.eqRefl z) room (.eqRefl _) (norm_from_distance_same h8 small wr)
-  have inW := PrincipalTaylorActiveRadius.centered_vertex_three_eighths_gap J S H S j hS
+  have inW := PrincipalTaylorActiveRadius.centered_vertex_three_eighths_gap_extended J S H S j hS
     (le_of_eq_add (d := S) (by ipra_ring)) (le_of_eq_add (d := num 3*S) (by ipra_ring))
     (le_congr (.eqRefl _) (congrMul (.eqRefl two) (mul_comm S H)) hj) hH
   have cw : Γ ⊢[PRAAx] canonical w := canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS)
@@ -146,11 +151,20 @@ theorem stored_lower (q J L S H j R z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL
   have payMove : Γ ⊢[PRAAx] le (V*E) (one*D) := by
     dsimp only [D,width,V,E]
     ipra_le 7*sl (zero_le (valueCap q J*denominator q J H R))+8*sl (zero_le (denominator q J H R))
-  have ref := PrincipalPrescribedOrdinateCenter.center_lower q J L H S j R hq hL hS hR hj hH hn pay
+  have ref := PrincipalPrescribedOrdinateCenter.center_lower_extended q J L H S j R hq hL hS hR hj hH hn pay
   apply lower_after_error _ _ (num 3) one E (le_refl one) hE _ (distance_radius_mono _ _ _ _ one E hD hE payMove move)
   exact lower_congr (source_value q J L w).eqSymm (by ipra_ring) (.eqRefl _) ref
 
-private theorem original_payment (q J L H R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+theorem stored_lower (q J L S H j R z : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hS : Γ ⊢[PRAAx] le one S) (hR : Γ ⊢[PRAAx] le one R)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hn : Γ ⊢[PRAAx] le S (R*height j (S*H)))
+    (pay : Γ ⊢[PRAAx] le (PrincipalPrescribedCofinalComparison.cost q J*denominator q J H R) (unit (prescribedStage q J L)))
+    (cz : Γ ⊢[PRAAx] canonical z) (near : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J S H S j) one (width q J H R)) :
+    Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) z) (num 3) (denominator q J H R) :=
+  stored_lower_extended q J L S H j R z hq hL hS hR hj (le_trans hH (le_of_eq_add (d := num 4) (by ipra_ring))) hn pay cz near
+
+theorem original_payment (q J L H R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (pay : Γ ⊢[PRAAx] le (PrincipalPrescribedCofinalComparison.cost q J*denominator q J H R) (unit (prescribedStage q J L))) :
     Γ ⊢[PRAAx] le (denominator q J H R) (unit (meshExponent q J L+two)) := by
   let m := majorantBits q J

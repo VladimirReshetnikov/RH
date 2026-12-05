@@ -64,21 +64,25 @@ private theorem doubled_height (S H j : PTm n) :
     ipra_simps
     ring)).eqTrans (zabs_scale _ _)
 
-private theorem anchor_height (J H : PTm n) (h : Γ ⊢[PRAAx] le H (J+num 8)) :
+private theorem anchor_height (J H : PTm n) (h : Γ ⊢[PRAAx] le H (J+num 12)) :
     Γ ⊢[PRAAx] le (H+num 4) (anchor J) := by
   let x := J+num 12
   have hx : Γ ⊢[PRAAx] le one x := le_trans (Common.one_le_succ _) (le_add_left (num 12) J)
-  have hh : Γ ⊢[PRAAx] le (H+num 4) x := by dsimp [x]; ipra_le sl h
   have sq := le_congr (one_mul x) (.eqRefl _) (mul_le_mul_right x hx)
-  have scaled := mul_le_mul_right (x*x) (Common.one_le_succ (Γ := Γ) (num 1023))
-  exact le_trans hh (le_trans sq (le_congr (one_mul _) (QuarticTaylorBudgets.anchor_eq_square J).eqSymm scaled))
+  have twice : Γ ⊢[PRAAx] le (H+num 4) (two*x) := by
+    dsimp only [x]
+    ipra_le sl h + sl (zero_le J) + 8
+  have grow : Γ ⊢[PRAAx] le (two*(x*x)) (num 1024*(x*x)) :=
+    mul_le_mul_right (x*x) (le_of_eq_add (d := num 1022) (by ipra_ring))
+  exact le_trans twice (le_trans (mul_le_mul_left two sq)
+    (le_congr (.eqRefl _) (QuarticTaylorBudgets.anchor_eq_square J).eqSymm grow))
 
 /-- A single integer payment puts the nonzero-ordinate principal floor
 at the exact stored Taylor degree from the original counted report. -/
-theorem center_lower (q J L H S j R : PTm n)
+theorem center_lower_extended (q J L H S j R : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
     (hS : Γ ⊢[PRAAx] le one S) (hR : Γ ⊢[PRAAx] le one R)
-    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 12))
     (hn : Γ ⊢[PRAAx] le S (R*height j (S*H)))
     (pay : Γ ⊢[PRAAx] le (PrincipalPrescribedCofinalComparison.cost q J * denominator q J H R)
       (unit (prescribedStage q J L))) :
@@ -126,7 +130,7 @@ theorem center_lower (q J L H S j R : PTm n)
   have phaseA := bounded_radius_mono_one (le_trans (le_add_right H _) hh) phase
   have coordA := bounded_radius_mono_one (le_congr (add_comm H (num 4)) (.eqRefl A) hh) coord
   have quarter := bound_congr (query_eq_vertex J T H a u hT).eqSymm (PrincipalTaylorActiveAgreement.quarter_numerator J) (.eqRefl _)
-    (PrincipalTaylorActiveRadius.centered_vertex_quarter_gap J T H a u hT half right
+    (PrincipalTaylorActiveRadius.centered_vertex_quarter_gap_extended J T H a u hT half right
       (le_congr (.eqRefl _) (congrMul (.eqRefl two) (mul_comm T H)) ord) hH)
   have xs : Γ ⊢[PRAAx] le Y X := le_trans (binary_length_correct Y).andE₁ (le_trans
     (unit_monotone (by change _ ⊢[PRAAx] le steps (two*(t+steps)); ipra_le 2*sl (zero_le t)+sl (zero_le steps)))
@@ -156,9 +160,20 @@ theorem center_lower (q J L H S j R : PTm n)
     (distance_symmetric U P two (unit s) (unit_positive s) edge)
   have smallTaylor := distance_radius_mono _ _ _ _ one E (unit_positive k) hE
     (le_congr (.eqRefl _) (one_mul _).eqSymm pay) cmp
-  have shift := PrincipalNonzeroOrdinateCenter.shifted_value q J k H S j E hq hS hE hj hH
+  have shift := PrincipalNonzeroOrdinateCenter.shifted_value_extended q J k H S j E hq hS hE hj hH
   have near := distance_triangle_same P U _ one (one+valueCap q J) E hE smallEdge
     (distance_triangle_same U (principalValue q J k z) _ one (valueCap q J) E hE smallTaylor shift)
   exact lower_after_error _ _ (num 4) (one+(one+valueCap q J)) E (le_add_right _ _) hE high near
+
+theorem center_lower (q J L H S j R : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hS : Γ ⊢[PRAAx] le one S) (hR : Γ ⊢[PRAAx] le one R)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hn : Γ ⊢[PRAAx] le S (R*height j (S*H)))
+    (pay : Γ ⊢[PRAAx] le (PrincipalPrescribedCofinalComparison.cost q J * denominator q J H R)
+      (unit (prescribedStage q J L))) :
+    Γ ⊢[PRAAx] lower (principalValue q J (prescribedStage q J L) (centeredVertex J S H S j))
+      (num 4) (denominator q J H R) :=
+  center_lower_extended q J L H S j R hq hL hS hR hj (le_trans hH (le_of_eq_add (d := num 4) (by ipra_ring))) hn pay
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalPrescribedOrdinateCenter

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalPhysicalOrdinate
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalOrdinateBand
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalUniformPole
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalCofinalFloor
@@ -487,6 +488,32 @@ theorem two_cutoff_certificates_outside_ordinate_band (q N : PTm n)
   .andI (CountedDiskPrincipalRawReport.left_certificate_of_test remainingNodeOutsideOrdinateBand ordinate_band_payment
     q N N hq hN tested.andE₁)
     (CountedDiskPrincipalRawReport.left_certificate_of_test remainingNodeOutsideOrdinateBand ordinate_band_payment
+      q N (two*N) hq hN tested.andE₂)
+
+/-- Only nodes outside the paid vertical strip through real part one
+need the earlier principal report test. -/
+def remainingNodeOutsidePhysicalStrip (q J L S H j u : PTm n) : Fm PTm n :=
+  CountedDiskPrincipalPhysicalOrdinate.outsideStrip q J L S H j u ⟶ remainingNodeOutsideOrdinateBand q J L S H j u
+
+private theorem physical_strip_payment : CountedDiskPrincipalRawReport.paysNodeFloor (@remainingNodeOutsidePhysicalStrip n) := by
+  unfold CountedDiskPrincipalRawReport.paysNodeFloor
+  intro Δ q J L S H i j u hq hL hS hH hl hr hj hu M B near test
+  refine (CountedDiskPrincipalPhysicalOrdinate.floor_or_outside q J L S H i j u hq hL hS hH hl hr hj hu near).orE Prf.hyp0 ?_
+  exact ordinate_band_payment q J L S H i j u hq.wk hL.wk hS.wk hH.wk hl.wk hr.wk hj.wk hu.wk near.wk
+    (test.wk.impE Prf.hyp0)
+
+def remainingReportOutsidePhysicalStrip (q N y : PTm n) : Fm PTm n :=
+  CountedDiskPrincipalRawReport.reportTest remainingNodeOutsidePhysicalStrip q N y
+
+/-- The remaining physical-strip tests at N and 2N give both
+original principal certificate bits, including the full signed sweep. -/
+theorem two_cutoff_certificates_outside_physical_strip (q N : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (tested : Γ ⊢[PRAAx] remainingReportOutsidePhysicalStrip q N N ⋏ remainingReportOutsidePhysicalStrip q N (two*N)) :
+    Γ ⊢[PRAAx] (leftCertificateBit q N N ≐ one) ⋏ (leftCertificateBit q N (two*N) ≐ one) :=
+  .andI (CountedDiskPrincipalRawReport.left_certificate_of_test remainingNodeOutsidePhysicalStrip physical_strip_payment
+    q N N hq hN tested.andE₁)
+    (CountedDiskPrincipalRawReport.left_certificate_of_test remainingNodeOutsidePhysicalStrip physical_strip_payment
       q N (two*N) hq hN tested.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalRealBand
