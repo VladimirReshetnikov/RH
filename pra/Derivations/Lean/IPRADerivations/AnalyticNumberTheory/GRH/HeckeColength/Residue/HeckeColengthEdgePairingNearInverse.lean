@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMatrixAssociative
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMatrixRelation
+import IPRADerivations.Core.BinderTactics
 
 /-! Contract the original edge pairing and its near inverse through
 their common edge coordinates, in the monic residue basis. -/
@@ -70,54 +71,15 @@ theorem monic_edge_pairing_near_inverse_at (q D F S Q R L K middle ambient n i j
   have pos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have inner : Γ ⊢[PRAAx] equalResidueMatricesDims u d ambient n
       (mul L Inv ambient ambient n) (mul middle B ambient ambient n) := by
-    refine equal_residue_matrices_dims_intro u d ambient n _ _ ?_
-    let Δ := matrixEntryDimsContext d ambient n Γ
-    let q' := shiftThree q
-    let D' := shiftThree D
-    let F' := shiftThree F
-    let S' := shiftThree S
-    let L' := shiftThree L
-    let K' := shiftThree K
-    let R' := shiftThree R
-    let m' := shiftThree ambient
-    let n' := shiftThree n
-    let middle' := shiftThree middle
-    let C' := monicProductWord q' D' F'
-    let P' := rawPacketFromTensor q' D' C' S'
-    let u' := modulus P'
-    let d' := width P'
-    let mul' := residueMatrixProductDims P' C'
-    let B' := transpose R' n' m'
-    have hq' : Δ ⊢[PRAAx] le two q' := by
-      simpa only [q', shiftThree, Syn.shift, Fm.shift, subst_le, two, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] using matrix_entry_dims_hyp d ambient n hq
-    have hD' : Δ ⊢[PRAAx] le one D' := by
-      simpa only [D', shiftThree, Syn.shift, Fm.shift, subst_le, one, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] using matrix_entry_dims_hyp d ambient n hD
-    have hF' : Δ ⊢[PRAAx] lt F' (pw q' D') := by
-      simpa only [q', D', F', shiftThree, Syn.shift, Fm.shift, subst_lt, pw, subst_ap2] using
-        matrix_entry_dims_hyp d ambient n hF
-    have hi' : Δ ⊢[PRAAx] lt (var 2) m' := matrix_entry_dims_row_bound d ambient n
-    have hj' : Δ ⊢[PRAAx] lt (var 1) n' := matrix_entry_dims_column_bound d ambient n
-    have hl' : Δ ⊢[PRAAx] lt (var 0) d' := by
-      simpa only [d, P, C, d', P', C', q', D', F', S', shiftThree, Syn.shift, width, subst_fstT, subst_sndT,
-        subst_rawPacketFromTensor, subst_monicProductWord] using matrix_entry_dims_digit_bound d ambient n (Γ := Γ)
-    have cancel' : Δ ⊢[PRAAx] equalResidueMatricesDims u' d' m' m'
-        (mul' L' K' m' m' m') middle' := by
-      simpa only [u, d, P, C, u', d', P', C', q', D', F', S', m', L', K', middle', mul, mul',
-        shiftThree, Syn.shift, Fm.shift, subst_equalResidueMatricesDims, subst_residueMatrixProductDims,
-        modulus, width, subst_fstT, subst_sndT, subst_rawPacketFromTensor, subst_monicProductWord] using
-          matrix_entry_dims_hyp d ambient n cancel
-    have assoc := monic_residue_matrix_product_dims_assoc_at q' D' F' S' L' K' B' m' m' m' n'
-      (var 2) (var 1) (var 0) hq' hD' hF' hi' hj' hl'
-    have pos' := raw_packet_modulus_positive q' D' C' S' (le_trans le_one_two hq')
-    have replace := residue_matrix_product_dims_congr_at P' C' (mul' L' K' m' m' m') B'
-      middle' B' m' m' n' (var 2) (var 1) (var 0) pos' hi' hj' hl' cancel'
-      (equal_residue_matrices_dims_refl u' d' m' n' B')
-    have finish := congrAp2 remF (assoc.eqSymm.eqTrans replace) (.eqRefl u')
-    simpa only [u, d, P, C, Inv, B, mul, u', d', P', C', q', D', F', S', L', K', R', middle', m', n', B', mul',
-      shiftThree, Syn.shift, subst_residueMatrixProductDims, subst_transpose, modulus, subst_fstT, subst_sndT,
-      subst_rawPacketFromTensor, subst_monicProductWord] using finish
+    ipra_enter [hi', hj', hl'] with [hq, hD, hF, cancel]
+      using [C, P, A, B, mul, Add, Inv, d, u, modulus, width, two, one, pw]
+    exact congrAp2 remF
+      ((monic_residue_matrix_product_dims_assoc_at _ _ _ _ _ _ _ _ _ _ _ _ _ _
+        hq hD hF hi' hj' hl').eqSymm.eqTrans
+        (residue_matrix_product_dims_congr_at _ _ _ _ _ _ _ _ _ _ _ _
+          (raw_packet_modulus_positive _ _ _ _ (le_trans le_one_two hq)) hi' hj' hl' cancel
+          (equal_residue_matrices_dims_refl _ _ _ _ _)))
+      (.eqRefl _)
   have assoc := monic_residue_matrix_product_dims_assoc_at q D F S A L Inv n ambient ambient n
     i j l hq hD hF hi hj hl
   have replace := residue_matrix_product_dims_congr_at P C A (mul L Inv ambient ambient n)
@@ -143,41 +105,12 @@ theorem monic_transposed_incidence_product_at (q D F S Q R ambient n i j l : PTm
   refine (residue_matrix_product_dims_at P C A B n ambient n i j l hi hj hl).eqTrans
     (Prf.eqTrans ?_ (residue_matrix_product_dims_at P C R Q n ambient n j i l hj hi hl).eqSymm)
   refine rem_sum_congr dotBody dotBody (dotData P C A B i j l) (dotData P C R Q j i l) ambient
-    (Common.pos_of_one_le pos) (.allI (.impI ?_))
-  let s : PTm (k+1) := var 0
-  let m' := Syn.shift ambient
-  let n' := Syn.shift n
-  let Δ := lt s m' :: Γ.map Fm.shift
-  let q' := Syn.shift q
-  let D' := Syn.shift D
-  let F' := Syn.shift F
-  let S' := Syn.shift S
-  let Q' := Syn.shift Q
-  let R' := Syn.shift R
-  let i' := Syn.shift i
-  let j' := Syn.shift j
-  let l' := Syn.shift l
-  let C' := monicProductWord q' D' F'
-  let P' := rawPacketFromTensor q' D' C' S'
-  let A' := transpose Q' m' n'
-  let B' := transpose R' n' m'
-  let u' := modulus P'
-  let d' := width P'
-  let T' := productTable P' C'
-  let X := cell Q' s i'
-  let Y := cell R' j' s
-  have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
-  have hD' : Δ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk
-  have a := transpose_at Q' m' n' i' s (Order.shift_lt hi).wk (Γ := Δ) Prf.hyp0
-  have b := transpose_at R' n' m' s j' (Γ := Δ) Prf.hyp0 (Order.shift_lt hj).wk
-  have args : Δ ⊢[PRAAx] productVector u' T' d' (cell A' i' s) (cell B' s j') ≐ productVector u' T' d' X Y := by
-    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl u', .eqRefl T', .eqRefl d', a, b]
-  have comm := monic_raw_product_vector_comm q' D' F' S' X Y hq' hD'
-  have same := (dot_body_at (Γ := Δ) P' C' A' B' i' j' s l').eqTrans
-    ((entry_congr (args.eqTrans comm) (.eqRefl l')).eqTrans (dot_body_at P' C' R' Q' j' i' s l').eqSymm)
-  simpa only [Δ, s, m', n', q', D', F', S', Q', R', i', j', l', C', P', u', A', B', C, P, A, B, Syn.shift,
-    subst_monicProductWord, subst_rawPacketFromTensor, subst_transpose, subst_dotData, modulus, subst_fstT,
-    subst_sndT] using congrAp2 remF same (.eqRefl u')
+    (Common.pos_of_one_le pos) ?_
+  ipra_enter [hs] with [hq, hD, hi, hj] using [C, P, mul, A, B, modulus, width]
+  refine congrAp2 remF ((dot_body_at _ _ _ _ _ _ _ _).eqTrans
+    ((entry_congr (Prf.eqTrans ?_ (monic_raw_product_vector_comm _ _ _ _ _ _ hq hD)) (.eqRefl _)).eqTrans
+      (dot_body_at _ _ _ _ _ _ _ _).eqSymm)) (.eqRefl _)
+  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+    with [.eqRefl _, .eqRefl _, .eqRefl _, transpose_at _ _ _ _ _ hi hs, transpose_at _ _ _ _ _ hs hj]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthEdgePairingNearInverse

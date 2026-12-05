@@ -39,6 +39,12 @@ set_option maxHeartbeats 750000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
+private theorem product_vector_congr_right (r T d x y y' : PTm k)
+    (hy : Γ ⊢[PRAAx] y ≐ y') :
+    Γ ⊢[PRAAx] productVector r T d x y ≐ productVector r T d x y' := by
+  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+    with [.eqRefl r, .eqRefl T, .eqRefl d, .eqRefl x, hy]
+
 private theorem edge_product_column_sum_at (q D F S U V A B H E W i j β l : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hD : Γ ⊢[PRAAx] le one D)
     (hi : Γ ⊢[PRAAx] lt (weightOf E W i) H) (hj : Γ ⊢[PRAAx] lt (weightOf E W j) H) :
@@ -63,43 +69,14 @@ private theorem edge_product_column_sum_at (q D F S U V A B H E W i j β l : PTm
     (weightOf E W i) (weightOf E W j) pos hi hj
   refine (entry_congr (turn.eqTrans split) (.eqRefl l)).eqTrans
     (residue_vector_sum_fold_at (leftMultiplySummand dotVectorBody) (colB splitBody) r d H
-      (leftMultiplyData r T d Y dot) y l pos hl (.allI (.impI ?_)))
-  let h : PTm (k+1) := var 0
-  let Δ := lt h (Syn.shift H) :: Γ.map Fm.shift
-  let sh (x : PTm k) := Syn.shift x
-  let C' := monicProductWord (sh q) (sh D) (sh F)
-  let P' := rawPacketFromTensor (sh q) (sh D) C' (sh S)
-  let r' := modulus P'
-  let d' := width P'
-  let T' := productTable P' C'
-  let mul' := productVector r' T' d'
-  let e' := edgeOf (sh E) (sh W) (sh i)
-  let wi := weightOf (sh E) (sh W) (sh i)
-  let wj := weightOf (sh E) (sh W) (sh j)
-  let U' := entry (sh U) e'
-  let V' := entry (sh V) e'
-  let Z := mul' (cell U' wi h) (cell V' h wj)
-  let Y' := mul' (cell (sh A) (rem (sh i) (sh W)) (sh β)) (cell (sh B) (sh β) (rem (sh j) (sh W)))
-  let dot' := dotData P' C' U' V' wi wj zero
-  have hq' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
-  have hD' : Δ ⊢[PRAAx] le one (sh D) := (Order.shift_one_le hD).wk
-  have summand := left_multiply_summand_at (Γ := Δ) dotVectorBody r' T' d' Y' dot' h
-  have read := dot_vector_body_at (Γ := Δ) P' C' U' V' wi wj h zero
-  have rep : Δ ⊢[PRAAx] mul' Y' (inst2 dotVectorBody h dot') ≐ mul' Y' Z := by
-    unfold mul'
-    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl r', .eqRefl T', .eqRefl d', .eqRefl Y', read]
-  have comm := monic_raw_product_vector_comm (sh q) (sh D) (sh F) (sh S) Y' Z hq' hD'
-  let data' := splitData P' C' (sh U) (sh V) (sh A) (sh B) (sh E) (sh W) (sh i) (sh j) (sh l)
-  have col : Δ ⊢[PRAAx] inst2 (colB splitBody) h (pairT (sh β) data') ≐ entry (mul' Z Y') (sh l) := by
-    rw [inst2_colB]
-    exact (congrInst3 splitBody (.eqRefl h) (fst_pair _ _) (snd_pair _ _)).eqTrans
-      (split_body_at P' C' (sh U) (sh V) (sh A) (sh B) (sh E) (sh W) (sh i) (sh j) h (sh β) (sh l))
-  simpa only [Δ, h, sh, y, data, C, P, r, d, T, mul, e, Y, dot, data', dot', Y', U', V', wi, wj, e',
-    P', C', r', d', T', mul', Syn.shift, subst_monicProductWord, subst_rawPacketFromTensor, subst_entry,
-    subst_cell, subst_productVector, subst_productTable, subst_edgeOf, subst_weightOf, subst_dotData,
-    subst_splitData, subst_leftMultiplyData, subst_pairT, width, modulus, rem, subst_ap2, subst_fstT, subst_sndT,
-    ConciseIPRA.PTm.subst_zero] using col.eqTrans (entry_congr (summand.eqTrans (rep.eqTrans comm)).eqSymm (.eqRefl (sh l)))
+      (leftMultiplyData r T d Y dot) y l pos hl ?_)
+  ipra_enter [_hh] with [hq, hD] using [y, data, C, P, r, d, T, mul, e, Y, dot, modulus, width]
+  refine Prf.eqTrans ?_ (entry_congr ((left_multiply_summand_at dotVectorBody _ _ _ _ _ (var 0)).eqTrans
+    ((product_vector_congr_right _ _ _ _ _ _ (dot_vector_body_at _ _ _ _ _ _ (var 0) zero)).eqTrans
+      (monic_raw_product_vector_comm _ _ _ _ _ _ hq hD))).eqSymm (.eqRefl _))
+  rw [inst2_colB]
+  exact (congrInst3 splitBody (.eqRefl (var 0)) (fst_pair _ _) (snd_pair _ _)).eqTrans
+    (split_body_at _ _ _ _ _ _ _ _ _ _ (var 0) _ _)
 
 private def reducedBody (f : PTm 2) : PTm 2 :=
   rem (inst2 f (var 0) (sndT (var 1))) (fstT (var 1))
@@ -114,13 +91,10 @@ private theorem reduced_body_at (f : PTm 2) (i q x : PTm k) :
 private theorem sum_reduced_body (f : PTm 2) (q W x : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] rem (ap2 (sumF (reducedBody f)) W (pairT q x)) q ≐ rem (ap2 (sumF f) W x) q := by
-  refine rem_sum_congr (reducedBody f) f (pairT q x) x W (Common.pos_of_one_le hq) (.allI (.impI ?_))
-  let sh (t : PTm k) := Syn.shift t
-  let s : PTm (k+1) := var 0
-  let Δ := lt s (sh W) :: Γ.map Fm.shift
-  have pos := Common.pos_of_one_le ((Order.shift_one_le hq).wk : Δ ⊢[PRAAx] le one (sh q))
-  simpa only [Δ, s, sh, Syn.shift, subst_pairT] using
-    (congrAp2 remF (reduced_body_at (Γ := Δ) f s (sh q) (sh x)) (.eqRefl (sh q))).eqTrans (rem_rem' _ pos)
+  refine rem_sum_congr (reducedBody f) f (pairT q x) x W (Common.pos_of_one_le hq) ?_
+  ipra_enter [_hs] with [hq]
+  exact (congrAp2 remF (reduced_body_at f (var 0) _ _) (.eqRefl _)).eqTrans
+    (rem_rem' _ (Common.pos_of_one_le hq))
 
 private theorem edge_product_factor_coordinates (q D F S U V A B H E W i j l : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hD : Γ ⊢[PRAAx] le one D)
@@ -144,52 +118,15 @@ private theorem edge_product_factor_coordinates (q D F S U V A B H E W i j l : P
   have split := matrix_product_cell_mul_left P C A B X W (rem i W) (rem j W) pos ha hb
   refine (entry_congr split (.eqRefl l)).eqTrans
     ((residue_vector_sum_fold_at (leftMultiplySummand dotVectorBody) (reducedBody (pB splitBody)) r d W
-      (leftMultiplyData r T d X dot) (pairT r y) l pos hl (.allI (.impI ?_))).eqTrans
+      (leftMultiplyData r T d X dot) (pairT r y) l pos hl ?_).eqTrans
         (sum_reduced_body (pB splitBody) r W y pos))
-  let b : PTm (k+1) := var 0
-  let Δ := lt b (Syn.shift W) :: Γ.map Fm.shift
-  let sh (x : PTm k) := Syn.shift x
-  let C' := monicProductWord (sh q) (sh D) (sh F)
-  let P' := rawPacketFromTensor (sh q) (sh D) C' (sh S)
-  let r' := modulus P'
-  let d' := width P'
-  let T' := productTable P' C'
-  let mul' := productVector r' T' d'
-  let e' := edgeOf (sh E) (sh W) (sh i)
-  let wi := weightOf (sh E) (sh W) (sh i)
-  let wj := weightOf (sh E) (sh W) (sh j)
-  let X' := cell (residueMatrixProduct P' C' (entry (sh U) e') (entry (sh V) e') (sh H)) wi wj
-  let a := rem (sh i) (sh W)
-  let c := rem (sh j) (sh W)
-  let Y' := mul' (cell (sh A) a b) (cell (sh B) b c)
-  let dot' := dotData P' C' (sh A) (sh B) a c zero
-  let data' := splitData P' C' (sh U) (sh V) (sh A) (sh B) (sh E) (sh W) (sh i) (sh j) (sh l)
-  have hq' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
-  have hD' : Δ ⊢[PRAAx] le one (sh D) := (Order.shift_one_le hD).wk
-  have hi' : Δ ⊢[PRAAx] lt wi (sh H) := by
-    simpa only [wi, sh, Syn.shift, subst_weightOf] using (Order.shift_lt hi).wk
-  have hj' : Δ ⊢[PRAAx] lt wj (sh H) := by
-    simpa only [wj, sh, Syn.shift, subst_weightOf] using (Order.shift_lt hj).wk
-  have hl' : Δ ⊢[PRAAx] lt (sh l) d' := by
-    simpa only [sh, Syn.shift, d, P, C, d', P', C', width, subst_fstT, subst_sndT,
-      subst_rawPacketFromTensor, subst_monicProductWord] using (Order.shift_lt hl).wk
-  have col := edge_product_column_sum_at (sh q) (sh D) (sh F) (sh S) (sh U) (sh V) (sh A) (sh B) (sh H)
-    (sh E) (sh W) (sh i) (sh j) b (sh l) hq' hD' hi' hj' hl'
-  have replace : Δ ⊢[PRAAx] mul' X' Y' ≐ mul' X' (inst2 dotVectorBody b dot') := by
-    unfold mul'
-    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl r', .eqRefl T', .eqRefl d', .eqRefl X',
-        (dot_vector_body_at P' C' (sh A) (sh B) a c b zero).eqSymm]
-  have summand := left_multiply_summand_at (Γ := Δ) dotVectorBody r' T' d' X' dot' b
-  have remRow := (reduced_body_at (Γ := Δ) (pB splitBody) b r' (pairT (sh H) data')).eqTrans
-    (congrAp2 remF (pB_at splitBody b (sh H) data') (.eqRefl r'))
-  have same := remRow.eqTrans (col.eqSymm.eqTrans
-    ((entry_congr replace (.eqRefl (sh l))).eqTrans (entry_congr summand.eqSymm (.eqRefl (sh l)))))
-  simpa only [Δ, b, sh, y, dot, data, P, C, r, d, T, e, X, dot', data', P', C', r', d', T', X',
-    a, c, wi, wj, e', Syn.shift, subst_monicProductWord, subst_rawPacketFromTensor,
-    subst_residueMatrixProduct, subst_edgeOf, subst_weightOf, subst_dotData, subst_splitData, subst_leftMultiplyData,
-    subst_productTable, subst_pairT, subst_entry, subst_cell, modulus, width, rem, subst_ap2, subst_fstT, subst_sndT,
-    ConciseIPRA.PTm.subst_zero] using same
+  ipra_enter [_hb] with [hq, hD, hi, hj, hl] using [y, dot, data, P, C, r, d, T, e, X, modulus, width]
+  exact ((reduced_body_at (pB splitBody) (var 0) _ _).eqTrans
+    (congrAp2 remF (pB_at splitBody (var 0) _ _) (.eqRefl _))).eqTrans
+    ((edge_product_column_sum_at _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) _ hq hD hi hj hl).eqSymm.eqTrans
+      ((entry_congr (product_vector_congr_right _ _ _ _ _ _
+        (dot_vector_body_at _ _ _ _ _ _ (var 0) zero).eqSymm) (.eqRefl _)).eqTrans
+        (entry_congr (left_multiply_summand_at dotVectorBody _ _ _ _ _ (var 0)).eqSymm (.eqRefl _))))
 
 /-- At the same edge, the actual center product equals the product
 of the original edge's Schur-weight contraction and its monomial
@@ -314,37 +251,8 @@ theorem monic_edgewise_mul_residues (q D F S U V A B H E W : PTm k)
     Γ ⊢[PRAAx] equalResidueMatricesDims (modulus P) (width P) n n
       (residueMatrixProduct P C L K n) middle := by
   intro C P n L K middle
-  let d := width P
-  refine equal_residue_matrices_dims_intro (modulus P) d n n _ _ ?_
-  let Δ := matrixEntryDimsContext d n n Γ
-  let sh (x : PTm k) := shiftThree x
-  let C' := monicProductWord (sh q) (sh D) (sh F)
-  let P' := rawPacketFromTensor (sh q) (sh D) C' (sh S)
-  have hq' : Δ ⊢[PRAAx] le two (sh q) := by
-    simpa only [sh, shiftThree, Syn.shift, Fm.shift, subst_le, two, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using matrix_entry_dims_hyp d n n hq
-  have hD' : Δ ⊢[PRAAx] le one (sh D) := by
-    simpa only [sh, shiftThree, Syn.shift, Fm.shift, subst_le, one, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using matrix_entry_dims_hyp d n n hD
-  have hF' : Δ ⊢[PRAAx] lt (sh F) (pw (sh q) (sh D)) := by
-    simpa only [sh, shiftThree, Syn.shift, Fm.shift, subst_lt, pw, subst_ap2] using matrix_entry_dims_hyp d n n hF
-  have hE' : Δ ⊢[PRAAx] le one (sh E) := by
-    simpa only [sh, shiftThree, Syn.shift, Fm.shift, subst_le, one, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using matrix_entry_dims_hyp d n n hE
-  have hW' : Δ ⊢[PRAAx] le one (sh W) := by
-    simpa only [sh, shiftThree, Syn.shift, Fm.shift, subst_le, one, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using matrix_entry_dims_hyp d n n hW
-  have hi : Δ ⊢[PRAAx] lt (var 2) ((sh H*sh E)*sh W) := by
-    simpa only [n, sh, shiftThree, Syn.shift, PTm.subst_mul] using matrix_entry_dims_row_bound d n n (Γ := Γ)
-  have hj : Δ ⊢[PRAAx] lt (var 1) ((sh H*sh E)*sh W) := by
-    simpa only [n, sh, shiftThree, Syn.shift, PTm.subst_mul] using matrix_entry_dims_column_bound d n n (Γ := Γ)
-  have hl : Δ ⊢[PRAAx] lt (var 0) (width P') := by
-    simpa only [d, P, C, P', C', sh, shiftThree, Syn.shift, width, subst_fstT, subst_sndT,
-      subst_rawPacketFromTensor, subst_monicProductWord] using matrix_entry_dims_digit_bound d n n (Γ := Γ)
-  have read := monic_edgewise_mul_at (sh q) (sh D) (sh F) (sh S) (sh U) (sh V) (sh A) (sh B) (sh H) (sh E)
-    (sh W) (var 2) (var 1) (var 0) hq' hD' hF' hE' hW' hi hj hl
-  simpa only [C, P, n, L, K, middle, P', C', sh, shiftThree, Syn.shift, subst_residueMatrixProduct,
-    subst_edgewiseBlock, subst_edgeWeightProducts, subst_rawPacketFromTensor, subst_monicProductWord, PTm.subst_mul,
-    modulus, subst_fstT] using congrAp2 remF read (.eqRefl (modulus P'))
+  ipra_enter [hi, hj, hl] with [hq, hD, hF, hE, hW]
+    using [C, P, n, L, K, middle, modulus, width, two, one, pw]
+  exact congrAp2 remF (monic_edgewise_mul_at _ _ _ _ _ _ _ _ _ _ _ _ _ _ hq hD hF hE hW hi hj hl) (.eqRefl _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthEdgewiseProductFactors

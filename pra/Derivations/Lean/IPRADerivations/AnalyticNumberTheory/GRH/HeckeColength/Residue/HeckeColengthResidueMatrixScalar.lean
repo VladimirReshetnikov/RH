@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMatrixProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueScalar
+import IPRADerivations.Core.BinderTactics
 
 /-! Fixed scalars commute with the literal rectangular residue product. -/
 
@@ -51,6 +52,12 @@ theorem residue_matrix_scale_cell_at (P a A rows cols i j : PTm k)
   ipra_congr (scalarVector (modulus (var 0)) (width (var 0)) (var 1) (cell (var 2) (var 3) (var 4)) : PTm 5)
     with [Pread, aread, Aread, .eqRefl i, .eqRefl j] using [modulus, width, subst_fstT, subst_sndT]
 
+private theorem product_vector_congr (r T d a a' b b' : PTm k)
+    (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
+    Γ ⊢[PRAAx] productVector r T d a b ≐ productVector r T d a' b' := by
+  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+    with [.eqRefl r, .eqRefl T, .eqRefl d, ha, hb]
+
 /-- Push the exact scalar on the right-hand matrix through the complete
 inner-index sum. Width, row and column bounds stay independent. -/
 theorem monic_residue_matrix_product_scale_right_at (q D F S A B a m n o i j l : PTm k)
@@ -69,41 +76,15 @@ theorem monic_residue_matrix_product_scale_right_at (q D F S A B a m n o i j l :
   have pos := raw_packet_modulus_positive q D C S hq
   have redraw : Γ ⊢[PRAAx] rem (carryDotSum P C A Bscaled n i j l) r ≐
       rem (a * carryDotSum P C A B n i j l) r := by
-    refine rem_sum_factor dotBody dotBody n r a (dotData P C A Bscaled i j l) (dotData P C A B i j l) pos (.allI (.impI ?_))
-    let s : PTm (k+1) := var 0
-    let sh (u : PTm k) := Syn.shift u
-    let n' := sh n
-    let Δ := lt s n' :: Γ.map Fm.shift
-    let C' := monicProductWord (sh q) (sh D) (sh F)
-    let P' := rawPacketFromTensor (sh q) (sh D) C' (sh S)
-    let r' := modulus P'
-    let d' := width P'
-    let T' := productTable P' C'
-    let Bscaled' := residueMatrixScale P' (sh a) (sh B) n' (sh o)
-    let x := cell (sh A) (sh i) s
-    let y := cell (sh B) s (sh j)
-    let out := entry (productVector r' T' d' x y) (sh l)
-    have live : Δ ⊢[PRAAx] lt s n' := Prf.hyp0
-    have hq' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
-    have hD' : Δ ⊢[PRAAx] le one (sh D) := (Order.shift_one_le hD).wk
-    have hl' : Δ ⊢[PRAAx] lt (sh l) d' := by
-      simpa only [sh, C, P, C', P', d', Syn.shift, width, subst_fstT, subst_sndT, subst_rawPacketFromTensor,
-        subst_monicProductWord] using (Order.shift_lt hl).wk
-    have cellRead := residue_matrix_scale_cell_at P' (sh a) (sh B) n' (sh o) s (sh j) live (Order.shift_lt hj).wk
-    have prod : Δ ⊢[PRAAx] productVector r' T' d' x (cell Bscaled' s (sh j)) ≐
-        productVector r' T' d' x (scalarVector r' d' (sh a) y) := by
-      ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-        with [.eqRefl r', .eqRefl T', .eqRefl d', .eqRefl x, cellRead]
-    have scale := monic_product_vector_scale_right (sh q) (sh D) (sh F) (sh S) (sh a) x y hq' hD'
-    have lRead := (dot_body_at (Γ := Δ) P' C' (sh A) Bscaled' (sh i) (sh j) s (sh l)).eqTrans
-      ((entry_congr (prod.eqTrans scale) (.eqRefl (sh l))).eqTrans
-        (scalar_vector_at r' d' (sh a) (productVector r' T' d' x y) (sh l) hl'))
-    have rRead : Δ ⊢[PRAAx] inst2 dotBody s (dotData P' C' (sh A) (sh B) (sh i) (sh j) (sh l)) ≐ out :=
-      dot_body_at P' C' (sh A) (sh B) (sh i) (sh j) s (sh l)
-    have each := lRead.eqTrans (congrAp2 remF (congrMul (.eqRefl (sh a)) rRead.eqSymm) (.eqRefl r'))
-    have norm := rem_eq_of_eq_rem (Common.pos_of_one_le (raw_packet_modulus_positive (sh q) (sh D) C' (sh S) hq')) each
-    simpa only [Δ, n', s, sh, C, P, C', P', Bscaled, Bscaled', r, r', Syn.shift, subst_dotData,
-      subst_residueMatrixScale, subst_rawPacketFromTensor, subst_monicProductWord, modulus, subst_fstT] using norm
+    refine rem_sum_factor dotBody dotBody n r a (dotData P C A Bscaled i j l) (dotData P C A B i j l) pos ?_
+    ipra_enter [live] with [hq, hD, hj, hl] using [C, P, Bscaled, r, d, modulus, width]
+    exact rem_eq_of_eq_rem (Common.pos_of_one_le (raw_packet_modulus_positive _ _ _ _ hq))
+      (((dot_body_at _ _ _ _ _ _ (var 0) _).eqTrans
+        ((entry_congr ((product_vector_congr _ _ _ _ _ _ _ (.eqRefl _)
+          (residue_matrix_scale_cell_at _ _ _ _ _ (var 0) _ live hj)).eqTrans
+          (monic_product_vector_scale_right _ _ _ _ _ _ _ hq hD)) (.eqRefl _)).eqTrans
+          (scalar_vector_at _ _ _ _ _ hl))).eqTrans
+        (congrAp2 remF (congrMul (.eqRefl _) (dot_body_at _ _ _ _ _ _ (var 0) _).eqSymm) (.eqRefl _)))
   have aRead := residue_matrix_product_dims_at P C A Bscaled m n o i j l hi hj hl
   have bRead := residue_matrix_product_dims_at P C A B m n o i j l hi hj hl
   have reduced := rem_mul_congr (Common.pos_of_one_le pos) (.eqRefl (rem a r))
@@ -124,40 +105,15 @@ theorem residue_matrix_product_scale_left_at (P C A B a m n o i j l : PTm k)
   let d := width P
   have redraw : Γ ⊢[PRAAx] rem (carryDotSum P C Ascaled B n i j l) r ≐
       rem (a * carryDotSum P C A B n i j l) r := by
-    refine rem_sum_factor dotBody dotBody n r a (dotData P C Ascaled B i j l) (dotData P C A B i j l) hq (.allI (.impI ?_))
-    let s : PTm (k+1) := var 0
-    let sh (u : PTm k) := Syn.shift u
-    let n' := sh n
-    let Δ := lt s n' :: Γ.map Fm.shift
-    let P' := sh P
-    let C' := sh C
-    let r' := modulus P'
-    let d' := width P'
-    let T' := productTable P' C'
-    let Ascaled' := residueMatrixScale P' (sh a) (sh A) (sh m) n'
-    let x := cell (sh A) (sh i) s
-    let y := cell (sh B) s (sh j)
-    let out := entry (productVector r' T' d' x y) (sh l)
-    have live : Δ ⊢[PRAAx] lt s n' := Prf.hyp0
-    have hq' : Δ ⊢[PRAAx] le one r' := by
-      simpa only [sh, P', r', Syn.shift, modulus, subst_fstT] using (Order.shift_one_le hq).wk
-    have hl' : Δ ⊢[PRAAx] lt (sh l) d' := by
-      simpa only [sh, P', d', Syn.shift, width, subst_fstT, subst_sndT] using (Order.shift_lt hl).wk
-    have cellRead := residue_matrix_scale_cell_at P' (sh a) (sh A) (sh m) n' (sh i) s (Order.shift_lt hi).wk live
-    have prod : Δ ⊢[PRAAx] productVector r' T' d' (cell Ascaled' (sh i) s) y ≐
-        productVector r' T' d' (scalarVector r' d' (sh a) x) y := by
-      ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-        with [.eqRefl r', .eqRefl T', .eqRefl d', cellRead, .eqRefl y]
-    have scale := product_vector_scale_left r' T' d' (sh a) x y hq'
-    have lRead := (dot_body_at (Γ := Δ) P' C' Ascaled' (sh B) (sh i) (sh j) s (sh l)).eqTrans
-      ((entry_congr (prod.eqTrans scale) (.eqRefl (sh l))).eqTrans
-        (scalar_vector_at r' d' (sh a) (productVector r' T' d' x y) (sh l) hl'))
-    have rRead : Δ ⊢[PRAAx] inst2 dotBody s (dotData P' C' (sh A) (sh B) (sh i) (sh j) (sh l)) ≐ out :=
-      dot_body_at P' C' (sh A) (sh B) (sh i) (sh j) s (sh l)
-    have each := lRead.eqTrans (congrAp2 remF (congrMul (.eqRefl (sh a)) rRead.eqSymm) (.eqRefl r'))
-    have norm := rem_eq_of_eq_rem (Common.pos_of_one_le hq') each
-    simpa only [Δ, n', s, sh, P', C', Ascaled, Ascaled', r, r', Syn.shift, subst_dotData,
-      subst_residueMatrixScale, modulus, subst_fstT] using norm
+    refine rem_sum_factor dotBody dotBody n r a (dotData P C Ascaled B i j l) (dotData P C A B i j l) hq ?_
+    ipra_enter [live] with [hq, hi, hl] using [Ascaled, r, d, modulus, width]
+    exact rem_eq_of_eq_rem (Common.pos_of_one_le hq)
+      (((dot_body_at _ _ _ _ _ _ (var 0) _).eqTrans
+        ((entry_congr ((product_vector_congr _ _ _ _ _ _ _
+          (residue_matrix_scale_cell_at _ _ _ _ _ _ (var 0) hi live) (.eqRefl _)).eqTrans
+          (product_vector_scale_left _ _ _ _ _ _ hq)) (.eqRefl _)).eqTrans
+          (scalar_vector_at _ _ _ _ _ hl))).eqTrans
+        (congrAp2 remF (congrMul (.eqRefl _) (dot_body_at _ _ _ _ _ _ (var 0) _).eqSymm) (.eqRefl _)))
   have aRead := residue_matrix_product_dims_at P C Ascaled B m n o i j l hi hj hl
   have bRead := residue_matrix_product_dims_at P C A B m n o i j l hi hj hl
   have reduced := rem_mul_congr (Common.pos_of_one_le hq) (.eqRefl (rem a r))

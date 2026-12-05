@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColen
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMatrixRelation
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminantCongruence
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthPivotPermutationProduct
+import IPRADerivations.Core.BinderTactics
 
 /-! The packed identity has determinant equal to the packet's residue unit. -/
 
@@ -48,49 +49,21 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 private theorem constant_unit_fold (q T D U m : PTm k)
     (unit : Γ ⊢[PRAAx] productVector q T D U U ≐ U) :
     Γ ⊢[PRAAx] productFold (var 1 : PTm 2) q T D U m U ≐ U := by
-  let q' := Syn.shift q
-  let T' := Syn.shift T
-  let D' := Syn.shift D
-  let U' := Syn.shift U
-  let i : PTm (k+1) := var 0
-  let f : PTm 2 := var 1
-  let I := productFold f q' T' D' U' i U' ≐ U'
-  have upto : Γ ⊢[PRAAx] I.subst (Syn.inst m) := by
-    refine qfIndUpTo m trivial ?_ ?_
-    · simpa only [I, q', T', D', U', i, Fm.subst_eq, subst_productFold, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift] using (product_fold_zero (Γ := Γ) f q T D U U)
-    · refine .impI ?_
-      let Δ := lt i (Syn.shift m) :: I :: Γ.map Fm.shift
-      have prior : Δ ⊢[PRAAx] productFold f q' T' D' U' i U' ≐ U' := Prf.hyp0.wk
-      have same : Δ ⊢[PRAAx] productVector q' T' D' (productFold f q' T' D' U' i U') U' ≐ productVector q' T' D' U' U' := by
-        ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-          with [.eqRefl q', .eqRefl T', .eqRefl D', prior, .eqRefl U']
-      have unit' : Δ ⊢[PRAAx] productVector q' T' D' U' U' ≐ U' := by
-        simpa only [Δ, q', T', D', U', Fm.shift, Fm.subst_eq, Syn.shift, subst_productVector] using unit.shift.wk.wk
-      have unfoldStep : Δ ⊢[PRAAx] productFold f q' T' D' U' (succ i) U' ≐
-          productVector q' T' D' (productFold f q' T' D' U' i U') U' := product_fold_succ f q' T' D' U' i U'
-      simpa only [I, q', T', D', U', i, Fm.subst_eq, subst_productFold, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift] using unfoldStep.eqTrans (same.eqTrans unit')
-  simpa only [I, q', T', D', U', i, Fm.subst_eq, subst_productFold, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] using upto
+  ipra_qfind_upto m with
+    (productFold (var 1 : PTm 2) (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U)
+      (var 0) (Syn.shift U) ≐ Syn.shift U)
+  · exact product_fold_zero (var 1 : PTm 2) q T D U U
+  · ipra_step [prior, _hlt] with [unit]
+    refine (product_fold_succ (var 1 : PTm 2) _ _ _ _ (var 0) _).eqTrans (.eqTrans ?_ unit)
+    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+      with [.eqRefl _, .eqRefl _, .eqRefl _, prior, .eqRefl (Syn.shift U)] using [inst2, Syn.shift]
 
 private theorem sentinel_identity (P C m : PTm k) :
     Γ ⊢[PRAAx] equalResidueMatrices (modulus P) (width P) m (residueIdentity P m) (pivotMatrix P C zero zero m m) := by
-  refine equal_residue_matrices_intro (modulus P) (width P) m _ _ ?_
-  let P' := shiftThree P
-  let C' := shiftThree C
-  let m' := shiftThree m
-  let i : PTm (k+3) := var 2
-  let j : PTm (k+3) := var 1
-  let l : PTm (k+3) := var 0
-  let Δ := matrixEntryContext (width P) m Γ
-  have hi := matrix_entry_row_bound (Γ := Γ) (width P) m
-  have hj := matrix_entry_column_bound (Γ := Γ) (width P) m
-  have other := pivot_other_column_at (Γ := Δ) P' C' zero zero m' m' i j hi hj (Common.ne_of_lt hj)
-  have main := (residue_identity_cell_at P' m' i j hi hj).eqTrans other.eqSymm
-  simpa only [Δ, P', C', m', i, j, l, shiftThree, Syn.shift, subst_residueIdentity, subst_pivotMatrix,
-    modulus, subst_fstT, subst_sndT, rem, ConciseIPRA.PTm.subst_zero] using
-      congrAp2 remF (entry_congr main (.eqRefl l)) (.eqRefl (modulus P'))
+  ipra_enter [hi, hj, _hl]
+  exact congrAp2 remF (entry_congr ((residue_identity_cell_at _ _ _ _ hi hj).eqTrans
+    (pivot_other_column_at _ _ zero zero _ _ _ _ hi hj (Common.ne_of_lt hj)).eqSymm)
+    (.eqRefl (var 0))) (.eqRefl _)
 
 private theorem sentinel_diagonal_product (P C m : PTm k)
     (unit : Γ ⊢[PRAAx] productVector (modulus P) (productTable P C) (width P) (unitVector P) (unitVector P) ≐ unitVector P) :
@@ -102,24 +75,15 @@ private theorem sentinel_diagonal_product (P C m : PTm k)
   let U := unitVector P
   let B := pivotMatrix P C zero zero m m
   let w := wordCode m (identityRank m)
-  refine (product_fold_congr_bounded factorBody (var 1 : PTm 2) q T d U m (factorData B m w) U (.allI (.impI ?_))).eqTrans
+  refine (product_fold_congr_bounded factorBody (var 1 : PTm 2) q T d U m (factorData B m w) U ?_).eqTrans
     (constant_unit_fold q T d U m unit)
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let m' := Syn.shift m
-  let i : PTm (k+1) := var 0
-  let Δ := lt i m' :: Γ.map Fm.shift
-  let B' := pivotMatrix P' C' zero zero m' m'
-  let w' := wordCode m' (identityRank m')
-  have hi : Δ ⊢[PRAAx] lt i m' := Prf.hyp0
-  have dig := (digit_congr (.eqRefl m') (identity_rank_word (Γ := Δ) m') (.eqRefl i)).eqTrans (identity_digit m' i hi)
-  have atCell : Δ ⊢[PRAAx] cell B' (digit m' w' i) i ≐ cell B' i i :=
-    entry_congr (entry_congr (.eqRefl B') dig) (.eqRefl i)
-  have val := (factor_body_at (Γ := Δ) B' m' w' i).eqTrans (atCell.eqTrans
-    ((pivot_other_column_at P' C' zero zero m' m' i i hi hi (Common.ne_of_lt hi)).eqTrans (sel_one (eqb_of_eq (.eqRefl i)))))
-  have result : Δ ⊢[PRAAx] inst2 factorBody i (factorData B' m' w') ≐ inst2 (var 1 : PTm 2) i (unitVector P') := val
-  simpa only [Δ, P', C', m', B', w', U, B, w, i, Syn.shift, subst_factorData, subst_identityRank, subst_wordCode,
-    subst_pivotMatrix, residueWordVector, subst_digitRows, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_zero] using result
+  ipra_enter [hi] using [B, w, U]
+  have dig := (digit_congr (.eqRefl _) (identity_rank_word _) (.eqRefl (var 0))).eqTrans
+    (identity_digit _ (var 0) hi)
+  exact (factor_body_at _ _ _ (var 0)).eqTrans
+    ((entry_congr (entry_congr (.eqRefl _) dig) (.eqRefl (var 0))).eqTrans
+      ((pivot_other_column_at _ _ zero zero _ _ (var 0) (var 0) hi hi (Common.ne_of_lt hi)).eqTrans
+        (sel_one (eqb_of_eq (.eqRefl (var 0))))))
 
 /-- The literal identity determinant is the certified unit vector. -/
 theorem residue_identity_det_at (P C m l : PTm k)
@@ -139,36 +103,12 @@ theorem residue_identity_det_at (P C m l : PTm k)
 theorem empty_residue_det (P C A : PTm k)
     (positive : Γ ⊢[PRAAx] le one (modulus P)) (cert : Γ ⊢[PRAAx] unitBit P C (unitWord P) ≐ one) :
     Γ ⊢[PRAAx] residueDeterminant (modulus P) (productTable P C) (width P) (unitVector P) A zero ≐ unitVector P := by
-  refine packed_vectors_eq_of_entries (width P) _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let A' := Syn.shift A
-  let Q := modulus P'
-  let d := width P'
-  let T := productTable P' C'
-  let U := unitVector P'
-  let l : PTm (k+1) := var 0
-  let Δ := lt l (Syn.shift (width P)) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt l d := by
-    simpa only [Δ, P', d, width, Syn.shift, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift (width P)))
-  have hQ : Δ ⊢[PRAAx] le one Q := by
-    simpa only [P', Q, modulus, Syn.shift, subst_fstT] using (Order.shift_one_le positive).wk
-  have cert' : Δ ⊢[PRAAx] unitBit P' C' (unitWord P') ≐ one := by
-    simpa only [P', C', Fm.shift, Fm.subst_eq, Syn.shift, subst_unitBit, unitWord, subst_sndT,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using cert.shift.wk
-  have same : Δ ⊢[PRAAx] equalResidueMatrices Q d zero A' (residueIdentity P' zero) := by
-    refine .allI (.impI ?_)
-    let i : PTm (k+2) := var 0
-    let Λ := lt i (Syn.shift zero) :: Δ.map Fm.shift
-    have empty : Λ ⊢[PRAAx] lt i zero := by
-      simpa only [Λ, Syn.shift, ConciseIPRA.PTm.subst_zero] using
-        (Prf.hyp0 : Λ ⊢[PRAAx] lt i (Syn.shift zero))
-    exact .botE _ (lt_irrefl i _ (lt_of_lt_of_le empty (zero_le i)))
-  have read := residue_determinant_matrix_congr_at Q T d U A' (residueIdentity P' zero) zero l hQ live same
-  simpa only [Δ, P', C', A', Q, d, T, U, l, Syn.shift, subst_entry, subst_residueDeterminant, subst_productTable,
-    width, modulus, unitVector, unitWord, residueWordVector, subst_digitRows, subst_fstT, subst_sndT,
-    ConciseIPRA.PTm.subst_zero] using read.eqTrans (residue_identity_det_at P' C' zero l hQ cert' live)
+  refine packed_vectors_eq_of_entries (width P) _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [live] with [positive, cert]
+    using [modulus, width, unitVector, unitWord, residueWordVector, one]
+  exact (residue_determinant_matrix_congr_at _ _ _ _ _ _ zero (var 0) positive live
+    (by ipra_enter [hi]; exact .botE _ (lt_irrefl _ _ (lt_of_lt_of_le hi (zero_le _))))).eqTrans
+    (residue_identity_det_at _ _ zero (var 0) positive cert live)
 
 /-- The generated monic packet supplies the left identity certificate. -/
 theorem monic_residue_identity_det_at (q D F S m l : PTm k)

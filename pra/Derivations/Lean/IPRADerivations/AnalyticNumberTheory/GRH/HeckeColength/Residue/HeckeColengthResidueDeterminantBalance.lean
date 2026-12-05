@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminant
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueLaplace
+import IPRADerivations.Core.BinderTactics
 
 /-! Separate the literal signed residue determinant into its even and
 odd retained permutation sums in the same object language. -/
@@ -126,21 +127,15 @@ theorem residue_determinant_signed_balance (q T D U A m : PTm k)
   let x := termsData q T D U A m
   let N := count m
   let Y := residueDeterminantPart true q T D U A m
-  let X := residueDeterminantPart false q T D U A m
-  let sh := fun (a : PTm k) => Syn.shift a
-  let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  let s : PTm (k+1) := var 0
-  have pval := residue_determinant_as_signed_sum_at signedBody q T D U A m zero x hl (.allI (.impI (by
-    have read := signed_body_at (Γ := Δ) (sh q) (sh T) (sh D) (sh U) (sh A) (sh m) s
-    simpa only [Δ, sh, s, x, Syn.shift, subst_termsData, ConciseIPRA.PTm.subst_zero] using read)))
+  have pval := residue_determinant_as_signed_sum_at signedBody q T D U A m zero x hl (by
+    ipra_enter [_hs] using [x]
+    exact signed_body_at _ _ _ _ _ _ (var 0))
   have qPos := Common.pos_of_one_le hq
-  have moved := rem_add_congr qPos (rem_eq_of_eq_rem qPos pval) (.eqRefl (rem Y q))
-  have split := sum_add (Γ := Γ) signedBody (partBody true) N x
-  refine moved.eqTrans ((congrAp2 remF split.eqSymm (.eqRefl q)).eqTrans
-    (rem_sum_congr (addBody signedBody (partBody true)) (partBody false) x x N qPos (.allI (.impI ?_))))
-  have q1 : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
-  have read := signed_term_balance (sh q) (sh T) (sh D) (sh U) (sh A) (sh m) s q1
-  simpa only [Δ, sh, s, x, Syn.shift, subst_termsData] using read
+  refine (rem_add_congr qPos (rem_eq_of_eq_rem qPos pval) (.eqRefl (rem Y q))).eqTrans
+    ((congrAp2 remF (sum_add (Γ := Γ) signedBody (partBody true) N x).eqSymm (.eqRefl q)).eqTrans
+      (rem_sum_congr (addBody signedBody (partBody true)) (partBody false) x x N qPos ?_))
+  ipra_enter [_hs] with [hq] using [x]
+  exact signed_term_balance _ _ _ _ _ _ (var 0) hq
 
 /-- If every unsigned retained product coordinate is at most one, each
 of the two signed-part sums is bounded by the actual retained count. -/
@@ -152,22 +147,14 @@ theorem residue_determinant_part_count_bound (odd : Bool) (q T D U A m : PTm k)
   let x := termsData q T D U A m
   let N := count m
   refine le_congr (.eqRefl _) (show Γ ⊢[PRAAx] N * one ≐ N by ipra_ring)
-    (sum_le_uniform_bound (partBody odd) (x := x) (N := N) (L := one) (.allI (.impI ?_)))
-  let sh := fun (a : PTm k) => Syn.shift a
-  let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  let s : PTm (k+1) := var 0
-  let e := entry (productTerm (sh q) (sh T) (sh D) (sh U) (sh A) (sh m) s) zero
-  let b := eqb (parity (sh m) (wordCode (sh m) s)) (if odd then one else zero)
-  let y := termsData (sh q) (sh T) (sh D) (sh U) (sh A) (sh m)
-  have bitBound : Δ ⊢[PRAAx] le e one := bits.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt s (sh N))
-  have part : Δ ⊢[PRAAx] inst2 (partBody odd) s y ≐ sel b e zero :=
-    part_body_at odd (sh q) (sh T) (sh D) (sh U) (sh A) (sh m) s
-  have small : Δ ⊢[PRAAx] le (inst2 (partBody odd) s y) one := by
-    refine .orE (Common.eqb_zero_or_one (parity (sh m) (wordCode (sh m) s)) (if odd then one else zero)) ?_ ?_
-    · exact le_congr (part.wk.eqTrans (sel_zero Prf.hyp0)).eqSymm (.eqRefl one) (zero_le one)
-    · exact le_congr (part.wk.eqTrans (sel_one Prf.hyp0)).eqSymm (.eqRefl one) bitBound.wk
-  simpa only [Δ, sh, s, x, y, Syn.shift, subst_termsData, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using small
+    (sum_le_uniform_bound (partBody odd) (x := x) (N := N) (L := one) ?_)
+  ipra_enter [hs] using [x]
+  refine .orE (Common.eqb_zero_or_one (parity (Syn.shift m) (wordCode (Syn.shift m) (var 0)))
+    (if odd then one else zero)) ?_ ?_
+  · exact le_congr ((part_body_at odd _ _ _ _ _ _ (var 0)).eqTrans (sel_zero Prf.hyp0)).eqSymm
+      (.eqRefl one) (zero_le one)
+  · exact le_congr ((part_body_at odd _ _ _ _ _ _ (var 0)).eqTrans (sel_one Prf.hyp0)).eqSymm
+      (.eqRefl one) (bits.allOpen.wk.impE hs).wk
 
 private def scalarFoldEntry (f : PTm 2) (R U b x : PTm k) : PTm k :=
   entry (productFold f (modulus R) (productTable R one) (width R) U b x) zero
@@ -180,42 +167,17 @@ private theorem scalar_fold_le_one (f : PTm 2) (R U N x : PTm k)
     (factors : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       le (entry (inst2 f (var 0) (Syn.shift x)) zero) one)) :
     Γ ⊢[PRAAx] le (scalarFoldEntry f R U N x) one := by
-  let sh := fun (z : PTm k) => Syn.shift z
-  let i : PTm (k+1) := var 0
-  let I := le (scalarFoldEntry f (sh R) (sh U) i (sh x)) one
-  have all : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · have atZero := entry_congr (product_fold_zero (Γ := Γ) f (modulus R) (productTable R one) (width R) U x) (.eqRefl zero)
-      have base : Γ ⊢[PRAAx] le (scalarFoldEntry f R U zero x) one :=
-        le_congr atZero.eqSymm (.eqRefl one) unit
-      simpa only [I, sh, i, subst_le, subst_scalarFoldEntry, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using base
-    · refine .impI ?_
-      let Δ := lt i (sh N) :: I :: Γ.map Fm.shift
-      let q := modulus (sh R)
-      let X := productFold f q (productTable (sh R) one) (width (sh R)) (sh U) i (sh x)
-      let Y := inst2 f i (sh x)
-      have old : Δ ⊢[PRAAx] le (entry X zero) one := Prf.hyp0.wk
-      have next : Δ ⊢[PRAAx] le (entry Y zero) one := factors.allOpen.wk.wk.impE
-        (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh N))
-      have hq' : Δ ⊢[PRAAx] le two q := by
-        simpa only [Δ, sh, q, Fm.shift, subst_le, Syn.shift, modulus, subst_fstT, two, one,
-          ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hq.shift.wk.wk
-      have hd' : Δ ⊢[PRAAx] width (sh R) ≐ one := by
-        simpa only [Δ, sh, Fm.shift, Fm.subst_eq, Syn.shift, width, subst_fstT, subst_sndT, one,
-          ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hd.shift.wk.wk
-      have bound : Δ ⊢[PRAAx] le (entry X zero * entry Y zero) one :=
-        le_congr (.eqRefl _) (one_mul one) (Common.mul_le_mul old next)
-      have atCell := entry_congr (product_fold_succ (Γ := Δ) f q (productTable (sh R) one)
-        (width (sh R)) (sh U) i (sh x)) (.eqRefl zero)
-      have read := atCell.eqTrans ((scalar_residue_product_coordinate (sh R) X Y hq' hd').eqTrans
-        (rem_of_lt (Common.pos_of_one_le (le_trans le_one_two hq')) (lt_of_le_of_lt bound hq')))
-      have result : Δ ⊢[PRAAx] le (scalarFoldEntry f (sh R) (sh U) (succ i) (sh x)) one :=
-        le_congr read.eqSymm (.eqRefl one) bound
-      simpa only [I, sh, i, subst_le, subst_scalarFoldEntry, subst_repl_shift, Syn.subst_var, Syn.repl_zero,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using result
-  simpa only [I, sh, i, subst_le, subst_scalarFoldEntry, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using all
+  ipra_qfind_upto N with
+    (le (scalarFoldEntry f (Syn.shift R) (Syn.shift U) (var 0) (Syn.shift x)) one) (le_QF _ _) [one]
+  · exact le_congr (entry_congr (product_fold_zero (Γ := Γ) f (modulus R) (productTable R one) (width R) U x)
+      (.eqRefl zero)).eqSymm (.eqRefl one) unit
+  · ipra_step [old, hlt] with [hq, hd] using [modulus, width, one]
+    have next := factors.allOpen.wk2.impE hlt
+    have bound := le_congr (.eqRefl _) (one_mul one) (Common.mul_le_mul old next)
+    exact le_congr ((entry_congr (product_fold_succ f _ _ _ _ (var 0) _) (.eqRefl zero)).eqTrans
+      ((scalar_residue_product_coordinate _ _ _ hq hd).eqTrans
+        (rem_of_lt (Common.pos_of_one_le (le_trans le_one_two hq)) (lt_of_le_of_lt bound hq)))).eqSymm
+      (.eqRefl one) bound
 
 private def scalarUnitEntriesAt (A n i : PTm k) : Fm PTm k :=
   .all (lt (var 0) (Syn.shift n) ⟶ le (entry (cell (Syn.shift A) (Syn.shift i) (var 0)) zero) one)
@@ -232,12 +194,9 @@ private theorem scalar_unit_entry_at (A n i j : PTm k)
     (h : Γ ⊢[PRAAx] scalarUnitEntries A n)
     (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n) :
     Γ ⊢[PRAAx] le (entry (cell A i j) zero) one := by
-  have row : Γ ⊢[PRAAx] lt i n ⟶ scalarUnitEntriesAt A n i := by
-    ipra_simpa_inst [scalarUnitEntries, Fm.subst_imp, subst_lt, subst_scalarUnitEntriesAt] using Prf.allE i h
-  have col : Γ ⊢[PRAAx] lt j n ⟶ le (entry (cell A i j) zero) one := by
-    ipra_simpa_inst [scalarUnitEntriesAt, Fm.subst_imp, subst_lt, subst_le, subst_entry, subst_cell,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using Prf.allE j (row.impE hi)
-  exact col.impE hj
+  have row : Γ ⊢[PRAAx] scalarUnitEntriesAt A n i := by
+    ipra_elim h at i with [hi] using [scalarUnitEntries]
+  ipra_elim row at j with [hj] using [scalarUnitEntriesAt]
 
 private theorem scalar_product_term_le_one (R U A n s : PTm k)
     (hq : Γ ⊢[PRAAx] le two (modulus R)) (hd : Γ ⊢[PRAAx] width R ≐ one)
@@ -245,19 +204,10 @@ private theorem scalar_product_term_le_one (R U A n s : PTm k)
     Γ ⊢[PRAAx] le (entry (productTerm (modulus R) (productTable R one) (width R) U A n s) zero) one := by
   let w := wordCode n s
   let x := factorData A n w
-  refine scalar_fold_le_one factorBody R U n x hq hd unit (.allI (.impI ?_))
-  let sh := fun (z : PTm k) => Syn.shift z
-  let j : PTm (k+1) := var 0
-  let Δ := lt j (sh n) :: Γ.map Fm.shift
-  let i := digit (sh n) (sh w) j
-  have hj : Δ ⊢[PRAAx] lt j (sh n) := Prf.hyp0
-  have letters : Δ ⊢[PRAAx] scalarUnitEntries (sh A) (sh n) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_scalarUnitEntries] using cells.shift.wk
-  have live := scalar_unit_entry_at (sh A) (sh n) i j letters (digit_bound _ _ _ hj) hj
-  have hit : Δ ⊢[PRAAx] inst2 factorBody j (factorData (sh A) (sh n) (sh w)) ≐ cell (sh A) i j :=
-    factor_body_at (sh A) (sh n) (sh w) j
-  have result := le_congr (entry_congr hit (.eqRefl zero)).eqSymm (.eqRefl one) live
-  simpa only [Δ, sh, x, Syn.shift, subst_factorData] using result
+  refine scalar_fold_le_one factorBody R U n x hq hd unit ?_
+  ipra_enter [hj] with [cells] using [x]
+  exact le_congr (entry_congr (factor_body_at _ _ _ (var 0)) (.eqRefl zero)).eqSymm (.eqRefl one)
+    (scalar_unit_entry_at _ _ _ (var 0) cells (digit_bound _ _ _ hj) hj)
 
 /-- Both parity sums of the literal scalar determinant of a binary
 matrix are bounded by the number of retained permutations. -/
@@ -265,23 +215,8 @@ theorem scalar_residue_determinant_parts_count_bound (odd : Bool) (R U A n : PTm
     (hq : Γ ⊢[PRAAx] le two (modulus R)) (hd : Γ ⊢[PRAAx] width R ≐ one)
     (unit : Γ ⊢[PRAAx] le (entry U zero) one) (cells : Γ ⊢[PRAAx] scalarUnitEntries A n) :
     Γ ⊢[PRAAx] le (residueDeterminantPart odd (modulus R) (productTable R one) (width R) U A n) (count n) := by
-  refine residue_determinant_part_count_bound odd (modulus R) (productTable R one) (width R) U A n (.allI (.impI ?_))
-  let sh := fun (z : PTm k) => Syn.shift z
-  let s : PTm (k+1) := var 0
-  let Δ := lt s (sh (count n)) :: Γ.map Fm.shift
-  have hq' : Δ ⊢[PRAAx] le two (modulus (sh R)) := by
-    simpa only [Δ, sh, Fm.shift, subst_le, Syn.shift, modulus, subst_fstT, two, one,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hq.shift.wk
-  have hd' : Δ ⊢[PRAAx] width (sh R) ≐ one := by
-    simpa only [Δ, sh, Fm.shift, Fm.subst_eq, Syn.shift, width, subst_fstT, subst_sndT, one,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hd.shift.wk
-  have unit' : Δ ⊢[PRAAx] le (entry (sh U) zero) one := by
-    simpa only [Δ, sh, Fm.shift, subst_le, Syn.shift, subst_entry, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using unit.shift.wk
-  have cells' : Δ ⊢[PRAAx] scalarUnitEntries (sh A) (sh n) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_scalarUnitEntries] using cells.shift.wk
-  have term := scalar_product_term_le_one (sh R) (sh U) (sh A) (sh n) s hq' hd' unit' cells'
-  simpa only [Δ, sh, s, Syn.shift, modulus, width, subst_productTable, subst_fstT, subst_sndT,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using term
+  refine residue_determinant_part_count_bound odd (modulus R) (productTable R one) (width R) U A n ?_
+  ipra_enter [_hs] with [hq, hd, unit, cells] using [modulus, width, one]
+  exact scalar_product_term_le_one _ _ _ _ (var 0) hq hd unit cells
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueDeterminantBalance

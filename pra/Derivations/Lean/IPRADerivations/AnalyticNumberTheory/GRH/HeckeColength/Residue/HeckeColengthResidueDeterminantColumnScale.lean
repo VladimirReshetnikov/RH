@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueLaplace
+import IPRADerivations.Core.BinderTactics
 
 /-! A scalar in the same column of every retained determinant word
 pulls out of the determinant in the literal scalar packet. -/
@@ -87,45 +88,23 @@ private theorem scalar_product_fold_scale_at (f : PTm 2) (R U n a c x y : PTm k)
       factorScale (Syn.shift (modulus R)) (Syn.shift a) (Syn.shift c) (var 0)
         (entry (inst2 f (var 0) (Syn.shift x)) zero) (entry (inst2 f (var 0) (Syn.shift y)) zero))) :
     Γ ⊢[PRAAx] foldHead f R U n x ≐ rem (a * foldHead f R U n y) (modulus R) := by
-  let R' := Syn.shift R
-  let U' := Syn.shift U
-  let a' := Syn.shift a
-  let c' := Syn.shift c
-  let x' := Syn.shift x
-  let y' := Syn.shift y
-  let i : PTm (k+1) := var 0
-  let I := prefixScale (modulus R') a' c' i (foldHead f R' U' i x') (foldHead f R' U' i y')
-  have all : Γ ⊢[PRAAx] I.subst (Syn.inst n) := by
-    refine qfIndUpTo n (by exact ⟨⟨trivial, trivial⟩, ⟨trivial, trivial⟩⟩) ?_ ?_
-    · have base : Γ ⊢[PRAAx] prefixScale (modulus R) a c zero (foldHead f R U zero x)
-          (foldHead f R U zero y) := by
-        refine .andI (.impI ?_) (.impI ?_)
-        · exact entry_congr ((product_fold_zero f (modulus R) (productTable R one) (width R) U x).eqTrans
-            (product_fold_zero f (modulus R) (productTable R one) (width R) U y).eqSymm) (.eqRefl zero)
-        · exact lt_irrefl c _ (lt_of_lt_of_le Prf.hyp0 (zero_le c))
-      simpa only [I, i, R', U', a', c', x', y', subst_prefixScale, subst_foldHead,
-        modulus, subst_fstT, subst_sndT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using base
-    · refine .impI ?_
-      let Δ := lt i (Syn.shift n) :: I :: Γ.map Fm.shift
-      have hq' : Δ ⊢[PRAAx] le two (modulus R') := by
-        simpa only [Δ, R', Fm.shift, Syn.shift, subst_le, modulus, subst_fstT, subst_sndT, two, one,
-          ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hq.shift.wk.wk
-      have hD' : Δ ⊢[PRAAx] width R' ≐ one := by
-        simpa only [Δ, R', Fm.shift, Fm.subst_eq, Syn.shift, width, subst_fstT, subst_sndT, one,
-          ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hD.shift.wk.wk
-      have factors : Δ ⊢[PRAAx] factorScale (modulus R') a' c' i
-          (entry (inst2 f i x') zero) (entry (inst2 f i y') zero) := by
-        simpa only [Δ, R', a', c', i, x', y', Syn.shift, modulus, subst_fstT, subst_sndT] using
-          (h.allOpen.wk.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift n)))
-      have step := scaled_prefix_step (modulus R') a' c' i _ _ _ _ _ _
-        (le_trans le_one_two hq') (Prf.hyp0.wk : Δ ⊢[PRAAx] I) factors
-        (fold_head_succ f R' U' i x' hq' hD') (fold_head_succ f R' U' i y' hq' hD')
-      simpa only [Δ, I, i, R', U', a', c', x', y', subst_prefixScale, subst_foldHead,
-        modulus, subst_fstT, subst_sndT, subst_repl_shift, Syn.subst_var, Syn.repl_zero] using step
-  have finish : Γ ⊢[PRAAx] prefixScale (modulus R) a c n (foldHead f R U n x) (foldHead f R U n y) := by
-    simpa only [I, i, R', U', a', c', x', y', subst_prefixScale, subst_foldHead,
-      modulus, subst_fstT, subst_sndT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all
-  exact finish.andE₂.impE hc
+  have all : Γ ⊢[PRAAx] prefixScale (modulus R) a c n (foldHead f R U n x) (foldHead f R U n y) := by
+    ipra_qfind_upto n with
+      (prefixScale (modulus (Syn.shift R)) (Syn.shift a) (Syn.shift c) (var 0)
+        (foldHead f (Syn.shift R) (Syn.shift U) (var 0) (Syn.shift x))
+        (foldHead f (Syn.shift R) (Syn.shift U) (var 0) (Syn.shift y)))
+      (by exact ⟨⟨trivial, trivial⟩, ⟨trivial, trivial⟩⟩) [modulus]
+    · refine .andI (.impI ?_) (.impI ?_)
+      · exact entry_congr ((product_fold_zero f (modulus R) (productTable R one) (width R) U x).eqTrans
+          (product_fold_zero f (modulus R) (productTable R one) (width R) U y).eqSymm) (.eqRefl zero)
+      · exact lt_irrefl c _ (lt_of_lt_of_le Prf.hyp0 (zero_le c))
+    · ipra_step [hI, hlt] with [hq, hD] using [modulus, width]
+      have factors := h.allOpen.wk2.impE hlt
+      simp only [Syn.shift, modulus, subst_fstT] at factors
+      exact scaled_prefix_step _ _ _ (var 0) _ _ _ _ _ _
+        (le_trans le_one_two hq) hI factors
+        (fold_head_succ f _ _ (var 0) _ hq hD) (fold_head_succ f _ _ (var 0) _ hq hD)
+  exact all.andE₂.impE hc
 
 private def columnScaleAt (q a c m S A i : PTm k) : Fm PTm k :=
   .all (lt (var 0) (Syn.shift m) ⟶ factorScale (Syn.shift q) (Syn.shift a) (Syn.shift c) (var 0)
@@ -146,12 +125,9 @@ private theorem column_scale_at (q a c m S A i j : PTm k)
     (h : Γ ⊢[PRAAx] columnScale q a c m S A)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] factorScale q a c j (entry (cell S i j) zero) (entry (cell A i j) zero) := by
-  have row : Γ ⊢[PRAAx] lt i m ⟶ columnScaleAt q a c m S A i := by
-    ipra_simpa_inst [columnScale, Fm.subst_imp, subst_lt, subst_columnScaleAt] using Prf.allE i h
-  have column : Γ ⊢[PRAAx] lt j m ⟶ factorScale q a c j (entry (cell S i j) zero) (entry (cell A i j) zero) := by
-    ipra_simpa_inst [columnScaleAt, Fm.subst_imp, subst_lt, subst_factorScale, subst_entry, subst_cell, ConciseIPRA.PTm.subst_zero] using
-      Prf.allE j (row.impE hi)
-  exact column.impE hj
+  have row : Γ ⊢[PRAAx] columnScaleAt q a c m S A i := by
+    ipra_elim h at i with [hi] using [columnScale]
+  ipra_elim row at j with [hj] using [columnScaleAt]
 
 /-- Multiplying a column by a scalar multiplies the literal determinant
 by the same scalar in the working residue packet. -/
@@ -167,53 +143,25 @@ theorem scalar_residue_determinant_column_scale (R U S A m c a : PTm k)
   intro q T D
   have live : Γ ⊢[PRAAx] lt zero D :=
     lt_congr (.eqRefl _) hD.eqSymm (Order.lt_succ_of_le (le_refl zero))
-  refine residue_determinant_scale_terms_at q T D U S A m zero a (le_trans le_one_two hq) live
-    (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
-  let R' := Syn.shift R
-  let U' := Syn.shift U
-  let A' := Syn.shift A
-  let S' := Syn.shift S
-  let m' := Syn.shift m
-  let c' := Syn.shift c
-  let a' := Syn.shift a
-  let s : PTm (k+1) := var 0
-  let w := wordCode m' s
-  let x := factorData S' m' w
-  let y := factorData A' m' w
-  have hq' : Δ ⊢[PRAAx] le two (modulus R') := by
-    simpa only [Δ, R', Fm.shift, Syn.shift, subst_le, modulus, subst_fstT, subst_sndT, two, one,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hq.shift.wk
-  have hD' : Δ ⊢[PRAAx] width R' ≐ one := by
-    simpa only [Δ, R', Fm.shift, Fm.subst_eq, Syn.shift, width, subst_fstT, subst_sndT, one,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hD.shift.wk
-  have h' : Δ ⊢[PRAAx] columnScale (modulus R') a' c' m' S' A' := by
-    simpa only [Δ, R', a', c', m', S', A', Fm.shift, Syn.shift, subst_columnScale,
-      modulus, subst_fstT, subst_sndT] using h.shift.wk
-  have scale := scalar_product_fold_scale_at (Γ := Δ) factorBody R' U' m' a' c' x y hq' hD'
-    (Order.shift_lt hc).wk (.allI (.impI ?_))
-  · simpa only [q, T, D, Δ, R', U', A', S', m', a', s, w, x, y, Syn.shift, foldHead,
-      productTerm, modulus, width, subst_fstT, subst_sndT, subst_productTable, subst_productFold,
-      subst_factorData, subst_wordCode, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using scale
-  · let Λ := lt (var 0) (Syn.shift m') :: Δ.map Fm.shift
-    let j : PTm (k+2) := var 0
-    let i := digit (Syn.shift m') (Syn.shift w) j
-    have hj : Λ ⊢[PRAAx] lt j (Syn.shift m') := Prf.hyp0
-    have h'' : Λ ⊢[PRAAx] columnScale (Syn.shift (modulus R')) (Syn.shift a') (Syn.shift c')
-        (Syn.shift m') (Syn.shift S') (Syn.shift A') := by
-      simpa only [Λ, Fm.shift, Syn.shift, subst_columnScale] using h'.shift.wk
-    have hx : Λ ⊢[PRAAx] entry (inst2 factorBody j (Syn.shift x)) zero ≐ entry (cell (Syn.shift S') i j) zero := by
-      have read : Λ ⊢[PRAAx] inst2 factorBody j (factorData (Syn.shift S') (Syn.shift m') (Syn.shift w)) ≐
-          cell (Syn.shift S') i j := factor_body_at (Syn.shift S') (Syn.shift m') (Syn.shift w) j
-      simpa only [x, Syn.shift, subst_factorData] using entry_congr read (.eqRefl zero)
-    have hy : Λ ⊢[PRAAx] entry (inst2 factorBody j (Syn.shift y)) zero ≐ entry (cell (Syn.shift A') i j) zero := by
-      have read : Λ ⊢[PRAAx] inst2 factorBody j (factorData (Syn.shift A') (Syn.shift m') (Syn.shift w)) ≐
-          cell (Syn.shift A') i j := factor_body_at (Syn.shift A') (Syn.shift m') (Syn.shift w) j
-      simpa only [y, Syn.shift, subst_factorData] using entry_congr read (.eqRefl zero)
-    have cols := column_scale_at _ _ _ _ _ _ i j h'' (digit_bound _ _ _ hj) hj
+  refine residue_determinant_scale_terms_at q T D U S A m zero a (le_trans le_one_two hq) live ?_
+  ipra_enter [_hs] with [hq, hD, hc, h] using [q, T, D, modulus, width, one]
+  have scale := scalar_product_fold_scale_at factorBody (Syn.shift R) (Syn.shift U) (Syn.shift m)
+    (Syn.shift a) (Syn.shift c)
+    (factorData (Syn.shift S) (Syn.shift m) (wordCode (Syn.shift m) (var 0)))
+    (factorData (Syn.shift A) (Syn.shift m) (wordCode (Syn.shift m) (var 0))) hq hD hc ?_
+  · simpa only [foldHead, productTerm, modulus, width, one, Syn.shift, subst_productFold,
+      subst_productTable, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ,
+      ConciseIPRA.PTm.subst_zero] using scale
+  · ipra_enter [hj] with [h]
+    let w := wordCode (Syn.shift (Syn.shift m)) (var 1)
+    have cols := column_scale_at _ _ _ _ _ _ (digit _ w (var 0)) (var 0) h (digit_bound _ w _ hj) hj
     refine .andI (.impI ?_) (.impI ?_)
-    · exact hx.wk.eqTrans ((cols.andE₁.wk.impE Prf.hyp0).eqTrans
-        (congrAp2 remF (congrMul (.eqRefl _) hy.wk.eqSymm) (.eqRefl _)))
-    · exact hx.wk.eqTrans ((cols.andE₂.wk.impE Prf.hyp0).eqTrans hy.wk.eqSymm)
+    · exact (entry_congr (factor_body_at _ _ _ (var 0)) (.eqRefl zero)).eqTrans
+        ((cols.andE₁.wk.impE Prf.hyp0).eqTrans
+          (congrAp2 remF (congrMul (.eqRefl _) (entry_congr (factor_body_at _ _ _ (var 0)) (.eqRefl zero)).eqSymm)
+            (.eqRefl _)))
+    · exact (entry_congr (factor_body_at _ _ _ (var 0)) (.eqRefl zero)).eqTrans
+        ((cols.andE₂.wk.impE Prf.hyp0).eqTrans
+          (entry_congr (factor_body_at _ _ _ (var 0)) (.eqRefl zero)).eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueDeterminantColumnScale

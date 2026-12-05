@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueLaplace
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueFoldExchange
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthFiniteInvolution
+import IPRADerivations.Core.BinderTactics
 
 /-! Adjacent column exchange in the literal scalar residue determinant. -/
 
@@ -90,33 +91,15 @@ theorem scalar_column_exchange_product_term (R U A m j s : PTm k)
   let y := factorData A m (wordCode m (rankSwap m j s))
   have reorder := scalar_product_fold_adjacent factorBody R U m j x hq hD hj
   refine reorder.eqTrans (product_fold_congr_bounded (sumSwapBody factorBody) factorBody q T D U m
-    (pairT j x) y (.allI (.impI ?_)))
-  let i : PTm (k+1) := var 0
-  let m' := Syn.shift m
-  let j' := Syn.shift j
-  let s' := Syn.shift s
-  let A' := Syn.shift A
-  let B' := exchangeResidueColumns A' m' j'
-  let Δ := lt i m' :: Γ.map Fm.shift
-  let w := wordCode m' s'
-  let v := wordCode m' (rankSwap m' j' s')
-  let i' := tau j' i
-  have hi : Δ ⊢[PRAAx] lt i m' := Prf.hyp0
-  have hs' : Δ ⊢[PRAAx] lt s' (count m') := by
-    simpa only [m', s', Syn.shift, subst_count] using (Order.shift_lt hs).wk
-  have hj' : Δ ⊢[PRAAx] lt (succ j') m' := by
-    simpa only [m', j', Syn.shift, ConciseIPRA.PTm.subst_succ] using (Order.shift_lt hj).wk
-  have hi' := tau_range m' j' i hj' hi
-  have rows : Δ ⊢[PRAAx] digit m' v i ≐ digit m' w i' :=
-    (digit_congr (.eqRefl m') (retained_transport m' j' s' hs' hj').andE₂ (.eqRefl i)).eqTrans
-      (swapped_digit m' w j' i hj' hi)
-  have left := (sum_swap_body_at (Γ := Δ) factorBody j' i (factorData B' m' w)).eqTrans
-    (factor_body_at B' m' w i')
-  have read := (exchange_residue_columns_at A' m' j' (digit m' w i') i' (digit_bound _ _ _ hi') hi')
-  have cells := entry_congr (entry_congr (.eqRefl A') rows.eqSymm) (tau_involution j' i)
-  have right := factor_body_at (Γ := Δ) A' m' v i
-  simpa only [Δ, i, i', m', j', s', A', B', x, y, B, w, v, Syn.shift, subst_pairT, subst_factorData,
-    subst_exchangeResidueColumns, subst_wordCode, subst_rankSwap] using left.eqTrans (read.eqTrans (cells.eqTrans right.eqSymm))
+    (pairT j x) y ?_)
+  ipra_enter [hi] with [hs, hj] using [B, x, y]
+  have hi' := tau_range _ _ (var 0) hj hi
+  have rows := (digit_congr (.eqRefl _) (retained_transport _ _ _ hs hj).andE₂ (.eqRefl (var 0))).eqTrans
+    (swapped_digit _ _ _ (var 0) hj hi)
+  exact ((sum_swap_body_at factorBody _ (var 0) _).eqTrans (factor_body_at _ _ _ (tau _ (var 0)))).eqTrans
+    ((exchange_residue_columns_at _ _ _ _ (tau _ (var 0)) (digit_bound _ _ _ hi') hi').eqTrans
+      ((entry_congr (entry_congr (.eqRefl _) rows.eqSymm) (tau_involution _ (var 0))).eqTrans
+        (factor_body_at _ _ _ (var 0)).eqSymm))
 
 private def exchangeData (R U A m j l : PTm k) : PTm k :=
   pairVector 6 ![R,U,A,exchangeResidueColumns A m j,m,j,l]
@@ -204,43 +187,14 @@ theorem scalar_column_exchange_determinants_cancel (R U A m j : PTm k)
   have rules : Γ ⊢[PRAAx] .all (lt s (Syn.shift (count m)) ⟶
       (lt r (Syn.shift (count m)) ⋏ (inst2 rankBody r (Syn.shift x) ≐ s)) ⋏
       (rem (inst2 (termBody 3) s (Syn.shift x) + inst2 (termBody 2) r (Syn.shift x)) (Syn.shift q) ≐ zero)) := by
-    refine .allI (.impI ?_)
-    let Δ := lt s (Syn.shift (count m)) :: Γ.map Fm.shift
-    let R' := Syn.shift R
-    let m' := Syn.shift m
-    let j' := Syn.shift j
-    have hs' : Δ ⊢[PRAAx] lt s (count m') := by
-      simpa only [Δ, m', Syn.shift, subst_count] using (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift (count m)))
-    have hj' : Δ ⊢[PRAAx] lt (succ j') m' := by
-      simpa only [Δ, j', m', Syn.shift, ConciseIPRA.PTm.subst_succ] using (Order.shift_lt hj).wk
-    have q' : Δ ⊢[PRAAx] le two (modulus R') := by
-      have shiftQ : Γ.map Fm.shift ⊢[PRAAx] le two (Syn.shift (modulus R)) := shift_two_le hq
-      simpa only [Δ, R', modulus, Syn.shift, subst_fstT] using shiftQ.wk
-    have D' : Δ ⊢[PRAAx] width R' ≐ one := by
-      simpa only [Δ, R', Fm.shift, Fm.subst_eq, width, Syn.shift, subst_fstT, subst_sndT,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hD.shift.wk
-    simpa only [Δ, x, r, q, R', m', j', Syn.shift, subst_count, subst_exchangeData, modulus,
-      subst_fstT, ConciseIPRA.PTm.subst_zero] using
-      exchange_rules_at R' (Syn.shift U) (Syn.shift A) m' j' zero s q' D' hs' hj'
-  have origAt (R₀ U₀ A₀ m₀ j₀ l₀ s₀ : PTm (k+1)) {Δ : List (Fm PTm (k+1))} :
-      Δ ⊢[PRAAx] inst2 (termBody 2) s₀ (exchangeData R₀ U₀ A₀ m₀ j₀ l₀) ≐
-        signedResidueTerm (modulus R₀) (productTable R₀ one) (width R₀) U₀ A₀ m₀ s₀ l₀ :=
-    term_body_at R₀ U₀ A₀ m₀ j₀ l₀ s₀ 2
-  have swapAt (R₀ U₀ A₀ m₀ j₀ l₀ s₀ : PTm (k+1)) {Δ : List (Fm PTm (k+1))} :
-      Δ ⊢[PRAAx] inst2 (termBody 3) s₀ (exchangeData R₀ U₀ A₀ m₀ j₀ l₀) ≐
-        signedResidueTerm (modulus R₀) (productTable R₀ one) (width R₀) U₀
-          (exchangeResidueColumns A₀ m₀ j₀) m₀ s₀ l₀ :=
-    term_body_at R₀ U₀ A₀ m₀ j₀ l₀ s₀ 3
-  have orig := residue_determinant_as_signed_sum_at (termBody 2) q T D U A m zero x hl
-    (.allI (.impI (by
-      simpa only [x, q, T, D, Syn.shift, subst_exchangeData, subst_productTable, modulus, width, subst_fstT, subst_sndT,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, one] using
-        origAt (Syn.shift R) (Syn.shift U) (Syn.shift A) (Syn.shift m) (Syn.shift j) zero (var 0))))
-  have swapped := residue_determinant_as_signed_sum_at (termBody 3) q T D U B m zero x hl
-    (.allI (.impI (by
-      simpa only [x, q, T, D, B, Syn.shift, subst_exchangeData, subst_exchangeResidueColumns, subst_productTable, modulus,
-        width, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, one] using
-        swapAt (Syn.shift R) (Syn.shift U) (Syn.shift A) (Syn.shift m) (Syn.shift j) zero (var 0))))
+    ipra_enter [hs] with [hq, hD, hj] using [r, x, q, modulus, width, two, one]
+    exact exchange_rules_at _ _ _ _ _ zero (var 0) hq hD hs hj
+  have orig := residue_determinant_as_signed_sum_at (termBody 2) q T D U A m zero x hl (by
+    ipra_enter [_hs] using [x, q, T, D, modulus, width, one]
+    exact term_body_at _ _ _ _ _ zero (var 0) 2)
+  have swapped := residue_determinant_as_signed_sum_at (termBody 3) q T D U B m zero x hl (by
+    ipra_enter [_hs] using [x, q, T, D, B, modulus, width, one]
+    exact term_body_at _ _ _ _ _ zero (var 0) 3)
   have leQ := le_trans le_one_two hq
   refine (congrAp2 remF (congrAdd swapped orig) (.eqRefl q)).eqTrans
     ((rem_add_rems _ _ (Common.pos_of_one_le leQ)).eqSymm.eqTrans ?_)

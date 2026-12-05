@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColen
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueZeroFold
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicCommutative
 import IPRADerivations.Core.BlockSum
+import IPRADerivations.Core.BinderTactics
 
 /-! Pack the original edgewise Kronecker matrices in the order
 `((weight, edge), monomial)`. Distinct edges have zero contraction. -/
@@ -161,36 +162,10 @@ theorem edgewise_product_distinct_edges_at (P C U V A B H E W i j l : PTm k)
     Γ ⊢[PRAAx] entry (cell (residueMatrixProduct P C L K n) i j) l ≐ zero := by
   intro n L K
   have total : Γ ⊢[PRAAx] carryDotSum P C L K n i j l ≐ zero := by
-    refine (sum_congr_bounded dotBody (zero : PTm 2) (dotData P C L K i j l) zero n (.allI (.impI ?_))).eqTrans
+    refine (sum_congr_bounded dotBody (zero : PTm 2) (dotData P C L K i j l) zero n ?_).eqTrans
       (sum_zeroB n zero)
-    let s : PTm (k+1) := var 0
-    let Δ := lt s (Syn.shift n) :: Γ.map Fm.shift
-    let P' := Syn.shift P
-    let C' := Syn.shift C
-    let U' := Syn.shift U
-    let V' := Syn.shift V
-    let A' := Syn.shift A
-    let B' := Syn.shift B
-    let H' := Syn.shift H
-    let E' := Syn.shift E
-    let W' := Syn.shift W
-    let i' := Syn.shift i
-    let j' := Syn.shift j
-    let l' := Syn.shift l
-    have hi' : Δ ⊢[PRAAx] lt i' ((H'*E')*W') := by
-      simpa only [i', H', E', W', Syn.shift, PTm.subst_mul] using (Order.shift_lt hi).wk
-    have hj' : Δ ⊢[PRAAx] lt j' ((H'*E')*W') := by
-      simpa only [j', H', E', W', Syn.shift, PTm.subst_mul] using (Order.shift_lt hj).wk
-    have hs' : Δ ⊢[PRAAx] lt s ((H'*E')*W') := by
-      simpa only [Δ, n, H', E', W', Syn.shift, PTm.subst_mul] using (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift n))
-    have hl' : Δ ⊢[PRAAx] lt l' (width P') := by
-      simpa only [l', P', width, Syn.shift, subst_fstT, subst_sndT] using (Order.shift_lt hl).wk
-    have off' : Δ ⊢[PRAAx] neg (edgeOf E' W' i' ≐ edgeOf E' W' j') := by
-      simpa only [Δ, E', W', i', j', Syn.shift, Fm.shift, neg, Fm.subst_imp, Fm.subst_eq, Fm.subst_bot, subst_edgeOf]
-        using off.shift.wk
-    simpa only [Δ, s, P', C', U', V', A', B', H', E', W', i', j', l', L, K, Syn.shift, subst_dotData,
-      subst_edgewiseBlock, inst2, ConciseIPRA.PTm.subst_zero] using
-        edgewise_product_cross_term P' C' U' V' A' B' H' E' W' i' j' s l' hi' hj' hs' hl' off'
+    ipra_enter [hs] with [hi, hj, hl, off] using [n, L, K, width, inst2]
+    exact edgewise_product_cross_term _ _ _ _ _ _ _ _ _ _ _ (var 0) _ hi hj hs hl off
   exact (residue_matrix_product_at P C L K n i j l hi hj hl).eqTrans
     ((congrAp2 remF total (.eqRefl (modulus P))).eqTrans (rem_zero_left hq))
 
