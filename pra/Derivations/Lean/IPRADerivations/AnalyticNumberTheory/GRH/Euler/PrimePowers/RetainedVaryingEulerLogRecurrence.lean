@@ -86,6 +86,18 @@ def namedClock (s X b k : PTm n) : PTm n :=
 ipra_subst namedCutoff [minimumCutoff,rectangularClock,rectangularRadius,
   subst_commonThreshold,subst_unit,subst_requirements,PTm.subst_succ,two]
 
+/-- At order zero the two source requirements are exactly orders zero and one. -/
+theorem named_cutoff_order_zero (s b : PTm n) :
+    Γ ⊢[PRAAx] namedCutoff s b zero ≐ minimumCutoff b zero (unit s)+
+      (stage (tailIndex s zero b) zero b+stage (tailIndex s (succ zero) b) (succ zero) b) := by
+  let f := requirementBody true
+  let x := pairT s b
+  have first : Γ ⊢[PRAAx] ap2 (sumF f) (succ zero) x ≐ stage (tailIndex s zero b) zero b :=
+    (sum_succ f zero x).eqTrans
+      ((congrAdd (sum_zero f x) (requirement_body_at true s b zero)).eqTrans (zero_add _))
+  exact congrAdd (.eqRefl _)
+    ((sum_succ f (succ zero) x).eqTrans (congrAdd first (requirement_body_at true s b (succ zero))))
+
 private theorem subst_log_error {m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
     Syn.subst σ (logError x) = logError (Syn.subst σ x) := by
   change Syn.subst σ ((pw (num 3) (num 8)*num 3)*(succ x*(two+two*x))) =
