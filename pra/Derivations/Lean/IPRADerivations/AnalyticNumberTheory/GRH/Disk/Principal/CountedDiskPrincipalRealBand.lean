@@ -2,12 +2,13 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrinci
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightStripSplitMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalThreeHalvesReport
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalFiveFourthsReport
 
 /-! A neighborhood of the positive real axis in the principal report. Its
 width is proportional to the distance from the pole, using the Lipschitz
 bound for the scheduled polynomial. It contains the uniform band from 3/2
 to 2. The Euler reciprocal pays all report nodes with real part at least
-3/2, independently of the height. -/
+5/4 for a positive report length, independently of the height. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 450000
@@ -336,12 +337,23 @@ theorem node_floor_three_halves (q J L S H j u : PTm n) (hq : Γ ⊢[PRAAx] le o
   exact PrincipalThreeHalvesReport.scheduled_floor q J L _ _ (imaginaryPositive z) (imaginaryNegative z)
     hq (raw_den_positive z) hg
 
-def remainingNode (q J L S H j u : PTm n) : Fm PTm n :=
+/-- The actual report geometry has positive length, so every signed raw
+node with Re(s)≥5/4 is paid at every height. -/
+theorem node_floor_five_fourths (q J L S H j u : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le one L) :
+    let z := chartPoint (vertexCenter J S H j) u
+    (Γ ⊢[PRAAx] le (num 5*rawDen z) (num 4*realNumerator (anchor J) z)) →
+    (Γ ⊢[PRAAx] nodeFloor q J L S H j u) := by
+  intro z hg
+  exact PrincipalFiveFourthsReport.scheduled_floor q J L _ _ (imaginaryPositive z) (imaginaryNegative z)
+    hq hL (raw_den_positive z) hg
+
+private def fixedStripNode (q J L S H j u : PTm n) : Fm PTm n :=
   let z := chartPoint (vertexCenter J S H j) u
-  lt (two*realNumerator (anchor J) z) (num 3*rawDen z) ⟶ CountedDiskPrincipalPoleCollar.outsidePole q J L z ⟶
+  lt (num 4*realNumerator (anchor J) z) (num 5*rawDen z) ⟶ CountedDiskPrincipalPoleCollar.outsidePole q J L z ⟶
     outsideAxis q J L z ⟶ outsideBand q J L z ⟶ outsideEdge q J L S H j u ⟶ nodeFloor q J L S H j u
 
-private theorem remaining_payment : CountedDiskPrincipalRawReport.paysNodeFloor (@remainingNode n) := by
+private theorem fixedStrip_payment : CountedDiskPrincipalRawReport.paysNodeFloor (@fixedStripNode n) := by
   unfold CountedDiskPrincipalRawReport.paysNodeFloor
   intro Δ q J L S H i j u hq hL hS hH hl hr hj hu M B meshNear remaining
   apply CountedDiskPrincipalPoleCollar.node_floor_of_remaining_test q J L S H i j u hq hL hS hH hl hr hj hu meshNear
@@ -349,8 +361,8 @@ private theorem remaining_payment : CountedDiskPrincipalRawReport.paysNodeFloor 
   let z := chartPoint (vertexCenter J S H j) u
   let a := realNumerator (anchor J) z
   let d := rawDen z
-  refine (lt_or_le (two*a) (num 3*d)).orE ?_ ?_
-  · let Ω := lt (two*a) (num 3*d) :: CountedDiskPrincipalPoleCollar.outsidePole q J L z :: lt a (two*d) :: Δ
+  refine (lt_or_le (num 4*a) (num 5*d)).orE ?_ ?_
+  · let Ω := lt (num 4*a) (num 5*d) :: CountedDiskPrincipalPoleCollar.outsidePole q J L z :: lt a (two*d) :: Δ
     have rest : Ω ⊢[PRAAx] outsideAxis q J L z ⟶ outsideBand q J L z ⟶ outsideEdge q J L S H j u ⟶ nodeFloor q J L S H j u :=
       (remaining.wk.wk.wk.impE Prf.hyp0).impE Prf.hyp1
     have axis := floor_or_outside q J L S H j u hq
@@ -358,7 +370,37 @@ private theorem remaining_payment : CountedDiskPrincipalRawReport.paysNodeFloor 
     have edge := floor_or_outside_edge q J L S H i j u hq hL hS hH hl hr hj hu meshNear
     exact axis.wk.wk.wk.orE Prf.hyp0 (band.wk.wk.wk.wk.orE Prf.hyp0
       (edge.wk.wk.wk.wk.wk.orE Prf.hyp0 (((rest.wk.wk.wk.impE hyp2).impE Prf.hyp1).impE Prf.hyp0)))
-  · exact node_floor_three_halves q J L S H j u hq.wk.wk.wk Prf.hyp0
+  · exact node_floor_five_fourths q J L S H j u hq.wk.wk.wk
+      (le_trans (Common.one_le_succ (num 7)) hL.wk.wk.wk) Prf.hyp0
+
+/-- A strict-right query can still need testing if its computed real-part
+margin exceeds the report's bit budget. -/
+def outsideRate (q J L z : PTm n) : Fm PTm n :=
+  let b := rawDen z
+  let a := realNumerator (anchor J) z
+  le a b ⋎ lt (meshExponent q J L) (PrincipalEulerReportBudget.bits (PrincipalEulerQueryRate.rate a b)+num 7)
+
+theorem floor_or_outside_rate (q J L S H j u : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    let z := chartPoint (vertexCenter J S H j) u
+    Γ ⊢[PRAAx] nodeFloor q J L S H j u ⋎ outsideRate q J L z := by
+  intro z
+  let b := rawDen z
+  let a := realNumerator (anchor J) z
+  let bits := PrincipalEulerReportBudget.bits (PrincipalEulerQueryRate.rate a b)+num 7
+  refine (lt_or_le b a).orE ?_ (.orI₂ (.orI₁ Prf.hyp0))
+  refine (lt_or_le (meshExponent q J L) bits).orE (.orI₂ (.orI₂ Prf.hyp0)) ?_
+  exact .orI₁ (PrincipalEulerQueryRate.scheduled_floor q J L a b (imaginaryPositive z) (imaginaryNegative z)
+    hq.wk.wk (raw_den_positive z) Prf.hyp1 Prf.hyp0)
+
+def remainingNode (q J L S H j u : PTm n) : Fm PTm n :=
+  outsideRate q J L (chartPoint (vertexCenter J S H j) u) ⟶ fixedStripNode q J L S H j u
+
+private theorem remaining_payment : CountedDiskPrincipalRawReport.paysNodeFloor (@remainingNode n) := by
+  unfold CountedDiskPrincipalRawReport.paysNodeFloor
+  intro Δ q J L S H i j u hq hL hS hH hl hr hj hu M B meshNear remaining
+  refine (floor_or_outside_rate q J L S H j u hq).orE Prf.hyp0 ?_
+  exact fixedStrip_payment q J L S H i j u hq.wk hL.wk hS.wk hH.wk hl.wk hr.wk hj.wk hu.wk
+    meshNear.wk (remaining.wk.impE Prf.hyp0)
 
 def remainingReport (q N y : PTm n) : Fm PTm n := CountedDiskPrincipalRawReport.reportTest remainingNode q N y
 
