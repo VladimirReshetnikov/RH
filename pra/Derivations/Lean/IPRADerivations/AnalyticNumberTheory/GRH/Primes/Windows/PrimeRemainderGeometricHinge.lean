@@ -4,6 +4,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeomet
 import IPRADerivations.Core.Fubini
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicBound
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerGap
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
 
 /-! The positive-part prime kernel on a geometric cutoff grid.
 A bounded scan finds the first cutoff containing the prime, and the
@@ -596,5 +598,144 @@ theorem prime_entry_rounding (grid : Grid) (horizon p : PTm 1) (x : PTm n)
     le_trans (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (succ s) compare))
       (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right (pw U j) loss))
   exact mul_le_cancel_at (Common.pos_of_one_le (pw_one_le (le_trans hS (le_succ_self s)) e)) scaled
+
+
+private theorem prime_entry_weight_enclosure (grid : Grid) (horizon p : PTm 1) (x k m : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizon p) x) (scalarAt horizon x)) :
+    let j := crossing (primeHinge grid horizon p) x
+    let s := scalarAt grid.denominator x
+    let e := pw (scalarAt grid.scale x) (num 3)
+    let w := rootWeight k (one+m*e) e (scalarAt p x)
+    let c := pw (scalarAt p x) m
+    let D := pw two k
+    Γ ⊢[PRAAx] le (D*pw s j) (succ w*c*pw (succ s) j) ⋏
+      le (w*c*(s*pw (succ s) j)) (D*(succ s*pw s j)) := by
+  intro j s e w c D
+  let h := primeHinge grid horizon p
+  let a := scalarAt grid.scale x
+  let t := scalarAt p x
+  let b := succ s
+  let u := pw s j
+  let v := pw b j
+  have he : Γ ⊢[PRAAx] le one e := pw_one_le ha (num 3)
+  have epos := Common.pos_of_one_le he
+  have readU : scalarAt h.largeBase x = pw b e := by
+    simp only [h,b,s,e,primeHinge,scalarAt,subst_ap2,PTm.subst_num,ConciseIPRA.PTm.subst_succ]
+  have readV : scalarAt h.smallBase x = pw s e := by
+    simp only [h,s,e,primeHinge,scalarAt,subst_ap2,PTm.subst_num]
+  have base : Γ ⊢[PRAAx] le (pw s e) (pw b e) := pw_le_pw e (le_succ_self s)
+  have bracket := crossing_bracket h x (readU ▸ readV ▸ base) hp hj
+  rw [readU,readV] at bracket
+  have swap (c : PTm n) : Γ ⊢[PRAAx] pw (pw c j) e ≐ pw (pw c e) j :=
+    (pw_pow c j e).eqTrans ((congrAp2 powF (mul_comm j e) (.eqRefl c)).eqTrans (pw_pow c e j).eqSymm)
+  have liftU : Γ ⊢[PRAAx] pw u e ≐ pw (pw s e) j := swap s
+  have liftV : Γ ⊢[PRAAx] pw v e ≐ pw (pw b e) j := swap b
+  have crossLower : Γ ⊢[PRAAx] le (t*pw u e) (pw v e) :=
+    le_congr (congrMul (.eqRefl _) liftU).eqSymm liftV.eqSymm bracket.andE₁
+  have crossUpper : Γ ⊢[PRAAx] le (pw (s*v) e) (t*pw (b*u) e) :=
+    le_congr ((pw_mul_bases _ _ _).eqTrans (congrMul (.eqRefl _) liftV)).eqSymm
+      ((by ipra_ring : Γ ⊢[PRAAx] pw b e*(t*pw (pw s e) j) ≐ t*(pw b e*pw (pw s e) j)).eqTrans
+        (congrMul (.eqRefl _) ((congrMul (.eqRefl _) liftU.eqSymm).eqTrans (pw_mul_bases _ _ _).eqSymm)))
+      bracket.andE₂
+  have dPower : Γ ⊢[PRAAx] pw D e ≐ pw two (k*e) := pw_pow two k e
+  have cPower : Γ ⊢[PRAAx] pw t (one+m*e) ≐ t*pw c e :=
+    (pw_add t one (m*e)).eqTrans (congrMul (pw_one t) (pw_pow t m e).eqSymm)
+  have convert {Δ : List (Fm PTm n)} (y : PTm n)
+      (hc : Δ ⊢[PRAAx] pw t (one+m*e) ≐ t*pw c e) :
+      Δ ⊢[PRAAx] pw y e*pw t (one+m*e) ≐ t*pw (y*c) e :=
+    (congrMul (.eqRefl _) hc).eqTrans
+      ((by ipra_ring : Δ ⊢[PRAAx] pw y e*(t*pw c e) ≐ t*(pw y e*pw c e)).eqTrans
+        (congrMul (.eqRefl _) (pw_mul_bases _ _ _).eqSymm))
+  have admissible : Γ ⊢[PRAAx] le (t*pw (w*c) e) (pw D e) :=
+    le_congr (convert w cPower) dPower.eqSymm (rw_spec_le k (one+m*e) e t he)
+  refine .andI ?_ ?_
+  · refine .orE (lt_or_le w D) ?_ ?_
+    · let Δ := lt w D :: Γ
+      have unreachable : Δ ⊢[PRAAx] lt (pw D e) (t*pw (succ w*c) e) :=
+        lt_congr dPower.wk.eqSymm (convert (succ w) cPower.wk) (rw_spec_gt k (one+m*e) e t Prf.hyp0)
+      have toward : Δ ⊢[PRAAx] lt (pw D e*pw u e) (t*pw (succ w*c) e*pw u e) :=
+        Order.mul_lt_mul_right (pw_one_le hS.wk j |> fun hu => pw_one_le hu e) unreachable
+      have upper : Δ ⊢[PRAAx] le (t*pw (succ w*c) e*pw u e) (pw (succ w*c) e*pw v e) :=
+        le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (pw (succ w*c) e) crossLower.wk)
+      have powers : Δ ⊢[PRAAx] le (pw (D*u) e) (pw (succ w*c*v) e) :=
+        le_congr (pw_mul_bases _ _ _).eqSymm (pw_mul_bases _ _ _).eqSymm
+          (le_trans (le_of_lt toward) upper)
+      exact LeanProofs.IPRA.AnalyticNumberTheory.PowerCleared.pw_le_cancel
+        (le_congr (congrAp2 powF epos.wk (.eqRefl _)) (congrAp2 powF epos.wk (.eqRefl _)) powers)
+    · have wle := le_trans (Γ := le D w :: Γ) Prf.hyp0 (le_succ_self w)
+      have cle : (le D w :: Γ) ⊢[PRAAx] le (succ w) (succ w*c) :=
+        le_congr (Common.mul_one_right _ ) (.eqRefl _)
+          (mul_le_mul_left (succ w) (pw_one_le hp.wk m))
+      exact Common.mul_le_mul (le_trans wle cle) (pw_le_pw j (le_succ_self s))
+  · have pows : Γ ⊢[PRAAx] le (t*pw (w*c*(s*v)) e) (t*pw (D*(b*u)) e) := by
+      have first := mul_le_mul_left (t*pw (w*c) e) crossUpper
+      have second := mul_le_mul_right (pw (b*u) e) admissible
+      have third := mul_le_mul_left t second
+      have left : Γ ⊢[PRAAx] (t*pw (w*c) e)*pw (s*v) e ≐ t*pw (w*c*(s*v)) e :=
+        (by ipra_ring : Γ ⊢[PRAAx] (t*pw (w*c) e)*pw (s*v) e ≐ t*(pw (w*c) e*pw (s*v) e)).eqTrans
+          (congrMul (.eqRefl _) (pw_mul_bases _ _ _).eqSymm)
+      have right : Γ ⊢[PRAAx] t*(pw D e*pw (b*u) e) ≐ t*pw (D*(b*u)) e :=
+        congrMul (.eqRefl _) (pw_mul_bases _ _ _).eqSymm
+      exact le_trans (le_congr left (by ipra_ring) first) (le_congr (.eqRefl _) right third)
+    exact LeanProofs.IPRA.AnalyticNumberTheory.PowerCleared.pw_le_cancel
+      (le_congr (congrAp2 powF epos (.eqRefl _)) (congrAp2 powF epos (.eqRefl _))
+        (mul_le_cancel_at (Common.pos_of_one_le hp) pows))
+
+/-- Compare the first contributing row with the fractional part of the
+Euler weight. The upper enclosure allows one dyadic unit, and the
+lower enclosure loses at most one geometric step. -/
+theorem prime_entry_root_weight (grid : Grid) (horizon p : PTm 1) (x k : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizon p) x) (scalarAt horizon x)) :
+    let j := crossing (primeHinge grid horizon p) x
+    let s := scalarAt grid.denominator x
+    let w := rootWeight k one (pw (scalarAt grid.scale x) (num 3)) (scalarAt p x)
+    let D := pw two k
+    Γ ⊢[PRAAx] le (D*pw s j) (succ w*pw (succ s) j) ⋏
+      le (w*(s*pw (succ s) j)) (D*(succ s*pw s j)) := by
+  intro j s w D
+  let t := scalarAt p x
+  let e := pw (scalarAt grid.scale x) (num 3)
+  let W := rootWeight k (one+zero*e) e t
+  have read : Γ ⊢[PRAAx] W ≐ w := by
+    ipra_congr (rootWeight (var 0) (var 1) (var 2) (var 3) : PTm 4)
+      with [.eqRefl _, (by ipra_ring : Γ ⊢[PRAAx] one+zero*e ≐ one), .eqRefl _, .eqRefl _]
+  have enc := prime_entry_weight_enclosure grid horizon p x k zero hS ha hp hj
+  have value (z : PTm n) : Γ ⊢[PRAAx] z*pw t zero ≐ z :=
+    (congrMul (.eqRefl _) (pw_zero t)).eqTrans (Common.mul_one_right z)
+  exact .andI (le_congr (.eqRefl _) (congrMul ((value (succ W)).eqTrans (congrSucc read)) (.eqRefl _)) enc.andE₁)
+    (le_congr (congrMul ((value W).eqTrans read) (.eqRefl _)) (.eqRefl _) enc.andE₂)
+
+/-- At the varied right-line parameter `1+1/a^3`, the normalized first
+entry weight divided by the prime power is enclosed by the same rounded
+Dirichlet weight used in the raw sampled Euler/Dirichlet identities. -/
+theorem prime_entry_dirichlet_weight (grid : Grid) (horizon p : PTm 1) (x k : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizon p) x) (scalarAt horizon x)) :
+    let j := crossing (primeHinge grid horizon p) x
+    let s := scalarAt grid.denominator x
+    let e := pw (scalarAt grid.scale x) (num 3)
+    let t := scalarAt p x
+    let w := rootWeight k (succ e) e t
+    let D := pw two k
+    Γ ⊢[PRAAx] le (D*pw s j) (succ w*t*pw (succ s) j) ⋏
+      le (w*t*(s*pw (succ s) j)) (D*(succ s*pw s j)) := by
+  intro j s e t w D
+  let W := rootWeight k (one+one*e) e t
+  have read : Γ ⊢[PRAAx] W ≐ w := by
+    ipra_congr (rootWeight (var 0) (var 1) (var 2) (var 3) : PTm 4)
+      with [.eqRefl _, (by ipra_ring : Γ ⊢[PRAAx] one+one*e ≐ succ e), .eqRefl _, .eqRefl _]
+  have enc := prime_entry_weight_enclosure grid horizon p x k one hS ha hp hj
+  have value {y z : PTm n} (hz : Γ ⊢[PRAAx] y ≐ z) : Γ ⊢[PRAAx] y*pw t one ≐ z*t :=
+    congrMul hz (pw_one t)
+  exact .andI (le_congr (.eqRefl _) (congrMul (value (congrSucc read)) (.eqRefl _)) enc.andE₁)
+    (le_congr (congrMul (value read) (.eqRefl _)) (.eqRefl _) enc.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderGeometricHinge
