@@ -97,20 +97,14 @@ theorem mixed_euler_schedule (q J L : PTm n)
   exact .andI (unit_positive _) (.andI (unit_positive _) (.andI cutoffBound (.andI lenT
     (.andI (le_add_right _ _) (.andI (le_add_left _ _) (.andI (unit_positive _) square))))))
 
-/-- The total weight multiplier on the actual report window is at most
-the report majorant scale. The cubic floor in the height pays for both
-cubics in the right quadrature weight. -/
-theorem report_window_weight_paid (q y H : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hh : Γ ⊢[PRAAx] le one (reportHT y))
-    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8)) :
+private theorem phase_below_report_height (q y : PTm n) :
     let h := reportHT y
-    let J := reportJT q y
-    Γ ⊢[PRAAx] le ((two*H)*weightNumerator y h) ((num 6*h)*unit (majorantBits q J)) := by
-  intro h J
+    Γ ⊢[PRAAx] le (phaseBudget y h) (reportJT q y) := by
+  intro h
+  let J := reportJT q y
   let C := pw (y+h+one) (num 3)
   let Q := pw (q+num 20) two
   let M : PTm n := pw (num 10) (num 6)
-  let V := J+num 12
   have cq : Γ ⊢[PRAAx] le one Q := pw_one_le (le_trans (Common.one_le_succ (num 19)) (le_add_left _ _)) two
   have m : Γ ⊢[PRAAx] le two M := le_congr (.eqRefl _) (pw_numeral 10 6).eqSymm
     (le_of_eq_add (d := num 999998) (by ipra_ring))
@@ -122,10 +116,24 @@ theorem report_window_weight_paid (q y H : PTm n)
   have below : Γ ⊢[PRAAx] le (two*C) J :=
     le_trans (mul_le_mul_right C (le_congr (Common.mul_one_right two) (.eqRefl _) (Common.mul_le_mul m cq)))
       (le_add_left _ _)
+  exact le_trans c below
+
+/-- The total weight multiplier on the actual report window is at most
+the report majorant scale. The cubic floor in the height pays for both
+cubics in the right quadrature weight. -/
+theorem report_window_weight_paid (q y H : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hh : Γ ⊢[PRAAx] le one (reportHT y))
+    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8)) :
+    let h := reportHT y
+    let J := reportJT q y
+    Γ ⊢[PRAAx] le ((two*H)*weightNumerator y h) ((num 6*h)*unit (majorantBits q J)) := by
+  intro h J
+  let V := J+num 12
+  have floor : Γ ⊢[PRAAx] le (phaseBudget y h) J := phase_below_report_height q y
   have hV : Γ ⊢[PRAAx] le H V := le_trans hH (le_of_eq_add (d := num 4) (by dsimp only [V]; ipra_ring))
   have jV : Γ ⊢[PRAAx] le J V := le_add_right _ _
   have Hphase : Γ ⊢[PRAAx] le (H*phaseBudget y h) (pw V two) :=
-    le_congr (.eqRefl _) (Common.pw_two V).eqSymm (Common.mul_le_mul hV (le_trans c (le_trans below jV)))
+    le_congr (.eqRefl _) (Common.pw_two V).eqSymm (Common.mul_le_mul hV (le_trans floor jV))
   have anchorBound : Γ ⊢[PRAAx] le (pw V two) (anchor J) :=
     le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw V two) (unit_positive (num 10)))
   have limit := le_trans Hphase (le_trans anchorBound (majorant_caps q J hq).andE₂.andE₁)
@@ -133,5 +141,29 @@ theorem report_window_weight_paid (q y H : PTm n)
     le_congr (Common.mul_one_right (num 6)) (.eqRefl _) (mul_le_mul_left (num 6) hh)
   exact le_congr (by dsimp only [weightNumerator]; ipra_ring) (.eqRefl _)
     (Common.mul_le_mul scale limit)
+
+/-- The chosen finite Euler cutoff covers the support of the original
+two-cutoff smoothing term. -/
+theorem report_ramp_covered (q y : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    let h := reportHT y
+    let J := reportJT q y
+    Γ ⊢[PRAAx] le (y+h) (dyadic (shell (observation q J))) := by
+  intro h J
+  let B := majorantBits q J
+  let V := J+num 12
+  have base : Γ ⊢[PRAAx] le (y+h) (phaseBudget y h) :=
+    le_trans (le_base_pw (Common.one_le_succ (num 2))) (le_add_right _ _)
+  have anchorBound : Γ ⊢[PRAAx] le (pw V two) (anchor J) :=
+    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw V two) (unit_positive (num 10)))
+  have toAnchor : Γ ⊢[PRAAx] le J (anchor J) :=
+    le_trans (show Γ ⊢[PRAAx] le J V from le_add_right _ _)
+      (le_trans (le_base_pw Common.one_le_two) anchorBound)
+  have cap : Γ ⊢[PRAAx] le (y+h) (unit B) :=
+    le_trans base (le_trans (phase_below_report_height q y)
+      (le_trans toAnchor (majorant_caps q J hq).andE₂.andE₁))
+  have exponent : Γ ⊢[PRAAx] le B (two*shell (observation q J)) := by
+    change Γ ⊢[PRAAx] le B (two*(num 12*B+num 5))
+    ipra_le 23*sl (zero_le B)+10
+  exact le_trans cap (pw_le_pw_exp Common.one_le_two exponent)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalFiniteEulerSchedule
