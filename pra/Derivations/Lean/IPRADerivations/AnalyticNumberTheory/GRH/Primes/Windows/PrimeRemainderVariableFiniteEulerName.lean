@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedEulerFixedGapQuotientBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderVariableFiniteEuler
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEulerMeanRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderFiniteEulerRetainedName
@@ -17,6 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderVariableFiniteE
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
+open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianExponentialReference (unit_monotone)
@@ -43,9 +45,11 @@ open PrimeRemainderVariableFiniteEuler
   (observedMean observed_mean_character_first weightBody weightData subst_weightData retained_column_readback principal_column_readback)
 open PrincipalRightVaryingMomentName (nameF input momentClock momentCutoff subst_momentClock subst_momentCutoff prefix_against_name_at_smaller_gap)
 open RawCharacterDyadicRate (gap subst_gap)
+open RawCharacterFractionalLogTail (strideBudget)
 open RetainedMobiusRightStripLower (denominatorLinear)
 open RetainedVaryingEulerCutoffClock (cutoffClock clock_accepts_floor subst_cutoffClock)
-open RetainedVaryingEulerLogRecurrence (namedClock namedCutoff subst_namedClock subst_namedCutoff)
+open RetainedEulerFixedGapQuotientBudget (costCap subst_costCap cost_le_cap)
+open RetainedVaryingEulerLogRecurrence (factorError subst_factorError namedClock namedCutoff subst_namedClock subst_namedCutoff)
 open RetainedVaryingEulerProduct (eulerHead)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -280,9 +284,77 @@ theorem computed_column_budget (q d b m : PTm n) :
     Γ ⊢[PRAAx] columnBudget q d b m (totalCost q d b m) :=
   computed_column_budget_at_gap q d b m b
 
+
+private def uniformRowCost (b g : PTm n) : PTm n :=
+  (two*denominatorLinear b)*(succ zero*factorError g zero+two)+costCap b g
+
+ipra_subst uniformRowCost [RetainedMobiusRightStripLower.denominatorLinear,GaussianDyadicPrefixBounds.subst_capLinear,
+  subst_factorError,subst_costCap,PTm.subst_num,PTm.subst_succ,PTm.subst_zero,one,two]
+
+/-- A single quadratic budget pays the difference in every character column,
+including the final column with a principal first term. -/
+def uniformColumnCost (b g : PTm n) : PTm n :=
+  one+two*uniformRowCost b g
+
+ipra_subst uniformColumnCost [subst_uniformRowCost,one,two]
+
+private theorem row_cost_le_uniform (q j b m g : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q j (b+m) b b)
+    (hg : Γ ⊢[PRAAx] le one g) (hgap : Γ ⊢[PRAAx] gap g (b+m) b) :
+    Γ ⊢[PRAAx] le (rowErrorAtGap q j (b+m) b g) (uniformRowCost b g) :=
+  add_le_add_left _ (cost_le_cap q j (b+m) b g zero zero b hs hg hgap)
+
+private theorem twist_cost_le_uniform (q d j b m g : PTm n)
+    (hs : Γ ⊢[PRAAx] source q d) (hj : Γ ⊢[PRAAx] lt j (succ (count q)))
+    (hb : Γ ⊢[PRAAx] le one b) (hbm : Γ ⊢[PRAAx] lt b (b+m))
+    (hg : Γ ⊢[PRAAx] le one g) (hgap : Γ ⊢[PRAAx] gap g (b+m) b) :
+    Γ ⊢[PRAAx] le (rowErrorAtGap (q*d) (twist q d j) (b+m) b g) (uniformRowCost b g) := by
+  have hqd := positive_product _ _ hs.andE₁ (le_trans Common.one_le_two (prime_two hs.andE₂.andE₁))
+  have ho := (twist_table_live q d j hs.andE₁ hs.andE₂.andE₁ hs.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂ hj).andE₁
+  exact row_cost_le_uniform (q*d) (twist q d j) b m g (retained_source _ _ _ _ hqd ho hb hbm) hg hgap
+
+private theorem retained_cost_le_uniform (q d j b m g : PTm n)
+    (hs : Γ ⊢[PRAAx] source q d) (hj : Γ ⊢[PRAAx] lt j (count q))
+    (hb : Γ ⊢[PRAAx] le one b) (hbm : Γ ⊢[PRAAx] lt b (b+m))
+    (hg : Γ ⊢[PRAAx] le one g) (hgap : Γ ⊢[PRAAx] gap g (b+m) b) :
+    Γ ⊢[PRAAx] le (retainedCost q d j b m g) (uniformColumnCost b g) := by
+  let U := uniformRowCost b g
+  have plain := row_cost_le_uniform q j b m g (retained_source _ _ _ _ hs.andE₁ hj hb hbm) hg hgap
+  have twisted := twist_cost_le_uniform q d j b m g hs (lt_of_lt_of_le hj (le_succ_self _)) hb hbm hg hgap
+  exact le_trans (add_le_add₂ plain twisted)
+    (le_congr (.eqRefl _) (show Γ ⊢[PRAAx] one+(U+U) ≐ uniformColumnCost b g from by
+      change Γ ⊢[PRAAx] one+(U+U) ≐ one+two*U
+      ipra_ring) (le_add_left (U+U) one))
+
+/-- The augmented character list is uniformly paid over every numerator
+at the same positive gap. -/
+theorem uniform_column_budget_at_gap (q d b m g : PTm n)
+    (hs : Γ ⊢[PRAAx] source q d)
+    (hb : Γ ⊢[PRAAx] le one b) (hbm : Γ ⊢[PRAAx] lt b (b+m))
+    (hg : Γ ⊢[PRAAx] le one g) (hgap : Γ ⊢[PRAAx] gap g (b+m) b) :
+    Γ ⊢[PRAAx] columnBudgetAtGap q d b m g (uniformColumnCost b g) := by
+  let U := uniformRowCost b g
+  have last := twist_cost_le_uniform q d (count q) b m g hs (le_refl _) hb hbm hg hgap
+  have lastPaid := le_trans (add_le_add_left one last)
+    (add_le_add_left one (le_congr (one_mul U) (.eqRefl _) (mul_le_mul_right U Common.one_le_two)))
+  refine .andI ?_ lastPaid
+  ipra_enter [hj] using [subst_uniformColumnCost, subst_count]
+  let sh (x : PTm n) := Syn.shift x
+  let j : PTm (n+1) := var 0
+  let Δ := lt j (count (sh q)) :: Γ.map Fm.shift
+  have hs' : Δ ⊢[PRAAx] source (sh q) (sh d) := .andI (Order.shift_one_le hs.andE₁).wk
+    (.andI (AnalyticNumberTheory.Fermat.prime_shift hs.andE₂.andE₁).wk
+      (.andI (qc_shift_odd hs.andE₂.andE₂.andE₁).wk (Gcd.shift_coprime hs.andE₂.andE₂.andE₂).wk))
+  have hbm' : Δ ⊢[PRAAx] lt (sh b) (sh b+sh m) := by
+    simpa only [sh,Syn.shift,PTm.subst_add] using (Order.shift_lt hbm).wk
+  have hgap' : Δ ⊢[PRAAx] gap (sh g) (sh b+sh m) (sh b) := by
+    simpa only [sh,Syn.shift,Fm.shift,subst_gap,PTm.subst_add] using hgap.shift.wk
+  exact retained_cost_le_uniform (sh q) (sh d) j (sh b) (sh m) (sh g) hs' hj
+    (Order.shift_one_le hb).wk hbm' (Order.shift_one_le hg).wk hgap'
+
 open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRootAdequacySchedule (binary_power_budget)
-open GaussianRootSchedule (binaryLength subst_binaryLength)
+open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal subst_binaryLength)
 
 def meanPrecisionAtGap (r q d b m g : PTm n) : PTm n :=
   r+binaryLength (succ (count q)*totalCostAtGap q d b m g)
@@ -292,6 +364,24 @@ ipra_subst meanPrecisionAtGap [subst_binaryLength,subst_count,subst_totalCostAtG
 def meanPrecision (r q d b m : PTm n) : PTm n := meanPrecisionAtGap r q d b m b
 
 ipra_subst meanPrecision [subst_meanPrecisionAtGap]
+
+private theorem observed_against_named_mean_paid_by (q d b m g X floor p r s t A : PTm n)
+    (hs : Γ ⊢[PRAAx] source q d) (hb : Γ ⊢[PRAAx] le one b) (hbm : Γ ⊢[PRAAx] lt b (b+m))
+    (hg : Γ ⊢[PRAAx] le one g) (hgb : Γ ⊢[PRAAx] le g b) (hgap : Γ ⊢[PRAAx] gap g (b+m) b)
+    (hBudget : Γ ⊢[PRAAx] columnBudgetAtGap q d b m g A)
+    (hStage : Γ ⊢[PRAAx] le (r+binaryLength (succ (count q)*A)) s)
+    (hf : Γ ⊢[PRAAx] floorsAtGap b m g X floor p s t) :
+    let K := realRootClock X floor p b m
+    let E := ap2 nameF t (input q (b+m) b zero zero b zero)
+    Γ ⊢[PRAAx] distanceBounded (observedMean q d (p+num 552) p K b m X)
+      (strictRightEulerMean s q d b m E) one (unit r) := by
+  intro K E
+  let C := succ (count q)
+  have near := observed_against_named_mean_at_gap q d b m g X floor p s t A hs hb hbm hg hgb hgap hf hBudget
+  have pay : Γ ⊢[PRAAx] le ((C*A)*unit r) (one*unit s) :=
+    le_congr (.eqRefl _) (one_mul _).eqSymm
+      (le_trans (binary_power_budget (C*A) r) (unit_monotone hStage))
+  exact distance_radius_mono _ _ _ _ _ _ (unit_positive s) (unit_positive r) pay near
 
 /-- The literal prefix at the shorter fixed-gap cutoff approximates
 the unchanged normalized mean at the actual variable point. -/
@@ -303,16 +393,106 @@ theorem observed_against_named_mean_paid_at_gap (q d b m g X floor p r s t : PTm
     let K := realRootClock X floor p b m
     let E := ap2 nameF t (input q (b+m) b zero zero b zero)
     Γ ⊢[PRAAx] distanceBounded (observedMean q d (p+num 552) p K b m X)
-      (strictRightEulerMean s q d b m E) one (unit r) := by
-  intro K E
-  let A := totalCostAtGap q d b m g
-  let C := succ (count q)
-  have near := observed_against_named_mean_at_gap q d b m g X floor p s t A hs hb hbm hg hgb hgap hf
-    (computed_column_budget_at_gap q d b m g)
-  have pay : Γ ⊢[PRAAx] le ((C*A)*unit r) (one*unit s) :=
-    le_congr (.eqRefl _) (one_mul _).eqSymm
-      (le_trans (binary_power_budget (C*A) r) (unit_monotone hStage))
-  exact distance_radius_mono _ _ _ _ _ _ (unit_positive s) (unit_positive r) pay near
+      (strictRightEulerMean s q d b m E) one (unit r) :=
+  observed_against_named_mean_paid_by q d b m g X floor p r s t (totalCostAtGap q d b m g)
+    hs hb hbm hg hgb hgap (computed_column_budget_at_gap q d b m g) hStage hf
+
+/-- A common precision for every strict-right numerator over the same denominator. -/
+def uniformPrecisionAtGap (r q b g : PTm n) : PTm n :=
+  r+binaryLength (succ (count q)*uniformColumnCost b g)
+
+ipra_subst uniformPrecisionAtGap
+  [subst_binaryLength,subst_count,subst_uniformColumnCost,PTm.subst_succ,PTm.subst_mul,PTm.subst_add]
+
+/-- This coefficient depends only on the fixed lower gap. -/
+def columnQuadraticCoefficient (g : PTm n) : PTm n :=
+  num 54*(two*strideBudget one g)+two*(succ zero*factorError g zero+two)+num 27
+
+/-- A single coefficient times the square of the linear raw margin
+majorizes the cost for the augmented list. -/
+theorem uniformColumnCost_le_square (b g : PTm n) :
+    let B := two*denominatorLinear b
+    Γ ⊢[PRAAx] le (uniformColumnCost b g) (columnQuadraticCoefficient g*(B*B)) := by
+  intro B
+  let L := two*strideBudget one g
+  let F := succ zero*factorError g zero+two
+  let P := num 48*L
+  let W := two*F+num 16
+  let C := num 6*L+num 11
+  have hB := positive_product (Γ := Γ) two (denominatorLinear b) Common.one_le_two
+    (RetainedFractionalNameInverse.denominator_positive b)
+  have hSquare : Γ ⊢[PRAAx] le B (B*B) :=
+    le_congr (one_mul B) (.eqRefl _) (mul_le_mul_right B hB)
+  have hOne : Γ ⊢[PRAAx] le one (B*B) := le_trans hB hSquare
+  have read : Γ ⊢[PRAAx] uniformColumnCost b g ≐ P*(B*B)+W*B+C := by
+    unfold uniformColumnCost uniformRowCost costCap
+    dsimp only [P,W,C,B,F,L]
+    ipra_ring
+  have lower := add_le_add₂
+    (add_le_add₂ (le_refl (P*(B*B))) (mul_le_mul_left W hSquare))
+    (le_congr (Common.mul_one_right C) (.eqRefl _) (mul_le_mul_left C hOne))
+  apply le_congr read.eqSymm _ lower
+  unfold columnQuadraticCoefficient
+  dsimp only [P,W,C,F,L]
+  ipra_ring
+
+/-- The common observation clock grows at most logarithmically in the
+linear raw margin for the physical denominator. -/
+theorem uniformPrecisionAtGap_le_dyadic (r q b g : PTm n) :
+    let B := two*denominatorLinear b
+    let p := binaryLength (succ (count q)*columnQuadraticCoefficient g)
+    let k := binaryLength B
+    Γ ⊢[PRAAx] le (uniformPrecisionAtGap r q b g) (r+(p+(k+k))) := by
+  intro B p k
+  let D := succ (count q)
+  let A := D*uniformColumnCost b g
+  have hC := (binary_length_correct (Γ := Γ) (D*columnQuadraticCoefficient g)).andE₁
+  have hB := (binary_length_correct (Γ := Γ) B).andE₁
+  have read : Γ ⊢[PRAAx] unit (p+(k+k)) ≐ unit p*(unit k*unit k) :=
+    (pw_add two p (k+k)).eqTrans (congrMul (.eqRefl _) (pw_add two k k))
+  have hAssoc : Γ ⊢[PRAAx] (D*columnQuadraticCoefficient g)*(B*B) ≐
+      D*(columnQuadraticCoefficient g*(B*B)) := by ipra_ring
+  have hPay : Γ ⊢[PRAAx] le A (unit (p+(k+k))) :=
+    le_trans (mul_le_mul_left D (uniformColumnCost_le_square b g))
+      (le_congr hAssoc read.eqSymm (le_mul_mono hC (le_mul_mono hB hB)))
+  have hLen : Γ ⊢[PRAAx] le (binaryLength A) (p+(k+k)) := by
+    refine .orE (lt_or_le (p+(k+k)) (binaryLength A)) ?_ .hyp0
+    exact .botE _ ((binary_length_minimal A (p+(k+k)) .hyp0).impE hPay.wk)
+  exact add_le_add_left r hLen
+
+/-- The same uniform precision pays the original quotient's raw margin. -/
+theorem uniform_quotient_paid (r q b g s : PTm n)
+    (hs : Γ ⊢[PRAAx] le (uniformPrecisionAtGap r q b g) s) :
+    Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s) := by
+  let B := two*denominatorLinear b
+  let D := succ (count q)
+  let A := uniformColumnCost b g
+  let F := succ zero*factorError g zero+two
+  have hF : Γ ⊢[PRAAx] le one F := le_trans Common.one_le_two (le_add_left _ _)
+  have row : Γ ⊢[PRAAx] le B (uniformRowCost b g) :=
+    le_trans (le_congr (Common.mul_one_right B) (.eqRefl _) (mul_le_mul_left B hF))
+      (le_add_right _ _)
+  have col : Γ ⊢[PRAAx] le (uniformRowCost b g) A :=
+    le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ Common.one_le_two)) (le_add_left _ _)
+  have arity : Γ ⊢[PRAAx] le A (D*A) :=
+    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right A (Common.one_le_succ (count q)))
+  have hUnit : Γ ⊢[PRAAx] le (D*A) (unit s) :=
+    le_trans (binary_length_correct _).andE₁ (unit_monotone (le_trans (le_add_left _ _) hs))
+  exact le_trans row (le_trans col (le_trans arity hUnit))
+
+/-- The actual finite prefix reaches the original named mean at a precision
+depending on the denominator and gap alone. -/
+theorem observed_against_named_mean_uniform_paid_at_gap (q d b m g X floor p r s t : PTm n)
+    (hs : Γ ⊢[PRAAx] source q d) (hb : Γ ⊢[PRAAx] le one b) (hbm : Γ ⊢[PRAAx] lt b (b+m))
+    (hg : Γ ⊢[PRAAx] le one g) (hgb : Γ ⊢[PRAAx] le g b) (hgap : Γ ⊢[PRAAx] gap g (b+m) b)
+    (hStage : Γ ⊢[PRAAx] le (uniformPrecisionAtGap r q b g) s)
+    (hf : Γ ⊢[PRAAx] floorsAtGap b m g X floor p s t) :
+    let K := realRootClock X floor p b m
+    let E := ap2 nameF t (input q (b+m) b zero zero b zero)
+    Γ ⊢[PRAAx] distanceBounded (observedMean q d (p+num 552) p K b m X)
+      (strictRightEulerMean s q d b m E) one (unit r) :=
+  observed_against_named_mean_paid_by q d b m g X floor p r s t (uniformColumnCost b g)
+    hs hb hbm hg hgb hgap (uniform_column_budget_at_gap q d b m g hs hb hbm hg hgap) hStage hf
 
 theorem observed_against_named_mean_paid (q d b m X floor p r s t : PTm n)
     (hs : Γ ⊢[PRAAx] source q d) (hb : Γ ⊢[PRAAx] le one b) (hbm : Γ ⊢[PRAAx] lt b (b+m))
