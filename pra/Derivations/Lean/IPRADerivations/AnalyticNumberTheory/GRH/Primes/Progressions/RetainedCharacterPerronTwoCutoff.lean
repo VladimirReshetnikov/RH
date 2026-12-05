@@ -61,6 +61,46 @@ private theorem aggregate_pos (s X D r : PTm n) (hX : Γ ⊢[PRAAx] le one X) (h
   positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 63))
     (row_error_denominator_positive (clock s) X D hX hD)) (unit_positive r)
 
+private theorem two_cutoff_distance_of_comparisons (y q D A B P E₁ E₂ small large : PTm n)
+    (hP : Γ ⊢[PRAAx] le one P) (hB : Γ ⊢[PRAAx] le one B)
+    (h₁ : let X := two*y
+      let M := harmonicDyadicMesh X D
+      let F := fact (harmonicDyadicHorizon X D)
+      Γ ⊢[PRAAx] distanceBounded small (radiusPoint (succ (count q)*harmonicWeight M F y q) F) E₁ P)
+    (h₂ : let X := two*y
+      let M := harmonicDyadicMesh X D
+      let F := fact (harmonicDyadicHorizon X D)
+      Γ ⊢[PRAAx] distanceBounded large (radiusPoint (succ (count q)*harmonicWeight M F X q) F) E₂ P)
+    (center : Γ ⊢[PRAAx] distanceBounded large (qadd small small) A B) :
+    let X := two*y
+    let M := harmonicDyadicMesh X D
+    let F := fact (harmonicDyadicHorizon X D)
+    let C := succ (count q)
+    Γ ⊢[PRAAx] distanceBounded (radiusPoint (C*harmonicWeight M F X q) F)
+      (radiusPoint (C*(two*harmonicWeight M F y q)) F)
+      ((E₂+two*E₁)*B+A*P) (P*B) := by
+  let X := two*y
+  let M := harmonicDyadicMesh X D
+  let L := harmonicDyadicHorizon X D
+  let F := fact L
+  let C := succ (count q)
+  let U := harmonicWeight M F y q
+  let V := harmonicWeight M F X q
+  let u := radiusPoint (C*U) F
+  let v := radiusPoint (C*V) F
+  have hPB := positive_product _ _ hP hB
+  have up : Γ ⊢[PRAAx] distanceBounded v large (E₂*B) (P*B) :=
+    distance_radius_scale hP hB (distance_symmetric _ _ _ _ hP h₂)
+  have mid : Γ ⊢[PRAAx] distanceBounded large (qadd small small) (A*P) (P*B) :=
+    distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm B P) (distance_radius_scale hB hP center)
+  have down : Γ ⊢[PRAAx] distanceBounded (qadd small small) (qadd u u) ((E₁+E₁)*B) (P*B) :=
+    distance_radius_scale hP hB (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hP h₁ h₁)
+  have total := distance_triangle_same _ _ _ _ _ _ hPB (distance_triangle_same _ _ _ _ _ _ hPB up mid) down
+  have double : Γ ⊢[PRAAx] qadd u u ≐ radiusPoint (C*(two*U)) F :=
+    (radius_add_same (C*U) (C*U) F (factorial_positive L)).eqTrans (radius_congr (by ipra_ring) (.eqRefl F))
+  have error : Γ ⊢[PRAAx] E₂*B+A*P+(E₁+E₁)*B ≐ (E₂+two*E₁)*B+A*P := by ipra_ring
+  exact distance_congr (.eqRefl v) double error (.eqRefl _) total
+
 /-- At the exact common comparator mesh, pay the two finite cutoff errors
 and a centered analytic bound on their actual Perron aggregates. -/
 theorem two_cutoff_distance (s y h₁ h₂ q D r A B : PTm n)
@@ -78,38 +118,17 @@ theorem two_cutoff_distance (s y h₁ h₂ q D r A B : PTm n)
       (radiusPoint (C*(two*harmonicWeight M F y q)) F)
       (twoCutoffError s y h₁ h₂ q D r A B) (aggregateDenominator s X D r*B) := by
   let X := two*y
-  let M := harmonicDyadicMesh X D
-  let L := harmonicDyadicHorizon X D
-  let F := fact L
-  let C := succ (count q)
   let P := aggregateDenominator s X D r
-  let U := harmonicWeight M F y q
-  let V := harmonicWeight M F X q
   let small := perronValue s y h₁ q X D
   let large := perronValue s X h₂ q X D
-  let u := radiusPoint (C*U) F
-  let v := radiusPoint (C*V) F
   let E₁ := aggregateError s y h₁ q X D r
   let E₂ := aggregateError s X h₂ q X D r
   have hyX : Γ ⊢[PRAAx] le y X := cutoff_range y
   have hX := le_trans hy hyX
   have hP := aggregate_pos s X D r hX hD
-  have hPB := positive_product _ _ hP hB
-  have h₁ : Γ ⊢[PRAAx] distanceBounded small u E₁ P :=
-    average_sum_against_progression s y h₁ q X D r hq hh₁ hy hyX hD hc
-  have h₂ : Γ ⊢[PRAAx] distanceBounded large v E₂ P :=
-    average_sum_against_progression s X h₂ q X D r hq hh₂ hX (le_refl X) hD hc
-  have up : Γ ⊢[PRAAx] distanceBounded v large (E₂*B) (P*B) :=
-    distance_radius_scale hP hB (distance_symmetric _ _ _ _ hP h₂)
-  have mid : Γ ⊢[PRAAx] distanceBounded large (qadd small small) (A*P) (P*B) :=
-    distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm B P) (distance_radius_scale hB hP center)
-  have down : Γ ⊢[PRAAx] distanceBounded (qadd small small) (qadd u u) ((E₁+E₁)*B) (P*B) :=
-    distance_radius_scale hP hB (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hP h₁ h₁)
-  have total := distance_triangle_same _ _ _ _ _ _ hPB (distance_triangle_same _ _ _ _ _ _ hPB up mid) down
-  have double : Γ ⊢[PRAAx] qadd u u ≐ radiusPoint (C*(two*U)) F :=
-    (radius_add_same (C*U) (C*U) F (factorial_positive L)).eqTrans (radius_congr (by ipra_ring) (.eqRefl F))
-  have error : Γ ⊢[PRAAx] E₂*B+A*P+(E₁+E₁)*B ≐ (E₂+two*E₁)*B+A*P := by ipra_ring
-  exact distance_congr (.eqRefl v) double error (.eqRefl _) total
+  have h₁ := average_sum_against_progression s y h₁ q X D r hq hh₁ hy hyX hD hc
+  have h₂ := average_sum_against_progression s X h₂ q X D r hq hh₂ hX (le_refl X) hD hc
+  exact two_cutoff_distance_of_comparisons y q D A B P E₁ E₂ small large hP hB h₁ h₂ center
 
 /-- Pay the exact comparator allowance using one centered analytic
 bound on the literal Perron pair and the two verified aggregate errors. -/
@@ -137,5 +156,90 @@ theorem harmonic_gap_of_centered_pair (s y h₁ h₂ q D r A B T : PTm n)
     C F (twoCutoffError s y h₁ h₂ q D r A B) (P*B) (T*harmonicUnit X D)
     (Common.one_le_succ _) (factorial_positive L) (positive_product P B hP hB)
     (two_cutoff_distance s y h₁ h₂ q D r A B hq hy hh₁ hh₂ hD hB hc center) pay
+
+/-- Clear the two finite error denominators when the cutoffs use separate observations. -/
+def twoCutoffErrorAtObservations (s₁ s₂ y h₁ h₂ q D r A B : PTm n) : PTm n :=
+  let X := two*y
+  let P₁ := aggregateDenominator s₁ X D r
+  let P₂ := aggregateDenominator s₂ X D r
+  let e₁ := aggregateError s₁ y h₁ q X D r
+  let e₂ := aggregateError s₂ X h₂ q X D r
+  (e₂*P₁+two*(e₁*P₂))*B+A*(P₁*P₂)
+
+def twoCutoffDenominatorAtObservations (s₁ s₂ y D r B : PTm n) : PTm n :=
+  let X := two*y
+  (aggregateDenominator s₁ X D r*aggregateDenominator s₂ X D r)*B
+
+/-- The two literal comparator cutoffs use the same factorial scale, even when
+their Perron samples use independently scheduled observations. -/
+theorem two_cutoff_distance_at_observations (s₁ s₂ y h₁ h₂ q D r A B : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hy : Γ ⊢[PRAAx] le one y)
+    (hh₁ : Γ ⊢[PRAAx] le one h₁) (hh₂ : Γ ⊢[PRAAx] le one h₂)
+    (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
+    (hc₁ : Γ ⊢[PRAAx] le (phasePrecisionFloor (columnPrecision q r)) (charClock s₁))
+    (hc₂ : Γ ⊢[PRAAx] le (phasePrecisionFloor (columnPrecision q r)) (charClock s₂))
+    (center : let X := two*y
+      let small := perronValue s₁ y h₁ q X D
+      Γ ⊢[PRAAx] distanceBounded (perronValue s₂ X h₂ q X D) (qadd small small) A B) :
+    let X := two*y
+    let M := harmonicDyadicMesh X D
+    let F := fact (harmonicDyadicHorizon X D)
+    let C := succ (count q)
+    Γ ⊢[PRAAx] distanceBounded (radiusPoint (C*harmonicWeight M F X q) F)
+      (radiusPoint (C*(two*harmonicWeight M F y q)) F)
+      (twoCutoffErrorAtObservations s₁ s₂ y h₁ h₂ q D r A B)
+      (twoCutoffDenominatorAtObservations s₁ s₂ y D r B) := by
+  let X := two*y
+  let P₁ := aggregateDenominator s₁ X D r
+  let P₂ := aggregateDenominator s₂ X D r
+  let small := perronValue s₁ y h₁ q X D
+  let large := perronValue s₂ X h₂ q X D
+  let E₁ := aggregateError s₁ y h₁ q X D r
+  let E₂ := aggregateError s₂ X h₂ q X D r
+  have hyX : Γ ⊢[PRAAx] le y X := cutoff_range y
+  have hX := le_trans hy hyX
+  have hp₁ := aggregate_pos s₁ X D r hX hD
+  have hp₂ := aggregate_pos s₂ X D r hX hD
+  have h₁ := average_sum_against_progression s₁ y h₁ q X D r hq hh₁ hy hyX hD hc₁
+  have h₂ := average_sum_against_progression s₂ X h₂ q X D r hq hh₂ hX (le_refl X) hD hc₂
+  have upper := distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm P₂ P₁)
+    (distance_radius_scale hp₂ hp₁ h₂)
+  exact two_cutoff_distance_of_comparisons y q D A B (P₁*P₂) (E₁*P₂) (E₂*P₁) small large
+    (positive_product _ _ hp₁ hp₂) hB (distance_radius_scale hp₁ hp₂ h₁) upper center
+
+/-- An explicit allowance for the two independent observations gives the
+signed gap at the unchanged comparator mesh and harmonic unit. -/
+theorem harmonic_gap_of_centered_pair_at_observations (s₁ s₂ y h₁ h₂ q D r A B T : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hy : Γ ⊢[PRAAx] le one y)
+    (hh₁ : Γ ⊢[PRAAx] le one h₁) (hh₂ : Γ ⊢[PRAAx] le one h₂)
+    (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
+    (hc₁ : Γ ⊢[PRAAx] le (phasePrecisionFloor (columnPrecision q r)) (charClock s₁))
+    (hc₂ : Γ ⊢[PRAAx] le (phasePrecisionFloor (columnPrecision q r)) (charClock s₂))
+    (center : let X := two*y
+      let small := perronValue s₁ y h₁ q X D
+      Γ ⊢[PRAAx] distanceBounded (perronValue s₂ X h₂ q X D) (qadd small small) A B)
+    (pay : let X := two*y
+      let F := fact (harmonicDyadicHorizon X D)
+      let C := succ (count q)
+      Γ ⊢[PRAAx] le (twoCutoffErrorAtObservations s₁ s₂ y h₁ h₂ q D r A B*F)
+        (twoCutoffDenominatorAtObservations s₁ s₂ y D r B*(C*(T*harmonicUnit X D)))) :
+    Γ ⊢[PRAAx] ComparatorHarmonicProgressions.harmonicProgressionGap D y q T := by
+  let X := two*y
+  let M := harmonicDyadicMesh X D
+  let L := harmonicDyadicHorizon X D
+  let F := fact L
+  let C := succ (count q)
+  let P₁ := aggregateDenominator s₁ X D r
+  let P₂ := aggregateDenominator s₂ X D r
+  have hX := le_trans hy (cutoff_range y)
+  have hp₁ := aggregate_pos s₁ X D r hX hD
+  have hp₂ := aggregate_pos s₂ X D r hX hD
+  have pos : Γ ⊢[PRAAx] le one (twoCutoffDenominatorAtObservations s₁ s₂ y D r B) :=
+    positive_product (P₁*P₂) B (positive_product P₁ P₂ hp₁ hp₂) hB
+  exact scaled_radius_gap (harmonicWeight M F X q) (two*harmonicWeight M F y q)
+    C F (twoCutoffErrorAtObservations s₁ s₂ y h₁ h₂ q D r A B)
+    (twoCutoffDenominatorAtObservations s₁ s₂ y D r B) (T*harmonicUnit X D)
+    (Common.one_le_succ _) (factorial_positive L) pos
+    (two_cutoff_distance_at_observations s₁ s₂ y h₁ h₂ q D r A B hq hy hh₁ hh₂ hD hB hc₁ hc₂ center) pay
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronTwoCutoff
