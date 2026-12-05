@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeMoment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEntryLogarithm
 import IPRADerivations.Analysis.Stirling.Expansions.OddSeries.GaussianStirlingOddCoefficients
+import IPRADerivations.Analysis.Optimization.CubeInfimum.RationalCubeInfimumIntervals
 
 /-! Read both endpoints of the geometric log bracket at the exact
 harmonic slope and factorial denominator of the centered prime moment. -/
@@ -104,5 +105,84 @@ theorem prime_entry_harmonic_slope_bracket (grid : Grid) (horizonTerm p : PTm 1)
   exact .andI
     (upper_congr (congrFst (row_at_harmonic_slope l a s L (pred j) hL)) (.eqRefl _) (.eqRefl _) (.eqRefl _) bracket.andE₁)
     (upper_congr (.eqRefl _) (congrFst (row_at_harmonic_slope l a s L j hL)) (.eqRefl _) (.eqRefl _) bracket.andE₂)
+
+private theorem fraction_real (v F : PTm n) (hF : Γ ⊢[PRAAx] le one F) :
+    Γ ⊢[PRAAx] fstT (embed (fraction v F)) ≐ fraction v F :=
+  (fst_pair _ _).eqTrans (RationalNormalForm.normalize_fixed_point _
+    (RationalNormalForm.normalize_well_formed _ _ hF))
+
+private theorem predecessor_bounds (j : PTm n) :
+    Γ ⊢[PRAAx] le (pred j) j ⋏ le j (succ (pred j)) := by
+  refine .orE (zero_or_succ j) ?_ ?_
+  · have h : ((j ≐ zero) :: Γ) ⊢[PRAAx] j ≐ zero := Prf.hyp0
+    have before := (congrPred h).eqTrans pred_zero
+    exact .andI (le_congr before.eqSymm h.eqSymm (le_refl zero))
+      (le_congr h.eqSymm (.eqRefl _) (zero_le _))
+  · have h : ((j ≐ succ (pred j)) :: Γ) ⊢[PRAAx] j ≐ succ (pred j) := Prf.hyp0
+    exact .andI (le_of_lt (Common.pred_lt h)) (le_congr h.eqSymm (.eqRefl _) (le_refl _))
+
+/-- The sampled log of a prime power differs from the actual integer
+slope at its entry row by at most one geometric step plus the explicit
+same-clock evaluation error. Both contributions are on a common denominator. -/
+theorem prime_entry_harmonic_slope_error (grid : Grid) (horizonTerm p : PTm 1) (x l L : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizonTerm p) x) (scalarAt horizonTerm x))
+    (hL : Γ ⊢[PRAAx] le (horizon (succ (scalarAt grid.denominator x)) (scalarAt grid.denominator x) (mesh l)) L) :
+    let j := crossing (primeHinge grid horizonTerm p) x
+    let s := scalarAt grid.denominator x
+    let a := scalarAt grid.scale x
+    let C := harmonicSlope a s (mesh l) L
+    let E := pw a (num 3)
+    let log := fstT (ComplexPhase.logSample (clock l) (scalarAt p x))
+    let err := two+two*(E*j)
+    Γ ⊢[PRAAx] RationalValueBounds.radius log (fraction (j*C) (fact L))
+      (E*unit l+err*s) (s*unit l) := by
+  intro j s a C E log err
+  let F := fact L
+  let U := unit l
+  let f := fun i => fraction (i*C) F
+  let lowErr := two+two*(E*pred j)
+  let payment := E*U+err*s
+  have hF : Γ ⊢[PRAAx] le one F := factorial_positive L
+  have hU : Γ ⊢[PRAAx] le one U := GaussianCoefficientNameBounds.unit_positive l
+  have bracket := prime_entry_harmonic_slope_bracket grid horizonTerm p x l L hS hp hj hL
+  have edge := predecessor_bounds (Γ := Γ) j
+  have hM : Γ ⊢[PRAAx] le one (mesh l) := GammaEulerConstantName.mesh_positive (clock l)
+  have hSufficient : Γ ⊢[PRAAx] le (mesh l*succ s) L :=
+    le_trans (RationalHarmonicInterval.left_horizon (succ s) s (mesh l)) hL
+  have gridSlope : Γ ⊢[PRAAx] le (s*C) (E*F) :=
+    (CenteredGeometricPrimeMoment.harmonic_slope_bounds a s (mesh l) L hM hSufficient).andE₂
+  have step : Γ ⊢[PRAAx] le (s*(j*C)) (s*(pred j*C)+E*F) := by
+    have budget := Common.add_le_add (le_refl (s*(pred j*C))) gridSlope
+    have succValue : Γ ⊢[PRAAx] s*(succ (pred j)*C) ≐ s*(pred j*C)+s*C := by ipra_ring
+    exact le_trans
+      (le_congr (.eqRefl _) succValue (mul_le_mul_left s (mul_le_mul_right C edge.andE₂)))
+      budget
+  have stepOrder : Γ ⊢[PRAAx] upper (f j) (f (pred j)) E s := by
+    have e := natEq (eq_add_of_le step)
+    apply RationalCubeInfimumIntervals.upper_of_representations _ _ (ZT.ofNat (j*C))
+      (ZT.ofNat (pred j*C)) F F E s hF hF
+      (fraction_represents _ _ hF) (fraction_represents _ _ hF)
+    apply zle_of_toZ (F*monus (s*(pred j*C)+E*F) (s*(j*C)))
+    simp only [ZT.toZ_mul,ZT.toZ_ofNat]
+    ipra_simps
+    linear_combination -(Groth.ι (IPRA.Q.mk Γ F))*e
+  have before : Γ ⊢[PRAAx] upper (f (pred j)) log lowErr U :=
+    upper_congr (fraction_real (pred j*C) F hF) (.eqRefl _) (.eqRefl _) (.eqRefl _) bracket.andE₁
+  have after : Γ ⊢[PRAAx] upper log (f j) err U :=
+    upper_congr (.eqRefl _) (fraction_real (j*C) F hF) (.eqRefl _) (.eqRefl _) bracket.andE₂
+  have earlierError : Γ ⊢[PRAAx] le lowErr err :=
+    add_le_add_left two (mul_le_mul_left two (mul_le_mul_left E edge.andE₁))
+  have before' : Γ ⊢[PRAAx] upper (f (pred j)) log err U :=
+    RationalValueBounds.upper_mono _ _ _ _ _ _ hU before (mul_le_mul_right U earlierError)
+  have forward : Γ ⊢[PRAAx] upper (f j) log payment (s*U) :=
+    RationalValueBounds.upper_triangle _ _ _ _ _ _ _ stepOrder before'
+  have pay : Γ ⊢[PRAAx] le (err*(s*U)) (payment*U) := by
+    unfold payment
+    exact le_congr (.eqRefl _) (by ipra_ring) (le_add_left (err*(s*U)) (E*U*U))
+  exact RationalValueBounds.radius_of_upper _ _ _ _
+    (RationalValueBounds.upper_mono _ _ _ _ _ _ hU after pay) forward
+
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderHarmonicEntryReadback
