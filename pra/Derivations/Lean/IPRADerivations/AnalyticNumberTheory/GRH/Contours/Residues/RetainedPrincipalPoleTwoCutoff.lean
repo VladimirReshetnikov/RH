@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedPrincipalPoleCenter
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootReportScale
 
 /-! Cancellation of the actual appended principal pole in the original two-cutoff comparison. -/
 
@@ -11,10 +12,16 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qadd positive_product)
-open GaussianRationalMetric (distanceBounded)
+open GaussianRationalHorner (qadd positive_product ofGaussian_canonical)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_bounded)
+open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
+open GaussianRationalReciprocal (bound_congr)
+open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)
+open GaussianRationalMetric (distanceBounded qsub)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono_same)
+open OneSidedReportScaleTerms (reportHT)
+open RetainedCrossedRootReportScale (report_smoothing_guards)
 open RetainedRectangleRootSelection (crossingBit)
 open RetainedRectangleResidueSampling (residueRow)
 open RetainedContourAppendPoint (appendPoint)
@@ -58,5 +65,76 @@ theorem doubled_cutoff_pole_distance (p₁ y h J₁ S₁ X₁ U₁ R₁ p₂ J�
       (distance_symmetric (qadd s₁ s₁) (qadd c c) (e₁+e₁) d₁ hd₁ both)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (GaussianReconstructionRoots.distance_triangle s₂ c₂ (qadd s₁ s₁) e₂ d₂ (e₁+e₁) d₁ hd₂ hd₁ v₂ pair)
+
+private theorem report_width_of_square {y t : PTm n} (h : Γ ⊢[PRAAx] le y (t*t)) :
+    Γ ⊢[PRAAx] le (reportHT y) t := by
+  let s := isqrt y
+  have hs : Γ ⊢[PRAAx] le s t := Common.le_of_sq_le (le_trans (isqrt_le y) h)
+  have upper : Γ ⊢[PRAAx] le (reportHT y) (s+one) :=
+    add_le_add_left s (GaussianRationalMonicReconstruction.monus_le_left _ _)
+  refine .orE (lt_or_eq_of_le hs) ?_ ?_
+  · have lt : (lt s t :: Γ) ⊢[PRAAx] LeanProofs.IPRA.lt s t := Prf.hyp0
+    exact le_trans upper.wk (le_congr (succ_eq_add_one s) (.eqRefl _) lt)
+  · have same : (s ≐ t) :: Γ ⊢[PRAAx] s ≐ t := Prf.hyp0
+    have square : (s ≐ t) :: Γ ⊢[PRAAx] s*s ≐ y :=
+      le_antisymm (isqrt_le y).wk
+        (le_congr (.eqRefl _) (congrMul same.eqSymm same.eqSymm) h.wk)
+    have eq : (s ≐ t) :: Γ ⊢[PRAAx] reportHT y ≐ s :=
+      (congrAdd (.eqRefl s)
+        ((congrMonus (.eqRefl one) (eqb_of_eq square)).eqTrans (le_refl one))).eqTrans (add_zero s)
+    exact le_congr eq.eqSymm same (le_refl s)
+
+/-- The actual smoothing widths at the two cutoffs differ from exact
+doubling by at most the first width in the cleared pole numerator. -/
+theorem actual_report_centers_at_double (y : PTm n) (hy : Γ ⊢[PRAAx] le (num 100) y) :
+    let h := reportHT y
+    let H := reportHT (two*y)
+    Γ ⊢[PRAAx] distanceBounded (center (two*y) H) (qadd (center y h) (center y h)) h two := by
+  intro h H
+  let y₂ := two*y
+  let c := center y h
+  let C := center y₂ H
+  let B := monus (two*h) H
+  let r := radiusPoint B two
+  have htwo : Γ ⊢[PRAAx] le one two := Common.one_le_two
+  have hy₂ : Γ ⊢[PRAAx] le y y₂ := le_of_eq_add (d := y) (by dsimp only [y₂]; ipra_ring)
+  have hlow : Γ ⊢[PRAAx] le h H :=
+    report_width_of_square (le_trans hy₂ (report_smoothing_guards y₂ (le_trans hy hy₂)).andE₂.andE₁)
+  have hhigh : Γ ⊢[PRAAx] le H (two*h) :=
+    report_width_of_square (le_trans (mul_le_mul_left two (report_smoothing_guards y hy).andE₂.andE₁)
+      (le_of_eq_add (d := two*(h*h)) (by ipra_ring)))
+  have e : Γ ⊢[PRAAx] two*h ≐ H+B := eq_add_of_le hhigh
+  have hB : Γ ⊢[PRAAx] le B h :=
+    le_of_add_le_add_right (le_congr (add_comm h B) (e.eqSymm.eqTrans (by ipra_ring))
+      (add_le_add_right B hlow))
+  have read : Γ ⊢[PRAAx] qadd C r ≐ qadd c c :=
+    (radius_add_same (two*y₂+H) B two htwo).eqTrans
+      ((radius_congr ((add_assoc (two*y₂) H B).eqTrans (congrAdd (.eqRefl _) e.eqSymm))
+        (.eqRefl two)).eqTrans (center_at_double y h))
+  have sub : Γ ⊢[PRAAx] qsub (qadd c c) C ≐ r :=
+    (qsub_congr read.eqSymm (.eqRefl C)).eqTrans (qadd_sub_cancel C r (ofGaussian_canonical _ _ htwo))
+  have dist : Γ ⊢[PRAAx] distanceBounded (qadd c c) C B two :=
+    bound_congr sub.eqSymm (.eqRefl _) (.eqRefl _) (radius_bounded B two htwo)
+  exact distance_radius_mono_same htwo hB (distance_symmetric _ _ _ _ htwo dist)
+
+/-- Combine centered estimates at the two actual report cutoffs,
+allowing a distinct positive error denominator at each cutoff. -/
+theorem actual_report_values_at_double (low high y A B C D : PTm n)
+    (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
+    (atLow : Γ ⊢[PRAAx] distanceBounded low (center y (reportHT y)) A B)
+    (atHigh : Γ ⊢[PRAAx] distanceBounded high (center (two*y) (reportHT (two*y))) C D) :
+    Γ ⊢[PRAAx] distanceBounded high (qadd low low)
+      (B*(two*C+reportHT y*D)+num 4*A*D) (two*D*B) := by
+  let c := center y (reportHT y)
+  let C₂ := center (two*y) (reportHT (two*y))
+  have htwo : Γ ⊢[PRAAx] le one two := Common.one_le_two
+  have hi := GaussianReconstructionRoots.distance_triangle high C₂ (qadd c c)
+    C D (reportHT y) two hD htwo atHigh (actual_report_centers_at_double y hy)
+  have doubled := GaussianNameArithmetic.sum_distance low c low c A A B hB atLow atLow
+  have joined := GaussianReconstructionRoots.distance_triangle high (qadd c c) (qadd low low)
+    (C*two+reportHT y*D) (D*two) (A+A) B (positive_product _ _ hD htwo) hB hi
+    (distance_symmetric _ _ _ _ hB doubled)
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (by ipra_ring) joined
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalPoleTwoCutoff
