@@ -24,19 +24,34 @@ open ChangedLevelPrimeFactor (primeSample)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem power_weight (e K a b N : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (e*b) a)
-    (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] le (pw N e*rootWeight K a b N) (unit K) := by
+private theorem weight_of_power (S K a b N : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (small : Γ ⊢[PRAAx] le (pw S b) (pw N a)) :
+    Γ ⊢[PRAAx] le (S*rootWeight K a b N) (unit K) := by
   let w := rootWeight K a b N
-  let S := pw N e
-  have small : Γ ⊢[PRAAx] le (pw S b) (pw N a) :=
-    le_congr (pw_pow N e b).eqSymm (.eqRefl _) (pw_le_pw_exp hN ha)
   have test : Γ ⊢[PRAAx] le (pw (S*w) b) (pw (unit K) b) :=
     le_congr ((pw_mul_bases S w b).eqTrans (mul_comm _ _)).eqSymm (pw_pow two K b).eqSymm
       (le_trans (mul_le_mul_left (pw w b) small) (rw_spec_le K a b N hb))
   have bs := Common.pos_of_one_le hb
   exact PowerCleared.pw_le_cancel (le_congr (congrAp2 powF bs (.eqRefl _)) (congrAp2 powF bs (.eqRefl _)) test)
+
+theorem power_weight (e K a b N : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (e*b) a)
+    (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] le (pw N e*rootWeight K a b N) (unit K) := by
+  apply weight_of_power _ _ _ _ _ hb
+  exact le_congr (pw_pow N e b).eqSymm (.eqRefl _) (pw_le_pw_exp hN ha)
+
+/-- At any rational real part a/b above one, each additional b dyadic
+scales of the index buy another factor two of decay beyond 1/N. -/
+theorem fraction_weight (r K a b N : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a)
+    (hN : Γ ⊢[PRAAx] le (pw two (r*b)) N) :
+    Γ ⊢[PRAAx] le ((N*unit r)*rootWeight K a b N) (unit K) := by
+  have hn := le_trans (unit_positive (r*b)) hN
+  apply weight_of_power _ _ _ _ _ hb
+  have grow : Γ ⊢[PRAAx] le (pw (unit r) b) N := le_congr (pw_pow two r b).eqSymm (.eqRefl _) hN
+  exact le_trans (le_congr (pw_mul_bases N (unit r) b).eqSymm (pw_succ N b).eqSymm
+    (mul_le_mul_left (pw N b) grow)) (pw_le_pw_exp hn ha)
 
 theorem square_weight (K a b N : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (two*b) a)
@@ -53,30 +68,32 @@ theorem phase_bound (p N tpos tneg den : PTm n)
     (le_congr (by ipra_ring) (by ipra_ring) (Common.add_le_add (le_refl (num 64*unit p)) hu))
     (ComplexPhaseMagnitude.sample_bound p N tpos tneg den (.andI hN hd))
 
+private theorem weighted_phase_of_weight (P K p N a b tpos tneg den : PTm n)
+    (hp : Γ ⊢[PRAAx] le (num 7) p) (hN : Γ ⊢[PRAAx] le one N) (hP : Γ ⊢[PRAAx] le one P)
+    (hw : Γ ⊢[PRAAx] le (P*rootWeight K a b N) (unit K)) (hd : Γ ⊢[PRAAx] le one den) :
+    Γ ⊢[PRAAx] bounded (weightedPhase K p a b tpos tneg den N) (num 65) (P*num 64) := by
+  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
+  have hReal : Γ ⊢[PRAAx] bounded (weight K a b N) one P :=
+    bounded_radius_mono _ _ _ _ _ (unit_positive K) hP
+      (le_congr (mul_comm _ _) (one_mul _).eqSymm hw) (weight_bound K a b N)
+  exact bound_congr (.eqRefl _) (one_mul _) (.eqRefl _)
+    (bounded_product _ _ _ _ _ _ hP h64 hReal (phase_bound p N tpos tneg den hN hd hp))
+
 /-- The raw weighted phase at real part at least two has a reciprocal-square bound. -/
 theorem weighted_phase_square_bound (K p N a b tpos tneg den : PTm n)
     (hp : Γ ⊢[PRAAx] le (num 7) p) (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b)
     (ha : Γ ⊢[PRAAx] le (two*b) a) (hd : Γ ⊢[PRAAx] le one den) :
-    Γ ⊢[PRAAx] bounded (weightedPhase K p a b tpos tneg den N) (num 65) (pw N two*num 64) := by
-  let P := pw N two
-  have hP : Γ ⊢[PRAAx] le one P := pw_one_le hN _
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
-  have hReal : Γ ⊢[PRAAx] bounded (weight K a b N) one P :=
-    bounded_radius_mono _ _ _ _ _ (unit_positive K) hP
-      (le_congr (mul_comm _ _) (one_mul _).eqSymm (square_weight K a b N hb ha hN)) (weight_bound K a b N)
-  exact bound_congr (.eqRefl _) (one_mul _) (.eqRefl _)
-    (bounded_product _ _ _ _ _ _ hP h64 hReal (phase_bound p N tpos tneg den hN hd hp))
+    Γ ⊢[PRAAx] bounded (weightedPhase K p a b tpos tneg den N) (num 65) (pw N two*num 64) :=
+  weighted_phase_of_weight _ _ _ _ _ _ _ _ _ hp hN (pw_one_le hN _) (square_weight K a b N hb ha hN) hd
 
-theorem strip_factor_bound (q ordinal c K p N a b tpos tneg den : PTm n)
+private theorem factor_of_weight (P q ordinal c K p N a b tpos tneg den : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
     (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
-    (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b)
-    (ha : Γ ⊢[PRAAx] le (two*b) a) (hd : Γ ⊢[PRAAx] le one den) :
-    Γ ⊢[PRAAx] bounded (primeSample q ordinal c K p N a b tpos tneg den) (num 17) (num 16*pw N two) := by
-  let P := pw N two
-  have hP : Γ ⊢[PRAAx] le one P := pw_one_le hN _
+    (hN : Γ ⊢[PRAAx] le one N) (hP : Γ ⊢[PRAAx] le one P)
+    (hw : Γ ⊢[PRAAx] le (P*rootWeight K a b N) (unit K)) (hd : Γ ⊢[PRAAx] le one den) :
+    Γ ⊢[PRAAx] bounded (primeSample q ordinal c K p N a b tpos tneg den) (num 17) (num 16*P) := by
   have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
-  have hPhase := weighted_phase_square_bound K p N a b tpos tneg den hp hN hb ha hd
+  have hPhase := weighted_phase_of_weight P K p N a b tpos tneg den hp hN hP hw hd
   have hChar := LocalEulerScheduledUnit.sample_unit_reserve q ordinal c N hq ho hc
   have all := bounded_product _ _ _ _ _ _ h64 (positive_product _ _ hP h64) hChar hPhase
   have su : Γ ⊢[PRAAx] le (num 65*num 65*(num 16*P)) (num 17*(num 64*(P*num 64))) := by
@@ -85,6 +102,26 @@ theorem strip_factor_bound (q ordinal c K p N a b tpos tneg den : PTm n)
     exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left P e)
   exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ h64 (positive_product _ _ hP h64))
     (positive_product _ _ (Common.one_le_succ (num 15)) hP) su all
+
+theorem strip_factor_bound (q ordinal c K p N a b tpos tneg den : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
+    (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b)
+    (ha : Γ ⊢[PRAAx] le (two*b) a) (hd : Γ ⊢[PRAAx] le one den) :
+    Γ ⊢[PRAAx] bounded (primeSample q ordinal c K p N a b tpos tneg den) (num 17) (num 16*pw N two) :=
+  factor_of_weight _ _ _ _ _ _ _ _ _ _ _ _ hq ho hc hp hN (pw_one_le hN _) (square_weight K a b N hb ha hN) hd
+
+/-- The actual sampled character row has a summable dyadic majorant at
+every rational real part strictly above one. -/
+theorem fraction_factor_bound (q ordinal c K p N a b tpos tneg den r : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
+    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a)
+    (hN : Γ ⊢[PRAAx] le (unit (r*b)) N) (hd : Γ ⊢[PRAAx] le one den) :
+    Γ ⊢[PRAAx] bounded (primeSample q ordinal c K p N a b tpos tneg den) (num 17) (num 16*(N*unit r)) := by
+  have hn := le_trans (unit_positive (r*b)) hN
+  exact factor_of_weight _ _ _ _ _ _ _ _ _ _ _ _ hq ho hc hp hn (positive_product _ _ hn (unit_positive r))
+    (fraction_weight r K a b N hb ha hN) hd
 
 open CorrectedCharacterWeightedTail (body)
 open ChangedLevelPrimePrefix (source_row prefixData subst_prefixData)
