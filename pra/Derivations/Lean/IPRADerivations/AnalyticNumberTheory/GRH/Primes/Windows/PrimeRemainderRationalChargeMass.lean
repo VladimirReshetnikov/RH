@@ -117,7 +117,8 @@ private theorem natural_radius (N : PTm n) : Γ ⊢[PRAAx] naturalPoint N ≐ ra
     (ofGaussian_canonical _ _ (le_refl _)) (le_refl _)
     (represents_congr (.eqRefl _) eq (.eqRefl _) (natural_point_represents N)) (radius_represents N one (le_refl _))
 
-private theorem gap_readback (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (huv : Γ ⊢[PRAAx] le U V) :
+/-- The gap of a proper rational base as an exact natural fraction. -/
+theorem gap_readback (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (huv : Γ ⊢[PRAAx] le U V) :
     Γ ⊢[PRAAx] qsub qone (radiusPoint U V) ≐ radiusPoint (monus V U) V := by
   let z := radiusPoint U V
   let e := radiusPoint (monus V U) V
