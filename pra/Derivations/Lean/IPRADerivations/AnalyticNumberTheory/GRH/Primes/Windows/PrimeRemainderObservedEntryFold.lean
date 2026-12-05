@@ -643,4 +643,175 @@ theorem decaying_negative_fold_distance (data : Observation) (smoothing : Smooth
   have got := distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) den er
   simpa only [Syn.shift,subst_decayDenominator,geometric_at,negative_at,decay_body_at,Δ,X,i,y] using got
 
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (dvd_fact)
+open LeanProofs.IPRA.Probability.Independence (sum_scale)
+open PrimeRemainderHarmonicBound (twistedResidue)
+
+private def scalePower (data : Observation) (x : PTm n) : PTm n :=
+  pw (scalarAt data.grid.scale x) (num 3)
+
+private def roundedLogWeight (data : Observation) (x t : PTm n) : PTm n :=
+  let E := scalePower data x
+  let w := rootWeight (scalarAt data.weightClock x) (succ E) E t
+  succ w*pw (binaryLength t+two) (scalarAt data.order x)
+
+ipra_subst scalePower [subst_scalarAt,PTm.subst_num]
+ipra_subst roundedLogWeight [subst_scalarAt,subst_scalePower,subst_rootWeight,subst_binaryLength]
+
+/-- The cleared error after the reciprocal factorial denominator
+has been canceled, still retaining the sampled Dirichlet weight. -/
+def unscaledDecayErrorBody (data : Observation) (smoothing : SmoothingData) : PTm 2 :=
+  let x := var 1
+  let t := var 0
+  let d := scalarAt smoothing.twist x
+  let q := scalarAt smoothing.modulus x
+  let M := scalarAt smoothing.mesh x
+  let F := fact (scalarAt smoothing.horizon x)
+  twistedResidue d q t*Lam wt t (pairT M F)*roundedLogWeight data x t
+
+private theorem decay_error_read (data : Observation) (i x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (decayErrorBody data) i x ≐ scalePower data x*i*roundedLogWeight data x i := by
+  rw [decay_body_at]
+  have read : Γ ⊢[PRAAx] decayAllowance data (pairT i x) ≐
+      scalePower data (sndT (pairT i x))*fstT (pairT i x)*roundedLogWeight data
+        (sndT (pairT i x)) (fstT (pairT i x)) := by
+    simp only [decayAllowance,scalePower,roundedLogWeight,E,a,packed_scale_at,parameter]
+    ipra_ring
+  have hs : Γ ⊢[PRAAx] scalePower data (sndT (pairT i x)) ≐ scalePower data x := by
+    ipra_congr (scalePower data (var 0) : PTm 1) with [snd_pair i x] using [subst_scalePower]
+  have hw : Γ ⊢[PRAAx] roundedLogWeight data (sndT (pairT i x)) (fstT (pairT i x)) ≐
+      roundedLogWeight data x i := by
+    ipra_congr (roundedLogWeight data (var 0) (var 1) : PTm 2)
+      with [snd_pair i x,fst_pair i x] using [subst_roundedLogWeight]
+  exact read.eqTrans (congrMul (congrMul hs (fst_pair i x)) hw)
+
+private theorem lam_weight_at (data : SmoothingData) (i x : PTm n) :
+    inst2 (arithmeticCoefficient data) i x =
+      twistedResidue (scalarAt data.twist x) (scalarAt data.modulus x) i*
+        Lam wt i (pairT (scalarAt data.mesh x) (fact (scalarAt data.horizon x)))*
+        quo (fact (scalarAt data.cutoff x)) i := by
+  change Syn.subst ![i,x] (arithmeticCoefficient data) = _
+  simp only [arithmeticCoefficient,twistedResidue,subst_inst2,scalarAt,
+    PTm.subst_mul,PTm.subst_monus,PTm.subst_add,subst_ap2,subst_eqb,subst_pairT,
+    Syn.subst_var,Syn.subst_subst,PTm.subst_succ,PTm.subst_zero,
+    Matrix.cons_val_zero,Matrix.cons_val_one]
+
+private theorem unscaled_error_at (data : Observation) (smoothing : SmoothingData) (i x : PTm n) :
+    inst2 (unscaledDecayErrorBody data smoothing) i x =
+      twistedResidue (scalarAt smoothing.twist x) (scalarAt smoothing.modulus x) i*
+        Lam wt i (pairT (scalarAt smoothing.mesh x) (fact (scalarAt smoothing.horizon x)))*
+        roundedLogWeight data x i := by
+  change Syn.subst ![i,x] (unscaledDecayErrorBody data smoothing) = _
+  simp only [unscaledDecayErrorBody,twistedResidue,subst_roundedLogWeight,subst_inst2,scalarAt,
+    PTm.subst_mul,PTm.subst_monus,PTm.subst_add,subst_ap2,subst_eqb,subst_pairT,
+    Syn.subst_var,Syn.subst_subst,PTm.subst_succ,PTm.subst_zero,
+    Matrix.cons_val_zero,Matrix.cons_val_one]
+
+private theorem decay_numerator_row (data : Observation) (smoothing : SmoothingData) (i x : PTm n)
+    (hi : Γ ⊢[PRAAx] le i (scalarAt smoothing.cutoff x)) :
+    Γ ⊢[PRAAx] inst2 (weightedErrorBody (arithmeticCoefficient smoothing) (decayErrorBody data)) i x ≐
+      (scalePower data x*fact (scalarAt smoothing.cutoff x))*inst2 (unscaledDecayErrorBody data smoothing) i x := by
+  let K := scalarAt smoothing.cutoff x
+  let a := scalePower data x
+  let w := roundedLogWeight data x i
+  let T := twistedResidue (scalarAt smoothing.twist x) (scalarAt smoothing.modulus x) i
+  let L := Lam wt i (pairT (scalarAt smoothing.mesh x) (fact (scalarAt smoothing.horizon x)))
+  have eq : inst2 (weightedErrorBody (arithmeticCoefficient smoothing) (decayErrorBody data)) i x =
+      inst2 (arithmeticCoefficient smoothing) i x*inst2 (decayErrorBody data) i x := by
+    simp only [weightedErrorBody,inst2,PTm.subst_mul]
+  rw [eq,lam_weight_at,unscaled_error_at]
+  refine (congrMul (.eqRefl _) (decay_error_read data i x)).eqTrans ?_
+  change Γ ⊢[PRAAx] (T*L*quo (fact K) i)*(a*i*w) ≐ (a*fact K)*(T*L*w)
+  refine .orE (lt_or_eq_of_le (zero_le i)) ?_ ?_
+  · let Δ := lt zero i::Γ
+    have pos : Δ ⊢[PRAAx] i ≐ succ (pred i) := Common.pos_of_one_le (Prf.hyp0 : Δ ⊢[PRAAx] le one i)
+    have d := dvd_fact (le_congr pos (.eqRefl _) hi.wk)
+    have recover : Δ ⊢[PRAAx] i*quo (fact K) i ≐ fact K :=
+      (congrMul pos (congrAp2 quoF (.eqRefl _) pos)).eqTrans (eq_of_dvd d).eqSymm
+    exact (by ipra_ring : Δ ⊢[PRAAx] (T*L*quo (fact K) i)*(a*i*w) ≐
+      (a*(i*quo (fact K) i))*(T*L*w)).eqTrans
+        (congrMul (congrMul (.eqRefl _) recover) (.eqRefl _))
+  · let Δ := (zero ≐ i)::Γ
+    have z : Δ ⊢[PRAAx] i ≐ zero := Prf.hyp0.eqSymm
+    have zz : Δ ⊢[PRAAx] L ≐ zero := AnalyticNumberTheory.HarmonicLambda.lam_d0 wt z
+    have left : Δ ⊢[PRAAx] (T*L*quo (fact K) i)*(a*i*w) ≐ zero :=
+      (congrMul (.eqRefl _) (congrMul (congrMul (.eqRefl _) z) (.eqRefl _))).eqTrans (by ipra_ring)
+    have right : Δ ⊢[PRAAx] (a*fact K)*(T*L*w) ≐ zero :=
+      (congrMul (.eqRefl _) (congrMul (congrMul (.eqRefl _) zz) (.eqRefl _))).eqTrans (by ipra_ring)
+    exact left.eqTrans right.eqSymm
+
+/-- In the exact decaying-error numerator, the integer row index
+cancels the reciprocal factorial multiplier. -/
+theorem decay_error_numerator_factor (data : Observation) (smoothing : SmoothingData) (x : PTm n) :
+    let K := scalarAt smoothing.cutoff x
+    let W := weightedErrorBody (arithmeticCoefficient smoothing) (decayErrorBody data)
+    Γ ⊢[PRAAx] ap2 (sumF W) (succ K) x ≐
+      (scalePower data x*fact K)*ap2 (sumF (unscaledDecayErrorBody data smoothing)) (succ K) x := by
+  intro K W
+  apply sum_scale
+  refine .allI (.impI ?_)
+  let i : PTm (n+1) := var 0
+  let X := Syn.shift x
+  let Δ := lt i (Syn.shift (succ K))::Γ.map Fm.shift
+  have ltI : Δ ⊢[PRAAx] lt i (succ (scalarAt smoothing.cutoff X)) := by
+    simpa only [Δ,K,X,Syn.shift,subst_scalarAt,ConciseIPRA.PTm.subst_succ] using
+      (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift (succ K)))
+  simpa only [Δ,i,W,X,Syn.shift,subst_scalePower,subst_scalarAt,K,Products.fact,subst_ap2,PTm.subst_mul,
+    ConciseIPRA.PTm.subst_zero]
+    using decay_numerator_row data smoothing i X (Order.le_of_lt_succ ltI)
+
+private def decayLogPower (data : Observation) (t x : PTm n) : PTm n :=
+  pw (binaryLength t+two) (scalarAt data.order x)
+
+ipra_subst decayLogPower [subst_scalarAt,subst_binaryLength,PTm.subst_num]
+
+/-- The true sampled contribution and its one-unit root rounding charge
+share the same original harmonic coefficient and local log radius. -/
+def decayComponentBody (sampled : Bool) (data : Observation) (smoothing : SmoothingData) : PTm 2 :=
+  let t := var 0
+  let x := var 1
+  let d := scalarAt smoothing.twist x
+  let q := scalarAt smoothing.modulus x
+  let M := scalarAt smoothing.mesh x
+  let F := fact (scalarAt smoothing.horizon x)
+  let E := scalePower data x
+  let W := if sampled then rootWeight (scalarAt data.weightClock x) (succ E) E t else one
+  twistedResidue d q t*Lam wt t (pairT M F)*W*decayLogPower data t x
+
+theorem decay_component_at (sampled : Bool) (data : Observation) (smoothing : SmoothingData) (t x : PTm n) :
+    inst2 (decayComponentBody sampled data smoothing) t x =
+      twistedResidue (scalarAt smoothing.twist x) (scalarAt smoothing.modulus x) t*
+        Lam wt t (pairT (scalarAt smoothing.mesh x) (fact (scalarAt smoothing.horizon x)))*
+        (if sampled then rootWeight (scalarAt data.weightClock x) (succ (scalePower data x)) (scalePower data x) t
+          else one)*pw (binaryLength t+two) (scalarAt data.order x) := by
+  change Syn.subst ![t,x] (decayComponentBody sampled data smoothing) = _
+  cases sampled <;> simp only [decayComponentBody,twistedResidue,subst_rootWeight,subst_scalePower,
+    subst_decayLogPower,subst_inst2,scalarAt,PTm.subst_mul,PTm.subst_monus,PTm.subst_add,
+    subst_ap2,subst_eqb,subst_pairT,Syn.subst_var,Syn.subst_subst,PTm.subst_succ,PTm.subst_zero,
+    Matrix.cons_val_zero,Matrix.cons_val_one,Bool.false_eq_true,if_false,if_true] <;> rfl
+
+/-- Separate the actual decaying weighted series from its root rounding
+charge at every finite cutoff. -/
+theorem decay_error_split (data : Observation) (smoothing : SmoothingData) (N x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (unscaledDecayErrorBody data smoothing)) N x ≐
+      ap2 (sumF (decayComponentBody true data smoothing)) N x+
+      ap2 (sumF (decayComponentBody false data smoothing)) N x := by
+  let f := decayComponentBody true data smoothing
+  let g := decayComponentBody false data smoothing
+  refine (sum_congr_bounded _ (PairedSum.mixB f g) x (pairT x x) N (.allI (.impI ?_))).eqTrans
+    (PairedSum.sum_mix f g N x x)
+  let X := Syn.shift x
+  let i : PTm (n+1) := var 0
+  let Δ := lt i (Syn.shift N)::Γ.map Fm.shift
+  have eq : Syn.shift (pairT x x) = pairT X X := by simp only [X,Syn.shift,subst_pairT]
+  rw [eq]
+  refine Prf.eqTrans ?_ (PairedSum.mix_at (Γ := Δ) f g i X X).eqSymm
+  rw [unscaled_error_at,show inst2 f i X = _ by exact decay_component_at true data smoothing i X,
+    show inst2 g i X = _ by exact decay_component_at false data smoothing i X]
+  dsimp only [roundedLogWeight]
+  simp only [Bool.false_eq_true,if_false,if_true]
+  ipra_ring
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderObservedEntryFold
