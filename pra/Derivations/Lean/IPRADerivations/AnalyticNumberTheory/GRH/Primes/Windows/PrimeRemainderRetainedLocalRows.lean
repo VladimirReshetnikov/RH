@@ -72,15 +72,15 @@ ipra_subst normalizedValue
 
 private def valueSchema : PTm 9 := normalizedValue (var 1) (entry (var 8) (var 0))
   (var 2) (var 3) (physicalPoint (var 4) (var 5) (var 6) (var 7))
-private def valueBody : PTm 2 := Syn.subst (Matrix.vecCons (var 0) (pairVectorField 7 (var 1))) valueSchema
-private def valueData (q J s a g S j O : PTm n) : PTm n := pairVector 7 ![q,J,s,a,g,S,j,O]
+def valueBody : PTm 2 := Syn.subst (Matrix.vecCons (var 0) (pairVectorField 7 (var 1))) valueSchema
+def valueData (q J s a g S j O : PTm n) : PTm n := pairVector 7 ![q,J,s,a,g,S,j,O]
 
 def observation (q J s a g S j O N : PTm n) : PTm n := sum valueBody N (valueData q J s a g S j O)
 
 ipra_subst valueData [pairVector]
 ipra_subst observation
 
-private theorem value_at (q J s a g S j O i : PTm n) :
+theorem value_at (q J s a g S j O i : PTm n) :
     Γ ⊢[PRAAx] inst2 valueBody i (valueData q J s a g S j O) ≐
       normalizedValue q (entry O i) J s (physicalPoint a g S j) := by
   have h := subst_pairVector_eq (Γ := Γ) valueSchema i ![q,J,s,a,g,S,j,O]
