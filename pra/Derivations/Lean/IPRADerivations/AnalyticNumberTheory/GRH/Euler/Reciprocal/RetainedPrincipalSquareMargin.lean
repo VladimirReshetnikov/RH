@@ -66,14 +66,14 @@ private theorem joint_congr {A B B' C C' : PTm n} (b : Γ ⊢[PRAAx] B ≐ B') (
 
 /-- If the squared character is principal, every original ordinate of
 absolute doubled height at least 1/R has a positive, computed center margin. -/
-theorem principal_square (requested q o J J' S H j R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+theorem principal_square_with (compact : Bool) (requested q o J J' S H j R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (ho : Γ ⊢[PRAAx] lt o (count q)) (hc : Γ ⊢[PRAAx] principalSquare q o)
     (hS : Γ ⊢[PRAAx] le one S) (hj : Γ ⊢[PRAAx] le j (two*(S*H)))
     (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hH' : Γ ⊢[PRAAx] le (two*H) (J'+num 8))
     (hR : Γ ⊢[PRAAx] le one R)
     (hord : Γ ⊢[PRAAx] le S (R*PrincipalPoleOrdinateFloor.height (two*j) (S*(two*H)))) :
-    let E := RetainedPrincipalSquareCenter.stepDen q J J' H R
-    let M := RetainedPrincipalSquareCenter.factorialCutoff q J J' H S R
+    let E := RetainedPrincipalSquareCenter.shift compact q J J' H R
+    let M := RetainedPrincipalSquareCenter.cutoffFor S E
     let g := localPrecision requested q M
     let t := g+RetainedPrincipalSquareCenter.observationFloor M q o S H j E
     Γ ⊢[PRAAx] lower (center t q o J S H j) (lipschitz q J) E := by
@@ -85,7 +85,7 @@ theorem principal_square (requested q o J J' S H j R : PTm n) (hq : Γ ⊢[PRAAx
   let p₂ := RetainedPrincipalSquareCenter.squarePhase g M q J' H S j E
   let p := RetainedPrincipalSquareCenter.tableClock g M q o J' S H j E
   let K := commonWeightClock p T
-  have hE : Γ ⊢[PRAAx] le one E := pw_one_le (Common.one_le_succ _) _
+  have hE : Γ ⊢[PRAAx] le one E := RetainedPrincipalSquareCenter.shift_positive compact q J J' H R
   have hT := positive_product _ _ hS hE
   have budget : Γ ⊢[PRAAx] le (r+r+num 18) g := le_add_left _ _
   have later : Γ ⊢[PRAAx] le g p := le_trans (le_add_right g _) (le_add_right t _)
@@ -95,16 +95,53 @@ theorem principal_square (requested q o J J' S H j R : PTm n) (hq : Γ ⊢[PRAAx
     (Common.pos_of_one_le hq) ho hc hT hT (le_trans budget later) mesh
   have B := retained_read p M q o S H j E (j*E) (T*H) (Common.pos_of_one_le hq) (.eqRefl _) (.eqRefl _)
   have C := principal_twice M q K p₂ (T+S) T H j E (Γ := Γ)
-  apply RetainedPrincipalSquareCenter.scheduled g q o J J' S H j R hq ho hS hj hH hH' hR hord
+  apply RetainedPrincipalSquareCenter.scheduled_with compact g q o J J' S H j R hq ho hS hj hH hH' hR hord
   exact bound_congr (joint_congr B C).eqSymm (.eqRefl _) (.eqRefl _) bounds
 
-def centerClock (q o J J' S H j R : PTm n) :=
-  let E := RetainedPrincipalSquareCenter.stepDen q J J' H R
-  let M := RetainedPrincipalSquareCenter.factorialCutoff q J J' H S R
+theorem principal_square (requested q o J J' S H j R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (ho : Γ ⊢[PRAAx] lt o (count q)) (hc : Γ ⊢[PRAAx] principalSquare q o)
+    (hS : Γ ⊢[PRAAx] le one S) (hj : Γ ⊢[PRAAx] le j (two*(S*H)))
+    (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hH' : Γ ⊢[PRAAx] le (two*H) (J'+num 8))
+    (hR : Γ ⊢[PRAAx] le one R)
+    (hord : Γ ⊢[PRAAx] le S (R*PrincipalPoleOrdinateFloor.height (two*j) (S*(two*H)))) :
+    let E := RetainedPrincipalSquareCenter.stepDen q J J' H R
+    let M := RetainedPrincipalSquareCenter.factorialCutoff q J J' H S R
+    let g := localPrecision requested q M
+    let t := g+RetainedPrincipalSquareCenter.observationFloor M q o S H j E
+    Γ ⊢[PRAAx] lower (center t q o J S H j) (lipschitz q J) E :=
+  principal_square_with false requested q o J J' S H j R hq ho hc hS hj hH hH' hR hord
+
+def clock (compact : Bool) (q o J J' S H j R : PTm n) :=
+  let E := RetainedPrincipalSquareCenter.shift compact q J J' H R
+  let M := RetainedPrincipalSquareCenter.cutoffFor S E
   let r := rowStage q (fact M)
   (r+r+num 18)+RetainedPrincipalSquareCenter.observationFloor M q o S H j E
 
+def centerClock (q o J J' S H j R : PTm n) := clock false q o J J' S H j R
+
 /-- The center margin holds at every later original name observation. -/
+theorem center_lower_with (compact : Bool) (t q o J J' S H j R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (ho : Γ ⊢[PRAAx] lt o (count q)) (hc : Γ ⊢[PRAAx] principalSquare q o)
+    (hS : Γ ⊢[PRAAx] le one S) (hj : Γ ⊢[PRAAx] le j (two*(S*H)))
+    (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hH' : Γ ⊢[PRAAx] le (two*H) (J'+num 8))
+    (hR : Γ ⊢[PRAAx] le one R)
+    (hord : Γ ⊢[PRAAx] le S (R*PrincipalPoleOrdinateFloor.height (two*j) (S*(two*H))))
+    (ht : Γ ⊢[PRAAx] le (clock compact q o J J' S H j R) t) :
+    Γ ⊢[PRAAx] lower (center t q o J S H j) (lipschitz q J) (RetainedPrincipalSquareCenter.shift compact q J J' H R) := by
+  let E := RetainedPrincipalSquareCenter.shift compact q J J' H R
+  let M := RetainedPrincipalSquareCenter.cutoffFor S E
+  let c := clock compact q o J J' S H j R
+  let extra := monus t c
+  let r := rowStage q (fact M)
+  let p := RetainedPrincipalSquareCenter.observationFloor M q o S H j E
+  have result := principal_square_with compact extra q o J J' S H j R hq ho hc hS hj hH hH' hR hord
+  have reindex : Γ ⊢[PRAAx] (extra+(r+r+num 18))+p ≐ c+extra := by
+    change Γ ⊢[PRAAx] (extra+(r+r+num 18))+p ≐ ((r+r+num 18)+p)+extra
+    ipra_ring
+  have clock := reindex.eqTrans (eq_add_of_le ht).eqSymm
+  exact GaussianRationalLowerBounds.lower_congr (congrAp2 RetainedTaylorEvaluationName.nameF clock (.eqRefl _))
+    (.eqRefl _) (.eqRefl _) result
+
 theorem center_lower (t q o J J' S H j R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (ho : Γ ⊢[PRAAx] lt o (count q)) (hc : Γ ⊢[PRAAx] principalSquare q o)
     (hS : Γ ⊢[PRAAx] le one S) (hj : Γ ⊢[PRAAx] le j (two*(S*H)))
@@ -112,19 +149,7 @@ theorem center_lower (t q o J J' S H j R : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hR : Γ ⊢[PRAAx] le one R)
     (hord : Γ ⊢[PRAAx] le S (R*PrincipalPoleOrdinateFloor.height (two*j) (S*(two*H))))
     (ht : Γ ⊢[PRAAx] le (centerClock q o J J' S H j R) t) :
-    Γ ⊢[PRAAx] lower (center t q o J S H j) (lipschitz q J) (RetainedPrincipalSquareCenter.stepDen q J J' H R) := by
-  let E := RetainedPrincipalSquareCenter.stepDen q J J' H R
-  let M := RetainedPrincipalSquareCenter.factorialCutoff q J J' H S R
-  let c := centerClock q o J J' S H j R
-  let extra := monus t c
-  let r := rowStage q (fact M)
-  let p := RetainedPrincipalSquareCenter.observationFloor M q o S H j E
-  have result := principal_square extra q o J J' S H j R hq ho hc hS hj hH hH' hR hord
-  have reindex : Γ ⊢[PRAAx] (extra+(r+r+num 18))+p ≐ c+extra := by
-    change Γ ⊢[PRAAx] (extra+(r+r+num 18))+p ≐ ((r+r+num 18)+p)+extra
-    ipra_ring
-  have clock := reindex.eqTrans (eq_add_of_le ht).eqSymm
-  exact GaussianRationalLowerBounds.lower_congr (congrAp2 RetainedTaylorEvaluationName.nameF clock (.eqRefl _))
-    (.eqRefl _) (.eqRefl _) result
+    Γ ⊢[PRAAx] lower (center t q o J S H j) (lipschitz q J) (RetainedPrincipalSquareCenter.stepDen q J J' H R) :=
+  center_lower_with false t q o J J' S H j R hq ho hc hS hj hH hH' hR hord ht
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalSquareMargin
