@@ -29,12 +29,12 @@ open GaussianRationalLowerBounds (lower lower_congr lower_from_representation pr
   reciprocal_identity_of_lower inverse_bound)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalLinearProduct (qadd_commutative)
-open GaussianRationalMetric (qnegative qsub distanceBounded bounded)
+open GaussianRationalMetric (qnegative qnegative_canonical qsub distanceBounded bounded)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (reciprocal bound_congr bounded_negative bounded_product)
 open GaussianRationalReconstruction (qsub_zero_right)
-open GaussianRationalRoundedPower (multiply_distance_bound)
+open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qmul_zero_right qzero_canonical)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -99,14 +99,24 @@ theorem normalized_size (p z C A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (bounded_product _ _ _ _ _ _ (Common.one_le_succ (num 5)) hB reciprocalBound
       (bounded_negative C A B hB h))
 
+private theorem divide_turn_distance (p z C A E D M : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D) (hM : Γ ⊢[PRAAx] le one M) (hA : Γ ⊢[PRAAx] canonical A)
+    (lo : Γ ⊢[PRAAx] lower (ap2 fullTurnName p z) M one)
+    (near : Γ ⊢[PRAAx] distanceBounded (qnegative C) (qmul (ap2 fullTurnName p z) A) E D) :
+    Γ ⊢[PRAAx] distanceBounded (normalizeContour p z C) A E (M*D) := by
+  let Z := ap2 fullTurnName p z
+  let I := reciprocal Z
+  have inv := inverse_bound Z M one hM (le_refl one) lo
+  have ident := (qmul_commutative I Z).eqTrans (reciprocal_identity_of_lower Z M one hM (le_refl one) lo)
+  exact distance_congr (.eqRefl _) (cancel_nested_product I Z A hA ident) (one_mul E) (.eqRefl _)
+    (distance_mul_left hM hD inv near)
+
 /-- Cancelling the signed full turn preserves the error budget. -/
 theorem normalize_contour_distance (p z C A E D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hA : Γ ⊢[PRAAx] canonical A)
     (near : Γ ⊢[PRAAx] distanceBounded C (qmul (qnegative (ap2 fullTurnName p z)) A) E D) :
     Γ ⊢[PRAAx] distanceBounded (normalizeContour p z C) A E D := by
   let Z := ap2 fullTurnName p z
-  let I := reciprocal Z
-  have lo := full_turn_lower (Γ := Γ) p z
   have canon : Γ ⊢[PRAAx] canonical Z := by
     have e := (CharacterMachinFullTurnName.name_at (Γ := Γ) p one z (le_refl one)).eqTrans (full_turn_phase_literal p)
     exact GaussianRationalHorner.canonical_congr e (qmul_canonical _ _)
@@ -114,10 +124,22 @@ theorem normalize_contour_distance (p z C A E D : PTm n)
     (qmul_congr (negative_involution Z canon) (.eqRefl A))
   have err := distance_congr (.eqRefl _) sign (.eqRefl _) (.eqRefl _)
     (negative_distance C (qmul (qnegative Z) A) E D hD near)
-  have inv := inverse_bound Z one one (le_refl one) (le_refl one) lo
-  have ident := (qmul_commutative I Z).eqTrans (reciprocal_identity_of_lower Z one one (le_refl one) (le_refl one) lo)
-  exact distance_congr (.eqRefl _) (cancel_nested_product I Z A hA ident) (.eqRefl _) (.eqRefl _)
-    (multiply_distance_bound I (qnegative C) (qmul Z A) E D hD inv err)
+  exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (one_mul D)
+    (divide_turn_distance p z C A E D one hD (le_refl one) hA (full_turn_lower p z) err)
+
+/-- The normalized right edge approximates the negative crossed-residue
+sum with error divided by six, using the exact sampled Machin turn. -/
+theorem normalize_contour_residue_distance_six (p z C R E D : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D)
+    (near : Γ ⊢[PRAAx] distanceBounded C (qmul R (ap2 fullTurnName p z)) E D) :
+    Γ ⊢[PRAAx] distanceBounded (normalizeContour p z C) (qnegative R) E (num 6*D) := by
+  let Z := ap2 fullTurnName p z
+  have sign : Γ ⊢[PRAAx] qnegative (qmul R Z) ≐ qmul Z (qnegative R) :=
+    (negative_product R Z).eqTrans (qmul_commutative (qnegative R) Z)
+  have err := distance_congr (.eqRefl _) sign (.eqRefl _) (.eqRefl _)
+    (negative_distance C (qmul R Z) E D hD near)
+  exact divide_turn_distance p z C (qnegative R) E D (num 6) hD (Common.one_le_succ (num 5))
+    (qnegative_canonical R) (full_turn_lower_six p z) err
 
 
 /-- Solve a signed contour sum for the normalized right edge.
