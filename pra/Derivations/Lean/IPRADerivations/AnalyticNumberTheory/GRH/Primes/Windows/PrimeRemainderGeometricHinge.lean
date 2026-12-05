@@ -738,4 +738,59 @@ theorem prime_entry_dirichlet_weight (grid : Grid) (horizon p : PTm 1) (x k : PT
   exact .andI (le_congr (.eqRefl _) (congrMul (value (congrSucc read)) (.eqRefl _)) enc.andE₁)
     (le_congr (congrMul (value read) (.eqRefl _)) (.eqRefl _) enc.andE₂)
 
+
+/-- When the requested precision scale `P` is at most both grid scales,
+the two normalized first-entry samples differ by at most `1/P`.
+The actual common denominator is `2^k p(S+1)^j`. -/
+theorem prime_entry_dirichlet_error (grid : Grid) (horizon p : PTm 1) (x k P : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizon p) x) (scalarAt horizon x))
+    (hP : Γ ⊢[PRAAx] le P (scalarAt grid.denominator x) ⋏ le P (pw two k)) :
+    let j := crossing (primeHinge grid horizon p) x
+    let S := scalarAt grid.denominator x
+    let E := pw (scalarAt grid.scale x) (num 3)
+    let q := scalarAt p x
+    let D := pw two k
+    let V := pw (succ S) j
+    let entry := D*pw S j
+    let sample := rootWeight k (succ E) E q*q*V
+    let denominator := D*q*V
+    Γ ⊢[PRAAx] le (P*entry) (P*sample+denominator) ⋏ le (P*sample) (P*entry+denominator) := by
+  intro j S E q D V entry sample denominator
+  have enc := prime_entry_dirichlet_weight grid horizon p x k hS ha hp hj
+  have hLower : Γ ⊢[PRAAx] le entry (sample+q*V) :=
+    le_congr (.eqRefl _) (by dsimp only [sample]; ipra_ring) enc.andE₁
+  have hUpper : Γ ⊢[PRAAx] le (S*sample) (S*entry+entry) :=
+    le_congr (by dsimp only [sample]; ipra_ring) (by dsimp only [entry]; ipra_ring) enc.andE₂
+  have denLower : Γ ⊢[PRAAx] le entry denominator := by
+    have rise := pw_le_pw j (le_succ_self (Γ := Γ) S)
+    have weight : Γ ⊢[PRAAx] le V (q*V) :=
+      le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right V hp)
+    exact le_congr (.eqRefl _) (by dsimp only [denominator]; ipra_ring)
+      (mul_le_mul_left D (le_trans rise weight))
+  refine .andI ?_ ?_
+  · have pay := mul_le_mul_right (q*V) hP.andE₂
+    have scaled : Γ ⊢[PRAAx] le (P*entry) (P*sample+P*(q*V)) :=
+      le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left P hLower)
+    refine le_trans scaled ?_
+    exact add_le_add_left (P*sample)
+      (le_congr (.eqRefl _) (by dsimp only [denominator]; ipra_ring) pay)
+  · refine .orE (le_total sample entry) ?_ ?_
+    · exact le_trans (mul_le_mul_left P Prf.hyp0) (le_add_right _ _)
+    · let Δ := le entry sample :: Γ
+      let d := monus sample entry
+      have decomp : Δ ⊢[PRAAx] sample ≐ entry+d := eq_add_of_le Prf.hyp0
+      have balance : Δ ⊢[PRAAx] S*sample ≐ S*d+S*entry :=
+        (congrMul (.eqRefl _) decomp).eqTrans (by ipra_ring)
+      have cost : Δ ⊢[PRAAx] le (S*d) entry :=
+        le_of_add_le_add_right (c := S*entry)
+          (le_congr balance (add_comm _ _) hUpper.wk)
+      have settle : Δ ⊢[PRAAx] le (P*d) denominator :=
+        le_trans (mul_le_mul_right d hP.andE₁.wk) (le_trans cost denLower.wk)
+      exact le_congr
+        ((congrMul (.eqRefl _) decomp).eqTrans (by ipra_ring)).eqSymm
+        (.eqRefl _) (add_le_add_left (P*entry) settle)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderGeometricHinge
