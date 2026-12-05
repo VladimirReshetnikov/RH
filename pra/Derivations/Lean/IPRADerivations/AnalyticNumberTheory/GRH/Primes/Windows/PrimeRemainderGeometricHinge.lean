@@ -473,6 +473,108 @@ def primeRemainderHinge (grid : Grid) (horizon : PTm 1) (data : SmoothingData) :
   let h := primeHinge shiftGrid (secondParameter horizon) (fstT (var 0))
   { h with weight := inst2 (arithmeticCoefficient data) (fstT (var 1)) (sndT (var 1))*h.weight }
 
+/-- Lift the scalar grid parameters through a pair carrying the integer
+index and the original input. -/
+def packedGrid (grid : Grid) : Grid :=
+  { grid with
+    scale := secondParameter grid.scale
+    denominator := secondParameter grid.denominator
+    order := secondParameter grid.order }
+
+theorem packed_scale_at (grid : Grid) (x : PTm n) :
+    scalarAt (packedGrid grid).scale x = scalarAt grid.scale (sndT x) :=
+  secondParameter_at _ _
+
+theorem packed_denominator_at (grid : Grid) (x : PTm n) :
+    scalarAt (packedGrid grid).denominator x = scalarAt grid.denominator (sndT x) :=
+  secondParameter_at _ _
+
+theorem packed_order_at (grid : Grid) (x : PTm n) :
+    scalarAt (packedGrid grid).order x = scalarAt grid.order (sndT x) :=
+  secondParameter_at _ _
+
+/-- The geometric hinge for the integer in the first field of the pair,
+before multiplication by its arithmetic coefficient. -/
+def packedPrimeHinge (grid : Grid) (horizon : PTm 1) : Hinge :=
+  primeHinge (packedGrid grid) (secondParameter horizon) (fstT (var 0))
+
+theorem packed_horizon_at (grid : Grid) (horizon : PTm 1) (x : PTm n) :
+    scalarAt (packedPrimeHinge grid horizon).horizon x = scalarAt horizon (sndT x) :=
+  secondParameter_at _ _
+
+/-- A single unweighted clipped contribution, with the original
+integer cutoff and the original common geometric scale. -/
+def integerMassBody (grid : Grid) (horizon : PTm 1) : PTm 2 :=
+  ap2 (sumF (hingeBody (packedPrimeHinge grid horizon))) (scalarAt horizon (var 1))
+    (pairT (var 0) (var 1))
+
+theorem integer_mass_at (grid : Grid) (horizon : PTm 1) (p x : PTm n) :
+    inst2 (integerMassBody grid horizon) p x =
+      ap2 (sumF (hingeBody (packedPrimeHinge grid horizon))) (scalarAt horizon x) (pairT p x) := by
+  simp only [integerMassBody,inst2,subst_ap2,subst_scalarAt,subst_pairT,
+    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+
+/-- The integer-indexed clipped contribution with the actual
+nonnegative harmonic arithmetic coefficient. -/
+def weightedIntegerMassBody (grid : Grid) (horizon : PTm 1) (data : SmoothingData) : PTm 2 :=
+  arithmeticCoefficient data*integerMassBody grid horizon
+
+theorem weighted_integer_mass_at (grid : Grid) (horizon : PTm 1) (data : SmoothingData) (p x : PTm n) :
+    inst2 (weightedIntegerMassBody grid horizon data) p x =
+      inst2 (arithmeticCoefficient data) p x*inst2 (integerMassBody grid horizon) p x := by
+  simp only [weightedIntegerMassBody,inst2,PTm.subst_mul]
+
+private theorem weighted_hinge_at (grid : Grid) (horizon : PTm 1) (data : SmoothingData) (i p x : PTm n) :
+    let H := primeRemainderHinge grid horizon data
+    let h := packedPrimeHinge grid horizon
+    Γ ⊢[PRAAx] inst2 (hingeBody H) i (pairT p x) ≐
+      inst2 (arithmeticCoefficient data) p x*inst2 (hingeBody h) i (pairT p x) := by
+  intro H h
+  let y := pairT p x
+  have wt : inst2 H.weight i y =
+      inst2 (arithmeticCoefficient data) (fstT y) (sndT y)*inst2 h.weight i y := by
+    change Syn.subst ![i,y] H.weight = _
+    simp only [H,primeRemainderHinge,PTm.subst_mul,subst_inst2,subst_fstT,subst_sndT,
+      Syn.subst_var,Matrix.cons_val_one]
+    rfl
+  rw [show pairT p x = y from rfl,read_hinge,read_hinge,read_factor,read_factor,wt]
+  change Γ ⊢[PRAAx] (inst2 (arithmeticCoefficient data) (fstT y) (sndT y)*inst2 h.weight i y)*
+      pw (scalarAt h.largeBase y) (monus (scalarAt h.horizon y) i)*
+        monus (pw (scalarAt h.largeBase y) i) (scalarAt h.primePower y*pw (scalarAt h.smallBase y) i) ≐ _
+  exact (congrMul (congrMul (congrMul (congrInst2 _ (fst_pair p x) (snd_pair p x)) (.eqRefl _))
+      (.eqRefl _)) (.eqRefl _)).eqTrans (by ipra_ring)
+
+private theorem weighted_mass_column (grid : Grid) (horizon : PTm 1) (data : SmoothingData) (p N x : PTm n) :
+    let H := primeRemainderHinge grid horizon data
+    let h := packedPrimeHinge grid horizon
+    Γ ⊢[PRAAx] inst2 (pB (hingeMatrix H)) p (pairT N x) ≐
+      inst2 (arithmeticCoefficient data) p x*ap2 (sumF (hingeBody h)) N (pairT p x) := by
+  intro H h
+  refine (column_sum H p N x).eqTrans
+    (sum_scale_bounded (hingeBody H) (hingeBody h) N _ (pairT p x) (pairT p x) (.allI (.impI ?_)))
+  rw [show Syn.shift (pairT p x) = pairT (Syn.shift p) (Syn.shift x) by simp only [Syn.shift,subst_pairT],
+    show Syn.shift (inst2 (arithmeticCoefficient data) p x) =
+      inst2 (arithmeticCoefficient data) (Syn.shift p) (Syn.shift x) from subst_inst2 _ _ _ _]
+  exact weighted_hinge_at grid horizon data (var 0) (Syn.shift p) (Syn.shift x)
+
+/-- The original geometric moment equals the sum of its unweighted
+integer-indexed hinges multiplied by the literal arithmetic coefficients. -/
+theorem prime_remainder_weighted_integer_mass (grid : Grid) (horizon : PTm 1) (data : SmoothingData) (x : PTm n) :
+    let N := scalarAt horizon x
+    let K := succ (scalarAt data.cutoff x)
+    let H := primeRemainderHinge grid horizon data
+    Γ ⊢[PRAAx] momentNumerator H N K x ≐
+      ap2 (sumF (weightedIntegerMassBody grid horizon data)) K x := by
+  intro N K H
+  refine (fubini (hingeMatrix H) N K x).eqTrans
+    (sum_congr_bounded (pB (hingeMatrix H)) (weightedIntegerMassBody grid horizon data)
+      (pairT N x) x K (.allI (.impI ?_)))
+  rw [show Syn.shift (pairT N x) = pairT (Syn.shift N) (Syn.shift x) by simp only [Syn.shift,subst_pairT],
+    weighted_integer_mass_at,integer_mass_at]
+  have eq : Syn.shift N = scalarAt horizon (Syn.shift x) := subst_scalarAt _ _ _
+  rw [eq]
+  exact weighted_mass_column grid horizon data (var 0) _ (Syn.shift x)
+
 /-- Exchange and split the actual finite geometric prime sum. The bounds
 and the shared horizon needed in the general transform follow directly
 from the geometric grid and its packed parameter. -/
