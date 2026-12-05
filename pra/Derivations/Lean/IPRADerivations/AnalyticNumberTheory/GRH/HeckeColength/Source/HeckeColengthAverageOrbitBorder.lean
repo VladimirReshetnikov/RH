@@ -7,11 +7,18 @@ literal selected minor, preserving the order of its prior coordinates. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitBorder
 
 open_ipra exports
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (append power_positive positive_form divide_spec divide_unique
   append_bound digit_before digit_new)
 open HeckeColengthAverageMomentWeight (momentProfile)
+open HeckeColengthAverageOrbitGenerators (orbitGeneratorMatrix)
+open HeckeColengthAverageSelectedTrace (selectOrbitMinor select_orbit_minor_at packOrbitGenerators)
+open HeckeColengthPackedMinor (modulus width)
+open HeckeColengthPackedProducts (productTable)
+open HeckeColengthPivotMatrix (unitVector)
+open HeckeColengthResidueDeterminant (residueDeterminant)
 open HeckeColengthAverageOrbitMinorSearch (orbitMinorRows orbitMinorColumns orbitMinorSearchBound orbitMinorCandidateDet)
 open HeckeColengthAverageOrbitRankSearch (orbitRank orbit_minor_zero_above_computed_rank)
 open HeckeColengthExponentWords (exponentCount)
@@ -137,5 +144,78 @@ theorem orbit_border_determinant_zero (R T K d a r t B w i j : PTm k)
   intro n hw hn
   exact orbit_minor_zero_above_computed_rank R T K d a r t B (succ n) (orbitBorderWord K d n w i j)
     (Order.lt_succ_of_le (le_refl n)) hn (orbit_border_word_layout K d n w i j hw hi hj).andE₁
+
+/-- Select the packed source rows and columns addressed by an orbit
+candidate. Its determinant digit zero is the value used by the search. -/
+def orbitMinorTable (G K d n w : PTm k) : PTm k :=
+  selectOrbitMinor G (orbitMinorRows K d n w) (orbitMinorColumns K d n w) n
+
+/-- The retained block of the enlarged minor reads the old minor at
+every live row and column. -/
+theorem orbit_border_old_block_at (G K d n w i j x y : PTm k)
+    (hw : Γ ⊢[PRAAx] lt w (orbitMinorSearchBound K d n))
+    (hi : Γ ⊢[PRAAx] lt i (pw K d))
+    (hj : Γ ⊢[PRAAx] lt j (pw K d * exponentCount (momentProfile K d)))
+    (hx : Γ ⊢[PRAAx] lt x n) (hy : Γ ⊢[PRAAx] lt y n) :
+    let w' := orbitBorderWord K d n w i j
+    Γ ⊢[PRAAx] cell (orbitMinorTable G K d (succ n) w') x y ≐ cell (orbitMinorTable G K d n w) x y := by
+  intro w'
+  let rows := orbitMinorRows K d n w
+  let cols := orbitMinorColumns K d n w
+  let rows' := orbitMinorRows K d (succ n) w'
+  let cols' := orbitMinorColumns K d (succ n) w'
+  have oldRow := (orbit_border_prefix_at K d n w i j x hw hi hj hx).andE₁
+  have oldCol := (orbit_border_prefix_at K d n w i j y hw hi hj hy).andE₂
+  have read := select_orbit_minor_at G rows' cols' (succ n) x y
+    (lt_of_lt_of_le hx (le_succ_self n)) (lt_of_lt_of_le hy (le_succ_self n))
+  exact read.eqTrans ((entry_congr (entry_congr (.eqRefl G) oldRow) oldCol).eqTrans
+    (select_orbit_minor_at G rows cols n x y hx hy).eqSymm)
+
+/-- The last column reads the appended generator at each retained row,
+and the last row reads the appended tensor row at each retained column. -/
+theorem orbit_border_edges_at (G K d n w i j l : PTm k)
+    (hw : Γ ⊢[PRAAx] lt w (orbitMinorSearchBound K d n))
+    (hi : Γ ⊢[PRAAx] lt i (pw K d))
+    (hj : Γ ⊢[PRAAx] lt j (pw K d * exponentCount (momentProfile K d)))
+    (hl : Γ ⊢[PRAAx] lt l n) :
+    let w' := orbitBorderWord K d n w i j
+    let A := orbitMinorTable G K d (succ n) w'
+    Γ ⊢[PRAAx] (cell A l n ≐ cell G (entry (orbitMinorRows K d n w) l) j) ⋏
+      (cell A n l ≐ cell G i (entry (orbitMinorColumns K d n w) l)) := by
+  intro w' A
+  let rows' := orbitMinorRows K d (succ n) w'
+  let cols' := orbitMinorColumns K d (succ n) w'
+  have old := orbit_border_prefix_at K d n w i j l hw hi hj hl
+  have last := orbit_border_last_at K d n w i j hw hi hj
+  have live := lt_of_lt_of_le hl (le_succ_self n)
+  have lastLive : Γ ⊢[PRAAx] lt n (succ n) := Order.lt_succ_of_le (le_refl n)
+  exact .andI
+    ((select_orbit_minor_at G rows' cols' (succ n) l n live lastLive).eqTrans
+      (entry_congr (entry_congr (.eqRefl G) old.andE₁) last.andE₂))
+    ((select_orbit_minor_at G rows' cols' (succ n) n l lastLive live).eqTrans
+      (entry_congr (entry_congr (.eqRefl G) last.andE₁) old.andE₂))
+
+/-- The packed source cell at the two appended addresses is the corner
+of the bordered minor whose determinant vanishes at the searched rank. -/
+theorem orbit_rank_border_corner_and_det (R T K d a r t B w i j : PTm k)
+    (hi : Γ ⊢[PRAAx] lt i (pw K d))
+    (hj : Γ ⊢[PRAAx] lt j (pw K d * exponentCount (momentProfile K d))) :
+    let n := orbitRank R T K d a r t B
+    let w' := orbitBorderWord K d n w i j
+    let G := packOrbitGenerators R (orbitGeneratorMatrix K d a r t) (pw K d)
+      (pw K d * exponentCount (momentProfile K d))
+    let A := orbitMinorTable G K d (succ n) w'
+    (Γ ⊢[PRAAx] lt w (orbitMinorSearchBound K d n)) → (Γ ⊢[PRAAx] lt n B) →
+    (Γ ⊢[PRAAx] (cell A n n ≐ cell G i j) ⋏
+      (entry (residueDeterminant (modulus R) (productTable R T) (width R) (unitVector R) A (succ n)) zero ≐ zero)) := by
+  intro n w' G A hw hn
+  let rows' := orbitMinorRows K d (succ n) w'
+  let cols' := orbitMinorColumns K d (succ n) w'
+  have last := orbit_border_last_at K d n w i j hw hi hj
+  have live : Γ ⊢[PRAAx] lt n (succ n) := Order.lt_succ_of_le (le_refl n)
+  exact .andI
+    ((select_orbit_minor_at G rows' cols' (succ n) n n live live).eqTrans
+      (entry_congr (entry_congr (.eqRefl G) last.andE₁) last.andE₂))
+    (orbit_border_determinant_zero R T K d a r t B w i j hi hj hw hn)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitBorder
