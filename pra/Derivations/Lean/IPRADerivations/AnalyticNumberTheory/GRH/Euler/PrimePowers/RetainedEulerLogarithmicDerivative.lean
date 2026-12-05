@@ -48,7 +48,7 @@ def cost (q o a b u v den : PTm n) :=
   let e := B*GaussianNameReciprocal.R w*two+(GaussianNameReciprocal.modulus w+one)
   (two*strideBudget one b)*e+(multiplyModulus nameF (GaussianNameReciprocal.nameF nameF) x z+one)
 
-private theorem sampled_quotient (s q o a b u v den : PTm n) (h : Γ ⊢[PRAAx] source q o a b den)
+theorem sampled_quotient (s q o a b u v den : PTm n) (h : Γ ⊢[PRAAx] source q o a b den)
     (hs : Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s)) :
     Γ ⊢[PRAAx] distanceBounded (quotient (ap2 nameF s (data q o a b u v den one))
       (ap2 nameF s (data q o a b u v den zero))) (ap2 quotientF s (quotientData q o a b u v den))
