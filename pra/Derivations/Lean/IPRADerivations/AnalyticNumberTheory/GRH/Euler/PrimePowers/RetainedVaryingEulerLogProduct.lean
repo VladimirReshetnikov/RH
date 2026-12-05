@@ -48,14 +48,14 @@ ipra_subst rectangularOrder [subst_natScale,subst_readOrder,rectangularProduct,s
 
 def rectangularOrderBody : PTm 2 := rectangularOrder (var 0) (fstT (var 1)) (sndT (var 1))
 
-private theorem rectangular_order_at (r X z : PTm n) :
+theorem rectangular_order_at (r X z : PTm n) :
     Γ ⊢[PRAAx] inst2 rectangularOrderBody r (pairT X z) ≐ rectangularOrder r X z := by
   simp only [rectangularOrderBody,inst2,subst_rectangularOrder,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]
   ipra_congr (rectangularOrder (var 0) (var 1) (var 2) : PTm 3)
     with [.eqRefl r,fst_pair X z,snd_pair X z] using [subst_rectangularOrder]
 
-private theorem rectangular_order_value (l k x X r : PTm n) :
+theorem rectangular_order_value (l k x X r : PTm n) :
     Γ ⊢[PRAAx] rectangularOrder r X (cutoffData l k x) ≐
       natScale (gb k r) (rectangularProduct eulerOrderBody dirichletOrderBody X (orderData l r (monus k r) x)) := by
   have hk : Γ ⊢[PRAAx] readOrder (cutoffData l k x) ≐ k :=
@@ -76,7 +76,7 @@ private theorem binomial_le (k r : PTm n) (hr : Γ ⊢[PRAAx] le r k) :
     congrAp2 powF (.eqRefl k) (by ipra_ring)
   exact le_congr weight twos (binom_term one one hr)
 
-private theorem binomial_radius (k r : PTm n) (hr : Γ ⊢[PRAAx] le r k) :
+theorem binomial_radius (k r : PTm n) (hr : Γ ⊢[PRAAx] le r k) :
     Γ ⊢[PRAAx] bounded (naturalPoint (gb k r)) (unit k) one :=
   bounded_radius_mono_one (binomial_le k r hr)
     (bound_congr (fraction_is_radius_point (gb k r) one (le_refl one)).eqSymm (.eqRefl _) (.eqRefl _)

@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalLogName
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_den)
+open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_den bounded_radius_mono_one)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalHorner (qzero qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -71,5 +71,22 @@ theorem name_bound (s q o a b u v den k : PTm n) (hs : Γ ⊢[PRAAx] source q o 
   have norm : Γ ⊢[PRAAx] bounded (sum body M x) (radius k b) one :=
     bound_congr (qsub_zero_right _ (sum_canonical _ _ _)) (.eqRefl _) (.eqRefl _) both
   exact bound_congr (sample_at s q o a b u v den k).eqSymm (.eqRefl _) (.eqRefl _) norm
+
+private theorem radius_mono (j k b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hj : Γ ⊢[PRAAx] le j k) :
+    Γ ⊢[PRAAx] le (radius j b) (radius k b) := by
+  have step : Γ ⊢[PRAAx] le (stride j b) (stride k b) :=
+    mul_le_mul_right b (Order.succ_le_succ hj)
+  have positive : Γ ⊢[PRAAx] le one (stride k b) :=
+    GaussianRationalHorner.positive_product _ _ (Common.one_le_succ k) hb
+  have power := le_trans (pw_le_pw j step) (pw_le_pw_exp positive hj)
+  have head := mul_le_mul_right (num 17) power
+  exact Common.add_le_add (mul_le_mul_left two (Common.mul_le_mul head (unit_monotone step))) head
+
+/-- One radius bounds all named moments through a given numerical
+order, at arbitrary observation precision. -/
+theorem name_bound_through (s q o a b u v den j k : PTm n)
+    (hs : Γ ⊢[PRAAx] source q o a b den) (hj : Γ ⊢[PRAAx] le j k) :
+    Γ ⊢[PRAAx] bounded (ap2 nameF s (RawCharacterFractionalLogName.data q o a b u v den j)) (radius k b) one :=
+  bounded_radius_mono_one (radius_mono j k b hs.andE₂.andE₂.andE₁ hj) (name_bound s q o a b u v den j hs)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalLogNameBounds
