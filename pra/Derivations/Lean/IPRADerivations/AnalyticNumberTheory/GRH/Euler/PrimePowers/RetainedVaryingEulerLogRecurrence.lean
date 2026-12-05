@@ -30,14 +30,15 @@ open RetainedVaryingEulerCutoff (data subst_data)
 open RetainedVaryingEulerCutoffClock (cutoffClock clock_accepts_floor)
 open RetainedVaryingEulerLogCutoff (cutoffData subst_cutoffData orderData subst_orderData orderInput subst_orderInput
   readOrder subst_readOrder order_input_at eulerOrderBody)
-open RetainedVaryingEulerLogTail (rate mass subst_rate subst_mass dyadic_factor_rows)
+open RetainedVaryingEulerLogTail (rate mass subst_rate subst_mass dyadic_factor_rows_at_gap)
 open RetainedVaryingEulerLogProduct (subst_commonThreshold rectangularOrderBody rectangular_order_at rectangular_order_value binomial_radius)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
 open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
+open RawCharacterDyadicRate (gap subst_gap)
 open RawCharacterFractionalLogName (observationClock subst_observationClock characterClock tailIndex subst_tailIndex)
 open RawCharacterFractionalLogTail (stage subst_stage)
 open RetainedVaryingEulerLogPrecision (precision minimumCutoff rectangularClock rectangularRadius rowCost
-  comparison_at_refined_clocks dirichlet_factor_against_name)
+  comparison_at_refined_clocks_at_gap dirichlet_factor_against_name_at_gap)
 open RetainedVaryingEulerCoefficient (logError)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -150,20 +151,27 @@ theorem named_clock_floor (s X b k : PTm n) :
 
 /-- The cutoff and both observation clocks suffice at each order
 through the output order, including the complementary factors. -/
-theorem cumulative_name_guards (s X b k t : PTm n)
-    (ht : Γ ⊢[PRAAx] le t (succ k)) (hX : Γ ⊢[PRAAx] le (namedCutoff s b k) X) :
+theorem cumulative_name_guards_at_gap (s X b gapDen k t : PTm n)
+    (ht : Γ ⊢[PRAAx] le t (succ k)) (hX : Γ ⊢[PRAAx] le (namedCutoff s gapDen k) X) :
     let p := namedClock s X b k
     let g := observationClock s t b
-    Γ ⊢[PRAAx] le (stage (tailIndex s t b) t b) X ⋏ le g p ⋏ le (characterClock g) (p+num 552) := by
+    Γ ⊢[PRAAx] le (stage (tailIndex s t gapDen) t gapDen) X ⋏ le g p ⋏ le (characterClock g) (p+num 552) := by
   intro p g
   let C := requirements false s b k
-  have cutoff := le_trans (requirement_le true s b k t ht) (le_trans (le_add_left _ _) hX)
+  have cutoff := le_trans (requirement_le true s gapDen k t ht) (le_trans (le_add_left _ _) hX)
   have first : Γ ⊢[PRAAx] le g C := requirement_le false s b k t ht
   have help : Γ ⊢[PRAAx] le (phasePrecisionFloor C) p := le_add_right _ _
   have phase : Γ ⊢[PRAAx] le (phasePrecisionFloor g) p :=
     le_trans (add_le_add_right _ first) help
   exact .andI cutoff (.andI (le_trans first (le_trans (le_add_right _ _) help))
     (le_congr (.eqRefl _) (add_comm _ _) (add_le_add_left (num 552) phase)))
+
+theorem cumulative_name_guards (s X b k t : PTm n)
+    (ht : Γ ⊢[PRAAx] le t (succ k)) (hX : Γ ⊢[PRAAx] le (namedCutoff s b k) X) :
+    let p := namedClock s X b k
+    let g := observationClock s t b
+    Γ ⊢[PRAAx] le (stage (tailIndex s t b) t b) X ⋏ le g p ⋏ le (characterClock g) (p+num 552) :=
+  cumulative_name_guards_at_gap s X b b k t ht hX
 
 /-- Only the named factor needs the original coordinate and a precision
 index in addition to the finite Euler sampling data. -/
@@ -256,20 +264,20 @@ private theorem sampled_source (q o a b den p : PTm n)
   .andI hs.andE₁ (.andI hs.andE₂.andE₁ (.andI (le_add_left _ _) (.andI hp hs.andE₂.andE₂.andE₂.andE₂)))
 
 set_option maxHeartbeats 1300000 in
-private theorem euler_prefix_bound (q o c l K p a b u v den X k r t : PTm n)
+private theorem euler_prefix_bound (q o c l K p a b gapDen u v den X k r t : PTm n)
     (hs : Γ ⊢[PRAAx] source q o c p den)
-    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a)
+    (hb : Γ ⊢[PRAAx] le one b) (hg : Γ ⊢[PRAAx] le one gapDen) (hgap : Γ ⊢[PRAAx] gap gapDen a b)
     (hr : Γ ⊢[PRAAx] le r k) (ht : Γ ⊢[PRAAx] le t k) :
     let w := shiftBody eulerOrderBody
     let x := orderData l r t (data q o c l K p a b u v den)
-    Γ ⊢[PRAAx] bounded (sum w X x) (two*capLinear (mass b k) (rate b k)) one := by
+    Γ ⊢[PRAAx] bounded (sum w X x) (two*capLinear (mass gapDen k) (rate gapDen k)) one := by
   intro w x
-  let M := mass b k
-  let R := rate b k
+  let M := mass gapDen k
+  let R := rate gapDen k
   let A := two*capLinear M R
   have rows : Γ ⊢[PRAAx] GaussianDyadicRowTail.rows w x R M :=
-    dyadic_factor_rows true q o c l K p a b u v den k r t hs hb ha hr ht
-  have ratePos : Γ ⊢[PRAAx] le one R := positive_product _ _ (Common.one_le_succ _) hb
+    dyadic_factor_rows_at_gap true q o c l K p a b gapDen u v den k r t hs hb hg hgap hr ht
+  have ratePos : Γ ⊢[PRAAx] le one R := positive_product _ _ (Common.one_le_succ _) hg
   have dist : Γ ⊢[PRAAx] distanceBounded (sum w X x) (sum w zero x) A one :=
     any_pair_linear w x R M X zero ratePos rows
   have norm : Γ ⊢[PRAAx] distanceBounded (sum w X x) qzero A one :=
@@ -280,18 +288,19 @@ def factorError (b k : PTm n) : PTm n := unit k*(two*capLinear (mass b k) (rate 
 
 ipra_subst factorError [subst_unit,subst_capLinear,subst_mass,subst_rate,two,PTm.subst_succ,PTm.subst_zero]
 
-private theorem named_row_error (s q o p K a b u v den X k r : PTm n)
+private theorem named_row_error (s q o p K a b gapDen u v den X k r : PTm n)
     (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
+    (hg : Γ ⊢[PRAAx] le one gapDen) (hgb : Γ ⊢[PRAAx] le gapDen b) (hgap : Γ ⊢[PRAAx] gap gapDen a b)
     (hp7 : Γ ⊢[PRAAx] le (num 7) p)
     (hr : Γ ⊢[PRAAx] le r k) (hK : Γ ⊢[PRAAx] le p K)
-    (hX : Γ ⊢[PRAAx] le (stage (tailIndex s (monus k r) b) (monus k r) b) X)
+    (hX : Γ ⊢[PRAAx] le (stage (tailIndex s (monus k r) gapDen) (monus k r) gapDen) X)
     (hP : Γ ⊢[PRAAx] le (phasePrecisionFloor (observationClock s (monus k r) b)) p) :
     let c := p+num 552
     let z := cutoffData p k (data q o c p K p a b u v den)
     let d := nameData s q o a b u v den
     Γ ⊢[PRAAx] distanceBounded
       (inst2 rectangularOrderBody r (pairT X z)) (inst2 namedOrderBody r (pairT X (pairT z d)))
-      (factorError b k) (unit s) := by
+      (factorError gapDen k) (unit s) := by
   intro c z d
   let x := data q o c p K p a b u v den
   let t := monus k r
@@ -300,9 +309,9 @@ private theorem named_row_error (s q o p K a b u v den X k r : PTm n)
   have C0 : Γ ⊢[PRAAx] le (characterClock (observationClock s t b)) c :=
     le_congr (.eqRefl _) (add_comm _ _) (add_le_add_left (num 552) hP)
   have P0 : Γ ⊢[PRAAx] le (observationClock s t b) p := le_trans (le_add_right _ _) hP
-  have H := euler_prefix_bound q o c p K p a b u v den X k r t src hs.andE₂.andE₂.andE₁
-    hs.andE₂.andE₂.andE₂.andE₁ hr order
-  have U := dirichlet_factor_against_name s q o c p K p a b u v den X r t hs src hX C0 (le_trans P0 hK) P0 P0
+  have H := euler_prefix_bound q o c p K p a b gapDen u v den X k r t src hs.andE₂.andE₂.andE₁ hg hgap hr order
+  have U := dirichlet_factor_against_name_at_gap s q o c p K p a b gapDen u v den X r t hs src
+    hg hgb hgap hX C0 (le_trans P0 hK) P0 P0
   have left := (rectangular_order_at (Γ := Γ) r X z).eqTrans
     ((rectangular_order_value p k x X r).eqTrans (natScale_as_product _ _))
   have right := (named_order_at (Γ := Γ) r X z d).eqTrans
@@ -342,6 +351,80 @@ theorem last_named_order (l k x X s q o a b u v den : PTm n) :
       (scaled.eqTrans (natScale_one_canonical _ (qmul_canonical H U))))
   exact (GaussianRationalFiniteSum.sum_succ namedOrderBody k (pairT X (pairT z d))).eqTrans (qadd_congr (.eqRefl _) last)
 
+private theorem denominator_gap (a b : PTm n) (ha : Γ ⊢[PRAAx] lt b a) :
+    Γ ⊢[PRAAx] gap b a b :=
+  .andI (le_trans (le_succ_self b) ha)
+    (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+
+/-- The finite Euler heads satisfy the triangular log-moment recurrence
+against the original Dirichlet names at one common cutoff and clock. -/
+theorem named_recurrence_at_refined_clock_at_gap (s q o a b gapDen u v den floor X k p : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
+    (hg : Γ ⊢[PRAAx] le one gapDen) (hgb : Γ ⊢[PRAAx] le gapDen b) (hgap : Γ ⊢[PRAAx] gap gapDen a b)
+    (hX : Γ ⊢[PRAAx] le (namedCutoff s gapDen k) X)
+    (hP : Γ ⊢[PRAAx] le (namedClock s X b k) p) :
+    let c := p+num 552
+    let K := cutoffClock X (floor+p) p a b u v den
+    let z := cutoffData p k (data q o c p K p a b u v den)
+    let d := nameData s q o a b u v den
+    let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den (succ k))
+    Γ ⊢[PRAAx] distanceBounded (sum namedOrderBody (succ k) (pairT X (pairT z d))) U
+      (succ k*factorError gapDen k+two) (unit s) := by
+  intro c K z d U
+  let W := unit s
+  let t := succ k
+  have hPrec : Γ ⊢[PRAAx] le (precision X k W) p := le_trans (named_clock_floor s X b k) hP
+  have hp7 : Γ ⊢[PRAAx] le (num 7) p := le_trans (le_add_right _ _) hPrec
+  have hK : Γ ⊢[PRAAx] le p K :=
+    le_trans (le_add_left _ _) (clock_accepts_floor X (floor+p) p a b u v den)
+  have hLengths : Γ ⊢[PRAAx] le (requirements true s gapDen k) X := le_trans (le_add_left _ _) hX
+  have hClocks : Γ ⊢[PRAAx] le (phasePrecisionFloor (requirements false s b k)) p :=
+    le_trans (le_add_right _ _) hP
+  have src := sampled_source q o a b den p hs hp7
+  have guards := cumulative_name_guards_at_gap s X b gapDen k t (le_refl _) hX
+  have finite := comparison_at_refined_clocks_at_gap q o a b gapDen u v den (floor+p) X k W p hs.andE₁ hs.andE₂.andE₁
+    hs.andE₂.andE₂.andE₁ hg hgap hs.andE₂.andE₂.andE₂.andE₂ (unit_positive s)
+    (le_trans (named_cutoff_floor s gapDen k) hX) hPrec
+  have namedPhase := le_trans guards.andE₂.andE₂ (add_le_add_right (num 552) hP)
+  have namedClockPaid := le_trans guards.andE₂.andE₁ hP
+  have readback := RawCharacterFractionalLogPrefixAgreement.prefix_against_name_at_gap s X q o c K p p a b gapDen u v den t
+    hs src hg hgb hgap guards.andE₁ namedPhase (le_trans namedClockPaid hK) namedClockPaid namedClockPaid
+  have cofinal : Γ ⊢[PRAAx] distanceBounded (sum rectangularOrderBody (succ k) (pairT X z)) U two W :=
+    distance_congr (.eqRefl _) (RawCharacterFractionalLogName.sample_at s q o a b u v den t).eqSymm
+      (by ipra_ring) (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ (unit_positive s) finite readback)
+  have paired : Γ ⊢[PRAAx] termsDistance rectangularOrderBody namedOrderBody (succ k)
+      (pairT X z) (pairT X (pairT z d)) (factorError gapDen k) W := by
+    refine .allI (.impI ?_)
+    simp only [z,d,c,W,Syn.shift,subst_pairT,subst_cutoffData,subst_nameData,subst_data,subst_unit,
+      subst_factorError,PTm.subst_add,PTm.subst_succ,PTm.subst_num]
+    let sh (y : PTm n) := Syn.shift y
+    let r : PTm (n+1) := var 0
+    let Δ := Γ.map Fm.shift
+    let Ω := lt r (succ (sh k)) :: Δ
+    let j := monus (sh k) r
+    have length : Δ ⊢[PRAAx] le (requirements true (sh s) (sh gapDen) (sh k)) (sh X) := by
+      simpa only [sh,Δ,Fm.shift,Syn.shift,subst_le,subst_requirements] using hLengths.shift
+    have clock : Δ ⊢[PRAAx] le (phasePrecisionFloor (requirements false (sh s) (sh b) (sh k))) (sh p) := by
+      simpa only [sh,Δ,Fm.shift,Syn.shift,subst_le,subst_requirements,subst_phasePrecisionFloor] using hClocks.shift
+    have hS : Ω ⊢[PRAAx] RawCharacterFractionalLogName.source (sh q) (sh o) (sh a) (sh b) (sh den) := by
+      simpa only [sh,Δ,Fm.shift,Syn.shift,RawCharacterFractionalLogName.subst_source] using hs.shift.wk
+    have h7 : Ω ⊢[PRAAx] le (num 7) (sh p) := by
+      simpa only [sh,Syn.shift,PTm.subst_num] using (Order.shift_le hp7).wk
+    have order : Ω ⊢[PRAAx] le r (sh k) := Order.le_of_lt_succ Prf.hyp0
+    have j' : Ω ⊢[PRAAx] le j (succ (sh k)) := le_trans (Common.monus_le_self _ _) (le_succ_self _)
+    have payCutoff := le_trans (requirement_le true (sh s) (sh gapDen) (sh k) j j') length.wk
+    have needed := requirement_le false (sh s) (sh b) (sh k) j j'
+    have payClock := le_trans (add_le_add_right (num 526) needed) clock.wk
+    have hGap : Ω ⊢[PRAAx] gap (sh gapDen) (sh a) (sh b) := by
+      simpa only [Ω,Δ,sh,Syn.shift,Fm.shift,subst_gap] using hgap.shift.wk
+    exact named_row_error (sh s) (sh q) (sh o) (sh p) (sh K) (sh a) (sh b) (sh gapDen) (sh u) (sh v) (sh den)
+      (sh X) (sh k) r hS (Order.shift_one_le hg).wk (Order.shift_le hgb).wk hGap h7 order
+      (Order.shift_le hK).wk payCutoff payClock
+  have replace := sum_distance rectangularOrderBody namedOrderBody (succ k) (pairT X z)
+    (pairT X (pairT z d)) (factorError gapDen k) W (unit_positive s) paired
+  exact distance_triangle_same _ _ _ _ _ _ (unit_positive s)
+    (distance_symmetric _ _ _ _ (unit_positive s) replace) cofinal
+
 /-- The finite Euler heads satisfy the triangular log-moment recurrence
 against the original Dirichlet names at one common cutoff and clock. -/
 theorem named_recurrence_at_refined_clock (s q o a b u v den floor X k p : PTm n)
@@ -354,58 +437,9 @@ theorem named_recurrence_at_refined_clock (s q o a b u v den floor X k p : PTm n
     let d := nameData s q o a b u v den
     let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den (succ k))
     Γ ⊢[PRAAx] distanceBounded (sum namedOrderBody (succ k) (pairT X (pairT z d))) U
-      (succ k*factorError b k+two) (unit s) := by
-  intro c K z d U
-  let W := unit s
-  let t := succ k
-  have hPrec : Γ ⊢[PRAAx] le (precision X k W) p := le_trans (named_clock_floor s X b k) hP
-  have hp7 : Γ ⊢[PRAAx] le (num 7) p := le_trans (le_add_right _ _) hPrec
-  have hK : Γ ⊢[PRAAx] le p K :=
-    le_trans (le_add_left _ _) (clock_accepts_floor X (floor+p) p a b u v den)
-  have hLengths : Γ ⊢[PRAAx] le (requirements true s b k) X := le_trans (le_add_left _ _) hX
-  have hClocks : Γ ⊢[PRAAx] le (phasePrecisionFloor (requirements false s b k)) p :=
-    le_trans (le_add_right _ _) hP
-  have src := sampled_source q o a b den p hs hp7
-  have guards := cumulative_name_guards s X b k t (le_refl _) hX
-  have finite := comparison_at_refined_clocks q o a b u v den (floor+p) X k W p hs.andE₁ hs.andE₂.andE₁
-    hs.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₂ (unit_positive s)
-    (le_trans (named_cutoff_floor s b k) hX) hPrec
-  have namedPhase := le_trans guards.andE₂.andE₂ (add_le_add_right (num 552) hP)
-  have namedClockPaid := le_trans guards.andE₂.andE₁ hP
-  have readback := RawCharacterFractionalLogPrefixAgreement.prefix_against_name s X q o c K p p a b u v den t
-    hs src guards.andE₁ namedPhase (le_trans namedClockPaid hK) namedClockPaid namedClockPaid
-  have cofinal : Γ ⊢[PRAAx] distanceBounded (sum rectangularOrderBody (succ k) (pairT X z)) U two W :=
-    distance_congr (.eqRefl _) (RawCharacterFractionalLogName.sample_at s q o a b u v den t).eqSymm
-      (by ipra_ring) (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ (unit_positive s) finite readback)
-  have paired : Γ ⊢[PRAAx] termsDistance rectangularOrderBody namedOrderBody (succ k)
-      (pairT X z) (pairT X (pairT z d)) (factorError b k) W := by
-    refine .allI (.impI ?_)
-    simp only [z,d,c,W,Syn.shift,subst_pairT,subst_cutoffData,subst_nameData,subst_data,subst_unit,
-      subst_factorError,PTm.subst_add,PTm.subst_succ,PTm.subst_num]
-    let sh (y : PTm n) := Syn.shift y
-    let r : PTm (n+1) := var 0
-    let Δ := Γ.map Fm.shift
-    let Ω := lt r (succ (sh k)) :: Δ
-    let j := monus (sh k) r
-    have length : Δ ⊢[PRAAx] le (requirements true (sh s) (sh b) (sh k)) (sh X) := by
-      simpa only [sh,Δ,Fm.shift,Syn.shift,subst_le,subst_requirements] using hLengths.shift
-    have clock : Δ ⊢[PRAAx] le (phasePrecisionFloor (requirements false (sh s) (sh b) (sh k))) (sh p) := by
-      simpa only [sh,Δ,Fm.shift,Syn.shift,subst_le,subst_requirements,subst_phasePrecisionFloor] using hClocks.shift
-    have hS : Ω ⊢[PRAAx] RawCharacterFractionalLogName.source (sh q) (sh o) (sh a) (sh b) (sh den) := by
-      simpa only [sh,Δ,Fm.shift,Syn.shift,RawCharacterFractionalLogName.subst_source] using hs.shift.wk
-    have h7 : Ω ⊢[PRAAx] le (num 7) (sh p) := by
-      simpa only [sh,Syn.shift,PTm.subst_num] using (Order.shift_le hp7).wk
-    have order : Ω ⊢[PRAAx] le r (sh k) := Order.le_of_lt_succ Prf.hyp0
-    have j' : Ω ⊢[PRAAx] le j (succ (sh k)) := le_trans (Common.monus_le_self _ _) (le_succ_self _)
-    have payCutoff := le_trans (requirement_le true (sh s) (sh b) (sh k) j j') length.wk
-    have needed := requirement_le false (sh s) (sh b) (sh k) j j'
-    have payClock := le_trans (add_le_add_right (num 526) needed) clock.wk
-    exact named_row_error (sh s) (sh q) (sh o) (sh p) (sh K) (sh a) (sh b) (sh u) (sh v) (sh den)
-      (sh X) (sh k) r hS h7 order (Order.shift_le hK).wk payCutoff payClock
-  have replace := sum_distance rectangularOrderBody namedOrderBody (succ k) (pairT X z)
-    (pairT X (pairT z d)) (factorError b k) W (unit_positive s) paired
-  exact distance_triangle_same _ _ _ _ _ _ (unit_positive s)
-    (distance_symmetric _ _ _ _ (unit_positive s) replace) cofinal
+      (succ k*factorError b k+two) (unit s) :=
+  named_recurrence_at_refined_clock_at_gap s q o a b b u v den floor X k p hs
+    hs.andE₂.andE₂.andE₁ (le_refl _) (denominator_gap a b hs.andE₂.andE₂.andE₂.andE₁) hX hP
 
 /-- Use the explicit common clock for the complete binomial fold. -/
 theorem named_recurrence_at_cutoff (s q o a b u v den floor X k : PTm n)
@@ -423,6 +457,27 @@ theorem named_recurrence_at_cutoff (s q o a b u v den floor X k : PTm n)
 
 /-- Separate the newest Euler moment from the lower-order terms in the
 same finite recurrence, with the unweighted named factor on the diagonal. -/
+theorem triangular_recurrence_at_refined_clock_at_gap (s q o a b gapDen u v den floor X k p : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
+    (hg : Γ ⊢[PRAAx] le one gapDen) (hgb : Γ ⊢[PRAAx] le gapDen b) (hgap : Γ ⊢[PRAAx] gap gapDen a b)
+    (hX : Γ ⊢[PRAAx] le (namedCutoff s gapDen k) X)
+    (hP : Γ ⊢[PRAAx] le (namedClock s X b k) p) :
+    let c := p+num 552
+    let K := cutoffClock X (floor+p) p a b u v den
+    let x := data q o c p K p a b u v den
+    let z := cutoffData p k x
+    let d := nameData s q o a b u v den
+    let H := sum (shiftBody eulerOrderBody) X (orderData p k zero x)
+    let V := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den zero)
+    let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den (succ k))
+    Γ ⊢[PRAAx] distanceBounded (qadd (sum namedOrderBody k (pairT X (pairT z d))) (qmul H V)) U
+      (succ k*factorError gapDen k+two) (unit s) := by
+  intro c K x z d H V U
+  exact distance_congr (last_named_order p k x X s q o a b u v den)
+    (.eqRefl _) (.eqRefl _) (.eqRefl _) (named_recurrence_at_refined_clock_at_gap s q o a b gapDen u v den floor X k p hs hg hgb hgap hX hP)
+
+/-- Separate the newest Euler moment from the lower-order terms in the
+same finite recurrence, with the unweighted named factor on the diagonal. -/
 theorem triangular_recurrence_at_refined_clock (s q o a b u v den floor X k p : PTm n)
     (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
     (hX : Γ ⊢[PRAAx] le (namedCutoff s b k) X)
@@ -436,10 +491,9 @@ theorem triangular_recurrence_at_refined_clock (s q o a b u v den floor X k p : 
     let V := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den zero)
     let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den (succ k))
     Γ ⊢[PRAAx] distanceBounded (qadd (sum namedOrderBody k (pairT X (pairT z d))) (qmul H V)) U
-      (succ k*factorError b k+two) (unit s) := by
-  intro c K x z d H V U
-  exact distance_congr (last_named_order p k x X s q o a b u v den)
-    (.eqRefl _) (.eqRefl _) (.eqRefl _) (named_recurrence_at_refined_clock s q o a b u v den floor X k p hs hX hP)
+      (succ k*factorError b k+two) (unit s) :=
+  triangular_recurrence_at_refined_clock_at_gap s q o a b b u v den floor X k p hs
+    hs.andE₂.andE₂.andE₁ (le_refl _) (denominator_gap a b hs.andE₂.andE₂.andE₂.andE₁) hX hP
 
 /-- Instantiate the triangular recurrence at its explicit clock. -/
 theorem triangular_recurrence_at_cutoff (s q o a b u v den floor X k : PTm n)

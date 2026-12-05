@@ -31,7 +31,7 @@ open RetainedMobiusRightStripLower (denominatorLinear)
 open RetainedVaryingEulerCutoff (eulerBody)
 open RetainedVaryingEulerCutoffClock (cutoffClock)
 open RetainedVaryingEulerLogCutoff (orderData subst_orderData weightedBody weighted_body_at)
-open RetainedVaryingEulerLogQuotient (euler_moment_against_refined_quotient)
+open RetainedVaryingEulerLogQuotient (euler_moment_against_refined_quotient_at_gap)
 open RetainedVaryingEulerLogRecurrence (factorError nameData namedClock namedCutoff namedOrderBody)
 open RetainedVaryingEulerProduct (eulerHead)
 
@@ -61,14 +61,18 @@ private theorem order_zero (q o c l K p a b u v den X : PTm n) :
   simpa only [i,N,t,f,Δ,Syn.shift,subst_orderData,inst2_shiftBody,PTm.subst_zero] using read.eqTrans drop
 
 /-- The error budget at a variable rate is independent of the terminal cutoff and observation clocks. -/
-def rowErrorAtRate (q j a b : PTm n) : PTm n :=
-  (two*denominatorLinear b)*(succ zero*factorError b zero+two)+cost q j a b zero zero b
+def rowErrorAtGap (q j a b gapDen : PTm n) : PTm n :=
+  (two*denominatorLinear b)*(succ zero*factorError gapDen zero+two)+cost q j a b zero zero b
 
-ipra_subst rowErrorAtRate [RetainedVaryingEulerLogRecurrence.subst_factorError,RetainedEulerLogarithmicDerivative.cost,
+ipra_subst rowErrorAtGap [RetainedVaryingEulerLogRecurrence.subst_factorError,RetainedEulerLogarithmicDerivative.cost,
   RetainedFractionalNameInverse.witness,RetainedMobiusRightStripLower.denominatorLinear,GaussianDyadicPrefixBounds.subst_capLinear,
   GaussianNameReciprocal.subst_R,GaussianNameReciprocal.subst_modulus,GaussianNameReciprocal.subst_nameData,
   GaussianNameArithmetic.subst_multiplyModulus,RawCharacterFractionalLogTail.subst_strideBudget,RawCharacterFractionalLogName.subst_data,
   GaussianRootSchedule.subst_binaryLength,PTm.subst_num,PTm.subst_succ,PTm.subst_zero,one,two]
+
+def rowErrorAtRate (q j a b : PTm n) : PTm n := rowErrorAtGap q j a b b
+
+ipra_subst rowErrorAtRate [subst_rowErrorAtGap]
 
 def rowError (q j b : PTm n) : PTm n := rowErrorAtRate q j (succ b) b
 
@@ -76,16 +80,18 @@ ipra_subst rowError [subst_rowErrorAtRate,PTm.subst_succ]
 
 /-- Any later admissible common cutoff and clock for the zeroth retained
 Euler prefix compare it with its original quotient sample at a variable rate. -/
-theorem retained_head_against_quotient (s q j a b floor X p : PTm n)
+theorem retained_head_against_quotient_at_gap (s q j a b gapDen floor X p : PTm n)
     (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q j a b b)
-    (hX : Γ ⊢[PRAAx] le (namedCutoff s b zero) X)
+    (hg : Γ ⊢[PRAAx] le one gapDen) (hgb : Γ ⊢[PRAAx] le gapDen b)
+    (hgap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap gapDen a b)
+    (hX : Γ ⊢[PRAAx] le (namedCutoff s gapDen zero) X)
     (hp : Γ ⊢[PRAAx] le (namedClock s X b zero) p)
     (hPrec : Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s)) :
     let K := cutoffClock X (floor+p) p a b zero zero b
     Γ ⊢[PRAAx] distanceBounded (eulerHead q j (p+num 552) p K p a b zero zero b X)
       (ap2 RetainedEulerLogarithmicDerivative.quotientF s
         (RetainedEulerLogarithmicDerivative.quotientData q j a b zero zero b))
-      (rowErrorAtRate q j a b) (unit s) := by
+      (rowErrorAtGap q j a b gapDen) (unit s) := by
   intro K
   let c := p+num 552
   let x := RetainedVaryingEulerCutoff.data q j c p K p a b zero zero b
@@ -100,10 +106,28 @@ theorem retained_head_against_quotient (s q j a b floor X p : PTm n)
     canonical_congr (RawCharacterFractionalLogName.sample_at s q j a b zero zero b one) (sum_canonical _ _ _)
   have drop : Γ ⊢[PRAAx] quotient (GaussianRationalMetric.qsub U S) V ≐ quotient U V :=
     qmul_congr ((qsub_congr (.eqRefl U) (GaussianRationalFiniteSum.sum_zero _ _)).eqTrans (qsub_zero_right U Ucan)) (.eqRefl _)
-  have finite := euler_moment_against_refined_quotient s q j a b zero zero b floor X zero p hs hX hp hPrec
+  have finite := euler_moment_against_refined_quotient_at_gap s q j a b gapDen zero zero b floor X zero p hs hg hgb hgap hX hp hPrec
   have read := distance_congr (order_zero q j c p K p a b zero zero b X) drop (.eqRefl _) (.eqRefl _) finite
   have named := sampled_quotient s q j a b zero zero b hs hPrec
   exact distance_triangle_same _ _ _ _ _ _ (unit_positive s) read named
+
+/-- Any later admissible common cutoff and clock for the zeroth retained
+Euler prefix compare it with its original quotient sample at a variable rate. -/
+theorem retained_head_against_quotient (s q j a b floor X p : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q j a b b)
+    (hX : Γ ⊢[PRAAx] le (namedCutoff s b zero) X)
+    (hp : Γ ⊢[PRAAx] le (namedClock s X b zero) p)
+    (hPrec : Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s)) :
+    let K := cutoffClock X (floor+p) p a b zero zero b
+    Γ ⊢[PRAAx] distanceBounded (eulerHead q j (p+num 552) p K p a b zero zero b X)
+      (ap2 RetainedEulerLogarithmicDerivative.quotientF s
+        (RetainedEulerLogarithmicDerivative.quotientData q j a b zero zero b))
+      (rowErrorAtRate q j a b) (unit s) := by
+  have ha := hs.andE₂.andE₂.andE₂.andE₁
+  have hgap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
+    .andI (le_trans (le_succ_self b) ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+  exact retained_head_against_quotient_at_gap s q j a b b floor X p hs
+    hs.andE₂.andE₂.andE₁ (le_refl _) hgap hX hp hPrec
 
 /-- Any later admissible common cutoff and clock for the zeroth retained
 Euler prefix compare it with its original quotient sample. -/

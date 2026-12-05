@@ -215,6 +215,27 @@ theorem dirichlet_factor_as_log_prefix (q o c l K p a b u v den X r t : PTm n)
 
 /-- Each original rectangular Dirichlet factor compares to the Cauchy
 name at its own complementary log order. -/
+theorem dirichlet_factor_against_name_at_gap (s q o c l K p a b g u v den X r t : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
+    (hs' : Γ ⊢[PRAAx] source q o c p den)
+    (hg : Γ ⊢[PRAAx] le one g) (hgb : Γ ⊢[PRAAx] le g b) (hgap : Γ ⊢[PRAAx] gap g a b)
+    (hX : Γ ⊢[PRAAx] le (stage (tailIndex s t g) t g) X)
+    (hC : Γ ⊢[PRAAx] le (characterClock (observationClock s t b)) c)
+    (hK : Γ ⊢[PRAAx] le (observationClock s t b) K)
+    (hP : Γ ⊢[PRAAx] le (observationClock s t b) p)
+    (hL : Γ ⊢[PRAAx] le (observationClock s t b) l) :
+    let x := orderData l r t (data q o c l K p a b u v den)
+    let w := RawCharacterFractionalLogName.data q o a b u v den t
+    Γ ⊢[PRAAx] distanceBounded (sum (shiftBody dirichletOrderBody) X x)
+      (ap2 RawCharacterFractionalLogName.nameF s w) one (unit s) := by
+  intro x w
+  exact distance_congr (dirichlet_factor_as_log_prefix q o c l K p a b u v den X r t hs.andE₁).eqSymm
+    (RawCharacterFractionalLogName.sample_at s q o a b u v den t).eqSymm (.eqRefl _) (.eqRefl _)
+    (RawCharacterFractionalLogPrefixAgreement.prefix_against_name_at_gap s X q o c K p l a b g u v den t hs hs'
+      hg hgb hgap hX hC hK hP hL)
+
+/-- Each original rectangular Dirichlet factor compares to the Cauchy
+name at its own complementary log order. -/
 theorem dirichlet_factor_against_name (s q o c l K p a b u v den X r t : PTm n)
     (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
     (hs' : Γ ⊢[PRAAx] source q o c p den)
@@ -227,10 +248,11 @@ theorem dirichlet_factor_against_name (s q o c l K p a b u v den X r t : PTm n)
     let w := RawCharacterFractionalLogName.data q o a b u v den t
     Γ ⊢[PRAAx] distanceBounded (sum (shiftBody dirichletOrderBody) X x)
       (ap2 RawCharacterFractionalLogName.nameF s w) one (unit s) := by
-  intro x w
-  exact distance_congr (dirichlet_factor_as_log_prefix q o c l K p a b u v den X r t hs.andE₁).eqSymm
-    (RawCharacterFractionalLogName.sample_at s q o a b u v den t).eqSymm (.eqRefl _) (.eqRefl _)
-    (RawCharacterFractionalLogPrefixAgreement.prefix_against_name s X q o c K p l a b u v den t hs hs'
-      hX hC hK hP hL)
+  have hb := hs.andE₂.andE₂.andE₁
+  have ha := hs.andE₂.andE₂.andE₂.andE₁
+  have hgap : Γ ⊢[PRAAx] gap b a b :=
+    .andI (le_trans (le_succ_self b) ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+  exact dirichlet_factor_against_name_at_gap s q o c l K p a b b u v den X r t hs hs'
+    hb (le_refl _) hgap hX hC hK hP hL
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerLogPrecision

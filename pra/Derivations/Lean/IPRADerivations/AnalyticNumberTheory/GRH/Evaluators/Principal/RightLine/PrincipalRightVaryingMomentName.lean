@@ -78,18 +78,37 @@ private theorem budget_mono {B B' : PTm n} (k : PTm n) (h : Γ ⊢[PRAAx] le B B
     (Common.mul_le_mul (mul_le_mul_right _ (mul_le_mul_left _ pow)) (mul_le_mul_right _ h))
     (Common.mul_le_mul pow' (add_le_add_left _ (mul_le_mul_right _ h)))
 
-private theorem logBound_mono (r s b k : PTm n) (h : Γ ⊢[PRAAx] le r s) :
-    Γ ⊢[PRAAx] le (logBound r b k) (logBound s b k) :=
-  mul_le_mul_right _ (add_le_add_right _ (Order.succ_le_succ (Order.succ_le_succ h)))
+private theorem log_bound_mono (r s b d k : PTm n)
+    (hrs : Γ ⊢[PRAAx] le r s) (hdb : Γ ⊢[PRAAx] le d b) :
+    Γ ⊢[PRAAx] le (logBound r d k) (logBound s b k) := by
+  have hRate : Γ ⊢[PRAAx] le (rate d k) (rate b k) := mul_le_mul_left (succ (succ k)) hdb
+  have hMass : Γ ⊢[PRAAx] le (mass d k) (mass b k) :=
+    mul_le_mul_right (num 17) (pw_le_pw (succ k) hRate)
+  have hTail : Γ ⊢[PRAAx] le (tailCost d k) (tailCost b k) :=
+    mul_le_mul_left two (Common.mul_le_mul hMass hRate)
+  have hIndex : Γ ⊢[PRAAx] le (tailIndex r d k) (tailIndex s b k) :=
+    add_le_add₂ (Order.succ_le_succ (Order.succ_le_succ hrs)) (binary_mono hTail)
+  exact Common.mul_le_mul hIndex hRate
+
+theorem moment_cutoff_mono_at_gap (r s b d k : PTm n)
+    (hrs : Γ ⊢[PRAAx] le r s) (hdb : Γ ⊢[PRAAx] le d b) :
+    Γ ⊢[PRAAx] le (momentCutoff r d k) (momentCutoff s b k) :=
+  unit_monotone (log_bound_mono r s b d k hrs hdb)
+
+theorem moment_clock_mono_at_gap (r s b d k : PTm n)
+    (hrs : Γ ⊢[PRAAx] le r s) (hdb : Γ ⊢[PRAAx] le d b) :
+    Γ ⊢[PRAAx] le (momentClock r d k) (momentClock s b k) :=
+  add_le_add₂ (Order.succ_le_succ (Order.succ_le_succ hrs))
+    (binary_mono (Common.mul_le_mul (moment_cutoff_mono_at_gap r s b d k hrs hdb)
+      (budget_mono k (log_bound_mono r s b d k hrs hdb))))
 
 theorem moment_cutoff_mono (r s b k : PTm n) (h : Γ ⊢[PRAAx] le r s) :
     Γ ⊢[PRAAx] le (momentCutoff r b k) (momentCutoff s b k) :=
-  unit_monotone (logBound_mono r s b k h)
+  moment_cutoff_mono_at_gap r s b b k h (le_refl b)
 
 theorem moment_clock_mono (r s b k : PTm n) (h : Γ ⊢[PRAAx] le r s) :
     Γ ⊢[PRAAx] le (momentClock r b k) (momentClock s b k) :=
-  add_le_add₂ (Order.succ_le_succ (Order.succ_le_succ h))
-    (binary_mono (Common.mul_le_mul (moment_cutoff_mono r s b k h) (budget_mono k (logBound_mono r s b k h))))
+  moment_clock_mono_at_gap r s b b k h (le_refl b)
 
 private theorem paid {x y : PTm n} (A r : PTm n)
     (h : Γ ⊢[PRAAx] distanceBounded x y A (unit (r+binaryLength A))) :
@@ -239,6 +258,25 @@ theorem prefix_against_name_at_gap (r s q l K p a b d u v den M k : PTm n)
       (le_trans (unit_monotone (le_trans (maximum_left _ _) hs)) (sample_cutoff_large s b k hb))
   have hSampleClock : Γ ⊢[PRAAx] le (momentClock r d k) (momentClock s b k) :=
     le_trans (le_trans (maximum_right _ _) hs) (sample_clock_large s b k)
+  have named := prefix_against_gap_sample r q _ _ _ a b d u v den _ k hb hd hGap hden
+    hSampleCutoff hSampleClock hSampleClock hSampleClock
+  exact distance_congr (.eqRefl _) (sample_at s q a b u v den k).eqSymm (.eqRefl _) (.eqRefl _)
+    (join_half r (prefix_against_gap_sample r q l K p a b d u v den M k hb hd hGap hden hM hl hK hp)
+      (distance_symmetric _ _ _ _ (unit_positive (succ r)) named))
+
+/-- The unchanged later sample already pays the shorter fixed-gap
+cutoff and clocks when that gap denominator is at most the rational denominator. -/
+theorem prefix_against_name_at_smaller_gap (r s q l K p a b d u v den M k : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d) (hdb : Γ ⊢[PRAAx] le d b)
+    (hGap : Γ ⊢[PRAAx] le (succ d*b) (a*d)) (hden : Γ ⊢[PRAAx] le one den)
+    (hs : Γ ⊢[PRAAx] le r s) (hM : Γ ⊢[PRAAx] le (momentCutoff r d k) M)
+    (hl : Γ ⊢[PRAAx] le (momentClock r d k) l)
+    (hK : Γ ⊢[PRAAx] le (momentClock r d k) K)
+    (hp : Γ ⊢[PRAAx] le (momentClock r d k) p) :
+    Γ ⊢[PRAAx] distanceBounded (eulerPrefix q l K p a b u v den M k) (ap2 nameF s (input q a b u v den k))
+      one (unit r) := by
+  have hSampleCutoff := moment_cutoff_mono_at_gap r s b d k hs hdb
+  have hSampleClock := moment_clock_mono_at_gap r s b d k hs hdb
   have named := prefix_against_gap_sample r q _ _ _ a b d u v den _ k hb hd hGap hden
     hSampleCutoff hSampleClock hSampleClock hSampleClock
   exact distance_congr (.eqRefl _) (sample_at s q a b u v den k).eqSymm (.eqRefl _) (.eqRefl _)

@@ -33,7 +33,7 @@ open RetainedVaryingEulerCutoff (data)
 open RetainedVaryingEulerCutoffClock (cutoffClock)
 open RetainedVaryingEulerLogCutoff (cutoffData orderData eulerOrderBody)
 open RetainedVaryingEulerLogRecurrence (namedCutoff namedClock nameData namedOrderBody factorError
-  triangular_recurrence_at_refined_clock)
+  triangular_recurrence_at_refined_clock_at_gap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -70,6 +70,39 @@ private theorem isolate (H V S U A W D : PTm n)
 the quotient of the next Dirichlet moment minus the lower-order terms
 by the actual unweighted Dirichlet name. The error is explicit and
 the denominator bound is independent of the cutoff and ordinate. -/
+theorem euler_moment_against_refined_quotient_at_gap (s q o a b gapDen u v den floor X k p : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
+    (hg : Γ ⊢[PRAAx] le one gapDen) (hgb : Γ ⊢[PRAAx] le gapDen b)
+    (hgap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap gapDen a b)
+    (hX : Γ ⊢[PRAAx] le (namedCutoff s gapDen k) X)
+    (hP : Γ ⊢[PRAAx] le (namedClock s X b k) p)
+    (hPrec : Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s)) :
+    let c := p+num 552
+    let K := cutoffClock X (floor+p) p a b u v den
+    let x := data q o c p K p a b u v den
+    let z := cutoffData p k x
+    let d := nameData s q o a b u v den
+    let H := sum (shiftBody eulerOrderBody) X (orderData p k zero x)
+    let S := sum namedOrderBody k (pairT X (pairT z d))
+    let V := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den zero)
+    let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den (succ k))
+    Γ ⊢[PRAAx] distanceBounded H (quotient (qsub U S) V)
+      ((two*denominatorLinear b)*(succ k*factorError gapDen k+two)) (unit s) := by
+  intro c K x z d H S V U
+  let D := two*denominatorLinear b
+  have hb := hs.andE₂.andE₂.andE₁
+  have ha := hs.andE₂.andE₂.andE₂.andE₁
+  have gap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
+    .andI (le_trans (le_succ_self b) ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+  have lower := sample_lower s q o a b u v den b hs hb gap hPrec
+  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ Common.one_le_two (denominator_positive b)
+  exact isolate H V S U _ _ D (sum_canonical _ _ _) (unit_positive s) hD lower
+    (triangular_recurrence_at_refined_clock_at_gap s q o a b gapDen u v den floor X k p hs hg hgb hgap hX hP)
+
+/-- At each numerical order the original finite Euler head is close to
+the quotient of the next Dirichlet moment minus the lower-order terms
+by the actual unweighted Dirichlet name. The error is explicit and
+the denominator bound is independent of the cutoff and ordinate. -/
 theorem euler_moment_against_refined_quotient (s q o a b u v den floor X k p : PTm n)
     (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den)
     (hX : Γ ⊢[PRAAx] le (namedCutoff s b k) X)
@@ -86,16 +119,11 @@ theorem euler_moment_against_refined_quotient (s q o a b u v den floor X k p : P
     let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den (succ k))
     Γ ⊢[PRAAx] distanceBounded H (quotient (qsub U S) V)
       ((two*denominatorLinear b)*(succ k*factorError b k+two)) (unit s) := by
-  intro c K x z d H S V U
-  let D := two*denominatorLinear b
-  have hb := hs.andE₂.andE₂.andE₁
   have ha := hs.andE₂.andE₂.andE₂.andE₁
-  have gap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
+  have hgap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
     .andI (le_trans (le_succ_self b) ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
-  have lower := sample_lower s q o a b u v den b hs hb gap hPrec
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ Common.one_le_two (denominator_positive b)
-  exact isolate H V S U _ _ D (sum_canonical _ _ _) (unit_positive s) hD lower
-    (triangular_recurrence_at_refined_clock s q o a b u v den floor X k p hs hX hP)
+  exact euler_moment_against_refined_quotient_at_gap s q o a b b u v den floor X k p hs
+    hs.andE₂.andE₂.andE₁ (le_refl _) hgap hX hP hPrec
 
 /-- Use the scheduled clock to compare the finite Euler moment and the named quotient. -/
 theorem euler_moment_against_quotient (s q o a b u v den floor X k : PTm n)
