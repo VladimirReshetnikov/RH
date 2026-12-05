@@ -73,12 +73,10 @@ theorem backward_length (A R N p u : PTm n) (hu : Γ ⊢[PRAAx] length u ≐ R) 
 
 theorem rewind_length (A R N c u t : PTm n) (hu : Γ ⊢[PRAAx] length u ≐ R) :
     Γ ⊢[PRAAx] length (rewind A R N c u t) ≐ R := by
-  have all : Γ ⊢[PRAAx] .all (length (rewind (Syn.shift A) (Syn.shift R) (Syn.shift N)
-      (Syn.shift c) (Syn.shift u) (var 0)) ≐ Syn.shift R) := by
-    ipra_qfind [subst_length, subst_rewind]
-    · exact (congrFst (rewind_zero _ _ _ _ _)).eqTrans hu
-    · exact (congrFst (rewind_succ _ _ _ _ _ _)).eqTrans (backward_length _ _ _ _ _ Prf.hyp0)
-  simpa only [Fm.subst_eq,subst_length,subst_rewind,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE t
+  ipra_qfind_at t with (length (rewind (Syn.shift A) (Syn.shift R) (Syn.shift N)
+    (Syn.shift c) (Syn.shift u) (var 0)) ≐ Syn.shift R)
+  · exact (congrFst (rewind_zero _ _ _ _ _)).eqTrans hu
+  · exact (congrFst (rewind_succ _ _ _ _ _ _)).eqTrans (backward_length _ _ _ _ _ Prf.hyp0)
 
 theorem combination_congr {A B R u w j : PTm n} (hA : Γ ⊢[PRAAx] A ≐ B) (hu : Γ ⊢[PRAAx] u ≐ w) :
     Γ ⊢[PRAAx] combinationAt A R u j ≐ combinationAt B R w j :=
@@ -130,19 +128,13 @@ theorem column_succ (A R N c u j t : PTm n) (hj : Γ ⊢[PRAAx] lt j N)
 theorem rewind_column (A R N c u j t : PTm n) (hj : Γ ⊢[PRAAx] lt j N)
     (ht : Γ ⊢[PRAAx] le t c) : Γ ⊢[PRAAx]
     combinationAt (matrix A R N (monus c t)) R (rewind A R N c u t) j ≐ combinationAt (matrix A R N c) R u j := by
-  have hjs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using hj.shift
-  have all : Γ ⊢[PRAAx] .all (columnLaw (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift c)
-      (Syn.shift u) (Syn.shift j) (var 0)) := by
-    ipra_qfind (by simp [columnLaw,Fm.QF,le]) [subst_columnLaw]
-    · exact .impI (combination_congr
-        (matrix_index_congr A R N (monus_zero c))
-        (rewind_zero _ _ _ _ _))
-    · exact .impI (column_succ (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift c) (Syn.shift u)
-        (Syn.shift j) (var 0) hjs.wk.wk Prf.hyp0 Prf.hyp1)
-  have atT : Γ ⊢[PRAAx] columnLaw A R N c u j t := by
-    simpa only [subst_columnLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE t
-  exact .impE atT ht
+  suffices Γ ⊢[PRAAx] columnLaw A R N c u j t from .impE this ht
+  ipra_qfind_at t with (columnLaw (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift c)
+    (Syn.shift u) (Syn.shift j) (var 0)) (by simp [columnLaw, Fm.QF, le])
+  · exact .impI (combination_congr (matrix_index_congr A R N (monus_zero c)) (rewind_zero _ _ _ _ _))
+  · refine step1_of_all ?_
+    ipra_enter [hI, hle] with [hj]
+    exact column_succ _ _ _ _ _ _ (var 0) hj hle hI
 
 def originalWeights (A R N c u : PTm n) : PTm n := rewind A R N c u c
 
@@ -157,19 +149,11 @@ theorem original_column (A R N c u j : PTm n) (hj : Γ ⊢[PRAAx] lt j N) :
 theorem membership_original (A R N c u v : PTm n)
     (h : Γ ⊢[PRAAx] membership (matrix A R N c) R N u v) :
     Γ ⊢[PRAAx] membership A R N (originalWeights A R N c u) v := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] membership (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift c))
-      (Syn.shift R) (Syn.shift N) (Syn.shift u) (Syn.shift v) := by simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have left := combination_lookup (Γ := Δ) (Syn.shift A) (Syn.shift R) (Syn.shift N)
-    (originalWeights (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift c) (Syn.shift u)) (var 0) Prf.hyp0
-  have right := combination_lookup (Γ := Δ) (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift c))
-    (Syn.shift R) (Syn.shift N) (Syn.shift u) (var 0) Prf.hyp0
-  have eq := left.eqTrans ((original_column _ _ _ _ _ _ Prf.hyp0).eqTrans right.eqSymm)
-  have value := GaussianRationalValueEquality.equal_values_of_recode_equal _ _
-    (GaussianTranslatedNonconstant.recode_congr eq.eqSymm)
-  simpa [Δ,Syn.shift] using GaussianRationalValueEquality.value_equal_trans _ _ _
-    (membership_at _ _ _ _ _ _ hs.wk Prf.hyp0) value
+  ipra_enter [hj] with [h]
+  exact GaussianRationalValueEquality.value_equal_trans _ _ _ (membership_at _ _ _ _ _ (var 0) h hj)
+    (GaussianRationalValueEquality.value_equal_of_code
+      ((combination_lookup _ _ _ _ (var 0) hj).eqTrans
+        ((original_column _ _ _ _ _ (var 0) hj).eqSymm.eqTrans (combination_lookup _ _ _ _ (var 0) hj).eqSymm)))
 
 theorem actual_rewind_length_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6
     (length (var 4) ≐ var 1 ⟶ length (rewind (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)) ≐ var 1) :=

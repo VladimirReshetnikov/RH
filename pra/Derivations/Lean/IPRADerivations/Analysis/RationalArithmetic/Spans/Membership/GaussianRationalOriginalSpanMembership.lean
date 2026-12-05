@@ -51,15 +51,9 @@ theorem test_complete (A R N v : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
   have As : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
     simpa only [Fm.shift,GaussianRationalRowElimination.subst_shape,Syn.shift] using hA.shift
   refine .exE hm ?_
-  let Δ := ((length (var 0) ≐ Syn.shift R) ⋏ membership (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) (Syn.shift v)) :: Γ.map Fm.shift
-  have forwarded := GaussianRationalRowSpanForward.membership_forward (Γ := Δ) (Syn.shift A) (Syn.shift R)
-    (Syn.shift N) (var 0) (Syn.shift v) (Syn.shift N) As.wk (le_refl _) (.andE₂ Prf.hyp0)
-  have hit := GaussianRationalReducedSpanMembership.test_complete (Γ := Δ) (Syn.shift A) (Syn.shift R)
-    (Syn.shift N) (GaussianRationalRowSpanForward.weights (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) (Syn.shift N))
-      (Syn.shift v) As.wk forwarded
-  simpa only [Δ,Fm.shift,Fm.subst_eq,subst_test,test,GaussianRationalReducedSpanMembership.subst_test,
-    Syn.shift,one,ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using hit
+  simp only [Fm.shift, Syn.shift, Fm.subst_eq, subst_test, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  exact GaussianRationalReducedSpanMembership.test_complete _ _ _ _ _ As.wk
+    (GaussianRationalRowSpanForward.membership_forward _ _ _ (var 0) _ _ As.wk (le_refl _) (.andE₂ Prf.hyp0))
 
 theorem test_iff (A R N v : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) : Γ ⊢[PRAAx]
     Fm.iff (test A R N v ≐ one) (hasCoefficients A R N v) :=
@@ -72,18 +66,7 @@ theorem membership_decidable (A R N v : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) 
 
 theorem membership_coefficients_congr (A R N C D v : PTm n) (h : Γ ⊢[PRAAx] C ≐ D)
     (hm : Γ ⊢[PRAAx] membership A R N C v) : Γ ⊢[PRAAx] membership A R N D v := by
-  have rule := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (membership (var 0) (var 1) (var 2) (var 3) (var 4) : Fm PTm 5)
-    ![A,R,N,C,v] ![A,R,N,D,v] (fun j => by
-      fin_cases j
-      · exact .eqRefl _
-      · exact .eqRefl _
-      · exact .eqRefl _
-      · exact h
-      · exact .eqRefl _)
-  have transport : (Γ ⊢[PRAAx] membership A R N C v) → (Γ ⊢[PRAAx] membership A R N D v) := by
-    simpa only [GaussianRationalRowSpan.subst_membership,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two,Matrix.cons_val_three,Matrix.cons_val_four,Matrix.head_cons,Matrix.tail_cons] using rule
-  exact transport hm
+  ipra_eqSubst (membership (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) (Syn.shift v)) using h, hm
 
 def output (A R N v : PTm n) : PTm n := pairT (test A R N v) (coefficients A R N v)
 def outputF : PR 4 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3))

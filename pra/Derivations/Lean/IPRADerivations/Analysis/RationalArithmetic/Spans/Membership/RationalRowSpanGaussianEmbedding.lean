@@ -53,9 +53,9 @@ theorem matrix_lookup (A R N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (hj : Γ �
     Γ ⊢[PRAAx] cell (matrix A R N) i j ≐ embed (cell A i j) := by
   simpa [matrix,matrixBody] using table_lookup matrixBody R N A i j hi hj
 theorem matrix_shape (A R N : PTm n) : Γ ⊢[PRAAx] GaussianRationalRowElimination.shape (matrix A R N) R N := by
-  refine .andI (table_length _ _ _ _) (.allI (.impI ?_))
-  simpa only [Syn.shift,subst_matrix,matrix,GaussianRationalFiberVandermonde.subst_table] using table_row_length
-    (Γ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift) matrixBody (Syn.shift R) (Syn.shift N) (Syn.shift A) (var 0) Prf.hyp0
+  refine .andI (table_length _ _ _ _) ?_
+  ipra_enter [hi]
+  exact table_row_length matrixBody _ _ _ (var 0) hi
 theorem real_vector_length (C R : PTm n) : Γ ⊢[PRAAx] length (realVector C R) ≐ R := sequence_length _ _ _
 theorem real_vector_lookup (C R i : PTm n) (hi : Γ ⊢[PRAAx] lt i R) :
     Γ ⊢[PRAAx] entry (realVector C R) i ≐ fstT (entry C i) := by
@@ -89,61 +89,40 @@ theorem combination_embedding (A R N C j : PTm n) (hj : Γ ⊢[PRAAx] lt j N) : 
     embed (combinationAt A R C j) ≐ GaussianRationalRowSpan.combinationAt (matrix A R N) R (coefficients C R) j := by
   refine (RationalGaussianRealPart.embed_sum columnBody R (columnData A C j)).eqTrans
     (GaussianRationalFiniteSum.sum_congr_bounded _ _ R _ _ ?_)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have hjs : Δ ⊢[PRAAx] lt (Syn.shift j) (Syn.shift N) := by
-    simpa only [Fm.shift,subst_lt,Syn.shift] using hj.shift.wk
-  have lo := (RationalGaussianRealPart.embed_congr (column_body_at (Γ := Δ) (Syn.shift A) (Syn.shift C) (Syn.shift j) (var 0))).eqTrans
-    (RationalGaussianEmbedding.embed_multiply _ _)
-  have hi := (GaussianRationalRowSpan.column_body_at (Γ := Δ) (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N))
-    (coefficients (Syn.shift C) (Syn.shift R)) (Syn.shift j) (var 0)).eqTrans
-      (GaussianRationalSyntheticDivision.qmul_congr (coefficient_lookup _ _ _ Prf.hyp0) (matrix_lookup _ _ _ _ _ Prf.hyp0 hjs))
-  simpa only [Δ,Syn.shift,RationalGaussianRealPart.embedBody,inst2,RationalGaussianEmbedding.subst_embed,
-    RationalFiniteSum.term,GaussianRationalRowSpan.subst_columnData,subst_matrix,RationalPolynomialGaussianEmbedding.subst_coefficients] using lo.eqTrans hi.eqSymm
+  ipra_enter [hi] with [hj] using [RationalGaussianRealPart.embedBody, RationalFiniteSum.term, inst2]
+  exact ((RationalGaussianRealPart.embed_congr (column_body_at _ _ _ (var 0))).eqTrans
+    (RationalGaussianEmbedding.embed_multiply _ _)).eqTrans
+    ((GaussianRationalRowSpan.column_body_at _ _ _ (var 0)).eqTrans
+      (GaussianRationalSyntheticDivision.qmul_congr (coefficient_lookup _ _ (var 0) hi) (matrix_lookup _ _ _ (var 0) _ hi hj))).eqSymm
 
 theorem combination_real_part (A R N C j : PTm n) (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx]
     fstT (GaussianRationalRowSpan.combinationAt (matrix A R N) R C j) ≐ combinationAt A R (realVector C R) j := by
   refine (RationalGaussianRealPart.real_sum GaussianRationalRowSpan.columnBody R (columnData (matrix A R N) C j)).eqTrans
     (RationalFiniteSum.sum_ext _ _ R _ _ ?_)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have hjs : Δ ⊢[PRAAx] lt (Syn.shift j) (Syn.shift N) := by
-    simpa only [Fm.shift,subst_lt,Syn.shift] using hj.shift.wk
-  have lo := (congrFst ((GaussianRationalRowSpan.column_body_at (Γ := Δ)
-    (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift C) (Syn.shift j) (var 0)).eqTrans
-      (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) (matrix_lookup _ _ _ _ _ Prf.hyp0 hjs)))).eqTrans
-        (RationalGaussianRealPart.real_product _ _)
-  have hi := (column_body_at (Γ := Δ) (Syn.shift A) (realVector (Syn.shift C) (Syn.shift R)) (Syn.shift j) (var 0)).eqTrans
-    (RationalAlgebra.multiply_congr (real_vector_lookup _ _ _ Prf.hyp0) (.eqRefl _))
-  have eq := lo.eqTrans hi.eqSymm
-  have val := RationalArgmin.rationalEq_congr (.eqRefl _) eq (.eqRefl _)
-  simpa only [Δ,Syn.shift,RationalGaussianRealPart.realBody,RationalFiniteSum.term,inst2,subst_fstT,
-    GaussianRationalRowSpan.subst_columnData,subst_matrix,subst_realVector] using val
+  ipra_enter [hi] with [hj] using [RationalGaussianRealPart.realBody, RationalFiniteSum.term, inst2]
+  exact RationalArgmin.rationalEq_congr (.eqRefl _)
+    (((congrFst ((GaussianRationalRowSpan.column_body_at _ _ _ (var 0)).eqTrans
+      (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) (matrix_lookup _ _ _ (var 0) _ hi hj)))).eqTrans
+      (RationalGaussianRealPart.real_product _ _)).eqTrans
+      ((column_body_at _ _ _ (var 0)).eqTrans
+        (RationalAlgebra.multiply_congr (real_vector_lookup _ _ (var 0) hi) (.eqRefl _))).eqSymm)
+    (.eqRefl _)
 
 theorem membership_at (A R N C v j : PTm n) (h : Γ ⊢[PRAAx] membership A R N C v) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] RationalArgmin.rationalEq (entry v j) (entry (rowCombination A R N C) j) := by
-  have rule : Γ ⊢[PRAAx] lt j N ⟶ RationalArgmin.rationalEq (entry v j) (entry (rowCombination A R N C) j) := by
-    ipra_simpa_inst [membership,Fm.subst_imp,RationalArgmin.subst_rationalEq,subst_lt,subst_entry,subst_rowCombination] using h.allE j
-  exact .impE rule hj
+  ipra_elim h at j with [hj] using [membership]
 
 theorem membership_embedding (A R N C v : PTm n) (h : Γ ⊢[PRAAx] membership A R N C v) : Γ ⊢[PRAAx]
     GaussianRationalRowSpan.membership (matrix A R N) R N (coefficients C R) (coefficients v N) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] membership (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift C) (Syn.shift v) := by
-    simpa only [Fm.shift,subst_membership,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have old := RationalArgmin.rationalEq_congr (.eqRefl _) (combination_lookup _ _ _ _ _ (Γ := Δ) Prf.hyp0)
-    (membership_at _ _ _ _ _ _ hs.wk Prf.hyp0)
-  have val := (RationalGaussianEmbedding.eq_iff (entry (Syn.shift v) (var 0))
-    (combinationAt (Syn.shift A) (Syn.shift R) (Syn.shift C) (var 0))).iffMp old
-  have lo := coefficient_lookup (Γ := Δ) (Syn.shift v) (Syn.shift N) (var 0) Prf.hyp0
-  have hi := (GaussianRationalRowSpan.combination_lookup (Γ := Δ)
-    (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift R) (Syn.shift N)
-    (coefficients (Syn.shift C) (Syn.shift R)) (var 0) Prf.hyp0).eqTrans
-      (combination_embedding _ _ _ _ _ Prf.hyp0).eqSymm
-  have out := GaussianRationalValueEquality.value_equal_trans _ _ _ (GaussianRationalValueEquality.value_equal_of_code lo)
-    (GaussianRationalValueEquality.value_equal_trans _ _ _ val (GaussianRationalValueEquality.value_equal_of_code hi.eqSymm))
-  simpa only [Δ,Syn.shift,subst_matrix,RationalPolynomialGaussianEmbedding.subst_coefficients] using out
+  ipra_enter [hj] with [h]
+  have val := (RationalGaussianEmbedding.eq_iff _ _).iffMp
+    (RationalArgmin.rationalEq_congr (.eqRefl _) (combination_lookup _ _ _ _ (var 0) hj) (membership_at _ _ _ _ _ (var 0) h hj))
+  exact GaussianRationalValueEquality.value_equal_trans _ _ _
+    (GaussianRationalValueEquality.value_equal_of_code (coefficient_lookup _ _ (var 0) hj))
+    (GaussianRationalValueEquality.value_equal_trans _ _ _ val
+      (GaussianRationalValueEquality.value_equal_of_code
+        ((combination_embedding _ _ _ _ (var 0) hj).eqTrans
+          (GaussianRationalRowSpan.combination_lookup _ _ _ _ (var 0) hj).eqSymm)))
 
 theorem recode_left_equal (a b : PTm n) (h : Γ ⊢[PRAAx] RationalArgmin.rationalEq (RationalArithmetic.recode a) b) :
     Γ ⊢[PRAAx] RationalArgmin.rationalEq a b :=
@@ -154,24 +133,12 @@ theorem recode_left_equal (a b : PTm n) (h : Γ ⊢[PRAAx] RationalArgmin.ration
 theorem membership_real_part (A R N C v : PTm n)
     (h : Γ ⊢[PRAAx] GaussianRationalRowSpan.membership (matrix A R N) R N C (coefficients v N)) :
     Γ ⊢[PRAAx] membership A R N (realVector C R) v := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianRationalRowSpan.membership
-      (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift R) (Syn.shift N) (Syn.shift C)
-      (coefficients (Syn.shift v) (Syn.shift N)) := by
-    simpa only [Fm.shift,GaussianRationalRowSpan.subst_membership,subst_matrix,
-      RationalPolynomialGaussianEmbedding.subst_coefficients,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have val := RationalGaussianRealPart.real_values (Γ := Δ) _ _
-    (GaussianRationalRowSpan.membership_at _ _ _ _ _ _ hs.wk Prf.hyp0)
-  have lo := (coefficient_lookup (Γ := Δ) (Syn.shift v) (Syn.shift N) (var 0) Prf.hyp0).fstE
-  have hi := (congrFst (GaussianRationalRowSpan.combination_lookup (Γ := Δ)
-    (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift R) (Syn.shift N) (Syn.shift C) (var 0) Prf.hyp0)).eqTrans
-      (combination_real_part _ _ _ _ _ Prf.hyp0)
-  have raw := recode_left_equal _ _ (RationalArgmin.rationalEq_congr lo hi val)
-  have out := RationalArgmin.rationalEq_congr (.eqRefl _)
-    (combination_lookup (Γ := Δ) (Syn.shift A) (Syn.shift R) (Syn.shift N)
-      (realVector (Syn.shift C) (Syn.shift R)) (var 0) Prf.hyp0).eqSymm raw
-  simpa only [Δ,Syn.shift,subst_rowCombination,subst_realVector] using out
+  ipra_enter [hj] with [h]
+  exact RationalArgmin.rationalEq_congr (.eqRefl _) (combination_lookup _ _ _ _ (var 0) hj).eqSymm
+    (recode_left_equal _ _ (RationalArgmin.rationalEq_congr
+      (coefficient_lookup _ _ (var 0) hj).fstE
+      ((congrFst (GaussianRationalRowSpan.combination_lookup _ _ _ _ (var 0) hj)).eqTrans (combination_real_part _ _ _ _ (var 0) hj))
+      (RationalGaussianRealPart.real_values _ _ (GaussianRationalRowSpan.membership_at _ _ _ _ _ (var 0) h hj))))
 
 theorem rational_span_intro (A R N C v : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ R)
     (h : Γ ⊢[PRAAx] membership A R N C v) : Γ ⊢[PRAAx] hasCoefficients A R N v := by
@@ -189,23 +156,17 @@ theorem gaussian_span_intro (A R N C v : PTm n) (hC : Γ ⊢[PRAAx] length C ≐
 theorem span_embedding (A R N v : PTm n) (h : Γ ⊢[PRAAx] hasCoefficients A R N v) :
     Γ ⊢[PRAAx] GaussianSuperellipticSubspaceFromSpan.hasCoefficients (matrix A R N) R N (coefficients v N) := by
   refine .exE h ?_
-  let Δ := ((length (var 0) ≐ Syn.shift R) ⋏ membership (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) (Syn.shift v)) :: Γ.map Fm.shift
-  have hm := membership_embedding (Γ := Δ) (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) (Syn.shift v) (.andE₂ Prf.hyp0)
-  have out := gaussian_span_intro _ _ _ _ _ (coefficients_length (var 0) (Syn.shift R)) hm
-  simpa only [Δ,Fm.shift,GaussianSuperellipticSubspaceFromSpan.subst_hasCoefficients,
-    subst_matrix,RationalPolynomialGaussianEmbedding.subst_coefficients,Syn.shift] using out
+  simp only [Fm.shift, Syn.shift, GaussianSuperellipticSubspaceFromSpan.subst_hasCoefficients,
+    subst_matrix, RationalPolynomialGaussianEmbedding.subst_coefficients]
+  exact gaussian_span_intro _ _ _ _ _ (coefficients_length (var 0) _) (membership_embedding _ _ _ (var 0) _ (.andE₂ Prf.hyp0))
 
 theorem span_real_part (A R N v : PTm n)
     (h : Γ ⊢[PRAAx] GaussianSuperellipticSubspaceFromSpan.hasCoefficients (matrix A R N) R N (coefficients v N)) :
     Γ ⊢[PRAAx] hasCoefficients A R N v := by
   refine .exE h ?_
-  let Δ := ((length (var 0) ≐ Syn.shift R) ⋏ GaussianRationalRowSpan.membership
-    (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift R) (Syn.shift N) (var 0)
-      (coefficients (Syn.shift v) (Syn.shift N))) :: Γ.map Fm.shift
-  have hm := membership_real_part (Γ := Δ) (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) (Syn.shift v) (.andE₂ Prf.hyp0)
-  have out := rational_span_intro _ _ _ _ _ (real_vector_length (var 0) (Syn.shift R)) hm
-  simpa only [Δ,Fm.shift,subst_hasCoefficients,subst_matrix,
-    RationalPolynomialGaussianEmbedding.subst_coefficients,Syn.shift] using out
+  simp only [Fm.shift, Syn.shift, subst_hasCoefficients, subst_matrix,
+    RationalPolynomialGaussianEmbedding.subst_coefficients]
+  exact rational_span_intro _ _ _ _ _ (real_vector_length (var 0) _) (membership_real_part _ _ _ (var 0) _ (.andE₂ Prf.hyp0))
 
 theorem span_iff (A R N v : PTm n) : Γ ⊢[PRAAx] Fm.iff (hasCoefficients A R N v)
     (GaussianSuperellipticSubspaceFromSpan.hasCoefficients (matrix A R N) R N (coefficients v N)) :=

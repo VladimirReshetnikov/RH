@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.Elimination.RowReduction.GaussianRationalRowElimination
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Pivoting.GaussianRationalPivotHistoryCount
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Restriction to marked Gaussian pivot columns
@@ -40,14 +41,11 @@ abbrev retainedColumn (H N j : PTm n) : PTm n := sel markedBody j N H
 
 theorem retained_count (H N : PTm n) : Γ ⊢[PRAAx] retainedCount H N ≐ count H N := by
   unfold retainedCount count Foundations.FilteredEnumeration.rank
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  rw [Foundations.BoundedReflection.inst2_sgB, marked_body_at]
-  let z := markedBit (Syn.shift H) (var 0)
+  refine sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [_hj] using [Foundations.BoundedReflection.inst2_sgB, marked_body_at]
   refine .orE (marked_cases (Syn.shift H) (var 0)) ?_ ?_
-  · have off : (z ≐ zero) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx] z ≐ zero := Prf.hyp0
-    exact ((Common.congrSg off).eqTrans sg_zero).eqTrans off.eqSymm
-  · have on : (z ≐ one) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx] z ≐ one := Prf.hyp0
-    exact ((Common.congrSg on).eqTrans (sg_succ zero)).eqTrans on.eqSymm
+  · exact ((Common.congrSg Prf.hyp0).eqTrans sg_zero).eqTrans Prf.hyp0.eqSymm
+  · exact ((Common.congrSg Prf.hyp0).eqTrans (sg_succ zero)).eqTrans Prf.hyp0.eqSymm
 
 theorem retained_column_marked (H N j : PTm n) (hj : Γ ⊢[PRAAx] lt j (retainedCount H N)) :
     Γ ⊢[PRAAx] neg (entry H (retainedColumn H N j) ≐ zero) := by
@@ -66,12 +64,9 @@ ipra_subst restrictColumns [subst_table, subst_pairT, subst_ap2]
 
 theorem restricted_shape (A M N H : PTm n) :
     Γ ⊢[PRAAx] shape (restrictColumns A M N H) M (retainedCount H N) := by
-  refine .andI (table_length _ _ _ _) (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-  simpa only [Δ, Syn.shift, subst_ap2, subst_pairT, subst_table, restrictColumns, retainedCount,
-    Foundations.FilteredEnumeration.rank] using
-    table_row_length (Γ := Δ) restrictedBody (Syn.shift M) (retainedCount (Syn.shift H) (Syn.shift N))
-      (pairT (Syn.shift A) (pairT (Syn.shift N) (Syn.shift H))) (var 0) Prf.hyp0
+  refine .andI (table_length _ _ _ _) ?_
+  ipra_enter [hi]
+  exact table_row_length restrictedBody _ _ _ (var 0) hi
 
 theorem restricted_lookup (A M N H i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
     (hj : Γ ⊢[PRAAx] lt j (retainedCount H N)) :
@@ -122,48 +117,21 @@ theorem restricted_dot (B M N H C i : PTm n) (hi : Γ ⊢[PRAAx] lt i M) :
   have selected : Γ ⊢[PRAAx] rowDot (restrictColumns B M N H) (retainedCount H N) C i ≐
       sum (selectedBody markedBody dotBody) (retainedCount H N) (filteredData N H F) := by
     unfold rowDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let B' := Syn.shift B
-    let M' := Syn.shift M
-    let N' := Syn.shift N
-    let H' := Syn.shift H
-    let C' := Syn.shift C
-    let i' := Syn.shift i
-    let j : PTm (n + 1) := var 0
-    let Δ := lt j (retainedCount H' N') :: Γ.map Fm.shift
-    let L := scatter H' N' C'
-    have hj : Δ ⊢[PRAAx] lt j (retainedCount H' N') := Prf.hyp0
-    have read := restricted_lookup (Γ := Δ) B' M' N' H' i' j (Order.shift_lt hi).wk hj
-    have lo := (dot_body_at (Γ := Δ) (restrictColumns B' M' N' H') C' i' j).eqTrans
-      (qmul_congr read (.eqRefl _))
-    have hi := (selected_body_at (Γ := Δ) markedBody dotBody N' H' (dotData B' L i') j).eqTrans
-      ((dot_body_at B' L i' (retainedColumn H' N' j)).eqTrans
-        (qmul_congr (.eqRefl _) (scatter_retained H' N' C' j hj)))
-    simpa only [Δ, B', M', N', H', C', i', j, L, F, Syn.shift,
-      subst_ap2, subst_restrictColumns, subst_scatter, subst_dotData, subst_filteredData]
-      using lo.eqTrans hi.eqSymm
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hj] with [hi] using [F]
+    rw [← GaussianRationalBlockSums.selected_entry]
+    exact ((dot_body_at _ _ _ (var 0)).eqTrans (qmul_congr (restricted_lookup _ _ _ _ _ (var 0) hi hj) (.eqRefl _))).eqTrans
+      ((selected_body_at markedBody dotBody _ _ _ (var 0)).eqTrans
+        ((dot_body_at _ _ _ _).eqTrans (qmul_congr (.eqRefl _) (scatter_retained _ _ _ (var 0) hj)))).eqSymm
   have zeros : Γ ⊢[PRAAx] sum (maskBody markedBody dotBody) N (pairT H F) ≐ rowDot B N (scatter H N C) i := by
     unfold rowDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let B' := Syn.shift B
-    let N' := Syn.shift N
-    let H' := Syn.shift H
-    let C' := Syn.shift C
-    let i' := Syn.shift i
-    let j : PTm (n + 1) := var 0
-    let Δ := lt j N' :: Γ.map Fm.shift
-    let L := scatter H' N' C'
-    let F' := dotData B' L i'
-    have hj : Δ ⊢[PRAAx] lt j N' := Prf.hyp0
-    have h : Δ ⊢[PRAAx] inst2 (maskBody markedBody dotBody) j (pairT H' F') ≐ inst2 dotBody j F' := by
-      refine .orE (eq_or_ne (inst2 markedBody j H') zero) ?_ (mask_kept _ _ _ _ _ Prf.hyp0)
-      have noMark : (inst2 markedBody j H' ≐ zero) :: Δ ⊢[PRAAx] markedBit H' j ≐ zero := by
-        simpa only [marked_body_at] using
-          (Prf.hyp0 : (inst2 markedBody j H' ≐ zero) :: Δ ⊢[PRAAx] inst2 markedBody j H' ≐ zero)
-      have dotZero := (dot_body_at B' L i' j).eqTrans
-        ((qmul_congr (.eqRefl _) (scatter_unmarked H' N' C' j hj.wk noMark)).eqTrans (qmul_zero_right _))
-      exact (mask_zero _ _ _ _ _ Prf.hyp0).eqTrans dotZero.eqSymm
-    simpa only [Δ, B', N', H', C', i', j, L, F, F', Syn.shift, subst_pairT, subst_scatter, subst_dotData] using h
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hj] using [F]
+    rw [← GaussianRationalBlockSums.mask_entry]
+    refine .orE (eq_or_ne (inst2 markedBody (var 0) (Syn.shift H)) zero) ?_ (mask_kept _ _ _ _ _ Prf.hyp0)
+    refine (mask_zero _ _ _ _ _ Prf.hyp0).eqTrans ((dot_body_at _ _ _ (var 0)).eqTrans ?_).eqSymm
+    exact (qmul_congr (.eqRefl _) (scatter_unmarked _ _ _ (var 0) hj.wk
+      (by rw [← marked_body_at]; exact Prf.hyp0))).eqTrans (qmul_zero_right _)
   exact selected.eqTrans ((filtered_sum markedBody dotBody N H F).eqTrans zeros)
 
 end LeanProofs.IPRA.Analysis.GaussianRationalPivotColumnRestriction

@@ -44,17 +44,9 @@ ipra_subst weights
 theorem weight_body_at (A R N v i : PTm n) : Γ ⊢[PRAAx] inst2 weightBody i (data A R N v) ≐ weight A R N v i := by
   have tail := snd_pair (Γ := Γ) A (pairT R (pairT N v))
   have endPair := (congrSnd tail).eqTrans (snd_pair R (pairT N v))
-  simp only [weightBody,inst2,subst_weight,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  simpa using Prf.eqCongr (Γ := Γ) (weight (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    (σ := ![fstT (data A R N v),fstT (sndT (data A R N v)),fstT (sndT (sndT (data A R N v))),
-      sndT (sndT (sndT (data A R N v))),i])
-    (σ' := ![A,R,N,v,i]) (fun j => by
-      fin_cases j
-      · exact fst_pair _ _
-      · exact tail.fstE
-      · exact endPair.fstE
-      · exact endPair.sndE
-      · exact .eqRefl _)
+  simp only [weightBody,inst2,subst_weight,data,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  ipra_congr (weight (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
+    [fst_pair _ _, tail.fstE, endPair.fstE, endPair.sndE, .eqRefl _] using [subst_weight]
 
 theorem weights_length (A R N v : PTm n) : Γ ⊢[PRAAx] length (weights A R N v) ≐ R := sequence_length _ _ _
 theorem weights_lookup (A R N v i : PTm n) (hi : Γ ⊢[PRAAx] lt i R) : Γ ⊢[PRAAx]
@@ -76,63 +68,39 @@ theorem tagged_column (A R N j i : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) (hj :
     exact (GaussianRationalEliminationPivotColumns.pivot_zero_at A R N N j i hA.wk (le_refl _) hj.wk hi.wk hn.wk
       mismatch).eqTrans (delta_unequal p i Prf.hyp0).eqSymm
 
+theorem tagged_column_combination (A R N C j : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
+    (hj : Γ ⊢[PRAAx] lt j N) (hn : Γ ⊢[PRAAx] neg (entry (finalHistory A R N) j ≐ ConciseIPRA.PTm.zero))
+    (hp : Γ ⊢[PRAAx] lt (pivotRow (finalHistory A R N) j) R) :
+    Γ ⊢[PRAAx] combinationAt (finalMatrix A R N) R C j ≐ recode (entry C (pivotRow (finalHistory A R N) j)) := by
+  refine (GaussianRationalFiniteSum.sum_congr_bounded columnBody
+    (GaussianRationalMatrixFiniteSums.deltaBody reader) R _ (pairT (pivotRow (finalHistory A R N) j) C) ?_).eqTrans
+    ((GaussianRationalMatrixFiniteSums.sum_delta reader R _ C hp).eqTrans (by rw [reader_at]; exact .eqRefl _))
+  ipra_enter [hi] with [hA, hj, hn]
+  exact (GaussianRationalRowSpan.column_body_at _ _ _ (var 0)).eqTrans
+    ((GaussianRationalSyntheticCoefficientValues.qmul_recode_right _ _).eqSymm.eqTrans
+      ((qmul_congr (.eqRefl _) (tagged_column _ _ _ _ (var 0) hA hj hi hn)).eqTrans
+        ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+          (GaussianRationalRankNullityCriterion.reader_delta_body_at _ (var 0) _).eqSymm)))
+
 theorem combination_coordinate (A R N v j : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
     (h : Γ ⊢[PRAAx] allMarked (finalHistory A R N) N) (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx]
     combinationAt (finalMatrix A R N) R (weights A R N v) j ≐ recode (entry v j) := by
-  let H := finalHistory A R N
-  let E := finalMatrix A R N
-  let C := weights A R N v
-  let p := pivotRow H j
-  have hn := allMarked_at H N j h hj
-  have tag := positive_tag_row H j hn
+  have hn := allMarked_at (finalHistory A R N) N j h hj
+  have tag := positive_tag_row (finalHistory A R N) j hn
   have hp := tag_row_bound A R N j hj hn
-  have hAs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using hA.shift
-  have hjs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using hj.shift
-  have hns : Γ.map Fm.shift ⊢[PRAAx] neg (entry (finalHistory (Syn.shift A) (Syn.shift R) (Syn.shift N))
-      (Syn.shift j) ≐ ConciseIPRA.PTm.zero) := by simpa [Fm.shift,Syn.shift,H] using hn.shift
-  have folded : Γ ⊢[PRAAx] combinationAt E R C j ≐ GaussianRationalMatrixFiniteSums.deltaSum reader R p C := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded columnBody (GaussianRationalMatrixFiniteSums.deltaBody reader) R (columnData E C j) (pairT p C)
-      (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-    have col := tagged_column (Γ := Δ) (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift j) (var 0)
-      hAs.wk hjs.wk Prf.hyp0 hns.wk
-    have low := GaussianRationalRowSpan.column_body_at (Γ := Δ)
-      (finalMatrix (Syn.shift A) (Syn.shift R) (Syn.shift N))
-      (weights (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift v)) (Syn.shift j) (var 0)
-    have high := GaussianRationalMatrixFiniteSums.delta_body_at (Γ := Δ) reader
-      (pivotRow (finalHistory (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift j)) (var 0)
-      (weights (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift v))
-    rw [reader_at] at high
-    simpa only [Δ,Syn.shift,E,C,p,H,GaussianRationalRowSpan.subst_columnData,subst_finalMatrix,
-      subst_finalHistory,subst_weights,GaussianRationalFreeColumnVector.subst_pivotRow,subst_pairT] using
-      low.eqTrans ((GaussianRationalSyntheticCoefficientValues.qmul_recode_right _ _).eqSymm.eqTrans
-        ((qmul_congr (.eqRefl _) col).eqTrans
-          ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans high.eqSymm)))
-  have read := (weights_lookup A R N v p hp).eqTrans (entry_congr (.eqRefl v) (row_column_at A R N N p j hj tag))
-  exact folded.eqTrans ((GaussianRationalMatrixFiniteSums.sum_delta reader R p C hp).eqTrans
-    (by rw [reader_at]; exact recode_congr read))
+  exact (tagged_column_combination A R N (weights A R N v) j hA hj hn hp).eqTrans
+    (recode_congr ((weights_lookup A R N v _ hp).eqTrans (entry_congr (.eqRefl v) (row_column_at A R N N _ j hj tag))))
 
 theorem full_reduced_witness (A R N v : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
     (hFull : Γ ⊢[PRAAx] rank A R N ≐ N) (hv : Γ ⊢[PRAAx] length v ≐ N) : Γ ⊢[PRAAx]
     witness (finalMatrix A R N) R N (weights A R N v) v := by
   have hMarked := count_full_marked (finalHistory A R N) N hFull
-  have hMs : Γ.map Fm.shift ⊢[PRAAx] allMarked (finalHistory (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using hMarked.shift
-  have hAs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using hA.shift
   refine .andI (GaussianRationalEliminationLoop.matrix_shape A R N N hA) (.andI (weights_length _ _ _ _) (.andI hv ?_))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have col := combination_coordinate (Γ := Δ) (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift v) (var 0)
-    hAs.wk hMs.wk Prf.hyp0
-  have actual := (GaussianRationalRowSpan.combination_lookup (Γ := Δ) _ _ _ _ _ Prf.hyp0).eqTrans col
-  have canon := GaussianRationalRowSpan.combination_canonical (Γ := Δ)
-    (finalMatrix (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift R) (Syn.shift N)
-    (weights (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift v)) (var 0) Prf.hyp0
-  simpa [Δ,Syn.shift] using GaussianRationalValueEquality.equal_values_of_recode_equal _ _
-    (((GaussianTranslatedNonconstant.recode_eq _ canon).eqTrans actual).eqSymm)
+  ipra_enter [hj] with [hA, hMarked]
+  exact GaussianRationalValueEquality.equal_values_of_recode_equal _ _
+    (((GaussianTranslatedNonconstant.recode_eq _ (GaussianRationalRowSpan.combination_canonical _ _ _ _ (var 0) hj)).eqTrans
+      ((GaussianRationalRowSpan.combination_lookup _ _ _ _ (var 0) hj).eqTrans
+        (combination_coordinate _ _ _ _ (var 0) hA hMarked hj))).eqSymm)
 
 theorem actual_full_reduced_span_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (shape (var 0) (var 1) (var 2) ⟶ rank (var 0) (var 1) (var 2) ≐ var 2 ⟶ length (var 3) ≐ var 2 ⟶

@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Elimination.RowReduction.GaussianRationalRowElimination
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFubini
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual finite row combinations and their homogeneous dot equations
@@ -63,15 +64,9 @@ theorem column_body_at (A C j i : PTm n) : Γ ⊢[PRAAx]
     (entry_congr (entry_congr (fst_pair _ _) (.eqRefl _)) (snd_pair _ _).sndE)
 theorem combination_body_at (A R C j : PTm n) : Γ ⊢[PRAAx]
     inst2 combinationBody j (combinationData A R C) ≐ combinationAt A R C j := by
-  simp only [combinationBody,inst2,subst_combinationAt,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  simpa using Prf.eqCongr (Γ := Γ) (combinationAt (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    (σ := ![fstT (combinationData A R C),fstT (sndT (combinationData A R C)),sndT (sndT (combinationData A R C)),j])
-    (σ' := ![A,R,C,j]) (fun k => by
-      fin_cases k
-      · exact fst_pair _ _
-      · exact (snd_pair _ _).fstE
-      · exact (snd_pair _ _).sndE
-      · exact .eqRefl _)
+  simp only [combinationBody,inst2,subst_combinationAt,combinationData,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  ipra_congr (combinationAt (var 0) (var 1) (var 2) (var 3) : PTm 4) with
+    [fst_pair _ _, (snd_pair _ _).fstE, (snd_pair _ _).sndE, .eqRefl _] using [subst_combinationAt]
 theorem combination_length (A R N C : PTm n) : Γ ⊢[PRAAx] length (rowCombination A R N C) ≐ N := sequence_length _ _ _
 theorem combination_lookup (A R N C j : PTm n) (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx]
     entry (rowCombination A R N C) j ≐ combinationAt A R C j :=
@@ -88,17 +83,10 @@ theorem vector_dot_canonical (N v l : PTm n) : Γ ⊢[PRAAx] canonical (vectorDo
   GaussianRationalRowElimination.row_dot_canonical _ _ _ _
 theorem triple_body_at (A C l i j : PTm n) : Γ ⊢[PRAAx]
     inst3 tripleBody i j (tripleData A C l) ≐ triple A C l i j := by
-  simp only [tripleBody,inst3,subst_triple,subst_fstT,subst_sndT,Syn.subst_var,
+  simp only [tripleBody,inst3,subst_triple,tripleData,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  simpa using Prf.eqCongr (Γ := Γ) (triple (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    (σ := ![fstT (tripleData A C l),fstT (sndT (tripleData A C l)),sndT (sndT (tripleData A C l)),i,j])
-    (σ' := ![A,C,l,i,j]) (fun k => by
-      fin_cases k
-      · exact fst_pair _ _
-      · exact (snd_pair _ _).fstE
-      · exact (snd_pair _ _).sndE
-      · exact .eqRefl _
-      · exact .eqRefl _)
+  ipra_congr (triple (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
+    [fst_pair _ _, (snd_pair _ _).fstE, (snd_pair _ _).sndE, .eqRefl _, .eqRefl _] using [subst_triple]
 theorem weighted_body_at (A N C l i : PTm n) : Γ ⊢[PRAAx]
     inst2 weightedBody i (weightedData A N C l) ≐ qmul (entry C i) (rowDot A N l i) := by
   have tail := snd_pair (Γ := Γ) A (pairT N (pairT C l))
@@ -124,11 +112,10 @@ theorem sum_right_multiply (f : PTm 2) (a N z : PTm n) : Γ ⊢[PRAAx]
     sum (rightMultiplyBody f) N (pairT a z) ≐ qmul (sum f N z) a := by
   refine (GaussianRationalFiniteSum.sum_congr_bounded (rightMultiplyBody f) (GaussianRationalFiniteSum.multiplyBody f) N (pairT a z) (pairT a z) ?_).eqTrans
     ((GaussianRationalFiniteSum.sum_multiply f a N z).eqTrans (GaussianRationalPowerAlgebra.qmul_commutative _ _))
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_pairT] using
-    (right_multiply_at f (Syn.shift a) (var 0) (Syn.shift z)).eqTrans
-      ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-        (GaussianRationalFiniteSum.multiply_body_at f (Syn.shift a) (var 0) (Syn.shift z)).eqSymm)
+  ipra_enter [_hi]
+  exact (right_multiply_at f _ (var 0) _).eqTrans
+    ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+      (GaussianRationalFiniteSum.multiply_body_at f _ (var 0) _).eqSymm)
 
 theorem row_factor (A N C l i : PTm n) : Γ ⊢[PRAAx]
     GaussianRationalFubini.row tripleBody i N (tripleData A C l) ≐ qmul (entry C i) (rowDot A N l i) := by
@@ -136,48 +123,35 @@ theorem row_factor (A N C l i : PTm n) : Γ ⊢[PRAAx]
     (GaussianRationalFiniteSum.multiplyBody GaussianRationalRowElimination.dotBody) N (pairT i (tripleData A C l))
       (pairT (entry C i) (GaussianRationalRowElimination.dotData A l i)) ?_).eqTrans
         (GaussianRationalFiniteSum.sum_multiply _ _ _ _)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have low := (GaussianRationalFubini.row_entry (Γ := Δ) tripleBody (Syn.shift i) (var 0)
-    (tripleData (Syn.shift A) (Syn.shift C) (Syn.shift l))).eqTrans
-      ((triple_body_at _ _ _ _ _).eqTrans (GaussianReciprocalHorner.qmul_associative _ _ _))
-  have high := (GaussianRationalFiniteSum.multiply_body_at (Γ := Δ) GaussianRationalRowElimination.dotBody
-    (entry (Syn.shift C) (Syn.shift i)) (var 0) (GaussianRationalRowElimination.dotData (Syn.shift A) (Syn.shift l) (Syn.shift i))).eqTrans
-      (qmul_congr (.eqRefl _) (GaussianRationalRowElimination.dot_body_at _ _ _ _))
-  simpa only [Δ,Syn.shift,subst_pairT,subst_entry,subst_tripleData,GaussianRationalRowElimination.subst_dotData] using low.eqTrans high.eqSymm
+  ipra_enter [_hj]
+  rw [← GaussianRationalFubini.row_body_at]
+  exact ((GaussianRationalFubini.row_entry tripleBody _ (var 0 : PTm (n + 1)) _).eqTrans
+    ((triple_body_at _ _ _ _ (var 0)).eqTrans (GaussianReciprocalHorner.qmul_associative _ _ _))).eqTrans
+    ((GaussianRationalFiniteSum.multiply_body_at GaussianRationalRowElimination.dotBody _ (var 0 : PTm (n + 1)) _).eqTrans
+      (qmul_congr (.eqRefl _) (GaussianRationalRowElimination.dot_body_at _ _ _ (var 0)))).eqSymm
 theorem column_factor (A R C l j : PTm n) : Γ ⊢[PRAAx]
     GaussianRationalFubini.column tripleBody j R (tripleData A C l) ≐ qmul (combinationAt A R C j) (entry l j) := by
   refine (GaussianRationalFiniteSum.sum_congr_bounded (GaussianRationalFubini.columnBody tripleBody)
     (rightMultiplyBody columnBody) R (pairT j (tripleData A C l)) (pairT (entry l j) (columnData A C j)) ?_).eqTrans
       (sum_right_multiply _ _ _ _)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have low := (GaussianRationalFubini.column_entry (Γ := Δ) tripleBody (var 0) (Syn.shift j)
-    (tripleData (Syn.shift A) (Syn.shift C) (Syn.shift l))).eqTrans (triple_body_at _ _ _ _ _)
-  have high := (right_multiply_at (Γ := Δ) columnBody (entry (Syn.shift l) (Syn.shift j)) (var 0)
-    (columnData (Syn.shift A) (Syn.shift C) (Syn.shift j))).eqTrans
-      (qmul_congr (column_body_at _ _ _ _) (.eqRefl _))
-  simpa only [Δ,Syn.shift,subst_pairT,subst_entry,subst_tripleData,subst_columnData] using low.eqTrans high.eqSymm
+  ipra_enter [_hi]
+  rw [← GaussianRationalFubini.column_body_at]
+  exact ((GaussianRationalFubini.column_entry tripleBody (var 0 : PTm (n + 1)) _ _).eqTrans (triple_body_at _ _ _ (var 0) _)).eqTrans
+    ((right_multiply_at columnBody _ (var 0 : PTm (n + 1)) _).eqTrans (qmul_congr (column_body_at _ _ _ (var 0)) (.eqRefl _))).eqSymm
 theorem dot_columns (A R N C l : PTm n) : Γ ⊢[PRAAx]
     vectorDot N (rowCombination A R N C) l ≐ GaussianRationalFubini.columnFirst tripleBody R N (tripleData A C l) := by
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have low := (vector_dot_term (Γ := Δ) (rowCombination (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift C))
-    (Syn.shift l) (var 0)).eqTrans (qmul_congr (combination_lookup _ _ _ _ _ Prf.hyp0) (.eqRefl _))
-  have high := (GaussianRationalFubini.column_sum_at (Γ := Δ) tripleBody (var 0) (Syn.shift R)
-    (tripleData (Syn.shift A) (Syn.shift C) (Syn.shift l))).eqTrans (column_factor _ _ _ _ _)
-  simpa only [Δ,Syn.shift,subst_pairT,subst_tripleData,subst_rowCombination,GaussianRationalRowElimination.subst_dotData,
-    GaussianRationalMonicReduction.subst_singleton,ConciseIPRA.PTm.subst_zero] using low.eqTrans high.eqSymm
+  ipra_enter [hj]
+  rw [← GaussianRationalFubini.column_sum_body_at]
+  exact ((vector_dot_term _ _ (var 0 : PTm (n + 1))).eqTrans (qmul_congr (combination_lookup _ _ _ _ (var 0) hj) (.eqRefl _))).eqTrans
+    ((GaussianRationalFubini.column_sum_at tripleBody (var 0 : PTm (n + 1)) _ _).eqTrans (column_factor _ _ _ _ (var 0))).eqSymm
 theorem rows_weighted (A R N C l : PTm n) : Γ ⊢[PRAAx]
     GaussianRationalFubini.rowFirst tripleBody R N (tripleData A C l) ≐ weightedDot A R N C l := by
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have low := (GaussianRationalFubini.row_sum_at (Γ := Δ) tripleBody (var 0) (Syn.shift N)
-    (tripleData (Syn.shift A) (Syn.shift C) (Syn.shift l))).eqTrans (row_factor _ _ _ _ _)
-  simpa only [Δ,Syn.shift,subst_pairT,subst_tripleData,subst_weightedData] using
-    low.eqTrans (weighted_body_at (Γ := Δ) (Syn.shift A) (Syn.shift N) (Syn.shift C) (Syn.shift l) (var 0)).eqSymm
+  ipra_enter [_hi]
+  rw [← GaussianRationalFubini.row_sum_body_at]
+  exact ((GaussianRationalFubini.row_sum_at tripleBody (var 0 : PTm (n + 1)) _ _).eqTrans (row_factor _ _ _ _ (var 0))).eqTrans
+    (weighted_body_at _ _ _ _ (var 0)).eqSymm
 theorem combination_dot (A R N C l : PTm n) : Γ ⊢[PRAAx]
     vectorDot N (rowCombination A R N C) l ≐ weightedDot A R N C l :=
   (dot_columns _ _ _ _ _).eqTrans
@@ -185,13 +159,9 @@ theorem combination_dot (A R N C l : PTm n) : Γ ⊢[PRAAx]
 theorem weighted_zero (A R N C l : PTm n) (h : Γ ⊢[PRAAx] nullRows A R N l) : Γ ⊢[PRAAx]
     weightedDot A R N C l ≐ qzero := by
   apply GaussianRationalMatrixFiniteSums.sum_zero_of_terms
-  have hs : Γ.map Fm.shift ⊢[PRAAx] nullRows (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift l) := by
-    simpa only [Fm.shift,GaussianRationalRowElimination.subst_nullRows,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have eq := (weighted_body_at (Γ := Δ) (Syn.shift A) (Syn.shift N) (Syn.shift C) (Syn.shift l) (var 0)).eqTrans
-    ((qmul_congr (.eqRefl _) (GaussianRationalRowElimination.null_at _ _ _ _ _ hs.wk Prf.hyp0)).eqTrans (qmul_zero_right _))
-  simpa only [Δ,Syn.shift,subst_weightedData,GaussianRationalHorner.subst_qzero] using eq
+  ipra_enter [hi] with [h]
+  exact (weighted_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (.eqRefl _) (GaussianRationalRowElimination.null_at _ _ _ _ (var 0) h hi)).eqTrans (qmul_zero_right _))
 theorem combination_zero (A R N C l : PTm n) (h : Γ ⊢[PRAAx] nullRows A R N l) : Γ ⊢[PRAAx]
     vectorDot N (rowCombination A R N C) l ≐ qzero := (combination_dot _ _ _ _ _).eqTrans (weighted_zero _ _ _ _ _ h)
 
@@ -204,10 +174,7 @@ ipra_subst membership [Syn.subst_shift, Syn.shift_subst]
 ipra_subst witness
 theorem membership_at (A R N C v j : PTm n) (h : Γ ⊢[PRAAx] membership A R N C v)
     (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx] valueEqual (entry v j) (entry (rowCombination A R N C) j) := by
-  have rule : Γ ⊢[PRAAx] lt j N ⟶ valueEqual (entry v j) (entry (rowCombination A R N C) j) := by
-    simpa only [membership,Fm.subst_imp,GaussianRationalValueEquality.subst_valueEqual,subst_lt,subst_entry,subst_rowCombination,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE j
-  exact .impE rule hj
+  ipra_elim h at j with [hj] using [membership]
 theorem product_left_values (a b c : PTm n) (h : Γ ⊢[PRAAx] valueEqual a b) : Γ ⊢[PRAAx] qmul a c ≐ qmul b c :=
   (GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
     ((GaussianRationalValueEquality.qmul_right_recode_equal c a b
@@ -215,15 +182,10 @@ theorem product_left_values (a b c : PTm n) (h : Γ ⊢[PRAAx] valueEqual a b) :
 theorem membership_dot_equal (A R N C v l : PTm n) (h : Γ ⊢[PRAAx] membership A R N C v) : Γ ⊢[PRAAx]
     vectorDot N v l ≐ vectorDot N (rowCombination A R N C) l := by
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  have hs : Γ.map Fm.shift ⊢[PRAAx] membership (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift C) (Syn.shift v) := by
-    simpa only [Fm.shift,subst_membership,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have eq := (vector_dot_term (Γ := Δ) (Syn.shift v) (Syn.shift l) (var 0)).eqTrans
-    ((product_left_values _ _ _ (membership_at _ _ _ _ _ _ hs.wk Prf.hyp0)).eqTrans
-      (vector_dot_term (rowCombination (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift C)) (Syn.shift l) (var 0)).eqSymm)
-  simpa only [Δ,Syn.shift,GaussianRationalRowElimination.subst_dotData,GaussianRationalMonicReduction.subst_singleton,
-    subst_rowCombination,ConciseIPRA.PTm.subst_zero] using eq
+  ipra_enter [hj] with [h]
+  exact (vector_dot_term _ _ (var 0)).eqTrans
+    ((product_left_values _ _ _ (membership_at _ _ _ _ _ (var 0) h hj)).eqTrans
+      (vector_dot_term _ _ (var 0)).eqSymm)
 theorem membership_zero (A R N C v l : PTm n) (hm : Γ ⊢[PRAAx] membership A R N C v)
     (ha : Γ ⊢[PRAAx] nullRows A R N l) : Γ ⊢[PRAAx] vectorDot N v l ≐ qzero :=
   (membership_dot_equal _ _ _ _ _ _ hm).eqTrans (combination_zero _ _ _ _ _ ha)

@@ -41,42 +41,10 @@ theorem marked_column_combination (A R N C j i : PTm n)
     (hA : Γ ⊢[PRAAx] shape A R N) (hj : Γ ⊢[PRAAx] lt j N) (hi : Γ ⊢[PRAAx] lt i R)
     (tag : Γ ⊢[PRAAx] entry (finalHistory A R N) j ≐ succ i) :
     Γ ⊢[PRAAx] combinationAt (finalMatrix A R N) R C j ≐ recode (entry C i) := by
-  let H := finalHistory A R N
-  let E := finalMatrix A R N
-  let p := pivotRow H j
-  have hn : Γ ⊢[PRAAx] neg (entry H j ≐ zero) :=
-    .impI (succ_ne_zero (tag.wk.eqSymm.eqTrans Prf.hyp0))
-  have hAs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
-    simpa [Fm.shift, Syn.shift] using hA.shift
-  have hjs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (Syn.shift N) := by
-    simpa [Fm.shift, Syn.shift] using hj.shift
-  have hns : Γ.map Fm.shift ⊢[PRAAx] neg (entry (finalHistory (Syn.shift A) (Syn.shift R) (Syn.shift N))
-      (Syn.shift j) ≐ zero) := by
-    simpa [Fm.shift, Syn.shift, H] using hn.shift
-  have folded : Γ ⊢[PRAAx]
-      combinationAt E R C j ≐ GaussianRationalMatrixFiniteSums.deltaSum reader R p C := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded columnBody
-      (GaussianRationalMatrixFiniteSums.deltaBody reader) R (columnData E C j) (pairT p C)
-      (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-    have col := tagged_column (Γ := Δ) (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift j) (var 0)
-      hAs.wk hjs.wk Prf.hyp0 hns.wk
-    have low := column_body_at (Γ := Δ) (finalMatrix (Syn.shift A) (Syn.shift R) (Syn.shift N))
-      (Syn.shift C) (Syn.shift j) (var 0)
-    have high := GaussianRationalMatrixFiniteSums.delta_body_at (Γ := Δ) reader
-      (pivotRow (finalHistory (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift j)) (var 0) (Syn.shift C)
-    rw [reader_at] at high
-    simpa only [Δ, Syn.shift, E, p, H, GaussianRationalRowSpan.subst_columnData,
-      GaussianRationalRankNullityCriterion.subst_finalMatrix, GaussianRationalRankNullityCriterion.subst_finalHistory,
-      GaussianRationalFreeColumnVector.subst_pivotRow, subst_pairT] using
-      low.eqTrans ((qmul_recode_right _ _).eqSymm.eqTrans
-        ((qmul_congr (.eqRefl _) col).eqTrans
-          ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans high.eqSymm)))
-  have hp := pivot_row_at H j i tag
-  exact folded.eqTrans ((GaussianRationalMatrixFiniteSums.sum_delta reader R p C
-    (lt_congr hp.eqSymm (.eqRefl _) hi)).eqTrans (by
-      rw [reader_at]
-      exact recode_congr (Foundations.SequenceComposition.entry_congr (.eqRefl _) hp)))
+  have hp := pivot_row_at (finalHistory A R N) j i tag
+  exact (GaussianRationalFullReducedSpan.tagged_column_combination A R N C j hA hj
+    (.impI (succ_ne_zero (tag.wk.eqSymm.eqTrans Prf.hyp0))) (lt_congr hp.eqSymm (.eqRefl _) hi)).eqTrans
+    (recode_congr (Foundations.SequenceComposition.entry_congr (.eqRefl _) hp))
 
 theorem value_at (E R N C v j : PTm n) (h : Γ ⊢[PRAAx] membership E R N C v)
     (hj : Γ ⊢[PRAAx] lt j N) :
@@ -115,24 +83,10 @@ theorem candidate_coordinate (A R N C v j : PTm n) (hA : Γ ⊢[PRAAx] shape A R
     (h : Γ ⊢[PRAAx] membership (finalMatrix A R N) R N C v) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] combinationAt (finalMatrix A R N) R (weights A R N v) j ≐
       combinationAt (finalMatrix A R N) R C j := by
-  have hAs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
-    simpa [Fm.shift, Syn.shift] using hA.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] membership (finalMatrix (Syn.shift A) (Syn.shift R) (Syn.shift N))
-      (Syn.shift R) (Syn.shift N) (Syn.shift C) (Syn.shift v) := by
-    simpa [Fm.shift, Syn.shift] using h.shift
-  have hjs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (Syn.shift N) := by
-    simpa [Fm.shift, Syn.shift] using hj.shift
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  let E := finalMatrix (Syn.shift A) (Syn.shift R) (Syn.shift N)
-  let W := weights (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift v)
-  have q := candidate_summand (Γ := Δ) (Syn.shift A) (Syn.shift R) (Syn.shift N)
-    (Syn.shift C) (Syn.shift v) (var 0) (Syn.shift j) hAs.wk hs.wk Prf.hyp0 hjs.wk
-  have lhs := column_body_at (Γ := Δ) E W (Syn.shift j) (var 0)
-  have rhs := column_body_at (Γ := Δ) E (Syn.shift C) (Syn.shift j) (var 0)
-  simpa only [Δ, E, W, Syn.shift, GaussianRationalRowSpan.subst_columnData,
-    GaussianRationalRankNullityCriterion.subst_finalMatrix, GaussianRationalFullReducedSpan.subst_weights] using
-    lhs.eqTrans (q.eqTrans rhs.eqSymm)
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hi] with [hA, h, hj]
+  exact (column_body_at _ _ _ (var 0)).eqTrans
+    ((candidate_summand _ _ _ _ _ (var 0) _ hA h hi hj).eqTrans (column_body_at _ _ _ (var 0)).eqSymm)
 
 def checkCoordinate (E R C v j : PTm n) : PTm n :=
   eqb (recode (entry v j)) (combinationAt E R C j)
@@ -155,20 +109,10 @@ theorem check_body_at (E R C v j : PTm n) :
     Γ ⊢[PRAAx] inst2 checkBody j (checkData E R C v) ≐ checkCoordinate E R C v j := by
   have tail := snd_pair (Γ := Γ) E (pairT R (pairT C v))
   have last := (congrSnd tail).eqTrans (snd_pair R (pairT C v))
-  simp only [checkBody, inst2, subst_checkCoordinate, subst_fstT, subst_sndT, Syn.subst_var,
+  simp only [checkBody, inst2, subst_checkCoordinate, checkData, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  simpa only [subst_checkCoordinate, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons] using
-    Prf.eqCongr (Γ := Γ) (checkCoordinate (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      (σ := ![fstT (checkData E R C v), fstT (sndT (checkData E R C v)),
-        fstT (sndT (sndT (checkData E R C v))), sndT (sndT (sndT (checkData E R C v))), j])
-      (σ' := ![E, R, C, v, j]) (fun i => by
-        fin_cases i
-        · exact fst_pair _ _
-        · exact tail.fstE
-        · exact last.fstE
-        · exact last.sndE
-        · exact .eqRefl _)
+  ipra_congr (checkCoordinate (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
+    [fst_pair _ _, tail.fstE, last.fstE, last.sndE, .eqRefl _] using [subst_checkCoordinate]
 
 theorem test_cases (A R N v : PTm n) :
     Γ ⊢[PRAAx] (test A R N v ≐ zero) ⋎ (test A R N v ≐ one) := all_cases checkBody _ _
@@ -188,44 +132,21 @@ theorem test_coordinate (A R N v j : PTm n) (h : Γ ⊢[PRAAx] test A R N v ≐ 
 
 theorem test_sound (A R N v : PTm n) (h : Γ ⊢[PRAAx] test A R N v ≐ one) :
     Γ ⊢[PRAAx] membership (finalMatrix A R N) R N (weights A R N v) v := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] test (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift v) ≐ one := by
-    simpa [Fm.shift, Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  let E := finalMatrix (Syn.shift A) (Syn.shift R) (Syn.shift N)
-  let C := weights (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift v)
-  let B := rowCombination E (Syn.shift R) (Syn.shift N) C
-  have eq := test_coordinate (Γ := Δ) (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift v)
-    (var 0) hs.wk Prf.hyp0
-  have canon := combination_canonical (Γ := Δ) E (Syn.shift R) (Syn.shift N) C (var 0) Prf.hyp0
-  have read := combination_lookup (Γ := Δ) E (Syn.shift R) (Syn.shift N) C (var 0) Prf.hyp0
-  have related := equal_values_of_recode_equal (entry (Syn.shift v) (var 0)) (entry B (var 0))
-    (eq.eqTrans ((recode_eq _ canon).eqTrans read).eqSymm)
-  simpa only [Δ, B, C, E, Syn.shift, GaussianRationalRankNullityCriterion.subst_finalMatrix,
-    GaussianRationalFullReducedSpan.subst_weights] using related
+  ipra_enter [hj] with [h]
+  exact equal_values_of_recode_equal _ _
+    ((test_coordinate _ _ _ _ (var 0) h hj).eqTrans
+      ((recode_eq _ (combination_canonical _ _ _ _ (var 0) hj)).eqTrans
+        (combination_lookup _ _ _ _ (var 0) hj)).eqSymm)
 
 theorem test_complete (A R N C v : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
     (h : Γ ⊢[PRAAx] membership (finalMatrix A R N) R N C v) :
     Γ ⊢[PRAAx] test A R N v ≐ one := by
-  have hAs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
-    simpa [Fm.shift, Syn.shift] using hA.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] membership (finalMatrix (Syn.shift A) (Syn.shift R) (Syn.shift N))
-      (Syn.shift R) (Syn.shift N) (Syn.shift C) (Syn.shift v) := by
-    simpa [Fm.shift, Syn.shift] using h.shift
-  refine all_intro checkBody (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  let E := finalMatrix (Syn.shift A) (Syn.shift R) (Syn.shift N)
-  let W := weights (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift v)
-  let d := checkData E (Syn.shift R) W (Syn.shift v)
-  have eq := (value_at (Γ := Δ) E (Syn.shift R) (Syn.shift N) (Syn.shift C) (Syn.shift v) (var 0)
-    hs.wk Prf.hyp0).eqTrans (candidate_coordinate (Syn.shift A) (Syn.shift R) (Syn.shift N)
-      (Syn.shift C) (Syn.shift v) (var 0) hAs.wk hs.wk Prf.hyp0).eqSymm
-  have mark : Δ ⊢[PRAAx] inst2 checkBody (var 0) d ≐ one :=
-    (check_body_at E (Syn.shift R) W (Syn.shift v) (var 0)).eqTrans (eqb_of_eq eq)
-  have nonzero : Δ ⊢[PRAAx] neg (inst2 checkBody (var 0) d ≐ zero) :=
-    .impI (one_ne_zero _ (mark.wk.eqSymm.eqTrans Prf.hyp0))
-  simpa only [Δ, d, E, W, Syn.shift, subst_checkData, GaussianRationalRankNullityCriterion.subst_finalMatrix,
-    GaussianRationalFullReducedSpan.subst_weights] using nonzero
+  refine all_intro checkBody ?_
+  ipra_enter [hj] with [hA, h]
+  exact .impI (one_ne_zero _
+    (((check_body_at _ _ _ _ (var 0)).eqTrans
+      (eqb_of_eq ((value_at _ _ _ _ _ (var 0) h hj).eqTrans
+        (candidate_coordinate _ _ _ _ _ (var 0) hA h hj).eqSymm))).wk.eqSymm.eqTrans Prf.hyp0))
 
 theorem actual_reduced_test_sound_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (test (var 0) (var 1) (var 2) (var 3) ≐ one ⟶
