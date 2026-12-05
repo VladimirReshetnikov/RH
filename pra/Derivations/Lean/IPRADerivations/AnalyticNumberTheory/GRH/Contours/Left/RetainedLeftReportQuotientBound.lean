@@ -45,15 +45,14 @@ open RetainedSelectedMeshSchedule (reportHeightDivisions reportLeftDivisions saf
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The literal grid scorer stage already pays the nonprincipal split's
-precision floor when used as the successor source stage. -/
-theorem report_split_stage_paid (q J L : PTm n)
+/-- Uniform lower bound for the prescribed Taylor stage at every
+positive report modulus and window parameter. -/
+theorem prescribed_stage_lower_bound (q J L : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le one L) :
-    Γ ⊢[PRAAx] le (num 550) (reportSplitStage q J L) := by
+    Γ ⊢[PRAAx] le (num 1624) (prescribedStage q J L) := by
   let B := majorantBits q J
   let G := binaryLength (num 128*L)
   let K := prescribedStage q J L
-  let r := reportSplitStage q J L
   have powL : Γ ⊢[PRAAx] le (pw two (num 7)) (num 128*L) :=
     le_congr ((Common.mul_one_right (num 128)).eqTrans (pw_numeral 2 7).eqSymm) (.eqRefl _)
       (mul_le_mul_left (num 128) hL)
@@ -61,10 +60,18 @@ theorem report_split_stage_paid (q J L : PTm n)
     LeanProofs.IPRA.Geometry.HypercubeSplit.exp_le_of_pw_le
       (le_trans powL (binary_length_correct (Γ := Γ) (num 128*L)).andE₁)
   have hb : Γ ⊢[PRAAx] le (num 18) B := (majorant_caps q J hq).andE₁
-  have many : Γ ⊢[PRAAx] le (num 1624) K :=
-    le_congr (by ipra_ring) (prescribed_stage_eq q J L).eqSymm
+  exact le_congr (by ipra_ring) (prescribed_stage_eq q J L).eqSymm
       (add_le_add_right (num 4)
         (Common.mul_le_mul hb (add_le_add_left (num 13) (mul_le_mul_left (num 11) bits))))
+
+/-- The literal grid scorer stage already pays the nonprincipal split's
+precision floor when used as the successor source stage. -/
+theorem report_split_stage_paid (q J L : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le one L) :
+    Γ ⊢[PRAAx] le (num 550) (reportSplitStage q J L) := by
+  let K := prescribedStage q J L
+  let r := reportSplitStage q J L
+  have many := prescribed_stage_lower_bound q J L hq hL
   have minimum : Γ ⊢[PRAAx] le (num 551) K :=
     le_trans (le_of_eq_add (d := num 1073) (by ipra_ring)) many
   have Kpos : Γ ⊢[PRAAx] le one K := le_trans (Common.one_le_succ (num 550)) minimum

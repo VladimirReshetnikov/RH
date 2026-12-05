@@ -1,11 +1,11 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRightStripFloor
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportMobiusFloor
 
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportRightStripScan
 
-open RetainedReportRightStripFloor (right_minimum)
+open RetainedReportMobiusFloor (right_minimum)
 
 open_ipra
 open LeanProofs.IPRA.Analysis
@@ -38,7 +38,7 @@ def leftMinimum (q J L : PTm n) : Fm PTm n :=
   let S := denominatorT q L H D
   .all (.all (lt (var 1) (liftGrid (succ (num 4*S))) ⟶
     lt (var 0) (liftGrid (succ (two*H*S))) ⟶ le (liftGrid (firstT q L H D)) (var 1) ⟶
-    lt (var 1) (two*liftGrid S) ⟶
+    lt (two*var 1) (num 3*liftGrid S) ⟶
       minimumAt (liftGrid q) (liftGrid J) (liftGrid D) (liftGrid S) (liftGrid H) (var 1) (var 0)))
 
 
@@ -57,9 +57,9 @@ theorem gridMinimum_of_left (q J L : PTm n)
   refine .allI (.allI (.impI (.impI (.impI ?_))))
   unfold leftMinimum at hl
   have first : Δ ⊢[PRAAx] le (up (firstT q L H D)) (var 1) := Prf.hyp0
-  have left : Δ ⊢[PRAAx] lt (var 1) (two*up S) ⟶ minimumAt (up q) (up J) (up D) (up S) (up H) (var 1) (var 0) := (((hl.allOpen.allOpen.wk.wk.wk.impE hyp2).impE Prf.hyp1).impE first)
-  refine .orE (lt_or_le (var 1) (two*up S)) (left.wk.impE Prf.hyp0) ?_
-  let Θ := le (two*up S) (var 1) :: Δ
+  have left : Δ ⊢[PRAAx] lt (two*var 1) (num 3*up S) ⟶ minimumAt (up q) (up J) (up D) (up S) (up H) (var 1) (var 0) := (((hl.allOpen.allOpen.wk.wk.wk.impE hyp2).impE Prf.hyp1).impE first)
+  refine .orE (lt_or_le (two*var 1) (num 3*up S)) (left.wk.impE Prf.hyp0) ?_
+  let Θ := le (num 3*up S) (two*var 1) :: Δ
   have hcol : up (succ (num 4*S)) = succ (num 4*up S) := by
     simp only [up,Syn.shift,PTm.subst_mul,PTm.subst_num,PTm.subst_succ]
   have hrow : up (succ (two*H*S)) = succ (two*up H*up S) := by
@@ -83,7 +83,7 @@ theorem gridMinimum_of_left (q J L : PTm n)
 
 
 /-- At every positive original modulus the nonprincipal scan only requires
-the remaining active vertices strictly to the left of the right strip. -/
+the remaining active vertices at real coordinate strictly below 3/2. -/
 theorem reportOrdinalsAccepted_of_left (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] leftMinimum q (reportJT q y) (reportLT N)) :
     Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
