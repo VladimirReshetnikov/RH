@@ -109,33 +109,6 @@ ipra_subst weightClock [RawCharacterPrecision.subst_cutoffClock]
 ipra_subst cofinalWeightSample [RawCharacterPrecision.subst_cofinalSample]
 ipra_subst cofinalWeightCost [RawCharacterPrecision.subst_cofinalCost]
 
-/-- All three precisions vary with their own geometric cutoff index.
-Refining the earlier weight is paid at the earlier cutoff. -/
-theorem growing_weight_cauchy (t s q ordinal a b tpos tneg den R : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
-    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (two*a)) (hd : Γ ⊢[PRAAx] le one den)
-    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
-    (hStart : Γ ⊢[PRAAx] le R (q*dyadic t)) :
-    Γ ⊢[PRAAx] distanceBounded
-      (cofinalWeightSample (t+s) q ordinal a b tpos tneg den)
-      (cofinalWeightSample t q ordinal a b tpos tneg den) (cofinalWeightCost q R) (unit t) := by
-  let K := weightClock q t
-  let K' := weightClock q (t+s)
-  let p := cutoffClock q t
-  let c := RetainedCharacterDyadicCycle.cycleSamplePrecision q p
-  let N := q*dyadic t
-  have ht := le_add_right (Γ := Γ) t s
-  have hK : Γ ⊢[PRAAx] le K K' := add_le_add₂ (RawCharacterPrecision.cutoff_clock_mono q ht) ht
-  have early := same_cutoff_weight N q ordinal c K K' p a b tpos tneg den hq hi hb hd hK
-  have work : Γ ⊢[PRAAx] le (N*unit t) (unit K) :=
-    le_trans (cutoff_work q t) (GaussianExponentialReference.unit_monotone (le_add_right p t))
-  have pay : Γ ⊢[PRAAx] le ((N*rowWeightCost)*unit t) (rowWeightCost*unit K) :=
-    le_congr (by dsimp only [N]; ipra_ring) (.eqRefl _) (mul_le_mul_left rowWeightCost work)
-  exact GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _
-    (unit_positive t) (cofinal_sample_cauchy t s q ordinal K' a b tpos tneg den R hq hi hb hab hd hR hStart)
-    (GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
-      (unit_positive K) (unit_positive t) pay early)
-
 /-- Error of the original raw sample at stride-spaced stages, including
 the growing integer root-weight precision. -/
 def stridedWeightCost (q R stride : PTm n) : PTm n :=
@@ -143,6 +116,17 @@ def stridedWeightCost (q R stride : PTm n) : PTm n :=
 
 ipra_subst stridedWeightCost [RawCharacterCofinalTail.subst_geometricCost,
   RawCharacterPrecision.subst_rowCost,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
+
+theorem strided_weight_cost_one (q R : PTm n) :
+    Γ ⊢[PRAAx] stridedWeightCost q R one ≐ cofinalWeightCost q R := by
+  have hg : Γ ⊢[PRAAx] RawCharacterCofinalTail.geometricCost q R (two*one) ≐
+      RawCharacterCofinalTail.geometricCost q R two := by
+    ipra_congr (RawCharacterCofinalTail.geometricCost (var 0) (var 1) (var 2) : PTm 3)
+      with [.eqRefl q, .eqRefl R, Common.mul_one_right two]
+  exact congrAdd
+    (congrAdd (congrMul (.eqRefl two) (hg.eqTrans (RawCharacterCofinalTail.geometric_cost_two q R)))
+      (.eqRefl RawCharacterPrecision.rowCost))
+    (.eqRefl rowWeightCost)
 
 theorem growing_weight_cauchy_strided (t s q ordinal a b tpos tneg den R stride : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
@@ -175,5 +159,27 @@ theorem growing_weight_cauchy_strided (t s q ordinal a b tpos tneg den R stride 
       hq hi hb hab hd hR hs hStart)
     (GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
       (unit_positive K) (unit_positive t) pay early)
+
+/-- All three precisions vary with their own geometric cutoff index.
+Refining the earlier weight is paid at the earlier cutoff. -/
+theorem growing_weight_cauchy (t s q ordinal a b tpos tneg den R : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (two*a)) (hd : Γ ⊢[PRAAx] le one den)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hStart : Γ ⊢[PRAAx] le R (q*dyadic t)) :
+    Γ ⊢[PRAAx] distanceBounded
+      (cofinalWeightSample (t+s) q ordinal a b tpos tneg den)
+      (cofinalWeightSample t q ordinal a b tpos tneg den) (cofinalWeightCost q R) (unit t) := by
+  have hSample (u : PTm n) : Γ ⊢[PRAAx]
+      cofinalWeightSample (one*u) q ordinal a b tpos tneg den ≐ cofinalWeightSample u q ordinal a b tpos tneg den := by
+    ipra_congr (cofinalWeightSample (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
+      with [one_mul u, .eqRefl q, .eqRefl ordinal, .eqRefl a, .eqRefl b, .eqRefl tpos, .eqRefl tneg, .eqRefl den]
+  have hStart' : Γ ⊢[PRAAx] le R (q*dyadic (one*t)) :=
+    le_congr (.eqRefl R) (congrMul (.eqRefl q) (congrAp2 powF (congrMul (.eqRefl two) (one_mul t).eqSymm) (.eqRefl two)))
+      hStart
+  exact distance_congr (hSample (t+s)) (hSample t) (strided_weight_cost_one q R) (.eqRefl _)
+    (growing_weight_cauchy_strided t s q ordinal a b tpos tneg den R one hq hi hb
+      (le_congr (.eqRefl b) (congrMul (Common.mul_one_right two).eqSymm (.eqRefl a)) hab)
+      hd hR (le_refl one) hStart')
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterWeightPrecision

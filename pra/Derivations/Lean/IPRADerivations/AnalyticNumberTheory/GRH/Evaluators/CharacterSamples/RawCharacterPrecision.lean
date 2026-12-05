@@ -156,37 +156,6 @@ ipra_subst cofinalSample [CorrectedCharacterScheduledTail.subst_rawFiniteValue, 
 ipra_subst cofinalCost [RawCharacterCofinalTail.subst_cost, two, one, ConciseIPRA.PTm.subst_succ,
   ConciseIPRA.PTm.subst_zero]
 
-/-- The later endpoint retains its own original clocks. Only the
-comparison at the earlier, fixed cutoff uses a common later clock. -/
-theorem cofinal_sample_cauchy (t s q ordinal K a b tpos tneg den R : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
-    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (two*a)) (hd : Γ ⊢[PRAAx] le one den)
-    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
-    (hStart : Γ ⊢[PRAAx] le R (q*ComplexQuarticDyadicTail.dyadic t)) :
-    Γ ⊢[PRAAx] distanceBounded
-      (cofinalSample (t+s) q ordinal K a b tpos tneg den)
-      (cofinalSample t q ordinal K a b tpos tneg den) (cofinalCost q R) (unit t) := by
-  let r := t+s
-  let p := cutoffClock q t
-  let p' := cutoffClock q r
-  let c := RetainedCharacterDyadicCycle.cycleSamplePrecision q p
-  let c' := RetainedCharacterDyadicCycle.cycleSamplePrecision q p'
-  let N := q*ComplexQuarticDyadicTail.dyadic t
-  have hp : Γ ⊢[PRAAx] le p p' := cutoff_clock_mono q (le_add_right t s)
-  have refined := same_cutoff N q ordinal c c' K p p' a b tpos tneg den p hq hi hd
-    (cycle_sample_floor q p) (cycle_sample_mono q hp) (le_refl _) hp
-  have hU := unit_positive (Γ := Γ) t
-  have pay : Γ ⊢[PRAAx] le ((N*rowCost)*unit t) (rowCost*unit p) :=
-    le_congr (by dsimp only [N]; ipra_ring) (.eqRefl _) (mul_le_mul_left rowCost (cutoff_work q t))
-  have early := GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
-    (unit_positive p) hU pay refined
-  have hPt : Γ ⊢[PRAAx] le (two*r) p' :=
-    le_trans (mul_le_mul_right r (le_succ_self two)) (le_add_left (num 3*r) q)
-  have hCt : Γ ⊢[PRAAx] le (num 3*r) p' := le_add_left (num 3*r) q
-  have late := RawCharacterCofinalTail.literal_raw_cofinal t s q ordinal p' K p' a b tpos tneg den R
-    hq hi hb hab hd hR hStart hPt hCt
-  exact GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ hU late early
-
 /-- The original raw sample at geometric stage `stride*t` has the
 dyadic rate indexed by `t` when `b ≤ (2*stride)*a`. The literal
 cutoff, root, and phase clocks of each original stage are used. -/
@@ -236,5 +205,35 @@ theorem cofinal_sample_cauchy_strided (t s q ordinal K a b tpos tneg den R strid
   have seek (u : PTm n) := GaussianRationalFiniteSum.sum_index_congr body (cut u).eqSymm (.eqRefl x)
   exact GaussianRationalDistanceOrder.distance_triangle_same _ _ _ _ _ _ hU
     (distance_congr (seek r) (seek t) (.eqRefl _) (.eqRefl _) late) early
+
+/-- The later endpoint retains its own original clocks. Only the
+comparison at the earlier, fixed cutoff uses a common later clock. -/
+theorem cofinal_sample_cauchy (t s q ordinal K a b tpos tneg den R : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (two*a)) (hd : Γ ⊢[PRAAx] le one den)
+    (hR : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient tpos tneg den) R one)
+    (hStart : Γ ⊢[PRAAx] le R (q*ComplexQuarticDyadicTail.dyadic t)) :
+    Γ ⊢[PRAAx] distanceBounded
+      (cofinalSample (t+s) q ordinal K a b tpos tneg den)
+      (cofinalSample t q ordinal K a b tpos tneg den) (cofinalCost q R) (unit t) := by
+  have hSample (u : PTm n) : Γ ⊢[PRAAx]
+      cofinalSample (one*u) q ordinal K a b tpos tneg den ≐ cofinalSample u q ordinal K a b tpos tneg den := by
+    ipra_congr (cofinalSample (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) : PTm 9)
+      with [one_mul u, .eqRefl q, .eqRefl ordinal, .eqRefl K, .eqRefl a, .eqRefl b, .eqRefl tpos,
+        .eqRefl tneg, .eqRefl den]
+  have hCost : Γ ⊢[PRAAx] two*RawCharacterCofinalTail.geometricCost q R (two*one)+rowCost ≐ cofinalCost q R := by
+    have hg : Γ ⊢[PRAAx] RawCharacterCofinalTail.geometricCost q R (two*one) ≐
+        RawCharacterCofinalTail.geometricCost q R two := by
+      ipra_congr (RawCharacterCofinalTail.geometricCost (var 0) (var 1) (var 2) : PTm 3)
+        with [.eqRefl q, .eqRefl R, Common.mul_one_right two]
+    exact congrAdd (congrMul (.eqRefl two) (hg.eqTrans (RawCharacterCofinalTail.geometric_cost_two q R)))
+      (.eqRefl rowCost)
+  have hStart' : Γ ⊢[PRAAx] le R (q*ComplexQuarticDyadicTail.dyadic (one*t)) :=
+    le_congr (.eqRefl R) (congrMul (.eqRefl q) (congrAp2 powF (congrMul (.eqRefl two) (one_mul t).eqSymm) (.eqRefl two)))
+      hStart
+  exact distance_congr (hSample (t+s)) (hSample t) hCost (.eqRefl _)
+    (cofinal_sample_cauchy_strided t s q ordinal K a b tpos tneg den R one hq hi hb
+      (le_congr (.eqRefl b) (congrMul (Common.mul_one_right two).eqSymm (.eqRefl a)) hab)
+      hd hR (le_refl one) hStart')
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterPrecision

@@ -108,7 +108,7 @@ def geometricCost (q R d : PTm n) : PTm n :=
 
 ipra_subst geometricCost [pw, subst_ap2, subst_unit]
 
-private theorem geometric_cost_two (q R : PTm n) :
+theorem geometric_cost_two (q R : PTm n) :
     Γ ⊢[PRAAx] geometricCost q R two ≐ cost q R := by
   have e : Γ ⊢[PRAAx] pred (unit two) ≐ num 3 :=
     (congrPred (pw_numeral 2 2)).eqTrans (pred_succ (num 3))
