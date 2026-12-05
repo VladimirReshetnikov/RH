@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorActiveAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorRawTerminalAgreement
 
-/-! At real part at least one, a cofinal family of corrected Dirichlet
+/-! At real part at least one half, a cofinal family of corrected Dirichlet
 prefixes approximates the original counted principal Taylor stage without
 changing the report resolution. -/
 
@@ -70,11 +70,11 @@ private theorem phase_before_weight (q J k B p b : PTm n) (hb : Γ ⊢[PRAAx] le
   exact le_trans po (le_trans ob (le_trans (le_succ_self _) (le_add_right (comparisonBit o b) _)))
 
 /-- Every later aligned prefix and any pair of clocks above its two
-computed floors can be compared directly with the original prescribed
+computed floors can be compared directly at real part at least one half with the original prescribed
 principal Taylor value. The numerator is independent of the length. -/
-theorem against_prescribed (q J L steps K p a b u v den : PTm n)
+theorem against_prescribed_half (q J L steps K p a b u v den : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) (hb : Γ ⊢[PRAAx] le one b)
-    (hd : Γ ⊢[PRAAx] le one den) (ha : Γ ⊢[PRAAx] le b a)
+    (hd : Γ ⊢[PRAAx] le one den) (ha : Γ ⊢[PRAAx] le b (two*a))
     (hPhase : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient u v den) (anchor J) one)
     (hCoord : Γ ⊢[PRAAx] bounded (coordinate a b u v den) (anchor J) one)
     (hz : Γ ⊢[PRAAx] bounded (centeredQuery J a b u v den) (radiusNumeratorAt 3 (succ (succ (reducedAnchor J)))) (num 4))
@@ -118,7 +118,7 @@ theorem against_prescribed (q J L steps K p a b u v den : PTm n)
   have capN := le_congr (.eqRefl _) atN.eqSymm hN
   have aN : Γ ⊢[PRAAx] le A (cutoff q two t) := le_trans (by ipra_le 9*sl (zero_le A)) capN
   have raw := PrincipalRegularizedCofinalTail.cofinal_at_later q t steps K p a b u v den A two A z C A
-    hq hb (le_trans ha (le_of_eq_add (d := a) (by ipra_ring))) hd hPhase aN capN hC hCoord hA (.eqRefl _)
+    hq hb ha hd hPhase aN capN hC hCoord hA (.eqRefl _)
     (le_trans (le_add_right _ _) hp) (le_trans (le_add_left _ _) hK)
   have read : Γ ⊢[PRAAx] rawCorrected (cutoff q two t) q K p a b u v den A z ≐ rawCorrected N q K p a b u v den A z := by
     ipra_congr (rawCorrected (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8)
@@ -149,5 +149,23 @@ theorem against_prescribed (q J L steps K p a b u v den : PTm n)
     (PrincipalTaylorActiveAgreement.against_prescribed q J L a b u v den hq hL hb hd hz)
   exact distance_triangle_same _ _ _ _ _ _ (unit_positive k) first
     (distance_triangle_same _ _ _ B (num 7) _ (unit_positive k) second third)
+
+/-- Every later aligned prefix and any pair of clocks above its two
+computed floors can be compared directly with the original prescribed
+principal Taylor value. The numerator is independent of the length. -/
+theorem against_prescribed (q J L steps K p a b u v den : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) (hb : Γ ⊢[PRAAx] le one b)
+    (hd : Γ ⊢[PRAAx] le one den) (ha : Γ ⊢[PRAAx] le b a)
+    (hPhase : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient u v den) (anchor J) one)
+    (hCoord : Γ ⊢[PRAAx] bounded (coordinate a b u v den) (anchor J) one)
+    (hz : Γ ⊢[PRAAx] bounded (centeredQuery J a b u v den) (radiusNumeratorAt 3 (succ (succ (reducedAnchor J)))) (num 4))
+    (hp : Γ ⊢[PRAAx] le (phaseFloor q J L steps a b u v den) p)
+    (hK : Γ ⊢[PRAAx] le (weightFloor q J L p b) K) :
+    let z := centeredQuery J a b u v den
+    let k := prescribedStage q J L
+    Γ ⊢[PRAAx] distanceBounded (rawCorrected (length q J L steps) q K p a b u v den (anchor J) z)
+      (principalValue q J k z) (cost q J) (unit k) :=
+  against_prescribed_half q J L steps K p a b u v den hq hL hb hd
+    (le_trans ha (le_of_eq_add (d := a) (by ipra_ring))) hPhase hCoord hz hp hK
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalPrescribedCofinalComparison
