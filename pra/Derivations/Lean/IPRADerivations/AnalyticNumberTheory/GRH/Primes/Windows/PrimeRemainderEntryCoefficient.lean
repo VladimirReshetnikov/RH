@@ -260,7 +260,7 @@ theorem normalized_weight_error (grid : Grid) (horizonTerm p : PTm 1) (x K P : P
   exact distance_congr (normalized_sample_fraction K E t).eqSymm (.eqRefl _)
     (.eqRefl _) (.eqRefl _) (RationalGaussianNameEmbedding.distance_from_radius _ _ _ _ hP.andE₁ rr)
 
-private theorem normalized_weight_bound (j S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+theorem normalized_weight_bound (j S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] bounded (normalizedWeight j S) one one := by
   let U := pw S j
   let V := pw (succ S) j

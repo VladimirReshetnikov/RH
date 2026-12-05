@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEntryFold
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderNegativeEntry
 
 /-! Compare the masked first-entry terms and the actual sampled Dirichlet
 terms after summing against the original harmonic coefficients. -/
@@ -78,14 +79,17 @@ private def sampled (data : Observation) (y : PTm n) : PTm n :=
   let k := parameter data.order y
   qmul (normalizedSample K (E data y) t) (power (ComplexPhase.logSample (clock l) t) k)
 
-private def geometric (data : Observation) (y : PTm n) : PTm n :=
+private def entryLog (data : Observation) (y : PTm n) : PTm n :=
   let j := crossing (packet data) y
   let s := S data y
   let l := parameter data.logarithmClock y
   let L := parameter data.logarithmHorizon y
-  let k := parameter data.order y
   let c := harmonicSlope (a data y) s (mesh l) L
-  qmul (normalizedWeight j s) (power (embed (fraction (j*c) (fact L))) k)
+  embed (fraction (j*c) (fact L))
+
+private def geometric (data : Observation) (y : PTm n) : PTm n :=
+  qmul (normalizedWeight (crossing (packet data) y) (S data y))
+    (power (entryLog data y) (parameter data.order y))
 
 private theorem subst_harmonicSlope {m : ℕ} (σ : Fin n → PTm m) (a s M L : PTm n) :
     Syn.subst σ (harmonicSlope a s M L) =
@@ -95,10 +99,12 @@ private theorem subst_harmonicSlope {m : ℕ} (σ : Fin n → PTm m) (a s M L : 
 
 ipra_subst sampled [E,a,subst_scalarAt,subst_parameter,subst_normalizedSample,ComplexPhase.subst_logSample,
   GaussianHarmonicLogarithmName.subst_clock,GaussianRationalReciprocal.subst_power]
-ipra_subst geometric [S,a,subst_scalarAt,subst_parameter,subst_normalizedWeight,subst_harmonicSlope,
-  subst_crossing,RationalGaussianEmbedding.subst_embed,GaussianEuclideanDistanceName.subst_fraction,
-  GaussianRationalReciprocal.subst_power,mesh,GammaEulerConstantName.subst_mesh,GaussianHarmonicLogarithmName.subst_clock,
+ipra_subst entryLog [S,a,subst_scalarAt,subst_parameter,subst_harmonicSlope,subst_crossing,
+  RationalGaussianEmbedding.subst_embed,GaussianEuclideanDistanceName.subst_fraction,
+  mesh,GammaEulerConstantName.subst_mesh,GaussianHarmonicLogarithmName.subst_clock,
   fact,subst_ap2,ConciseIPRA.PTm.subst_zero]
+ipra_subst geometric [S,subst_scalarAt,subst_parameter,subst_normalizedWeight,subst_crossing,
+  subst_entryLog,GaussianRationalReciprocal.subst_power]
 
 def sampledBody (data : Observation) : PTm 2 :=
   let y := pairT (var 0) (var 1)
@@ -338,5 +344,199 @@ theorem input_clocks_of_cutoff (data : Observation) (K x : PTm n)
     ![i,X] ![fstT y,sndT y] (fun r => by fin_cases r; exact (fst_pair i X).eqSymm; exact (snd_pair i X).eqSymm)
     (by simpa only [subst_cutoffClocks,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using small)
   simpa only [subst_cutoffClocks,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using lift
+
+open PrimeRemainderNegativeEntry (negativeFactor negativeWeight subst_negativeWeight
+  negative_weight_factor negative_factor_error)
+open PrimeRemainderEntryCoefficient (normalized_weight_bound)
+open PrimeRemainderEntryLogPowers (prime_entry_log_sample_comparison)
+open GaussianRationalPowerDifference (bounded_power_integer)
+open GaussianRationalReciprocal (qone bounded_product_one)
+open GaussianRationalRoundedPower (distance_mul_left_one)
+open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianReciprocalHorner (qmul_associative qmul_one_right)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalHorner (qmul_canonical)
+open GaussianRationalMetric (bounded)
+
+private def negativeGeometric (data : Observation) (y : PTm n) : PTm n :=
+  qmul (negativeWeight (crossing (packet data) y) (S data y) (E data y) (fstT y))
+    (power (entryLog data y) (parameter data.order y))
+
+ipra_subst negativeGeometric [S,E,a,subst_scalarAt,subst_parameter,subst_negativeWeight,subst_crossing,
+  subst_entryLog,GaussianRationalReciprocal.subst_power]
+
+/-- The normalized negative first-entry weight with the same harmonic
+log power and exactly the same active-row mask as the positive fold. -/
+def negativeBody (data : Observation) : PTm 2 :=
+  let y := pairT (var 0) (var 1)
+  mask (fstT y) (crossing (packet data) y) (N data y) (negativeGeometric data y)
+
+private theorem negative_at (data : Observation) (i x : PTm n) :
+    let y := pairT i x
+    inst2 (negativeBody data) i x =
+      mask (fstT y) (crossing (packet data) y) (N data y) (negativeGeometric data y) := by
+  simp only [negativeBody,inst2,N,subst_scalarAt,subst_mask,subst_crossing,subst_negativeGeometric,subst_pairT,
+    subst_fstT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+
+def negativeAllowance (data : Observation) (x : PTm n) : PTm n :=
+  pw (scalarAt data.grid.scale x) (num 3)*pw (scalarAt data.logRadius x+two) (scalarAt data.order x)
+
+def negativeDenominator (data : Observation) (x : PTm n) : PTm n := succ (scalarAt data.grid.denominator x)
+
+ipra_subst negativeAllowance [subst_scalarAt,PTm.subst_num]
+ipra_subst negativeDenominator [subst_scalarAt]
+
+private theorem negative_row_error (data : Observation) (y : PTm n) (h : Γ ⊢[PRAAx] rowClocks data y)
+    (hp : Γ ⊢[PRAAx] le one (fstT y))
+    (hj : Γ ⊢[PRAAx] lt (crossing (packet data) y) (N data y)) :
+    Γ ⊢[PRAAx] distanceBounded (geometric data y) (negativeGeometric data y)
+      (negativeAllowance data (sndT y)) (negativeDenominator data (sndT y)) := by
+  let t := fstT y
+  let j := crossing (packet data) y
+  let H := N data y
+  let s := S data y
+  let e := E data y
+  let l := parameter data.logarithmClock y
+  let T := parameter data.logRadius y
+  let k := parameter data.order y
+  let w := normalizedWeight j s
+  let g := geometric data y
+  let v := power (entryLog data y) k
+  let r := negativeFactor j s e t
+  have atPrime : scalarAt (fstT (var 0)) y = t := by simp only [t,scalarAt,subst_fstT,Syn.subst_var]
+  have hp' : Γ ⊢[PRAAx] le one (scalarAt (fstT (var 0)) y) := atPrime ▸ hp
+  have hpT : Γ ⊢[PRAAx] le (scalarAt (fstT (var 0)) y) (pw two T) :=
+    atPrime ▸ h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  have obs : Γ ⊢[PRAAx] le (two+two*(e*j)) (unit l) :=
+    le_trans (add_le_add_left _ (mul_le_mul_left two (mul_le_mul_left _ (le_of_lt hj))))
+      h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
+  have logs := prime_entry_log_sample_comparison (packedGrid data.grid) (packet data).horizon
+    (fstT (var 0)) y l (parameter data.logarithmHorizon y) T h.andE₁ hp' hpT hj
+    h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+    h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ obs
+  have logBound : Γ ⊢[PRAAx] bounded (entryLog data y) (T+two) one := logs.andE₂.andE₂
+  have vg : Γ ⊢[PRAAx] bounded g (pw (T+two) k) one :=
+    GaussianRationalReciprocal.bound_congr (.eqRefl _) (one_mul _) (.eqRefl _)
+      (bounded_product_one (normalized_weight_bound j s h.andE₁)
+        (bounded_power_integer (entryLog data y) (T+two) k logBound))
+  have rd := negative_factor_error (packedGrid data.grid) (packet data).horizon (fstT (var 0)) y
+    h.andE₁ h.andE₂.andE₁ hp' hj
+  dsimp only at rd
+  rw [atPrime] at rd
+  have delta : Γ ⊢[PRAAx] distanceBounded (qmul g qone) (qmul g r) (pw (T+two) k*e) (succ s) :=
+    distance_mul_left_one (Common.one_le_succ s) vg rd
+  have pos : Γ ⊢[PRAAx] qmul g qone ≐ g := qmul_one_right _ (qmul_canonical _ _)
+  have neg : Γ ⊢[PRAAx] qmul g r ≐ negativeGeometric data y :=
+    (qmul_associative w v r).eqTrans
+      ((qmul_congr (.eqRefl _) (qmul_commutative v r)).eqTrans
+        ((qmul_associative w r v).eqSymm.eqTrans
+          (qmul_congr (negative_weight_factor j s e t h.andE₁) (.eqRefl _))))
+  have amount : negativeAllowance data (sndT y) = e*pw (T+two) k := by
+    simp only [negativeAllowance,e,E,a,T,k,parameter,packed_scale_at]
+  have denom : negativeDenominator data (sndT y) = succ s := by
+    simp only [negativeDenominator,s,packed_denominator_at]
+  rw [amount,denom]
+  exact distance_congr pos neg (mul_comm _ _) (.eqRefl _) delta
+
+private theorem packed_negative_distance (data : Observation) (y : PTm n)
+    (h : Γ ⊢[PRAAx] rowClocks data y) :
+    let t := fstT y
+    let j := crossing (packet data) y
+    let H := N data y
+    Γ ⊢[PRAAx] distanceBounded
+      (mask t j H (geometric data y)) (mask t j H (negativeGeometric data y))
+      (negativeAllowance data (sndT y)) (negativeDenominator data (sndT y)) := by
+  intro t j H
+  let A := negativeAllowance data (sndT y)
+  let D := negativeDenominator data (sndT y)
+  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_succ _
+  have dead {Δ} (hd : Δ ⊢[PRAAx] le one D)
+      (hs : Δ ⊢[PRAAx] mask t j H (geometric data y) ≐ qzero)
+      (hg : Δ ⊢[PRAAx] mask t j H (negativeGeometric data y) ≐ qzero) :=
+    distance_radius_mono_same hd (zero_le A)
+      (distance_congr hs.eqSymm hg.eqSymm (.eqRefl _) (.eqRefl _) (distance_refl_zero qzero D hd))
+  refine .orE (lt_or_le zero t) ?_ ?_
+  · let Δ := lt zero t::Γ
+    have ht : Δ ⊢[PRAAx] lt zero t := Prf.hyp0
+    have ht1 := sg_lt ht
+    refine .orE (lt_or_le (Γ := Δ) j H) ?_ ?_
+    · let Ω := lt j H::Δ
+      have hj : Ω ⊢[PRAAx] lt j H := Prf.hyp0
+      have read (z : PTm n) : Ω ⊢[PRAAx] mask t j H z ≐ z :=
+        (sel_one ht1.wk).eqTrans (sel_one (sg_lt hj))
+      exact distance_congr (read _).eqSymm (read _).eqSymm (.eqRefl _) (.eqRefl _)
+        (negative_row_error data y h.wk.wk ht.wk hj)
+    · let Ω := le H j::Δ
+      have hz : Ω ⊢[PRAAx] sg (monus H j) ≐ zero := sg_le Prf.hyp0
+      exact dead hD.wk.wk ((sel_one ht1.wk).eqTrans (sel_zero hz))
+        ((sel_one ht1.wk).eqTrans (sel_zero hz))
+  · let Δ := le t zero::Γ
+    have hz : Δ ⊢[PRAAx] sg (monus t zero) ≐ zero := sg_le Prf.hyp0
+    exact dead hD.wk (sel_zero hz) (sel_zero hz)
+
+/-- The negative-versus-positive loss in the actual fold is
+the harmonic coefficient mass times e*(T+2)^k/(S+1). -/
+theorem negative_fold_distance (data : Observation) (smoothing : SmoothingData) (x : PTm n)
+    (hK : Γ ⊢[PRAAx] le one (scalarAt smoothing.cutoff x))
+    (hM : Γ ⊢[PRAAx] le one (scalarAt smoothing.mesh x))
+    (hL : Γ ⊢[PRAAx] le (scalarAt smoothing.mesh x*scalarAt smoothing.cutoff x) (scalarAt smoothing.horizon x))
+    (hCheb : Γ ⊢[PRAAx] le (scalarAt smoothing.mesh x*pw two (two*(two*scalarAt smoothing.cutoff x)))
+      (scalarAt smoothing.horizon x))
+    (hClocks : Γ ⊢[PRAAx] cutoffClocks data (scalarAt smoothing.cutoff x) x) :
+    let K := scalarAt smoothing.cutoff x
+    let M := scalarAt smoothing.mesh x
+    let F := fact (scalarAt smoothing.horizon x)
+    let w := arithmeticCoefficient smoothing
+    Γ ⊢[PRAAx] distanceBounded
+      (sum (weightedBody w (geometricBody data)) (succ K) x)
+      (sum (weightedBody w (negativeBody data)) (succ K) x)
+      (negativeAllowance data x*(two*fact K*(logNum M F K+num 4*F))) (negativeDenominator data x) := by
+  intro K M F w
+  have hD : Γ ⊢[PRAAx] le one (negativeDenominator data x) := Common.one_le_succ _
+  have input := input_clocks_of_cutoff data K x hClocks
+  apply prime_fold_distance smoothing _ _ x _ _ hK hM hL hCheb hD
+  refine .allI (.impI ?_)
+  let i : PTm (n+1) := var 0
+  let X := Syn.shift x
+  let y := pairT i X
+  let Δ := lt i (Syn.shift (succ K))::Γ.map Fm.shift
+  have h : Δ ⊢[PRAAx] rowClocks data y := .impE (Prf.allOpen input).wk Prf.hyp0
+  have hA : Δ ⊢[PRAAx] negativeAllowance data (sndT y) ≐ negativeAllowance data X := by
+    ipra_congr (negativeAllowance data (var 0) : PTm 1) with [snd_pair i X] using [subst_negativeAllowance]
+  have hD' : Δ ⊢[PRAAx] negativeDenominator data (sndT y) ≐ negativeDenominator data X := by
+    ipra_congr (negativeDenominator data (var 0) : PTm 1) with [snd_pair i X] using [subst_negativeDenominator]
+  have got := distance_congr (.eqRefl _) (.eqRefl _) hA hD' (packed_negative_distance data y h)
+  simpa only [Syn.shift,subst_negativeAllowance,subst_negativeDenominator,geometric_at,negative_at,Δ,X,i,y] using got
+
+/-- The positive observation error and the one-step negative loss share one
+explicit denominator and the same harmonic mass. -/
+theorem sampled_negative_fold_distance (data : Observation) (smoothing : SmoothingData) (x : PTm n)
+    (hK : Γ ⊢[PRAAx] le one (scalarAt smoothing.cutoff x))
+    (hM : Γ ⊢[PRAAx] le one (scalarAt smoothing.mesh x))
+    (hL : Γ ⊢[PRAAx] le (scalarAt smoothing.mesh x*scalarAt smoothing.cutoff x) (scalarAt smoothing.horizon x))
+    (hCheb : Γ ⊢[PRAAx] le (scalarAt smoothing.mesh x*pw two (two*(two*scalarAt smoothing.cutoff x)))
+      (scalarAt smoothing.horizon x))
+    (hClocks : Γ ⊢[PRAAx] cutoffClocks data (scalarAt smoothing.cutoff x) x) :
+    let K := scalarAt smoothing.cutoff x
+    let M := scalarAt smoothing.mesh x
+    let F := fact (scalarAt smoothing.horizon x)
+    let w := arithmeticCoefficient smoothing
+    let mass := two*fact K*(logNum M F K+num 4*F)
+    let D := uniformDenominator data x
+    let Q := negativeDenominator data x
+    Γ ⊢[PRAAx] distanceBounded
+      (sum (weightedBody w (sampledBody data)) (succ K) x)
+      (sum (weightedBody w (negativeBody data)) (succ K) x)
+      (mass*(uniformAllowance data x*Q+negativeAllowance data x*D)) (D*Q) := by
+  intro K M F w mass D Q
+  have hd := cutoff_clocks_positive data K x hClocks
+  have hq : Γ ⊢[PRAAx] le one Q := Common.one_le_succ _
+  have pos := sampled_fold_distance data smoothing x hK hM hL hCheb hd
+    (input_clocks_of_cutoff data K x hClocks)
+  have neg := negative_fold_distance data smoothing x hK hM hL hCheb hClocks
+  have bound := GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hd hq pos neg
+  have rearrange : Γ ⊢[PRAAx] uniformAllowance data x*mass*Q+negativeAllowance data x*mass*D ≐
+      mass*(uniformAllowance data x*Q+negativeAllowance data x*D) := by ipra_ring
+  exact distance_congr (.eqRefl _) (.eqRefl _) rearrange (.eqRefl _) bound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderObservedEntryFold
