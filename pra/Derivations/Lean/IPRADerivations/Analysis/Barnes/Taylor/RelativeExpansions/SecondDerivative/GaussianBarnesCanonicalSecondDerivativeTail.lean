@@ -30,31 +30,22 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "row" => GaussianBarnesCanonicalSecondDerivativeRow.value
 local notation "C" => GaussianBarnesCanonicalSecondDerivativeRow.boundNumerator
 
-def data (z B N : PTm n) : PTm n := pairT z (pairT B N)
+export GaussianBarnesCanonicalDerivativeTail (data subst_data)
 
 def body : PTm 2 := row (fstT (var 1)) (fstT (sndT (var 1))) (succ (sndT (sndT (var 1))+var 0))
 
 def value (z B N r : PTm n) : PTm n := sum body r (data z B N)
 
-@[simp] theorem subst_data {m : ℕ} (σ : Fin n → PTm m) (z B N : PTm n) :
-    Syn.subst σ (data z B N) = data (Syn.subst σ z) (Syn.subst σ B) (Syn.subst σ N) := by simp [data]
-
-@[simp] theorem subst_value {m : ℕ} (σ : Fin n → PTm m) (z B N r : PTm n) :
-    Syn.subst σ (value z B N r) = value (Syn.subst σ z) (Syn.subst σ B) (Syn.subst σ N) (Syn.subst σ r) := by simp [value]
+ipra_subst value
 
 theorem body_at (z B N i : PTm n) :
     Γ ⊢[PRAAx] inst2 body i (data z B N) ≐ row z B (succ (N+i)) := by
-  let x := data z B N
-  have d : Γ ⊢[PRAAx] sndT x ≐ pairT B N := snd_pair _ _
-  have h := Prf.eqCongr (Γ := Γ) (Ax := PRAAx) (row (var 0) (var 1) (var 2) : PTm 3)
-    (σ := ![fstT x,fstT (sndT x),succ (sndT (sndT x)+i)]) (σ' := ![z,B,succ (N+i)]) (fun j => by
-      fin_cases j
-      · exact fst_pair _ _
-      · exact (congrFst d).eqTrans (fst_pair _ _)
-      · exact congrSucc (congrAdd ((congrSnd d).eqTrans (snd_pair _ _)) (.eqRefl _)))
-  simpa only [body,inst2,GaussianBarnesCanonicalSecondDerivativeRow.subst_value,subst_fstT,subst_sndT,PTm.subst_add,
-    ConciseIPRA.PTm.subst_succ,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.cons_val_succ,Matrix.tail_cons,Matrix.head_cons,x] using h
+  have d := snd_pair (Γ := Γ) z (pairT B N)
+  simp only [body,inst2,data,GaussianBarnesCanonicalSecondDerivativeRow.subst_value,subst_fstT,subst_sndT,
+    PTm.subst_add,ConciseIPRA.PTm.subst_succ,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  ipra_congr (row (var 0) (var 1) (var 2) : PTm 3) with
+    [fst_pair z (pairT B N),(congrFst d).eqTrans (fst_pair B N),
+     congrSucc (congrAdd ((congrSnd d).eqTrans (snd_pair B N)) (.eqRefl i))]
 
 theorem rows_bounded (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) :
     Γ ⊢[PRAAx] rowsBounded body N (C R) (data z B N) := by

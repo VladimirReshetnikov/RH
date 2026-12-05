@@ -207,38 +207,28 @@ ipra_subst observation
 
 theorem observation_compute (p z R N : PTm n) :
     Γ ⊢[PRAAx] observation p z R N ≐ observationTerm p z R N := by
-  have h := toPR_eq (Γ := Γ) (observationTerm (var 0) (var 1) (var 2) (var 3)) ![p, z, R, N]
-  simpa [observation, observationF, ComplexLogarithmCauchy.ap4] using h
+  simpa [observation, observationF, ComplexLogarithmCauchy.ap4] using
+    toPR_eq (Γ := Γ) (observationTerm (var 0) (var 1) (var 2) (var 3)) ![p, z, R, N]
 
 theorem congr_rounded {c c' D D' A A' : PTm n}
     (hc : Γ ⊢[PRAAx] c ≐ c') (hD : Γ ⊢[PRAAx] D ≐ D') (hA : Γ ⊢[PRAAx] A ≐ A') :
     Γ ⊢[PRAAx] rounded c D A ≐ rounded c' D' A' := by
-  have h : Γ ⊢[PRAAx] Syn.subst ![c, D, A] (rounded (var 0) (var 1) (var 2)) ≐
-      Syn.subst ![c', D', A'] (rounded (var 0) (var 1) (var 2)) :=
-    Prf.eqCongr _ (fun i => by fin_cases i <;> assumption)
-  simpa only [subst_rounded, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using h
+  simpa using Prf.eqCongr (rounded (var 0) (var 1) (var 2) : PTm 3)
+    (σ := ![c, D, A]) (σ' := ![c', D', A']) (fun i => by fin_cases i <;> assumption)
 
 theorem congr_add {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] add a b ≐ add a' b' := by
-  have h : Γ ⊢[PRAAx] Syn.subst ![a, b] (add (var 0) (var 1)) ≐
-      Syn.subst ![a', b'] (add (var 0) (var 1)) :=
-    Prf.eqCongr _ (fun i => by fin_cases i <;> assumption)
-  simpa only [ComplexLogarithmRemainder.subst_add, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] using h
+  simpa using Prf.eqCongr (add (var 0) (var 1) : PTm 2)
+    (σ := ![a, b]) (σ' := ![a', b']) (fun i => by fin_cases i <;> assumption)
 
 theorem congr_scale {C a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] scale C a ≐ scale C b := by
-  have e : Γ ⊢[PRAAx] Syn.subst ![C, a] (scale (var 0) (var 1)) ≐
-      Syn.subst ![C, b] (scale (var 0) (var 1)) :=
-    Prf.eqCongr _ (fun i => by fin_cases i; exact .eqRefl _; exact h)
-  simpa only [ComplexLogarithmRemainder.subst_scale, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] using e
+  simpa using Prf.eqCongr (scale (var 0) (var 1) : PTm 2)
+    (σ := ![C, a]) (σ' := ![C, b]) (fun i => by fin_cases i; exact .eqRefl _; exact h)
 
 theorem congr_neg {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] ComplexLogarithmRemainder.neg a ≐ ComplexLogarithmRemainder.neg b := by
-  have e := Prf.eqCongr (ComplexLogarithmRemainder.neg (var 0 : PTm 1)) (fun _ => h)
-  simpa only [ComplexLogarithmRemainder.subst_neg, Syn.subst_var] using e
+  simpa using Prf.eqCongr (ComplexLogarithmRemainder.neg (var 0 : PTm 1)) (fun _ => h)
 
 theorem precision_add (p k : PTm n) : Γ ⊢[PRAAx] precision (p + k) ≐ precision p + k := by
   unfold precision
@@ -311,14 +301,8 @@ theorem primitive_recursive_dyadic_log_tail :
 /-! ## Ordered precisions and the public observation definition -/
 
 theorem congr_observation {p q : PTm n} (z R N : PTm n) (h : Γ ⊢[PRAAx] p ≐ q) :
-    Γ ⊢[PRAAx] observation p z R N ≐ observation q z R N := by
-  apply congrApp observationF
-  intro i
-  fin_cases i
-  · exact h
-  · exact .eqRefl _
-  · exact .eqRefl _
-  · exact .eqRefl _
+    Γ ⊢[PRAAx] observation p z R N ≐ observation q z R N :=
+  congrApp observationF (fun i => by fin_cases i <;> first | exact h | exact .eqRefl _)
 
 def endpointDifference (p q z R N : PTm n) : PTm n :=
   add (observation q z R N)

@@ -138,8 +138,8 @@ ipra_subst observation
 
 theorem observation_compute (p z R N : PTm n) :
     Γ ⊢[PRAAx] observation p z R N ≐ observationTerm p z R N := by
-  have h := toPR_eq (Γ := Γ) (observationTerm (var 0) (var 1) (var 2) (var 3)) ![p, z, R, N]
-  simpa [observation, observationF, ComplexLogarithmCauchy.ap4] using h
+  simpa [observation, observationF, ComplexLogarithmCauchy.ap4] using
+    toPR_eq (Γ := Γ) (observationTerm (var 0) (var 1) (var 2) (var 3)) ![p, z, R, N]
 
 theorem observation_later (p k z R N : PTm n) :
     Γ ⊢[PRAAx] observation (p + k) z R N ≐
@@ -184,14 +184,8 @@ theorem regular_bound (p k z R N : PTm n) (hN : Γ ⊢[PRAAx] le one N)
 /-! ## Arbitrary ordered precisions -/
 
 theorem congr_observation {p q : PTm n} (z R N : PTm n) (h : Γ ⊢[PRAAx] p ≐ q) :
-    Γ ⊢[PRAAx] observation p z R N ≐ observation q z R N := by
-  apply congrApp observationF
-  intro i
-  fin_cases i
-  · exact h
-  · exact .eqRefl _
-  · exact .eqRefl _
-  · exact .eqRefl _
+    Γ ⊢[PRAAx] observation p z R N ≐ observation q z R N :=
+  congrApp observationF (fun i => by fin_cases i <;> first | exact h | exact .eqRefl _)
 
 def endpointDifference (p q z R N : PTm n) : PTm n :=
   add (observation q z R N)

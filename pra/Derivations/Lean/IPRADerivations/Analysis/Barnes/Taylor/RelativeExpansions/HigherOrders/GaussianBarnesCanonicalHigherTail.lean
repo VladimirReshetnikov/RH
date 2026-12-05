@@ -34,28 +34,19 @@ def body : PTm 2 :=
 
 def value (z B N j r : PTm n) : PTm n := sum body r (data z B N j)
 
-@[simp] theorem subst_data {m : ℕ} (σ : Fin n → PTm m) (z B N j : PTm n) :
-    Syn.subst σ (data z B N j) = data (Syn.subst σ z) (Syn.subst σ B) (Syn.subst σ N) (Syn.subst σ j) :=
-  by simp [data]
-
-@[simp] theorem subst_value {m : ℕ} (σ : Fin n → PTm m) (z B N j r : PTm n) :
-    Syn.subst σ (value z B N j r) = value (Syn.subst σ z) (Syn.subst σ B) (Syn.subst σ N) (Syn.subst σ j) (Syn.subst σ r) :=
-  by simp [value]
+ipra_subst data
+ipra_subst value
 
 theorem body_at (z B N j i : PTm n) :
     Γ ⊢[PRAAx] inst2 body i (data z B N j) ≐ coefficient z B (succ (N+i)) j := by
-  let x := data z B N j
-  have u : Γ ⊢[PRAAx] fstT x ≐ pairT z B := fst_pair _ _
-  have v : Γ ⊢[PRAAx] sndT x ≐ pairT N j := snd_pair _ _
-  have e := Prf.eqCongr (Γ := Γ) (Ax := PRAAx) (coefficient (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    (σ := ![fstT (fstT x),sndT (fstT x),succ (fstT (sndT x)+i),sndT (sndT x)])
-    (σ' := ![z,B,succ (N+i),j]) (fun p => by
-      fin_cases p
-      · exact (congrFst u).eqTrans (fst_pair _ _)
-      · exact (congrSnd u).eqTrans (snd_pair _ _)
-      · exact congrSucc (congrAdd ((congrFst v).eqTrans (fst_pair _ _)) (.eqRefl _))
-      · exact (congrSnd v).eqTrans (snd_pair _ _))
-  simpa [body,inst2,x] using e
+  have u := fst_pair (Γ := Γ) (pairT z B) (pairT N j)
+  have v := snd_pair (Γ := Γ) (pairT z B) (pairT N j)
+  simp only [body,inst2,data,GaussianBarnesCanonicalHigherRows.subst_coefficient,subst_fstT,subst_sndT,
+    PTm.subst_add,ConciseIPRA.PTm.subst_succ,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  ipra_congr (coefficient (var 0) (var 1) (var 2) (var 3) : PTm 4) with
+    [(congrFst u).eqTrans (fst_pair z B),(congrSnd u).eqTrans (snd_pair z B),
+     congrSucc (congrAdd ((congrFst v).eqTrans (fst_pair N j)) (.eqRefl i)),
+     (congrSnd v).eqTrans (snd_pair N j)]
 
 theorem rows_bounded (z R B N j : PTm n) (h : Γ ⊢[PRAAx] source z R B N) :
     Γ ⊢[PRAAx] rowsBounded body N (coefficientGain j) (data z B N j) := by

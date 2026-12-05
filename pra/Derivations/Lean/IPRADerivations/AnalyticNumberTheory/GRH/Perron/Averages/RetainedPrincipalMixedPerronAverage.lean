@@ -53,7 +53,9 @@ open RetainedPrincipalMixedPerronColumns
   (coefficient coefficientBody mixed_window_eq_prime_power_fold perronData perron_summand_at subst_coefficient subst_perronData)
 open RetainedPrincipalMixedPerronRetiming (mixed_scalar_against_retained)
 open RetainedRightContourValueTransfer (weightNumerator weightDenominator weight_denominator_positive)
-open RetainedRightPerronSmoothedAverage (scalarMixedRowErrors subst_scalarMixedRowErrors subst_scalarPerronWindow)
+open RetainedRightPerronSmoothedAverage (mixed_denominator_positive mixed_difference_from_shifted
+  padded_ramp_eq_smoothed ramp_target_at scalar_mixed_row_error_at scalarMixedRowErrors
+  subst_scalarMixedRowErrors subst_scalarPerronWindow)
 open StandardGaussianFiniteFolds (naturalPoint)
 open scoped Fm
 
@@ -198,43 +200,10 @@ theorem sampled_average_against_retained_cutoff_sum (q p y h : PTm n) (g : PTm 2
 /-- A cutoff covering the smoothing interval gives exactly the original finite average. -/
 theorem sampledRampSum_eq_average (q p y h X : PTm n)
     (hh : Γ ⊢[PRAAx] le one h) (hX : Γ ⊢[PRAAx] le (y+h) X) :
-    Γ ⊢[PRAAx] sampledRampSum q p y h X ≐ sampledAverage q p y h := by
-  let f := rampBody principalBody
-  let x := pairT q p
-  let W := windowData y h x
-  let N := succ (y+h)
-  let r := monus (succ X) N
-  have eq : Γ ⊢[PRAAx] succ X ≐ N+r := eq_add_of_le (Order.succ_le_succ hX)
-  have tail : Γ ⊢[PRAAx] zeroTerms (offB f) r (pairT N W) := by
-    refine .allI (.impI ?_)
-    let s (u : PTm n) := Syn.shift u
-    let i : PTm (n+1) := var 0
-    let Y := s y+s h
-    let N' := succ Y+i
-    let Δ := lt i (s r) :: Γ.map Fm.shift
-    have read := (offset_at (Γ := Δ) f (succ Y) i (windowData (s y) (s h) (s x))).eqTrans
-      (ramp_body_at principalBody (s y) (s h) (s x) N')
-    have late : Δ ⊢[PRAAx] le Y N' := le_trans (le_succ_self Y) (le_add_right _ _)
-    have off : Δ ⊢[PRAAx] rampNumerator (s y) (s h) N' ≐ zero :=
-      (congrMonus late (le_trans (le_add_right (s y) (s h)) late)).eqTrans (monus_zero zero)
-    have hh' : Δ ⊢[PRAAx] le one (s h) := (Order.shift_one_le hh).wk
-    have radiusZero : Δ ⊢[PRAAx] radiusPoint zero (s h) ≐ qzero :=
-      canonical_unique _ _ _ (s h) (ofGaussian_canonical _ _ hh') qzero_canonical hh'
-        (radius_represents zero (s h) hh') (zero_represents _)
-    let c := inst2 principalBody N' (s x)
-    have atZero : Δ ⊢[PRAAx] qmul (radiusPoint (rampNumerator (s y) (s h) N') (s h)) c ≐ qzero :=
-      (qmul_congr ((radius_congr off (.eqRefl (s h))).eqTrans radiusZero) (.eqRefl c)).eqTrans (qmul_zero_left c)
-    simpa only [Δ,zeroTerms,i,s,Y,N',N,W,Syn.shift,subst_pairT,subst_windowData,PTm.subst_add,PTm.subst_succ]
-      using read.eqTrans atZero
-  have e := (sum_index_congr f eq (.eqRefl W)).eqTrans ((GaussianRationalMatrixFiniteSums.sum_split f N r W).eqTrans
-    ((qadd_congr (.eqRefl _) (sum_zero_of_terms _ _ _ tail)).eqTrans (qadd_zero_right _ (sum_canonical _ _ _))))
-  have zeroRow : Γ ⊢[PRAAx] inst2 f zero W ≐ qzero := (ramp_body_at principalBody y h x zero).eqTrans
-    ((qmul_congr (.eqRefl _) ((principal_body_at q p zero).eqTrans
-      (coefficient_at_small q p zero Common.one_le_two))).eqTrans (qmul_zero_right _))
-  have dropFirst := (sum_shift_first f X W).eqTrans ((qadd_congr zeroRow (.eqRefl _)).eqTrans
-    (qzero_add _ (sum_canonical _ _ _)))
-  exact dropFirst.eqSymm.eqTrans (e.eqTrans (literal_average_eq principalBody y h x hh
-    (coefficients_canonical q p (succ y))))
+    Γ ⊢[PRAAx] sampledRampSum q p y h X ≐ sampledAverage q p y h :=
+  padded_ramp_eq_smoothed principalBody y h (pairT q p) X hh hX
+    ((principal_body_at q p zero).eqTrans (coefficient_at_small q p zero Common.one_le_two))
+    (coefficients_canonical q p (succ y))
 
 private def targetBody : PTm 2 := multiplyBody (shiftBody (rampBody principalBody))
 
@@ -246,31 +215,8 @@ ipra_subst targetData [subst_qnegative,subst_windowData]
 private theorem target_at (Z q p y h i : PTm n) :
     Γ ⊢[PRAAx] inst2 targetBody i (targetData Z q p y h) ≐
       qmul (qnegative (coefficient q p (succ i)))
-        (qmul Z (radiusPoint (rampNumerator y h (succ i)) h)) := by
-  let c := coefficient q p (succ i)
-  let r := radiusPoint (rampNumerator y h (succ i)) h
-  have read := multiply_body_at (Γ := Γ) (shiftBody (rampBody principalBody)) (qnegative Z) i
-    (windowData y h (pairT q p))
-  rw [inst2_shiftBody] at read
-  have samples := (ramp_body_at (Γ := Γ) principalBody y h (pairT q p) (succ i)).eqTrans
-    (qmul_congr (.eqRefl _) (principal_body_at q p (succ i)))
-  have perm : Γ ⊢[PRAAx] qmul Z (qmul r c) ≐ qmul c (qmul Z r) :=
-    (qmul_associative _ _ _).eqSymm.eqTrans (qmul_commutative _ _)
-  exact read.eqTrans ((qmul_congr (.eqRefl _) samples).eqTrans
-    ((negative_product Z (qmul r c)).eqSymm.eqTrans
-      ((negative_congr perm).eqTrans (negative_product c (qmul Z r)))))
-
-private theorem scalar_at (K s y h S H U Z A D E F i : PTm n)
-    (rows : Γ ⊢[PRAAx] scalarMixedRowErrors K s y h S H U Z A D E F)
-    (hi : Γ ⊢[PRAAx] lt i (dyadic (shell s))) :
-    Γ ⊢[PRAAx] distanceBounded (RetainedRightPerronSeparation.scalarPerronWindow K s y h S H U (succ i))
-      (qmul Z (radiusPoint (rampNumerator y h (succ i)) h))
-      (rowNumerator A D E F (succ i)) (rowDenominator D F (succ i)) := by
-  have actual := rows.allE i
-  simp only [Fm.subst_imp,subst_lt,subst_dyadic,subst_shell,subst_distanceBounded,
-    subst_scalarPerronWindow,subst_qmul,subst_radiusPoint,subst_rampNumerator,subst_rowNumerator,subst_rowDenominator,
-    PTm.subst_succ,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at actual
-  exact .impE actual hi
+        (qmul Z (radiusPoint (rampNumerator y h (succ i)) h)) :=
+  ramp_target_at principalBody Z y h (pairT q p) i _ (principal_body_at q p (succ i))
 
 /-- A principal weighted error row keeps the inverse-square side error and pays retiming in the uniform term. -/
 theorem principal_ramp_row_error (K s y h q S H U T p Z A D E F i : PTm n)
@@ -292,10 +238,9 @@ theorem principal_ramp_row_error (K s y h q S H U T p Z A D E F i : PTm n)
   have hG : Γ ⊢[PRAAx] le one G :=
     positive_product _ _ (weight_denominator_positive h S hh hs) (unit_positive (clock s))
   have hN : Γ ⊢[PRAAx] le one N := Common.one_le_succ i
-  have dr : Γ ⊢[PRAAx] le one (rowDenominator D F N) :=
-    positive_product _ _ (positive_product _ _ hD (positive_product _ _ hN hN)) hF
+  have dr := mixed_denominator_positive D F i hD hF
   have first := mixed_scalar_against_retained K s y h q S H U T X p N hy hh hs hu hN hp
-  have second := scalar_at K s y h S H U Z A D E F i rows hi
+  have second := scalar_mixed_row_error_at K s y h S H U Z A D E F i rows hi
   have scaled := distance_triangle _ _ _ C G _ _ hG dr first second
   have hX : Γ ⊢[PRAAx] le N (unit B) := le_trans hi (binary_length_correct X).andE₁
   have coeff := bounded_negative _ _ _ (le_refl one) (coefficient_bound q p N B hX)
@@ -365,26 +310,11 @@ theorem mixed_window_against_sampled_ramp (K s y h q S H U T p Z A D E F : PTm n
       RetainedRightContourValueTransfer.subst_weightNumerator,RetainedRightContourValueTransfer.subst_weightDenominator,
       GaussianCoefficientNameBounds.subst_unit,PTm.subst_mul,PTm.subst_num,PTm.subst_add,one,two,
       PTm.subst_succ,PTm.subst_zero] using final
-  have zeroCoeff : Γ ⊢[PRAAx] qnegative (coefficient q p one) ≐ qzero :=
-    (negative_congr (coefficient_at_small q p one (le_refl two))).eqTrans
-      ((negative_as_minusOne qzero).eqTrans (qmul_zero_right _))
-  have zeroRow : Γ ⊢[PRAAx] inst2 t zero x ≐ qzero :=
-    (difference_body_at f targetBody zero P Q).eqTrans
-      ((qsub_congr
-        ((perron_summand_at K y h q S H U T X p zero).eqTrans
-          ((qmul_congr zeroCoeff (.eqRefl _)).eqTrans (qmul_zero_left _)))
-        ((target_at Z q p y h zero).eqTrans
-          ((qmul_congr zeroCoeff (.eqRefl _)).eqTrans (qmul_zero_left _)))).eqTrans
-      (GaussianCoefficientNormOrder.qsub_self _))
-  have drop := (sum_index_congr t Xeq (.eqRefl x)).eqTrans ((sum_shift_first t L x).eqTrans
-    ((qadd_congr zeroRow (.eqRefl _)).eqTrans (qzero_add _ (sum_canonical _ _ _))))
-  have value := finite_sum_difference (Γ := Γ) f targetBody X P Q
-  have average := sum_multiply (Γ := Γ) (shiftBody (rampBody principalBody)) (qnegative Z) X (windowData y h (pairT q p))
-  have target := value.eqTrans
-    (qsub_congr (mixed_window_eq_prime_power_fold K y h q S H U T X p hu).eqSymm average)
-  exact bound_congr (drop.eqSymm.eqTrans target)
-    (by dsimp only [Y,L]; ipra_ring) (by ipra_ring)
-    (mixed_tail_bound (shiftBody t) one L (B*A) D (B*Y) (F*G) x (le_refl one) hD hFG range)
+  exact mixed_difference_from_shifted f targetBody X L P Q _ _ _ _ _ (B*A) D (B*Y) (F*G)
+    Xeq hD hFG (coefficient_at_small q p one (le_refl two))
+    (perron_summand_at K y h q S H U T X p zero) (target_at Z q p y h zero)
+    (mixed_window_eq_prime_power_fold K y h q S H U T X p hu).eqSymm
+    (sum_multiply (shiftBody (rampBody principalBody)) (qnegative Z) X (windowData y h (pairT q p))) range
 
 theorem mixed_window_against_sampled_average (K s y h q S H U T p Z A D E F : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)

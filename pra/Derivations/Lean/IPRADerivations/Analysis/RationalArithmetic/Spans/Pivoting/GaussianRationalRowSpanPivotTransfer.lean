@@ -103,23 +103,11 @@ theorem fields_at (A R u i p : PTm n) (j : Fin 5) : Γ ⊢[PRAAx]
   pairVectorField_eq 4 ![A,R,u,i,p] (.eqRefl _) j
 theorem body_at (A R u i p r : PTm n) : Γ ⊢[PRAAx]
     inst2 body r (data A R u i p) ≐ value A R u i p r := by
-  have last1 : ![fields (data A R u i p) 0,fields (data A R u i p) 1,fields (data A R u i p) 2,
-    fields (data A R u i p) 3,fields (data A R u i p) 4,r] (5 : Fin 6) = r := rfl
-  have last2 : ![A,R,u,i,p,r] (5 : Fin 6) = r := rfl
   simp only [body,inst2,subst_value,subst_fields,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  simpa only [subst_value,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.cons_val_three,Matrix.cons_val_four,last1,last2,Matrix.head_cons,Matrix.tail_cons] using
-    Prf.eqCongr (Γ := Γ) (value (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-      (σ := ![fields (data A R u i p) 0,fields (data A R u i p) 1,fields (data A R u i p) 2,
-        fields (data A R u i p) 3,fields (data A R u i p) 4,r]) (σ' := ![A,R,u,i,p,r])
-      (fun j => by
-        fin_cases j
-        · exact fields_at _ _ _ _ _ 0
-        · exact fields_at _ _ _ _ _ 1
-        · exact fields_at _ _ _ _ _ 2
-        · exact fields_at _ _ _ _ _ 3
-        · exact fields_at _ _ _ _ _ 4
-        · exact .eqRefl _)
+  ipra_congr (value (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6) with
+    [fields_at A R u i p 0,fields_at A R u i p 1,fields_at A R u i p 2,
+     fields_at A R u i p 3,fields_at A R u i p 4,.eqRefl r]
+    using [Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,Matrix.cons_val_four]
 theorem transfer_length (A R u i p : PTm n) : Γ ⊢[PRAAx] length (transfer A R u i p) ≐ R := sequence_length _ _ _
 theorem transfer_lookup (A R u i p r : PTm n) (hr : Γ ⊢[PRAAx] lt r R) : Γ ⊢[PRAAx]
     entry (transfer A R u i p) r ≐ value A R u i p r :=
@@ -212,26 +200,32 @@ theorem reduced_combination (A R N u i p j : PTm n) (hi : Γ ⊢[PRAAx] lt i R)
   exact (sum_decompose columnBody R i (columnData (eliminate A R N i p) u j) hi).eqTrans
     ((qadd_congr (off_reduced A R N u i p j hj) e).eqTrans (collect_correction _ _ _ _))
 
-theorem off_transfer (A R u i p j : PTm n) : Γ ⊢[PRAAx]
-    offColumn A R (transfer A R u i p) i j ≐ offColumn A R u i j := by
+theorem off_column_eq_of_other (A R u v i j : PTm n)
+    (hother : (neg (var 0 ≐ Syn.shift i) :: lt (var 0) (Syn.shift R) :: Γ.map Fm.shift) ⊢[PRAAx]
+      entry (Syn.shift v) (var 0) ≐ entry (Syn.shift u) (var 0)) :
+    Γ ⊢[PRAAx] offColumn A R v i j ≐ offColumn A R u i j := by
   apply GaussianRationalFiniteSum.sum_congr_bounded
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have l := mask_body_at (Γ := Δ) columnBody (Syn.shift i) (var 0)
-    (columnData (Syn.shift A) (transfer (Syn.shift A) (Syn.shift R) (Syn.shift u) (Syn.shift i) (Syn.shift p)) (Syn.shift j))
+  have l := mask_body_at (Γ := Δ) columnBody (Syn.shift i) (var 0) (columnData (Syn.shift A) (Syn.shift v) (Syn.shift j))
   have r := mask_body_at (Γ := Δ) columnBody (Syn.shift i) (var 0) (columnData (Syn.shift A) (Syn.shift u) (Syn.shift j))
   have e : Δ ⊢[PRAAx]
-      inst2 (maskBody columnBody) (var 0) (pairT (Syn.shift i)
-        (columnData (Syn.shift A) (transfer (Syn.shift A) (Syn.shift R) (Syn.shift u) (Syn.shift i) (Syn.shift p)) (Syn.shift j))) ≐
+      inst2 (maskBody columnBody) (var 0) (pairT (Syn.shift i) (columnData (Syn.shift A) (Syn.shift v) (Syn.shift j))) ≐
       inst2 (maskBody columnBody) (var 0) (pairT (Syn.shift i) (columnData (Syn.shift A) (Syn.shift u) (Syn.shift j))) := by
     refine .orE (eq_or_ne (var 0) (Syn.shift i)) ?_ ?_
     · exact (l.wk.eqTrans (sel_one (eqb_of_eq Prf.hyp0))).eqTrans
         (r.wk.eqTrans (sel_one (eqb_of_eq Prf.hyp0))).eqSymm
     · exact (l.wk.eqTrans ((sel_zero (eqb_of_ne Prf.hyp0)).eqTrans
         ((GaussianRationalRowSpan.column_body_at _ _ _ _).eqTrans
-          (qmul_congr (transfer_other _ _ _ _ _ _ Prf.hyp1 Prf.hyp0) (.eqRefl _))))).eqTrans
-            (r.wk.eqTrans ((sel_zero (eqb_of_ne Prf.hyp0)).eqTrans (GaussianRationalRowSpan.column_body_at _ _ _ _))).eqSymm
-  simpa only [Δ,Syn.shift,subst_pairT,GaussianRationalRowSpan.subst_columnData,subst_transfer] using e
+          (qmul_congr hother (.eqRefl _))))).eqTrans
+        (r.wk.eqTrans ((sel_zero (eqb_of_ne Prf.hyp0)).eqTrans (GaussianRationalRowSpan.column_body_at _ _ _ _))).eqSymm
+  simpa only [Δ,Syn.shift,subst_pairT,GaussianRationalRowSpan.subst_columnData] using e
+
+theorem off_transfer (A R u i p j : PTm n) : Γ ⊢[PRAAx]
+    offColumn A R (transfer A R u i p) i j ≐ offColumn A R u i j :=
+  off_column_eq_of_other A R u (transfer A R u i p) i j (by
+    simp only [Syn.shift,subst_transfer]
+    exact transfer_other _ _ _ _ _ _ Prf.hyp1 Prf.hyp0)
 
 theorem correction_product (A R u i p j : PTm n) : Γ ⊢[PRAAx]
     qmul (correction A R u i p) (cell A i j) ≐
@@ -265,25 +259,34 @@ theorem combination_entry_transfer (A R N u i p j : PTm n) (hi : Γ ⊢[PRAAx] l
   (GaussianRationalRowSpan.combination_lookup _ _ _ _ _ hj).eqTrans
     ((column_transfer A R N u i p j hi hj).eqTrans (GaussianRationalRowSpan.combination_lookup _ _ _ _ _ hj).eqSymm)
 
-theorem membership_backward (A R N u i p v : PTm n)
-    (hInput : Γ ⊢[PRAAx] GaussianRationalRowElimination.input A R N i p)
-    (hm : Γ ⊢[PRAAx] membership (eliminate A R N i p) R N u v) : Γ ⊢[PRAAx]
-    membership A R N (transfer A R u i p) v := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianRationalRowElimination.input (Syn.shift A) (Syn.shift R)
-      (Syn.shift N) (Syn.shift i) (Syn.shift p) := by
-    simpa only [Fm.shift,GaussianRationalRowElimination.subst_input,Syn.shift] using hInput.shift
-  have ms : Γ.map Fm.shift ⊢[PRAAx] membership (eliminate (Syn.shift A) (Syn.shift R) (Syn.shift N)
-      (Syn.shift i) (Syn.shift p)) (Syn.shift R) (Syn.shift N) (Syn.shift u) (Syn.shift v) := by
-    simpa only [Fm.shift,GaussianRationalRowSpan.subst_membership,GaussianRationalRowElimination.subst_eliminate,Syn.shift] using hm.shift
+theorem membership_of_column (A₁ A₂ R N u₁ u₂ v : PTm n)
+    (hm : Γ ⊢[PRAAx] membership A₁ R N u₁ v)
+    (hcol : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+      combinationAt (Syn.shift A₁) (Syn.shift R) (Syn.shift u₁) (var 0) ≐
+        combinationAt (Syn.shift A₂) (Syn.shift R) (Syn.shift u₂) (var 0)) :
+    Γ ⊢[PRAAx] membership A₂ R N u₂ v := by
+  have ms : Γ.map Fm.shift ⊢[PRAAx] membership (Syn.shift A₁) (Syn.shift R) (Syn.shift N) (Syn.shift u₁) (Syn.shift v) := by
+    simpa only [Fm.shift,GaussianRationalRowSpan.subst_membership,Syn.shift] using hm.shift
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   have old := GaussianRationalRowSpan.membership_at (Γ := Δ)
-    (eliminate (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift i) (Syn.shift p)) (Syn.shift R)
-      (Syn.shift N) (Syn.shift u) (Syn.shift v) (var 0) ms.wk Prf.hyp0
-  have eq := combination_entry_transfer (Γ := Δ) (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift u)
-    (Syn.shift i) (Syn.shift p) (var 0) (.andE₁ (.andE₂ hs.wk)) Prf.hyp0
-  simpa only [Δ,Syn.shift,subst_transfer] using
-    GaussianRationalValueEquality.value_equal_trans _ _ _ old (GaussianRationalValueEquality.value_equal_of_code eq)
+    (Syn.shift A₁) (Syn.shift R) (Syn.shift N) (Syn.shift u₁) (Syn.shift v) (var 0) ms.wk Prf.hyp0
+  have eq := (GaussianRationalRowSpan.combination_lookup (Γ := Δ)
+    (Syn.shift A₁) (Syn.shift R) (Syn.shift N) (Syn.shift u₁) (var 0) Prf.hyp0).eqTrans
+      (hcol.eqTrans (GaussianRationalRowSpan.combination_lookup _ _ _ _ _ Prf.hyp0).eqSymm)
+  exact GaussianRationalValueEquality.value_equal_trans _ _ _ old
+    (GaussianRationalValueEquality.value_equal_of_code eq)
+
+theorem membership_backward (A R N u i p v : PTm n)
+    (hInput : Γ ⊢[PRAAx] GaussianRationalRowElimination.input A R N i p)
+    (hm : Γ ⊢[PRAAx] membership (eliminate A R N i p) R N u v) : Γ ⊢[PRAAx]
+    membership A R N (transfer A R u i p) v :=
+  membership_of_column _ _ _ _ _ _ _ hm (by
+    have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianRationalRowElimination.input (Syn.shift A) (Syn.shift R)
+        (Syn.shift N) (Syn.shift i) (Syn.shift p) := by
+      simpa only [Fm.shift,GaussianRationalRowElimination.subst_input,Syn.shift] using hInput.shift
+    simp only [Syn.shift,GaussianRationalRowElimination.subst_eliminate,subst_transfer]
+    exact column_transfer _ _ _ _ _ _ _ (.andE₁ (.andE₂ hs.wk)) Prf.hyp0)
 
 def outputF : PR 5 := PTm.toPR (transfer (var 0) (var 1) (var 2) (var 3) (var 4))
 def run (A R u i p : PTm n) : PTm n := app outputF ![A,R,u,i,p]
