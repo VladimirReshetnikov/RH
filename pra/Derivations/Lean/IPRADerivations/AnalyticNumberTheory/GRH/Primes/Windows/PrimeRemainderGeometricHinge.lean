@@ -3,6 +3,7 @@ import IPRADerivations.Core.SumSplit
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricWeights
 import IPRADerivations.Core.Fubini
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicBound
+import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerGap
 
 /-! The positive-part prime kernel on a geometric cutoff grid.
 A bounded scan finds the first cutoff containing the prime, and the
@@ -489,5 +490,111 @@ theorem full_geometric_prime_transform (grid : Grid) (horizon : PTm 1) (data : S
     Γ ⊢[PRAAx] momentNumerator h N K x+ap2 (sumF (negativeTransform h)) K x ≐
       ap2 (sumF (positiveTransform h)) K x :=
   prime_remainder_moment_transform grid horizon { data with cutoff := lastCutoff grid horizon } x
+
+/-- The previous row provides a lower bracket on the inverse cutoff
+at entry. The statement covers entry at zero as well. -/
+private theorem crossing_bracket (h : Hinge) (x : PTm n)
+    (bbase : Γ ⊢[PRAAx] le (scalarAt h.smallBase x) (scalarAt h.largeBase x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt h.primePower x))
+    (hj : Γ ⊢[PRAAx] lt (crossing h x) (scalarAt h.horizon x)) :
+    let j := crossing h x
+    let V := scalarAt h.smallBase x
+    let U := scalarAt h.largeBase x
+    let p := scalarAt h.primePower x
+    Γ ⊢[PRAAx] le (p*pw V j) (pw U j) ⋏ le (V*pw U j) (U*(p*pw V j)) := by
+  intro j V U p
+  have entered := enters_after_crossing h j x bbase (le_refl j) hj
+  refine .andI entered (.orE (zero_or_succ j) ?_ ?_)
+  · have step : ((j ≐ zero) :: Γ) ⊢[PRAAx] le V (U*p) :=
+      le_trans bbase.wk (le_congr (Common.mul_one_right U) (.eqRefl _) (mul_le_mul_left U hp.wk))
+    let Δ := (j ≐ zero) :: Γ
+    have a : Δ ⊢[PRAAx] pw U j ≐ one :=
+      (congrAp2 powF Prf.hyp0 (.eqRefl U)).eqTrans (pw_zero U)
+    have b : Δ ⊢[PRAAx] pw V j ≐ one :=
+      (congrAp2 powF Prf.hyp0 (.eqRefl V)).eqTrans (pw_zero V)
+    have left : Δ ⊢[PRAAx] V*pw U j ≐ V :=
+      (congrMul (.eqRefl _) a).eqTrans (Common.mul_one_right V)
+    have right : Δ ⊢[PRAAx] U*(p*pw V j) ≐ U*p :=
+      congrMul (.eqRefl _) ((congrMul (.eqRefl _) b).eqTrans (Common.mul_one_right p))
+    exact le_congr left.eqSymm right.eqSymm step
+  · let i := pred j
+    let Δ := (j ≐ succ i) :: Γ
+    have earlier : Δ ⊢[PRAAx] lt i j := Common.pred_lt Prf.hyp0
+    have absent := Search.search_minimal (f := enterTest h) earlier
+    rw [enterTest_at] at absent
+    have lePrev : Δ ⊢[PRAAx] le (pw U i) (p*pw V i) := by
+      refine .orE (le_total (pw U i) (p*pw V i)) Prf.hyp0 ?_
+      exact .botE _ (.impE absent.wk Prf.hyp0)
+    have u : Δ ⊢[PRAAx] pw U j ≐ pw U i*U :=
+      (congrAp2 powF Prf.hyp0 (.eqRefl U)).eqTrans (pw_succ U i)
+    have v : Δ ⊢[PRAAx] pw V j ≐ pw V i*V :=
+      (congrAp2 powF Prf.hyp0 (.eqRefl V)).eqTrans (pw_succ V i)
+    have lo : Δ ⊢[PRAAx] (U*V)*pw U i ≐ V*pw U j :=
+      (by ipra_ring : Δ ⊢[PRAAx] (U*V)*pw U i ≐ V*(pw U i*U)).eqTrans (congrMul (.eqRefl _) u.eqSymm)
+    have hi : Δ ⊢[PRAAx] (U*V)*(p*pw V i) ≐ U*(p*pw V j) :=
+      (by ipra_ring : Δ ⊢[PRAAx] (U*V)*(p*pw V i) ≐ U*(p*(pw V i*V))).eqTrans
+        (congrMul (.eqRefl _) (congrMul (.eqRefl _) v.eqSymm))
+    exact le_congr lo hi (mul_le_mul_left (U*V) lePrev)
+
+/-- A geometric cutoff's one-step relative loss is at most the
+integer exponent divided by the upper base. -/
+private theorem cutoff_step_loss (s e : PTm n) (he : Γ ⊢[PRAAx] le one e) :
+    Γ ⊢[PRAAx] le (succ s*monus (pw (succ s) e) (pw s e)) (e*pw (succ s) e) := by
+  let b := succ s
+  let m := pred e
+  have epos := Common.pos_of_one_le he
+  have step : Γ ⊢[PRAAx] b ≐ s+one := succ_eq_add_one s
+  have gap := LeanProofs.IPRA.Analysis.PowerGap.power_gap (Γ := Γ) step (le_refl b) m
+  have U := congrAp2 powF epos (.eqRefl b)
+  have V := congrAp2 powF epos (.eqRefl s)
+  have series : Γ ⊢[PRAAx] le (pw b e) (pw s e+e*pw b m) :=
+    le_congr U.eqSymm ((congrAdd V.eqSymm ((one_mul _).eqTrans (congrMul epos.eqSymm (.eqRefl _))))) gap
+  have loss := Order.monus_le_of_le_add series
+  have product : Γ ⊢[PRAAx] b*pw b m ≐ pw b e :=
+    (mul_comm _ _).eqTrans ((pw_succ b m).eqSymm.eqTrans U.eqSymm)
+  exact le_congr (.eqRefl _) ((by ipra_ring : Γ ⊢[PRAAx] b*(e*pw b m) ≐ e*(b*pw b m)).eqTrans
+    (congrMul (.eqRefl _) product)) (mul_le_mul_left b loss)
+
+/-- The first geometric cutoff that contains the prime power overshoots
+its inverse threshold by a relative amount at most `a^3/(S+1)`.
+This estimate is uniform in the integer and the computed entry row. -/
+theorem prime_entry_rounding (grid : Grid) (horizon p : PTm 1) (x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizon p) x) (scalarAt horizon x)) :
+    let h := primeHinge grid horizon p
+    let j := crossing h x
+    let s := scalarAt grid.denominator x
+    let e := pw (scalarAt grid.scale x) (num 3)
+    let U := pw (succ s) e
+    let V := pw s e
+    Γ ⊢[PRAAx] le (succ s*monus (pw U j) (scalarAt p x*pw V j)) (e*pw U j) := by
+  intro h j s e U V
+  let t := scalarAt p x
+  let d := monus (pw U j) (t*pw V j)
+  let g := monus U V
+  have readU : scalarAt h.largeBase x = U := by
+    simp only [h,U,s,e,primeHinge,scalarAt,subst_ap2,PTm.subst_num,ConciseIPRA.PTm.subst_succ]
+  have readV : scalarAt h.smallBase x = V := by
+    simp only [h,V,s,e,primeHinge,scalarAt,subst_ap2,PTm.subst_num]
+  have base : Γ ⊢[PRAAx] le V U := pw_le_pw e (le_succ_self s)
+  have crossingData := crossing_bracket h x (readU ▸ readV ▸ base) hp hj
+  rw [readU,readV] at crossingData
+  have root : Γ ⊢[PRAAx] pw U j ≐ t*pw V j+d := eq_add_of_le crossingData.andE₁
+  have both : Γ ⊢[PRAAx] U ≐ V+g := eq_add_of_le base
+  have bracket : Γ ⊢[PRAAx] le (V*pw U j) (U*(t*pw V j)) := crossingData.andE₂
+  have compare : Γ ⊢[PRAAx] le (U*d) (g*pw U j) := by
+    have balance : Γ ⊢[PRAAx] U*d+U*(t*pw V j) ≐ g*pw U j+V*pw U j :=
+      (by ipra_ring : Γ ⊢[PRAAx] U*d+U*(t*pw V j) ≐ U*(t*pw V j+d)).eqTrans
+        ((congrMul (.eqRefl _) root.eqSymm).eqTrans
+          ((congrMul both (.eqRefl _)).eqTrans (by ipra_ring)))
+    exact le_of_add_le_add_right (le_congr (.eqRefl _) balance (add_le_add_left (U*d) bracket))
+  have hE : Γ ⊢[PRAAx] le one e := pw_one_le ha (num 3)
+  have loss : Γ ⊢[PRAAx] le (succ s*g) (e*U) := cutoff_step_loss s e hE
+  have scaled : Γ ⊢[PRAAx] le (U*(succ s*d)) (U*(e*pw U j)) :=
+    le_trans (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (succ s) compare))
+      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right (pw U j) loss))
+  exact mul_le_cancel_at (Common.pos_of_one_le (pw_one_le (le_trans hS (le_succ_self s)) e)) scaled
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderGeometricHinge
