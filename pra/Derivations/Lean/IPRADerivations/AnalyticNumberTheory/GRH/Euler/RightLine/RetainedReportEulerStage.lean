@@ -125,22 +125,13 @@ private theorem derivative_exponents (q J B : PTm n)
     le_congr (.eqRefl _) eq.eqSymm (add_le_add₂ six six)
   exact .andI d (exponent_of_bound paid)
 
-private theorem report_split_pays_clock (r q J L : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
-    (vb : Γ ⊢[PRAAx] le r (num 5*majorantBits q J+num 8)) :
-    Γ ⊢[PRAAx] le (comparisonStage r q J) (succ (reportSplitStage q J L)) := by
-  let B := majorantBits q J
-  let s := observationPrecision (succ r) q J
-  let C := derivativeCap q J
-  let V := outerNumerator J
-  let W := magnitude q J*V*V*V
-  let X := RetainedRightScheduledEulerQuotient.comparisonCost q J
-  let Y := RetainedTaylorSplitQuotientError.comparisonCost (num 32) (num 16) C
-  have caps := majorant_caps q J hq
-  have ds := derivative_exponents q J B caps.andE₂.andE₂ caps.andE₂.andE₁
+private theorem comparison_cost_bits (C B : PTm n) (cd : Γ ⊢[PRAAx] le C (unit (num 5*B+num 27))) :
+    let X := num 29+num 448*C
+    let Y := RetainedTaylorSplitQuotientError.comparisonCost (num 32) (num 16) C
+    Γ ⊢[PRAAx] le (binaryLength X) (num 5*B+num 36) ⋏ le (binaryLength Y) (num 5*B+num 37) := by
+  intro X Y
   let D := unit (num 5*B+num 27)
   have hD : Γ ⊢[PRAAx] le one D := unit_positive _
-  have cd : Γ ⊢[PRAAx] le C D := ds.andE₁
   have x : Γ ⊢[PRAAx] le X (num 512*D) := by
     have a := mul_le_mul_left (num 448) cd
     have b := mul_le_mul_left (num 29) hD
@@ -165,6 +156,24 @@ private theorem report_split_pays_clock (r q J L : PTm n)
   have yb : Γ ⊢[PRAAx] le (binaryLength Y) (num 5*B+num 37) :=
     exponent_of_bound (le_congr (.eqRefl _) ((toPow (num 10) (num 1024) (pw_numeral 2 10).eqSymm).eqTrans
       (unit_congr (by ipra_ring))) y')
+  exact .andI xb yb
+
+private theorem report_split_pays_clock (r q J L : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (vb : Γ ⊢[PRAAx] le r (num 5*majorantBits q J+num 8)) :
+    Γ ⊢[PRAAx] le (comparisonStage r q J) (succ (reportSplitStage q J L)) := by
+  let B := majorantBits q J
+  let s := observationPrecision (succ r) q J
+  let C := derivativeCap q J
+  let V := outerNumerator J
+  let W := magnitude q J*V*V*V
+  let X := RetainedRightScheduledEulerQuotient.comparisonCost q J
+  let Y := RetainedTaylorSplitQuotientError.comparisonCost (num 32) (num 16) C
+  have caps := majorant_caps q J hq
+  have ds := derivative_exponents q J B caps.andE₂.andE₂ caps.andE₂.andE₁
+  have cb := comparison_cost_bits C B ds.andE₁
+  have xb : Γ ⊢[PRAAx] le (binaryLength X) (num 5*B+num 36) := cb.andE₁
+  have yb : Γ ⊢[PRAAx] le (binaryLength Y) (num 5*B+num 37) := cb.andE₂
   have fit : Γ ⊢[PRAAx] le (comparisonStage r q J) (num 36*B+num 735) := by
     change Γ ⊢[PRAAx] le
       ((succ s+binaryLength (W+W)+succ s+num 2)+num 543+(succ r+binaryLength Y+num 5))
@@ -188,6 +197,29 @@ private theorem report_split_pays_clock (r q J L : PTm n)
   have positive := le_trans (Common.one_le_succ (num 3)) (le_trans (le_add_left (num 4) _) lower)
   exact le_trans fit (le_congr (.eqRefl _) (Common.pos_of_one_le positive)
     (le_trans margin lower))
+
+/-- The observation level used by the actual right window is linear in
+the bit length of the report majorant. -/
+theorem euler_observation_bound (v q J y h H : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (hv : Γ ⊢[PRAAx] le v (majorantBits q J))
+    (hy : Γ ⊢[PRAAx] le (y+h) (J+num 8)) (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
+    let B := majorantBits q J
+    Γ ⊢[PRAAx] le (observationPrecision (succ (valueClock v y h H)) q J) (num 10*B+num 51) := by
+  intro B
+  let r := valueClock v y h H
+  let C := derivativeCap q J
+  let X := RetainedRightScheduledEulerQuotient.comparisonCost q J
+  have caps := majorant_caps q J hq
+  have band := le_trans (anchor_pays_band (Γ := Γ) J) caps.andE₂.andE₁
+  have late := value_clock_bound v y h H B hv (le_trans hy band) (le_trans hH band)
+  have rb : Γ ⊢[PRAAx] le r (num 5*B+num 8) :=
+    le_trans (le_succ_self r) (le_trans (le_succ_self (succ r)) late)
+  have ds := derivative_exponents q J B caps.andE₂.andE₂ caps.andE₂.andE₁
+  have xb : Γ ⊢[PRAAx] le (binaryLength X) (num 5*B+num 36) :=
+    (comparison_cost_bits C B ds.andE₁).andE₁
+  change Γ ⊢[PRAAx] le (succ r+num 6+binaryLength X) (num 10*B+num 51)
+  ipra_le sl rb + sl xb
 
 /-- The prescribed split pays both right-edge Euler clocks through the
 bit length of the original report majorant. -/
