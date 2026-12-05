@@ -1,11 +1,11 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportMobiusFloor
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportLinearRateFloor
 
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportRightStripScan
 
-open RetainedReportMobiusFloor (right_minimum)
+open RetainedReportLinearRateFloor (rate subst_rate right_minimum)
 
 open_ipra
 open LeanProofs.IPRA.Analysis
@@ -30,15 +30,51 @@ open CountedDiskDyadicLog (scaled logTwo)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+/-- The remaining columns to the right of real coordinate one, in
+the original integer coordinates of the verifier. -/
+def excess (q J L : PTm n) := denominatorT q L (J+num 8) (unit (num 550))
+
+private theorem mesh_product (q L H X Y : PTm n) :
+    Γ ⊢[PRAAx] denominatorT q L H (X*Y) ≐ X*denominatorT q L H Y := by
+  let A := num 262144*q*pw (H+num 14) two
+  let B := num 16*L
+  change Γ ⊢[PRAAx] num 8*(X*Y)*A*B ≐ X*(num 8*Y*A*B)
+  ipra_ring
+
+/-- The original integer denominator is exactly R times the width
+of the residual grid collar; no rounding of grid columns occurs. -/
+theorem denominator_factor (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le one L) :
+    let H := J+num 8
+    Γ ⊢[PRAAx] denominatorT q L H (resolutionT q L H) ≐ rate q J L*excess q J L := by
+  let H := J+num 8
+  let E := precisionExponentT q L H
+  let e := RetainedReportRateFloor.rate q J L
+  have budget := (RetainedReportRateFloor.rate_paid q J L hq hL).andE₂
+  have exponent : Γ ⊢[PRAAx] succ E ≐ e+num 550 :=
+    (congrSucc budget.eqSymm).eqTrans (by ipra_ring)
+  have scale : Γ ⊢[PRAAx] resolutionT q L H ≐ rate q J L*unit (num 550) :=
+    (congrAp2 powF exponent (.eqRefl _)).eqTrans (pw_add two e (num 550))
+  have replace : Γ ⊢[PRAAx] denominatorT q L H (resolutionT q L H) ≐
+      denominatorT q L H (rate q J L*unit (num 550)) := by
+    ipra_congr (denominatorT (var 0) (var 1) (var 2) (var 3) : PTm 4) with
+      [.eqRefl q,.eqRefl L,.eqRefl H,scale] using [PrincipalRightGridFormula.subst_denominatorT]
+  exact replace.eqTrans (mesh_product q L H (rate q J L) (unit (num 550)))
+
+private theorem right_guard (i S R P : PTm n) (h : Γ ⊢[PRAAx] S ≐ R*P) (hi : Γ ⊢[PRAAx] le (S+P) i) :
+    Γ ⊢[PRAAx] le (succ R*S) (R*i) :=
+  le_congr (((mul_add R S P).eqTrans (congrAdd (.eqRefl _) h.eqSymm)).eqTrans (succ_mul R S).eqSymm)
+    (.eqRefl _) (mul_le_mul_left R hi)
+
 /-- Remaining portion of the original verifier after removing the strip
-whose stored values are independently close to one. -/
+where the independently sampled Möbius inverse bounds the stored norm. -/
 def leftMinimum (q J L : PTm n) : Fm PTm n :=
   let H := J+num 8
   let D := resolutionT q L H
   let S := denominatorT q L H D
+  let P := excess q J L
   .all (.all (lt (var 1) (liftGrid (succ (num 4*S))) ⟶
     lt (var 0) (liftGrid (succ (two*H*S))) ⟶ le (liftGrid (firstT q L H D)) (var 1) ⟶
-    lt (two*var 1) (num 3*liftGrid S) ⟶
+    lt (var 1) (liftGrid S+liftGrid P) ⟶
       minimumAt (liftGrid q) (liftGrid J) (liftGrid D) (liftGrid S) (liftGrid H) (var 1) (var 0)))
 
 
@@ -50,6 +86,8 @@ theorem gridMinimum_of_left (q J L : PTm n)
   let H := J+num 8
   let D := resolutionT q L H
   let S := denominatorT q L H D
+  let R := rate q J L
+  let P := excess q J L
   let Δ := activeVertexContext q L H D Γ
   let up := @RightGridVertexMargin.liftGrid n
   have hS : Γ ⊢[PRAAx] le one S :=
@@ -57,9 +95,9 @@ theorem gridMinimum_of_left (q J L : PTm n)
   refine .allI (.allI (.impI (.impI (.impI ?_))))
   unfold leftMinimum at hl
   have first : Δ ⊢[PRAAx] le (up (firstT q L H D)) (var 1) := Prf.hyp0
-  have left : Δ ⊢[PRAAx] lt (two*var 1) (num 3*up S) ⟶ minimumAt (up q) (up J) (up D) (up S) (up H) (var 1) (var 0) := (((hl.allOpen.allOpen.wk.wk.wk.impE hyp2).impE Prf.hyp1).impE first)
-  refine .orE (lt_or_le (two*var 1) (num 3*up S)) (left.wk.impE Prf.hyp0) ?_
-  let Θ := le (num 3*up S) (two*var 1) :: Δ
+  have left : Δ ⊢[PRAAx] lt (var 1) (up S+up P) ⟶ minimumAt (up q) (up J) (up D) (up S) (up H) (var 1) (var 0) := (((hl.allOpen.allOpen.wk.wk.wk.impE hyp2).impE Prf.hyp1).impE first)
+  refine .orE (lt_or_le (var 1) (up S+up P)) (left.wk.impE Prf.hyp0) ?_
+  let Θ := le (up S+up P) (var 1) :: Δ
   have hcol : up (succ (num 4*S)) = succ (num 4*up S) := by
     simp only [up,Syn.shift,PTm.subst_mul,PTm.subst_num,PTm.subst_succ]
   have hrow : up (succ (two*H*S)) = succ (two*up H*up S) := by
@@ -77,13 +115,22 @@ theorem gridMinimum_of_left (q J L : PTm n)
   change Θ ⊢[PRAAx] minimumAt (up q) (up J) (up D) (up S) (up H) (var 1) (var 0)
   rw [hD,hH]
   rw [hH] at row
+  have hR : up R = rate (up q) (up J) (up L) := by
+    simp only [up,R,Syn.shift,subst_rate]
+  have right : Θ ⊢[PRAAx] le (succ (rate (up q) (up J) (up L))*up S) (rate (up q) (up J) (up L)*var 1) := by
+    rw [← hR]
+    have eq := Order.shift_eq (Order.shift_eq (denominator_factor q J L hq hL))
+    have lifted : Θ ⊢[PRAAx] up S ≐ up R*up P := by
+      simpa only [up,S,R,P,H,D,Syn.shift,PTm.subst_mul] using eq.wk.wk.wk.wk
+    exact right_guard _ _ _ _ lifted Prf.hyp0
   exact right_minimum _ _ _ _ _ _ (Order.shift_one_le (Order.shift_one_le hq)).wk.wk.wk.wk
     (Order.shift_one_le (Order.shift_one_le hL)).wk.wk.wk.wk
-    (Order.shift_one_le (Order.shift_one_le hS)).wk.wk.wk.wk Prf.hyp0 col row
+    (Order.shift_one_le (Order.shift_one_le hS)).wk.wk.wk.wk right col row
 
 
 /-- At every positive original modulus the nonprincipal scan only requires
-the remaining active vertices at real coordinate strictly below 3/2. -/
+the active vertices whose real coordinate is strictly below 1+1/R,
+where R is the report-dependent power of two. -/
 theorem reportOrdinalsAccepted_of_left (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] leftMinimum q (reportJT q y) (reportLT N)) :
     Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
