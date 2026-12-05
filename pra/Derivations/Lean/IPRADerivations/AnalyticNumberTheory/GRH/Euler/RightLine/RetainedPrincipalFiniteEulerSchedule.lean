@@ -118,6 +118,22 @@ private theorem phase_below_report_height (q y : PTm n) :
       (le_add_left _ _)
   exact le_trans c below
 
+private theorem report_height_phase_paid (q y H : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8)) :
+    let h := reportHT y
+    let J := reportJT q y
+    Γ ⊢[PRAAx] le (H*phaseBudget y h) (unit (majorantBits q J)) := by
+  intro h J
+  let V := J+num 12
+  have floor : Γ ⊢[PRAAx] le (phaseBudget y h) J := phase_below_report_height q y
+  have hV : Γ ⊢[PRAAx] le H V := le_trans hH (le_of_eq_add (d := num 4) (by dsimp only [V]; ipra_ring))
+  have jV : Γ ⊢[PRAAx] le J V := le_add_right _ _
+  have Hphase : Γ ⊢[PRAAx] le (H*phaseBudget y h) (pw V two) :=
+    le_congr (.eqRefl _) (Common.pw_two V).eqSymm (Common.mul_le_mul hV (le_trans floor jV))
+  have anchorBound : Γ ⊢[PRAAx] le (pw V two) (anchor J) :=
+    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw V two) (unit_positive (num 10)))
+  exact le_trans Hphase (le_trans anchorBound (majorant_caps q J hq).andE₂.andE₁)
+
 /-- The total weight multiplier on the actual report window is at most
 the report majorant scale. The cubic floor in the height pays for both
 cubics in the right quadrature weight. -/
@@ -128,19 +144,39 @@ theorem report_window_weight_paid (q y H : PTm n)
     let J := reportJT q y
     Γ ⊢[PRAAx] le ((two*H)*weightNumerator y h) ((num 6*h)*unit (majorantBits q J)) := by
   intro h J
-  let V := J+num 12
-  have floor : Γ ⊢[PRAAx] le (phaseBudget y h) J := phase_below_report_height q y
-  have hV : Γ ⊢[PRAAx] le H V := le_trans hH (le_of_eq_add (d := num 4) (by dsimp only [V]; ipra_ring))
-  have jV : Γ ⊢[PRAAx] le J V := le_add_right _ _
-  have Hphase : Γ ⊢[PRAAx] le (H*phaseBudget y h) (pw V two) :=
-    le_congr (.eqRefl _) (Common.pw_two V).eqSymm (Common.mul_le_mul hV (le_trans floor jV))
-  have anchorBound : Γ ⊢[PRAAx] le (pw V two) (anchor J) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw V two) (unit_positive (num 10)))
-  have limit := le_trans Hphase (le_trans anchorBound (majorant_caps q J hq).andE₂.andE₁)
+  have limit := report_height_phase_paid q y H hq hH
   have scale : Γ ⊢[PRAAx] le (num 6) (num 6*h) :=
     le_congr (Common.mul_one_right (num 6)) (.eqRefl _) (mul_le_mul_left (num 6) hh)
   exact le_congr (by dsimp only [weightNumerator]; ipra_ring) (.eqRefl _)
     (Common.mul_le_mul scale limit)
+
+/-- The principal observation includes the requested precision and the
+bit length of the phase cost at the upper marked height. -/
+theorem report_phase_observation_paid (v q y : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (hv : Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y))) :
+    let h := reportHT y
+    let J := reportJT q y
+    Γ ⊢[PRAAx] le (v+binaryLength (num 24*succ J*phaseBudget y h)) (observation q J) := by
+  intro h J
+  let B := majorantBits q J
+  let E := num 24*succ J*phaseBudget y h
+  have band : Γ ⊢[PRAAx] le (succ J) (J+num 8) :=
+    le_of_eq_add (d := num 7) (by ipra_ring)
+  have phase : Γ ⊢[PRAAx] le (succ J*phaseBudget y h) (unit B) :=
+    report_height_phase_paid q y (succ J) hq band
+  have factor : Γ ⊢[PRAAx] le (num 24) (num 32) :=
+    le_of_eq_add (d := num 8) (by ipra_ring)
+  have times : Γ ⊢[PRAAx] le E (num 32*unit B) :=
+    le_congr (by dsimp only [E]; ipra_ring) (.eqRefl _) (Common.mul_le_mul factor phase)
+  have power : Γ ⊢[PRAAx] unit (B+num 5) ≐ num 32*unit B :=
+    ((pw_add two B (num 5)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 5))).eqTrans (mul_comm _ _)
+  have length := exponent_le (le_congr (.eqRefl E) power.eqSymm times)
+  have hB : Γ ⊢[PRAAx] le (num 18) B := (majorant_caps q J hq).andE₁
+  have reserve : Γ ⊢[PRAAx] le (B+(B+num 5)) (observation q J) := by
+    change Γ ⊢[PRAAx] le (B+(B+num 5)) (num 12*B)
+    ipra_le sl hB + 9*sl (zero_le B) + sl (zero_le (num 13))
+  exact le_trans (add_le_add₂ hv length) reserve
 
 /-- The chosen finite Euler cutoff covers the support of the original
 two-cutoff smoothing term. -/

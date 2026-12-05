@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedReportEulerSideBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedPrincipalFiniteEulerSchedule
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.RetainedPrincipalReportRightBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedPrincipalMixedPerronAverage
@@ -25,7 +26,7 @@ open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReconstructionRoots (distance_triangle)
-open GaussianRootSchedule (binaryLength binary_length_correct)
+open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open OneSidedReportScaleTerms (reportHT reportJT reportLT)
 open PrincipalRightCorrectedFold (principalRightFold principal_right_fold_corrected_contour)
 open PrincipalRightRefinedBareEulerRow (refinedRowDenominator refinedRowNumerator refined_row_denominator_positive)
@@ -42,19 +43,24 @@ open RetainedPerronCommonCutoffClocks (commonRefinementBudgetAtHeight commonTurn
 open RetainedPerronComputedCutoffRows
   (computed_cutoff_rows_at_height_with_clocks refined_window_geometry_at_height_with_refinement)
 open RetainedPerronMixedPayments
-  (closingWindingIndex cutoffSideBudget cutoffUniformBudget precisionCost refinedBudgetDenominator)
-open RetainedPerronMixedRowError (phase_error_denominator_positive)
+  (closingWindingIndex closingWindingIndex_pays coefficientCap common_precision_pays
+    cutoffSideBudget cutoffUniformBudget mixed_aggregate_payments_at_height precisionCost
+    refinedBudgetDenominator refinedBudgetNumerator uniformMultiplier windingBudget)
+open RetainedPerronMixedRowError (phaseErrorNumerator phase_error_denominator_positive)
 open RetainedPerronOuterSideCaps (outerSideRadius)
 open RetainedPerronTurnNormalization (normalizeContour normalize_contour_residue_distance_six)
-open RetainedPrimePowerEulerName (clock shell)
+open RetainedPrimePowerEulerName (clock shell fixed_sampling_clock_paid)
 open RetainedPrincipalCircleCap (actual_principal_mark)
-open RetainedPrincipalFiniteEulerSchedule (observation sampleClock mixed_euler_schedule report_ramp_covered)
+open RetainedPrincipalFiniteEulerSchedule
+  (observation sampleClock mixed_euler_schedule report_phase_observation_paid report_ramp_covered
+    report_window_weight_paid)
 open RetainedPrincipalLeftBinMark (principalRoots)
 open RetainedPrincipalMixedPerronAverage
   (mixed_window_against_sampled_average sampled_average_canonical sampledAverage)
 open RetainedRadiusMark (radiusMark)
 open RetainedRectangleRootSelection (heightNumerator meshDenominator)
 open RetainedReportEulerStage (principalDifferenceDenominator)
+open RetainedReportEulerSideBudget (principal_perron_side_paid)
 open RetainedRightContourKernelError (phaseBudget)
 open RetainedRightContourValueTransfer (weightNumerator weightDenominator weight_denominator_positive weightedWindow)
 open RetainedRightPerronSmoothedAverage (scalar_mixed_rows_from_cutoffs)
@@ -71,6 +77,124 @@ def reportPerronPrecision (v q y H : PTm n) : PTm n :=
   let G := two*shell s
   succ (binaryLength
     (precisionCost s (phaseBudget y h) (succ J) v+(num 12*pw (num 3) (G*outerSideRadius J H)+num 46)))
+
+private theorem exponent_le {X b : PTm n} (h : Γ ⊢[PRAAx] le X (unit b)) :
+    Γ ⊢[PRAAx] le (binaryLength X) b :=
+  (lt_or_le b (binaryLength X)).orE
+    (.botE _ ((binary_length_minimal X b Prf.hyp0).impE h.wk)) Prf.hyp0
+
+private theorem report_perron_uniform_paid (v q y H : PTm n)
+    (hh : Γ ⊢[PRAAx] le one (reportHT y)) (hq : Γ ⊢[PRAAx] le one q)
+    (hv : Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y))) :
+    let h := reportHT y
+    let J := reportJT q y
+    let s := observation q J
+    let X := dyadic (shell s)
+    let W := closingWindingIndex s v
+    let p := reportPerronPrecision v q y H
+    let f := refinedBudgetDenominator s p h W
+    let e := cutoffUniformBudget (y+h) X (succ J) W s p h+cutoffUniformBudget y X (succ J) W s p h
+    Γ ⊢[PRAAx] le (binaryLength X*e*pred X) f := by
+  intro h J s X W p f e
+  let b := phaseBudget y h
+  let E := num 24*succ J*b
+  let C := coefficientCap s
+  let cost := precisionCost s b (succ J) v
+  let rest := num 12*pw (num 3) (two*shell s*outerSideRadius J H)+num 46
+  have costBound : Γ ⊢[PRAAx] le (cost+rest) (unit p) :=
+    le_trans (binary_length_correct (cost+rest)).andE₁ (unit_monotone (le_succ_self _))
+  have hp : Γ ⊢[PRAAx] le (binaryLength cost) p :=
+    exponent_le (le_trans (le_add_right cost rest) costBound)
+  have precise := common_precision_pays s b (succ J) v p hp
+  have predX : Γ ⊢[PRAAx] le (pred X) X :=
+    le_congr (.eqRefl _) (Common.pos_of_one_le (unit_positive (two*shell s))).eqSymm (le_succ_self _)
+  have scale : Γ ⊢[PRAAx] le (num 24*uniformMultiplier s v*(succ J)*b)
+      (E*C*X*unit (v+two)) :=
+    le_congr (by dsimp only [E,C,uniformMultiplier]; ipra_ring) (by ipra_ring)
+      (mul_le_mul_left (E*C) (Common.mul_le_mul predX
+        (unit_monotone (le_of_eq_add (d := one) (by ipra_ring)))))
+  have sample := le_trans scale (fixed_sampling_clock_paid E v s (report_phase_observation_paid v q y hq hv))
+  let side := C*(num 16*b)*unit (succ v)
+  have paid := (mixed_aggregate_payments_at_height s p b h side (succ J) W v hh (le_refl side)
+    (closingWindingIndex_pays s v) precise.andE₁ sample precise.andE₂).andE₂
+  have raw : Γ ⊢[PRAAx] le (C*e*pred X*unit (succ v)) (num 64*f) :=
+    le_congr (by dsimp only [e,cutoffUniformBudget,refinedBudgetNumerator,windingBudget,
+      RetainedPerronMixedPayments.phaseBudget,phaseErrorNumerator,b,phaseBudget]; ipra_ring)
+      (.eqRefl _) paid
+  let A := binaryLength X*e*pred X
+  have bound : Γ ⊢[PRAAx] le (num 64*A) (C*e*pred X*unit (succ v)) :=
+    le_congr (Common.mul_one_right (num 64*A)) (by dsimp only [A,C,coefficientCap,X]; ipra_ring)
+      (Common.mul_le_mul (mul_le_mul_right A (le_succ_self (num 64))) (unit_positive (succ v)))
+  exact LeanProofs.IPRA.mul_le_cancel (d' := num 63) (le_trans bound raw)
+
+private theorem report_perron_weight_paid (q y H S U : PTm n)
+    (hh : Γ ⊢[PRAAx] le one (reportHT y)) (hq : Γ ⊢[PRAAx] le one q)
+    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8)) (hU : Γ ⊢[PRAAx] le U (S*H)) :
+    let h := reportHT y
+    let J := reportJT q y
+    let s := observation q J
+    let X := dyadic (shell s)
+    let C := (two*U)*(weightNumerator y h*num 4)
+    let I := weightDenominator h S*unit (clock s)
+    Γ ⊢[PRAAx] le (binaryLength X*C*pred X) I := by
+  intro h J s X C I
+  let B := majorantBits q J
+  let D := weightDenominator h S
+  have hW : Γ ⊢[PRAAx] le ((two*H)*weightNumerator y h) ((num 6*h)*unit B) :=
+    report_window_weight_paid q y H hq hh hH
+  have weight : Γ ⊢[PRAAx] le C (D*(num 4*unit B)) :=
+    le_trans (mul_le_mul_right (weightNumerator y h*num 4) (mul_le_mul_left two hU))
+      (le_congr (by ipra_ring) (by dsimp only [D,weightDenominator]; ipra_ring)
+        (mul_le_mul_left (num 4*S) hW))
+  have log : Γ ⊢[PRAAx] le (binaryLength (unit B)) B := exponent_le (le_refl _)
+  have obs : Γ ⊢[PRAAx] le (zero+binaryLength (unit B)) s :=
+    le_congr (zero_add _).eqSymm (.eqRefl _)
+      (le_trans log (le_of_eq_add (d := num 11*B) (by dsimp only [s,observation]; ipra_ring)))
+  have predX : Γ ⊢[PRAAx] le (pred X) X :=
+    le_congr (.eqRefl _) (Common.pos_of_one_le (unit_positive (two*shell s))).eqSymm (le_succ_self _)
+  have len : Γ ⊢[PRAAx] le (binaryLength X) (coefficientCap s) :=
+    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ (Common.one_le_succ (num 64)))
+  have four : Γ ⊢[PRAAx] num 4 ≐ unit (zero+two) :=
+    (pw_numeral 2 2).eqSymm.eqTrans (congrAp2 powF (zero_add two).eqSymm (.eqRefl two))
+  have factor : Γ ⊢[PRAAx] le (num 4*unit B) (unit (zero+two)*unit B) :=
+    le_congr (congrMul four.eqSymm (.eqRefl _)) (.eqRefl _) (le_refl _)
+  have cap : Γ ⊢[PRAAx] le (num 4*unit B*(binaryLength X*pred X))
+      ((unit (zero+two)*unit B)*(coefficientCap s*X)) :=
+    Common.mul_le_mul factor (Common.mul_le_mul len predX)
+  have clockPaid : Γ ⊢[PRAAx] le (unit B*coefficientCap s*X*unit (zero+two)) (unit (clock s)) :=
+    fixed_sampling_clock_paid (unit B) zero s obs
+  have prod := le_trans cap (le_congr (by ipra_ring) (.eqRefl _) clockPaid)
+  exact le_trans (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (binaryLength X*pred X) weight))
+    (mul_le_mul_left D prod)
+
+/-- The inverse-square side, uniform cutoff, and scalar weight errors each
+contribute at most one to the unnormalized principal Perron comparison. -/
+theorem report_perron_average_paid (v q y H S U : PTm n)
+    (hy : Γ ⊢[PRAAx] le (num 100) y) (hq : Γ ⊢[PRAAx] le one q)
+    (hv : Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y)))
+    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8)) (hU : Γ ⊢[PRAAx] le U (S*H)) :
+    let h := reportHT y
+    let J := reportJT q y
+    let s := observation q J
+    let X := dyadic (shell s)
+    let W := closingWindingIndex s v
+    let p := reportPerronPrecision v q y H
+    let f := refinedBudgetDenominator s p h W
+    let a := cutoffSideBudget (y+h)+cutoffSideBudget y
+    let e := cutoffUniformBudget (y+h) X (succ J) W s p h+cutoffUniformBudget y X (succ J) W s p h
+    let C := (two*U)*(weightNumerator y h*num 4)
+    let I := weightDenominator h S*unit (clock s)
+    let d := h*J
+    Γ ⊢[PRAAx] le ((binaryLength X*a)*(f*I)+(binaryLength X*(e*I+C*f))*pred X*d)
+      (num 3*(d*(f*I))) := by
+  intro h J s X W p f a e C I d
+  have hh := (report_smoothing_guards y hy).andE₁
+  have side : Γ ⊢[PRAAx] le (binaryLength X*a) d := principal_perron_side_paid q y hy hq
+  have fixed : Γ ⊢[PRAAx] le (binaryLength X*e*pred X) f := report_perron_uniform_paid v q y H hh hq hv
+  have weight : Γ ⊢[PRAAx] le (binaryLength X*C*pred X) I := report_perron_weight_paid q y H S U hh hq hH hU
+  exact le_congr (by ipra_ring) (by ipra_ring)
+    (add_le_add₂ (mul_le_mul_right (f*I) side) (mul_le_mul_right d
+      (add_le_add₂ (mul_le_mul_right I fixed) (mul_le_mul_right f weight))))
 
 /-- The error numerator and positive denominator of the normalized
 principal report comparison, on the supplied common closure grid. -/
