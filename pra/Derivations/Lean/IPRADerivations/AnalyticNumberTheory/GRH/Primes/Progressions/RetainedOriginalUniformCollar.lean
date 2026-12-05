@@ -54,7 +54,7 @@ def widthDenominatorFor (direct : Bool) (q J : PTm n) :=
   maximum (two*retainedRate q J)
     (maximum (num 4*compactDenominator q J) (RetainedNonrealReportCollar.widthDenominatorFor direct q J))
 
-private theorem selected_minimum (q J L S i j E : PTm n)
+theorem selected_minimum (q J L S i j E : PTm n)
     (hE : Γ ⊢[PRAAx] le one E) (budget : Γ ⊢[PRAAx] precisionPays q J L (two*E)) :
     let o := axisSelected q J L S i j
     let s := binaryLength (num 8*(two*E))
