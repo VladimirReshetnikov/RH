@@ -197,4 +197,81 @@ theorem smoothed_numerator_le (data : SmoothingData) (x : PTm n)
   exact le_trans mid (le_congr (.eqRefl _) (by unfold a; ipra_ring)
     (mul_le_mul_left a (harmonic_mangoldt_le N M (scalarAt data.horizon x) hN hM hL hCheb)))
 
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
+
+/-- The denominator for the centered remainder, including the totient in
+the logarithm term. The supplied signed center has denominator `L!`. -/
+def remainderDen (data : SmoothingData) (x : PTm n) : PTm n :=
+  let N := scalarAt data.cutoff x
+  phi (scalarAt data.modulus x)*N*fact N*fact (scalarAt data.horizon x)
+
+/-- The nonnegative prime sum and the negative part of the center. -/
+def remainderPos (data : SmoothingData) (x cneg : PTm n) : PTm n :=
+  let N := scalarAt data.cutoff x
+  let q := scalarAt data.modulus x
+  phi q*(smoothedNumerator data x+N*fact N*cneg)
+
+/-- The logarithm term and the positive part of the center. -/
+def remainderNeg (data : SmoothingData) (x cpos : PTm n) : PTm n :=
+  let N := scalarAt data.cutoff x
+  let q := scalarAt data.modulus x
+  let M := scalarAt data.mesh x
+  let F := fact (scalarAt data.horizon x)
+  N*fact N*(logNum M F N+phi q*cpos)
+
+/-- The two signed numerators of the centered prime remainder satisfy
+the linear growth bound after clearing the grid denominator `T`.
+Here `v/T` bounds the finite harmonic logarithm of the cutoff. -/
+theorem remainder_linear_growth (data : SmoothingData) (x cpos cneg C T v : PTm n)
+    (hN : Γ ⊢[PRAAx] le one (scalarAt data.cutoff x))
+    (hM : Γ ⊢[PRAAx] le one (scalarAt data.mesh x))
+    (hL : Γ ⊢[PRAAx] le (scalarAt data.mesh x*scalarAt data.cutoff x) (scalarAt data.horizon x))
+    (hCheb : Γ ⊢[PRAAx] le (scalarAt data.mesh x*pw two (two*(two*scalarAt data.cutoff x)))
+      (scalarAt data.horizon x))
+    (hPhi : Γ ⊢[PRAAx] le one (phi (scalarAt data.modulus x)))
+    (hlog : Γ ⊢[PRAAx] le (T*logNum (scalarAt data.mesh x) (fact (scalarAt data.horizon x))
+      (scalarAt data.cutoff x)) (v*fact (scalarAt data.horizon x)))
+    (hcenter : Γ ⊢[PRAAx] le (cpos+cneg) (C*fact (scalarAt data.horizon x))) :
+    let P := remainderPos data x cneg
+    let M := remainderNeg data x cpos
+    let W := remainderDen data x*((num 8+C)*(T+v))
+    Γ ⊢[PRAAx] le (T*P) (T*M+W) ⋏ le (T*M) (T*P+W) := by
+  intro P M W
+  let N := scalarAt data.cutoff x
+  let F := fact (scalarAt data.horizon x)
+  let B := N*fact N
+  let Q := phi (scalarAt data.modulus x)
+  let D := remainderDen data x
+  let L := logNum (scalarAt data.mesh x) F N
+  have stem := smoothed_numerator_le data x hN hM hL hCheb
+  have qp : Γ ⊢[PRAAx] le (T*Q*smoothedNumerator data x) (D*(two*v+num 8*T)) := by
+    have expanded : Γ ⊢[PRAAx] le (T*Q*smoothedNumerator data x)
+        (two*Q*B*(T*L)+D*(num 8*T)) :=
+      le_congr (.eqRefl _) (by dsimp only [D,remainderDen,B,Q,N,F,L]; ipra_ring) (mul_le_mul_left (T*Q) stem)
+    have paid := add_le_add_right (D*(num 8*T)) (mul_le_mul_left (two*Q*B) hlog)
+    exact le_trans expanded (le_congr (.eqRefl _) (by dsimp only [D,remainderDen,Q,B,N,F]; ipra_ring) paid)
+  have logPaid : Γ ⊢[PRAAx] le (T*B*L) (D*v) := by
+    have head : Γ ⊢[PRAAx] le (T*B*L) (B*(T*L)) := le_congr (by ipra_ring) (.eqRefl _) (le_refl _)
+    have low := mul_le_mul_right (B*(v*F)) hPhi
+    exact le_trans head (le_trans (mul_le_mul_left B hlog)
+      (le_congr (one_mul _) (by dsimp only [D,remainderDen,Q,B,N,F]; ipra_ring) low))
+  have centerPart (c : PTm n) (hc : Γ ⊢[PRAAx] le c (cpos+cneg)) :
+      Γ ⊢[PRAAx] le (T*Q*B*c) (D*(T*C)) := by
+    exact le_congr (.eqRefl _) (by dsimp only [D,remainderDen,Q,B,N,F]; ipra_ring)
+      (mul_le_mul_left (T*Q*B) (le_trans hc hcenter))
+  have upper : Γ ⊢[PRAAx] le (T*P) (D*(two*v+num 8*T+T*C)) :=
+    le_congr (by dsimp only [P,remainderPos,Q,B,N]; ipra_ring) (by ipra_ring)
+      (add_le_add₂ qp (centerPart cneg (le_add_left _ _)))
+  have lower : Γ ⊢[PRAAx] le (T*M) (D*(v+T*C)) :=
+    le_congr (by dsimp only [M,remainderNeg,Q,B,N,F,L]; ipra_ring) (by ipra_ring)
+      (add_le_add₂ logPaid (centerPart cpos (le_add_right _ _)))
+  have upPay : Γ ⊢[PRAAx] le (D*(two*v+num 8*T+T*C)) W := by
+    unfold W
+    ipra_le 𝔞 D * (6+𝔞 C) * 𝔞 v
+  have downPay : Γ ⊢[PRAAx] le (D*(v+T*C)) W := by
+    unfold W
+    ipra_le 𝔞 D * (8*𝔞 T+(7+𝔞 C)*𝔞 v)
+  exact .andI (le_trans upper (le_trans upPay (le_add_left _ _)))
+    (le_trans lower (le_trans downPay (le_add_left _ _)))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderHarmonicBound
