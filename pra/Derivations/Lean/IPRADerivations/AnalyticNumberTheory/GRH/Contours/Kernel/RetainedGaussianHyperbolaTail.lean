@@ -37,15 +37,15 @@ def rectangularProduct (a b : PTm 2) (X x : PTm n) : PTm n :=
 def hyperbolicProduct (a b : PTm 2) (X x : PTm n) : PTm n :=
   sum (factorBody a b) X (pairT X x)
 
-private def gapBody (a b : PTm 2) : PTm 2 :=
+def gapBody (a b : PTm 2) : PTm 2 :=
   differenceBody (multiplyBody (shiftBody a)) (factorBody a b)
 
-private def gapData (b : PTm 2) (X x : PTm n) : PTm n :=
+def gapData (b : PTm 2) (X x : PTm n) : PTm n :=
   pairT (pairT (sum (shiftBody b) X x) x) (pairT X x)
 
 ipra_subst gapData [subst_sum,subst_pairT]
 
-private theorem gap_as_difference (a b : PTm 2) (X x : PTm n) :
+theorem gap_as_difference (a b : PTm 2) (X x : PTm n) :
     Γ ⊢[PRAAx] sum (gapBody a b) X (gapData b X x) ≐
       qsub (rectangularProduct a b X x) (hyperbolicProduct a b X x) :=
   (finite_sum_difference (multiplyBody (shiftBody a)) (factorBody a b) X
@@ -53,7 +53,7 @@ private theorem gap_as_difference (a b : PTm 2) (X x : PTm n) :
     (qsub_congr ((sum_multiply (shiftBody a) (sum (shiftBody b) X x) X x).eqTrans (qmul_commutative _ _))
       (.eqRefl _))
 
-private theorem gap_row (a b : PTm 2) (X x i : PTm n) :
+theorem gap_row (a b : PTm 2) (X x i : PTm n) :
     let d := succ i
     let A := inst2 a d x
     Γ ⊢[PRAAx] inst2 (gapBody a b) i (gapData b X x) ≐
