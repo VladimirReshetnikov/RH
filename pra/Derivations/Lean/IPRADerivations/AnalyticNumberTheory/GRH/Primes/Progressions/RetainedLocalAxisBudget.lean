@@ -30,7 +30,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem square {V x : PTm n} {c e : ℕ} (h : Fits Γ V x c e) : Fits Γ V (pw x two) (c*2) (e*2) :=
   le_congr (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] num 2 ≐ two) (.eqRefl x)) (.eqRefl _) (power 2 h)
 
-theorem local_fifth_degree (q : PTm n) : Fits Γ (succ q) (denominator q) 600 5 := by
+theorem fixed_chart_caps (q : PTm n) : Fits Γ (succ q) (lipschitz q zero) 126 1 ∧
+    Fits Γ (succ q) (squareCap q zero) 75 1 := by
   let V := succ q
   let R := outerNumerator (zero : PTm n)
   let M := magnitude q zero
@@ -49,6 +50,19 @@ theorem local_fifth_degree (q : PTm n) : Fits Γ (succ q) (denominator q) 600 5 
   have h := product (product m r) r
   have l : Fits Γ V L 126 1 := sum hV one' (sum hV (product h r) h)
   have z : Fits Γ V Z 75 1 := sum hV two' (product m r)
+  exact ⟨l,z⟩
+
+theorem local_fifth_degree (q : PTm n) : Fits Γ (succ q) (denominator q) 600 5 := by
+  let V := succ q
+  let L := lipschitz q zero
+  let Z := squareCap q zero
+  have hV := Common.one_le_succ (Γ := Γ) q
+  have k := digit (Γ := Γ) V
+  have one' : Fits Γ V one 0 0 := le_congr (by ipra_ring : Γ ⊢[PRAAx] num 1 ≐ one) (.eqRefl _) (k 1 0 (by decide))
+  have two' : Fits Γ V two 1 0 := le_congr (by ipra_ring : Γ ⊢[PRAAx] num 2 ≐ two) (.eqRefl _) (k 2 1 (by decide))
+  have fixed := fixed_chart_caps (Γ := Γ) q
+  have l := fixed.1
+  have z := fixed.2
   have raw := product (product (k 128 7 (by decide)) (power 4 (product (k 6 3 (by decide)) l))) (product z two')
   have e : Γ ⊢[PRAAx] NonrealEulerCenterPayment.requiredDenominator (num 6*L) (Z*two)+one ≐
       stepDenFor true q zero zero := by
@@ -75,6 +89,25 @@ theorem spatial_bound (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     (num 8*(unit (num 600)*unit (num 37)))*Q*U := by ipra_ring
   exact le_congr (by dsimp only [radiusDenominator]; ipra_ring) (reorder.eqTrans (congrMul (congrMul k (.eqRefl _)) (.eqRefl _))) fit
 
+/-- A common scalar budget for fixed-height charts, measured in the
+original report magnitude. -/
+theorem precision_of_bound (q y N X : PTm n) (hx : Fits Γ (size q (reportJT q y)) X 900 20) :
+    let J := reportJT q y
+    Γ ⊢[PRAAx] le (binaryLength X+num 539) (precisionExponentT q (reportLT N) (J+num 8)) := by
+  intro J
+  let U := size q J
+  let v := binaryLength U
+  have e : Γ ⊢[PRAAx] unit (num 900)*pw (unit v) (num 20) ≐ unit (num 900+num 20*v) :=
+    ((congrMul (.eqRefl _) (pw_pow two _ _)).eqTrans (pw_add two _ _).eqSymm).eqTrans
+      (congrAp2 powF (by ipra_ring) (.eqRefl _))
+  have bits := binary_length_le_of_unit X _ (le_trans hx (le_congr (.eqRefl _) e
+    (mul_le_mul_left (unit (num 900)) (pw_le_pw (num 20) (binary_length_correct U).andE₁))))
+  have vfloor := binary_length_ge_of_unit _ _ (size_lower (Γ := Γ) q y)
+  have total : Γ ⊢[PRAAx] le ((num 900+num 20*v)+num 539) (num 90*v) := by
+    ipra_le 24*sl vfloor + 46*sl (zero_le v) + 25*sl (zero_le one)
+  exact le_trans (add_le_add_right (num 539) bits) (le_trans total
+    (precision_exponent_lower q J (reportLT N) (QuarticTaylorBudgets.strictBinaryLength_positive _)))
+
 /-- The original counted precision pays the local-axis disk even when
 its center was first estimated in a different chart. -/
 theorem precision_pays (q y N : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
@@ -82,7 +115,6 @@ theorem precision_pays (q y N : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] RetainedReportRadiusBudget.precisionPays q J (reportLT N) (two*radiusDenominator q J) := by
   intro J
   let U := size q J
-  let v := binaryLength U
   let R := radiusDenominator q J
   let X := num 8*(two*R)
   have ineq := (anchor_bounds q J hq).andE₂
@@ -94,15 +126,7 @@ theorem precision_pays (q y N : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   have xf : Fits Γ U X 647 10 := le_congr
     (by dsimp only [X,R]; ipra_ring : Γ ⊢[PRAAx] num 4*(num 4*radiusDenominator q J) ≐ X) (.eqRefl _)
     (product (digit U 4 2 (by decide)) x)
-  have e : Γ ⊢[PRAAx] unit (num 647)*pw (unit v) (num 10) ≐ unit (num 647+num 10*v) :=
-    ((congrMul (.eqRefl _) (pw_pow two _ _)).eqTrans (pw_add two _ _).eqSymm).eqTrans
-      (congrAp2 powF (by ipra_ring) (.eqRefl _))
-  have bits := binary_length_le_of_unit X _ (le_trans xf (le_congr (.eqRefl _) e
-    (mul_le_mul_left (unit (num 647)) (pw_le_pw (num 10) (binary_length_correct U).andE₁))))
-  have vfloor := binary_length_ge_of_unit _ _ (size_lower (Γ := Γ) q y)
-  have total : Γ ⊢[PRAAx] le ((num 647+num 10*v)+num 539) (num 90*v) := by
-    ipra_le 20*sl vfloor + 60*sl (zero_le v) + 34*sl (zero_le one)
-  exact le_trans (add_le_add_right (num 539) bits) (le_trans total
-    (precision_exponent_lower q J (reportLT N) (QuarticTaylorBudgets.strictBinaryLength_positive _)))
+  have hU := le_trans (QuarticTaylorBudgets.anchor_positive J) (anchor_bounds q J hq).andE₁
+  exact precision_of_bound q y N X (raise hU (by decide) (by decide) xf)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLocalAxisBudget
