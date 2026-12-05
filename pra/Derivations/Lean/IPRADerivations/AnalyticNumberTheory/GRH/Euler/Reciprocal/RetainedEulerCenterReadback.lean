@@ -69,25 +69,23 @@ private theorem branch_unit (r A t p q o S H j E : PTm n)
   exact CofinalFactorialEulerProduct.strict_product_near_one r A t p q o (T+S) T (j*E) (T*H) T
     (.andI hq (.andI ho (.andI hT (.andI hi hT)))) hA ht hp
 
-/-- Use the actual principal unit-row prefix at the same abscissa and
-zero ordinate. The two remaining Euler conditions concern its inverse
-and the bound for the joint inverse product on the common prime table. -/
-theorem center_lower (r A t p q o o' J J' S H j X K h u₀ : PTm n)
+/-- Accept a principal prefix at the same rational abscissa, including
+an unreduced fraction used verbatim by the two named character samplers. -/
+theorem center_lower_of_principal (r A t p q o o' J J' S H j P u₀ : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
     (ho' : Γ ⊢[PRAAx] lt o' (count q)) (hS : Γ ⊢[PRAAx] le one S)
     (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
-    (hH' : Γ ⊢[PRAAx] le (two*H) (J'+num 8)) (hr : Γ ⊢[PRAAx] le (num 14) r)
-    (hphase : Γ ⊢[PRAAx] le (num 7) h) :
+    (hH' : Γ ⊢[PRAAx] le (two*H) (J'+num 8)) (hr : Γ ⊢[PRAAx] le (num 14) r) :
     let E := stepDen q J J'
     (Γ ⊢[PRAAx] le (stage (tailIndex r zero (S*E)) zero (S*E)) A) →
     (Γ ⊢[PRAAx] le (observationFloor r A q o o' S H j E) t) → (Γ ⊢[PRAAx] le t p) →
-    (Γ ⊢[PRAAx] distanceBounded (qmul (rawHead X q K h (E+one) E zero zero one) u₀) qone (num 7) (unit r)) →
+    (Γ ⊢[PRAAx] bounded P (num 12*E) one) →
+    (Γ ⊢[PRAAx] distanceBounded (qmul P u₀) qone (num 7) (unit r)) →
     (Γ ⊢[PRAAx] bounded (eulerCombination u₀ (correction p A q o S H j E)
       (correction p A q o' S (two*H) (two*j) E)) (num 3) two) →
     (Γ ⊢[PRAAx] lower (center t q o J S H j) (lipschitz q J) E) := by
-  intro E hA ht hp hPrincipal hInverse
+  intro E hA ht hp pCap hPrincipal hInverse
   let T := S*E
-  let P := rawHead X q K h (E+one) E zero zero one
   let F := shifted t q o S H j E
   let G := shifted t q o' S (two*H) (two*j) E
   let C := correction p A q o S H j E
@@ -109,7 +107,6 @@ theorem center_lower (r A t p q o o' J J' S H j X K h u₀ : PTm n)
     (by dsimp only [T]; ipra_ring) (mul_le_mul_left (two*E) hj)
   have square := RetainedNearOneVertex.fractional_bound t q o' J' T (two*H) (T+S) ((two*j)*E) hq ho' hT hi hi4 j' hH'
   have change := RetainedNearOneVertex.shifted_to_center t q o J S H j E hq ho hS hE hj hH late
-  have pCap := PrincipalRawPrefixUpper.varying q X K h E zero zero one hq hphase hE (le_refl one)
   have fCan : Γ ⊢[PRAAx] canonical F := canonical_congr
     (RawCharacterFractionalLogName.sample_at t q o (T+S) T (j*E) (T*H) T zero) (GaussianRationalFiniteSum.sum_canonical _ _ _)
   have cCan : Γ ⊢[PRAAx] canonical (center t q o J S H j) := canonical_congr
@@ -118,5 +115,26 @@ theorem center_lower (r A t p q o o' J J' S H j X K h u₀ : PTm n)
     (lipschitz q J) (squareCap q J') (Common.one_le_succ (num 5)) cCan fCan
     (bound_congr (.eqRefl P) (by change _ ⊢[PRAAx] num 12*E ≐ two*(num 6*E); ipra_ring) (.eqRefl _) pCap)
     square change hInverse joint
+
+/-- Use the actual principal unit-row prefix at the same abscissa and
+zero ordinate. The two remaining Euler conditions concern its inverse
+and the bound for the joint inverse product on the common prime table. -/
+theorem center_lower (r A t p q o o' J J' S H j X K h u₀ : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (ho' : Γ ⊢[PRAAx] lt o' (count q)) (hS : Γ ⊢[PRAAx] le one S)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hH' : Γ ⊢[PRAAx] le (two*H) (J'+num 8)) (hr : Γ ⊢[PRAAx] le (num 14) r)
+    (hphase : Γ ⊢[PRAAx] le (num 7) h) :
+    let E := stepDen q J J'
+    (Γ ⊢[PRAAx] le (stage (tailIndex r zero (S*E)) zero (S*E)) A) →
+    (Γ ⊢[PRAAx] le (observationFloor r A q o o' S H j E) t) → (Γ ⊢[PRAAx] le t p) →
+    (Γ ⊢[PRAAx] distanceBounded (qmul (rawHead X q K h (E+one) E zero zero one) u₀) qone (num 7) (unit r)) →
+    (Γ ⊢[PRAAx] bounded (eulerCombination u₀ (correction p A q o S H j E)
+      (correction p A q o' S (two*H) (two*j) E)) (num 3) two) →
+    (Γ ⊢[PRAAx] lower (center t q o J S H j) (lipschitz q J) E) := by
+  intro E hA ht hp hPrincipal hInverse
+  have hE : Γ ⊢[PRAAx] le one E := pw_one_le (Common.one_le_succ _) _
+  exact center_lower_of_principal r A t p q o o' J J' S H j _ u₀ hq ho ho' hS hj hH hH' hr hA ht hp
+    (PrincipalRawPrefixUpper.varying q X K h E zero zero one hq hphase hE (le_refl one)) hPrincipal hInverse
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedEulerCenterReadback
