@@ -13,9 +13,9 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
-open ComplexQuarticDyadicTail (dyadic subst_dyadic geometric_step)
+open ComplexQuarticDyadicTail (dyadic subst_dyadic geometricPathRows geometric_path_bound_coarse)
 open CorrectedCharacterScheduledTail (rawFiniteValue literal_raw_window_geometric)
 open GeneratedExponentTables (block count)
 open RetainedCharacterDyadicCycle (cycleSamplePrecision)
@@ -36,58 +36,42 @@ def geometricRows (f : PTm 2) (q x d t s C : PTm n) : Fm PTm n := .all
     distanceBounded (geometricObservation f (Syn.shift q) (Syn.shift x) (Syn.shift d) (Syn.shift t+succ (var 0)))
       (geometricObservation f (Syn.shift q) (Syn.shift x) (Syn.shift d) (Syn.shift t+var 0)) (Syn.shift C) (unit (Syn.shift t+var 0)))
 
-private def law (f : PTm 2) (q x d t s C j : PTm n) : Fm PTm n :=
-  le j s ⟶ distanceBounded (geometricObservation f q x d (t+j)) (geometricObservation f q x d t)
-    (two*C*pred (unit j)) (unit (t+j))
-
 ipra_subst geometricRows [Syn.subst_shift, Syn.shift_subst]
-ipra_subst law [subst_unit]
 
-private theorem shell_at (f : PTm 2) (q x d t s C j : PTm n) (h : Γ ⊢[PRAAx] geometricRows f q x d t s C)
-    (hj : Γ ⊢[PRAAx] lt j s) : Γ ⊢[PRAAx] distanceBounded
-      (geometricObservation f q x d (t+succ j)) (geometricObservation f q x d (t+j)) C (unit (t+j)) := by
-  have he := h.allE j
-  simp only [geometricRows, Fm.subst_imp, subst_lt, GaussianRationalMetric.subst_distanceBounded,
-    subst_geometricObservation, subst_unit, PTm.subst_add, ConciseIPRA.PTm.subst_succ,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at he
-  exact .impE he hj
+private def geoBody (f : PTm 2) : PTm 2 :=
+  geometricObservation f (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
+
+private theorem geo_at (f : PTm 2) (q x d t : PTm n) :
+    Γ ⊢[PRAAx] inst2 (geoBody f) t (pairT q (pairT x d)) ≐ geometricObservation f q x d t := by
+  simp only [inst2, geoBody, subst_geometricObservation, subst_fstT, subst_sndT,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact GaussianRationalFiniteSum.sum_index_congr f
+    (congrMul (fst_pair q (pairT x d))
+      (congrAp2 powF (congrMul ((congrSnd (snd_pair q (pairT x d))).eqTrans (snd_pair x d)) (.eqRefl t)) (.eqRefl two)))
+    ((congrFst (snd_pair q (pairT x d))).eqTrans (fst_pair x d))
 
 /-- Summing a finite run of exact geometric cutoff steps loses only a
 factor two from the first dyadic radius. -/
 theorem geometric_cofinal_bound (f : PTm 2) (q x d t s C : PTm n) (h : Γ ⊢[PRAAx] geometricRows f q x d t s C) :
     Γ ⊢[PRAAx] distanceBounded (geometricObservation f q x d (t+s)) (geometricObservation f q x d t) (two*C) (unit t) := by
-  let Δ := Γ.map Fm.shift
-  let sh (v : PTm n) := Syn.shift v
-  have hs : Δ ⊢[PRAAx] geometricRows f (sh q) (sh x) (sh d) (sh t) (sh s) (sh C) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_geometricRows] using h.shift
-  have all : Γ ⊢[PRAAx] .all (law f (sh q) (sh x) (sh d) (sh t) (sh s) (sh C) (var 0)) := by
-    ipra_qfind (by simp [law,distanceBounded,bounded,RationalArgmin.rationalLE,Fm.QF,le_QF]) [sh, subst_law]
-    · unfold law
-      refine .impI ?_
-      have eq : (le zero s :: Γ) ⊢[PRAAx] geometricObservation f q x d (t+zero) ≐ geometricObservation f q x d t := by
-        apply GaussianRationalFiniteSum.sum_index_congr
-        · exact congrMul (.eqRefl q) (congrAp2 powF (congrMul (.eqRefl d) (add_zero t)) (.eqRefl two))
-        · exact .eqRefl x
-      exact distance_congr eq.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-        (distance_radius_mono_same (unit_positive (t+zero)) (zero_le _)
-          (GaussianRationalPowerDifference.distance_refl_zero (geometricObservation f q x d t)
-            (unit (t+zero)) (unit_positive (t+zero))))
-    · unfold law at *
-      refine .impI ?_
-      let j : PTm (n+1) := var 0
-      let Δj := lt j (sh s) :: law f (sh q) (sh x) (sh d) (sh t) (sh s) (sh C) j :: Δ
-      have hj : Δj ⊢[PRAAx] lt j (sh s) := Prf.hyp0
-      have ih : Δj ⊢[PRAAx] law f (sh q) (sh x) (sh d) (sh t) (sh s) (sh C) j := Prf.hyp1
-      exact geometric_step _ _ _ (sh C) (sh t) j
-        (shell_at f _ _ _ _ _ _ j hs.wk.wk hj) (.impE ih (le_trans (le_succ_self j) hj))
-  have last : Γ ⊢[PRAAx] law f q x d t s C s := by
-    simpa only [subst_law,sh,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE s
-  have pred_le : Γ ⊢[PRAAx] le (pred (unit s)) (unit s) :=
-    le_congr (.eqRefl _) (Common.pos_of_one_le (unit_positive s)).eqSymm (le_succ_self _)
-  apply distance_radius_mono _ _ _ _ _ _ (unit_positive (t+s)) (unit_positive t) _
-    (.impE last (le_refl s))
-  exact le_congr (by ipra_ring) ((by ipra_ring : Γ ⊢[PRAAx] two*C*unit t*unit s ≐ (two*C)*(unit t*unit s)).eqTrans
-    (congrMul (.eqRefl _) (pw_add two t s).eqSymm)) (mul_le_mul_left (two*C*unit t) pred_le)
+  have rows : Γ ⊢[PRAAx] geometricPathRows (geoBody f) (pairT q (pairT x d)) t s C := by
+    refine .allI (.impI ?_)
+    let sh (v : PTm n) := Syn.shift v
+    let Δ := lt (var 0) (sh s) :: Γ.map Fm.shift
+    have hs : Δ ⊢[PRAAx] geometricRows f (sh q) (sh x) (sh d) (sh t) (sh s) (sh C) := by
+      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_geometricRows] using h.shift.wk
+    have row : Δ ⊢[PRAAx] distanceBounded (geometricObservation f (sh q) (sh x) (sh d) (sh t+succ (var 0)))
+        (geometricObservation f (sh q) (sh x) (sh d) (sh t+var 0)) (sh C) (unit (sh t+var 0)) := by
+      have he := hs.allE (var 0)
+      simp only [geometricRows, Fm.subst_imp, subst_lt, GaussianRationalMetric.subst_distanceBounded,
+        subst_geometricObservation, subst_unit, PTm.subst_add, ConciseIPRA.PTm.subst_succ,
+        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at he
+      exact .impE he Prf.hyp0
+    simpa only [Δ, sh, Syn.shift, subst_pairT] using
+      distance_congr (geo_at f (sh q) (sh x) (sh d) (sh t+succ (var 0))).eqSymm
+        (geo_at f (sh q) (sh x) (sh d) (sh t+var 0)).eqSymm (.eqRefl _) (.eqRefl _) row
+  exact distance_congr (geo_at f q x d (t+s)) (geo_at f q x d t) (.eqRefl _) (.eqRefl _)
+    (geometric_path_bound_coarse (geoBody f) (pairT q (pairT x d)) t s C rows)
 
 def shellRows (f : PTm 2) (q x t s C : PTm n) : Fm PTm n := geometricRows f q x two t s C
 

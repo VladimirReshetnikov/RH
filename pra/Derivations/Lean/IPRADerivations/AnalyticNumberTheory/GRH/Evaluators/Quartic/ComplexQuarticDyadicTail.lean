@@ -23,7 +23,7 @@ open ComplexQuarticEvaluator (finiteValue)
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
 def dyadic (t : PTm k) : PTm k := unit (two*t)
-private def clipped (M t : PTm k) : PTm k := monus M (monus M (dyadic t))
+def clipped (M t : PTm k) : PTm k := monus M (monus M (dyadic t))
 
 ipra_subst dyadic [GaussianCoefficientNameBounds.subst_unit]
 ipra_subst clipped
@@ -33,14 +33,14 @@ def cost (m R : PTm k) : PTm k := num 4*qchP m*(num 3+(num 3*qchP m)*(num 9*R+tw
 
 ipra_subst cost [qchP]
 
-private theorem clipped_terminal (M t : PTm k) (hM : Γ ⊢[PRAAx] le M (dyadic t)) :
+theorem clipped_terminal (M t : PTm k) (hM : Γ ⊢[PRAAx] le M (dyadic t)) :
     Γ ⊢[PRAAx] clipped M t ≐ M :=
   (congrMonus (.eqRefl _) hM).eqTrans (monus_zero M)
 
-private theorem clipped_clock (M t : PTm k) (h : Γ ⊢[PRAAx] le (dyadic t) M) :
+theorem clipped_clock (M t : PTm k) (h : Γ ⊢[PRAAx] le (dyadic t) M) :
     Γ ⊢[PRAAx] clipped M t ≐ dyadic t := Common.monus_monus_of_le h
 
-private theorem clipped_upper (M t : PTm k) : Γ ⊢[PRAAx] le (clipped M t) (dyadic t) := by
+theorem clipped_upper (M t : PTm k) : Γ ⊢[PRAAx] le (clipped M t) (dyadic t) := by
   refine (le_total M (dyadic t)).orE ?_ ?_
   · exact le_congr (clipped_terminal M t Prf.hyp0).eqSymm (.eqRefl _) Prf.hyp0
   · exact le_congr (clipped_clock M t Prf.hyp0).eqSymm (.eqRefl _) (le_refl _)
@@ -55,6 +55,18 @@ theorem dyadic_succ (t : PTm k) : Γ ⊢[PRAAx] dyadic (succ t) ≐ dyadic t+num
   exact (congrAp2 powF e (.eqRefl _)).eqTrans ((pw_add two (two*t) two).eqTrans
     ((congrMul (.eqRefl _) power).eqTrans
       (show Γ ⊢[PRAAx] dyadic t*num 4 ≐ dyadic t+num 3*dyadic t by ipra_ring)))
+
+theorem clipped_lower (M t L : PTm k) (hLM : Γ ⊢[PRAAx] le L M)
+    (hLd : Γ ⊢[PRAAx] le L (dyadic t)) : Γ ⊢[PRAAx] le L (clipped M t) := by
+  refine (le_total M (dyadic t)).orE ?_ ?_
+  · exact le_congr (.eqRefl _) (clipped_terminal M t Prf.hyp0).eqSymm hLM.wk
+  · exact le_congr (.eqRefl _) (clipped_clock M t Prf.hyp0).eqSymm hLd.wk
+
+theorem clipped_step_room (M t : PTm k) (h : Γ ⊢[PRAAx] le (dyadic t) M) :
+    Γ ⊢[PRAAx] le (monus (clipped M (succ t)) (dyadic t)) (num 3*dyadic t) :=
+  le_of_add_le_add_right (le_congr (add_comm _ _) (add_comm _ _)
+    (le_congr (eq_add_of_le (clipped_lower M (succ t) (dyadic t) h (dyadic_monotone (le_succ_self t))))
+      (dyadic_succ t) (clipped_upper M (succ t))))
 
 private theorem pred_unit_succ (j : PTm k) : Γ ⊢[PRAAx] pred (unit (succ j)) ≐ two*pred (unit j)+one := by
   have e := Common.pos_of_one_le (unit_positive (Γ := Γ) j)
@@ -131,6 +143,19 @@ theorem geometric_path_bound (f : PTm 2) (x t steps C : PTm k)
     simpa only [subst_pathLaw,sh,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE steps
   exact .impE last (le_refl steps)
 
+/-- Collapsing the finite `pred (unit steps)` factor gives twice the first
+shell budget at the initial dyadic denominator. -/
+theorem geometric_path_bound_coarse (f : PTm 2) (x t steps C : PTm k)
+    (h : Γ ⊢[PRAAx] geometricPathRows f x t steps C) :
+    Γ ⊢[PRAAx] distanceBounded (inst2 f (t+steps) x) (inst2 f t x) (two*C) (unit t) := by
+  have pred_le : Γ ⊢[PRAAx] le (pred (unit steps)) (unit steps) :=
+    le_congr (.eqRefl _) (Common.pos_of_one_le (unit_positive steps)).eqSymm (le_succ_self _)
+  apply distance_radius_mono _ _ _ _ (two*C) (unit t) (unit_positive (t+steps)) (unit_positive t) _
+    (geometric_path_bound f x t steps C h)
+  exact le_congr (by ipra_ring)
+    ((by ipra_ring : Γ ⊢[PRAAx] two*C*unit t*unit steps ≐ (two*C)*(unit t*unit steps)).eqTrans
+      (congrMul (.eqRefl _) (pw_add two t steps).eqSymm))
+    (mul_le_mul_left (two*C*unit t) pred_le)
 
 private def atMultiple (q M x : PTm k) : PTm k := GaussianRationalFiniteSum.sum ComplexQuarticEvaluator.body (q*M) x
 
@@ -139,12 +164,6 @@ ipra_subst atMultiple [GaussianRationalFiniteSum.subst_sum]
 private theorem atMultiple_congr (q x : PTm k) {A B : PTm k} (h : Γ ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx]
     atMultiple q A x ≐ atMultiple q B x :=
   GaussianRationalFiniteSum.sum_index_congr _ (congrMul (.eqRefl _) h) (.eqRefl _)
-
-private theorem clipped_lower (M t L : PTm k) (hLM : Γ ⊢[PRAAx] le L M)
-    (hLd : Γ ⊢[PRAAx] le L (dyadic t)) : Γ ⊢[PRAAx] le L (clipped M t) := by
-  refine (le_total M (dyadic t)).orE ?_ ?_
-  · exact le_congr (.eqRefl _) (clipped_terminal M t Prf.hyp0).eqSymm hLM.wk
-  · exact le_congr (.eqRefl _) (clipped_clock M t Prf.hyp0).eqSymm hLd.wk
 
 private theorem clipped_step (M t K p m a b tpos tneg den R : PTm k)
     (hp : Γ ⊢[PRAAx] Primes.prime (qchP m)) (hb : Γ ⊢[PRAAx] le one b)
@@ -175,10 +194,7 @@ private theorem clipped_step (M t K p m a b tpos tneg den R : PTm k)
     have prev := atMultiple_congr q x (clipped_clock M t hM)
     have hB := clipped_lower M (succ t) J hM hAdvance.wk
     have eqB : Δ ⊢[PRAAx] B ≐ J+L := eq_add_of_le hB
-    have room : Δ ⊢[PRAAx] le (J+L) (J+num 3*J) :=
-      le_congr eqB (dyadic_succ t) (clipped_upper M (succ t))
-    have hLength : Δ ⊢[PRAAx] le L (num 3*J) :=
-      le_of_add_le_add_right (le_congr (add_comm _ _) (add_comm _ _) room)
+    have hLength : Δ ⊢[PRAAx] le L (num 3*J) := clipped_step_room M t hM
     have hLen : Δ ⊢[PRAAx] le (q*L) ((num 3*q)*unit (two*t)) :=
       le_congr (.eqRefl _) (by change Δ ⊢[PRAAx] q*(num 3*J) ≐ (num 3*q)*J; ipra_ring) (mul_le_mul_left q hLength)
     have hq : Δ ⊢[PRAAx] le one q := le_congr (.eqRefl _) (prime_eq_succ_pred hp.wk).eqSymm (Common.one_le_succ _)
@@ -190,60 +206,20 @@ private theorem clipped_step (M t K p m a b tpos tneg den R : PTm k)
     have next := GaussianRationalFiniteSum.sum_index_congr ComplexQuarticEvaluator.body cut (.eqRefl x)
     exact distance_congr next prev.eqSymm (.eqRefl _) (.eqRefl _) shell
 
-private def shellRows (M t s q C x : PTm k) : Fm PTm k := .all
-  (lt (var 0) (Syn.shift s) ⟶ distanceBounded
-    (atMultiple (Syn.shift q) (clipped (Syn.shift M) (Syn.shift t+succ (var 0))) (Syn.shift x))
-    (atMultiple (Syn.shift q) (clipped (Syn.shift M) (Syn.shift t+var 0)) (Syn.shift x))
-    (Syn.shift C) (unit (Syn.shift t+var 0)))
+private def clippedAtBody : PTm 2 :=
+  atMultiple (fstT (var 1)) (clipped (fstT (sndT (var 1))) (var 0)) (sndT (sndT (var 1)))
 
-private def geometricLaw (M t s q C x j : PTm k) : Fm PTm k := le j s ⟶ distanceBounded
-  (atMultiple q (clipped M (t+j)) x) (atMultiple q (dyadic t) x) (two*C*pred (unit j)) (unit (t+j))
-
-ipra_subst shellRows [Syn.subst_shift, Syn.shift_subst, GaussianCoefficientNameBounds.subst_unit]
-ipra_subst geometricLaw [GaussianCoefficientNameBounds.subst_unit]
-
-private theorem shell_at (M t s q C x j : PTm k) (h : Γ ⊢[PRAAx] shellRows M t s q C x)
-    (hj : Γ ⊢[PRAAx] lt j s) : Γ ⊢[PRAAx] distanceBounded
-      (atMultiple q (clipped M (t+succ j)) x) (atMultiple q (clipped M (t+j)) x) C (unit (t+j)) := by
-  have row : Γ ⊢[PRAAx] lt j s ⟶ distanceBounded (atMultiple q (clipped M (t+succ j)) x)
-      (atMultiple q (clipped M (t+j)) x) C (unit (t+j)) := by
-    simpa only [shellRows,Fm.subst_imp,subst_lt,GaussianRationalMetric.subst_distanceBounded,subst_atMultiple,
-      subst_clipped,GaussianCoefficientNameBounds.subst_unit,PTm.subst_add,ConciseIPRA.PTm.subst_succ,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE j
-  exact .impE row hj
-
-private theorem sum_shells (M t s q C x : PTm k) (hStart : Γ ⊢[PRAAx] le (dyadic t) M)
-    (h : Γ ⊢[PRAAx] shellRows M t s q C x) : Γ ⊢[PRAAx] distanceBounded
-      (atMultiple q (clipped M (t+s)) x) (atMultiple q (dyadic t) x) (two*C*pred (unit s)) (unit (t+s)) := by
-  let Δ := Γ.map Fm.shift
-  let sh (v : PTm k) := Syn.shift v
-  have rs : Δ ⊢[PRAAx] shellRows (sh M) (sh t) (sh s) (sh q) (sh C) (sh x) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_shellRows] using h.shift
-  have all : Γ ⊢[PRAAx] .all (geometricLaw (sh M) (sh t) (sh s) (sh q) (sh C) (sh x) (var 0)) := by
-    ipra_qfind (by simp [geometricLaw,distanceBounded,bounded,RationalArgmin.rationalLE,Fm.QF,le_QF]) [sh, subst_geometricLaw]
-    · unfold geometricLaw
-      refine .impI ?_
-      let v := atMultiple q (dyadic t) x
-      have trim : (le zero s :: Γ) ⊢[PRAAx] clipped M (t+zero) ≐ clipped M t := by
-        ipra_congr (clipped (var 0) (var 1) : PTm 2) with [.eqRefl _,add_zero _]
-      have ec := trim.eqTrans (clipped_clock M t hStart.wk)
-      have read := atMultiple_congr q x ec
-      have hU := unit_positive (Γ := le zero s :: Γ) (t+zero)
-      have hd := GaussianRationalPowerDifference.distance_refl_zero v (unit (t+zero)) hU
-      exact distance_congr read.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-        (distance_radius_mono _ _ _ _ (two*C*pred (unit zero)) (unit (t+zero)) hU hU
-          (le_congr (by ipra_ring) (.eqRefl _) (zero_le _)) hd)
-    · unfold geometricLaw at *
-      refine .impI ?_
-      let j : PTm (k+1) := var 0
-      let Δj := lt j (sh s) :: geometricLaw (sh M) (sh t) (sh s) (sh q) (sh C) (sh x) j :: Δ
-      have hj : Δj ⊢[PRAAx] lt j (sh s) := Prf.hyp0
-      have ih : Δj ⊢[PRAAx] geometricLaw (sh M) (sh t) (sh s) (sh q) (sh C) (sh x) j := Prf.hyp1
-      exact geometric_step _ _ _ (sh C) (sh t) j
-        (shell_at _ _ _ _ _ _ j rs.wk.wk hj) (.impE ih (le_trans (le_succ_self j) hj))
-  have inst : Γ ⊢[PRAAx] geometricLaw M t s q C x s := by
-    simpa only [subst_geometricLaw,sh,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE s
-  exact .impE inst (le_refl _)
+private theorem clipped_at_body (q M x t : PTm k) :
+    Γ ⊢[PRAAx] inst2 clippedAtBody t (pairT q (pairT M x)) ≐ atMultiple q (clipped M t) x := by
+  simp only [inst2, clippedAtBody, subst_atMultiple, subst_clipped, subst_fstT, subst_sndT,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have hM : Γ ⊢[PRAAx] fstT (sndT (pairT q (pairT M x))) ≐ M :=
+    (congrFst (snd_pair q (pairT M x))).eqTrans (fst_pair M x)
+  have hC : Γ ⊢[PRAAx] clipped (fstT (sndT (pairT q (pairT M x)))) t ≐ clipped M t := by
+    ipra_congr (clipped (var 0) (var 1) : PTm 2) with [hM, .eqRefl t]
+  exact GaussianRationalFiniteSum.sum_index_congr ComplexQuarticEvaluator.body
+    (congrMul (fst_pair q (pairT M x)) hC)
+    ((congrSnd (snd_pair q (pairT M x))).eqTrans (snd_pair M x))
 
 /-- A finite tail of the literal evaluator from `q·2^(2t)` to any aligned
 endpoint `qM` reached by shell `s` is at most twice the first shell budget.
@@ -260,7 +236,7 @@ theorem aligned_finite_tail (M t s K p m a b tpos tneg den R : PTm k)
   let q := qchP m
   let x := ComplexQuarticEvaluator.data K p m a b tpos tneg den
   let C := cost m R
-  have shells : Γ ⊢[PRAAx] shellRows M t s q C x := by
+  have shells : Γ ⊢[PRAAx] geometricPathRows clippedAtBody (pairT q (pairT M x)) t s C := by
     refine .allI (.impI ?_)
     let Δ := Γ.map Fm.shift
     let sh (v : PTm k) := Syn.shift v
@@ -280,30 +256,24 @@ theorem aligned_finite_tail (M t s K p m a b tpos tneg den R : PTm k)
     have precision := le_trans (mul_le_mul_left two (add_le_add_left (sh t) (le_of_lt hj))) hP'.wk
     have step := clipped_step (sh M) (sh t+j) (sh K) (sh p) (sh m) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (sh R)
       hp'.wk (Order.shift_one_le hb).wk hab'.wk (Order.shift_one_le hd).wk hR'.wk hr precision
+    let sx := ComplexQuarticEvaluator.data (sh K) (sh p) (sh m) (sh a) (sh b) (sh tpos) (sh tneg) (sh den)
     have nextIndex : Δj ⊢[PRAAx] clipped (sh M) (succ (sh t+j)) ≐ clipped (sh M) (sh t+succ j) := by
       ipra_congr (clipped (var 0) (var 1) : PTm 2) with [.eqRefl _,(add_succ (sh t) j).eqSymm]
-    have next := atMultiple_congr (qchP (sh m))
-      (ComplexQuarticEvaluator.data (sh K) (sh p) (sh m) (sh a) (sh b) (sh tpos) (sh tneg) (sh den)) nextIndex
-    have qShift : Syn.shift q = qchP (sh m) := qch_shift_P m
-    have xShift : Syn.shift x = ComplexQuarticEvaluator.data (sh K) (sh p) (sh m) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) :=
-      ComplexQuarticEvaluator.shift_data K p m a b tpos tneg den
+    have next := atMultiple_congr (qchP (sh m)) sx nextIndex
+    have yShift : Syn.shift (pairT q (pairT M x)) = pairT (qchP (sh m)) (pairT (sh M) sx) := by
+      rw [show Syn.shift (pairT q (pairT M x)) = pairT (Syn.shift q) (pairT (Syn.shift M) (Syn.shift x)) from by
+        simp only [Syn.shift, subst_pairT], qch_shift_P m, ComplexQuarticEvaluator.shift_data]
     have cShift : Syn.shift C = cost (sh m) (sh R) := by simp only [C,sh,Syn.shift,subst_cost]
     change Δj ⊢[PRAAx] distanceBounded
-      (atMultiple (Syn.shift q) (clipped (sh M) (sh t+succ j)) (Syn.shift x))
-      (atMultiple (Syn.shift q) (clipped (sh M) (sh t+j)) (Syn.shift x)) (Syn.shift C) (unit (sh t+j))
-    rw [qShift,xShift,cShift]
-    exact distance_congr next (.eqRefl _) (.eqRefl _) (.eqRefl _) step
-  have rigorous := sum_shells M t s q C x hStart shells
-  have last := atMultiple_congr q x (clipped_terminal M (t+s) hEnd)
-  have actual : Γ ⊢[PRAAx] distanceBounded (atMultiple q M x) (atMultiple q (dyadic t) x)
-      (two*C*pred (unit s)) (unit (t+s)) := distance_congr last (.eqRefl _) (.eqRefl _) (.eqRefl _) rigorous
-  have pred_le : Γ ⊢[PRAAx] le (pred (unit s)) (unit s) :=
-    le_congr (.eqRefl _) (Common.pos_of_one_le (unit_positive s)).eqSymm (le_succ_self _)
-  change Γ ⊢[PRAAx] distanceBounded (atMultiple q M x) (atMultiple q (dyadic t) x) (two*C) (unit t)
-  apply distance_radius_mono _ _ _ _ (two*C) (unit t) (unit_positive (t+s)) (unit_positive t) _ actual
-  have pay := mul_le_mul_left (two*C*unit t) pred_le
-  exact le_congr (by ipra_ring) ((by ipra_ring : Γ ⊢[PRAAx] two*C*unit t*unit s ≐ (two*C)*(unit t*unit s)).eqTrans
-    (congrMul (.eqRefl _) (pw_add two t s).eqSymm)) pay
+      (inst2 clippedAtBody (sh t+succ j) (Syn.shift (pairT q (pairT M x))))
+      (inst2 clippedAtBody (sh t+j) (Syn.shift (pairT q (pairT M x)))) (Syn.shift C) (unit (sh t+j))
+    rw [yShift, cShift]
+    exact distance_congr (next.eqTrans (clipped_at_body (qchP (sh m)) (sh M) sx (sh t+succ j)).eqSymm)
+      (clipped_at_body (qchP (sh m)) (sh M) sx (sh t+j)).eqSymm (.eqRefl _) (.eqRefl _) step
+  have first := (clipped_at_body q M x t).eqTrans (atMultiple_congr q x (clipped_clock M t hStart))
+  have last := (clipped_at_body q M x (t+s)).eqTrans (atMultiple_congr q x (clipped_terminal M (t+s) hEnd))
+  exact distance_congr last first (.eqRefl _) (.eqRefl _)
+    (geometric_path_bound_coarse clippedAtBody (pairT q (pairT M x)) t s C shells)
 
 /-- A primitive-recursive precision suffices for every aligned finite endpoint beyond the starting cutoff. -/
 theorem aligned_terminal_clock (M t K m a b tpos tneg den R : PTm k)
