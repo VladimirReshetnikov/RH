@@ -31,13 +31,9 @@ theorem rank_le_rank_of_null_inclusion (A B M R N : PTm n)
     (hA : Γ ⊢[PRAAx] shape A M N) (hB : Γ ⊢[PRAAx] shape B R N)
     (h : Γ ⊢[PRAAx] nullInclusion A B M R N) :
     Γ ⊢[PRAAx] le (rank A M N) (rank B R N) := by
-  refine rank_le_of_null_inclusion A (pivotRows B R N) M (rank B R N) N hA (.allI (.impI ?_))
-  simp only [Syn.shift, subst_pivotRows, subst_rank]
-  have hs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift B) (Syn.shift R) (Syn.shift N) := by
-    simpa only [Fm.shift, Syn.shift, subst_shape] using hB.shift
-  have reduced := (pivot_rows_null_iff (Syn.shift B) (Syn.shift R) (Syn.shift N) (var 0) hs.wk).iffMp
-    Prf.hyp0
-  exact .impE h.allOpen.wk reduced
+  refine rank_le_of_null_inclusion A (pivotRows B R N) M (rank B R N) N hA ?_
+  ipra_enter [hp] with [hB]
+  exact .impE h.allOpen.wk ((pivot_rows_null_iff _ _ _ (var 0) hB).iffMp hp)
 
 /-- Equal right kernels imply equal computed Gaussian ranks. -/
 theorem rank_eq_of_same_kernel (A B M R N : PTm n)

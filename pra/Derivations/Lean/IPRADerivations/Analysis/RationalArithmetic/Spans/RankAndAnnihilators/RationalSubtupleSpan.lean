@@ -90,9 +90,7 @@ theorem selected_increasing (T mask r s : PTm n) (hrs : Γ ⊢[PRAAx] lt r s)
 theorem source_member_at (A R N T mask i : PTm n) (h : Γ ⊢[PRAAx] sourceMembers A R N T mask)
     (hi : Γ ⊢[PRAAx] lt i (length T)) (hb : Γ ⊢[PRAAx] neg (bit mask i ≐ zero)) : Γ ⊢[PRAAx]
     hasCoefficients A R N (entry T i) := by
-  have rule : Γ ⊢[PRAAx] lt i (length T) ⟶ neg (bit mask i ≐ zero) ⟶ hasCoefficients A R N (entry T i) := by
-    simpa [sourceMembers] using h.allE i
-  exact .impE (.impE rule hi) hb
+  ipra_elim h at i with [hi, hb] using [sourceMembers]
 
 theorem selected_source_member (A R N T mask r : PTm n) (h : Γ ⊢[PRAAx] sourceMembers A R N T mask)
     (hr : Γ ⊢[PRAAx] lt r (size T mask)) : Γ ⊢[PRAAx] hasCoefficients A R N (entry T (selectedIndex T mask r)) :=
@@ -100,49 +98,30 @@ theorem selected_source_member (A R N T mask r : PTm n) (h : Γ ⊢[PRAAx] sourc
 
 theorem selected_dimension (T mask N r : PTm n) (h : Γ ⊢[PRAAx] dimensions T N)
     (hr : Γ ⊢[PRAAx] lt r (size T mask)) : Γ ⊢[PRAAx] length (entry (selected T mask) r) ≐ N := by
-  have rule : Γ ⊢[PRAAx] lt (selectedIndex T mask r) (length T) ⟶
-      length (entry T (selectedIndex T mask r)) ≐ N := by simpa [dimensions] using h.allE (selectedIndex T mask r)
-  exact (congrFst (selected_lookup T mask r hr)).eqTrans
-    (.impE rule (selected_index_bound T mask r hr))
+  refine (congrFst (selected_lookup T mask r hr)).eqTrans ?_
+  change Γ ⊢[PRAAx] length (entry T (selectedIndex T mask r)) ≐ N
+  ipra_elim h at (selectedIndex T mask r) with [selected_index_bound T mask r hr] using [dimensions]
 
 theorem selected_row_dot (T mask N a r : PTm n) (hr : Γ ⊢[PRAAx] lt r (size T mask)) : Γ ⊢[PRAAx]
     GaussianRationalRowElimination.rowDot (matrix (selected T mask) (size T mask) N) N a r ≐
       vectorDot N (coefficients (entry T (selectedIndex T mask r)) N) a := by
   refine GaussianRationalFiniteSum.sum_congr_bounded GaussianRationalRowElimination.dotBody
-    GaussianRationalRowElimination.dotBody N
-    (GaussianRationalRowElimination.dotData (matrix (selected T mask) (size T mask) N) a r)
-    (GaussianRationalRowElimination.dotData (GaussianRationalMonicReduction.singleton
-      (coefficients (entry T (selectedIndex T mask r)) N)) a zero) (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hrs : Δ ⊢[PRAAx] lt (Syn.shift r) (size (Syn.shift T) (Syn.shift mask)) := by simpa [Fm.shift,Syn.shift] using hr.shift.wk
-  have low := (GaussianRationalRowElimination.dot_body_at (Γ := Δ)
-    (matrix (selected (Syn.shift T) (Syn.shift mask)) (size (Syn.shift T) (Syn.shift mask)) (Syn.shift N)) (Syn.shift a) (Syn.shift r) (var 0)).eqTrans
-      (qmul_congr ((matrix_lookup _ _ _ _ _ hrs Prf.hyp0).eqTrans
-        (embed_congr (selected_cell _ _ _ _ hrs))) (.eqRefl _))
-  have high := (GaussianRationalRowSpan.vector_dot_term (Γ := Δ)
-    (coefficients (entry (Syn.shift T) (selectedIndex (Syn.shift T) (Syn.shift mask) (Syn.shift r))) (Syn.shift N)) (Syn.shift a) (var 0)).eqTrans
-      (qmul_congr (coefficient_lookup _ _ _ Prf.hyp0) (.eqRefl _))
-  simpa only [Δ,Syn.shift,GaussianRationalRowElimination.subst_dotData,RationalRowSpanGaussianEmbedding.subst_matrix,
-    subst_selected,subst_size,subst_selectedIndex,Foundations.MasterCertificate.subst_entry,
-    RationalPolynomialGaussianEmbedding.subst_coefficients,GaussianRationalMonicReduction.subst_singleton,
-    ConciseIPRA.PTm.subst_zero] using low.eqTrans high.eqSymm
+    GaussianRationalRowElimination.dotBody N _ _ ?_
+  ipra_enter [hj] with [hr]
+  exact ((GaussianRationalRowElimination.dot_body_at _ _ _ (var 0)).eqTrans
+    (qmul_congr ((matrix_lookup _ _ _ _ _ hr hj).eqTrans
+      (embed_congr (selected_cell _ _ _ _ hr))) (.eqRefl _))).eqTrans
+    ((GaussianRationalRowSpan.vector_dot_term _ _ (var 0)).eqTrans
+      (qmul_congr (coefficient_lookup _ _ _ hj) (.eqRefl _))).eqSymm
 
 theorem selected_null (A R N T mask a : PTm n) (hm : Γ ⊢[PRAAx] sourceMembers A R N T mask)
     (ha : Γ ⊢[PRAAx] RationalOriginalAnnihilator.nullRows A R N a) : Γ ⊢[PRAAx]
     GaussianRationalRowElimination.nullRows (matrix (selected T mask) (size T mask) N) (size T mask) N (coefficients a N) := by
-  have hms : Γ.map Fm.shift ⊢[PRAAx] sourceMembers (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift T) (Syn.shift mask) := by
-    simpa [Fm.shift,Syn.shift] using hm.shift
-  have has : Γ.map Fm.shift ⊢[PRAAx] RationalOriginalAnnihilator.nullRows (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift a) := by
-    simpa [Fm.shift,Syn.shift] using ha.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (size (Syn.shift T) (Syn.shift mask)) :: Γ.map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt (var 0) (size (Syn.shift T) (Syn.shift mask)) := Prf.hyp0
-  have member := selected_source_member _ _ _ _ _ _ (Γ := Δ) hms.wk hr
-  have zeroDot := GaussianSuperellipticSubspaceFromSpan.span_dot_zero _ _ _ _ _
-    (span_embedding _ _ _ _ member) (RationalAnnihilatorOnSpan.null_rows_embedding _ _ _ _ has.wk)
-  simpa only [Δ,Syn.shift,subst_selected,subst_size,RationalRowSpanGaussianEmbedding.subst_matrix,
-    RationalPolynomialGaussianEmbedding.subst_coefficients,GaussianRationalHorner.subst_qzero] using
-    (selected_row_dot _ _ _ _ _ hr).eqTrans zeroDot
+  ipra_enter [hr] with [hm, ha]
+  exact (selected_row_dot _ _ _ _ (var 0) hr).eqTrans
+    (GaussianSuperellipticSubspaceFromSpan.span_dot_zero _ _ _ _ _
+      (span_embedding _ _ _ _ (selected_source_member _ _ _ _ _ (var 0) hm hr))
+      (RationalAnnihilatorOnSpan.null_rows_embedding _ _ _ _ ha))
 
 theorem embedded_unit_nonzero (a N s : PTm n) (hs : Γ ⊢[PRAAx] lt s N)
     (hu : Γ ⊢[PRAAx] entry a s ≐ scalarOne) : Γ ⊢[PRAAx]
@@ -175,63 +154,40 @@ theorem column_reader_at (A j i : PTm n) : Γ ⊢[PRAAx]
 
 theorem unit_column (A R r j : PTm n) (hr : Γ ⊢[PRAAx] lt r R) : Γ ⊢[PRAAx]
     GaussianRationalRowSpan.combinationAt A R (GaussianRationalProperSpanWitness.unit R r) j ≐ recode (cell A r j) := by
-  have same : Γ ⊢[PRAAx] GaussianRationalRowSpan.combinationAt A R (GaussianRationalProperSpanWitness.unit R r) j ≐
-      GaussianRationalMatrixFiniteSums.deltaSum columnReader R r (pairT A j) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded GaussianRationalRowSpan.columnBody
-      (GaussianRationalMatrixFiniteSums.deltaBody columnReader) R
-      (GaussianRationalRowSpan.columnData A (GaussianRationalProperSpanWitness.unit R r) j) (pairT r (pairT A j))
-      (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-    have low := (GaussianRationalRowSpan.column_body_at (Γ := Δ) (Syn.shift A)
-      (GaussianRationalProperSpanWitness.unit (Syn.shift R) (Syn.shift r)) (Syn.shift j) (var 0)).eqTrans
-        (qmul_congr (GaussianRationalProperSpanWitness.unit_lookup _ _ _ Prf.hyp0) (.eqRefl _))
-    have high := (GaussianRationalMatrixFiniteSums.delta_body_at (Γ := Δ) columnReader (Syn.shift r) (var 0)
-      (pairT (Syn.shift A) (Syn.shift j))).eqTrans (qmul_congr (.eqRefl _) (column_reader_at _ _ _))
-    simpa only [Δ,Syn.shift,GaussianRationalRowSpan.subst_columnData,GaussianRationalProperSpanWitness.subst_unit,
-      subst_pairT] using low.eqTrans high.eqSymm
-  exact same.eqTrans ((GaussianRationalMatrixFiniteSums.sum_delta columnReader R r (pairT A j) hr).eqTrans
-    (recode_congr (column_reader_at A j r)))
+  refine (GaussianRationalFiniteSum.sum_congr_bounded GaussianRationalRowSpan.columnBody
+    (GaussianRationalMatrixFiniteSums.deltaBody columnReader) R _ (pairT r (pairT A j)) ?_).eqTrans
+    ((GaussianRationalMatrixFiniteSums.sum_delta columnReader R r (pairT A j) hr).eqTrans
+      (recode_congr (column_reader_at A j r)))
+  ipra_enter [hi]
+  exact ((GaussianRationalRowSpan.column_body_at _ _ _ (var 0)).eqTrans
+    (qmul_congr (GaussianRationalProperSpanWitness.unit_lookup _ _ _ hi) (.eqRefl _))).eqTrans
+    ((GaussianRationalMatrixFiniteSums.delta_body_at columnReader _ (var 0) _).eqTrans
+      (qmul_congr (.eqRefl _) (column_reader_at _ _ _))).eqSymm
 
 /-- Every original rational row is in its own actual row span, including raw entries. -/
 theorem row_belongs (A R N r : PTm n) (hr : Γ ⊢[PRAAx] lt r R) : Γ ⊢[PRAAx]
     hasCoefficients A R N (entry A r) := by
-  apply span_real_part
-  apply RationalRowSpanGaussianEmbedding.gaussian_span_intro _ _ _ (GaussianRationalProperSpanWitness.unit R r) _
-    (GaussianRationalProperSpanWitness.unit_length R r)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hrs : Δ ⊢[PRAAx] lt (Syn.shift r) (Syn.shift R) := by simpa [Fm.shift,Syn.shift] using hr.shift.wk
-  have hl := coefficient_lookup (Γ := Δ) (entry (Syn.shift A) (Syn.shift r)) (Syn.shift N) (var 0) Prf.hyp0
-  have hc := matrix_lookup (Γ := Δ) (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift r) (var 0) hrs Prf.hyp0
-  have hu := (unit_column (Γ := Δ) (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift R)
-    (Syn.shift r) (var 0) hrs).eqTrans ((recode_congr hc).eqTrans (recode_eq _ (RationalGaussianEmbedding.embed_canonical _)))
-  have hh := (GaussianRationalRowSpan.combination_lookup (Γ := Δ) (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N))
-    (Syn.shift R) (Syn.shift N) (GaussianRationalProperSpanWitness.unit (Syn.shift R) (Syn.shift r)) (var 0) Prf.hyp0).eqTrans hu
-  have value := GaussianRationalValueEquality.value_equal_of_code (hl.eqTrans hh.eqSymm)
-  simpa only [Δ,Syn.shift,RationalRowSpanGaussianEmbedding.subst_matrix,RationalPolynomialGaussianEmbedding.subst_coefficients,
-    Foundations.MasterCertificate.subst_entry,GaussianRationalProperSpanWitness.subst_unit,
-    GaussianRationalRowSpan.subst_rowCombination] using value
+  refine span_real_part _ _ _ _ (RationalRowSpanGaussianEmbedding.gaussian_span_intro _ _ _
+    (GaussianRationalProperSpanWitness.unit R r) _ (GaussianRationalProperSpanWitness.unit_length R r) ?_)
+  ipra_enter [hj] with [hr]
+  exact GaussianRationalValueEquality.value_equal_of_code
+    ((coefficient_lookup _ _ (var 0) hj).eqTrans
+      ((GaussianRationalRowSpan.combination_lookup _ _ _ _ (var 0) hj).eqTrans
+        ((unit_column _ _ _ (var 0) hr).eqTrans
+          ((recode_congr (matrix_lookup _ _ _ _ _ hr hj)).eqTrans
+            (recode_eq _ (RationalGaussianEmbedding.embed_canonical _))))).eqSymm)
 
 theorem selected_vector_belongs (T mask N r : PTm n) (hr : Γ ⊢[PRAAx] lt r (size T mask)) : Γ ⊢[PRAAx]
     hasCoefficients (selected T mask) (size T mask) N (entry T (selectedIndex T mask r)) := by
-  have original := row_belongs (selected T mask) (size T mask) N r hr
-  let φ := hasCoefficients (Syn.shift (selected T mask)) (Syn.shift (size T mask)) (Syn.shift N) (var 0)
-  have start : Γ ⊢[PRAAx] φ.subst (Syn.inst (entry (selected T mask) r)) := by
-    simpa only [φ,RationalRowSpanGaussianEmbedding.subst_hasCoefficients,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using original
-  simpa only [φ,RationalRowSpanGaussianEmbedding.subst_hasCoefficients,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    Prf.eqSubst1 φ (selected_lookup T mask r hr) start
+  ipra_eqSubst (hasCoefficients (Syn.shift (selected T mask)) (Syn.shift (size T mask)) (Syn.shift N) (var 0))
+    using (selected_lookup T mask r hr), (row_belongs (selected T mask) (size T mask) N r hr)
 
 theorem retained_vector_belongs (T mask N i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length T))
     (hb : Γ ⊢[PRAAx] neg (bit mask i ≐ zero)) : Γ ⊢[PRAAx]
     hasCoefficients (selected T mask) (size T mask) N (entry T i) := by
   have listed := retained_listed T mask i hi hb
-  have member := selected_vector_belongs T mask N _ (.andE₁ listed)
-  let φ := hasCoefficients (Syn.shift (selected T mask)) (Syn.shift (size T mask)) (Syn.shift N) (entry (Syn.shift T) (var 0))
-  have start : Γ ⊢[PRAAx] φ.subst (Syn.inst (selectedIndex T mask (Foundations.FilteredEnumeration.rank bitBody i mask))) := by
-    simpa only [φ,RationalRowSpanGaussianEmbedding.subst_hasCoefficients,Foundations.MasterCertificate.subst_entry,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using member
-  simpa only [φ,RationalRowSpanGaussianEmbedding.subst_hasCoefficients,Foundations.MasterCertificate.subst_entry,
-    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.eqSubst1 φ (.andE₂ listed) start
+  ipra_eqSubst (hasCoefficients (Syn.shift (selected T mask)) (Syn.shift (size T mask)) (Syn.shift N)
+    (entry (Syn.shift T) (var 0))) using listed.andE₂, (selected_vector_belongs T mask N _ listed.andE₁)
 
 def annihilator (A R N : PTm n) : PTm n := RationalOriginalAnnihilator.vector A R N
 def certificate (A R N T mask : PTm n) : Fm PTm n :=

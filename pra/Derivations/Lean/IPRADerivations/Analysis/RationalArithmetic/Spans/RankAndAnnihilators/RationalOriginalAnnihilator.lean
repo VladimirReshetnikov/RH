@@ -64,41 +64,21 @@ theorem row_dot_real_part (A R N w r : PTm n) (hr : Γ ⊢[PRAAx] lt r R) : Γ �
     fstT (GaussianRationalRowElimination.rowDot (matrix A R N) N w r) ≐ rowDot A N (realVector w N) r := by
   refine (RationalGaussianRealPart.real_sum GaussianRationalRowElimination.dotBody N (dotData (matrix A R N) w r)).eqTrans
     (RationalFiniteSum.sum_ext _ _ N _ _ ?_)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let R' := Syn.shift R
-  let N' := Syn.shift N
-  let w' := Syn.shift w
-  let r' := Syn.shift r
-  have hr' : Δ ⊢[PRAAx] lt r' R' := by simpa only [Δ,r',R',Fm.shift,subst_lt,Syn.shift] using hr.shift.wk
-  have hj : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-  let a := cell A' r' (var 0)
-  let z := entry w' (var 0)
-  have g := (GaussianRationalRowElimination.dot_body_at (Γ := Δ) (matrix A' R' N') w' r' (var 0)).eqTrans
-    ((GaussianRationalSyntheticDivision.qmul_congr (matrix_lookup _ _ _ _ _ hr' hj) (.eqRefl z)).eqTrans
-      (GaussianRationalPowerAlgebra.qmul_commutative (embed a) z))
-  have h := (congrFst g).eqTrans (RationalGaussianRealPart.real_product z a)
-  have k := (dot_body_at (Γ := Δ) A' (realVector w' N') r' (var 0)).eqTrans
-    (RationalAlgebra.multiply_congr (real_vector_lookup w' N' (var 0) hj) (.eqRefl a))
-  have val := rationalEq_congr (.eqRefl _) (h.eqTrans k.eqSymm) (.eqRefl _)
-  simpa only [Δ,A',R',N',w',r',Syn.shift,RationalFiniteSum.term,RationalGaussianRealPart.realBody,
-    inst2,subst_fstT,GaussianRationalRowElimination.subst_dotData,RationalRowSpanGaussianEmbedding.subst_matrix,
-    RationalRowSpanGaussianEmbedding.subst_realVector] using val
+  ipra_enter [hj] with [hr] using [RationalFiniteSum.term, RationalGaussianRealPart.realBody, inst2]
+  exact rationalEq_congr (.eqRefl _)
+    (((congrFst ((GaussianRationalRowElimination.dot_body_at _ _ _ (var 0)).eqTrans
+        ((GaussianRationalSyntheticDivision.qmul_congr (matrix_lookup _ _ _ _ _ hr hj) (.eqRefl _)).eqTrans
+          (GaussianRationalPowerAlgebra.qmul_commutative _ _)))).eqTrans
+        (RationalGaussianRealPart.real_product _ _)).eqTrans
+      ((dot_body_at _ _ _ (var 0)).eqTrans
+        (RationalAlgebra.multiply_congr (real_vector_lookup _ _ (var 0) hj) (.eqRefl _))).eqSymm)
+    (.eqRefl _)
 
 theorem projected_null_rows (A R N w : PTm n) (h : Γ ⊢[PRAAx]
     GaussianRationalRowElimination.nullRows (matrix A R N) R N w) : Γ ⊢[PRAAx] nullRows A R N (realVector w N) := by
-  have h' : Γ.map Fm.shift ⊢[PRAAx] GaussianRationalRowElimination.nullRows
-      (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift R) (Syn.shift N) (Syn.shift w) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt (var 0) (Syn.shift R) := Prf.hyp0
-  have g := GaussianRationalRowElimination.null_at (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift R)
-    (Syn.shift N) (Syn.shift w) (var 0) h'.wk hr
-  simpa only [Δ,Syn.shift,subst_rowDot,RationalRowSpanGaussianEmbedding.subst_realVector] using
-    (row_dot_real_part (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift w) (var 0) hr).eqSymm.eqTrans
-      ((congrFst g).eqTrans RationalGaussianRealPart.real_zero)
+  ipra_enter [hr] with [h]
+  exact (row_dot_real_part _ _ _ _ (var 0) hr).eqSymm.eqTrans
+    ((congrFst (GaussianRationalRowElimination.null_at _ _ _ _ (var 0) h hr)).eqTrans RationalGaussianRealPart.real_zero)
 
 theorem certificate_of_deficit (A R N : PTm n) (h : Γ ⊢[PRAAx] deficit A R N) : Γ ⊢[PRAAx]
     certificate A R N (vector A R N) (free A R N) := by

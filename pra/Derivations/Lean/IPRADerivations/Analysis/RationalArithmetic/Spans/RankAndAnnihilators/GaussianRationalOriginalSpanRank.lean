@@ -62,32 +62,22 @@ theorem original_member (A R N v : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
 
 theorem full_of_count (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) (hRank : Γ ⊢[PRAAx] rank A R N ≐ N) :
     Γ ⊢[PRAAx] fullSpan A R N := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using hA.shift
-  have hr : Γ.map Fm.shift ⊢[PRAAx] rank (Syn.shift A) (Syn.shift R) (Syn.shift N) ≐ Syn.shift N := by
-    simpa [Fm.shift,Syn.shift] using hRank.shift
-  exact .allI (.impI (original_member (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) hs.wk hr.wk Prf.hyp0))
+  ipra_enter [hv] with [hA, hRank]
+  exact original_member _ _ _ (var 0) hA hRank hv
 
 theorem full_at (A R N v : PTm n) (h : Γ ⊢[PRAAx] fullSpan A R N) (hv : Γ ⊢[PRAAx] length v ≐ N) :
     Γ ⊢[PRAAx] hasCoefficients A R N v := by
-  have rule : Γ ⊢[PRAAx] length v ≐ N ⟶ hasCoefficients A R N v := by simpa [fullSpan] using h.allE v
-  exact .impE rule hv
+  ipra_elim h at v with [hv] using [fullSpan]
 
 theorem free_witness_missing (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) (hRank : Γ ⊢[PRAAx] lt (rank A R N) N) :
     Γ ⊢[PRAAx] neg (hasCoefficients A R N (GaussianRationalProperSpanWitness.witness A R N)) := by
-  have hInput : Γ ⊢[PRAAx] GaussianRationalProperSpanWitness.input A R N := .andI hA hRank
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianRationalProperSpanWitness.input (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using hInput.shift
-  let v := GaussianRationalProperSpanWitness.witness A R N
+  have hIn : Γ ⊢[PRAAx] GaussianRationalProperSpanWitness.input A R N := .andI hA hRank
+  have hs : Γ.map Fm.shift ⊢[PRAAx]
+      GaussianRationalProperSpanWitness.input (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
+    simpa [Fm.shift, Syn.shift] using hIn.shift
   refine .impI (.exE Prf.hyp0 ?_)
-  let Δ := ((length (var 0) ≐ Syn.shift R) ⋏ membership (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0)
-    (Syn.shift v)) :: (hasCoefficients A R N v).shift :: Γ.map Fm.shift
-  have forbidden := GaussianRationalProperSpanWitness.coefficient_impossible (Γ := Δ)
-    (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) hs.wk.wk
-  have forbidden' : Δ ⊢[PRAAx] neg (membership (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) (Syn.shift v)) := by
-    simpa [v,Syn.shift] using forbidden
-  have contradiction : Δ ⊢[PRAAx] .bot := .impE forbidden' (.andE₂ (Prf.hyp0 : Δ ⊢[PRAAx] _))
-  simpa [Δ,v,Fm.shift] using contradiction
+  simp only [Syn.shift, GaussianRationalProperSpanWitness.subst_witness]
+  exact .impE (GaussianRationalProperSpanWitness.coefficient_impossible _ _ _ (var 0) hs.wk.wk) (.andE₂ Prf.hyp0)
 
 theorem proper_of_deficit (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) (hRank : Γ ⊢[PRAAx] lt (rank A R N) N) :
     Γ ⊢[PRAAx] properSpan A R N := by
@@ -98,13 +88,9 @@ theorem proper_of_deficit (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) (hRan
 theorem full_proper_absurd (A R N : PTm n) (hF : Γ ⊢[PRAAx] fullSpan A R N) (hP : Γ ⊢[PRAAx] properSpan A R N) :
     Γ ⊢[PRAAx] .bot := by
   have hs : Γ.map Fm.shift ⊢[PRAAx] fullSpan (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using hF.shift
+    simpa [Fm.shift, Syn.shift] using hF.shift
   refine .exE hP ?_
-  let Δ := ((length (var 0) ≐ Syn.shift N) ⋏ neg (hasCoefficients (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0))) ::
-    Γ.map Fm.shift
-  have w : Δ ⊢[PRAAx] (length (var 0) ≐ Syn.shift N) ⋏ neg (hasCoefficients (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0)) :=
-    Prf.hyp0
-  exact .impE (.andE₂ w) (full_at _ _ _ _ hs.wk (.andE₁ w))
+  exact .impE (.andE₂ Prf.hyp0) (full_at _ _ _ _ hs.wk (.andE₁ Prf.hyp0))
 
 theorem proper_implies_deficit (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) (h : Γ ⊢[PRAAx] properSpan A R N) :
     Γ ⊢[PRAAx] lt (rank A R N) N := by

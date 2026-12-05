@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Vectors.GaussianRationalAnnihilatorVector
 import IPRADerivations.Analysis.RationalArithmetic.Spans.GaussianRationalRowSpan
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # An actual vector outside the original row span
@@ -65,19 +66,15 @@ theorem unit_selected (N s : PTm n) (hs : Γ ⊢[PRAAx] lt s N) : Γ ⊢[PRAAx] 
 /-- The true dot fold selects the canonical recode of an arbitrary raw entry. -/
 theorem unit_dot (N s v : PTm n) (hs : Γ ⊢[PRAAx] lt s N) : Γ ⊢[PRAAx]
     vectorDot N (unit N s) v ≐ recode (entry v s) := by
-  have same : Γ ⊢[PRAAx] vectorDot N (unit N s) v ≐ GaussianRationalMatrixFiniteSums.deltaSum entryBody N s v := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded GaussianRationalRowElimination.dotBody
-      (GaussianRationalMatrixFiniteSums.deltaBody entryBody) N
-      (GaussianRationalRowElimination.dotData (GaussianRationalMonicReduction.singleton (unit N s)) v zero) (pairT s v)
-      (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have low := (GaussianRationalRowSpan.vector_dot_term (Γ := Δ) (unit (Syn.shift N) (Syn.shift s)) (Syn.shift v) (var 0)).eqTrans
-      (qmul_congr (unit_lookup (Syn.shift N) (Syn.shift s) (var 0) Prf.hyp0) (.eqRefl _))
-    have high := GaussianRationalMatrixFiniteSums.delta_body_at (Γ := Δ) entryBody (Syn.shift s) (var 0) (Syn.shift v)
-    simp only [entry_body_at] at high
-    simpa only [Δ,Syn.shift,GaussianRationalRowElimination.subst_dotData,
-      GaussianRationalMonicReduction.subst_singleton,subst_unit,subst_pairT,ConciseIPRA.PTm.subst_zero] using low.eqTrans high.eqSymm
-  exact same.eqTrans (by simpa only [entry_body_at] using GaussianRationalMatrixFiniteSums.sum_delta entryBody N s v hs)
+  refine (GaussianRationalFiniteSum.sum_congr_bounded GaussianRationalRowElimination.dotBody
+    (GaussianRationalMatrixFiniteSums.deltaBody entryBody) N _ (pairT s v) ?_).eqTrans
+    (by simpa only [GaussianRationalMatrixFiniteSums.deltaSum, entry_body_at] using
+      GaussianRationalMatrixFiniteSums.sum_delta (Γ := Γ) entryBody N s v hs)
+  ipra_enter [hj]
+  refine ((GaussianRationalRowSpan.vector_dot_term _ _ (var 0)).eqTrans
+    (qmul_congr (unit_lookup _ _ _ hj) (.eqRefl _))).eqTrans ?_
+  rw [← entry_body_at]
+  exact (GaussianRationalMatrixFiniteSums.delta_body_at entryBody _ (var 0) _).eqSymm
 
 theorem witness_length (A R N : PTm n) : Γ ⊢[PRAAx] length (witness A R N) ≐ N := unit_length _ _
 theorem selected_annihilator (A R N : PTm n) (h : Γ ⊢[PRAAx] input A R N) : Γ ⊢[PRAAx]
@@ -97,10 +94,8 @@ theorem coefficient_impossible (A R N C : PTm n) (h : Γ ⊢[PRAAx] input A R N)
     (GaussianRationalRowSpan.membership_zero A R N C (witness A R N) (annihilator A R N) Prf.hyp0 null.wk)
 theorem witness_outside (A R N : PTm n) (h : Γ ⊢[PRAAx] input A R N) : Γ ⊢[PRAAx]
     outside A R N (witness A R N) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI ?_
-  simpa only [Syn.shift,subst_witness] using coefficient_impossible (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) hs
+  ipra_enter with [h]
+  exact coefficient_impossible _ _ _ (var 0) h
 theorem witness_certificate (A R N : PTm n) (h : Γ ⊢[PRAAx] input A R N) : Γ ⊢[PRAAx]
     certificate A R N (witness A R N) := .andI (witness_length _ _ _) (witness_outside A R N h)
 
@@ -114,12 +109,7 @@ theorem program_at (A R N : PTm n) : Γ ⊢[PRAAx] run A R N ≐ witness A R N :
   simpa [run,witnessF] using toPR_eq (Γ := Γ) (witness (var 0) (var 1) (var 2) : PTm 3) ![A,R,N]
 theorem certificate_congr {A R N v w : PTm n} (e : Γ ⊢[PRAAx] v ≐ w)
     (h : Γ ⊢[PRAAx] certificate A R N v) : Γ ⊢[PRAAx] certificate A R N w := by
-  simpa only [subst_certificate,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.cons_val_three,Matrix.head_cons,Matrix.tail_cons] using
-    Prf.eqSubst (certificate (var 0) (var 1) (var 2) (var 3) : Fm PTm 4) ![A,R,N,v] ![A,R,N,w]
-      (fun i => by fin_cases i; exact .eqRefl _; exact .eqRefl _; exact .eqRefl _; exact e)
-      (by simpa only [subst_certificate,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-        Matrix.cons_val_three,Matrix.head_cons,Matrix.tail_cons] using h)
+  ipra_eqSubst (certificate (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0)) using e, h
 theorem returned_certificate (A R N : PTm n) (h : Γ ⊢[PRAAx] input A R N) : Γ ⊢[PRAAx]
     certificate A R N (run A R N) := certificate_congr (program_at A R N).eqSymm (witness_certificate A R N h)
 theorem proper_span (A R N : PTm n) (h : Γ ⊢[PRAAx] input A R N) : Γ ⊢[PRAAx] properSpan A R N := by

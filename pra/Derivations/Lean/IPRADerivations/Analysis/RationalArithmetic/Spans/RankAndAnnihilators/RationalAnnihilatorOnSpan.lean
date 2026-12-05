@@ -36,42 +36,24 @@ theorem row_dot_embedding (A R N a r : PTm n) (hr : Γ ⊢[PRAAx] lt r R) : Γ �
     embed (rowDot A N a r) ≐ GaussianRationalRowElimination.rowDot (matrix A R N) N (coefficients a N) r := by
   refine (RationalGaussianRealPart.embed_sum dotBody N (dotData A a r)).eqTrans
     (GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ ?_)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let R' := Syn.shift R
-  let N' := Syn.shift N
-  let a' := Syn.shift a
-  let r' := Syn.shift r
-  have hRow : Δ ⊢[PRAAx] lt r' R' := by simpa only [Δ,r',R',Fm.shift,subst_lt,Syn.shift] using hr.shift.wk
-  have hCol : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-  have left := (RationalPolynomialGaussianEmbedding.embed_congr (dot_body_at (Γ := Δ) A' a' r' (var 0))).eqTrans
-    (RationalGaussianEmbedding.embed_multiply _ _)
-  have right := (GaussianRationalRowElimination.dot_body_at (Γ := Δ) (matrix A' R' N') (coefficients a' N') r' (var 0)).eqTrans
-    (GaussianRationalSyntheticDivision.qmul_congr (matrix_lookup _ _ _ _ _ hRow hCol) (coefficient_lookup _ _ _ hCol))
-  simpa only [Δ,A',R',N',a',r',Syn.shift,subst_dotData,RationalRowSpanGaussianEmbedding.subst_matrix,
-    RationalPolynomialGaussianEmbedding.subst_coefficients,RationalGaussianRealPart.embedBody,inst2,RationalGaussianEmbedding.subst_embed] using
-    left.eqTrans ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans right.eqSymm)
+  ipra_enter [hCol] with [hr] using [RationalGaussianRealPart.embedBody, inst2]
+  exact ((RationalPolynomialGaussianEmbedding.embed_congr (dot_body_at _ _ _ (var 0))).eqTrans
+    (RationalGaussianEmbedding.embed_multiply _ _)).eqTrans
+    ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+      ((GaussianRationalRowElimination.dot_body_at _ _ _ (var 0)).eqTrans
+        (GaussianRationalSyntheticDivision.qmul_congr (matrix_lookup _ _ _ _ _ hr hCol)
+          (coefficient_lookup _ _ _ hCol))).eqSymm)
 
 theorem null_at (A R N a r : PTm n) (h : Γ ⊢[PRAAx] nullRows A R N a) (hr : Γ ⊢[PRAAx] lt r R) :
     Γ ⊢[PRAAx] rowDot A N a r ≐ scalarZero := by
-  have rule : Γ ⊢[PRAAx] lt r R ⟶ rowDot A N a r ≐ scalarZero := by
-    simpa [nullRows] using h.allE r
-  exact .impE rule hr
+  ipra_elim h at r with [hr] using [nullRows]
 
 theorem null_rows_embedding (A R N a : PTm n) (h : Γ ⊢[PRAAx] nullRows A R N a) : Γ ⊢[PRAAx]
     GaussianRationalRowElimination.nullRows (matrix A R N) R N (coefficients a N) := by
-  have h' : Γ.map Fm.shift ⊢[PRAAx] nullRows (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift a) := by
-    simpa only [Fm.shift,Syn.shift,subst_nullRows] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt (var 0) (Syn.shift R) := Prf.hyp0
-  have eq := null_at (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift a) (var 0) h'.wk hr
-  simpa only [Δ,Syn.shift,RationalRowSpanGaussianEmbedding.subst_matrix,
-    RationalPolynomialGaussianEmbedding.subst_coefficients,GaussianRationalRowElimination.subst_rowDot,
-    GaussianRationalHorner.subst_qzero] using
-    (row_dot_embedding (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift a) (var 0) hr).eqSymm.eqTrans
-      ((RationalPolynomialGaussianEmbedding.embed_congr eq).eqTrans RationalGaussianEmbedding.embed_zero)
+  ipra_enter [hr] with [h]
+  exact (row_dot_embedding _ _ _ _ (var 0) hr).eqSymm.eqTrans
+    ((RationalPolynomialGaussianEmbedding.embed_congr (null_at _ _ _ _ (var 0) h hr)).eqTrans
+      RationalGaussianEmbedding.embed_zero)
 
 theorem polynomial_zero (A R a m e L x y : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hNull : Γ ⊢[PRAAx] nullRows A R (count m e L) a)
@@ -92,18 +74,9 @@ theorem polynomial_zeros (A R a m e L P : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hNull : Γ ⊢[PRAAx] nullRows A R (count m e L) a)
     (hSpan : Γ ⊢[PRAAx] RationalSuperellipticSubspace.pointMembership m e L P A R) :
     Γ ⊢[PRAAx] functionZeros (polynomial a m e L) m P := by
-  have hm' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by
-    simpa [Fm.shift,Syn.shift] using hm.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] nullRows (Syn.shift A) (Syn.shift R) (count (Syn.shift m) (Syn.shift e) (Syn.shift L)) (Syn.shift a) := by
-    simpa [Fm.shift,Syn.shift] using hNull.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] RationalSuperellipticSubspace.pointMembership
-      (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift P) (Syn.shift A) (Syn.shift R) := by
-    simpa [Fm.shift,Syn.shift] using hSpan.shift
-  refine .allI (.impI ?_)
-  have here := RationalSuperellipticSubspace.membership_at (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift P)
-    (Syn.shift A) (Syn.shift R) (var 0) hs.wk Prf.hyp0
-  simpa [Syn.shift] using polynomial_zero (Syn.shift A) (Syn.shift R) (Syn.shift a) (Syn.shift m) (Syn.shift e)
-    (Syn.shift L) (abscissa (Syn.shift P) (var 0)) (ordinate (Syn.shift P) (var 0)) hm'.wk hn.wk here
+  ipra_enter [hi] with [hm, hNull, hSpan]
+  exact polynomial_zero _ _ _ _ _ _ _ _ hm hNull
+    (RationalSuperellipticSubspace.membership_at _ _ _ _ _ _ (var 0) hSpan hi)
 
 theorem computed_polynomial_zeros (A R m e L P : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hDeficit : Γ ⊢[PRAAx] RationalOriginalAnnihilator.deficit A R (count m e L))

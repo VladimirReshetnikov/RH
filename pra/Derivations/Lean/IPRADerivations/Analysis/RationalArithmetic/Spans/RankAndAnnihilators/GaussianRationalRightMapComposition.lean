@@ -45,14 +45,10 @@ theorem column_vector_at (A K i j : PTm n) (hi : Γ ⊢[PRAAx] lt i K) :
 theorem dot_column (A B K i j : PTm n) :
     Γ ⊢[PRAAx] rowDot A K (columnVector B K j) i ≐ scalarDot A B K i j := by
   unfold rowDot scalarDot
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
-  have col := column_vector_at (Γ := Δ) (Syn.shift B) (Syn.shift K) (var 0) (Syn.shift j) Prf.hyp0
-  have lhs := dot_body_at (Γ := Δ) (Syn.shift A) (columnVector (Syn.shift B) (Syn.shift K) (Syn.shift j))
-    (Syn.shift i) (var 0)
-  have rhs := scalar_body_at (Γ := Δ) (Syn.shift A) (Syn.shift B) (Syn.shift i) (Syn.shift j) (var 0)
-  simpa only [Δ, Syn.shift, subst_dotData, subst_scalarData, subst_columnVector] using
-    lhs.eqTrans ((qmul_congr (.eqRefl _) col).eqTrans rhs.eqSymm)
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hk]
+  exact (dot_body_at _ _ _ (var 0)).eqTrans
+    ((qmul_congr (.eqRefl _) (column_vector_at _ _ (var 0) _ hk)).eqTrans (scalar_body_at _ _ _ _ _).eqSymm)
 
 private theorem pullback_column_at (B C N K L t j : PTm n) (ht : Γ ⊢[PRAAx] lt t N)
     (hj : Γ ⊢[PRAAx] lt j L) :
@@ -64,22 +60,10 @@ private theorem dot_pullback_column (A B C N K L i j : PTm n) (hj : Γ ⊢[PRAAx
     Γ ⊢[PRAAx] rowDot A N (pullback B N K (columnVector C K j)) i ≐
       scalarDot A (rightMap B C N K L) N i j := by
   unfold rowDot scalarDot
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let C' := Syn.shift C
-  let N' := Syn.shift N
-  let K' := Syn.shift K
-  let L' := Syn.shift L
-  let i' := Syn.shift i
-  let j' := Syn.shift j
-  have col := pullback_column_at (Γ := Δ) B' C' N' K' L' (var 0) j' Prf.hyp0 (Order.shift_lt hj).wk
-  have lhs := dot_body_at (Γ := Δ) A' (pullback B' N' K' (columnVector C' K' j')) i' (var 0)
-  have rhs := scalar_body_at (Γ := Δ) A' (rightMap B' C' N' K' L') i' j' (var 0)
-  simpa only [Δ, A', B', C', N', K', L', i', j', Syn.shift, subst_dotData, subst_pullback,
-    subst_columnVector, subst_rightMap, subst_scalarData] using
-    lhs.eqTrans ((qmul_congr (.eqRefl _) col).eqTrans rhs.eqSymm)
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [ht] with [hj]
+  exact (dot_body_at _ _ _ (var 0)).eqTrans
+    ((qmul_congr (.eqRefl _) (pullback_column_at _ _ _ _ _ (var 0) _ ht hj)).eqTrans (scalar_body_at _ _ _ _ _).eqSymm)
 
 /-- Associating the actual rectangular composition in either order gives the same cell code. -/
 theorem right_map_assoc_at (A B C M N K L i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
@@ -107,28 +91,16 @@ theorem left_inverse_map_at (F Q X b N L i j : PTm n)
 private theorem zero_pullback_dot (A B N K l i : PTm n) (h : Γ ⊢[PRAAx] nullRows B N K l) :
     Γ ⊢[PRAAx] rowDot A N (pullback B N K l) i ≐ qzero := by
   unfold rowDot
-  refine (GaussianRationalFiniteSum.sum_congr_bounded _ (qzero : PTm 2) N _ l
-    (.allI (.impI ?_))).eqTrans (zero_body_sum _ _)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] nullRows (Syn.shift B) (Syn.shift N) (Syn.shift K) (Syn.shift l) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_nullRows] using h.shift.wk
-  have z := (pullback_at (Γ := Δ) (Syn.shift B) (Syn.shift N) (Syn.shift K) (Syn.shift l) (var 0) Prf.hyp0).eqTrans
-    (null_at _ _ _ _ _ hs Prf.hyp0)
-  have lhs := dot_body_at (Γ := Δ) (Syn.shift A)
-    (pullback (Syn.shift B) (Syn.shift N) (Syn.shift K) (Syn.shift l)) (Syn.shift i) (var 0)
-  simpa only [Δ, Syn.shift, subst_dotData, subst_pullback, inst2, subst_qzero] using
-    lhs.eqTrans ((qmul_congr (.eqRefl _) z).eqTrans (qmul_zero_right _))
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ (qzero : PTm 2) N _ l ?_).eqTrans (zero_body_sum _ _)
+  ipra_enter [ht] with [h] using [inst2]
+  exact (dot_body_at _ _ _ (var 0)).eqTrans
+    ((qmul_congr (.eqRefl _) ((pullback_at _ _ _ _ (var 0) ht).eqTrans (null_at _ _ _ _ _ h ht))).eqTrans
+      (qmul_zero_right _))
 
 /-- Left multiplication preserves every right null vector of the original table. -/
 theorem left_map_preserves_null (A B M N K l : PTm n) (h : Γ ⊢[PRAAx] nullRows B N K l) :
     Γ ⊢[PRAAx] nullRows (rightMap A B M N K) M K l := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] nullRows (Syn.shift B) (Syn.shift N) (Syn.shift K) (Syn.shift l) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_nullRows] using h.shift.wk
-  have e := (right_map_dot (Γ := Δ) (Syn.shift A) (Syn.shift B) (Syn.shift M) (Syn.shift N)
-    (Syn.shift K) (Syn.shift l) (var 0) Prf.hyp0).eqTrans
-      (zero_pullback_dot _ _ _ _ _ _ hs)
-  simpa only [Δ, Syn.shift, subst_rightMap] using e
+  ipra_enter [hi] with [h]
+  exact (right_map_dot _ _ _ _ _ _ (var 0) hi).eqTrans (zero_pullback_dot _ _ _ _ _ _ h)
 
 end LeanProofs.IPRA.Analysis.GaussianRationalRightMapComposition

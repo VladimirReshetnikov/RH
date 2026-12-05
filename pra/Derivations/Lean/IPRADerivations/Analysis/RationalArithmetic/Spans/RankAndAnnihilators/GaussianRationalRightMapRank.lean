@@ -63,20 +63,19 @@ theorem right_map_row_at (A T M N K i : PTm n) (hi : Γ ⊢[PRAAx] lt i M) :
 /-- Each entry agrees with the existing scalar matrix-product program. -/
 theorem right_map_cell (A T M N K i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j K) :
     Γ ⊢[PRAAx] cell (rightMap A T M N K) i j ≐ scalarDot A T N i j := by
-  have read := (LeanProofs.IPRA.Foundations.SequenceComposition.entry_congr
-    (right_map_row_at A T M N K i hi) (.eqRefl j)).eqTrans (combination_lookup T N K (entry A i) j hj)
-  refine read.eqTrans ?_
+  refine ((LeanProofs.IPRA.Foundations.SequenceComposition.entry_congr
+    (right_map_row_at A T M N K i hi) (.eqRefl j)).eqTrans (combination_lookup T N K (entry A i) j hj)).eqTrans ?_
   unfold combinationAt scalarDot
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  simp only [Syn.shift, subst_columnData, subst_scalarData, subst_entry]
-  exact (column_body_at _ _ _ _).eqTrans (scalar_body_at _ _ _ _ _).eqSymm
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [_hk]
+  exact (column_body_at _ _ _ (var 0)).eqTrans (scalar_body_at _ _ _ _ _).eqSymm
 
 /-- The output has the declared rectangular shape. -/
 theorem right_map_shape (A T M N K : PTm n) :
     Γ ⊢[PRAAx] shape (rightMap A T M N K) M K := by
-  refine .andI (sequence_length _ _ _) (.allI (.impI ?_))
-  simp only [Syn.shift, subst_rightMap]
-  exact (congrFst (right_map_row_at _ _ _ _ _ _ Prf.hyp0)).eqTrans (combination_length _ _ _ _)
+  refine .andI (sequence_length _ _ _) ?_
+  ipra_enter [hi]
+  exact (congrFst (right_map_row_at _ _ _ _ _ (var 0) hi)).eqTrans (combination_length _ _ _ _)
 
 private def pullbackData (T K l : PTm n) : PTm n := pairT T (pairT K l)
 
@@ -103,12 +102,10 @@ theorem pullback_at (T N K l i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
 private theorem weighted_dot_at_pullback (A T N K l i : PTm n) :
     Γ ⊢[PRAAx] weightedDot T N K (entry A i) l ≐ rowDot A N (pullback T N K l) i := by
   unfold weightedDot rowDot
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  simp only [Syn.shift, subst_weightedData, subst_entry, subst_dotData, subst_pullback]
-  have read := pullback_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-    (Syn.shift T) (Syn.shift N) (Syn.shift K) (Syn.shift l) (var 0) Prf.hyp0
-  exact (weighted_body_at _ _ _ _ _).eqTrans
-    ((qmul_congr (.eqRefl _) read.eqSymm).eqTrans (dot_body_at _ _ _ _).eqSymm)
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hj]
+  exact (weighted_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (.eqRefl _) (pullback_at _ _ _ _ (var 0) hj).eqSymm).eqTrans (dot_body_at _ _ _ _).eqSymm)
 
 /-- Pairing with a mapped row equals pairing with the original row after pulling back the column vector. -/
 theorem right_map_dot (A T M N K l i : PTm n) (hi : Γ ⊢[PRAAx] lt i M) :
@@ -123,43 +120,21 @@ theorem right_map_dot (A T M N K l i : PTm n) (hi : Γ ⊢[PRAAx] lt i M) :
 /-- The mapped right kernel is the inverse image of the original right kernel. -/
 theorem right_map_null_iff (A T M N K l : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (nullRows (rightMap A T M N K) M K l) (nullRows A M N (pullback T N K l)) := by
-  refine .andI (.impI (.allI (.impI ?_))) (.impI (.allI (.impI ?_)))
-  · have h : (nullRows (rightMap A T M N K) M K l) :: Γ ⊢[PRAAx]
-        nullRows (rightMap A T M N K) M K l := Prf.hyp0
-    have vanish := Prf.impE h.allOpen.wk Prf.hyp0
-    simp only [Syn.shift, subst_rightMap] at vanish
-    simpa only [Syn.shift, subst_rightMap, subst_pullback] using
-      (right_map_dot (Syn.shift A) (Syn.shift T) (Syn.shift M) (Syn.shift N) (Syn.shift K)
-        (Syn.shift l) (var 0) Prf.hyp0).eqSymm.eqTrans vanish
-  · have h : (nullRows A M N (pullback T N K l)) :: Γ ⊢[PRAAx]
-        nullRows A M N (pullback T N K l) := Prf.hyp0
-    have vanish := Prf.impE h.allOpen.wk Prf.hyp0
-    simp only [Syn.shift, subst_pullback] at vanish
-    simpa only [Syn.shift, subst_rightMap, subst_pullback] using
-      (right_map_dot (Syn.shift A) (Syn.shift T) (Syn.shift M) (Syn.shift N) (Syn.shift K)
-        (Syn.shift l) (var 0) Prf.hyp0).eqTrans vanish
+  refine .andI ?_ ?_
+  · ipra_enter [h, hi]
+    exact (right_map_dot _ _ _ _ _ _ (var 0) hi).eqSymm.eqTrans (GaussianRationalRowElimination.null_at _ _ _ _ (var 0) h hi)
+  · ipra_enter [h, hi]
+    exact (right_map_dot _ _ _ _ _ _ (var 0) hi).eqTrans (GaussianRationalRowElimination.null_at _ _ _ _ (var 0) h hi)
 
 /-- An arbitrary rectangular right coordinate map cannot increase the computed rank. -/
 theorem rank_right_map_le (A T M N K : PTm n) (hA : Γ ⊢[PRAAx] shape A M N) :
     Γ ⊢[PRAAx] le (rank (rightMap A T M N K) M K) (rank A M N) := by
   let basis := rightMap (pivotRows A M N) T (rank A M N) N K
   refine rank_le_of_null_inclusion (rightMap A T M N K) basis M (rank A M N) K
-    (right_map_shape A T M N K) (.allI (.impI ?_))
-  simp only [basis, Syn.shift, subst_rightMap, subst_pivotRows, subst_rank]
-  let A' := Syn.shift A
-  let T' := Syn.shift T
-  let M' := Syn.shift M
-  let N' := Syn.shift N
-  let K' := Syn.shift K
-  let l : PTm (n + 1) := var 0
-  let R' := rank A' M' N'
-  let B' := pivotRows A' M' N'
-  let Δ := nullRows (rightMap B' T' R' N' K') R' K' l :: Γ.map Fm.shift
-  have shape' : Γ.map Fm.shift ⊢[PRAAx] shape A' M' N' := by
-    simpa only [Fm.shift, Syn.shift, subst_shape, A', M', N'] using hA.shift
-  have z := (right_map_null_iff (Γ := Δ) B' T' R' N' K' l).iffMp Prf.hyp0
-  have a := (pivot_rows_null_iff A' M' N' (pullback T' N' K' l) shape'.wk).iffMp z
-  exact (right_map_null_iff A' T' M' N' K' l).iffMpr a
+    (right_map_shape A T M N K) ?_
+  ipra_enter [hNull] with [hA] using [basis]
+  exact (right_map_null_iff _ _ _ _ _ (var 0)).iffMpr
+    ((pivot_rows_null_iff _ _ _ _ hA).iffMp ((right_map_null_iff _ _ _ _ _ (var 0)).iffMp hNull))
 
 theorem actual_right_map_rank_bound_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     (shape (var 0) (var 2) (var 3) ⟶
