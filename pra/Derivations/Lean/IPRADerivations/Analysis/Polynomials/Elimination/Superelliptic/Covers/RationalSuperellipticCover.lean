@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Membership.RationalOriginalSpanMembership
 import IPRADerivations.Analysis.Polynomials.Elimination.Superelliptic.Subspaces.RationalSuperellipticSubspace
 import IPRADerivations.Foundations.FiniteCoverAssignment
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # First-cover counting for original rational superelliptic points
@@ -86,9 +87,7 @@ theorem test_body_at (m e L D g v : PTm n) : Γ ⊢[PRAAx]
 
 theorem family_at (m e L D g : PTm n) (h : Γ ⊢[PRAAx] family m e L D) (hg : Γ ⊢[PRAAx] lt g (length D)) :
     Γ ⊢[PRAAx] properSpan (entry D g) (length (entry D g)) (count m e L) := by
-  have rule : Γ ⊢[PRAAx] lt g (length D) ⟶ properSpan (entry D g) (length (entry D g)) (count m e L) := by
-    simpa [family] using h.allE g
-  exact .impE rule hg
+  ipra_elim h at g with [hg] using [family]
 
 theorem candidate_complete (m e L D g v : PTm n)
     (h : Γ ⊢[PRAAx] hasCoefficients (entry D g) (length (entry D g)) (count m e L) (vector m e L (fstT v) (sndT v))) :
@@ -104,36 +103,21 @@ theorem candidate_sound (m e L D g v : PTm n) (h : Γ ⊢[PRAAx] neg (inst3 test
 theorem coveredAt_reflected (m e L D v : PTm n) (h : Γ ⊢[PRAAx] coveredAt m e L D v) :
     Γ ⊢[PRAAx] hasCover testBody (length D) v (data m e L D) := by
   refine .exE h ?_
-  let Δ := (lt (var 0) (length (Syn.shift D)) ⋏
-    hasCoefficients (entry (Syn.shift D) (var 0)) (length (entry (Syn.shift D) (var 0)))
-      (count (Syn.shift m) (Syn.shift e) (Syn.shift L))
-      (vector (Syn.shift m) (Syn.shift e) (Syn.shift L) (fstT (Syn.shift v)) (sndT (Syn.shift v)))) :: Γ.map Fm.shift
-  have hit := candidate_complete (Γ := Δ) (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift D) (var 0) (Syn.shift v)
-    (.andE₂ Prf.hyp0)
-  have out : Δ ⊢[PRAAx] hasCover testBody (length (Syn.shift D)) (Syn.shift v)
-      (data (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift D)) := by
-    refine .exI (var 0) ?_
-    have nonzero : Δ ⊢[PRAAx] neg (inst3 testBody (var 0) (Syn.shift v)
-        (data (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift D)) ≐ zero) :=
-      .impI (succ_ne_zero (hit.wk.eqSymm.eqTrans Prf.hyp0))
-    simpa only [hasCover,Fm.subst_and,subst_lt,subst_neg,Fm.subst_eq,subst_inst3,Syn.subst_var,Syn.inst_zero,
-      Syn.subst_inst_shift,ConciseIPRA.PTm.subst_zero] using Prf.andI (.andE₁ (Prf.hyp0 : Δ ⊢[PRAAx] _)) nonzero
-  simpa only [Δ,Fm.shift,Foundations.FiniteCoverAssignment.subst_hasCover,subst_length,subst_data,Syn.shift] using out
+  simp only [Fm.shift, Foundations.FiniteCoverAssignment.subst_hasCover, subst_length, subst_data]
+  refine .exI (var 0) ?_
+  simp only [Fm.subst_and, subst_lt, subst_neg, Fm.subst_eq, subst_inst3, Syn.subst_var,
+    Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero]
+  exact .andI (.andE₁ Prf.hyp0) (.impI (succ_ne_zero
+    ((candidate_complete _ _ _ _ _ _ (.andE₂ Prf.hyp0)).wk.eqSymm.eqTrans Prf.hyp0)))
 
 theorem covered_at (m e L P D i : PTm n) (h : Γ ⊢[PRAAx] covered m e L P D) (hi : Γ ⊢[PRAAx] lt i (length P)) :
     Γ ⊢[PRAAx] coveredAt m e L D (entry P i) := by
-  have rule : Γ ⊢[PRAAx] lt i (length P) ⟶ coveredAt m e L D (entry P i) := by simpa [covered] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [covered]
 
 theorem generic_cover (m e L P D : PTm n) (h : Γ ⊢[PRAAx] covered m e L P D) : Γ ⊢[PRAAx]
     cover testBody P (length D) (data m e L D) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] covered (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift P) (Syn.shift D) := by
-    simpa only [Fm.shift,subst_covered,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (Syn.shift P)) :: Γ.map Fm.shift
-  have hit := coveredAt_reflected (Γ := Δ) (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift D)
-    (entry (Syn.shift P) (var 0)) (covered_at _ _ _ _ _ _ hs.wk Prf.hyp0)
-  simpa only [Δ,Syn.shift,subst_length,subst_data] using hit
+  ipra_enter [hi] with [h]
+  exact coveredAt_reflected _ _ _ _ _ (covered_at _ _ _ _ _ (var 0) h hi)
 
 def first (m e L P D i : PTm n) : PTm n :=
   Foundations.FiniteCoverAssignment.label testBody P (length D) (data m e L D) i
@@ -155,18 +139,10 @@ theorem first_least (m e L P D i g : PTm n)
 
 theorem group_membership (m e L P D g : PTm n) (h : Γ ⊢[PRAAx] covered m e L P D) : Γ ⊢[PRAAx]
     pointMembership m e L (group m e L P D g) (entry D g) (length (entry D g)) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] covered (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift P) (Syn.shift D) := by
-    simpa only [Fm.shift,subst_covered,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let payload := data (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift D)
-  let G := group (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift P) (Syn.shift D) (Syn.shift g)
-  let Δ := lt (var 0) (length G) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (length G) := Prf.hyp0
-  have hb := lt_congr (.eqRefl (var 0)) (group_length testBody (Syn.shift P) (length (Syn.shift D)) payload (Syn.shift g)) hi
-  have hit := group_test testBody (Syn.shift P) (length (Syn.shift D)) payload (Syn.shift g) (var 0)
-    (generic_cover _ _ _ _ _ hs.wk) hb
-  simpa only [Δ,G,payload,Syn.shift,subst_entry,subst_length,subst_group,abscissa,ordinate] using
-    candidate_sound (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift D) (Syn.shift g) (entry G (var 0)) hit
+  ipra_enter [hi] with [h] using [abscissa, ordinate]
+  exact candidate_sound _ _ _ _ _ _ (group_test testBody _ _ _ _ (var 0)
+    (generic_cover _ _ _ _ _ h)
+    (lt_congr (.eqRefl (var 0)) (group_length testBody _ _ _ _) hi))
 
 private theorem group_power_at (f m e L P D g i : PTm n) (h : Γ ⊢[PRAAx] pointPowers f m P)
     (hi : Γ ⊢[PRAAx] lt i (length (group m e L P D g))) : Γ ⊢[PRAAx]
@@ -182,13 +158,8 @@ private theorem group_power_at (f m e L P D g i : PTm n) (h : Γ ⊢[PRAAx] poin
 
 theorem group_powers (f m e L P D g : PTm n) (h : Γ ⊢[PRAAx] pointPowers f m P) :
     Γ ⊢[PRAAx] pointPowers f m (group m e L P D g) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointPowers (Syn.shift f) (Syn.shift m) (Syn.shift P) := by
-    simpa only [Fm.shift,Syn.shift,subst_pointPowers] using h.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_group,RationalScalarPowerGaussianEmbedding.subst_power,
-    RationalPolynomialGaussianEmbedding.subst_evaluate,subst_abscissa,subst_ordinate] using
-    group_power_at (Syn.shift f) (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift P)
-      (Syn.shift D) (Syn.shift g) (var 0) hs.wk Prf.hyp0
+  ipra_enter [hi] with [h]
+  exact group_power_at _ _ _ _ _ _ _ (var 0) h hi
 
 private theorem group_distinct_at (m e L P D g i j : PTm n) (h : Γ ⊢[PRAAx] distinct P)
     (hi : Γ ⊢[PRAAx] lt i (length (group m e L P D g)))
@@ -211,26 +182,8 @@ private theorem group_distinct_at (m e L P D g i j : PTm n) (h : Γ ⊢[PRAAx] d
 
 theorem group_distinct (m e L P D g : PTm n) (h : Γ ⊢[PRAAx] distinct P) :
     Γ ⊢[PRAAx] distinct (group m e L P D g) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift P) := by
-    simpa only [Fm.shift,Syn.shift,subst_distinct] using h.shift
-  refine .allI (.impI ?_)
-  let G := group (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift P) (Syn.shift D) (Syn.shift g)
-  let Δ := lt (var 0) (length G) :: Γ.map Fm.shift
-  have hg : Δ ⊢[PRAAx] lt (var 0) (length G) := Prf.hyp0
-  have inner : Δ ⊢[PRAAx] distinctFrom G (var 0) := by
-    refine .allI (.impI (.impI ?_))
-    let i := Syn.shift (var 0 : PTm (n + 1))
-    let G' := group (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift e)) (Syn.shift (Syn.shift L))
-      (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift D)) (Syn.shift (Syn.shift g))
-    have hgs : Δ.map Fm.shift ⊢[PRAAx] lt i (length G') := by
-      simpa only [i,G,G',Fm.shift,subst_lt,subst_length,subst_group,Syn.shift] using hg.shift
-    have hDs : Δ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift (Syn.shift P)) := by
-      simpa only [Fm.shift,subst_distinct,Syn.shift] using (hs.wk : Δ ⊢[PRAAx] distinct (Syn.shift P)).shift
-    simpa only [i,G,G',Syn.shift,subst_group,subst_abscissa,subst_ordinate,RationalArgmin.subst_rationalEq,
-      Fm.subst_and] using group_distinct_at (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift e)) (Syn.shift (Syn.shift L))
-      (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift D)) (Syn.shift (Syn.shift g)) i (var 0)
-      hDs.wk.wk hgs.wk.wk Prf.hyp1 Prf.hyp0
-  simpa only [Δ,G,Syn.shift,subst_group,subst_length] using inner
+  ipra_enter [hi, hj, hij] with [h]
+  exact group_distinct_at _ _ _ _ _ _ _ (var 0) h hi hj hij
 
 @[simp] theorem subst_curveInput {q : ℕ} (σ : Fin n → PTm q) (f m c : PTm n) :
     (curveInput f m c).subst σ = curveInput (Syn.subst σ f) (Syn.subst σ m) (Syn.subst σ c) := by
@@ -250,21 +203,9 @@ theorem group_bounds (f m c L P D : PTm n) (hf : Γ ⊢[PRAAx] curveInput f m c)
     (hPoints : Γ ⊢[PRAAx] curvePoints f m P) (hFamily : Γ ⊢[PRAAx] family m (d f c) L D)
     (hCover : Γ ⊢[PRAAx] covered m (d f c) L P D) : Γ ⊢[PRAAx]
     groupBounds testBody P (length D) (data m (d f c) L D) L := by
-  have fs : Γ.map Fm.shift ⊢[PRAAx] curveInput (Syn.shift f) (Syn.shift m) (Syn.shift c) := by
-    simpa only [Fm.shift,Syn.shift,subst_curveInput] using hf.shift
-  have ps : Γ.map Fm.shift ⊢[PRAAx] curvePoints (Syn.shift f) (Syn.shift m) (Syn.shift P) := by
-    simpa [curvePoints,Fm.shift,Syn.shift] using hPoints.shift
-  have fam : Γ.map Fm.shift ⊢[PRAAx] family (Syn.shift m) (d (Syn.shift f) (Syn.shift c)) (Syn.shift L) (Syn.shift D) := by
-    simpa [d,Fm.shift,Syn.shift] using hFamily.shift
-  have cov : Γ.map Fm.shift ⊢[PRAAx] covered (Syn.shift m) (d (Syn.shift f) (Syn.shift c))
-      (Syn.shift L) (Syn.shift P) (Syn.shift D) := by simpa [d,Fm.shift,Syn.shift] using hCover.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (Syn.shift D)) :: Γ.map Fm.shift
-  have h := group_bound (Γ := Δ) (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift P)
-    (Syn.shift D) (var 0) fs.wk ps.wk fam.wk cov.wk Prf.hyp0
-  have size := group_length (Γ := Δ) testBody (Syn.shift P) (length (Syn.shift D))
-    (data (Syn.shift m) (d (Syn.shift f) (Syn.shift c)) (Syn.shift L) (Syn.shift D)) (var 0)
-  simpa [Δ,d,Syn.shift] using le_congr size (.eqRefl (Syn.shift L)) h
+  ipra_enter [hg] with [hf, hPoints, hFamily, hCover] using [curvePoints, d]
+  exact le_congr (group_length testBody _ _ _ (var 0)) (.eqRefl _)
+    (group_bound _ _ _ _ _ _ (var 0) hf hPoints hFamily hCover hg)
 
 theorem bound (f m c L P D : PTm n) (hf : Γ ⊢[PRAAx] curveInput f m c)
     (hPoints : Γ ⊢[PRAAx] curvePoints f m P) (hFamily : Γ ⊢[PRAAx] family m (d f c) L D)

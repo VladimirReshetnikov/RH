@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianVandermondeNewtonPolynomials
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarTriangularDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantMultiplication
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The actual Newton matrix and square Vandermonde product
@@ -52,25 +53,16 @@ theorem change_canonical (R m r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ 
       (GaussianVandermondeNewtonPolynomials.coefficient_canonical _ _ _)
 
 theorem change_upper (R m : PTm n) : Γ ⊢[PRAAx] belowZeros (change R m) m := by
-  refine .allI (.impI (.allI (.impI (.impI ?_))))
-  let Δ := lt (var 0) (var 1) :: lt (var 0) (Syn.shift (Syn.shift m)) ::
-    (lt (var 0) (Syn.shift m)).shift :: (Γ.map Fm.shift).map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) := by
-    simpa [Δ,Fm.shift,Syn.shift] using
-      (Prf.hyp0.wk.wk : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift m)).shift)
-  have hj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift m)) := Prf.hyp1
-  have actual := (recode_congr (change_lookup (Γ := Δ) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift m))
-      (var 1) (var 0) hr hj)).eqTrans
-    ((recode_congr (GaussianVandermondeNewtonPolynomials.coefficient_above _ _ _ Prf.hyp0)).eqTrans
+  ipra_enter [hr, hj, hjr]
+  exact (recode_congr (change_lookup _ _ _ (var 0) hr hj)).eqTrans
+    ((recode_congr (GaussianVandermondeNewtonPolynomials.coefficient_above _ _ _ hjr)).eqTrans
       (recode_eq qzero qzero_canonical))
-  simpa [Δ,belowZeros,GaussianScalarTriangularDeterminant.belowRow,Syn.shift,Fm.shift] using actual
 
 theorem change_diagonal_ones (R m : PTm n) : Γ ⊢[PRAAx] diagonalOnes (change R m) m := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have actual := (recode_congr (change_lookup (Γ := Δ) (Syn.shift R) (Syn.shift m) (var 0) (var 0) Prf.hyp0 Prf.hyp0)).eqTrans
-    ((recode_congr (GaussianVandermondeNewtonPolynomials.coefficient_diagonal _ _)).eqTrans (recode_eq qone qone_canonical))
-  simpa only [Δ,diagonalOnes,Syn.shift,subst_change] using actual
+  ipra_enter [hr]
+  exact (recode_congr (change_lookup _ _ (var 0) (var 0) hr hr)).eqTrans
+    ((recode_congr (GaussianVandermondeNewtonPolynomials.coefficient_diagonal _ _)).eqTrans
+      (recode_eq qone qone_canonical))
 
 theorem change_det (R m : PTm n) : Γ ⊢[PRAAx] scalarDet (change R m) m ≐ qone :=
   GaussianScalarTriangularDeterminant.unit_triangular_det _ _ (.orI₁ (change_upper _ _)) (change_diagonal_ones _ _)
@@ -79,20 +71,11 @@ theorem dot_power_sum (R m r j : PTm n) (hr : Γ ⊢[PRAAx] lt r (length R)) (hj
     scalarDot (U R m) (change R m) m r j ≐
       GaussianVandermondeNewtonPolynomials.powerSum R j (entry R r) m := by
   refine GaussianRationalFiniteSum.sum_congr_bounded scalarBody GaussianVandermondeNewtonPolynomials.powerBody m
-    (scalarData (U R m) (change R m) r j) (GaussianVandermondeNewtonPolynomials.powerData R j (entry R r)) (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have rs : Δ ⊢[PRAAx] lt (Syn.shift r) (length (Syn.shift R)) := by
-    simpa [Δ,Fm.shift,Syn.shift] using
-      (hr.shift.wk : Δ ⊢[PRAAx] (lt r (length R)).shift)
-  have js : Δ ⊢[PRAAx] lt (Syn.shift j) (Syn.shift m) := by
-    simpa [Δ,Fm.shift,Syn.shift] using (hj.shift.wk : Δ ⊢[PRAAx] (lt j m).shift)
-  have actual := (scalar_body_at (Γ := Δ) (U (Syn.shift R) (Syn.shift m)) (change (Syn.shift R) (Syn.shift m))
-      (Syn.shift r) (Syn.shift j) (var 0)).eqTrans
-    ((qmul_congr (U_lookup _ _ _ _ rs Prf.hyp0) (change_lookup _ _ _ _ Prf.hyp0 js)).eqTrans
+    (scalarData (U R m) (change R m) r j) (GaussianVandermondeNewtonPolynomials.powerData R j (entry R r)) ?_
+  ipra_enter [hk] with [hr, hj]
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (U_lookup _ _ _ _ hr hk) (change_lookup _ _ _ _ hk hj)).eqTrans
       (GaussianVandermondeNewtonPolynomials.power_body_at _ _ _ _).eqSymm)
-  simpa only [Δ,Syn.shift,GaussianRationalFiberVandermonde.subst_U,subst_change,
-    GaussianRationalMatrixFiniteSums.subst_scalarData,GaussianVandermondeNewtonPolynomials.subst_powerData,
-    Foundations.MasterCertificate.subst_entry] using actual
 
 theorem product_evaluation (R m r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m)
     (hR : Γ ⊢[PRAAx] lt r (length R)) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
@@ -101,16 +84,9 @@ theorem product_evaluation (R m r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m)
     ((dot_power_sum _ _ _ _ hR hj).eqTrans (GaussianVandermondeNewtonPolynomials.power_sum_evaluation _ _ _ _ hj))
 
 theorem square_lower (R : PTm n) : Γ ⊢[PRAAx] aboveZeros (transformed R (length R)) (length R) := by
-  refine .allI (.impI (.allI (.impI (.impI ?_))))
-  let Δ := lt (var 1) (var 0) :: lt (var 0) (Syn.shift (Syn.shift (length R))) ::
-    (lt (var 0) (Syn.shift (length R))).shift :: (Γ.map Fm.shift).map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift (length R))) := by
-    simpa [Δ,Fm.shift,Syn.shift] using
-      (Prf.hyp0.wk.wk : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift (length R))).shift)
-  have actual := (recode_congr (product_evaluation (Γ := Δ) (Syn.shift (Syn.shift R))
-      (length (Syn.shift (Syn.shift R))) (var 1) (var 0) (by simpa [Syn.shift] using hr) (by simpa [Syn.shift] using hr) (by simpa [Δ,Syn.shift] using (Prf.hyp1 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift (length R))))))).eqTrans
-    ((recode_congr (GaussianVandermondeNewtonPolynomials.prior_root_zero _ _ _ Prf.hyp0)).eqTrans (recode_eq qzero qzero_canonical))
-  simpa [Δ,aboveZeros,GaussianScalarTriangularDeterminant.aboveRow,Syn.shift,Fm.shift] using actual
+  ipra_enter [hr, hj, hrj]
+  exact (recode_congr (product_evaluation _ _ _ (var 0) hr hr hj)).eqTrans
+    ((recode_congr (GaussianVandermondeNewtonPolynomials.prior_root_zero _ _ _ hrj)).eqTrans (recode_eq qzero qzero_canonical))
 
 theorem square_diagonal (R j : PTm n) (hj : Γ ⊢[PRAAx] lt j (length R)) : Γ ⊢[PRAAx]
     cell (transformed R (length R)) j j ≐ differenceProduct R (entry R j) j :=
@@ -119,11 +95,9 @@ theorem square_diagonal (R j : PTm n) (hj : Γ ⊢[PRAAx] lt j (length R)) : Γ 
 theorem square_diagonal_product (R : PTm n) : Γ ⊢[PRAAx]
     diagonalProduct (transformed R (length R)) (length R) ≐ pairProduct R (length R) := by
   refine GaussianRationalFiniteProduct.product_congr_bounded GaussianScalarTriangularDeterminant.diagonalBody
-    GaussianVandermondeNewtonPolynomials.pairBody (length R) (transformed R (length R)) R (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift (length R)) :: Γ.map Fm.shift
-  have actual := square_diagonal (Γ := Δ) (Syn.shift R) (var 0) (by simpa [Δ,Syn.shift] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (length R))))
-  simpa only [Δ,Syn.shift,GaussianScalarTriangularDeterminant.diagonal_body_at,
-    GaussianVandermondeNewtonPolynomials.pair_body_at,subst_transformed,Foundations.SequenceComposition.subst_length] using actual
+    GaussianVandermondeNewtonPolynomials.pairBody (length R) (transformed R (length R)) R ?_
+  ipra_enter [hj]
+  exact square_diagonal _ (var 0) hj
 
 theorem square_det (R : PTm n) : Γ ⊢[PRAAx]
     scalarDet (U R (length R)) (length R) ≐ pairProduct R (length R) := by
@@ -135,8 +109,9 @@ theorem square_det (R : PTm n) : Γ ⊢[PRAAx]
     (square_diagonal_product R))
 
 theorem change_shape (R m : PTm n) : Γ ⊢[PRAAx] GaussianRationalMatrixFiniteSums.squareShape (change R m) m := by
-  refine .andI (change_length R m) (.allI (.impI ?_))
-  simpa only [Syn.shift,subst_change] using change_row_length (Syn.shift R) (Syn.shift m) (var 0) Prf.hyp0
+  refine .andI (change_length R m) ?_
+  ipra_enter [hr]
+  exact change_row_length _ _ (var 0) hr
 theorem transformed_shape (R m : PTm n) : Γ ⊢[PRAAx] GaussianRationalMatrixFiniteSums.squareShape (transformed R m) m :=
   GaussianRationalMatrixFiniteSums.product_shape _ _ _
 

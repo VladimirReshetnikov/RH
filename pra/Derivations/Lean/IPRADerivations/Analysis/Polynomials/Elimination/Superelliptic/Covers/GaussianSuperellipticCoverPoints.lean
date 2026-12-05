@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Elimination.Superelliptic.Subspaces.GaussianSuperellipticSubspaceWitness
 import IPRADerivations.Foundations.FiniteCoverAssignment
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Superelliptic point predicates on each actual cover group
@@ -43,11 +44,8 @@ theorem group_power_at (test : PTm 3) (f m P M data g i : PTm n)
 
 theorem group_powers (test : PTm 3) (f m P M data g : PTm n) (h : Γ ⊢[PRAAx] pointPowers f m P) :
     Γ ⊢[PRAAx] pointPowers f m (group test P M data g) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointPowers (Syn.shift f) (Syn.shift m) (Syn.shift P) := by
-    simpa [Fm.shift, Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift, subst_group, subst_power, subst_evaluate, subst_ordinate, subst_abscissa] using group_power_at test (Syn.shift f) (Syn.shift m) (Syn.shift P)
-    (Syn.shift M) (Syn.shift data) (Syn.shift g) (var 0) hs.wk Prf.hyp0
+  ipra_enter [hi] with [h]
+  exact group_power_at test _ _ _ _ _ _ (var 0) h hi
 
 theorem group_distinct_at (test : PTm 3) (P M data g i j : PTm n) (h : Γ ⊢[PRAAx] pointDistinct P)
     (hi : Γ ⊢[PRAAx] lt i (length (group test P M data g)))
@@ -74,27 +72,8 @@ theorem group_distinct_at (test : PTm 3) (P M data g i j : PTm n) (h : Γ ⊢[PR
 
 theorem group_distinct (test : PTm 3) (P M data g : PTm n) (h : Γ ⊢[PRAAx] pointDistinct P) :
     Γ ⊢[PRAAx] pointDistinct (group test P M data g) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointDistinct (Syn.shift P) := by
-    simpa [Fm.shift, Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let G := group test (Syn.shift P) (Syn.shift M) (Syn.shift data) (Syn.shift g)
-  let Δ := lt (var 0) (length G) :: Γ.map Fm.shift
-  have hg : Δ ⊢[PRAAx] lt (var 0) (length G) := Prf.hyp0
-  have hD : Δ ⊢[PRAAx] pointDistinct (Syn.shift P) := hs.wk
-  have inner : Δ ⊢[PRAAx] pointDistinctFrom G (var 0) := by
-    refine .allI (.impI (.impI ?_))
-    let i := Syn.shift (var 0 : PTm (n + 1))
-    have hgs : Δ.map Fm.shift ⊢[PRAAx] lt i
-        (length (group test (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift M))
-          (Syn.shift (Syn.shift data)) (Syn.shift (Syn.shift g)))) := by
-      simpa only [i, G, Fm.shift, Fm.subst_eq, subst_lt, subst_length, subst_group, Syn.shift] using hg.shift
-    have hDs : Δ.map Fm.shift ⊢[PRAAx] pointDistinct (Syn.shift (Syn.shift P)) := by
-      simpa [Fm.shift, Syn.shift] using hD.shift
-    simpa only [i, G, Syn.shift, subst_group, subst_valueEqual, subst_abscissa, subst_ordinate, Fm.subst_and] using
-      group_distinct_at test (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift M))
-      (Syn.shift (Syn.shift data)) (Syn.shift (Syn.shift g)) i (var 0)
-      hDs.wk.wk hgs.wk.wk Prf.hyp1 Prf.hyp0
-  simpa only [Δ, G, Syn.shift, subst_group, subst_length] using inner
+  ipra_enter [hi, hj, hij] with [h]
+  exact group_distinct_at test _ _ _ _ _ (var 0) h hi hj hij
 
 theorem group_points (test : PTm 3) (f m P M data g : PTm n) (h : Γ ⊢[PRAAx] points f m P) :
     Γ ⊢[PRAAx] points f m (group test P M data g) :=

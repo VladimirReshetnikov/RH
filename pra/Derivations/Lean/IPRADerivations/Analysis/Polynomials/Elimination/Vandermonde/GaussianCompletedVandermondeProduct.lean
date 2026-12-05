@@ -55,39 +55,29 @@ ipra_subst deltaColumn [Syn.subst_shift, Syn.shift_subst]
 
 theorem left_delta_dot (A B m r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (h : Γ ⊢[PRAAx] deltaRow A m r) : Γ ⊢[PRAAx]
     scalarDot A B m r j ≐ recode (cell B r j) := by
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual scalarBody
-      (GaussianRationalMatrixFiniteSums.deltaBody columnBody) m (scalarData A B r j) (pairT r (pairT B j)) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have hs : Γ.map Fm.shift ⊢[PRAAx] deltaRow (Syn.shift A) (Syn.shift m) (Syn.shift r) := by
-      simpa [Fm.shift,Syn.shift] using h.shift
-    have row : Δ ⊢[PRAAx] cell (Syn.shift A) (Syn.shift r) (var 0) ≐ delta (Syn.shift r) (var 0) := .impE h.allOpen.wk Prf.hyp0
-    have actual := (scalar_body_at (Γ := Δ) (Syn.shift A) (Syn.shift B) (Syn.shift r) (Syn.shift j) (var 0)).eqTrans
-      ((qmul_congr row (.eqRefl _)).eqTrans
-        ((GaussianRationalMatrixFiniteSums.delta_body_at columnBody (Syn.shift r) (var 0) (pairT (Syn.shift B) (Syn.shift j))).eqTrans
-          (qmul_congr (.eqRefl _) (column_body_at _ _ _))).eqSymm)
-    simpa only [Δ,Syn.shift,GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using actual
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
-    ((GaussianRationalMatrixFiniteSums.sum_delta columnBody m r (pairT B j) hr).eqTrans (recode_congr (column_body_at _ _ _)))
+  refine (GaussianRationalFiniteSum.sum_congr_bounded scalarBody
+    (GaussianRationalMatrixFiniteSums.deltaBody columnBody) m _ _ ?_).eqTrans
+    ((GaussianRationalMatrixFiniteSums.sum_delta columnBody m r (pairT B j) hr).eqTrans
+      (recode_congr (column_body_at _ _ _)))
+  ipra_enter [hk]
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (h.allOpen.wk.impE hk) (.eqRefl _)).eqTrans
+      ((GaussianRationalMatrixFiniteSums.delta_body_at columnBody _ (var 0) (pairT _ _)).eqTrans
+        (qmul_congr (.eqRefl _) (column_body_at _ _ _))).eqSymm)
 
 theorem right_delta_dot (A B m r j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) (h : Γ ⊢[PRAAx] deltaColumn B m j) : Γ ⊢[PRAAx]
     scalarDot A B m r j ≐ recode (cell A r j) := by
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual scalarBody
-      (GaussianRationalMatrixFiniteSums.deltaBody rowBody) m (scalarData A B r j) (pairT j (pairT A r)) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have hs : Γ.map Fm.shift ⊢[PRAAx] deltaColumn (Syn.shift B) (Syn.shift m) (Syn.shift j) := by
-      simpa [Fm.shift,Syn.shift] using h.shift
-    have column : Δ ⊢[PRAAx] cell (Syn.shift B) (var 0) (Syn.shift j) ≐ delta (var 0) (Syn.shift j) := .impE h.allOpen.wk Prf.hyp0
-    have actual := (scalar_body_at (Γ := Δ) (Syn.shift A) (Syn.shift B) (Syn.shift r) (Syn.shift j) (var 0)).eqTrans
-      ((qmul_congr (.eqRefl _) column).eqTrans
-        ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-          ((qmul_congr (delta_symm _ _) (.eqRefl _)).eqTrans
-            ((GaussianRationalMatrixFiniteSums.delta_body_at rowBody (Syn.shift j) (var 0) (pairT (Syn.shift A) (Syn.shift r))).eqTrans
-              (qmul_congr (.eqRefl _) (row_body_at _ _ _))).eqSymm)))
-    simpa only [Δ,Syn.shift,GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using actual
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
-    ((GaussianRationalMatrixFiniteSums.sum_delta rowBody m j (pairT A r) hj).eqTrans (recode_congr (row_body_at _ _ _)))
+  refine (GaussianRationalFiniteSum.sum_congr_bounded scalarBody
+    (GaussianRationalMatrixFiniteSums.deltaBody rowBody) m _ _ ?_).eqTrans
+    ((GaussianRationalMatrixFiniteSums.sum_delta rowBody m j (pairT A r) hj).eqTrans
+      (recode_congr (row_body_at _ _ _)))
+  ipra_enter [hk]
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (.eqRefl _) (h.allOpen.wk.impE hk)).eqTrans
+      ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+        ((qmul_congr (delta_symm _ _) (.eqRefl _)).eqTrans
+          ((GaussianRationalMatrixFiniteSums.delta_body_at rowBody _ (var 0) (pairT _ _)).eqTrans
+            (qmul_congr (.eqRefl _) (row_body_at _ _ _))).eqSymm)))
 
 /-- The coefficient change on the original cut, identity after it. -/
 def extendedWeight (R r j : PTm n) : PTm n := sel (Signum.sg (monus (length R) j)) (coefficient R j r) (delta r j)
@@ -131,36 +121,23 @@ theorem extended_one_at (R m r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRA
     · exact (extended_tail _ _ _ Prf.hyp0).eqTrans (GaussianRationalLagrangeCardinals.delta_equal _ _ (.eqRefl _))
   exact (recode_congr ((extended_lookup _ _ _ _ hr hr).eqTrans one)).eqTrans (recode_eq qone qone_canonical)
 theorem extended_upper (R m : PTm n) : Γ ⊢[PRAAx] belowZeros (extended R m) m := by
-  refine .allI (.impI (.allI (.impI (.impI ?_))))
-  let Δ := lt (var 0) (var 1) :: lt (var 0) (Syn.shift (Syn.shift m)) ::
-    (lt (var 0) (Syn.shift m)).shift :: (Γ.map Fm.shift).map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift m) Prf.hyp0).wk.wk
-  have actual := extended_upper_at (Γ := Δ) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift m)) (var 1) (var 0) hr Prf.hyp1 Prf.hyp0
-  simpa [Δ,belowZeros,GaussianScalarTriangularDeterminant.belowRow,Fm.shift,Syn.shift] using actual
+  ipra_enter [hr, hj, hjr]
+  exact extended_upper_at _ _ _ (var 0) hr hj hjr
 theorem extended_diagonal_ones (R m : PTm n) : Γ ⊢[PRAAx] diagonalOnes (extended R m) m := by
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_extended] using extended_one_at (Syn.shift R) (Syn.shift m) (var 0) Prf.hyp0
+  ipra_enter [hr]
+  exact extended_one_at _ _ (var 0) hr
 theorem extended_det (R m : PTm n) : Γ ⊢[PRAAx] scalarDet (extended R m) m ≐ qone :=
   GaussianScalarTriangularDeterminant.unit_triangular_det _ _ (.orI₁ (extended_upper _ _)) (extended_diagonal_ones _ _)
 
 theorem eliminated_delta_row (R m r : PTm n) (hrm : Γ ⊢[PRAAx] lt r m) (hr : Γ ⊢[PRAAx] le (length R) r) : Γ ⊢[PRAAx]
     deltaRow (eliminated R m) m r := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have rms : Δ ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa [Δ,Fm.shift,Syn.shift] using (hrm.shift.wk : Δ ⊢[PRAAx] (lt r m).shift)
-  have rs : Δ ⊢[PRAAx] le (length (Syn.shift R)) (Syn.shift r) := by simpa [Δ,Fm.shift,Syn.shift] using (hr.shift.wk : Δ ⊢[PRAAx] (le (length R) r).shift)
-  simpa only [Δ,Syn.shift,GaussianVandermondeCompletionElimination.subst_eliminated] using
-    GaussianVandermondeCompletionElimination.eliminated_lower (Γ := Δ) (Syn.shift R) (Syn.shift m) (Syn.shift r) (var 0) rms Prf.hyp0 rs
+  ipra_enter [hj] with [hrm, hr]
+  exact GaussianVandermondeCompletionElimination.eliminated_lower _ _ _ (var 0) hrm hj hr
 
 theorem extended_delta_column (R m j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) (hjt : Γ ⊢[PRAAx] le (length R) j) : Γ ⊢[PRAAx]
     deltaColumn (extended R m) m j := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have jms : Δ ⊢[PRAAx] lt (Syn.shift j) (Syn.shift m) := by simpa [Δ,Fm.shift,Syn.shift] using (hj.shift.wk : Δ ⊢[PRAAx] (lt j m).shift)
-  have js : Δ ⊢[PRAAx] le (length (Syn.shift R)) (Syn.shift j) := by simpa [Δ,Fm.shift,Syn.shift] using (hjt.shift.wk : Δ ⊢[PRAAx] (le (length R) j).shift)
-  simpa only [Δ,Syn.shift,subst_extended] using
-    (extended_lookup (Γ := Δ) (Syn.shift R) (Syn.shift m) (var 0) (Syn.shift j) Prf.hyp0 jms).eqTrans (extended_tail _ _ _ js)
+  ipra_enter [hr] with [hj, hjt]
+  exact (extended_lookup _ _ (var 0) _ hr hj).eqTrans (extended_tail _ _ _ hjt)
 
 theorem completed_lower_rows (R m r j : PTm n) (hrm : Γ ⊢[PRAAx] lt r m) (hjm : Γ ⊢[PRAAx] lt j m)
     (hr : Γ ⊢[PRAAx] le (length R) r) : Γ ⊢[PRAAx] cell (completed R m) r j ≐ delta r j :=
@@ -179,33 +156,21 @@ theorem completed_upper_right (R m r j : PTm n) (hrm : Γ ⊢[PRAAx] lt r m) (hj
 theorem completed_upper_left (R m r j : PTm n) (hrm : Γ ⊢[PRAAx] lt r m) (hjm : Γ ⊢[PRAAx] lt j m)
     (hr : Γ ⊢[PRAAx] lt r (length R)) (hj : Γ ⊢[PRAAx] lt j (length R)) : Γ ⊢[PRAAx]
     cell (completed R m) r j ≐ evaluate (polynomial R j) (entry R r) := by
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual scalarBody GaussianVandermondeNewtonPolynomials.powerBody m
-      (scalarData (eliminated R m) (extended R m) r j) (GaussianVandermondeNewtonPolynomials.powerData R j (entry R r)) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have rms : Δ ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa [Δ,Fm.shift,Syn.shift] using (hrm.shift.wk : Δ ⊢[PRAAx] (lt r m).shift)
-    have jms : Δ ⊢[PRAAx] lt (Syn.shift j) (Syn.shift m) := by simpa [Δ,Fm.shift,Syn.shift] using (hjm.shift.wk : Δ ⊢[PRAAx] (lt j m).shift)
-    have rs : Δ ⊢[PRAAx] lt (Syn.shift r) (length (Syn.shift R)) := by simpa [Δ,Fm.shift,Syn.shift] using (hr.shift.wk : Δ ⊢[PRAAx] (lt r (length R)).shift)
-    have js : Δ ⊢[PRAAx] lt (Syn.shift j) (length (Syn.shift R)) := by simpa [Δ,Fm.shift,Syn.shift] using (hj.shift.wk : Δ ⊢[PRAAx] (lt j (length R)).shift)
-    have actual : Δ ⊢[PRAAx] qmul (cell (eliminated (Syn.shift R) (Syn.shift m)) (Syn.shift r) (var 0))
-        (cell (extended (Syn.shift R) (Syn.shift m)) (var 0) (Syn.shift j)) ≐
-          GaussianVandermondeNewtonPolynomials.term (Syn.shift R) (Syn.shift j) (entry (Syn.shift R) (Syn.shift r)) (var 0) := by
-      refine .orE (lt_or_le (var 0) (length (Syn.shift R))) ?_ ?_
-      · exact qmul_congr (GaussianVandermondeCompletionElimination.eliminated_upper_left _ _ _ _ rms.wk Prf.hyp1 rs.wk Prf.hyp0)
-          ((extended_lookup _ _ _ _ Prf.hyp1 jms.wk).eqTrans (extended_head _ _ _ js.wk))
-      · have zeroRight : le (length (Syn.shift R)) (var 0) :: Δ ⊢[PRAAx]
-            GaussianVandermondeNewtonPolynomials.term (Syn.shift R) (Syn.shift j) (entry (Syn.shift R) (Syn.shift r)) (var 0) ≐ qzero :=
-          (qmul_congr (.eqRefl _) (GaussianVandermondeNewtonPolynomials.coefficient_above _ _ _
-            (lt_of_lt_of_le js.wk Prf.hyp0))).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_right _)
-        exact ((qmul_congr (GaussianVandermondeCompletionElimination.eliminated_upper_right _ _ _ _ rms.wk Prf.hyp1 rs.wk Prf.hyp0) (.eqRefl _)).eqTrans
-          (GaussianRationalSyntheticDivision.qmul_zero_left _)).eqTrans zeroRight.eqSymm
-    have full := (scalar_body_at (Γ := Δ) (eliminated (Syn.shift R) (Syn.shift m)) (extended (Syn.shift R) (Syn.shift m))
-      (Syn.shift r) (Syn.shift j) (var 0)).eqTrans (actual.eqTrans (GaussianVandermondeNewtonPolynomials.power_body_at _ _ _ _).eqSymm)
-    simpa only [Δ,Syn.shift,GaussianVandermondeCompletionElimination.subst_eliminated,subst_extended,
-      GaussianRationalMatrixFiniteSums.subst_scalarData,GaussianVandermondeNewtonPolynomials.subst_powerData,
-      Foundations.MasterCertificate.subst_entry] using full
-  exact (product_lookup _ _ _ _ _ hrm hjm).eqTrans ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
-    (GaussianVandermondeNewtonPolynomials.power_sum_evaluation _ _ _ _ hjm))
+  refine (product_lookup _ _ _ _ _ hrm hjm).eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded scalarBody GaussianVandermondeNewtonPolynomials.powerBody m
+      (scalarData (eliminated R m) (extended R m) r j)
+      (GaussianVandermondeNewtonPolynomials.powerData R j (entry R r)) ?_).eqTrans
+      (GaussianVandermondeNewtonPolynomials.power_sum_evaluation _ _ _ _ hjm))
+  ipra_enter [hk] with [hrm, hjm, hr, hj]
+  refine (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    (Prf.eqTrans ?_ (GaussianVandermondeNewtonPolynomials.power_body_at _ _ _ _).eqSymm)
+  refine .orE (lt_or_le (var 0) (length (Syn.shift R))) ?_ ?_
+  · exact qmul_congr (GaussianVandermondeCompletionElimination.eliminated_upper_left _ _ _ _ hrm.wk hk.wk hr.wk Prf.hyp0)
+      ((extended_lookup _ _ _ _ hk.wk hjm.wk).eqTrans (extended_head _ _ _ hj.wk))
+  · exact ((qmul_congr (GaussianVandermondeCompletionElimination.eliminated_upper_right _ _ _ _ hrm.wk hk.wk hr.wk Prf.hyp0)
+      (.eqRefl _)).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_left _)).eqTrans
+      ((qmul_congr (.eqRefl _) (GaussianVandermondeNewtonPolynomials.coefficient_above _ _ _
+        (lt_of_lt_of_le hj.wk Prf.hyp0))).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_right _)).eqSymm
 
 theorem completed_above_at (R m r j : PTm n) (hrm : Γ ⊢[PRAAx] lt r m) (hjm : Γ ⊢[PRAAx] lt j m)
     (hrj : Γ ⊢[PRAAx] lt r j) : Γ ⊢[PRAAx] cell (completed R m) r j ≐ qzero := by
@@ -218,14 +183,8 @@ theorem completed_above_at (R m r j : PTm n) (hrm : Γ ⊢[PRAAx] lt r m) (hjm :
   · exact (completed_lower_rows _ _ _ _ hrm.wk hjm.wk Prf.hyp0).eqTrans (GaussianRationalLagrangeCardinals.delta_unequal _ _ ne.wk)
 
 theorem completed_lower (R m : PTm n) : Γ ⊢[PRAAx] aboveZeros (completed R m) m := by
-  refine .allI (.impI (.allI (.impI (.impI ?_))))
-  let Δ := lt (var 1) (var 0) :: lt (var 0) (Syn.shift (Syn.shift m)) ::
-    (lt (var 0) (Syn.shift m)).shift :: (Γ.map Fm.shift).map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift m) Prf.hyp0).wk.wk
-  have actual := (recode_congr (completed_above_at (Γ := Δ) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift m))
-    (var 1) (var 0) hr Prf.hyp1 Prf.hyp0)).eqTrans (recode_eq qzero qzero_canonical)
-  simpa [Δ,aboveZeros,GaussianScalarTriangularDeterminant.aboveRow,Fm.shift,Syn.shift] using actual
+  ipra_enter [hr, hj, hrj]
+  exact (recode_congr (completed_above_at _ _ _ (var 0) hr hj hrj)).eqTrans (recode_eq qzero qzero_canonical)
 
 theorem completed_head_diagonal (R m j : PTm n) (hjm : Γ ⊢[PRAAx] lt j m) (hj : Γ ⊢[PRAAx] lt j (length R)) : Γ ⊢[PRAAx]
     cell (completed R m) j j ≐ differenceProduct R (entry R j) j :=
@@ -237,34 +196,18 @@ theorem completed_tail_diagonal (R m j : PTm n) (hjm : Γ ⊢[PRAAx] lt j m) (hj
 theorem head_diagonal_product (R m : PTm n) (htm : Γ ⊢[PRAAx] le (length R) m) : Γ ⊢[PRAAx]
     GaussianRationalFiniteProduct.qprod GaussianScalarTriangularDeterminant.diagonalBody (length R) (completed R m) ≐ pairProduct R (length R) := by
   refine GaussianRationalFiniteProduct.product_congr_bounded GaussianScalarTriangularDeterminant.diagonalBody
-    GaussianVandermondeNewtonPolynomials.pairBody (length R) (completed R m) R (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift (length R)) :: Γ.map Fm.shift
-  have ht : Δ ⊢[PRAAx] le (length (Syn.shift R)) (Syn.shift m) := by
-    simpa [Δ,Fm.shift,Syn.shift] using (htm.shift.wk : Δ ⊢[PRAAx] (le (length R) m).shift)
-  have hi : Δ ⊢[PRAAx] lt (var 0) (length (Syn.shift R)) := by
-    simpa [Δ,Syn.shift] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (length R)))
-  have actual := completed_head_diagonal (Γ := Δ) (Syn.shift R) (Syn.shift m) (var 0) (lt_of_lt_of_le hi ht) hi
-  simpa only [Δ,Syn.shift,GaussianScalarTriangularDeterminant.diagonal_body_at,
-    GaussianVandermondeNewtonPolynomials.pair_body_at,subst_completed] using actual
+    GaussianVandermondeNewtonPolynomials.pairBody (length R) (completed R m) R ?_
+  ipra_enter [hi] with [htm]
+  exact completed_head_diagonal _ _ (var 0) (lt_of_lt_of_le hi htm) hi
 
 theorem tail_diagonal_product (R m : PTm n) (htm : Γ ⊢[PRAAx] le (length R) m) : Γ ⊢[PRAAx]
     GaussianRationalFiniteProduct.qprod (offB GaussianScalarTriangularDeterminant.diagonalBody)
       (monus m (length R)) (pairT (length R) (completed R m)) ≐ qone := by
-  refine GaussianRationalProductAlgebra.product_one_of_terms _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift (monus m (length R))) :: Γ.map Fm.shift
-  have ht : Δ ⊢[PRAAx] le (length (Syn.shift R)) (Syn.shift m) := by
-    simpa [Δ,Fm.shift,Syn.shift] using (htm.shift.wk : Δ ⊢[PRAAx] (le (length R) m).shift)
-  have hi : Δ ⊢[PRAAx] lt (var 0) (monus (Syn.shift m) (length (Syn.shift R))) := by
-    simpa [Δ,Syn.shift] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (monus m (length R))))
-  have addBound : Δ ⊢[PRAAx] lt (length (Syn.shift R)+var 0)
-      (length (Syn.shift R)+monus (Syn.shift m) (length (Syn.shift R))) := by ipra_le sl hi
-  have bound := lt_congr (.eqRefl _) (eq_add_of_le ht).eqSymm addBound
-  have offset := GaussianRationalFiniteProduct.offset_at (Γ := Δ) GaussianScalarTriangularDeterminant.diagonalBody
-    (length (Syn.shift R)) (var 0) (completed (Syn.shift R) (Syn.shift m))
-  rw [GaussianScalarTriangularDeterminant.diagonal_body_at] at offset
-  have actual := offset.eqTrans (completed_tail_diagonal _ _ _ bound (le_add_right _ _))
-  simpa only [Δ,Syn.shift,subst_pairT,Foundations.SequenceComposition.subst_length,subst_completed,
-    inst2,GaussianRationalSyntheticDivision.subst_qone] using actual
+  refine GaussianRationalProductAlgebra.product_one_of_terms _ _ _ ?_
+  ipra_enter [hi] with [htm]
+  refine (GaussianRationalFiniteProduct.offset_at GaussianScalarTriangularDeterminant.diagonalBody _ (var 0) _).eqTrans ?_
+  rw [GaussianScalarTriangularDeterminant.diagonal_body_at]
+  exact completed_tail_diagonal _ _ _ (lt_congr (.eqRefl _) (eq_add_of_le htm).eqSymm (by ipra_le sl hi)) (le_add_right _ _)
 
 theorem completed_diagonal_product (R m : PTm n) (htm : Γ ⊢[PRAAx] le (length R) m) : Γ ⊢[PRAAx]
     diagonalProduct (completed R m) m ≐ pairProduct R (length R) :=

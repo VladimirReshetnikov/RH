@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Membership.GaussianRationalOriginalSpanMembership
 import IPRADerivations.Foundations.FiniteCoverAssignment
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual membership assignment for a finite family of proper row spans
@@ -99,10 +100,7 @@ theorem test_body_at (f m c L D g v : PTm n) : Γ ⊢[PRAAx]
 theorem family_at (f m c L D g : PTm n) (h : Γ ⊢[PRAAx] family f m c L D)
     (hg : Γ ⊢[PRAAx] lt g (length D)) : Γ ⊢[PRAAx]
     shape (matrix D g) (rows D g) (basisCount f m c L) ⋏ properSpan (matrix D g) (rows D g) (basisCount f m c L) := by
-  have rule : Γ ⊢[PRAAx] lt g (length D) ⟶
-      shape (matrix D g) (rows D g) (basisCount f m c L) ⋏ properSpan (matrix D g) (rows D g) (basisCount f m c L) := by
-    simpa [family] using h.allE g
-  exact .impE rule hg
+  ipra_elim h at g with [hg] using [family]
 
 theorem candidate_complete (f m c L D g v : PTm n)
     (hShape : Γ ⊢[PRAAx] shape (matrix D g) (rows D g) (basisCount f m c L))
@@ -122,43 +120,25 @@ theorem coveredAt_reflected (f m c L D v : PTm n) (hF : Γ ⊢[PRAAx] family f m
     (h : Γ ⊢[PRAAx] coveredAt f m c L D v) : Γ ⊢[PRAAx]
     Foundations.FiniteCoverAssignment.hasCover testBody (length D) v (data f m c L D) := by
   have Fs : Γ.map Fm.shift ⊢[PRAAx] family (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift D) := by
-    simpa only [Fm.shift,subst_family,Syn.shift] using hF.shift
+    simpa only [Fm.shift, subst_family, Syn.shift] using hF.shift
   refine .exE h ?_
-  let Δ := (lt (var 0) (length (Syn.shift D)) ⋏
-    hasCoefficients (matrix (Syn.shift D) (var 0)) (rows (Syn.shift D) (var 0))
-      (basisCount (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L))
-      (point (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift v))) :: Γ.map Fm.shift
-  have accepted := candidate_complete (Γ := Δ) (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift D)
+  have accepted := candidate_complete (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift D)
     (var 0) (Syn.shift v) (.andE₁ (family_at _ _ _ _ _ _ Fs.wk (.andE₁ Prf.hyp0))) (.andE₂ Prf.hyp0)
-  have out : Δ ⊢[PRAAx] Foundations.FiniteCoverAssignment.hasCover testBody (length (Syn.shift D)) (Syn.shift v)
-      (data (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift D)) := by
-    refine .exI (var 0) ?_
-    have nonzero : Δ ⊢[PRAAx] neg (inst3 testBody (var 0) (Syn.shift v)
-        (data (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift D)) ≐ zero) :=
-      .impI (succ_ne_zero (accepted.wk.eqSymm.eqTrans Prf.hyp0))
-    simpa only [Foundations.FiniteCoverAssignment.hasCover,Fm.subst_and,subst_lt,subst_neg,Fm.subst_eq,
-      subst_inst3,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,ConciseIPRA.PTm.subst_zero] using
-      Prf.andI (.andE₁ (Prf.hyp0 : Δ ⊢[PRAAx] _)) nonzero
-  simpa only [Δ,Fm.shift,Foundations.FiniteCoverAssignment.subst_hasCover,subst_length,subst_data,Syn.shift] using out
+  simp only [Fm.shift, Foundations.FiniteCoverAssignment.subst_hasCover, subst_length, subst_data]
+  refine .exI (var 0) ?_
+  simp only [Foundations.FiniteCoverAssignment.hasCover, Fm.subst_and, subst_lt, subst_neg, Fm.subst_eq,
+    subst_inst3, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero]
+  exact .andI (.andE₁ Prf.hyp0) (.impI (succ_ne_zero (accepted.wk.eqSymm.eqTrans Prf.hyp0)))
 
 theorem covered_at (f m c L P D i : PTm n) (h : Γ ⊢[PRAAx] covered f m c L P D)
     (hi : Γ ⊢[PRAAx] lt i (length P)) : Γ ⊢[PRAAx] coveredAt f m c L D (entry P i) := by
-  have rule : Γ ⊢[PRAAx] lt i (length P) ⟶ coveredAt f m c L D (entry P i) := by
-    simpa [covered] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [covered]
 
 theorem generic_cover (f m c L P D : PTm n) (hF : Γ ⊢[PRAAx] family f m c L D)
     (h : Γ ⊢[PRAAx] covered f m c L P D) : Γ ⊢[PRAAx]
     Foundations.FiniteCoverAssignment.cover testBody P (length D) (data f m c L D) := by
-  have Fs : Γ.map Fm.shift ⊢[PRAAx] family (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift D) := by
-    simpa only [Fm.shift,subst_family,Syn.shift] using hF.shift
-  have cs : Γ.map Fm.shift ⊢[PRAAx] covered (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift P) (Syn.shift D) := by
-    simpa only [Fm.shift,subst_covered,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (Syn.shift P)) :: Γ.map Fm.shift
-  have reflected := coveredAt_reflected (Γ := Δ) (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift D)
-    (entry (Syn.shift P) (var 0)) Fs.wk (covered_at _ _ _ _ _ _ _ cs.wk Prf.hyp0)
-  simpa only [Δ,Syn.shift,subst_length,subst_data] using reflected
+  ipra_enter [hi] with [hF, h]
+  exact coveredAt_reflected _ _ _ _ _ _ hF (covered_at _ _ _ _ _ _ (var 0) h hi)
 
 theorem group_hasCoefficients (f m c L P D g r : PTm n) (hF : Γ ⊢[PRAAx] family f m c L D)
     (h : Γ ⊢[PRAAx] covered f m c L P D) (hr : Γ ⊢[PRAAx] lt r (length (group f m c L P D g))) : Γ ⊢[PRAAx]
@@ -171,16 +151,9 @@ theorem group_hasCoefficients (f m c L P D g r : PTm n) (hF : Γ ⊢[PRAAx] fami
 theorem pointMembership_groups (f m c L P D g : PTm n) (hF : Γ ⊢[PRAAx] family f m c L D)
     (h : Γ ⊢[PRAAx] covered f m c L P D) : Γ ⊢[PRAAx]
     pointMembership f m c L (group f m c L P D g) (matrix D g) (rows D g) := by
-  have Fs : Γ.map Fm.shift ⊢[PRAAx] family (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift D) := by
-    simpa only [Fm.shift,subst_family,Syn.shift] using hF.shift
-  have cs : Γ.map Fm.shift ⊢[PRAAx] covered (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift P) (Syn.shift D) := by
-    simpa only [Fm.shift,subst_covered,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (group (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift P) (Syn.shift D) (Syn.shift g))) :: Γ.map Fm.shift
-  simpa only [Δ,Syn.shift,subst_group,subst_matrix,subst_rows,point,
-    GaussianSuperellipticSubspaceFromSpan.pointVector,GaussianRationalFiberGrouping.abscissa,GaussianRationalFiberGrouping.ordinate] using
-    group_hasCoefficients (Γ := Δ) (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift P) (Syn.shift D) (Syn.shift g)
-      (var 0) Fs.wk cs.wk Prf.hyp0
+  ipra_enter [hr] with [hF, h] using [point, GaussianSuperellipticSubspaceFromSpan.pointVector,
+    GaussianRationalFiberGrouping.abscissa, GaussianRationalFiberGrouping.ordinate]
+  exact group_hasCoefficients _ _ _ _ _ _ _ (var 0) hF h hr
 
 def testF : PR 3 := PTm.toPR testBody
 def testRun (g v p : PTm n) : PTm n := ap3 testF g v p

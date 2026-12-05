@@ -40,23 +40,9 @@ theorem group_bounds (f m c L P D : PTm n)
     (hCurve : Γ ⊢[PRAAx] curveInput f m c) (hPoints : Γ ⊢[PRAAx] points f m P)
     (hFamily : Γ ⊢[PRAAx] family f m c L D) (hCovered : Γ ⊢[PRAAx] covered f m c L P D) :
     Γ ⊢[PRAAx] groupBounds testBody P (length D) (data f m c L D) L := by
-  have hCs : Γ.map Fm.shift ⊢[PRAAx] curveInput (Syn.shift f) (Syn.shift m) (Syn.shift c) := by
-    simpa [Fm.shift, Syn.shift] using hCurve.shift
-  have hPs : Γ.map Fm.shift ⊢[PRAAx] points (Syn.shift f) (Syn.shift m) (Syn.shift P) := by
-    simpa [points, Fm.shift, Syn.shift] using hPoints.shift
-  have hFs : Γ.map Fm.shift ⊢[PRAAx] family (Syn.shift f) (Syn.shift m) (Syn.shift c)
-      (Syn.shift L) (Syn.shift D) := by
-    simpa [Fm.shift, Syn.shift] using hFamily.shift
-  have hCovs : Γ.map Fm.shift ⊢[PRAAx] covered (Syn.shift f) (Syn.shift m) (Syn.shift c)
-      (Syn.shift L) (Syn.shift P) (Syn.shift D) := by
-    simpa [Fm.shift, Syn.shift] using hCovered.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (Syn.shift D)) :: Γ.map Fm.shift
-  have b := group_bound (Γ := Δ) (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift P)
-    (Syn.shift D) (var 0) hCs.wk hPs.wk hFs.wk hCovs.wk Prf.hyp0
-  have lengthGroup := group_length (Γ := Δ) testBody (Syn.shift P) (length (Syn.shift D))
-    (data (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift L) (Syn.shift D)) (var 0)
-  simpa [Δ, Syn.shift] using le_congr lengthGroup (.eqRefl _) b
+  ipra_enter [hg] with [hCurve, hPoints, hFamily, hCovered] using [points]
+  exact le_congr (group_length testBody _ _ _ (var 0)) (.eqRefl _)
+    (group_bound _ _ _ _ _ _ (var 0) hCurve hPoints hFamily hCovered hg)
 
 theorem bound (f m c L P D : PTm n)
     (hCurve : Γ ⊢[PRAAx] curveInput f m c) (hPoints : Γ ⊢[PRAAx] points f m P)
