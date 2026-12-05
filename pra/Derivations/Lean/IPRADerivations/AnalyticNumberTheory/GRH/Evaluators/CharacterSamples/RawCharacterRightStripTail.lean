@@ -24,7 +24,7 @@ open ChangedLevelPrimeFactor (primeSample)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem weight_of_power (S K a b N : PTm n)
+theorem weight_of_power (S K a b N : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (small : Γ ⊢[PRAAx] le (pw S b) (pw N a)) :
     Γ ⊢[PRAAx] le (S*rootWeight K a b N) (unit K) := by
   let w := rootWeight K a b N
@@ -68,7 +68,7 @@ theorem phase_bound (p N tpos tneg den : PTm n)
     (le_congr (by ipra_ring) (by ipra_ring) (Common.add_le_add (le_refl (num 64*unit p)) hu))
     (ComplexPhaseMagnitude.sample_bound p N tpos tneg den (.andI hN hd))
 
-private theorem weighted_phase_of_weight (P K p N a b tpos tneg den : PTm n)
+theorem weighted_phase_of_weight (P K p N a b tpos tneg den : PTm n)
     (hp : Γ ⊢[PRAAx] le (num 7) p) (hN : Γ ⊢[PRAAx] le one N) (hP : Γ ⊢[PRAAx] le one P)
     (hw : Γ ⊢[PRAAx] le (P*rootWeight K a b N) (unit K)) (hd : Γ ⊢[PRAAx] le one den) :
     Γ ⊢[PRAAx] bounded (weightedPhase K p a b tpos tneg den N) (num 65) (P*num 64) := by
@@ -86,7 +86,7 @@ theorem weighted_phase_square_bound (K p N a b tpos tneg den : PTm n)
     Γ ⊢[PRAAx] bounded (weightedPhase K p a b tpos tneg den N) (num 65) (pw N two*num 64) :=
   weighted_phase_of_weight _ _ _ _ _ _ _ _ _ hp hN (pw_one_le hN _) (square_weight K a b N hb ha hN) hd
 
-private theorem factor_of_weight (P q ordinal c K p N a b tpos tneg den : PTm n)
+theorem factor_of_weight (P q ordinal c K p N a b tpos tneg den : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
     (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
     (hN : Γ ⊢[PRAAx] le one N) (hP : Γ ⊢[PRAAx] le one P)
