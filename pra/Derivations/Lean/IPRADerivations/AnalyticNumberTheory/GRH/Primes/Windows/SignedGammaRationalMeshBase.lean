@@ -22,17 +22,18 @@ open GaussianDominantPairAlgebra
 open GaussianPositiveExponentialProduct (positive_scalar_sum)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction original_monomial_lower)
 open GaussianPositiveRealArithmetic (natural_representation)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (canonical_unique ofGaussian_canonical positive_product qmul represents_congr)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalLowerBounds (lower lower_to_cleared lower_congr reciprocal_identity_of_lower)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalMetric (qsub)
+open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalPolynomialExponential (scalarBody scalarSum)
 open GaussianRationalReciprocal (power powerF qone reciprocal_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalTravelScaling (inverse_radius)
 open GaussianReciprocalHorner (qmul_one_right)
-open PrimeRemainderRationalSuffixFactors (combined_gap gap_covers_common_mass)
+open PrimeRemainderRationalSuffixFactors (combined_gap gap_covers_common_mass negative_suffix_factor_distance)
 open RationalGaussianEmbedding (axis_roundtrip embed_from_representation)
 open RationalSupMetric (denominatorOf)
 open SignedGammaExponentialRateStep (input multiplier)
@@ -212,5 +213,38 @@ theorem literal_signed_node_at_ratio (grid : Grid) (horizon : PTm 1) (fpos fneg 
   have now := qsub_congr (power_series_congr fpos hN hy hb) (power_series_congr fneg hN hy hb)
   exact read.eqTrans ((qmul_congr scale now).eqTrans
     (qmul_congr (.eqRefl _) (signed_series_at_ratio fpos fneg N x U V hV)))
+
+/-- Transfer a comparison of two actual physical mesh bases to their
+normalized negative suffix factors. Both grids and the error clock may
+be chosen independently. -/
+theorem literal_negative_suffix_factor_distance (first second : Grid)
+    (x y A F Q K i A' F' Q' K' j X Y E H : PTm n)
+    (hfirst : Γ ⊢[PRAAx] le one (Grid.scalarAt first.denominator x))
+    (hsecond : Γ ⊢[PRAAx] le one (Grid.scalarAt second.denominator y))
+    (hF : Γ ⊢[PRAAx] le one F) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hF' : Γ ⊢[PRAAx] le one F') (hQ' : Γ ⊢[PRAAx] le one Q')
+    (hY : Γ ⊢[PRAAx] le one Y) (hH : Γ ⊢[PRAAx] le one H) (hxy : Γ ⊢[PRAAx] le X Y)
+    (near : Γ ⊢[PRAAx] distanceBounded (nodeBase first (pairT x (multiplier A F Q K)) i)
+      (nodeBase second (pairT y (multiplier A' F' Q' K')) j) E H) :
+    let B := Grid.scalarAt first.denominator x
+    let D := Grid.scalarAt second.denominator y
+    let U := nodeNumerator B A F Q K i
+    let V := nodeDenominator B A F Q K i
+    let W := nodeNumerator D A' F' Q' K' j
+    let Z := nodeDenominator D A' F' Q' K' j
+    Γ ⊢[PRAAx] distanceBounded (radiusPoint (monus V U*Y) (monus (V*Y) (U*X)))
+      (radiusPoint (monus Z W*Y) (monus (Z*Y) (W*X))) (E*succ B+succ B*succ D*E) H := by
+  intro B D U V W Z
+  have a := literal_node_ratio first x A F Q K i hfirst hF hQ
+  have b := literal_node_ratio second y A' F' Q' K' j hsecond hF' hQ'
+  have huv : Γ ⊢[PRAAx] lt U V := a.andE₂.andE₁
+  have hwz : Γ ⊢[PRAAx] lt W Z := b.andE₂.andE₁
+  have hV : Γ ⊢[PRAAx] le one V := le_trans a.andE₁ (le_of_lt huv)
+  have hZ : Γ ⊢[PRAAx] le one Z := le_trans b.andE₁ (le_of_lt hwz)
+  have low := suffix_rate_gap_budget B A F Q K i X Y hfirst hF hQ hxy
+  have low' := suffix_rate_gap_budget D A' F' Q' K' j X Y hsecond hF' hQ' hxy
+  exact negative_suffix_factor_distance U V W Z X Y (succ B) (succ D) E H hV hZ hY
+    (Common.one_le_succ B) (Common.one_le_succ D) hH huv hwz hxy low low'
+    (distance_congr a.andE₂.andE₂ b.andE₂.andE₂ (.eqRefl E) (.eqRefl H) near)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaRationalMeshBase
