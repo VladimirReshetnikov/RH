@@ -154,7 +154,7 @@ def weightedBody (w : PTm 2) : PTm 2 :=
   let v := sndT z
   qmul (inst2 w (var 0) (sndT v)) (signedColumn (fstT u) (sndT u) (fstT v) (succ (var 0)))
 
-private theorem weighted_at (w : PTm 2) (q d p x i : PTm n) :
+theorem weighted_at (w : PTm 2) (q d p x i : PTm n) :
     Γ ⊢[PRAAx] inst2 (weightedBody w) i (parameters q d p x) ≐
       qmul (inst2 w i x) (signedColumn q d p (succ i)) := by
   let z := parameters q d p x
