@@ -47,22 +47,20 @@ private theorem input_cap_le_germ_cap (M : PTm n) :
   have doub : Γ ⊢[PRAAx] le M (M+M) := le_add_right _ _
   exact le_trans square (le_trans (Common.mul_le_mul doub doub) (le_add_right _ _))
 
-/-- On the same explicit cubic-mesh threshold used for the derivative
-bound, both actual scaled-value denominators have quantitative margins. -/
-theorem sample_margins (Q d B a g M D : PTm n)
+/-- A paid query in the normalized chart gives margins for its unit
+factor and for the physical denominator of the centered quotient. -/
+theorem point_margins (Q d B u M D : PTm n)
     (lq : Γ ⊢[PRAAx] length Q ≐ succ d)
     (hQ : Γ ⊢[PRAAx] coefficientBounds Q M) (hD : Γ ⊢[PRAAx] le one D)
-    (hB : Γ ⊢[PRAAx] le one B) (ha : Γ ⊢[PRAAx] le one a)
+    (hB : Γ ⊢[PRAAx] le one B) (hu : Γ ⊢[PRAAx] canonical u)
     (h₀ : Γ ⊢[PRAAx] lower (evaluate Q qzero) one D)
-    (ht : Γ ⊢[PRAAx] le (g*meshThreshold M D B) (pw a (num 3))) :
-    let u := normalizedSample B a g
-    let t := radiusPoint g (pw a (num 3))
+    (ub : Γ ⊢[PRAAx] bounded u one (shiftDenominator (coefficientCap (M+M)) (D*D))) :
+    let t := qmul (radiusPoint one B) u
     Γ ⊢[PRAAx] lower (qadd qone u) one (num 4) ⋏
       lower (PrimeRemainderCenteredQuotient.shiftedDenominator t (evaluate Q u)) one (num 8*D) := by
-  intro u t
+  intro t
   let A := coefficientCap (M+M)
   let H := shiftDenominator A (D*D)
-  let L := pw a (num 3)
   have hTwo : Γ ⊢[PRAAx] le one two := Common.one_le_succ one
   have hFour : Γ ⊢[PRAAx] le one (num 4) := Common.one_le_succ (num 3)
   have hEight : Γ ⊢[PRAAx] le one (num 8) := Common.one_le_succ (num 7)
@@ -70,19 +68,12 @@ theorem sample_margins (Q d B a g M D : PTm n)
   have twoEight : Γ ⊢[PRAAx] le two (num 8) := le_of_eq_add (d := num 6) (by ipra_ring)
   have twoH : Γ ⊢[PRAAx] le two H :=
     le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul (Common.mul_le_mul twoEight hD2) (Common.one_le_succ A))
-  have hH := le_trans hTwo twoH
-  have hL := pw_one_le ha (num 3)
-  have spend : Γ ⊢[PRAAx] le ((g*B)*H) (one*L) :=
-    le_congr (mul_assoc g B H).eqSymm (one_mul L).eqSymm ht
-  have ub : Γ ⊢[PRAAx] bounded u one H := bounded_radius_mono _ _ _ _ _ hL hH spend (radius_bounded (g*B) L hL)
-  have hu : Γ ⊢[PRAAx] canonical u := GaussianRationalHorner.ofGaussian_canonical _ _ hL
-  have tc : Γ ⊢[PRAAx] canonical t := GaussianRationalHorner.ofGaussian_canonical _ _ hL
+  have tc : Γ ⊢[PRAAx] canonical t := GaussianRationalHorner.qmul_canonical _ _
   have uh : Γ ⊢[PRAAx] bounded u one two := bounded_radius_mono_den hTwo twoH ub
   have inv : Γ ⊢[PRAAx] bounded (radiusPoint one B) one one :=
     bounded_radius_mono_den (le_refl one) hB (radius_bounded one B hB)
   have th : Γ ⊢[PRAAx] bounded t one two :=
-    bound_congr (sample_physical_offset B a g hB ha) (one_mul one) (.eqRefl _)
-      (bounded_product_one_left hTwo inv uh)
+    bound_congr (.eqRefl t) (one_mul one) (.eqRefl _) (bounded_product_one_left hTwo inv uh)
   have denomOrder : Γ ⊢[PRAAx] le (shiftDenominator M D) H := by
     have hd : Γ ⊢[PRAAx] le D (D*D) :=
       le_congr (Common.mul_one_right D) (.eqRefl _) (Common.mul_le_mul (le_refl D) hD)
@@ -99,6 +90,36 @@ theorem sample_margins (Q d B a g M D : PTm n)
   have f := product_lower (qadd qone t) (evaluate Q u) one (num 4) one (two*D) hFour
     (positive_product _ _ hTwo hD) (near_unit_half t tc th) qf
   exact .andI (near_unit_half u hu uh) (lower_congr (.eqRefl _) (one_mul one) (by ipra_ring) f)
+
+/-- On the same explicit cubic-mesh threshold used for the derivative
+bound, both actual scaled-value denominators have quantitative margins. -/
+theorem sample_margins (Q d B a g M D : PTm n)
+    (lq : Γ ⊢[PRAAx] length Q ≐ succ d)
+    (hQ : Γ ⊢[PRAAx] coefficientBounds Q M) (hD : Γ ⊢[PRAAx] le one D)
+    (hB : Γ ⊢[PRAAx] le one B) (ha : Γ ⊢[PRAAx] le one a)
+    (h₀ : Γ ⊢[PRAAx] lower (evaluate Q qzero) one D)
+    (ht : Γ ⊢[PRAAx] le (g*meshThreshold M D B) (pw a (num 3))) :
+    let u := normalizedSample B a g
+    let t := radiusPoint g (pw a (num 3))
+    Γ ⊢[PRAAx] lower (qadd qone u) one (num 4) ⋏
+      lower (PrimeRemainderCenteredQuotient.shiftedDenominator t (evaluate Q u)) one (num 8*D) := by
+  intro u t
+  let A := coefficientCap (M+M)
+  let H := shiftDenominator A (D*D)
+  let L := pw a (num 3)
+  have hEight : Γ ⊢[PRAAx] le one (num 8) := Common.one_le_succ (num 7)
+  have hH : Γ ⊢[PRAAx] le one H :=
+    positive_product _ _ (positive_product _ _ hEight (positive_product D D hD hD)) (Common.one_le_succ A)
+  have hL := pw_one_le ha (num 3)
+  have spend : Γ ⊢[PRAAx] le ((g*B)*H) (one*L) :=
+    le_congr (mul_assoc g B H).eqSymm (one_mul L).eqSymm ht
+  have ub : Γ ⊢[PRAAx] bounded u one H := bounded_radius_mono _ _ _ _ _ hL hH spend (radius_bounded (g*B) L hL)
+  have hu : Γ ⊢[PRAAx] canonical u := GaussianRationalHorner.ofGaussian_canonical _ _ hL
+  have margins := point_margins Q d B u M D lq hQ hD hB hu h₀ ub
+  have shifted := GaussianRationalSyntheticDivision.qmul_congr
+    (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl qone) (sample_physical_offset B a g hB ha))
+    (.eqRefl (evaluate Q u))
+  exact .andI margins.andE₁ (lower_congr shifted (.eqRefl _) (.eqRefl _) margins.andE₂)
 
 /-- The numeric mesh threshold and the original center margin suffice to
 recover the physical centered quotient difference from the actual computed jet. -/
