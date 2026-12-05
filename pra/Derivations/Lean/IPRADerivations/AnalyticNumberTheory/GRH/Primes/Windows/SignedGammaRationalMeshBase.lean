@@ -16,6 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaRationalMeshBase
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianDominantPairAlgebra
   (radiusPoint radiusNumerator radius_congr radius_multiply radius_numerator_norm radius_power radius_represents)
 open GaussianPositiveExponentialProduct (positive_scalar_sum)
@@ -25,16 +26,21 @@ open GaussianRationalHorner (canonical_unique ofGaussian_canonical positive_prod
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalLowerBounds (lower lower_to_cleared lower_congr reciprocal_identity_of_lower)
 open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalMetric (qsub)
 open GaussianRationalPolynomialExponential (scalarBody scalarSum)
 open GaussianRationalReciprocal (power powerF qone reciprocal_canonical)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalTravelScaling (inverse_radius)
 open GaussianReciprocalHorner (qmul_one_right)
 open PrimeRemainderRationalSuffixFactors (combined_gap gap_covers_common_mass)
 open RationalGaussianEmbedding (axis_roundtrip embed_from_representation)
 open RationalSupMetric (denominatorOf)
 open SignedGammaExponentialRateStep (input multiplier)
-open SignedGammaGeometricPowerSeries (nodeBase)
+open SignedGammaGeometricPowerSeries
+  (geometricNumerator nodeBase nodeScale powerSeries signed_node_as_power_series signed_series_at_ratio)
+open SignedGammaGeometricWeights (geometricGrid)
+open SignedGammaLiteralMomentReadback (amplitudeBody)
+open SignedGammaSignedSampleJet (signedSamples)
 open SignedGammaWindowSelection (Grid)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -164,5 +170,47 @@ theorem suffix_rate_gap_budget (B A F Q K i X Y : PTm n)
   have first := mul_le_mul_right Y (node_gap_budget B A F Q K i hF hQ)
   have second := mul_le_mul_left (succ B) (gap_covers_common_mass U V X Y uv hXY)
   exact le_trans (le_congr (.eqRefl _) (mul_assoc (succ B) (monus V U) Y) first) second
+
+private theorem power_series_congr (f : PTm 2) {N M x y b c : PTm n}
+    (hN : Γ ⊢[PRAAx] N ≐ M) (hx : Γ ⊢[PRAAx] x ≐ y) (hb : Γ ⊢[PRAAx] b ≐ c) :
+    Γ ⊢[PRAAx] powerSeries f N x b ≐ powerSeries f M y c := by
+  unfold powerSeries
+  exact GaussianRationalFiniteSum.sum_index_congr _ hN (congrPairT hx hb)
+
+/-- At the actual positive rational mesh node, the signed sample has
+exact integer series columns over one common denominator. -/
+theorem literal_signed_node_at_ratio (grid : Grid) (horizon : PTm 1) (fpos fneg : PTm 2)
+    (x A F Q K j : PTm n) (hB : Γ ⊢[PRAAx] le one (Grid.scalarAt grid.denominator x))
+    (hF : Γ ⊢[PRAAx] le one F) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hj : Γ ⊢[PRAAx] lt j (succ (Grid.scalarAt grid.order x))) :
+    let B := Grid.scalarAt grid.denominator x
+    let U := nodeNumerator B A F Q K j
+    let V := nodeDenominator B A F Q K j
+    let p := pairT x (multiplier A F Q K)
+    let N := Grid.scalarAt horizon x
+    let g := geometricGrid grid horizon
+    Γ ⊢[PRAAx] entry (signedSamples (amplitudeBody g fpos) (amplitudeBody g fneg) p
+      (Grid.scalarAt horizon (fstT p)) (Grid.scalarAt grid.order (fstT p))) j ≐
+      qmul (nodeScale grid horizon x)
+        (qsub (radiusPoint (geometricNumerator fpos N x U V) (pw V N))
+          (radiusPoint (geometricNumerator fneg N x U V) (pw V N))) := by
+  intro B U V p N g
+  let y := fstT p
+  let T := Grid.scalarAt horizon y
+  let L := Grid.scalarAt grid.order y
+  let b := nodeBase grid p j
+  have hy : Γ ⊢[PRAAx] y ≐ x := fst_pair x (multiplier A F Q K)
+  have hN : Γ ⊢[PRAAx] T ≐ N := Prf.eqCongr horizon (fun _ => hy)
+  have hm : Γ ⊢[PRAAx] L ≐ Grid.scalarAt grid.order x := Prf.eqCongr grid.order (fun _ => hy)
+  have read := signed_node_as_power_series grid horizon fpos fneg p j
+    (lt_congr (.eqRefl j) (congrSucc hm.eqSymm) hj)
+  have ratio := literal_node_ratio grid x A F Q K j hB hF hQ
+  have hV : Γ ⊢[PRAAx] le one V := le_trans ratio.andE₁ (le_of_lt ratio.andE₂.andE₁)
+  have hb : Γ ⊢[PRAAx] b ≐ radiusPoint U V := ratio.andE₂.andE₂
+  have scale : Γ ⊢[PRAAx] nodeScale grid horizon y ≐ nodeScale grid horizon x := by
+    ipra_congr (nodeScale grid horizon (var 0) : PTm 1) with [hy]
+  have now := qsub_congr (power_series_congr fpos hN hy hb) (power_series_congr fneg hN hy hb)
+  exact read.eqTrans ((qmul_congr scale now).eqTrans
+    (qmul_congr (.eqRefl _) (signed_series_at_ratio fpos fneg N x U V hV)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaRationalMeshBase
