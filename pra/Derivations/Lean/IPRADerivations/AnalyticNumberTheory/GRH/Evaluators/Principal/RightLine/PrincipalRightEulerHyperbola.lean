@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightEulerCutoff
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedGaussianDirichletHyperbola
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedGaussianZeroTail
 
 /-! Principal prime-power and Dirichlet rows on the same finite arithmetic hyperbola. -/
 
@@ -11,27 +10,25 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightEulerHyperbola
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (projections projections_pack)
 open LeanProofs.IPRA.Signum (sg_zero sg_succ)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteSum (sum sum_shift_first sum_canonical termsEqual)
-open GaussianRationalFubini (row rowBody rowFirst row_entry rowSumBody row_sum_at)
-open GaussianRationalHorner (qmul qzero canonical_unique ofGaussian_canonical zero_represents)
+open GaussianRationalFiniteSum (sum)
+open GaussianRationalHorner (qmul qzero)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qzero_canonical qzero_add)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength)
 open PrincipalRightEulerCutoff (cutoffConvolution cutoffDerivative data subst_data convolutionBody convolution_body_at
   rowBudget summed_at_cutoff_clock)
-open PrincipalRightPrimePowerConvolution (convolution convolutionRow dirichletRow subst_dirichletRow)
+open PrincipalRightPrimePowerConvolution (convolutionRow dirichletRow subst_dirichletRow)
 open RetainedEulerCutoffClock (cutoffClock)
 open RetainedEulerWeightedProduct (logWeight subst_logWeight)
-open RetainedGaussianDirichletHyperbola (cell cellBody cell_body_at factorBody finite_hyperbola)
-open RetainedGaussianZeroTail (zeroTail sum_without_zero_tail)
+open RetainedGaussianDirichletHyperbola (cell cellBody cell_body_at factorBody
+  positive_divisor_row_of_zero_first divisor_convolution_as_hyperbola)
 open RetainedPrimePowerConvolution (divisorBit divisor_log_zero)
 open StandardGaussianFiniteFolds (naturalPoint)
 
@@ -104,77 +101,40 @@ private theorem conv_zero_bit (q l K p tpos tneg den m d : PTm n)
     Γ ⊢[PRAAx] convolutionRow q l K p tpos tneg den m d ≐ qzero :=
   (qmul_congr (divisor_log_zero l m d h) (.eqRefl _)).eqTrans (qmul_zero_left _)
 
-private theorem zero_past_dividend (q l K p tpos tneg den i j : PTm n)
-    (h : Γ ⊢[PRAAx] le (succ i) j) :
-    Γ ⊢[PRAAx] inst3 matrixBody i j (data q l K p tpos tneg den) ≐ qzero := by
-  let m := succ i
-  let d := succ j
-  have miss : Γ ⊢[PRAAx] neg (dvd d m) :=
-    .impI (le_lt_absurd _ (dvd_le' (Common.succ_pos _) Prf.hyp0 (Common.succ_pos _)) (Order.lt_succ_of_le h.wk))
-  have bit : Γ ⊢[PRAAx] divisorBit m d ≐ zero := mul_eq_zero_of_right (eqb_of_ne miss)
-  exact (cell_as_convolution_row q l K p tpos tneg den i j).eqTrans
-    (conv_zero_bit q l K p tpos tneg den m d bit)
-
-private theorem convolution_positive_divisors (q l K p tpos tneg den i : PTm n) :
-    Γ ⊢[PRAAx] convolution q l K p tpos tneg den (succ i) ≐
-      row matrixBody i (succ i) (data q l K p tpos tneg den) := by
-  let m := succ i
-  let x := data q l K p tpos tneg den
-  let y := PrincipalRightPrimePowerConvolution.data q l K p tpos tneg den m
-  let body := PrincipalRightPrimePowerConvolution.body
-  have firstEq := (PrincipalRightPrimePowerConvolution.body_at (Γ := Γ) q l K p tpos tneg den m zero).eqTrans
-    (conv_zero_bit q l K p tpos tneg den m zero (mul_eq_zero_of_left sg_zero))
-  have terms : Γ ⊢[PRAAx] termsEqual (LeanProofs.IPRA.shiftBody body) (rowBody matrixBody) m y (pairT i x) := by
-    refine .allI (.impI ?_)
-    simp only [m,x,y,Syn.shift,PrincipalRightPrimePowerConvolution.subst_data,subst_data,subst_pairT,PTm.subst_succ]
-    rw [LeanProofs.IPRA.inst2_shiftBody]
-    let s (u : PTm n) := Syn.shift u
-    let j : PTm (n+1) := var 0
-    let Δ := lt j (succ (s i)) :: Γ.map Fm.shift
-    have first := PrincipalRightPrimePowerConvolution.body_at (Γ := Δ)
-      (s q) (s l) (s K) (s p) (s tpos) (s tneg) (s den) (succ (s i)) (succ j)
-    have second := (row_entry (Γ := Δ) matrixBody (s i) j
-      (data (s q) (s l) (s K) (s p) (s tpos) (s tneg) (s den))).eqTrans
-      (cell_as_convolution_row (s q) (s l) (s K) (s p) (s tpos) (s tneg) (s den) (s i) j)
-    exact first.eqTrans second.eqSymm
-  have rest := GaussianRationalFiniteSum.sum_congr_bounded (LeanProofs.IPRA.shiftBody body) (rowBody matrixBody) m y (pairT i x) terms
-  exact (sum_shift_first body m y).eqTrans ((qadd_congr firstEq rest).eqTrans (qzero_add _ (sum_canonical _ _ _)))
-
-private theorem matrix_row_as_convolution (q l K p tpos tneg den i X : PTm n)
-    (hi : Γ ⊢[PRAAx] lt i X) :
-    Γ ⊢[PRAAx] row matrixBody i X (data q l K p tpos tneg den) ≐
-      convolution q l K p tpos tneg den (succ i) := by
-  let x := data q l K p tpos tneg den
-  have padding : Γ ⊢[PRAAx] zeroTail (rowBody matrixBody) (succ i) X (pairT i x) := by
-    refine .allI (.impI (.impI ?_))
-    simp only [x,Syn.shift,subst_data,subst_pairT,PTm.subst_succ]
-    let s (u : PTm n) := Syn.shift u
-    let j : PTm (n+1) := var 0
-    let Δ := le (succ (s i)) j :: lt j (s X) :: Γ.map Fm.shift
-    have first := row_entry (Γ := Δ) matrixBody (s i) j
-      (data (s q) (s l) (s K) (s p) (s tpos) (s tneg) (s den))
-    exact first.eqTrans (zero_past_dividend (s q) (s l) (s K) (s p) (s tpos) (s tneg) (s den) (s i) j Prf.hyp0)
-  exact (sum_without_zero_tail (rowBody matrixBody) (succ i) X (pairT i x) hi padding).eqTrans
-    (convolution_positive_divisors q l K p tpos tneg den i).eqSymm
-
 def cutoffProduct (q l K p tpos tneg den X : PTm n) : PTm n :=
   sum (factorBody eulerBody dirichletBody) X (pairT X (data q l K p tpos tneg den))
 
 theorem convolution_as_hyperbolic_product (q l K p tpos tneg den X : PTm n) :
     Γ ⊢[PRAAx] cutoffConvolution q l K p tpos tneg den X ≐ cutoffProduct q l K p tpos tneg den X := by
   let x := data q l K p tpos tneg den
-  have divRows : Γ ⊢[PRAAx] rowFirst matrixBody X X x ≐ cutoffConvolution q l K p tpos tneg den X := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded (rowSumBody matrixBody) convolutionBody X (pairT X x) x (.allI (.impI ?_))
-    simp only [x,Syn.shift,subst_data,subst_pairT]
-    let s (u : PTm n) := Syn.shift u
-    let j : PTm (n+1) := var 0
-    let Δ := lt j (s X) :: Γ.map Fm.shift
-    have first := row_sum_at (Γ := Δ) matrixBody j (s X)
-      (data (s q) (s l) (s K) (s p) (s tpos) (s tneg) (s den))
-    exact first.eqTrans ((matrix_row_as_convolution (s q) (s l) (s K) (s p)
-      (s tpos) (s tneg) (s den) j (s X) Prf.hyp0).eqTrans
-      (convolution_body_at (s q) (s l) (s K) (s p) (s tpos) (s tneg) (s den) j).eqSymm)
-  exact divRows.eqSymm.eqTrans (finite_hyperbola eulerBody dirichletBody X x)
+  refine divisor_convolution_as_hyperbola eulerBody dirichletBody convolutionBody X x (.allI (.impI ?_))
+  simp only [x,Syn.shift,subst_data]
+  let sh (u : PTm n) := Syn.shift u
+  let i : PTm (n+1) := var 0
+  let Δ := lt i (sh X) :: Γ.map Fm.shift
+  let y := PrincipalRightPrimePowerConvolution.data (sh q) (sh l) (sh K) (sh p) (sh tpos) (sh tneg) (sh den) (succ i)
+  have firstEq := (PrincipalRightPrimePowerConvolution.body_at (Γ := Δ)
+    (sh q) (sh l) (sh K) (sh p) (sh tpos) (sh tneg) (sh den) (succ i) zero).eqTrans
+      (conv_zero_bit (sh q) (sh l) (sh K) (sh p) (sh tpos) (sh tneg) (sh den) (succ i) zero
+        (mul_eq_zero_of_left sg_zero))
+  have hrow : Δ ⊢[PRAAx] GaussianRationalFubini.row matrixBody i (succ i)
+      (data (sh q) (sh l) (sh K) (sh p) (sh tpos) (sh tneg) (sh den)) ≐
+      sum PrincipalRightPrimePowerConvolution.body (succ (succ i)) y := by
+    refine (positive_divisor_row_of_zero_first eulerBody dirichletBody PrincipalRightPrimePowerConvolution.body i
+      (data (sh q) (sh l) (sh K) (sh p) (sh tpos) (sh tneg) (sh den)) y firstEq ?_).eqSymm
+    refine .allI (.impI ?_)
+    simp only [y,Syn.shift,PrincipalRightPrimePowerConvolution.subst_data,subst_data,ConciseIPRA.PTm.subst_succ]
+    let sh₂ (u : PTm (n+1)) := Syn.shift u
+    let j : PTm (n+2) := var 0
+    let Δ₂ := lt j (succ (sh₂ i)) :: Δ.map Fm.shift
+    have a := PrincipalRightPrimePowerConvolution.body_at (Γ := Δ₂)
+      (sh₂ (sh q)) (sh₂ (sh l)) (sh₂ (sh K)) (sh₂ (sh p))
+      (sh₂ (sh tpos)) (sh₂ (sh tneg)) (sh₂ (sh den)) (succ (sh₂ i)) (succ j)
+    have b := cell_as_convolution_row (Γ := Δ₂)
+      (sh₂ (sh q)) (sh₂ (sh l)) (sh₂ (sh K)) (sh₂ (sh p))
+      (sh₂ (sh tpos)) (sh₂ (sh tneg)) (sh₂ (sh den)) (sh₂ i) j
+    exact a.eqTrans b.eqSymm
+  exact hrow.eqTrans (convolution_body_at (sh q) (sh l) (sh K) (sh p) (sh tpos) (sh tneg) (sh den) i).eqSymm
 
 /-- The actual principal Euler product over positive pairs of product at most X approximates the log-weighted Dirichlet prefix. -/
 theorem hyperbolic_product_at_cutoff_clock (q l floor p tpos tneg den X : PTm n)

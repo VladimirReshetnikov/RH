@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedGaussianMultipleReindex
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedGaussianZeroTail
 import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionSelection.GaussianDominantPairAlgebra
 
 /-! A rectangular sum of Gaussian Dirichlet divisor rows is the finite
@@ -11,16 +12,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedGaussianDirichletHype
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
 open GaussianRationalHorner (qmul qzero subst_qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qzero_canonical qzero_add)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint radius_one radius_represents)
 open GaussianReciprocalHorner (qmul_one_right)
 open LeanProofs.IPRA (shiftBody inst2_shiftBody)
-open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalFubini (row rowFirst column columnFirst columnBody columnSumBody column_entry column_sum_at fubini)
+open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply sum_shift_first sum_canonical termsEqual)
+open GaussianRationalFubini (row rowBody rowFirst rowSumBody column columnFirst columnBody columnSumBody
+  row_entry row_sum_at column_entry column_sum_at fubini)
 open RetainedGaussianMultipleReindex (multiplesBody multiples_body_at maskedBody masked_at_multiple
   masked_at_nonmultiple sum_positive_multiples)
+open RetainedGaussianZeroTail (zeroTail sum_without_zero_tail)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -145,5 +149,68 @@ theorem finite_hyperbola (a b : PTm 2) (X x : PTm n) :
   exact (column_sum_at (cellBody a b) (var 0) (Syn.shift X) (Syn.shift x)).eqTrans
     ((column_as_positive_pairs a b (var 0) (Syn.shift X) (Syn.shift x)).eqTrans
       (factor_body_at a b (var 0) (Syn.shift X) (Syn.shift x)).eqSymm)
+
+/-- Any cell whose divisor strictly exceeds the dividend vanishes. -/
+theorem cell_zero_past_dividend (a b : PTm 2) (i j x : PTm n)
+    (h : Γ ⊢[PRAAx] le (succ i) j) :
+    Γ ⊢[PRAAx] inst3 (cellBody a b) i j x ≐ qzero := by
+  have miss : Γ ⊢[PRAAx] neg (dvd (succ j) (succ i)) :=
+    .impI (le_lt_absurd _ (dvd_le' (Common.succ_pos _) Prf.hyp0 (Common.succ_pos _)) (Order.lt_succ_of_le h.wk))
+  rw [cell_body_at]
+  exact cell_at_nonmultiple a b (succ i) (succ j) x miss
+
+/-- Trim the zero divisor tail beyond the dividend in a hyperbolic matrix row. -/
+theorem row_trim_past_dividend (a b : PTm 2) (i X x : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i X) :
+    Γ ⊢[PRAAx] row (cellBody a b) i X x ≐ row (cellBody a b) i (succ i) x := by
+  have padding : Γ ⊢[PRAAx] zeroTail (rowBody (cellBody a b)) (succ i) X (pairT i x) := by
+    refine .allI (.impI (.impI ?_))
+    simp only [Syn.shift,subst_pairT,ConciseIPRA.PTm.subst_succ]
+    let sh (u : PTm n) := Syn.shift u
+    let j : PTm (n+1) := var 0
+    let Δ := le (succ (sh i)) j :: lt j (sh X) :: Γ.map Fm.shift
+    have first := row_entry (Γ := Δ) (cellBody a b) (sh i) j (sh x)
+    exact first.eqTrans (cell_zero_past_dividend a b (sh i) j (sh x) Prf.hyp0)
+  exact sum_without_zero_tail (rowBody (cellBody a b)) (succ i) X (pairT i x) hi padding
+
+/-- Identify a 0-indexed convolution sum with a positive-divisor row when the 0-th term vanishes. -/
+theorem positive_divisor_row_of_zero_first (a b rowTerm : PTm 2) (i x y : PTm n)
+    (h0 : Γ ⊢[PRAAx] inst2 rowTerm zero y ≐ qzero)
+    (hpos : Γ ⊢[PRAAx] .all (lt (var 0) (succ (Syn.shift i)) ⟶
+      inst2 rowTerm (succ (var 0)) (Syn.shift y) ≐
+        inst3 (cellBody a b) (Syn.shift i) (var 0) (Syn.shift x))) :
+    Γ ⊢[PRAAx] sum rowTerm (succ (succ i)) y ≐ row (cellBody a b) i (succ i) x := by
+  let m := succ i
+  have terms : Γ ⊢[PRAAx] termsEqual (shiftBody rowTerm) (rowBody (cellBody a b)) m y (pairT i x) := by
+    refine .allI (.impI ?_)
+    simp only [m,Syn.shift,subst_pairT,ConciseIPRA.PTm.subst_succ]
+    rw [inst2_shiftBody]
+    let sh (u : PTm n) := Syn.shift u
+    let j : PTm (n+1) := var 0
+    let Δ := lt j (succ (sh i)) :: Γ.map Fm.shift
+    have first := hpos.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt j (succ (sh i)))
+    have second := row_entry (Γ := Δ) (cellBody a b) (sh i) j (sh x)
+    exact first.eqTrans second.eqSymm
+  have rest := GaussianRationalFiniteSum.sum_congr_bounded (shiftBody rowTerm)
+    (rowBody (cellBody a b)) m y (pairT i x) terms
+  exact (sum_shift_first rowTerm m y).eqTrans ((qadd_congr h0 rest).eqTrans (qzero_add _ (sum_canonical _ _ _)))
+
+/-- Convert a row-wise divisor convolution into a hyperbolic factor sum. -/
+theorem divisor_convolution_as_hyperbola (a b convBody : PTm 2) (X x : PTm n)
+    (hrows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift X) ⟶
+      row (cellBody a b) (var 0) (succ (var 0)) (Syn.shift x) ≐ inst2 convBody (var 0) (Syn.shift x))) :
+    Γ ⊢[PRAAx] sum convBody X x ≐ sum (factorBody a b) X (pairT X x) := by
+  have divRows : Γ ⊢[PRAAx] rowFirst (cellBody a b) X X x ≐ sum convBody X x := by
+    refine GaussianRationalFiniteSum.sum_congr_bounded (rowSumBody (cellBody a b)) convBody X
+      (pairT X x) x (.allI (.impI ?_))
+    simp only [Syn.shift,subst_pairT]
+    let sh (u : PTm n) := Syn.shift u
+    let j : PTm (n+1) := var 0
+    let Δ := lt j (sh X) :: Γ.map Fm.shift
+    have first := row_sum_at (Γ := Δ) (cellBody a b) j (sh X) (sh x)
+    have trim := row_trim_past_dividend a b j (sh X) (sh x) (Prf.hyp0 : Δ ⊢[PRAAx] lt j (sh X))
+    have rowEq := hrows.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt j (sh X))
+    exact first.eqTrans (trim.eqTrans rowEq)
+  exact divRows.eqSymm.eqTrans (finite_hyperbola a b X x)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedGaussianDirichletHyperbola
