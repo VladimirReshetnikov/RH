@@ -75,16 +75,19 @@ def sample (f : PTm 2) (p N j k : PTm n) : PTm n :=
 
 ipra_subst sample
 
-theorem sample_succ (f : PTm 2) (p N j k : PTm n) :
-    Γ ⊢[PRAAx] sample f p (succ N) j k ≐ qadd (sample f p N j k) (term f N p j k) := by
+theorem row_at (f : PTm 2) (p i j k : PTm n) :
+    Γ ⊢[PRAAx] inst2 (rowBody f) i (pairT p (pairT j k)) ≐ term f i p j k := by
   let data := pairT p (pairT j k)
   have tail : Γ ⊢[PRAAx] sndT data ≐ pairT j k := snd_pair _ _
-  have read : Γ ⊢[PRAAx] inst2 (rowBody f) N data ≐ term f N p j k := by
-    change Γ ⊢[PRAAx] Syn.subst ![N,data] (rowBody f) ≐ _
-    simp only [rowBody,subst_term,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-    ipra_congr (term f (var 0) (var 1) (var 2) (var 3) : PTm 4) with
-      [.eqRefl N, fst_pair p _, (congrFst tail).eqTrans (fst_pair j k), (congrSnd tail).eqTrans (snd_pair j k)]
-  exact (GaussianRationalFiniteSum.sum_succ (rowBody f) N data).eqTrans (qadd_congr (.eqRefl _) read)
+  change Γ ⊢[PRAAx] Syn.subst ![i,data] (rowBody f) ≐ _
+  simp only [rowBody,subst_term,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  ipra_congr (term f (var 0) (var 1) (var 2) (var 3) : PTm 4) with
+    [.eqRefl i, fst_pair p _, (congrFst tail).eqTrans (fst_pair j k), (congrSnd tail).eqTrans (snd_pair j k)]
+
+theorem sample_succ (f : PTm 2) (p N j k : PTm n) :
+    Γ ⊢[PRAAx] sample f p (succ N) j k ≐ qadd (sample f p N j k) (term f N p j k) :=
+  (GaussianRationalFiniteSum.sum_succ (rowBody f) N (pairT p (pairT j k))).eqTrans
+    (qadd_congr (.eqRefl _) (row_at f p N j k))
 
 private def sampleLaw (f : PTm 2) (p N j k : PTm n) : Fm PTm n :=
   qsub (sample f p N (succ j) k) (sample f p N j k) ≐ sample f p N j (succ k)
