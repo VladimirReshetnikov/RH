@@ -1,4 +1,3 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorScheduledTable
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialDegree
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicNormalization
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicApplications
