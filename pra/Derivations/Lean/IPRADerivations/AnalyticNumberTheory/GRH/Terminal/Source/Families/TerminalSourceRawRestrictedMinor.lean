@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalRectangularLeftInverse
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantFullRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceRawRestrictedRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowCauchyBinet
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorInertPrimeValuation
@@ -28,7 +28,7 @@ open GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_right)
 open GaussianScalarRectangularDeterminant (orderedData)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open TerminalMinorInertPrimeValuation (retainedMinor)
-open TerminalRectangularLeftInverse (rectangularLeftInverse rectangular_left_inverse_det)
+open GaussianScalarDeterminantFullRank (rectangularLeftInverse rectangular_left_inverse_det)
 open TerminalRowCauchyBinet
   (groupedBody groupedSum grouped_body_kept grouped_body_skipped rectangular_cauchy_binet_all)
 open TerminalRowIncreasing (increasingWordBit increasing_rows_bit_cases increasing_word_bit_reflection)

@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantMultiplication
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarIdentityDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.Expansions.GaussianScalarRectangularDeterminant
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Membership.GaussianRationalFullReducedSpan
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Pivoting.GaussianRationalRowSpanRewind
 
@@ -8,135 +9,164 @@ import IPRADerivations.Analysis.RationalArithmetic.Spans.Pivoting.GaussianRation
 
 The stored weights for the reduced rows represent each coordinate vector.
 Rewinding those weights gives coefficients for the original rows. Packing
-them as rows of one table gives a left inverse to the original square
-table. Determinant multiplicativity identifies the product of their scalar
-determinants with one. The computed rank and kernel criterion use the same
-row elimination and field equality as the weight construction.
+them as rows of one table gives a left inverse to an arbitrary full-column-rank
+rectangular (and in particular square) table. Determinant multiplicativity on
+square tables identifies the product of their scalar determinants with one,
+while rectangular products have determinant one directly. The computed rank and
+kernel criterion use the same row elimination and field equality as the weight
+construction.
 -/
 
 namespace LeanProofs.IPRA.Analysis.GaussianScalarDeterminantFullRank
 
 open_ipra exports
-open GaussianPolynomialDeterminantTerms (cell)
+open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalCurveFibers (gaussian_one_nonzero)
 open GaussianRationalFiberVandermonde (delta delta_canonical)
 open GaussianRationalHorner (qzero)
 open GaussianRationalMatrixFiniteSums
-  (matrixProduct scalarDot scalar_body_at product_lookup subst_matrixProduct subst_scalarData)
+  (matrixProduct scalarDot scalar_body_at subst_scalarData)
 open GaussianRationalPivotHistoryCount (allMarked subst_allMarked)
 open GaussianRationalRankNullityCriterion
-  (rank finalHistory count_full_marked rank_bound hasNonzeroNull deficit_has_nonzero_null)
-open GaussianRationalRowElimination (shape)
+  (rank finalHistory subst_finalHistory count_full_marked rank_bound hasNonzeroNull deficit_has_nonzero_null)
+open GaussianRationalRowElimination (shape subst_shape)
 open GaussianRationalRowSpan (combinationAt column_body_at subst_columnData)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
+open GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_right)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarIdentityDeterminant (identityTable identity_lookup identityEntries identityRow identity_det_of_entries)
+open GaussianScalarRectangularDeterminant (rectangularProduct subst_rectangularProduct rectangular_product_lookup)
 open GaussianTranslatedNonconstant (recode_congr recode_eq)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length)
 
 set_option autoImplicit false
+set_option maxHeartbeats 350000
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+/-- The coefficients expressing the `i`-th coordinate row in the `R` original rows. -/
+def rectangularInverseRow (A R N i : PTm n) : PTm n :=
+  GaussianRationalRowSpanRewind.originalWeights A R N N
+    (GaussianRationalFullReducedSpan.weights A R N (entry (identityTable N) i))
+
+ipra_subst rectangularInverseRow
+
+private def rectangularInverseBody : PTm 2 :=
+  rectangularInverseRow (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
+
+/-- A rectangular left inverse, computed from the original row and column dimensions. -/
+def rectangularLeftInverse (A R N : PTm n) : PTm n :=
+  sequence rectangularInverseBody N (pairT A (pairT R N))
+
+ipra_subst rectangularLeftInverse [subst_sequence, subst_pairT]
+
+theorem rectangular_left_inverse_row (A R N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] entry (rectangularLeftInverse A R N) i ≐ rectangularInverseRow A R N i := by
+  refine (sequence_decode rectangularInverseBody hi).eqTrans ?_
+  change Γ ⊢[PRAAx] Syn.subst ![i, pairT A (pairT R N)] rectangularInverseBody ≐ _
+  simp only [rectangularInverseBody, subst_rectangularInverseRow, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  have pair := snd_pair (Γ := Γ) A (pairT R N)
+  ipra_congr (rectangularInverseRow (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [fst_pair A (pairT R N), pair.fstE, pair.sndE, .eqRefl i]
+
+theorem rectangular_left_inverse_shape (A R N : PTm n) :
+    Γ ⊢[PRAAx] shape (rectangularLeftInverse A R N) N R := by
+  refine .andI (sequence_length _ _ _) (.allI (.impI ?_))
+  let A' := Syn.shift A
+  let R' := Syn.shift R
+  let N' := Syn.shift N
+  let i : PTm (n + 1) := var 0
+  let Δ := lt i N' :: Γ.map Fm.shift
+  let w := GaussianRationalFullReducedSpan.weights A' R' N' (entry (identityTable N') i)
+  have len := GaussianRationalRowSpanRewind.rewind_length (Γ := Δ) A' R' N' N' w N'
+    (GaussianRationalFullReducedSpan.weights_length _ _ _ _)
+  simpa only [Δ, A', R', N', i, w, Syn.shift, subst_rectangularLeftInverse, length] using
+    (congrFst (rectangular_left_inverse_row A' R' N' i (Prf.hyp0 : Δ ⊢[PRAAx] lt i N'))).eqTrans len
+
+private theorem rectangular_inverse_dot (A R N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] scalarDot (rectangularLeftInverse A R N) A R i j ≐
+      combinationAt A R (rectangularInverseRow A R N i) j := by
+  unfold scalarDot combinationAt
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  let sh (x : PTm n) := Syn.shift x
+  let u : PTm (n + 1) := var 0
+  let Δ := lt u (sh R) :: Γ.map Fm.shift
+  have row := rectangular_left_inverse_row (Γ := Δ) (sh A) (sh R) (sh N) (sh i) (Order.shift_lt hi).wk
+  have scalar := scalar_body_at (Γ := Δ) (rectangularLeftInverse (sh A) (sh R) (sh N)) (sh A) (sh i) (sh j) u
+  have column := column_body_at (Γ := Δ) (sh A) (rectangularInverseRow (sh A) (sh R) (sh N) (sh i)) (sh j) u
+  simpa only [Δ, sh, u, Syn.shift, subst_rectangularLeftInverse, subst_rectangularInverseRow,
+    subst_scalarData, subst_columnData] using
+    scalar.eqTrans ((qmul_congr (entry_congr row (.eqRefl _)) (.eqRefl _)).eqTrans column.eqSymm)
+
+private theorem rectangular_inverse_product_at (A R N i j : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
+    (marked : Γ ⊢[PRAAx] allMarked (finalHistory A R N) N)
+    (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] cell (rectangularProduct (rectangularLeftInverse A R N) A R N) i j ≐ delta i j := by
+  let v := entry (identityTable N) i
+  let w := GaussianRationalFullReducedSpan.weights A R N v
+  have coords := GaussianRationalFullReducedSpan.combination_coordinate A R N v j hA marked hj
+  have read := (recode_congr (identity_lookup N i j hi hj)).eqTrans (recode_eq _ (delta_canonical i j))
+  exact (rectangular_product_lookup _ _ _ _ _ _ hi hj).eqTrans ((rectangular_inverse_dot A R N i j hi).eqTrans
+    ((GaussianRationalRowSpanRewind.original_column A R N N w j hj).eqTrans (coords.eqTrans read)))
+
+/-- Full column rank gives identity entries in the rectangular product. -/
+theorem rectangular_left_inverse_entries (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
+    (hRank : Γ ⊢[PRAAx] rank A R N ≐ N) :
+    Γ ⊢[PRAAx] identityEntries (rectangularProduct (rectangularLeftInverse A R N) A R N) N := by
+  have mark := count_full_marked (finalHistory A R N) N hRank
+  unfold identityEntries identityRow
+  refine .allI (.impI (.allI (.impI ?_)))
+  let sh (x : PTm n) := Syn.shift (Syn.shift x)
+  let i : PTm (n + 1 + 1) := var (Fin.succ 0)
+  let j : PTm (n + 1 + 1) := var 0
+  let Δ := lt j (sh N) :: (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift).map Fm.shift
+  have hi : Δ ⊢[PRAAx] lt i (sh N) :=
+    (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+      lt (var 0) (Syn.shift N))).wk
+  have hj : Δ ⊢[PRAAx] lt j (sh N) := Prf.hyp0
+  have hs : Δ ⊢[PRAAx] shape (sh A) (sh R) (sh N) := by
+    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_shape] using hA.shift.wk.shift.wk
+  have ms : Δ ⊢[PRAAx] allMarked (finalHistory (sh A) (sh R) (sh N)) (sh N) := by
+    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_allMarked, subst_finalHistory] using mark.shift.wk.shift.wk
+  simpa only [Δ, sh, i, j, Syn.shift, Syn.subst_var, subst_rectangularProduct, subst_rectangularLeftInverse,
+    subst_cell] using rectangular_inverse_product_at (sh A) (sh R) (sh N) i j hs ms hi hj
+
+/-- The exact product of this left inverse with its original table has determinant one. -/
+theorem rectangular_left_inverse_det (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
+    (hRank : Γ ⊢[PRAAx] rank A R N ≐ N) :
+    Γ ⊢[PRAAx] scalarDet (rectangularProduct (rectangularLeftInverse A R N) A R N) N ≐ qone :=
+  identity_det_of_entries _ _ (rectangular_left_inverse_entries A R N hA hRank)
+
 /-- The coefficients expressing the `r`-th coordinate row in the original rows. -/
-def inverseRow (A m r : PTm n) : PTm n :=
-  GaussianRationalRowSpanRewind.originalWeights A m m m
-    (GaussianRationalFullReducedSpan.weights A m m (entry (identityTable m) r))
+def inverseRow (A m r : PTm n) : PTm n := rectangularInverseRow A m m r
 
 ipra_subst inverseRow
 
-private def inverseBody : PTm 2 := inverseRow (fstT (var 1)) (sndT (var 1)) (var 0)
-
 /-- Pack the actual coefficient rows in the scalar table representation. -/
-def leftInverse (A m : PTm n) : PTm n := sequence inverseBody m (pairT A m)
+def leftInverse (A m : PTm n) : PTm n := rectangularLeftInverse A m m
 
-ipra_subst leftInverse [subst_sequence, subst_pairT]
+ipra_subst leftInverse
 
 theorem left_inverse_row (A m r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) :
-    Γ ⊢[PRAAx] entry (leftInverse A m) r ≐ inverseRow A m r := by
-  refine (sequence_decode inverseBody hr).eqTrans ?_
-  change Γ ⊢[PRAAx] Syn.subst ![r, pairT A m] inverseBody ≐ _
-  simp only [inverseBody, subst_inverseRow, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (inverseRow (var 0) (var 1) (var 2) : PTm 3) with
-    [fst_pair A m, snd_pair A m, Prf.eqRefl r] using [subst_inverseRow]
+    Γ ⊢[PRAAx] entry (leftInverse A m) r ≐ inverseRow A m r :=
+  rectangular_left_inverse_row A m m r hr
 
-theorem left_inverse_shape (A m : PTm n) : Γ ⊢[PRAAx] shape (leftInverse A m) m m := by
-  refine .andI (sequence_length _ _ _) (.allI (.impI ?_))
-  let A' := Syn.shift A
-  let m' := Syn.shift m
-  let r : PTm (n + 1) := var 0
-  let Δ := lt r m' :: Γ.map Fm.shift
-  let w := GaussianRationalFullReducedSpan.weights A' m' m' (entry (identityTable m') r)
-  have len := GaussianRationalRowSpanRewind.rewind_length (Γ := Δ) A' m' m' m' w m'
-    (GaussianRationalFullReducedSpan.weights_length _ _ _ _)
-  simpa only [Δ, A', m', r, w, Syn.shift, subst_leftInverse, length] using
-    (congrFst (left_inverse_row A' m' r (Prf.hyp0 : Δ ⊢[PRAAx] lt r m'))).eqTrans len
-
-private theorem inverse_dot (A m r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) :
-    Γ ⊢[PRAAx] scalarDot (leftInverse A m) A m r j ≐ combinationAt A m (inverseRow A m r) j := by
-  unfold scalarDot combinationAt
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let A' := Syn.shift A
-  let m' := Syn.shift m
-  let r' := Syn.shift r
-  let j' := Syn.shift j
-  let k : PTm (n + 1) := var 0
-  let Δ := lt k m' :: Γ.map Fm.shift
-  have row := left_inverse_row (Γ := Δ) A' m' r' (Order.shift_lt hr).wk
-  have scalar := scalar_body_at (Γ := Δ) (leftInverse A' m') A' r' j' k
-  have column := column_body_at (Γ := Δ) A' (inverseRow A' m' r') j' k
-  simpa only [Δ, A', m', r', j', k, Syn.shift, subst_leftInverse, subst_inverseRow, subst_scalarData, subst_columnData] using
-    scalar.eqTrans ((qmul_congr (entry_congr row (.eqRefl _)) (.eqRefl _)).eqTrans column.eqSymm)
-
-private theorem inverse_product_at (A m r j : PTm n) (hA : Γ ⊢[PRAAx] shape A m m)
-    (marked : Γ ⊢[PRAAx] allMarked (finalHistory A m m) m)
-    (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] cell (matrixProduct (leftInverse A m) A m) r j ≐ delta r j := by
-  let v := entry (identityTable m) r
-  let w := GaussianRationalFullReducedSpan.weights A m m v
-  have coords := GaussianRationalFullReducedSpan.combination_coordinate A m m v j hA marked hj
-  have read := (recode_congr (identity_lookup m r j hr hj)).eqTrans (recode_eq _ (delta_canonical r j))
-  exact (product_lookup _ _ _ _ _ hr hj).eqTrans ((inverse_dot A m r j hr).eqTrans
-    ((GaussianRationalRowSpanRewind.original_column A m m m w j hj).eqTrans (coords.eqTrans read)))
+theorem left_inverse_shape (A m : PTm n) : Γ ⊢[PRAAx] shape (leftInverse A m) m m :=
+  rectangular_left_inverse_shape A m m
 
 /-- Full computed rank makes the actual product of the coefficient table with the input the identity. -/
 theorem left_inverse_entries (A m : PTm n) (hA : Γ ⊢[PRAAx] shape A m m)
     (hRank : Γ ⊢[PRAAx] rank A m m ≐ m) :
-    Γ ⊢[PRAAx] identityEntries (matrixProduct (leftInverse A m) A m) m := by
-  let mark := count_full_marked (finalHistory A m m) m hRank
-  let A' := Syn.shift A
-  let m' := Syn.shift m
-  have hs : Γ.map Fm.shift ⊢[PRAAx] shape A' m' m' := by
-    simpa only [A', m', Fm.shift, Syn.shift, GaussianRationalRowElimination.subst_shape] using hA.shift
-  have ms : Γ.map Fm.shift ⊢[PRAAx] allMarked (finalHistory A' m' m') m' := by
-    simpa only [A', m', Fm.shift, Syn.shift, subst_allMarked, GaussianRationalRankNullityCriterion.subst_finalHistory]
-      using mark.shift
-  refine .allI (.impI (.allI (.impI ?_)))
-  let A'' := Syn.shift A'
-  let m'' := Syn.shift m'
-  let r : PTm (n + 1 + 1) := var 1
-  let j : PTm (n + 1 + 1) := var 0
-  let Δ := lt j m'' :: (lt (var 0) m' :: Γ.map Fm.shift).map Fm.shift
-  have rr : Δ ⊢[PRAAx] lt r m'' := by
-    simpa only [Δ, r, m'', Fm.shift, Syn.shift, subst_lt, Syn.subst_var, Fin.succ_zero_eq_one, List.map_cons]
-      using (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) m').shift)
-  have shapeShift : Δ ⊢[PRAAx] shape A'' m'' m'' := by
-    simpa only [Δ, A'', m'', j, Fm.shift, Syn.shift, GaussianRationalRowElimination.subst_shape] using hs.wk.shift.wk
-  have markShift : Δ ⊢[PRAAx] allMarked (finalHistory A'' m'' m'') m'' := by
-    simpa only [Δ, A'', m'', j, Fm.shift, Syn.shift, subst_allMarked, GaussianRationalRankNullityCriterion.subst_finalHistory]
-      using ms.wk.shift.wk
-  simpa only [Δ, A'', m'', A', m', r, j, identityRow, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one,
-    subst_matrixProduct, subst_leftInverse] using
-    inverse_product_at A'' m'' r j shapeShift markShift rr (Prf.hyp0 : Δ ⊢[PRAAx] lt j m'')
+    Γ ⊢[PRAAx] identityEntries (matrixProduct (leftInverse A m) A m) m :=
+  rectangular_left_inverse_entries A m m hA hRank
 
 /-- The runtime scalar determinant is nonzero at full computed rank. -/
 theorem scalar_det_nonzero_of_rank (A m : PTm n) (hA : Γ ⊢[PRAAx] shape A m m)
     (hRank : Γ ⊢[PRAAx] rank A m m ≐ m) : Γ ⊢[PRAAx] neg (scalarDet A m ≐ qzero) := by
   have product := (GaussianScalarDeterminantMultiplication.scalar_det_multiply
     (Γ := Γ) (leftInverse A m) A m).eqSymm.eqTrans
-      (identity_det_of_entries _ _ (left_inverse_entries A m hA hRank))
+      (rectangular_left_inverse_det A m m hA hRank)
   refine .impI (.impE gaussian_one_nonzero (product.wk.eqSymm.eqTrans ?_))
   exact (qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _)
 
