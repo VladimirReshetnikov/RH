@@ -2129,6 +2129,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderNeg
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEntrySlope
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricPrimeNormalizedSuffix
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothSuffix
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothRateFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricMomentBoundary
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricMomentRecurrence
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricPrimeEndpointBound
