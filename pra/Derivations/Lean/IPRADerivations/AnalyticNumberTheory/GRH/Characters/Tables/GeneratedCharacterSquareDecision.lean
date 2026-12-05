@@ -20,6 +20,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private def row : PTm 2 := monus (squareSourceDigit (fstT (var 1)) (sndT (var 1)) (var 0)) one
 def witness (q o : PTm n) := wit row q (pairT q o)
 
+/-- The square-source digits encode the principal character on every residue. -/
+abbrev principalSquare (q o : PTm n) : Fm PTm n :=
+  Fm.all (lt (var 0) (Syn.shift q) ⟶ le (squareSourceDigit (Syn.shift q) (Syn.shift o) (var 0)) one)
+
 private theorem row_at (q o i : PTm n) :
     Γ ⊢[PRAAx] inst2 row i (pairT q o) ≐ monus (squareSourceDigit q o i) one := by
   have read : inst2 row i (pairT q o) =
@@ -34,8 +38,7 @@ private theorem row_at (q o i : PTm n) :
 /-- Every source square is either principal on all rows, or the
 computed witness is an in-range residue with a nontrivial digit. -/
 theorem square_cases (q o : PTm n) :
-    Γ ⊢[PRAAx] (Fm.all (lt (var 0) (Syn.shift q) ⟶
-        le (squareSourceDigit (Syn.shift q) (Syn.shift o) (var 0)) one)) ⋎
+    Γ ⊢[PRAAx] principalSquare q o ⋎
       (lt (witness q o) q ⋏ lt one (squareSourceDigit q o (witness q o))) := by
   refine (ex_cases row q (pairT q o)).orE (.orI₁ ?_) (.orI₂ ?_)
   · let Δ := (exB row q (pairT q o) ≐ zero) :: Γ
