@@ -12,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedEulerFixedGapQuotient
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit)
+open GaussianExponentialReference (unit_monotone)
 open GaussianNameArithmetic (multiplyModulus)
 open GaussianNameReciprocal (R modulus)
 open GaussianRationalHorner (positive_product)
@@ -51,6 +52,11 @@ private theorem dyadic_inverse_radius (A : PTm n) (hA : Γ ⊢[PRAAx] le one A) 
     exact le_congr read.eqSymm (.eqRefl _)
       (le_trans hFour (le_congr (Common.mul_one_right _) (.eqRefl _)
         (mul_le_mul_left (num 4) hA.wk)))
+
+/-- A positive budget has a dyadic majorant at most four times as large. -/
+theorem binary_unit_le (A : PTm n) (hA : Γ ⊢[PRAAx] le one A) :
+    Γ ⊢[PRAAx] le (unit (binaryLength A)) (num 4*A) :=
+  le_trans (unit_monotone (le_succ_self _)) (dyadic_inverse_radius A hA)
 
 private theorem reciprocal_initial_bound (q o a b u v den : PTm n)
     (h : Γ ⊢[PRAAx] source q o a b den) :
