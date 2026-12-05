@@ -60,29 +60,33 @@ private theorem order_zero (q o c l K p a b u v den X : PTm n) :
     (qmul_congr (power_zero _) (.eqRefl _)).eqTrans ((qmul_commutative qone f).eqTrans (qmul_one_right _ canon))
   simpa only [i,N,t,f,Δ,Syn.shift,subst_orderData,inst2_shiftBody,PTm.subst_zero] using read.eqTrans drop
 
-/-- The explicit error budget is independent of the terminal cutoff and
-the observation clocks. -/
-def rowError (q j b : PTm n) : PTm n :=
-  (two*denominatorLinear b)*(succ zero*factorError b zero+two)+cost q j (succ b) b zero zero b
+/-- The error budget at a variable rate is independent of the terminal cutoff and observation clocks. -/
+def rowErrorAtRate (q j a b : PTm n) : PTm n :=
+  (two*denominatorLinear b)*(succ zero*factorError b zero+two)+cost q j a b zero zero b
 
-ipra_subst rowError [RetainedVaryingEulerLogRecurrence.subst_factorError,RetainedEulerLogarithmicDerivative.cost,
+ipra_subst rowErrorAtRate [RetainedVaryingEulerLogRecurrence.subst_factorError,RetainedEulerLogarithmicDerivative.cost,
   RetainedFractionalNameInverse.witness,RetainedMobiusRightStripLower.denominatorLinear,GaussianDyadicPrefixBounds.subst_capLinear,
   GaussianNameReciprocal.subst_R,GaussianNameReciprocal.subst_modulus,GaussianNameReciprocal.subst_nameData,
   GaussianNameArithmetic.subst_multiplyModulus,RawCharacterFractionalLogTail.subst_strideBudget,RawCharacterFractionalLogName.subst_data,
   GaussianRootSchedule.subst_binaryLength,PTm.subst_num,PTm.subst_succ,PTm.subst_zero,one,two]
 
+def rowError (q j b : PTm n) : PTm n := rowErrorAtRate q j (succ b) b
+
+ipra_subst rowError [subst_rowErrorAtRate,PTm.subst_succ]
+
 /-- Any later admissible common cutoff and clock for the zeroth retained
-Euler prefix compare it with its original quotient sample. -/
-theorem retained_head_against_name (s q j b floor X p : PTm n)
-    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q j (succ b) b b)
+Euler prefix compare it with its original quotient sample at a variable rate. -/
+theorem retained_head_against_quotient (s q j a b floor X p : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q j a b b)
     (hX : Γ ⊢[PRAAx] le (namedCutoff s b zero) X)
     (hp : Γ ⊢[PRAAx] le (namedClock s X b zero) p)
     (hPrec : Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s)) :
-    let K := cutoffClock X (floor+p) p (succ b) b zero zero b
-    Γ ⊢[PRAAx] distanceBounded (eulerHead q j (p+num 552) p K p (succ b) b zero zero b X)
-      (retained s q j b one) (rowError q j b) (unit s) := by
+    let K := cutoffClock X (floor+p) p a b zero zero b
+    Γ ⊢[PRAAx] distanceBounded (eulerHead q j (p+num 552) p K p a b zero zero b X)
+      (ap2 RetainedEulerLogarithmicDerivative.quotientF s
+        (RetainedEulerLogarithmicDerivative.quotientData q j a b zero zero b))
+      (rowErrorAtRate q j a b) (unit s) := by
   intro K
-  let a := succ b
   let c := p+num 552
   let x := RetainedVaryingEulerCutoff.data q j c p K p a b zero zero b
   let y := RawCharacterFractionalLogName.data q j a b zero zero b one
@@ -99,6 +103,21 @@ theorem retained_head_against_name (s q j b floor X p : PTm n)
   have finite := euler_moment_against_refined_quotient s q j a b zero zero b floor X zero p hs hX hp hPrec
   have read := distance_congr (order_zero q j c p K p a b zero zero b X) drop (.eqRefl _) (.eqRefl _) finite
   have named := sampled_quotient s q j a b zero zero b hs hPrec
+  exact distance_triangle_same _ _ _ _ _ _ (unit_positive s) read named
+
+/-- Any later admissible common cutoff and clock for the zeroth retained
+Euler prefix compare it with its original quotient sample. -/
+theorem retained_head_against_name (s q j b floor X p : PTm n)
+    (hs : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q j (succ b) b b)
+    (hX : Γ ⊢[PRAAx] le (namedCutoff s b zero) X)
+    (hp : Γ ⊢[PRAAx] le (namedClock s X b zero) p)
+    (hPrec : Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s)) :
+    let K := cutoffClock X (floor+p) p (succ b) b zero zero b
+    Γ ⊢[PRAAx] distanceBounded (eulerHead q j (p+num 552) p K p (succ b) b zero zero b X)
+      (retained s q j b one) (rowError q j b) (unit s) := by
+  intro K
+  let a := succ b
+  have near := retained_head_against_quotient s q j a b floor X p hs hX hp hPrec
   have sameData : Γ ⊢[PRAAx] RetainedEulerLogarithmicDerivative.quotientData q j a b zero zero b ≐
       RetainedEulerLogarithmicDerivative.quotientData q j (b+one) b zero zero b := by
     ipra_congr (RetainedEulerLogarithmicDerivative.quotientData (var 0) (var 1) (var 2) (var 3)
@@ -111,7 +130,6 @@ theorem retained_head_against_name (s q j b floor X p : PTm n)
   have same : Γ ⊢[PRAAx] ap2 RetainedEulerLogarithmicDerivative.quotientF s
       (RetainedEulerLogarithmicDerivative.quotientData q j a b zero zero b) ≐ retained s q j b one :=
     congrAp2 _ (.eqRefl _) sameData
-  exact distance_triangle_same _ _ _ _ _ _ (unit_positive s) read
-    (distance_congr (.eqRefl _) same (.eqRefl _) (.eqRefl _) named)
+  exact distance_congr (.eqRefl _) same (.eqRefl _) (.eqRefl _) near
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderFiniteEulerRetainedName
