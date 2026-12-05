@@ -16,8 +16,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderMeanCorrectionP
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_length sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length)
 open GaussianBivariatePowerExpansion (evaluate_power_sum powerSum)
 open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_same)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
@@ -75,6 +75,33 @@ private theorem coefficient_at (L d K i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ 
   have ke := (congrSnd tail).eqTrans (snd_pair d K)
   exact qmul_congr (fst_pair _ _) (congrAp2 powerF
     ((congrMonus ke (.eqRefl _)).eqTrans (Common.monus_monus_of_le ((succ_monus_succ _ _).eqSymm.eqTrans hi))) de)
+
+private theorem slope_bounds (B g : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
+    Γ ⊢[PRAAx] bounded (slope B g) one one ⋏ bounded (qsub qzero (slope B g)) one one := by
+  let v := slope B g
+  have hG : Γ ⊢[PRAAx] le one (B+g) := le_trans hB (le_add_right B g)
+  have hv : Γ ⊢[PRAAx] bounded v one one :=
+    bounded_radius_mono v B (B+g) one one hG (le_refl one)
+      (le_congr (Common.mul_one_right' B) (one_mul (B+g)).eqSymm (le_add_right B g)) (radius_bounded B (B+g) hG)
+  have he : Γ ⊢[PRAAx] qsub qzero v ≐ qnegative v := qzero_add _ (qnegative_canonical v)
+  exact .andI hv (bound_congr he.eqSymm (.eqRefl one) (.eqRefl one) (bounded_negative v one one (le_refl one) hv))
+
+/-- The leading coefficient of the actual geometric correction buffer
+has norm at most one at every polynomial order. -/
+theorem leading_coefficient_bound (C B g K : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hC : Γ ⊢[PRAAx] bounded C one one) :
+    Γ ⊢[PRAAx] bounded (entry (polynomial C B g K) zero) one one := by
+  let v := slope B g
+  let d := qsub qzero v
+  let L := qmul C v
+  have slopes := slope_bounds B g hB
+  have first := bound_congr (.eqRefl L) (one_mul one) (.eqRefl one) (bounded_product_one hC slopes.andE₁)
+  have unitPower := LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base (Γ := Γ) K
+  have last := bound_congr (.eqRefl (power d K)) unitPower unitPower
+    (bounded_power d one one K (le_refl one) slopes.andE₂)
+  have readback := (entry_congr (.eqRefl (seriesBuffer L d K)) (monus_self (Γ := Γ) K).eqSymm).eqTrans
+    (coefficient_at L d K K (le_refl (succ K)))
+  exact bound_congr readback.eqSymm (one_mul one) (.eqRefl one) (bounded_product_one first last)
 
 private theorem evaluate_series (L d K x : PTm n) : Γ ⊢[PRAAx]
     evaluate (seriesBuffer L d K) x ≐ qmul L (GaussianRationalFiniteGeometric.geometricSum (qmul d x) (succ K)) := by
@@ -187,17 +214,12 @@ theorem correction_tail (C B g S j T K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   let N := succ K
   let U := qadd qone (qadd (radiusPoint g B) h)
   let M := correction C B g S j
-  have hG : Γ ⊢[PRAAx] le one G := le_trans hB (le_add_right B g)
   have hBS := positive_product B S hB hS
   have Ba : Γ ⊢[PRAAx] le (B*S) A :=
     le_trans (Common.mul_le_mul (le_add_right B g) (le_refl S)) (le_add_right _ _)
   have hA := le_trans hBS Ba
   have h1 : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl _
-  have hv : Γ ⊢[PRAAx] bounded v one one :=
-    bounded_radius_mono v B G one one hG h1
-      (le_congr (Common.mul_one_right' B) (one_mul G).eqSymm (le_add_right B g)) (radius_bounded B G hG)
-  have he : Γ ⊢[PRAAx] d ≐ qnegative v := qzero_add _ (qnegative_canonical v)
-  have hd := bound_congr he.eqSymm (.eqRefl one) (.eqRefl one) (bounded_negative v one one h1 hv)
+  have hd := (slope_bounds B g hB).andE₂
   have hh := bounded_radius_mono_same hS hj (radius_bounded j S hS)
   have hz : Γ ⊢[PRAAx] bounded z T S := bound_congr (.eqRefl z) (one_mul T) (.eqRefl S)
     (bounded_product_one_left hS hd hh)
