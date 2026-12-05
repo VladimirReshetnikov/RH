@@ -133,13 +133,22 @@ theorem precision_pays_of_length (q J L : PTm n)
     Γ ⊢[PRAAx] precisionPays q J L :=
   RetainedReportRadiusBudget.precision_pays_of_length q J L (axisDenominator q J) h
 
-/-- A vertex remains when the precision is too low or the vertex is outside the axis radius. -/
-def outsideAxis (q J L S i j : PTm n) : Fm PTm n :=
+/-- The vertex lies outside the explicit disk around one. -/
+def outsideRadius (q J S i j : PTm n) : Fm PTm n :=
   let H := J+num 8
   let D := num 4*centerDenominator q J
+  lt (S*S) ((D*D)*ComplexLogarithmRemainder.normSq (RetainedAxisGridDistance.axisDisplacement S H i j))
+
+/-- A vertex remains when the precision is too low or it is outside the axis radius. -/
+def outsideAxis (q J L S i j : PTm n) : Fm PTm n :=
   let c := binaryLength (num 8*axisDenominator q J)+num 539
-  lt (precisionExponentT q L H) c ⋎
-    lt (S*S) ((D*D)*ComplexLogarithmRemainder.normSq (RetainedAxisGridDistance.axisDisplacement S H i j))
+  lt (precisionExponentT q L (J+num 8)) c ⋎ outsideRadius q J S i j
+
+/-- A paid clock removes the precision alternative in the axis test. -/
+theorem outside_radius_of_precision (q J L S i j : PTm n)
+    (paid : Γ ⊢[PRAAx] precisionPays q J L) (other : Γ ⊢[PRAAx] outsideAxis q J L S i j) :
+    Γ ⊢[PRAAx] outsideRadius q J S i j :=
+  other.orE (.botE _ (le_lt_absurd _ paid.wk Prf.hyp0)) Prf.hyp0
 
 /-- A vertex in the residual strip can be supplied by the axis proof or
 by its finite test on the residual predicate. -/

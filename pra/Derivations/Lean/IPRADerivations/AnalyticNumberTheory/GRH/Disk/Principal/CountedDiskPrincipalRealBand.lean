@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalUniformPole
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalCofinalFloor
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalPoleCollar
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightStripSplitMargin
@@ -20,6 +21,7 @@ set_option maxRecDepth 4096
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalRealBand
 
 open_ipra
+open CountedDiskPrincipalGridCertificate (leftCertificateBit)
 open LeanProofs.IPRA.Analysis
 open CountedDiskPrincipalBoundaryCoordinates (realNumerator imaginaryPositive imaginaryNegative)
 open CountedDiskPrincipalBoundaryPhase (chart_query_anchor)
@@ -432,5 +434,32 @@ theorem two_cutoff_certificates_of_remaining (q N : PTm n)
       (CountedDiskPrincipalGridCertificate.leftCertificateBit q N (two*N) ≐ one) :=
   .andI (left_certificate_of_remaining_report q N N hq hN tested.andE₁)
     (left_certificate_of_remaining_report q N (two*N) hq hN tested.andE₂)
+
+/-- The original remaining node test is needed only beyond the uniform pole radius. -/
+def remainingNodeOutsideUniformPole (q J L S H j u : PTm n) : Fm PTm n :=
+  CountedDiskPrincipalUniformPole.outsidePole q J (chartPoint (vertexCenter J S H j) u) ⟶
+    remainingNode q J L S H j u
+
+private theorem uniform_pole_payment : CountedDiskPrincipalRawReport.paysNodeFloor (@remainingNodeOutsideUniformPole n) := by
+  unfold CountedDiskPrincipalRawReport.paysNodeFloor
+  intro Δ q J L S H i j u hq hL hS hH hl hr hj hu M B meshNear remaining
+  refine (CountedDiskPrincipalUniformPole.node_floor_or_outside q J L S H i j u
+    hq hL hS hH hl hr hj hu meshNear).orE Prf.hyp0 ?_
+  exact remaining_payment q J L S H i j u hq.wk hL.wk hS.wk hH.wk hl.wk hr.wk hj.wk hu.wk meshNear.wk
+    (remaining.wk.impE Prf.hyp0)
+
+/-- The literal principal report with the uniform pole neighborhood discharged. -/
+def remainingReportOutsideUniformPole (q N y : PTm n) : Fm PTm n :=
+  CountedDiskPrincipalRawReport.reportTest remainingNodeOutsideUniformPole q N y
+
+/-- The two original principal grid bits follow from their restricted tests. -/
+theorem two_cutoff_certificates_outside_uniform_pole (q N : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (tested : Γ ⊢[PRAAx] remainingReportOutsideUniformPole q N N ⋏ remainingReportOutsideUniformPole q N (two*N)) :
+    Γ ⊢[PRAAx] (leftCertificateBit q N N ≐ one) ⋏ (leftCertificateBit q N (two*N) ≐ one) :=
+  .andI (CountedDiskPrincipalRawReport.left_certificate_of_test remainingNodeOutsideUniformPole uniform_pole_payment
+    q N N hq hN tested.andE₁)
+    (CountedDiskPrincipalRawReport.left_certificate_of_test remainingNodeOutsideUniformPole uniform_pole_payment
+      q N (two*N) hq hN tested.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalRealBand

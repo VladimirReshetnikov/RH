@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedAxisReportCollar
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedOffAxisBandDecision
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedAxisReportPrecision
 
 /-! The original minimizing-slot report scan needs only vertices
 outside both certified neighborhoods. The inverse ordinate height,
@@ -15,7 +16,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open RetainedReportVertexMinimum (minimumAt)
 open RetainedReportRightStripScan (excess)
-open RetainedAxisReportCollar (outsideAxis leftMinimumOutsideAxis)
+open RetainedAxisReportCollar (outsideAxis outsideRadius outside_radius_of_precision leftMinimumOutsideAxis)
 open RetainedOffAxisBandDecision (outsideBand minimum_of_outside)
 open CountedGridResolutionTerm (resolutionT)
 open PrincipalRightGridFormula (denominatorT firstT)
@@ -24,9 +25,8 @@ open OneSidedReportScaleTerms (reportJT reportLT)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- Check the old inequality on precisely the active part of the left
-strip that eludes both the real-axis and off-axis center estimates. -/
-def remaining (q J L : PTm n) : Fm PTm n :=
+private def remainingWith (q J L : PTm n)
+    (outside : PTm (n+2) → PTm (n+2) → PTm (n+2) → Fm PTm (n+2)) : Fm PTm n :=
   let H := J+num 8
   let D := resolutionT q L H
   let S := denominatorT q L H D
@@ -34,9 +34,22 @@ def remaining (q J L : PTm n) : Fm PTm n :=
   .all (.all (lt (var 1) (up (succ (num 4*S))) ⟶
     lt (var 0) (up (succ (two*H*S))) ⟶ le (up (firstT q L H D)) (var 1) ⟶
     lt (var 1) (up S+up (excess q J L)) ⟶
-    (outsideAxis (up q) (up J) (up L) (up S) (var 1) (var 0) ⋏
-     outsideBand (up q) (up J) (up L) (up S) (var 1) (var 0)) ⟶
+    outside (up S) (var 1) (var 0) ⟶
     minimumAt (up q) (up J) (up D) (up S) (up H) (var 1) (var 0)))
+
+/-- Check the original minimum on the active strip outside both paid collars. -/
+def remaining (q J L : PTm n) : Fm PTm n :=
+  remainingWith q J L fun S i j =>
+    outsideAxis (liftGrid q) (liftGrid J) (liftGrid L) S i j ⋏
+    outsideBand (liftGrid q) (liftGrid J) (liftGrid L) S i j
+
+/-- At the original report precision, the axis condition is purely geometric. -/
+def remainingAfterAxisPayment (N y q : PTm n) : Fm PTm n :=
+  let J := reportJT q y
+  let L := reportLT N
+  remainingWith q J L fun S i j =>
+    outsideRadius (liftGrid q) (liftGrid J) S i j ⋏
+    outsideBand (liftGrid q) (liftGrid J) (liftGrid L) S i j
 
 /-- The two-sided off-axis collar eliminates points from the original
 left report scan even after the real-axis region has been removed. -/
@@ -53,7 +66,7 @@ theorem axis_complement (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   have hS : Γ ⊢[PRAAx] le one S :=
     PrincipalRightGridFormula.denominator_positive _ _ _ _ hq hL (GaussianCoefficientNameBounds.unit_positive _)
   refine .allI (.allI (.impI (.impI (.impI (.impI (.impI ?_))))))
-  unfold remaining at h
+  unfold remaining remainingWith at h
   have col : Δ ⊢[PRAAx] lt (var 1) (up (succ (num 4*S))) := hyp2.wk
   have row : Δ ⊢[PRAAx] lt (var 0) (up (succ (two*H*S))) := Prf.hyp1.wk
   have first : Δ ⊢[PRAAx] le (up (firstT q L H D)) (var 1) := Prf.hyp0.wk
@@ -85,5 +98,49 @@ theorem report_accepted (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
   RetainedAxisReportCollar.reportOrdinalsAccepted_of_axis_complement N y q hq
     (axis_complement _ _ _ hq (QuarticTaylorBudgets.strictBinaryLength_positive _) h)
+
+/-- The original counted clock discharges the axis precision on every
+active vertex, with the same bound at every ordinate and ordinal. -/
+theorem remaining_of_axis_paid (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingAfterAxisPayment N y q) :
+    Γ ⊢[PRAAx] remaining q (reportJT q y) (reportLT N) := by
+  let J := reportJT q y
+  let L := reportLT N
+  let H := J+num 8
+  let D := resolutionT q L H
+  let S := denominatorT q L H D
+  let up := @liftGrid n
+  let Δ := lt (var 1) (up S+up (excess q J L)) :: activeVertexContext q L H D Γ
+  have hJ : up J = reportJT (up q) (up y) := by
+    simp only [up, J, Syn.shift, OneSidedReportScaleTerms.subst_reportJT]
+  have hL : up L = reportLT (up N) := by
+    simp only [up, L, Syn.shift, OneSidedReportScaleTerms.subst_reportLT]
+  have pos : Δ ⊢[PRAAx] le one (up q) := (Order.shift_one_le (Order.shift_one_le hq)).wk.wk.wk.wk
+  have paid : Δ ⊢[PRAAx] RetainedAxisReportCollar.precisionPays (up q) (up J) (up L) := by
+    rw [hJ,hL]
+    exact RetainedAxisReportPrecision.precision_pays (up q) (up y) (up N) pos
+  refine .allI (.allI (.impI (.impI (.impI (.impI (.impI ?_))))))
+  unfold remainingAfterAxisPayment remainingWith at h
+  have col : Δ ⊢[PRAAx] lt (var 1) (up (succ (num 4*S))) := hyp2.wk
+  have row : Δ ⊢[PRAAx] lt (var 0) (up (succ (two*H*S))) := Prf.hyp1.wk
+  have first : Δ ⊢[PRAAx] le (up (firstT q L H D)) (var 1) := Prf.hyp0.wk
+  have tail : Δ ⊢[PRAAx] lt (var 1) (up S+up (excess q J L)) := Prf.hyp0
+  have test : Δ ⊢[PRAAx] (outsideRadius (up q) (up J) (up S) (var 1) (var 0) ⋏
+      outsideBand (up q) (up J) (up L) (up S) (var 1) (var 0)) ⟶
+      minimumAt (up q) (up J) (up D) (up S) (up H) (var 1) (var 0) :=
+    (((h.allOpen.allOpen.wk.wk.wk.wk.impE col).impE row).impE first).impE tail
+  let guard := outsideAxis (up q) (up J) (up L) (up S) (var 1) (var 0) ⋏
+    outsideBand (up q) (up J) (up L) (up S) (var 1) (var 0)
+  have outside : guard :: Δ ⊢[PRAAx] guard := Prf.hyp0
+  exact test.wk.impE (.andI
+    (outside_radius_of_precision (up q) (up J) (up L) (up S) (var 1) (var 0) paid.wk outside.andE₁)
+    outside.andE₂)
+
+/-- Accept the original retained report after checking the residual
+with its axis precision discharged. -/
+theorem report_accepted_after_axis_payment (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingAfterAxisPayment N y q) :
+    Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
+  report_accepted N y q hq (remaining_of_axis_paid N y q hq h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportCollarScan

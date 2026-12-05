@@ -64,7 +64,8 @@ private theorem double_scale (U c e : PTm n) :
 /-- The doubled magnitude used in the original report precision. -/
 def size (q J : PTm n) := two*majorantT q (J+num 8)
 
-private theorem anchor_bounds (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+/-- Bound the original anchor and the modulus-weighted anchor by the report magnitude. -/
+theorem anchor_bounds (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (anchor J) (size q J) ⋏ le (succ q*anchor J) (two*size q J) := by
   let X := pw (J+num 12) two
   let Y := pw (J+num 16) two
@@ -247,7 +248,8 @@ private theorem height_lower (q y : PTm n) : Γ ⊢[PRAAx] le (unit (num 26)) (r
   exact le_trans (le_trans init (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ pos)))
     (le_add_left _ _)
 
-private theorem size_lower (q y : PTm n) : Γ ⊢[PRAAx] le (unit (num 61)) (size q (reportJT q y)) := by
+/-- The literal report height gives a doubled magnitude of at least 2^61. -/
+theorem size_lower (q y : PTm n) : Γ ⊢[PRAAx] le (unit (num 61)) (size q (reportJT q y)) := by
   let J := reportJT q y
   let W := J+num 8+num 8
   have w : Γ ⊢[PRAAx] le (unit (num 26)) W :=

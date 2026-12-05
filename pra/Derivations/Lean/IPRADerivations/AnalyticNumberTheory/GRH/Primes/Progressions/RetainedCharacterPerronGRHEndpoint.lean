@@ -98,7 +98,8 @@ theorem grh_of_shifted_report_certificates
     accepted.andE₂.andE₂.andE₂
 
 open OneSidedReportScaleTerms (reportJT reportLT)
-open CountedDiskPrincipalRealBand (remainingReport two_cutoff_certificates_of_remaining)
+open CountedDiskPrincipalRealBand (remainingReport two_cutoff_certificates_of_remaining
+  remainingReportOutsideUniformPole two_cutoff_certificates_outside_uniform_pole)
 open RetainedReportRightStripScan (leftMinimum reportOrdinalsAccepted_of_left)
 
 /-- At both report cutoffs the principal scan tests the nodes left over
@@ -163,5 +164,37 @@ theorem grh_of_reports_outside_collars
   exact .andI principal.andE₁ (.andI principal.andE₂
     (.andI (RetainedReportCollarScan.report_accepted N N q hq data.andE₂.andE₁)
       (RetainedReportCollarScan.report_accepted N (two*N) q hq data.andE₂.andE₂)))
+
+/-- At both literal cutoffs the principal test omits the uniform pole
+collar and the retained test uses the paid geometric axis condition. -/
+def remainingReportInputsAfterPoleAndAxisPayment {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (remainingReportOutsideUniformPole q N N ⋏ remainingReportOutsideUniformPole q N (two*N)) ⋏
+    RetainedReportCollarScan.remainingAfterAxisPayment N N q ⋏
+    RetainedReportCollarScan.remainingAfterAxisPayment N (two*N) q
+
+/-- The remaining tests at the two original cutoffs suffice for the closed
+object GRH judgment after the uniform pole and axis payments. -/
+theorem grh_of_reports_after_pole_and_axis_payment
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsAfterPoleAndAxisPayment reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_shifted_report_certificates
+  refine .impI ?_
+  have inputs := h.wk.impE Prf.hyp0
+  refine .allI (.impI (.impI ?_))
+  let N := reportCutoff
+  let q : PTm 3 := var 0
+  let Δ := le q (isqrt N) :: dvd q reportModulus :: ([largeRange ⋏ sieveLargeRange] : List (Fm PTm 2)).map Fm.shift
+  have hd : Δ ⊢[PRAAx] dvd q reportModulus := Prf.hyp1
+  have hs : Δ ⊢[PRAAx] le q (isqrt N) := Prf.hyp0
+  have data : Δ ⊢[PRAAx] remainingReportInputsAfterPoleAndAxisPayment N q :=
+    (inputs.allOpen.wk.wk.impE hd).impE hs
+  have geometry := shifted_report_modulus hd hs
+  have hq := geometry.andE₂.andE₁
+  have principal := two_cutoff_certificates_outside_uniform_pole q N hq geometry.andE₁ data.andE₁
+  exact .andI principal.andE₁ (.andI principal.andE₂
+    (.andI (RetainedReportCollarScan.report_accepted_after_axis_payment N N q hq data.andE₂.andE₁)
+      (RetainedReportCollarScan.report_accepted_after_axis_payment N (two*N) q hq data.andE₂.andE₂)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint

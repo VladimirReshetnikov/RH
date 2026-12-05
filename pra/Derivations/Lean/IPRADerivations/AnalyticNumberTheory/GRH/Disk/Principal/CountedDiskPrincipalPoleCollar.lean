@@ -68,7 +68,8 @@ private theorem pole_radius (J : PTm n) :
   have v := tz.eqTrans (query_eq_vertex J one zero one zero (le_refl one))
   exact bound_congr v.eqSymm (quarter_numerator J) (.eqRefl _) h
 
-private theorem precision_budget (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+/-- The counted dyadic floor has room for the uniform inverse-modulus pole bound. -/
+theorem precision_budget (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (num 16*q) (floorDenominator q J L) := by
   let b := majorantBits q J
   let m := GaussianRootSchedule.binaryLength (num 128*L)
