@@ -94,22 +94,12 @@ theorem weighted_gram_diagonal_value (w : PTm 2) (A b N x i : PTm n) (hi : Γ �
   refine (original_weighted_gram_entry w A b N x hi hi).eqTrans ?_
   refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ b z z (.allI (.impI ?_))).eqTrans
     (embed_sum (normBody w) b z).eqSymm
-  let r : PTm (n + 1) := var 0
-  let Δ := lt r (Syn.shift b) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let x' := Syn.shift x
-  let i' := Syn.shift i
-  let z' := pairT A' (pairT x' (pairT i' i'))
-  have hw := gram_weight_at (Γ := Δ) w A' x' i' i' r
-  have hf := left_column_at (Γ := Δ) A' x' i' i' r
-  have hg := right_column_at (Γ := Δ) A' x' i' i' r
-  have natural : Δ ⊢[PRAAx] naturalPoint (inst2 (gramWeight w) r z') ≐ naturalPoint (inst2 w r x') := by
-    ipra_congr (naturalPoint (var 0) : PTm 1) with [hw] using [subst_naturalPoint]
-  have h := (qmul_congr (qmul_congr natural (point_congr hf)) hg).eqTrans
-    ((weighted_square_term (inst2 w r x') (cell A' r i')).eqTrans
-      (RationalGaussianRealPart.embed_congr (norm_body_at w A' x' i' r)).eqSymm)
-  simp only [z, Syn.shift, subst_pairT, dot_body_at]
-  simpa only [Δ, r, A', x', i', z', Syn.shift, embedBody, inst2, subst_embed] using h
+  simp [z, Syn.shift, dot_body_at]
+  rw [show inst2 (embedBody (normBody w)) (var 0) _ = embed (inst2 (normBody w) (var 0) _) from subst_embed _ _]
+  refine (qmul_congr (qmul_congr ?_ (point_congr (left_column_at _ _ _ _ (var 0))))
+    (right_column_at _ _ _ _ (var 0))).eqTrans
+    ((weighted_square_term _ _).eqTrans (RationalGaussianRealPart.embed_congr (norm_body_at w _ _ _ (var 0))).eqSymm)
+  ipra_congr (naturalPoint (var 0) : PTm 1) with [gram_weight_at w _ _ _ _ (var 0)] using [subst_naturalPoint]
 
 /-- The rational squared norm is nonnegative uniformly in the original columns and row count. -/
 theorem diagonal_value_nonnegative (w : PTm 2) (A b x i : PTm n) :
@@ -117,14 +107,7 @@ theorem diagonal_value_nonnegative (w : PTm 2) (A b x i : PTm n) :
   let z := pairT A (pairT x (pairT i i))
   refine rationalLE_congr (zero_sum b zero) (.eqRefl _)
     (RationalFiniteSum.sum_monotone zeroBody (normBody w) b zero z (.allI (.impI ?_)))
-  let r : PTm (n + 1) := var 0
-  let Δ := lt r (Syn.shift b) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let x' := Syn.shift x
-  let i' := Syn.shift i
-  have h := rationalLE_congr (Γ := Δ) (.eqRefl _) (norm_body_at w A' x' i' r).eqSymm
-    (weighted_square_nonnegative (inst2 w r x') (cell A' r i'))
-  have hz : inst2 zeroBody (var 0 : PTm (n + 1)) zero = natCode zero := zero_term _ _
-  simpa only [Δ, r, A', x', i', z, Syn.shift, subst_pairT, PTm.subst_zero, RationalFiniteSum.term, hz] using h
+  simp [z, Syn.shift]
+  exact rationalLE_congr (.eqRefl _) (norm_body_at w _ _ _ (var 0)).eqSymm (weighted_square_nonnegative _ _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramDiagonal

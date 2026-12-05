@@ -106,16 +106,11 @@ private theorem fraction_sum (t : PTm 2) (N z E : PTm n) (hE : Γ ⊢[PRAAx] le 
     · exact (RationalFiniteSum.sum_zero _ _).eqTrans
         ((normalize_integer (ZT.ofNat zero) _ E hE (by ipra_lc)).eqSymm.eqTrans
           (fraction_congr (sum_zero t z).eqSymm))
-    · let j : PTm (n+1) := var 0
-      let z' := Syn.shift z
-      let E' := Syn.shift E
-      let Δ := fractionSumLaw t j z' E' :: Γ.map Fm.shift
-      have hE' : Δ ⊢[PRAAx] le one E' := (Order.shift_one_le hE).wk
-      have ih : Δ ⊢[PRAAx] fractionSumLaw t j z' E' := Prf.hyp0
-      exact (RationalFiniteSum.sum_succ _ _ _).eqTrans
-        ((RationalAlgebra.add_congr ih (fraction_body_at t j z' E')).eqTrans
-          ((fraction_add _ _ E' hE').eqTrans (fraction_congr (sum_succ t j z').eqSymm)))
-  simpa only [subst_fractionSumLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE N
+    · exact (RationalFiniteSum.sum_succ _ _ _).eqTrans
+        ((RationalAlgebra.add_congr Prf.hyp0 (fraction_body_at t (var 0) (Syn.shift z) (Syn.shift E))).eqTrans
+          ((fraction_add _ _ (Syn.shift E) (Order.shift_one_le hE).wk).eqTrans
+            (fraction_congr (sum_succ t (var 0) (Syn.shift z)).eqSymm)))
+  ipra_simpa_inst [subst_fractionSumLaw] using all.allE N
 
 private theorem support_at (w : PTm 2) (A b N x u : PTm n) :
     Γ ⊢[PRAAx] inst2 (minorSupportWeightB w) u (pairT A (selectionData b N x)) ≐
@@ -236,16 +231,9 @@ theorem support_fraction_le_weighted_gram (w : PTm 2) (A b N x D : PTm n)
     Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat (supportMass w A b N x)) (D*D))
       (fstT (scalarDet (weightedGram w A b N x) N)) := by
   refine support_fraction_le_from_summands w A b N x D hb hD ?_
-  let Δ := lt (var 0) (Syn.shift (pw b N)) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let D' := Syn.shift D
-  let d := minorValue A' b' N' (var 0)
-  have cert : Δ ⊢[PRAAx] (minorSupportBit A' b' N' (var 0) ≐ one) ⟶ le (rawDen d) D' :=
-    Prf.impE hBound.allOpen.wk Prf.hyp0
-  exact support_fraction_le_summand w A' b' N' (Syn.shift x) D' (var 0) (rawGaussian d) (rawDen d)
-    (Order.shift_one_le hD).wk (raw_den_positive d) (raw_represents d) cert
+  exact support_fraction_le_summand w _ _ _ _ _ (var 0) (rawGaussian _) (rawDen _)
+    (Order.shift_one_le hD).wk (raw_den_positive _) (raw_represents _)
+    (Prf.impE hBound.allOpen.wk Prf.hyp0)
 
 /-- A common represented minor denominator charges its square directly in the real Gram estimate. -/
 theorem support_fraction_le_weighted_gram_of_common_denominator (w : PTm 2) (A b N x D : PTm n)
@@ -254,16 +242,9 @@ theorem support_fraction_le_weighted_gram_of_common_denominator (w : PTm 2) (A b
     Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat (supportMass w A b N x)) (D*D))
       (fstT (scalarDet (weightedGram w A b N x) N)) := by
   refine support_fraction_le_from_summands w A b N x D hb hD ?_
-  let Δ := lt (var 0) (Syn.shift (pw b N)) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let D' := Syn.shift D
-  let d := minorValue A' b' N' (var 0)
-  have positive : Δ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk
-  have cert : Δ ⊢[PRAAx] hasDen d D' := Prf.impE hBound.allOpen.wk Prf.hyp0
-  exact support_fraction_le_summand w A' b' N' (Syn.shift x) D' (var 0) (commonNumerator d D') D'
-    positive positive (represents_at d D' cert) (.impI (le_refl _))
+  exact support_fraction_le_summand w _ _ _ _ _ (var 0) (commonNumerator _ _) _
+    (Order.shift_one_le hD).wk (Order.shift_one_le hD).wk
+    (represents_at _ _ (Prf.impE hBound.allOpen.wk Prf.hyp0)) (.impI (le_refl _))
 
 private theorem factorial_fraction_le_from_support (w : PTm 2) (A b N x D p : PTm n)
     (hD : Γ ⊢[PRAAx] le one D)

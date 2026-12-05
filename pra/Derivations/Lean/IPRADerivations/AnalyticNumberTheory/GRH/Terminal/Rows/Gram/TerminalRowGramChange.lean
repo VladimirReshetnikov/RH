@@ -59,35 +59,21 @@ theorem weighted_adjoint_right_map_at (w : PTm 2) (A T b N K x i r : PTm n)
   let H := weightedAdjoint w A b N x
   let wt := naturalPoint (inst2 w r x)
   let z := scalarData A T r i
+  have hi' := hi.shift; have hr' := hr.shift
   refine (weighted_adjoint_at w (rightMap A T b N K) b K x hi hr).eqTrans ?_
   refine (qmul_congr (.eqRefl _) (point_congr (right_map_cell A T b N K r i hr hi))).eqTrans ?_
   refine (qmul_congr (.eqRefl _) (point_sum scalarBody N z)).eqTrans ?_
   refine (GaussianRationalFiniteSum.sum_multiply (pointBody scalarBody) wt N z).eqSymm.eqTrans ?_
   refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ N (pairT wt z) (scalarData C H i r)
     (.allI (.impI ?_))).eqTrans (right_map_cell C H K N b i r hi hr).eqSymm
-  let j : PTm (n + 1) := var 0
-  let Δ := lt j (Syn.shift N) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let T' := Syn.shift T
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let K' := Syn.shift K
-  let x' := Syn.shift x
-  let i' := Syn.shift i
-  let r' := Syn.shift r
-  let wt' := naturalPoint (inst2 w r' x')
-  have hadj := adjoint_at (Γ := Δ) T' N' K' i' j (Order.shift_lt hi).wk Prf.hyp0
-  have hw := weighted_adjoint_at (Γ := Δ) w A' b' N' x' Prf.hyp0 (Order.shift_lt hr).wk
-  have left := multiply_body_at (Γ := Δ) (pointBody scalarBody) wt' j (scalarData A' T' r' i')
-  rw [point_body_at] at left
-  have sample := (point_congr (scalar_body_at (Γ := Δ) A' T' r' i' j)).eqTrans (point_mul _ _)
-  have right := (scalar_body_at (Γ := Δ) (adjoint T' N' K') (weightedAdjoint w A' b' N' x') i' r' j).eqTrans
-    (qmul_congr hadj hw)
-  have commute := (qmul_associative (Γ := Δ) wt' (point (cell A' r' j)) (point (cell T' j i'))).eqSymm.eqTrans
-    (qmul_commutative _ _)
-  have e := left.eqTrans ((qmul_congr (.eqRefl _) sample).eqTrans (commute.eqTrans right.eqSymm))
-  simpa only [Δ, j, wt', A', T', N', K', b', x', i', r', C, H, wt, z, Syn.shift,
-    subst_pairT, subst_scalarData, subst_adjoint, subst_weightedAdjoint, subst_naturalPoint, subst_inst2] using e
+  simp [Fm.shift, Syn.shift, C, H, wt, z] at hi' hr' ⊢
+  refine (multiply_body_at (pointBody scalarBody) _ (var 0) _).eqTrans ?_
+  rw [point_body_at]
+  exact (qmul_congr (.eqRefl _) ((point_congr (scalar_body_at _ _ _ _ (var 0))).eqTrans (point_mul _ _))).eqTrans
+    (((qmul_associative _ _ _).eqSymm.eqTrans (qmul_commutative _ _)).eqTrans
+      ((scalar_body_at _ _ _ _ (var 0)).eqTrans
+        (qmul_congr (adjoint_at _ _ _ _ (var 0) hi'.wk Prf.hyp0)
+          (weighted_adjoint_at w _ _ _ _ Prf.hyp0 hr'.wk))).eqSymm)
 
 /-- A column change on the original row table induces the corresponding congruence of its Gram. -/
 theorem weighted_gram_right_map_at (w : PTm 2) (A T b N K x i j : PTm n)
@@ -99,53 +85,26 @@ theorem weighted_gram_right_map_at (w : PTm 2) (A T b N K x i j : PTm n)
   let H := weightedAdjoint w A b N x
   let Q := weightedAdjoint w B b K x
   let L := rightMap C H K N b
+  have hi' := hi.shift
   have replaceAdjoint : Γ ⊢[PRAAx] scalarDot Q B b i j ≐ scalarDot L B b i j := by
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift b) :: Γ.map Fm.shift
-    let A' := Syn.shift A
-    let T' := Syn.shift T
-    let b' := Syn.shift b
-    let N' := Syn.shift N
-    let K' := Syn.shift K
-    let x' := Syn.shift x
-    let i' := Syn.shift i
-    let j' := Syn.shift j
-    let r : PTm (n + 1) := var 0
-    let B' := rightMap A' T' b' N' K'
-    let Q' := weightedAdjoint w B' b' K' x'
-    let L' := rightMap (adjoint T' N' K') (weightedAdjoint w A' b' N' x') K' N' b'
-    have e := (scalar_body_at (Γ := Δ) Q' B' i' j' r).eqTrans
-      ((qmul_congr (weighted_adjoint_right_map_at w A' T' b' N' K' x' i' r (Order.shift_lt hi).wk Prf.hyp0)
-        (.eqRefl _)).eqTrans (scalar_body_at L' B' i' j' r).eqSymm)
-    simpa only [Δ, A', T', b', N', K', x', i', j', r, B', Q', L', Q, L, B, C, H, Syn.shift,
-      subst_scalarData, subst_weightedAdjoint, subst_rightMap, subst_adjoint] using e
+    simp [Fm.shift, Syn.shift, Q, L, B, C, H] at hi' ⊢
+    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+      ((qmul_congr (weighted_adjoint_right_map_at w _ _ _ _ _ _ _ (var 0) hi'.wk Prf.hyp0) (.eqRefl _)).eqTrans
+        (scalar_body_at _ _ _ _ (var 0)).eqSymm)
   have outer := (right_map_cell Q B K b K i j hi hj).eqTrans
     (replaceAdjoint.eqTrans ((right_map_cell L B K b K i j hi hj).eqSymm.eqTrans
       (right_map_assoc_at C H B K N b K i j hi hj)))
   let G := weightedGram w A b N x
   let R := rightMap H B N b K
   let S := rightMap G T N N K
+  have hj' := hj.shift
   have replaceProduct : Γ ⊢[PRAAx] scalarDot C R N i j ≐ scalarDot C S N i j := by
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    let A' := Syn.shift A
-    let T' := Syn.shift T
-    let b' := Syn.shift b
-    let N' := Syn.shift N
-    let K' := Syn.shift K
-    let x' := Syn.shift x
-    let i' := Syn.shift i
-    let j' := Syn.shift j
-    let k : PTm (n + 1) := var 0
-    let C' := adjoint T' N' K'
-    let H' := weightedAdjoint w A' b' N' x'
-    let R' := rightMap H' (rightMap A' T' b' N' K') N' b' K'
-    let S' := rightMap (weightedGram w A' b' N' x') T' N' N' K'
-    have assoc := right_map_assoc_at (Γ := Δ) H' A' T' N' b' N' K' k j' Prf.hyp0 (Order.shift_lt hj).wk
-    have e := (scalar_body_at (Γ := Δ) C' R' i' j' k).eqTrans
-      ((qmul_congr (.eqRefl _) assoc.eqSymm).eqTrans (scalar_body_at C' S' i' j' k).eqSymm)
-    simpa only [Δ, A', T', b', N', K', x', i', j', k, C', H', R', S', C, R, S, G, H, B, Syn.shift,
-      subst_scalarData, subst_weightedAdjoint, subst_rightMap, subst_adjoint, subst_weightedGram] using e
+    simp [Fm.shift, Syn.shift, C, R, S, G, H, B] at hj' ⊢
+    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+      ((qmul_congr (.eqRefl _) (right_map_assoc_at _ _ _ _ _ _ _ (var 0) _ Prf.hyp0 hj'.wk).eqSymm).eqTrans
+        (scalar_body_at _ _ _ _ (var 0)).eqSymm)
   exact outer.eqTrans ((right_map_cell C R K N K i j hi hj).eqTrans
     (replaceProduct.eqTrans (right_map_cell C S K N K i j hi hj).eqSymm))
 
@@ -159,15 +118,9 @@ open GaussianRationalValueEquality (value_equal_of_code)
 private theorem adjoint_conjugate_cells (T N : PTm n) :
     Γ ⊢[PRAAx] conjugateCells (transpose T N N) (adjoint T N N) N := by
   refine .allI (.impI (.allI (.impI ?_)))
-  let N' := Syn.shift (Syn.shift N)
-  let T' := Syn.shift (Syn.shift T)
-  let Δ := lt (var 0) N' :: List.map Fm.shift (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) N' :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift N) Prf.hyp0).wk
-  have hj : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-  have e := (adjoint_at T' N' N' (var 1) (var 0) hi hj).eqTrans
-    (point_congr (transpose_lookup T' N' N' (var 1) (var 0) hi hj)).eqSymm
-  simpa only [Δ, N', T', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one, subst_transpose, subst_adjoint] using e
+  simp [Fm.shift, Syn.shift]
+  exact (adjoint_at _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
+    (point_congr (transpose_lookup _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0)).eqSymm
 
 /-- The determinant of the actual unit-weight adjoint is the conjugated original determinant. -/
 theorem adjoint_determinant (T N : PTm n) :
@@ -183,27 +136,15 @@ private theorem weighted_gram_square_product_at (w : PTm 2) (A T b N x i j : PTm
   let C := adjoint T N N
   let R := rightMap G T N N N
   let S := matrixProduct G T N
+  have hj' := hj.shift
   have eq : Γ ⊢[PRAAx] scalarDot C R N i j ≐ scalarDot C S N i j := by
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    let A' := Syn.shift A
-    let T' := Syn.shift T
-    let b' := Syn.shift b
-    let N' := Syn.shift N
-    let x' := Syn.shift x
-    let i' := Syn.shift i
-    let j' := Syn.shift j
-    let k : PTm (n + 1) := var 0
-    let G' := weightedGram w A' b' N' x'
-    let C' := adjoint T' N' N'
-    let R' := rightMap G' T' N' N' N'
-    let S' := matrixProduct G' T' N'
-    have h := (right_map_cell (Γ := Δ) G' T' N' N' N' k j' Prf.hyp0 (Order.shift_lt hj).wk).eqTrans
-      (product_lookup G' T' N' k j' Prf.hyp0 (Order.shift_lt hj).wk).eqSymm
-    have e := (scalar_body_at (Γ := Δ) C' R' i' j' k).eqTrans
-      ((qmul_congr (.eqRefl _) h).eqTrans (scalar_body_at C' S' i' j' k).eqSymm)
-    simpa only [Δ, A', T', b', N', x', i', j', k, G', C', R', S', G, C, R, S, Syn.shift,
-      subst_scalarData, subst_weightedGram, subst_rightMap, subst_adjoint, subst_matrixProduct] using e
+    simp [Fm.shift, Syn.shift, G, C, R, S] at hj' ⊢
+    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+      ((qmul_congr (.eqRefl _)
+        ((right_map_cell _ _ _ _ _ (var 0) _ Prf.hyp0 hj'.wk).eqTrans
+          (product_lookup _ _ _ (var 0) _ Prf.hyp0 hj'.wk).eqSymm)).eqTrans
+        (scalar_body_at _ _ _ _ (var 0)).eqSymm)
   exact (weighted_gram_right_map_at w A T b N N x i j hi hj).eqTrans
     ((right_map_cell C R N N N i j hi hj).eqTrans
       (eq.eqTrans (product_lookup C S N i j hi hj).eqSymm))
@@ -212,16 +153,8 @@ private theorem gram_square_product_cells (w : PTm 2) (A T b N x : PTm n) :
     Γ ⊢[PRAAx] scalarCellsEqual (weightedGram w (rightMap A T b N N) b N x)
       (matrixProduct (adjoint T N N) (matrixProduct (weightedGram w A b N x) T N) N) N := by
   refine .allI (.impI (.allI (.impI ?_)))
-  let N' := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N' :: List.map Fm.shift (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) N' :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift N) Prf.hyp0).wk
-  have hj : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-  have e := value_equal_of_code (weighted_gram_square_product_at (Γ := Δ) w
-    (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift T)) (Syn.shift (Syn.shift b)) N'
-    (Syn.shift (Syn.shift x)) (var 1) (var 0) hi hj)
-  simpa only [Δ, N', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one, subst_weightedGram,
-    subst_rightMap, subst_matrixProduct, subst_adjoint] using e
+  simp [Fm.shift, Syn.shift]
+  exact value_equal_of_code (weighted_gram_square_product_at w _ _ _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0)
 
 /-- The determinant of the actual weighted Gram after a square column change scales by the
 squared modulus of the determinant of that change, with no inverse or rank premise. -/

@@ -75,19 +75,10 @@ theorem pivot_positive_row (G N i j : PTm n) (h0 : Γ ⊢[PRAAx] lt zero i)
 
 private theorem pivot_below_zeros (G N : PTm n) : Γ ⊢[PRAAx] belowZeros (pivotChange G N) N := by
   refine .allI (.impI (.allI (.impI (.impI ?_))))
-  let N' := Syn.shift (Syn.shift N)
-  let G' := Syn.shift (Syn.shift G)
-  let Δ := lt (var 0) (var 1) :: lt (var 0) N' :: List.map Fm.shift
-    (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) N' :=
-    ((Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift N) Prf.hyp0).wk).wk
-  have hj : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0.wk
-  have hji : Δ ⊢[PRAAx] lt (var 0) (var 1) := Prf.hyp0
-  have h0 : Δ ⊢[PRAAx] lt zero (var 1) := lt_of_le_of_lt (zero_le _) hji
-  have e := (pivot_positive_row G' N' (var 1) (var 0) h0 hi hj).eqTrans
-    (spike_miss _ _ _ (different_of_gt hji))
-  simpa only [Δ, N', G', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one, subst_pivotChange] using
-    (recode_congr e).eqTrans GaussianRationalMonicReconstruction.recode_zero
+  simp [Fm.shift, Syn.shift]
+  exact (recode_congr ((pivot_positive_row _ _ (var 1) (var 0)
+    (lt_of_le_of_lt (zero_le _) Prf.hyp0) Prf.hyp1.wk Prf.hyp1).eqTrans
+    (spike_miss _ _ _ (different_of_gt Prf.hyp0)))).eqTrans GaussianRationalMonicReconstruction.recode_zero
 
 private def constantPowerLaw (q k : PTm n) : Fm PTm n := qprod (var 1) k q ≐ power q k
 ipra_subst constantPowerLaw [subst_qprod, subst_power]
@@ -98,7 +89,7 @@ private theorem constant_product_power (q k : PTm n) : Γ ⊢[PRAAx] constantPow
     · exact (product_zero (var 1) q).eqTrans (power_zero q).eqSymm
     · exact (product_succ (var 1) _ _).eqTrans
         ((qmul_congr Prf.hyp0 (.eqRefl _)).eqTrans (power_succ _ _).eqSymm)
-  simpa only [subst_constantPowerLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE k
+  ipra_simpa_inst [subst_constantPowerLaw] using all.allE k
 
 /-- At positive width the actual pivot matrix has determinant equal to the pivot to the tail width. -/
 theorem pivot_change_determinant (G k : PTm n) :
@@ -114,23 +105,16 @@ theorem pivot_change_determinant (G k : PTm n) :
   have tail : Γ ⊢[PRAAx] qprod (offB diagonalBody) k (pairT one T) ≐ power d k := by
     refine (product_congr_bounded _ _ k (pairT one T) d (.allI (.impI ?_))).eqTrans
       (constant_product_power d k)
-    let j : PTm (n + 1) := var 0
-    let k' := Syn.shift k
-    let G' := Syn.shift G
-    let T' := pivotChange G' (succ k')
-    let t := one + j
-    let Δ := lt j k' :: Γ.map Fm.shift
-    have readIndex : Δ ⊢[PRAAx] t ≐ succ j := (add_comm one j).eqTrans (succ_eq_add_one j).eqSymm
-    have h0 : Δ ⊢[PRAAx] lt zero t :=
-      lt_congr (.eqRefl _) readIndex.eqSymm (Order.lt_succ_of_le (zero_le j))
-    have ht : Δ ⊢[PRAAx] lt t (succ k') :=
-      lt_congr readIndex.eqSymm (.eqRefl _) (Order.lt_succ_of_le (Prf.hyp0 : Δ ⊢[PRAAx] lt j k'))
-    have h := offset_at (Γ := Δ) diagonalBody one j T'
-    rw [diagonal_body_at] at h
-    have result := h.eqTrans ((pivot_positive_row G' (succ k') t t h0 ht ht).eqTrans
+    simp [N, T, d, Syn.shift]
+    refine (offset_at diagonalBody one (var 0) _).eqTrans ?_
+    rw [diagonal_body_at]
+    simp only [inst2, Syn.subst_var, Matrix.cons_val_one]
+    exact (fun e => (pivot_positive_row _ _ _ _
+      (lt_congr (.eqRefl _) e (Order.lt_succ_of_le (zero_le _)))
+      (lt_congr e (.eqRefl _) (Order.lt_succ_of_le Prf.hyp0))
+      (lt_congr e (.eqRefl _) (Order.lt_succ_of_le Prf.hyp0))).eqTrans
       (spike_hit _ _ _ (.eqRefl _)))
-    simpa only [N, T, d, Δ, t, j, k', G', T', Syn.shift, subst_pairT, subst_pivotChange,
-      subst_cell, PTm.subst_succ, PTm.subst_zero, inst2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using result
+      ((succ_eq_add_one (var 0 : PTm (n + 1))).eqTrans (add_comm (var 0) one))
   refine (triangular_det T N (.orI₁ (pivot_below_zeros G N))).eqTrans ?_
   unfold diagonalProduct
   have width : Γ ⊢[PRAAx] N ≐ one+k := (succ_eq_add_one k).eqTrans (add_comm k one)
@@ -190,21 +174,14 @@ theorem pivot_right_map_tail_at (G A b k r l : PTm n) (hr : Γ ⊢[PRAAx] lt r b
     (scalar_body_at A T r (succ l) zero).eqTrans (qmul_congr (.eqRefl _)
       (pivot_first_row G (succ k) (succ l) (Order.lt_succ_of_le (zero_le l)) (Order.lt_succ_of_le hl)))
   have rest : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (shiftBody scalarBody) k data ≐ tail := by
+    have hl' := hl.shift
     refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ k data (spikeData l tail)
       (.allI (.impI ?_))).eqTrans
       ((spike_sum l tail k (qmul_canonical _ _)).eqTrans (active_on _ _ _ hl))
-    let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
-    let G' := Syn.shift G
-    let A' := Syn.shift A
-    let k' := Syn.shift k
-    let r' := Syn.shift r
-    let l' := Syn.shift l
-    let T' := pivotChange G' (succ k')
-    have read := (scalar_body_at (Γ := Δ) A' T' r' (succ l') (succ (var 0))).eqTrans
-      ((tail_pivot_term G' A' r' k' l' (var 0) (Order.shift_lt hl).wk Prf.hyp0).eqTrans
-        (spike_body_at l' (qmul (cell A' r' (succ l')) (cell G' zero zero)) (var 0)).eqSymm)
-    simpa only [Δ, G', A', k', r', l', T', T, data, tail, Syn.shift, subst_scalarData, subst_spikeData,
-      subst_cell, subst_qmul, subst_pivotChange, PTm.subst_succ, PTm.subst_zero, inst2_shiftBody] using read
+    simp [Fm.shift, Syn.shift, T, data, tail, inst2_shiftBody] at hl' ⊢
+    exact (scalar_body_at _ _ _ _ (succ (var 0))).eqTrans
+      ((tail_pivot_term _ _ _ _ _ (var 0) hl'.wk Prf.hyp0).eqTrans
+        (spike_body_at _ _ (var 0)).eqSymm)
   refine (right_map_cell A T b (succ k) (succ k) r (succ l) hr (Order.lt_succ_of_le hl)).eqTrans
     ((sum_shift_first scalarBody k data).eqTrans ((qadd_congr first rest).eqTrans ?_))
   exact (GaussianReciprocalHorner.qadd_commutative head tail).eqTrans
@@ -222,20 +199,12 @@ theorem pivot_right_map_first_at (G A b k r : PTm n) (hr : Γ ⊢[PRAAx] lt r b)
         ((qmul_commutative _ _).eqTrans (GaussianRationalFiniteProduct.raw_one_left _)))
   have zeroTail : Γ ⊢[PRAAx] zeroTerms (shiftBody scalarBody) k data := by
     refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
-    let G' := Syn.shift G
-    let A' := Syn.shift A
-    let k' := Syn.shift k
-    let r' := Syn.shift r
-    let T' := pivotChange G' (succ k')
-    let j : PTm (n + 1) := var 0
-    have hj : Δ ⊢[PRAAx] lt zero (succ j) := Order.lt_succ_of_le (zero_le _)
-    have entry := (pivot_positive_row G' (succ k') (succ j) zero hj (Order.lt_succ_of_le Prf.hyp0)
-      (Order.lt_succ_of_le (zero_le k'))).eqTrans (spike_miss _ _ _ (different_of_gt hj))
-    have e := (scalar_body_at (Γ := Δ) A' T' r' zero (succ j)).eqTrans
-      ((qmul_congr (.eqRefl _) entry).eqTrans (qmul_zero_right _))
-    simpa only [Δ, G', A', k', r', T', j, T, data, Syn.shift, subst_scalarData, subst_pivotChange,
-      PTm.subst_succ, PTm.subst_zero, inst2_shiftBody] using e
+    simp [Syn.shift, T, data, inst2_shiftBody]
+    exact (scalar_body_at _ _ _ _ (succ (var 0))).eqTrans
+      ((qmul_congr (.eqRefl _) ((pivot_positive_row _ _ (succ (var 0)) zero
+        (Order.lt_succ_of_le (zero_le _)) (Order.lt_succ_of_le Prf.hyp0)
+        (Order.lt_succ_of_le (zero_le _))).eqTrans
+        (spike_miss _ _ _ (different_of_gt (Order.lt_succ_of_le (zero_le _)))))).eqTrans (qmul_zero_right _))
   exact (right_map_cell A T b (succ k) (succ k) r zero hr (Order.lt_succ_of_le (zero_le k))).eqTrans
     ((sum_shift_first scalarBody k data).eqTrans ((qadd_congr first (sum_zero_of_terms _ _ _ zeroTail)).eqTrans
       (GaussianReciprocalHorner.qadd_zero_right _ (GaussianTranslatedNonconstant.recode_canonical _))))

@@ -89,21 +89,16 @@ original number of columns. All stages and the final bound are derived inside iP
 theorem weighted_gram_hadamard (w : PTm 2) (A b N x L : PTm n)
     (initial : Γ ⊢[PRAAx] columnCaps w A b N x L) :
     Γ ⊢[PRAAx] rationalLE (determinantValue w A b N x) (power L N) := by
-  have initialShift : Γ.map Fm.shift ⊢[PRAAx]
-      columnCaps w (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x) (Syn.shift L) := by
-    simpa only [Fm.shift, Syn.shift, subst_columnCaps] using initial.shift
+  have initialShift := initial.shift
   have all : Γ ⊢[PRAAx] .all (le (var 0) (Syn.shift N) ⟶
       backwardBound w (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x) (Syn.shift L) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_backwardBound]
     · exact .impI (empty_gram_bound w (stageTable w A b N x L (monus N zero)) b x
         (stageCap w A b N x L (monus N zero))).wk
     · refine .impI ?_
-      let j : PTm (n + 1) := var 0
-      let bound := backwardBound w (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x) (Syn.shift L) j
-      let Δ := le (succ j) (Syn.shift N) :: (le j (Syn.shift N) ⟶ bound) :: Γ.map Fm.shift
-      have previous : Δ ⊢[PRAAx] bound := Prf.impE Prf.hyp1 (le_trans (le_succ_self j) Prf.hyp0)
-      exact backward_step w (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x) (Syn.shift L)
-        j initialShift.wk.wk Prf.hyp0 previous
+      simp [Fm.shift, Syn.shift] at initialShift ⊢
+      exact backward_step w _ _ _ _ _ (var 0) initialShift.wk.wk Prf.hyp0
+        (Prf.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
   have atN : Γ ⊢[PRAAx] le N N ⟶ backwardBound w A b N x L N := by
     ipra_simpa_inst [Fm.subst_imp, subst_le, subst_backwardBound] using all.allE N
   have originalTable := (stage_table_index_congr (Γ := Γ) w A b N x L (monus_self N)).eqTrans

@@ -49,12 +49,8 @@ private theorem value_zero_of_numerator_balance (d : PTm n)
 theorem empty_gram_bound (w : PTm 2) (A b x L : PTm n) :
     Γ ⊢[PRAAx] rationalLE (determinantValue w A b zero x) (power L zero) := by
   let G := TerminalRowWeightedGram.weightedGram w A b zero x
-  have empty : Γ ⊢[PRAAx] GaussianScalarIdentityDeterminant.identityEntries G zero := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift (zero : PTm n)) :: Γ.map Fm.shift
-    have h : Δ ⊢[PRAAx] lt (var 0) zero := by
-      simpa only [Δ, Syn.shift, PTm.subst_zero] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (zero : PTm n)))
-    exact lt_zero_absurd _ h
+  have empty : Γ ⊢[PRAAx] GaussianScalarIdentityDeterminant.identityEntries G zero :=
+    .allI (.impI (by simp [Syn.shift]; exact lt_zero_absurd _ Prf.hyp0))
   have det := identity_det_of_entries G zero empty
   have oneReal : Γ ⊢[PRAAx] fstT (qone : PTm n) ≐ scalarOne :=
     ((congrFst embed_one).eqSymm.eqTrans (fst_pair _ _)).eqTrans

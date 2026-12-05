@@ -153,41 +153,25 @@ private theorem cap_defect_at (w : PTm 2) (A b x C j : PTm n) :
 theorem column_caps_at (w : PTm 2) (A b N x C j : PTm n)
     (h : Γ ⊢[PRAAx] columnCaps w A b N x C) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] rationalLE (diagonalValue w A b x j) C := by
-  have rule : Γ ⊢[PRAAx] lt j N ⟶ rationalLE (diagonalValue w A b x j) C := by
-    simpa only [columnCaps, Fm.subst_imp, subst_lt, subst_rationalLE, subst_diagonalValue, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using h.allE j
-  exact .impE rule hj
+  exact .impE (by ipra_simpa_inst [columnCaps, Fm.subst_imp, subst_lt, subst_rationalLE, subst_diagonalValue] using h.allE j) hj
 
 theorem column_caps_of_bit (w : PTm 2) (A b N x C : PTm n)
     (h : Γ ⊢[PRAAx] columnCapsBit w A b N x C ≐ one) :
     Γ ⊢[PRAAx] columnCaps w A b N x C := by
+  have hs := h.shift
   refine .allI (.impI ?_)
-  let A' := Syn.shift A
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let x' := Syn.shift x
-  let C' := Syn.shift C
-  let Δ := lt (var 0) N' :: Γ.map Fm.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] columnCapsBit w A' b' N' x' C' ≐ one := by
-    simpa only [A', b', N', x', C', Fm.shift, Fm.subst_eq, Syn.shift, subst_columnCapsBit, PTm.subst_succ, PTm.subst_zero] using h.shift
-  have kept := all_elim (capBody w) hs.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) N')
-  exact (cap_defect_at w A' b' x' C' (var 0)).eqSymm.eqTrans (valid_of_kept (f := capDefect w) kept)
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact (cap_defect_at w _ _ _ _ (var 0)).eqSymm.eqTrans
+    (valid_of_kept (f := capDefect w) (all_elim (capBody w) hs.wk Prf.hyp0))
 
 theorem column_caps_bit_of_caps (w : PTm 2) (A b N x C : PTm n)
     (h : Γ ⊢[PRAAx] columnCaps w A b N x C) :
     Γ ⊢[PRAAx] columnCapsBit w A b N x C ≐ one := by
+  have hs := h.shift
   refine all_intro (capBody w) (.allI (.impI ?_))
-  let A' := Syn.shift A
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let x' := Syn.shift x
-  let C' := Syn.shift C
-  let Δ := lt (var 0) N' :: Γ.map Fm.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] columnCaps w A' b' N' x' C' := by
-    simpa only [A', b', N', x', C', Fm.shift, Syn.shift, subst_columnCaps] using h.shift
-  have order := column_caps_at w A' b' N' x' C' (var 0) hs.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) N')
-  have e := kept_of_valid ((cap_defect_at w A' b' x' C' (var 0)).eqTrans order)
-  simpa only [A', b', N', x', C', Δ, capBody, Syn.shift, subst_capData] using e
+  simp [Fm.shift, Syn.shift, capBody] at hs ⊢
+  exact kept_of_valid ((cap_defect_at w _ _ _ _ (var 0)).eqTrans
+    (column_caps_at w _ _ _ _ _ (var 0) hs.wk Prf.hyp0))
 
 private theorem column_caps_bit_congr (w : PTm 2) {A B b b' N N' x x' C C' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ B) (hb : Γ ⊢[PRAAx] b ≐ b') (hN : Γ ⊢[PRAAx] N ≐ N')
@@ -202,26 +186,17 @@ theorem residual_column_caps (w : PTm 2) (A b k x C : PTm n)
     let d := diagonalValue w A b x zero
     Γ ⊢[PRAAx] columnCaps w (residualColumns w A b k x) b k x (multiply (multiply d d) C) := by
   intro d
+  have hs := h.shift
   refine .allI (.impI ?_)
-  let A' := Syn.shift A
-  let b' := Syn.shift b
-  let k' := Syn.shift k
-  let x' := Syn.shift x
-  let C' := Syn.shift C
-  let d' := diagonalValue w A' b' x' zero
-  let Δ := lt (var 0) k' :: Γ.map Fm.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] columnCaps w A' b' (succ k') x' C' := by
-    simpa only [A', b', k', x', C', Fm.shift, Syn.shift, subst_columnCaps, PTm.subst_succ] using h.shift
-  have pos : Δ ⊢[PRAAx] rationalLE (natCode zero) d' := diagonal_value_nonnegative w A' b' x' zero
-  have sign := nonnegative_of_lower (natCode zero) d' (natCode_nonnegative zero) pos
-  have order := column_caps_at w A' b' (succ k') x' C' (succ (var 0)) hs.wk
-    (Order.lt_succ_of_le (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) k'))
-  have residual := residual_diagonal_order w A' b' k' x' (var 0) (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) k')
-  have scaled := multiply_monotone d' _ _ sign (multiply_monotone d' _ _ sign order)
-  have next := transitive residual (rationalLE_congr (multiply_associative _ _ _).eqSymm
-    (multiply_associative _ _ _).eqSymm scaled)
-  simpa only [A', b', k', x', C', d', d, Δ, Syn.shift, subst_residualColumns, subst_diagonalValue,
-    subst_multiply, PTm.subst_zero] using next
+  simp [d, Fm.shift, Syn.shift] at hs ⊢
+  let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
+  have sign := nonnegative_of_lower (Γ := Δ) (natCode zero)
+    (diagonalValue w (Syn.shift A) (Syn.shift b) (Syn.shift x) zero)
+    (natCode_nonnegative zero) (diagonal_value_nonnegative w _ _ _ zero)
+  have order := column_caps_at w _ _ _ _ _ (succ (var 0)) hs.wk (Order.lt_succ_of_le Prf.hyp0)
+  exact transitive (residual_diagonal_order w _ _ _ _ (var 0) Prf.hyp0)
+    (rationalLE_congr (multiply_associative _ _ _).eqSymm (multiply_associative _ _ _).eqSymm
+      (multiply_monotone _ _ _ sign (multiply_monotone _ _ _ sign order)))
 
 private theorem stage_bit_succ (w : PTm 2) (A b N x L j : PTm n) (hj : Γ ⊢[PRAAx] lt j N)
     (h : Γ ⊢[PRAAx] columnCapsBit w (stageTable w A b N x L j) b (monus N j) x (stageCap w A b N x L j) ≐ one) :
@@ -252,23 +227,11 @@ theorem stage_caps_forward (w : PTm 2) (A b N x L j : PTm n)
   have every : Γ ⊢[PRAAx] .all
       (capLaw w (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x) (Syn.shift L) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_capLaw]
-    · refine .impI ?_
-      have e := column_caps_bit_congr (Γ := Γ) w (stage_table_zero w A b N x L) (.eqRefl b)
-        (monus_zero N) (.eqRefl x) (stage_cap_zero w A b N x L)
-      exact (e.eqTrans (column_caps_bit_of_caps w A b N x L initial)).wk
-    · refine .impI ?_
-      let A' := Syn.shift A
-      let b' := Syn.shift b
-      let N' := Syn.shift N
-      let x' := Syn.shift x
-      let L' := Syn.shift L
-      let IH := capLaw w A' b' N' x' L' (var 0)
-      let Δ := le (succ (var 0)) N' :: IH :: Γ.map Fm.shift
-      have live : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] capLaw w A' b' N' x' L' (var 0) := Prf.hyp0.wk
-      exact stage_bit_succ w A' b' N' x' L' (var 0) live (.impE ih (le_of_lt live))
-  have result : Γ ⊢[PRAAx] capLaw w A b N x L j := by
-    simpa only [subst_capLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using every.allE j
-  exact column_caps_of_bit w _ _ _ _ _ (.impE result hj)
+    · exact .impI (((column_caps_bit_congr w (stage_table_zero w A b N x L) (.eqRefl b)
+        (monus_zero N) (.eqRefl x) (stage_cap_zero w A b N x L)).eqTrans
+        (column_caps_bit_of_caps w A b N x L initial))).wk
+    · exact .impI (stage_bit_succ w _ _ _ _ _ (var 0) Prf.hyp0 (.impE Prf.hyp1 (le_of_lt Prf.hyp0)))
+  exact column_caps_of_bit w _ _ _ _ _
+    (.impE (show Γ ⊢[PRAAx] capLaw w A b N x L j by ipra_simpa_inst [subst_capLaw] using every.allE j) hj)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramHadamardSchedule

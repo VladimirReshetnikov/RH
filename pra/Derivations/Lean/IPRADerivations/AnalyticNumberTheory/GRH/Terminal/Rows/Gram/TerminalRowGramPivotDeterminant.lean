@@ -43,18 +43,9 @@ private theorem residual_gram_cells (w : PTm 2) (B b k x : PTm n) :
     Γ ⊢[PRAAx] scalarCellsEqual (tailTable (weightedGram w B b (succ k) x) k)
       (weightedGram w (tailColumns B b k) b k x) k := by
   refine .allI (.impI (.allI (.impI ?_)))
-  let k' := Syn.shift (Syn.shift k)
-  let B' := Syn.shift (Syn.shift B)
-  let b' := Syn.shift (Syn.shift b)
-  let x' := Syn.shift (Syn.shift x)
-  let Δ := lt (var 0) k' :: List.map Fm.shift (lt (var 0) (Syn.shift k) :: Γ.map Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) k' :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift k) Prf.hyp0).wk
-  have hj : Δ ⊢[PRAAx] lt (var 0) k' := Prf.hyp0
-  have e := (tail_lookup (weightedGram w B' b' (succ k') x') k' (var 1) (var 0) hi hj).eqTrans
-    (tail_weighted_gram_at w B' b' k' x' (var 1) (var 0) hi hj).eqSymm
-  simpa only [Δ, k', b', B', x', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one, PTm.subst_succ,
-    subst_tailTable, subst_weightedGram, subst_tailColumns] using (value_equal_of_code e)
+  simp [Fm.shift, Syn.shift]
+  exact value_equal_of_code ((tail_lookup _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
+    (tail_weighted_gram_at w _ _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqSymm)
 
 /-- The pivoted determinant is its first scalar pivot times the actual residual determinant. -/
 theorem pivot_gram_block_determinant (w : PTm 2) (A b k x : PTm n) :
@@ -65,11 +56,8 @@ theorem pivot_gram_block_determinant (w : PTm 2) (A b k x : PTm n) :
   intro N d
   let B := pivotedColumns w A b k x
   let H := weightedGram w B b N x
-  have zeros : Γ ⊢[PRAAx] zeroAfterFirstColumn H k zero := by
-    refine .allI (.impI ?_)
-    simpa only [H, B, N, Syn.shift, subst_weightedGram, subst_pivotedColumns, PTm.subst_succ,
-      PTm.subst_zero] using
-      pivot_gram_first_row_zero w (Syn.shift A) (Syn.shift b) (Syn.shift k) (Syn.shift x) (var 0) Prf.hyp0
+  have zeros : Γ ⊢[PRAAx] zeroAfterFirstColumn H k zero :=
+    .allI (.impI (by simp [H, B, N, Syn.shift]; exact pivot_gram_first_row_zero w _ _ _ _ (var 0) Prf.hyp0))
   exact (scalar_det_first_block H k zeros).eqTrans
     (qmul_congr (pivot_gram_first_diagonal w A b k x)
       (scalar_det_congr _ _ _ (residual_gram_cells w B b k x)))

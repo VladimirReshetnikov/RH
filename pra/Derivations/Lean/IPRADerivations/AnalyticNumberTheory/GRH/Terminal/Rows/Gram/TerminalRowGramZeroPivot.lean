@@ -50,12 +50,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem prefix_nonnegative (f : PTm 2) (x b k : PTm n)
     (h : Γ ⊢[PRAAx] termwiseLE zeroBody f b zero x) (hk : Γ ⊢[PRAAx] le k b) :
     Γ ⊢[PRAAx] rationalLE (natCode zero) (sum f k x) := by
+  have hs := h.shift; have hk' := hk.shift
   refine rationalLE_congr (zero_sum k zero) (.eqRefl _) (sum_monotone zeroBody f k zero x (.allI (.impI ?_)))
-  have hs : Γ.map Fm.shift ⊢[PRAAx] termwiseLE zeroBody f (Syn.shift b) zero (Syn.shift x) := by
-    simpa only [Fm.shift, Syn.shift, subst_termwiseLE, PTm.subst_zero] using h.shift
-  have e := termwise_at zeroBody f (Syn.shift b) zero (Syn.shift x) (var 0) hs.wk
-    (lt_of_lt_of_le Prf.hyp0 (Order.shift_le hk).wk)
-  simpa only [Syn.shift, PTm.subst_zero] using e
+  simp [-zero_term, Fm.shift, Syn.shift] at hs hk' ⊢
+  exact termwise_at zeroBody f _ zero _ (var 0) hs.wk (lt_of_lt_of_le Prf.hyp0 hk'.wk)
 
 private def termBound (f : PTm 2) (x b r k : PTm n) : Fm PTm n :=
   le k b ⟶ lt r k ⟶ rationalLE (term f r x) (sum f k x)
@@ -66,42 +64,24 @@ private theorem nonnegative_term_le_sum (f : PTm 2) (x b r : PTm n)
     (h : Γ ⊢[PRAAx] termwiseLE zeroBody f b zero x)
     (hc : Γ ⊢[PRAAx] wellFormed (term f r x)) (hr : Γ ⊢[PRAAx] lt r b) :
     Γ ⊢[PRAAx] rationalLE (term f r x) (sum f b x) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] termwiseLE zeroBody f (Syn.shift b) zero (Syn.shift x) := by
-    simpa only [Fm.shift, Syn.shift, subst_termwiseLE, PTm.subst_zero] using h.shift
-  have hcs : Γ.map Fm.shift ⊢[PRAAx] wellFormed (term f (Syn.shift r) (Syn.shift x)) := by
-    simpa only [Fm.shift, Syn.shift, subst_wellFormed, subst_term] using hc.shift
+  have hs := h.shift; have hcs := hc.shift
   have all : Γ ⊢[PRAAx] .all (termBound f (Syn.shift x) (Syn.shift b) (Syn.shift r) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, lt_QF _ _, le_QF _ _⟩) [subst_termBound]
     · exact .impI (.impI (lt_zero_absurd _ Prf.hyp0))
     · refine .impI (.impI ?_)
-      let j : PTm (n + 1) := var 0
-      let x' := Syn.shift x
-      let b' := Syn.shift b
-      let r' := Syn.shift r
-      let IH := termBound f x' b' r' j
-      let Δ := lt r' (succ j) :: le (succ j) b' :: IH :: Γ.map Fm.shift
-      have hle : Δ ⊢[PRAAx] le (succ j) b' := Prf.hyp0.wk
-      have hin : Δ ⊢[PRAAx] lt j b' := hle
-      have hprev := le_trans (le_succ_self j) hle
-      have hp : Δ ⊢[PRAAx] rationalLE (natCode zero) (sum f j x') :=
-        prefix_nonnegative f x' b' j hs.wk.wk.wk hprev
-      have ht : Δ ⊢[PRAAx] rationalLE (natCode zero) (term f j x') := by
-        simpa only [zero_term] using termwise_at zeroBody f b' zero x' j hs.wk.wk.wk hin
-      have next : Δ ⊢[PRAAx] sum f (succ j) x' ≐ add (sum f j x') (term f j x') :=
-        RationalFiniteSum.sum_succ f j x'
-      have grow : Δ ⊢[PRAAx] rationalLE (sum f j x') (sum f (succ j) x') :=
-        rationalLE_congr (scalar_add_zero _ (sum_well_formed f j x')) next.eqSymm
-          (add_monotone _ _ _ _ (reflexive _) ht)
-      have ih : Δ ⊢[PRAAx] termBound f x' b' r' j := Prf.hyp0.wk.wk
-      refine .orE (Order.lt_succ_cases (Prf.hyp0 : Δ ⊢[PRAAx] lt r' (succ j))) ?_ ?_
-      · exact transitive (.impE (.impE ih.wk hprev.wk) Prf.hyp0) grow.wk
-      · have same := congrInst2 f (Prf.hyp0 : (r' ≐ j) :: Δ ⊢[PRAAx] r' ≐ j) (.eqRefl x')
-        have low := add_monotone (Γ := (r' ≐ j) :: Δ) (natCode zero) (sum f j x') (term f r' x')
-          (term f j x') hp.wk (rationalLE_congr (.eqRefl _) same (reflexive _))
-        exact rationalLE_congr (scalar_zero_add _ hcs.wk.wk.wk.wk) next.wk.eqSymm low
-  have result : Γ ⊢[PRAAx] termBound f x b r b := by
-    simpa only [subst_termBound, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE b
-  exact .impE (.impE result (le_refl b)) hr
+      simp [Fm.shift, Syn.shift] at hs hcs ⊢
+      refine .orE (Order.lt_succ_cases Prf.hyp0) ?_ ?_
+      · exact transitive (.impE (.impE Prf.hyp0.wk.wk.wk (le_trans (le_succ_self _) Prf.hyp0.wk.wk)) Prf.hyp0)
+          (rationalLE_congr (scalar_add_zero _ (sum_well_formed _ _ _)) (RationalFiniteSum.sum_succ _ _ _).eqSymm
+            (add_monotone _ _ _ _ (reflexive _)
+              (by rw [← zero_term (var 0 : PTm (n + 1)) zero]
+                  exact termwise_at zeroBody f _ zero _ (var 0) hs.wk.wk.wk.wk Prf.hyp0.wk.wk)))
+      · exact rationalLE_congr (scalar_zero_add _ hcs.wk.wk.wk.wk) (RationalFiniteSum.sum_succ _ _ _).eqSymm
+          (add_monotone _ _ _ _
+            (prefix_nonnegative f _ _ (var 0) hs.wk.wk.wk.wk (le_trans (le_succ_self _) Prf.hyp0.wk.wk))
+            (rationalLE_congr (.eqRefl _) (congrInst2 f Prf.hyp0 (.eqRefl _)) (reflexive _)))
+  exact .impE (.impE (show Γ ⊢[PRAAx] termBound f x b r b by
+    ipra_simpa_inst [subst_termBound] using all.allE b) (le_refl b)) hr
 
 private theorem point_recode (z : PTm n) : Γ ⊢[PRAAx] point (recode z) ≐ point z :=
   (point_add qzero z).eqTrans ((qadd_congr point_zero (.eqRefl (point z))).eqTrans (qzero_add _ (point_canonical _)))
@@ -139,21 +119,14 @@ private theorem zero_pivot_adjoint_at (w : PTm 2) (A b N x r : PTm n)
     eq_le (rational_equal_of_embed (diagonalValue w A b x zero) (natCode zero) e)
   have nonnegative : Γ ⊢[PRAAx] termwiseLE zeroBody (normBody w) b zero z := by
     refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift b) :: Γ.map Fm.shift
-    let A' := Syn.shift A
-    let x' := Syn.shift x
-    have v := rationalLE_congr (Γ := Δ) (.eqRefl _) (norm_body_at w A' x' zero (var 0)).eqSymm
-      (weighted_square_nonnegative (inst2 w (var 0) x') (cell A' (var 0) zero))
-    have hz : inst2 zeroBody (var 0 : PTm (n + 1)) zero = natCode zero := zero_term _ _
-    simpa only [Δ, A', x', z, Syn.shift, subst_pairT, PTm.subst_zero, RationalFiniteSum.term, hz] using v
-  have form : Γ ⊢[PRAAx] wellFormed (term (normBody w) r z) := by
-    let a := multiply (natCode (inst2 w r x)) (qnormSq (cell A r zero))
-    have h := Prf.eqSubst (wellFormed (var 0) : Fm PTm 1) ![a] ![term (normBody w) r z]
-      (fun i => by fin_cases i; exact (norm_body_at (Γ := Γ) w A x zero r).eqSymm)
-      (by simpa only [subst_wellFormed, Syn.subst_var, Matrix.cons_val_zero] using
-        RationalArithmetic.multiply_guard (Γ := Γ) (natCode (inst2 w r x)) (qnormSq (cell A r zero)))
-    simpa only [subst_wellFormed, Syn.subst_var, Matrix.cons_val_zero] using h
-  have lower := nonnegative_term_le_sum (normBody w) z b r nonnegative form hr
+    simp [z, Syn.shift]
+    exact rationalLE_congr (.eqRefl _) (norm_body_at w _ _ zero (var 0)).eqSymm
+      (weighted_square_nonnegative _ _)
+  have lower := nonnegative_term_le_sum (normBody w) z b r nonnegative
+    (by simpa only [z, RationalFiniteSum.term, subst_wellFormed, Syn.subst_var, Syn.inst_zero] using
+          Prf.eqSubst1 (wellFormed (var 0) : Fm PTm (n + 1)) (norm_body_at w A x zero r).eqSymm
+            (by simpa only [subst_wellFormed, Syn.subst_var, Syn.inst_zero] using
+                  RationalArithmetic.multiply_guard _ _)) hr
   have rz := rationalLE_congr (norm_body_at w A x zero r) (.eqRefl _) (transitive lower zeroOrder)
   exact (weighted_adjoint_at w A b N x hN hr).eqTrans (weighted_adjoint_term_zero _ _ rz)
 
@@ -165,42 +138,25 @@ theorem zero_pivot_first_row_at (w : PTm 2) (A b N x j : PTm n)
     (hp : Γ ⊢[PRAAx] cell (weightedGram w A b N x) zero zero ≐ qzero) :
     Γ ⊢[PRAAx] cell (weightedGram w A b N x) zero j ≐ qzero := by
   let H := weightedAdjoint w A b N x
+  have hN' := hN.shift; have hp' := hp.shift
   refine (right_map_cell H A N b N zero j hN hj).eqTrans ?_
   refine sum_zero_of_terms scalarBody b (scalarData H A zero j) (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift b) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let x' := Syn.shift x
-  let j' := Syn.shift j
-  let H' := weightedAdjoint w A' b' N' x'
-  have hN' : Δ ⊢[PRAAx] lt zero N' := by simpa [Δ, N', Syn.shift] using (Order.shift_lt hN).wk
-  have hp' : Δ ⊢[PRAAx] cell (weightedGram w A' b' N' x') zero zero ≐ qzero := by
-    simpa only [Δ, A', b', N', x', Syn.shift, Fm.shift, Fm.subst_eq, subst_weightedGram, subst_cell,
-      PTm.subst_zero, GaussianRationalHorner.subst_qzero] using hp.shift.wk
-  have hz := zero_pivot_adjoint_at (Γ := Δ) w A' b' N' x' (var 0) hN' Prf.hyp0 hp'
-  have e := (scalar_body_at (Γ := Δ) H' A' zero j' (var 0)).eqTrans
-    ((qmul_congr hz (.eqRefl _)).eqTrans (qmul_zero_left _))
-  simpa only [Δ, A', b', N', x', j', H', H, Syn.shift, subst_scalarData, subst_weightedAdjoint, PTm.subst_zero] using e
+  simp [H, Fm.shift, Syn.shift] at hN' hp' ⊢
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (zero_pivot_adjoint_at w _ _ _ _ (var 0) hN'.wk Prf.hyp0 hp'.wk) (.eqRefl _)).eqTrans
+      (qmul_zero_left _))
 
 /-- A zero pivot of the original weighted Gram matrix forces its determinant to vanish. -/
 theorem zero_pivot_determinant (w : PTm 2) (A b k x : PTm n)
     (hp : Γ ⊢[PRAAx] cell (weightedGram w A b (succ k) x) zero zero ≐ qzero) :
     Γ ⊢[PRAAx] scalarDet (weightedGram w A b (succ k) x) (succ k) ≐ qzero := by
   let G := weightedGram w A b (succ k) x
+  have hp' := hp.shift
   have h : Γ ⊢[PRAAx] zeroAfterFirstColumn G k zero := by
     refine .allI (.impI ?_)
-    let A' := Syn.shift A
-    let b' := Syn.shift b
-    let k' := Syn.shift k
-    let x' := Syn.shift x
-    let Δ := lt (var 0) k' :: Γ.map Fm.shift
-    have hp' : Δ ⊢[PRAAx] cell (weightedGram w A' b' (succ k') x') zero zero ≐ qzero := by
-      simpa only [Δ, A', b', k', x', Syn.shift, Fm.shift, Fm.subst_eq, subst_weightedGram, subst_cell,
-        PTm.subst_zero, PTm.subst_succ, GaussianRationalHorner.subst_qzero] using hp.shift.wk
-    have e := zero_pivot_first_row_at (Γ := Δ) w A' b' (succ k') x' (succ (var 0))
-      (Order.lt_succ_of_le (zero_le k')) (Order.lt_succ_of_le Prf.hyp0) hp'
-    simpa only [G, Δ, A', b', k', x', Syn.shift, subst_weightedGram, PTm.subst_succ, PTm.subst_zero] using e
+    simp [G, Fm.shift, Syn.shift] at hp' ⊢
+    exact zero_pivot_first_row_at w _ _ _ _ (succ (var 0))
+      (Order.lt_succ_of_le (zero_le _)) (Order.lt_succ_of_le Prf.hyp0) hp'.wk
   exact (scalar_det_first_block G k h).eqTrans ((qmul_congr hp (.eqRefl _)).eqTrans (qmul_zero_left _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramZeroPivot
