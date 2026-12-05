@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorHarmonicSmallDivisors
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronReportEndpoint
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalPoleCollar
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalRealBand
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRightStripScan
 
 /-! Uniform literal report certification implies the closed object GRH judgment. -/
@@ -97,12 +97,12 @@ theorem grh_of_shifted_report_certificates
     accepted.andE₂.andE₂.andE₂
 
 open OneSidedReportScaleTerms (reportJT reportLT)
-open CountedDiskPrincipalPoleCollar (remainingReport two_cutoff_certificates_of_remaining)
+open CountedDiskPrincipalRealBand (remainingReport two_cutoff_certificates_of_remaining)
 open RetainedReportRightStripScan (leftMinimum reportOrdinalsAccepted_of_left)
 
-/-- Only the active nodes outside the proved principal strip and pole
-collar, and the active nonprincipal vertices strictly to the left of
-the proved right strip, are required at the two report cutoffs. -/
+/-- At both report cutoffs the principal scan tests the nodes left over
+after the right strip, pole collar, real-axis and real-band estimates.
+The retained nonprincipal scan tests vertices strictly left of the right strip. -/
 def remainingReportInputs {n : ℕ} (N q : PTm n) : Fm PTm n :=
   (remainingReport q N N ⋏ remainingReport q N (two*N)) ⋏
     leftMinimum q (reportJT q N) (reportLT N) ⋏
