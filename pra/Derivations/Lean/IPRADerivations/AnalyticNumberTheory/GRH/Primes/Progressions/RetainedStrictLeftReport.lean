@@ -5,6 +5,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedLoca
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedLowOrdinateReport
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.SmallCharacterBandDispatch
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.FiveCharacterBandDispatch
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.FourUnitCompositeBandDispatch
 
 /-! At the two original counted cutoffs the all-character collar and the
 strict-right Möbius estimate cover every column at or to the right of one. -/
@@ -132,12 +133,18 @@ def remainingOutsideExactSmallBand (N y q : PTm n) := remainingWhere N y q fun Q
     SmallCharacterBandDispatch.outsideExact Q S H j) ⟶ minimumAt Q J D S H i j
 
 
-/-- Retain only the points outside both the exact two-residue real bands
-and the modulus-five four-residue real band at the literal cutoff. -/
+private def precedingBands (q J S H i j : PTm n) : Fm PTm n :=
+  ((RetainedLocalAxisReport.outside q J S i j ⋏ RetainedLowOrdinateReport.outside q J S i j) ⋏
+    SmallCharacterBandDispatch.outsideExact q S H j) ⋏ FiveCharacterBandDispatch.outside q S H j
+
+/-- The retained frontier excludes the original modulus-five band in addition
+to the two-unit and general regions. -/
 def remainingOutsideFourUnitBand (N y q : PTm n) := remainingWhere N y q fun Q J D S H i j =>
-  (((RetainedLocalAxisReport.outside Q J S i j ⋏ RetainedLowOrdinateReport.outside Q J S i j) ⋏
-    SmallCharacterBandDispatch.outsideExact Q S H j) ⋏ FiveCharacterBandDispatch.outside Q S H j) ⟶
-      minimumAt Q J D S H i j
+  precedingBands Q J S H i j ⟶ minimumAt Q J D S H i j
+
+/-- Apply the composite four-unit bands at the same original grid points. -/
+def remainingOutsideFourUnitBands (N y q : PTm n) := remainingWhere N y q fun Q J D S H i j =>
+  (precedingBands Q J S H i j ⋏ FourUnitCompositeBandDispatch.outside Q S H j) ⟶ minimumAt Q J D S H i j
 
 /-- Fill the retained portion between the exact integer cutoff and one,
 using the original Taylor and logarithm stages at every ordinate. -/
@@ -331,5 +338,18 @@ theorem report_accepted_of_four_unit_band (N y q : PTm n) (hq : Γ ⊢[PRAAx] le
     (h : Γ ⊢[PRAAx] remainingOutsideFourUnitBand N y q) :
     Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
   report_accepted_of_exact_small_band N y q hq (exact_small_band_of_four_unit_band N y q hq h)
+
+theorem four_unit_band_of_composite_bands (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideFourUnitBands N y q) : Γ ⊢[PRAAx] remainingOutsideFourUnitBand N y q := by
+  apply refine_points N y q _ _ hq h
+  intro Θ S i j Q J H D _ hS half right _ tested
+  refine .impI ?_
+  exact FourUnitCompositeBandDispatch.minimum_of_outside Q (liftGrid y) (liftGrid N) S i j hS.wk half.wk right.wk
+    (.impI (tested.wk.wk.impE (.andI Prf.hyp1 Prf.hyp0)))
+
+theorem report_accepted_of_four_unit_bands (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideFourUnitBands N y q) :
+    Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
+  report_accepted_of_four_unit_band N y q hq (four_unit_band_of_composite_bands N y q hq h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedStrictLeftReport

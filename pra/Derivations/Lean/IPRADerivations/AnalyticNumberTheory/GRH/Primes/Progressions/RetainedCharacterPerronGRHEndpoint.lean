@@ -454,4 +454,24 @@ theorem grh_of_reports_outside_four_unit_band
     (RetainedStrictLeftReport.exact_small_band_of_four_unit_band N N q hq data.andE₂.andE₁)
     (RetainedStrictLeftReport.exact_small_band_of_four_unit_band N (two*N) q hq data.andE₂.andE₂))
 
+/-- The original branch at N and 2N omits all four certified four-unit
+moduli from their literal fixed-width real bands. -/
+def remainingReportInputsOutsideFourUnitBands {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (CountedDiskPrincipalAllModuliRealReport.fixedRemainingReport q N N ⋏
+   CountedDiskPrincipalAllModuliRealReport.fixedRemainingReport q N (two*N)) ⋏
+    RetainedStrictLeftReport.remainingOutsideFourUnitBands N N q ⋏
+    RetainedStrictLeftReport.remainingOutsideFourUnitBands N (two*N) q
+
+theorem grh_of_reports_outside_four_unit_bands
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideFourUnitBands reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_reports_outside_four_unit_band
+  apply transfer_report_inputs (@remainingReportInputsOutsideFourUnitBand) (@remainingReportInputsOutsideFourUnitBands) h
+  intro k Θ N q hq data
+  exact .andI data.andE₁ (.andI
+    (RetainedStrictLeftReport.four_unit_band_of_composite_bands N N q hq data.andE₂.andE₁)
+    (RetainedStrictLeftReport.four_unit_band_of_composite_bands N (two*N) q hq data.andE₂.andE₂))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint
