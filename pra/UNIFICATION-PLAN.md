@@ -23,7 +23,7 @@ certificate checkers as the backend for concise proof research. Its ordinary
 language `Prf PRAAx` is the shared interface. The scalar judgment `NPrf` and
 the Foundation theory called `nativeTheory` name different systems. The
 equivalences in [NativeBiInterpretation](ConciseIPRA/Lean/ConciseIPRA/NativeBiInterpretation.lean)
-and [IPRAStandardTheory](../../Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRAStandardTheory.lean)
+and [IPRAStandardTheory](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRAStandardTheory.lean)
 already serve their respective backends.
 
 Layer imports so that ConciseIPRA and its arithmetic library build
@@ -55,11 +55,11 @@ the standalone and root source paths and the pinned providers.
 | --- | --- | --- |
 | [ConciseIPRA](ConciseIPRA/README.md) and [Derivations](Derivations/README.md) | `PR`, `PTm`, `Fm`, `Prf PRAAx`, and checked arithmetic from semiring laws and cancellation through order, bounded search and number theory | Use the ordinary calculus for shared statements. The scalar calculus, article, checker formats, and experimental size comparisons keep their own versioned interfaces. |
 | [Bridge](Bridge/README.md) | `standardToConcise`, `conciseToStandard`, `conciseProvable_iff`, `standardOrderRoundtrip`, an additive-cancellation import, and the exact PA194 export | Extend capability at the level where a consumer needs it. The public theorem transports currently take closed sentences. |
-| [BusyBeaver PA](../../Computability/BusyBeaver/Research/PA/README.md) | Published Foundation `standardTheory` endpoints, shared arithmetic and machine coding, and staged Lean replay scripts | Keep theorem names, exact consistency predicates, literal table bytes, halting semantics, proof assumptions, and replay provenance. Track external, conditional, and unconditional object-theory results separately in the migration inventory. |
-| [BusyBeaver ZFC](../../Computability/BusyBeaver/Research/ZFC/README.md) | Literal K215 Lean/Rocq verification, alternative machines, and separately typed internal arithmetic endpoints | Reuse common arithmetic above pinned verification closures. Preserve the theory stated by each theorem. A K215 semantic replay and an internal PA or `IΣ₂` result provide different evidence. |
-| [DiophantineConsistency](../../Computability/DiophantineConsistency/README.md) | Foundation standard and candidate iPRA, equality-only reference arithmetic, classical PRA and HA transfer, and audited object-level equation endpoints | Extract reusable arithmetic and transport theorems at exact equation and consistency boundaries. Keep provenance for the chosen variables, domain, coefficients, equation representation, and proof predicate. |
-| [HilbertTenthProblem](../../Computability/HilbertTenthProblem/README.md) | `Diophantine` supplies Lean/Mathlib results on `ℕ`, including MRDP and universal-polynomial constructions | Treat these as mathematical and semantic dependencies. Build an object-language representation and two derivations for each concrete reduction selected for iPRA reuse. |
-| [ZFCinPA](../Interpretability/ZFCinPA/README.md), [bounded PA consistency](../PeanoArithmetic/BoundedConsistency/README.md), [bounded ZFC consistency](../../SetTheory/BoundedConsistency/README.md), and [PA list coding](../PeanoArithmetic/ListCoding/README.md) | Foundation PA, related fragments, model-internal formula and proof coding, and the `PAListCoding.ExactTrace` interface used by H10 | Keep the exact theories and coded interfaces. Migrate shared arithmetic only at a recorded call site. Changes to coded provability require their own correctness and strength review. |
+| [BusyBeaver PA](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/README.md) | Published Foundation `standardTheory` endpoints, shared arithmetic and machine coding, and staged Lean replay scripts | Keep theorem names, exact consistency predicates, literal table bytes, halting semantics, proof assumptions, and replay provenance. Track external, conditional, and unconditional object-theory results separately in the migration inventory. |
+| [BusyBeaver ZFC](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/ZFC/README.md) | Literal K215 Lean/Rocq verification, alternative machines, and separately typed internal arithmetic endpoints | Reuse common arithmetic above pinned verification closures. Preserve the theory stated by each theorem. A K215 semantic replay and an internal PA or `IΣ₂` result provide different evidence. |
+| [DiophantineConsistency](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/README.md) | Foundation standard and candidate iPRA, equality-only reference arithmetic, classical PRA and HA transfer, and audited object-level equation endpoints | Extract reusable arithmetic and transport theorems at exact equation and consistency boundaries. Keep provenance for the chosen variables, domain, coefficients, equation representation, and proof predicate. |
+| [HilbertTenthProblem](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/HilbertTenthProblem/README.md) | `Diophantine` supplies Lean/Mathlib results on `ℕ`, including MRDP and universal-polynomial constructions | Treat these as mathematical and semantic dependencies. Build an object-language representation and two derivations for each concrete reduction selected for iPRA reuse. |
+| [ZFCinPA](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/Interpretability/ZFCinPA/README.md), [bounded PA consistency](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/PeanoArithmetic/BoundedConsistency/README.md), [bounded ZFC consistency](../../SetTheory/BoundedConsistency/README.md), and [PA list coding](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/PeanoArithmetic/ListCoding/README.md) | Foundation PA, related fragments, model-internal formula and proof coding, and the `PAListCoding.ExactTrace` interface used by H10 | Keep the exact theories and coded interfaces. Migrate shared arithmetic only at a recorded call site. Changes to coded provability require their own correctness and strength review. |
 
 The tracked Lean import scan at the baseline places direct consumers of
 `ConciseIPRA`, `IPRADerivations`, `IPRABridge`, and the
@@ -269,12 +269,12 @@ truncated subtraction, and strict order.
 | Logic and coding clients | Preserve the exact exported PA and ZFC arithmetization and interpretability APIs. Add a thin comparison only at a confirmed call site. Let new arithmetic contributions target the portable interface and let scalar-checker work keep its own verification commands. | Rebuild the affected coding endpoint in its actual theory. For a theorem about all model-internal codes, the check quantifies over the ambient model, including nonstandard inputs. Record which proof encoding and compiler the endpoint uses. |
 
 For exact work on these boundaries, start from the
-[PA194 replay](../../Computability/BusyBeaver/Research/PA/verification/pa194/ipra/native-endpoint/README.md#conciseipra-export),
-the [PA195 iPRA record](../../Computability/BusyBeaver/Research/PA/verification/other-machines/pa195/ipra/README.md),
-the [PA196 iPRA record](../../Computability/BusyBeaver/Research/PA/verification/other-machines/pa196-vs-u208/ipra/README.md),
-the [K215 verification record](../../Computability/BusyBeaver/Research/ZFC/k225-formal/verification/k215/README.md),
-the [ZFC equation proof plan](../../Computability/DiophantineConsistency/IPRA_PROVABILITY_PLAN.md),
-and the [MRDP proof guide](../../Computability/HilbertTenthProblem/Lean/MRDP.md).
+[PA194 replay](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194/ipra/native-endpoint/README.md#conciseipra-export),
+the [PA195 iPRA record](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/other-machines/pa195/ipra/README.md),
+the [PA196 iPRA record](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/other-machines/pa196-vs-u208/ipra/README.md),
+the [K215 verification record](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/ZFC/k225-formal/verification/k215/README.md),
+the [ZFC equation proof plan](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/IPRA_PROVABILITY_PLAN.md),
+and the [MRDP proof guide](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/HilbertTenthProblem/Lean/MRDP.md).
 
 ### Phase 5 · Switch defaults and retire duplicates
 
@@ -350,7 +350,7 @@ and the [MRDP proof guide](../../Computability/HilbertTenthProblem/Lean/MRDP.md)
 
 ## Verification routine
 
-Use the root [Lean workspace instructions](../../README.md#lean-workspace).
+Use the root [Lean workspace instructions](https://github.com/VladimirReshetnikov/ProveIt/blob/main/README.md#lean-workspace).
 The iPRA libraries have opt-in targets. Run relevant commands serially.
 Stage-heavy PA and ZFC checks use their published inputs and commands.
 

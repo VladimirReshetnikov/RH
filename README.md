@@ -1,16 +1,16 @@
 # RH
 
-- [Generalized Riemann Hypothesis](Analysis/GeneralizedRiemannHypothesis/README.md)
+- [Generalized Riemann Hypothesis](grh/README.md)
   contains the Dirichlet GRH research article, its Lean formalization, and the
   standalone GRH proof development.
-- [Primitive recursive arithmetic](Logic/PrimitiveRecursiveArithmetic/README.md)
+- [Primitive recursive arithmetic](pra/README.md)
   contains the ConciseIPRA proof system, machine-checked derivations in
   intuitionistic primitive recursive arithmetic (iPRA), and research on
   formalizing Dirichlet GRH in iPRA.
 
 Run `lake build` from the root to build `ConciseIPRA`, `IPRADerivations`, and
-`GRHArticle`. The [standalone GRH development](Analysis/GeneralizedRiemannHypothesis/Lean/grh/README.md)
-has its own Lake project and Lean toolchain. The [iPRA bridge](Logic/PrimitiveRecursiveArithmetic/Bridge/README.md)
+`GRHArticle`. The [standalone GRH development](grh/Lean/grh/README.md)
+has its own Lake project and Lean toolchain. The [iPRA bridge](pra/Bridge/README.md)
 builds as `IPRABridge` in the [ProveIt workspace](https://github.com/VladimirReshetnikov/ProveIt).
 
 The [commit map](docs/proveit-commit-map.tsv) links the original ProveIt commits

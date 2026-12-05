@@ -53,7 +53,7 @@ passed after the new sources were built. Their elapsed times ranged from
 The [zero-test comparison](Bridge/Lean/IPRABridge/ComparisonBits.lean)
 proves the translated `isZeroCode` application equal to `eqb a zero` at
 any `a : PTm n` in any finite context. The Foundation
-[`notBitConvention`](../../Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRANotBit.lean)
+[`notBitConvention`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRANotBit.lean)
 retains its `extended nativeTheory` derivation for arbitrary PR code `c`
 and term family `v`. The bounded-child proof reaches it through
 `transferZeroCorrectness` and reaches the ordinary `eqb_of_ne` in the proof
@@ -80,7 +80,7 @@ finite-search reports use the standard Lean axioms.
 The [Foundation bounded-search comparison](Bridge/Lean/IPRABridge/BoundedSearch.lean)
 relates the original `searchCode good` to `Search.Finite.mu` at arbitrary
 bound and parameter terms in any context. The migrated
-[`selectorOpen`](../../Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRABoundedSelector.lean)
+[`selectorOpen`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRABoundedSelector.lean)
 keeps exactly `extended nativeTheory ⊢! native (Rew.embSubsts v ▹ matrix good)`.
 Its assumptions about a witness below the bound and the two conclusions
 about the found witness stay in the original formula. A coherent staged
@@ -124,13 +124,13 @@ used 1.9 MiB. The source closure report also matched the root `BusyBeaver`
 target's 603 transitive imports and resolved the standalone `Core` and
 `KnownValues` sources.
 
-- **Primary PA194.** [`PA194NativeLiteralFinal.consistency_iff_literal_nonhalt`](../../Computability/BusyBeaver/Research/PA/verification/pa194/ipra/native-endpoint/PA194NativeLiteralFinal.lean)
+- **Primary PA194.** [`PA194NativeLiteralFinal.consistency_iff_literal_nonhalt`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194/ipra/native-endpoint/PA194NativeLiteralFinal.lean)
   proves `standardTheory ⊢ nativePAConsistency 🡘 ∼PA194ExplicitEndpoint.haltSentence`.
   The two-way blank-tape table has SHA-256
   `4bfea62b17aad7d8c8c5e682fe8942e0a86b93e4351f8e675e32705bdaae007f`.
-  The [Concise export](../../Computability/BusyBeaver/Research/PA/verification/pa194/ipra/native-endpoint/PA194NativeLiteralConcise.lean)
+  The [Concise export](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194/ipra/native-endpoint/PA194NativeLiteralConcise.lean)
   proves its exact translated sentence in `Prf PRAAx []`. The baseline
-  [native and Concise replay commands](../../Computability/BusyBeaver/Research/PA/verification/pa194/ipra/native-endpoint/README.md#conciseipra-export)
+  [native and Concise replay commands](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194/ipra/native-endpoint/README.md#conciseipra-export)
   use ordered staged providers. For the checked Concise export at commit
   `2569da8be4`, the direct `PA194NativeLiteralFinal.olean` SHA-256 was
   `d81158ad314dbec493a8008fc15e6b80284eea7323b3af301d111ea429af39a3`
@@ -151,20 +151,20 @@ target's 603 transitive imports and resolved the standalone `Core` and
   prerequisites and checked the original literal table. Importing both
   outputs and printing types and axioms in a warm audit took 44.11 seconds
   at 2,581 MiB. The fresh replay outputs and their receipts used 6.9 MiB.
-- **Separate PA1944L pilot.** [`PA1944LFinal.consistency_iff_literal_nonhalt`](../../Computability/BusyBeaver/Research/PA/verification/pa194/ipra/variants/pa1944l/PA1944LFinal.lean)
+- **Separate PA1944L pilot.** [`PA1944LFinal.consistency_iff_literal_nonhalt`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194/ipra/variants/pa1944l/PA1944LFinal.lean)
   proves `standardTheory ⊢ nativePAConsistency 🡘 ∼machineHaltSentence PA1944LData.table 194`.
   The table hash is
   `c5787c6f2350e77183ca0d3ff25d2733ba87e8bb52cd54092d7fa26fcf4d5253`.
-  Use the [variant replay](../../Computability/BusyBeaver/Research/PA/verification/pa194/ipra/variants/pa1944l/README.md)
+  Use the [variant replay](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194/ipra/variants/pa1944l/README.md)
   for its Lean inputs and coverage check. The
-  [Concise export](../../Computability/BusyBeaver/Research/PA/verification/pa194/ipra/variants/pa1944l/PA1944LConcise.lean)
+  [Concise export](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194/ipra/variants/pa1944l/PA1944LConcise.lean)
   passed over the independently recompiled native variant endpoint. Its
   checked source and object receipt records the original table hash and
   the selected Foundation theory and bridge provider. The export's
   axioms were `propext`, `Classical.choice`, and `Quot.sound`. The
-  [PA inventory](../../Computability/BusyBeaver/Research/PA/README.md) links
+  [PA inventory](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/README.md) links
   its other independently checked variants.
-  The [shared arithmetic replay](../../Computability/BusyBeaver/Research/PA/verification/pa194/ipra/variants/pa1944l/README.md#replay-with-shared-arithmetic)
+  The [shared arithmetic replay](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194/ipra/variants/pa1944l/README.md#replay-with-shared-arithmetic)
   traverses the literal theorem's proof values through bounded equality
   decidability and `IPRASubSuccSelfNonzero.native` to
   `LeanProofs.IPRA.not_succ_le_self`. It verifies the original table hash
@@ -182,10 +182,10 @@ target's 603 transitive imports and resolved the standalone `Core` and
   and proof dependency in 11 minutes 26 seconds at 2,597 MiB peak resident
   memory. The native `IPRASubSuccSelfNonzero` and its actual difference
   caller load without `PRASubSuccSelfNonzero.proved`. The old classical
-  term names forward to [`SubSuccSelfNonzeroSyntax`](../../Computability/DiophantineConsistency/Lean/DiophantineConsistency/SubSuccSelfNonzeroSyntax.lean).
+  term names forward to [`SubSuccSelfNonzeroSyntax`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/Lean/DiophantineConsistency/SubSuccSelfNonzeroSyntax.lean).
   The old exact native formula, the separate classical theorem, and the
   current native proof all passed the focused type and axiom checks.
-  The [next pinned replay](../../Computability/BusyBeaver/Research/PA/verification/pa194/ipra/variants/pa1944l/README.md#replay-with-shared-arithmetic)
+  The [next pinned replay](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194/ipra/variants/pa1944l/README.md#replay-with-shared-arithmetic)
   also follows a second proof path. The literal proof reaches the bounded
   existential comparison, then `selectorOpen`, `translatedSearch_found`
   and `Search.Finite.search_found`. The wrapper checked both proof paths,
@@ -199,29 +199,29 @@ target's 603 transitive imports and resolved the standalone `Core` and
   A separate proof-value check followed the bounded-search comparison to
   `Signum.sg_succ` in the portable provider.
 - **Original PA195.** The
-  [emitter and scheduler proof](../../Computability/BusyBeaver/Research/PA/verification/pa194-work/pa194-controller-schedulers/README.md)
+  [emitter and scheduler proof](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194-work/pa194-controller-schedulers/README.md)
   gives `PA194EmitterSchedulerPA.consistency_iff_scheduler_nonhalt`, a
   Foundation proof of `nativePAConsistency 🡘 ∼haltSentenceE e k ct a`
   for arbitrary emitter, control and layout parameters. The original PA195
   command row chooses the bundled gate, `.push`, and the two false
-  halting-test and layout flags. The [literal PA195 checks](../../Computability/BusyBeaver/Research/PA/verification/other-machines/pa195/ipra/README.md)
+  halting-test and layout flags. The [literal PA195 checks](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/other-machines/pa195/ipra/README.md)
   bind the supplied table and retain explicit proof premises for the
   consistency endpoint. A verified link from the literal table to the
   command scheduler is a separate obligation.
-- **PA196.** The [emitter and scheduler proof](../../Computability/BusyBeaver/Research/PA/verification/pa194-work/pa194-controller-schedulers/README.md)
+- **PA196.** The [emitter and scheduler proof](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194-work/pa194-controller-schedulers/README.md)
   now includes the PA196 equality-vacuity gate. It proves the internal
   equivalence at `haltSentenceE { delta := true } .push false false`.
-  [`PA196Endpoint.consistency_iff_nonhalting`](../../Computability/BusyBeaver/Research/PA/verification/other-machines/pa196-vs-u208/ipra/PA196Endpoint.lean)
+  [`PA196Endpoint.consistency_iff_nonhalting`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/other-machines/pa196-vs-u208/ipra/PA196Endpoint.lean)
   proves the biconditional for `PA196Bounded.haltSentence` from standard iPRA
   proofs of `Ref(PA) → Halt` and `Halt → ¬¬Ref(PA)`. Its second theorem
   accepts double negation in both conclusions. Reproduce with the
-  [PA196 iPRA guide](../../Computability/BusyBeaver/Research/PA/verification/other-machines/pa196-vs-u208/ipra/README.md).
+  [PA196 iPRA guide](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/other-machines/pa196-vs-u208/ipra/README.md).
   The standalone logical assembly is buildable as
   `+BusyBeaver.PA196.IPRAAssembly` and takes the two formulas and proof
   premises as arguments. The literal PA196 equivalence remains conditional
   at this boundary.
 
-The [Concise scheduler exports](../../Computability/BusyBeaver/Research/PA/verification/pa194-work/pa194-controller-schedulers/PA194EmitterSchedulerConcise.lean)
+The [Concise scheduler exports](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194-work/pa194-controller-schedulers/PA194EmitterSchedulerConcise.lean)
 prove the translated biconditional in `Prf PRAAx []` both for arbitrary
 parameters and for those two exact command schedulers. The named instances
 carry no extra premises. The ordered staged Lean replay compiled
@@ -231,7 +231,7 @@ then rebuilt `IPRABridge.Standard` against the same Foundation provider before
 compiling the export (SHA-256
 `19e271ce708bd72abb9b8eb41d499005894b39b369932d79181d3b2162f1ee1a`).
 All three export audits report `propext`, `Classical.choice`, and `Quot.sound`.
-Use the [scheduler replay guide](../../Computability/BusyBeaver/Research/PA/verification/pa194-work/pa194-controller-schedulers/README.md#conciseipra-export)
+Use the [scheduler replay guide](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194-work/pa194-controller-schedulers/README.md#conciseipra-export)
 to check this boundary.
 
 ## BusyBeaver ZFC and DiophantineConsistency
@@ -239,24 +239,24 @@ to check this boundary.
 - **K215.** `KEndpoint215.blank_halts_iff_zfc_refutation` (Lean) and
   `tm215_halts_iff_ZFC_inconsistent` (Rocq) are closed external theorems
   about the blank start of the exact 215-state machine. The
-  [verification record](../../Computability/BusyBeaver/Research/ZFC/k225-formal/verification/k215/README.md)
+  [verification record](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/ZFC/k225-formal/verification/k215/README.md)
   records table binding, pinned replay closures, and axioms for both systems.
   The [source inventory](DEPENDENCIES.md#pinned-and-experimental-providers)
   records the input comparison for the unification series and identifies
   the source closure of the current endpoint separately from those receipts.
-- **Rotation240.** [`BinaryConsistencyRotation240`](../Interpretability/ZFCinPA/Lean/ZFCinPA/BinaryConsistencyRotation240.lean)
+- **Rotation240.** [`BinaryConsistencyRotation240`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/Interpretability/ZFCinPA/Lean/ZFCinPA/BinaryConsistencyRotation240.lean)
   checks `iSigma2_proves_con_ZFC_iff_not_binary_halts` and
   `peano_proves_con_ZFC_iff_not_binary_halts` in the stated object theories,
   with separate ZF theorems. Use
   `lake build +ZFCinPA.BinaryConsistencyRotation240` on the matching closure
   and follow the
-  [ZFC project index](../../Computability/BusyBeaver/Research/ZFC/README.md)
+  [ZFC project index](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/ZFC/README.md)
   for table and replay evidence.
 - **C222 arithmetic evaluator.**
-  [`ArithmeticHistory222.step_defined`](../../Computability/BusyBeaver/Lean/BusyBeaver/ZFC/ArithmeticHistory222.lean)
+  [`ArithmeticHistory222.step_defined`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Lean/BusyBeaver/ZFC/ArithmeticHistory222.lean)
   proves `𝚺₁-Function₂[V] stepValue via stepDef` for an arbitrary model `V`
   of `IΣ₁`. Its positive code row uses the
-  [IOpen interpretation](../../Computability/BusyBeaver/Lean/BusyBeaver/ZFC/ArithmeticPredecessorWitness.lean)
+  [IOpen interpretation](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Lean/BusyBeaver/ZFC/ArithmeticPredecessorWitness.lean)
   of `Prf.guardedWitness`, the same inference used by the ordinary iPRA
   `LeanProofs.IPRA.predecessor_witness`. In the IOpen interpretation the row
   states `x ≤ code ∧ code = x + 1` and the body is any `Q : V → Prop`.
@@ -274,13 +274,13 @@ to check this boundary.
   dependencies.
 - **C254 predecessor forwarding.** The original qualified names
   `ArithmeticRow254.{pred_add_one,pred_le,predecessor_witness}` now use the
-  shared [IOpen interpretation](../../Computability/BusyBeaver/Lean/BusyBeaver/ZFC/ArithmeticPredecessorWitness.lean).
+  shared [IOpen interpretation](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Lean/BusyBeaver/ZFC/ArithmeticPredecessorWitness.lean).
   Their public signatures match byte-for-byte in Lean's audit output. Fresh
   isolated compilation checked the C254 and C222 history source and the
   permuted C222 proof-word evaluator, including its call through the old
   qualified name. The existing historical
-  [validator](../Interpretability/ZFCinPA/validator_quantifier_core254.md)
-  and [R2Gic](../Interpretability/ZFCinPA/r2gic.md) guards retain their
+  [validator](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/Interpretability/ZFCinPA/validator_quantifier_core254.md)
+  and [R2Gic](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/Interpretability/ZFCinPA/r2gic.md) guards retain their
   frozen row input. Their replay guides name the original source and
   object hashes, source locations and currently missing historical
   providers. The literal K215 closure excludes this model arithmetic.
@@ -289,23 +289,23 @@ to check this boundary.
   `+DiophantineConsistency.ArithmeticProofWordPerm222Checks` passed
   1,149, 1,156 and 1,174 jobs respectively.
 - **Explicit nine-variable equation.**
-  [`IPRAExplicitZFCFinal.standard_equivalence`](../../Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRAExplicitZFCFinal.lean)
+  [`IPRAExplicitZFCFinal.standard_equivalence`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRAExplicitZFCFinal.lean)
   proves `standardTheory ⊢ nativeNoZero ExplicitZFCSyntax.expression 🡘
   ∼mappedNativeRefutation embedding` with no additional premises.
   `ExplicitZFC.expression_eq_syntax` identifies the expression with the
-  [published recipe](../../Computability/DiophantineConsistency/EXPLICIT_EQUATION.md).
-  The [equation proof record](../../Computability/DiophantineConsistency/README.md)
+  [published recipe](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/EXPLICIT_EQUATION.md).
+  The [equation proof record](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/README.md)
   documents the historical provider replay and the exact model obligations.
   The focused Lake target is
   `+DiophantineConsistency.IPRAExplicitZFCFinal`.
 - **Nine-variable maintained-equation reduction.**
-  [`IPRANineCurrent.standard_equivalence`](../../Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRANineCurrent.lean)
+  [`IPRANineCurrent.standard_equivalence`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRANineCurrent.lean)
   uses the same mapped refutation formula with `nativeNoZero expression`
   where `expression` is this module's Jones reduction of the quartic gates
   for the natural split of `ObjectCurrentEquation2011.naturalExpression`.
   Its audit target is
   `+DiophantineConsistency.IPRANineChecks`. The
-  [local proof plan](../../Computability/DiophantineConsistency/IPRA_PROVABILITY_PLAN.md)
+  [local proof plan](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/IPRA_PROVABILITY_PLAN.md)
   records the separate maintained 14-variable formula and replay checks.
 
 The [Concise ZFC exports](Bridge/Lean/IPRABridge/Checks/ZFCEquations.lean)
@@ -314,7 +314,7 @@ prove `Fm.iff explicitNoZero consistency` and
 formula translates its own equation, and each consistency formula
 translates `∼mappedNativeRefutation PRALanguage.embedding`. Both passed
 against the ordered historical providers of the
-[104-stage replay](../../Computability/DiophantineConsistency/reviews/nine-variable-ipra-complete-author-ledger/README.md).
+[104-stage replay](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/reviews/nine-variable-ipra-complete-author-ledger/README.md).
 The two native endpoint sources matched the current endpoint files
 byte-for-byte in that replay. The import objects had SHA-256
 `187060bd35f1ee3c0afc66c53d1079652e3f3de3e9db9218536f3640810425ce`
@@ -359,7 +359,7 @@ again matches the receipt above.
 
 ### Maintained fourteen-variable endpoint
 
-[`IPRAStandardCurrentEndpoint`](../../Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRAStandardCurrentEndpoint.lean)
+[`IPRAStandardCurrentEndpoint`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRAStandardCurrentEndpoint.lean)
 has two closed results in `standardTheory`, each with no Lean proof
 premises. `ipra_current_iff_consistency` proves `noZero14 🡘
 ∼mappedNativeRefutation PRALanguage.embedding`.
@@ -368,13 +368,13 @@ of the embedded `FoundationZFCConsistencyNat.sourceSentence` as its right
 side. The statement `noZero14` universally negates equality of the two
 mapped sides of `ObjectCurrentEquation2011.naturalExpression` over the
 fourteen natural variable slots.
-[`IPRAReferenceCurrentEndpoint`](../../Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRAReferenceCurrentEndpoint.lean)
+[`IPRAReferenceCurrentEndpoint`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRAReferenceCurrentEndpoint.lean)
 checks both results in the equality-only reference theory after erasing
 the native order atoms to equations of their comparison codes.
 
 The current four wrapper and audit sources replayed against the exact
 November 4 project and package providers of the
-[fresh standard rebuild](../../Computability/DiophantineConsistency/research/current14-standard-fresh-rebuild-preflight/README.md).
+[fresh standard rebuild](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/research/current14-standard-fresh-rebuild-preflight/README.md).
 The reference replay also used 19 source-current reference objects and
 one import-only module for the older finite-code owner. All four endpoint
 results and three transfer audits report the standard Lean axioms. The
@@ -394,12 +394,12 @@ The export object retained the SHA-256 of the preceding run.
 
 ## Adjacent providers
 
-The [MRDP proof guide](../../Computability/HilbertTenthProblem/Lean/MRDP.md)
+The [MRDP proof guide](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/HilbertTenthProblem/Lean/MRDP.md)
 covers `Diophantine.mrdp` and `mrdp_iff` over standard natural numbers.
 Use `lake build Diophantine` and the published `MRDPAxioms.lean` audit.
 After building the independent library, `lake env lean -j1` passed all 18
 axiom checks and the three explicit interface checks in 2.90 seconds.
-The [September 21 complete build receipt](../../Computability/HilbertTenthProblem/Lean/STATUS.md#validation--2026-09-21-concise-mrdp-proof-transplanted-into-the-article-library),
+The [September 21 complete build receipt](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/HilbertTenthProblem/Lean/STATUS.md#validation--2026-09-21-concise-mrdp-proof-transplanted-into-the-article-library),
 published at `f336c11954`, records 3,773 jobs. `Paper1974.TableBounds`
 and its six local dependencies match that snapshot byte for byte, as do
 the twelve PAListCoding modules in the current H10 closure. The current
@@ -414,7 +414,7 @@ umbrella in 3m40s at 8,311,296 KiB peak resident memory. The retry used
 `weakLeanArgs = ["-j1", "-DElab.async=false"]` to the `Diophantine` library.
 `lake --no-build build Diophantine` accepted all 3,773 jobs with the stock
 manifest.
-The [Pell slack row](../../Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRAPellSlack.lean)
+The [Pell slack row](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/Lean/DiophantineConsistency/IPRAPellSlack.lean)
 is the first object-theory client. It uses `Sys90.E10b` with
 `k = η + ζ` and a positive natural witness `ζ`, and proves both
 directions of the strict bound, using `k ∸ η` for the forward witness.
@@ -432,24 +432,24 @@ standard Lean axioms.
 
 | Interface | Preserved boundary and focused check |
 | --- | --- |
-| [PA list coding](../PeanoArithmetic/ListCoding/Lean/PAListCoding/ExactTrace.lean) | For every `R : ℕ → ℕ → Prop` and `h x y : ℕ`, `exactIter_iff_exists_sequence` represents `ExactIter R h x y` by adjacent steps in a sequence, and `exactIter_iff_exists_betaTrace` represents it by `∃ code step, BetaTrace R code step h x y`. These are natural-number theorems used by [H10's trace adapter](../../Computability/HilbertTenthProblem/Lean/Diophantine/Common/DiophantineTrace.lean). Both passed source-current type and axiom checks with the Lake providers. |
-| [ZFCinPA free renaming](../Interpretability/ZFCinPA/Lean/ZFCinPA/ModelCodedFreeRenamingAudit.lean) | Renaming, shift and substitution hold for arbitrary `IΣ₁` model elements and coded syntax, including nonstandard values. For example, `renameIndex_lift_succ` proves `renameIndex chosen (level + 1) offset (x + 1) = renameIndex chosen level offset x + 1`. The current-source `ModelCodedFreeRenamingAudit` passed all 15 axiom reports and the exact type probes. The [older hash-bound receipt](../Interpretability/ZFCinPA/results/model-coded-free-renaming-verification.json) refers to its pinned source and remains separate. |
-| [C254 quantifier validator](../Interpretability/ZFCinPA/Lean/ZFCinPA/ValidatorQuantifierCore254.lean) | `all_relational` ranges over arbitrary `IΣ₁` models. It derives `CProv (wim h (wim (wal x p) (wal y q)))` from `CProv (wim h (wim (weq x y) (wim p q)))` and the four existing `Vac` assumptions on `x`, `y`, `h`, `p` and `q`. The audit over the current Lake objects passed 25 axiom probes and 18 typed clients. |
-| [R2Gic model-coded proof](../Interpretability/ZFCinPA/Lean/ZFCinPA/R2Gic.lean) | `gic_bridge_core` ranges over the ambient `IΣ₁` and `IΣ₂` model. Its `CProv` conclusion uses `K : SF 2`, `OddEnv F`, the seven odd labels and the eight strict-order premises. The audit over the current Lake objects passed 15 axiom probes and 15 typed clients. |
-| [Uniform bounded PA provability](../PeanoArithmetic/BoundedConsistency/Lean/BoundedPAConsistency/UniformInternalProvabilityTheoremAudit.lean) | The audited declaration states `Peano ⊢ paUniformRestrictedConsistencyProvabilitySentence`. Its proof uses actual PA proof codes at arbitrary internal levels. The source-current `lake build +BoundedPAConsistency.UniformInternalProvabilityTheoremAudit` at `22d8f4dc8d` passed for this theorem, `paRestrictedConsistencyProofSelectorIn_compiled`, and `paRestrictedConsistencyProofSelectorInAllModels_compiled`. The run completed 1,332 jobs in 5m22s with a peak of 2,250,944 KiB. |
+| [PA list coding](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/PeanoArithmetic/ListCoding/Lean/PAListCoding/ExactTrace.lean) | For every `R : ℕ → ℕ → Prop` and `h x y : ℕ`, `exactIter_iff_exists_sequence` represents `ExactIter R h x y` by adjacent steps in a sequence, and `exactIter_iff_exists_betaTrace` represents it by `∃ code step, BetaTrace R code step h x y`. These are natural-number theorems used by [H10's trace adapter](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/HilbertTenthProblem/Lean/Diophantine/Common/DiophantineTrace.lean). Both passed source-current type and axiom checks with the Lake providers. |
+| [ZFCinPA free renaming](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/Interpretability/ZFCinPA/Lean/ZFCinPA/ModelCodedFreeRenamingAudit.lean) | Renaming, shift and substitution hold for arbitrary `IΣ₁` model elements and coded syntax, including nonstandard values. For example, `renameIndex_lift_succ` proves `renameIndex chosen (level + 1) offset (x + 1) = renameIndex chosen level offset x + 1`. The current-source `ModelCodedFreeRenamingAudit` passed all 15 axiom reports and the exact type probes. The [older hash-bound receipt](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/Interpretability/ZFCinPA/results/model-coded-free-renaming-verification.json) refers to its pinned source and remains separate. |
+| [C254 quantifier validator](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/Interpretability/ZFCinPA/Lean/ZFCinPA/ValidatorQuantifierCore254.lean) | `all_relational` ranges over arbitrary `IΣ₁` models. It derives `CProv (wim h (wim (wal x p) (wal y q)))` from `CProv (wim h (wim (weq x y) (wim p q)))` and the four existing `Vac` assumptions on `x`, `y`, `h`, `p` and `q`. The audit over the current Lake objects passed 25 axiom probes and 18 typed clients. |
+| [R2Gic model-coded proof](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/Interpretability/ZFCinPA/Lean/ZFCinPA/R2Gic.lean) | `gic_bridge_core` ranges over the ambient `IΣ₁` and `IΣ₂` model. Its `CProv` conclusion uses `K : SF 2`, `OddEnv F`, the seven odd labels and the eight strict-order premises. The audit over the current Lake objects passed 15 axiom probes and 15 typed clients. |
+| [Uniform bounded PA provability](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/PeanoArithmetic/BoundedConsistency/Lean/BoundedPAConsistency/UniformInternalProvabilityTheoremAudit.lean) | The audited declaration states `Peano ⊢ paUniformRestrictedConsistencyProvabilitySentence`. Its proof uses actual PA proof codes at arbitrary internal levels. The source-current `lake build +BoundedPAConsistency.UniformInternalProvabilityTheoremAudit` at `22d8f4dc8d` passed for this theorem, `paRestrictedConsistencyProofSelectorIn_compiled`, and `paRestrictedConsistencyProofSelectorInAllModels_compiled`. The run completed 1,332 jobs in 5m22s with a peak of 2,250,944 KiB. |
 | [Bounded ZFC endpoint](../../SetTheory/BoundedConsistency/Lean/BoundedZFCConsistency/Endpoint.lean) | For each external `n : Nat`, `zfc_proves_conZFC_unfolded` gives `BProv ZFCax_s [] (conZFCForm n)` in the sealed calculus. The current source check passed both ZFC theorem forms and the sentence seal. |
 
 The successful checks used the standard Lean axioms. The C254 and R2Gic
 checks used source and object hashes matching the current Lake traces,
 including the forwarded C254 predecessor proof. The bounded ZFC
 sentence seal used only `propext` and `Quot.sound`. The provider source and
-object hashes for [BoundedDioph](../PeanoArithmetic/ListCoding/Lean/PAListCoding/BoundedDioph.lean),
+object hashes for [BoundedDioph](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/PeanoArithmetic/ListCoding/Lean/PAListCoding/BoundedDioph.lean),
 the ZFC axiom truth file and the ZFCinPA free-renaming module matched their
 Lake traces.
 
 The nearest arithmetic use sites in the model-coded proofs are additive
-cancellation in [`TermEvaluationTransport`](../PeanoArithmetic/BoundedConsistency/Lean/BoundedPAConsistency/TermEvaluationTransport.lean)
-and [`ModelCodedFreeRenaming`](../Interpretability/ZFCinPA/Lean/ZFCinPA/ModelCodedFreeRenaming.lean).
+cancellation in [`TermEvaluationTransport`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/PeanoArithmetic/BoundedConsistency/Lean/BoundedPAConsistency/TermEvaluationTransport.lean)
+and [`ModelCodedFreeRenaming`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Logic/Interpretability/ZFCinPA/Lean/ZFCinPA/ModelCodedFreeRenaming.lean).
 They already share Foundation's `AddCancelCommMonoid` instance derived
 from PA⁻ ordered-ring semantics. The current `IΣ₁` inputs range over the
 ambient model. An ordinary iPRA proof could be used at this interface with
@@ -465,7 +465,7 @@ the existing shared model theorem at these call sites.
 | `CubeRootTwo.{sg,sg_zero,sg_succ}` | The portable search, GCD and Bézout proofs now use `Core.Signum` directly. The retained algebra aliases also serve existing geometry, primality and Euclidean proofs. | The exact types of all 21 public algebra declarations matched the earlier object. The immediate affected geometry and arithmetic callers rebuilt. The source gate excludes `Algebra.CubeRootTwo` from the new portable search and Euclidean closures, and the bounded-search and PA1944L checks cover the shared proof. |
 | `IPRASubSuccSelfNonzero.native` | The difference proofs, the PA1944L comparison, and the ZFC reduction reach `not_succ_le_self`. | The original classical term names forward to the common syntax provider. The exact native formula and classical theorem were checked together. The closure gate excludes `PRASubSuccSelfNonzero` from the native proof path, and the PA1944L proof-value check reaches the shared lemma. |
 | `IPRAAddOneTransfer.transfer`, `IPRASubPredZeroNative.native`, and `IPRASubSuccZeroNative.native` | Zero decidability, the reconstruction bridge, and the successor-difference step use `succ_eq_add_one`, `monus_succ`, and the ordinary order derivations. | The replacement replay verified the exact public declarations, seven current caller modules, and the explicit ZFC proof paths. The original classical add-one theorem and the subtraction Gödel–Gentzen interfaces retain their own audits. The immutable historical bounded-induction checkout also matches all three earlier proof sources. |
-| `IPRANotBit.notBitConvention` | `IPRACharacteristicTransfer.transferZeroCorrectness` and the bounded-child stability proof use the checked equality-bit comparison. | `IPRANotBitChecks` still checks both the native result and `PRANotBit.PRA_proves_sentence`. The closure gate checks the native proof's independence from `PRANotBit`. The [historical bounded-induction replay](../../Computability/DiophantineConsistency/reviews/ipra-bounded-induction-postmerge-replay/README.md) identifies the immutable checkout for that proof family. |
+| `IPRANotBit.notBitConvention` | `IPRACharacteristicTransfer.transferZeroCorrectness` and the bounded-child stability proof use the checked equality-bit comparison. | `IPRANotBitChecks` still checks both the native result and `PRANotBit.PRA_proves_sentence`. The closure gate checks the native proof's independence from `PRANotBit`. The [historical bounded-induction replay](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/DiophantineConsistency/reviews/ipra-bounded-induction-postmerge-replay/README.md) identifies the immutable checkout for that proof family. |
 | `IPRABoundedSelector.selectorOpen` | The bounded-refutation clients for the ZFC equation and PA1944L use `Search.Finite.search_found` through the exact code comparison. | The existing Foundation search code and native statement both retain their original names. `IPRABoundedSelectorChecks` still audits the classical theorem. The bounded-search audit and PA1944L proof-value check cover the new derivation. The same historical bounded-induction checkout preserves the earlier selector proof. |
 | `ArithmeticRow254.{pred_add_one,pred_le,predecessor_witness}` | The C222 and C254 evaluators and the permuted proof-word history share the IOpen interpretation. | The old qualified statements forward with their original model assumptions. The active evaluator builds and proof-word check passed. The validator and R2Gic historical receipts refer to their frozen row source and object. |
 
@@ -475,7 +475,7 @@ The control-step caller `ArithmeticControlStep254.live_decode` also uses
 5,762,904 KiB peak memory. The archived audit also passed its 27 axiom
 probes and 30 typed callers against the fresh objects, with hashes checked
 against the current Lake inputs and outputs. The
-[maintained control-step audit](../../Computability/BusyBeaver/Lean/BusyBeaver/ZFC/ArithmeticControlStep254Checks.lean),
+[maintained control-step audit](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Lean/BusyBeaver/ZFC/ArithmeticControlStep254Checks.lean),
 run with `lake build +BusyBeaver.ZFC.ArithmeticControlStep254Checks`,
 follows the proof values to `ArithmeticPredecessorWitness.pred_add_one`.
 It checks the nonzero-state hypothesis, the `Σ₁` and `Δ₁` step graphs, and

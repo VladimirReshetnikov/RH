@@ -2,7 +2,7 @@
 
 This ledger tracks the Lean formalization, inside this library, of the iPRA proof of
 Dirichlet GRH planned in the research report
-[`Logic/PrimitiveRecursiveArithmetic/docs/grh_ipra_translation`](../docs/grh_ipra_translation/)
+[`pra/docs/grh_ipra_translation`](../docs/grh_ipra_translation/)
 (`report.tex`, with the obligation table `provenance/obligations.tsv`). The target is the
 closed judgment
 

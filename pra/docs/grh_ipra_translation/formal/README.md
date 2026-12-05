@@ -126,7 +126,7 @@ vectors with `Fin.cases` and proves the unit and two-element case splits with
 ## In the Derivations library
 
 The endpoint is now part of the Lake library under
-[`Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH`](../../../../../Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/).
+[`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/).
 It is checked against the library itself, not against the standalone reconstruction above.
 `ExcessReading.readExcess` is the reading of the compiled excess. `SignedEndpoint.grh_of_signed_bounds`
 is `packet_from_signed_bounds`. `SignedEndpoint.grh_of_classical` is the adapter of
@@ -137,7 +137,7 @@ product inside iPRA and settle every cutoff `n ≤ 250000·(m+1)⁶` by the elem
 They also carry the binary floors through, and reduce the exponent bound to the finite-field
 count for `X^m − 1` over `F_p`. The open premises are then that count and two floor-free bounds on
 the ratio `A_m(2n)/A_m(n)²` for larger `n`. The formalization ledger is
-[`GRH-CLAIMS.md`](../../../../../Logic/PrimitiveRecursiveArithmetic/Derivations/GRH-CLAIMS.md).
+[`GRH-CLAIMS.md`](../../../Derivations/GRH-CLAIMS.md).
 The files in `lean/` stay as the report's replay record.
 
 ## lean/GRHEndpointAdapter.lean: Lake-project form, not compiled here

@@ -1748,5 +1748,6 @@ are audited in `Checks/Axioms.lean`. Run the root verification commands:
 
 ```sh
 lake build IPRADerivations +IPRADerivations.Checks.Axioms
-lake env lean --run Logic/PrimitiveRecursiveArithmetic/Bridge/check-import-closure.lean
 ```
+
+Run the import closure check in ProveIt as described in the [bridge README](../Bridge/README.md).

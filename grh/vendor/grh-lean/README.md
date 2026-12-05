@@ -11,7 +11,7 @@ The [theorem statements](../../Lean/grh/src/Statements.lean) and
 [proofs](../../Lean/grh/src/Main.lean) cover RH and GRH for Dirichlet
 L-functions. The [package README](../../Lean/grh/README.md) gives build and
 axiom-check commands for the separately pinned Lean 4.35.0 and Mathlib.
-Run those commands from `Analysis/GeneralizedRiemannHypothesis/Lean/grh`.
+Run those commands from `grh/Lean/grh`.
 The repository's `GRHArticle` target uses Lean 4.32.0.
 
 The proof was imported under the Apache License 2.0.

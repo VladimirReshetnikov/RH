@@ -33,11 +33,11 @@ induction to prove the Foundation round trip up to biconditional.
 
 The arithmetic import uses additive left cancellation from
 `IPRADerivations.Core.Semiring` at Foundation's existing `PRALanguage.addCore`
-symbol. The [PA194 export](../../../Computability/BusyBeaver/Research/PA/verification/pa194/ipra/native-endpoint/README.md#conciseipra-export)
+symbol. The [PA194 export](https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/BusyBeaver/Research/PA/verification/pa194/ipra/native-endpoint/README.md#conciseipra-export)
 uses the existing Foundation proof of the equivalence for the literal
 194-state machine.
 
-Build the bridge and the arithmetic test from the repository root.
+Build the bridge and the arithmetic tests from the ProveIt repository root.
 
 ```sh
 lake build IPRABridge
@@ -45,8 +45,10 @@ lake build +IPRABridge.Checks.Arithmetic
 lake build +IPRABridge.Checks.Roundtrip
 lake build +IPRABridge.Checks.OpenSequents
 lake build +IPRABridge.Checks.ScopedSequents
-lake env lean --run Logic/PrimitiveRecursiveArithmetic/Bridge/check-import-closure.lean
+lake env lean --run .lake/packages/RH/Logic/PrimitiveRecursiveArithmetic/Bridge/check-import-closure.lean
 ```
+
+The closure check path follows the RH revision pinned by ProveIt.
 
 The [Lean entry point](Lean/IPRABridge.lean) exposes closed and open transports.
 The [symbol table](SYMBOLS.md) gives checked comparisons for existing Foundation

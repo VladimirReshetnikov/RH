@@ -10,10 +10,10 @@ complete presentation of a theory bi-interpretable with full first-order
 intuitionistic primitive recursive arithmetic (iPRA), and the Lean
 formalization of the most concise of them.
 
-**The article:** [concise_ipra.pdf](https://raw.githubusercontent.com/VladimirReshetnikov/ProveIt/main/Logic/PrimitiveRecursiveArithmetic/ConciseIPRA/docs/Article/concise_ipra.pdf)
+**The article:** [concise_ipra.pdf](docs/Article/concise_ipra.pdf)
 
 - [`docs/Article/`](docs/Article/) is the unified article
-  ([`concise_ipra.pdf`](https://raw.githubusercontent.com/VladimirReshetnikov/ProveIt/main/Logic/PrimitiveRecursiveArithmetic/ConciseIPRA/docs/Article/concise_ipra.pdf)): the
+  ([`concise_ipra.pdf`](docs/Article/concise_ipra.pdf)): the
   written mathematics of all delivered packages merged into eleven chapters,
   each result stated and proved once. New proposals are integrated there.
 - [`Artifacts/`](Artifacts/) holds the executable part of the delivered
