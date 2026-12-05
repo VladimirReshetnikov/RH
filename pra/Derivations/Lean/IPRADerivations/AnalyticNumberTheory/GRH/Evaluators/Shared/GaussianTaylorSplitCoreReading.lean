@@ -18,7 +18,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (evaluate)
 open GaussianCoefficientL1 (coefficientNorm subCoefficients)
-open StandardArithmetic (eval_pw eval_two eval_eq_single holds_le)
+open StandardArithmetic (eval_pw eval_succ eval_two eval_eq_single holds_le)
 open StandardGaussian (readRational readGaussian_congr)
 open StandardGaussianFiniteFolds (bufferPolynomial read_eq_of_value_eq)
 open StandardGaussianCoefficientError (read_rationalLE read_multiply read_eta norm_eval_sub_le)
@@ -109,6 +109,71 @@ theorem lead_l1_le_of_entry_bound (S bound : PTm n) (e : Fin n → ℕ)
     StandardGaussianFiniteFolds.read_qzero,_root_.zero_add]
   exact (_root_.add_le_add ((Complex.abs_re_le_norm _).trans (hentry i hi))
     ((Complex.abs_im_le_norm _).trans (hentry i hi))).trans_eq (by ring)
+
+set_option maxHeartbeats 300000 in
+/-- Any binary-length split clock pays a coefficient error at the
+nominal horizon's power of its budget radius. -/
+theorem split_schedule_payment_of_cost (cost stage : PTm n) (e : Fin n → ℕ)
+    (qVal hgt kVal : ℕ) (ℓ : ℝ)
+    (hcost : termValue cost e =
+      2*(QuarticTaylorApproximation.magnitude qVal hgt+1)*
+        (QuarticTaylorApproximation.anchor hgt+1)^
+          (QuarticTaylorApproximation.terms qVal hgt (kVal+1)))
+    (hstage : termValue stage e =
+      kVal+1+termValue (QuarticTaylorBudgets.strictBinaryLength cost) e)
+    (hℓ : ℓ ≤ 2*((QuarticTaylorApproximation.magnitude qVal hgt : ℝ)+1)) :
+    ℓ/(2 : ℝ)^(termValue stage e)*
+      ((QuarticTaylorApproximation.anchor hgt : ℝ)+1)^
+        (QuarticTaylorApproximation.terms qVal hgt (kVal+1)) ≤
+      (1/2 : ℝ)^(kVal+1) := by
+  let N := QuarticTaylorApproximation.terms qVal hgt (kVal+1)
+  let r : ℝ := (QuarticTaylorApproximation.anchor hgt : ℝ)+1
+  let M : ℝ := QuarticTaylorApproximation.magnitude qVal hgt
+  let l := termValue (QuarticTaylorBudgets.strictBinaryLength cost) e
+  have hl := (Nat.lt_pow_succ_log_self (by decide : 1 < (2 : ℕ)) (termValue cost e)).le
+  rw [← QuarticTaylorBudgets.read_strictBinaryLength _ e,hcost] at hl
+  have hc : 2*(M+1)*r^N ≤ (2 : ℝ)^l := by
+    have ht := Nat.cast_le (α := ℝ).2 hl
+    simpa only [Nat.cast_mul,Nat.cast_add,Nat.cast_one,Nat.cast_pow,Nat.cast_ofNat,M,r,N,l] using ht
+  have pr : 0 ≤ r^N := pow_nonneg (add_nonneg (Nat.cast_nonneg _) zero_le_one) N
+  have hproduct : ℓ*r^N ≤ 2^l := (_root_.mul_le_mul_of_nonneg_right hℓ pr).trans hc
+  change ℓ / (2 : ℝ)^termValue stage e * r^N ≤ _
+  rw [div_mul_eq_mul_div,hstage,pow_add]
+  have he : (1/2 : ℝ)^(kVal+1) = 1/(2 : ℝ)^(kVal+1) := by simp only [_root_.one_div,inv_pow]
+  rw [he]
+  apply (div_le_div_iff₀ (by positivity) (by positivity)).2
+  rw [_root_.one_mul]
+  exact (mul_le_mul_of_nonneg_right hproduct (by positivity)).trans_eq (_root_.mul_comm _ _)
+
+/-- Any binary-length split schedule pays the disk charge using the
+actual buffer horizon and an L1 bound on its selected leading value. -/
+theorem split_disk_payment_of_cost (cost stage C B : PTm n) (e : Fin n → ℕ)
+    (qVal hgt kVal : ℕ)
+    (hcost : termValue cost e =
+      2*(QuarticTaylorApproximation.magnitude qVal hgt+1)*
+        (QuarticTaylorApproximation.anchor hgt+1)^
+          (QuarticTaylorApproximation.terms qVal hgt (kVal+1)))
+    (hstage : termValue stage e =
+      kVal+1+termValue (QuarticTaylorBudgets.strictBinaryLength cost) e)
+    (hlen : termValue (succ B) e = QuarticTaylorApproximation.terms qVal hgt (kVal+1))
+    (hℓ : readRational (GaussianRationalL1.qL1 (lead C B)) e ≤
+      2*((QuarticTaylorApproximation.magnitude qVal hgt : ℝ)+1)) :
+    readRational (GaussianRationalL1.qL1 (lead C B)) e/
+      (2 : ℝ)^(termValue stage e)*
+        ((QuarticTaylorApproximation.anchor hgt : ℝ)+1)^(termValue (succ (degree C B)) e) ≤
+      (1/2 : ℝ)^(kVal+1) := by
+  have hdeg : termValue (succ (degree C B)) e ≤ QuarticTaylorApproximation.terms qVal hgt (kVal+1) := by
+    have hd := (holds_le _ _ e).1 (naturalTerms_sound
+      (GaussianRationalPolynomialDegree.degree_le (Γ := []) C B) e (by simp))
+    rw [← hlen,eval_succ,eval_succ]
+    exact Nat.succ_le_succ hd
+  have hR : 1 ≤ (QuarticTaylorApproximation.anchor hgt : ℝ)+1 :=
+    le_add_of_nonneg_left (Nat.cast_nonneg _)
+  have hℓ₀ : 0 ≤ readRational (GaussianRationalL1.qL1 (lead C B)) e := by
+    rw [StandardGaussianCoefficientError.read_qL1]
+    positivity
+  exact (_root_.mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hR hdeg) (by positivity)).trans
+    (split_schedule_payment_of_cost cost stage e qVal hgt kVal _ hcost hstage hℓ)
 
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open QuarticTaylorReturnedFactors (read_product read_translated_entry polynomial_eq_of_nat_evaluation)

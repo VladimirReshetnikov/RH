@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticTaylorScheduledTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorSplitCore
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorSplitCoreReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorSplitError
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorReturnedFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorSplitSuccessReading
@@ -26,19 +26,14 @@ open QuarticTaylorBudgets (termCountFor termCountFor_positive strictBinaryLength
 open QuadraticTaylorScheduledTable (scheduledTable scheduled_length read_scheduled_at_two_margin)
 open QuarticTaylorScheduledTable (twoQuery)
 open QuarticTaylorDiskProgram (translated translated_length)
-open QuarticTaylorReturnedFactors
-  (read_product read_translated_entry polynomial_eq_of_nat_evaluation)
-open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial)
+open OneSidedSplitPolynomial (splitPolynomial)
 open GaussianRationalHorner (evaluate)
 open GaussianCoefficientL1 (coefficientNorm subCoefficients)
 open GaussianRationalL1 (qL1)
 open RationalArgmin (rationalLE)
 open RationalArithmetic (multiply)
 open StandardGaussian (readGaussian)
-open ComplexPhaseReading (read_qmul)
-open StandardGaussianFiniteFolds
-  (bufferPolynomial read_evaluate read_eq_of_value_eq naturalPoint read_naturalPoint eval_numeral)
-open StandardArithmetic (eval_eq_single)
+open StandardGaussianFiniteFolds (bufferPolynomial eval_numeral)
 open scoped BigOperators Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -95,6 +90,24 @@ theorem source_length (q J k : PTm n) : Γ ⊢[PRAAx]
     length (source q J k) ≐ succ (horizon q J k) :=
   (scheduled_length q J k).eqTrans (Common.pos_of_one_le (termCountFor_positive q J k))
 
+theorem read_magnitude (q J : PTm n) (e : Fin n → ℕ) :
+    termValue (magnitude q J) e =
+      QuarticTaylorApproximation.magnitude (termValue q e) (termValue J e) := by
+  rw [magnitude,StandardArithmetic.eval_mul,StandardArithmetic.eval_mul,StandardArithmetic.eval_pw,
+    StandardArithmetic.eval_two,eval_numeral,StandardArithmetic.eval_succ,StandardArithmetic.eval_pw,
+    StandardArithmetic.eval_succ,StandardArithmetic.eval_two,eval_anchor,
+    QuarticTaylorApproximation.magnitude]
+  norm_num
+
+theorem read_diskCost (q J k : PTm n) (e : Fin n → ℕ) :
+    termValue (diskCost q J k) e =
+      2*(QuarticTaylorApproximation.magnitude (termValue q e) (termValue J e)+1)*
+        (QuarticTaylorApproximation.anchor (termValue J e)+1)^
+          (QuarticTaylorApproximation.terms (termValue q e) (termValue J e) (termValue k e+1)) := by
+  rw [diskCost,StandardArithmetic.eval_mul,StandardArithmetic.eval_mul,StandardArithmetic.eval_two,
+    StandardArithmetic.eval_succ,read_magnitude,StandardArithmetic.eval_pw,StandardArithmetic.eval_succ,
+    eval_anchor,QuarticTaylorBudgets.read_termCountFor,StandardArithmetic.eval_succ]
+
 theorem report_root_count_bound (q J k : PTm n) : Γ ⊢[PRAAx]
     le (length (reportRoots q J k)) (horizon q J (succ k)) :=
   le_congr (translated_length (roots q J k) (anchor J)).eqSymm (.eqRefl _)
@@ -147,28 +160,6 @@ noncomputable def reportPolynomial (q J k : PTm n) (e : Fin n → ℕ) : Polynom
     (fun i => readGaussian (entry (reportRoots q J k) (num i)) e)
     (readGaussian (leading q J k) e)
 
-private theorem centered_buffer_eq (q J k : PTm n) (e : Fin n → ℕ)
-    (h : naturalTerms.Holds
-      (GaussianTaylorSplitCore.status (source q J (succ k)) (horizon q J (succ k)) ≐ one) e) :
-    bufferPolynomial (GaussianTaylorSplitCore.returnedPolynomial
-      (source q J (succ k)) (horizon q J (succ k)) (splitStage q J k)) e =
-      splitPolynomial (Finset.range (termValue (length (roots q J k)) e))
-        (fun i => readGaussian (entry (roots q J k) (num i)) e)
-        (readGaussian (leading q J k) e) := by
-  apply polynomial_eq_of_nat_evaluation
-  intro j
-  let z : PTm n := naturalPoint (num j)
-  have u := eval_eq_single e h
-    (GaussianTaylorSplitCore.returned_product_evaluation
-      (source q J (succ k)) (horizon q J (succ k)) (splitStage q J k) z Prf.hyp0)
-  have hv := read_eq_of_value_eq e u
-  rw [read_evaluate,read_qmul,read_product,read_naturalPoint,eval_numeral] at hv
-  have hlen := eval_eq_single e h (GaussianTaylorSplitCore.root_count
-    (source q J (succ k)) (horizon q J (succ k)) (splitStage q J k) Prf.hyp0)
-  unfold roots leading
-  rw [eval_splitPolynomial,hlen]
-  exact hv
-
 private theorem holds_one (u : PTm n) (e : Fin n → ℕ) :
     naturalTerms.Holds (u ≐ one) e ↔ termValue u e = 1 := Iff.rfl
 
@@ -180,15 +171,9 @@ theorem reportPolynomial_eval (q J k : PTm n) (e : Fin n → ℕ) (z : ℂ)
       (bufferPolynomial (GaussianTaylorSplitCore.returnedPolynomial
         (source q J (succ k)) (horizon q J (succ k)) (splitStage q J k)) e).eval
           (z-(QuarticTaylorApproximation.anchor (termValue J e) : ℂ)) := by
-  rw [reportPolynomial,centered_buffer_eq q J k e ((holds_one _ e).2 (read_flag q J k e hq hq₂ hk)),
-    eval_splitPolynomial,eval_splitPolynomial]
-  have hlen := StandardArithmetic.eval_eq e (translated_length (roots q J k) (anchor J))
-  change termValue (length (reportRoots q J k)) e = _ at hlen
-  rw [hlen]
-  refine congrArg (fun p : ℂ => readGaussian (leading q J k) e*p) ?_
-  refine Finset.prod_congr rfl fun i hi => ?_
-  change z-readGaussian (entry (translated (roots q J k) (anchor J)) (num i)) e = _
-  rw [read_translated_entry _ _ i e (Finset.mem_range.1 hi),eval_anchor]
-  ring
+  simpa only [reportPolynomial,reportRoots,roots,leading,eval_anchor] using
+    GaussianTaylorSplitCoreReading.translated_buffer_eval
+      (source q J (succ k)) (horizon q J (succ k)) (splitStage q J k) (anchor J) e
+      ((holds_one _ e).2 (read_flag q J k e hq hq₂ hk)) z
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuadraticTaylorSplit

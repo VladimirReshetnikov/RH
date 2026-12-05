@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorReturnedFactors
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorSplitError
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorSplitCoreReading
 
 /-!
 # Disk value error of the actual scheduled rational split
@@ -16,19 +16,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorDiskError
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open StandardArithmetic (eval_mul eval_add eval_pw eval_succ eval_two holds_lt holds_le eval_eq_single)
+open StandardArithmetic (eval_mul eval_add eval_pw eval_succ eval_two)
 open StandardGaussian (readGaussian readRational readGaussian_congr)
-open StandardGaussianFiniteFolds (bufferPolynomial read_evaluate read_eq_of_value_eq
-  eval_numeral read_qzero naturalPoint read_naturalPoint)
-open StandardGaussianCoefficientError (read_rationalLE read_multiply read_qL1 read_eta norm_eval_sub_le)
-open GaussianRationalHorner (evaluate)
-open GaussianCoefficientL1 (coefficientNorm subCoefficients)
+open StandardGaussianFiniteFolds (bufferPolynomial read_evaluate eval_numeral naturalPoint read_naturalPoint)
 open QuarticTaylorDiskProgram (diskCost splitStage leading reportRoots)
 open QuarticTaylorReturnedFactors (reportPolynomial reportPolynomial_eval buffer_eq_of_horner polynomial_eq_of_nat_evaluation)
-open QuarticTaylorSplitProgram (source horizon trim lead degree status returnedPolynomial)
+open QuarticTaylorSplitProgram (source horizon lead degree status returnedPolynomial)
 open QuarticTaylorApproximation (anchor terms magnitude innerRadius outerRadius)
 open QuarticTaylorComputedApproximation (computedApproximant computedApproximant_error)
 open QuarticCharacterReading (character)
@@ -39,15 +35,6 @@ variable {n : ℕ}
 
 private theorem holds_eq (s t : PTm n) (e : Fin n → ℕ) :
     naturalTerms.Holds (s ≐ t) e ↔ termValue s e = termValue t e := Iff.rfl
-
-private theorem holds_two (A B : Fm PTm n) (e : Fin n → ℕ)
-    (hA : naturalTerms.Holds A e) (hB : naturalTerms.Holds B e) :
-    ∀ φ ∈ [A,B], naturalTerms.Holds φ e := by
-  intro φ hφ
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hφ
-  rcases hφ with rfl | rfl
-  · exact hA
-  · exact hB
 
 private theorem read_magnitude (m J : PTm n) (e : Fin n → ℕ) :
     termValue (QuarticTaylorDiskProgram.magnitude m J) e =
@@ -63,13 +50,6 @@ private theorem read_diskCost (m J k : PTm n) (e : Fin n → ℕ) :
         (anchor (termValue J e)+1)^(terms (4*termValue m e+1) (termValue J e) (termValue k e+1)) := by
   rw [diskCost,eval_mul,eval_mul,eval_two,eval_succ,read_magnitude,eval_pw,eval_succ,
     QuarticTaylorCoefficientReading.eval_anchor,QuarticTaylorBudgets.read_termCount,eval_succ]
-
-private theorem trim_buffer_eq (m J k : PTm n) (e : Fin n → ℕ) :
-    bufferPolynomial (trim m J k) e = bufferPolynomial (source m J k) e := by
-  apply buffer_eq_of_horner e
-  intro u
-  exact readGaussian_congr e (GaussianRationalPolynomialDegree.trimmed_evaluation _ _ u
-    (QuarticTaylorSplitProgram.source_length m J k))
 
 private theorem source_eval (m J k : PTm n) (e : Fin n → ℕ) (x : ℂ) :
     (bufferPolynomial (source m J k) e).eval x =
@@ -95,45 +75,27 @@ private theorem leading_l1_bound (m J k : PTm n) (e : Fin n → ℕ)
   let C := source m J K
   let N := QuarticTaylorBudgets.termCount m J K
   let s := QuarticTaylorBudgets.coefficientPrecision m J K
-  let i := GaussianRationalPolynomialDegree.first C (horizon m J K)
+  apply GaussianTaylorSplitCoreReading.lead_l1_le_of_entry_bound C (horizon m J K) e h
+  intro i hi
   let j := termValue N e-(termValue i e+1)
-  let M : ℝ := magnitude (4*termValue m e+1) (termValue J e)
   have hlen : termValue N e = termValue (succ (horizon m J K)) e := by
     have h₁ := StandardArithmetic.eval_eq e (QuarticTaylorScheduledTable.scheduled_length m J K)
     have h₂ := StandardArithmetic.eval_eq e (QuarticTaylorSplitProgram.source_length m J K)
     exact h₁.symm.trans h₂
-  have hin := naturalTerms_sound (GaussianRationalPolynomialDegree.found_of_flag_one C
-    (horizon m J K) (Γ := [status m J K ≐ one]) Prf.hyp0) e (by simpa using h)
-  have hi : termValue i e < termValue N e := by
-    rw [hlen]
-    exact (holds_lt _ _ e).1 hin
   have hentry : readGaussian (entry C i) e =
       QuarticTaylorCoefficientError.computedCoefficient (termValue m e) (termValue J e) (termValue s e) j := by
     have he : ([] : List (Fm PTm n)) ⊢[PRAAx] entry C i ≐
         entry (QuarticTaylorCoefficientTable.table N m J s) i :=
       entry_congr (QuarticTaylorCoefficientTable.table_at N m J s) (.eqRefl _)
     rw [readGaussian_congr e he]
-    exact QuarticTaylorTableReading.read_entry N m J s i e hi
-  have hre := eval_eq_single e h (GaussianRationalPolynomialDegree.trimmed_head C (horizon m J K)
-    (Γ := [status m J K ≐ one]) Prf.hyp0)
-  have hlead : readGaussian (lead m J K) e =
-      QuarticTaylorCoefficientError.computedCoefficient (termValue m e) (termValue J e) (termValue s e) j := by
-    change termValue (lead m J K) e =
-      termValue (GaussianTranslatedNonconstant.recode (entry C i)) e at hre
-    rw [read_eq_of_value_eq e hre,GaussianTranslatedNonconstant.recode,ComplexPhaseReading.read_qadd,
-      read_qzero,_root_.zero_add,hentry]
+    exact QuarticTaylorTableReading.read_entry N m J s i e (hi.trans_eq hlen.symm)
   have htrue := QuarticTaylorApproximation.cauchy_coefficient_norm_le (termValue m e) (termValue J e) hm j
   have hcoeff := QuarticTaylorCoefficientError.computedCoefficient_error
     (termValue m e) (termValue J e) (termValue s e) j hm
   have herr := hcoeff.trans ((div_le_one (by positivity)).2
     (one_le_pow₀ (show (1 : ℝ) ≤ 2 by norm_num)))
-  rw [← hlead] at herr
-  have hn := (norm_le_norm_sub_add _ _).trans (_root_.add_le_add herr htrue)
-  have he : ‖readGaussian (lead m J K) e‖ ≤ M+1 := hn.trans_eq (_root_.add_comm _ _)
-  change readRational (GaussianRationalL1.qL1 (lead m J K)) e ≤ 2*(M+1)
-  rw [read_qL1]
-  exact (_root_.add_le_add ((Complex.abs_re_le_norm _).trans he)
-    ((Complex.abs_im_le_norm _).trans he)).trans_eq (by ring)
+  rw [← hentry] at herr
+  exact ((norm_le_norm_sub_add _ _).trans (_root_.add_le_add herr htrue)).trans_eq (_root_.add_comm _ _)
 
 private theorem disk_payment (m J k : PTm n) (e : Fin n → ℕ)
     (hm : Nat.Prime (4*termValue m e+1))
@@ -142,47 +104,17 @@ private theorem disk_payment (m J k : PTm n) (e : Fin n → ℕ)
       (2 : ℝ)^(termValue (splitStage m J k) e)*
         ((anchor (termValue J e) : ℝ)+1)^(termValue (succ (degree m J (succ k))) e) ≤
       (1/2 : ℝ)^(termValue k e+1) := by
-  let q := 4*termValue m e+1
-  let hgt := termValue J e
-  let N := terms q hgt (termValue k e+1)
-  let r : ℝ := (anchor hgt : ℝ)+1
-  let M : ℝ := magnitude q hgt
-  let l := termValue (QuarticTaylorBudgets.strictBinaryLength (diskCost m J k)) e
-  have hl := (Nat.lt_pow_succ_log_self (by decide : 1 < (2 : ℕ)) (termValue (diskCost m J k) e)).le
-  rw [← QuarticTaylorBudgets.read_strictBinaryLength _ e,read_diskCost] at hl
-  have hc : 2*(M+1)*r^N ≤ (2 : ℝ)^l := by
-    have ht := Nat.cast_le (α := ℝ).2 hl
-    simpa only [Nat.cast_mul,Nat.cast_add,Nat.cast_one,Nat.cast_pow,Nat.cast_ofNat,M,r,N,q,hgt,l] using ht
-  have hstage : termValue (splitStage m J k) e = termValue k e+1+l := by
-    rw [splitStage,eval_add,eval_succ]
-  have hdeg : termValue (succ (degree m J (succ k))) e ≤ N := by
-    let K := succ k
-    have hd := (holds_le _ _ e).1 (naturalTerms_sound
-      (GaussianRationalPolynomialDegree.degree_le (Γ := []) (source m J K) (horizon m J K)) e (by simp))
-    have hlen := StandardArithmetic.eval_eq e (QuarticTaylorSplitProgram.source_length m J K)
-    have hlen' := StandardArithmetic.eval_eq e (QuarticTaylorScheduledTable.scheduled_length m J K)
-    have hterms := QuarticTaylorBudgets.read_termCount m J K e
-    rw [eval_succ] at hlen
-    rw [source,hlen',hterms,eval_succ] at hlen
-    rw [eval_succ]
-    change termValue (degree m J K) e+1 ≤ N
-    change N = termValue (horizon m J K) e+1 at hlen
-    exact (Nat.succ_le_succ hd).trans_eq hlen.symm
-  have hr : 1 ≤ r := le_add_of_nonneg_left (Nat.cast_nonneg _)
-  have hℓ := leading_l1_bound m J k e hm h
-  have hproduct : readRational (GaussianRationalL1.qL1 (lead m J (succ k))) e*
-      r^(termValue (succ (degree m J (succ k))) e) ≤ 2^l :=
-    (mul_le_mul hℓ (pow_le_pow_right₀ hr hdeg) (pow_nonneg (zero_le_one.trans hr) _)
-      (mul_nonneg zero_le_two (add_nonneg (Nat.cast_nonneg _) zero_le_one))).trans hc
-  change _ / (2 : ℝ)^termValue (splitStage m J k) e *
-    r^(termValue (succ (degree m J (succ k))) e) ≤ _
-  rw [div_mul_eq_mul_div,hstage,pow_add]
-  have he : (1/2 : ℝ)^(termValue k e+1) = 1/(2 : ℝ)^(termValue k e+1) := by
-    simp only [_root_.one_div,inv_pow]
-  rw [he]
-  apply (div_le_div_iff₀ (by positivity) (by positivity)).2
-  rw [_root_.one_mul]
-  exact (mul_le_mul_of_nonneg_right hproduct (by positivity)).trans_eq (_root_.mul_comm _ _)
+  let K := succ k
+  have hlen : termValue (succ (horizon m J K)) e = terms (4*termValue m e+1) (termValue J e) (termValue k e+1) := by
+    have hs := StandardArithmetic.eval_eq e (QuarticTaylorSplitProgram.source_length (Γ := []) m J K)
+    have ht := StandardArithmetic.eval_eq e (QuarticTaylorScheduledTable.scheduled_length (Γ := []) m J K)
+    have h' := hs.symm.trans ht
+    rwa [QuarticTaylorBudgets.read_termCount,eval_succ] at h'
+  exact GaussianTaylorSplitCoreReading.split_disk_payment_of_cost
+    (diskCost m J k) (splitStage m J k) (source m J K) (horizon m J K) e
+    (4*termValue m e+1) (termValue J e) (termValue k e)
+    (read_diskCost m J k e) (by rw [splitStage,eval_add,eval_succ]) hlen
+    (leading_l1_bound m J k e hm h)
 
 private theorem split_buffer_error (m J k : PTm n) (e : Fin n → ℕ)
     (hm : Nat.Prime (4*termValue m e+1))
@@ -192,50 +124,23 @@ private theorem split_buffer_error (m J k : PTm n) (e : Fin n → ℕ)
       (bufferPolynomial (source m J (succ k)) e).eval x‖ ≤ (1/2 : ℝ)^(termValue k e+1) := by
   let K := succ k
   let T := splitStage m J k
-  let d := degree m J K
-  let C := trim m J K
-  let D := returnedPolynomial m J K T
-  have hK : naturalTerms.Holds (status m J K ≐ one) e := h
-  rcases Nat.eq_zero_or_pos (termValue d e) with hd | hd
-  · have hd' : naturalTerms.Holds (d ≐ zero) e := (holds_eq _ _ e).2
-      (hd.trans (StandardArithmetic.eval_zero e).symm)
-    have he : bufferPolynomial D e = bufferPolynomial (source m J K) e := by
-      apply buffer_eq_of_horner e
-      intro z
-      have heq : [d ≐ zero, status m J K ≐ one] ⊢[PRAAx]
-          evaluate D z ≐ evaluate (source m J K) z :=
-        QuarticTaylorSplitProgram.constant_evaluation m J K T z Prf.hyp0.wk Prf.hyp0
-      have hv := naturalTerms_sound heq e (holds_two _ _ e hd' hK)
-      exact read_eq_of_value_eq e ((holds_eq _ _ e).1 hv)
-    change ‖(bufferPolynomial D e).eval x-(bufferPolynomial (source m J K) e).eval x‖ ≤ _
-    rw [he,sub_self,norm_zero]
-    positivity
-  · have hg : naturalTerms.Holds (le one d) e := (holds_le _ _ e).2 (by change 1 ≤ termValue d e; omega)
-    have hp : [le one d,status m J K ≐ one] ⊢[PRAAx]
-        RationalArgmin.rationalLE
-          (coefficientNorm (subCoefficients C D (succ d)))
-          (RationalArithmetic.multiply (GaussianRationalL1.qL1 (lead m J K))
-            (GaussianFactorBudget.eta one (pw two T))) :=
-      QuarticTaylorSplitError.returned_coefficient_error m J K T Prf.hyp0.wk Prf.hyp0
-    have hnorm := read_rationalLE _ _ e (naturalTerms_sound hp e (holds_two _ _ e hg hK))
-    have hden := GaussianFactorBudget.power_positive (Γ := ([] : List (Fm PTm n)))
-      two T (le_succ_self one)
-    rw [read_multiply,read_eta _ _ e hden,eval_pw,eval_two] at hnorm
-    have h₁ : termValue (one : PTm n) e = 1 := rfl
-    rw [h₁,Nat.cast_one,Nat.cast_pow,Nat.cast_ofNat,← div_eq_mul_one_div] at hnorm
-    have hC : termValue (length C) e = termValue (succ d) e :=
-      StandardArithmetic.eval_eq e (GaussianRationalPolynomialDegree.trimmed_length _ _)
-    have hD' : [status m J K ≐ one] ⊢[PRAAx] length D ≐ succ d :=
-      (GaussianRationalCoefficientScaling.scaled_length _ _).eqTrans
-        (QuarticTaylorSplitProgram.returned_monic_length m J K T Prf.hyp0)
-    have hD := eval_eq_single e h hD'
-    let r : ℝ := (anchor (termValue J e) : ℝ)+1
-    have hr : 1 ≤ r := le_add_of_nonneg_left (Nat.cast_nonneg _)
-    have hx' : ‖x‖ ≤ r := hx.trans (by unfold innerRadius r; linarith only)
-    have hb := norm_eval_sub_le C D (succ d) e hC hD hr hx'
-    rw [trim_buffer_eq, norm_sub_rev] at hb
-    exact hb.trans ((mul_le_mul_of_nonneg_right hnorm (pow_nonneg (zero_le_one.trans hr) _)).trans
-      (disk_payment m J k e hm h))
+  have hrun : ([] : List (Fm PTm n)) ⊢[PRAAx]
+      QuarticTaylorSplitProgram.run m J K T ≐ GaussianTaylorSplitCore.run (source m J K) (horizon m J K) T :=
+    (QuarticTaylorSplitProgram.program_at m J K T).eqTrans
+      (GaussianTaylorSplitCore.program_at (source m J K) (horizon m J K) T).eqSymm
+  have hpoly : ([] : List (Fm PTm n)) ⊢[PRAAx]
+      returnedPolynomial m J K T ≐ GaussianTaylorSplitCore.returnedPolynomial (source m J K) (horizon m J K) T := by
+    unfold returnedPolynomial QuarticTaylorSplitProgram.returnedMonic QuarticTaylorSplitProgram.returnedLead
+      GaussianTaylorSplitCore.returnedPolynomial GaussianTaylorSplitCore.returnedMonic GaussianTaylorSplitCore.returnedLead
+    ipra_congr (GaussianRationalCoefficientScaling.scaled (var 0) (var 1) : PTm 2)
+      with [congrSnd (congrSnd (congrSnd hrun)), congrFst (congrSnd hrun)]
+  have hbuf : bufferPolynomial (returnedPolynomial m J K T) e =
+      bufferPolynomial (GaussianTaylorSplitCore.returnedPolynomial (source m J K) (horizon m J K) T) e :=
+    buffer_eq_of_horner e fun u => readGaussian_congr e (GaussianRationalFiniteRoots.evaluate_congr hpoly (.eqRefl u))
+  rw [hbuf]
+  exact GaussianTaylorSplitCoreReading.buffer_error (source m J K) (horizon m J K) T e
+    (QuarticTaylorSplitProgram.source_length m J K) h (le_add_of_nonneg_left (Nat.cast_nonneg _))
+    (hx.trans (by unfold innerRadius; linarith only)) (by positivity) (disk_payment m J k e hm h)
 
 /-- At any requested precision k≥2, the actual translated split polynomial
 approximates the quartic L-function on the original inner disk. -/
