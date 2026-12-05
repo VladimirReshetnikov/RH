@@ -16,11 +16,11 @@ open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianReconstructionRoots (distance_triangle)
 open GaussianRootSchedule (binaryLength)
-open PrincipalRightBareEuler (bareValue model_row_against_bare)
+open PrincipalRightBareEuler (bareValue mixedBareValue mixedModelValue mixed_model_row_against_bare model_row_against_bare)
 open PrincipalRightBareEulerWindow
   (cancellationDenominator cancellationNumerator cancellation_denominator_positive
     subst_cancellationDenominator subst_cancellationNumerator)
-open PrincipalRightLiteralEuler (scheduled_corrected_row_against_euler)
+open PrincipalRightLiteralEuler (scheduled_corrected_mixed_row_against_euler scheduled_corrected_row_against_euler)
 open PrincipalRightLiteralEulerRows (modelValue)
 open PrincipalRightLiteralEulerWindow
   (rowNumerator rowDenominator row_denominator_positive subst_rowNumerator subst_rowDenominator)
@@ -83,5 +83,31 @@ theorem scheduled_refined_row_against_bare (q J L S H j m r p Y : PTm n)
   exact distance_congr same.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (distance_triangle _ _ _ _ _ (cancellationNumerator q J L T X) (cancellationDenominator q J L T X)
       hD hDc first second)
+
+
+/-- At the exact original ordinate and report stage, the bare Euler sample uses an
+independent real difference denominator in its error bound and evaluation clock. -/
+theorem scheduled_mixed_row_against_bare (q J L S H j T r p Y : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hS : Γ ⊢[PRAAx] le one S) (hT : Γ ⊢[PRAAx] le one T)
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hX : Γ ⊢[PRAAx] le (succ r) (cutoff q J L))
+    (hB : Γ ⊢[PRAAx] le (binaryLength (succ r)) T)
+    (hClock : Γ ⊢[PRAAx] le (sourceWeightClock q J L T) p)
+    (hY : Γ ⊢[PRAAx] le one Y) (hYY : Γ ⊢[PRAAx] le (Y*Y) (succ r)) :
+    let X := succ r
+    let z := centeredVertex J S H (two*S) j
+    Γ ⊢[PRAAx] distanceBounded (scheduledPrincipalRow q J L z)
+      (mixedBareValue q S H X p j T) (refinedRowNumerator q J L T X p Y) (refinedRowDenominator q J L T X p Y) := by
+  intro X z
+  let C := source q J (succ (reportSplitStage q J L))
+  have hX₁ := Common.one_le_succ (Γ := Γ) r
+  have hD := row_denominator_positive q J L T X p Y hT hX₁ hY
+  have hDc := cancellation_denominator_positive q J L T X hT hX₁
+  have first : Γ ⊢[PRAAx] distanceBounded (scheduledPrincipalRow q J L z) (mixedModelValue q J C S H X p j T)
+      (rowNumerator q J L T X p Y) (rowDenominator q J L T X p Y) :=
+    scheduled_corrected_mixed_row_against_euler q J L S H j r p Y T hq hL hS hT hj hH hX hB hClock hY hYY
+  exact distance_triangle _ _ _ _ _ _ _ hD hDc first
+    (mixed_model_row_against_bare q J L S H j X p T hq hL hS hT hj hH hX₁ hX hClock)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightRefinedBareEulerRow
