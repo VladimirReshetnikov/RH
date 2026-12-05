@@ -23,10 +23,7 @@ open GaussianExponentialReference (unit_monotone)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianInverseBinomialRows (negative_congr)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalMetric
-  (bounded bounded_of_cleared comparison_to_cleared distanceBounded qnegative qnegative_canonical
-    qnormSq qnormSq_represents qsub)
+open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qsub)
 open GaussianRationalReciprocal (bound_congr bounded_negative reciprocal)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr)
 open GaussianReconstructionRoots (distance_triangle)
@@ -35,10 +32,9 @@ open OneSidedReportScaleTerms (reportHT reportJT reportLT)
 open PrincipalPoleContourGuards (pole)
 open PrincipalRightCorrectedFold (principalRightFold principal_right_fold_corrected_contour)
 open PrincipalTaylorPrescribedAgreement (report_length_paid)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
 open RetainedContourAppendPoint (appendPoint)
 open RetainedCrossedRootBin (realCut)
-open RetainedCrossedRootNativeBudget (nativeRootNorm)
+open RetainedCrossedRootNativeBudget (rounded_native_root_radius)
 open RetainedCrossedRootReportScale (report_smoothing_guards)
 open RetainedHorizontalMarkedResidual (height_mesh_positive left_mesh_positive)
 open RetainedHorizontalMarkSearch (findMark)
@@ -73,25 +69,6 @@ open RetainedUniformRootPhaseCaps (capOfRoots)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem round_native_radius (z y T : PTm n) (h : Γ ⊢[PRAAx] nativeRootNorm z y T) :
-    Γ ⊢[PRAAx] bounded z (num 323*(T*T)*succ (isqrt y)) one := by
-  let a := rawGaussian z
-  let E := rawDen z
-  let F := num 323*(T*T)
-  let N := (F*F)*y
-  let A := F*succ (isqrt y)
-  have hE : Γ ⊢[PRAAx] le one E := raw_den_positive z
-  have hn := qnormSq_represents z a E hE (raw_represents z)
-  have ht := normalize_preserves_value (ZT.ofNat N) one (le_refl (Γ := Γ) one)
-  have hc := comparison_to_cleared _ _ _ _ _ _ hn ht h
-  have hy : Γ ⊢[PRAAx] le y (succ (isqrt y)*succ (isqrt y)) :=
-    le_of_lt (le_congr (.eqRefl _) (congrMul (succ_eq_add_one _).eqSymm (succ_eq_add_one _).eqSymm)
-      (lt_isqrt_succ_sq y))
-  have ha : Γ ⊢[PRAAx] le N (A*A) :=
-    le_congr (.eqRefl _) (by dsimp only [A]; ipra_ring) (mul_le_mul_left (F*F) hy)
-  exact bounded_of_cleared z a E A one hE (le_refl one) (raw_represents z)
-    (le_congr (by ipra_ring) (.eqRefl _) (le_trans hc (mul_le_mul_right (E*E) ha)))
 
 /-- Pay the crossed roots at any refinement and clocks allowed by the report. The
 output retains the explicit side, pole, and contour sampling allowances. -/
@@ -170,7 +147,7 @@ theorem principal_right_distance_from_center_at (z k n₀ y q H D F K t : PTm n)
     exact distance_congr normalizeEq.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
       (principal_right_distance_at_report_clocks z k n₀ y q H D' F K t hn₀ hny hyn hq hWin hH hD' hF hK hTurn hOld)
   have radius : Γ ⊢[PRAAx] bounded roots Rerr one :=
-    round_native_radius roots y T (principal_marked_residue_at_later_clock D n₀ y q H K hn₀ hy hyn hq hqn hOld cut)
+    rounded_native_root_radius roots y T (principal_marked_residue_at_later_clock D n₀ y q H K hn₀ hy hyn hq hqn hOld cut)
   have move : Γ ⊢[PRAAx] distanceBounded (qsub (center y h) roots) (center y h) Rerr one :=
     bound_congr (qadd_sub_cancel (center y h) (qnegative roots) (qnegative_canonical roots)).eqSymm
       (.eqRefl _) (.eqRefl _) (bounded_negative _ _ _ (le_refl one) radius)

@@ -100,17 +100,15 @@ theorem marked_residue_at_paid_clock (p t n₀ y q ordinal : PTm n)
     (report_dyadic_guards n₀ y hy hyn).andE₁ harmonic rounded
 
 
-private theorem rounding_clock_paid (R q J y h H V S U : PTm n)
+private theorem rounding_at_kernel_precision (R q J y h H V S U : PTm n)
     (hy : Γ ⊢[PRAAx] le one y)
     (hD : Γ ⊢[PRAAx] le (roundingCostAt (num 8) q J y h h R) V) :
     let C := capOfRoots y h J S U R
     let W := safetyDenominator R+commonDenominator R
     let p := kernelPrecision C y h W H V
     Γ ⊢[PRAAx] le (paidPrecisionAt (num 8) zero q J y h h R)
-      (sampleClock C p (binaryLength (y+h)) H J y h V R S) := by
+      p := by
   intro C W p
-  let B := binaryLength (y+h)
-  let T := scaleFactor C p B H J y h V R*S
   let costAt := roundingCostAt (num 8) q J y h h R
   have hW : Γ ⊢[PRAAx] le one W := le_trans (safety_positive R) (le_add_right _ _)
   have Bpos : Γ ⊢[PRAAx] le one (phaseBudget y h) :=
@@ -130,11 +128,7 @@ private theorem rounding_clock_paid (R q J y h H V S U : PTm n)
     exact .botE _ ((binary_length_minimal costAt (binaryLength M) Prf.hyp0).impE
       (le_trans enough.wk (binary_length_correct (Γ := Γ) M).andE₁.wk))
   have regular : Γ ⊢[PRAAx] le (binaryLength M) p := le_add_right _ _
-  have required : Γ ⊢[PRAAx] le p (requiredClock p B (H+two) T) := le_add_right _ _
-  have sample : Γ ⊢[PRAAx] le (requiredClock p B (H+two) T) (sampleClock C p B H J y h V R S) :=
-    le_add_right _ _
-  exact le_congr (zero_add (binaryLength costAt)).eqSymm (.eqRefl _)
-    (le_trans fits (le_trans regular (le_trans required sample)))
+  exact le_congr (zero_add (binaryLength costAt)).eqSymm (.eqRefl _) (le_trans fits regular)
 
 /-- Preserve the requested residual denominator and pay the literal
 nonprincipal rounding cost at the same report precision. -/
@@ -156,6 +150,66 @@ private theorem native_norm_congr {z w y L : PTm n} (h : Γ ⊢[PRAAx] z ≐ w)
     (bound : Γ ⊢[PRAAx] nativeRootNorm z y L) :
     Γ ⊢[PRAAx] nativeRootNorm w y L :=
   rationalLE_congr (qnormSq_congr h) (.eqRefl _) bound
+
+/-- Refining the original marked mesh preserves the native residue bound,
+provided the supplied row clock pays the kernel precision. -/
+theorem marked_residue_at_refined_clock (D n₀ y q ordinal H A K : PTm n)
+    (hn : Γ ⊢[PRAAx] le (num 100) n₀) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (hyn : Γ ⊢[PRAAx] le y (two*n₀)) (hq : Γ ⊢[PRAAx] le one q)
+    (hqn : Γ ⊢[PRAAx] le q n₀) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hA : Γ ⊢[PRAAx] le one A)
+    (hcert : let A := entry (block q) ordinal
+      Γ ⊢[PRAAx] nonprincipalAt (sndT A) q (fstT A) n₀ y ≐ one) :
+    let h := reportHT y
+    let J := reportJT q y
+    let L := reportLT n₀
+    let k := reportSplitStage q J L
+    let R := nonprincipalRoots q ordinal J k
+    let N := reportLeftDivisions R J y h
+    let M := reportHeightDivisions R
+    let lo := computedBinTable J R false
+    let hi := computedBinTable J R true
+    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
+      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
+    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
+    let S := meshDenominator N M
+    let X := leftNumerator N M a
+    let U := heightNumerator J N M b
+    let D' := residueReportDenominator D n₀ y q ordinal
+    let C := capOfRoots y h J S U R
+    let V := precisionDenominator R D'
+    let p := kernelPrecision C y h (safetyDenominator R+commonDenominator R) H V
+    (Γ ⊢[PRAAx] le p K) →
+    (Γ ⊢[PRAAx] nativeRootNorm (residues K y h q ordinal J k (A*S) (A*X) (A*U)) y L) := by
+  intro h J L k R N M lo hi a b S X U D' C V p hK
+  have scale := residue_fold_scale K y h J S X U R A hA
+  refine native_norm_congr scale.eqSymm ?_
+  refine (zero_or_succ (length R)).orE ?_ ?_
+  · let Δ := (length R ≐ zero) :: Γ
+    let F := foldData K y h J S X U R
+    have eq : Δ ⊢[PRAAx] residueFold K y h J S X U R ≐ qzero :=
+      (GaussianRationalFiniteSum.sum_index_congr foldBody (Prf.hyp0 : Δ ⊢[PRAAx] length R ≐ zero)
+        (.eqRefl F)).eqTrans (GaussianRationalFiniteSum.sum_zero foldBody F)
+    have den : Δ ⊢[PRAAx] le one (leadingDenominator J*unit zero) :=
+      positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 31)) (weight_denominator_positive J))
+        (unit_positive zero)
+    have empty := GaussianMonicResidualRadius.zero_bounded
+      (leadingNumeratorAt (num 8) q J h h*unit zero+leadingDenominator J) (leadingDenominator J*unit zero) den
+    have harmonic := harmonic_budget_at_report_clock (Γ := Δ) q n₀ y J hn.wk hy.wk hyn.wk hq.wk hqn.wk
+    have pay := native_norm_of_rounded_width qzero zero y q J L hy.wk
+      (report_dyadic_guards n₀ y hy.wk hyn.wk).andE₁ harmonic empty
+    exact native_norm_congr eq.eqSymm pay
+  · have hp := Common.one_le_of_pos (Prf.hyp0 : (length R ≐ succ (pred (length R))) :: Γ
+        ⊢[PRAAx] length R ≐ succ (pred (length R)))
+    have fit : (length R ≐ succ (pred (length R))) :: Γ
+        ⊢[PRAAx] le (roundingCostAt (num 8) q J y h h R) V := by
+      have room : (length R ≐ succ (pred (length R))) :: Γ ⊢[PRAAx] le D' V :=
+        le_trans (le_congr (one_mul D') (.eqRefl _) (mul_le_mul_right D'
+          (positive_product _ _ hp Common.one_le_two))) (le_succ_self _)
+      exact le_trans (le_trans (le_add_left _ D) (le_succ_self _)) room
+    have hy' := le_trans (Common.one_le_succ (Γ := Γ) (num 99)) hy
+    exact marked_residue_at_paid_clock K zero n₀ y q ordinal hn.wk hy.wk hyn.wk hq.wk hqn.wk ho.wk hcert.wk
+      (le_trans (rounding_at_kernel_precision R q J y h H V S U hy'.wk fit) hK.wk)
 
 /-- The original refined nonprincipal residue has the native bound at the
 same scheduled right-contour clock with the paid denominator. -/
@@ -190,33 +244,9 @@ theorem marked_residue_at_common_clock (D n₀ y q ordinal H : PTm n)
     Γ ⊢[PRAAx] nativeRootNorm (residues K y h q ordinal J k (A*S) (A*X) (A*U)) y L := by
   intro h J L k R N M lo hi a b S X U D' B C V p A K
   have hA := scale_factor_positive (Γ := Γ) C p B H J y h V R
-  have scale := residue_fold_scale K y h J S X U R A hA
-  refine native_norm_congr scale.eqSymm ?_
-  refine (zero_or_succ (length R)).orE ?_ ?_
-  · let Δ := (length R ≐ zero) :: Γ
-    let F := foldData K y h J S X U R
-    have eq : Δ ⊢[PRAAx] residueFold K y h J S X U R ≐ qzero :=
-      (GaussianRationalFiniteSum.sum_index_congr foldBody (Prf.hyp0 : Δ ⊢[PRAAx] length R ≐ zero)
-        (.eqRefl F)).eqTrans (GaussianRationalFiniteSum.sum_zero foldBody F)
-    have den : Δ ⊢[PRAAx] le one (leadingDenominator J*unit zero) :=
-      positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 31)) (weight_denominator_positive J))
-        (unit_positive zero)
-    have empty := GaussianMonicResidualRadius.zero_bounded
-      (leadingNumeratorAt (num 8) q J h h*unit zero+leadingDenominator J) (leadingDenominator J*unit zero) den
-    have harmonic := harmonic_budget_at_report_clock (Γ := Δ) q n₀ y J hn.wk hy.wk hyn.wk hq.wk hqn.wk
-    have pay := native_norm_of_rounded_width qzero zero y q J L hy.wk
-      (report_dyadic_guards n₀ y hy.wk hyn.wk).andE₁ harmonic empty
-    exact native_norm_congr eq.eqSymm pay
-  · have hp := Common.one_le_of_pos (Prf.hyp0 : (length R ≐ succ (pred (length R))) :: Γ
-        ⊢[PRAAx] length R ≐ succ (pred (length R)))
-    have fit : (length R ≐ succ (pred (length R))) :: Γ
-        ⊢[PRAAx] le (roundingCostAt (num 8) q J y h h R) V := by
-      have room : (length R ≐ succ (pred (length R))) :: Γ ⊢[PRAAx] le D' V :=
-        le_trans (le_congr (one_mul D') (.eqRefl _) (mul_le_mul_right D'
-          (positive_product _ _ hp Common.one_le_two))) (le_succ_self _)
-      exact le_trans (le_trans (le_add_left _ D) (le_succ_self _)) room
-    have hy' := le_trans (Common.one_le_succ (Γ := Γ) (num 99)) hy
-    exact marked_residue_at_paid_clock K zero n₀ y q ordinal hn.wk hy.wk hyn.wk hq.wk hqn.wk ho.wk hcert.wk
-      (rounding_clock_paid R q J y h H V S U hy'.wk fit)
+  have hK : Γ ⊢[PRAAx] le p K :=
+    le_trans (show Γ ⊢[PRAAx] le p (requiredClock p B (H+two) (A*S)) from le_add_right _ _)
+      (le_add_right _ _)
+  exact marked_residue_at_refined_clock D n₀ y q ordinal H A K hn hy hyn hq hqn ho hA hcert hK
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalMarkedResidue

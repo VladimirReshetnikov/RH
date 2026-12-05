@@ -1,3 +1,6 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedNonprincipalMarkedResidue
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedReportContourSideBudget
+import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedReportEulerSideBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.RetainedNonprincipalReportEulerAverage
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedReportEulerStage
 
@@ -12,13 +15,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalReportAve
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open CharacterMachinFullTurnName (fullTurnName)
 open ComplexQuarticDyadicTail (dyadic)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianNamedDifference (difference_distance)
 open GaussianInverseBinomialRows (negative_congr)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
 open GaussianRationalFiniteSum (sum_canonical)
 open GaussianRationalHorner (canonical positive_product qmul qzero)
 open GaussianRationalLowerBounds (inverse_bound)
@@ -27,15 +31,17 @@ open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalReciprocal (reciprocal bound_congr bounded_negative bounded_product bounded_sum)
 open GaussianRationalSumSegments (subst_segment)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qzero_add)
-open GaussianReconstructionRoots (distance_triangle distance_zero_iff)
+open GaussianReconstructionRoots (distance_triangle distance_zero_iff norm_from_distance)
 open GaussianRootSchedule (binaryLength)
-open GeneratedExponentTables (count)
+open GeneratedExponentTables (block count)
+open NonprincipalReportGridAcceptance (nonprincipalAt)
 open OneSidedReportScaleTerms (reportHT reportJT reportLT)
 open PrincipalTaylorPrescribedBudget (majorantBits)
 open QuarticTaylorBudgets (strictBinaryLength_positive)
 open RetainedComputedMarkedResidual (computed_report_residual_at_weight_height)
 open RetainedContourGuardScaling (height_guard_scale)
-open RetainedCrossedRootReportScale (report_smoothing_guards)
+open RetainedCrossedRootNativeBudget (nativeRootNorm rounded_native_root_radius)
+open RetainedCrossedRootReportScale (report_smoothing_guards report_dyadic_guards)
 open RetainedHorizontalContourClearance (horizontal_fold_of_clearance)
 open RetainedHorizontalMarkedResidual (height_mesh_positive left_mesh_positive marked_height_guards safety_positive)
 open RetainedHorizontalMarkSearch (findMark)
@@ -53,6 +59,11 @@ open RetainedLeftPowerAmplitude (ceilingNumerator)
 open RetainedLeftReportQuotientBound (report_split_stage_paid nonprincipal_prescribed_report_quotient_bound)
 open RetainedLeftWeightedScore (reportScoreBody reportScoreData reportBudget weightedChargeMass)
 open RetainedNonprincipalCircleCap (actual_nonprincipal_mark)
+open RetainedNonprincipalMarkedResidue
+  (residueReportDenominator residue_report_denominator_positive marked_residue_at_refined_clock)
+open RetainedReportContourSideBudget (report_contour_side_paid)
+open RetainedReportEulerSideBudget (perron_side_paid_at_report)
+open RetainedKernelNumeratorPolynomial (requiredClock)
 open RetainedNonprincipalReportEulerAverage (normalized_report_right_against_average)
 open RetainedPerronCommonClosureMesh (commonClosureRefinement common_refinement_for_root_mesh)
 open RetainedPerronCommonCutoffClocks
@@ -373,5 +384,131 @@ theorem computed_report_average_against_residues (k v n₀ y q o H D z : PTm n)
   have stage := (original_report_pays_euler v n₀ q y H hn₀ hq hv hH).andE₁
   exact distance_triangle _ _ _ _ _ _ _ hF hN
     (computed_report_average_against_signed_residues v n₀ y q o H D z hy hq ho hWin hH hD stage) near
+
+set_option maxHeartbeats 1000000 in
+/-- The accepted original nonprincipal grid pays the native residue
+bound on the joint closure mesh and at the actual Perron row clock. -/
+theorem report_contour_native_residue (v n₀ y q o H D : PTm n)
+    (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (hyn : Γ ⊢[PRAAx] le y (two*n₀)) (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀)
+    (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hcert : let A := entry (block q) o
+      Γ ⊢[PRAAx] nonprincipalAt (sndT A) q (fstT A) n₀ y ≐ one) :
+    let c := reportContour v n₀ y q o H (residueReportDenominator D n₀ y q o)
+    Γ ⊢[PRAAx] nativeRootNorm
+      (residues c.rowClock y (reportHT y) q o c.splitHeight c.splitStage
+        c.denominator c.leftNumerator c.heightNumerator) y (reportLT n₀) := by
+  let D' := residueReportDenominator D n₀ y q o
+  change withReportContour v n₀ y q o H D' (fun c =>
+    Γ ⊢[PRAAx] nativeRootNorm
+      (residues c.rowClock y (reportHT y) q o c.splitHeight c.splitStage
+        c.denominator c.leftNumerator c.heightNumerator) y (reportLT n₀))
+  unfold withReportContour
+  intro h J r R N M lo hi a b S L U s X G T pEuler C V Q B p F P F' A K t
+  have budget : Γ ⊢[PRAAx] le one F :=
+    common_refinement_budget_at_height_positive pEuler y h G J J S U H T X
+      (unit_positive (two*shell s))
+  have mesh : Γ ⊢[PRAAx] le one P := refinement_positive _ _ _ _ _ _
+  have hQ : Γ ⊢[PRAAx] le one Q := common_denominator_positive R
+  have align := common_refinement_for_root_mesh J J S U F P Q budget mesh hQ
+  have hA : Γ ⊢[PRAAx] le one A := positive_product _ _ (le_trans mesh align.andE₂.andE₁) hQ
+  let K₀ := sampleClockAt C p B H J y h V R S F'
+  have hp : Γ ⊢[PRAAx] le p K₀ :=
+    le_trans (show Γ ⊢[PRAAx] le p (requiredClock p B (H+two) (A*S)) from le_add_right _ _)
+      (le_add_right _ _)
+  have hK : Γ ⊢[PRAAx] le p K :=
+    le_trans hp (le_trans (le_add_left K₀ pEuler) (le_add_right _ _))
+  exact marked_residue_at_refined_clock D n₀ y q o H A K hn₀ hy hyn hq hqn ho hA hcert hK
+
+/-- The actual smoothed nonprincipal prime-power sample is small given
+the original accepted grid, with its actual left and horizontal sides paid. -/
+theorem certified_report_average_bound (v n₀ y q o H D z : PTm n)
+    (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (hyn : Γ ⊢[PRAAx] le y (two*n₀)) (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀)
+    (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H) (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
+    (hv : Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y)))
+    (hcert : let A := entry (block q) o
+      Γ ⊢[PRAAx] nonprincipalAt (sndT A) q (fstT A) n₀ y ≐ one) :
+    let h := reportHT y
+    let T := reportLT n₀
+    let c := reportContour v n₀ y q o H (residueReportDenominator D n₀ y q o)
+    Γ ⊢[PRAAx] bounded (sampledAverage c.observation y h q o)
+      (num 5637*(succ (isqrt y)*(T*T))) one := by
+  intro h T c
+  let J := reportJT q y
+  let k := succ T
+  let a := succ (isqrt y)
+  let g := a*(T*T)
+  let D' := residueReportDenominator D n₀ y q o
+  let Q := unit (succ v)
+  let B := num 64*(h*J)
+  let V := coefficientCap c.observation*(cutoffSideBudget (y+h)+cutoffSideBudget y)
+  let E := (num 3*B+V*Q)*D'+one*(Q*B)
+  let F := (Q*B)*D'
+  let L := leftDenominator k q y
+  let W := weightedChargeMass chargeBody J h q
+  let L₁ := leftNumeratorBudget k q y
+  let L₂ := ceilingNumerator k y*(num 2304*(W+W))
+  let M := num 6*L+L₁*num 8
+  let N := num 6*(num 8*L)
+  let sample := sampledAverage c.observation y h q o
+  let rs := residues c.rowClock y h q o c.splitHeight c.splitStage
+    c.denominator c.leftNumerator c.heightNumerator
+  have hD := residue_report_denominator_positive (Γ := Γ) D n₀ y q o
+  have hh := (report_smoothing_guards y hy).andE₁
+  have hB : Γ ⊢[PRAAx] le one B :=
+    positive_product _ _ (Common.one_le_succ (num 63)) (positive_product _ _ hh (report_height_positive q y))
+  have hF : Γ ⊢[PRAAx] le one F := positive_product _ _ (positive_product _ _ (unit_positive _) hB) hD
+  have h6 : Γ ⊢[PRAAx] le one (num 6) := Common.one_le_succ (num 5)
+  have h8 : Γ ⊢[PRAAx] le one (num 8) := Common.one_le_succ (num 7)
+  have hL := left_denominator_positive (Γ := Γ) k q y
+  have hN : Γ ⊢[PRAAx] le one N := positive_product _ _ h6 (positive_product _ _ h8 hL)
+  have total : Γ ⊢[PRAAx] le one (F*N) := positive_product _ _ hF hN
+  have hT := (report_dyadic_guards n₀ y hy hyn).andE₁
+  have hg : Γ ⊢[PRAAx] le one g := positive_product _ _ (Common.one_le_succ (isqrt y))
+    (positive_product _ _ hT hT)
+  have hV : Γ ⊢[PRAAx] le V B := perron_side_paid_at_report v q y H hy hq hv hH
+  have q₂ : Γ ⊢[PRAAx] le two Q :=
+    le_congr (Common.pw_one two) (.eqRefl _) (pw_le_pw_exp Common.one_le_two (Common.one_le_succ v))
+  have three : Γ ⊢[PRAAx] le (num 3*B) (two*Q*B) :=
+    mul_le_mul_right B (le_trans (le_of_eq_add (d := one) (by ipra_ring)) (mul_le_mul_left two q₂))
+  have round : Γ ⊢[PRAAx] le (one*(Q*B)) F :=
+    le_congr (.eqRefl _) (mul_comm _ _) (mul_le_mul_right (Q*B) hD)
+  have right : Γ ⊢[PRAAx] le E (num 4*F) :=
+    le_congr (.eqRefl _) (by dsimp only [F]; ipra_ring)
+      (add_le_add₂ (mul_le_mul_right D' (add_le_add₂ three (mul_le_mul_right Q hV))) round)
+  have left : Γ ⊢[PRAAx] le L₁ L₂ :=
+    mul_le_mul_left (ceilingNumerator k y)
+      (mul_le_mul_right (W+W) (le_of_eq_add (d := num 3) (by ipra_ring)))
+  have sixEight : Γ ⊢[PRAAx] le (num 6) (num 8) :=
+    le_of_eq_add (d := two) (by ipra_ring)
+  have sides : Γ ⊢[PRAAx] le M ((L+L₂)*num 8) :=
+    le_congr (.eqRefl _) (by ipra_ring)
+      (add_le_add₂ (mul_le_mul_right L sixEight) (mul_le_mul_right (num 8) left))
+  have sideBudget : Γ ⊢[PRAAx] le (L+L₂) ((num 5310*g)*(num 6*L)) :=
+    report_contour_side_paid q n₀ y J hn₀ hy hyn hq hqn
+  have paidSides : Γ ⊢[PRAAx] le M ((num 5310*g)*N) :=
+    le_trans sides (le_congr (.eqRefl _) (by dsimp only [N]; ipra_ring)
+      (mul_le_mul_right (num 8) sideBudget))
+  let R := num 4+num 5310*g
+  have pay : Γ ⊢[PRAAx] le ((E*N+M*F)*one) (R*(F*N)) :=
+    le_congr (Common.mul_one_right _).eqSymm (by dsimp only [R]; ipra_ring)
+      (add_le_add₂ (mul_le_mul_right N right) (mul_le_mul_right F paidSides))
+  have compare : Γ ⊢[PRAAx] distanceBounded sample (qnegative rs) R one :=
+    distance_radius_mono _ _ _ _ _ _ total (le_refl one) pay
+      (computed_report_average_against_residues k v n₀ y q o H D' z hn₀ hy hyn hq ho hWin hH hD hv)
+  have native := report_contour_native_residue v n₀ y q o H D hn₀ hy hyn hq hqn ho hcert
+  have root : Γ ⊢[PRAAx] bounded (qnegative rs) (num 323*g) one :=
+    bound_congr (.eqRefl _) (by dsimp only [g,a]; ipra_ring) (.eqRefl _)
+      (bounded_negative rs _ one (le_refl one) (rounded_native_root_radius rs y T native))
+  have norm : Γ ⊢[PRAAx] bounded sample (R+num 323*g) one :=
+    bound_congr (.eqRefl _) (by ipra_ring) (one_mul one)
+      (norm_from_distance _ _ _ _ _ _ (le_refl one) (le_refl one) compare root)
+  have budget : Γ ⊢[PRAAx] le (R+num 323*g) (num 5637*g) := by
+    dsimp only [R]
+    ipra_le 4*sl hg
+  exact bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
+    (le_congr (Common.mul_one_right _).eqSymm (Common.mul_one_right _).eqSymm budget) norm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalReportAverageAlignment

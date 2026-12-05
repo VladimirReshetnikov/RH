@@ -16,7 +16,7 @@ open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalMetric (bounded qnormSq qnormSq_represents bounded_to_cleared comparison_of_cleared)
+open GaussianRationalMetric (bounded qnormSq qnormSq_represents bounded_to_cleared comparison_of_cleared bounded_of_cleared comparison_to_cleared)
 open OneSidedReportScaleTerms (reportHT reportLT)
 open RetainedCrossedRootBin (realCut)
 open RetainedCrossedRootReportScale (report_width_squared report_dyadic_guards)
@@ -38,6 +38,26 @@ def harmonicBudget (q J h T : PTm n) : Fm PTm n :=
 /-- The native radius squared, `323²·y·T⁴`, in the actual rational metric. -/
 def nativeRootNorm (z y T : PTm n) : Fm PTm n :=
   RationalArgmin.rationalLE (qnormSq z) (normalize (ZT.ofNat ((num 323*(T*T))*(num 323*(T*T))*y)) one)
+
+/-- Round the native squared root estimate up to an integer radius. -/
+theorem rounded_native_root_radius (z y T : PTm n) (h : Γ ⊢[PRAAx] nativeRootNorm z y T) :
+    Γ ⊢[PRAAx] bounded z (num 323*(T*T)*succ (isqrt y)) one := by
+  let a := rawGaussian z
+  let E := rawDen z
+  let F := num 323*(T*T)
+  let N := (F*F)*y
+  let A := F*succ (isqrt y)
+  have hE : Γ ⊢[PRAAx] le one E := raw_den_positive z
+  have hn := qnormSq_represents z a E hE (raw_represents z)
+  have ht := normalize_preserves_value (ZT.ofNat N) one (le_refl (Γ := Γ) one)
+  have hc := comparison_to_cleared _ _ _ _ _ _ hn ht h
+  have hy : Γ ⊢[PRAAx] le y (succ (isqrt y)*succ (isqrt y)) :=
+    le_of_lt (le_congr (.eqRefl _) (congrMul (succ_eq_add_one _).eqSymm (succ_eq_add_one _).eqSymm)
+      (lt_isqrt_succ_sq y))
+  have ha : Γ ⊢[PRAAx] le N (A*A) :=
+    le_congr (.eqRefl _) (by dsimp only [A]; ipra_ring) (mul_le_mul_left (F*F) hy)
+  exact bounded_of_cleared z a E A one hE (le_refl one) (raw_represents z)
+    (le_congr (by ipra_ring) (.eqRefl _) (le_trans hc (mul_le_mul_right (E*E) ha)))
 
 private theorem radius_paid (r q J h T : PTm n) (hh : Γ ⊢[PRAAx] le (num 10) h) (hT : Γ ⊢[PRAAx] le one T)
     (hc : Γ ⊢[PRAAx] harmonicBudget q J h T) :
