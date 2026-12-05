@@ -76,7 +76,7 @@ private theorem harmonic_log_one (M : PTm n) :
   exact (harmonic_log_at_shared_factorial one M (M*one) (le_refl one) (le_refl _)).eqTrans
     ((radius_congr zero (.eqRefl F)).eqTrans z)
 
-private theorem harmonic_log_as_interval (N M : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+theorem harmonic_log_as_interval (N M : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] embed (harmonicLog N M) ≐ embed (interval N one M) := by
   have e : Γ ⊢[PRAAx] GaussianRationalMetric.qsub (embed (harmonicLog N M)) (embed (harmonicLog one M)) ≐ embed (harmonicLog N M) :=
     (qsub_congr (.eqRefl (embed (harmonicLog N M))) (harmonic_log_one M)).eqTrans

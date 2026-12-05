@@ -493,6 +493,31 @@ theorem full_geometric_prime_transform (grid : Grid) (horizon : PTm 1) (data : S
       ap2 (sumF (positiveTransform h)) K x :=
   prime_remainder_moment_transform grid horizon { data with cutoff := lastCutoff grid horizon } x
 
+private theorem previous_cutoff (h : Hinge) (x : PTm n)
+    (hp : Γ ⊢[PRAAx] le one (scalarAt h.primePower x)) :
+    let i := pred (crossing h x)
+    Γ ⊢[PRAAx] le (pw (scalarAt h.largeBase x) i)
+      (scalarAt h.primePower x*pw (scalarAt h.smallBase x) i) := by
+  let j := crossing h x
+  let u := scalarAt h.largeBase x
+  let v := scalarAt h.smallBase x
+  let t := scalarAt h.primePower x
+  change Γ ⊢[PRAAx] le (pw u (pred j)) (t*pw v (pred j))
+  refine .orE (zero_or_succ j) ?_ ?_
+  · let Δ := (j ≐ zero) :: Γ
+    have z : Δ ⊢[PRAAx] pred j ≐ zero := (congrPred Prf.hyp0).eqTrans pred_zero
+    have atZero (a : PTm n) : Δ ⊢[PRAAx] pw a (pred j) ≐ one :=
+      (congrAp2 powF z (.eqRefl _)).eqTrans (pw_zero a)
+    exact le_congr (atZero u).eqSymm
+      ((congrMul (.eqRefl t) (atZero v)).eqTrans (Common.mul_one_right t)).eqSymm hp.wk
+  · let i := pred j
+    let Δ := (j ≐ succ i) :: Γ
+    have earlier : Δ ⊢[PRAAx] lt i j := Common.pred_lt Prf.hyp0
+    have absent := Search.search_minimal (f := enterTest h) earlier
+    rw [enterTest_at] at absent
+    refine .orE (le_total (pw u i) (t*pw v i)) Prf.hyp0 ?_
+    exact .botE _ (.impE absent.wk Prf.hyp0)
+
 /-- The previous row provides a lower bracket on the inverse cutoff
 at entry. The statement covers entry at zero as well. -/
 private theorem crossing_bracket (h : Hinge) (x : PTm n)
@@ -521,12 +546,7 @@ private theorem crossing_bracket (h : Hinge) (x : PTm n)
     exact le_congr left.eqSymm right.eqSymm step
   · let i := pred j
     let Δ := (j ≐ succ i) :: Γ
-    have earlier : Δ ⊢[PRAAx] lt i j := Common.pred_lt Prf.hyp0
-    have absent := Search.search_minimal (f := enterTest h) earlier
-    rw [enterTest_at] at absent
-    have lePrev : Δ ⊢[PRAAx] le (pw U i) (p*pw V i) := by
-      refine .orE (le_total (pw U i) (p*pw V i)) Prf.hyp0 ?_
-      exact .botE _ (.impE absent.wk Prf.hyp0)
+    have lePrev : Δ ⊢[PRAAx] le (pw U i) (p*pw V i) := (previous_cutoff h x hp).wk
     have u : Δ ⊢[PRAAx] pw U j ≐ pw U i*U :=
       (congrAp2 powF Prf.hyp0 (.eqRefl U)).eqTrans (pw_succ U i)
     have v : Δ ⊢[PRAAx] pw V j ≐ pw V i*V :=
@@ -537,6 +557,35 @@ private theorem crossing_bracket (h : Hinge) (x : PTm n)
       (by ipra_ring : Δ ⊢[PRAAx] (U*V)*(p*pw V i) ≐ U*(p*(pw V i*V))).eqTrans
         (congrMul (.eqRefl _) (congrMul (.eqRefl _) v.eqSymm))
     exact le_congr lo hi (mul_le_mul_left (U*V) lePrev)
+
+/-- The exact first occupied grid row and its predecessor enclose the
+integer prime power by consecutive powers of the positive cutoff ratio. -/
+theorem prime_entry_power_bracket (grid : Grid) (horizon p : PTm 1) (x : PTm n)
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizon p) x) (scalarAt horizon x)) :
+    let j := crossing (primeHinge grid horizon p) x
+    let s := scalarAt grid.denominator x
+    let e := pw (scalarAt grid.scale x) (num 3)
+    let t := scalarAt p x
+    Γ ⊢[PRAAx] le (t*pw s (e*j)) (pw (succ s) (e*j)) ⋏
+      le (pw (succ s) (e*pred j)) (t*pw s (e*pred j)) := by
+  intro j s e t
+  let h := primeHinge grid horizon p
+  have large : scalarAt h.largeBase x = pw (succ s) e := by
+    simp only [h,s,e,primeHinge,scalarAt,subst_ap2,PTm.subst_num,ConciseIPRA.PTm.subst_succ]
+  have small : scalarAt h.smallBase x = pw s e := by
+    simp only [h,s,e,primeHinge,scalarAt,subst_ap2,PTm.subst_num]
+  have hs : Γ ⊢[PRAAx] le (scalarAt h.smallBase x) (scalarAt h.largeBase x) := by
+    rw [large,small]
+    exact pw_le_pw e (le_succ_self s)
+  have current := enters_after_crossing h j x hs (le_refl j) hj
+  have before := previous_cutoff h x hp
+  change Γ ⊢[PRAAx] le (pw (scalarAt h.largeBase x) (pred j))
+    (t*pw (scalarAt h.smallBase x) (pred j)) at before
+  rw [large,small] at current before
+  exact .andI
+    (le_congr (congrMul (.eqRefl _) (pw_pow s e j)) (pw_pow (succ s) e j) current)
+    (le_congr (pw_pow (succ s) e (pred j)) (congrMul (.eqRefl _) (pw_pow s e (pred j))) before)
 
 /-- A geometric cutoff's one-step relative loss is at most the
 integer exponent divided by the upper base. -/
