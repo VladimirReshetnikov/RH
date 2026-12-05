@@ -814,4 +814,264 @@ theorem decay_error_split (data : Observation) (smoothing : SmoothingData) (N x 
   simp only [Bool.false_eq_true,if_false,if_true]
   ipra_ring
 
+open PrimeRemainderGeometricHinge (primeHinge lastCutoff prime_entry_before_horizon_iff)
+
+private def positiveMask (i z : PTm n) : PTm n :=
+  sel (sg (monus i zero)) z qzero
+
+ipra_subst positiveMask [sel,sg,GaussianRationalHorner.subst_qzero,one,PTm.subst_succ,PTm.subst_zero]
+
+/-- The sampled row with the positivity guard only. The first-entry
+guard will be accounted for by the exact upper summation limit. -/
+def directSampledBody (data : Observation) : PTm 2 :=
+  let y := pairT (var 0) (var 1)
+  positiveMask (fstT y) (sampled data y)
+
+private theorem direct_sampled_at (data : Observation) (i x : PTm n) :
+    let y := pairT i x
+    inst2 (directSampledBody data) i x = positiveMask (fstT y) (sampled data y) := by
+  simp only [directSampledBody,inst2,subst_sampled,subst_positiveMask,subst_pairT,
+    subst_fstT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+
+private theorem predecessor_at (p : PTm 1) (x : PTm n) :
+    scalarAt (pred p) x = pred (scalarAt p x) := by
+  simp only [scalarAt,pred,ConciseIPRA.PTm.subst_app]
+  congr 1
+  funext i
+  fin_cases i
+  rfl
+
+private theorem packed_cutoff_at (data : Observation) (y : PTm n) :
+    scalarAt (lastCutoff (packedGrid data.grid) (pred (packet data).horizon)) y =
+      scalarAt (lastCutoff data.grid (pred data.length)) (sndT y) := by
+  let h := (packet data).horizon
+  have e : scalarAt (pred h) y = scalarAt (pred data.length) (sndT y) := by
+    rw [predecessor_at,predecessor_at]
+    exact congrArg pred (packed_horizon_at data.grid data.length y)
+  have read (grid : Grid) (H : PTm 1) (x : PTm n) :
+      let s := scalarAt grid.denominator x
+      let e := pw (scalarAt grid.scale x) (num 3)
+      scalarAt (lastCutoff grid H) x = quo (pw (pw (succ s) e) (scalarAt H x))
+        (pw (pw s e) (scalarAt H x)) := by
+    simp only [lastCutoff,primeHinge,scalarAt,subst_ap2,PTm.subst_num,PTm.subst_succ]
+  rw [read,read,e,packed_denominator_at,packed_scale_at]
+
+/-- The first entry occurs in the scan exactly up to its last included
+integer cutoff, with the literal packed parameter read back. -/
+theorem sampled_mask_iff (data : Observation) (i x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le one (scalarAt data.length x)) :
+    let y := pairT i x
+    Γ ⊢[PRAAx] Fm.iff (lt (crossing (packet data) y) (N data y))
+      (le i (scalarAt (lastCutoff data.grid (pred data.length)) x)) := by
+  intro y
+  have hS' : Γ ⊢[PRAAx] le one (S data y) := by
+    have same : Γ ⊢[PRAAx] scalarAt data.grid.denominator x ≐ S data y := by
+      rw [S,packed_denominator_at]
+      ipra_congr (scalarAt data.grid.denominator (var 0) : PTm 1)
+         with [(snd_pair i x).eqSymm] using [subst_scalarAt]
+    exact le_congr (.eqRefl _) same hS
+  have hN' : Γ ⊢[PRAAx] le one (N data y) := by
+    have same : Γ ⊢[PRAAx] scalarAt data.length x ≐ N data y := by
+      rw [N,packed_horizon_at]
+      ipra_congr (scalarAt data.length (var 0) : PTm 1)
+         with [(snd_pair i x).eqSymm] using [subst_scalarAt]
+    exact le_congr (.eqRefl _) same hN
+  have base := prime_entry_before_horizon_iff (packedGrid data.grid) (packet data).horizon (fstT (var 0)) y hS' hN'
+  change Γ ⊢[PRAAx] Fm.iff (lt (crossing (packet data) y) (N data y))
+    (le (scalarAt (fstT (var 0)) y)
+      (scalarAt (lastCutoff (packedGrid data.grid) (pred (packet data).horizon)) y)) at base
+  rw [packed_cutoff_at,show scalarAt (fstT (var 0)) y = fstT y by simp only [scalarAt,subst_fstT,Syn.subst_var]] at base
+  have cutoff : Γ ⊢[PRAAx] scalarAt (lastCutoff data.grid (pred data.length)) (sndT y) ≐
+      scalarAt (lastCutoff data.grid (pred data.length)) x := by
+    ipra_congr (scalarAt (lastCutoff data.grid (pred data.length)) (var 0) : PTm 1)
+      with [snd_pair i x] using [subst_scalarAt]
+  refine .andI (.impI ?_) (.impI ?_)
+  · exact le_congr (fst_pair i x).wk cutoff.wk (base.wk.iffMp Prf.hyp0)
+  · exact base.wk.iffMpr (le_congr (fst_pair i x).eqSymm.wk cutoff.eqSymm.wk Prf.hyp0)
+
+private theorem sampled_active_readback (data : Observation) (i x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le one (scalarAt data.length x))
+    (hi : Γ ⊢[PRAAx] le i (scalarAt (lastCutoff data.grid (pred data.length)) x)) :
+    Γ ⊢[PRAAx] inst2 (sampledBody data) i x ≐ inst2 (directSampledBody data) i x := by
+  rw [sampled_at,direct_sampled_at]
+  let y := pairT i x
+  have active := (sampled_mask_iff data i x hS hN).iffMpr hi
+  have hz := sg_lt active
+  change Γ ⊢[PRAAx] positiveMask (fstT y)
+    (sel (sg (monus (N data y) (crossing (packet data) y))) (sampled data y) qzero) ≐
+      positiveMask (fstT y) (sampled data y)
+  ipra_congr (positiveMask (var 0) (var 1) : PTm 2)
+    with [.eqRefl (fstT y),sel_one hz] using [subst_positiveMask]
+
+private theorem sampled_inactive_zero (data : Observation) (i x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le one (scalarAt data.length x))
+    (hi : Γ ⊢[PRAAx] lt (scalarAt (lastCutoff data.grid (pred data.length)) x) i) :
+    Γ ⊢[PRAAx] inst2 (sampledBody data) i x ≐ qzero := by
+  rw [sampled_at]
+  let y := pairT i x
+  let j := crossing (packet data) y
+  let H := N data y
+  have stopped : Γ ⊢[PRAAx] le H j := by
+    refine (lt_or_le j H).orE ?_ Prf.hyp0
+    have impossible := (sampled_mask_iff data i x hS.wk hN.wk).iffMp Prf.hyp0
+    exact le_lt_absurd _ impossible hi.wk
+  have atZero : Γ ⊢[PRAAx] sel (sg (monus H j)) (sampled data y) qzero ≐ qzero :=
+    sel_zero (sg_le stopped)
+  have moved : Γ ⊢[PRAAx] positiveMask (fstT y) (sel (sg (monus H j)) (sampled data y) qzero) ≐
+      positiveMask (fstT y) qzero := by
+    ipra_congr (positiveMask (var 0) (var 1) : PTm 2)
+      with [.eqRefl (fstT y),atZero] using [subst_positiveMask]
+  exact moved.eqTrans ((lt_or_le zero (fstT y)).orE
+    (sel_one (sg_lt Prf.hyp0)) (sel_zero (sg_le Prf.hyp0)))
+
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right qadd_congr qzero_add)
+open GaussianRationalLinearProduct (qadd_commutative)
+open GaussianRationalFiniteSum (sum_index_congr sum_canonical subst_sum)
+
+/-- The literal weighted sampled fold is the direct finite prefix at the
+last row included in the original scan. The arithmetic coefficient is
+kept at its original full-cutoff factorial normalization. -/
+theorem sampled_fold_exact_prefix (data : Observation) (w : PTm 2) (U x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le one (scalarAt data.length x))
+    (hU : Γ ⊢[PRAAx] le (scalarAt (lastCutoff data.grid (pred data.length)) x) U) :
+    let K := scalarAt (lastCutoff data.grid (pred data.length)) x
+    Γ ⊢[PRAAx] sum (weightedBody w (sampledBody data)) (succ U) x ≐
+      sum (weightedBody w (directSampledBody data)) (succ K) x := by
+  intro K
+  let A := succ K
+  let D := monus (succ U) A
+  let f := weightedBody w (sampledBody data)
+  let g := weightedBody w (directSampledBody data)
+  have atWeight (body : PTm 2) {n' : ℕ} (i x : PTm n') :
+      inst2 (weightedBody w body) i x =
+        qmul (StandardGaussianFiniteFolds.naturalPoint (inst2 w i x)) (inst2 body i x) := by
+    simp only [weightedBody,inst2,GaussianRationalHorner.subst_qmul,StandardGaussianFiniteFolds.naturalPoint,
+      GaussianRationalHorner.subst_ofGaussian,ComplexLogarithmRemainder.subst_code,ZT.subst,ZT.ofNat,
+      one,PTm.subst_succ,PTm.subst_zero]
+  have xfers {i x : PTm (n+1)} {Δ : List (Fm PTm (n+1))}
+      (hs : Δ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+      (hn : Δ ⊢[PRAAx] le one (scalarAt data.length x))
+      (hk : Δ ⊢[PRAAx] le i (scalarAt (lastCutoff data.grid (pred data.length)) x)) :
+      Δ ⊢[PRAAx] inst2 f i x ≐ inst2 g i x := by
+    rw [show f = weightedBody w (sampledBody data) from rfl,
+      show g = weightedBody w (directSampledBody data) from rfl,atWeight,atWeight]
+    exact qmul_congr (.eqRefl _) (sampled_active_readback data i x hs hn hk)
+  have head : Γ ⊢[PRAAx] sum f A x ≐ sum g A x := by
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    let i : PTm (n+1) := var 0
+    let X := Syn.shift x
+    let Δ := lt i (Syn.shift A) :: Γ.map Fm.shift
+    have hs : Δ ⊢[PRAAx] le one (scalarAt data.grid.denominator X) := by
+      simpa only [X,Syn.shift,subst_scalarAt] using (Order.shift_one_le hS).wk
+    have hn : Δ ⊢[PRAAx] le one (scalarAt data.length X) := by
+      simpa only [X,Syn.shift,subst_scalarAt] using (Order.shift_one_le hN).wk
+    have hk : Δ ⊢[PRAAx] le i (scalarAt (lastCutoff data.grid (pred data.length)) X) := by
+      refine Order.le_of_lt_succ ?_
+      simpa only [Δ,A,K,X,Syn.shift,subst_scalarAt,PTm.subst_succ] using
+        (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift A))
+    exact xfers hs hn hk
+  let P : Fm PTm (n+1) :=
+    sum f (Syn.shift A+var 0) (Syn.shift x) ≐ sum f (Syn.shift A) (Syn.shift x)
+  have suffix : Γ ⊢[PRAAx] P.subst (Syn.inst D) := by
+    refine qfIndUpTo D trivial ?_ ?_
+    · simp only [P,Fm.subst_eq,subst_sum,PTm.subst_add,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
+      exact sum_index_congr f (add_zero _) (.eqRefl _)
+    · simp only [P,Fm.subst_eq,subst_sum,PTm.subst_add,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
+      refine .impI ?_
+      let i : PTm (n+1) := var 0
+      let X := Syn.shift x
+      let Z := Syn.shift A
+      let Δ := lt i (Syn.shift D) :: P :: Γ.map Fm.shift
+      have hs : Δ ⊢[PRAAx] le one (scalarAt data.grid.denominator X) := by
+        simpa only [X,Syn.shift,subst_scalarAt] using (Order.shift_one_le hS).wk.wk
+      have hn : Δ ⊢[PRAAx] le one (scalarAt data.length X) := by
+        simpa only [X,Syn.shift,subst_scalarAt] using (Order.shift_one_le hN).wk.wk
+      have hk : Δ ⊢[PRAAx] lt (scalarAt (lastCutoff data.grid (pred data.length)) X) (Z+i) := by
+        change Δ ⊢[PRAAx] le (succ (scalarAt (lastCutoff data.grid (pred data.length)) X)) (Z+i)
+        simpa only [A,K,X,Z,Syn.shift,subst_scalarAt,PTm.subst_succ] using
+          (le_add_right Z i : Δ ⊢[PRAAx] le Z (Z+i))
+      have row : Δ ⊢[PRAAx] inst2 f (Z+i) X ≐ qzero := by
+        rw [show f = weightedBody w (sampledBody data) from rfl,atWeight]
+        exact (qmul_congr (.eqRefl _) (sampled_inactive_zero data _ X hs hn hk)).eqTrans (qmul_zero_right _)
+      have ih : Δ ⊢[PRAAx] sum f (Z+i) X ≐ sum f Z X := Prf.hyp1
+      exact (sum_index_congr f (add_succ Z i) (.eqRefl X)).eqTrans ((GaussianRationalFiniteSum.sum_succ f (Z+i) X).eqTrans
+        ((qadd_congr ih row).eqTrans ((qadd_commutative _ _).eqTrans (qzero_add _ (sum_canonical f Z X)))))
+  have clipped : Γ ⊢[PRAAx] sum f (A+D) x ≐ sum f A x := by
+    simpa only [P,Fm.subst_eq,subst_sum,PTm.subst_add,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using suffix
+  exact (sum_index_congr f (eq_add_of_le (Order.succ_le_succ hU)) (.eqRefl x)).eqTrans (clipped.eqTrans head)
+
+/-- Every positive index in the direct prefix is the original fractional
+Dirichlet sample at (E+1)/E times its chosen logarithm power. -/
+theorem direct_sampled_positive (data : Observation) (i x : PTm n)
+    (hi : Γ ⊢[PRAAx] le one i) :
+    Γ ⊢[PRAAx] inst2 (directSampledBody data) i x ≐
+      qmul (normalizedSample (scalarAt data.weightClock x) (pw (scalarAt data.grid.scale x) (num 3)) i)
+        (power (ComplexPhase.logSample (clock (scalarAt data.logarithmClock x)) i) (scalarAt data.order x)) := by
+  rw [direct_sampled_at]
+  let y := pairT i x
+  have first : Γ ⊢[PRAAx] fstT y ≐ i := fst_pair i x
+  have second : Γ ⊢[PRAAx] sndT y ≐ x := snd_pair i x
+  have yPos : Γ ⊢[PRAAx] lt zero (fstT y) := le_congr (.eqRefl _) first.eqSymm hi
+  refine (sel_one (sg_lt yPos)).eqTrans ?_
+  have read : Γ ⊢[PRAAx] sampled data y ≐
+      qmul (normalizedSample (scalarAt data.weightClock (sndT y)) (scalePower data (sndT y)) (fstT y))
+        (power (ComplexPhase.logSample (clock (scalarAt data.logarithmClock (sndT y))) (fstT y))
+          (scalarAt data.order (sndT y))) := by
+    simp only [sampled,scalePower,E,a,parameter,packed_scale_at]
+    exact .eqRefl _
+  refine read.eqTrans ?_
+  change Γ ⊢[PRAAx]
+    qmul (normalizedSample (scalarAt data.weightClock (sndT y)) (scalePower data (sndT y)) (fstT y))
+      (power (ComplexPhase.logSample (clock (scalarAt data.logarithmClock (sndT y))) (fstT y))
+        (scalarAt data.order (sndT y))) ≐
+    qmul (normalizedSample (scalarAt data.weightClock x) (scalePower data x) i)
+      (power (ComplexPhase.logSample (clock (scalarAt data.logarithmClock x)) i) (scalarAt data.order x))
+  ipra_congr
+    (qmul (normalizedSample (scalarAt data.weightClock (var 0)) (scalePower data (var 0)) (var 1))
+      (power (ComplexPhase.logSample (clock (scalarAt data.logarithmClock (var 0))) (var 1))
+        (scalarAt data.order (var 0))) : PTm 2)
+    with [second,first] using [subst_normalizedSample,subst_scalarAt,subst_scalePower,
+      ComplexPhase.subst_logSample,GaussianHarmonicLogarithmName.subst_clock,GaussianRationalReciprocal.subst_power]
+
+/-- The last included integer cutoff fits within the full cutoff used by
+the prime evaluator's arithmetic coefficient. -/
+theorem active_cutoff_le_full (grid : Grid) (horizonTerm : PTm 1) (x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le one (scalarAt horizonTerm x)) :
+    Γ ⊢[PRAAx] le (scalarAt (lastCutoff grid (pred horizonTerm)) x)
+      (scalarAt (lastCutoff grid horizonTerm) x) := by
+  let p := lastCutoff grid (pred horizonTerm)
+  let h := primeHinge grid horizonTerm p
+  let K := scalarAt p x
+  let N := scalarAt horizonTerm x
+  let A := pw (scalarAt h.smallBase x) N
+  let B := pw (scalarAt h.largeBase x) N
+  have entered : Γ ⊢[PRAAx] lt (crossing h x) N :=
+    (prime_entry_before_horizon_iff grid horizonTerm p x hS hN).iffMpr (le_refl K)
+  have cover : Γ ⊢[PRAAx] le (K*A) B :=
+    PrimeRemainderGeometricHinge.prime_entry_at_boundary grid horizonTerm p x entered
+  have dPos : Γ ⊢[PRAAx] le one A := by
+    simp only [A,h,primeHinge,scalarAt,subst_ap2,PTm.subst_num]
+    exact pw_one_le (pw_one_le hS _) N
+  have result : Γ ⊢[PRAAx] le K (quo B A) :=
+    Division.le_quo_of_mul_le (Common.pos_of_one_le dPos)
+      (le_congr (mul_comm _ _) (.eqRefl _) cover)
+  simpa only [p,K,N,A,B,h,lastCutoff,primeHinge,scalarAt,subst_ap2,PTm.subst_num,PTm.subst_succ] using result
+
+/-- The exact mask removal at the prime evaluator's literal full bounds
+uses the same original normalization throughout. -/
+theorem sampled_fold_full_prefix (data : Observation) (w : PTm 2) (x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le one (scalarAt data.length x)) :
+    Γ ⊢[PRAAx] sum (weightedBody w (sampledBody data))
+      (succ (scalarAt (lastCutoff data.grid data.length) x)) x ≐
+      sum (weightedBody w (directSampledBody data))
+        (succ (scalarAt (lastCutoff data.grid (pred data.length)) x)) x :=
+  sampled_fold_exact_prefix data w (scalarAt (lastCutoff data.grid data.length) x) x hS hN
+    (active_cutoff_le_full data.grid data.length x hS hN)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderObservedEntryFold
