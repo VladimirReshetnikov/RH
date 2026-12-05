@@ -85,22 +85,15 @@ private theorem scaled_column_at (f : PTm 2) (i W x : PTm n) :
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact congrMul (fst_pair W x) (congrInst2 f (.eqRefl i) (snd_pair W x))
 
-/-- Each clipped prime row is bounded by the actual arithmetic mass
-times the original common large-base power. -/
-theorem prime_body_majorant (data : Data) (i x : PTm n) (hi : Γ ⊢[PRAAx] le i (scalarAt data.horizon x)) :
-    Γ ⊢[PRAAx] le (inst2 (primeBody data) i x) (largePower data x*arithmeticMass data x) := by
-  let K := succ (scalarAt (lastCutoff data.grid data.horizon) x)
-  let h := originalHinge data.grid data.horizon (hData data)
+private theorem prime_prefix_le_arithmetic_sum (data : Data) (i K x : PTm n)
+    (hi : Γ ⊢[PRAAx] le i (scalarAt data.horizon x)) :
+    let h := originalHinge data.grid data.horizon (hData data)
+    Γ ⊢[PRAAx] le (ap2 (sumF (rowB (hingeMatrix h))) K (pairT i x))
+      (largePower data x*ap2 (sumF (arithmeticCoefficient (hData data))) K x) := by
+  intro h
   let F := hingeMatrix h
   let c := arithmeticCoefficient (hData data)
   let R := largePower data x
-  have rowEq : Γ ⊢[PRAAx] inst2 (primeBody data) i x ≐ ap2 (sumF (rowB F)) K (pairT i x) := by
-    change Γ ⊢[PRAAx] inst2 (unweightedRows h (succ (lastCutoff data.grid data.horizon))) i x ≐ _
-    rw [unweighted_row_at]
-    have cutoff : scalarAt (succ (lastCutoff data.grid data.horizon)) x = K := by
-      simp only [K, scalarAt, PTm.subst_succ]
-    rw [cutoff]
-    exact oB_at F i K x
   have pointwise : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K) ⟶
     le (inst2 (rowB F) (var 0) (Syn.shift (pairT i x)))
       (inst2 (scaledColumn c) (var 0) (Syn.shift (pairT R x)))) := by
@@ -119,7 +112,40 @@ theorem prime_body_majorant (data : Data) (i x : PTm n) (hi : Γ ⊢[PRAAx] le i
     apply sum_scale_bounded
     ipra_enter [hj]
     exact scaled_column_at c (var 0) (Syn.shift R) (Syn.shift x)
-  exact le_congr rowEq.eqSymm scaled total
+  exact le_congr (.eqRefl _) scaled total
+
+private theorem prime_row_sum (data : Data) (i x : PTm n) :
+    let h := originalHinge data.grid data.horizon (hData data)
+    let K := succ (scalarAt (lastCutoff data.grid data.horizon) x)
+    Γ ⊢[PRAAx] inst2 (primeBody data) i x ≐ ap2 (sumF (rowB (hingeMatrix h))) K (pairT i x) := by
+  intro h K
+  change Γ ⊢[PRAAx] inst2 (unweightedRows h (succ (lastCutoff data.grid data.horizon))) i x ≐ _
+  rw [unweighted_row_at]
+  have cutoff : scalarAt (succ (lastCutoff data.grid data.horizon)) x = K := by
+    simp only [K, scalarAt, PTm.subst_succ]
+  rw [cutoff]
+  exact oB_at (hingeMatrix h) i K x
+
+/-- Each clipped prime row is bounded by the actual arithmetic mass
+times the original common large-base power. -/
+theorem prime_body_majorant (data : Data) (i x : PTm n) (hi : Γ ⊢[PRAAx] le i (scalarAt data.horizon x)) :
+    Γ ⊢[PRAAx] le (inst2 (primeBody data) i x) (largePower data x*arithmeticMass data x) :=
+  le_congr (prime_row_sum data i x).eqSymm (.eqRefl _)
+    (prime_prefix_le_arithmetic_sum data i (succ (scalarAt (lastCutoff data.grid data.horizon) x)) x hi)
+
+/-- When the literal clipped row vanishes beyond its prefix, only that
+prefix of the original arithmetic coefficients pays the row. -/
+theorem prime_body_prefix_majorant (data : Data) (i K x : PTm n)
+    (hi : Γ ⊢[PRAAx] le i (scalarAt data.horizon x))
+    (hK : Γ ⊢[PRAAx] le K (succ (scalarAt (lastCutoff data.grid data.horizon) x))) :
+    let h := originalHinge data.grid data.horizon (hData data)
+    (Γ ⊢[PRAAx] Fm.all (inst2 (rowB (hingeMatrix h)) (Syn.shift K+var 0) (Syn.shift (pairT i x)) ≐ zero)) →
+    (Γ ⊢[PRAAx] le (inst2 (primeBody data) i x)
+      (largePower data x*ap2 (sumF (arithmeticCoefficient (hData data))) K x)) := by
+  intro h zeroTail
+  have shorten := sum_cut_at (rowB (hingeMatrix h)) hK zeroTail
+  exact le_congr ((prime_row_sum data i x).eqTrans shorten).eqSymm (.eqRefl _)
+    (prime_prefix_le_arithmetic_sum data i K x hi)
 
 /-- Bounds on the original arithmetic coefficients, the two stored
 center parts, and the actual finite harmonic slope. -/
