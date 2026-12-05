@@ -50,6 +50,10 @@ def widthDenominator (q J : PTm n) :=
   maximum (two*retainedRate q J)
     (maximum (num 4*compactDenominator q J) (RetainedNonrealReportCollar.widthDenominator q J))
 
+def widthDenominatorFor (direct : Bool) (q J : PTm n) :=
+  maximum (two*retainedRate q J)
+    (maximum (num 4*compactDenominator q J) (RetainedNonrealReportCollar.widthDenominatorFor direct q J))
+
 private theorem selected_minimum (q J L S i j E : PTm n)
     (hE : Γ ⊢[PRAAx] le one E) (budget : Γ ⊢[PRAAx] precisionPays q J L (two*E)) :
     let o := axisSelected q J L S i j
@@ -152,16 +156,16 @@ private theorem real_off_axis (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q
 /-- Every original vertical coordinate passes in the same two-sided
 collar at the actual report precision. No supplemental length, radius,
 branch or nonzero-height hypothesis is needed. -/
-theorem minimum (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S) :
+theorem minimum_with (direct : Bool) (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S) :
     let J := reportJT q y
     let L := reportLT N
     let H := J+num 8
-    (Γ ⊢[PRAAx] le j (two*(S*H))) → (Γ ⊢[PRAAx] le (widthDenominator q J*height i S) S) →
+    (Γ ⊢[PRAAx] le j (two*(S*H))) → (Γ ⊢[PRAAx] le (widthDenominatorFor direct q J*height i S) S) →
     (Γ ⊢[PRAAx] minimumAt q J (resolutionT q L H) S H i j) := by
   intro J L H hj horiz
   let R := retainedRate q J
   let E := compactDenominator q J
-  let D := RetainedNonrealReportCollar.widthDenominator q J
+  let D := RetainedNonrealReportCollar.widthDenominatorFor direct q J
   let x := height i S
   let ht := height (two*j) (S*(two*H))
   let o := axisSelected q J L S i j
@@ -183,7 +187,15 @@ theorem minimum (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢
   · let r := witness q o
     let Δ := (lt r q ⋏ lt one (GeneratedCharacterSquare.squareSourceDigit q o r)) :: Γ
     have chr : Δ ⊢[PRAAx] lt r q ⋏ lt one (GeneratedCharacterSquare.squareSourceDigit q o r) := Prf.hyp0
-    exact RetainedNonrealReportCollar.minimum q J L S i j r hq.wk hS.wk chart.andE₁.wk chart.andE₂.wk hj.wk
-      nonreal.wk (RetainedDoubledChartBudget.original_precision q y N hq.wk) (.impI chr.wk)
+    exact RetainedNonrealReportCollar.minimum_with direct q J L S i j r hq.wk hS.wk chart.andE₁.wk chart.andE₂.wk hj.wk
+      nonreal.wk (RetainedNonrealReportCollar.precision_for direct q y N hq.wk) (.impI chr.wk)
+
+theorem minimum (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S) :
+    let J := reportJT q y
+    let L := reportLT N
+    let H := J+num 8
+    (Γ ⊢[PRAAx] le j (two*(S*H))) → (Γ ⊢[PRAAx] le (widthDenominator q J*height i S) S) →
+    (Γ ⊢[PRAAx] minimumAt q J (resolutionT q L H) S H i j) :=
+  minimum_with false q y N S i j hq hS
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedOriginalUniformCollar

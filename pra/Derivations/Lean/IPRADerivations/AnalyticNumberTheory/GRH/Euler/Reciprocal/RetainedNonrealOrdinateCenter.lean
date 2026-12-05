@@ -25,7 +25,7 @@ open GaussianDyadicPrefixBounds (capLinear)
 open GaussianEulerCorrection (correction)
 open NonrealEulerCenterPayment (eulerCombination)
 open FactorialLevelEulerProduct (modulus)
-open RetainedEulerCenterReadback (center lipschitz stepDen observationFloor center_lower_of_principal)
+open RetainedEulerCenterReadback (center lipschitz stepDen stepDenFor step_positive observationFloor center_lower_of_principal_with)
 open PrincipalPrimeFactorTable (clocks table)
 open PrincipalFactorialEulerProduct (target)
 open PrincipalTaylorCommonRowError (rawHead)
@@ -40,6 +40,10 @@ def cutoff (S E : PTm n) :=
 
 def centerClock (q o J J' S H j : PTm n) :=
   let E := stepDen q J J'
+  observationFloor (num 14) (cutoff S E) q o (squareIndex q o) S H j E
+
+def centerClockFor (direct : Bool) (q o J J' S H j : PTm n) :=
+  let E := stepDenFor direct q J J'
   observationFloor (num 14) (cutoff S E) q o (squareIndex q o) S H j E
 
 private theorem correction_read (p M q o S H j E u v : PTm n)
@@ -59,14 +63,14 @@ private theorem correction_read (p M q o S H j E u v : PTm n)
 
 /-- An unconditional margin on every sufficiently late original
 Taylor sample at the center abscissa and any supported report ordinate. -/
-theorem center_lower (t q o j₀ J J' S H j : PTm n)
+theorem center_lower_with (direct : Bool) (t q o j₀ J J' S H j : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
     (hj₀ : Γ ⊢[PRAAx] lt j₀ q) (hnr : Γ ⊢[PRAAx] lt one (squareSourceDigit q o j₀))
     (hS : Γ ⊢[PRAAx] le one S) (hj : Γ ⊢[PRAAx] le j (two*(S*H)))
     (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hH' : Γ ⊢[PRAAx] le (two*H) (J'+num 8))
-    (ht : Γ ⊢[PRAAx] le (centerClock q o J J' S H j) t) :
-    Γ ⊢[PRAAx] lower (center t q o J S H j) (lipschitz q J) (stepDen q J J') := by
-  let E := stepDen q J J'
+    (ht : Γ ⊢[PRAAx] le (centerClockFor direct q o J J' S H j) t) :
+    Γ ⊢[PRAAx] lower (center t q o J S H j) (lipschitz q J) (stepDenFor direct q J J') := by
+  let E := stepDenFor direct q J J'
   let T := S*E
   let r := (num 14 : PTm n)
   let M := cutoff S E
@@ -82,7 +86,7 @@ theorem center_lower (t q o j₀ J J' S H j : PTm n)
   let K := commonWeightClock p T
   let W := target q M K h (T+S) T zero zero T
   let P := rawHead X q K h (T+S) T zero zero T
-  have hE : Γ ⊢[PRAAx] le one E := pw_one_le (Common.one_le_succ _) _
+  have hE : Γ ⊢[PRAAx] le one E := step_positive direct q J J'
   have hT := positive_product _ _ hS hE
   have hq' := Common.pos_of_one_le hq
   have ho' := (square_index_lookup q o j₀ hq' ho hj₀ hnr).andE₁
@@ -105,8 +109,17 @@ theorem center_lower (t q o j₀ J J' S H j : PTm n)
     (by dsimp only [u]; ipra_ring) (by dsimp only [v,T]; ipra_ring)
   have joint := NonrealEulerTwistedCorrection.correction_cap false p q m o j₀ h (s+num 3) (T+S) T u v T T
     hq' ho (.andI hj₀ hnr) hT hT sPay (le_refl _)
-  exact center_lower_of_principal r M t p q o (squareIndex q o) J J' S H j P W hq ho ho' hS hj hH hH'
+  exact center_lower_of_principal_with direct r M t p q o (squareIndex q o) J J' S H j P W hq ho ho' hS hj hH hH'
     (le_refl _) (le_add_left _ _) ht hp pCap e₀
     (bound_congr (combination_congr (.eqRefl W) left.eqSymm right.eqSymm) (.eqRefl _) (.eqRefl _) joint)
+
+theorem center_lower (t q o j₀ J J' S H j : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hj₀ : Γ ⊢[PRAAx] lt j₀ q) (hnr : Γ ⊢[PRAAx] lt one (squareSourceDigit q o j₀))
+    (hS : Γ ⊢[PRAAx] le one S) (hj : Γ ⊢[PRAAx] le j (two*(S*H)))
+    (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hH' : Γ ⊢[PRAAx] le (two*H) (J'+num 8))
+    (ht : Γ ⊢[PRAAx] le (centerClock q o J J' S H j) t) :
+    Γ ⊢[PRAAx] lower (center t q o J S H j) (lipschitz q J) (stepDen q J J') :=
+  center_lower_with false t q o j₀ J J' S H j hq ho hj₀ hnr hS hj hH hH' ht
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonrealOrdinateCenter
