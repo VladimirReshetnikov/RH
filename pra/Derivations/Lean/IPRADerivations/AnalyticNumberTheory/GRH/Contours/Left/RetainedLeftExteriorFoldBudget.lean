@@ -92,7 +92,7 @@ theorem nonprincipal_signed_bin_caps (q ordinal J k : PTm n) (hq : Γ ⊢[PRAAx]
     (by simpa only [Δ,sh,t,Syn.shift,subst_nonprincipalRoots,binCap] using
       nonprincipal_affine_circle_cap (sh q) (sh ordinal) (sh J) t (sh k) true fit q' o' k')
 
-private theorem bin_cap_at (q J R t : PTm n) (top : Bool)
+theorem bin_cap_at (q J R t : PTm n) (top : Bool)
     (h : Γ ⊢[PRAAx] signedBinCaps q J R) (ht : Γ ⊢[PRAAx] lt t (succ J)) :
     Γ ⊢[PRAAx] binCap q J R t top := by
   have e : Γ ⊢[PRAAx] lt t (succ J) ⟶ (binCap q J R t false ⋏ binCap q J R t true) := by
@@ -117,7 +117,7 @@ def exteriorRowCost (q J H R F U lowerBins upperBins j : PTm n) : PTm n :=
 ipra_subst exteriorRowCost [subst_assignedBinIndex,subst_chargeExponent,subst_scorerCap,subst_assignedBinData,
   subst_assignedBinWeight,subst_binCount,two,one,PTm.subst_num,PTm.subst_zero,PTm.subst_succ]
 
-private theorem bin_data_read (J R t : PTm n) (top : Bool) (ht : Γ ⊢[PRAAx] lt t (succ J)) :
+theorem bin_data_read (J R t : PTm n) (top : Bool) (ht : Γ ⊢[PRAAx] lt t (succ J)) :
     let c := binCenter J t top
     Γ ⊢[PRAAx] entry (dataTable J R (radiusTable J R top) top) t ≐ data R c (radiusMarkAt c R) := by
   let c := binCenter J t top
@@ -126,21 +126,13 @@ private theorem bin_data_read (J R t : PTm n) (top : Bool) (ht : Γ ⊢[PRAAx] l
   ipra_congr (data (var 0) (var 1) (var 2) : PTm 3)
     with [.eqRefl R, .eqRefl c, radius_at J R t top ht] using [subst_data]
 
-private theorem exterior_side_row_bound (p y h q J H R N a b A j C E : PTm n) (top : Bool)
+/-- Combine the negative and nonnegative signed-side row bounds at a live
+index of the original marked left fold, rewriting the masked row to the
+assigned bin data once either side bounds the bin's computed data. -/
+theorem assigned_exterior_row_of_side (p y h J R N a b A j R' E' : PTm n)
     (hA : Γ ⊢[PRAAx] le one A) (hN : Γ ⊢[PRAAx] le one N) (ha : Γ ⊢[PRAAx] le a N)
     (hb : Γ ⊢[PRAAx] le b (reportHeightDivisions R))
-    (hj : Γ ⊢[PRAAx] lt j (two*(A*heightNumerator J N (reportHeightDivisions R) b)))
-    (side : let U := A*heightNumerator J N (reportHeightDivisions R) b
-      Γ ⊢[PRAAx] if top then le U j else le j U)
-    (select : let U := A*heightNumerator J N (reportHeightDivisions R) b
-      Γ ⊢[PRAAx] ltBit j U ≐ if top then zero else one)
-    (hE : Γ ⊢[PRAAx] le one E) (caps : Γ ⊢[PRAAx] signedBinCaps q J R)
-    (hw : let Q := reportHeightDivisions R
-      let F := A*(num 8*N)
-      let S := A*meshDenominator N Q
-      let L := A*leftNumerator N Q a
-      let U := A*heightNumerator J N Q b
-      Γ ⊢[PRAAx] bounded (entry (weightRows p y h S L U) j) (C*assignedBinWeight J H R F U j) E) :
+    (hj : Γ ⊢[PRAAx] lt j (two*(A*heightNumerator J N (reportHeightDivisions R) b))) :
     let Q := reportHeightDivisions R
     let F := A*(num 8*N)
     let S := A*meshDenominator N Q
@@ -150,39 +142,52 @@ private theorem exterior_side_row_bound (p y h q J H R N a b A j C E : PTm n) (t
     let hi := dataTable J R (radiusTable J R true) true
     let V := queryRows J S L U
     let T := weightRows p y h S L U
-    Γ ⊢[PRAAx] bounded (maskedWeightedRow (complement mask) R V T j (assignedBinData R F U lo hi j))
-      (C*exteriorRowCost q J H R F U lo hi j) E := by
-  intro Q F S L U lo hi V T
-  let t := quo (reportIndex F j U top) Q
-  let c := binCenter J t top
-  let m := data R c (radiusMarkAt c R)
-  let d := assignedBinData R F U lo hi j
-  let W := assignedBinWeight J H R F U j
-  let B := chargeExponent (scorerCap q t)
-  have live : Γ ⊢[PRAAx] lt t (succ J) := (actual_left_report_cell J R N a b A j top hA hN hb hj side).andE₁
-  have pos : Γ ⊢[PRAAx] bounded (qsub (entry V j) c)
-      (num 233) (num 128) := actual_left_query_in_bin_chart J R N a b A j top hA hN ha hj side
-  have k : Γ ⊢[PRAAx] assignedBinIndex R F U j ≐ t := by
-    cases top
-    · exact sel_one select
-    · exact sel_zero select
-  have assigned : Γ ⊢[PRAAx] d ≐ m := by
-    cases top
-    · exact (sel_one select : Γ ⊢[PRAAx] d ≐ entry lo t).eqTrans (bin_data_read J R t false live)
-    · exact (sel_zero select : Γ ⊢[PRAAx] d ≐ entry hi t).eqTrans (bin_data_read J R t true live)
-  have pay := exterior_log_row_bound c R V T j B (C*W) E hE pos hw (bin_cap_at q J R t top caps live)
-  have e : Γ ⊢[PRAAx] B ≐ chargeExponent (scorerCap q (assignedBinIndex R F U j)) := by
-    ipra_congr (chargeExponent (scorerCap (var 0) (var 1)) : PTm 2)
-      with [.eqRefl q,k.eqSymm] using [subst_chargeExponent,subst_scorerCap]
-  have cnt : Γ ⊢[PRAAx] binCount mask R m ≐ binCount mask R d :=
-    congrAp2 (sumF mask) (.eqRefl _) assigned.eqSymm
-  have charge : Γ ⊢[PRAAx] rowCost c R B ≐
-      (two+num 800*succ (succ (chargeExponent (scorerCap q (assignedBinIndex R F U j)))))+num 20*binCount mask R d :=
-    congrAdd (congrAdd (.eqRefl _) (congrMul (.eqRefl _) (congrSucc (congrSucc e)))) (congrMul (.eqRefl _) cnt)
-  have budget := (congrMul (.eqRefl (C*W)) charge).eqTrans (mul_assoc _ _ _)
-  have row : Γ ⊢[PRAAx] maskedWeightedRow (complement mask) R V T j m ≐ maskedWeightedRow (complement mask) R V T j d :=
-    GaussianRationalFiniteSum.sum_index_congr _ (.eqRefl _) (congrPairT assigned.eqSymm (.eqRefl _))
-  exact bound_congr row budget (.eqRefl _) pay
+    (∀ (ψ : Fm PTm n) (top : Bool),
+      let t := quo (reportIndex F j U top) Q
+      let c := binCenter J t top
+      let m := data R c (radiusMarkAt c R)
+      let d := assignedBinData R F U lo hi j
+      let Δ := ψ :: Γ
+      (Δ ⊢[PRAAx] lt t (succ J)) →
+      (Δ ⊢[PRAAx] bounded (qsub (entry V j) c) (num 233) (num 128)) →
+      (Δ ⊢[PRAAx] assignedBinIndex R F U j ≐ t) →
+      (Δ ⊢[PRAAx] entry (dataTable J R (radiusTable J R top) top) t ≐ m) →
+      (Δ ⊢[PRAAx] d ≐ m) →
+      (Δ ⊢[PRAAx] bounded (maskedWeightedRow (complement mask) R V T j m) R' E')) →
+    (Γ ⊢[PRAAx] bounded (maskedWeightedRow (complement mask) R V T j (assignedBinData R F U lo hi j)) R' E') := by
+  intro Q F S L U lo hi V T sideBound
+  have ofSide (ψ : Fm PTm n) (top : Bool)
+      (side : ψ :: Γ ⊢[PRAAx] if top then le U j else le j U)
+      (select : ψ :: Γ ⊢[PRAAx] ltBit j U ≐ if top then zero else one) :
+      ψ :: Γ ⊢[PRAAx] bounded (maskedWeightedRow (complement mask) R V T j (assignedBinData R F U lo hi j)) R' E' := by
+    let Δ := ψ :: Γ
+    let t := quo (reportIndex F j U top) Q
+    let c := binCenter J t top
+    let m := data R c (radiusMarkAt c R)
+    let d := assignedBinData R F U lo hi j
+    have live : Δ ⊢[PRAAx] lt t (succ J) :=
+      (actual_left_report_cell J R N a b A j top hA.wk hN.wk hb.wk hj.wk side).andE₁
+    have pos : Δ ⊢[PRAAx] bounded (qsub (entry V j) c) (num 233) (num 128) :=
+      actual_left_query_in_bin_chart J R N a b A j top hA.wk hN.wk ha.wk hj.wk side
+    have k : Δ ⊢[PRAAx] assignedBinIndex R F U j ≐ t := by
+      cases top
+      · exact sel_one select
+      · exact sel_zero select
+    have dataRead := bin_data_read J R t top live
+    have assigned : Δ ⊢[PRAAx] d ≐ m := by
+      cases top
+      · exact (sel_one select : Δ ⊢[PRAAx] d ≐ entry lo t).eqTrans dataRead
+      · exact (sel_zero select : Δ ⊢[PRAAx] d ≐ entry hi t).eqTrans dataRead
+    have row : Δ ⊢[PRAAx] maskedWeightedRow (complement mask) R V T j m ≐
+        maskedWeightedRow (complement mask) R V T j d :=
+      GaussianRationalFiniteSum.sum_index_congr _ (.eqRefl _) (congrPairT assigned.eqSymm (.eqRefl _))
+    exact bound_congr row (.eqRefl _) (.eqRefl _) (sideBound ψ top live pos k dataRead assigned)
+  refine .orE (lt_or_le j U) ?_ ?_
+  · exact ofSide (lt j U) false (le_of_lt .hyp0) ((lt_bit_one_iff _ _).iffMpr .hyp0)
+  · have bit : le U j :: Γ ⊢[PRAAx] ltBit j U ≐ zero := by
+      refine .orE (lt_bit_cases j U) .hyp0 ?_
+      exact .botE _ (le_lt_absurd _ (Prf.hyp0 : le U j :: Γ ⊢[PRAAx] le U j).wk ((lt_bit_one_iff _ _).wk.iffMp .hyp0))
+    exact ofSide (le U j) true .hyp0 bit
 
 /-- Match the literal signed assignment in the original contour fold,
 including the zero-ordinate row at the positive bin center. -/
@@ -209,19 +214,21 @@ theorem assigned_exterior_row_bound (p y h q J H R N a b A j C E : PTm n)
     Γ ⊢[PRAAx] bounded (maskedWeightedRow (complement mask) R V T j (assignedBinData R F U lo hi j))
       (C*exteriorRowCost q J H R F U lo hi j) E := by
   intro Q F S L U lo hi V T
-  refine .orE (lt_or_le j U) ?_ ?_
-  · let Δ := lt j U :: Γ
-    have ltj : Δ ⊢[PRAAx] lt j U := .hyp0
-    exact exterior_side_row_bound p y h q J H R N a b A j C E false hA.wk hN.wk ha.wk hb.wk hj.wk
-      (le_of_lt ltj) ((lt_bit_one_iff _ _).iffMpr ltj) hE.wk caps.wk hw.wk
-  · let Δ := le U j :: Γ
-    have above : Δ ⊢[PRAAx] le U j := .hyp0
-    have bit : Δ ⊢[PRAAx] ltBit j U ≐ zero := by
-      refine .orE (lt_bit_cases j U) .hyp0 ?_
-      exact .botE _ (le_lt_absurd _ above.wk ((lt_bit_one_iff _ _).wk.iffMp .hyp0))
-    exact exterior_side_row_bound p y h q J H R N a b A j C E true hA.wk hN.wk ha.wk hb.wk hj.wk
-      above bit hE.wk caps.wk hw.wk
-
+  refine assigned_exterior_row_of_side p y h J R N a b A j
+    (C*exteriorRowCost q J H R F U lo hi j) E hA hN ha hb hj ?_
+  intro ψ top t c m d Δ live pos k _ assigned
+  let W := assignedBinWeight J H R F U j
+  let B := chargeExponent (scorerCap q t)
+  have pay := exterior_log_row_bound c R V T j B (C*W) E hE.wk pos hw.wk (bin_cap_at q J R t top caps.wk live)
+  have e : Δ ⊢[PRAAx] B ≐ chargeExponent (scorerCap q (assignedBinIndex R F U j)) := by
+    ipra_congr (chargeExponent (scorerCap (var 0) (var 1)) : PTm 2)
+      with [.eqRefl q,k.eqSymm] using [subst_chargeExponent,subst_scorerCap]
+  have cnt : Δ ⊢[PRAAx] binCount mask R m ≐ binCount mask R d :=
+    congrAp2 (sumF mask) (.eqRefl _) assigned.eqSymm
+  have charge : Δ ⊢[PRAAx] rowCost c R B ≐
+      (two+num 800*succ (succ (chargeExponent (scorerCap q (assignedBinIndex R F U j)))))+num 20*binCount mask R d :=
+    congrAdd (congrAdd (.eqRefl _) (congrMul (.eqRefl _) (congrSucc (congrSucc e)))) (congrMul (.eqRefl _) cnt)
+  exact bound_congr (.eqRefl _) ((congrMul (.eqRefl (C*W)) charge).eqTrans (mul_assoc _ _ _)) (.eqRefl _) pay
 
 def exteriorCostData (q J H R F U lo hi : PTm n) : PTm n :=
   pairT (pairT q (pairT J H)) (pairT R (pairT (pairT F U) (pairT lo hi)))
@@ -248,6 +255,73 @@ theorem exterior_cost_at (q J H R F U lo hi j : PTm n) :
     with [hx.fstE,hx.sndE.fstE,hx.sndE.sndE,hy.fstE,hy.sndE.fstE.fstE,hy.sndE.fstE.sndE,
       hy.sndE.sndE.fstE,hy.sndE.sndE.sndE,.eqRefl j] using [subst_exteriorRowCost,exteriorCostData,x,y]
 
+/-- Sum the original sampled exterior fold against any row cost body whose
+shifted rows are bounded pointwise at each live index. -/
+theorem actual_exterior_fold_of_row (costBody : PTm 2) (p y h J H R N a b A C E costData scale den : PTm n)
+    (hb : Γ ⊢[PRAAx] le b (reportHeightDivisions R)) (hden : Γ ⊢[PRAAx] le one den)
+    (weights : let Q := reportHeightDivisions R
+      let U := A*heightNumerator J N Q b
+      let T := weightRows p y h (A*meshDenominator N Q) (A*leftNumerator N Q a) U
+      Γ ⊢[PRAAx] signedWeightBounds J H R (A*(num 8*N)) U T C E) :
+    let Q := reportHeightDivisions R
+    let F := A*(num 8*N)
+    let S := A*meshDenominator N Q
+    let L := A*leftNumerator N Q a
+    let U := A*heightNumerator J N Q b
+    let lo := dataTable J R (radiusTable J R false) false
+    let hi := dataTable J R (radiusTable J R true) true
+    let V := queryRows J S L U
+    let T := weightRows p y h S L U
+    (let sh (v : PTm n) := Syn.shift v
+     let j : PTm (n+1) := var 0
+     let Δ := lt j (sh (two*U)) :: Γ.map Fm.shift
+     let Q' := reportHeightDivisions (sh R)
+     let F' := sh A*(num 8*sh N)
+     let S' := sh A*meshDenominator (sh N) Q'
+     let L' := sh A*leftNumerator (sh N) Q' (sh a)
+     let U' := sh A*heightNumerator (sh J) (sh N) Q' (sh b)
+     let lo' := dataTable (sh J) (sh R) (radiusTable (sh J) (sh R) false) false
+     let hi' := dataTable (sh J) (sh R) (radiusTable (sh J) (sh R) true) true
+     let V' := queryRows (sh J) S' L' U'
+     let T' := weightRows (sh p) (sh y) (sh h) S' L' U'
+     (Δ ⊢[PRAAx] le (sh b) Q') →
+     (Δ ⊢[PRAAx] lt j (two*U')) →
+     (Δ ⊢[PRAAx] bounded (entry T' j) (sh C*assignedBinWeight (sh J) (sh H) (sh R) F' U' j) (sh E)) →
+     (Δ ⊢[PRAAx] bounded (maskedWeightedRow (complement mask) (sh R) V' T' j (assignedBinData (sh R) F' U' lo' hi' j))
+       (sh scale*inst2 costBody j (sh costData)) (sh den))) →
+    (Γ ⊢[PRAAx] bounded (exteriorFold mask R V T F U lo hi) (scale*ap2 (sumF costBody) (two*U) costData) den) := by
+  intro Q F S L U lo hi V T rowBound
+  refine sum_cost_bound (contourBody (complement mask)) costBody (two*U)
+    (contourData R V T F U lo hi) costData scale den hden (.allI (.impI ?_))
+  let sh (v : PTm n) := Syn.shift v
+  let j : PTm (n+1) := var 0
+  let Δ := lt j (sh (two*U)) :: Γ.map Fm.shift
+  let Q' := reportHeightDivisions (sh R)
+  let F' := sh A*(num 8*sh N)
+  let S' := sh A*meshDenominator (sh N) Q'
+  let L' := sh A*leftNumerator (sh N) Q' (sh a)
+  let U' := sh A*heightNumerator (sh J) (sh N) Q' (sh b)
+  let lo' := dataTable (sh J) (sh R) (radiusTable (sh J) (sh R) false) false
+  let hi' := dataTable (sh J) (sh R) (radiusTable (sh J) (sh R) true) true
+  let V' := queryRows (sh J) S' L' U'
+  let T' := weightRows (sh p) (sh y) (sh h) S' L' U'
+  have live : Δ ⊢[PRAAx] lt j (sh (two*U)) := .hyp0
+  have hj : Δ ⊢[PRAAx] lt j (two*U') := by
+    simpa only [Δ,sh,Syn.shift,U,U',Q,Q',PTm.subst_mul,two,one,PTm.subst_succ,PTm.subst_zero,
+      subst_heightNumerator,subst_reportHeightDivisions] using live
+  have hb' : Δ ⊢[PRAAx] le (sh b) Q' := by
+    simpa only [Δ,sh,Syn.shift,Q',subst_reportHeightDivisions] using (Order.shift_le hb).wk
+  have weight : Δ ⊢[PRAAx] bounded (entry T' j) (sh C*assignedBinWeight (sh J) (sh H) (sh R) F' U' j) (sh E) := by
+    simpa only [Δ,sh,Syn.shift,T',F',S',L',U',Q',PTm.subst_mul,PTm.subst_num,
+      subst_weightRows,subst_entry,subst_meshDenominator,subst_leftNumerator,subst_heightNumerator,
+      subst_reportHeightDivisions] using weights.allOpen.wk.impE live
+  have row := rowBound hb' hj weight
+  have query := contour_row_at (Γ := Δ) (complement mask) (sh R) V' T' F' U' lo' hi' j
+  simpa only [Δ,sh,j,Syn.shift,F,F',S,S',L,L',U,U',V,V',T,T',Q,Q',lo,lo',hi,hi',subst_contourData,
+    subst_queryRows,subst_weightRows,subst_reportHeightDivisions,subst_meshDenominator,
+    subst_leftNumerator,subst_heightNumerator,subst_dataTable,subst_radiusTable,PTm.subst_mul,PTm.subst_num] using
+    bound_congr query.eqSymm (.eqRefl _) (.eqRefl _) row
+
 /-- Sum exactly the original sampled exterior fold against the computed
 natural cost for each literal signed row, using the common kernel units. -/
 theorem actual_exterior_fold_bound (p y h q J H R N a b A C E : PTm n)
@@ -270,40 +344,17 @@ theorem actual_exterior_fold_bound (p y h q J H R N a b A C E : PTm n)
     Γ ⊢[PRAAx] bounded (exteriorFold mask R V T F U lo hi)
       (C*ap2 (sumF exteriorCostBody) (two*U) (exteriorCostData q J H R F U lo hi)) E := by
   intro Q F S L U lo hi V T
-  refine sum_cost_bound (contourBody (complement mask)) exteriorCostBody (two*U)
-    (contourData R V T F U lo hi) (exteriorCostData q J H R F U lo hi) C E hE (.allI (.impI ?_))
-  let sh (v : PTm n) := Syn.shift v
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (sh (two*U)) :: Γ.map Fm.shift
-  let Q' := reportHeightDivisions (sh R)
-  let F' := sh A*(num 8*sh N)
-  let S' := sh A*meshDenominator (sh N) Q'
-  let L' := sh A*leftNumerator (sh N) Q' (sh a)
-  let U' := sh A*heightNumerator (sh J) (sh N) Q' (sh b)
-  let lo' := dataTable (sh J) (sh R) (radiusTable (sh J) (sh R) false) false
-  let hi' := dataTable (sh J) (sh R) (radiusTable (sh J) (sh R) true) true
-  let V' := queryRows (sh J) S' L' U'
-  let T' := weightRows (sh p) (sh y) (sh h) S' L' U'
-  have live : Δ ⊢[PRAAx] lt j (sh (two*U)) := .hyp0
-  have hj : Δ ⊢[PRAAx] lt j (two*U') := by
-    simpa only [Δ,sh,Syn.shift,U,U',Q,Q',PTm.subst_mul,two,one,PTm.subst_succ,PTm.subst_zero,
-      subst_heightNumerator,subst_reportHeightDivisions] using live
-  have hb' : Δ ⊢[PRAAx] le (sh b) Q' := by
-    simpa only [Δ,sh,Syn.shift,Q',subst_reportHeightDivisions] using (Order.shift_le hb).wk
+  refine actual_exterior_fold_of_row exteriorCostBody p y h J H R N a b A C E
+    (exteriorCostData q J H R F U lo hi) C E hb hE weights ?_
+  intro sh j Δ Q' F' S' L' U' lo' hi' V' T' hb' hj weight
   have hc : Δ ⊢[PRAAx] signedBinCaps (sh q) (sh J) (sh R) := by
     simpa only [Δ,sh,Fm.shift,Syn.shift,subst_signedBinCaps] using caps.shift.wk
-  have weight : Δ ⊢[PRAAx] bounded (entry T' j) (sh C*assignedBinWeight (sh J) (sh H) (sh R) F' U' j) (sh E) := by
-    simpa only [Δ,sh,Syn.shift,T',F',S',L',U',Q',PTm.subst_mul,PTm.subst_num,
-      subst_weightRows,subst_entry,subst_meshDenominator,subst_leftNumerator,subst_heightNumerator,
-      subst_reportHeightDivisions] using weights.allOpen.wk.impE live
   have row := assigned_exterior_row_bound (sh p) (sh y) (sh h) (sh q) (sh J) (sh H) (sh R) (sh N) (sh a)
     (sh b) (sh A) j (sh C) (sh E) (Order.shift_one_le hA).wk (Order.shift_one_le hN).wk (Order.shift_le ha).wk
     hb' hj (Order.shift_one_le hE).wk hc weight
-  have query := contour_row_at (Γ := Δ) (complement mask) (sh R) V' T' F' U' lo' hi' j
   have read := exterior_cost_at (Γ := Δ) (sh q) (sh J) (sh H) (sh R) F' U' lo' hi' j
-  simpa only [Δ,sh,j,Syn.shift,F,F',S,S',L,L',U,U',V,V',T,T',Q,Q',lo,lo',hi,hi',subst_contourData,
-    subst_exteriorCostData,subst_queryRows,subst_weightRows,subst_reportHeightDivisions,subst_meshDenominator,
-    subst_leftNumerator,subst_heightNumerator,subst_dataTable,subst_radiusTable,PTm.subst_mul,PTm.subst_num] using
-    bound_congr query.eqSymm (congrMul (.eqRefl _) read.eqSymm) (.eqRefl _) row
+  simpa only [sh,Syn.shift,F,F',S',L',U,U',Q,Q',lo,lo',hi,hi',V',T',subst_exteriorCostData,
+    subst_heightNumerator,subst_reportHeightDivisions,subst_dataTable,subst_radiusTable,PTm.subst_mul,
+    PTm.subst_num] using bound_congr (.eqRefl _) (congrMul (.eqRefl _) read.eqSymm) (.eqRefl _) row
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftExteriorFoldBudget
