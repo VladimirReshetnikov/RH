@@ -1087,6 +1087,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedPrincipalL
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftKernelBinBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftSignedKernelWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPowerAmplitude
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedReportContourSideBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftLowBinNumerator
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftMaskedPoleFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftAssignedBinChart

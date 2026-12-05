@@ -1,3 +1,5 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedReportContourSideBudget
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedPrincipalMarkedCut
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedPrincipalMarkedResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.RetainedPrincipalReportRightBudget
 
@@ -16,7 +18,9 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open CharacterMachinFullTurnName (fullTurnName)
-open GaussianRationalDistanceOrder (distance_congr)
+open CountedDiskPrincipalGridCertificate (leftCertificateBit)
+open GaussianExponentialReference (unit_monotone)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianInverseBinomialRows (negative_congr)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
@@ -38,7 +42,9 @@ open RetainedCrossedRootNativeBudget (nativeRootNorm)
 open RetainedCrossedRootReportScale (report_smoothing_guards)
 open RetainedHorizontalMarkedResidual (height_mesh_positive left_mesh_positive)
 open RetainedHorizontalMarkSearch (findMark)
-open RetainedInteriorCommonMesh (commonDenominator)
+open RetainedInteriorCommonMesh (commonDenominator common_denominator_positive)
+open RetainedInteriorRegularTolerance (regularPrecision precision_paid)
+open RetainedKernelNumeratorPolynomial (requiredClock)
 open RetainedLeftBinMask (mask)
 open RetainedLeftBinWeights (weightDenominator weight_denominator_positive)
 open RetainedLeftCommonCharge (chargeBody chargeDenominator)
@@ -49,6 +55,7 @@ open RetainedLeftWeightedScore (reportBudget reportScoreBody reportScoreData wei
 open RetainedPerronTurnNormalization (normalizeContour)
 open RetainedPrincipalCircleCap (actual_principal_mark)
 open RetainedPrincipalLeftBinMark (principalRoots)
+open RetainedPrincipalMarkedCut (principal_marked_cut_of_certificate)
 open RetainedPrincipalMarkedResidue (principal_marked_residue_at_common_clock residueReportDenominator
   residue_report_denominator_positive)
 open RetainedPrincipalPoleCenter (center)
@@ -56,9 +63,10 @@ open RetainedPrincipalReportRightBudget (principal_right_distance_at_report_scal
 open RetainedRadiusMark (radiusMark)
 open RetainedRectangleResidueSampling (residueFold)
 open RetainedRectangleRootSelection (crossingBit heightNumerator leftNumerator meshDenominator)
+open RetainedReportContourSideBudget (report_contour_side_paid)
 open RetainedRightContourKernelError (phaseBudget)
 open RetainedRootPhaseSchedule (clock)
-open RetainedScheduledOccurrenceContour (kernelPrecision sampleClock scaleFactor scale_factor_positive)
+open RetainedScheduledOccurrenceContour (kernelPrecision sampleClock sampleClockAt scaleFactor meshFactor scale_factor_positive)
 open RetainedSelectedSignedRectangleClock (selected_height_window)
 open RetainedSelectedMeshSchedule (reportHeightDivisions reportLeftDivisions safetyDenominator)
 open RetainedUniformRootPhaseCaps (capOfRoots)
@@ -165,5 +173,115 @@ theorem principal_right_distance_from_center (z k n₀ y q H D : PTm n)
       (.eqRefl _) (.eqRefl _) (bounded_negative _ _ _ (le_refl one) radius)
   exact bound_congr (.eqRefl _) (congrAdd (Common.mul_one_right Aerr) (.eqRefl _))
     (Common.mul_one_right W) (distance_triangle _ _ _ _ _ _ _ hW (le_refl one) approx move)
+
+private theorem phase_budget_at_sample_clock (C y h E H V J R S : PTm n)
+    (hE : Γ ⊢[PRAAx] le one E) (hV : Γ ⊢[PRAAx] le one V) :
+    let p := kernelPrecision C y h E H V
+    let B := binaryLength (y+h)
+    Γ ⊢[PRAAx] le (phaseBudget y h) (unit (sampleClock C p B H J y h V R S)) := by
+  intro p B
+  let q := regularPrecision y h E H V
+  let F := meshFactor C p B H J y h V R
+  let N := (num 4*(H+one))*RetainedInteriorRegularRows.cost y h E*(two*V)
+  have hq : Γ ⊢[PRAAx] le q p := le_add_right _ _
+  have hp : Γ ⊢[PRAAx] le p (sampleClock C p B H J y h V R S) := by
+    change Γ ⊢[PRAAx] le p (sampleClockAt C p B H J y h V R S F)
+    exact le_trans (show Γ ⊢[PRAAx] le p (requiredClock p B (H+two) ((F*commonDenominator R)*S)) from
+      le_add_right _ _) (le_add_right _ _)
+  have cap : Γ ⊢[PRAAx] le N (unit p) :=
+    le_congr (.eqRefl _) (one_mul _) (precision_paid p y h E H V one (le_refl one) hq)
+  have coeff : Γ ⊢[PRAAx] le one ((num 4*(H+one))*(num 166*E)*(two*V)) :=
+    positive_product _ _ (positive_product _ _
+      (positive_product _ _ (Common.one_le_succ (num 3))
+        (le_congr (.eqRefl _) (succ_eq_add_one H) (Common.one_le_succ H)))
+      (positive_product _ _ (Common.one_le_succ (num 165)) hE))
+      (positive_product _ _ Common.one_le_two hV)
+  have raw : Γ ⊢[PRAAx] le (phaseBudget y h) N :=
+    le_congr (one_mul _) (by dsimp only [N,RetainedInteriorRegularRows.cost]; ipra_ring)
+      (mul_le_mul_right (phaseBudget y h) coeff)
+  exact le_trans raw (le_trans cap (unit_monotone hp))
+
+/-- The accepted principal report certificate gives an integer-scale
+error bound for the actual pole-corrected right fold. -/
+theorem principal_right_paid_from_center (z n₀ y q H D : PTm n)
+    (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀)
+    (hny : Γ ⊢[PRAAx] le n₀ y) (hyn : Γ ⊢[PRAAx] le y (two*n₀))
+    (hq : Γ ⊢[PRAAx] le one q)
+    (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H)
+    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
+    (hqn : Γ ⊢[PRAAx] le q n₀)
+    (hcert : Γ ⊢[PRAAx] leftCertificateBit q n₀ y ≐ one) :
+    let h := reportHT y
+    let J := reportJT q y
+    let T := reportLT n₀
+    let R := principalRoots q J T
+    let N := reportLeftDivisions R J y h
+    let Q := reportHeightDivisions R
+    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
+    let S := meshDenominator N Q
+    let U := heightNumerator J N Q b
+    let P := appendPoint R (pole J)
+    let B := binaryLength (y+h)
+    let C := capOfRoots y h J S U P
+    let D' := residueReportDenominator D n₀ y q
+    let V := succ ((length P+two)*two*D')
+    let p := kernelPrecision C y h (safetyDenominator R+commonDenominator P) H V
+    let A := scaleFactor C p B H J y h V P
+    let K := sampleClock C p B H J y h V P S
+    let t := clock C V
+    let right := principalRightFold K y h q J T (A*S) H (A*U)
+    Γ ⊢[PRAAx] distanceBounded (normalizeContour t z right) (center y h)
+      (num 5635*(succ (isqrt y)*(T*T))) one := by
+  intro h J T R N Q b S U P B C D' V p A K t right
+  let k := succ T
+  let d := (two*h)*unit K
+  let M := weightedChargeMass chargeBody J h q
+  let E := chargeDenominator*(unit k*weightDenominator J)
+  let L := ceilingNumerator k y*(num 2304*(M+M))
+  let W := (D'*d)*(num 6*E)
+  let Aerr := (one*d+phaseBudget y h*D')*(num 6*E)+(E+L)*(D'*d)
+  let Rerr := num 323*(T*T)*succ (isqrt y)
+  let a := succ (isqrt y)
+  let g := a*(T*T)
+  let e := safetyDenominator R+commonDenominator P
+  have hy := le_trans hn₀ hny
+  have hh := (report_smoothing_guards y hy).andE₁
+  have hD' : Γ ⊢[PRAAx] le one D' := residue_report_denominator_positive D n₀ y q
+  have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ (Common.one_le_succ (num 15))
+    (positive_product _ _ (unit_positive k) (weight_denominator_positive J))
+  have h2h := positive_product _ _ Common.one_le_two hh
+  have hd : Γ ⊢[PRAAx] le one d := positive_product _ _ h2h (unit_positive K)
+  have hW : Γ ⊢[PRAAx] le one W := positive_product _ _
+    (positive_product _ _ hD' hd) (positive_product _ _ (Common.one_le_succ (num 5)) hE)
+  have ht := (RetainedCrossedRootReportScale.report_dyadic_guards n₀ y hy hyn).andE₁
+  have hg : Γ ⊢[PRAAx] le one g := positive_product _ _ (Common.one_le_succ (isqrt y))
+    (positive_product _ _ ht ht)
+  have shape : Γ ⊢[PRAAx] distanceBounded (normalizeContour t z right) (center y h) (Aerr+Rerr*W) W :=
+    principal_right_distance_from_center z k n₀ y q H D hn₀ hny hyn hq hWin hH hqn
+      (principal_marked_cut_of_certificate n₀ y q hn₀ hq hcert)
+  have hp : Γ ⊢[PRAAx] le (phaseBudget y h) (unit K) :=
+    phase_budget_at_sample_clock C y h e H V J P S
+      (le_trans (common_denominator_positive P) (le_add_left _ _)) (Common.one_le_succ _)
+  have phase : Γ ⊢[PRAAx] le (phaseBudget y h) d :=
+    le_trans hp (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit K) h2h))
+  have round : Γ ⊢[PRAAx] le (one*d+phaseBudget y h*D') (two*(D'*d)) := by
+    have first := mul_le_mul_right d hD'
+    have second := mul_le_mul_right D' phase
+    exact le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ first second)
+  have side : Γ ⊢[PRAAx] le (E+L) ((num 5310*g)*(num 6*E)) :=
+    report_contour_side_paid q n₀ y J hn₀ hy hyn hq hqn
+  have errors : Γ ⊢[PRAAx] le Aerr ((two+num 5310*g)*W) :=
+    le_congr (.eqRefl _) (by dsimp only [W]; ipra_ring)
+      (add_le_add₂ (mul_le_mul_right (num 6*E) round) (mul_le_mul_right (D'*d) side))
+  have residue : Γ ⊢[PRAAx] Rerr ≐ num 323*g := by dsimp only [Rerr,g,a]; ipra_ring
+  have budget : Γ ⊢[PRAAx] le ((two+num 5310*g)+num 323*g) (num 5635*g) := by
+    ipra_le 2*sl hg
+  have bound : Γ ⊢[PRAAx] le ((two+num 5310*g)+Rerr) (num 5635*g) :=
+    le_congr (congrAdd (.eqRefl _) residue.eqSymm) (.eqRefl _) budget
+  have sum : Γ ⊢[PRAAx] le (Aerr+Rerr*W) (((two+num 5310*g)+Rerr)*W) :=
+    le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right (Rerr*W) errors)
+  have tolerance : Γ ⊢[PRAAx] le ((Aerr+Rerr*W)*one) ((num 5635*g)*W) :=
+    le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) (le_trans sum (mul_le_mul_right W bound))
+  exact distance_radius_mono _ _ _ _ _ _ hW (le_refl one) tolerance shape
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalReportCenterBound
