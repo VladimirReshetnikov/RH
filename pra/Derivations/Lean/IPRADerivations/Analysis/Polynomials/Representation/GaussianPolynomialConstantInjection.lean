@@ -64,11 +64,7 @@ theorem tuple_six_last {α : Type} (a b c d e f : α) : ![a,b,c,d,e,f] (5 : Fin 
 theorem row_congr {G G' C C' m m' a a' d d' r r' : PTm n} (hG : Γ ⊢[PRAAx] G ≐ G') (hC : Γ ⊢[PRAAx] C ≐ C')
     (hm : Γ ⊢[PRAAx] m ≐ m') (ha : Γ ⊢[PRAAx] a ≐ a') (hd : Γ ⊢[PRAAx] d ≐ d') (hr : Γ ⊢[PRAAx] r ≐ r') : Γ ⊢[PRAAx]
     injectedRow G C m a d r ≐ injectedRow G' C' m' a' d' r' := by
-  simpa only [subst_injectedRow,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.cons_val_three,Matrix.cons_val_four,tuple_six_last,Matrix.head_cons,Matrix.tail_cons] using
-    Prf.eqCongr (Γ := Γ) (injectedRow (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-      (σ := ![G,C,m,a,d,r]) (σ' := ![G',C',m',a',d',r'])
-      (fun i => by fin_cases i <;> simp only [Matrix.cons_val_succ',Matrix.cons_val_zero']; exact hG; exact hC; exact hm; exact ha; exact hd; exact hr)
+  ipra_congr (injectedRow (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6) with [hG, hC, hm, ha, hd, hr]
 theorem row_body_at (G C m a d r : PTm n) : Γ ⊢[PRAAx] inst2 rowBody r (data G C m a d) ≐ injectedRow G C m a d r := by
   simp only [rowBody,inst2,subst_injectedRow,subst_fields,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
   exact row_congr (fields_at _ _ _ _ _ 0) (fields_at _ _ _ _ _ 1) (fields_at _ _ _ _ _ 2)

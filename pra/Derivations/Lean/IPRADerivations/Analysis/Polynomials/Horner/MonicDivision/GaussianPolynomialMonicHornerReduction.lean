@@ -61,11 +61,7 @@ theorem advance_congr {F F' H H' m m' a a' c c' j j' R R' : PTm n}
     (hF : Γ ⊢[PRAAx] F ≐ F') (hH : Γ ⊢[PRAAx] H ≐ H') (hm : Γ ⊢[PRAAx] m ≐ m') (ha : Γ ⊢[PRAAx] a ≐ a')
     (hc : Γ ⊢[PRAAx] c ≐ c') (hj : Γ ⊢[PRAAx] j ≐ j') (hR : Γ ⊢[PRAAx] R ≐ R') : Γ ⊢[PRAAx]
     advance F H m a c j R ≐ advance F' H' m' a' c' j' R' := by
-  simpa only [subst_advance,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,
-    Matrix.cons_val_four,tuple_seven_fifth,tuple_seven_last,Matrix.head_cons,Matrix.tail_cons] using
-    Prf.eqCongr (Γ := Γ) (advance (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
-      (σ := ![F,H,m,a,c,j,R]) (σ' := ![F',H',m',a',c',j',R'])
-      (fun i => by fin_cases i <;> simp only [Matrix.cons_val_succ',Matrix.cons_val_zero']; exact hF; exact hH; exact hm; exact ha; exact hc; exact hj; exact hR)
+  ipra_congr (advance (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7) with [hF, hH, hm, ha, hc, hj, hR]
 theorem stage_zero (F H m a c : PTm n) : Γ ⊢[PRAAx] stage F H m a c zero ≐ zeroRows m a := by
   have e := rec2_zero (Γ := Γ) initial stepBody (data F H m a c)
   simp only [initial,subst_zeroRows,GaussianPolynomialConstantInjection.subst_fields,Syn.subst_var,Syn.inst_zero] at e

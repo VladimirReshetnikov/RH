@@ -59,26 +59,17 @@ ipra_subst sumStep
 ipra_subst rowSum
 
 theorem data_fields (A B q a b k : PTm n) (i : Fin 6) : Γ ⊢[PRAAx] fields (data A B q a b k) i ≐ ![A,B,q,a,b,k] i := by
-  have e (j : Fin 5) : Γ ⊢[PRAAx]
-      GaussianPolynomialConstantInjection.fields (fstT (data A B q a b k)) j ≐ ![A,B,q,a,b] j :=
-    pairVectorField_eq 4 ![A,B,q,a,b] (fst_pair _ _) j
-  fin_cases i
-  · exact e 0
-  · exact e 1
-  · exact e 2
-  · exact e 3
-  · exact e 4
-  · exact snd_pair _ _
+  have e := pairVectorField_eq (Γ := Γ) 4 ![A,B,q,a,b]
+    (fst_pair (GaussianPolynomialMonicCompanion.data A B q a b) k)
+  fin_cases i; exact e 0; exact e 1; exact e 2; exact e 3; exact e 4; exact snd_pair _ _
 
 theorem sel_congr {b b' u u' v v' : PTm n} (hb : Γ ⊢[PRAAx] b ≐ b') (hu : Γ ⊢[PRAAx] u ≐ u')
     (hv : Γ ⊢[PRAAx] v ≐ v') : Γ ⊢[PRAAx] sel b u v ≐ sel b' u' v' := by
   ipra_congr (sel (var 0) (var 1) (var 2) : PTm 3) with [hb, hu, hv]
 theorem product_congr {A A' B B' a a' b b' : PTm n} (hA : Γ ⊢[PRAAx] A ≐ A') (hB : Γ ⊢[PRAAx] B ≐ B')
     (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') : Γ ⊢[PRAAx]
-    GaussianRationalPolynomialProduct.product A B a b ≐ GaussianRationalPolynomialProduct.product A' B' a' b' :=
-  (GaussianRationalPolynomialProduct.program_at A B a b).eqSymm.eqTrans
-    ((congrApp GaussianRationalPolynomialProduct.productF (ts := ![A,B,a,b]) (us := ![A',B',a',b'])
-      (fun i => by fin_cases i; exact hA; exact hB; exact ha; exact hb)).eqTrans (GaussianRationalPolynomialProduct.program_at A' B' a' b'))
+    GaussianRationalPolynomialProduct.product A B a b ≐ GaussianRationalPolynomialProduct.product A' B' a' b' := by
+  ipra_congr (GaussianRationalPolynomialProduct.product (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hA, hB, ha, hb]
 alias sg_congr := Common.congrSg
 theorem padded_row_congr {B B' q q' b b' i i' : PTm n} (hB : Γ ⊢[PRAAx] B ≐ B') (hq : Γ ⊢[PRAAx] q ≐ q')
     (hb : Γ ⊢[PRAAx] b ≐ b') (hi : Γ ⊢[PRAAx] i ≐ i') : Γ ⊢[PRAAx] paddedRow B q b i ≐ paddedRow B' q' b' i' :=
@@ -87,13 +78,8 @@ theorem padded_row_congr {B B' q q' b b' i i' : PTm n} (hB : Γ ⊢[PRAAx] B ≐
 theorem contribution_congr {A A' B B' q q' a a' b b' k k' i i' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hB : Γ ⊢[PRAAx] B ≐ B') (hq : Γ ⊢[PRAAx] q ≐ q')
     (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') (hk : Γ ⊢[PRAAx] k ≐ k') (hi : Γ ⊢[PRAAx] i ≐ i') : Γ ⊢[PRAAx]
-    contribution A B q a b k i ≐ contribution A' B' q' a' b' k' i' :=
-  sel_congr (sg_congr (congrMonus (congrSucc hk) hi))
-    (congrApp GaussianRationalPolynomialProduct.productF
-      (ts := ![entry A i,paddedRow B q b (monus k i),a,b])
-      (us := ![entry A' i',paddedRow B' q' b' (monus k' i'),a',b'])
-      (fun j => by fin_cases j; exact entry_congr hA hi; exact padded_row_congr hB hq hb (congrMonus hk hi); exact ha; exact hb))
-    (GaussianRationalMonicReduction.zeros_congr (congrSucc (congrAdd ha hb)))
+    contribution A B q a b k i ≐ contribution A' B' q' a' b' k' i' := by
+  ipra_congr (contribution (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7) with [hA, hB, hq, ha, hb, hk, hi]
 theorem sum_step_parameters (p : PTm n) (A B q a b k i S : PTm n)
     (h : ∀ j : Fin 6, Γ ⊢[PRAAx] fields p j ≐ ![A,B,q,a,b,k] j) : Γ ⊢[PRAAx]
     sumStep (fields p 0) (fields p 1) (fields p 2) (fields p 3) (fields p 4) (fields p 5) i S ≐ sumStep A B q a b k i S := by
@@ -310,6 +296,7 @@ theorem product_coefficient (A B p q a b k s : PTm n) (hk : Γ ⊢[PRAAx] le k (
 
 def input (A B p q a b : PTm n) : Fm PTm n := (length A ≐ succ p) ⋏
   (rowShape A (succ p) a ⋏ ((length B ≐ succ q) ⋏ rowShape B (succ q) b))
+ipra_subst input
 def productF : PR 6 := PTm.toPR (product (var 0) (var 1) (var 2) (var 3) (var 4) (var 5))
 def run (A B p q a b : PTm n) : PTm n := app productF ![A,B,p,q,a,b]
 theorem program_at (A B p q a b : PTm n) : Γ ⊢[PRAAx] run A B p q a b ≐ product A B p q a b := by

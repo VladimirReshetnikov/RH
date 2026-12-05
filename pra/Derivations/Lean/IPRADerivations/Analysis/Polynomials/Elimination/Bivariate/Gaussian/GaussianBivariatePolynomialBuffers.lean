@@ -50,18 +50,9 @@ theorem pad_row_before (G a dx dy r : PTm n) (hr : Γ ⊢[PRAAx] lt r dy) : Γ �
 theorem pad_row_after (G a dx dy r : PTm n) (hr : Γ ⊢[PRAAx] le dy r) : Γ ⊢[PRAAx]
     padRow G a dx dy r ≐ leftPad (normalizedRow (entry G (monus r dy))) dx := sel_zero (AnalyticNumberTheory.Totatives.sg_le hr)
 theorem pad_body_at (G a dx dy r : PTm n) : Γ ⊢[PRAAx] inst2 padBody r (padData G a dx dy) ≐ padRow G a dx dy r := by
-  have tail := snd_pair (Γ := Γ) G (pairT a (pairT dx dy))
-  have rest := (congrSnd tail).eqTrans (snd_pair a (pairT dx dy))
+  have f := pairVectorField_eq (Γ := Γ) 3 ![G,a,dx,dy] (z := padData G a dx dy) (.eqRefl _)
   simp only [padBody,inst2,subst_padRow,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  simpa using Prf.eqCongr (Γ := Γ) (padRow (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    (σ := ![fstT (padData G a dx dy),fstT (sndT (padData G a dx dy)),fstT (sndT (sndT (padData G a dx dy))),
-      sndT (sndT (sndT (padData G a dx dy))),r]) (σ' := ![G,a,dx,dy,r]) (fun j => by
-      fin_cases j
-      · exact fst_pair _ _
-      · exact tail.fstE
-      · exact rest.fstE
-      · exact rest.sndE
-      · exact .eqRefl _)
+  ipra_congr (padRow (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [f 0, f 1, f 2, f 3, .eqRefl r] using [pairVectorField]
 theorem pad_length (G m a dx dy : PTm n) : Γ ⊢[PRAAx] length (pad G m a dx dy) ≐ dy+m := sequence_length _ _ _
 theorem pad_lookup (G m a dx dy r : PTm n) (hr : Γ ⊢[PRAAx] lt r (dy+m)) : Γ ⊢[PRAAx]
     entry (pad G m a dx dy) r ≐ padRow G a dx dy r := (sequence_decode padBody hr).eqTrans (pad_body_at _ _ _ _ _)
@@ -121,12 +112,9 @@ theorem pad_evaluation (G m a dx dy x y : PTm n) : Γ ⊢[PRAAx]
       ((congrAp3 hornerF len.eqSymm (.eqRefl _) (.eqRefl _)).eqTrans (GaussianRationalPolynomialBuffers.pad_evaluation _ _ _)))
 
 theorem add_body_at (A B a r : PTm n) : Γ ⊢[PRAAx] inst2 addBody r (addData A B a) ≐ addRow A B a r := by
+  have f := pairVectorField_eq (Γ := Γ) 2 ![A,B,a] (z := addData A B a) (.eqRefl _)
   simp only [addBody,inst2,subst_addRow,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  have tail := snd_pair (Γ := Γ) A (pairT B a)
-  ipra_congr (addRow (var 0) (var 1) (var 2) (var 3) : PTm 4) with
-    [(show _ ⊢[PRAAx] fstT (addData A B a) ≐ A from fst_pair _ _),
-      (show _ ⊢[PRAAx] fstT (sndT (addData A B a)) ≐ B from tail.fstE),
-      (show _ ⊢[PRAAx] sndT (sndT (addData A B a)) ≐ a from tail.sndE), .eqRefl r]
+  ipra_congr (addRow (var 0) (var 1) (var 2) (var 3) : PTm 4) with [f 0, f 1, f 2, .eqRefl r] using [pairVectorField]
 theorem add_length (A B m a : PTm n) : Γ ⊢[PRAAx] length (add A B m a) ≐ m := sequence_length _ _ _
 theorem add_lookup (A B m a r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     entry (add A B m a) r ≐ added (entry A r) (entry B r) (succ a) := (sequence_decode addBody hr).eqTrans (add_body_at _ _ _ _)

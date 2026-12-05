@@ -41,19 +41,9 @@ ipra_subst data
 ipra_subst shiftY
 
 theorem row_body_at (G m a d r : PTm n) : Γ ⊢[PRAAx] inst2 rowBody r (data G m a d) ≐ row G m a d r := by
-  have tail := snd_pair (Γ := Γ) G (pairT m (pairT a d))
-  have rest := (congrSnd tail).eqTrans (snd_pair m (pairT a d))
+  have f := pairVectorField_eq (Γ := Γ) 3 ![G,m,a,d] (z := data G m a d) (.eqRefl _)
   simp only [rowBody,inst2,subst_row,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  simpa using Prf.eqCongr (Γ := Γ) (row (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    (σ := ![fstT (data G m a d),fstT (sndT (data G m a d)),fstT (sndT (sndT (data G m a d))),
-      sndT (sndT (sndT (data G m a d))),r])
-    (σ' := ![G,m,a,d,r]) (fun j => by
-      fin_cases j
-      · exact fst_pair _ _
-      · exact tail.fstE
-      · exact rest.fstE
-      · exact rest.sndE
-      · exact .eqRefl _)
+  ipra_congr (row (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [f 0, f 1, f 2, f 3, .eqRefl r] using [pairVectorField]
 theorem shift_length (G m a d : PTm n) : Γ ⊢[PRAAx] length (shiftY G m a d) ≐ succ m := sequence_length _ _ _
 theorem shift_lookup (G m a d r : PTm n) (hr : Γ ⊢[PRAAx] lt r (succ m)) : Γ ⊢[PRAAx]
     entry (shiftY G m a d) r ≐ row G m a d r :=

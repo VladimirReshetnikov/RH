@@ -68,19 +68,9 @@ theorem advance_program (F m a c j H : PTm n) : Γ ⊢[PRAAx]
 theorem stage_zero (F G m a c : PTm n) : Γ ⊢[PRAAx]
     stage F G m a c zero ≐ normalizedRows G m := by
   have e := rec2_zero (Γ := Γ) initial stepBody (data F G m a c)
+  have f := pairVectorField_eq (Γ := Γ) 4 ![F,G,m,a,c] (z := data F G m a c) (.eqRefl _)
   simp only [initial,subst_normalizedRows,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero] at e
-  have tail := snd_pair (Γ := Γ) F (pairT G (pairT m (pairT a c)))
-  have rest := (congrSnd tail).eqTrans (snd_pair G (pairT m (pairT a c)))
-  have h : Γ ⊢[PRAAx] normalizedRows (fstT (sndT (data F G m a c)))
-      (fstT (sndT (sndT (data F G m a c)))) ≐ normalizedRows G m := by
-    simpa only [subst_normalizedRows,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-      Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (normalizedRows (var 0) (var 1) : PTm 2)
-        (σ := ![fstT (sndT (data F G m a c)),fstT (sndT (sndT (data F G m a c)))])
-        (σ' := ![G,m]) (fun i => by
-          fin_cases i
-          · exact tail.fstE
-          · exact rest.fstE)
-  exact e.eqTrans h
+  exact e.eqTrans (by ipra_congr (normalizedRows (var 0) (var 1) : PTm 2) with [f 1, f 2] using [pairVectorField])
 
 theorem stage_succ (F G m a c j : PTm n) : Γ ⊢[PRAAx]
     stage F G m a c (succ j) ≐ companion F (stage F G m a c j) m (bound a c j) c := by
@@ -92,22 +82,9 @@ theorem stage_succ (F G m a c j : PTm n) : Γ ⊢[PRAAx]
       ![fstT (var 2),fstT (sndT (sndT (var 2))),fstT (sndT (sndT (sndT (var 2)))),
         sndT (sndT (sndT (sndT (var 2)))),var 0,var 1]
       j d _ (by funext i; fin_cases i <;> simp <;> rfl)
-  have tail := snd_pair (Γ := Γ) F (pairT G (pairT m (pairT a c)))
-  have rest := (congrSnd tail).eqTrans (snd_pair G (pairT m (pairT a c)))
-  have last := (congrSnd rest).eqTrans (snd_pair m (pairT a c))
-  have h : Γ ⊢[PRAAx] app advanceF ![fstT (data F G m a c),fstT (sndT (sndT (data F G m a c))),
-        fstT (sndT (sndT (sndT (data F G m a c)))),sndT (sndT (sndT (sndT (data F G m a c)))),j,stage F G m a c j] ≐
-      app advanceF ![F,m,a,c,j,stage F G m a c j] := by
-    apply congrApp advanceF
-    intro i
-    fin_cases i
-    · exact fst_pair _ _
-    · exact rest.fstE
-    · exact last.fstE
-    · exact last.sndE
-    · exact .eqRefl _
-    · exact .eqRefl _
-  exact e.eqTrans (h.eqTrans (advance_program _ _ _ _ _ _))
+  have f := pairVectorField_eq (Γ := Γ) 4 ![F,G,m,a,c] (z := d) (.eqRefl _)
+  refine e.eqTrans (.eqTrans (congrApp advanceF (fun i => by
+    fin_cases i; exact f 0; exact f 2; exact f 3; exact f 4; exact .eqRefl _; exact .eqRefl _)) (advance_program _ _ _ _ _ _))
 
 /-! The source row invariants are bounded syntax. The actual induction
 predicate below is the compiled bit=1, as proved by BoundedSyntaxInduction. -/
@@ -322,29 +299,11 @@ ipra_subst matrix
 
 theorem packed_body_at (f : PR 6) (F G m a c i : PTm n) : Γ ⊢[PRAAx]
     inst2 (packedBody f) i (data F G m a c) ≐ app f ![F,G,m,a,c,i] := by
-  have vector : (fun j => Syn.subst ![i,data F G m a c]
-      ((![fstT (var 1),fstT (sndT (var 1)),fstT (sndT (sndT (var 1))),
-        fstT (sndT (sndT (sndT (var 1)))),sndT (sndT (sndT (sndT (var 1)))),var 0] : Fin 6 → PTm 2) j)) =
-      ![fstT (data F G m a c),fstT (sndT (data F G m a c)),fstT (sndT (sndT (data F G m a c))),
-        fstT (sndT (sndT (sndT (data F G m a c)))),sndT (sndT (sndT (sndT (data F G m a c)))),i] := by
-    funext j
-    fin_cases j <;> simp
-  change Γ ⊢[PRAAx] app f (fun j => Syn.subst ![i,data F G m a c]
-      ((![fstT (var 1),fstT (sndT (var 1)),fstT (sndT (sndT (var 1))),
-        fstT (sndT (sndT (sndT (var 1)))),sndT (sndT (sndT (sndT (var 1)))),var 0] : Fin 6 → PTm 2) j)) ≐ _
-  rw [vector]
-  have e := snd_pair (Γ := Γ) F (pairT G (pairT m (pairT a c)))
-  have f' := (congrSnd e).eqTrans (snd_pair G (pairT m (pairT a c)))
-  have g := (congrSnd f').eqTrans (snd_pair m (pairT a c))
-  apply congrApp f
-  intro j
-  fin_cases j
-  · exact fst_pair _ _
-  · exact e.fstE
-  · exact f'.fstE
-  · exact g.fstE
-  · exact g.sndE
-  · exact .eqRefl _
+  simp only [packedBody,inst2,ConciseIPRA.PTm.subst_app,subst_vecCons,subst_vecEmpty,
+    subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  have field := pairVectorField_eq (Γ := Γ) 4 ![F,G,m,a,c] (z := data F G m a c) (.eqRefl _)
+  exact congrApp f (fun j => by
+    fin_cases j; exact field 0; exact field 1; exact field 2; exact field 3; exact field 4; exact .eqRefl _)
 
 theorem column_program_at (F G m a c j : PTm n) : Γ ⊢[PRAAx]
     app columnProgram ![F,G,m,a,c,j] ≐ stage F G m a c j := by
@@ -363,38 +322,12 @@ theorem entry_program_at (F G m a c r j : PTm n) : Γ ⊢[PRAAx]
 
 theorem entry_body_at (F G m a c r j : PTm n) : Γ ⊢[PRAAx]
     inst2 entryBody j (pairT r (data F G m a c)) ≐ matrixEntry F G m a c r j := by
-  have vector : (fun t => Syn.subst ![j,pairT r (data F G m a c)]
-      ((![fstT (sndT (var 1)),fstT (sndT (sndT (var 1))),fstT (sndT (sndT (sndT (var 1)))),
-        fstT (sndT (sndT (sndT (sndT (var 1))))),sndT (sndT (sndT (sndT (sndT (var 1))))),fstT (var 1),var 0] : Fin 7 → PTm 2) t)) =
-      ![fstT (sndT (pairT r (data F G m a c))),fstT (sndT (sndT (pairT r (data F G m a c)))),
-        fstT (sndT (sndT (sndT (pairT r (data F G m a c))))),fstT (sndT (sndT (sndT (sndT (pairT r (data F G m a c)))))),
-        sndT (sndT (sndT (sndT (sndT (pairT r (data F G m a c)))))),fstT (pairT r (data F G m a c)),j] := by
-    funext t
-    fin_cases t <;> simp
-  change Γ ⊢[PRAAx] app entryProgram (fun t => Syn.subst ![j,pairT r (data F G m a c)]
-      ((![fstT (sndT (var 1)),fstT (sndT (sndT (var 1))),fstT (sndT (sndT (sndT (var 1)))),
-        fstT (sndT (sndT (sndT (sndT (var 1))))),sndT (sndT (sndT (sndT (sndT (var 1))))),fstT (var 1),var 0] : Fin 7 → PTm 2) t)) ≐ _
-  rw [vector]
-  have e := snd_pair (Γ := Γ) r (data F G m a c)
-  have d := (congrSnd e).eqTrans (snd_pair F (pairT G (pairT m (pairT a c))))
-  have f := (congrSnd d).eqTrans (snd_pair G (pairT m (pairT a c)))
-  have g := (congrSnd f).eqTrans (snd_pair m (pairT a c))
-  have fields : Γ ⊢[PRAAx] app entryProgram
-      ![fstT (sndT (pairT r (data F G m a c))),fstT (sndT (sndT (pairT r (data F G m a c)))),
-        fstT (sndT (sndT (sndT (pairT r (data F G m a c))))),fstT (sndT (sndT (sndT (sndT (pairT r (data F G m a c)))))),
-        sndT (sndT (sndT (sndT (sndT (pairT r (data F G m a c)))))),fstT (pairT r (data F G m a c)),j] ≐
-      app entryProgram ![F,G,m,a,c,r,j] := by
-    apply congrApp entryProgram
-    intro t
-    fin_cases t
-    · exact e.fstE
-    · exact d.fstE
-    · exact f.fstE
-    · exact g.fstE
-    · exact g.sndE
-    · exact fst_pair _ _
-    · exact .eqRefl _
-  exact fields.eqTrans (entry_program_at _ _ _ _ _ _ _)
+  simp only [entryBody,inst2,ConciseIPRA.PTm.subst_app,subst_vecCons,subst_vecEmpty,
+    subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  have field := pairVectorField_eq (Γ := Γ) 4 ![F,G,m,a,c] (snd_pair r (data F G m a c))
+  exact (congrApp entryProgram (fun t => by
+    fin_cases t; exact field 0; exact field 1; exact field 2; exact field 3; exact field 4; exact fst_pair _ _; exact .eqRefl _)).eqTrans
+    (entry_program_at _ _ _ _ _ _ _)
 
 theorem matrix_row_length (F G m a c r : PTm n) : Γ ⊢[PRAAx] length (matrixRow F G m a c r) ≐ m := sequence_length _ _ _
 theorem matrix_row_lookup (F G m a c r j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]

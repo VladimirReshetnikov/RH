@@ -24,24 +24,18 @@ open GaussianPolynomialMonicCompanion (rowShape row_shape_at)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+export GaussianPolynomialConstantInjection (data fields subst_data subst_fields fields_at tuple_six_last)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def constantRow (C m a d r : PTm n) : PTm n := sel (eqb (succ r) m)
   (leftPad (normalizedRow C) d) (zeros (succ (a+d)))
 def injectedRow (G C m a d r : PTm n) : PTm n := added (entry G r) (constantRow C m a d r) (succ (a+d))
-def data (G C m a d : PTm n) : PTm n := pairT G (pairT C (pairT m (pairT a d)))
-def fields (p : PTm n) : Fin 5 → PTm n :=
-  ![fstT p,fstT (sndT p),fstT (sndT (sndT p)),fstT (sndT (sndT (sndT p))),sndT (sndT (sndT (sndT p)))]
 def rowBody : PTm 2 := injectedRow (fields (var 1) 0) (fields (var 1) 1) (fields (var 1) 2) (fields (var 1) 3) (fields (var 1) 4) (var 0)
 def inject (G C m a d : PTm n) : PTm n := sequence rowBody m (data G C m a d)
 
 ipra_subst constantRow [sel]
 ipra_subst injectedRow
-ipra_subst data
-@[simp] theorem subst_fields {k : ℕ} (σ : Fin n → PTm k) (p : PTm n) (i : Fin 5) :
-    Syn.subst σ (fields p i) = fields (Syn.subst σ p) i :=
-  subst_pairVectorField σ 4 p i
 ipra_subst inject
 
 theorem constant_last (C m a d r : PTm n) (h : Γ ⊢[PRAAx] succ r ≐ m) : Γ ⊢[PRAAx]
@@ -56,18 +50,10 @@ theorem constant_length (C m a d r : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ suc
   · exact (congrFst (constant_other _ _ _ _ _ Prf.hyp0)).eqTrans (zeros_length _)
 theorem row_length (G C m a d r : PTm n) : Γ ⊢[PRAAx] length (injectedRow G C m a d r) ≐ succ (a+d) := added_length _ _ _
 
-theorem fields_at (G C m a d : PTm n) (i : Fin 5) : Γ ⊢[PRAAx] fields (data G C m a d) i ≐ ![G,C,m,a,d] i :=
-  pairVectorField_eq 4 ![G,C,m,a,d] (.eqRefl _) i
-theorem tuple_six_last {α : Type} (a b c d e f : α) : ![a,b,c,d,e,f] (5 : Fin 6) = f := rfl
-
 theorem row_congr {G G' C C' m m' a a' d d' r r' : PTm n} (hG : Γ ⊢[PRAAx] G ≐ G') (hC : Γ ⊢[PRAAx] C ≐ C')
     (hm : Γ ⊢[PRAAx] m ≐ m') (ha : Γ ⊢[PRAAx] a ≐ a') (hd : Γ ⊢[PRAAx] d ≐ d') (hr : Γ ⊢[PRAAx] r ≐ r') : Γ ⊢[PRAAx]
     injectedRow G C m a d r ≐ injectedRow G' C' m' a' d' r' := by
-  simpa only [subst_injectedRow,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.cons_val_three,Matrix.cons_val_four,tuple_six_last,Matrix.head_cons,Matrix.tail_cons] using
-    Prf.eqCongr (Γ := Γ) (injectedRow (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-      (σ := ![G,C,m,a,d,r]) (σ' := ![G',C',m',a',d',r'])
-      (fun i => by fin_cases i <;> simp only [Matrix.cons_val_succ',Matrix.cons_val_zero']; exact hG; exact hC; exact hm; exact ha; exact hd; exact hr)
+  ipra_congr (injectedRow (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6) with [hG, hC, hm, ha, hd, hr]
 theorem row_body_at (G C m a d r : PTm n) : Γ ⊢[PRAAx] inst2 rowBody r (data G C m a d) ≐ injectedRow G C m a d r := by
   simp only [rowBody,inst2,subst_injectedRow,subst_fields,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
   exact row_congr (fields_at _ _ _ _ _ 0) (fields_at _ _ _ _ _ 1) (fields_at _ _ _ _ _ 2)

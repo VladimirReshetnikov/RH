@@ -24,13 +24,9 @@ open GaussianPolynomialMultiplicationMatrix (bound_zero bound_succ slot padding 
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
+export GaussianPolynomialMultiplicationMatrix (bound width subst_bound subst_width)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def bound (a c j : PTm n) : PTm n := GaussianPolynomialMultiplicationMatrix.bound a c j
-def width (m a c : PTm n) : PTm n := GaussianPolynomialMultiplicationMatrix.width m a c
-ipra_subst bound
-ipra_subst width
 
 def normalizeBody : PTm 2 := normalizedRow (entry (var 1) (var 0))
 def normalizedRows (G m : PTm n) : PTm n := sequence normalizeBody m G
@@ -60,10 +56,9 @@ theorem advance_program (F m a c j H : PTm n) : Γ ⊢[PRAAx] PTm.app advanceF !
   simpa [advanceF] using toPR_eq (Γ := Γ) (advance (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6) ![F,m,a,c,j,H]
 theorem stage_zero (F G m a c : PTm n) : Γ ⊢[PRAAx] stage F G m a c zero ≐ normalizedRows G m := by
   have e := rec2_zero (Γ := Γ) initial stepBody (data F G m a c)
+  have f := pairVectorField_eq (Γ := Γ) 4 ![F,G,m,a,c] (z := data F G m a c) (.eqRefl _)
   simp only [initial,subst_normalizedRows,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero] at e
-  have tail := snd_pair (Γ := Γ) F (pairT G (pairT m (pairT a c)))
-  have rest := (congrSnd tail).eqTrans (snd_pair G (pairT m (pairT a c)))
-  exact e.eqTrans (normalized_rows_congr tail.fstE rest.fstE)
+  exact e.eqTrans (normalized_rows_congr (by simpa [pairVectorField] using f 1) (by simpa [pairVectorField] using f 2))
 theorem stage_succ (F G m a c j : PTm n) : Γ ⊢[PRAAx] stage F G m a c (succ j) ≐ companion F (stage F G m a c j) m (bound a c j) c := by
   let d := data F G m a c
   let R := stage F G m a c j
@@ -73,21 +68,9 @@ theorem stage_succ (F G m a c j : PTm n) : Γ ⊢[PRAAx] stage F G m a c (succ j
       ![fstT (var 2),fstT (sndT (sndT (var 2))),fstT (sndT (sndT (sndT (var 2)))),
         sndT (sndT (sndT (sndT (var 2)))),var 0,var 1]
       j d _ (by funext i; fin_cases i <;> simp <;> rfl)
-  have tail := snd_pair (Γ := Γ) F (pairT G (pairT m (pairT a c)))
-  have rest := (congrSnd tail).eqTrans (snd_pair G (pairT m (pairT a c)))
-  have last := (congrSnd rest).eqTrans (snd_pair m (pairT a c))
-  have fields := congrApp (Γ := Γ) advanceF
-    (ts := ![fstT (data F G m a c),fstT (sndT (sndT (data F G m a c))),fstT (sndT (sndT (sndT (data F G m a c)))),
-      sndT (sndT (sndT (sndT (data F G m a c)))),j,stage F G m a c j]) (us := ![F,m,a,c,j,stage F G m a c j])
-    (fun i => by
-      fin_cases i
-      · exact fst_pair _ _
-      · exact rest.fstE
-      · exact last.fstE
-      · exact last.sndE
-      · exact .eqRefl _
-      · exact .eqRefl _)
-  exact e.eqTrans (fields.eqTrans (advance_program _ _ _ _ _ _))
+  have f := pairVectorField_eq (Γ := Γ) 4 ![F,G,m,a,c] (z := d) (.eqRefl _)
+  refine e.eqTrans (.eqTrans (congrApp (Γ := Γ) advanceF (fun i => by
+    fin_cases i; exact f 0; exact f 2; exact f 3; exact f 4; exact .eqRefl _; exact .eqRefl _)) (advance_program _ _ _ _ _ _))
 
 def pairedRows (H K m b : PTm n) : Fm PTm n := rowShape H m b ⋏ rowsEmbedded H K m b
 def profile (F G m a c j : PTm n) : Fm PTm n := pairedRows (stage F G m a c j) (targetStage F G m a c j) m (bound a c j)
@@ -206,14 +189,7 @@ theorem entry_body_at (F G m a c r j : PTm n) : Γ ⊢[PRAAx] Syn.subst ![r,j,da
       pairVectorField 4 (data F G m a c) i ≐ ![F,G,m,a,c] i :=
     pairVectorField_eq 4 ![F,G,m,a,c] (.eqRefl _) i
   exact (congrApp entryProgram (fun i => by
-    fin_cases i
-    · exact field 0
-    · exact field 1
-    · exact field 2
-    · exact field 3
-    · exact field 4
-    · exact .eqRefl _
-    · exact .eqRefl _)).eqTrans (entry_program_at F G m a c r j)
+    fin_cases i; exact field 0; exact field 1; exact field 2; exact field 3; exact field 4; exact .eqRefl _; exact .eqRefl _)).eqTrans (entry_program_at F G m a c r j)
 theorem matrix_length (F G m a c : PTm n) : Γ ⊢[PRAAx] length (matrix F G m a c) ≐ m := GaussianRationalFiberVandermonde.table_length _ _ _ _
 theorem matrix_cell (F G m a c r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     GaussianPolynomialDeterminantTerms.cell (matrix F G m a c) r j ≐ matrixEntry F G m a c r j :=

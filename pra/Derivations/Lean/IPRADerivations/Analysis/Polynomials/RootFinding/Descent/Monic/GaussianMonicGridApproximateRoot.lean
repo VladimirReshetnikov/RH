@@ -99,31 +99,41 @@ theorem witness_disk (C N A p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q) : �
     (input_degree _ _ _ _ _ h) (input_height _ _ _ _ _ h) (input_length _ _ _ _ _ h)
     (input_monic _ _ _ _ _ h) (input_coefficients _ _ _ _ _ h) residual
 
+theorem nearest_disk_bounds (C N A M p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q) (hm : Γ ⊢[PRAAx] le one M) :
+    (Γ ⊢[PRAAx] bounded (witness C N p q) (disk A) one) ∧
+      (Γ ⊢[PRAAx] bounded (nearest (radius A) M (witness C N p q)) (disk A) one) ∧
+        (Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded (witness C N p q) (nearest (radius A) M (witness C N p q)) one M) := by
+  have diskRoot := witness_disk C N A p q h
+  have diskRounded := GaussianRationalSquareGrid.nearest_bound (radius A) M (witness C N p q) hm diskRoot
+  exact ⟨bounded_radius_mono_one (le_of_eq_add (a := radius A) (b := disk A) (d := radius A+one) (by unfold disk; ipra_ring)) diskRoot,
+    bounded_radius_mono_one (le_add_right (two*radius A) one) diskRounded,
+    GaussianRationalSquareGrid.nearest_distance (radius A) M (witness C N p q) hm diskRoot⟩
+
+theorem rounded_residual_of_variation (C N A M p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q)
+    (h2q : Γ ⊢[PRAAx] le one (two*q))
+    (hvar : Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded (evaluate C (witness C N p q)) (evaluate C (nearest (radius A) M (witness C N p q))) p (two*q)) :
+    Γ ⊢[PRAAx] bounded (evaluate C (nearest (radius A) M (witness C N p q))) p q := by
+  have hq := input_denominator C N A p q h
+  have combined := GaussianRationalPowerDifference.bounded_sum_same _ _ p p (two*q) h2q
+    (witness_residual C N A p q h) (distance_symmetric _ _ p (two*q) h2q hvar)
+  have value := GaussianRationalLinearProduct.add_sub_right (Γ := Γ)
+    (evaluate C (witness C N p q)) (evaluate C (nearest (radius A) M (witness C N p q)))
+    (GaussianRationalHorner.horner_canonical _ _ _)
+  have evalBound : Γ ⊢[PRAAx] bounded (evaluate C (nearest (radius A) M (witness C N p q))) (p+p) (two*q) :=
+    bound_congr value (.eqRefl _) (.eqRefl _) combined
+  exact bounded_radius_mono _ _ _ _ _ h2q hq (le_congr (by ipra_ring) (by ipra_ring) (le_refl (two*p*q))) evalBound
+
 theorem rounded_residual (C N A p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q) : Γ ⊢[PRAAx]
     bounded (evaluate C (rounded C N A p q)) p q := by
   have hq := input_denominator C N A p q h
-  have hp := input_numerator C N A p q h
   have hm := mesh_positive N A q hq
   have h2q := GaussianRationalHorner.positive_product _ _ (le_succ_self one) hq
-  have diskRoot := witness_disk C N A p q h
-  have diskRounded := GaussianRationalSquareGrid.nearest_bound (radius A) (mesh N A q) (witness C N p q) hm diskRoot
-  have rootU : Γ ⊢[PRAAx] bounded (witness C N p q) (disk A) one :=
-    GaussianCoefficientNameBounds.bounded_radius_mono_one
-      (le_of_eq_add (a := radius A) (b := disk A) (d := radius A+one) (by unfold disk; ipra_ring)) diskRoot
-  have roundU : Γ ⊢[PRAAx] bounded (rounded C N A p q) (disk A) one :=
-    GaussianCoefficientNameBounds.bounded_radius_mono_one (le_add_right (two*radius A) one) diskRounded
-  have near := GaussianRationalSquareGrid.nearest_distance (radius A) (mesh N A q) (witness C N p q) hm diskRoot
+  have ⟨rootU, roundU, near⟩ := nearest_disk_bounds C N A (mesh N A q) p q h hm
   have variation := GaussianRationalHornerLipschitz.evaluation_bound C (witness C N p q) (rounded C N A p q)
     N (disk A) A one (mesh N A q) (input_length _ _ _ _ _ h) (input_coefficients _ _ _ _ _ h) rootU roundU hm near
   have small := distance_radius_mono _ _ _ _ _ _ hm h2q
-    (le_congr (by unfold slope; ipra_ring) (.eqRefl _) (mesh_budget N A p q hp)) variation
-  have reverse := distance_symmetric _ _ p (two*q) h2q small
-  have combined := GaussianRationalPowerDifference.bounded_sum_same _ _ p p (two*q) h2q (witness_residual C N A p q h) reverse
-  have value := GaussianRationalLinearProduct.add_sub_right (Γ := Γ) (evaluate C (witness C N p q)) (evaluate C (rounded C N A p q))
-    (GaussianRationalHorner.horner_canonical _ _ _)
-  have evalBound : Γ ⊢[PRAAx] bounded (evaluate C (rounded C N A p q)) (p+p) (two*q) :=
-    bound_congr value (.eqRefl _) (.eqRefl _) combined
-  exact bounded_radius_mono _ _ _ _ _ h2q hq (le_congr (by ipra_ring) (by ipra_ring) (le_refl (two*p*q))) evalBound
+    (le_congr (by unfold slope; ipra_ring) (.eqRefl _) (mesh_budget N A p q (input_numerator C N A p q h))) variation
+  exact rounded_residual_of_variation C N A (mesh N A q) p q h h2q small
 
 def check (C z p q : PTm n) : PTm n :=
   monus (RationalArgmin.left (qnormSq (evaluate C z)) (squaredTolerance p q))
@@ -165,15 +175,21 @@ theorem scan_zero (C R M p q i : PTm n) (h : Γ ⊢[PRAAx] bounded (evaluate C (
 
 /-- The actual original root and actual rounded stored entry derive a
 successful grid test before the bounded search is used. -/
+theorem constructive_witness_of_residual (C N A M p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q)
+    (hres : Γ ⊢[PRAAx] bounded (evaluate C (nearest (radius A) M (witness C N p q))) p q) : Γ ⊢[PRAAx]
+    lt (nearestIndex (radius A) M (witness C N p q)) (length (grid (radius A) M)) ⋏
+      bounded (evaluate C (entry (grid (radius A) M) (nearestIndex (radius A) M (witness C N p q)))) p q := by
+  have original := witness_disk C N A p q h
+  have lookup := GaussianRationalSquareGrid.nearest_lookup (radius A) M (witness C N p q) original
+  have value : Γ ⊢[PRAAx] evaluate C (entry (grid (radius A) M) (nearestIndex (radius A) M (witness C N p q))) ≐
+      evaluate C (nearest (radius A) M (witness C N p q)) := congrAp3 GaussianRationalHorner.hornerF (.eqRefl _) (.eqRefl _) lookup
+  exact .andI (GaussianRationalSquareGrid.nearest_index_bound _ _ _ original)
+    (bound_congr value.eqSymm (.eqRefl _) (.eqRefl _) hres)
+
 theorem constructive_witness (C N A p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q) : Γ ⊢[PRAAx]
     lt (witnessIndex C N A p q) (length (grid (radius A) (mesh N A q))) ⋏
-      bounded (evaluate C (entry (grid (radius A) (mesh N A q)) (witnessIndex C N A p q))) p q := by
-  have original := witness_disk C N A p q h
-  have lookup := GaussianRationalSquareGrid.nearest_lookup (radius A) (mesh N A q) (witness C N p q) original
-  have value : Γ ⊢[PRAAx] evaluate C (entry (grid (radius A) (mesh N A q)) (witnessIndex C N A p q)) ≐
-      evaluate C (rounded C N A p q) := congrAp3 GaussianRationalHorner.hornerF (.eqRefl _) (.eqRefl _) lookup
-  exact .andI (GaussianRationalSquareGrid.nearest_index_bound _ _ _ original)
-    (bound_congr value.eqSymm (.eqRefl _) (.eqRefl _) (rounded_residual C N A p q h))
+      bounded (evaluate C (entry (grid (radius A) (mesh N A q)) (witnessIndex C N A p q))) p q :=
+  constructive_witness_of_residual C N A (mesh N A q) p q h (rounded_residual C N A p q h)
 
 theorem search_found (C N A p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q) : Γ ⊢[PRAAx]
     lt (selected C (radius A) (mesh N A q) p q) (length (grid (radius A) (mesh N A q))) ⋏
@@ -196,15 +212,20 @@ theorem least_rejects (C R M p q i : PTm n) (hi : Γ ⊢[PRAAx] lt i (selected C
   refine .impI ?_
   exact .impE (Search.search_minimal (f := scanBody) hi.wk) (scan_zero _ _ _ _ _ _ Prf.hyp0)
 
-theorem root_disk (C N A p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q) : Γ ⊢[PRAAx]
-    bounded (root C N A p q) (radius A) one := by
+theorem root_disk_of_residual (C N A p q z : PTm n) (h : Γ ⊢[PRAAx] input C N A p q)
+    (hres : Γ ⊢[PRAAx] bounded (evaluate C z) p q) : Γ ⊢[PRAAx]
+    bounded z (radius A) one := by
   have hq := input_denominator C N A p q h
   have small : Γ ⊢[PRAAx] le (p*one) (one*q) :=
     le_congr (by ipra_ring) (by ipra_ring) (input_tolerance C N A p q h)
-  exact GaussianEuclideanResidualRadius.residual_radius C (root C N A p q) N A
+  exact GaussianEuclideanResidualRadius.residual_radius C z N A
     (input_degree _ _ _ _ _ h) (input_height _ _ _ _ _ h) (input_length _ _ _ _ _ h)
     (input_monic _ _ _ _ _ h) (input_coefficients _ _ _ _ _ h)
-    (bounded_radius_mono _ _ _ _ _ hq (le_refl one) small (root_residual C N A p q h))
+    (bounded_radius_mono _ _ _ _ _ hq (le_refl one) small hres)
+
+theorem root_disk (C N A p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q) : Γ ⊢[PRAAx]
+    bounded (root C N A p q) (radius A) one :=
+  root_disk_of_residual C N A p q (root C N A p q) h (root_residual C N A p q h)
 
 def lowerBounds (C N A : PTm n) : Fm PTm n := .all (lt (var 0) (Syn.shift N) ⟶
   bounded (entry (Syn.shift C) (succ (var 0))) (Syn.shift A) one)
@@ -266,35 +287,33 @@ theorem program_at (C N A p q : PTm n) : Γ ⊢[PRAAx] run C N A p q ≐ output 
 theorem returned_root (C N A p q : PTm n) : Γ ⊢[PRAAx] fstT (run C N A p q) ≐ root C N A p q :=
   (program_at C N A p q).fstE
 theorem returned_index (C N A p q : PTm n) : Γ ⊢[PRAAx] fstT (sndT (run C N A p q)) ≐ selected C (radius A) (mesh N A q) p q :=
-  (congrFst (congrSnd (program_at C N A p q))).eqTrans (snd_pair _ _).fstE
-theorem returned_grid (C N A p q : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (run C N A p q))) ≐ grid (radius A) (mesh N A q) := by
-  have t1 := (program_at (Γ := Γ) C N A p q).sndE
-  have t2 := t1.sndE
-  exact t2.fstE
-theorem returned_mesh (C N A p q : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (run C N A p q)))) ≐ mesh N A q := by
-  have t1 := (program_at (Γ := Γ) C N A p q).sndE
-  have t2 := t1.sndE
-  have t3 := t2.sndE
-  exact t3.fstE
-theorem returned_radius (C N A p q : PTm n) : Γ ⊢[PRAAx] sndT (sndT (sndT (sndT (run C N A p q)))) ≐ radius A := by
-  have t1 := (program_at (Γ := Γ) C N A p q).sndE
-  have t2 := t1.sndE
-  have t3 := t2.sndE
-  exact t3.sndE
+  (program_at C N A p q).sndE.fstE
+theorem returned_grid (C N A p q : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (run C N A p q))) ≐ grid (radius A) (mesh N A q) :=
+  (program_at C N A p q).sndE.sndE.fstE
+theorem returned_mesh (C N A p q : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (run C N A p q)))) ≐ mesh N A q :=
+  (program_at C N A p q).sndE.sndE.sndE.fstE
+theorem returned_radius (C N A p q : PTm n) : Γ ⊢[PRAAx] sndT (sndT (sndT (sndT (run C N A p q)))) ≐ radius A :=
+  (program_at C N A p q).sndE.sndE.sndE.sndE
 
 theorem source_result (C N A p q : PTm n) (h : Γ ⊢[PRAAx] sourceInput C N A p q) : Γ ⊢[PRAAx]
     GaussianRationalHorner.canonical (root C N A p q) ⋏
       (bounded (evaluate C (root C N A p q)) p q ⋏ bounded (root C N A p q) (radius A) one) :=
   .andI (root_canonical _ _ _ _ _ (input_of_source C N A p q h))
     (.andI (root_residual _ _ _ _ _ (input_of_source C N A p q h)) (root_disk _ _ _ _ _ (input_of_source C N A p q h)))
+theorem returned_result_of_source (C p q r rad rr rrad : PTm n)
+    (actual : Γ ⊢[PRAAx] GaussianRationalHorner.canonical r ⋏ (bounded (evaluate C r) p q ⋏ bounded r rad one))
+    (hrr : Γ ⊢[PRAAx] rr ≐ r) (hrad : Γ ⊢[PRAAx] rrad ≐ rad) : Γ ⊢[PRAAx]
+    GaussianRationalHorner.canonical rr ⋏ (bounded (evaluate C rr) p q ⋏ bounded rr rrad one) :=
+  .andI (GaussianRationalHorner.canonical_congr hrr (.andE₁ actual))
+    (.andI (bound_congr (congrAp3 GaussianRationalHorner.hornerF (.eqRefl _) (.eqRefl _) hrr).eqSymm
+      (.eqRefl _) (.eqRefl _) (.andE₁ (.andE₂ actual)))
+      (bound_congr hrr.eqSymm hrad.eqSymm (.eqRefl _) (.andE₂ (.andE₂ actual))))
 theorem returned_result (C N A p q : PTm n) (h : Γ ⊢[PRAAx] sourceInput C N A p q) : Γ ⊢[PRAAx]
     GaussianRationalHorner.canonical (fstT (run C N A p q)) ⋏
-      (bounded (evaluate C (fstT (run C N A p q))) p q ⋏ bounded (fstT (run C N A p q)) (sndT (sndT (sndT (sndT (run C N A p q))))) one) := by
-  have actual := source_result C N A p q h
-  exact .andI (GaussianRationalHorner.canonical_congr (returned_root C N A p q) (.andE₁ actual))
-    (.andI (bound_congr (congrAp3 GaussianRationalHorner.hornerF (.eqRefl _) (.eqRefl _) (returned_root C N A p q)).eqSymm
-      (.eqRefl _) (.eqRefl _) (.andE₁ (.andE₂ actual)))
-      (bound_congr (returned_root C N A p q).eqSymm (returned_radius C N A p q).eqSymm (.eqRefl _) (.andE₂ (.andE₂ actual))))
+      (bounded (evaluate C (fstT (run C N A p q))) p q ⋏ bounded (fstT (run C N A p q)) (sndT (sndT (sndT (sndT (run C N A p q))))) one) :=
+  returned_result_of_source C p q (root C N A p q) (radius A) (fstT (run C N A p q))
+    (sndT (sndT (sndT (sndT (run C N A p q))))) (source_result C N A p q h)
+    (returned_root C N A p q) (returned_radius C N A p q)
 theorem returned_lookup (C N A p q : PTm n) : Γ ⊢[PRAAx]
     entry (fstT (sndT (sndT (run C N A p q)))) (fstT (sndT (run C N A p q))) ≐ fstT (run C N A p q) :=
   (Foundations.SequenceComposition.entry_congr (returned_grid C N A p q) (returned_index C N A p q)).eqTrans
