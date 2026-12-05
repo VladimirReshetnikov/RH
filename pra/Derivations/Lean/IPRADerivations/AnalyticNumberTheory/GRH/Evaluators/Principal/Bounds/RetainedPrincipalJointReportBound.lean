@@ -18,6 +18,7 @@ open GaussianCoefficientNameBounds (unit_positive)
 open GaussianInverseBinomialRows (negative_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
 open GaussianRationalFiniteSum (sum_index_congr)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -33,6 +34,7 @@ open RetainedContourAppendPoint (appendPoint)
 open RetainedHorizontalMarkSearch (findMark)
 open RetainedInteriorCommonMesh (commonDenominator common_denominator_positive)
 open RetainedInteriorWeightedPole (subst_windowQueries)
+open RetainedCrossedRootReportScale (report_dyadic_guards)
 open RetainedPerronCommonClosureMesh (commonClosureRefinement common_refinement_for_root_mesh)
 open RetainedPerronCommonCutoffClocks
   (commonRefinementBudgetAtHeight commonTurnPrecision common_refinement_budget_at_height_positive)
@@ -45,7 +47,7 @@ open RetainedPrincipalMarkedResidue (residueReportDenominator)
 open RetainedPrincipalMixedPerronAverage (sampledAverage)
 open RetainedPrincipalReportCenterBound (principal_right_paid_from_center_at)
 open RetainedPrincipalReportEulerAverage
-  (reportAverageRadius reportEulerRadius reportPerronPrecision report_average_radius_paid
+  (reportAverageRadius reportEulerRadius reportPerronPrecision report_average_radius_paid report_euler_radius_paid
     normalized_principal_report_right_and_average)
 open RetainedRadiusMark (radiusMark)
 open RetainedRectangleRootSelection (heightNumerator meshDenominator)
@@ -217,5 +219,47 @@ theorem principal_report_average_against_center_with_paid_perron (v n₀ y q H D
     le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right (A*(raw.2*denom)) perron.andE₂)
   exact .andI perron.andE₁
     (distance_radius_mono _ _ _ _ _ _ base.andE₁ perron.andE₁ pay base.andE₂)
+
+/-- The original accepted principal grid bounds the actual smoothed
+prime-power sample about its pole center by a numerical report radius. -/
+theorem certified_principal_report_average_bound (v n₀ y q H D z : PTm n)
+    (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀)
+    (hny : Γ ⊢[PRAAx] le n₀ y) (hyn : Γ ⊢[PRAAx] le y (two*n₀))
+    (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀)
+    (hv : Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y)))
+    (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H)
+    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
+    (hcert : Γ ⊢[PRAAx] leftCertificateBit q n₀ y ≐ one) :
+    let h := reportHT y
+    let J := reportJT q y
+    let L := reportLT n₀
+    Γ ⊢[PRAAx] distanceBounded
+      (sampledAverage q (RetainedPrincipalFiniteEulerSchedule.sampleClock q J L) y h)
+      (RetainedPrincipalPoleCenter.center y h) (num 5638*(succ (isqrt y)*(L*L))) one := by
+  intro h J L
+  let F := principalReportRefinement v n₀ y q H D
+  let E := reportEulerRadius n₀ y q H F
+  let denom := num 6*E.2
+  let scale := succ (isqrt y)*(L*L)
+  let A := num 5635*scale
+  have hy := le_trans hn₀ hny
+  have hL := (report_dyadic_guards n₀ y hy hyn).andE₁
+  have hs : Γ ⊢[PRAAx] le one scale :=
+    positive_product _ _ (Common.one_le_succ _) (positive_product _ _ hL hL)
+  have raw :=
+    principal_report_average_against_center_with_paid_perron v n₀ y q H D z hn₀ hny hyn hq hqn hv hWin hH hcert
+  have paid : Γ ⊢[PRAAx] le E.1 (num 12*E.2) := report_euler_radius_paid n₀ y q H F hn₀ hy hq hWin hH
+  have h15 : Γ ⊢[PRAAx] le (num 15) (num 18) :=
+    le_of_eq_add (d := num 3) (by ipra_ring)
+  have total : Γ ⊢[PRAAx] le (E.1+num 3*E.2) (num 3*denom) :=
+    le_trans (add_le_add_right (num 3*E.2) paid)
+      (le_congr (by ipra_ring) (by dsimp only [denom]; ipra_ring) (mul_le_mul_right E.2 h15))
+  have room : Γ ⊢[PRAAx] le (num 3+A) (num 5638*scale) := by
+    dsimp only [A]
+    ipra_le 3*sl hs
+  have radius : Γ ⊢[PRAAx] le ((E.1+num 3*E.2+A*denom)*one) ((num 5638*scale)*denom) :=
+    le_trans (le_congr (Common.mul_one_right _).eqSymm (by ipra_ring) (add_le_add_right (A*denom) total))
+      (mul_le_mul_right denom room)
+  exact distance_radius_mono _ _ _ _ _ _ raw.andE₁ (le_refl one) radius raw.andE₂
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalJointReportBound

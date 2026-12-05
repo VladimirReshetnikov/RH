@@ -15,10 +15,11 @@ open ComplexQuarticDyadicTail (dyadic)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedGridResolutionTerm (precisionExponentT resolutionT)
 open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianExponentialReference (unit_monotone)
 open GaussianRationalHorner (positive_product)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open OneSidedReportScaleTerms (reportHT reportJT)
-open PrincipalRightLiteralPrefix (sourceWeightClock)
+open PrincipalRightLiteralPrefix (sourcePhaseClock sourceWeightClock phase_clock_le_source)
 open PrincipalRightUniformDerivative (derivativeCap outerNumerator innerNumerator)
 open PrincipalRightUniformSplitTransfer (splitTransferCost)
 open PrincipalRightUnitPrefix (cutoff cutoff_pays_report)
@@ -336,5 +337,74 @@ theorem report_split_transfer_paid (q y H L : PTm n)
   have combine := le_trans (mul_le_mul_right (splitTransferCost q J) weight)
     (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 6*h) paid))
   exact le_congr (by dsimp only [weightNumerator]; ipra_ring) (.eqRefl _) combine
+
+/-- Power-of-two bounds for the original observation, resolution, and
+clocks. The cutoff is the exact positive length used by the literal rows. -/
+theorem mixed_euler_error_scales (q J L : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :
+    let B := majorantBits q J
+    let s := observation q J
+    let X := succ (pred (dyadic (shell s)))
+    let Y := unit (shell s)
+    let D := num 16*resolutionT q L (J+num 8)
+    let U := unit (sourcePhaseClock q J L)
+    let P := unit (sampleClock q J L)
+    Γ ⊢[PRAAx] le (unit (num 120*B)) U ⋏ le U P ⋏ le (unit (num 120*B)) D ⋏
+      le (binaryLength X) (unit (two*B)) ⋏ le X (unit (num 26*B)) ⋏
+      le (succ X) (unit (num 27*B)) ⋏ le (unit (num 24*B)) X ⋏ le (unit (num 12*B)) Y := by
+  intro B s X Y D U P
+  let E := precisionExponentT q L (J+num 8)
+  let l := binaryLength (num 128*L)
+  let X' := dyadic (shell s)
+  have hB : Γ ⊢[PRAAx] le (num 18) B := (majorant_caps q J hq).andE₁
+  have hL' : Γ ⊢[PRAAx] le (num 1024) (num 128*L) :=
+    le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 128) hL)
+  have hbits : Γ ⊢[PRAAx] le (num 10) l :=
+    LeanProofs.IPRA.Geometry.HypercubeSplit.exp_le_of_pw_le
+      (le_trans (le_congr (pw_numeral 2 10).eqSymm (.eqRefl _) hL') (binary_length_correct _).andE₁)
+  have exponent : Γ ⊢[PRAAx] le (num 120*B) E := by
+    change Γ ⊢[PRAAx] le (num 120*B) (B*(num 13+num 11*l))
+    ipra_le 11*sl (mul_le_mul_left B hbits) + 3*sl (zero_le B)
+  have k : Γ ⊢[PRAAx] prescribedStage q J L ≐ E+num 4 := prescribed_stage_eq q J L
+  have phase : Γ ⊢[PRAAx] le (num 120*B) (sourcePhaseClock q J L) :=
+    le_trans (le_trans exponent (le_congr (.eqRefl _) k.eqSymm (le_add_right E (num 4))))
+      (le_trans (le_add_right _ _) (le_add_right _ _))
+  have d : Γ ⊢[PRAAx] le (unit (num 120*B)) D :=
+    le_trans (unit_monotone (le_trans exponent (le_succ_self E)))
+      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ (Common.one_le_succ (num 15))))
+  have u : Γ ⊢[PRAAx] le U P :=
+    unit_monotone (le_trans (phase_clock_le_source q J L (principalDifferenceDenominator q J) (unit_positive _)) (le_add_right _ _))
+  have xPos : Γ ⊢[PRAAx] le one X' := unit_positive (two*shell s)
+  have x : Γ ⊢[PRAAx] X ≐ unit (num 24*B+num 10) :=
+    (Common.pos_of_one_le xPos).eqSymm.eqTrans
+      (unit_congr (by dsimp only [s,observation,shell]; ipra_ring))
+  have bits : Γ ⊢[PRAAx] le (binaryLength X) (num 24*B+num 10) :=
+    exponent_le (le_congr x.eqSymm (.eqRefl _) (le_refl _))
+  have lit : Γ ⊢[PRAAx] le (num 24*B+num 10) (num 32*B) := by
+    ipra_le sl hB + 7*sl (zero_le B) + sl (zero_le (num 8))
+  have h5 : Γ ⊢[PRAAx] le (num 5) B :=
+    le_trans (le_of_eq_add (d := num 13) (by ipra_ring)) hB
+  have coeff : Γ ⊢[PRAAx] le (num 32) (unit B) :=
+    le_congr (pw_numeral 2 5) (.eqRefl _) (unit_monotone h5)
+  have small : Γ ⊢[PRAAx] le B (unit B) :=
+    le_trans (le_succ_self B) (RationalClosure.succ_le_two_pow B)
+  have b : Γ ⊢[PRAAx] le (num 32*B) (unit (two*B)) :=
+    le_congr (.eqRefl _) ((pw_add two B B).eqSymm.eqTrans (unit_congr (by ipra_ring)))
+      (Common.mul_le_mul coeff small)
+  have xUpper : Γ ⊢[PRAAx] le X (unit (num 26*B)) :=
+    le_congr x.eqSymm (.eqRefl _) (unit_monotone (by
+      ipra_le sl hB + sl (zero_le B) + sl (zero_le (num 8))))
+  have xLater : Γ ⊢[PRAAx] le (succ X) (unit (num 27*B)) := by
+    let z := num 26*B
+    have double : Γ ⊢[PRAAx] unit (succ z) ≐ unit z+unit z :=
+      (pw_succ two z).eqTrans (by unfold unit; ipra_ring)
+    have lift : Γ ⊢[PRAAx] le (succ X) (unit (succ z)) :=
+      le_congr (succ_eq_add_one X).eqSymm double.eqSymm (add_le_add₂ xUpper (unit_positive _))
+    exact le_trans lift (unit_monotone (by dsimp only [z]; ipra_le sl hB + sl (zero_le (num 17))))
+  have xLower : Γ ⊢[PRAAx] le (unit (num 24*B)) X :=
+    le_congr (.eqRefl _) x.eqSymm (unit_monotone (le_add_right _ _))
+  have yLower : Γ ⊢[PRAAx] le (unit (num 12*B)) Y := unit_monotone (le_add_right _ _)
+  exact .andI (unit_monotone phase) (.andI u (.andI d (.andI (le_trans bits (le_trans lit b))
+    (.andI xUpper (.andI xLater (.andI xLower yLower))))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalFiniteEulerSchedule

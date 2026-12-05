@@ -29,7 +29,8 @@ open GaussianReconstructionRoots (distance_triangle)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open OneSidedReportScaleTerms (reportHT reportJT reportLT)
 open PrincipalRightCorrectedFold (principalRightFold principal_right_fold_corrected_contour)
-open PrincipalRightRefinedBareEulerRow (refinedRowDenominator refinedRowNumerator refined_row_denominator_positive)
+open PrincipalRightRefinedBareEulerRow
+  (refinedRowDenominator refinedRowNumerator refined_row_denominator_positive report_refined_row_paid)
 open PrincipalRightRefinedBareEulerWindow (mixedRows mixedWindow returned_mixed_window_against_bare subst_mixedRows)
 open PrincipalRightUniformSplitTransfer (splitTransferCost)
 open PrincipalTaylorPrescribedAgreement (report_length_paid)
@@ -53,7 +54,7 @@ open RetainedPrimePowerEulerName (clock shell fixed_sampling_clock_paid)
 open RetainedPrincipalCircleCap (actual_principal_mark)
 open RetainedPrincipalFiniteEulerSchedule
   (observation sampleClock mixed_euler_schedule report_phase_observation_paid report_ramp_covered
-    report_window_weight_paid)
+    report_window_weight_paid report_split_transfer_paid)
 open RetainedPrincipalLeftBinMark (principalRoots)
 open RetainedPrincipalMixedPerronAverage
   (mixed_window_against_sampled_average sampled_average_canonical sampledAverage)
@@ -209,6 +210,27 @@ private def reportAverageGeometry (n₀ y q F : PTm n) : PTm n × PTm n :=
   let A := commonClosureRefinement J J S₀ U₀ F
   (A*S₀, A*U₀)
 
+private theorem report_refined_height_paid (n₀ y q H F : PTm n)
+    (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀) (hq : Γ ⊢[PRAAx] le one q)
+    (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H) :
+    let G := reportAverageGeometry n₀ y q F
+    Γ ⊢[PRAAx] le G.2 (G.1*H) := by
+  intro G
+  let h := reportHT y
+  let J := reportJT q y
+  let L := reportLT n₀
+  let R := principalRoots q J L
+  let N := reportLeftDivisions R J y h
+  let M := reportHeightDivisions R
+  let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
+  let S := meshDenominator N M
+  let U := heightNumerator J N M b
+  let A := commonClosureRefinement J J S U F
+  have hb := (actual_principal_mark q J L hq (report_length_paid n₀ hn₀)).andE₁
+  have band : Γ ⊢[PRAAx] le U (S*succ J) := (selected_height_interval J N M b hb).andE₂
+  exact le_congr (.eqRefl _) (mul_assoc A S H).eqSymm
+    (mul_le_mul_left A (le_trans band (mul_le_mul_left S hWin)))
+
 private def perronAverageRadius (v q y H S U : PTm n) : PTm n × PTm n :=
   let h := reportHT y
   let J := reportJT q y
@@ -249,6 +271,54 @@ def reportEulerRadius (n₀ y q H F : PTm n) : PTm n × PTm n :=
   let dRight := dSplit*dEuler
   (aRight, dRight)
 
+/-- The returned-root split and literal Euler row together contribute
+at most twelve to the unnormalized principal right comparison. -/
+theorem report_euler_radius_paid (n₀ y q H F : PTm n)
+    (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (hq : Γ ⊢[PRAAx] le one q)
+    (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H)
+    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8)) :
+    let E := reportEulerRadius n₀ y q H F
+    Γ ⊢[PRAAx] le E.1 (num 12*E.2) := by
+  intro E
+  let J := reportJT q y
+  let h := reportHT y
+  let L := reportLT n₀
+  let B := majorantBits q J
+  let G := reportAverageGeometry n₀ y q F
+  let S := G.1
+  let U := G.2
+  let T := principalDifferenceDenominator q J
+  let s := observation q J
+  let X := succ (pred (dyadic (shell s)))
+  let Y := unit (shell s)
+  let p := sampleClock q J L
+  let R := refinedRowNumerator q J L T X p Y
+  let D := refinedRowDenominator q J L T X p Y
+  let W := weightDenominator h S
+  let dEuler := W*D
+  let aEuler := (two*U)*(weightNumerator y h*R)
+  let dSplit := num 6*h*unit (succ (reportSplitStage q J L))
+  let aSplit := (two*H)*((num 3*phaseBudget y h)*splitTransferCost q J)
+  have hh := (report_smoothing_guards y hy).andE₁
+  have hU : Γ ⊢[PRAAx] le U (S*H) := report_refined_height_paid n₀ y q H F hn₀ hq hWin
+  have reportWeight : Γ ⊢[PRAAx] le ((two*H)*weightNumerator y h) (num 6*h*unit B) :=
+    report_window_weight_paid q y H hq hh hH
+  have weight : Γ ⊢[PRAAx] le ((two*U)*weightNumerator y h) (W*unit B) :=
+    le_trans (mul_le_mul_right (weightNumerator y h) (mul_le_mul_left two hU))
+      (le_congr (by ipra_ring) (by dsimp only [W,weightDenominator]; ipra_ring)
+        (mul_le_mul_left S reportWeight))
+  have literal : Γ ⊢[PRAAx] le (R*unit B) (num 11*D) :=
+    report_refined_row_paid q J L hq (report_length_paid n₀ hn₀)
+  have euler : Γ ⊢[PRAAx] le aEuler (num 11*dEuler) :=
+    le_trans (le_congr (by dsimp only [aEuler]; ipra_ring) (by ipra_ring) (mul_le_mul_right R weight))
+      (le_congr (.eqRefl _) (by dsimp only [dEuler]; ipra_ring) (mul_le_mul_left W literal))
+  have split : Γ ⊢[PRAAx] le aSplit dSplit := report_split_transfer_paid q y H L hq hh hH
+  have combine : Γ ⊢[PRAAx] le (aSplit*dEuler+aEuler*dSplit) (num 12*(dSplit*dEuler)) :=
+    le_congr (.eqRefl _) (by ipra_ring)
+      (add_le_add₂ (mul_le_mul_right dEuler split) (mul_le_mul_right dSplit euler))
+  exact combine
+
 /-- The error numerator and positive denominator of the normalized
 principal report comparison, on the supplied common closure grid. -/
 def reportAverageRadius (v n₀ y q H F : PTm n) : PTm n × PTm n :=
@@ -279,24 +349,12 @@ theorem report_average_radius_paid (v n₀ y q H F : PTm n)
     (Γ ⊢[PRAAx] le one (num 6*euler.2) ⋏
       le (raw.1*(num 6*euler.2)) ((euler.1+num 3*euler.2)*raw.2)) := by
   intro raw euler hRaw
-  let h := reportHT y
-  let J := reportJT q y
-  let L := reportLT n₀
-  let R := principalRoots q J L
-  let N := reportLeftDivisions R J y h
-  let M := reportHeightDivisions R
-  let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-  let S := meshDenominator N M
-  let U := heightNumerator J N M b
-  let A := commonClosureRefinement J J S U F
-  let avg := perronAverageRadius v q y H (A*S) (A*U)
-  have hb := (actual_principal_mark q J L hq (report_length_paid n₀ hn₀)).andE₁
-  have band : Γ ⊢[PRAAx] le U (S*succ J) := (selected_height_interval J N M b hb).andE₂
-  have selected : Γ ⊢[PRAAx] le (A*U) ((A*S)*H) :=
-    le_congr (.eqRefl _) (mul_assoc A S H).eqSymm
-      (mul_le_mul_left A (le_trans band (mul_le_mul_left S hWin)))
+  let G := reportAverageGeometry n₀ y q F
+  let avg := perronAverageRadius v q y H G.1 G.2
+  have selected : Γ ⊢[PRAAx] le G.2 (G.1*H) :=
+    report_refined_height_paid n₀ y q H F hn₀ hq hWin
   have pay : Γ ⊢[PRAAx] le avg.1 (num 3*avg.2) :=
-    report_perron_average_paid v q y H (A*S) (A*U) hy hq hv hH selected
+    report_perron_average_paid v q y H G.1 G.2 hy hq hv hH selected
   have full : Γ ⊢[PRAAx] le one ((num 6*euler.2)*avg.2) :=
     le_congr (.eqRefl _) (mul_assoc (num 6) euler.2 avg.2).eqSymm hRaw
   have right : Γ ⊢[PRAAx] le one (num 6*euler.2) := left_factor_positive _ _ full
