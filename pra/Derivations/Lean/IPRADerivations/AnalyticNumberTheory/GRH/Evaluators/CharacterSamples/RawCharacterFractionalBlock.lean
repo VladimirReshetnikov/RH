@@ -24,15 +24,14 @@ open ChangedLevelPrimePrefix (source_row prefixData subst_prefixData)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The actual rows M+1 through M+L, with L≤M, cost at most
-17/(16*2^r) once the dyadic starting scale reaches 2^(r*b). -/
-theorem block_bound (q ordinal c K p a b u v den M L r : PTm n)
+/-- A finite window of length at most C times its left endpoint. -/
+theorem scaled_block_bound (q ordinal c K p a b u v den M L r C : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
     (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) (hd : Γ ⊢[PRAAx] le one den)
-    (hM : Γ ⊢[PRAAx] le (unit (r*b)) M) (hL : Γ ⊢[PRAAx] le L M) :
+    (hM : Γ ⊢[PRAAx] le (unit (r*b)) M) (hL : Γ ⊢[PRAAx] le L (C*M)) :
     let x := prefixData q ordinal c K p a b u v den
-    Γ ⊢[PRAAx] bounded (sum (offB body) L (pairT M x)) (num 17) (num 16*unit r) := by
+    Γ ⊢[PRAAx] bounded (sum (offB body) L (pairT M x)) (num 17*C) (num 16*unit r) := by
   let x := prefixData q ordinal c K p a b u v den
   let B := num 16*(M*unit r)
   have hp16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
@@ -69,5 +68,18 @@ theorem block_bound (q ordinal c K p a b u v den M L r : PTm n)
   have total := sum_bound (offB body) L (pairT M x) (num 17) B hB rows
   exact bounded_radius_mono _ _ _ _ _ hB (positive_product _ _ hp16 (unit_positive _))
     (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (num 17*(num 16*unit r)) hL)) total
+
+/-- The actual rows M+1 through M+L, with L≤M, cost at most
+17/(16*2^r) once the dyadic starting scale reaches 2^(r*b). -/
+theorem block_bound (q ordinal c K p a b u v den M L r : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hc : Γ ⊢[PRAAx] le (num 552) c) (hp : Γ ⊢[PRAAx] le (num 7) p)
+    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) (hd : Γ ⊢[PRAAx] le one den)
+    (hM : Γ ⊢[PRAAx] le (unit (r*b)) M) (hL : Γ ⊢[PRAAx] le L M) :
+    let x := prefixData q ordinal c K p a b u v den
+    Γ ⊢[PRAAx] bounded (sum (offB body) L (pairT M x)) (num 17) (num 16*unit r) := by
+  have paid := scaled_block_bound q ordinal c K p a b u v den M L r one hq ho hc hp hb ha hd hM
+    (le_congr (.eqRefl L) (one_mul M).eqSymm hL)
+  exact bound_congr (.eqRefl _) (Common.mul_one_right (num 17)) (.eqRefl _) paid
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalBlock
