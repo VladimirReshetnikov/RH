@@ -45,22 +45,9 @@ theorem group_bounds (f s r m P D : PTm n) (h : Γ ⊢[PRAAx] curveInput f s r m
     (hd : Γ ⊢[PRAAx] distinct P) (hp : Γ ⊢[PRAAx] pointPowers f r P)
     (hf : Γ ⊢[PRAAx] family D (dimension s)) (hc : Γ ⊢[PRAAx] cover s P D) :
     Γ ⊢[PRAAx] bounds s P D m := by
-  refine RationalPhiCoverAssignment.bounds_intro s P D m (.allI (.impI ?_))
-  let f' := Syn.shift f
-  let s' := Syn.shift s
-  let r' := Syn.shift r
-  let m' := Syn.shift m
-  let P' := Syn.shift P
-  let D' := Syn.shift D
-  let Δ := Γ.map Fm.shift
-  have input' : Δ ⊢[PRAAx] curveInput f' s' r' m' := by
-    simpa [Δ,f',s',r',m',Syn.shift,Fm.shift] using h.shift
-  have dist' : Δ ⊢[PRAAx] distinct P' := by simpa [Δ,P',Syn.shift,Fm.shift] using hd.shift
-  have powers' : Δ ⊢[PRAAx] pointPowers f' r' P' := by simpa [Δ,f',r',P',Syn.shift,Fm.shift] using hp.shift
-  have family' : Δ ⊢[PRAAx] family D' (dimension s') := by simpa [Δ,D',s',Syn.shift,Fm.shift] using hf.shift
-  have cover' : Δ ⊢[PRAAx] cover s' P' D' := by simpa [Δ,s',P',D',Syn.shift,Fm.shift] using hc.shift
-  simpa [Δ,f',s',r',m',P',D',Syn.shift] using
-    group_bound f' s' r' m' P' D' (var 0) input'.wk dist'.wk powers'.wk family'.wk cover'.wk Prf.hyp0
+  refine RationalPhiCoverAssignment.bounds_intro s P D m ?_
+  ipra_enter [hg] with [h, hd, hp, hf, hc]
+  exact group_bound _ _ _ _ _ _ (var 0) h hd hp hf hc hg
 
 theorem supplied_cover_bound (f s r m P D M : PTm n) (h : Γ ⊢[PRAAx] curveInput f s r m)
     (hd : Γ ⊢[PRAAx] distinct P) (hp : Γ ⊢[PRAAx] pointPowers f r P)

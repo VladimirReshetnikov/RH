@@ -48,42 +48,32 @@ theorem digit_body_at (H C i : PTm n) : Γ ⊢[PRAAx] inst2 digitBody i (codecDa
   simpa [digitBody,codecData,inst2] using entry_congr (Γ := Γ) (snd_pair H C) (.eqRefl i)
 theorem places (H C k : PTm n) : Γ ⊢[PRAAx] Pl radixBody k (codecData H C) ≐ pw H k := by
   apply prod_const_of
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_codecData] using radix_body_at (Syn.shift H) (Syn.shift C) (var 0)
+  ipra_enter [_hi]
+  exact radix_body_at _ _ (var 0)
 theorem radix_power (T M : PTm n) : Γ ⊢[PRAAx] pw (radix T) M ≐ bound T M :=
   AnalyticNumberTheory.RSA.pw_mul two (length T) M
 
-theorem encode_bound (T D N : PTm n) : Γ ⊢[PRAAx] lt (encode T D N) (bound T (length D)) := by
-  have digits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (length D)) ⟶
+private theorem encode_digits_bound (T D N K : PTm n) (hK : Γ ⊢[PRAAx] K ≐ length D) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K) ⟶
       lt (inst2 digitBody (var 0) (Syn.shift (codecData (radix T) (RationalFiniteSpanCover.masks D N T))))
         (inst2 radixBody (var 0) (Syn.shift (codecData (radix T) (RationalFiniteSpanCover.masks D N T))))) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (length (Syn.shift D)) :: Γ.map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt (var 0) (length (Syn.shift D)) := Prf.hyp0
-    simpa [Δ,Syn.shift,radix] using
-      lt_congr (digit_body_at (radix (Syn.shift T)) (RationalFiniteSpanCover.masks (Syn.shift D) (Syn.shift N) (Syn.shift T)) (var 0)).eqSymm
-        (radix_body_at (radix (Syn.shift T)) (RationalFiniteSpanCover.masks (Syn.shift D) (Syn.shift N) (Syn.shift T)) (var 0)).eqSymm (RationalFiniteSpanCover.masks_bound (Syn.shift D) (Syn.shift N) (Syn.shift T) (var 0) hr)
-  exact lt_congr (.eqRefl _) ((places _ _ _).eqTrans (radix_power T (length D)))
-    (Foundations.MixedRadix.code_lt _ _ _ _ digits)
+  ipra_enter [hr] with [hK]
+  exact lt_congr (digit_body_at _ _ (var 0)).eqSymm (radix_body_at _ _ (var 0)).eqSymm
+    (RationalFiniteSpanCover.masks_bound _ _ _ (var 0) (lt_congr (.eqRefl _) hK hr))
+
+theorem encode_bound (T D N : PTm n) : Γ ⊢[PRAAx] lt (encode T D N) (bound T (length D)) :=
+  lt_congr (.eqRefl _) ((places _ _ _).eqTrans (radix_power T (length D)))
+    (Foundations.MixedRadix.code_lt _ _ _ _ (encode_digits_bound T D N (length D) (.eqRefl _)))
 
 theorem encode_digit (T D N g : PTm n) (hg : Γ ⊢[PRAAx] lt g (length D)) : Γ ⊢[PRAAx]
     digit T (encode T D N) g ≐ entry (RationalFiniteSpanCover.masks D N T) g := by
   let t := monus (length D) (succ g)
   let p := codecData (radix T) (RationalFiniteSpanCover.masks D N T)
   have span : Γ ⊢[PRAAx] succ g + t ≐ length D := (eq_add_of_le hg).eqSymm
-  have ss : Γ.map Fm.shift ⊢[PRAAx] Syn.shift (succ g+t) ≐ length (Syn.shift D) := by simpa [Fm.shift,Syn.shift] using span.shift
-  have digits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (succ g+t)) ⟶
-      lt (inst2 digitBody (var 0) (Syn.shift p)) (inst2 radixBody (var 0) (Syn.shift p))) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift (succ g+t)) :: Γ.map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt (var 0) (length (Syn.shift D)) := lt_congr (.eqRefl _) ss.wk Prf.hyp0
-    simpa [Δ,p,Syn.shift,radix] using
-      lt_congr (digit_body_at (radix (Syn.shift T)) (RationalFiniteSpanCover.masks (Syn.shift D) (Syn.shift N) (Syn.shift T)) (var 0)).eqSymm
-        (radix_body_at (radix (Syn.shift T)) (RationalFiniteSpanCover.masks (Syn.shift D) (Syn.shift N) (Syn.shift T)) (var 0)).eqSymm (RationalFiniteSpanCover.masks_bound (Syn.shift D) (Syn.shift N) (Syn.shift T) (var 0) hr)
   have codeEq : Γ ⊢[PRAAx] Cd radixBody digitBody (succ g+t) p ≐ encode T D N :=
     congrAp2 (sumF (dP radixBody digitBody)) span (.eqRefl _)
   exact (congrAp2 remF (congrAp2 quoF codeEq (places _ _ g)) (radix_body_at _ _ g)).eqSymm.eqTrans
-    ((Foundations.MixedRadix.decode digits).eqTrans (digit_body_at _ _ g))
+    ((Foundations.MixedRadix.decode (encode_digits_bound T D N (succ g + t) span)).eqTrans (digit_body_at _ _ g))
 
 private theorem digit_congr {T S w v g h : PTm n} (hT : Γ ⊢[PRAAx] T ≐ S)
     (hw : Γ ⊢[PRAAx] w ≐ v) (hg : Γ ⊢[PRAAx] g ≐ h) : Γ ⊢[PRAAx] digit T w g ≐ digit S v h := by
@@ -107,25 +97,17 @@ theorem reconstruction (T D N : PTm n) : Γ ⊢[PRAAx]
     candidate T (length D) (encode T D N) ≐ RationalFiniteSpanCover.normalized D N T := by
   apply Foundations.SequenceEquality.sequence_equal candidateBody RationalFiniteSpanCover.familyBody (length D)
     (pairT T (encode T D N)) (RationalFiniteSpanCover.data D N T)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (Syn.shift D)) :: Γ.map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt (var 0) (length (Syn.shift D)) := Prf.hyp0
-  have maskEq := (encode_digit (Γ := Δ) (Syn.shift T) (Syn.shift D) (Syn.shift N) (var 0) hr).eqTrans
-    (RationalFiniteSpanCover.masks_lookup _ _ _ _ hr)
-  have low := (candidate_body_at (Γ := Δ) (Syn.shift T) (encode (Syn.shift T) (Syn.shift D) (Syn.shift N)) (var 0)).eqTrans
-    (selected_congr (.eqRefl _) maskEq)
-  have high := RationalFiniteSpanCover.family_body_at (Γ := Δ) (Syn.shift D) (Syn.shift N) (Syn.shift T) (var 0)
-  simpa only [Δ,Syn.shift,subst_encode,subst_pairT,RationalFiniteSpanCover.subst_data,RationalFiniteSpanCover.subtuple,Foundations.SequenceComposition.subst_length] using low.eqTrans high.eqSymm
+  ipra_enter [hr]
+  exact ((candidate_body_at _ _ (var 0)).eqTrans
+    (selected_congr (.eqRefl _) ((encode_digit _ _ _ (var 0) hr).eqTrans
+      (RationalFiniteSpanCover.masks_lookup _ _ _ (var 0) hr)))).eqTrans
+    (RationalFiniteSpanCover.family_body_at _ _ _ (var 0)).eqSymm
 
 theorem reconstructed_certificate (T D N : PTm n) (hf : Γ ⊢[PRAAx] RationalFiniteSpanCover.family D N)
     (hc : Γ ⊢[PRAAx] RationalFiniteSpanCover.covered T D N) : Γ ⊢[PRAAx]
     RationalFiniteSpanCover.certificate T D N (candidate T (length D) (encode T D N)) := by
-  let φ := RationalFiniteSpanCover.certificate (Syn.shift T) (Syn.shift D) (Syn.shift N) (var 0)
-  have start : Γ ⊢[PRAAx] φ.subst (Syn.inst (RationalFiniteSpanCover.normalized D N T)) := by
-    simpa only [φ,RationalFiniteSpanCover.subst_certificate,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      RationalFiniteSpanCover.produced_certificate T D N hf hc
-  simpa only [φ,RationalFiniteSpanCover.subst_certificate,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    Prf.eqSubst1 φ (reconstruction T D N).eqSymm start
+  ipra_eqSubst (RationalFiniteSpanCover.certificate (Syn.shift T) (Syn.shift D) (Syn.shift N) (var 0))
+    using (reconstruction T D N).eqSymm, (RationalFiniteSpanCover.produced_certificate T D N hf hc)
 
 def candidateF : PR 3 := PTm.toPR (candidate (var 0) (var 1) (var 2))
 def encodeF : PR 3 := PTm.toPR (encode (var 0) (var 1) (var 2))

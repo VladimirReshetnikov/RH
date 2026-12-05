@@ -84,17 +84,10 @@ theorem test_default (v X : PTm n) : Γ ⊢[PRAAx] test (length X) v X ≐ one :
   RationalArithmetic.select_zero _ _ _ (AnalyticNumberTheory.Totatives.sg_le (le_refl _))
 
 theorem generic_cover (X P : PTm n) : Γ ⊢[PRAAx] Foundations.FiniteCoverAssignment.cover testBody P (succ (length X)) X := by
-  refine .allI (.impI ?_)
-  let X' := Syn.shift X
-  let P' := Syn.shift P
-  let Δ := lt (var 0) (length P') :: Γ.map Fm.shift
-  have cover : Δ ⊢[PRAAx] Foundations.FiniteCoverAssignment.hasCover testBody (succ (length X')) (entry P' (var 0)) X' := by
-    refine .exI (length X') ?_
-    have hit : Δ ⊢[PRAAx] lt (length X') (succ (length X')) ⋏ neg (test (length X') (entry P' (var 0)) X' ≐ zero) :=
-      .andI (le_refl _) (.impI (succ_ne_zero ((test_default (entry P' (var 0)) X').wk.eqSymm.eqTrans Prf.hyp0)))
-    simpa only [Foundations.FiniteCoverAssignment.hasCover,Fm.subst_and,subst_lt,subst_neg,Fm.subst_eq,subst_inst3,Syn.subst_inst_shift,
-      Syn.subst_var,Syn.inst_zero,test_body_at,subst_test,ConciseIPRA.PTm.subst_zero] using hit
-  simpa only [Δ,X',P',Syn.shift,Foundations.SequenceComposition.subst_length,ConciseIPRA.PTm.subst_succ] using cover
+  ipra_enter [_hi]
+  refine RationalPhiCoverAssignment.hasCover_intro testBody _ _ _ (length _) (le_refl _) ?_
+  rw [test_body_at]
+  exact .impI (succ_ne_zero ((test_default _ _).wk.eqSymm.eqTrans Prf.hyp0))
 
 theorem group_length (X P g : PTm n) : Γ ⊢[PRAAx] length (group X P g) ≐ size X P g := Foundations.FiniteCoverAssignment.group_length _ _ _ _ _
 theorem cardinal_partition (X P : PTm n) : Γ ⊢[PRAAx] total X P ≐ length P := Foundations.FiniteCoverAssignment.cardinal_partition _ _ _ _ (generic_cover X P)
@@ -130,72 +123,19 @@ theorem remainder_outside_at (X P i g : PTm n) (hi : Γ ⊢[PRAAx] lt i (length 
   exact succ_ne_zero (one.eqSymm.eqTrans earlier.wk)
 
 theorem remainder_outside (X P : PTm n) : Γ ⊢[PRAAx] outside X (remainder X P) := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let X' := Syn.shift (Syn.shift X)
-  let P' := Syn.shift (Syn.shift P)
-  let Δ := lt (var 0) (length X') ::
-    (lt (var 1) (length (remainder X' P'))) :: (Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 1) (length (remainder X' P')) := Prf.hyp1
-  have hg : Δ ⊢[PRAAx] lt (var 0) (length X') := Prf.hyp0
-  simpa [Δ,X',P',Syn.shift,Fm.shift] using remainder_outside_at X' P' (var 1) (var 0) hi hg
+  ipra_enter [hi, hg]
+  exact remainder_outside_at _ _ _ (var 0) hi hg
 
-private theorem group_distinct_at (X P g i j : PTm n) (h : Γ ⊢[PRAAx] distinct P)
-    (hi : Γ ⊢[PRAAx] lt i (length (group X P g))) (hj : Γ ⊢[PRAAx] lt j (length (group X P g)))
-    (hij : Γ ⊢[PRAAx] lt i j) : Γ ⊢[PRAAx] neg (pointEqual (entry (group X P g) j) (entry (group X P g) i)) := by
-  let I := Foundations.FiniteCoverAssignment.indices testBody P (succ (length X)) X g
-  have bi := lt_congr (.eqRefl i) (group_length X P g) hi
-  have bj := lt_congr (.eqRefl j) (group_length X P g) hj
-  have original : Γ ⊢[PRAAx] neg (pointEqual (entry P (entry I j)) (entry P (entry I i))) :=
-    distinct_at P (entry I i) (entry I j) h (group_index_bound X P g i hi) (group_index_bound X P g j hj)
-      (Foundations.FiniteCoverAssignment.indices_increasing testBody P (succ (length X)) X g i j hij bj)
-  exact .impI (.impE original.wk
-    (point_equal_congr (group_lookup X P g j hj).wk (group_lookup X P g i hi).wk Prf.hyp0))
+theorem group_distinct (X P g : PTm n) (h : Γ ⊢[PRAAx] distinct P) : Γ ⊢[PRAAx] distinct (group X P g) :=
+  RationalPhiCoverAssignment.generic_group_distinct testBody P (succ (length X)) X g h
 
-theorem group_distinct (X P g : PTm n) (h : Γ ⊢[PRAAx] distinct P) : Γ ⊢[PRAAx] distinct (group X P g) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift P) := by simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let G := group (Syn.shift X) (Syn.shift P) (Syn.shift g)
-  let Δ := lt (var 0) (length G) :: Γ.map Fm.shift
-  have hg : Δ ⊢[PRAAx] lt (var 0) (length G) := Prf.hyp0
-  have inner : Δ ⊢[PRAAx] distinctFrom G (var 0) := by
-    refine .allI (.impI (.impI ?_))
-    let i := Syn.shift (var 0 : PTm (n+1))
-    let G' := group (Syn.shift (Syn.shift X)) (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift g))
-    have hi : Δ.map Fm.shift ⊢[PRAAx] lt i (length G') := by
-      simpa only [i,G,G',Fm.shift,subst_lt,Foundations.SequenceComposition.subst_length,subst_group,Syn.shift] using hg.shift
-    have hd : Δ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift (Syn.shift P)) := by
-      simpa only [Fm.shift,RationalCurvePointsGaussianEmbedding.subst_distinct,Syn.shift] using
-        (hs.wk : Δ ⊢[PRAAx] distinct (Syn.shift P)).shift
-    simpa only [i,G,G',pointEqual,abscissa,ordinate,Syn.shift,subst_group,GaussianRationalFiberGrouping.subst_abscissa,
-      GaussianRationalFiberGrouping.subst_ordinate,subst_fstT,subst_sndT,Foundations.MasterCertificate.subst_entry] using
-      group_distinct_at (Syn.shift (Syn.shift X)) (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift g)) i (var 0)
-        hd.wk.wk hi.wk.wk Prf.hyp1 Prf.hyp0
-  simpa only [Δ,G,Syn.shift,subst_group,Foundations.SequenceComposition.subst_length] using inner
-
-private theorem group_power_at (f r X P g i : PTm n) (h : Γ ⊢[PRAAx] pointPowers f r P)
-    (hi : Γ ⊢[PRAAx] lt i (length (group X P g))) : Γ ⊢[PRAAx]
-    rationalEq (RationalScalarPowerGaussianEmbedding.power (ordinate (group X P g) i) r)
-      (RationalPolynomialGaussianEmbedding.evaluate f (abscissa (group X P g) i)) := by
-  have eq := group_lookup X P g i hi
-  have old := point_power_at f r P _ h (group_index_bound X P g i hi)
-  exact rationalEq_congr (congrAp2 RationalScalarPowerGaussianEmbedding.powerF (.eqRefl r) (congrSnd eq)).eqSymm
-    (congrAp3 RationalPolynomialGaussianEmbedding.hornerF (.eqRefl (length f)) (.eqRefl f) (congrFst eq)).eqSymm old
-
-theorem group_powers (f r X P g : PTm n) (h : Γ ⊢[PRAAx] pointPowers f r P) : Γ ⊢[PRAAx] pointPowers f r (group X P g) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointPowers (Syn.shift f) (Syn.shift r) (Syn.shift P) := by simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_group,RationalScalarPowerGaussianEmbedding.subst_power,RationalPolynomialGaussianEmbedding.subst_evaluate,
-    GaussianRationalFiberGrouping.subst_abscissa,GaussianRationalFiberGrouping.subst_ordinate] using
-    group_power_at (Syn.shift f) (Syn.shift r) (Syn.shift X) (Syn.shift P) (Syn.shift g) (var 0) hs.wk Prf.hyp0
+theorem group_powers (f r X P g : PTm n) (h : Γ ⊢[PRAAx] pointPowers f r P) : Γ ⊢[PRAAx] pointPowers f r (group X P g) :=
+  RationalPhiCoverAssignment.generic_group_powers testBody f r P (succ (length X)) X g h
 
 theorem group_extra (A : BFm 2) (X P g x : PTm n) (h : Γ ⊢[PRAAx] extra A P x) : Γ ⊢[PRAAx] extra A (group X P g) x := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] extra A (Syn.shift P) (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (group (Syn.shift X) (Syn.shift P) (Syn.shift g))) :: Γ.map Fm.shift
-  simpa only [Syn.shift,subst_group,group,Foundations.FiniteCoverAssignment.subst_group,
-    Foundations.SequenceComposition.subst_length,ConciseIPRA.PTm.subst_succ] using Foundations.FiniteCoverAssignment.group_property_at (formula A) testBody
-    (Syn.shift P) (succ (length (Syn.shift X))) (Syn.shift X) (Syn.shift g) (var 0) (Syn.shift x)
-    (hs.wk : Δ ⊢[PRAAx] _) (lt_congr (.eqRefl _) (group_length _ _ _) Prf.hyp0)
+  ipra_enter [hi] with [h]
+  exact Foundations.FiniteCoverAssignment.group_property_at (formula A) testBody _ _ _ _ (var 0) _ h
+    (lt_congr (.eqRefl _) (group_length _ _ _) hi)
 
 theorem remainder_distinct (X P : PTm n) (h : Γ ⊢[PRAAx] distinct P) : Γ ⊢[PRAAx] distinct (remainder X P) := group_distinct _ _ _ h
 theorem remainder_powers (f r X P : PTm n) (h : Γ ⊢[PRAAx] pointPowers f r P) : Γ ⊢[PRAAx] pointPowers f r (remainder X P) := group_powers _ _ _ _ _ h
@@ -209,7 +149,7 @@ theorem exception_group_bound (X P g : PTm n) (hd : Γ ⊢[PRAAx] distinct P) (h
   have h0 : Δ ⊢[PRAAx] lt zero (length (group X P g)) := le_trans (zero_lt_succ zero) (le_trans (le_succ_self one) h1)
   have e1 : Δ ⊢[PRAAx] pointEqual (entry (group X P g) one) (entry X g) := exception_equal _ _ _ _ hg.wk h1
   have e0 : Δ ⊢[PRAAx] pointEqual (entry (group X P g) zero) (entry X g) := exception_equal _ _ _ _ hg.wk h0
-  exact .botE _ (.impE (group_distinct_at X P g zero one hd.wk h0 h1 (zero_lt_succ zero))
+  exact .botE _ (.impE (distinct_at (group X P g) zero one (group_distinct X P g hd.wk) h0 h1 (zero_lt_succ zero))
     (point_equal_trans _ _ _ e1 (point_equal_symm _ _ e0)))
 
 /-- The actual sum over the exception labels. -/
@@ -217,20 +157,10 @@ def exceptionalTotal (X P : PTm n) : PTm n := ap2 (sumF (Foundations.FiniteCover
   (length X) (Foundations.FiniteCoverAssignment.data P (succ (length X)) X)
 
 theorem exceptional_total_bound (X P : PTm n) (hd : Γ ⊢[PRAAx] distinct P) : Γ ⊢[PRAAx] le (exceptionalTotal X P) (length X) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift P) := by simpa [Fm.shift,Syn.shift] using hd.shift
-  have pointwise : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (length X)) ⟶
-      le (inst2 (Foundations.FiniteCoverAssignment.sizeBody testBody) (var 0)
-        (Syn.shift (Foundations.FiniteCoverAssignment.data P (succ (length X)) X))) (inst2 (one : PTm 2) (var 0) (Syn.shift (zero : PTm n)))) := by
-    refine .allI (.impI ?_)
-    let X' := Syn.shift X
-    let P' := Syn.shift P
-    let Δ := lt (var 0) (length X') :: Γ.map Fm.shift
-    have hg : Δ ⊢[PRAAx] lt (var 0) (length X') := Prf.hyp0
-    have bound := exception_group_bound X' P' (var 0) hs.wk hg
-    have decode := Foundations.FiniteCoverAssignment.size_at (Γ := Δ) testBody P' (succ (length X')) X' (var 0)
-    simpa [Δ,X',P',Syn.shift,inst2,one] using le_congr decode.eqSymm (.eqRefl _) (le_congr (group_length _ _ _) (.eqRefl _) bound)
-  exact le_congr (.eqRefl _) (Foundations.FiniteFiberGrouping.sum_units (length X) zero)
-    (sum_le_params _ _ _ _ _ pointwise)
+  refine le_congr (.eqRefl _) (Foundations.FiniteFiberGrouping.sum_units (length X) zero) (sum_le_params _ _ _ _ _ ?_)
+  ipra_enter [hg] with [hd] using [inst2, one]
+  exact le_congr (Foundations.FiniteCoverAssignment.size_at testBody _ _ _ (var 0)).eqSymm (.eqRefl _)
+    (le_congr (group_length _ _ (var 0)) (.eqRefl _) (exception_group_bound _ _ (var 0) hd hg))
 
 theorem total_split (X P : PTm n) : Γ ⊢[PRAAx] total X P ≐ exceptionalTotal X P + length (remainder X P) := by
   let b := Foundations.FiniteCoverAssignment.sizeBody testBody
@@ -253,9 +183,7 @@ ipra_subst outsideCover [Syn.subst_shift, Syn.shift_subst]
 theorem outside_cover_at (A : BFm 2) (f s r X M x Q : PTm n) (h : Γ ⊢[PRAAx] outsideCover A f s r X M x)
     (hd : Γ ⊢[PRAAx] distinct Q) (hp : Γ ⊢[PRAAx] pointPowers f r Q) (he : Γ ⊢[PRAAx] extra A Q x)
     (ho : Γ ⊢[PRAAx] outside X Q) : Γ ⊢[PRAAx] sourceCoverBit s Q M ≐ one := by
-  have rule : Γ ⊢[PRAAx] distinct Q ⟶ pointPowers f r Q ⟶ extra A Q x ⟶ outside X Q ⟶ sourceCoverBit s Q M ≐ one := by
-    simpa [outsideCover] using h.allE Q
-  exact .impE (.impE (.impE (.impE rule hd) hp) he) ho
+  ipra_elim h at Q with [hd, hp, he, ho] using [outsideCover]
 
 /-- A concrete cover assertion on the produced remainder suffices. -/
 theorem exceptional_cover_bit_bound (f s r m X P E M : PTm n) (h : Γ ⊢[PRAAx] curveInput f s r m)

@@ -31,63 +31,13 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem group_power_at (t : PTm 3) (f r P K p g i : PTm n) (h : Γ ⊢[PRAAx] pointPowers f r P)
-    (hi : Γ ⊢[PRAAx] lt i (length (group t P K p g))) : Γ ⊢[PRAAx]
-    rationalEq (RationalScalarPowerGaussianEmbedding.power (ordinate (group t P K p g) i) r)
-      (RationalPolynomialGaussianEmbedding.evaluate f (abscissa (group t P K p g) i)) := by
-  have atSize := lt_congr (.eqRefl i) (group_length t P K p g) hi
-  have kept := group_lookup t P K p g i atSize
-  have original := point_power_at f r P _ h (index_bound t P K p g i atSize)
-  have y := congrAp2 RationalScalarPowerGaussianEmbedding.powerF (.eqRefl r) (congrSnd kept)
-  have x := congrAp3 RationalPolynomialGaussianEmbedding.hornerF (.eqRefl (length f)) (.eqRefl f) (congrFst kept)
-  exact rationalEq_congr y.eqSymm x.eqSymm original
-
 theorem group_powers (t : PTm 3) (f r P K p g : PTm n) (h : Γ ⊢[PRAAx] pointPowers f r P) :
-    Γ ⊢[PRAAx] pointPowers f r (group t P K p g) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointPowers (Syn.shift f) (Syn.shift r) (Syn.shift P) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  simpa [Syn.shift] using group_power_at t (Syn.shift f) (Syn.shift r) (Syn.shift P)
-    (Syn.shift K) (Syn.shift p) (Syn.shift g) (var 0) hs.wk Prf.hyp0
-
-private theorem group_distinct_at (t : PTm 3) (P K p g i j : PTm n) (h : Γ ⊢[PRAAx] distinct P)
-    (hi : Γ ⊢[PRAAx] lt i (length (group t P K p g))) (hj : Γ ⊢[PRAAx] lt j (length (group t P K p g)))
-    (hij : Γ ⊢[PRAAx] lt i j) : Γ ⊢[PRAAx]
-    neg (rationalEq (abscissa (group t P K p g) j) (abscissa (group t P K p g) i) ⋏
-      rationalEq (ordinate (group t P K p g) j) (ordinate (group t P K p g) i)) := by
-  let I := indices t P K p g
-  have size := group_length (Γ := Γ) t P K p g
-  have bi := lt_congr (.eqRefl i) size hi
-  have bj := lt_congr (.eqRefl j) size hj
-  have ei := group_lookup t P K p g i bi
-  have ej := group_lookup t P K p g j bj
-  have original := distinct_at P (entry I i) (entry I j) h
-    (index_bound t P K p g i bi) (index_bound t P K p g j bj)
-    (indices_increasing t P K p g i j hij bj)
-  exact .impI (.impE original.wk (.andI
-    (rationalEq_congr (congrFst ej.wk) (congrFst ei.wk) (.andE₁ Prf.hyp0))
-    (rationalEq_congr (congrSnd ej.wk) (congrSnd ei.wk) (.andE₂ Prf.hyp0))))
+    Γ ⊢[PRAAx] pointPowers f r (group t P K p g) :=
+  RationalPhiCoverAssignment.generic_group_powers t f r P K p g h
 
 theorem group_distinct (t : PTm 3) (P K p g : PTm n) (h : Γ ⊢[PRAAx] distinct P) :
-    Γ ⊢[PRAAx] distinct (group t P K p g) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift P) := by simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let G := group t (Syn.shift P) (Syn.shift K) (Syn.shift p) (Syn.shift g)
-  let Δ := lt (var 0) (length G) :: Γ.map Fm.shift
-  have hg : Δ ⊢[PRAAx] lt (var 0) (length G) := Prf.hyp0
-  have inner : Δ ⊢[PRAAx] distinctFrom G (var 0) := by
-    refine .allI (.impI (.impI ?_))
-    let i := Syn.shift (var 0 : PTm (n+1))
-    let G' := group t (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift K)) (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift g))
-    have hgs : Δ.map Fm.shift ⊢[PRAAx] lt i (length G') := by
-      simpa [i,G,G',Fm.shift,Syn.shift] using hg.shift
-    have hDs : Δ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift (Syn.shift P)) := by
-      simpa only [Fm.shift,RationalCurvePointsGaussianEmbedding.subst_distinct,Syn.shift] using
-        (hs.wk : Δ ⊢[PRAAx] distinct (Syn.shift P)).shift
-    simpa [i,G,G',Syn.shift] using group_distinct_at t (Syn.shift (Syn.shift P))
-      (Syn.shift (Syn.shift K)) (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift g))
-        i (var 0) hDs.wk.wk hgs.wk.wk Prf.hyp1 Prf.hyp0
-  simpa [Δ,G,Syn.shift] using inner
+    Γ ⊢[PRAAx] distinct (group t P K p g) :=
+  RationalPhiCoverAssignment.generic_group_distinct t P K p g h
 
 def satisfies (t : PTm 3) (Q g p : PTm n) : Fm PTm n :=
   .all (lt (var 0) (length (Syn.shift Q)) ⟶
@@ -97,15 +47,8 @@ ipra_subst satisfies [Syn.subst_shift, Syn.shift_subst]
 
 theorem group_satisfies (t : PTm 3) (P K p g : PTm n) (h : Γ ⊢[PRAAx] cover t P K p) :
     Γ ⊢[PRAAx] satisfies t (group t P K p g) g p := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] cover t (Syn.shift P) (Syn.shift K) (Syn.shift p) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let G := group t (Syn.shift P) (Syn.shift K) (Syn.shift p) (Syn.shift g)
-  let Δ := lt (var 0) (length G) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (length G) := Prf.hyp0
-  have ht := group_test t (Syn.shift P) (Syn.shift K) (Syn.shift p) (Syn.shift g) (var 0) hs.wk
-    (lt_congr (.eqRefl _) (group_length _ _ _ _ _) hi)
-  simpa [Δ,G,Syn.shift] using ht
+  ipra_enter [hi] with [h]
+  exact group_test t _ _ _ _ (var 0) h (lt_congr (.eqRefl _) (group_length _ _ _ _ _) hi)
 
 def budgetCovers (t : PTm 3) (s P K p B : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift K) ⟶ sourceCoverBit (Syn.shift s)
@@ -116,26 +59,14 @@ ipra_subst budgetCovers [Syn.subst_shift, Syn.shift_subst, one]
 theorem budget_cover_at (t : PTm 3) (s P K p B g : PTm n) (h : Γ ⊢[PRAAx] budgetCovers t s P K p B)
     (hg : Γ ⊢[PRAAx] lt g K) :
     Γ ⊢[PRAAx] sourceCoverBit s (group t P K p g) (entry B g) ≐ one := by
-  have rule : Γ ⊢[PRAAx] lt g K ⟶ sourceCoverBit s (group t P K p g) (entry B g) ≐ one := by
-    simpa [budgetCovers,one] using h.allE g
-  exact .impE rule hg
+  ipra_elim h at g with [hg] using [budgetCovers, one]
 
 theorem group_bounds (t : PTm 3) (f s r m P K p B : PTm n)
     (hf : Γ ⊢[PRAAx] curveInput f s r m) (hd : Γ ⊢[PRAAx] distinct P) (hp : Γ ⊢[PRAAx] pointPowers f r P)
     (hb : Γ ⊢[PRAAx] budgetCovers t s P K p B) : Γ ⊢[PRAAx] groupBudgets t P K p B m := by
-  have input : Γ.map Fm.shift ⊢[PRAAx] curveInput (Syn.shift f) (Syn.shift s) (Syn.shift r) (Syn.shift m) := by
-    simpa [Fm.shift,Syn.shift] using hf.shift
-  have dist : Γ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift P) := by simpa [Fm.shift,Syn.shift] using hd.shift
-  have powers : Γ.map Fm.shift ⊢[PRAAx] pointPowers (Syn.shift f) (Syn.shift r) (Syn.shift P) := by
-    simpa [Fm.shift,Syn.shift] using hp.shift
-  have budgets : Γ.map Fm.shift ⊢[PRAAx] budgetCovers t (Syn.shift s) (Syn.shift P)
-      (Syn.shift K) (Syn.shift p) (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using hb.shift
-  refine .allI (.impI ?_)
-  exact RationalPhiCoverBound.cover_bit_bound (Syn.shift f) (Syn.shift s) (Syn.shift r) (Syn.shift m)
-    (group t (Syn.shift P) (Syn.shift K) (Syn.shift p) (var 0)) (entry (Syn.shift B) (var 0)) input.wk
-    (group_distinct _ _ _ _ _ dist.wk) (group_powers _ _ _ _ _ _ _ powers.wk)
-    (budget_cover_at _ _ _ _ _ _ _ budgets.wk Prf.hyp0)
+  ipra_enter [hg] with [hf, hd, hp, hb]
+  exact RationalPhiCoverBound.cover_bit_bound _ _ _ _ _ _ hf
+    (group_distinct _ _ _ _ _ hd) (group_powers _ _ _ _ _ _ _ hp) (budget_cover_at _ _ _ _ _ _ (var 0) hb hg)
 
 theorem assigned_bound (t : PTm 3) (f s r m P K p B : PTm n)
     (hf : Γ ⊢[PRAAx] curveInput f s r m) (hd : Γ ⊢[PRAAx] distinct P) (hp : Γ ⊢[PRAAx] pointPowers f r P)
@@ -159,12 +90,9 @@ def allPoints (φ : Fm PTm 2) (P x : PTm n) : Fm PTm n :=
 
 theorem group_all_points (φ : Fm PTm 2) (t : PTm 3) (P K p g x : PTm n) (h : Γ ⊢[PRAAx] allPoints φ P x) :
     Γ ⊢[PRAAx] allPoints φ (group t P K p g) x := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] allPoints φ (Syn.shift P) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,Foundations.FiniteCoverAssignment.subst_group] using
-    Foundations.FiniteCoverAssignment.group_property_at φ t (Syn.shift P) (Syn.shift K) (Syn.shift p)
-      (Syn.shift g) (var 0) (Syn.shift x) hs.wk (lt_congr (.eqRefl _) (group_length _ _ _ _ _) Prf.hyp0)
+  ipra_enter [hi] with [h]
+  exact Foundations.FiniteCoverAssignment.group_property_at φ t _ _ _ _ (var 0) _ h
+    (lt_congr (.eqRefl _) (group_length _ _ _ _ _) hi)
 
 /-- The cover assertion for one condition concerns each original tuple in it. -/
 def groupCoverRule (φ : Fm PTm 2) (t : PTm 3) (f s r M g p x : PTm n) : Fm PTm n :=
@@ -186,31 +114,18 @@ theorem condition_cover_at (φ : Fm PTm 2) (t : PTm 3) (f s r K p B g Q x : PTm 
     (hg : Γ ⊢[PRAAx] lt g K) (hd : Γ ⊢[PRAAx] distinct Q) (hp : Γ ⊢[PRAAx] pointPowers f r Q)
     (ht : Γ ⊢[PRAAx] satisfies t Q g p) (hx : Γ ⊢[PRAAx] allPoints φ Q x) :
     Γ ⊢[PRAAx] sourceCoverBit s Q (entry B g) ≐ one := by
-  have atCondition : Γ ⊢[PRAAx] lt g K ⟶ groupCoverRule φ t f s r (entry B g) g p x := by
-    simpa [conditionCovers] using h.allE g
-  have atTuple : Γ ⊢[PRAAx] distinct Q ⟶ pointPowers f r Q ⟶ satisfies t Q g p ⟶ allPoints φ Q x ⟶
-      sourceCoverBit s Q (entry B g) ≐ one := by
-    simpa [groupCoverRule,one] using (Prf.impE atCondition hg).allE Q
-  exact .impE (.impE (.impE (.impE atTuple hd) hp) ht) hx
+  have atCondition : Γ ⊢[PRAAx] groupCoverRule φ t f s r (entry B g) g p x := by
+    ipra_elim h at g with [hg] using [conditionCovers]
+  ipra_elim atCondition at Q with [hd, hp, ht, hx] using [groupCoverRule, one]
 
 theorem budget_covers_of_conditions (φ : Fm PTm 2) (t : PTm 3) (f s r P K p B x : PTm n) (hd : Γ ⊢[PRAAx] distinct P)
     (hp : Γ ⊢[PRAAx] pointPowers f r P) (ht : Γ ⊢[PRAAx] cover t P K p)
     (hx : Γ ⊢[PRAAx] allPoints φ P x) (hc : Γ ⊢[PRAAx] conditionCovers φ t f s r K p B x) :
     Γ ⊢[PRAAx] budgetCovers t s P K p B := by
-  have ds : Γ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift P) := by simpa [Fm.shift,Syn.shift] using hd.shift
-  have ps : Γ.map Fm.shift ⊢[PRAAx] pointPowers (Syn.shift f) (Syn.shift r) (Syn.shift P) := by
-    simpa [Fm.shift,Syn.shift] using hp.shift
-  have ts : Γ.map Fm.shift ⊢[PRAAx] cover t (Syn.shift P) (Syn.shift K) (Syn.shift p) := by
-    simpa [Fm.shift,Syn.shift] using ht.shift
-  have xs : Γ.map Fm.shift ⊢[PRAAx] allPoints φ (Syn.shift P) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using hx.shift
-  have cs : Γ.map Fm.shift ⊢[PRAAx] conditionCovers φ t (Syn.shift f) (Syn.shift s) (Syn.shift r)
-      (Syn.shift K) (Syn.shift p) (Syn.shift B) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using hc.shift
-  refine .allI (.impI ?_)
-  exact condition_cover_at φ t _ _ _ _ _ _ (var 0) _ _ cs.wk Prf.hyp0
-    (group_distinct _ _ _ _ _ ds.wk) (group_powers _ _ _ _ _ _ _ ps.wk) (group_satisfies _ _ _ _ _ ts.wk)
-    (group_all_points _ _ _ _ _ _ _ xs.wk)
+  ipra_enter [hg] with [hd, hp, ht, hx, hc]
+  exact condition_cover_at φ t _ _ _ _ _ _ (var 0) _ _ hc hg
+    (group_distinct _ _ _ _ _ hd) (group_powers _ _ _ _ _ _ _ hp) (group_satisfies _ _ _ _ _ ht)
+    (group_all_points _ _ _ _ _ _ _ hx)
 
 theorem condition_cover_bound (φ : Fm PTm 2) (t : PTm 3) (f s r m P K p B x : PTm n)
     (hf : Γ ⊢[PRAAx] curveInput f s r m) (hd : Γ ⊢[PRAAx] distinct P) (hp : Γ ⊢[PRAAx] pointPowers f r P)

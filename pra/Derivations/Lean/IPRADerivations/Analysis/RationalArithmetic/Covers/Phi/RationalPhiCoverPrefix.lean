@@ -68,12 +68,8 @@ private theorem prefix_power_at (f r P K i : PTm n) (hc : Γ ⊢[PRAAx] le K (le
 
 theorem prefix_powers (f r P K : PTm n) (hc : Γ ⊢[PRAAx] le K (length P)) (hp : Γ ⊢[PRAAx] pointPowers f r P) : Γ ⊢[PRAAx]
     pointPowers f r (pointPrefix P K) := by
-  have cs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift K) (length (Syn.shift P)) := by simpa [Fm.shift,Syn.shift] using hc.shift
-  have ps : Γ.map Fm.shift ⊢[PRAAx] pointPowers (Syn.shift f) (Syn.shift r) (Syn.shift P) := by simpa [Fm.shift,Syn.shift] using hp.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_prefix,RationalScalarPowerGaussianEmbedding.subst_power,RationalPolynomialGaussianEmbedding.subst_evaluate,
-    GaussianRationalFiberGrouping.subst_abscissa,GaussianRationalFiberGrouping.subst_ordinate] using
-    prefix_power_at (Syn.shift f) (Syn.shift r) (Syn.shift P) (Syn.shift K) (var 0) cs.wk ps.wk Prf.hyp0
+  ipra_enter [hi] with [hc, hp]
+  exact prefix_power_at _ _ _ _ (var 0) hc hp hi
 
 private theorem prefix_distinct_at (P K i j : PTm n) (hc : Γ ⊢[PRAAx] le K (length P)) (hd : Γ ⊢[PRAAx] distinct P)
     (hi : Γ ⊢[PRAAx] lt i (length (pointPrefix P K))) (hj : Γ ⊢[PRAAx] lt j (length (pointPrefix P K))) (hij : Γ ⊢[PRAAx] lt i j) : Γ ⊢[PRAAx]
@@ -87,51 +83,24 @@ private theorem prefix_distinct_at (P K i j : PTm n) (hc : Γ ⊢[PRAAx] le K (l
     (rationalEq_congr (congrSnd ej.wk) (congrSnd ei.wk) (.andE₂ Prf.hyp0))))
 
 theorem prefix_distinct (P K : PTm n) (hc : Γ ⊢[PRAAx] le K (length P)) (hd : Γ ⊢[PRAAx] distinct P) : Γ ⊢[PRAAx] distinct (pointPrefix P K) := by
-  have cs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift K) (length (Syn.shift P)) := by simpa [Fm.shift,Syn.shift] using hc.shift
-  have ds : Γ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift P) := by simpa [Fm.shift,Syn.shift] using hd.shift
-  refine .allI (.impI ?_)
-  let Q := pointPrefix (Syn.shift P) (Syn.shift K)
-  let Δ := lt (var 0) (length Q) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (length Q) := Prf.hyp0
-  have inner : Δ ⊢[PRAAx] distinctFrom Q (var 0) := by
-    refine .allI (.impI (.impI ?_))
-    let i := Syn.shift (var 0 : PTm (n+1))
-    let Q' := pointPrefix (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift K))
-    have is : Δ.map Fm.shift ⊢[PRAAx] lt i (length Q') := by
-      simpa [i,Q,Q',Fm.shift,Syn.shift] using hi.shift
-    have c : Δ.map Fm.shift ⊢[PRAAx] le (Syn.shift (Syn.shift K)) (length (Syn.shift (Syn.shift P))) := by
-      simpa [Δ,Q,Fm.shift,Syn.shift] using (cs.wk : Δ ⊢[PRAAx] _).shift
-    have d : Δ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift (Syn.shift P)) := by
-      simpa [Δ,Q,Fm.shift,Syn.shift] using (ds.wk : Δ ⊢[PRAAx] _).shift
-    simpa only [i,Q,Q',Syn.shift,subst_prefix,GaussianRationalFiberGrouping.subst_abscissa,GaussianRationalFiberGrouping.subst_ordinate,
-      RationalArgmin.subst_rationalEq,Fm.subst_and] using prefix_distinct_at (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift K)) i (var 0)
-        c.wk.wk d.wk.wk is.wk.wk Prf.hyp1 Prf.hyp0
-  simpa only [Δ,Q,Syn.shift,subst_prefix,Foundations.SequenceComposition.subst_length] using inner
+  ipra_enter [hi, hj, hij] with [hc, hd]
+  exact prefix_distinct_at _ _ _ (var 0) hc hd hi hj hij
 
 theorem extra_at (A : BFm 2) (P x i : PTm n) (h : Γ ⊢[PRAAx] extra A P x) (hi : Γ ⊢[PRAAx] lt i (length P)) : Γ ⊢[PRAAx]
     (formula A).subst ![entry P i,x] := by
-  have rule : Γ ⊢[PRAAx] lt i (length P) ⟶ (formula A).subst ![entry P i,x] := by
-    ipra_simpa_inst [extra,Fm.subst_imp,Foundations.FiniteCoverAssignment.property_inst,subst_lt,Foundations.SequenceComposition.subst_length] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [extra, Foundations.FiniteCoverAssignment.property_inst]
 
 theorem prefix_extra (A : BFm 2) (P K x : PTm n) (hc : Γ ⊢[PRAAx] le K (length P)) (he : Γ ⊢[PRAAx] extra A P x) : Γ ⊢[PRAAx]
     extra A (pointPrefix P K) x := by
-  have cs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift K) (length (Syn.shift P)) := by simpa [Fm.shift,Syn.shift] using hc.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] extra A (Syn.shift P) (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using he.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (pointPrefix (Syn.shift P) (Syn.shift K))) :: Γ.map Fm.shift
-  have ik : Δ ⊢[PRAAx] lt (var 0) (Syn.shift K) := lt_congr (.eqRefl _) (prefix_length _ _) Prf.hyp0
-  have old := extra_at A (Syn.shift P) (Syn.shift x) (var 0) es.wk (le_trans ik cs.wk)
-  simpa only [Δ,Syn.shift,subst_prefix] using Foundations.FiniteCoverAssignment.property_congr (formula A)
-    (entry (Syn.shift P) (var 0)) (entry (pointPrefix (Syn.shift P) (Syn.shift K)) (var 0)) (Syn.shift x)
-    (prefix_lookup _ _ _ ik).eqSymm old
+  ipra_enter [hi] with [hc, he]
+  have ik := lt_congr (.eqRefl _) (prefix_length _ _) hi
+  exact Foundations.FiniteCoverAssignment.property_congr (formula A) _ _ _
+    (prefix_lookup _ _ (var 0) ik).eqSymm (extra_at A _ _ (var 0) he (le_trans ik hc))
 
 theorem cutoff_cover_at (A : BFm 2) (f s r m M x Q : PTm n) (h : Γ ⊢[PRAAx] cutoffCover A f s r m M x)
     (hl : Γ ⊢[PRAAx] length Q ≐ cutoff m M) (hd : Γ ⊢[PRAAx] distinct Q)
     (hp : Γ ⊢[PRAAx] pointPowers f r Q) (he : Γ ⊢[PRAAx] extra A Q x) : Γ ⊢[PRAAx] sourceCoverBit s Q M ≐ one := by
-  have rule : Γ ⊢[PRAAx] length Q ≐ cutoff m M ⟶ distinct Q ⟶ pointPowers f r Q ⟶ extra A Q x ⟶ sourceCoverBit s Q M ≐ one := by
-    simpa [cutoffCover] using h.allE Q
-  exact .impE (.impE (.impE (.impE rule hl) hd) hp) he
+  ipra_elim h at Q with [hl, hd, hp, he] using [cutoffCover]
 
 /-- Only the exact cutoff length is quantified in the cover hypothesis. -/
 theorem cutoff_bound (A : BFm 2) (f s r m P M x : PTm n) (h : Γ ⊢[PRAAx] curveInput f s r m)

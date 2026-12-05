@@ -197,11 +197,8 @@ theorem cover_bit_exists_iff (T M N : PTm n) : Γ ⊢[PRAAx] Fm.iff (coverBit T 
     simpa only [existsCandidate,Fm.subst_and,subst_lt,subst_certified,RationalSubspaceCoverCandidates.subst_bound,
       Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.andI hs valid
   · refine .exE Prf.hyp0 ?_
-    let Δ := (lt (var 0) (bound (Syn.shift T) (Syn.shift M)) ⋏ certified (Syn.shift T) (Syn.shift M) (Syn.shift N) (var 0)) ::
-      (existsCandidate T M N).shift :: Γ.map Fm.shift
-    have found := selected_found (Γ := Δ) (Syn.shift T) (Syn.shift M) (Syn.shift N) (var 0) (.andE₁ Prf.hyp0)
-      (test_complete _ _ _ _ (.andE₂ Prf.hyp0))
-    simpa only [Δ,Fm.shift,Fm.subst_eq,List.map_cons,subst_coverBit,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using cover_bit_of_found _ _ _ (.andE₁ found)
+    simp only [Fm.shift, Fm.subst_eq, subst_coverBit, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+    exact cover_bit_of_found _ _ _ (.andE₁ (selected_found _ _ _ (var 0) (.andE₁ Prf.hyp0) (test_complete _ _ _ _ (.andE₂ Prf.hyp0))))
 
 theorem source_cover_bit (T D N : PTm n) (hf : Γ ⊢[PRAAx] family D N) (hc : Γ ⊢[PRAAx] covered T D N) : Γ ⊢[PRAAx]
     coverBit T (length D) N ≐ one := cover_bit_of_found _ _ _ (.andE₁ (source_success T D N hf hc))
@@ -233,13 +230,10 @@ theorem returned_bit (T M N : PTm n) : Γ ⊢[PRAAx] sndT (sndT (sndT (run T M N
 
 theorem returned_source_cover (T D N : PTm n) (hf : Γ ⊢[PRAAx] family D N) (hc : Γ ⊢[PRAAx] covered T D N) : Γ ⊢[PRAAx]
     family (fstT (sndT (run T (length D) N))) N ⋏ covered T (fstT (sndT (run T (length D) N))) N := by
-  let φ := family (var 0) (Syn.shift N) ⋏ covered (Syn.shift T) (var 0) (Syn.shift N)
-  have start : Γ ⊢[PRAAx] φ.subst (Syn.inst (chosen T (length D) N)) := by
-    simpa only [φ,Fm.subst_and,RationalFiniteSpanCover.subst_family,RationalFiniteSpanCover.subst_covered,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,certified,chosen] using Prf.andE₂ (source_success T D N hf hc)
-  simpa only [φ,Fm.subst_and,RationalFiniteSpanCover.subst_family,RationalFiniteSpanCover.subst_covered,
-    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    Prf.eqSubst1 φ (returned_family T (length D) N).eqSymm start
+  have start : Γ ⊢[PRAAx] family (chosen T (length D) N) N ⋏ covered T (chosen T (length D) N) N :=
+    .andE₂ (source_success T D N hf hc)
+  ipra_eqSubst (family (var 0) (Syn.shift N) ⋏ covered (Syn.shift T) (var 0) (Syn.shift N))
+    using (returned_family T (length D) N).eqSymm, start
 
 theorem actual_global_cover_bit_binary_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
     ((coverBit (var 0) (var 1) (var 2) ≐ zero) ⋎ (coverBit (var 0) (var 1) (var 2) ≐ one)) := closeUniv 3 (cover_bit_cases _ _ _)
