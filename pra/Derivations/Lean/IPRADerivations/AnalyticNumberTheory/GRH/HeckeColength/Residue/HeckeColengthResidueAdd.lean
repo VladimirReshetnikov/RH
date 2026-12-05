@@ -41,6 +41,12 @@ theorem sum_vector_at (q D A B l : PTm k) (hl : Γ ⊢[PRAAx] lt l D) :
     (congrAdd (Foundations.SequenceComposition.entry_congr ab.fstE (.eqRefl l))
       (Foundations.SequenceComposition.entry_congr ab.sndE (.eqRefl l))) (fst_pair q _)
 
+theorem sum_congr (q D : PTm k) {A A' B B' : PTm k}
+    (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] B ≐ B') :
+    Γ ⊢[PRAAx] sumVector q D A B ≐ sumVector q D A' B' := by
+  ipra_congr (sumVector (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [.eqRefl q, .eqRefl D, ha, hb]
+
 private theorem sum_vector_coordinates (q D A B : PTm k) :
     Γ ⊢[PRAAx] addedCoordinates q D A B (sumVector q D A B) := by
   refine .allI (.impI ?_)

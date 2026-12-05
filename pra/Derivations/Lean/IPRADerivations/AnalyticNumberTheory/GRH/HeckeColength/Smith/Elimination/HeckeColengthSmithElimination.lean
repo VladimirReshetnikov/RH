@@ -39,6 +39,10 @@ theorem smith_state_field_at (A n e V : PTm k) (i : Fin 4) :
     Γ ⊢[PRAAx] smithStateField (smithState A n e V) i ≐ ![A,n,e,V] i :=
   pairVectorField_eq 3 ![A,n,e,V] (.eqRefl _) i
 
+theorem smith_state_field_congr {X Y : PTm k} (i : Fin 4) (eq : Γ ⊢[PRAAx] X ≐ Y) :
+    Γ ⊢[PRAAx] smithStateField X i ≐ smithStateField Y i := by
+  ipra_congr (smithStateField (var 0) i : PTm 1) with [eq] using [subst_smithStateField]
+
 private def inputData (P C p H A n U : PTm k) : PTm k := pairVector 6 ![P,C,p,H,A,n,U]
 ipra_subst inputData [pairVector, subst_pairT]
 

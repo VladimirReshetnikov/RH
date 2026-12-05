@@ -28,7 +28,9 @@ open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open RuntimeDeterminantPermutationReading (eval_entry retainedEquiv retainedPermutation_digit)
-open RuntimeDeterminantSignReading (sign_eq_parity_power)
+open RuntimeDeterminantSignReading
+  (sign_eq_parity_power factorData subst_factorData factorTerm subst_factorTerm factorBody factor_body_at
+    retained_leibniz_det)
 open StandardArithmetic (eval_eq_single eval_zero eval_monus)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
@@ -51,25 +53,7 @@ set_option maxHeartbeats 370000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-def factorData (A m w : PTm k) : PTm k := pairT A (pairT m w)
-
-ipra_subst factorData [subst_pairT]
-
-private def factorTerm (A m w i : PTm k) : PTm k := cell A (digit m w i) i
-
-ipra_subst factorTerm [subst_cell, subst_digit]
-
-def factorBody : PTm 2 :=
-  factorTerm (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
-
-theorem factor_body_at (A m w i : PTm k) :
-    Γ ⊢[PRAAx] inst2 factorBody i (factorData A m w) ≐ factorTerm A m w i := by
-  simp only [factorBody, factorData, inst2, subst_factorTerm, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have tail := snd_pair (Γ := Γ) A (pairT m w)
-  ipra_congr (factorTerm (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair A (pairT m w), (congrFst tail).eqTrans (fst_pair m w),
-      (congrSnd tail).eqTrans (snd_pair m w), .eqRefl i]
+export RuntimeDeterminantSignReading (factorData subst_factorData factorTerm subst_factorTerm factorBody factor_body_at)
 
 def termsData (q T D U A m : PTm k) : PTm k :=
   pairT (pairT q T) (pairT (pairT D U) (pairT A m))
@@ -544,42 +528,30 @@ theorem residue_determinant_reads_det {K : Type*} [CommRing K] {q : PTm k} {e : 
     (hU : readResidueVector φ U D basis = 1) :
     readResidueVector φ (residueDeterminant q T D U A m) D basis =
       (residueMatrix φ A m D basis).det := by
-  classical
   unfold residueDeterminant
-  rw [weighted_vector_reads_sum φ _ _ _ _ _ hq, Matrix.det_apply]
+  rw [weighted_vector_reads_sum φ _ _ _ _ _ hq]
   let E := retainedEquiv m e
   let X := termsData q T D U A m
-  calc
-    _ = ∑ s : Fin (termValue (count m) e),
-        φ (termValue (inst2 signBody (num s.val) X) e) *
-          readResidueVector φ (inst2 productBody (num s.val) X) D basis :=
-      (Fin.sum_univ_eq_sum_range (fun s : ℕ =>
-        φ (termValue (inst2 signBody (num s) X) e) *
-          readResidueVector φ (inst2 productBody (num s) X) D basis) _).symm
-    _ = ∑ s : Fin (termValue (count m) e), ((Equiv.Perm.sign (E s) : ℤ) : K) *
-        ∏ i : Fin (termValue m e), residueMatrix φ A m D basis (E s i) i := by
-      apply Finset.sum_congr rfl
-      intro s _
-      let w := wordCode m (num s.val)
-      have digits (i : Fin (termValue m e)) : termValue (digit m w (num i.val)) e = (E s i).val :=
-        (retainedPermutation_digit m e s i).symm
-      have sign := read_sign_residue q m w e hq (E s) digits
-      rw [StandardArithmetic.eval_eq e (sign_body_at q T D U A m (num s.val)), signTerm, sign, map_intCast,
-        read_residue_vector_of_value_eq φ D basis
-          (StandardArithmetic.eval_eq e (product_body_at q T D U A m (num s.val))),
-        productTerm, product_fold_reads_prod φ _ _ _ _ _ _ hq basis h hU]
-      congr 1
-      refine (Fin.prod_univ_eq_prod_range (fun i : ℕ =>
-        readResidueVector φ (inst2 factorBody (num i) (factorData A m w)) D basis) _).symm.trans ?_
-      apply Finset.prod_congr rfl
-      intro i _
-      rw [read_residue_vector_of_value_eq φ D basis
-        (StandardArithmetic.eval_eq e (factor_body_at A m w (num i.val)))]
-      apply read_residue_vector_of_value_eq φ D basis
-      simp only [factorTerm, cell, eval_entry, eval_numeral, digits i]
-    _ = _ := by
-      simp only [Units.smul_def, zsmul_eq_mul]
-      exact E.sum_comp (fun σ : Equiv.Perm (Fin (termValue m e)) =>
-        ((Equiv.Perm.sign σ : ℤ) : K) * ∏ i, residueMatrix φ A m D basis (σ i) i)
+  refine retained_leibniz_det E
+    (fun s => φ (termValue (inst2 signBody (num s) X) e))
+    (fun s => readResidueVector φ (inst2 productBody (num s) X) D basis)
+    (residueMatrix φ A m D basis) fun s => ?_
+  let w := wordCode m (num s.val)
+  have digits (i : Fin (termValue m e)) : termValue (digit m w (num i.val)) e = (E s i).val :=
+    (retainedPermutation_digit m e s i).symm
+  have sign := read_sign_residue q m w e hq (E s) digits
+  rw [StandardArithmetic.eval_eq e (sign_body_at q T D U A m (num s.val)), signTerm, sign, map_intCast,
+    read_residue_vector_of_value_eq φ D basis
+      (StandardArithmetic.eval_eq e (product_body_at q T D U A m (num s.val))),
+    productTerm, product_fold_reads_prod φ _ _ _ _ _ _ hq basis h hU]
+  congr 1
+  refine (Fin.prod_univ_eq_prod_range (fun i : ℕ =>
+    readResidueVector φ (inst2 factorBody (num i) (factorData A m w)) D basis) _).symm.trans ?_
+  apply Finset.prod_congr rfl
+  intro i _
+  rw [read_residue_vector_of_value_eq φ D basis
+    (StandardArithmetic.eval_eq e (factor_body_at A m w (num i.val)))]
+  apply read_residue_vector_of_value_eq φ D basis
+  simp only [factorTerm, cell, eval_entry, eval_numeral, digits i]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueDeterminant

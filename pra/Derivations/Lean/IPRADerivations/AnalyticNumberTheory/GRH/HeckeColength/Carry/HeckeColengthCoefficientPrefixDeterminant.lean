@@ -16,7 +16,7 @@ open HeckeColengthCoefficientPrefix (carryCoefficientPrefix subst_carryCoefficie
 open HeckeColengthColumnPrefix (carryColumnPrefix)
 open HeckeColengthColumnPrefixDeterminant
   (columnExponentSum subst_columnExponentSum column_exponent_sum_succ column_exponent_sum_zero
-    determinantDigit subst_determinantDigit)
+    determinantDigit subst_determinantDigit determinant_digit_congr combine_power_scale)
 open HeckeColengthColumnPrefixLive (monic_prescribed_column_prefix_live)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord subst_firstMonicIrreducibleWord)
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
@@ -36,23 +36,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 670000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem determinant_digit_congr (P C m l : PTm k) {A B : PTm k} (h : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] determinantDigit P C A m l ≐ determinantDigit P C B m l := by
-  ipra_congr (determinantDigit (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl P, .eqRefl C, h, .eqRefl m, .eqRefl l]
-
-private theorem combine_power_scale (p q E j x : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] rem (pw p (entry E j) * rem (pw p (columnExponentSum E j)*x) q) q ≐
-      rem (pw p (columnExponentSum E (succ j))*x) q := by
-  let a := columnExponentSum E j
-  let e := entry E j
-  have sum := column_exponent_sum_succ (Γ := Γ) E j
-  have powers : Γ ⊢[PRAAx] pw p e * pw p a ≐ pw p (columnExponentSum E (succ j)) :=
-    (mul_comm _ _).eqTrans ((pw_add p a e).eqSymm.eqTrans (congrAp2 powF sum.eqSymm (.eqRefl p)))
-  have pos := Common.pos_of_one_le hq
-  exact (rem_mul_congr pos (.eqRefl _) (rem_rem' _ pos)).eqTrans
-    (congrAp2 remF ((mul_assoc _ _ _).eqSymm.eqTrans (congrMul powers (.eqRefl x))) (.eqRefl q))
 
 /-- The cumulative coefficient determinant is the empty coefficient
 determinant multiplied by the prime power at the sum of source exponents. -/

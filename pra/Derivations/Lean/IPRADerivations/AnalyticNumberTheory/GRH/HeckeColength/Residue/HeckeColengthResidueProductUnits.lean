@@ -17,7 +17,7 @@ open HeckeColengthPackedMinor (modulus width unitWord)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
-open HeckeColengthResidueAlgebra (productVector subst_productVector packed_vectors_eq_of_entries)
+open HeckeColengthResidueAlgebra (productVector subst_productVector product_congr packed_vectors_eq_of_entries)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open HeckeColengthResidueUnitLaws (certified_left_unit_at)
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
@@ -69,12 +69,6 @@ theorem monic_residue_unit_square (q D F S : PTm k)
     subst_digitRows, subst_rawPacketFromTensor, subst_monicProductWord, ConciseIPRA.PTm.subst_zero,
     ConciseIPRA.PTm.subst_succ] using identity.eqTrans restore
 
-private theorem product_congr_packed (Q T d : PTm k) {A B A' B' : PTm k}
-    (left : Γ ⊢[PRAAx] A ≐ A') (right : Γ ⊢[PRAAx] B ≐ B') :
-    Γ ⊢[PRAAx] productVector Q T d A B ≐ productVector Q T d A' B' := by
-  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl Q, .eqRefl T, .eqRefl d, left, right]
-
 /-- The product of two given units has the explicit product of the
 two given inverse vectors in reverse order. -/
 theorem monic_residue_inverse_product (q D F S A B X Y : PTm k)
@@ -93,13 +87,13 @@ theorem monic_residue_inverse_product (q D F S A B X Y : PTm k)
   have assoc (a b c : PTm k) : Γ ⊢[PRAAx] mul (mul a b) c ≐ mul a (mul b c) :=
     monic_raw_residue_tensor_assoc q D F S a b c hq hD hF
   have first : Γ ⊢[PRAAx] mul (mul A B) (mul Y X) ≐ mul A (mul (mul B Y) X) :=
-    (assoc A B (mul Y X)).eqTrans (product_congr_packed Q T d (.eqRefl A) (assoc B Y X).eqSymm)
+    (assoc A B (mul Y X)).eqTrans (product_congr Q T d (.eqRefl A) (assoc B Y X).eqSymm)
   have consume : Γ ⊢[PRAAx] mul A (mul (mul B Y) X) ≐ mul A (mul U X) :=
-    product_congr_packed Q T d (.eqRefl A) (product_congr_packed Q T d inverseB (.eqRefl X))
+    product_congr Q T d (.eqRefl A) (product_congr Q T d inverseB (.eqRefl X))
   have flip := monic_raw_product_vector_comm q D F S A U (le_trans le_one_two hq) hD
   have regroup : Γ ⊢[PRAAx] mul A (mul U X) ≐ mul U (mul A X) :=
-    (assoc A U X).eqSymm.eqTrans ((product_congr_packed Q T d flip (.eqRefl X)).eqTrans (assoc U A X))
+    (assoc A U X).eqSymm.eqTrans ((product_congr Q T d flip (.eqRefl X)).eqTrans (assoc U A X))
   exact first.eqTrans (consume.eqTrans (regroup.eqTrans
-    ((product_congr_packed Q T d (.eqRefl U) inverseA).eqTrans (monic_residue_unit_square q D F S hq hD hF))))
+    ((product_congr Q T d (.eqRefl U) inverseA).eqTrans (monic_residue_unit_square q D F S hq hD hF))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueProductUnits

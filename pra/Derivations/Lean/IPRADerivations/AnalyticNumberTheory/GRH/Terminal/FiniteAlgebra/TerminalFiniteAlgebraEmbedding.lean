@@ -113,7 +113,7 @@ noncomputable def readBasisVector {K : Type*} [CommRing K] (φ : ℂ →+* K) (A
     (basis : Fin (termValue D e) → K) : K :=
   ∑ l : Fin (termValue D e), φ (readGaussian (entry A (num l.val)) e) * basis l
 
-private theorem product_contraction {K : Type*} [CommRing K] {d : ℕ}
+theorem product_contraction {K : Type*} [CommRing K] {d : ℕ}
     (u v basis : Fin d → K) (T : Fin d → Fin d → Fin d → K)
     (h : ∀ i j, basis i * basis j = ∑ l, T i j l * basis l) :
     (∑ l, (∑ i, ∑ j, u i * v j * T i j l) * basis l) =
@@ -138,6 +138,15 @@ private theorem product_contraction {K : Type*} [CommRing K] {d : ℕ}
         _ = (u i * v j) * ∑ l, T i j l * basis l := (Finset.mul_sum _ _ _).symm
         _ = _ := by rw [← h i j]; ring
     _ = _ := by rw [Finset.sum_mul]; simp only [Finset.mul_sum]
+
+theorem weighted_sum_contraction {K : Type*} [CommRing K] {N D : ℕ}
+    (w : ℕ → K) (v : ℕ → Fin D → K) (basis : Fin D → K) :
+    (∑ l : Fin D, (∑ j ∈ Finset.range N, w j * v j l) * basis l) =
+      ∑ j ∈ Finset.range N, w j * ∑ l : Fin D, v j l * basis l := by
+  simp_rw [Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => ?_
+  rw [_root_.mul_assoc]
 
 /-- For any embedding with the given finite basis multiplication law, the literal product code
 reads the product of the same embedded inputs. -/

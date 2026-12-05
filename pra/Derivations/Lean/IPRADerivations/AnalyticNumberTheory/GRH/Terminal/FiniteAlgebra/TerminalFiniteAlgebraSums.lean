@@ -20,7 +20,7 @@ open ComplexPhaseReading (read_qmul)
 open StandardArithmetic (eval_eq_single holds_lt)
 open StandardGaussian (readGaussian readGaussian_congr)
 open StandardGaussianFiniteFolds (eval_numeral read_sum read_eq_of_value_eq)
-open TerminalFiniteAlgebraEmbedding (readBasisVector)
+open TerminalFiniteAlgebraEmbedding (readBasisVector weighted_sum_contraction)
 
 open scoped BigOperators
 
@@ -98,13 +98,7 @@ theorem weighted_basis_sum_reads_sum {K : Type*} [CommRing K] (φ : ℂ →+* K)
       ∑ j ∈ Finset.range (termValue N e),
         φ (readGaussian (inst2 w (num j) x) e) * readBasisVector φ (inst2 t (num j) x) D e basis := by
   unfold readBasisVector
-  simp_rw [read_weighted_basis_sum_at, read_weighted_coordinate, map_sum, map_mul,
-    Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro l _
-  rw [_root_.mul_assoc]
+  simp_rw [read_weighted_basis_sum_at, read_weighted_coordinate, map_sum, map_mul]
+  exact weighted_sum_contraction _ _ basis
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFiniteAlgebraSums

@@ -13,7 +13,7 @@ open HeckeColengthResidueOrderedMinor (orderedResidueMinor)
 open HeckeColengthSmithCanonicalBit (smithCanonicalBit smith_canonical_bit_reflect)
 open HeckeColengthSmithClearing (smithCrossClear)
 open HeckeColengthSmithElimination (smithAdvance smithElimination smithStateField subst_smithStateField
-  smith_state_field_at smith_elimination_succ)
+  smith_state_field_at smith_state_field_congr smith_elimination_succ)
 open HeckeColengthSmithEliminationCanonical (state_canonical_at_width smith_elimination_canonical)
 open HeckeColengthSmithEliminationWidth (smith_elimination_width_positive smith_elimination_width_succ)
 open HeckeColengthSmithExponentWord (smithEmittedExponent smithExponentWord smith_exponent_word_at)
@@ -25,10 +25,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 820000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem state_field_congr {X Y : PTm k} (i : Fin 4) (eq : Γ ⊢[PRAAx] X ≐ Y) :
-    Γ ⊢[PRAAx] smithStateField X i ≐ smithStateField Y i := by
-  ipra_congr (smithStateField (var 0) i : PTm 1) with [eq] using [subst_smithStateField]
 
 /-- The exact emitted minima are nondecreasing at successive live
 positions in the original canonical matrix. -/
@@ -61,9 +57,9 @@ theorem smith_emitted_exponent_le_next (P C p H A n U i : PTm k)
   have report := (smith_canonical_bit_reflect Q d M w').iffMp (state_canonical_at_width P state w' expand canon)
   have advance := smith_elimination_succ (Γ := Γ) P C p H A n U i
   have mat : Γ ⊢[PRAAx] smithStateField actual 0 ≐ R :=
-    (state_field_congr 0 advance).eqTrans (smith_state_field_at R m _ _ 0)
+    (smith_state_field_congr 0 advance).eqTrans (smith_state_field_at R m _ _ 0)
   have len : Γ ⊢[PRAAx] smithStateField actual 1 ≐ m :=
-    (state_field_congr 1 advance).eqTrans (smith_state_field_at R m _ _ 1)
+    (smith_state_field_congr 1 advance).eqTrans (smith_state_field_at R m _ _ 1)
   have mh := le_congr (.eqRefl one) len (smith_elimination_width_positive P C p H A n U (succ i) nextLive)
   have ordered := smith_next_matrix_minimum_ge P C p H M m hp hD precision mh report
   have first : Γ ⊢[PRAAx] smithEmittedExponent P C p H A n U i ≐ smithMatrixMinimum p H d M w' := by

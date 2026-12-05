@@ -18,18 +18,12 @@ open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open HeckeColengthResidueAlgebra
-  (productVector subst_productVector productFold subst_productFold product_fold_zero product_fold_succ)
+  (productVector subst_productVector product_congr productFold subst_productFold product_fold_zero product_fold_succ)
 
 set_option autoImplicit false
 set_option maxHeartbeats 610000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem product_congr (q T D : PTm k) {A A' B B' : PTm k}
-    (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] B ≐ B') :
-    Γ ⊢[PRAAx] productVector q T D A B ≐ productVector q T D A' B' := by
-  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl q, .eqRefl T, .eqRefl D, ha, hb]
 
 private def scaledPrefix (q T D K p i A B : PTm k) : Fm PTm k :=
   (le i p ⟶ A ≐ B) ⋏ (lt p i ⟶ A ≐ productVector q T D K B)

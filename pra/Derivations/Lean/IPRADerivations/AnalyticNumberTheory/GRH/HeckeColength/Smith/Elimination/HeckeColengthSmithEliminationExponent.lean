@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Smith.Elimination.HeckeColengthSmithExponentStep
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Smith.Elimination.HeckeColengthSmithExponentWord
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Smith.Elimination.HeckeColengthSmithResidueFactorBit
 
 /-! The actual computed Smith exponent sum is bounded by the original
 paid determinant at every bounded stage. -/
@@ -23,16 +22,17 @@ open HeckeColengthResidueAlgebra (productVector)
 open HeckeColengthResidueDeterminant (residueDeterminant)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
-open HeckeColengthSmithCanonicalBit (smithCanonicalBit subst_smithCanonicalBit smith_canonical_bit_reflect)
+open HeckeColengthSmithCanonicalBit (smithCanonicalBit subst_smithCanonicalBit smith_canonical_bit_reflect
+  residueFactorBit subst_residueFactorBit residue_factor_bit_reflect)
 open HeckeColengthSmithElimination (smithElimination subst_smithElimination smithState subst_smithState
-  smithStateField subst_smithStateField smith_state_field_at smith_elimination_zero smith_elimination_succ)
+  smithStateField subst_smithStateField smith_state_field_at smith_state_field_congr smith_elimination_zero
+  smith_elimination_succ)
 open HeckeColengthSmithEliminationCanonical (state_canonical_at_width smith_elimination_canonical)
 open HeckeColengthSmithEliminationDeterminant (smithStateDeterminant subst_smithStateDeterminant
   smithDeterminantPaid subst_smithDeterminantPaid monic_smith_paid_elimination_determinant)
 open HeckeColengthSmithEliminationWidth (smith_elimination_width_succ)
 open HeckeColengthSmithExponentStep (monic_smith_paid_advance_exponent)
 open HeckeColengthSmithExponentWord (smithExponentPrefixSum smith_emitted_sum_eq_register)
-open HeckeColengthSmithResidueFactorBit (residueFactorBit subst_residueFactorBit residue_factor_bit_reflect)
 open TerminalRowMultiplicity (subst_digitRows)
 
 set_option autoImplicit false
@@ -48,17 +48,13 @@ private def stateExponentBound (P p H state : PTm k) : Fm PTm k :=
 ipra_subst stateExponentBound [subst_le, subst_smithStateField, subst_residueFactorBit,
   modulus, width, subst_fstT, subst_sndT, pw, subst_ap2]
 
-private theorem state_field_congr {X Y : PTm k} (i : Fin 4) (eq : Γ ⊢[PRAAx] X ≐ Y) :
-    Γ ⊢[PRAAx] smithStateField X i ≐ smithStateField Y i := by
-  ipra_congr (smithStateField (var 0) i : PTm 1) with [eq] using [subst_smithStateField]
-
 private theorem state_exponent_bound_congr (P p H : PTm k) {X Y : PTm k}
     (eq : Γ ⊢[PRAAx] X ≐ Y) (h : Γ ⊢[PRAAx] stateExponentBound P p H Y) :
     Γ ⊢[PRAAx] stateExponentBound P p H X := by
   let Q := modulus P
   let d := width P
-  have e := state_field_congr 2 eq
-  have V := state_field_congr 3 eq
+  have e := smith_state_field_congr 2 eq
+  have V := smith_state_field_congr 3 eq
   have test : Γ ⊢[PRAAx] residueFactorBit Q d (pw p (smithStateField X 2)) (smithStateField X 3) ≐
       residueFactorBit Q d (pw p (smithStateField Y 2)) (smithStateField Y 3) := by
     ipra_congr (residueFactorBit (var 0) (var 1) (pw (var 2) (var 3)) (var 4) : PTm 5)

@@ -16,6 +16,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open StandardArithmetic (eval_eq_single eval_sumF eval_inst2 eval_mul eval_rem holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)
+open TerminalFiniteAlgebraEmbedding (weighted_sum_contraction)
 open HeckeColengthResidueAlgebra (readResidueVector packed_vectors_eq_of_entries)
 open HeckeColengthResidueAdd (sumVector subst_sumVector sum_vector_at)
 open TerminalJetResidueProducts (rem_sum_factor scaledCoordinates zeroCoordinates)
@@ -293,13 +294,7 @@ theorem weighted_vector_reads_sum {K : Type*} [CommRing K] {q : PTm k} {e : Fin 
       ∑ j ∈ Finset.range (termValue N e),
         φ (termValue (inst2 w (num j) x) e) * readResidueVector φ (inst2 t (num j) x) D basis := by
   unfold readResidueVector
-  simp_rw [read_weighted_vector_at, read_weighted_coordinate _ _ _ _ _ _ e hq, map_sum, map_mul,
-    Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro l _
-  rw [_root_.mul_assoc]
+  simp_rw [read_weighted_vector_at, read_weighted_coordinate _ _ _ _ _ _ e hq, map_sum, map_mul]
+  exact weighted_sum_contraction _ _ basis
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueSums

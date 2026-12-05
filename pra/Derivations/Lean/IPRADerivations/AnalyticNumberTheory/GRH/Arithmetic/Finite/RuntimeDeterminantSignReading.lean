@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
   (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
-  (digit data inversionBit inversionColumn inversionRow inversionPrefix inversion_reflection inversion_cases
+  (digit subst_digit data inversionBit inversionColumn inversionRow inversionPrefix inversion_reflection inversion_cases
     inversion_column_at inversion_row_at inversions rowPrefix parity parity_cases)
 open StandardArithmetic
   (eval_zero eval_succ eval_sumF eval_inst2 eval_eq eval_eq_single eval_two eval_add eval_mul holds_lt)
@@ -28,7 +28,7 @@ open StandardGaussian
   (readGaussian readGaussian_subst readGaussian_represented read_code readInteger readInteger_nat)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalMetric (qnegative qnegative_represents)
-open GaussianPolynomialDeterminantTerms (signPoint sign_even sign_odd)
+open GaussianPolynomialDeterminantTerms (cell subst_cell signPoint sign_even sign_odd)
 
 open scoped Fm BigOperators
 
@@ -196,5 +196,43 @@ theorem read_signPoint_eq_sign (m w : PTm k) (e : Fin k → ℕ) (σ : Equiv.Per
   rw [read_sign_point_power, eval_inversions m w e σ hd, sign_eq_inversion_power]
   push_cast
   rfl
+
+def factorData (A m w : PTm k) : PTm k := pairT A (pairT m w)
+
+ipra_subst factorData [subst_pairT]
+
+def factorTerm (A m w i : PTm k) : PTm k := cell A (digit m w i) i
+
+ipra_subst factorTerm [subst_cell, subst_digit]
+
+def factorBody : PTm 2 :=
+  factorTerm (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
+
+theorem factor_body_at {Γ : List (Fm PTm k)} (A m w i : PTm k) :
+    Γ ⊢[PRAAx] inst2 factorBody i (factorData A m w) ≐ factorTerm A m w i := by
+  simp only [factorBody, factorData, inst2, subst_factorTerm, subst_fstT, subst_sndT,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have tail := snd_pair (Γ := Γ) A (pairT m w)
+  ipra_congr (factorTerm (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [fst_pair A (pairT m w), (congrFst tail).eqTrans (fst_pair m w),
+      (congrSnd tail).eqTrans (snd_pair m w), .eqRefl i]
+
+theorem retained_leibniz_det {K : Type*} [CommRing K] {M N : ℕ}
+    (E : Fin M ≃ Equiv.Perm (Fin N))
+    (signTerm productTerm : ℕ → K)
+    (mat : Matrix (Fin N) (Fin N) K)
+    (hTerm : ∀ s : Fin M,
+      signTerm s.val * productTerm s.val =
+        ((Equiv.Perm.sign (E s) : ℤ) : K) * ∏ i : Fin N, mat (E s i) i) :
+    (∑ s ∈ Finset.range M, signTerm s * productTerm s) = mat.det := by
+  classical
+  rw [Matrix.det_apply, ← Fin.sum_univ_eq_sum_range (fun s : ℕ => signTerm s * productTerm s) M]
+  calc
+    _ = ∑ s : Fin M, ((Equiv.Perm.sign (E s) : ℤ) : K) * ∏ i : Fin N, mat (E s i) i :=
+      Finset.sum_congr rfl fun s _ => hTerm s
+    _ = _ := by
+      simp only [Units.smul_def, zsmul_eq_mul]
+      exact E.sum_comp (fun σ : Equiv.Perm (Fin N) =>
+        ((Equiv.Perm.sign σ : ℤ) : K) * ∏ i, mat (σ i) i)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RuntimeDeterminantSignReading

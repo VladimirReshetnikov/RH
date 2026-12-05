@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open StandardArithmetic (eval_eq eval_eq_single eval_ap2 holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)
 open RuntimeDeterminantPermutationReading (eval_entry)
-open TerminalFiniteAlgebraEmbedding (basisProductEntry)
+open TerminalFiniteAlgebraEmbedding (basisProductEntry product_contraction)
 open TerminalJetResidueProducts (productCoordinate read_product_coordinate symmetricSlice product_coordinate_comm)
 
 open scoped BigOperators
@@ -89,6 +89,12 @@ theorem product_vector_at (q T D A B l : PTm k) (hl : Γ ⊢[PRAAx] lt l D) :
       (congrFst rest).eqTrans (fst_pair D (pairT A B)), (congrFst ab).eqTrans (fst_pair A B),
       (congrSnd ab).eqTrans (snd_pair A B), .eqRefl l] using [subst_productCoordinate]
 
+theorem product_congr (q T D : PTm k) {A A' B B' : PTm k}
+    (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] B ≐ B') :
+    Γ ⊢[PRAAx] productVector q T D A B ≐ productVector q T D A' B' := by
+  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+    with [.eqRefl q, .eqRefl T, .eqRefl D, ha, hb]
+
 /-- Symmetry of every live slice of the tensor gives commutativity
 of the complete residue product codes. -/
 theorem product_vector_comm (q T D A B : PTm k)
@@ -124,32 +130,6 @@ theorem read_residue_vector_of_value_eq {K : Type*} [CommRing K] {q : PTm k} {e 
   apply Finset.sum_congr rfl
   intro i _
   rw [eval_entry, eval_entry, h]
-
-private theorem product_contraction {K : Type*} [CommRing K] {d : ℕ}
-    (u v basis : Fin d → K) (T : Fin d → Fin d → Fin d → K)
-    (h : ∀ i j, basis i * basis j = ∑ l, T i j l * basis l) :
-    (∑ l, (∑ i, ∑ j, u i * v j * T i j l) * basis l) =
-      (∑ i, u i * basis i) * ∑ j, v j * basis j := by
-  calc
-    _ = ∑ l, ∑ i, ∑ j, (u i * v j * T i j l) * basis l := by simp only [Finset.sum_mul]
-    _ = ∑ i, ∑ l, ∑ j, (u i * v j * T i j l) * basis l := Finset.sum_comm
-    _ = ∑ i, ∑ j, ∑ l, (u i * v j * T i j l) * basis l := by
-      apply Finset.sum_congr rfl
-      intro i _
-      exact Finset.sum_comm
-    _ = ∑ i, ∑ j, (u i * basis i) * (v j * basis j) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      apply Finset.sum_congr rfl
-      intro j _
-      calc
-        _ = ∑ l, (u i * v j) * (T i j l * basis l) := by
-          apply Finset.sum_congr rfl
-          intro l _
-          ring
-        _ = (u i * v j) * ∑ l, T i j l * basis l := (Finset.mul_sum _ _ _).symm
-        _ = _ := by rw [← h i j]; ring
-    _ = _ := by rw [Finset.sum_mul]; simp only [Finset.mul_sum]
 
 /-- If the actual tensor is the multiplication table of the chosen
 basis, the vector program reads as multiplication in the residue
@@ -188,6 +168,12 @@ def productFold (body : PTm 2) (q T D U N x : PTm k) : PTm k :=
   ap2 (rec2 foldBase (foldStep body)) N (foldData q T D U x)
 
 ipra_subst productFold [subst_ap2, subst_foldData]
+
+theorem fold_length_congr (f : PTm 2) (q T D U x : PTm k) {M N : PTm k}
+    (h : Γ ⊢[PRAAx] M ≐ N) :
+    Γ ⊢[PRAAx] productFold f q T D U M x ≐ productFold f q T D U N x := by
+  ipra_congr (productFold f (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
+    with [.eqRefl q, .eqRefl T, .eqRefl D, .eqRefl U, h, .eqRefl x]
 
 theorem product_fold_zero (body : PTm 2) (q T D U x : PTm k) :
     Γ ⊢[PRAAx] productFold body q T D U zero x ≐ U := by
@@ -235,9 +221,8 @@ theorem product_fold_congr_bounded (f g : PTm 2) (q T D U N x y : PTm k)
       let Δ := lt i (Syn.shift N) :: I :: Γ.map Fm.shift
       have factorEq := h.allOpen.wk.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift N))
       have productEq : Δ ⊢[PRAAx] productVector q' T' D' (productFold f q' T' D' U' i x') (inst2 f i x') ≐
-          productVector q' T' D' (productFold g q' T' D' U' i y') (inst2 g i y') := by
-        ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-          with [.eqRefl q', .eqRefl T', .eqRefl D', (Prf.hyp0.wk : Δ ⊢[PRAAx] I), factorEq]
+          productVector q' T' D' (productFold g q' T' D' U' i y') (inst2 g i y') :=
+        product_congr q' T' D' (Prf.hyp0.wk : Δ ⊢[PRAAx] I) factorEq
       have step := (product_fold_succ f q' T' D' U' i x').eqTrans
         (productEq.eqTrans (product_fold_succ g q' T' D' U' i y').eqSymm)
       simpa only [Δ, I, i, q', T', D', U', x', y', Fm.subst_eq, subst_productFold,

@@ -15,7 +15,7 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open HeckeColengthResidueAlgebra
-  (productVector subst_productVector productFold subst_productFold product_fold_zero product_fold_succ)
+  (productVector subst_productVector product_congr productFold subst_productFold product_fold_zero product_fold_succ)
 
 set_option autoImplicit false
 set_option maxHeartbeats 760000
@@ -34,12 +34,6 @@ private theorem prefix_off (U A p j : PTm k) (h : Γ ⊢[PRAAx] le j p) :
     Γ ⊢[PRAAx] prefixValue U A p j ≐ U :=
   sel_zero ((Common.congrSg h).eqTrans sg_zero)
 
-private theorem product_vector_congr (q T D : PTm k) {A A' B B' : PTm k}
-    (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] B ≐ B') :
-    Γ ⊢[PRAAx] productVector q T D A B ≐ productVector q T D A' B' := by
-  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl q, .eqRefl T, .eqRefl D, ha, hb]
-
 private theorem prefix_step (q T D U A p j : PTm k)
     (hUU : Γ ⊢[PRAAx] productVector q T D U U ≐ U)
     (hUA : Γ ⊢[PRAAx] productVector q T D U A ≐ A)
@@ -47,19 +41,19 @@ private theorem prefix_step (q T D U A p j : PTm k)
     Γ ⊢[PRAAx] productVector q T D (prefixValue U A p j) (sel (eqb j p) A U) ≐
       prefixValue U A p (succ j) := by
   refine .orE (lt_or_le p j) ?_ ?_
-  · exact (product_vector_congr q T D (prefix_on U A p j Prf.hyp0)
+  · exact (product_congr q T D (prefix_on U A p j Prf.hyp0)
       (sel_zero (eqb_zero_of_gt Prf.hyp0))).eqTrans
         (hAU.wk.eqTrans (prefix_on U A p (succ j)
           (lt_of_lt_of_le Prf.hyp0 (le_succ_self j))).eqSymm)
   · refine .orE (lt_or_eq_of_le Prf.hyp0) ?_ ?_
-    · exact (product_vector_congr q T D (prefix_off U A p j (le_of_lt Prf.hyp0))
+    · exact (product_congr q T D (prefix_off U A p j (le_of_lt Prf.hyp0))
         (sel_zero (eqb_zero_of_lt Prf.hyp0))).eqTrans
           (hUU.wk.wk.eqTrans (prefix_off U A p (succ j) Prf.hyp0).eqSymm)
     · let Δ := (j ≐ p) :: le j p :: Γ
       have below : Δ ⊢[PRAAx] le j p := Prf.hyp0.wk
       have above : Δ ⊢[PRAAx] lt p (succ j) :=
         lt_congr Prf.hyp0 (.eqRefl (succ j)) (le_refl (succ j))
-      exact (product_vector_congr q T D (prefix_off U A p j below)
+      exact (product_congr q T D (prefix_off U A p j below)
         (sel_one (eqb_of_eq Prf.hyp0))).eqTrans
           (hUA.wk.wk.eqTrans (prefix_on U A p (succ j) above).eqSymm)
 
@@ -99,7 +93,7 @@ theorem product_fold_single_factor (body : PTm 2) (q T D U A N p x : PTm k)
       have hAU' : Δ ⊢[PRAAx] productVector q' T' D' A' U' ≐ A' := by
         simpa only [Δ, q', T', D', U', A', Fm.shift, Fm.subst_eq, subst_productVector, Syn.shift] using hAU.shift.wk.wk
       have step := (product_fold_succ (Γ := Δ) body q' T' D' U' (var 0) x').eqTrans
-        ((product_vector_congr q' T' D' Prf.hyp0.wk eq).eqTrans
+        ((product_congr q' T' D' Prf.hyp0.wk eq).eqTrans
           (prefix_step q' T' D' U' A' p' (var 0) hUU' hUA' hAU'))
       simpa only [Δ, I, q', T', D', U', A', p', x', Fm.subst_eq, subst_productFold, subst_prefixValue,
         subst_repl_shift, Syn.subst_var, Syn.repl_zero] using step

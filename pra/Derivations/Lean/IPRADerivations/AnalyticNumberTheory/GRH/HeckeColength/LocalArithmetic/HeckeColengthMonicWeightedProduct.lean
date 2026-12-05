@@ -21,8 +21,8 @@ open HeckeColengthMonicCommutative (monic_raw_product_vector_comm)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueAlgebra
-  (productVector subst_productVector product_vector_at packed_vectors_eq_of_entries)
-open HeckeColengthResidueAdd (sumVector subst_sumVector product_vector_add_right)
+  (productVector subst_productVector product_vector_at product_congr packed_vectors_eq_of_entries)
+open HeckeColengthResidueAdd (sumVector subst_sumVector sum_congr product_vector_add_right)
 open HeckeColengthResidueZeroFold (product_vector_zero)
 open HeckeColengthResidueSums
   (scalarVector subst_scalarVector scalar_vector_at scalar_vector_coordinates
@@ -34,18 +34,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 620000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem product_congr (q T D : PTm k) {A A' B B' : PTm k}
-    (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] B ≐ B') :
-    Γ ⊢[PRAAx] productVector q T D A B ≐ productVector q T D A' B' := by
-  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl q, .eqRefl T, .eqRefl D, ha, hb]
-
-private theorem sum_congr (q D : PTm k) {A A' B B' : PTm k}
-    (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] B ≐ B') :
-    Γ ⊢[PRAAx] sumVector q D A B ≐ sumVector q D A' B' := by
-  ipra_congr (sumVector (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [.eqRefl q, .eqRefl D, ha, hb]
 
 private theorem scalar_congr (q D : PTm k) {a a' B B' : PTm k}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] B ≐ B') :

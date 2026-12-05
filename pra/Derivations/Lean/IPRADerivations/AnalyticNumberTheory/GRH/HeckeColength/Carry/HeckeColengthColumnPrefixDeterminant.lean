@@ -64,12 +64,12 @@ def determinantDigit (P C A m l : PTm k) : PTm k :=
 ipra_subst determinantDigit [subst_entry, subst_residueDeterminant, subst_productTable, modulus, width,
   residueWordVector, subst_digitRows, subst_fstT, subst_sndT]
 
-private theorem determinant_digit_congr (P C m l : PTm k) {A B : PTm k} (h : Γ ⊢[PRAAx] A ≐ B) :
+theorem determinant_digit_congr (P C m l : PTm k) {A B : PTm k} (h : Γ ⊢[PRAAx] A ≐ B) :
     Γ ⊢[PRAAx] determinantDigit P C A m l ≐ determinantDigit P C B m l := by
   ipra_congr (determinantDigit (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
     with [.eqRefl P, .eqRefl C, h, .eqRefl m, .eqRefl l]
 
-private theorem combine_power_scale (p q E j x : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
+theorem combine_power_scale (p q E j x : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] rem (pw p (entry E j) * rem (pw p (columnExponentSum E j)*x) q) q ≐
       rem (pw p (columnExponentSum E (succ j))*x) q := by
   let a := columnExponentSum E j

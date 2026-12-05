@@ -12,26 +12,14 @@ literal contraction.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueFoldLinearity
 
 open_ipra exports
-open HeckeColengthResidueAdd (sumVector subst_sumVector product_vector_add_left product_vector_add_right)
+open HeckeColengthResidueAdd (sumVector subst_sumVector sum_congr product_vector_add_left product_vector_add_right)
 open HeckeColengthResidueAlgebra
-  (productVector subst_productVector productFold subst_productFold product_fold_zero product_fold_succ)
+  (productVector subst_productVector product_congr productFold subst_productFold product_fold_zero product_fold_succ)
 
 set_option autoImplicit false
 set_option maxHeartbeats 620000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem product_congr (q T D : PTm k) {A A' B B' : PTm k}
-    (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] B ≐ B') :
-    Γ ⊢[PRAAx] productVector q T D A B ≐ productVector q T D A' B' := by
-  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl q, .eqRefl T, .eqRefl D, ha, hb]
-
-private theorem sum_congr (q D : PTm k) {A A' B B' : PTm k}
-    (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] B ≐ B') :
-    Γ ⊢[PRAAx] sumVector q D A B ≐ sumVector q D A' B' := by
-  ipra_congr (sumVector (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [.eqRefl q, .eqRefl D, ha, hb]
 
 private def prefixSplit (q D p i S A B : PTm k) : Fm PTm k :=
   (le i p ⟶ (S ≐ A) ⋏ (S ≐ B)) ⋏ (lt p i ⟶ S ≐ sumVector q D A B)

@@ -22,8 +22,8 @@ open HeckeColengthPackedMinor (modulus width unitWord)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
-open HeckeColengthResidueAdd (sumVector subst_sumVector sum_vector_at product_vector_add_left product_vector_add_right)
-open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at packed_vectors_eq_of_entries)
+open HeckeColengthResidueAdd (sumVector subst_sumVector sum_vector_at sum_congr product_vector_add_left product_vector_add_right)
+open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at product_congr packed_vectors_eq_of_entries)
 open HeckeColengthResidueNilpotence (positivePower subst_positivePower positive_power_zero positive_power_succ
   monic_residue_prime_multiple_nilpotent)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
@@ -37,18 +37,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 750000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem sum_congr (q D : PTm k) {A A' B B' : PTm k}
-    (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] B ≐ B') :
-    Γ ⊢[PRAAx] sumVector q D A B ≐ sumVector q D A' B' := by
-  ipra_congr (sumVector (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [.eqRefl q, .eqRefl D, ha, hb]
-
-private theorem product_congr (q T D : PTm k) {A A' B B' : PTm k}
-    (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] B ≐ B') :
-    Γ ⊢[PRAAx] productVector q T D A B ≐ productVector q T D A' B' := by
-  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl q, .eqRefl T, .eqRefl D, ha, hb]
 
 private theorem sum_assoc (q D A B C : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] sumVector q D (sumVector q D A B) C ≐ sumVector q D A (sumVector q D B C) := by
