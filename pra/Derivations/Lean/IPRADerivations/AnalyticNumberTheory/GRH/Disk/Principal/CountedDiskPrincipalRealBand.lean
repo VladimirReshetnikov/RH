@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalPoleCollar
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightStripSplitMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisMargin
 
 /-! A neighborhood of the positive real axis in the principal report. Its
@@ -263,10 +264,70 @@ private theorem floor_or_outside_band (q J L S H i j u : PTm n)
   exact .orI₁ (node_floor_relative q J L S H i j u hq.wk.wk.wk.wk hL.wk.wk.wk.wk hS.wk.wk.wk.wk hH.wk.wk.wk.wk
     hl.wk.wk.wk.wk hr.wk.wk.wk.wk hj.wk.wk.wk.wk hu.wk.wk.wk.wk meshNear.wk.wk.wk.wk hyp2.wk hyp2 Prf.hyp1 Prf.hyp0)
 
+/-- A disk about each report center on the line Re(s)=2, including the
+rows with nonzero or large height. -/
+def edgeDenominator (q J L : PTm n) : PTm n :=
+  num 16*succ (lip q J (succ (reportSplitStage q J L)))
+
+theorem edge_lower (q J L S H j z : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hj : Γ ⊢[PRAAx] le j (two*(H*S))) (hz : Γ ⊢[PRAAx] bounded z (anchor J) one)
+    (near : Γ ⊢[PRAAx] distanceBounded (vertexCenter J S H j) z one (edgeDenominator q J L)) :
+    Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) z) (num 3) (unit (meshExponent q J L+two)) := by
+  let K := succ (reportSplitStage q J L)
+  let A := lip q J K
+  let R := edgeDenominator q J L
+  let W := unit (meshExponent q J L+two)
+  have hi : Γ ⊢[PRAAx] le (two*S) (num 4*S) := by ipra_le 2*sl (zero_le S)
+  have row := PrincipalRightStripSplitMargin.strip_evaluator_data q J L S H (two*S) j hq hL hS (le_refl _) hi
+    (le_congr (.eqRefl _) (congrMul (.eqRefl two) (mul_comm H S)) hj) hH
+  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ _
+  have hR : Γ ⊢[PRAAx] le one R := positive_product _ _ h16 (Common.one_le_succ _)
+  have diff := source_distance q J K (vertexCenter J S H j) z one R row.andE₂.andE₁ hz hR near
+  have pay : Γ ⊢[PRAAx] le ((A*one)*num 16) (one*R) := by
+    change Γ ⊢[PRAAx] le ((A*one)*num 16) (one*(num 16*succ A))
+    exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (num 16) (le_succ_self A))
+  have err := distance_radius_mono _ _ _ _ one (num 16) hR h16 pay diff
+  have start := lower_weaken _ (one+one) (num 16) one (num 8) h16 (Common.one_le_succ _)
+    (le_of_eq_add (d := zero) (by ipra_ring)) row.andE₂.andE₂.andE₁
+  have lo := lower_after_error _ _ one one (num 16) (le_refl one) h16 start err
+  have exp : Γ ⊢[PRAAx] le (num 6) (meshExponent q J L+two) := by
+    have r := reserve q J L hq
+    ipra_le sl r
+  have w64 : Γ ⊢[PRAAx] le (num 64) W := le_congr (pw_numeral 2 6) (.eqRefl _) (unit_monotone exp)
+  exact lower_weaken _ (num 3) W one (num 16) (unit_positive _) h16
+    (le_congr (.eqRefl _) (one_mul W).eqSymm (le_trans (le_of_eq_add (d := num 16) (by ipra_ring)) w64)) lo
+
+def outsideEdge (q J L S H j u : PTm n) : Fm PTm n :=
+  let c := vertexCenter J S H j
+  let size := GaussianRationalMetric.qnormSq (GaussianRationalMetric.qsub c (chartPoint c u))
+  let cut := GaussianRationalMetric.squaredTolerance one (edgeDenominator q J L)
+  lt (RationalArgmin.left cut size) (RationalArgmin.left size cut)
+
+private theorem floor_or_outside_edge (q J L S H i j u : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (hl : Γ ⊢[PRAAx] le S (two*i)) (hr : Γ ⊢[PRAAx] le i (num 4*S))
+    (hj : Γ ⊢[PRAAx] le j (two*(H*S))) (hu : Γ ⊢[PRAAx] bounded u one one) :
+    let M := mesh q J (succ (reportSplitStage q J L)) (clearanceDenominator q J L)
+    let B := unit (separationPrecision L)
+    (Γ ⊢[PRAAx] distanceBounded (vertexQuery S i) u (M+B) (B*M)) →
+    (Γ ⊢[PRAAx] nodeFloor q J L S H j u ⋎ outsideEdge q J L S H j u) := by
+  intro M B meshNear
+  let c := vertexCenter J S H j
+  let z := chartPoint c u
+  let size := GaussianRationalMetric.qnormSq (GaussianRationalMetric.qsub c z)
+  let cut := GaussianRationalMetric.squaredTolerance one (edgeDenominator q J L)
+  refine (lt_or_le (RationalArgmin.left cut size) (RationalArgmin.left size cut)).orE (.orI₂ Prf.hyp0) ?_
+  have e := edge_lower q J L S H j z hq.wk hL.wk hS.wk hH.wk hj.wk (chart_query_anchor J S H j u hS.wk hH.wk hj.wk hu.wk) Prf.hyp0
+  exact .orI₁ (raw_floor_from_source q J L _ _ e
+    (eligible_node_comparison q J L S H i j u hq.wk hL.wk hS.wk hH.wk hl.wk hr.wk hj.wk hu.wk meshNear.wk))
+
 def remainingNode (q J L S H j u : PTm n) : Fm PTm n :=
   let z := chartPoint (vertexCenter J S H j) u
   lt (realNumerator (anchor J) z) (two*rawDen z) ⟶ CountedDiskPrincipalPoleCollar.outsidePole q J L z ⟶
-    outsideAxis q J L z ⟶ outsideBand q J L z ⟶ nodeFloor q J L S H j u
+    outsideAxis q J L z ⟶ outsideBand q J L z ⟶ outsideEdge q J L S H j u ⟶ nodeFloor q J L S H j u
 
 private theorem remaining_payment : CountedDiskPrincipalRawReport.paysNodeFloor (@remainingNode n) := by
   unfold CountedDiskPrincipalRawReport.paysNodeFloor
@@ -276,7 +337,9 @@ private theorem remaining_payment : CountedDiskPrincipalRawReport.paysNodeFloor 
   have rest := (remaining.wk.wk.impE Prf.hyp1).impE Prf.hyp0
   have axis := floor_or_outside q J L S H j u hq
   have band := floor_or_outside_band q J L S H i j u hq hL hS hH hl hr hj hu meshNear
-  exact axis.wk.wk.orE Prf.hyp0 (band.wk.wk.wk.orE Prf.hyp0 ((rest.wk.wk.impE Prf.hyp1).impE Prf.hyp0))
+  have edge := floor_or_outside_edge q J L S H i j u hq hL hS hH hl hr hj hu meshNear
+  exact axis.wk.wk.orE Prf.hyp0 (band.wk.wk.wk.orE Prf.hyp0
+    (edge.wk.wk.wk.wk.orE Prf.hyp0 (((rest.wk.wk.wk.impE hyp2).impE Prf.hyp1).impE Prf.hyp0)))
 
 def remainingReport (q N y : PTm n) : Fm PTm n := CountedDiskPrincipalRawReport.reportTest remainingNode q N y
 
