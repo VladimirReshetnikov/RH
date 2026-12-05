@@ -110,34 +110,10 @@ theorem minimum_valuation_divides_source (p H q D Z n : PTm k)
     (hD : Γ ⊢[PRAAx] le one D) (hn : Γ ⊢[PRAAx] le one n)
     (reduced : Γ ⊢[PRAAx] divisibleSourceColumn q D one Z n) :
     Γ ⊢[PRAAx] divisibleSourceColumn q D (pw p (minimumValuation p H D Z n)) Z n := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let p'' := Syn.shift (Syn.shift p)
-  let H'' := Syn.shift (Syn.shift H)
-  let q'' := Syn.shift (Syn.shift q)
-  let D'' := Syn.shift (Syn.shift D)
-  let Z'' := Syn.shift (Syn.shift Z)
-  let n'' := Syn.shift (Syn.shift n)
-  let i : PTm (k+2) := var 1
-  let l : PTm (k+2) := var 0
-  let Δ := lt l D'' :: (lt (var 0) (Syn.shift n) :: Γ.map Fm.shift).map Fm.shift
-  let x := entry (entry Z'' i) l
-  have rLive : Δ ⊢[PRAAx] lt i n'' := by
-    have raw : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift n)).shift := Prf.hyp0.wk
-    simpa only [i, n'', Fm.shift, Syn.shift, subst_lt, Syn.subst_var, Fin.succ_zero_eq_one] using raw
-  have live : Δ ⊢[PRAAx] lt l D'' := Prf.hyp0
-  have outer : Δ ⊢[PRAAx] divisibleResidueRow q'' D'' one (entry Z'' i) := by
-    have first := reduced.allOpen.wk.impE
-      (Prf.hyp0 : lt (var 0) (Syn.shift n) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift n))
-    simpa only [Δ, p'', H'', q'', D'', Z'', n'', i, Fm.shift, Syn.shift, subst_divisibleResidueRow,
-      subst_entry, Syn.subst_var, Fin.succ_zero_eq_one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using first.shift.wk
-  have atEntry : Δ ⊢[PRAAx] lt l D'' ⟶ lt x q'' ⋏ rem x one ≐ zero := by
-    ipra_simpa_inst [divisibleResidueRow, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_lt, subst_entry, subst_ap2,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, x] using Prf.allE l outer
-  have e := minimum_valuation_le_at p'' H'' D'' Z'' n'' i l
-    (Order.shift_one_le (Order.shift_one_le hD)).wk.wk (Order.shift_one_le (Order.shift_one_le hn)).wk.wk rLive live
-  have divides := capped_valuation_divisible p'' H'' x (minimumValuation p'' H'' D'' Z'' n'') e
-  simpa only [Δ, p'', H'', q'', D'', Z'', n'', i, l, x, Syn.shift, subst_minimumValuation, pw, subst_ap2,
-    subst_entry, Syn.subst_var, Fin.succ_zero_eq_one] using Prf.andI (atEntry.impE live).andE₁ divides
+  ipra_enter [hi, hl] with [hD, hn, reduced]
+  refine .andI (HeckeColengthNormalizedColumn.divisible_residue_row_at _ _ one _ (var 0) ?_ hl).andE₁
+    (capped_valuation_divisible _ _ _ _ (minimum_valuation_le_at _ _ _ _ _ (var 1) (var 0) hD hn hi hl))
+  ipra_elim reduced at (var 1) with [hi] using [divisibleSourceColumn]
 
 /-- Below the precision cap, the selected normalized row has a
 live coordinate nonzero modulo the prime. -/

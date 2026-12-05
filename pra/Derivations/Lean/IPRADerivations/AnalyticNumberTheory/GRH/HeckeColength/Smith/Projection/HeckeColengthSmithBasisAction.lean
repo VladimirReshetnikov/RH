@@ -53,20 +53,17 @@ theorem monic_smith_basis_action_at (q D F S A B r c n i j l : PTm k)
   let M := smithBasisRowTransform P C A B r c n
   have positive := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   refine (residue_matrix_product_at P C L B n i j l hi hj hl).eqTrans (.orE (eq_or_ne i r) ?_ ?_)
-  · let Δ := (i ≐ r) :: Γ
-    have same : Δ ⊢[PRAAx] i ≐ r := Prf.hyp0
-    have dot := monic_prescribed_pivot_dot_at_pivot q D F S Z B one n r i j l hq.wk hD.wk hF.wk
-      hi.wk hr.wk hl.wk same
-    have keep := (entry_congr (entry_congr (.eqRefl M) same) (.eqRefl j)).eqTrans
-      (fixed_carry_shear_pivot_cell_at P C B L n r j hr hj).wk
+  · have dot := monic_prescribed_pivot_dot_at_pivot q D F S Z B one n r i j l hq.wk hD.wk hF.wk
+      hi.wk hr.wk hl.wk Prf.hyp0
     exact dot.eqTrans ((congrAp2 remF (one_mul (entry Y l)) (.eqRefl Q)).eqTrans
-      (congrAp2 remF (entry_congr keep.eqSymm (.eqRefl l)) (.eqRefl Q)))
-  · let Δ := neg (i ≐ r) :: Γ
-    have away : Δ ⊢[PRAAx] neg (i ≐ r) := Prf.hyp0
-    have dot := monic_prescribed_pivot_dot_at_nonpivot q D F S Z B one n r i j l hq.wk hD.wk hF.wk
-      hi.wk hr.wk hl.wk away
-    have patch := fixed_carry_shear_nonpivot_cell_at P C B L n r i j hr.wk hi.wk hj.wk away
-    have read := (entry_congr patch (.eqRefl l)).eqTrans (sum_vector_at Q (width P) X V l hl.wk)
+      (congrAp2 remF (entry_congr
+        (((entry_congr (entry_congr (.eqRefl M) Prf.hyp0) (.eqRefl j)).eqTrans
+          (fixed_carry_shear_pivot_cell_at P C B L n r j hr hj).wk).eqSymm)
+        (.eqRefl l)) (.eqRefl Q)))
+  · have dot := monic_prescribed_pivot_dot_at_nonpivot q D F S Z B one n r i j l hq.wk hD.wk hF.wk
+      hi.wk hr.wk hl.wk Prf.hyp0
+    have read := (entry_congr (fixed_carry_shear_nonpivot_cell_at P C B L n r i j hr.wk hi.wk hj.wk Prf.hyp0)
+      (.eqRefl l)).eqTrans (sum_vector_at Q (width P) X V l hl.wk)
     exact dot.eqTrans ((rem_eq_of_eq_rem (Common.pos_of_one_le positive.wk) read).eqSymm)
 
 /-- The same coefficients act on the active projection-basis rows
@@ -88,15 +85,11 @@ theorem monic_smith_basis_rect_action_at (q D F S A B r c n m i j l : PTm k)
   let Z := sourceColumn A n c
   have read := residue_matrix_product_rect_at P C L B n m i j l hi hj live
   refine .andI (.impI ?_) (.impI ?_)
-  · let Δ := (i ≐ r) :: Γ
-    have same : Δ ⊢[PRAAx] i ≐ r := Prf.hyp0
-    have pivot := monic_prescribed_pivot_dot_at_pivot q D F S Z B one n r i j l hq.wk hD.wk hF.wk
-      hi.wk hr.wk live.wk same
+  · have pivot := monic_prescribed_pivot_dot_at_pivot q D F S Z B one n r i j l hq.wk hD.wk hF.wk
+      hi.wk hr.wk live.wk Prf.hyp0
     exact read.wk.eqTrans (pivot.eqTrans (congrAp2 remF (one_mul (entry (cell B r j) l)) (.eqRefl Q)))
-  · let Δ := neg (i ≐ r) :: Γ
-    have away : Δ ⊢[PRAAx] neg (i ≐ r) := Prf.hyp0
-    have dot := monic_prescribed_pivot_dot_at_nonpivot q D F S Z B one n r i j l hq.wk hD.wk hF.wk
-      hi.wk hr.wk live.wk away
+  · have dot := monic_prescribed_pivot_dot_at_nonpivot q D F S Z B one n r i j l hq.wk hD.wk hF.wk
+      hi.wk hr.wk live.wk Prf.hyp0
     exact read.wk.eqTrans (dot.eqTrans (sum_vector_at Q d (cell B i j) V l live.wk).eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithBasisAction

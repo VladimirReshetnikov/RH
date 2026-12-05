@@ -60,52 +60,25 @@ theorem smith_column_live_earlier (P C p H A n U start N original : PTm k)
     (hD : Γ ⊢[PRAAx] le one (width P)) (bound : Γ ⊢[PRAAx] le N n)
     (earlier : Γ ⊢[PRAAx] le start N) (live : Γ ⊢[PRAAx] smithColumnLive P C p H A n U N original) :
     Γ ⊢[PRAAx] smithColumnLive P C p H A n U start original := by
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let p' := Syn.shift p
-  let H' := Syn.shift H
-  let A' := Syn.shift A
-  let n' := Syn.shift n
-  let U' := Syn.shift U
-  let start' := Syn.shift start
-  let x' := Syn.shift original
-  let t : PTm (k+1) := var 0
-  let I : Fm PTm (k+1) := le start' t ⟶
-    smithColumnLive P' C' p' H' A' n' U' t x' ⟶ smithColumnLive P' C' p' H' A' n' U' start' x'
-  have result : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
-    refine qfIndUpTo N (by exact ⟨trivial, ⟨trivial, trivial⟩⟩) ?_ ?_
-    · have ini : Γ ⊢[PRAAx] le start zero ⟶ smithColumnLive P C p H A n U zero original ⟶
-          smithColumnLive P C p H A n U start original := by
-        refine .impI (.impI ?_)
-        let Δ := smithColumnLive P C p H A n U zero original :: le start zero :: Γ
-        have eq : Δ ⊢[PRAAx] zero ≐ start := le_antisymm (zero_le start) Prf.hyp0.wk
-        exact smith_column_live_congr P C p H A n U eq (.eqRefl original) Prf.hyp0
-      simpa only [I, t, P', C', p', H', A', n', U', start', x', Fm.subst_imp, subst_le, subst_smithColumnLive,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] using ini
-    · refine .impI ?_
-      let Δ := lt t (Syn.shift N) :: I :: Γ.map Fm.shift
-      have idx : Δ ⊢[PRAAx] lt t n' := lt_of_lt_of_le Prf.hyp0 (Order.shift_le bound).wk.wk
-      have d : Δ ⊢[PRAAx] le one (width P') := by
-        simpa only [P', width, Syn.shift, subst_fstT, subst_sndT] using (Order.shift_one_le hD).wk.wk
-      have give : Δ ⊢[PRAAx] le start' (succ t) ⟶ smithColumnLive P' C' p' H' A' n' U' (succ t) x' ⟶
-          smithColumnLive P' C' p' H' A' n' U' start' x' := by
-        refine .impI (.impI ?_)
-        let Λ := smithColumnLive P' C' p' H' A' n' U' (succ t) x' :: le start' (succ t) :: Δ
-        have live' : Λ ⊢[PRAAx] smithColumnLive P' C' p' H' A' n' U' (succ t) x' := Prf.hyp0
-        refine .orE (lt_or_eq_of_le (Prf.hyp0.wk : Λ ⊢[PRAAx] le start' (succ t))) ?_ ?_
-        · let Ξ := lt start' (succ t) :: Λ
-          have before := (smith_column_prefix_succ_partition (Γ := Ξ) P' C' p' H' A' n' U' t x' d.wk.wk.wk
-            idx.wk.wk.wk).iffMp live'.wk
-          have hyp : Ξ ⊢[PRAAx] I := (Prf.hyp0.wk : Δ ⊢[PRAAx] I).wk.wk.wk
-          exact (hyp.impE (Order.le_of_lt_succ Prf.hyp0)).impE before.andE₁
-        · exact smith_column_live_congr P' C' p' H' A' n' U' Prf.hyp0.eqSymm (.eqRefl x') live'.wk
-      simpa only [I, t, P', C', p', H', A', n', U', start', x', Fm.subst_imp, subst_le, subst_smithColumnLive,
-        Syn.subst_var, Syn.repl_zero, subst_repl_shift, ConciseIPRA.PTm.subst_succ] using give
-  have out : Γ ⊢[PRAAx] le start N ⟶ smithColumnLive P C p H A n U N original ⟶
-      smithColumnLive P C p H A n U start original := by
-    simpa only [I, t, P', C', p', H', A', n', U', start', x', Fm.subst_imp, subst_le, subst_smithColumnLive,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using result
-  exact (out.impE earlier).impE live
+  refine Prf.impE (Prf.impE ?_ earlier) live
+  ipra_qfind_upto N with
+    (le (Syn.shift start) (var 0) ⟶
+      smithColumnLive (Syn.shift P) (Syn.shift C) (Syn.shift p) (Syn.shift H)
+        (Syn.shift A) (Syn.shift n) (Syn.shift U) (var 0) (Syn.shift original) ⟶
+      smithColumnLive (Syn.shift P) (Syn.shift C) (Syn.shift p) (Syn.shift H)
+        (Syn.shift A) (Syn.shift n) (Syn.shift U) (Syn.shift start) (Syn.shift original))
+    (⟨trivial, ⟨trivial, trivial⟩⟩)
+  · exact .impI (.impI (smith_column_live_congr P C p H A n U
+      (le_antisymm (zero_le start) Prf.hyp1) (.eqRefl original) Prf.hyp0))
+  · ipra_enter [hle, hlive] with
+      [hn := (Order.shift_le bound).wk2, h0 := (Prf.hyp0 : _ ⊢[PRAAx] _),
+       ih := (Prf.hyp1 : _ ⊢[PRAAx] _), d := (Order.shift_one_le hD).wk2]
+    refine .orE (lt_or_eq_of_le hle) ?_
+      (smith_column_live_congr _ _ _ _ _ _ _ Prf.hyp0.eqSymm (.eqRefl _) hlive.wk)
+    refine (ih.wk.impE (Order.le_of_lt_succ Prf.hyp0)).impE
+      ((smith_column_prefix_succ_partition _ _ _ _ _ _ _ _ _ ?_
+        (lt_of_lt_of_le h0.wk hn.wk)).iffMp hlive.wk).andE₁
+    simpa only [width, Syn.shift, subst_fstT, subst_sndT] using d.wk
 
 /-- Every currently addressed original column lies inside the original
 ambient matrix width. -/

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthFactoredPivot
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Divide the actual source column by a common positive factor
@@ -79,10 +80,7 @@ ipra_subst divisibleResidueRow [subst_entry, subst_ap2, Syn.subst_shift, Syn.shi
 theorem divisible_residue_row_at (q D a X l : PTm k)
     (h : Γ ⊢[PRAAx] divisibleResidueRow q D a X) (hl : Γ ⊢[PRAAx] lt l D) :
     Γ ⊢[PRAAx] lt (entry X l) q ⋏ rem (entry X l) a ≐ zero := by
-  have read : Γ ⊢[PRAAx] lt l D ⟶ lt (entry X l) q ⋏ rem (entry X l) a ≐ zero := by
-    ipra_simpa_inst [divisibleResidueRow, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_lt, subst_entry,
-      subst_ap2, ConciseIPRA.PTm.subst_zero] using Prf.allE l h
-  exact read.impE hl
+  ipra_elim h at l with [hl] using [divisibleResidueRow]
 
 /-- Every live source row admits the same positive factor. -/
 def divisibleSourceColumn (q D a Z n : PTm k) : Fm PTm k :=
@@ -94,10 +92,7 @@ ipra_subst divisibleSourceColumn [subst_entry, subst_divisibleResidueRow, Syn.su
 private theorem divide_source_row_at (q D a Z n i : PTm k) (hi : Γ ⊢[PRAAx] lt i n)
     (h : Γ ⊢[PRAAx] divisibleSourceColumn q D a Z n) :
     Γ ⊢[PRAAx] divisibleResidueRow q D a (entry Z i) := by
-  have read : Γ ⊢[PRAAx] lt i n ⟶ divisibleResidueRow q D a (entry Z i) := by
-    ipra_simpa_inst [divisibleSourceColumn, Fm.subst_imp, subst_lt, subst_entry, subst_divisibleResidueRow] using
-      Prf.allE i h
-  exact read.impE hi
+  ipra_elim h at i with [hi] using [divisibleSourceColumn]
 
 /-- A reduced residue with a positive common factor is recovered
 coordinatewise by multiplying the computed quotient by that factor. -/
@@ -105,45 +100,23 @@ theorem normalized_residue_row_factor (q D a X : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (ha : Γ ⊢[PRAAx] le one a)
     (h : Γ ⊢[PRAAx] divisibleResidueRow q D a X) :
     Γ ⊢[PRAAx] scaledCoordinates q D a (normalizedResidueRow a D X) X := by
-  refine .allI (.impI ?_)
-  let q' := Syn.shift q
-  let D' := Syn.shift D
-  let a' := Syn.shift a
-  let X' := Syn.shift X
-  let l : PTm (k+1) := var 0
-  let Δ := lt l D' :: Γ.map Fm.shift
-  let x := entry X' l
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have shifted : Δ ⊢[PRAAx] divisibleResidueRow q' D' a' X' := by
-    simpa only [q', D', a', X', Fm.shift, Syn.shift, subst_divisibleResidueRow] using h.shift.wk
-  have digit := divisible_residue_row_at q' D' a' X' l shifted live
-  have coefficient := normalized_residue_row_at a' D' X' l live
-  have exactFactor : Δ ⊢[PRAAx] x ≐ a'*quo x a' :=
-    (divide_spec a' x (Order.shift_one_le ha).wk).andE₁.eqTrans
-      ((congrAdd (.eqRefl _) digit.andE₂).eqTrans (add_zero _))
-  have final := (remainder_small q' x (Order.shift_one_le hq).wk digit.andE₁).eqSymm.eqTrans
-    (congrAp2 remF (exactFactor.eqTrans (congrMul (.eqRefl a') coefficient.eqSymm)) (.eqRefl q'))
-  simpa only [Δ, l, q', D', a', X', x, Syn.shift, subst_entry, subst_normalizedResidueRow] using final
+  ipra_enter [live] with [hq, ha, h]
+  have digit := divisible_residue_row_at _ _ _ _ _ h live
+  have exactFactor := (divide_spec _ _ ha).andE₁.eqTrans
+    ((congrAdd (.eqRefl _) digit.andE₂).eqTrans (add_zero _))
+  exact (remainder_small _ _ hq digit.andE₁).eqSymm.eqTrans
+    (congrAp2 remF (exactFactor.eqTrans
+      (congrMul (.eqRefl _) (normalized_residue_row_at _ _ _ _ live).eqSymm)) (.eqRefl _))
 
 private theorem normalized_source_factor_row (q D a Z n i : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (ha : Γ ⊢[PRAAx] le one a) (hi : Γ ⊢[PRAAx] lt i n)
     (h : Γ ⊢[PRAAx] divisibleResidueRow q D a (entry Z i)) :
     Γ ⊢[PRAAx] scaledCoordinates q D a (entry (normalizedSourceColumn a D Z n) i) (entry Z i) := by
-  refine .allI (.impI ?_)
-  let l : PTm (k+1) := var 0
-  let Δ := lt l (Syn.shift D) :: Γ.map Fm.shift
-  have row := normalized_source_column_row (Γ := Δ) (Syn.shift a) (Syn.shift D) (Syn.shift Z)
-    (Syn.shift n) (Syn.shift i) (Order.shift_lt hi).wk
   have scaled := normalized_residue_row_factor q D a (entry Z i) hq ha h
-  have digit : Δ ⊢[PRAAx] entry (entry (Syn.shift Z) (Syn.shift i)) l ≐
-      rem (Syn.shift a*entry (normalizedResidueRow (Syn.shift a) (Syn.shift D)
-        (entry (Syn.shift Z) (Syn.shift i))) l) (Syn.shift q) := by
-    simpa only [Δ, l, Syn.shift, subst_entry, subst_normalizedResidueRow, subst_ap2, PTm.subst_mul,
-      Syn.subst_var, Fin.succ_zero_eq_one] using
-      scaled.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift D))
-  have coords := entry_congr row (.eqRefl l)
-  have result := digit.eqTrans (congrAp2 remF (congrMul (.eqRefl (Syn.shift a)) coords.eqSymm) (.eqRefl (Syn.shift q)))
-  simpa only [Δ, l, Syn.shift, subst_entry, subst_normalizedSourceColumn] using result
+  ipra_enter [live] with [hi, scaled]
+  refine Prf.eqTrans ?_ (congrAp2 remF (congrMul (.eqRefl _)
+    (entry_congr (normalized_source_column_row _ _ _ _ _ hi) (.eqRefl _)).eqSymm) (.eqRefl _))
+  ipra_elim scaled at (var 0) with [live] using [scaledCoordinates]
 
 /-- The computed normalization supplies the original bounded search
 with exactly the common coordinate factor it needs. -/
@@ -151,20 +124,8 @@ theorem normalized_source_column_factor (q D a Z n : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (ha : Γ ⊢[PRAAx] le one a)
     (h : Γ ⊢[PRAAx] divisibleSourceColumn q D a Z n) :
     Γ ⊢[PRAAx] commonCoordinateFactor q D a Z (normalizedSourceColumn a D Z n) n := by
-  refine .allI (.impI ?_)
-  let q' := Syn.shift q
-  let D' := Syn.shift D
-  let a' := Syn.shift a
-  let Z' := Syn.shift Z
-  let n' := Syn.shift n
-  let i : PTm (k+1) := var 0
-  let Δ := lt i n' :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt i n' := Prf.hyp0
-  have shifted : Δ ⊢[PRAAx] divisibleSourceColumn q' D' a' Z' n' := by
-    simpa only [q', D', a', Z', n', Fm.shift, Syn.shift, subst_divisibleSourceColumn] using h.shift.wk
-  simpa only [Δ, q', D', a', Z', n', i, Syn.shift, subst_normalizedSourceColumn] using
-    normalized_source_factor_row q' D' a' Z' n' i (Order.shift_one_le hq).wk (Order.shift_one_le ha).wk live
-      (divide_source_row_at q' D' a' Z' n' i live shifted)
+  ipra_enter [live] with [hq, ha, h]
+  exact normalized_source_factor_row _ _ _ _ _ _ hq ha live (divide_source_row_at _ _ _ _ _ _ live h)
 
 /-- A residue divisible by the common factor and not by the next
 prime multiple produces a normalized coordinate nonzero mod p. -/
@@ -176,24 +137,17 @@ theorem normalized_source_coordinate_nonzero (p a D Z n i l : PTm k)
     Γ ⊢[PRAAx] neg (rem (entry (entry (normalizedSourceColumn a D Z n) i) l) p ≐ zero) := by
   let M := entry (entry (normalizedSourceColumn a D Z n) i) l
   let X := entry (entry Z i) l
-  let Δ := (rem M p ≐ zero) :: Γ
-  have proof : Δ ⊢[PRAAx] rem M p ≐ zero := Prf.hyp0
-  have read : Γ ⊢[PRAAx] M ≐ quo X a :=
-    (entry_congr (normalized_source_column_row a D Z n i hi) (.eqRefl l)).eqTrans
-      (normalized_residue_row_at a D (entry Z i) l hl)
-  have quotientZero : Δ ⊢[PRAAx] rem (quo X a) p ≐ zero :=
-    (congrAp2 remF read.wk.eqSymm (.eqRefl p)).eqTrans proof
-  have factor : Δ ⊢[PRAAx] X ≐ a*quo X a :=
-    (divide_spec a X ha.wk).andE₁.eqTrans ((congrAdd (.eqRefl _) divides.wk).eqTrans (add_zero _))
-  have factorAgain : Δ ⊢[PRAAx] quo X a ≐ p*quo (quo X a) p :=
-    (divide_spec p (quo X a) hp.wk).andE₁.eqTrans ((congrAdd (.eqRefl _) quotientZero).eqTrans (add_zero _))
-  have exactMultiple : Δ ⊢[PRAAx] X ≐ zero+(p*a)*quo (quo X a) p :=
-    factor.eqTrans ((congrMul (.eqRefl a) factorAgain).eqTrans (by ipra_ring))
-  have positive : Δ ⊢[PRAAx] le one (p*a) :=
-    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hp.wk ha.wk)
-  have contradiction := (congrAp2 remF exactMultiple (.eqRefl (p*a))).eqTrans
-    ((rem_add_mul' (Common.pos_of_one_le positive)).eqTrans (rem_zero (p*a)))
-  exact .impI (next.wk.impE contradiction)
+  ipra_enter [proof] with [hp, ha, hi, hl, divides, next]
+  have read := (entry_congr (normalized_source_column_row a D Z n i hi) (.eqRefl l)).eqTrans
+    (normalized_residue_row_at a D (entry Z i) l hl)
+  have quotientZero := (congrAp2 remF read.eqSymm (.eqRefl p)).eqTrans proof
+  have factor := (divide_spec a X ha).andE₁.eqTrans ((congrAdd (.eqRefl _) divides).eqTrans (add_zero _))
+  have factorAgain := (divide_spec p (quo X a) hp).andE₁.eqTrans
+    ((congrAdd (.eqRefl _) quotientZero).eqTrans (add_zero _))
+  have positive := le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hp ha)
+  refine next.impE ((congrAp2 remF (factor.eqTrans ((congrMul (.eqRefl a) factorAgain).eqTrans
+    (by ipra_ring : _ ⊢[PRAAx] a * (p * quo (quo X a) p) ≐ zero + (p * a) * quo (quo X a) p)))
+    (.eqRefl (p*a))).eqTrans ((rem_add_mul' (Common.pos_of_one_le positive)).eqTrans (rem_zero (p*a))))
 
 /-- The original selected carry has a live pivot from a common
 divisor of the actual source column and a prime inverse of one

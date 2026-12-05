@@ -41,33 +41,14 @@ theorem residue_matrix_product_rect_agrees_at_row (P C X Y A n N i r j l : PTm k
   refine (residue_matrix_product_rect_at P C X A n N i j l hi hj hl).eqTrans
     (Prf.eqTrans ?_ (residue_matrix_product_rect_at P C Y A n N r j l hr hj hl).eqSymm)
   refine rem_sum_congr dotBody dotBody (dotData P C X A i j l) (dotData P C Y A r j l) n
-    (Common.pos_of_one_le hQ) (.allI (.impI ?_))
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let X' := Syn.shift X
-  let Y' := Syn.shift Y
-  let A' := Syn.shift A
-  let n' := Syn.shift n
-  let i' := Syn.shift i
-  let r' := Syn.shift r
-  let j' := Syn.shift j
-  let l' := Syn.shift l
-  let s : PTm (k+1) := var 0
-  let Δ := lt s n' :: Γ.map Fm.shift
-  let Q' := modulus P'
-  let T' := productTable P' C'
-  let d' := width P'
-  have same' : Δ ⊢[PRAAx] entry X' i' ≐ entry Y' r' := by
-    simpa only [X', Y', i', r', Fm.shift, Syn.shift, Fm.subst_eq, subst_entry] using same.shift.wk
-  have row : Δ ⊢[PRAAx] cell X' i' s ≐ cell Y' r' s := entry_congr same' (.eqRefl s)
-  have read : Δ ⊢[PRAAx] productVector Q' T' d' (cell X' i' s) (cell A' s j') ≐
-      productVector Q' T' d' (cell Y' r' s) (cell A' s j') := by
-    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl Q', .eqRefl T', .eqRefl d', row, .eqRefl (cell A' s j')]
-  have result := (dot_body_at (Γ := Δ) P' C' X' A' i' j' s l').eqTrans
-    ((entry_congr read (.eqRefl l')).eqTrans (dot_body_at P' C' Y' A' r' j' s l').eqSymm)
-  simpa only [Δ, s, n', P', C', X', Y', A', i', r', j', l', Q', Syn.shift,
-    modulus, subst_fstT, subst_dotData] using congrAp2 remF result (.eqRefl Q')
+    (Common.pos_of_one_le hQ) ?_
+  ipra_enter [hs] with [same] using [modulus]
+  refine congrAp2 remF ((dot_body_at _ _ _ _ _ _ (var 0) _).eqTrans
+    ((entry_congr ?_ (.eqRefl _)).eqTrans (dot_body_at _ _ _ _ _ _ (var 0) _).eqSymm)) (.eqRefl _)
+  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+    with [.eqRefl (modulus (Syn.shift P)), .eqRefl (productTable (Syn.shift P) (Syn.shift C)),
+      .eqRefl (width (Syn.shift P)), entry_congr same (.eqRefl (var 0)), .eqRefl (cell (Syn.shift A) (var 0) (Syn.shift j))]
+    using [Syn.shift, cell]
 
 /-- Read the emitted basis at its actual pivot row, with current
 active width exposed as a successor. -/

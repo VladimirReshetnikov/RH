@@ -56,33 +56,16 @@ theorem delete_basis_row_product_at (P C B A m n r i j l : PTm k)
   refine (residue_matrix_product_rect_at P C L A n n i j l hin hj hl).eqTrans
     (Prf.eqTrans ?_ (residue_matrix_product_rect_at P C B A n n t j l htn hj hl).eqSymm)
   refine rem_sum_congr dotBody dotBody (dotData P C L A i j l) (dotData P C B A t j l) n
-    (Common.pos_of_one_le hQ) (.allI (.impI ?_))
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let B' := Syn.shift B
-  let A' := Syn.shift A
-  let m' := Syn.shift m
-  let n' := Syn.shift n
-  let r' := Syn.shift r
-  let i' := Syn.shift i
-  let j' := Syn.shift j
-  let l' := Syn.shift l
-  let t' := slot r' i'
-  let L' := deleteBasisRow B' m' n' r'
-  let s : PTm (k+1) := var 0
-  let Δ := lt s n' :: Γ.map Fm.shift
-  let Q' := modulus P'
-  let T' := productTable P' C'
-  let d' := width P'
-  have read := delete_basis_row_at B' m' n' r' i' s (Order.shift_lt hi).wk (Prf.hyp0 : Δ ⊢[PRAAx] lt s n')
-  have mul : Δ ⊢[PRAAx] productVector Q' T' d' (cell L' i' s) (cell A' s j') ≐
-      productVector Q' T' d' (cell B' t' s) (cell A' s j') := by
-    ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl Q', .eqRefl T', .eqRefl d', read, .eqRefl (cell A' s j')]
-  have result := (dot_body_at (Γ := Δ) P' C' L' A' i' j' s l').eqTrans
-    ((entry_congr mul (.eqRefl l')).eqTrans (dot_body_at P' C' B' A' t' j' s l').eqSymm)
-  simpa only [Δ, s, n', P', C', B', A', m', r', i', j', l', t', t, L', L, Q', Syn.shift,
-    modulus, subst_fstT, subst_dotData, subst_slot, subst_deleteBasisRow] using congrAp2 remF result (.eqRefl Q')
+    (Common.pos_of_one_le hQ) ?_
+  ipra_enter [hs] with [hi] using [L, t, modulus]
+  refine congrAp2 remF ((dot_body_at _ _ _ _ _ _ (var 0) _).eqTrans
+    ((entry_congr ?_ (.eqRefl _)).eqTrans (dot_body_at _ _ _ _ _ _ (var 0) _).eqSymm)) (.eqRefl _)
+  have read := delete_basis_row_at (Syn.shift B) (Syn.shift m) (Syn.shift n) (Syn.shift r)
+    (Syn.shift i) (var 0) hi hs
+  ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+    with [.eqRefl (modulus (Syn.shift P)), .eqRefl (productTable (Syn.shift P) (Syn.shift C)),
+      .eqRefl (width (Syn.shift P)), read, .eqRefl (cell (Syn.shift A) (var 0) (Syn.shift j))]
+    using [Syn.shift]
 
 /-- The literal active source matrix continues to represent the given
 original source at its correctly reindexed column, using the actual

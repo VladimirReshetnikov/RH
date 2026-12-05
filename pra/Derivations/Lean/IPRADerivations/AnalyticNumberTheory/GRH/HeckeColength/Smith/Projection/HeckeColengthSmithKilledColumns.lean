@@ -50,10 +50,7 @@ ipra_subst smithZeroColumn [subst_lt, subst_zeroCoordinates, subst_cell, Syn.sub
 theorem smith_zero_column_at (d A n j i : PTm k)
     (zeros : Γ ⊢[PRAAx] smithZeroColumn d A n j) (hi : Γ ⊢[PRAAx] lt i n) :
     Γ ⊢[PRAAx] zeroCoordinates (cell A i j) d := by
-  have rule : Γ ⊢[PRAAx] lt i n ⟶ zeroCoordinates (cell A i j) d := by
-    ipra_simpa_inst [smithZeroColumn, Fm.subst_imp, subst_lt, subst_zeroCoordinates, subst_cell] using
-      Prf.allE i zeros
-  exact rule.impE hi
+  ipra_elim zeros at i with [hi] using [smithZeroColumn]
 
 /-- Every row operation preserves the zero column independently
 of the entries of its coefficient matrix. -/
@@ -61,32 +58,13 @@ theorem smith_left_product_zero_column_at (P C L A n N i j l : PTm k)
     (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j N) (hl : Γ ⊢[PRAAx] lt l (width P))
     (zeros : Γ ⊢[PRAAx] smithZeroColumn (width P) A n j) :
     Γ ⊢[PRAAx] entry (cell (residueMatrixProductRect P C L A n N) i j) l ≐ zero := by
-  let data := dotData P C L A i j l
-  have sumZero : Γ ⊢[PRAAx] ap2 (sumF dotBody) n data ≐ zero := by
-    refine sum_zero_of_bounded dotBody data n (.allI (.impI ?_))
-    let P' := Syn.shift P
-    let C' := Syn.shift C
-    let L' := Syn.shift L
-    let A' := Syn.shift A
-    let n' := Syn.shift n
-    let i' := Syn.shift i
-    let j' := Syn.shift j
-    let l' := Syn.shift l
-    let s : PTm (k+1) := var 0
-    let Δ := lt s n' :: Γ.map Fm.shift
-    have zeros' : Δ ⊢[PRAAx] smithZeroColumn (width P') A' n' j' := by
-      simpa only [P', A', n', j', width, Fm.shift, Syn.shift, subst_fstT, subst_sndT,
-        subst_smithZeroColumn] using zeros.shift.wk
-    have live : Δ ⊢[PRAAx] lt l' (width P') := by
-      simpa only [P', l', width, Syn.shift, subst_fstT, subst_sndT] using (Order.shift_lt hl).wk
-    have column := smith_zero_column_at (width P') A' n' j' s zeros' Prf.hyp0
-    have product := product_vector_zero (modulus P') (productTable P' C') (width P')
-      (cell L' i' s) (cell A' s j') (.orI₂ column)
-    have result := (dot_body_at (Γ := Δ) P' C' L' A' i' j' s l').eqTrans
-      (zero_coordinates_at _ (width P') l' product live)
-    simpa only [Δ, data, P', C', L', A', n', i', j', l', s, Syn.shift, subst_dotData] using result
-  exact (residue_matrix_product_rect_at P C L A n N i j l hi hj hl).eqTrans
-    ((congrAp2 remF sumZero (.eqRefl (modulus P))).eqTrans (rem_zero (modulus P)))
+  refine (residue_matrix_product_rect_at P C L A n N i j l hi hj hl).eqTrans
+    ((congrAp2 remF (sum_zero_of_bounded dotBody (dotData P C L A i j l) n ?_) (.eqRefl (modulus P))).eqTrans
+      (rem_zero (modulus P)))
+  ipra_enter [hs] with [hl, zeros] using [width]
+  exact (dot_body_at _ _ _ _ _ _ (var 0) _).eqTrans
+    (zero_coordinates_at _ _ _ (product_vector_zero _ _ _ _ _
+      (.orI₂ (smith_zero_column_at _ _ _ _ _ zeros hs))) hl)
 
 /-- An original column already killed by the previous active basis
 stays zero after the next actual coefficient product and ordered deletion. -/
@@ -155,10 +133,8 @@ theorem monic_smith_new_killed_column_at (p D S A B O columns m N H i l : PTm k)
   have hc := loc.andE₂.andE₁
   have hi' := slot_bound m r i hi
   have cleared := monic_smith_global_column_cleared p D S A m H hpc hD found strict reduced
-  have inst : Γ ⊢[PRAAx] lt i' n ⟶ neg (i' ≐ r) ⟶ zeroCoordinates (cell X i' c) d := by
-    ipra_simpa_inst [clearedOutsidePivot, Fm.subst_imp, Fm.subst_eq, subst_neg, subst_lt, subst_cell,
-      subst_zeroCoordinates, ConciseIPRA.PTm.subst_succ] using Prf.allE i' cleared
-  have zeros := (inst.impE hi').impE (slot_different r i)
+  have zeros : Γ ⊢[PRAAx] zeroCoordinates (cell X i' c) d := by
+    ipra_elim cleared at i' with [hi', slot_different r i] using [clearedOutsidePivot]
   have digit := zero_coordinates_at (cell X i' c) d l zeros live
   have step := monic_smith_row_matrix_action_at q D F S A r c n i' c l hq hD fit hr hi' hc live
   have rel := smith_column_action_at P C L A oldReading n n N i' c original l positive hi' hc origin live agree

@@ -105,21 +105,8 @@ theorem smith_matrix_cell_divisible_at_minimum (p H q D A n i j : PTm k)
     (hi : Γ ⊢[PRAAx] lt i n) (hj : Γ ⊢[PRAAx] lt j n)
     (reduced : Γ ⊢[PRAAx] divisibleResidueRow q D one (cell A i j)) :
     Γ ⊢[PRAAx] divisibleResidueRow q D (pw p (smithMatrixMinimum p H D A n)) (cell A i j) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  let l : PTm (k+1) := var 0
-  let p' := Syn.shift p
-  let H' := Syn.shift H
-  let D' := Syn.shift D
-  let A' := Syn.shift A
-  let n' := Syn.shift n
-  let i' := Syn.shift i
-  let j' := Syn.shift j
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have divides := smith_matrix_minimum_divides_at p' H' D' A' n' i' j' l
-    (Order.shift_one_le hD).wk (Order.shift_one_le hn).wk (Order.shift_lt hi).wk (Order.shift_lt hj).wk live
-  have small := (reduced.allOpen.wk.impE live).andE₁
-  simpa only [Δ, l, p', H', D', A', n', i', j', Syn.shift, pw, rem, subst_ap2,
-    subst_smithMatrixMinimum, subst_cell, subst_entry] using Prf.andI small divides
+  ipra_enter [hl] with [hD, hn, hi, hj, reduced]
+  exact .andI (HeckeColengthNormalizedColumn.divisible_residue_row_at _ _ _ _ _ reduced hl).andE₁
+    (smith_matrix_minimum_divides_at _ _ _ _ _ _ _ _ hD hn hi hj hl)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithMatrixMinimum

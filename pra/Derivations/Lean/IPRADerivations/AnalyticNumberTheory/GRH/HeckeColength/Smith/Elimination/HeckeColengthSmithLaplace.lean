@@ -37,10 +37,7 @@ private theorem cleared_column_at (A m r c d i : PTm k)
     (h : Γ ⊢[PRAAx] clearedOutsidePivot A m r c d)
     (hi : Γ ⊢[PRAAx] lt i (succ m)) (hne : Γ ⊢[PRAAx] neg (i ≐ r)) :
     Γ ⊢[PRAAx] zeroCoordinates (cell A i c) d := by
-  have row : Γ ⊢[PRAAx] lt i (succ m) ⟶ neg (i ≐ r) ⟶ zeroCoordinates (cell A i c) d := by
-    ipra_simpa_inst [clearedOutsidePivot, Fm.subst_imp, Fm.subst_eq, subst_neg, subst_lt, subst_cell,
-      subst_zeroCoordinates, ConciseIPRA.PTm.subst_succ] using Prf.allE i h
-  exact (row.impE hi).impE hne
+  ipra_elim h at i with [hi, hne] using [clearedOutsidePivot]
 
 private theorem smith_deleted_coordinate_rem (P C A r c m i j l : PTm k)
     (hQ : Γ ⊢[PRAAx] le one (modulus P)) (hc : Γ ⊢[PRAAx] lt c (succ m))
@@ -73,42 +70,8 @@ theorem smith_deleted_residues (P C A r c m : PTm k)
     (Γ ⊢[PRAAx] equalResidueMatrices (modulus P) (width P) m
       (orderedResidueMinor B m r c) (orderedResidueMinor X m r c)) := by
   intro B X cleared
-  refine .allI (.impI (.allI (.impI (.allI (.impI ?_)))))
-  let P' := Syn.shift (Syn.shift (Syn.shift P))
-  let C' := Syn.shift (Syn.shift (Syn.shift C))
-  let A' := Syn.shift (Syn.shift (Syn.shift A))
-  let r' := Syn.shift (Syn.shift (Syn.shift r))
-  let c' := Syn.shift (Syn.shift (Syn.shift c))
-  let m' := Syn.shift (Syn.shift (Syn.shift m))
-  let i : PTm (k+3) := Syn.shift (Syn.shift (var 0 : PTm (k+1)))
-  let j : PTm (k+3) := Syn.shift (var 0 : PTm (k+2))
-  let l : PTm (k+3) := var 0
-  let Δ₁ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  let Δ₂ := lt (var 0) (Syn.shift (Syn.shift m)) :: Δ₁.map Fm.shift
-  let Δ := lt l (Syn.shift (Syn.shift (Syn.shift (width P)))) :: Δ₂.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i m' := by
-    have raw : Δ ⊢[PRAAx] ((lt (var 0) (Syn.shift m)).shift).shift := Prf.hyp0.wk.wk
-    simpa only [i, m', Fm.shift, Syn.shift, subst_lt, Syn.subst_var, Fin.succ_zero_eq_one] using raw
-  have hj : Δ ⊢[PRAAx] lt j m' := by
-    have raw : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift (Syn.shift m))).shift := Prf.hyp0.wk
-    simpa only [j, m', Fm.shift, Syn.shift, subst_lt, Syn.subst_var, Fin.succ_zero_eq_one] using raw
-  have hl : Δ ⊢[PRAAx] lt l (width P') := by
-    simpa only [Δ, l, P', width, Syn.shift, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift (Syn.shift (Syn.shift (width P)))))
-  have hQ' : Δ ⊢[PRAAx] le one (modulus P') := by
-    simpa only [Δ, Δ₁, Δ₂, P', modulus, Syn.shift, List.map_cons, subst_fstT] using
-      (Order.shift_one_le (Order.shift_one_le (Order.shift_one_le hQ))).wk.wk.wk
-  have hc' : Δ ⊢[PRAAx] lt c' (succ m') := by
-    simpa only [Δ, Δ₁, Δ₂, c', m', List.map_cons, Syn.shift, ConciseIPRA.PTm.subst_succ] using
-      (Order.shift_lt (Order.shift_lt (Order.shift_lt hc))).wk.wk.wk
-  have cleared' : Δ ⊢[PRAAx] clearedOutsidePivot (smithRowClear P' C' A' r' c' (succ m')) m' r' c' (width P') := by
-    simpa only [Δ, Δ₁, Δ₂, B, P', C', A', r', c', m', width, List.map_cons, Fm.shift, Syn.shift,
-      subst_clearedOutsidePivot, subst_smithRowClear, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ] using
-        cleared.shift.shift.shift.wk.wk.wk
-  have read := smith_deleted_coordinate_rem P' C' A' r' c' m' i j l hQ' hc' hi hj hl cleared'
-  simpa only [Δ, Δ₁, Δ₂, B, X, P', C', A', r', c', m', i, j, l, Syn.shift, width, modulus,
-    subst_entry, subst_cell, subst_orderedResidueMinor, subst_smithCrossClear, subst_smithRowClear,
-    subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ, Syn.subst_var] using read
+  ipra_enter [hi, hj, hl] with [hQ, hc, cleared] using [B, X, modulus, width]
+  exact smith_deleted_coordinate_rem _ _ _ _ _ _ _ _ _ hQ hc hi hj hl cleared
 
 /-- The original determinant equals the original pivot times the
 determinant of the ordered two-sided residual matrix, with cofactor sign. -/
@@ -134,25 +97,11 @@ theorem monic_smith_cross_laplace_at (q D F S U A r c m l : PTm k)
   let V := residueDeterminant Q T d U L m
   let W := residueDeterminant Q T d U M m
   let Y := cell A r c
-  have positive := HeckeColengthRawPivotUnitReading.raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
-  have agree := smith_deleted_residues P C A r c m positive hc cleared
+  have positive : Γ ⊢[PRAAx] le one Q := HeckeColengthRawPivotUnitReading.raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
+  have agree : Γ ⊢[PRAAx] equalResidueMatrices Q d m L M := smith_deleted_residues P C A r c m positive hc cleared
   have same : Γ ⊢[PRAAx] equalResidues Q d V W := by
-    refine .allI (.impI ?_)
-    let z : PTm (k+1) := var 0
-    let Δ := lt z (Syn.shift d) :: Γ.map Fm.shift
-    let Q' := Syn.shift Q
-    let d' := Syn.shift d
-    let T' := Syn.shift T
-    let U' := Syn.shift U
-    let L' := Syn.shift L
-    let M' := Syn.shift M
-    let m' := Syn.shift m
-    have shifted : Δ ⊢[PRAAx] equalResidueMatrices Q' d' m' L' M' := by
-      simpa only [Q', d', m', L', M', Syn.shift, Fm.shift, subst_equalResidueMatrices] using agree.shift.wk
-    have read := residue_determinant_matrix_congr_at Q' T' d' U' L' M' m' z (Order.shift_one_le positive).wk
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt z d') shifted
-    simpa only [Δ, Q', d', T', U', L', M', m', V, W, z, Syn.shift, subst_residueDeterminant] using
-      congrAp2 remF read (.eqRefl Q')
+    ipra_enter [hl] with [positive, agree] using [V, W]
+    exact congrAp2 remF (residue_determinant_matrix_congr_at _ _ _ _ _ _ _ _ positive hl agree) (.eqRefl _)
   have first := monic_smith_row_clear_determinant_at q D F S U A r c (succ m) l hq hD hF hr hl
   have laplace := monic_residue_pivot_laplace q D F S U B m r c l hq hD hF hr hc hl cleared
   have pivot := smith_row_clear_pivot_at P C A r c (succ m) c hr hc

@@ -91,69 +91,10 @@ theorem monic_smith_global_column_cleared (p D S A m H : PTm k)
     (Γ ⊢[PRAAx] divisibleSourceColumn Q d one Z (n*n)) →
     (Γ ⊢[PRAAx] clearedOutsidePivot (smithRowClear P C A r c n) m r c d) := by
   intro n q F C P Q d Z t a r c strict reduced
-  refine .allI (.impI (.impI (.allI (.impI ?_))))
-  let p' := Syn.shift (Syn.shift p)
-  let D' := Syn.shift (Syn.shift D)
-  let S' := Syn.shift (Syn.shift S)
-  let A' := Syn.shift (Syn.shift A)
-  let m' := Syn.shift (Syn.shift m)
-  let H' := Syn.shift (Syn.shift H)
-  let n' := succ m'
-  let q' := pw p' (succ H')
-  let F' := prescribedMonicWord p' (succ H') D'
-  let C' := monicProductWord q' D' F'
-  let P' := rawPacketFromTensor q' D' C' S'
-  let Q' := modulus P'
-  let d' := width P'
-  let Z' := smithMatrixCells A' n'
-  let t' := minimumValuationPosition p' (succ H') d' Z' (n'*n')
-  let a' := quo t' d'
-  let r' := quo a' n'
-  let c' := rem a' n'
-  let i : PTm (k+2) := var 1
-  let l : PTm (k+2) := var 0
-  let Δ := lt l (Syn.shift (Syn.shift d)) ::
-    (neg (var 0 ≐ Syn.shift r) :: lt (var 0) (succ (Syn.shift m)) :: Γ.map Fm.shift).map Fm.shift
-  have live : Δ ⊢[PRAAx] lt i n' := by
-    have raw : Δ ⊢[PRAAx] (lt (var 0) (succ (Syn.shift m))).shift := Prf.hyp0.wk.wk
-    simpa only [i, n', m', Fm.shift, Syn.shift, subst_lt, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-      Fin.succ_zero_eq_one] using raw
-  have away : Δ ⊢[PRAAx] neg (i ≐ r') := by
-    have raw : Δ ⊢[PRAAx] (neg (var 0 ≐ Syn.shift r)).shift := Prf.hyp0.wk
-    simpa only [i, r', a', t', Z', d', P', C', F', q', n', A', S', H', p', D', m', r, a, t, Z, d, P, C, F, q, n,
-      Fm.shift, Syn.shift, subst_neg, Fm.subst_eq, subst_minimumValuationPosition, subst_smithMatrixCells,
-      subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord, quo, rem, pw, subst_ap2,
-      width, subst_fstT, subst_sndT, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-      Fin.succ_zero_eq_one] using raw
-  have coord : Δ ⊢[PRAAx] lt l d' := by
-    simpa only [Δ, l, d', P', C', F', q', d, P, C, F, q, p', D', S', H', width, Syn.shift, subst_fstT, subst_sndT,
-      subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord, pw, subst_ap2,
-      ConciseIPRA.PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt l (Syn.shift (Syn.shift d)))
-  have prime' : Δ ⊢[PRAAx] le one (ap1 primeCode p') := by
-    simpa only [Δ, p', Syn.shift, subst_ap1, List.map_cons] using
-      (Order.shift_one_le (Order.shift_one_le hpc)).wk.wk.wk
-  have found' : Δ ⊢[PRAAx] lt (firstMonicIrreducibleWord p' D') (pw p' D') := by
-    simpa only [Δ, p', D', Syn.shift, subst_firstMonicIrreducibleWord, pw, subst_ap2, List.map_cons] using
-      (Order.shift_lt (Order.shift_lt found)).wk.wk.wk
-  have strict' : Δ ⊢[PRAAx] lt (smithMatrixMinimum p' (succ H') d' A' n') (succ H') := by
-    simpa only [Δ, p', D', S', A', H', n', m', d', P', C', F', q', n, d, P, C, F, q, Syn.shift,
-      subst_smithMatrixMinimum, width, subst_fstT, subst_sndT, subst_rawPacketFromTensor, subst_monicProductWord,
-      subst_prescribedMonicWord, pw, subst_ap2, ConciseIPRA.PTm.subst_succ, List.map_cons] using
-        (Order.shift_lt (Order.shift_lt strict)).wk.wk.wk
-  have reduced' : Δ ⊢[PRAAx] divisibleSourceColumn Q' d' one Z' (n'*n') := by
-    simpa only [Δ, Q', d', P', C', F', q', p', D', S', H', A', n', m', Z', Q, d, P, C, F, q, n, Z,
-      Syn.shift, Fm.shift, modulus, width, subst_fstT, subst_sndT, subst_rawPacketFromTensor,
-      subst_monicProductWord, subst_prescribedMonicWord, subst_smithMatrixCells, subst_divisibleSourceColumn,
-      pw, subst_ap2, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, List.map_cons] using
-        reduced.shift.shift.wk.wk.wk
-  have hn' : Δ ⊢[PRAAx] le one n' := Order.succ_le_succ (zero_le m')
-  have proof := monic_smith_global_column_zero_at p' D' S' A' n' H' i l prime'
-    (Order.shift_one_le (Order.shift_one_le hD)).wk.wk.wk hn' found' live strict' reduced' away coord
-  simpa only [Δ, i, l, r', c', a', t', Z', d', P', C', F', q', n', A', S', H', p', D', m', r, c, a, t, Z, d,
-    P, C, F, q, n, Syn.shift, subst_smithRowClear, subst_cell, subst_entry, subst_minimumValuationPosition,
-    subst_smithMatrixCells, subst_rawPacketFromTensor, subst_monicProductWord, subst_prescribedMonicWord,
-    quo, rem, pw, subst_ap2, width, subst_fstT, subst_sndT, PTm.subst_mul, ConciseIPRA.PTm.subst_succ,
-    Syn.subst_var, Fin.succ_zero_eq_one, ConciseIPRA.PTm.subst_zero] using proof
+  ipra_enter [live, away, coord] with [hpc, hD, found, strict, reduced]
+    using [n, q, F, C, P, Q, d, Z, t, a, r, c, modulus, width]
+  exact monic_smith_global_column_zero_at _ _ _ _ _ _ _ _ hpc hD
+    (Order.succ_le_succ (zero_le _)) found live strict reduced away coord
 
 /-- The uniform packed determinant step uses the actual computed minimum,
 unchanged pivot, and ordered smaller matrix after both shears. -/
