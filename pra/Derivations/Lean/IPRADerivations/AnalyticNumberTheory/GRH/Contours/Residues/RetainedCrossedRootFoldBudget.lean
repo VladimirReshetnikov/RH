@@ -58,13 +58,12 @@ private theorem fold_affine_cap (f g : PTm 2) (N x y A E D : PTm n) (hD : Γ ⊢
       s A*(ap2 (sumF g) (var 0) (s y)+inst2 g (var 0) (s y))+succ (var 0)*s E).eqTrans ?_
     exact congrAdd (congrMul (.eqRefl _) (sum_succ' g (var 0) (s y)).eqSymm) (.eqRefl _)
 
-/-- A uniform weighted cap, with a shared additive rounding allowance,
-pays the original Gaussian residue sum on the actual principal table. -/
-theorem principal_residue_fold_paid (p y h q J L H S X U A E D : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
-    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le S (num 4*X))
-    (hU : Γ ⊢[PRAAx] le U (S*succ J)) (hD : Γ ⊢[PRAAx] le one D) :
-    let R := PrincipalTaylorSplit.roots q J (reportSplitStage q J L)
+/-- A uniform weighted cap and a shared rounding allowance pay the residue
+sum of any returned packet with a paid signed count. -/
+theorem residue_fold_paid_of_counts (p y h q J H S X U A E D R : PTm n)
+    (hU : Γ ⊢[PRAAx] le U (S*succ J)) (hD : Γ ⊢[PRAAx] le one D)
+    (count : Γ ⊢[PRAAx] le (chargeDenominator*(weightedCounts J H S X U R true+weightedCounts J H S X U R false))
+      (num 28*weightedChargeMass chargeBody J H q)) :
     let s (x : PTm n) := Syn.shift x
     let i : PTm (n+1) := var 0
     let r := entry (s R) i
@@ -75,12 +74,11 @@ theorem principal_residue_fold_paid (p y h q J L H S X U A E D : PTm n)
     (Γ ⊢[PRAAx] bounded (residueFold p y h J S X U R)
       ((num 28*A)*weightedChargeMass chargeBody J H q+chargeDenominator*(length R*E))
       (chargeDenominator*D)) := by
-  intro R s i r hit strict rows
+  intro s i r hit strict rows
   let Z := dataWithWeights J H S X U R
   let W := ap2 (sumF occurrenceBody) (length R) Z
   let C : PTm n := chargeDenominator
   let T := weightedChargeMass chargeBody J H q
-  have count := principal_weighted_count_paid q J L H S X U hq hL hS hX hU strict
   have assignment := occurrence_weight_sum_le J H S X U R hU strict
   have paid : Γ ⊢[PRAAx] le (C*W) (num 28*T) := le_trans (mul_le_mul_left C assignment) count
   have scaled := add_le_add_right (C*(length R*E)) (mul_le_mul_left A paid)
@@ -109,5 +107,26 @@ theorem principal_residue_fold_paid (p y h q J L H S X U A E D : PTm n)
       exact bound_congr (atRow.wk.eqTrans (residue_row_selected _ _ _ _ _ _ _ _ Prf.hyp0)).eqSymm
         (congrAdd (congrMul (.eqRefl _) eq.eqSymm) (.eqRefl _)) (.eqRefl _) (cap.wk.impE Prf.hyp0)
   simpa only [Δ,s,i,M,Z,Z',Syn.shift,subst_length,subst_foldData,subst_dataWithWeights] using bound
+
+/-- A uniform weighted cap, with a shared additive rounding allowance,
+pays the original Gaussian residue sum on the actual principal table. -/
+theorem principal_residue_fold_paid (p y h q J L H S X U A E D : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le S (num 4*X))
+    (hU : Γ ⊢[PRAAx] le U (S*succ J)) (hD : Γ ⊢[PRAAx] le one D) :
+    let R := PrincipalTaylorSplit.roots q J (reportSplitStage q J L)
+    let s (x : PTm n) := Syn.shift x
+    let i : PTm (n+1) := var 0
+    let r := entry (s R) i
+    let hit := crossingBit (s J) (s S) (s X) (s U) r ≐ one
+    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ strictInterior (s J) (s S) (s X) (s U) r))) →
+    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ bounded (rootKernel (s p) (s y) (s h) (s J) r)
+      (s A*weightNumerator (s J) (s H) (binIndex r)+s E) (s D)))) →
+    (Γ ⊢[PRAAx] bounded (residueFold p y h J S X U R)
+      ((num 28*A)*weightedChargeMass chargeBody J H q+chargeDenominator*(length R*E))
+      (chargeDenominator*D)) := by
+  intro R s i r hit strict rows
+  exact residue_fold_paid_of_counts p y h q J H S X U A E D R hU hD
+    (principal_weighted_count_paid q J L H S X U hq hL hS hX hU strict) strict rows
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootFoldBudget

@@ -16,7 +16,8 @@ open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianRationalMetric (bounded)
 open RetainedCrossedRootBin (binIndex realCut)
-open RetainedCrossedRootFoldBudget (principal_residue_fold_paid)
+open RetainedCrossedRootFoldBudget (residue_fold_paid_of_counts)
+open RetainedPrincipalCrossedRootCharge (weightedCounts principal_weighted_count_paid)
 open RetainedCrossedRootWeightCap
   (weightedScale weightedScaleAt commonRounding commonDenominator subst_weightedScaleAt subst_commonRounding subst_commonDenominator
     common_denominator_positive crossed_root_weight_cap_at_amplitude)
@@ -30,17 +31,18 @@ open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The actual principal crossed-root term is paid by the original signed harmonic charge at all three bin branches. -/
-theorem principal_crossed_root_payoff_at_amplitude (K p y h q J L H S X U T B Bhi : PTm n)
+/-- The actual crossed root kernel pays its signed harmonic charge for
+any returned packet with a paid weighted count. -/
+theorem crossed_root_payoff_at_amplitude_of_counts (K p y h q J H S X U T B Bhi R : PTm n)
     (hK : Γ ⊢[PRAAx] le (num 8) K) (hPeak : Γ ⊢[PRAAx] le (num 27*Bhi) (num 4*K*B))
-    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
     (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le S (num 4*X)) (hU : Γ ⊢[PRAAx] le U (S*succ J))
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h) (hT : Γ ⊢[PRAAx] le one T)
     (hH : Γ ⊢[PRAAx] le one H) (Hbound : Γ ⊢[PRAAx] le H h) (scale : Γ ⊢[PRAAx] le y (h*H))
     (short : Γ ⊢[PRAAx] le (num 8*h) y)
     (hdy : Γ ⊢[PRAAx] le y (unit T)) (hdyadic : Γ ⊢[PRAAx] le (y+h) (unit (two*T)))
-    (hsquare : Γ ⊢[PRAAx] le y (B*B)) (hHiSquare : Γ ⊢[PRAAx] le (y+h) (Bhi*Bhi)) :
-    let R := PrincipalTaylorSplit.roots q J (reportSplitStage q J L)
+    (hsquare : Γ ⊢[PRAAx] le y (B*B)) (hHiSquare : Γ ⊢[PRAAx] le (y+h) (Bhi*Bhi))
+    (count : Γ ⊢[PRAAx] le (chargeDenominator*(weightedCounts J H S X U R true+weightedCounts J H S X U R false))
+      (num 28*weightedChargeMass chargeBody J H q)) :
     let s (x : PTm n) := Syn.shift x
     let i : PTm (n+1) := var 0
     let r := entry (s R) i
@@ -50,9 +52,9 @@ theorem principal_crossed_root_payoff_at_amplitude (K p y h q J L H S X U T B Bh
     (Γ ⊢[PRAAx] bounded (residueFold p y h J S X U R)
       ((num 28*weightedScaleAt K p h B)*weightedChargeMass chargeBody J H q+chargeDenominator*(length R*commonRounding p y h J B))
       (chargeDenominator*commonDenominator p h J)) := by
-  intro R s i r hit strict cutoff
-  refine principal_residue_fold_paid p y h q J L H S X U (weightedScaleAt K p h B) (commonRounding p y h J B)
-    (commonDenominator p h J) hq hL hS hX hU (common_denominator_positive p h J hh) strict (.allI (.impI (.impI ?_)))
+  intro s i r hit strict cutoff
+  refine residue_fold_paid_of_counts p y h q J H S X U (weightedScaleAt K p h B) (commonRounding p y h J B)
+    (commonDenominator p h J) R hU (common_denominator_positive p h J hh) count strict (.allI (.impI (.impI ?_)))
   let Δ := hit :: lt i (length (s R)) :: Γ.map Fm.shift
   have live : Δ ⊢[PRAAx] lt i (length (s R)) := Prf.hyp1
   have cross : Δ ⊢[PRAAx] hit := Prf.hyp0
@@ -75,7 +77,32 @@ theorem principal_crossed_root_payoff_at_amplitude (K p y h q J L H S X U T B Bh
       using stable _ _ hdyadic)
     (by simpa only [s,Syn.shift,PTm.subst_mul] using stable _ _ hsquare)
     (by simpa only [s,Syn.shift,PTm.subst_add,PTm.subst_mul] using stable _ _ hHiSquare)
-  simpa only [s,Δ,hit,r,i,R,Syn.shift,subst_weightedScaleAt,subst_commonRounding,subst_commonDenominator] using row
+  simpa only [s,Δ,hit,r,i,Syn.shift,subst_weightedScaleAt,subst_commonRounding,subst_commonDenominator] using row
+
+/-- The actual principal crossed-root term is paid by the original signed harmonic charge at all three bin branches. -/
+theorem principal_crossed_root_payoff_at_amplitude (K p y h q J L H S X U T B Bhi : PTm n)
+    (hK : Γ ⊢[PRAAx] le (num 8) K) (hPeak : Γ ⊢[PRAAx] le (num 27*Bhi) (num 4*K*B))
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le S (num 4*X)) (hU : Γ ⊢[PRAAx] le U (S*succ J))
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h) (hT : Γ ⊢[PRAAx] le one T)
+    (hH : Γ ⊢[PRAAx] le one H) (Hbound : Γ ⊢[PRAAx] le H h) (scale : Γ ⊢[PRAAx] le y (h*H))
+    (short : Γ ⊢[PRAAx] le (num 8*h) y)
+    (hdy : Γ ⊢[PRAAx] le y (unit T)) (hdyadic : Γ ⊢[PRAAx] le (y+h) (unit (two*T)))
+    (hsquare : Γ ⊢[PRAAx] le y (B*B)) (hHiSquare : Γ ⊢[PRAAx] le (y+h) (Bhi*Bhi)) :
+    let R := PrincipalTaylorSplit.roots q J (reportSplitStage q J L)
+    let s (x : PTm n) := Syn.shift x
+    let i : PTm (n+1) := var 0
+    let r := entry (s R) i
+    let hit := crossingBit (s J) (s S) (s X) (s U) r ≐ one
+    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ strictInterior (s J) (s S) (s X) (s U) r))) →
+    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) r))) →
+    (Γ ⊢[PRAAx] bounded (residueFold p y h J S X U R)
+      ((num 28*weightedScaleAt K p h B)*weightedChargeMass chargeBody J H q+chargeDenominator*(length R*commonRounding p y h J B))
+      (chargeDenominator*commonDenominator p h J)) := by
+  intro R s i r hit strict cutoff
+  exact crossed_root_payoff_at_amplitude_of_counts K p y h q J H S X U T B Bhi R hK hPeak hS hX hU
+    hy hh hT hH Hbound scale short hdy hdyadic hsquare hHiSquare
+    (principal_weighted_count_paid q J L H S X U hq hL hS hX hU strict) strict cutoff
 
 theorem principal_crossed_root_payoff_at_original_clock (p y h q J L H S X U T B : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)

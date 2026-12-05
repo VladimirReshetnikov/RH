@@ -92,6 +92,22 @@ private theorem square_paid (z y h T : PTm n)
     (normalize_preserves_value (ZT.ofNat Y) one (le_refl one))
     (le_congr (one_mul _).eqSymm (.eqRefl _) (le_trans raw (mul_le_mul_right E root)))
 
+/-- The common harmonic and rounded-width budgets pay the native
+constant for any literal rational residue sum. -/
+theorem native_norm_of_rounded_width (z r y q J T : PTm n)
+    (hy : Γ ⊢[PRAAx] le (num 100) y) (hT : Γ ⊢[PRAAx] le one T) :
+    let h := reportHT y
+    (Γ ⊢[PRAAx] harmonicBudget q J h T) →
+    (Γ ⊢[PRAAx] bounded z
+      (leadingNumeratorAt (num 8) q J h h*unit r+leadingDenominator J) (leadingDenominator J*unit r)) →
+    (Γ ⊢[PRAAx] nativeRootNorm z y T) := by
+  intro h hc mark
+  have width := report_width_squared y hy
+  have den := positive_product (Γ := Γ) (leadingDenominator J) (unit r)
+    (positive_product _ _ (Common.one_le_succ (num 31)) (weight_denominator_positive J)) (unit_positive r)
+  exact square_paid _ y h T width.andE₂ (bounded_radius_mono _ _ _ _ _ den (le_refl one)
+    (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) (radius_paid r q J h T width.andE₁ hT hc)) mark)
+
 /-- The exact native constant `323` is an object bound on the literal principal residue, once the original harmonic sum is paid. -/
 theorem principal_residue_native_constant (p r n₀ y q J L S X U : PTm n)
     (hy : Γ ⊢[PRAAx] le (num 100) y) (hyn : Γ ⊢[PRAAx] le y (two*n₀))
@@ -110,12 +126,8 @@ theorem principal_residue_native_constant (p r n₀ y q J L S X U : PTm n)
     (Γ ⊢[PRAAx] harmonicBudget q J h T) →
     (Γ ⊢[PRAAx] nativeRootNorm (residueFold p y h J S X U R) y T) := by
   intro h T R s i z hit strict cut hp hc
-  have width := report_width_squared y hy
   have clock := report_dyadic_guards n₀ y hy hyn
   have mark := principal_residue_paid_width p r n₀ y q J L S X U hy hyn hq hL hS hX hU strict cut hp
-  have den := positive_product (Γ := Γ) (leadingDenominator J) (unit r)
-    (positive_product _ _ (Common.one_le_succ (num 31)) (weight_denominator_positive J)) (unit_positive r)
-  exact square_paid _ y h T width.andE₂ (bounded_radius_mono _ _ _ _ _ den (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) (radius_paid r q J h T width.andE₁ clock.andE₁ hc)) mark)
+  exact native_norm_of_rounded_width (residueFold p y h J S X U R) r y q J T hy clock.andE₁ hc mark
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootNativeBudget

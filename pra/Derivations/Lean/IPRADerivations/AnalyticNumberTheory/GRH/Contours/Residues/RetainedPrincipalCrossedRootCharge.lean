@@ -63,6 +63,44 @@ private theorem shift_under {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
 private theorem subst_succ_vars {k : ℕ} (t : PTm k) :
     Syn.subst (fun i => var i.succ) t = Syn.shift t := rfl
 
+/-- The same signed-bin summation pays an arbitrary returned root packet
+from the tight original count at each of its bins. -/
+theorem weighted_count_paid_of_each_bin (q J H S X U R : PTm n)
+    (atBin : let s (x : PTm n) := Syn.shift x
+      let i : PTm (n+1) := var 0
+      (top : Bool) → Γ ⊢[PRAAx] .all (lt i (s (succ J)) ⟶
+        le (chargeDenominator*binCount (mask top) (s R) (data (s J) (s S) (s X) (s U) (s R) i))
+          (num 14*chargeNumerator (s q) i))) :
+    Γ ⊢[PRAAx] le (chargeDenominator*(weightedCounts J H S X U R true+weightedCounts J H S X U R false))
+      (num 28*weightedChargeMass chargeBody J H q) := by
+  let s (x : PTm n) := Syn.shift x
+  let i : PTm (n+1) := var 0
+  let C : PTm n := chargeDenominator
+  let T := weightedChargeBody chargeBody
+  let P (top : Bool) := weightedChargeBody (countBody top)
+  let x := pairT (pairT J H) (countData J S X U R)
+  let z := pairT (pairT J H) q
+  have both := sum_weighted_pair_le (Γ := Γ) (P true) (P false) T T C C (num 14) (num 14) x x z z (succ J)
+  refine le_congr (by change Γ ⊢[PRAAx] C*weightedCounts J H S X U R true+C*weightedCounts J H S X U R false ≐ C*(weightedCounts J H S X U R true+weightedCounts J H S X U R false); ipra_ring)
+    (by change Γ ⊢[PRAAx] num 14*weightedChargeMass chargeBody J H q+num 14*weightedChargeMass chargeBody J H q ≐ _; ipra_ring)
+    (both (.allI (.impI ?_)))
+  let Δ := lt i (s (succ J)) :: Γ.map Fm.shift
+  have oneSide (top : Bool) : Δ ⊢[PRAAx] le
+      (num 16*inst2 (P top) i (s x)) (num 14*inst2 T i (s z)) := by
+    have cb := (atBin top).allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s (succ J)))
+    have rd := (weighted_charge_at (Γ := Δ) (countBody top) (s J) (s H) (countData (s J) (s S) (s X) (s U) (s R)) i).eqTrans
+      (congrMul (.eqRefl _) (count_body_at (s J) (s S) (s X) (s U) (s R) i top))
+    have rz := (weighted_charge_at (Γ := Δ) chargeBody (s J) (s H) (s q) i).eqTrans
+      (congrMul (.eqRefl _) (charge_body_at (s q) i))
+    have paid := le_congr ((congrMul (.eqRefl (num 16)) rd).eqTrans (show Δ ⊢[PRAAx] _ ≐
+      weightNumerator (s J) (s H) i*(chargeDenominator*binCount (mask top) (s R) (data (s J) (s S) (s X) (s U) (s R) i)) by
+        unfold chargeDenominator; ipra_ring)).eqSymm
+      ((congrMul (.eqRefl (num 14)) rz).eqTrans (show Δ ⊢[PRAAx] _ ≐
+        weightNumerator (s J) (s H) i*(num 14*chargeNumerator (s q) i) by ipra_ring)).eqSymm
+      (mul_le_mul_left (weightNumerator (s J) (s H) i) cb)
+    simpa only [P,T,x,z,s,Syn.shift,subst_pairT,subst_countData] using paid
+  simpa only [C,chargeDenominator,Syn.shift,PTm.subst_num,Δ,s,i] using add_le_add₂ (oneSide true) (oneSide false)
+
 /-- Both signed sets of actual crossed principal roots, with each occurrence counted separately,
 are paid by twenty-eight times the original weighted upper-charge numerator. -/
 theorem principal_weighted_count_paid (q J L H S X U : PTm n)
@@ -78,15 +116,7 @@ theorem principal_weighted_count_paid (q J L H S X U : PTm n)
     (Γ ⊢[PRAAx] le (chargeDenominator*(weightedCounts J H S X U R true+weightedCounts J H S X U R false))
       (num 28*weightedChargeMass chargeBody J H q)) := by
   intro R s i strict
-  let C : PTm n := chargeDenominator
-  let T := weightedChargeBody chargeBody
-  let P (top : Bool) := weightedChargeBody (countBody top)
-  let x := pairT (pairT J H) (countData J S X U R)
-  let z := pairT (pairT J H) q
-  have both := sum_weighted_pair_le (Γ := Γ) (P true) (P false) T T C C (num 14) (num 14) x x z z (succ J)
-  refine le_congr (by change Γ ⊢[PRAAx] C*weightedCounts J H S X U R true+C*weightedCounts J H S X U R false ≐ C*(weightedCounts J H S X U R true+weightedCounts J H S X U R false); ipra_ring)
-    (by change Γ ⊢[PRAAx] num 14*weightedChargeMass chargeBody J H q+num 14*weightedChargeMass chargeBody J H q ≐ _; ipra_ring)
-    (both (.allI (.impI ?_)))
+  refine weighted_count_paid_of_each_bin q J H S X U R (fun top => .allI (.impI ?_))
   let Δ := lt i (s (succ J)) :: Γ.map Fm.shift
   let R' := PrincipalTaylorSplit.roots (s q) (s J) (reportSplitStage (s q) (s J) (s L))
   have rootShift : s R = R' := by simp only [s,R,R',Syn.shift,subst_roots,subst_reportSplitStage]
@@ -100,27 +130,13 @@ theorem principal_weighted_count_paid (q J L H S X U : PTm n)
       subst_crossingBit,subst_strictInterior,shift_under,Syn.subst_var,Syn.up_zero,one,PTm.subst_succ,
       PTm.subst_zero,subst_succ_vars,s,i] using strict.shift.wk
   have live : Δ ⊢[PRAAx] le i (s J) := Common.le_of_lt_succ (by simpa only [Δ,s,Syn.shift,PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s (succ J))))
-  have oneSide (top : Bool) : Δ ⊢[PRAAx] le
-      (num 16*inst2 (P top) i (s x)) (num 14*inst2 T i (s z)) := by
-    have nBound := principal_crossed_root_count (Γ := Δ) (s q) (s J) (s L) (s S) (s X) (s U) i top
-      (by simpa [Δ,s,Fm.shift,Syn.shift,one] using hq.shift.wk)
-      (by simpa [Δ,s,Fm.shift,Syn.shift] using hL.shift.wk)
-      (by simpa [Δ,s,Fm.shift,Syn.shift,one] using hS.shift.wk)
-      (by simpa [Δ,s,Fm.shift,Syn.shift] using hX.shift.wk)
-      (by simpa [Δ,s,Fm.shift,Syn.shift] using hU.shift.wk) live strict'
-    have cb := count_le_common_charge_at (s q) i (binCount (mask top) R' (data (s J) (s S) (s X) (s U) R' i)) (num 14) nBound
-    have rd := (weighted_charge_at (Γ := Δ) (countBody top) (s J) (s H) (countData (s J) (s S) (s X) (s U) R') i).eqTrans
-      (congrMul (.eqRefl _) (count_body_at (s J) (s S) (s X) (s U) R' i top))
-    have rz := (weighted_charge_at (Γ := Δ) chargeBody (s J) (s H) (s q) i).eqTrans
-      (congrMul (.eqRefl _) (charge_body_at (s q) i))
-    have paid := le_congr ((congrMul (.eqRefl (num 16)) rd).eqTrans (show Δ ⊢[PRAAx] _ ≐
-      weightNumerator (s J) (s H) i*(chargeDenominator*binCount (mask top) R' (data (s J) (s S) (s X) (s U) R' i)) by
-        unfold chargeDenominator; ipra_ring)).eqSymm
-      ((congrMul (.eqRefl (num 14)) rz).eqTrans (show Δ ⊢[PRAAx] _ ≐
-        weightNumerator (s J) (s H) i*(num 14*chargeNumerator (s q) i) by ipra_ring)).eqSymm
-      (mul_le_mul_left (weightNumerator (s J) (s H) i) cb)
-    rw [← rootShift] at paid
-    simpa only [P,T,x,z,s,Syn.shift,subst_pairT,subst_countData] using paid
-  simpa only [C,chargeDenominator,Syn.shift,PTm.subst_num,Δ,s,i] using add_le_add₂ (oneSide true) (oneSide false)
+  have nBound := principal_crossed_root_count (Γ := Δ) (s q) (s J) (s L) (s S) (s X) (s U) i top
+    (by simpa [Δ,s,Fm.shift,Syn.shift,one] using hq.shift.wk)
+    (by simpa [Δ,s,Fm.shift,Syn.shift] using hL.shift.wk)
+    (by simpa [Δ,s,Fm.shift,Syn.shift,one] using hS.shift.wk)
+    (by simpa [Δ,s,Fm.shift,Syn.shift] using hX.shift.wk)
+    (by simpa [Δ,s,Fm.shift,Syn.shift] using hU.shift.wk) live strict'
+  have cb := count_le_common_charge_at (s q) i (binCount (mask top) R' (data (s J) (s S) (s X) (s U) R' i)) (num 14) nBound
+  simpa only [← rootShift] using cb
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalCrossedRootCharge
