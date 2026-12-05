@@ -214,19 +214,16 @@ elab_rules : tactic
       if numAlls > 0 || !userLs.isEmpty then
         let locTerms : Array (TSyntax [`term, ``Lean.Parser.Tactic.locationType]) :=
           (pIdents ++ carried.map Prod.fst).map fun id => ⟨id.raw⟩
-        if numAlls > 0 then
+        let simpLemmas ← if numAlls > 0 then do
           let lFm ← `(Lean.Parser.Tactic.simpLemma| LeanProofs.ConciseIPRA.Fm.shift)
           let lSyn ← `(Lean.Parser.Tactic.simpLemma| LeanProofs.ConciseIPRA.Syn.shift)
-          let allLs := #[lFm, lSyn] ++ userLs
-          if locTerms.isEmpty then
-            evalTactic (← `(tactic| try simp [$allLs,*]))
-          else
-            evalTactic (← `(tactic| try simp [$allLs,*] at $[$locTerms]* ⊢))
+          pure (#[lFm, lSyn] ++ userLs)
+        else pure userLs
+        if locTerms.isEmpty then
+          evalTactic (← `(tactic| simp (config := { failIfUnchanged := false }) [$simpLemmas,*]))
         else
-          if locTerms.isEmpty then
-            evalTactic (← `(tactic| try simp [$userLs,*]))
-          else
-            evalTactic (← `(tactic| try simp [$userLs,*] at $[$locTerms]* ⊢))
+          evalTactic (← `(tactic| simp (config := { failIfUnchanged := false })
+            [$simpLemmas,*] at $[$locTerms]* ⊢))
 
 /-- `ipra_elim h at t (with [p₁, …])? (using [l₁, …])?`: instantiate a universally
 quantified derivation `h` at `t` and apply modus ponens with `[p₁, …]`. -/
@@ -305,12 +302,14 @@ syntax "ipra_step " "[" ident,* "]" (" with " "[" ipraCarry,* "]")?
 
 macro_rules
   | `(tactic| ipra_step [$ps,*] $[with [$cs,*]]? $[using [$ls,*]]?) => do
-    if ps.getElems.size == 1 then
+    match ps.getElems.size with
+    | 1 =>
       `(tactic| (refine LeanProofs.IPRA.step1_of_all ?_
                  ipra_enter [$ps,*] $[with [$cs,*]]? $[using [$ls,*]]?))
-    else
+    | 2 =>
       `(tactic| (refine LeanProofs.IPRA.step_of_all ?_
                  ipra_enter [$ps,*] $[with [$cs,*]]? $[using [$ls,*]]?))
+    | _ => Lean.Macro.throwError "ipra_step expects one or two premise names"
 
 /-- `ipra_eqSubst φ using hab, h [l₁, …]?`: transport `h : Γ ⊢ φ[a]` to `Γ ⊢ φ[b]` along `hab : Γ ⊢ a ≐ b`. -/
 syntax "ipra_eqSubst " term:max " using " term ", " term:max (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
