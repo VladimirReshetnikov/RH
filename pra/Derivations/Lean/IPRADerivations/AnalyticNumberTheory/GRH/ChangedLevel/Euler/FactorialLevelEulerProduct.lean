@@ -46,7 +46,7 @@ theorem modulus_positive (q M : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le one (modulus q M) :=
   positive_product q (fact M) hq (Common.one_le_of_pos (Primes.fact_pos M))
 
-private theorem nonunit (q M i : PTm n)
+theorem nonunit (q M i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i M) (h1 : Γ ⊢[PRAAx] le one i) :
     Γ ⊢[PRAAx] neg (gcd (succ i) (modulus q M) ≐ one) := by
   have hn := Common.succ_pos (Γ := Γ) i
