@@ -116,37 +116,33 @@ private theorem original_band (q y : PTm n) :
         (le_add_left _ _))
   exact le_trans (le_add_right (y+h) one) (le_trans floor (le_add_right J (num 8)))
 
-/-- The finite inverse-square side error of the actual Perron average
-is at most one on the original report rectangle. -/
-theorem perron_side_paid_at_report (v q y H : PTm n)
+/-- The report height pays the side error for any observation within the
+shared principal and nonprincipal observation bound. -/
+theorem perron_side_paid_at_observation (s q y : PTm n)
     (hy : Γ ⊢[PRAAx] le (num 100) y) (hq : Γ ⊢[PRAAx] le one q)
-    (hv : Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y)))
-    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8)) :
+    (hs : Γ ⊢[PRAAx] le s (num 12*majorantBits q (reportJT q y)+num 51)) :
     let h := reportHT y
     let J := reportJT q y
-    let s := observationPrecision (succ (valueClock v y h H)) q J
     Γ ⊢[PRAAx] le (coefficientCap s*(cutoffSideBudget (y+h)+cutoffSideBudget y)) (num 64*(h*J)) := by
-  intro h J s
+  intro h J
   let B := majorantBits q J
   let Q := q+num 20
   let A := y+h+one
   let Y := pw A (num 3)
   have hh := (report_smoothing_guards y hy).andE₁
-  have hs : Γ ⊢[PRAAx] le s (num 10*B+num 51) :=
-    euler_observation_bound v q J y h H hq hv (original_band q y) hH
   have hb : Γ ⊢[PRAAx] le B (num 5*q+num 12*h+num 71) := report_bits_bound q y hy
   have log : Γ ⊢[PRAAx] le (binaryLength (dyadic (shell s))) (two*(s+num 5)) :=
     exponent_of_bound (le_refl (unit (two*(s+num 5))))
-  have obs : Γ ⊢[PRAAx] le (coefficientCap s) (num 6500*q+num 15600*h+num 99580) := by
+  have obs : Γ ⊢[PRAAx] le (coefficientCap s) (num 7800*q+num 18720*h+num 118040) := by
     unfold coefficientCap
-    ipra_le 65*sl log + 130*sl hs + 1300*sl hb
+    ipra_le 65*sl log + 130*sl hs + 1560*sl hb
   have qh : Γ ⊢[PRAAx] le one (q*h) := GaussianRationalHorner.positive_product _ _ hq hh
   have qSmall : Γ ⊢[PRAAx] le q (q*h) :=
     le_congr (Common.mul_one_right q) (.eqRefl _) (mul_le_mul_left q hh)
   have hSmall : Γ ⊢[PRAAx] le h (q*h) :=
     le_congr (one_mul h) (.eqRefl _) (mul_le_mul_right h hq)
-  have obs' : Γ ⊢[PRAAx] le (coefficientCap s) (num 130000*q*h) := by
-    ipra_le sl obs + 6500*sl qSmall + 15600*sl hSmall + 99580*sl qh + 8320*sl (zero_le (q*h))
+  have obs' : Γ ⊢[PRAAx] le (coefficientCap s) (num 150000*q*h) := by
+    ipra_le sl obs + 7800*sl qSmall + 18720*sl hSmall + 118040*sl qh + 5440*sl (zero_le (q*h))
   have c1 : Γ ⊢[PRAAx] le (pw (y+h) (num 3)) Y := pw_le_pw (num 3) (le_add_right (y+h) one)
   have c0 : Γ ⊢[PRAAx] le (pw y (num 3)) Y :=
     pw_le_pw (num 3) (le_trans (le_add_right y h) (le_add_right (y+h) one))
@@ -158,12 +154,46 @@ theorem perron_side_paid_at_report (v q y H : PTm n)
       (.eqRefl _) (le_add_left _ _)
   have qBound : Γ ⊢[PRAAx] le q (pw Q two) :=
     le_trans (le_add_right q (num 20)) (le_base_pw Common.one_le_two)
-  have coef : Γ ⊢[PRAAx] le (num 4160000*q) (num 64000000*pw Q two) :=
-    Common.mul_le_mul (le_of_eq_add (d := num 59840000) (by ipra_ring)) qBound
+  have coef : Γ ⊢[PRAAx] le (num 4800000*q) (num 64000000*pw Q two) :=
+    Common.mul_le_mul (le_of_eq_add (d := num 59200000) (by ipra_ring)) qBound
   have total := mul_le_mul_right (h*Y) coef
   have endCap : Γ ⊢[PRAAx] le ((num 64000000*pw Q two)*(h*Y)) (num 64*(h*J)) :=
     le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (num 64*h) base)
   exact le_trans (Common.mul_le_mul obs' c)
     (le_trans (le_congr (by ipra_ring) (.eqRefl _) total) endCap)
+
+/-- The finite inverse-square side error of the actual nonprincipal
+Perron average is at most one on the original report rectangle. -/
+theorem perron_side_paid_at_report (v q y H : PTm n)
+    (hy : Γ ⊢[PRAAx] le (num 100) y) (hq : Γ ⊢[PRAAx] le one q)
+    (hv : Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y)))
+    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8)) :
+    let h := reportHT y
+    let J := reportJT q y
+    let s := observationPrecision (succ (valueClock v y h H)) q J
+    Γ ⊢[PRAAx] le (coefficientCap s*(cutoffSideBudget (y+h)+cutoffSideBudget y)) (num 64*(h*J)) := by
+  intro h J s
+  let B := majorantBits q J
+  have hs : Γ ⊢[PRAAx] le s (num 10*B+num 51) :=
+    euler_observation_bound v q J y h H hq hv (original_band q y) hH
+  exact perron_side_paid_at_observation s q y hy hq
+    (le_trans hs (le_of_eq_add (d := two*B) (by ipra_ring)))
+
+/-- The bare side radius used in the principal report average is at most
+one. The side cap already pays an extra factor of 65. -/
+theorem principal_perron_side_paid (q y : PTm n)
+    (hy : Γ ⊢[PRAAx] le (num 100) y) (hq : Γ ⊢[PRAAx] le one q) :
+    let h := reportHT y
+    let J := reportJT q y
+    let s := num 12*majorantBits q J
+    let X := dyadic (shell s)
+    Γ ⊢[PRAAx] le (binaryLength X*(cutoffSideBudget (y+h)+cutoffSideBudget y)) (h*J) := by
+  intro h J s X
+  have paid := perron_side_paid_at_observation s q y hy hq
+    (show Γ ⊢[PRAAx] le s (s+num 51) from le_add_right _ _)
+  apply LeanProofs.IPRA.mul_le_cancel (d' := num 64)
+  have weakened : Γ ⊢[PRAAx] le (num 64*(h*J)) (num 65*(h*J)) :=
+    mul_le_mul_right (h*J) (le_succ_self (num 64))
+  exact le_congr (by dsimp only [coefficientCap,X]; ipra_ring) (.eqRefl _) (le_trans paid weakened)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportEulerSideBudget
