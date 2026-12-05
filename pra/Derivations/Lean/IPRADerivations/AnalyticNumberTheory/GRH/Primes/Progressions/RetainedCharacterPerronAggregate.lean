@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedPrincipalMixedPerronAverage
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.RetainedNonprincipalReportAverageAlignment
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.RetainedPrincipalJointReportBound
@@ -38,7 +39,7 @@ open GaussianRationalFubini (columnSumBody columnFirst)
 open GaussianNameArithmetic (sum_difference_cancel_right)
 open GaussianReconstructionRoots (distance_triangle distance_zero_iff)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianRationalDistanceOrder (distance_congr)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalSyntheticDivision (qzero_add)
 open GaussianRootSchedule (binaryLength subst_binaryLength)
 open GeneratedExponentTables (block count subst_count)
@@ -47,9 +48,12 @@ open ComparatorHarmonicProgressions (harmonicWeight)
 open RetainedCharacterHarmonicSum (weightedData subst_weightedData)
 open RetainedCharacterHarmonicFubini (matrixBody characterFirst character_first_against_progression)
 open RetainedCharacterColumnCancellation (columnPrecision)
-open RetainedCharacterHarmonicCutoffReadback (sampled_average_against_character_row)
+open RetainedCharacterHarmonicCutoffReadback
+  (sampled_average_against_character_row principalHarmonicData subst_principalHarmonicData
+    principalHarmonicBody principal_harmonic_body_at principal_harmonic_cutoff_readback)
+open RetainedPrincipalMixedPerronAverage (sampled_average_against_cutoff_sum)
 open RetainedComparatorHarmonicCutoff (rowErrorNumerator rowErrorDenominator subst_rowErrorNumerator
-  subst_rowErrorDenominator row_error_denominator_positive)
+  subst_rowErrorDenominator row_error_denominator_positive principal_coefficient_against_harmonic)
 open RetainedRightPerronSmoothedAverage (sampledAverage)
 open RetainedPrimePowerEulerName (clock subst_clock charClock subst_charClock)
 open RetainedPrimePowerCoefficients (coefficientData subst_coefficientData coefficientBody)
@@ -281,5 +285,86 @@ theorem certified_report_character_average (v n₀ y q H : PTm n)
     (count q*(num 5637*R)) (num 5638*R) one (le_refl one)
     ((distance_zero_iff _ _ _ (le_refl one)).iffMpr hn) hp
   exact distance_congr (.eqRefl _) (qzero_add _ hc) (by ipra_ring) (.eqRefl _) joined
+
+/-- Add the exact principal smoothing cost to the finite logarithm retiming. -/
+def principalRowError (p y h X D : PTm n) : PTm n :=
+  (h*binaryLength (y+h))*rowErrorDenominator p X D+succ y*rowErrorNumerator p X D
+
+/-- The actual principal sample compares to the literal principal column
+at the same factorial scale as the other character rows. -/
+theorem sampled_principal_against_harmonic_row (s p y h q X D : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hX : Γ ⊢[PRAAx] le one X) (hD : Γ ⊢[PRAAx] le one D)
+    (hy : Γ ⊢[PRAAx] le y X) :
+    Γ ⊢[PRAAx] distanceBounded (RetainedPrincipalMixedPerronAverage.sampledAverage q p y h)
+      (principalRow s y q X D) (principalRowError p y h X D) (rowErrorDenominator p X D) := by
+  let M := harmonicDyadicMesh X D
+  let L := harmonicDyadicHorizon X D
+  let z := principalHarmonicData q M L
+  let A := rowErrorNumerator p X D
+  let E := rowErrorDenominator p X D
+  have pos := row_error_denominator_positive p X D hX hD
+  have rows : Γ ⊢[PRAAx] Fm.all (lt (var 0) (succ (Syn.shift y)) ⟶
+      distanceBounded (RetainedPrincipalMixedPerronColumns.coefficient (Syn.shift q) (Syn.shift p) (var 0))
+        (inst2 principalHarmonicBody (var 0) (Syn.shift z)) (Syn.shift A) (Syn.shift E)) := by
+    refine .allI (.impI ?_)
+    let sh (t : PTm n) := Syn.shift t
+    let j : PTm (n+1) := var 0
+    let Δ := lt j (succ (sh y)) :: Γ.map Fm.shift
+    have hj : Δ ⊢[PRAAx] le j (sh X) :=
+      le_trans (Order.le_of_lt_succ Prf.hyp0) (Order.shift_le hy).wk
+    have retime := principal_coefficient_against_harmonic (sh q) (sh p) (sh X) (sh D) j
+      (Order.shift_one_le hX).wk (Order.shift_one_le hD).wk hj
+    have read := principal_harmonic_body_at (Γ := Δ) (sh q) (harmonicDyadicMesh (sh X) (sh D))
+      (harmonicDyadicHorizon (sh X) (sh D)) j
+    have row := distance_congr (.eqRefl _) read.eqSymm (.eqRefl _) (.eqRefl _) retime
+    have dataShift : Syn.shift z = principalHarmonicData (sh q) (harmonicDyadicMesh (sh X) (sh D))
+        (harmonicDyadicHorizon (sh X) (sh D)) := by
+      rw [show Syn.shift z = principalHarmonicData (sh q) (Syn.shift M) (Syn.shift L) by
+        simp only [z,sh,Syn.shift,subst_principalHarmonicData],
+        harmonic_mesh_shift X D, harmonic_horizon_shift X D]
+    rw [dataShift]
+    simpa only [A,E,Δ,sh,j,Syn.shift,subst_rowErrorNumerator,subst_rowErrorDenominator] using row
+  exact distance_congr (.eqRefl _) (principal_harmonic_cutoff_readback q (charClock s) X D y)
+    (.eqRefl _) (.eqRefl _)
+    (sampled_average_against_cutoff_sum q p y h principalHarmonicBody z A E hh pos rows)
+
+/-- On the original accepted grids, the exact aggregate consumed by the
+comparator is close to the pole center with the principal row retiming paid. -/
+theorem certified_report_literal_average (v n₀ y q H X D : PTm n)
+    (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀) (hny : Γ ⊢[PRAAx] le n₀ y)
+    (hyn : Γ ⊢[PRAAx] le y (two*n₀)) (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀)
+    (hv : Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y)))
+    (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H) (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
+    (hleft : Γ ⊢[PRAAx] leftCertificateBit q n₀ y ≐ one)
+    (hord : Γ ⊢[PRAAx] reportOrdinalsAccepted n₀ y q)
+    (hX : Γ ⊢[PRAAx] le one X) (hD : Γ ⊢[PRAAx] le one D) (hyX : Γ ⊢[PRAAx] le y X) :
+    let h := reportHT y
+    let s := nonprincipalReportObservation v q y H
+    let p := RetainedPrincipalFiniteEulerSchedule.sampleClock q (reportJT q y) (reportLT n₀)
+    let E := rowErrorDenominator p X D
+    let R := (num 5637*count q+num 5638)*reportRadius n₀ y
+    Γ ⊢[PRAAx] distanceBounded (qadd (nonprincipalAverageSum s y h q) (principalRow s y q X D))
+      (RetainedPrincipalPoleCenter.center y h) (principalRowError p y h X D+R*E) E := by
+  intro h s p E R
+  let N := nonprincipalAverageSum s y h q
+  let P := principalRow s y q X D
+  let S := RetainedPrincipalMixedPerronAverage.sampledAverage q p y h
+  let C := RetainedPrincipalPoleCenter.center y h
+  let A := principalRowError p y h X D
+  have hh := (RetainedCrossedRootReportScale.report_smoothing_guards y (le_trans hn₀ hny)).andE₁
+  have hE := row_error_denominator_positive p X D hX hD
+  have retime : Γ ⊢[PRAAx] distanceBounded S P A E :=
+    sampled_principal_against_harmonic_row s p y h q X D hh hX hD hyX
+  have same : Γ ⊢[PRAAx] distanceBounded N N zero E :=
+    GaussianRationalPowerDifference.distance_refl_zero N E hE
+  have shift : Γ ⊢[PRAAx] distanceBounded (qadd N P) (qadd N S) A E :=
+    distance_congr (.eqRefl _) (.eqRefl _) (zero_add A) (.eqRefl _)
+      (GaussianNameArithmetic.sum_distance N N P S zero A E hE same
+        (distance_symmetric _ _ _ _ hE retime))
+  have centered : Γ ⊢[PRAAx] distanceBounded (qadd N S) C R one :=
+    certified_report_character_average v n₀ y q H hn₀ hny hyn hq hqn hv hWin hH hleft hord
+  exact distance_congr (.eqRefl _) (.eqRefl _)
+    (congrAdd (Common.mul_one_right A) (.eqRefl _)) (Common.mul_one_right E)
+    (distance_triangle _ _ _ _ _ _ _ hE (le_refl one) shift centered)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronAggregate

@@ -27,6 +27,8 @@ open GaussianRationalMatrixFiniteSums (negative_as_minusOne sum_zero_of_terms ze
 open GaussianRationalMetric (bounded distanceBounded qnegative subst_distanceBounded subst_qnegative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
+open GaussianRationalRiemannRefinement (sum_distance)
+open GaussianUniformFiniteSumBound (summandsBounded)
 open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product_one_left)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision
@@ -39,7 +41,8 @@ open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength
 open PrincipalTaylorCommonHead (unitSample)
 open RetainedEulerWeightedProduct (logWeight)
 open RetainedPrimeAverageUnsmoothing
-  (literal_average_eq rampBody rampNumerator ramp_body_at smoothed subst_rampNumerator subst_windowData windowData)
+  (average_distance cutoff literal_average_eq rampBody rampNumerator ramp_body_at smoothed
+    subst_rampNumerator subst_windowData window_at windowBody windowData)
 open RetainedPrimePowerCoefficients (base exponent indicator indicator_support)
 open RetainedPrimePowerConvolution (log_weight_bound)
 open RetainedPrimePowerEulerName (clock shell subst_clock subst_shell)
@@ -110,6 +113,48 @@ def sampledAverage (q p y h : PTm n) : PTm n := smoothed principalBody y h (pair
 
 theorem sampled_average_canonical (q p y h : PTm n) :
     Γ ⊢[PRAAx] canonical (sampledAverage q p y h) := qadd_canonical _ _
+
+private theorem principal_window_bound (q p y h : PTm n) :
+    Γ ⊢[PRAAx] summandsBounded (windowBody principalBody) h (windowData y h (pairT q p))
+      (binaryLength (y+h)) one := by
+  refine .allI (.impI ?_)
+  simp only [Syn.shift,subst_windowData,subst_pairT,PTm.subst_add,subst_binaryLength,
+    one,PTm.subst_succ,PTm.subst_zero]
+  let sh (t : PTm n) := Syn.shift t
+  let j : PTm (n+1) := var 0
+  let Δ := lt j (sh h) :: Γ.map Fm.shift
+  let N := sh y+succ j
+  let B := binaryLength (sh y+sh h)
+  have live : Δ ⊢[PRAAx] lt j (sh h) := Prf.hyp0
+  have hN : Δ ⊢[PRAAx] le N (unit B) :=
+    le_trans (add_le_add_left (sh y) live) (binary_length_correct (sh y+sh h)).andE₁
+  have read := (window_at (Γ := Δ) principalBody (sh y) (sh h) (pairT (sh q) (sh p)) j).eqTrans
+    (principal_body_at (sh q) (sh p) N)
+  exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) (coefficient_bound (sh q) (sh p) N B hN)
+
+/-- Compare the actual principal ramp to any checked retiming of its
+terms through the original cutoff, including the entire smoothing window. -/
+theorem sampled_average_against_cutoff_sum (q p y h : PTm n) (g : PTm 2) (x A E : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hE : Γ ⊢[PRAAx] le one E)
+    (rows : Γ ⊢[PRAAx] Fm.all (lt (var 0) (succ (Syn.shift y)) ⟶
+      distanceBounded (coefficient (Syn.shift q) (Syn.shift p) (var 0))
+        (inst2 g (var 0) (Syn.shift x)) (Syn.shift A) (Syn.shift E))) :
+    Γ ⊢[PRAAx] distanceBounded (sampledAverage q p y h) (sum g (succ y) x)
+      ((h*binaryLength (y+h))*E+succ y*A) E := by
+  have ramp := average_distance principalBody y h (pairT q p) (binaryLength (y+h)) one hh (le_refl one)
+    (principal_window_bound q p y h)
+  have retimed : Γ ⊢[PRAAx] distanceBounded (cutoff principalBody y (pairT q p)) (sum g (succ y) x)
+      (succ y*A) E := by
+    refine sum_distance principalBody g (succ y) (pairT q p) x A E hE (.allI (.impI ?_))
+    simp only [Syn.shift,subst_pairT,PTm.subst_succ]
+    let Δ := lt (var 0) (succ (Syn.shift y)) :: Γ.map Fm.shift
+    have step : Δ ⊢[PRAAx] distanceBounded (coefficient (Syn.shift q) (Syn.shift p) (var 0))
+        (inst2 g (var 0) (Syn.shift x)) (Syn.shift A) (Syn.shift E) := .impE rows.allOpen.wk Prf.hyp0
+    exact distance_congr (principal_body_at (Syn.shift q) (Syn.shift p) (var 0)).eqSymm
+      (.eqRefl _) (.eqRefl _) (.eqRefl _) step
+  exact distance_congr (.eqRefl _) (.eqRefl _)
+    (congrAdd (.eqRefl _) (Common.mul_one_right _)) (one_mul E)
+    (distance_triangle _ _ _ _ _ _ _ (le_refl one) hE ramp retimed)
 
 /-- A cutoff covering the smoothing interval gives exactly the original finite average. -/
 theorem sampledRampSum_eq_average (q p y h X : PTm n)

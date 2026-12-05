@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPrincipalMixedPerronColumns
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedComparatorHarmonicRetiming
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedPerronPrimeCutoff
 
@@ -12,9 +13,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ChangedLevelCharacterSamples (sample subst_sample)
 open GammaEulerConstantName (mesh mesh_positive subst_mesh)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_radius_scale)
 open GaussianRationalHorner (qmul qzero positive_product)
-open GaussianRationalMetric (distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded)
+open GaussianCoefficientNameBounds (bounded_radius_mono_one)
+open GaussianDominantPairAlgebra (radius_bounded)
+open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalRoundedPower (multiply_distance_bound)
+open PrincipalTaylorCommonHead (unitSample)
 open StandardGaussianFiniteFolds (naturalPoint)
 open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
@@ -136,6 +142,68 @@ theorem coefficient_against_harmonic (q o c p X D j : PTm n)
         (mesh_denominator_positive p X D hX.wk hD.wk) char log
     exact GaussianRationalRoundedPower.multiply_distance_bound (naturalPoint (indicator j)) v w A E
       pos.wk mask inner
+
+/-- Retiming the principal logarithm preserves the unit mask of the
+whole prime power and uses its actual base on the comparator mesh. -/
+theorem principal_coefficient_against_harmonic (q p X D j : PTm n)
+    (hX : Γ ⊢[PRAAx] le one X) (hD : Γ ⊢[PRAAx] le one D)
+    (hj : Γ ⊢[PRAAx] le j X) :
+    let m := harmonicDyadicMesh X D
+    let l := harmonicDyadicHorizon X D
+    let w := sharedHarmonicPoint (base j) m l
+    Γ ⊢[PRAAx] distanceBounded (RetainedPrincipalMixedPerronColumns.coefficient q p j)
+      (qmul (qmul (naturalPoint (indicator j)) w) (unitSample q j))
+      (rowErrorNumerator p X D) (rowErrorDenominator p X D) := by
+  intro m l w
+  let C := naturalPoint (indicator j)
+  let U := unitSample q j
+  let A := rowErrorNumerator p X D
+  let E := rowErrorDenominator p X D
+  let f := ComplexPhase.logSample p (base j)
+  let source := RetainedPrincipalMixedPerronColumns.coefficient q p j
+  let target := qmul (qmul C w) U
+  have positive : Γ ⊢[PRAAx] le one E := row_error_denominator_positive p X D hX hD
+  have choice : Γ ⊢[PRAAx] (indicator j ≐ zero) ⋎ (indicator j ≐ one) := by
+    unfold indicator
+    exact LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases _ _
+  refine .orE choice ?_ ?_
+  · let Δ := (indicator j ≐ zero) :: Γ
+    have off : Δ ⊢[PRAAx] C ≐ qzero := by
+      change Δ ⊢[PRAAx] naturalPoint (indicator j) ≐ naturalPoint zero
+      ipra_congr (naturalPoint (var 0) : PTm 1) with [Prf.hyp0] using [subst_naturalPoint]
+    have zeroRow (x : PTm n) : Δ ⊢[PRAAx] qmul (qmul C x) U ≐ qzero :=
+      (qmul_congr ((qmul_congr off (.eqRefl x)).eqTrans (qmul_zero_left x)) (.eqRefl U)).eqTrans
+        (qmul_zero_left U)
+    exact distance_congr (show Δ ⊢[PRAAx] source ≐ qzero from zeroRow f).eqSymm
+      (show Δ ⊢[PRAAx] target ≐ qzero from zeroRow w).eqSymm (.eqRefl _) (.eqRefl _)
+      (distance_radius_mono_same positive.wk (zero_le A)
+        (GaussianRationalPowerDifference.distance_refl_zero qzero E positive.wk))
+  · let Δ := (indicator j ≐ one) :: Γ
+    have on : Δ ⊢[PRAAx] indicator j ≐ one := Prf.hyp0
+    have active := indicator_support j on
+    have hj₂ : Δ ⊢[PRAAx] le two j :=
+      le_trans active.andE₁.andE₁ (le_congr (pw_one _) active.andE₂.andE₂
+        (PowerCleared.pw_le_exp (Common.pos_of_one_le (le_trans Common.one_le_two active.andE₁.andE₁))
+          active.andE₂.andE₁))
+    have hb := le_trans Common.one_le_two active.andE₁.andE₁
+    have hbx := le_trans (base_divides j hj₂).andE₂ hj.wk
+    have raw := log_sample_against_comparator_weight p (base j) X D hb hbx hD.wk
+    have basePos : Δ ⊢[PRAAx] le one (mesh p*m) := mesh_denominator_positive p X D hX.wk hD.wk
+    have scaled : Δ ⊢[PRAAx] distanceBounded f w (num 64*(mesh p+m)) E :=
+      distance_congr (.eqRefl _) (.eqRefl _) (mul_comm _ _) (mul_comm _ _)
+        (distance_radius_scale basePos (Common.one_le_succ (num 63)) raw)
+    have near : Δ ⊢[PRAAx] distanceBounded f w A E :=
+      distance_radius_mono_same positive.wk (mul_le_mul_right (mesh p+m) (le_succ_self (num 64))) scaled
+    have mask : Δ ⊢[PRAAx] C ≐ naturalPoint one := by
+      ipra_congr (naturalPoint (var 0) : PTm 1) with [on] using [subst_naturalPoint]
+    have maskBound : Δ ⊢[PRAAx] bounded C one one :=
+      GaussianRationalReciprocal.bound_congr mask.eqSymm (.eqRefl _) (.eqRefl _)
+        (CharacterPiRadius.natural_point_bounded one)
+    have unitBound : Δ ⊢[PRAAx] bounded U one one :=
+      bounded_radius_mono_one (Common.eqb_le_one _ _) (radius_bounded _ _ (le_refl one))
+    have weighted := multiply_distance_bound C f w A E positive.wk maskBound near
+    exact distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
+      (multiply_distance_bound U (qmul C f) (qmul C w) A E positive.wk unitBound weighted)
 
 def harmonicCutoff (s y q o X D : PTm n) : PTm n :=
   cutoff harmonicBody y (harmonicData q o (charClock s) X D)
