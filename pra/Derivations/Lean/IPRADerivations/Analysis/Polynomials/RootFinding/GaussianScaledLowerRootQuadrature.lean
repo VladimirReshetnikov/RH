@@ -18,7 +18,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianScaledLowerRootQuadrature
 
 open_ipra
 open GaussianEulerLowerTailRootGrid (rootDenominator rootNumerator timeNumerator timeDenominator)
-open GaussianEulerLowerTailPartition (cutF cutData offset offset_at panelWidth totalWidth root_right_guard uniform_panel_width grouped_original_quadrature)
+open GaussianEulerLowerTailPartition (cutF cutData offset offset_at panelWidth totalWidth root_right_guard
+  uniform_panel_width grouped_original_quadrature subst_panelWidth)
 open GaussianEulerLowerTailRowBound (stepScale right_width)
 open GaussianCompactRiemannName (sampleBody sampleData quadrature sample_body_at)
 open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)
@@ -33,9 +34,6 @@ open GaussianEulerCompactLowerTail (subst_rootDenominator subst_rootNumerator su
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 attribute [local simp] subst_rootDenominator subst_rootNumerator subst_timeNumerator subst_timeDenominator
-
-@[simp] private theorem subst_panelWidth {m : ℕ} (σ : Fin n → PTm m) (i H p q A : PTm n) :
-    Syn.subst σ (panelWidth i H p q A) = panelWidth (Syn.subst σ i) (Syn.subst σ H) (Syn.subst σ p) (Syn.subst σ q) (Syn.subst σ A) := by simp [panelWidth]
 
 def gridData (s H p q k R x : PTm n) : PTm n := sampleData s (totalWidth H p q (succ k)) (timeNumerator zero H p q (succ k))
   (totalWidth H p q (succ k)) (timeDenominator H q (succ k) R) x

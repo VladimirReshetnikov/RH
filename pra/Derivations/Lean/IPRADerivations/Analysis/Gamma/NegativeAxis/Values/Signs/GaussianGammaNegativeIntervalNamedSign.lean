@@ -63,27 +63,9 @@ theorem odd_interval_sign (N : PTm n) (h : Γ ⊢[PRAAx] par N ≐ one) : Γ ⊢
 theorem sign_cases (N : PTm n) : Γ ⊢[PRAAx] (signUnit (succ N) ≐ qone) ⋎ (signUnit (succ N) ≐ minusOne) :=
   .orE (par_cases N) (.orI₂ (even_interval_sign N Prf.hyp0)) (.orI₁ (odd_interval_sign N Prf.hyp0))
 
-private theorem minus_product_at (f : PR 2) (p x : PTm n) : Γ ⊢[PRAAx]
-    ap2 (multiplyRawF constantF f) p (GaussianNameArithmetic.data minusOne x) ≐ ap2 (negativeRawF f) p x := by
-  let q := ap2 f p x
-  have read := multiply_raw_at (Γ := Γ) constantF f p (minusOne : PTm n) x
-  exact read.eqTrans ((qmul_congr (constant_at p minusOne) (.eqRefl q)).eqTrans
-    ((negative_as_minusOne q).eqSymm.eqTrans
-      ((qzero_add _ (qnegative_canonical q)).eqSymm.eqTrans (negative_raw_at f x p).eqSymm)))
-
 theorem minus_product_cross (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) :
-    Γ ⊢[PRAAx] crossEquivalent (valueF f) (negativeF f) (multiplyData constantF f minusOne x) (negativeData x) := by
-  refine GaussianValueNormalizerExtensionality.normalized_names_equivalent
-    (multiplyRawF constantF f) (negativeRawF f) (multiplyModulus constantF f minusOne x) (one+one)
-    (GaussianNameArithmetic.data minusOne x) x zero
-    (multiply_regular _ _ _ _ (constant_regular minusOne) hf) (negative_regular f x hf) (.allI ?_)
-  let y := Syn.shift x
-  let p : PTm (n+1) := var 0
-  have eq := minus_product_at (Γ := Γ.map Fm.shift) f p y
-  have bd := distance_refl_zero (Γ := Γ.map Fm.shift) (ap2 (negativeRawF f) p y) (unit p) (unit_positive p)
-  simpa only [Syn.shift, GaussianNameArithmetic.subst_data, GaussianRationalMatrixFiniteSums.subst_minusOne,
-    ConciseIPRA.PTm.subst_zero, y, p] using
-    GaussianRationalDistanceOrder.distance_congr eq.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) bd
+    Γ ⊢[PRAAx] crossEquivalent (valueF f) (negativeF f) (multiplyData constantF f minusOne x) (negativeData x) :=
+  GaussianNamedRealOrderLinear.minus_product_cross f x hf
 
 theorem positive_cross (f : PR 2) (N x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x)
     (hs : Γ ⊢[PRAAx] signUnit (succ N) ≐ qone) : Γ ⊢[PRAAx] crossEquivalent (valueF f) f (valueData f N x) x := by
@@ -112,25 +94,6 @@ theorem value_involution (f : PR 2) (N x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f 
     (cross_trans _ _ _ _ _ _ (multiply_cross (multiplyF constantF constantF) oneF f f _ _ x x cc (one_fast x)
       hf hf mulOne (cross_refl _ _ hf)) (multiply_one_left f x hf))
 
-private theorem reflect_negative_order (f g : PR 2) (x y : PTm n)
-    (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
-    (h : Γ ⊢[PRAAx] realOrder (negativeF g) (negativeF f) (negativeData y) (negativeData x)) :
-    Γ ⊢[PRAAx] realOrder f g x y := by
-  let a := addData y x
-  let b := addData x y
-  let A := addF g f
-  let B := addF f g
-  let F := negativeF f
-  let u := negativeData x
-  have ha := add_fast g f y x hg hf
-  have hb := add_fast f g x y hf hg
-  have hu := negative_fast f x hf
-  have expansion := add_order (negativeF g) F A A (negativeData y) u a a h (order_refl _ _ ha)
-  have left := add_negative_front g f y x hg hf
-  have right := add_cross F F A B u u a b hu hu ha hb (cross_refl _ _ hu) (add_commutative g f y x hg hf)
-  exact transport _ _ _ _ _ _ _ _ (cross_symm _ _ _ _ left)
-    (cross_trans _ _ _ _ _ _ right (add_negative_front f g x y hf hg)) expansion
-
 theorem positive_order (f g : PR 2) (N x y : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
     (hs : Γ ⊢[PRAAx] signUnit (succ N) ≐ qone) (h : Γ ⊢[PRAAx] realOrder f g x y) :
@@ -153,12 +116,9 @@ theorem positive_strict_order (f g : PR 2) (N x y : PTm n)
 theorem negative_strict_order (f g : PR 2) (N x y : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
     (hs : Γ ⊢[PRAAx] signUnit (succ N) ≐ minusOne) (h : Γ ⊢[PRAAx] strictOrder f g x y) :
-    Γ ⊢[PRAAx] strictOrder (valueF g) (valueF f) (valueData g N y) (valueData f N x) := by
-  have reversed : Γ ⊢[PRAAx] strictOrder (negativeF g) (negativeF f) (negativeData y) (negativeData x) :=
-    .andI (GaussianNamedRealOrderLinear.negative_order f g x y hf hg h.andE₁)
-      (.impI (h.andE₂.wk.impE (reflect_negative_order g f y x hg.wk hf.wk Prf.hyp0)))
-  exact strict_transport _ _ _ _ _ _ _ _ (negative_cross g N y hg hs)
-    (cross_symm _ _ _ _ (negative_cross f N x hf hs)) reversed
+    Γ ⊢[PRAAx] strictOrder (valueF g) (valueF f) (valueData g N y) (valueData f N x) :=
+  strict_transport _ _ _ _ _ _ _ _ (negative_cross g N y hg hs) (cross_symm _ _ _ _ (negative_cross f N x hf hs))
+    (GaussianNamedRealOrderLinear.negative_strict_order f g x y hf hg h)
 
 theorem actual_negative_interval_sign_parity_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1
     (((par (var 0) ≐ zero) ⟶ (signUnit (succ (var 0)) ≐ minusOne)) ⋏

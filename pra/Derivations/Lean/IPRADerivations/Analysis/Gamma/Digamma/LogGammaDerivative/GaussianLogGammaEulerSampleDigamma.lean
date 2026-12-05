@@ -38,19 +38,10 @@ theorem quotient_rate (q r R S K P Qd : PTm n)
     (h : Γ ⊢[PRAAx] distanceBounded r q P Qd)
     (hne : Γ ⊢[PRAAx] (distanceBounded r q zero one ⟶ .bot))
     (hp : Γ ⊢[PRAAx] le (admissionBudget P K (sizeBound R S)) Qd) : Γ ⊢[PRAAx]
-    independentRate quotientF digammaF (quotientData q r) (digammaData q r) (rateBudget P K) Qd := by
-  let D := commonDen q r
-  let E := GaussianLogGammaEulerDerivativeQuotient.errorNumerator
-    (GaussianLogGammaEulerStepReciprocal.radius (displacement q r)) K
-  have hn := punctured q r R S K hq hr hne
-  have u := uniform_source q r R S K P Qd hq hr hK hQ h hn hp
-  have bound := mul_le_mul_right (num 8*(K*K+two)) (radius_from_distance q r R S K P Qd hq hr hQ h hn)
-  have radius : Γ ⊢[PRAAx] le (E*Qd) (rateBudget P K*D) :=
-    le_congr (by unfold E GaussianLogGammaEulerDerivativeQuotient.errorNumerator; ipra_ring)
-      (by unfold rateBudget D; ipra_ring) bound
-  exact GaussianNamedRateRadius.weaken quotientF digammaF (quotientData q r) (digammaData q r)
-    E D (rateBudget P K) Qd (common_den_positive q r) hQ radius
-    (GaussianLogGammaEulerDigammaDerivative.uniform_rate _ _ _ _ _ _ _ _ _ u)
+    independentRate quotientF digammaF (quotientData q r) (digammaData q r) (rateBudget P K) Qd :=
+  GaussianLogGammaEulerCommonDenominator.quotient_rate_of digammaF (digammaData q r)
+    q r R S K P Qd hq hr hK hQ h hne hp
+    (GaussianLogGammaEulerDigammaDerivative.uniform_rate _ _ _ _ _ _ _ _ _)
 
 theorem quotient_modulus (q r R S K P Qd t : PTm n)
     (hq : Γ ⊢[PRAAx] certificate q R K) (hr : Γ ⊢[PRAAx] certificate r S K)
@@ -60,9 +51,8 @@ theorem quotient_modulus (q r R S K P Qd t : PTm n)
     (hp : Γ ⊢[PRAAx] le (admissionBudget P K (sizeBound R S)) Qd)
     (ht : Γ ⊢[PRAAx] le (rateBudget P K*unit t) Qd) : Γ ⊢[PRAAx]
     independentRate quotientF digammaF (quotientData q r) (digammaData q r) one (unit t) :=
-  GaussianNamedRateRadius.weaken quotientF digammaF (quotientData q r) (digammaData q r) _ Qd one (unit t)
-    hQ (unit_positive t) (le_congr (.eqRefl _) (one_mul Qd).eqSymm ht)
-    (quotient_rate q r R S K P Qd hq hr hK hQ h hne hp)
+  GaussianLogGammaEulerCommonDenominator.quotient_modulus_of digammaF (digammaData q r)
+    q r K P Qd t hQ ht (quotient_rate q r R S K P Qd hq hr hK hQ h hne hp)
 
 theorem actual_retimed_quotient_modulus (f g : PR 2) (x y M i j P Qd t : PTm n)
     (hf : Γ ⊢[PRAAx] GaussianNamedRightHalfPlane.source f x M)

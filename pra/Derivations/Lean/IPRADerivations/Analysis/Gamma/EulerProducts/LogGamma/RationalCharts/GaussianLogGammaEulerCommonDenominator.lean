@@ -287,13 +287,18 @@ def slopeData (q r : PTm n) : PTm n :=
 
 def rateBudget (P K : PTm n) : PTm n := num 16 * P * (K*K+two)
 
-theorem quotient_rate (q r R S K P Qd : PTm n)
+theorem quotient_rate_of (targetF : PR 2) (targetData q r R S K P Qd : PTm n)
     (hq : Γ ⊢[PRAAx] certificate q R K) (hr : Γ ⊢[PRAAx] certificate r S K)
     (hK : Γ ⊢[PRAAx] le one K) (hQ : Γ ⊢[PRAAx] le one Qd)
     (h : Γ ⊢[PRAAx] distanceBounded r q P Qd)
     (hne : Γ ⊢[PRAAx] (distanceBounded r q zero one ⟶ .bot))
-    (hp : Γ ⊢[PRAAx] le (admissionBudget P K (sizeBound R S)) Qd) : Γ ⊢[PRAAx]
-    independentRate quotientF slopeF (quotientData q r) (slopeData q r) (rateBudget P K) Qd := by
+    (hp : Γ ⊢[PRAAx] le (admissionBudget P K (sizeBound R S)) Qd)
+    (hRate : (Γ ⊢[PRAAx] uniformSource (commonReal q r) (commonImag q r) (sign q)
+        (commonReal r q) (commonImag r q) (sign r) (commonDen q r) K (sizeBound R S)) →
+      (Γ ⊢[PRAAx] independentRate quotientF targetF (quotientData q r) targetData
+        (GaussianLogGammaEulerDerivativeQuotient.errorNumerator (stepRadius (displacement q r)) K)
+        (commonDen q r))) :
+    Γ ⊢[PRAAx] independentRate quotientF targetF (quotientData q r) targetData (rateBudget P K) Qd := by
   let D := commonDen q r
   let E := GaussianLogGammaEulerDerivativeQuotient.errorNumerator (stepRadius (displacement q r)) K
   have hn := punctured q r R S K hq hr hne
@@ -302,9 +307,25 @@ theorem quotient_rate (q r R S K P Qd : PTm n)
   have radius : Γ ⊢[PRAAx] le (E*Qd) (rateBudget P K*D) :=
     le_congr (by unfold E GaussianLogGammaEulerDerivativeQuotient.errorNumerator; ipra_ring)
       (by unfold rateBudget D; ipra_ring) bound
-  exact GaussianNamedRateRadius.weaken quotientF slopeF (quotientData q r) (slopeData q r)
-    E D (rateBudget P K) Qd (common_den_positive q r) hQ radius
-    (GaussianLogGammaEulerDerivativeQuotient.uniform_rate _ _ _ _ _ _ _ _ _ u)
+  exact GaussianNamedRateRadius.weaken quotientF targetF (quotientData q r) targetData
+    E D (rateBudget P K) Qd (common_den_positive q r) hQ radius (hRate u)
+
+theorem quotient_modulus_of (targetF : PR 2) (targetData q r K P Qd t : PTm n)
+    (hQ : Γ ⊢[PRAAx] le one Qd) (ht : Γ ⊢[PRAAx] le (rateBudget P K * unit t) Qd)
+    (hRate : Γ ⊢[PRAAx] independentRate quotientF targetF (quotientData q r) targetData (rateBudget P K) Qd) :
+    Γ ⊢[PRAAx] independentRate quotientF targetF (quotientData q r) targetData one (unit t) :=
+  GaussianNamedRateRadius.weaken quotientF targetF (quotientData q r) targetData _ Qd one (unit t)
+    hQ (unit_positive t) (le_congr (.eqRefl _) (one_mul Qd).eqSymm ht) hRate
+
+theorem quotient_rate (q r R S K P Qd : PTm n)
+    (hq : Γ ⊢[PRAAx] certificate q R K) (hr : Γ ⊢[PRAAx] certificate r S K)
+    (hK : Γ ⊢[PRAAx] le one K) (hQ : Γ ⊢[PRAAx] le one Qd)
+    (h : Γ ⊢[PRAAx] distanceBounded r q P Qd)
+    (hne : Γ ⊢[PRAAx] (distanceBounded r q zero one ⟶ .bot))
+    (hp : Γ ⊢[PRAAx] le (admissionBudget P K (sizeBound R S)) Qd) : Γ ⊢[PRAAx]
+    independentRate quotientF slopeF (quotientData q r) (slopeData q r) (rateBudget P K) Qd :=
+  quotient_rate_of slopeF (slopeData q r) q r R S K P Qd hq hr hK hQ h hne hp
+    (GaussianLogGammaEulerDerivativeQuotient.uniform_rate _ _ _ _ _ _ _ _ _)
 
 theorem quotient_modulus (q r R S K P Qd t : PTm n)
     (hq : Γ ⊢[PRAAx] certificate q R K) (hr : Γ ⊢[PRAAx] certificate r S K)
@@ -314,8 +335,7 @@ theorem quotient_modulus (q r R S K P Qd t : PTm n)
     (hp : Γ ⊢[PRAAx] le (admissionBudget P K (sizeBound R S)) Qd)
     (ht : Γ ⊢[PRAAx] le (rateBudget P K*unit t) Qd) : Γ ⊢[PRAAx]
     independentRate quotientF slopeF (quotientData q r) (slopeData q r) one (unit t) :=
-  GaussianNamedRateRadius.weaken quotientF slopeF (quotientData q r) (slopeData q r) _ Qd one (unit t)
-    hQ (unit_positive t) (le_congr (.eqRefl _) (one_mul Qd).eqSymm ht)
+  quotient_modulus_of slopeF (slopeData q r) q r K P Qd t hQ ht
     (quotient_rate q r R S K P Qd hq hr hK hQ h hne hp)
 
 theorem actual_retimed_quotient_modulus (f g : PR 2) (x y M i j P Qd t : PTm n)

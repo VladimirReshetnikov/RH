@@ -64,6 +64,73 @@ theorem negative_order (F J : PR 2) (x y : PTm n) (hf : Γ ⊢[PRAAx] pointCN F 
     (add_negative_front J B y b hj hb)
   exact GaussianNamedRealOrderTransport.transport _ _ _ _ _ _ _ _ (cross_symm _ _ _ _ left) right both
 
+private theorem minus_product_raw (f : PR 2) (p x : PTm n) : Γ ⊢[PRAAx]
+    ap2 (GaussianNameArithmetic.multiplyRawF C f) p
+      (GaussianNameArithmetic.data GaussianRationalMatrixFiniteSums.minusOne x) ≐
+      ap2 (GaussianNameRingLaws.negativeRawF f) p x := by
+  let q := ap2 f p x
+  have read := GaussianNameArithmetic.multiply_raw_at (Γ := Γ) C f p
+    (GaussianRationalMatrixFiniteSums.minusOne : PTm n) x
+  exact read.eqTrans ((GaussianRationalSyntheticDivision.qmul_congr (constant_at p _) (.eqRefl q)).eqTrans
+    ((GaussianRationalMatrixFiniteSums.negative_as_minusOne q).eqSymm.eqTrans
+      ((GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalMetric.qnegative_canonical q)).eqSymm.eqTrans
+        (GaussianNameRingLaws.negative_raw_at f x p).eqSymm)))
+
+theorem minus_product_cross (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) :
+    Γ ⊢[PRAAx] crossEquivalent (multiplyF C f) (negativeF f)
+      (multiplyData C f GaussianRationalMatrixFiniteSums.minusOne x) (negativeData x) := by
+  refine GaussianValueNormalizerExtensionality.normalized_names_equivalent
+    (GaussianNameArithmetic.multiplyRawF C f) (GaussianNameRingLaws.negativeRawF f)
+    (GaussianNameArithmetic.multiplyModulus C f GaussianRationalMatrixFiniteSums.minusOne x) (one+one)
+    (GaussianNameArithmetic.data GaussianRationalMatrixFiniteSums.minusOne x) x zero
+    (GaussianNameArithmetic.multiply_regular _ _ _ _ (constant_regular _) hf)
+    (GaussianNameRingLaws.negative_regular f x hf) (.allI ?_)
+  let y := Syn.shift x
+  let p : PTm (n+1) := var 0
+  have e := minus_product_raw (Γ := Γ.map Fm.shift) f p y
+  have bd := GaussianRationalPowerDifference.distance_refl_zero (Γ := Γ.map Fm.shift)
+    (ap2 (GaussianNameRingLaws.negativeRawF f) p y)
+    (GaussianCoefficientNameBounds.unit p) (GaussianCoefficientNameBounds.unit_positive p)
+  simpa only [Syn.shift, GaussianNameArithmetic.subst_data,
+    GaussianRationalMatrixFiniteSums.subst_minusOne, ConciseIPRA.PTm.subst_zero, y, p] using
+    GaussianRationalDistanceOrder.distance_congr e.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) bd
+
+theorem reflect_negative_order (f g : PR 2) (x y : PTm n)
+    (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
+    (h : Γ ⊢[PRAAx] realOrder (negativeF g) (negativeF f) (negativeData y) (negativeData x)) :
+    Γ ⊢[PRAAx] realOrder f g x y := by
+  let a := addData y x
+  let b := addData x y
+  let A := addF g f
+  let B := addF f g
+  let F := negativeF f
+  let u := negativeData x
+  have ha := add_fast g f y x hg hf
+  have hb := add_fast f g x y hf hg
+  have hu := negative_fast f x hf
+  have expansion := add_order (negativeF g) F A A (negativeData y) u a a h (order_refl _ _ ha)
+  have left := add_negative_front g f y x hg hf
+  have right := GaussianNamedGammaHalfShift.add_cross F F A B u u a b hu hu ha hb (cross_refl _ _ hu)
+    (GaussianNameRingLaws.add_commutative g f y x hg hf)
+  exact GaussianNamedRealOrderTransport.transport _ _ _ _ _ _ _ _ (cross_symm _ _ _ _ left)
+    (cross_trans _ _ _ _ _ _ right (add_negative_front f g x y hf hg)) expansion
+
+theorem negative_strict_order (f g : PR 2) (x y : PTm n)
+    (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
+    (h : Γ ⊢[PRAAx] GaussianStirlingMultiplicativeBoundsStrictOrder.strictOrder f g x y) :
+    Γ ⊢[PRAAx] GaussianStirlingMultiplicativeBoundsStrictOrder.strictOrder
+      (negativeF g) (negativeF f) (negativeData y) (negativeData x) :=
+  .andI (negative_order f g x y hf hg h.andE₁)
+    (.impI (h.andE₂.wk.impE (reflect_negative_order g f y x hg.wk hf.wk Prf.hyp0)))
+
+theorem reflect_negative_strict (f g : PR 2) (x y : PTm n)
+    (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
+    (h : Γ ⊢[PRAAx] GaussianStirlingMultiplicativeBoundsStrictOrder.strictOrder
+      (negativeF g) (negativeF f) (negativeData y) (negativeData x)) :
+    Γ ⊢[PRAAx] GaussianStirlingMultiplicativeBoundsStrictOrder.strictOrder f g x y :=
+  .andI (reflect_negative_order f g x y hf hg h.andE₁)
+    (.impI (h.andE₂.wk.impE (negative_order g f y x hg.wk hf.wk Prf.hyp0)))
+
 def fractionData (f : PR 2) (r b x : PTm n) : PTm n := multiplyData C f (fraction r b) x
 
 theorem fractional_regular (f : PR 2) (r b x : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) :
