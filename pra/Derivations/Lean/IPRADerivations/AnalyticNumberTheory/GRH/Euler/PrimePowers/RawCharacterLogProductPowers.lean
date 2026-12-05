@@ -16,15 +16,15 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Combinatorics.BinomialTwo (bt bt_at binomial_two)
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb)
 open Products (fact)
-open ComplexPhase (logSample)
-open GammaEulerConstantName (mesh)
+open ComplexPhase (logSample subst_logSample)
+open GammaEulerConstantName (mesh subst_mesh)
 open GammaEulerMesh (factorial_positive)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_power)
 open GaussianEulerDecayFactorBounds (fraction_is_radius_point)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteSum (sum)
+open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalHorner (positive_product qadd qmul)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalNaturalScale (naturalPoint natScale natScale_as_product)
@@ -32,7 +32,9 @@ open GaussianRationalPowerDifference (budget bounded_sum_one power_distance_boun
 open GaussianRationalReciprocal (power powerF)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open NonprincipalHarmonicLogDyadicBound (log_sample_bounded)
-open RetainedHarmonicCommonScale (commonLogNumerator log_at_common_scale radiusBody radius_body_at sum_at_common_scale)
+open RetainedHarmonicCommonScale (commonLogNumerator subst_commonLogNumerator log_at_common_scale
+  radiusBody radius_body_at sum_at_common_scale)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_le')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -42,8 +44,12 @@ private def foldData (l a b k : PTm n) : PTm n :=
   let F := fact (Q*J)
   pairT (pw F k) (pairT k (pairT (commonLogNumerator Q J a) (commonLogNumerator Q J b)))
 
+ipra_subst foldData [subst_mesh,subst_commonLogNumerator,pw,fact]
+
 /-- The ordinary binomial convolution of the two original log samples. -/
 def fold (l a b k : PTm n) : PTm n := sum (radiusBody bt) (succ k) (foldData l a b k)
+
+ipra_subst fold [subst_sum,subst_foldData]
 
 private theorem log_ranges (a b : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] le a (a*b) ⋏ le b (a*b) :=
@@ -112,5 +118,22 @@ theorem log_power_product (l a b T k : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb 
   exact distance_congr (.eqRefl _) compare.eqSymm (.eqRefl _) (.eqRefl _)
     (power_distance_bound _ Y (T+T) two (unit l) k (unit_positive _)
       (bounded_radius_mono_one (le_add_right _ _) fine) both near)
+
+/-- The same binomial row applies to an actual divisor and its quotient
+in the numerical Dirichlet convolution. -/
+theorem log_power_at_divisor (l m d T k : PTm n)
+    (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ ⊢[PRAAx] le one m)
+    (hr : Γ ⊢[PRAAx] rem m d ≐ zero) (hT : Γ ⊢[PRAAx] le m (unit T)) :
+    Γ ⊢[PRAAx] distanceBounded (power (logSample l m) k) (fold l d (quo m d) k)
+      (budget (T+T) two k) (unit l) := by
+  let e := quo m d
+  have hd₁ := Common.one_le_of_pos hd
+  have he : Γ ⊢[PRAAx] le one e :=
+    AnalyticNumberTheory.BlockCross.one_le_quo hd₁ (dvd_le' hd hr (Common.pos_of_one_le hm))
+  have prod : Γ ⊢[PRAAx] d*e ≐ m := (eq_of_dvd' hd hr).eqSymm
+  have log : Γ ⊢[PRAAx] logSample l (d*e) ≐ logSample l m := by
+    ipra_congr (logSample (var 0) (var 1) : PTm 2) with [.eqRefl l,prod] using [subst_logSample]
+  exact distance_congr (congrAp2 powerF (.eqRefl _) log) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (log_power_product l d e T k hd₁ he (le_congr prod.eqSymm (.eqRefl _) hT))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterLogProductPowers

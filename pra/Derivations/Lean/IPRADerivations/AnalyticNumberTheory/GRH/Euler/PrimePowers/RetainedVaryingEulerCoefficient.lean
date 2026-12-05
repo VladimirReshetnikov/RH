@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.RetainedValuationLogarithm
 import IPRADerivations.Core.SumLemmas
+import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RawCharacterLogProductPowers
 
 /-! The finite sampled Euler convolution at a varying rational real part. -/
 
@@ -16,16 +17,16 @@ open LeanProofs.IPRA.AnalyticNumberTheory.DivisorCases (divisor_orE)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_le')
 open GaussianRationalHorner (qmul qzero positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalReciprocal (bounded_product_one)
+open GaussianRationalReciprocal (bounded_product_one bounded_power power power_succ subst_power)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open ComplexPhase (logSample)
+open ComplexPhase (logSample subst_logSample)
 open StandardGaussianFiniteFolds (naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_symmetric)
-open GaussianRationalPowerDifference (distance_refl_zero)
+open GaussianRationalPowerDifference (budget subst_budget distance_refl_zero bounded_power_integer)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
@@ -33,6 +34,7 @@ open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open ChangedLevelPrimeFactor (primeSample subst_primeSample sampleCost subst_sampleCost rowClock subst_rowClock)
 open GeneratedExponentTables (count subst_count)
 open RetainedEulerWeightedProduct (dirichlet_product logWeight)
+open RawCharacterLogProductPowers (fold subst_fold log_power_at_divisor)
 open RetainedPrimePowerConvolution (divisorBit divisorLog subst_divisorLog divisor_log_zero divisor_log_bound
   divisorLogSum logData subst_logData log_body_at)
 
@@ -294,5 +296,165 @@ theorem derivative_at_coefficient_clock (q ordinal c l p a b tpos tneg den m : P
       ((succ m*(binaryLength m*sampleCost))*unit l+logError m*unit p) (unit p*unit l) :=
   derivative_coefficient q ordinal c l _ p a b tpos tneg den m (binaryLength m) hq hi hm hb hD hc
     (coefficient_clock_valid p m a b tpos tneg den) (binary_length_correct m).andE₁
+
+/-- The error radius for replacing the dividend log power by the
+binomial fold in one original sampled divisor-convolution row. -/
+def splitLogError (T k : PTm n) : PTm n := (T*(sampleRadius*sampleRadius))*budget (T+T) two k
+
+ipra_subst splitLogError [sampleRadius,subst_budget]
+
+/-- The literal Euler divisor row preserves the binomial log-power comparison.
+The inactive rows of both folds are zero. -/
+theorem split_log_row (q ordinal c l K p a b tpos tneg den m d T k : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hm : Γ ⊢[PRAAx] le one m) (hD : Γ ⊢[PRAAx] le one den) (hT : Γ ⊢[PRAAx] le m (unit T)) :
+    let A := convRow q ordinal c l K p a b tpos tneg den m d
+    Γ ⊢[PRAAx] distanceBounded
+      (qmul (power (logSample l m) k) A) (qmul (fold l d (quo m d) k) A)
+      (splitLogError T k) (unit l) := by
+  intro A
+  let U := power (logSample l m) k
+  let V := fold l d (quo m d) k
+  have hunit := unit_positive (Γ := Γ) l
+  refine divisor_orE (d := d) (N := m) ?_ ?_
+  · let Δ := (divisorBit m d ≐ zero) :: Γ
+    have wZero := divisor_log_zero (Γ := Δ) l m d Prf.hyp0
+    have az : Δ ⊢[PRAAx] A ≐ qzero := (qmul_congr wZero (.eqRefl _)).eqTrans (qmul_zero_left _)
+    have uz : Δ ⊢[PRAAx] qmul U A ≐ qzero := (qmul_congr (.eqRefl _) az).eqTrans (qmul_zero_right _)
+    have vz : Δ ⊢[PRAAx] qmul V A ≐ qzero := (qmul_congr (.eqRefl _) az).eqTrans (qmul_zero_right _)
+    exact distance_congr uz.eqSymm vz.eqSymm (.eqRefl _) (.eqRefl _)
+      (distance_radius_mono_same hunit.wk (zero_le _) (distance_refl_zero qzero (unit l) hunit.wk))
+  · let Δ := (rem m d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
+    let e := quo m d
+    have hd : Δ ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
+    have hr : Δ ⊢[PRAAx] rem m d ≐ zero := Prf.hyp0
+    have hle := dvd_le' hd hr (Common.pos_of_one_le hm.wk.wk)
+    have dh := Common.one_le_of_pos hd
+    have eh := AnalyticNumberTheory.BlockCross.one_le_quo dh hle
+    have first := dirichlet_bounded q ordinal c K p d a b tpos tneg den hq.wk.wk hi.wk.wk dh hD.wk.wk
+    have second := dirichlet_bounded q ordinal c K p e a b tpos tneg den hq.wk.wk hi.wk.wk eh hD.wk.wk
+    have cap : Δ ⊢[PRAAx] bounded A (T*(sampleRadius*sampleRadius)) one :=
+      bounded_product_one (divisor_log_bound l m d T (le_trans hle hT.wk.wk)) (bounded_product_one first second)
+    have near := log_power_at_divisor l m d T k hd hm.wk.wk hr hT.wk.wk
+    exact distance_congr (qmul_commutative A U) (qmul_commutative A V) (.eqRefl _) (.eqRefl _)
+      (distance_mul_left_one hunit.wk.wk cap near)
+
+/-- Each active summand uses the same Dirichlet and Euler observations as
+`body`, with the log powers of the two factors read through the binomial fold. -/
+def higherBody : PTm 2 :=
+  let x := sndT (var 1)
+  qmul (fold (field 3 x) (var 0) (quo (field 11 x) (var 0)) (fstT (var 1)))
+    (inst2 body (var 0) x)
+
+private theorem higher_body_at (q ordinal c l K p a b tpos tneg den m d k : PTm n) :
+    let x := data q ordinal c l K p a b tpos tneg den m
+    Γ ⊢[PRAAx] inst2 higherBody d (pairT k x) ≐
+      qmul (fold l d (quo m d) k) (convRow q ordinal c l K p a b tpos tneg den m d) := by
+  intro x
+  let xs : Fin 12 → PTm n := ![q,ordinal,c,l,K,p,a,b,tpos,tneg,den,m]
+  let z := pairT k x
+  have get (i : Fin 12) : Γ ⊢[PRAAx] field i (sndT z) ≐ xs i := by
+    have h : Γ ⊢[PRAAx] field i (sndT z) ≐ field i x := by
+      ipra_congr (field i (var 0) : PTm 1) with [snd_pair k x] using [subst_field]
+    exact h.eqTrans (projections_pack xs i)
+  have readClock : Γ ⊢[PRAAx] field 3 (sndT z) ≐ l := get 3
+  have readDividend : Γ ⊢[PRAAx] field 11 (sndT z) ≐ m := get 11
+  have readQuotient : Γ ⊢[PRAAx] quo (field 11 (sndT z)) d ≐ quo m d :=
+    congrAp2 quoF readDividend (.eqRefl d)
+  have readOrder : Γ ⊢[PRAAx] fstT z ≐ k := fst_pair k x
+  have logEq : Γ ⊢[PRAAx] fold (field 3 (sndT z)) d (quo (field 11 (sndT z)) d) (fstT z) ≐
+      fold l d (quo m d) k := by
+    ipra_congr (fold (var 0) (var 1) (var 2) (var 3) : PTm 4)
+      with [readClock,.eqRefl d,readQuotient,readOrder] using [subst_fold]
+  have rowEq := (congrInst2 body (.eqRefl d) (snd_pair (Γ := Γ) k x)).eqTrans
+    (body_at q ordinal c l K p a b tpos tneg den m d)
+  have args : (fun i : Fin 2 => Syn.subst ![d, z] (![var 0, sndT (var 1)] i)) = ![d, sndT z] := by
+    funext i
+    fin_cases i
+    · change Syn.subst ![d, z] (var 0) = d
+      simp only [Syn.subst_var,Matrix.cons_val_zero]
+    · change Syn.subst ![d, z] (sndT (var 1)) = sndT z
+      rw [subst_sndT,Syn.subst_var]
+      rfl
+  change Γ ⊢[PRAAx] inst2 higherBody d z ≐
+    qmul (fold l d (quo m d) k) (convRow q ordinal c l K p a b tpos tneg den m d)
+  simp only [higherBody,inst2,GaussianRationalHorner.subst_qmul,subst_fold,subst_field,subst_ap2,
+    subst_fstT,subst_sndT,Syn.subst_subst,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,args]
+  exact qmul_congr logEq rowEq
+
+/-- The finite Dirichlet convolution at internal log order `k`, with
+literal Λ-weighted rows and the exact numerical binomial fold. -/
+def higherConvolution (q ordinal c l K p a b tpos tneg den m k : PTm n) : PTm n :=
+  sum higherBody (succ m) (pairT k (data q ordinal c l K p a b tpos tneg den m))
+
+/-- Summing the individual product-log errors gives the comparison of the
+actual finite higher-order and ordinary Euler convolutions. -/
+theorem higher_convolution_near_weighted (q ordinal c l K p a b tpos tneg den m T k : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hm : Γ ⊢[PRAAx] le one m) (hD : Γ ⊢[PRAAx] le one den) (hT : Γ ⊢[PRAAx] le m (unit T)) :
+    Γ ⊢[PRAAx] distanceBounded (higherConvolution q ordinal c l K p a b tpos tneg den m k)
+      (qmul (power (logSample l m) k) (convolution q ordinal c l K p a b tpos tneg den m))
+      (succ m*splitLogError T k) (unit l) := by
+  let x := data q ordinal c l K p a b tpos tneg den m
+  let U := power (logSample l m) k
+  have rows : Γ ⊢[PRAAx] termsDistance higherBody (multiplyBody body) (succ m) (pairT k x) (pairT U x)
+      (splitLogError T k) (unit l) := by
+    refine .allI (.impI ?_)
+    simp only [x,U,Syn.shift,subst_data,subst_pairT,subst_unit,subst_splitLogError,subst_power,subst_logSample,
+      ConciseIPRA.PTm.subst_succ]
+    let sh (a : PTm n) := Syn.shift a
+    let d : PTm (n+1) := var 0
+    let Δ := Γ.map Fm.shift
+    let Ω := lt d (succ (sh m)) :: Δ
+    let x' := data (sh q) (sh ordinal) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (sh m)
+    let U' := power (logSample (sh l) (sh m)) (sh k)
+    have hi' : Δ ⊢[PRAAx] lt (sh ordinal) (count (sh q)) := by
+      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,subst_count] using hi.shift
+    have hT' : Δ ⊢[PRAAx] le (sh m) (unit (sh T)) := by
+      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_unit] using hT.shift
+    have compare := split_log_row (Γ := Ω) (sh q) (sh ordinal) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b)
+      (sh tpos) (sh tneg) (sh den) (sh m) d (sh T) (sh k)
+      (Order.shift_one_le hq).wk hi'.wk (Order.shift_one_le hm).wk (Order.shift_one_le hD).wk hT'.wk
+    have left := higher_body_at (Γ := Ω) (sh q) (sh ordinal) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b)
+      (sh tpos) (sh tneg) (sh den) (sh m) d (sh k)
+    have right := (multiply_body_at (Γ := Ω) body U' d x').eqTrans
+      (qmul_congr (.eqRefl _) (body_at (sh q) (sh ordinal) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b)
+        (sh tpos) (sh tneg) (sh den) (sh m) d))
+    exact distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _)
+      (distance_symmetric _ _ _ _ (unit_positive _) compare)
+  exact distance_congr (.eqRefl _) (sum_multiply body U (succ m) x) (.eqRefl _) (.eqRefl _)
+    (sum_distance higherBody (multiplyBody body) (succ m) (pairT k x) (pairT U x)
+      (splitLogError T k) (unit l) (unit_positive l) rows)
+
+/-- At every numerical order the sampled higher Euler convolution gives
+the next actual Dirichlet log-moment coefficient at the same rational point. -/
+theorem higher_coefficient (q ordinal c l K p a b tpos tneg den m T k : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hm : Γ ⊢[PRAAx] le one m) (hb : Γ ⊢[PRAAx] le one b) (hD : Γ ⊢[PRAAx] le one den)
+    (hc : Γ ⊢[PRAAx] le (phasePrecisionFloor p) c)
+    (hK : Γ ⊢[PRAAx] clocks m K p a b tpos tneg den)
+    (hT : Γ ⊢[PRAAx] le m (unit T)) :
+    let U := unit l
+    let D := unit p*U
+    let A := (succ m*(T*sampleCost))*U+logError m*unit p
+    Γ ⊢[PRAAx] distanceBounded (higherConvolution q ordinal c l K p a b tpos tneg den m k)
+      (qmul (primeSample q ordinal c K p m a b tpos tneg den) (power (logSample l m) (succ k)))
+      ((succ m*splitLogError T k)*D+(pw T k*A)*U) (U*D) := by
+  intro U D A
+  let log := logSample l m
+  let weight := power log k
+  let value := primeSample q ordinal c K p m a b tpos tneg den
+  have first := higher_convolution_near_weighted q ordinal c l K p a b tpos tneg den m T k hq hi hm hD hT
+  have second := derivative_coefficient q ordinal c l K p a b tpos tneg den m T hq hi hm hb hD hc hK hT
+  have radius := bounded_power_integer log T k (NonprincipalHarmonicLogDyadicBound.log_sample_bounded l m T hm hT)
+  have hU : Γ ⊢[PRAAx] le one U := unit_positive _
+  have hden : Γ ⊢[PRAAx] le one D := positive_product _ _ (unit_positive _) hU
+  have endpoint : Γ ⊢[PRAAx] qmul weight (qmul value log) ≐ qmul value (power log (succ k)) :=
+    (qmul_associative weight value log).eqSymm.eqTrans
+      ((qmul_congr (qmul_commutative weight value) (.eqRefl _)).eqTrans
+        ((qmul_associative value weight log).eqTrans (qmul_congr (.eqRefl _) (power_succ _ _).eqSymm)))
+  exact distance_congr (.eqRefl _) endpoint (.eqRefl _) (.eqRefl _)
+    (GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hU hden first
+      (distance_mul_left_one hden radius second))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerCoefficient
