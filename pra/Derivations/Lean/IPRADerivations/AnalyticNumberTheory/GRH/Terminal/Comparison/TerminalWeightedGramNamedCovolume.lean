@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGr
 import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianBoundedIntegerExponentialSample
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianSignedNameExponentialOrder
 import IPRADerivations.Analysis.Names.Rates.Order.GaussianNamedRealOrderTransport
+import IPRADerivations.Analysis.Optimization.Convexity.Moduli.RationalConvexEndpointBudget
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
 
 /-!
@@ -81,24 +82,8 @@ ipra_subst volumeBudget [GaussianBoundedIntegerExponentialSample.subst_sampleBud
 
 /-- A one-sided observation bound gives exact rational order after adding its allowance. -/
 theorem order_of_upper_fraction (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
-    (h : Γ ⊢[PRAAx] upper a b A B) : Γ ⊢[PRAAx] rationalLE a (add b (fraction A B)) := by
-  let P := denominatorOf a
-  let Q := denominatorOf b
-  let u := numeratorOf a
-  let v := numeratorOf b
-  have ha := RationalRepresentations.represents_self (Γ := Γ) a
-  have hb := RationalRepresentations.represents_self (Γ := Γ) b
-  have hv := RationalRepresentations.represents_add b (fraction A B) v (ZT.ofNat A) Q B hb
-    (fraction_represents A B hB)
-  have hu := RationalRepresentedUpper.to_signed a b u v P Q A B ha hb h
-  apply order_of_representations a _ u (v*ZT.ofNat B+(ZT.ofNat A)*ZT.ofNat Q) P (Q*B)
-    ha hv (denominator_positive a) (positive_product _ _ (denominator_positive b) hB)
-  apply zle_of_toZ (PolynomialBisection.slack (RationalRepresentedUpper.left u Q B)
-    (RationalRepresentedUpper.right v P Q A B))
-  have e := zle_toZ hu
-  simp only [RationalRepresentedUpper.left, RationalRepresentedUpper.right, ZT.toZ_add,
-    ZT.toZ_mul, ZT.toZ_ofNat, PolynomialBisection.slack, IPRA.Q.mk_mul, map_mul] at e ⊢
-  linear_combination e
+    (h : Γ ⊢[PRAAx] upper a b A B) : Γ ⊢[PRAAx] rationalLE a (add b (fraction A B)) :=
+  RationalConvexEndpointBudget.order_of_upper a b A B hB h
 
 /-- Every observation of a constant named diagonal reads the exact rational norm. -/
 theorem diagonal_constant_at (w : PTm 2) (p A b x i : PTm n) :

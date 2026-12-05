@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.AggregateReading
 import IPRADerivations.Analysis.RationalArithmetic.Spans.GaussianRationalRowSpan
+import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalPivotRowBasis
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRankNullityCriterion
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Foundations.RuntimePermutationWords
@@ -343,21 +344,10 @@ theorem kernel_mask_at (A b N l i : PTm n) (hi : Γ ⊢[PRAAx] lt i b) :
     Γ ⊢[PRAAx] retained (kernelMask A b N l) i ≐ eqb (rowDot A N l i) qzero :=
   (pack_mask_at _ _ _ _ (kernel_digit_bound A b N l) hi).eqTrans (kernel_body_at _ _ _ _)
 
-private theorem dot_eq_of_row_eq {A B N l i j : PTm n}
-    (h : Γ ⊢[PRAAx] entry A i ≐ entry B j) :
-    Γ ⊢[PRAAx] rowDot A N l i ≐ rowDot B N l j := by
-  refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  simp only [Syn.shift, subst_dotData]
-  have hs : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift A) (Syn.shift i) ≐ entry (Syn.shift B) (Syn.shift j) := by
-    simpa only [Fm.shift, Fm.subst_eq, Syn.shift, subst_entry] using h.shift
-  refine (dot_body_at _ _ _ _).eqTrans ?_
-  exact (qmul_congr (entry_congr hs.wk (.eqRefl _)) (.eqRefl _)).eqTrans
-    (dot_body_at _ _ _ _).eqSymm
-
 /-- The computed matrix-row pairing agrees with the pairing of the selected row vector. -/
 theorem row_dot_vector (A N l i : PTm n) :
     Γ ⊢[PRAAx] rowDot A N l i ≐ vectorDot N (entry A i) l :=
-  dot_eq_of_row_eq (singleton_lookup _).eqSymm
+  LeanProofs.IPRA.Analysis.GaussianRationalPivotRowBasis.row_dot_congr_of_entry (singleton_lookup _).eqSymm
 
 /-- A row encoded by the canonical zero sequence has zero dot product. -/
 theorem dot_zero_of_zero_row {A N l i : PTm n} (h : Γ ⊢[PRAAx] entry A i ≐ zeroRow N) :
@@ -389,8 +379,8 @@ theorem kernel_mask_null (A b N l : PTm n) :
   have bit := kernel_mask_at (Γ := Δ) A' b' N' l' i Prf.hyp0
   refine .orE (Common.eqb_zero_or_one (rowDot A' N' l' i) qzero) ?_ ?_
   · exact dot_zero_of_zero_row (read.wk.eqTrans (sel_zero (bit.wk.eqTrans Prf.hyp0)))
-  · exact (dot_eq_of_row_eq (read.wk.eqTrans (sel_one (bit.wk.eqTrans Prf.hyp0)))).eqTrans
-      (Common.eq_of_eqb Prf.hyp0)
+  · exact (LeanProofs.IPRA.Analysis.GaussianRationalPivotRowBasis.row_dot_congr_of_entry
+      (read.wk.eqTrans (sel_one (bit.wk.eqTrans Prf.hyp0)))).eqTrans (Common.eq_of_eqb Prf.hyp0)
 
 /-- A nonzero null direction certifies the mask for the first codimension cut. -/
 theorem kernel_mask_eligible_one (A b N l : PTm n) (hA : Γ ⊢[PRAAx] shape A b N)

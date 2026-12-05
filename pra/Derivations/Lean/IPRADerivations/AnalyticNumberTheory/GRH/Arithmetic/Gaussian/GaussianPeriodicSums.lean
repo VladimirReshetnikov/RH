@@ -1,8 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
-import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
 import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianCoefficientNameBounds
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
-import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianReconstructionRoots
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
 
 /-!
@@ -106,38 +105,29 @@ theorem prefix_remainder (f : PTm 2) (N q x : PTm n) (hq : Γ ⊢[PRAAx] le one 
         (qzero_add _ (sum_canonical f (rem N q) x))))
 
 /-- Every live entry of the original table has radius at most R/D. -/
-def rowRadius (f : PTm 2) (q x R D : PTm n) : Fm PTm n := .all
-  (lt (var 0) (Syn.shift q) ⟶ bounded (inst2 f (var 0) (Syn.shift x)) (Syn.shift R) (Syn.shift D))
+abbrev rowRadius (f : PTm 2) (q x R D : PTm n) : Fm PTm n :=
+  GaussianUniformFiniteSumBound.summandsBounded f q x R D
 
-ipra_subst rowRadius [Syn.subst_shift, Syn.shift_subst]
+@[simp] theorem subst_rowRadius {m : ℕ} (σ : Fin n → PTm m) (f : PTm 2) (q x R D : PTm n) :
+    (rowRadius f q x R D).subst σ =
+      rowRadius f (Syn.subst σ q) (Syn.subst σ x) (Syn.subst σ R) (Syn.subst σ D) := by
+  simp only [rowRadius, GaussianUniformFiniteSumBound.subst_summandsBounded]
 
 theorem row_radius_at (f : PTm 2) (q x R D i : PTm n)
     (h : Γ ⊢[PRAAx] rowRadius f q x R D) (hi : Γ ⊢[PRAAx] lt i q) : Γ ⊢[PRAAx]
-    bounded (inst2 f i x) R D := by
-  have h' := h.allE i
-  simp only [rowRadius, Fm.subst_imp, subst_lt, GaussianRationalMetric.subst_bounded, subst_inst2,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h'
-  exact .impE h' hi
+    bounded (inst2 f i x) R D :=
+  GaussianUniformFiniteSumBound.summand_bound_at f q x R D i h hi
 
 theorem partial_period_bound (f : PTm 2) (N q x R D : PTm n) (hN : Γ ⊢[PRAAx] le N q)
     (hD : Γ ⊢[PRAAx] le one D) (hrows : Γ ⊢[PRAAx] rowRadius f q x R D) : Γ ⊢[PRAAx]
     bounded (sum f N x) (N*R) D := by
-  have hd : Γ ⊢[PRAAx] GaussianRationalRiemannRefinement.termsDistance f (qzero : PTm 2) N x x R D := by
+  have sub : Γ ⊢[PRAAx] GaussianUniformFiniteSumBound.summandsBounded f N x R D := by
     refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have hNs : Δ ⊢[PRAAx] le (Syn.shift N) (Syn.shift q) := by
-      simpa only [Fm.shift, Syn.shift, subst_le] using hN.shift.wk
-    have hDs : Δ ⊢[PRAAx] le one (Syn.shift D) := (Order.shift_one_le hD).wk
-    have hrs : Δ ⊢[PRAAx] rowRadius f (Syn.shift q) (Syn.shift x) (Syn.shift R) (Syn.shift D) := by
+    have hrs : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+        rowRadius f (Syn.shift q) (Syn.shift x) (Syn.shift R) (Syn.shift D) := by
       simpa only [Fm.shift, Syn.shift, subst_rowRadius] using hrows.shift.wk
-    have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift q) := lt_of_lt_of_le Prf.hyp0 hNs
-    simpa only [Δ, Syn.shift, inst2, GaussianRationalHorner.subst_qzero] using
-      (GaussianReconstructionRoots.distance_zero_iff _ _ _ hDs).iffMpr
-        (row_radius_at f _ _ _ _ _ hrs hi)
-  have hs := GaussianRationalRiemannRefinement.sum_distance f _ N x x R D hD hd
-  exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ hD).iffMp
-    (GaussianRationalDistanceOrder.distance_congr (.eqRefl _)
-      (GaussianRationalFubini.zero_body_sum N x) (.eqRefl _) (.eqRefl _) hs)
+    exact row_radius_at f _ _ _ _ (var 0) hrs (lt_of_lt_of_le Prf.hyp0 (Order.shift_le hN).wk)
+  exact GaussianUniformFiniteSumBound.uniform_sum_bound f N x R D hD sub
 
 theorem prefix_bound (f : PTm 2) (N q x R D : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hD : Γ ⊢[PRAAx] le one D) (hzero : Γ ⊢[PRAAx] sum f q x ≐ qzero)

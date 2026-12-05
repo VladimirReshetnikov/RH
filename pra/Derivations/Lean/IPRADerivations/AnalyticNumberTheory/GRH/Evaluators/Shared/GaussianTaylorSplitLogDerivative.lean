@@ -89,16 +89,6 @@ theorem retained_right_strip (q ordinal J k S H i j : PTm n)
     (GaussianRationalLowerBounds.norm_positive _ one (num 8) (le_refl one) (Common.one_le_succ (num 7)) hr)
 
 
-private theorem difference_unchanged (z r a : PTm n) :
-    Γ ⊢[PRAAx] qsub (qadd z a) (qadd r a) ≐ qsub z r := by
-  have h := qsub_congr (Γ := Γ) (GaussianRationalSumAlgebra.contextual_unit z a).eqSymm
-    (GaussianRationalSumAlgebra.contextual_unit r a).eqSymm
-  exact h.eqTrans ((GaussianRationalHornerPerturbation.affine_difference z r a a qone).eqTrans
-    ((GaussianRationalSyntheticDivision.qadd_congr
-      (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalMetric.qsub_canonical _ _))
-      (GaussianCoefficientNormOrder.qsub_self a)).eqTrans
-        (GaussianRationalLinearProduct.qadd_zero_right _ (GaussianRationalMetric.qsub_canonical _ _))))
-
 /-- Translating the actual root list and the query by the same report
 anchor leaves the literal reciprocal sum unchanged. -/
 theorem translated_root_sum (R z a : PTm n) :
@@ -114,7 +104,7 @@ theorem translated_root_sum (R z a : PTm n) :
     have he : Δ ⊢[PRAAx] qsub (qadd (shift z) (naturalPoint (shift a)))
         (entry (translated (shift R) (shift a)) i) ≐ qsub (shift z) (entry (shift R) i) :=
       (qsub_congr (.eqRefl _) (translated_lookup (shift R) (shift a) i Prf.hyp0)).eqTrans
-        (difference_unchanged (shift z) (entry (shift R) i) (naturalPoint (shift a)))
+        (GaussianNameArithmetic.sum_difference_cancel_right (shift z) (entry (shift R) i) (naturalPoint (shift a)))
     have eh : Δ ⊢[PRAAx] reciprocal (qsub (qadd (shift z) (naturalPoint (shift a)))
         (entry (translated (shift R) (shift a)) i)) ≐ reciprocal (qsub (shift z) (entry (shift R) i)) := by
       ipra_congr (reciprocal (var 0) : PTm 1) with [he]

@@ -51,16 +51,8 @@ private theorem dilation (A V z : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hV : Γ 
   exact (qmul_commutative _ _).eqTrans (GaussianRationalTravelScaling.inverse_radius V A hV hA)
 
 private theorem power_ratio_mono (A V j d : PTm n) (hAV : Γ ⊢[PRAAx] le A V) (hjd : Γ ⊢[PRAAx] le j d) :
-    Γ ⊢[PRAAx] le (pw V j*pw A d) (pw V d*pw A j) := by
-  let D := monus d j
-  have e := eq_add_of_le hjd
-  have a := (congrAp2 powF e (.eqRefl A)).eqTrans (pw_add A j D)
-  have v := (congrAp2 powF e (.eqRefl V)).eqTrans (pw_add V j D)
-  exact le_congr ((by ipra_ring : Γ ⊢[PRAAx] pw A j*pw V j*pw A D ≐ pw V j*(pw A j*pw A D)).eqTrans
-      (congrMul (.eqRefl _) a.eqSymm))
-    ((by ipra_ring : Γ ⊢[PRAAx] pw A j*pw V j*pw V D ≐ pw V j*pw V D*pw A j).eqTrans
-      (congrMul v.eqSymm (.eqRefl _)))
-    (mul_le_mul_left (pw A j*pw V j) (pw_le_pw D hAV))
+    Γ ⊢[PRAAx] le (pw V j*pw A d) (pw V d*pw A j) :=
+  le_congr (.eqRefl _) (mul_comm _ _) (RationalNonnegativePowerOrder.exponent_cross_antitone A V j d hAV hjd)
 
 private theorem stretch_distance (A V z j d X Y R H : PTm n)
     (hA : Γ ⊢[PRAAx] le one A) (hAV : Γ ⊢[PRAAx] le A V)

@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.GaussianHarmonicIntervalPower
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianNamedPositiveExponentialOrder
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.GaussianPositiveRationalLogarithmOrder
 import IPRADerivations.Analysis.Optimization.Convexity.Moduli.RationalConvexEndpointBudget
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianRealPart
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalReportCharge
@@ -28,22 +29,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- Compare the finite harmonic intervals at a common lower endpoint. -/
 theorem interval_numerator_order (a c b Q : PTm n) (h : Γ ⊢[PRAAx] le a c) :
-    Γ ⊢[PRAAx] rationalLE (interval a b Q) (interval c b Q) := by
-  let L := horizon c b Q
-  let F := fact L
-  have cap : Γ ⊢[PRAAx] le (horizon a b Q) L :=
-    mul_le_mul_left Q (add_le_add_right b h)
-  have mono := S_mono (Γ := Γ) F (mul_le_mul_left Q h)
-  have e := natEq (eq_add_of_le mono)
-  have hf := GammaEulerMesh.factorial_positive (Γ := Γ) L
-  apply rationalLE_congr (at_common a b Q L cap) (.eqRefl _)
-  apply order_of_representations _ _ _ _ F F (common_value a b Q L) (common_value c b Q L) hf hf
-  apply zle_of_toZ (F*monus (S (Q*c) F) (S (Q*a) F))
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat]
-  simp only [numerator, ZT.toZ]
-  dsimp only [F] at e ⊢
-  ipra_simps
-  linear_combination -Groth.ι (LeanProofs.IPRA.Q.mk Γ (fact L))*e
+    Γ ⊢[PRAAx] rationalLE (interval a b Q) (interval c b Q) :=
+  GaussianPositiveRationalLogarithmOrder.interval_order a c b Q h
 
 private theorem interval_fixed_ratio_lower (Q : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) :
     Γ ⊢[PRAAx] rationalLE (fraction one (num 45)) (interval (num 45) (num 44) Q) := by

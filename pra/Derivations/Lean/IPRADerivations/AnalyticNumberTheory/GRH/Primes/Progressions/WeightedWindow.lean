@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RationalNonnegativePowerOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.SieveWindowEndpoint
 
 /-!
@@ -84,13 +85,8 @@ theorem agg_dyadic_bounds {p l u : String} {pc lc uc : List String}
 
 private theorem positive_pw_lt {x y D : PTm k}
     (hD : Γ ⊢[PRAAx] le (succ zero) D) (h : Γ ⊢[PRAAx] lt x y) :
-    Γ ⊢[PRAAx] lt (pw x D) (pw y D) := by
-  have step (a : PTm k) : Γ ⊢[PRAAx] pw a D ≐ pw a (pred D) * a :=
-    (congrAp2 powF (Common.pos_of_one_le hD) (.eqRefl a)).eqTrans (pw_succ a (pred D))
-  have hy : Γ ⊢[PRAAx] le (succ zero) y := le_trans (zero_lt_succ x) h
-  exact lt_congr (step x).eqSymm (step y).eqSymm
-    (lt_of_le_of_lt (mul_le_mul_right x (pw_le_pw (pred D) (le_of_lt h)))
-      (Order.mul_lt_mul_left (pw_one_le hy (pred D)) h))
+    Γ ⊢[PRAAx] lt (pw x D) (pw y D) :=
+  LeanProofs.IPRA.Analysis.RationalNonnegativePowerOrder.natural_power_strict x y D h hD
 
 private theorem le_of_positive_pw_le {x y D : PTm k}
     (hD : Γ ⊢[PRAAx] le (succ zero) D) (h : Γ ⊢[PRAAx] le (pw x D) (pw y D)) :

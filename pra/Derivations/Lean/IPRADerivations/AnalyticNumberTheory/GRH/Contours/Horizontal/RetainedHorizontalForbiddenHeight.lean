@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedSele
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalContourClearance
 import IPRADerivations.Probability.MedianWeighted
 import IPRADerivations.Foundations.BoundedSyntax
+import IPRADerivations.Foundations.AffineBandCount
 import IPRADerivations.Foundations.FilteredEnumeration
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.SumSplit
@@ -168,20 +169,6 @@ private theorem forbidden_of_kept (J R b r : PTm n) (top : Bool)
     Γ ⊢[PRAAx] forbidden J R b r top := by
   exact lt_of_lt_bit_ne_zero (Order.ne_zero_congr (count_body_at J R b r top) kept)
 
-private theorem rank_span_bound (K : PTm 2) (x A B : PTm n) :
-    Γ ⊢[PRAAx] le (rank K (A+B) x) (rank K A x+B) := by
-  let g := sgB K
-  have tail : Γ ⊢[PRAAx] le (ap2 (sumF (offB g)) B (pairT A x)) (B*one) := by
-    refine sum_le_uniform_bound (offB g) (.allI (.impI ?_))
-    rw [show Syn.shift (pairT A x) = pairT (Syn.shift A) (Syn.shift x) by
-      simp only [Syn.shift,subst_pairT]]
-    refine le_congr (inst2_offB_pair g _ _ _).eqSymm (.eqRefl _) ?_
-    unfold g
-    rw [inst2_sgB]
-    simpa only [Syn.shift, one, PTm.subst_succ, PTm.subst_zero] using Common.sg_le_one (inst2 K (Syn.shift A + var 0) (Syn.shift x))
-  have h := add_le_add_left (rank K A x) (le_congr (.eqRefl _) (Common.mul_one_right B) tail)
-  exact le_congr (sum_split g A B x).eqSymm (.eqRefl _) h
-
 /-- For one side and one root, the number of excluded original grid marks
 is at most twice the safety radius in mesh units. The proof compares the
 first excluded mark with the one at that purported rank. -/
@@ -206,7 +193,7 @@ theorem forbidden_count_bound (J R r : PTm n) (top : Bool) :
   have increase := rank_lt_of_kept K hj.andE₂.andE₁ between
   have cap : Δ ⊢[PRAAx] le (rank K (i+W) p) W :=
     le_congr (.eqRefl _) ((congrAdd hi.andE₂.andE₂ (.eqRefl W)).eqTrans (zero_add W))
-      (rank_span_bound K p i W)
+      (Foundations.AffineBandCount.rank_add_le K p i W)
   exact lt_irrefl W _ (lt_congr hj.andE₂.andE₂ (.eqRefl _) (lt_of_lt_of_le increase cap))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalForbiddenHeight

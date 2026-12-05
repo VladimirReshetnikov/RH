@@ -32,12 +32,8 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 same remainder modulo p. -/
 theorem rem_of_multiple_precision (q p c x : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hp : Γ ⊢[PRAAx] le one p) (multiple : Γ ⊢[PRAAx] q ≐ p*c) :
-    Γ ⊢[PRAAx] rem (rem x q) p ≐ rem x p := by
-  have division := (divide_spec q x hq).andE₁
-  have split : Γ ⊢[PRAAx] x ≐ rem x q + p*(c*quo x q) :=
-    division.eqTrans ((add_comm _ _).eqTrans
-      (congrAdd (.eqRefl (rem x q)) ((congrMul multiple (.eqRefl (quo x q))).eqTrans (mul_assoc _ _ _))))
-  exact ((congrAp2 remF split (.eqRefl p)).eqTrans (rem_add_mul' (Common.pos_of_one_le hp))).eqSymm
+    Γ ⊢[PRAAx] rem (rem x q) p ≐ rem x p :=
+  Division.rem_rem_of_mul (Common.pos_of_one_le hp) (Common.pos_of_one_le hq) multiple
 
 /-- A live higher-precision product coordinate reduces to the
 product computed directly at the prime using the original tensor. -/
