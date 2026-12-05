@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedStrictLeftReport
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalLeftStripReport
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalNearRealReport
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportCollarScan
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorHarmonicSmallDivisors
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronReportEndpoint
@@ -301,12 +301,14 @@ def remainingReportInputsOutsideLocalAxis {n : ℕ} (N q : PTm n) : Fm PTm n :=
     RetainedStrictLeftReport.remainingOutsideAxis N N q ⋏
     RetainedStrictLeftReport.remainingOutsideAxis N (two*N) q
 
-theorem grh_of_reports_outside_local_axis
+private theorem transfer_report_inputs
+    (old new : {k : ℕ} → PTm k → PTm k → Fm PTm k)
     (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
-      Fm.all (dvd (var 0) reportModulus ⟶
-        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideLocalAxis reportCutoff (var 0))) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
-  apply grh_of_reports_at_frontier
+      Fm.all (dvd (var 0) reportModulus ⟶ le (var 0) (isqrt reportCutoff) ⟶ new reportCutoff (var 0)))
+    (reduce : ∀ {k : ℕ} {Θ : List (Fm PTm k)} (N q : PTm k),
+      (Θ ⊢[PRAAx] le one q) → (Θ ⊢[PRAAx] new N q) → (Θ ⊢[PRAAx] old N q)) :
+    ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶ le (var 0) (isqrt reportCutoff) ⟶ old reportCutoff (var 0)) := by
   refine .impI ?_
   have inputs := h.wk.impE Prf.hyp0
   refine .allI (.impI (.impI ?_))
@@ -315,10 +317,69 @@ theorem grh_of_reports_outside_local_axis
   let Δ := le q (isqrt N) :: dvd q reportModulus :: ([largeRange ⋏ sieveLargeRange] : List (Fm PTm 2)).map Fm.shift
   have hd : Δ ⊢[PRAAx] dvd q reportModulus := Prf.hyp1
   have hs : Δ ⊢[PRAAx] le q (isqrt N) := Prf.hyp0
-  have data : Δ ⊢[PRAAx] remainingReportInputsOutsideLocalAxis N q := (inputs.allOpen.wk.wk.impE hd).impE hs
-  have hq := (shifted_report_modulus hd hs).andE₂.andE₁
+  exact reduce N q (shifted_report_modulus hd hs).andE₂.andE₁ ((inputs.allOpen.wk.wk.impE hd).impE hs)
+
+theorem grh_of_reports_outside_local_axis
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideLocalAxis reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_reports_at_frontier
+  apply transfer_report_inputs (@remainingReportInputsAtFrontier) (@remainingReportInputsOutsideLocalAxis) h
+  intro k Θ N q hq data
   exact .andI data.andE₁ (.andI
     (RetainedStrictLeftReport.remaining_of_outside_axis N N q hq data.andE₂.andE₁)
     (RetainedStrictLeftReport.remaining_of_outside_axis N (two*N) q hq data.andE₂.andE₂))
+
+/-- The two original retained scans need only the columns before
+their integer frontiers that also miss the fixed disk and ordinate band. -/
+def remainingReportInputsOutsideLowBand {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (CountedDiskPrincipalLeftStripReport.remainingReport q N N ⋏
+   CountedDiskPrincipalLeftStripReport.remainingReport q N (two*N)) ⋏
+    RetainedStrictLeftReport.remainingOutsideLowBand N N q ⋏
+    RetainedStrictLeftReport.remainingOutsideLowBand N (two*N) q
+
+theorem grh_of_reports_outside_low_band
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideLowBand reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_reports_outside_local_axis
+  apply transfer_report_inputs (@remainingReportInputsOutsideLocalAxis) (@remainingReportInputsOutsideLowBand) h
+  intro k Θ N q hq data
+  exact .andI data.andE₁ (.andI
+    (RetainedStrictLeftReport.outside_axis_of_low_band N N q hq data.andE₂.andE₁)
+    (RetainedStrictLeftReport.outside_axis_of_low_band N (two*N) q hq data.andE₂.andE₂))
+
+/-- At both original cutoffs use the principal near-real report and
+the retained intersection of the exact frontier, the axis disk
+exterior, and the low-ordinate strip exterior. -/
+def remainingReportInputsOutsideNearRealRegions {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (CountedDiskPrincipalNearRealReport.remainingReport q N N ⋏
+   CountedDiskPrincipalNearRealReport.remainingReport q N (two*N)) ⋏
+    RetainedStrictLeftReport.remainingOutsideLowBand N N q ⋏
+    RetainedStrictLeftReport.remainingOutsideLowBand N (two*N) q
+
+theorem grh_of_reports_outside_near_real_regions
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideNearRealRegions reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_shifted_report_certificates
+  refine .impI ?_
+  have inputs := h.wk.impE Prf.hyp0
+  refine .allI (.impI (.impI ?_))
+  let N := reportCutoff
+  let q : PTm 3 := var 0
+  let Δ := le q (isqrt N) :: dvd q reportModulus :: ([largeRange ⋏ sieveLargeRange] : List (Fm PTm 2)).map Fm.shift
+  have hd : Δ ⊢[PRAAx] dvd q reportModulus := Prf.hyp1
+  have hs : Δ ⊢[PRAAx] le q (isqrt N) := Prf.hyp0
+  have data : Δ ⊢[PRAAx] remainingReportInputsOutsideNearRealRegions N q := (inputs.allOpen.wk.wk.impE hd).impE hs
+  have geometry := shifted_report_modulus hd hs
+  have hq := geometry.andE₂.andE₁
+  have principal := CountedDiskPrincipalNearRealReport.two_cutoff_certificates q N hq geometry.andE₁ data.andE₁
+  exact .andI principal.andE₁ (.andI principal.andE₂
+    (.andI (RetainedStrictLeftReport.report_accepted_of_outside_low_band N N q hq data.andE₂.andE₁)
+      (RetainedStrictLeftReport.report_accepted_of_outside_low_band N (two*N) q hq data.andE₂.andE₂)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint
