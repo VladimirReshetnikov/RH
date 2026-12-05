@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageOrbitRankSearch
 import IPRADerivations.Foundations.RuntimeWordAppend
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminantCongruence
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMatrixRelation
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueLaplace
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageComputedTrace
 
@@ -9,24 +11,33 @@ literal selected minor, preserving the order of its prior coordinates. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitBorder
 
 open_ipra exports
+open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowProduct (minorTable subst_minorTable minor_lookup)
+open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot_before)
+open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_zero)
+open HeckeColengthResidueDeterminantCongruence (residue_determinant_matrix_congr_at)
+open HeckeColengthResidueMatrixRelation (equal_residue_matrices_intro matrixEntryContext
+  matrix_entry_row_bound matrix_entry_column_bound matrix_entry_hyp shiftThree)
+open HeckeColengthResidueMinorSign (residueSignBit)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.RuntimeWordAppend (append power_positive positive_form divide_spec divide_unique
+open LeanProofs.IPRA.Foundations.RuntimeWordAppend (append subst_append power_positive positive_form divide_spec divide_unique
   append_bound digit_before digit_new)
-open HeckeColengthAverageMomentWeight (momentProfile)
+open HeckeColengthAverageMomentWeight (momentProfile subst_momentProfile)
 open HeckeColengthAverageOrbitGenerators (orbitGeneratorMatrix)
-open HeckeColengthAverageSelectedTrace (selectOrbitMinor select_orbit_minor_at packOrbitGenerators)
+open HeckeColengthAverageSelectedTrace (selectOrbitMinor subst_selectOrbitMinor select_orbit_minor_at packOrbitGenerators)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthResidueDeterminant (residueDeterminant)
-open HeckeColengthResidueLaplace (residueLastRowCofactorSum scalar_residue_last_row_laplace)
+open HeckeColengthResidueLaplace (residueLastRowCofactor residueLastRowCofactorPrefix residueLastRowCofactorSum
+    residue_last_row_cofactor_prefix_succ scalar_residue_last_row_laplace scalar_residue_product_coordinate)
 open HeckeColengthAverageComputedTrace (orbitTraceScalarPacket orbit_trace_scalar_packet_fields
   orbit_trace_scalar_modulus_nontrivial computed_average_trace_denominator_nonzero)
-open HeckeColengthAverageOrbitMinorSearch (orbitMinorRows orbitMinorColumns orbitMinorSearchBound orbitMinorCandidateDet orbitMinorSearch)
+open HeckeColengthAverageOrbitMinorSearch (orbitMinorRows subst_orbitMinorRows orbitMinorColumns subst_orbitMinorColumns orbitMinorSearchBound
+    subst_orbitMinorSearchBound orbitMinorCandidateDet orbitMinorSearch)
 open HeckeColengthAverageOrbitRankSearch (orbitRank orbit_minor_zero_above_computed_rank)
-open HeckeColengthExponentWords (exponentCount)
+open HeckeColengthExponentWords (exponentCount subst_exponentCount)
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
 open TerminalRowMultiplicity (subst_digitRows)
 
@@ -42,6 +53,9 @@ def orbitBorderWord (K d n w i j : PTm k) : PTm k :=
   let u := s*exponentCount (momentProfile K d)
   let q := pw s n
   pw s (succ n) * append u n (quo w q) j + append s n (rem w q) i
+
+ipra_subst orbitBorderWord [subst_append, subst_exponentCount, subst_momentProfile, pw, rem, quo, subst_ap2,
+  PTm.subst_mul, PTm.subst_add, ConciseIPRA.PTm.subst_succ]
 
 /-- Read the actual two sections of the new candidate and prove it is
 within the existing search horizon for the next dimension. -/
@@ -155,6 +169,8 @@ candidate. Its determinant digit zero is the value used by the search. -/
 def orbitMinorTable (G K d n w : PTm k) : PTm k :=
   selectOrbitMinor G (orbitMinorRows K d n w) (orbitMinorColumns K d n w) n
 
+ipra_subst orbitMinorTable [subst_selectOrbitMinor, subst_orbitMinorRows, subst_orbitMinorColumns]
+
 /-- The retained block of the enlarged minor reads the old minor at
 every live row and column. -/
 theorem orbit_border_old_block_at (G K d n w i j x y : PTm k)
@@ -223,6 +239,51 @@ theorem orbit_rank_border_corner_and_det (R T K d a r t B w i j : PTm k)
       (entry_congr (entry_congr (.eqRefl G) last.andE₁) last.andE₂))
     (orbit_border_determinant_zero R T K d a r t B w i j hi hj hw hn)
 
+/-- Deleting the appended column and last row recovers the live
+entries of the exact previous minor, with its determinant unchanged. -/
+theorem orbit_border_last_minor_det_at (q T D U G K d n w i j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D)
+    (hw : Γ ⊢[PRAAx] lt w (orbitMinorSearchBound K d n))
+    (hi : Γ ⊢[PRAAx] lt i (pw K d))
+    (hj : Γ ⊢[PRAAx] lt j (pw K d * exponentCount (momentProfile K d))) :
+    let old := orbitMinorTable G K d n w
+    let big := orbitMinorTable G K d (succ n) (orbitBorderWord K d n w i j)
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U (minorTable big n n) n) l ≐
+      entry (residueDeterminant q T D U old n) l := by
+  intro old big
+  refine residue_determinant_matrix_congr_at q T D U (minorTable big n n) old n l hq hl ?_
+  refine equal_residue_matrices_intro q D n (minorTable big n n) old ?_
+  let Δ := matrixEntryContext D n Γ
+  let q' := shiftThree q
+  let G' := shiftThree G
+  let K' := shiftThree K
+  let d' := shiftThree d
+  let n' := shiftThree n
+  let w₀ := shiftThree w
+  let i' := shiftThree i
+  let j' := shiftThree j
+  let x : PTm (k+3) := var 2
+  let y : PTm (k+3) := var 1
+  let z : PTm (k+3) := var 0
+  let big' := orbitMinorTable G' K' d' (succ n') (orbitBorderWord K' d' n' w₀ i' j')
+  have hx : Δ ⊢[PRAAx] lt x n' := matrix_entry_row_bound D n
+  have hy : Δ ⊢[PRAAx] lt y n' := matrix_entry_column_bound D n
+  have hw' : Δ ⊢[PRAAx] lt w₀ (orbitMinorSearchBound K' d' n') := by
+    simpa only [Δ, K', d', n', w₀, shiftThree, Syn.shift, Fm.shift, subst_lt, subst_orbitMinorSearchBound] using
+      matrix_entry_hyp D n hw
+  have hi' : Δ ⊢[PRAAx] lt i' (pw K' d') := by
+    simpa only [Δ, K', d', i', shiftThree, Syn.shift, Fm.shift, subst_lt, pw, subst_ap2] using
+      matrix_entry_hyp D n hi
+  have hj' : Δ ⊢[PRAAx] lt j' (pw K' d' * exponentCount (momentProfile K' d')) := by
+    simpa only [Δ, K', d', j', shiftThree, Syn.shift, Fm.shift, subst_lt, pw, subst_ap2, PTm.subst_mul,
+      subst_exponentCount, subst_momentProfile] using matrix_entry_hyp D n hj
+  have cellRead := (minor_lookup big' n' n' x y hx hy).eqTrans
+    (entry_congr (entry_congr (.eqRefl big') (.eqRefl x)) (slot_before n' y hy))
+  have same := cellRead.eqTrans (orbit_border_old_block_at G' K' d' n' w₀ i' j' x y hw' hi' hj' hx hy)
+  simpa only [old, big, Δ, big', q', G', K', d', n', w₀, i', j', x, y, z, shiftThree, Syn.shift, rem,
+    subst_minorTable, subst_orbitMinorTable, subst_orbitBorderWord, ConciseIPRA.PTm.subst_succ] using
+    (congrAp2 remF (entry_congr same (.eqRefl z)) (.eqRefl q'))
+
 /-- The exact signed sum of last-row cofactors of every bordered
 trace-search minor vanishes below the ambient row count. The selection,
 cofactor tables, and modulus are those used by the original program. -/
@@ -247,5 +308,55 @@ theorem computed_average_trace_border_cofactors_zero (p K d a r t c i j : PTm k)
   have vanish := (orbit_rank_border_corner_and_det R one K d a r t (pw K d) w i j hi hj
     selected.andE₁ hn).andE₂
   exact (scalar_residue_last_row_laplace R (unitVector R) A n modulusBound fields.andE₂.andE₁).eqSymm.eqTrans vanish
+
+/-- Isolate the old generator determinant in the vanishing border.
+The other summands are the exact ordered column-deleted cofactors. -/
+theorem computed_average_trace_bordered_column_relation (p K d a r t c i j : PTm k)
+    (hp : Γ ⊢[PRAAx] prime p)
+    (hi : Γ ⊢[PRAAx] lt i (pw K d))
+    (hj : Γ ⊢[PRAAx] lt j (pw K d * exponentCount (momentProfile K d))) :
+    let R := orbitTraceScalarPacket p K d c
+    let q := modulus R
+    let D := width R
+    let T := productTable R one
+    let U := unitVector R
+    let n := orbitRank R one K d a r t (pw K d)
+    let w := orbitMinorSearch R one K d a r t n
+    let w' := orbitBorderWord K d n w i j
+    let G := packOrbitGenerators R (orbitGeneratorMatrix K d a r t) (pw K d)
+      (pw K d * exponentCount (momentProfile K d))
+    let A := orbitMinorTable G K d (succ n) w'
+    let det := orbitMinorCandidateDet R one K d a r t n w
+    (Γ ⊢[PRAAx] lt n (pw K d)) →
+    (Γ ⊢[PRAAx] rem (residueLastRowCofactorPrefix q T D U A n zero n +
+      entry (cell G i j) zero * det) q ≐ zero) := by
+  intro R q D T U n w w' G A det hn
+  let earlier := residueLastRowCofactorPrefix q T D U A n zero n
+  let minor := residueDeterminant q T D U (minorTable A n n) n
+  have fields := orbit_trace_scalar_packet_fields (Γ := Γ) p K d c
+  have q2 : Γ ⊢[PRAAx] le two q := orbit_trace_scalar_modulus_nontrivial p K d c hp
+  have q1 := le_trans le_one_two q2
+  have pos := Common.pos_of_one_le q1
+  have live : Γ ⊢[PRAAx] lt zero D :=
+    lt_congr (.eqRefl _) fields.andE₂.andE₁.eqSymm (Order.lt_succ_of_le (le_refl zero))
+  have selected := computed_average_trace_denominator_nonzero p K d a r t c hp
+  have corner := (orbit_rank_border_corner_and_det R one K d a r t (pw K d) w i j hi hj
+    selected.andE₁ hn).andE₁
+  have lower : Γ ⊢[PRAAx] entry minor zero ≐ det :=
+    orbit_border_last_minor_det_at q T D U G K d n w i j zero q1 live selected.andE₁ hi hj
+  have signZero : Γ ⊢[PRAAx] par (n+n) ≐ zero :=
+    (congrAp1 parF (by ipra_ring : Γ ⊢[PRAAx] n+n ≐ two*n)).eqTrans (par_double n)
+  have signOne : Γ ⊢[PRAAx] residueSignBit q (par (n+n)) ≐ one := sel_zero signZero
+  have read := scalar_residue_product_coordinate R (cell A n n) minor q2 fields.andE₂.andE₁
+  have multiply := congrMul (entry_congr corner (.eqRefl zero)) lower
+  have cofactor : Γ ⊢[PRAAx] residueLastRowCofactor q T D U A n zero n ≐
+      rem (entry (cell G i j) zero * det) q :=
+    (congrMul signOne read).eqTrans ((one_mul _).eqTrans (congrAp2 remF multiply (.eqRefl q)))
+  have split : Γ ⊢[PRAAx] residueLastRowCofactorSum q T D U A n zero ≐
+      earlier + rem (entry (cell G i j) zero * det) q :=
+    (residue_last_row_cofactor_prefix_succ q T D U A n zero n).eqTrans (congrAdd (.eqRefl earlier) cofactor)
+  have normalize := rem_add_congr pos (.eqRefl (rem earlier q)) (rem_rem' (entry (cell G i j) zero * det) pos)
+  exact normalize.eqSymm.eqTrans ((congrAp2 remF split.eqSymm (.eqRefl q)).eqTrans
+    (computed_average_trace_border_cofactors_zero p K d a r t c i j hp hi hj hn))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitBorder

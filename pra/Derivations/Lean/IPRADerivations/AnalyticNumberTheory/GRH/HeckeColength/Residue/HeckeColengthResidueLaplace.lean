@@ -35,8 +35,9 @@ open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord monicPowe
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_fields)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPackedProducts (productTable subst_productTable product_table_dimensions)
-open HeckeColengthResidueAlgebra (productVector subst_productVector)
+open HeckeColengthPackedProducts (productTable subst_productTable product_table_dimensions product_table_coordinate_at packedProductDigit)
+open TerminalJetResidueProducts (product_coordinate_width_one)
+open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at)
 
 set_option autoImplicit false
 set_option maxHeartbeats 660000
@@ -219,11 +220,23 @@ private theorem last_row_body_at (q T D U A m l c : PTm k) :
   ipra_congr (residueLastRowCofactor (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
     with [read 0, read 1, read 2, read 3, read 4, read 5, read 6, .eqRefl c]
 
+/-- Sum an initial segment of the signed products along the last row. -/
+def residueLastRowCofactorPrefix (q T D U A m l n : PTm k) : PTm k :=
+  ap2 (sumF lastRowBody) n (lastRowData q T D U A m l)
+
+ipra_subst residueLastRowCofactorPrefix [subst_ap2, subst_lastRowData]
+
+theorem residue_last_row_cofactor_prefix_succ (q T D U A m l n : PTm k) :
+    Γ ⊢[PRAAx] residueLastRowCofactorPrefix q T D U A m l (succ n) ≐
+      residueLastRowCofactorPrefix q T D U A m l n + residueLastRowCofactor q T D U A m l n :=
+  (sum_succ' lastRowBody n (lastRowData q T D U A m l)).eqTrans
+    (congrAdd (.eqRefl _) (last_row_body_at q T D U A m l n))
+
 /-- Sum the signed cofactor products of all columns of the last row. -/
 def residueLastRowCofactorSum (q T D U A m l : PTm k) : PTm k :=
-  ap2 (sumF lastRowBody) (succ m) (lastRowData q T D U A m l)
+  residueLastRowCofactorPrefix q T D U A m l (succ m)
 
-ipra_subst residueLastRowCofactorSum [subst_ap2, ConciseIPRA.PTm.subst_succ, subst_lastRowData]
+ipra_subst residueLastRowCofactorSum [subst_residueLastRowCofactorPrefix, ConciseIPRA.PTm.subst_succ]
 
 /-- The determinant of any original monic residue matrix is the signed
 sum of all its ordered last-row cofactors. -/
@@ -335,5 +348,26 @@ theorem scalar_residue_last_row_laplace (R U A m : PTm k)
     ipra_congr (residueLastRowCofactorSum (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
       with [qEq, tableEq, dEq, .eqRefl U, .eqRefl A, .eqRefl m, .eqRefl zero]
   exact (entry_congr det.eqSymm (.eqRefl zero)).eqTrans (eq.eqTrans (congrAp2 remF cofactor qEq))
+
+/-- The product in the same scalar packet is the ordinary residue
+product of its two coordinates. -/
+theorem scalar_residue_product_coordinate (R A B : PTm k)
+    (hq : Γ ⊢[PRAAx] le two (modulus R)) (hD : Γ ⊢[PRAAx] width R ≐ one) :
+    let q := modulus R
+    let T := productTable R one
+    Γ ⊢[PRAAx] entry (productVector q T (width R) A B) zero ≐ rem (entry A zero * entry B zero) q := by
+  intro q T
+  let D := width R
+  have live : Γ ⊢[PRAAx] lt zero D :=
+    lt_congr (.eqRefl _) hD.eqSymm (Order.lt_succ_of_le (le_refl zero))
+  have point := (product_table_coordinate_at R one zero zero zero live live live)
+  have address : Γ ⊢[PRAAx] zero+D*(zero+D*zero) ≐ zero := by ipra_ring
+  have digitOne : Γ ⊢[PRAAx] digit q one zero ≐ one :=
+    (digit_congr (.eqRefl q) (pw_zero q).eqSymm (.eqRefl zero)).eqTrans
+      ((power_digit q zero zero hq).eqTrans (eqb_of_eq (.eqRefl zero)))
+  have basis := point.eqTrans ((digit_congr (.eqRefl q) (.eqRefl one) address).eqTrans digitOne)
+  exact (product_vector_at q T D A B zero live).eqTrans
+    ((product_coordinate_width_one q T D A B zero hD).eqTrans (congrAp2 remF
+      ((congrMul (.eqRefl _) basis).eqTrans (by ipra_ring)) (.eqRefl q)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueLaplace

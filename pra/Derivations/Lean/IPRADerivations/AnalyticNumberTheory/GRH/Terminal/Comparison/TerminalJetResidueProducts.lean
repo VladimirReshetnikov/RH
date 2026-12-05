@@ -56,6 +56,20 @@ private theorem body_at (T A B i j l : PTm k) :
     with [fst_pair T (pairT A (pairT B l)), (congrFst tail).eqTrans (fst_pair A (pairT B l)),
       (congrFst bl).eqTrans (fst_pair B l), .eqRefl i, .eqRefl j, (congrSnd bl).eqTrans (snd_pair B l)]
 
+/-- In dimension one the two bounded sums have exactly one entry. -/
+theorem product_coordinate_width_one (q T D A B l : PTm k) (hD : Γ ⊢[PRAAx] D ≐ one) :
+    Γ ⊢[PRAAx] productCoordinate q T D A B l ≐
+      rem (entry A zero * entry B zero * basisProductEntry T zero zero l) q := by
+  let x := data T A B l
+  have point : Γ ⊢[PRAAx] inst2 (rowB body) zero (pairT zero x) ≐ summand T A B zero zero l := by
+    rw [inst2_rowB]
+    exact (congrInst3 body (fst_pair zero x) (.eqRefl zero) (snd_pair zero x)).eqTrans
+      (body_at T A B zero zero l)
+  have sum := (sum_singleton (Γ := Γ) (oB body) (pairT one x)).eqTrans
+    ((oB_at body zero one x).eqTrans ((sum_singleton (rowB body) (pairT zero x)).eqTrans point))
+  have width := congrAp2 (sumF (oB body)) hD (congrPairT hD (.eqRefl x))
+  exact congrAp2 remF (width.eqTrans sum) (.eqRefl q)
+
 private theorem term_at (T A B l : PTm k) (e : Fin k → ℕ) (i j : ℕ) :
     termValue (rowB body) ![j, termValue (pairT (num i) (data T A B l)) e] =
       termValue (summand T A B (num i) (num j) l) e := by
