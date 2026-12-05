@@ -1,4 +1,5 @@
 import IPRADerivations.Core.SumOrder
+import IPRADerivations.Combinatorics.BinomialTheorem
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderGeometricHinge
 
 /-! Exact boundary identities for geometric moments. All sums are finite
@@ -31,9 +32,11 @@ private theorem scaled_sum_eq_pair (f g k : PTm 2) (A B C N x : PTm n)
     exact le_congr (h.allOpen.wk.impE Prf.hyp0) (by ipra_ring) (le_refl _))))
   exact le_antisymm upper (le_congr (.eqRefl _) (by ipra_ring) lower)
 
-private def pointwiseProduct (g f : PTm 2) : PTm 2 := g*f
+/-- Multiply two summands at the same index and parameter. -/
+def pointwiseProduct (g f : PTm 2) : PTm 2 := g*f
 
-private def forwardDifference (g : PTm 2) : PTm 2 := monus (shiftBody g) g
+/-- The natural forward difference of a nondecreasing summand. -/
+def forwardDifference (g : PTm 2) : PTm 2 := monus (shiftBody g) g
 
 private theorem product_at (g f : PTm 2) (i x : PTm n) :
     inst2 (pointwiseProduct g f) i x = inst2 g i x*inst2 f i x := by
@@ -89,7 +92,8 @@ structure Geometry where
   coefficient : PTm 1
   order : PTm 1
 
-private def exponentAt (g : Geometry) (i x : PTm n) : PTm n := scalarAt g.start x+i
+/-- The original row index of a suffix summand. -/
+def exponentAt (g : Geometry) (i x : PTm n) : PTm n := scalarAt g.start x+i
 
 def weightBody (g : Geometry) : PTm 2 :=
   let i := exponentAt g (var 0) (var 1)
@@ -114,6 +118,29 @@ private theorem power_at (g : Geometry) (i x : PTm n) :
     inst2 (indexPower g) i x = pw (exponentAt g i x) (scalarAt g.order x) := by
   simp only [indexPower,exponentAt,inst2,PTm.subst_add,subst_ap2,scalar_subst,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+
+open LeanProofs.IPRA.Combinatorics.BinomialTheorem (binomial_at congrBinom inst2_t tBody)
+open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_self')
+
+/-- The forward difference of the index power is a binomial sum of strictly
+lower powers, with no terms at order zero. -/
+theorem index_power_difference (g : Geometry) (i x : PTm n) :
+    let j := exponentAt g i x
+    let m := scalarAt g.order x
+    Γ ⊢[PRAAx] inst2 (forwardDifference (indexPower g)) i x ≐
+      ap2 (sumF tBody) m (pairT m j) := by
+  intro j m
+  have top : Γ ⊢[PRAAx] inst2 tBody m (pairT m j) ≐ pw j m := by
+    rw [inst2_t]
+    exact (congrMul ((congrBinom (fst_pair m j) (.eqRefl _)).eqTrans (binom_self' m))
+      (congrAp2 powF (.eqRefl _) (snd_pair m j))).eqTrans (one_mul _)
+  have next : Γ ⊢[PRAAx] pw (exponentAt g (succ i) x) m ≐ pw (succ j) m :=
+    congrAp2 powF (.eqRefl _) (add_succ _ _)
+  rw [forward_at, power_at, power_at]
+  apply Common.monus_of_eq
+  exact next.eqTrans ((binomial_at m j).eqSymm.eqTrans
+    ((sum_succ' tBody m (pairT m j)).eqTrans
+      ((congrAdd (.eqRefl _) top).eqTrans (add_comm _ _))))
 
 private theorem ratio_step (A B H i C : PTm n) (hi : Γ ⊢[PRAAx] lt i H) :
     Γ ⊢[PRAAx] A*(C*pw B (succ i)*pw A (monus H (succ i))) ≐
@@ -176,7 +203,8 @@ def primeGeometry (positive : Bool) (grid : Grid) (endRow p : PTm 1) : Geometry 
     coefficient := if positive then num 9 else num 9*p
     order := grid.order }
 
-private def column (positive : Bool) (grid : Grid) (endRow p : PTm 1) : PTm 2 :=
+/-- Select the positive or negative numerator of the prime hinge. -/
+def column (positive : Bool) (grid : Grid) (endRow p : PTm 1) : PTm 2 :=
   let h := primeHinge grid endRow p
   if positive then positiveBody h else negativeBody h
 
@@ -248,5 +276,104 @@ theorem prime_column_boundary (positive : Bool) (grid : Grid) (endRow p : PTm 1)
     ((power_moment_boundary g N x covered).eqTrans
       (congrAdd (congrAdd (congrMul (.eqRefl _) rows.eqSymm) (.eqRefl _)) (.eqRefl _)))
 
+
+/-- The two geometric rates are strictly below one. The common gap lower
+bound is the actual large base of the hinge. -/
+theorem prime_rate_gap (positive : Bool) (grid : Grid) (endRow p : PTm 1) (x : PTm n) :
+    let g := primeGeometry positive grid endRow p
+    let A := scalarAt g.denominatorBase x
+    let B := scalarAt g.numeratorBase x
+    let U := scalarAt (primeHinge grid endRow p).largeBase x
+    Γ ⊢[PRAAx] le U (monus A B) ⋏ lt B A := by
+  intro g A B U
+  let h := primeHinge grid endRow p
+  let S := scalarAt grid.denominator x
+  let V := scalarAt h.smallBase x
+  have vp : Γ ⊢[PRAAx] le V U := by
+    change Γ ⊢[PRAAx] le _ (scalarAt h.largeBase x)
+    simp only [V,h,primeHinge,scalarAt,ConciseIPRA.PTm.subst_succ,subst_ap2]
+    exact pw_le_pw _ (le_succ_self _)
+  have up : Γ ⊢[PRAAx] le one U := by
+    simp only [U,primeHinge,scalarAt,ConciseIPRA.PTm.subst_succ,subst_ap2]
+    exact pw_one_le (Order.succ_le_succ (zero_le _)) _
+  have upper : Γ ⊢[PRAAx] le B (S*U) := by
+    cases positive
+    · change Γ ⊢[PRAAx] le (scalarAt (grid.denominator*h.smallBase) x) (S*U)
+      simpa only [S,h,V,U,scalarAt,PTm.subst_mul] using mul_le_mul_left S vp
+    · change Γ ⊢[PRAAx] le (scalarAt (grid.denominator*h.largeBase) x) (S*U)
+      simpa only [S,h,U,scalarAt,PTm.subst_mul] using (le_refl (S*U) : Γ ⊢[PRAAx] le (S*U) (S*U))
+  have readA : A = succ S*U := by
+    simp only [A,g,primeGeometry,S,U,scalarAt,PTm.subst_mul,ConciseIPRA.PTm.subst_succ]
+  have step : Γ ⊢[PRAAx] A ≐ S*U+U := readA.symm ▸ succ_mul S U
+  have covered : Γ ⊢[PRAAx] le (B+U) A :=
+    le_congr (.eqRefl _) step.eqSymm (add_le_add_right U upper)
+  have strict : Γ ⊢[PRAAx] lt B A := by
+    have base : Γ ⊢[PRAAx] le (B+one) (B+U) := add_le_add_left B up
+    exact le_congr (succ_eq_add_one B).eqSymm (.eqRefl _) (le_trans base covered)
+  have diff : Γ ⊢[PRAAx] le U (monus A B) := by
+    apply le_of_add_le_add_right (c := B)
+    exact le_congr (add_comm B U) ((eq_add_of_le (le_of_lt strict)).eqTrans (add_comm _ _)) covered
+  exact .andI diff strict
+
+/-- Isolate the actual rate gap and retain the two endpoints. This form
+requires no rational division in the object theory. -/
+theorem prime_column_gap_identity (positive : Bool) (grid : Grid) (endRow p : PTm 1) (x : PTm n) :
+    let h := primeHinge grid endRow p
+    let j := crossing h x
+    let N := monus (scalarAt endRow x) j
+    let g := primeGeometry positive grid endRow p
+    let A := scalarAt g.denominatorBase x
+    let B := scalarAt g.numeratorBase x
+    let v := pointwiseProduct (indexPower g) (weightBody g)
+    let u := pointwiseProduct (forwardDifference (indexPower g)) (weightBody g)
+    let total := ap2 (sumF (offB (column positive grid endRow p))) N (pairT j x)
+    Γ ⊢[PRAAx] monus A B*total+A*inst2 v N x ≐ B*ap2 (sumF u) N x+A*inst2 v zero x := by
+  intro h j N g A B v u total
+  have gap : Γ ⊢[PRAAx] A ≐ B+monus A B :=
+    eq_add_of_le (le_of_lt (prime_rate_gap (Γ := Γ) positive grid endRow p x).andE₂)
+  have eq := prime_column_boundary (Γ := Γ) positive grid endRow p x
+  have split : Γ ⊢[PRAAx] A*(total+inst2 v N x) ≐
+      B*total+(monus A B*total+A*inst2 v N x) :=
+    (by ipra_ring : Γ ⊢[PRAAx] A*(total+inst2 v N x) ≐ A*total+A*inst2 v N x).eqTrans
+      ((congrAdd (congrMul gap (.eqRefl _)) (.eqRefl _)).eqTrans (by ipra_ring))
+  apply add_left_cancel (a := B*total)
+  exact split.eqSymm.eqTrans (eq.eqTrans (by ipra_ring))
+
+/-- At order zero the forward-difference charge vanishes entirely. -/
+theorem prime_zero_order_boundary (positive : Bool) (grid : Grid) (endRow p : PTm 1) (x : PTm n)
+    (hOrder : Γ ⊢[PRAAx] scalarAt grid.order x ≐ zero) :
+    let h := primeHinge grid endRow p
+    let j := crossing h x
+    let N := monus (scalarAt endRow x) j
+    let g := primeGeometry positive grid endRow p
+    let A := scalarAt g.denominatorBase x
+    let B := scalarAt g.numeratorBase x
+    let f := weightBody g
+    let total := ap2 (sumF (offB (column positive grid endRow p))) N (pairT j x)
+    Γ ⊢[PRAAx] monus A B*total+A*inst2 f N x ≐ A*inst2 f zero x := by
+  intro h j N g A B f total
+  let v := pointwiseProduct (indexPower g) f
+  let u := pointwiseProduct (forwardDifference (indexPower g)) f
+  have endpoint (i : PTm n) : Γ ⊢[PRAAx] inst2 v i x ≐ inst2 f i x := by
+    rw [show v = pointwiseProduct (indexPower g) f from rfl,product_at,power_at]
+    exact (congrMul ((congrAp2 powF hOrder (.eqRefl _)).eqTrans (pw_zero _)) (.eqRefl _)).eqTrans (one_mul _)
+  have vanishes : Γ ⊢[PRAAx] ap2 (sumF u) N x ≐ zero := by
+    apply sum_zero_of_bounded
+    refine .allI (.impI ?_)
+    let t := Syn.shift x
+    let i : PTm (n+1) := var 0
+    let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
+    have order : Δ ⊢[PRAAx] scalarAt g.order t ≐ zero := by
+      simpa only [g,primeGeometry,t,Syn.shift,scalar_subst,ConciseIPRA.PTm.subst_zero] using
+        (Order.shift_eq hOrder).wk
+    rw [show u = pointwiseProduct (forwardDifference (indexPower g)) f from rfl,product_at]
+    have diff := (index_power_difference (Γ := Δ) g i t).eqTrans
+      ((congrAp2 (sumF tBody) order (.eqRefl _)).eqTrans (sum_zero tBody _))
+    exact (congrMul diff (.eqRefl _)).eqTrans (zero_mul _)
+  have reduce : Γ ⊢[PRAAx] B*ap2 (sumF u) N x+A*inst2 v zero x ≐ A*inst2 f zero x :=
+    (congrAdd ((congrMul (.eqRefl _) vanishes).eqTrans (mul_zero _))
+      (congrMul (.eqRefl _) (endpoint zero))).eqTrans (zero_add _)
+  exact (congrAdd (.eqRefl _) (congrMul (.eqRefl _) (endpoint N).eqSymm)).eqTrans
+    ((prime_column_gap_identity positive grid endRow p x).eqTrans reduce)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeometricMomentBoundary
