@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageOrbitRankSearch
 import IPRADerivations.Foundations.RuntimeWordAppend
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueLaplace
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageComputedTrace
 
 /-! Append one original tensor row and one original orbit column to a
 literal selected minor, preserving the order of its prior coordinates. -/
@@ -19,7 +21,10 @@ open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthResidueDeterminant (residueDeterminant)
-open HeckeColengthAverageOrbitMinorSearch (orbitMinorRows orbitMinorColumns orbitMinorSearchBound orbitMinorCandidateDet)
+open HeckeColengthResidueLaplace (residueLastRowCofactorSum scalar_residue_last_row_laplace)
+open HeckeColengthAverageComputedTrace (orbitTraceScalarPacket orbit_trace_scalar_packet_fields
+  orbit_trace_scalar_modulus_nontrivial computed_average_trace_denominator_nonzero)
+open HeckeColengthAverageOrbitMinorSearch (orbitMinorRows orbitMinorColumns orbitMinorSearchBound orbitMinorCandidateDet orbitMinorSearch)
 open HeckeColengthAverageOrbitRankSearch (orbitRank orbit_minor_zero_above_computed_rank)
 open HeckeColengthExponentWords (exponentCount)
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
@@ -217,5 +222,30 @@ theorem orbit_rank_border_corner_and_det (R T K d a r t B w i j : PTm k)
     ((select_orbit_minor_at G rows' cols' (succ n) n n live live).eqTrans
       (entry_congr (entry_congr (.eqRefl G) last.andE₁) last.andE₂))
     (orbit_border_determinant_zero R T K d a r t B w i j hi hj hw hn)
+
+/-- The exact signed sum of last-row cofactors of every bordered
+trace-search minor vanishes below the ambient row count. The selection,
+cofactor tables, and modulus are those used by the original program. -/
+theorem computed_average_trace_border_cofactors_zero (p K d a r t c i j : PTm k)
+    (hp : Γ ⊢[PRAAx] prime p)
+    (hi : Γ ⊢[PRAAx] lt i (pw K d))
+    (hj : Γ ⊢[PRAAx] lt j (pw K d * exponentCount (momentProfile K d))) :
+    let R := orbitTraceScalarPacket p K d c
+    let n := orbitRank R one K d a r t (pw K d)
+    let w := orbitMinorSearch R one K d a r t n
+    let w' := orbitBorderWord K d n w i j
+    let G := packOrbitGenerators R (orbitGeneratorMatrix K d a r t) (pw K d)
+      (pw K d * exponentCount (momentProfile K d))
+    let A := orbitMinorTable G K d (succ n) w'
+    (Γ ⊢[PRAAx] lt n (pw K d)) →
+    (Γ ⊢[PRAAx] rem (residueLastRowCofactorSum (modulus R) (productTable R one) (width R)
+      (unitVector R) A n zero) (modulus R) ≐ zero) := by
+  intro R n w w' G A hn
+  have fields := orbit_trace_scalar_packet_fields (Γ := Γ) p K d c
+  have modulusBound : Γ ⊢[PRAAx] le two (modulus R) := orbit_trace_scalar_modulus_nontrivial p K d c hp
+  have selected := computed_average_trace_denominator_nonzero p K d a r t c hp
+  have vanish := (orbit_rank_border_corner_and_det R one K d a r t (pw K d) w i j hi hj
+    selected.andE₁ hn).andE₂
+  exact (scalar_residue_last_row_laplace R (unitVector R) A n modulusBound fields.andE₂.andE₁).eqSymm.eqTrans vanish
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitBorder

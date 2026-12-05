@@ -13,25 +13,29 @@ and the ordinary cofactor sign.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueLaplace
 
 open_ipra exports
+open LeanProofs.IPRA.Foundations.FiniteSetExponential (rem_of_lt)
+open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
+open HeckeColengthMonicUnitReading (power_digit)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowProduct (minorTable subst_minorTable)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count parity)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count parity digit)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
 open HeckeColengthResidueDeterminant
-  (residueDeterminant productTerm termsData subst_termsData signBody productBody sign_body_at product_body_at)
+  (residueDeterminant subst_residueDeterminant productTerm termsData subst_termsData signBody productBody sign_body_at product_body_at)
 open HeckeColengthResidueMinorBlock
-  (clearedBeforeLastRow residue_determinant_one_minor_block_at residue_last_row_block_scale_sum_at)
+  (clearedBeforeLastRow residueLastRowBlock residue_determinant_one_minor_block_at
+    residue_last_row_block_scale_sum_at residue_determinant_last_row_blocks_at)
 open HeckeColengthResidueMinorSign
   (residueSignBit subst_residueSignBit monic_residue_minor_signed_term)
 open HeckeColengthMonicWeightedProduct (monic_raw_product_weighted)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
+open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord monicPowerWord monic_product_word_digit_at monic_product_word_lt)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
+open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_fields)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPackedProducts (productTable subst_productTable)
+open HeckeColengthPackedProducts (productTable subst_productTable product_table_dimensions)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
 
 set_option autoImplicit false
@@ -91,10 +95,9 @@ private theorem monic_minor_weighted_product (q D F S U A K m : PTm k)
   have product := pivot_product_at (Γ := Δ) (Syn.shift q₀) (Syn.shift T) (Syn.shift D₀) (Syn.shift K) (Syn.shift x) (var 0)
   simpa only [Δ, q₀, T, D₀, P, C, Syn.shift, subst_pivotData] using Prf.andI weight.eqSymm product.eqSymm
 
-/-- When the selected column is zero above the last row, the original
-monic determinant coordinate is the signed pivot times the determinant
-of the actual ordered smaller residue table. -/
-theorem monic_residue_one_column_laplace (q D F S U A m c l : PTm k)
+/-- Each actual last-row block equals its signed pivot times the
+determinant of the ordered column-deleted matrix. -/
+theorem monic_residue_last_row_block_at (q D F S U A m c l : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
     (hc : Γ ⊢[PRAAx] lt c (succ m)) :
     let C := monicProductWord q D F
@@ -103,11 +106,10 @@ theorem monic_residue_one_column_laplace (q D F S U A m c l : PTm k)
     let T := productTable P C
     let D₀ := width P
     (Γ ⊢[PRAAx] lt l D₀) →
-    (Γ ⊢[PRAAx] clearedBeforeLastRow A m c D₀) →
-    (Γ ⊢[PRAAx] entry (residueDeterminant q₀ T D₀ U A (succ m)) l ≐
+    (Γ ⊢[PRAAx] residueLastRowBlock q₀ T D₀ U A m c l ≐
       rem (residueSignBit q₀ (par (m+c)) *
         entry (productVector q₀ T D₀ (cell A m c) (residueDeterminant q₀ T D₀ U (minorTable A m c) m)) l) q₀) := by
-  intro C P q₀ T D₀ hl cleared
+  intro C P q₀ T D₀ hl
   let M := minorTable A m c
   let K := cell A m c
   let a := residueSignBit q₀ (par (m+c))
@@ -118,9 +120,8 @@ theorem monic_residue_one_column_laplace (q D F S U A m c l : PTm k)
   have weighted := monic_minor_weighted_product q D F S U M K m (le_trans le_one_two hq) hD
   have value := (weighted_vector_at pivotWeight pivotProduct q₀ D₀ (count m) y l hl).eqSymm.eqTrans
     (entry_congr weighted.eqSymm (.eqRefl l))
-  refine (residue_determinant_one_minor_block_at q₀ T D₀ U A m c l hc hl cleared).eqTrans
-    ((residue_last_row_block_scale_sum_at f q₀ T D₀ U A m c l a (pairT y l) positive ?_).eqTrans
-      (congrAp2 remF (congrMul (.eqRefl a) value) (.eqRefl q₀)))
+  refine (residue_last_row_block_scale_sum_at f q₀ T D₀ U A m c l a (pairT y l) positive ?_).eqTrans
+    (congrAp2 remF (congrMul (.eqRefl a) value) (.eqRefl q₀))
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
   let q' := Syn.shift q
@@ -171,5 +172,168 @@ theorem monic_residue_one_column_laplace (q D F S U A m c l : PTm k)
     subst_rawPacketFromTensor, subst_monicProductWord, subst_productTable, subst_termsData,
     subst_minorTable, subst_cell, subst_pivotData, subst_residueSignBit, par, subst_ap1, PTm.subst_add,
     PTm.subst_mul, subst_count] using finish
+
+/-- When the selected column is zero above the last row, the original
+monic determinant coordinate is the signed pivot times the determinant
+of the actual ordered smaller residue table. -/
+theorem monic_residue_one_column_laplace (q D F S U A m c l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D))
+    (hc : Γ ⊢[PRAAx] lt c (succ m)) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    let q₀ := modulus P
+    let T := productTable P C
+    let D₀ := width P
+    (Γ ⊢[PRAAx] lt l D₀) →
+    (Γ ⊢[PRAAx] clearedBeforeLastRow A m c D₀) →
+    (Γ ⊢[PRAAx] entry (residueDeterminant q₀ T D₀ U A (succ m)) l ≐
+      rem (residueSignBit q₀ (par (m+c)) *
+        entry (productVector q₀ T D₀ (cell A m c) (residueDeterminant q₀ T D₀ U (minorTable A m c) m)) l) q₀) := by
+  intro C P q₀ T D₀ hl cleared
+  exact (residue_determinant_one_minor_block_at q₀ T D₀ U A m c l hc hl cleared).eqTrans
+    (monic_residue_last_row_block_at q D F S U A m c l hq hD hF hc hl)
+
+/-- The signed last-row cofactor product at one residue coordinate. -/
+def residueLastRowCofactor (q T D U A m l c : PTm k) : PTm k :=
+  residueSignBit q (par (m+c)) *
+    entry (productVector q T D (cell A m c) (residueDeterminant q T D U (minorTable A m c) m)) l
+
+ipra_subst residueLastRowCofactor [subst_residueSignBit, par, subst_ap1, PTm.subst_add, PTm.subst_mul,
+  subst_entry, subst_productVector, subst_cell, subst_residueDeterminant, subst_minorTable]
+
+private def lastRowData (q T D U A m l : PTm k) : PTm k := pairVector 6 ![q,T,D,U,A,m,l]
+
+ipra_subst lastRowData [pairVector, subst_pairT]
+
+private def lastRowBody : PTm 2 :=
+  let x := var 1
+  residueLastRowCofactor (pairVectorField 6 x 0) (pairVectorField 6 x 1) (pairVectorField 6 x 2)
+    (pairVectorField 6 x 3) (pairVectorField 6 x 4) (pairVectorField 6 x 5) (pairVectorField 6 x 6) (var 0)
+
+private theorem last_row_body_at (q T D U A m l c : PTm k) :
+    Γ ⊢[PRAAx] inst2 lastRowBody c (lastRowData q T D U A m l) ≐ residueLastRowCofactor q T D U A m l c := by
+  simp only [lastRowBody, inst2, subst_residueLastRowCofactor, subst_pairVectorField, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  let read (i : Fin 7) : Γ ⊢[PRAAx] pairVectorField 6 (lastRowData q T D U A m l) i ≐ ![q,T,D,U,A,m,l] i :=
+    pairVectorField_eq 6 ![q,T,D,U,A,m,l] (.eqRefl _) i
+  ipra_congr (residueLastRowCofactor (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
+    with [read 0, read 1, read 2, read 3, read 4, read 5, read 6, .eqRefl c]
+
+/-- Sum the signed cofactor products of all columns of the last row. -/
+def residueLastRowCofactorSum (q T D U A m l : PTm k) : PTm k :=
+  ap2 (sumF lastRowBody) (succ m) (lastRowData q T D U A m l)
+
+ipra_subst residueLastRowCofactorSum [subst_ap2, ConciseIPRA.PTm.subst_succ, subst_lastRowData]
+
+/-- The determinant of any original monic residue matrix is the signed
+sum of all its ordered last-row cofactors. -/
+theorem monic_residue_last_row_laplace (q D F S U A m l : PTm k)
+    (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D)) :
+    let C := monicProductWord q D F
+    let P := rawPacketFromTensor q D C S
+    let q₀ := modulus P
+    let T := productTable P C
+    let D₀ := width P
+    (Γ ⊢[PRAAx] lt l D₀) →
+    (Γ ⊢[PRAAx] entry (residueDeterminant q₀ T D₀ U A (succ m)) l ≐
+      rem (residueLastRowCofactorSum q₀ T D₀ U A m l) q₀) := by
+  intro C P q₀ T D₀ hl
+  have positive := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
+  refine residue_determinant_last_row_blocks_at lastRowBody q₀ T D₀ U A m l
+    (lastRowData q₀ T D₀ U A m l) positive hl (.allI (.impI ?_))
+  let q' := Syn.shift q
+  let D' := Syn.shift D
+  let F' := Syn.shift F
+  let S' := Syn.shift S
+  let U' := Syn.shift U
+  let A' := Syn.shift A
+  let m' := Syn.shift m
+  let l' := Syn.shift l
+  let c : PTm (k+1) := var 0
+  let Δ := lt c (succ m') :: Γ.map Fm.shift
+  let C' := monicProductWord q' D' F'
+  let P' := rawPacketFromTensor q' D' C' S'
+  let q₀' := modulus P'
+  let T' := productTable P' C'
+  let D₀' := width P'
+  have live : Δ ⊢[PRAAx] lt c (succ m') := Prf.hyp0
+  have hF' : Δ ⊢[PRAAx] lt F' (pw q' D') := by
+    simpa only [Δ, q', D', F', Syn.shift, pw, subst_ap2] using (Order.shift_lt hF).wk
+  have hl' : Δ ⊢[PRAAx] lt l' D₀' := by
+    simpa only [Δ, l', q', D', F', S', D₀', P', C', D₀, P, C, Syn.shift, width, subst_fstT, subst_sndT,
+      subst_rawPacketFromTensor, subst_monicProductWord] using (Order.shift_lt hl).wk
+  have factor := monic_residue_last_row_block_at q' D' F' S' U' A' m' c l'
+    (shift_two_le hq).wk (Order.shift_one_le hD).wk hF' live hl'
+  have read := last_row_body_at (Γ := Δ) q₀' T' D₀' U' A' m' l' c
+  have value := (congrAp2 remF read (.eqRefl q₀')).eqTrans factor.eqSymm
+  simpa only [Δ, c, q', D', F', S', U', A', m', l', q₀', T', D₀', P', C', q₀, T, D₀, P, C,
+    Syn.shift, modulus, width, subst_fstT, subst_sndT, subst_rawPacketFromTensor, subst_monicProductWord,
+    subst_productTable, subst_lastRowData, ConciseIPRA.PTm.subst_succ] using value
+
+private theorem scalar_product_word (q : PTm k) (hq : Γ ⊢[PRAAx] le two q) :
+    Γ ⊢[PRAAx] monicProductWord q one zero ≐ one := by
+  let C := monicProductWord q one zero
+  let x := pw q (zero+zero)
+  have positive : Γ ⊢[PRAAx] le one q := le_trans le_one_two hq
+  have q1 := pw_one (Γ := Γ) q
+  have live : Γ ⊢[PRAAx] lt (zero : PTm k) one := Order.lt_succ_of_le (le_refl zero)
+  have FBound : Γ ⊢[PRAAx] lt zero (pw q one) := lt_congr (.eqRefl _) q1.eqSymm positive
+  have x1 : Γ ⊢[PRAAx] x ≐ one := (congrAp2 powF (zero_add zero) (.eqRefl q)).eqTrans (pw_zero q)
+  have inputBound : Γ ⊢[PRAAx] lt x (pw q one) := lt_congr x1.eqSymm q1.eqSymm hq
+  have power : Γ ⊢[PRAAx] monicPowerWord q one zero zero zero ≐ one :=
+    (rem_of_low q one one zero x hq FBound inputBound).eqTrans x1
+  have onlySlot : Γ ⊢[PRAAx] zero+one*(zero+one*zero) ≐ (zero : PTm k) := by ipra_ring
+  have onlyWidth : Γ ⊢[PRAAx] one*one*one ≐ (one : PTm k) := by ipra_ring
+  have CBound : Γ ⊢[PRAAx] lt C q :=
+    lt_congr (.eqRefl _) ((congrAp2 powF onlyWidth (.eqRefl q)).eqTrans q1)
+      (monic_product_word_lt q one zero positive)
+  have quotient : Γ ⊢[PRAAx] quo C one ≐ C :=
+    Division.quo_eq_mul (.eqRefl one) (one_mul C).eqSymm
+  have digitC : Γ ⊢[PRAAx] digit q C zero ≐ C := by
+    change Γ ⊢[PRAAx] rem (quo C (pw q zero)) q ≐ C
+    exact (congrAp2 remF ((congrAp2 quoF (.eqRefl C) (pw_zero q)).eqTrans quotient) (.eqRefl q)).eqTrans
+      (rem_of_lt (Common.pos_of_one_le positive) CBound)
+  have digitOne : Γ ⊢[PRAAx] digit q one zero ≐ one :=
+    (digit_congr (.eqRefl q) (pw_zero q).eqSymm (.eqRefl zero)).eqTrans
+      ((power_digit q zero zero hq).eqTrans (eqb_of_eq (.eqRefl zero)))
+  exact digitC.eqSymm.eqTrans ((digit_congr (.eqRefl q) (.eqRefl C) onlySlot.eqSymm).eqTrans
+    ((monic_product_word_digit_at q one zero zero zero zero positive (le_refl one) live live live).eqTrans
+      ((digit_congr (.eqRefl q) power (.eqRefl zero)).eqTrans digitOne)))
+
+/-- The literal rank-one packet using tensor word one has the same
+cofactor expansion as the generated monic relation X at that modulus. -/
+theorem scalar_residue_last_row_laplace (R U A m : PTm k)
+    (hq : Γ ⊢[PRAAx] le two (modulus R)) (hD : Γ ⊢[PRAAx] width R ≐ one) :
+    let q := modulus R
+    let D := width R
+    let T := productTable R one
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U A (succ m)) zero ≐
+      rem (residueLastRowCofactorSum q T D U A m zero) q := by
+  intro q D T
+  let C := monicProductWord q one zero
+  let P := rawPacketFromTensor q one C zero
+  let q₀ := modulus P
+  let D₀ := width P
+  let T₀ := productTable P C
+  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q one C zero
+  have qEq : Γ ⊢[PRAAx] q₀ ≐ q := fields.andE₁
+  have dEq : Γ ⊢[PRAAx] D₀ ≐ D := fields.andE₂.andE₁.eqTrans hD.eqSymm
+  have cEq := scalar_product_word q hq
+  have tableEq : Γ ⊢[PRAAx] T₀ ≐ T :=
+    (product_table_dimensions P R C qEq dEq).eqTrans (by
+      ipra_congr (productTable (var 0) (var 1) : PTm 2) with [.eqRefl R, cEq])
+  have FBound : Γ ⊢[PRAAx] lt zero (pw q one) :=
+    lt_congr (.eqRefl _) (pw_one q).eqSymm (le_trans le_one_two hq)
+  have live : Γ ⊢[PRAAx] lt zero D₀ :=
+    lt_congr (.eqRefl _) fields.andE₂.andE₁.eqSymm (Order.lt_succ_of_le (le_refl zero))
+  have eq := monic_residue_last_row_laplace q one zero zero U A m zero hq (le_refl one) FBound live
+  have det : Γ ⊢[PRAAx] residueDeterminant q₀ T₀ D₀ U A (succ m) ≐ residueDeterminant q T D U A (succ m) := by
+    ipra_congr (residueDeterminant (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
+      with [qEq, tableEq, dEq, .eqRefl U, .eqRefl A, .eqRefl (succ m)]
+  have cofactor : Γ ⊢[PRAAx] residueLastRowCofactorSum q₀ T₀ D₀ U A m zero ≐
+      residueLastRowCofactorSum q T D U A m zero := by
+    ipra_congr (residueLastRowCofactorSum (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
+      with [qEq, tableEq, dEq, .eqRefl U, .eqRefl A, .eqRefl m, .eqRefl zero]
+  exact (entry_congr det.eqSymm (.eqRefl zero)).eqTrans (eq.eqTrans (congrAp2 remF cofactor qEq))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueLaplace

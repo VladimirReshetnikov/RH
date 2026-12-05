@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMinorProducts
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMinorGrouping
+import IPRADerivations.Core.BlockSum
 
 /-!
 # The residue determinant has one live block at a cleared column
@@ -12,6 +13,7 @@ rank order as the column-deleted smaller determinant.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueMinorBlock
 
 open_ipra exports
+open LeanProofs.IPRA.BlockSum (blkB blk_at block_sum)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowGrouping (reorderedBody reordered_body_at)
@@ -193,6 +195,54 @@ private theorem other_blocks_zero (q T D U A m c l : PTm k)
   simpa only [outsideMinorBlock, Δ, q', T', D', U', A', m', c', l', z, Syn.shift, subst_pairT, subst_termData,
     ConciseIPRA.PTm.subst_succ] using (terms_reordered_at q' T' D' U' A' m' l' z).eqTrans (signCongr.eqTrans signed)
 
+private theorem residue_determinant_grouped_sum_at (q T D U A m l : PTm k)
+    (hl : Γ ⊢[PRAAx] lt l D) :
+    let x := termData q T D U A (succ m) l
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U A (succ m)) l ≐
+      rem (ap2 (sumF (reorderedBody determinantBody)) (grid m) (pairT m x)) q := by
+  intro x
+  have original := residue_determinant_as_signed_sum_at determinantBody q T D U A (succ m) l x hl
+    (.allI (.impI (by
+      simpa only [x, Syn.shift, subst_termData, ConciseIPRA.PTm.subst_succ] using
+        determinant_body_at (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A)
+          (succ (Syn.shift m)) (Syn.shift l) (var 0))))
+  exact original.eqTrans (congrAp2 remF (natural_sum_grouped determinantBody m x) (.eqRefl q))
+
+/-- Sum every literal last-row block at the same residue modulus.
+The summand may be any primitive-recursive body reading those blocks. -/
+theorem residue_determinant_last_row_blocks_at (f : PTm 2) (q T D U A m l y : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (succ (Syn.shift m)) ⟶
+      rem (inst2 f (var 0) (Syn.shift y)) (Syn.shift q) ≐
+        residueLastRowBlock (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U)
+          (Syn.shift A) (Syn.shift m) (var 0) (Syn.shift l))) :
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U A (succ m)) l ≐
+      rem (ap2 (sumF f) (succ m) y) q := by
+  let g := reorderedBody determinantBody
+  let x := pairT m (termData q T D U A (succ m) l)
+  let z := pairT (count m) x
+  have blocks : Γ ⊢[PRAAx] ap2 (sumF g) (grid m) x ≐ ap2 (sumF (blkB g)) (succ m) z :=
+    (congrAp2 (sumF g) (mul_comm (count m) (succ m)) (.eqRefl x)).eqTrans (block_sum g (succ m) (count m) x)
+  refine (residue_determinant_grouped_sum_at q T D U A m l hl).eqTrans
+    ((congrAp2 remF blocks (.eqRefl q)).eqTrans
+      (rem_sum_congr (blkB g) f z y (succ m) (Common.pos_of_one_le hq) (.allI (.impI ?_))))
+  let c : PTm (k+1) := var 0
+  let Δ := lt c (Syn.shift (succ m)) :: Γ.map Fm.shift
+  let q' := Syn.shift q
+  let T' := Syn.shift T
+  let D' := Syn.shift D
+  let U' := Syn.shift U
+  let A' := Syn.shift A
+  let m' := Syn.shift m
+  let l' := Syn.shift l
+  let x' := pairT m' (termData q' T' D' U' A' (succ m') l')
+  have block := (blk_at (Γ := Δ) g c (count m') x').eqTrans
+    (congrAp2 (sumF (offB g)) (.eqRefl (count m')) (congrPairT (mul_comm c (count m')) (.eqRefl x')))
+  have live : Δ ⊢[PRAAx] lt c (succ m') := by
+    simpa only [Δ, m', Syn.shift, ConciseIPRA.PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt c (Syn.shift (succ m)))
+  have value := (congrAp2 remF block (.eqRefl q')).eqTrans (h.allOpen.wk.impE live).eqSymm
+  simpa only [Δ, c, z, x, x', m', q', T', D', U', A', l', Syn.shift, subst_pairT, subst_count, subst_termData, ConciseIPRA.PTm.subst_succ] using value
+
 /-- In a cleared column, the literal residue determinant coordinate
 is the one block read by the ordered smaller minor. -/
 theorem residue_determinant_one_minor_block_at (q T D U A m c l : PTm k)
@@ -200,13 +250,9 @@ theorem residue_determinant_one_minor_block_at (q T D U A m c l : PTm k)
     (cleared : Γ ⊢[PRAAx] clearedBeforeLastRow A m c D) :
     Γ ⊢[PRAAx] entry (residueDeterminant q T D U A (succ m)) l ≐ residueLastRowBlock q T D U A m c l := by
   let x := termData q T D U A (succ m) l
-  have actual := residue_determinant_as_signed_sum_at determinantBody q T D U A (succ m) l x hl
-    (.allI (.impI (by
-      simpa only [x, Syn.shift, subst_termData, ConciseIPRA.PTm.subst_succ] using
-        determinant_body_at (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A)
-          (succ (Syn.shift m)) (Syn.shift l) (var 0))))
   have restricted := natural_sum_only_minor_block (reorderedBody determinantBody) m c (pairT m x) hc
     (other_blocks_zero q T D U A m c l hc hl cleared)
-  exact actual.eqTrans (congrAp2 remF ((natural_sum_grouped determinantBody m x).eqTrans restricted) (.eqRefl q))
+  exact (residue_determinant_grouped_sum_at q T D U A m l hl).eqTrans
+    (congrAp2 remF restricted (.eqRefl q))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueMinorBlock
