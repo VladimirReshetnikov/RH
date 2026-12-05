@@ -61,6 +61,31 @@ private theorem weighted_at (grid : Grid) (horizon : PTm 1) (f : PTm 2) (i x : P
   simp only [weighted, inst2, weight, kernelWeight, PTm.subst_mul, PTm.subst_monus,
     PTm.subst_num, PTm.subst_succ, subst_scalarAt, pw, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
 
+/-- Clear the original coarse denominator in one literal source
+column, before applying the geometric weight. -/
+def coarseScaledColumn (grid : Grid) (f : PTm 2) : PTm 2 := scalarAt grid.denominator (var 1)*f
+
+theorem coarse_scaled_column_at (grid : Grid) (f : PTm 2) (i x : PTm n) :
+    inst2 (coarseScaledColumn grid f) i x = scalarAt grid.denominator x*inst2 f i x := by
+  simp only [coarseScaledColumn, inst2, PTm.subst_mul, subst_scalarAt, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+
+/-- The original coarse clearing multiplies the geometric moment by
+the same common integer. -/
+theorem component_moment_of_coarse_scaled_column (grid : Grid) (horizon : PTm 1) (f : PTm 2) (x : PTm n) :
+    let N := scalarAt horizon x
+    Γ ⊢[PRAAx] componentMoment (geometricGrid grid horizon) (coarseScaledColumn grid f) N x ≐
+      scalarAt grid.denominator x*componentMoment (geometricGrid grid horizon) f N x := by
+  intro N
+  let p := weighted grid horizon (coarseScaledColumn grid f)
+  let q := weighted grid horizon f
+  let a := scalarAt grid.denominator x
+  change Γ ⊢[PRAAx] ap2 (sumF p) N x ≐ a*ap2 (sumF q) N x
+  apply sum_scale_bounded
+  ipra_enter [index] using [a, subst_scalarAt]
+  rw [show p = weighted grid horizon (coarseScaledColumn grid f) from rfl, show q = weighted grid horizon f from rfl,
+    weighted_at, weighted_at, coarse_scaled_column_at]
+  ipra_ring
+
 /-- Transport the exact weighted moment using only the matching
 parameters of the two geometric grids. -/
 theorem component_moment_of_matching_parameters (grid : Grid) (horizon : PTm 1)
@@ -184,6 +209,49 @@ theorem favorable_original_cutoff (grid : Grid) (horizon : PTm 1) (f g : Data) (
     hf hg hS hN ha' hUpos hk hU hc dirF dirG pay threshold
   exact geo.favorable_cutoff_of_moment_gap N x ha hS growth gap
 
+/-- Cancel the common raw clearing scale from the moment charges
+and geometric tails on a window with arbitrary source columns. -/
+theorem geometric_window_gap_with_clearing (grid : Grid) (horizon : PTm 1) (x b Bf Bg Z C W : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le (scalarAt grid.denominator x+scalarAt grid.denominator x) (scalarAt horizon x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hZ : Γ ⊢[PRAAx] le one Z) (hC : Γ ⊢[PRAAx] le (scalarAt grid.growth x) (Z*C))
+    (hUpos : Γ ⊢[PRAAx] le one (scalarAt grid.multiplier x))
+    (hk : Γ ⊢[PRAAx] scalarAt grid.order x ≐ order b)
+    (hU : Γ ⊢[PRAAx] scalarAt grid.multiplier x*(scalarAt grid.denominator x*Z) ≐
+      scalarAt grid.tolerance x*pw (scalarAt grid.scale x) b)
+    (hc : Γ ⊢[PRAAx] le (scalarAt grid.place x) (scalarAt grid.multiplier x*pw (scalarAt grid.scale x) (num 12))) :
+    let geo := geometricGrid grid horizon
+    let S := scalarAt grid.denominator x
+    let N := scalarAt horizon x
+    let K := scalarAt grid.order x
+    (Γ ⊢[PRAAx] le (componentMoment geo geo.fpos N x) (componentMoment geo geo.fneg N x+Bf)) →
+    (Γ ⊢[PRAAx] le (componentMoment geo geo.gneg N x) (componentMoment geo geo.gpos N x+Bg)) →
+    (Γ ⊢[PRAAx] le (Bf+Bg) ((S*Z)*centralScale S N K*W)) →
+    (Γ ⊢[PRAAx] lt (W+two*C*(num 18*tailCoefficient K)) (scalarAt grid.scale x)) →
+    (Γ ⊢[PRAAx] lt (ap2 (sumF geo.paidColumn) N x) (ap2 (sumF geo.targetColumn) N x)) := by
+  intro geo S N K paidF paidG pay threshold
+  let J := num 18*tailCoefficient K
+  let D := S*Z
+  let m := centralScale S N K
+  have scaledTail : Γ ⊢[PRAAx] tailCoefficient K*(pw S (succ (K+K))*(num 18*S*pw (succ S) N)) ≐ S*m*J := by
+    dsimp only [m, centralScale, J]
+    ipra_lc 𝔞 (tailCoefficient K) * 𝔞 (num 18*S*pw (succ S) N) * natEq (pw_succ S (K+K))
+  have tail : Γ ⊢[PRAAx] le (tailMass geo N x) (S*m*J) :=
+    le_congr (.eqRefl _) scaledTail (geometric_tail_mass_bound grid horizon x hS)
+  have hm : Γ ⊢[PRAAx] le one m := Common.one_le_mul _ _
+    (Common.one_le_mul _ _ hS (pw_one_le hS (K+K))) (pw_one_le (Common.one_le_succ S) N)
+  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ hS hZ
+  have hDm := Common.one_le_mul _ _ hD hm
+  have growth : Γ ⊢[PRAAx] le (two*scalarAt geo.growth x*tailMass geo N x) ((two*(Z*C))*(S*m*J)) :=
+    Common.mul_le_mul (mul_le_mul_left two hC) tail
+  have pressure : Γ ⊢[PRAAx] le
+      (Bf+Bg+two*scalarAt geo.growth x*tailMass geo N x) (D*m*(W+two*C*J)) :=
+    le_congr (.eqRefl _) (by unfold D; ipra_ring) (add_le_add₂ pay growth)
+  have strict := lt_of_le_of_lt pressure (Order.mul_lt_mul_left hDm threshold)
+  exact grid_moment_gap_scaled geo N x b D Bf Bg m ha hUpos hk hU hc paidF paidG
+    (central_mass grid horizon x hS hN) strict
+
 /-- The original raw source denominators can be included in the
 window tolerance. Their common scale cancels from both the moment
 allowance and the geometric tails. -/
@@ -210,29 +278,11 @@ theorem original_window_gap_scaled (grid : Grid) (horizon : PTm 1) (f g : Data) 
     (Γ ⊢[PRAAx] lt (ap2 (sumF geo.paidColumn) N x) (ap2 (sumF geo.targetColumn) N x)) := by
   intro geo S N K pay threshold
   let grd := originalColumns grid f g
-  let J := num 18*tailCoefficient K
-  let D := S*Z
-  let m := centralScale S N K
   have read := original_window_columns grid horizon f g x hf hg
   have paidF := le_congr read.andE₁.eqSymm (congrAdd read.andE₂.andE₁.eqSymm (.eqRefl Bf)) dirF
   have paidG := le_congr read.andE₂.andE₂.andE₂.eqSymm (congrAdd read.andE₂.andE₂.andE₁.eqSymm (.eqRefl Bg)) dirG
-  have scaledTail : Γ ⊢[PRAAx] tailCoefficient K*(pw S (succ (K+K))*(num 18*S*pw (succ S) N)) ≐ S*m*J := by
-    dsimp only [m, centralScale, J]
-    ipra_lc 𝔞 (tailCoefficient K) * 𝔞 (num 18*S*pw (succ S) N) * natEq (pw_succ S (K+K))
-  have tail : Γ ⊢[PRAAx] le (tailMass geo N x) (S*m*J) :=
-    le_congr (.eqRefl _) scaledTail (geometric_tail_mass_bound grd horizon x hS)
-  have hm : Γ ⊢[PRAAx] le one m := Common.one_le_mul _ _
-    (Common.one_le_mul _ _ hS (pw_one_le hS (K+K))) (pw_one_le (Common.one_le_succ S) N)
-  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ hS hZ
-  have hDm := Common.one_le_mul _ _ hD hm
-  have growth : Γ ⊢[PRAAx] le (two*scalarAt geo.growth x*tailMass geo N x) ((two*(Z*C))*(S*m*J)) :=
-    Common.mul_le_mul (mul_le_mul_left two hC) tail
-  have pressure : Γ ⊢[PRAAx] le
-      (Bf+Bg+two*scalarAt geo.growth x*tailMass geo N x) (D*m*(W+two*C*J)) :=
-    le_congr (.eqRefl _) (by unfold D; ipra_ring) (add_le_add₂ pay growth)
-  have strict := lt_of_le_of_lt pressure (Order.mul_lt_mul_left hDm threshold)
-  exact grid_moment_gap_scaled geo N x b D Bf Bg m ha hUpos hk hU hc paidF paidG
-    (central_mass grd horizon x hS hN) strict
+  exact geometric_window_gap_with_clearing grd horizon x b Bf Bg Z C W
+    hS hN ha hZ hC hUpos hk hU hc paidF paidG pay threshold
 
 /-- The bounded search gives the literal prime-window comparison
 with tolerance measured at the additional cleared source scale. -/

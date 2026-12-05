@@ -39,7 +39,8 @@ private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x :
     Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
   simp only [scalarAt, Syn.subst_subst]
 
-private theorem subst_sourceDenominator {m : ℕ} (σ : Fin n → PTm m) (data : Data) (x : PTm n) :
+/-- The source clearing can be evaluated as a scalar window parameter. -/
+theorem subst_sourceDenominator {m : ℕ} (σ : Fin n → PTm m) (data : Data) (x : PTm n) :
     Syn.subst σ (sourceDenominator data x) = sourceDenominator data (Syn.subst σ x) := by
   let L := lastCutoff data.grid data.horizon
   let A := (primeHinge data.grid data.horizon zero).largeBase
