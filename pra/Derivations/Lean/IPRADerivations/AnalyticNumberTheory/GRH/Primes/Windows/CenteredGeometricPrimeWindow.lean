@@ -12,14 +12,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeWindow
 open_ipra
 open CenteredGeometricPrimeMoment (Data negativeMoment positiveMoment)
 open CenteredGeometricPrimeSource (original_source_moments sourceNeg sourcePos)
-open SignedGammaGeometricMoments (geometric_moment_gap_at_threshold tailCoefficient)
-open SignedGammaGeometricWeights (centralScale geometricGrid weight)
-open SignedGammaMomentBudget (componentMoment order)
+open SignedGammaGeometricMoments (geometric_moment_gap_at_threshold geometric_tail_mass_bound tailCoefficient)
+open SignedGammaGeometricWeights (central_mass centralScale geometricGrid weight)
+open SignedGammaMomentBudget (componentMoment grid_moment_gap_scaled order tailMass)
 open SignedGammaWindow (kernelWeight)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- Keep the window geometry and insert both exact original
 signed integer columns. -/
@@ -181,6 +182,94 @@ theorem favorable_original_cutoff (grid : Grid) (horizon : PTm 1) (f g : Data) (
   have ha' : Γ ⊢[PRAAx] le one a := le_trans (le_succ_self one) ha
   have gap := original_window_gap grid horizon f g x b Bf Bg W
     hf hg hS hN ha' hUpos hk hU hc dirF dirG pay threshold
+  exact geo.favorable_cutoff_of_moment_gap N x ha hS growth gap
+
+/-- The original raw source denominators can be included in the
+window tolerance. Their common scale cancels from both the moment
+allowance and the geometric tails. -/
+theorem original_window_gap_scaled (grid : Grid) (horizon : PTm 1) (f g : Data) (x b Bf Bg Z C W : PTm n)
+    (hf : Γ ⊢[PRAAx] matchingParameters grid horizon f x)
+    (hg : Γ ⊢[PRAAx] matchingParameters grid horizon g x)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le (scalarAt grid.denominator x+scalarAt grid.denominator x) (scalarAt horizon x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hZ : Γ ⊢[PRAAx] le one Z) (hC : Γ ⊢[PRAAx] le (scalarAt grid.growth x) (Z*C))
+    (hUpos : Γ ⊢[PRAAx] le one (scalarAt grid.multiplier x))
+    (hk : Γ ⊢[PRAAx] scalarAt grid.order x ≐ order b)
+    (hU : Γ ⊢[PRAAx] scalarAt grid.multiplier x*(scalarAt grid.denominator x*Z) ≐
+      scalarAt grid.tolerance x*pw (scalarAt grid.scale x) b)
+    (hc : Γ ⊢[PRAAx] le (scalarAt grid.place x) (scalarAt grid.multiplier x*pw (scalarAt grid.scale x) (num 12)))
+    (dirF : Γ ⊢[PRAAx] le (positiveMoment f x) (negativeMoment f x+Bf))
+    (dirG : Γ ⊢[PRAAx] le (negativeMoment g x) (positiveMoment g x+Bg)) :
+    let geo := originalGrid grid horizon f g
+    let S := scalarAt grid.denominator x
+    let N := scalarAt horizon x
+    let K := scalarAt grid.order x
+    (Γ ⊢[PRAAx] le (Bf+Bg) ((S*Z)*centralScale S N K*W)) →
+    (Γ ⊢[PRAAx] lt (W+two*C*(num 18*tailCoefficient K)) (scalarAt grid.scale x)) →
+    (Γ ⊢[PRAAx] lt (ap2 (sumF geo.paidColumn) N x) (ap2 (sumF geo.targetColumn) N x)) := by
+  intro geo S N K pay threshold
+  let grd := originalColumns grid f g
+  let J := num 18*tailCoefficient K
+  let D := S*Z
+  let m := centralScale S N K
+  have read := original_window_columns grid horizon f g x hf hg
+  have paidF := le_congr read.andE₁.eqSymm (congrAdd read.andE₂.andE₁.eqSymm (.eqRefl Bf)) dirF
+  have paidG := le_congr read.andE₂.andE₂.andE₂.eqSymm (congrAdd read.andE₂.andE₂.andE₁.eqSymm (.eqRefl Bg)) dirG
+  have scaledTail : Γ ⊢[PRAAx] tailCoefficient K*(pw S (succ (K+K))*(num 18*S*pw (succ S) N)) ≐ S*m*J := by
+    dsimp only [m, centralScale, J]
+    ipra_lc 𝔞 (tailCoefficient K) * 𝔞 (num 18*S*pw (succ S) N) * natEq (pw_succ S (K+K))
+  have tail : Γ ⊢[PRAAx] le (tailMass geo N x) (S*m*J) :=
+    le_congr (.eqRefl _) scaledTail (geometric_tail_mass_bound grd horizon x hS)
+  have hm : Γ ⊢[PRAAx] le one m := Common.one_le_mul _ _
+    (Common.one_le_mul _ _ hS (pw_one_le hS (K+K))) (pw_one_le (Common.one_le_succ S) N)
+  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ hS hZ
+  have hDm := Common.one_le_mul _ _ hD hm
+  have growth : Γ ⊢[PRAAx] le (two*scalarAt geo.growth x*tailMass geo N x) ((two*(Z*C))*(S*m*J)) :=
+    Common.mul_le_mul (mul_le_mul_left two hC) tail
+  have pressure : Γ ⊢[PRAAx] le
+      (Bf+Bg+two*scalarAt geo.growth x*tailMass geo N x) (D*m*(W+two*C*J)) :=
+    le_congr (.eqRefl _) (by unfold D; ipra_ring) (add_le_add₂ pay growth)
+  have strict := lt_of_le_of_lt pressure (Order.mul_lt_mul_left hDm threshold)
+  exact grid_moment_gap_scaled geo N x b D Bf Bg m ha hUpos hk hU hc paidF paidG
+    (central_mass grd horizon x hS hN) strict
+
+/-- The bounded search gives the literal prime-window comparison
+with tolerance measured at the additional cleared source scale. -/
+theorem favorable_original_cutoff_scaled (grid : Grid) (horizon : PTm 1) (f g : Data)
+    (x b Bf Bg Z C W : PTm n)
+    (hf : Γ ⊢[PRAAx] matchingParameters grid horizon f x)
+    (hg : Γ ⊢[PRAAx] matchingParameters grid horizon g x)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le (scalarAt grid.denominator x+scalarAt grid.denominator x) (scalarAt horizon x))
+    (ha : Γ ⊢[PRAAx] le two (scalarAt grid.scale x))
+    (hZ : Γ ⊢[PRAAx] le one Z) (hC : Γ ⊢[PRAAx] le (scalarAt grid.growth x) (Z*C))
+    (hUpos : Γ ⊢[PRAAx] le one (scalarAt grid.multiplier x))
+    (hk : Γ ⊢[PRAAx] scalarAt grid.order x ≐ order b)
+    (hU : Γ ⊢[PRAAx] scalarAt grid.multiplier x*(scalarAt grid.denominator x*Z) ≐
+      scalarAt grid.tolerance x*pw (scalarAt grid.scale x) b)
+    (hc : Γ ⊢[PRAAx] le (scalarAt grid.place x) (scalarAt grid.multiplier x*pw (scalarAt grid.scale x) (num 12)))
+    (dirF : Γ ⊢[PRAAx] le (positiveMoment f x) (negativeMoment f x+Bf))
+    (dirG : Γ ⊢[PRAAx] le (negativeMoment g x) (positiveMoment g x+Bg)) :
+    let geo := originalGrid grid horizon f g
+    let N := scalarAt horizon x
+    let a := scalarAt grid.scale x
+    let S := scalarAt grid.denominator x
+    let K := scalarAt grid.order x
+    let U := scalarAt grid.multiplier x
+    let c := scalarAt grid.place x
+    let j := geo.favorableIndex N x
+    let t := pw a (num 3)*j
+    (Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ geo.growthAt (var 0) (Syn.shift x))) →
+    (Γ ⊢[PRAAx] le (Bf+Bg) ((S*Z)*centralScale S N K*W)) →
+    (Γ ⊢[PRAAx] lt (W+two*C*(num 18*tailCoefficient K)) a) →
+    (Γ ⊢[PRAAx] lt j N ⋏ (le one S ⋏ ((le (pw a (num 2)*S) t ⋏ le t (pw a (num 4)*S)) ⋏
+      le (U*inst2 (sourcePos f) j x+c*inst2 (sourceNeg g) j x)
+        (U*inst2 (sourceNeg f) j x+c*inst2 (sourcePos g) j x+scalarAt grid.tolerance x)))) := by
+  intro geo N a S K U c j t growth pay threshold
+  have ha' : Γ ⊢[PRAAx] le one a := le_trans (le_succ_self one) ha
+  have gap := original_window_gap_scaled grid horizon f g x b Bf Bg Z C W
+    hf hg hS hN ha' hZ hC hUpos hk hU hc dirF dirG pay threshold
   exact geo.favorable_cutoff_of_moment_gap N x ha hS growth gap
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeWindow
