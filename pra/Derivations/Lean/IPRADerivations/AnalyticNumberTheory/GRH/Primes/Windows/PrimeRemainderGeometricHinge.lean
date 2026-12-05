@@ -1,0 +1,493 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaWindowSelection
+import IPRADerivations.Core.SumSplit
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricWeights
+import IPRADerivations.Core.Fubini
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicBound
+
+/-! The positive-part prime kernel on a geometric cutoff grid.
+A bounded scan finds the first cutoff containing the prime, and the
+transformed contribution splits into two exact weighted suffix sums. -/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderGeometricHinge
+
+open_ipra
+open SignedGammaWindowSelection.Grid (scalarAt)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- Scalar bodies read the common parameter. The weight also reads the
+row index, so it may contain the power factor of a gamma moment. -/
+structure Hinge where
+  primePower : PTm 1
+  smallBase : PTm 1
+  largeBase : PTm 1
+  horizon : PTm 1
+  weight : PTm 2
+
+private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (s : PTm 1) (x : PTm n) :
+    Syn.subst σ (scalarAt s x) = scalarAt s (Syn.subst σ x) := by
+  simp only [scalarAt, Syn.subst_subst]
+
+private def enterTest (h : Hinge) : PTm 2 :=
+  monus (scalarAt h.primePower (var 1)*pw (scalarAt h.smallBase (var 1)) (var 0))
+    (pw (scalarAt h.largeBase (var 1)) (var 0))
+
+/-- The first index at which `(largeBase/smallBase)^i ≥ primePower`,
+or the horizon when there is no such index below it. -/
+def crossing (h : Hinge) (x : PTm n) : PTm n :=
+  Search.mu (enterTest h) (scalarAt h.horizon x) x
+
+private theorem enterTest_at (h : Hinge) (i x : PTm n) :
+    (inst2 (enterTest h) i x ≐ zero) =
+      le (scalarAt h.primePower x*pw (scalarAt h.smallBase x) i) (pw (scalarAt h.largeBase x) i) := by
+  simp only [enterTest, inst2, subst_scalarAt, PTm.subst_monus, PTm.subst_mul, subst_ap2,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, le]
+
+private def rowFactor (h : Hinge) : PTm 2 :=
+  h.weight*pw (scalarAt h.largeBase (var 1)) (monus (scalarAt h.horizon (var 1)) (var 0))
+
+/-- The nonnegative numerator before taking the positive part. -/
+def positiveBody (h : Hinge) : PTm 2 :=
+  rowFactor h*pw (scalarAt h.largeBase (var 1)) (var 0)
+
+/-- The numerator of the term subtracted from the positive column. -/
+def negativeBody (h : Hinge) : PTm 2 :=
+  rowFactor h*(scalarAt h.primePower (var 1)*pw (scalarAt h.smallBase (var 1)) (var 0))
+
+/-- The weighted numerator of the clipped prime kernel. With positive
+bases, the unclipped factor is proportional to
+`1/primePower - (smallBase/largeBase)^i`. -/
+def hingeBody (h : Hinge) : PTm 2 :=
+  rowFactor h*monus (pw (scalarAt h.largeBase (var 1)) (var 0))
+    (scalarAt h.primePower (var 1)*pw (scalarAt h.smallBase (var 1)) (var 0))
+
+private def evaluatedFactor (h : Hinge) (i x : PTm n) : PTm n :=
+  inst2 (rowFactor h) i x
+
+private theorem read_hinge (h : Hinge) (i x : PTm n) :
+    inst2 (hingeBody h) i x =
+    evaluatedFactor h i x*monus (pw (scalarAt h.largeBase x) i)
+      (scalarAt h.primePower x*pw (scalarAt h.smallBase x) i) := by
+  simp only [hingeBody, evaluatedFactor, inst2, PTm.subst_mul, PTm.subst_monus, subst_ap2,
+    subst_scalarAt, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+
+private theorem read_positive (h : Hinge) (i x : PTm n) :
+    inst2 (positiveBody h) i x = evaluatedFactor h i x*pw (scalarAt h.largeBase x) i := by
+  simp only [positiveBody, evaluatedFactor, inst2, PTm.subst_mul, subst_ap2,
+    subst_scalarAt, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+
+private theorem read_negative (h : Hinge) (i x : PTm n) :
+    inst2 (negativeBody h) i x =
+      evaluatedFactor h i x*(scalarAt h.primePower x*pw (scalarAt h.smallBase x) i) := by
+  simp only [negativeBody, evaluatedFactor, inst2, PTm.subst_mul, subst_ap2,
+    subst_scalarAt, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+
+private theorem crossing_le (h : Hinge) (x : PTm n) :
+    Γ ⊢[PRAAx] le (crossing h x) (scalarAt h.horizon x) :=
+  (Search.search_spec (f := enterTest h) (scalarAt h.horizon x) zero x).andE₁
+
+private theorem shift_crossing (h : Hinge) (x : PTm n) :
+    Syn.shift (crossing h x) = crossing h (Syn.shift x) := by
+  simp only [crossing, Search.mu, Syn.shift, subst_ap2, subst_scalarAt]
+
+private theorem zero_before_crossing (h : Hinge) (i x : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i (crossing h x)) : Γ ⊢[PRAAx] inst2 (hingeBody h) i x ≐ zero := by
+  let a := scalarAt h.primePower x*pw (scalarAt h.smallBase x) i
+  let b := pw (scalarAt h.largeBase x) i
+  have absent := Search.search_minimal (f := enterTest h) hi
+  rw [enterTest_at] at absent
+  have cut : Γ ⊢[PRAAx] le b a := by
+    refine .orE (lt_or_le a b) ?_ Prf.hyp0
+    exact .botE _ (.impE absent.wk (le_of_lt Prf.hyp0))
+  rw [read_hinge]
+  exact (congrMul (.eqRefl _) cut).eqTrans (mul_zero _)
+
+/-- Once a prime power enters the prefix, it stays in all later rows. -/
+private theorem growth_preserves_entry (p a b i j : PTm n)
+    (base : Γ ⊢[PRAAx] le a b) (hij : Γ ⊢[PRAAx] le j i)
+    (entered : Γ ⊢[PRAAx] le (p*pw a j) (pw b j)) :
+    Γ ⊢[PRAAx] le (p*pw a i) (pw b i) := by
+  let d := monus i j
+  have split : Γ ⊢[PRAAx] i ≐ j+d := eq_add_of_le hij
+  have rewritePower (s : PTm n) : Γ ⊢[PRAAx] pw s i ≐ pw s j*pw s d :=
+    (congrAp2 powF split (.eqRefl _)).eqTrans (pw_add s j d)
+  have step := Common.mul_le_mul entered (pw_le_pw d base)
+  exact le_congr ((mul_assoc p _ _).eqTrans (congrMul (.eqRefl _) (rewritePower a).eqSymm))
+    (rewritePower b).eqSymm step
+
+private theorem enters_after_crossing (h : Hinge) (i x : PTm n)
+    (base : Γ ⊢[PRAAx] le (scalarAt h.smallBase x) (scalarAt h.largeBase x))
+    (hleft : Γ ⊢[PRAAx] le (crossing h x) i) (hright : Γ ⊢[PRAAx] lt i (scalarAt h.horizon x)) :
+    Γ ⊢[PRAAx] le (scalarAt h.primePower x*pw (scalarAt h.smallBase x) i)
+      (pw (scalarAt h.largeBase x) i) := by
+  have found := Search.search_spec (Γ := Γ) (f := enterTest h) (scalarAt h.horizon x) i x
+  have root := found.andE₂.andE₁.impE (lt_of_le_of_lt hleft hright)
+  rw [enterTest_at] at root
+  exact growth_preserves_entry _ _ _ _ _ base hleft root
+
+private theorem row_add_after_crossing (h : Hinge) (i x : PTm n)
+    (base : Γ ⊢[PRAAx] le (scalarAt h.smallBase x) (scalarAt h.largeBase x))
+    (hleft : Γ ⊢[PRAAx] le (crossing h x) i) (hright : Γ ⊢[PRAAx] lt i (scalarAt h.horizon x)) :
+    Γ ⊢[PRAAx] inst2 (hingeBody h) i x+inst2 (negativeBody h) i x ≐ inst2 (positiveBody h) i x := by
+  rw [read_hinge, read_negative, read_positive]
+  have paid := eq_add_of_le (enters_after_crossing h i x base hleft hright)
+  exact (mul_add _ _ _).eqSymm.eqTrans (congrMul (.eqRefl _) ((add_comm _ _).eqTrans paid.eqSymm))
+
+private theorem offset_lt_horizon (h : Hinge) (i x : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i (monus (scalarAt h.horizon x) (crossing h x))) :
+    Γ ⊢[PRAAx] lt (crossing h x+i) (scalarAt h.horizon x) := by
+  let j := crossing h x
+  let N := scalarAt h.horizon x
+  have length : Γ ⊢[PRAAx] N ≐ j+monus N j := eq_add_of_le (crossing_le h x)
+  have shifted := add_le_add_left j hi
+  exact le_congr (add_succ _ _) length.eqSymm shifted
+
+/-- The geometric transform of one clipped prime term is the exact
+difference of two weighted suffix sums, beginning at the computed
+cutoff. The equality also covers a prime that never enters the scan. -/
+theorem sum_hinge_split (h : Hinge) (x : PTm n)
+    (base : Γ ⊢[PRAAx] le (scalarAt h.smallBase x) (scalarAt h.largeBase x)) :
+    let N := scalarAt h.horizon x
+    let j := crossing h x
+    let K := monus N j
+    let y := pairT j x
+    Γ ⊢[PRAAx] ap2 (sumF (hingeBody h)) N x+ap2 (sumF (offB (negativeBody h))) K y ≐
+      ap2 (sumF (offB (positiveBody h))) K y := by
+  intro N j K y
+  let hg := hingeBody h
+  let ng := negativeBody h
+  let pg := positiveBody h
+  have bound : Γ ⊢[PRAAx] le j N := crossing_le h x
+  have length : Γ ⊢[PRAAx] N ≐ j+K := eq_add_of_le bound
+  have first : Γ ⊢[PRAAx] ap2 (sumF hg) j x ≐ zero := by
+    refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
+    rw [show Syn.shift j = crossing h (Syn.shift x) from shift_crossing h x] at *
+    exact zero_before_crossing h (var 0) (Syn.shift x) Prf.hyp0
+  have suffix : Γ ⊢[PRAAx] ap2 (sumF hg) N x ≐ ap2 (sumF (offB hg)) K y :=
+    (congrAp2 (sumF hg) length (.eqRefl _)).eqTrans
+      ((sum_split hg j K x).eqTrans ((congrAdd first (.eqRefl _)).eqTrans (zero_add _)))
+  have body : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift K) ⟶
+      (inst2 (addBody (offB hg) (offB ng)) (var 0) (Syn.shift y) ≐
+        inst2 (offB pg) (var 0) (Syn.shift y))) := by
+    refine .allI (.impI ?_)
+    let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
+    let q := Syn.shift j
+    let u : PTm (n+1) := q+var 0
+    let z := Syn.shift x
+    have sN : Syn.shift N = scalarAt h.horizon z := subst_scalarAt _ _ _
+    have sj : q = crossing h z := shift_crossing h x
+    have hk : Δ ⊢[PRAAx] lt (var 0) (monus (scalarAt h.horizon z) (crossing h z)) := by
+      have eq : Syn.shift K = monus (scalarAt h.horizon z) (crossing h z) := by
+        change Syn.subst _ (monus N j) = _
+        rw [PTm.subst_monus]
+        exact congrArg₂ monus sN sj
+      exact eq ▸ (show Δ ⊢[PRAAx] lt (var 0) (Syn.shift K) from Prf.hyp0)
+    have endlt : Δ ⊢[PRAAx] lt u (scalarAt h.horizon z) :=
+      lt_congr (congrAdd (sj ▸ Prf.eqRefl q) (.eqRefl _)).eqSymm (.eqRefl _)
+        (offset_lt_horizon h (var 0) z hk)
+    have start : Δ ⊢[PRAAx] le (crossing h z) u :=
+      le_congr (sj ▸ Prf.eqRefl q) (.eqRefl _) (le_add_right _ _)
+    have base' : Δ ⊢[PRAAx] le (scalarAt h.smallBase z) (scalarAt h.largeBase z) := by
+      simpa only [z,Syn.shift,subst_scalarAt] using (Order.shift_le base).wk
+    rw [inst2_addBody, show Syn.shift y = pairT q z by simp only [y,q,z,Syn.shift,subst_pairT]]
+    exact (congrAdd (inst2_offB_pair hg _ q z) (inst2_offB_pair ng _ q z)).eqTrans
+      ((row_add_after_crossing h u z base' start endlt).eqTrans (inst2_offB_pair pg _ q z).eqSymm)
+  exact (congrAdd suffix (.eqRefl _)).eqTrans ((sum_add _ _ K y).eqSymm.eqTrans
+    (sum_congr_bounded _ _ y y K body))
+
+private theorem read_factor (h : Hinge) (i x : PTm n) :
+    evaluatedFactor h i x = inst2 h.weight i x*
+      pw (scalarAt h.largeBase x) (monus (scalarAt h.horizon x) i) := by
+  change Syn.subst ![i, x] (rowFactor h) = _
+  simp only [rowFactor, PTm.subst_mul, subst_ap2, PTm.subst_monus, subst_scalarAt, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one, inst2]
+
+private theorem positive_normalized (h : Hinge) (i x : PTm n)
+    (hi : Γ ⊢[PRAAx] le i (scalarAt h.horizon x)) :
+    Γ ⊢[PRAAx] inst2 (positiveBody h) i x ≐
+      pw (scalarAt h.largeBase x) (scalarAt h.horizon x)*inst2 h.weight i x := by
+  let b := scalarAt h.largeBase x
+  let N := scalarAt h.horizon x
+  let d := monus N i
+  let w := inst2 h.weight i x
+  have split : Γ ⊢[PRAAx] pw b N ≐ pw b i*pw b d :=
+    (congrAp2 powF (eq_add_of_le hi) (.eqRefl _)).eqTrans (pw_add b i d)
+  rw [read_positive, read_factor]
+  change Γ ⊢[PRAAx] w*pw b d*pw b i ≐ pw b N*w
+  exact (by ipra_ring : Γ ⊢[PRAAx] w*pw b d*pw b i ≐ (pw b i*pw b d)*w).eqTrans
+    (congrMul split.eqSymm (.eqRefl w))
+
+/-- The first suffix sum retains the original kernel and one common
+power of the cutoff denominator. This is the exact rational normalization
+of the first term in the hinge transform. -/
+theorem sum_hinge_normalized (h : Hinge) (x : PTm n)
+    (base : Γ ⊢[PRAAx] le (scalarAt h.smallBase x) (scalarAt h.largeBase x)) :
+    let N := scalarAt h.horizon x
+    let j := crossing h x
+    let K := monus N j
+    let y := pairT j x
+    Γ ⊢[PRAAx] ap2 (sumF (hingeBody h)) N x+ap2 (sumF (offB (negativeBody h))) K y ≐
+      pw (scalarAt h.largeBase x) N*ap2 (sumF (offB h.weight)) K y := by
+  intro N j K y
+  let b := scalarAt h.largeBase x
+  let C := pw b N
+  have sum := sum_scale_bounded (Γ := Γ) (offB (positiveBody h)) (offB h.weight) K C y y
+    (.allI (.impI (by
+      let z := Syn.shift x
+      let q := crossing h z
+      let i : PTm (n+1) := var 0
+      let Δ := lt i (Syn.shift K) :: Γ.map Fm.shift
+      have scan : Syn.shift j = q := shift_crossing h x
+      have sca (s : PTm 1) : Syn.shift (scalarAt s x) = scalarAt s z := subst_scalarAt _ _ _
+      have count : Syn.shift K = monus (scalarAt h.horizon z) q := by
+        change Syn.subst _ (monus N j) = _
+        rw [PTm.subst_monus]
+        exact congrArg₂ monus (sca _) scan
+      have hi : Δ ⊢[PRAAx] lt i (monus (scalarAt h.horizon z) q) :=
+        count ▸ (show Δ ⊢[PRAAx] lt i (Syn.shift K) from Prf.hyp0)
+      have gone : Syn.shift y = pairT q z := by
+        unfold y
+        exact (subst_pairT _ j x).trans (congrArg (fun u => pairT u z) scan)
+      have amount : Syn.shift C = pw (scalarAt h.largeBase z) (scalarAt h.horizon z) := by
+        simp only [C,b,N,z,Syn.shift,subst_ap2,subst_scalarAt]
+      rw [gone,amount]
+      exact (inst2_offB_pair (positiveBody h) i q z).eqTrans
+        ((positive_normalized h (q+i) z (le_of_lt (offset_lt_horizon h i z hi))).eqTrans
+          (congrMul (.eqRefl _) (inst2_offB_pair h.weight i q z).eqSymm)))))
+  exact (sum_hinge_split h x base).eqTrans sum
+
+open SignedGammaWindowSelection (Grid)
+open SignedGammaGeometricWeights (geometricGrid)
+
+/-- The hinge for the geometric sample with physical cutoff
+`((S+1)/S)^(a^3*i)` and the original power factor of the gamma kernel. -/
+def primeHinge (grid : Grid) (horizon primePower : PTm 1) : Hinge :=
+  let scale := pw grid.scale (num 3)
+  { primePower := primePower
+    smallBase := pw grid.denominator scale
+    largeBase := pw (succ grid.denominator) scale
+    horizon := horizon
+    weight := (geometricGrid grid horizon).weight*pw (var 0) (scalarAt grid.order (var 1)) }
+
+/-- Every prime power's clipped contribution to the finite geometric
+moment is the difference of two suffix sums at its computed entry row. -/
+theorem prime_hinge_transform (grid : Grid) (horizon primePower : PTm 1) (x : PTm n) :
+    let h := primeHinge grid horizon primePower
+    let N := scalarAt horizon x
+    let j := crossing h x
+    let K := monus N j
+    let y := pairT j x
+    Γ ⊢[PRAAx] ap2 (sumF (hingeBody h)) N x+ap2 (sumF (offB (negativeBody h))) K y ≐
+      pw (scalarAt h.largeBase x) N*ap2 (sumF (offB h.weight)) K y := by
+  intro h N j K y
+  have base : Γ ⊢[PRAAx] le (scalarAt h.smallBase x) (scalarAt h.largeBase x) := by
+    simp only [h,primeHinge,scalarAt,subst_ap2,ConciseIPRA.PTm.subst_succ,PTm.subst_num]
+    exact pw_le_pw _ (le_succ_self _)
+  exact sum_hinge_normalized h x base
+
+private theorem subst_crossing {m : ℕ} (σ : Fin n → PTm m) (h : Hinge) (x : PTm n) :
+    Syn.subst σ (crossing h x) = crossing h (Syn.subst σ x) := by
+  simp only [crossing, Search.mu, subst_ap2, subst_scalarAt]
+
+/-- Each integer receives the packed parameter `⟨j,x⟩`. Its coefficient
+can be included in the hinge weight before the two sums are exchanged. -/
+def hingeMatrix (h : Hinge) : PTm 3 :=
+  inst2 (hingeBody h) (var 0) (pairT (var 1) (var 2))
+
+private theorem hingeMatrix_at (h : Hinge) (i j x : PTm n) :
+    inst3 (hingeMatrix h) i j x = inst2 (hingeBody h) i (pairT j x) := by
+  simp only [hingeMatrix, inst3, subst_inst2, subst_pairT, Syn.subst_var, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+
+/-- Sum the weighted clipped contributions first by integer and then
+across the moment grid. The input horizon is shared by all rows. -/
+def momentNumerator (h : Hinge) (N K x : PTm n) : PTm n :=
+  ap2 (sumF (oB (hingeMatrix h))) N (pairT K x)
+
+private def suffixBody (h : Hinge) (f : PTm 2) : PTm 2 :=
+  let y := pairT (var 0) (var 1)
+  let j := crossing h y
+  ap2 (sumF (offB f)) (monus (scalarAt h.horizon y) j) (pairT j y)
+
+/-- The second sum in the normalized hinge transform, assembled across
+the whole integer coefficient table. -/
+def negativeTransform (h : Hinge) : PTm 2 := suffixBody h (negativeBody h)
+
+/-- The first sum in the normalized hinge transform, with its common
+power factor and the original kernel on the selected suffix. -/
+def positiveTransform (h : Hinge) : PTm 2 :=
+  let y := pairT (var 0) (var 1)
+  pw (scalarAt h.largeBase y) (scalarAt h.horizon y)*suffixBody h h.weight
+
+private theorem suffixBody_at (h : Hinge) (f : PTm 2) (j x : PTm n) :
+    inst2 (suffixBody h f) j x =
+      let y := pairT j x
+      let start := crossing h y
+      ap2 (sumF (offB f)) (monus (scalarAt h.horizon y) start) (pairT start y) := by
+  simp only [suffixBody, inst2, subst_ap2, PTm.subst_monus, subst_scalarAt, subst_crossing,
+    subst_pairT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+
+private theorem positiveTransform_at (h : Hinge) (j x : PTm n) :
+    inst2 (positiveTransform h) j x =
+      pw (scalarAt h.largeBase (pairT j x)) (scalarAt h.horizon (pairT j x))*
+        inst2 (suffixBody h h.weight) j x := by
+  simp only [positiveTransform,inst2,PTm.subst_mul,subst_ap2,subst_scalarAt,subst_pairT,
+    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+
+private theorem column_sum (h : Hinge) (j N x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (pB (hingeMatrix h)) j (pairT N x) ≐
+      ap2 (sumF (hingeBody h)) N (pairT j x) := by
+  refine (pB_at _ _ _ _).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
+  rw [show Syn.shift (pairT j x) = pairT (Syn.shift j) (Syn.shift x) by simp only [Syn.shift,subst_pairT],
+    inst2_colB,hingeMatrix_at]
+  exact congrInst2 (hingeBody h) (.eqRefl _) (congrPairT (fst_pair _ _) (snd_pair _ _))
+
+/-- Exchange the exact finite sums and apply the normalized hinge
+identity at every integer. Both transforms are executable finite sums. -/
+theorem moment_transform (h : Hinge) (N K x : PTm n)
+    (rows : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift K) ⟶
+      (le (scalarAt h.smallBase (pairT (var 0) (Syn.shift x)))
+        (scalarAt h.largeBase (pairT (var 0) (Syn.shift x))) ⋏
+      (scalarAt h.horizon (pairT (var 0) (Syn.shift x)) ≐ Syn.shift N)))) :
+    Γ ⊢[PRAAx] momentNumerator h N K x+ap2 (sumF (negativeTransform h)) K x ≐
+      ap2 (sumF (positiveTransform h)) K x := by
+  let a := pB (hingeMatrix h)
+  let b := negativeTransform h
+  let c := positiveTransform h
+  have summed := sum_congr_bounded (Γ := Γ) (PairedSum.mixB a b) c (pairT (pairT N x) x) x K
+    (.allI (.impI (by
+      let i : PTm (n+1) := var 0
+      let z := Syn.shift x
+      let v := pairT i z
+      let Δ := lt i (Syn.shift K) :: Γ.map Fm.shift
+      have data : Δ ⊢[PRAAx] le (scalarAt h.smallBase v) (scalarAt h.largeBase v) ⋏
+          (scalarAt h.horizon v ≐ Syn.shift N) := rows.allOpen.wk.impE Prf.hyp0
+      have transform := sum_hinge_normalized h v data.andE₁
+      have left := (column_sum (Γ := Δ) h i (Syn.shift N) z).eqTrans
+        (congrAp2 (sumF (hingeBody h)) data.andE₂.eqSymm (.eqRefl _))
+      have first := PairedSum.mix_at (Γ := Δ) a b i (pairT (Syn.shift N) z) z
+      rw [show Syn.shift (pairT (pairT N x) x) = pairT (pairT (Syn.shift N) z) z
+        by simp only [z,Syn.shift,subst_pairT]]
+      refine first.eqTrans ((congrAdd left ?_).eqTrans (transform.eqTrans ?_))
+      · unfold b negativeTransform
+        rw [suffixBody_at]
+        exact .eqRefl _
+      · unfold c
+        rw [positiveTransform_at,suffixBody_at]
+        exact .eqRefl _)))
+  exact (congrAdd (fubini (hingeMatrix h) N K x) (.eqRefl _)).eqTrans
+    ((PairedSum.sum_mix a b K (pairT N x) x).eqSymm.eqTrans summed)
+
+open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
+open LeanProofs.IPRA.Analysis.Products (fact)
+
+private def secondParameter (s : PTm 1) : PTm 1 := Syn.subst (fun _ => sndT (var 0)) s
+
+private theorem secondParameter_at (s : PTm 1) (x : PTm n) :
+    scalarAt (secondParameter s) x = scalarAt s (sndT x) := by
+  simp only [secondParameter,scalarAt,Syn.subst_subst,subst_sndT,Syn.subst_var]
+
+private theorem scalarAt_congr (s : PTm 1) {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
+    Γ ⊢[PRAAx] scalarAt s x ≐ scalarAt s y :=
+  Prf.eqCongr s (fun _ => h)
+
+/-- The integer index carries the actual harmonic Mangoldt weight, the
+residue class filter and the quadratic twist. Use the factorial of the
+largest integer in the finite scan to clear the reciprocal denominator. -/
+def arithmeticCoefficient (data : SmoothingData) : PTm 2 :=
+  let x := var 1
+  let j := var 0
+  let d := scalarAt data.twist x
+  let q := scalarAt data.modulus x
+  let M := scalarAt data.mesh x
+  let F := fact (scalarAt data.horizon x)
+  twistedResidue d q j*Lam wt j (pairT M F)*quo (fact (scalarAt data.cutoff x)) j
+
+/-- The actual prime-remainder hinge family. The matrix parameter for
+one prime power is `⟨j,x⟩`. Only its cutoff test and coefficient read
+the first component. -/
+def primeRemainderHinge (grid : Grid) (horizon : PTm 1) (data : SmoothingData) : Hinge :=
+  let shiftGrid := { grid with
+    scale := secondParameter grid.scale
+    denominator := secondParameter grid.denominator
+    order := secondParameter grid.order }
+  let h := primeHinge shiftGrid (secondParameter horizon) (fstT (var 0))
+  { h with weight := inst2 (arithmeticCoefficient data) (fstT (var 1)) (sndT (var 1))*h.weight }
+
+/-- Exchange and split the actual finite geometric prime sum. The bounds
+and the shared horizon needed in the general transform follow directly
+from the geometric grid and its packed parameter. -/
+theorem prime_remainder_moment_transform (grid : Grid) (horizon : PTm 1) (data : SmoothingData) (x : PTm n) :
+    let N := scalarAt horizon x
+    let K := succ (scalarAt data.cutoff x)
+    let h := primeRemainderHinge grid horizon data
+    Γ ⊢[PRAAx] momentNumerator h N K x+ap2 (sumF (negativeTransform h)) K x ≐
+      ap2 (sumF (positiveTransform h)) K x := by
+  intro N K h
+  refine moment_transform h N K x (.allI (.impI ?_))
+  let z := Syn.shift x
+  let v := pairT (var 0) z
+  let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
+  have size : Δ ⊢[PRAAx] le (scalarAt h.smallBase v) (scalarAt h.largeBase v) := by
+    simp only [h,primeRemainderHinge,primeHinge,scalarAt,subst_ap2,ConciseIPRA.PTm.subst_succ]
+    exact pw_le_pw _ (le_succ_self _)
+  have horizonAt : scalarAt h.horizon v = scalarAt horizon (sndT v) :=
+    secondParameter_at horizon v
+  have count : Δ ⊢[PRAAx] scalarAt h.horizon v ≐ Syn.shift N := by
+    rw [horizonAt, show Syn.shift N = scalarAt horizon z from subst_scalarAt _ _ _]
+    exact scalarAt_congr horizon (snd_pair _ _)
+  exact .andI size count
+
+/-- The integer part of the cutoff at the horizon contains every prime
+power that has a nonzero hinge contribution along the scan. -/
+def lastCutoff (grid : Grid) (horizon : PTm 1) : PTm 1 :=
+  let h := primeHinge grid horizon zero
+  quo (pw h.largeBase horizon) (pw h.smallBase horizon)
+
+/-- A prime power above the final cutoff contributes zero at every
+earlier geometric row. -/
+theorem prime_hinge_zero_beyond_cutoff (grid : Grid) (horizon p : PTm 1) (i x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (hi : Γ ⊢[PRAAx] le i (scalarAt horizon x))
+    (hp : Γ ⊢[PRAAx] lt (scalarAt (lastCutoff grid horizon) x) (scalarAt p x)) :
+    Γ ⊢[PRAAx] inst2 (hingeBody (primeHinge grid horizon p)) i x ≐ zero := by
+  let h := primeHinge grid horizon p
+  let a := scalarAt h.smallBase x
+  let b := scalarAt h.largeBase x
+  let N := scalarAt horizon x
+  let t := scalarAt p x
+  have abase : Γ ⊢[PRAAx] le one a := by
+    simp only [a,h,primeHinge,scalarAt,subst_ap2,PTm.subst_num]
+    exact pw_one_le hS _
+  have base : Γ ⊢[PRAAx] le a b := by
+    simp only [a,b,h,primeHinge,scalarAt,subst_ap2,PTm.subst_num,ConciseIPRA.PTm.subst_succ]
+    exact pw_le_pw _ (le_succ_self _)
+  have hb : Γ ⊢[PRAAx] lt (quo (pw b N) (pw a N)) t := by
+    simpa only [lastCutoff,primeHinge,scalarAt,subst_ap2,PTm.subst_num,ConciseIPRA.PTm.subst_succ,
+      a,b,h,N,t] using hp
+  have missing : Γ ⊢[PRAAx] lt (pw b N) (t*pw a N) :=
+    lt_congr (.eqRefl _) (mul_comm _ _) (Division.lt_mul_of_quo_lt (Common.pos_of_one_le (pw_one_le abase N)) hb)
+  have row : Γ ⊢[PRAAx] le (pw b i) (t*pw a i) := by
+    refine .orE (lt_or_le (t*pw a i) (pw b i)) ?_ Prf.hyp0
+    have included := growth_preserves_entry t a b N i base.wk hi.wk (le_of_lt Prf.hyp0)
+    exact lt_irrefl _ _ (lt_of_lt_of_le missing.wk included)
+  rw [read_hinge]
+  exact (congrMul (.eqRefl _) row).eqTrans (mul_zero _)
+
+/-- Use the cutoff computed from the geometry for the prime coefficient
+table itself. The transform includes every prime power that can
+contribute on the grid. -/
+theorem full_geometric_prime_transform (grid : Grid) (horizon : PTm 1) (data : SmoothingData) (x : PTm n) :
+    let cutoff := lastCutoff grid horizon
+    let h := primeRemainderHinge grid horizon { data with cutoff := cutoff }
+    let N := scalarAt horizon x
+    let K := succ (scalarAt cutoff x)
+    Γ ⊢[PRAAx] momentNumerator h N K x+ap2 (sumF (negativeTransform h)) K x ≐
+      ap2 (sumF (positiveTransform h)) K x :=
+  prime_remainder_moment_transform grid horizon { data with cutoff := lastCutoff grid horizon } x
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderGeometricHinge
