@@ -494,4 +494,24 @@ theorem grh_of_reports_outside_small_ordinate
     (.andI (RetainedStrictLeftReport.report_accepted_of_small_ordinate N N q hq data.andE₂.andE₁)
       (RetainedStrictLeftReport.report_accepted_of_small_ordinate N (two*N) q hq data.andE₂.andE₂)))
 
+/-- Both original cutoffs use the stronger principal chart test and omit every
+retained point in the widened signed band at moduli 3, 4, 5, 6, 8, 10 and 12. -/
+def remainingReportInputsOutsideWideOrdinate {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (CountedDiskPrincipalAllModuliRealReport.strongerRemainingReport q N N ⋏
+   CountedDiskPrincipalAllModuliRealReport.strongerRemainingReport q N (two*N)) ⋏
+    RetainedStrictLeftReport.remainingOutsideWideOrdinate N N q ⋏
+    RetainedStrictLeftReport.remainingOutsideWideOrdinate N (two*N) q
+
+theorem grh_of_reports_outside_wide_ordinate
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideWideOrdinate reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_report_inputs (@remainingReportInputsOutsideWideOrdinate) _ h
+  intro k Θ N q hq hN data
+  have principal := CountedDiskPrincipalAllModuliRealReport.stronger_two_cutoff_certificates q N hq hN data.andE₁
+  exact .andI principal.andE₁ (.andI principal.andE₂
+    (.andI (RetainedStrictLeftReport.report_accepted_of_wide_ordinate N N q hq data.andE₂.andE₁)
+      (RetainedStrictLeftReport.report_accepted_of_wide_ordinate N (two*N) q hq data.andE₂.andE₂)))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint
