@@ -267,6 +267,79 @@ theorem original_moment_against_normalized_chart (data : Data) (x Q l C T E : PT
   exact distance_congr centered.andE₁ centered.andE₂
     (congrAdd (congrMul readGeo (.eqRefl J)) (congrMul readPhys readG)) (congrMul readG (.eqRefl J)) compared
 
+/-- Pay the fine precision error from the actual scaled literal rows,
+using the total signed amplitude and the cutoff-to-grid ratio. -/
+theorem original_moment_against_literal_chart_rows (data : Data) (x Q l C T E M : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt data.grid.scale x))
+    (hq : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.modulus x))
+    (hQ : Γ ⊢[PRAAx] le one Q)
+    (hH : Γ ⊢[PRAAx] le (scalarAt data.horizon x) (scalarAt data.grid.denominator x*T))
+    (hFine : Γ ⊢[PRAAx] le (fineFloor (scalarAt data.grid.scale x) T) Q)
+    (hC : Γ ⊢[PRAAx] length C ≐ succ (scalarAt data.grid.order x)) :
+    let a := scalarAt data.grid.scale x
+    let K := scalarAt data.grid.order x
+    let J := pw Q (succ K)
+    let p := meshPairAt data.grid data.horizon (sourcePos data) (sourceNeg data) x Q l
+    let scale := scaledNormalizer data x
+    let U := pw a (num 3)
+    let A := two*U
+    let W := totalAmplitude data.grid data.horizon (sourcePos data) x+
+      totalAmplitude data.grid data.horizon (sourceNeg data) x
+    let step := power (quotient (qsub (sndT p) qone) (radiusPoint one Q)) K
+    (Γ ⊢[PRAAx] le (U*W) (M*scaledDenominator data x)) →
+    (Γ ⊢[PRAAx] rowBound
+      (scaledRows (literalRows data.grid data.horizon (sourcePos data) (sourceNeg data) p) scale (nodeCount data.grid p))
+      (samples C (nodeCount data.grid p) qzero (radiusPoint one Q)) (nodeCount data.grid p) E J) →
+    (Γ ⊢[PRAAx] distanceBounded
+      (qmul (qmul scale step) (qsub (radiusPoint (positiveMoment data x) one) (radiusPoint (negativeMoment data x) one)))
+      (natScale (fact K) (entry C zero)) (M*pw A K*kernelCost T A K+pw two K*E) Q) := by
+  intro a K J p scale U A W step mass rows
+  let grid := data.grid
+  let H := data.horizon
+  let f := sourcePos data
+  let g := sourceNeg data
+  let S := scalarAt grid.denominator x
+  let N := scalarAt H x
+  let B := S*Q
+  let D := (two*two)*B
+  let V := scaledDenominator data x
+  let h := radiusPoint one Q
+  let x' := fstT p
+  let K' := scalarAt grid.order x'
+  let N' := scalarAt H x'
+  have readX : Γ ⊢[PRAAx] x' ≐ x := mesh_pair_at_input grid H f g x Q l
+  have readN : Γ ⊢[PRAAx] N' ≐ N := Prf.eqCongr H (fun _ => readX)
+  have readK : Γ ⊢[PRAAx] K' ≐ K := Prf.eqCongr grid.order (fun _ => readX)
+  have hB : Γ ⊢[PRAAx] le one B := positive_product S Q hS hQ
+  have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
+  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product _ _ h2 h2) hB
+  have hV : Γ ⊢[PRAAx] le one V := scaled_denominator_positive data x ha hS hq
+  have hJ : Γ ⊢[PRAAx] le one J := pw_one_le hQ (succ K)
+  have lengthEq : Γ ⊢[PRAAx] length C ≐ nodeCount grid p := hC.eqTrans (congrSucc readK).eqSymm
+  have sharp := exact_mesh_step data x Q l T hS ha hQ hH hFine
+  have compared := moment_against_normalized_chart_total_weight grid H f g p scale C h Q B D S A U V A E J
+    hQ hB hD hS hV hJ sharp.andE₁ sharp.andE₂.andE₁ sharp.andE₂.andE₂.andE₁ sharp.andE₂.andE₂.andE₂.andE₁
+    sharp.andE₂.andE₂.andE₂.andE₂.andE₁ sharp.andE₂.andE₂.andE₂.andE₂.andE₂
+    (scaled_normalizer_fractional_bound data x ha hS hq) lengthEq rows
+  have centered := centered_moment_readback data x p scale C h readX
+  have weightRead (e : PTm 2) : Γ ⊢[PRAAx] totalAmplitude grid H e x' ≐ totalAmplitude grid H e x :=
+    congrAp2 (sumF _) readN readX
+  have costRead : Γ ⊢[PRAAx] kernelCost N' A K' ≐ kernelCost N A K :=
+    budget_congr (congrAdd readN readN) (congrMul readN (congrMul readN (.eqRefl A))) readK
+  have Wread : Γ ⊢[PRAAx] totalAmplitude grid H f x'*kernelCost N' A K'+
+      totalAmplitude grid H g x'*kernelCost N' A K' ≐ W*kernelCost N A K :=
+    (congrAdd (congrMul (weightRead f) costRead) (congrMul (weightRead g) costRead)).eqTrans
+      (by dsimp [W]; ipra_ring)
+  have readG : Γ ⊢[PRAAx] (V*pw S K')*B ≐ (V*pw S K)*B :=
+    congrMul (congrMul (.eqRefl V) (congrAp2 powF readK (.eqRefl S))) (.eqRefl B)
+  have readGeo := congrMul (congrMul (.eqRefl U) (congrAp2 powF readK (.eqRefl A))) Wread
+  have readPhys := congrMul (congrAp2 powF readK (.eqRefl Q))
+    (congrMul (congrAp2 powF readK (.eqRefl two)) (.eqRefl E))
+  have near := distance_congr centered.andE₁ centered.andE₂
+    (congrAdd (congrMul readGeo (.eqRefl J)) (congrMul readPhys readG)) (congrMul readG (.eqRefl J)) compared
+  exact normalized_chart_payment _ _ N S T Q U V W M A A K E hS hQ hV hH mass near
+
 /-- Pay the original normalized comparison at the fine precision
 using the total signed source amplitude and the cutoff-to-grid bound. -/
 theorem original_moment_against_normalized_chart_total_weight (data : Data) (x Q l C T E M : PTm n)
@@ -297,50 +370,8 @@ theorem original_moment_against_normalized_chart_total_weight (data : Data) (x Q
       (qmul (qmul scale step) (qsub (radiusPoint (positiveMoment data x) one) (radiusPoint (negativeMoment data x) one)))
       (natScale (fact K) (entry C zero)) (M*pw A K*kernelCost T A K+pw two K*(one+E)) Q) := by
   intro a K J p y scale U A W step mass chart
-  let grid := data.grid
-  let H := data.horizon
-  let f := sourcePos data
-  let g := sourceNeg data
-  let S := scalarAt grid.denominator x
-  let N := scalarAt H x
-  let B := S*Q
-  let D := (two*two)*B
-  let V := scaledDenominator data x
-  let h := radiusPoint one Q
-  let x' := fstT p
-  let K' := scalarAt grid.order x'
-  let N' := scalarAt H x'
-  have readX : Γ ⊢[PRAAx] x' ≐ x := mesh_pair_at_input grid H f g x Q l
-  have readN : Γ ⊢[PRAAx] N' ≐ N := Prf.eqCongr H (fun _ => readX)
-  have readK : Γ ⊢[PRAAx] K' ≐ K := Prf.eqCongr grid.order (fun _ => readX)
-  have hB : Γ ⊢[PRAAx] le one B := positive_product S Q hS hQ
-  have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product _ _ h2 h2) hB
-  have hV : Γ ⊢[PRAAx] le one V := scaled_denominator_positive data x ha hS hq
-  have hJ : Γ ⊢[PRAAx] le one J := pw_one_le hQ (succ K)
-  have lengthEq : Γ ⊢[PRAAx] length C ≐ nodeCount grid p := hC.eqTrans (congrSucc readK).eqSymm
-  have sharp := exact_mesh_step data x Q l T hS ha hQ hH hFine
   have rows := original_chart_rows data x Q l C T E hS ha hq hK hQ hFine hl chart
-  have compared := moment_against_normalized_chart_total_weight grid H f g p scale C h Q B D S A U V A (one+E) J
-    hQ hB hD hS hV hJ sharp.andE₁ sharp.andE₂.andE₁ sharp.andE₂.andE₂.andE₁ sharp.andE₂.andE₂.andE₂.andE₁
-    sharp.andE₂.andE₂.andE₂.andE₂.andE₁ sharp.andE₂.andE₂.andE₂.andE₂.andE₂
-    (scaled_normalizer_fractional_bound data x ha hS hq) lengthEq rows
-  have centered := centered_moment_readback data x p scale C h readX
-  have weightRead (e : PTm 2) : Γ ⊢[PRAAx] totalAmplitude grid H e x' ≐ totalAmplitude grid H e x :=
-    congrAp2 (sumF _) readN readX
-  have costRead : Γ ⊢[PRAAx] kernelCost N' A K' ≐ kernelCost N A K :=
-    budget_congr (congrAdd readN readN) (congrMul readN (congrMul readN (.eqRefl A))) readK
-  have Wread : Γ ⊢[PRAAx] totalAmplitude grid H f x'*kernelCost N' A K'+
-      totalAmplitude grid H g x'*kernelCost N' A K' ≐ W*kernelCost N A K :=
-    (congrAdd (congrMul (weightRead f) costRead) (congrMul (weightRead g) costRead)).eqTrans
-      (by dsimp [W]; ipra_ring)
-  have readG : Γ ⊢[PRAAx] (V*pw S K')*B ≐ (V*pw S K)*B :=
-    congrMul (congrMul (.eqRefl V) (congrAp2 powF readK (.eqRefl S))) (.eqRefl B)
-  have readGeo := congrMul (congrMul (.eqRefl U) (congrAp2 powF readK (.eqRefl A))) Wread
-  have readPhys := congrMul (congrAp2 powF readK (.eqRefl Q))
-    (congrMul (congrAp2 powF readK (.eqRefl two)) (.eqRefl (one+E)))
-  have near := distance_congr centered.andE₁ centered.andE₂
-    (congrAdd (congrMul readGeo (.eqRefl J)) (congrMul readPhys readG)) (congrMul readG (.eqRefl J)) compared
-  exact normalized_chart_payment _ _ N S T Q U V W M A A K (one+E) hS hQ hV hH mass near
+  exact original_moment_against_literal_chart_rows data x Q l C T (one+E) M
+    hS ha hq hQ hH hFine hC mass rows
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeNormalizedMoment
