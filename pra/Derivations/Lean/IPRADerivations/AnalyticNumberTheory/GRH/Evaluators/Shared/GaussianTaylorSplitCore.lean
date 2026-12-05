@@ -76,12 +76,8 @@ ipra_subst returnedMonic
 ipra_subst returnedPolynomial
 
 theorem program_at (S bound t : PTm n) : Γ ⊢[PRAAx] run S bound t ≐ output S bound t := by
-  unfold run outputF
-  refine (toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) : PTm 3)
-    ![S,bound,t]).eqTrans ?_
-  rw [subst_output]
-  simp only [Syn.subst_var]
-  exact .eqRefl _
+  simpa [run,outputF] using
+    toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) : PTm 3) ![S,bound,t]
 
 theorem returned_status (S bound t : PTm n) : Γ ⊢[PRAAx]
     returnedStatus S bound t ≐ status S bound :=

@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalExponentTaylorSpl
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open QuarticTaylorCoefficientProgram (anchor)
@@ -73,11 +73,8 @@ ipra_subst output
 
 theorem output_at (C q h J k : PTm n) : Γ ⊢[PRAAx]
     ConciseIPRA.PTm.app outputF ![C,q,h,J,k] ≐ output C q h J k := by
-  unfold outputF
-  refine (toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) ![C,q,h,J,k]).eqTrans ?_
-  rw [subst_output]
-  simp only [Syn.subst_var]
-  exact .eqRefl _
+  simpa [outputF] using
+    toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) ![C,q,h,J,k]
 
 theorem source_length (C q h J k : PTm n) : Γ ⊢[PRAAx]
     length (source C q h J k) ≐ succ (horizon q J k) :=
@@ -91,17 +88,8 @@ theorem report_root_count_bound (C q h J k : PTm n) : Γ ⊢[PRAAx]
 /-- The explicit scheduled degree also bounds the number of returned occurrences. -/
 theorem read_report_root_count_bound (C q h J k : PTm n) (e : Fin n → ℕ) :
     termValue (length (reportRoots C q h J k)) e <
-      QuarticTaylorApproximation.terms (termValue q e) (termValue J e) (termValue k e+1) := by
-  have hcount := (StandardArithmetic.holds_le _ _ e).1
-    (naturalTerms_sound (report_root_count_bound (Γ := []) C q h J k) e (by simp))
-  have hs := StandardArithmetic.eval_eq e (source_length (Γ := []) C q h J (succ k))
-  have ht := StandardArithmetic.eval_eq e (scheduled_length (Γ := []) C q h J (succ k))
-  have he : termValue (succ (horizon q J (succ k))) e =
-      QuarticTaylorApproximation.terms (termValue q e) (termValue J e) (termValue k e+1) := by
-    have hc := hs.symm.trans ht
-    rwa [QuarticTaylorBudgets.read_termCountFor, StandardArithmetic.eval_succ] at hc
-  rw [← he,StandardArithmetic.eval_succ]
-  exact Nat.lt_succ_of_le hcount
+      QuarticTaylorApproximation.terms (termValue q e) (termValue J e) (termValue k e+1) :=
+  QuadraticTaylorSplit.read_report_root_count_bound_for _ q J k e
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 400000 in
@@ -137,32 +125,24 @@ set_option maxHeartbeats 400000 in
 theorem read_returned_status (C q h J k : PTm n) (e : Fin n → ℕ)
     [NeZero (termValue q e)] (χ : DirichletCharacter ℂ (termValue q e)) (hχ : χ ≠ 1)
     (hh : 0 < termValue h e) (hc : TableMatches C q h e χ) (hk : 2 ≤ termValue k e) :
-    termValue (status C q h J k) e = 1 := by
-  calc
-    _ = termValue (GaussianTaylorSplitCore.status (source C q h J (succ k)) (horizon q J (succ k))) e :=
-      StandardArithmetic.eval_eq e
-        (GaussianTaylorSplitCore.returned_status (source C q h J (succ k)) (horizon q J (succ k)) (splitStage q J k))
-    _ = _ := read_flag C q h J k e χ hχ hh hc hk
+    termValue (status C q h J k) e = 1 :=
+  (StandardArithmetic.eval_eq e
+    (GaussianTaylorSplitCore.returned_status (source C q h J (succ k)) (horizon q J (succ k)) (splitStage q J k))).trans
+    (read_flag C q h J k e χ hχ hh hc hk)
 
 /-- The tagged PR5 output takes the success branch under the same inputs. -/
 theorem read_output_status (C q h J k : PTm n) (e : Fin n → ℕ)
     [NeZero (termValue q e)] (χ : DirichletCharacter ℂ (termValue q e)) (hχ : χ ≠ 1)
     (hh : 0 < termValue h e) (hc : TableMatches C q h e χ) (hk : 2 ≤ termValue k e) :
-    termValue (fstT (ConciseIPRA.PTm.app outputF ![C,q,h,J,k])) e = 1 := by
-  have houtput : ([] : List (Fm PTm n)) ⊢[PRAAx]
-      fstT (ConciseIPRA.PTm.app outputF ![C,q,h,J,k]) ≐ status C q h J k :=
-    (congrFst (output_at C q h J k)).eqTrans (fst_pair _ _)
-  rw [StandardArithmetic.eval_eq e houtput]
-  exact read_returned_status C q h J k e χ hχ hh hc hk
+    termValue (fstT (ConciseIPRA.PTm.app outputF ![C,q,h,J,k])) e = 1 :=
+  (StandardArithmetic.eval_eq e ((congrFst (output_at C q h J k)).eqTrans (fst_pair _ _))).trans
+    (read_returned_status C q h J k e χ hχ hh hc hk)
 
 /-- The ordinary polynomial formed from the actual translated output roots. -/
 noncomputable def reportPolynomial (C q h J k : PTm n) (e : Fin n → ℕ) : Polynomial ℂ :=
   splitPolynomial (Finset.range (termValue (length (reportRoots C q h J k)) e))
     (fun i => readGaussian (entry (reportRoots C q h J k) (num i)) e)
     (readGaussian (leading C q h J k) e)
-
-private theorem holds_one (u : PTm n) (e : Fin n → ℕ) :
-    naturalTerms.Holds (u ≐ one) e ↔ termValue u e = 1 := Iff.rfl
 
 /-- The translated rational product evaluates as the actual splitter's
 centered polynomial at the corresponding original query. -/
@@ -173,10 +153,9 @@ theorem reportPolynomial_eval (C q h J k : PTm n) (e : Fin n → ℕ) (z : ℂ)
       (StandardGaussianFiniteFolds.bufferPolynomial (GaussianTaylorSplitCore.returnedPolynomial
         (source C q h J (succ k)) (horizon q J (succ k)) (splitStage q J k)) e).eval
           (z-(QuarticTaylorApproximation.anchor (termValue J e) : ℂ)) := by
-  have hstatus := (holds_one _ e).2 (read_flag C q h J k e χ hχ hh hc hk)
-  have h := translated_buffer_eval (source C q h J (succ k)) (horizon q J (succ k)) (splitStage q J k)
-    (anchor J) e hstatus z
-  rw [eval_anchor] at h
-  exact h
+  simpa only [reportPolynomial,reportRoots,roots,leading,eval_anchor] using
+    translated_buffer_eval (source C q h J (succ k)) (horizon q J (succ k)) (splitStage q J k)
+      (anchor J) e
+      ((GaussianTaylorSplitCoreReading.holds_one _ e).2 (read_flag C q h J k e χ hχ hh hc hk)) z
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalExponentTaylorSplit

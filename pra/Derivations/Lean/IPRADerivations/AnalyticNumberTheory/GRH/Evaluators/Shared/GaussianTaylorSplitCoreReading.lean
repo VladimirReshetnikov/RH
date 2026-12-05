@@ -175,29 +175,40 @@ theorem split_disk_payment_of_cost (cost stage C B : PTm n) (e : Fin n → ℕ)
   exact (_root_.mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hR hdeg) (by positivity)).trans
     (split_schedule_payment_of_cost cost stage e qVal hgt kVal _ hcost hstage hℓ)
 
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open QuarticTaylorReturnedFactors (read_product read_translated_entry polynomial_eq_of_nat_evaluation)
-open StandardGaussian (readGaussian)
-open StandardGaussianFiniteFolds (read_evaluate naturalPoint read_naturalPoint eval_numeral)
-open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial)
-open QuarticTaylorDiskProgram (translated translated_length)
-open scoped BigOperators
+/-- Combine a split disk payment with a half-budget approximant error
+on the inner report disk. -/
+theorem split_target_error_of_cost (cost stage S B : PTm n) (e : Fin n → ℕ)
+    (qVal hgt kVal : ℕ) (hlen : ([] : List (Fm PTm n)) ⊢[PRAAx] length S ≐ succ B)
+    (hs : naturalTerms.Holds (status S B ≐ one) e)
+    (hcost : termValue cost e =
+      2*(QuarticTaylorApproximation.magnitude qVal hgt+1)*
+        (QuarticTaylorApproximation.anchor hgt+1)^
+          (QuarticTaylorApproximation.terms qVal hgt (kVal+1)))
+    (hstage : termValue stage e =
+      kVal+1+termValue (QuarticTaylorBudgets.strictBinaryLength cost) e)
+    (hterm : termValue (succ B) e = QuarticTaylorApproximation.terms qVal hgt (kVal+1))
+    (hℓ : readRational (GaussianRationalL1.qL1 (lead S B)) e ≤
+      2*((QuarticTaylorApproximation.magnitude qVal hgt : ℝ)+1))
+    {z w fval : ℂ}
+    (hz : ‖z-(QuarticTaylorApproximation.anchor hgt : ℂ)‖ ≤ QuarticTaylorApproximation.innerRadius hgt)
+    (hsrc : (bufferPolynomial S e).eval (z-(QuarticTaylorApproximation.anchor hgt : ℂ)) = w)
+    (happrox : ‖w-fval‖ ≤ (1/2 : ℝ)^(kVal+1)) :
+    ‖(bufferPolynomial (returnedPolynomial S B stage) e).eval
+        (z-(QuarticTaylorApproximation.anchor hgt : ℂ))-fval‖ ≤ (1/2 : ℝ)^kVal := by
+  have he := buffer_error S B stage e hlen hs (le_add_of_nonneg_left (Nat.cast_nonneg _))
+    (hz.trans (by unfold QuarticTaylorApproximation.innerRadius; linarith only)) (by positivity)
+    (split_disk_payment_of_cost cost stage S B e qVal hgt kVal hcost hstage hterm hℓ)
+  rw [hsrc] at he
+  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans
+    ((_root_.add_le_add he happrox).trans_eq (by rw [pow_succ]; ring))
 
-private theorem centered_buffer_eq (S bound t : PTm n) (e : Fin n → ℕ)
-    (h : naturalTerms.Holds (status S bound ≐ one) e) :
-    bufferPolynomial (returnedPolynomial S bound t) e =
-      splitPolynomial (Finset.range (termValue (length (returnedRoots S bound t)) e))
-        (fun i => readGaussian (entry (returnedRoots S bound t) (num i)) e)
-        (readGaussian (returnedLead S bound t) e) := by
-  apply polynomial_eq_of_nat_evaluation
-  intro j
-  let z : PTm n := naturalPoint (num j)
-  have u := eval_eq_single e h (returned_product_evaluation S bound t z Prf.hyp0)
-  have hv := read_eq_of_value_eq e u
-  rw [read_evaluate,ComplexPhaseReading.read_qmul,read_product,read_naturalPoint,eval_numeral] at hv
-  have hlen := eval_eq_single e h (root_count S bound t Prf.hyp0)
-  rw [eval_splitPolynomial,hlen]
-  exact hv
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open StandardGaussian (readGaussian)
+open OneSidedSplitPolynomial (splitPolynomial)
+open QuarticTaylorDiskProgram (translated)
+
+theorem holds_one (u : PTm n) (e : Fin n → ℕ) :
+    naturalTerms.Holds (u ≐ one) e ↔ termValue u e = 1 := Iff.rfl
 
 /-- The translated returned roots evaluate at the corresponding original
 query exactly as the centered split polynomial. -/
@@ -206,13 +217,11 @@ theorem translated_buffer_eval (S bound t a : PTm n) (e : Fin n → ℕ)
     let R := translated (returnedRoots S bound t) a
     (splitPolynomial (Finset.range (termValue (length R) e))
       (fun i => readGaussian (entry R (num i)) e) (readGaussian (returnedLead S bound t) e)).eval z =
-      (bufferPolynomial (returnedPolynomial S bound t) e).eval (z-(termValue a e : ℂ)) := by
-  dsimp only
-  rw [centered_buffer_eq S bound t e h,eval_splitPolynomial,eval_splitPolynomial,
-    StandardArithmetic.eval_eq e (translated_length (returnedRoots S bound t) a)]
-  refine congrArg (fun p : ℂ => readGaussian (returnedLead S bound t) e*p) ?_
-  refine Finset.prod_congr rfl fun i hi => ?_
-  rw [read_translated_entry _ _ i e (Finset.mem_range.1 hi)]
-  ring
+      (bufferPolynomial (returnedPolynomial S bound t) e).eval (z-(termValue a e : ℂ)) :=
+  QuarticTaylorReturnedFactors.translated_split_eval _ _ _ (degree S bound) a e z
+    (fun y => by
+      simpa only [ComplexPhaseReading.read_qmul] using read_eq_of_value_eq e
+        (eval_eq_single e h (returned_product_evaluation S bound t y Prf.hyp0)))
+    (eval_eq_single e h (root_count S bound t Prf.hyp0))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianTaylorSplitCoreReading

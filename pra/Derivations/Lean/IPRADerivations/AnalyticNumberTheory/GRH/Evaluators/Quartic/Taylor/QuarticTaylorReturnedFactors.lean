@@ -95,24 +95,31 @@ noncomputable def reportPolynomial (m J k : PTm n) (e : Fin n → ℕ) : Polynom
     (fun i => readGaussian (entry (reportRoots m J k) (num i)) e)
     (readGaussian (leading m J k) e)
 
-private theorem centered_buffer_eq (m J k : PTm n) (e : Fin n → ℕ)
-    (h : naturalTerms.Holds (QuarticTaylorSplitProgram.status m J (succ k) ≐ one) e) :
-    bufferPolynomial (returnedPolynomial m J (succ k) (splitStage m J k)) e =
-      splitPolynomial (Finset.range (termValue (length (roots m J k)) e))
-        (fun i => readGaussian (entry (roots m J k) (num i)) e)
-        (readGaussian (leading m J k) e) := by
-  apply polynomial_eq_of_nat_evaluation
-  intro j
-  let y : PTm n := naturalPoint (num j)
-  have hu := eval_eq_single e h
-    (returned_product_evaluation m J (succ k) (splitStage m J k) y Prf.hyp0)
-  have hread := read_eq_of_value_eq e hu
-  rw [read_evaluate,read_qmul,read_product,read_naturalPoint,eval_numeral] at hread
-  have hlength := eval_eq_single e h
-    (QuarticTaylorSplitProgram.root_count m J (succ k) (splitStage m J k) Prf.hyp0)
-  unfold roots leading
-  rw [eval_splitPolynomial,hlength]
-  exact hread
+/-- Translating any factorized root buffer evaluates at the original query
+as the centered buffer polynomial at the shifted query. -/
+theorem translated_split_eval (P R L d a : PTm n) (e : Fin n → ℕ) (z : ℂ)
+    (hprod : ∀ y : PTm n, readGaussian (evaluate P y) e =
+      readGaussian L e*readGaussian (product R d y) e)
+    (hlen : termValue (length R) e = termValue d e) :
+    let T := translated R a
+    (splitPolynomial (Finset.range (termValue (length T) e))
+      (fun i => readGaussian (entry T (num i)) e) (readGaussian L e)).eval z =
+      (bufferPolynomial P e).eval (z-(termValue a e : ℂ)) := by
+  have hbuf : bufferPolynomial P e =
+      splitPolynomial (Finset.range (termValue (length R) e))
+        (fun i => readGaussian (entry R (num i)) e) (readGaussian L e) := by
+    apply polynomial_eq_of_nat_evaluation
+    intro j
+    have hu := hprod (naturalPoint (num j))
+    rw [read_evaluate,read_product,read_naturalPoint,eval_numeral] at hu
+    rw [eval_splitPolynomial,hlen]
+    exact hu
+  dsimp only
+  rw [hbuf,eval_splitPolynomial,eval_splitPolynomial,StandardArithmetic.eval_eq e (translated_length R a)]
+  refine congrArg (fun p : ℂ => readGaussian L e*p) ?_
+  refine Finset.prod_congr rfl fun i hi => ?_
+  rw [read_translated_entry _ _ i e (Finset.mem_range.1 hi)]
+  ring
 
 /-- Translating the actual roots gives the same evaluation at the original
 query as the returned buffer at the centered query. -/
@@ -121,15 +128,12 @@ theorem reportPolynomial_eval (m J k : PTm n) (e : Fin n → ℕ) (z : ℂ)
     (reportPolynomial m J k e).eval z =
       (bufferPolynomial (returnedPolynomial m J (succ k) (splitStage m J k)) e).eval
         (z-(QuarticTaylorApproximation.anchor (termValue J e) : ℂ)) := by
-  rw [reportPolynomial,centered_buffer_eq m J k e h,eval_splitPolynomial,eval_splitPolynomial]
-  have hlen := StandardArithmetic.eval_eq e (translated_length (roots m J k)
-    (QuarticTaylorCoefficientProgram.anchor J))
-  change termValue (length (reportRoots m J k)) e = _ at hlen
-  rw [hlen]
-  refine congrArg (fun p : ℂ => readGaussian (leading m J k) e*p) ?_
-  refine Finset.prod_congr rfl fun i hi => ?_
-  change z-readGaussian (entry (translated (roots m J k) (QuarticTaylorCoefficientProgram.anchor J)) (num i)) e = _
-  rw [read_translated_entry _ _ i e (Finset.mem_range.1 hi),QuarticTaylorCoefficientReading.eval_anchor]
-  ring
+  simpa only [reportPolynomial,reportRoots,QuarticTaylorCoefficientReading.eval_anchor] using
+    translated_split_eval _ (roots m J k) (leading m J k)
+      (QuarticTaylorSplitProgram.degree m J (succ k)) (QuarticTaylorCoefficientProgram.anchor J) e z
+      (fun y => by
+        simpa only [roots,leading,read_qmul] using read_eq_of_value_eq e
+          (eval_eq_single e h (returned_product_evaluation m J (succ k) (splitStage m J k) y Prf.hyp0)))
+      (eval_eq_single e h (QuarticTaylorSplitProgram.root_count m J (succ k) (splitStage m J k) Prf.hyp0))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorReturnedFactors

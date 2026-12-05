@@ -119,17 +119,10 @@ theorem returned_coefficient_error (m J k t : PTm n)
     Γ ⊢[PRAAx] rationalLE
       (coefficientNorm (subCoefficients (trim m J k) (returnedPolynomial m J k t) (succ (degree m J k))))
       (multiply (qL1 (lead m J k)) (GaussianFactorBudget.eta one (pw two t))) := by
-  let C := trim m J k
-  let D := returnedMonic m J k t
-  let N := succ (degree m J k)
-  have hC : Γ ⊢[PRAAx] length C ≐ N := GaussianRationalPolynomialDegree.trimmed_length _ _
-  have hc : Γ ⊢[PRAAx] canonicalCoefficients C := GaussianRationalPolynomialDegree.trimmed_canonical _ _
-  have hD : Γ ⊢[PRAAx] length D ≐ N := returned_monic_length m J k t h
-  have hlead : Γ ⊢[PRAAx] returnedLead m J k t ≐ head C := success_lead m J k t h
-  have hscale : Γ ⊢[PRAAx] returnedPolynomial m J k t ≐ scaled D (head C) := by
-    change Γ ⊢[PRAAx] scaled D (returnedLead m J k t) ≐ scaled D (head C)
-    ipra_congr (scaled (var 0) (var 1) : PTm 2) with [.eqRefl D,hlead]
-  exact unscale_coefficient_error C D _ N _ hC hD hc (lead_positive m J k h)
-    hscale (coefficient_error m J k t h hd)
+  refine RationalArgmin.rationalLE_congr ?_ (.eqRefl _)
+    (returned_coefficient_error_for (source m J k) (horizon m J k) t h hd)
+  dsimp only [GaussianTaylorSplitCore.trim,trim,GaussianTaylorSplitCore.degree,degree]
+  ipra_congr (coefficientNorm (subCoefficients (var 0) (var 1) (var 2)) : PTm 3)
+    with [.eqRefl _,(returned_polynomial_eq_core m J k t).eqSymm,.eqRefl _]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorSplitError

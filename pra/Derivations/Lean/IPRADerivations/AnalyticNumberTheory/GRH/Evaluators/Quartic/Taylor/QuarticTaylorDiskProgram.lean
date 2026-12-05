@@ -66,11 +66,8 @@ ipra_subst output
 
 theorem output_at (m J k : PTm n) : Γ ⊢[PRAAx]
     ConciseIPRA.PTm.app outputF ![m,J,k] ≐ output m J k := by
-  unfold outputF
-  refine (toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) : PTm 3) ![m,J,k]).eqTrans ?_
-  rw [subst_output]
-  simp only [Syn.subst_var]
-  exact .eqRefl _
+  simpa [outputF] using
+    toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) : PTm 3) ![m,J,k]
 
 private theorem translate_body_at (R a i : PTm n) : Γ ⊢[PRAAx]
     inst2 translateBody i (pairT R a) ≐ qadd (entry R i) (StandardGaussianFiniteFolds.naturalPoint a) := by

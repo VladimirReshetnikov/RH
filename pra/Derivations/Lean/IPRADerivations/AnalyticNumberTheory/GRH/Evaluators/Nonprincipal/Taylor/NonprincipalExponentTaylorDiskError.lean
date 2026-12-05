@@ -21,10 +21,9 @@ open StandardArithmetic (holds_lt eval_eq_single eval_succ)
 open StandardGaussian (readGaussian readGaussian_congr readRational)
 open StandardGaussianFiniteFolds (bufferPolynomial read_eq_of_value_eq)
 open GaussianGridRootBudget (eval_shifted_eq_eval_centered)
-open GaussianTaylorSplitCoreReading (lead_l1_le_of_entry_bound buffer_error)
-open PrincipalTaylorDiskError (split_disk_payment_of_lead_bound)
-open NonprincipalExponentCoefficient (TableMatches scheduledExponentCoefficientF
-  scheduledExponentCoefficient_at scheduledExponentCoefficient_error)
+open GaussianTaylorSplitCoreReading (lead_l1_le_of_entry_bound)
+open NonprincipalExponentCoefficient (TableMatches scheduledExponentCoefficient_at
+  scheduledExponentCoefficient_error)
 open NonprincipalExponentTaylorTable (scheduledTable scheduled_length scheduled_lookup
   computedApproximant computedApproximant_error)
 open NonprincipalExponentTaylorSplit (source source_length read_flag reportPolynomial reportPolynomial_eval)
@@ -55,10 +54,7 @@ private theorem leading_l1_bound (C q h J K : PTm n) (e : Fin n → ℕ)
   let s := coefficientPrecisionFor q J K
   apply lead_l1_le_of_entry_bound S B e hs
   intro i hi
-  have hlen : termValue N e = termValue (succ B) e := by
-    have h₁ := StandardArithmetic.eval_eq e (scheduled_length C q h J K)
-    have h₂ := StandardArithmetic.eval_eq e (source_length C q h J K)
-    exact h₁.symm.trans h₂
+  have hlen := StandardArithmetic.eval_eq e (Common.pos_of_one_le (Γ := []) (QuarticTaylorBudgets.termCountFor_positive q J K))
   let j := monus N (succ i)
   have hidx : naturalTerms.Holds (lt i N) e := (holds_lt _ _ e).2 (hi.trans_eq hlen.symm)
   have he := read_eq_of_value_eq e (eval_eq_single e hidx
@@ -71,9 +67,6 @@ private theorem leading_l1_bound (C q h J K : PTm n) (e : Fin n → ℕ)
   have herr := hcoeff.trans ((div_le_one (by positivity)).2
     (one_le_pow₀ (show (1 : ℝ) ≤ 2 by norm_num)))
   exact ((norm_le_norm_sub_add _ _).trans (_root_.add_le_add herr htrue)).trans_eq (_root_.add_comm _ _)
-
-private theorem holds_one (u : PTm n) (e : Fin n → ℕ) :
-    naturalTerms.Holds (u ≐ one) e ↔ termValue u e = 1 := Iff.rfl
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 400000 in
@@ -88,22 +81,20 @@ theorem reportPolynomial_error (C q h J k : PTm n) (e : Fin n → ℕ)
   let S := source C q h J K
   let B := horizon q J K
   let t := splitStage q J k
-  let r : ℝ := (anchor (termValue J e) : ℝ)+1
-  have hs := (holds_one (GaussianTaylorSplitCore.status S B) e).2
-    (read_flag C q h J k e χ hχ hh hc hk)
-  have hr : 1 ≤ r := le_add_of_nonneg_left (Nat.cast_nonneg _)
-  have hx : ‖z-(anchor (termValue J e) : ℂ)‖ ≤ r := hz.trans (by unfold innerRadius r; linarith only)
-  have hlength := StandardArithmetic.eval_eq e (source_length (Γ := []) C q h J K)
-  have hcount := StandardArithmetic.eval_eq e (scheduled_length (Γ := []) C q h J K)
-  have hlen := hlength.symm.trans hcount
-  rw [read_termCountFor,show termValue K e = termValue k e+1 from eval_succ k e] at hlen
-  have he := buffer_error S B t e (source_length C q h J K) hs hr hx (by positivity)
-    (split_disk_payment_of_lead_bound q J k S B e hlen (leading_l1_bound C q h J K e χ hχ hh hc hs))
-  rw [source_eval,sub_add_cancel] at he
-  have hf := computedApproximant_error C q h J K e χ hχ hh hc hz
-  rw [show termValue K e = termValue k e+1 from eval_succ k e] at hf
+  have hs : naturalTerms.Holds (GaussianTaylorSplitCore.status S B ≐ one) e :=
+    (GaussianTaylorSplitCoreReading.holds_one _ e).2 (read_flag C q h J k e χ hχ hh hc hk)
+  have hterm := QuadraticTaylorSplit.read_succ_horizon q J K e
+  rw [show termValue K e = termValue k e+1 from eval_succ k e] at hterm
   rw [reportPolynomial_eval C q h J k e z χ hχ hh hc hk]
-  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans
-    ((_root_.add_le_add he hf).trans_eq (by rw [pow_succ]; ring))
+  exact GaussianTaylorSplitCoreReading.split_target_error_of_cost
+    (QuadraticTaylorSplit.diskCost q J k) t S B e (termValue q e) (termValue J e) (termValue k e)
+    (source_length C q h J K) hs (QuadraticTaylorSplit.read_diskCost q J k e)
+    (by dsimp only [t]; rw [splitStage,StandardArithmetic.eval_add,eval_succ]) hterm
+    (leading_l1_bound C q h J K e χ hχ hh hc hs) hz
+    (show (bufferPolynomial S e).eval (z-(anchor (termValue J e) : ℂ)) =
+        (computedApproximant C q h J K e).eval z by
+      dsimp only [S]
+      rw [source_eval,sub_add_cancel])
+    (by simpa only [eval_succ] using computedApproximant_error C q h J (succ k) e χ hχ hh hc hz)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalExponentTaylorDiskError

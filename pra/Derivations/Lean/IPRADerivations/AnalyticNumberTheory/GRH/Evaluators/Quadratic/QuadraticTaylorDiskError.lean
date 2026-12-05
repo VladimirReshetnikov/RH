@@ -56,10 +56,7 @@ private theorem leading_l1_bound (q J K : PTm n) (e : Fin n → ℕ)
   apply GaussianTaylorSplitCoreReading.lead_l1_le_of_entry_bound C (horizon q J K) e h
   intro i hi
   let j := termValue N e-(termValue i e+1)
-  have hlen : termValue N e = termValue (succ (horizon q J K)) e := by
-    have h₁ := StandardArithmetic.eval_eq e (QuadraticTaylorScheduledTable.scheduled_length q J K)
-    have h₂ := StandardArithmetic.eval_eq e (source_length q J K)
-    exact h₁.symm.trans h₂
+  have hlen := StandardArithmetic.eval_eq e (Common.pos_of_one_le (Γ := []) (QuarticTaylorBudgets.termCountFor_positive q J K))
   have hentry : readGaussian (entry C i) e =
       QuadraticTaylorCoefficientError.computedCoefficient (termValue q e) (termValue J e) (termValue s e) j :=
     GaussianTaylorRows.read_entry QuadraticTaylorCoefficient.scheduledCoefficientF N q J s i e
@@ -71,30 +68,6 @@ private theorem leading_l1_bound (q J K : PTm n) (e : Fin n → ℕ)
     (one_le_pow₀ (show (1 : ℝ) ≤ 2 by norm_num)))
   rw [← hentry] at herr
   exact ((norm_le_norm_sub_add _ _).trans (_root_.add_le_add herr htrue)).trans_eq (_root_.add_comm _ _)
-
-private theorem disk_payment (q J k : PTm n) (e : Fin n → ℕ)
-    (hq : Nat.Prime (termValue q e)) (hq₂ : termValue q e ≠ 2)
-    (h : naturalTerms.Holds (GaussianTaylorSplitCore.status (source q J (succ k)) (horizon q J (succ k)) ≐ one) e) :
-    let C := source q J (succ k)
-    let B := horizon q J (succ k)
-    readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead C B)) e/
-      (2 : ℝ)^(termValue (splitStage q J k) e)*
-        ((anchor (termValue J e) : ℝ)+1)^(termValue (succ (GaussianTaylorSplitCore.degree C B)) e) ≤
-      (1/2 : ℝ)^(termValue k e+1) := by
-  let K := succ k
-  have hlen : termValue (succ (horizon q J K)) e = terms (termValue q e) (termValue J e) (termValue k e+1) := by
-    have hs := StandardArithmetic.eval_eq e (source_length (Γ := []) q J K)
-    have ht := StandardArithmetic.eval_eq e (QuadraticTaylorScheduledTable.scheduled_length (Γ := []) q J K)
-    have h := hs.symm.trans ht
-    rwa [QuarticTaylorBudgets.read_termCountFor,eval_succ] at h
-  exact GaussianTaylorSplitCoreReading.split_disk_payment_of_cost
-    (diskCost q J k) (splitStage q J k) (source q J K) (horizon q J K) e
-    (termValue q e) (termValue J e) (termValue k e)
-    (read_diskCost q J k e) (by rw [splitStage,eval_add,eval_succ]) hlen
-    (leading_l1_bound q J K e hq hq₂ h)
-
-private theorem holds_one (u : PTm n) (e : Fin n → ℕ) :
-    naturalTerms.Holds (u ≐ one) e ↔ termValue u e = 1 := Iff.rfl
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 400000 in
@@ -110,18 +83,17 @@ theorem reportPolynomial_error (q J k : PTm n) (e : Fin n → ℕ)
   let C := source q J (succ k)
   let B := horizon q J (succ k)
   let t := splitStage q J k
-  let r : ℝ := (anchor (termValue J e) : ℝ)+1
-  have hs := (holds_one (GaussianTaylorSplitCore.status C B) e).2 (read_flag q J k e hq hq₂ hk)
-  have hr : 1 ≤ r := le_add_of_nonneg_left (Nat.cast_nonneg _)
-  have hx : ‖z-(anchor (termValue J e) : ℂ)‖ ≤ r := hz.trans (by unfold innerRadius r; linarith only)
-  have he := GaussianTaylorSplitCoreReading.buffer_error C B t e
-    (source_length q J (succ k)) hs hr hx (by positivity) (disk_payment q J k e hq hq₂ hs)
-  rw [source_eval,sub_add_cancel] at he
-  have hc := computedApproximant_error (termValue q e) (termValue J e) (termValue k e+1) hq hq₂ hz
+  have hs : naturalTerms.Holds (GaussianTaylorSplitCore.status C B ≐ one) e :=
+    (GaussianTaylorSplitCoreReading.holds_one _ e).2 (read_flag q J k e hq hq₂ hk)
+  have hterm := QuadraticTaylorSplit.read_succ_horizon q J (succ k) e
+  rw [eval_succ] at hterm
   rw [reportPolynomial_eval q J k e z hq hq₂ hk]
-  rw [eval_succ] at he
-  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans
-    ((_root_.add_le_add he hc).trans_eq (by rw [pow_succ]; ring))
+  exact GaussianTaylorSplitCoreReading.split_target_error_of_cost
+    (diskCost q J k) t C B e (termValue q e) (termValue J e) (termValue k e)
+    (source_length q J (succ k)) hs (read_diskCost q J k e)
+    (by dsimp only [t]; rw [splitStage,eval_add,eval_succ]) hterm (leading_l1_bound q J (succ k) e hq hq₂ hs)
+    hz (by dsimp only [C]; rw [source_eval,sub_add_cancel,eval_succ])
+    (computedApproximant_error (termValue q e) (termValue J e) (termValue k e+1) hq hq₂ hz)
 
 /-- The returned rational split itself supplies the original left, top
 and bottom lines with their original clearance and cost bounds. -/
