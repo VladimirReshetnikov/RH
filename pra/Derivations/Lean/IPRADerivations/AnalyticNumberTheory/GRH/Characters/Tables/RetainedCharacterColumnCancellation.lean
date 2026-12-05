@@ -36,7 +36,7 @@ open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at)
 open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianRationalPermutationSum (mappedBody)
-open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open RetainedCharacterRawProduct (support_at)
 open RetainedCharacterPrincipalCode (principal_digit)
 open RetainedCharacterAugmentedTable (augmentedRaw augmented_retained augmented_principal augmented_laws translate translate_at)
@@ -230,5 +230,94 @@ theorem nonidentity_column_dyadic (q p u s : PTm n) (hq : Γ ⊢[PRAAx] le two q
     le_trans (le_add_right _ _) (le_add_right _ _)
   exact bounded_radius_mono _ _ _ _ _ (unit_positive t) (unit_positive s) (column_budget q s)
     (nonidentity_column_bound q p u t hq hu hne ht hp)
+
+private def relativeColumnNumerator (q : PTm n) : PTm n :=
+  cyclicProductBudget*separationDenominator (totientT q)
+
+/-- Precision for a column error measured per retained character. -/
+def relativeColumnPrecision (q s : PTm n) : PTm n :=
+  separationPrecision (totientT q)+GaussianRootSchedule.binaryLength (relativeColumnNumerator q)+s
+
+ipra_subst relativeColumnNumerator [cyclicProductBudget,CharacterRootWrappedProduct.wrapBudget,
+  CharacterRootPhaseCutoffs.productBudget,separationDenominator,CharacterRootQuarterSeparation.halfTurnDenominator,
+  CharacterRootQuarterFactors.separationFactor,RawExponentTableProgram.subst_totientT,pw,subst_ap2,
+  two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
+
+ipra_subst relativeColumnPrecision [subst_relativeColumnNumerator,separationPrecision,
+  GaussianRootSchedule.subst_binaryLength,CharacterRootQuarterProduct.fourthPowerBudget,
+  CharacterRootComplement.complementProductBudget,CharacterRootPhaseCutoffs.productBudget,
+  CharacterRootQuarterSeparation.halfTurnDenominator,CharacterRootQuarterFactors.separationFactor,
+  RawExponentTableProgram.subst_totientT,pw,subst_ap2,two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
+
+/-- Nonidentity columns have dyadic error after dividing by their actual
+character multiplicity. The observation need only pay the fixed separation
+factor and the totient, since the multiplicity remains in the numerator. -/
+theorem nonidentity_column_dyadic_relative (q p u s : PTm n) (hq : Γ ⊢[PRAAx] le two q)
+    (hu : Γ ⊢[PRAAx] gcd u q ≐ one) (hne : Γ ⊢[PRAAx] neg (rem u q ≐ rem one q))
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor (relativeColumnPrecision q s)) p) :
+    Γ ⊢[PRAAx] bounded (characterColumn q p u) (succ (count q)) (pw two s) := by
+  let t := relativeColumnPrecision q s
+  let l := GaussianRootSchedule.binaryLength (relativeColumnNumerator q)
+  let C := succ (count q)
+  have ht : Γ ⊢[PRAAx] le (separationPrecision (totientT q)) t :=
+    le_trans (le_add_right _ _) (le_add_right _ _)
+  have hp' : Γ ⊢[PRAAx] le (l+s) t := by
+    unfold t relativeColumnPrecision
+    exact le_congr (.eqRefl _) (by dsimp only [l]; ipra_ring)
+      (le_add_left (l+s) (separationPrecision (totientT q)))
+  have scale : Γ ⊢[PRAAx] le (relativeColumnNumerator q*pw two s) (pw two t) :=
+    le_trans (le_congr (.eqRefl _) (pw_add two l s).eqSymm
+      (mul_le_mul_right (pw two s) (GaussianRootSchedule.binary_length_correct _).andE₁))
+      (pw_le_pw_exp (le_succ_self one) hp')
+  refine bounded_radius_mono _ _ _ _ _ (unit_positive t) (unit_positive s) ?_
+    (nonidentity_column_bound q p u t hq hu hne ht hp)
+  exact le_congr (by dsimp only [C,relativeColumnNumerator]; ipra_ring) (.eqRefl _)
+    (mul_le_mul_left C scale)
+
+private theorem binary_length_le_of_unit {x b : PTm n} (h : Γ ⊢[PRAAx] le x (unit b)) :
+    Γ ⊢[PRAAx] le (GaussianRootSchedule.binaryLength x) b :=
+  (lt_or_le b (GaussianRootSchedule.binaryLength x)).orE
+    (.botE _ (.impE (GaussianRootSchedule.binary_length_minimal x b Prf.hyp0) h.wk)) Prf.hyp0
+
+/-- The two fixed column reserves are linear in the bit length of the totient. -/
+theorem relative_column_precision_bound (q s b : PTm n)
+    (hb : Γ ⊢[PRAAx] le (totientT q) (unit b)) :
+    Γ ⊢[PRAAx] le (relativeColumnPrecision q s) (two*b+num 120+s) := by
+  let h := totientT q
+  let M : PTm n := pw (num 3) (num 8)
+  let P : PTm n := CharacterRootPhaseCutoffs.productBudget
+  have m : Γ ⊢[PRAAx] M ≐ num 6561 := pw_numeral 3 8
+  have p : Γ ⊢[PRAAx] P ≐ num 13124 :=
+    (congrAdd (congrMul (.eqRefl two) m) (.eqRefl two)).eqTrans (by ipra_ring)
+  have half : Γ ⊢[PRAAx] CharacterRootQuarterSeparation.halfTurnDenominator h ≐ num 131072*h := by
+    unfold CharacterRootQuarterSeparation.halfTurnDenominator CharacterRootQuarterFactors.separationFactor
+    ipra_ring
+  have fourth : Γ ⊢[PRAAx] CharacterRootQuarterProduct.fourthPowerBudget ≐ num 565031286092 :=
+    (congrMul p (congrAdd (congrAdd (congrMul m m) m) (.eqRefl one))).eqTrans (by ipra_ring)
+  have complement : Γ ⊢[PRAAx] CharacterRootComplement.complementProductBudget ≐ num 19688 :=
+    (congrAdd p (congrAdd (.eqRefl (num 3)) m)).eqTrans (by ipra_ring)
+  have cyclic : Γ ⊢[PRAAx] cyclicProductBudget ≐ num 43092652 :=
+    (congrAdd (congrAdd p p) (congrMul m (congrAdd (.eqRefl (num 3)) m))).eqTrans (by ipra_ring)
+  have sepEq : Γ ⊢[PRAAx]
+      (CharacterRootQuarterProduct.fourthPowerBudget+two*CharacterRootComplement.complementProductBudget)*
+        CharacterRootQuarterSeparation.halfTurnDenominator h ≐ num 74059785891741696*h :=
+    (congrMul (congrAdd fourth (congrMul (.eqRefl two) complement)) half).eqTrans (by ipra_ring)
+  have relEq : Γ ⊢[PRAAx] relativeColumnNumerator q ≐ num 74116206368391168*h :=
+    (congrMul cyclic (congrMul (congrMul (.eqRefl two) half) m)).eqTrans (by ipra_ring)
+  have scale (k : PTm n) (hk : Γ ⊢[PRAAx] le k (unit (num 60))) :
+      Γ ⊢[PRAAx] le (k*h) (unit (num 60+b)) :=
+    le_congr (.eqRefl _) (pw_add two (num 60) b).eqSymm (Common.mul_le_mul hk hb)
+  have sf : Γ ⊢[PRAAx] le (num 74059785891741696) (unit (num 60)) :=
+    le_congr (.eqRefl _) (pw_numeral 2 60).eqSymm
+      (le_of_eq_add (d := num 1078861718715105280) (by ipra_ring))
+  have rf : Γ ⊢[PRAAx] le (num 74116206368391168) (unit (num 60)) :=
+    le_congr (.eqRefl _) (pw_numeral 2 60).eqSymm
+      (le_of_eq_add (d := num 1078805298238455808) (by ipra_ring))
+  have hs : Γ ⊢[PRAAx] le (separationPrecision h) (num 60+b) :=
+    binary_length_le_of_unit (le_congr sepEq.eqSymm (.eqRefl _) (scale _ sf))
+  have hr : Γ ⊢[PRAAx] le (GaussianRootSchedule.binaryLength (relativeColumnNumerator q)) (num 60+b) :=
+    binary_length_le_of_unit (le_congr relEq.eqSymm (.eqRefl _) (scale _ rf))
+  unfold relativeColumnPrecision
+  exact le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right s (add_le_add₂ hs hr))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterColumnCancellation

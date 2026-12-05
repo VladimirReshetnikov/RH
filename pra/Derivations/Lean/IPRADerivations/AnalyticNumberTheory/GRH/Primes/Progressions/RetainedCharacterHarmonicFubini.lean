@@ -22,10 +22,10 @@ open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalFubini (rowFirst columnFirst rowSumBody rowBody columnBody row_sum_at row_entry column_entry fubini)
-open RetainedCharacterColumnCancellation (columnPrecision)
+open RetainedCharacterColumnCancellation (columnPrecision relativeColumnPrecision)
 open RetainedCharacterColumnReindex (augmentedSample subst_augmentedSample data subst_data sampleBody sample_body_at augmented_sum)
 open RetainedCharacterHarmonicSum (weightedEntry weightedData subst_weightedData weightedBody weighted_body_at weightedSum
-  comparator_against_progression)
+  comparator_against_progression weighted_against_progression_relative)
 open RetainedComparatorHarmonicRetiming (sharedHarmonicPoint subst_sharedHarmonicPoint)
 open PrimePowerCutoffTable (retainedCount cutoffTable)
 open ComparatorHarmonicProgressions (harmonicWeight)
@@ -140,5 +140,16 @@ theorem character_first_against_progression (q p y X D s : PTm n) (hq : Γ ⊢[P
       (retainedCount y*L) (pw two s) :=
   distance_congr (character_first_eq q p y _ _).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (comparator_against_progression q p y X D s hq hy hyX hD hp)
+
+/-- The literal character-first cutoff compares to the exact progression
+numerator with a logarithmic row bound and relative character precision. -/
+theorem character_first_against_progression_relative (q p y M L s X : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hyX : Γ ⊢[PRAAx] le y X)
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor (relativeColumnPrecision q s)) p) :
+    Γ ⊢[PRAAx] distanceBounded (characterFirst q p y M L)
+      (radiusPoint (succ (count q)*harmonicWeight M (fact L) y q) (fact L))
+      (retainedCount y*(succ (blog X)*succ (count q))) (pw two s) :=
+  distance_congr (character_first_eq q p y M L).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (weighted_against_progression_relative q p y M L s X hq hyX hp)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterHarmonicFubini

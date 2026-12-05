@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedChar
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorHarmonicProgressions
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedComparatorHarmonicRetiming
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.FactorialError
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicUpper
 
 /-! The original retained prime-power rows inherit character
 orthogonality on the shared comparator factorial denominator. -/
@@ -31,8 +32,9 @@ open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalFiniteSum (sum subst_sum)
 open NonprincipalExponentCoefficient (subst_naturalPoint)
 open RetainedCharacterColumn (characterColumn columnData)
-open RetainedCharacterColumnCancellation (columnPrecision)
-open RetainedCharacterProgressionColumn (residueBit progressionValue subst_progressionValue column_against_progression)
+open RetainedCharacterColumnCancellation (columnPrecision relativeColumnPrecision)
+open RetainedCharacterProgressionColumn (residueBit progressionValue subst_progressionValue column_against_progression
+  column_against_progression_relative)
 open RetainedComparatorHarmonicRetiming (sharedHarmonicPoint subst_sharedHarmonicPoint comparator_harmonic_geometry)
 open PrimePowerCutoffTable (baseAt exponentAt powerAt retainedIndices retainedCount cutoffTable cutoff_retained cutoff_table_row
   shift_retainedCount shift_cutoffTable)
@@ -78,6 +80,29 @@ theorem weighted_row_error (q p b z M L s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
       (qmul (sharedHarmonicPoint b M L) (progressionValue q z)) L (pw two s) :=
   distance_congr (.eqRefl _) (.eqRefl _) (Common.mul_one_right L) (.eqRefl _)
     (distance_mul_left_one (unit_positive s) (harmonic_cap b M L hL) (column_against_progression q p z s hq hz hp))
+
+/-- The shared harmonic weight is capped by the dyadic logarithm of any upper
+cutoff for its base. -/
+theorem harmonic_log_cap (b M L X : PTm n) (hb : Γ ⊢[PRAAx] le b X) :
+    Γ ⊢[PRAAx] bounded (sharedHarmonicPoint b M L) (succ (blog X)) one := by
+  let F := fact L
+  let A := harmonicLogNumerator M b F
+  have f := factorial_positive (Γ := Γ) L
+  have u : Γ ⊢[PRAAx] le A (succ (blog X)*F) :=
+    le_trans (harmonic_log_numerator_mono (le_trans hb (le_of_lt (lt_blog_all X))))
+      (Order.monus_le_of_le_add (AnalyticNumberTheory.HarmonicUpper.scaled_dyadic M F (succ (blog X))))
+  exact bounded_radius_mono _ _ _ _ _ f (le_refl one)
+    (le_congr (Common.mul_one_right A).eqSymm (.eqRefl _) u) (radius_bounded A F f)
+
+/-- The row error pays only a logarithmic harmonic bound times the augmented
+character count. -/
+theorem weighted_row_error_relative (q p b z M L s X : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hz : Γ ⊢[PRAAx] le one z) (hb : Γ ⊢[PRAAx] le b X)
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor (relativeColumnPrecision q s)) p) :
+    Γ ⊢[PRAAx] distanceBounded (qmul (sharedHarmonicPoint b M L) (characterColumn q p z))
+      (qmul (sharedHarmonicPoint b M L) (progressionValue q z)) (succ (blog X)*succ (count q)) (pw two s) :=
+  distance_mul_left_one (unit_positive s) (harmonic_log_cap b M L X hb)
+    (column_against_progression_relative q p z s hq hz hp)
 
 /-- The progression reference in the weighted row is the actual
 integer numerator of the comparator on its original factorial scale. -/

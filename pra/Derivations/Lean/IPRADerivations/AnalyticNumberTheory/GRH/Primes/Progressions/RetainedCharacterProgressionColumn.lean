@@ -27,7 +27,8 @@ open GaussianRationalNaturalScale (natScale natScale_congr)
 open NonprincipalExponentCoefficient (subst_naturalPoint)
 open StandardGaussianFiniteFolds (naturalPoint)
 open RetainedCharacterColumn (characterColumn character_column_at_identity character_column_at_nonunit)
-open RetainedCharacterColumnCancellation (columnPrecision nonidentity_column_dyadic)
+open RetainedCharacterColumnCancellation (columnPrecision nonidentity_column_dyadic
+  relativeColumnPrecision nonidentity_column_dyadic_relative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -78,18 +79,18 @@ private theorem nonidentity_modulus (z q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   have reo := (congrAp2 remF (.eqRefl one) e).eqTrans (rem_mod_one one)
   exact .impE hne.wk (rez.eqTrans reo.eqSymm)
 
-/-- All three cases of the original character fold compare to its exact
-progression indicator at one common root clock. -/
-theorem column_against_progression (q p z s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
-    (hz : Γ ⊢[PRAAx] le one z) (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor (columnPrecision q s)) p) :
-    Γ ⊢[PRAAx] distanceBounded (characterColumn q p z) (progressionValue q z) one (pw two s) := by
+private theorem column_against_progression_of_unit_bound (q p z s A : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hz : Γ ⊢[PRAAx] le one z)
+    (hunit : Γ ⊢[PRAAx] (gcd z q ≐ one) ⟶ neg (rem z q ≐ rem one q) ⟶
+      bounded (characterColumn q p z) A (pw two s)) :
+    Γ ⊢[PRAAx] distanceBounded (characterColumn q p z) (progressionValue q z) A (pw two s) := by
   let N := succ (count q)
   let a := rem (monus z one) q
   let E := pw two s
   let pos := Common.pos_of_one_le hq
   have residue := residue_iff_identity z q hz hq
-  have zeroErr (v : PTm n) : Γ ⊢[PRAAx] distanceBounded v v one E :=
-    distance_radius_mono_same (unit_positive s) (zero_le one) (distance_refl_zero v E (unit_positive s))
+  have zeroErr (v : PTm n) : Γ ⊢[PRAAx] distanceBounded v v A E :=
+    distance_radius_mono_same (unit_positive s) (zero_le A) (distance_refl_zero v E (unit_positive s))
   refine .orE (eq_or_ne a zero) ?_ ?_
   · let Δ := (a ≐ zero) :: Γ
     have on : Δ ⊢[PRAAx] a ≐ zero := Prf.hyp0
@@ -106,19 +107,37 @@ theorem column_against_progression (q p z s : PTm n) (hq : Γ ⊢[PRAAx] le one 
     have B : Δ ⊢[PRAAx] progressionValue q z ≐ qzero :=
       natural_congr ((congrMul (.eqRefl N) (eqb_of_ne off)).eqTrans (mul_zero N))
     have hn : Δ ⊢[PRAAx] neg (rem z q ≐ rem one q) := .impI (.impE off.wk (residue.wk.wk.iffMpr Prf.hyp0))
-    have q₂ := nonidentity_modulus z q hq.wk hn
     refine .orE (eq_or_ne (gcd z q) one) ?_ ?_
-    · have h : (gcd z q ≐ one) :: Δ ⊢[PRAAx] bounded (characterColumn q p z) one E :=
-        nonidentity_column_dyadic q p z s q₂.wk Prf.hyp0 hn.wk hp.wk.wk
+    · have h : (gcd z q ≐ one) :: Δ ⊢[PRAAx] bounded (characterColumn q p z) A E :=
+        .impE (.impE hunit.wk.wk Prf.hyp0) hn.wk
       have cc : (gcd z q ≐ one) :: Δ ⊢[PRAAx] canonical (characterColumn q p z) := by
         unfold characterColumn
         exact qadd_canonical _ _
       have d : (gcd z q ≐ one) :: Δ ⊢[PRAAx] qsub (characterColumn q p z) qzero ≐ characterColumn q p z :=
         qsub_zero_right _ cc
-      have asDistance : (gcd z q ≐ one) :: Δ ⊢[PRAAx] distanceBounded (characterColumn q p z) qzero one E :=
+      have asDistance : (gcd z q ≐ one) :: Δ ⊢[PRAAx] distanceBounded (characterColumn q p z) qzero A E :=
         GaussianRationalReciprocal.bound_congr d.eqSymm (.eqRefl _) (.eqRefl _) h
       exact distance_congr (.eqRefl _) B.wk.eqSymm (.eqRefl _) (.eqRefl _) asDistance
     · have A : neg (gcd z q ≐ one) :: Δ ⊢[PRAAx] characterColumn q p z ≐ qzero := character_column_at_nonunit q p z pos.wk.wk Prf.hyp0
       exact distance_congr A.eqSymm B.wk.eqSymm (.eqRefl _) (.eqRefl _) (zeroErr qzero).wk.wk
+
+/-- All three cases of the original character fold compare to its exact
+progression indicator at one common root clock. -/
+theorem column_against_progression (q p z s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hz : Γ ⊢[PRAAx] le one z) (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor (columnPrecision q s)) p) :
+    Γ ⊢[PRAAx] distanceBounded (characterColumn q p z) (progressionValue q z) one (pw two s) :=
+  column_against_progression_of_unit_bound q p z s one hq hz (.impI (.impI
+    (nonidentity_column_dyadic q p z s (nonidentity_modulus z q hq.wk.wk Prf.hyp0)
+      Prf.hyp0.wk Prf.hyp0 hp.wk.wk)))
+
+/-- The pointwise comparison retains the augmented character count in its error radius. -/
+theorem column_against_progression_relative (q p z s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hz : Γ ⊢[PRAAx] le one z)
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor (relativeColumnPrecision q s)) p) :
+    Γ ⊢[PRAAx] distanceBounded (characterColumn q p z) (progressionValue q z)
+      (succ (count q)) (pw two s) :=
+  column_against_progression_of_unit_bound q p z s (succ (count q)) hq hz (.impI (.impI
+    (nonidentity_column_dyadic_relative q p z s (nonidentity_modulus z q hq.wk.wk Prf.hyp0)
+      Prf.hyp0.wk Prf.hyp0 hp.wk.wk)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterProgressionColumn
