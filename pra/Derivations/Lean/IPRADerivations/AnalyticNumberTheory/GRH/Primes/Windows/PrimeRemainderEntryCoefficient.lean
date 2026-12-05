@@ -143,4 +143,171 @@ theorem entry_coefficient_error
   exact bound_congr (product_difference w g (power u k) (power v k)).eqSymm
     (.eqRefl _) (.eqRefl _) (bounded_sum_same _ _ _ _ _ hPD r₁ r₂)
 
+open ComplexLogarithmRemainder (oneCode code scale eval_re_code eval_im_code mul)
+open GaussianRootAlgebra (equal_of_values re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRationalHorner
+  (ofGaussian ofGaussian_represents ofGaussian_canonical qmul_represents qmul_canonical represents_congr canonical_unique)
+open GaussianRationalSyntheticDivision (rescale_to)
+open StandardGaussianFiniteFolds (naturalPoint)
+
+def normalizedWeight (j S : PTm n) : PTm n :=
+  embed (fraction (pw S j) (pw (succ S) j))
+
+/-- The original Dirichlet sample with its reciprocal integer factor removed,
+as required when the harmonic arithmetic coefficient already includes it. -/
+def normalizedSample (K E t : PTm n) : PTm n :=
+  qmul (naturalPoint t) (weight K (succ E) E t)
+
+private theorem normalized_sample_fraction (K E t : PTm n) :
+    Γ ⊢[PRAAx] normalizedSample K E t ≐ embed (fraction (t*rootWeight K (succ E) E t) (unit K)) := by
+  let w := rootWeight K (succ E) E t
+  let D := unit K
+  let a := code (ZT.ofNat t) (ZT.ofNat zero)
+  let b := scale w oneCode
+  let c := scale (t*w) oneCode
+  have hD := unit_positive (Γ := Γ) K
+  have pr := qmul_represents (naturalPoint t) (weight K (succ E) E t) a b one D
+    (le_refl one) hD (ofGaussian_represents _ _ (le_refl one)) (ofGaussian_represents _ _ hD)
+  have ps := represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (one_mul D) pr
+  have eq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (mul a b) c := by
+    apply equal_of_values
+    · simp only [a,b,c,re_mul,re_scale,re_one,im_scale,im_one,eval_re_code,eval_im_code,
+        ZT.toZ_ofNat,Q.mk_mul,map_mul,Q.mk_zero,map_zero]
+      ring
+    · simp only [a,b,c,im_mul,re_scale,re_one,im_scale,im_one,eval_re_code,eval_im_code,
+        ZT.toZ_ofNat,Q.mk_zero,map_zero]
+      ring
+  exact (canonical_unique _ _ c D (qmul_canonical _ _) (ofGaussian_canonical _ _ hD) hD
+    (represents_congr (.eqRefl _) eq (.eqRefl _) ps) (ofGaussian_represents _ _ hD)).eqTrans
+      (GaussianStirlingOddCoefficients.fraction_embed (t*w) D hD).eqSymm
+
+private theorem normalized_enclosure (grid : Grid) (horizonTerm p : PTm 1) (x K P : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizonTerm p) x) (scalarAt horizonTerm x))
+    (hPS : Γ ⊢[PRAAx] le P (scalarAt grid.denominator x))
+    (hPK : Γ ⊢[PRAAx] le (P*scalarAt p x) (unit K)) :
+    let j := crossing (primeHinge grid horizonTerm p) x
+    let S := scalarAt grid.denominator x
+    let E := pw (scalarAt grid.scale x) (num 3)
+    let t := scalarAt p x
+    let D := unit K
+    let V := pw (succ S) j
+    let A := (t*rootWeight K (succ E) E t)*V
+    let B := D*pw S j
+    Γ ⊢[PRAAx] le (P*A) (P*B+D*V) ⋏ le (P*B) (P*A+D*V) := by
+  intro j S E t D V A B
+  have h := PrimeRemainderGeometricHinge.prime_entry_dirichlet_weight grid horizonTerm p x K hS ha hp hj
+  have low : Γ ⊢[PRAAx] le B (A+t*V) :=
+    le_congr (.eqRefl _) (by dsimp only [A]; ipra_ring) h.andE₁
+  have high : Γ ⊢[PRAAx] le (S*A) (S*B+B) :=
+    le_congr (by dsimp only [A]; ipra_ring) (by dsimp only [B,S,D,j,unit]; ipra_ring) h.andE₂
+  have cap : Γ ⊢[PRAAx] le B (D*V) := mul_le_mul_left D (pw_le_pw j (le_succ_self S))
+  refine .andI ?_ ?_
+  · refine .orE (le_total A B) ?_ ?_
+    · exact le_trans (mul_le_mul_left P Prf.hyp0) (le_add_right _ _)
+    · let Δ := le B A :: Γ
+      let δ := monus A B
+      have decomp : Δ ⊢[PRAAx] A ≐ B+δ := eq_add_of_le Prf.hyp0
+      have balance : Δ ⊢[PRAAx] S*A ≐ S*δ+S*B :=
+        (congrMul (.eqRefl _) decomp).eqTrans (by ipra_ring)
+      have cost : Δ ⊢[PRAAx] le (S*δ) B :=
+        le_of_add_le_add_right (c := S*B) (le_congr balance (add_comm _ _) high.wk)
+      have fit : Δ ⊢[PRAAx] le (P*δ) (D*V) :=
+        le_trans (mul_le_mul_right δ hPS.wk) (le_trans cost cap.wk)
+      exact le_congr ((congrMul (.eqRefl _) decomp).eqTrans (mul_add _ _ _)).eqSymm
+        (.eqRefl _) (add_le_add_left (P*B) fit)
+  · have pay : Γ ⊢[PRAAx] le (P*(t*V)) (D*V) :=
+      le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right V hPK)
+    exact le_trans (le_congr (.eqRefl _) (mul_add _ _ _) (mul_le_mul_left P low))
+      (add_le_add_left (P*A) pay)
+
+/-- Compare the geometric entry with the normalized actual root weight.
+The extra integer precision pays the removal of the reciprocal factor. -/
+theorem normalized_weight_error (grid : Grid) (horizonTerm p : PTm 1) (x K P : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizonTerm p) x) (scalarAt horizonTerm x))
+    (hP : Γ ⊢[PRAAx] le one P ⋏ le P (scalarAt grid.denominator x) ⋏ le (P*scalarAt p x) (unit K)) :
+    let j := crossing (primeHinge grid horizonTerm p) x
+    let S := scalarAt grid.denominator x
+    let E := pw (scalarAt grid.scale x) (num 3)
+    let t := scalarAt p x
+    Γ ⊢[PRAAx] distanceBounded (normalizedSample K E t) (normalizedWeight j S) one P := by
+  intro j S E t
+  let u := t*rootWeight K (succ E) E t
+  let v := pw S j
+  let D := unit K
+  let V := pw (succ S) j
+  have hD := unit_positive (Γ := Γ) K
+  have hV : Γ ⊢[PRAAx] le one V := pw_one_le (le_trans hS (le_succ_self S)) j
+  have h := normalized_enclosure grid horizonTerm p x K P hS ha hp hj hP.andE₂.andE₁ hP.andE₂.andE₂
+  have left : Γ ⊢[PRAAx] le (P*(u*V)) (P*(v*D)+D*V) :=
+    le_congr (.eqRefl _) (congrAdd (congrMul (.eqRefl _) (mul_comm D v)) (.eqRefl _)) h.andE₁
+  have right : Γ ⊢[PRAAx] le (P*(v*D)) (P*(u*V)+V*D) :=
+    le_congr (congrMul (.eqRefl _) (mul_comm D v)) (congrAdd (.eqRefl _) (mul_comm D V)) h.andE₂
+  have rr := RationalValueBounds.radius_of_upper _ _ _ _
+    (fraction_upper u v D V P hD hV left) (fraction_upper v u V D P hV hD right)
+  exact distance_congr (normalized_sample_fraction K E t).eqSymm (.eqRefl _)
+    (.eqRefl _) (.eqRefl _) (RationalGaussianNameEmbedding.distance_from_radius _ _ _ _ hP.andE₁ rr)
+
+private theorem normalized_weight_bound (j S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+    Γ ⊢[PRAAx] bounded (normalizedWeight j S) one one := by
+  let U := pw S j
+  let V := pw (succ S) j
+  have hV : Γ ⊢[PRAAx] le one V := pw_one_le (le_trans hS (le_succ_self S)) j
+  have raw := GaussianRationalMetric.bounded_of_same_denominator hV
+    (embed_from_representation _ _ _ (fraction_represents U V hV))
+    (le_congr (GaussianDominantPairAlgebra.radius_numerator_norm U).eqSymm (.eqRefl _) (le_refl (U*U)))
+  exact bounded_radius_mono _ _ _ _ _ hV (le_refl _)
+    (le_congr (Common.mul_one_right U).eqSymm (one_mul V).eqSymm (pw_le_pw j (le_succ_self S))) raw
+
+/-- The normalized entry error retains the sampled log power, with the
+factor 1/n left entirely in the original harmonic multiplier. -/
+theorem normalized_coefficient_error
+    (grid : Grid) (horizonTerm p : PTm 1) (x K P l L T k : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hp : Γ ⊢[PRAAx] le one (scalarAt p x))
+    (hpT : Γ ⊢[PRAAx] le (scalarAt p x) (pw two T))
+    (hj : Γ ⊢[PRAAx] lt (crossing (primeHinge grid horizonTerm p) x) (scalarAt horizonTerm x))
+    (hP : Γ ⊢[PRAAx] le one P ⋏ le P (scalarAt grid.denominator x) ⋏ le (P*scalarAt p x) (unit K))
+    (hL : Γ ⊢[PRAAx] le (horizon (succ (scalarAt grid.denominator x)) (scalarAt grid.denominator x) (mesh l)) L)
+    (hStep : Γ ⊢[PRAAx] le (pw (scalarAt grid.scale x) (num 3)) (scalarAt grid.denominator x))
+    (hObs : Γ ⊢[PRAAx] le
+      (two+two*(pw (scalarAt grid.scale x) (num 3)*crossing (primeHinge grid horizonTerm p) x)) (unit l)) :
+    let j := crossing (primeHinge grid horizonTerm p) x
+    let s := scalarAt grid.denominator x
+    let a := scalarAt grid.scale x
+    let E := pw a (num 3)
+    let C := harmonicSlope a s (mesh l) L
+    let t := scalarAt p x
+    let u := ComplexPhase.logSample (clock l) t
+    let v := embed (fraction (j*C) (fact L))
+    let A := E*unit l+(two+two*(E*j))*s
+    let D := s*unit l
+    Γ ⊢[PRAAx] distanceBounded
+      (qmul (normalizedSample K E t) (power u k)) (qmul (normalizedWeight j s) (power v k))
+      (pw T k*D+budget (T+two) A k*P) (P*D) := by
+  intro j s a E C t u v A D
+  let w := normalizedSample K E t
+  let g := normalizedWeight j s
+  let M := budget (T+two) A k
+  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hS (unit_positive l)
+  have hPD : Γ ⊢[PRAAx] le one (P*D) := positive_product _ _ hP.andE₁ hD
+  have wError : Γ ⊢[PRAAx] distanceBounded w g one P :=
+    normalized_weight_error grid horizonTerm p x K P hS ha hp hj hP
+  have lError : Γ ⊢[PRAAx] distanceBounded (power u k) (power v k) M D :=
+    prime_entry_log_power_error grid horizonTerm p x l L T k hS hp hpT hj hL hStep hObs
+  have uBound : Γ ⊢[PRAAx] bounded (power u k) (pw T k) one :=
+    bounded_power_integer u T k (NonprincipalHarmonicLogDyadicBound.log_sample_bounded (clock l) t T hp hpT)
+  have gBound := normalized_weight_bound j s hS
+  have wScaled := GaussianRationalDistanceOrder.distance_radius_scale hP.andE₁ hD wError
+  have lScaled := GaussianRationalDistanceOrder.distance_radius_scale hD hP.andE₁ lError
+  have lFixed := distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm D P) lScaled
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (GaussianNameArithmetic.product_distance _ _ _ _ _ _ _ _ _ hPD wScaled lFixed uBound gBound)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderEntryCoefficient
