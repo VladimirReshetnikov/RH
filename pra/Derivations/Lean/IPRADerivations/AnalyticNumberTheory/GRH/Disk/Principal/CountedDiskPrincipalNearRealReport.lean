@@ -68,7 +68,8 @@ def geometricNode (q J L S H j u : PTm n) : Fm PTm n :=
 
 def geometricReport (q N y : PTm n) := reportTest geometricNode q N y
 
-private def retainedTest (q J L S H j u : PTm n) : Fm PTm n :=
+/-- Earlier node test after the canonical signed-strip budget has been paid. -/
+def retainedTest (q J L S H j u : PTm n) : Fm PTm n :=
   outside q J L (chartPoint (vertexCenter J S H j) u) ⟶ remainingNodeOutsidePhysicalStrip q J L S H j u
 
 private theorem floor_or_outside (q J L S H i j u : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
@@ -93,10 +94,20 @@ private theorem floor_or_outside (q J L S H i j u : PTm n) (hq : Γ ⊢[PRAAx] l
     hH.wk.wk.wk.wk hl.wk.wk.wk.wk hr.wk.wk.wk.wk hj.wk.wk.wk.wk hu.wk.wk.wk.wk near.wk.wk.wk.wk
     hyp2.wk hyp2 Prf.hyp1 Prf.hyp0)
 
-private theorem payment : paysNodeFloor (@retainedTest n) := by
+/-- The retained near-real test pays the actual eligible-node floor. -/
+theorem payment : paysNodeFloor (@retainedTest n) := by
   intro Δ q J L S H i j u hq hL hS hH hl hr hj hu M B near test
   refine (floor_or_outside q J L S H i j u hq hL hS hH hl hr hj hu near).orE Prf.hyp0 ?_
   exact physical_strip_payment q J L S H i j u hq.wk hL.wk hS.wk hH.wk hl.wk hr.wk hj.wk hu.wk near.wk (test.wk.impE Prf.hyp0)
+
+/-- At canonical cutoff and height, the strict-left test entails the
+older retained test with the same near-real exclusion. -/
+theorem retained_of_remaining (q N y S H j u : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hN : Γ ⊢[PRAAx] le (num 100) N) (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
+    (test : Γ ⊢[PRAAx] remainingNode q (reportJT q y) (reportLT N) S H j u) :
+    Γ ⊢[PRAAx] retainedTest q (reportJT q y) (reportLT N) S H j u := by
+  refine .impI ?_
+  exact CountedDiskPrincipalLeftStripReport.payable q y N S H j u hq.wk hN.wk hH.wk (test.wk.impE Prf.hyp0)
 
 /-- The reduced scan at any original cutoff gives the literal principal
 bit, with all signed mesh and Euler comparisons supplied in iPRA. -/
@@ -114,8 +125,7 @@ theorem certificate (q N y : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[P
   have eH : Syn.shift (liftGrid (reportJT q y)+num 8) = reportJT (liftParameter q) (liftParameter y)+num 8 := by
     simp only [liftParameter,liftGrid,Syn.shift,subst_reportJT,PTm.subst_add,PTm.subst_num]
   rw [eJ,eL,eH] at h ⊢
-  refine .impI ?_
-  exact CountedDiskPrincipalLeftStripReport.payable _ _ _ S _ j u pos.wk large.wk (le_refl _) (h.wk.impE Prf.hyp0)
+  exact retained_of_remaining _ _ _ S _ j u pos large (le_refl _) h
 
 /-- Both original cutoff bits follow from the narrowed principal scans. -/
 theorem two_cutoff_certificates (q N : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N)
