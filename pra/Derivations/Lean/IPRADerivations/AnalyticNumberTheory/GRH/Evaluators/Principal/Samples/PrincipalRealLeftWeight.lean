@@ -13,7 +13,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem next_bound (K a b N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+/-- The successor of a rounded weight is always an upper root at a positive index. -/
+theorem next_bound (K a b N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     let w := rootWeight K a b N
     Γ ⊢[PRAAx] le (pw two (K*b)) (pw (succ w) b*pw N a) := by
   intro w

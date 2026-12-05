@@ -46,6 +46,65 @@ private theorem real_factor (J a b tp tn den : PTm n) (hb : Γ ⊢[PRAAx] le one
   exact (qadd_sub_cancel qone F (qadd_canonical _ _)).eqSymm.eqTrans
     (qsub_congr ((qadd_commutative qone F).eqTrans read) oneAt)
 
+/-- Convert a signed natural-numerator margin at the common real dyadic
+denominator into the actual Gaussian lower bound for any positive modulus. -/
+theorem of_numerator (J H q K p a b tp tn den C R : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one den)
+    (hR : Γ ⊢[PRAAx] le one R) (real : Γ ⊢[PRAAx] tp ≐ tn) (left : Γ ⊢[PRAAx] le a b)
+    (area : Γ ⊢[PRAAx] le (R*(monus b a*mass q K a b H)+b*unit K) (R*C))
+    (edge : Γ ⊢[PRAAx] boundaryValue q H (weightedPhase K p a b tp tn den H) ≐ radiusPoint C (b*unit K)) :
+    Γ ⊢[PRAAx] lower (rawCorrected H q K p a b tp tn den (anchor J) (centeredQuery J a b tp tn den)) one R := by
+  let D := unit K
+  let c := monus b a
+  let M := mass q K a b H
+  let T := monus (C) (c*M)
+  let z := centeredQuery J a b tp tn den
+  let P := radiusPoint (monus (anchor J) one) one
+  let W := rawHead H q K p a b tp tn den
+  let A := radiusNumerator a
+  let B := radiusNumerator b
+  let F := qsub (radiusPoint a b) (radiusPoint b b)
+  let X := GaussianRootAlgebra.sub A B
+  let G := radiusNumerator M
+  let Z := ComplexLogarithmRemainder.mul X G
+  let Y := radiusNumerator (C)
+  let U := ComplexLogarithmRemainder.add Z Y
+  let r := radiusPoint (C) (b*D)
+  have hp := unit_positive (Γ := Γ) K
+  have hbd := positive_product b D hb hp
+  have cut := mul_le_cancel_at (Common.pos_of_one_le hR)
+    (le_trans (le_add_right _ _) area)
+  have eqT : Γ ⊢[PRAAx] C ≐ c*M+T := eq_add_of_le cut
+  have margin : Γ ⊢[PRAAx] le (b*D) (R*T) := by
+    have en := natEq eqT
+    ipra_le sl area using linear_combination -(𝔞 R)*en
+  have head := PrincipalRealAxisHead.raw_head q K p a b tp tn den H hq hd real
+  have factor := real_factor J a b tp tn den hb hd real
+  have distrib : Γ ⊢[PRAAx] qmul (qadd P z) W ≐ qadd (qmul P W) (qmul z W) :=
+    (qmul_commutative _ _).eqTrans ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
+      (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
+  have prod := distrib.eqSymm.eqTrans (qmul_congr factor head)
+  have read := qadd_congr prod edge
+  have fr := qsub_represents _ _ A B b hb (radius_represents a b hb) (radius_represents b b hb)
+  have zr := qmul_represents F (radiusPoint M D) X G b D hb hp fr (radius_represents M D hp)
+  have ur := qadd_represents _ r Z Y (b*D) hbd zr (radius_represents (C) (b*D) hbd)
+  have norm : Γ ⊢[PRAAx] normSq U ≐ T*T := by
+    have en := natEq eqT
+    have eb := natEq (eq_add_of_le left)
+    apply deriveNat
+    rw [normSq_eval (Γ := Γ) U,re_add,im_add,re_mul,im_mul,re_sub,im_sub]
+    simp only [A,B,G,Y,radiusNumerator,eval_re_code,eval_im_code,ZT.toZ_ofNat]
+    ipra_simps
+    have val : (𝔞 a-𝔞 b)*𝔞 M+𝔞 C = 𝔞 T := by
+      dsimp only [c] at en
+      linear_combination en - 𝔞 M*eb
+    linear_combination ((𝔞 a-𝔞 b)*𝔞 M+𝔞 C+𝔞 T)*val
+  have sq := Common.mul_le_mul margin margin
+  exact lower_congr read.eqSymm (.eqRefl _) (.eqRefl _) (lower_from_representation _ U (b*D) one R hbd
+    hR ur (le_congr (by ipra_ring)
+      ((by ipra_ring : Γ ⊢[PRAAx] (R*T)*(R*T) ≐ (R*R)*(T*T)).eqTrans
+        (congrMul (.eqRefl _) norm.eqSymm)) sq))
+
 /-- At any finite positive cutoff with rounding budget 32 H² ≤ 2ᴷ,
 the original corrected Gaussian observation has magnitude at least
 1/32 throughout the real interval [1/16,1]. -/
@@ -59,37 +118,12 @@ theorem raw_lower (J H K p a b tp tn den : PTm n)
   let c := monus b a
   let M := mass one K a b H
   let V := rootWeight K a b H
-  let T := monus (b*H*V) (c*M)
-  let z := centeredQuery J a b tp tn den
-  let P := radiusPoint (monus (anchor J) one) one
-  let W := rawHead H one K p a b tp tn den
-  let A := radiusNumerator a
-  let B := radiusNumerator b
-  let F := qsub (radiusPoint a b) (radiusPoint b b)
-  let X := GaussianRootAlgebra.sub A B
-  let G := radiusNumerator M
-  let Z := ComplexLogarithmRemainder.mul X G
-  let Y := radiusNumerator (b*H*V)
-  let U := ComplexLogarithmRemainder.add Z Y
   let r := radiusPoint (b*H*V) (b*D)
   have hp := unit_positive (Γ := Γ) K
-  have hbd := positive_product b D hb hp
   have pref := PrincipalRealLeftPrefix.boundary_mass K a b H ha left hH
   have area : Γ ⊢[PRAAx] le (num 32*(c*M)+b*D) (num 32*(b*H*V)) := by
     dsimp only [c,M,D,V]
     ipra_le 32*sl pref + 2*𝔞 (unit K)*sl right + 𝔞 b*sl clock
-  have cut := mul_le_cancel_at (Common.pos_of_one_le (Common.one_le_succ (Γ := Γ) (num 31)))
-    (le_trans (le_add_right _ _) area)
-  have eqT : Γ ⊢[PRAAx] b*H*V ≐ c*M+T := eq_add_of_le cut
-  have margin : Γ ⊢[PRAAx] le (b*D) (num 32*T) := by
-    have en := natEq eqT
-    ipra_le sl area using linear_combination -32*en
-  have head := PrincipalRealAxisHead.raw_head one K p a b tp tn den H (le_refl one) hd real
-  have factor := real_factor J a b tp tn den hb hd real
-  have distrib : Γ ⊢[PRAAx] qmul (qadd P z) W ≐ qadd (qmul P W) (qmul z W) :=
-    (qmul_commutative _ _).eqTrans ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-      (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
-  have prod := distrib.eqSymm.eqTrans (qmul_congr factor head)
   have wei := PrincipalRealAxisHead.real_weight K p a b tp tn den H hd real
   have inner := (qmul_congr (.eqRefl (radiusPoint H one)) wei).eqTrans
     ((radius_multiply H one V D (le_refl one) hp).eqTrans (radius_congr (.eqRefl _) (one_mul D)))
@@ -98,26 +132,7 @@ theorem raw_lower (J H K p a b tp tn den : PTm n)
     (qmul_congr dens inner).eqTrans ((radius_multiply one one (H*V) D (le_refl one) hp).eqTrans
       ((radius_congr (one_mul _) (one_mul _)).eqTrans ((radius_rescale (H*V) D b hp hb).eqSymm.eqTrans
         (radius_congr (by ipra_ring) (mul_comm D b)))))
-  have read := qadd_congr prod edge
-  have fr := qsub_represents _ _ A B b hb (radius_represents a b hb) (radius_represents b b hb)
-  have zr := qmul_represents F (radiusPoint M D) X G b D hb hp fr (radius_represents M D hp)
-  have ur := qadd_represents _ r Z Y (b*D) hbd zr (radius_represents (b*H*V) (b*D) hbd)
-  have norm : Γ ⊢[PRAAx] normSq U ≐ T*T := by
-    have en := natEq eqT
-    have eb := natEq (eq_add_of_le left)
-    apply deriveNat
-    rw [normSq_eval (Γ := Γ) U,re_add,im_add,re_mul,im_mul,re_sub,im_sub]
-    simp only [A,B,G,Y,radiusNumerator,eval_re_code,eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    have val : (𝔞 a-𝔞 b)*𝔞 M+𝔞 b*𝔞 H*𝔞 V = 𝔞 T := by
-      dsimp only [c] at en
-      linear_combination en - 𝔞 M*eb
-    linear_combination ((𝔞 a-𝔞 b)*𝔞 M+𝔞 b*𝔞 H*𝔞 V+𝔞 T)*val
-  have sq := Common.mul_le_mul margin margin
-  exact lower_congr read.eqSymm (.eqRefl _) (.eqRefl _) (lower_from_representation _ U (b*D) one (num 32) hbd
-    (Common.one_le_succ _) ur (le_congr (by ipra_ring)
-      ((by ipra_ring : Γ ⊢[PRAAx] (num 32*T)*(num 32*T) ≐ (num 32*num 32)*(T*T)).eqTrans
-        (congrMul (.eqRefl _) norm.eqSymm)) sq))
+  exact of_numerator J H one K p a b tp tn den _ (num 32) (le_refl one) hb hd (Common.one_le_succ _) real left area edge
 
 /-- Strict left-of-one abscissas admit b≥2. The original raw clock
 already has room for every rounding correction over the full cutoff. -/
