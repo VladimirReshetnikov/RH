@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedOriginalRightJoin
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportLeftFrontier
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRightStripScan
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedLocalAxisReport
 
 /-! At the two original counted cutoffs the all-character collar and the
 strict-right Möbius estimate cover every column at or to the right of one. -/
@@ -88,9 +89,9 @@ theorem report_accepted (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   rw [hJ,hD,hS,hH]
   exact minimum Q Y X S' i j pos scalePos vertical near
 
-/-- The remaining original retained test ends at the first column
-certified by the all-character collar. -/
-def remainingReport (N y q : PTm n) : Fm PTm n :=
+private def remainingWhere (N y q : PTm n)
+    (point : PTm (n+2) → PTm (n+2) → PTm (n+2) → PTm (n+2) →
+      PTm (n+2) → PTm (n+2) → PTm (n+2) → Fm PTm (n+2)) : Fm PTm n :=
   let J := reportJT q y
   let L := reportLT N
   let H := J+num 8
@@ -100,7 +101,16 @@ def remainingReport (N y q : PTm n) : Fm PTm n :=
   .all (.all (lt (var 1) (up (succ (num 4*S))) ⟶
     lt (var 0) (up (succ (two*H*S))) ⟶ le (up (firstT q L H D)) (var 1) ⟶
     lt (var 1) (firstCovered (up q) (up J) (up S)) ⟶
-      minimumAt (up q) (up J) (up D) (up S) (up H) (var 1) (var 0)))
+      point (up q) (up J) (up D) (up S) (up H) (var 1) (var 0)))
+
+/-- The remaining original retained test ends at the first column
+certified by the all-character collar. -/
+def remainingReport (N y q : PTm n) := remainingWhere N y q minimumAt
+
+/-- The original frontier-restricted test also omits the modulus-only
+axis disk that was certified independently in the height-zero chart. -/
+def remainingOutsideAxis (N y q : PTm n) := remainingWhere N y q fun Q J D S H i j =>
+  RetainedLocalAxisReport.outside Q J S i j ⟶ minimumAt Q J D S H i j
 
 /-- Fill the retained portion between the exact integer cutoff and one,
 using the original Taylor and logarithm stages at every ordinate. -/
@@ -162,5 +172,69 @@ theorem report_accepted_of_remaining (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one 
     (h : Γ ⊢[PRAAx] remainingReport N y q) :
     Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
   report_accepted N y q hq (strict_left_of_remaining N y q hq h)
+
+/-- The exact integer columns before the frontier need only be tested
+at points lying strictly outside the local-chart axis disk. -/
+theorem remaining_of_outside_axis (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideAxis N y q) : Γ ⊢[PRAAx] remainingReport N y q := by
+  let J := reportJT q y
+  let L := reportLT N
+  let H := J+num 8
+  let D := resolutionT q L H
+  let S := denominatorT q L H D
+  let up := @liftGrid n
+  let Q := up q
+  let J' := reportJT Q (up y)
+  let H' := J'+num 8
+  let D' := resolutionT Q (reportLT (up N)) H'
+  let i : PTm (n+2) := var 1
+  let j : PTm (n+2) := var 0
+  let F := firstCovered Q (up J) (up S)
+  let Δ := lt i F :: activeVertexContext q L H D Γ
+  have hJ : up J = J' := by simp only [up,J,J',Q,Syn.shift,subst_reportJT]
+  have hL : up L = reportLT (up N) := by simp only [up,L,Syn.shift,subst_reportLT]
+  have hH : up H = H' := by
+    simpa only [up,H,H',Syn.shift,PTm.subst_add,PTm.subst_num] using congrArg (fun z => z+num 8) hJ
+  have hD : up D = D' := by
+    calc
+      up D = resolutionT Q (up L) (up H) := by
+        simp only [up,D,Q,Syn.shift,PrincipalTaylorPrescribedAcceptance.subst_resolutionT]
+      _ = D' := by simp only [D',hL,hH]
+  have hS : Γ ⊢[PRAAx] le one S := denominator_positive _ _ _ _ hq
+    (QuarticTaylorBudgets.strictBinaryLength_positive (two*N)) (unit_positive _)
+  have pos : Δ ⊢[PRAAx] le one Q := (Order.shift_one_le (Order.shift_one_le hq)).wk.wk.wk.wk
+  have scalePos : Δ ⊢[PRAAx] le one (up S) := (Order.shift_one_le (Order.shift_one_le hS)).wk.wk.wk.wk
+  refine .allI (.allI (.impI (.impI (.impI (.impI ?_)))))
+  have col : Δ ⊢[PRAAx] lt i (up (succ (num 4*S))) := hyp2.wk
+  have row : Δ ⊢[PRAAx] lt j (up (succ (two*H*S))) := Prf.hyp1.wk
+  have first : Δ ⊢[PRAAx] le (up (firstT q L H D)) i := Prf.hyp0.wk
+  have before : Δ ⊢[PRAAx] lt i F := Prf.hyp0
+  have tested := (((h.allOpen.allOpen.wk.wk.wk.wk.impE col).impE row).impE first).impE before
+  have hl : Δ ⊢[PRAAx] le (up S) (num 32*i) := by
+    have first' : Δ ⊢[PRAAx] le (firstT Q (up L) (up H) (up D)) i := by
+      simpa only [Q,up,Syn.shift,PrincipalRightGridFormula.subst_firstT] using first
+    simpa only [S,Q,up,Syn.shift,subst_denominatorT] using
+      RetainedAxisReportCollar.active_left_guard Q (up L) (up H) (up D) i first'
+  have hr : Δ ⊢[PRAAx] le i (num 4*up S) := by
+    apply Order.le_of_lt_succ
+    simpa only [up,Syn.shift,PTm.subst_mul,PTm.subst_num,PTm.subst_succ] using col
+  have row' : Δ ⊢[PRAAx] le j (two*up H*up S) := by
+    apply Order.le_of_lt_succ
+    simpa only [up,Syn.shift,PTm.subst_mul,PTm.subst_zero,PTm.subst_succ] using row
+  have vertical : Δ ⊢[PRAAx] le j (two*(up S*H')) := by
+    rw [← hH]
+    exact le_congr (.eqRefl _) (by ipra_ring) row'
+  have other : Δ ⊢[PRAAx] RetainedLocalAxisReport.outside Q J' (up S) i j ⟶
+      minimumAt Q J' D' (up S) H' i j := by
+    rw [← hJ,← hD,← hH]
+    exact tested
+  change Δ ⊢[PRAAx] minimumAt Q (up J) (up D) (up S) (up H) i j
+  rw [hJ,hD,hH]
+  exact RetainedLocalAxisReport.minimum_of_outside Q (up y) (up N) (up S) i j pos scalePos hl hr vertical other
+
+theorem report_accepted_of_outside_axis (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideAxis N y q) :
+    Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
+  report_accepted_of_remaining N y q hq (remaining_of_outside_axis N y q hq h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedStrictLeftReport
