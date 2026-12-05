@@ -1074,4 +1074,48 @@ theorem sampled_fold_full_prefix (data : Observation) (w : PTm 2) (x : PTm n)
   sampled_fold_exact_prefix data w (scalarAt (lastCutoff data.grid data.length) x) x hS hN
     (active_cutoff_le_full data.grid data.length x hS hN)
 
+
+/-- At order zero both original geometric observation rows retain their
+actual first-entry mask and have no logarithm-power factor. -/
+theorem signed_zeroth_entry_at (negative : Bool) (data : Observation) (i x : PTm n)
+    (hOrder : Γ ⊢[PRAAx] scalarAt data.order x ≐ zero) :
+    let y := pairT i x
+    let h := packedPrimeHinge data.grid data.length
+    let j := crossing h y
+    let H := scalarAt h.horizon y
+    let S := scalarAt data.grid.denominator (sndT y)
+    let E := pw (scalarAt data.grid.scale (sndT y)) (num 3)
+    let W := if negative then negativeWeight j S E (fstT y) else normalizedWeight j S
+    Γ ⊢[PRAAx] inst2 (if negative then negativeBody data else geometricBody data) i x ≐
+      sel (sg (monus (fstT y) zero)) (sel (sg (monus H j)) W qzero) qzero := by
+  intro y h j H s e W
+  have atPow : Γ ⊢[PRAAx] power (entryLog data y) (parameter data.order y) ≐ qone := by
+    have read : Γ ⊢[PRAAx] parameter data.order y ≐ scalarAt data.order x :=
+      Prf.eqCongr data.order (fun _ => snd_pair i x)
+    have z := read.eqTrans hOrder
+    have powerRead : Γ ⊢[PRAAx] power (entryLog data y) (parameter data.order y) ≐ power (entryLog data y) zero := by
+      ipra_congr (power (var 0) (var 1) : PTm 2) with [.eqRefl _,z] using [GaussianRationalReciprocal.subst_power]
+    exact powerRead.eqTrans (GaussianRationalReciprocal.power_zero _)
+  have masked (P Q : PTm n) (e : Γ ⊢[PRAAx] P ≐ Q) :
+      Γ ⊢[PRAAx] mask (fstT y) j H P ≐ mask (fstT y) j H Q := by
+    ipra_congr (mask (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl _,.eqRefl _,.eqRefl _,e]
+      using [subst_mask]
+  cases negative
+  · let U := normalizedWeight j s
+    have shape : geometric data y = qmul U (power (entryLog data y) (parameter data.order y)) := by
+      simp only [geometric,U,j,s,h,packet,S,packed_denominator_at]
+    have hw : Γ ⊢[PRAAx] GaussianRationalHorner.canonical U := RationalGaussianEmbedding.embed_canonical _
+    have update : Γ ⊢[PRAAx] qmul U (power (entryLog data y) (parameter data.order y)) ≐ U :=
+      (qmul_congr (.eqRefl U) atPow).eqTrans (qmul_one_right U hw)
+    rw [show (if false then negativeBody data else geometricBody data) = geometricBody data from rfl, geometric_at, shape]
+    exact masked _ _ update
+  · let U := negativeWeight j s e (fstT y)
+    have shape : negativeGeometric data y = qmul U (power (entryLog data y) (parameter data.order y)) := by
+      simp only [negativeGeometric,U,j,s,e,h,packet,S,E,a,packed_denominator_at,packed_scale_at]
+    have hw : Γ ⊢[PRAAx] GaussianRationalHorner.canonical U := RationalGaussianEmbedding.embed_canonical _
+    have update : Γ ⊢[PRAAx] qmul U (power (entryLog data y) (parameter data.order y)) ≐ U :=
+      (qmul_congr (.eqRefl U) atPow).eqTrans (qmul_one_right U hw)
+    rw [show (if true then negativeBody data else geometricBody data) = negativeBody data from rfl, negative_at, shape]
+    exact masked _ _ update
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderObservedEntryFold
