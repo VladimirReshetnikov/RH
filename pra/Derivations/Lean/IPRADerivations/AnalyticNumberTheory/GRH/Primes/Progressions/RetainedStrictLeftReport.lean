@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedOrig
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportLeftFrontier
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRightStripScan
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedLocalAxisReport
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedLowOrdinateReport
 
 /-! At the two original counted cutoffs the all-character collar and the
 strict-right Möbius estimate cover every column at or to the right of one. -/
@@ -89,9 +90,9 @@ theorem report_accepted (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   rw [hJ,hD,hS,hH]
   exact minimum Q Y X S' i j pos scalePos vertical near
 
-private def remainingWhere (N y q : PTm n)
-    (point : PTm (n+2) → PTm (n+2) → PTm (n+2) → PTm (n+2) →
-      PTm (n+2) → PTm (n+2) → PTm (n+2) → Fm PTm (n+2)) : Fm PTm n :=
+private abbrev PointTest (k : ℕ) := PTm k → PTm k → PTm k → PTm k → PTm k → PTm k → PTm k → Fm PTm k
+
+private def remainingWhere (N y q : PTm n) (point : PointTest (n+2)) : Fm PTm n :=
   let J := reportJT q y
   let L := reportLT N
   let H := J+num 8
@@ -111,6 +112,11 @@ def remainingReport (N y q : PTm n) := remainingWhere N y q minimumAt
 axis disk that was certified independently in the height-zero chart. -/
 def remainingOutsideAxis (N y q : PTm n) := remainingWhere N y q fun Q J D S H i j =>
   RetainedLocalAxisReport.outside Q J S i j ⟶ minimumAt Q J D S H i j
+
+/-- Each vertex before the frontier must also lie outside both of the
+regions certified independently on the fixed ordinate charts. -/
+def remainingOutsideLowBand (N y q : PTm n) := remainingWhere N y q fun Q J D S H i j =>
+  (RetainedLocalAxisReport.outside Q J S i j ⋏ RetainedLowOrdinateReport.outside Q J S i j) ⟶ minimumAt Q J D S H i j
 
 /-- Fill the retained portion between the exact integer cutoff and one,
 using the original Taylor and logarithm stages at every ordinate. -/
@@ -173,10 +179,17 @@ theorem report_accepted_of_remaining (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one 
     Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
   report_accepted N y q hq (strict_left_of_remaining N y q hq h)
 
-/-- The exact integer columns before the frontier need only be tested
-at points lying strictly outside the local-chart axis disk. -/
-theorem remaining_of_outside_axis (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
-    (h : Γ ⊢[PRAAx] remainingOutsideAxis N y q) : Γ ⊢[PRAAx] remainingReport N y q := by
+private theorem refine_points (N y q : PTm n) (source target : PointTest (n+2)) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingWhere N y q source)
+    (step : ∀ {Θ : List (Fm PTm (n+2))} (S i j : PTm (n+2)),
+      let Q := liftGrid q
+      let J := reportJT Q (liftGrid y)
+      let H := J+num 8
+      let D := resolutionT Q (reportLT (liftGrid N)) H
+      (Θ ⊢[PRAAx] le one Q) → (Θ ⊢[PRAAx] le one S) → (Θ ⊢[PRAAx] le S (num 32*i)) →
+      (Θ ⊢[PRAAx] le i (num 4*S)) → (Θ ⊢[PRAAx] le j (two*(S*H))) →
+      (Θ ⊢[PRAAx] source Q J D S H i j) → (Θ ⊢[PRAAx] target Q J D S H i j)) :
+    Γ ⊢[PRAAx] remainingWhere N y q target := by
   let J := reportJT q y
   let L := reportLT N
   let H := J+num 8
@@ -224,17 +237,39 @@ theorem remaining_of_outside_axis (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   have vertical : Δ ⊢[PRAAx] le j (two*(up S*H')) := by
     rw [← hH]
     exact le_congr (.eqRefl _) (by ipra_ring) row'
-  have other : Δ ⊢[PRAAx] RetainedLocalAxisReport.outside Q J' (up S) i j ⟶
-      minimumAt Q J' D' (up S) H' i j := by
+  have evidence : Δ ⊢[PRAAx] source Q J' D' (up S) H' i j := by
     rw [← hJ,← hD,← hH]
     exact tested
-  change Δ ⊢[PRAAx] minimumAt Q (up J) (up D) (up S) (up H) i j
+  change Δ ⊢[PRAAx] target Q (up J) (up D) (up S) (up H) i j
   rw [hJ,hD,hH]
-  exact RetainedLocalAxisReport.minimum_of_outside Q (up y) (up N) (up S) i j pos scalePos hl hr vertical other
+  exact step (up S) i j pos scalePos hl hr vertical evidence
+
+/-- The exact integer columns before the frontier need only be tested
+at points lying strictly outside the local-chart axis disk. -/
+theorem remaining_of_outside_axis (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideAxis N y q) : Γ ⊢[PRAAx] remainingReport N y q := by
+  apply refine_points N y q _ _ hq h
+  intro Θ S i j Q J H D pos hS hl hr hj other
+  exact RetainedLocalAxisReport.minimum_of_outside Q (liftGrid y) (liftGrid N) S i j pos hS hl hr hj other
 
 theorem report_accepted_of_outside_axis (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] remainingOutsideAxis N y q) :
     Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
   report_accepted_of_remaining N y q hq (remaining_of_outside_axis N y q hq h)
+
+/-- The full low-ordinate band may be omitted from the already
+frontier- and axis-restricted retained test at the original cutoff. -/
+theorem outside_axis_of_low_band (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideLowBand N y q) : Γ ⊢[PRAAx] remainingOutsideAxis N y q := by
+  apply refine_points N y q _ _ hq h
+  intro Θ S i j Q J H D pos hS _ _ hj tested
+  refine .impI ?_
+  exact RetainedLowOrdinateReport.minimum_of_outside Q (liftGrid y) (liftGrid N) S i j pos.wk hS.wk hj.wk
+    (.impI (tested.wk.wk.impE (.andI Prf.hyp1 Prf.hyp0)))
+
+theorem report_accepted_of_outside_low_band (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (h : Γ ⊢[PRAAx] remainingOutsideLowBand N y q) :
+    Γ ⊢[PRAAx] RetainedCharacterPerronAggregate.reportOrdinalsAccepted N y q :=
+  report_accepted_of_outside_axis N y q hq (outside_axis_of_low_band N y q hq h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedStrictLeftReport
