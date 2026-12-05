@@ -1,0 +1,97 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorHarmonicSmallDivisors
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronReportEndpoint
+
+/-! Uniform literal report certification implies the closed object GRH judgment. -/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint
+
+open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.DivisorSplit (pos_of_dvd)
+open ComparatorDyadicWeights (comparatorWeightPrecision)
+open ComparatorHarmonicSmallDivisors (grh_of_small_divisor_harmonic_gaps)
+open CountedDiskPrincipalGridCertificate (leftCertificateBit)
+open PrimePowerCutoffTable (retainedCount subst_retainedCount)
+open RetainedCharacterPerronAggregate (reportOrdinalsAccepted)
+open RetainedCharacterPerronAnalyticPayment (shifted_comparator_allowance)
+open RetainedCharacterPerronReportEndpoint (harmonic_gap_of_accepted_retained_reports)
+
+variable {Γ : List (Fm PTm 3)}
+
+private abbrev reportCutoff : PTm 3 := Syn.shift (cutoffTm (var 0 : PTm 2))
+private abbrev reportModulus : PTm 3 := Syn.shift (degreeTm (var 1 : PTm 2))
+private abbrev reportPrecision : PTm 3 := Syn.shift comparatorWeightPrecision
+
+/-- The receiver's existing precision pays at least one unit for every
+retained row at either cutoff. -/
+private theorem shifted_report_precision :
+    let N := reportCutoff
+    let D := reportPrecision
+    Γ ⊢[PRAAx] le one D ⋏ (le (retainedCount N) D ⋏ le (retainedCount (two*N)) D) := by
+  intro N D
+  let K₁ := retainedCount N
+  let K₂ := retainedCount (two*N)
+  let m := reportModulus
+  let S := K₁+K₂
+  have eq : D = succ (two*m*S) := by
+    simp only [D,comparatorWeightPrecision,S,m,K₁,K₂,N,
+      Syn.shift,PTm.subst_succ,PTm.subst_mul,PTm.subst_add,PTm.subst_num,subst_retainedCount]
+    rfl
+  have hm : Γ ⊢[PRAAx] le one m :=
+    (Order.shift_one_le (degree_one_le (Γ := []) (var 1))).weaken (by simp)
+  have hmul : Γ ⊢[PRAAx] le one (two*m) := Common.one_le_two_mul m hm
+  have hs : Γ ⊢[PRAAx] le S (two*m*S) :=
+    le_congr (one_mul S) (.eqRefl _) (mul_le_mul_right S hmul)
+  rw [eq]
+  exact .andI (Common.one_le_succ _) (.andI
+    (le_trans (le_add_right K₁ K₂) (le_trans hs (le_succ_self _)))
+    (le_trans (le_add_left K₂ K₁) (le_trans hs (le_succ_self _))))
+
+/-- A small divisor in the receiver's context is a valid modulus for the
+two literal reports. -/
+private theorem shifted_report_modulus
+    (hd : Γ ⊢[PRAAx] dvd (var 0) reportModulus)
+    (hr : Γ ⊢[PRAAx] le (var 0) (isqrt reportCutoff)) :
+    Γ ⊢[PRAAx] le (num 100) reportCutoff ⋏ (le one (var 0) ⋏ le (var 0) reportCutoff) := by
+  have hm : Γ ⊢[PRAAx] le one reportModulus :=
+    (Order.shift_one_le (degree_one_le (Γ := []) (var 1))).weaken (by simp)
+  have lower : Γ ⊢[PRAAx] le (num 100) reportCutoff := by
+    simpa only [reportCutoff,cutoffTm,Syn.shift,PTm.subst_add,PTm.subst_num,Syn.subst_var]
+      using (le_add_left (Γ := Γ) (num 100) (var (Fin.succ (0 : Fin 2))))
+  exact .andI lower (.andI (Common.one_le_of_pos (pos_of_dvd (Common.pos_of_one_le hm) hd))
+    (le_trans hr (Isqrt.le_self reportCutoff)))
+
+/-- The principal left clearance and every retained nonprincipal grid
+are certified at both literal cutoffs. -/
+def acceptedReports {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (leftCertificateBit q N N ≐ one) ⋏ (leftCertificateBit q N (two*N) ≐ one) ⋏
+    reportOrdinalsAccepted N N q ⋏ reportOrdinalsAccepted N (two*N) q
+
+/-- It suffices to derive the four grid certificates uniformly on the
+small divisor rows in the analytic range. -/
+theorem grh_of_shifted_report_certificates
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ acceptedReports reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_small_divisor_harmonic_gaps
+  refine .impI ?_
+  have reports := h.wk.impE Prf.hyp0
+  refine .allI (.impI (.impI ?_))
+  let N := reportCutoff
+  let q : PTm 3 := var 0
+  let D := Syn.shift comparatorWeightPrecision
+  let Δ := le q (isqrt N) :: dvd q reportModulus :: ([largeRange ⋏ sieveLargeRange] : List (Fm PTm 2)).map Fm.shift
+  have hd : Δ ⊢[PRAAx] dvd q reportModulus := Prf.hyp1
+  have hs : Δ ⊢[PRAAx] le q (isqrt N) := Prf.hyp0
+  have accepted := (reports.allOpen.wk.wk.impE hd).impE hs
+  have geometry := shifted_report_modulus hd hs
+  have precision := shifted_report_precision (Γ := Δ)
+  rw [shifted_comparator_allowance (var 0)]
+  exact harmonic_gap_of_accepted_retained_reports zero zero N q D geometry.andE₁ geometry.andE₂.andE₁
+    geometry.andE₂.andE₂ precision.andE₁ precision.andE₂.andE₁ precision.andE₂.andE₂
+    (zero_le _) (zero_le _) accepted.andE₁ accepted.andE₂.andE₁ accepted.andE₂.andE₂.andE₁
+    accepted.andE₂.andE₂.andE₂
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint
