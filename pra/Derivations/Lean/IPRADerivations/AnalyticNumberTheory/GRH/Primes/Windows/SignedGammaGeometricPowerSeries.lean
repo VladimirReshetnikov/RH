@@ -74,6 +74,12 @@ private theorem power_row_at (f : PTm 2) (i x b : PTm n) :
     (qmul (radiusPoint (inst2 f (var 0) (var 1)) one) (power (var 2) (var 0)) : PTm 3)
     with [.eqRefl i,fst_pair x b,snd_pair x b]
 
+/-- Read the exact finite series row under the buffer's input pairing. -/
+theorem power_series_row (f : PTm 2) (i x b : PTm n) :
+    Γ ⊢[PRAAx] inst2 (powerRow f) i (pairT x b) ≐
+      qmul (radiusPoint (inst2 f i x) one) (power b i) :=
+  power_row_at f i x b
+
 private theorem term_at_node (grid : Grid) (horizon : PTm 1) (f : PTm 2) (p i j : PTm n)
     (hi : Γ ⊢[PRAAx] le i (Grid.scalarAt horizon (fstT p))) :
     let x := fstT p
