@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Polynomials.Elimination.RowReduction.GaussianRat
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Pivoting.GaussianRationalPivotHistoryCount
 import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Vectors.GaussianRationalFreeColumnVector
 import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Vectors.GaussianRationalAnnihilatorVector
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Full computed pivot count and the actual right kernel
@@ -48,12 +49,8 @@ ipra_subst rank
 ipra_subst zeroVector [Syn.subst_shift, Syn.shift_subst]
 
 theorem count_full_marked (H N : PTm n) (hFull : Γ ⊢[PRAAx] count H N ≐ N) : Γ ⊢[PRAAx] allMarked H N := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] count (Syn.shift H) (Syn.shift N) ≐ Syn.shift N := by
-    simpa only [Fm.shift,Fm.subst_eq,GaussianRationalPivotHistoryCount.subst_count,Syn.shift] using hFull.shift
-  refine .allI (.impI (.impI ?_))
-  have bad : (entry (Syn.shift H) (var 0) ≐ zero) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (count (Syn.shift H) (Syn.shift N)) (Syn.shift N) := count_lt_of_zero _ _ _ Prf.hyp1 Prf.hyp0
-  exact lt_irrefl _ _ (lt_congr hs.wk.wk (.eqRefl _) bad)
+  ipra_enter [hj, hz] with [hFull]
+  exact lt_irrefl _ _ (lt_congr hFull (.eqRefl _) (count_lt_of_zero _ _ _ hj hz))
 
 theorem positive_tag_row (H j : PTm n) (hNZ : Γ ⊢[PRAAx] neg (entry H j ≐ zero)) : Γ ⊢[PRAAx]
     entry H j ≐ succ (pivotRow H j) := by
@@ -97,29 +94,42 @@ theorem full_marked_cell (A R N j k : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
 
 theorem reader_at (v j : PTm n) : inst2 reader j v = entry v j := by simp [reader,inst2]
 
+private theorem qmul_zero_of_recode_zero (a b : PTm n) (h : Γ ⊢[PRAAx] recode b ≐ qzero) :
+    Γ ⊢[PRAAx] qmul a b ≐ qzero :=
+  (GaussianRationalSyntheticCoefficientValues.qmul_recode_right a b).eqSymm.eqTrans
+    ((qmul_congr (.eqRefl _) h).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_right a))
+
+theorem reader_delta_body_at (j k v : PTm n) : Γ ⊢[PRAAx]
+    inst2 (GaussianRationalMatrixFiniteSums.deltaBody reader) k (pairT j v) ≐ qmul (delta j k) (entry v k) := by
+  simpa only [reader_at] using GaussianRationalMatrixFiniteSums.delta_body_at (Γ := Γ) reader j k v
+
+/-- If a vector vanishes on all unmarked columns, a marked pivot row reads its coordinate. -/
+theorem marked_dot_of_unmarked_zero (A R N v j : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
+    (hUnmarked : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      entry (finalHistory (Syn.shift A) (Syn.shift R) (Syn.shift N)) (var 0) ≐ zero ⟶
+      recode (entry (Syn.shift v) (var 0)) ≐ qzero))
+    (hj : Γ ⊢[PRAAx] lt j N) (mark : Γ ⊢[PRAAx] neg (entry (finalHistory A R N) j ≐ zero)) :
+    Γ ⊢[PRAAx] rowDot (finalMatrix A R N) N v (pivotRow (finalHistory A R N) j) ≐ recode (entry v j) := by
+  refine (GaussianRationalFiniteSum.sum_congr_bounded GaussianRationalRowElimination.dotBody
+    (GaussianRationalMatrixFiniteSums.deltaBody reader) N _ (pairT j v) ?_).eqTrans
+    (by simpa only [GaussianRationalMatrixFiniteSums.deltaSum, reader_at] using
+      GaussianRationalMatrixFiniteSums.sum_delta (Γ := Γ) reader N j v hj)
+  ipra_enter [hk] with [hA, hj, mark]
+  refine .orE (eq_or_ne (entry (finalHistory (Syn.shift A) (Syn.shift R) (Syn.shift N)) (var 0)) zero) ?_ ?_
+  · have hz := (hUnmarked.allOpen.wk.wk.impE hk.wk).impE Prf.hyp0
+    exact ((GaussianRationalRowElimination.dot_body_at _ _ _ _).eqTrans (qmul_zero_of_recode_zero _ _ hz)).eqTrans
+      ((reader_delta_body_at _ _ _).eqTrans (qmul_zero_of_recode_zero _ _ hz)).eqSymm
+  · exact (GaussianRationalRowElimination.dot_body_at _ _ _ _).eqTrans
+      ((GaussianRationalSyntheticCoefficientValues.qmul_recode_left _ _).eqSymm.eqTrans
+        ((qmul_congr (marked_cell _ _ _ _ _ hA.wk hj.wk hk.wk mark.wk Prf.hyp0) (.eqRefl _)).eqTrans
+          (reader_delta_body_at _ _ _).eqSymm))
+
 theorem full_marked_dot_coordinate (A R N v j : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
     (hMarked : Γ ⊢[PRAAx] allMarked (finalHistory A R N) N) (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx]
     rowDot (finalMatrix A R N) N v (pivotRow (finalHistory A R N) j) ≐ recode (entry v j) := by
-  have hAs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hA.shift
-  have hMs : Γ.map Fm.shift ⊢[PRAAx] allMarked (finalHistory (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using hMarked.shift
-  have hjs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hj.shift
-  have same : Γ ⊢[PRAAx] rowDot (finalMatrix A R N) N v (pivotRow (finalHistory A R N) j) ≐
-      GaussianRationalMatrixFiniteSums.deltaSum reader N j v := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded GaussianRationalRowElimination.dotBody
-      (GaussianRationalMatrixFiniteSums.deltaBody reader) N
-      (GaussianRationalRowElimination.dotData (finalMatrix A R N) v (pivotRow (finalHistory A R N) j)) (pairT j v) ?_
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have low := (GaussianRationalRowElimination.dot_body_at (Γ := Δ) (finalMatrix (Syn.shift A) (Syn.shift R) (Syn.shift N))
-      (Syn.shift v) (pivotRow (finalHistory (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift j)) (var 0)).eqTrans
-      ((GaussianRationalSyntheticCoefficientValues.qmul_recode_left _ _).eqSymm.eqTrans
-        (qmul_congr (full_marked_cell _ _ _ _ _ hAs.wk hMs.wk hjs.wk Prf.hyp0) (.eqRefl _)))
-    have high := GaussianRationalMatrixFiniteSums.delta_body_at (Γ := Δ) reader (Syn.shift j) (var 0) (Syn.shift v)
-    simp only [reader_at] at high
-    simpa only [Δ,Syn.shift,GaussianRationalRowElimination.subst_dotData,subst_finalMatrix,subst_finalHistory,
-      GaussianRationalFreeColumnVector.subst_pivotRow,subst_pairT,reader_at] using low.eqTrans high.eqSymm
-  exact same.eqTrans (by simpa only [reader_at] using GaussianRationalMatrixFiniteSums.sum_delta (Γ := Γ) reader N j v hj)
+  refine marked_dot_of_unmarked_zero A R N v j hA ?_ hj (allMarked_at _ _ _ hMarked hj)
+  ipra_enter [hk, hz] with [hMarked]
+  exact .botE _ (.impE (allMarked_at _ _ _ hMarked hk) hz)
 
 theorem full_count_null_zero_at (A R N v j : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
     (hFull : Γ ⊢[PRAAx] rank A R N ≐ N) (hNull : Γ ⊢[PRAAx] nullRows A R N v) (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx]
@@ -133,25 +143,18 @@ theorem full_count_null_zero_at (A R N v j : PTm n) (hA : Γ ⊢[PRAAx] shape A 
 
 theorem full_count_null_zero (A R N v : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
     (hFull : Γ ⊢[PRAAx] rank A R N ≐ N) (hNull : Γ ⊢[PRAAx] nullRows A R N v) : Γ ⊢[PRAAx] zeroVector v N := by
-  have hAs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hA.shift
-  have hFs : Γ.map Fm.shift ⊢[PRAAx] rank (Syn.shift A) (Syn.shift R) (Syn.shift N) ≐ Syn.shift N := by
-    simpa [Fm.shift,Syn.shift] using hFull.shift
-  have hNs : Γ.map Fm.shift ⊢[PRAAx] nullRows (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift v) := by
-    simpa [Fm.shift,Syn.shift] using hNull.shift
-  refine .allI (.impI ?_)
-  exact full_count_null_zero_at (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift v) (var 0) hAs.wk hFs.wk hNs.wk Prf.hyp0
+  ipra_enter [hj] with [hA, hFull, hNull]
+  exact full_count_null_zero_at _ _ _ _ (var 0) hA hFull hNull hj
 
 theorem zero_vector_at (v N j : PTm n) (h : Γ ⊢[PRAAx] zeroVector v N) (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx]
     recode (entry v j) ≐ qzero := by
-  have rule : Γ ⊢[PRAAx] lt j N ⟶ recode (entry v j) ≐ qzero := by simpa [zeroVector] using h.allE j
-  exact .impE rule hj
+  ipra_elim h at j with [hj] using [zeroVector]
 
 theorem zero_nonzero_absurd (v N : PTm n) (hZ : Γ ⊢[PRAAx] zeroVector v N) (hNZ : Γ ⊢[PRAAx] nonzeroVector v N) : Γ ⊢[PRAAx] .bot := by
   have hZs : Γ.map Fm.shift ⊢[PRAAx] zeroVector (Syn.shift v) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using hZ.shift
+    simpa [Fm.shift, Syn.shift] using hZ.shift
   refine .exE hNZ ?_
-  let Δ := (lt (var 0) (Syn.shift N) ⋏ neg (recode (entry (Syn.shift v) (var 0)) ≐ qzero)) :: Γ.map Fm.shift
-  exact .impE (Prf.andE₂ (Prf.hyp0 : Δ ⊢[PRAAx] _)) (zero_vector_at _ _ _ hZs.wk (.andE₁ Prf.hyp0))
+  exact .impE (.andE₂ Prf.hyp0) (zero_vector_at _ _ _ hZs.wk (.andE₁ Prf.hyp0))
 
 theorem nonzero_null_implies_deficit (A R N v : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
     (hNull : Γ ⊢[PRAAx] nullRows A R N v) (hNZ : Γ ⊢[PRAAx] nonzeroVector v N) : Γ ⊢[PRAAx] lt (rank A R N) N := by
@@ -175,13 +178,11 @@ theorem deficit_has_nonzero_null (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N
 
 theorem has_nonzero_null_implies_deficit (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
     (h : Γ ⊢[PRAAx] hasNonzeroNull A R N) : Γ ⊢[PRAAx] lt (rank A R N) N := by
-  have hAs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hA.shift
+  have hAs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by simpa [Fm.shift, Syn.shift] using hA.shift
   refine .exE h ?_
-  let Δ := ((length (var 0) ≐ Syn.shift N) ⋏ (nonzeroVector (var 0) (Syn.shift N) ⋏
-    nullRows (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0))) :: Γ.map Fm.shift
-  simpa only [Δ,Fm.shift,subst_lt,subst_rank,Syn.shift] using
-    nonzero_null_implies_deficit (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) hAs.wk
-      (Prf.andE₂ (Prf.andE₂ (Prf.hyp0 : Δ ⊢[PRAAx] _))) (.andE₁ (.andE₂ Prf.hyp0))
+  simp only [Fm.shift, subst_lt, subst_rank]
+  exact nonzero_null_implies_deficit (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0) hAs.wk
+    (.andE₂ (.andE₂ Prf.hyp0)) (.andE₁ (.andE₂ Prf.hyp0))
 
 theorem rank_deficiency_iff_nonzero_null (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) : Γ ⊢[PRAAx]
     Fm.iff (lt (rank A R N) N) (hasNonzeroNull A R N) :=

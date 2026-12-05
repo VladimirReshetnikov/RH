@@ -98,78 +98,41 @@ private theorem pivot_rows_at_tag (A R N j r : PTm n) (hj : Γ ⊢[PRAAx] lt j N
       ((succ_monus_succ r zero).eqTrans (monus_zero r))
   exact .andI hk ((pivot_rows_lookup A R N k hk).eqTrans (entry_congr (.eqRefl _) index))
 
+private theorem finalMatrix_row_length (A R N i : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
+    (hi : Γ ⊢[PRAAx] lt i R) : Γ ⊢[PRAAx] length (entry (finalMatrix A R N) i) ≐ N := by
+  ipra_elim (matrix_shape A R N N hA).andE₂ at i with [hi] using [finalMatrix]
+
 /-- The actual compressed table has the computed rank as its row count. -/
 theorem pivot_rows_shape (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) :
     Γ ⊢[PRAAx] shape (pivotRows A R N) (rank A R N) N := by
-  refine .andI (sequence_length _ _ _) (.allI (.impI ?_))
-  simp only [Syn.shift, subst_pivotRows, subst_rank]
-  let A' := Syn.shift A
-  let R' := Syn.shift R
-  let N' := Syn.shift N
-  let i : PTm (n + 1) := var 0
-  let Δ := lt i (rank A' R' N') :: Γ.map Fm.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] shape A' R' N' := by
-    simpa only [Fm.shift, Syn.shift, subst_shape, A', R', N'] using hA.shift
-  have hi : Δ ⊢[PRAAx] lt i (rank A' R' N') := Prf.hyp0
-  let r := rowIndex (finalHistory A' R' N') N' i
-  have reduced := matrix_shape (Γ := Δ) A' R' N' N' hs.wk
-  have row : Δ ⊢[PRAAx] lt r R' ⟶ length (entry (finalMatrix A' R' N') r) ≐ N' := by
-    simpa only [finalMatrix, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_length, subst_entry, Syn.subst_inst_shift,
-      Syn.subst_var, Syn.inst_zero] using reduced.andE₂.allE r
-  exact (congrFst (pivot_rows_lookup A' R' N' i hi)).eqTrans (.impE row (row_index_bound A' R' N' i hi))
+  refine .andI (sequence_length _ _ _) ?_
+  ipra_enter [hi] with [hA]
+  exact (congrFst (pivot_rows_lookup _ _ _ (var 0) hi)).eqTrans
+    (finalMatrix_row_length _ _ _ _ hA (row_index_bound _ _ _ (var 0) hi))
 
 /-- The computed dot product only depends on the sequence of row entries. -/
 theorem row_dot_congr_of_entry {A B N l i j : PTm n} (h : Γ ⊢[PRAAx] entry A i ≐ entry B j) :
     Γ ⊢[PRAAx] rowDot A N l i ≐ rowDot B N l j := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  simp only [Syn.shift, subst_dotData]
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      entry (Syn.shift A) (Syn.shift i) ≐ entry (Syn.shift B) (Syn.shift j) := by
-    simpa only [Fm.shift, Fm.subst_eq, Syn.shift, subst_entry] using h.shift
-  exact (dot_body_at _ _ _ _).eqTrans
-    ((qmul_congr (entry_congr hs.wk (.eqRefl _)) (.eqRefl _)).eqTrans (dot_body_at _ _ _ _).eqSymm)
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [_hk] with [h]
+  exact (dot_body_at _ _ _ (var 0)).eqTrans
+    ((qmul_congr (entry_congr h (.eqRefl _)) (.eqRefl _)).eqTrans (dot_body_at _ _ _ _).eqSymm)
 
 private theorem final_null_of_pivot_rows (A R N l : PTm n)
     (hA : Γ ⊢[PRAAx] shape A R N) (h : Γ ⊢[PRAAx] nullRows (pivotRows A R N) (rank A R N) N l) :
     Γ ⊢[PRAAx] nullRows (finalMatrix A R N) R N l := by
-  refine .allI (.impI ?_)
-  simp only [Syn.shift, subst_finalMatrix]
-  let A' := Syn.shift A
-  let R' := Syn.shift R
-  let N' := Syn.shift N
-  let l' := Syn.shift l
-  let r : PTm (n + 1) := var 0
-  let H := finalHistory A' R' N'
-  let Δ := lt r R' :: Γ.map Fm.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] shape A' R' N' := by
-    simpa only [Fm.shift, Syn.shift, subst_shape, A', R', N'] using hA.shift
-  have hz : Γ.map Fm.shift ⊢[PRAAx] nullRows (pivotRows A' R' N') (rank A' R' N') N' l' := by
-    simpa only [Fm.shift, Syn.shift, subst_nullRows, subst_pivotRows, subst_rank, A', R', N', l'] using h.shift
-  have hr : Δ ⊢[PRAAx] lt r R' := Prf.hyp0
-  refine .orE (available_cases H N' r) ?_ ?_
-  · have tag := column_found (Γ := (available H N' r ≐ zero) :: Δ) H N' r Prf.hyp0
-    have hit := pivot_rows_at_tag A' R' N' (column H N' r) r tag.andE₁ tag.andE₂
-    exact (row_dot_congr_of_entry hit.andE₂).eqSymm.eqTrans
-      (null_at (pivotRows A' R' N') (rank A' R' N') N' l' _ hz.wk.wk hit.andE₁)
-  · exact field_zero_row_dot _ _ _ _ (reduced_unmarked_row A' R' N' r hs.wk.wk hr.wk
-      (available_unmarked H N' r Prf.hyp0))
+  ipra_enter [hr] with [hA, h]
+  refine .orE (available_cases (finalHistory (Syn.shift A) (Syn.shift R) (Syn.shift N)) (Syn.shift N) (var 0)) ?_ ?_
+  · exact (fun hit => (row_dot_congr_of_entry hit.andE₂).eqSymm.eqTrans (null_at _ _ _ _ _ h.wk hit.andE₁))
+      ((fun tag => pivot_rows_at_tag _ _ _ _ _ tag.andE₁ tag.andE₂) (column_found _ _ _ Prf.hyp0))
+  · exact field_zero_row_dot _ _ _ _ (reduced_unmarked_row _ _ _ _ hA.wk hr.wk (available_unmarked _ _ _ Prf.hyp0))
 
 private theorem pivot_rows_null_of_final (A R N l : PTm n)
     (h : Γ ⊢[PRAAx] nullRows (finalMatrix A R N) R N l) :
     Γ ⊢[PRAAx] nullRows (pivotRows A R N) (rank A R N) N l := by
-  refine .allI (.impI ?_)
-  simp only [Syn.shift, subst_pivotRows, subst_rank]
-  let A' := Syn.shift A
-  let R' := Syn.shift R
-  let N' := Syn.shift N
-  let l' := Syn.shift l
-  let i : PTm (n + 1) := var 0
-  let Δ := lt i (rank A' R' N') :: Γ.map Fm.shift
-  have hz : Γ.map Fm.shift ⊢[PRAAx] nullRows (finalMatrix A' R' N') R' N' l' := by
-    simpa only [Fm.shift, Syn.shift, subst_nullRows, subst_finalMatrix, A', R', N', l'] using h.shift
-  have hi : Δ ⊢[PRAAx] lt i (rank A' R' N') := Prf.hyp0
-  exact (row_dot_congr_of_entry (pivot_rows_lookup A' R' N' i hi)).eqTrans
-    (null_at (finalMatrix A' R' N') R' N' l' _ hz.wk (row_index_bound A' R' N' i hi))
+  ipra_enter [hi] with [h]
+  exact (row_dot_congr_of_entry (pivot_rows_lookup _ _ _ (var 0) hi)).eqTrans
+    (null_at _ _ _ _ _ h (row_index_bound _ _ _ (var 0) hi))
 
 /-- Selecting exactly the marked pivot rows preserves the original right kernel. -/
 theorem pivot_rows_null_iff (A R N l : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) :

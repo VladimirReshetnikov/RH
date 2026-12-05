@@ -20,7 +20,7 @@ open GaussianRationalFiberVandermonde
 open GaussianRationalHorner (qzero qmul)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalLinearProduct (padded padded_inside padded_outside padded_congr subst_padded)
-open GaussianRationalRankNullityCriterion (rank reader reader_at)
+open GaussianRationalRankNullityCriterion (rank reader reader_at reader_delta_body_at)
 open GaussianRationalRowElimination (shape)
 open GaussianRationalRowSpan (membership subst_membership combinationAt columnBody columnData subst_columnData
   column_body_at combination_lookup combination_canonical membership_at)
@@ -75,28 +75,15 @@ private theorem suffix_index_lt {a i d : PTm n} (ha : Γ ⊢[PRAAx] le a i) (hi 
 /-- The actual appended table has R plus the omitted column count rows, each of ambient width V. -/
 theorem ambient_table_shape (B R N V : PTm n) :
     Γ ⊢[PRAAx] shape (ambientSpanningTable B R N V) (R + monus V N) V := by
-  refine .andI (ambient_table_length _ _ _ _) (.allI (.impI ?_))
-  let B' := Syn.shift B
-  let R' := Syn.shift R
-  let N' := Syn.shift N
-  let V' := Syn.shift V
-  let i : PTm (n + 1) := var 0
-  let Δ := lt i (Syn.shift (R + monus V N)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (R' + monus V' N') := by
-    simpa only [Δ, i, R', N', V', Syn.shift, PTm.subst_add, PTm.subst_monus] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift (R + monus V N)))
-  have rowLength : Δ ⊢[PRAAx] length (entry (ambientSpanningTable B' R' N' V') i) ≐ V' := by
-    refine .orE (lt_or_le i R') ?_ ?_
-    · exact (congrFst (ambient_old_row B' R' N' V' i Prf.hyp0)).eqTrans
-        (table_row_length paddedBody R' V' (pairT B' N') i Prf.hyp0)
-    · let k := monus i R'
-      have start : le R' i :: Δ ⊢[PRAAx] le R' i := Prf.hyp0
-      have inTail := suffix_index_lt start hi.wk
-      have offset := entry_congr (.eqRefl (ambientSpanningTable B' R' N' V')) (eq_add_of_le start)
-      exact (congrFst (offset.eqTrans (ambient_coordinate_row B' R' N' V' k inTail))).eqTrans
-        (table_row_length coordinateBody (monus V' N') V' N' k inTail)
-  simpa only [Δ, B', R', N', V', i, Syn.shift, PTm.subst_add, PTm.subst_monus, subst_ambientSpanningTable]
-    using rowLength
+  refine .andI (ambient_table_length _ _ _ _) ?_
+  ipra_enter [hi]
+  refine .orE (lt_or_le (var 0) (Syn.shift R)) ?_ ?_
+  · exact (congrFst (ambient_old_row _ _ _ _ (var 0) Prf.hyp0)).eqTrans
+      (table_row_length paddedBody _ _ _ (var 0) Prf.hyp0)
+  · have inTail := suffix_index_lt Prf.hyp0 hi.wk
+    exact (congrFst ((entry_congr (.eqRefl _) (eq_add_of_le Prf.hyp0)).eqTrans
+      (ambient_coordinate_row _ _ _ _ _ inTail))).eqTrans
+      (table_row_length coordinateBody _ _ _ _ inTail)
 
 theorem ambient_old_cell (B R N V i j : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (hj : Γ ⊢[PRAAx] lt j V) :
     Γ ⊢[PRAAx] cell (ambientSpanningTable B R N V) i j ≐ padded (entry B i) N j := by
@@ -154,50 +141,30 @@ private theorem old_sum_prefix (B C v R N V j : PTm n)
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum columnBody R
       (columnData (ambientSpanningTable B R N V) (ambientCoefficients C v N V) j) ≐ combinationAt B R C j := by
   unfold combinationAt
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have len : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ Syn.shift R := by
-    simpa only [Fm.shift, Fm.subst_eq, Syn.shift, subst_length] using hC.shift
-  have read := old_summand (Γ := Δ) (Syn.shift B) (Syn.shift C) (Syn.shift v)
-    (Syn.shift R) (Syn.shift N) (Syn.shift V) (var 0) (Syn.shift j) len.wk Prf.hyp0 (Order.shift_lt hj).wk
-  have clear := padded_inside (Γ := Δ) (entry (Syn.shift B) (var 0)) (Syn.shift N) (Syn.shift j)
-    (Order.shift_lt hjN).wk
-  have e := (qmul_congr (.eqRefl (entry (Syn.shift C) (var 0))) clear).eqTrans
-    (column_body_at (Syn.shift B) (Syn.shift C) (Syn.shift j) (var 0)).eqSymm
-  simpa only [Δ, Syn.shift, subst_columnData, subst_ambientSpanningTable, subst_ambientCoefficients]
-    using read.eqTrans e
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hi] with [hC, hjN, hj]
+  exact (old_summand _ _ _ _ _ _ (var 0) _ hC hi hj).eqTrans
+    ((qmul_congr (.eqRefl _) (padded_inside _ _ _ hjN)).eqTrans (column_body_at _ _ _ _).eqSymm)
 
 private theorem old_sum_suffix (B C v R N V j : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ R) (hjN : Γ ⊢[PRAAx] le N j) (hj : Γ ⊢[PRAAx] lt j V) :
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum columnBody R
       (columnData (ambientSpanningTable B R N V) (ambientCoefficients C v N V) j) ≐ qzero := by
-  refine GaussianRationalMatrixFiniteSums.sum_zero_of_terms _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have len : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ Syn.shift R := by
-    simpa only [Fm.shift, Fm.subst_eq, Syn.shift, subst_length] using hC.shift
-  have read := old_summand (Γ := Δ) (Syn.shift B) (Syn.shift C) (Syn.shift v)
-    (Syn.shift R) (Syn.shift N) (Syn.shift V) (var 0) (Syn.shift j) len.wk Prf.hyp0 (Order.shift_lt hj).wk
-  simpa only [Δ, Syn.shift, subst_columnData, subst_ambientSpanningTable, subst_ambientCoefficients]
-    using read.eqTrans ((qmul_congr (.eqRefl _) (padded_outside _ _ _ (Order.shift_le hjN).wk)).eqTrans
-      (qmul_zero_right _))
+  refine GaussianRationalMatrixFiniteSums.sum_zero_of_terms _ _ _ ?_
+  ipra_enter [hi] with [hC, hjN, hj]
+  exact (old_summand _ _ _ _ _ _ (var 0) _ hC hi hj).eqTrans
+    ((qmul_congr (.eqRefl _) (padded_outside _ _ _ hjN)).eqTrans (qmul_zero_right _))
 
 private theorem coordinate_sum_prefix (B C v R N V j : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ R) (hjN : Γ ⊢[PRAAx] lt j N) (hj : Γ ⊢[PRAAx] lt j V) :
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (offB columnBody) (monus V N)
       (pairT R (columnData (ambientSpanningTable B R N V) (ambientCoefficients C v N V) j)) ≐ qzero := by
-  refine GaussianRationalMatrixFiniteSums.sum_zero_of_terms _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift (monus V N)) :: Γ.map Fm.shift
-  have len : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ Syn.shift R := by
-    simpa only [Fm.shift, Fm.subst_eq, Syn.shift, subst_length] using hC.shift
-  have hk : Δ ⊢[PRAAx] lt (var 0) (monus (Syn.shift V) (Syn.shift N)) := by
-    simpa only [Δ, Syn.shift, PTm.subst_monus] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (monus V N)))
-  have read := coordinate_summand (Γ := Δ) (Syn.shift B) (Syn.shift C) (Syn.shift v)
-    (Syn.shift R) (Syn.shift N) (Syn.shift V) (var 0) (Syn.shift j) len.wk hk (Order.shift_lt hj).wk
-  have separate : Δ ⊢[PRAAx] neg (Syn.shift N + var 0 ≐ Syn.shift j) := Order.ne_symm (Common.ne_of_lt
-    (lt_of_lt_of_le (Order.shift_lt hjN).wk (le_add_right (Syn.shift N) (var 0))))
-  simpa only [Δ, Syn.shift, subst_columnData, subst_pairT, PTm.subst_monus,
-    subst_ambientSpanningTable, subst_ambientCoefficients] using
-    read.eqTrans ((qmul_congr (.eqRefl _) (delta_unequal _ _ separate)).eqTrans (qmul_zero_right _))
+  refine GaussianRationalMatrixFiniteSums.sum_zero_of_terms _ _ _ ?_
+  ipra_enter [hk] with [hC, hjN, hj]
+  exact (coordinate_summand _ _ _ _ _ _ (var 0) _ hC hk hj).eqTrans
+    ((qmul_congr (.eqRefl _) (delta_unequal _ _
+      (Order.ne_symm (Common.ne_of_lt (lt_of_lt_of_le hjN (le_add_right _ (var 0))))))).eqTrans
+      (qmul_zero_right _))
 
 private theorem delta_offset (N k t j : PTm n) (hj : Γ ⊢[PRAAx] j ≐ N + t) :
     Γ ⊢[PRAAx] delta (N + k) j ≐ delta t k := by
@@ -217,31 +184,17 @@ private theorem coordinate_sum_suffix (B C v R N V j : PTm n)
   let D := monus V N
   let tail := segment v N D
   have address : Γ ⊢[PRAAx] j ≐ N + t := eq_add_of_le hjN
-  have width : Γ ⊢[PRAAx] V ≐ N + D := eq_add_of_le (le_trans hjN (le_of_lt hj))
-  have range : Γ ⊢[PRAAx] lt t D := suffix_index_lt hjN (lt_congr (.eqRefl _) width hj)
+  have range : Γ ⊢[PRAAx] lt t D := suffix_index_lt hjN (lt_congr (.eqRefl _) (eq_add_of_le (le_trans hjN (le_of_lt hj))) hj)
   refine (GaussianRationalFiniteSum.sum_congr_bounded _ (GaussianRationalMatrixFiniteSums.deltaBody reader)
-    D _ (pairT t tail) (.allI (.impI ?_))).eqTrans ?_
-  · let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-    have len : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ Syn.shift R := by
-      simpa only [Fm.shift, Fm.subst_eq, Syn.shift, subst_length] using hC.shift
-    have addr : Γ.map Fm.shift ⊢[PRAAx] Syn.shift j ≐ Syn.shift N + Syn.shift t := by
-      simpa only [Fm.shift, Fm.subst_eq, Syn.shift, PTm.subst_add] using address.shift
-    have hk : Δ ⊢[PRAAx] lt (var 0) (monus (Syn.shift V) (Syn.shift N)) := by
-      simpa only [Δ, D, Syn.shift, PTm.subst_monus] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift D))
-    let tail' := segment (Syn.shift v) (Syn.shift N) (monus (Syn.shift V) (Syn.shift N))
-    have read := coordinate_summand (Γ := Δ) (Syn.shift B) (Syn.shift C) (Syn.shift v)
-      (Syn.shift R) (Syn.shift N) (Syn.shift V) (var 0) (Syn.shift j) len.wk hk (Order.shift_lt hj).wk
-    have deltaRead := GaussianRationalMatrixFiniteSums.delta_body_at (Γ := Δ) reader
-      (Syn.shift t) (var 0) tail'
-    rw [reader_at] at deltaRead
-    simpa only [Δ, D, tail, tail', Syn.shift, subst_columnData, subst_pairT, PTm.subst_monus,
-      subst_segment, subst_ambientSpanningTable, subst_ambientCoefficients] using
-      read.eqTrans ((qmul_congr (.eqRefl _) (delta_offset _ _ _ _ addr.wk)).eqTrans
-        ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans deltaRead.eqSymm))
-  · have pick := GaussianRationalMatrixFiniteSums.sum_delta reader D t tail range
-    rw [reader_at] at pick
-    exact pick.eqTrans (GaussianTranslatedNonconstant.recode_congr
+    D _ (pairT t tail) ?_).eqTrans ?_
+  · ipra_enter [hk] with [hC, address, hj] using [t, D, tail]
+    exact (coordinate_summand _ _ _ _ _ _ (var 0) _ hC hk hj).eqTrans
+      ((qmul_congr (.eqRefl _) (delta_offset _ _ _ _ address)).eqTrans
+        ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans (reader_delta_body_at _ _ _).eqSymm))
+  · refine Prf.eqTrans ?_ (GaussianTranslatedNonconstant.recode_congr
       ((segment_lookup v N D t range).eqTrans (entry_congr (.eqRefl _) address.eqSymm)))
+    simpa only [GaussianRationalMatrixFiniteSums.deltaSum, reader_at] using
+      GaussianRationalMatrixFiniteSums.sum_delta (Γ := Γ) reader D t tail range
 
 theorem ambient_combination_prefix (B C v R N V j : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ R) (hjN : Γ ⊢[PRAAx] lt j N) (hj : Γ ⊢[PRAAx] lt j V) :
@@ -263,57 +216,29 @@ theorem ambient_combination_suffix (B C v R N V j : PTm n)
 theorem ambient_membership (B C v R N V : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ R) (h : Γ ⊢[PRAAx] membership B R N C v) :
     Γ ⊢[PRAAx] membership (ambientSpanningTable B R N V) (R + monus V N) V (ambientCoefficients C v N V) v := by
-  refine .allI (.impI ?_)
-  let B' := Syn.shift B
-  let C' := Syn.shift C
-  let v' := Syn.shift v
-  let R' := Syn.shift R
-  let N' := Syn.shift N
-  let V' := Syn.shift V
-  let j : PTm (n + 1) := var 0
-  let Δ := lt j V' :: Γ.map Fm.shift
-  let S := ambientSpanningTable B' R' N' V'
-  let K := R' + monus V' N'
-  let D := ambientCoefficients C' v' N' V'
-  have len : Γ.map Fm.shift ⊢[PRAAx] length C' ≐ R' := by
-    simpa only [C', R', Fm.shift, Fm.subst_eq, Syn.shift, subst_length] using hC.shift
-  have ms : Γ.map Fm.shift ⊢[PRAAx] membership B' R' N' C' v' := by
-    simpa only [B', C', v', R', N', Fm.shift, Syn.shift, subst_membership] using h.shift
-  have hj : Δ ⊢[PRAAx] lt j V' := Prf.hyp0
-  have reads := combination_lookup S K V' D j hj
-  have same : Δ ⊢[PRAAx] valueEqual (entry v' j) (entry (GaussianRationalRowSpan.rowCombination S K V' D) j) := by
-    refine .orE (lt_or_le j N') ?_ ?_
-    · have hjN : lt j N' :: Δ ⊢[PRAAx] lt j N' := Prf.hyp0
-      have original := membership_at B' R' N' C' v' j ms.wk.wk hjN
-      have ambient := (reads.wk.eqTrans (ambient_combination_prefix B' C' v' R' N' V' j len.wk.wk hjN hj.wk)).eqTrans
-        (combination_lookup B' R' N' C' j hjN).eqSymm
-      exact value_equal_trans _ _ _ original (value_equal_of_code ambient.eqSymm)
-    · have e := reads.wk.eqTrans (ambient_combination_suffix B' C' v' R' N' V' j len.wk.wk Prf.hyp0 hj.wk)
-      have can := combination_canonical (Γ := le N' j :: Δ) S K V' D j hj.wk
-      exact equal_values_of_recode_equal _ _ (e.eqSymm.eqTrans (recode_eq _ can).eqSymm)
-  simpa only [Δ, S, K, D, B', C', v', R', N', V', j, Syn.shift, subst_ambientSpanningTable,
-    subst_ambientCoefficients, PTm.subst_add, PTm.subst_monus] using same
+  ipra_enter [hj] with [hC, h]
+  refine .orE (lt_or_le (var 0) (Syn.shift N)) ?_ ?_
+  · exact value_equal_trans _ _ _ (membership_at _ _ _ _ _ (var 0) h.wk Prf.hyp0)
+      (value_equal_of_code (((combination_lookup _ _ _ _ _ hj.wk).eqTrans
+        (ambient_combination_prefix _ _ _ _ _ _ _ hC.wk Prf.hyp0 hj.wk)).eqTrans
+        (combination_lookup _ _ _ _ _ Prf.hyp0).eqSymm).eqSymm)
+  · exact equal_values_of_recode_equal _ _
+      (((combination_lookup _ _ _ _ _ hj.wk).eqTrans
+        (ambient_combination_suffix _ _ _ _ _ _ _ hC.wk Prf.hyp0 hj.wk)).eqSymm.eqTrans
+        (recode_eq _ (combination_canonical _ _ _ _ _ hj.wk)).eqSymm)
 
 /-- A witness for the first N coordinates yields a witness in the explicit ambient spanning table. -/
 theorem has_ambient_coefficients (B v R N V : PTm n)
     (h : Γ ⊢[PRAAx] hasCoefficients B R N v) :
     Γ ⊢[PRAAx] hasCoefficients (ambientSpanningTable B R N V) (R + monus V N) V v := by
   refine .exE h ?_
-  let B' := Syn.shift B
-  let R' := Syn.shift R
-  let N' := Syn.shift N
-  let V' := Syn.shift V
-  let v' := Syn.shift v
-  let C : PTm (n + 1) := var 0
-  let Δ := ((length C ≐ R') ⋏ membership B' R' N' C v') :: Γ.map Fm.shift
-  have given : Δ ⊢[PRAAx] (length C ≐ R') ⋏ membership B' R' N' C v' := Prf.hyp0
-  have returns : Δ ⊢[PRAAx] hasCoefficients (ambientSpanningTable B' R' N' V') (R' + monus V' N') V' v' := by
-    refine .exI (ambientCoefficients C v' N' V') ?_
-    simpa [hasCoefficients] using Prf.andI
-      (ambient_coefficients_length C v' R' N' V' given.andE₁)
-      (ambient_membership B' C v' R' N' V' given.andE₁ given.andE₂)
-  simpa only [Δ, B', R', N', V', v', Fm.shift, Syn.shift, PTm.subst_add, PTm.subst_monus,
-    subst_ambientSpanningTable, GaussianSuperellipticSubspaceFromSpan.subst_hasCoefficients] using returns
+  simp only [Fm.shift, GaussianSuperellipticSubspaceFromSpan.subst_hasCoefficients,
+    subst_ambientSpanningTable, PTm.subst_add, PTm.subst_monus]
+  refine .exI (ambientCoefficients (var 0) (Syn.shift v) (Syn.shift N) (Syn.shift V)) ?_
+  simp only [hasCoefficients, Fm.subst_and, Fm.subst_eq, subst_length, subst_membership,
+    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+  exact .andI (ambient_coefficients_length _ _ _ _ _ (.andE₁ Prf.hyp0))
+    (ambient_membership _ _ _ _ _ _ (.andE₁ Prf.hyp0) (.andE₂ Prf.hyp0))
 
 /-- If all first-N coordinate vectors lie in the spanning rows, deleting the other columns
 loses at most one unit of computed rank per deleted column. -/
@@ -321,15 +246,9 @@ theorem rank_le_prefix_span (A B M R N V : PTm n)
     (hA : Γ ⊢[PRAAx] shape A M V)
     (h : Γ ⊢[PRAAx] rowsInSpan A B M R N) :
     Γ ⊢[PRAAx] le (rank A M V) (R + monus V N) := by
-  apply rank_le_spanning_rows A (ambientSpanningTable B R N V) M (R + monus V N) V hA
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-  have raised : Γ.map Fm.shift ⊢[PRAAx] rowsInSpan (Syn.shift A) (Syn.shift B) (Syn.shift M) (Syn.shift R) (Syn.shift N) := by
-    simpa only [Fm.shift, Syn.shift, subst_rowsInSpan] using h.shift
-  have hi := rows_in_span_at (Γ := Δ) (Syn.shift A) (Syn.shift B) (Syn.shift M) (Syn.shift R)
-    (Syn.shift N) (var 0) raised.wk Prf.hyp0
-  simpa only [Δ, Syn.shift, PTm.subst_add, PTm.subst_monus, subst_ambientSpanningTable] using
-    has_ambient_coefficients (Syn.shift B) (entry (Syn.shift A) (var 0)) (Syn.shift R) (Syn.shift N) (Syn.shift V) hi
+  refine rank_le_spanning_rows A (ambientSpanningTable B R N V) M (R + monus V N) V hA ?_
+  ipra_enter [hi] with [h]
+  exact has_ambient_coefficients _ _ _ _ _ (rows_in_span_at _ _ _ _ _ (var 0) h hi)
 
 theorem actual_rank_le_prefix_span_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6
     (shape (var 0) (var 2) (var 5) ⟶

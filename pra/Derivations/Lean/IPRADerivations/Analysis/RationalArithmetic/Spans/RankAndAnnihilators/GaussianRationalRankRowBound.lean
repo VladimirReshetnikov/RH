@@ -85,33 +85,24 @@ private theorem no_tag_escape (A R N : PTm n) {i : PTm n} (hi : Γ ⊢[PRAAx] lt
 
 private theorem count_marked_tags (H N : PTm n) :
     Γ ⊢[PRAAx] count H N ≐ ap2 (sumF (Foundations.InjectionCount.sgB markedBody)) N H := by
-  refine sum_congr_bounded markedBody (Foundations.InjectionCount.sgB markedBody) H H N (.allI (.impI ?_))
-  rw [Foundations.InjectionCount.inst2_sgB, marked_body_at]
-  let x := markedBit (Syn.shift H) (var 0)
+  refine sum_congr_bounded markedBody (Foundations.InjectionCount.sgB markedBody) H H N ?_
+  ipra_enter [_hi] using [Foundations.InjectionCount.inst2_sgB, marked_body_at]
   refine .orE (marked_cases (Syn.shift H) (var 0)) ?_ ?_
-  · have off : (x ≐ zero) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx] x ≐ zero := Prf.hyp0
-    exact off.eqTrans (((Common.congrSg off).eqTrans sg_zero).eqSymm)
-  · have on : (x ≐ one) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx] x ≐ one := Prf.hyp0
-    exact on.eqTrans (((Common.congrSg on).eqTrans (sg_succ zero)).eqSymm)
+  · exact Prf.hyp0.eqTrans (((Common.congrSg Prf.hyp0).eqTrans sg_zero).eqSymm)
+  · exact Prf.hyp0.eqTrans (((Common.congrSg Prf.hyp0).eqTrans (sg_succ zero)).eqSymm)
 
 /-- The computed rank is bounded by the actual number of rows. -/
 theorem rank_le_rows (A R N : PTm n) : Γ ⊢[PRAAx] le (rank A R N) R := by
   let H := finalHistory A R N
-  have noCollision : Γ ⊢[PRAAx] coll markedBody rowB N H ≐ zero := by
-    refine sum_zero_of_bounded (rowCB markedBody rowB) H N (.allI (.impI ?_))
-    simp only [H, Syn.shift, subst_finalHistory]
-    rw [inst2_rowCB]
-    refine sum_zero_of_bounded (clB markedBody rowB) (pairT (var 0) (finalHistory
-      (Syn.shift A) (Syn.shift R) (Syn.shift N))) (var 0) (.allI (.impI ?_))
-    simpa only [Syn.shift, subst_pairT, subst_finalHistory, Syn.subst_var, Fin.succ_zero_eq_one] using
-      no_tag_collision (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift N))
-        Prf.hyp0
-        ((Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift N) Prf.hyp0).wk)
-  have noEscape : Γ ⊢[PRAAx] viol markedBody rowB N R H ≐ zero := by
-    refine sum_zero_of_bounded (vB markedBody rowB) (pairT R H) N (.allI (.impI ?_))
-    simpa only [H, Syn.shift, subst_pairT, subst_finalHistory] using
-      no_tag_escape (Syn.shift A) (Syn.shift R) (Syn.shift N) Prf.hyp0
-  exact le_congr (count_marked_tags H N).eqSymm (.eqRefl _) (injection_count markedBody rowB noCollision noEscape)
+  refine le_congr (count_marked_tags H N).eqSymm (.eqRefl _) (injection_count markedBody rowB ?_ ?_)
+  · refine sum_zero_of_bounded (rowCB markedBody rowB) H N ?_
+    ipra_enter [hj] using [H, inst2_rowCB]
+    refine sum_zero_of_bounded (clB markedBody rowB) _ (var 0) ?_
+    ipra_enter [hi] with [hj]
+    exact no_tag_collision _ _ _ hi hj
+  · refine sum_zero_of_bounded (vB markedBody rowB) (pairT R H) N ?_
+    ipra_enter [hi] using [H]
+    exact no_tag_escape _ _ _ hi
 
 /-- Fewer rows than columns gives a nonzero null vector for the actual rectangular table. -/
 theorem fewer_rows_has_nonzero_null (A R N : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
