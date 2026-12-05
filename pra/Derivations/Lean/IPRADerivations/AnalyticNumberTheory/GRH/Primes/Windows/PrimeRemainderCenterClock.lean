@@ -20,7 +20,7 @@ open PrimeRemainderCenterObservation (retainedObservation principalObservation b
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem retained_clock_mono (p s q o J : PTm n) (h : Γ ⊢[PRAAx] le p s) :
+theorem retained_clock_mono (p s q o J : PTm n) (h : Γ ⊢[PRAAx] le p s) :
     Γ ⊢[PRAAx] le (PrimeRemainderRetainedLogDerivative.quotientClock p q o J)
       (PrimeRemainderRetainedLogDerivative.quotientClock s q o J) := by
   let C := binaryLength (PrimeRemainderRetainedLogDerivative.quotientCost q J)
