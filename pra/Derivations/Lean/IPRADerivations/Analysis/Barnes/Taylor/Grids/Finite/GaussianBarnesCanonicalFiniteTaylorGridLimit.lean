@@ -118,7 +118,7 @@ private theorem normalized_rows (t q z h R B H r M : PTm n) (hz : Γ ⊢[PRAAx] 
     (GaussianBarnesCanonicalFiniteTaylorNormalizedGridBudget.row_denominator_positive q t B M hz.andE₁)
     hf (GaussianBarnesCanonicalFiniteTaylorGridObservations.row_bound t t q z h R B H r M e hz hh hs)
 
-private theorem native_lower (h B : PTm n) (hb : Γ ⊢[PRAAx] le one B) :
+theorem native_lower (h B : PTm n) (hb : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] lower (ofGaussian h B) (norm1 h) (two*B) := by
   apply lower_from_representation _ h B _ _ hb (positive_product _ _ (le_succ_self one) hb)
     (ofGaussian_represents h B hb)

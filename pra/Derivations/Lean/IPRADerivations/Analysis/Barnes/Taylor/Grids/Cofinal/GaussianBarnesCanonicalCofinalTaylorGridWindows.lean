@@ -68,7 +68,7 @@ theorem native_shift (z h j : PTm n) :
   exact (add_scaled z h (one+j)).eqTrans
     ((code_congr _ _ _ _ real.1 real.2 imag.1 imag.2).eqTrans (add_scaled (add z h) h j).eqSymm)
 
-private theorem sequence_equal_from_entries (A C : PTm 2) (N x y : PTm n)
+theorem sequence_equal_from_entries (A C : PTm 2) (N x y : PTm n)
     (h : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
       entry (Syn.shift (sequence A N x)) (var 0) ≐ entry (Syn.shift (sequence C N y)) (var 0)) :
     Γ ⊢[PRAAx] sequence A N x ≐ sequence C N y := by

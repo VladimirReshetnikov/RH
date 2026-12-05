@@ -17,36 +17,19 @@ open_ipra
 open ComplexLogarithmRemainder (add bounded normSq)
 open GaussianBarnesCanonicalCofinalTaylorEvenGridLimit (observed)
 open GaussianBarnesCanonicalCofinalTaylorGridObservations (cofinalGrid deadline)
-open GaussianBarnesCanonicalCofinalTaylorGridReturn (return_window_rows)
+open GaussianBarnesCanonicalCofinalTaylorGridReturn (deadline_double_payment return_window_rows)
 open GaussianBarnesCanonicalCofinalTaylorGridWindows (first_window next_window)
 open GaussianBarnesCanonicalLogCofinal (source)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianFastValueCut (query_budget)
-open GaussianPolynomialForwardDifferenceGridError (rowBound)
-open GaussianPolynomialForwardDifferenceGridEvenError (even_error observedDouble)
+open GaussianPolynomialForwardDifferenceGridEvenError (even_error_return observed_double_congr observedDouble)
 open GaussianPolynomialForwardDifferenceGridIncrement (slice)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
+open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalHorner (ofGaussian positive_product)
 open GaussianRationalMetric (distanceBounded)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 local notation "gneg" => ComplexLogarithmRemainder.neg
-
-private theorem observed_double_congr {V W P Q e h : PTm n}
-    (hV : Γ ⊢[PRAAx] V ≐ P) (hW : Γ ⊢[PRAAx] W ≐ Q) :
-    Γ ⊢[PRAAx] observedDouble V W e h ≐ observedDouble P Q e h := by
-  ipra_congr (observedDouble (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [hV,hW,.eqRefl e,.eqRefl h]
-
-private theorem reflexive_rows (V L D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] rowBound V V L zero D := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
-  have pos : Δ ⊢[PRAAx] le one (Syn.shift D) := by simpa [Δ,Fm.shift,Syn.shift] using hD.shift.wk
-  simpa [Δ,rowBound,Syn.shift] using
-    GaussianRationalPowerDifference.distance_refl_zero (entry (Syn.shift V) (var 0)) (Syn.shift D) pos
 
 theorem shifted_equal (t z h R B e : PTm n) :
     Γ ⊢[PRAAx] observedDouble
@@ -64,25 +47,12 @@ theorem centered_rate (p t z h R B H e : PTm n) (hz : Γ ⊢[PRAAx] source z R B
   let V := slice (cofinalGrid t z h R B (succ e)) zero (succ e)
   let W := slice (cofinalGrid t (add z h) (gneg h) R B (succ e)) one (succ e)
   let U := cofinalGrid t z (gneg h) R B e
-  let T := unit t*unit t
-  have hT : Γ ⊢[PRAAx] le one T := positive_product _ _ (unit_positive t) (unit_positive t)
-  have raw := even_error V W V U e (ofGaussian h B) one B zero (unit t+unit t) T
-    (le_refl one) hz.andE₁ (GaussianNamedDifferenceQuotient.parameter_lower h B (.andI hz.andE₁ hn)) hT
-    (reflexive_rows V (succ e) T hT) (return_window_rows t t z h R B H e hz hh hs)
-  have actual : Γ ⊢[PRAAx] observedDouble V U e (ofGaussian h B) ≐ observed t z h R B e :=
-    observed_double_congr (first_window t z h R B e) (.eqRefl U)
-  have near : Γ ⊢[PRAAx] distanceBounded (observedDouble V W e (ofGaussian h B)) (observed t z h R B e)
-      (pw B e*(pw two e*(unit t+unit t))) T :=
-    distance_congr (.eqRefl _) actual (by ipra_ring)
-      ((congrMul (GaussianPolynomialPerturbation.one_power e) (.eqRefl T)).eqTrans (one_mul T)) raw
-  have enough : Γ ⊢[PRAAx] le (num 3*(pw B e*pw two e)*unit p) (unit t) :=
-    le_trans (query_budget _ _) (GaussianExponentialReference.unit_monotone ht)
-  have twice : Γ ⊢[PRAAx] le (two*(pw B e*pw two e)*unit p) (unit t) :=
-    le_trans (le_of_eq_add (d := (pw B e*pw two e)*unit p) (by ipra_ring)) enough
-  have comparison : Γ ⊢[PRAAx] le ((pw B e*(pw two e*(unit t+unit t)))*unit p) (one*T) :=
-    le_congr (by ipra_ring) (one_mul _).eqSymm (mul_le_mul_right (unit t) twice)
-  exact distance_symmetric _ _ _ _ (unit_positive p)
-    (distance_radius_mono _ _ _ _ _ _ hT (unit_positive p) comparison near)
+  exact distance_symmetric _ _ _ _ (unit_positive p) (deadline_double_payment ht
+    (even_error_return V W U (observed t z h R B e) e (ofGaussian h B) B (unit t+unit t) (unit t*unit t)
+      hz.andE₁ (GaussianNamedDifferenceQuotient.parameter_lower h B (.andI hz.andE₁ hn))
+      (positive_product _ _ (unit_positive t) (unit_positive t))
+      (observed_double_congr (first_window t z h R B e) (.eqRefl U))
+      (return_window_rows t t z h R B H e hz hh hs)))
 
 theorem actual_Barnes_cofinal_even_windows_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8

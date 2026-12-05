@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalFiniteTaylorMixedGridL
 
 open_ipra
 open ComplexLogarithmRemainder (bounded_mono normSq)
-open GaussianBarnesCanonicalCofinalTaylorMixedGridLimit (baseClock polynomialClock)
+open GaussianBarnesCanonicalCofinalTaylorMixedGridLimit (baseClock double_bound polynomialClock)
 open GaussianBarnesCanonicalFiniteTaylorMixedGridPolynomial (mixedGrid grid_rate)
 open GaussianBarnesCanonicalFiniteCentralExponential (finiteNameF finiteData)
 open GaussianBarnesCanonicalCofinalTaylorMixedGridPolynomial (analyticCoefficient combinedClockGain combinedGridCost value)
@@ -35,7 +35,7 @@ open GaussianNamedInverseRate (rate_at rateNumerator rateDenominator)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale distance_symmetric distance_triangle_same distance_radius_mono_same)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalNaturalScale (natScale natScale_as_product naturalPoint)
+open GaussianRationalNaturalScale (natScale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -48,13 +48,6 @@ def observationClock (z h R B r M : PTm n) : PTm n :=
   exponent (amplification B M*combinedGridCost q z h R B r M+(one+observationCost q z R B (two*norm1 h) r M)) (baseClock B)
 
 def gain (R M : PTm n) : PTm n := analyticCoefficient R M+num 6
-
-private theorem double_bound (x y A D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] distanceBounded x y A D) :
-    Γ ⊢[PRAAx] distanceBounded (natScale two x) (natScale two y) (two*A) D :=
-  distance_congr (natScale_as_product two x).eqSymm (natScale_as_product two y).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianNamedDifferenceQuotient.scale_distance (naturalPoint two) x y two A D hD
-      (GaussianNamedNaturalScale.natural_point_bound two) h)
 
 theorem rate (z h R B r M e t u : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hn : Γ ⊢[PRAAx] le one (normSq h))

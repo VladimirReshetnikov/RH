@@ -20,6 +20,7 @@ open ComplexLogarithmRemainder (normSq bounded_mono)
 open GaussianBarnesCanonicalFiniteTaylorEvenGridBudget (analyticCoefficient clockCoefficient observationCoefficient)
 open GaussianBarnesCanonicalFiniteTaylorEvenGridComparison (observed target)
 open GaussianBarnesCanonicalFiniteTaylorEvenGridReadback (observationCost prefactorClock)
+open GaussianBarnesCanonicalFiniteTaylorGridLimit (native_lower)
 open GaussianBarnesCanonicalFixedTaylorDerivativeName (readbackGain)
 open GaussianBarnesCanonicalHigherRows (previous)
 open GaussianBarnesCanonicalLogCofinal (source)
@@ -27,11 +28,10 @@ open GaussianBarnesCanonicalWeightedTaylorBallSource (stepDivisor)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
 open GaussianFastValueCut (exponent query_budget)
-open GaussianL1 (norm1 normSq_le_norm1_square norm1_square_le_two_normSq)
+open GaussianL1 (norm1 normSq_le_norm1_square)
 open GaussianNamedInverseRate (rateNumerator rateDenominator)
 open GaussianRationalDistanceOrder (distance_radius_mono)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
-open GaussianRationalLowerBounds (lower lower_from_representation)
+open GaussianRationalHorner (ofGaussian positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalNaturalScale (natScale)
 
@@ -92,13 +92,6 @@ theorem disk_threshold (p h R B M e : PTm n)
   have hB : Γ ⊢[PRAAx] le H B :=
     le_trans (le_congr (one_mul H) (mul_comm _ _) (mul_le_mul_right H (unit_positive (stepClock p R M e)))) hs
   exact .andI admitted (le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul scaled hB))
-
-private theorem native_lower (h B : PTm n) (hb : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] lower (ofGaussian h B) (norm1 h) (two*B) := by
-  apply lower_from_representation _ h B _ _ hb (positive_product _ _ (le_succ_self one) hb)
-    (ofGaussian_represents h B hb)
-  have hsq := norm1_square_le_two_normSq (Γ := Γ) h
-  ipra_le 𝔞(B)*𝔞(B)*(sl hsq+2*𝔞(normSq h))
 
 private theorem budget_sum (U V B Q T W a c d f g : PTm n)
     (hc : Γ ⊢[PRAAx] le (num 3*U*c) Q)

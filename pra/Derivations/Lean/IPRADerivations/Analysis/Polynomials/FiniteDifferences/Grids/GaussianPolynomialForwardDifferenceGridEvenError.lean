@@ -95,6 +95,29 @@ theorem even_error (V W P Q e h L D A C B : PTm n) (hL : Γ ⊢[PRAAx] le one L)
   have bound := fractional_normalized_error _ _ e h L D _ B hL hD hh hB rows
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) bound
 
+theorem observed_double_congr {V W P Q e h : PTm n}
+    (hV : Γ ⊢[PRAAx] V ≐ P) (hW : Γ ⊢[PRAAx] W ≐ Q) :
+    Γ ⊢[PRAAx] observedDouble V W e h ≐ observedDouble P Q e h := by
+  ipra_congr (observedDouble (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [hV,hW,.eqRefl e,.eqRefl h]
+
+theorem reflexive_rows (V L D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] rowBound V V L zero D := by
+  refine .allI (.impI ?_)
+  let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
+  have pos : Δ ⊢[PRAAx] le one (Syn.shift D) := by simpa [Δ,Fm.shift,Syn.shift,one] using hD.shift.wk
+  simpa [Δ,rowBound,Syn.shift] using
+    GaussianRationalPowerDifference.distance_refl_zero (entry (Syn.shift V) (var 0)) (Syn.shift D) pos
+
+theorem even_error_return (V W U O e h B A T : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (hh : Γ ⊢[PRAAx] lower h one B) (hT : Γ ⊢[PRAAx] le one T)
+    (hfirst : Γ ⊢[PRAAx] observedDouble V U e h ≐ O)
+    (hret : Γ ⊢[PRAAx] rowBound W U (succ e) A T) :
+    Γ ⊢[PRAAx] distanceBounded (observedDouble V W e h) O (pw B e*(pw two e*A)) T :=
+  distance_congr (.eqRefl _) hfirst (by ipra_ring)
+    ((congrMul (GaussianPolynomialPerturbation.one_power e) (.eqRefl T)).eqTrans (one_mul T))
+    (even_error V W V U e h one B zero A T (le_refl one) hB hh hT (reflexive_rows V (succ e) T hT) hret)
+
 theorem even_coefficient_error (V W P e h L D A C B : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ (succ e))
     (hL : Γ ⊢[PRAAx] le one L) (hD : Γ ⊢[PRAAx] le one D) (hh : Γ ⊢[PRAAx] lower h L D)
     (hB : Γ ⊢[PRAAx] le one B)

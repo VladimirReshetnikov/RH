@@ -23,6 +23,7 @@ open GaussianBarnesCanonicalCofinalTaylorMixedGridRows (forward_rows backward_ro
 open GaussianBarnesCanonicalFiniteCentralExponential (finiteNameF finiteData)
 open GaussianBarnesCanonicalFiniteTaylorDiskGridLimit (analyticGain clockGain)
 open GaussianBarnesCanonicalFiniteTaylorGridLeading (coefficient scaled_leading)
+open GaussianBarnesCanonicalFiniteTaylorGridLimit (native_lower)
 open GaussianBarnesCanonicalFiniteTaylorGridObservations (scaledPolynomial scaled_polynomial_length)
 open GaussianBarnesCanonicalFiniteTaylorNormalizedGridBudget
   (denominator denominator_positive normalizedNumeratorWithGains rowDenominator row_denominator_positive
@@ -30,18 +31,17 @@ open GaussianBarnesCanonicalFiniteTaylorNormalizedGridBudget
 open GaussianBarnesCanonicalHigherRows (previous)
 open GaussianBarnesCanonicalLogCofinal (source)
 open GaussianBarnesCanonicalWeightedTaylorBallSource (stepDivisor)
-open GaussianL1 (norm1 norm1_square_le_two_normSq normSq_le_norm1_square)
+open GaussianL1 (norm1 normSq_le_norm1_square)
 open GaussianPolynomialForwardDifferenceGridEvenError (observedDouble even_error)
 open GaussianPolynomialForwardDifferenceGridError (rowBound)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product qmul qzero)
-open GaussianRationalLowerBounds (lower lower_from_representation)
+open GaussianRationalHorner (ofGaussian positive_product qmul qzero)
+open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalNaturalScale (natScale natScale_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 local notation "gneg" => ComplexLogarithmRemainder.neg
 
 def combinedGridCost (q z h R B r M : PTm n) : PTm n :=
@@ -62,13 +62,6 @@ def value (t q z h R B r M : PTm n) : PTm n :=
 def numerator (t q z h R B r M : PTm n) : PTm n :=
   normalizedNumeratorWithGains q t B (norm1 h) M (combinedGridCost q z h R B r M)
     (combinedAnalyticGain R M) (combinedClockGain R)
-
-private theorem step_lower (h B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] lower (ofGaussian h B) (norm1 h) (two*B) := by
-  apply lower_from_representation _ h B _ _ hB (positive_product _ _ (le_succ_self one) hB)
-    (ofGaussian_represents h B hB)
-  have hs := norm1_square_le_two_normSq (Γ := Γ) h
-  ipra_le 𝔞(B)*𝔞(B)*(sl hs+2*𝔞(normSq h))
 
 private theorem combined_row_numerator (t q z h R B r M : PTm n) :
     let H := norm1 h
@@ -115,7 +108,7 @@ theorem grid_rate_of_rows (t q z h R B r M F W : PTm n)
   have hD : Γ ⊢[PRAAx] le one D := row_denominator_positive q t B M hB
   have h₂B := positive_product two B (le_succ_self one) hB
   have lowerStep : Γ ⊢[PRAAx] lower w one B := GaussianNamedDifferenceQuotient.parameter_lower h B (.andI hB hn)
-  have raw := even_error F W P₁ P₂ N w H (two*B) A₁ A₂ D hH h₂B (step_lower h B hB) hD hforward hbackward
+  have raw := even_error F W P₁ P₂ N w H (two*B) A₁ A₂ D hH h₂B (native_lower h B hB) hD hforward hbackward
   have coeff := GaussianPolynomialForwardDifferenceGridOppositeCoefficient.coefficient P N qzero w w B
     (scaled_polynomial_length t q z R B (two*H) r M N) hB lowerStep
   have leading := scaled_leading (Γ := Γ) (ap2 finiteNameF t (finiteData z (R+one) B r)) q z R B (two*H) r M

@@ -63,7 +63,7 @@ def observationClock (z h R B M : PTm n) : PTm n :=
 
 def gain (R M : PTm n) : PTm n := analyticCoefficient R M+num 10
 
-private theorem double_bound (x y A D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
+theorem double_bound (x y A D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] distanceBounded x y A D) :
     Γ ⊢[PRAAx] distanceBounded (natScale two x) (natScale two y) (two*A) D :=
   distance_congr (natScale_as_product two x).eqSymm (natScale_as_product two y).eqSymm (.eqRefl _) (.eqRefl _)
