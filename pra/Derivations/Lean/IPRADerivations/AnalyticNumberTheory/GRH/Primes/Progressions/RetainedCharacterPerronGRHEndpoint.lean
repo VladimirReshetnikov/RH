@@ -534,4 +534,24 @@ theorem grh_of_reports_with_active_principal
     (.andI (RetainedStrictLeftReport.report_accepted_of_wide_ordinate N N q hq data.andE₂.andE₁)
       (RetainedStrictLeftReport.report_accepted_of_wide_ordinate N (two*N) q hq data.andE₂.andE₂)))
 
+/-- At both cutoffs discharge the wider principal band whenever the
+actual modulus is a prime power recognized by the arithmetic test. -/
+def remainingReportInputsWithComputedPrincipal {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (CountedDiskPrincipalAllModuliRealReport.computedPowerReport q N N ⋏
+   CountedDiskPrincipalAllModuliRealReport.computedPowerReport q N (two*N)) ⋏
+    RetainedStrictLeftReport.remainingOutsideWideOrdinate N N q ⋏
+    RetainedStrictLeftReport.remainingOutsideWideOrdinate N (two*N) q
+
+theorem grh_of_reports_with_computed_principal
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsWithComputedPrincipal reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_report_inputs (@remainingReportInputsWithComputedPrincipal) _ h
+  intro k Θ N q hq hN data
+  have principal := CountedDiskPrincipalAllModuliRealReport.computed_power_two_cutoff_certificates q N hq hN data.andE₁
+  exact .andI principal.andE₁ (.andI principal.andE₂
+    (.andI (RetainedStrictLeftReport.report_accepted_of_wide_ordinate N N q hq data.andE₂.andE₁)
+      (RetainedStrictLeftReport.report_accepted_of_wide_ordinate N (two*N) q hq data.andE₂.andE₂)))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint
