@@ -495,7 +495,7 @@ need the earlier principal report test. -/
 def remainingNodeOutsidePhysicalStrip (q J L S H j u : PTm n) : Fm PTm n :=
   CountedDiskPrincipalPhysicalOrdinate.outsideStrip q J L S H j u ⟶ remainingNodeOutsideOrdinateBand q J L S H j u
 
-private theorem physical_strip_payment : CountedDiskPrincipalRawReport.paysNodeFloor (@remainingNodeOutsidePhysicalStrip n) := by
+theorem physical_strip_payment : CountedDiskPrincipalRawReport.paysNodeFloor (@remainingNodeOutsidePhysicalStrip n) := by
   unfold CountedDiskPrincipalRawReport.paysNodeFloor
   intro Δ q J L S H i j u hq hL hS hH hl hr hj hu M B near test
   refine (CountedDiskPrincipalPhysicalOrdinate.floor_or_outside q J L S H i j u hq hL hS hH hl hr hj hu near).orE Prf.hyp0 ?_

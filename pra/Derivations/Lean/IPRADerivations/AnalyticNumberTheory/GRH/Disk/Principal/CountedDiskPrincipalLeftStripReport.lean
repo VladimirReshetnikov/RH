@@ -95,7 +95,7 @@ def remainingNode (q J L S H j u : PTm n) : Fm PTm n :=
 
 def remainingReport (q N y : PTm n) := reportTest remainingNode q N y
 
-private theorem payable (q y N S H j u : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+theorem payable (q y N S H j u : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hN : Γ ⊢[PRAAx] le (num 100) N) :
     let J := reportJT q y
     let L := reportLT N
