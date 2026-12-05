@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalReciprocalLower
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalWeightedApartness
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalConjugation
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylorRightEdgeMargin
 
 /-! # Rational factors on the normalized counted disk
 
@@ -64,7 +64,7 @@ theorem denominator_bounds (a z : PTm n)
   have h3 : Γ ⊢[PRAAx] bounded p (num 3) (num 4) :=
     bounded_radius_mono _ _ _ _ _ (Common.one_le_mul _ _ h15 h5) h4
       (le_of_eq_add (d := one) (by ipra_ring)) hp
-  have positive := RetainedTaylorRightEdgeMargin.lower_of_near_unit d
+  have positive := GaussianRationalWeightedApartness.lower_of_near_unit d
     (denominator_distance a z (num 3) (num 4) h4 h3)
   have cap : Γ ⊢[PRAAx] bounded d two one :=
     bounded_radius_mono _ _ _ _ _ (Common.one_le_mul _ _ (le_refl one) h4) (le_refl one)

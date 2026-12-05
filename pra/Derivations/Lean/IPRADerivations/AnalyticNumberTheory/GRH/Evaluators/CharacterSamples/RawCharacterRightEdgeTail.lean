@@ -1,8 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimePrefix
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterStridedName
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.TrivialRange
-import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.LocalEulerScheduledUnit
-import IPRADerivations.Analysis.Series.ReciprocalSquares.GaussianScaledReciprocalSquareInterval
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterRightStripTail
 
 /-! # Absolute decay of the original raw character terms at the right edge -/
 
@@ -12,31 +8,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterRightEdgeTail
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexQuarticVariation (weight weightedPhase weighted_phase_bound)
+open ComplexQuarticVariation (weightedPhase weighted_phase_bound)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianRationalMetric (bounded)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalReciprocal (bounded_product bound_congr)
 open GeneratedExponentTables (count)
 open ChangedLevelPrimePrefix (source_row prefixData)
 open ChangedLevelCharacterSamples (sample)
 open ChangedLevelPrimeFactor (primeSample)
+open RawCharacterRightStripTail (power_weight named_against_first_of_prefix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem fourth_power_weight (K a b N : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (num 4*b) a)
     (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] le (pw N (num 4)*rootWeight K a b N) (unit K) := by
-  let w := rootWeight K a b N
-  let S := pw N (num 4)
-  have small : Γ ⊢[PRAAx] le (pw S b) (pw N a) :=
-    le_congr (pw_pow N (num 4) b).eqSymm (.eqRefl _) (pw_le_pw_exp hN ha)
-  have test : Γ ⊢[PRAAx] le (pw (S*w) b) (pw (unit K) b) :=
-    le_congr ((pw_mul_bases S w b).eqTrans (mul_comm _ _)).eqSymm (pw_pow two K b).eqSymm
-      (le_trans (mul_le_mul_left (pw w b) small) (rw_spec_le K a b N hb))
-  have bs := Common.pos_of_one_le hb
-  exact PowerCleared.pw_le_cancel (le_congr (congrAp2 powF bs (.eqRefl _)) (congrAp2 powF bs (.eqRefl _)) test)
+    Γ ⊢[PRAAx] le (pw N (num 4)*rootWeight K a b N) (unit K) :=
+  power_weight (num 4) K a b N hb ha hN
 
 theorem raw_factor_bound (q ordinal c K p N a b tpos tneg den : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
@@ -60,7 +49,7 @@ theorem raw_factor_bound (q ordinal c K p N a b tpos tneg den : PTm n)
 open CorrectedCharacterWeightedTail (body)
 open GaussianRationalFiniteProduct (offset_at)
 open GaussianScaledReciprocalSquareInterval (rows tail_bound)
-open GaussianRationalFiniteSum (sum sum_canonical)
+open GaussianRationalFiniteSum (sum)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_triangle_same)
 open ChangedLevelPrimePrefix (subst_prefixData)
 open GeneratedExponentTables (subst_count)
@@ -128,7 +117,7 @@ theorem prefix_against_first (q ordinal c K p L a b tpos tneg den : PTm n)
   have htail := tail_after_two q ordinal c K p L a b tpos tneg den hq ho hc hb ha hd
   have hsplit := GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) body two L x
   have tw := (GaussianRationalSyntheticDivision.qsub_congr hsplit (.eqRefl v)).eqTrans
-    (GaussianRationalSyntheticDivision.qadd_sub_cancel v Y (sum_canonical (offB body) L (pairT two x)))
+    (GaussianRationalSyntheticDivision.qadd_sub_cancel v Y (GaussianRationalFiniteSum.sum_canonical (offB body) L (pairT two x)))
   have ht : Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded w v (num 6) (num 9*two) :=
     bound_congr tw.eqSymm (.eqRefl _) (.eqRefl _) htail
   have hs := raw_factor_bound q ordinal c K p two a b tpos tneg den hq ho hc (le_succ_self one) hb ha hd
@@ -161,46 +150,10 @@ theorem named_against_first (s q ordinal a b tpos tneg den R stride : PTm n)
     let K := RawCharacterWeightPrecision.weightClock q t
     Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded
       (ap2 RawCharacterStridedName.nameF s (RawCharacterStridedName.data q ordinal a b tpos tneg den R stride))
-      (primeSample q ordinal c K p one a b tpos tneg den) (num 17) (num 24) := by
-  let stage := RawCharacterStridedName.stage s q R stride
-  let t := stride*stage
-  let p := RawCharacterPrecision.cutoffClock q t
-  let c := RetainedCharacterDyadicCycle.cycleSamplePrecision q p
-  let K := RawCharacterWeightPrecision.weightClock q t
-  let N := q*ComplexQuarticDyadicTail.dyadic t
-  let L := monus N two
-  let x := prefixData q ordinal c K p a b tpos tneg den
-  have hs₁ : Γ ⊢[PRAAx] le s stage := le_add_right _ _
-  have hs₂ : Γ ⊢[PRAAx] le stage t :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right stage h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂)
-  have ht := le_trans hs (le_trans hs₁ hs₂)
-  have htp : Γ ⊢[PRAAx] le t p := le_trans
-    (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right t (Common.one_le_succ (num 2))))
-    (le_add_left (num 3*t) q)
-  have hpc : Γ ⊢[PRAAx] le (p+num 526) c :=
-    add_le_add_right (num 526) (le_add_left p _)
-  have hc : Γ ⊢[PRAAx] le (num 552) c :=
-    le_trans (le_congr (by ipra_ring) (.eqRefl _) (add_le_add_right (num 526) (le_trans ht htp))) hpc
-  have h1 : Γ ⊢[PRAAx] le one t :=
-    le_trans (le_congr (.eqRefl _) (by ipra_ring) (le_add_right one (num 25))) ht
-  have d2 : Γ ⊢[PRAAx] le two (ComplexQuarticDyadicTail.dyadic one) := by
-    have e : Γ ⊢[PRAAx] ComplexQuarticDyadicTail.dyadic one ≐ num 4 :=
-      (congrAp2 powF (Common.mul_one_right two) (.eqRefl two)).eqTrans
-        ((Common.pw_two two).eqTrans (by ipra_ring))
-    exact le_congr (.eqRefl _) ((by ipra_ring : Γ ⊢[PRAAx] two+two ≐ num 4).eqTrans e.eqSymm)
-      (le_add_right two two)
-  have hN : Γ ⊢[PRAAx] le two N :=
-    le_trans (le_trans d2 (ComplexQuarticDyadicTail.dyadic_monotone h1))
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ h.andE₁))
-  have split : Γ ⊢[PRAAx] sum body N x ≐ sum body (two+L) x := by
-    ipra_congr (sum body (var 0) (var 1) : PTm 2)
-      with [eq_add_of_le hN,.eqRefl x] using [GaussianRationalFiniteSum.subst_sum]
-  have hq := Common.pos_of_one_le h.andE₁
-  have read := (RawCharacterStridedName.sample_at (Γ := Γ) s q ordinal a b tpos tneg den R stride).eqTrans split
-  have first := GaussianRationalFiniteSum.sum_singleton body x
-    (source_row q ordinal c K p a b tpos tneg den zero hq) (GaussianRationalHorner.qmul_canonical _ _)
-  exact GaussianRationalDistanceOrder.distance_congr read.eqSymm first (.eqRefl _) (.eqRefl _)
-    (prefix_against_first q ordinal c K p L a b tpos tneg den hq h.andE₂.andE₁ hc
-      h.andE₂.andE₂.andE₁ ha h.andE₂.andE₂.andE₂.andE₂.andE₁)
+      (primeSample q ordinal c K p one a b tpos tneg den) (num 17) (num 24) :=
+  named_against_first_of_prefix s q ordinal a b tpos tneg den R stride two (num 17) (num 24) h hs
+    (le_congr (.eqRefl _) (by ipra_ring) (le_add_right two two)) (fun hc _ =>
+      prefix_against_first q ordinal _ _ _ _ a b tpos tneg den (Common.pos_of_one_le h.andE₁)
+        h.andE₂.andE₁ hc h.andE₂.andE₂.andE₁ ha h.andE₂.andE₂.andE₂.andE₂.andE₁)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterRightEdgeTail

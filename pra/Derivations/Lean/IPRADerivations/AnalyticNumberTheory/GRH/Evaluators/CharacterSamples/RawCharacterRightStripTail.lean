@@ -1,4 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterRightEdgeTail
+import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimePrefix
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterStridedName
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.TrivialRange
+import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.LocalEulerScheduledUnit
+import IPRADerivations.Analysis.Series.ReciprocalSquares.GaussianScaledReciprocalSquareInterval
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseMagnitude
 
 /-! # Sharp absolute row decay of the original sampler on the right strip -/
@@ -20,19 +24,25 @@ open ChangedLevelPrimeFactor (primeSample)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem square_weight (K a b N : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (two*b) a)
+theorem power_weight (e K a b N : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (e*b) a)
     (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] le (pw N two*rootWeight K a b N) (unit K) := by
+    Γ ⊢[PRAAx] le (pw N e*rootWeight K a b N) (unit K) := by
   let w := rootWeight K a b N
-  let S := pw N two
+  let S := pw N e
   have small : Γ ⊢[PRAAx] le (pw S b) (pw N a) :=
-    le_congr (pw_pow N two b).eqSymm (.eqRefl _) (pw_le_pw_exp hN ha)
+    le_congr (pw_pow N e b).eqSymm (.eqRefl _) (pw_le_pw_exp hN ha)
   have test : Γ ⊢[PRAAx] le (pw (S*w) b) (pw (unit K) b) :=
     le_congr ((pw_mul_bases S w b).eqTrans (mul_comm _ _)).eqSymm (pw_pow two K b).eqSymm
       (le_trans (mul_le_mul_left (pw w b) small) (rw_spec_le K a b N hb))
   have bs := Common.pos_of_one_le hb
   exact PowerCleared.pw_le_cancel (le_congr (congrAp2 powF bs (.eqRefl _)) (congrAp2 powF bs (.eqRefl _)) test)
+
+theorem square_weight (K a b N : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (two*b) a)
+    (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] le (pw N two*rootWeight K a b N) (unit K) :=
+  power_weight two K a b N hb ha hN
 
 theorem phase_bound (p N tpos tneg den : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le one den) (hp : Γ ⊢[PRAAx] le (num 7) p) :
@@ -178,25 +188,33 @@ theorem strip_prefix_against_first (q ordinal c K p L a b tpos tneg den : PTm n)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (distance_triangle_same z v u _ _ _ h576 (distance_triangle_same z w v _ _ _ h576 bTail b3) b2)
 
-/-- A sufficiently late original raw name observation has the same
-uniform estimate relative to its literal first term. -/
-theorem named_against_first (s q ordinal a b tpos tneg den R stride : PTm n)
+/-- Lift a finite prefix distance at cutoff stage `m ≤ 4` to the named strided sample. -/
+theorem named_against_first_of_prefix (s q ordinal a b tpos tneg den R stride m A B : PTm n)
     (h : Γ ⊢[PRAAx] RawCharacterStridedName.source q ordinal a b tpos tneg den R stride)
-    (ha : Γ ⊢[PRAAx] le (two*b) a) (hs : Γ ⊢[PRAAx] le (num 26) s) :
+    (hs : Γ ⊢[PRAAx] le (num 26) s) (hm : Γ ⊢[PRAAx] le m (num 4))
+    (hprefix : let t := stride*RawCharacterStridedName.stage s q R stride
+      let p := RawCharacterPrecision.cutoffClock q t
+      let c := RetainedCharacterDyadicCycle.cycleSamplePrecision q p
+      let K := RawCharacterWeightPrecision.weightClock q t
+      let L := monus (q*ComplexQuarticDyadicTail.dyadic t) m
+      (Γ ⊢[PRAAx] le (num 552) c) → (Γ ⊢[PRAAx] le (num 7) p) →
+      (Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded
+        (sum body (m+L) (prefixData q ordinal c K p a b tpos tneg den))
+        (sum body one (prefixData q ordinal c K p a b tpos tneg den)) A B)) :
     let t := stride*RawCharacterStridedName.stage s q R stride
     let p := RawCharacterPrecision.cutoffClock q t
     let c := RetainedCharacterDyadicCycle.cycleSamplePrecision q p
     let K := RawCharacterWeightPrecision.weightClock q t
     Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded
       (ap2 RawCharacterStridedName.nameF s (RawCharacterStridedName.data q ordinal a b tpos tneg den R stride))
-      (primeSample q ordinal c K p one a b tpos tneg den) (num 425) (num 576) := by
+      (primeSample q ordinal c K p one a b tpos tneg den) A B := by
   let stage := RawCharacterStridedName.stage s q R stride
   let t := stride*stage
   let p := RawCharacterPrecision.cutoffClock q t
   let c := RetainedCharacterDyadicCycle.cycleSamplePrecision q p
   let K := RawCharacterWeightPrecision.weightClock q t
   let N := q*ComplexQuarticDyadicTail.dyadic t
-  let L := monus N (num 3)
+  let L := monus N m
   let x := prefixData q ordinal c K p a b tpos tneg den
   have hs₁ : Γ ⊢[PRAAx] le s stage := le_add_right _ _
   have hs₂ : Γ ⊢[PRAAx] le stage t :=
@@ -213,15 +231,15 @@ theorem named_against_first (s q ordinal a b tpos tneg den R stride : PTm n)
     le_trans (le_of_eq_add (d := num 19) (by ipra_ring)) (le_trans ht htp)
   have h1 : Γ ⊢[PRAAx] le one t :=
     le_trans (le_congr (.eqRefl _) (by ipra_ring) (le_add_right one (num 25))) ht
-  have d3 : Γ ⊢[PRAAx] le (num 3) (ComplexQuarticDyadicTail.dyadic one) := by
+  have dm : Γ ⊢[PRAAx] le m (ComplexQuarticDyadicTail.dyadic one) := by
     have e : Γ ⊢[PRAAx] ComplexQuarticDyadicTail.dyadic one ≐ num 4 :=
       (congrAp2 powF (Common.mul_one_right two) (.eqRefl two)).eqTrans
         ((Common.pw_two two).eqTrans (by ipra_ring))
-    exact le_congr (.eqRefl _) e.eqSymm (le_succ_self (num 3))
-  have hN : Γ ⊢[PRAAx] le (num 3) N :=
-    le_trans (le_trans d3 (ComplexQuarticDyadicTail.dyadic_monotone h1))
+    exact le_trans hm (le_congr (.eqRefl _) e.eqSymm (le_refl (num 4)))
+  have hN : Γ ⊢[PRAAx] le m N :=
+    le_trans (le_trans dm (ComplexQuarticDyadicTail.dyadic_monotone h1))
       (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ h.andE₁))
-  have split : Γ ⊢[PRAAx] sum body N x ≐ sum body (num 3+L) x := by
+  have split : Γ ⊢[PRAAx] sum body N x ≐ sum body (m+L) x := by
     ipra_congr (sum body (var 0) (var 1) : PTm 2)
       with [eq_add_of_le hN,.eqRefl x] using [GaussianRationalFiniteSum.subst_sum]
   have hq := Common.pos_of_one_le h.andE₁
@@ -229,7 +247,23 @@ theorem named_against_first (s q ordinal a b tpos tneg den R stride : PTm n)
   have first := GaussianRationalFiniteSum.sum_singleton body x
     (source_row q ordinal c K p a b tpos tneg den zero hq) (GaussianRationalHorner.qmul_canonical _ _)
   exact GaussianRationalDistanceOrder.distance_congr read.eqSymm first (.eqRefl _) (.eqRefl _)
-    (strip_prefix_against_first q ordinal c K p L a b tpos tneg den hq h.andE₂.andE₁ hc hp
-      h.andE₂.andE₂.andE₁ ha h.andE₂.andE₂.andE₂.andE₂.andE₁)
+    (hprefix hc hp)
+
+/-- A sufficiently late original raw name observation has the same
+uniform estimate relative to its literal first term. -/
+theorem named_against_first (s q ordinal a b tpos tneg den R stride : PTm n)
+    (h : Γ ⊢[PRAAx] RawCharacterStridedName.source q ordinal a b tpos tneg den R stride)
+    (ha : Γ ⊢[PRAAx] le (two*b) a) (hs : Γ ⊢[PRAAx] le (num 26) s) :
+    let t := stride*RawCharacterStridedName.stage s q R stride
+    let p := RawCharacterPrecision.cutoffClock q t
+    let c := RetainedCharacterDyadicCycle.cycleSamplePrecision q p
+    let K := RawCharacterWeightPrecision.weightClock q t
+    Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded
+      (ap2 RawCharacterStridedName.nameF s (RawCharacterStridedName.data q ordinal a b tpos tneg den R stride))
+      (primeSample q ordinal c K p one a b tpos tneg den) (num 425) (num 576) :=
+  named_against_first_of_prefix s q ordinal a b tpos tneg den R stride (num 3) (num 425) (num 576) h hs
+    (le_succ_self (num 3)) (fun hc hp =>
+      strip_prefix_against_first q ordinal _ _ _ _ a b tpos tneg den (Common.pos_of_one_le h.andE₁)
+        h.andE₂.andE₁ hc hp h.andE₂.andE₂.andE₁ ha h.andE₂.andE₂.andE₂.andE₂.andE₁)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterRightStripTail

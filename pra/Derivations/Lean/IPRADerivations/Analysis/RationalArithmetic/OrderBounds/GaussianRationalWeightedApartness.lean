@@ -71,4 +71,22 @@ theorem lower_after_relative_error (r t A B k : PTm n)
       𝔞(k*succ k*succ k)*natEq (eq_add_of_le hlow) + 𝔞(succ k)*natEq (eq_add_of_le hupper)
   exact lower_from_representation t T D A H hD hH hT (Common.mul_cancel_le hC hscaled)
 
+/-- A value within three quarters of one has norm at least one quarter. -/
+theorem lower_of_near_unit (A : PTm n)
+    (h : Γ ⊢[PRAAx] distanceBounded A GaussianRationalReciprocal.qone (num 3) (num 4)) :
+    Γ ⊢[PRAAx] lower A one (num 4) := by
+  have h4 : Γ ⊢[PRAAx] le one (num 4) := Common.one_le_succ (num 3)
+  have oneLower : Γ ⊢[PRAAx] lower (GaussianRationalReciprocal.qone : PTm n) one one :=
+    lower_from_representation GaussianRationalReciprocal.qone ComplexLogarithmRemainder.oneCode one one one
+      (le_refl _) (le_refl _) (GaussianRationalHorner.ofGaussian_represents _ _ (le_refl _))
+      (le_congr (by ipra_ring)
+        ((congrMul (one_mul one) ComplexLogarithmRemainder.normSq_one).eqTrans (one_mul _)).eqSymm
+        (le_refl one))
+  have near := GaussianRationalDistanceOrder.distance_symmetric A GaussianRationalReciprocal.qone
+    (num 3) (num 4) h4 h
+  have l := lower_after_relative_error GaussianRationalReciprocal.qone A one one (num 3)
+    (le_refl one) (Common.one_le_succ (num 2)) oneLower
+    (GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (by ipra_ring) near)
+  exact GaussianRationalLowerBounds.lower_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) l
+
 end LeanProofs.IPRA.Analysis.GaussianRationalWeightedApartness

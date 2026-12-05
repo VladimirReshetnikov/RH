@@ -1,8 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterRightStripTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylorRightEdgeMargin
-import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimeIdentity
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.GeneratedVertexNormSamples
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalWeightedApartness
 
 /-! # A fixed margin at the original retained right strip -/
 
@@ -13,23 +11,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorRightStripMargi
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_radius_mono)
 open GaussianRationalReciprocal (qone)
 open GeneratedExponentTables (count)
 open GeneratedVertexNormSamples (values)
 open QuadraticRightBoxGrid (centeredVertex)
-open RetainedTaylorRightEdgeMargin (stored_against_raw lower_of_near_unit)
+open RetainedTaylorRightEdgeMargin (stored_near_unit_of_raw lower_of_near_unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private def head (s q ordinal S H i j : PTm n) : PTm n :=
-  let t := num 16*RawCharacterStridedName.stage s q H (num 16)
-  let p := RawCharacterPrecision.cutoffClock q t
-  let c := RetainedCharacterDyadicCycle.cycleSamplePrecision q p
-  let K := RawCharacterWeightPrecision.weightClock q t
-  ChangedLevelPrimeFactor.primeSample q ordinal c K p one i S j (S*H) S
 
 def value (q ordinal J k S H i j : PTm n) :=
   entry (values q J k (centeredVertex J S H i j)) (succ ordinal)
@@ -44,34 +34,21 @@ theorem stored_near_unit (r q ordinal J k S H i j : PTm n)
     (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock r) k) :
     Γ ⊢[PRAAx] distanceBounded (value q ordinal J k S H i j) qone (num 3) (num 4) := by
   let s := r+num 26
-  let rawF := RawCharacterStridedName.nameF
-  let y := RawCharacterStridedName.data q ordinal i S j (S*H) S H (num 16)
-  let V := ap2 rawF s y
-  let A := value q ordinal J k S H i j
   have leftGuard : Γ ⊢[PRAAx] le S (num 32*i) :=
     le_trans (le_trans (le_of_eq_add (d := S) (by ipra_ring)) hleft)
       (le_of_eq_add (d := num 31*i) (by ipra_ring))
   have hraw : Γ ⊢[PRAAx] RawCharacterStridedName.source q ordinal i S j (S*H) S H (num 16) :=
     .andI hq (.andI ho (.andI hS (.andI (le_congr (.eqRefl _) (by ipra_ring) leftGuard) (.andI hS
       (.andI (RetainedWideVertexAgreement.vertex_ordinate_bound S H j hS hj) (Common.one_le_succ (num 15)))))))
-  have hh : Γ ⊢[PRAAx] head s q ordinal S H i j ≐ qone :=
-    ChangedLevelPrimeIdentity.prime_sample_one q ordinal _ _ _ i S j (S*H) S (Common.pos_of_one_le hq) ho
-  have raw : Γ ⊢[PRAAx] distanceBounded V qone (num 425) (num 576) :=
-    distance_congr (.eqRefl _) hh (.eqRefl _) (.eqRefl _)
-      (RawCharacterRightStripTail.named_against_first s q ordinal i S j (S*H) S H (num 16)
-        hraw hleft (le_add_left (num 26) r))
-  have near := stored_against_raw r s q ordinal J k S H i j hq ho hS leftGuard hright hj hJ
-    (le_add_right r (num 26)) hk
-  have h2304 : Γ ⊢[PRAAx] le one (num 2304) := Common.one_le_succ (num 2303)
   have hr256 : Γ ⊢[PRAAx] le (num 256) (unit r) :=
     le_congr (pw_numeral 2 8) (.eqRefl _) (GaussianExponentialReference.unit_monotone hr)
-  have a := distance_radius_mono A V (num 3) (unit r) (num 27) (num 2304) (unit_positive r) h2304
-    (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 27) hr256)) near
-  have b := distance_radius_mono V qone (num 425) (num 576) (num 1700) (num 2304)
-    (Common.one_le_succ (num 575)) h2304 (le_of_eq_add (d := zero) (by ipra_ring)) raw
-  exact distance_radius_mono A qone (num 27+num 1700) (num 2304) (num 3) (num 4) h2304
-    (Common.one_le_succ (num 3)) (le_of_eq_add (d := num 4) (by ipra_ring))
-    (distance_triangle_same A V qone _ _ _ h2304 a b)
+  exact stored_near_unit_of_raw r q ordinal J k S H i j (num 425) (num 576) (num 2304) (num 27) (num 1700)
+    hq ho hS leftGuard hright hj hJ hk
+    (RawCharacterRightStripTail.named_against_first s q ordinal i S j (S*H) S H (num 16)
+      hraw hleft (le_add_left (num 26) r))
+    (Common.one_le_succ (num 2303)) (Common.one_le_succ (num 575))
+    (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 27) hr256))
+    (le_of_eq_add (d := zero) (by ipra_ring)) (le_of_eq_add (d := num 4) (by ipra_ring))
 
 /-- The original stored nonprincipal Taylor value has norm at least one
 quarter at each right-strip vertex with the stated report height. -/
