@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalComputedPowerCenter
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalActiveReportMap
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalFixedPrimePowerBand
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalFixedRealBand
@@ -327,11 +328,14 @@ private def outsideActiveFixed (q J z : PTm n) : Fm PTm n :=
   let D := CountedDiskPrincipalAllModuliRealBand.widthDenominator q zero
   le b a ⋎ lt b (D*height (imaginaryPositive z) (imaginaryNegative z))
 
-private def outsideActiveStronger (q J L z : PTm n) : Fm PTm n :=
+private def outsideActivePrimeGeometry (q J z : PTm n) : Fm PTm n :=
   let b := rawDen z
   let a := realNumerator (anchor J) z
   let D := CountedDiskPrincipalFixedPrimePowerBand.widthDenominator q
-  (lt q two ⋎ (le b a ⋎ lt b (D*height (imaginaryPositive z) (imaginaryNegative z)))) ⋎ smallFixedCenter q J L z
+  lt q two ⋎ (le b a ⋎ lt b (D*height (imaginaryPositive z) (imaginaryNegative z)))
+
+private def outsideActiveStronger (q J L z : PTm n) : Fm PTm n :=
+  outsideActivePrimeGeometry q J z ⋎ smallFixedCenter q J L z
 
 private def strongerActiveNode (q J L S H j u : PTm n) : Fm PTm n :=
   let z := chartPoint (vertexCenter J S H j) u
@@ -382,5 +386,61 @@ theorem stronger_active_two_cutoff_certificates (q N : PTm n) (hq : Γ ⊢[PRAAx
     Γ ⊢[PRAAx] (leftCertificateBit q N N ≐ one) ⋏ (leftCertificateBit q N (two*N) ≐ one) :=
   stronger_two_cutoff_certificates q N hq hN
     (.andI (stronger_of_active q N N hq hN test.andE₁) (stronger_of_active q N (two*N) hq hN test.andE₂))
+
+private def outsideComputedPower (q J L z : PTm n) : Fm PTm n :=
+  outsideActivePrimeGeometry q J z ⋎
+    (neg (CountedDiskPrincipalComputedPowerCenter.candidate q ≐ q) ⋏ smallFixedCenter q J L z)
+
+private def computedPowerNode (q J L S H j u : PTm n) : Fm PTm n :=
+  let z := chartPoint (vertexCenter J S H j) u
+  outsideComputedPower q J L z ⟶ outsideActiveFixed q J z ⟶ CountedDiskPrincipalNearRealReport.remainingNode q J L S H j u
+
+/-- Use the same active mesh and leave a scalar real-center check only
+when the computed least-prime-factor power differs from the modulus. -/
+def computedPowerReport (q N y : PTm n) := reportTest computedPowerNode q N y
+
+private theorem outside_computed_power (q J L z : PTm n)
+    (half : Γ ⊢[PRAAx] le (rawDen z) (two*realNumerator (anchor J) z))
+    (h : Γ ⊢[PRAAx] outsideActiveStronger q J L z) : Γ ⊢[PRAAx] outsideComputedPower q J L z := by
+  let b := rawDen z
+  let a := realNumerator (anchor J) z
+  let p := CountedDiskPrincipalComputedPowerCenter.candidate q
+  refine h.orE (.orI₁ Prf.hyp0) ?_
+  refine (lt_or_le q two).orE (.orI₁ (.orI₁ Prf.hyp0)) ?_
+  refine (lt_or_le a b).orE ?_ (.orI₁ (.orI₂ (.orI₁ Prf.hyp0)))
+  refine (eq_or_ne p q).orE ?_ (.orI₂ (.andI Prf.hyp0 (hyp2.wk)))
+  let Δ := (p ≐ q) :: lt a b :: le two q :: smallFixedCenter q J L z :: Γ
+  have hq : Δ ⊢[PRAAx] le two q := hyp2
+  have hh : Δ ⊢[PRAAx] le b (two*a) := half.wk.wk.wk.wk
+  have ha : Δ ⊢[PRAAx] le one a := Common.one_le_of_pos (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.pos_of_eq_mul
+    (Common.pos_of_one_le (le_trans (raw_den_positive z) hh)) (.eqRefl (two*a)))
+  have floor := CountedDiskPrincipalComputedPowerCenter.floor_of_candidate q L a b hq Prf.hyp0 ha Prf.hyp1 hh
+  exact le_lt_absurd _ floor hyp2.wk
+
+private theorem active_of_computed_power (q N y : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (test : Γ ⊢[PRAAx] computedPowerReport q N y) : Γ ⊢[PRAAx] strongerActiveReport q N y := by
+  apply CountedDiskPrincipalActiveReportMap.map_active computedPowerNode strongerActiveNode q N y hq hN _ test
+  intro Δ S j u _ _
+  dsimp only
+  intro half h
+  let q' := liftParameter q
+  let J := liftParameter (reportJT q y)
+  let L := liftParameter (reportLT N)
+  let H := Syn.shift (liftGrid (reportJT q y)+num 8)
+  let z := chartPoint (vertexCenter J S H j) u
+  change Δ ⊢[PRAAx] outsideActiveStronger q' J L z ⟶
+    (outsideActiveFixed q' J z ⟶ CountedDiskPrincipalNearRealReport.remainingNode q' J L S H j u)
+  have tested : Δ ⊢[PRAAx] outsideComputedPower q' J L z ⟶
+    (outsideActiveFixed q' J z ⟶ CountedDiskPrincipalNearRealReport.remainingNode q' J L S H j u) := h
+  exact .impI (tested.wk.impE (outside_computed_power q' J L z half.wk Prf.hyp0))
+
+/-- Both original principal scans recognize and pay exact prime-power
+center floors within the same uniformly quantified modulus input. -/
+theorem computed_power_two_cutoff_certificates (q N : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (test : Γ ⊢[PRAAx] computedPowerReport q N N ⋏ computedPowerReport q N (two*N)) :
+    Γ ⊢[PRAAx] (leftCertificateBit q N N ≐ one) ⋏ (leftCertificateBit q N (two*N) ≐ one) :=
+  stronger_active_two_cutoff_certificates q N hq hN
+    (.andI (active_of_computed_power q N N hq hN test.andE₁) (active_of_computed_power q N (two*N) hq hN test.andE₂))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalAllModuliRealReport
