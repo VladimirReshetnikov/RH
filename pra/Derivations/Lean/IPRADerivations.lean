@@ -2073,6 +2073,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPri
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRealMeanRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRealMean
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRealMeanName
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRealWeightStep
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderNegativeEntry
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEntrySlope
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricPrimeNormalizedSuffix
