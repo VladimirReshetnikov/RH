@@ -3,6 +3,8 @@ import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterProgressionColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicBound
+import IPRADerivations.Analysis.Polynomials.Interpolation.GaussianRationalLagrangeCardinals
+import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 
 /-! Support and inverse-residue facts for the actual quadratic-twist
 character-column projection. -/
@@ -186,5 +188,110 @@ theorem twisted_residue_signed_split (d q x : PTm n) :
     change Γ ⊢[PRAAx] on*(monus one a+b)+on*a ≐ on*(monus one a+b+a)
     ipra_ring
   exact start.eqTrans ((congrMul (.eqRefl on) core).eqTrans (by ipra_ring))
+
+/-- A signed quadratic bit on the residue-one fiber of the product
+modulus. The unit bit guards the finite inverse selector. -/
+def signedFiberWeight (positive : Bool) (g q d : PTm n) : PTm n :=
+  eqb (gcd g (q*d)) one*
+    (eqb (rem g q) (rem one q)*inst2 (if positive then quadP else quadM) g d)
+
+theorem signed_fiber_nonunit (positive : Bool) (g q d : PTm n)
+    (h : Γ ⊢[PRAAx] neg (gcd g (q*d) ≐ one)) :
+    Γ ⊢[PRAAx] signedFiberWeight positive g q d ≐ zero :=
+  (congrMul (eqb_of_ne h) (.eqRefl _)).eqTrans (zero_mul _)
+
+theorem signed_fiber_le_one (positive : Bool) (g q d : PTm n) :
+    Γ ⊢[PRAAx] le (signedFiberWeight positive g q d) one := by
+  have P : Γ ⊢[PRAAx] le (inst2 quadP g d) one :=
+    le_trans (le_congr (.eqRefl _) (qc_quad_split g d) (le_add_right _ _))
+      (Common.eqb_le_one (gcd g d) one)
+  have M : Γ ⊢[PRAAx] le (inst2 quadM g d) one :=
+    le_trans (le_congr (.eqRefl _) (qc_quad_split g d) (le_add_left _ _))
+      (Common.eqb_le_one (gcd g d) one)
+  have picked : Γ ⊢[PRAAx] le (inst2 (if positive then quadP else quadM) g d) one := by
+    cases positive
+    · exact M
+    · exact P
+  exact le_congr (.eqRefl _) (by ipra_ring)
+    (Common.mul_le_mul (Common.eqb_le_one (gcd g (q*d)) one)
+      (Common.mul_le_mul (Common.eqb_le_one (rem g q) (rem one q)) picked))
+
+/-- At the delta-selected index, the unit guard drops out of the
+original quadratic progression coefficient. -/
+theorem signed_fiber_at_residue (positive : Bool) (x q d : PTm n)
+    (hx : Γ ⊢[PRAAx] le one x)
+    (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] le one d) :
+    let Q := q*d
+    let g := rem x Q
+    Γ ⊢[PRAAx] signedFiberWeight positive g q d ≐
+      eqb (rem x q) (rem one q)*inst2 (if positive then quadP else quadM) x d := by
+  intro Q g
+  have hQ : Γ ⊢[PRAAx] le one Q :=
+    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hq hd)
+  have hRem : Γ ⊢[PRAAx] gcd g Q ≐ gcd x Q := gcd_rem (Common.pos_of_one_le hQ) x
+  refine (eq_or_ne (gcd x Q) one).orE ?_ ?_
+  · have fields := quadratic_columns_at_product_residue (Γ := (gcd x Q ≐ one)::Γ) x q d hq.wk hd.wk
+    have e : (gcd x Q ≐ one)::Γ ⊢[PRAAx] inst2 (if positive then quadP else quadM) g d ≐
+        inst2 (if positive then quadP else quadM) x d := by
+      cases positive
+      · exact fields.andE₂.andE₂
+      · exact fields.andE₂.andE₁
+    exact (congrMul (eqb_of_eq (hRem.wk.eqTrans Prf.hyp0))
+      (congrMul (Common.congrEqb fields.andE₁ (.eqRefl _)) e)).eqTrans (one_mul _)
+  · let Δ := neg (gcd x Q ≐ one)::Γ
+    have off : Δ ⊢[PRAAx] neg (gcd g Q ≐ one) := .impI (.impE Prf.hyp1 (hRem.eqSymm.wk.wk.eqTrans Prf.hyp0))
+    have parts := quadratic_parts_nonunit x q d hx.wk hq.wk (Prf.hyp0 : Δ ⊢[PRAAx] neg (gcd x Q ≐ one))
+    have rhs : Δ ⊢[PRAAx] (eqb (rem x q) (rem one q)*inst2 (if positive then quadP else quadM) x d) ≐ zero := by
+      cases positive
+      · exact parts.andE₂
+      · exact parts.andE₁
+    exact (signed_fiber_nonunit positive g q d off).eqTrans rhs.eqSymm
+
+open GaussianRationalHorner (qmul qzero ofGaussian_represents)
+open GaussianRationalMetric (bounded bounded_of_same_denominator)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
+open GaussianRationalPowerDifference (distance_refl_zero)
+open GaussianRationalDistanceOrder (distance_radius_mono_same)
+open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono_one)
+open GaussianRationalRoundedPower (multiply_distance_bound)
+
+private theorem natural_bound (a : PTm n) : Γ ⊢[PRAAx] bounded (naturalPoint a) a one := by
+  let z := ComplexLogarithmRemainder.code (ZT.ofNat a) (ZT.ofNat zero)
+  have h : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq z ≐ a*a := by
+    apply deriveNat
+    simp only [z,ComplexLogarithmRemainder.normSq_code,ZT.toZ_ofNat,Q.mk_zero,map_zero,Q.mk_mul,map_mul]
+    ring
+  exact bounded_of_same_denominator (le_refl one) (ofGaussian_represents z one (le_refl one))
+    (le_congr h.eqSymm (.eqRefl _) (le_refl _))
+
+/-- The signed weight can be attached before approximation, including
+all inactive inverse addresses. -/
+theorem weighted_inverse_column (positive : Bool) (x g q d p s : PTm n)
+    (hx : Γ ⊢[PRAAx] le one x)
+    (hQ : Γ ⊢[PRAAx] le two (q*d))
+    (hr : Γ ⊢[PRAAx] lt g (q*d))
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor (relativeColumnPrecision (q*d) s)) p) :
+    let Q := q*d
+    let w := naturalPoint (signedFiberWeight positive g q d)
+    let C := succ (count Q)
+    Γ ⊢[PRAAx] distanceBounded (qmul w (characterColumn Q p (x*inv g Q)))
+      (qmul w (naturalPoint (C*eqb (rem x Q) g))) C (pw two s) := by
+  intro Q w C
+  refine (eq_or_ne (gcd g Q) one).orE ?_ ?_
+  · let Δ := (gcd g Q ≐ one)::Γ
+    have wB : Δ ⊢[PRAAx] bounded w one one :=
+      bounded_radius_mono_one (signed_fiber_le_one positive g q d) (natural_bound _)
+    exact multiply_distance_bound _ _ _ _ _ (unit_positive s) wB
+      (inverse_column_against_delta x g Q p s hx.wk hQ.wk Prf.hyp0 hr.wk hp.wk)
+  · let Δ := neg (gcd g Q ≐ one)::Γ
+    have w0 : Δ ⊢[PRAAx] w ≐ qzero := by
+      have n0 : Δ ⊢[PRAAx] w ≐ naturalPoint zero := by
+        ipra_congr (naturalPoint (var 0) : PTm 1)
+          with [signed_fiber_nonunit positive g q d Prf.hyp0] using [subst_naturalPoint]
+      exact n0.eqTrans (by simp only [naturalPoint]; exact .eqRefl _)
+    have zero (v : PTm n) : Δ ⊢[PRAAx] qmul w v ≐ qzero :=
+      (qmul_congr w0 (.eqRefl _)).eqTrans (qmul_zero_left _)
+    exact distance_congr (zero _).eqSymm (zero _).eqSymm (.eqRefl _) (.eqRefl _)
+      (distance_radius_mono_same (unit_positive s) (zero_le C) (distance_refl_zero qzero _ (unit_positive s)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderTwistColumnGuards
