@@ -56,21 +56,15 @@ private theorem digit_lt_radix (A T N i : PTm n) (h : Γ ⊢[PRAAx] le (totalDeg
 
 private theorem as_code (A T N : PTm n) (h : Γ ⊢[PRAAx] le (totalDegree A N) T) :
     Γ ⊢[PRAAx] substitutedExponent A (succ T) N ≐ code degreeBody N (succ T) A := by
+  have hs : Γ.map Fm.shift ⊢[PRAAx] le (totalDegree (Syn.shift A) (Syn.shift N)) (Syn.shift T) := by
+    simpa [Fm.shift, Syn.shift, totalDegree] using h.shift
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let A' := Syn.shift A
-  let T' := Syn.shift T
-  let N' := Syn.shift N
-  let i : PTm (n+1) := var 0
-  let Δ := lt i N' :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] le (totalDegree A' N') T' := by
-    simpa only [Δ,A',T',N',Fm.shift,Syn.shift,subst_le,totalDegree,subst_ap2] using h.shift.wk
-  have hd := digit_lt_radix (Γ := Δ) A' T' N' i hs Prf.hyp0
-  have kr := (cB_at (Γ := Δ) degreeBody i (succ T') A')
-  rw [degree_body_at] at kr
-  have hr := rem_of_lt (Γ := Δ) (congrSucc (pred_succ _).eqSymm) hd
-  simpa only [Δ,A',T',N',i,Syn.shift,subst_pairT,ConciseIPRA.PTm.subst_succ] using
-    (exponent_body_at (Γ := Δ) A' (succ T') i).eqTrans
-      ((congrMul hr (.eqRefl _)).eqSymm.eqTrans kr.eqSymm)
+  simp [Syn.shift]
+  refine (exponent_body_at _ _ (var 0)).eqTrans
+    ((congrMul (rem_of_lt (congrSucc (pred_succ _).eqSymm)
+      (digit_lt_radix _ _ _ (var 0) hs.wk Prf.hyp0)) (.eqRefl _)).eqSymm.eqTrans ?_)
+  rw [← degree_body_at]
+  exact (cB_at degreeBody (var 0) (succ (Syn.shift T)) (Syn.shift A)).eqSymm
 
 /-- The exponent fits inside the common radix horizon. -/
 theorem substituted_exponent_bound (A T N : PTm n) (h : Γ ⊢[PRAAx] le (totalDegree A N) T) :
@@ -172,15 +166,9 @@ private theorem weighted_choice_histogram (g : PTm 2) (S b q N : PTm n)
   have range : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift q) ⟶
       lt (inst2 choiceBody (var 0) (Syn.shift (pairT S b))) (Syn.shift N)) := by
     refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift
-    have shifted : Δ ⊢[PRAAx] labelRange (Syn.shift S) (Syn.shift q) (Syn.shift N) := by
-      simpa only [Δ, Fm.shift, Syn.shift, subst_labelRange] using h.shift.wk
-    have gate : Δ ⊢[PRAAx] lt (var 0) (Syn.shift q) ⟶ lt (entry (Syn.shift S) (var 0)) (Syn.shift N) := by
-      unfold labelRange at shifted
-      ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_entry] using shifted.allE (var 0)
-    have hrange := Prf.impE gate Prf.hyp0
-    simpa only [Δ, Syn.shift, subst_pairT] using
-      lt_congr (choice_body_at (Γ := Δ) (Syn.shift S) (Syn.shift b) (var 0)).eqSymm (.eqRefl _) hrange
+    simp [Syn.shift]
+    exact lt_congr (choice_body_at (Syn.shift S) (Syn.shift b) (var 0)).eqSymm (.eqRefl _)
+      (.impE h.allOpen.wk Prf.hyp0)
   refine (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))).eqTrans (lotus_bounded unitBody choiceBody g range)
   rw [inst2_mul', unit_body_at]
   exact (one_mul _).eqSymm
@@ -189,20 +177,11 @@ private theorem weighted_choice_histogram (g : PTm 2) (S b q N : PTm n)
 multiplicity of a label used more than once. -/
 theorem label_power_sum_as_substitution (S b q N : PTm n) (h : Γ ⊢[PRAAx] labelRange S q N) :
     Γ ⊢[PRAAx] labelPowerSum S b q ≐ substitutedExponent (labelCounts S b q N) b N := by
-  refine (weighted_choice_histogram powerWeight S b q N h).eqTrans ?_
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let S' := Syn.shift S
-  let b' := Syn.shift b
-  let q' := Syn.shift q
-  let N' := Syn.shift N
-  let i : PTm (n+1) := var 0
-  let Δ := lt i N' :: Γ.map Fm.shift
-  have right := exponent_body_at (Γ := Δ) (labelCounts S' b' q' N') b' i
-  have left := bucket_at (Γ := Δ) powerWeight (pairT S' b') q' i
-  have count := label_count_at (Γ := Δ) S' b' q' N' i Prf.hyp0
-  simpa only [Δ, S', b', q', N', i, Syn.shift, subst_pairT, subst_labelCounts] using
-    left.eqTrans ((congrMul (power_weight_at S' b' i) count.eqSymm).eqTrans
-      ((mul_comm _ _).eqTrans right.eqSymm))
+  refine (weighted_choice_histogram powerWeight S b q N h).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
+  simp [Syn.shift]
+  exact (bucket_at powerWeight _ _ (var 0)).eqTrans
+    ((congrMul (power_weight_at _ _ (var 0)) (label_count_at _ _ _ _ (var 0) Prf.hyp0).eqSymm).eqTrans
+      ((mul_comm _ _).eqTrans (exponent_body_at _ _ (var 0)).eqSymm))
 
 /-- The sum of the label multiplicities is exactly the number of
 selected entries. -/
@@ -213,19 +192,12 @@ theorem label_counts_total_degree (S b q N : PTm n) (h : Γ ⊢[PRAAx] labelRang
     refine (sum_congr_bounded _ unitBody _ zero _ (.allI (.impI ?_))).eqTrans (sum_one_body q zero)
     rw [inst2_gσ, unit_body_at, unit_body_at]
     exact .eqRefl _
-  refine (sum_congr_bounded _ _ _ _ _ ?_).eqTrans (packed.eqSymm.eqTrans weighted)
-  refine .allI (.impI ?_)
-  let S' := Syn.shift S
-  let b' := Syn.shift b
-  let q' := Syn.shift q
-  let N' := Syn.shift N
-  let i : PTm (n+1) := var 0
-  let Δ := lt i N' :: Γ.map Fm.shift
-  have left := bucket_at (Γ := Δ) unitBody (pairT S' b') q' i
+  refine (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))).eqTrans (packed.eqSymm.eqTrans weighted)
+  simp [Syn.shift, degree_body_at]
+  have left := bucket_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) unitBody
+    (pairT (Syn.shift S) (Syn.shift b)) (Syn.shift q) (var 0)
   rw [unit_body_at] at left
-  have count := label_count_at (Γ := Δ) S' b' q' N' i Prf.hyp0
-  simpa only [Δ, S', b', q', N', i, Syn.shift, subst_pairT, subst_labelCounts, degree_body_at] using
-    count.eqTrans ((one_mul _).eqSymm.eqTrans left.eqSymm)
+  exact (label_count_at _ _ _ _ (var 0) Prf.hyp0).eqTrans ((one_mul _).eqSymm.eqTrans left.eqSymm)
 
 /-- Read the multiplicity at an original label directly from the
 univariate address. The radix exceeds the number of selected terms. -/
@@ -245,14 +217,10 @@ theorem label_power_sum_congr (f : PTm 2) (x S b q : PTm n)
     Γ ⊢[PRAAx] ap2 (sumF f) q x ≐ labelPowerSum S b q := by
   apply sum_congr_bounded
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift
-  have hf : Δ ⊢[PRAAx] inst2 f (var 0) (Syn.shift x) ≐ pw (Syn.shift b) (entry (Syn.shift S) (var 0)) :=
-    Prf.impE h.allOpen.wk Prf.hyp0
-  have term : Δ ⊢[PRAAx] inst2 (gσ choiceBody powerWeight) (var 0)
-      (pairT (Syn.shift S) (Syn.shift b)) ≐ pw (Syn.shift b) (entry (Syn.shift S) (var 0)) := by
-    rw [inst2_gσ]
-    refine (power_weight_at _ _ _).eqTrans (congrPw (.eqRefl _) (choice_body_at _ _ _))
-  simpa only [Δ, Syn.shift, subst_pairT] using hf.eqTrans term.eqSymm
+  simp [Syn.shift, inst2_gσ]
+  exact (Prf.impE h.allOpen.wk Prf.hyp0).eqTrans
+    ((power_weight_at (Syn.shift S) (Syn.shift b) _).eqTrans
+      (congrPw (.eqRefl _) (choice_body_at (Syn.shift S) (Syn.shift b) (var 0)))).eqSymm
 
 private theorem count_term_at (S b a j : PTm n) :
     Γ ⊢[PRAAx] inst2 (vB unitBody choiceBody) j (pairT a (pairT S b)) ≐ eqb (entry S j) a := by
@@ -272,22 +240,12 @@ theorem label_count_single_candidate (S b q N a c v : PTm n)
   have value : inst2 (var 1 : PTm 2) c v = v := by simp [inst2]
   rw [value] at pick
   refine (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))).eqTrans pick
-  let S' := Syn.shift S
-  let b' := Syn.shift b
-  let a' := Syn.shift a
-  let c' := Syn.shift c
-  let v' := Syn.shift v
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (Syn.shift q) :: Γ.map Fm.shift
-  have left := count_term_at (Γ := Δ) S' b' a' j
-  have point : Δ ⊢[PRAAx] eqb (entry S' j) a' ≐ eqb c' j * v' :=
-    .impE h.allOpen.wk Prf.hyp0
-  have right : Δ ⊢[PRAAx] inst2 (dB (var 1 : PTm 2)) j (pairT c' v') ≐ eqb c' j * v' := by
-    rw [inst2_dB]
-    simp only [inst2, Syn.subst_var, Matrix.cons_val_one]
-    exact congrMul (Common.congrEqb (fst_pair c' v') (.eqRefl _)) (snd_pair c' v')
-  simpa only [Δ, S', b', a', c', v', j, Syn.shift, subst_pairT] using
-    left.eqTrans (point.eqTrans right.eqSymm)
+  simp [Syn.shift]
+  refine (count_term_at (Syn.shift S) (Syn.shift b) (Syn.shift a) (var 0)).eqTrans
+    ((Prf.impE h.allOpen.wk Prf.hyp0).eqTrans (Prf.eqSymm ?_))
+  rw [inst2_dB]
+  simp [inst2]
+  exact congrMul (Common.congrEqb (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)
 
 /-- When a label's second coordinate gives its column, its digit is
 the match at that one column. -/
@@ -297,26 +255,16 @@ theorem label_count_at_column (S b q N a c : PTm n)
     (layout : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift q) ⟶
       sndT (entry (Syn.shift S) (var 0)) ≐ var 0)) :
     Γ ⊢[PRAAx] entry (labelCounts S b q N) a ≐ eqb (entry S c) a := by
+  have ts := target.shift
   refine label_count_single_candidate S b q N a c _ ha hc (.allI (.impI ?_))
-  let S' := Syn.shift S
-  let a' := Syn.shift a
-  let c' := Syn.shift c
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (Syn.shift q) :: Γ.map Fm.shift
-  have read : Δ ⊢[PRAAx] sndT (entry S' j) ≐ j :=
-    .impE layout.allOpen.wk Prf.hyp0
-  have readTarget : Δ ⊢[PRAAx] sndT a' ≐ c' := by
-    simpa only [Δ, a', c', Fm.shift, Syn.shift, Fm.subst_eq, subst_sndT] using target.shift.wk
-  have actual : Δ ⊢[PRAAx] eqb (entry S' j) a' ≐ eqb c' j * eqb (entry S' c') a' := by
-    refine .orE (eq_or_ne c' j) ?_ ?_
-    · have replace : (c' ≐ j) :: Δ ⊢[PRAAx] eqb (entry S' j) a' ≐ eqb (entry S' c') a' :=
-        Common.congrEqb (entry_congr (.eqRefl S') Prf.hyp0.eqSymm) (.eqRefl a')
-      exact replace.eqTrans ((one_mul _).eqSymm.eqTrans (congrMul (eqb_of_eq Prf.hyp0) (.eqRefl _)).eqSymm)
-    · have none : neg (c' ≐ j) :: Δ ⊢[PRAAx] neg (entry S' j ≐ a') := by
-        refine .impI (.impE Prf.hyp1 ?_)
-        exact readTarget.wk.wk.eqSymm.eqTrans ((congrSnd Prf.hyp0).eqSymm.eqTrans read.wk.wk)
-      exact (eqb_of_ne none).eqTrans ((congrMul (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
-  simpa only [Δ, S', a', c', j, Syn.shift, subst_eqb, subst_entry] using actual
+  simp [Fm.shift, Syn.shift] at ts ⊢
+  have read := Prf.impE layout.allOpen.wk Prf.hyp0
+  refine .orE (eq_or_ne (Syn.shift c) (var 0))
+    ((Common.congrEqb (entry_congr (.eqRefl _) Prf.hyp0.eqSymm) (.eqRefl _)).eqTrans
+      ((one_mul _).eqSymm.eqTrans (congrMul (eqb_of_eq Prf.hyp0) (.eqRefl _)).eqSymm)) ?_
+  exact (eqb_of_ne (.impI (.impE Prf.hyp1
+    (ts.wk.wk.wk.eqSymm.eqTrans ((congrSnd Prf.hyp0).eqSymm.eqTrans read.wk.wk))))).eqTrans
+    ((congrMul (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
 
 private def mergeCountsBody : PTm 2 := entry (fstT (var 1)) (var 0) + entry (sndT (var 1)) (var 0)
 
@@ -371,16 +319,10 @@ theorem merge_counts_total_degree (A B N : PTm n) : Γ ⊢[PRAAx]
     totalDegree (mergeCounts A B N) N ≐ totalDegree A N + totalDegree B N := by
   refine (sum_congr_bounded degreeBody _ _ _ _ (.allI (.impI ?_))).eqTrans
     (sum_pair_params degreeBody A B N)
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let N' := Syn.shift N
-  let i : PTm (n+1) := var 0
-  let Δ := lt i N' :: Γ.map Fm.shift
-  have left := left_params_at (Γ := Δ) degreeBody A' B' i
-  have right := right_params_at (Γ := Δ) degreeBody A' B' i
-  rw [degree_body_at] at left right
-  simpa only [Δ, A', B', N', i, Syn.shift, subst_pairT, subst_mergeCounts, inst2_addBody, degree_body_at] using
-    (merged_counts_at (Γ := Δ) A' B' N' i Prf.hyp0).eqTrans (congrAdd left.eqSymm right.eqSymm)
+  simp [Syn.shift, inst2_addBody, degree_body_at]
+  refine (merged_counts_at _ _ _ (var 0) Prf.hyp0).eqTrans (congrAdd ?_ ?_) <;> rw [← degree_body_at]
+  · exact (left_params_at degreeBody (Syn.shift A) (Syn.shift B) (var 0)).eqSymm
+  · exact (right_params_at degreeBody (Syn.shift A) (Syn.shift B) (var 0)).eqSymm
 
 /-- The combined multiplicities encode the sum of the two numerical
 Kronecker exponents. -/
@@ -388,22 +330,14 @@ theorem merge_counts_exponent (A B b N : PTm n) : Γ ⊢[PRAAx]
     substitutedExponent (mergeCounts A B N) b N ≐ substitutedExponent A b N + substitutedExponent B b N := by
   refine (sum_congr_bounded exponentBody _ _ _ _ (.allI (.impI ?_))).eqTrans
     (sum_pair_params exponentBody (pairT b A) (pairT b B) N)
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let i : PTm (n+1) := var 0
-  let Δ := lt i N' :: Γ.map Fm.shift
-  have atMerge := exponent_body_at (Γ := Δ) (mergeCounts A' B' N') b' i
-  have atA := (left_params_at (Γ := Δ) exponentBody (pairT b' A') (pairT b' B') i).eqTrans
-    (exponent_body_at A' b' i)
-  have atB := (right_params_at (Γ := Δ) exponentBody (pairT b' A') (pairT b' B') i).eqTrans
-    (exponent_body_at B' b' i)
-  have distrib : Δ ⊢[PRAAx] (entry A' i + entry B' i) * pw b' i ≐ entry A' i * pw b' i + entry B' i * pw b' i := by
-    ipra_ring
-  simpa only [Δ, A', B', b', N', i, Syn.shift, subst_pairT, subst_mergeCounts, inst2_addBody] using
-    atMerge.eqTrans ((congrMul (merged_counts_at A' B' N' i Prf.hyp0) (.eqRefl _)).eqTrans
-      (distrib.eqTrans (congrAdd atA.eqSymm atB.eqSymm)))
+  simp [Syn.shift, inst2_addBody]
+  exact (exponent_body_at (mergeCounts _ _ _) (Syn.shift b) (var 0)).eqTrans
+    ((congrMul (merged_counts_at _ _ _ (var 0) Prf.hyp0) (.eqRefl _)).eqTrans
+      ((add_mul _ _ _).eqTrans (congrAdd
+        ((left_params_at exponentBody (pairT (Syn.shift b) (Syn.shift A))
+          (pairT (Syn.shift b) (Syn.shift B)) (var 0)).eqTrans (exponent_body_at _ _ (var 0))).eqSymm
+        ((right_params_at exponentBody (pairT (Syn.shift b) (Syn.shift A))
+          (pairT (Syn.shift b) (Syn.shift B)) (var 0)).eqTrans (exponent_body_at _ _ (var 0))).eqSymm)))
 
 /-- Adding two degrees cannot carry between label digits when the
 combined multiplicities are below the radix. -/
@@ -438,13 +372,9 @@ theorem zero_counts_total_degree (N : PTm n) : Γ ⊢[PRAAx] totalDegree (zeroCo
 
 theorem zero_counts_exponent (b N : PTm n) : Γ ⊢[PRAAx] substitutedExponent (zeroCounts N) b N ≐ zero := by
   refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  let A := zeroCounts (Syn.shift N)
-  let i : PTm (n+1) := var 0
-  have atZero := exponent_body_at (Γ := Δ) A (Syn.shift b) i
-  have hz := zero_counts_at (Γ := Δ) (Syn.shift N) i Prf.hyp0
-  simpa only [Δ, A, i, Syn.shift, subst_zeroCounts, subst_pairT] using
-    atZero.eqTrans ((congrMul hz (.eqRefl _)).eqTrans (zero_mul _))
+  simp [Syn.shift]
+  exact (exponent_body_at (zeroCounts (Syn.shift N)) (Syn.shift b) (var 0)).eqTrans
+    ((congrMul (zero_counts_at (Syn.shift N) (var 0) Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _))
 
 private def weightedCountsBody (g : PTm 2) : PTm 2 :=
   entry (fstT (var 1)) (var 0) * rightParams g
@@ -468,40 +398,28 @@ theorem weighted_counts_merge (g : PTm 2) (A B x N : PTm n) : Γ ⊢[PRAAx]
   let w := weightedCountsBody g
   refine (sum_congr_bounded w _ _ _ _ (.allI (.impI ?_))).eqTrans
     (sum_pair_params w (pairT A x) (pairT B x) N)
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let x' := Syn.shift x
-  let N' := Syn.shift N
-  let i : PTm (n+1) := var 0
-  let Δ := lt i N' :: Γ.map Fm.shift
-  have atMerge := weighted_counts_body_at (Γ := Δ) g (mergeCounts A' B' N') x' i
-  have atA := (left_params_at (Γ := Δ) w (pairT A' x') (pairT B' x') i).eqTrans
-    (weighted_counts_body_at g A' x' i)
-  have atB := (right_params_at (Γ := Δ) w (pairT A' x') (pairT B' x') i).eqTrans
-    (weighted_counts_body_at g B' x' i)
-  have distrib : Δ ⊢[PRAAx] (entry A' i + entry B' i) * inst2 g i x' ≐
-      entry A' i * inst2 g i x' + entry B' i * inst2 g i x' := by ipra_ring
-  simpa only [Δ, A', B', x', N', i, Syn.shift, subst_pairT, subst_mergeCounts, inst2_addBody] using
-    atMerge.eqTrans ((congrMul (merged_counts_at A' B' N' i Prf.hyp0) (.eqRefl _)).eqTrans
-      (distrib.eqTrans (congrAdd atA.eqSymm atB.eqSymm)))
+  simp [Syn.shift, inst2_addBody]
+  exact (weighted_counts_body_at g (mergeCounts _ _ _) (Syn.shift x) (var 0)).eqTrans
+    ((congrMul (merged_counts_at _ _ _ (var 0) Prf.hyp0) (.eqRefl _)).eqTrans
+      ((add_mul _ _ _).eqTrans (congrAdd
+        ((left_params_at w (pairT (Syn.shift A) (Syn.shift x))
+          (pairT (Syn.shift B) (Syn.shift x)) (var 0)).eqTrans (weighted_counts_body_at g _ _ (var 0))).eqSymm
+        ((right_params_at w (pairT (Syn.shift A) (Syn.shift x))
+          (pairT (Syn.shift B) (Syn.shift x)) (var 0)).eqTrans (weighted_counts_body_at g _ _ (var 0))).eqSymm)))
 
 theorem weighted_counts_zero (g : PTm 2) (x N : PTm n) : Γ ⊢[PRAAx] weightedCounts g (zeroCounts N) x N ≐ zero := by
   refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  let i : PTm (n+1) := var 0
-  have atZero := weighted_counts_body_at (Γ := Δ) g (zeroCounts (Syn.shift N)) (Syn.shift x) i
-  have hz := zero_counts_at (Γ := Δ) (Syn.shift N) i Prf.hyp0
-  simpa only [Δ, i, Syn.shift, subst_zeroCounts, subst_pairT] using
-    atZero.eqTrans ((congrMul hz (.eqRefl _)).eqTrans (zero_mul _))
+  simp [Syn.shift]
+  exact (weighted_counts_body_at g (zeroCounts (Syn.shift N)) (Syn.shift x) (var 0)).eqTrans
+    ((congrMul (zero_counts_at (Syn.shift N) (var 0) Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _))
 
 private theorem label_count_params_irrelevant (S x y q N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] entry (labelCounts S x q N) i ≐ entry (labelCounts S y q N) i := by
   refine (label_count_at S x q N i hi).eqTrans (Prf.eqTrans ?_ (label_count_at S y q N i hi).eqSymm)
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift
-  simpa only [Δ, Syn.shift, subst_pairT] using
-    (count_term_at (Γ := Δ) (Syn.shift S) (Syn.shift x) (Syn.shift i) (var 0)).eqTrans
-      (count_term_at (Syn.shift S) (Syn.shift y) (Syn.shift i) (var 0)).eqSymm
+  simp [Syn.shift]
+  exact (count_term_at (Syn.shift S) (Syn.shift x) (Syn.shift i) (var 0)).eqTrans
+    (count_term_at (Syn.shift S) (Syn.shift y) (Syn.shift i) (var 0)).eqSymm
 
 def weightOfLabel (g : PTm 2) : PTm 2 := gσ choiceBody (rightParams g)
 
@@ -524,33 +442,22 @@ theorem weighted_label_counts (g : PTm 2) (S b x q N : PTm n) (range : Γ ⊢[PR
     Γ ⊢[PRAAx] weightedCounts g (labelCounts S b q N) x N ≐ weightedLabels g S x q := by
   refine (Prf.eqTrans ?_ (weighted_choice_histogram (rightParams g) S x q N range).eqSymm)
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let S' := Syn.shift S
-  let b' := Syn.shift b
-  let x' := Syn.shift x
-  let q' := Syn.shift q
-  let N' := Syn.shift N
-  let i : PTm (n+1) := var 0
-  let Δ := lt i N' :: Γ.map Fm.shift
-  have hz := weighted_counts_body_at (Γ := Δ) g (labelCounts S' b' q' N') x' i
-  have count := (label_count_params_irrelevant (Γ := Δ) S' b' x' q' N' i Prf.hyp0).eqTrans
-    (label_count_at S' x' q' N' i Prf.hyp0)
-  have select := right_params_at (Γ := Δ) g S' x' i
-  have grouped := bucket_at (Γ := Δ) (rightParams g) (pairT S' x') q' i
-  simpa only [Δ, S', b', x', q', N', i, Syn.shift, subst_pairT, subst_labelCounts] using
-    hz.eqTrans ((congrMul count (.eqRefl _)).eqTrans
-      ((mul_comm _ _).eqTrans ((congrMul select.eqSymm (.eqRefl _)).eqTrans grouped.eqSymm)))
+  simp [Syn.shift]
+  exact (weighted_counts_body_at g (labelCounts (Syn.shift S) _ _ _) (Syn.shift x) (var 0)).eqTrans
+    ((congrMul ((label_count_params_irrelevant (Syn.shift S) (Syn.shift b) (Syn.shift x)
+        (Syn.shift q) (Syn.shift N) (var 0) Prf.hyp0).eqTrans (label_count_at _ _ _ _ (var 0) Prf.hyp0))
+      (.eqRefl _)).eqTrans ((mul_comm _ _).eqTrans
+      ((congrMul (right_params_at g (Syn.shift S) (Syn.shift x) (var 0)).eqSymm (.eqRefl _)).eqTrans
+        (bucket_at (rightParams g) (pairT (Syn.shift S) (Syn.shift x)) (Syn.shift q) (var 0)).eqSymm)))
 
 theorem weighted_counts_congr (g : PTm 2) (A B x N : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))) :
     Γ ⊢[PRAAx] weightedCounts g A x N ≐ weightedCounts g B x N := by
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  let i : PTm (n+1) := var 0
-  have equal : Δ ⊢[PRAAx] entry (Syn.shift A) i ≐ entry (Syn.shift B) i :=
-    .impE h.allOpen.wk Prf.hyp0
-  simpa only [Δ, i, Syn.shift, subst_pairT] using
-    (weighted_counts_body_at g (Syn.shift A) (Syn.shift x) i).eqTrans
-      ((congrMul equal (.eqRefl _)).eqTrans (weighted_counts_body_at g (Syn.shift B) (Syn.shift x) i).eqSymm)
+  simp [Syn.shift]
+  exact (weighted_counts_body_at g (Syn.shift A) (Syn.shift x) (var 0)).eqTrans
+    ((congrMul (.impE h.allOpen.wk Prf.hyp0) (.eqRefl _)).eqTrans
+      (weighted_counts_body_at g (Syn.shift B) (Syn.shift x) (var 0)).eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker

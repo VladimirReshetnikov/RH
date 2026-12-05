@@ -128,11 +128,8 @@ ipra_subst traceLabelsBound [Syn.subst_shift, Syn.shift_subst, subst_lt, subst_l
   subst_factorLabels, subst_factorHeight]
 
 private theorem label_range_at (F b d e N k : PTm n) (h : Γ ⊢[PRAAx] traceLabelsBound F b d e N)
-    (hk : Γ ⊢[PRAAx] lt k d) : Γ ⊢[PRAAx] labelRange (factorLabels F b d e k) (factorHeight F d k) N := by
-  have gate : Γ ⊢[PRAAx] lt k d ⟶ labelRange (factorLabels F b d e k) (factorHeight F d k) N := by
-    unfold traceLabelsBound at h
-    ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_labelRange, subst_factorLabels, subst_factorHeight] using h.allE k
-  exact .impE gate hk
+    (hk : Γ ⊢[PRAAx] lt k d) : Γ ⊢[PRAAx] labelRange (factorLabels F b d e k) (factorHeight F d k) N :=
+  .impE (by simpa using h.allE k) hk
 
 private def countLaw (F b d e N k : PTm n) : Fm PTm n :=
   le k d ⟶ (substitutedExponent (traceCounts F b d e N k) b N ≐ traceAddressSum F b d e k) ⋏
@@ -184,14 +181,15 @@ theorem trace_count_invariant (F b d e N k : PTm n) (range : Γ ⊢[PRAAx] trace
     (hk : Γ ⊢[PRAAx] le k d) :
     Γ ⊢[PRAAx] (substitutedExponent (traceCounts F b d e N k) b N ≐ traceAddressSum F b d e k) ⋏
       (totalDegree (traceCounts F b d e N k) N ≐ traceHeightSum F d k) := by
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] traceLabelsBound (Syn.shift F) (Syn.shift b) (Syn.shift d)
-      (Syn.shift e) (Syn.shift N) := by simpa [Fm.shift, Syn.shift] using range.shift
+  have shifted := range.shift
   have all : Γ ⊢[PRAAx] .all (countLaw (Syn.shift F) (Syn.shift b) (Syn.shift d) (Syn.shift e)
       (Syn.shift N) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, trivial, trivial⟩) [subst_countLaw]
     · exact count_law_zero _ _ _ _ _
-    · exact .impI (count_law_step _ _ _ _ _ _ shifted.wk.wk Prf.hyp0 Prf.hyp1)
-  exact .impE (by have h := all.allE k; simp [Syn.inst_zero, Syn.subst_inst_shift] at h; exact h) hk
+    · simp [Fm.shift] at shifted
+      exact .impI (count_law_step _ _ _ _ _ _ shifted.wk.wk Prf.hyp0 Prf.hyp1)
+  exact .impE (show Γ ⊢[PRAAx] countLaw F b d e N k by
+    ipra_simpa_inst [subst_countLaw] using all.allE k) hk
 
 /-- Read an original variable multiplicity from a nonzero
 coefficient of the actual filling product. The radix bound is stated
@@ -257,10 +255,8 @@ theorem trace_label_weight_sum_congr (g f : PTm 2) (F b d e x y k : PTm n)
         (Syn.shift x) (factorHeight (Syn.shift F) (Syn.shift d) (var 0)) ≐ inst2 f (var 0) (Syn.shift y))) :
     Γ ⊢[PRAAx] traceLabelWeightSum g F b d e x k ≐ ap2 (sumF f) k y := by
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
-  simpa only [Δ, Syn.shift, subst_weightData] using
-    (weight_body_at (Γ := Δ) g (Syn.shift F) (Syn.shift b) (Syn.shift d) (Syn.shift e) (Syn.shift x) (var 0)).eqTrans
-      (.impE h.allOpen.wk Prf.hyp0)
+  simp [Syn.shift]
+  exact (weight_body_at g _ _ _ _ _ (var 0)).eqTrans (.impE h.allOpen.wk Prf.hyp0)
 
 private def traceWeightLaw (g : PTm 2) (F b d e N x k : PTm n) : Fm PTm n :=
   le k d ⟶ weightedCounts g (traceCounts F b d e N k) x N ≐ traceLabelWeightSum g F b d e x k
@@ -293,14 +289,15 @@ of the actual factor words. -/
 theorem trace_weighted_counts (g : PTm 2) (F b d e N x k : PTm n)
     (range : Γ ⊢[PRAAx] traceLabelsBound F b d e N) (hk : Γ ⊢[PRAAx] le k d) :
     Γ ⊢[PRAAx] weightedCounts g (traceCounts F b d e N k) x N ≐ traceLabelWeightSum g F b d e x k := by
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] traceLabelsBound (Syn.shift F) (Syn.shift b) (Syn.shift d)
-      (Syn.shift e) (Syn.shift N) := by simpa [Fm.shift, Syn.shift] using range.shift
+  have shifted := range.shift
   have all : Γ ⊢[PRAAx] .all (traceWeightLaw g (Syn.shift F) (Syn.shift b) (Syn.shift d)
       (Syn.shift e) (Syn.shift N) (Syn.shift x) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_traceWeightLaw]
     · exact trace_weight_zero _ _ _ _ _ _ _
-    · exact .impI (trace_weight_step _ _ _ _ _ _ _ _ shifted.wk.wk Prf.hyp0 Prf.hyp1)
-  exact .impE (by have h := all.allE k; simp [Syn.inst_zero, Syn.subst_inst_shift] at h; exact h) hk
+    · simp [Fm.shift] at shifted
+      exact .impI (trace_weight_step _ _ _ _ _ _ _ _ shifted.wk.wk Prf.hyp0 Prf.hyp1)
+  exact .impE (show Γ ⊢[PRAAx] traceWeightLaw g F b d e N x k by
+    ipra_simpa_inst [subst_traceWeightLaw] using all.allE k) hk
 
 private def digitBody : PTm 2 := dg (fstT (var 1)) (var 0) (sndT (var 1))
 

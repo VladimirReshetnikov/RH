@@ -42,51 +42,33 @@ theorem recover_value_at (F Q X b N k i j : PTm n)
 private theorem recovered_dot (F Q X b N k l i : PTm n)
     (h : Γ ⊢[PRAAx] identityCells (rightMap Q F N b N) N) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] rowDot (rightMap Q (valueRows F X b N k) N b k) k l i ≐ rowDot X k l i := by
+  have hs := h.shift; have his := hi.shift
   unfold rowDot
   refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
-  let F' := Syn.shift F
-  let Q' := Syn.shift Q
-  let X' := Syn.shift X
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let k' := Syn.shift k
-  let l' := Syn.shift l
-  let i' := Syn.shift i
-  have hs : Δ ⊢[PRAAx] identityCells (rightMap Q' F' N' b' N') N' := by
-    simpa only [Δ, F', Q', N', b', Fm.shift, Syn.shift, subst_identityCells, subst_rightMap] using h.shift.wk
-  have cellEq := recover_value_at (Γ := Δ) F' Q' X' b' N' k' i' (var 0) hs (Order.shift_lt hi).wk Prf.hyp0
-  have left := dot_body_at (Γ := Δ) (rightMap Q' (valueRows F' X' b' N' k') N' b' k') l' i' (var 0)
-  have right := dot_body_at (Γ := Δ) X' l' i' (var 0)
-  simpa only [Δ, F', Q', X', b', N', k', l', i', Syn.shift, subst_rightMap, subst_valueRows, subst_dotData] using
-    left.eqTrans ((qmul_congr cellEq (.eqRefl _)).eqTrans ((qmul_recode_left _ _).eqTrans right.eqSymm))
+  simp [Fm.shift, Syn.shift] at hs his ⊢
+  exact (dot_body_at _ _ _ (var 0)).eqTrans
+    ((qmul_congr (recover_value_at _ _ _ _ _ _ _ (var 0) hs.wk his.wk Prf.hyp0) (.eqRefl _)).eqTrans
+      ((qmul_recode_left _ _).eqTrans (dot_body_at _ _ _ (var 0)).eqSymm))
 
 private theorem recovered_null (F Q X b N k l : PTm n) (hi : Γ ⊢[PRAAx] identityCells (rightMap Q F N b N) N)
     (h : Γ ⊢[PRAAx] nullRows (valueRows F X b N k) b k l) :
     Γ ⊢[PRAAx] nullRows X N k l := by
-  let Y := rightMap Q (valueRows F X b N k) N b k
-  have null := left_map_preserves_null Q (valueRows F X b N k) N b k l h
-  refine (null_iff_of_row_dots Y X N k l (.allI (.impI ?_))).iffMp null
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] identityCells (rightMap (Syn.shift Q) (Syn.shift F)
-      (Syn.shift N) (Syn.shift b) (Syn.shift N)) (Syn.shift N) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_identityCells, subst_rightMap] using hi.shift.wk
-  simpa only [Δ, Y, Syn.shift, subst_rightMap, subst_valueRows] using
-    (recovered_dot (Γ := Δ) (Syn.shift F) (Syn.shift Q) (Syn.shift X) (Syn.shift b) (Syn.shift N)
-      (Syn.shift k) (Syn.shift l) (var 0) hs Prf.hyp0)
+  have hs := hi.shift
+  refine (null_iff_of_row_dots (rightMap Q (valueRows F X b N k) N b k) X N k l (.allI (.impI ?_))).iffMp
+    (left_map_preserves_null Q (valueRows F X b N k) N b k l h)
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact recovered_dot _ _ _ _ _ _ _ (var 0) hs.wk Prf.hyp0
 
 /-- The marked values and the computed filling rows have the same right kernel. -/
 theorem value_rows_same_kernel (F Q X b N k : PTm n)
     (h : Γ ⊢[PRAAx] identityCells (rightMap Q F N b N) N) :
     Γ ⊢[PRAAx] sameKernel (valueRows F X b N k) X b N k := by
+  have hs := h.shift
   refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] identityCells
-      (rightMap (Syn.shift Q) (Syn.shift F) (Syn.shift N) (Syn.shift b) (Syn.shift N)) (Syn.shift N) := by
-    simpa only [Fm.shift, Syn.shift, subst_identityCells, subst_rightMap] using h.shift
-  change Γ.map Fm.shift ⊢[PRAAx] Fm.iff
+  change _ ⊢[PRAAx] Fm.iff
     (nullRows (Syn.shift (valueRows F X b N k)) (Syn.shift b) (Syn.shift k) (var 0))
     (nullRows (Syn.shift X) (Syn.shift N) (Syn.shift k) (var 0))
-  simp only [Syn.shift, subst_valueRows]
+  simp [Fm.shift, Syn.shift] at hs ⊢
   exact .andI (.impI (recovered_null _ (Syn.shift Q) _ _ _ _ _ hs.wk Prf.hyp0))
     (.impI (left_map_preserves_null _ _ _ _ _ _ Prf.hyp0))
 

@@ -69,11 +69,8 @@ def selectionIn (P h b : PTm n) : Fm PTm n := .all
 ipra_subst selectionIn [subst_entry, subst_lt, Syn.subst_shift, Syn.shift_subst]
 
 theorem selection_in_at {P h b i : PTm n} (hP : Γ ⊢[PRAAx] selectionIn P h b)
-    (hi : Γ ⊢[PRAAx] lt i h) : Γ ⊢[PRAAx] lt (entry P i) b := by
-  have gate : Γ ⊢[PRAAx] lt i h ⟶ lt (entry P i) b := by
-    simpa only [selectionIn, Fm.subst_imp, subst_lt, subst_entry,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hP.allE i
-  exact .impE gate hi
+    (hi : Γ ⊢[PRAAx] lt i h) : Γ ⊢[PRAAx] lt (entry P i) b :=
+  .impE (by simpa using hP.allE i) hi
 
 theorem minor_at (A P Q b h i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j h)
     (hpi : Γ ⊢[PRAAx] lt (entry P i) b) :
@@ -85,94 +82,49 @@ private theorem selected_dot (A B P Q b h i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j h) :
     Γ ⊢[PRAAx] scalarDot (rowSelectionTable A P h b) (columnSelectionTable B Q b h) b i j ≐
       scalarDot A B b (entry P i) (entry Q j) := by
+  have his := hi.shift; have hjs := hj.shift
   change Γ ⊢[PRAAx] LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum scalarBody b _ ≐
     LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum scalarBody b _
   refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift b) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let P' := Syn.shift P
-  let Q' := Syn.shift Q
-  let b' := Syn.shift b
-  let h' := Syn.shift h
-  let i' := Syn.shift i
-  let j' := Syn.shift j
-  have ij := scalar_body_at (Γ := Δ) (rowSelectionTable A' P' h' b')
-    (columnSelectionTable B' Q' b' h') i' j' (var 0)
-  have left := row_selection_at (Γ := Δ) A' P' (Order.shift_lt hi).wk Prf.hyp0
-  have right := column_at (Γ := Δ) B' Q' b' h' (var 0) j' Prf.hyp0 (Order.shift_lt hj).wk
-  have original := scalar_body_at (Γ := Δ) A' B' (entry P' i') (entry Q' j') (var 0)
-  have e := ij.eqTrans ((qmul_congr left right).eqTrans
-    ((qmul_recode_left (cell A' (entry P' i') (var 0)) (cell B' (var 0) (entry Q' j'))).eqTrans original.eqSymm))
-  simpa only [Δ, A', B', P', Q', b', h', i', j', Syn.shift, subst_scalarData, subst_rowSelectionTable,
-    subst_columnSelectionTable, subst_entry] using e
+  simp [Fm.shift, Syn.shift] at his hjs ⊢
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (row_selection_at _ _ his.wk Prf.hyp0) (column_at _ _ _ _ (var 0) _ Prf.hyp0 hjs.wk)).eqTrans
+      ((qmul_recode_left _ _).eqTrans (scalar_body_at _ _ _ _ (var 0)).eqSymm))
 
 /-- The actual minor of the action product is its sum over the intermediate increasing selections. -/
 theorem minor_product (A B P Q b h : PTm n)
     (hP : Γ ⊢[PRAAx] selectionIn P h b) (hQ : Γ ⊢[PRAAx] selectionIn Q h b) :
     Γ ⊢[PRAAx] scalarDet (minorTable (rightMap A B b b b) P Q b h) h ≐
       groupedSum (rowSelectionTable A P h b) (columnSelectionTable B Q b h) b h := by
-  let L := rowSelectionTable A P h b
-  let R := columnSelectionTable B Q b h
-  refine (scalar_det_congr _ _ h (?_ : Γ ⊢[PRAAx]
-    scalarCellsEqual (minorTable (rightMap A B b b b) P Q b h) (rectangularProduct L R b h) h)).eqTrans
-    (rectangular_cauchy_binet_all L R b h)
-  refine .allI (.impI (.allI (.impI ?_)))
-  let A' := Syn.shift (Syn.shift A)
-  let B' := Syn.shift (Syn.shift B)
-  let P' := Syn.shift (Syn.shift P)
-  let Q' := Syn.shift (Syn.shift Q)
-  let b' := Syn.shift (Syn.shift b)
-  let h' := Syn.shift (Syn.shift h)
-  let Δ := lt (var 0) h' :: List.map Fm.shift (lt (var 0) (Syn.shift h) :: Γ.map Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) h' :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift h) Prf.hyp0).wk
-  have hj : Δ ⊢[PRAAx] lt (var 0) h' := Prf.hyp0
-  have ps : Δ ⊢[PRAAx] selectionIn P' h' b' := by
-    simpa only [Δ, P', h', b', Fm.shift, Syn.shift, subst_selectionIn, List.map_cons] using hP.shift.shift.wk.wk
-  have qs : Δ ⊢[PRAAx] selectionIn Q' h' b' := by
-    simpa only [Δ, Q', h', b', Fm.shift, Syn.shift, subst_selectionIn, List.map_cons] using hQ.shift.shift.wk.wk
-  have pi := selection_in_at ps hi
-  have qj := selection_in_at qs hj
-  have source := (minor_at (rightMap A' B' b' b' b') P' Q' b' h' (var 1) (var 0) hi hj pi).eqTrans
-    (recode_congr (right_map_cell A' B' b' b' b' (entry P' (var 1)) (entry Q' (var 0)) pi qj))
-  have product := (rectangular_product_lookup (rowSelectionTable A' P' h' b')
-    (columnSelectionTable B' Q' b' h') b' h' (var 1) (var 0) hi hj).eqTrans
-    (selected_dot A' B' P' Q' b' h' (var 1) (var 0) hi hj)
-  have e := source.eqTrans (recode_congr product).eqSymm
-  have recoded := (recode_congr e).eqTrans (recode_eq _ (recode_canonical _))
-  simpa only [Δ, A', B', P', Q', h', b', L, R, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one,
-    subst_minorTable, subst_rightMap, subst_rectangularProduct, subst_rowSelectionTable, subst_columnSelectionTable] using
-    (equal_values_of_recode_equal _ _ recoded)
+  have ps := hP.shift.shift; have qs := hQ.shift.shift
+  refine (scalar_det_congr _ _ h (.allI (.impI (.allI (.impI ?_))))).eqTrans
+    (rectangular_cauchy_binet_all (rowSelectionTable A P h b) (columnSelectionTable B Q b h) b h)
+  simp [Fm.shift, Syn.shift] at ps qs ⊢
+  exact equal_values_of_recode_equal _ _
+    ((recode_congr (((minor_at (rightMap _ _ _ _ _) _ _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0
+        (selection_in_at ps.wk.wk Prf.hyp1)).eqTrans
+      (recode_congr (right_map_cell _ _ _ _ _ (entry _ (var 1)) (entry _ (var 0))
+        (selection_in_at ps.wk.wk Prf.hyp1) (selection_in_at qs.wk.wk Prf.hyp0)))).eqTrans
+      (recode_congr ((rectangular_product_lookup (rowSelectionTable _ _ _ _)
+        (columnSelectionTable _ _ _ _) _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
+        (selected_dot _ _ _ _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0))).eqSymm)).eqTrans
+      (recode_eq _ (recode_canonical _)))
 
 private theorem selected_column_minor (A P b h u : PTm n)
     (hP : Γ ⊢[PRAAx] selectionIn P h b) :
     Γ ⊢[PRAAx] scalarDet (selectedColumns (rowSelectionTable A P h b) b h u) h ≐
       scalarDet (minorTable A P (digitRows b h u) b h) h := by
+  have ps := hP.shift.shift
   refine scalar_det_congr _ _ h (.allI (.impI (.allI (.impI ?_))))
-  let A' := Syn.shift (Syn.shift A)
-  let P' := Syn.shift (Syn.shift P)
-  let b' := Syn.shift (Syn.shift b)
-  let h' := Syn.shift (Syn.shift h)
-  let u' := Syn.shift (Syn.shift u)
-  let Δ := lt (var 0) h' :: List.map Fm.shift (lt (var 0) (Syn.shift h) :: Γ.map Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) h' :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift h) Prf.hyp0).wk
-  have hj : Δ ⊢[PRAAx] lt (var 0) h' := Prf.hyp0
-  have ps : Δ ⊢[PRAAx] selectionIn P' h' b' := by
-    simpa only [Δ, P', h', b', Fm.shift, Syn.shift, subst_selectionIn, List.map_cons] using hP.shift.shift.wk.wk
-  let j := Foundations.RuntimePermutationWords.digit b' u' (var 0)
-  have hpi := selection_in_at ps hi
-  have hb : Δ ⊢[PRAAx] le one b' := lt_of_le_of_lt (zero_le _) hpi
-  have bound : Δ ⊢[PRAAx] lt j b' := dg_lt (Common.pos_of_one_le hb) (var 0) u'
-  have col : Δ ⊢[PRAAx] entry (digitRows b' h' u') (var 0) ≐ j := digit_rows_at b' u' hj
-  have lhs := (selected_columns_lookup (rowSelectionTable A' P' h' b') b' h' u' (var 1) (var 0) hi hj).eqTrans
-    (row_selection_at A' P' hi bound)
-  have rhs := (minor_at A' P' (digitRows b' h' u') b' h' (var 1) (var 0) hi hj hpi).eqTrans
-    (recode_congr (cell_congr (.eqRefl A') (.eqRefl _) col))
-  simpa only [Δ, A', P', b', h', u', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one,
-    subst_selectedColumns, subst_rowSelectionTable, subst_minorTable, subst_digitRows] using
-    (value_equal_of_code (lhs.eqTrans rhs.eqSymm))
+  simp [Fm.shift, Syn.shift] at ps ⊢
+  exact value_equal_of_code
+    (((selected_columns_lookup (rowSelectionTable _ _ _ _) _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
+      (row_selection_at _ _ Prf.hyp1
+        (dg_lt (Common.pos_of_one_le (lt_of_le_of_lt (zero_le _) (selection_in_at ps.wk.wk Prf.hyp1)))
+          (var 0) (Syn.shift (Syn.shift u))))).eqTrans
+      ((minor_at _ _ (digitRows _ _ _) _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0
+        (selection_in_at ps.wk.wk Prf.hyp1)).eqTrans
+        (recode_congr (cell_congr (.eqRefl _) (.eqRefl _) (digit_rows_at _ _ Prf.hyp0)))).eqSymm)
 
 /-- The summand of an increasing intermediate selection is the product of its two actual filling minors. -/
 theorem minor_product_summand (A B P Q b h u : PTm n)

@@ -93,21 +93,14 @@ theorem label_height_at (D P d k : PTm n) (hk : Γ ⊢[PRAAx] lt k d) :
 
 theorem row_label_shape (D P d : PTm n) : Γ ⊢[PRAAx] sameColumnShape (rowLabels D P d) D d := by
   refine .allI (.impI ?_)
-  let D' := Syn.shift D
-  let P' := Syn.shift P
-  let d' := Syn.shift d
-  let Δ := lt (var 0) d' :: Γ.map Fm.shift
-  have e := (label_dimension_at (Γ := Δ) D' P' d' (var 0) Prf.hyp0).andI
-    (label_height_at D' P' d' (var 0) Prf.hyp0)
-  simpa only [Δ,D',P',d',Syn.shift,subst_rowLabels] using e
+  simp [Syn.shift]
+  exact (label_dimension_at _ _ _ (var 0) Prf.hyp0).andI (label_height_at _ _ _ (var 0) Prf.hyp0)
 
 theorem same_shape_at (F G d k : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d)
     (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] (dimension (entry F k) ≐ dimension (entry G k)) ⋏
-      (height (entry F k) ≐ height (entry G k)) := by
-  refine .impE ?_ hk
-  simpa only [sameColumnShape,Fm.subst_imp,Fm.subst_and,Fm.subst_eq,subst_lt,
-    subst_dimension,subst_height,subst_entry,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE k
+      (height (entry F k) ≐ height (entry G k)) :=
+  .impE (by simpa using h.allE k) hk
 
 theorem same_shape_trans (F G H d : PTm n) (hf : Γ ⊢[PRAAx] sameColumnShape F G d)
     (hg : Γ ⊢[PRAAx] sameColumnShape G H d) : Γ ⊢[PRAAx] sameColumnShape F H d := by
@@ -127,11 +120,8 @@ ipra_subst diagramRowValid
 
 theorem diagram_row_at (D P d k : PTm n) (h : Γ ⊢[PRAAx] diagramRowValid D P d)
     (hk : Γ ⊢[PRAAx] lt k d) :
-    Γ ⊢[PRAAx] selectionIn (entry P k) (height (entry D k)) (dimension (entry D k)) := by
-  have step : Γ ⊢[PRAAx] lt k d ⟶ selectionIn (entry P k) (height (entry D k)) (dimension (entry D k)) := by
-    simpa only [diagramRowValid,Fm.subst_imp,subst_lt,subst_selectionIn,subst_entry,subst_height,subst_dimension,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE k
-  exact .impE step hk
+    Γ ⊢[PRAAx] selectionIn (entry P k) (height (entry D k)) (dimension (entry D k)) :=
+  .impE (by simpa using h.allE k) hk
 
 private theorem row_labels_valid_at (D P d k : PTm n)
     (hd : Γ ⊢[PRAAx] fillingValid D d) (hp : Γ ⊢[PRAAx] diagramRowValid D P d)
@@ -149,19 +139,11 @@ private theorem row_labels_valid_at (D P d k : PTm n)
 
 theorem row_labels_valid (D P d : PTm n) (hd : Γ ⊢[PRAAx] fillingValid D d)
     (hp : Γ ⊢[PRAAx] diagramRowValid D P d) : Γ ⊢[PRAAx] fillingValid (rowLabels D P d) d := by
+  have hs := hd.shift; have ps := hp.shift
   unfold fillingValid
   refine .allI (.impI ?_)
-  let D' := Syn.shift D
-  let P' := Syn.shift P
-  let d' := Syn.shift d
-  let k : PTm (n+1) := var 0
-  let Δ := lt k d' :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] fillingValid D' d' := by
-    simpa only [Δ,D',d',Fm.shift,Syn.shift,subst_fillingValid] using hd.shift.wk
-  have ps : Δ ⊢[PRAAx] diagramRowValid D' P' d' := by
-    simpa only [Δ,D',P',d',Fm.shift,Syn.shift,subst_diagramRowValid] using hp.shift.wk
-  simpa only [Δ,D',P',d',k,Syn.shift,subst_rowLabels] using
-    row_labels_valid_at (Γ := Δ) D' P' d' k hs ps Prf.hyp0
+  simp [Fm.shift, Syn.shift] at hs ps ⊢
+  exact row_labels_valid_at _ _ _ (var 0) hs.wk ps.wk Prf.hyp0
 
 private def decodedColumn (D d i k : PTm n) : PTm n :=
   let c := entry D k
@@ -192,17 +174,11 @@ theorem decoded_filling_at (D d i k : PTm n) (hk : Γ ⊢[PRAAx] lt k d) :
 
 theorem decoded_valid (D d i : PTm n)
     (hd : Γ ⊢[PRAAx] fillingValid D d) : Γ ⊢[PRAAx] diagramRowValid D (decodedFilling D d i) d := by
+  have hs := hd.shift
   refine .allI (.impI ?_)
-  let D' := Syn.shift D
-  let d' := Syn.shift d
-  let i' := Syn.shift i
-  let k : PTm (n+1) := var 0
-  let Δ := lt k d' :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] fillingValid D' d' := by
-    simpa only [Δ,D',d',Fm.shift,Syn.shift,subst_fillingValid] using hd.shift.wk
-  have e := selection_transport (decoded_filling_at (Γ := Δ) D' d' i' k Prf.hyp0) (.eqRefl _) (.eqRefl _)
-    (compact_rows_in_range D' d' i' k hs Prf.hyp0)
-  simpa only [Δ,D',d',i',k,Syn.shift,subst_decodedFilling] using e
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact selection_transport (decoded_filling_at _ _ _ (var 0) Prf.hyp0) (.eqRefl _) (.eqRefl _)
+    (compact_rows_in_range _ _ _ (var 0) hs.wk Prf.hyp0)
 
 private def compactRowsBody : PTm 2 := decodedFilling (fstT (var 1)) (sndT (var 1)) (var 0)
 
@@ -229,8 +205,7 @@ ipra_subst diagramHeights [subst_sequence]
 
 theorem height_at (D d k : PTm n) (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] entry (diagramHeights D d) k ≐ height (entry D k) := by
-  simpa only [diagramHeights,heightBody,inst2,subst_height,subst_entry,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one] using sequence_decode heightBody hk (x := D)
+  simpa [diagramHeights, heightBody, inst2] using sequence_decode heightBody hk (x := D)
 
 private def polynomialRow (D P d : PTm n) : PTm n := selectedLabelColumns (rowLabels D P d) d
 

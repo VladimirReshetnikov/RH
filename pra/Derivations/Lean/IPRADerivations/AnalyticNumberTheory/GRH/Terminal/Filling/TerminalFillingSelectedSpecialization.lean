@@ -52,38 +52,22 @@ theorem selected_specialization (E P Q b N h z : PTm n)
     (hp : Γ ⊢[PRAAx] selectionIn P h N) (hq : Γ ⊢[PRAAx] selectionIn Q h N) :
     Γ ⊢[PRAAx] scalarDet (minorTable (scalarTable E b N z) P Q N h) h ≐
       scalarDet (scalarTable (selectLabels E P Q h) b h z) h := by
+  have hP := hp.shift.shift; have hQ := hq.shift.shift
   apply scalar_det_congr
   unfold scalarCellsEqual scalarRowEqual
   refine .allI (.impI (.allI (.impI ?_)))
-  let sh (x : PTm n) := Syn.shift (Syn.shift x)
-  let i : PTm (n+1+1) := var (Fin.succ 0)
-  let j : PTm (n+1+1) := var 0
-  let Δ := lt j (sh h) :: (lt (var 0) (Syn.shift h) :: Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (sh h) :=
-    (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift h) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (Syn.shift h))).wk
-  have hj : Δ ⊢[PRAAx] lt j (sh h) := Prf.hyp0
-  have hP : Δ ⊢[PRAAx] selectionIn (sh P) (sh h) (sh N) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_selectionIn] using hp.shift.wk.shift.wk
-  have hQ : Δ ⊢[PRAAx] selectionIn (sh Q) (sh h) (sh N) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_selectionIn] using hq.shift.wk.shift.wk
-  have ip := selection_in_at hP hi
-  have jq := selection_in_at hQ hj
-  let E' := selectLabels (sh E) (sh P) (sh Q) (sh h)
-  let A := scalarTable (sh E) (sh b) (sh N) (sh z)
-  let a := entry (sh P) i
-  let c := entry (sh Q) j
-  have left := (minor_at A (sh P) (sh Q) (sh N) (sh h) i j hi hj ip).eqTrans
-    (recode_congr (scalar_at (sh E) (sh b) (sh N) (sh z) a c ip jq))
-  have right := scalar_at E' (sh b) (sh h) (sh z) i j hi hj
-  have ex : Δ ⊢[PRAAx] power (sh z) (exponentAt E' (sh b) i j) ≐ power (sh z) (exponentAt (sh E) (sh b) a c) := by
-    unfold exponentAt
-    ipra_congr (power (var 0) (pw (var 1) (var 2)) : PTm 3)
-      with [.eqRefl (sh z),.eqRefl (sh b),selected_label_at (sh E) (sh P) (sh Q) (sh h) i j hi hj]
-  have eq := left.eqTrans ((recode_eq _ (GaussianRationalReciprocal.power_canonical _ _)).eqTrans
-    (ex.eqSymm.eqTrans right.eqSymm))
-  simpa only [Δ,sh,i,j,E',A,Syn.shift,Syn.subst_var,subst_cell,subst_scalarTable,subst_selectLabels,
-    subst_minorTable,subst_valueEqual,subst_lt] using equal_values_of_recode_equal _ _ (recode_congr eq)
+  simp [Fm.shift, Syn.shift] at hP hQ ⊢
+  refine equal_values_of_recode_equal _ _ (recode_congr
+    (((minor_at (scalarTable (Syn.shift (Syn.shift E)) _ _ _) _ _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0
+        (selection_in_at hP.wk.wk Prf.hyp1)).eqTrans
+      (recode_congr (scalar_at _ _ _ _ _ _
+        (selection_in_at hP.wk.wk Prf.hyp1) (selection_in_at hQ.wk.wk Prf.hyp0)))).eqTrans
+      ((recode_eq _ (GaussianRationalReciprocal.power_canonical _ _)).eqTrans
+        (Prf.eqTrans (Prf.eqSymm ?_)
+          (scalar_at (selectLabels (Syn.shift (Syn.shift E)) _ _ _) _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqSymm))))
+  unfold exponentAt
+  ipra_congr (power (var 0) (pw (var 1) (var 2)) : PTm 3)
+    with [.eqRefl _, .eqRefl _, selected_label_at _ _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0]
 
 /-- The acted column minor at the original identity compares directly with its selected labels. -/
 theorem identity_selected_specialization_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7

@@ -80,17 +80,12 @@ private theorem monomial_value (e L z : PTm n) (he : Γ ⊢[PRAAx] le e L) :
   have sum : Γ ⊢[PRAAx] powerSum (monomial e L) L z ≐ deltaSum powerBody (succ L) e z := by
     unfold powerSum deltaSum
     refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (succ (Syn.shift L)) :: Γ.map Fm.shift
-    let L' := Syn.shift L
-    let e' := Syn.shift e
-    let z' := Syn.shift z
-    have hm := monomial_at (Γ := Δ) e' L' (var 0) (Order.le_of_lt_succ Prf.hyp0)
-    have ht := term_body_at (Γ := Δ) (monomial e' L') L' z' (var 0)
-    have hd := delta_body_at (Γ := Δ) powerBody e' (var 0) z'
-    rw [power_body_at] at hd
-    simp only [term,LeanProofs.IPRA.Analysis.GaussianBalancedRadiusSyntax.coefficient] at ht
-    simpa only [Δ,L',e',z',Syn.shift,subst_data,subst_monomial,subst_pairT,ConciseIPRA.PTm.subst_succ] using
-      ht.eqTrans ((qmul_congr hm (.eqRefl _)).eqTrans hd.eqSymm)
+    simp [Syn.shift]
+    refine (term_body_at (monomial (Syn.shift e) (Syn.shift L)) (Syn.shift L) (Syn.shift z) (var 0)).eqTrans ?_
+    simp only [term, LeanProofs.IPRA.Analysis.GaussianBalancedRadiusSyntax.coefficient]
+    refine (qmul_congr (monomial_at _ _ (var 0) (Order.le_of_lt_succ Prf.hyp0)) (.eqRefl _)).eqTrans ?_
+    rw [← power_body_at]
+    exact (delta_body_at powerBody (Syn.shift e) (var 0) (Syn.shift z)).eqSymm
   have selected := LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums.sum_delta
     (Γ := Γ) powerBody (succ L) e z (Order.lt_succ_of_le he)
   rw [power_body_at] at selected
@@ -122,23 +117,12 @@ private theorem table_at (E b m L r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hj :
 private theorem table_shape (E b m L : PTm n) : Γ ⊢[PRAAx] tableShape (polynomialTable E b m L) m L := by
   unfold tableShape
   refine .andI (table_length _ _ _ _) (.andI (.allI (.impI ?_)) (.allI (.impI ?_)))
-  · simpa only [polynomialTable,Syn.shift,subst_table,subst_pairT,subst_entry,subst_length,Syn.subst_var]
-      using table_row_length polynomialBody (Syn.shift m) (Syn.shift m)
-        (pairT (Syn.shift E) (pairT (Syn.shift b) (Syn.shift L))) (var 0) Prf.hyp0
+  · simp [Syn.shift, polynomialTable]
+    exact table_row_length _ _ _ _ (var 0) Prf.hyp0
   · unfold rowCells
     refine .allI (.impI ?_)
-    let m' := Syn.shift (Syn.shift m)
-    let L' := Syn.shift (Syn.shift L)
-    let E' := Syn.shift (Syn.shift E)
-    let b' := Syn.shift (Syn.shift b)
-    let r : PTm (n+1+1) := var (Fin.succ 0)
-    let Δ := lt (var 0) m' :: (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift).map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt r m' :=
-      (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (var 0) (Syn.shift m))).wk
-    have h := (congrFst (table_at (Γ := Δ) E' b' m' L' r (var 0) hr Prf.hyp0)).eqTrans
-      (sequence_length monomialBody (succ L') (pairT (exponentAt E' b' r (var 0)) L'))
-    simpa only [Δ,m',L',E',b',r,Syn.shift,subst_cell,subst_polynomialTable,subst_lt,Syn.subst_var,length] using h
+    simp [Fm.shift, Syn.shift]
+    exact (congrFst (table_at _ _ _ _ _ (var 0) Prf.hyp1 Prf.hyp0)).eqTrans (sequence_length _ _ _)
 
 private def scalarBody : PTm 3 :=
   power (sndT (sndT (var 2))) (exponentAt (fstT (var 2)) (fstT (sndT (var 2))) (var 0) (var 1))
@@ -171,13 +155,8 @@ ipra_subst exponentBound [Syn.subst_shift,Syn.shift_subst,subst_boundedRow]
 
 private theorem bound_at (E b m L r j : PTm n) (h : Γ ⊢[PRAAx] exponentBound E b m L)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] le (exponentAt E b r j) L := by
-  have first : Γ ⊢[PRAAx] lt r m ⟶ boundedRow E b m L r := by
-    simpa only [exponentBound,Fm.subst_imp,subst_lt,subst_boundedRow,Syn.subst_var,
-      Syn.inst_zero,Syn.subst_inst_shift] using h.allE r
-  have last : Γ ⊢[PRAAx] lt j m ⟶ le (exponentAt E b r j) L := by
-    simpa only [boundedRow,Fm.subst_imp,subst_lt,subst_le,subst_exponentAt,Syn.subst_var,
-      Syn.inst_zero,Syn.subst_inst_shift] using (Prf.impE first hr).allE j
-  exact .impE last hj
+  have row : Γ ⊢[PRAAx] boundedRow E b m L r := .impE (by simpa using h.allE r) hr
+  exact .impE (by simpa using row.allE j) hj
 
 private def rowHorizonBody : PTm 2 :=
   exponentAt (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
@@ -217,16 +196,8 @@ private theorem bound_by_horizon (E b m r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m)
 theorem horizon_covers (E b m : PTm n) : Γ ⊢[PRAAx] exponentBound E b m (horizon E b m) := by
   unfold exponentBound boundedRow
   refine .allI (.impI (.allI (.impI ?_)))
-  let E' := Syn.shift (Syn.shift E)
-  let b' := Syn.shift (Syn.shift b)
-  let m' := Syn.shift (Syn.shift m)
-  let r : PTm (n+1+1) := var (Fin.succ 0)
-  let Δ := lt (var 0) m' :: (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift).map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt r m' :=
-    (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (Syn.shift m))).wk
-  simpa only [Δ,E',b',m',r,Syn.shift,Syn.subst_var,subst_horizon] using
-    bound_by_horizon E' b' m' r (var 0) hr Prf.hyp0
+  simp [Fm.shift, Syn.shift]
+  exact bound_by_horizon _ _ _ _ (var 0) Prf.hyp1 Prf.hyp0
 
 /-- The coefficient program for the selected filling minor. -/
 def polynomialMinor (E b m L : PTm n) : PTm n := determinant (polynomialTable E b m L) m L
@@ -238,33 +209,15 @@ theorem minor_length (E b m L : PTm n) :
 
 theorem minor_specialization (E b m L z : PTm n) (h : Γ ⊢[PRAAx] exponentBound E b m L) :
     Γ ⊢[PRAAx] evaluate (polynomialMinor E b m L) z ≐ scalarDet (scalarTable E b m z) m := by
-  let M := polynomialTable E b m L
-  refine (determinant_evaluation_specialization M m L z (table_shape E b m L)).eqTrans
-    (scalar_det_congr _ _ _ ?_)
-  unfold scalarCellsEqual scalarRowEqual
-  refine .allI (.impI (.allI (.impI ?_)))
-  let E' := Syn.shift (Syn.shift E)
-  let b' := Syn.shift (Syn.shift b)
-  let m' := Syn.shift (Syn.shift m)
-  let L' := Syn.shift (Syn.shift L)
-  let z' := Syn.shift (Syn.shift z)
-  let r : PTm (n+1+1) := var (Fin.succ 0)
-  let j : PTm (n+1+1) := var 0
-  let Δ := lt j m' :: (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift).map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt r m' :=
-    (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (Syn.shift m))).wk
-  have hj : Δ ⊢[PRAAx] lt j m' := Prf.hyp0
-  have hs : Δ ⊢[PRAAx] exponentBound E' b' m' L' := by
-    simpa only [Δ,E',b',m',L',Fm.shift,Syn.shift,subst_exponentBound] using h.shift.wk.shift.wk
-  have eq := (evaluated_lookup (Γ := Δ) (polynomialTable E' b' m' L') m' z' r j hr hj).eqTrans
-    ((evaluate_congr (table_at E' b' m' L' r j hr hj)
-      (.eqRefl z')).eqTrans ((monomial_value _ _ _ (bound_at E' b' m' L' r j hs hr hj)).eqTrans
-      (scalar_at E' b' m' z' r j hr hj).eqSymm))
-  simpa only [Δ,M,E',b',m',L',z',r,j,Syn.shift,subst_lt,subst_cell,subst_polynomialTable,
-    subst_scalarTable,subst_evaluatedTable,Syn.subst_var,
-    LeanProofs.IPRA.Analysis.GaussianRationalValueEquality.subst_valueEqual] using
-    equal_values_of_recode_equal _ _ (recode_congr eq)
+  have hs := h.shift.shift
+  refine (determinant_evaluation_specialization (polynomialTable E b m L) m L z (table_shape E b m L)).eqTrans
+    (scalar_det_congr _ _ _ (.allI (.impI (.allI (.impI ?_)))))
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact equal_values_of_recode_equal _ _ (recode_congr
+    ((evaluated_lookup _ _ _ _ (var 0) Prf.hyp1 Prf.hyp0).eqTrans
+      ((evaluate_congr (table_at _ _ _ _ _ (var 0) Prf.hyp1 Prf.hyp0) (.eqRefl _)).eqTrans
+        ((monomial_value _ _ _ (bound_at _ _ _ _ _ (var 0) hs.wk.wk Prf.hyp1 Prf.hyp0)).eqTrans
+          (scalar_at _ _ _ _ _ (var 0) Prf.hyp1 Prf.hyp0).eqSymm))))
 
 theorem minor_specialization_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     (exponentBound (var 0) (var 1) (var 2) (var 3) ⟶
@@ -344,16 +297,15 @@ private theorem scalar_address (E b m L w z q : PTm n)
     (h : Γ ⊢[PRAAx] exponentBound E b m L) (hq : Γ ⊢[PRAAx] le q m) :
     Γ ⊢[PRAAx] le (termAddress E b m w q) (q*L) ⋏
       scalarProduct (polynomialTable E b m L) m L w z q ≐ power z (termAddress E b m w q) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] exponentBound (Syn.shift E) (Syn.shift b) (Syn.shift m) (Syn.shift L) := by
-    simpa only [Fm.shift, subst_exponentBound, Syn.shift] using h.shift
+  have hs := h.shift
   have all : Γ ⊢[PRAAx] .all (scalarAddressLaw (Syn.shift E) (Syn.shift b) (Syn.shift m) (Syn.shift L)
       (Syn.shift w) (Syn.shift z) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, le_QF _ _, trivial⟩) [subst_scalarAddressLaw]
     · exact scalar_address_zero _ _ _ _ _ _
-    · exact .impI (scalar_address_step _ _ _ _ _ _ _ hs.wk.wk Prf.hyp0 Prf.hyp1)
-  have gate : Γ ⊢[PRAAx] scalarAddressLaw E b m L w z q := by
-    simpa only [subst_scalarAddressLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE q
-  exact .impE gate hq
+    · simp [Fm.shift] at hs
+      exact .impI (scalar_address_step _ _ _ _ _ _ _ hs.wk.wk Prf.hyp0 Prf.hyp1)
+  exact .impE (show Γ ⊢[PRAAx] scalarAddressLaw E b m L w z q by
+    ipra_simpa_inst [subst_scalarAddressLaw] using all.allE q) hq
 
 theorem term_address_bound (E b m L w q : PTm n)
     (h : Γ ⊢[PRAAx] exponentBound E b m L) (hq : Γ ⊢[PRAAx] le q m) :
@@ -382,12 +334,10 @@ private theorem stage_address_coefficient (E b m L w q s : PTm n)
   have hp : Γ ⊢[PRAAx] length P ≐ succ (q*L) := stage_length _ _ _ _ _
   have hd : Γ ⊢[PRAAx] length D ≐ succ (q*L) := sequence_length _ _ _
   have hg : Γ ⊢[PRAAx] gridEqual P D (q*L) := by
+    have hb := h.shift; have hqs := hq.shift
     refine .allI (.impI ?_)
-    have hb : Γ.map Fm.shift ⊢[PRAAx] exponentBound (Syn.shift E) (Syn.shift b) (Syn.shift m) (Syn.shift L) := by
-      simpa only [Fm.shift, Syn.shift, subst_exponentBound] using h.shift
-    simpa only [P, D, Syn.shift, subst_stage, subst_polynomialTable, subst_monomial, subst_termAddress, PTm.subst_mul] using
-      stage_address_value (Syn.shift E) (Syn.shift b) (Syn.shift m) (Syn.shift L) (Syn.shift w)
-        (gridPoint (var 0)) (Syn.shift q) hb.wk (Order.shift_le hq).wk
+    simp [Fm.shift, Syn.shift, P, D] at hb hqs ⊢
+    exact stage_address_value _ _ _ _ _ (gridPoint (var 0)) _ hb.wk hqs.wk
   have lookup := monomial_lookup (termAddress E b m w q) (q*L) s hs
   exact (recode_eq _ (canonical_coefficient_at _ _ (stage_canonical _ _ _ _ _)
     (bounded_coefficient_range _ _ _ hp hs))).eqSymm.eqTrans
@@ -449,33 +399,17 @@ theorem minor_coefficient_at_degree (E b m L e : PTm n)
     (h : Γ ⊢[PRAAx] exponentBound E b m L) (he : Γ ⊢[PRAAx] le e (m*L)) :
     Γ ⊢[PRAAx] entry (polynomialMinor E b m L) (monus (m*L) e) ≐ signedWordsAtDegree E b m e := by
   let s := monus (m*L) e
+  have hb := h.shift; have he' := he.shift
   refine (coefficient_leibniz _ _ _ s (Common.monus_le_self _ _)).eqTrans ?_
   unfold coefficientSum signedWordsAtDegree
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (count (Syn.shift m)) :: Γ.map Fm.shift
-  let E' := Syn.shift E
-  let b' := Syn.shift b
-  let m' := Syn.shift m
-  let L' := Syn.shift L
-  let e' := Syn.shift e
-  let s' := monus (m'*L') e'
-  let t : PTm (n+1) := var 0
-  have hb : Δ ⊢[PRAAx] exponentBound E' b' m' L' := by
-    simpa only [Δ, E', b', m', L', Fm.shift, Syn.shift, subst_exponentBound] using h.shift.wk
-  have he' : Δ ⊢[PRAAx] le e' (m'*L') := by
-    simpa only [Δ, e', m', L', Syn.shift, PTm.subst_mul] using (Order.shift_le he).wk
-  have slot := coefficient_body_at (Γ := Δ) (polynomialTable E' b' m' L') m' L' t s'
-  have term := leibniz_term_coefficient E' b' m' L' t s' hb (Common.monus_le_self _ _)
-  have addr : Δ ⊢[PRAAx] qmul (signPoint m' (wordCode m' t))
-      (delta (termAddress E' b' m' (wordCode m' t) m') (monus (m'*L') s')) ≐
-        signedTermAtDegree E' b' m' t e' := by
-    unfold signedTermAtDegree
-    ipra_congr (qmul (var 0) (delta (var 1) (var 2)) : PTm 3) with
-      [.eqRefl _, .eqRefl _, Common.monus_monus_of_le he']
-  simpa only [Δ, t, s, s', E', b', m', L', e', Syn.shift, subst_polynomialTable,
-    PTm.subst_monus, PTm.subst_mul, GaussianPolynomialDeterminantTerms.subst_data, addressData,
-    subst_pairT, subst_count] using
-    slot.eqTrans (term.eqTrans (addr.eqTrans (signed_body_at E' b' m' t e').eqSymm))
+  simp [Fm.shift, Syn.shift, s, addressData] at hb he' ⊢
+  refine (coefficient_body_at _ _ _ (var 0) _).eqTrans
+    ((leibniz_term_coefficient _ _ _ _ (var 0) _ hb.wk (Common.monus_le_self _ _)).eqTrans
+      (Prf.eqTrans ?_ (signed_body_at _ _ _ (var 0) _).eqSymm))
+  unfold signedTermAtDegree
+  ipra_congr (qmul (var 0) (delta (var 1) (var 2)) : PTm 3)
+    with [.eqRefl _, .eqRefl _, Common.monus_monus_of_le he'.wk]
 
 theorem computed_minor_coefficient_at_degree (E b m e : PTm n)
     (he : Γ ⊢[PRAAx] le e (m*horizon E b m)) :
@@ -517,17 +451,9 @@ sum of the computed selected-label word. -/
 theorem term_address_as_label_power_sum (E b m w q : PTm n) :
     Γ ⊢[PRAAx] termAddress E b m w q ≐ labelPowerSum (selectedLabelWord E m w q) b q := by
   refine label_power_sum_congr addressBody (addressData E b m w) _ b q (.allI (.impI ?_))
-  let E' := Syn.shift E
-  let b' := Syn.shift b
-  let m' := Syn.shift m
-  let w' := Syn.shift w
-  let q' := Syn.shift q
-  let i : PTm (n+1) := var 0
-  let Δ := lt i q' :: Γ.map Fm.shift
-  have address := address_body_at (Γ := Δ) E' b' m' w' i
-  have reads := selected_label_at (Γ := Δ) E' m' w' q' i Prf.hyp0
-  simpa only [Δ, E', b', m', w', q', i, Syn.shift, addressData, subst_pairT, subst_selectedLabelWord] using
-    address.eqTrans (congrPw (.eqRefl b') reads.eqSymm)
+  simp [Syn.shift, addressData]
+  exact (address_body_at _ _ _ _ (var 0)).eqTrans
+    (congrPw (.eqRefl _) (selected_label_at _ _ _ _ (var 0) Prf.hyp0).eqSymm)
 
 /-- Within a radix greater than the number of selected entries, the
 digit at a label in the actual determinant-word address counts exactly
@@ -547,13 +473,9 @@ theorem signed_word_zero_of_label_digit_mismatch (E T m t e N i : PTm n)
     (hm : Γ ⊢[PRAAx] le m T) (hi : Γ ⊢[PRAAx] lt i N)
     (different : Γ ⊢[PRAAx] neg (dg (succ T) i e ≐
       entry (labelCounts (selectedLabelWord E m (wordCode m t) m) (succ T) m N) i)) :
-    Γ ⊢[PRAAx] signedTermAtDegree E (succ T) m t e ≐ qzero := by
-  refine signed_term_at_other_degree _ _ _ _ _ (.impI ?_)
-  let Δ := (termAddress E (succ T) m (wordCode m t) m ≐ e) :: Γ
-  have digit := term_address_digit (Γ := Δ) E T m (wordCode m t) m N i h.wk hm.wk hi.wk
-  have equal : Δ ⊢[PRAAx]
-      dg (succ T) i e ≐ dg (succ T) i (termAddress E (succ T) m (wordCode m t) m) :=
-    congrAp2 remF (congrAp2 quoF Prf.hyp0.eqSymm (.eqRefl _)) (.eqRefl _)
-  exact .impE different.wk (equal.eqTrans digit)
+    Γ ⊢[PRAAx] signedTermAtDegree E (succ T) m t e ≐ qzero :=
+  signed_term_at_other_degree _ _ _ _ _ (.impI (.impE different.wk
+    ((congrAp2 remF (congrAp2 quoF Prf.hyp0.eqSymm (.eqRefl _)) (.eqRefl _)).eqTrans
+      (term_address_digit E T m (wordCode m t) m N i h.wk hm.wk hi.wk))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingPolynomialMinor

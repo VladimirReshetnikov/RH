@@ -164,9 +164,8 @@ theorem trace_supported (F b d e k : PTm n) (h : Γ ⊢[PRAAx] coefficientSuppor
     ipra_qfind (⟨le_QF _ _, ⟨⟨trivial, trivial⟩, trivial⟩⟩) [subst_traceLaw]
     · exact trace_law_zero _ _ _ _ h
     · exact .impI (trace_law_step _ _ _ _ _ Prf.hyp0 Prf.hyp1)
-  have gate : Γ ⊢[PRAAx] traceLaw F b d e k := by
-    simpa only [subst_traceLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE k
-  exact .impE gate hk
+  exact .impE (show Γ ⊢[PRAAx] traceLaw F b d e k by
+    ipra_simpa_inst [subst_traceLaw] using all.allE k) hk
 
 /-- Each examined factor has a retained word at its recorded address. -/
 theorem trace_word_retained (F b d e k : PTm n) (h : Γ ⊢[PRAAx] coefficientSupported F b d e)

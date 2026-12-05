@@ -69,36 +69,20 @@ theorem marked_identity_product (D P b d z u : PTm n)
     let A := evaluatedDiagram D P b d z
     Γ ⊢[PRAAx] choiceProduct identityFillingTerm (fillingRadix A d) d (retainedFillingWord A d u) A ≐
       identityFilling P (decodedFilling D d u) (diagramHeights D d) d := by
+  have ord := hu.shift
   refine product_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let D' := Syn.shift D
-  let P' := Syn.shift P
-  let b' := Syn.shift b
-  let d' := Syn.shift d
-  let z' := Syn.shift z
-  let u' := Syn.shift u
-  let A := evaluatedDiagram D' P' b' d' z'
-  let k : PTm (n+1) := var 0
-  let Δ := lt k d' :: Γ.map Fm.shift
-  have hs := diagram_shape (Γ := Δ) D' P' b' d' z'
-  have ord : Δ ⊢[PRAAx] lt u' (retainedFillingCount D' d') := by
-    simpa only [Δ,k,D',u',d',Fm.shift,Syn.shift,subst_lt,subst_retainedFillingCount] using hu.shift.wk
-  have kept := lt_congr (.eqRefl u') (retained_count_of_shape A D' d' hs).eqSymm ord
-  have left := compact_identity_minor_at (Γ := Δ) A d' u' k kept Prf.hyp0
-  have rowEq : Δ ⊢[PRAAx] scalarFields (fstT (entry A k)) 2 ≐ entry P' k :=
-    (evaluated_field_at (Γ := Δ) (rowLabels D' P' d') b' d' z' k 2 Prf.hyp0).eqTrans
-      (label_rows_at D' P' d' k Prf.hyp0)
-  have decoded := decoded_column_of_shape A D' d' u' k hs kept Prf.hyp0
-  have h := (same_shape_at A D' d' k hs Prf.hyp0).andE₂.eqTrans (height_at D' d' k Prf.hyp0).eqSymm
-  have middle : Δ ⊢[PRAAx]
-      identityMinor (scalarFields (fstT (entry A k)) 2)
-        (digitRows (dimension (entry A k)) (height (entry A k))
-          (digit (fillingRadix A d') (retainedFillingWord A d' u') k)) (height (entry A k)) ≐
-        identityMinor (entry P' k) (entry (decodedFilling D' d' u') k) (entry (diagramHeights D' d') k) := by
-    ipra_congr (identityMinor (var 0) (var 1) (var 2) : PTm 3) with [rowEq,decoded,h]
-  have eq := left.eqTrans (middle.eqTrans (identity_filling_body_at P' (decodedFilling D' d' u')
-    (diagramHeights D' d') k).eqSymm)
-  simpa only [Δ,k,A,D',P',b',d',z',u',Syn.shift,subst_evaluatedDiagram,subst_decodedFilling,
-    subst_diagramHeights,subst_choiceData,subst_pairT,subst_fillingRadix,subst_retainedFillingWord] using eq
+  simp [-LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion.choice_entry, Fm.shift, Syn.shift] at ord ⊢
+  let A := evaluatedDiagram (Syn.shift D) (Syn.shift P) (Syn.shift b) (Syn.shift d) (Syn.shift z)
+  refine (compact_identity_minor_at A _ _ (var 0)
+      (lt_congr (.eqRefl _) (retained_count_of_shape A _ _ (diagram_shape _ _ _ _ _)).eqSymm ord.wk)
+      Prf.hyp0).eqTrans
+    (Prf.eqTrans ?_ (identity_filling_body_at _ _ _ (var 0)).eqSymm)
+  ipra_congr (identityMinor (var 0) (var 1) (var 2) : PTm 3) with
+    [(evaluated_field_at (rowLabels _ _ _) _ _ _ (var 0) 2 Prf.hyp0).eqTrans (label_rows_at _ _ _ (var 0) Prf.hyp0),
+      decoded_column_of_shape A _ _ _ (var 0) (diagram_shape _ _ _ _ _)
+        (lt_congr (.eqRefl _) (retained_count_of_shape A _ _ (diagram_shape _ _ _ _ _)).eqSymm ord.wk) Prf.hyp0,
+      (same_shape_at A _ _ (var 0) (diagram_shape _ _ _ _ _) Prf.hyp0).andE₂.eqTrans (height_at _ _ (var 0) Prf.hyp0).eqSymm]
+    using [A, evaluatedDiagram, Syn.shift]
 
 private theorem right_factor_at (D P b d z u k : PTm n) (hv : Γ ⊢[PRAAx] fillingValid D d)
     (hu : Γ ⊢[PRAAx] lt u (retainedFillingCount D d)) (hk : Γ ⊢[PRAAx] lt k d) :
@@ -161,21 +145,9 @@ theorem decoded_right_product (D P b d z u : PTm n) (hv : Γ ⊢[PRAAx] fillingV
     let F := selectedLabelColumns (rowLabels D (decodedFilling D d u) d) d
     Γ ⊢[PRAAx] choiceProduct rightFillingTerm (fillingRadix A d) d (retainedFillingWord A d u) A ≐
       fillingValue F b d z := by
+  have hs := hv.shift; have ord := hu.shift
   refine product_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let D' := Syn.shift D
-  let P' := Syn.shift P
-  let b' := Syn.shift b
-  let d' := Syn.shift d
-  let z' := Syn.shift z
-  let u' := Syn.shift u
-  let k : PTm (n+1) := var 0
-  let Δ := lt k d' :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] fillingValid D' d' := by
-    simpa only [Δ,k,D',d',Syn.shift,Fm.shift,subst_fillingValid] using hv.shift.wk
-  have ord : Δ ⊢[PRAAx] lt u' (retainedFillingCount D' d') := by
-    simpa only [Δ,k,D',u',d',Fm.shift,Syn.shift,subst_lt,subst_retainedFillingCount] using hu.shift.wk
-  simpa only [Δ,k,D',P',b',d',z',u',Syn.shift,subst_evaluatedDiagram,subst_decodedFilling,
-    subst_choiceData,subst_pairT,subst_fillingRadix,subst_retainedFillingWord,subst_rowLabels,
-    subst_selectedLabelColumns] using right_factor_at (Γ := Δ) D' P' b' d' z' u' k hs ord Prf.hyp0
+  simp [-LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion.choice_entry, Fm.shift, Syn.shift] at hs ord ⊢
+  exact right_factor_at _ _ _ _ _ _ (var 0) hs.wk ord.wk Prf.hyp0
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingDiagramFactors

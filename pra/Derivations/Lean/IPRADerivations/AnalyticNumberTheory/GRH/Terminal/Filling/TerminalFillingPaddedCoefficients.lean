@@ -64,11 +64,8 @@ private theorem input_sample_value (C z : PTm n)
   have entries : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       entry (Syn.shift (sample readF (bufferDegree C) zero C)) (var 0) ≐ entry (Syn.shift C) (var 0)) := by
     refine .allI (.impI ?_)
-    let C' := Syn.shift C
-    let Δ := lt (var 0) (succ (bufferDegree C')) :: Γ.map Fm.shift
-    have hr := input_sample_at (Γ := Δ) C' (var 0) (Order.le_of_lt_succ Prf.hyp0)
-    simpa only [Δ,C',N,Syn.shift,ConciseIPRA.PTm.subst_succ,TerminalFillingPolynomialRows.subst_bufferDegree,
-      GaussianGeneralPolynomialSamples.subst_sample,PTm.subst_zero] using hr
+    simp [Syn.shift, N]
+    exact input_sample_at _ (var 0) (Order.le_of_lt_succ Prf.hyp0)
   exact (congrAp3 hornerF (sample_length _ _ _ _) (.eqRefl _) (.eqRefl _)).eqTrans
     ((horner_congr_entries _ _ _ N N entries (le_refl _)).eqTrans
       (congrAp3 hornerF h.eqSymm (.eqRefl _) (.eqRefl _)))
@@ -116,25 +113,15 @@ theorem interpolate_coefficient (C H e : PTm n)
     Γ ⊢[PRAAx] recode (coefficient C e) ≐ LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum
       contributionBody (succ H) (pairT C (pairT H e)) := by
   let P := paddedBuffer C H
+  have hz := hC.shift; have ha := hH.shift
   refine (recode_congr (padded_exponent_at C H e he).eqSymm).eqTrans
     ((original_coefficient P H e (padded_length _ _ _ _ _) he).eqTrans ?_)
   unfold LeanProofs.IPRA.Analysis.GaussianLagrangeInterpolation.coefficient
   refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let C' := Syn.shift C
-  let H' := Syn.shift H
-  let e' := Syn.shift e
-  let s : PTm (n+1) := var 0
-  let Δ := lt s (succ H') :: Γ.map Fm.shift
-  have hz : Δ ⊢[PRAAx] length C' ≐ succ (bufferDegree C') := by
-    simpa only [Δ,C',Fm.shift,Fm.subst_eq,Syn.shift,LeanProofs.IPRA.Foundations.SequenceComposition.subst_length,
-      TerminalFillingPolynomialRows.subst_bufferDegree,ConciseIPRA.PTm.subst_succ] using hC.shift.wk
-  have ha : Δ ⊢[PRAAx] le (bufferDegree C') H' := by
-    simpa only [Δ,C',H',Fm.shift,Syn.shift,subst_le,TerminalFillingPolynomialRows.subst_bufferDegree] using hH.shift.wk
-  have lhs := cell_body_at (Γ := Δ) (paddedBuffer C' H') H' e' s
-  have rhs := contribution_at (Γ := Δ) C' H' e' s
-  simpa only [Δ,P,C',H',e',s,Syn.shift,subst_paddedBuffer,subst_pairT,ConciseIPRA.PTm.subst_succ,
-    LeanProofs.IPRA.Analysis.GaussianLagrangeInterpolation.subst_data] using lhs.eqTrans
-      ((qmul_congr (padded_value C' H' (gridPoint s) hz ha) (.eqRefl _)).eqTrans rhs.eqSymm)
+  simp [Fm.shift, Syn.shift, P] at hz ha ⊢
+  exact (cell_body_at _ _ _ (var 0)).eqTrans
+    ((qmul_congr (padded_value _ _ (gridPoint (var 0)) hz.wk ha.wk) (.eqRefl _)).eqTrans
+      (contribution_at _ _ _ (var 0)).eqSymm)
 
 private def interpolationBody : PTm 3 := inverseCoefficient (grid (var 2)) (var 1) (var 0)
 
@@ -178,31 +165,17 @@ theorem coefficients_from_grid_at (F b d count H i e : PTm n) (hi : Γ ⊢[PRAAx
   let V := fillingGrid F b d count H
   let W := interpolationMatrix H
   have recovered := interpolate_coefficient C H e (filling_polynomial_length _ _ _) hH he
-  refine (recode_congr (coefficient_table_at F b d count H i e hi he)).eqTrans (recovered.eqTrans ?_)
-  refine (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded contributionBody
-    GaussianRationalMatrixFiniteSums.scalarBody (succ H) (pairT C (pairT H e))
-    (GaussianRationalMatrixFiniteSums.scalarData V W i e) (.allI (.impI ?_))).eqTrans
-      (right_map_cell V W count (succ H) (succ H) i e hi (Order.lt_succ_of_le he)).eqSymm
-  let F' := Syn.shift F
-  let b' := Syn.shift b
-  let d' := Syn.shift d
-  let count' := Syn.shift count
-  let H' := Syn.shift H
-  let i' := Syn.shift i
-  let e' := Syn.shift e
-  let s : PTm (n+1) := var 0
-  let C' := fillingPolynomial (entry F' i') b' d'
-  let V' := fillingGrid F' b' d' count' H'
-  let W' := interpolationMatrix H'
-  let Δ := lt s (succ H') :: Γ.map Fm.shift
-  have z := (filling_polynomial_value (Γ := Δ) (entry F' i') b' d' (gridPoint s)).eqTrans
-    (filling_grid_at F' b' d' count' H' i' s (Order.shift_lt hi).wk Prf.hyp0).eqSymm
-  have ew := (interpolation_at (Γ := Δ) H' e' s (Order.shift_le he).wk Prf.hyp0).eqSymm
-  have lhs := contribution_at (Γ := Δ) C' H' e' s
-  have rhs := scalar_body_at (Γ := Δ) V' W' i' e' s
-  simpa only [Δ,F',b',d',count',H',i',e',s,C',V',W',C,V,W,Syn.shift,subst_pairT,
-    ConciseIPRA.PTm.subst_succ,TerminalFillingPolynomialProduct.subst_fillingPolynomial,subst_entry,
-    subst_fillingGrid,subst_interpolationMatrix,subst_scalarData] using
-    lhs.eqTrans ((qmul_congr z ew).eqTrans rhs.eqSymm)
+  have his := hi.shift; have hes := he.shift
+  refine (recode_congr (coefficient_table_at F b d count H i e hi he)).eqTrans ((recovered.eqTrans
+    (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded contributionBody
+      GaussianRationalMatrixFiniteSums.scalarBody (succ H) (pairT C (pairT H e))
+      (GaussianRationalMatrixFiniteSums.scalarData V W i e) (.allI (.impI ?_)))).eqTrans
+      (right_map_cell V W count (succ H) (succ H) i e hi (Order.lt_succ_of_le he)).eqSymm)
+  simp [Fm.shift, Syn.shift, C, V, W] at his hes ⊢
+  exact (contribution_at _ _ _ (var 0)).eqTrans
+    ((qmul_congr ((filling_polynomial_value _ _ _ (gridPoint (var 0))).eqTrans
+        (filling_grid_at _ _ _ _ _ _ (var 0) his.wk Prf.hyp0).eqSymm)
+      (interpolation_at _ _ (var 0) hes.wk Prf.hyp0).eqSymm).eqTrans
+      (scalar_body_at _ _ _ _ (var 0)).eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingPaddedCoefficients

@@ -90,11 +90,8 @@ def fillingValid (F d : PTm n) : Fm PTm n := .all
 ipra_subst fillingValid [subst_columnValid, subst_entry, subst_lt, Syn.subst_shift, Syn.shift_subst]
 
 theorem valid_at (F d i : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) (hi : Γ ⊢[PRAAx] lt i d) :
-    Γ ⊢[PRAAx] columnValid (entry F i) := by
-  have gate : Γ ⊢[PRAAx] lt i d ⟶ columnValid (entry F i) := by
-    simpa only [fillingValid, Fm.subst_imp, subst_lt, subst_columnValid, subst_entry,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h.allE i
-  exact .impE gate hi
+    Γ ⊢[PRAAx] columnValid (entry F i) :=
+  .impE (by simpa [fillingValid] using h.allE i) hi
 
 private def horizonBody : PTm 2 := columnHorizon (entry (var 1) (var 0))
 
@@ -104,11 +101,8 @@ def fillingRadix (F d : PTm n) : PTm n := succ (ap2 (sumF horizonBody) d F)
 ipra_subst fillingRadix [ConciseIPRA.PTm.subst_succ, subst_ap2]
 
 theorem column_horizon_le_radix (F d i : PTm n) (hi : Γ ⊢[PRAAx] lt i d) :
-    Γ ⊢[PRAAx] le (columnHorizon (entry F i)) (fillingRadix F d) := by
-  have h := term_le_sum horizonBody (x := F) hi
-  exact le_trans (by simpa only [horizonBody, inst2, subst_columnHorizon, subst_entry, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one] using h)
-    (le_succ_self (ap2 (sumF horizonBody) d F))
+    Γ ⊢[PRAAx] le (columnHorizon (entry F i)) (fillingRadix F d) :=
+  le_trans (by simpa [horizonBody, inst2] using term_le_sum horizonBody (x := F) hi) (le_succ_self _)
 
 private def paddedTerm (c u : PTm n) : PTm n :=
   select (sg (monus (columnHorizon c) u)) qzero (inst2 groupedBody u (termsData c))
@@ -120,8 +114,7 @@ def fillingTerm : PTm 3 := paddedTerm (entry (var 2) (var 0)) (var 1)
 
 theorem filling_term_at (F i u : PTm n) :
     inst3 fillingTerm i u F = paddedTerm (entry F i) u := by
-  simp only [fillingTerm, inst3, subst_paddedTerm, subst_entry, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  simp [fillingTerm, inst3]
 
 private theorem term_inside (F i u : PTm n) (h : Γ ⊢[PRAAx] lt u (columnHorizon (entry F i))) :
     Γ ⊢[PRAAx] inst3 fillingTerm i u F ≐ inst2 groupedBody u (termsData (entry F i)) := by
@@ -137,10 +130,8 @@ private theorem row_at_horizon (F i : PTm n) :
     Γ ⊢[PRAAx] row fillingTerm i (columnHorizon (entry F i)) F ≐
       gsum groupedBody (columnHorizon (entry F i)) (termsData (entry F i)) := by
   refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (columnHorizon (entry (Syn.shift F) (Syn.shift i))) :: Γ.map Fm.shift
-  have e := (row_entry (Γ := Δ) fillingTerm (Syn.shift i) (var 0) (Syn.shift F)).eqTrans
+  simpa [Syn.shift] using (row_entry fillingTerm (Syn.shift i) (var 0) (Syn.shift F)).eqTrans
     (term_inside (Syn.shift F) (Syn.shift i) (var 0) Prf.hyp0)
-  simpa only [Δ, Syn.shift, subst_columnHorizon, subst_entry, subst_termsData, subst_pairT] using e
 
 private def tailLaw (F i N k : PTm n) : Fm PTm n :=
   row fillingTerm i (N+k) F ≐ row fillingTerm i N F
@@ -149,30 +140,18 @@ ipra_subst tailLaw [subst_row, PTm.subst_add]
 
 private theorem padded_row (F i M : PTm n) (hM : Γ ⊢[PRAAx] le (columnHorizon (entry F i)) M) :
     Γ ⊢[PRAAx] row fillingTerm i M F ≐ row fillingTerm i (columnHorizon (entry F i)) F := by
-  let N := columnHorizon (entry F i)
-  let F' := Syn.shift F
-  let i' := Syn.shift i
-  let N' := columnHorizon (entry F' i')
-  have all : Γ ⊢[PRAAx] .all (tailLaw F' i' N' (var 0)) := by
-    ipra_qfind [subst_tailLaw, F', i', N', subst_columnHorizon, subst_entry]
-    · change Γ ⊢[PRAAx] row fillingTerm i (N+zero) F ≐ row fillingTerm i N F
-      unfold row
-      exact LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_index_congr _ (add_zero _) (.eqRefl _)
-    · let Δ := tailLaw F' i' N' (var 0) :: Γ.map Fm.shift
-      have e : Δ ⊢[PRAAx] row fillingTerm i' (N'+succ (var 0)) F' ≐
-          row fillingTerm i' (succ (N'+var 0)) F' :=
-        LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_index_congr _ (add_succ _ _) (.eqRefl _)
-      have vanish := term_outside (Γ := Δ) F' i' (N'+var 0) (le_add_right _ _)
-      have prior : Δ ⊢[PRAAx] tailLaw F' i' N' (var 0) := Prf.hyp0
-      have canon : Δ ⊢[PRAAx] LeanProofs.IPRA.Analysis.GaussianRationalHorner.canonical (row fillingTerm i' N' F') :=
-        sum_canonical _ _ _
-      exact e.eqTrans ((row_succ _ _ _ _).eqTrans ((qadd_congr prior vanish).eqTrans (qadd_zero_right _ canon)))
-  let k := monus M N
-  have cut : Γ ⊢[PRAAx] N+k ≐ M := eq_add_of_le hM |>.eqSymm
-  have value : Γ ⊢[PRAAx] tailLaw F i N k := by
-    simpa only [F', i', N', N, subst_tailLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-      subst_columnHorizon, subst_entry] using all.allE k
-  exact (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_index_congr _ cut.eqSymm (.eqRefl _)).eqTrans value
+  have all : Γ ⊢[PRAAx] .all
+      (tailLaw (Syn.shift F) (Syn.shift i) (columnHorizon (entry (Syn.shift F) (Syn.shift i))) (var 0)) := by
+    ipra_qfind [subst_tailLaw, subst_columnHorizon, subst_entry]
+    · exact LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_index_congr _ (add_zero _) (.eqRefl _)
+    · exact (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_index_congr _ (add_succ _ _) (.eqRefl _)).eqTrans
+        ((row_succ _ _ _ _).eqTrans ((qadd_congr Prf.hyp0 (term_outside _ _ _ (le_add_right _ _))).eqTrans
+          (qadd_zero_right _ (sum_canonical _ _ _))))
+  have value : Γ ⊢[PRAAx] tailLaw F i (columnHorizon (entry F i)) (monus M (columnHorizon (entry F i))) := by
+    ipra_simpa_inst [subst_tailLaw, subst_columnHorizon, subst_entry] using
+      all.allE (monus M (columnHorizon (entry F i)))
+  exact (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_index_congr _ (eq_add_of_le hM) (.eqRefl _)).eqTrans
+    value
 
 private def retained (c u : PTm n) : PTm n :=
   sg (monus (columnHorizon c) u) * increasingWordBit (dimension c) (height c) u
@@ -225,12 +204,10 @@ def leftFillingTerm : PTm 3 := leftFactor (entry (var 2) (var 0)) (var 1)
 def rightFillingTerm : PTm 3 := rightFactor (entry (var 2) (var 0)) (var 1)
 
 private theorem left_at (F i u : PTm n) : inst3 leftFillingTerm i u F = leftFactor (entry F i) u := by
-  simp only [leftFillingTerm, inst3, subst_leftFactor, subst_entry, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  simp [leftFillingTerm, inst3]
 
 private theorem right_at (F i u : PTm n) : inst3 rightFillingTerm i u F = rightFactor (entry F i) u := by
-  simp only [rightFillingTerm, inst3, subst_rightFactor, subst_entry, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  simp [rightFillingTerm, inst3]
 
 private def productMinorBody : PTm 2 := columnProductMinor (entry (var 1) (var 0))
 
@@ -257,14 +234,11 @@ private theorem column_expand (F d i : PTm n) (h : Γ ⊢[PRAAx] fillingValid F 
 /-- The literal product of selected minors equals its sum over intermediate fillings. -/
 theorem filling_product_action (F d : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :
     Γ ⊢[PRAAx] fillingProduct F d ≐ fillingActionSum F d := by
+  have hs := h.shift
   refine (product_congr_bounded productMinorBody (rowSumBody fillingTerm) d F (pairT (fillingRadix F d) F)
     (.allI (.impI ?_))).eqTrans (expansion_total _ _ _ _)
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have valid : Δ ⊢[PRAAx] fillingValid (Syn.shift F) (Syn.shift d) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_fillingValid] using h.shift.wk
-  have e := (column_expand (Γ := Δ) (Syn.shift F) (Syn.shift d) (var 0) valid Prf.hyp0).eqTrans
-    (row_sum_at fillingTerm (var 0) (fillingRadix (Syn.shift F) (Syn.shift d)) (Syn.shift F)).eqSymm
-  simpa only [Δ, Syn.shift, subst_pairT, subst_fillingRadix] using e
+  simp only [Fm.shift, Syn.shift, subst_fillingValid, subst_pairT, subst_fillingRadix] at hs ⊢
+  exact (column_expand _ _ (var 0) hs.wk Prf.hyp0).eqTrans (row_sum_at fillingTerm (var 0) _ _).eqSymm
 
 theorem filling_product_action_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (fillingValid (var 0) (var 1) ⟶ fillingProduct (var 0) (var 1) ≐ fillingActionSum (var 0) (var 1)) :=
@@ -276,25 +250,15 @@ open LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion (subst_choiceProduc
 private theorem factors_of_word (F d m u : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :
     Γ ⊢[PRAAx] choiceProduct fillingTerm m d u F ≐
       qmul (choiceProduct leftFillingTerm m d u F) (choiceProduct rightFillingTerm m d u F) := by
-  let L := choiceBody leftFillingTerm
-  let R := choiceBody rightFillingTerm
-  let data := choiceData m u F
-  refine (product_congr_bounded (choiceBody fillingTerm) (multiplyBody L R) d data data
-    (.allI (.impI ?_))).eqTrans (product_multiply _ _ _ _)
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  let F' := Syn.shift F
-  let m' := Syn.shift m
-  let u' := Syn.shift u
-  let a := Foundations.RuntimePermutationWords.digit m' u' (var 0)
-  have valid : Δ ⊢[PRAAx] fillingValid F' (Syn.shift d) := by
-    simpa only [Δ, F', Fm.shift, Syn.shift, subst_fillingValid] using h.shift.wk
-  have l := choice_body_at (Γ := Δ) leftFillingTerm m' u' F' (var 0)
-  have r := choice_body_at (Γ := Δ) rightFillingTerm m' u' F' (var 0)
-  rw [left_at] at l
-  rw [right_at] at r
-  have e := (choice_body_at (Γ := Δ) fillingTerm m' u' F' (var 0)).eqTrans
-    ((term_split F' (Syn.shift d) (var 0) a valid Prf.hyp0).eqTrans (qmul_congr l.eqSymm r.eqSymm))
-  simpa only [Δ, F', m', u', L, R, data, Syn.shift, subst_choiceData, multiply_body_at] using e
+  have hs := h.shift
+  refine (product_congr_bounded (choiceBody fillingTerm) (multiplyBody (choiceBody leftFillingTerm)
+      (choiceBody rightFillingTerm)) d (choiceData m u F) (choiceData m u F) (.allI (.impI ?_))).eqTrans
+    (product_multiply _ _ _ _)
+  simp only [Fm.shift, Syn.shift, subst_fillingValid, subst_choiceData, multiply_body_at] at hs ⊢
+  refine (choice_body_at fillingTerm _ _ _ (var 0)).eqTrans
+    ((term_split _ _ (var 0) _ hs.wk Prf.hyp0).eqTrans (qmul_congr ?_ ?_))
+  · rw [← left_at]; exact (choice_body_at leftFillingTerm _ _ _ (var 0)).eqSymm
+  · rw [← right_at]; exact (choice_body_at rightFillingTerm _ _ _ (var 0)).eqSymm
 
 private def pairedActionSummand (left right : PTm 3) : PTm 2 :=
   qmul (choiceProduct left (fstT (var 1)) (fstT (sndT (var 1))) (var 0) (sndT (sndT (var 1))))
@@ -327,16 +291,13 @@ theorem separated_read (F d m u : PTm n) :
 theorem filling_action_mul (F d : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :
     Γ ⊢[PRAAx] fillingProduct F d ≐ summedFillingAction F d := by
   let m := fillingRadix F d
-  refine (filling_product_action F d h).eqTrans ?_
-  refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded (tupleBody fillingTerm)
-    actionSummand (pw m d) (tupleData m d F) (tupleData m d F) (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift (pw m d)) :: Γ.map Fm.shift
-  have valid : Δ ⊢[PRAAx] fillingValid (Syn.shift F) (Syn.shift d) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_fillingValid] using h.shift.wk
-  have e := (tuple_body_at (Γ := Δ) fillingTerm (Syn.shift m) (Syn.shift d) (Syn.shift F) (var 0)).eqTrans
-    ((factors_of_word (Syn.shift F) (Syn.shift d) (Syn.shift m) (var 0) valid).eqTrans
-      (separated_read (Syn.shift F) (Syn.shift d) (Syn.shift m) (var 0)).eqSymm)
-  simpa only [Δ, Syn.shift, subst_tupleData] using e
+  have hs := h.shift
+  refine (filling_product_action F d h).eqTrans
+    (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded (tupleBody fillingTerm)
+      actionSummand (pw m d) (tupleData m d F) (tupleData m d F) (.allI (.impI ?_)))
+  simp [Fm.shift, Syn.shift, m] at hs ⊢
+  exact (tuple_body_at fillingTerm _ _ _ (var 0)).eqTrans
+    ((factors_of_word _ _ _ (var 0) hs.wk).eqTrans (separated_read _ _ _ (var 0)).eqSymm)
 
 theorem filling_action_mul_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (fillingValid (var 0) (var 1) ⟶ fillingProduct (var 0) (var 1) ≐ summedFillingAction (var 0) (var 1)) :=
@@ -358,11 +319,8 @@ ipra_subst identityActions [subst_scalarFields,subst_fstT,subst_entry,subst_iden
 
 private theorem identity_action_at (F d i : PTm n)
     (h : Γ ⊢[PRAAx] identityActions F d) (hi : Γ ⊢[PRAAx] lt i d) :
-    Γ ⊢[PRAAx] scalarFields (fstT (entry F i)) 0 ≐ identityTable (dimension (entry F i)) := by
-  have gate : Γ ⊢[PRAAx] lt i d ⟶ scalarFields (fstT (entry F i)) 0 ≐ identityTable (dimension (entry F i)) := by
-    simpa only [identityActions,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_scalarFields,subst_fstT,subst_entry,
-      subst_identityTable,subst_dimension,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE i
-  exact .impE gate hi
+    Γ ⊢[PRAAx] scalarFields (fstT (entry F i)) 0 ≐ identityTable (dimension (entry F i)) :=
+  .impE (by simpa using h.allE i) hi
 
 private def unactedMinor (c : PTm n) : PTm n :=
   scalarDet (minorTable (scalarFields (fstT c) 1) (scalarFields (fstT c) 2)
@@ -400,13 +358,10 @@ private theorem original_minor_at (F d i : PTm n) (ha : Γ ⊢[PRAAx] identityAc
 theorem identity_action_value (F d : PTm n) (ha : Γ ⊢[PRAAx] identityActions F d)
     (hv : Γ ⊢[PRAAx] fillingValid F d) :
     Γ ⊢[PRAAx] fillingProduct F d ≐ originalFillingValue F d := by
+  have hs := ha.shift; have ht := hv.shift
   refine product_congr_bounded productMinorBody unactedBody d F F (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] identityActions (Syn.shift F) (Syn.shift d) := by
-    simpa only [Δ,Fm.shift,Syn.shift,subst_identityActions] using ha.shift.wk
-  have ht : Δ ⊢[PRAAx] fillingValid (Syn.shift F) (Syn.shift d) := by
-    simpa only [Δ,Fm.shift,Syn.shift,subst_fillingValid] using hv.shift.wk
-  exact original_minor_at (Syn.shift F) (Syn.shift d) (var 0) hs ht Prf.hyp0
+  simp [Fm.shift, Syn.shift] at hs ht ⊢
+  exact original_minor_at _ _ (var 0) hs.wk ht.wk Prf.hyp0
 
 /-- The left factor in a padded word uses the original products of identity minors. -/
 def identityFactor (c u : PTm n) : PTm n :=
@@ -418,84 +373,59 @@ ipra_subst identityFactor [subst_select,subst_retained,subst_qzero,subst_identit
 
 def identityFillingTerm : PTm 3 := identityFactor (entry (var 2) (var 0)) (var 1)
 
+private theorem identity_at (F i u : PTm n) :
+    inst3 identityFillingTerm i u F = identityFactor (entry F i) u := by
+  simp [identityFillingTerm, inst3]
+
 private theorem digit_selection (b h u : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] selectionIn (digitRows b h u) h b := by
+  have hs := hb.shift
   unfold selectionIn
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift h) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift h) := Prf.hyp0
-  have read := TerminalRowMultiplicity.digit_rows_at (Γ := Δ) (Syn.shift b) (Syn.shift u) hi
-  have bound := Foundations.FiniteSetExponential.dg_lt (Γ := Δ)
-    (Common.pos_of_one_le (Order.shift_one_le hb)).wk (var 0) (Syn.shift u)
-  simpa only [Δ,Syn.shift,subst_digitRows] using lt_congr read.eqSymm (.eqRefl _) bound
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact lt_congr (TerminalRowMultiplicity.digit_rows_at _ _ Prf.hyp0).eqSymm (.eqRefl _)
+    (Foundations.FiniteSetExponential.dg_lt (Common.pos_of_one_le hs.wk) (var 0) _)
+
+private theorem digit_selection_of_valid (P b h u : PTm n) (hP : Γ ⊢[PRAAx] selectionIn P h b) :
+    Γ ⊢[PRAAx] selectionIn (digitRows b h u) h b := by
+  refine .orE (zero_or_succ h) ?_ ?_
+  · have h0 := (Prf.hyp0 : (h ≐ zero) :: Γ ⊢[PRAAx] h ≐ zero).shift
+    unfold selectionIn
+    refine .allI (.impI ?_)
+    simp [Fm.shift, Syn.shift] at h0 ⊢
+    exact lt_zero_absurd _ (lt_congr (.eqRefl _) h0.wk Prf.hyp0)
+  · exact digit_selection b h u (lt_of_le_of_lt (zero_le _)
+      (TerminalFillingMinorAction.selection_in_at hP.wk (lt_congr (.eqRefl _) Prf.hyp0.eqSymm (zero_lt_succ _))))
 
 private theorem identity_factor_at (F d i u : PTm n) (ha : Γ ⊢[PRAAx] identityActions F d)
     (hv : Γ ⊢[PRAAx] fillingValid F d) (hi : Γ ⊢[PRAAx] lt i d) :
     Γ ⊢[PRAAx] inst3 leftFillingTerm i u F ≐ inst3 identityFillingTerm i u F := by
-  rw [left_at]
-  have body : inst3 identityFillingTerm i u F = identityFactor (entry F i) u := by
-    simp only [identityFillingTerm,inst3,subst_identityFactor,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
-      Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
-  rw [body]
+  rw [left_at, identity_at]
   let c := entry F i
-  have h := identity_action_at F d i ha hi
-  have valid := valid_at F d i hv hi
-  refine .orE (zero_or_succ (height c)) ?_ ?_
-  · have dimGate : (height c ≐ zero) :: Γ ⊢[PRAAx] selectionIn
-        (digitRows (dimension c) (height c) u) (height c) (dimension c) := by
-      unfold selectionIn
-      refine .allI (.impI ?_)
-      have h0 := (Prf.hyp0 : (height c ≐ zero) :: Γ ⊢[PRAAx] height c ≐ zero)
-      let Δ := lt (var 0) (Syn.shift (height c)) :: ((height c ≐ zero) :: Γ).map Fm.shift
-      have eq : Δ ⊢[PRAAx] Syn.shift (height c) ≐ zero := by
-        simpa only [Δ,Fm.shift,Fm.subst_eq,Syn.shift,ConciseIPRA.PTm.subst_zero] using h0.shift.wk
-      exact lt_zero_absurd _ (lt_congr (.eqRefl _) eq Prf.hyp0)
-    exact identity_factor_finish c u h.wk valid.andE₁.wk dimGate
-  · let Δ := (height c ≐ succ (pred (height c))) :: Γ
-    have hzero : Δ ⊢[PRAAx] lt zero (height c) := lt_congr (.eqRefl _) Prf.hyp0.eqSymm (zero_lt_succ _)
-    have pos := TerminalFillingMinorAction.selection_in_at valid.andE₁.wk hzero
-    have hb : Δ ⊢[PRAAx] le one (dimension c) := lt_of_le_of_lt (zero_le _) pos
-    exact identity_factor_finish c u h.wk valid.andE₁.wk (digit_selection _ _ _ hb)
-where
-  identity_factor_finish {n : ℕ} {Γ : List (Fm PTm n)} (c u : PTm n)
-      (h : Γ ⊢[PRAAx] scalarFields (fstT c) 0 ≐ identityTable (dimension c))
-      (hp : Γ ⊢[PRAAx] selectionIn (scalarFields (fstT c) 2) (height c) (dimension c))
-      (hq : Γ ⊢[PRAAx] selectionIn (digitRows (dimension c) (height c) u) (height c) (dimension c)) :
-      Γ ⊢[PRAAx] leftFactor c u ≐ identityFactor c u := by
-    have e : Γ ⊢[PRAAx]
-        scalarDet (minorTable (scalarFields (fstT c) 0) (scalarFields (fstT c) 2)
-          (digitRows (dimension c) (height c) u) (dimension c) (height c)) (height c) ≐
-        scalarDet (minorTable (identityTable (dimension c)) (scalarFields (fstT c) 2)
-          (digitRows (dimension c) (height c) u) (dimension c) (height c)) (height c) := by
-      ipra_congr (scalarDet (minorTable (var 0) (var 1) (var 2) (var 3) (var 4)) (var 4) : PTm 5)
-        with [h,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _]
-    unfold leftFactor identityFactor
-    ipra_congr (select (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl _, .eqRefl _, e.eqTrans (selected_identity_minor _ _ _ _ hp hq)]
+  have hp := (valid_at F d i hv hi).andE₁
+  have e : Γ ⊢[PRAAx]
+      scalarDet (minorTable (scalarFields (fstT c) 0) (scalarFields (fstT c) 2)
+        (digitRows (dimension c) (height c) u) (dimension c) (height c)) (height c) ≐
+      scalarDet (minorTable (identityTable (dimension c)) (scalarFields (fstT c) 2)
+        (digitRows (dimension c) (height c) u) (dimension c) (height c)) (height c) := by
+    ipra_congr (scalarDet (minorTable (var 0) (var 1) (var 2) (var 3) (var 4)) (var 4) : PTm 5)
+      with [identity_action_at F d i ha hi, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _]
+  unfold leftFactor identityFactor
+  ipra_congr (select (var 0) (var 1) (var 2) : PTm 3)
+    with [.eqRefl _, .eqRefl _, e.eqTrans (selected_identity_minor _ _ _ _ hp
+      (digit_selection_of_valid _ (dimension c) (height c) u hp))]
 
 /-- Each original left filling factor is the padded product of the selected identity minors. -/
 theorem identity_choice_product (F d u : PTm n) (ha : Γ ⊢[PRAAx] identityActions F d)
     (hv : Γ ⊢[PRAAx] fillingValid F d) :
     Γ ⊢[PRAAx] choiceProduct leftFillingTerm (fillingRadix F d) d u F ≐
       choiceProduct identityFillingTerm (fillingRadix F d) d u F := by
-  let m := fillingRadix F d
-  let D := choiceData m u F
-  refine product_congr_bounded (choiceBody leftFillingTerm) (choiceBody identityFillingTerm) d D D
-    (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  let F' := Syn.shift F
-  let d' := Syn.shift d
-  let m' := fillingRadix F' d'
-  let u' := Syn.shift u
-  let j := Foundations.RuntimePermutationWords.digit m' u' (var 0)
-  have hs : Δ ⊢[PRAAx] identityActions F' d' := by
-    simpa only [Δ,F',d',Fm.shift,Syn.shift,subst_identityActions] using ha.shift.wk
-  have ht : Δ ⊢[PRAAx] fillingValid F' d' := by
-    simpa only [Δ,F',d',Fm.shift,Syn.shift,subst_fillingValid] using hv.shift.wk
-  have e := (choice_body_at (Γ := Δ) leftFillingTerm m' u' F' (var 0)).eqTrans
-    ((identity_factor_at F' d' (var 0) j hs ht Prf.hyp0).eqTrans
-      (choice_body_at identityFillingTerm m' u' F' (var 0)).eqSymm)
-  simpa only [Δ,F',d',m',u',D,m,Syn.shift,subst_choiceData,subst_fillingRadix] using e
+  have hs := ha.shift; have ht := hv.shift
+  refine product_congr_bounded _ _ d (choiceData (fillingRadix F d) u F) _ (.allI (.impI ?_))
+  simp only [Fm.shift, Syn.shift, subst_choiceData, subst_fillingRadix, subst_identityActions, subst_fillingValid] at hs ht ⊢
+  exact (choice_body_at leftFillingTerm _ _ _ (var 0)).eqTrans
+    ((identity_factor_at _ _ (var 0) _ hs.wk ht.wk Prf.hyp0).eqTrans
+      (choice_body_at identityFillingTerm _ _ _ (var 0)).eqSymm)
 
 theorem identity_action_value_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (identityActions (var 0) (var 1) ⟶ fillingValid (var 0) (var 1) ⟶
@@ -582,56 +512,31 @@ theorem evaluated_labels_identity (F b d z : PTm n) :
     Γ ⊢[PRAAx] identityActions (evaluatedLabelColumns F b d z) d := by
   unfold identityActions
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  let F' := Syn.shift F
-  let b' := Syn.shift b
-  let d' := Syn.shift d
-  let z' := Syn.shift z
-  let i : PTm (n+1) := var 0
-  have e := evaluated_field_at (Γ := Δ) F' b' d' z' i 0 Prf.hyp0
-  have dt : Δ ⊢[PRAAx] dimension (entry (evaluatedLabelColumns F' b' d' z') i) ≐ dimension (entry F' i) :=
-    (evaluated_shape_at (Γ := Δ) F' b' d' z' i Prf.hyp0).fstE
-  have eq : Δ ⊢[PRAAx] identityTable (dimension (entry (evaluatedLabelColumns F' b' d' z') i)) ≐
-      identityTable (dimension (entry F' i)) := by
-    ipra_congr (identityTable (var 0) : PTm 1) with [dt]
-  simpa only [Δ,F',b',d',z',i,Syn.shift,subst_evaluatedLabelColumns] using e.eqTrans eq.eqSymm
+  simp [Syn.shift]
+  refine (evaluated_field_at _ _ _ _ (var 0) 0 Prf.hyp0).eqTrans (Prf.eqSymm ?_)
+  ipra_congr (identityTable (var 0) : PTm 1) with
+    [(evaluated_shape_at _ _ _ _ (var 0) Prf.hyp0).fstE] using [dimension]
 
 theorem selection_transport {P P' h h' b b' : PTm n}
     (p : Γ ⊢[PRAAx] P ≐ P') (a : Γ ⊢[PRAAx] h ≐ h') (bnd : Γ ⊢[PRAAx] b ≐ b')
     (hP : Γ ⊢[PRAAx] selectionIn P' h' b') : Γ ⊢[PRAAx] selectionIn P h b := by
-  let φ : Fm PTm 3 := selectionIn (var 0) (var 1) (var 2)
-  have agree : ∀ i : Fin 3, Γ ⊢[PRAAx] (![P',h',b'] : Fin 3 → PTm n) i ≐ (![P,h,b] : Fin 3 → PTm n) i := by
-    intro i
-    fin_cases i
-    · exact p.eqSymm
-    · exact a.eqSymm
-    · exact bnd.eqSymm
-  have good : Γ ⊢[PRAAx] φ.subst ![P',h',b'] := by
-    simpa only [φ,subst_selectionIn,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using hP
-  have e := Prf.eqSubst φ ![P',h',b'] ![P,h,b] agree good
-  simpa only [φ,subst_selectionIn,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using e
+  simpa using Prf.eqSubst (selectionIn (var 0) (var 1) (var 2) : Fm PTm 3) ![P', h', b'] ![P, h, b]
+    (fun i => by fin_cases i; exact p.eqSymm; exact a.eqSymm; exact bnd.eqSymm) (by simpa using hP)
 
 /-- Compiling the scalar labels preserves all original index-range conditions. -/
 theorem evaluated_labels_valid (F b d z : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :
     Γ ⊢[PRAAx] fillingValid (evaluatedLabelColumns F b d z) d := by
+  have hs := h.shift
   unfold fillingValid
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  let F' := Syn.shift F
-  let b' := Syn.shift b
-  let d' := Syn.shift d
-  let z' := Syn.shift z
-  let i : PTm (n+1) := var 0
-  have hs : Δ ⊢[PRAAx] fillingValid F' d' := by
-    simpa only [Δ,F',d',Fm.shift,Syn.shift,subst_fillingValid] using h.shift.wk
-  have good := valid_at F' d' i hs Prf.hyp0
-  have e := evaluated_shape_at (Γ := Δ) F' b' d' z' i Prf.hyp0
-  have left := selection_transport (evaluated_field_at F' b' d' z' i 2 Prf.hyp0) e.sndE e.fstE good.andE₁
-  have right := selection_transport (evaluated_field_at F' b' d' z' i 3 Prf.hyp0) e.sndE e.fstE good.andE₂
-  have v : Δ ⊢[PRAAx] columnValid (entry (evaluatedLabelColumns F' b' d' z') i) := .andI left right
-  simpa only [Δ,F',b',d',z',i,Syn.shift,subst_evaluatedLabelColumns] using v
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact .andI
+    (selection_transport (evaluated_field_at _ _ _ _ (var 0) 2 Prf.hyp0)
+      (evaluated_shape_at _ _ _ _ (var 0) Prf.hyp0).sndE (evaluated_shape_at _ _ _ _ (var 0) Prf.hyp0).fstE
+      (valid_at _ _ (var 0) hs.wk Prf.hyp0).andE₁)
+    (selection_transport (evaluated_field_at _ _ _ _ (var 0) 3 Prf.hyp0)
+      (evaluated_shape_at _ _ _ _ (var 0) Prf.hyp0).sndE (evaluated_shape_at _ _ _ _ (var 0) Prf.hyp0).fstE
+      (valid_at _ _ (var 0) hs.wk Prf.hyp0).andE₂)
 
 private theorem column_product_read (A B P Q b h : PTm n) :
     Γ ⊢[PRAAx] columnProductMinor (columnData A B P Q b h) ≐
@@ -686,12 +591,10 @@ private theorem identity_column_specialization (F b d z i : PTm n) (hv : Γ ⊢[
 theorem evaluated_labels_value (F b d z : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :
     Γ ⊢[PRAAx] fillingProduct (evaluatedLabelColumns F b d z) d ≐
       TerminalFillingPolynomialProduct.fillingValue (selectedLabelColumns F d) b d z := by
+  have hs := h.shift
   refine product_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] fillingValid (Syn.shift F) (Syn.shift d) := by
-    simpa only [Δ,Fm.shift,Syn.shift,subst_fillingValid] using h.shift.wk
-  simpa only [Δ,Syn.shift,subst_evaluatedLabelColumns,subst_selectedLabelColumns,subst_pairT] using
-    identity_column_specialization (Syn.shift F) (Syn.shift b) (Syn.shift d) (Syn.shift z) (var 0) hs Prf.hyp0
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact identity_column_specialization _ _ _ _ (var 0) hs.wk Prf.hyp0
 
 theorem evaluated_labels_value_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (fillingValid (var 0) (var 2) ⟶
@@ -712,22 +615,14 @@ theorem evaluated_labels_identity_expansion (F b d z : PTm n) (h : Γ ⊢[PRAAx]
   let A := evaluatedLabelColumns F b d z
   have valid := evaluated_labels_valid F b d z h
   have id := evaluated_labels_identity (Γ := Γ) F b d z
+  have ha := id.shift; have hv := valid.shift
   refine (evaluated_labels_value F b d z h).eqSymm.eqTrans ((filling_action_mul A d valid).eqTrans ?_)
   unfold summedFillingAction identityActionSum
   refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let A' := Syn.shift A
-  let d' := Syn.shift d
-  let m' := fillingRadix A' d'
-  let u : PTm (n+1) := var 0
-  let Δ := lt u (Syn.shift (pw (fillingRadix A d) d)) :: Γ.map Fm.shift
-  have ha : Δ ⊢[PRAAx] identityActions A' d' := by
-    simpa only [Δ,A',d',Fm.shift,Syn.shift,subst_identityActions] using id.shift.wk
-  have hv : Δ ⊢[PRAAx] fillingValid A' d' := by
-    simpa only [Δ,A',d',Fm.shift,Syn.shift,subst_fillingValid] using valid.shift.wk
-  have left := separated_read (Γ := Δ) A' d' m' u
-  have right := paired_read (Γ := Δ) identityFillingTerm rightFillingTerm A' d' m' u
-  simpa only [Δ,A',d',m',u,Syn.shift,subst_tupleData,subst_fillingRadix,pw,subst_ap2] using
-    left.eqTrans ((qmul_congr (identity_choice_product A' d' u ha hv) (.eqRefl _)).eqTrans right.eqSymm)
+  simp [Fm.shift, Syn.shift, A] at ha hv ⊢
+  exact (separated_read _ _ _ (var 0)).eqTrans
+    ((qmul_congr (identity_choice_product _ _ (var 0) ha.wk hv.wk) (.eqRefl _)).eqTrans
+      (paired_read identityFillingTerm rightFillingTerm _ _ _ (var 0)).eqSymm)
 
 theorem evaluated_labels_identity_expansion_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (fillingValid (var 0) (var 2) ⟶
@@ -747,32 +642,17 @@ ipra_subst sameColumnShape [Syn.subst_shift,Syn.shift_subst,subst_dimension,subs
 theorem filling_radix_of_shape (F G d : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d) :
     Γ ⊢[PRAAx] fillingRadix F d ≐ fillingRadix G d := by
   refine congrSucc (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
-  let F' := Syn.shift F
-  let G' := Syn.shift G
-  let d' := Syn.shift d
-  let i : PTm (n+1) := var 0
-  let Δ := lt i d' :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] (dimension (entry F' i) ≐ dimension (entry G' i)) ⋏
-      (height (entry F' i) ≐ height (entry G' i)) := .impE h.allOpen.wk Prf.hyp0
-  have eq : Δ ⊢[PRAAx] columnHorizon (entry F' i) ≐ columnHorizon (entry G' i) := by
-    unfold columnHorizon
-    exact Combinatorics.BinomialTheorem.congrPw hs.andE₁ hs.andE₂
-  simpa only [Δ,F',G',d',i,horizonBody,inst2,subst_columnHorizon,subst_entry,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one] using eq
+  have hs := Prf.impE h.allOpen.wk Prf.hyp0
+  simp [horizonBody, inst2, Syn.shift]
+  exact Combinatorics.BinomialTheorem.congrPw hs.andE₁ hs.andE₂
 
 /-- The generated identity action uses the same padded index at every specialization. -/
 theorem evaluated_labels_same_shape (F b d z : PTm n) :
     Γ ⊢[PRAAx] sameColumnShape (evaluatedLabelColumns F b d z) F d := by
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  let F' := Syn.shift F
-  let b' := Syn.shift b
-  let d' := Syn.shift d
-  let z' := Syn.shift z
-  let i : PTm (n+1) := var 0
-  have e := evaluated_shape_at (Γ := Δ) F' b' d' z' i Prf.hyp0
-  simpa only [Δ,F',b',d',z',i,Syn.shift,subst_evaluatedLabelColumns,dimension,height,
-    subst_fstT,subst_sndT,subst_entry] using e.fstE.andI e.sndE
+  simp [Syn.shift]
+  exact (evaluated_shape_at _ _ _ _ (var 0) Prf.hyp0).fstE.andI
+    (evaluated_shape_at _ _ _ _ (var 0) Prf.hyp0).sndE
 
 theorem evaluated_labels_radix (F b d z : PTm n) :
     Γ ⊢[PRAAx] fillingRadix (evaluatedLabelColumns F b d z) d ≐ fillingRadix F d :=
@@ -791,6 +671,9 @@ open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank sel sel_spec)
 open LeanProofs.IPRA.Analysis.GaussianRationalProductAlgebra (product_zero_at)
 
 private def retainedTerm : PTm 3 := retained (entry (var 2) (var 0)) (var 1)
+
+private theorem retained_at (F i u : PTm n) : inst3 retainedTerm i u F = retained (entry F i) u := by
+  simp [retainedTerm, inst3, subst_retained, subst_entry]
 
 private def retainedChoice (F d m u : PTm n) : PTm n :=
   allB (choiceBody retainedTerm) d (choiceData m u F)
@@ -815,16 +698,10 @@ private theorem rejected_identity_summand (F d m u : PTm n)
   let c := mu (choiceBody retainedTerm) d x
   let digit := Foundations.RuntimePermutationWords.digit m u c
   have off := all_fail (choiceBody retainedTerm) ((word_mask_at F d m u).eqSymm.eqTrans h)
-  have bitRead : inst3 retainedTerm c digit F = retained (entry F c) digit := by
-    simp only [retainedTerm,inst3,subst_retained,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
-      Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
   have bit := (choice_body_at (Γ := Γ) retainedTerm m u F c).eqSymm.eqTrans off.andE₂
-  rw [bitRead] at bit
-  have valRead : inst3 identityFillingTerm c digit F = identityFactor (entry F c) digit := by
-    simp only [identityFillingTerm,inst3,subst_identityFactor,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
-      Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
+  rw [retained_at] at bit
   have read := choice_body_at (Γ := Γ) identityFillingTerm m u F c
-  rw [valRead] at read
+  rw [identity_at] at read
   have termZero : Γ ⊢[PRAAx] inst2 (choiceBody identityFillingTerm) c x ≐ qzero :=
     read.eqTrans (select_zero _ _ _ bit)
   have prodZero := product_zero_at (choiceBody identityFillingTerm) d c x off.andE₁ termZero
@@ -864,11 +741,8 @@ theorem retained_filling_column (F d i k : PTm n)
     refine .orE (all_cases (choiceBody retainedTerm) d data) ?_ Prf.hyp0
     exact .botE _ (.impE nz.wk ((word_mask_at F d m w).wk.eqTrans Prf.hyp0))
   have bit := Foundations.BoundedReflection.all_elim (choiceBody retainedTerm) yes hk
-  have term : inst3 retainedTerm k u F = retained c u := by
-    simp only [retainedTerm,inst3,subst_retained,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
-      Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons,c]
   have read := choice_body_at (Γ := Γ) retainedTerm m w F k
-  rw [term] at read
+  rw [retained_at] at read
   have live : Γ ⊢[PRAAx] neg (retained c u ≐ zero) := .impI (.impE bit.wk (read.wk.eqTrans Prf.hyp0))
   refine .andI ?_ ?_
   · refine .orE (LeanProofs.IPRA.lt_or_le u (columnHorizon c)) Prf.hyp0 ?_
@@ -910,23 +784,14 @@ theorem identity_action_compact (F d : PTm n) :
     Γ ⊢[PRAAx] identityActionSum F d ≐ compactIdentityActionSum F d := by
   let f := pairedActionSummand identityFillingTerm rightFillingTerm
   let m := fillingRadix F d
-  let L := pw m d
   let p := tupleData m d F
-  have eq := filtered_sum (Γ := Γ) wordMask f L p p
-  refine (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded f (maskBody wordMask f) L p (pairT p p)
-    (.allI (.impI ?_))).eqTrans eq.eqSymm
-  let F' := Syn.shift F
-  let d' := Syn.shift d
-  let m' := fillingRadix F' d'
-  let p' := tupleData m' d' F'
-  let u : PTm (n+1) := var 0
-  let Δ := lt u (Syn.shift L) :: Γ.map Fm.shift
-  have e : Δ ⊢[PRAAx] inst2 f u p' ≐ inst2 (maskBody wordMask f) u (pairT p' p') := by
-    refine .orE (eq_or_ne (inst2 wordMask u p') zero) ?_ ?_
-    · exact (rejected_identity_summand F' d' m' u Prf.hyp0).eqTrans
-        ((mask_zero wordMask f p' p' u Prf.hyp0).eqSymm)
-    · exact (mask_kept wordMask f p' p' u Prf.hyp0).eqSymm
-  simpa only [Δ,F',d',m',p',p,m,u,Syn.shift,subst_tupleData,subst_pairT,subst_fillingRadix] using e
+  refine (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded f (maskBody wordMask f) (pw m d) p
+      (pairT p p) (.allI (.impI ?_))).eqTrans (filtered_sum wordMask f (pw m d) p p).eqSymm
+  simp only [Syn.shift, subst_tupleData, subst_pairT, subst_fillingRadix, m, p]
+  exact .orE (eq_or_ne (inst2 wordMask (var 0) _) zero)
+    ((rejected_identity_summand _ _ _ (var 0) Prf.hyp0).eqTrans
+      (mask_zero wordMask f _ _ (var 0) Prf.hyp0).eqSymm)
+    (mask_kept wordMask f _ _ (var 0) Prf.hyp0).eqSymm
 
 theorem evaluated_labels_compact_expansion_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (fillingValid (var 0) (var 2) ⟶
@@ -956,10 +821,7 @@ theorem compact_identity_minor_at (F d i k : PTm n)
   let w := retainedFillingWord F d i
   let u := Foundations.RuntimePermutationWords.digit m w k
   have read := choice_body_at (Γ := Γ) identityFillingTerm m w F k
-  have e : inst3 identityFillingTerm k u F = identityFactor (entry F k) u := by
-    simp only [identityFillingTerm,inst3,subst_identityFactor,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
-      Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
-  rw [e] at read
+  rw [identity_at] at read
   exact read.eqTrans (select_one _ _ _ (retained_bit_one F d i k hi hk))
 
 theorem compact_right_minor_at (F d i k : PTm n)
@@ -982,60 +844,23 @@ theorem compact_rows_in_range (F d i k : PTm n) (hv : Γ ⊢[PRAAx] fillingValid
     (hk : Γ ⊢[PRAAx] lt k d) :
     let c := entry F k
     let u := Foundations.RuntimePermutationWords.digit (fillingRadix F d) (retainedFillingWord F d i) k
-    Γ ⊢[PRAAx] selectionIn (digitRows (dimension c) (height c) u) (height c) (dimension c) := by
-  let c := entry F k
-  let u := Foundations.RuntimePermutationWords.digit (fillingRadix F d) (retainedFillingWord F d i) k
-  have valid := valid_at F d k hv hk
-  refine .orE (zero_or_succ (height c)) ?_ ?_
-  · unfold selectionIn
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift (height c)) :: ((height c ≐ zero) :: Γ).map Fm.shift
-    have h0 := (Prf.hyp0 : (height c ≐ zero) :: Γ ⊢[PRAAx] height c ≐ zero)
-    have eq : Δ ⊢[PRAAx] Syn.shift (height c) ≐ zero := by
-      simpa only [Δ,Fm.shift,Fm.subst_eq,Syn.shift,ConciseIPRA.PTm.subst_zero] using h0.shift.wk
-    exact lt_zero_absurd _ (lt_congr (.eqRefl _) eq Prf.hyp0)
-  · let Δ := (height c ≐ succ (pred (height c))) :: Γ
-    have hzero : Δ ⊢[PRAAx] lt zero (height c) :=
-      lt_congr (.eqRefl _) Prf.hyp0.eqSymm (zero_lt_succ _)
-    exact digit_selection (dimension c) (height c) u
-      (lt_of_le_of_lt (zero_le _) (TerminalFillingMinorAction.selection_in_at valid.andE₁.wk hzero))
+    Γ ⊢[PRAAx] selectionIn (digitRows (dimension c) (height c) u) (height c) (dimension c) :=
+  digit_selection_of_valid _ _ _ _ ((valid_at F d k hv hk).andE₁)
 
 private theorem kept_choice_of_shape (F G d m u : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d) :
     Γ ⊢[PRAAx] retainedChoice F d m u ≐ retainedChoice G d m u := by
   unfold retainedChoice
   refine prod_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let F' := Syn.shift F
-  let G' := Syn.shift G
-  let d' := Syn.shift d
-  let m' := Syn.shift m
-  let u' := Syn.shift u
-  let i : PTm (n+1) := var 0
-  let Δ := lt i d' :: Γ.map Fm.shift
-  let x := choiceData m' u' F'
-  let y := choiceData m' u' G'
-  let digit := Foundations.RuntimePermutationWords.digit m' u' i
-  have hs : Δ ⊢[PRAAx] (dimension (entry F' i) ≐ dimension (entry G' i)) ⋏
-      (height (entry F' i) ≐ height (entry G' i)) := .impE h.allOpen.wk Prf.hyp0
-  have eq : Δ ⊢[PRAAx] retained (entry F' i) digit ≐ retained (entry G' i) digit := by
-    have hz := Combinatorics.BinomialTheorem.congrPw hs.andE₁ hs.andE₂
-    have iBit : Δ ⊢[PRAAx] increasingWordBit (dimension (entry F' i)) (height (entry F' i)) digit ≐
-        increasingWordBit (dimension (entry G' i)) (height (entry G' i)) digit := by
-      ipra_congr (increasingWordBit (var 0) (var 1) (var 2) : PTm 3)
-        with [hs.andE₁,hs.andE₂,.eqRefl digit]
-    exact congrMul (congrMonus (.eqRefl one) (congrMonus (.eqRefl one)
-      (congrMonus hz (.eqRefl digit)))) iBit
-  have read (L : PTm (n+1)) : inst3 retainedTerm i digit L = retained (entry L i) digit := by
-    simp only [retainedTerm,inst3,subst_retained,subst_entry,Syn.subst_var,Matrix.cons_val_zero,
-      Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
-  have a := choice_body_at (Γ := Δ) retainedTerm m' u' F' i
-  have b := choice_body_at (Γ := Δ) retainedTerm m' u' G' i
-  rw [read F'] at a
-  rw [read G'] at b
-  have k : Δ ⊢[PRAAx] inst2 (Foundations.BoundedReflection.sgB (choiceBody retainedTerm)) i x ≐
-      inst2 (Foundations.BoundedReflection.sgB (choiceBody retainedTerm)) i y := by
-    simp only [Foundations.BoundedReflection.inst2_sgB]
-    ipra_congr (sg (var 0) : PTm 1) with [a.eqTrans (eq.eqTrans b.eqSymm)]
-  simpa only [Δ,F',G',d',m',u',i,x,y,Syn.shift,subst_choiceData] using k
+  have hs := Prf.impE h.allOpen.wk Prf.hyp0
+  simp only [Syn.shift, subst_choiceData, Foundations.BoundedReflection.inst2_sgB] at hs ⊢
+  refine congrMonus (.eqRefl one) (congrMonus (.eqRefl one) ?_)
+  refine (choice_body_at retainedTerm _ _ _ (var 0)).eqTrans
+    (Prf.eqTrans ?_ (choice_body_at retainedTerm _ _ _ (var 0)).eqSymm)
+  rw [retained_at, retained_at]
+  unfold retained columnHorizon
+  refine congrMul (congrMonus (.eqRefl one) (congrMonus (.eqRefl one)
+    (congrMonus (Combinatorics.BinomialTheorem.congrPw hs.andE₁ hs.andE₂) (.eqRefl _)))) ?_
+  ipra_congr (increasingWordBit (var 0) (var 1) (var 2) : PTm 3) with [hs.andE₁, hs.andE₂, .eqRefl _]
 
 private theorem word_mask_of_shape (F G d m u : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d) :
     Γ ⊢[PRAAx] inst2 wordMask u (tupleData m d F) ≐ inst2 wordMask u (tupleData m d G) :=
@@ -1043,17 +868,10 @@ private theorem word_mask_of_shape (F G d m u : PTm n) (h : Γ ⊢[PRAAx] sameCo
 
 private theorem rank_of_word_shape (F G d m k : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d) :
     Γ ⊢[PRAAx] rank wordMask k (tupleData m d F) ≐ rank wordMask k (tupleData m d G) := by
+  have hs := h.shift
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let F' := Syn.shift F
-  let G' := Syn.shift G
-  let d' := Syn.shift d
-  let m' := Syn.shift m
-  let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] sameColumnShape F' G' d' := by
-    simpa only [Δ,F',G',d',Fm.shift,Syn.shift,subst_sameColumnShape] using h.shift.wk
-  have eq := word_mask_of_shape (Γ := Δ) F' G' d' m' (var 0) hs
-  simp only [Syn.shift,subst_tupleData,Foundations.BoundedReflection.inst2_sgB]
-  exact congrMonus (.eqRefl one) (congrMonus (.eqRefl one) eq)
+  simp [Fm.shift, Syn.shift, Foundations.BoundedReflection.inst2_sgB] at hs ⊢
+  exact congrMonus (.eqRefl one) (congrMonus (.eqRefl one) (word_mask_of_shape _ _ _ _ (var 0) hs.wk))
 
 /-- The compact enumeration count depends only on the original column shape. -/
 theorem retained_count_of_shape (F G d : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d) :

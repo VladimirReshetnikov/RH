@@ -71,8 +71,7 @@ def fillingPolynomial (F b d : PTm n) : PTm n := ap2 foldF d (pairT F b)
 ipra_subst fillingPolynomial [subst_ap2,subst_pairT]
 
 private theorem fold_zero (F b : PTm n) : Γ ⊢[PRAAx] fillingPolynomial F b zero ≐ singleton qone := by
-  simpa only [fillingPolynomial,foldF,initial,subst_singleton,subst_qone] using
-    rec2_zero (Γ := Γ) initial stepBody (pairT F b)
+  simpa [fillingPolynomial, foldF, initial] using rec2_zero initial stepBody (pairT F b)
 
 private theorem fold_succ (F b d : PTm n) : Γ ⊢[PRAAx] fillingPolynomial F b (succ d) ≐
     product (fillingPolynomial F b d) (coefficients (entry F d) b)
@@ -248,8 +247,8 @@ theorem filling_polynomial_value (F b d z : PTm n) :
         ((singleton_evaluation _ _).eqTrans ((recode_eq _ qone_canonical).eqTrans
           (product_zero scalarBody (pairT F (pairT b z))).eqSymm))
     · exact value_step (Syn.shift F) (Syn.shift b) (var 0) (Syn.shift z) Prf.hyp0
-  change Γ ⊢[PRAAx] valueLaw F b d z
-  simpa only [subst_valueLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE d
+  exact (show Γ ⊢[PRAAx] valueLaw F b d z by
+    ipra_simpa_inst [subst_valueLaw] using all.allE d)
 
 theorem filling_polynomial_value_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (evaluate (fillingPolynomial (var 0) (var 1) (var 2)) (var 3) ≐

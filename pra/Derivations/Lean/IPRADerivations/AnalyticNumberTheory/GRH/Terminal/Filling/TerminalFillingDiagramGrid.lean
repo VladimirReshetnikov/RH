@@ -115,26 +115,13 @@ private theorem compact_grid_dot (D P b d count H i j : PTm n)
     Γ ⊢[PRAAx] compactIdentityActionSum A d ≐ scalarDot S V R i j := by
   let A := evaluatedDiagram D (entry P i) b d (gridPoint j)
   let R := retainedFillingCount D d
+  have hD := hv.shift; have hI := hi.shift; have hJ := hj.shift
   unfold compactIdentityActionSum scalarDot
   refine (sum_index_congr compactActionBody
-    (retained_count_of_shape A D d (diagram_shape D (entry P i) b d (gridPoint j))) (.eqRefl _)).eqTrans ?_
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let sh (x : PTm n) := Syn.shift x
-  let u : PTm (n+1) := var 0
-  let Δ := lt u (sh R) :: Γ.map Fm.shift
-  have hD : Δ ⊢[PRAAx] fillingValid (sh D) (sh d) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_fillingValid] using hv.shift.wk
-  have hI : Δ ⊢[PRAAx] lt (sh i) (sh count) := (Order.shift_lt hi).wk
-  have hJ : Δ ⊢[PRAAx] lt (sh j) (succ (sh H)) := by
-    simpa only [Δ,sh,Syn.shift,ConciseIPRA.PTm.subst_succ] using (Order.shift_lt hj).wk
-  have hU : Δ ⊢[PRAAx] lt u (retainedFillingCount (sh D) (sh d)) := by
-    simpa only [Δ,R,sh,Syn.shift,subst_retainedFillingCount] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt u (sh R))
-  have result := sum_term_at (Γ := Δ) (sh D) (sh P) (sh b) (sh d) (sh count) (sh H) (sh i) (sh j) u
-    hD hI hJ hU
-  simpa only [Δ,R,A,sh,u,Syn.shift,subst_entry,subst_gridPoint,subst_evaluatedDiagram,
-    subst_retainedFillingCount,subst_compactActionData,subst_identityMatrix,subst_fillingGrid,
-    subst_increasingPolynomials,subst_scalarData] using result
+    (retained_count_of_shape A D d (diagram_shape D (entry P i) b d (gridPoint j))) (.eqRefl _)).eqTrans
+    (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
+  simp [Fm.shift, Syn.shift] at hD hI hJ ⊢
+  exact sum_term_at _ _ _ _ _ _ _ _ (var 0) hD.wk hI.wk hJ.wk Prf.hyp0
 
 private theorem grid_cell (D P b d count H i j : PTm n)
     (hv : Γ ⊢[PRAAx] fillingValid D d) (hp : Γ ⊢[PRAAx] diagramRowValid D (entry P i) d)
@@ -168,38 +155,22 @@ def markedRowsValid (D P d count : PTm n) : Fm PTm n := .all
 ipra_subst markedRowsValid [Syn.subst_shift,Syn.shift_subst,subst_diagramRowValid,subst_entry]
 
 theorem marked_rows_at (D P d count i : PTm n) (h : Γ ⊢[PRAAx] markedRowsValid D P d count)
-    (hi : Γ ⊢[PRAAx] lt i count) : Γ ⊢[PRAAx] diagramRowValid D (entry P i) d := by
-  refine .impE ?_ hi
-  simpa only [markedRowsValid,Fm.subst_imp,subst_lt,subst_diagramRowValid,subst_entry,
-    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE i
+    (hi : Γ ⊢[PRAAx] lt i count) : Γ ⊢[PRAAx] diagramRowValid D (entry P i) d :=
+  .impE (by simpa using h.allE i) hi
 
 /-- Cauchy–Binet gives the reverse matrix identity on the literal common interpolation grid. -/
 theorem diagram_grid_expansion (D P b d count : PTm n)
     (hv : Γ ⊢[PRAAx] fillingValid D d) (hp : Γ ⊢[PRAAx] markedRowsValid D P d count) :
     Γ ⊢[PRAAx] gridExpansion (identityMatrix D P d count) (increasingPolynomials D d)
       (diagramPolynomials D P d count) b d (retainedFillingCount D d) count := by
+  have hD := hv.shift.shift; have hP := hp.shift.shift
   let H := commonHorizon (increasingPolynomials D d) (diagramPolynomials D P d count)
     b d (retainedFillingCount D d) count
   unfold gridExpansion coefficientAgreement equalRow
   refine .allI (.impI (.allI (.impI ?_)))
-  let sh (x : PTm n) := Syn.shift (Syn.shift x)
-  let i : PTm (n+1+1) := var (Fin.succ 0)
-  let j : PTm (n+1+1) := var 0
-  let Δ := lt j (sh (succ H)) :: (lt (var 0) (Syn.shift count) :: Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (sh count) :=
-    (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift count) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (Syn.shift count))).wk
-  have hj : Δ ⊢[PRAAx] lt j (succ (sh H)) := by
-    simpa only [Δ,sh,Syn.shift,ConciseIPRA.PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt j (sh (succ H)))
-  have hD : Δ ⊢[PRAAx] fillingValid (sh D) (sh d) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_fillingValid] using hv.shift.wk.shift.wk
-  have hP : Δ ⊢[PRAAx] markedRowsValid (sh D) (sh P) (sh d) (sh count) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_markedRowsValid] using hp.shift.wk.shift.wk
-  have eq := grid_cell (Γ := Δ) (sh D) (sh P) (sh b) (sh d) (sh count) (sh H) i j hD
-    (marked_rows_at (sh D) (sh P) (sh d) (sh count) i hP hi) hi hj
-  simpa only [Δ,sh,i,j,H,Syn.shift,Syn.subst_var,subst_cell,subst_recode,subst_rightMap,
-    subst_identityMatrix,subst_fillingGrid,subst_increasingPolynomials,subst_diagramPolynomials,
-    subst_commonHorizon,subst_retainedFillingCount,ConciseIPRA.PTm.subst_succ,subst_lt] using recode_congr eq
+  simp [Fm.shift, Syn.shift] at hD hP ⊢
+  exact recode_congr (grid_cell _ _ _ _ _ _ _ (var 0) hD.wk.wk
+    (marked_rows_at _ _ _ _ _ hP.wk.wk Prf.hyp1) Prf.hyp1 Prf.hyp0)
 
 theorem diagram_grid_expansion_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     ((fillingValid (var 0) (var 3) ⋏ markedRowsValid (var 0) (var 1) (var 3) (var 4)) ⟶
@@ -224,53 +195,20 @@ theorem diagram_value_grid_eq (D P b d count H : PTm n)
   change Γ ⊢[PRAAx] rightMap A V count R (succ H) ≐ fillingGrid G b d count H
   unfold rightMap fillingGrid table
   refine generated_sequence_eq _ _ count _ _ (.allI (.impI ?_))
-  let i : PTm (n+1) := var 0
-  let sh (t : PTm n) := Syn.shift t
-  let Δ := lt i (sh count) :: Γ.map Fm.shift
-  let D' := sh D
-  let P' := sh P
-  let b' := sh b
-  let d' := sh d
-  let c' := sh count
-  let H' := sh H
-  let R' := retainedFillingCount D' d'
-  let A' := identityMatrix D' P' d' c'
-  let V' := fillingGrid (increasingPolynomials D' d') b' d' R' H'
-  let G' := diagramPolynomials D' P' d' c'
-  let raw := fillingGrid G' b' d' c' H'
-  let mapped := rightMap A' V' c' R' (succ H')
-  have live : Δ ⊢[PRAAx] lt i c' := Prf.hyp0
-  have left := right_map_row_at (Γ := Δ) A' V' c' R' (succ H') i live
-  have right : Δ ⊢[PRAAx] entry raw i ≐ _ := table_row _ _ _ _ i live
-  have full : Δ ⊢[PRAAx] entry mapped i ≐ entry raw i := by
-    refine left.eqTrans (Prf.eqTrans ?_ right.eqSymm)
-    unfold rowCombination row
-    refine generated_sequence_eq _ _ (succ H') _ _ (.allI (.impI ?_))
-    let sh' (t : PTm (n+1)) := Syn.shift t
-    let j : PTm (n+1+1) := var 0
-    let Ε := lt j (sh' (succ H')) :: Δ.map Fm.shift
-    have hV : Ε ⊢[PRAAx] fillingValid (sh' D') (sh' d') := by
-      simpa only [Ε, Δ, D', d', sh, sh', Fm.shift, Syn.shift, subst_fillingValid] using hv.shift.wk.shift.wk
-    have hP : Ε ⊢[PRAAx] markedRowsValid (sh' D') (sh' P') (sh' d') (sh' c') := by
-      simpa only [Ε, Δ, D', P', d', c', sh, sh', Fm.shift, Syn.shift, subst_markedRowsValid] using hp.shift.wk.shift.wk
-    have hi : Ε ⊢[PRAAx] lt (sh' i) (sh' c') := (Order.shift_lt live).wk
-    have hj : Ε ⊢[PRAAx] lt j (succ (sh' H')) := by
-      simpa only [Ε, sh', Syn.shift, ConciseIPRA.PTm.subst_succ] using
-        (Prf.hyp0 : Ε ⊢[PRAAx] lt j (sh' (succ H')))
-    have core := grid_cell (Γ := Ε) (sh' D') (sh' P') (sh' b') (sh' d') (sh' c') (sh' H')
-      (sh' i) j hV (marked_rows_at _ _ _ _ _ hP hi) hi hj
-    have read : Ε ⊢[PRAAx] cell (sh' mapped) (sh' i) j ≐ cell (sh' raw) (sh' i) j := by
-      simpa only [mapped, raw, V', A', G', R', sh', Syn.shift, subst_rightMap, subst_fillingGrid, subst_identityMatrix,
-        subst_increasingPolynomials, subst_retainedFillingCount, subst_diagramPolynomials, ConciseIPRA.PTm.subst_succ] using core
-    have l := entry_congr (Γ := Ε) left.shift.wk (.eqRefl j)
-    have q := entry_congr (Γ := Ε) right.shift.wk (.eqRefl j)
-    simp only [cell, sh', Syn.shift] at read
-    simp only [subst_entry] at l q
-    simpa only [Ε, sh', j, rowCombination, row, Syn.shift, subst_entry] using l.eqSymm.eqTrans (read.eqTrans q)
-  show Δ ⊢[PRAAx] entry (sh (rightMap A V count R (succ H))) i ≐ entry (sh (fillingGrid G b d count H)) i
-  simpa only [Δ, mapped, raw, sh, Syn.shift, A', V', G', D', P', b', d', c', H', R', A, V, G, R,
-    subst_rightMap, subst_fillingGrid, subst_identityMatrix, subst_increasingPolynomials, subst_retainedFillingCount,
-    subst_diagramPolynomials, ConciseIPRA.PTm.subst_succ] using full
+  simp [Syn.shift]
+  let Δ := lt (var 0) (Syn.shift count) :: Γ.map Fm.shift
+  have left := right_map_row_at (Γ := Δ) (Syn.shift A) (Syn.shift V) (Syn.shift count) (Syn.shift R) (succ (Syn.shift H)) (var 0) Prf.hyp0
+  have right : Δ ⊢[PRAAx] entry (fillingGrid (Syn.shift G) (Syn.shift b) (Syn.shift d) (Syn.shift count) (Syn.shift H)) (var 0) ≐ _ :=
+    table_row _ _ _ _ (var 0) Prf.hyp0
+  refine left.eqTrans (Prf.eqTrans ?_ right.eqSymm)
+  unfold rowCombination row
+  refine generated_sequence_eq _ _ (succ (Syn.shift H)) _ _ (.allI (.impI ?_))
+  have hV := hv.shift.shift; have hP := hp.shift.shift
+  have l := entry_congr left.shift (.eqRefl (var 0))
+  have q := entry_congr right.shift (.eqRefl (var 0))
+  simp [Fm.shift, Syn.shift, rowCombination, row, A, V, G, R, Δ] at hV hP l q ⊢
+  exact l.wk.eqSymm.eqTrans ((grid_cell _ _ _ _ _ _ _ (var 0) hV.wk.wk
+    (marked_rows_at _ _ _ _ _ hP.wk.wk Prf.hyp1) Prf.hyp1 Prf.hyp0).eqTrans q.wk)
 
 private def markedHorizon (D P b d count : PTm n) : PTm n :=
   commonHorizon (increasingPolynomials D d) (diagramPolynomials D P d count)
