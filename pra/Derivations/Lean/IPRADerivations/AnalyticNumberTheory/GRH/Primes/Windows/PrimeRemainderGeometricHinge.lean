@@ -391,7 +391,7 @@ private theorem positiveTransform_at (h : Hinge) (j x : PTm n) :
   simp only [positiveTransform,inst2,PTm.subst_mul,subst_ap2,subst_scalarAt,subst_pairT,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
 
-private theorem column_sum (h : Hinge) (j N x : PTm n) :
+theorem column_sum (h : Hinge) (j N x : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB (hingeMatrix h)) j (pairT N x) ≐
       ap2 (sumF (hingeBody h)) N (pairT j x) := by
   refine (pB_at _ _ _ _).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
