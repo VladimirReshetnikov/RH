@@ -46,14 +46,12 @@ theorem add_body_lookup (h A C i : PTm n) (hi : Γ ⊢[PRAAx] lt i (width h)) : 
   (QuadraticTowerCoefficientArithmetic.add_body_at A C i).eqTrans (QuadraticTowerCoefficientArithmetic.added_lookup h A C i hi).eqSymm
 
 theorem added_associative (h A C E : PTm n) : Γ ⊢[PRAAx] added h (added h A C) E ≐ added h A (added h C E) := by
-  apply sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerCoefficientArithmetic.addBody
-    (width h) (pairT (added h A C) E) (pairT A (added h C E))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have value := (add_body_lookup (Γ := Δ) (Syn.shift h) (added (Syn.shift h) (Syn.shift A) (Syn.shift C)) (Syn.shift E) (var 0) Prf.hyp0).eqTrans
+  refine sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerCoefficientArithmetic.addBody
+    (width h) (pairT (added h A C) E) (pairT A (added h C E)) (.allI (.impI ?_))
+  simp [Syn.shift]
+  exact (add_body_lookup _ _ _ (var 0) Prf.hyp0).eqTrans
     ((QuadraticTowerCoefficientArithmetic.added_associative_at _ _ _ _ _ Prf.hyp0).eqTrans
       (add_body_lookup _ _ _ _ Prf.hyp0).eqSymm)
-  simpa only [Δ,Syn.shift,QuadraticTowerCoefficients.subst_width,QuadraticTowerCoefficientArithmetic.subst_added,subst_pairT] using value
 
 theorem added_four (h A C E F : PTm n) : Γ ⊢[PRAAx]
     added h (added h A C) (added h E F) ≐ added h (added h A E) (added h C F) :=
@@ -67,76 +65,53 @@ theorem added_four (h A C E F : PTm n) : Γ ⊢[PRAAx]
 
 theorem left_added (h A C : PTm n) : Γ ⊢[PRAAx]
     leftHalf h (added (succ h) A C) ≐ added h (leftHalf h A) (leftHalf h C) := by
-  apply sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
-    (width h) (pairT zero (added (succ h) A C)) (pairT (leftHalf h A) (leftHalf h C))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (succ (Syn.shift h))) :=
-    lt_of_lt_of_le Prf.hyp0 (QuadraticTowerCoefficientArithmetic.width_le_next _)
-  have actual := (Foundations.RealizerComposition.sliceBody_at (Γ := Δ)
-    (added (succ (Syn.shift h)) (Syn.shift A) (Syn.shift C)) zero (var 0)).eqTrans
-      ((entry_congr (.eqRefl _) (zero_add _)).eqTrans (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ _ hi))
-  have left : Δ ⊢[PRAAx] entry (leftHalf (Syn.shift h) (Syn.shift A)) (var 0) ≐ entry (Syn.shift A) (var 0) :=
-    (Foundations.RealizerComposition.slice_lookup _ zero _ _ Prf.hyp0).eqTrans (entry_congr (.eqRefl _) (zero_add _))
-  have right : Δ ⊢[PRAAx] entry (leftHalf (Syn.shift h) (Syn.shift C)) (var 0) ≐ entry (Syn.shift C) (var 0) :=
-    (Foundations.RealizerComposition.slice_lookup _ zero _ _ Prf.hyp0).eqTrans (entry_congr (.eqRefl _) (zero_add _))
-  have value := actual.eqTrans ((RationalAlgebra.add_congr left.eqSymm right.eqSymm).eqTrans
-    (QuadraticTowerCoefficientArithmetic.add_body_at _ _ _).eqSymm)
-  simpa only [Δ,Syn.shift,subst_pairT,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,
-    QuadraticTowerCoefficientArithmetic.subst_added,QuadraticTowerMultiplicationTable.subst_leftHalf,QuadraticTowerCoefficients.subst_width] using value
+  refine sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
+    (width h) (pairT zero (added (succ h) A C)) (pairT (leftHalf h A) (leftHalf h C)) (.allI (.impI ?_))
+  simp [Syn.shift]
+  exact ((Foundations.RealizerComposition.sliceBody_at _ zero (var 0)).eqTrans
+    ((entry_congr (.eqRefl _) (zero_add _)).eqTrans (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ (var 0)
+      (lt_of_lt_of_le Prf.hyp0 (QuadraticTowerCoefficientArithmetic.width_le_next _))))).eqTrans
+    ((RationalAlgebra.add_congr
+      ((Foundations.RealizerComposition.slice_lookup _ zero _ (var 0) Prf.hyp0).eqTrans (entry_congr (.eqRefl _) (zero_add _))).eqSymm
+      ((Foundations.RealizerComposition.slice_lookup _ zero _ (var 0) Prf.hyp0).eqTrans (entry_congr (.eqRefl _) (zero_add _))).eqSymm).eqTrans
+      (QuadraticTowerCoefficientArithmetic.add_body_at _ _ (var 0)).eqSymm)
 
 theorem right_added (h A C : PTm n) : Γ ⊢[PRAAx]
     rightHalf h (added (succ h) A C) ≐ added h (rightHalf h A) (rightHalf h C) := by
-  apply sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
-    (width h) (pairT (width h) (added (succ h) A C)) (pairT (rightHalf h A) (rightHalf h C))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi := QuadraticTowerCoefficientArithmetic.right_half_bound (Γ := Δ) (Syn.shift h) (var 0) Prf.hyp0
-  have actual := (Foundations.RealizerComposition.sliceBody_at (Γ := Δ)
-    (added (succ (Syn.shift h)) (Syn.shift A) (Syn.shift C)) (width (Syn.shift h)) (var 0)).eqTrans
-      (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ _ hi)
-  have value := actual.eqTrans ((RationalAlgebra.add_congr
-    (Foundations.RealizerComposition.slice_lookup (Syn.shift A) (width (Syn.shift h)) _ _ Prf.hyp0).eqSymm
-    (Foundations.RealizerComposition.slice_lookup (Syn.shift C) (width (Syn.shift h)) _ _ Prf.hyp0).eqSymm).eqTrans
-      (QuadraticTowerCoefficientArithmetic.add_body_at _ _ _).eqSymm)
-  simpa only [Δ,Syn.shift,subst_pairT,ConciseIPRA.PTm.subst_succ,QuadraticTowerCoefficients.subst_width,
-    QuadraticTowerCoefficientArithmetic.subst_added,QuadraticTowerMultiplicationTable.subst_rightHalf,QuadraticTowerMultiplicationTable.rightHalf,Foundations.RealizerComposition.subst_slice] using value
+  refine sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
+    (width h) (pairT (width h) (added (succ h) A C)) (pairT (rightHalf h A) (rightHalf h C)) (.allI (.impI ?_))
+  simp [Syn.shift]
+  exact ((Foundations.RealizerComposition.sliceBody_at _ _ (var 0)).eqTrans
+    (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ _
+      (QuadraticTowerCoefficientArithmetic.right_half_bound _ (var 0) Prf.hyp0))).eqTrans
+    ((RationalAlgebra.add_congr
+      (Foundations.RealizerComposition.slice_lookup _ _ _ (var 0) Prf.hyp0).eqSymm
+      (Foundations.RealizerComposition.slice_lookup _ _ _ (var 0) Prf.hyp0).eqSymm).eqTrans
+      (QuadraticTowerCoefficientArithmetic.add_body_at _ _ (var 0)).eqSymm)
 
 theorem left_added_join (h A B C D : PTm n) (hA : Γ ⊢[PRAAx] length A ≐ width h)
     (hC : Γ ⊢[PRAAx] length C ≐ width h) : Γ ⊢[PRAAx]
     leftHalf h (added (succ h) (append A B) (append C D)) ≐ added h A C := by
-  have as : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift A) ≐ width (Syn.shift h) := by simpa only [Fm.shift,Fm.subst_eq,Foundations.SequenceComposition.subst_length,QuadraticTowerCoefficients.subst_width,Syn.shift] using hA.shift
-  have cs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ width (Syn.shift h) := by simpa only [Fm.shift,Fm.subst_eq,Foundations.SequenceComposition.subst_length,QuadraticTowerCoefficients.subst_width,Syn.shift] using hC.shift
-  apply sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
-    (width h) (pairT zero (added (succ h) (append A B) (append C D))) (pairT A C)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have value := (Foundations.RealizerComposition.sliceBody_at (Γ := Δ)
-    (added (succ (Syn.shift h)) (append (Syn.shift A) (Syn.shift B)) (append (Syn.shift C) (Syn.shift D))) zero (var 0)).eqTrans
-      ((entry_congr (.eqRefl _) (zero_add _)).eqTrans
-        ((QuadraticTowerCoefficientArithmetic.added_join_left _ _ _ _ _ _ as.wk cs.wk Prf.hyp0).eqTrans
-          (add_body_lookup _ _ _ _ Prf.hyp0).eqSymm))
-  simpa only [Δ,Syn.shift,subst_pairT,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,
-    QuadraticTowerCoefficientArithmetic.subst_added,Foundations.SequenceComposition.subst_append,QuadraticTowerCoefficients.subst_width] using value
+  have as := hA.shift; have cs := hC.shift
+  refine sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
+    (width h) (pairT zero (added (succ h) (append A B) (append C D))) (pairT A C) (.allI (.impI ?_))
+  simp [Fm.shift, Syn.shift] at as cs ⊢
+  exact (Foundations.RealizerComposition.sliceBody_at _ zero (var 0)).eqTrans
+    ((entry_congr (.eqRefl _) (zero_add _)).eqTrans
+      ((QuadraticTowerCoefficientArithmetic.added_join_left _ _ _ _ _ (var 0) as.wk cs.wk Prf.hyp0).eqTrans
+        (add_body_lookup _ _ _ (var 0) Prf.hyp0).eqSymm))
 
 theorem right_added_join (h A B C D : PTm n) (hA : Γ ⊢[PRAAx] length A ≐ width h)
     (hB : Γ ⊢[PRAAx] length B ≐ width h) (hC : Γ ⊢[PRAAx] length C ≐ width h)
     (hD : Γ ⊢[PRAAx] length D ≐ width h) : Γ ⊢[PRAAx]
     rightHalf h (added (succ h) (append A B) (append C D)) ≐ added h B D := by
-  have as : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift A) ≐ width (Syn.shift h) := by simpa only [Fm.shift,Fm.subst_eq,Foundations.SequenceComposition.subst_length,QuadraticTowerCoefficients.subst_width,Syn.shift] using hA.shift
-  have bs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift B) ≐ width (Syn.shift h) := by simpa only [Fm.shift,Fm.subst_eq,Foundations.SequenceComposition.subst_length,QuadraticTowerCoefficients.subst_width,Syn.shift] using hB.shift
-  have cs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ width (Syn.shift h) := by simpa only [Fm.shift,Fm.subst_eq,Foundations.SequenceComposition.subst_length,QuadraticTowerCoefficients.subst_width,Syn.shift] using hC.shift
-  have ds : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift D) ≐ width (Syn.shift h) := by simpa only [Fm.shift,Fm.subst_eq,Foundations.SequenceComposition.subst_length,QuadraticTowerCoefficients.subst_width,Syn.shift] using hD.shift
-  apply sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
-    (width h) (pairT (width h) (added (succ h) (append A B) (append C D))) (pairT B D)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have value := (Foundations.RealizerComposition.sliceBody_at (Γ := Δ)
-    (added (succ (Syn.shift h)) (append (Syn.shift A) (Syn.shift B)) (append (Syn.shift C) (Syn.shift D))) (width (Syn.shift h)) (var 0)).eqTrans
-      ((QuadraticTowerCoefficientArithmetic.added_join_right _ _ _ _ _ _ as.wk bs.wk cs.wk ds.wk Prf.hyp0).eqTrans
-        (add_body_lookup _ _ _ _ Prf.hyp0).eqSymm)
-  simpa only [Δ,Syn.shift,subst_pairT,ConciseIPRA.PTm.subst_succ,QuadraticTowerCoefficients.subst_width,
-    QuadraticTowerCoefficientArithmetic.subst_added,Foundations.SequenceComposition.subst_append] using value
+  have as := hA.shift; have bs := hB.shift; have cs := hC.shift; have ds := hD.shift
+  refine sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
+    (width h) (pairT (width h) (added (succ h) (append A B) (append C D))) (pairT B D) (.allI (.impI ?_))
+  simp [Fm.shift, Syn.shift] at as bs cs ds ⊢
+  exact (Foundations.RealizerComposition.sliceBody_at _ _ (var 0)).eqTrans
+    ((QuadraticTowerCoefficientArithmetic.added_join_right _ _ _ _ _ (var 0) as.wk bs.wk cs.wk ds.wk Prf.hyp0).eqTrans
+      (add_body_lookup _ _ _ (var 0) Prf.hyp0).eqSymm)
 
 theorem added_join (h A B C D : PTm n) (hA : Γ ⊢[PRAAx] length A ≐ width h)
     (hB : Γ ⊢[PRAAx] length B ≐ width h) (hC : Γ ⊢[PRAAx] length C ≐ width h)

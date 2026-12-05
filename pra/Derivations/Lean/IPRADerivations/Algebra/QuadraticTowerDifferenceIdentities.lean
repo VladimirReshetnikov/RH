@@ -90,30 +90,20 @@ theorem difference_lookup (h A B i : PTm n) (hi : Γ ⊢[PRAAx] lt i (width h)) 
 /-- Equality is between two actual sequence constructors, without any
 arbitrary-list extensionality or input-canonicality premise. -/
 theorem difference_self (h A : PTm n) : Γ ⊢[PRAAx] difference h A A ≐ zeroArray h := by
-  apply sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerScalarArrays.zeroBody (width h) (pairT A (negated h A)) zero
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have value := (difference_body_at (Γ := Δ) (Syn.shift h) (Syn.shift A) (Syn.shift A) (var 0) Prf.hyp0).eqTrans (scalar_cancel _)
-  simpa only [Δ,Syn.shift,subst_pairT,QuadraticTowerCoefficientArithmetic.subst_negated,QuadraticTowerCoefficients.subst_width,
-    QuadraticTowerScalarArrays.zero_body_at] using value
+  refine sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerScalarArrays.zeroBody
+    (width h) (pairT A (negated h A)) zero (.allI (.impI ?_))
+  simp [Syn.shift, QuadraticTowerScalarArrays.zero_body_at]
+  exact (difference_body_at _ _ _ (var 0) Prf.hyp0).eqTrans (scalar_cancel _)
 
 theorem difference_translation (h A B C : PTm n) : Γ ⊢[PRAAx]
     difference h (added h A C) (added h B C) ≐ difference h A B := by
-  apply sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerCoefficientArithmetic.addBody (width h)
-    (pairT (added h A C) (negated h (added h B C))) (pairT A (negated h B))
-  refine .allI (.impI ?_)
-  let h' := Syn.shift h
-  let a := Syn.shift A
-  let b := Syn.shift B
-  let c := Syn.shift C
-  let Δ := lt (var 0) (width h') :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width h') := Prf.hyp0
-  have value := (difference_body_at h' (added h' a c) (added h' b c) (var 0) hi).eqTrans
-    ((scalar_difference_congr (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ _ hi)
-      (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ _ hi)).eqTrans
-        ((scalar_translation _ _ _).eqTrans (difference_body_at h' a b (var 0) hi).eqSymm))
-  simpa only [Δ,h',a,b,c,Syn.shift,subst_pairT,QuadraticTowerCoefficientArithmetic.subst_added,
-    QuadraticTowerCoefficientArithmetic.subst_negated,QuadraticTowerCoefficients.subst_width] using value
+  refine sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerCoefficientArithmetic.addBody
+    (width h) (pairT (added h A C) (negated h (added h B C))) (pairT A (negated h B)) (.allI (.impI ?_))
+  simp [Syn.shift]
+  exact (difference_body_at _ _ _ (var 0) Prf.hyp0).eqTrans
+    ((scalar_difference_congr (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ (var 0) Prf.hyp0)
+      (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ (var 0) Prf.hyp0)).eqTrans
+      ((scalar_translation _ _ _).eqTrans (difference_body_at _ _ _ (var 0) Prf.hyp0).eqSymm))
 
 theorem sign_reflexive (h B D A : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx] signDifference h B D A A ≐ zero :=
   (QuadraticTowerSignRecipe.read_operand_congr h B (QuadraticTowerSignTable.table h B D) _ _ (difference_self h A)).eqTrans

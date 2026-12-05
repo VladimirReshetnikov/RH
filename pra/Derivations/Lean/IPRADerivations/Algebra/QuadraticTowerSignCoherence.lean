@@ -242,16 +242,13 @@ theorem forward_zero (H B C D : PTm n) : Γ ⊢[PRAAx] forwardLaw H B C D zero :
     (state_zero H B D).wk.eqSymm (state_zero H C D).wk.eqSymm (local_base _ _ D))
 
 theorem forward_step (H B C D t : PTm n) (ih : Γ ⊢[PRAAx] forwardLaw H B C D t) :
-    Γ ⊢[PRAAx] forwardLaw H B C D (succ t) := by
-  refine .impI ?_
-  let Δ := le (succ t) H :: Γ
-  have ht : Δ ⊢[PRAAx] lt t H := Prf.hyp0
-  have adjusted := QuadraticTowerMultiplicationCoherence.law_at_next_budgets H B C D t
-    (P := fun b c => localLaw t b c D (state H B t D) (state H C t D)) ht ih.wk
-    (fun hb hc p => local_congr (.eqRefl _) hb hc (.eqRefl _) (.eqRefl _) (.eqRefl _) p)
-  have next := local_step t (cap H B (succ t) D) (cap H C (succ t) D) D (state H B t D) (state H C t D) adjusted
-  exact local_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (state_succ H B t D).eqSymm (state_succ H C t D).eqSymm next
+    Γ ⊢[PRAAx] forwardLaw H B C D (succ t) :=
+  .impI (local_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (state_succ H B t D).eqSymm (state_succ H C t D).eqSymm
+    (local_step t (cap H B (succ t) D) (cap H C (succ t) D) D (state H B t D) (state H C t D)
+      (QuadraticTowerMultiplicationCoherence.law_at_next_budgets H B C D t
+        (P := fun b c => localLaw t b c D (state H B t D) (state H C t D)) Prf.hyp0 ih.wk
+        (fun hb hc p => local_congr (.eqRefl _) hb hc (.eqRefl _) (.eqRefl _) (.eqRefl _) p))))
 
 theorem forward_all (H B C D : PTm n) : Γ ⊢[PRAAx] .all
     (formula (forwardSyntax (Syn.shift H) (Syn.shift B) (Syn.shift C) (Syn.shift D) (var 0))) :=

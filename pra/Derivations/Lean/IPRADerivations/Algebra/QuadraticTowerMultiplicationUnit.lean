@@ -68,53 +68,40 @@ theorem scalar_add_zero (q : PTm n) : Γ ⊢[PRAAx] RationalArithmetic.add q zer
   ipra_lc
 
 theorem added_zero_normalized (h A : PTm n) : Γ ⊢[PRAAx] added h A (zeroArray h) ≐ normalized h A := by
-  apply sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerArrayCodec.normalizeBody
-    (width h) (pairT A (zeroArray h)) A
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have value : Δ ⊢[PRAAx] inst2 QuadraticTowerCoefficientArithmetic.addBody (var 0) (pairT (Syn.shift A) (zeroArray (Syn.shift h))) ≐
-      RationalArithmetic.recode (entry (Syn.shift A) (var 0)) :=
-    (QuadraticTowerCoefficientArithmetic.add_body_at _ _ _).eqTrans
-      ((RationalAlgebra.add_congr (.eqRefl _) (QuadraticTowerScalarArrays.zero_lookup _ _ Prf.hyp0)).eqTrans (scalar_add_zero _))
-  simpa only [Δ,Syn.shift,subst_pairT,QuadraticTowerScalarArrays.subst_zeroArray,QuadraticTowerCoefficients.subst_width,
-    QuadraticTowerArrayCodec.normalize_body_at] using value
+  refine sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerArrayCodec.normalizeBody
+    (width h) (pairT A (zeroArray h)) A (.allI (.impI ?_))
+  simp [Syn.shift, QuadraticTowerArrayCodec.normalize_body_at]
+  exact (QuadraticTowerCoefficientArithmetic.add_body_at _ _ (var 0)).eqTrans
+    ((RationalAlgebra.add_congr (.eqRefl _) (QuadraticTowerScalarArrays.zero_lookup _ (var 0) Prf.hyp0)).eqTrans (scalar_add_zero _))
 
-theorem normalized_base (A : PTm n) : Γ ⊢[PRAAx] normalized zero A ≐ singleton (RationalArithmetic.recode (entry A zero)) := by
-  have first : Γ ⊢[PRAAx] normalized zero A ≐ sequence QuadraticTowerArrayCodec.normalizeBody one A :=
-    QuadraticTowerMultiplicationZero.sequence_congr _ QuadraticTowerCoefficients.width_zero (.eqRefl _)
-  refine first.eqTrans (sequence_equal QuadraticTowerArrayCodec.normalizeBody (var 1) one A
-    (RationalArithmetic.recode (entry A zero)) ?_)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) one :: Γ.map Fm.shift
-  have iz : Δ ⊢[PRAAx] (var 0 : PTm (n+1)) ≐ zero :=
-    le_antisymm (Order.le_of_lt_succ Prf.hyp0) (zero_le _)
-  have val := QuadraticTowerArrayNormalization.recode_congr (entry_congr (Γ := Δ) (.eqRefl (Syn.shift A)) iz)
-  simpa only [Δ,inst2,QuadraticTowerArrayCodec.normalizeBody,Syn.subst_var,Matrix.cons_val_one,
-    Matrix.cons_val_zero,Matrix.head_cons,RationalArithmetic.subst_recode,Foundations.MasterCertificate.subst_entry,
-    Syn.shift,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using val
+theorem normalized_base (A : PTm n) : Γ ⊢[PRAAx] normalized zero A ≐ singleton (RationalArithmetic.recode (entry A zero)) :=
+  (QuadraticTowerMultiplicationZero.sequence_congr _ QuadraticTowerCoefficients.width_zero (.eqRefl _)).eqTrans
+    (sequence_equal QuadraticTowerArrayCodec.normalizeBody (var 1) one A _ (.allI (.impI (by
+      simp [inst2, QuadraticTowerArrayCodec.normalizeBody, Syn.shift]
+      exact QuadraticTowerArrayNormalization.recode_congr
+        (entry_congr (.eqRefl _) (le_antisymm (Order.le_of_lt_succ Prf.hyp0) (zero_le _)))))))
 
 theorem normalized_join_at (h A i : PTm n) (hi : Γ ⊢[PRAAx] lt i (width (succ h))) : Γ ⊢[PRAAx]
     entry (append (normalized h (leftHalf h A)) (normalized h (rightHalf h A))) i ≐ RationalArithmetic.recode (entry A i) := by
-  refine .orE (lt_or_le i (width h)) ?_ ?_
-  · have pos : (lt i (width h)) :: Γ ⊢[PRAAx] lt i (length (normalized h (leftHalf h A))) :=
-      lt_congr (.eqRefl _) (Foundations.MasterCertificate.sequence_length _ _ _).eqSymm Prf.hyp0
-    exact (Foundations.SequenceComposition.append_left pos).eqTrans
+  refine .orE (lt_or_le i (width h))
+    ((Foundations.SequenceComposition.append_left
+      (lt_congr (.eqRefl _) (Foundations.MasterCertificate.sequence_length _ _ _).eqSymm Prf.hyp0)).eqTrans
       ((QuadraticTowerArrayCodec.normalized_lookup _ _ _ Prf.hyp0).eqTrans
-        (QuadraticTowerArrayNormalization.recode_congr ((Foundations.RealizerComposition.slice_lookup _ zero _ _ Prf.hyp0).eqTrans
-          (entry_congr (.eqRefl _) (zero_add _)))))
-  · let Δ := le (width h) i :: Γ
-    have hj : Δ ⊢[PRAAx] lt (monus i (width h)) (width h) :=
-      QuadraticTowerMultiplicationHeight.right_index_bound (width h) i
-        (lt_congr (.eqRefl _) (QuadraticTowerCoefficients.width_succ h) hi.wk) Prf.hyp0
-    have oldLength : Δ ⊢[PRAAx] length (normalized h (leftHalf h A)) ≐ width h := Foundations.MasterCertificate.sequence_length _ _ _
-    have newLength : Δ ⊢[PRAAx] length (normalized h (rightHalf h A)) ≐ width h := Foundations.MasterCertificate.sequence_length _ _ _
-    have place := (eq_add_of_le (Prf.hyp0 : Δ ⊢[PRAAx] le (width h) i)).eqTrans (congrAdd oldLength.eqSymm (.eqRefl _))
-    have lookup := (entry_congr (Γ := Δ) (.eqRefl (append (normalized h (leftHalf h A)) (normalized h (rightHalf h A)))) place).eqTrans
-      (Foundations.SequenceComposition.append_right (lt_congr (.eqRefl _) newLength.eqSymm hj))
-    have value := (QuadraticTowerArrayCodec.normalized_lookup h (rightHalf h A) _ hj).eqTrans
-      (QuadraticTowerArrayNormalization.recode_congr ((Foundations.RealizerComposition.slice_lookup A (width h) (width h) _ hj).eqTrans
-        (entry_congr (.eqRefl _) (eq_add_of_le (Prf.hyp0 : Δ ⊢[PRAAx] le (width h) i)).eqSymm)))
-    exact lookup.eqTrans value
+        (QuadraticTowerArrayNormalization.recode_congr
+          ((Foundations.RealizerComposition.slice_lookup _ zero _ _ Prf.hyp0).eqTrans
+            (entry_congr (.eqRefl _) (zero_add _)))))) ?_
+  have hj : (le (width h) i :: Γ) ⊢[PRAAx] lt (monus i (width h)) (width h) :=
+    QuadraticTowerMultiplicationHeight.right_index_bound (width h) i
+      (lt_congr (.eqRefl _) (QuadraticTowerCoefficients.width_succ h) hi.wk) Prf.hyp0
+  have eqi := eq_add_of_le (Prf.hyp0 : (le (width h) i :: Γ) ⊢[PRAAx] le (width h) i)
+  exact ((entry_congr (.eqRefl _) (eqi.eqTrans
+      (congrAdd (Foundations.MasterCertificate.sequence_length _ _ _).eqSymm (.eqRefl _)))).eqTrans
+    (Foundations.SequenceComposition.append_right
+      (lt_congr (.eqRefl _) (Foundations.MasterCertificate.sequence_length _ _ _).eqSymm hj))).eqTrans
+    ((QuadraticTowerArrayCodec.normalized_lookup h (rightHalf h A) _ hj).eqTrans
+      (QuadraticTowerArrayNormalization.recode_congr
+        ((Foundations.RealizerComposition.slice_lookup A (width h) (width h) _ hj).eqTrans
+          (entry_congr (.eqRefl _) eqi.eqSymm))))
 
 theorem normalized_join (h A : PTm n) : Γ ⊢[PRAAx]
     append (normalized h (leftHalf h A)) (normalized h (rightHalf h A)) ≐ normalized (succ h) A :=
@@ -271,12 +258,10 @@ theorem forward_zero (H B D : PTm n) : Γ ⊢[PRAAx] forwardLaw H B D zero :=
   towerLaw.fwd_zero H B D (local_base _ D)
 
 theorem forward_step (H B D t : PTm n) (ih : Γ ⊢[PRAAx] forwardLaw H B D t) : Γ ⊢[PRAAx]
-    forwardLaw H B D (succ t) := by
-  refine QuadraticTowerMultiplicationHeight.forward_step_of_local localLaw H B D t local_congr ih ?_
-  intro Δ ht adjusted
-  have zeroAdjusted := QuadraticTowerMultiplicationZero.towerLaw.at_next_budget ht
-    (QuadraticTowerMultiplicationZero.forward_all H B D)
-  exact local_step t (cap H B (succ t) D) D (state H B t D) adjusted zeroAdjusted
+    forwardLaw H B D (succ t) :=
+  QuadraticTowerMultiplicationHeight.forward_step_of_local localLaw H B D t local_congr ih (fun ht adjusted =>
+    local_step t (cap H B (succ t) D) D (state H B t D) adjusted
+      (QuadraticTowerMultiplicationZero.towerLaw.at_next_budget ht (QuadraticTowerMultiplicationZero.forward_all H B D)))
 
 /-- Actual fixed-depth/budget finite syntax, with one forward counter. -/
 theorem forward_all (H B D : PTm n) : Γ ⊢[PRAAx] .all

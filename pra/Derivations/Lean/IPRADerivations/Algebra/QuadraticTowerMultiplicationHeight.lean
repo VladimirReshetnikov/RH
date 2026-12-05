@@ -30,72 +30,48 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem array_mono (h A b B : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A b)
     (hb : Γ ⊢[PRAAx] le b B) : Γ ⊢[PRAAx] arrayHeight h A B := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] arrayHeight (Syn.shift h) (Syn.shift A) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerArrayCodec.subst_arrayHeight,Syn.shift] using ha.shift
-  have bs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift b) (Syn.shift B) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hb.shift
+  have hs := ha.shift; have bs := hb.shift
   refine .allI (.impI ?_)
-  simpa only [Syn.shift,QuadraticTowerCoefficients.subst_width] using
-    height_mono (entry (Syn.shift A) (var 0)) (Syn.shift b) (Syn.shift B)
-      (height_at (Syn.shift h) (Syn.shift A) (Syn.shift b) (var 0) hs.wk Prf.hyp0) bs.wk
+  simp [Fm.shift, Syn.shift] at hs bs ⊢
+  exact height_mono _ _ _ (height_at _ _ _ (var 0) hs.wk Prf.hyp0) bs.wk
 
 theorem restored_height (h A b B : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A b)
     (hb : Γ ⊢[PRAAx] le b B) : Γ ⊢[PRAAx] arrayHeight h (restored h A B) b := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] arrayHeight (Syn.shift h) (Syn.shift A) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerArrayCodec.subst_arrayHeight,Syn.shift] using ha.shift
-  have bs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift b) (Syn.shift B) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hb.shift
+  have hs := ha.shift; have bs := hb.shift
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have source := height_at (Syn.shift h) (Syn.shift A) (Syn.shift b) (var 0) hs.wk hi
-  have eq := QuadraticTowerArrayCodec.restored_entry (Syn.shift h) (Syn.shift A) (Syn.shift B) (var 0)
-    (array_mono _ _ _ _ hs.wk bs.wk) hi
-  have result := height_congr eq.eqSymm (.eqRefl _) (QuadraticTowerScalarBudget.recode_height _ _ source)
-  simpa only [Δ,Syn.shift,QuadraticTowerArrayCodec.subst_restored] using result
+  simp [Fm.shift, Syn.shift] at hs bs ⊢
+  exact height_congr
+    (QuadraticTowerArrayCodec.restored_entry _ _ _ (var 0) (array_mono _ _ _ _ hs.wk bs.wk) Prf.hyp0).eqSymm
+    (.eqRefl _) (QuadraticTowerScalarBudget.recode_height _ _ (height_at _ _ _ (var 0) hs.wk Prf.hyp0))
 
 theorem left_height (h A b : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight (succ h) A b) :
     Γ ⊢[PRAAx] arrayHeight h (leftHalf h A) b := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] arrayHeight (succ (Syn.shift h)) (Syn.shift A) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerArrayCodec.subst_arrayHeight,ConciseIPRA.PTm.subst_succ,Syn.shift] using ha.shift
+  have hs := ha.shift
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have source := height_at (succ (Syn.shift h)) (Syn.shift A) (Syn.shift b) (var 0) hs.wk
-    (lt_of_lt_of_le hi (QuadraticTowerCoefficientArithmetic.width_le_next _))
-  have eq : Δ ⊢[PRAAx] entry (leftHalf (Syn.shift h) (Syn.shift A)) (var 0) ≐ entry (Syn.shift A) (var 0) :=
-    (RealizerComposition.slice_lookup _ zero _ _ hi).eqTrans (entry_congr (.eqRefl _) (zero_add _))
-  simpa only [Δ,Syn.shift,QuadraticTowerMultiplicationTable.subst_leftHalf] using height_congr eq.eqSymm (.eqRefl _) source
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact height_congr
+    ((RealizerComposition.slice_lookup _ zero _ _ Prf.hyp0).eqTrans (entry_congr (.eqRefl _) (zero_add _))).eqSymm
+    (.eqRefl _) (height_at _ _ _ (var 0) hs.wk
+      (lt_of_lt_of_le Prf.hyp0 (QuadraticTowerCoefficientArithmetic.width_le_next _)))
 
 theorem right_height (h A b : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight (succ h) A b) :
     Γ ⊢[PRAAx] arrayHeight h (rightHalf h A) b := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] arrayHeight (succ (Syn.shift h)) (Syn.shift A) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerArrayCodec.subst_arrayHeight,ConciseIPRA.PTm.subst_succ,Syn.shift] using ha.shift
+  have hs := ha.shift
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have source := height_at (succ (Syn.shift h)) (Syn.shift A) (Syn.shift b)
-    (width (Syn.shift h)+var 0) hs.wk (QuadraticTowerCoefficientArithmetic.right_half_bound _ _ hi)
-  have eq : Δ ⊢[PRAAx] entry (rightHalf (Syn.shift h) (Syn.shift A)) (var 0) ≐
-      entry (Syn.shift A) (width (Syn.shift h)+var 0) := RealizerComposition.slice_lookup _ _ _ _ hi
-  simpa only [Δ,Syn.shift,QuadraticTowerMultiplicationTable.subst_rightHalf] using height_congr eq.eqSymm (.eqRefl _) source
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact height_congr (RealizerComposition.slice_lookup _ _ _ _ Prf.hyp0).eqSymm (.eqRefl _)
+    (height_at _ _ _ (width (Syn.shift h)+var 0) hs.wk
+      (QuadraticTowerCoefficientArithmetic.right_half_bound _ _ Prf.hyp0))
 
 theorem added_height (h A C b : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A b)
     (hc : Γ ⊢[PRAAx] arrayHeight h C b) :
     Γ ⊢[PRAAx] arrayHeight h (QuadraticTowerCoefficientArithmetic.added h A C) (amp b) := by
-  have as' : Γ.map Fm.shift ⊢[PRAAx] arrayHeight (Syn.shift h) (Syn.shift A) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerArrayCodec.subst_arrayHeight,Syn.shift] using ha.shift
-  have cs : Γ.map Fm.shift ⊢[PRAAx] arrayHeight (Syn.shift h) (Syn.shift C) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerArrayCodec.subst_arrayHeight,Syn.shift] using hc.shift
+  have as' := ha.shift; have cs := hc.shift
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have scalar := QuadraticTowerScalarBudget.add_height _ _ _
-    (height_at (Syn.shift h) (Syn.shift A) (Syn.shift b) (var 0) as'.wk hi)
-    (height_at (Syn.shift h) (Syn.shift C) (Syn.shift b) (var 0) cs.wk hi)
-  have eq := QuadraticTowerCoefficientArithmetic.added_lookup (Syn.shift h) (Syn.shift A) (Syn.shift C) (var 0) hi
-  simpa only [Δ,Syn.shift,QuadraticTowerCoefficientArithmetic.subst_added,QuadraticTowerScalarBudget.subst_amp] using
-    height_congr eq.eqSymm (.eqRefl _) scalar
+  simp [Fm.shift, Syn.shift] at as' cs ⊢
+  exact height_congr (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ (var 0) Prf.hyp0).eqSymm (.eqRefl _)
+    (QuadraticTowerScalarBudget.add_height _ _ _
+      (height_at _ _ _ (var 0) as'.wk Prf.hyp0) (height_at _ _ _ (var 0) cs.wk Prf.hyp0))
 
 theorem right_index_bound (W i : PTm n) (hi : Γ ⊢[PRAAx] lt i (W+W)) (hw : Γ ⊢[PRAAx] le W i) :
     Γ ⊢[PRAAx] lt (monus i W) W := by
@@ -120,15 +96,10 @@ theorem append_height_at (h A C b i : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A
 theorem append_height (h A C b : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A b)
     (hc : Γ ⊢[PRAAx] arrayHeight h C b) (hA : Γ ⊢[PRAAx] length A ≐ width h)
     (hC : Γ ⊢[PRAAx] length C ≐ width h) : Γ ⊢[PRAAx] arrayHeight (succ h) (append A C) b := by
-  have as' : Γ.map Fm.shift ⊢[PRAAx] arrayHeight (Syn.shift h) (Syn.shift A) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerArrayCodec.subst_arrayHeight,Syn.shift] using ha.shift
-  have cs : Γ.map Fm.shift ⊢[PRAAx] arrayHeight (Syn.shift h) (Syn.shift C) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerArrayCodec.subst_arrayHeight,Syn.shift] using hc.shift
-  have als : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift A) ≐ width (Syn.shift h) := by simpa only [Fm.shift,Fm.subst_eq,SequenceComposition.subst_length,QuadraticTowerCoefficients.subst_width,Syn.shift] using hA.shift
-  have cls : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ width (Syn.shift h) := by simpa only [Fm.shift,Fm.subst_eq,SequenceComposition.subst_length,QuadraticTowerCoefficients.subst_width,Syn.shift] using hC.shift
+  have as' := ha.shift; have cs := hc.shift; have als := hA.shift; have cls := hC.shift
   refine .allI (.impI ?_)
-  simpa only [Syn.shift,SequenceComposition.subst_append,ConciseIPRA.PTm.subst_succ] using
-    append_height_at (Syn.shift h) (Syn.shift A) (Syn.shift C) (Syn.shift b) (var 0) as'.wk cs.wk als.wk cls.wk Prf.hyp0
+  simp [Fm.shift, Syn.shift] at as' cs als cls ⊢
+  exact append_height_at _ _ _ _ (var 0) as'.wk cs.wk als.wk cls.wk Prf.hyp0
 
 def radicandsHeight (D h b : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift h) ⟶ arrayHeight (var 0) (entry (Syn.shift D) (var 0)) (Syn.shift b))
@@ -139,21 +110,16 @@ theorem radicand_at (D h b j : PTm n) (hD : Γ ⊢[PRAAx] radicandsHeight D h b)
   exact .impE gate hj
 theorem radicands_prefix (D h H b : PTm n) (hD : Γ ⊢[PRAAx] radicandsHeight D H b)
     (hh : Γ ⊢[PRAAx] le h H) : Γ ⊢[PRAAx] radicandsHeight D h b := by
-  have ds : Γ.map Fm.shift ⊢[PRAAx] radicandsHeight (Syn.shift D) (Syn.shift H) (Syn.shift b) := by
-    simpa only [Fm.shift,subst_radicandsHeight,Syn.shift] using hD.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift h) (Syn.shift H) := by simpa only [Fm.shift,subst_le,Syn.shift] using hh.shift
+  have ds := hD.shift; have hs := hh.shift
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift h) :: Γ.map Fm.shift
-  have hj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift h) := Prf.hyp0
-  simpa only [Δ,Syn.shift] using radicand_at (Γ := Δ) (Syn.shift D) (Syn.shift H) (Syn.shift b) (var 0) ds.wk (le_trans hj hs.wk)
+  simp [Fm.shift, Syn.shift] at ds hs ⊢
+  exact radicand_at _ _ _ (var 0) ds.wk (le_trans Prf.hyp0 hs.wk)
 theorem radicands_mono (D h b B : PTm n) (hD : Γ ⊢[PRAAx] radicandsHeight D h b)
     (hb : Γ ⊢[PRAAx] le b B) : Γ ⊢[PRAAx] radicandsHeight D h B := by
-  have ds : Γ.map Fm.shift ⊢[PRAAx] radicandsHeight (Syn.shift D) (Syn.shift h) (Syn.shift b) := by
-    simpa only [Fm.shift,subst_radicandsHeight,Syn.shift] using hD.shift
-  have bs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift b) (Syn.shift B) := by simpa only [Fm.shift,subst_le,Syn.shift] using hb.shift
+  have ds := hD.shift; have bs := hb.shift
   refine .allI (.impI ?_)
-  simpa only [Syn.shift] using array_mono (var 0) (entry (Syn.shift D) (var 0)) (Syn.shift b) (Syn.shift B)
-    (radicand_at (Syn.shift D) (Syn.shift h) (Syn.shift b) (var 0) ds.wk Prf.hyp0) bs.wk
+  simp [Fm.shift, Syn.shift] at ds bs ⊢
+  exact array_mono (var 0) _ _ _ (radicand_at _ _ _ (var 0) ds.wk Prf.hyp0) bs.wk
 
 open BoundedSyntax (BFm formula)
 open QuadraticTowerMultiplicationTable (rows lookup budget)
@@ -319,16 +285,12 @@ theorem local_step (h B D T : PTm n) (hL : Γ ⊢[PRAAx] localLaw h (budget h B 
 
 theorem singleton_height (q b : PTm n) (hq : Γ ⊢[PRAAx] height q b) :
     Γ ⊢[PRAAx] arrayHeight zero (singleton q) b := by
-  have qs : Γ.map Fm.shift ⊢[PRAAx] height (Syn.shift q) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerScalarBudget.subst_height,Syn.shift] using hq.shift
+  have qs := hq.shift
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (zero : PTm (n+1))) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (zero : PTm (n+1))) := Prf.hyp0
-  have iz : Δ ⊢[PRAAx] le (var 0) zero :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) width_zero hi)
-  have eq : Δ ⊢[PRAAx] entry (singleton (Syn.shift q)) (var 0) ≐ Syn.shift q :=
-    (entry_congr (.eqRefl _) (le_antisymm iz (zero_le _))).eqTrans (QuadraticTowerCoefficients.singleton_entry _)
-  simpa [Δ,Fm.shift,Syn.shift] using height_congr eq.eqSymm (.eqRefl _) qs.wk
+  simp [Fm.shift, Syn.shift] at qs ⊢
+  exact height_congr ((entry_congr (.eqRefl _) (le_antisymm
+    ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) width_zero Prf.hyp0))
+    (zero_le _))).eqTrans (QuadraticTowerCoefficients.singleton_entry _)).eqSymm (.eqRefl _) qs.wk
 
 theorem word_zero_lookup (B u : PTm n) : Γ ⊢[PRAAx] entry (word zero B u) zero ≐
     QuadraticTowerArrayCodec.digit (codeCap B) u zero :=
@@ -443,13 +405,13 @@ theorem TowerLaw.fwd_all (L : TowerLaw) (H B D : PTm n)
       (Δ ⊢[PRAAx] L.fwd (Syn.shift H) (Syn.shift B) (Syn.shift D) (succ (var 0)))) :
     Γ ⊢[PRAAx] .all (formula (L.fwdSyn (Syn.shift H) (Syn.shift B) (Syn.shift D) (var 0))) := by
   refine BoundedSyntaxInduction.induction_of_formula _ (L.fwd_formula _ _ _ _) ?_ ?_
-  · simpa only [L.subst_fwd,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using fZero
+  · ipra_simpa_inst [L.subst_fwd] using fZero
   · simpa only [L.subst_fwd,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
       fStep (Prf.hyp0 (Γ := Γ.map Fm.shift))
 theorem TowerLaw.fwd_at (L : TowerLaw) {H B D : PTm n} (t : PTm n)
     (hAll : Γ ⊢[PRAAx] .all (formula (L.fwdSyn (Syn.shift H) (Syn.shift B) (Syn.shift D) (var 0)))) :
     Γ ⊢[PRAAx] L.fwd H B D t := by
-  simpa only [L.fwd_formula,L.subst_fwd,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using hAll.allE t
+  ipra_simpa_inst [L.fwd_formula, L.subst_fwd] using hAll.allE t
 theorem TowerLaw.at_next_budget (L : TowerLaw) {H B D t : PTm n} (ht : Γ ⊢[PRAAx] lt t H)
     (hAll : Γ ⊢[PRAAx] .all (formula (L.fwdSyn (Syn.shift H) (Syn.shift B) (Syn.shift D) (var 0)))) :
     Γ ⊢[PRAAx] L.law t (budget t (cap H B (succ t) D) D) D (state H B t D) :=
@@ -476,12 +438,10 @@ theorem forward_step_of_local
       (Δ ⊢[PRAAx] law t (budget t (cap H B (succ t) D) D) D (state H B t D)) →
       (Δ ⊢[PRAAx] law (succ t) (cap H B (succ t) D) D
         (QuadraticTowerMultiplicationTable.step t (cap H B (succ t) D) (state H B t D) D))) :
-    Γ ⊢[PRAAx] le (succ t) H ⟶ law (succ t) (cap H B (succ t) D) D (state H B (succ t) D) := by
-  refine .impI ?_
-  have ht : le (succ t) H :: Γ ⊢[PRAAx] lt t H := Prf.hyp0
-  have previous := Prf.impE ih.wk (le_trans (le_succ_self t) ht)
-  have adjusted := congrLaw (.eqRefl _) (cap_link H B t D ht) (.eqRefl _) (.eqRefl _) previous
-  exact congrLaw (.eqRefl _) (.eqRefl _) (.eqRefl _) (state_succ H B t D).eqSymm (next ht adjusted)
+    Γ ⊢[PRAAx] le (succ t) H ⟶ law (succ t) (cap H B (succ t) D) D (state H B (succ t) D) :=
+  .impI (congrLaw (.eqRefl _) (.eqRefl _) (.eqRefl _) (state_succ H B t D).eqSymm
+    (next Prf.hyp0 (congrLaw (.eqRefl _) (cap_link H B t D Prf.hyp0) (.eqRefl _) (.eqRefl _)
+      (Prf.impE ih.wk (le_trans (le_succ_self t) Prf.hyp0)))))
 
 theorem forward_step (H B D t : PTm n) (ih : Γ ⊢[PRAAx] forwardLaw H B D t) :
     Γ ⊢[PRAAx] forwardLaw H B D (succ t) :=

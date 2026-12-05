@@ -75,16 +75,13 @@ theorem read_exact (h B S A : PTm n)
 
 theorem negated_height (h A b : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A b) : Γ ⊢[PRAAx]
     arrayHeight h (QuadraticTowerCoefficientArithmetic.negated h A) b := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] arrayHeight (Syn.shift h) (Syn.shift A) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerArrayCodec.subst_arrayHeight,Syn.shift] using ha.shift
+  have hs := ha.shift
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have scalar := QuadraticTowerScalarBudget.negative_height _ _
-    (QuadraticTowerArrayCodec.height_at (Syn.shift h) (Syn.shift A) (Syn.shift b) (var 0) hs.wk hi)
-  simpa only [Δ,Syn.shift,QuadraticTowerCoefficientArithmetic.subst_negated] using
-    QuadraticTowerScalarBudget.height_congr (QuadraticTowerCoefficientArithmetic.negated_lookup _ _ _ hi).eqSymm
-      (.eqRefl _) scalar
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact QuadraticTowerScalarBudget.height_congr
+    (QuadraticTowerCoefficientArithmetic.negated_lookup _ _ _ Prf.hyp0).eqSymm (.eqRefl _)
+    (QuadraticTowerScalarBudget.negative_height _ _
+      (QuadraticTowerArrayCodec.height_at _ _ _ (var 0) hs.wk Prf.hyp0))
 
 theorem norm_height (h B D A b : PTm n) (hb : Γ ⊢[PRAAx] le b B)
     (hD : Γ ⊢[PRAAx] radicandsHeight D (succ h) b) (ha : Γ ⊢[PRAAx] arrayHeight (succ h) A b) : Γ ⊢[PRAAx]
@@ -151,23 +148,16 @@ theorem select_bound (g a b N : PTm n) (hg : Γ ⊢[PRAAx] Foundations.BooleanBi
     (lt_congr Prf.hyp0.eqSymm (.eqRefl _) ha.wk)
     (lt_congr Prf.hyp0.eqSymm (.eqRefl _) hb.wk)
 
-theorem tag_product_bound (s t : PTm n) : Γ ⊢[PRAAx] lt (tagProduct s t) (succ two) := by
-  have h0 : Γ ⊢[PRAAx] lt zero (succ two) := zero_lt_succ two
-  have h1 : Γ ⊢[PRAAx] lt one (succ two) := le_succ_self two
-  have h2 : Γ ⊢[PRAAx] lt two (succ two) := le_refl _
-  have inner : Γ ⊢[PRAAx] lt (sel (eqb s t) one two) (succ two) :=
-    select_bound (eqb s t) one two (succ two) (eqb_cases s t) h1 h2
-  have middle : Γ ⊢[PRAAx] lt (sel (eqb t zero) zero (sel (eqb s t) one two)) (succ two) :=
-    select_bound _ _ _ _ (eqb_cases t zero) h0 inner
-  exact select_bound _ _ _ _ (eqb_cases s zero) h0 middle
+theorem tag_product_bound (s t : PTm n) : Γ ⊢[PRAAx] lt (tagProduct s t) (succ two) :=
+  select_bound _ _ _ _ (eqb_cases s zero) (zero_lt_succ two)
+    (select_bound _ _ _ _ (eqb_cases t zero) (zero_lt_succ two)
+      (select_bound _ _ _ _ (eqb_cases s t) (le_succ_self two) (le_refl _)))
 
 theorem dispatch_bound (s t u : PTm n) (hs : Γ ⊢[PRAAx] lt s (succ two)) : Γ ⊢[PRAAx]
-    lt (dispatch s t u) (succ two) := by
-  have inner : Γ ⊢[PRAAx] lt (sel (eqb s t) s (tagProduct s u)) (succ two) :=
-    select_bound _ _ _ _ (eqb_cases s t) hs (tag_product_bound s u)
-  have middle : Γ ⊢[PRAAx] lt (sel (eqb t zero) s (sel (eqb s t) s (tagProduct s u))) (succ two) :=
-    select_bound _ _ _ _ (eqb_cases t zero) hs inner
-  exact select_bound _ _ _ _ (eqb_cases s zero) (tag_product_bound t u) middle
+    lt (dispatch s t u) (succ two) :=
+  select_bound _ _ _ _ (eqb_cases s zero) (tag_product_bound t u)
+    (select_bound _ _ _ _ (eqb_cases t zero) hs
+      (select_bound _ _ _ _ (eqb_cases s t) hs (tag_product_bound s u)))
 
 theorem recipe_bound (h B D S A : PTm n) : Γ ⊢[PRAAx] lt (recipe h B D S A) (succ two) :=
   dispatch_bound (firstTag h B D S A) (secondTag h B D S A) (thirdTag h B D S A)

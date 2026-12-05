@@ -57,14 +57,11 @@ ipra_subst horizon
 ipra_subst restored
 
 theorem height_at (h A B i : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A B)
-    (hi : Γ ⊢[PRAAx] lt i (width h)) : Γ ⊢[PRAAx] height (entry A i) B := by
-  have rule : Γ ⊢[PRAAx] lt i (width h) ⟶ height (entry A i) B := by
-    simpa [arrayHeight] using ha.allE i
-  exact .impE rule hi
+    (hi : Γ ⊢[PRAAx] lt i (width h)) : Γ ⊢[PRAAx] height (entry A i) B :=
+  .impE (by simpa using ha.allE i) hi
 theorem bounded_at (A W S i : PTm n) (ha : Γ ⊢[PRAAx] boundedEntries A W S)
-    (hi : Γ ⊢[PRAAx] lt i W) : Γ ⊢[PRAAx] lt (entry A i) S := by
-  have rule : Γ ⊢[PRAAx] lt i W ⟶ lt (entry A i) S := by simpa [boundedEntries] using ha.allE i
-  exact .impE rule hi
+    (hi : Γ ⊢[PRAAx] lt i W) : Γ ⊢[PRAAx] lt (entry A i) S :=
+  .impE (by simpa using ha.allE i) hi
 theorem normalized_length (h A : PTm n) : Γ ⊢[PRAAx] length (normalized h A) ≐ width h := sequence_length _ _ _
 theorem normalize_body_at (A i : PTm n) : inst2 normalizeBody i A = RationalArithmetic.recode (entry A i) := by
   simp [normalizeBody,inst2]
@@ -80,16 +77,11 @@ theorem normalized_height (h A B i : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A 
     (QuadraticTowerScalarBudget.recode_height _ _ (height_at h A B i ha hi))
 theorem normalized_bounded (h A B : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A B) :
     Γ ⊢[PRAAx] boundedEntries (normalized h A) (width h) (codeCap B) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] arrayHeight (Syn.shift h) (Syn.shift A) (Syn.shift B) := by
-    simpa only [Fm.shift,subst_arrayHeight,Syn.shift] using ha.shift
+  have hs := ha.shift
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have b := QuadraticTowerScalarBudget.canonical_code_bound _ _
-    (normalized_canonical (Syn.shift h) (Syn.shift A) (var 0) hi)
-    (normalized_height (Syn.shift h) (Syn.shift A) (Syn.shift B) (var 0) hs.wk hi)
-  simpa only [Δ,Syn.shift,subst_normalized,QuadraticTowerCoefficients.subst_width,
-    QuadraticTowerScalarBudget.subst_codeCap] using b
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact QuadraticTowerScalarBudget.canonical_code_bound _ _
+    (normalized_canonical _ _ (var 0) Prf.hyp0) (normalized_height _ _ _ (var 0) hs.wk Prf.hyp0)
 
 theorem radix_at (S A i : PTm n) : Γ ⊢[PRAAx] inst2 radixBody i (data S A) ≐ S := by
   simpa [radixBody,inst2,data] using fst_pair (Γ := Γ) S A
@@ -99,33 +91,27 @@ theorem vector_at (S A i : PTm n) : Γ ⊢[PRAAx] inst2 vectorBody i (data S A) 
   exact entry_congr (snd_pair _ _) (.eqRefl _)
 theorem places (S A i : PTm n) : Γ ⊢[PRAAx] MixedRadix.Pl radixBody i (data S A) ≐ pw S i := by
   refine prod_const_of _ _ _ _ (.allI (.impI ?_))
-  simpa only [Syn.shift,subst_data] using radix_at (Γ := lt (var 0) (Syn.shift i) :: Γ.map Fm.shift)
-    (Syn.shift S) (Syn.shift A) (var 0)
+  simp [Syn.shift]
+  exact radix_at _ _ (var 0)
 theorem packed_bound (A W S : PTm n) (ha : Γ ⊢[PRAAx] boundedEntries A W S) :
     Γ ⊢[PRAAx] lt (packed A W S) (pw S W) := by
-  have digits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift W) ⟶
-      lt (inst2 vectorBody (var 0) (Syn.shift (data S A))) (inst2 radixBody (var 0) (Syn.shift (data S A)))) := by
-    have hs : Γ.map Fm.shift ⊢[PRAAx] boundedEntries (Syn.shift A) (Syn.shift W) (Syn.shift S) := by
-      simpa only [Fm.shift,subst_boundedEntries,Syn.shift] using ha.shift
-    refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_data] using lt_congr (vector_at _ _ _).eqSymm (radix_at _ _ _).eqSymm
-      (bounded_at (Syn.shift A) (Syn.shift W) (Syn.shift S) (var 0) hs.wk Prf.hyp0)
-  exact lt_congr (.eqRefl _) (places S A W) (MixedRadix.code_lt _ _ _ _ digits)
+  have hs := ha.shift
+  refine lt_congr (.eqRefl _) (places S A W) (MixedRadix.code_lt _ _ _ _ (.allI (.impI ?_)))
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact lt_congr (vector_at _ _ (var 0)).eqSymm (radix_at _ _ (var 0)).eqSymm
+    (bounded_at _ _ _ (var 0) hs.wk Prf.hyp0)
 
 theorem packed_digit (A W S i : PTm n) (ha : Γ ⊢[PRAAx] boundedEntries A W S)
     (hi : Γ ⊢[PRAAx] lt i W) : Γ ⊢[PRAAx] digit S (packed A W S) i ≐ entry A i := by
   let t := monus W (succ i)
   have span : Γ ⊢[PRAAx] succ i+t ≐ W := (eq_add_of_le hi).eqSymm
+  have hs := ha.shift; have ss := span.shift
   have digits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (succ i+t)) ⟶
       lt (inst2 vectorBody (var 0) (Syn.shift (data S A))) (inst2 radixBody (var 0) (Syn.shift (data S A)))) := by
-    have hs : Γ.map Fm.shift ⊢[PRAAx] boundedEntries (Syn.shift A) (Syn.shift W) (Syn.shift S) := by
-      simpa only [Fm.shift,subst_boundedEntries,Syn.shift] using ha.shift
-    have ss : Γ.map Fm.shift ⊢[PRAAx] Syn.shift (succ i+t) ≐ Syn.shift W := by
-      simpa only [Fm.shift,Fm.subst_eq,Syn.shift] using span.shift
     refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_data] using lt_congr (vector_at _ _ _).eqSymm (radix_at _ _ _).eqSymm
-      (bounded_at (Syn.shift A) (Syn.shift W) (Syn.shift S) (var 0) hs.wk
-        (lt_congr (.eqRefl _) ss.wk Prf.hyp0))
+    simp [Fm.shift, Syn.shift] at hs ss ⊢
+    exact lt_congr (vector_at _ _ (var 0)).eqSymm (radix_at _ _ (var 0)).eqSymm
+      (bounded_at _ _ _ (var 0) hs.wk (lt_congr (.eqRefl _) ss.wk Prf.hyp0))
   have ce : Γ ⊢[PRAAx] MixedRadix.Cd radixBody vectorBody (succ i+t) (data S A) ≐ packed A W S :=
     congrAp2 (sumF (MixedRadix.dP radixBody vectorBody)) span (.eqRefl _)
   exact (congrAp2 remF (congrAp2 quoF ce (places S A i)) (radix_at S A i)).eqSymm.eqTrans

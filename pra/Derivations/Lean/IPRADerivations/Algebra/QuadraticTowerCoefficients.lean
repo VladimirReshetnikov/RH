@@ -60,8 +60,7 @@ theorem coefficients_congr {h h' K K' x x' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h'
     coefficients h K x ≐ coefficients h' K' x' := entry_congr (table_congr hh hK) hx
 theorem append_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a')
     (hb : Γ ⊢[PRAAx] b ≐ b') : Γ ⊢[PRAAx] append a b ≐ append a' b' := by
-  simpa using Prf.eqCongr (append (var 0) (var 1)) (σ := ![a,b]) (σ' := ![a',b'])
-    (fun i => by fin_cases i; exact ha; exact hb)
+  ipra_congr (append (var 0) (var 1) : PTm 2) with [ha, hb]
 theorem table_length (h K : PTm n) : Γ ⊢[PRAAx] length (table h K) ≐ K := by
   refine .orE (zero_or_succ h) ?_ ?_
   · exact (congrFst ((table_congr Prf.hyp0 (.eqRefl K)).eqTrans (table_zero K))).eqTrans (sequence_length _ _ _)
@@ -89,33 +88,29 @@ ipra_subst sizeLaw [Syn.subst_shift, Syn.shift_subst]
 theorem size_formula (h K : PTm n) : formula (sizeSyntax h K) = sizeLaw h K := by
   simp [sizeSyntax,sizeLaw,formula]
 theorem size_at (h K x : PTm n) (hs : Γ ⊢[PRAAx] sizeLaw h K) (hx : Γ ⊢[PRAAx] lt x K) : Γ ⊢[PRAAx]
-    length (coefficients h K x) ≐ width h := by
-  have gate := hs.allE x
-  simp only [Fm.subst_imp,Fm.subst_eq,subst_lt,subst_coefficients,
-    Foundations.SequenceComposition.subst_length,subst_width,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at gate
-  exact .impE gate hx
+    length (coefficients h K x) ≐ width h :=
+  .impE (by simpa using hs.allE x) hx
 theorem size_zero (K : PTm n) : Γ ⊢[PRAAx] sizeLaw zero K := by
   refine .allI (.impI ?_)
   simp only [Syn.shift,ConciseIPRA.PTm.subst_zero]
   exact (congrFst (coefficients_zero (Syn.shift K) (var 0) Prf.hyp0)).eqTrans
     ((singleton_length _).eqTrans width_zero.eqSymm)
 theorem size_step (h K : PTm n) (hs : Γ ⊢[PRAAx] sizeLaw h K) : Γ ⊢[PRAAx] sizeLaw (succ h) K := by
-  have ih : Γ.map Fm.shift ⊢[PRAAx] sizeLaw (Syn.shift h) (Syn.shift K) := by
-    simpa only [Fm.shift,subst_sizeLaw,Syn.shift] using hs.shift
+  have ih := hs.shift
   refine .allI (.impI ?_)
-  have left := size_at (Syn.shift h) (Syn.shift K) (fstT (var 0)) ih.wk
-    (lt_of_le_of_lt (first_bound _) Prf.hyp0)
-  have right := size_at (Syn.shift h) (Syn.shift K) (sndT (var 0)) ih.wk
-    (lt_of_le_of_lt (second_bound _) Prf.hyp0)
+  simp [Fm.shift, Syn.shift] at ih ⊢
   exact (congrFst (coefficients_succ _ _ _ Prf.hyp0)).eqTrans
-    ((append_length _ _).eqTrans ((congrAdd left right).eqTrans (width_succ _).eqSymm))
+    ((append_length _ _).eqTrans ((congrAdd
+      (size_at _ _ (fstT (var 0)) ih.wk (lt_of_le_of_lt (first_bound _) Prf.hyp0))
+      (size_at _ _ (sndT (var 0)) ih.wk (lt_of_le_of_lt (second_bound _) Prf.hyp0))).eqTrans
+      (width_succ _).eqSymm))
 theorem all_sizes (h K : PTm n) : Γ ⊢[PRAAx] sizeLaw h K := by
   have all : Γ ⊢[PRAAx] .all (formula (sizeSyntax (var 0) (Syn.shift K))) := by
     refine Foundations.BoundedSyntaxInduction.induction_of_formula _ (size_formula _ _) ?_ ?_
-    · simpa only [subst_sizeLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using size_zero (Γ := Γ) K
+    · ipra_simpa_inst [subst_sizeLaw] using size_zero (Γ := Γ) K
     · simpa only [subst_sizeLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
         size_step (var 0) (Syn.shift K) (Prf.hyp0 (Γ := Γ.map Fm.shift))
-  simpa only [size_formula,subst_sizeLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE h
+  ipra_simpa_inst [size_formula, subst_sizeLaw] using all.allE h
 theorem coefficients_length (h K x : PTm n) (hx : Γ ⊢[PRAAx] lt x K) : Γ ⊢[PRAAx]
     length (coefficients h K x) ≐ width h := size_at _ _ _ (all_sizes h K) hx
 
@@ -129,32 +124,29 @@ theorem coherent_formula (h K L : PTm n) : formula (coherentSyntax h K L) = cohe
   simp [coherentSyntax,coherent,formula,BFm.lt,BFm.le,lt,le]
 theorem coherent_at (h K L x : PTm n) (ih : Γ ⊢[PRAAx] coherent h K L)
     (hx : Γ ⊢[PRAAx] lt x K) (hy : Γ ⊢[PRAAx] lt x L) : Γ ⊢[PRAAx]
-    coefficients h K x ≐ coefficients h L x := by
-  have gate := ih.allE x
-  simp only [Fm.subst_imp,Fm.subst_eq,subst_lt,subst_coefficients,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at gate
-  exact .impE (.impE gate hx) hy
+    coefficients h K x ≐ coefficients h L x :=
+  .impE (.impE (by simpa using ih.allE x) hx) hy
 theorem coherent_zero (K L : PTm n) : Γ ⊢[PRAAx] coherent zero K L := by
   refine .allI (.impI (.impI ?_))
   simp only [Syn.shift,ConciseIPRA.PTm.subst_zero]
   exact (coefficients_zero (Syn.shift K) (var 0) Prf.hyp1).eqTrans
     (coefficients_zero (Syn.shift L) (var 0) Prf.hyp0).eqSymm
 theorem coherent_step (h K L : PTm n) (ih : Γ ⊢[PRAAx] coherent h K L) : Γ ⊢[PRAAx] coherent (succ h) K L := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] coherent (Syn.shift h) (Syn.shift K) (Syn.shift L) := by
-    simpa only [Fm.shift,subst_coherent,Syn.shift] using ih.shift
+  have hs := ih.shift
   refine .allI (.impI (.impI ?_))
-  have a := coherent_at _ _ _ (fstT (var 0)) hs.wk.wk
-    (lt_of_le_of_lt (first_bound _) Prf.hyp1) (lt_of_le_of_lt (first_bound _) Prf.hyp0)
-  have b := coherent_at _ _ _ (sndT (var 0)) hs.wk.wk
-    (lt_of_le_of_lt (second_bound _) Prf.hyp1) (lt_of_le_of_lt (second_bound _) Prf.hyp0)
+  simp [Fm.shift, Syn.shift] at hs ⊢
   exact (coefficients_succ _ _ _ Prf.hyp1).eqTrans
-    ((append_congr a b).eqTrans (coefficients_succ _ _ _ Prf.hyp0).eqSymm)
+    ((append_congr
+      (coherent_at _ _ _ (fstT (var 0)) hs.wk.wk (lt_of_le_of_lt (first_bound _) Prf.hyp1) (lt_of_le_of_lt (first_bound _) Prf.hyp0))
+      (coherent_at _ _ _ (sndT (var 0)) hs.wk.wk (lt_of_le_of_lt (second_bound _) Prf.hyp1) (lt_of_le_of_lt (second_bound _) Prf.hyp0))).eqTrans
+      (coefficients_succ _ _ _ Prf.hyp0).eqSymm)
 theorem all_coherent (h K L : PTm n) : Γ ⊢[PRAAx] coherent h K L := by
   have all : Γ ⊢[PRAAx] .all (formula (coherentSyntax (var 0) (Syn.shift K) (Syn.shift L))) := by
     refine Foundations.BoundedSyntaxInduction.induction_of_formula _ (coherent_formula _ _ _) ?_ ?_
-    · simpa only [subst_coherent,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using coherent_zero (Γ := Γ) K L
+    · ipra_simpa_inst [subst_coherent] using coherent_zero (Γ := Γ) K L
     · simpa only [subst_coherent,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
         coherent_step (var 0) (Syn.shift K) (Syn.shift L) (Prf.hyp0 (Γ := Γ.map Fm.shift))
-  simpa only [coherent_formula,subst_coherent,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE h
+  ipra_simpa_inst [coherent_formula, subst_coherent] using all.allE h
 theorem coefficients_coherent (h K L x : PTm n) (hx : Γ ⊢[PRAAx] lt x K) (hy : Γ ⊢[PRAAx] lt x L) : Γ ⊢[PRAAx]
     coefficients h K x ≐ coefficients h L x := coherent_at _ _ _ _ (all_coherent h K L) hx hy
 

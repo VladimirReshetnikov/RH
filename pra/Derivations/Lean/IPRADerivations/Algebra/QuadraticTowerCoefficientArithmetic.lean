@@ -66,39 +66,25 @@ theorem negated_canonical_at (h A i : PTm n) (hi : Γ ⊢[PRAAx] lt i (width h))
   RationalArithmetic.guard_congr (negated_lookup _ _ _ hi) (RationalArithmetic.negative_guard _)
 
 theorem values_at (h A B i : PTm n) (hv : Γ ⊢[PRAAx] equalValues h A B)
-    (hi : Γ ⊢[PRAAx] lt i (width h)) : Γ ⊢[PRAAx] rationalEq (entry A i) (entry B i) := by
-  have rule := hv.allE i
-  simp only [Fm.subst_imp,subst_lt,QuadraticTowerCoefficients.subst_width,
-    RationalArgmin.subst_rationalEq,Foundations.MasterCertificate.subst_entry,
-    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at rule
-  exact .impE rule hi
+    (hi : Γ ⊢[PRAAx] lt i (width h)) : Γ ⊢[PRAAx] rationalEq (entry A i) (entry B i) :=
+  .impE (by simpa using hv.allE i) hi
 theorem added_proper (h A A' B B' : PTm n) (hA : Γ ⊢[PRAAx] equalValues h A A')
     (hB : Γ ⊢[PRAAx] equalValues h B B') : Γ ⊢[PRAAx] equalValues h (added h A B) (added h A' B') := by
-  have ha : Γ.map Fm.shift ⊢[PRAAx] equalValues (Syn.shift h) (Syn.shift A) (Syn.shift A') := by
-    simpa only [Fm.shift,subst_equalValues,Syn.shift] using hA.shift
-  have hb : Γ.map Fm.shift ⊢[PRAAx] equalValues (Syn.shift h) (Syn.shift B) (Syn.shift B') := by
-    simpa only [Fm.shift,subst_equalValues,Syn.shift] using hB.shift
+  have ha := hA.shift; have hb := hB.shift
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have a := values_at (Syn.shift h) (Syn.shift A) (Syn.shift A') (var 0) ha.wk hi
-  have b := values_at (Syn.shift h) (Syn.shift B) (Syn.shift B') (var 0) hb.wk hi
-  have result := rationalEq_congr (added_lookup (Syn.shift h) (Syn.shift A) (Syn.shift B) (var 0) hi).eqSymm
-    (added_lookup (Syn.shift h) (Syn.shift A') (Syn.shift B') (var 0) hi).eqSymm
-    (QuadraticRationalRepresentationInvariance.scalar_add_congr _ _ _ _ a b)
-  simpa only [Δ,Syn.shift,subst_added] using result
+  simp [Fm.shift, Syn.shift] at ha hb ⊢
+  exact rationalEq_congr (added_lookup _ _ _ (var 0) Prf.hyp0).eqSymm
+    (added_lookup _ _ _ (var 0) Prf.hyp0).eqSymm
+    (QuadraticRationalRepresentationInvariance.scalar_add_congr _ _ _ _
+      (values_at _ _ _ (var 0) ha.wk Prf.hyp0) (values_at _ _ _ (var 0) hb.wk Prf.hyp0))
 theorem negated_proper (h A B : PTm n) (hv : Γ ⊢[PRAAx] equalValues h A B) : Γ ⊢[PRAAx]
     equalValues h (negated h A) (negated h B) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] equalValues (Syn.shift h) (Syn.shift A) (Syn.shift B) := by
-    simpa only [Fm.shift,subst_equalValues,Syn.shift] using hv.shift
+  have hs := hv.shift
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have a := values_at (Syn.shift h) (Syn.shift A) (Syn.shift B) (var 0) hs.wk hi
-  have result := rationalEq_congr (negated_lookup (Syn.shift h) (Syn.shift A) (var 0) hi).eqSymm
-    (negated_lookup (Syn.shift h) (Syn.shift B) (var 0) hi).eqSymm
-    (QuadraticRationalRepresentationInvariance.scalar_negative_congr _ _ a)
-  simpa only [Δ,Syn.shift,subst_negated] using result
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact rationalEq_congr (negated_lookup _ _ (var 0) Prf.hyp0).eqSymm
+    (negated_lookup _ _ (var 0) Prf.hyp0).eqSymm
+    (QuadraticRationalRepresentationInvariance.scalar_negative_congr _ _ (values_at _ _ _ (var 0) hs.wk Prf.hyp0))
 
 theorem width_le_next (h : PTm n) : Γ ⊢[PRAAx] le (width h) (width (succ h)) :=
   le_congr (.eqRefl _) (width_succ h).eqSymm (le_add_right _ _)

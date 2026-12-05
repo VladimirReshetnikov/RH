@@ -85,20 +85,19 @@ theorem cell_height (i q b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hq : Γ ⊢[P
     (QuadraticTowerScalarBudget.height_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_height b hb.wk))
 
 theorem zero_array_height (h b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx] arrayHeight h (zeroArray h) b := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by
-    simpa [Fm.shift,Syn.shift] using hb.shift
+  have hs := hb.shift
   refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_zeroArray] using QuadraticTowerScalarBudget.height_congr
-    (zero_lookup (Syn.shift h) (var 0) Prf.hyp0).eqSymm (.eqRefl _) (zero_height (Syn.shift b) hs.wk)
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact QuadraticTowerScalarBudget.height_congr
+    (zero_lookup _ (var 0) Prf.hyp0).eqSymm (.eqRefl _) (zero_height _ hs.wk)
 theorem scalar_array_height (h q b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hq : Γ ⊢[PRAAx] height q b) : Γ ⊢[PRAAx]
     arrayHeight h (scalarArray h q) b := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using hb.shift
-  have qs : Γ.map Fm.shift ⊢[PRAAx] height (Syn.shift q) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerScalarBudget.subst_height,Syn.shift] using hq.shift
+  have hs := hb.shift
+  have qs := hq.shift
   refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_scalarArray] using QuadraticTowerScalarBudget.height_congr
-    (scalar_lookup (Syn.shift h) (Syn.shift q) (var 0) Prf.hyp0).eqSymm (.eqRefl _)
-      (cell_height (var 0) (Syn.shift q) (Syn.shift b) hs.wk qs.wk)
+  simp [Fm.shift, Syn.shift] at hs qs ⊢
+  exact QuadraticTowerScalarBudget.height_congr
+    (scalar_lookup _ _ (var 0) Prf.hyp0).eqSymm (.eqRefl _) (cell_height (var 0) _ _ hs.wk qs.wk)
 
 theorem zero_at_zero (h : PTm n) : Γ ⊢[PRAAx] entry (zeroArray h) zero ≐ zeroScalar :=
   zero_lookup h zero (width_positive h)
@@ -106,25 +105,16 @@ theorem scalar_at_zero (h q : PTm n) : Γ ⊢[PRAAx] entry (scalarArray h q) zer
   (scalar_lookup h q zero (width_positive h)).eqTrans (cell_zero zero q (.eqRefl _))
 
 theorem normalized_zero (h : PTm n) : Γ ⊢[PRAAx] QuadraticTowerArrayCodec.normalized h (zeroArray h) ≐ zeroArray h := by
-  apply sequence_equal QuadraticTowerArrayCodec.normalizeBody zeroBody (width h) (zeroArray h) zero
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have value : Δ ⊢[PRAAx] RationalArithmetic.recode (entry (zeroArray (Syn.shift h)) (var 0)) ≐ zeroScalar :=
-    (QuadraticTowerArrayNormalization.recode_congr (zero_lookup _ _ Prf.hyp0)).eqTrans zero_recode
-  simpa only [Δ,Syn.shift,QuadraticTowerArrayCodec.normalize_body_at,zero_body_at,subst_zeroArray,
-    QuadraticTowerCoefficients.subst_width,subst_zeroScalar] using value
+  refine sequence_equal QuadraticTowerArrayCodec.normalizeBody zeroBody (width h) (zeroArray h) zero (.allI (.impI ?_))
+  simp [Syn.shift, QuadraticTowerArrayCodec.normalize_body_at, zero_body_at]
+  exact (QuadraticTowerArrayNormalization.recode_congr (zero_lookup _ (var 0) Prf.hyp0)).eqTrans zero_recode
 
 theorem normalized_scalar (h q : PTm n) : Γ ⊢[PRAAx]
     QuadraticTowerArrayCodec.normalized h (scalarArray h q) ≐ scalarArray h q := by
-  apply sequence_equal QuadraticTowerArrayCodec.normalizeBody scalarBody (width h) (scalarArray h q) q
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have value : Δ ⊢[PRAAx] RationalArithmetic.recode (entry (scalarArray (Syn.shift h) (Syn.shift q)) (var 0)) ≐
-      cell (var 0) (Syn.shift q) :=
-    (QuadraticTowerArrayNormalization.recode_congr (scalar_lookup _ _ _ Prf.hyp0)).eqTrans
-      (RationalNormalForm.normalize_fixed_point _ (cell_canonical _ _))
-  simpa only [Δ,Syn.shift,QuadraticTowerArrayCodec.normalize_body_at,scalar_body_at,subst_scalarArray,
-    QuadraticTowerCoefficients.subst_width] using value
+  refine sequence_equal QuadraticTowerArrayCodec.normalizeBody scalarBody (width h) (scalarArray h q) q (.allI (.impI ?_))
+  simp [Syn.shift, QuadraticTowerArrayCodec.normalize_body_at, scalar_body_at]
+  exact (QuadraticTowerArrayNormalization.recode_congr (scalar_lookup _ _ (var 0) Prf.hyp0)).eqTrans
+    (RationalNormalForm.normalize_fixed_point _ (cell_canonical (var 0) _))
 
 theorem offset_nonzero (h i : PTm n) : Γ ⊢[PRAAx] neg (width h+i ≐ zero) := by
   have positive : Γ ⊢[PRAAx] le one (width h+i) := le_trans (width_positive h) (le_add_right _ _)
@@ -132,49 +122,38 @@ theorem offset_nonzero (h i : PTm n) : Γ ⊢[PRAAx] neg (width h+i ≐ zero) :=
 
 theorem left_zero (h : PTm n) : Γ ⊢[PRAAx]
     QuadraticTowerMultiplicationTable.leftHalf h (zeroArray (succ h)) ≐ zeroArray h := by
-  apply sequence_equal Foundations.RealizerComposition.sliceBody zeroBody (width h) (pairT zero (zeroArray (succ h))) zero
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (succ (Syn.shift h))) :=
-    lt_of_lt_of_le Prf.hyp0 (QuadraticTowerCoefficientArithmetic.width_le_next _)
-  have value := (Foundations.RealizerComposition.sliceBody_at (Γ := Δ) (zeroArray (succ (Syn.shift h))) zero (var 0)).eqTrans
-    ((entry_congr (.eqRefl _) (zero_add _)).eqTrans (zero_lookup _ _ hi))
-  simpa only [Δ,Syn.shift,zero_body_at,subst_pairT,subst_zeroArray,QuadraticTowerCoefficients.subst_width,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,subst_zeroScalar] using value
+  refine sequence_equal Foundations.RealizerComposition.sliceBody zeroBody (width h)
+    (pairT zero (zeroArray (succ h))) zero (.allI (.impI ?_))
+  simp [Syn.shift, zero_body_at]
+  exact (Foundations.RealizerComposition.sliceBody_at _ zero (var 0)).eqTrans
+    ((entry_congr (.eqRefl _) (zero_add _)).eqTrans
+      (zero_lookup _ (var 0) (lt_of_lt_of_le Prf.hyp0 (QuadraticTowerCoefficientArithmetic.width_le_next _))))
 
 theorem right_zero (h : PTm n) : Γ ⊢[PRAAx]
     QuadraticTowerMultiplicationTable.rightHalf h (zeroArray (succ h)) ≐ zeroArray h := by
-  apply sequence_equal Foundations.RealizerComposition.sliceBody zeroBody (width h) (pairT (width h) (zeroArray (succ h))) zero
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi := QuadraticTowerCoefficientArithmetic.right_half_bound (Γ := Δ) (Syn.shift h) (var 0) Prf.hyp0
-  have value := (Foundations.RealizerComposition.sliceBody_at (Γ := Δ) (zeroArray (succ (Syn.shift h))) (width (Syn.shift h)) (var 0)).eqTrans
-    (zero_lookup _ _ hi)
-  simpa only [Δ,Syn.shift,zero_body_at,subst_pairT,subst_zeroArray,QuadraticTowerCoefficients.subst_width,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,subst_zeroScalar] using value
+  refine sequence_equal Foundations.RealizerComposition.sliceBody zeroBody (width h)
+    (pairT (width h) (zeroArray (succ h))) zero (.allI (.impI ?_))
+  simp [Syn.shift, zero_body_at]
+  exact (Foundations.RealizerComposition.sliceBody_at _ _ (var 0)).eqTrans
+    (zero_lookup _ _ (QuadraticTowerCoefficientArithmetic.right_half_bound _ (var 0) Prf.hyp0))
 
 theorem left_scalar (h q : PTm n) : Γ ⊢[PRAAx]
     QuadraticTowerMultiplicationTable.leftHalf h (scalarArray (succ h) q) ≐ scalarArray h q := by
-  apply sequence_equal Foundations.RealizerComposition.sliceBody scalarBody (width h) (pairT zero (scalarArray (succ h) q)) q
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (succ (Syn.shift h))) :=
-    lt_of_lt_of_le Prf.hyp0 (QuadraticTowerCoefficientArithmetic.width_le_next _)
-  have value := (Foundations.RealizerComposition.sliceBody_at (Γ := Δ) (scalarArray (succ (Syn.shift h)) (Syn.shift q)) zero (var 0)).eqTrans
-    ((entry_congr (.eqRefl _) (zero_add _)).eqTrans (scalar_lookup _ _ _ hi))
-  simpa only [Δ,Syn.shift,scalar_body_at,subst_pairT,subst_scalarArray,QuadraticTowerCoefficients.subst_width,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using value
+  refine sequence_equal Foundations.RealizerComposition.sliceBody scalarBody (width h)
+    (pairT zero (scalarArray (succ h) q)) q (.allI (.impI ?_))
+  simp [Syn.shift, scalar_body_at]
+  exact (Foundations.RealizerComposition.sliceBody_at _ zero (var 0)).eqTrans
+    ((entry_congr (.eqRefl _) (zero_add _)).eqTrans
+      (scalar_lookup _ _ (var 0) (lt_of_lt_of_le Prf.hyp0 (QuadraticTowerCoefficientArithmetic.width_le_next _))))
 
 theorem right_scalar (h q : PTm n) : Γ ⊢[PRAAx]
     QuadraticTowerMultiplicationTable.rightHalf h (scalarArray (succ h) q) ≐ zeroArray h := by
-  apply sequence_equal Foundations.RealizerComposition.sliceBody zeroBody (width h) (pairT (width h) (scalarArray (succ h) q)) zero
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi := QuadraticTowerCoefficientArithmetic.right_half_bound (Γ := Δ) (Syn.shift h) (var 0) Prf.hyp0
-  have value := (Foundations.RealizerComposition.sliceBody_at (Γ := Δ) (scalarArray (succ (Syn.shift h)) (Syn.shift q))
-    (width (Syn.shift h)) (var 0)).eqTrans ((scalar_lookup _ _ _ hi).eqTrans (cell_nonzero _ _ (offset_nonzero _ _)))
-  simpa only [Δ,Syn.shift,zero_body_at,subst_pairT,subst_scalarArray,QuadraticTowerCoefficients.subst_width,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,subst_zeroScalar] using value
+  refine sequence_equal Foundations.RealizerComposition.sliceBody zeroBody (width h)
+    (pairT (width h) (scalarArray (succ h) q)) zero (.allI (.impI ?_))
+  simp [Syn.shift, zero_body_at]
+  exact (Foundations.RealizerComposition.sliceBody_at _ _ (var 0)).eqTrans
+    ((scalar_lookup _ _ _ (QuadraticTowerCoefficientArithmetic.right_half_bound _ (var 0) Prf.hyp0)).eqTrans
+      (cell_nonzero _ _ (offset_nonzero _ _)))
 
 def output (h q : PTm n) : PTm n := pairT (zeroArray h) (scalarArray h q)
 def outputF : PR 2 := PTm.toPR (output (var 0) (var 1))

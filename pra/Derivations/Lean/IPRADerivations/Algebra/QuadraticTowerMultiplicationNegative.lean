@@ -102,20 +102,14 @@ private theorem half_negative (h A off : PTm n)
       lt (Syn.shift off+var 0) (QuadraticTowerCoefficients.width (succ (Syn.shift h)))) :
     Γ ⊢[PRAAx] Foundations.RealizerComposition.slice (negated (succ h) A) off (QuadraticTowerCoefficients.width h) ≐
       negated h (Foundations.RealizerComposition.slice A off (QuadraticTowerCoefficients.width h)) := by
-  apply Foundations.SequenceEquality.sequence_equal Foundations.RealizerComposition.sliceBody
+  refine Foundations.SequenceEquality.sequence_equal Foundations.RealizerComposition.sliceBody
     QuadraticTowerCoefficientArithmetic.negativeBody (QuadraticTowerCoefficients.width h)
       (pairT off (negated (succ h) A)) (Foundations.RealizerComposition.slice A off (QuadraticTowerCoefficients.width h))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (QuadraticTowerCoefficients.width (Syn.shift h)) :: Γ.map Fm.shift
-  have actual := (Foundations.RealizerComposition.sliceBody_at (Γ := Δ)
-    (negated (succ (Syn.shift h)) (Syn.shift A)) (Syn.shift off) (var 0)).eqTrans
-      (QuadraticTowerCoefficientArithmetic.negated_lookup _ _ _ hbound)
-  have source : Δ ⊢[PRAAx] entry (Foundations.RealizerComposition.slice (Syn.shift A) (Syn.shift off)
-      (QuadraticTowerCoefficients.width (Syn.shift h))) (var 0) ≐ entry (Syn.shift A) (Syn.shift off+var 0) :=
-    Foundations.RealizerComposition.slice_lookup _ _ _ _ Prf.hyp0
-  simpa only [Δ,Syn.shift,subst_pairT,ConciseIPRA.PTm.subst_succ,QuadraticTowerCoefficients.subst_width,
-    QuadraticTowerCoefficientArithmetic.subst_negated,QuadraticTowerCoefficientArithmetic.negative_body_at,
-    Foundations.RealizerComposition.subst_slice] using actual.eqTrans (RationalAlgebra.negative_congr source.eqSymm)
+      (.allI (.impI ?_))
+  simp [Syn.shift, QuadraticTowerCoefficientArithmetic.negative_body_at] at hbound ⊢
+  exact ((Foundations.RealizerComposition.sliceBody_at _ _ (var 0)).eqTrans
+    (QuadraticTowerCoefficientArithmetic.negated_lookup _ _ _ hbound)).eqTrans
+    (RationalAlgebra.negative_congr (Foundations.RealizerComposition.slice_lookup _ _ _ (var 0) Prf.hyp0).eqSymm)
 
 theorem left_negative (h A : PTm n) : Γ ⊢[PRAAx]
     leftHalf h (negated (succ h) A) ≐ negated h (leftHalf h A) :=

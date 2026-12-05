@@ -41,52 +41,28 @@ theorem recode_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
 theorem normalized_proper (h A C : PTm n)
     (hV : Γ ⊢[PRAAx] equalValues h A C) : Γ ⊢[PRAAx]
     normalized h A ≐ normalized h C := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      equalValues (Syn.shift h) (Syn.shift A) (Syn.shift C) := by
-    simpa only [Fm.shift,QuadraticTowerCoefficientArithmetic.subst_equalValues,Syn.shift] using hV.shift
-  apply sequence_equal normalizeBody normalizeBody (width h) A C
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have value := values_at (Γ := Δ) (Syn.shift h) (Syn.shift A) (Syn.shift C)
-    (var 0) hs.wk Prf.hyp0
-  simpa only [Δ,agree,normalize_body_at,Syn.shift,QuadraticTowerCoefficients.subst_width] using
-    RationalGaussianEmbedding.scalar_recode_equal _ _ value
+  have hs := hV.shift
+  refine sequence_equal normalizeBody normalizeBody (width h) A C (.allI (.impI ?_))
+  simp [Fm.shift, Syn.shift, normalize_body_at] at hs ⊢
+  exact RationalGaussianEmbedding.scalar_recode_equal _ _ (values_at _ _ _ (var 0) hs.wk Prf.hyp0)
 
 theorem normalized_idempotent (h A : PTm n) : Γ ⊢[PRAAx]
     normalized h (normalized h A) ≐ normalized h A := by
-  apply sequence_equal normalizeBody normalizeBody (width h) (normalized h A) A
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have value : Δ ⊢[PRAAx]
-      RationalArithmetic.recode (entry (normalized (Syn.shift h) (Syn.shift A)) (var 0)) ≐
-        RationalArithmetic.recode (entry (Syn.shift A) (var 0)) :=
-    (recode_congr (normalized_lookup _ _ _ hi)).eqTrans
-      (RationalNormalForm.normalize_fixed_point _ (RationalArithmetic.recode_guard _))
-  simpa only [Δ,normalize_body_at,Syn.shift,QuadraticTowerCoefficients.subst_width,
-    QuadraticTowerArrayCodec.subst_normalized] using value
+  refine sequence_equal normalizeBody normalizeBody (width h) (normalized h A) A (.allI (.impI ?_))
+  simp [Syn.shift, normalize_body_at]
+  exact (recode_congr (normalized_lookup _ _ _ Prf.hyp0)).eqTrans
+    (RationalNormalForm.normalize_fixed_point _ (RationalArithmetic.recode_guard _))
 
 theorem restored_normalized (h A B : PTm n)
     (hA : Γ ⊢[PRAAx] arrayHeight h A B) : Γ ⊢[PRAAx]
     restored h A B ≐ normalized h A := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      arrayHeight (Syn.shift h) (Syn.shift A) (Syn.shift B) := by
-    simpa only [Fm.shift,QuadraticTowerArrayCodec.subst_arrayHeight,Syn.shift] using hA.shift
-  apply sequence_equal digitBody normalizeBody (width h)
-    (data (QuadraticTowerScalarBudget.codeCap B) (QuadraticTowerArrayCodec.code h A B)) A
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have value : Δ ⊢[PRAAx]
-      inst2 digitBody (var 0) (data (QuadraticTowerScalarBudget.codeCap (Syn.shift B))
-        (QuadraticTowerArrayCodec.code (Syn.shift h) (Syn.shift A) (Syn.shift B))) ≐
-        RationalArithmetic.recode (entry (Syn.shift A) (var 0)) :=
-    (digit_body_at _ _ _).eqTrans
-      ((QuadraticTowerArrayCodec.decoded_lookup _ _ _ _ hi).eqSymm.eqTrans
-        (restored_entry _ _ _ _ hs.wk hi))
-  simpa only [Δ,normalize_body_at,Syn.shift,QuadraticTowerCoefficients.subst_width,
-    QuadraticTowerArrayCodec.subst_data,QuadraticTowerScalarBudget.subst_codeCap,
-    QuadraticTowerArrayCodec.subst_code] using value
+  have hs := hA.shift
+  refine sequence_equal digitBody normalizeBody (width h)
+    (data (QuadraticTowerScalarBudget.codeCap B) (QuadraticTowerArrayCodec.code h A B)) A (.allI (.impI ?_))
+  simp [Fm.shift, Syn.shift, normalize_body_at] at hs ⊢
+  exact (digit_body_at _ _ _).eqTrans
+    ((QuadraticTowerArrayCodec.decoded_lookup _ _ _ _ Prf.hyp0).eqSymm.eqTrans
+      (restored_entry _ _ _ _ hs.wk Prf.hyp0))
 
 theorem restored_cap_independent (h A B C : PTm n)
     (hB : Γ ⊢[PRAAx] arrayHeight h A B) (hC : Γ ⊢[PRAAx] arrayHeight h A C) :
@@ -103,22 +79,13 @@ theorem restored_proper (h A C B D : PTm n)
 theorem slice_normalized (h k A offset : PTm n)
     (hRange : Γ ⊢[PRAAx] le (offset+width k) (width h)) : Γ ⊢[PRAAx]
     slice (normalized h A) offset (width k) ≐ normalized k (slice A offset (width k)) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      le (Syn.shift offset+width (Syn.shift k)) (width (Syn.shift h)) := by
-    simpa only [Fm.shift,subst_le,PTm.subst_add,QuadraticTowerCoefficients.subst_width,Syn.shift] using hRange.shift
-  apply sequence_equal sliceBody normalizeBody (width k)
-    (pairT offset (normalized h A)) (slice A offset (width k))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift k)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift k)) := Prf.hyp0
-  have bound : Δ ⊢[PRAAx] lt (Syn.shift offset+var 0) (width (Syn.shift h)) :=
-    le_trans (Foundations.SequenceComposition.add_lt_left _ hi) hs.wk
-  have value := (sliceBody_at (Γ := Δ) (normalized (Syn.shift h) (Syn.shift A))
-    (Syn.shift offset) (var 0)).eqTrans
-      ((normalized_lookup _ _ _ bound).eqTrans
-        (recode_congr (slice_lookup (Syn.shift A) (Syn.shift offset) (width (Syn.shift k)) (var 0) hi).eqSymm))
-  simpa only [Δ,normalize_body_at,Syn.shift,QuadraticTowerCoefficients.subst_width,subst_pairT,
-    QuadraticTowerArrayCodec.subst_normalized,Foundations.RealizerComposition.subst_slice] using value
+  have hs := hRange.shift
+  refine sequence_equal sliceBody normalizeBody (width k)
+    (pairT offset (normalized h A)) (slice A offset (width k)) (.allI (.impI ?_))
+  simp [Fm.shift, Syn.shift, normalize_body_at] at hs ⊢
+  exact (sliceBody_at _ _ (var 0)).eqTrans
+    ((normalized_lookup _ _ _ (le_trans (Foundations.SequenceComposition.add_lt_left _ Prf.hyp0) hs.wk)).eqTrans
+      (recode_congr (slice_lookup _ _ _ (var 0) Prf.hyp0).eqSymm))
 
 theorem left_half_normalized (h A : PTm n) : Γ ⊢[PRAAx]
     QuadraticTowerMultiplicationTable.leftHalf h (normalized (succ h) A) ≐
@@ -136,37 +103,23 @@ theorem right_half_normalized (h A : PTm n) : Γ ⊢[PRAAx]
 theorem normalized_added (h A C : PTm n) : Γ ⊢[PRAAx]
     normalized h (QuadraticTowerCoefficientArithmetic.added h A C) ≐
       QuadraticTowerCoefficientArithmetic.added h A C := by
-  apply sequence_equal normalizeBody QuadraticTowerCoefficientArithmetic.addBody
-    (width h) (QuadraticTowerCoefficientArithmetic.added h A C) (pairT A C)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have value : Δ ⊢[PRAAx] RationalArithmetic.recode
-      (entry (QuadraticTowerCoefficientArithmetic.added (Syn.shift h) (Syn.shift A) (Syn.shift C)) (var 0)) ≐
-        inst2 QuadraticTowerCoefficientArithmetic.addBody (var 0) (pairT (Syn.shift A) (Syn.shift C)) :=
-    (RationalNormalForm.normalize_fixed_point _
-      (QuadraticTowerCoefficientArithmetic.added_canonical_at _ _ _ _ hi)).eqTrans
-      ((QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ _ hi).eqTrans
-        (QuadraticTowerCoefficientArithmetic.add_body_at _ _ _).eqSymm)
-  simpa only [Δ,normalize_body_at,Syn.shift,QuadraticTowerCoefficients.subst_width,subst_pairT,
-    QuadraticTowerCoefficientArithmetic.subst_added] using value
+  refine sequence_equal normalizeBody QuadraticTowerCoefficientArithmetic.addBody
+    (width h) (QuadraticTowerCoefficientArithmetic.added h A C) (pairT A C) (.allI (.impI ?_))
+  simp [Syn.shift, normalize_body_at]
+  exact (RationalNormalForm.normalize_fixed_point _
+    (QuadraticTowerCoefficientArithmetic.added_canonical_at _ _ _ (var 0) Prf.hyp0)).eqTrans
+    ((QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ (var 0) Prf.hyp0).eqTrans
+      (QuadraticTowerCoefficientArithmetic.add_body_at _ _ (var 0)).eqSymm)
 
 theorem normalized_negated (h A : PTm n) : Γ ⊢[PRAAx]
     normalized h (QuadraticTowerCoefficientArithmetic.negated h A) ≐
       QuadraticTowerCoefficientArithmetic.negated h A := by
-  apply sequence_equal normalizeBody QuadraticTowerCoefficientArithmetic.negativeBody
-    (width h) (QuadraticTowerCoefficientArithmetic.negated h A) A
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
-  have value : Δ ⊢[PRAAx] RationalArithmetic.recode
-      (entry (QuadraticTowerCoefficientArithmetic.negated (Syn.shift h) (Syn.shift A)) (var 0)) ≐
-        RationalArithmetic.negative (entry (Syn.shift A) (var 0)) :=
-    (RationalNormalForm.normalize_fixed_point _
-      (QuadraticTowerCoefficientArithmetic.negated_canonical_at _ _ _ hi)).eqTrans
-      (QuadraticTowerCoefficientArithmetic.negated_lookup _ _ _ hi)
-  simpa only [Δ,normalize_body_at,QuadraticTowerCoefficientArithmetic.negative_body_at,Syn.shift,
-    QuadraticTowerCoefficients.subst_width,QuadraticTowerCoefficientArithmetic.subst_negated] using value
+  refine sequence_equal normalizeBody QuadraticTowerCoefficientArithmetic.negativeBody
+    (width h) (QuadraticTowerCoefficientArithmetic.negated h A) A (.allI (.impI ?_))
+  simp [Syn.shift, normalize_body_at, QuadraticTowerCoefficientArithmetic.negative_body_at]
+  exact (RationalNormalForm.normalize_fixed_point _
+    (QuadraticTowerCoefficientArithmetic.negated_canonical_at _ _ (var 0) Prf.hyp0)).eqTrans
+    (QuadraticTowerCoefficientArithmetic.negated_lookup _ _ (var 0) Prf.hyp0)
 
 theorem returned_restored_normalized (h A B : PTm n)
     (hA : Γ ⊢[PRAAx] arrayHeight h A B) : Γ ⊢[PRAAx]

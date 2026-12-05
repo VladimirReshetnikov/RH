@@ -96,11 +96,10 @@ theorem local_at (h B C D T U b u v : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B C 
 
 theorem restored_values (h A b : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A b) : Γ ⊢[PRAAx]
     QuadraticTowerCoefficientArithmetic.equalValues h (QuadraticTowerArrayCodec.restored h A b) A := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] arrayHeight (Syn.shift h) (Syn.shift A) (Syn.shift b) := by
-    simpa only [Fm.shift,QuadraticTowerArrayCodec.subst_arrayHeight,Syn.shift] using ha.shift
+  have hs := ha.shift
   refine .allI (.impI ?_)
-  simpa only [Syn.shift,QuadraticTowerCoefficients.subst_width,QuadraticTowerArrayCodec.subst_restored] using
-    QuadraticTowerArrayCodec.restored_value (Syn.shift h) (Syn.shift A) (Syn.shift b) (var 0) hs.wk Prf.hyp0
+  simp [Fm.shift, Syn.shift] at hs ⊢
+  exact QuadraticTowerArrayCodec.restored_value _ _ _ (var 0) hs.wk Prf.hyp0
 
 theorem lookup_coherent (h B C D T U b A E : PTm n)
     (hL : Γ ⊢[PRAAx] localLaw h B C D T U)
@@ -275,13 +274,13 @@ theorem PairedTowerLaw.fwd_all (L : PairedTowerLaw) (H B C D : PTm n)
       (Δ ⊢[PRAAx] L.fwd (Syn.shift H) (Syn.shift B) (Syn.shift C) (Syn.shift D) (succ (var 0)))) :
     Γ ⊢[PRAAx] .all (formula (L.fwdSyn (Syn.shift H) (Syn.shift B) (Syn.shift C) (Syn.shift D) (var 0))) := by
   refine Foundations.BoundedSyntaxInduction.induction_of_formula _ (L.fwd_formula _ _ _ _ _) ?_ ?_
-  · simpa only [L.subst_fwd,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using fZero
+  · ipra_simpa_inst [L.subst_fwd] using fZero
   · simpa only [L.subst_fwd,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
       fStep (Prf.hyp0 (Γ := Γ.map Fm.shift))
 theorem PairedTowerLaw.fwd_at (L : PairedTowerLaw) {H B C D : PTm n} (t : PTm n)
     (hAll : Γ ⊢[PRAAx] .all (formula (L.fwdSyn (Syn.shift H) (Syn.shift B) (Syn.shift C) (Syn.shift D) (var 0)))) :
     Γ ⊢[PRAAx] L.fwd H B C D t := by
-  simpa only [L.fwd_formula,L.subst_fwd,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using hAll.allE t
+  ipra_simpa_inst [L.fwd_formula, L.subst_fwd] using hAll.allE t
 theorem PairedTowerLaw.table_law (L : PairedTowerLaw) {h B C D : PTm n}
     (hAll : Γ ⊢[PRAAx] .all (formula (L.fwdSyn (Syn.shift h) (Syn.shift B) (Syn.shift C) (Syn.shift D) (var 0)))) :
     Γ ⊢[PRAAx] L.law h B C D (L.st h B h D) (L.st h C h D) :=
@@ -322,20 +321,16 @@ theorem law_at_next_budgets (H B C D t : PTm n) {P : PTm n → PTm n → Fm PTm 
     (QuadraticTowerMultiplicationHeight.cap_link H C t D ht) (Prf.impE lower (le_of_lt ht))
 
 theorem forward_step (H B C D t : PTm n) (ih : Γ ⊢[PRAAx] forwardLaw H B C D t) :
-    Γ ⊢[PRAAx] forwardLaw H B C D (succ t) := by
-  refine .impI ?_
-  let Δ := le (succ t) H :: Γ
-  have ht : Δ ⊢[PRAAx] lt t H := Prf.hyp0
-  have adjusted := law_at_next_budgets H B C D t
-    (P := fun b c => localLaw t b c D (state H B t D) (state H C t D)) ht ih.wk
-    (fun hb hc p => local_congr (.eqRefl _) hb hc (.eqRefl _) (.eqRefl _) (.eqRefl _) p)
-  have heightAdjusted := QuadraticTowerMultiplicationHeight.towerLaw.at_next_budget ht
-    (QuadraticTowerMultiplicationHeight.forward_all H B D)
-  have next := local_step t (cap H B (succ t) D) (cap H C (succ t) D) D (state H B t D) (state H C t D)
-    adjusted heightAdjusted
-  exact local_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    Γ ⊢[PRAAx] forwardLaw H B C D (succ t) :=
+  .impI (local_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (QuadraticTowerMultiplicationHeight.state_succ H B t D).eqSymm
-    (QuadraticTowerMultiplicationHeight.state_succ H C t D).eqSymm next
+    (QuadraticTowerMultiplicationHeight.state_succ H C t D).eqSymm
+    (local_step t (cap H B (succ t) D) (cap H C (succ t) D) D (state H B t D) (state H C t D)
+      (law_at_next_budgets H B C D t
+        (P := fun b c => localLaw t b c D (state H B t D) (state H C t D)) Prf.hyp0 ih.wk
+        (fun hb hc p => local_congr (.eqRefl _) hb hc (.eqRefl _) (.eqRefl _) (.eqRefl _) p))
+      (QuadraticTowerMultiplicationHeight.towerLaw.at_next_budget Prf.hyp0
+        (QuadraticTowerMultiplicationHeight.forward_all H B D))))
 
 /-- One fixed bounded Boolean formula compares two actual forward tables.
 Only their shared forward counter is the induction variable. -/

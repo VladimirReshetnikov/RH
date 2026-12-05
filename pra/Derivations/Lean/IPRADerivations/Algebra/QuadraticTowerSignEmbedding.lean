@@ -131,22 +131,17 @@ theorem forward_step (H B D q t : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hq : Γ 
 
 theorem forward_all (H B D q : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hq : Γ ⊢[PRAAx] height q B) : Γ ⊢[PRAAx]
     .all (forwardLaw (Syn.shift H) (Syn.shift B) (Syn.shift D) (Syn.shift q) (var 0)) := by
-  refine PRA.qfInd _ (by simp [forwardLaw,Fm.QF,le]) ?_ ?_
-  · simpa only [subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      forward_zero H B D q hB hq
-  · simp only [subst_forwardLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-    have b : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using hB.shift
-    have qh : Γ.map Fm.shift ⊢[PRAAx] height (Syn.shift q) (Syn.shift B) := by
-      simpa [Fm.shift,Syn.shift] using hq.shift
-    exact forward_step _ _ _ _ _ b.wk qh.wk Prf.hyp0
+  have b := hB.shift; have qh := hq.shift
+  ipra_qfind (⟨le_QF _ _, trivial, trivial⟩) [subst_forwardLaw]
+  · exact forward_zero H B D q hB hq
+  · simp [Fm.shift, Syn.shift] at b qh ⊢
+    exact forward_step _ _ _ _ (var 0) b.wk qh.wk Prf.hyp0
 
 theorem query_equations (h B D q : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hq : Γ ⊢[PRAAx] height q B) : Γ ⊢[PRAAx]
     (QuadraticTowerSignTable.query h B D (zeroArray h) ≐ zero ⋏
       QuadraticTowerSignTable.query h B D (scalarArray h q) ≐ QuadraticTowerSignTable.groundTag q) := by
-  have gate : Γ ⊢[PRAAx] forwardLaw h B D q h := by
-    simpa only [subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      (forward_all h B D q hB hq).allE h
-  have terminal := Prf.impE gate (le_refl h)
+  have terminal := Prf.impE (show Γ ⊢[PRAAx] forwardLaw h B D q h by
+    ipra_simpa_inst [subst_forwardLaw] using (forward_all h B D q hB hq).allE h) (le_refl h)
   have final : Γ ⊢[PRAAx] cap h B h D ≐ B := Foundations.BackwardDemand.horizon_final demandF h B D
   exact .andI ((read_cap_congr _ _ _ _ _ final.eqSymm).eqTrans (Prf.andE₁ terminal))
     ((read_cap_congr _ _ _ _ _ final.eqSymm).eqTrans (Prf.andE₂ terminal))

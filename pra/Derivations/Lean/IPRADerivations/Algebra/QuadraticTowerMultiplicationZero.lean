@@ -63,27 +63,18 @@ theorem sequence_congr (f : PTm 2) {N M x y : PTm n}
     sequence f N x ≐ sequence f M y := by
   ipra_congr (sequence f (var 0) (var 1) : PTm 2) with [hN, hx]
 
-theorem singleton_zero : Γ ⊢[PRAAx] singleton (zeroScalar : PTm n) ≐ zeroArray zero := by
-  have eq : Γ ⊢[PRAAx] sequence (var 1) one zeroScalar ≐ sequence QuadraticTowerScalarArrays.zeroBody one zero := by
-    apply sequence_equal
-    refine .allI (.impI ?_)
-    simp only [inst2,Syn.subst_var,Matrix.cons_val_one,QuadraticTowerScalarArrays.zeroBody,
-      QuadraticTowerScalarArrays.subst_zeroScalar,Syn.shift]
-    exact .eqRefl _
-  exact eq.eqTrans (sequence_congr _ QuadraticTowerCoefficients.width_zero.eqSymm (.eqRefl _))
+theorem singleton_zero : Γ ⊢[PRAAx] singleton (zeroScalar : PTm n) ≐ zeroArray zero :=
+  (sequence_equal (var 1) QuadraticTowerScalarArrays.zeroBody one zeroScalar zero (.allI (.impI (by
+    simp [inst2, QuadraticTowerScalarArrays.zeroBody, Syn.shift]; exact .eqRefl _)))).eqTrans
+    (sequence_congr _ QuadraticTowerCoefficients.width_zero.eqSymm (.eqRefl _))
 
 theorem added_zero (h : PTm n) : Γ ⊢[PRAAx] added h (zeroArray h) (zeroArray h) ≐ zeroArray h := by
-  apply sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerScalarArrays.zeroBody
-    (width h) (pairT (zeroArray h) (zeroArray h)) zero
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have v : Δ ⊢[PRAAx] inst2 QuadraticTowerCoefficientArithmetic.addBody (var 0)
-      (pairT (zeroArray (Syn.shift h)) (zeroArray (Syn.shift h))) ≐ zeroScalar :=
-    (QuadraticTowerCoefficientArithmetic.add_body_at _ _ _).eqTrans
-      ((RationalAlgebra.add_congr (QuadraticTowerScalarArrays.zero_lookup _ _ Prf.hyp0)
-        (QuadraticTowerScalarArrays.zero_lookup _ _ Prf.hyp0)).eqTrans scalar_add_zero_zero)
-  simpa only [Δ,Syn.shift,subst_pairT,QuadraticTowerScalarArrays.subst_zeroArray,
-    QuadraticTowerScalarArrays.zero_body_at,QuadraticTowerCoefficients.subst_width] using v
+  refine sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerScalarArrays.zeroBody
+    (width h) (pairT (zeroArray h) (zeroArray h)) zero (.allI (.impI ?_))
+  simp [Syn.shift, QuadraticTowerScalarArrays.zero_body_at]
+  exact (QuadraticTowerCoefficientArithmetic.add_body_at _ _ (var 0)).eqTrans
+    ((RationalAlgebra.add_congr (QuadraticTowerScalarArrays.zero_lookup _ (var 0) Prf.hyp0)
+      (QuadraticTowerScalarArrays.zero_lookup _ (var 0) Prf.hyp0)).eqTrans scalar_add_zero_zero)
 
 theorem append_zero_at (h i : PTm n) (hi : Γ ⊢[PRAAx] lt i (width (succ h))) : Γ ⊢[PRAAx]
     entry (append (zeroArray h) (zeroArray h)) i ≐ zeroScalar := by
@@ -157,9 +148,8 @@ theorem height_rows_formula (h B D T b : PTm n) : formula (heightRowsSyntax h B 
 theorem local_formula (h B D T : PTm n) : formula (localSyntax h B D T) = localLaw h B D T := by
   simp [localSyntax,localLaw,formula,height_rows_formula,Syn.shift]
 
-theorem values_refl (h A : PTm n) : Γ ⊢[PRAAx] QuadraticTowerCoefficientArithmetic.equalValues h A A := by
-  refine .allI (.impI ?_)
-  exact .eqRefl _
+theorem values_refl (h A : PTm n) : Γ ⊢[PRAAx] QuadraticTowerCoefficientArithmetic.equalValues h A A :=
+  .allI (.impI (.eqRefl _))
 
 theorem local_at (h B D T b u : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hb : Γ ⊢[PRAAx] le b B) (hu : Γ ⊢[PRAAx] lt u (horizon h b)) (h1 : Γ ⊢[PRAAx] le one b)
