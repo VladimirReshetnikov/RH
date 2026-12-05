@@ -13,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportEulerStage
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open CountedGridResolutionTerm (precisionExponentT resolutionT)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
@@ -263,5 +264,82 @@ theorem original_report_pays_euler (v n₀ q y H : PTm n)
         (le_add_left _ _))
   have ytop := le_trans (le_add_right (y+h) one) (le_trans floor (le_add_right J (num 8)))
   exact report_split_pays_euler v q J (reportLT n₀) y h H hq (report_length_paid n₀ hn₀) hv ytop hH
+
+/-- The real finite-difference denominator depends on the report majorant
+rather than on the physical contour mesh. -/
+def principalDifferenceDenominator (q J : PTm n) : PTm n :=
+  unit (num 10*majorantBits q J)
+
+/-- The original source resolution pays the finite-difference roundoff,
+while the separate real step pays the derivative error. Each radius uses
+half the requested dyadic allowance. -/
+theorem principal_difference_step_paid (v q J L : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hv : Γ ⊢[PRAAx] le v (majorantBits q J)) :
+    let T := principalDifferenceDenominator q J
+    let Q := unit (succ v)
+    let D := num 16*resolutionT q L (J+num 8)
+    Γ ⊢[PRAAx] le ((num 8*(derivativeCap q J*outerNumerator J))*Q) T ⋏
+      le ((num 288*anchor J*T)*Q) D := by
+  intro T Q D
+  let B := majorantBits q J
+  let A := anchor J
+  let C := derivativeCap q J
+  let V := outerNumerator J
+  let H := precisionExponentT q L (J+num 8)
+  have caps := majorant_caps q J hq
+  have hB : Γ ⊢[PRAAx] le (num 18) B := caps.andE₁
+  have hA : Γ ⊢[PRAAx] le A (unit B) := caps.andE₂.andE₁
+  have cd := (derivative_exponents q J B caps.andE₂.andE₂ hA).andE₁
+  have vb : Γ ⊢[PRAAx] le V (unit (B+num 7)) :=
+    le_trans (radius_numerators J).andE₂.andE₁
+      (le_congr (.eqRefl _) (unit_congr (add_comm (num 7) B))
+        (exponent_product (le_refl (unit (num 7))) hA))
+  have qBound : Γ ⊢[PRAAx] le Q (unit (B+one)) :=
+    pw_le_pw_exp Common.one_le_two
+      (le_congr (.eqRefl _) (succ_eq_add_one B) (Order.succ_le_succ hv))
+  have eight : Γ ⊢[PRAAx] le (num 8) (unit (num 3)) :=
+    le_congr (pw_numeral 2 3) (.eqRefl _) (le_refl _)
+  have early : Γ ⊢[PRAAx] le ((num 8*(C*V))*Q) (unit (num 7*B+num 38)) :=
+    le_congr (.eqRefl _) (unit_congr (by ipra_ring))
+      (exponent_product (exponent_product eight (exponent_product cd vb)) qBound)
+  have enough : Γ ⊢[PRAAx] le (num 7*B+num 38) (num 10*B) := by
+    ipra_le 3*sl hB + sl (zero_le (num 16))
+  have coeff : Γ ⊢[PRAAx] le (num 288) (unit (num 9)) :=
+    le_congr (.eqRefl _) (pw_numeral 2 9).eqSymm (le_of_eq_add (d := num 224) (by ipra_ring))
+  have late : Γ ⊢[PRAAx] le ((num 288*A*T)*Q) (unit (num 12*B+num 10)) :=
+    le_congr (.eqRefl _) (unit_congr (by ipra_ring))
+      (exponent_product (exponent_product (exponent_product coeff hA)
+        (le_refl (unit (num 10*B)))) qBound)
+  have hH : Γ ⊢[PRAAx] le (num 12*B+num 10) H := by
+    change Γ ⊢[PRAAx] le (num 12*B+num 10) (B*(num 13+num 11*binaryLength (num 128*L)))
+    ipra_le sl hB + 11*sl (zero_le (B*binaryLength (num 128*L))) + sl (zero_le (num 8))
+  have room : Γ ⊢[PRAAx] le (unit (succ H)) D :=
+    le_congr (one_mul (unit (succ H))) (.eqRefl _)
+      (mul_le_mul_right (unit (succ H)) (Common.one_le_succ (num 15)))
+  exact .andI (le_trans early (pw_le_pw_exp Common.one_le_two enough))
+    (le_trans late (le_trans (pw_le_pw_exp Common.one_le_two (le_trans hH (le_succ_self H))) room))
+
+/-- The combined derivative and roundoff radius is at most the
+requested dyadic tolerance on the unchanged original report. -/
+theorem principal_difference_radius_paid (v q J L : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hv : Γ ⊢[PRAAx] le v (majorantBits q J)) :
+    let T := principalDifferenceDenominator q J
+    let D := num 16*resolutionT q L (J+num 8)
+    Γ ⊢[PRAAx] le (((num 8*(derivativeCap q J*outerNumerator J))*D+
+      num 288*anchor J*(T*T))*unit v) (T*D) := by
+  intro T D
+  let A := num 8*(derivativeCap q J*outerNumerator J)
+  let C := num 288*anchor J
+  have h := principal_difference_step_paid v q J L hq hv
+  have hd : Γ ⊢[PRAAx] unit (succ v) ≐ two*unit v :=
+    (pw_succ two v).eqTrans (mul_comm (unit v) two)
+  have total : Γ ⊢[PRAAx] le ((A*unit (succ v))*D+(C*T*unit (succ v))*T) (T*D+D*T) :=
+    add_le_add₂ (mul_le_mul_right D h.andE₁) (mul_le_mul_right T h.andE₂)
+  have split : Γ ⊢[PRAAx] (A*unit (succ v))*D+(C*T*unit (succ v))*T ≐
+      two*((A*D+C*(T*T))*unit v) :=
+    (congrAdd (congrMul (congrMul (.eqRefl A) hd) (.eqRefl D))
+      (congrMul (congrMul (.eqRefl (C*T)) hd) (.eqRefl T))).eqTrans (by ipra_ring)
+  exact Common.mul_cancel_le Common.one_le_two
+    (le_congr split (by ipra_ring) total)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportEulerStage
