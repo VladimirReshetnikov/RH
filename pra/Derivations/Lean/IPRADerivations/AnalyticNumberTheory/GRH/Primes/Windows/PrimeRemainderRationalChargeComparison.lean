@@ -81,7 +81,8 @@ theorem linear_power_series (z N x : PTm n) :
 def inverseMass (A S U V : PTm n) : PTm n :=
   qmul (radiusPoint A (succ S)) (radiusPoint V (monus V U))
 
-private theorem inverse_mass_bound (A S U V : PTm n)
+/-- The exact inverse mass is bounded by the cubic scale at all proper nodes. -/
+theorem inverse_mass_bound (A S U V : PTm n)
     (huv : Γ ⊢[PRAAx] lt U V) (gap : Γ ⊢[PRAAx] le V (succ S*monus V U)) :
     Γ ⊢[PRAAx] bounded (inverseMass A S U V) A one := by
   let B := succ S
