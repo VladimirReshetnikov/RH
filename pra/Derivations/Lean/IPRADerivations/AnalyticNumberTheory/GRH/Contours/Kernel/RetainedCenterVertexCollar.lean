@@ -61,7 +61,7 @@ theorem stored_collar (q o J z w E s t k : PTm n)
   have result := lower_after_relative_error Z W A (two*E) one h2 (le_refl one) base spatial
   exact lower_congr (values_succ q J k w o hw.andE₂.andE₁).eqSymm (.eqRefl _) (by ipra_ring) result
 
-private theorem vertex_source (q o J S H i j : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+theorem vertex_source (q o J S H i j : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (ho : Γ ⊢[PRAAx] lt o (GeneratedExponentTables.count q)) (hS : Γ ⊢[PRAAx] le one S)
     (hl : Γ ⊢[PRAAx] le S (num 32*i)) (hr : Γ ⊢[PRAAx] le i (num 4*S))
     (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
