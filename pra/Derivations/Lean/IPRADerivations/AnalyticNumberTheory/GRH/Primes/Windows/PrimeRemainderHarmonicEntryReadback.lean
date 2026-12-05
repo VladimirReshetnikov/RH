@@ -35,17 +35,17 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def mesh (l : PTm n) : PTm n := GammaEulerConstantName.mesh (clock l)
 
-private theorem step_fraction (s M L : PTm n)
-    (hL : Γ ⊢[PRAAx] le (horizon (succ s) s M) L) :
+/-- The finite harmonic interval at ordered positive endpoints is
+the cleared nonnegative harmonic increment on a shared factorial. -/
+theorem nonnegative_interval_fraction (a b M L : PTm n)
+    (hab : Γ ⊢[PRAAx] le b a) (hL : Γ ⊢[PRAAx] le (horizon a b M) L) :
     let F := fact L
-    let d := monus (S (M*succ s) F) (S (M*s) F)
-    Γ ⊢[PRAAx] interval (succ s) s M ≐ fraction d F := by
+    let d := monus (S (M*a) F) (S (M*b) F)
+    Γ ⊢[PRAAx] interval a b M ≐ fraction d F := by
   intro F d
-  let b := S (M*s) F
-  let a := S (M*succ s) F
-  have inc := S_mono F (mul_le_mul_left M (le_succ_self (Γ := Γ) s))
+  have inc := S_mono F (mul_le_mul_left M hab)
   have eq := natEq (eq_add_of_le inc)
-  have num : Γ ⊢[PRAAx] ZT.eq (numerator (succ s) s M L) (ZT.ofNat d) := by
+  have num : Γ ⊢[PRAAx] ZT.eq (numerator a b M L) (ZT.ofNat d) := by
     apply ZT.derive
     rw [ZT.toZ_ofNat]
     simp only [numerator, ZT.toZ]
@@ -60,6 +60,13 @@ private theorem step_fraction (s M L : PTm n)
   apply ZT.derive
   simp only [ZT.toZ_mul, ZT.toZ_ofNat]
   rw [ZT.toZ_eq num, ZT.toZ_ofNat]
+
+private theorem step_fraction (s M L : PTm n)
+    (hL : Γ ⊢[PRAAx] le (horizon (succ s) s M) L) :
+    let F := fact L
+    let d := monus (S (M*succ s) F) (S (M*s) F)
+    Γ ⊢[PRAAx] interval (succ s) s M ≐ fraction d F :=
+  nonnegative_interval_fraction (succ s) s M L (le_succ_self s) hL
 
 theorem row_at_harmonic_slope (l a s L i : PTm n)
     (hL : Γ ⊢[PRAAx] le (horizon (succ s) s (mesh l)) L) :

@@ -11,6 +11,7 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderWindowRowCutoff
 
 open_ipra
+open LeanProofs.IPRA.Analysis
 open PrimeRemainderDecaySchedule (last_cutoff_le_power)
 open PrimeRemainderGeometricHinge (lastCutoff packed_denominator_at packed_scale_at packedGrid primeHinge)
 open SignedGammaCubicWindowPayment (ceilingQuotient ceiling_quotient_le_iff)
@@ -111,5 +112,65 @@ theorem row_cutoff_gap (grid : Grid) (i j x : PTm n)
     Γ ⊢[PRAAx] le (pw (large grid x) i) (j*pw (small grid x) i) :=
   le_congr (.eqRefl _) (mul_comm _ _) (le_of_lt
     (Division.lt_mul_of_quo_lt (Common.pos_of_one_le (pw_one_le (pw_one_le hS _) i)) hj))
+
+/-- A row at physical coordinate at least r has a literal integer
+cutoff of at least 2^r. -/
+theorem row_cutoff_dyadic_lower (grid : Grid) (i r x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (hReach : Γ ⊢[PRAAx] le (scalarAt grid.denominator x*r) (pw (scalarAt grid.scale x) (num 3)*i)) :
+    Γ ⊢[PRAAx] le (GaussianCoefficientNameBounds.unit r) (rowCutoff grid i x) := by
+  let g := packedGrid grid
+  let s : PTm 1 := fstT (var 0)
+  let y := pairT i x
+  have hx : Γ ⊢[PRAAx] sndT y ≐ x := snd_pair i x
+  have hi : Γ ⊢[PRAAx] scalarAt s y ≐ i := by
+    simpa only [s,y,scalarAt,subst_fstT,Syn.subst_var] using (fst_pair (Γ := Γ) i x)
+  have hscale : Γ ⊢[PRAAx] scalarAt g.scale y ≐ scalarAt grid.scale x := by
+    rw [packed_scale_at]
+    exact Prf.eqCongr grid.scale (fun _ => hx)
+  have hden : Γ ⊢[PRAAx] scalarAt g.denominator y ≐ scalarAt grid.denominator x := by
+    rw [packed_denominator_at]
+    exact Prf.eqCongr grid.denominator (fun _ => hx)
+  have cap := PrimeRemainderDecaySchedule.last_cutoff_ge_dyadic g s r y (le_congr (.eqRefl _) hden.eqSymm hS)
+    (le_congr (congrMul hden.eqSymm (.eqRefl r))
+      (congrMul (congrAp2 powF (.eqRefl _) hscale.eqSymm) hi.eqSymm) hReach)
+  rw [terminal_cutoff_at] at cap
+  have hu : Γ ⊢[PRAAx] large g y ≐ large grid x :=
+    congrAp2 powF (congrAp2 powF (.eqRefl _) hscale) (congrSucc hden)
+  have hv : Γ ⊢[PRAAx] small g y ≐ small grid x :=
+    congrAp2 powF (congrAp2 powF (.eqRefl _) hscale) hden
+  exact le_congr (.eqRefl _)
+    (congrAp2 quoF (congrAp2 powF hi hu) (congrAp2 powF hi hv)) cap
+
+/-- The difference between the rational and integer smoothed kernels
+is exactly the fractional cutoff remainder times the prime index. -/
+theorem cutoff_kernel_floor (B H j : PTm n)
+    (hH : Γ ⊢[PRAAx] le one H) (hj : Γ ⊢[PRAAx] le j (quo B H)) :
+    let n := quo B H
+    let r := rem B H
+    let k := monus n j
+    let g := monus B (j*H)
+    Γ ⊢[PRAAx] (n*g ≐ B*k+j*r) ⋏ le (B*k) (n*g) ⋏ le (n*g) (B*(k+one)) := by
+  intro n r k g
+  have div := div_mod_at (x := B) (Common.pos_of_one_le hH)
+  have split : Γ ⊢[PRAAx] n ≐ j+k := eq_add_of_le hj
+  have numerator : Γ ⊢[PRAAx] B ≐ j*H+(H*k+r) :=
+    div.andE₁.eqTrans
+      ((congrAdd (congrMul (.eqRefl H) split) (.eqRefl r)).eqTrans (by ipra_ring))
+  have gap : Γ ⊢[PRAAx] g ≐ H*k+r := Common.monus_of_eq numerator
+  have exactRead : Γ ⊢[PRAAx] n*g ≐ B*k+j*r := by
+    refine (congrMul (.eqRefl n) gap).eqTrans ?_
+    have expand : Γ ⊢[PRAAx] n*(H*k+r) ≐ (H*n)*k+n*r := by ipra_ring
+    have collect : Γ ⊢[PRAAx] (H*n)*k+(j+k)*r ≐ (H*n+r)*k+j*r := by ipra_ring
+    exact expand.eqTrans ((congrAdd (.eqRefl _) (congrMul split (.eqRefl _))).eqTrans
+      (collect.eqTrans (congrAdd (congrMul div.andE₁.eqSymm (.eqRefl k)) (.eqRefl _))))
+  have carry : Γ ⊢[PRAAx] le (j*r) B :=
+    le_trans (Common.mul_le_mul hj (le_of_lt div.andE₂))
+      (le_congr (mul_comm H n) (.eqRefl _) (Division.mul_quo_le (Common.pos_of_one_le hH)))
+  have lower : Γ ⊢[PRAAx] le (B*k) (n*g) :=
+    le_congr (.eqRefl _) exactRead.eqSymm (le_add_right _ _)
+  have upper : Γ ⊢[PRAAx] le (n*g) (B*(k+one)) :=
+    le_congr exactRead.eqSymm (by ipra_ring) (add_le_add_left (B*k) carry)
+  exact .andI exactRead (.andI lower upper)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderWindowRowCutoff
