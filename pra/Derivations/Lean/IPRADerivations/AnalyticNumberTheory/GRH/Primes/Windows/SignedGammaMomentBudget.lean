@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaWindowSelection
+import IPRADerivations.Core.SumSplit
 
 /-! The fixed surplus of sixteen in the gamma order absorbs the growth
 of the place ratio and the two tails. -/
@@ -184,5 +185,59 @@ theorem grid_moment_gap (grid : Grid) (N x b Bf Bg m : PTm n)
   have paid := paidColumn_sum (Γ := Γ) grid N x
   simp only [tailScale, Grid.scalarAt, PTm.subst_mul, PTm.subst_add, subst_ap2, PTm.subst_num] at paid
   exact lt_congr paid.eqSymm (targetColumn_sum grid N x).eqSymm gap
+
+/-- Sum the common weight floor over the `S` consecutive rows from `S`
+through `2*S-1`. This supplies the central mass used in `grid_moment_gap`
+with `m = S*S^(2*k)*W`. -/
+theorem central_mass_of_weight_floor (grid : Grid) (N x W : PTm n)
+    (hN : Γ ⊢[PRAAx] le (Grid.scalarAt grid.denominator x+Grid.scalarAt grid.denominator x) N)
+    (floor : let S := Grid.scalarAt grid.denominator x
+      Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift S) ⟶
+        le (Syn.shift W) (inst2 grid.weight (Syn.shift S+var 0) (Syn.shift x)))) :
+    let S := Grid.scalarAt grid.denominator x
+    let k := Grid.scalarAt grid.order x
+    let a := Grid.scalarAt grid.scale x
+    Γ ⊢[PRAAx] le (S*pw S (k+k)*W*pw a k) (centralMass grid N x) := by
+  intro S k a
+  let A := pw a k
+  let L := A*pw S (k+k)*W
+  let b := centralBody grid
+  have weightLower : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift S) ⟶
+      le (Syn.shift W) (inst2 grid.weight (Syn.shift S+var 0) (Syn.shift x))) := floor
+  have middle : Γ ⊢[PRAAx] le (S*L) (ap2 (sumF (offB b)) S (pairT S x)) := by
+    refine uniform_bound_le_sum _ (.allI (.impI ?_))
+    let s := Syn.shift S
+    let u : PTm (n+1) := s+var 0
+    let y := Syn.shift x
+    let w := inst2 grid.weight u y
+    let Δ := lt (var 0) s :: Γ.map Fm.shift
+    have atRow : Δ ⊢[PRAAx] le (Syn.shift W) w := .impE weightLower.allOpen.wk Prf.hyp0
+    have lo : Δ ⊢[PRAAx] le s u := le_add_right _ _
+    have hi : Δ ⊢[PRAAx] le u (two*s) :=
+      le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left s (le_of_lt Prf.hyp0))
+    have atCenter := SignedGammaWindowSelection.centralBit_one lo hi
+    have powers : Δ ⊢[PRAAx] le (pw s (Syn.shift k+Syn.shift k))
+        (pw u (Syn.shift k)*pw s (Syn.shift k)) :=
+      le_congr (pw_add s _ _).eqSymm (.eqRefl _) (mul_le_mul_right _ (pw_le_pw _ lo))
+    have product := mul_le_mul_left (pw (Syn.shift a) (Syn.shift k))
+      (Common.mul_le_mul powers atRow)
+    have hL : Syn.shift L = pw (Syn.shift a) (Syn.shift k)*pw s (Syn.shift k+Syn.shift k)*Syn.shift W := by
+      simp only [L, A, s, Syn.shift, PTm.subst_mul, subst_ap2, PTm.subst_add]
+    rw [show Syn.shift (pairT S x) = pairT s y by simp [s, y, Syn.shift], hL]
+    have readback : Δ ⊢[PRAAx] inst2 b u y ≐
+        centralBit u s*(pw (Syn.shift a) (Syn.shift k)*kernelWeight u s (Syn.shift k) w) := by
+      simp only [b, centralBody, weightedBody, kernelWeight, centralBit, inst2, Grid.scalarAt,
+        Syn.shift, s, y, w, S, k, a, PTm.subst_mul, subst_ap2, subst_eqb, PTm.subst_monus,
+        Syn.subst_subst, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+      exact .eqRefl _
+    have eq := (inst2_offB_pair (Γ := Δ) b (var 0) s y).eqTrans
+      (readback.eqTrans ((congrMul atCenter (.eqRefl _)).eqTrans (one_mul _)))
+    exact le_congr (by ipra_ring) eq.eqSymm product
+  let H := monus N (S+S)
+  have split := (congrAp2 (sumF b) (eq_add_of_le hN) (.eqRefl x)).eqTrans (sum_split₃ b S S H x)
+  have included : Γ ⊢[PRAAx] le (ap2 (sumF (offB b)) S (pairT S x)) (centralMass grid N x) :=
+    le_congr (.eqRefl _) split.eqSymm (le_trans (le_add_left _ _) (le_add_right _ _))
+  exact le_congr (by unfold L A; ipra_ring) (.eqRefl _) (le_trans middle included)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaMomentBudget
