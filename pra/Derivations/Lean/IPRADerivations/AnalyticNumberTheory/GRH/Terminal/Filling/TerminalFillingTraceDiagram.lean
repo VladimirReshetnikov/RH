@@ -58,47 +58,27 @@ private theorem marked_factor_labels_bound (D P d C i b e k : PTm n)
     let F := entry (diagramPolynomials D P d C) i
     Γ ⊢[PRAAx] labelRange (factorLabels F b d e k) (factorHeight F d k) (diagramLabelCount D) := by
   intro F
+  have hj := Common.monus_succ_lt d k hk
+  have hi' := hi.shift; have hj' := hj.shift
+  have heights := (marked_column_height D P d C i _ hi hj).shift
   unfold labelRange
   refine .allI (.impI ?_)
-  let D' := Syn.shift D
-  let P' := Syn.shift P
-  let d' := Syn.shift d
-  let C' := Syn.shift C
-  let i' := Syn.shift i
-  let b' := Syn.shift b
-  let e' := Syn.shift e
-  let k' := Syn.shift k
-  let F' := entry (diagramPolynomials D' P' d' C') i'
-  let j := monus d' (succ k')
-  let E := fstT (entry F' j)
-  let m := sndT (entry F' j)
-  let W := wordCode m (traceWord F' b' d' e' k')
-  let c : PTm (n+1) := var 0
-  let Δ := lt c m :: Γ.map Fm.shift
-  have hks : Δ ⊢[PRAAx] lt k' d' := (Order.shift_lt (Γ := Γ) hk).wk
-  have his : Δ ⊢[PRAAx] lt i' C' := (Order.shift_lt (Γ := Γ) hi).wk
-  have hj : Δ ⊢[PRAAx] lt j d' := Common.monus_succ_lt d' k' hks
-  have hc : Δ ⊢[PRAAx] lt c m := Prf.hyp0
-  have hr := digit_bound m W c hc
-  have heights : Δ ⊢[PRAAx] m ≐ height (entry D' j) := marked_column_height D' P' d' C' i' j his hj
-  have bound := marked_label_lt_count D' P' d' C' i' j (digit m W c) c his hj
-    (lt_congr (.eqRefl _) heights hr) (lt_congr (.eqRefl _) heights hc)
-  have code := selected_label_at E m W m c hc
-  simp only [F, Syn.shift, subst_diagramPolynomials, subst_entry, subst_factorLabels,
-    subst_factorHeight, subst_diagramLabelCount]
-  change Δ ⊢[PRAAx] lt (entry (selectedLabelWord E m W m) c) (diagramLabelCount D')
-  exact lt_congr code.eqSymm (.eqRefl (diagramLabelCount D')) bound
+  simp [Fm.shift, Syn.shift, F] at hi' hj' heights ⊢
+  dsimp only [factorLabels]
+  exact lt_congr (selected_label_at _ _ _ _ (var 0) Prf.hyp0).eqSymm (.eqRefl _)
+    (marked_label_lt_count _ _ _ _ _ _ _ _ hi'.wk hj'.wk
+      (lt_congr (.eqRefl _) heights.wk (digit_bound _ _ _ Prf.hyp0))
+      (lt_congr (.eqRefl _) heights.wk Prf.hyp0))
 
 /-- All selected labels in every trace of the actual marked filling
 lie below the diagram's original label cap. -/
 theorem marking_trace_labels_bound (D P d C i b e : PTm n) (hi : Γ ⊢[PRAAx] lt i C) :
     Γ ⊢[PRAAx] traceLabelsBound (entry (diagramPolynomials D P d C) i) b d e (diagramLabelCount D) := by
+  have hi' := hi.shift
   unfold traceLabelsBound
   refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  simpa only [Δ, Syn.shift, subst_diagramPolynomials, subst_entry, subst_diagramLabelCount] using
-    marked_factor_labels_bound (Γ := Δ) (Syn.shift D) (Syn.shift P) (Syn.shift d) (Syn.shift C) (Syn.shift i)
-      (Syn.shift b) (Syn.shift e) (var 0) (Order.shift_lt hi).wk Prf.hyp0
+  simp [Fm.shift, Syn.shift] at hi' ⊢
+  exact marked_factor_labels_bound _ _ _ _ _ _ _ (var 0) hi'.wk Prf.hyp0
 
 /-- For an actual compiled marking, the diagram code supplies the
 radix bound and the label range used in the row-projection identity. -/

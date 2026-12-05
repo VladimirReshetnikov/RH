@@ -93,37 +93,15 @@ theorem word_row_projection_at_selected_column (E R m W s k u B : PTm n)
     Γ ⊢[PRAAx] wordRowProjection E m W u B ≐ pw B k := by
   have pick := sum_delta (Γ := Γ) powerBody (x := B) hk
   rw [power_body_at] at pick
+  have layout' := layout.shift; have distinct' := distinctRows.shift; have perm' := perm.shift
+  have match' := matchRow.shift; have hk' := hk.shift; have target' := target.shift
   refine (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))).eqTrans pick
-  let E' := Syn.shift E
-  let R' := Syn.shift R
-  let m' := Syn.shift m
-  let W' := Syn.shift W
-  let s' := Syn.shift s
-  let k' := Syn.shift k
-  let u' := Syn.shift u
-  let B' := Syn.shift B
-  let i : PTm (n+1) := var 0
-  let Δ := lt i m' :: Γ.map Fm.shift
-  have layout' : Δ ⊢[PRAAx] pairedPrefix E' R' m' := by
-    simpa only [Δ, E', R', m', Fm.shift, Syn.shift, subst_pairedPrefix] using layout.shift.wk
-  have distinct' : Δ ⊢[PRAAx] distinct R' m' := by
-    simpa only [Δ, R', m', Fm.shift, Syn.shift, subst_distinct] using distinctRows.shift.wk
-  have perm' : Δ ⊢[PRAAx] permutationBit m' W' ≐ one := by
-    simpa only [Δ, m', W', Fm.shift, Syn.shift, Fm.subst_eq, permutationBit, subst_ap2,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using perm.shift.wk
-  have match' : Δ ⊢[PRAAx] digit m' W' k' ≐ s' := by
-    simpa only [Δ, m', W', k', s', Fm.shift, Syn.shift, Fm.subst_eq, subst_digit] using matchRow.shift.wk
-  have hk' : Δ ⊢[PRAAx] lt k' m' := by
-    simpa only [Δ, k', m', Syn.shift] using (Order.shift_lt hk).wk
-  have target' : Δ ⊢[PRAAx] entry R' s' ≐ u' := by
-    simpa only [Δ, R', s', u', Fm.shift, Syn.shift, Fm.subst_eq, subst_entry] using target.shift.wk
-  have actual := word_row_body_at E' R' m' W' u' B' i layout' Prf.hyp0
-  have mark := matches_at_chosen_column R' m' W' s' k' u' i perm' match' hk' Prf.hyp0 distinct' target'
-  have expected : Δ ⊢[PRAAx] inst2 (dB powerBody) i (pairT k' B') ≐ eqb k' i * pw B' i := by
-    rw [inst2_dB, power_body_at]
-    exact congrMul (Common.congrEqb (fst_pair k' B') (.eqRefl i)) (congrPw (snd_pair k' B') (.eqRefl i))
-  simpa only [Δ, E', m', W', k', u', B', i, Syn.shift, subst_pairT, subst_selectedLabelWord] using
-    actual.eqTrans ((congrMul mark (.eqRefl _)).eqTrans expected.eqSymm)
+  simp [Fm.shift, Syn.shift] at layout' distinct' perm' match' hk' target' ⊢
+  refine (word_row_body_at _ _ _ _ _ _ (var 0) layout'.wk Prf.hyp0).eqTrans
+    ((congrMul (matches_at_chosen_column _ _ _ _ _ _ _ perm'.wk match'.wk hk'.wk Prf.hyp0 distinct'.wk target'.wk)
+      (.eqRefl _)).eqTrans ?_)
+  rw [inst2_dB, power_body_at]
+  exact (congrMul (Common.congrEqb (fst_pair _ _) (.eqRefl _)) (congrPw (snd_pair _ _) (.eqRefl _))).eqSymm
 
 /-- The source row label does not occur in this prefix. -/
 def rowAbsent (R m u : PTm n) : Fm PTm n :=
@@ -143,23 +121,12 @@ projection. -/
 theorem word_row_projection_of_absent_row (E R m W u B : PTm n)
     (layout : Γ ⊢[PRAAx] pairedPrefix E R m) (absent : Γ ⊢[PRAAx] rowAbsent R m u) :
     Γ ⊢[PRAAx] wordRowProjection E m W u B ≐ zero := by
+  have layout' := layout.shift; have absent' := absent.shift
   refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-  let E' := Syn.shift E
-  let R' := Syn.shift R
-  let m' := Syn.shift m
-  let W' := Syn.shift W
-  let u' := Syn.shift u
-  let B' := Syn.shift B
-  let i : PTm (n+1) := var 0
-  let Δ := lt i m' :: Γ.map Fm.shift
-  have layout' : Δ ⊢[PRAAx] pairedPrefix E' R' m' := by
-    simpa only [Δ, E', R', m', Fm.shift, Syn.shift, subst_pairedPrefix] using layout.shift.wk
-  have absent' : Δ ⊢[PRAAx] rowAbsent R' m' u' := by
-    simpa only [Δ, R', m', u', Fm.shift, Syn.shift, subst_rowAbsent] using absent.shift.wk
-  have actual := word_row_body_at E' R' m' W' u' B' i layout' Prf.hyp0
-  have mark := eqb_of_ne (row_absent_at R' m' u' (digit m' W' i) absent' (digit_bound _ _ _ Prf.hyp0))
-  simpa only [Δ, E', m', W', u', B', i, Syn.shift, subst_pairT, subst_selectedLabelWord] using
-    actual.eqTrans ((congrMul mark (.eqRefl _)).eqTrans (zero_mul _))
+  simp [Fm.shift, Syn.shift] at layout' absent' ⊢
+  exact (word_row_body_at _ _ _ _ _ _ (var 0) layout'.wk Prf.hyp0).eqTrans
+    ((congrMul (eqb_of_ne (row_absent_at _ _ _ _ absent'.wk (digit_bound _ _ _ Prf.hyp0))) (.eqRefl _)).eqTrans
+      (zero_mul _))
 
 /-- The row projection read directly from a numerical fill degree. -/
 def degreeRowProjection (b e N u B : PTm n) : PTm n :=

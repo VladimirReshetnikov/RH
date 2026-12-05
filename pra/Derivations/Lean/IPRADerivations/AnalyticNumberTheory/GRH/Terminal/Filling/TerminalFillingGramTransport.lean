@@ -54,29 +54,19 @@ private theorem map_left_congr_at (A B T M N K i j : PTm n)
   refine (right_map_cell A T M N K i j hi hj).eqTrans
     ((?_ : Γ ⊢[PRAAx] scalarDot A T N i j ≐ scalarDot B T N i j).eqTrans
       (right_map_cell B T M N K i j hi hj).eqSymm)
+  have h' := h.shift; have hi' := hi.shift
   refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] sameColumnPrefix (Syn.shift A) (Syn.shift B) (Syn.shift M) (Syn.shift N) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_sameColumnPrefix] using h.shift.wk
-  have e := same_column_prefix_at hs (Order.shift_lt hi).wk Prf.hyp0
-  simpa only [Δ, Syn.shift, subst_scalarData] using
-    (scalar_body_at (Γ := Δ) (Syn.shift A) (Syn.shift T) (Syn.shift i) (Syn.shift j) (var 0)).eqTrans
-      ((qmul_congr e (.eqRefl _)).eqTrans (scalar_body_at (Syn.shift B) (Syn.shift T) (Syn.shift i) (Syn.shift j) (var 0)).eqSymm)
+  simp [Fm.shift, Syn.shift] at h' hi' ⊢
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (same_column_prefix_at h'.wk hi'.wk Prf.hyp0) (.eqRefl _)).eqTrans
+      (scalar_body_at _ _ _ _ (var 0)).eqSymm)
 
 private theorem adjoint_cells (X N k : PTm n) :
     Γ ⊢[PRAAx] sameColumnPrefix (TerminalRowGramChange.adjoint X N k) (adjoint X N k) k N := by
   refine .allI (.impI (.allI (.impI ?_)))
-  let X' := Syn.shift (Syn.shift X)
-  let N' := Syn.shift (Syn.shift N)
-  let k' := Syn.shift (Syn.shift k)
-  let Δ := lt (var 0) N' :: List.map Fm.shift (lt (var 0) (Syn.shift k) :: Γ.map Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) k' :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift k) Prf.hyp0).wk
-  have hr : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-  have read := (TerminalRowGramChange.adjoint_at X' N' k' (var 1) (var 0) hi hr).eqTrans
-    (adjoint_at X' N' k' (var 1) (var 0) hi hr).eqSymm
-  simpa only [Δ, X', N', k', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one,
-    TerminalRowGramChange.subst_adjoint, subst_adjoint] using read
+  simp [Fm.shift, Syn.shift]
+  exact (TerminalRowGramChange.adjoint_at _ _ _ _ _ Prf.hyp1 Prf.hyp0).eqTrans
+    (adjoint_at _ _ _ _ _ Prf.hyp1 Prf.hyp0).eqSymm
 
 /-- Pull back the Gram of the filling map along the original marked coordinate table. -/
 def coordinateGram (w : PTm 2) (F X b N k x : PTm n) : PTm n :=
@@ -101,65 +91,33 @@ theorem value_gram_det (w : PTm 2) (F X b N k x : PTm n) :
     Γ ⊢[PRAAx] scalarDet (weightedGram w (valueRows F X b N k) b k x) k ≐
       scalarDet (coordinateGram w F X b N k x) k := by
   refine scalar_det_congr _ _ k (.allI (.impI (.allI (.impI ?_))))
-  let k' := Syn.shift (Syn.shift k)
-  let Δ := lt (var 0) k' :: List.map Fm.shift (lt (var 0) (Syn.shift k) :: Γ.map Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) k' :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift k) Prf.hyp0).wk
-  have hj : Δ ⊢[PRAAx] lt (var 0) k' := Prf.hyp0
-  have e := value_gram_at (Γ := Δ) w (Syn.shift (Syn.shift F)) (Syn.shift (Syn.shift X))
-    (Syn.shift (Syn.shift b)) (Syn.shift (Syn.shift N)) k' (Syn.shift (Syn.shift x))
-    (var 1) (var 0) hi hj
-  simpa only [Δ, k', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one, subst_valueRows, subst_weightedGram,
-    subst_coordinateGram] using value_equal_of_code e
+  simp [Fm.shift, Syn.shift]
+  exact value_equal_of_code (value_gram_at w _ _ _ _ _ _ _ _ Prf.hyp1 Prf.hyp0)
 
 private theorem composed_row_eq (A B C M N K L i : PTm n) (hi : Γ ⊢[PRAAx] lt i M) :
     Γ ⊢[PRAAx] rowCombination C K L (entry (rightMap A B M N K) i) ≐
       rowCombination (rightMap B C N K L) N L (entry A i) := by
+  have hi' := hi.shift
   unfold rowCombination
   refine generated_sequence_eq _ _ L _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let C' := Syn.shift C
-  let M' := Syn.shift M
-  let N' := Syn.shift N
-  let K' := Syn.shift K
-  let L' := Syn.shift L
-  let i' := Syn.shift i
-  let H := rightMap A' B' M' N' K'
-  let J := rightMap B' C' N' K' L'
-  have ht : Δ ⊢[PRAAx] lt i' M' := (Order.shift_lt hi).wk
-  have e := right_map_assoc_at (Γ := Δ) A' B' C' M' N' K' L' i' (var 0) ht Prf.hyp0
-  have lhs := entry_congr (right_map_row_at H C' M' K' L' i' ht) (.eqRefl (var 0))
-  have rhs := entry_congr (right_map_row_at A' J M' N' L' i' ht) (.eqRefl (var 0))
-  change Δ ⊢[PRAAx] entry (Syn.shift (rowCombination C K L (entry (rightMap A B M N K) i))) (var 0) ≐
+  change _ ⊢[PRAAx] entry (Syn.shift (rowCombination C K L (entry (rightMap A B M N K) i))) (var 0) ≐
     entry (Syn.shift (rowCombination (rightMap B C N K L) N L (entry A i))) (var 0)
-  simpa only [Δ, A', B', C', M', N', K', L', i', H, J, Syn.shift, subst_entry, subst_rightMap, subst_rowCombination] using
-    lhs.eqSymm.eqTrans (e.eqTrans rhs)
+  simp [Fm.shift, Syn.shift] at hi' ⊢
+  exact (entry_congr (right_map_row_at _ _ _ _ _ _ hi'.wk) (.eqRefl (var 0))).eqSymm.eqTrans
+    ((right_map_assoc_at _ _ _ _ _ _ _ _ _ hi'.wk Prf.hyp0).eqTrans
+      (entry_congr (right_map_row_at _ _ _ _ _ _ hi'.wk) (.eqRefl (var 0))))
 
 /-- The two literal compositions have the same generated table code. -/
 theorem right_map_compose (A B C M N K L : PTm n) :
     Γ ⊢[PRAAx] rightMap (rightMap A B M N K) C M K L ≐ rightMap A (rightMap B C N K L) M N L := by
   unfold rightMap
   refine generated_sequence_eq _ _ M _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let C' := Syn.shift C
-  let M' := Syn.shift M
-  let N' := Syn.shift N
-  let K' := Syn.shift K
-  let L' := Syn.shift L
-  let H := rightMap A' B' M' N' K'
-  let J := rightMap B' C' N' K' L'
-  have hi : Δ ⊢[PRAAx] lt (var 0) M' := Prf.hyp0
-  have e := composed_row_eq (Γ := Δ) A' B' C' M' N' K' L' (var 0) hi
-  have lhs := right_map_row_at H C' M' K' L' (var 0) hi
-  have rhs := right_map_row_at A' J M' N' L' (var 0) hi
-  change Δ ⊢[PRAAx] entry (Syn.shift (rightMap (rightMap A B M N K) C M K L)) (var 0) ≐
+  change _ ⊢[PRAAx] entry (Syn.shift (rightMap (rightMap A B M N K) C M K L)) (var 0) ≐
     entry (Syn.shift (rightMap A (rightMap B C N K L) M N L)) (var 0)
-  simpa only [Δ, A', B', C', M', N', K', L', H, J, Syn.shift, subst_rightMap] using
-    lhs.eqTrans (e.eqTrans rhs.eqSymm)
+  simp [Syn.shift]
+  exact (right_map_row_at _ _ _ _ _ _ Prf.hyp0).eqTrans
+    ((composed_row_eq _ _ _ _ _ _ _ _ Prf.hyp0).eqTrans
+      (right_map_row_at _ _ _ _ _ _ Prf.hyp0).eqSymm)
 
 /-- Restricting the actual value rows gives the Gram determinant of the corresponding marked coordinates. -/
 theorem restricted_value_gram_det (w : PTm 2) (F X T b N V k x : PTm n) :

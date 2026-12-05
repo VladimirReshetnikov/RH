@@ -65,34 +65,12 @@ theorem raw_fibre_coverage_at (D U F d i j a : PTm n) (cover : Γ ⊢[PRAAx] raw
 the raw words have fibre representatives. -/
 theorem raw_fibre_marking_valid (D U F d : PTm n) (cover : Γ ⊢[PRAAx] rawFibreCoverage D U F d) :
     Γ ⊢[PRAAx] markedRowsValid D (rawFibreMarking D U F d) d (length F) := by
+  have cover' := cover.shift.shift.shift
   unfold markedRowsValid diagramRowValid selectionIn
   refine .allI (.impI (.allI (.impI (.allI (.impI ?_)))))
-  let D' := Syn.shift (Syn.shift (Syn.shift D))
-  let U' := Syn.shift (Syn.shift (Syn.shift U))
-  let F' := Syn.shift (Syn.shift (Syn.shift F))
-  let d' := Syn.shift (Syn.shift (Syn.shift d))
-  let i : PTm (n+3) := var 2
-  let j : PTm (n+3) := var 1
-  let a : PTm (n+3) := var 0
-  let Δ := lt a (height (entry D' j)) :: lt j d' :: lt i (length F') ::
-    ((Γ.map Fm.shift).map Fm.shift).map Fm.shift
-  have Γeq : Δ =
-      lt a (Syn.shift (height (entry (Syn.shift (Syn.shift D)) (var 0)))) ::
-        (lt (var 0) (Syn.shift (Syn.shift d)) ::
-          (lt (var 0) (Syn.shift (length F)) :: Γ.map Fm.shift).map Fm.shift).map Fm.shift := by
-    simp only [Δ, D', F', d', i, j, a, List.map_cons, Fm.shift, Syn.shift, subst_length, subst_lt, subst_height,
-      subst_entry, Syn.subst_var]
-    rfl
-  have lowered : Δ ⊢[PRAAx] rawFibreCoverage D' U' F' d' := by
-    have h : Δ ⊢[PRAAx] (rawFibreCoverage D U F d).shift.shift.shift := by
-      rw [Γeq]
-      exact cover.shift.wk.shift.wk.shift.wk
-    simpa only [D', U', F', d', Fm.shift, Syn.shift, subst_rawFibreCoverage] using h
-  have rep := raw_fibre_coverage_at (Γ := Δ) D' U' F' d' i j a lowered Prf.hyp0.wk.wk Prf.hyp0.wk Prf.hyp0
-  have mark := raw_fibre_marking_slot (Γ := Δ) D' U' F' d' i j a Prf.hyp0.wk.wk Prf.hyp0.wk Prf.hyp0 rep
-  rw [← Γeq]
-  simp only [Syn.shift, subst_dimension, subst_entry, Syn.subst_var, subst_rawFibreMarking]
-  exact mark.andE₁
+  simp [Fm.shift, Syn.shift] at cover' ⊢
+  exact (raw_fibre_marking_slot _ _ _ _ _ _ _ Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0
+    (raw_fibre_coverage_at _ _ _ _ _ _ _ cover'.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0)).andE₁
 
 /-- The marking's global row word and the raw global row word are
 entrywise equal over exactly the source column's live height. -/
@@ -101,28 +79,11 @@ theorem raw_fibre_marked_entries_equal (D U F d i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (length F)) (hj : Γ ⊢[PRAAx] lt j d) :
     Γ ⊢[PRAAx] entriesEqual (entry (markedSourceRows D (rawFibreMarking D U F d) U d i) j)
       (entry (entry F i) j) (height (entry D j)) := by
+  have cover' := cover.shift; have hi' := hi.shift; have hj' := hj.shift
   unfold entriesEqual
   refine .allI (.impI ?_)
-  let D' := Syn.shift D
-  let U' := Syn.shift U
-  let F' := Syn.shift F
-  let d' := Syn.shift d
-  let i' := Syn.shift i
-  let j' := Syn.shift j
-  let a : PTm (n+1) := var 0
-  let Δ := lt a (Syn.shift (height (entry D j))) :: Γ.map Fm.shift
-  have lowered : Δ ⊢[PRAAx] rawFibreCoverage D' U' F' d' := by
-    have h : Δ ⊢[PRAAx] (rawFibreCoverage D U F d).shift := cover.shift.wk
-    simpa only [D', U', F', d', Fm.shift, Syn.shift, subst_rawFibreCoverage] using h
-  have hi' : Δ ⊢[PRAAx] lt i' (length F') := by
-    have h : Δ ⊢[PRAAx] (lt i (length F)).shift := hi.shift.wk
-    simpa only [F', i', Fm.shift, Syn.shift, subst_lt, subst_length] using h
-  have hj' : Δ ⊢[PRAAx] lt j' d' := (Order.shift_lt hj).wk
-  have ha' : Δ ⊢[PRAAx] lt a (height (entry D' j')) := by
-    have h : Δ ⊢[PRAAx] lt a (Syn.shift (height (entry D j))) := Prf.hyp0
-    simpa only [D', j', Syn.shift, subst_height, subst_entry] using h
-  have rep := raw_fibre_coverage_at D' U' F' d' i' j' a lowered hi' hj' ha'
-  simpa only [Δ, D', U', F', d', i', j', a, Syn.shift, subst_entry, subst_rawFibreMarking, subst_markedSourceRows] using
-    raw_fibre_marked_global_row D' U' F' d' i' j' a hi' hj' ha' rep
+  simp [Fm.shift, Syn.shift] at cover' hi' hj' ⊢
+  exact raw_fibre_marked_global_row _ _ _ _ _ _ (var 0) hi'.wk hj'.wk Prf.hyp0
+    (raw_fibre_coverage_at _ _ _ _ _ _ (var 0) cover'.wk hi'.wk hj'.wk Prf.hyp0)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceRawFibreCoverage

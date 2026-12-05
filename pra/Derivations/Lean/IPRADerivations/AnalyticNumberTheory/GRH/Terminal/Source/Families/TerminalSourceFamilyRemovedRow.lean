@@ -46,23 +46,18 @@ theorem removed_row_of_equal_entries (R Q p w j u : PTm n)
   let H := heightAt p j
   let K := shorterHeight p w j
   refine .andI (.impI ?_) (.impI ?_)
-  · have abs : (removed p w j ≐ zero) :: Γ ⊢[PRAAx] rowAbsent Q H u := .impE raw.andE₁.wk Prf.hyp0
+  · have eqs := same.shift
+    have abs : ((removed p w j ≐ zero) :: Γ).map Fm.shift ⊢[PRAAx] _ :=
+      (Prf.impE raw.andE₁.wk Prf.hyp0).shift
     unfold rowAbsent
     refine .allI (.impI ?_)
-    let a : PTm (n+1) := var 0
-    let Δ := lt a (Syn.shift H) :: ((removed p w j ≐ zero) :: Γ).map Fm.shift
-    have eqs : Δ ⊢[PRAAx] entriesEqual (Syn.shift R) (Syn.shift Q) (Syn.shift H) := by
-      have shifted : Δ ⊢[PRAAx] (entriesEqual R Q H).shift := same.wk.shift.wk
-      simpa only [Fm.shift, Syn.shift, subst_entriesEqual] using shifted
-    have abs' : Δ ⊢[PRAAx] rowAbsent (Syn.shift Q) (Syn.shift H) (Syn.shift u) := by
-      have shifted : Δ ⊢[PRAAx] (rowAbsent Q H u).shift := abs.shift.wk
-      simpa only [Fm.shift, Syn.shift, subst_rowAbsent] using shifted
-    have gate : Δ ⊢[PRAAx] lt a (Syn.shift H) ⟶ neg (entry (Syn.shift Q) a ≐ Syn.shift u) := by
-      unfold rowAbsent at abs'
-      ipra_simpa_inst [Fm.subst_imp, Fm.subst_eq, subst_neg, subst_lt, subst_entry] using abs'.allE a
-    have absent := Prf.impE gate Prf.hyp0
-    have eq := entries_at (Syn.shift R) (Syn.shift Q) (Syn.shift H) a eqs Prf.hyp0
-    exact .impI (.impE absent.wk (eq.wk.eqSymm.eqTrans Prf.hyp0))
+    simp [Fm.shift, Syn.shift] at eqs abs ⊢
+    unfold rowAbsent at abs
+    have gate := abs.allE (var 0)
+    simp only [Fm.subst_imp, Fm.subst_eq, subst_neg, subst_lt, subst_entry, Syn.subst_var,
+      Syn.inst_zero, Syn.subst_inst_shift] at gate
+    exact .impI (.impE (Prf.impE gate.wk.wk Prf.hyp1)
+      ((entries_at _ _ _ (var 0) eqs.wk.wk.wk Prf.hyp1).eqSymm.eqTrans Prf.hyp0))
   · have atLast : (removed p w j ≐ one) :: Γ ⊢[PRAAx] lt K H := by
       have height : (removed p w j ≐ one) :: Γ ⊢[PRAAx] H ≐ succ K :=
         (shorter_height_balance p w j).wk.eqSymm.eqTrans ((congrAdd (.eqRefl K) Prf.hyp0).eqTrans
@@ -85,8 +80,8 @@ theorem family_at_succ_removed_row (S r c t j : PTm n)
       ((removed p w j ≐ one) ⟶ entry R (shorterHeight p w j) ≐ r)) := by
   intro p T X b w R
   let i := memberChild p X (childTable T p) t
-  let W := entry (childAt T p b) i
   let d := childAddress p w
+  let W := entry (familyAt S r d) i
   let k := shorterHeight p w j
   let H := heightAt p j
   let U := entry (borderFilling p w X W) j
@@ -100,58 +95,20 @@ theorem family_at_succ_removed_row (S r c t j : PTm n)
   have cb : Γ ⊢[PRAAx] lt d (tableSize S) := child_address_bounded S r c w
   have balance : Γ ⊢[PRAAx] k + removed p w j ≐ H := shorter_height_balance p w j
   refine .andI (.impI ?_) (.impI ?_)
-  · have height : (removed p w j ≐ zero) :: Γ ⊢[PRAAx] H ≐ k :=
-      balance.wk.eqSymm.eqTrans ((congrAdd (.eqRefl k) Prf.hyp0).eqTrans (add_zero k))
+  · have height' : ((removed p w j ≐ zero) :: Γ).map Fm.shift ⊢[PRAAx] _ :=
+      (balance.wk.eqSymm.eqTrans ((congrAdd (.eqRefl k) Prf.hyp0).eqTrans (add_zero k))).shift
+    have hj' := hj.shift; have jp' := jp.shift; have h' := h.shift
+    have cb' := cb.shift; have cw' := cw.shift; have restored' := restored.shift; have col' := col.shift
     unfold rowAbsent
     refine .allI (.impI ?_)
-    let a : PTm (n+1) := var 0
-    let S' := Syn.shift S
-    let r' := Syn.shift r
-    let p' := Syn.shift p
-    let w' := Syn.shift w
-    let X' := Syn.shift X
-    let W' := Syn.shift W
-    let j' := Syn.shift j
-    let d' := Syn.shift d
-    let i' := Syn.shift i
-    let k' := shorterHeight p' w' j'
-    let Δ := lt a (Syn.shift H) :: ((removed p w j ≐ zero) :: Γ).map Fm.shift
-    have hj' : Δ ⊢[PRAAx] lt j' (columns S') := by
-      have value : Δ ⊢[PRAAx] (lt j (columns S)).shift := hj.wk.shift.wk
-      simpa only [S', j', Fm.shift, Syn.shift, subst_lt, subst_columns] using value
-    have jp' : Δ ⊢[PRAAx] lt j' (columnCount p') := by
-      have value : Δ ⊢[PRAAx] (lt j (columnCount p)).shift := jp.wk.shift.wk
-      simpa only [p', j', Fm.shift, Syn.shift, subst_lt, TerminalBorderingColumns.subst_columnCount] using value
-    have short : Δ ⊢[PRAAx] lt a k' := by
-      have read : Δ ⊢[PRAAx] Syn.shift H ≐ Syn.shift k := (Order.shift_eq height).wk
-      simpa only [k', p', w', j', k, Syn.shift, subst_shorterHeight] using
-        (lt_congr (.eqRefl a) read Prf.hyp0)
-    have h' : Δ ⊢[PRAAx] tableRowHeight S' d' j' ≐ k' := by
-      have value : Δ ⊢[PRAAx] Syn.shift (tableRowHeight S d j) ≐ Syn.shift k := (Order.shift_eq h.wk).wk
-      simpa only [S', d', j', k', k, p', w', Syn.shift, subst_tableRowHeight, subst_shorterHeight] using value
-    have cb' : Δ ⊢[PRAAx] lt d' (tableSize S') := by
-      have value : Δ ⊢[PRAAx] (lt d (tableSize S)).shift := cb.wk.shift.wk
-      simpa only [S', d', Fm.shift, Syn.shift, subst_lt, TerminalSourceFamilyTable.subst_tableSize] using value
-    have cw' : Δ ⊢[PRAAx] lt i' (length (familyAt S' r' d')) := by
-      have value : Δ ⊢[PRAAx] (lt i (length (familyAt S r d))).shift := cw.wk.shift.wk
-      simpa only [S', r', d', i', Fm.shift, Syn.shift, subst_lt, subst_length, subst_familyAt] using value
-    have bound := table_rows_below_at S' r' d' i' j' a (table_rows_below S' r')
-      cb' cw' hj' (lt_congr (.eqRefl _) h'.eqSymm short)
-    have W_read : Syn.shift (entry (familyAt S r d) i) = entry (familyAt S' r' d') i' := by
-      simp only [S', r', d', i', Syn.shift, subst_entry, subst_familyAt]
-    have oldBound : Δ ⊢[PRAAx] lt (entry (entry W' j') a) r' := by
-      rw [show W' = Syn.shift (entry (familyAt S r d) i) from rfl, W_read]
-      exact bound
-    have restored' : Δ ⊢[PRAAx] entry X' j' ≐ r' := by
-      have value : Δ ⊢[PRAAx] Syn.shift (entry X j) ≐ Syn.shift r := (Order.shift_eq restored.wk).wk
-      simpa only [X', j', r', Syn.shift, subst_entry] using value
-    have col' : Δ ⊢[PRAAx] Syn.shift R ≐ entry (borderFilling p' w' X' W') j' := by
-      have value : Δ ⊢[PRAAx] Syn.shift R ≐ Syn.shift U := (Order.shift_eq col.wk).wk
-      simpa only [U, p', w', X', W', j', Syn.shift, subst_entry, subst_borderFilling] using value
-    have same := (entry_congr col' (.eqRefl a)).eqTrans
-      (border_filling_prefix_below p' w' X' W' j' a r' jp' short restored' oldBound)
-    have live : Δ ⊢[PRAAx] lt (entry (Syn.shift R) a) r' := lt_congr same.eqSymm (.eqRefl _) oldBound
-    exact .impI (lt_irrefl _ _ (lt_congr (.eqRefl _) Prf.hyp0.eqSymm live.wk))
+    simp [Fm.shift, Syn.shift, subst_familyAt, H, k, U, W, p, d] at height' hj' jp' h' cb' cw' restored' col' ⊢
+    have short := lt_congr (.eqRefl (var 0)) height'.wk Prf.hyp0
+    have oldBound := table_rows_below_at _ _ _ _ _ (var 0) (table_rows_below _ _)
+      cb'.wk.wk cw'.wk.wk hj'.wk.wk (lt_congr (.eqRefl _) h'.wk.wk.eqSymm short)
+    exact .impI (lt_irrefl _ _ (lt_congr (.eqRefl _) Prf.hyp0.eqSymm
+      (lt_congr ((entry_congr col'.wk.wk (.eqRefl (var 0))).eqTrans
+        (border_filling_prefix_below _ _ _ _ _ (var 0) _ jp'.wk.wk short restored'.wk.wk oldBound)).eqSymm
+        (.eqRefl _) oldBound).wk))
   · have height : (removed p w j ≐ one) :: Γ ⊢[PRAAx] H ≐ succ k :=
       balance.wk.eqSymm.eqTrans ((congrAdd (.eqRefl k) Prf.hyp0).eqTrans
         ((add_succ k zero).eqTrans (congrSucc (add_zero k))))

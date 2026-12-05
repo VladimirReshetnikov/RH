@@ -185,16 +185,13 @@ theorem trace_count_invariant (F b d e N k : PTm n) (range : Γ ⊢[PRAAx] trace
     Γ ⊢[PRAAx] (substitutedExponent (traceCounts F b d e N k) b N ≐ traceAddressSum F b d e k) ⋏
       (totalDegree (traceCounts F b d e N k) N ≐ traceHeightSum F d k) := by
   have shifted : Γ.map Fm.shift ⊢[PRAAx] traceLabelsBound (Syn.shift F) (Syn.shift b) (Syn.shift d)
-      (Syn.shift e) (Syn.shift N) := by
-    simpa only [Fm.shift, Syn.shift, subst_traceLabelsBound] using range.shift
+      (Syn.shift e) (Syn.shift N) := by simpa [Fm.shift, Syn.shift] using range.shift
   have all : Γ ⊢[PRAAx] .all (countLaw (Syn.shift F) (Syn.shift b) (Syn.shift d) (Syn.shift e)
       (Syn.shift N) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, trivial, trivial⟩) [subst_countLaw]
     · exact count_law_zero _ _ _ _ _
     · exact .impI (count_law_step _ _ _ _ _ _ shifted.wk.wk Prf.hyp0 Prf.hyp1)
-  have gate : Γ ⊢[PRAAx] countLaw F b d e N k := by
-    simpa only [subst_countLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE k
-  exact .impE gate hk
+  exact .impE (by have h := all.allE k; simp [Syn.inst_zero, Syn.subst_inst_shift] at h; exact h) hk
 
 /-- Read an original variable multiplicity from a nonzero
 coefficient of the actual filling product. The radix bound is stated
@@ -297,16 +294,13 @@ theorem trace_weighted_counts (g : PTm 2) (F b d e N x k : PTm n)
     (range : Γ ⊢[PRAAx] traceLabelsBound F b d e N) (hk : Γ ⊢[PRAAx] le k d) :
     Γ ⊢[PRAAx] weightedCounts g (traceCounts F b d e N k) x N ≐ traceLabelWeightSum g F b d e x k := by
   have shifted : Γ.map Fm.shift ⊢[PRAAx] traceLabelsBound (Syn.shift F) (Syn.shift b) (Syn.shift d)
-      (Syn.shift e) (Syn.shift N) := by
-    simpa only [Fm.shift, Syn.shift, subst_traceLabelsBound] using range.shift
+      (Syn.shift e) (Syn.shift N) := by simpa [Fm.shift, Syn.shift] using range.shift
   have all : Γ ⊢[PRAAx] .all (traceWeightLaw g (Syn.shift F) (Syn.shift b) (Syn.shift d)
       (Syn.shift e) (Syn.shift N) (Syn.shift x) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_traceWeightLaw]
     · exact trace_weight_zero _ _ _ _ _ _ _
     · exact .impI (trace_weight_step _ _ _ _ _ _ _ _ shifted.wk.wk Prf.hyp0 Prf.hyp1)
-  have gate : Γ ⊢[PRAAx] traceWeightLaw g F b d e N x k := by
-    simpa only [subst_traceWeightLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE k
-  exact .impE gate hk
+  exact .impE (by have h := all.allE k; simp [Syn.inst_zero, Syn.subst_inst_shift] at h; exact h) hk
 
 private def digitBody : PTm 2 := dg (fstT (var 1)) (var 0) (sndT (var 1))
 
@@ -331,26 +325,12 @@ theorem weighted_degree_of_supported_filling (g : PTm 2) (F d e N T x : PTm n)
     (radix : Γ ⊢[PRAAx] le (traceHeightSum F d d) T) :
     Γ ⊢[PRAAx] weightedCounts g (degreeCounts (succ T) e N) x N ≐
       traceLabelWeightSum g F (succ T) d e x d := by
+  have h' := h.shift; have range' := range.shift; have radix' := radix.shift
   refine (weighted_counts_congr g _ _ x N (.allI (.impI ?_))).eqTrans
     (trace_weighted_counts g F (succ T) d e N x d range (le_refl _))
-  let F' := Syn.shift F
-  let d' := Syn.shift d
-  let e' := Syn.shift e
-  let N' := Syn.shift N
-  let T' := Syn.shift T
-  let i : PTm (n+1) := var 0
-  let Δ := lt i N' :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] coefficientSupported F' (succ T') d' e' := by
-    simpa only [Δ, F', T', d', e', Syn.shift, Fm.shift, subst_coefficientSupported,
-      ConciseIPRA.PTm.subst_succ] using h.shift.wk
-  have hr : Δ ⊢[PRAAx] traceLabelsBound F' (succ T') d' e' N' := by
-    simpa only [Δ, F', T', d', e', N', Syn.shift, Fm.shift, subst_traceLabelsBound,
-      ConciseIPRA.PTm.subst_succ] using range.shift.wk
-  have hb : Δ ⊢[PRAAx] le (traceHeightSum F' d' d') T' := by
-    simpa only [Δ, F', d', T', Syn.shift, subst_traceHeightSum] using (Order.shift_le radix).wk
-  simpa only [Δ, F', d', e', N', T', i, Syn.shift, subst_degreeCounts, subst_traceCounts,
-    ConciseIPRA.PTm.subst_succ] using (degree_counts_at (Γ := Δ) (succ T') e' N' i Prf.hyp0).eqTrans
-      (trace_digit_of_supported_degree F' d' e' N' T' i hs hr hb Prf.hyp0)
+  simp [Fm.shift, Syn.shift] at h' range' radix' ⊢
+  exact (degree_counts_at _ _ _ _ Prf.hyp0).eqTrans
+    (trace_digit_of_supported_degree _ _ _ _ _ _ h'.wk range'.wk radix'.wk Prf.hyp0)
 
 /-- The original-order factor height body. -/
 def forwardHeightBody : PTm 2 := sndT (entry (var 1) (var 0))
@@ -368,16 +348,11 @@ theorem full_trace_height_sum (F d : PTm n) : Γ ⊢[PRAAx]
     traceHeightSum F d d ≐ ap2 (sumF forwardHeightBody) d F := by
   refine (sum_congr_bounded heightBody _ _ _ _ (.allI (.impI ?_))).eqTrans
     (sum_reflect forwardHeightBody d F).eqSymm
-  let F' := Syn.shift F
-  let d' := Syn.shift d
-  let i : PTm (n+1) := var 0
-  let Δ := lt i d' :: Γ.map Fm.shift
-  have reflected : Δ ⊢[PRAAx] inst2 (rflBody forwardHeightBody) i (pairT d' F') ≐ factorHeight F' d' i := by
-    rw [inst2_rflBody]
-    simp only [forwardHeightBody, inst2, subst_sndT, subst_entry, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one, factorHeight, factor]
-    exact congrSnd (entry_congr (snd_pair d' F') (congrMonus (fst_pair d' F') (.eqRefl _)))
-  simpa only [Δ, F', d', i, Syn.shift, subst_pairT] using
-    (height_body_at (Γ := Δ) F' d' i).eqTrans reflected.eqSymm
+  simp [Syn.shift]
+  refine (height_body_at _ _ (var 0)).eqTrans ?_
+  rw [inst2_rflBody]
+  simp only [forwardHeightBody, inst2, subst_sndT, subst_entry, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one, factorHeight, factor]
+  exact (congrSnd (entry_congr (snd_pair _ _) (congrMonus (fst_pair _ _) (.eqRefl _)))).eqSymm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingTraceLabelCounts

@@ -53,18 +53,8 @@ theorem raw_source_grid_shape (D U S r c : PTm n) :
     Γ ⊢[PRAAx] shape (rawSourceGrid D U S r c) (length (familyAt S (succ r) c))
       (succ (rawCoefficientHorizon D U S r c)) := by
   refine .andI (table_length _ _ _ _) (.allI (.impI ?_))
-  let D' := Syn.shift D
-  let U' := Syn.shift U
-  let S' := Syn.shift S
-  let r' := Syn.shift r
-  let c' := Syn.shift c
-  let m' := length (familyAt S' (succ r') c')
-  let V' := succ (rawCoefficientHorizon D' U' S' r' c')
-  let Δ := lt (var 0) m' :: Γ.map Fm.shift
-  have atRow : Δ ⊢[PRAAx] length (entry (rawSourceGrid D' U' S' r' c') (var 0)) ≐ V' :=
-    table_row_length _ _ _ _ _ (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) m')
-  simpa only [Δ, D', U', S', r', c', m', V', Syn.shift, subst_rawSourceGrid, subst_rawCoefficientHorizon,
-    subst_length, subst_familyAt, PTm.subst_succ] using atRow
+  simp [Syn.shift, subst_familyAt]
+  exact table_row_length _ _ _ _ _ Prf.hyp0
 
 /-- The literal raw grid is real at every live index. -/
 theorem raw_source_grid_real (D U S r c : PTm n) :
@@ -72,23 +62,8 @@ theorem raw_source_grid_real (D U S r c : PTm n) :
       (succ (rawCoefficientHorizon D U S r c)) := by
   unfold realMatrix
   refine .allI (.impI (.allI (.impI ?_)))
-  let sh (x : PTm n) := Syn.shift (Syn.shift x)
-  let i : PTm (n+1+1) := var (Fin.succ 0)
-  let j : PTm (n+1+1) := var 0
-  let M := length (familyAt S (succ r) c)
-  let K := succ (rawCoefficientHorizon D U S r c)
-  let Δ := lt j (sh K) :: (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift).map Fm.shift
-  have im : Δ ⊢[PRAAx] lt i (sh M) :=
-    (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (Syn.shift M))).wk
-  have hi : Δ ⊢[PRAAx] lt i (length (familyAt (sh S) (succ (sh r)) (sh c))) := by
-    simpa only [M, sh, Syn.shift, subst_length, subst_familyAt, PTm.subst_succ] using im
-  have hj : Δ ⊢[PRAAx] lt j (succ (rawCoefficientHorizon (sh D) (sh U) (sh S) (sh r) (sh c))) := by
-    simpa only [Δ, K, sh, Syn.shift, PTm.subst_succ, subst_rawCoefficientHorizon] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt j (sh K))
-  have h := raw_grid_cell_real (Γ := Δ) (sh D) (sh U) (sh S) (sh r) (sh c) i j hi hj
-  simpa only [Δ, i, j, M, K, sh, Syn.shift, Syn.subst_var, subst_rawSourceGrid,
-    GaussianPolynomialDeterminantTerms.subst_cell, GaussianRationalConjugation.subst_point] using h
+  simp [Fm.shift, Syn.shift, subst_familyAt]
+  exact raw_grid_cell_real _ _ _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0
 
 private theorem restricted_null_zero_at (B m V l j : PTm n)
     (shapeB : Γ ⊢[PRAAx] shape B m V) (realB : Γ ⊢[PRAAx] realMatrix B m V)
@@ -113,26 +88,11 @@ private theorem restricted_null_zero (B m V l : PTm n)
     let A := rightMap B (transpose (pivotRows B m V) k V) m V k
     (Γ ⊢[PRAAx] nullRows A m k l) → (Γ ⊢[PRAAx] zeroVector l k) := by
   intro k A nul
+  have shape' := shapeB.shift; have real' := realB.shift; have nul' := nul.shift
   unfold zeroVector
   refine .allI (.impI ?_)
-  let B' := Syn.shift B
-  let m' := Syn.shift m
-  let V' := Syn.shift V
-  let l' := Syn.shift l
-  let k' := rank B' m' V'
-  let A' := rightMap B' (transpose (pivotRows B' m' V') k' V') m' V' k'
-  let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
-  have shape' : Δ ⊢[PRAAx] shape B' m' V' := by
-    simpa only [Δ, B', m', V', Fm.shift, Syn.shift, subst_shape] using shapeB.shift.wk
-  have real' : Δ ⊢[PRAAx] realMatrix B' m' V' := by
-    simpa only [Δ, B', m', V', Fm.shift, Syn.shift, subst_realMatrix] using realB.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 0) k' := by
-    simpa only [Δ, k, k', B', m', V', Syn.shift, subst_rank] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift k))
-  have nul' : Δ ⊢[PRAAx] nullRows A' m' k' l' := by
-    simpa only [Δ, A', A, B', m', V', l', k', k, Fm.shift, Syn.shift, subst_nullRows, subst_rightMap,
-      subst_transpose, subst_pivotRows, subst_rank] using nul.shift.wk
-  exact restricted_null_zero_at B' m' V' l' (var 0) shape' real' hi nul'
+  simp [Fm.shift, Syn.shift, k, A] at shape' real' nul' ⊢
+  exact restricted_null_zero_at _ _ _ _ (var 0) shape'.wk real'.wk Prf.hyp0 nul'.wk
 
 /-- A real table restricted along the transpose of its computed pivot rows has full column rank. -/
 theorem real_pivot_restriction_rank (B m V : PTm n) (hB : Γ ⊢[PRAAx] shape B m V)
@@ -141,31 +101,13 @@ theorem real_pivot_restriction_rank (B m V : PTm n) (hB : Γ ⊢[PRAAx] shape B 
     let A := rightMap B (transpose (pivotRows B m V) k V) m V k
     Γ ⊢[PRAAx] rank A m k ≐ k := by
   intro k A
+  have hB' := hB.shift; have real' := real.shift
   refine .orE (lt_or_eq_of_le (rank_bound A m k)) ?_ Prf.hyp0
-  let Δ := lt (rank A m k) k :: Γ
-  have existsNull := deficit_has_nonzero_null A m k (right_map_shape (Γ := Δ) _ _ _ _ _) Prf.hyp0
-  refine .botE _ (.exE existsNull ?_)
-  let Ξ := ((length (var 0) ≐ Syn.shift k) ⋏ (nonzeroVector (var 0) (Syn.shift k) ⋏
-    nullRows (Syn.shift A) (Syn.shift m) (Syn.shift k) (var 0))) :: Δ.map Fm.shift
-  let B' := Syn.shift B
-  let m' := Syn.shift m
-  let V' := Syn.shift V
-  let l : PTm (n+1) := var 0
-  let k' := rank B' m' V'
-  let A' := rightMap B' (transpose (pivotRows B' m' V') k' V') m' V' k'
-  have hB' : Ξ ⊢[PRAAx] shape B' m' V' := by
-    simpa only [Ξ, B', m', V', Fm.shift, Syn.shift, subst_shape] using hB.wk.shift.wk
-  have real' : Ξ ⊢[PRAAx] realMatrix B' m' V' := by
-    simpa only [Ξ, B', m', V', Fm.shift, Syn.shift, subst_realMatrix] using real.wk.shift.wk
-  have nul' : Ξ ⊢[PRAAx] nullRows A' m' k' l := by
-    have v : Ξ ⊢[PRAAx] nullRows (Syn.shift A) (Syn.shift m) (Syn.shift k) (var 0) :=
-      Prf.hyp0.andE₂.andE₂
-    simpa only [A', A, B', m', V', k', k, l, Syn.shift, subst_rightMap,
-      subst_transpose, subst_pivotRows, subst_rank] using v
-  have nz : Ξ ⊢[PRAAx] nonzeroVector l k' := by
-    have v : Ξ ⊢[PRAAx] nonzeroVector (var 0) (Syn.shift k) := Prf.hyp0.andE₂.andE₁
-    simpa only [k, k', B', m', V', l, Syn.shift, subst_rank] using v
-  exact zero_nonzero_absurd l k' (restricted_null_zero B' m' V' l hB' real' nul') nz
+  refine .botE _ (.exE (deficit_has_nonzero_null A m k (right_map_shape _ _ _ _ _) Prf.hyp0) ?_)
+  simp [Fm.shift, Syn.shift, k, A] at hB' real' ⊢
+  exact zero_nonzero_absurd (var 0) _
+    (restricted_null_zero _ _ _ (var 0) hB'.wk.wk real'.wk.wk Prf.hyp0.andE₂.andE₂)
+    Prf.hyp0.andE₂.andE₁
 
 /-- The exact restricted matrix in the weighted Gram estimate has full column rank. -/
 theorem raw_source_grid_restricted_rank (D U S r c : PTm n) :

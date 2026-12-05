@@ -134,36 +134,13 @@ theorem marked_source_paired_prefix (D P U d C i j : PTm n)
     (pairs : Γ ⊢[PRAAx] originalSourcePairs D U j) :
     Γ ⊢[PRAAx] pairedPrefix (markedLabelMatrix D P d C i j) (entry (markedSourceRows D P U d i) j)
       (height (entry D j)) := by
+  have hi' := hi.shift.shift; have hj' := hj.shift.shift
+  have valid' := valid.shift.shift; have marking' := marking.shift.shift; have pairs' := pairs.shift.shift
   unfold pairedPrefix
   refine .allI (.impI (.allI (.impI ?_)))
-  let D' := Syn.shift (Syn.shift D)
-  let P' := Syn.shift (Syn.shift P)
-  let U' := Syn.shift (Syn.shift U)
-  let d' := Syn.shift (Syn.shift d)
-  let C' := Syn.shift (Syn.shift C)
-  let i' := Syn.shift (Syn.shift i)
-  let j' := Syn.shift (Syn.shift j)
-  let m' := height (entry D' j')
-  let r : PTm (n+1+1) := var 1
-  let c : PTm (n+1+1) := var 0
-  let Δ := lt c m' :: (lt (var 0) (Syn.shift (height (entry D j))) :: Γ.map Fm.shift).map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt r m' := by
-    simpa only [Δ, D', j', m', r, List.map_cons, Fm.shift, Syn.shift, subst_lt, subst_height, subst_entry,
-      Syn.subst_var, Fin.succ_zero_eq_one] using
-      (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift (height (entry D j)))).shift)
-  have hc : Δ ⊢[PRAAx] lt c m' := Prf.hyp0
-  have hi' : Δ ⊢[PRAAx] lt i' C' := (Order.shift_lt (Order.shift_lt hi)).wk.wk
-  have hj' : Δ ⊢[PRAAx] lt j' d' := (Order.shift_lt (Order.shift_lt hj)).wk.wk
-  have valid' : Δ ⊢[PRAAx] fillingValid D' d' := by
-    simpa only [Δ, D', d', List.map_cons, Fm.shift, Syn.shift, subst_fillingValid] using valid.shift.shift.wk.wk
-  have marking' : Δ ⊢[PRAAx] markedRowsValid D' P' d' C' := by
-    simpa only [Δ, D', P', d', C', List.map_cons, Fm.shift, Syn.shift, subst_markedRowsValid] using marking.shift.shift.wk.wk
-  have pairs' : Δ ⊢[PRAAx] originalSourcePairs D' U' j' := by
-    simpa only [Δ, D', U', j', List.map_cons, Fm.shift, Syn.shift, subst_originalSourcePairs] using pairs.shift.shift.wk.wk
-  have actual := marked_source_pair_at D' P' U' d' C' i' j' r c hi' hj' valid' marking' pairs' hr hc
-  simpa only [Δ, List.map_cons, D', P', U', d', C', i', j', r, c, m',
-    Syn.shift, subst_markedLabelMatrix, subst_markedSourceRows, subst_height, subst_entry, Syn.subst_var,
-    Fin.succ_zero_eq_one] using actual
+  simp [Fm.shift, Syn.shift] at hi' hj' valid' marking' pairs' ⊢
+  exact marked_source_pair_at _ _ _ _ _ _ _ _ _
+    hi'.wk.wk hj'.wk.wk valid'.wk.wk marking'.wk.wk pairs'.wk.wk Prf.hyp1 Prf.hyp0
 
 private theorem selected_source_rows_different (U S h m i j : PTm n)
     (range : Γ ⊢[PRAAx] selectionIn S h m)
@@ -187,28 +164,11 @@ theorem selected_source_rows_distinct (U S h m : PTm n)
     (range : Γ ⊢[PRAAx] selectionIn S h m)
     (fibre : Γ ⊢[PRAAx] distinct U m) (selectors : Γ ⊢[PRAAx] distinct S h) :
     Γ ⊢[PRAAx] distinct (selectedSourceRows U S h) h := by
+  have range' := range.shift.shift; have fibre' := fibre.shift.shift; have selectors' := selectors.shift.shift
   unfold distinct distinctFrom
   refine .allI (.impI (.allI (.impI ?_)))
-  let U' := Syn.shift (Syn.shift U)
-  let S' := Syn.shift (Syn.shift S)
-  let h' := Syn.shift (Syn.shift h)
-  let m' := Syn.shift (Syn.shift m)
-  let i : PTm (n+1+1) := var 1
-  let j : PTm (n+1+1) := var 0
-  let Δ := lt j i :: (lt (var 0) (Syn.shift h) :: Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i h' := by
-    simpa only [Δ, h', i, j, List.map_cons, Fm.shift, Syn.shift, subst_lt, Syn.subst_var,
-      Fin.succ_zero_eq_one] using (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift h)).shift)
-  have hj : Δ ⊢[PRAAx] lt j i := Prf.hyp0
-  have range' : Δ ⊢[PRAAx] selectionIn S' h' m' := by
-    simpa only [Δ, S', h', m', List.map_cons, Fm.shift, Syn.shift, subst_selectionIn] using range.shift.shift.wk.wk
-  have fibre' : Δ ⊢[PRAAx] distinct U' m' := by
-    simpa only [Δ, U', m', List.map_cons, Fm.shift, Syn.shift, subst_distinct] using fibre.shift.shift.wk.wk
-  have selectors' : Δ ⊢[PRAAx] distinct S' h' := by
-    simpa only [Δ, S', h', List.map_cons, Fm.shift, Syn.shift, subst_distinct] using selectors.shift.shift.wk.wk
-  simpa only [Δ, U', S', h', i, j, List.map_cons, Syn.shift, subst_selectedSourceRows, subst_entry,
-    subst_lt, Syn.subst_var, Fin.succ_zero_eq_one] using
-      selected_source_rows_different U' S' h' m' i j range' fibre' selectors' hi hj
+  simp [Fm.shift, Syn.shift] at range' fibre' selectors' ⊢
+  exact selected_source_rows_different _ _ _ _ _ _ range'.wk.wk fibre'.wk.wk selectors'.wk.wk Prf.hyp1 Prf.hyp0
 
 /-- The compiled marking inherits distinctness of its global row word
 when the original fibre map and actual local selectors are distinct. -/
@@ -220,19 +180,11 @@ theorem marked_source_rows_distinct (D P U d C i j : PTm n)
     Γ ⊢[PRAAx] distinct (entry (markedSourceRows D P U d i) j) (height (entry D j)) := by
   let S := entry (entry P i) j
   let h := height (entry D j)
-  have range := diagram_row_at D (entry P i) d j (marked_rows_at D P d C i marking hi) hj
-  have fact := selected_source_rows_distinct (entry U j) S h (dimension (entry D j)) range fibre selectors
-  have read := marked_source_rows_at D P U d i j hj
-  let φ : Fm PTm 2 := distinct (var 0) (var 1)
-  let left : Fin 2 → PTm n := ![selectedSourceRows (entry U j) S h, h]
-  let right : Fin 2 → PTm n := ![entry (markedSourceRows D P U d i) j, h]
-  have equal (k : Fin 2) : Γ ⊢[PRAAx] left k ≐ right k := by
-    fin_cases k
-    · exact read.eqSymm
-    · exact .eqRefl h
-  have before : Γ ⊢[PRAAx] φ.subst left := by
-    simpa only [φ, left, subst_distinct, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using fact
-  simpa only [φ, right, subst_distinct, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-    Prf.eqSubst φ left right equal before
+  have fact := selected_source_rows_distinct (entry U j) S h (dimension (entry D j))
+    (diagram_row_at D (entry P i) d j (marked_rows_at D P d C i marking hi) hj) fibre selectors
+  let φ : Fm PTm (n+1) := distinct (var 0) (Syn.shift h)
+  ipra_simpa_inst [φ, subst_distinct] using
+    Prf.eqSubst1 φ (marked_source_rows_at D P U d i j hj).eqSymm
+      (by ipra_simpa_inst [φ, subst_distinct] using fact)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingMarkedPairedRows

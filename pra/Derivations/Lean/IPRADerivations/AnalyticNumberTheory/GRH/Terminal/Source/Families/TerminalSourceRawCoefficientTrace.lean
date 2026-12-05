@@ -65,34 +65,13 @@ private theorem marked_digits_at_supported_degree (D P d C i e : PTm n)
     (support : Γ ⊢[PRAAx] coefficientSupported (entry (diagramPolynomials D P d C) i) (diagramRadix D d) d e) :
     Γ ⊢[PRAAx] markedKroneckerDigits (entry (diagramPolynomials D P d C) i) (diagramRadix D d) d e
       (diagramLabelCount D) := by
+  have hi' := hi.shift; have support' := support.shift
   unfold markedKroneckerDigits
   refine .allI (.impI ?_)
-  let D' := Syn.shift D
-  let P' := Syn.shift P
-  let d' := Syn.shift d
-  let C' := Syn.shift C
-  let i' := Syn.shift i
-  let e' := Syn.shift e
-  let l : PTm (n+1) := var 0
-  let A := entry (diagramPolynomials D P d C) i
-  let A' := entry (diagramPolynomials D' P' d' C') i'
-  let b' := diagramRadix D' d'
-  let N' := diagramLabelCount D'
-  let Δ := lt l (Syn.shift (diagramLabelCount D)) :: Γ.map Fm.shift
-  have support' : Δ ⊢[PRAAx] coefficientSupported A' b' d' e' := by
-    have h : Δ ⊢[PRAAx] (coefficientSupported A (diagramRadix D d) d e).shift := support.shift.wk
-    simpa only [A, A', b', D', P', d', C', i', e', Fm.shift, Syn.shift, subst_coefficientSupported,
-      subst_entry, subst_diagramPolynomials, subst_diagramRadix] using h
-  have hi' : Δ ⊢[PRAAx] lt i' C' := (Order.shift_lt hi).wk
-  have label : Δ ⊢[PRAAx] lt l N' := by
-    have h : Δ ⊢[PRAAx] lt l (Syn.shift (diagramLabelCount D)) := Prf.hyp0
-    simpa only [N', D', Syn.shift, TerminalDiagramRadix.subst_diagramLabelCount] using h
-  have read := trace_digit_of_supported_degree A' d' e' N' (succ (diagramDegree D' d')) l support'
-    (marking_trace_labels_bound D' P' d' C' i' b' e' hi')
-    (marking_trace_radix_bound D' P' d' C' i' hi') label
-  simp only [Syn.shift, subst_entry, subst_diagramPolynomials, subst_diagramRadix,
-    TerminalDiagramRadix.subst_diagramLabelCount]
-  exact read
+  simp [Fm.shift, Syn.shift] at hi' support' ⊢
+  exact trace_digit_of_supported_degree _ _ _ _ _ (var 0) support'.wk
+    (marking_trace_labels_bound _ _ _ _ _ _ _ hi'.wk)
+    (marking_trace_radix_bound _ _ _ _ _ hi'.wk) Prf.hyp0
 
 /-- Exact coefficient comparison, branch support, and digit readback
 at the actual raw-marked coefficient table. -/

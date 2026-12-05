@@ -66,36 +66,16 @@ theorem table_diagram_shape_at (D U p j : PTm n) (shape : Γ ⊢[PRAAx] tableDia
     ipra_simpa_inst [Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_lt, subst_columnCount,
       subst_originalSourcePairs, subst_height, subst_entry, subst_heightAt] using shape.allE j) hj
 
-private theorem reindex_bound (h H : PTm n) (A : Fm PTm (n+1)) (eq : Γ ⊢[PRAAx] h ≐ H)
-    (holds : Γ ⊢[PRAAx] A.subst (Syn.inst h)) : Γ ⊢[PRAAx] A.subst (Syn.inst H) := by
-  refine Prf.eqSubst A (Syn.inst h) (Syn.inst H) ?_ holds
-  intro a
-  refine Fin.cases ?_ (fun j => ?_) a
-  · simpa only [Syn.inst_zero] using eq
-  · simp only [Syn.inst_succ]
-    exact .eqRefl _
-
 private theorem distinct_of_matching_entries (R Q h : PTm n)
     (same : Γ ⊢[PRAAx] entriesEqual R Q h) (raw : Γ ⊢[PRAAx] distinct Q h) :
     Γ ⊢[PRAAx] distinct R h := by
+  have same' := same.shift.shift; have raw' := raw.shift.shift
   unfold distinct distinctFrom
   refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (var 1) :: (lt (var 0) (Syn.shift h) :: Γ.map Fm.shift).map Fm.shift
-  let R' := Syn.shift (Syn.shift R)
-  let Q' := Syn.shift (Syn.shift Q)
-  let h' := Syn.shift (Syn.shift h)
-  have es : Δ ⊢[PRAAx] entriesEqual R' Q' h' := by
-    simpa only [Δ, R', Q', h', Fm.shift, subst_entriesEqual, Syn.shift] using same.shift.wk.shift.wk
-  have raw' : Δ ⊢[PRAAx] distinct Q' h' := by
-    simpa only [Δ, Q', h', Fm.shift, subst_distinct, Syn.shift] using raw.shift.wk.shift.wk
-  have hb : Δ ⊢[PRAAx] lt (var 1) h' := by
-    simpa only [Δ, h', List.map_cons, Fm.shift, subst_lt, Syn.subst_var, Syn.shift, Fin.succ_zero_eq_one] using
-      (Prf.hyp1 : Δ ⊢[PRAAx] Fm.shift (lt (var 0) (Syn.shift h)))
-  have ab : Δ ⊢[PRAAx] lt (var 0) (var 1) := Prf.hyp0
-  have ea := entries_at _ _ _ (var 0) es (lt_of_lt_of_le ab (le_of_lt hb))
-  have eb := entries_at _ _ _ (var 1) es hb
-  have no := distinct_at _ _ (var 1) (var 0) raw' hb ab
-  exact .impI (.impE no.wk (eb.wk.eqSymm.eqTrans (Prf.hyp0.eqTrans ea.wk)))
+  simp [Fm.shift, Syn.shift] at same' raw' ⊢
+  exact .impI (.impE (distinct_at _ _ (var 1) (var 0) raw'.wk.wk Prf.hyp1 Prf.hyp0).wk
+    ((entries_at _ _ _ (var 1) same'.wk.wk Prf.hyp1).wk.eqSymm.eqTrans
+      (Prf.hyp0.eqTrans (entries_at _ _ _ (var 0) same'.wk.wk (lt_of_lt_of_le Prf.hyp0 (le_of_lt Prf.hyp1))).wk)))
 
 /-- The exact interlacing word of the branch returned for a live
 successor-family index. -/
@@ -139,13 +119,13 @@ private theorem raw_branch_factor_layout (D U S r c i j : PTm n)
   have atDiagram : Γ ⊢[PRAAx] A.subst (Syn.inst h) := by
     ipra_simpa_inst [A, Fm.subst_and, subst_pairedPrefix, subst_entriesEqual] using paired.andI eqs
   have same : Γ ⊢[PRAAx] pairedPrefix E R H ⋏ entriesEqual R Q H := by
-    ipra_simpa_inst [A, Fm.subst_and, subst_pairedPrefix, subst_entriesEqual] using reindex_bound h H A align atDiagram
+    ipra_simpa_inst [A, Fm.subst_and, subst_pairedPrefix, subst_entriesEqual] using Prf.eqSubst1 A align atDiagram
   have allDistinct := table_rows_distinct_at S (succ r) c i j hc hi sourceJ
   let B : Fm PTm (n+1) := distinct (Syn.shift Q) (var 0)
   have atRaw : Γ ⊢[PRAAx] B.subst (Syn.inst (tableRowHeight S c j)) := by
     ipra_simpa_inst [B, subst_distinct] using allDistinct
   have raw : Γ ⊢[PRAAx] distinct Q H := by
-    ipra_simpa_inst [B, subst_distinct] using reindex_bound (tableRowHeight S c j) H B hTable.eqSymm atRaw
+    ipra_simpa_inst [B, subst_distinct] using Prf.eqSubst1 B hTable.eqSymm atRaw
   have membership := removed_row_of_equal_entries R Q p (rawBranchWord S r c i) j r same.andE₂
     (family_at_succ_removed_row S r c i j hc hi sourceJ)
   exact ((marked_column_height D P d (length F) i j hi hj).eqTrans align).andI
@@ -167,41 +147,11 @@ theorem raw_branch_layout (D U S r c i : PTm n)
     Γ ⊢[PRAAx] sourceRowLayout (entry (diagramPolynomials D P d (length F)) i) (markedSourceRows D P U d i)
       p (rawBranchWord S r c i) r := by
   intro p d F P
+  have hc' := hc.shift; have hi' := hi.shift; have valid' := valid.shift
+  have shape' := shape.shift; have coverage' := coverage.shift
   unfold sourceRowLayout
   refine .allI (.impI ?_)
-  let D' := Syn.shift D
-  let U' := Syn.shift U
-  let S' := Syn.shift S
-  let r' := Syn.shift r
-  let c' := Syn.shift c
-  let i' := Syn.shift i
-  let p' := profile S' r' c'
-  let d' := columnCount p'
-  let F' := familyAt S' (succ r') c'
-  let Δ := lt (var 0) (columnCount (Syn.shift p)) :: Γ.map Fm.shift
-  have hc' : Δ ⊢[PRAAx] lt c' (tableSize S') := by
-    have h : Δ ⊢[PRAAx] (lt c (tableSize S)).shift := hc.shift.wk
-    simpa only [c', S', Fm.shift, Syn.shift, subst_lt, subst_tableSize] using h
-  have hi' : Δ ⊢[PRAAx] lt i' (length F') := by
-    have h : Δ ⊢[PRAAx] (lt i (length F)).shift := hi.shift.wk
-    simpa only [i', F', S', r', c', F, Fm.shift, Syn.shift, subst_lt, subst_length, subst_familyAt, subst_succ] using h
-  have hj' : Δ ⊢[PRAAx] lt (var 0) d' := by
-    have h : Δ ⊢[PRAAx] lt (var 0) (columnCount (Syn.shift p)) := Prf.hyp0
-    simpa only [p, d', p', S', r', c', Syn.shift, subst_profile] using h
-  have valid' : Δ ⊢[PRAAx] fillingValid D' d' := by
-    have h : Δ ⊢[PRAAx] (fillingValid D d).shift := valid.shift.wk
-    simpa only [D', p, d, d', p', S', r', c', Fm.shift, Syn.shift, subst_fillingValid, subst_columnCount,
-      subst_profile] using h
-  have shape' : Δ ⊢[PRAAx] tableDiagramShape D' U' p' := by
-    have h : Δ ⊢[PRAAx] (tableDiagramShape D U p).shift := shape.shift.wk
-    simpa only [D', U', p, p', S', r', c', Fm.shift, Syn.shift, subst_tableDiagramShape, subst_profile] using h
-  have coverage' : Δ ⊢[PRAAx] rawFibreCoverage D' U' F' d' := by
-    have h : Δ ⊢[PRAAx] (rawFibreCoverage D U F d).shift := coverage.shift.wk
-    simpa only [D', U', p, d, d', p', F', F, S', r', c', Fm.shift, Syn.shift, subst_rawFibreCoverage, subst_profile,
-      subst_columnCount, subst_familyAt, subst_succ] using h
-  have out := raw_branch_factor_layout D' U' S' r' c' i' (var 0) hc' hi' hj' valid' shape' coverage'
-  simpa only [Δ, D', U', S', r', c', i', p, d, F, P, Syn.shift, subst_entry, subst_diagramPolynomials,
-    subst_markedSourceRows, subst_columnCount, subst_length, subst_profile, subst_familyAt, subst_rawFibreMarking,
-    subst_rawBranchWord, subst_succ] using out
+  simp [Fm.shift, Syn.shift, subst_familyAt, p, d, F, P] at hc' hi' valid' shape' coverage' ⊢
+  exact raw_branch_factor_layout _ _ _ _ _ _ (var 0) hc'.wk hi'.wk Prf.hyp0 valid'.wk shape'.wk coverage'.wk
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceRawBranchLayout

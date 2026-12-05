@@ -105,36 +105,20 @@ theorem source_row_layout_from_numerals (F R p w u : PTm 0) (d : ℕ)
     ([] : List (Fm PTm 0)) ⊢[PRAAx] sourceRowLayout F R p w u := by
   unfold sourceRowLayout
   refine .allI (.impI ?_)
-  let F' := Syn.shift F
-  let R' := Syn.shift R
-  let p' := Syn.shift p
-  let w' := Syn.shift w
-  let u' := Syn.shift u
-  let x : PTm 1 := var 0
-  let Δ : List (Fm PTm 1) := [lt x (columnCount p')]
-  have width' : Δ ⊢[PRAAx] columnCount p' ≐ num d := by
-    simpa only [Δ, p', List.map_nil, Fm.shift, Syn.shift, Fm.subst_eq, subst_columnCount, PTm.subst_num] using width.shift.wk
-  have ltWidth : Δ ⊢[PRAAx] lt x (num d) := lt_congr (.eqRefl _) width' Prf.hyp0
-  have read : Δ ⊢[PRAAx] factorLayout F' R' p' w' u' x := by
-    refine LeanProofs.IPRA.Foundations.BoundedDecision.cases_num d (LeanProofs.IPRA.le_of_lt ltWidth) ?_
-    intro j hj
-    refine .impI ?_
-    let Ξ := (x ≐ num j) :: Δ
-    rcases Nat.lt_or_eq_of_le hj with hj | rfl
-    · have original : Ξ ⊢[PRAAx] factorLayout F' R' p' w' u' (num j) := by
-        simpa only [Ξ, Δ, F', R', p', w', u', List.map_nil, Fm.shift, Syn.shift, subst_factorLayout, PTm.subst_num] using
-          (columns ⟨j, hj⟩).shift.wk.wk
-      let φ : Fm PTm 2 := factorLayout (Syn.shift F') (Syn.shift R') (Syn.shift p') (Syn.shift w') (Syn.shift u') (var 0)
-      have old : Ξ ⊢[PRAAx] φ.subst (Syn.inst (num j)) := by
-        simpa only [φ, subst_factorLayout, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using original
-      have eq (k : Fin 2) : Ξ ⊢[PRAAx] (Syn.inst (num j : PTm 1)) k ≐ (Syn.inst x) k := by
-        fin_cases k
-        · exact Prf.hyp0.eqSymm
-        · exact .eqRefl _
-      simpa only [φ, subst_factorLayout, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-        Prf.eqSubst φ (Syn.inst (num j)) (Syn.inst x) eq old
-    · exact .botE _ (lt_irrefl _ _ (lt_congr Prf.hyp0 (.eqRefl _) ltWidth.wk))
-  simpa only [Δ, F', R', p', w', u', x, List.map_nil] using read
+  dsimp only [List.map_nil]
+  have width' : [lt (var 0) (columnCount (Syn.shift p))] ⊢[PRAAx] columnCount (Syn.shift p) ≐ num d := by
+    simpa [Fm.shift, Syn.shift] using width.shift.wk
+  have ltWidth := lt_congr (.eqRefl _) width' Prf.hyp0
+  refine LeanProofs.IPRA.Foundations.BoundedDecision.cases_num d (LeanProofs.IPRA.le_of_lt ltWidth) fun j hj => .impI ?_
+  rcases Nat.lt_or_eq_of_le hj with hj | rfl
+  · have orig : (var 0 ≐ num j) :: [lt (var 0) (columnCount (Syn.shift p))] ⊢[PRAAx]
+        factorLayout (Syn.shift F) (Syn.shift R) (Syn.shift p) (Syn.shift w) (Syn.shift u) (num j) := by
+      simpa [Fm.shift, Syn.shift] using (columns ⟨j, hj⟩).shift.wk.wk
+    let φ : Fm PTm 2 := factorLayout (Syn.shift (Syn.shift F)) (Syn.shift (Syn.shift R))
+      (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift w)) (Syn.shift (Syn.shift u)) (var 0)
+    ipra_simpa_inst [φ, subst_factorLayout] using Prf.eqSubst1 φ Prf.hyp0.eqSymm
+      (by ipra_simpa_inst [φ, subst_factorLayout] using orig)
+  · exact .botE _ (lt_irrefl _ _ (lt_congr Prf.hyp0 (.eqRefl _) ltWidth.wk))
 
 private theorem factor_layout_at (F R p w u j : PTm n) (layout : Γ ⊢[PRAAx] sourceRowLayout F R p w u)
     (hj : Γ ⊢[PRAAx] lt j (columnCount p)) : Γ ⊢[PRAAx] factorLayout F R p w u j := by
@@ -228,36 +212,15 @@ theorem supported_degree_is_projected_row_code (F R p w u e N T : PTm n)
       projectedRowCode p w (traceOrdinals F (succ T) (columnCount p) e) := by
   let d := columnCount p
   let P := traceOrdinals F (succ T) d e
-  let B := exponentRadix p
-  have numeric := supported_filling_row_projection F d e N T u B support range radix
-  have reverse := projected_row_code_congr_reflected (Γ := Γ) reflectedAtomBody p w P (atomData p w P)
-    (.allI (.impI (by
-      simpa only [P, Syn.shift, subst_atomData, subst_columnCount, subst_traceOrdinals,
-        ConciseIPRA.PTm.subst_succ, reverseIndex] using
-        (reflected_atom_body_at (Syn.shift p) (Syn.shift w) (Syn.shift P) (var 0)))))
-  refine numeric.eqTrans ((trace_label_weight_sum_congr rowWeight reflectedAtomBody F (succ T) d e
-    (pairT u B) (atomData p w P) d (.allI (.impI ?_))).eqTrans reverse)
-  let F' := Syn.shift F
-  let R' := Syn.shift R
-  let p' := Syn.shift p
-  let w' := Syn.shift w
-  let T' := Syn.shift T
-  let u' := Syn.shift u
-  let e' := Syn.shift e
-  let d' := columnCount p'
-  let P' := traceOrdinals F' (succ T') d' e'
-  let i : PTm (n+1) := var 0
-  let Δ := lt i d' :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] coefficientSupported F' (succ T') d' e' := by
-    simpa only [Δ, F', T', d', p', e', Fm.shift, Syn.shift, subst_coefficientSupported, subst_columnCount,
-      ConciseIPRA.PTm.subst_succ] using support.shift.wk
-  have hl : Δ ⊢[PRAAx] sourceRowLayout F' R' p' w' u' := by
-    simpa only [Δ, F', R', p', w', u', Fm.shift, Syn.shift, subst_sourceRowLayout] using layout.shift.wk
-  have atom := reflected_atom_body_at (Γ := Δ) p' w' P' i
-  have read := factor_weight_is_projected_atom F' R' p' w' u' (succ T') e' i hs hl Prf.hyp0
-  simpa only [Δ, i, d', P', p', P, w', e', F', u', T', d, B, Syn.shift, subst_columnCount,
-    subst_exponentRadix, subst_pairT, subst_atomData, subst_traceOrdinals, ConciseIPRA.PTm.subst_succ] using
-    read.eqTrans atom.eqSymm
+  have support' := support.shift; have layout' := layout.shift
+  refine (supported_filling_row_projection F d e N T u (exponentRadix p) support range radix).eqTrans
+    ((trace_label_weight_sum_congr rowWeight reflectedAtomBody F (succ T) d e
+      (pairT u (exponentRadix p)) (atomData p w P) d (.allI (.impI ?_))).eqTrans
+      (projected_row_code_congr_reflected (Γ := Γ) reflectedAtomBody p w P (atomData p w P)
+        (.allI (.impI (by simp [Syn.shift, P]; exact reflected_atom_body_at _ _ _ (var 0))))))
+  simp [Fm.shift, Syn.shift, P, d] at support' layout' ⊢
+  exact (factor_weight_is_projected_atom _ _ _ _ _ _ _ _ support'.wk layout'.wk Prf.hyp0).eqTrans
+    (reflected_atom_body_at _ _ _ (var 0)).eqSymm
 
 /-- Every nonzero filling coefficient has row projection at most the
 interlacing upper exponent. -/

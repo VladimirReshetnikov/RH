@@ -52,42 +52,26 @@ theorem grid_point_real (j : PTm n) : Γ ⊢[PRAAx] point (gridPoint j) ≐ grid
 
 private theorem det_real (E b h z : PTm n) (real : Γ ⊢[PRAAx] point z ≐ z) :
     Γ ⊢[PRAAx] point (scalarDet (scalarTable E b h z) h) ≐ scalarDet (scalarTable E b h z) h := by
+  have real' := real.shift.shift
   apply determinant_conjugate
   unfold conjugateCells
   refine .allI (.impI (.allI (.impI ?_)))
-  let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  let i : PTm (n+1+1) := var (Fin.succ 0)
-  let j : PTm (n+1+1) := var 0
-  let Δ := lt j (sh h) :: (lt (var 0) (Syn.shift h) :: Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (sh h) :=
-    (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift h) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (Syn.shift h))).wk
-  have hj : Δ ⊢[PRAAx] lt j (sh h) := Prf.hyp0
-  have fixed : Δ ⊢[PRAAx] point (sh z) ≐ sh z := by
-    simpa only [Δ, sh, Fm.shift, Fm.subst_eq, Syn.shift, subst_point] using real.shift.wk.shift.wk
-  have p : Δ ⊢[PRAAx] point (power (sh z) (exponentAt (sh E) (sh b) i j)) ≐
-      power (sh z) (exponentAt (sh E) (sh b) i j) := by
-    refine (point_power _ _).eqTrans ?_
-    ipra_congr (power (var 0) (var 1) : PTm 2)
-      with [fixed, .eqRefl (exponentAt (sh E) (sh b) i j)]
-  have atCell := scalar_at (sh E) (sh b) (sh h) (sh z) i j hi hj
-  have out := (point_congr atCell).eqTrans (p.eqTrans atCell.eqSymm)
-  simpa only [Δ, sh, i, j, Syn.shift, subst_point, subst_cell, subst_scalarTable, Syn.subst_var] using out.eqSymm
+  simp [Fm.shift, Syn.shift] at real' ⊢
+  refine (Prf.eqTrans (point_congr (scalar_at _ _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0))
+    (Prf.eqTrans ((point_power _ _).eqTrans ?_)
+      (scalar_at _ _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqSymm)).eqSymm
+  ipra_congr (power (var 0) (var 1) : PTm 2) with [real'.wk.wk, .eqRefl _]
 
 /-- Every product of the given literal filling minors at a real node is real. -/
 theorem filling_value_real (F b d z : PTm n) (real : Γ ⊢[PRAAx] point z ≐ z) :
     Γ ⊢[PRAAx] point (fillingValue F b d z) ≐ fillingValue F b d z := by
+  have real' := real.shift
   unfold fillingValue
   refine (point_product scalarBody d (pairT F (pairT b z))).eqTrans
     (product_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have fixed : Δ ⊢[PRAAx] point (Syn.shift z) ≐ Syn.shift z := by
-    simpa only [Δ, Fm.shift, Fm.subst_eq, Syn.shift, subst_point] using real.shift.wk
-  let C := entry (Syn.shift F) (var 0)
-  have core := det_real (fstT C) (Syn.shift b) (sndT C) (Syn.shift z) fixed
-  have atFactor := scalar_column_at (Γ := Δ) (Syn.shift F) (Syn.shift b) (var 0) (Syn.shift z)
-  have out := (point_congr atFactor).eqTrans (core.eqTrans atFactor.eqSymm)
-  simpa only [Δ, Syn.shift, subst_pairT, point_body_at] using out
+  simp [Fm.shift, Syn.shift, point_body_at] at real' ⊢
+  exact (point_congr (scalar_column_at _ _ (var 0) _)).eqTrans
+    ((det_real _ _ _ _ real'.wk).eqTrans (scalar_column_at _ _ (var 0) _).eqSymm)
 
 /-- All live entries of the literal raw source grid are fixed by conjugation. -/
 theorem raw_grid_cell_real (D U S r c i j : PTm n)
