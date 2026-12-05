@@ -29,7 +29,7 @@ open GaussianEuclideanResidualRadius (coefficientBounds)
 open GaussianRationalQuotientPerturbation (quotient)
 open PrimeRemainderNormalizedChart (normalized normalized_length normalized_coefficients normalized_evaluation)
 open PrimeRemainderShiftedQuotientJet (shiftDenominator shifted_denominator_lower)
-open PrimeRemainderComputedQuotientTail (quotientTable quotient_table_length computed_quotient_tail tailCap)
+open PrimeRemainderComputedQuotientTail (quotientTable quotient_table_length quotient_table_bounds computed_quotient_tail tableCap tailCap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -66,6 +66,20 @@ def localTable (P Q dP dQ z K : PTm n) : PTm n :=
 theorem local_table_length (P Q dP dQ z K : PTm n) :
     Γ ⊢[PRAAx] length (localTable P Q dP dQ z K) ≐ succ (pred (succ K)) :=
   quotient_table_length _ _ _ _ _
+
+/-- The coefficient cap at any paid local center uses only the
+original coefficient majorant, center separation and Taylor order. -/
+theorem local_table_bounds (P Q dP dQ z M D K : PTm n)
+    (lp : Γ ⊢[PRAAx] length P ≐ succ dP) (lq : Γ ⊢[PRAAx] length Q ≐ succ dQ)
+    (hp : Γ ⊢[PRAAx] coefficientBounds P M) (hq : Γ ⊢[PRAAx] coefficientBounds Q M)
+    (halfZ : Γ ⊢[PRAAx] bounded z one two)
+    (hD : Γ ⊢[PRAAx] le one D) (h0 : Γ ⊢[PRAAx] lower (evaluate Q z) one D)
+    (kp : Γ ⊢[PRAAx] le K dP) (kq : Γ ⊢[PRAAx] le K dQ) :
+    Γ ⊢[PRAAx] coefficientBounds (localTable P Q dP dQ z K) (tableCap (M*two) D K) :=
+  quotient_table_bounds _ _ dP dQ (M*two) D K (normalized_length _ _ _ _) (normalized_length _ _ _ _)
+    (normalized_coefficients P dP z M one lp halfZ hp)
+    (normalized_coefficients Q dQ z M one lq halfZ hq) kp kq hD
+    (lower_congr (center_coefficient Q dQ z).eqSymm (.eqRefl _) (.eqRefl _) h0)
 
 def localThreshold (M D : PTm n) : PTm n := shiftDenominator (M*two) D
 

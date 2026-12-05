@@ -222,6 +222,17 @@ theorem quotient_table_length (P Q dP dQ K : PTm n) :
     Γ ⊢[PRAAx] length (quotientTable P Q dP dQ K) ≐ succ (pred (succ K)) :=
   (table_length P Q dP dQ _ (succ K)).eqTrans (congrSucc (pred_succ K).eqSymm)
 
+/-- Bound the actual stored quotient coefficients by the original
+coefficient cap and center separation, uniformly over the evaluation point. -/
+theorem quotient_table_bounds (P Q dP dQ M D K : PTm n)
+    (lp : Γ ⊢[PRAAx] length P ≐ succ dP) (lq : Γ ⊢[PRAAx] length Q ≐ succ dQ)
+    (hp : Γ ⊢[PRAAx] coefficientBounds P M) (hq : Γ ⊢[PRAAx] coefficientBounds Q M)
+    (kp : Γ ⊢[PRAAx] le K dP) (kq : Γ ⊢[PRAAx] le K dQ)
+    (hD : Γ ⊢[PRAAx] le one D) (h₀ : Γ ⊢[PRAAx] lower (exponentCoefficient Q dQ zero) one D) :
+    Γ ⊢[PRAAx] coefficientBounds (quotientTable P Q dP dQ K) (tableCap M D K) :=
+  computed_table_bounds P Q dP dQ M D K (source_jet_bounds P dP M K lp hp kp)
+    (source_jet_bounds Q dQ M K lq hq kq) hD h₀
+
 def tailCap (M D D' K A : PTm n) : PTm n :=
   D'*(two*(M+succ (pred (succ K))*(tableCap M D K*M))*pw A (succ K))
 
@@ -252,8 +263,7 @@ theorem computed_quotient_tail (P Q dP dQ K u M D D' A B : PTm n)
   have upper : Γ ⊢[PRAAx] le K (d+dQ) := le_trans kq (le_add_left dQ d)
   have hE : Γ ⊢[PRAAx] le one E := pw_one_le hB _
   have hH : Γ ⊢[PRAAx] coefficientBounds H (tableCap M D K) :=
-    computed_table_bounds P Q dP dQ M D K (source_jet_bounds P dP M K lp hp kp)
-      (source_jet_bounds Q dQ M K lq hq kq) hD h₀
+    quotient_table_bounds P Q dP dQ M D K lp lq hp hq kp kq hD h₀
   have hS : Γ ⊢[PRAAx] coefficientBounds S U := product_bounds H Q d dQ _ M lh lq hH hq
   have hProd : Γ ⊢[PRAAx] productJet P Q H dP dQ d K :=
     computed_product_jet P Q dP dQ K D lp hc kq hD h₀
