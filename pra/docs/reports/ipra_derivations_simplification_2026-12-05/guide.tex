@@ -29,7 +29,7 @@
 \fancyhf{}
 \fancyhead[L]{\sffamily\small IPRADerivations: simplification guide}
 \fancyhead[R]{\sffamily\small 5 December 2026}
-\fancyfoot[L]{\sffamily\scriptsize Reports pinned at 9ec3ee5e98eb; re-checked at 235775e2f}
+\fancyfoot[L]{\sffamily\scriptsize Reports pinned at 9ec3ee5e98eb; re-checked at 235775e2f; revision 2}
 \fancyfoot[R]{\sffamily\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
@@ -120,14 +120,18 @@ Reports' baseline & \code{9ec3ee5e98eb} (all six reviews pinned this commit) \\
 Re-checked against & \code{235775e2f} (\code{main}, 51 commits later) \\
 Tree at re-check & 7,437 Lean files, 1,226,741 physical lines (was 7,398 / 1,221,179 at the pin) \\
 Toolchain & Lean 4.32.0, Mathlib \code{v4.32.0} (\code{81a5d257c8e4}) \\
+Revision 2 & Adds compiler evidence, and one correction, from an independent consolidation of the same six reports (IC), which validated its pilots at \code{ac2ae1cc5}; see \hyperref[sec-4-8]{§4.8} \\
+Patches last tested & \code{3cad79422}: all twelve supplied patches apply \\
 \bottomrule
 \end{longtable}
 
 \textbf{What ``re-checked'' means here.} Static checks only: every supplied patch was tested with
 \code{git apply --check} at \code{235775e2f}, every hash-guarded script's blob hashes were compared, and the
-factual claims (counts, anchors, existing helpers) were recomputed from source. \textbf{Nothing was
-compiled for this guide} --- the checkout has no \code{.lake} directory. Compilation evidence quoted
-below is the reporting agent's own, at the pinned commit.
+factual claims (counts, existing helpers) were recomputed from source. In revision 2 each script
+was also dry-run, which is what checks its text anchors. \textbf{Nothing was compiled for this
+guide} --- the checkout has no \code{.lake} directory. Compilation evidence quoted below is the reporting
+agent's own, at the pinned commit, or, where tagged {[}V{]}, the independent consolidation's at
+\code{ac2ae1cc5}.
 
 \section*{How to read the evidence tags}\label{how-to-read-the-evidence-tags}
 \addcontentsline{toc}{section}{How to read the evidence tags}
@@ -144,11 +148,15 @@ below is the reporting agent's own, at the pinned commit.
 rebuilt. \\
 \textbf{{[}S{]}} & Source-level proposal with exact replacement text; never elaborated. \\
 \textbf{{[}D{]}} & Design proposal; no replacement text. \\
-\textbf{✔HEAD} & Patch applies / anchors and blob hashes still match at \code{235775e2f}. \\
+\textbf{{[}V{]}} & Freshly compiled by the independent consolidation (IC) at \code{ac2ae1cc5}; the
+scope of each check is stated with the item. \\
+\textbf{✔HEAD} & The patch applies, or the script's hash guard passes and its dry run produces
+a diff, at \code{235775e2f}. \\
 \bottomrule
 \end{longtable}
 
-Reports are cited as \textbf{R1--R6} (\hyperref[app-a]{Appendix A} maps them to the archives).
+Reports are cited as \textbf{R1--R6}, and the independent consolidation as \textbf{IC}
+(\hyperref[app-a]{Appendix A} maps them to the archives).
 
 \newpage
 \tableofcontents
@@ -176,23 +184,23 @@ net of any helper that must be added.
 \midrule
 \endhead
 \hyperref[wp-01]{WP‑01} & \code{body\_term\_at}: 12 unary congruence steps → one
-\code{ipra\_congr} & −56 (−11.2 KB) & {[}C{]} ✔HEAD & R1 \\
-\hyperref[wp-02]{WP‑02} & Kerr--Newman \code{frac\_poly} suffix wrappers & −406 in one file; ≈ −2,000 across 23 files & {[}S{]} ✔HEAD & R5 (+ R4, R6); extended here \\
+\code{ipra\_congr} & −56 (−11.2 KB) & {[}C{]} {[}V{]} ✔HEAD & R1 \\
+\hyperref[wp-02]{WP‑02} & Kerr--Newman \code{frac\_poly} suffix wrappers & −406 in one file; ≈ −2,000 across 23 files & {[}S{]} ✔HEAD; pilot file {[}V{]} & R5 (+ R4, R6); extended here \\
 \hyperref[wp-03]{WP‑03} & Reuse the two private helpers in
 \code{RetainedCharacterPerronGRHEndpoint} & −60 & {[}S{]} ✔HEAD & R2 \\
-\hyperref[wp-04]{WP‑04} & \code{Prf.and\_iff} + \code{ZT.derivable\_eq\_iff} views, two clients & −11 & {[}C{]} ✔HEAD & R2 \\
+\hyperref[wp-04]{WP‑04} & \code{Prf.and\_iff} + \code{ZT.derivable\_eq\_iff} views, two clients & −11 & {[}C{]} {[}V{]} ✔HEAD & R2 \\
 \hyperref[wp-05]{WP‑05} & Hoist \code{Grid.subst\_scalarAt} (30 private copies) & ≈ −100 & found by R1 (2 copies); 30 verified here & R1; extended here \\
 \hyperref[wp-06]{WP‑06} & Name the two character-multiplicativity formulas & −24 & {[}P{]} ✔HEAD & R3 \\
 \hyperref[wp-07]{WP‑07} & \code{GaussianNamedDampingPowerFrozen}: \code{ipra\_eqSubst} ×3, shared
 \code{factor\_positive\_left} & −10 & {[}P{]} ✔HEAD & R3 \\
-\hyperref[wp-08]{WP‑08} & Binder-tactic pilots outside Smith (≈ 12 declarations, 9 files) & ≈ −40 & {[}S{]} ✔HEAD (one {[}P{]}) & R1, R3, R4, R5, R6 \\
+\hyperref[wp-08]{WP‑08} & Binder-tactic pilots outside Smith (≈ 12 declarations, 9 files) & ≈ −40 & {[}S{]} ✔HEAD (one {[}P{]}; one script cannot apply, \hyperref[sec-4-8]{§4.8}) & R1, R3, R4, R5, R6 \\
 \hyperref[wp-09]{WP‑09} & \code{ipra\_congr}: \code{Matrix.cons\_val} instead of 28 lookup lemmas,
-one macro branch & −7 & {[}P{]} ✔HEAD & R3 (+ R1, R4, R5, R6) \\
+one macro branch & −7 & {[}P{]} {[}V{]} ✔HEAD & R3 (+ R1, R4, R5, R6) \\
 \hyperref[wp-10]{WP‑10} & Collapse duplicated macro branches in Core & ≈ −60 & {[}D{]} & R3, R4, R5, R6 \\
-\hyperref[wp-11]{WP‑11} & Harden \code{ipra\_enter} diagnostics; fix QF default & +3 & {[}S{]}, needs re-anchoring & R3, R4, R5, R6 \\
+\hyperref[wp-11]{WP‑11} & Harden \code{ipra\_enter} diagnostics; fix QF default & +3 & {[}S{]}, needs re-anchoring; QF fix {[}V{]} & R3, R4, R5, R6 \\
 \hyperref[wp-12]{WP‑12} & One \code{Syn.subst\_up\_shift}; repair \code{Core/Permutation} →
 \code{Fermat} import & up to −60 & {[}P{]}, \textbf{patch must be changed} (\hyperref[sec-4-1]{§4.1}) & R3 \\
-\hyperref[wp-13]{WP‑13} & \code{eqSubstPairs}: vector formula transport & pilot only & {[}S{]} & R1, R4, R6 \\
+\hyperref[wp-13]{WP‑13} & \code{eqSubstPairs}: vector formula transport & pilot only & {[}S{]}; helper {[}V{]} & R1, R4, R6 \\
 \hyperref[wp-14]{WP‑14} & Branch entry for \code{Prf.orE} & pilot only & {[}S{]} & R4, R6 \\
 \hyperref[wp-15]{WP‑15}+ & Design-level items (views, single-source plans, mesh record, \ldots) & unmeasured & {[}D{]} & \hyperref[sec-5]{§5}, Tier C \\
 \bottomrule
@@ -207,7 +215,8 @@ percentage, and none should be inferred.
 
 \textbf{Two proposals are defective as written} and must not be applied unchanged: R3's scope patches
 (duplicate declaration, \hyperref[sec-4-1]{§4.1}) and R5's optional Core macro cleanup (triggers a known macro bug,
-\hyperref[sec-4-2]{§4.2}).
+\hyperref[sec-4-2]{§4.2}). A third artefact, R5's Gaussian script, cannot apply at all: its text anchor does not
+match the source (\hyperref[sec-4-8]{§4.8}).
 
 \section{Ground rules (unanimous across the six reviews)}\label{sec-2}
 
@@ -373,9 +382,10 @@ with an empty list:
 
 R1 found, with a compiled reproducer (\code{prototype/expected\_failures/EmptyUsing.lean}), that an
 explicit \code{using []} on \code{ipra\_congr} currently fails with \code{unsupportedSyntax} while omitting the
-clause succeeds. The list branches are written \code{simpa [\$ls,*, fixed₁, …]}; the likely cause
-(inferred from the source, not run here) is the \code{\$ls,*,} splice leaving a dangling separator when
-\code{ls} is empty. Every macro in Core with a \code{[\$ls,*, …]} branch shares that shape: \code{ipra\_ind\_simp},
+clause succeeds. IC reproduced the failure on the current command at \code{ac2ae1cc5}
+(\code{validation/d5/tests/BaselineEmptyUsing.lean}). The list branches are written
+\code{simpa [\$ls,*, fixed₁, …]}; the likely cause (inferred from the source) is the \code{\$ls,*,} splice
+leaving a dangling separator when \code{ls} is empty. Every macro in Core with a \code{[\$ls,*, …]} branch shares that shape: \code{ipra\_ind\_simp},
 \code{ipra\_qfind}, \code{ipra\_elim}, \code{ipra\_qfind\_upto}, \code{ipra\_qfind\_at}, \code{ipra\_eqSubst}, \code{ipra\_norm},
 \code{frac\_poly}, \code{ipra\_simpa\_inst}.
 
@@ -473,13 +483,47 @@ computations are planned. \\
   is needed by any work package below.
 \end{itemize}
 
+\subsection{What the independent consolidation adds and corrects}\label{sec-4-8}
+
+A second consolidation of the same six reports (IC, \hyperref[app-a]{Appendix A}) was produced independently of
+this guide. Unlike this guide it had a Lean toolchain, and it pinned \code{ac2ae1cc5}, two commits before
+\code{235775e2f}. Its compile results are folded into the work packages below under the tag {[}V{]}.
+Four points need stating separately.
+
+\begin{itemize}
+\item
+  \textbf{Correction to revision 1 of this guide.} R5's \code{scripts/propose.py --only gaussian} passes its
+  blob-hash guard but then fails on the real source: its second anchor puts
+  \code{GaussianValueNormalizerExtensionality.rawDiagonal} on the same line as the sequent marker,
+  whereas \code{GaussianNameRingLaws.lean} breaks the line there. R5's self-test concatenates the same
+  wrong literal, so it cannot detect this. Revision 1 said the anchors matched after comparing
+  hashes only. A dry run now confirms IC's finding, and confirms that every other pilot script
+  (R5 \code{realizer} and \code{tensor}, R6's four client files, R4's) does produce its diff. IC supplies a
+  corrected patch, \code{artifacts/d3/d3\_gaussian\_anchor\_corrected.patch} (748 → 735 lines, so 13 lines
+  saved rather than R5's 12).
+\item
+  \textbf{IC repeats the scope defect.} IC's first batch includes R3's \code{scope\_phase1.patch} and records
+  it as freshly validated. That validation compiled \code{Core/Scope} and \code{Core/Permutation} in isolation,
+  which cannot see the duplicate declaration of \hyperref[sec-4-1]{§4.1}; IC does not mention \code{Lindenbaum.lean}.
+  \hyperref[sec-4-1]{§4.1} stands.
+\item
+  \textbf{The Ricci module is heavy to compile.} IC's build of the unmodified
+  \code{Geometry/KerrNewmanIngoingRicci} module was killed by signal 9 after 195 s with an empty compiler
+  log, after its twelve prerequisites had built. IC then checked the file's ten entry sections
+  separately. Budget memory for the whole-module gate of the first Kerr--Newman pilot.
+\item
+  \textbf{Labels.} IC calls the reports D1--D6: D1 = R2, D2 = R1, D3 = R5, D4 = R4, D5 = R3, D6 = R6.
+\end{itemize}
+
+Neither consolidation ran \code{lake build IPRADerivations} or the axiom audit.
+
 \section{Work packages}\label{sec-5}
 
 Paths are relative to \code{pra/Derivations/Lean/IPRADerivations/} unless they start with \code{ConciseIPRA/}.
 
 \subsection{Tier A --- local, proof-only, ready now}\label{tier-a-local-proof-only-ready-now}
 
-\wpheading{wp-01}{WP‑01 \code{body\_term\_at}: one simultaneous congruence}{R1 {[}C{]} ✔HEAD}
+\wpheading{wp-01}{WP‑01 \code{body\_term\_at}: one simultaneous congruence}{R1 {[}C{]} {[}V{]} ✔HEAD}
 
 \code{Analysis/Euler/Logarithms/ParameterRates/Compact/GaussianEulerLogarithmicPathCompactRows.lean:53}
 
@@ -507,6 +551,8 @@ mapping (slot 1 is the untouched index \code{i}); review it like a function call
   Evidence: original and replacement each compiled three times under the canonical module name;
   906-module dependency closure built; all 23 declarations of the module audited before/after with
   byte-identical audit logs. Median compile 2.26 s → 1.79 s; \code{.olean} 537 KB → 275 KB (local, n = 3).
+  IC repeated the check at \code{ac2ae1cc5}: 906-module closure rebuilt from source, original and
+  candidate both pass, 23 declarations audited with identical logs.
 \item
   Apply: \code{prototype/packed\_readback.patch} from R1 (+7 −62).
 \item
@@ -522,7 +568,7 @@ mapping (slot 1 is the untouched index \code{i}); review it like a function call
 \end{itemize}
 
 \wpheading{wp-02}{WP‑02 Kerr--Newman fraction certificates: share the derivative-rule
-suffix}{R5 {[}S{]} ✔HEAD, extended}
+suffix}{R5 {[}S{]} ✔HEAD, extended; pilot file {[}V{]}}
 
 Every certificate in the Kerr--Newman files ends
 
@@ -573,7 +619,8 @@ How to do it:
 \item
   \textbf{Pilot exactly as R5 scripted}: \code{scripts/propose.py --only tensor} on
   \code{Geometry/KerrNewmanIngoingRicci.lean} (blob hash still matches; the script refuses unless it
-  finds exactly 207 sites with the full suffix). Projected 2,677 → 2,271 lines. Build
+  finds exactly 207 sites with the full suffix). Projected 2,677 → 2,271 lines. IC ships the
+  result as \code{artifacts/d3/ricci\_normalization\_profile.patch}, which applies at \code{3cad79422}. Build
   \code{IPRADerivations.Geometry.KerrNewmanIngoingRicci} and its dependents.
 \item
   If the pilot elaborates, \textbf{define each wrapper once, next to its \code{δ} rules} (three defining
@@ -584,11 +631,17 @@ How to do it:
   denominator in the ingoing files contains \code{Δ}; nothing here may change that.
 \end{enumerate}
 
-Risks to check on the pilot: (a) the identifiers \code{R ρ h} in the macro body are hygienic --- fine as
-long as nothing after \code{frac\_poly} names them (today only \code{ring} follows); (b) \code{δr\_0 …} are resolved
-where the macro is defined, which is why the wrapper must sit after the rules it names; (c) the
-\code{\$ls,*,} splice requires a non-empty list (\hyperref[sec-4-2]{§4.2}) --- true at all 1,090 sites, but write the fixed
-rules \textbf{first} (\code{[δr\_0, …, \$ls,*]}) if \code{simp only} order is immaterial to \code{ipra\_poly}, to be safe.
+Evidence for the pilot file ({[}V{]}): IC compiled all ten entry sections of the file separately,
+before and after the edit, covering all 207 transformed certificates. The 207 theorem types and
+207 definition bodies are identical, and only \code{propext} and \code{Quot.sound} are used. Measured saving:
+406 lines and 16,206 bytes. This settles the question of whether the wrapper elaborates, including
+the hygiene of the identifiers \code{R ρ h} in the macro body. Still open: the whole-module build
+(\hyperref[sec-4-8]{§4.8}), the downstream modules, and the other 22 files, which nobody has compiled.
+
+For the shared wrappers of step 2: (a) \code{δr\_0 …} are resolved where the macro is defined, which is
+why each wrapper must sit after the rules it names; (b) the \code{\$ls,*,} splice requires a non-empty
+list (\hyperref[sec-4-2]{§4.2}) --- true at all 1,090 sites, but write the fixed rules \textbf{first}
+(\code{[δr\_0, …, \$ls,*]}) if \code{simp only} order is immaterial to \code{ipra\_poly}, to be safe.
 
 An alternative with less syntax: tag the chart rules with a dedicated simp attribute and pass the
 attribute name in the list. It saves fewer characters per site but adds no macro.
@@ -625,7 +678,7 @@ calls the second. A resulting body:
   The endpoint stays conditional on its displayed input premise.
 \end{itemize}
 
-\wpheading{wp-04}{WP‑04 Two proved views, then ordinary Lean}{R2 {[}C{]} ✔HEAD}
+\wpheading{wp-04}{WP‑04 Two proved views, then ordinary Lean}{R2 {[}C{]} {[}V{]} ✔HEAD}
 
 Add next to the rules they repackage, with \textbf{no \code{[simp]} attribute}:
 
@@ -658,7 +711,10 @@ Clients:
   Evidence: original and changed full modules compile; additive overlay of the two core edits
   compiles; five exports keep \code{[propext, Quot.sound]}. Not a clean full rebuild --- and note that
   \code{Deduction.lean} and \code{Core/Integers.lean} sit under almost everything, so the commit triggers a
-  near-total rebuild even though the edits are additive.
+  near-total rebuild even though the edits are additive. IC repeated the check at \code{ac2ae1cc5}: both
+  clients and their 19-module changed closure compile, and exported type and axiom printouts
+  agree. Its scoped audit counts 66 declarations before and 71 after; the extra five are
+  compiler-generated auxiliaries of the shorter proofs, so do not gate on equal declaration counts.
 \item
   Apply: R2 \code{patches/inline\_bridge\_refactor.patch} (+12 −23).
 \item
@@ -768,7 +824,9 @@ tactic is for regular syntactic transport.}
 
 \wpheading{wp-08}{WP‑08 Binder-tactic pilots outside the Smith family}{R1, R3, R4, R5, R6}
 
-All {[}S{]} unless noted; all anchors and blob hashes ✔HEAD. Each is a single declaration.
+All {[}S{]} unless noted. Every target file's blob hash still matches, and every script's dry run
+produces its diff, with one exception: R5's \code{gaussian} group, whose anchor is wrong
+(\hyperref[sec-4-8]{§4.8}). Each row is a single declaration.
 
 \setlength{\tblw}{\dimexpr\linewidth-9.0em-8\tabcolsep\relax}
 \begin{longtable}{@{}L{0.337\tblw}L{0.261\tblw}L{0.402\tblw}ll@{}}
@@ -789,7 +847,7 @@ alias and final \code{simpa} & 9 → 4 & R6 \\
 then
 \code{exact step\_associative … hL hComm hDist hHeight hCap hD ha hc he} & 10 → 4 & R6 \\
 \code{Analysis/Names/Arithmetic/GaussianNameRingLaws.lean} & \code{point\_regular} (37--48), \code{equivalent\_of\_envelope} (51--66) & \code{ipra\_enter with [hs := h] using [subst\_pointCN]};
-\code{ipra\_enter with [hf2 := hf, hg2 := hg, he2 := hEnv] using [subst\_pointCN, GaussianValueNormalizerExtensionality.subst\_rawDiagonal]} & 21 → 8 & R5 \\
+\code{ipra\_enter with [hf2 := hf, hg2 := hg, he2 := hEnv] using [subst\_pointCN, GaussianValueNormalizerExtensionality.subst\_rawDiagonal]} & 21 → 8 & R5, IC \\
 \code{Foundations/RealizerComposition.lean} & \code{stack\_mono} (58--70) & \code{ipra\_qfind\_upto N with (le (stack f (var 0) (Syn.shift x)) (stack g (var 0) (Syn.shift y))) (le\_QF \_ \_) [subst\_le, subst\_ap2]} & 9 → 6 & R5 \\
 same & \code{subst\_ap4} (39--46) & \code{ipra\_subst ap4} --- verify generated name, argument order,
 \code{@[simp]} & 7 → 1 & R5 \\
@@ -801,8 +859,10 @@ same & \code{subst\_ap4} (39--46) & \code{ipra\_subst ap4} --- verify generated 
 \end{longtable}
 
 Scripts: R6 \code{code/pilot\_refactor.py --only <substring>} (four files, 36 → 16 lines + 4 imports),
-R5 \code{scripts/propose.py --only gaussian|realizer}, R4 \code{artifacts/pilot\_refactor.py}. All are
-dry-run by default and refuse a changed blob. Skip R6's \code{Core/BinderTactics} group (\hyperref[sec-4-3]{§4.3}).
+R5 \code{scripts/propose.py --only realizer}, R4 \code{artifacts/pilot\_refactor.py}. All are
+dry-run by default and refuse a changed blob. For the two \code{GaussianNameRingLaws} declarations use
+IC's \code{artifacts/d3/d3\_gaussian\_anchor\_corrected.patch} (+6 −19, applies at \code{3cad79422}), not R5's
+\code{--only gaussian}. Skip R6's \code{Core/BinderTactics} group (\hyperref[sec-4-3]{§4.3}).
 
 Standing cautions, from the reports and from how \code{ipra\_enter} is implemented:
 
@@ -833,7 +893,7 @@ Next families suggested by the reports' sampling (high \code{Syn.shift} / \code{
 
 \subsection{Tier B --- small infrastructure with wide reach}\label{tier-b-small-infrastructure-with-wide-reach}
 
-\wpheading{wp-09}{WP‑09 \code{ipra\_congr}: generic vector lookup, one branch}{R3 {[}P{]} ✔HEAD (consensus of R1, R4, R5, R6)}
+\wpheading{wp-09}{WP‑09 \code{ipra\_congr}: generic vector lookup, one branch}{R3 {[}P{]} {[}V{]} ✔HEAD (consensus of R1, R4, R5, R6)}
 
 \code{Core/CongruenceTactic.lean} keeps 28 \code{rfl} lemmas (\code{vec6\_5 … vec12\_11}) and names all 28 in each
 of two macro branches. Mathlib's \code{Matrix.cons\_val} simproc (\code{Mathlib/Data/Fin/VecNotation}) already
@@ -864,16 +924,23 @@ macro_rules
   Keep all 28 public lemmas for now; file goes 104 → 97 lines.
 \item
   Evidence: compiled under a \textbf{fresh tactic name} at arities 0, 1, 6, 12, 13, 20 plus an explicit
-  unfolding case; seven named tests report only \code{propext}, \code{Quot.sound}. The public command was
-  never swapped and no client was rebuilt.
+  unfolding case; seven named tests report only \code{propext}, \code{Quot.sound}. R3 never swapped the
+  public command.
 \item
-  Rollout: land under a new name, convert a handful of real callers (include \hyperref[wp-01]{WP‑01}'s 13-argument
+  Evidence from IC ({[}V{]}): the implementation compiled \textbf{as the real \code{ipra\_congr}} in the
+  canonical module at \code{ac2ae1cc5}. Position-sensitive (weighted) templates at arities 0, 1, 5, 6,
+  12, 13, 20 pass, each with the clause omitted and with an explicit \code{using []}; explicit unfolding
+  and a retained legacy helper pass; wrong proof counts, wrong target equations and non-proof
+  arguments are rejected. No existing client was rebuilt.
+\item
+  Rollout: the fresh-name stage is therefore largely covered. What remains is real callers
+  (include \hyperref[wp-01]{WP‑01}'s 13-argument
   call and a caller whose template contains an operation kept opaque until its \code{subst\_} law
-  fires), then replace the implementation of \code{ipra\_congr}. This touches ≈ 2,440 call sites in
-  1,284 files by construction, so it needs the full build.
+  fires): rebuild a handful under the new implementation before the full build. The change
+  touches ≈ 2,440 call sites in 1,284 files by construction.
 \item
-  Apply: R3 \code{patches/generic\_congruence\_phase1.patch} (it edits the public command directly --- use
-  it for the second step, not the first).
+  Apply: R3 \code{patches/generic\_congruence\_phase1.patch}, which edits the public command directly.
+  IC's regression fixtures are in \code{validation/d5/tests/CongruenceCurrentTests.lean}.
 \end{itemize}
 
 \wpheading{wp-10}{WP‑10 One implementation per optional argument list}{R3, R4, R5, R6 {[}D{]}}
@@ -915,7 +982,7 @@ Preserve each macro's existing mode: \code{ipra\_ind\_simp} is \code{simp only};
 
 Value here is single-sourcing, not size (≈ −60 lines).
 
-\wpheading{wp-11}{WP‑11 Harden the binder tactics}{R3, R4, R5, R6 {[}S{]}}
+\wpheading{wp-11}{WP‑11 Harden the binder tactics}{R3, R4, R5, R6 {[}S{]}; QF fix {[}V{]}}
 
 All four reports independently flag \code{Core/BinderTactics.lean:142–145}:
 
@@ -951,8 +1018,12 @@ Also in this package:
 \item
   \textbf{QF default.} \code{ipra\_qfind\_upto} / \code{ipra\_qfind\_at} default the QF proof to the term \code{(trivial)}.
   R3 hit a call (\code{sum\_const\_param}) where that fails to elaborate against \code{P.QF} while
-  \code{(by trivial)} succeeds. Add that call as a regression, then change the default to
-  \code{(by trivial)}; keep the explicit-argument form.
+  \code{(by trivial)} succeeds. IC reproduced the failure for both tactics and supplies the fix
+  ({[}V{]}): \code{validation/d5/qf\_default\_proof.patch} changes the four default expansions to
+  \code{(by trivial)} (+4 −4, applies at \code{3cad79422}). The patched \code{BinderTactics} compiles, both
+  defaults and their explicit-argument controls pass, and a genuinely quantified invariant is still
+  rejected. Existing binder clients were not rebuilt. Keep IC's fixtures
+  (\code{validation/d5/tests/QF*.lean}) as the regression.
 \item
   \textbf{Document stopping semantics} of \code{ipra\_enter} in its docstring (see \hyperref[wp-08]{WP‑08} cautions). A later
   explicit-spine form is optional; do not change current behaviour.
@@ -987,8 +1058,9 @@ in \code{ConciseIPRA/Lindenbaum.lean}. \code{Core/Permutation.lean} imports
   In \code{Core/Permutation.lean}: drop the \code{Fermat} import and the \code{open … (subst\_up\_shift')}, import
   \code{IPRADerivations.Core.SubstCommand} directly (it was previously transitive), and change the two
   \code{ipra\_subst invAll […]} / \code{ipra\_subst retAll […]} arguments to \code{Syn.subst\_up\_shift}. R3 compiled
-  exactly this module body ({[}P{]}); \code{prod\_perm}, \code{prod\_perm\_bounded}, \code{fiber} keep the allowed
-  axioms. Internal import closure of \code{Permutation}: 36 → 18 modules (static count; not a build
+  exactly this module body ({[}P{]}), and IC recompiled it at \code{ac2ae1cc5} and checked the three old
+  explicit types --- both against a separate \code{Core/Scope}, in isolation, so neither run exercises
+  step 1. \code{prod\_perm}, \code{prod\_perm\_bounded}, \code{fiber} keep the allowed axioms. Internal import closure of \code{Permutation}: 36 → 18 modules (static count; not a build
   time claim).
 \item
   Build \code{Permutation}'s reverse-import closure: consumers that relied on \code{Fermat} arriving
@@ -1003,10 +1075,14 @@ Because step 1 edits \code{Syntax.lean}, everything rebuilds once. R3's broader 
 20 names as wrappers, is net \textbf{+9} lines; the reduction only appears as private copies and aliases
 are retired.
 
-\wpheading{wp-13}{WP‑13 Vector formula transport \code{eqSubstPairs}}{R1, R4, R6 {[}S{]}}
+\wpheading{wp-13}{WP‑13 Vector formula transport \code{eqSubstPairs}}{R1, R4, R6 {[}S{]}; helper {[}V{]}}
 
 \code{ipra\_congr} covers terms; \code{ipra\_eqSubst} covers formulas but only one variable. The missing piece
-is a one-line specialisation of the primitive rule (R4's \code{prototypes/ProofHelpers.lean}, uncompiled):
+is a one-line specialisation of the primitive rule. The text below is R4's
+(\code{prototypes/ProofHelpers.lean}, uncompiled by R4). IC compiled the two theorems against the
+current code (\code{validation/d5/tests/EqSubstPairs.lean}) with 0-, 1- and 10-slot tests, the last
+having six changed and four frozen slots; a misaligned source or destination, and a changed
+``frozen'' slot without a proof, are rejected. No application module has been migrated.
 
 \begin{Code}
 def eqPairOf {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : EqPair Γ := ⟨a, b, h⟩
@@ -1274,6 +1350,7 @@ scaffolding. \\
   \textbf{Independent, local, compiled or trivially safe:} \hyperref[wp-01]{WP‑01}, \hyperref[wp-05]{WP‑05}, \hyperref[wp-06]{WP‑06}, \hyperref[wp-07]{WP‑07}.
 \item
   \textbf{Largest mechanical win:} \hyperref[wp-02]{WP‑02} pilot on \code{KerrNewmanIngoingRicci}, then the family.
+  The pilot's 207 sites already compile piecewise; its whole-module build is the open gate (\hyperref[sec-4-8]{§4.8}).
 \item
   \textbf{Binder pilots:} \hyperref[wp-08]{WP‑08}, a few declarations per commit; note which needed a \code{simpa only} tail ---
   that list is the input \hyperref[wp-19]{WP‑19} needs.
@@ -1364,7 +1441,7 @@ one definition \\
 \end{longtable}
 
 \appendix
-\section{The six reports}\label{app-a}
+\section{The six reports and the independent consolidation}\label{app-a}
 
 \setlength{\tblw}{\dimexpr\linewidth-1.5em-8\tabcolsep\relax}
 \begin{longtable}{@{}lL{0.217\tblw}L{0.244\tblw}L{0.234\tblw}L{0.305\tblw}@{}}
@@ -1386,6 +1463,14 @@ R6 & \code{ipra\_simplification\_review.zip} & \emph{Shortening IPRADerivations 
 patch; ranking score \\
 \bottomrule
 \end{longtable}
+
+\textbf{IC}, the independent consolidation, is \code{ipra\_lean\_simplification\_consolidated.zip}
+(\emph{Simplifying IPRADerivations --- consolidated review}). It reviews the same six reports
+against \code{ac2ae1cc5}, could compile, and ships its own patches, fixtures and receipts under
+\code{artifacts/} and \code{validation/}. Its distinctive contributions are fresh compiler evidence for
+five work packages, the QF-default patch, the corrected Gaussian patch, and the partitioned Ricci
+check. It does not cover the family-wide Kerr--Newman count, the \code{subst\_scalarAt} duplicates, or
+the scope collision (\hyperref[sec-4-8]{§4.8}).
 
 Agreement matrix (● proposes, ○ mentions):
 
@@ -1428,21 +1513,27 @@ Packed-layout / codec interface & ● &  &  &  &  & ● \\
 \code{patches/generic\_congruence\_phase1.patch} & R3 & ✔ & under a fresh tactic name \\
 \code{patches/scope\_phase1.patch} & R3 & ✔ textually, \textbf{do not apply} (\hyperref[sec-4-1]{§4.1}) & \code{Permutation} in isolation \\
 \code{patches/scope\_centralization\_proposal.patch} & R3 & ✔ textually, \textbf{do not apply} (\hyperref[sec-4-1]{§4.1}) & no \\
-\code{scripts/propose.py} groups \code{tensor}, \code{gaussian},
-\code{realizer} & R5 & ✔ hashes match & no \\
+\code{scripts/propose.py} groups \code{tensor}, \code{realizer} & R5 & ✔ hashes match, dry run produces the diff & \code{tensor}: by IC, in ten partitions \\
+\code{scripts/propose.py} group \code{gaussian} & R5 & ✘ hash matches but the anchor does not (\hyperref[sec-4-8]{§4.8}) & no \\
 \code{scripts/propose.py} group \code{core} & R5 & ✔ hashes match, \textbf{do not apply} (\hyperref[sec-4-2]{§4.2}) & no \\
-\code{code/pilot\_refactor.py}, four client files & R6 & ✔ hashes match & no \\
+\code{code/pilot\_refactor.py}, four client files & R6 & ✔ hashes match, dry run produces the diff & no \\
 \code{code/pilot\_refactor.py}, \code{Core/BinderTactics.lean} & R6 & ✘ file changed in \code{58cb32628} & no \\
-\code{artifacts/pilot\_refactor.py} (\code{tuple\_range}) & R4 & ✔ hash matches & no \\
+\code{artifacts/pilot\_refactor.py} (\code{tuple\_range}) & R4 & ✔ hash matches, dry run produces the diff & no \\
 \code{prototypes/ProofHelpers.lean} & R4 & n/a & no \\
 \code{code/BranchTactics.lean} & R6 & n/a & no \\
 \code{prototype/Congruence*.lean}, \code{Point13Readback.lean} & R1 & n/a & yes \\
 \code{lean/Structural.lean}, \code{StructuralTests.lean} & R2 & n/a & yes \\
 \code{prototypes/architecture/*.lean}, \code{prototypes/patterns/*.lean} & R3 & n/a & yes \\
+\code{artifacts/d3/ricci\_normalization\_profile.patch} & IC & ✔ & all 207 sites, in ten partitions; whole module not built \\
+\code{artifacts/d3/d3\_gaussian\_anchor\_corrected.patch} & IC & ✔ & no \\
+\code{validation/d5/qf\_default\_proof.patch} & IC & ✔ & patched \code{BinderTactics} and fixtures \\
+\code{validation/d5/tests/EqSubstPairs.lean}, \code{EqSubstPairsTests.lean} & IC & n/a & yes \\
+\code{validation/d5/tests/CongruenceCurrentTests.lean} & IC & n/a & yes, against the real \code{ipra\_congr} \\
 \bottomrule
 \end{longtable}
 
-The patches that are safe to stack touch disjoint files.
+The patches that are safe to stack touch disjoint files. Applicability was re-tested for all
+twelve patches at \code{3cad79422}; the target files of every pilot script were unchanged there.
 
 \section{What was and was not verified for this guide}\label{app-c}
 
@@ -1450,8 +1541,9 @@ Verified by reading or recomputing at \code{235775e2f}:
 
 \begin{itemize}
 \item
-  All nine patches apply cleanly; ten of eleven script hash guards match (the exception is
-  \code{Core/BinderTactics.lean}).
+  All nine report patches apply cleanly; ten of eleven script hash guards match (the exception is
+  \code{Core/BinderTactics.lean}). Revision 2: each script was also dry-run. All produce their diff
+  except R5's \code{gaussian} group, whose anchor does not match (\hyperref[sec-4-8]{§4.8}). IC's three patches apply too.
 \item
   \code{Core/BinderTactics.lean} and \code{Core/CongruenceTactic.lean} read in full: the discarded \code{isDefEq}
   results, the already-fixed \code{ipra\_step} arity check, the 28 lookup lemmas and both macro branches
@@ -1470,8 +1562,10 @@ Verified by reading or recomputing at \code{235775e2f}:
   table in \hyperref[sec-7]{§7}.
 \end{itemize}
 
-Not verified: \textbf{no Lean was run.} In particular the diagnosis of the \code{using []} failure (\hyperref[sec-4-2]{§4.2}) is
-inferred from R1's reproducer plus the macro source, and every {[}S{]} and {[}D{]} item is exactly as
-strong as its author's evidence.
+Not verified: \textbf{no Lean was run for this guide.} Every {[}C{]}, {[}P{]} and {[}V{]} result is its
+author's, read from their receipts and not reproduced here; every {[}S{]} and {[}D{]} item is exactly as
+strong as its author's evidence. The \code{using []} failure itself is now confirmed twice (R1, IC), but
+its cause (\hyperref[sec-4-2]{§4.2}) is still an inference from the macro source. No one, including IC, has run the
+full library build or the axiom audit on any of these changes.
 
 \end{document}
