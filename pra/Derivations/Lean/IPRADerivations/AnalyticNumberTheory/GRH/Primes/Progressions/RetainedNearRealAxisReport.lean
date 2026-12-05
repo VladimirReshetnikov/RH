@@ -31,18 +31,25 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def width (q J : PTm n) := num 64*(one+cap q J)
 
-theorem stored (q o J S H i j k : PTm n) (hq : Γ ⊢[PRAAx] le one q) (live : Γ ⊢[PRAAx] lt o (count q))
+/-- The signed row width for a real-axis floor of 1/B. -/
+def scaledWidth (q J B : PTm n) := two*B*(one+cap q J)
+
+theorem scaled_at_32 (q J : PTm n) : Γ ⊢[PRAAx] scaledWidth q J (num 32) ≐ width q J := by
+  dsimp only [scaledWidth,width]
+  ipra_ring
+
+theorem stored_scaled (q o J S H i j k B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hq : Γ ⊢[PRAAx] le one q) (live : Γ ⊢[PRAAx] lt o (count q))
     (hS : Γ ⊢[PRAAx] le one S) (hl : Γ ⊢[PRAAx] le S (num 32*i)) (hr : Γ ⊢[PRAAx] le i (num 4*S))
     (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
-    (band : Γ ⊢[PRAAx] le (width q J*height j (S*H)) S)
-    (axis : Γ ⊢[PRAAx] lower (scheduled q o J k (centeredVertex J S H i (S*H))) one (num 32)) :
-    Γ ⊢[PRAAx] lower (scheduled q o J k (centeredVertex J S H i j)) one (num 64) := by
+    (band : Γ ⊢[PRAAx] le (scaledWidth q J B*height j (S*H)) S)
+    (axis : Γ ⊢[PRAAx] lower (scheduled q o J k (centeredVertex J S H i (S*H))) one B) :
+    Γ ⊢[PRAAx] lower (scheduled q o J k (centeredVertex J S H i j)) one (two*B) := by
   let a := centeredVertex J S H i (S*H)
   let z := centeredVertex J S H i j
   let X := scheduled q o J k a
   let Y := scheduled q o J k z
-  let W := width q J
-  have hW := positive_product (Γ := Γ) (num 64) (one+cap q J) (Common.one_le_succ (num 63)) (le_add_right _ _)
+  let W := scaledWidth q J B
+  have hW := positive_product (Γ := Γ) (two*B) (one+cap q J) (positive_product two B Common.one_le_two hB) (le_add_right _ _)
   have p := RetainedVerticalVertexDistance.signed_distance J S H i j (S*H) hS
   have near : Γ ⊢[PRAAx] distanceBounded z a one W := distance_radius_mono z a _ S one W hS hW
     (le_congr (mul_comm _ _) (one_mul S).eqSymm band) p
@@ -50,11 +57,20 @@ theorem stored (q o J S H i j k : PTm n) (hq : Γ ⊢[PRAAx] le one q) (live : �
   have srcA := RetainedCenterVertexCollar.vertex_source q o J S H i (S*H) hq live hS hl hr hj₀ hH
   have srcZ := RetainedCenterVertexCollar.vertex_source q o J S H i j hq live hS hl hr hj hH
   have bound := distance_symmetric Y X (cap q J) W hW (scheduled_distance q o J k a z W srcA srcZ hW near)
-  have d := positive_product (Γ := Γ) two (num 32) Common.one_le_two (Common.one_le_succ (num 31))
-  have pay : Γ ⊢[PRAAx] le (cap q J*(two*num 32)) ((one*one)*W) :=
-    le_of_eq_add (d := num 64) (by dsimp only [W,width]; ipra_ring)
-  exact lower_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (lower_after_relative_error X Y one (num 32) one
-    (Common.one_le_succ (num 31)) (le_refl one) axis (distance_radius_mono X Y _ W _ _ hW d pay bound))
+  have d := positive_product (Γ := Γ) two B Common.one_le_two hB
+  have pay : Γ ⊢[PRAAx] le (cap q J*(two*B)) ((one*one)*W) :=
+    le_of_eq_add (d := two*B) (by dsimp only [W,scaledWidth]; ipra_ring)
+  exact lower_after_relative_error X Y one B one hB (le_refl one) axis (distance_radius_mono X Y _ W _ _ hW d pay bound)
+
+theorem stored (q o J S H i j k : PTm n) (hq : Γ ⊢[PRAAx] le one q) (live : Γ ⊢[PRAAx] lt o (count q))
+    (hS : Γ ⊢[PRAAx] le one S) (hl : Γ ⊢[PRAAx] le S (num 32*i)) (hr : Γ ⊢[PRAAx] le i (num 4*S))
+    (hj : Γ ⊢[PRAAx] le j (two*(S*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (band : Γ ⊢[PRAAx] le (width q J*height j (S*H)) S)
+    (axis : Γ ⊢[PRAAx] lower (scheduled q o J k (centeredVertex J S H i (S*H))) one (num 32)) :
+    Γ ⊢[PRAAx] lower (scheduled q o J k (centeredVertex J S H i j)) one (num 64) := by
+  have refined := stored_scaled q o J S H i j k (num 32) (Common.one_le_succ (num 31)) hq live hS hl hr hj hH
+    (le_congr (congrMul (scaled_at_32 q J).eqSymm (.eqRefl _)) (.eqRefl _) band) axis
+  exact lower_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) refined
 
 theorem minimum_from_axis (q y N S i j : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hS : Γ ⊢[PRAAx] le one S)
     (hl : Γ ⊢[PRAAx] le S (num 32*i)) (hr : Γ ⊢[PRAAx] le i (num 4*S)) :
