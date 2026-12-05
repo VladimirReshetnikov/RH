@@ -1929,6 +1929,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHar
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEntryLogPowers
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEntryCoefficient
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEntryFold
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderObservedEntryFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricMomentBoundary
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricMomentRecurrence
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricPrimeEndpointBound

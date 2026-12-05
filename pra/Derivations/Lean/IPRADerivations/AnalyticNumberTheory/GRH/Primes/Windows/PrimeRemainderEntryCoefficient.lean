@@ -158,6 +158,13 @@ as required when the harmonic arithmetic coefficient already includes it. -/
 def normalizedSample (K E t : PTm n) : PTm n :=
   qmul (naturalPoint t) (weight K (succ E) E t)
 
+ipra_subst normalizedWeight
+  [RationalGaussianEmbedding.subst_embed,GaussianEuclideanDistanceName.subst_fraction]
+
+ipra_subst normalizedSample
+  [StandardGaussianFiniteFolds.naturalPoint,GaussianRationalHorner.subst_ofGaussian,
+    ComplexLogarithmRemainder.subst_code,ZT.subst,ZT.ofNat,ComplexQuarticVariation.subst_weight]
+
 private theorem normalized_sample_fraction (K E t : PTm n) :
     Γ ⊢[PRAAx] normalizedSample K E t ≐ embed (fraction (t*rootWeight K (succ E) E t) (unit K)) := by
   let w := rootWeight K (succ E) E t
