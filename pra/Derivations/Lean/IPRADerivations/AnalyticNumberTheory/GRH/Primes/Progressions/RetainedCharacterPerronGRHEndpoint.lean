@@ -293,4 +293,32 @@ theorem grh_of_reports_at_frontier
     (RetainedStrictLeftReport.strict_left_of_remaining N N q hq data.andE₂.andE₁)
     (RetainedStrictLeftReport.strict_left_of_remaining N (two*N) q hq data.andE₂.andE₂))
 
+/-- At each literal cutoff, the retained point test is restricted both
+by the integer frontier and by the modulus-only disk around one. -/
+def remainingReportInputsOutsideLocalAxis {n : ℕ} (N q : PTm n) : Fm PTm n :=
+  (CountedDiskPrincipalLeftStripReport.remainingReport q N N ⋏
+   CountedDiskPrincipalLeftStripReport.remainingReport q N (two*N)) ⋏
+    RetainedStrictLeftReport.remainingOutsideAxis N N q ⋏
+    RetainedStrictLeftReport.remainingOutsideAxis N (two*N) q
+
+theorem grh_of_reports_outside_local_axis
+    (h : ([] : List (Fm PTm 2)) ⊢[PRAAx] (largeRange ⋏ sieveLargeRange) ⟶
+      Fm.all (dvd (var 0) reportModulus ⟶
+        le (var 0) (isqrt reportCutoff) ⟶ remainingReportInputsOutsideLocalAxis reportCutoff (var 0))) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
+  apply grh_of_reports_at_frontier
+  refine .impI ?_
+  have inputs := h.wk.impE Prf.hyp0
+  refine .allI (.impI (.impI ?_))
+  let N := reportCutoff
+  let q : PTm 3 := var 0
+  let Δ := le q (isqrt N) :: dvd q reportModulus :: ([largeRange ⋏ sieveLargeRange] : List (Fm PTm 2)).map Fm.shift
+  have hd : Δ ⊢[PRAAx] dvd q reportModulus := Prf.hyp1
+  have hs : Δ ⊢[PRAAx] le q (isqrt N) := Prf.hyp0
+  have data : Δ ⊢[PRAAx] remainingReportInputsOutsideLocalAxis N q := (inputs.allOpen.wk.wk.impE hd).impE hs
+  have hq := (shifted_report_modulus hd hs).andE₂.andE₁
+  exact .andI data.andE₁ (.andI
+    (RetainedStrictLeftReport.remaining_of_outside_axis N N q hq data.andE₂.andE₁)
+    (RetainedStrictLeftReport.remaining_of_outside_axis N (two*N) q hq data.andE₂.andE₂))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint
