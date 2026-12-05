@@ -1,3 +1,6 @@
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.RetainedNonprincipalReportAverageAlignment
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.RetainedPrincipalJointReportBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterHarmonicCutoffReadback
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic
 
@@ -12,20 +15,33 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronAggreg
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open GaussianScalarExponentialProductTail (sum_bound termsBounded)
+open CountedDiskPrincipalGridCertificate (leftCertificateBit)
+open CountedGridResolutionTerm (majorantT)
+open NonprincipalReportGridAcceptance (nonprincipalAt)
+open OneSidedReportScaleTerms (reportHT reportJT reportLT subst_reportHT subst_reportJT subst_reportLT)
+open PrincipalTaylorPrescribedBudget (majorantBits)
+open QuarticTaylorBudgets (subst_strictBinaryLength)
+open RetainedNonprincipalReportAverageAlignment (certified_report_average_bound)
+open RetainedPrincipalJointReportBound (certified_principal_report_average_bound)
+open RetainedRightContourValueTransfer (valueClock subst_weightNumerator)
+open RetainedRightScheduledEulerQuotient (observationPrecision subst_observationPrecision)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open GaussianCoefficientNameBounds (unit_positive)
-open GaussianRationalHorner (qadd subst_qadd positive_product)
-open GaussianRationalMetric (distanceBounded)
+open GaussianRationalHorner (qadd qzero canonical subst_qadd positive_product ofGaussian_canonical)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalFubini (columnSumBody columnFirst)
 open GaussianNameArithmetic (sum_difference_cancel_right)
-open GaussianReconstructionRoots (distance_triangle)
+open GaussianReconstructionRoots (distance_triangle distance_zero_iff)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalDistanceOrder (distance_congr)
+open GaussianRationalSyntheticDivision (qzero_add)
 open GaussianRootSchedule (binaryLength subst_binaryLength)
-open GeneratedExponentTables (count subst_count)
+open GeneratedExponentTables (block count subst_count)
 open PrimePowerCutoffTable (retainedCount cutoffTable shift_retainedCount shift_cutoffTable)
 open ComparatorHarmonicProgressions (harmonicWeight)
 open RetainedCharacterHarmonicSum (weightedData subst_weightedData)
@@ -165,5 +181,105 @@ theorem average_sum_against_progression (s y h q X D r : PTm n)
   exact distance_triangle _ _ _ _ _ _ _ pos (unit_positive r)
     (average_sum_against_character_first s y h q X D hq hh hX hD hyX)
     (character_first_against_progression q (charClock s) y X D r hq hy hyX hD hc)
+
+/-- The original left-grid bit accepts for every retained nonprincipal ordinal. -/
+def reportOrdinalsAccepted (n₀ y q : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (count (Syn.shift q)) ⟶
+    let A := entry (block (Syn.shift q)) (var 0)
+    nonprincipalAt (sndT A) (Syn.shift q) (fstT A) (Syn.shift n₀) (Syn.shift y) ≐ one)
+
+/-- The nonprincipal observation is shared by all retained ordinals. -/
+def nonprincipalReportObservation (v q y H : PTm n) : PTm n :=
+  observationPrecision (succ (valueClock v y (reportHT y) H)) q (reportJT q y)
+
+ipra_subst nonprincipalReportObservation [valueClock,two,subst_strictBinaryLength,subst_weightNumerator,
+  subst_reportHT,subst_reportJT,subst_observationPrecision]
+
+private def reportRadius (n₀ y : PTm n) : PTm n :=
+  succ (isqrt y)*(reportLT n₀*reportLT n₀)
+
+ipra_subst reportRadius [isqrt,subst_ap1,subst_reportLT]
+
+/-- Sum the actual nonprincipal smoothed averages on their shared clock.
+The hypothesis supplies the original grid check at each retained ordinal. -/
+theorem certified_nonprincipal_average_sum (v n₀ y q H : PTm n)
+    (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (hyn : Γ ⊢[PRAAx] le y (two*n₀)) (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀)
+    (hv : Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y)))
+    (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H) (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
+    (hcert : Γ ⊢[PRAAx] reportOrdinalsAccepted n₀ y q) :
+    let s := nonprincipalReportObservation v q y H
+    let h := reportHT y
+    Γ ⊢[PRAAx] bounded (nonprincipalAverageSum s y h q) (count q*(num 5637*reportRadius n₀ y)) one := by
+  intro s h
+  let R := num 5637*reportRadius n₀ y
+  refine sum_bound averageBody (count q) (averageData s y h q) R one (le_refl one) (.allI (.impI ?_))
+  let sh (a : PTm n) := Syn.shift a
+  let q' := sh q
+  let v' := sh v
+  let n₀' := sh n₀
+  let y' := sh y
+  let H' := sh H
+  let o : PTm (n+1) := var 0
+  let Δ := lt o (count q') :: Γ.map Fm.shift
+  have ho : Δ ⊢[PRAAx] lt o (count q') := Prf.hyp0
+  have cert : let A := entry (block q') o
+      Δ ⊢[PRAAx] nonprincipalAt (sndT A) q' (fstT A) n₀' y' ≐ one :=
+    .impE hcert.allOpen.wk ho
+  have hnShift : Δ ⊢[PRAAx] le (num 100) n₀' :=
+    by simpa only [Δ,n₀',sh,Syn.shift,PTm.subst_num] using (Order.shift_le hn₀).wk
+  have hyShift : Δ ⊢[PRAAx] le (num 100) y' :=
+    by simpa only [Δ,y',sh,Syn.shift,PTm.subst_num] using (Order.shift_le hy).wk
+  have hyn' : Δ ⊢[PRAAx] le y' (two*n₀') :=
+    by simpa only [Δ,y',n₀',sh,Syn.shift,two,PTm.subst_succ,PTm.subst_zero,PTm.subst_mul] using
+      (Order.shift_le hyn).wk
+  have hv' : Δ ⊢[PRAAx] le v' (majorantBits q' (reportJT q' y')) := by
+    simpa only [Δ,q',v',y',sh,Syn.shift,majorantBits,subst_reportJT,subst_binaryLength,
+      majorantT,pw,subst_ap2,two,PTm.subst_succ,PTm.subst_zero,PTm.subst_mul,PTm.subst_add,PTm.subst_num] using
+      (Order.shift_le hv).wk
+  have win : Δ ⊢[PRAAx] le (succ (reportJT q' y')) H' := by
+    simpa only [Δ,q',y',H',sh,Syn.shift,PTm.subst_succ,subst_reportJT] using (Order.shift_le hWin).wk
+  have band : Δ ⊢[PRAAx] le H' (reportJT q' y'+num 8) := by
+    simpa only [Δ,q',y',H',sh,Syn.shift,PTm.subst_add,PTm.subst_num,subst_reportJT] using (Order.shift_le hH).wk
+  have b : Δ ⊢[PRAAx] bounded (sampledAverage (nonprincipalReportObservation v' q' y' H')
+      y' (reportHT y') q' o) (num 5637*reportRadius n₀' y') one :=
+    certified_report_average_bound v' n₀' y' q' o H' one one hnShift hyShift hyn'
+      (Order.shift_one_le hq).wk (Order.shift_le hqn).wk ho win band hv' cert
+  have term := bound_congr (average_body_at (Γ := Δ) (nonprincipalReportObservation v' q' y' H')
+    y' (reportHT y') q' o).eqSymm (.eqRefl _) (.eqRefl _) b
+  simpa only [Δ,v',q',y',H',n₀',o,s,h,R,sh,Syn.shift,subst_count,subst_averageData,
+    subst_nonprincipalReportObservation,subst_reportHT,subst_reportRadius,PTm.subst_mul,PTm.subst_num,
+    PTm.subst_succ,PTm.subst_zero,one] using term
+
+/-- The full sum of sampled character averages is close to the literal
+principal center on the original common report interval. -/
+theorem certified_report_character_average (v n₀ y q H : PTm n)
+    (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀) (hny : Γ ⊢[PRAAx] le n₀ y)
+    (hyn : Γ ⊢[PRAAx] le y (two*n₀)) (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀)
+    (hv : Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y)))
+    (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H) (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
+    (hleft : Γ ⊢[PRAAx] leftCertificateBit q n₀ y ≐ one)
+    (hord : Γ ⊢[PRAAx] reportOrdinalsAccepted n₀ y q) :
+    let h := reportHT y
+    let J := reportJT q y
+    let L := reportLT n₀
+    let s := nonprincipalReportObservation v q y H
+    let p := RetainedPrincipalFiniteEulerSchedule.sampleClock q J L
+    let nonprincipal := nonprincipalAverageSum s y h q
+    let principal := RetainedPrincipalMixedPerronAverage.sampledAverage q p y h
+    Γ ⊢[PRAAx] distanceBounded (qadd nonprincipal principal) (RetainedPrincipalPoleCenter.center y h)
+      ((num 5637*count q+num 5638)*reportRadius n₀ y) one := by
+  intro h J L s p nonprincipal principal
+  let C := RetainedPrincipalPoleCenter.center y h
+  let R := reportRadius n₀ y
+  have hn : Γ ⊢[PRAAx] bounded nonprincipal (count q*(num 5637*R)) one :=
+    certified_nonprincipal_average_sum v n₀ y q H hn₀ (le_trans hn₀ hny) hyn hq hqn hv hWin hH hord
+  have hp : Γ ⊢[PRAAx] distanceBounded principal C (num 5638*R) one :=
+    certified_principal_report_average_bound v n₀ y q H one one hn₀ hny hyn hq hqn hv hWin hH hleft
+  have hc : Γ ⊢[PRAAx] canonical C := ofGaussian_canonical _ _ Common.one_le_two
+  have joined := GaussianNameArithmetic.sum_distance nonprincipal qzero principal C
+    (count q*(num 5637*R)) (num 5638*R) one (le_refl one)
+    ((distance_zero_iff _ _ _ (le_refl one)).iffMpr hn) hp
+  exact distance_congr (.eqRefl _) (qzero_add _ hc) (by ipra_ring) (.eqRefl _) joined
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronAggregate
