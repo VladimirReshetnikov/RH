@@ -1,0 +1,110 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaMomentBudget
+import IPRADerivations.Analysis.Exponential.FiniteSeries.BinomialComparison.ExponentialBinomialSum
+
+/-! The rational geometric approximation to the exponential weight has
+one denominator for the whole finite grid. Its central mass has an
+explicit positive lower bound. -/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaGeometricWeights
+
+open_ipra
+open LeanProofs.IPRA.Analysis.ExponentialBinomialSum (eb_lower en_le)
+open LeanProofs.IPRA.Analysis.Products (fact)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (fact_pos)
+open LeanProofs.IPRA.Foundations.MixedRadix (pos_of_lt)
+open SignedGammaWindowSelection (Grid)
+open SignedGammaMomentBudget (centralMass central_mass_of_weight_floor)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- The numerator of `(S/(S+1))^i` at the common denominator
+`9*(S+1)^N`, for `i ≤ N`. The common factor of nine makes
+the central lower bound integral without rounding. -/
+def weight (i S N : PTm n) : PTm n :=
+  num 9*pw S i*pw (succ S) (monus N i)
+
+/-- The existing factorial-normalized Euler bound gives
+`(S+1)^S ≤ 3*S^S` for `S ≥ 1`. -/
+private theorem euler_bound (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+    Γ ⊢[PRAAx] le (pw (succ S) S) (num 3*pw S S) := by
+  let T := succ (pred S)
+  have e : Γ ⊢[PRAAx] S ≐ T := pos_of_lt hS
+  have atT := en_le (Γ := Γ) (pred S)
+  have atS := le_congr (congrAp2 _ e.eqSymm (.eqRefl _))
+    (congrMul (.eqRefl (num 3)) (congrAp2 factF e.eqSymm (.eqRefl _))) atT
+  have bound : Γ ⊢[PRAAx] le (fact S*pw (succ S) S)
+      (fact S*(num 3*pw S S)) :=
+    le_trans (eb_lower S) (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (pw S S) atS))
+  exact mul_le_cancel_at (fact_pos S) bound
+
+private theorem upper_at_two (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
+    Γ ⊢[PRAAx] le (pw (succ S) (S+S)) (num 9*pw S (S+S)) := by
+  have e := euler_bound S hS
+  have mul : Γ ⊢[PRAAx] le (pw (succ S) S*pw (succ S) S)
+      ((num 3*pw S S)*(num 3*pw S S)) := Common.mul_le_mul e e
+  exact le_congr (pw_add (succ S) S S).eqSymm
+    ((by ipra_ring : Γ ⊢[PRAAx] (num 3*pw S S)*(num 3*pw S S) ≐ num 9*(pw S S*pw S S)).eqTrans
+      (congrMul (.eqRefl _) (pw_add S S S).eqSymm)) mul
+
+/-- The same bound holds for all earlier exponents, since the base ratio
+`(S+1)/S` is at least one. -/
+private theorem upper_before_two (i S : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (hi : Γ ⊢[PRAAx] le i (S+S)) : Γ ⊢[PRAAx] le (pw (succ S) i) (num 9*pw S i) := by
+  let d := monus (S+S) i
+  have relation : Γ ⊢[PRAAx] (S+S) ≐ i+d := eq_add_of_le hi
+  have rise := pw_le_pw d (le_succ_self (Γ := Γ) S)
+  have changes (r : PTm n) : Γ ⊢[PRAAx] pw r (S+S) ≐ pw r i*pw r d :=
+    (congrAp2 powF relation (.eqRefl _)).eqTrans (pw_add r i d)
+  have common : Γ ⊢[PRAAx] le (pw (succ S) i*pw S d) (num 9*(pw S i*pw S d)) :=
+    le_trans (le_congr (.eqRefl _) (changes (succ S)).eqSymm (mul_le_mul_left (pw (succ S) i) rise))
+      (le_congr (.eqRefl _) (congrMul (.eqRefl _) (changes S)) (upper_at_two S hS))
+  have positive : Γ ⊢[PRAAx] le one (pw S d) := pw_one_le hS d
+  exact mul_le_cancel_at (pos_of_lt positive) (le_congr (by ipra_ring) (by ipra_ring) common)
+
+/-- On the central interval the geometric weight is at least one ninth,
+uniformly in the grid denominator and horizon. -/
+theorem weight_lower (i S N : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (hi : Γ ⊢[PRAAx] le i (S+S)) (hcut : Γ ⊢[PRAAx] le i N) :
+    Γ ⊢[PRAAx] le (pw (succ S) N) (weight i S N) := by
+  have split := (congrAp2 powF (eq_add_of_le hcut) (.eqRefl (succ S))).eqTrans
+    (pw_add (succ S) i (monus N i))
+  exact le_congr split.eqSymm (.eqRefl _)
+    (mul_le_mul_right (pw (succ S) (monus N i)) (upper_before_two i S hS hi))
+
+/-- Use the exact rational geometric samples with the specified horizon. -/
+def geometricGrid (grid : Grid) (horizon : PTm 1) : Grid :=
+  let w := weight (var 0) (Grid.scalarAt grid.denominator (var 1)) (Grid.scalarAt horizon (var 1))
+  { grid with weight := w }
+
+/-- The central mass bound for the actual geometric grid. It includes
+the full interval of `S` consecutive rows at the common denominator,
+and supplies the mass term in the signed moment budget. -/
+theorem central_mass (grid : Grid) (horizon : PTm 1) (x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (Grid.scalarAt grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le (Grid.scalarAt grid.denominator x+Grid.scalarAt grid.denominator x)
+      (Grid.scalarAt horizon x)) :
+    let S := Grid.scalarAt grid.denominator x
+    let N := Grid.scalarAt horizon x
+    let k := Grid.scalarAt grid.order x
+    let a := Grid.scalarAt grid.scale x
+    Γ ⊢[PRAAx] le (S*pw S (k+k)*pw (succ S) N*pw a k)
+      (centralMass (geometricGrid grid horizon) N x) := by
+  intro S N k a
+  apply central_mass_of_weight_floor (geometricGrid grid horizon) N x (pw (succ S) N) hN
+  refine .allI (.impI ?_)
+  let s := Syn.shift S
+  let u : PTm (n+1) := s+var 0
+  let T := Syn.shift N
+  let Δ := lt (var 0) s :: Γ.map Fm.shift
+  have hs : Δ ⊢[PRAAx] le one s := (Order.shift_one_le hS).wk
+  have hi : Δ ⊢[PRAAx] le u (s+s) := add_le_add_left s (le_of_lt Prf.hyp0)
+  have hn : Δ ⊢[PRAAx] le (s+s) T := by
+    simpa only [s, S, T, N, Syn.shift, PTm.subst_add] using (Order.shift_le hN).wk
+  have lower := weight_lower u s T hs hi (le_trans hi hn)
+  simpa only [Δ, geometricGrid, weight, inst2, Grid.scalarAt, S, N, s, T, u, Syn.shift, Syn.subst_subst,
+    PTm.subst_mul, subst_ap2, PTm.subst_monus, PTm.subst_num, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
+    Matrix.cons_val_one, Matrix.cons_val_zero] using lower
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaGeometricWeights
