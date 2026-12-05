@@ -16,7 +16,7 @@ open ComplexQuarticDyadicTail (dyadic)
 open CountedDiskPrincipalGridCertificate (leftCertificateBit)
 open GaussianCoefficientNameBounds (unit_positive)
 open GaussianInverseBinomialRows (negative_congr)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
 open GaussianRationalFiniteSum (sum_index_congr)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalReciprocal (reciprocal)
@@ -28,6 +28,7 @@ open PrincipalPoleContourGuards (pole)
 open PrincipalRightCorrectedFold
   (principalRightFold principalFoldData principalFoldBody foldWithPoleData subst_foldWithPoleData)
 open PrincipalTaylorPrescribedAgreement (report_length_paid)
+open PrincipalTaylorPrescribedBudget (majorantBits)
 open RetainedContourAppendPoint (appendPoint)
 open RetainedHorizontalMarkSearch (findMark)
 open RetainedInteriorCommonMesh (commonDenominator common_denominator_positive)
@@ -44,7 +45,8 @@ open RetainedPrincipalMarkedResidue (residueReportDenominator)
 open RetainedPrincipalMixedPerronAverage (sampledAverage)
 open RetainedPrincipalReportCenterBound (principal_right_paid_from_center_at)
 open RetainedPrincipalReportEulerAverage
-  (reportAverageRadius reportPerronPrecision normalized_principal_report_right_and_average)
+  (reportAverageRadius reportEulerRadius reportPerronPrecision report_average_radius_paid
+    normalized_principal_report_right_and_average)
 open RetainedRadiusMark (radiusMark)
 open RetainedRectangleRootSelection (heightNumerator meshDenominator)
 open RetainedRegularContourColumns (windowWeights)
@@ -184,5 +186,36 @@ theorem principal_report_average_against_center (v n₀ y q H D z : PTm n)
     hAvg.andE₁ (le_refl one) avgOnCenter hCenter
   exact .andI hAvg.andE₁ (distance_congr (.eqRefl _) (.eqRefl _)
     (congrAdd (Common.mul_one_right radius.1) (.eqRefl _)) (Common.mul_one_right radius.2) bound)
+
+/-- With the actual Perron terms paid, the principal sample is bounded
+about the pole center by the root-scale charge and the remaining Euler radius. -/
+theorem principal_report_average_against_center_with_paid_perron (v n₀ y q H D z : PTm n)
+    (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀)
+    (hny : Γ ⊢[PRAAx] le n₀ y) (hyn : Γ ⊢[PRAAx] le y (two*n₀))
+    (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀)
+    (hv : Γ ⊢[PRAAx] le v (majorantBits q (reportJT q y)))
+    (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H)
+    (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
+    (hcert : Γ ⊢[PRAAx] leftCertificateBit q n₀ y ≐ one) :
+    let h := reportHT y
+    let J := reportJT q y
+    let L := reportLT n₀
+    let F := principalReportRefinement v n₀ y q H D
+    let euler := reportEulerRadius n₀ y q H F
+    let denom := num 6*euler.2
+    let A := num 5635*(succ (isqrt y)*(L*L))
+    Γ ⊢[PRAAx] le one denom ⋏
+      distanceBounded (sampledAverage q (RetainedPrincipalFiniteEulerSchedule.sampleClock q J L) y h)
+        (RetainedPrincipalPoleCenter.center y h) (euler.1+num 3*euler.2+A*denom) denom := by
+  intro h J L F euler denom A
+  let raw := reportAverageRadius v n₀ y q H F
+  let E := euler.1+num 3*euler.2
+  have base := principal_report_average_against_center v n₀ y q H D z hn₀ hny hyn hq hqn hWin hH hcert
+  have perron : Γ ⊢[PRAAx] le one denom ⋏ le (raw.1*denom) (E*raw.2) :=
+    report_average_radius_paid v n₀ y q H F hn₀ (le_trans hn₀ hny) hq hv hWin hH base.andE₁
+  have pay : Γ ⊢[PRAAx] le ((raw.1+A*raw.2)*denom) ((E+A*denom)*raw.2) :=
+    le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right (A*(raw.2*denom)) perron.andE₂)
+  exact .andI perron.andE₁
+    (distance_radius_mono _ _ _ _ _ _ base.andE₁ perron.andE₁ pay base.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalJointReportBound
