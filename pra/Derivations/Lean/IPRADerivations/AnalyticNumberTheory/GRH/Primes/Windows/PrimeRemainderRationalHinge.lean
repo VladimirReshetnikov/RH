@@ -51,7 +51,7 @@ theorem original_crossing (h : Hinge) (N U V : PTm 1) (x : PTm n) :
 def unweightedRows (h : Hinge) (K : PTm 1) : PTm 2 :=
   inst2 (oB (hingeMatrix h)) (var 0) (pairT (scalarAt K (var 1)) (var 1))
 
-private theorem unweighted_row_at (h : Hinge) (K : PTm 1) (i x : PTm n) :
+theorem unweighted_row_at (h : Hinge) (K : PTm 1) (i x : PTm n) :
     inst2 (unweightedRows h K) i x = inst2 (oB (hingeMatrix h)) i (pairT (scalarAt K x) x) := by
   change Syn.subst ![i,x] (unweightedRows h K) = _
   simp only [unweightedRows,subst_inst2,subst_pairT,subst_scalarAt,
