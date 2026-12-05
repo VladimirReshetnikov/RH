@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalActiveReportMap
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalFixedPrimePowerBand
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalFixedRealBand
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalNearRealReport
@@ -319,5 +320,67 @@ theorem fixed_prime_power_two_cutoff_certificates (d e N : PTm n) (hp : Γ ⊢[P
     Γ ⊢[PRAAx] (leftCertificateBit (pw d (succ e)) N N ≐ one) ⋏ (leftCertificateBit (pw d (succ e)) N (two*N) ≐ one) :=
   stronger_two_cutoff_certificates _ N (pw_one_le (le_trans Common.one_le_two hp.andE₁) _) hN
     (.andI (stronger_of_fixedPrime d e N N hp hN test.andE₁) (stronger_of_fixedPrime d e N (two*N) hp hN test.andE₂))
+
+private def outsideActiveFixed (q J z : PTm n) : Fm PTm n :=
+  let b := rawDen z
+  let a := realNumerator (anchor J) z
+  let D := CountedDiskPrincipalAllModuliRealBand.widthDenominator q zero
+  le b a ⋎ lt b (D*height (imaginaryPositive z) (imaginaryNegative z))
+
+private def outsideActiveStronger (q J L z : PTm n) : Fm PTm n :=
+  let b := rawDen z
+  let a := realNumerator (anchor J) z
+  let D := CountedDiskPrincipalFixedPrimePowerBand.widthDenominator q
+  (lt q two ⋎ (le b a ⋎ lt b (D*height (imaginaryPositive z) (imaginaryNegative z)))) ⋎ smallFixedCenter q J L z
+
+private def strongerActiveNode (q J L S H j u : PTm n) : Fm PTm n :=
+  let z := chartPoint (vertexCenter J S H j) u
+  outsideActiveStronger q J L z ⟶ outsideActiveFixed q J z ⟶ CountedDiskPrincipalNearRealReport.remainingNode q J L S H j u
+
+/-- The original active columns already stay on the physical right of
+one half, so neither height-zero band needs a test for its left edge. -/
+def strongerActiveReport (q N y : PTm n) := reportTest strongerActiveNode q N y
+
+private theorem fixed_outside_on_active (q J z : PTm n) (half : Γ ⊢[PRAAx] le (rawDen z) (two*realNumerator (anchor J) z))
+    (h : Γ ⊢[PRAAx] outsideAt true q J z) : Γ ⊢[PRAAx] outsideActiveFixed q J z :=
+  h.orE (le_lt_absurd _ half.wk Prf.hyp0) Prf.hyp0
+
+private theorem stronger_outside_on_active (q J L z : PTm n) (half : Γ ⊢[PRAAx] le (rawDen z) (two*realNumerator (anchor J) z))
+    (h : Γ ⊢[PRAAx] outsideStronger q J L z) : Γ ⊢[PRAAx] outsideActiveStronger q J L z := by
+  refine h.orE ?_ (.orI₂ Prf.hyp0)
+  refine (Prf.hyp0 : _ ⊢[PRAAx] outsidePrimeBand q J z).orE (.orI₁ (.orI₁ Prf.hyp0)) ?_
+  let b := rawDen z
+  let a := realNumerator (anchor J) z
+  let D := CountedDiskPrincipalFixedPrimePowerBand.widthDenominator q
+  exact (Prf.hyp0 : _ ⊢[PRAAx] lt (two*a) b ⋎ (le b a ⋎ lt b (D*height (imaginaryPositive z) (imaginaryNegative z)))).orE
+    (le_lt_absurd _ half.wk.wk.wk Prf.hyp0) (.orI₁ (.orI₂ Prf.hyp0))
+
+private theorem stronger_of_active (q N y : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (test : Γ ⊢[PRAAx] strongerActiveReport q N y) : Γ ⊢[PRAAx] strongerRemainingReport q N y := by
+  apply CountedDiskPrincipalActiveReportMap.map_active strongerActiveNode strongerRemainingNode q N y hq hN _ test
+  intro Δ S j u _ _
+  dsimp only
+  intro half h
+  let q' := liftParameter q
+  let J := liftParameter (reportJT q y)
+  let L := liftParameter (reportLT N)
+  let H := Syn.shift (liftGrid (reportJT q y)+num 8)
+  let z := chartPoint (vertexCenter J S H j) u
+  change Δ ⊢[PRAAx] outsideStronger q' J L z ⟶
+    (outsideAt true q' J z ⟶ CountedDiskPrincipalNearRealReport.remainingNode q' J L S H j u)
+  have checked : Δ ⊢[PRAAx] outsideActiveStronger q' J L z ⟶
+      (outsideActiveFixed q' J z ⟶ CountedDiskPrincipalNearRealReport.remainingNode q' J L S H j u) := h
+  refine .impI (.impI ?_)
+  exact (checked.wk.wk.impE (stronger_outside_on_active q' J L z half.wk.wk Prf.hyp1)).impE
+    (fixed_outside_on_active q' J z half.wk.wk Prf.hyp0)
+
+/-- Both literal principal certificate bits use the simplified
+stronger residual throughout the original active columns. -/
+theorem stronger_active_two_cutoff_certificates (q N : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (test : Γ ⊢[PRAAx] strongerActiveReport q N N ⋏ strongerActiveReport q N (two*N)) :
+    Γ ⊢[PRAAx] (leftCertificateBit q N N ≐ one) ⋏ (leftCertificateBit q N (two*N) ≐ one) :=
+  stronger_two_cutoff_certificates q N hq hN
+    (.andI (stronger_of_active q N N hq hN test.andE₁) (stronger_of_active q N (two*N) hq hN test.andE₂))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalAllModuliRealReport
