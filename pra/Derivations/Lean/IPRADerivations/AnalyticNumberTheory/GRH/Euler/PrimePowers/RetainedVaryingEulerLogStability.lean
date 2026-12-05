@@ -69,7 +69,7 @@ theorem euler_head_at (X l x r : PTm n) :
     with [.eqRefl r,first,(congrFst tail).eqTrans (fst_pair l x),(congrSnd tail).eqTrans (snd_pair l x)]
     using [subst_eulerHead]
 
-private theorem named_order_as_euler_head (s q o a b u v den k r X l x : PTm n) :
+theorem named_order_as_euler_head (s q o a b u v den k r X l x : PTm n) :
     let z := cutoffData l k x
     let d := nameData s q o a b u v den
     let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den (monus k r))

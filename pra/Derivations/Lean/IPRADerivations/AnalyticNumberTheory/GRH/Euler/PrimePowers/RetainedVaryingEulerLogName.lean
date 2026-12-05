@@ -17,7 +17,8 @@ open GaussianCoefficientNameBounds (unit)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_from_later_observations)
 open GaussianEuclideanDistanceName (pointCN)
-open RetainedVaryingEulerLogRecurrence (jointCutoff jointClock subst_jointCutoff subst_jointClock)
+open RetainedVaryingEulerLogRecurrence (jointCutoff jointClock subst_jointCutoff subst_jointClock
+  namedCutoff namedClock subst_namedCutoff subst_namedClock)
 open RetainedVaryingEulerLogStability (eulerHead subst_eulerHead)
 open RetainedVaryingEulerLogCauchy (sampleData)
 open RetainedVaryingEulerLogCofinal (observationIndex subst_observationIndex subst_sampleData cofinal)
@@ -72,6 +73,50 @@ theorem clock_pays (r s X b k : PTm n) (hrs : Γ ⊢[PRAAx] le r s) :
       with [.eqRefl r,fst_pair X _, (congrFst tail).eqTrans (fst_pair b k), (congrSnd tail).eqTrans (snd_pair b k)]
       using [subst_clockAt]
   exact le_congr entry (.eqRefl _) (sum_term_le clockBody (x := z) (Order.lt_succ_of_le hrs))
+
+private def orderCutoffBody : PTm 2 :=
+  cutoffAt (fstT (var 1)) (sndT (var 1)) (var 0)
+
+private def orderClockBody : PTm 2 :=
+  let z := var 1
+  clockAt (fstT z) (fstT (sndT z)) (sndT (sndT z)) (var 0)
+
+/-- Include the strict-right Dirichlet recurrence cutoff and the
+cofinal Euler cutoff of every output order up to k. -/
+def orderCutoff (s b k : PTm n) : PTm n :=
+  namedCutoff s b k+ap2 (sumF orderCutoffBody) (succ k) (pairT s b)
+
+ipra_subst orderCutoff [subst_namedCutoff,subst_ap2,subst_pairT,PTm.subst_succ]
+
+/-- Include the recurrence clock and the clocks of all necessary Euler
+observations at the same original finite cutoff. -/
+def orderClock (s X b k : PTm n) : PTm n :=
+  namedClock s X b k+ap2 (sumF orderClockBody) (succ k) (pairT s (pairT X b))
+
+ipra_subst orderClock [subst_namedClock,subst_ap2,subst_pairT,PTm.subst_succ]
+
+theorem order_cutoff_pays (s b k j : PTm n) (hj : Γ ⊢[PRAAx] le j k) :
+    Γ ⊢[PRAAx] le (cutoffAt s b j) (orderCutoff s b k) := by
+  have entry : Γ ⊢[PRAAx] inst2 orderCutoffBody j (pairT s b) ≐ cutoffAt s b j := by
+    simp only [orderCutoffBody,inst2,subst_cutoffAt,subst_fstT,subst_sndT,Syn.subst_var,
+      Matrix.cons_val_zero,Matrix.cons_val_one]
+    ipra_congr (cutoffAt (var 0) (var 1) (var 2) : PTm 3)
+      with [fst_pair s b,snd_pair s b,.eqRefl j] using [subst_cutoffAt]
+  exact le_trans (le_congr entry (.eqRefl _)
+    (sum_term_le orderCutoffBody (x := pairT s b) (Order.lt_succ_of_le hj))) (le_add_left _ _)
+
+theorem order_clock_pays (s X b k j : PTm n) (hj : Γ ⊢[PRAAx] le j k) :
+    Γ ⊢[PRAAx] le (clockAt s X b j) (orderClock s X b k) := by
+  let z := pairT s (pairT X b)
+  have tail : Γ ⊢[PRAAx] sndT z ≐ pairT X b := snd_pair s (pairT X b)
+  have entry : Γ ⊢[PRAAx] inst2 orderClockBody j z ≐ clockAt s X b j := by
+    simp only [orderClockBody,inst2,subst_clockAt,subst_fstT,subst_sndT,Syn.subst_var,
+      Matrix.cons_val_zero,Matrix.cons_val_one]
+    ipra_congr (clockAt (var 0) (var 1) (var 2) (var 3) : PTm 4)
+      with [fst_pair s _, (congrFst tail).eqTrans (fst_pair X b), (congrSnd tail).eqTrans (snd_pair X b),.eqRefl j]
+      using [subst_clockAt]
+  exact le_trans (le_congr entry (.eqRefl _)
+    (sum_term_le orderClockBody (x := z) (Order.lt_succ_of_le hj))) (le_add_left _ _)
 
 def sample (s q o a b u v den floor k : PTm n) : PTm n :=
   let X := cutoff s b k
