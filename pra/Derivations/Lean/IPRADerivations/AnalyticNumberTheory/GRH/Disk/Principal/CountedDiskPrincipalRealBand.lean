@@ -1,11 +1,13 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalPoleCollar
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightStripSplitMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisMargin
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalThreeHalvesReport
 
 /-! A neighborhood of the positive real axis in the principal report. Its
 width is proportional to the distance from the pole, using the Lipschitz
 bound for the scheduled polynomial. It contains the uniform band from 3/2
-to 2. -/
+to 2. The Euler reciprocal pays all report nodes with real part at least
+3/2, independently of the height. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 450000
@@ -324,9 +326,19 @@ private theorem floor_or_outside_edge (q J L S H i j u : PTm n)
   exact .orI₁ (raw_floor_from_source q J L _ _ e
     (eligible_node_comparison q J L S H i j u hq.wk hL.wk hS.wk hH.wk hl.wk hr.wk hj.wk hu.wk meshNear.wk))
 
+/-- Every raw mesh node on or right of Re(s)=3/2 clears the literal
+report threshold, independently of its height or its mesh index. -/
+theorem node_floor_three_halves (q J L S H j u : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
+    let z := chartPoint (vertexCenter J S H j) u
+    (Γ ⊢[PRAAx] le (num 3*rawDen z) (two*realNumerator (anchor J) z)) →
+    (Γ ⊢[PRAAx] nodeFloor q J L S H j u) := by
+  intro z hg
+  exact PrincipalThreeHalvesReport.scheduled_floor q J L _ _ (imaginaryPositive z) (imaginaryNegative z)
+    hq (raw_den_positive z) hg
+
 def remainingNode (q J L S H j u : PTm n) : Fm PTm n :=
   let z := chartPoint (vertexCenter J S H j) u
-  lt (realNumerator (anchor J) z) (two*rawDen z) ⟶ CountedDiskPrincipalPoleCollar.outsidePole q J L z ⟶
+  lt (two*realNumerator (anchor J) z) (num 3*rawDen z) ⟶ CountedDiskPrincipalPoleCollar.outsidePole q J L z ⟶
     outsideAxis q J L z ⟶ outsideBand q J L z ⟶ outsideEdge q J L S H j u ⟶ nodeFloor q J L S H j u
 
 private theorem remaining_payment : CountedDiskPrincipalRawReport.paysNodeFloor (@remainingNode n) := by
@@ -334,12 +346,19 @@ private theorem remaining_payment : CountedDiskPrincipalRawReport.paysNodeFloor 
   intro Δ q J L S H i j u hq hL hS hH hl hr hj hu M B meshNear remaining
   apply CountedDiskPrincipalPoleCollar.node_floor_of_remaining_test q J L S H i j u hq hL hS hH hl hr hj hu meshNear
   refine .impI (.impI ?_)
-  have rest := (remaining.wk.wk.impE Prf.hyp1).impE Prf.hyp0
-  have axis := floor_or_outside q J L S H j u hq
-  have band := floor_or_outside_band q J L S H i j u hq hL hS hH hl hr hj hu meshNear
-  have edge := floor_or_outside_edge q J L S H i j u hq hL hS hH hl hr hj hu meshNear
-  exact axis.wk.wk.orE Prf.hyp0 (band.wk.wk.wk.orE Prf.hyp0
-    (edge.wk.wk.wk.wk.orE Prf.hyp0 (((rest.wk.wk.wk.impE hyp2).impE Prf.hyp1).impE Prf.hyp0)))
+  let z := chartPoint (vertexCenter J S H j) u
+  let a := realNumerator (anchor J) z
+  let d := rawDen z
+  refine (lt_or_le (two*a) (num 3*d)).orE ?_ ?_
+  · let Ω := lt (two*a) (num 3*d) :: CountedDiskPrincipalPoleCollar.outsidePole q J L z :: lt a (two*d) :: Δ
+    have rest : Ω ⊢[PRAAx] outsideAxis q J L z ⟶ outsideBand q J L z ⟶ outsideEdge q J L S H j u ⟶ nodeFloor q J L S H j u :=
+      (remaining.wk.wk.wk.impE Prf.hyp0).impE Prf.hyp1
+    have axis := floor_or_outside q J L S H j u hq
+    have band := floor_or_outside_band q J L S H i j u hq hL hS hH hl hr hj hu meshNear
+    have edge := floor_or_outside_edge q J L S H i j u hq hL hS hH hl hr hj hu meshNear
+    exact axis.wk.wk.wk.orE Prf.hyp0 (band.wk.wk.wk.wk.orE Prf.hyp0
+      (edge.wk.wk.wk.wk.wk.orE Prf.hyp0 (((rest.wk.wk.wk.impE hyp2).impE Prf.hyp1).impE Prf.hyp0)))
+  · exact node_floor_three_halves q J L S H j u hq.wk.wk.wk Prf.hyp0
 
 def remainingReport (q N y : PTm n) : Fm PTm n := CountedDiskPrincipalRawReport.reportTest remainingNode q N y
 
