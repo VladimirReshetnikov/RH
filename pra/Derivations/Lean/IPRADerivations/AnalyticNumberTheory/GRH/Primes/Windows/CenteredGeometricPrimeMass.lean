@@ -241,7 +241,8 @@ theorem uniform_mass_caps_for_harmonic_source (data : Data) (x T C : PTm n)
     (mul_le_mul_left two (add_le_add_right (num 4) cutoff)))
   exact .andI widened caps.andE₂
 
-private theorem source_pair_cap (data : Data) (i x T P C : PTm n)
+/-- The two literal centered source columns share the original denominator and cap. -/
+theorem source_pair_cap (data : Data) (i x T P C : PTm n)
     (hi : Γ ⊢[PRAAx] le i (scalarAt data.horizon x))
     (hN : Γ ⊢[PRAAx] le (scalarAt data.horizon x) (scalarAt data.grid.denominator x*T))
     (hq : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.modulus x))
