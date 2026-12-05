@@ -70,6 +70,60 @@ theorem cutoff_lt_two (L : ℕ) (hL : 0 < L) : ComplexQuarticBoxCover.left L < 2
   unfold ComplexQuarticBoxCover.left
   linarith
 
+theorem inBox_two {L H : ℕ} (hL : 0 < L) {t : ℝ} (ht : |t| ≤ (H : ℝ)) :
+    ComplexQuarticBoxCover.InBox L H ⟨2,t⟩ :=
+  ⟨(cutoff_lt_two L hL).le,by norm_num,ht⟩
+
+theorem eval_ne_zero_of_lower {P : Polynomial ℂ} {z : ℂ} {D : ℕ} (hD : 0 < D)
+    (hm : 1/(4*(D : ℝ)) ≤ ‖P.eval z‖) : P.eval z ≠ 0 := by
+  intro he
+  rw [he,norm_zero] at hm
+  have hpos : (0 : ℝ) < D := by exact_mod_cast hD
+  exact (not_le_of_gt (one_div_pos.2 (mul_pos (by norm_num) hpos))) hm
+
+theorem leading_ne_zero_of_eval_ne_zero {ι : Type*} {s : Finset ι} {α : ι → ℂ} {lead z : ℂ}
+    (hz : (OneSidedSplitPolynomial.splitPolynomial s α lead).eval z ≠ 0) : lead ≠ 0 := by
+  intro he
+  apply hz
+  rw [eval_splitPolynomial,he,MulZeroClass.zero_mul]
+
+theorem splitPolynomial_left_ne_zero {ι : Type*} {s : Finset ι} {α : ι → ℂ} {lead : ℂ}
+    (hlead : lead ≠ 0) {c : ℝ} (hleft : ∀ i ∈ s, safetyRadius s.card < |c-(α i).re|) (t : ℝ) :
+    (OneSidedSplitPolynomial.splitPolynomial s α lead).eval ⟨c,t⟩ ≠ 0 := by
+  rw [eval_splitPolynomial]
+  refine mul_ne_zero hlead (Finset.prod_ne_zero_iff.2 fun i hi => sub_ne_zero.2 fun he => ?_)
+  have hre : c = (α i).re := congrArg Complex.re he
+  have hp := (safetyRadius_pos s.card).trans (hleft i hi)
+  rw [hre,_root_.sub_self,abs_zero] at hp
+  exact (_root_.lt_irrefl (0 : ℝ)) hp
+
+theorem splitPolynomial_horiz_ne_zero {ι : Type*} {s : Finset ι} {α : ι → ℂ} {lead : ℂ}
+    (hlead : lead ≠ 0) {t : ℝ} (hsep : ∀ i ∈ s, safetyRadius s.card < |t-(α i).im|) (x : ℝ) :
+    (OneSidedSplitPolynomial.splitPolynomial s α lead).eval ⟨x,t⟩ ≠ 0 := by
+  rw [eval_splitPolynomial]
+  refine mul_ne_zero hlead (Finset.prod_ne_zero_iff.2 fun i hi => sub_ne_zero.2 fun he => ?_)
+  have him : t = (α i).im := congrArg Complex.im he
+  have hp := (safetyRadius_pos s.card).trans (hsep i hi)
+  rw [him,_root_.sub_self,abs_zero] at hp
+  exact (_root_.lt_irrefl (0 : ℝ)) hp
+
+theorem im_ne_of_safetyRadius {ι : Type*} {s : Finset ι} {α : ι → ℂ} {T : ℝ}
+    (hhs : ∀ i ∈ s, safetyRadius s.card < |T-(α i).im| ∧ safetyRadius s.card < |-T-(α i).im|) :
+    ∀ i ∈ s, T ≠ (α i).im ∧ -T ≠ (α i).im := fun i hi =>
+  ⟨sub_ne_zero.1 (abs_pos.1 ((safetyRadius_pos _).trans (hhs i hi).1)),
+    sub_ne_zero.1 (abs_pos.1 ((safetyRadius_pos _).trans (hhs i hi).2))⟩
+
+theorem root_re_lt_of_inBox_ne_zero {ι : Type*} {s : Finset ι} {α : ι → ℂ} {lead : ℂ}
+    {L rightHeight : ℕ} {T : ℝ} (hheight : T ≤ (rightHeight : ℝ))
+    (hmargin : ∀ z, ComplexQuarticBoxCover.InBox L rightHeight z →
+      (OneSidedSplitPolynomial.splitPolynomial s α lead).eval z ≠ 0) :
+    ∀ i ∈ s, (α i).re ≤ 2 → |(α i).im| ≤ T → (α i).re < ComplexQuarticBoxCover.left L := by
+  intro i hi hr ht
+  apply _root_.lt_of_not_ge
+  intro hre
+  apply hmargin (α i) ⟨hre,hr.trans (by norm_num),ht.trans hheight⟩
+  rw [eval_splitPolynomial,Finset.prod_eq_zero hi (_root_.sub_self _),MulZeroClass.mul_zero]
+
 /-- Select the complete original rectangle from one certified box and
 one literal split, with the original weighted left and horizontal bounds. -/
 theorem report_contour (m J L rightHeight D s : PTm n) (e : Fin n → ℕ) (H Y : ℕ)
@@ -116,7 +170,6 @@ theorem report_contour (m J L rightHeight D s : PTm n) (e : Fin n → ℕ) (H Y 
   let ids := Finset.range (termValue (length R) e)
   let α := fun i => readGaussian (entry R (num i)) e
   let leadingValue := readGaussian (leading m J k) e
-  let P := reportPolynomial m J k e
   let q := 4*termValue m e+1
   let jMax := termValue J e
   let N := meshDivisions ids.card jMax Y
@@ -136,41 +189,19 @@ theorem report_contour (m J L rightHeight D s : PTm n) (e : Fin n → ℕ) (H Y 
   let T := height jMax M b
   have hN : 0 < N := meshDivisions_pos ids.card jMax Y
   have hcleft : c ∈ Icc (1/4) (3/8) := abscissa_mem hN ha
-  have hlead : leadingValue ≠ 0 := by
-    intro he
+  have hlead : leadingValue ≠ 0 := leading_ne_zero_of_eval_ne_zero (s := ids) (α := α) (z := 2) fun he => by
     have hz := (report_disk_inputs m J k e hm hk 0 (Nat.zero_le _) (2 : ℂ) (by simp) (by norm_num)).2
-    change (1/8 : ℝ) ≤ ‖P.eval 2‖ at hz
-    rw [show P = reportPolynomial m J k e from rfl,reportPolynomial,eval_splitPolynomial] at hz
-    change (1/8 : ℝ) ≤ ‖leadingValue * ∏ i ∈ ids, (2-α i)‖ at hz
-    rw [he,MulZeroClass.zero_mul,norm_zero] at hz
+    change (1/8 : ℝ) ≤ ‖(reportPolynomial m J k e).eval 2‖ at hz
+    rw [reportPolynomial,he,norm_zero] at hz
     norm_num at hz
-  have hP (z : ℂ) (hno : ∀ i ∈ ids, z ≠ α i) : P.eval z ≠ 0 := by
-    rw [show P = reportPolynomial m J k e from rfl,reportPolynomial,eval_splitPolynomial]
-    exact mul_ne_zero hlead (Finset.prod_ne_zero_iff.2 fun i hi => sub_ne_zero.2 (hno i hi))
-  have hleft_ne (t : ℝ) : P.eval ⟨c,t⟩ ≠ 0 := by
-    refine hP _ (fun i hi he => ?_)
-    have hcoord : c = (α i).re := congrArg Complex.re he
-    have hp := (safetyRadius_pos ids.card).trans (hleft i hi)
-    change 0 < |c-(α i).re| at hp
-    rw [hcoord,_root_.sub_self,abs_zero] at hp
-    exact (_root_.lt_irrefl (0 : ℝ)) hp
-  have hhoriz_ne (x : ℝ) : P.eval ⟨x,T⟩ ≠ 0 ∧ P.eval ⟨x,-T⟩ ≠ 0 := by
-    have aux (t : ℝ) (hsep : ∀ i ∈ ids, safetyRadius ids.card < |t-(α i).im|) :
-        P.eval ⟨x,t⟩ ≠ 0 := by
-      refine hP _ (fun i hi he => ?_)
-      have hcoord : t = (α i).im := congrArg Complex.im he
-      have hp := (safetyRadius_pos ids.card).trans (hsep i hi)
-      rw [hcoord,_root_.sub_self,abs_zero] at hp
-      exact (_root_.lt_irrefl (0 : ℝ)) hp
-    exact ⟨aux T (fun i hi => (hhoriz i hi).1), aux (-T) (fun i hi => (hhoriz i hi).2)⟩
   have hheight : T ≤ (termValue rightHeight e : ℝ) := hT.2.trans (by exact_mod_cast hlo)
-  refine ⟨a,ha,b,hb,hcleft,hT,hleft,hhoriz,hleft_ne,hhoriz_ne,?_,?_,hleft_cost,hhoriz_cost⟩
-  · intro t ht
-    have hbox : ComplexQuarticBoxCover.InBox (termValue L e) (termValue rightHeight e) ⟨2,t⟩ :=
-      ⟨(cutoff_lt_two _ hL).le,by norm_num,ht.trans hheight⟩
-    exact certified_log_derivative m J L rightHeight D s e hm hL hD hhi hc hbox
-  · intro i hi _ hr ht
-    exact returned_root_real_lt m J L rightHeight D s e hm hL hD hhi hc i
-      (Finset.mem_range.1 hi) (hr.trans (by norm_num)) (ht.trans hheight)
+  refine ⟨a,ha,b,hb,hcleft,hT,hleft,hhoriz,
+    splitPolynomial_left_ne_zero hlead hleft,
+    fun x => ⟨splitPolynomial_horiz_ne_zero hlead (fun i hi => (hhoriz i hi).1) x,
+      splitPolynomial_horiz_ne_zero hlead (fun i hi => (hhoriz i hi).2) x⟩,
+    fun t ht => certified_log_derivative m J L rightHeight D s e hm hL hD hhi hc (inBox_two hL (ht.trans hheight)),
+    fun i hi _ hr ht => returned_root_real_lt m J L rightHeight D s e hm hL hD hhi hc i
+      (Finset.mem_range.1 hi) (hr.trans (by norm_num)) (ht.trans hheight),
+    hleft_cost,hhoriz_cost⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorContour

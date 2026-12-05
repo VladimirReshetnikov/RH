@@ -90,6 +90,14 @@ theorem table_canonical (F : PR 4) (hF : canonicalEvaluator F) (N q J s : PTm n)
     (hF (Δ := Δ) (Syn.shift q) (Syn.shift J) (Syn.shift s) (monus (Syn.shift N) (succ (var 0))))
   simpa only [Δ,Syn.shift,subst_table] using hc
 
+theorem table_canonical_of_at (F : PR 4) (f : ∀ {d : ℕ}, PTm d → PTm d → PTm d → PTm d → PTm d)
+    (hat : ∀ {d : ℕ} {Δ : List (Fm PTm d)} (q J s j : PTm d),
+      Δ ⊢[PRAAx] ConciseIPRA.PTm.app F ![q,J,s,j] ≐ f q J s j)
+    (hcan : ∀ {d : ℕ} {Δ : List (Fm PTm d)} (q J s j : PTm d),
+      Δ ⊢[PRAAx] canonical (f q J s j))
+    (N q J s : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients (table F N q J s) :=
+  table_canonical F (fun q' J' s' j' => canonical_congr (hat q' J' s' j') (hcan q' J' s' j')) N q J s
+
 /-- Ordinary complex value of a scheduled coefficient code. -/
 noncomputable def readCoefficient (F : PR 4) (q J s j : ℕ) : ℂ :=
   readGaussian (ConciseIPRA.PTm.app F ![var 0,var 1,var 2,var 3]) ![q,J,s,j]

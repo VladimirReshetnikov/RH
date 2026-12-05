@@ -57,6 +57,21 @@ theorem smoothingKernel_right (y Y h : ℝ) (hy : 0 < y) (hY : 0 < Y) (hh : 0 < 
 
 variable {n : ℕ}
 
+theorem boundary_ne_zero_of_edges {P : Polynomial ℂ} {c T : ℝ}
+    (hleft : ∀ t : ℝ, P.eval ⟨c,t⟩ ≠ 0)
+    (hhoriz : ∀ x : ℝ, P.eval ⟨x,T⟩ ≠ 0 ∧ P.eval ⟨x,-T⟩ ≠ 0)
+    (hright : ∀ t : ℝ, |t| ≤ T → P.eval ⟨2,t⟩ ≠ 0) :
+    ∀ z ∈ boundary c 2 (-T) T, P.eval z ≠ 0 := by
+  intro z hz
+  simp only [boundary,mem_union,mem_reProdIm,mem_insert_iff,mem_singleton_iff] at hz
+  have he : (⟨z.re,z.im⟩ : ℂ) = z := Complex.ext rfl rfl
+  rw [← he]
+  rcases hz with ⟨_, hbot | htop⟩ | ⟨hL | hR, him⟩
+  · rw [hbot]; exact (hhoriz z.re).2
+  · rw [htop]; exact (hhoriz z.re).1
+  · rw [hL]; exact hleft z.im
+  · rw [hR]; exact hright z.im (abs_le.2 him)
+
 /-- The kernel residue identity on the report rectangle applies to any
 split whose polynomial is nonzero along the selected edges. -/
 theorem split_report_signed_residues {ι : Type*} (ids : Finset ι) (α : ι → ℂ) (lead : ℂ)
@@ -78,21 +93,9 @@ theorem split_report_signed_residues {ι : Type*} (ids : Finset ι) (α : ι →
     linarith [hσ.1]
   have hσ₂ : σ ≤ 2 := by linarith [hσ.2]
   have hT₂ : -T ≤ T := by linarith
-  refine split_weighted_residues ids α lead hσ₂ hT₂
-    (isOpen_lt continuous_const continuous_re) hbox (smoothingKernel_right y Y h hy hY hh) ?_
-  intro z hz
-  simp only [boundary,mem_union,mem_reProdIm,mem_insert_iff,mem_singleton_iff] at hz
-  have he : (⟨z.re,z.im⟩ : ℂ) = z := Complex.ext rfl rfl
-  rw [← he]
-  rcases hz with ⟨_, hbot | htop⟩ | ⟨hL | hR, him⟩
-  · rw [hbot]
-    exact (hhoriz z.re).2
-  · rw [htop]
-    exact (hhoriz z.re).1
-  · rw [hL]
-    exact hleft z.im
-  · rw [hR]
-    exact hright z.im (abs_le.2 him)
+  exact split_weighted_residues ids α lead hσ₂ hT₂
+    (isOpen_lt continuous_const continuous_re) hbox (smoothingKernel_right y Y h hy hY hh)
+    (boundary_ne_zero_of_edges hleft hhoriz hright)
 
 /-- The contour identity holds for the actual split at the given selected
 edges. The right-edge margin from the grid check pays for nonvanishing. -/

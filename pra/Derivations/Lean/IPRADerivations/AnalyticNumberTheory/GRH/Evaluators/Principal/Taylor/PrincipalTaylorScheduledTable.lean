@@ -60,12 +60,10 @@ theorem scheduled_lookup (q J k i : PTm n) (hi : Γ ⊢[PRAAx] lt i (termCountFo
   (GaussianTaylorRows.lookup _ _ _ _ _ _ hi).eqTrans (scheduled_coefficient_at _ _ _ _)
 
 theorem scheduled_canonical (q J k : PTm n) : Γ ⊢[PRAAx]
-    canonicalCoefficients (scheduledTable q J k) := by
-  have hF : GaussianTaylorRows.canonicalEvaluator scheduledCoefficientF := by
-    intro d Δ q' J' s' j'
-    exact canonical_congr (scheduled_coefficient_at q' J' s' j')
-      (scheduled_coefficient_canonical q' J' s' j')
-  exact GaussianTaylorRows.table_canonical _ hF _ _ _ _
+    canonicalCoefficients (scheduledTable q J k) :=
+  GaussianTaylorRows.table_canonical_of_at _ _
+    (fun q' J' s' j' => scheduled_coefficient_at q' J' s' j')
+    (fun q' J' s' j' => scheduled_coefficient_canonical q' J' s' j') _ _ _ _
 
 /-- Centered Horner evaluation reads as the computed polynomial at the
 corresponding point in the report's original coordinate. -/
@@ -103,16 +101,9 @@ theorem read_scheduled_at_two_margin (q J k : PTm n) (e : Fin n → ℕ)
     (hq : 0 < termValue q e) (hk : 3 ≤ termValue k e) :
     1/8 ≤ ‖readGaussian (evaluate (scheduledTable q J k) (twoQuery J)) e‖ := by
   letI : NeZero (termValue q e) := ⟨hq.ne'⟩
-  have hz : ‖(2 : ℂ)-(anchor (termValue J e) : ℂ)‖ ≤ innerRadius (termValue J e) :=
-    mem_inner_disk_of_rectangle _ (by norm_num) (by norm_num) (by simp [abs_zero]; positivity)
-  have herr := computedApproximant_error (termValue q e) (termValue J e) (termValue k e) hz
-  have h₂ := norm_principal_at_two (termValue q e) (z := 2) (by norm_num)
-  have hsmall : (1/2 : ℝ)^(termValue k e) ≤ 1/8 :=
-    (pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1/2) (by norm_num) hk).trans_eq (by norm_num)
   rw [read_scheduled,read_twoQuery,sub_add_cancel]
-  have hnorm := norm_sub_norm_le (LFunctionTrivChar₁ (termValue q e) 2)
-    ((computedApproximant (termValue q e) (termValue J e) (termValue k e)).eval 2)
-  rw [norm_sub_rev] at hnorm
-  linarith only [herr.trans hsmall,h₂,hnorm]
+  exact QuarticTaylorScheduledTable.read_scheduled_at_two_margin_of hk
+    (computedApproximant_error _ _ _ (QuarticTaylorScheduledTable.mem_inner_disk_two _))
+    (norm_principal_at_two (termValue q e) (z := 2) (by norm_num))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorScheduledTable

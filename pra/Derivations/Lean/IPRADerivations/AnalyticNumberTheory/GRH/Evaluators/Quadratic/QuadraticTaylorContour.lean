@@ -23,11 +23,11 @@ open QuadraticTaylorDiskError (select_report_lines)
 open QuadraticTaylorRightContour (precision read_precision certified_log_derivative returned_root_real_lt)
 open QuadraticCharacterReading (character)
 open QuadraticRightBoxGrid (GridCertified)
-open QuarticTaylorContour (bins bottom weight cutoff_lt_two)
-open OneSidedLeftMesh (abscissa meshDivisions safetyRadius safetyRadius_pos)
+open QuarticTaylorContour (bins bottom weight inBox_two eval_ne_zero_of_lower
+  leading_ne_zero_of_eval_ne_zero splitPolynomial_left_ne_zero splitPolynomial_horiz_ne_zero)
+open OneSidedLeftMesh (abscissa meshDivisions safetyRadius)
 open OneSidedHorizontalMesh (height horizontalDivisions)
 open OneSidedLocalMajorant (phi)
-open OneSidedSplitPolynomial (eval_splitPolynomial)
 open scoped Interval BigOperators
 
 variable {n : ℕ}
@@ -79,8 +79,6 @@ theorem report_contour (q J L rightHeight D s : PTm n) (e : Fin n → ℕ) (H Y 
   let ids := Finset.range (termValue (length R) e)
   let α := fun i => readGaussian (entry R (num i)) e
   let leadingValue := readGaussian (leading q J k) e
-  let P := reportPolynomial q J k e
-  let modulus := termValue q e
   let jMax := termValue J e
   let N := meshDivisions ids.card jMax Y
   let M := horizontalDivisions ids.card
@@ -92,48 +90,18 @@ theorem report_contour (q J L rightHeight D s : PTm n) (e : Fin n → ℕ) (H Y 
     select_report_lines q J k e H Y hq hq₂ hJ hk
   let c := abscissa N a
   let T := height jMax M b
-  have hbox₂ : ComplexQuarticBoxCover.InBox (termValue L e) (termValue rightHeight e) 2 := by
-    refine ⟨?_,?_,?_⟩
-    · exact (cutoff_lt_two _ hL).le
-    · norm_num
-    · rw [show (2 : ℂ).im = 0 from by norm_num,abs_zero]
-      exact Nat.cast_nonneg _
-  have hlead : leadingValue ≠ 0 := by
-    intro he
-    have hz := (certified_log_derivative q J L rightHeight D s e hq hq₂ hL hD hhi hc hbox₂).1
-    change 1/(4*(termValue D e : ℝ)) ≤ ‖P.eval 2‖ at hz
-    rw [show P = reportPolynomial q J k e from rfl,reportPolynomial,eval_splitPolynomial] at hz
-    change 1/(4*(termValue D e : ℝ)) ≤ ‖leadingValue * ∏ i ∈ ids, (2-α i)‖ at hz
-    rw [he,MulZeroClass.zero_mul,norm_zero] at hz
-    have hpos : (0 : ℝ) < termValue D e := by exact_mod_cast hD
-    exact (not_le_of_gt (one_div_pos.2 (mul_pos (by norm_num) hpos))) hz
-  have hP (z : ℂ) (hno : ∀ i ∈ ids, z ≠ α i) : P.eval z ≠ 0 := by
-    rw [show P = reportPolynomial q J k e from rfl,reportPolynomial,eval_splitPolynomial]
-    exact mul_ne_zero hlead (Finset.prod_ne_zero_iff.2 fun i hi => sub_ne_zero.2 (hno i hi))
-  have hleft_ne (t : ℝ) : P.eval ⟨c,t⟩ ≠ 0 := by
-    refine hP _ (fun i hi he => ?_)
-    have hcoord : c = (α i).re := congrArg Complex.re he
-    have hp := (safetyRadius_pos ids.card).trans (hleft i hi)
-    change 0 < |c-(α i).re| at hp
-    rw [hcoord,_root_.sub_self,abs_zero] at hp
-    exact (_root_.lt_irrefl (0 : ℝ)) hp
-  have hhoriz_ne (x : ℝ) : P.eval ⟨x,T⟩ ≠ 0 ∧ P.eval ⟨x,-T⟩ ≠ 0 := by
-    have aux (t : ℝ) (hsep : ∀ i ∈ ids, safetyRadius ids.card < |t-(α i).im|) :
-        P.eval ⟨x,t⟩ ≠ 0 := by
-      refine hP _ (fun i hi he => ?_)
-      have hcoord : t = (α i).im := congrArg Complex.im he
-      have hp := (safetyRadius_pos ids.card).trans (hsep i hi)
-      rw [hcoord,_root_.sub_self,abs_zero] at hp
-      exact (_root_.lt_irrefl (0 : ℝ)) hp
-    exact ⟨aux T (fun i hi => (hhoriz i hi).1), aux (-T) (fun i hi => (hhoriz i hi).2)⟩
+  have hlead : leadingValue ≠ 0 := leading_ne_zero_of_eval_ne_zero (s := ids) (α := α) (z := ⟨2,0⟩) <|
+    eval_ne_zero_of_lower (P := reportPolynomial q J k e) hD
+      (certified_log_derivative q J L rightHeight D s e hq hq₂ hL hD hhi hc
+        (inBox_two hL (by simp [Nat.cast_nonneg]))).1
   have hheight : T ≤ (termValue rightHeight e : ℝ) := hT.2.trans (by exact_mod_cast hlo)
-  refine ⟨a,ha,b,hb,hcleft,hT,hleft,hhoriz,hleft_ne,hhoriz_ne,?_,?_,hleft_cost,hhoriz_cost⟩
-  · intro t ht
-    have hbox : ComplexQuarticBoxCover.InBox (termValue L e) (termValue rightHeight e) ⟨2,t⟩ :=
-      ⟨(cutoff_lt_two _ hL).le,by norm_num,ht.trans hheight⟩
-    exact certified_log_derivative q J L rightHeight D s e hq hq₂ hL hD hhi hc hbox
-  · intro i hi _ hr ht
-    exact returned_root_real_lt q J L rightHeight D s e hq hq₂ hL hD hhi hc i
-      (Finset.mem_range.1 hi) (hr.trans (by norm_num)) (ht.trans hheight)
+  refine ⟨a,ha,b,hb,hcleft,hT,hleft,hhoriz,
+    splitPolynomial_left_ne_zero hlead hleft,
+    fun x => ⟨splitPolynomial_horiz_ne_zero hlead (fun i hi => (hhoriz i hi).1) x,
+      splitPolynomial_horiz_ne_zero hlead (fun i hi => (hhoriz i hi).2) x⟩,
+    fun t ht => certified_log_derivative q J L rightHeight D s e hq hq₂ hL hD hhi hc (inBox_two hL (ht.trans hheight)),
+    fun i hi _ hr ht => returned_root_real_lt q J L rightHeight D s e hq hq₂ hL hD hhi hc i
+      (Finset.mem_range.1 hi) (hr.trans (by norm_num)) (ht.trans hheight),
+    hleft_cost,hhoriz_cost⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuadraticTaylorContour

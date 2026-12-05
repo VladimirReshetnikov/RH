@@ -20,19 +20,19 @@ open Complex DirichletCharacter Metric Set Polynomial
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open scoped BigOperators Interval
 open QuarticTaylorApproximation (anchor innerRadius left_disk_mem_inner_disk)
-open QuarticTaylorContour (bins bottom weight cutoff_lt_two)
+open QuarticTaylorContour (bins bottom weight inBox_two eval_ne_zero_of_lower
+  leading_ne_zero_of_eval_ne_zero splitPolynomial_left_ne_zero splitPolynomial_horiz_ne_zero
+  root_re_lt_of_inBox_ne_zero)
 open NonprincipalExponentCoefficient (TableMatches)
 open NonprincipalExponentRightBox (GridCertified log_derivative_error_of_certified_box)
 open QuadraticTaylorRightContour (precision read_precision)
 open QuarticSplitLogDerivative (comparisonPrecision comparisonCost comparison_payment)
 open OneSidedRightEdgeError (rightErrorStage right_error_of_pointwise)
-open OneSidedRectangleIntegral (rectIntegral)
-open OneSidedSelectedAverage (selected_smoothed_average_bound)
-open QuarticTaylorContourResidues (split_report_signed_residues)
+open OneSidedSelectedAverage (selected_smoothed_average_of_contour)
 open OneSidedRectangleResidues (crossed)
-open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial)
+open OneSidedSplitPolynomial (splitPolynomial)
 open OneSidedLocalMajorant (phi)
-open OneSidedLeftMesh (abscissa meshDivisions safetyRadius safetyRadius_pos)
+open OneSidedLeftMesh (abscissa meshDivisions safetyRadius)
 open OneSidedHorizontalMesh (height horizontalDivisions)
 open OneSidedHorizontalError (smoothingKernel)
 open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im)
@@ -110,69 +110,18 @@ theorem selected_average
     unfold comparisonCost at h
     push_cast at h
     simpa only [k,hk'] using h
-  have hb₂ (t : ℝ) (ht : |t| ≤ (termValue rightHeight e : ℝ)) :
-      InBox (termValue L e) (termValue rightHeight e) ⟨2,t⟩ :=
-    ⟨(cutoff_lt_two _ hL).le,by norm_num,ht⟩
-  have hmargin (z : ℂ) (hz : InBox (termValue L e) (termValue rightHeight e) z) : P.eval z ≠ 0 := by
-    intro he
-    have hm := (hcmp hz).1
-    rw [he,norm_zero] at hm
-    have hd : (0 : ℝ) < termValue D e := Nat.cast_pos.2 hD
-    exact (not_le_of_gt (one_div_pos.2 (mul_pos (by norm_num) hd))) hm
-  have hlead : lead ≠ 0 := by
-    intro he
-    have hn := hmargin ⟨2,0⟩ (hb₂ 0 (by simp [Nat.cast_nonneg]))
-    apply hn
-    dsimp only [P]
-    rw [eval_splitPolynomial,he,MulZeroClass.zero_mul]
-  have hn {z : ℂ} (hno : ∀ i ∈ s, z ≠ α i) : P.eval z ≠ 0 := by
-    dsimp only [P]
-    rw [eval_splitPolynomial]
-    exact mul_ne_zero hlead (Finset.prod_ne_zero_iff.2 fun i hi => sub_ne_zero.2 (hno i hi))
-  have hleft (t : ℝ) : P.eval ⟨c,t⟩ ≠ 0 := by
-    refine hn (fun i hi he => ?_)
-    have h := (safetyRadius_pos s.card).trans (hls i hi)
-    have hre : c = (α i).re := congrArg Complex.re he
-    change 0 < |c-(α i).re| at h
-    rw [hre,_root_.sub_self,abs_zero] at h
-    exact (_root_.lt_irrefl (0 : ℝ)) h
-  have hhoriz (x : ℝ) (t : ℝ) (hsep : ∀ i ∈ s, safetyRadius s.card < |t-(α i).im|) :
-      P.eval ⟨x,t⟩ ≠ 0 := by
-    refine hn (fun i hi he => ?_)
-    have h := (safetyRadius_pos s.card).trans (hsep i hi)
-    have him : t = (α i).im := congrArg Complex.im he
-    rw [him,_root_.sub_self,abs_zero] at h
-    exact (_root_.lt_irrefl (0 : ℝ)) h
-  have hrightP (t : ℝ) (ht : |t| ≤ T) : P.eval ⟨2,t⟩ ≠ 0 := hmargin _ (hb₂ t (ht.trans hheight'))
-  have hsep (i : ℕ) (hi : i ∈ s) : T ≠ (α i).im ∧ -T ≠ (α i).im :=
-    ⟨sub_ne_zero.1 (abs_pos.1 ((safetyRadius_pos _).trans (hhs i hi).1)),
-      sub_ne_zero.1 (abs_pos.1 ((safetyRadius_pos _).trans (hhs i hi).2))⟩
-  let K := smoothingKernel y (termValue Y e) H
-  let F := χ.LFunction
-  let f := fun t : ℝ => K (eulerPoint t)*(-deriv F (eulerPoint t)/F (eulerPoint t))
-  let g := fun z : ℂ => phi s α lead 0 z*K z
-  let res := ∑ i ∈ crossed s α c 2 (-T) T, K (α i)
-  have hJ' : (1 : ℝ) ≤ jMax := by exact_mod_cast hJ
-  have hT₀ : 0 ≤ T := zero_le_one.trans (hJ'.trans hT.1)
-  have hyY : y ≤ termValue Y e := by omega
-  have hy₀ : (0 : ℝ) < y := by exact_mod_cast Nat.pos_of_ne_zero (by omega : y ≠ 0)
-  have hY₀ : (0 : ℝ) < termValue Y e := hy₀.trans_le (by exact_mod_cast hyY)
-  have hh' : (1 : ℝ) ≤ H := by exact_mod_cast hH
-  have hh₀ : (0 : ℝ) < H := zero_lt_one.trans_le hh'
-  have hY' : (termValue Y e : ℝ) = (y : ℝ)+(H : ℝ) := by exact_mod_cast hY
-  have hc₂ : c ≤ 2 := by linarith [hc'.2]
-  have hsign : rectIntegral g c 2 (-T) T = -((2 : ℂ)*Real.pi*I)*res :=
-    split_report_signed_residues s α lead hc' hT₀ hy₀ hY₀ hh₀ hleft
-      (fun x => ⟨hhoriz x T (fun i hi => (hhs i hi).1),hhoriz x (-T) (fun i hi => (hhs i hi).2)⟩) hrightP
-  have hrerr : ‖∫ t in -T..T, g (eulerPoint t)-f t‖ < 1 := by
-    have he (t : ℝ) : g (eulerPoint t)-f t =
-        (phi s α lead 0 (eulerPoint t)+deriv F (eulerPoint t)/F (eulerPoint t))*K (eulerPoint t) := by
-      dsimp only [g,f]
-      simp only [div_eq_mul_inv]
-      ring
-    simp_rw [he]
+  have hmargin (z : ℂ) (hz : InBox (termValue L e) (termValue rightHeight e) z) : P.eval z ≠ 0 :=
+    eval_ne_zero_of_lower hD (hcmp hz).1
+  have hlead : lead ≠ 0 :=
+    leading_ne_zero_of_eval_ne_zero (hmargin ⟨2,0⟩ (inBox_two hL (by simp [Nat.cast_nonneg])))
+  have hleft := splitPolynomial_left_ne_zero hlead hls
+  have haverage := selected_smoothed_average_of_contour χ hχ s α lead y (termValue Y e) H
+    hy hH hY hJ hc' hT hheight hhs hleft
+    (fun x => ⟨splitPolynomial_horiz_ne_zero hlead (fun i hi => (hhs i hi).1) x,
+      splitPolynomial_horiz_ne_zero hlead (fun i hi => (hhs i hi).2) x⟩)
+    (fun t ht => hmargin _ (inBox_two hL (ht.trans hheight'))) hhcost fun hy₀ hh₀ hY' hT₀ => by
     refine right_error_of_pointwise J Y e hy₀ hh₀ hY' hT₀ hT.2
-      (fun z => phi s α lead 0 z+deriv F z/F z) ?_
+      (fun z => phi s α lead 0 z+deriv χ.LFunction z/χ.LFunction z) ?_
     intro t ht
     have heuler : eulerPoint t = ⟨2,t⟩ := Complex.ext (eulerPoint_re t) (eulerPoint_im t)
     have hφ : phi s α lead 0 (eulerPoint t) = -(P.derivative.eval (eulerPoint t)/P.eval (eulerPoint t)) := by
@@ -180,17 +129,8 @@ theorem selected_average
       change -(deriv (fun z => P.eval z) (eulerPoint t)/P.eval (eulerPoint t)) = _
       rw [Polynomial.deriv]
     rw [hφ,neg_add_eq_sub,norm_sub_rev,heuler]
-    exact (hcmp (hb₂ t (ht.trans hheight'))).2
-  have haverage := selected_smoothed_average_bound χ hχ s α lead hlead y (termValue Y e) H hy hyY
-    hh' hJ' hT.1 hc'.1 hc₂ hheight hsep hhcost hrightP hsign hrerr
-  refine ⟨a,ha,b,hb,hc',hT,?_,hleft,hhs,hlcost,haverage⟩
-  intro i hi _ hr ht
-  apply _root_.lt_of_not_ge
-  intro hre
-  have hz : InBox (termValue L e) (termValue rightHeight e) (α i) :=
-    ⟨hre,hr.trans (by norm_num),ht.trans hheight'⟩
-  apply hmargin _ hz
-  dsimp only [P]
-  rw [eval_splitPolynomial,Finset.prod_eq_zero hi (_root_.sub_self _),MulZeroClass.mul_zero]
+    exact (hcmp (inBox_two hL (ht.trans hheight'))).2
+  exact ⟨a,ha,b,hb,hc',hT,fun i hi _ hr ht => root_re_lt_of_inBox_ne_zero hheight' hmargin i hi hr ht,
+    hleft,hhs,hlcost,haverage⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalSelectedAverage

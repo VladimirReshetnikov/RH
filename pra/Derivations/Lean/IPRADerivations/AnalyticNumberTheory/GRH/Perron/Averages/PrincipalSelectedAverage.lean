@@ -18,17 +18,19 @@ open Complex DirichletCharacter Metric Set Polynomial
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open scoped BigOperators Interval
 open QuarticTaylorApproximation (anchor innerRadius)
-open QuarticTaylorContour (bins bottom weight cutoff_lt_two)
+open QuarticTaylorContour (bins bottom weight inBox_two eval_ne_zero_of_lower
+  leading_ne_zero_of_eval_ne_zero splitPolynomial_left_ne_zero splitPolynomial_horiz_ne_zero
+  im_ne_of_safetyRadius root_re_lt_of_inBox_ne_zero)
+open QuarticTaylorContourResidues (boundary_ne_zero_of_edges)
 open PrincipalRightRationalGrid (GridCertified)
 open PrincipalRightPrecision (precision precision_ge_three scheduled_log_derivative)
 open PrincipalContourInputs (select_principal_lines principal_right_payment)
 open OneSidedRightEdgeError (rightErrorStage)
 open OneSidedPrincipalAverageBudget (principal_centered_average_bound)
-open OneSidedRectangleIntegral (boundary)
 open OneSidedRectangleResidues (crossed)
-open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial)
+open OneSidedSplitPolynomial (splitPolynomial)
 open OneSidedLocalMajorant (phi)
-open OneSidedLeftMesh (abscissa meshDivisions safetyRadius safetyRadius_pos)
+open OneSidedLeftMesh (abscissa meshDivisions safetyRadius)
 open OneSidedHorizontalMesh (height horizontalDivisions)
 open OneSidedHorizontalError (smoothingKernel)
 open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im)
@@ -84,56 +86,16 @@ theorem selected_centered_average {ι : Type*} [DecidableEq ι]
   have hheight' : T ≤ (termValue rightHeight e : ℝ) := hT.2.trans (by exact_mod_cast hlo)
   have hcmp {z : ℂ} (hz : InBox (termValue L e) (termValue rightHeight e) z) :=
     scheduled_log_derivative q J L rightHeight D (rightErrorStage J Y) e hL hD hhi hc P hApprox hz
-  have hb₂ (t : ℝ) (ht : |t| ≤ (termValue rightHeight e : ℝ)) :
-      InBox (termValue L e) (termValue rightHeight e) ⟨2,t⟩ :=
-    ⟨(cutoff_lt_two _ hL).le,by norm_num,ht⟩
-  have hmargin (z : ℂ) (hz : InBox (termValue L e) (termValue rightHeight e) z) : P.eval z ≠ 0 := by
-    intro he
-    have hm := (hcmp hz).1
-    rw [he,norm_zero] at hm
-    have hd : (0 : ℝ) < termValue D e := Nat.cast_pos.2 hD
-    exact (not_le_of_gt (one_div_pos.2 (mul_pos (by norm_num) hd))) hm
-  have hlead : lead ≠ 0 := by
-    intro he
-    have hn := hmargin ⟨2,0⟩ (hb₂ 0 (by simp [Nat.cast_nonneg]))
-    apply hn
-    dsimp only [P]
-    rw [eval_splitPolynomial,he,MulZeroClass.zero_mul]
-  have hn {z : ℂ} (hno : ∀ i ∈ s, z ≠ α i) : P.eval z ≠ 0 := by
-    dsimp only [P]
-    rw [eval_splitPolynomial]
-    exact mul_ne_zero hlead (Finset.prod_ne_zero_iff.2 fun i hi => sub_ne_zero.2 (hno i hi))
-  have hleft (t : ℝ) : P.eval ⟨c,t⟩ ≠ 0 := by
-    refine hn (fun i hi he => ?_)
-    have h := (safetyRadius_pos s.card).trans (hls i hi)
-    have hre : c = (α i).re := congrArg Complex.re he
-    change 0 < |c-(α i).re| at h
-    rw [hre,_root_.sub_self,abs_zero] at h
-    exact (_root_.lt_irrefl (0 : ℝ)) h
-  have hhoriz (x : ℝ) (t : ℝ) (hsep : ∀ i ∈ s, safetyRadius s.card < |t-(α i).im|) :
-      P.eval ⟨x,t⟩ ≠ 0 := by
-    refine hn (fun i hi he => ?_)
-    have h := (safetyRadius_pos s.card).trans (hsep i hi)
-    have him : t = (α i).im := congrArg Complex.im he
-    rw [him,_root_.sub_self,abs_zero] at h
-    exact (_root_.lt_irrefl (0 : ℝ)) h
-  have hP : ∀ z ∈ boundary c 2 (-T) T, P.eval z ≠ 0 := by
-    intro z hz
-    simp only [boundary,mem_union,mem_reProdIm,mem_insert_iff,mem_singleton_iff] at hz
-    have he : (⟨z.re,z.im⟩ : ℂ) = z := Complex.ext rfl rfl
-    rw [← he]
-    rcases hz with ⟨_,hbot | htop⟩ | ⟨hL' | hR,him⟩
-    · rw [hbot]
-      exact hhoriz z.re (-T) (fun i hi => (hhs i hi).2)
-    · rw [htop]
-      exact hhoriz z.re T (fun i hi => (hhs i hi).1)
-    · rw [hL']; exact hleft z.im
-    · rw [hR]
-      exact hmargin _ (hb₂ _ ((abs_le.2 him).trans hheight'))
-  have hsep (i : ι) (hi : i ∈ s) : T ≠ (α i).im ∧ -T ≠ (α i).im :=
-    ⟨sub_ne_zero.1 (abs_pos.1 ((safetyRadius_pos _).trans (hhs i hi).1)),
-      sub_ne_zero.1 (abs_pos.1 ((safetyRadius_pos _).trans (hhs i hi).2))⟩
-  have hm (t : ℝ) (ht : |t| ≤ T) := (hcmp (hb₂ t (ht.trans hheight'))).2
+  have hmargin (z : ℂ) (hz : InBox (termValue L e) (termValue rightHeight e) z) : P.eval z ≠ 0 :=
+    eval_ne_zero_of_lower hD (hcmp hz).1
+  have hlead : lead ≠ 0 :=
+    leading_ne_zero_of_eval_ne_zero (hmargin ⟨2,0⟩ (inBox_two hL (by simp [Nat.cast_nonneg])))
+  have hleft := splitPolynomial_left_ne_zero hlead hls
+  have hP := boundary_ne_zero_of_edges hleft
+    (fun x => ⟨splitPolynomial_horiz_ne_zero hlead (fun i hi => (hhs i hi).1) x,
+      splitPolynomial_horiz_ne_zero hlead (fun i hi => (hhs i hi).2) x⟩)
+    (fun t ht => hmargin _ (inBox_two hL (ht.trans hheight')))
+  have hm (t : ℝ) (ht : |t| ≤ T) := (hcmp (inBox_two hL (ht.trans hheight'))).2
   have heuler (t : ℝ) : eulerPoint t = ⟨2,t⟩ := Complex.ext (eulerPoint_re t) (eulerPoint_im t)
   have hJ' : (1 : ℝ) ≤ jMax := by exact_mod_cast hJ
   have hY' : (termValue Y e : ℝ) = ((y+H : ℕ) : ℝ) := by exact_mod_cast hY
@@ -142,16 +104,10 @@ theorem selected_centered_average {ι : Type*} [DecidableEq ι]
   have hpay := principal_right_payment J Y e hT.2
   rw [hY'] at hpay
   have haverage := principal_centered_average_bound (termValue q e) s α lead y H hy hH
-    hJ' hT.1 hc' hscale hsep hhcost hP (fun t ht => by simpa only [heuler] using hm t ht) hpay
+    hJ' hT.1 hc' hscale (im_ne_of_safetyRadius hhs) hhcost hP
+    (fun t ht => by simpa only [heuler] using hm t ht) hpay
   rw [← hY] at haverage
-  refine ⟨a,ha,b,hb,hc',hT,?_,hleft,hhs,hlcost,haverage⟩
-  intro i hi _ hr ht
-  apply _root_.lt_of_not_ge
-  intro hre
-  have hz : InBox (termValue L e) (termValue rightHeight e) (α i) :=
-    ⟨hre,hr.trans (by norm_num),ht.trans hheight'⟩
-  apply hmargin _ hz
-  dsimp only [P]
-  rw [eval_splitPolynomial,Finset.prod_eq_zero hi (_root_.sub_self _),MulZeroClass.mul_zero]
+  exact ⟨a,ha,b,hb,hc',hT,fun i hi _ hr ht => root_re_lt_of_inBox_ne_zero hheight' hmargin i hi hr ht,
+    hleft,hhs,hlcost,haverage⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalSelectedAverage

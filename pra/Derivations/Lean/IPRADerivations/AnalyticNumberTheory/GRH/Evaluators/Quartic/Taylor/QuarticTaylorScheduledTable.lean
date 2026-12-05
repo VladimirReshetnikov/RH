@@ -120,23 +120,28 @@ theorem read_twoQuery (J : PTm n) (e : Fin n → ℕ) :
   · simp [readInteger,QuarticTaylorCoefficientReading.eval_anchor]
   · simp
 
+theorem mem_inner_disk_two (J : ℕ) :
+    ‖(2 : ℂ)-(QuarticTaylorApproximation.anchor J : ℂ)‖ ≤ QuarticTaylorApproximation.innerRadius J :=
+  QuarticTaylorApproximation.mem_inner_disk_of_rectangle J (by norm_num) (by norm_num)
+    (by simp [abs_zero]; positivity)
+
+theorem read_scheduled_at_two_margin_of {k : ℕ} {val target : ℂ} (hk : 3 ≤ k)
+    (herr : ‖val - target‖ ≤ (1/2 : ℝ)^k) (h₂ : (1/4 : ℝ) ≤ ‖target‖) :
+    (1/8 : ℝ) ≤ ‖val‖ := by
+  have hsmall : (1/2 : ℝ)^k ≤ 1/8 :=
+    (pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1/2) (by norm_num) hk).trans_eq (by norm_num)
+  have hnorm := norm_sub_norm_le target val
+  rw [norm_sub_rev] at hnorm
+  linarith only [herr.trans hsmall,h₂,hnorm]
+
 /-- At sufficient precision, the actual table has a standard-model
 nonzero evaluation at the center line. -/
 theorem read_scheduled_at_two_margin (m J k : PTm n) (e : Fin n → ℕ)
     (hm : Nat.Prime (4*termValue m e+1)) (hk : 3 ≤ termValue k e) :
     1/8 ≤ ‖readGaussian (evaluate (scheduledTable m J k) (twoQuery J)) e‖ := by
-  have hz : ‖(2 : ℂ)-(QuarticTaylorApproximation.anchor (termValue J e) : ℂ)‖ ≤
-      QuarticTaylorApproximation.innerRadius (termValue J e) :=
-    QuarticTaylorApproximation.mem_inner_disk_of_rectangle _ (by norm_num) (by norm_num)
-      (by simp [abs_zero]; positivity)
-  have herr := computedApproximant_error (termValue m e) (termValue J e) (termValue k e) hm hz
-  have h₂ := QuarticApproximantDiskBounds.norm_at_two hm (z := 2) (by norm_num)
-  have hsmall : (1/2 : ℝ)^(termValue k e) ≤ 1/8 :=
-    (pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1/2) (by norm_num) hk).trans_eq (by norm_num)
   rw [read_scheduled,read_twoQuery,sub_add_cancel]
-  have hnorm := norm_sub_norm_le ((character (termValue m e) hm).LFunction 2)
-    ((computedApproximant (termValue m e) (termValue J e) (termValue k e)).eval 2)
-  rw [norm_sub_rev] at hnorm
-  linarith only [herr.trans hsmall,h₂,hnorm]
+  exact read_scheduled_at_two_margin_of hk
+    (computedApproximant_error _ _ _ hm (mem_inner_disk_two _))
+    (QuarticApproximantDiskBounds.norm_at_two hm (z := 2) (by norm_num))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorScheduledTable
