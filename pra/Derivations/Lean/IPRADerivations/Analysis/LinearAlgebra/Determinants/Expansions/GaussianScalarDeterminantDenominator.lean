@@ -60,28 +60,16 @@ ipra_subst cellsHaveDen [subst_rowHasDen, Syn.subst_shift, Syn.shift_subst]
 
 theorem cell_has_den_at (A M N E i j : PTm n) (h : Γ ⊢[PRAAx] cellsHaveDen A M N E)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx] hasDen (cell A i j) E := by
-  have a : Γ ⊢[PRAAx] lt i M ⟶ rowHasDen A N E i := by
-    simpa only [cellsHaveDen, Fm.subst_imp, subst_lt, subst_rowHasDen, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using h.allE i
-  have b : Γ ⊢[PRAAx] lt j N ⟶ hasDen (cell A i j) E := by
-    simpa only [rowHasDen, Fm.subst_imp, subst_lt, subst_hasDen, subst_cell, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using (Prf.impE a hi).allE j
-  exact .impE b hj
+  have row : Γ ⊢[PRAAx] rowHasDen A N E i := by
+    ipra_elim h at i with [hi] using [cellsHaveDen]
+  ipra_elim row at j with [hj] using [rowHasDen]
 
 private theorem raw_product_has_den (A N w E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (h : Γ ⊢[PRAAx] cellsHaveDen A N N E) : Γ ⊢[PRAAx] hasDen (rawProduct A N w) (pw E N) := by
-  refine product_has_den factorBody N (factorData A N w) E hE (.allI (.impI ?_))
-  let A' := Syn.shift A
-  let N' := Syn.shift N
-  let w' := Syn.shift w
-  let E' := Syn.shift E
-  let Δ := lt (var 0) N' :: Γ.map Fm.shift
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] cellsHaveDen A' N' N' E' := by
-    simpa only [A', N', E', Syn.shift, Fm.shift, subst_cellsHaveDen] using h.shift
-  have iBound : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-  have cellDen := cell_has_den_at A' N' N' E' _ (var 0) shifted.wk (digit_bound N' w' (var 0) iBound) iBound
-  simpa only [Δ, A', N', w', E', Syn.shift, subst_factorData] using
-    has_den_congr (factor_body_at A' N' w' (var 0)).eqSymm (.eqRefl _) cellDen
+  refine product_has_den factorBody N (factorData A N w) E hE ?_
+  ipra_enter [hi] with [h]
+  exact has_den_congr (factor_body_at _ _ _ (var 0)).eqSymm (.eqRefl _)
+    (cell_has_den_at _ _ _ _ _ (var 0) h (digit_bound _ _ (var 0) hi) hi)
 
 private theorem sign_has_den_one (N w : PTm n) : Γ ⊢[PRAAx] hasDen (signPoint N w) one := by
   refine .orE (parity_cases N w) ?_ ?_
@@ -93,20 +81,14 @@ private theorem sign_has_den_one (N w : PTm n) : Γ ⊢[PRAAx] hasDen (signPoint
 theorem determinant_has_den (A N E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (h : Γ ⊢[PRAAx] cellsHaveDen A N N E) : Γ ⊢[PRAAx] hasDen (scalarDet A N) (pw E N) := by
   refine has_den_congr (scalar_leibniz A N).eqSymm (.eqRefl _) (?_ : Γ ⊢[PRAAx] hasDen (scalarSum A N) (pw E N))
-  refine sum_has_den signedBody _ _ _ (pw_one_le hE N) (.allI (.impI ?_))
-  let A' := Syn.shift A
-  let N' := Syn.shift N
-  let E' := Syn.shift E
-  let H := LeanProofs.IPRA.Foundations.RuntimePermutationWords.count N
-  let Δ := lt (var 0) (Syn.shift H) :: Γ.map Fm.shift
+  refine sum_has_den signedBody _ _ _ (pw_one_le hE N) ?_
+  ipra_enter [ht] with [hE, h]
+  let N' := subst (fun i => var i.succ) N
+  let E' := subst (fun i => var i.succ) E
   let w := wordCode N' (var 0)
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] cellsHaveDen A' N' N' E' := by
-    simpa only [A', N', E', Syn.shift, Fm.shift, subst_cellsHaveDen] using h.shift
-  have positive : Δ ⊢[PRAAx] le one E' := (Order.shift_one_le hE).wk
-  have product := qmul_has_den (signPoint N' w) (rawProduct A' N' w) one (pw E' N')
-    (le_refl _) (pw_one_le positive N') (sign_has_den_one N' w) (raw_product_has_den A' N' w E' positive shifted.wk)
-  simpa only [Δ, H, A', N', E', Syn.shift, subst_pairT, pw, subst_ap2] using
-    has_den_congr (signed_body_at A' N' (var 0)).eqSymm (one_mul (pw E' N')) product
+  have product := qmul_has_den (signPoint N' w) (rawProduct _ N' w) one (pw E' N')
+    (le_refl _) (pw_one_le hE N') (sign_has_den_one N' w) (raw_product_has_den _ N' w E' hE h)
+  exact has_den_congr (signed_body_at _ N' (var 0)).eqSymm (one_mul (pw E' N')) product
 
 /-- A computed positive common denominator from the original table entries. -/
 def tableCommonDen (A : PTm n) : PTm n := GaussianRationalNormalization.denominator (flatten A)
@@ -124,21 +106,13 @@ ipra_subst entriesHaveDen [subst_entry, subst_hasDen, Syn.subst_shift, Syn.shift
 
 private theorem entries_have_den_at (P E k : PTm n) (h : Γ ⊢[PRAAx] entriesHaveDen P (length P) E)
     (hk : Γ ⊢[PRAAx] lt k (length P)) : Γ ⊢[PRAAx] hasDen (entry P k) E := by
-  have gate : Γ ⊢[PRAAx] lt k (length P) ⟶ hasDen (entry P k) E := by
-    ipra_simpa_inst [entriesHaveDen, Fm.subst_imp, subst_lt, subst_length, subst_hasDen, subst_entry] using h.allE k
-  exact .impE gate hk
+  ipra_elim h at k with [hk] using [entriesHaveDen]
 
 private theorem product_entries_have_den (P : PTm n) : Γ ⊢[PRAAx] entriesHaveDen P (length P) (denominator P) := by
-  refine .allI (.impI ?_)
-  let P' := Syn.shift P
-  let Δ := lt (var 0) (Syn.shift (length P)) :: Γ.map Fm.shift
-  have hk : Δ ⊢[PRAAx] lt (var 0) (length P') := by
-    simpa only [Δ, P', Syn.shift, subst_length] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (length P)))
-  have den : Δ ⊢[PRAAx] hasDen (entry P' (var 0)) (denominator P') := by
-    refine .andI ?_ ?_
-    · exact dvd_of_eq' (positive_form (denominator_positive _)) (cofactor_clears .real P' (var 0) hk).eqSymm
-    · exact dvd_of_eq' (positive_form (denominator_positive _)) (cofactor_clears .imag P' (var 0) hk).eqSymm
-  simpa only [Δ, P', Syn.shift, subst_denominator] using den
+  unfold entriesHaveDen
+  ipra_enter [hk]
+  exact .andI (dvd_of_eq' (positive_form (denominator_positive _)) (cofactor_clears .real _ (var 0) hk).eqSymm)
+    (dvd_of_eq' (positive_form (denominator_positive _)) (cofactor_clears .imag _ (var 0) hk).eqSymm)
 
 private theorem flattened_cell_has_den (A i j E : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (length A)) (hj : Γ ⊢[PRAAx] lt j (length (entry A i)))
@@ -152,26 +126,12 @@ private theorem flattened_cell_has_den (A i j E : PTm n)
 
 private theorem table_cells_have_den_of_entries (A M N E : PTm n) (hA : Γ ⊢[PRAAx] shape A M N)
     (h : Γ ⊢[PRAAx] entriesHaveDen (flatten A) (length (flatten A)) E) : Γ ⊢[PRAAx] cellsHaveDen A M N E := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let A' := Syn.shift (Syn.shift A)
-  let M' := Syn.shift (Syn.shift M)
-  let N' := Syn.shift (Syn.shift N)
-  let E' := Syn.shift (Syn.shift E)
-  let Δ := lt (var 0) N' :: List.map Fm.shift (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift)
-  have hA' : Δ ⊢[PRAAx] shape A' M' N' := by
-    simpa only [Δ, A', M', N', Fm.shift, Syn.shift, subst_shape, List.map_cons] using hA.shift.wk.shift.wk
-  have h' : Δ ⊢[PRAAx] entriesHaveDen (flatten A') (length (flatten A')) E' := by
-    simpa only [Δ, A', E', Fm.shift, Syn.shift, subst_entriesHaveDen, flatten, flatMap, subst_fold,
-      subst_length, PTm.subst_zero, List.map_cons] using h.shift.wk.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 1) M' :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift M) Prf.hyp0).wk
-  have rowLength : Δ ⊢[PRAAx] lt (var 1) M' ⟶ length (entry A' (var 1)) ≐ N' := by
-    simpa only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_length, subst_entry, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using hA'.andE₂.allE (var 1)
-  have hj : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-  simpa only [Δ, A', N', E', Syn.shift, subst_cell, Syn.subst_var, Fin.succ_zero_eq_one] using
-    flattened_cell_has_den A' (var 1) (var 0) E' (lt_congr (.eqRefl _) hA'.andE₁.eqSymm hi)
-      (lt_congr (.eqRefl _) (Prf.impE rowLength hi).eqSymm hj) h'
+  unfold cellsHaveDen rowHasDen
+  ipra_enter [hi] with [hA, h] using [flatten, flatMap]
+  ipra_enter [hj] with [hA, h, hi] using [Fin.succ_zero_eq_one]
+  exact flattened_cell_has_den _ (var 1) (var 0) _
+    (lt_congr (.eqRefl _) hA.andE₁.eqSymm hi)
+    (lt_congr (.eqRefl _) (Prf.eqSymm (by ipra_elim hA.andE₂ at (var 1) with [hi])) hj) h
 
 /-- The table's computed positive denominator clears every original cell. -/
 theorem table_cells_have_den (A M N : PTm n) (hA : Γ ⊢[PRAAx] shape A M N) :
@@ -213,22 +173,15 @@ theorem table_lcm_den_positive (A : PTm n) : Γ ⊢[PRAAx] le one (tableLcmDen A
   Common.one_le_of_pos (Lc_pos pointDenPred _ _)
 
 private theorem lcm_entries_have_den (P : PTm n) : Γ ⊢[PRAAx] entriesHaveDen P (length P) (listLcmDen P) := by
-  refine .allI (.impI ?_)
-  let P' := Syn.shift P
-  let Δ := lt (var 0) (Syn.shift (length P)) :: Γ.map Fm.shift
-  have hk : Δ ⊢[PRAAx] lt (var 0) (length P') := by
-    simpa only [Δ, P', Syn.shift, subst_length] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (length P)))
+  unfold entriesHaveDen
+  ipra_enter [hk]
+  let P' := subst (fun i => var i.succ) P
   let q := entry P' (var 0)
-  have lcmDivides : Δ ⊢[PRAAx] dvd (pointLcm q) (listLcmDen P') :=
-    dvd_congr_left (point_lcm_at P' (var 0)) (m_dvd_Lc pointDenPred hk)
-  have rpos : Δ ⊢[PRAAx] denominatorOf (fstT q) ≐ succ (pred (denominatorOf (fstT q))) :=
-    positive_form (denominator_positive _)
-  have ipos : Δ ⊢[PRAAx] denominatorOf (sndT q) ≐ succ (pred (denominatorOf (sndT q))) :=
-    positive_form (denominator_positive _)
-  have both : Δ ⊢[PRAAx] hasDen q (listLcmDen P') :=
-    .andI (dvd_trans' rpos (point_lcm_positive q) (dvd_lcm_left rpos ipos) lcmDivides)
-      (dvd_trans' ipos (point_lcm_positive q) (dvd_lcm_right rpos ipos) lcmDivides)
-  simpa only [Δ, q, P', Syn.shift, subst_listLcmDen] using both
+  have lcmDivides := dvd_congr_left (point_lcm_at P' (var 0)) (m_dvd_Lc pointDenPred hk)
+  exact .andI (dvd_trans' (positive_form (denominator_positive _)) (point_lcm_positive q)
+      (dvd_lcm_left (positive_form (denominator_positive _)) (positive_form (denominator_positive _))) lcmDivides)
+    (dvd_trans' (positive_form (denominator_positive _)) (point_lcm_positive q)
+      (dvd_lcm_right (positive_form (denominator_positive _)) (positive_form (denominator_positive _))) lcmDivides)
 
 /-- The lcm clears every cell of the original shaped table. -/
 theorem table_cells_have_lcm_den (A M N : PTm n) (hA : Γ ⊢[PRAAx] shape A M N) :
@@ -237,15 +190,11 @@ theorem table_cells_have_lcm_den (A M N : PTm n) (hA : Γ ⊢[PRAAx] shape A M N
 
 private theorem list_lcm_den_dvd (P E : PTm n) (h : Γ ⊢[PRAAx] entriesHaveDen P (length P) E) :
     Γ ⊢[PRAAx] dvd (listLcmDen P) E := by
-  have hc := Lc_cong pointDenPred (x := E) (z := zero) (K := length P) (y := P) (.allI (.impI (by
-    let Δ := lt (var 0) (Syn.shift (length P)) :: Γ.map Fm.shift
-    let q := entry (Syn.shift P) (var 0)
-    have den : Δ ⊢[PRAAx] hasDen q (Syn.shift E) := Prf.impE h.allOpen.wk Prf.hyp0
-    have hq : Δ ⊢[PRAAx] dvd (pointLcm q) (Syn.shift E) :=
-      lcm_dvd_of (positive_form (denominator_positive _)) (positive_form (denominator_positive _)) den.andE₁ den.andE₂
-    have atTerm := dvd_congr_left (point_lcm_at (Syn.shift P) (var 0)).eqSymm hq
-    simpa only [Δ, Syn.shift, PTm.subst_zero] using atTerm.eqTrans (rem_zero _).eqSymm)))
-  exact hc.eqTrans (rem_zero _)
+  refine (Lc_cong pointDenPred (x := E) (z := zero) (K := length P) (y := P) ?_).eqTrans (rem_zero _)
+  ipra_enter [hk] with [h]
+  have den := entries_have_den_at _ _ (var 0) h hk
+  have hq := lcm_dvd_of (positive_form (denominator_positive _)) (positive_form (denominator_positive _)) den.andE₁ den.andE₂
+  exact (dvd_congr_left (point_lcm_at _ (var 0)).eqSymm hq).eqTrans (rem_zero _).eqSymm
 
 /-- The computed lcm divides the previously computed product of scalar denominators. -/
 theorem table_lcm_den_dvd_product (A : PTm n) : Γ ⊢[PRAAx] dvd (tableLcmDen A) (tableCommonDen A) :=

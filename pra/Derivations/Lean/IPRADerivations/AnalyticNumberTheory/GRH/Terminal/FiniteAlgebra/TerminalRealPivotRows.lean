@@ -53,19 +53,13 @@ ipra_subst realMatrix [subst_realRow, Syn.subst_shift, Syn.shift_subst]
 theorem real_matrix_at (A R N i j : PTm n) (h : Γ ⊢[PRAAx] realMatrix A R N)
     (hi : Γ ⊢[PRAAx] lt i R) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] point (cell A i j) ≐ cell A i j := by
-  have row : Γ ⊢[PRAAx] lt i R ⟶ realRow A N i := by
-    simpa only [realMatrix, Fm.subst_imp, subst_lt, subst_realRow, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using h.allE i
-  have coord : Γ ⊢[PRAAx] lt j N ⟶ point (cell A i j) ≐ cell A i j := by
-    simpa only [realRow, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_point, subst_cell,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using (Prf.impE row hi).allE j
-  exact .impE coord hj
+  have row : Γ ⊢[PRAAx] realRow A N i := by
+    ipra_elim h at i with [hi] using [realMatrix]
+  ipra_elim row at j with [hj] using [realRow]
 
 private theorem real_matrix_congr {A B R N : PTm n} (e : Γ ⊢[PRAAx] A ≐ B)
     (real : Γ ⊢[PRAAx] realMatrix A R N) : Γ ⊢[PRAAx] realMatrix B R N := by
-  let P : Fm PTm (n+1) := realMatrix (var 0) (Syn.shift R) (Syn.shift N)
-  ipra_simpa_inst [P, subst_realMatrix] using Prf.eqSubst1 P e (by
-    ipra_simpa_inst [P, subst_realMatrix] using real)
+  ipra_eqSubst (realMatrix (var 0) (Syn.shift R) (Syn.shift N)) using e, real
 
 private theorem inverse_real (A i p : PTm n) (fix : Γ ⊢[PRAAx] point (cell A i p) ≐ cell A i p)
     (nonzero : Γ ⊢[PRAAx] neg (pivot A i p ≐ GaussianRationalHorner.qzero)) :
@@ -94,16 +88,14 @@ private theorem elimination_cell_real (A R N i p a j : PTm n)
     (point_mul _ _).eqTrans (qmul_congr iv cut)
   have before := output_lookup A R N i p a j ha hj
   refine .orE (eq_or_ne a i) ?_ ?_
-  · have same : (a ≐ i) :: Γ ⊢[PRAAx] GaussianRationalRowElimination.entryValue A i p a j ≐ normalizedPivot A i p j :=
-      sel_one (eqb_of_eq Prf.hyp0)
-    have after := before.wk.eqTrans same
-    exact (point_congr after).eqTrans (normalized.wk.eqTrans after.eqSymm)
-  · let Δ := neg (a ≐ i) :: Γ
-    have diff := other_row (Γ := Δ) A i p a j Prf.hyp0
-    have after := before.wk.eqTrans diff
-    have mul := (point_mul (Γ := Δ) (cell A a p) (normalizedPivot A i p j)).eqTrans
-      (qmul_congr (real_matrix_at A R N a p real ha hp).wk normalized.wk)
-    have sub := (point_sub (Γ := Δ) _ _).eqTrans (qsub_congr (real_matrix_at A R N a j real ha hj).wk mul)
+  · ipra_branch hEq with [before, normalized]
+    have after := before.eqTrans (sel_one (eqb_of_eq hEq))
+    exact (point_congr after).eqTrans (normalized.eqTrans after.eqSymm)
+  · ipra_branch hNe with [before, real, ha, hp, hj, normalized]
+    have after := before.eqTrans (other_row _ _ _ _ _ hNe)
+    have mul := (point_mul (cell _ _ _) _).eqTrans
+      (qmul_congr (real_matrix_at _ _ _ _ _ real ha hp) normalized)
+    have sub := (point_sub _ _).eqTrans (qsub_congr (real_matrix_at _ _ _ _ _ real ha hj) mul)
     exact (point_congr after).eqTrans (sub.eqTrans after.eqSymm)
 
 private theorem eliminate_real (A R N i p : PTm n) (real : Γ ⊢[PRAAx] realMatrix A R N)
@@ -111,33 +103,20 @@ private theorem eliminate_real (A R N i p : PTm n) (real : Γ ⊢[PRAAx] realMat
     (nz : Γ ⊢[PRAAx] neg (pivot A i p ≐ GaussianRationalHorner.qzero)) :
     Γ ⊢[PRAAx] realMatrix (eliminate A R N i p) R N := by
   unfold realMatrix realRow
-  refine .allI (.impI (.allI (.impI ?_)))
-  let sh (x : PTm n) := Syn.shift (Syn.shift x)
-  let a : PTm (n+1+1) := var (Fin.succ 0)
-  let j : PTm (n+1+1) := var 0
-  let Δ := lt j (sh N) :: (lt (var 0) (Syn.shift R) :: Γ.map Fm.shift).map Fm.shift
-  have ha : Δ ⊢[PRAAx] lt a (sh R) :=
-    (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift R) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (Syn.shift R))).wk
-  have hj : Δ ⊢[PRAAx] lt j (sh N) := Prf.hyp0
-  have real' : Δ ⊢[PRAAx] realMatrix (sh A) (sh R) (sh N) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_realMatrix] using real.shift.wk.shift.wk
-  have nz' : Δ ⊢[PRAAx] neg (pivot (sh A) (sh i) (sh p) ≐ GaussianRationalHorner.qzero) := by
-    simpa only [Δ, sh, Fm.shift, neg, Fm.subst_imp, Fm.subst_eq, Fm.subst_bot, Syn.shift, GaussianRationalRowElimination.subst_pivot,
-      GaussianRationalHorner.subst_qzero] using nz.shift.wk.shift.wk
-  have h := elimination_cell_real (Γ := Δ) (sh A) (sh R) (sh N) (sh i) (sh p) a j real'
-    (Order.shift_lt (Order.shift_lt hi).wk).wk (Order.shift_lt (Order.shift_lt hp).wk).wk ha hj nz'
-  simpa only [Δ, sh, a, j, Syn.shift, Syn.subst_var, subst_point, subst_cell,
-    GaussianRationalRowElimination.subst_eliminate] using h
+  ipra_enter [ha] with [real, hi, hp, nz]
+  ipra_enter [hj] with [real, hi, hp, nz, ha] using [Fin.succ_zero_eq_one]
+  exact elimination_cell_real _ _ _ _ _ (var 1) (var 0) real hi hp ha hj nz
 
 private theorem next_real (A R N H c p : PTm n) (real : Γ ⊢[PRAAx] realMatrix A R N)
     (hA : Γ ⊢[PRAAx] shape A R N) (hp : Γ ⊢[PRAAx] lt p N) :
     Γ ⊢[PRAAx] realMatrix (next A R N H c p) R N := by
   refine .orE (flag_cases A R H c p) ?_ ?_
-  · exact real_matrix_congr (next_failure A R N H c p Prf.hyp0).eqSymm real.wk
-  · have input := selected_input A R N H c p hA.wk hp.wk Prf.hyp0
-    exact real_matrix_congr (next_success A R N H c p Prf.hyp0).eqSymm
-      (eliminate_real A R N (selected A R H c p) p real.wk input.andE₂.andE₁ hp.wk input.andE₂.andE₂.andE₂)
+  · ipra_branch h0 with [real]
+    exact real_matrix_congr (next_failure _ _ _ _ _ _ h0).eqSymm real
+  · ipra_branch h1 with [real, hA, hp]
+    have input := selected_input _ _ _ _ _ _ hA hp h1
+    exact real_matrix_congr (next_success _ _ _ _ _ _ h1).eqSymm
+      (eliminate_real _ _ _ _ _ real input.andE₂.andE₁ hp input.andE₂.andE₂.andE₂)
 
 private def realSyntax (A R N : PTm n) : BFm n := .all R
   (.all (Syn.shift N) (.eq (point (cell (Syn.shift (Syn.shift A)) (var 1) (var 0)))
@@ -157,24 +136,11 @@ private theorem matrix_real (A R N c : PTm n) (real : Γ ⊢[PRAAx] realMatrix A
       exact .impI (real_matrix_congr (matrix_zero A R N).eqSymm.wk real.wk)
     · simp only [S, BFm.le, formula, real_formula, Fm.subst_imp, Fm.subst_eq, PTm.subst_monus, PTm.subst_zero, subst_realMatrix, subst_matrix,
         Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      let A' := Syn.shift A
-      let R' := Syn.shift R
-      let N' := Syn.shift N
-      let c' : PTm (n+1) := var 0
-      have hA' : Γ.map Fm.shift ⊢[PRAAx] shape A' R' N' := by
-        simpa only [A', R', N', Fm.shift, Syn.shift, GaussianRationalRowElimination.subst_shape] using hA.shift
-      let Δ := lt c' N' :: (le c' N' ⟶ realMatrix (matrix A' R' N' c') R' N') :: Γ.map Fm.shift
-      have ltC : Δ ⊢[PRAAx] lt c' N' := Prf.hyp0
-      have prior : Δ ⊢[PRAAx] realMatrix (matrix A' R' N' c') R' N' :=
-        Prf.impE Prf.hyp1 (le_of_lt ltC)
-      exact real_matrix_congr (matrix_succ A' R' N' c').eqSymm
-        (next_real (matrix A' R' N' c') R' N' (history A' R' N' c') c' c'
-          prior (matrix_shape A' R' N' c' hA'.wk.wk) ltC)
-  have fact : Γ ⊢[PRAAx] le c N ⟶ realMatrix (matrix A R N c) R N := by
-    simpa only [S, BFm.le, formula, real_formula, le, Fm.subst_imp, Fm.subst_eq, PTm.subst_monus, PTm.subst_zero, subst_realMatrix, subst_matrix,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE c
-  exact .impE fact hc
+      ipra_step [ih] with [hA]
+      ipra_enter [ltC] with [ih, hA]
+      exact real_matrix_congr (matrix_succ _ _ _ _).eqSymm
+        (next_real _ _ _ _ (var 0) (var 0) (ih.impE (le_of_lt ltC)) (matrix_shape _ _ _ _ hA) ltC)
+  ipra_elim all at c with [hc] using [S, BFm.le, formula, real_formula, le]
 
 /-- Every entry of the exact final elimination matrix is real. -/
 theorem final_matrix_real (A R N : PTm n) (real : Γ ⊢[PRAAx] realMatrix A R N)
@@ -185,25 +151,11 @@ theorem final_matrix_real (A R N : PTm n) (real : Γ ⊢[PRAAx] realMatrix A R N
 theorem pivot_rows_real (A R N : PTm n) (real : Γ ⊢[PRAAx] realMatrix A R N)
     (hA : Γ ⊢[PRAAx] shape A R N) : Γ ⊢[PRAAx] realMatrix (pivotRows A R N) (rank A R N) N := by
   unfold realMatrix realRow
-  refine .allI (.impI (.allI (.impI ?_)))
-  let sh (x : PTm n) := Syn.shift (Syn.shift x)
-  let i : PTm (n+1+1) := var (Fin.succ 0)
-  let j : PTm (n+1+1) := var 0
-  let Δ := lt j (sh N) :: (lt (var 0) (Syn.shift (rank A R N)) :: Γ.map Fm.shift).map Fm.shift
-  have live : Δ ⊢[PRAAx] lt i (sh (rank A R N)) :=
-    (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift (rank A R N)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (Syn.shift (rank A R N)))).wk
-  have hi : Δ ⊢[PRAAx] lt i (rank (sh A) (sh R) (sh N)) := by
-    simpa only [sh, Syn.shift, subst_rank] using live
-  have hj : Δ ⊢[PRAAx] lt j (sh N) := Prf.hyp0
-  have hA' : Δ ⊢[PRAAx] shape (sh A) (sh R) (sh N) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, GaussianRationalRowElimination.subst_shape] using hA.shift.wk.shift.wk
-  have real' : Δ ⊢[PRAAx] realMatrix (sh A) (sh R) (sh N) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_realMatrix] using real.shift.wk.shift.wk
-  have read := entry_congr (pivot_rows_lookup (sh A) (sh R) (sh N) i hi) (.eqRefl j)
-  have h := real_matrix_at _ (sh R) (sh N) _ j (final_matrix_real _ _ _ real' hA')
-    (row_index_bound (sh A) (sh R) (sh N) i hi) hj
-  have result := (point_congr read).eqTrans (h.eqTrans read.eqSymm)
-  simpa only [Δ, sh, i, j, Syn.shift, Syn.subst_var, subst_point, subst_cell, subst_pivotRows, cell] using result
+  ipra_enter [hi] with [real, hA]
+  ipra_enter [hj] with [real, hA, hi] using [Fin.succ_zero_eq_one]
+  have read := entry_congr (pivot_rows_lookup _ _ _ (var 1) hi) (.eqRefl (var 0))
+  have h := real_matrix_at _ _ _ _ (var 0) (final_matrix_real _ _ _ real hA)
+    (row_index_bound _ _ _ (var 1) hi) hj
+  exact (point_congr read).eqTrans (h.eqTrans read.eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRealPivotRows

@@ -57,9 +57,7 @@ def sides (N L U : PTm n) : Fm PTm n :=
 
 theorem side_at (N L U k : PTm n) (h : Γ ⊢[PRAAx] sides N L U)
     (hk : Γ ⊢[PRAAx] lt k N) : Γ ⊢[PRAAx] side L U k := by
-  have all := Prf.allE k h
-  simp only [Fm.subst_imp, subst_lt, subst_side, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at all
-  exact .impE all hk
+  ipra_elim h at k with [hk] using [sides]
 
 theorem width_positive (L U k : PTm n) (h : Γ ⊢[PRAAx] side L U k) :
     Γ ⊢[PRAAx] le one (width L U k) := by
@@ -89,11 +87,8 @@ theorem widths_length (N L U : PTm n) : Γ ⊢[PRAAx] length (widths N L U) ≐ 
 
 theorem widthsBody_at (L U k : PTm n) :
     Γ ⊢[PRAAx] inst2 widthsBody k (pairT L U) ≐ width L U k := by
-  have h := Prf.eqCongr (Γ := Γ) (width (var 0) (var 1) (var 2) : PTm 3)
-    (σ := ![fstT (pairT L U),sndT (pairT L U),k]) (σ' := ![L,U,k])
-    (fun a => by fin_cases a; exact fst_pair _ _; exact snd_pair _ _; exact .eqRefl _)
-  simpa only [widthsBody, inst2, subst_width, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using h
+  ipra_congr (width (var 0) (var 1) (var 2) : PTm 3) with [fst_pair L U, snd_pair L U, .eqRefl k]
+    using [widthsBody, inst2]
 
 theorem widths_lookup (N L U k : PTm n) (hk : Γ ⊢[PRAAx] lt k N) :
     Γ ⊢[PRAAx] entry (widths N L U) k ≐ width L U k :=
@@ -101,13 +96,10 @@ theorem widths_lookup (N L U k : PTm n) (hk : Γ ⊢[PRAAx] lt k N) :
 
 theorem widths_positive (N L U : PTm n) (h : Γ ⊢[PRAAx] sides N L U) :
     Γ ⊢[PRAAx] MinkowskiMixedRadix.positive N (widths N L U) := by
-  refine .allI (.impI ?_)
-  have guards : Γ.map Fm.shift ⊢[PRAAx] sides (Syn.shift N) (Syn.shift L) (Syn.shift U) := by
-    simpa only [Fm.shift, subst_sides, Syn.shift] using h.shift
-  have hp := width_positive _ _ _ (side_at _ _ _ _ guards.wk
-    (Prf.hyp0 : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx] _))
-  simpa only [Syn.shift, subst_widths] using
-    le_congr (.eqRefl _) (widths_lookup _ _ _ _ Prf.hyp0).eqSymm hp
+  unfold MinkowskiMixedRadix.positive
+  ipra_enter [hk] with [h]
+  exact le_congr (.eqRefl _) (widths_lookup _ _ _ (var 0) hk).eqSymm
+    (width_positive _ _ _ (side_at _ _ _ (var 0) h hk))
 
 /-- Actual finite point count, the product of the computed positive widths. -/
 def count (N L U : PTm n) : PTm n := MinkowskiMixedRadix.count N (widths N L U)
@@ -195,11 +187,9 @@ theorem point_inside_at (N L U i k : PTm n) (h : Γ ⊢[PRAAx] sides N L U)
 
 theorem point_inside (N L U i : PTm n) (h : Γ ⊢[PRAAx] sides N L U) :
     Γ ⊢[PRAAx] inside N L U (point N L U i) := by
-  refine .allI (.impI ?_)
-  have guards : Γ.map Fm.shift ⊢[PRAAx] sides (Syn.shift N) (Syn.shift L) (Syn.shift U) := by
-    simpa only [Fm.shift, subst_sides, Syn.shift] using h.shift
-  simpa only [Syn.shift, subst_point] using
-    point_inside_at (Syn.shift N) (Syn.shift L) (Syn.shift U) (Syn.shift i) (var 0) guards.wk Prf.hyp0
+  unfold inside
+  ipra_enter [hk] with [h]
+  exact point_inside_at _ _ _ _ (var 0) h hk
 
 /-- Equality of decoded points forces equality of their actual natural digits;
 the common signed lower endpoint cancels in the object-theory ring. -/
@@ -258,23 +248,13 @@ theorem points_lookup (N L U i : PTm n) (hi : Γ ⊢[PRAAx] lt i (count N L U)) 
 
 theorem inside_congr (N L U a b : PTm n) (he : Γ ⊢[PRAAx] a ≐ b)
     (h : Γ ⊢[PRAAx] inside N L U a) : Γ ⊢[PRAAx] inside N L U b := by
-  have input : Γ ⊢[PRAAx] (inside (var 0) (var 1) (var 2) (var 3)).subst ![N,L,U,a] := by
-    simpa only [subst_inside, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] using h
-  have out := Prf.eqSubst (inside (var 0) (var 1) (var 2) (var 3)) ![N,L,U,a] ![N,L,U,b]
-    (fun k => by fin_cases k <;> first | exact he | exact .eqRefl _) input
-  simpa only [subst_inside, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] using out
+  ipra_eqSubsts (inside (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
+    with [.eqRefl N, .eqRefl L, .eqRefl U, he] from h
 
 theorem differentCoordinate_congr (N a b a' b' : PTm n) (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b')
     (h : Γ ⊢[PRAAx] MinkowskiMesh.differentCoordinate N a b) : Γ ⊢[PRAAx] MinkowskiMesh.differentCoordinate N a' b' := by
-  have input : Γ ⊢[PRAAx] (MinkowskiMesh.differentCoordinate (var 0) (var 1) (var 2)).subst ![N,a,b] := by
-    simpa only [MinkowskiMesh.subst_differentCoordinate, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using h
-  have out := Prf.eqSubst (MinkowskiMesh.differentCoordinate (var 0) (var 1) (var 2)) ![N,a,b] ![N,a',b']
-    (fun k => by fin_cases k <;> first | exact ha | exact hb | exact .eqRefl _) input
-  simpa only [MinkowskiMesh.subst_differentCoordinate, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using out
+  ipra_eqSubsts (MinkowskiMesh.differentCoordinate (var 0) (var 1) (var 2) : Fm PTm 3)
+    with [.eqRefl N, ha, hb] from h
 
 /-- Each in-range entry is a genuine runtime-dimensional point in the box. -/
 theorem points_inside (N L U i : PTm n) (h : Γ ⊢[PRAAx] sides N L U)
@@ -296,25 +276,11 @@ theorem points_distinct (N L U i j : PTm n) (h : Γ ⊢[PRAAx] sides N L U)
 theorem points_prefixDistinct (N m L U : PTm n) (h : Γ ⊢[PRAAx] sides N L U)
     (hsize : Γ ⊢[PRAAx] le (succ (MinkowskiMesh.horizon N m)) (count N L U)) :
     Γ ⊢[PRAAx] MinkowskiMesh.prefixDistinct N m (points N L U) := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (var 1) ::
-    le (var 1) (MinkowskiMesh.horizon (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift m))) ::
-      (Γ.map Fm.shift).map Fm.shift
-  have guards : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      sides (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift U)) := by
-    simpa only [Fm.shift, subst_sides, Syn.shift] using h.shift.shift
-  have enough : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      le (succ (MinkowskiMesh.horizon (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift m))))
-        (count (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift U))) := by
-    simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_succ,
-      MinkowskiMesh.subst_horizon, subst_count, Syn.shift] using hsize.shift.shift
-  have jbound : Δ ⊢[PRAAx] lt (var 1)
-      (count (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift U))) :=
-    le_trans (Order.succ_le_succ Prf.hyp1) enough.wk.wk
-  have ibound := lt_of_lt_of_le (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (var 1)) (le_of_lt jbound)
-  have out := points_distinct _ _ _ _ _ guards.wk.wk ibound jbound Prf.hyp0
-  simpa only [List.map_cons, Fm.shift, subst_le, MinkowskiMesh.subst_horizon, Syn.shift,
-    Syn.subst_var, Fin.succ_zero_eq_one, subst_points] using out
+  unfold MinkowskiMesh.prefixDistinct
+  ipra_enter [hj] with [h, hsize]
+  ipra_enter [hij] with [h, hsize, hj] using [Fin.succ_zero_eq_one]
+  have jbound := le_trans (Order.succ_le_succ hj) hsize
+  exact points_distinct _ _ _ (var 0) (var 1) h (lt_of_lt_of_le hij (le_of_lt jbound)) jbound hij
 
 /-- One actual integer box already supplies the full mesh extractor input when
 its computed product count is large enough. No distinctness premise remains. -/

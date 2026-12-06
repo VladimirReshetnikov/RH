@@ -1,5 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.MinkowskiResidues
 import IPRADerivations.Core.ProdLemmas
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual runtime mixed-radix digits for finite boxes
@@ -55,29 +56,19 @@ def positive (N W : PTm n) : Fm PTm n :=
 
 theorem positive_at (N W k : PTm n) (h : Γ ⊢[PRAAx] positive N W)
     (hk : Γ ⊢[PRAAx] lt k N) : Γ ⊢[PRAAx] le one (entry W k) := by
-  have all := Prf.allE k h
-  simp only [Fm.subst_imp, subst_lt, subst_le, subst_entry, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at all
-  exact .impE all hk
+  ipra_elim h at k with [hk] using [positive]
 
 theorem positive_prefix (N W k : PTm n) (h : Γ ⊢[PRAAx] positive N W)
     (hk : Γ ⊢[PRAAx] le k N) : Γ ⊢[PRAAx] positive k W := by
-  refine .allI (.impI ?_)
-  have bounded := LeanProofs.IPRA.Order.shift_le hk
-  have pos : Γ.map Fm.shift ⊢[PRAAx] positive (Syn.shift N) (Syn.shift W) := by
-    simpa only [Fm.shift, subst_positive, Syn.shift] using h.shift
-  exact positive_at _ _ _ pos.wk (lt_of_lt_of_le Prf.hyp0 bounded.wk)
+  unfold positive
+  ipra_enter [hj] with [h, hk]
+  exact positive_at _ _ _ h (lt_of_lt_of_le hj hk)
 
 theorem count_positive (N W : PTm n) (h : Γ ⊢[PRAAx] positive N W) :
     Γ ⊢[PRAAx] le one (count N W) := by
-  refine prod_one_le_bounded widthBody W N (.allI (.impI ?_))
-  have pos : Γ.map Fm.shift ⊢[PRAAx] positive (Syn.shift N) (Syn.shift W) := by
-    simpa only [Fm.shift, subst_positive, Syn.shift] using h.shift
-  have hp : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx]
-      le one (entry (Syn.shift W) (var 0)) :=
-    positive_at (Syn.shift N) (Syn.shift W) (var 0) pos.wk Prf.hyp0
-  simpa only [widthBody, inst2, subst_entry, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one] using hp
+  refine prod_one_le_bounded widthBody W N ?_
+  ipra_enter [hk] with [h] using [widthBody, inst2]
+  exact positive_at _ _ _ h hk
 
 /-- Division below a positive divisor returns the original remainder. -/
 theorem rem_small (i P : PTm n) (hP : Γ ⊢[PRAAx] le one P)
@@ -114,10 +105,7 @@ def digitsEqual (N W i j : PTm n) : Fm PTm n :=
 
 theorem digitsEqual_at (N W i j k : PTm n) (h : Γ ⊢[PRAAx] digitsEqual N W i j)
     (hk : Γ ⊢[PRAAx] lt k N) : Γ ⊢[PRAAx] digit W i k ≐ digit W j k := by
-  have all := Prf.allE k h
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_digit, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at all
-  exact .impE all hk
+  ipra_elim h at k with [hk] using [digitsEqual]
 
 /-- This induction is quantifier-free: its invariant is an implication between
 natural order and one equality of actual prefix remainders. -/
@@ -126,24 +114,13 @@ theorem prefix_remainders_equal (N W i j : PTm n) (h : Γ ⊢[PRAAx] positive N 
     Γ ⊢[PRAAx] rem i (count N W) ≐ rem j (count N W) := by
   let P : Fm PTm (n + 1) :=
     rem (Syn.shift i) (count (var 0) (Syn.shift W)) ≐ rem (Syn.shift j) (count (var 0) (Syn.shift W))
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · ipra_ind_simp [P, subst_ap2, subst_count, Syn.subst_inst_shift]
-      exact ((congrAp2 remF (.eqRefl _) (count_zero W)).eqTrans (rem_one i)).eqTrans
-        ((congrAp2 remF (.eqRefl _) (count_zero W)).eqTrans (rem_one j)).eqSymm
-    · ipra_ind_simp [P, subst_ap2, subst_count, subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have pos : Γ.map Fm.shift ⊢[PRAAx] positive (Syn.shift N) (Syn.shift W) := by
-        simpa only [Fm.shift, subst_positive, Syn.shift] using h.shift
-      have eqs : Γ.map Fm.shift ⊢[PRAAx] digitsEqual (Syn.shift N) (Syn.shift W) (Syn.shift i) (Syn.shift j) := by
-        simpa only [Fm.shift, subst_digitsEqual, Syn.shift] using he.shift
-      have hk : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-      exact (prefix_remainder_step _ _ _ _ pos.wk.wk hk).eqTrans
-        ((congrAdd ih (congrMul (.eqRefl _) (digitsEqual_at _ _ _ _ _ eqs.wk.wk hk))).eqTrans
-          (prefix_remainder_step _ _ _ _ pos.wk.wk hk).eqSymm)
-  simpa [P, rem] using atBound
+  ipra_qfind_upto N with P [P]
+  · exact ((congrAp2 remF (.eqRefl _) (count_zero W)).eqTrans (rem_one i)).eqTrans
+      ((congrAp2 remF (.eqRefl _) (count_zero W)).eqTrans (rem_one j)).eqSymm
+  · ipra_step [ih, hk] with [h, he] using [P]
+    exact (prefix_remainder_step _ _ _ _ h hk).eqTrans
+      ((congrAdd ih (congrMul (.eqRefl _) (digitsEqual_at _ _ _ _ _ he hk))).eqTrans
+        (prefix_remainder_step _ _ _ _ h hk).eqSymm)
 
 /-- Injectivity of the actual mixed-radix digit program throughout its full
 computed product range. The width-one and empty-dimension cases are included. -/
@@ -182,21 +159,15 @@ theorem differentIndex_spec (N W i j : PTm n) (h : Γ ⊢[PRAAx] positive N W)
   have spec := Search.search_spec (Γ := Γ) (f := comparisonBody) N zero (comparisonData W i j)
   have found : Γ ⊢[PRAAx] lt (differentIndex N W i j) N := by
     refine .orE (lt_or_eq_of_le (Prf.andE₁ spec)) Prf.hyp0 ?_
-    let E := differentIndex N W i j ≐ N
-    have equal : E :: Γ ⊢[PRAAx] digitsEqual N W i j := by
-      refine .allI (.impI ?_)
-      let Δ := lt (var 0) (Syn.shift N) :: (E :: Γ).map Fm.shift
-      have nozero : Δ ⊢[PRAAx] neg (inst2 comparisonBody (var 0)
-          (comparisonData (Syn.shift W) (Syn.shift i) (Syn.shift j)) ≐ zero) := by
-        have searchEq : (E :: Γ).map Fm.shift ⊢[PRAAx]
-            differentIndex (Syn.shift N) (Syn.shift W) (Syn.shift i) (Syn.shift j) ≐ Syn.shift N := by
-          simpa only [E, Fm.shift, Fm.subst_eq, subst_differentIndex, Syn.shift] using
-            (Prf.hyp0 : E :: Γ ⊢[PRAAx] E).shift
-        exact Search.search_minimal (lt_congr (.eqRefl _) searchEq.wk.eqSymm Prf.hyp0)
-      refine .orE (eq_or_ne (digit (Syn.shift W) (Syn.shift i) (var 0))
-        (digit (Syn.shift W) (Syn.shift j) (var 0))) Prf.hyp0 ?_
-      exact .botE _ (.impE nozero.wk ((comparisonBody_at _ _ _ _).eqTrans (eqb_of_ne Prf.hyp0)))
-    exact .botE _ (.impE hne.wk (index_injective N W i j h.wk hi.wk hj.wk equal))
+    ipra_branch hEq with [h, hi, hj, hne]
+    have equal : (differentIndex N W i j ≐ N) :: Γ ⊢[PRAAx] digitsEqual N W i j := by
+      unfold digitsEqual
+      ipra_enter [hk] with [hEq]
+      have nozero := Search.search_minimal (lt_congr (.eqRefl _) hEq.eqSymm hk)
+      refine .orE (eq_or_ne _ _) Prf.hyp0 ?_
+      ipra_branch hNe with [nozero]
+      exact .botE _ (.impE nozero ((comparisonBody_at _ _ _ _).eqTrans (eqb_of_ne hNe)))
+    exact .botE _ (.impE hne (index_injective N W i j h hi hj equal))
   have zero : Γ ⊢[PRAAx] eqb (digit W i (differentIndex N W i j)) (digit W j (differentIndex N W i j)) ≐ zero :=
     (comparisonBody_at _ _ _ _).eqSymm.eqTrans (.impE (Prf.andE₁ (Prf.andE₂ spec)) found)
   exact .andI found (.impI (succ_ne_zero ((eqb_of_eq Prf.hyp0).eqSymm.eqTrans zero.wk)))

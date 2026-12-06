@@ -1,5 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.MinkowskiPigeonhole
 import IPRADerivations.DiophantineNumberTheory.MinkowskiResidues
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual pure finite signed-mesh extraction
@@ -61,15 +62,10 @@ theorem horizon_positive (N m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
 /-- No range premise is supplied: the true residue code bounds every decoded vector. -/
 theorem prefix_range (N m L : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] MinkowskiPigeonhole.prefixRange colorFamily (horizon N m) (data N m L) := by
-  refine .allI (.impI ?_)
-  have positive : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by
-    simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.shift] using hm.shift
-  have ranged : Γ.map Fm.shift ⊢[PRAAx] lt
-      (ap2 colorFamily (var 0) (data (Syn.shift N) (Syn.shift m) (Syn.shift L)))
-      (horizon (Syn.shift N) (Syn.shift m)) :=
-    lt_congr (colorFamily_at (Syn.shift N) (Syn.shift m) (Syn.shift L) (var 0)).eqSymm (.eqRefl _)
-      (MinkowskiResidues.color_range (Syn.shift N) (Syn.shift m) (entry (Syn.shift L) (var 0)) positive)
-  simpa only [Syn.shift, subst_data, subst_horizon] using ranged.wk
+  unfold MinkowskiPigeonhole.prefixRange
+  ipra_enter [hi] with [hm]
+  exact lt_congr (colorFamily_at _ _ _ (var 0)).eqSymm (.eqRefl _)
+    (MinkowskiResidues.color_range _ _ (entry _ (var 0)) hm)
 
 def indices (N m L : PTm n) : PTm n := ap2 (MinkowskiPigeonhole.searchF colorFamily) (horizon N m) (data N m L)
 def first (N m L : PTm n) : PTm n := fstT (indices N m L)
@@ -120,16 +116,10 @@ def prefixDistinct (N m L : PTm n) : Fm PTm n :=
 theorem distinct_at (N m L i j : PTm n) (hd : Γ ⊢[PRAAx] prefixDistinct N m L)
     (hj : Γ ⊢[PRAAx] le j (horizon N m)) (hij : Γ ⊢[PRAAx] lt i j) :
     Γ ⊢[PRAAx] differentCoordinate N (entry L i) (entry L j) := by
-  have first : Γ ⊢[PRAAx] le j (horizon N m) ⟶
-      .all (lt (var 0) (Syn.shift j) ⟶ differentCoordinate (Syn.shift N)
-        (entry (Syn.shift L) (var 0)) (entry (Syn.shift L) (Syn.shift j))) := by
-    simpa only [prefixDistinct, Fm.subst_all, Fm.subst_imp, subst_le, subst_lt, subst_horizon,
-      subst_differentCoordinate, subst_entry, Syn.subst_var, Syn.inst_zero, Syn.up_zero, Syn.up_one,
-      Syn.up_succ, Syn.subst_inst_shift, subst_up_shift'] using Prf.allE j hd
-  have contract : Γ ⊢[PRAAx] lt i j ⟶ differentCoordinate N (entry L i) (entry L j) := by
-    simpa only [Fm.subst_imp, subst_lt, subst_differentCoordinate, subst_entry,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using Prf.allE i (Prf.impE first hj)
-  exact Prf.impE contract hij
+  have hInner : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift j) ⟶ differentCoordinate (Syn.shift N)
+      (entry (Syn.shift L) (var 0)) (entry (Syn.shift L) (Syn.shift j))) := by
+    ipra_elim hd at j with [hj] using [prefixDistinct, subst_up_shift']
+  ipra_elim hInner at i with [hij]
 
 /-- Actual signed quotient difference, without normalization of its pair code. -/
 def delta (a b m k : PTm n) : ZT n := computedQuotient (entry a k) m-computedQuotient (entry b k) m
@@ -152,17 +142,9 @@ theorem quotientVector_length (N a b m : PTm n) : Γ ⊢[PRAAx] length (quotient
 
 theorem vectorBody_at (a b m k : PTm n) :
     Γ ⊢[PRAAx] inst2 vectorBody k (vectorData a b m) ≐ pack (delta a b m k) := by
-  have h := Prf.eqCongr (Γ := Γ) (pack (delta (var 0) (var 1) (var 2) (var 3)) : PTm 4)
-    (σ := ![fstT (vectorData a b m),fstT (sndT (vectorData a b m)),sndT (sndT (vectorData a b m)),k])
-    (σ' := ![a,b,m,k]) (fun i => by
-      fin_cases i
-      · exact fst_pair _ _
-      · exact Prf.fstE (snd_pair _ _)
-      · exact Prf.sndE (snd_pair _ _)
-      · exact .eqRefl _)
-  simpa only [vectorBody, inst2, SignedEuclidean.subst_pack, subst_delta, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-    Matrix.head_cons, Matrix.tail_cons] using h
+  ipra_congr (pack (delta (var 0) (var 1) (var 2) (var 3)) : PTm 4)
+    with [fst_pair a (pairT b m), Prf.fstE (snd_pair a (pairT b m)), Prf.sndE (snd_pair a (pairT b m)), .eqRefl k]
+    using [vectorBody, vectorData, inst2]
 
 theorem quotientVector_lookup (N a b m k : PTm n) (hk : Γ ⊢[PRAAx] lt k N) :
     Γ ⊢[PRAAx] entry (quotientVector N a b m) k ≐ pack (delta a b m k) :=
@@ -219,17 +201,9 @@ def nonzeroIndex (N a b m : PTm n) : PTm n := Search.mu testBody N (vectorData a
 
 theorem testBody_at (a b m k : PTm n) :
     Γ ⊢[PRAAx] inst2 testBody k (vectorData a b m) ≐ test a b m k := by
-  have h := Prf.eqCongr (Γ := Γ) (test (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    (σ := ![fstT (vectorData a b m),fstT (sndT (vectorData a b m)),sndT (sndT (vectorData a b m)),k])
-    (σ' := ![a,b,m,k]) (fun i => by
-      fin_cases i
-      · exact fst_pair _ _
-      · exact Prf.fstE (snd_pair _ _)
-      · exact Prf.sndE (snd_pair _ _)
-      · exact .eqRefl _)
-  simpa only [testBody, inst2, subst_test, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-    Matrix.head_cons, Matrix.tail_cons] using h
+  ipra_congr (test (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [fst_pair a (pairT b m), Prf.fstE (snd_pair a (pairT b m)), Prf.sndE (snd_pair a (pairT b m)), .eqRefl k]
+    using [testBody, vectorData, inst2]
 
 theorem test_zero_of_nonzero (a b m k : PTm n) (h : Γ ⊢[PRAAx] neg (ZT.eq (delta a b m k) (ZT.natLit 0))) :
     Γ ⊢[PRAAx] test a b m k ≐ zero :=
@@ -248,30 +222,13 @@ theorem nonzero_search (N a b m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     Γ ⊢[PRAAx] lt (nonzeroIndex N a b m) N ⋏
       neg (ZT.eq (delta a b m (nonzeroIndex N a b m)) (ZT.natLit 0)) := by
   refine .exE hdiff ?_
-  let E : Fm PTm (n+1) := lt (var 0) (Syn.shift N) ⋏
-    neg (ZT.eq (decode (entry (Syn.shift a) (var 0))) (decode (entry (Syn.shift b) (var 0))))
-  have positive : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by
-    simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.shift] using hm.shift
-  have colored : Γ.map Fm.shift ⊢[PRAAx] color (Syn.shift N) (Syn.shift m) (Syn.shift a) ≐ color (Syn.shift N) (Syn.shift m) (Syn.shift b) := by
-    simpa only [Fm.shift, Fm.subst_eq, MinkowskiResidues.subst_color, Syn.shift] using hcolor.shift
-  have residues : E :: Γ.map Fm.shift ⊢[PRAAx]
-      computedRemainder (entry (Syn.shift a) (var 0)) (Syn.shift m) ≐
-        computedRemainder (entry (Syn.shift b) (var 0)) (Syn.shift m) :=
-    MinkowskiResidues.coordinate_injective _ _ _ _ _ positive.wk (Prf.andE₁ Prf.hyp0) colored.wk
-  have nonzero : E :: Γ.map Fm.shift ⊢[PRAAx]
-      neg (ZT.eq (delta (Syn.shift a) (Syn.shift b) (Syn.shift m) (var 0)) (ZT.natLit 0)) :=
-    SignedEuclidean.computed_nonzero_difference _ _ _ positive.wk residues (Prf.andE₂ Prf.hyp0)
-  have zero := (testBody_at (Syn.shift a) (Syn.shift b) (Syn.shift m) (var 0)).eqTrans
-    (test_zero_of_nonzero _ _ _ _ nonzero)
-  have found := Search.search_found zero (Prf.andE₁ (Prf.hyp0 : E :: Γ.map Fm.shift ⊢[PRAAx] E))
-  have result : E :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (nonzeroIndex (Syn.shift N) (Syn.shift a) (Syn.shift b) (Syn.shift m)) (Syn.shift N) ⋏
-      neg (ZT.eq (delta (Syn.shift a) (Syn.shift b) (Syn.shift m)
-        (nonzeroIndex (Syn.shift N) (Syn.shift a) (Syn.shift b) (Syn.shift m))) (ZT.natLit 0)) :=
-    .andI (Prf.andE₁ found) (nonzero_of_test_zero _ _ _ _
-      ((testBody_at _ _ _ _).eqSymm.eqTrans (Prf.andE₁ (Prf.andE₂ found))))
-  simpa only [E, Fm.shift, Fm.subst_and, subst_lt, subst_neg, ZT.subst_eq, subst_delta,
-    subst_nonzeroIndex, ZT.subst_natLit, Syn.shift] using result
+  ipra_step [hE] with [hm, hcolor]
+  have residues := MinkowskiResidues.coordinate_injective _ _ _ _ _ hm hE.andE₁ hcolor
+  have nonzero := SignedEuclidean.computed_nonzero_difference _ _ _ hm residues hE.andE₂
+  have zero := (testBody_at _ _ _ (var 0)).eqTrans (test_zero_of_nonzero _ _ _ _ nonzero)
+  have found := Search.search_found zero hE.andE₁
+  exact .andI found.andE₁ (nonzero_of_test_zero _ _ _ _
+    ((testBody_at _ _ _ _).eqSymm.eqTrans found.andE₂.andE₁))
 
 /-- The vector entry at the actual searched coordinate is nonzero as an integer. -/
 theorem nonzero_vector_entry (N a b m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
@@ -325,19 +282,11 @@ theorem mesh_good (N m L : PTm n) (hm : Γ ⊢[PRAAx] le one m)
   have jL : Γ ⊢[PRAAx] lt (second N m L) (length L) :=
     le_trans (Order.succ_le_succ (Prf.andE₁ (Prf.andE₂ spec))) hL
   have iL := lt_of_lt_of_le (Prf.andE₁ spec) (le_of_lt jL)
+  have hcol := Prf.andE₂ (Prf.andE₂ spec)
   have coordinate_equations : Γ ⊢[PRAAx] equations N m L (first N m L) (second N m L) (vector N m L) := by
-    refine .allI (.impI ?_)
-    have positive : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by
-      simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.shift] using hm.shift
-    have colored : Γ.map Fm.shift ⊢[PRAAx] color (Syn.shift N) (Syn.shift m)
-        (entry (Syn.shift L) (Syn.shift (first N m L))) ≐
-        color (Syn.shift N) (Syn.shift m) (entry (Syn.shift L) (Syn.shift (second N m L))) := by
-      simpa only [Fm.shift, Fm.subst_eq, MinkowskiResidues.subst_color, subst_entry, Syn.shift] using
-        (Prf.andE₂ (Prf.andE₂ spec)).shift
-    have equation := quotientVector_equation (Syn.shift N)
-      (entry (Syn.shift L) (Syn.shift (first N m L))) (entry (Syn.shift L) (Syn.shift (second N m L)))
-      (Syn.shift m) (var 0) positive.wk (Prf.hyp0 : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx] _) colored.wk
-    simpa only [vector, Syn.shift, subst_quotientVector, subst_entry] using equation
+    unfold equations vector
+    ipra_enter [hk] with [hm, hcol]
+    exact quotientVector_equation _ _ _ _ (var 0) hm hk hcol
   exact .andI (Prf.andE₁ spec) (.andI (Prf.andE₁ (Prf.andE₂ spec)) (.andI jL (.andI iL
     (.andI (quotientVector_length _ _ _ _) (.andI coordinate_equations nonzero)))))
 
@@ -377,19 +326,8 @@ theorem good_congr (N m L i j z k i' j' z' k' : PTm n)
     (hi : Γ ⊢[PRAAx] i ≐ i') (hj : Γ ⊢[PRAAx] j ≐ j')
     (hz : Γ ⊢[PRAAx] z ≐ z') (hk : Γ ⊢[PRAAx] k ≐ k')
     (h : Γ ⊢[PRAAx] good N m L i j z k) : Γ ⊢[PRAAx] good N m L i' j' z' k' := by
-  have e5 : (5 : Fin 7) = (4 : Fin 6).succ := rfl
-  have e6 : (6 : Fin 7) = (5 : Fin 6).succ := rfl
-  have e5' : (5 : Fin 6) = (4 : Fin 5).succ := rfl
-  have input : Γ ⊢[PRAAx]
-      (good (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)).subst ![N,m,L,i,j,z,k] := by
-    simpa only [subst_good, Syn.subst_var, e5, e6, e5', Matrix.cons_val_succ, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons] using h
-  have output := Prf.eqSubst
-    (good (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6))
-    ![N,m,L,i,j,z,k] ![N,m,L,i',j',z',k']
-    (fun a => by fin_cases a <;> first | exact hi | exact hj | exact hz | exact hk | exact .eqRefl _) input
-  simpa only [subst_good, Syn.subst_var, e5, e6, e5', Matrix.cons_val_succ, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons] using output
+  ipra_eqSubsts (good (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : Fm PTm 7)
+    with [.eqRefl N, .eqRefl m, .eqRefl L, hi, hj, hz, hk] from h
 
 theorem result_correct (N m L : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hL : Γ ⊢[PRAAx] le (succ (horizon N m)) (length L))
