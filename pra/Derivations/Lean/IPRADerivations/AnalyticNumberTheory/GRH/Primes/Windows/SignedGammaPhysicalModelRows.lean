@@ -17,26 +17,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaPhysicalModelRows
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
-open GaussianCoefficientNameBounds (unit)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_decode)
 open GaussianPolynomialForwardDifferenceGridError (rowBound)
 open GaussianRootSchedule (binaryLength)
 open PrimeRemainderHarmonicEntryReadback (mesh)
 open PrimeRemainderNamedMeshClock (clock)
 open RationalHarmonicInterval (horizon)
-open SignedGammaGeometricAmplitudeBound (sourceBound weightDenominator)
+open SignedGammaGeometricAmplitudeBound (sourceBound)
 open SignedGammaGeometricRowPayment
   (baseClock literalRows modelRows modelValue nodeCount rowGain row_bound_at_denominator)
 open SignedGammaLiteralBaseRows (grid_base_rows meshRate physicalBody physicalData)
 open SignedGammaSignedSampleJet (source_bound_from_sum)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private def modelSchema (grid : Grid) (H : PTm 1) (fpos fneg f : PTm 2) : PTm 3 :=
   modelValue grid H fpos fneg (var 1) (inst2 f (var 0) (var 2))

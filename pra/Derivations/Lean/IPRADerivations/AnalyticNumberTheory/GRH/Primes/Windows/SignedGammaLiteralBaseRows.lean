@@ -41,7 +41,7 @@ open SignedGammaNamedPhysicalNode (exponentData sampleData sampleF)
 open GaussianGammaFiniteApproximantName (exponentialInputData)
 open SignedGammaRationalMeshBase (literal_node_ratio nodeDenominator nodeNumerator node_ratio)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -130,10 +130,6 @@ private theorem subst_clock {m : ℕ} (σ : Fin n → PTm m) (S a Q N r : PTm n)
           (pairVector 3 ![Syn.subst σ S,Syn.subst σ a,Syn.subst σ Q,Syn.subst σ r]) := by
     simp [pairVector]
   exact eq _
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [Grid.scalarAt,Syn.subst_subst]
 
 ipra_subst mesh [GammaEulerConstantName.mesh,GaussianHarmonicLogarithmName.clock]
 ipra_subst harmonicSlope [LeanProofs.IPRA.AnalyticNumberTheory.Harmonic.S]
