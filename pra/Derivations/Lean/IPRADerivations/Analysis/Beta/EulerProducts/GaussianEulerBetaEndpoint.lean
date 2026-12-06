@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerBetaEndpoint
 
 open_ipra
-open GaussianRationalHorner (qmul canonical)
+open GaussianRationalHorner (qmul)
 open GaussianRationalReciprocal (qone reciprocal)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianEulerBetaPolynomialPrimitive (primitive kernel)

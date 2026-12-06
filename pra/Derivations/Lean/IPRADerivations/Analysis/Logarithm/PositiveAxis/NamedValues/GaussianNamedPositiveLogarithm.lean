@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedPositiveLogarithm
 
 open_ipra
-open GaussianRationalHorner (canonical canonical_congr positive_product)
+open GaussianRationalHorner (canonical positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianCoefficientNameBounds (unit unit_positive)

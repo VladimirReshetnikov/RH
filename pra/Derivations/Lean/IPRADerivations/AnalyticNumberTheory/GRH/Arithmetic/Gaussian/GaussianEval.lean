@@ -53,11 +53,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le absd_sum absd_scale adB inst2_adB)
+open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_sum adB inst2_adB)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
-open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
+open LeanProofs.ConciseIPRA.PTm (zero succ)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}

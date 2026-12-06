@@ -17,14 +17,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (canonicalCoefficients canonical_coefficient_at qmul_congr qsub_congr)
-open GaussianRationalMonicNormalization (head inverse normalized)
-open GaussianRationalCoefficientScaling (scaled scaled_lookup scaled_length)
+open GaussianRationalMonicNormalization (head normalized)
+open GaussianRationalCoefficientScaling (scaled scaled_lookup)
 open GaussianRationalReciprocal (normNumerator)
 open GaussianCoefficientL1 (coefficientNorm subCoefficients sub_lookup)
 open GaussianRationalL1 (qL1 qL1_nonnegative)
-open GaussianRationalSumSegments (entriesEqual)
 open RationalArithmetic (multiply)
 open RationalArgmin (rationalLE)
 open QuarticTaylorSplitProgram

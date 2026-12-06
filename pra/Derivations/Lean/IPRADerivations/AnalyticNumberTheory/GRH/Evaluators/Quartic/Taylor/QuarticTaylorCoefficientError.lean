@@ -19,8 +19,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open StandardArithmetic
 open StandardGaussian (readGaussian readGaussian_congr)
 open QuarticTaylorCoefficientReading
-open QuarticTaylorCoefficientProgram (cutoff logStage logCost scheduledCoefficient scheduledCoefficientF
-  scheduled_coefficient_at log_stage_budget)
+open QuarticTaylorCoefficientProgram (cutoff logStage logCost scheduledCoefficientF scheduled_coefficient_at
+  log_stage_budget)
 open QuarticTaylorApproximation (anchor outerRadius)
 open QuarticDirichletCoefficients (prefixCoefficient prefixCutoff coefficient_error_dyadic)
 open QuarticCharacterReading (character)

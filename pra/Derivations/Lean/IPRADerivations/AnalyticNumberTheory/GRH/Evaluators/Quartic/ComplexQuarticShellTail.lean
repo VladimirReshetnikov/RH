@@ -13,12 +13,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticShellTail
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open ComplexQuarticAbel (classBody phaseBody dropBody drop_at characterWindow variationWindow)
+open ComplexQuarticAbel (classBody phaseBody dropBody drop_at)
 open ComplexQuarticCharacterSums (character_window_bound whole_period_abel)
 open ComplexQuarticEvaluator (data finiteValue)
 open ComplexQuarticVariation (weightedPhase)

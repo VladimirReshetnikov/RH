@@ -19,7 +19,8 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianBetaPrimitiveGridTelescope
 
 open_ipra
-open GaussianRationalHorner (qzero qadd qmul positive_product ofGaussian ofGaussian_represents ofGaussian_canonical canonical_unique represents_congr)
+open GaussianRationalHorner (qmul positive_product ofGaussian_represents ofGaussian_canonical
+  canonical_unique represents_congr)
 open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open GaussianRationalFiniteSum (sum sum_zero sum_succ)

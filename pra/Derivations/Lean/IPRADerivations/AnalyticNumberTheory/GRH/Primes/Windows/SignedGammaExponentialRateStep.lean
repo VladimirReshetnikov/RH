@@ -33,16 +33,15 @@ open GaussianRationalDistanceOrder
 open GaussianRationalHorner (canonical ofGaussian_canonical positive_product qadd qmul qzero)
 open GaussianRationalLowerBounds
   (inverse_bound lower lower_congr lower_from_representation reciprocal_identity_of_lower)
-open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qsub qsub_canonical)
+open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative swap_last)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalReciprocal (bound_congr bounded_negative qone reciprocal reciprocal_canonical)
 open GaussianRationalRoundedPower (distance_mul_left_one multiplication_difference)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr qmul_zero_left qsub_congr qzero_add reverse_difference)
-open GaussianReciprocalHorner (qadd_zero_right qmul_associative qmul_one_right)
+open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianPolynomialDeterminantTerms (one_mul_canonical)
-open Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

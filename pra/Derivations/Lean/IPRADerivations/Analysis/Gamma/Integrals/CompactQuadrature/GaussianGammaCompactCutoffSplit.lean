@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaCompactCutoffSplit
 
 open_ipra
 open GaussianGammaIntegralCutoffs (etaDen top)
-open GaussianGammaCompactQuadratureBoundary (width exact_right_endpoint)
+open GaussianGammaCompactQuadratureBoundary (width)
 open GaussianGammaCompactCutoffGeometry (lowerWidth middleWidth upperWidth ratio)
 open GaussianGammaCompactCutoffAlignment (middleData cross_data_congr)
 open GaussianEulerCompactAdditivity (nameF intervalSource)

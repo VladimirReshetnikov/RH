@@ -30,7 +30,7 @@ open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GeneratedExponentTables (block count)
-open NonprincipalExponentCoefficient (valueRow valueTable valueTable_entry subst_valueTable)
+open NonprincipalExponentCoefficient (valueTable valueTable_entry subst_valueTable)
 open RetainedCharacterCycle (cycleSum)
 open StandardGaussianFiniteFolds (naturalPoint)
 

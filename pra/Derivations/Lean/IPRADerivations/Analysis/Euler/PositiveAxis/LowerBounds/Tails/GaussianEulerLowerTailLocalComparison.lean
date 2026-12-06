@@ -22,9 +22,9 @@ open GaussianCompactRiemannName (inside value grid sampledModulus fraction_congr
 open GaussianCompactRiemannSplit (sharedValue grid_shared_value)
 open GaussianNamedInverseRate (rateNumerator rateDenominator)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (ofGaussian positive_product ofGaussian_represents)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open ComplexLogarithmRemainder (scale oneCode normSq)
 open GaussianRootAlgebra (equal_of_values re_scale im_scale re_sub im_sub re_one im_one)
 

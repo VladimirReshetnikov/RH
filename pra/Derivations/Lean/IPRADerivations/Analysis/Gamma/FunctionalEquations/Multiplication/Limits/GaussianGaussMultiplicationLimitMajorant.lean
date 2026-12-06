@@ -28,8 +28,7 @@ open GaussianRadiusExponentialName (data inputPrecision index query)
 open GaussianRationalExponentialMagnitude (majorized)
 open GaussianRationalHorner (qmul canonical positive_product)
 open GaussianRationalMetric (bounded qnegative qsub)
-open GaussianRationalNaturalScale (naturalPoint natScale)
-open GaussianRationalPolynomialExponential (scalarSum)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalReciprocal (bound_congr bounded_product_one power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

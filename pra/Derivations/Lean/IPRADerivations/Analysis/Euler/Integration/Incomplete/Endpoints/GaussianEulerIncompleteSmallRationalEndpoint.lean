@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerIncompleteSmallRationalEndpoint
 
 open_ipra
 open GaussianEulerVerticalNativeProjection (argument)
-open GaussianEulerIncompleteLowerPrefixGeometry (firstData restData wholeData originalData start firstWidth)
+open GaussianEulerIncompleteLowerPrefixGeometry (firstData restData wholeData originalData)
 open GaussianEulerIncompleteLowerPrefixSigned (extend_bound prefix_bound)
 open GaussianEulerCompactAdditivity (nameF name_regular)
 open GaussianEulerIncompleteName (lowerF upperF data original_regular_names)

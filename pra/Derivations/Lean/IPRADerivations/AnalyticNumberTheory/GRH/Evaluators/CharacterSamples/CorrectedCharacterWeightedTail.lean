@@ -18,7 +18,7 @@ open GaussianAbelVariation (prefixRadius weightDifference zero_boundary_scaled_b
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
 open GaussianPeriodicSums (periodicBody periodicWindow periodic_body_at periodic_window_body_at
   rowRadius window_bound whole_window_zero)
-open GaussianRationalFiniteSum (sum sum_canonical subst_sum)
+open GaussianRationalFiniteSum (sum sum_canonical)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)

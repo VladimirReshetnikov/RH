@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianInverseSquareProductTail
 
 open_ipra
 open GaussianRationalFiniteProduct (qprod product_zero product_succ offset_at product_canonical)
-open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qadd_sub_cancel)
+open GaussianRationalSyntheticDivision (qone qmul_congr qadd_sub_cancel)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product qmul)
 open GaussianRationalMetric (qnegative qnegative_canonical qsub bounded bounded_iff distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono norm_from_distance_same)

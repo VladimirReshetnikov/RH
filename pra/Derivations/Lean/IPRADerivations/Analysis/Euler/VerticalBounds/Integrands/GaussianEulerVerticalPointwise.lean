@@ -21,12 +21,11 @@ open_ipra
 open GaussianEulerVerticalExponentReference (source)
 open GaussianEulerVerticalNativeProjection (argument)
 open GaussianEulerIntegrandName (nameF data sample)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents)
+open GaussianRationalL1 (rawDen raw_represents)
 open GaussianRationalHorner (qadd positive_product)
 open GaussianDominantPairAlgebra (radiusPoint radius_represents)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianPositiveRadiusFiniteSum (boundBy)
-open ComplexLogarithmRemainder (re)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -17,12 +17,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicMultiplier
 
 open_ipra
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (power bound_congr)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianCompactLogarithmBounds (domain)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

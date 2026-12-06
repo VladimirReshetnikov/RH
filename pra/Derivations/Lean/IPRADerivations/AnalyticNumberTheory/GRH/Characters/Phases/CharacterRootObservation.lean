@@ -20,7 +20,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open Complex DirichletCharacter StandardArithmetic
-open StandardGaussian (readGaussian readGaussian_congr readInteger_nat)
+open StandardGaussian (readGaussian readInteger_nat)
 open StandardGaussianFiniteFolds (eval_numeral)
 open ComplexPhaseReading (read_qmul read_scalarSum)
 open ComplexLogarithmRemainder (code)

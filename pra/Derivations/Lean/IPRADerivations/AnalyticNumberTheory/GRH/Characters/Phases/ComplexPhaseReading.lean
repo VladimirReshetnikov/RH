@@ -18,7 +18,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.ConciseIPRA.PTm (zero succ)
 open LeanProofs.ConciseIPRA.Syn (var)
 open StandardArithmetic StandardGaussian
-open RationalSupMetric (numeratorOf denominatorOf)
 open ComplexLogarithmRemainder (code re im)
 open GaussianRationalHorner (qadd qmul represents)
 open GaussianRationalReciprocal (power qone)

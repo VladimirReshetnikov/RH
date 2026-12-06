@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerDecayCompactAntiderivative
 open_ipra
 open GaussianEulerDecayQuadrature (evaluatorF)
 open GaussianEulerDecayQuadraturePrecision (endpointDifference independent_quadrature_endpoint numerator denominator)
-open GaussianCompactRiemannName (mesh precision sample mesh_cost mesh_positive precision_lower)
+open GaussianCompactRiemannName (mesh precision mesh_cost mesh_positive precision_lower)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)

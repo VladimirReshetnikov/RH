@@ -15,14 +15,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianTaylorRows
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry sequence_decode sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open GaussianRationalHorner (canonical canonical_congr evaluate)
+open GaussianRationalHorner (canonical canonical_congr)
 open GaussianRationalSyntheticDivision (canonicalCoefficients)
 open StandardArithmetic (eval_eq eval_eq_single holds_lt eval_monus eval_succ)
 open StandardGaussian (readGaussian readGaussian_subst)
 open StandardGaussianFiniteFolds (bufferPolynomial prefix_coefficient_inside prefix_coefficient_outside
-  read_eq_of_value_eq read_evaluate eval_numeral)
+  read_eq_of_value_eq eval_numeral)
 open GaussianGridRootBudget (coeff_shifted_zero)
 open FiniteCauchyApproximation (shifted)
 open QuarticTaylorCoefficientTable (data)

@@ -20,7 +20,6 @@ open GaussianGammaIntegralCutoffs (etaDen top)
 open GaussianGammaCompactCutoffGeometry (ratio)
 open GaussianEulerCompactAdditivity (nameF data)
 open GaussianNameEquivalence (crossEquivalent cross_symm)
-open GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -22,8 +22,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticOrdinate
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexPhase (coefficient logClock exponentF exponentData sample)
-open ComplexPhaseVariation (exponent_query exponentDifferenceF exponentDifferenceData exponentDifference_bound
-  sample_of_difference_envelope numerator_norm1)
+open ComplexPhaseVariation (exponent_query exponentDifference_bound sample_of_difference_envelope
+  numerator_norm1)
 open ComplexQuarticEvaluator (finiteValue weighted_class_bound)
 open GaussianGammaFiniteApproximantName (logF log_regular)
 open GaussianRationalHorner (positive_product)

@@ -17,7 +17,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerLowerPowerComparison
 
 open_ipra
-open GaussianEulerLowerPowerOrder (source inputF expF leftData rightData radius leftExpData rightExpData)
+open GaussianEulerLowerPowerOrder (source inputF expF leftData radius leftExpData rightExpData)
 open GaussianEulerLowerPowerCoefficients (amplification)
 open GaussianEulerIntegrandName (powerF powerData)
 open GaussianEulerUpperPowerCompatibility (doubleF doubleData squareF squareData

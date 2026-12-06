@@ -20,7 +20,7 @@ open_ipra
 open GaussianEulerIntegrandName (coefficient decayF decayData)
 open GaussianEulerPowerIncrement (point slopeTerm)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qadd qmul canonical qmul_canonical ofGaussian ofGaussian_canonical)
+open GaussianRationalHorner (qadd qmul canonical ofGaussian ofGaussian_canonical)
 open GaussianRationalMetric (qsub qnegative)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)

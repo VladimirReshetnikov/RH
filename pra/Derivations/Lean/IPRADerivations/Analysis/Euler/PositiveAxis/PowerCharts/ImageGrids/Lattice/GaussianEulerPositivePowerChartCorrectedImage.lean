@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerPositivePowerChartCorrectedImage
 
 open_ipra
-open GaussianEulerPositivePowerChartMesh (source timeNumerator timeDenominator node correctedNode node_source)
+open GaussianEulerPositivePowerChartMesh (source timeNumerator timeDenominator node node_source)
 open GaussianEulerPositivePowerChartMeshJacobian (correctedPoint)
 open GaussianEulerPositivePowerChartImage (query reciprocalMargin)
 open GaussianEulerPositivePowerChart (majorant)

@@ -68,7 +68,7 @@ open CharacterRootObservation (rootSample)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor rootSample_reference_distance)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalDistanceOrder (distance_triangle_same distance_radius_mono_den distance_symmetric)
-open GaussianRadiusExponentialName (sample inputPrecision query data nameF)
+open GaussianRadiusExponentialName (sample inputPrecision data nameF)
 open GaussianNameEquivalence (crossEquivalent cross_diagonal_at)
 open GaussianGammaCanonicalExponent (constantF constant_at)
 

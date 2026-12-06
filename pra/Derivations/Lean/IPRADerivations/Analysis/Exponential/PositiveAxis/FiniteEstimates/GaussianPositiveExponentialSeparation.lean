@@ -20,8 +20,8 @@ open GaussianPositiveRealArithmetic (positive)
 open GaussianRationalHorner (qadd canonical)
 open GaussianRationalSyntheticDivision (qone qadd_congr qsub_congr)
 open GaussianRationalMetric (qsub bounded distanceBounded)
-open GaussianRationalPolynomialExponential (scalarSum scalarBody inverseFactorial scalar_sum_zero scalar_sum_succ)
-open GaussianRationalExponentialTail (scalarPrefix tail prefix_split)
+open GaussianRationalPolynomialExponential (scalarSum scalarBody)
+open GaussianRationalExponentialTail (tail prefix_split)
 open GaussianRationalReciprocal (bound_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

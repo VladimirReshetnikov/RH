@@ -20,7 +20,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerBetaProductValue
 
 open_ipra
-open GaussianRationalHorner (qmul ofGaussian represents canonical positive_product)
+open GaussianRationalHorner (qmul ofGaussian canonical positive_product)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalNaturalScale (natScale naturalPoint natScale_congr natScale_as_product natScale_product natScale_multiply)
 open GaussianRationalReciprocal (qone reciprocal)
@@ -28,7 +28,7 @@ open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianGammaEulerHead (head factor head_zero head_succ)
 open GaussianGammaEulerHeadShift (linear shifted)
-open GaussianGammaRepeatedShift (risingProduct prefix_zero prefix_succ prefix_canonical)
+open GaussianGammaRepeatedShift (risingProduct prefix_zero prefix_succ)
 open GaussianEulerBetaPoleGuard (source)
 open Products (fact)
 

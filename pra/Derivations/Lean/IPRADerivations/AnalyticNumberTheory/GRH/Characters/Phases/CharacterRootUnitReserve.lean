@@ -22,11 +22,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRootUnitReserve
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (code eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code eval_re_code)
 open GaussianRootAlgebra (equal_of_values re_neg im_neg)
 open GaussianRationalReciprocal (conjugate re_conjugate im_conjugate)
-open GaussianRationalHorner (qmul qadd ofGaussian qzero ofGaussian_canonical ofGaussian_represents
-  represents_congr canonical_unique positive_product)
+open GaussianRationalHorner (qmul qadd ofGaussian qzero ofGaussian_represents represents_congr
+  canonical_unique)
 open GaussianRationalMetric (qnegative qnegative_canonical qnegative_represents qnormSq bounded distanceBounded)
 open GaussianRationalConjugation (point point_canonical point_congr point_represents point_mul
   point_bound point_distance point_scalar_sum point_embed)

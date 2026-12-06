@@ -19,7 +19,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono distance_radius_mono_same)
 open GaussianRationalLowerBounds (lower)
 open ComplexQuarticCauchyName (clock data errorConstant nameF precision sample_at source stageValue stage_later)

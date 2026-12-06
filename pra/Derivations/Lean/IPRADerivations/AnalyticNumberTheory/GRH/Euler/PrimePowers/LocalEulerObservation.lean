@@ -19,16 +19,16 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open StandardArithmetic (eval_add eval_mul eval_rem eval_succ eval_zero eval_eq_single holds_lt)
+open StandardArithmetic (eval_add eval_mul eval_rem eval_zero eval_eq_single holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral read_eq_of_value_eq)
 open StandardGaussian (readGaussian readGaussian_congr readRational readRational_congr readInteger)
 open ComplexPhaseReading (read_qmul read_scalar_cutoff_error)
 open RationalIntegerNormalization (normalize)
 open QuadraticRightBoxGrid (read_normalize)
 open PrincipalRightBoxGrid (vertex)
-open NonprincipalExponentCoefficient (valueRow valueTable valueTable_entry TableMatches read_valueTable_error)
+open NonprincipalExponentCoefficient (valueRow valueTable_entry TableMatches read_valueTable_error)
 open GaussianRationalHorner (qmul qmul_canonical canonical)
-open GaussianRationalPolynomialExponential (scalarSum scalarBody)
+open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalExponentialTail (lastIndex)
 open scoped Fm
 

@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalPolynomialEulerSlope
 
 open_ipra
-open GaussianRationalHorner (qzero qadd qmul horner evaluate canonical)
+open GaussianRationalHorner (qadd qmul horner evaluate canonical)
 open GaussianRationalSyntheticDivision (quotient qadd_congr qmul_congr)
 open GaussianRationalFirstOrderPolynomial (slope)
 open GaussianRationalEulerCoefficients (euler)

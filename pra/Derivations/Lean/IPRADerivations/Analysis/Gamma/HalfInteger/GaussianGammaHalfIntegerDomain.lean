@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaHalfIntegerDomain
 
 open_ipra
 open GaussianEulerIntegralGammaIdentification (source)
-open GaussianRationalHorner (ofGaussian canonical_unique represents_congr ofGaussian_represents)
+open GaussianRationalHorner (canonical_unique represents_congr ofGaussian_represents)
 open ComplexLogarithmRemainder (oneCode scale re im)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

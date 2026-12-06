@@ -21,8 +21,8 @@ open LeanProofs.ConciseIPRA.Syn (var)
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open StandardArithmetic StandardGaussian
 open Products (fact)
-open RationalSupMetric (denominatorOf numeratorOf)
-open ComplexLogarithmRemainder (code re im)
+open RationalSupMetric (denominatorOf)
+open ComplexLogarithmRemainder (re)
 open Filter Topology
 open scoped Fm BigOperators
 

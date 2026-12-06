@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open ComplexLogarithmRemainder (scale normSq normSq_scale)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product represents_congr represents_rescale)
-open GaussianRationalMetric (bounded_of_cleared distanceBounded qsub qsub_represents)
+open GaussianRationalMetric (bounded_of_cleared distanceBounded qsub_represents)
 open GaussianRootAlgebra (equal_of_values re_scale im_scale re_sub im_sub)
 open ArctanMonomialGrid (powerSum deficit deficit_eq deficit_bound)
 open CharacterPiObservation (arctanNumerator arctanNumerator_normSq arctanTerm arctanTerm_represents)

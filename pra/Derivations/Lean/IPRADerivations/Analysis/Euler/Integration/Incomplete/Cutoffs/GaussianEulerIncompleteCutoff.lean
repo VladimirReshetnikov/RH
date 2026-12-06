@@ -17,8 +17,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerIncompleteCutoff
 open_ipra
 open GaussianGammaIntegralCutoffs (height etaDen top)
 open GaussianGammaCompactQuadratureBoundary (width exact_right_endpoint)
-open GaussianEulerCompactAdditivity (intervalSource nameF addedData)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianEulerCompactAdditivity (nameF addedData)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianNameEquivalence (crossEquivalent cross_trans)
 open GaussianRationalHorner (positive_product)
 open GaussianExponentialReference (unit_monotone)

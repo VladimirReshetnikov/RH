@@ -16,10 +16,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedDampingPowerRational
 
 open_ipra
 open GaussianNamedDampingPowerChart (exponentData powerF powerData nameF data)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
+open GaussianGammaCanonicalExponent (constantF)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianEulerPositivePowerChart (argument)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
+open GaussianNameEquivalence (crossEquivalent cross_symm)
 open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianGammaCompactCutoffAlignment (cross_data_congr)
 

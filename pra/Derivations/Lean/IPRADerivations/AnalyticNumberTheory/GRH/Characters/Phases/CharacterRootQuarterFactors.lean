@@ -21,9 +21,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open CharacterRootQuarterPhaseBound (imaginaryArgument quarter_chord)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint)
-open GaussianRationalHorner (canonical ofGaussian ofGaussian_canonical ofGaussian_represents
-  positive_product qadd qadd_represents qmul qmul_canonical qmul_represents represents represents_rescale
-  represents_congr canonical_unique)
+open GaussianRationalHorner (canonical ofGaussian_canonical ofGaussian_represents positive_product qadd
+  qadd_represents qmul qmul_canonical qmul_represents represents represents_congr canonical_unique)
 open GaussianRationalMetric (bounded bounded_of_same_denominator qsub qnegative qnegative_represents
   qnegative_canonical)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
@@ -32,8 +31,8 @@ open GaussianRationalReciprocal (bound_congr power powerF qone_represents_scaled
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qsub_congr qadd_congr)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
 open ComplexLogarithmRemainder (code scale oneCode normSq normSq_eval eval_re_code eval_im_code re im)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_scale im_scale re_add im_add re_one im_one
-  re_mul im_mul re_neg im_neg)
+open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_add re_one im_one re_mul im_mul re_neg
+  im_neg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

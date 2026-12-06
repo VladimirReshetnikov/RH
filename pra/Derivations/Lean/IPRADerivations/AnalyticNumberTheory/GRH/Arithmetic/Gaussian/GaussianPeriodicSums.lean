@@ -19,10 +19,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianPeriodicSums
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalBlockSums (blockBody blockTotal block_body_at sum_blocks)
-open GaussianRationalFiniteSum (sum sum_canonical sum_index_congr termsEqual)
+open GaussianRationalBlockSums (block_body_at sum_blocks)
+open GaussianRationalFiniteSum (sum sum_canonical sum_index_congr)
 open GaussianRationalHorner (qzero)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qzero_add qadd_sub_cancel)
 

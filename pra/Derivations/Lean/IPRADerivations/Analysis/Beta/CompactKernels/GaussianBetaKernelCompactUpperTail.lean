@@ -24,10 +24,10 @@ open GaussianEulerCompactUpperTail (halfEvaluator scaledF scaled_quadrature)
 open GaussianCompactRiemannName (sampleBody sampleData sample_body_at quadrature
   field0 field1 field2 field3 field4 field5)
 open GaussianRationalSumMajorant (majorized termsMajorized majorized_congr)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
+open GaussianDominantPairAlgebra (radius_bounded)
 open RationalGaussianRealPart (embedBody)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -14,18 +14,15 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaEulerDenominator
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode)
 open GaussianGammaEulerHead (factor head head_zero head_succ run program_at)
-open GaussianGammaEulerHeadLower (translated translated_zero factor_represents)
+open GaussianGammaEulerHeadLower (translated factor_represents)
 open GaussianGammaEulerHeadShift (linear)
 open GaussianRationalFiniteProduct (qprod product_succ)
-open GaussianRationalHorner (canonical_unique represents_congr represents_rescale positive_product
-  ofGaussian ofGaussian_canonical ofGaussian_represents qmul qmul_canonical)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents natScale_represents natScale_canonical
-  natScale_as_product)
+open GaussianRationalHorner (canonical_unique represents_rescale positive_product ofGaussian
+  ofGaussian_canonical ofGaussian_represents qmul)
+open GaussianRationalNaturalScale (naturalPoint natScale_represents natScale_canonical natScale_as_product)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
-open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
-open GaussianRootAlgebra (equal_of_values re_scale im_scale)
+open GaussianRationalSyntheticDivision (qone qmul_congr)
 open Products (fact)
 export GaussianGammaEulerHeadShift (linear_zero)
 

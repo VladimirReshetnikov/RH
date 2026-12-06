@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open GaussianRationalHorner (evaluate canonical_congr)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalSyntheticDivision (canonicalCoefficients)
 open GaussianGridRootBudget (eval_shifted_eq_eval_centered)
 open StandardGaussian (readGaussian readGaussian_congr)
@@ -24,7 +24,7 @@ open QuarticTaylorBudgets (termCountFor coefficientPrecisionFor read_termCountFo
 open QuarticTaylorScheduledTable (twoQuery read_twoQuery)
 open QuadraticTaylorCoefficient (scheduledCoefficientF scheduled_coefficient_at scheduled_coefficient_canonical)
 open QuadraticTaylorComputedApproximation (computedApproximant computedApproximant_error)
-open QuarticTaylorApproximation (anchor innerRadius mem_inner_disk_of_rectangle)
+open QuarticTaylorApproximation (anchor innerRadius)
 open QuadraticCharacterReading (character character_ne_principal)
 open scoped Fm
 

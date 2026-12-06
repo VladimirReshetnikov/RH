@@ -16,14 +16,14 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedFiniteProductFamilyAlgebra
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_trans)
 open GaussianNamedFiniteProductAlgebra (rowProduct product_row_bounds product_row_regular named_product)
 open GaussianNamedFiniteProductFamily (rowF row_at regularRows regular_at radius productData family_radius_at
   family_bounds family_regular)
 open GaussianNamedFiniteProductFamilyCongruence (row_bounds_widen)
-open GaussianNamedFiniteProductName (nameF data cofinalRows rowBounds rowRegular raw_regular cofinal_raw)
+open GaussianNamedFiniteProductName (nameF cofinalRows rowBounds rowRegular raw_regular cofinal_raw)
 open GaussianNamedFiniteProduct (rowDistance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalSyntheticDivision (qmul_congr)

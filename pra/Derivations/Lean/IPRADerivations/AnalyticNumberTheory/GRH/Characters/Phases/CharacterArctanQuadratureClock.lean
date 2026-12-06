@@ -22,9 +22,9 @@ open CharacterArctanFiniteComparison (gridSum rowDenominator row_sum_error colum
 open CharacterArctanQuadratureTranspose (transpose)
 open CharacterArctanQuadratureAtoms (doubleImaginary)
 open CharacterMachinPhaseAlgebra (twiceImaginary)
-open CharacterPiObservation (arctanSample subst_arctanSample)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product qmul)
-open GaussianRationalMetric (bounded bounded_of_same_denominator distanceBounded)
+open CharacterPiObservation (arctanSample)
+open GaussianRationalHorner (ofGaussian positive_product qmul)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open ComplexLogarithmRemainder (code)
 

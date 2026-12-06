@@ -19,7 +19,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterMeanZeroTable
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode sequence_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode
+  sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open NonprincipalExponentCoefficient (valueTable valueRow valueTable_entry subst_valueTable)
 open RetainedCharacterCycle (cycleSum)
@@ -31,11 +32,11 @@ open GaussianRationalFiniteSum (sum sum_canonical subst_sum)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents qmul qzero canonical canonical_unique
   qmul_represents qmul_canonical represents_congr positive_product)
 open GaussianRationalLinearProduct (add_sub_right)
-open GaussianRationalMetric (qsub bounded distanceBounded bounded_of_same_denominator subst_bounded)
+open GaussianRationalMetric (qsub bounded distanceBounded subst_bounded)
 open GaussianRationalNaturalScale (natScale naturalPoint natScale_as_product natural_point_represents)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
-open GaussianRationalReciprocal (qone qone_represents_scaled bound_congr bounded_product bounded_difference_one)
+open GaussianRationalReciprocal (qone qone_represents_scaled bound_congr bounded_difference_one)
 open GaussianRationalRiemannRefinement (constantBody constant_sum termsDistance)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qone_canonical)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right qsub_add_cancel)

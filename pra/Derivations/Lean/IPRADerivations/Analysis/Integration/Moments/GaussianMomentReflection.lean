@@ -27,7 +27,6 @@ open GaussianRationalMatrixFiniteSums (negative_as_minusOne)
 open GaussianRationalParityPower (negative_power parity_succ)
 open GaussianEulerIntegrandName (decayF decayData)
 open GaussianPositiveRationalLogarithm (fraction)
-open ComplexLogarithmRemainder (oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

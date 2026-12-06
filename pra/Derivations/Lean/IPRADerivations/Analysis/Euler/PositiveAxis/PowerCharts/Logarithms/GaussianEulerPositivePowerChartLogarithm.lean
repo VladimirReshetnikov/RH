@@ -19,7 +19,7 @@ open GaussianEulerPositivePowerChart (argument source scale_bound)
 open GaussianEulerIntegrandName (powerExponentF powerExponentData powerRadius powerF powerData)
 open GaussianPositiveRationalLogarithm (logF fraction)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData)
+open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianEuclideanDistanceName (pointCN)
 

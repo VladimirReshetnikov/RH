@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightRationalGrid
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms)
 open DirichletCharacter StandardArithmetic Polynomial
 open StandardGaussianFiniteFolds (eval_numeral)
 open RationalIntegerNormalization (normalize)

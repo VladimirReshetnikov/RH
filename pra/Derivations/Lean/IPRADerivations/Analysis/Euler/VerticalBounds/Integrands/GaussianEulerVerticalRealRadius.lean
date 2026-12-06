@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerVerticalRealRadius
 
 open_ipra
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
-open ComplexLogarithmRemainder (re im normSq)
+open ComplexLogarithmRemainder (re)
 open RationalGaussianEmbedding (scalarZero embed)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianRationalMetric (bounded)

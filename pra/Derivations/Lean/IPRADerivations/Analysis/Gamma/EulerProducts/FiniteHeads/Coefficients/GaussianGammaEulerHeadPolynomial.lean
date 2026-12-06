@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaEulerHeadPolynomial
 
 open_ipra
-open GaussianRationalHorner (qmul evaluate ofGaussian)
+open GaussianRationalHorner (evaluate ofGaussian)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianRationalPolynomialDilation (weightedNorm)
 open GaussianGammaLinearCoefficient (monomial)

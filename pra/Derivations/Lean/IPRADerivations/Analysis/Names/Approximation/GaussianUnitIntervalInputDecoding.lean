@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianUnitIntervalInputDecoding
 open_ipra
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalGaussianEmbedding (axis embed native)
-open GaussianRationalHorner (represents canonical_unique positive_product)
+open GaussianRationalHorner (canonical_unique)
 open GaussianRationalMetric (distanceBounded)
 open RationalValueBounds (upper)
 

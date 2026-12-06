@@ -20,11 +20,11 @@ open GaussianCompactLogarithmBounds (domain)
 open GaussianRationalQuadratureSquareCells (jacobian timeMap)
 open GaussianRationalQuadratureDilation (pullData)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianNamedInverseRate (rateNumerator rateDenominator denominator_positive rate_at)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

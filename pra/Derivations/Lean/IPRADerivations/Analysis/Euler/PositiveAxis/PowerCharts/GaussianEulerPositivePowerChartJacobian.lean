@@ -17,7 +17,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerPositivePowerChartJacobian
 
 open_ipra
-open GaussianEulerPositivePowerChart (argument parameters nameF data clock coefficient_exact power_source scale_bound sample_at)
+open GaussianEulerPositivePowerChart (argument nameF data clock coefficient_exact power_source scale_bound
+  sample_at)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianEulerDampedTimeRate (fraction_product)
 open GaussianRationalHorner (qmul positive_product)

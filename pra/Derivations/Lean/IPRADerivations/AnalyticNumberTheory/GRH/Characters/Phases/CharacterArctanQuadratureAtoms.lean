@@ -22,8 +22,8 @@ open GaussianRationalHorner (canonical_unique ofGaussian ofGaussian_canonical of
 open GaussianRationalMetric (qnegative_canonical qnegative_represents)
 open GaussianRationalReciprocal (power powerF)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRootAlgebra (equal equal_of_values equal_re equal_im equal_refl
-  re_mul im_mul re_scale im_scale re_neg im_neg re_one im_one)
+open GaussianRootAlgebra (equal equal_of_values equal_re equal_im re_mul im_mul re_scale im_scale re_neg
+  im_neg re_one im_one)
 open CharacterPiObservation (arctanNumerator)
 open CharacterArctanQuadratureBridge (abscissa ratio gridWeight)
 

@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticTableReading
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic
-open QuarticCharacterReading (character character_natCast coefficient residueValue eval_qchP)
+open QuarticCharacterReading (character character_natCast coefficient eval_qchP)
 open scoped BigOperators
 open Filter
 

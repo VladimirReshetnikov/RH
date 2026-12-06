@@ -22,7 +22,7 @@ open GaussianNameArithmetic (addF addData add_fast sum_distance sum_difference)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNameRingLaws (add_sample_error equivalent_of_envelope through_identity)
 open GaussianNamedDifference (name_regular sample_error difference_distance)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianRationalHorner (qadd)
 open GaussianRationalMetric (qsub distanceBounded)
 

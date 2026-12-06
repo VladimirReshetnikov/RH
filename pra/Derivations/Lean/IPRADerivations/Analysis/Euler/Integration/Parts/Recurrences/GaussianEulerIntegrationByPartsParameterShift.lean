@@ -21,11 +21,11 @@ open GaussianGammaEulerHeadShift (shifted)
 open GaussianEulerIntegrandName (coefficient logarithmF powerExponentF powerExponentData powerRadius powerF powerData
   nameF data source power_regular name_regular power_input)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans cross_to_diagonal)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianRationalHorner (qadd qmul ofGaussian represents canonical_unique represents_congr)
+open GaussianRationalHorner (qadd ofGaussian canonical_unique represents_congr)
 open GaussianRationalSyntheticDivision (qone)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

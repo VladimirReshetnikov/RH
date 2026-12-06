@@ -24,8 +24,7 @@ open LeanProofs.IPRA.Foundations.CrtCoprime (remdvd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt' gcd_rem)
 open GeneratedExponentTables (block count rawAt retention retention_reflects retained_validity block_entry subst_block subst_count subst_rawAt)
 open RawExponentTableProgram (totientT rawDigit rawTable rawTable_entry subst_totientT subst_rawDigit)
-open RawCharacterVerifier (validitySyntax identitySyntax supportSyntax productSyntax nonprincipalSyntax
-  nonzeroT digitMulT)
+open RawCharacterVerifier (identitySyntax supportSyntax productSyntax nonprincipalSyntax nonzeroT digitMulT)
 open ChangedLevelExponentPacket (liftDigit changedRaw changedIndex liftRaw_table_entry subst_liftRaw)
 open ChangedLevelExponentPacketBounds (changedDigits_bounded totient_scale
   changedIndex_lookup_of_dvd changedIndex_digit_of_dvd)

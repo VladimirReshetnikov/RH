@@ -18,9 +18,8 @@ open_ipra
 open GaussianArctangentCayleyValues (imaginaryPoint imaginaryCode)
 open GaussianNamedSineFromExponential (multiplier sineF sineData sine_regular differenceF differenceData)
 open GaussianScalarSineTaylor (signedSum finite_sine_taylor)
-open GaussianRationalHorner (qzero qmul canonical canonical_unique represents_congr ofGaussian_canonical
-  ofGaussian_represents positive_product)
-open GaussianRationalMetric (qsub qnegative qnegative_canonical qnegative_represents bounded distanceBounded)
+open GaussianRationalHorner (qmul canonical_unique ofGaussian_canonical ofGaussian_represents positive_product)
+open GaussianRationalMetric (qnegative qnegative_canonical qnegative_represents bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_negative)
 open GaussianRationalDistanceOrder
   (distance_congr distance_symmetric distance_triangle_same distance_through_product_denominator)

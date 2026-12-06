@@ -18,11 +18,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalQuadratureSquareCells
 open_ipra
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (qadd qmul positive_product canonical_unique represents_congr)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianCompactRiemannName (grid)
-open GaussianRationalQuadratureDilation (pullData)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

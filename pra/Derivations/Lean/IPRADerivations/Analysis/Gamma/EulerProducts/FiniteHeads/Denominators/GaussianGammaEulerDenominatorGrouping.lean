@@ -20,14 +20,14 @@ open ComplexLogarithmRemainder (scale)
 open GaussianGammaEulerDenominator (denominator linearBody linear_at)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianGammaEulerHeadShift (linear)
-open GaussianRationalFiniteProduct (qprod product_zero product_succ product_congr_bounded product_index_congr)
+open GaussianRationalFiniteProduct (qprod product_zero product_succ product_congr_bounded)
 open GaussianRationalFiniteSum (termsEqual)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents qmul canonical_unique
+open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents qmul canonical_unique
   represents_congr represents_rescale positive_product)
 open GaussianRationalNaturalScale (natScale_canonical natScale_as_product natScale_represents naturalPoint)
 open GaussianRationalPowerAlgebra (power_composition qmul_shuffle)
 open GaussianRationalReciprocal (power power_zero power_succ powerF)
-open GaussianRationalRectangularProduct (blockEntry block_entry_at swap swap_at row rowBody row_at rectangle
+open GaussianRationalRectangularProduct (blockEntry block_entry_at swap swap_at row rowBody row_at
   rectangleBody rectangle_at transpose blocks)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale)

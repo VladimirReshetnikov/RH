@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderDecaySchedule
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalMetric (distanceBounded)

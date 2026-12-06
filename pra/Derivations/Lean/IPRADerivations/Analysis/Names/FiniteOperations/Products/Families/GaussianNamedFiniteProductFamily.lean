@@ -14,7 +14,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedFiniteProductFamily
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameBounds (U sample_bound)
 open GaussianNameEquivalence (point_at)

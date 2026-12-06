@@ -16,13 +16,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerCutoffCauchyComparison
 
 open_ipra
 open GaussianEulerCompactAdditivity (nameF)
-open GaussianGammaCompactCutoffSplit (lowerData upperData rawSum)
+open GaussianGammaCompactCutoffSplit (lowerData rawSum)
 open GaussianGammaIntegralCutoffs (height tailCoefficient)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalHorner (qzero qadd positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianNameEquivalence (point_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

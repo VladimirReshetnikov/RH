@@ -25,7 +25,6 @@ open GaussianNamedDiagonalRate (cross_of_diagonal_rate diagonalRate)
 open GaussianNamedFiniteProductName (nameF data modulus rawF rawData raw_at raw_regular name_regular)
 open GaussianNamedRepeatedProduct (repeatF bounds sample_power repeated_row_bounds repeated_row_regular)
 open GaussianRadiusExponentialName (input)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 

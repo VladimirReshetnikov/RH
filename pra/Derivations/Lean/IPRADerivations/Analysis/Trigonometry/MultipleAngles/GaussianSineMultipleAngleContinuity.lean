@@ -16,11 +16,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianSineMultipleAngleContinuity
 
 open_ipra
 open GaussianSineMultipleAngleRecurrence (previous value previous_zero value_zero previous_succ value_succ)
-open GaussianRationalHorner (qzero qmul)
-open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalReciprocal (qone qone_bounded bound_congr bounded_product bounded_difference)
+open GaussianRationalHorner (qzero)
+open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalReciprocal (qone qone_bounded bound_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same)
-open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_one)
+open GaussianCoefficientNameBounds (bounded_radius_mono_one)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianNameArithmetic (product_distance)
 open GaussianNamedDifference (difference_distance)

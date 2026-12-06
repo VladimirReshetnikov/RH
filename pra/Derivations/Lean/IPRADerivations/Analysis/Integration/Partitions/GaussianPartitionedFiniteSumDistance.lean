@@ -21,7 +21,7 @@ open GaussianRationalFiniteSum (sum)
 open GaussianRationalRiemannRefinement (termsDistance constantBody sum_distance constant_sum)
 open GaussianRationalNaturalScale (natScale)
 open GaussianRationalMetric (distanceBounded bounded)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -14,8 +14,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedFiniteProductFamilyCongruence
 
 open_ipra
-open GaussianCoefficientNameBounds (unit)
-open GaussianNamedFiniteProduct (rowDistance amplification)
+open GaussianNamedFiniteProduct (rowDistance)
 open GaussianNamedFiniteProductFamily (rowF row_at regularRows radius productData family_bounds family_regular)
 open GaussianNamedFiniteProductName (nameF rowBounds cofinalRows cofinal_raw raw_regular)
 open GaussianNameEquivalence (crossEquivalent cross_diagonal_at)

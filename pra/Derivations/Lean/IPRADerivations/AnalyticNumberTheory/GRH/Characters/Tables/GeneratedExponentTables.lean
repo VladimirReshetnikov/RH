@@ -16,12 +16,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeneratedExponentTables
 open_ipra
 open LeanProofs.IPRA.Foundations
 open LeanProofs.IPRA.Foundations.BoundedSyntax (bit_cases bit_subst bounded_reflection formula formula_subst)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_entry subst_sequence)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open DirichletCharacter
 open NonprincipalExponentCoefficient (TableMatches)
-open RawExponentTableProgram (rawTable rawBound totientT read_totientT subst_rawTable subst_rawBound subst_totientT)
+open RawExponentTableProgram (rawTable rawBound totientT read_totientT subst_totientT)
 open RawCharacterVerifier (digits validityBit validitySyntax validitySyntax_subst read_validityBit)
 open CharacterExponentValidity (Valid)
 open RawCharacterCoverage (exists_accepted_rawTable matches_iff_digit_value validityBit_iff_exists_matching)

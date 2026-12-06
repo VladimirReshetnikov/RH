@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorComputedApproximation
 
 open DirichletCharacter Metric Polynomial FiniteCauchyApproximation
-open QuarticTaylorApproximation (anchor innerRadius outerRadius terms)
+open QuarticTaylorApproximation (anchor innerRadius terms)
 open QuarticTaylorComputedApproximation (coefficientPrecision approximant_error_of_entire_coefficients)
 open PrincipalTaylorCoefficientError (computedCoefficient computedCoefficient_error)
 open PrincipalApproximantBounds (norm_principal_outer_disk derivativeCap)

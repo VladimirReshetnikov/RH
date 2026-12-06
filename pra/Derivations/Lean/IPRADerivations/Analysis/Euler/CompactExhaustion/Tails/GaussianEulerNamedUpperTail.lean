@@ -24,11 +24,11 @@ open GaussianEulerCompactAdditivity (nameF)
 open GaussianEulerCompactModulus (lipschitz)
 open GaussianCompactRiemannName (mesh precision quadrature)
 open GaussianEulerIntegrandName (evaluatorF fixedData)
-open GaussianEulerUpperTailNameBudget (errorCost finiteNumerator finiteDenominator)
+open GaussianEulerUpperTailNameBudget (errorCost)
 open GaussianEulerWeightedHalfDecay (majorant)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianRationalHorner (positive_product qzero)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (bound_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

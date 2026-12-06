@@ -23,19 +23,16 @@ open GaussianArctangentCayleyValues (imaginaryPoint imaginaryCode)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianGammaWeierstrassApproximant (constant_product_cross constant_data_cross)
 open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianNamedExponentialDifferenceIdentity (ones_equivalent)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianNameArithmetic (addF addData add_equivalent multiplyF multiplyData multiply_fast multiply_canonical)
+open GaussianNameArithmetic (add_equivalent multiplyF multiplyData multiply_fast multiply_canonical)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans cross_symm cross_to_diagonal)
 open GaussianNameRingLaws (oneF one_at one_fast negativeF negativeData negative_fast negative_equivalent
-  multiply_associative multiply_commutative multiply_one multiply_one_left)
+  multiply_associative multiply_commutative)
 open GaussianRationalHorner (canonical canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents
   qzero qmul qmul_canonical qmul_represents represents_congr)
 open GaussianRationalMetric (qsub qsub_represents qnegative qnegative_represents)
 open GaussianRationalReciprocal (qone qone_bounded)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRadiusExponentialName (input nameF data name_regular)
-open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRootAlgebra (equal equal_of_values re_sub im_sub re_mul im_mul re_neg im_neg
   re_scale im_scale re_one im_one)
 

@@ -21,7 +21,7 @@ open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaEulerInverseConvergence (coefficientNumerator coefficientDenominator)
-open GaussianGammaReciprocalInverse (gammaF gammaData lambdaNumerator lambda_positive)
+open GaussianGammaReciprocalInverse (gammaF gammaData lambda_positive)
 open GaussianGammaEulerReciprocalInverse (eulerF eulerData)
 open GaussianBetaFiniteEulerComparison (observation slack)
 

@@ -20,7 +20,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaCofinalCoefficientName
 
 open_ipra
-open GaussianRationalHorner (qmul evaluate ofGaussian)
+open GaussianRationalHorner (evaluate ofGaussian)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)

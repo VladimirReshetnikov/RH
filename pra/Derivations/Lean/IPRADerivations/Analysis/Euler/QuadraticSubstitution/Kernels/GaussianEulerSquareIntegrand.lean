@@ -24,14 +24,13 @@ open GaussianEulerPositiveScalingConstant (scaleF scaleData)
 open GaussianRationalQuadratureSquareCells (jacobian timeMap)
 open GaussianRationalQuadratureDilation (pullData)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast multiplyModulus)
-open GaussianNameRingLaws (multiply_associative multiply_commutative)
+open GaussianNameRingLaws (multiply_associative)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_refl cross_at)
 open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalMetric (distanceBounded)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff renaming swap_first → commute_left
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

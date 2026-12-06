@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianScalarExponentialOddTaylor
 
 open_ipra
-open GaussianRationalHorner (qadd qmul qzero)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (qsub qnegative)
 open GaussianRationalReciprocal (power)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)

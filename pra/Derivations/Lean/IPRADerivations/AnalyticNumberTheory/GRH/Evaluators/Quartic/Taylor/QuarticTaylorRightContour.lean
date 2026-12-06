@@ -31,7 +31,7 @@ open QuarticTaylorReturnedFactors (reportPolynomial)
 open QuarticTaylorDiskError (reportPolynomial_error)
 open QuarticCharacterReading (character)
 open ComplexQuarticBoxCover (GridCertified)
-open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial)
+open OneSidedSplitPolynomial (eval_splitPolynomial)
 open scoped Fm BigOperators
 
 variable {n : ℕ}

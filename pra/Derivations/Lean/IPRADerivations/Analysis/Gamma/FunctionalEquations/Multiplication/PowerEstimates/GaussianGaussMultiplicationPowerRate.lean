@@ -23,11 +23,10 @@ open GaussianGaussMultiplicationLogarithm (top top_positive)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
 open GaussianPositiveRationalLogarithm (logF)
 open GaussianRationalHorner (ofGaussian)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (bound_congr bounded_product_one qone_bounded)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianNameEquivalence (crossEquivalent)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)

@@ -19,20 +19,22 @@ namespace LeanProofs.IPRA.Analysis.GaussianArctangentPartialQuadrature
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open ComplexLogarithmRemainder (scale oneCode normSq normSq_eval eval_re_code eval_im_code)
-open GaussianArctangentCayleyValues (imaginaryCode denominator denominator_positive)
+open GaussianArctangentCayleyValues (denominator denominator_positive)
 open GaussianArctangentCayleyStep (increment incrementCode)
 open GaussianArctangentExponentialPrefix (prefixValue source)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same distance_radius_mono_den)
-open GaussianRationalFiniteSum (sum sum_index_congr multiplyBody multiply_body_at sum_multiply termsEqual)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents qmul qmul_canonical qmul_represents
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric
+  distance_radius_mono_den)
+open GaussianRationalFiniteSum (sum sum_index_congr multiply_body_at sum_multiply termsEqual)
+open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents qmul qmul_canonical qmul_represents
   positive_product canonical_unique represents_congr represents_rescale)
 open GaussianRationalMetric (bounded distanceBounded bounded_difference_iff)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalRiemannRefinement (cellDistances fine_coarse_sum)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_sub im_sub re_scale im_scale re_mul im_mul re_one im_one)
+open GaussianRootAlgebra (equal_of_values equal_refl re_sub im_sub re_scale im_scale re_mul im_mul re_one
+  im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

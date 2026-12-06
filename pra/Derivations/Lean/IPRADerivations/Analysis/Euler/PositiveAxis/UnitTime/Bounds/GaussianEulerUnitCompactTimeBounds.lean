@@ -16,7 +16,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitCompactTimeBounds
 open_ipra
 open GaussianEulerUnitLogarithmicMargin (numerator denominator actual_time_fraction)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -20,7 +20,7 @@ open GaussianRationalQuadratureSquarePartition (lowerNumerator widthNumerator in
 open GaussianRationalQuadratureSquareGridDistance (mappedTime targetGrid)
 open GaussianRationalQuadratureSquareJacobian (pullF)
 open GaussianRationalQuadratureDilation (pullData)
-open GaussianCompactRiemannName (quadrature sampleBody sampleData sampledModulus)
+open GaussianCompactRiemannName (quadrature sampleBody sampleData)
 open GaussianPartitionedFiniteSumDistance (blockAgreement blockBound blockLength coarseBody)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalRiemannRefinement (termsDistance constantBody weight)

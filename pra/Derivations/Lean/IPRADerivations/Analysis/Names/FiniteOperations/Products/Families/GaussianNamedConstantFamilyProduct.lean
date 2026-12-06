@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedConstantFamilyProduct
 
 open_ipra
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianNameEquivalence (crossEquivalent cross_at cross_refl)
+open GaussianNameEquivalence (crossEquivalent cross_refl)
 open GaussianNamedFiniteProduct (sample sample_zero sample_succ)
 open GaussianNamedFiniteProductFamily (rowF row_at productData radius regularRows)
 open GaussianNamedFiniteProductName (nameF name_at clock)

@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianPolynomialExponentialLinear
 
 open_ipra
-open GaussianRationalHorner (qzero qmul canonical ofGaussian)
+open GaussianRationalHorner (qzero canonical)
 open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr)
 open GaussianRationalPolynomialExponential (polynomial inverseFactorial)
 open GaussianRationalPolynomialPowers (powerPrefix)
@@ -26,7 +26,6 @@ open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_ins
 open GaussianRationalPolynomialExponentialStability (coefficient exponent_congr)
 open GaussianRationalMonicReduction (singleton)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

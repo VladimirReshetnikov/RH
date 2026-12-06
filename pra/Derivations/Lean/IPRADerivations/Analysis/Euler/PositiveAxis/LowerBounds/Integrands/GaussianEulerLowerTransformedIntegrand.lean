@@ -21,8 +21,8 @@ open_ipra
 open GaussianEulerLowerPowerOrder (source)
 open GaussianEulerIntegrandName (powerF powerData decayF decayData nameF data productF productData)
 open GaussianRationalHorner (qmul)
-open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
+open GaussianRationalMetric (bounded)
+open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianCoefficientNameBounds (unit unit_positive)
 

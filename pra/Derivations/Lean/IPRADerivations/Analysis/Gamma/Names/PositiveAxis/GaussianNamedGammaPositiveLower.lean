@@ -21,14 +21,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedGammaPositiveLower
 
 open_ipra
 open GaussianNamedGamma (nameF data)
-open GaussianNamedRightHalfPlane (threshold radius numerator denominator actual_late_source)
+open GaussianNamedRightHalfPlane (threshold radius numerator actual_late_source)
 open GaussianGammaHalfPlaneInputContinuity (modulus)
 open GaussianSignedNameExponentialOrder (realSamples real_sample_at)
 open GaussianNamedInverseRate (rateNumerator rateDenominator denominator_positive)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
 open GaussianNamedRealOrderTransport (upperSlack remove_upper_slack precision)
-open RationalValueBounds (upper upper_congr upper_triangle upper_mono upper_of_radius radius_symmetric)
+open RationalValueBounds (upper upper_triangle upper_mono upper_of_radius radius_symmetric)
 open GaussianNamedPositiveExponentialOrder (scalar_coordinate_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

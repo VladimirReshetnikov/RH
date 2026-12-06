@@ -19,7 +19,6 @@ open GaussianGammaAdjacentCutoff (multiply_cross swap_first)
 open GaussianGammaReciprocalInverse (named_product_exchange)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (multiply_associative multiply_commutative)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

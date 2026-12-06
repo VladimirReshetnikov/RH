@@ -16,7 +16,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic
 open StandardGaussianFiniteFolds (eval_numeral)
-open PrincipalRightBoxGrid (denominator meshBase first vertex)
+open PrincipalRightBoxGrid (denominator meshBase first)
 open PrincipalApproximantBounds (derivativeCap)
 open PrincipalRightGridFormula (denominatorT samplingPrecisionT read_denominatorT allActive first_index second_index holds_allActive)
 open NonprincipalExponentRightBox (vertexGuard vertexGuard_iff GridCertified)

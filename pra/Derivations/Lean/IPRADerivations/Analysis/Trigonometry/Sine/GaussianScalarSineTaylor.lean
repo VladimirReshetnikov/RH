@@ -31,7 +31,7 @@ open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_congr_boun
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianInverseBinomialRows (negative_congr negative_product)
 open GaussianRootAlgebra (equal equal_of_values equal_refl re_add im_add re_scale im_scale re_neg im_neg re_one im_one)
-open ComplexLogarithmRemainder (code oneCode scale eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (oneCode scale eval_re_code eval_im_code)
 open GaussianRationalPowerAlgebra renaming commute_nested → swap_inner
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

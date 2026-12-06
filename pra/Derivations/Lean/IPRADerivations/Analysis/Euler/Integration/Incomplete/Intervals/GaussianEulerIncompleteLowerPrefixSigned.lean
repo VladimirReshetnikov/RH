@@ -23,7 +23,7 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameArithmetic (addF addData)
 open GaussianNameEquivalence (crossEquivalent cross_at)
 open GaussianNamedPositiveExponentialOrder (scalar_coordinate_distance)
-open RationalValueBounds (upper upper_congr upper_mono upper_of_order upper_of_radius upper_triangle)
+open RationalValueBounds (upper upper_congr upper_mono upper_of_radius upper_triangle)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

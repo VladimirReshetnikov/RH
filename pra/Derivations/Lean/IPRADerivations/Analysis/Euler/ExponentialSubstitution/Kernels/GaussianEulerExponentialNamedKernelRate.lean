@@ -22,14 +22,10 @@ open_ipra
 open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianEulerExponentialSubstitutionNamedKernel
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianRationalHorner (ofGaussian qadd qmul qzero positive_product)
-open GaussianRationalMetric (bounded qsub qnegative distanceBounded)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_sum bounded_negative)
-open GaussianEuclideanDistanceName (pointCN)
+open GaussianRationalHorner (ofGaussian positive_product)
+open GaussianRationalMetric (bounded qnegative distanceBounded)
+open GaussianRationalReciprocal (bound_congr bounded_product bounded_negative)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
-open GaussianNameEquivalence (crossEquivalent)
-open GaussianNameArithmetic (multiplyF multiplyData)
-open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

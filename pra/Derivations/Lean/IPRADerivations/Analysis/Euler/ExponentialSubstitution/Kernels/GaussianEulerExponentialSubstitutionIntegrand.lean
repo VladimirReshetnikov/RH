@@ -17,9 +17,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerExponentialSubstitutionIntegrand
 
 open_ipra
 open GaussianGammaEulerHeadShift (shifted)
-open GaussianEulerIntegrandName (source logarithmF powerExponentF decayPoint)
+open GaussianEulerIntegrandName (source powerExponentF decayPoint)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianNameArithmetic (addF addData add_fast)
+open GaussianNameArithmetic (addData add_fast)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_at)
 open GaussianRationalHorner (qmul qadd ofGaussian)
 open GaussianRationalMetric (distanceBounded)

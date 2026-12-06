@@ -24,7 +24,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
 open LeanProofs.IPRA.DiophantineNumberTheory.GaussLemma (rb)
 open LeanProofs.IPRA.DiophantineNumberTheory.PairProduct (sqB sq_search_witness sq_search_no_root)
 open LeanProofs.IPRA.Foundations.BoundedReflection (ex_cases wit)
-open StandardArithmetic (eval_eq eval_eq_single eval_rem eval_mul eval_monus eval_inst2 holds_lt)
+open StandardArithmetic (eval_rem eval_mul eval_monus holds_lt)
 open StandardEuclideanReading (eval_eqb eval_gcd)
 open StandardGaussianFiniteFolds (eval_numeral)
 open StandardGaussianDistance (readGaussianInteger)

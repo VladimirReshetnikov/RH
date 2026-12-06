@@ -26,7 +26,7 @@ open GaussianRationalSyntheticDivision (qone_canonical)
 open RationalRepresentedUpper (left right to_signed from_signed)
 open RationalGaussianEmbedding (scalarZero scalar_zero_represents)
 open RationalSupMetric (denominatorOf)
-open RationalValueBounds (upper upper_of_order)
+open RationalValueBounds (upper_of_order)
 open RationalArgmin (rationalLE)
 open GaussianNamedFiniteProduct (sample sample_zero sample_succ)
 

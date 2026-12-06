@@ -23,7 +23,7 @@ open CharacterPiObservation (arctanSample subst_arctanSample)
 open CharacterArctangentCoherence (arctan_sample_distance)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (bounded bounded_of_same_denominator distanceBounded)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
+open GaussianRationalHorner (ofGaussian_represents positive_product)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den
   distance_symmetric distance_triangle_same)
 open GaussianEuclideanDistanceName (pointCN)

@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack subst_pack)
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand (finiteMaximum finiteMaximum_at subst_finiteMaximum)
-open LocalEulerExponentialRetiming (observationClock vertexCode query)
+open LocalEulerExponentialRetiming (observationClock query)
 open LocalEulerObservation (vertexRadius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

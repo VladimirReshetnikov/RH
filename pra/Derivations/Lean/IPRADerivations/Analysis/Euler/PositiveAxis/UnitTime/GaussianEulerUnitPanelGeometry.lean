@@ -22,7 +22,7 @@ open GaussianEulerIntegrandName (evaluatorF fixedData)
 open GaussianCompactRiemannName (quadrature)
 open GaussianRationalHorner (positive_product qadd)
 open GaussianRationalMetric (distanceBounded)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

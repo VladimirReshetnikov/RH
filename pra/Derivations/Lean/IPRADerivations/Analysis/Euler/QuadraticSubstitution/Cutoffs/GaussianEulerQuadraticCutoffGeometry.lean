@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerQuadraticCutoffGeometry
 open_ipra
 open GaussianGammaIntegralCutoffs (etaDen top)
 open GaussianEulerQuadraticUpperEndpoint (preimage image)
-open GaussianRationalQuadratureSquarePartition (lowerNumerator widthNumerator intervalDenominator)
+open GaussianRationalQuadratureSquarePartition (lowerNumerator widthNumerator)
 open GaussianEulerSquareTimeGeometry (upperEndpoint)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (positive_product)

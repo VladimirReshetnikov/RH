@@ -21,7 +21,7 @@ open GaussianNameRingLaws (oneF one_fast multiply_associative multiply_commutati
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans cross_at)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qmul qmul_canonical positive_product)
+open GaussianRationalHorner (qmul qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff renaming swap_first → commute_left

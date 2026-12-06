@@ -17,17 +17,15 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedFiniteProductAppend
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianNameArithmetic (multiplyF multiplyData multiplyRawF multiplyModulus multiply_raw_at
-  multiply_regular product_distance)
+open GaussianNameArithmetic (multiplyF multiplyData multiplyRawF multiply_raw_at multiply_regular
+  product_distance)
 open GaussianNameBounds (U sample_bound)
-open GaussianNameEquivalence (point_at crossEquivalent cross_at cross_trans)
-open GaussianNameRingLaws (oneF one_at one_fast normalized_to_sample multiply_one_left)
-open GaussianNamedFiniteProduct (sample sample_zero sample_succ rowBoundsAt rowDistance)
+open GaussianNameEquivalence (point_at crossEquivalent cross_trans)
+open GaussianNameRingLaws (oneF one_at one_fast normalized_to_sample)
+open GaussianNamedFiniteProduct (sample_zero sample_succ rowBoundsAt rowDistance)
 open GaussianNamedFiniteProductName (nameF data name_at rawF rawData raw_at raw_regular rowBounds rowRegular
   modulus name_regular name_bound)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalSyntheticDivision (qmul_congr)

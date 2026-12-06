@@ -17,23 +17,20 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentExponentialPeriod
 
 open_ipra
-open ComplexLogarithmRemainder (code scale eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint)
 open GaussianArctangentQuarterExponential (quarterF radius quarter_input quarter_cross boundedArguments finiteEstimate original_bounded_arguments)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianExponentialAddition (exponential_add_cross)
-open GaussianExponentialReference (add_input add_sample finite_reference recode_fixed)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianNameArithmetic (addF addData multiplyF multiplyData)
+open GaussianExponentialReference (add_input add_sample finite_reference)
+open GaussianGammaCanonicalExponent (constantF)
+open GaussianNameArithmetic (addF addData)
 open GaussianNameEquivalence (diagonal_refl crossEquivalent cross_trans cross_symm cross_to_diagonal)
-open GaussianNameRingLaws (oneF one_at one_fast multiply_one)
-open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
+open GaussianNameRingLaws (oneF one_fast multiply_one)
 open GaussianRationalDistanceOrder (distance_symmetric distance_triangle_same)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalPolynomialExponential (scalarSum)
-open GaussianRationalHorner (canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents qadd qmul
-  qadd_canonical qadd_represents qmul_canonical qmul_represents represents_congr represents_rescale)
+open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents qadd qmul qadd_canonical
+  qadd_represents represents_congr represents_rescale)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRadiusExponentialName (input inputPrecision index nameF data name_regular sample boundedSamples bounded_samples_at)

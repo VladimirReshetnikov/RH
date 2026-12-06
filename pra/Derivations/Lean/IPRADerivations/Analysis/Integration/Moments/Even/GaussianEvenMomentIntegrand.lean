@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEvenMomentIntegrand
 
 open_ipra
-open GaussianGammaHalfIntegerDomain (argument radius)
+open GaussianGammaHalfIntegerDomain (argument)
 open GaussianEulerIntegrandName (powerF powerData decayF decayData)
 open GaussianEulerSquareKernel (doubled kernelF)
 open GaussianEulerIntegerMomentIntegrand (monomial)

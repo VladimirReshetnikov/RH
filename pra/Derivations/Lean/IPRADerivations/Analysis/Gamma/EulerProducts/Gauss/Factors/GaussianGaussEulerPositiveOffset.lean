@@ -20,7 +20,6 @@ open_ipra
 open ComplexLogarithmRemainder (oneCode scale)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaEulerFullHeadInverse (negExpF negExpData negative_exponential_regular)
 open GaussianGammaFiniteApproximantName (logF log_regular exponential_input)
 open GaussianGammaGaussReference (offset scaled_offset)

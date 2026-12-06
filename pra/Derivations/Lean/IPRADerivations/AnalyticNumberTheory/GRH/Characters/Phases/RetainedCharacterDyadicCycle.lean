@@ -17,7 +17,7 @@ open RetainedCharacterCycle (selectedExponent selectedExponent_range selectedRoo
 open CharacterRootObservation (rootSample subst_rootSample)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open CharacterRootSeparation (separationPrecision separationDenominator separation_denominator_positive root_sample_lower)
-open GaussianRationalMetric (bounded qsub)
+open GaussianRationalMetric (bounded)
 open GaussianRationalLowerBounds (lower_congr)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalReciprocal (qone)

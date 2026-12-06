@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalQuadratureSquareCorrectedComp
 
 open_ipra
 open GaussianRationalQuadratureSquarePartition (source lowerNumerator widthNumerator intervalDenominator fineCount cellCap cutData cutF cutGap)
-open GaussianRationalQuadratureSquareComparison (fineData coarseData coarseSum squareSum rowNumerator rowDenominator)
+open GaussianRationalQuadratureSquareComparison (coarseData squareSum rowNumerator rowDenominator)
 open GaussianRationalQuadratureSquareJacobian (pullF correctedF correctedData)
 open GaussianPartitionedFiniteSumDistance (coarseBody)
 open GaussianCompactRiemannName (quadrature sampleBody sampleData)

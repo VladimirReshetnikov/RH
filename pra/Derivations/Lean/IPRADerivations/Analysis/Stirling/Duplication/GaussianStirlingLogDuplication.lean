@@ -26,8 +26,8 @@ open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNamedPositiveLogarithmScale (sum_axis)
 open GaussianRealNameExponentialInjectivity (axisSamples independent_radii_injective)
-open GaussianStirlingGammaLogarithm (source arg gammaData gamma_regular logGammaF logGammaData log_gamma_axis log_gamma_regular
-  log_input gammaRetimedF gammaRetimedData gamma_retimed_cross)
+open GaussianStirlingGammaLogarithm (source arg gammaData gamma_regular logGammaF logGammaData log_gamma_axis
+  log_gamma_regular log_input gamma_retimed_cross)
 open GaussianStirlingNativeDuplication (halfNumerator halfDenominator half_source double_source native_duplication)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

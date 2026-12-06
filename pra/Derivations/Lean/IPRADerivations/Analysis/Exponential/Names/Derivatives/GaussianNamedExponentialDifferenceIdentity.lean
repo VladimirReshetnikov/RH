@@ -20,8 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedExponentialDifferenceIdentity
 
 open_ipra
 open GaussianRadiusExponentialName (input nameF data name_regular)
-open GaussianNameRingLaws (negativeF negativeData oneF one_fast one_at)
-open GaussianNameArithmetic (multiplyF multiplyData)
+open GaussianNameRingLaws (negativeF negativeData oneF one_at)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_refl cross_at)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalMetric (bounded distanceBounded qsub)

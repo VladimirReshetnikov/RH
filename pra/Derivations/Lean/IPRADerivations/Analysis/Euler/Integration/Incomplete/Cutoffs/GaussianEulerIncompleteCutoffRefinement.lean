@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerIncompleteCutoffRefinement
 
 open_ipra
 open GaussianEulerIncompleteCutoff (clock denominator splitPoint lowerWidth upperWidth source)
-open GaussianGammaIntegralCutoffs (etaDen top)
+open GaussianGammaIntegralCutoffs (top)
 open GaussianGammaCompactCutoffGeometry (ratio delta)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

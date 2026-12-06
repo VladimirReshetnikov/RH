@@ -26,8 +26,7 @@ open GaussianNameEquivalence (crossEquivalent)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (fraction pointCN)
 open RationalValueBounds (upper upper_congr upper_mono)
-open ComplexLogarithmRemainder (oneCode im)
-open GaussianRationalHorner (positive_product)
+open ComplexLogarithmRemainder (oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

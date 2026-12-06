@@ -24,8 +24,8 @@ open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameRingLaws (negativeF negativeData oneF)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
-open GaussianRationalHorner (ofGaussian qmul qadd)
-open GaussianRationalMetric (qsub qnegative bounded)
+open GaussianRationalHorner (ofGaussian qmul)
+open GaussianRationalMetric (qsub bounded)
 open GaussianEuclideanDistanceName (pointCN)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

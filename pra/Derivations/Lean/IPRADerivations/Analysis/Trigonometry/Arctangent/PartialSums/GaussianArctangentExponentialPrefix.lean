@@ -15,22 +15,16 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentExponentialPrefix
 
 open_ipra
-open BaselQuadrature (Qb uq inst_Qb)
 open GaussianRationalPolynomialExponential (factorial_positive)
 open Products (fact)
-open GaussianArctangentCayleyStep (increment incrementCode)
-open GaussianArctangentCayleyValues (denominator denominator_positive imaginaryCode)
+open GaussianArctangentCayleyStep (increment)
+open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianGammaHalfPiName (meshAt clearing)
-open ComplexLogarithmRemainder (scale zeroCode oneCode normSq normSq_eval eval_re_code eval_im_code)
-open GaussianRationalHorner (qzero qadd qmul ofGaussian ofGaussian_canonical ofGaussian_represents
-  canonical_unique qadd_canonical qadd_represents qmul_canonical qmul_represents represents_congr
-  represents_rescale positive_product)
-open GaussianRationalMetric (bounded bounded_of_cleared)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_add im_add re_mul im_mul
-  re_scale im_scale re_zero im_zero re_one im_one)
+open ComplexLogarithmRemainder (scale oneCode eval_re_code eval_im_code)
+open GaussianRationalHorner (qmul ofGaussian_canonical ofGaussian_represents canonical_unique qmul_canonical
+  qmul_represents represents_congr represents_rescale positive_product)
+open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_scale im_scale re_one im_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open LeanProofs.IPRA.Foundations.FiniteHausdorff (sum_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

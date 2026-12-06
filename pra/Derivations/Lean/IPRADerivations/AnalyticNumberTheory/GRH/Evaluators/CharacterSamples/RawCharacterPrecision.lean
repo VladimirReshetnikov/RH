@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open CharacterMeanZeroTable (rowBody row_body_at)
-open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor productBudget)
+open CharacterRootPhaseCutoffs (phasePrecisionFloor productBudget)
 open ComplexQuarticVariation (weight weight_bound weightedPhase)
 open CorrectedCharacterScheduledTail (tableData subst_tableData body_at weight_bounded_three rawFiniteValue)
 open CorrectedCharacterWeightedTail (body)
@@ -21,7 +21,7 @@ open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den)
 open GaussianRationalRiemannRefinement (termsDistance subst_termsDistance term_distance_at)
 open GaussianPeriodicSums (rowRadius subst_rowRadius row_radius_at)
-open GeneratedExponentTables (block count subst_block subst_count)
+open GeneratedExponentTables (block count subst_block)
 open NonprincipalExponentCoefficient (valueTable subst_valueTable)
 open RetainedCharacterTablePrecision (retained_table_distance)
 

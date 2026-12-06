@@ -17,8 +17,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedFiniteProductAlgebra
 open_ipra
 open GaussianNamedFiniteProductName (shift_row_bounds shift_row_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianNameArithmetic (multiplyF multiplyData multiplyRawF multiplyModulus multiply_raw_at
-  multiply_regular product_distance)
+open GaussianNameArithmetic (multiplyF multiplyData multiplyRawF multiply_raw_at multiply_regular
+  product_distance)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNamedFiniteProduct (sample sample_zero sample_succ sample_bound radius rowBoundsAt rowDistance
   row_bound_at row_distance_at)
@@ -26,7 +26,7 @@ open GaussianNamedFiniteProductName (nameF data modulus rawF rawData raw_at raw_
   rowBounds rowRegular bounds_at regular_rows_at)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (qmul positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_shuffle)
 open GaussianRationalReciprocal (bound_congr qone bounded_product_one)
 open GaussianRationalSyntheticDivision (qmul_congr qone_canonical)

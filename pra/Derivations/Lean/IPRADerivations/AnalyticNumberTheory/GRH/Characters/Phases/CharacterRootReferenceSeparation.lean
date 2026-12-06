@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open CharacterRootObservation (rootSample phaseInput)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor rootSample_reference_distance)
-open GaussianRationalMetric (distanceBounded qsub qnegative qnormSq squaredTolerance)
+open GaussianRationalMetric (distanceBounded qsub qnegative squaredTolerance)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalReciprocal (qone bound_congr)
 open GaussianRationalHorner (positive_product)

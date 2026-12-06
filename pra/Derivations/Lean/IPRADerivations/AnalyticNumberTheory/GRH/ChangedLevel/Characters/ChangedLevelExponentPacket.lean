@@ -33,9 +33,9 @@ open CharacterExponentValidity (digitValue)
 open CharacterRawExponentVectors (encodeRaw encodeRaw_spec)
 open RawCharacterVerifier (digits read_validityBit)
 open RawCharacterCoverage (matches_iff_digit_value validityBit_iff_exists_matching)
-open RawExponentTableProgram (totientT rawBound rawDigit rawTable rawTable_entry read_totientT read_rawBound)
-open GeneratedExponentTables (block count rawAt retention indexOfRaw indexOfRaw_lookup
-  read_retention block_entry matches_congr)
+open RawExponentTableProgram (totientT rawBound rawTable rawTable_entry read_totientT read_rawBound)
+open GeneratedExponentTables (block count retention indexOfRaw indexOfRaw_lookup read_retention block_entry
+  matches_congr)
 open scoped Fm BigOperators
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

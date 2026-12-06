@@ -18,7 +18,7 @@ open_ipra
 open GaussianEulerUpperPowerCoefficients (source)
 open GaussianEulerWeightedHalfDecay (majorant)
 open GaussianEulerUpperTailScalar (budget scalarMajorant)
-open GaussianEulerIntegrandName (evaluatorF fixedData sample)
+open GaussianEulerIntegrandName (evaluatorF fixedData)
 open GaussianCompactRiemannName (sampleBody sampleData sample_body_at quadrature
   field0 field1 field2 field3 field4 field5 field0_at field1_at field2_at field3_at field4_at field5_at)
 open GaussianRationalSumMajorant (majorized termsMajorized majorized_congr)

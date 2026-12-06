@@ -16,12 +16,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicCompactName
 
 open_ipra
 open GaussianEulerLogarithmicMultiplier (observationCost lipschitz majorant)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianNamedInverseRate (rateNumerator rateDenominator independentRate denominator_positive)
-open GaussianCompactLogarithmBounds (domain)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

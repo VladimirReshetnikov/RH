@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RightGridAcceptance
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bitF bounded_reflection)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bounded_reflection)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open PrincipalRightGridFormula (denominatorT firstT samplingPrecisionT)
 open RationalIntegerNormalization (normalize)

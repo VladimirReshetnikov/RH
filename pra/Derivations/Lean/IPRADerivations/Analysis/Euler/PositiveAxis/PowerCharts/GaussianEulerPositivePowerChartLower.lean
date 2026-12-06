@@ -22,7 +22,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerPositivePowerChartLower
 open_ipra
 open GaussianEulerPositivePowerChart (source argument nameF data clock power_source)
 open GaussianEulerIntegrandName (powerF powerData powerExponentF powerExponentData powerRadius)
-open GaussianNamedPositiveExponentialOrder (real_order_at)
 open GaussianSignedNameExponentialOrder (realSamples)
 open GaussianRationalHorner (positive_product)
 open GaussianEuclideanDistanceName (fraction fraction_represents)

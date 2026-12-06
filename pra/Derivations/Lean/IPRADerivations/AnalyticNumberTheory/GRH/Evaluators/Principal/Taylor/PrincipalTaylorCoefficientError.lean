@@ -14,10 +14,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorCoefficientErr
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open DirichletCharacter StandardArithmetic
 open StandardGaussian (readGaussian)
-open QuarticTaylorCoefficientReading (eval_anchor logObservation)
+open QuarticTaylorCoefficientReading (eval_anchor)
 open QuarticTaylorCoefficientProgram (logStage logCost log_stage_budget)
 open QuarticTaylorCoefficientError (finite_head_error_of_norm_le_one)
 open QuarticDirichletCoefficients (prefixCoefficient)

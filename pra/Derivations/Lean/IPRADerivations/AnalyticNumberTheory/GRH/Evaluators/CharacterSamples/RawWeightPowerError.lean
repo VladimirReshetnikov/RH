@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawWeightPowerError
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Algebra.PowerDifference (gd gd_le power_diff)
-open ComplexLogarithmRemainder (oneCode scale normSq)
+open ComplexLogarithmRemainder (oneCode scale)
 open GaussianRootAlgebra (equal equal_of_values equal_of_code equal_refl mul_equal re_scale im_scale
   re_one im_one re_mul im_mul re_sub im_sub)
 open GaussianRationalHorner (ofGaussian represents represents_congr represents_rescale ofGaussian_represents

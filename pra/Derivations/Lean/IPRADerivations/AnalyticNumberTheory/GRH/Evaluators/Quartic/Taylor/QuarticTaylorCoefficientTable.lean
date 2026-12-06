@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorCoefficientTable
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry sequence_decode sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (canonical canonical_congr)
 open GaussianRationalSyntheticDivision (canonicalCoefficients)
 open QuarticTaylorCoefficientProgram (scheduledCoefficient scheduledCoefficientF

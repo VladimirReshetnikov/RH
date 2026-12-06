@@ -24,7 +24,7 @@ open GaussianRationalHorner (ofGaussian qadd qmul qadd_canonical ofGaussian_cano
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalMetric (bounded bounded_of_same_denominator distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bounded_product_one bound_congr)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalPolynomialExponential (scalarSum)

@@ -18,15 +18,15 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerSquareFactorObservation
 
 open_ipra
-open GaussianEulerSquareIntegrand (factorF factorData jacobianF jacobianData factoredKernelF factoredKernelData)
+open GaussianEulerSquareIntegrand (factorF factorData jacobianF jacobianData)
 open GaussianEulerSquareKernel (doubled kernelF kernelData)
 open GaussianEulerSquareTimeGeometry (source)
 open GaussianCompactLogarithmBounds (domain)
-open GaussianEulerSquareJacobianRate (rawSample amplification)
+open GaussianEulerSquareJacobianRate (amplification)
 open GaussianNameArithmetic (multiplyModulus)
 open GaussianNameEquivalence (point_at cross_at)
 open GaussianRationalHorner (qmul positive_product)
-open GaussianRationalMetric (distanceBounded qsub)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
 

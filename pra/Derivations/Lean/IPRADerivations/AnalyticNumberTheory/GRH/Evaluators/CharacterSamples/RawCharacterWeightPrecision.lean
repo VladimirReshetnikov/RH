@@ -22,7 +22,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianPeriodicSums (rowRadius subst_rowRadius row_radius_at)
 open GeneratedExponentTables (block count subst_block)
 open NonprincipalExponentCoefficient (valueTable subst_valueTable)
-open RawCharacterPrecision (cutoffClock cutoff_work cofinalSample cofinalCost cofinal_sample_cauchy)
+open RawCharacterPrecision (cutoffClock cutoff_work cofinalSample cofinalCost)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

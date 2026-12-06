@@ -26,7 +26,7 @@ open GaussianNameEquivalence (crossEquivalent cross_refl cross_to_diagonal cross
 open GaussianPositiveRationalLogarithm (logF)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qone)
-open GaussianRadiusExponentialName (input nameF data sample index query)
+open GaussianRadiusExponentialName (input nameF data sample index)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)

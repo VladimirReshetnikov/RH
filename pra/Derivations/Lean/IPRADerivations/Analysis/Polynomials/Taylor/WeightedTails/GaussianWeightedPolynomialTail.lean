@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianWeightedPolynomialTail
 
 open_ipra
-open GaussianRationalHorner (qmul evaluate horner)
+open GaussianRationalHorner (qmul evaluate)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (power bound_congr)

@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerIncompleteDyadicEndpoint
 
 open_ipra
 open GaussianEulerIntegralGammaIdentification (source subst_source original_gamma_regular)
-open GaussianEulerIncompleteName (lowerF upperF data lower_at upper_at original_regular_names)
+open GaussianEulerIncompleteName (lowerF upperF data upper_at original_regular_names)
 open GaussianGammaIntegralCutoffs (etaDen height)
 open GaussianGammaReciprocalInverse (gammaF gammaData)
 open GaussianEulerCutoffCauchyComparison (combined)

@@ -23,7 +23,7 @@ open GaussianRationalHorner (qmul represents ofGaussian_represents represents_co
 open GaussianRationalMetric (qsub qsub_represents bounded distanceBounded)
 open GaussianRationalSyntheticDivision (rescale_to)
 open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono)
 open ComplexLogarithmRemainder (scale oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

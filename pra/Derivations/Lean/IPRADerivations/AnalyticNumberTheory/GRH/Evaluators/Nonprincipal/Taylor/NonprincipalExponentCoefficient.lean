@@ -27,8 +27,8 @@ open StandardGaussianFiniteFolds (naturalPoint read_naturalPoint read_eq_of_valu
 open ComplexPhaseReading (read_qmul)
 open GaussianRationalHorner (qmul canonical)
 open CharacterRootObservation (rootSample rootValue rootSample_error)
-open NonprincipalTaylorCoefficientProgram (valuePrecision scheduledCoefficient scheduledCoefficientF
-  scheduled_coefficient_at scheduled_coefficient_canonical)
+open NonprincipalTaylorCoefficientProgram (valuePrecision scheduledCoefficient scheduled_coefficient_at
+  scheduled_coefficient_canonical)
 open NonprincipalTaylorCoefficientError (scheduled_coefficient_error)
 open DirichletCharacter
 open scoped Fm

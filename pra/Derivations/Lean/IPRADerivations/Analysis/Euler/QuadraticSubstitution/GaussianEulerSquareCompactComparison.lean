@@ -19,12 +19,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerSquareCompactComparison
 open_ipra
 open GaussianRationalQuadratureSquarePartition (lowerNumerator widthNumerator intervalDenominator fineCount cellCap)
 open GaussianEulerSquareTimeGeometry (upperEndpoint majorant)
-open GaussianCompactRiemannName (mesh precision quadrature grid quadrature_index_congr)
+open GaussianCompactRiemannName (mesh precision grid quadrature_index_congr)
 open GaussianEulerSquareJacobianRate (query)
 open GaussianEulerIntegrandName (evaluatorF fixedData)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same distance_symmetric)
 open GaussianNameEquivalence (crossEquivalent)
 

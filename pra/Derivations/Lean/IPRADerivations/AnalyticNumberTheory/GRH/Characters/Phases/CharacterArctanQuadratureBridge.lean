@@ -25,7 +25,6 @@ open GaussianRationalHorner (canonical_unique ofGaussian ofGaussian_canonical of
   positive_product qadd qadd_canonical qadd_represents qmul qmul_canonical qmul_represents represents_congr represents_rescale)
 open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qnegative qnegative_represents
   qsub qsub_represents)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bound_congr bounded_negative bounded_power bounded_product power qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qadd_commutative qmul_associative qmul_one_right)

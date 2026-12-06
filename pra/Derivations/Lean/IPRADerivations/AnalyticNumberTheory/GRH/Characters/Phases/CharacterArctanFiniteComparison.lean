@@ -23,7 +23,7 @@ open GaussianRationalMetric (bounded bounded_of_same_denominator distanceBounded
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den distance_symmetric)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalFubini (rowFirst columnFirst rowSumBody columnSumBody)
-open GaussianRationalRiemannRefinement (termsDistance sum_distance)
+open GaussianRationalRiemannRefinement (sum_distance)
 open CharacterArctanQuadratureAtoms (doubleImaginary subst_doubleImaginary)
 open CharacterArctanQuadratureBridge (reciprocal_grid_error)
 open CharacterArctanQuadratureTranspose (arrayBody row_eq column_eq transpose)

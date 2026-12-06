@@ -17,8 +17,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianArctangentCayleyTelescope
 
 open_ipra
 open ComplexLogarithmRemainder (normSq_eval scale oneCode)
-open GaussianArctangentCayleyExponentialStep (row sample subst_row subst_sample
-  sample_zero sample_canonical local_exponential_step conjugate_left_endpoint)
+open GaussianArctangentCayleyExponentialStep (row sample sample_zero sample_canonical local_exponential_step
+  conjugate_left_endpoint)
 open GaussianArctangentCayleyStep (conjugateValue)
 open GaussianArctangentCayleyValues (imaginaryPoint numerator value unit_bound right_endpoint exact_square_norm)
 open GaussianArctangentExponentialPrefix (source prefixValue prefix_zero prefix_succ prefix_bound)
@@ -26,7 +26,7 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (canonical ofGaussian_canonical ofGaussian_represents positive_product qmul
   canonical_unique qmul_canonical qmul_represents represents_congr)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalParameterTelescope (forward forward_at forward_sum)
 open GaussianRationalReciprocal (bound_congr conjugate re_conjugate im_conjugate qone qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qmul_congr)

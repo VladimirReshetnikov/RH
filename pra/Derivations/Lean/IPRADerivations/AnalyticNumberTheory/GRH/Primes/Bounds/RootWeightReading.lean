@@ -17,8 +17,7 @@ open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open StandardArithmetic (holds_le eval_pw eval_mul eval_succ eval_var eval_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open LeanProofs.ConciseIPRA.PTm (zero succ)
-open LeanProofs.IPRA.PTm (monus)
+open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.ConciseIPRA.Syn (var)
 open scoped Fm BigOperators Topology
 

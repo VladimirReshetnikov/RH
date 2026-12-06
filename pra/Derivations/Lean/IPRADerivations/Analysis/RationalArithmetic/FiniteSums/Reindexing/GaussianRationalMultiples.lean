@@ -18,10 +18,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalMultiples
 open_ipra
 open GaussianRationalHorner (qzero qadd)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianRationalFiniteSum (sum sum_index_congr sum_congr_bounded termsEqual)
-open GaussianRationalBlockSums (blockBody blockTotal sum_blocks block_body_at maskBody mask_zero mask_kept)
+open GaussianRationalFiniteSum (sum sum_index_congr sum_congr_bounded)
+open GaussianRationalBlockSums (blockBody sum_blocks block_body_at maskBody mask_zero mask_kept)
 open GaussianRationalFiniteProduct (offset_at)
-open GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
+open GaussianRationalMatrixFiniteSums (sum_zero_of_terms)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

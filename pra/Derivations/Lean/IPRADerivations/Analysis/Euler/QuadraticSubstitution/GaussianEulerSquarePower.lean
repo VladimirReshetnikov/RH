@@ -18,7 +18,7 @@ open GaussianRootAlgebra (sub)
 open GaussianEulerIntegrandName (source logarithmF coefficient powerExponentF powerExponentData
   powerRadius powerF powerData power_input)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianNameArithmetic (addF addData multiplyData add_fast)
+open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_refl cross_at)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalMetric (distanceBounded)

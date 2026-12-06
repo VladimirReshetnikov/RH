@@ -21,7 +21,7 @@ open GaussianRationalHorner (qadd)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open QuarticTaylorCoefficientProgram (anchor subst_anchor)
 open QuarticTaylorBudgets (termCount strictBinaryLength)
-open QuarticTaylorSplitProgram (run returnedRoots returnedLead returnedStatus)
+open QuarticTaylorSplitProgram (returnedRoots returnedLead returnedStatus)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

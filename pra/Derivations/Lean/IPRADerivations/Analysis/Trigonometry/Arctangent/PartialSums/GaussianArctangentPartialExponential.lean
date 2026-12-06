@@ -21,7 +21,7 @@ open_ipra
 open GaussianArctangentCayleyBudget (stage stage_ge)
 open GaussianArctangentCayleyRefinement (rational_endpoint_estimate)
 open GaussianArctangentCayleyValues (value numerator denominator)
-open GaussianArctangentExponentialPrefix (prefixValue source prefix_bound)
+open GaussianArctangentExponentialPrefix (source prefix_bound)
 open GaussianArctangentPartialQuadrature (nameF data mesh sample_at name_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)

@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaHalfEulerSquare
 
 open_ipra
-open GaussianGammaHalfEulerHead (numerator denominator value original_run numerator_positive denominator_positive)
+open GaussianGammaHalfEulerHead (numerator denominator value original_run denominator_positive)
 open GaussianGammaHalfWallisRate (squareNum squareDen wallisValue square_denominator square_denominator_positive)
 open GaussianGammaFiniteApproximantName (qF qData q_regular)
 open GaussianGammaEulerReciprocalInverse (eulerF eulerData euler_regular euler_product)
@@ -30,7 +30,7 @@ open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (ofGaussian positive_product qmul)
+open GaussianRationalHorner (positive_product qmul)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianEulerDampedTimeRate (fraction_product)
 open GaussianCompactRiemannName (fraction_congr)

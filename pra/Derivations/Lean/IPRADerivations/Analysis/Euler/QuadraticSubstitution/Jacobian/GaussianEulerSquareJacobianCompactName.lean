@@ -19,7 +19,7 @@ open GaussianEulerSquareJacobianRate (rawF rawData rawSample query lipschitz)
 open GaussianCompactRiemannName (inside sampledModulus localBody)
 open GaussianCompactLogarithmBounds (domain)
 open GaussianRationalMetric (distanceBounded)
-open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
+open GaussianNamedInverseRate (independentRate)
 open GaussianRationalDistanceOrder (distance_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

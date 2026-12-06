@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitLogarithmicComposition
 
 open_ipra
 open GaussianEulerUnitLogarithmicMargin (source numerator denominator timeF timeData evaluated_time_domain)
-open GaussianPositiveRationalLogarithm (logF fraction)
+open GaussianPositiveRationalLogarithm (fraction)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded bounded)

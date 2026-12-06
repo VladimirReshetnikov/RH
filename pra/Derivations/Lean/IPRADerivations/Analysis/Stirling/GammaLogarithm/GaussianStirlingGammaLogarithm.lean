@@ -20,7 +20,7 @@ set_option maxHeartbeats 750000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingGammaLogarithm
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode re im bounded normSq)
+open ComplexLogarithmRemainder (scale oneCode re im bounded)
 open GaussianGammaReciprocalInverse (gammaF gammaHeight)
 open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianGammaRealValues (axisF projection axis_sample_at)
@@ -30,7 +30,7 @@ open GaussianNameEquivalence (crossEquivalent cross_trans)
 open GaussianEuclideanDistanceName (pointCN fraction fraction_represents)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents)
-open RationalValueBounds (upper upper_congr upper_mono)
+open RationalValueBounds (upper upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

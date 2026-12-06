@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianBetaPrimitiveCompactStep
 
 open_ipra
-open GaussianBetaPrimitiveLinearStep (argument step sample linearSum)
+open GaussianBetaPrimitiveLinearStep (argument step sample)
 open GaussianBetaKernelGridComparison (row)
 open GaussianEulerCompactProductComparison (clock clock_later)
 open GaussianEulerPowerIncrement (point slopeTerm)

@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalParameterTelescope
 
 open_ipra
-open GaussianRationalHorner (ofGaussian qadd qmul positive_product canonical_unique)
+open GaussianRationalHorner (ofGaussian qmul positive_product canonical_unique)
 open GaussianRationalMetric (bounded distanceBounded qsub bounded_to_cleared bounded_of_cleared)
 open GaussianRationalFiniteSum (sum multiplyBody)
 open GaussianRationalRiemannRefinement (termsDistance constantBody)

@@ -18,11 +18,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerRealPowerLowerOrder
 open_ipra
 open GaussianEulerIntegrandName (coefficient powerExponentF powerExponentData powerRadius powerF powerData)
 open GaussianEulerUpperPowerOrder (inputF expF product_input product_real_samples)
-open GaussianRationalHorner (qmul represents canonical_unique represents_congr)
+open GaussianRationalHorner (represents canonical_unique represents_congr)
 open GaussianRationalMetric (bounded qnegative qnegative_represents)
 open GaussianRationalConjugation (point point_represents)
 open GaussianRationalSyntheticDivision (qone)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm)
 open GaussianNamedPositiveExponentialOrder (sampleOrder realOrder)
 open ComplexLogarithmRemainder (re im oneCode scale)

@@ -32,7 +32,6 @@ open RawCharacterRealWeightAgreement (rawClock)
 open CharacterRootUnitReserve (root_sample_unit_reserve)
 open GaussianEulerCorrectionUnitSamples (unitSamples unitCorrection subst_unitSamples)
 open GaussianEulerCorrection (correction correction_congr_active active_prime)
-open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

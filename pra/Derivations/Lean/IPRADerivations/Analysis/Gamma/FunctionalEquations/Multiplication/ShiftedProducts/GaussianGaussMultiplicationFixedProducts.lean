@@ -17,7 +17,7 @@ open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaGaussShiftedProduct (source)
-open GaussianGammaEulerReciprocalInverse (eulerF eulerData)
+open GaussianGammaEulerReciprocalInverse (eulerF)
 open GaussianGaussEulerCutoffUniform (euler_regular uniform_succ_error retimed_distance)
 open GaussianNamedFiniteProduct (sample rowDistance rowBoundsAt radius amplification)
 open GaussianNamedFiniteProductName (rowBounds rowRegular)

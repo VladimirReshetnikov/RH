@@ -21,7 +21,7 @@ open_ipra
 open ComplexLogarithmRemainder (code eval_re_code eval_im_code)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint)
 open GaussianExponentialAddition (exponential_add_cross)
-open GaussianExponentialReference (add_input recode_fixed)
+open GaussianExponentialReference (recode_fixed)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_to_diagonal)

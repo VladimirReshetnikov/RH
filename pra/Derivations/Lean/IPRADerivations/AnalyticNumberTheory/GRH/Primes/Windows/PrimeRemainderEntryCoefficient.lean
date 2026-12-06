@@ -23,11 +23,11 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open RationalGaussianEmbedding (embed embed_from_representation)
-open GaussianRationalHorner (qmul qadd positive_product)
+open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (power bound_congr bounded_product_one_left bounded_product_one_right)
 open GaussianRationalPowerDifference (budget bounded_power_integer bounded_sum_same product_difference)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
+open GaussianRationalDistanceOrder (distance_congr)
 open ComplexQuarticVariation (weight)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -147,7 +147,6 @@ open ComplexLogarithmRemainder (oneCode code scale eval_re_code eval_im_code mul
 open GaussianRootAlgebra (equal_of_values re_mul im_mul re_scale im_scale re_one im_one)
 open GaussianRationalHorner
   (ofGaussian ofGaussian_represents ofGaussian_canonical qmul_represents qmul_canonical represents_congr canonical_unique)
-open GaussianRationalSyntheticDivision (rescale_to)
 open StandardGaussianFiniteFolds (naturalPoint)
 
 def normalizedWeight (j S : PTm n) : PTm n :=

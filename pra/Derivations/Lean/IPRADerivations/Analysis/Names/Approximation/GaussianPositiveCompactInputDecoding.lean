@@ -17,8 +17,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianPositiveCompactInputDecoding
 
 open_ipra
 open GaussianUnitIntervalInputDecoding (numerator denominator scalarNumerator denominator_positive)
-open GaussianRationalHorner (positive_product canonical_unique)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalHorner (canonical_unique)
+open GaussianRationalMetric (bounded)
 open GaussianPositiveRationalLogarithm (fraction)
 open RationalGaussianEmbedding (axis embed native)
 open RationalValueBounds (upper)

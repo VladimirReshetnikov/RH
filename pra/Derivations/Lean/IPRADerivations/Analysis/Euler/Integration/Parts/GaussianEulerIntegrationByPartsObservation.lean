@@ -18,12 +18,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerIntegrationByPartsObservation
 
 open_ipra
 open GaussianEulerIntegrationByPartsLinear (originalProduct decay)
-open GaussianEulerIntegrandName (powerF powerData decayF decayData productF productData nameF data sample)
+open GaussianEulerIntegrandName (powerF powerData decayF decayData productF productData sample)
 open GaussianEulerCompactPowerMajorant (majorant original_power_observation)
 open GaussianCompactLogarithmBounds (domain)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono distance_triangle_same)
-open GaussianRationalHorner (positive_product qmul qmul_canonical)
+open GaussianRationalHorner (positive_product qmul_canonical)
 open GaussianCoefficientNameBounds (unit unit_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LocalEulerExponentialRetiming
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (code normSq normSq_code normSq_neg eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code normSq_code eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal_of_values re_add im_add re_neg im_neg)
 open GaussianRationalHorner (canonical_pair canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents
   represents represents_congr scalar_congr qadd_represents qadd_canonical)
@@ -25,17 +25,15 @@ open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_represe
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open RationalIntegerNormalization (normalize_preserves_value)
 open RationalNormalForm (normalize_well_formed)
-open GaussianRadiusExponentialName (input inputPrecision index boundedSamples data sample_at)
-open GaussianGammaFiniteApproximantName (logF log_sample_at log_regular logExponentF logExponentData log_exponent_regular
-  exponential_input exponentialInputData)
+open GaussianRadiusExponentialName (input inputPrecision index boundedSamples data)
+open GaussianGammaFiniteApproximantName (logF log_sample_at logExponentF logExponentData log_exponent_regular)
 open GaussianNameArithmetic (multiplyModulus multiply_at recode_congr)
 open GaussianGammaCanonicalExponent (constantF constant_at)
 open LocalEulerObservation (negativeVertex vertexRadius logPrecision exponential)
 open GaussianRationalExponentialTail (lastIndex)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open RawCharacterWeightedPhaseAgreement (coordinate ordinate)
-open GaussianNameEquivalence (cross_diagonal_at cross_symm cross_trans)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" x:max => Groth.ι (IPRA.Q.mk Γ x)

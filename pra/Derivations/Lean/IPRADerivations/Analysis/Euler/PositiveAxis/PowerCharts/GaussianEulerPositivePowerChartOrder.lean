@@ -20,12 +20,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerPositivePowerChartOrder
 
 open_ipra
-open GaussianEulerPositivePowerChart (argument parameters coefficient_exact)
+open GaussianEulerPositivePowerChart (argument coefficient_exact)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianEulerIntegrandName (powerF powerData powerExponentF powerExponentData powerRadius coefficient)
 open GaussianRationalHorner (positive_product)
 open GaussianNameArithmetic (addF addData)
-open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_refl cross_to_diagonal)
+open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_to_diagonal)
 open GaussianSignedNameExponentialOrder (realSamples)
 open GaussianNamedPositiveExponentialOrder (positiveSamples realOrder real_order_at)
 open GaussianEuclideanDistanceName (pointCN)

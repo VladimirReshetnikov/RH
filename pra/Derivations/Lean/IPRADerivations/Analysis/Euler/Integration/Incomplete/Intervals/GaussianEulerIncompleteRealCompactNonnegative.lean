@@ -27,7 +27,7 @@ open GaussianRationalHorner (positive_product)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open RationalGaussianRealPart (realBody)
 open RationalGaussianEmbedding (scalarZero)
-open RationalValueBounds (upper upper_congr upper_mono)
+open RationalValueBounds (upper upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

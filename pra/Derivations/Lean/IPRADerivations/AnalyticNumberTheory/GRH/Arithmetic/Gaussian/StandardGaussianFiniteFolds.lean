@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardGaussianFiniteFolds
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open StandardArithmetic (eval_zero eval_succ eval_inst2)
 open StandardGaussian (readGaussian readGaussian_subst readGaussian_congr read_ofGaussian readInteger_nat)
 open ComplexPhaseReading (read_qadd read_qmul read_qone)

@@ -19,8 +19,8 @@ open GaussianRationalQuadratureSquarePartition
 open GaussianRationalQuadratureSquareCells (nodeNumerator denominator node)
 open GaussianCompactRiemannName (grid value inside fraction_congr)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (positive_product qadd)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
+open GaussianRationalHorner (positive_product)
+open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 

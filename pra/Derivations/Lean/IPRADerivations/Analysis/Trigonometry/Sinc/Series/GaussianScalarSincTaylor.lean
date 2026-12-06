@@ -26,7 +26,7 @@ open GaussianRationalMetric (qnegative qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (qone power powerF power_zero power_succ)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qone_canonical)
-open GaussianReciprocalHorner (qmul_associative qadd_commutative qsub_add_cancel)
+open GaussianReciprocalHorner (qadd_commutative qsub_add_cancel)
 open GaussianRationalPowerAlgebra renaming commute_nested → swap_inner
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

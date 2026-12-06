@@ -17,7 +17,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianBetaZeroExtension
 
 open_ipra
 open GaussianBetaKernelGridComparison (row sampleDataBeta)
-open GaussianBetaKernelExponential (kernel)
 open GaussianRationalHorner (qzero positive_product)
 open RationalArithmetic (select select_one select_zero)
 open GaussianRationalMonicReconstruction (select_congr)

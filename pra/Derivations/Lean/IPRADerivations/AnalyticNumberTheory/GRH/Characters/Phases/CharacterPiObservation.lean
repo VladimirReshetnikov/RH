@@ -20,7 +20,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open StandardArithmetic
 open StandardGaussian (readGaussian readGaussian_congr readInteger readInteger_nat readGaussian_represented_model)
 open StandardGaussianFiniteFolds (read_sum eval_numeral naturalPoint read_naturalPoint)
-open ComplexLogarithmRemainder (code re im)
+open ComplexLogarithmRemainder (code im)
 open ComplexPhaseReading (read_qadd read_qmul)
 open GaussianRationalHorner (ofGaussian qmul qadd canonical)
 open GaussianRationalFiniteSum (sum)

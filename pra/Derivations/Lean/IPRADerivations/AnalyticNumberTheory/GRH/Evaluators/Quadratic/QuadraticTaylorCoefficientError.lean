@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuadraticTaylorCoefficientError
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open StandardArithmetic
 open StandardGaussian (readGaussian)
 open QuarticTaylorCoefficientReading (eval_anchor logObservation)

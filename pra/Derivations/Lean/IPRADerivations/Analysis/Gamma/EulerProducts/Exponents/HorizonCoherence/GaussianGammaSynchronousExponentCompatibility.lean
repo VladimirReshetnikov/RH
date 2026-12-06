@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaSynchronousExponentCompatibility
 
 open_ipra
-open GaussianRationalHorner (qadd qmul ofGaussian)
+open GaussianRationalHorner (qmul ofGaussian)
 open GaussianRationalMetric (bounded distanceBounded qnegative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalReciprocal (bound_congr)

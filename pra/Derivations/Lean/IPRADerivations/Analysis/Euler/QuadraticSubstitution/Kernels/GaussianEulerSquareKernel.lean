@@ -24,11 +24,9 @@ open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianEulerPositiveScalingIntegrand (source dampedData decay_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_refl cross_at)
-open GaussianCoefficientNameBounds (unit)
+open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_refl)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (distanceBounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

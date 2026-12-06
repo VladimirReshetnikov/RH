@@ -17,18 +17,16 @@ set_option maxHeartbeats 700000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaGaussShiftedApartness
 
 open_ipra
-open ComplexLogarithmRemainder (oneCode normSq_one)
 open GaussianGammaC9Bound (exponentialMajorant majorant)
 open GaussianGammaGaussShiftedProduct (source rowF rowData rowRadius nameF data)
 open GaussianGammaReciprocalInverse (gammaF gammaData gammaHeight original_gamma_inverse)
 open GaussianNameReciprocal (lower apart input)
 open GaussianNamedFiniteProductApartness (rowLower rowLowerAt)
-open GaussianRationalHorner (positive_product canonical_unique ofGaussian_represents)
+open GaussianRationalHorner (positive_product canonical_unique)
 open GaussianRationalL1 (raw_den_positive raw_represents)
 open GaussianRationalMetric (bounded)
-open GaussianRationalLowerBounds (lower_from_representation)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (qone reciprocal reciprocal_canonical reciprocal_identity)
+open GaussianRationalReciprocal (reciprocal reciprocal_canonical reciprocal_identity)
 open GaussianNamedFiniteProductApartness renaming unit_margin → unit_lower
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

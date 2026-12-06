@@ -33,7 +33,7 @@ open GaussianRationalFiniteSum (sum_index_congr)
 open GaussianRationalFiniteSumAxis (sum_axis)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical canonical_unique
   cleared_input_exact qadd qmul qadd_canonical qmul_canonical qmul_represents represents_congr scalar_congr positive_product)
-open GaussianRationalMetric (bounded distanceBounded bounded_of_same_denominator qsub)
+open GaussianRationalMetric (bounded distanceBounded bounded_of_same_denominator)
 open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_left)
 open GaussianRationalSumAlgebra (qadd_associative)

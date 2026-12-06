@@ -15,18 +15,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedDifferenceAlgebra
 
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN subst_pointCN)
+open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_fast)
 open GaussianNameBounds (U sample_bound)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNameRingLaws (equivalent_of_envelope through_identity multiply_sample_error product_right_error)
 open GaussianNamedDifference (nameF data name_regular sample_error difference_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
-open GaussianRationalHorner (positive_product canonical_unique represents_congr qmul)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
-open GaussianRationalSyntheticDivision (rescale_to)
-open GaussianRationalMetric (distanceBounded qsub qsub_represents qsub_canonical)
-open GaussianRootAlgebra (equal_of_values re_sub im_sub)
+open GaussianRationalMetric (distanceBounded qsub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

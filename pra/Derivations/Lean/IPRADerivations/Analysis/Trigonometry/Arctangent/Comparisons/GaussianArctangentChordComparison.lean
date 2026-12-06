@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianArctangentChordComparison
 open_ipra
 open BaselQuadrature (Qb uq)
 open GaussianArctangentCayleyValues (denominator denominator_positive)
-open GaussianArctangentExponentialPrefix (total subst_total total_succ quotient_exact)
+open GaussianArctangentExponentialPrefix (total total_succ quotient_exact)
 open Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.FiniteHausdorff (sum_mono)

@@ -15,9 +15,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedPositiveLogarithmScale
 
 open_ipra
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData)
+open GaussianNameArithmetic (addF addData multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianNamedPositiveLogarithm (source)
 open GaussianPositiveRationalLogarithm (logF fraction)

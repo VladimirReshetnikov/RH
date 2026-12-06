@@ -28,8 +28,6 @@ open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalL1 (qL1)
 open GaussianRationalSumMajorant (majorized majorized_congr)
-open GaussianCoefficientL1 (prefixNorm)
-open GaussianPositiveRealArithmetic (sign)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 

@@ -25,8 +25,8 @@ open CharacterRootQuarterProduct (fourthPower fourthPowerBudget quarter_root_dis
 open CharacterRootQuarterPhaseBound (imaginaryArgument imaginary_norm)
 open CharacterRootQuarterFactors (separationFactor fourth_chord fourth_power_eq)
 open GaussianArctangentCayleyValues (imaginaryCode)
-open GaussianRationalHorner (qmul qmul_canonical positive_product canonical_unique
-  ofGaussian_canonical ofGaussian_represents qmul_represents represents represents_congr)
+open GaussianRationalHorner (qmul_canonical positive_product canonical_unique ofGaussian_canonical
+  ofGaussian_represents qmul_represents represents represents_congr)
 open GaussianRationalMetric (bounded_to_cleared qsub squaredTolerance squared_tolerance_represents
   comparison_of_cleared distanceBounded)
 open GaussianRationalLowerBounds (lower lower_congr)

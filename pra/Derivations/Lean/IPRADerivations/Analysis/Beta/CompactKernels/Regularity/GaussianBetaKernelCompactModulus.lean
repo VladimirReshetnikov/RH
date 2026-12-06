@@ -25,12 +25,10 @@ open GaussianBetaKernelGridComparison (row evaluatorF sampleDataBeta)
 open GaussianBetaKernelExponential (kernel)
 open GaussianEulerIntegrandName (powerF powerData)
 open GaussianEulerCompactProductComparison (clock)
-open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianPositiveRationalLogarithm (fraction)
+open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

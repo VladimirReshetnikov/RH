@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticNameMarginReadi
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
-open StandardArithmetic (holds_le eval_succ eval_zero)
+open StandardArithmetic (holds_le eval_succ)
 open StandardGaussian (readGaussian readGaussian_subst)
 open StandardGaussianDistance (lower_sound)
 open ComplexQuarticCauchyName (data nameF)

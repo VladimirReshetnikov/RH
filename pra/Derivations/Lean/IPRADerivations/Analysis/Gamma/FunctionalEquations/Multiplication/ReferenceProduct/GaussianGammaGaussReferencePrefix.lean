@@ -29,7 +29,6 @@ open GaussianNamedFiniteProduct (sample sample_succ sample_bound sample_canonica
 open GaussianNamedFiniteProductName (rowBounds rowRegular bounds_at raw_regular rawF rawData raw_at)
 open GaussianValueNormalizerExtensionality (rawDiagonal normalized_names_equivalent)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianRationalHorner (qmul)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)

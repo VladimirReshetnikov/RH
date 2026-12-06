@@ -19,12 +19,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitSubstitutionDensity
 open_ipra
 open GaussianEulerIntegrandName (fixedData)
 open GaussianEulerPowerIncrement (point)
-open GaussianEulerIntegrationByPartsLinear (originalProduct)
 open GaussianEulerIntegrationByPartsGridObservation (rawF raw_grid_at grid_source rowCost)
 open GaussianEulerCompactAdditivity (intervalSource)
 open GaussianEulerCompactPowerMajorant (majorant original_power_observation)
 open GaussianCompactRiemannName (sampleBody sampleData sample_body_at quadrature)
-open GaussianEulerDecayMesh (consecutiveDifference consecutive_difference_at stepError errorDen)
+open GaussianEulerDecayMesh (consecutiveDifference stepError errorDen)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance weight)
 open GaussianRationalMetric (distanceBounded)

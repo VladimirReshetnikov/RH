@@ -12,11 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderEntryFold
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open GaussianRationalFiniteSum (sum subst_sum)
+open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qmul subst_qmul qzero ofGaussian_represents)
 open GaussianRationalMetric (distanceBounded bounded subst_distanceBounded bounded_of_same_denominator)
 open GaussianRationalRiemannRefinement (termsDistance subst_termsDistance term_distance_at)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open StandardGaussianFiniteFolds (naturalPoint)
 open ComplexLogarithmRemainder (code)

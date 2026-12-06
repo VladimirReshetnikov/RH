@@ -16,7 +16,7 @@ open RetainedCharacterDyadicCycle (cycleSamplePrecision cycle_dyadic cycle_dyadi
 open RetainedCharacterCycle (cycleSum)
 open CharacterMeanZeroTable (rowBody row_body_at correctedTable subst_correctedTable correctedTable_entry_distance)
 open NonprincipalExponentCoefficient (valueTable subst_valueTable)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono bounded_radius_mono_same)
+open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
 open GaussianRationalMetric (bounded qsub distanceBounded subst_bounded)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalDistanceOrder (distance_congr)

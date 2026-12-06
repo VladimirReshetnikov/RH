@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Analysis
 open ComplexQuarticEvaluator (finiteValue summand weightedClass classCode class_norm weighted_class_bound)
 open ComplexLogarithmRemainder (scale)
 open GaussianRootAlgebra (sub equal)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
+open GaussianRationalHorner (ofGaussian_represents positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianCoefficientNameBounds (unit unit_positive)

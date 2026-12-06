@@ -13,7 +13,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawExponentTableProgram
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_entry subst_sequence)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length
+  subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open StandardArithmetic (eval_succ eval_pw eval_quo eval_rem eval_eq_single eval_sumF holds_lt)

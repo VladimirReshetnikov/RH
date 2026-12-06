@@ -21,7 +21,7 @@ open GaussianRationalFiniteSum (sum termsEqual)
 open GaussianRationalHorner (qadd qmul positive_product)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalRiemannRefinement (leftSum weight)
-open GaussianRationalNaturalScale (natScale naturalPoint)
+open GaussianRationalNaturalScale (natScale)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents radius_multiply)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

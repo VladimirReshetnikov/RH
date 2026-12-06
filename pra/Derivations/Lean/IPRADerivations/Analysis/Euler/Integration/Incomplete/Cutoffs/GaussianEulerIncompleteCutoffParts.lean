@@ -17,7 +17,7 @@ open_ipra
 open GaussianEulerIncompleteCutoff (clock denominator splitPoint lowerWidth upperWidth source)
 open GaussianEulerIncompleteCutoffRefinement (lowerTail upperTail denominator_refinement point_refinement
   tail_left_end scaled_early_upper early_upper_endpoint refined_widths)
-open GaussianGammaIntegralCutoffs (etaDen top top_positive)
+open GaussianGammaIntegralCutoffs (etaDen top)
 open GaussianGammaCompactCutoffGeometry (ratio ratio_positive top_monotone)
 open GaussianEulerCompactAdditivity (data nameF intervalSource name_additivity)
 open GaussianGammaCompactCutoffSplit (euler_data_congr)

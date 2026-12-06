@@ -22,7 +22,7 @@ open GaussianRationalHorner (ofGaussian_represents canonical_unique represents_c
 open GaussianRationalSyntheticDivision (qmul_congr qone)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open LeanProofs.IPRA.Probability.NormalMoments (df edf df_zero df_succ edf_zero edf_succ edf_eq)
-open ComplexLogarithmRemainder (oneCode scale)
+open ComplexLogarithmRemainder (oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

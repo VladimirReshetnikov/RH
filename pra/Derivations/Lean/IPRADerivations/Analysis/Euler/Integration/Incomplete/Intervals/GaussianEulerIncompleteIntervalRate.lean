@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerIncompleteIntervalRate
 
 open_ipra
 open GaussianEulerIncompleteName (upperF)
-open GaussianEulerIncompleteInterval (leftData rightData intervalData sumData)
+open GaussianEulerIncompleteInterval (leftData rightData intervalData)
 open GaussianEulerCompactAdditivity (nameF)
 open GaussianGammaIntegralCutoffs (top)
 open GaussianNamedInverseRate (independentRate)

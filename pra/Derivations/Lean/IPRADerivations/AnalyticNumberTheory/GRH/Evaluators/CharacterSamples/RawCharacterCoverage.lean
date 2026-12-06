@@ -20,7 +20,7 @@ open DirichletCharacter
 open NonprincipalExponentCoefficient (TableMatches)
 open RawExponentTableProgram (rawTable read_rawTable_digit totientT read_totientT rawBound read_rawBound)
 open RawCharacterVerifier (digits digits_le validityBit read_validityBit)
-open CharacterExponentValidity (digitValue Valid character character_apply_digit character_ne_one valid_of_reading)
+open CharacterExponentValidity (digitValue character character_apply_digit character_ne_one valid_of_reading)
 open CharacterRawExponentVectors (exists_raw_character_exponents)
 open StandardGaussianFiniteFolds (eval_numeral)
 

@@ -16,9 +16,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticEvaluator
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (scale normSq)
+open ComplexLogarithmRemainder (scale)
 open GaussianRootAlgebra (sub equal)
-open GaussianRationalHorner (ofGaussian qmul)
+open GaussianRationalHorner (ofGaussian)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr)

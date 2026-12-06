@@ -16,12 +16,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentCayleyBudget
 
 open_ipra
-open GaussianGammaHalfPiName (meshAt meshIndex orderAt unit_mono)
+open GaussianGammaHalfPiName (meshAt meshIndex orderAt)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
 open WallisFinite (Dm)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open LeanProofs.IPRA.Foundations.FiniteHausdorff (sum_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

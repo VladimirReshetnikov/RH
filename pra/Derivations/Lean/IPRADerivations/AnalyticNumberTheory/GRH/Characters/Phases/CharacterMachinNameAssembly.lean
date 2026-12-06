@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterMachinNameAssembly
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open CharacterMachinPhaseAlgebra (quarterExpression twiceImaginary full_turn_name_at)
+open CharacterMachinPhaseAlgebra (twiceImaginary full_turn_name_at)
 open CharacterPiObservation (arctanSample)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)

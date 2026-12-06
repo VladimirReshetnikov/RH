@@ -14,10 +14,10 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerHalfDecayQuadrature
 
 open_ipra
-open GaussianEulerDecayQuadrature (evaluatorF evaluator_at)
+open GaussianEulerDecayQuadrature (evaluatorF)
 open GaussianEulerDecayQuadraturePrecision (endpointDifference independent_quadrature_endpoint numerator denominator)
 open GaussianCompactRiemannName (sampleBody sampleData quadrature sample_body_at)
-open GaussianRationalRiemannRefinement (weight weight_repetition leftSum)
+open GaussianRationalRiemannRefinement (weight weight_repetition)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalFiniteSum (sum termsEqual)

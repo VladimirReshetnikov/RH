@@ -24,8 +24,8 @@ open GaussianEulerIncompleteName (lowerF upperF)
 open GaussianGammaReciprocalInverse (gammaF gammaData)
 open GaussianNameEquivalence (cross_refl)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianNamedInverseRate (independentRate rate_at rateNumerator rateDenominator)
+open GaussianRationalMetric (bounded)
+open GaussianNamedInverseRate (independentRate)
 open GaussianCoefficientNameBounds (unit unit_positive)
 
 variable {ℓ : ℕ} {Γ : List (Fm PTm ℓ)}

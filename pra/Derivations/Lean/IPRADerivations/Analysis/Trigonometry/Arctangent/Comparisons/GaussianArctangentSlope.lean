@@ -20,7 +20,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.FiniteHausdorff (sum_mono)
 open BaselQuadrature (Qb uq)
 open GaussianArctangentCayleyValues (denominator)
-open GaussianArctangentExponentialPrefix (source subst_source total subst_total total_succ denominator_upper quotient_exact)
+open GaussianArctangentExponentialPrefix (source subst_source total total_succ denominator_upper
+  quotient_exact)
 open Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

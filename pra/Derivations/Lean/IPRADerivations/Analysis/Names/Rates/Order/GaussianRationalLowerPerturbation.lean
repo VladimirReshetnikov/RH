@@ -21,8 +21,8 @@ open GaussianRationalMetric (bounded distanceBounded bounded_difference_iff boun
 open GaussianRationalReciprocal (qone qone_represents_scaled)
 open GaussianRationalL1 (rawDen rawGaussian raw_represents raw_den_positive)
 open GaussianRootAlgebra (sub re_sub re_scale re_one)
-open ComplexLogarithmRemainder (re im normSq scale oneCode)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_tri)
+open ComplexLogarithmRemainder (re normSq scale oneCode)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_tri)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
