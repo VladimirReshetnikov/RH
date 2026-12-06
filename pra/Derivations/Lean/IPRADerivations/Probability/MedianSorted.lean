@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Probability.MedianCounts
 import IPRADerivations.Combinatorics.LegendreFact
 
@@ -80,10 +81,7 @@ abbrev Sorted (N p : PTm n) : Fm PTm n :=
 
 theorem sorted_step {N p k : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hk : Γ ⊢[PRAAx] lt (succ k) N) :
     Γ ⊢[PRAAx] le (inst2 X k p) (inst2 X (succ k) p) := by
-  have h := Prf.allE k hS
-  simp only [Fm.subst_imp, subst_le, subst_lt, subst_inst2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h
-  exact Prf.impE h hk
+  ipra_elim hS at k with [hk] using [Sorted]
 
 theorem sorted_shift {N p : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) :
     Γ.map Fm.shift ⊢[PRAAx] Sorted X (Syn.shift N) (Syn.shift p) := by
@@ -99,27 +97,16 @@ theorem shift_inst2 (a b : PTm n) : Syn.shift (inst2 X a b) = inst2 X (Syn.shift
 /-- `y_i ≤ y_{i+d}` for `i + d < N`. -/
 theorem mono_add {N p : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (i d : PTm n) (h : Γ ⊢[PRAAx] lt (i + d) N) :
     Γ ⊢[PRAAx] le (inst2 X i p) (inst2 X (i + d) p) := by
-  have hS' := sorted_shift X hS
-  have hall : Γ ⊢[PRAAx] Fm.all (lt (Syn.shift i + var 0) (Syn.shift N) ⟶
-      le (inst2 X (Syn.shift i) (Syn.shift p)) (inst2 X (Syn.shift i + var 0) (Syn.shift p))) := by
-    ipra_qfind (⟨lt_QF _ _, le_QF _ _⟩) [subst_le, subst_lt, subst_inst2]
-    · exact .impI (le_congr (.eqRefl _) (congrInst2 X (add_zero _).eqSymm (.eqRefl _)) (le_refl _))
-    · refine .impI ?_
-      let C := lt (Syn.shift i + succ (var 0)) (Syn.shift N) ::
-        (lt (Syn.shift i + var 0) (Syn.shift N) ⟶
-          le (inst2 X (Syn.shift i) (Syn.shift p)) (inst2 X (Syn.shift i + var 0) (Syn.shift p))) :: Γ.map Fm.shift
-      have hl : C ⊢[PRAAx] lt (Syn.shift i + succ (var 0)) (Syn.shift N) := Prf.hyp0
-      have e : C ⊢[PRAAx] Syn.shift i + succ (var 0) ≐ succ (Syn.shift i + var 0) := by
-        ipra_ring
-      have hl' : C ⊢[PRAAx] lt (succ (Syn.shift i + var 0)) (Syn.shift N) := lt_congr e (.eqRefl _) hl
-      have hl0 : C ⊢[PRAAx] lt (Syn.shift i + var 0) (Syn.shift N) := le_of_lt hl'
-      have ih := Prf.impE Prf.hyp1 hl0
-      have st := sorted_step X hS'.wk.wk hl'
-      exact le_trans ih (le_congr (.eqRefl _) (congrInst2 X e.eqSymm (.eqRefl _)) st)
-  have h' := Prf.allE d hall
-  simp only [Fm.subst_imp, subst_le, subst_lt, PTm.subst_add, subst_inst2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h'
-  exact Prf.impE h' h
+  refine Prf.impE ?_ h
+  ipra_qfind_at d with (lt (Syn.shift i + var 0) (Syn.shift N) ⟶
+    le (inst2 X (Syn.shift i) (Syn.shift p)) (inst2 X (Syn.shift i + var 0) (Syn.shift p)))
+    [subst_le, subst_lt, subst_inst2]
+  · exact .impI (le_congr (.eqRefl _) (congrInst2 X (add_zero _).eqSymm (.eqRefl _)) (le_refl _))
+  · ipra_step [ih]
+    ipra_enter [hl] with [ih]
+    have hl' := lt_congr (add_succ _ _) (.eqRefl _) hl
+    exact le_trans (ih.impE (le_of_lt hl'))
+      (le_congr (.eqRefl _) (congrInst2 X (add_succ _ _).eqSymm (.eqRefl _)) (sorted_step X (sorted_shift X hS).wk.wk hl'))
 
 /-- Sorted data is monotone: `y_i ≤ y_j` for `i ≤ j < N`. -/
 theorem mono {N p i j : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hij : Γ ⊢[PRAAx] le i j) (hj : Γ ⊢[PRAAx] lt j N) :
@@ -139,11 +126,9 @@ theorem pt_below_le {N p t u i : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hi : 
 /-- `t ≤ y_u ⟹ B(t) ≤ u`, for `u ≤ N`. -/
 theorem below_le {N p t u : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hu : Γ ⊢[PRAAx] le u N)
     (ht : Γ ⊢[PRAAx] le t (inst2 X u p)) : Γ ⊢[PRAAx] le (Bc X N t p) u := by
-  refine le_congr (.eqRefl _) (count_lt hu) (sum_le_params (belowB X) ltB (pairT t p) u N (.allI (.impI ?_)))
-  have ht' := le_shift ht
-  rw [shift_inst2] at ht'
-  rw [shift_pairT, inst2_ltB]
-  exact le_congr (below_pt X _ _ _).eqSymm (.eqRefl _) (pt_below_le X (sorted_shift X hS).wk Prf.hyp0 ht'.wk)
+  refine le_congr (.eqRefl _) (count_lt hu) (sum_le_params (belowB X) ltB (pairT t p) u N ?_)
+  ipra_enter [hi] with [ht] using [subst_inst2, inst2_ltB]
+  exact le_congr (below_pt X _ _ _).eqSymm (.eqRefl _) (pt_below_le X (sorted_shift X hS).wk hi ht)
 
 theorem pt_above_le {N p t l i : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hl : Γ ⊢[PRAAx] lt l N)
     (ht : Γ ⊢[PRAAx] le (inst2 X l p) t) :
@@ -157,15 +142,9 @@ theorem pt_above_le {N p t l i : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hl : 
 theorem above_le {N p t l : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hl : Γ ⊢[PRAAx] lt l N)
     (ht : Γ ⊢[PRAAx] le (inst2 X l p) t) : Γ ⊢[PRAAx] le (Ac X N t p + succ l) N := by
   have s : Γ ⊢[PRAAx] le (Ac X N t p) (ap2 (sumF geB) N (succ l)) := by
-    refine sum_le_params (aboveB X) geB (pairT t p) (succ l) N (.allI (.impI ?_))
-    have ht' := le_shift ht
-    rw [shift_inst2] at ht'
-    have hs : Syn.shift (succ l) = succ (Syn.shift l) := by simp [Syn.shift]
-    have hl' := le_shift hl
-    rw [hs] at hl'
-    rw [shift_pairT, inst2_geB, hs]
-    exact le_congr (above_pt X _ _ _).eqSymm (.eqRefl _)
-      (pt_above_le (i := var 0) X (sorted_shift X hS).wk hl'.wk ht'.wk)
+    refine sum_le_params (aboveB X) geB (pairT t p) (succ l) N ?_
+    ipra_enter [_hi] with [hl, ht] using [subst_inst2, inst2_geB]
+    exact le_congr (above_pt X _ _ _).eqSymm (.eqRefl _) (pt_above_le (i := var 0) X (sorted_shift X hS).wk hl ht)
   exact le_congr (.eqRefl _) (count_ge hl) (add_le_add_right _ s)
 
 theorem pt_above_ge {N p t l i : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hi : Γ ⊢[PRAAx] lt i N)
@@ -179,12 +158,9 @@ theorem pt_above_ge {N p t l i : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hi : 
 theorem above_ge {N p t l : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hl : Γ ⊢[PRAAx] le l N)
     (ht : Γ ⊢[PRAAx] lt t (inst2 X l p)) : Γ ⊢[PRAAx] le N (Ac X N t p + l) := by
   have s : Γ ⊢[PRAAx] le (ap2 (sumF geB) N l) (Ac X N t p) := by
-    refine sum_le_params geB (aboveB X) l (pairT t p) N (.allI (.impI ?_))
-    have ht' := le_shift ht
-    have hs : Syn.shift (succ t) = succ (Syn.shift t) := by simp [Syn.shift]
-    rw [hs, shift_inst2] at ht'
-    rw [shift_pairT, inst2_geB]
-    exact le_congr (.eqRefl _) (above_pt X _ _ _).eqSymm (pt_above_ge X (sorted_shift X hS).wk Prf.hyp0 ht'.wk)
+    refine sum_le_params geB (aboveB X) l (pairT t p) N ?_
+    ipra_enter [hi] with [ht] using [subst_inst2, inst2_geB]
+    exact le_congr (.eqRefl _) (above_pt X _ _ _).eqSymm (pt_above_ge X (sorted_shift X hS).wk hi ht)
   exact le_congr (count_ge hl) (.eqRefl _) (add_le_add_right _ s)
 
 theorem pt_below_ge {N p t u i : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hu : Γ ⊢[PRAAx] lt u N)
@@ -198,17 +174,9 @@ theorem pt_below_ge {N p t u i : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hu : 
 /-- `y_u < t ⟹ u + 1 ≤ B(t)`, for `u < N`. -/
 theorem below_ge {N p t u : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hu : Γ ⊢[PRAAx] lt u N)
     (ht : Γ ⊢[PRAAx] lt (inst2 X u p) t) : Γ ⊢[PRAAx] le (succ u) (Bc X N t p) := by
-  refine le_congr (count_lt hu) (.eqRefl _) (sum_le_params ltB (belowB X) (succ u) (pairT t p) N (.allI (.impI ?_)))
-  have hu' := le_shift hu
-  have ht' := le_shift ht
-  have hs : Syn.shift (succ u) = succ (Syn.shift u) := by simp [Syn.shift]
-  have hs' : Syn.shift (succ (inst2 X u p)) = succ (inst2 X (Syn.shift u) (Syn.shift p)) := by
-    simp [Syn.shift, shift_inst2]
-  rw [hs] at hu'
-  rw [hs'] at ht'
-  rw [shift_pairT, inst2_ltB, hs]
-  exact le_congr (.eqRefl _) (below_pt X _ _ _).eqSymm
-    (pt_below_ge (i := var 0) X (sorted_shift X hS).wk hu'.wk ht'.wk)
+  refine le_congr (count_lt hu) (.eqRefl _) (sum_le_params ltB (belowB X) (succ u) (pairT t p) N ?_)
+  ipra_enter [_hi] with [hu, ht] using [subst_inst2, inst2_ltB]
+  exact le_congr (.eqRefl _) (below_pt X _ _ _).eqSymm (pt_below_ge (i := var 0) X (sorted_shift X hS).wk hu ht)
 
 /-! ## The middle-interval theorem -/
 
@@ -226,19 +194,17 @@ theorem med_between {N p t l u : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hl : 
     (hm : Γ ⊢[PRAAx] isMed X N t p) : Γ ⊢[PRAAx] le (inst2 X l p) t ⋏ le t (inst2 X u p) := by
   refine .andI ?_ ?_
   · refine .orE (lt_or_le t (inst2 X l p)) ?_ Prf.hyp0
-    let C := lt t (inst2 X l p) :: Γ
-    have g := above_ge X hS.wk (le_of_lt hl.wk) (Prf.hyp0 : C ⊢[PRAAx] _)
+    ipra_branch ht with [hS, hl, hm, F3]
+    have g := above_ge X hS (le_of_lt hl) ht
     refine not_succ_le_self N _ (le_of_eq_add (d := monus N (two * Ac X N t p) +
       two * monus (Ac X N t p + l) N + monus N (succ (two * l))) ?_)
-    ipra_lc 2 * natEq (eq_add_of_le g) + natEq (eq_add_of_le (Prf.andE₂ hm.wk : C ⊢[PRAAx] _)) +
-      natEq (eq_add_of_le (F3.wk : C ⊢[PRAAx] _))
+    ipra_lc 2 * natEq (eq_add_of_le g) + natEq (eq_add_of_le hm.andE₂) + natEq (eq_add_of_le F3)
   · refine .orE (lt_or_le (inst2 X u p) t) ?_ Prf.hyp0
-    let C := lt (inst2 X u p) t :: Γ
-    have g := below_ge X hS.wk hu.wk (Prf.hyp0 : C ⊢[PRAAx] _)
+    ipra_branch ht with [hS, hu, hm, F4]
+    have g := below_ge X hS hu ht
     refine not_succ_le_self N _ (le_of_eq_add (d := monus (two * u + two) (succ N) +
       two * monus (Bc X N t p) (succ u) + monus N (two * Bc X N t p)) ?_)
-    ipra_lc 2 * natEq (eq_add_of_le g) + natEq (eq_add_of_le (Prf.andE₁ hm.wk : C ⊢[PRAAx] _)) +
-      natEq (eq_add_of_le (F4.wk : C ⊢[PRAAx] _))
+    ipra_lc 2 * natEq (eq_add_of_le g) + natEq (eq_add_of_le hm.andE₁) + natEq (eq_add_of_le F4)
 
 /-! ## The odd and even formulas -/
 
@@ -286,8 +252,7 @@ theorem doubled_median {q p : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (h
     (le_of_eq_add (d := pred q) (by apply deriveNat; ipra_simps; linear_combination e))
   refine .andI (le_of_eq_add (d := monus (inst2 X q p) (inst2 X (pred q) p)) ?_)
     (le_of_eq_add (d := monus (inst2 X q p) (inst2 X (pred q) p)) ?_)
-  · ipra_lc natEq (eq_add_of_le m)
-  · ipra_lc natEq (eq_add_of_le m)
+  all_goals ipra_lc natEq (eq_add_of_le m)
 
 end Sorted
 

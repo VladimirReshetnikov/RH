@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Foundations.ChallengeContracts
 import IPRADerivations.Combinatorics.IndependentSets
 
@@ -107,69 +108,45 @@ product answering all questions. -/
 theorem pair_real {x y : PTm k} (hx : Γ ⊢[PRAAx] A.wit x) (hxa : Γ ⊢[PRAAx] A.allCh x)
     (hy : Γ ⊢[PRAAx] B.wit y) (hyb : Γ ⊢[PRAAx] B.allCh y) :
     Γ ⊢[PRAAx] (prod A B).wit (pairT x y) ⋏ (prod A B).allCh (pairT x y) := by
-  refine .andI ?_ (.allI (.impI ?_))
+  refine .andI ?_ ?_
   · rw [prod_wit]
     exact .andI (wit_congr A (fst_pair x y).eqSymm hx) (wit_congr B (snd_pair x y).eqSymm hy)
   · -- a fresh question `c = var 0` of the product
-    rw [shift_pairT, prod_ans]
-    have hU : ((prod A B).ch (var 0) :: Γ.map Fm.shift) ⊢[PRAAx]
-        (par (var 0) ≐ zero ⟶ A.ch (half (var 0))) ⋏ (par (var 0) ≐ one ⟶ B.ch (half (var 0))) :=
-      (congrArg (fun φ => ((prod A B).ch (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] φ)
-        (prod_ch A B (var 0))).mp Prf.hyp0
-    have ha : ((prod A B).ch (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] A.allCh (Syn.shift x) := by
-      have h := hxa.shift
-      rw [shift_allCh] at h
-      exact h.wk
-    have hb : ((prod A B).ch (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] B.allCh (Syn.shift y) := by
-      have h := hyb.shift
-      rw [shift_allCh] at h
-      exact h.wk
-    refine .andI (.impI ?_) (.impI ?_)
-    · exact ans_congr A (fst_pair _ _).eqSymm (.eqRefl _)
-        (allCh_elim A ha.wk (.impE (Prf.andE₁ hU).wk Prf.hyp0))
-    · exact ans_congr B (snd_pair _ _).eqSymm (.eqRefl _)
-        (allCh_elim B hb.wk (.impE (Prf.andE₂ hU).wk Prf.hyp0))
+    ipra_enter [hU] with [hxa, hyb] using [prod_ch, prod_ans]
+    refine .andI ?_ ?_
+    · ipra_enter [hp] with [hxa, hU]
+      exact ans_congr A (fst_pair _ _).eqSymm (.eqRefl _) (allCh_elim A hxa (.impE hU.andE₁ hp))
+    · ipra_enter [hp] with [hyb, hU]
+      exact ans_congr B (snd_pair _ _).eqSymm (.eqRefl _) (allCh_elim B hyb (.impE hU.andE₂ hp))
 
 /-- The first projection: the question `u` of `A` is asked as `inl u = 2u`. -/
 theorem prod_fst {z : PTm k} (hz : Γ ⊢[PRAAx] (prod A B).wit z)
     (hall : Γ ⊢[PRAAx] (prod A B).allCh z) :
     Γ ⊢[PRAAx] A.wit (fstT z) ⋏ A.allCh (fstT z) := by
-  have hz' := hz
-  rw [prod_wit] at hz'
-  refine .andI (.andE₁ hz') (.allI (.impI ?_))
-  rw [shift_fstT]
-  have hP : (A.ch (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] (prod A B).allCh (Syn.shift z) := by
-    have h := hall.shift
-    rw [shift_allCh] at h
-    exact h.wk
+  refine .andI (by rw [prod_wit] at hz; exact hz.andE₁) ?_
+  ipra_enter [hu] with [hall]
   -- the tagged question `2u` is a question of the product
   have hc : (A.ch (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] (prod A B).ch (two * var 0) := by
     rw [prod_ch]
-    exact .andI (.impI (ch_congr A (half_double _).eqSymm Prf.hyp1))
+    exact .andI (.impI (ch_congr A (half_double _).eqSymm hu.wk))
       (.impI (one_zero_absurd _ (par_double _) Prf.hyp0))
-  have r := allCh_elim (prod A B) hP hc
+  have r := allCh_elim (prod A B) hall hc
   rw [prod_ans] at r
-  exact ans_congr A (.eqRefl _) (half_double _) (.impE (Prf.andE₁ r) (par_double _))
+  exact ans_congr A (.eqRefl _) (half_double _) (.impE r.andE₁ (par_double _))
 
 /-- The second projection: the question `v` of `B` is asked as `inr v = 2v + 1`. -/
 theorem prod_snd {z : PTm k} (hz : Γ ⊢[PRAAx] (prod A B).wit z)
     (hall : Γ ⊢[PRAAx] (prod A B).allCh z) :
     Γ ⊢[PRAAx] B.wit (sndT z) ⋏ B.allCh (sndT z) := by
-  have hz' := hz
-  rw [prod_wit] at hz'
-  refine .andI (.andE₂ hz') (.allI (.impI ?_))
-  rw [shift_sndT]
-  have hP : (B.ch (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] (prod A B).allCh (Syn.shift z) := by
-    have h := hall.shift
-    rw [shift_allCh] at h
-    exact h.wk
+  refine .andI (by rw [prod_wit] at hz; exact hz.andE₂) ?_
+  ipra_enter [hv] with [hall]
   have hc : (B.ch (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] (prod A B).ch (two * var 0 + one) := by
     rw [prod_ch]
     exact .andI (.impI (one_zero_absurd _ Prf.hyp0 (par_double_succ _)))
-      (.impI (ch_congr B (half_double_succ _).eqSymm Prf.hyp1))
-  have r := allCh_elim (prod A B) hP hc
+      (.impI (ch_congr B (half_double_succ _).eqSymm hv.wk))
+  have r := allCh_elim (prod A B) hall hc
   rw [prod_ans] at r
-  exact ans_congr B (.eqRefl _) (half_double_succ _) (.impE (Prf.andE₂ r) (par_double_succ _))
+  exact ans_congr B (.eqRefl _) (half_double_succ _) (.impE r.andE₂ (par_double_succ _))
 
 /-- `Real(A × B) → Real(A) ∧ Real(B)`. -/
 theorem real_of_prod (h : Γ ⊢[PRAAx] (prod A B).Real) : Γ ⊢[PRAAx] A.Real ⋏ B.Real := by
@@ -189,26 +166,18 @@ theorem prod_of_real (hA : Γ ⊢[PRAAx] A.Real) (hB : Γ ⊢[PRAAx] B.Real) :
   rw [shift_Real]
   -- `x = var 0` is the witness of `A`
   have hB₁ : ((A.wit (var 0) ⋏ A.allCh (var 0)) :: Γ.map Fm.shift) ⊢[PRAAx] B.Real := by
-    have h := hB.shift
-    rw [shift_Real] at h
-    exact h.wk
+    simpa only [shift_Real] using hB.shift.wk
   refine .exE hB₁ ?_
   rw [shift_Real]
   -- now `y = var 0` is the witness of `B` and `x = Syn.shift (var 0)`
   have hx : ((B.wit (var 0) ⋏ B.allCh (var 0)) ::
       ((A.wit (var 0) ⋏ A.allCh (var 0)) :: Γ.map Fm.shift).map Fm.shift) ⊢[PRAAx]
       A.wit (Syn.shift (var 0)) ⋏ A.allCh (Syn.shift (var 0)) := by
-    have h := (Prf.hyp0 (Ax := PRAAx) (Γ := Γ.map Fm.shift)
-      (φ := A.wit (var 0) ⋏ A.allCh (var 0))).shift
-    have e : Fm.shift (A.wit (var 0 : PTm (k + 1)) ⋏ A.allCh (var 0)) =
-        (A.wit (Syn.shift (var 0)) ⋏ A.allCh (Syn.shift (var 0))) := by
-      show (Fm.shift (A.wit (var 0)) ⋏ Fm.shift (A.allCh (var 0))) = _
-      rw [shift_wit, shift_allCh]
-    rw [e] at h
-    exact h.wk
+    simpa only [Fm.shift, Fm.subst_and, subst_wit, subst_allCh, Syn.shift] using
+      (Prf.hyp0 (Ax := PRAAx) (Γ := Γ.map Fm.shift) (φ := A.wit (var 0) ⋏ A.allCh (var 0))).shift.wk
   refine .exI (pairT (Syn.shift (var 0)) (var 0)) ?_
   ipra_ind_simp [subst_wit, subst_allCh]
-  exact pair_real (.andE₁ hx) (.andE₂ hx) (.andE₁ Prf.hyp0) (.andE₂ Prf.hyp0)
+  exact pair_real hx.andE₁ hx.andE₂ Prf.hyp0.andE₁ Prf.hyp0.andE₂
 
 /-- The product contract expresses the conjunction of the two tasks. -/
 theorem real_prod : Γ ⊢[PRAAx] Fm.iff ((prod A B).Real) (A.Real ⋏ B.Real) :=

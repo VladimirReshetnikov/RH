@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Probability.ProductPower
 
 /-!
@@ -84,14 +85,10 @@ theorem I_low {M a u r x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) :
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift r) ⟶
       (inst2 (IB Y G) (var 0) (Syn.shift (pairT (a * pw M r + u) (pairT M x))) ≐
         inst2 (IB Y G) (var 0) (Syn.shift (pairT u (pairT M x))))) := by
-  have hM' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift M ≐ succ (pred (Syn.shift M)) := by
-    simpa [Fm.shift, Syn.shift] using hM.shift
-  refine .allI (.impI ?_)
-  simp only [shift_pairT]
-  rw [show Syn.shift (a * pw M r + u) = Syn.shift a * pw (Syn.shift M) (Syn.shift r) + Syn.shift u by simp [Syn.shift]]
+  ipra_enter [hj] with [hM]
   refine (IB_at Y G _ _ _ _).eqTrans (.eqTrans ?_ (IB_at Y G _ _ _ _).eqSymm)
-  exact congrMul (congrInst2 Y (dg_low hM'.wk Prf.hyp0) (.eqRefl _))
-    (congrInst2 G (rem_low hM'.wk (le_of_lt Prf.hyp0)) (.eqRefl _))
+  exact congrMul (congrInst2 Y (dg_low hM hj) (.eqRefl _))
+    (congrInst2 G (rem_low hM (le_of_lt hj)) (.eqRefl _))
 
 /-- `I_{r+1}(a M^r + u) = I_r(u) + Y(a) g(r, u)` for `a < M`, `u < M^r`. -/
 theorem I_peel {M a u r x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (ha : Γ ⊢[PRAAx] lt a M)
@@ -143,22 +140,11 @@ theorem block_Q {a r M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (ha :
     Γ ⊢[PRAAx] inst2 (BlockSum.blkB (QB w Y G)) a (pairT (pw M r) (pairT (succ r) (pairT M x))) ≐
       inst2 w a x * Qt w Y G r M x + ((inst2 w a x * inst2 Y a x) * Gt w G r M x +
         zero * ap2 (sumF (zero : PTm 2)) (pw M r) (pairT r (pairT M x))) := by
-  refine (BlockSum.blk_at _ _ _ _).eqTrans (lin3 (QB w Y G) (GB w G) (zero : PTm 2) (offB (QB w Y G)) (.allI (.impI ?_)))
-  have hM' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift M ≐ succ (pred (Syn.shift M)) := by simpa [Fm.shift, Syn.shift] using hM.shift
-  have ha' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift a) (Syn.shift M) := by
-    have e := ha.shift; simp only [Fm.shift, subst_lt, subst_le, ConciseIPRA.PTm.subst_succ] at e; simpa [Syn.shift] using e
-  simp only [shift_pairT, ProductPower.shift_mul'', shift_inst2', ProductPower.shift_zero']
-  have hp : Syn.shift (pw M r) = pw (Syn.shift M) (Syn.shift r) := by simp [Syn.shift]
-  have hs : Syn.shift (succ r) = succ (Syn.shift r) := by simp [Syn.shift]
-  rw [hp, hs, inst2_zero2, inst2_offB]
-  let C : List (Fm PTm (n + 1)) := lt (var 0) (pw (Syn.shift M) (Syn.shift r)) :: Γ.map Fm.shift
-  have hu : C ⊢[PRAAx] lt (var 0) (pw (Syn.shift M) (Syn.shift r)) := Prf.hyp0
-  have s : C ⊢[PRAAx] sndT (pairT (Syn.shift a * pw (Syn.shift M) (Syn.shift r))
-      (pairT (succ (Syn.shift r)) (pairT (Syn.shift M) (Syn.shift x)))) ≐
-      pairT (succ (Syn.shift r)) (pairT (Syn.shift M) (Syn.shift x)) := snd_pair _ _
-  refine (congrInst2 _ (congrAdd (fst_pair _ _) (.eqRefl _)) s).eqTrans ?_
+  refine (BlockSum.blk_at _ _ _ _).eqTrans (lin3 (QB w Y G) (GB w G) (zero : PTm 2) (offB (QB w Y G)) ?_)
+  ipra_enter [hu] with [hM, ha] using [subst_inst2, inst2_zero2, inst2_offB]
+  refine (congrInst2 _ (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans ?_
   refine (QB_at w Y G _ _ _ _).eqTrans ?_
-  refine (congrMul (pr_peel w hM'.wk ha'.wk hu) (I_peel Y G hM'.wk ha'.wk hu)).eqTrans ?_
+  refine (congrMul (pr_peel w hM ha hu) (I_peel Y G hM ha hu)).eqTrans ?_
   refine .eqTrans ?_ (congrAdd (congrMul (.eqRefl _) (QB_at w Y G _ _ _ _))
     (congrAdd (congrMul (.eqRefl _) (GB_at w G _ _ _ _)) (.eqRefl _))).eqSymm
   ipra_ring
@@ -167,18 +153,9 @@ theorem block_Q {a r M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (ha :
 theorem Q_succ {r M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) :
     Γ ⊢[PRAAx] Qt w Y G (succ r) M x ≐ Qt w Y G r M x * ap2 (sumF w) M x + Gt w G r M x * ap2 (sumF (w * Y)) M x := by
   refine (peel_sum (QB w Y G) r M _).eqTrans ((lin3 w (w * Y) (zero : PTm 2) (BlockSum.blkB (QB w Y G))
-    (K₁ := Qt w Y G r M x) (K₂ := Gt w G r M x) (K₃ := zero) (p := x) (.allI (.impI ?_))).eqTrans ?_)
-  rotate_left
-  · ipra_ring
-  have hM' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift M ≐ succ (pred (Syn.shift M)) := by simpa [Fm.shift, Syn.shift] using hM.shift
-  simp only [shift_pairT, ProductPower.shift_zero']
-  have hp : Syn.shift (pw M r) = pw (Syn.shift M) (Syn.shift r) := by simp [Syn.shift]
-  have hs : Syn.shift (succ r) = succ (Syn.shift r) := by simp [Syn.shift]
-  have hQ : Syn.shift (Qt w Y G r M x) = Qt w Y G (Syn.shift r) (Syn.shift M) (Syn.shift x) := by simp [Syn.shift]
-  have hG : Syn.shift (Gt w G r M x) = Gt w G (Syn.shift r) (Syn.shift M) (Syn.shift x) := by simp [Syn.shift]
-  rw [hp, hs, hQ, hG, inst2_mul', inst2_zero2]
-  refine (block_Q w Y G hM'.wk Prf.hyp0).eqTrans ?_
-  ipra_ring
+    (K₁ := Qt w Y G r M x) (K₂ := Gt w G r M x) (K₃ := zero) (p := x) ?_).eqTrans (by ipra_ring))
+  ipra_enter [ha] with [hM] using [inst2_mul', inst2_zero2]
+  exact (block_Q w Y G hM ha).eqTrans (by ipra_ring)
 
 theorem Q_zero (M x : PTm n) : Γ ⊢[PRAAx] Qt w Y G zero M x ≐ zero :=
   (one_bound _ _ _).eqTrans ((QB_at w Y G _ _ _ _).eqTrans ((congrMul (.eqRefl _) (sum_zero (IB Y G) _)).eqTrans (mul_zero _)))
@@ -196,24 +173,22 @@ end Totals
 indicators `[T > j] = g(j, t mod M^j)` depend only on the first `j` coordinates. -/
 theorem wald (w X G : PTm 2) {N M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) :
     Γ ⊢[PRAAx] ap2 (sumF w) M x * Qt w X G N M x ≐ ap2 (sumF (w * X)) M x * Qt w (one : PTm 2) G N M x := by
-  have hM' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift M ≐ succ (pred (Syn.shift M)) := by simpa [Fm.shift, Syn.shift] using hM.shift
-  have hall : Γ ⊢[PRAAx] Fm.all (ap2 (sumF w) (Syn.shift M) (Syn.shift x) * Qt w X G (var 0) (Syn.shift M) (Syn.shift x) ≐
-      ap2 (sumF (w * X)) (Syn.shift M) (Syn.shift x) * Qt w (one : PTm 2) G (var 0) (Syn.shift M) (Syn.shift x)) := by
-    ipra_qfind [Qt, subst_ap2, subst_pairT]
-    · exact ((congrMul (.eqRefl _) (Q_zero w X G _ _)).eqTrans (mul_zero _)).eqTrans
-        ((congrMul (.eqRefl _) (Q_zero w (one : PTm 2) G _ _)).eqTrans (mul_zero _)).eqSymm
-    · let C : List (Fm PTm (n + 1)) := (ap2 (sumF w) (Syn.shift M) (Syn.shift x) * Qt w X G (var 0) (Syn.shift M) (Syn.shift x) ≐
-          ap2 (sumF (w * X)) (Syn.shift M) (Syn.shift x) * Qt w (one : PTm 2) G (var 0) (Syn.shift M) (Syn.shift x)) :: Γ.map Fm.shift
-      have ih0 : C ⊢[PRAAx] ap2 (sumF w) (Syn.shift M) (Syn.shift x) * Qt w X G (var 0) (Syn.shift M) (Syn.shift x) ≐
-          ap2 (sumF (w * X)) (Syn.shift M) (Syn.shift x) * Qt w (one : PTm 2) G (var 0) (Syn.shift M) (Syn.shift x) := Prf.hyp0
-      show C ⊢[PRAAx] _
-      ipra_lc 𝔞 (ap2 (sumF w) (Syn.shift M) (Syn.shift x)) * natEq ih0 +
-        𝔞 (ap2 (sumF w) (Syn.shift M) (Syn.shift x)) * natEq (Q_succ (Γ := C) w X G (r := var 0) (x := Syn.shift x) hM'.wk) -
-        𝔞 (ap2 (sumF (w * X)) (Syn.shift M) (Syn.shift x)) * natEq (Q_succ (Γ := C) w (one : PTm 2) G (r := var 0) (x := Syn.shift x) hM'.wk) -
-        𝔞 (ap2 (sumF (w * X)) (Syn.shift M) (Syn.shift x)) * 𝔞 (Gt w G (var 0) (Syn.shift M) (Syn.shift x)) * natEq (sum_w_one (Γ := C) w (Syn.shift M) (Syn.shift x))
-  have h := Prf.allE N hall
-  simp only [Qt, Fm.subst_eq, PTm.subst_mul, subst_ap2, subst_pairT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h
-  exact h
+  ipra_qfind_at N with (ap2 (sumF w) (Syn.shift M) (Syn.shift x) * Qt w X G (var 0) (Syn.shift M) (Syn.shift x) ≐
+    ap2 (sumF (w * X)) (Syn.shift M) (Syn.shift x) * Qt w (one : PTm 2) G (var 0) (Syn.shift M) (Syn.shift x))
+    [Qt, subst_ap2, subst_pairT]
+  · exact ((congrMul (.eqRefl _) (Q_zero w X G _ _)).eqTrans (mul_zero _)).eqTrans
+      ((congrMul (.eqRefl _) (Q_zero w (one : PTm 2) G _ _)).eqTrans (mul_zero _)).eqSymm
+  · ipra_step [ih0] with [hM]
+    let M' := Syn.shift M
+    let x' := Syn.shift x
+    change _ ⊢[PRAAx] ap2 (sumF w) M' x' * Qt w X G (var 0) M' x' ≐
+      ap2 (sumF (w * X)) M' x' * Qt w (one : PTm 2) G (var 0) M' x' at ih0
+    change _ ⊢[PRAAx] M' ≐ succ (pred M') at hM
+    change _ ⊢[PRAAx] ap2 (sumF w) M' x' * Qt w X G (succ (var 0)) M' x' ≐
+      ap2 (sumF (w * X)) M' x' * Qt w (one : PTm 2) G (succ (var 0)) M' x'
+    ipra_lc 𝔞 (ap2 (sumF w) M' x') * natEq ih0 +
+      𝔞 (ap2 (sumF w) M' x') * natEq (Q_succ w X G (r := var 0) (x := x') hM) -
+      𝔞 (ap2 (sumF (w * X)) M' x') * natEq (Q_succ w (one : PTm 2) G (r := var 0) (x := x') hM) -
+      𝔞 (ap2 (sumF (w * X)) M' x') * 𝔞 (Gt w G (var 0) M' x') * natEq (sum_w_one w M' x')
 
 end LeanProofs.IPRA.Probability.Wald

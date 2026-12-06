@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Foundations.PrecisionCostDAG
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
 import IPRADerivations.Core.OrderCertificates
@@ -94,9 +95,8 @@ theorem total_zero (G Eta : PTm n) : Γ ⊢[PRAAx] total G Eta zero ≐ zeroCode
 theorem total_succ (G Eta r : PTm n) : Γ ⊢[PRAAx] total G Eta (succ r) ≐ add (total G Eta r) (node G Eta r) := by
   refine (prefix_succ r (row G Eta (succ r))).eqTrans (Analysis.RationalAlgebra.add_congr ?_ (row_new _ _ _))
   apply prefix_ext
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_row,ConciseIPRA.PTm.subst_succ] using
-    row_old (Syn.shift G) (Syn.shift Eta) (Syn.shift r) (var 0) Prf.hyp0
+  ipra_enter [hi]
+  exact row_old _ _ _ (var 0) hi
 
 theorem unit_positive (k : PTm n) : Γ ⊢[PRAAx] le one (unit k) :=
   le_trans (zero_lt_succ k) (Analysis.RationalClosure.succ_le_two_pow k)
@@ -121,37 +121,16 @@ theorem incoming_bound (G Eta N v : PTm n) (hv : Γ ⊢[PRAAx] lt v N) : Γ ⊢[
       (Analysis.RationalFiniteSum.sum weightedBody v (productData G v R))
       (Analysis.RationalSumLinearity.scaledSum entryBody v (fraction (majorant G N) one) R) := by
     apply Analysis.RationalFiniteSum.sum_monotone
-    refine .allI (.impI ?_)
-    have range : (lt (var 0) (Syn.shift v)) :: Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift v) (Syn.shift N) := by
-      simpa only [Fm.shift,subst_lt,Syn.shift] using hv.shift.wk
-    let Δ := lt (var 0) (Syn.shift v) :: Γ.map Fm.shift
-    have hn : Δ ⊢[PRAAx] rationalLE zeroCode
-        (entry (row (Syn.shift G) (Syn.shift Eta) (Syn.shift v)) (var 0)) :=
-      rows_nonnegative_at _ _ _ (rows_nonnegative _ _ _) Prf.hyp0
-    have native : Δ ⊢[PRAAx] rationalLE
-        (multiply (entry (row (Syn.shift G) (Syn.shift Eta) (Syn.shift v)) (var 0))
-          (weight (Syn.shift G) (Syn.shift v) (var 0)))
-        (multiply (entry (row (Syn.shift G) (Syn.shift Eta) (Syn.shift v)) (var 0))
-          (fraction (majorant (Syn.shift G) (Syn.shift N)) one)) := Analysis.RationalArithmetic.multiply_monotone
-      (entry (row (Syn.shift G) (Syn.shift Eta) (Syn.shift v)) (var 0))
-      (weight (Syn.shift G) (Syn.shift v) (var 0)) (fraction (majorant (Syn.shift G) (Syn.shift N)) one)
-      (numerator_nonnegative_of_zero_lower _ hn)
-      (weight_bound (Syn.shift G) (Syn.shift N) (Syn.shift v) (var 0) range Prf.hyp0)
+    ipra_enter [hw] with [hv] using [R]
+    have hn := rows_nonnegative_at (Syn.shift v) (row (Syn.shift G) (Syn.shift Eta) (Syn.shift v)) (var 0)
+      (rows_nonnegative (Syn.shift G) (Syn.shift Eta) (Syn.shift v)) hw
+    have native := Analysis.RationalArithmetic.multiply_monotone _ _ _
+      (numerator_nonnegative_of_zero_lower _ hn) (weight_bound (Syn.shift G) (Syn.shift N) (Syn.shift v) (var 0) hv hw)
     have ordered := Analysis.RationalArgmin.rationalLE_congr
       (Analysis.RationalAlgebra.multiply_commutative _ _) (Analysis.RationalAlgebra.multiply_commutative _ _) native
-    have scaled : Δ ⊢[PRAAx]
-        Analysis.RationalFiniteSum.term (Analysis.RationalSumLinearity.scaledBody entryBody) (var 0)
-          (pairT (fraction (majorant (Syn.shift G) (Syn.shift N)) one)
-            (row (Syn.shift G) (Syn.shift Eta) (Syn.shift v))) ≐
-        multiply (fraction (majorant (Syn.shift G) (Syn.shift N)) one)
-          (entry (row (Syn.shift G) (Syn.shift Eta) (Syn.shift v)) (var 0)) := by
-      simpa only [entry_body_at] using Analysis.RationalSumLinearity.scaled_term (Γ := Δ) entryBody (var 0)
-        (fraction (majorant (Syn.shift G) (Syn.shift N)) one) (row (Syn.shift G) (Syn.shift Eta) (Syn.shift v))
-    have actual := Analysis.RationalArgmin.rationalLE_congr
-      (weighted_at (Syn.shift G) (Syn.shift v) (row (Syn.shift G) (Syn.shift Eta) (Syn.shift v)) (var 0)).eqSymm
-      scaled.eqSymm ordered
-    simpa only [Δ,R,Syn.shift,subst_productData,subst_fraction,subst_majorant,subst_row,subst_pairT,entry_body_at,one,
-      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using actual
+    refine Analysis.RationalArgmin.rationalLE_congr (weighted_at _ _ _ (var 0)).eqSymm (.eqSymm ?_) ordered
+    rw [← entry_body_at]
+    exact Analysis.RationalSumLinearity.scaled_term entryBody (var 0) _ _
   exact Analysis.RationalArgmin.rationalLE_congr (.eqRefl _)
     (Analysis.RationalSumLinearity.sum_homogeneous entryBody v (fraction (majorant G N) one) R) sums
 
@@ -164,10 +143,7 @@ ipra_subst totalBoundLaw
 
 theorem errors_bound_at (Eta N D v : PTm n) (h : Γ ⊢[PRAAx] errorsBound Eta N D) (hv : Γ ⊢[PRAAx] lt v N) : Γ ⊢[PRAAx]
     rationalLE (localError Eta v) (fraction one D) := by
-  have gate : Γ ⊢[PRAAx] lt v N ⟶ rationalLE (localError Eta v) (fraction one D) := by
-    ipra_simpa_inst [errorsBound,Fm.subst_imp,subst_lt,Analysis.RationalArgmin.subst_rationalLE,
-      subst_localError,subst_fraction,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using h.allE v
-  exact .impE gate hv
+  ipra_elim h at v with [hv] using [errorsBound]
 
 theorem base_positive (G N : PTm n) : Γ ⊢[PRAAx] le one (base G N) :=
   le_of_eq_add (d := majorant G N+one) (by unfold base; ipra_ring)
@@ -210,9 +186,6 @@ conclusion or an incoming global budget recurrence. -/
 theorem total_bound (G Eta N D r : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hEta : Γ ⊢[PRAAx] errorsBound Eta N D) (hr : Γ ⊢[PRAAx] le r N) : Γ ⊢[PRAAx]
     rationalLE (total G Eta r) (fraction (pw (base G N) r) D) := by
-  have ds := Order.shift_one_le hD
-  have es : Γ.map Fm.shift ⊢[PRAAx] errorsBound (Syn.shift Eta) (Syn.shift N) (Syn.shift D) := by
-    simpa only [Fm.shift, subst_errorsBound, Syn.shift] using hEta.shift
   let P : Fm PTm (n + 1) := rationalLE (total (Syn.shift G) (Syn.shift Eta) (var 0))
     (fraction (pw (base (Syn.shift G) (Syn.shift N)) (var 0)) (Syn.shift D))
   have atIndex : Γ ⊢[PRAAx] P.subst (Syn.inst r) := by
@@ -223,8 +196,9 @@ theorem total_bound (G Eta N D r : PTm n) (hD : Γ ⊢[PRAAx] le one D)
         (fraction_nonnegative _ D hD)
     · simp only [P, Analysis.RationalArgmin.subst_rationalLE, subst_total, subst_fraction,
         subst_base, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      exact .impI (total_bound_step (Syn.shift G) (Syn.shift Eta) (Syn.shift N) (Syn.shift D) (var 0)
-        Prf.hyp0 ds.wk.wk (errors_bound_at _ _ _ _ es.wk.wk Prf.hyp0) Prf.hyp1)
+      refine .impI ?_
+      ipra_step [ih, hlt] with [hD, hEta] using [P]
+      exact total_bound_step _ _ _ _ (var 0) hlt hD (errors_bound_at _ _ _ _ hEta hlt) ih
   simpa only [P, Analysis.RationalArgmin.subst_rationalLE, subst_total, subst_fraction,
     subst_base, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atIndex
 
@@ -232,12 +206,9 @@ theorem total_bound (G Eta N D r : PTm n) (hD : Γ ⊢[PRAAx] le one D)
 an input assertion about that list or its values. -/
 theorem uniform_errors_bound (N D : PTm n) (hD : Γ ⊢[PRAAx] le one D) : Γ ⊢[PRAAx]
     errorsBound (uniformErrors N D) N D := by
-  refine .allI (.impI ?_)
-  have ds : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift D) :=
-    (Order.shift_one_le hD).wk
-  have actual := uniform_error_at (Syn.shift N) (Syn.shift D) (var 0) ds Prf.hyp0
-  simpa only [Syn.shift,subst_uniformErrors] using
-    Analysis.RationalArgmin.rationalLE_congr actual.eqSymm (.eqRefl _) (Analysis.RationalArgmin.reflexive _)
+  ipra_enter [hv] with [hD]
+  exact Analysis.RationalArgmin.rationalLE_congr (uniform_error_at _ _ (var 0) hD hv).eqSymm
+    (.eqRefl _) (Analysis.RationalArgmin.reflexive _)
 
 theorem node_bound (G Eta N D v : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hEta : Γ ⊢[PRAAx] errorsBound Eta N D) (hv : Γ ⊢[PRAAx] lt v N) : Γ ⊢[PRAAx]
@@ -325,9 +296,9 @@ theorem returned_schedule (G N k : PTm n) : Γ ⊢[PRAAx] fstT (run G N k) ≐ s
 theorem returned_budgets (G N k : PTm n) : Γ ⊢[PRAAx] fstT (sndT (run G N k)) ≐ scheduledBudgets G N k :=
   Prf.fstE (Prf.sndE (program_at G N k))
 theorem returned_precision (G N k : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (run G N k))) ≐ precision G N k :=
-  (congrFst (Prf.sndE ((congrSnd (program_at G N k)).eqTrans (snd_pair _ _)))).eqTrans (fst_pair _ _)
+  (program_at G N k).sndE.sndE.fstE
 theorem returned_majorant (G N k : PTm n) : Γ ⊢[PRAAx] sndT (sndT (sndT (run G N k))) ≐ majorant G N :=
-  (congrSnd (Prf.sndE ((congrSnd (program_at G N k)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _)
+  (program_at G N k).sndE.sndE.sndE
 theorem returned_budget_bound (G N k v : PTm n) (hv : Γ ⊢[PRAAx] lt v N) : Γ ⊢[PRAAx]
     rationalLE (entry (fstT (sndT (run G N k))) v) (fraction one (unit k)) :=
   Analysis.RationalArgmin.rationalLE_congr (entry_congr (returned_budgets G N k).eqSymm (.eqRefl _)) (.eqRefl _)

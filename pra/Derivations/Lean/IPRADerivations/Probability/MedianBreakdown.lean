@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Probability.MedianSorted
 import IPRADerivations.Foundations.BoundedReflection
 
@@ -59,18 +60,18 @@ theorem monus_one_le (e : PTm n) (h : Γ ⊢[PRAAx] le e one) : Γ ⊢[PRAAx] le
 theorem bit_cmp_below (x z t : PTm n) :
     Γ ⊢[PRAAx] le (sg (monus t x)) (sg (monus t z) + monus one (eqb z x)) := by
   refine .orE (eq_or_ne z x) ?_ ?_
-  · have hz : ((z ≐ x) :: Γ) ⊢[PRAAx] z ≐ x := Prf.hyp0
+  · ipra_branch hz
     exact le_of_eq_add (d := zero) (congrAdd (congrSg (congrMonus (.eqRefl t) hz)) (Common.eqb_compl_zero_of_eq hz))
-  · have hz : (neg (z ≐ x) :: Γ) ⊢[PRAAx] neg (z ≐ x) := Prf.hyp0
+  · ipra_branch hz
     have right := congrAdd (.eqRefl (sg (monus t z))) (Common.eqb_compl_one_of_ne hz)
     exact le_trans (sg_le_one _) (le_congr (.eqRefl one) right.eqSymm (le_add_left one _))
 
 theorem bit_cmp_above (x z t : PTm n) :
     Γ ⊢[PRAAx] le (sg (monus x t)) (sg (monus z t) + monus one (eqb z x)) := by
   refine .orE (eq_or_ne z x) ?_ ?_
-  · have hz : ((z ≐ x) :: Γ) ⊢[PRAAx] z ≐ x := Prf.hyp0
+  · ipra_branch hz
     exact le_of_eq_add (d := zero) (congrAdd (congrSg (congrMonus hz (.eqRefl t))) (Common.eqb_compl_zero_of_eq hz))
-  · have hz : (neg (z ≐ x) :: Γ) ⊢[PRAAx] neg (z ≐ x) := Prf.hyp0
+  · ipra_branch hz
     have right := congrAdd (.eqRefl (sg (monus z t))) (Common.eqb_compl_one_of_ne hz)
     exact le_trans (sg_le_one _) (le_congr (.eqRefl one) right.eqSymm (le_add_left one _))
 
@@ -197,25 +198,19 @@ theorem bounded {N t q p r m M : PTm n} (hD : Γ ⊢[PRAAx] le (Dc X Z N q p) r)
     (hmed : Γ ⊢[PRAAx] isMed Z N t q) : Γ ⊢[PRAAx] le m t ⋏ le t M := by
   refine .andI ?_ ?_
   · refine .orE (lt_or_le t m) ?_ Prf.hyp0
-    let C := lt t m :: Γ
-    have ht : C ⊢[PRAAx] lt t m := Prf.hyp0
-    have all : C ⊢[PRAAx] le N (Ac X N t p) := by
-      refine le_sum_of_one_le (aboveB X) (.allI (.impI ?_))
-      rw [shift_pairT]
-      have ht' := lt_shift ht
-      exact le_congr (.eqRefl _) (above_pt X _ _ _).eqSymm
-        (le_congr (.eqRefl _) (sg_lt (lt_of_lt_of_le ht'.wk (Prf.impE hm.wk.allOpen.wk Prf.hyp0))).eqSymm (le_refl _))
-    exact count_contra _ all (above_cmp X Z N t q p) hD.wk (Prf.andE₂ hmed).wk hr.wk
+    ipra_branch ht with [hD, hr, hmed]
+    refine count_contra _ ?_ (above_cmp X Z N t q p) hD hmed.andE₂ hr
+    refine le_sum_of_one_le (aboveB X) ?_
+    ipra_enter [hi] with [ht]
+    exact le_congr (.eqRefl _) (above_pt X _ _ _).eqSymm
+      (le_congr (.eqRefl _) (sg_lt (lt_of_lt_of_le ht (hm.allOpen.wk.wk.impE hi))).eqSymm (le_refl _))
   · refine .orE (lt_or_le M t) ?_ Prf.hyp0
-    let C := lt M t :: Γ
-    have ht : C ⊢[PRAAx] lt M t := Prf.hyp0
-    have all : C ⊢[PRAAx] le N (Bc X N t p) := by
-      refine le_sum_of_one_le (belowB X) (.allI (.impI ?_))
-      rw [shift_pairT]
-      have ht' := lt_shift ht
-      exact le_congr (.eqRefl _) (below_pt X _ _ _).eqSymm
-        (le_congr (.eqRefl _) (sg_lt (lt_of_le_of_lt (Prf.impE hM.wk.allOpen.wk Prf.hyp0) ht'.wk)).eqSymm (le_refl _))
-    exact count_contra _ all (below_cmp X Z N t q p) hD.wk (Prf.andE₁ hmed).wk hr.wk
+    ipra_branch ht with [hD, hr, hmed]
+    refine count_contra _ ?_ (below_cmp X Z N t q p) hD hmed.andE₁ hr
+    refine le_sum_of_one_le (belowB X) ?_
+    ipra_enter [hi] with [ht]
+    exact le_congr (.eqRefl _) (below_pt X _ _ _).eqSymm
+      (le_congr (.eqRefl _) (sg_lt (lt_of_le_of_lt (hM.allOpen.wk.wk.impE hi) ht)).eqSymm (le_refl _))
 
 end Compare
 
@@ -262,11 +257,9 @@ theorem z_ge {i s H p : PTm n} (h : Γ ⊢[PRAAx] le s i) :
 theorem rep_count {N s H p : PTm n} (hs : Γ ⊢[PRAAx] le s N) :
     Γ ⊢[PRAAx] le (Dc X (zB X) N (pairT (pairT s H) p) p) s := by
   refine le_congr (.eqRefl _) (count_lt hs)
-    (sum_le_params (dB X (zB X)) ltB (pairT (pairT (pairT s H) p) p) s N (.allI (.impI ?_)))
-  simp only [shift_pairT]
-  rw [inst2_ltB]
-  refine le_congr (dB_at X (zB X) _ _ _).eqSymm (.eqRefl _) ?_
-  refine .orE (lt_or_le (var 0) (Syn.shift s)) ?_ ?_
+    (sum_le_params (dB X (zB X)) ltB (pairT (pairT (pairT s H) p) p) s N ?_)
+  ipra_enter [_hi] using [inst2_ltB]
+  refine le_congr (dB_at X (zB X) _ _ _).eqSymm (.eqRefl _) (.orE (lt_or_le (var 0) (Syn.shift s)) ?_ ?_)
   · exact le_congr (.eqRefl _) (sg_lt Prf.hyp0).eqSymm (monus_one_le _ (eqb_le_one _ _))
   · exact le_zero_of ((congrMonus (.eqRefl _) (eqb_of_eq (z_ge X Prf.hyp0))).eqTrans (monus_self _))
 
@@ -275,24 +268,18 @@ theorem rep_count {N s H p : PTm n} (hs : Γ ⊢[PRAAx] le s N) :
 theorem driven_above {N s H p t : PTm n} (hs : Γ ⊢[PRAAx] le s N) (h2 : Γ ⊢[PRAAx] lt N (two * s))
     (hmed : Γ ⊢[PRAAx] isMed (zB X) N t (pairT (pairT s H) p)) : Γ ⊢[PRAAx] le H t := by
   refine .orE (lt_or_le t H) ?_ Prf.hyp0
-  let C := lt t H :: Γ
-  have ht : C ⊢[PRAAx] lt t H := Prf.hyp0
-  have ht' := lt_shift ht
-  have cnt : C ⊢[PRAAx] le s (Ac (zB X) N t (pairT (pairT s H) p)) := by
-    refine le_congr (count_lt hs.wk) (.eqRefl _)
-      (sum_le_params ltB (aboveB (zB X)) s (pairT t (pairT (pairT s H) p)) N (.allI (.impI ?_)))
-    simp only [shift_pairT]
-    rw [inst2_ltB]
-    refine le_congr (.eqRefl _) (above_pt (zB X) _ _ _).eqSymm ?_
-    refine .orE (lt_or_le (var 0) (Syn.shift s)) ?_ ?_
-    · exact le_congr (sg_lt Prf.hyp0).eqSymm (sg_lt (lt_congr (.eqRefl _) (z_lt X Prf.hyp0).eqSymm ht'.wk.wk)).eqSymm
-        (le_refl _)
-    · exact le_zero_of (sg_le Prf.hyp0)
+  ipra_branch ht with [hs, h2, hmed]
+  have cnt : (lt t H :: Γ) ⊢[PRAAx] le s (Ac (zB X) N t (pairT (pairT s H) p)) := by
+    refine le_congr (count_lt hs) (.eqRefl _)
+      (sum_le_params ltB (aboveB (zB X)) s (pairT t (pairT (pairT s H) p)) N ?_)
+    ipra_enter [_hi] with [ht] using [inst2_ltB]
+    refine le_congr (.eqRefl _) (above_pt (zB X) _ _ _).eqSymm (.orE (lt_or_le (var 0) (Syn.shift s)) ?_ (le_zero_of (sg_le Prf.hyp0)))
+    ipra_branch hlt with [ht]
+    exact le_congr (sg_lt hlt).eqSymm (sg_lt (lt_congr (.eqRefl _) (z_lt X hlt).eqSymm ht)).eqSymm (le_refl _)
   refine not_succ_le_self N _ (le_of_eq_add (d := monus (two * s) (succ N) +
     two * monus (Ac (zB X) N t (pairT (pairT s H) p)) s +
     monus N (two * Ac (zB X) N t (pairT (pairT s H) p))) ?_)
-  ipra_lc 2 * natEq (eq_add_of_le cnt) + natEq (eq_add_of_le (Prf.andE₂ hmed).wk : C ⊢[PRAAx] _) +
-    natEq (eq_add_of_le h2.wk : C ⊢[PRAAx] _)
+  ipra_lc 2 * natEq (eq_add_of_le cnt) + natEq (eq_add_of_le hmed.andE₂) + natEq (eq_add_of_le h2)
 
 /-- `thm:breakdown`, attained: if at least half the coordinates are replaced by `H` (`N ≤ 2s`) and
 `H` bounds the data, then `H` itself is a balance median of the contaminated data. -/
@@ -300,22 +287,19 @@ theorem driven_med {N s H p : PTm n} (hs : Γ ⊢[PRAAx] le s N) (h2 : Γ ⊢[PR
     (hH : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ le (inst2 X (var 0) (Syn.shift p)) (Syn.shift H))) :
     Γ ⊢[PRAAx] isMed (zB X) N H (pairT (pairT s H) p) := by
   have sB : Γ ⊢[PRAAx] le (Bc (zB X) N H (pairT (pairT s H) p)) (ap2 (sumF geB) N s) := by
-    refine sum_le_params (belowB (zB X)) geB (pairT H (pairT (pairT s H) p)) s N (.allI (.impI ?_))
-    simp only [shift_pairT]
-    rw [inst2_geB]
-    refine le_congr (below_pt (zB X) _ _ _).eqSymm (.eqRefl _) ?_
-    refine .orE (lt_or_le (var 0) (Syn.shift s)) ?_ ?_
+    refine sum_le_params (belowB (zB X)) geB (pairT H (pairT (pairT s H) p)) s N ?_
+    ipra_enter [_hi] using [inst2_geB]
+    refine le_congr (below_pt (zB X) _ _ _).eqSymm (.eqRefl _) (.orE (lt_or_le (var 0) (Syn.shift s)) ?_ ?_)
     · exact le_zero_of (sg_le (le_congr (.eqRefl _) (z_lt X Prf.hyp0).eqSymm (le_refl _)))
-    · have h : (le (Syn.shift s) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-          lt (Syn.shift s) (succ (var 0)) := (succ_monus_succ _ _).eqTrans Prf.hyp0
-      exact le_congr (.eqRefl _) (sg_lt h).eqSymm (sg_le_one _)
+    · ipra_branch hge
+      exact le_congr (.eqRefl _) (sg_lt ((succ_monus_succ _ _).eqTrans hge)).eqSymm (sg_le_one _)
   have hA : Γ ⊢[PRAAx] Ac (zB X) N H (pairT (pairT s H) p) ≐ zero := by
-    refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    refine (above_pt (zB X) _ _ _).eqTrans (sg_le ?_)
-    refine .orE (lt_or_le (var 0) (Syn.shift s)) ?_ ?_
+    refine sum_zero_of_bounded _ _ _ ?_
+    ipra_enter [hi]
+    refine (above_pt (zB X) _ _ _).eqTrans (sg_le (.orE (lt_or_le (var 0) (Syn.shift s)) ?_ ?_))
     · exact le_congr (z_lt X Prf.hyp0).eqSymm (.eqRefl _) (le_refl _)
-    · exact le_congr (z_ge X Prf.hyp0).eqSymm (.eqRefl _) (Prf.impE hH.allOpen.wk.wk Prf.hyp1)
+    · ipra_branch hge with [hi]
+      exact le_congr (z_ge X hge).eqSymm (.eqRefl _) (hH.allOpen.wk.wk.impE hi)
   refine .andI (le_of_eq_add (d := two * monus (ap2 (sumF geB) N s) (Bc (zB X) N H (pairT (pairT s H) p)) +
     monus (two * s) N) ?_) (le_zero_of ((congrMul (.eqRefl _) hA).eqTrans (mul_zero _)))
   ipra_lc 2 * natEq (eq_add_of_le sB) - 2 * natEq (count_ge (Γ := Γ) hs) + natEq (eq_add_of_le h2)
