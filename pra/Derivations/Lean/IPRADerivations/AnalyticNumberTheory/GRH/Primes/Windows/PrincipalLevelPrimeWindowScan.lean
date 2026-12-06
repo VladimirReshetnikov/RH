@@ -33,48 +33,70 @@ private theorem test_at (Q lo p : PTm n) :
   ipra_congr (failure (var 0) (var 1) (var 2) : PTm 3)
     with [.eqRefl p, fst_pair Q lo, snd_pair Q lo]
 
-/-- An original window contains a prime in the class one modulo Q. -/
-def available (Q b W i : PTm n) : Fm PTm n :=
-  .ex (windowRow (var 0) (Syn.shift Q) (Syn.shift b) (Syn.shift W) (Syn.shift i))
+/-- A prime in the residue class one in the given closed integer interval. -/
+def intervalRow (p Q lo hi : PTm n) : Fm PTm n :=
+  le one (ap1 primeCode p) ⋏ (rem p Q ≐ one) ⋏ le lo p ⋏ le p hi
 
-private def witness (Q b W i : PTm n) : Fm PTm n :=
-  ExW test (succ (upper b W i)) (pairT Q (lower b W i))
+def intervalAvailable (Q lo hi : PTm n) : Fm PTm n :=
+  .ex (intervalRow (var 0) (Syn.shift Q) (Syn.shift lo) (Syn.shift hi))
 
-private theorem witness_of_row (Q b W i p : PTm n) (row : Γ ⊢[PRAAx] windowRow p Q b W i) :
-    Γ ⊢[PRAAx] witness Q b W i := by
-  have fail : Γ ⊢[PRAAx] failure p Q (lower b W i) ≐ zero :=
+private def witness (Q lo hi : PTm n) : Fm PTm n :=
+  ExW test (succ hi) (pairT Q lo)
+
+private theorem witness_of_row (Q lo hi p : PTm n) (row : Γ ⊢[PRAAx] intervalRow p Q lo hi) :
+    Γ ⊢[PRAAx] witness Q lo hi := by
+  have fail : Γ ⊢[PRAAx] failure p Q lo ≐ zero :=
     (congrAdd row.andE₁ (congrAdd (Common.eqb_compl_zero_of_eq row.andE₂.andE₁)
       row.andE₂.andE₂.andE₁)).eqTrans ((congrAdd (.eqRefl _) (zero_add zero)).eqTrans (zero_add zero))
   unfold witness ExW
   refine .exI p ?_
   simp only [Fm.subst_and, Fm.subst_eq, subst_lt, subst_inst2, Syn.subst_inst_shift, PTm.subst_zero]
-  exact .andI (Order.lt_succ_of_le row.andE₂.andE₂.andE₂) ((test_at Q _ p).eqTrans fail)
+  exact .andI (Order.lt_succ_of_le row.andE₂.andE₂.andE₂) ((test_at Q lo p).eqTrans fail)
 
-ipra_subst witness [ExW, subst_lt, subst_inst2, subst_pairT, subst_lower, subst_upper, subst_up_shift', PTm.subst_succ]
+ipra_subst witness [ExW, subst_lt, subst_inst2, subst_pairT, subst_up_shift', PTm.subst_succ]
 
-private theorem witness_of_available (Q b W i : PTm n) (h : Γ ⊢[PRAAx] available Q b W i) :
-    Γ ⊢[PRAAx] witness Q b W i := by
+private theorem witness_of_available (Q lo hi : PTm n) (h : Γ ⊢[PRAAx] intervalAvailable Q lo hi) :
+    Γ ⊢[PRAAx] witness Q lo hi := by
   refine .exE h ?_
-  change _ ⊢[PRAAx] (witness Q b W i).subst (fun j => var j.succ)
+  change _ ⊢[PRAAx] (witness Q lo hi).subst (fun j => var j.succ)
   rw [subst_witness]
-  exact witness_of_row (Syn.shift Q) (Syn.shift b) (Syn.shift W) (Syn.shift i) (var 0) Prf.hyp0
+  exact witness_of_row (Syn.shift Q) (Syn.shift lo) (Syn.shift hi) (var 0) Prf.hyp0
 
-/-- Select the first valid prime in the original closed integer window. -/
-def select (Q b W i : PTm n) : PTm n :=
-  mu test (succ (upper b W i)) (pairT Q (lower b W i))
+/-- Select the first progression prime in a closed integer interval. -/
+def selectInterval (Q lo hi : PTm n) : PTm n :=
+  mu test (succ hi) (pairT Q lo)
 
-ipra_subst select [subst_ap2, subst_pairT, PTm.subst_succ, subst_lower, subst_upper]
+ipra_subst selectInterval [subst_ap2, subst_pairT, PTm.subst_succ]
 
-theorem select_spec (Q b W i : PTm n) (h : Γ ⊢[PRAAx] available Q b W i) :
-    Γ ⊢[PRAAx] windowRow (select Q b W i) Q b W i := by
-  let p := select Q b W i
-  have found := lt_of_exists (witness_of_available Q b W i h)
-  have fail : Γ ⊢[PRAAx] failure p Q (lower b W i) ≐ zero :=
-    (test_at Q _ p).eqSymm.eqTrans found.andE₂
+theorem select_interval_spec (Q lo hi : PTm n) (h : Γ ⊢[PRAAx] intervalAvailable Q lo hi) :
+    Γ ⊢[PRAAx] intervalRow (selectInterval Q lo hi) Q lo hi := by
+  let p := selectInterval Q lo hi
+  have found := lt_of_exists (witness_of_available Q lo hi h)
+  have fail : Γ ⊢[PRAAx] failure p Q lo ≐ zero :=
+    (test_at Q lo p).eqSymm.eqTrans found.andE₂
   have tail := Common.add_eq_zero_right fail
   exact .andI (Common.add_eq_zero_left fail)
     (.andI (Common.eq_of_eqb_compl_zero (Common.add_eq_zero_left tail))
       (.andI (Common.add_eq_zero_right tail) (Order.le_of_lt_succ found.andE₁)))
+
+/-- An original window contains a prime in the class one modulo Q. -/
+def available (Q b W i : PTm n) : Fm PTm n :=
+  .ex (windowRow (var 0) (Syn.shift Q) (Syn.shift b) (Syn.shift W) (Syn.shift i))
+
+/-- Select the first valid prime in the original closed integer window. -/
+def select (Q b W i : PTm n) : PTm n :=
+  selectInterval Q (lower b W i) (upper b W i)
+
+ipra_subst select [subst_selectInterval, subst_lower, subst_upper]
+
+theorem select_spec (Q b W i : PTm n) (h : Γ ⊢[PRAAx] available Q b W i) :
+    Γ ⊢[PRAAx] windowRow (select Q b W i) Q b W i := by
+  have lo : Syn.shift (lower b W i) = lower (Syn.shift b) (Syn.shift W) (Syn.shift i) :=
+    subst_lower _ b W i
+  have hi : Syn.shift (upper b W i) = upper (Syn.shift b) (Syn.shift W) (Syn.shift i) :=
+    subst_upper _ b W i
+  apply select_interval_spec
+  simpa only [intervalAvailable, intervalRow, available, windowRow, lo, hi] using h
 
 /-- Read the common parameter of the table as the three original
 window inputs. -/

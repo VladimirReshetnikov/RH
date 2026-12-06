@@ -56,7 +56,9 @@ theorem cofinal_weight_guards (s : Inputs) (x t M : PTm 1)
     let q := conductor s.leftModulus x
     let f := fullCount s.leftModulus x
     Γ ⊢[PRAAx] le two (nearRank x) ⋏ le one f ⋏ le (q*s.twist) b ⋏
-      le (weightLogSum s x t M) (f*baseLog s x t M) := by
+      le (weightLogSum s x t M) (f*baseLog s x t M) ⋏
+      le (length (fixedPlaces s x t)) f ⋏ le one (offWeight x (farCutoff s x t) b) ⋏
+      le (offWeight x (farCutoff s x t) b) b := by
   intro b q f
   let a := (atNear s x t).geometry.scale
   let N := farCutoff s x t
@@ -88,8 +90,11 @@ theorem cofinal_weight_guards (s : Inputs) (x t M : PTm 1)
     div (Common.pos_of_one_le hb)
   have dTwo : Γ ⊢[PRAAx] le two s.twist := srcF.andE₂.andE₁.andE₁
   have mx := rank_two x (le_trans dTwo (le_trans (le_add_right _ _) (le_trans (field_count_fits s x t large) aX)))
+  have wLo := weight.andE₂.andE₂.andE₁
+  have wHi := weight.andE₂.andE₂.andE₂.andE₁
+  have mean := mean_le u f M (logDenominator M N) x N b count.andE₂ hb wHi
   exact .andI mx (.andI count.andE₁ (.andI (le_trans (mul_le_mul_left q dN) qb)
-    (mean_le u f M (logDenominator M N) x N b count.andE₂ hb weight.andE₂.andE₂.andE₂.andE₁)))
+    (.andI mean (.andI count.andE₂ (.andI wLo wHi)))))
 
 /-- Use the exact cofinal weights in the original final-level target,
 given the scaled discriminant logarithm at the same resolution. -/
@@ -105,6 +110,6 @@ theorem cofinal_target_range (s : Inputs) (x t M C : PTm 1)
     let T := targetNumerator m f L (weightLogSum s x t M) C
     Γ ⊢[PRAAx] zle (ZT.ofNat (two*f*(m*L))) T ⋏ zle T (ZT.ofNat (two*f*(num 24*m*L))) := by
   have guards := cofinal_weight_guards s x t M srcF srcG large orig
-  exact target_range _ _ _ _ _ guards.andE₁ guards.andE₂.andE₂.andE₂ scaled.andE₁ scaled.andE₂
+  exact target_range _ _ _ _ _ guards.andE₁ guards.andE₂.andE₂.andE₂.andE₁ scaled.andE₁ scaled.andE₂
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.FinalLevelCofinalLog

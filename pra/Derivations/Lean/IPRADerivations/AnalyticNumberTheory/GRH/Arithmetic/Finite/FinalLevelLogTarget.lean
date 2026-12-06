@@ -46,6 +46,21 @@ denominator F, and `C` of log(M rd_E/(2π)) at denominator F. -/
 def targetNumerator (m f L A C : PTm n) : ZT n :=
   ⟨two*(m*A+f*pred m*C), num 15*f*L⟩
 
+/-- The lower bound on the final-level target only uses the
+rank guard and the lower scaled-log coefficient. -/
+theorem rank_scale_lower (m : PTm n) (hm : Γ ⊢[PRAAx] le two m) :
+    Γ ⊢[PRAAx] le (two*m+num 15) (num 38*pred m) := by
+  let k := pred m
+  have split : Γ ⊢[PRAAx] m ≐ succ k := Common.pos_of_two_le hm
+  have hk : Γ ⊢[PRAAx] le one k := Order.le_of_lt_succ (le_congr (.eqRefl _) split hm)
+  have e : Γ ⊢[PRAAx] two*m+num 15 ≐ two*k+num 17 :=
+    (congrAdd (congrMul (.eqRefl _) split) (.eqRefl _)).eqTrans (by ipra_ring)
+  have h17 : Γ ⊢[PRAAx] le (num 17) (num 17*k) :=
+    le_congr (Common.mul_one_right (num 17)) (.eqRefl _) (mul_le_mul_left (num 17) hk)
+  have collect : Γ ⊢[PRAAx] two*k+num 17*k ≐ num 19*k := by ipra_ring
+  have cap : Γ ⊢[PRAAx] le (num 19) (num 38) := le_of_eq_add (d := num 19) (by ipra_ring)
+  exact le_trans (le_congr e.eqSymm collect (add_le_add_left (two*k) h17)) (mul_le_mul_right k cap)
+
 /-- The original target lies between m log b and 24 m log b at the
 common rational observations. -/
 theorem target_range (m f L A C : PTm n)
@@ -57,16 +72,8 @@ theorem target_range (m f L A C : PTm n)
       zle (targetNumerator m f L A C) (ZT.ofNat (two*f*(num 24*m*L))) := by
   let k := pred m
   have split : Γ ⊢[PRAAx] m ≐ succ k := Common.pos_of_two_le hm
-  have hk : Γ ⊢[PRAAx] le one k := Order.le_of_lt_succ (le_congr (.eqRefl _) split hm)
   have kLe : Γ ⊢[PRAAx] le k m := le_of_lt (Common.pred_lt split)
-  have lowScalar : Γ ⊢[PRAAx] le (two*m+num 15) (num 38*k) := by
-    have e : Γ ⊢[PRAAx] two*m+num 15 ≐ two*k+num 17 :=
-      (congrAdd (congrMul (.eqRefl _) split) (.eqRefl _)).eqTrans (by ipra_ring)
-    have h17 : Γ ⊢[PRAAx] le (num 17) (num 17*k) :=
-      le_congr (Common.mul_one_right (num 17)) (.eqRefl _) (mul_le_mul_left (num 17) hk)
-    have collect : Γ ⊢[PRAAx] two*k+num 17*k ≐ num 19*k := by ipra_ring
-    have cap : Γ ⊢[PRAAx] le (num 19) (num 38) := le_of_eq_add (d := num 19) (by ipra_ring)
-    exact le_trans (le_congr e.eqSymm collect (add_le_add_left (two*k) h17)) (mul_le_mul_right k cap)
+  have lowScalar := rank_scale_lower m hm
   have low : Γ ⊢[PRAAx] le (two*f*(m*L)+num 15*f*L) (two*(m*A+f*k*C)) := by
     have step : Γ ⊢[PRAAx] le (two*f*(m*L)+num 15*f*L) (two*(f*k*(num 19*L))) :=
       le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (f*L) lowScalar)
