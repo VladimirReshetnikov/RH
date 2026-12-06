@@ -2,6 +2,8 @@ import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrime
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeProduct
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantMultiplication
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarIdentityDeterminant
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Checking a prime-integral rational determinant and inverse
@@ -36,6 +38,7 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count digit digit_bound parity_cases)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (lpf_dvd' lpf_prime')
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_unique not_dvd_one val_one)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul')
@@ -209,6 +212,46 @@ theorem determinant_integral (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have D := integral_word_product p' A' m' w hp' h'
   have e := integral_congr p' (signed_body_at A' m' j) (integral_multiply p' _ _ hp' sg D)
   simpa only [Δ,p',A',m',j,Syn.shift,subst_pairT,RationalFiniteSum.term] using e
+
+/-- The decoded denominator of each matrix entry is one. -/
+def integerRow (A m i : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift m) ⟶ (denominatorOf (cell (Syn.shift A) (Syn.shift i) (var 0)) ≐ one))
+
+def integerMatrix (A m : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift m) ⟶ integerRow (Syn.shift A) (Syn.shift m) (var 0))
+
+ipra_subst integerRow [Syn.subst_shift, Syn.shift_subst, one]
+ipra_subst integerMatrix [Syn.subst_shift, Syn.shift_subst]
+
+private theorem integral_of_integer_matrix (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] integerMatrix A m) : Γ ⊢[PRAAx] integralMatrix p A m := by
+  unfold integralMatrix integralRow
+  ipra_enter [hi, hj] with [hp, h] using [subst_integral, subst_integerMatrix, AnalyticNumberTheory.Fermat.subst_prime]
+  let A' := Syn.shift (Syn.shift A)
+  let m' := Syn.shift (Syn.shift m)
+  let p' := Syn.shift (Syn.shift p)
+  let Δ := lt (var 0) m' :: lt (var 1) m' :: Γ.map (Fm.shift ∘ Fm.shift)
+  change Δ ⊢[PRAAx] integerMatrix A' m' at h
+  change Δ ⊢[PRAAx] lt (var 1) m' at hi
+  change Δ ⊢[PRAAx] lt (var 0) m' at hj
+  have row : Δ ⊢[PRAAx] integerRow A' m' (var 1) := by
+    ipra_elim h at (var 1) with [hi] using [integerMatrix, subst_integerRow]
+  have denom : Δ ⊢[PRAAx] denominatorOf (cell A' (var 1) (var 0)) ≐ one := by
+    ipra_elim row at (var 0) with [hj] using [integerRow, subst_cell, RationalSupMetric.subst_denominatorOf, one]
+  exact integral_of_den_one p' _ hp denom
+
+/-- The actual scalar determinant of an integer matrix is integral.
+Any larger denominator would have a least prime factor, contradicting
+the existing prime-integrality result at that prime. -/
+theorem determinant_denominator_one (A m : PTm n) (h : Γ ⊢[PRAAx] integerMatrix A m) :
+    Γ ⊢[PRAAx] denominatorOf (determinant A m) ≐ one := by
+  let D := denominatorOf (determinant A m)
+  refine .orE (lt_or_le one D) ?_ ?_
+  · ipra_branch large with [h]
+    have prime := lpf_prime' large
+    have localIntegral := determinant_integral _ A m prime (integral_of_integer_matrix _ A m prime h)
+    exact .botE _ (.impE localIntegral (lpf_dvd' large))
+  · exact le_antisymm Prf.hyp0 (denominator_positive _)
 
 theorem denominator_valuation_zero (p x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] integral p x) : Γ ⊢[PRAAx] val p (denominatorOf x) ≐ zero :=
