@@ -1,3 +1,5 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
 import IPRADerivations.Analysis.RationalArithmetic.Grids.Minimization.RationalCubeCoherentMinimizer
 import IPRADerivations.Analysis.Optimization.CubeInfimum.RationalCubeInfimumComparison
 import IPRADerivations.Analysis.Optimization.Aggregates.AggregateApproximateLipschitz
@@ -112,21 +114,9 @@ theorem approximant_near (A : PR 3) (mu b : PR 2) (d x z e s : PTm n)
     (hc : Γ ⊢[PRAAx] coherence A d x) (ht : Γ ⊢[PRAAx] continuity A mu d x) (hN : Γ ⊢[PRAAx] pointName b d z)
     (hC : Γ ⊢[PRAAx] cubePoints b d z) (hV : Γ ⊢[PRAAx] sameValue A mu b d x z)
     (hs : Γ ⊢[PRAAx] le (succ (ap2 mu (succ e) x)) s) : Γ ⊢[PRAAx] near A mu d x (ap2 b s z) e := by
-  refine .allI (.allI ?_)
-  have c : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] coherence A (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift.shift
-  have t : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] continuity A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift.shift
-  have nn : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointName b (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift z)) := by
-    simpa only [Fm.shift,RationalCubeCoherentMinimizer.subst_pointName,Syn.shift] using hN.shift.shift
-  have cc : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] cubePoints b (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift z)) := by
-    simpa only [Fm.shift,RationalCubeInfimumComparison.subst_cubePoints,Syn.shift] using hC.shift.shift
-  have vv : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] sameValue A mu b (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift z)) := by
-    simpa only [Fm.shift,subst_sameValue,Syn.shift] using hV.shift.shift
-  have ss : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le (succ (ap2 mu (succ (Syn.shift (Syn.shift e))) (Syn.shift (Syn.shift x)))) (Syn.shift (Syn.shift s)) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,subst_ap2,Syn.shift] using hs.shift.shift
-  simpa only [Syn.shift,subst_ap2] using approximant_near_at A mu b (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x))
-    (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift e)) (Syn.shift (Syn.shift s)) (var 1) (var 0) c t nn cc vv ss
+  unfold near
+  ipra_enter [] with [hc, ht, hN, hC, hV, hs]
+  exact approximant_near_at A mu b _ _ _ _ _ (var 1) (var 0) hc ht hN hC hV hs
 
 def tailIndex (mu u : PR 2) (k x : PTm n) : PTm n := k+succ (ap2 mu (succ (ap2 u k x)) x)
 ipra_subst tailIndex
@@ -189,21 +179,10 @@ theorem unique_name (A : PR 3) (mu u b : PR 2) (d x z : PTm n)
     (hu : Γ ⊢[PRAAx] uniqueness A mu u d x) (hN : Γ ⊢[PRAAx] pointName b d z)
     (hC : Γ ⊢[PRAAx] cubePoints b d z) (hV : Γ ⊢[PRAAx] sameValue A mu b d x z) : Γ ⊢[PRAAx]
     equivalent (RationalCubeCoherentMinimizer.pointF A mu u) b d (data d x) z := by
-  refine .allI (.allI ?_)
-  have c : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] coherence A (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift.shift
-  have tt : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] continuity A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift.shift
-  have uu : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] uniqueness A mu u (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeCoherentMinimizer.subst_uniqueness,Syn.shift] using hu.shift.shift
-  have nn : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointName b (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift z)) := by
-    simpa only [Fm.shift,RationalCubeCoherentMinimizer.subst_pointName,Syn.shift] using hN.shift.shift
-  have cc : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] cubePoints b (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift z)) := by
-    simpa only [Fm.shift,RationalCubeInfimumComparison.subst_cubePoints,Syn.shift] using hC.shift.shift
-  have vv : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] sameValue A mu b (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift z)) := by
-    simpa only [Fm.shift,subst_sameValue,Syn.shift] using hV.shift.shift
-  simpa only [Syn.shift,RationalCubeInfimumName.subst_data] using unique_name_radius A mu u b
-    (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift z)) (var 1) (var 0) c tt uu nn cc vv
+  unfold equivalent
+  ipra_enter [hi] with [hc, ht, hu, hN, hC, hV]
+  exact RationalHausdorff.pointRadius_at _ _ _ _ _ (var 0)
+    (unique_name_radius A mu u b _ _ _ (var 2) (var 1) hc ht hu hN hC hV) hi
 
 theorem selected_evaluation_at (A : PR 3) (mu u : PR 2) (d p x : PTm n) : Γ ⊢[PRAAx]
     evaluation A mu (RationalCubeCoherentMinimizer.pointF A mu u) p x (data d x) ≐ RationalCubeCoherentMinimizer.evaluation A mu u d p x :=
@@ -222,23 +201,17 @@ theorem selected_same_value_at (A : PR 3) (mu u : PR 2) (d p x : PTm n) (hc : Γ
 theorem source_same_value (A : PR 3) (mu u : PR 2) (d x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) : Γ ⊢[PRAAx]
     sameValue A mu (RationalCubeCoherentMinimizer.pointF A mu u) d x (data d x) := by
-  refine .allI ?_
-  have c : Γ.map Fm.shift ⊢[PRAAx] coherence A (Syn.shift d) (Syn.shift x) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift
-  have t : Γ.map Fm.shift ⊢[PRAAx] continuity A mu (Syn.shift d) (Syn.shift x) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift
-  simpa only [Syn.shift,RationalCubeInfimumName.subst_data] using selected_same_value_at A mu u (Syn.shift d) (var 0) (Syn.shift x) c t
+  unfold sameValue
+  ipra_enter [] with [hc, ht]
+  exact selected_same_value_at A mu u _ (var 0) _ hc ht
 
 theorem source_cube_points (A : PR 3) (mu u : PR 2) (d x : PTm n) : Γ ⊢[PRAAx]
     cubePoints (RationalCubeCoherentMinimizer.pointF A mu u) d (data d x) := by
-  refine .allI ?_
-  have eq := RationalCubeCoherentMinimizer.point_at (Γ := Γ.map Fm.shift) A mu u (Syn.shift d) (var 0) (Syn.shift x)
-  have proof := Prf.eqSubst (Γ := Γ.map Fm.shift) (presentedCube (var 0) (var 1) : Fm PTm 2)
-    ![point A mu u (Syn.shift d) (var 0) (Syn.shift x),Syn.shift d]
-    ![ap2 (RationalCubeCoherentMinimizer.pointF A mu u) (var 0) (data (Syn.shift d) (Syn.shift x)),Syn.shift d]
-    (fun i => by fin_cases i; exact eq.eqSymm; exact .eqRefl _)
-    (by simpa using RationalCubeCoherentMinimizer.point_presented (Γ := Γ.map Fm.shift) A mu u (Syn.shift d) (var 0) (Syn.shift x))
-  simpa [Syn.shift,RationalCubeInfimumName.subst_data] using proof
+  unfold cubePoints
+  ipra_enter []
+  ipra_eqSubsts (presentedCube (var 0) (var 1)) with
+    [(RationalCubeCoherentMinimizer.point_at A mu u (Syn.shift d) (var 0) (Syn.shift x)).eqSymm, .eqRefl (Syn.shift d)] from
+    (RationalCubeCoherentMinimizer.point_presented A mu u (Syn.shift d) (var 0) (Syn.shift x)) using [Syn.shift]
 
 /-- The actual constructed program meets all point-name/domain/value
 properties; none of these generated laws is a premise. -/

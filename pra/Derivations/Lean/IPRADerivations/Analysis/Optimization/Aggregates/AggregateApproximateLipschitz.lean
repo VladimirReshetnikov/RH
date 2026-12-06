@@ -1,3 +1,5 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
 import IPRADerivations.Analysis.Optimization.Aggregates.AggregateApproximatePointMap
 
 /-!
@@ -51,14 +53,7 @@ ipra_subst diagonalBounded [Fm.subst_all, RationalHausdorff.subst_pointRadius, A
 theorem distance_at (U V : PR 2) (d C D x s t : PTm n)
     (h : Γ ⊢[PRAAx] distanceBounded U V d C D x) : Γ ⊢[PRAAx]
     pointRadius (sample U s x) (sample V t x) d (numerator C D s t) (denominator D s t) := by
-  have a : Γ ⊢[PRAAx] .all (pointRadius (sample U (Syn.shift s) (Syn.shift x))
-      (sample V (var 0) (Syn.shift x)) (Syn.shift d)
-      (numerator (Syn.shift C) (Syn.shift D) (Syn.shift s) (var 0))
-      (denominator (Syn.shift D) (Syn.shift s) (var 0))) := by
-    simpa only [distanceBounded,Fm.subst_all,RationalHausdorff.subst_pointRadius,AggregateEquality.subst_sample,
-      subst_numerator,subst_denominator,Syn.subst_var,Syn.up_zero,Syn.up_one,Syn.up_succ,
-      AnalyticNumberTheory.Fermat.subst_up_shift',Syn.inst_zero,Syn.inst_succ,Syn.subst_inst_shift,Syn.shift_var] using Prf.allE s h
-  simpa [Syn.inst_zero,Syn.inst_succ,Syn.subst_inst_shift] using Prf.allE t a
+  simpa [distanceBounded,Syn.subst_shift,Syn.shift_subst,Syn.shift,Syn.subst_subst,Function.comp_def] using (h.allE s).allE t
 
 theorem diagonal_at (U V : PR 2) (d C D x v : PTm n)
     (h : Γ ⊢[PRAAx] diagonalBounded U V d C D x) : Γ ⊢[PRAAx]
@@ -124,26 +119,18 @@ theorem distance_of_diagonal (U V : PR 2) (d C D x : PTm n)
     (hD : Γ ⊢[PRAAx] le one D)
     (hU : Γ ⊢[PRAAx] pointRegular U d x) (hV : Γ ⊢[PRAAx] pointRegular V d x)
     (h : Γ ⊢[PRAAx] diagonalBounded U V d C D x) : Γ ⊢[PRAAx] distanceBounded U V d C D x := by
-  refine .allI (.allI ?_)
-  have d' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift D)) := by
-    simpa [Fm.shift,Syn.shift,one] using hD.shift.shift
-  have u' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointRegular U (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using hU.shift.shift
-  have v' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointRegular V (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using hV.shift.shift
-  have a' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] diagonalBounded U V (Syn.shift (Syn.shift d))
-      (Syn.shift (Syn.shift C)) (Syn.shift (Syn.shift D)) (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
-  exact distance_of_diagonal_at U V _ _ _ _ (var 1) (var 0) d' u' v' a'
+  unfold distanceBounded
+  ipra_enter [hi] with [hD, hU, hV, h]
+  exact RationalHausdorff.pointRadius_at _ _ _ _ _ (var 0)
+    (distance_of_diagonal_at U V _ _ _ _ (var 2) (var 1) hD hU hV h) hi
 
 theorem diagonal_of_distance (U V : PR 2) (d C D x : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] distanceBounded U V d C D x) :
     Γ ⊢[PRAAx] diagonalBounded U V d C D x := by
-  refine .allI ?_
-  have d' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift D) := by simpa [Fm.shift,Syn.shift,one] using hD.shift
-  have a' : Γ.map Fm.shift ⊢[PRAAx] distanceBounded U V (Syn.shift d) (Syn.shift C) (Syn.shift D) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  exact diagonal_of_distance_at U V _ _ _ _ (var 0) d' a'
+  unfold diagonalBounded
+  ipra_enter [hi] with [hD, h]
+  exact RationalHausdorff.pointRadius_at _ _ _ _ _ (var 0)
+    (diagonal_of_distance_at U V _ _ _ _ (var 1) hD h) hi
 
 theorem diagonal_iff_distance (U V : PR 2) (d C D x : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hU : Γ ⊢[PRAAx] pointRegular U d x) (hV : Γ ⊢[PRAAx] pointRegular V d x) :
@@ -189,24 +176,12 @@ theorem mapped_distance (U V : PR 2) (f : PR 3) (d e A B C D c x : PTm n)
     (h : Γ ⊢[PRAAx] distanceBounded U V d C D x)
     (hmap : Γ ⊢[PRAAx] mapContract f d e A B x) : Γ ⊢[PRAAx]
     distanceBounded (pointF U f) (pointF V f) e (A*C) (B*D) (data c x) := by
-  refine .allI (.allI ?_)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
-  let d' := Syn.shift (Syn.shift d)
-  let e' := Syn.shift (Syn.shift e)
-  let a := Syn.shift (Syn.shift A)
-  let b := Syn.shift (Syn.shift B)
-  let C' := Syn.shift (Syn.shift C)
-  let D' := Syn.shift (Syn.shift D)
-  let c' := Syn.shift (Syn.shift c)
-  let y := Syn.shift (Syn.shift x)
-  have b' : Δ ⊢[PRAAx] le one b := by simpa [Δ,b,Fm.shift,Syn.shift,one] using hB.shift.shift
-  have Dp : Δ ⊢[PRAAx] le one D' := by simpa [Δ,D',Fm.shift,Syn.shift,one] using hD.shift.shift
-  have cp : Δ ⊢[PRAAx] le (a+b) (b*unit c') := by simpa [Δ,a,b,c',Fm.shift,Syn.shift] using hc.shift.shift
-  have hp : Δ ⊢[PRAAx] distanceBounded U V d' C' D' y := by simpa [Δ,d',C',D',y,Fm.shift,Syn.shift] using h.shift.shift
-  have lp : Δ ⊢[PRAAx] mapContract f d' e' a b y := by simpa [Δ,d',e',a,b,y,Fm.shift,Syn.shift] using hmap.shift.shift
-  simpa [Δ,d',e',a,b,C',D',c',y,Syn.shift] using AggregateChain.point_congr
-    (point_at U f (var 1) c' y).eqSymm (point_at V f (var 0) c' y).eqSymm
-    (.eqRefl _) (.eqRefl _) (.eqRefl _) (mapped_distance_at U V f d' e' a b C' D' c' y (var 1) (var 0) b' Dp cp hp lp)
+  unfold distanceBounded
+  ipra_enter [hi] with [hB, hD, hc, h, hmap]
+  exact RationalHausdorff.pointRadius_at _ _ _ _ _ (var 0)
+    (AggregateChain.point_congr (point_at U f (var 2) _ _).eqSymm (point_at V f (var 1) _ _).eqSymm
+      (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (mapped_distance_at U V f _ _ _ _ _ _ _ _ (var 2) (var 1) hB hD hc h hmap)) hi
 
 theorem computed_distance (U V : PR 2) (f : PR 3) (d e A B C D x : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
@@ -230,21 +205,21 @@ theorem represented_lipschitz (U V : PR 2) (f : PR 3) (d e A B C D x : PTm n)
 theorem zero_diagonal_equivalent (U V : PR 2) (d x : PTm n)
     (h : Γ ⊢[PRAAx] diagonalBounded U V d ConciseIPRA.PTm.zero one x) :
     Γ ⊢[PRAAx] AggregateDistanceName.pointEquivalent U V d x := by
-  refine .allI ?_
-  have a : Γ.map Fm.shift ⊢[PRAAx] diagonalBounded U V (Syn.shift d) ConciseIPRA.PTm.zero one (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift,one] using h.shift
-  exact AggregateChain.point_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (by ipra_ring) (one_mul _) (diagonal_at U V _ _ _ _ (var 0) a)
+  unfold AggregateDistanceName.pointEquivalent
+  ipra_enter [hi] with [h]
+  exact RationalHausdorff.pointRadius_at _ _ _ _ _ (var 0)
+    (AggregateChain.point_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (by ipra_ring) (one_mul _) (diagonal_at U V _ _ _ _ (var 1) h)) hi
 
 theorem zero_diagonal_of_equivalent (U V : PR 2) (d x : PTm n)
     (h : Γ ⊢[PRAAx] AggregateDistanceName.pointEquivalent U V d x) :
     Γ ⊢[PRAAx] diagonalBounded U V d ConciseIPRA.PTm.zero one x := by
-  refine .allI ?_
-  have a : Γ.map Fm.shift ⊢[PRAAx] AggregateDistanceName.pointEquivalent U V (Syn.shift d) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  simpa [Syn.shift,one] using AggregateChain.point_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (show Γ.map Fm.shift ⊢[PRAAx] two ≐ ConciseIPRA.PTm.zero*unit (var 0)+two*one by ipra_ring)
-    (one_mul _).eqSymm (AggregateDistanceName.point_equivalent_at U V (var 0) (Syn.shift d) (Syn.shift x) a)
+  unfold diagonalBounded
+  ipra_enter [hi] with [h]
+  exact RationalHausdorff.pointRadius_at _ _ _ _ _ (var 0)
+    (AggregateChain.point_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (show _ ⊢[PRAAx] two ≐ ConciseIPRA.PTm.zero*unit (var 1)+two*one by ipra_ring)
+      (one_mul _).eqSymm (AggregateDistanceName.point_equivalent_at U V (var 1) _ _ h)) hi
 
 theorem zero_distance_iff_equivalent (U V : PR 2) (d x : PTm n)
     (hU : Γ ⊢[PRAAx] pointRegular U d x) (hV : Γ ⊢[PRAAx] pointRegular V d x) : Γ ⊢[PRAAx]
@@ -295,17 +270,13 @@ theorem returned_distance (U V : PR 2) (f : PR 3) (d e A B C D x s t : PTm n)
       (denominator (sndT (sndT (sndT (run U V f s t A B C D x)))) s t) := by
   have actual := mapped_distance_at U V f d e A B C D (clock A B) x s t hB hD
     (AggregateApproximateImage.clock_budget A B hB) h hmap
-  have nc : Γ ⊢[PRAAx] numerator (A*C) (B*D) s t ≐
-      numerator (fstT (sndT (sndT (run U V f s t A B C D x))))
-        (sndT (sndT (sndT (run U V f s t A B C D x)))) s t := by
-    unfold numerator
-    exact congrAdd (congrMul (congrMul (returned_numerator U V f s t A B C D x).eqSymm (.eqRefl _)) (.eqRefl _))
-      (congrMul (returned_denominator U V f s t A B C D x).eqSymm (.eqRefl _))
-  have dc : Γ ⊢[PRAAx] denominator (B*D) s t ≐ denominator
-      (sndT (sndT (sndT (run U V f s t A B C D x)))) s t :=
-    congrMul (congrMul (returned_denominator U V f s t A B C D x).eqSymm (.eqRefl _)) (.eqRefl _)
   exact AggregateChain.point_congr (returned_left U V f s t A B C D x).eqSymm
-    (returned_right U V f s t A B C D x).eqSymm (.eqRefl _) nc dc actual
+    (returned_right U V f s t A B C D x).eqSymm (.eqRefl _)
+    (by ipra_congr (numerator (var 0) (var 1) (var 2) (var 3)) with
+      [(returned_numerator U V f s t A B C D x).eqSymm, (returned_denominator U V f s t A B C D x).eqSymm, .eqRefl s, .eqRefl t])
+    (by ipra_congr (denominator (var 0) (var 1) (var 2)) with
+      [(returned_denominator U V f s t A B C D x).eqSymm, .eqRefl s, .eqRefl t])
+    actual
 
 theorem diagonal_distance_closed (U V : PR 2) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (le one (var 2) ⟶ pointRegular U (var 0) (var 3) ⟶ pointRegular V (var 0) (var 3) ⟶

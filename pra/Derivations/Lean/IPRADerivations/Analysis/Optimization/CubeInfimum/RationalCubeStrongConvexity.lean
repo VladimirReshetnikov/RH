@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.RationalArithmetic.Grids.RationalCubeMidpoint
 import IPRADerivations.Analysis.RationalArithmetic.Grids.Minimization.RationalCubeCoherentMinimizer
 import IPRADerivations.Foundations.StrongConvexity
@@ -54,10 +55,8 @@ ipra_subst dropAt
 ipra_subst midpointDrop [Syn.subst_shift, Syn.shift_subst]
 
 theorem midpoint_drop_at (A : PR 3) (L M d x y z t : PTm n) (h : Γ ⊢[PRAAx] midpointDrop A L M d x)
-    (hy : Γ ⊢[PRAAx] presentedCube y d) (hz : Γ ⊢[PRAAx] presentedCube z d) : Γ ⊢[PRAAx] dropAt A L M d x y z t := by
-  have law : Γ ⊢[PRAAx] presentedCube y d ⟶ presentedCube z d ⟶ dropAt A L M d x y z t := by
-    simpa [midpointDrop,Syn.subst_shift,Syn.shift_subst,Syn.shift,Syn.subst_subst,Function.comp_def] using ((h.allE y).allE z).allE t
-  exact .impE (.impE law hy) hz
+    (hy : Γ ⊢[PRAAx] presentedCube y d) (hz : Γ ⊢[PRAAx] presentedCube z d) : Γ ⊢[PRAAx] dropAt A L M d x y z t :=
+  .impE (.impE (by simpa [midpointDrop,Syn.subst_shift,Syn.shift_subst,Syn.shift,Syn.subst_subst,Function.comp_def] using ((h.allE y).allE z).allE t) hy) hz
 
 /-- Genuine finite penalty extraction, retaining all four independent raw
 sample denominators and cancelling only their proved positive product. -/
@@ -215,26 +214,9 @@ theorem source_linear_uniqueness (A : PR 3) (mu : PR 2) (L M d x c : PTm n)
     (hc : Γ ⊢[PRAAx] coherence A d x) (ht : Γ ⊢[PRAAx] continuity A mu d x)
     (hd : Γ ⊢[PRAAx] midpointDrop A L M d x) (hM : Γ ⊢[PRAAx] le one M)
     (hBudget : Γ ⊢[PRAAx] le (num 8*M) (L*scale c)) : Γ ⊢[PRAAx] linearUniqueness A mu d x c := by
-  refine .allI (.allI (.allI (.impI (.impI (.impI (.impI ?_))))))
-  let D := Syn.shift (Syn.shift (Syn.shift d))
-  let X := Syn.shift (Syn.shift (Syn.shift x))
-  let C := Syn.shift (Syn.shift (Syn.shift c))
-  let LL := Syn.shift (Syn.shift (Syn.shift L))
-  let MM := Syn.shift (Syn.shift (Syn.shift M))
-  let Δ := near A mu D X (var 0) (linearIndex (var 2) C) :: near A mu D X (var 1) (linearIndex (var 2) C) ::
-    presentedCube (var 0) D :: presentedCube (var 1) D :: ((Γ.map Fm.shift).map Fm.shift).map Fm.shift
-  have co : Δ ⊢[PRAAx] coherence A D X := by
-    simpa only [Δ,D,X,Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift.shift.shift.wk.wk.wk.wk
-  have ct : Δ ⊢[PRAAx] continuity A mu D X := by
-    simpa only [Δ,D,X,Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift.shift.shift.wk.wk.wk.wk
-  have md : Δ ⊢[PRAAx] midpointDrop A LL MM D X := by
-    simpa only [Δ,D,X,LL,MM,Fm.shift,subst_midpointDrop,Syn.shift] using hd.shift.shift.shift.wk.wk.wk.wk
-  have mp : Δ ⊢[PRAAx] le one MM := by
-    simpa only [Δ,MM,Fm.shift,subst_le,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hM.shift.shift.shift.wk.wk.wk.wk
-  have bd : Δ ⊢[PRAAx] le (num 8*MM) (LL*scale C) := by
-    simpa [Δ,MM,LL,C,Fm.shift,Syn.shift] using hBudget.shift.shift.shift.wk.wk.wk.wk
-  simpa only [Δ,D,X,C,LL,MM] using linear_radius A mu LL MM D X C (var 2) (var 1) (var 0) co ct md mp bd
-    (.hyp (by simp [Δ])) (.hyp (by simp [Δ])) (.hyp (by simp [Δ])) (.hyp (by simp [Δ]))
+  unfold linearUniqueness
+  ipra_enter [hy, hz, hn, hm] with [hc, ht, hd, hM, hBudget]
+  exact linear_radius A mu _ _ _ _ _ (var 2) (var 1) (var 0) hc ht hd hM hBudget hy hz hn hm
 
 def cutoff (M : PTm n) : PTm n := num 8*M
 ipra_subst cutoff

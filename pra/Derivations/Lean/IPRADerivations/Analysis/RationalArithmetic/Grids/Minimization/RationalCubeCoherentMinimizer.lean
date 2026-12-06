@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Optimization.CubeInfimum.RationalCubeInfimumName
 import IPRADerivations.Foundations.CoherentMinimizer
 import IPRADerivations.Analysis.Names.Aggregation.AggregateChain
@@ -72,15 +73,9 @@ theorem selected_near_at (A : PR 3) (mu : PR 2) (d j e x p q : PTm n) (hc : Γ �
 theorem selected_near (A : PR 3) (mu : PR 2) (d j e x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) (he : Γ ⊢[PRAAx] le e j) : Γ ⊢[PRAAx]
     near A mu d x (minimizer A mu d j x) e := by
-  refine .allI (.allI ?_)
-  have c : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] coherence A (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift.shift
-  have t : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] continuity A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift.shift
-  have eb : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le (Syn.shift (Syn.shift e)) (Syn.shift (Syn.shift j)) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using he.shift.shift
-  simpa only [Syn.shift,RationalCubeMinimum.subst_minimizer] using selected_near_at A mu
-    (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift j)) (Syn.shift (Syn.shift e)) (Syn.shift (Syn.shift x)) (var 1) (var 0) c t eb
+  unfold near
+  ipra_enter [] with [hc, ht, he]
+  exact selected_near_at A mu _ _ _ _ (var 1) (var 0) hc ht he
 
 theorem near_at (A : PR 3) (mu : PR 2) (d x y e p q : PTm n) (h : Γ ⊢[PRAAx] near A mu d x y e) : Γ ⊢[PRAAx]
     nearAt A mu d x y e p q := by
@@ -89,11 +84,8 @@ theorem near_at (A : PR 3) (mu : PR 2) (d x y e p q : PTm n) (h : Γ ⊢[PRAAx] 
 theorem uniqueness_at (A : PR 3) (mu u : PR 2) (d x k y z : PTm n) (h : Γ ⊢[PRAAx] uniqueness A mu u d x)
     (hy : Γ ⊢[PRAAx] presentedCube y d) (hz : Γ ⊢[PRAAx] presentedCube z d)
     (hn : Γ ⊢[PRAAx] near A mu d x y (ap2 u k x)) (hm : Γ ⊢[PRAAx] near A mu d x z (ap2 u k x)) :
-    Γ ⊢[PRAAx] pointRadius y z d one (scale k) := by
-  have law : Γ ⊢[PRAAx] presentedCube y d ⟶ presentedCube z d ⟶ near A mu d x y (ap2 u k x) ⟶
-      near A mu d x z (ap2 u k x) ⟶ pointRadius y z d one (scale k) := by
-    simpa [uniqueness,Syn.subst_shift,Syn.shift_subst,Syn.shift,Syn.subst_subst,Function.comp_def] using ((h.allE k).allE y).allE z
-  exact .impE (.impE (.impE (.impE law hy) hz) hn) hm
+    Γ ⊢[PRAAx] pointRadius y z d one (scale k) :=
+  .impE (.impE (.impE (.impE (by simpa [uniqueness,Syn.subst_shift,Syn.shift_subst,Syn.shift,Syn.subst_subst,Function.comp_def] using ((h.allE k).allE y).allE z) hy) hz) hn) hm
 
 theorem point_presented (A : PR 3) (mu u : PR 2) (d k x : PTm n) : Γ ⊢[PRAAx] presentedCube (point A mu u d k x) d := RationalCubeMinimum.minimizer_presented _ _ _ _ _
 
@@ -175,13 +167,8 @@ theorem evaluation_value (A : PR 3) (mu u : PR 2) (d p q x : PTm n) (hc : Γ ⊢
     apply RationalValueBounds.upper_cancel _ _ _ _ c
       (RationalAlgebra.positive_product (le_of_eq_add (d := one) (by ipra_ring)) (RationalCubeGrid.scale_positive _))
     apply RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) _ _ h
-    · apply deriveNat
-      dsimp [c]
-      ipra_simps
-      rw [natEq (scale_precision_exact (Γ := Γ) p)]
-      ipra_simps
-      ring
-    · apply deriveNat
+    all_goals
+      apply deriveNat
       dsimp [c]
       ipra_simps
       rw [natEq (scale_precision_exact (Γ := Γ) p)]
@@ -228,15 +215,10 @@ theorem point_name_radius (A : PR 3) (mu u : PR 2) (d k l x : PTm n) (hc : Γ �
 theorem point_fast (A : PR 3) (mu u : PR 2) (d x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) (hu : Γ ⊢[PRAAx] uniqueness A mu u d x) : Γ ⊢[PRAAx]
     pointName (pointF A mu u) d (data d x) := by
-  refine .allI (.allI ?_)
-  have c : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] coherence A (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift.shift
-  have t : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] continuity A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift.shift
-  have u' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] uniqueness A mu u (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_uniqueness,Syn.shift] using hu.shift.shift
-  simpa only [Syn.shift,RationalCubeInfimumName.subst_data] using point_name_radius A mu u
-    (Syn.shift (Syn.shift d)) (var 1) (var 0) (Syn.shift (Syn.shift x)) c t u'
+  unfold pointName
+  ipra_enter [hi] with [hc, ht, hu]
+  exact RationalHausdorff.pointRadius_at _ _ _ _ _ (var 0)
+    (point_name_radius A mu u _ (var 2) (var 1) _ hc ht hu) hi
 
 theorem evaluation_name_radius (A : PR 3) (mu u : PR 2) (d p q x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) (hu : Γ ⊢[PRAAx] uniqueness A mu u d x) : Γ ⊢[PRAAx]
@@ -246,15 +228,9 @@ theorem evaluation_name_radius (A : PR 3) (mu u : PR 2) (d p q x : PTm n) (hc : 
 theorem evaluation_fast (A : PR 3) (mu u : PR 2) (d x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) (hu : Γ ⊢[PRAAx] uniqueness A mu u d x) : Γ ⊢[PRAAx]
     RationalCubeInfimumName.regular (evaluationF A mu u) (data d x) := by
-  refine .allI (.allI ?_)
-  have c : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] coherence A (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift.shift
-  have t : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] continuity A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift.shift
-  have u' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] uniqueness A mu u (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_uniqueness,Syn.shift] using hu.shift.shift
-  simpa only [Syn.shift,RationalCubeInfimumName.subst_data] using evaluation_name_radius A mu u
-    (Syn.shift (Syn.shift d)) (var 1) (var 0) (Syn.shift (Syn.shift x)) c t u'
+  unfold RationalCubeInfimumName.regular
+  ipra_enter [] with [hc, ht, hu]
+  exact evaluation_name_radius A mu u _ (var 1) (var 0) _ hc ht hu
 
 theorem evaluation_name_value (A : PR 3) (mu u : PR 2) (d p q x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) : Γ ⊢[PRAAx]

@@ -1,3 +1,5 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
 import IPRADerivations.Analysis.Optimization.CubeInfimum.RationalCubeStrongConvexity
 import IPRADerivations.Analysis.RationalArithmetic.Grids.Minimization.RationalCubeMinimizerUniqueness
 
@@ -41,11 +43,8 @@ theorem linear_index_mono (k l c : PTm n) (h : Γ ⊢[PRAAx] le k l) : Γ ⊢[PR
 theorem linear_unique_at (A : PR 3) (mu : PR 2) (d x c k y z : PTm n) (h : Γ ⊢[PRAAx] linearUniqueness A mu d x c)
     (hy : Γ ⊢[PRAAx] presentedCube y d) (hz : Γ ⊢[PRAAx] presentedCube z d)
     (hn : Γ ⊢[PRAAx] near A mu d x y (linearIndex k c)) (hm : Γ ⊢[PRAAx] near A mu d x z (linearIndex k c)) : Γ ⊢[PRAAx]
-    pointRadius y z d one (scale k) := by
-  have law : Γ ⊢[PRAAx] presentedCube y d ⟶ presentedCube z d ⟶ near A mu d x y (linearIndex k c) ⟶
-      near A mu d x z (linearIndex k c) ⟶ pointRadius y z d one (scale k) := by
-    simpa [linearUniqueness,Syn.subst_shift,Syn.shift_subst,Syn.shift,Syn.subst_subst,Function.comp_def] using ((h.allE k).allE y).allE z
-  exact .impE (.impE (.impE (.impE law hy) hz) hn) hm
+    pointRadius y z d one (scale k) :=
+  .impE (.impE (.impE (.impE (by simpa [linearUniqueness,Syn.subst_shift,Syn.shift_subst,Syn.shift,Syn.subst_subst,Function.comp_def] using ((h.allE k).allE y).allE z) hy) hz) hn) hm
 
 theorem point_presented (A : PR 3) (mu : PR 2) (d c k x : PTm n) : Γ ⊢[PRAAx] presentedCube (point A mu d c k x) d := RationalCubeMinimum.minimizer_presented _ _ _ _ _
 
@@ -109,13 +108,8 @@ theorem evaluation_value (A : PR 3) (mu : PR 2) (d c p q x : PTm n) (hc : Γ ⊢
     apply RationalValueBounds.upper_cancel _ _ _ _ f
       (RationalAlgebra.positive_product (le_of_eq_add (d := one) (by ipra_ring)) (RationalCubeGrid.scale_positive _))
     apply RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) _ _ h
-    · apply deriveNat
-      dsimp [f]
-      ipra_simps
-      rw [natEq (RationalCubeCoherentMinimizer.scale_precision_exact (Γ := Γ) p)]
-      ipra_simps
-      ring
-    · apply deriveNat
+    all_goals
+      apply deriveNat
       dsimp [f]
       ipra_simps
       rw [natEq (RationalCubeCoherentMinimizer.scale_precision_exact (Γ := Γ) p)]
@@ -143,19 +137,15 @@ theorem data_fields (d c x : PTm n) : Γ ⊢[PRAAx] fstT (data d c x) ≐ d ⋏
     fstT (sndT (data d c x)) ≐ c ⋏ sndT (sndT (data d c x)) ≐ x :=
   .andI (fst_pair _ _) (.andI (snd_pair _ _).fstE (snd_pair _ _).sndE)
 theorem point_at (A : PR 3) (mu : PR 2) (d c k x : PTm n) : Γ ⊢[PRAAx] ap2 (pointF A mu) k (data d c x) ≐ point A mu d c k x := by
-  have e := toPR_eq (Γ := Γ) (pointBody A mu) ![k,data d c x]
   have f := data_fields (Γ := Γ) d c x
-  have q := Prf.eqCongr (Γ := Γ) (point A mu (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    (σ := ![fstT (data d c x),fstT (sndT (data d c x)),k,sndT (sndT (data d c x))]) (σ' := ![d,c,k,x])
-    (fun i => by fin_cases i; exact .andE₁ f; exact .andE₁ (.andE₂ f); exact .eqRefl _; exact .andE₂ (.andE₂ f))
-  exact e.eqTrans (by simpa [pointBody,Matrix.cons_val_succ',Matrix.cons_val_zero'] using q)
+  refine (toPR_eq (Γ := Γ) (pointBody A mu) ![k,data d c x]).eqTrans ?_
+  simp only [pointBody,subst_point,subst_fstT,subst_sndT,Syn.subst_var]
+  ipra_congr (point A mu (var 0) (var 1) (var 2) (var 3)) with [f.andE₁, f.andE₂.andE₁, .eqRefl k, f.andE₂.andE₂]
 theorem evaluation_at (A : PR 3) (mu : PR 2) (d c p x : PTm n) : Γ ⊢[PRAAx] ap2 (evaluationF A mu) p (data d c x) ≐ evaluation A mu d c p x := by
-  have e := toPR_eq (Γ := Γ) (evaluationBody A mu) ![p,data d c x]
   have f := data_fields (Γ := Γ) d c x
-  have q := Prf.eqCongr (Γ := Γ) (evaluation A mu (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    (σ := ![fstT (data d c x),fstT (sndT (data d c x)),p,sndT (sndT (data d c x))]) (σ' := ![d,c,p,x])
-    (fun i => by fin_cases i; exact .andE₁ f; exact .andE₁ (.andE₂ f); exact .eqRefl _; exact .andE₂ (.andE₂ f))
-  exact e.eqTrans (by simpa [evaluationBody,Matrix.cons_val_succ',Matrix.cons_val_zero'] using q)
+  refine (toPR_eq (Γ := Γ) (evaluationBody A mu) ![p,data d c x]).eqTrans ?_
+  simp only [evaluationBody,subst_evaluation,subst_fstT,subst_sndT,Syn.subst_var]
+  ipra_congr (evaluation A mu (var 0) (var 1) (var 2) (var 3)) with [f.andE₁, f.andE₂.andE₁, .eqRefl p, f.andE₂.andE₂]
 
 theorem point_name_radius (A : PR 3) (mu : PR 2) (d c k l x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) (hu : Γ ⊢[PRAAx] linearUniqueness A mu d x c) : Γ ⊢[PRAAx]
@@ -164,39 +154,27 @@ theorem point_name_radius (A : PR 3) (mu : PR 2) (d c k l x : PTm n) (hc : Γ �
 
 theorem point_fast (A : PR 3) (mu : PR 2) (d c x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) (hu : Γ ⊢[PRAAx] linearUniqueness A mu d x c) : Γ ⊢[PRAAx] pointName (pointF A mu) d (data d c x) := by
-  refine .allI (.allI ?_)
-  have co : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] coherence A (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift.shift
-  have ct : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] continuity A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift.shift
-  have uu : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] linearUniqueness A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift c)) := by
-    simpa only [Fm.shift,RationalCubeStrongConvexity.subst_linearUniqueness,Syn.shift] using hu.shift.shift
-  simpa only [Syn.shift,subst_data] using point_name_radius A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift c)) (var 1) (var 0) (Syn.shift (Syn.shift x)) co ct uu
+  unfold pointName
+  ipra_enter [hi] with [hc, ht, hu]
+  exact RationalHausdorff.pointRadius_at _ _ _ _ _ (var 0)
+    (point_name_radius A mu _ _ (var 2) (var 1) _ hc ht hu) hi
 
 theorem evaluation_fast (A : PR 3) (mu : PR 2) (d c x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) (hu : Γ ⊢[PRAAx] linearUniqueness A mu d x c) : Γ ⊢[PRAAx]
     RationalCubeInfimumName.regular (evaluationF A mu) (data d c x) := by
-  refine .allI (.allI ?_)
-  have co : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] coherence A (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift.shift
-  have ct : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] continuity A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift.shift
-  have uu : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] linearUniqueness A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift c)) := by
-    simpa only [Fm.shift,RationalCubeStrongConvexity.subst_linearUniqueness,Syn.shift] using hu.shift.shift
-  simpa only [Syn.shift,subst_data] using RationalValueBounds.radius_congr
-    (evaluation_at A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift c)) (var 1) (Syn.shift (Syn.shift x))).eqSymm
-    (evaluation_at A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift c)) (var 0) (Syn.shift (Syn.shift x))).eqSymm (.eqRefl _) (.eqRefl _)
-    (evaluation_regular A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift c)) (var 1) (var 0) (Syn.shift (Syn.shift x)) co ct uu)
+  unfold RationalCubeInfimumName.regular
+  ipra_enter [] with [hc, ht, hu]
+  exact RationalValueBounds.radius_congr
+    (evaluation_at A mu _ _ (var 1) _).eqSymm
+    (evaluation_at A mu _ _ (var 0) _).eqSymm (.eqRefl _) (.eqRefl _)
+    (evaluation_regular A mu _ _ (var 1) (var 0) _ hc ht hu)
 
 theorem source_cube_points (A : PR 3) (mu : PR 2) (d c x : PTm n) : Γ ⊢[PRAAx] cubePoints (pointF A mu) d (data d c x) := by
-  refine .allI ?_
-  have eq := point_at (Γ := Γ.map Fm.shift) A mu (Syn.shift d) (Syn.shift c) (var 0) (Syn.shift x)
-  have proof := Prf.eqSubst (Γ := Γ.map Fm.shift) (presentedCube (var 0) (var 1) : Fm PTm 2)
-    ![point A mu (Syn.shift d) (Syn.shift c) (var 0) (Syn.shift x),Syn.shift d]
-    ![ap2 (pointF A mu) (var 0) (data (Syn.shift d) (Syn.shift c) (Syn.shift x)),Syn.shift d]
-    (fun i => by fin_cases i; exact eq.eqSymm; exact .eqRefl _)
-    (by simpa using point_presented (Γ := Γ.map Fm.shift) A mu (Syn.shift d) (Syn.shift c) (var 0) (Syn.shift x))
-  simpa [Syn.shift,subst_data] using proof
+  unfold cubePoints
+  ipra_enter []
+  ipra_eqSubsts (presentedCube (var 0) (var 1)) with
+    [(point_at A mu (Syn.shift d) (Syn.shift c) (var 0) (Syn.shift x)).eqSymm, .eqRefl (Syn.shift d)] from
+    (point_presented A mu (Syn.shift d) (Syn.shift c) (var 0) (Syn.shift x)) using [Syn.shift]
 
 theorem selected_evaluation_at (A : PR 3) (mu : PR 2) (d c p x : PTm n) : Γ ⊢[PRAAx]
     RationalCubeMinimizerUniqueness.evaluation A mu (pointF A mu) p x (data d c x) ≐ evaluation A mu d c p x :=
@@ -204,23 +182,14 @@ theorem selected_evaluation_at (A : PR 3) (mu : PR 2) (d c p x : PTm n) : Γ ⊢
 
 theorem source_same_value (A : PR 3) (mu : PR 2) (d c x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) : Γ ⊢[PRAAx] sameValue A mu (pointF A mu) d x (data d c x) := by
-  refine .allI ?_
-  have co : Γ.map Fm.shift ⊢[PRAAx] coherence A (Syn.shift d) (Syn.shift x) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift
-  have ct : Γ.map Fm.shift ⊢[PRAAx] continuity A mu (Syn.shift d) (Syn.shift x) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift
-  let D := Syn.shift d
-  let C := Syn.shift c
-  let X := Syn.shift x
-  have h := RationalValueBounds.radius_congr (selected_evaluation_at A mu D C (var 0) X).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (evaluation_value A mu D C (var 0) (var 0) X co ct)
-  have result : Γ.map Fm.shift ⊢[PRAAx] RationalValueBounds.radius
-      (RationalCubeMinimizerUniqueness.evaluation A mu (pointF A mu) (var 0) X (data D C X)) (value A mu D (var 0) X) two (scale (var 0)) := by
-    apply RationalValueBounds.radius_mono _ _ _ _ _ _
-      (RationalAlgebra.positive_product (RationalAlgebra.positive_product
-        (le_of_eq_add (d := one) (by ipra_ring)) (RationalCubeGrid.scale_positive _)) (RationalCubeGrid.scale_positive _)) h
-    exact le_of_eq_add (d := scale (var 0)*scale (var 0)) (by ipra_ring)
-  simpa only [D,C,X,Syn.shift,subst_data] using result
+  unfold sameValue
+  ipra_enter [] with [hc, ht]
+  have h := RationalValueBounds.radius_congr (selected_evaluation_at A mu (Syn.shift d) (Syn.shift c) (var 0) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (evaluation_value A mu (Syn.shift d) (Syn.shift c) (var 0) (var 0) (Syn.shift x) hc ht)
+  apply RationalValueBounds.radius_mono _ _ _ _ _ _
+    (RationalAlgebra.positive_product (RationalAlgebra.positive_product
+      (le_of_eq_add (d := one) (by ipra_ring)) (RationalCubeGrid.scale_positive _)) (RationalCubeGrid.scale_positive _)) h
+  exact le_of_eq_add (d := scale (var 0)*scale (var 0)) (by ipra_ring)
 
 /-- Only actual finite tails are compared before removing their explicit slack. -/
 theorem approximate_cross_radius (A : PR 3) (mu b : PR 2) (d c x z q t k : PTm n)
