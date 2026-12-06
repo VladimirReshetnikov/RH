@@ -52,7 +52,7 @@ theorem cauchy_term_cap (B p j : PTm n) (hp : Γ ⊢[PRAAx] le (num 4*j) p) :
   have r := (congrFst (radius_add_same B one D hD)).eqSymm.eqTrans (real_add _ _)
   exact rationalLE_congr (real_add _ _).eqSymm r.eqSymm (add_monotone _ _ _ _ first second)
 
-private def cauchyAt (weight argument : PTm 2) (j N x B p : PTm n) : Fm PTm n :=
+def cauchyAt (weight argument : PTm 2) (j N x B p : PTm n) : Fm PTm n :=
   rationalLE (fstT (column (matrix weight argument) j N x))
     (fstT (qadd (radiusPoint B (unit (two*j))) (radiusPoint (unit (num 3*j)) (unit p))))
 ipra_subst cauchyAt [subst_column,subst_qadd,subst_radiusPoint,subst_unit]
@@ -63,7 +63,7 @@ def cauchyCaps (weight argument : PTm 2) (N J x B p : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift J) ⟶ cauchyAt weight argument (var 0) (Syn.shift N) (Syn.shift x) (Syn.shift B) (Syn.shift p))
 ipra_subst cauchyCaps [Syn.subst_shift,Syn.shift_subst]
 
-private theorem cauchy_at (weight argument : PTm 2) (N J x B p j : PTm n)
+theorem cauchy_at (weight argument : PTm 2) (N J x B p j : PTm n)
     (h : Γ ⊢[PRAAx] cauchyCaps weight argument N J x B p) (hj : Γ ⊢[PRAAx] lt j J) :
     Γ ⊢[PRAAx] cauchyAt weight argument j N x B p := by
   apply Prf.impE _ hj
