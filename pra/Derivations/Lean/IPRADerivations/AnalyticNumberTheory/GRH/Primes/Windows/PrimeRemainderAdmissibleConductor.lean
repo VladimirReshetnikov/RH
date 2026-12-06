@@ -102,8 +102,9 @@ theorem selected_conductor (s : Inputs) (n t u c a₀ : PTm 1)
   have QPower := conductor_power s.leftModulus n srcF.andE₁ (le_trans modAt power) nLarge
   have place := place_ratio_payment a a₀ u c s.leftModulus smallScale smallPlaces modAt
   have w := paired_integer_window config u c srcF srcG guards.andE₂.andE₁ hu place
-  have budget : Γ ⊢[PRAAx] le (succ k*num 46) a :=
-    le_congr (mul_comm (num 46) (succ k)) (.eqRefl _) scaleRoom.andE₂
+  have smaller : Γ ⊢[PRAAx] le (num 46) (num 1000000) := le_of_eq_add (d := num 999954) (by ipra_ring)
+  have budget : Γ ⊢[PRAAx] le (succ k*num 46) a := le_trans
+    (le_congr (mul_comm (num 46) (succ k)) (.eqRefl _) (mul_le_mul_right (succ k) smaller)) scaleRoom.andE₂
   exact .andI QPower.andE₁ (le_trans QPower.andE₂
     (near_power_le_far a n N (succ k) (num 46) (le_of_lt guards.andE₁.andE₂) budget w.andE₁.andE₁))
 
