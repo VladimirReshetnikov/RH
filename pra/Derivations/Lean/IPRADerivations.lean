@@ -3005,6 +3005,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarti
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticNameMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGramLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedComparison
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalNamedCovolumeComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalHeightMean
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticExponent
