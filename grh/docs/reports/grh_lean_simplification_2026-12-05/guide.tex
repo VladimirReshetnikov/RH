@@ -1,0 +1,1547 @@
+% Guide to simplifying grh/Lean/grh.
+% Build: latexmk -xelatex guide.tex   (XeLaTeX with the DejaVu fonts)
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.88in,headheight=16pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage{xcolor,fancyhdr,enumitem,titlesec,etoolbox}
+\usepackage{fvextra}
+\usepackage{newunicodechar}
+\usepackage[colorlinks=true,linkcolor=teal!55!black,urlcolor=teal!55!black]{hyperref}
+
+\definecolor{ink}{HTML}{172E46}
+\definecolor{accent}{HTML}{007C83}
+\definecolor{muted}{HTML}{536471}
+
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{ink}}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\bfseries\color{ink}}{\thesubsubsection}{0.65em}{}
+\titlespacing*{\subsubsection}{0pt}{1.4em}{0.2em}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{3}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small GRH Lean development: simplification guide}
+\fancyhead[R]{\sffamily\small 5 December 2026}
+\fancyfoot[L]{\sffamily\scriptsize Line numbers refer to the tree at a97af6a45}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{3em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\setlist{nosep,leftmargin=1.4em,topsep=0.35em}
+
+% Tables: left-aligned, small type, ragged paragraph columns.
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{\fill}
+\setlength{\LTpre}{0.6em}
+\setlength{\LTpost}{0.6em}
+\AtBeginEnvironment{longtable}{\small}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newlength{\tblw} % width shared by the paragraph columns of the next table
+
+% Symbols absent from DejaVu Serif / DejaVu Sans Mono, taken from DejaVu Sans.
+\newfontfamily\symtext{DejaVu Sans}
+\newfontfamily\symmono{DejaVu Sans}[Scale=0.82]
+\newcommand{\monosym}[1]{\makebox[\fontcharwd\font`0][c]{\symmono\char#1\relax}}
+\newunicodechar{✔}{{\symtext\char"2714\relax}}
+\newunicodechar{✘}{{\symtext\char"2718\relax}}
+\newunicodechar{∣}{\monosym{"2223}}
+\newunicodechar{⧸}{\char"2215\relax} % quotient slash, drawn as the division slash
+
+% Inline code. \code{...} typesets its argument in the mono font and allows a
+% line break after / . , : _ and at camel-case boundaries, so long Lean
+% names and paths wrap inside paragraphs and table cells.
+\DeclareRobustCommand{\brk}{\penalty0\relax}
+\ExplSyntaxOn
+\tl_new:N \l__guide_code_tl
+\NewDocumentCommand{\code}{m}
+  {
+    \tl_set:Nn \l__guide_code_tl {#1}
+    \regex_replace_all:nnN { ([/\.,:]) } { \1 \c{brk} } \l__guide_code_tl
+    \regex_replace_all:nnN { \c{_} } { \c{_} \c{brk} } \l__guide_code_tl
+    \regex_replace_all:nnN { ([a-z0-9])([A-Z]) } { \1 \c{brk} \2 } \l__guide_code_tl
+    \texttt { \tl_use:N \l__guide_code_tl }
+  }
+\ExplSyntaxOff
+\pdfstringdefDisableCommands{\def\brk{}\def\code#1{#1}}
+
+% Display code.
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,
+  frame=leftline,rulecolor=\color{accent},framesep=8pt}
+
+% Work-package heading: unnumbered, listed in the contents, with a status line.
+\newcommand{\wpheading}[3]{%
+  \subsubsection{#2}\label{#1}%
+  \ifstrempty{#3}{}{{\small\sffamily\color{muted}#3\par}\nopagebreak}}
+
+\renewenvironment{quote}
+  {\list{}{\leftmargin=1.2em\rightmargin=1.2em}\item\relax\color{ink}}
+  {\endlist}
+
+\hypersetup{pdftitle={Shortening and Simplifying the GRH Lean Development: A Work Guide},
+  pdfsubject={Work packages for simplifying grh/Lean/grh}}
+
+\begin{document}
+
+{\sffamily\color{accent}\large SIMPLIFICATION GUIDE\par}
+\vspace{0.12in}
+{\sffamily\bfseries\color{ink}\huge Shortening and Simplifying the GRH Lean Development\par}
+\vspace{0.08in}
+{\sffamily\Large A work guide for \code{grh/Lean/grh}\par}
+\vspace{0.12in}
+{\large 5 December 2026\par}
+\vspace{0.12in}
+\hrule
+\vspace{0.14in}
+
+This guide lists, in the order they should be done, the changes that make the Lean sources under
+\code{grh/Lean/grh/src} shorter or easier to maintain without changing any statement. Each work
+package names the files and lines, gives the replacement text where one exists, states what the
+change costs to rebuild, and says how far it has been checked.
+
+\begin{longtable}{@{}lL{0.76\linewidth}@{}}
+\toprule
+Scope & \code{grh/Lean/grh}: a standalone Lake project (\code{src/Lib}, \code{src/New},
+\code{src/Main.lean}, \code{src/Statements.lean}) \\
+Toolchain & Lean 4.35.0; Mathlib \code{56a005855ea1} (both pinned in the project) \\
+Tree & 953 modules, 481,501 physical lines (30.0 MB) at commit \code{a97af6a45} \\
+Line numbers & Refer to that tree; the sources have not changed since \code{b40c6a2bb} \\
+Compilation & \textbf{No full project build stands behind this guide.} Two Mathlib-only modules
+have been compiled whole with their edits (\hyperref[wp-01]{WP‑01}) and several helper lemmas
+in isolation. Everything else is checked statically. See the status tags below and
+\hyperref[app-a]{Appendix A} \\
+\bottomrule
+\end{longtable}
+
+\subsection*{Status tags}\label{status-tags}
+
+\begin{longtable}{@{}lL{0.86\linewidth}@{}}
+\toprule
+\textbf{Tag} & \textbf{Meaning} \\
+\midrule
+\textbf{{[}M{]}} & The whole edited module has been compiled, before and after the edit, with
+Lean 4.35.0 and the pinned Mathlib. The elaborated types of the changed declarations, universe
+parameters included, and their axiom lists are identical on both sides. Modules that import it
+have not been rebuilt, except where stated. \\
+\textbf{{[}T{]}} & Exact replacement text is known and its anchor lines are present in the tree,
+checked mechanically. Not compiled. \\
+\textbf{{[}I{]}} & The helper lemma has been compiled \emph{in isolation} --- against the pinned
+Lean and Mathlib, without the project --- and uses only \code{propext}, \code{Classical.choice},
+\code{Quot.sound}. Its use at the project call sites is not compiled. \\
+\textbf{{[}P{]}} & Prototype text is given here. Not compiled anywhere. \\
+\textbf{{[}D{]}} & Design only: a statement of what to build, with no replacement text. \\
+\bottomrule
+\end{longtable}
+
+``Measured'' line figures were counted from the exact edit, net of every helper, import and
+wrapper it adds. ``Est.'' figures were not.
+
+\newpage
+\tableofcontents
+
+\section{Summary}\label{sec-1}
+
+Three facts about this tree decide what kind of simplification is available. All three were
+measured for this guide.
+
+\begin{enumerate}
+\item
+  \textbf{There is almost no verbatim duplication to delete.} Across 953 modules no two
+  declarations have the same text. One pair is identical up to its name
+  (\hyperref[wp-11]{WP‑11}), and only two five-line windows recur in three or more files, both
+  of them theorem binders. Shortening therefore comes from \emph{semantic} reuse --- calling a
+  theorem that already exists, or stating once a fact that several proofs re-derive --- and each
+  such step saves a handful of lines.
+\item
+  \textbf{The concrete opportunities sit in the newest 3\% of the code.} \code{Main} reaches 807
+  modules (467,269 lines) through imports. The other 146 modules (14,232 lines) are the finite
+  certificate, residue-word and marked-coefficient extensions, 80 of them under
+  \code{New/UpperBound}. Eight of the twelve ready edits below touch only those modules. Two
+  consequences: \code{lake build Main} does not compile them, so the gate is the default
+  \code{lake build}; and their rebuild cost is small, because little depends on them.
+\item
+  \textbf{Rebuild cost varies by three orders of magnitude.} A two-line edit in
+  \code{Lib/General/LinearAlgebra/MatrixPolynomials.lean} recompiles 717 downstream modules; a
+  34-line saving in the marked-coefficient files recompiles two. The queue is ordered by lines
+  saved per module rebuilt, not by lines saved.
+\end{enumerate}
+
+The honest size of the result follows. \textbf{The twelve ready edits remove about 165 lines, of
+which 125 are measured: 0.03\% of the tree.} The next tier removes perhaps as many again and
+replaces roughly twenty independently maintained copies of small arguments by single owners. This
+is maintenance work. It is worth doing because the extension modules are still growing and each
+copied argument is a place for the next extension to diverge. It will not make the development
+noticeably smaller. The only route to a large reduction is theorem-by-theorem porting from the
+upstream compact edition (\hyperref[wp-34]{WP‑34}), which is a proof replacement and a different
+class of risk.
+
+\subsection*{The queue}
+
+``Rebuilds'' is the number of other project modules that transitively import the edited files
+(the largest figure when several files change). \textbf{M} marks edits inside the import closure
+of \code{Main}.
+
+\setlength{\tblw}{\dimexpr\linewidth-5em-8\tabcolsep\relax}
+\begin{longtable}{@{}lL{0.50\tblw}R{0.17\tblw}R{0.14\tblw}L{0.19\tblw}@{}}
+\toprule
+\textbf{\#} & \textbf{Work package} & \textbf{Net lines} & \textbf{Rebuilds} & \textbf{Status} \\
+\midrule
+\endhead
+\multicolumn{5}{@{}l}{\sffamily\bfseries\color{ink}Tier A --- ready edits, statements unchanged} \\
+\hyperref[wp-01]{WP‑01} & Reciprocal power-series prefixes: two proofs shortened & −8 & 37 M & {[}M{]} measured \\
+\hyperref[wp-02]{WP‑02} & Paid-cost colength theorem: reuse the existing proof & −7 & 0 & {[}T{]} measured \\
+\hyperref[wp-03]{WP‑03} & Canonical coefficient map in two consumers & −34 & 2 & {[}T{]} measured \\
+\hyperref[wp-04]{WP‑04} & Determinant transport: generalise the index type, share it & ≈ −12 & 34 & {[}P{]} est. \\
+\hyperref[wp-05]{WP‑05} & Valuation-ring instance and ``$p$ is not a unit'': 7 + 4 copies & ≈ −12 & 34 & {[}P{]} est. \\
+\hyperref[wp-06]{WP‑06} & Index support: one primality lemma, one log-product lemma & −14 & 3 & {[}T{]} measured \\
+\hyperref[wp-07]{WP‑07} & Fixed-field lemma from the finite-orbit theorem & −21 & 52 & {[}T{]} measured \\
+\hyperref[wp-08]{WP‑08} & \code{map\_sum} instead of a hand-written induction & −6 & 20 & {[}T{]} measured \\
+\hyperref[wp-09]{WP‑09} & Three one-line edits in the endgame & −3 & 3 M & {[}T{]} measured \\
+\hyperref[wp-10]{WP‑10} & Greenberg--Wiles relations: share five parameter blocks & −32 & 16 M & {[}T{]} measured \\
+\hyperref[wp-11]{WP‑11} & One Gram-matrix identity proved twice & −6 & 7 & {[}T{]} est. \\
+\hyperref[wp-12]{WP‑12} & Four substitutions of library lemmas for local re-proofs & ≈ −11 & 5 (one: 717 M) & {[}I{]} est. \\
+\midrule
+\multicolumn{5}{@{}l}{\sffamily\bfseries\color{ink}Tier B --- shared helpers; lemma text exists, clients to convert} \\
+\hyperref[wp-13]{WP‑13} & Base-digit readback: six copies, one small API & +3 then < 0 & 32 & {[}I{]} \\
+\hyperref[wp-14]{WP‑14} & Chain assembly from live stages: one induction instead of two & ≈ −30 & 33 M & {[}P{]}; core {[}I{]} \\
+\hyperref[wp-15]{WP‑15} & Local-ring divisibility reflection behind both residue tests & ≈ −15 & 37 & {[}I{]} \\
+\hyperref[wp-16]{WP‑16} & Range of a diagonal factorisation: three Smith arguments & unmeasured & 88 M & {[}I{]} \\
+\hyperref[wp-17]{WP‑17} & Map and reindex laws for the augmented matrix & unmeasured & 45 & {[}D{]} \\
+\hyperref[wp-18]{WP‑18} & Theta-family hypotheses: share five blocks & ≈ −21 & 34 M & {[}D{]} \\
+\hyperref[wp-19]{WP‑19} & Magnitudes: default proof at 15 weakening calls & ≈ −15 & 213 M & {[}D{]} \\
+\hyperref[wp-20]{WP‑20} & Residue-code constructor shared by two sample theorems & ≈ −8 & 31 & {[}D{]} \\
+\hyperref[wp-21]{WP‑21} & \code{IndexLe} from a finite support, stated once & unmeasured & 27 M & {[}D{]} \\
+\hyperref[wp-22]{WP‑22} & Vacuum degree bounds in normal form & readability & small & {[}I{]} \\
+\hyperref[wp-23]{WP‑23} & Private helpers that should be public & small & 34 M & {[}D{]} \\
+\midrule
+\multicolumn{5}{@{}l}{\sffamily\bfseries\color{ink}Tier C --- design investigations} \\
+\hyperref[wp-24]{WP‑24}--\hyperref[wp-35]{35} & Twelve larger designs, each needing a consumer
+count or a profile before any code is written & --- & --- & {[}D{]} \\
+\bottomrule
+\end{longtable}
+
+\section{Ground rules}\label{sec-2}
+
+\subsection{Where to build, and the gates}\label{sec-2-1}
+
+The repository root is a different Lean project (Lean 4.32.0, different Mathlib). Every command
+below runs in \code{grh/Lean/grh}.
+
+\begin{Code}
+cd grh/Lean/grh
+lake env lean --version                          # must report 4.35.0
+lake build <Module.Name>                         # while editing
+lake build                                       # gate 1: Lib, New and Main
+lake env lean scripts/PrintAxioms.lean           # gate 2: the five exported theorems
+\end{Code}
+
+\begin{itemize}
+\item
+  \textbf{Gate 1 is the default build, not \code{lake build Main}.} The default targets are
+  \code{Lib}, \code{New} and \code{Main}, and the first two are globs. 146 modules are outside the
+  import closure of \code{Main}; most of Tier A edits them.
+\item
+  \textbf{Gate 2 must print only} \code{propext}, \code{Classical.choice} and \code{Quot.sound} for
+  each of \code{riemannHypothesis}, \code{riemannZeta\_eq\_zero\_re},
+  \code{LFunction\_ne\_zero\_of\_half\_lt\_re}, \code{LFunction\_eq\_zero\_re} and
+  \code{LFunction\_eq\_zero\_re\_of\_isPrimitive}. It covers only what \code{Main} reaches. For an
+  edited declaration outside that closure, run \code{\#print axioms} on it directly.
+\item
+  \textbf{Files that stay byte-identical:} \code{src/Statements.lean}, \code{src/Main.lean},
+  \code{Challenge.lean}, \code{comparator.json}, \code{lean-toolchain}, \code{lakefile.toml},
+  \code{lake-manifest.json}. \code{Challenge.lean} holds five deliberate placeholders for the
+  comparator and is never imported.
+\item
+  A full build is long (the project README quotes one to two hours on twelve cores). Build the
+  edited module and its dependents first; the ``Rebuilds'' column says how many there are.
+\end{itemize}
+
+\subsection{Contracts every change must keep}\label{sec-2-2}
+
+\begin{itemize}
+\item
+  \textbf{Elaborated theorem types}, including binder order, explicitness and universe
+  parameters. A proof-only replacement keeps them by construction. A change that moves binders
+  into \code{variable}s does not: compare \code{\#check @name} before and after
+  (\hyperref[wp-10]{WP‑10}, \hyperref[wp-18]{WP‑18}).
+\item
+  \textbf{Encoded words.} The radix, the precision, and above all the address order
+  ($j + d\,i$ for row-major tables, the nested product order for multiplication tables) are part
+  of later statements. Convert proofs to shared lemmas first. Change a word's definition only
+  after proving it equal to the old one.
+\item
+  \textbf{Chosen objects.} Local fields, bases, embeddings and Smith projections are fixed
+  choices that later arithmetic reads back. A helper that re-chooses an isomorphic object is not
+  a replacement.
+\item
+  \textbf{Quantifier order and signs.} In \code{New/Reduction/OneSidedBound.lean} the ratio is
+  fixed before the cutoffs. Gain exponents are signed integers and must not be truncated in an
+  abstraction. Natural subtraction (\code{transferExponent − stage scale}) may become real
+  subtraction only under the inequality that already justifies it.
+\item
+  \textbf{Layering.} No module under \code{Lib} imports \code{New} (0 edges today). Seventeen
+  modules do not depend on \code{Lib.Speed}, among them
+  \code{New/UpperBound/Divisibility/IntegralCoefficientWord.lean} and the
+  \code{HeckeTransfer*}/\code{PowerSeriesInversePrefix*} utilities. A new shared helper for one
+  of them must import Mathlib narrowly, not \code{Lib.Base}.
+\item
+  \textbf{\code{Lib/Speed.lean} is not touched.} 935 modules inherit its instance priorities and
+  simp-set changes. Any experiment with it is a separate, measured project.
+\end{itemize}
+
+\subsection{What does not count as simplification}\label{sec-2-3}
+
+\begin{itemize}
+\item Deleting modules because \code{Main} does not import them. They are extensions with their
+  own consumers.
+\item Removing comments, or merging lines, to lower a physical line count.
+\item Replacing a named sequence of steps by one broad \code{simp}, \code{grind} or
+  \code{aesop}, or the reverse rewrite of every terminal \code{simp} into a long
+  \code{simp only}.
+\item Turning a repeated local instance into a global one. Use a named declaration installed
+  with \code{letI}.
+\item Pruning the 19 direct local imports that another import of the same file already
+  supplies (22 if three directly named Mathlib imports, also reached through local imports, are
+  counted). The transitive environment is unchanged, so nothing builds faster; treat it as
+  cosmetic.
+\item Adopting the compact edition's global settings (classical decidability priorities, its
+  larger simp set) to make ported proofs fit.
+\end{itemize}
+
+\subsection{Counting}\label{sec-2-4}
+
+Report the net change over every file the edit touches, new files and wrappers included, in
+physical lines and in code lines separately. A helper of $h$ lines that saves $a_j$ lines at each
+of $k$ sites nets $\sum_j a_j - h$, and for two sites that is often negative. A change whose net
+is zero or positive can still be right when it leaves one owner for an argument that had several;
+say so instead of calling it a saving. Elaboration time is a third, separate measurement.
+
+\section{Choices already made}\label{sec-3}
+
+For several targets more than one design is possible. These are the choices this guide makes, with
+the reason, so that the work packages can be read without reopening them.
+
+\subsection{Determinant transport: generalise in place, in the common module}\label{sec-3-1}
+
+\code{marked\_lift\_det\_dvd\_source\_budget} could be shared by importing its present home into
+the second client, or by a new generic theorem plus a wrapper that keeps the old \code{Fin m}
+signature. Neither is needed. Its only caller is positional
+(\code{PadicMarkedDeterminantPayment.lean:55}), so no named argument \code{(m := …)} can break,
+and \code{New/Derivatives/FormalGroup/FiniteJetValuationComparison.lean} is already in the import
+closure of both clients. Move the theorem there, generalise its binders, keep its name. Importing
+the present home instead would add three modules of monic-word machinery to the closure of the
+Smith projection.
+
+\subsection{Digit readback: two stages, definitions untouched}\label{sec-3-2}
+
+The designs range from promoting one private list lemma to a full \code{pack}/\code{packBy}/\code{packRows}
+library with new word definitions. The first is safe and nearly free; the last changes
+definitions that later statements depend on. \hyperref[wp-13]{WP‑13} takes the first as stage 1,
+adds three \code{List.ofFn} lemmas as stage 2, and stops. A generic ``indexed word'' taking an
+explicit equivalence is a reasonable stage 3 only if stage 2 leaves visible index bookkeeping in
+at least three clients. Both the small lemma set and the larger named-packing API compile in
+isolation, so the choice between them is one of design, not of feasibility. They are
+alternatives for one interface; install one.
+
+\subsection{\code{inverseOnePrefix\_map}: one edit out of three}\label{sec-3-3}
+
+The same five lines admit three incompatible rewrites: delete the auxiliary \code{hGet} and
+transport list access with \code{simp only} (−3), shorten \code{hGet}'s proof to one \code{rw}
+(−2), or call a new \code{List.getD\_map\_zero} helper. \hyperref[wp-01]{WP‑01} takes the first.
+It is the largest of the three, it uses the same closing lines as the sibling proof
+\code{triangularTransferPrefix\_map}, and it is the one that has been compiled in place. The
+savings of the three must not be added. The helper is still worth having for
+\hyperref[wp-12]{WP‑12}.
+
+\subsection{Repeated hypotheses: a section before a structure}\label{sec-3-4}
+
+Where several adjacent lemmas repeat a parameter block, a bounded \code{section} with
+\code{variable} and \code{include} removes the repetition without changing how the lemmas are
+applied. A structure changes every call site and adds projections. Use a structure only when the
+same data cross module boundaries and are forwarded through several stages
+(\hyperref[wp-25]{WP‑25}).
+
+\subsection{The final cancellation in \code{star\_inequality}: leave it inline}\label{sec-3-5}
+
+The last step of \code{New/Reduction/MainInequality.lean} is a linear cancellation
+($n R \le 10\,d\,L$ from two inequalities, then $R \le 11 L$) that can be stated as a
+stand-alone real lemma. It has one call site, the lemma needs eight hypotheses, and the present
+text is four readable \code{linarith only} lines. Extract it only when a second determinant
+argument needs the same cancellation. \hyperref[wp-09]{WP‑09} makes two one-line edits there and
+nothing else.
+
+\subsection{Lattice homothety: co-locate first}\label{sec-3-6}
+
+\code{g₂\_eq\_of\_mul\_mem\_iff} (\code{Lib/CM/GoodReduction.lean:135}) and the private
+\code{g₃\_eq\_of\_homothety} (\code{Lib/CM/FiniteCurveJetOrbit.lean:26}) are the same seven
+lines with 4 replaced by 6. A general-weight lemma for \code{PeriodPair.G} with two one-line
+corollaries nets about −3 lines and forces a rebuild of 257 modules, because
+\code{GoodReduction} is widely imported. Do it only together with other work in that file
+(\hyperref[wp-23]{WP‑23}).
+
+\section{Work packages}\label{sec-4}
+
+Paths are relative to \code{grh/Lean/grh/src}. \code{Div/} abbreviates
+\code{New/UpperBound/Divisibility/}.
+
+\subsection{Tier A --- ready edits}\label{sec-4-1}
+
+\wpheading{wp-01}{WP‑01 Reciprocal power-series prefixes: two proofs shortened}{{[}M{]} · −8 measured (−3 and −5) · rebuilds 37 · the first file is inside the \code{Main} closure}
+
+These two edits come first because they are the only ones with a compiler behind them. Both
+files import nothing but Mathlib, so each was compiled whole, in its original and its edited
+form, without building the project. The elaborated types and axiom lists of
+\code{PowerSeries.inverseOnePrefix\_map}, \code{PowerSeries.invOfUnit\_one\_rescale} and the
+downstream \code{PowerSeries.inverseOnePrefix\_getD\_rescale} are identical before and after.
+The second file imports the first, so it also served as one real client of the first edit. The
+other 36 modules downstream have not been rebuilt.
+
+\textbf{(a) \code{inverseOnePrefix\_map}} (−3). In
+\code{Lib/General/Algebra/PowerSeriesInversePrefix.lean:49–60} the successor case builds a
+five-line auxiliary \code{hGet}. Replace the case by
+
+\begin{Code}
+  | succ k ih =>
+    simp only [inverseOnePrefix, List.map_append, List.map_cons, List.map_nil,
+      map_neg, map_sum, map_mul, Function.comp_apply]
+    rw [← ih]
+    simp only [← map_zero f, List.getD_map]
+\end{Code}
+
+The last two lines are, character for character, how
+\code{triangularTransferPrefix\_map} ends in
+\code{Lib/General/Algebra/HeckeTransferComposition.lean:59–60}.
+
+\textbf{(b) \code{invOfUnit\_one\_rescale}} (−5). In
+\code{Lib/General/Algebra/PowerSeriesInversePrefixRescale.lean:14–24} the proof establishes the
+constant-coefficient condition and a product equation and then cancels by hand through
+associativity. The argument is uniqueness of an inverse. Replace the proof body by
+
+\begin{Code}
+  apply left_inv_eq_right_inv (invOfUnit_mul (rescale a φ) 1 ?_)
+  · rw [← map_mul, mul_invOfUnit φ 1 hφ, map_one]
+  · simpa only [← coeff_zero_eq_constantCoeff_apply, coeff_rescale,
+      pow_zero, one_mul, Units.val_one] using hφ
+\end{Code}
+
+Both files are among the seventeen that do not depend on \code{Lib.Speed}; keep them so.
+
+\wpheading{wp-02}{WP‑02 Paid-cost colength theorem: reuse the existing proof}{{[}T{]} · −7 measured · rebuilds 0 · outside the \code{Main} closure}
+
+\code{Div/MarkedHeckeTransferExceptionalEnvelope.lean:21–33} states
+\code{IsMarked.isOntoUpToColength\_prod\_scaledHeckeOperator\_pow\_at\_paidCost} and proves it
+with the eight lines that already prove
+\code{IsMarked.isOntoUpToColength\_prod\_scaledHeckeOperator\_pow} in
+\code{Div/LocalDivisibility.lean:329–341}. The two statements differ only in spelling:
+\code{(V := D.SourceForm)} and \code{(p : embValRing)} are written out in one and inferred in the
+other. The earlier theorem is already imported through \code{MarkedHeckeTransferFullMark}.
+
+Keep the name, statement and docstring. Replace the proof body (lines 26--33) by
+
+\begin{Code}
+  exact hΛ.isOntoUpToColength_prod_scaledHeckeOperator_pow
+\end{Code}
+
+If the two spellings do not unify on their own, add the same \code{(V := D.SourceForm)}
+ascription to the call. Among the edits not yet compiled this is the one to try first: no helper, no import, no changed
+statement.
+
+\wpheading{wp-03}{WP‑03 Use the canonical coefficient map in its two remaining consumers}{{[}T{]} · −34 measured · rebuilds 2 · outside the \code{Main} closure}
+
+\code{Div/MarkedSourceIntegralMap.lean:30–58} defines \code{D.markedSourceIntegralMap τ σ hσ}: a
+ring map from the integral source coefficients to the integral closure in the field generated by
+\code{σ}, bundled with exact readback under \code{padicIntegralClosureMap}.
+\code{Div/MarkedEdgeMonicWords.lean:58–70} already uses it through \code{.val} and \code{.prop}.
+Two other files rebuild the same thing by hand:
+
+\begin{itemize}
+\item \code{Div/MarkedEdgeSmithProjection.lean}: the private lemma
+  \code{normal\_closure\_eq\_embedding\_range} (lines 19--28) and the block choosing preimages
+  (lines 48--60).
+\item \code{Div/MarkedPadicMonicRepresentatives.lean:49–68}, which repeats the interior of the
+  canonical map's own construction (\code{degreeRange}, \code{hRange}, \code{choose}).
+\end{itemize}
+
+In both files add \code{import New.UpperBound.Divisibility.MarkedSourceIntegralMap}. In the Smith
+file delete the private lemma and replace lines 48--60 by
+
+\begin{Code}
+  let lift := D.markedSourceIntegralMap τ σ hLift
+  let B : Matrix I I O := fun i j ↦ lift.val ⟨A i j, hField i j⟩
+  have read (i j : I) : padicIntegralClosureMap L (B i j) = ιₚ (A i j : ℂ) :=
+    lift.prop ⟨A i j, hField i j⟩
+\end{Code}
+
+In the representatives file replace lines 49--68 by
+
+\begin{Code}
+  let lift := D.markedSourceIntegralMap τ σ hσ
+  exact ⟨fun i ↦ lift.val ⟨c i, hField i⟩,
+    fun i ↦ lift.prop ⟨c i, hField i⟩⟩
+\end{Code}
+
+The witness changes; the statements do not. Both theorems assert existence of a lift with exact
+readback and say nothing about which preimages were chosen. The embedding, the field and the
+readback equation are the same.
+
+\textbf{Points to watch.} \code{hField i j} is membership in \code{normalClosure ℚ D.E ℂ};
+the subtype wants membership in \code{D.integralSourceCoefficients}, which is that subfield
+pulled back along \code{embValRing.subtype}. The two should agree by unfolding. If the anonymous
+constructor is rejected, ascribe the subtype explicitly. The new import adds one module to each
+file's closure and creates no cycle (neither file is imported by \code{MarkedSourceIntegralMap}).
+
+\wpheading{wp-04}{WP‑04 Determinant transport: generalise the index type and share it}{{[}P{]} · ≈ −12 est. · rebuilds 34 · outside the \code{Main} closure}
+
+\code{marked\_lift\_det\_dvd\_source\_budget} (\code{Div/PadicMarkedDeterminantPayment.lean:21–39})
+transfers $\det A \mid p^e$ from \code{embValRing} to the local integral closure when the entries
+of \code{B} read back to those of \code{A}. It is stated for \code{Fin m} and uses nothing about
+\code{Fin}. \code{Div/MarkedEdgeSmithProjection.lean:62–75} repeats its proof line for line for
+an arbitrary finite index type.
+
+Following \hyperref[sec-3-1]{§3.1}:
+
+\begin{enumerate}
+\item Move the theorem to \code{New/Derivatives/FormalGroup/FiniteJetValuationComparison.lean},
+  after \code{embValRing\_dvd\_iff\_norm\_le} (line 77), keeping its name and proof, with the
+  header
+\begin{Code}
+theorem marked_lift_det_dvd_source_budget {I : Type*} [Fintype I] [DecidableEq I]
+    (A : Matrix I I embValRing) (B : Matrix I I (integralClosure ℤ_[p] L))
+    (read : ∀ i j, padicIntegralClosureMap L (B i j) = ιₚ (A i j : ℂ))
+    (e : ℕ) (detBound : A.det ∣ (p : embValRing)^e) :
+    B.det ∣ (p : integralClosure ℤ_[p] L)^e
+\end{Code}
+\item Delete it from \code{PadicMarkedDeterminantPayment.lean}; the call at line 55 is unchanged.
+\item In the Smith file replace lines 62--75 (\code{v}, \code{mapped}, \code{sameDet},
+  \code{integralOrder}, \code{hDet}) by
+\begin{Code}
+  have hDet : B.det ∣ (p : O)^e :=
+    marked_lift_det_dvd_source_budget L A B read e detBound
+\end{Code}
+\end{enumerate}
+
+Exact entry readback is what carries the valuation; do not weaken \code{read}. As a second,
+separate step the moved proof can use the private \code{embValRing\_dvd\_iff\_norm\_le} beside it
+instead of rebuilding the valuation-integers structure and casting through \code{NNReal}.
+
+\textbf{Coordinate with WP‑03 and WP‑05:} all three edit \code{MarkedEdgeSmithProjection.lean}.
+Make them one change.
+
+\wpheading{wp-05}{WP‑05 Name the valuation-ring instance and ``$p$ is not a unit''}{{[}P{]} · ≈ −12 est. · rebuilds 34 · outside the \code{Main} closure}
+
+Seven proofs build the same instance from \code{padicIntegralClosure\_dvd\_iff}, and four of
+them go on to prove that $p$ is not a unit with the same three lines. The ring is spelled four
+ways (\code{integralClosure ℤ\_[p] L}, \code{O}, \code{S}, and a file-private abbreviation
+\code{Integers L}); it is the same ring. Sites are listed in \hyperref[sec-6-1]{§6.1}.
+
+Add both facts to \code{FiniteJetValuationComparison.lean} directly after
+\code{padicIntegralClosure\_dvd\_iff} (line 71). \textbf{Put them before the line
+\code{variable [PadicPlace p]} (line 73):} four of the client files assume only
+\code{[Fact p.Prime]}.
+
+\begin{Code}
+/-- Divisibility is total in the local integral ring. -/
+theorem padicIntegralClosure_valuationRing : ValuationRing (integralClosure ℤ_[p] L) :=
+  ValuationRing.iff_dvd_total.2 ⟨fun x y ↦ by
+    rw [padicIntegralClosure_dvd_iff, padicIntegralClosure_dvd_iff]
+    exact le_total _ _⟩
+
+/-- The prime is not a unit of the local integral ring. -/
+theorem padicIntegralClosure_prime_not_isUnit : ¬IsUnit (p : integralClosure ℤ_[p] L) := by
+  rw [isUnit_iff_dvd_one, padicIntegralClosure_dvd_iff, map_one, map_natCast, norm_one]
+  exact not_le_of_gt norm_p_lt_one
+\end{Code}
+
+At each site the three-line \code{let : ValuationRing … := …} becomes
+\code{letI := padicIntegralClosure\_valuationRing L} and the three-line \code{have hp} becomes
+\code{have hp := padicIntegralClosure\_prime\_not\_isUnit L}.
+
+\textbf{Two limits.} Keep the instance local; a global one needs a check for competing instance
+paths that this change does not need. And do not fold in the stronger hypothesis
+\code{∀ x, ¬IsUnit x → (p : O) ∣ x}. Total divisibility and non-unit $p$ do not imply it in a
+ramified extension, and \code{MarkedEdgeSmithProjection.lean:79–80} rightly obtains it from
+\code{mark.prime\_dvd\_iff\_nonunit\_generated\_padic\_field}. The general construction at
+\code{Lib/General/NumberTheory/CoefficientRings.lean:182} has different hypotheses and is not a
+copy.
+
+\wpheading{wp-06}{WP‑06 Index support: one primality lemma, one log-product lemma}{{[}T{]} · −14 measured (376 → 362 over four files) · rebuilds 3 · outside the \code{Main} closure}
+
+Every member of \code{D.indexCertificatePrimes} is prime. That is the composition of two existing
+facts, \code{indexCertificatePrimes\_subset} (\code{New/Reduction/IndexCertificatePrimes.lean:30})
+and \code{prime\_of\_mem\_smallNonsplitPrimes\_union} (\code{New/Reduction/ShortAndEnough.lean:72}),
+yet it is re-proved four times by unpacking the filters. Likewise
+$\log\prod_{p} p^{E(p)} = \sum_p E(p)\log p$ over that support is proved three times, for
+different exponent schedules $E$, by the same \code{push\_cast}/\code{Real.log\_prod}/\code{Real.log\_pow}
+sequence.
+
+Add to \code{New/Reduction/ProjectedIndexEnvelope.lean}, after \code{projectedIndexProduct}
+(line 25). The other three files already import it.
+
+\begin{Code}
+/-- Every member of the finite index support is prime. -/
+theorem prime_of_mem_indexCertificatePrimes {p : ℕ} (hp : p ∈ D.indexCertificatePrimes) :
+    p.Prime :=
+  D.prime_of_mem_smallNonsplitPrimes_union (D.indexCertificatePrimes_subset hp)
+
+/-- The logarithm of any prime-power product on the index support. -/
+theorem log_indexPrimeProduct (E : ℕ → ℕ) :
+    log ((∏ p ∈ D.indexCertificatePrimes, p ^ E p : ℕ) : ℝ) =
+      ∑ p ∈ D.indexCertificatePrimes, (E p : ℝ) * log p := by
+  push_cast
+  rw [Real.log_prod (fun p hp ↦ pow_ne_zero _ (by exact_mod_cast
+    (D.prime_of_mem_indexCertificatePrimes hp).ne_zero))]
+  simp_rw [Real.log_pow]
+\end{Code}
+
+Then:
+
+\begin{longtable}{@{}L{0.30\linewidth}L{0.64\linewidth}@{}}
+\toprule
+\textbf{File} & \textbf{Edit} \\
+\midrule
+\code{ProjectedIndexEnvelope} (53 → 58) & In \code{indexLe\_projectedPoincare\_prime\_product}
+delete the local \code{hPrime} (5 lines) and replace the five-line bullet that unfolds the
+product by \code{· exact (D.log\_indexPrimeProduct D.projectedIndexExponent).ge} \\
+\code{ProjectedIndexBudget} (65 → 57) & In \code{log\_projectedIndexProduct\_le} replace
+\code{hPrime} and the four unfolding lines by
+\code{rw [projectedIndexProduct, D.log\_indexPrimeProduct]} \\
+\code{EffectiveProjectedIndex} (145 → 137) & Delete the private
+\code{prime\_of\_index\_support}; replace the four unfolding lines of
+\code{log\_effectiveIndexProduct\_le} by \code{rw [effectiveIndexProduct, D.log\_indexPrimeProduct]};
+rename the two remaining uses to \code{prime\_of\_mem\_indexCertificatePrimes} \\
+\code{ProjectedIndexArithmetic} (113 → 110) & Replace the five-line \code{hOut} by
+\code{fun hMem ↦ hPrime (D.prime\_of\_mem\_indexCertificatePrimes hMem)} \\
+\bottomrule
+\end{longtable}
+
+All public statements are unchanged and the deleted lemma is private. The one thing to confirm
+when compiling is that \code{rw [… , D.log\_indexPrimeProduct]} finds the schedule \code{E}
+under the product binder; if it does not, give \code{E} explicitly.
+
+\wpheading{wp-07}{WP‑07 Fixed-field lemma as a special case of the finite-orbit theorem}{{[}T{]} · −21 measured · rebuilds 52 · outside the \code{Main} closure}
+
+The private lemma \code{mem\_range\_of\_fixed\_over\_countable\_field}
+(\code{Lib/CM/FiniteCurveJetOrbit.lean:149–183}) has an algebraic branch counting roots of a
+minimal polynomial and a transcendental branch building an automorphism $x \mapsto x + 1$. The
+file already imports \code{Lib/General/Geometry/FiniteComplexOrbitField.lean}, whose
+\code{exists\_coefficientField\_of\_covered\_finite\_orbit} (line 78) says that a finite tuple whose
+conjugates are covered by a family of size $N$ lies in an intermediate field of degree at most
+$N$, under exactly the hypotheses this lemma has (\code{Field}, \code{CharZero}, \code{Algebra K ℂ},
+\code{Countable}). A fixed element is the case of one coordinate and $N = 1$. Replace the whole
+declaration by
+
+\begin{Code}
+private theorem mem_range_of_fixed_over_countable_field {K : Type}
+    [Field K] [CharZero K] [Algebra K ℂ] [Countable K] (x : ℂ)
+    (fixed : ∀ σ : Gal(ℂ/K), σ x = x) : x ∈ (algebraMap K ℂ).range := by
+  obtain ⟨L, hfin, hdim, hx⟩ :=
+    exists_coefficientField_of_covered_finite_orbit (K := K)
+      (fun _ : Unit => x) (fun (_ : Unit) (_ : Unit) => x)
+      (fun σ => ⟨(), fun _ => fixed σ⟩)
+  letI : Module.Finite K L := hfin
+  have hL : L = ⊥ := IntermediateField.finrank_eq_one_iff.mp
+    (le_antisymm (by simpa using hdim)
+      (Nat.succ_le_iff.mpr (Module.finrank_pos (R := K) (M := L))))
+  exact IntermediateField.mem_bot.mp (hL ▸ hx ())
+\end{Code}
+
+Installing \code{hfin} with \code{letI} is required: \code{finrank} is positive only for a
+finite-dimensional space. The three Mathlib lemmas used exist at the pinned revision. The general
+lesson is worth more than the 21 lines: before extracting a helper, look for a stronger theorem
+already in the import closure with a small special case.
+
+\wpheading{wp-08}{WP‑08 \code{map\_sum} instead of a hand-written induction}{{[}T{]} · −6 measured · rebuilds 20 · outside the \code{Main} closure}
+
+In \code{padicMonicRepresentative\_expansion}
+(\code{Div/PadicResidueMonicPresentation.lean:73–93}) the local \code{have mapFinite}
+(lines 81--86) proves by \code{Finset} induction that the quotient ring map preserves a finite
+sum, and is used once at \code{Finset.univ}. Delete it and write the step as
+
+\begin{Code}
+    _ = ∑ l, Q (b.repr x l • b l) := map_sum Q _ _
+\end{Code}
+
+\code{New/Derivatives/FormalGroup/FiniteJetResidueQuotient.lean:54–65} proves the corresponding
+expansion in exactly this style.
+
+\wpheading{wp-09}{WP‑09 Three one-line edits in the endgame}{{[}T{]} · −3 measured · rebuilds 3 · inside the \code{Main} closure}
+
+These are worth making mainly as a first end-to-end exercise of the gates on files that
+\code{Main} does import. Take each alone and keep it only if it reads at least as well.
+
+\begin{longtable}{@{}L{0.26\linewidth}L{0.68\linewidth}@{}}
+\toprule
+\textbf{Where} & \textbf{Edit} \\
+\midrule
+\code{New/Reduction/MainInequality.lean:115–116} & Replace the \code{rw} and \code{exact} by
+\code{simpa only [normSqAt\_targetLattice, ← hφ\_eq] using hφ\_short g σ} \\
+\code{MainInequality.lean:141–143} & Inline the single-use \code{have h}:
+\code{linarith only [mul\_le\_mul\_of\_nonneg\_right h\_share D.targetDim.cast\_nonneg, h\_many]} \\
+\code{New/Reduction/OneSidedBound.lean:249–253} & Drop the named \code{h\_exp} and write
+\code{rw [show β - 1 = -1 / 2 + (β - 1 / 2) by ring]} after \code{rw [hd₀\_eq] at hd} \\
+\bottomrule
+\end{longtable}
+
+\wpheading{wp-10}{WP‑10 Greenberg--Wiles relations: share five parameter blocks}{{[}T{]} · −32 measured (619 → 587) · rebuilds 16 · inside the \code{Main} closure}
+
+In \code{Lib/ClassField/GreenbergWiles/Relations.lean} five consecutive lemmas ---
+\code{form\_one\_eq\_zero} (278), \code{form\_eq\_zero\_of\_mem\_inertiaGroup} (301),
+\code{form\_sum\_eq\_zero} (342), \code{isRelation\_ite\_form} (418) and
+\code{form\_frobenius\_eq} (474) --- each open with the same ten-line block: \code{hS}, the open
+normal subgroup \code{O} with its \code{Fintype} quotient, \code{hO}, the split places \code{s},
+\code{φ\_coset}, the tame generators \code{γ} with \code{hγ}, and the coefficients \code{ν} with
+\code{hν}. Wrap exactly those five lemmas in a section:
+
+\begin{Code}
+section RelationCoefficients
+
+variable (hS : ∀ v ∈ D.localPrimes, ↑q ∈ v.asIdeal)
+    {O : OpenNormalSubgroup Gal(Ω/K)} [Fintype (Gal(Ω/K) ⧸ O.toSubgroup)]
+    (hO : …) {I : Set Gal(Ω/K)} {s : SplitPlaces m q I D.subgroup (Gal(Ω/K) ⧸ O.toSubgroup)}
+    (φ_coset : …) {γ : Gal(Ω/K) ⧸ O.toSubgroup → Gal(Ω/K)} (hγ : …)
+    {ν : Gal(Ω/K) ⧸ O.toSubgroup → CharacterModule M} (hν : …)
+
+include hS hO φ_coset hγ hν
+
+lemma form_one_eq_zero (a : M) : ν 1 a = 0 := by …
+…
+end RelationCoefficients
+\end{Code}
+
+Copy the binders verbatim from line 278--288, keep each docstring on its lemma, and close the
+section before line 494 (\code{end Family}). The earlier lemma \code{form\_eq\_add} (line 256)
+takes a different subset of the hypotheses and stays outside.
+
+\textbf{The check that matters.} Lean builds each lemma's parameter list from the section
+variables it uses plus the \code{include}d ones, in declaration order. Print
+\code{\#check @form\_one\_eq\_zero} and the other four before and after and compare order,
+explicitness and instance arguments. The risk is contained: every use of the five lemmas is in
+this file (lines 331, 389, 459, 462, 466, 492, 573, 575), each passing
+\code{hS hO φ\_coset hγ hν} positionally, so a reordering fails to compile here and nowhere else.
+
+\wpheading{wp-11}{WP‑11 One Gram-matrix identity proved twice}{{[}T{]} · ≈ −6 est. · rebuilds 7 · outside the \code{Main} closure}
+
+The only pair of declarations in the tree with identical text up to the name:
+
+\begin{Code}
+-- LiftNormalizationPhase.lean:166   private theorem formGram_eq_value_matrix
+-- VacuumScaleGramChange.lean:33     private theorem gram_eq_of_values
+    {I J : Type} [Fintype I] (G : Matrix I I ℂ) (v : J → I → ℂ) :
+    formGram G v = (Matrix.of v)ᵀᴴ * G * (Matrix.of v)ᵀ := by
+  rw [Matrix.mul_assoc]
+  ext i j
+  simp [formGram, Matrix.mul_apply, dotProduct, mulVec]
+\end{Code}
+
+Both files are in \code{New/Determinant/Chain}, and the second imports the first through
+\code{GluedLiftNormalizationPhase}. Make \code{formGram\_eq\_value\_matrix} non-private, delete
+\code{gram\_eq\_of\_values}, and rename its two uses at \code{VacuumScaleGramChange.lean:59}.
+The natural long-term home is beside \code{formGram} in
+\code{Lib/General/LinearAlgebra/GramDeterminant.lean:100}, but that file has 28 dependents inside
+the \code{Main} closure, so move it there only with other work.
+
+\wpheading{wp-12}{WP‑12 Library lemmas in place of local re-proofs}{{[}I{]} helpers · ≈ −11 est. · rebuilds 5, except one item}
+
+Each row replaces a local argument by a lemma that already exists in the pinned Mathlib, or by a
+two-line adapter. The adapters below were compiled in isolation.
+
+\setlength{\tblw}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{longtable}{@{}L{0.30\tblw}L{0.46\tblw}R{0.08\tblw}R{0.16\tblw}@{}}
+\toprule
+\textbf{Where} & \textbf{Replacement} & \textbf{Lines} & \textbf{Rebuilds} \\
+\midrule
+\code{Div/PadicSmithResidueColength.lean:122–130} (\code{have right}) &
+Entrywise case split on a mapped diagonal → \code{Matrix.diagonal\_map Q.map\_zero}:
+\code{rw [map\_mul, readN]} then
+\code{exact congrArg (· * N) (Matrix.diagonal\_map Q.map\_zero)} & −6 & 0 \\
+\code{Div/PadicSmithBasisWord.lean:48–51} and \code{PadicSmithResidueColength.lean:48–50} &
+Dot-product expansion of $G\,e_i$ → \code{Matrix.mulVec\_single\_one} in the closing
+\code{simpa} & −2 & 2 \\
+\code{Div/HeckeTransferResidueDivisibility.lean:85–91} (\code{hGet}) &
+Six-line \code{calc} → \code{readback\_of\_map\_eq f g hRead i} (text below) & −3 & 5 \\
+\code{Lib/General/LinearAlgebra/MatrixPolynomials.lean:123–129} &
+Horner induction → \code{Polynomial.map\_aeval\_eq\_aeval\_map} (text below) & ≈ 0 & 717 M \\
+\bottomrule
+\end{longtable}
+
+\begin{Code}
+-- zero-default list readback; needs only Mathlib.Data.List.GetD
+theorem List.getD_map_zero {R S F : Type*} [Zero R] [Zero S] [FunLike F R S]
+    [ZeroHomClass F R S] (f : F) (l : List R) (i : ℕ) :
+    (l.map f).getD i 0 = f (l.getD i 0) := by
+  simpa only [map_zero] using (List.getD_map (l := l) (d := (0 : R)) (n := i) f)
+
+theorem readback_of_map_eq {R S T : Type*} [NonAssocSemiring R] [NonAssocSemiring S]
+    [NonAssocSemiring T] (f : R →+* T) (g : S →+* T) {c : List R} {d : List S}
+    (h : c.map f = d.map g) (i : ℕ) : f (c.getD i 0) = g (d.getD i 0) := by
+  simpa only [List.getD_map_zero] using congrArg (fun row : List T ↦ row.getD i 0) h
+
+-- New.map_aeval_matrix, new proof body
+  exact Polynomial.map_aeval_eq_aeval_map (φ := ψ) (ψ := ψ.mapMatrix)
+    (by ext a i j; by_cases h : i = j <;> simp [Matrix.algebraMap_matrix_apply, h]) z Y
+\end{Code}
+
+Notes. Put the two list lemmas in a small file under \code{Lib/General/Algebra} that imports
+only \code{Mathlib.Data.List.GetD}, so that the \code{Lib.Speed}-free prefix modules can use it.
+At the residue-divisibility site one embedding is written as a lambda; state its bundled form
+with a \code{show} when applying the lemma. \textbf{The last row is not worth doing on its own:}
+it saves nothing in lines, and \code{MatrixPolynomials} has 717 dependents. Make it only when
+that file is being rebuilt for another reason. Do not extend it to the neighbouring
+\code{aeval\_semiconj}, whose intertwiner is rectangular and is not covered by the Mathlib lemma.
+
+\subsection{Tier B --- shared helpers}\label{sec-4-2}
+
+\wpheading{wp-13}{WP‑13 Base-digit readback: six copies, one small API}{{[}I{]} · stage 1: +3 physical, 0 code lines, measured · rebuilds 32 · outside the \code{Main} closure}
+
+Six files prove $\lfloor W/q^i\rfloor \bmod q = a_i$ for a word built by \code{Nat.ofDigits}
+with the same five-rewrite chain. The first already has it as a private general lemma; the other
+five inline it. Sites are in \hyperref[sec-6-2]{§6.2}.
+
+\textbf{Stage 1: promote the list lemma.} New file
+\code{Lib/General/NumberTheory/FixedWidthDigits.lean}:
+
+\begin{Code}
+import Mathlib.Data.Nat.Digits.Defs
+
+namespace New
+
+/-- Read one bounded digit by quotient and remainder. -/
+theorem baseDigit_eq_getElem {q : ℕ} (hq : 0 < q) (s : List ℕ)
+    (hs : ∀ a ∈ s, a < q) (i : ℕ) (hi : i < s.length) :
+    (Nat.ofDigits q s / q^i) % q = s[i] := by
+  rw [Nat.ofDigits_div_pow_eq_ofDigits_drop i hq s hs, List.drop_eq_getElem_cons hi,
+    Nat.ofDigits_cons, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (hs _ (List.getElem_mem hi))]
+
+end New
+\end{Code}
+
+Import it in the six clients, delete the private copy, and replace each inlined chain by one
+rewrite, for example in \code{IntegralCoefficientWord.lean}:
+
+\begin{Code}
+  rw [sourceIntegralWord, baseDigit_eq_getElem (NeZero.pos _) _ (sourceDigits_lt b x) _ hi]
+\end{Code}
+
+The six clients have \emph{no} common local import, and \code{IntegralCoefficientWord} imports
+no project module at all, so the helper has to be a new leaf with a narrow Mathlib import as
+shown. Measured over the seven files this stage adds three physical lines and removes 417 bytes.
+Its value is one owner instead of six.
+
+\textbf{Stage 2: the \code{List.ofFn} forms}, which absorb the length and membership
+bookkeeping each client repeats around the rewrite. These three compile in isolation. So does
+a fuller alternative with named operations \code{pack}, \code{packBy} (explicit equivalence to
+\code{Fin n}) and \code{packRows}, each with its bound and digit lemma; per
+\hyperref[sec-3-2]{§3.2} it is held back until the small set has been tried on real clients.
+
+\begin{Code}
+lemma ofFn_digit {q n : ℕ} (hq : 0 < q) (a : Fin n → ℕ) (ha : ∀ i, a i < q) (i : Fin n) :
+    (Nat.ofDigits q (List.ofFn a) / q ^ i.val) % q = a i := by
+  have hs : ∀ x ∈ List.ofFn a, x < q := by
+    intro x hx
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hx
+    exact ha j
+  have hi : i.val < (List.ofFn a).length := by simpa only [List.length_ofFn] using i.isLt
+  simpa only [List.getElem_ofFn] using baseDigit_eq_getElem hq (List.ofFn a) hs i.val hi
+
+lemma ofFn_lt {q n : ℕ} (hq : 1 < q) (a : Fin n → ℕ) (ha : ∀ i, a i < q) :
+    Nat.ofDigits q (List.ofFn a) < q ^ n := by
+  have hs : ∀ x ∈ List.ofFn a, x < q := by
+    intro x hx
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hx
+    exact ha j
+  simpa only [List.length_ofFn] using Nat.ofDigits_lt_base_pow_length hq hs
+
+lemma row_major_digit {q m d : ℕ} (hq : 0 < q) (a : Fin m → Fin d → ℕ)
+    (ha : ∀ i j, a i j < q) (i : Fin m) (j : Fin d) :
+    (Nat.ofDigits q (List.ofFn fun z : Fin (m*d) ↦
+      let ij := finProdFinEquiv.symm z
+      a ij.1 ij.2) / q ^ (j.val+d*i.val)) % q = a i j := by
+  let z : Fin (m*d) := finProdFinEquiv (i,j)
+  change (Nat.ofDigits q (List.ofFn fun z : Fin (m*d) ↦
+      let ij := finProdFinEquiv.symm z
+      a ij.1 ij.2) / q ^ z.val) % q = a i j
+  rw [ofFn_digit hq _ (fun t ↦ ha _ _) z]
+  simp only [z, Equiv.symm_apply_apply]
+\end{Code}
+
+Stage 2 additionally needs \code{Mathlib.Data.List.OfFn} and \code{Mathlib.Logic.Equiv.Fin.Basic}.
+Convert \code{VacuumSampleResidueCode} and \code{PadicResidueMonicWords} first; both are
+row-major with \code{finProdFinEquiv}. Measure after each client and stop if the count is not
+falling.
+
+\textbf{Boundary conditions.} Readback needs $0 < q$; the size bound needs $1 < q$. For
+$q = p^h$ the base is 1 at precision $h = 0$ and readback still holds, so do not add $0 < h$ to
+readback statements. The exponent $j + d\,i$ is the stored convention; do not replace it by an
+arbitrary enumeration. The vacuum encoder is already used for non-vacuum data
+(\code{EdgeColengthResidueWords}, \code{EdgeRawResidueWords}, \code{PadicResidueTensorUnitBound}),
+so a neutral name for it is reasonable, with the old names kept as aliases.
+
+\wpheading{wp-14}{WP‑14 Chain assembly from live stages: one induction instead of two}{{[}P{]} assembly helper; {[}I{]} induction core · ≈ −30 est. · rebuilds 33 · helper inside the \code{Main} closure}
+
+\code{IsWeakChainDatum.gaugeLe\_scaledHeckeOperator\_pow\_of\_stageTransfer}
+(\code{Div/ValuationAtNonSplitPrimes.lean:1196–1236}) chooses stage operators, proves
+$C'_{x,j}(v) = C_{x,j}(Y^j v)$ by induction, rewrites the chain combination and restricts with
+\code{GaugeLe.restrictToY}. It is specialised to the loss
+\code{\#Λ * D.transferExponent p + liftLoss Λ j} and wants a transfer operator at every stage.
+\code{IsWeakChainDatum.gaugeLe\_scaledHeckeOperator\_pow\_finite\_transfer}
+(\code{Div/MarkedHeckeTransferFiniteChain.lean:23–73}) repeats the same assembly in about 45
+lines with a different loss and witnesses only for $j < m$, extended by the identity. The
+analytic bound both rely on, \code{IsWeakChainDatum.gaugeLe\_chain}
+(\code{Div/ChainValuation.lean:248–267}), already takes an arbitrary $r : \mathbb N \to \mathbb R$.
+
+State the assembly once, with $r$ abstract and witnesses only on live stages:
+
+\begin{Code}
+theorem IsWeakChainDatum.gaugeLe_scaledHeckeOperator_pow_of_liveStageTransfer
+    (H : IsWeakChainDatum ϑ Ψ) (hQ : p.Coprime ϑ.normQ) (hΛ : D.IsMarked Λ)
+    {v : D.SourceForm} (hv : v ∈ D.integralSourceForms) (r : ℕ → ℝ)
+    (h_move : ∀ j : Fin D.m, ∃ t : Module.End ℂ (D.homX j.val).finitePart,
+      ∀ x ∈ Ψ.support,
+        (∀ a : Gf D.E (D.X j.val), ∀ b ∈ stdLevel D.E (D.X (j.val + 1)),
+          (D.liftKernel ϑ j.val).ω (a, b) (t (D.translateDatum x j.val)) =
+            t ((D.liftKernel ϑ j.val).ω (a, b) (D.translateDatum x j.val))) ∧
+        (∀ y : D.SourceForm,
+          (D.liftKernel ϑ j.val).lift (t (D.translateDatum x j.val))
+            (chain (D.liftKernel ϑ) (D.translateDatum x) j.val y.val) =
+            chain (D.liftKernel ϑ) (D.translateDatum x) (j.val + 1)
+              ((Λ.attach.toList.map hΛ.scaledHeckeOperator).prod y)) ∧
+        t (D.translateDatum x j.val) ∈
+          (D.liftKernel ϑ j.val).raises 1 1 ((p : ℝ) ^ r j.val)) :
+    GaugeLe 1 ((p : ℝ) ^ ∑ j ∈ range D.m, r j)
+      (restrictedChain ϑ Ψ (((Λ.attach.toList.map hΛ.scaledHeckeOperator).prod ^ D.m) v))
+\end{Code}
+
+Its proof is the present body of the finite-chain theorem (lines 29--73) with \code{r} no longer
+a \code{let}: choose over \code{Fin D.m}, extend by \code{1}, run the bounded induction
+(\code{hj : j ≤ D.m}), and finish with \code{gaugeLe\_chain}. Place it in
+\code{ValuationAtNonSplitPrimes.lean}, which the finite-chain file already imports through its
+predecessors. Then
+
+\begin{itemize}
+\item the finite-chain theorem becomes: supply
+  \code{exists\_lift\_eq\_chain\_scaledHeckeOperator\_of\_finite\_transfer hQ hΛ j.val j.isLt …} and
+  evaluate its raising condition at \code{g = 1};
+\item \code{…\_of\_stageTransfer} becomes a short specialisation that restricts its all-stage
+  witnesses to $j < m$. Keep it: it has two callers, at line 1252 of the same file and at
+  \code{New/UpperBound/Kernels/ProjectiveLiftMarkedTransfer.lean:83}.
+\end{itemize}
+
+Both branches keep their own witness constructions and their own loss. In particular the finite
+branch's smaller loss must not be replaced by the older one. The saving is the second induction;
+count it after both clients are converted. \textbf{Check equality of the two conclusions'
+exponents carefully}: one is a cast of a natural product, the other a product of casts. The
+source operator stays the ordered list product; replacing it by an unordered finite product
+would need a commutativity proof that nothing here supplies.
+
+\textbf{A smaller first step.} The induction shared by the two proofs has no valuation, prime,
+norm or linearity in it, and that core compiles in isolation with one Mathlib import
+(\code{Mathlib.Logic.Function.Iterate}):
+
+\begin{Code}
+theorem bounded_chain_transport {A : Type*} {V : ℕ → Type*}
+    (C C' : (j : ℕ) → A → V j)
+    (F : (j : ℕ) → V j → V (j + 1)) (Y : A → A) (m : ℕ)
+    (initial : ∀ x, C' 0 x = C 0 x)
+    (successor : ∀ j, j < m → ∀ x, C' (j + 1) x = F j (C' j x))
+    (transport : ∀ j, j < m → ∀ y, F j (C j y) = C (j + 1) (Y y))
+    (j : ℕ) (hj : j ≤ m) (x : A) :
+    C' j x = C j ((Y^[j]) x) := by
+  induction j with
+  | zero => exact initial x
+  | succ j ih =>
+    have hj' : j < m := Nat.lt_of_succ_le hj
+    rw [successor j hj' x, ih (Nat.le_of_lt hj'), transport j hj' ((Y^[j]) x),
+      Function.iterate_succ_apply']
+\end{Code}
+
+It can be installed before the assembly helper, by fixing the translation datum and its support
+proof and identifying \code{Y\textasciicircum[j]} with the existing \code{Module.End} power. Weigh it honestly,
+though. It replaces a seven-line induction in each of two proofs, and each use has to spell out
+\code{C}, \code{C'} and \code{F} for stage-dependent types, so on its own it is likely to break
+even. The duplication worth removing is the surrounding assembly, about 45 lines, which only
+the helper above shares. Use the small lemma as a probe: if both chain proofs read clearly with
+it, build the helper on top of it; if they do not, go straight to the helper.
+
+\wpheading{wp-15}{WP‑15 Local-ring divisibility reflection behind both residue tests}{{[}I{]} · ≈ −15 est. · rebuilds 37 · outside the \code{Main} closure}
+
+\code{New/Reduction/Lattices/ColengthMinorResidueTest.lean} (private
+\code{dvd\_of\_sub\_dvd\_mul\_nonunit}, line 18, then \code{dvd\_primePow\_iff\_of\_sub\_dvd\_succ},
+line 38) and \code{ColengthMinorQuotientTest.lean} (\code{dvd\_primePow\_iff\_quotient\_dvd},
+line 20) each carry out the same unit correction $1 - pc$. One statement implies both: in a
+commutative local ring with $p$ a non-unit, $x \mid a$ if and only if the images satisfy
+$\bar x \mid \bar a$ in $O/(ap)$. No domain, valuation or non-vanishing is used.
+
+\begin{Code}
+theorem dvd_iff_quotient_dvd_mul_nonunit {O : Type*} [CommRing O] [IsLocalRing O]
+    {p : O} (hp : ¬IsUnit p) (a x : O) :
+    let K := Ideal.span ({a*p} : Set O)
+    x ∣ a ↔ Ideal.Quotient.mk K x ∣ Ideal.Quotient.mk K a := by
+  let K := Ideal.span ({a*p} : Set O)
+  let q := Ideal.Quotient.mk K
+  change x ∣ a ↔ q x ∣ q a
+  refine ⟨map_dvd q, ?_⟩
+  rintro ⟨y, hy⟩
+  obtain ⟨w, rfl⟩ := Ideal.Quotient.mk_surjective y
+  have hEq : q a = q (x*w) := by simpa only [map_mul] using hy
+  have hDiff : a*p ∣ a-x*w := Ideal.mem_span_singleton.1 (Ideal.Quotient.eq.1 hEq)
+  obtain ⟨c, hc⟩ := hDiff
+  have hP : p ∈ IsLocalRing.maximalIdeal O := hp
+  obtain ⟨u, hu⟩ := IsLocalRing.isUnit_one_sub_self_of_mem_nonunits (p*c)
+    ((IsLocalRing.maximalIdeal O).mul_mem_right c hP)
+  have hRel : x*w = a*(1-p*c) := by
+    calc
+      _ = a-(a-x*w) := by rw [sub_sub_cancel]
+      _ = a-a*p*c := by rw [hc]
+      _ = _ := by ring
+  refine ⟨w*(↑u⁻¹ : O), ?_⟩
+  calc
+    _ = (a*(1-p*c))*(↑u⁻¹ : O) := by rw [← hu]; simp [mul_assoc]
+    _ = _ := by rw [← hRel, mul_assoc]
+\end{Code}
+
+The lemma compiles in isolation with \code{Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic},
+\code{Mathlib.RingTheory.Ideal.Quotient.Defs} and \code{Mathlib.Tactic.Ring}; converting the two
+tests to it has not been compiled.
+Put it at the top of \code{ColengthMinorResidueTest.lean}. With $a = p^e$ the ideal is
+$(p^{e+1})$ and the quotient test is immediate. If $p^{e+1} \mid x - y$ then $\bar x = \bar y$,
+which gives the representative-change test; and for matrices congruent modulo $p^{e+1}$ the
+determinants have equal images. Keep both public names and signatures as specialisations and
+delete the private lemma once nothing uses it. \textbf{Precision $e+1$ is essential:} modulo
+$p^e$ the elements $p^e$ and $0$ agree, and $0 \nmid p^e$.
+
+\wpheading{wp-16}{WP‑16 Range of a diagonal factorisation: three Smith arguments, one lemma}{{[}I{]} · unmeasured · rebuilds 88 · \code{Colength} is inside the \code{Main} closure}
+
+Three proofs construct the same image criterion by hand: \code{ColengthDvd.of\_det\_dvd}
+(\code{New/Reduction/Lattices/Colength.lean:157–184}),
+\code{smith\_prime\_power\_projection\_of\_det\_dvd} (\code{ColengthSmithPrimePowers.lean:49}), and
+\code{smith\_projection\_of\_residue\_factorization}
+(\code{ColengthSmithResidueFactorization.lean:62–128}, with a column permutation). The common
+fact needs no domain, valuation or non-zero determinant:
+
+\begin{Code}
+theorem mem_range_of_mul_eq_diagonal_mul {O I : Type*} [CommRing O]
+    [Fintype I] [DecidableEq I] (G V : (Matrix I I O)ˣ)
+    (B : Matrix I I O) (d : I → O) (h : G.val * B = diagonal d * V.val)
+    (x : I → O) : x ∈ B.mulVecLin.range ↔ ∀ j, d j ∣ (G.val *ᵥ x) j := by
+  constructor
+  · rintro ⟨y, rfl⟩ j
+    change d j ∣ (G.val *ᵥ (B *ᵥ y)) j
+    rw [mulVec_mulVec, h, ← mulVec_mulVec, mulVec_diagonal]
+    exact dvd_mul_right _ _
+  · intro hx
+    choose w hw using hx
+    have hd : diagonal d *ᵥ w = G.val *ᵥ x :=
+      funext fun j ↦ by simpa only [mulVec_diagonal] using (hw j).symm
+    let y := V⁻¹.val *ᵥ w
+    have hV : V.val * V⁻¹.val = 1 := congrArg Units.val (mul_inv_cancel V)
+    have hG : G⁻¹.val * G.val = 1 := congrArg Units.val (inv_mul_cancel G)
+    have hVy : V.val *ᵥ y = w := by simp only [y, mulVec_mulVec, hV, one_mulVec]
+    have hEq : G.val *ᵥ (B *ᵥ y) = G.val *ᵥ x := by
+      rw [mulVec_mulVec, h, ← mulVec_mulVec, hVy, hd]
+    have hEq' := congrArg (fun z ↦ G⁻¹.val *ᵥ z) hEq
+    simp only [mulVec_mulVec, ← Matrix.mul_assoc, hG, one_mul, one_mulVec] at hEq'
+    exact ⟨y, hEq'⟩
+\end{Code}
+
+Use: for a Smith form $A = g\,\mathrm{diag}(d)\,g'$ take $G = g^{-1}$, $V = g'$. For the
+prime-power projection first write $d_j = u_j p^{E_j}$ and apply the existing private
+\code{unit\_mul\_dvd\_iff}; the bound on $\sum_j E_j$ stays a separate argument. For the residue
+factorisation apply the lemma to the permuted matrix and prove
+$\operatorname{im} B_\sigma = \operatorname{im} B$ once from the existing private
+\code{permuted\_mulVec}.
+
+The lemma compiles in isolation with \code{Mathlib.LinearAlgebra.Matrix.ToLin}. Convert
+\code{ColengthSmithResidueFactorization} first (153 lines, the largest gain and outside the
+closure), then the other two. A factorisation over the residue ring is not enough by itself:
+the row correction and unit lifting that produce the exact integral matrices stay, and the
+lemma replaces only the final image reconstruction. Keep the supplied projection
+$G = g^{-1}$ exactly: later arithmetic reads its rows, so an arbitrary factorisation with the
+same range is not a substitute. Note that this file is \code{Lib.Speed}-free.
+
+\wpheading{wp-17}{WP‑17 Map and reindex laws for the augmented matrix}{{[}D{]} · unmeasured · rebuilds 45 · outside the \code{Main} closure}
+
+\code{colengthAugmentedMatrix A a} (\code{New/Reduction/Lattices/ColengthSelectedMinor.lean:81–84})
+adjoins $a \cdot 1$ to $A$; clients select columns with \code{submatrix id s}. Its two transport
+laws exist only as private lemmas in client files, and two further clients redo the case split:
+
+\begin{longtable}{@{}L{0.47\linewidth}L{0.47\linewidth}@{}}
+\toprule
+\textbf{Where} & \textbf{What} \\
+\midrule
+\code{Div/MarkedEdgeSelectedPayment.lean:35–48} & private \code{augmented\_selected\_map}: a ring
+map commutes with the selected augmented matrix (stated for \code{Fin m}) \\
+\code{Div/MarkedSelectedEdgePaidWords.lean:25–37} & private \code{augmented\_selected\_reindex}:
+reindexing by an equivalence, with the column labels carried by \code{Sum.map} \\
+\code{FiniteJetValuationComparison.lean:95–107} & the same \code{inl}/\code{inr} and diagonal
+case split inside a determinant comparison \\
+\code{Div/EdgeRawPackedMinor.lean:65–77} & the same split, for the quotient map \\
+\bottomrule
+\end{longtable}
+
+Move both lemmas next to the definition, generalised to an arbitrary index type with
+\code{DecidableEq}, as named rewrite lemmas (not \code{simp} lemmas). The last two clients then
+prove their entrywise equality on $A$ and obtain the augmented statement from the map law. A
+packed-matrix client still has to identify its entries; only the algebra of the appended block
+is shared.
+
+\wpheading{wp-18}{WP‑18 Theta-family hypotheses: share five blocks}{{[}D{]} · ≈ −21 est. · rebuilds 34 · inside the \code{Main} closure}
+
+\code{Lib/Shimura/ThetaModuli/FamilyFromPoints.lean} repeats a six-line block --- \code{hc}
+(each \code{c ω} is a linear system), \code{hx} (homogeneous coordinates of the theta points) and
+\code{h\_index} (a non-vanishing index and its two companions) --- at lines 533, 593, 641, 719, 777
+and 824. A seventh statement (line 1028) has the same hypotheses interleaved with others and is
+not part of this.
+
+The scopes are not uniform, so this is not a mechanical hoist. Line 581 re-declares the ambient
+variables including \code{c}, \code{x} and \code{η}. The conservative plan:
+
+\begin{enumerate}
+\item leave the first block (533) as it is;
+\item move the independent \code{paddingTuple\_inl} (line 707) above line 593;
+\item open a section after line 584 with the three hypotheses as explicit variables and
+  \code{include hc hx h\_index};
+\item delete the five blocks at 593, 641, 719, 777, 824;
+\item close the section after \code{exists\_isThetaStructure}, before unrelated declarations.
+\end{enumerate}
+
+The same \code{\#check @…} comparison as in \hyperref[wp-10]{WP‑10} applies, and here callers in
+other modules may pass arguments positionally. An over-broad \code{include} would also attach the
+hypotheses to declarations that do not use them; check for unused-variable warnings.
+
+\wpheading{wp-19}{WP‑19 Magnitudes: a default proof at fifteen weakening calls}{{[}D{]} · ≈ −15 est. · rebuilds 213 · inside the \code{Main} closure}
+
+\code{New/Reduction/Data/Magnitudes.lean} supplies the exponent comparison at fifteen call sites
+of \code{HasLogBound.of\_mem\_Icc} and \code{HasLogBound.of\_lower\_of\_upper} with the same
+argument: fourteen times \code{(by cases u <;> grind [D.scale\_inequalities])}, once without the
+case split (line 478). Lines are in \hyperref[sec-6-3]{§6.3}. The comparison lemmas at lines
+381--411 already take their proof as an optional argument with a default tactic. Give the two
+weakening constructors the same shape, with the explicit proof still accepted.
+
+A default tactic runs at the call site, so it must work whatever the caller's local names are
+and whether or not \code{u} is already a literal. Convert all fifteen, then compare the
+elaboration time of the file: the same \code{grind} calls run either way, so no speed-up is
+expected, and a slow-down means the default is doing more than the explicit proofs did. With 213
+dependents this is a change to batch with other work in the file. Do not build a second bound
+calculus beside \code{HasLogBound}.
+
+\wpheading{wp-20}{WP‑20 Residue-code constructor shared by two sample theorems}{{[}D{]} · ≈ −8 est. · rebuilds 31 · outside the \code{Main} closure}
+
+\code{New/Derivatives/Vacuum/VacuumSampleResidueCode.lean:74–94} and
+\code{OriginalVacuumSampleField.lean:120–140} return the same eleven-component payload (local
+field, finiteness, degree bound, integral samples, value word, product word, two bounds, readback,
+digit readback) and end with the same seven-line anonymous constructor. Factor that tail into one
+theorem taking the field, its finiteness and degree bound, the samples and their readback
+equation. Both existentials keep their statements.
+
+A witness \emph{structure} for the payload becomes worthwhile only with more consumers; the
+candidates are the other users of \code{exists\_integral\_local\_field\_repr}
+(\code{Div/MarkedHeckeCharacterResidueCode}, \code{Div/EdgeColengthResidueWords},
+\code{Div/EdgeRawResidueWords}, \code{New/UpperBound/Kernels/ProjectiveLiftSamples}). If one is
+introduced, its words must be \emph{defined from} the stored field and samples, and it must be
+passed explicitly. A class that picks a field or basis silently would let two projections refer
+to different, merely isomorphic choices.
+
+\wpheading{wp-21}{WP‑21 \code{IndexLe} from a finite support, stated once}{{[}D{]} · unmeasured · rebuilds 27 · \code{TwistedLattice} is inside the \code{Main} closure}
+
+\code{indexLe\_of\_finite\_target\_certificates} (\code{New/Reduction/FiniteTargetIndex.lean:35})
+turns a finite prime support $S$, a loss schedule $E$ and local carrying matrices into
+\code{IndexLe}. Almost none of its argument is specific to projected Poincaré families. The
+general statement belongs in \code{New/Reduction/Lattices/TwistedLattice.lean} beside
+\code{IndexLe.mono} and \code{indexLe\_of\_colengthDvd}:
+
+\begin{quote}
+Given a finite $S$, $E : \mathbb N \to \mathbb N$, for each $\iota$ over $p \in S$ an integral
+matrix $u$ with $\det u \mid p^{E(p)}$ carrying the family into the scaled integral module at
+$(\iota, k(p))$, membership of every family member in that module for $p \notin S$, and
+$\sum_{p \in S} E(p)\log p \le \delta$: then \code{L.IndexLe y δ k}.
+\end{quote}
+
+The proof is the present one: $e = E$ on $S$ and $0$ elsewhere, the identity matrix off $S$,
+\code{inv\_pow\_le\_norm\_of\_dvd} on $S$. Keep the existing theorem as a wrapper. Three things must
+survive the abstraction: $k(p)$ is a signed integer and is not the non-negative loss; the matrix
+is chosen per $\iota$, outside the quantifier over twists; and the hypothesis is exact
+divisibility, with the norm bound derived only at the \code{IndexLe} boundary. With
+\hyperref[wp-06]{WP‑06} in place the sum hypothesis can be given as a bound on a prime-power
+product.
+
+\wpheading{wp-22}{WP‑22 Vacuum degree bounds in normal form}{{[}I{]} identity · readability · small rebuild}
+
+The Fourier field bound recurs in the vacuum sample-field statements as the nested product on
+the left below. As natural numbers it is exactly $96\,h\,M^6 q^{20}$, with no positivity
+assumption:
+
+\begin{Code}
+theorem vacuum_degree_normal_form (h M q : ℕ) :
+    ((12 * h) * (2 * ((M * q) * q ^ 3) ^ 2) ^ 2) * (2 * ((M * q) * q) ^ 2) =
+      96 * h * M ^ 6 * q ^ 20 := by
+  ring
+\end{Code}
+
+The local-field bound is twice that, and the bound for the originally normalised vacuum is
+$192\,h\,M^6 q^{20} d$ with
+$d = \deg \operatorname{minpoly}_{P.K}\bigl((P.\mathrm{vacuumScale}(s)/c)^{\#n}\bigr)$. Define the
+three bounds once in the \code{Parameters} namespace, prove each equal to its present expression,
+and migrate the statements through those equalities. Keep the factor $d$ and keep the three
+bounds distinct: the Fourier-normalised and original vacua do not have interchangeable field
+bounds (\code{New/Derivatives/Vacuum/OriginalVacuumSampleField.lean:25–161} explains when the
+extra adjunction is needed). This changes statements' \emph{spelling}, so it is a refactor of
+types, to be checked by rebuilding every consumer.
+
+\wpheading{wp-23}{WP‑23 Private helpers that should be public}{{[}D{]} · small · do each with other work in its file}
+
+\begin{longtable}{@{}L{0.40\linewidth}L{0.42\linewidth}R{0.12\linewidth}@{}}
+\toprule
+\textbf{Helper} & \textbf{Move} & \textbf{Rebuilds} \\
+\midrule
+private \code{triangularTransferPrefix\_congr\_lt}
+(\code{Div/HeckeTransferLocalPrefix.lean:17–27}) & To
+\code{Lib/General/Algebra/HeckeTransferComposition.lean}, where the prefix is defined; it is
+generic over a semiring & 34 M \\
+\code{constantCoeff\_rescale} (\code{Lib/CM/FormalGroup/IntegralParameter.lean:84}), stated for
+$\mathbb C_p$ & State it over a commutative semiring in a thin power-series file; keep the old
+name as a specialisation. Do not import the CM module into the generic prefix code to reach it & small \\
+private \code{g₃\_eq\_of\_homothety} (\code{Lib/CM/FiniteCurveJetOrbit.lean:26}) & Beside
+\code{g₂\_eq\_of\_mul\_mem\_iff} in \code{Lib/CM/GoodReduction.lean}; optionally both as
+corollaries of one weight-$k$ lemma for \code{PeriodPair.G} (\hyperref[sec-3-6]{§3.6}) & 257 M \\
+private abbreviation \code{Integers} (five files under \code{Div/}) & One shared abbreviation
+beside \code{padicIntegralClosureMap}, after \hyperref[wp-05]{WP‑05} & 34 \\
+Scaled-ideal equality ⇒ lattice-membership equivalence, derived twice
+(\code{FiniteCurveJetOrbit.lean:39–48}, \code{224–230}) & A named lemma in
+\code{GoodReduction.lean} taking
+\code{D.latticeModule = QuadField.scaledIdeal d (c, 1) * C.latticeModule} & 257 M \\
+\bottomrule
+\end{longtable}
+
+Two further candidates are deliberately not scheduled, because the files have more than 600
+dependents each and the gain is a few lines: a direct \code{classIntegral\_smul} specialising
+\code{classIntegral\_map\_mul\_right} (\code{Lib/Adelic/Hecke/ClassSums.lean:432}, used with a
+scalar map at four sites), and naming the rearrangement of \code{QZ.carry\_add\_add\_carry} that
+\code{Lib/ClassField/GaloisCohomology/KummerCyclicClasses.lean:549–552} and \code{634–637}
+rebuild through \code{qify} and \code{grind}. Take them up when those files are rebuilt anyway.
+
+\subsection{Tier C --- design investigations}\label{sec-4-3}
+
+None of these has replacement text. Each names the seam, the invariant that must survive, and
+the first thing to measure. Do not start one without a count of consumers.
+
+\wpheading{wp-24}{WP‑24 Stage-loss vocabulary and a full-mark certificate}{{[}D{]} · \code{Div/MarkedHeckeTransfer\{ResidueRaises, FiniteStages, FullMark, ExceptionalEnvelope\}.lean}}
+
+These four files write out the same expressions for the live-stage scale
+$U(j) = (j+1)(f\,r_p\,t)$, the remaining exponent $C(j) = E - U(j)$, the total credit, the
+budget $\max(2c,\,2L - C_\Lambda)$ and the collision-augmented submodule; the envelope file
+repeats five local definitions in two adjacent statements. Name them once. The bridge lemma is
+$\#\Lambda\,U(j) + \lambda_j = \#\Lambda\,E + \lambda_j - \#\Lambda\,C(j)$ for $j < m$, which
+needs $U(j) \le E$ (\code{mul\_le\_transferExponent}) before the natural subtraction may be cast.
+Keep $C(j)$ a natural number. A named certificate for the two envelope conclusions is a second
+step; if it carries data, expose it as \code{Nonempty} so that an existence statement does not
+become a choice.
+
+\wpheading{wp-25}{WP‑25 A record for the edge-colength pipeline}{{[}D{]} · \code{Div/EdgeColengthResidueWords}, \code{EdgeColengthQuotientReadback}, \code{EdgeColengthQuotientMinor}}
+
+Three consecutive stages return and at once destructure tuples of more than a dozen dependent
+witnesses (field, finiteness, coefficient arrays, three words, bounds, readbacks): outputs at
+35--49, 74--91, 69--85, destructuring at 63--73, 92--99, 89--100. The two five-line binder windows
+that recur across files (\hyperref[app-a]{Appendix A}) are in this cluster. An internal record
+parameterised by field, precision and source matrix, with stage-specific extensions, would name
+the shared components. Public existentials stay as wrappers. Expect this to add lines at first;
+the justification is that every later fact visibly refers to the same field, basis and words.
+
+\wpheading{wp-26}{WP‑26 Shimura-model instances}{{[}D{]} · \code{Lib/Shimura/Eigenspace.lean} · rebuilds 33 M}
+
+The ten-line setup \code{Z\_smooth}, \code{Z\_proper}, \code{W\_projective}, \code{W\_reduced},
+\code{W\_smooth}, \code{R\_noetherian} and three \code{IsCharted} facts appears in full at lines
+570, 650 and 705, and in part at 444 (six lines) and 506 (three). The first two full copies also
+share their residue-characteristic and congruence preparation. Extract that shared congruence
+statement as a lemma first. Only then try a scoped set of model-derived instances. Global
+instances on the projections of \code{X} are not an option: a goal about \code{X.base} does not
+determine \code{X}.
+
+\wpheading{wp-27}{WP‑27 The triangular Hecke-transfer induction as a generic lemma}{{[}D{]} · \code{Div/ValuationAtNonSplitPrimes.lean:798–866}}
+
+\code{sum\_heckeSplit\_chain\_eq\_pow\_smul\_of\_stageTable} is a dependent induction on chain length
+that mixes a double-sum exchange, casts, spherical membership and exponent arithmetic. Its
+skeleton is generic: modules $V_j$ with submodules $W_j$, maps $F_j$, operators $T_{j,i}$, and a
+one-stage relation $\sum_{i' \le i} d_{j,i,i'}\,T_{j+1,i'}(F_j v) = a\,F_j(T_{j,i} v)$ give
+$\sum_{i \le r} c_{j,i}\,T_{j,i}(F^{(j)}v) = a^j F^{(j)}(T_{0,r}v)$ with $c$ the existing
+\code{triangularTransferPrefix}. The generic lemma costs about as much as the present proof, so
+it pays only with a second caller. Use the same finite intervals (\code{Iic r}, \code{Icc i' r})
+so that \code{Finset.sum\_comm'} still applies, and test the boundaries $j = 0$ and $i = r$.
+
+\wpheading{wp-28}{WP‑28 An embedding-matrix interface}{{[}D{]} · \code{New/OneLift/FalseLifts/BottomOfTower.lean:57–170} · rebuilds 13 M}
+
+\code{completeColumns}, \code{rowShear} and their determinant, map and transpose lemmas are
+ring-polymorphic matrix facts about an inclusion matrix $E$ ($E^{\mathsf T}E = 1$,
+$C(U)E = U$, $\det C(U) = \det(E^{\mathsf T}U)$, $H(v,\ell)E = E(1 + v(\ell E))$). They live in a
+false-lifts file. \code{inclMatrix} itself is defined in
+\code{Lib/General/Groups/CongruenceSubgroups.lean:155}, and
+\code{Lib/General/LinearAlgebra/BlockEmbeddings.lean} has related lemmas but imports
+\code{Lib.Weil.DualPair.Defs} and \code{Lib.Weil.Unramified.HeckeGL}. A thin module below both,
+holding only the elementary identities, would let matrix clients drop the Weil dependency.
+Moving code is not shortening: the gain to demonstrate is either fewer entrywise expansions in
+clients (\code{Lib/GLn/Dual.lean}, \code{New/Determinant/Exchange/LargeTriple.lean}) or a
+smaller import closure. \code{BlockEmbeddings} has 229 dependents.
+
+\wpheading{wp-29}{WP‑29 Mirror proofs in the exchange argument}{{[}D{]} · \code{New/Determinant/Exchange/OneSquare.lean}, \code{LargeTriple.lean}; \code{New/Spanning/Unfolding/Moments.lean}}
+
+\begin{itemize}
+\item \code{OneSquare.lean:228–267}: two kernel factorisations each prove that the indicator of a
+  block matrix is the product of the indicators of its blocks. The shared fact is that for
+  jointly injective $f, g$,
+  $\mathbf 1_{\{x\}}(z) = \mathbf 1_{\{f x\}}(f z)\,\mathbf 1_{\{g x\}}(g z)$.
+\item \code{OneSquare.lean:549–620}: two composite-lift lemmas share the linear step
+  $T L' = aL,\ R'L' = b\,RTL' \Rightarrow R' \circ L' = (ba)(R \circ L)$.
+\item \code{Moments.lean:298} and \code{:348}: \code{adjoint\_comp\_rep\_mul\_right} and
+  \code{…\_left}. Whether one follows from the other by adjoint and inverse has not been
+  established.
+\end{itemize}
+
+Keep two typed corollaries, not one theorem with a left/right flag; the character twist and the
+multiplication side differ and are the mathematics. Two sites do not amortise a helper, so search
+\code{TheoremForPartners} and \code{EquivariantDifference} for further instances first.
+
+\wpheading{wp-30}{WP‑30 Seams in the denominator bound}{{[}D{]} · \code{New/Congruences/FirstOrder/DenominatorBound.lean} (1,295 lines) · rebuilds 6 M}
+
+\code{exists\_operator\_ellVal\_le\_liftValuationBound} (lines 1122--1179) does three separable
+things: selects a basis among lift generators, shows a family of diagonal operators preserves an
+integral set, and picks a combination with large eigenvalue norms. Candidate interfaces are a
+basis-selection adapter over \code{exists\_fun\_fin\_finrank\_span\_eq} (also used at
+\code{MainInequality.lean:101–109}) returning $\exists\,n$ and a basis whose vectors lie in the
+spanning set, and a ``good operator'' predicate closed under integral combinations. The long
+statement at lines 533--647 repeats a block of hypotheses that could become a scoped bundle. Keep
+the choice of auxiliary primes before the operator, and keep integrality over the valuation ring,
+not over $\mathbb C$. Inspect \code{CutExponentBounds} and \code{CupProductBound} for a second
+consumer before building anything.
+
+\wpheading{wp-31}{WP‑31 Counting and support lemmas at non-split primes}{{[}D{]} · \code{Div/ValuationAtNonSplitPrimes.lean:117–240}}
+
+\code{sum\_card\_boxes\_le} (117--141) is a column-counting estimate with no number theory in it.
+Lines 143--178 run two mirrored case splits that a ``partner places have the same marked
+indices'' lemma would reduce to one. Lines 181--240 choose diagonal data per place and then
+handle three support cases. Extract only what a second Young-diagram or weight argument would
+use, and keep the inertness and odd-exponent hypotheses in the statement.
+
+\wpheading{wp-32}{WP‑32 Isolate the last implication}{{[}D{]} · \code{New/Main.lean} (65 lines)}
+
+\code{New.zeros\_on\_line} and \code{New.zeta\_zeros\_on\_line} take an arbitrary hypothesis
+\code{h : DirichletLNonvanishingRightOfHalf} and use only the functional equations, yet the file
+imports \code{New.Reduction.OneSidedBound} and with it the whole proof. Moving the two lemmas,
+names unchanged, to a module that imports \code{Statements} and the Mathlib it needs makes the
+final implication checkable in seconds on its own. The cost is real: the proofs use \code{grind}
+and \code{aesop} under the \code{Lib.Speed} simp set and must be re-tested without it. This is an
+architectural change with no line saving.
+
+\wpheading{wp-33}{WP‑33 Declaration-level reachability and a current inventory}{{[}D{]}}
+
+Import reachability says 146 modules are outside \code{Main}'s closure. It says nothing about
+which declarations inside the closure the five theorems use. A traversal of the compiled
+environment from the five constants (types, values, instances) would. Use the result to label
+optional results, not to delete them: declarations used only by elaboration (simp lemmas,
+instances, notation) do not appear in proof terms but are needed to rebuild. Separately,
+\code{README.md} still gives 497 \code{Lib} and 306 \code{New} files; the tree has 510 and 441.
+Generate those figures.
+
+\wpheading{wp-34}{WP‑34 Porting from the compact edition, one theorem at a time}{{[}D{]} · the only route to a large reduction}
+
+\code{README.md} points to an upstream compact edition of about 76,000 code lines against about
+300,000 for the readable edition this tree descends from. That ratio is not a forecast for this
+tree: some compact arguments differ, the compact tree relies on global decidability and simp
+settings this tree does not have, and none of the 146 extension modules exists there. The useful
+unit is one matched declaration behind an unchanged statement here.
+
+\begin{longtable}{@{}L{0.27\linewidth}L{0.51\linewidth}R{0.13\linewidth}@{}}
+\toprule
+\textbf{Candidate} & \textbf{Assessment} & \textbf{Rebuilds} \\
+\midrule
+Transposed-partner existence, \code{Lib/General/LinearAlgebra/PartnerAlgebra.lean:145–151} &
+The compact proof is one application of \code{Equiv.exists\_congr'} in place of three tactic
+lines (−2). Not worth a rebuild of 587 modules on its own & 587 M \\
+Procyclic image, \code{Lib/General/Topology.lean:86–122} & The compact proof replaces explicit
+radius and residue-level bookkeeping by a convergence lemma
+($u_n \equiv z \bmod p^{n+c} \Rightarrow u_n \to z$) and closedness of the image. Port it as two
+short named steps, not as the nested term & 812 M \\
+Fitting bound, \code{Lib/General/Algebra/BlockFittingBound.lean} & 181 lines here against 30
+there, but this file also provides \code{DivisibleQuot} and a stronger theorem with consumers.
+Only the common \code{exists\_rows\_addVal\_det\_le} (39 vs 17 lines) is comparable & --- \\
+Reflection step, \code{New/Main.lean:28–65} & Keep the explicit reflected-zero witness; at most
+let a small \code{grind} call close the final inequalities & 1 M \\
+Endgame (\code{MainInequality}, \code{OneSidedBound}) & The compact version uses a different
+missing-rank estimate, error budget and window interface. Porting it is a mathematical proof
+replacement & --- \\
+\bottomrule
+\end{longtable}
+
+Rule for each port: the new theorem has the same type as the old one, or implies it through a
+proved adapter; its axioms and build cost are recorded before the old proof is deleted; and the
+net count includes every bridge lemma. Several of the best candidates sit in files with hundreds
+of dependents, so collect them and pay for the rebuild once.
+
+\wpheading{wp-35}{WP‑35 A general degree lemma from conjugate roots}{{[}D{]} · \code{Lib/CM/FiniteCurveJetOrbit.lean:126–147}}
+
+\code{natDegree\_minpoly\_curveParameter\_le} is CM-specific only in producing a polynomial that
+vanishes on the conjugates. The rest --- conjugates are the roots of the minimal polynomial,
+characteristic zero makes them distinct, so their number is at most the degree of any non-zero
+polynomial vanishing on them --- would be
+\code{(minpoly K a).natDegree ≤ F.natDegree} from \code{IsIntegral K a}, \code{F ≠ 0} and
+\code{∀ σ, F.eval (σ a) = 0}. The same root count appears in
+\code{FiniteComplexOrbitField.lean:104–109}. Worth stating if a third finite-orbit client
+appears.
+
+\section{Suggested order}\label{sec-5}
+
+\begin{longtable}{@{}lL{0.50\linewidth}L{0.36\linewidth}@{}}
+\toprule
+\textbf{Batch} & \textbf{Contents} & \textbf{Why here} \\
+\midrule
+0 & Baseline at the pinned toolchain: default build, \code{PrintAxioms}, \code{\#check @…} output
+for the declarations in WP‑10 and WP‑18 & Nothing below can be judged without it \\
+1 & WP‑01 & Already compiled as whole modules with matching types and axioms. What remains is
+rebuilding the 36 other dependents, which also exercises both gates on the \code{Main} closure \\
+2 & WP‑02, WP‑06, WP‑08, WP‑11 & Leaf files, 0--20 dependents, no new abstraction \\
+3 & WP‑03 + WP‑04 + WP‑05 as one change & They overlap in
+\code{MarkedEdgeSmithProjection} and \code{FiniteJetValuationComparison}; one rebuild of 34
+modules \\
+4 & WP‑07, then WP‑12 except its last row & Independent; 52 and at most 5 dependents \\
+5 & WP‑09, WP‑10 & Inside the \code{Main} closure. Keep the API-sensitive WP‑10 in a commit of
+its own \\
+6 & WP‑13 stage 1, then stage 2 client by client & Needs the new leaf module; measure as you go \\
+7 & WP‑15, WP‑16, WP‑17 & The colength cluster. The two lemmas already compile standalone;
+convert one consumer at a time \\
+8 & WP‑14 & Probe with the small induction lemma, then the helper and its two clients \\
+9 & WP‑18, WP‑19, WP‑20, WP‑21, WP‑22, WP‑23 & Each batched with other work in its file \\
+10 & Tier C, by consumer count & Only after a measurement says the abstraction pays \\
+\bottomrule
+\end{longtable}
+
+One logical change per commit. A change that fails to compile after a reasonable attempt is
+reverted and recorded, not forced through with broader automation.
+
+\section{Site tables}\label{sec-6}
+
+\subsection{Valuation ring and non-unit prime (WP‑05)}\label{sec-6-1}
+
+\begin{longtable}{@{}L{0.50\linewidth}L{0.16\linewidth}L{0.16\linewidth}L{0.10\linewidth}@{}}
+\toprule
+\textbf{File} & \textbf{Instance} & \textbf{Non-unit} & \textbf{Ring as} \\
+\midrule
+\code{New/Derivatives/FormalGroup/FiniteJetValuationComparison.lean} & 108--110 & 111--113 & full \\
+\code{Div/MarkedEdgeSmithProjection.lean} & 76--78 & --- & \code{O} \\
+\code{Div/PadicResidueHenselian.lean} & 71--73 & --- & \code{S} \\
+\code{Div/PadicResidueMonicPresentation.lean} & 38--40 & --- & \code{S} \\
+\code{Div/PadicSmithBasisWord.lean} & 69--71 & 72--74 & \code{Integers L} \\
+\code{Div/PadicSmithResidueColength.lean} & 37--39 & 40--42 & \code{Integers L} \\
+\code{Div/PadicSmithResidueColength.lean} & 69--71 & 72--74 & \code{Integers L} \\
+\bottomrule
+\end{longtable}
+
+All seven files already have \code{FiniteJetValuationComparison} in their import closure.
+
+\subsection{Digit readback (WP‑13)}\label{sec-6-2}
+
+\begin{longtable}{@{}L{0.52\linewidth}L{0.30\linewidth}L{0.10\linewidth}@{}}
+\toprule
+\textbf{File} & \textbf{Declaration} & \textbf{Lines} \\
+\midrule
+\code{New/Derivatives/FormalGroup/FiniteJetResidueTableCode.lean} & private \code{baseDigit\_eq\_getElem}; used at 63--70 & 51--55 \\
+\code{New/Derivatives/Vacuum/VacuumSampleResidueCode.lean} & \code{vacuumSampleResidueWord\_digit} & 50--63 \\
+\code{Div/IntegralCoefficientWord.lean} & \code{source\_integral\_word\_digit} & 41--50 \\
+\code{Div/EdgeDepthWords.lean} & \code{edgeDepthExponentWord\_digit} & 68--80 \\
+\code{Div/MarkedPackedSmithInput.lean} & \code{smith\_exponent\_word\_digit} & 23--34 \\
+\code{Div/PadicResidueMonicWords.lean} & \code{packed\_word\_digit} (with \code{packCoordinates}, \code{packed\_word\_lt}, 24--55) & 36--48 \\
+\bottomrule
+\end{longtable}
+
+\subsection{Magnitude weakening calls (WP‑19)}\label{sec-6-3}
+
+\code{New/Reduction/Data/Magnitudes.lean}, lines 422, 427, 453, 458, 478 (no case split), 483,
+490, 500, 505, 517, 522, 527, 532, 537, 542. The existing default comparison proof is at line 394.
+
+\subsection{Modules that do not depend on \code{Lib.Speed}}\label{sec-6-4}
+
+\code{Statements}; \code{Lib/Analytic/\{LaplaceMoments, SignedLaplaceCutoff\}};
+\code{Lib/General/Algebra/\{HeckeTransferComposition, HeckeTransferIntegerCoefficients,
+HeckeTransferIntegerTable, PowerSeriesInversePrefix, PowerSeriesInversePrefixRescale\}};
+\code{Lib/General/NumberTheory/FinitePowerCoefficientField};
+\code{New/Derivatives/FormalGroup/\{FiniteJetCoefficientCut, FiniteJetLinearDescent\}};
+\code{New/Reduction/Lattices/ColengthSmithResidueFactorization};
+\code{New/Spanning/Frames/WeightedShells};
+\code{Div/\{EdgeRawInputOrdinals, IntegralCoefficientWord, LocalizedFamilyIntegralWords,
+LocalizedFamilyPacket\}}. Edits to these (WP‑01, WP‑12, WP‑13, WP‑16, WP‑23) must not add an
+import that reaches \code{Lib.Base}.
+
+\appendix
+
+\section{What was checked for this guide}\label{app-a}
+
+Two kinds of evidence stand behind the status tags. The first table lists what has been through
+the compiler, with Lean 4.35.0, the pinned Mathlib and the project's options
+(\code{autoImplicit = false}, \code{maxSynthPendingDepth = 3}, \code{maxHeartbeats = 4000000}).
+The second lists static checks of the sources at commit \code{a97af6a45}. \textbf{The full
+project has not been built with any of these changes}, the comparator and external checkers
+have not been run, and no timing has been taken.
+
+\begin{longtable}{@{}L{0.40\linewidth}L{0.54\linewidth}@{}}
+\toprule
+\textbf{Compiled} & \textbf{Scope} \\
+\midrule
+WP‑01, both edits & The two whole modules, original and edited. Types with universe parameters
+and axiom lists identical for the two changed theorems and for the downstream
+\code{inverseOnePrefix\_getD\_rescale}. No other dependent rebuilt \\
+WP‑12 adapters & \code{List.getD\_map\_zero}, \code{readback\_of\_map\_eq}, and the
+\code{map\_aeval} and rescale statements, as standalone declarations \\
+WP‑13 & The list, \code{ofFn}, bound and row-major lemmas; separately, the eight declarations
+of the named-packing alternative \\
+WP‑14 & \code{bounded\_chain\_transport} only. The assembly helper is not compiled \\
+WP‑15, WP‑16 & The two general lemmas, with the narrow imports given in each package \\
+WP‑22 & The two degree identities \\
+\bottomrule
+\end{longtable}
+
+Every compiled declaration depends only on \code{propext}, \code{Classical.choice} and
+\code{Quot.sound}, or on a subset. Standalone compilation shows that a lemma is true as stated.
+It does not show that the project's call sites accept it.
+
+\begin{longtable}{@{}L{0.40\linewidth}L{0.54\linewidth}@{}}
+\toprule
+\textbf{Static check} & \textbf{Result} \\
+\midrule
+Census & 953 modules; 481,501 physical lines; 30,043,893 bytes. \code{Lib} 510 / 282,114;
+\code{New} 441 / 199,349; \code{Main} and \code{Statements} 2 / 38 \\
+Local import graph & 1,973 edges; closure of \code{Main} 807 modules / 467,269 lines; outside
+146 / 14,232 (80 under \code{New/UpperBound}, 23 \code{New/Derivatives}, 18 \code{New/Reduction},
+10 \code{New/Determinant}, 5 \code{Lib/CM}, 5 \code{Lib/General}, 4 \code{New/Congruences},
+1 \code{Lib/ClassField}); no \code{Lib} → \code{New} edge; 936 modules reach \code{Lib.Speed}
+counting itself; 19 direct local imports already supplied transitively \\
+Duplicate scan & Declarations of four or more lines, whitespace-normalised: no two identical;
+one pair identical up to the declared name (WP‑11). Five-line windows of at least 160 characters
+recurring in three or more files: two, both binder lists in \code{Div/EdgeColength*} and
+\code{Div/EdgeRaw*} (WP‑25) \\
+Edit anchors, Tier A & For WP‑01 to WP‑03 and WP‑06 to WP‑10 the exact text to be replaced
+is present, once, at the stated lines; applying the edits to a scratch copy gives the measured
+line counts. WP‑04, WP‑05, WP‑11 and WP‑12 were written against the lines quoted and not
+applied \\
+Name clashes & None of the new declaration names used in this guide is already declared in the
+project \\
+Import placement & Every ``already imports'' and ``adds $n$ modules'' statement was computed from
+the graph; ``Rebuilds'' is the size of the reverse import closure \\
+Site counts & The tables in §6 and the counts in WP‑05, 13, 18, 19 and 26 were recomputed by
+search over the tree \\
+Semantic plausibility & For WP‑02, 03, 04, 07 and 14 the statements of the theorem being reused
+and of its client were read side by side. This is a reading, not a proof that they unify \\
+\bottomrule
+\end{longtable}
+
+Reverse-dependency counts and line numbers will drift as the tree changes; the import-graph
+facts are cheap to recompute and should be recomputed before a batch is started.
+
+\end{document}
