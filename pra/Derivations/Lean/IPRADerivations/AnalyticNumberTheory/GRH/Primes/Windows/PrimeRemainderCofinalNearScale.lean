@@ -23,7 +23,7 @@ open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {Γ : List (Fm PTm 1)}
 
-def nearExponent (t : PTm 1) : PTm 1 := num 2500+num 206*t
+def nearExponent (t : PTm 1) : PTm 1 := num 62501+num 214*t
 
 def toleranceExponent (t : PTm 1) : PTm 1 := num 13+(nearExponent t+two)
 
@@ -35,7 +35,7 @@ def atNear (s : Inputs) (n t : PTm 1) : Inputs :=
 
 private def cost (s : Inputs) (t : PTm 1) : PTm 1 :=
   nearExponent t+(pairScaleFloor s.leftModulus s.rightModulus s.twist s.length (toleranceExponent t)+
-    ((num 2816*phi s.leftModulus+one)+s.leftModulus))
+    ((num 11*phi s.leftModulus+one)+s.leftModulus))
 
 /-- The cutoff floor pays both source thresholds and the near power loss. -/
 def cutoffFloor (s : Inputs) (t : PTm 1) : PTm 1 := pw two (nearExponent t*cost s t)
@@ -45,14 +45,14 @@ theorem cofinal_guards (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cut
     let a := (atNear s n t).geometry.scale
     Γ ⊢[PRAAx] (le (pw a k) n ⋏ lt n (pw a (succ k))) ⋏
       le (pairScaleFloor s.leftModulus s.rightModulus s.twist s.length (toleranceExponent t)) a ⋏
-      le (num 2816*phi s.leftModulus+one) a ⋏ le s.leftModulus (pw a (num 6)) ⋏
-      le (pw a (num 2500)) n := by
+      le (num 11*phi s.leftModulus+one) a ⋏ le s.leftModulus (pw a (num 6)) ⋏
+      le (pw a (num 2500)) n ⋏ le (num 62501) a := by
   intro k a
   let J := pairScaleFloor s.leftModulus s.rightModulus s.twist s.length (toleranceExponent t)
-  let P := num 2816*phi s.leftModulus+one
+  let P := num 11*phi s.leftModulus+one
   let R := cost s t
   have kpos : Γ ⊢[PRAAx] le one k :=
-    le_trans (Common.one_le_succ (num 2499)) (le_add_right (num 2500) (num 206*t))
+    le_trans (Common.one_le_succ (num 62500)) (le_add_right (num 62501) (num 214*t))
   have kRange : Γ ⊢[PRAAx] le k R := le_add_right k _
   have bounds := chosen_near_scale_bounds n k R kpos kRange large
   have room : Γ ⊢[PRAAx] le R a := le_trans (amplitude_absorb R) bounds.andE₁
@@ -63,9 +63,11 @@ theorem cofinal_guards (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cut
   have modulus : Γ ⊢[PRAAx] le s.leftModulus (pw a (num 6)) :=
     le_trans (le_add_left s.leftModulus P) (le_trans extra (le_base_pw (Common.one_le_succ (num 5))))
   have ha : Γ ⊢[PRAAx] le one a := pw_one_le Common.one_le_two _
-  have klog : Γ ⊢[PRAAx] le (num 2500) k := le_add_right (num 2500) (num 206*t)
+  have kLarge : Γ ⊢[PRAAx] le (num 62501) k := le_add_right (num 62501) (num 214*t)
+  have klog : Γ ⊢[PRAAx] le (num 2500) k :=
+    le_trans (le_of_eq_add (d := num 60001) (by ipra_ring)) kLarge
   exact .andI bounds.andE₂ (.andI floor (.andI loss (.andI modulus
-    (le_trans (pw_le_pw_exp ha klog) bounds.andE₂.andE₁))))
+    (.andI (le_trans (pw_le_pw_exp ha klog) bounds.andE₂.andE₁) (le_trans kLarge (le_trans kRange room))))))
 
 /-- Once the near cutoff exceeds the explicit floor, the fixed places
 and terminal data give the requested positive-remainder power bound. -/
@@ -78,7 +80,7 @@ theorem cofinal_near_bound (s : Inputs)
     (smallScale : Γ ⊢[PRAAx] le a₀ (atNear s n t).geometry.scale)
     (smallPlaces : Γ ⊢[PRAAx] le c (u*pw a₀ (num 6)))
     (logPositive : Γ ⊢[PRAAx] le one logDen)
-    (logBound : Γ ⊢[PRAAx] le logB (num 4*pw (atNear s n t).geometry.scale (num 24)*logDen))
+    (logBound : Γ ⊢[PRAAx] le logB (pw (atNear s n t).geometry.scale (num 25)*logDen))
     (hrv : Γ ⊢[PRAAx] le (auxiliaryRank n) dim)
     (hLevel : Γ ⊢[PRAAx] le (num 5) level)
     (terminal : Γ ⊢[PRAAx] terminalComparisons (atNear s n t) u c n (nearRank n) logB logDen (auxiliaryRank n)
@@ -94,7 +96,7 @@ theorem cofinal_near_bound (s : Inputs)
   have guards := cofinal_guards s n t large
   exact paired_near_power_bound config u c n a₀ (nearExponent t) t logB logDen
     dim level height vp vm gp gm eu el srcF srcG guards.andE₂.andE₁ guards.andE₁
-    guards.andE₂.andE₂.andE₁ (le_add_left (num 206*t) (num 2500)) hu smallScale smallPlaces
+    guards.andE₂.andE₂.andE₁ (le_add_left (num 214*t) (num 62501)) hu smallScale smallPlaces
     guards.andE₂.andE₂.andE₂.andE₁ (le_refl (toleranceExponent t)) logPositive logBound hrv hLevel terminal
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCofinalNearScale

@@ -54,26 +54,25 @@ theorem positive_gap_power (n m A C D K a k p t : PTm v)
   exact le_trans raised (mul_le_mul_left (pw D (two*t)) paid)
 
 /-- The original level-logarithm and place losses, together with the
-unit for the far window, are at most the 103rd power of the scale. -/
+unit for the far window, are at most the 107th power of the scale. -/
 theorem polynomial_loss (a q : PTm v)
     (ha : Δ ⊢[PRAAx] le one a)
-    (size : Δ ⊢[PRAAx] le (num 2816*phi q+one) a) :
-    Δ ⊢[PRAAx] le (num 11*phi q*pw a (num 6)*pw (num 4*pw a (num 24)) (num 4)+one) (pw a (num 103)) := by
-  let P := pw a (num 102)
-  have readLog : Δ ⊢[PRAAx] pw (num 4*pw a (num 24)) (num 4) ≐ num 256*pw a (num 96) :=
-    (pw_mul_bases (num 4) (pw a (num 24)) (num 4)).eqTrans
-      (congrMul (pw_numeral 4 4) ((pw_pow a (num 24) (num 4)).eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl a))))
-  have readP : Δ ⊢[PRAAx] pw a (num 6)*pw a (num 96) ≐ P :=
-    (pw_add a (num 6) (num 96)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl a))
-  have expand : Δ ⊢[PRAAx] num 11*phi q*pw a (num 6)*pw (num 4*pw a (num 24)) (num 4)+one ≐
-      num 2816*phi q*P+one :=
+    (size : Δ ⊢[PRAAx] le (num 11*phi q+one) a) :
+    Δ ⊢[PRAAx] le (num 11*phi q*pw a (num 6)*pw (pw a (num 25)) (num 4)+one) (pw a (num 107)) := by
+  let P := pw a (num 106)
+  have readLog : Δ ⊢[PRAAx] pw (pw a (num 25)) (num 4) ≐ pw a (num 100) :=
+    (pw_pow a (num 25) (num 4)).eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl a))
+  have readP : Δ ⊢[PRAAx] pw a (num 6)*pw a (num 100) ≐ P :=
+    (pw_add a (num 6) (num 100)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl a))
+  have expand : Δ ⊢[PRAAx] num 11*phi q*pw a (num 6)*pw (pw a (num 25)) (num 4)+one ≐
+      num 11*phi q*P+one :=
     (congrAdd (congrMul (.eqRefl _) readLog) (.eqRefl one)).eqTrans
-      ((by ipra_ring : Δ ⊢[PRAAx] _ ≐ num 2816*phi q*(pw a (num 6)*pw a (num 96))+one).eqTrans
+      (((congrAdd (mul_assoc (num 11*phi q) _ _) (.eqRefl one))).eqTrans
         (congrAdd (congrMul (.eqRefl _) readP) (.eqRefl one)))
-  have sum : Δ ⊢[PRAAx] le (num 2816*phi q*P+one) ((num 2816*phi q+one)*P) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left (num 2816*phi q*P) (pw_one_le ha _))
-  have readPower : Δ ⊢[PRAAx] a*P ≐ pw a (num 103) :=
-    (mul_comm a P).eqTrans (pw_succ a (num 102)).eqSymm
+  have sum : Δ ⊢[PRAAx] le (num 11*phi q*P+one) ((num 11*phi q+one)*P) :=
+    le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left (num 11*phi q*P) (pw_one_le ha _))
+  have readPower : Δ ⊢[PRAAx] a*P ≐ pw a (num 107) :=
+    (mul_comm a P).eqTrans (pw_succ a (num 106)).eqSymm
   exact le_trans (le_congr expand.eqSymm (.eqRefl _) sum)
     (le_congr (.eqRefl _) readPower (mul_le_mul_right P size))
 
@@ -89,15 +88,15 @@ theorem paired_near_power_bound (s : Inputs)
     (scale : Γ ⊢[PRAAx] le
       (pairScaleFloor s.leftModulus s.rightModulus s.twist s.length s.exponent) s.geometry.scale)
     (scaleRange : Γ ⊢[PRAAx] le (pw s.geometry.scale k) n ⋏ lt n (pw s.geometry.scale (succ k)))
-    (scaleLoss : Γ ⊢[PRAAx] le (num 2816*phi s.leftModulus+one) s.geometry.scale)
-    (power : Γ ⊢[PRAAx] le (num 206*t) k)
+    (scaleLoss : Γ ⊢[PRAAx] le (num 11*phi s.leftModulus+one) s.geometry.scale)
+    (power : Γ ⊢[PRAAx] le (num 214*t) k)
     (hu : Γ ⊢[PRAAx] le one u)
     (smallScale : Γ ⊢[PRAAx] le a₀ s.geometry.scale)
     (smallPlaces : Γ ⊢[PRAAx] le c (u*pw a₀ (num 6)))
     (modulus : Γ ⊢[PRAAx] le s.leftModulus (pw s.geometry.scale (num 6)))
     (tolerance : Γ ⊢[PRAAx] le (num 13+(k+two)) s.exponent)
     (logPositive : Γ ⊢[PRAAx] le one logDen)
-    (logBound : Γ ⊢[PRAAx] le logB (num 4*pw s.geometry.scale (num 24)*logDen))
+    (logBound : Γ ⊢[PRAAx] le logB (pw s.geometry.scale (num 25)*logDen))
     (hrv : Γ ⊢[PRAAx] le (auxiliaryRank n) dim)
     (hLevel : Γ ⊢[PRAAx] le (num 5) level)
     (terminal : Γ ⊢[PRAAx] terminalComparisons s u c n (nearRank n) logB logDen (auxiliaryRank n)
@@ -115,7 +114,7 @@ theorem paired_near_power_bound (s : Inputs)
   let A := remainderPos near x (scalarAt f.centerNeg x)
   let C := remainderNeg near x (scalarAt f.centerPos x)
   let q := scalarAt near.modulus x
-  let K := num 11*phi q*pw a (num 6)*pw (num 4*pw a (num 24)) (num 4)+one
+  let K := num 11*phi q*pw a (num 6)*pw (pw a (num 25)) (num 4)+one
   have floor := (pair_scale_guards s.leftModulus s.rightModulus s.twist s.length s.exponent a scale).andE₁
   have h4 : Γ ⊢[PRAAx] le (num 4) a := le_trans
     (le_of_eq_add (d := s.exponent+num 4) (by ipra_ring)) floor
@@ -141,12 +140,12 @@ theorem paired_near_power_bound (s : Inputs)
       fin_cases i
       rfl
     simp only [scalarAt, identity, Syn.subst_id]
-  have hLoss : Γ ⊢[PRAAx] le K (pw a (num 103)) :=
+  have hLoss : Γ ⊢[PRAAx] le K (pw a (num 107)) :=
     polynomial_loss a q ha (qRead.symm ▸ scaleLoss)
-  have hPower : Γ ⊢[PRAAx] le (two*num 103*t) k :=
+  have hPower : Γ ⊢[PRAAx] le (two*num 107*t) k :=
     le_congr (by ipra_ring) (.eqRefl _) power
   have bound := paired_rank_bound s u c n m a₀ (k+two) logB logDen r dim level height vp vm gp gm eu el
     srcF srcG scale hu smallScale smallPlaces modulus rankCap tolerance logPositive logBound hr hrv hLevel terminal
-  exact positive_gap_power n m A C D K a k (num 103) t ha scaleRange.andE₁ square hLoss hPower bound
+  exact positive_gap_power n m A C D K a k (num 107) t ha scaleRange.andE₁ square hLoss hPower bound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderNearPowerBound

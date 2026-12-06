@@ -37,7 +37,7 @@ theorem paired_rank_bound (s : Inputs)
     (rank : Γ ⊢[PRAAx] le m (pw s.geometry.scale k))
     (tolerance : Γ ⊢[PRAAx] le (num 13+k) s.exponent)
     (logPositive : Γ ⊢[PRAAx] le one logDen)
-    (logBound : Γ ⊢[PRAAx] le logB (num 4*pw s.geometry.scale (num 24)*logDen))
+    (logBound : Γ ⊢[PRAAx] le logB (pw s.geometry.scale (num 25)*logDen))
     (hr : Γ ⊢[PRAAx] le one r) (hrv : Γ ⊢[PRAAx] le r dim)
     (hLevel : Γ ⊢[PRAAx] le (num 5) level)
     (terminal : Γ ⊢[PRAAx] terminalComparisons s u c n m logB logDen r dim level height vp vm gp gm eu el) :
@@ -48,7 +48,7 @@ theorem paired_rank_bound (s : Inputs)
     let cp := scalarAt f.centerPos x
     let cn := scalarAt f.centerNeg x
     let D := remainderDen near x
-    let K := num 11*phi (scalarAt near.modulus x)*pw a (num 6)*pw (num 4*pw a (num 24)) (num 4)+one
+    let K := num 11*phi (scalarAt near.modulus x)*pw a (num 6)*pw (pw a (num 25)) (num 4)+one
     Γ ⊢[PRAAx] le (m*remainderPos near x cn) (m*remainderNeg near x cp+D*K) := by
   intro x a f near cp cn D K
   have floor := (pair_scale_guards s.leftModulus s.rightModulus s.twist s.length s.exponent a scale).andE₁
@@ -62,7 +62,7 @@ theorem paired_rank_bound (s : Inputs)
   have hPlace := place_ratio_payment a a₀ u c s.leftModulus smallScale smallPlaces modulus
   have bound := paired_near_bound s u c n m logB logDen r dim level height vp vm gp gm eu el
     srcF srcG scale hu hPlace hr hrv hLevel terminal
-  exact rank_scaled_remainder (scalarAt near.modulus x) m logB logDen (pw a (num 6)) (num 4*pw a (num 24))
+  exact rank_scaled_remainder (scalarAt near.modulus x) m logB logDen (pw a (num 6)) (pw a (num 25))
     (pw a s.exponent) u c D (remainderPos near x cn) (remainderNeg near x cp)
     (pw_one_le h1 _) hu logPositive hRatio logBound farError bound
 
