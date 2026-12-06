@@ -135,7 +135,9 @@ theorem weighted_window_correction (start N C q h c K p a b tpos tneg den A D : 
       (N*(num 3*A)) D := by
   let x := tableData (correctedTable C q h c) q K p a b tpos tneg den
   let y := tableData (valueTable C q h c) q K p a b tpos tneg den
-  refine GaussianRationalRiemannRefinement.sum_distance (offB body) (offB body) N (pairT start x) (pairT start y) (num 3*A) D hD (.allI (.impI ?_))
+  refine GaussianRationalRiemannRefinement.sum_distance (offB body) (offB body) N (pairT start x) (pairT start y) (num 3*A) D hD ?_
+  ipra_enter [hin] with [hc := hCycle] using [subst_bounded, cycleSum, GaussianRationalFiniteSum.subst_sum,
+    subst_valueTable, PTm.subst_mul]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := s start+var 0
@@ -145,9 +147,6 @@ theorem weighted_window_correction (start N C q h c K p a b tpos tneg den A D : 
   let W := weightedPhase (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) (succ i)
   have hqs : Δ ⊢[PRAAx] le one (s q) := (Order.shift_one_le hq).wk
   have hDs : Δ ⊢[PRAAx] le one (s D) := (Order.shift_one_le hD).wk
-  have hc : Δ ⊢[PRAAx] bounded (cycleSum (s C) (s q) (s h) (s c)) (s q*s A) (s D) := by
-    simpa only [Δ, Fm.shift, Syn.shift, s, subst_bounded, cycleSum, GaussianRationalFiniteSum.subst_sum,
-      subst_valueTable, PTm.subst_mul] using hCycle.shift.wk
   have hd' := Multiplicative.rem_lt' (Common.pos_of_one_le hqs) (succ i)
   have error := correctedTable_entry_distance (s C) (s q) (s h) (s c) d (s A) (s D) hqs hDs hd' hc
   have wcap : Δ ⊢[PRAAx] bounded W (num 3) one :=

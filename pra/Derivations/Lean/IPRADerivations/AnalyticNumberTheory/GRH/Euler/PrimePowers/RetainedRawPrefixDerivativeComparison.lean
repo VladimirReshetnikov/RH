@@ -92,19 +92,16 @@ theorem linear_prefix_retime (q o c K s p l v b tpos tneg D r B : PTm n)
   let E := D*unit v
   have hE := positive_product D (unit v) hD (unit_positive v)
   have rows : Γ ⊢[PRAAx] liveRows linearBody f (succ r) C E x (pairT k y) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi] with [hqs := hq] using [Fm.subst_eq, PTm.subst_succ, PTm.subst_pred]
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (succ (sh r)) :: Γ.map Fm.shift
-    have hqs : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-      simpa only [Δ,sh,Syn.shift,Fm.shift,Fm.subst_eq,PTm.subst_succ,PTm.subst_pred] using hq.shift.wk
     have hos : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := by
       simpa only [Δ,sh,Syn.shift,subst_count] using (Order.shift_lt ho).wk
     have hcs : Δ ⊢[PRAAx] le (num 552) (sh c) := by
       simpa only [Δ,sh,Syn.shift,PTm.subst_num] using (Order.shift_le hc).wk
     have hBs : Δ ⊢[PRAAx] le (succ (sh r)) (unit (sh B)) := by
       simpa only [Δ,sh,Syn.shift,PTm.subst_succ,subst_unit] using (Order.shift_le hB).wk
-    have hi : Δ ⊢[PRAAx] lt i (succ (sh r)) := Prf.hyp0
     have near := scale_linear_row (sh q) (sh o) (sh c) (sh K) (sh s) (sh p) (sh l) (sh v) (sh b)
       (sh tpos) (sh tneg) (sh D) (succ i) (sh B) hqs hos hcs (Order.shift_one_le hb).wk (Common.one_le_succ _) (Order.shift_one_le hD).wk
       (le_trans hi hBs) (Order.shift_le hvp).wk (Order.shift_le hvl).wk (Order.shift_le hps).wk (Order.shift_le hls).wk

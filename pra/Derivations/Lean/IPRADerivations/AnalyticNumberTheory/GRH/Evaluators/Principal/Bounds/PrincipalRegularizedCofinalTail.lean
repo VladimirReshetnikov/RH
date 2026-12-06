@@ -156,32 +156,14 @@ theorem cofinal_at_later (q t steps K p a b tpos tneg den R d A z C B : PTm n)
       (two*cost q R C B d*pred (unit steps)) (unit (t+steps)) := by
   let x := sampleData q K p a b tpos tneg den A z d
   have rows : Γ ⊢[PRAAx] geometricPathRows sampleBody x t steps (cost q R C B d) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hab' := hab, hR' := hR, hr' := hRs, hB' := hB, hC' := hC, hs' := hs, hz' := hz,
+      hp' := hp, hk' := hK] using [subst_le, PTm.subst_mul, subst_bounded, ComplexPhase.subst_coefficient,
+      one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_cutoff, PTm.subst_num,
+      subst_regularizingFactor, subst_coordinate, Fm.subst_eq, subst_displacement, subst_commonPhaseClock,
+      subst_rawClock]
     let sh (v : PTm n) := Syn.shift v
     let j : PTm (n+1) := var 0
     let Δ := lt j (sh steps) :: Γ.map Fm.shift
-    have hab' : Δ ⊢[PRAAx] le (sh b) (sh d*sh a) := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_le, PTm.subst_mul] using hab.shift.wk
-    have hR' : Δ ⊢[PRAAx] bounded (ComplexPhase.coefficient (sh tpos) (sh tneg) (sh den)) (sh R) one := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_bounded, ComplexPhase.subst_coefficient, one,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hR.shift.wk
-    have hr' : Δ ⊢[PRAAx] le (sh R) (cutoff (sh q) (sh d) (sh t)) := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_le, subst_cutoff] using hRs.shift.wk
-    have hB' : Δ ⊢[PRAAx] le (num 10*sh B) (cutoff (sh q) (sh d) (sh t)) := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_le, subst_cutoff, PTm.subst_mul, PTm.subst_num] using hB.shift.wk
-    have hC' : Δ ⊢[PRAAx] bounded (regularizingFactor (sh A) (sh z)) (sh C) one := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_bounded, subst_regularizingFactor, one,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hC.shift.wk
-    have hs' : Δ ⊢[PRAAx] bounded (coordinate (sh a) (sh b) (sh tpos) (sh tneg) (sh den)) (sh B) one := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_bounded, subst_coordinate, one,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hs.shift.wk
-    have hz' : Δ ⊢[PRAAx] sh z ≐ displacement (sh A) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, Fm.subst_eq, subst_displacement] using hz.shift.wk
-    have hp' : Δ ⊢[PRAAx] le (commonPhaseClock (sh q) (sh t) (sh steps) (sh a) (sh b) (sh tpos) (sh tneg)
-        (sh den) (sh B) (sh d)) (sh p) := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_le, subst_commonPhaseClock] using hp.shift.wk
-    have hk' : Δ ⊢[PRAAx] le (rawClock (sh p) (sh b)) (sh K) := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_le, subst_rawClock] using hK.shift.wk
     have longer : Δ ⊢[PRAAx] le (cutoff (sh q) (sh d) (sh t)) (cutoff (sh q) (sh d) (sh t+j)) :=
       cutoff_monotone (sh q) (sh d) (le_add_right (sh t) j)
     have h := shell (sh q) (sh t+j) (sh K) (sh p) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (sh R) (sh d)

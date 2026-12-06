@@ -43,29 +43,15 @@ theorem window (H K p a b tpos tneg den A j d t B V : PTm n)
     (hHB : Γ ⊢[PRAAx] le H (unit B)) (hAR : Γ ⊢[PRAAx] le A (outer V))
     (h : Γ ⊢[PRAAx] le (p+B*monus (outer V) A) (two*quo (succ d) (num 5))) :
     Γ ⊢[PRAAx] weightRows H K p a b tpos tneg den A j d (displacement A a b tpos tneg den) (num 15) (unit p) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hH := hHB, hK' := hK, hz' := hz, hj' := hnew, ht' := ht, ha' := hAR,
+    h' := h] using [subst_le, GaussianCoefficientNameBounds.subst_unit, subst_rawClock,
+    GaussianRationalMetric.subst_bounded, subst_displacement, one, ConciseIPRA.PTm.subst_zero,
+    ConciseIPRA.PTm.subst_succ, RawCharacterCommonTaylorRow.subst_meshPrecisionAtRadius,
+    RawCharacterCommonTaylorRow.subst_observationClockAtRadius, subst_outer, PTm.subst_add, PTm.subst_mul,
+    PTm.subst_monus, subst_ap2, PTm.subst_num, two]
   let s (x : PTm n) : PTm (n+1) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (s H) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (s H) := Prf.hyp0
-  have hH : Δ ⊢[PRAAx] le (s H) (unit (s B)) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,GaussianCoefficientNameBounds.subst_unit] using hHB.shift.wk
-  have hK' : Δ ⊢[PRAAx] le (RawCharacterRealWeightAgreement.rawClock (s t) (s b)) (s K) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,subst_rawClock] using hK.shift.wk
-  have hz' : Δ ⊢[PRAAx] bounded (displacement (s A) (s a) (s b) (s tpos) (s tneg) (s den)) (s V) one := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,GaussianRationalMetric.subst_bounded,
-      subst_displacement,one,
-      ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using hz.shift.wk
-  have hj' : Δ ⊢[PRAAx] le (meshPrecisionAtRadius (s p) (s B) (s V)) (s j) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,RawCharacterCommonTaylorRow.subst_meshPrecisionAtRadius] using hnew.shift.wk
-  have ht' : Δ ⊢[PRAAx] le (observationClockAtRadius (s p) (s B) (s V) (succ (s d))) (s t) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,RawCharacterCommonTaylorRow.subst_observationClockAtRadius,
-      ConciseIPRA.PTm.subst_succ] using ht.shift.wk
-  have ha' : Δ ⊢[PRAAx] le (s A) (outer (s V)) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,subst_outer] using hAR.shift.wk
-  have h' : Δ ⊢[PRAAx] le (s p+s B*monus (outer (s V)) (s A)) (two*quo (succ (s d)) (num 5)) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_add,PTm.subst_mul,subst_outer,
-      PTm.subst_monus,subst_ap2,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,PTm.subst_num,two] using h.shift.wk
   have hpos : Δ ⊢[PRAAx] le (succ i) (s H) := hi
   have result := weighted_phase_against_finite_weight (s p) (s j) (s d) (s t) (s K) (succ i) (s A)
     (s a) (s b) (s tpos) (s tneg) (s den) (s B) (s V) (Common.one_le_succ i)

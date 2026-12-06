@@ -174,20 +174,13 @@ theorem correction_cap (pr : Bool) (P q m o j p₀ p₂ a b u v D d₀ : PTm n)
   intro Q K A B C
   let s := rowStage q m
   apply correction_cap_of_rows Q A B C (unit s) rowBudget (unit_positive s) (binary_length_correct _).andE₁
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [case' := hcase, ho' := ho, hp' := hP, h₂' := h₂] using [subst_squareBranch,
+    subst_lt, GeneratedExponentTables.subst_count, s, subst_le, PTm.subst_add, PTm.subst_num]
   let sh (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh (succ Q))::Γ.map Fm.shift
   have hi : Δ ⊢[PRAAx] lt i (succ (sh q*sh m)) := by
     simpa only [Δ,sh,Q,Syn.shift,PTm.subst_mul,ConciseIPRA.PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh (succ Q)))
-  have case' : Δ ⊢[PRAAx] squareBranch pr (sh q) (sh o) (sh j) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_squareBranch] using hcase.shift.wk
-  have ho' : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,GeneratedExponentTables.subst_count] using ho.shift.wk
-  have hp' : Δ ⊢[PRAAx] le (sh s+sh s+num 18) (sh P) := by
-    simpa only [Δ,sh,s,Fm.shift,Syn.shift,subst_le,PTm.subst_add,PTm.subst_num] using hP.shift.wk
-  have h₂' : Δ ⊢[PRAAx] le (sh s+num 3) (sh p₂) := by
-    simpa only [Δ,sh,s,Fm.shift,Syn.shift,subst_le,PTm.subst_add,PTm.subst_num] using h₂.shift.wk
   have now := at_slot pr (sh s) (sh P) (sh q) (sh m) (sh o) (sh j) (sh p₀) (sh p₂) (sh a) (sh b) (sh u) (sh v) (sh D) (sh d₀) i
     (Common.pos_shift hq).wk ho' case' (Order.shift_one_le hD).wk (Order.shift_one_le h₀).wk hp' h₂' hi
   simpa only [Δ,i,sh,Q,K,A,B,C,Syn.shift,PTm.subst_mul,PrincipalPrimeFactorTable.subst_table,

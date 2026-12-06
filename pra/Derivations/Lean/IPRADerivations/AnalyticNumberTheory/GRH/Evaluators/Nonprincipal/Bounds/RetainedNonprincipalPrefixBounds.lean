@@ -36,12 +36,10 @@ private theorem window_length_bound (f : PTm 2) (A N q x R D : PTm n)
   let F := offB (periodicBody f)
   let X := pairT A (pairT q x)
   have hb : Γ ⊢[PRAAx] GaussianRationalRiemannRefinement.termsDistance F (qzero : PTm 2) N X X R D := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hrs := hRows] using [GaussianPeriodicSums.subst_rowRadius]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
     let i : PTm (n+1) := var 0
-    have hrs : Δ ⊢[PRAAx] rowRadius f (s q) (s x) (s R) (s D) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,GaussianPeriodicSums.subst_rowRadius] using hRows.shift.wk
     have hi := AnalyticNumberTheory.Multiplicative.rem_lt' (Γ := Δ)
       (Common.pos_of_one_le (Order.shift_one_le hq).wk) (s A+i)
     have h := row_radius_at f _ _ _ _ _ hrs hi
@@ -159,13 +157,9 @@ theorem corrected_rows (q ordinal u : PTm n)
     let k := cycleSamplePrecision q u
     Γ ⊢[PRAAx] rowRadius rowBody q (correctedTable (sndT T) q (fstT T) k) (num 33) (num 32) := by
   intro T k
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := ho, hClock := hu] using [subst_lt, subst_count, subst_le, PTm.subst_num]
   let s (v : PTm n) := Syn.shift v
   let Δ := lt (var 0) (s q) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] lt (s ordinal) (count (s q)) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_lt,subst_count] using ho.shift.wk
-  have hClock : Δ ⊢[PRAAx] le (num 26) (s u) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_num] using hu.shift.wk
   simpa only [Δ,T,k,s,Syn.shift,CharacterMeanZeroTable.row_body_at,CharacterMeanZeroTable.subst_correctedTable,
     subst_sndT,subst_fstT,subst_entry,subst_block,subst_cycleSamplePrecision,PTm.subst_num] using
     corrected_entry (s q) (s ordinal) (s u) (var 0) (Order.shift_one_le hq).wk hs hClock

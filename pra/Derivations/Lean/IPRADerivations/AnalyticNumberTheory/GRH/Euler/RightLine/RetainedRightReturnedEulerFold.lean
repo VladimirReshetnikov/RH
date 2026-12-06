@@ -35,23 +35,16 @@ theorem split_euler_distance_of_returned (r q o J k S H : PTm n)
       Γ ⊢[PRAAx] status (sndT T) q (fstT T) J k ≐ one)
     (hk : Γ ⊢[PRAAx] le (comparisonStage r q J) (succ k)) :
     Γ ⊢[PRAAx] splitEulerDistance (observationPrecision (succ r) q J) q o J k S H r := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hos := ho, hHs := hH, hss := hs, hks := hk] using [subst_lt, subst_count, subst_le,
+    PTm.subst_add, PTm.subst_num, Fm.subst_eq, subst_status, subst_block, subst_entry, subst_fstT,
+    subst_sndT, one, PTm.subst_succ, PTm.subst_zero, subst_comparisonStage]
   let sh (x : PTm n) := Syn.shift x
   let j : PTm (n+1) := var 0
   let Δ := lt j (rowCount (sh S) (sh H)) :: Γ.map Fm.shift
   let T := entry (block (sh q)) (sh o)
-  have hos : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,subst_count] using ho.shift.wk
-  have hHs : Δ ⊢[PRAAx] le (sh H) (sh J+num 8) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_add,PTm.subst_num] using hH.shift.wk
   have hsrc : Δ ⊢[PRAAx] source (sh q) (sh o) (sh J) (sh S) (sh H) j :=
     .andI (.andI (Order.shift_one_le hq).wk hos)
       (.andI (Order.shift_one_le hS).wk (.andI Prf.hyp0 hHs))
-  have hss : Δ ⊢[PRAAx] status (sndT T) (sh q) (fstT T) (sh J) (sh k) ≐ one := by
-    simpa only [Δ,T,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_status,subst_block,subst_entry,
-      subst_fstT,subst_sndT,one,PTm.subst_succ,PTm.subst_zero] using hs.shift.wk
-  have hks : Δ ⊢[PRAAx] le (comparisonStage (sh r) (sh q) (sh J)) (succ (sh k)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_comparisonStage,PTm.subst_succ] using hk.shift.wk
   have compare := returned_quotient_euler_dyadic
     (sh r) (sh q) (sh o) (sh J) (sh k) (sh S) (sh H) j hsrc hss hks
   simpa only [Δ,j,sh,splitEulerDistance,Syn.shift,subst_observationPrecision,PTm.subst_succ,

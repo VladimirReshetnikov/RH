@@ -114,14 +114,11 @@ theorem contracted_tail (u x V R D L S : PTm n)
   let f := shiftedBody
   let g := GaussianRationalFiniteSum.multiplyBody shiftedBody
   have rows : Γ ⊢[PRAAx] rowBounds f g L z (pairT B y) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hus := hu, hxs := hx] using [GaussianRationalMetric.subst_bounded,
+      GaussianPositiveRealArithmetic.subst_positive]
     let s (v : PTm n) := Syn.shift v
     let i : PTm (n+1) := var 0
     let Δ := lt i (s L) :: Γ.map Fm.shift
-    have hus : Δ ⊢[PRAAx] bounded (s u) (s V) (s R) := by
-      simpa only [Δ,s,Syn.shift,Fm.shift,GaussianRationalMetric.subst_bounded] using hu.shift.wk
-    have hxs : Δ ⊢[PRAAx] positive (s x) := by
-      simpa only [Δ,s,Syn.shift,Fm.shift,GaussianPositiveRealArithmetic.subst_positive] using hx.shift.wk
     have hp := contracting_power (s u) (s V) (s R) (s D) i (Order.shift_one_le hR).wk (Order.shift_le hVR).wk hus
     have dia := radius_for_bound _ _ _ (pw_one_le (Order.shift_one_le hR).wk (s D)) hp
     let a := coefficient (s x) (s D+i)

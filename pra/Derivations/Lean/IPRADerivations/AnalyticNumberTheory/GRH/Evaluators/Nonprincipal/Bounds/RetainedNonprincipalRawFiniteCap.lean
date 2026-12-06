@@ -39,15 +39,11 @@ theorem raw_initial_bound (N q ordinal c K p a b tpos tneg den : PTm n)
   intro A
   let x := prefixData q ordinal c K p a b tpos tneg den
   have terms : Γ ⊢[PRAAx] GaussianRationalRiemannRefinement.termsDistance body (qzero : PTm 2) N x x (num 4) one := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [ord := ho, root := hc] using [subst_lt, subst_count, subst_le, PTm.subst_num]
     let s (v : PTm n) := Syn.shift v
     let i : PTm (n+1) := var 0
     let Δ := lt i (s N) :: Γ.map Fm.shift
     have qo := Common.pos_of_one_le (Γ := Δ) (Order.shift_one_le hq).wk
-    have ord : Δ ⊢[PRAAx] lt (s ordinal) (count (s q)) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_lt,subst_count] using ho.shift.wk
-    have root : Δ ⊢[PRAAx] le (num 552) (s c) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_num] using hc.shift.wk
     have value := LocalEulerScheduledUnit.sample_unit_reserve (s q) (s ordinal) (s c) (succ i) qo ord root
     have weight := weight_bounded_three (Γ := Δ) (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) i
       (Order.shift_one_le hd).wk

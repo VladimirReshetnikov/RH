@@ -61,16 +61,11 @@ theorem corrected_short_shell (start L q ordinal u K p a b tpos tneg den R d t :
     (whole_window_zero rowBody (succ start) L q (correctedTable C q h c) hq (corrected_cycle_zero C q h c hq))
   have drops : Γ ⊢[PRAAx] monotoneDropRows (weightDifference (offB weightBody)) (offB rwG)
       N x y (bandScale p start t) (bandAllowance K p R start) D := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [ab' := hab, R' := hR, t' := ht] using [subst_le, PTm.subst_mul,
+      GaussianRationalMetric.subst_bounded, ComplexPhase.subst_coefficient, one, PTm.subst_succ,
+      PTm.subst_zero, subst_unit]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
-    have ab' : Δ ⊢[PRAAx] le (s b) (s d*s a) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul] using hab.shift.wk
-    have R' : Δ ⊢[PRAAx] bounded (ComplexPhase.coefficient (s tpos) (s tneg) (s den)) (s R) one := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,GaussianRationalMetric.subst_bounded,ComplexPhase.subst_coefficient,
-        one,PTm.subst_succ,PTm.subst_zero] using hR.shift.wk
-    have t' : Δ ⊢[PRAAx] le (unit (s d*s t)) (s start) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,subst_unit,PTm.subst_mul] using ht.shift.wk
     simpa only [monotoneDropRows,Δ,s,x,y,D,Syn.shift,subst_pairT,CorrectedCharacterWeightedTail.subst_data,
       ComplexQuarticShellTail.subst_rootData,subst_bandScale,subst_bandAllowance,subst_bandDen] using
       weighted_phase_drop_row (offB weightBody)

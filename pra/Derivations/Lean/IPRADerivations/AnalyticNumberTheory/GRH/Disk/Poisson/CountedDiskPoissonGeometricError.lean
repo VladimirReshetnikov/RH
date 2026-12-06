@@ -130,27 +130,21 @@ theorem geometric_sum_error (a T w e M : PTm n) (hw : Γ ⊢[PRAAx] bounded w on
   let x := pairT N (gridData S w e)
   let y := pairT e (target a w e)
   have rows : Γ ⊢[PRAAx] termsDistance (columnSumBody gridBody) slotBody M x y (momentError a) (unit T) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [sw := hw, sh := hM, sf := hf] using [subst_bounded, ConciseIPRA.PTm.subst_zero,
+      ConciseIPRA.PTm.subst_succ, subst_le, subst_sampleCount, PTm.subst_mul, PTm.subst_num, subst_unit]
     let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
     let A := Syn.shift a
     let B := Syn.shift T
     let W := Syn.shift w
     let E := Syn.shift e
-    have sw : Δ ⊢[PRAAx] bounded W one one := by
-      simpa only [W, Fm.shift, Syn.shift, subst_bounded, ConciseIPRA.PTm.subst_zero,
-        ConciseIPRA.PTm.subst_succ] using hw.shift.wk
-    have sh : Δ ⊢[PRAAx] le (Syn.shift M) (sampleCount A) := by
-      simpa only [A, Fm.shift, Syn.shift, subst_le, subst_sampleCount] using hM.shift.wk
     have es : Δ ⊢[PRAAx] lt E (Syn.shift M) := by
       simpa only [Fm.shift] using (Order.shift_lt he).wk
-    have sf : Δ ⊢[PRAAx] le (num 4*unit A*unit A) (unit B) := by
-      simpa only [A, B, Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_num, subst_unit] using hf.shift.wk
     have row := column_error A B W E (var 0) sw (lt_of_lt_of_le es sh)
       (lt_of_lt_of_le Prf.hyp0 sh) sf
     have move := distance_congr
       (column_sum_at (Γ := Δ) gridBody (var 0) (sampleCount A) (gridData (samples A B) W E)).eqSymm
       (slot_at (Γ := Δ) E (var 0) (target A W E)).eqSymm (.eqRefl _) (.eqRefl _) row
-    simpa only [Δ, x, y, S, N, A, B, W, E, Syn.shift, subst_pairT, subst_gridData, subst_samples,
+    simpa [Δ, x, y, S, N, A, B, W, E, Syn.shift, subst_pairT, subst_gridData, subst_samples,
       subst_sampleCount, subst_target, subst_momentError, subst_unit] using move
   exact distance_congr (geometric_sum_by_degree S w e N M).eqSymm
     (sum_slot e M (target a w e) (qmul_canonical _ _) he)

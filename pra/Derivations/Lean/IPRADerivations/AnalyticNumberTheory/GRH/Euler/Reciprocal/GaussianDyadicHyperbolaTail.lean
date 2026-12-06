@@ -78,14 +78,10 @@ private theorem low_prefix (a b : PTm 2) (X x rate A B Y t : PTm n)
     (hY : Γ ⊢[PRAAx] le one Y) (hX : Γ ⊢[PRAAx] le (Y*cutoff rate t) X) :
     Γ ⊢[PRAAx] bounded (sum (gapBody a b) Y (gapData b X x)) (Y*(A*(num 4*(B*unit rate)))) (unit t) := by
   apply sum_bound _ _ _ _ _ (unit_positive _)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [av := ha, bv := hb] using [subst_rows]
   let sh (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh Y) :: Γ.map Fm.shift
-  have av : Δ ⊢[PRAAx] rows (shiftBody a) (sh x) (sh rate) (sh A) := by
-    simpa only [sh,Fm.shift,Syn.shift,subst_rows] using ha.shift.wk
-  have bv : Δ ⊢[PRAAx] rows (shiftBody b) (sh x) (sh rate) (sh B) := by
-    simpa only [sh,Fm.shift,Syn.shift,subst_rows] using hb.shift.wk
   let Z := cutoff (sh rate) (sh t)
   have coin : Δ ⊢[PRAAx] le (sh Y*Z) (sh X) := by
     simpa only [sh,Z,Syn.shift,PTm.subst_mul,subst_cutoff] using (Order.shift_le hX).wk

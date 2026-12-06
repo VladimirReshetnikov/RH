@@ -55,11 +55,9 @@ factor two from the first dyadic radius. -/
 theorem geometric_cofinal_bound (f : PTm 2) (q x d t s C : PTm n) (h : Γ ⊢[PRAAx] geometricRows f q x d t s C) :
     Γ ⊢[PRAAx] distanceBounded (geometricObservation f q x d (t+s)) (geometricObservation f q x d t) (two*C) (unit t) := by
   have rows : Γ ⊢[PRAAx] geometricPathRows (geoBody f) (pairT q (pairT x d)) t s C := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h] using [subst_geometricRows]
     let sh (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (sh s) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] geometricRows f (sh q) (sh x) (sh d) (sh t) (sh s) (sh C) := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_geometricRows] using h.shift.wk
     have row : Δ ⊢[PRAAx] distanceBounded (geometricObservation f (sh q) (sh x) (sh d) (sh t+succ (var 0)))
         (geometricObservation f (sh q) (sh x) (sh d) (sh t+var 0)) (sh C) (unit (sh t+var 0)) := by
       have he := hs.allE (var 0)
@@ -163,21 +161,11 @@ theorem literal_raw_geometric_cofinal (t s q ordinal u K p a b tpos tneg den R d
       (two*geometricCost q R d) (unit t) := by
   let x := sampleData q ordinal (cycleSamplePrecision q u) K p a b tpos tneg den
   apply geometric_cofinal_bound CorrectedCharacterWeightedTail.body q x d t s (geometricCost q R d)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hi' := hi, hab' := hab, hR' := hR, start' := hStart, p' := hP,
+    u' := hClock] using [subst_lt, GeneratedExponentTables.subst_count, subst_unit]
   let Δ := lt (var 0) (Syn.shift s) :: Γ.map Fm.shift
   let sh (v : PTm n) := Syn.shift v
   let j : PTm (n+1) := var 0
-  have hi' : Δ ⊢[PRAAx] lt (sh ordinal) (count (sh q)) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_lt, GeneratedExponentTables.subst_count, sh] using hi.shift.wk
-  have hab' : Δ ⊢[PRAAx] le (sh b) (sh d*sh a) := by simpa [Δ, Fm.shift, Syn.shift, sh] using hab.shift.wk
-  have hR' : Δ ⊢[PRAAx] bounded (ComplexPhase.coefficient (sh tpos) (sh tneg) (sh den)) (sh R) one := by
-    simpa [Δ, Fm.shift, Syn.shift, sh] using hR.shift.wk
-  have start' : Δ ⊢[PRAAx] le (sh R) (sh q*unit (sh d*sh t)) := by
-    simpa [Δ, Fm.shift, Syn.shift, sh, subst_unit] using hStart.shift.wk
-  have p' : Δ ⊢[PRAAx] le (sh d*(sh t+sh s)) (sh p) := by
-    simpa [Δ, Fm.shift, Syn.shift, sh] using hP.shift.wk
-  have u' : Δ ⊢[PRAAx] le ((sh d+one)*(sh t+sh s)) (sh u) := by
-    simpa [Δ, Fm.shift, Syn.shift, sh] using hClock.shift.wk
   have htj := add_le_add_left (sh t) (le_of_lt (Prf.hyp0 : Δ ⊢[PRAAx] lt j (sh s)))
   have st := le_trans start' (mul_le_mul_left (sh q)
     (GaussianExponentialReference.unit_monotone (mul_le_mul_left (sh d) (le_add_right (sh t) j))))

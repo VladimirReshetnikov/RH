@@ -58,10 +58,8 @@ theorem report_bit_of_observations (q J L S H i j : PTm n) (v : PTm (n+1))
     (Γ ⊢[PRAAx] reportCertificateBit q J L S H i j ≐ one) := by
   intro s K D M B C c z xs u Δ floor err
   have cert : Γ ⊢[PRAAx] certificate C c z M B D := by
-    refine .allI (.impI (.impI (.impI ?_)))
-    have paid : Δ ⊢[PRAAx] le one (s L) := by
-      simpa only [s,Fm.shift,Syn.shift,subst_le,one,ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] using hL.shift.wk.wk.wk
+    ipra_enter [hin, hin1, hin2] with [paid := hL] using [s, subst_le, one, ConciseIPRA.PTm.subst_succ,
+      ConciseIPRA.PTm.subst_zero]
     have eqD : s D = clearanceDenominator (s q) (s J) (s L) := by
       simp only [s,D,Syn.shift,subst_clearanceDenominator]
     change Δ ⊢[PRAAx] lower (evaluate (s C) (chartPoint (s c) u)) (num 3) (s D)

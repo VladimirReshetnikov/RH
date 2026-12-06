@@ -172,11 +172,9 @@ theorem derivative_euler_cross (q o J S H j : PTm n) (h : Γ ⊢[PRAAx] source q
   have productRegular := negative_fast (multiplyF E R) (multiplyData E R x y)
     (multiply_fast E R x y eRegular rRegular)
   have diagonal : Γ ⊢[PRAAx] diagonalRate D signedProductF d (signedProductData q o S H j) A := by
-    refine .allI ?_
+    ipra_enter with [shifted := h] using [subst_source]
     let sh (z : PTm n) := Syn.shift z
     let Δ := Γ.map Fm.shift
-    have shifted : Δ ⊢[PRAAx] source (sh q) (sh o) (sh J) (sh S) (sh H) (sh j) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_source] using h.shift
     simpa only [diagonalRate,A,D,d,x,y,sh,Δ,Syn.shift,subst_signedProductData,
       RetainedRightTaylorDerivativeName.subst_data,subst_eulerVertex,subst_dirichletVertex,
       subst_U,PTm.subst_add,PTm.subst_mul,PTm.subst_num,two,PTm.subst_succ,PTm.subst_zero] using

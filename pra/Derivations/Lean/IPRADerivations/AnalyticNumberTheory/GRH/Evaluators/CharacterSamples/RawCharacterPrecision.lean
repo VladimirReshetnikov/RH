@@ -69,7 +69,11 @@ theorem same_cutoff (N q ordinal c c' K p p' a b tpos tneg den v : PTm n)
   have hCap : Γ ⊢[PRAAx] rowRadius rowBody q G (pw (num 3) (num 8)) one :=
     CorrectedCharacterAbel.retained_original_radius q ordinal c hq hi
   refine GaussianRationalRiemannRefinement.sum_distance body body N x y rowCost (unit v)
-    (unit_positive v) (.allI (.impI ?_))
+    (unit_positive v) ?_
+  ipra_enter [hin] with [hChar' := hChar, hCap' := hCap] using [F, G, T, subst_termsDistance,
+    subst_valueTable, subst_block, subst_entry, subst_fstT, subst_sndT, productBudget, pw, subst_ap2,
+    PTm.subst_add, PTm.subst_mul, PTm.subst_num, two, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
+    subst_unit, subst_rowRadius, one]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
@@ -77,14 +81,6 @@ theorem same_cutoff (N q ordinal c c' K p p' a b tpos tneg den v : PTm n)
   let Ts := entry (block (s q)) (s ordinal)
   let Fs := valueTable (sndT Ts) (s q) (fstT Ts) (s c')
   let Gs := valueTable (sndT Ts) (s q) (fstT Ts) (s c)
-  have hChar' : Δ ⊢[PRAAx] termsDistance rowBody rowBody (s q) Fs Gs productBudget (unit (s v)) := by
-    simpa only [Δ,Fm.shift,Syn.shift,s,Fs,Gs,F,G,Ts,T,subst_termsDistance,subst_valueTable,subst_block,subst_entry,
-      subst_fstT,subst_sndT,productBudget,pw,subst_ap2,PTm.subst_add,PTm.subst_mul,
-      PTm.subst_num,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,subst_unit] using hChar.shift.wk
-  have hCap' : Δ ⊢[PRAAx] rowRadius rowBody (s q) Gs (pw (num 3) (num 8)) one := by
-    simpa only [Δ,Fm.shift,Syn.shift,s,Gs,G,Ts,T,subst_rowRadius,subst_valueTable,subst_block,subst_entry,
-      subst_fstT,subst_sndT,pw,subst_ap2,PTm.subst_num,one,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hCap.shift.wk
   have hr : Δ ⊢[PRAAx] lt r (s q) :=
     Multiplicative.rem_lt' (Common.pos_of_one_le (Order.shift_one_le hq).wk) (succ i)
   have char := term_distance_at rowBody rowBody _ _ _ _ _ _ hChar' hr

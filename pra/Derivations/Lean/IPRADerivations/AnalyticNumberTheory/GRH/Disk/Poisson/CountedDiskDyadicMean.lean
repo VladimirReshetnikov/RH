@@ -98,10 +98,9 @@ theorem paid_mean (C d M : PTm n) (hlen : Γ ⊢[PRAAx] length C ≐ succ d) :
   have hD := unit_positive (Γ := Γ) T
   have hK : Γ ⊢[PRAAx] le one K := le_add_left _ _
   have caps : Γ ⊢[PRAAx] summandsBounded (shiftBody weightedBody) d (weightedData C d S m) E D := by
-    refine .allI (.impI ?_)
+    ipra_enter [h]
     let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
     let j : PTm (n+1) := succ (var 0)
-    have h : Δ ⊢[PRAAx] le j (Syn.shift d) := Prf.hyp0
     have row := moment_caps (Γ := Δ) (Syn.shift C) (Syn.shift d) (Syn.shift M) j (Common.one_le_succ _) h
     simpa only [Δ, j, S, m, E, D, T, Syn.shift, subst_samples, subst_sampleCount, subst_precision,
       subst_unit, subst_momentNumerator, CountedDiskCircularPowerExpansion.subst_weightedData, inst2_shiftBody] using row

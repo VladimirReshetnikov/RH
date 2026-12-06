@@ -76,16 +76,13 @@ theorem products_close (q r c K p m a b u v den : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hden : Γ ⊢[PRAAx] le one den)
     (hc : Γ ⊢[PRAAx] le (phasePrecisionFloor p) c) (hK : Γ ⊢[PRAAx] le (clock p m a b u v den) K) :
     Γ ⊢[PRAAx] productsClose row (data q r c K p a b u v den) m (succ m) sampleCost (unit p) := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, hin1] with [phase := hc, clockPaid := hK] using [subst_le,
+    CharacterRootPhaseCutoffs.subst_phasePrecisionFloor, ReciprocalDivisorClock.subst_clock]
   let sh (t : PTm n) := Syn.shift t
   let d : PTm (n+1) := var 0
   let Δ := ((d ≐ succ (pred d)) ⋏ (rem (sh m) d ≐ zero)) :: lt d (succ (sh m)) :: Γ.map Fm.shift
   have live : Δ ⊢[PRAAx] lt (sh r) (count (sh q)) := by
     simpa only [sh,Syn.shift,GeneratedExponentTables.subst_count] using (Order.shift_lt hr).wk.wk
-  have phase : Δ ⊢[PRAAx] le (phasePrecisionFloor (sh p)) (sh c) := by
-    simpa only [sh,Fm.shift,Syn.shift,subst_le,CharacterRootPhaseCutoffs.subst_phasePrecisionFloor] using hc.shift.wk.wk
-  have clockPaid : Δ ⊢[PRAAx] le (clock (sh p) (sh m) (sh a) (sh b) (sh u) (sh v) (sh den)) (sh K) := by
-    simpa only [sh,Fm.shift,Syn.shift,subst_le,ReciprocalDivisorClock.subst_clock] using hK.shift.wk.wk
   have result := product_at (sh q) (sh r) (sh c) (sh K) (sh p) (sh m) (sh a) (sh b) (sh u) (sh v) (sh den) d
     (Order.shift_one_le hq).wk.wk live (Order.shift_one_le hm).wk.wk
     (Order.shift_one_le hb).wk.wk (Order.shift_one_le hden).wk.wk phase clockPaid (Prf.hyp1 : Δ ⊢[PRAAx] _)

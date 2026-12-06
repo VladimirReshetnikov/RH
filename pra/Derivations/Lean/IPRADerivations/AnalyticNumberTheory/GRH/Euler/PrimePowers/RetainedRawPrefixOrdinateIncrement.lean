@@ -148,12 +148,10 @@ theorem prefix_increment (q o c K p s a b tpos tneg D r B : PTm n)
   have hE : Γ ⊢[PRAAx] le one E :=
     positive_product _ _ (positive_product _ _ (positive_product _ _ hD hD) (unit_positive p)) (unit_positive s)
   have rows : Γ ⊢[PRAAx] liveRows f linearBody (succ r) (two*C) E (pairT x y) z := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi] with [hqs := hq] using [Fm.subst_eq, PTm.subst_succ, PTm.subst_pred]
     let sh (v : PTm n) := Syn.shift v
     let i : PTm (n+1) := var 0
     let Δ := lt i (succ (sh r)) :: Γ.map Fm.shift
-    have hqs : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-      simpa only [Δ,sh,Syn.shift,Fm.shift,Fm.subst_eq,PTm.subst_succ,PTm.subst_pred] using hq.shift.wk
     have hos : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := by
       simpa only [Δ,sh,Syn.shift,GeneratedExponentTables.subst_count] using (Order.shift_lt ho).wk
     have hcs : Δ ⊢[PRAAx] le (num 552) (sh c) := by
@@ -162,7 +160,6 @@ theorem prefix_increment (q o c K p s a b tpos tneg D r B : PTm n)
       simpa only [Δ,sh,Syn.shift,two,PTm.subst_succ,PTm.subst_zero,PTm.subst_mul] using (Order.shift_le ha).wk
     have hBs : Δ ⊢[PRAAx] le (succ (sh r)) (unit (sh B)) := by
       simpa only [Δ,sh,Syn.shift,PTm.subst_succ,GaussianCoefficientNameBounds.subst_unit] using (Order.shift_le hB).wk
-    have hi : Δ ⊢[PRAAx] lt i (succ (sh r)) := Prf.hyp0
     have hvalue := row_increment (sh q) (sh o) (sh c) (sh K) (sh p) (sh s) (sh a) (sh b)
       (sh tpos) (sh tneg) (sh D) (succ i) (sh B) hqs hos hcs (Order.shift_one_le hb).wk has
       (Common.one_le_succ _) (Order.shift_one_le hD).wk (le_trans hi hBs) (Order.shift_le hBD).wk

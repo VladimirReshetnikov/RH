@@ -131,14 +131,10 @@ private theorem aligned_window_band (J L C q h c K p a b tpos tneg den R d t A D
   have hzero := (character_window start N C q h c K p a b tpos tneg den).eqTrans
     (whole_window_zero rowBody (succ start) L q T hq hz)
   have hpref : Γ ⊢[PRAAx] prefixRadius (offB characterBody) N x cap one := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hcs := hc, hzs := hz] using [CharacterMeanZeroTable.correctedCycleSum]
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     let s (u : PTm n) := Syn.shift u
     let Ts := correctedTable (s C) (s q) (s h) (s c)
-    have hcs : Δ ⊢[PRAAx] rowRadius rowBody (s q) Ts (s B+one) one := by
-      simpa [Δ, Fm.shift, Syn.shift, s, Ts] using hc.shift.wk
-    have hzs : Δ ⊢[PRAAx] sum rowBody (s q) Ts ≐ GaussianRationalHorner.qzero := by
-      simpa [Δ, Fm.shift, Syn.shift, s, Ts, CharacterMeanZeroTable.correctedCycleSum] using hz.shift.wk
     have bound := window_bound rowBody (succ (s start)) (succ (var 0)) (s q) Ts (s B+one) one
       (Order.shift_one_le hq).wk (le_refl one) hzs hcs
     simpa only [Δ, Syn.shift, s, Ts, x, cap, subst_pairT, subst_data, PTm.subst_add, PTm.subst_mul,

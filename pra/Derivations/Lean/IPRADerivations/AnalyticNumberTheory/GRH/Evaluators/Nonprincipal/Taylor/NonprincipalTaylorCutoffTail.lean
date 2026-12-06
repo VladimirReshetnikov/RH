@@ -93,13 +93,10 @@ theorem cutoff_distance (C q N L p a j R : PTm k)
 
 theorem inverse_square_weights (p a j : PTm k) (ha : Γ ⊢[PRAAx] le (num 3) a) :
     Γ ⊢[PRAAx] inverseSquareWeights p a j := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [has := ha] using [subst_le, PTm.subst_num]
   let Δ := le one (var 0) :: Γ.map Fm.shift
   let i : PTm (k+1) := var 0
   let s (x : PTm k) := Syn.shift x
-  have hi : Δ ⊢[PRAAx] le one i := Prf.hyp0
-  have has : Δ ⊢[PRAAx] le (num 3) (s a) := by
-    simpa only [Δ,s,Syn.shift,Fm.shift,subst_le,PTm.subst_num] using ha.shift.wk
   have hin := NonprincipalTaylorUnitWeight.weight_bounded_by_power (s p) (s a) (s j) i hi
   have hc : Δ ⊢[PRAAx] pw i (num 3) ≐ i*(i*i) :=
     (congrAp2 powF (by ipra_ring) (.eqRefl i)).eqTrans

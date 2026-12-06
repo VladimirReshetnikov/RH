@@ -56,7 +56,8 @@ theorem paid_polynomial_mean (C d v k : PTm n)
   let y := GaussianRationalPowerExpansion.data C d (query v)
   let B := initialBound C (succ d)
   have rows : Γ ⊢[PRAAx] termsDistance degreeBody termBody (succ d) x y B (unit K) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [vb := hv] using [subst_bounded, PTm.subst_num, ConciseIPRA.PTm.subst_zero,
+      ConciseIPRA.PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift (succ d)) :: Γ.map Fm.shift
     let A := Syn.shift C
     let D := Syn.shift d
@@ -68,9 +69,6 @@ theorem paid_polynomial_mean (C d v k : PTm n)
     let j : PTm (n+1) := var 0
     have slot : Δ ⊢[PRAAx] lt j (succ D) := by
       simpa only [Δ, D, j, Syn.shift, ConciseIPRA.PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt j (Syn.shift (succ d)))
-    have vb : Δ ⊢[PRAAx] bounded V (num 12) one := by
-      simpa only [V, Fm.shift, Syn.shift, subst_bounded, PTm.subst_num,
-        ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hv.shift.wk
     have err := common_mean_error V j D r vb (Order.le_of_lt_succ slot)
     have weighted := distance_mul_left (le_refl one) (unit_positive r) (coefficient_norm A D j) err
     have lhs := degree_at (Γ := Δ) A D T V N j

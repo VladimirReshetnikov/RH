@@ -105,7 +105,7 @@ theorem split_euler_distance_retime (r s t q o J k S H : PTm n)
     (hs : Γ ⊢[PRAAx] le (succ (succ r)) s) (ht : Γ ⊢[PRAAx] le (succ (succ r)) t)
     (rows : Γ ⊢[PRAAx] splitEulerDistance t q o J k S H (succ (succ r))) :
     Γ ⊢[PRAAx] splitEulerDistance s q o J k S H r := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [old := rows] using [subst_splitEulerDistance, PTm.subst_succ]
   let sh (a : PTm n) := Syn.shift a
   let j : PTm (n+1) := var 0
   let Δ := lt j (rowCount (sh S) (sh H)) :: Γ.map Fm.shift
@@ -117,8 +117,6 @@ theorem split_euler_distance_retime (r s t q o J k S H : PTm n)
     simpa only [R,Δ,sh,Syn.shift,PTm.subst_succ] using (Order.shift_le ht).wk (ψ := lt j _)
   have hoj : Δ ⊢[PRAAx] lt (sh o) (GeneratedExponentTables.count (sh q)) := by
     simpa only [Δ,sh,Syn.shift,GeneratedExponentTables.subst_count] using (Order.shift_lt ho).wk (ψ := lt j _)
-  have old : Δ ⊢[PRAAx] splitEulerDistance (sh t) (sh q) (sh o) (sh J) (sh k) (sh S) (sh H) R := by
-    simpa only [R,Δ,sh,Fm.shift,Syn.shift,subst_splitEulerDistance,PTm.subst_succ] using rows.shift.wk
   have qa := split_euler_at (sh t) (sh q) (sh o) (sh J) (sh k) (sh S) (sh H) R j old Prf.hyp0
   have ta := signed_sample_later R (sh t) (sh q) (sh o) (sh S) (sh H) j
     (Order.shift_one_le hq).wk hoj (Order.shift_one_le hS).wk htj
@@ -143,16 +141,13 @@ theorem signed_euler_window_error (v r p s y h q ordinal J k S H U : PTm n)
     Γ ⊢[PRAAx] distanceBounded (quotientSample p y h q ordinal J k S H U)
       (signedEulerWindow p s y h q ordinal S H U) one (unit v) := by
   refine window_value_error_dyadic v r p y h q ordinal J k S H U (signedEulerRows s q ordinal S H)
-    hy hh hS hU hr (.allI (.impI ?_))
+    hy hh hS hU hr ?_
+  ipra_enter [hin] with [hUs := hU, hds := hd] using [subst_le, PTm.subst_mul, subst_splitEulerDistance]
   let sh (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let j := monus (sh S*sh H) (sh U)+i
   let Δ := lt i (two*sh U) :: Γ.map Fm.shift
-  have hUs : Δ ⊢[PRAAx] le (sh U) (sh S*sh H) := by
-    simpa only [sh,Δ,Fm.shift,Syn.shift,subst_le,PTm.subst_mul] using hU.shift.wk
   have hj : Δ ⊢[PRAAx] lt j (rowCount (sh S) (sh H)) := window_index _ _ _ _ hUs Prf.hyp0
-  have hds : Δ ⊢[PRAAx] splitEulerDistance (sh s) (sh q) (sh ordinal) (sh J) (sh k) (sh S) (sh H) (sh r) := by
-    simpa only [sh,Δ,Fm.shift,Syn.shift,subst_splitEulerDistance] using hd.shift.wk
   have d := split_euler_at (sh s) (sh q) (sh ordinal) (sh J) (sh k) (sh S) (sh H) (sh r) j hds hj
   have e := signed_euler_row_at (sh s) (sh q) (sh ordinal) (sh S) (sh H) j hj
   simpa only [windowValuesDistance,Δ,j,i,sh,Syn.shift,subst_signedEulerRows,subst_unit,one,PTm.subst_succ,PTm.subst_zero] using

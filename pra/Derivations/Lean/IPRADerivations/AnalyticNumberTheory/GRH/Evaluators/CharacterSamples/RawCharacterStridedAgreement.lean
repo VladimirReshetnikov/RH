@@ -79,11 +79,8 @@ theorem cross_agreement (q ordinal a b tpos tneg den R stride : PTm n)
     (.andI h.andE₁ (.andI h.andE₂.andE₁ (.andI h.andE₂.andE₂.andE₁ (.andI ht
       (.andI h.andE₂.andE₂.andE₂.andE₂.andE₁ (.andI h.andE₂.andE₂.andE₂.andE₂.andE₂ hs))))))
   have hd : Γ ⊢[PRAAx] diagonalRate f g x y (two*cofinalWeightCost q R) := by
-    refine .allI ?_
+    ipra_enter with [h' := h] using [RawCharacterCauchyName.subst_source]
     let sh (v : PTm n) := Syn.shift v
-    have h' : Γ.map Fm.shift ⊢[PRAAx] RawCharacterCauchyName.source (sh q) (sh ordinal) (sh a) (sh b)
-        (sh tpos) (sh tneg) (sh den) (sh R) := by
-      simpa only [sh,Fm.shift,Syn.shift,RawCharacterCauchyName.subst_source] using h.shift
     simpa only [diagonalRate,f,g,x,y,sh,Syn.shift,RawCharacterGrowingWeightName.subst_data,
       RawCharacterStridedName.subst_data,RawCharacterWeightPrecision.subst_cofinalWeightCost,
       PTm.subst_mul,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using

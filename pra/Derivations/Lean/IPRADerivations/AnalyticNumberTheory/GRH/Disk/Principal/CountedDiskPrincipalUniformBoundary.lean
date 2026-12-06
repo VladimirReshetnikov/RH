@@ -154,7 +154,8 @@ theorem circle_cap (q J L S j : PTm n)
     Γ ⊢[PRAAx] unitCircleCap
       (remainder q J (reportSplitStage q J L) (vertexCenter J S (J+num 8) j))
       (majorantT q (J+num 8)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [unit] with [lbig := hL, onHeight := hj] using [subst_le, PTm.subst_num, PTm.subst_mul,
+    PTm.subst_add, PTm.subst_succ, PTm.subst_zero]
   let w : PTm (n+1) := var 0
   let Δ := (canonical w ⋏ qnormSq w ≐ fraction one one) :: Γ.map Fm.shift
   let Q := Syn.shift q
@@ -163,13 +164,7 @@ theorem circle_cap (q J L S j : PTm n)
   let S' := Syn.shift S
   let j' := Syn.shift j
   have qp : Δ ⊢[PRAAx] le one Q := (Order.shift_one_le hq).wk
-  have lbig : Δ ⊢[PRAAx] le (num 8) L' := by
-    simpa only [L',Δ,Fm.shift,Syn.shift,subst_le,PTm.subst_num] using hL.shift.wk
   have spos : Δ ⊢[PRAAx] le one S' := (Order.shift_one_le hS).wk
-  have onHeight : Δ ⊢[PRAAx] le j' (two*((K+num 8)*S')) := by
-    simpa only [j',K,S',Δ,Fm.shift,Syn.shift,subst_le,PTm.subst_num,PTm.subst_mul,
-      PTm.subst_add,PTm.subst_succ,PTm.subst_zero] using hj.shift.wk
-  have unit : Δ ⊢[PRAAx] canonical w ⋏ qnormSq w ≐ fraction one one := Prf.hyp0
   have cap := pointwise_boundary Q K L' S' j' w qp lbig spos onHeight unit.andE₁ unit.andE₂
   have compare : Δ ⊢[PRAAx] le (majorantT Q K) (majorantT Q (K+num 8)) :=
     mul_le_mul_left (num 256*succ Q)

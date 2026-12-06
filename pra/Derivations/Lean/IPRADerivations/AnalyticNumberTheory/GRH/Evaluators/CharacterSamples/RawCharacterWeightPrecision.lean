@@ -68,17 +68,16 @@ theorem same_cutoff_weight (N q ordinal c K K' p a b tpos tneg den : PTm n)
   have hCap : Γ ⊢[PRAAx] rowRadius rowBody q V (pw (num 3) (num 8)) one :=
     CorrectedCharacterAbel.retained_original_radius q ordinal c hq hi
   refine GaussianRationalRiemannRefinement.sum_distance body body N x y rowWeightCost (unit K)
-    (unit_positive K) (.allI (.impI ?_))
+    (unit_positive K) ?_
+  ipra_enter [hin] with [hCap' := hCap] using [V, T, subst_rowRadius, subst_valueTable, subst_block,
+    subst_entry, subst_fstT, subst_sndT, pw, subst_ap2, PTm.subst_num, one, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let r := rem (succ i) (s q)
   let Ts := entry (block (s q)) (s ordinal)
   let Vs := valueTable (sndT Ts) (s q) (fstT Ts) (s c)
-  have hCap' : Δ ⊢[PRAAx] rowRadius rowBody (s q) Vs (pw (num 3) (num 8)) one := by
-    simpa only [Δ,Fm.shift,Syn.shift,s,Vs,V,Ts,T,subst_rowRadius,subst_valueTable,subst_block,subst_entry,
-      subst_fstT,subst_sndT,pw,subst_ap2,PTm.subst_num,one,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hCap.shift.wk
   have hr : Δ ⊢[PRAAx] lt r (s q) :=
     Multiplicative.rem_lt' (Common.pos_of_one_le (Order.shift_one_le hq).wk) (succ i)
   have cap := row_radius_at rowBody _ _ _ _ _ hCap' hr

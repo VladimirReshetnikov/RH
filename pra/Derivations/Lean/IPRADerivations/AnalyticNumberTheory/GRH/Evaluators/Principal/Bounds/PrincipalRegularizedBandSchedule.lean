@@ -98,27 +98,13 @@ theorem window_defects (H V K p a b tpos tneg den A z B d t : PTm n)
     (hK : Γ ⊢[PRAAx] le (rawClock p b) K)
     (hp : Γ ⊢[PRAAx] le (windowBudget H V a b tpos tneg den B t) (unit p)) :
     Γ ⊢[PRAAx] defects H V K p a b tpos tneg den A z (defectCost B) (unit (d*t)*unit t) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [pay := hp, ht' := hH, hB' := hB, hs' := hs, hz' := hz, hab' := hab,
+    hk' := hK] using [subst_le, subst_windowBudget, subst_unit, PTm.subst_mul, PTm.subst_num, subst_bounded,
+    subst_coordinate, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Fm.subst_eq,
+    GaussianRationalHorner.subst_qadd, subst_regularizingFactor, subst_qone, subst_rawClock]
   let s (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
   let Δ := lt i (s V) :: Γ.map Fm.shift
-  have pay : Δ ⊢[PRAAx] le (windowBudget (s H) (s V) (s a) (s b) (s tpos) (s tneg) (s den) (s B) (s t))
-      (unit (s p)) := by
-    simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, subst_windowBudget, subst_unit] using hp.shift.wk
-  have ht' : Δ ⊢[PRAAx] le (unit (s d*s t)) (s H) := by
-    simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, PTm.subst_mul, subst_unit] using hH.shift.wk
-  have hB' : Δ ⊢[PRAAx] le (num 10*s B) (s H) := by
-    simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_num] using hB.shift.wk
-  have hs' : Δ ⊢[PRAAx] bounded (coordinate (s a) (s b) (s tpos) (s tneg) (s den)) (s B) one := by
-    simpa only [Δ, s, Fm.shift, Syn.shift, subst_bounded, subst_coordinate, one,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hs.shift.wk
-  have hz' : Δ ⊢[PRAAx] qadd (regularizingFactor (s A) (s z)) qone ≐ coordinate (s a) (s b) (s tpos) (s tneg) (s den) := by
-    simpa only [Δ, s, Fm.shift, Syn.shift, Fm.subst_eq, GaussianRationalHorner.subst_qadd,
-      subst_regularizingFactor, subst_qone, subst_coordinate] using hz.shift.wk
-  have hab' : Δ ⊢[PRAAx] le (s b) (s d*s a) := by
-    simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, PTm.subst_mul] using hab.shift.wk
-  have hk' : Δ ⊢[PRAAx] le (rawClock (s p) (s b)) (s K) := by
-    simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, subst_rawClock] using hK.shift.wk
   have e := raw_defect (s H+i) (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) (s A) (s z) (s B) (s d) (s t)
     (le_trans ht' (le_add_right _ _)) (le_trans hB' (le_add_right _ _)) hs' hz'
     (Order.shift_one_le hd).wk (Order.shift_one_le hb).wk hab' hk'
@@ -202,34 +188,14 @@ theorem sharp_shell (H V M K p a b tpos tneg den A z B d t T : PTm n)
   have hQ := positive_product _ _ Common.one_le_two (unit_positive (Γ := Γ) t)
   have hHQ := positive_product _ _ h1 hQ
   have allRows : Γ ⊢[PRAAx] defects H V K p a b tpos tneg den A z E (H*Q) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [pay := hp, hHs := hH, hBs := hB, hB0s := hB0, hs' := hs, hz' := hz, hab' := hab,
+      hk' := hK, hp0' := hp0, hMs := hM] using [subst_le, subst_windowBudget, subst_unit, one,
+      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, PTm.subst_mul, PTm.subst_num, subst_bounded,
+      subst_coordinate, Fm.subst_eq, GaussianRationalHorner.subst_qadd, subst_regularizingFactor, subst_qone,
+      subst_rawClock, PTm.subst_add]
     let s (u : PTm n) := Syn.shift u
     let i : PTm (n+1) := var 0
     let Δ := lt i (s V) :: Γ.map Fm.shift
-    have pay : Δ ⊢[PRAAx] le (num 4*windowBudget one (s M) (s a) (s b) (s tpos) (s tneg) (s den) (s B) (s T))
-        (unit (s p)) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, subst_windowBudget, subst_unit, one,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, PTm.subst_mul, PTm.subst_num] using hp.shift.wk
-    have hHs : Δ ⊢[PRAAx] le (unit (s d*s t)) (s H) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, PTm.subst_mul, subst_unit] using hH.shift.wk
-    have hBs : Δ ⊢[PRAAx] le (num 10*s B) (s H) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_num] using hB.shift.wk
-    have hB0s : Δ ⊢[PRAAx] le (num 8) (s B) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, PTm.subst_num] using hB0.shift.wk
-    have hs' : Δ ⊢[PRAAx] bounded (coordinate (s a) (s b) (s tpos) (s tneg) (s den)) (s B) one := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_bounded, subst_coordinate, one,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hs.shift.wk
-    have hz' : Δ ⊢[PRAAx] qadd (regularizingFactor (s A) (s z)) qone ≐ coordinate (s a) (s b) (s tpos) (s tneg) (s den) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, Fm.subst_eq, GaussianRationalHorner.subst_qadd,
-        subst_regularizingFactor, subst_qone, subst_coordinate] using hz.shift.wk
-    have hab' : Δ ⊢[PRAAx] le (s b) (s d*s a) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, PTm.subst_mul] using hab.shift.wk
-    have hk' : Δ ⊢[PRAAx] le (rawClock (s p) (s b)) (s K) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, subst_rawClock] using hK.shift.wk
-    have hp0' : Δ ⊢[PRAAx] le (num 3) (s p) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, PTm.subst_num] using hp0.shift.wk
-    have hMs : Δ ⊢[PRAAx] le (s H+s V) (s M) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_add] using hM.shift.wk
     have step : Δ ⊢[PRAAx] le (s H) (s H+i) := le_add_right _ _
     have h1s : Δ ⊢[PRAAx] le one (s H) := (Order.shift_one_le h1).wk
     have inRange : Δ ⊢[PRAAx] le (s H+i) (s M) :=

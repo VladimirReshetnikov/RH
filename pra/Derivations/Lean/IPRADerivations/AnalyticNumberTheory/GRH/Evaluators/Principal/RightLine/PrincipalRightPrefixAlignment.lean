@@ -43,17 +43,14 @@ theorem prefix_at_cutoff (X N q K p a b tpos tneg den : PTm n)
   let u := sum F Y y
   have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
   have square : Γ ⊢[PRAAx] rows F N (num 65) (num 64) y := by
-    refine .allI ?_
+    ipra_enter with [hp' := hp, ha' := ha] using [subst_le, PTm.subst_num, PTm.subst_mul, two,
+      PTm.subst_succ, PTm.subst_zero]
     let s (v : PTm n) := Syn.shift v
     let Δ := Γ.map Fm.shift
     let i : PTm (n+1) := var 0
     let j := s N+i
     let d := succ j
     let x' := tableData (unitTable (s q)) (s q) (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den)
-    have hp' : Δ ⊢[PRAAx] le (num 7) (s p) := by
-      simpa only [s,Δ,Syn.shift,Fm.shift,subst_le,PTm.subst_num] using hp.shift
-    have ha' : Δ ⊢[PRAAx] le (two*s b) (s a) := by
-      simpa only [s,Δ,Syn.shift,Fm.shift,subst_le,PTm.subst_mul,two,PTm.subst_succ,PTm.subst_zero] using ha.shift
     have hd := Common.one_le_succ (Γ := Δ) j
     have phase := weighted_phase_square_bound (s K) (s p) d (s a) (s b) (s tpos) (s tneg) (s den)
       hp' hd (Order.shift_one_le hb) ha' (Order.shift_one_le hden)

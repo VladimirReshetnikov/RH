@@ -85,12 +85,10 @@ private theorem character_sum (N x y : PTm n) :
 private theorem right_weight_rows (g d : PTm 2) (L x y z : PTm n)
     (h : Γ ⊢[PRAAx] rowBounds (weightDifference g) d L y z) :
     Γ ⊢[PRAAx] rowBounds (weightDifference (rightSide g)) d L (pairT x y) z := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [rows := h] using [subst_rowBounds]
   let sh (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh L) :: Γ.map Fm.shift
-  have rows : Δ ⊢[PRAAx] rowBounds (weightDifference g) d (sh L) (sh y) (sh z) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_rowBounds] using h.shift.wk
   have row := row_at _ _ _ _ _ i rows (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh L))
   have e : Δ ⊢[PRAAx] inst2 (weightDifference (rightSide g)) i (pairT (sh x) (sh y)) ≐
       inst2 (weightDifference g) i (sh y) := by

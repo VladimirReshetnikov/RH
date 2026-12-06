@@ -77,11 +77,10 @@ theorem normalized_entry (R N c i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
   (sequence_decode rootBody (x := pairT R (pairT N c)) hi).eqTrans (root_body_at R N c i)
 
 theorem normalized_canonical (R N c : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients (normalizedRoots R N c) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let i : PTm (n+1) := var 0
   let U := normalizedRoots (Syn.shift R) (Syn.shift N) (Syn.shift c)
   let Δ := lt i (length U) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (length U) := Prf.hyp0
   have hn := lt_congr (.eqRefl _) (normalized_length _ _ _) hi
   have eq := normalized_entry (Syn.shift R) (Syn.shift N) (Syn.shift c) i hn
   simpa [Δ, U, i, Syn.shift] using canonical_congr eq (qmul_canonical _ _)

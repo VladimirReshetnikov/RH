@@ -49,7 +49,7 @@ theorem products_close (q K p a b tp tn den m : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one den)
     (hm : Γ ⊢[PRAAx] le one m) (hK : Γ ⊢[PRAAx] le (clock p m a b tp tn den) K) :
     Γ ⊢[PRAAx] productsClose row (data q K p a b tp tn den) m (succ m) (num 316) (unit p) := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, hin1] with [up := hK] using [subst_le, subst_clock]
   let sh (u : PTm n) := Syn.shift u
   let d : PTm (n+1) := var 0
   let M := sh m
@@ -63,8 +63,6 @@ theorem products_close (q K p a b tp tn den m : PTm n)
   have cp := BlockCross.one_le_quo pos (dvd_le' di qr mp)
   have fact := (eq_of_dvd' di qr).eqSymm
   have budget := row_paid (sh p) M (sh a) (sh b) (sh tp) (sh tn) (sh den) d (Prf.hyp1 : Δ ⊢[PRAAx] _)
-  have up : Δ ⊢[PRAAx] le (clock (sh p) M (sh a) (sh b) (sh tp) (sh tn) (sh den)) (sh K) := by
-    simpa only [M,sh,Fm.shift,Syn.shift,subst_le,subst_clock] using hK.shift.wk.wk
   let R (v : PTm (n+1)) := unitDirichletRow (sh q) (sh K) (sh p) v (sh a) (sh b) (sh tp) (sh tn) (sh den)
   have near := unit_dirichlet_row_product (sh q) (sh K) (sh p) d (quo M d) (sh a) (sh b) (sh tp) (sh tn) (sh den)
     (Order.shift_one_le hq).wk.wk pos cp (Order.shift_one_le hb).wk.wk (Order.shift_one_le hd).wk.wk

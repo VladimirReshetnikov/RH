@@ -87,15 +87,11 @@ theorem scheduled_unit_correction_eq (q ordinal p K Q S H i j : PTm n)
     Γ ⊢[PRAAx] unitCorrection Q Z ≐ correction Q Z := by
   unfold unitCorrection
   apply correction_congr_active
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [ht, hin1] with [hq' := hq, ho' := ho] using [Fm.subst_eq, ConciseIPRA.PTm.subst_succ,
+    PTm.subst_pred, subst_lt, GeneratedExponentTables.subst_count]
   let sh (x : PTm n) := Syn.shift x
   let N : PTm (n+1) := var 0
   let Δ := (inst2 eB N (sh Q) ≐ one) :: lt N (succ (sh Q)) :: Γ.map Fm.shift
-  have hq' : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-    simpa only [sh,Syn.shift,Fm.shift,Fm.subst_eq,ConciseIPRA.PTm.subst_succ,PTm.subst_pred] using hq.shift.wk.wk
-  have ho' : Δ ⊢[PRAAx] lt (sh ordinal) (count (sh q)) := by
-    simpa only [sh,Syn.shift,Fm.shift,subst_lt,GeneratedExponentTables.subst_count] using ho.shift.wk.wk
-  have ht : Δ ⊢[PRAAx] lt N (succ (sh Q)) := Prf.hyp1
   have hS' : Δ ⊢[PRAAx] le one (sh S) := (Order.shift_one_le hS).wk.wk
   have hi' : Δ ⊢[PRAAx] le (sh i) (num 4*sh S) := by
     simpa only [sh,Syn.shift,PTm.subst_mul,PTm.subst_num] using (Order.shift_le hi).wk.wk

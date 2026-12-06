@@ -76,9 +76,8 @@ theorem comparison_induction (f g : PTm 2) (k x y C E : PTm n)
   have atBase : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
     simpa only [P,sh,j,subst_comparisonLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using base
   have nextP : P :: Γ.map Fm.shift ⊢[PRAAx] comparisonLaw f g (sh k) (sh x) (sh y) (sh C) (sh E) (succ j) := by
-    refine .impI ?_
+    ipra_enter [hj]
     let Δ := le (succ j) (succ (sh k)) :: P :: Γ.map Fm.shift
-    have hj : Δ ⊢[PRAAx] lt j (succ (sh k)) := Prf.hyp0
     have prev : Δ ⊢[PRAAx] termsDistance f g j (sh x) (sh y) (pw (sh C) j) (sh E) :=
       .impE (show Δ ⊢[PRAAx] P from Prf.hyp1) (le_trans (le_succ_self j) hj)
     have follow : Δ ⊢[PRAAx] distanceBounded (inst2 f j (sh x)) (inst2 g j (sh y)) (pw (sh C) (succ j)) (sh E) :=

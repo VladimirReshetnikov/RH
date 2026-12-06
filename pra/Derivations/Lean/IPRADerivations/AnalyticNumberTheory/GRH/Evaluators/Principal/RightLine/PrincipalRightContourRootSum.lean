@@ -79,7 +79,7 @@ theorem principal_right_rows (q J L S H : PTm n)
     let t := reportSplitStage q J L
     Γ ⊢[PRAAx] rowsAgree (splitBuffer q J t) (roots q J t) (queryRows J S H) (rowCount S H) := by
   intro t
-  refine .allI (.impI ?_)
+  ipra_enter [live] with [hL' := hL, hH' := hH] using [subst_le, PTm.subst_num, PTm.subst_add]
   let s (x : PTm n) := Syn.shift x
   let j : PTm (n+1) := var 0
   let Δ := lt j (rowCount (s S) (s H)) :: Γ.map Fm.shift
@@ -88,11 +88,6 @@ theorem principal_right_rows (q J L S H : PTm n)
   let R := roots (s q) (s J) t'
   let z := centeredVertex (s J) (s S) (s H) (two*s S) j
   let v := entry (queryRows (s J) (s S) (s H)) j
-  have live : Δ ⊢[PRAAx] lt j (rowCount (s S) (s H)) := Prf.hyp0
-  have hL' : Δ ⊢[PRAAx] le (num 8) (s L) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_num] using hL.shift.wk
-  have hH' : Δ ⊢[PRAAx] le (s H) (s J+num 8) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_add,PTm.subst_num] using hH.shift.wk
   have right : Δ ⊢[PRAAx] le (two*s S) (num 4*s S) :=
     le_of_eq_add (d := two*s S) (by ipra_ring)
   have h := right_strip_log_derivative (s q) (s J) (s L) (s S) (s H) (two*s S) j

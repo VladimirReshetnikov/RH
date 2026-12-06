@@ -61,15 +61,13 @@ theorem retained_original_radius (q a p : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     Γ ⊢[PRAAx] rowRadius rowBody q (valueTable (sndT T) q (fstT T) p)
       (pw (num 3) (num 8)) one := by
   dsimp only
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [has := ha] using [subst_lt, GeneratedExponentTables.subst_count]
   let Δ := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift
   let qs := Syn.shift q
   let ks := Syn.shift a
   let ps := Syn.shift p
   let T := entry (block qs) ks
   have hqs : Δ ⊢[PRAAx] le one qs := (Order.shift_one_le hq).wk
-  have has : Δ ⊢[PRAAx] lt ks (count qs) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_lt, GeneratedExponentTables.subst_count, qs, ks] using ha.shift.wk
   have hd : Δ ⊢[PRAAx] le (monus (entry (sndT T) (var 0)) one) (fstT T) :=
     le_of_lt (RetainedCharacterCycle.packet_exponent_lt qs ks (var 0)
       (Common.pos_of_one_le hqs) has Prf.hyp0)
@@ -84,17 +82,11 @@ theorem corrected_radius (C q h p R A D : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hRows : Γ ⊢[PRAAx] rowRadius rowBody q (valueTable C q h p) R one)
     (hCycle : Γ ⊢[PRAAx] bounded (cycleSum C q h p) (q*A) D) :
     Γ ⊢[PRAAx] rowRadius rowBody q (correctedTable C q h p) (R+one) one := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hAs := hA, hRs := hRows, hCs := hCycle] using [subst_le, subst_rowRadius,
+    subst_valueTable, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_bounded, cycleSum,
+    subst_sum, PTm.subst_mul]
   let Δ := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift
   let s (t : PTm n) := Syn.shift t
-  have hAs : Δ ⊢[PRAAx] le (s A) (s D) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_le, s] using hA.shift.wk
-  have hRs : Δ ⊢[PRAAx] rowRadius rowBody (s q) (valueTable (s C) (s q) (s h) (s p)) (s R) one := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_rowRadius, subst_valueTable, one,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, s] using hRows.shift.wk
-  have hCs : Δ ⊢[PRAAx] bounded (cycleSum (s C) (s q) (s h) (s p)) (s q*s A) (s D) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_bounded, cycleSum, subst_sum, subst_valueTable,
-      PTm.subst_mul, s] using hCycle.shift.wk
   have hrow := row_radius_at rowBody _ _ _ _ _ hRs Prf.hyp0
   rw [row_body_at] at hrow
   simpa only [Δ, Syn.shift, subst_correctedTable, row_body_at, PTm.subst_add, one,
@@ -117,16 +109,12 @@ theorem corrected_prefix_radius (start N C q h p R A D : PTm n)
     Γ ⊢[PRAAx] prefixRadius correctedBody N (data start C q h p) (two*(q*(R+one))) one := by
   have hc := corrected_radius C q h p R A D hq hD hA hRows hCycle
   have hz := corrected_cycle_zero C q h p hq
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hrs := hc, hzs := hz] using [subst_rowRadius, subst_correctedTable, PTm.subst_add,
+    one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, correctedCycleSum, Fm.subst_eq, subst_sum,
+    GaussianRationalHorner.subst_qzero]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let s (t : PTm n) := Syn.shift t
   let T := correctedTable (s C) (s q) (s h) (s p)
-  have hrs : Δ ⊢[PRAAx] rowRadius rowBody (s q) T (s R+one) one := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_rowRadius, subst_correctedTable, PTm.subst_add, one,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, T, s] using hc.shift.wk
-  have hzs : Δ ⊢[PRAAx] sum rowBody (s q) T ≐ GaussianRationalHorner.qzero := by
-    simpa only [Δ, Fm.shift, Syn.shift, correctedCycleSum, Fm.subst_eq, subst_sum,
-      subst_correctedTable, GaussianRationalHorner.subst_qzero, T, s] using hz.shift.wk
   simpa only [Δ, Syn.shift, subst_data, subst_pairT, subst_correctedTable, PTm.subst_add, PTm.subst_mul, two, one,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, correctedBody, data,
     periodicWindow, T, s] using window_bound rowBody (s start) (succ (var 0)) (s q)

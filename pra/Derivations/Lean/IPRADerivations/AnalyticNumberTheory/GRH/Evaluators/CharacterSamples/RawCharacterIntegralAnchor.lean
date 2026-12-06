@@ -203,12 +203,11 @@ theorem raw_against_fold (N q b c K p a : PTm n)
   let x := CorrectedCharacterScheduledTail.tableData T q K p a one zero zero one
   let y := RetainedTaylorAnchorFold.data T q a
   refine GaussianRationalRiemannRefinement.sum_distance CorrectedCharacterWeightedTail.body
-    RetainedTaylorAnchorFold.body N x y (pw (num 3) (num 8)) (unit K) (unit_positive K) (.allI (.impI ?_))
+    RetainedTaylorAnchorFold.body N x y (pw (num 3) (num 8)) (unit K) (unit_positive K) ?_
+  ipra_enter [hin] with [hbs := hb] using [subst_lt, GeneratedExponentTables.subst_count]
   let sh (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh N) :: Γ.map Fm.shift
-  have hbs : Δ ⊢[PRAAx] lt (sh b) (count (sh q)) := by
-    simpa only [Δ,sh,Syn.shift,Fm.shift,subst_lt,GeneratedExponentTables.subst_count] using hb.shift.wk
   let Ps := entry (block (sh q)) (sh b)
   let Ts := valueTable (sndT Ps) (sh q) (fstT Ps) (sh c)
   have row := retained_anchor_row_distance (Γ := Δ) (sh q) (sh b) (sh c) (sh K) (sh p) (sh a) i

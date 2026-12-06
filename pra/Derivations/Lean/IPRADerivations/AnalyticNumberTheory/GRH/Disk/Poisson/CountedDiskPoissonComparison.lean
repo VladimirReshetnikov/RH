@@ -132,7 +132,8 @@ theorem finite_comparison (S N b a T v C : PTm n)
   let D := pairT (pairT C x) (pairT thirteen y)
   let E := pairT (multiply thirteen C) z
   have rows : Γ ⊢[PRAAx] termwiseLE L R m D E := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hV := hv] using [subst_bounded, PTm.subst_num, ConciseIPRA.PTm.subst_zero,
+      ConciseIPRA.PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let A := Syn.shift a
     let P := Syn.shift T
@@ -153,9 +154,6 @@ theorem finite_comparison (S N b a T v C : PTm n)
       simpa only [Δ, i, m, A, Syn.shift, subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
     have unit : Δ ⊢[PRAAx] qnormSq ξ ≐ fraction one one :=
       (orbit_entry_unit (rotation A P) (sampleCount A) i range (rotation_unit A P)).andE₂
-    have hV : Δ ⊢[PRAAx] bounded V (num 12) one := by
-      simpa only [V, Fm.shift, Syn.shift, subst_bounded, PTm.subst_num,
-        ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hv.shift.wk
     have atSlot : Δ ⊢[PRAAx] rationalLE
         (fstT (seriesSum B j d (entry (Syn.shift (samples a T)) i))) C' :=
       hC.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift m))

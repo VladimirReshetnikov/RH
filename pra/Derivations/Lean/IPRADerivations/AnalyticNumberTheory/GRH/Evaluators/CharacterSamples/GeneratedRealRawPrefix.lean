@@ -158,26 +158,20 @@ theorem prefix_distance (q o c K p s Y : PTm n)
   let x := CorrectedCharacterScheduledTail.tableData V q K p one one zero zero one
   refine distance_congr (.eqRefl _) (prefix_eq q o Y) (.eqRefl _) (.eqRefl _)
     (GaussianRationalRiemannRefinement.sum_distance CorrectedCharacterWeightedTail.body reciprocalBody
-      Y x (data q o) two (unit s) (unit_positive s) (.allI (.impI ?_)))
+      Y x (data q o) two (unit s) (unit_positive s) ?_)
+  ipra_enter [hin] with [qs := hq, os := ho, hs := hh, cs := hc,
+    ks := hK] using [GeneratedExponentTables.subst_count, GeneratedRealCharacterDigits.subst_squarePrincipal,
+    halfTurnClock, CharacterRootPhaseCutoffs.phasePrecisionFloor, GaussianRootSchedule.subst_binaryLength,
+    CharacterCyclicRootMultiplication.cyclicProductBudget,
+    CharacterRootQuarterSeparation.halfTurnDenominator, CharacterRootQuarterSeparation.halfTurnPrecision,
+    CharacterRootQuarterFactors.separationFactor, CharacterRootWrappedProduct.wrapBudget,
+    CharacterRootQuarterProduct.fourthPowerBudget, CharacterRootPhaseCutoffs.productBudget,
+    RawExponentTableProgram.subst_totientT]
   let Δ := lt (var 0) (Syn.shift Y)::Γ.map Fm.shift
   let w (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let U := entry (block (w q)) (w o)
   let A := valueTable (sndT U) (w q) (fstT U) (w c)
-  have qs : Δ ⊢[PRAAx] w q ≐ succ (pred (w q)) := by
-    simpa [w,Syn.shift,Fm.shift] using hq.shift.wk
-  have os : Δ ⊢[PRAAx] lt (w o) (count (w q)) := by
-    simpa [w,Syn.shift,Fm.shift,GeneratedExponentTables.subst_count] using ho.shift.wk
-  have hs : Δ ⊢[PRAAx] squarePrincipal (w q) (w o) := by
-    simpa [w,Syn.shift,Fm.shift,GeneratedRealCharacterDigits.subst_squarePrincipal] using hh.shift.wk
-  have cs : Δ ⊢[PRAAx] le (halfTurnClock (totientT (w q)) (w s)) (w c) := by
-    simpa [w,Syn.shift,Fm.shift,halfTurnClock,CharacterRootPhaseCutoffs.phasePrecisionFloor,
-      GaussianRootSchedule.subst_binaryLength,CharacterCyclicRootMultiplication.cyclicProductBudget,
-      CharacterRootQuarterSeparation.halfTurnDenominator,CharacterRootQuarterSeparation.halfTurnPrecision,
-      CharacterRootQuarterFactors.separationFactor,CharacterRootWrappedProduct.wrapBudget,
-      CharacterRootQuarterProduct.fourthPowerBudget,CharacterRootPhaseCutoffs.productBudget,
-      RawExponentTableProgram.subst_totientT] using hc.shift.wk
-  have ks : Δ ⊢[PRAAx] le (w s) (w K) := by simpa [w,Syn.shift,Fm.shift] using hK.shift.wk
   have raw := CorrectedCharacterScheduledTail.body_at (Γ := Δ) A (w q) (w K) (w p) one one zero zero one i
   have ch := ChangedLevelCharacterSamples.table_sample_at (w q) (w o) (w c) (succ i) qs
   have read := raw.eqTrans (qmul_congr ch (.eqRefl _))

@@ -41,12 +41,11 @@ private theorem weighted_rows_distance (U V N p q a j A D : PTm k)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hD : Γ ⊢[PRAAx] le one D)
     (hrows : Γ ⊢[PRAAx] termsDistance rowBody rowBody q U V A D) :
     Γ ⊢[PRAAx] termsDistance body body N (data U p q a j) (data V p q a j) (pw N j*A) D := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let Δ := Γ.map Fm.shift
   let sh (t : PTm k) := Syn.shift t
   let i : PTm (k+1) := var 0
   let Δi := lt i (sh N) :: Δ
-  have hi : Δi ⊢[PRAAx] lt i (sh N) := Prf.hyp0
   have hqu : Δi ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
     simpa only [sh,Δi,Δ,Fm.shift,Fm.subst_eq,ConciseIPRA.PTm.subst_succ,PTm.subst_pred,Syn.shift]
       using (hq.shift : Δ ⊢[PRAAx] Fm.shift (q ≐ succ (pred q))).wk

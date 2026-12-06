@@ -68,12 +68,11 @@ private theorem coefficient_rows_log_distance (C q N a j p t R : PTm k)
     (hrows : Γ ⊢[PRAAx] rowRadius rowBody q C R one) :
     Γ ⊢[PRAAx] termsDistance body body N (data C t q a j) (data C p q a j)
       (R*(j*pw N j*two)) (unit p) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let Δ := Γ.map Fm.shift
   let sh (x : PTm k) := Syn.shift x
   let i : PTm (k+1) := var 0
   let Δi := lt i (sh N) :: Δ
-  have hi : Δi ⊢[PRAAx] lt i (sh N) := Prf.hyp0
   have hqs : Δi ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
     simpa only [sh,Δi,Δ,Fm.shift,Fm.subst_eq,ConciseIPRA.PTm.subst_succ,PTm.subst_pred,Syn.shift]
       using (hq.shift : Δ ⊢[PRAAx] Fm.shift (q ≐ succ (pred q))).wk

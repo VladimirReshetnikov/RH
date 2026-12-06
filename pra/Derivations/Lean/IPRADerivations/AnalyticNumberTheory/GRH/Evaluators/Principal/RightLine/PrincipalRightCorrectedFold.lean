@@ -108,19 +108,18 @@ private theorem appended_column_at_old (R P V W M i : PTm n) (hi : Γ ⊢[PRAAx]
     unfold appendPoint
     exact append_left hi
   refine GaussianRationalFiniteSum.sum_congr_bounded (columnBody rootCell) (columnBody rootCell) M
-    (pairT i (foldData (appendPoint R P) V W)) (pairT i (foldData R V W)) (.allI (.impI ?_))
+    (pairT i (foldData (appendPoint R P) V W)) (pairT i (foldData R V W)) ?_
+  ipra_enter [hin] with [read' := read] using [Fm.subst_eq,
+    LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry, subst_appendPoint]
   let s (x : PTm n) := Syn.shift x
   let j : PTm (n+1) := var 0
   let Q := appendPoint (s R) (s P)
   let Δ := lt j (s M) :: Γ.map Fm.shift
-  have read' : Δ ⊢[PRAAx] entry Q (s i) ≐ entry (s R) (s i) := by
-    simpa only [Δ,j,Q,s,Fm.shift,Syn.shift,Fm.subst_eq,
-      LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry,subst_appendPoint] using read.shift.wk
   have left := (column_entry (Γ := Δ) rootCell j (s i) (foldData Q (s V) (s W))).eqTrans
     (cell_at Q (s V) (s W) j (s i))
   have right := (column_entry (Γ := Δ) rootCell j (s i) (foldData (s R) (s V) (s W))).eqTrans
     (cell_at (s R) (s V) (s W) j (s i))
-  simpa only [s,j,Q,Δ,Syn.shift,subst_pairT,subst_foldData,subst_appendPoint] using
+  simpa [s,j,Q,Δ,Syn.shift,subst_pairT,subst_foldData,subst_appendPoint] using
     left.eqTrans ((pole_cell_congr (entry (s W) j) (entry (s V) j) read').eqTrans right.eqSymm)
 
 /-- Appending a point preserves the original occurrence columns and

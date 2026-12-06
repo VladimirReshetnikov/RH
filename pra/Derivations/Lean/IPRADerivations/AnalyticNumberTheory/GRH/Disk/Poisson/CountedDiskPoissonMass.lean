@@ -77,7 +77,8 @@ theorem read_mass (a T v : PTm n) (hv : Γ ⊢[PRAAx] bounded v (num 12) one) : 
   let m := sampleCount a
   have rows : Γ ⊢[PRAAx] RationalFiniteSum.termwiseEq (realBody actualBody) kernelBody m
       (gridData Z v zero) (kernelData Z v) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hV := hv] using [subst_bounded, PTm.subst_num, ConciseIPRA.PTm.subst_zero,
+      ConciseIPRA.PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let A := Syn.shift a
     let P := Syn.shift T
@@ -89,9 +90,6 @@ theorem read_mass (a T v : PTm n) (hv : Γ ⊢[PRAAx] bounded v (num 12) one) : 
       simpa only [Δ, i, m, A, Syn.shift, subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
     have unit : Δ ⊢[PRAAx] qnormSq ξ ≐ fraction one one :=
       (orbit_entry_unit (rotation A P) (sampleCount A) i slot (rotation_unit A P)).andE₂
-    have hV : Δ ⊢[PRAAx] bounded V (num 12) one := by
-      simpa only [V, Fm.shift, Syn.shift, subst_bounded, PTm.subst_num,
-        ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hv.shift.wk
     have hd := (rational_kernel_bounds (circle ξ) V (circle_norm ξ unit) hV).andE₁
     have e := (zero_weight_at Z' V i hd).eqTrans (kernel_at Z' V i).eqSymm
     have row := RationalArgmin.rationalEq_congr e.eqSymm (.eqRefl _) (.eqRefl _)

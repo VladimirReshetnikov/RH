@@ -65,7 +65,8 @@ theorem weighted_sum_upper (a T X v : PTm n) (hv : Γ ⊢[PRAAx] bounded v (num 
   let S := samples a T
   let c : PTm n := fraction (num 13) one
   have rows : Γ ⊢[PRAAx] termwiseLE weightedBody (scaledBody valuesBody) N (data S X v) (pairT c X) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [vb := hv] using [subst_bounded, PTm.subst_num, ConciseIPRA.PTm.subst_zero,
+      ConciseIPRA.PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     let A := Syn.shift a
     let B := Syn.shift T
@@ -77,9 +78,6 @@ theorem weighted_sum_upper (a T X v : PTm n) (hv : Γ ⊢[PRAAx] bounded v (num 
     have range : Δ ⊢[PRAAx] lt i (sampleCount A) := by
       simpa only [Δ, i, A, N, Syn.shift, subst_sampleCount] using
         (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift N))
-    have vb : Δ ⊢[PRAAx] bounded V (num 12) one := by
-      simpa only [V, Fm.shift, Syn.shift, subst_bounded, PTm.subst_num,
-        ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hv.shift.wk
     have shifted : Γ.map Fm.shift ⊢[PRAAx] nonnegativeRows X' (Syn.shift N) := by
       simpa only [X', Fm.shift, Syn.shift, subst_nonnegativeRows] using hX.shift
     have rules : Δ ⊢[PRAAx] lt i (Syn.shift N) ⟶ le (numeratorOf f).neg (numeratorOf f).pos := by
