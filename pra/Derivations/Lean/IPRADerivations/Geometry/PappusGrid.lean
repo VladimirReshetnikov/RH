@@ -1,4 +1,5 @@
 import IPRADerivations.Probability.Lotus
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Pappus's theorems for finite grids and polygonal chains (`pappus_centroid_ipra_2026-11-15`, `thm:grid-pappus`, `thm:polygon-pappus`)
@@ -53,18 +54,10 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 theorem cell_nat {a b : PTm k} (e : PTm k) (h : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] monus (b * b) (a * a) * e ≐ (a + b) * (monus b a * e) := by
   have hb := eq_add_of_le h
-  have hsq : Γ ⊢[PRAAx] b * b ≐
-      a * a + (a * monus b a + a * monus b a + monus b a * monus b a) := by
-    have e₁ := natEq hb
-    apply deriveNat; ipra_simps
-    linear_combination (𝔞 b + 𝔞 a + 𝔞 (monus b a)) * e₁
-  have hm : Γ ⊢[PRAAx] monus (b * b) (a * a) ≐
-      a * monus b a + a * monus b a + monus b a * monus b a :=
-    (congrMonus hsq (.eqRefl _)).eqTrans (add_monus' _ _)
-  have e₁ := natEq hb
-  have e₂ := natEq hm
-  apply deriveNat; ipra_simps
-  linear_combination 𝔞 e * e₂ - 𝔞 e * 𝔞 (monus b a) * e₁
+  have hsq : Γ ⊢[PRAAx] b * b ≐ a * a + (a * monus b a + a * monus b a + monus b a * monus b a) := by
+    ipra_lc (𝔞 b + 𝔞 a + 𝔞 (monus b a)) * natEq hb
+  have hm := (congrMonus hsq (.eqRefl _)).eqTrans (add_monus' _ _)
+  ipra_lc 𝔞 e * natEq hm - 𝔞 e * 𝔞 (monus b a) * natEq hb
 
 /-! ## The centroid form -/
 
@@ -75,19 +68,15 @@ theorem centroid_form {V M A T p q : PTm k} (hv : Γ ⊢[PRAAx] V ≐ T * M)
 
 /-! ## A pointwise proportionality, summed -/
 
-private theorem shift_pair (a b : PTm k) :
-    Syn.shift (pairT a b) = pairT (Syn.shift a) (Syn.shift b) := by
-  simp [Syn.shift]
-
 /-- `S(j) = T · M(j)` for all `j < N` gives `∑_{j<N} S(j) = T · ∑_{j<N} M(j)`. -/
 theorem pappus_sum (S M : PTm 2) {N T x : PTm k}
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 S (var 0) (Syn.shift x) ≐ Syn.shift T * inst2 M (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] ap2 (sumF S) N x ≐ T * ap2 (sumF M) N x := by
   refine (sum_congr_bounded S (cmB M) x (pairT T x) N ?_).eqTrans (sum_const_mul M N T x)
-  refine .allI (.impI ?_)
-  rw [shift_pair, inst2_cmB]
-  exact (Prf.impE h.allOpen.wk Prf.hyp0).eqTrans
+  ipra_enter [hlt]
+  rw [inst2_cmB]
+  exact (Prf.impE h.allOpen.wk hlt).eqTrans
     (congrMul (fst_pair _ _) (congrInst2 M (.eqRefl _) (snd_pair _ _))).eqSymm
 
 /-! ## Grid laminae -/
@@ -160,9 +149,9 @@ def segB : PTm 2 := (r + Syn.subst ![succ (var 0), var 1] r) * l
 
 theorem inst2_segB (j x : PTm k) : inst2 (segB r l) j x =
     (inst2 r j x + inst2 r (succ j) x) * inst2 l j x := by
-  simp only [inst2, segB, PTm.subst_mul, PTm.subst_add, Syn.subst_subst]
-  congr 2
-  congr 1; funext i; fin_cases i <;> simp
+  simp only [inst2, segB, PTm.subst_mul, PTm.subst_add]
+  simpa [inst2] using congrArg (fun t => (inst2 r j x + t) * inst2 l j x)
+    (subst_inst2 ![j, x] r (succ (var 0)) (var 1))
 
 /-- `thm:polygon-pappus`: if every segment has doubled surface `S(j) = τ · (r(j) + r(j+1)) ℓ(j)`
 (`prop:segment-pappus`), then `2 S(P) = τ · 2 M(P)`. -/

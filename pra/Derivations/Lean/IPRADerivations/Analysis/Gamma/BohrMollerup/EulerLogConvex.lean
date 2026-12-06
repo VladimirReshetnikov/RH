@@ -1,5 +1,7 @@
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedAMGM
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Products of pointwise inequalities and the log-convexity of the Euler approximants
@@ -37,42 +39,11 @@ theorem prod_mono (f g : PTm 2) (x N : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] le (ap2 (prodF f) N x) (ap2 (prodF g) N x) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift N) ⟶
-      le (ap2 (prodF f) (var 0) (Syn.shift x)) (ap2 (prodF g) (var 0) (Syn.shift x))) := by
-    refine PRA.qfInd _ ⟨le_QF _ _, le_QF _ _⟩ ?_ ?_
-    · have e : (le (var 0) (Syn.shift N) ⟶
-            le (ap2 (prodF f) (var 0) (Syn.shift x)) (ap2 (prodF g) (var 0) (Syn.shift x))).subst
-            (Syn.inst zero) = (le zero N ⟶ le (ap2 (prodF f) zero x) (ap2 (prodF g) zero x)) := by
-        simp
-      rw [e]
-      exact .impI (le_congr (prod_zero f x).eqSymm (prod_zero g x).eqSymm (le_refl _))
-    · have e : (le (var 0) (Syn.shift N) ⟶
-            le (ap2 (prodF f) (var 0) (Syn.shift x)) (ap2 (prodF g) (var 0) (Syn.shift x))).subst
-            (Syn.repl (succ (var 0))) =
-          (le (succ (var 0)) (Syn.shift N) ⟶
-            le (ap2 (prodF f) (succ (var 0)) (Syn.shift x)) (ap2 (prodF g) (succ (var 0)) (Syn.shift x))) := by
-        simp
-      rw [e]
-      refine .impI ?_
-      have hle : (le (succ (var 0)) (Syn.shift N) ::
-          (le (var 0) (Syn.shift N) ⟶
-            le (ap2 (prodF f) (var 0) (Syn.shift x)) (ap2 (prodF g) (var 0) (Syn.shift x))) ::
-          Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift N) :=
-        le_trans (le_succ_self _) Prf.hyp0
-      have h₁ := Prf.impE Prf.hyp1 hle
-      have h₂ : (le (succ (var 0)) (Syn.shift N) ::
-          (le (var 0) (Syn.shift N) ⟶
-            le (ap2 (prodF f) (var 0) (Syn.shift x)) (ap2 (prodF g) (var 0) (Syn.shift x))) ::
-          Γ.map Fm.shift) ⊢[PRAAx] le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift x)) :=
-        Prf.impE h.allOpen.wk.wk Prf.hyp0
-      exact le_congr (prod_succ f _ _).eqSymm (prod_succ g _ _).eqSymm (le_mul_mono h₁ h₂)
-  have a := Prf.allE N hall
-  have e : (le (var 0) (Syn.shift N) ⟶
-        le (ap2 (prodF f) (var 0) (Syn.shift x)) (ap2 (prodF g) (var 0) (Syn.shift x))).subst
-        (Syn.inst N) = (le N N ⟶ le (ap2 (prodF f) N x) (ap2 (prodF g) N x)) := by
-    simp
-  rw [e] at a
-  exact Prf.impE a (le_refl N)
+  let P : Fm PTm (n + 1) := le (ap2 (prodF f) (var 0) (Syn.shift x)) (ap2 (prodF g) (var 0) (Syn.shift x))
+  ipra_qfind_upto N with P (le_QF _ _) [P, subst_le, subst_ap2]
+  · ipra_le 0 with natEq (prod_zero (Γ := Γ) f x) - natEq (prod_zero (Γ := Γ) g x)
+  · exact le_congr (prod_succ f _ _).eqSymm (prod_succ g _ _).eqSymm
+      (le_mul_mono Prf.hyp1 (Prf.impE h.allOpen.wk.wk Prf.hyp0))
 
 section LogConvex
 

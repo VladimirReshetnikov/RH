@@ -1,4 +1,5 @@
 import IPRADerivations.Foundations.BoundedFormulas
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The two-class obstruction (`ipra_categorical_methods`, `thm:no-two-class-skeleton`)
@@ -84,18 +85,12 @@ theorem cover_decides (P : Persistent h) {H t e : PTm k}
       E h (Syn.shift t) (var 0) (Syn.shift e))) :
     Γ ⊢[PRAAx] inst2 h t e ≐ zero := by
   refine .exE hc ?_
-  have e₁ : Fm.shift (inst2 h t e ≐ zero) = (inst2 h (Syn.shift t) (Syn.shift e) ≐ zero) := by
-    simp [Fm.shift, Syn.shift]
-  rw [e₁]
-  have hH' := hH.shift
-  have e₂ : Fm.shift (inst2 h H e ≐ zero) = (inst2 h (Syn.shift H) (Syn.shift e) ≐ zero) := by
-    simp [Fm.shift, Syn.shift]
-  rw [e₂] at hH'
+  have hH' : ((le (var 0) (Syn.shift H) ⋏ E h (Syn.shift t) (var 0) (Syn.shift e)) ::
+      Γ.map Fm.shift) ⊢[PRAAx] inst2 h (Syn.shift H) (Syn.shift e) ≐ zero := by
+    simpa [Fm.shift, Syn.shift] using hH.shift.wk
   -- the representative `a = var 0` has not halted
-  have ha : ((le (var 0) (Syn.shift H) ⋏ E h (Syn.shift t) (var 0) (Syn.shift e)) ::
-      Γ.map Fm.shift) ⊢[PRAAx] inst2 h (var 0) (Syn.shift e) ≐ zero :=
-    P.mono (Prf.andE₁ Prf.hyp0) hH'.wk
-  exact zero_of_sg ((Prf.andE₂ Prf.hyp0).eqTrans (sg_of_zero ha))
+  have ha := P.mono (Prf.andE₁ Prf.hyp0) hH'
+  simpa [Fm.shift, Syn.shift] using zero_of_sg ((Prf.andE₂ Prf.hyp0).eqTrans (sg_of_zero ha))
 
 /-- If every `t` is equivalent to some object below `H` and `h(H, e) = 0`, then `h(t, e) = 0`
 for all `t`: the one test `h(H, e)` decides halting. -/
@@ -104,12 +99,8 @@ theorem never_halts (P : Persistent h) {H e : PTm k}
     (hcov : Γ ⊢[PRAAx] Fm.all (Fm.ex (le (var 0) (Syn.shift (Syn.shift H)) ⋏
       E h (Syn.shift (var 0)) (var 0) (Syn.shift (Syn.shift e))))) :
     Γ ⊢[PRAAx] Fm.all (inst2 h (var 0) (Syn.shift e) ≐ zero) := by
-  refine .allI ?_
-  have hH' := hH.shift
-  have e₂ : Fm.shift (inst2 h H e ≐ zero) = (inst2 h (Syn.shift H) (Syn.shift e) ≐ zero) := by
-    simp [Fm.shift, Syn.shift]
-  rw [e₂] at hH'
-  exact cover_decides P hH' hcov.allOpen
+  ipra_enter [] with [hH]
+  exact cover_decides P hH hcov.allOpen
 
 end Classes
 
