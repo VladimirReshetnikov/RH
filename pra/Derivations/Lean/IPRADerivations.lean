@@ -2979,6 +2979,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendPlaceCo
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellExponents
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellPlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOriginalPlaces
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendDyadicGenerator
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianFiniteSumSquaredNorm
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianGridSumSquaredNorm
