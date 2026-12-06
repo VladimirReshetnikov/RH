@@ -43,7 +43,7 @@ def cutoffColumn (g : Grid) (p z B : PTm 1) (T j x : PTm n) : PTm n :=
 def cutoffBody (g : Grid) (p z B : PTm 1) : PTm 2 :=
   cutoffColumn g p z B (fstT (var 1)) (var 0) (sndT (var 1))
 
-private theorem cutoff_body_at (g : Grid) (p z B : PTm 1) (T j x : PTm n) :
+theorem cutoff_body_at (g : Grid) (p z B : PTm 1) (T j x : PTm n) :
     Γ ⊢[PRAAx] inst2 (cutoffBody g p z B) j (pairT T x) ≐ cutoffColumn g p z B T j x := by
   have nested :
       Syn.subst ![j,pairT T x] (Syn.subst ![succ (var 0),sndT (var 1)] (arithmeticCoefficient g.source)) =
