@@ -23,7 +23,7 @@ open CenteredGeometricPrimeMoment (Data common hData)
 open CenteredGeometricPrimeSource (sourceNeg sourcePos source_neg_at source_pos_at)
 open GeometricPrimeCoefficientMass (coefficient_prefix_mass_bound)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient hingeBody hingeMatrix lastCutoff packed_denominator_at
-  packed_scale_at packedGrid primeHinge primeRemainderHinge)
+  packed_horizon_at packed_scale_at packedGrid packedPrimeHinge primeHinge primeRemainderHinge)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderRationalHinge (originalHinge)
 open PrimeRemainderWindowRowCutoff (large small rowCutoff rowExponent row_cutoff_bounds row_cutoff_gap row_cutoff_power_budget)
@@ -39,12 +39,15 @@ private theorem subst_rowCutoff {m : ℕ} (σ : Fin n → PTm m) (data : Data) (
     Syn.subst σ (rowCutoff data.grid i x) = rowCutoff data.grid (Syn.subst σ i) (Syn.subst σ x) := by
   simp only [rowCutoff, small, large, pw, quo, subst_ap2, PTm.subst_num, PTm.subst_succ, subst_scalarAt]
 
-/-- Entries above the cutoff of the actual row vanish on the original
-full hinge, with all original coefficient and horizon fields. -/
-theorem original_hinge_zero_above_row_cutoff (data : Data) (i j x : PTm n)
-    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
-    (hj : Γ ⊢[PRAAx] lt (rowCutoff data.grid i x) j) :
-    Γ ⊢[PRAAx] inst3 (hingeMatrix (originalHinge data.grid data.horizon (hData data))) i j x ≐ zero := by
+/-- The literal clipped row keeps the original integer coefficient,
+the common large-base power, and the exact rational cutoff gap. -/
+theorem original_hinge_cell_readback (data : Data) (i j x : PTm n) :
+    let N := scalarAt data.horizon x
+    let u := large data.grid x
+    let v := small data.grid x
+    Γ ⊢[PRAAx] inst3 (hingeMatrix (originalHinge data.grid data.horizon (hData data))) i j x ≐
+      (inst2 (arithmeticCoefficient (hData data)) j x*pw u (monus N i))*monus (pw u i) (j*pw v i) := by
+  intro N u v
   let h := originalHinge data.grid data.horizon (hData data)
   let g := packedGrid data.grid
   let y := pairT j x
@@ -80,12 +83,30 @@ theorem original_hinge_zero_above_row_cutoff (data : Data) (i j x : PTm n)
     smallRead ▸ congrAp2 powF (congrAp2 powF (.eqRefl _) ha) hden
   have hi : Γ ⊢[PRAAx] scalarAt h.largeBase y ≐ large data.grid x :=
     largeRead ▸ congrAp2 powF (congrAp2 powF (.eqRefl _) ha) (congrSucc hden)
-  have gap := le_congr (congrAp2 powF (.eqRefl i) hi).eqSymm
-    (congrMul pRead (congrAp2 powF (.eqRefl i) lo)).eqSymm (row_cutoff_gap data.grid i j x hS hj)
+  have horizonRead : Γ ⊢[PRAAx] scalarAt h.horizon y ≐ N := by
+    change Γ ⊢[PRAAx] scalarAt (packedPrimeHinge data.grid data.horizon).horizon y ≐ N
+    rw [packed_horizon_at]
+    exact Prf.eqCongr data.horizon (fun _ => hx)
+  let c := arithmeticCoefficient (hData data)
+  have coefficient : Γ ⊢[PRAAx] inst2 h.weight i y ≐ inst2 c j x := by
+    change Γ ⊢[PRAAx] Syn.subst ![i,y] (inst2 c (fstT (var 1)) (sndT (var 1))) ≐ inst2 c j x
+    simp only [subst_inst2, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_one]
+    exact congrInst2 c (fst_pair j x) (snd_pair j x)
   rw [read, eval]
-  exact (congrMul (.eqRefl _) gap).eqTrans (mul_zero _)
+  exact congrMul (congrMul coefficient (congrAp2 powF (congrMonus horizonRead (.eqRefl i)) hi))
+    (congrMonus (congrAp2 powF (.eqRefl i) hi) (congrMul pRead (congrAp2 powF (.eqRefl i) lo)))
 
-private theorem original_hinge_zero_suffix (data : Data) (i x : PTm n)
+/-- Entries above the cutoff of the actual row vanish on the original
+full hinge, with all original coefficient and horizon fields. -/
+theorem original_hinge_zero_above_row_cutoff (data : Data) (i j x : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (hj : Γ ⊢[PRAAx] lt (rowCutoff data.grid i x) j) :
+    Γ ⊢[PRAAx] inst3 (hingeMatrix (originalHinge data.grid data.horizon (hData data))) i j x ≐ zero :=
+  (original_hinge_cell_readback data i j x).eqTrans
+    ((congrMul (.eqRefl _) (row_cutoff_gap data.grid i j x hS hj)).eqTrans (mul_zero _))
+
+/-- Every index beyond the literal row cutoff gives a zero summand. -/
+theorem original_hinge_zero_suffix (data : Data) (i x : PTm n)
     (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x)) :
     let K := succ (rowCutoff data.grid i x)
     let h := originalHinge data.grid data.horizon (hData data)

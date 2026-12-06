@@ -133,6 +133,16 @@ theorem prime_body_majorant (data : Data) (i x : PTm n) (hi : Γ ⊢[PRAAx] le i
   le_congr (prime_row_sum data i x).eqSymm (.eqRefl _)
     (prime_prefix_le_arithmetic_sum data i (succ (scalarAt (lastCutoff data.grid data.horizon) x)) x hi)
 
+/-- Read the exact prime row using any cutoff that contains the
+support of its literal hinge. -/
+theorem prime_body_prefix_sum (data : Data) (i K x : PTm n)
+    (hK : Γ ⊢[PRAAx] le K (succ (scalarAt (lastCutoff data.grid data.horizon) x))) :
+    let h := originalHinge data.grid data.horizon (hData data)
+    (Γ ⊢[PRAAx] Fm.all (inst2 (rowB (hingeMatrix h)) (Syn.shift K+var 0) (Syn.shift (pairT i x)) ≐ zero)) →
+    (Γ ⊢[PRAAx] inst2 (primeBody data) i x ≐ ap2 (sumF (rowB (hingeMatrix h))) K (pairT i x)) := by
+  intro h zeroTail
+  exact (prime_row_sum data i x).eqTrans (sum_cut_at (rowB (hingeMatrix h)) hK zeroTail)
+
 /-- When the literal clipped row vanishes beyond its prefix, only that
 prefix of the original arithmetic coefficients pays the row. -/
 theorem prime_body_prefix_majorant (data : Data) (i K x : PTm n)
@@ -143,8 +153,7 @@ theorem prime_body_prefix_majorant (data : Data) (i K x : PTm n)
     (Γ ⊢[PRAAx] le (inst2 (primeBody data) i x)
       (largePower data x*ap2 (sumF (arithmeticCoefficient (hData data))) K x)) := by
   intro h zeroTail
-  have shorten := sum_cut_at (rowB (hingeMatrix h)) hK zeroTail
-  exact le_congr ((prime_row_sum data i x).eqTrans shorten).eqSymm (.eqRefl _)
+  exact le_congr (prime_body_prefix_sum data i K x hK zeroTail).eqSymm (.eqRefl _)
     (prime_prefix_le_arithmetic_sum data i K x hi)
 
 /-- Bounds on the original arithmetic coefficients, the two stored

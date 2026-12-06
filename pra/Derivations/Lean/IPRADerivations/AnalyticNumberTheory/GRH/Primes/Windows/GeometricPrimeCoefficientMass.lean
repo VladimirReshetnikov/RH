@@ -25,7 +25,8 @@ private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (t : PTm 1) (x :
     Syn.subst σ (scalarAt t x) = scalarAt t (Syn.subst σ x) := by
   simp only [scalarAt, Syn.subst_subst]
 
-private theorem coefficient_at (data : SmoothingData) (i x : PTm n) :
+/-- Read the original integer coefficient on its actual factorial. -/
+theorem coefficient_at (data : SmoothingData) (i x : PTm n) :
     inst2 (arithmeticCoefficient data) i x =
       twistedResidue (scalarAt data.twist x) (scalarAt data.modulus x) i*
         Lam wt i (pairT (scalarAt data.mesh x) (fact (scalarAt data.horizon x)))*
@@ -77,7 +78,8 @@ theorem coefficient_mass_bound (data : SmoothingData) (x : PTm n)
   exact le_trans mid (le_congr (.eqRefl _) (by ipra_ring)
     (mul_le_mul_left two (harmonic_mangoldt_le N M (scalarAt data.horizon x) hN hM hL hCheb)))
 
-private theorem quotient_from_factorial (j K : PTm n)
+/-- A positive index in the factorial range divides exactly. -/
+theorem quotient_from_factorial (j K : PTm n)
     (hj : Γ ⊢[PRAAx] j ≐ succ (pred j)) (hk : Γ ⊢[PRAAx] le j K) :
     Γ ⊢[PRAAx] fact K ≐ j*quo (fact K) j := by
   have d := dvd_congr_left hj.eqSymm (dvd_fact (le_congr hj (.eqRefl _) hk))

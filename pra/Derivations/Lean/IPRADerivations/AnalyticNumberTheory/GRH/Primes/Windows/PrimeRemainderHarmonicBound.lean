@@ -143,6 +143,19 @@ private theorem smoothedBody_at (data : SmoothingData) (i x : PTm n) :
     Syn.subst_var, Syn.subst_subst, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
     Matrix.cons_val_zero, Matrix.cons_val_one]
 
+/-- Expose the usual smoothed summand on its exact local factorial
+and harmonic denominator. -/
+theorem smoothed_body_formula (data : SmoothingData) (j x : PTm n) :
+    let N := scalarAt data.cutoff x
+    let M := scalarAt data.mesh x
+    let F := fact (scalarAt data.horizon x)
+    inst2 (smoothedBody data) j x =
+      twistedResidue (scalarAt data.twist x) (scalarAt data.modulus x) j*
+        Lam wt j (pairT M F)*monus (N*quo (fact N) j) (fact N) := by
+  intro N M F
+  rw [smoothedBody_at]
+  rfl
+
 /-- The clipped smoothing factor is bounded by its first reciprocal
 term. Together with the quadratic and progression bits this bounds
 the actual row by twice the original harmonic Mangoldt row. -/
