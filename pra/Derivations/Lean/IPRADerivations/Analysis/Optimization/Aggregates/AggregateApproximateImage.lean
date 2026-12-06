@@ -1,3 +1,5 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
 import IPRADerivations.Analysis.Optimization.Aggregates.AggregateOptimization
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
 
@@ -49,19 +51,11 @@ theorem map_at (f : PR 3) (d e A B x q r p t C D : PTm n)
       Syn.subst_var,Syn.inst_zero] using h.allE z
   have eqs (i : Fin 6) : Γ ⊢[PRAAx] argument i z ≐ (![q,r,p,t,C,D] : Fin 6 → PTm n) i :=
     Foundations.BoundedSyntax.projections_pack _ i
-  have current := Prf.eqSubst (mapInstance f (var 6) (var 7) (var 8) (var 9) (var 10)
-      (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : Fm PTm 11)
-    ![argument 0 z,argument 1 z,argument 2 z,argument 3 z,argument 4 z,argument 5 z,d,e,A,B,x]
-    ![q,r,p,t,C,D,d,e,A,B,x] (fun i => by
-      fin_cases i
-      · exact eqs 0
-      · exact eqs 1
-      · exact eqs 2
-      · exact eqs 3
-      · exact eqs 4
-      · exact eqs 5
-      all_goals exact .eqRefl _) (by simpa [subst_mapInstance] using raw)
-  have rule : Γ ⊢[PRAAx] mapInstance f d e A B x q r p t C D := by simpa [subst_mapInstance] using current
+  have rule : Γ ⊢[PRAAx] mapInstance f d e A B x q r p t C D := by
+    ipra_eqSubsts (mapInstance f (var 6) (var 7) (var 8) (var 9) (var 10)
+      (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)) with
+      [eqs 0, eqs 1, eqs 2, eqs 3, eqs 4, eqs 5, .eqRefl d, .eqRefl e, .eqRefl A, .eqRefl B, .eqRefl x]
+      from raw using [subst_mapInstance]
   exact .impE rule hqr
 
 def imageBody (f : PR 3) : PTm 2 := evaluate f (entry (fstT (var 1)) (var 0))
@@ -114,19 +108,9 @@ theorem image_cover (f : PR 3) (S T d e A B x p t C D : PTm n)
     (hmap : Γ ⊢[PRAAx] mapContract f d e A B x) (h : Γ ⊢[PRAAx] originalCover .left .right S T d C D) : Γ ⊢[PRAAx]
     originalCover .left .right (image f S p x) (image f T t x) e
       (errorNumerator A B C D p t) (errorDenominator B D p t) := by
-  refine .allI (.impI ?_)
-  let E := lt (var 0) (length (image f (Syn.shift S) (Syn.shift p) (Syn.shift x)))
-  let Δ := E :: Γ.map Fm.shift
-  have index : Δ ⊢[PRAAx] lt (var 0) (length (Syn.shift S)) :=
-    lt_congr (.eqRefl _) (image_length f _ _ _) Prf.hyp0
-  have law : Δ ⊢[PRAAx] mapContract f (Syn.shift d) (Syn.shift e) (Syn.shift A) (Syn.shift B) (Syn.shift x) := by
-    simpa [Δ,E,Fm.shift,Syn.shift,source] using hmap.shift.wk
-  have cover : Δ ⊢[PRAAx] originalCover .left .right (Syn.shift S) (Syn.shift T) (Syn.shift d) (Syn.shift C) (Syn.shift D) := by
-    simpa [Δ,E,Fm.shift,Syn.shift,source] using h.shift.wk
-  have hit : Δ ⊢[PRAAx] originalHit .left .right (Syn.shift S) (Syn.shift T) (Syn.shift d) (Syn.shift C) (Syn.shift D) (var 0) :=
-    originalCover_at .left .right _ _ _ _ _ _ cover index
-  simpa [Δ,E,Syn.shift,source] using image_hit f (Syn.shift S) (Syn.shift T) (Syn.shift d) (Syn.shift e)
-    (Syn.shift A) (Syn.shift B) (Syn.shift x) (Syn.shift p) (Syn.shift t) (Syn.shift C) (Syn.shift D) (var 0) law index hit
+  ipra_enter [hi] with [hmap, h] using [source]
+  have index := lt_congr (.eqRefl _) (image_length f _ _ _) hi
+  exact image_hit f _ _ _ _ _ _ _ _ _ _ _ (var 0) hmap index (originalCover_at .left .right _ _ _ _ _ _ h index)
 
 theorem reverse_cover_formula (S T d A B : PTm n) :
     originalCover .right .left S T d A B = originalCover .left .right T S d A B := rfl
@@ -189,10 +173,7 @@ theorem close_mono (S T e A B C D : PTm n) (hS : Γ ⊢[PRAAx] le one (length S)
 
 theorem close_lists {S S' T T' : PTm n} (e A B : PTm n) (hS : Γ ⊢[PRAAx] S ≐ S')
     (hT : Γ ⊢[PRAAx] T ≐ T') (h : Γ ⊢[PRAAx] originalClose S T e A B) : Γ ⊢[PRAAx] originalClose S' T' e A B := by
-  have old : Γ ⊢[PRAAx] (originalClose (var 0) (var 1) (var 2) (var 3) (var 4) : Fm PTm 5).subst ![S,T,e,A,B] := by simpa using h
-  have result := Prf.eqSubst (originalClose (var 0) (var 1) (var 2) (var 3) (var 4) : Fm PTm 5)
-    ![S,T,e,A,B] ![S',T',e,A,B] (fun i => by fin_cases i; exact hS; exact hT; exact .eqRefl _; exact .eqRefl _; exact .eqRefl _) old
-  simpa using result
+  ipra_eqSubsts (originalClose (var 0) (var 1) (var 2) (var 3) (var 4)) with [hS, hT, .eqRefl e, .eqRefl A, .eqRefl B] from h
 
 theorem regular_budget (A B c s t : PTm n) (hc : Γ ⊢[PRAAx] le (A+B) (B*unit c)) : Γ ⊢[PRAAx] le
     (errorNumerator A B (unit (s+c)+unit (t+c)) (unit (s+c)*unit (t+c)) (s+c) (t+c)*(unit s*unit t))
@@ -222,13 +203,11 @@ theorem equivalent_budget (A B c k : PTm n) (hc : Γ ⊢[PRAAx] le (A+B) (B*unit
 
 theorem name_nonempty (S : PR 2) (f : PR 3) (c x : PTm n) (hS : Γ ⊢[PRAAx] nonempty S x) :
     Γ ⊢[PRAAx] nonempty (nameF S f) (data c x) := by
-  refine .allI ?_
-  let Δ := Γ.map Fm.shift
-  have ne : Δ ⊢[PRAAx] nonempty S (Syn.shift x) := by simpa [Δ,Fm.shift,Syn.shift] using hS.shift
-  have len : Δ ⊢[PRAAx] length (sample (nameF S f) (var 0) (data (Syn.shift c) (Syn.shift x))) ≐
-      length (sample S (var 0+Syn.shift c) (Syn.shift x)) :=
-    (congrFst (name_at S f (var 0) (Syn.shift c) (Syn.shift x))).eqTrans (name_length S f _ _ _)
-  simpa [Δ,Syn.shift,one] using le_congr (.eqRefl _) len.eqSymm (nonempty_at S _ _ ne)
+  unfold nonempty
+  ipra_enter with [hS]
+  exact le_congr (.eqRefl _)
+    ((congrFst (name_at S f (var 0) _ _)).eqTrans (name_length S f _ _ _)).eqSymm
+    (nonempty_at S _ _ hS)
 
 theorem name_regular_pair (S : PR 2) (f : PR 3) (d e A B c x s t : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[PRAAx] le (A+B) (B*unit c))
@@ -249,21 +228,10 @@ theorem name_regular (S : PR 2) (f : PR 3) (d e A B c x : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[PRAAx] le (A+B) (B*unit c))
     (hS : Γ ⊢[PRAAx] nonempty S x) (hR : Γ ⊢[PRAAx] regular S d x)
     (hmap : Γ ⊢[PRAAx] mapContract f d e A B x) : Γ ⊢[PRAAx] regular (nameF S f) e (data c x) := by
-  refine .allI (.allI ?_)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
-  let D := Syn.shift (Syn.shift d)
-  let E := Syn.shift (Syn.shift e)
-  let a := Syn.shift (Syn.shift A)
-  let b := Syn.shift (Syn.shift B)
-  let c' := Syn.shift (Syn.shift c)
-  let y := Syn.shift (Syn.shift x)
-  have b' : Δ ⊢[PRAAx] le one b := by simpa [Δ,b,Fm.shift,Syn.shift,one] using hB.shift.shift
-  have clock : Δ ⊢[PRAAx] le (a+b) (b*unit c') := by simpa [Δ,a,b,c',Fm.shift,Syn.shift] using hc.shift.shift
-  have ne : Δ ⊢[PRAAx] nonempty S y := by simpa [Δ,y,Fm.shift,Syn.shift] using hS.shift.shift
-  have reg : Δ ⊢[PRAAx] regular S D y := by simpa [Δ,D,y,Fm.shift,Syn.shift] using hR.shift.shift
-  have law : Δ ⊢[PRAAx] mapContract f D E a b y := by simpa [Δ,D,E,a,b,y,Fm.shift,Syn.shift] using hmap.shift.shift
-  simpa [Δ,D,E,a,b,c',y,Syn.shift] using close_lists E _ _ (name_at S f (var 1) c' y).eqSymm
-    (name_at S f (var 0) c' y).eqSymm (name_regular_pair S f D E a b c' y (var 1) (var 0) b' clock ne reg law)
+  unfold regular
+  ipra_enter with [hB, hc, hS, hR, hmap]
+  exact close_lists _ _ _ (name_at S f (var 1) _ _).eqSymm (name_at S f (var 0) _ _).eqSymm
+    (name_regular_pair S f _ _ _ _ _ _ (var 1) (var 0) hB hc hS hR hmap)
 
 theorem name_equivalent_pair (S T : PR 2) (f : PR 3) (d e A B c x k : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[PRAAx] le (A+B) (B*unit c))
@@ -284,22 +252,10 @@ theorem name_equivalent (S T : PR 2) (f : PR 3) (d e A B c x : PTm n)
     (hS : Γ ⊢[PRAAx] nonempty S x) (hT : Γ ⊢[PRAAx] nonempty T x)
     (heq : Γ ⊢[PRAAx] equivalent S T d x) (hmap : Γ ⊢[PRAAx] mapContract f d e A B x) :
     Γ ⊢[PRAAx] equivalent (nameF S f) (nameF T f) e (data c x) := by
-  refine .allI ?_
-  let Δ := Γ.map Fm.shift
-  let D := Syn.shift d
-  let E := Syn.shift e
-  let a := Syn.shift A
-  let b := Syn.shift B
-  let c' := Syn.shift c
-  let y := Syn.shift x
-  have b' : Δ ⊢[PRAAx] le one b := by simpa [Δ,b,Fm.shift,Syn.shift,one] using hB.shift
-  have clock : Δ ⊢[PRAAx] le (a+b) (b*unit c') := by simpa [Δ,a,b,c',Fm.shift,Syn.shift] using hc.shift
-  have neS : Δ ⊢[PRAAx] nonempty S y := by simpa [Δ,y,Fm.shift,Syn.shift] using hS.shift
-  have neT : Δ ⊢[PRAAx] nonempty T y := by simpa [Δ,y,Fm.shift,Syn.shift] using hT.shift
-  have eqv : Δ ⊢[PRAAx] equivalent S T D y := by simpa [Δ,D,y,Fm.shift,Syn.shift] using heq.shift
-  have law : Δ ⊢[PRAAx] mapContract f D E a b y := by simpa [Δ,D,E,a,b,y,Fm.shift,Syn.shift] using hmap.shift
-  simpa [Δ,D,E,a,b,c',y,Syn.shift,two,one] using close_lists E _ _ (name_at S f (var 0) c' y).eqSymm
-    (name_at T f (var 0) c' y).eqSymm (name_equivalent_pair S T f D E a b c' y (var 0) b' clock neS neT eqv law)
+  unfold equivalent
+  ipra_enter with [hB, hc, hS, hT, heq, hmap]
+  exact close_lists _ _ _ (name_at S f (var 0) _ _).eqSymm (name_at T f (var 0) _ _).eqSymm
+    (name_equivalent_pair S T f _ _ _ _ _ _ (var 0) hB hc hS hT heq hmap)
 
 def clock (A B : PTm n) : PTm n := GaussianRootSchedule.binaryLength (A+B)
 ipra_subst clock
@@ -336,9 +292,7 @@ ipra_subst computed
 
 theorem computed_at (S : PR 2) (f : PR 3) (k A B x : PTm n) : Γ ⊢[PRAAx]
     PTm.app (computedF S f) ![k,A,B,x] ≐ computed S f k A B x := by
-  simpa only [computedF,subst_computed,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.cons_val_three,Matrix.head_cons,Matrix.tail_cons] using
-    toPR_eq (Γ := Γ) (computed S f (var 0) (var 1) (var 2) (var 3) : PTm 4) ![k,A,B,x]
+  simpa [computedF] using toPR_eq (Γ := Γ) (computed S f (var 0) (var 1) (var 2) (var 3) : PTm 4) ![k,A,B,x]
 
 theorem computed_lookup (S : PR 2) (f : PR 3) (k A B x i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (length (sample S (k+clock A B) x))) : Γ ⊢[PRAAx]

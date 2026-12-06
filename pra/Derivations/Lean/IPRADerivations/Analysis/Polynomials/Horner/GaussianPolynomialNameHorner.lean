@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameRingLaws
 import IPRADerivations.Analysis.Polynomials.Evaluation.NamedValues.GaussianGeneralPolynomialValueName
 
@@ -57,15 +58,11 @@ theorem coefficient_at (a : PR 3) (i s x : PTm n) : Γ ⊢[PRAAx]
 
 theorem coefficient_fast (a : PR 3) (N i x : PTm n) (hCN : Γ ⊢[PRAAx] generalCN a N x)
     (hi : Γ ⊢[PRAAx] le i N) : Γ ⊢[PRAAx] pointCN (coefficientF a) (coefficientData i x) := by
-  refine .allI (.allI ?_)
-  have cn : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] generalCN a (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianGeneralCoefficientNames.subst_generalCN,Syn.shift] using hCN.shift.shift
-  have idx : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le (Syn.shift (Syn.shift i)) (Syn.shift (Syn.shift N)) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hi.shift.shift
-  simpa only [Syn.shift,subst_coefficientData,GaussianEuclideanPointDistance.unit,GaussianCoefficientNameBounds.unit] using distance_congr
-    (coefficient_at a (Syn.shift (Syn.shift i)) (var 1) (Syn.shift (Syn.shift x))).eqSymm
-    (coefficient_at a (Syn.shift (Syn.shift i)) (var 0) (Syn.shift (Syn.shift x))).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianGeneralCoefficientNames.coherence a _ _ _ _ _ cn idx)
+  ipra_enter [] with [hCN, hi] using [GaussianGeneralCoefficientNames.subst_generalCN, subst_coefficientData]
+  simpa only [GaussianEuclideanPointDistance.unit, GaussianCoefficientNameBounds.unit] using distance_congr
+    (coefficient_at a _ (var 1) _).eqSymm
+    (coefficient_at a _ (var 0) _).eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianGeneralCoefficientNames.coherence a _ _ _ _ _ hCN hi)
 
 theorem raw_congr (a : PR 3) (point : PR 2) {N N' j j' x x' y y' s s' : PTm n}
     (hN : Γ ⊢[PRAAx] N ≐ N') (hj : Γ ⊢[PRAAx] j ≐ j') (hx : Γ ⊢[PRAAx] x ≐ x')
@@ -121,35 +118,35 @@ theorem raw_regular_at (a : PR 3) (point : PR 2) (N U j x y s t : PTm n)
       (T a N U x*(unit s+unit t)) (unit s*unit t) := by
   have pos := positive_product (Γ := Γ) _ _ (unit_positive s) (unit_positive t)
   refine .orE (zero_or_succ j) ?_ ?_
-  · have hs := (raw_congr (Γ := (j ≐ zero)::Γ) a point (.eqRefl _) Prf.hyp0 (.eqRefl _) (.eqRefl _) (.eqRefl s)).eqTrans (raw_zero a point N x y s)
-    have ht := (raw_congr (Γ := (j ≐ zero)::Γ) a point (.eqRefl _) Prf.hyp0 (.eqRefl _) (.eqRefl _) (.eqRefl t)).eqTrans (raw_zero a point N x y t)
+  · ipra_branch correct with [pos]
+    have hs := (raw_congr a point (.eqRefl _) correct (.eqRefl _) (.eqRefl _) (.eqRefl s)).eqTrans (raw_zero a point N x y s)
+    have ht := (raw_congr a point (.eqRefl _) correct (.eqRefl _) (.eqRefl _) (.eqRefl t)).eqTrans (raw_zero a point N x y t)
     exact GaussianRationalReciprocal.bound_congr
       ((GaussianRationalSyntheticDivision.qsub_congr hs ht).eqTrans (GaussianCoefficientNormOrder.qsub_self qzero)).eqSymm
-      (.eqRefl _) (.eqRefl _) (GaussianMonicResidualRadius.zero_bounded _ _ pos.wk)
-  · let Δ := (j ≐ succ (pred j))::Γ
-    have correct : Δ ⊢[PRAAx] j ≐ succ (pred j) := Prf.hyp0
-    have range : Δ ⊢[PRAAx] le (pred j) N :=
-      (succ_monus_succ _ _).eqSymm.eqTrans (le_congr correct (.eqRefl _) hj.wk)
+      (.eqRefl _) (.eqRefl _) (GaussianMonicResidualRadius.zero_bounded _ _ pos)
+  · ipra_branch correct with [pos, hj, hU, hCN, hBounds, hPoint]
+    have range : _ ⊢[PRAAx] le (pred j) N :=
+      (succ_monus_succ _ _).eqSymm.eqTrans (le_congr correct (.eqRefl _) hj)
     have first := GaussianRationalAllCoefficientPerturbation.prefix_bound
       (GaussianGeneralPolynomialSamples.sample a N s x) (GaussianGeneralPolynomialSamples.sample a N t x)
       (ap2 point s y) N U (unit s+unit t) (unit s*unit t) (succ (pred j))
-      hU.wk pos.wk (GaussianGeneralPolynomialSamples.all_coefficient_coherence a N s t x hCN.wk)
-      (GaussianRootApproximationWitness.point_at point U y s hBounds.wk) ((succ_monus_succ _ _).eqTrans range)
-    have first' := GaussianRationalHornerPerturbation.bounded_weaken _ _ _ _ pos.wk
-      (coefficient_budget N U (unit s+unit t) (pred j) hU.wk range) first
+      hU pos (GaussianGeneralPolynomialSamples.all_coefficient_coherence a N s t x hCN)
+      (GaussianRootApproximationWitness.point_at point U y s hBounds) ((succ_monus_succ _ _).eqTrans range)
+    have first' := GaussianRationalHornerPerturbation.bounded_weaken _ _ _ _ pos
+      (coefficient_budget N U (unit s+unit t) (pred j) hU range) first
     have second := GaussianRationalHornerLipschitz.difference_prefix
       (GaussianGeneralPolynomialSamples.sample a N t x) (ap2 point s y) (ap2 point t y)
       N U (A a N x) (unit s+unit t) (unit s*unit t) (pred j)
       (GaussianGeneralPolynomialSamples.sample_length a N t x)
-      (GaussianGeneralPolynomialEvaluation.sample_coefficients a N t x hCN.wk)
-      (GaussianRootApproximationWitness.point_at point U y s hBounds.wk)
-      (GaussianRootApproximationWitness.point_at point U y t hBounds.wk) pos.wk
-      (GaussianEuclideanDistanceName.point_cn_at point y s t hPoint.wk) range
-    have second' := GaussianRationalHornerPerturbation.bounded_weaken _ _ _ _ pos.wk
+      (GaussianGeneralPolynomialEvaluation.sample_coefficients a N t x hCN)
+      (GaussianRootApproximationWitness.point_at point U y s hBounds)
+      (GaussianRootApproximationWitness.point_at point U y t hBounds) pos
+      (GaussianEuclideanDistanceName.point_cn_at point y s t hPoint) range
+    have second' := GaussianRationalHornerPerturbation.bounded_weaken _ _ _ _ pos
       (point_budget a N U x (unit s+unit t) (pred j) range) second
     exact distance_congr (congrAp3 GaussianRationalHorner.hornerF correct.eqSymm (.eqRefl _) (.eqRefl _))
       (congrAp3 GaussianRationalHorner.hornerF correct.eqSymm (.eqRefl _) (.eqRefl _))
-      (by unfold T; ipra_ring) (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ pos.wk first' second')
+      (by unfold T; ipra_ring) (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ pos first' second')
 
 /-- The actual runtime-prefix observer is regular, not assumed regular. -/
 theorem raw_regular (a : PR 3) (point : PR 2) (N U j x y : PTm n)
@@ -157,21 +154,10 @@ theorem raw_regular (a : PR 3) (point : PR 2) (N U j x y : PTm n)
     (hBounds : Γ ⊢[PRAAx] pointBounds point U y) (hU : Γ ⊢[PRAAx] le one U)
     (hj : Γ ⊢[PRAAx] le j (succ N)) : Γ ⊢[PRAAx]
     GaussianFastValueCut.regular (rawF a point) (T a N U x) (data N j x y) := by
-  refine .allI (.allI ?_)
-  have cn : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] generalCN a (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianGeneralCoefficientNames.subst_generalCN,Syn.shift] using hCN.shift.shift
-  have hp : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN point (Syn.shift (Syn.shift y)) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hPoint.shift.shift
-  have hb : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointBounds point (Syn.shift (Syn.shift U)) (Syn.shift (Syn.shift y)) := by
-    simpa only [Fm.shift,subst_pointBounds,Syn.shift] using hBounds.shift.shift
-  have hu : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift U)) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hU.shift.shift
-  have idx : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le (Syn.shift (Syn.shift j)) (succ (Syn.shift (Syn.shift N))) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift.shift
-  simpa only [Syn.shift,subst_data,subst_T] using distance_congr
-    (raw_at a point (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift j)) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift y)) (var 1)).eqSymm
-    (raw_at a point (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift j)) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift y)) (var 0)).eqSymm
-    (.eqRefl _) (.eqRefl _) (raw_regular_at a point _ _ _ _ _ (var 1) (var 0) cn hp hb hu idx)
+  unfold GaussianFastValueCut.regular
+  ipra_enter with [hCN, hPoint, hBounds, hU, hj]
+  exact distance_congr (raw_at a point _ _ _ _ (var 1)).eqSymm (raw_at a point _ _ _ _ (var 0)).eqSymm
+    (.eqRefl _) (.eqRefl _) (raw_regular_at a point _ _ _ _ _ (var 1) (var 0) hCN hPoint hBounds hU hj)
 
 theorem prefix_at (a : PR 3) (point : PR 2) (N U j x y k : PTm n) : Γ ⊢[PRAAx]
     ap2 (prefixF a point) k (nameData a N U j x y) ≐ GaussianFastValueCut.recode
@@ -277,19 +263,8 @@ theorem recurrence (a : PR 3) (point : PR 2) (N U j x y : PTm n)
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (stepBudget a point N U j x y)
     (prefix_fast a point N U (succ j) x y hCN hPoint hBounds hU ((succ_monus_succ j N).eqTrans hj))
     (step_fast a point N U j x y hCN hPoint hBounds hU hj)
-  refine .allI ?_
-  have cn : Γ.map Fm.shift ⊢[PRAAx] generalCN a (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianGeneralCoefficientNames.subst_generalCN,Syn.shift] using hCN.shift
-  have hp : Γ.map Fm.shift ⊢[PRAAx] pointCN point (Syn.shift y) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hPoint.shift
-  have hb : Γ.map Fm.shift ⊢[PRAAx] pointBounds point (Syn.shift U) (Syn.shift y) := by
-    simpa only [Fm.shift,subst_pointBounds,Syn.shift] using hBounds.shift
-  have hu : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift U) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hU.shift
-  have idx : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift j) (Syn.shift N) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hj.shift
-  simpa only [Syn.shift,subst_nameData,subst_stepData,subst_stepBudget,ConciseIPRA.PTm.subst_succ] using
-    recurrence_at a point (Syn.shift N) (Syn.shift U) (Syn.shift j) (Syn.shift x) (Syn.shift y) (var 0) cn hp hb hu idx
+  ipra_enter with [hCN, hPoint, hBounds, hU, hj]
+  exact recurrence_at a point _ _ _ _ _ (var 0) hCN hPoint hBounds hU hj
 
 /-- Empty prefix represents zero; no raw coefficient is falsely identified
 with its canonical recoding. -/
@@ -307,11 +282,9 @@ theorem zero_prefix (a : PR 3) (point : PR 2) (N U x y : PTm n)
     crossEquivalent (prefixF a point) GaussianNameRingLaws.zeroF (nameData a N U zero x y) zero := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ zero
     (prefix_fast a point N U zero x y hCN hPoint hBounds hU (zero_le _)) (GaussianNameRingLaws.zero_fast zero)
-  refine .allI ?_
-  simpa only [Syn.shift,subst_nameData,ConciseIPRA.PTm.subst_zero] using
-    distance_radius_mono _ _ zero one zero (unit (var 0)) (le_refl _) (unit_positive _)
-      (le_of_eq_add (d := zero) (by ipra_ring))
-      (zero_prefix_distance a point (Syn.shift N) (Syn.shift U) (Syn.shift x) (Syn.shift y) (var 0))
+  ipra_enter
+  exact distance_radius_mono _ _ zero one zero (unit (var 0)) (le_refl _) (unit_positive _)
+    (le_of_eq_add (d := zero) (by ipra_ring)) (zero_prefix_distance a point _ _ _ _ (var 0))
 
 /-- At the full numerical prefix the original value-program query is
 literally retained, with its original degree, disk, data and precision shift. -/
@@ -331,12 +304,9 @@ theorem full_prefix (a : PR 3) (point : PR 2) (N U x y : PTm n)
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ zero
     (prefix_fast a point N U (succ N) x y hCN hPoint hBounds hU (le_refl _))
     (GaussianGeneralPolynomialValueName.name_fast a point N U x y hCN hPoint hBounds hU)
-  refine .allI ?_
-  have same := full_prefix_at (Γ := Γ.map Fm.shift) a point (Syn.shift N) (Syn.shift U) (Syn.shift x) (Syn.shift y) (var 0)
-  simpa only [Syn.shift,subst_nameData,GaussianGeneralPolynomialValueName.subst_nameData,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    distance_congr same.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-      (GaussianRationalPowerDifference.distance_refl_zero _ _ (unit_positive (var 0)))
+  ipra_enter
+  exact distance_congr (full_prefix_at a point _ _ _ _ (var 0)).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (GaussianRationalPowerDifference.distance_refl_zero _ _ (unit_positive (var 0)))
 
 /-- Source properness needs no externally supplied disk. -/
 theorem computed_prefix_fast (a : PR 3) (point : PR 2) (N j x y : PTm n)

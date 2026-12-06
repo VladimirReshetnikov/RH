@@ -1,3 +1,5 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
 import IPRADerivations.Foundations.DemandClosure
 import IPRADerivations.Foundations.ChainViability
 import IPRADerivations.Foundations.SequenceComposition
@@ -52,15 +54,11 @@ theorem clip_mono (B x y : PTm n) (h : Γ ⊢[PRAAx] le x y) : Γ ⊢[PRAAx] le 
 
 theorem vector_congr {a b c d : PTm n} (h : Γ ⊢[PRAAx] a ≐ c) (k : Γ ⊢[PRAAx] b ≐ d) :
     Γ ⊢[PRAAx] vector a b ≐ vector c d := by
-  simpa only [subst_vector,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-    (Prf.eqCongr (vector (var 0) (var 1) : PTm 2) (σ := ![a,b]) (σ' := ![c,d])
-      (fun i => by fin_cases i <;> assumption))
+  ipra_congr (vector (var 0) (var 1)) with [h, k] using [subst_vector]
 theorem update_congr {B C v B' C' v' : PTm n}
     (hB : Γ ⊢[PRAAx] B ≐ B') (hC : Γ ⊢[PRAAx] C ≐ C') (hv : Γ ⊢[PRAAx] v ≐ v') :
     Γ ⊢[PRAAx] update B C v ≐ update B' C' v' := by
-  simpa only [subst_update,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
-    (Prf.eqCongr (update (var 0) (var 1) (var 2) : PTm 3) (σ := ![B,C,v]) (σ' := ![B',C',v'])
-      (fun i => by fin_cases i <;> assumption))
+  ipra_congr (update (var 0) (var 1) (var 2)) with [hB, hC, hv] using [subst_update]
 theorem value_at (a b i : PTm n) : Γ ⊢[PRAAx] inst2 vectorBody i (pairT a b) ≐ value a b i := by
   simp only [vectorBody,inst2,subst_value,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]
@@ -83,17 +81,9 @@ theorem vector_length (a b : PTm n) : Γ ⊢[PRAAx] length (vector a b) ≐ two 
 theorem ordered_vector {a b c d : PTm n} (ha : Γ ⊢[PRAAx] le a c) (hb : Γ ⊢[PRAAx] le b d) :
     Γ ⊢[PRAAx] ordered two (vector a b) (vector c d) := by
   apply ordered_intro
-  refine .allI (.impI ?_)
-  have ha' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift a) (Syn.shift c) :=
-    Order.shift_le ha
-  have hb' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift b) (Syn.shift d) :=
-    Order.shift_le hb
-  have h : (lt (var 0) (two : PTm (n+1)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (value (Syn.shift a) (Syn.shift b) (var 0)) (value (Syn.shift c) (Syn.shift d) (var 0)) :=
-    add_le_add₂ (mul_le_mul_right _ ha'.wk) (mul_le_mul_right _ hb'.wk)
-  simpa only [Syn.shift,subst_vector,subst_two] using
-    (le_congr (vector_lookup (Syn.shift a) (Syn.shift b) (var 0) Prf.hyp0).eqSymm
-      (vector_lookup (Syn.shift c) (Syn.shift d) (var 0) Prf.hyp0).eqSymm h)
+  ipra_enter [hi] with [ha, hb] using [subst_vector, subst_two]
+  exact le_congr (vector_lookup _ _ (var 0) hi).eqSymm (vector_lookup _ _ (var 0) hi).eqSymm
+    (add_le_add₂ (mul_le_mul_right _ ha) (mul_le_mul_right _ hb))
 theorem operator_at (B C v : PTm n) : Γ ⊢[PRAAx] inst2 operator v (pairT B C) ≐ update B C v := by
   simp only [operator,inst2,subst_update,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]
@@ -108,47 +98,24 @@ theorem update_mono (B C v w : PTm n) (h : Γ ⊢[PRAAx] ordered two v w) :
 private theorem ordered_congr {r r' a a' b b' : PTm n}
     (hr : Γ ⊢[PRAAx] r ≐ r') (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b')
     (h : Γ ⊢[PRAAx] ordered r a b) : Γ ⊢[PRAAx] ordered r' a' b' := by
-  have hs : Γ ⊢[PRAAx] (ordered (var 0) (var 1) (var 2) : Fm PTm 3).subst ![r,a,b] := by
-    simpa only [subst_ordered,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using h
-  have ht := Prf.eqSubst (ordered (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![r,a,b] ![r',a',b'] (fun j => by fin_cases j <;> assumption) hs
-  simpa only [subst_ordered,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using ht
+  ipra_eqSubsts (ordered (var 0) (var 1) (var 2) : Fm PTm 3) with [hr, ha, hb] from h
 
 theorem maps (B C : PTm n) : Γ ⊢[PRAAx] mapsInto operator two (vector B C) (pairT B C) := by
   unfold mapsInto
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_vector,subst_pairT,subst_two] using
-    (ordered_congr (.eqRefl _) (operator_at (Syn.shift B) (Syn.shift C) (var 0)).eqSymm (.eqRefl _)
-      (update_bounded (Γ := ordered two (var 0) (vector (Syn.shift B) (Syn.shift C)) :: Γ.map Fm.shift)
-        (Syn.shift B) (Syn.shift C) (var 0)))
+  ipra_enter [_hv]
+  exact ordered_congr (.eqRefl _) (operator_at _ _ (var 0)).eqSymm (.eqRefl _) (update_bounded _ _ (var 0))
 theorem monotone (B C : PTm n) : Γ ⊢[PRAAx] monotoneOn operator two (vector B C) (pairT B C) := by
   unfold monotoneOn
-  refine .allI (.allI (.impI (.impI (.impI ?_))))
-  simpa only [Syn.shift,subst_pairT,subst_two] using
-    (ordered_congr (.eqRefl _)
-      (operator_at (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift C)) (var 1)).eqSymm
-      (operator_at (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift C)) (var 0)).eqSymm
-      (update_mono _ _ _ _ (Prf.hyp0 :
-        (ordered two (var 1) (var 0) ::
-          ordered two (var 0) (Syn.shift (Syn.shift (vector B C))) ::
-          ordered two (var 1) (Syn.shift (Syn.shift (vector B C))) ::
-          (Γ.map Fm.shift).map Fm.shift) ⊢[PRAAx] _)))
+  ipra_enter [_hv, _hw, hle]
+  exact ordered_congr (.eqRefl _) (operator_at _ _ (var 1)).eqSymm (operator_at _ _ (var 0)).eqSymm
+    (update_mono _ _ _ _ hle)
 
 theorem rank_vector (B C : PTm n) : Γ ⊢[PRAAx] rank two (vector B C) ≐ B+C := by
   have e1 := sum_succ' (Γ := Γ) coordinateBody one (vector B C)
   have e0 := sum_succ' (Γ := Γ) coordinateBody zero (vector B C)
   rw [coordinateBody_at] at e1 e0
-  have h1 := natEq e1
-  have h0 := natEq e0
-  have hz := natEq (sum_zero (Γ := Γ) coordinateBody (vector B C))
-  have hB := natEq (vector_zero (Γ := Γ) B C)
-  have hC := natEq (vector_one (Γ := Γ) B C)
-  unfold rank two
-  apply deriveNat; ipra_simps
-  rw [h1,h0,hz,hB,hC]
-  ring
+  ipra_lc [rank, two] natEq e1 + natEq e0 + natEq (sum_zero (Γ := Γ) coordinateBody (vector B C)) +
+    natEq (vector_zero (Γ := Γ) B C) + natEq (vector_one (Γ := Γ) B C)
 
 theorem actual_cyclic_closure (B C : PTm n) : Γ ⊢[PRAAx]
     closureConclusion operator two (vector B C) (pairT B C) := demand_closure (maps B C) (monotone B C)
@@ -174,17 +141,16 @@ theorem result_prefixed (B C : PTm n) : Γ ⊢[PRAAx] prefixed operator two (res
     (rank_stage B C) (closure_prefixed (maps B C) (monotone B C))
 theorem result_stable_at (B C i : PTm n) (hi : Γ ⊢[PRAAx] lt i two) : Γ ⊢[PRAAx]
     entry (result B C) i ≐ entry (orbit B C (succ (B+C))) i := by
-  have h := Prf.allE i (closure_stable (Γ := Γ) (maps B C) (monotone B C))
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_lt, MasterCertificate.subst_entry, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at h
+  have h : Γ ⊢[PRAAx] entry (iterate operator (rank two (vector B C)) two (pairT B C)) i ≐
+      entry (iterate operator (succ (rank two (vector B C))) two (pairT B C)) i := by
+    ipra_elim (closure_stable (Γ := Γ) (maps B C) (monotone B C)) at i with [hi]
   exact (entry_congr (rank_stage B C).eqSymm (.eqRefl _)).eqTrans
-    ((Prf.impE h hi).eqTrans (entry_congr (rank_next_stage B C) (.eqRefl _)))
+    (h.eqTrans (entry_congr (rank_next_stage B C) (.eqRefl _)))
 theorem result_least (B C e : PTm n) (he : Γ ⊢[PRAAx] ordered two e (vector B C))
     (hp : Γ ⊢[PRAAx] prefixed operator two e (pairT B C)) : Γ ⊢[PRAAx] ordered two (result B C) e :=
   iterate_le_prefixed_at (maps B C) (monotone B C) he hp (B+C)
 theorem result_program (B C : PTm n) : Γ ⊢[PRAAx] run B C ≐ result B C := by
-  simpa only [run,resultF,ap2,subst_result,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-    toPR_eq (Γ := Γ) (result (var 0) (var 1) : PTm 2) ![B,C]
+  simpa [run, resultF, ap2] using toPR_eq (Γ := Γ) (result (var 0) (var 1) : PTm 2) ![B, C]
 theorem returned_bounded (B C : PTm n) : Γ ⊢[PRAAx] ordered two (run B C) (vector B C) :=
   ordered_congr (.eqRefl _) (result_program B C).eqSymm (.eqRefl _) (result_bounded B C)
 theorem returned_prefixed (B C : PTm n) : Γ ⊢[PRAAx] prefixed operator two (run B C) (pairT B C) :=

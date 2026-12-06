@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.RationalArithmetic.Intervals.RationalHausdorff
 import IPRADerivations.Foundations.FiniteHausdorffOperations
 import IPRADerivations.Foundations.BoundedSyntax
@@ -89,36 +90,20 @@ theorem localLaw_at (s t : Side) (f : PR 2) (S T d e A B x i j : PTm n)
     (h : Γ ⊢[PRAAx] localLaw s t f S T d e A B x)
     (hi : Γ ⊢[PRAAx] lt i (length (source s S T))) (hj : Γ ⊢[PRAAx] lt j (length (source t S T))) :
     Γ ⊢[PRAAx] localPair s t f S T d e A B x i j := by
-  have first : Γ ⊢[PRAAx] lt i (length (source s S T)) ⟶
-      .all (lt (var 0) (length (source t (Syn.shift S) (Syn.shift T))) ⟶
-        localPair s t f (Syn.shift S) (Syn.shift T) (Syn.shift d) (Syn.shift e)
-          (Syn.shift A) (Syn.shift B) (Syn.shift x) (Syn.shift i) (var 0)) := by
-    simpa only [localLaw, Fm.subst_all, Fm.subst_imp, subst_lt, subst_length, subst_source, subst_localPair,
-      Syn.subst_var, Syn.inst_zero, Syn.up_zero, Syn.up_one, Syn.up_succ, Syn.subst_inst_shift,
-      LeanProofs.IPRA.AnalyticNumberTheory.Fermat.subst_up_shift'] using Prf.allE i h
-  have second : Γ ⊢[PRAAx] lt j (length (source t S T)) ⟶ localPair s t f S T d e A B x i j := by
-    ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_length, subst_source, subst_localPair] using Prf.allE j (Prf.impE first hi)
-  exact .impE second hj
+  have first : Γ ⊢[PRAAx] .all (lt (var 0) (length (source t (Syn.shift S) (Syn.shift T))) ⟶
+      localPair s t f (Syn.shift S) (Syn.shift T) (Syn.shift d) (Syn.shift e)
+        (Syn.shift A) (Syn.shift B) (Syn.shift x) (Syn.shift i) (var 0)) := by
+    ipra_elim h at i with [hi] using [localLaw, LeanProofs.IPRA.AnalyticNumberTheory.Fermat.subst_up_shift']
+  ipra_elim first at j with [hj]
 
 /-- The reverse finite law is derived from symmetry, not another hypothesis. -/
 theorem reverse_law (f : PR 2) (S T d e A B x : PTm n) (h : Γ ⊢[PRAAx] finiteLaw f S T d e A B x) :
     Γ ⊢[PRAAx] localLaw .right .left f S T d e A B x := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (length (Syn.shift (Syn.shift S))) ::
-    lt (var 1) (length (Syn.shift (Syn.shift T))) :: (Γ.map Fm.shift).map Fm.shift
-  have forward : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] finiteLaw f (Syn.shift (Syn.shift S)) (Syn.shift (Syn.shift T))
-      (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift e)) (Syn.shift (Syn.shift A))
-      (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_finiteLaw, Syn.shift] using h.shift.shift
-  have raw := localLaw_at .left .right f _ _ _ _ _ _ _ (var 0) (var 1) forward.wk.wk
-    (Prf.hyp0 : Δ ⊢[PRAAx] _) (Prf.hyp1 : Δ ⊢[PRAAx] _)
-  have out : Δ ⊢[PRAAx] localPair .right .left f (Syn.shift (Syn.shift S)) (Syn.shift (Syn.shift T))
-      (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift e)) (Syn.shift (Syn.shift A))
-      (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift x)) (var 1) (var 0) :=
-    le_congr (congrMul (.eqRefl _) (pairMetric_symmetric .left .right _ _ _ _ _))
-      (congrMul (.eqRefl _) (pairMetric_symmetric .left .right _ _ _ _ _)) raw
-  simpa only [Δ, List.map_cons, Fm.shift, subst_lt, subst_length, subst_source, source,
-    Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one] using out
+  unfold localLaw source
+  ipra_enter [hi, hj] with [h]
+  have raw := localLaw_at .left .right f _ _ _ _ _ _ _ (var 0) (var 1) h hj hi
+  exact le_congr (congrMul (.eqRefl _) (pairMetric_symmetric .left .right _ _ _ _ _))
+    (congrMul (.eqRefl _) (pairMetric_symmetric .left .right _ _ _ _ _)) raw
 
 private alias positive_cancel := Common.mul_cancel_le
 
@@ -177,22 +162,11 @@ theorem image_cover (s t : Side) (f : PR 2) (S T d e A B x C D : PTm n)
     (hf : Γ ⊢[PRAAx] localLaw s t f S T d e A B x)
     (h : Γ ⊢[PRAAx] originalCover s t S T d C D) :
     Γ ⊢[PRAAx] originalCover s t (image f S x) (image f T x) e (A*C) (B*D) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (source s (Syn.shift (image f S x)) (Syn.shift (image f T x)))) :: Γ.map Fm.shift
-  have ibound : Δ ⊢[PRAAx] lt (var 0) (length (source s (Syn.shift S) (Syn.shift T))) := by
-    have lengthEq : Δ ⊢[PRAAx] length (source s (Syn.shift (image f S x)) (Syn.shift (image f T x))) ≐
-        length (source s (Syn.shift S) (Syn.shift T)) := by
-      simpa only [Syn.shift, subst_image] using image_source_length (Γ := Δ) s f (Syn.shift S) (Syn.shift T) (Syn.shift x)
-    exact lt_congr (.eqRefl _) lengthEq Prf.hyp0
-  have law : Γ.map Fm.shift ⊢[PRAAx] localLaw s t f (Syn.shift S) (Syn.shift T) (Syn.shift d)
-      (Syn.shift e) (Syn.shift A) (Syn.shift B) (Syn.shift x) := by
-    simpa only [Fm.shift, subst_localLaw, Syn.shift] using hf.shift
-  have cover : Γ.map Fm.shift ⊢[PRAAx] originalCover s t (Syn.shift S) (Syn.shift T) (Syn.shift d) (Syn.shift C) (Syn.shift D) := by
-    simpa only [Fm.shift, subst_originalCover, Syn.shift] using h.shift
-  have result := image_hit s t f (Syn.shift S) (Syn.shift T) (Syn.shift d) (Syn.shift e)
-    (Syn.shift A) (Syn.shift B) (Syn.shift x) (Syn.shift C) (Syn.shift D) (var 0)
-    law.wk ibound (originalCover_at s t _ _ _ _ _ _ cover.wk ibound)
-  simpa only [Δ, Syn.shift, subst_image, PTm.subst_mul] using result
+  unfold originalCover
+  ipra_enter [hi] with [hf, h]
+  have ibound := lt_congr (.eqRefl _) (image_source_length s f _ _ _) hi
+  exact image_hit s t f _ _ _ _ _ _ _ _ _ (var 0) hf ibound
+    (originalCover_at s t _ _ _ _ _ _ h ibound)
 
 /-- Two-sided cover transport needs one original cross-pair law; the reverse
 oriented law is proved from symmetry. -/
@@ -288,18 +262,12 @@ theorem finite_checker_program (f : PR 2) (S T d e A B x : PTm n) :
 
 theorem finite_checker_reflection (f : PR 2) (S T d e A B x : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (checkFinite f S T d e A B x ≐ one) (finiteLaw f S T d e A B x) := by
-  have e5 : (5 : Fin 7) = (4 : Fin 6).succ := rfl
-  have e6 : (6 : Fin 7) = (5 : Fin 6).succ := rfl
-  have e5' : (5 : Fin 6) = (4 : Fin 5).succ := rfl
-  have raw := bounded_reflection (Γ := Γ)
+  have reflected := bounded_reflection (Γ := Γ)
     (finiteSyntax f (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)) ![S,T,d,e,A,B,x]
-  rw [finite_formula] at raw
-  have reflected : Γ ⊢[PRAAx] Fm.iff
-      (bit (finiteSyntax f (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)) ![S,T,d,e,A,B,x] ≐ one)
-      (finiteLaw f S T d e A B x) := by
-    simpa only [subst_finiteLaw, Syn.subst_var, e5, e6, e5', Matrix.cons_val_succ, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four,
-      Matrix.head_cons, Matrix.tail_cons] using raw
+  rw [finite_formula] at reflected
+  simp only [subst_finiteLaw, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.cons_val_succ,
+    Matrix.head_cons, Matrix.tail_cons] at reflected
   have p := finite_checker_program (Γ := Γ) f S T d e A B x
   exact .iffI (.impI (reflected.wk.iffMp (p.wk.eqSymm.eqTrans Prf.hyp0)))
     (.impI (p.wk.eqTrans (reflected.wk.iffMpr Prf.hyp0)))
@@ -322,19 +290,12 @@ def checkBound (f : PR 2) (S T d e A B x : PTm n) : PTm n := apply7 (boundChecke
 ipra_subst boundCheckerTerm
 
 theorem image_at (f : PR 2) (S x : PTm n) : Γ ⊢[PRAAx] ap2 (imageF f) S x ≐ image f S x := by
-  have h := toPR_eq (Γ := Γ) (image f (var 0) (var 1) : PTm 2) ![S,x]
-  simpa only [imageF, ap2, subst_image, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using h
+  simpa [imageF, ap2] using toPR_eq (Γ := Γ) (image f (var 0) (var 1) : PTm 2) ![S,x]
 
 theorem bound_checker_at (f : PR 2) (S T d e A B x : PTm n) :
     Γ ⊢[PRAAx] checkBound f S T d e A B x ≐ boundCheckerTerm f S T d e A B x := by
-  have e5 : (5 : Fin 7) = (4 : Fin 6).succ := rfl
-  have e6 : (6 : Fin 7) = (5 : Fin 6).succ := rfl
-  have e5' : (5 : Fin 6) = (4 : Fin 5).succ := rfl
-  have h := toPR_eq (Γ := Γ)
+  simpa [checkBound, apply7, boundCheckerF] using toPR_eq (Γ := Γ)
     (boundCheckerTerm f (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7) ![S,T,d,e,A,B,x]
-  simpa only [checkBound, apply7, boundCheckerF, subst_boundCheckerTerm, Syn.subst_var,
-    e5, e6, e5', Matrix.cons_val_succ, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons] using h
 
 /-- Acceptance of the actual finite source-pair checker proves both acceptance
 of the actual output radius checker and the exact rational H inequality. -/
