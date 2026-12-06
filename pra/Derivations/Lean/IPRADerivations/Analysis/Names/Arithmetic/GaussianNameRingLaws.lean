@@ -36,31 +36,17 @@ def three : PTm n := two+one
 
 theorem point_regular (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx]
     GaussianFastValueCut.regular f one x := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using h.shift.shift
-  have e : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      distanceBounded (ap2 f (var 1) (Syn.shift (Syn.shift x)))
-        (ap2 f (var 0) (Syn.shift (Syn.shift x)))
-        (one*(unit (var 1)+unit (var 0))) (unit (var 1)*unit (var 0)) :=
-    distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (GaussianNameEquivalence.point_at f _ (var 1) (var 0) hs)
-  simpa only [Syn.shift,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using e
+  ipra_enter with [hs := h] using [subst_pointCN, one]
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (GaussianNameEquivalence.point_at f _ (var 1) (var 0) hs)
 
 /-- An arbitrary derived diagonal constant disappears by a finite gap query. -/
 theorem equivalent_of_envelope (f g : PR 2) (x y K : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
     (hEnv : Γ ⊢[PRAAx] GaussianValueNormalizerExtensionality.rawDiagonal f g x y K) : Γ ⊢[PRAAx]
     crossEquivalent f g x y := by
-  refine .allI (.allI ?_)
-  have hf2 : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hf.shift.shift
-  have hg2 : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN g (Syn.shift (Syn.shift y)) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hg.shift.shift
-  have he2 : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      GaussianValueNormalizerExtensionality.rawDiagonal f g (Syn.shift (Syn.shift x))
-        (Syn.shift (Syn.shift y)) (Syn.shift (Syn.shift K)) := by
-    simpa only [Fm.shift,GaussianValueNormalizerExtensionality.subst_rawDiagonal,Syn.shift] using hEnv.shift.shift
+  ipra_enter with [hf2 := hf, hg2 := hg, he2 := hEnv]
+    using [subst_pointCN, GaussianValueNormalizerExtensionality.subst_rawDiagonal]
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (GaussianValueNormalizerExtensionality.raw_cross_bound f g one one _ _ _ (var 1) (var 0)
       (point_regular f _ hf2) (point_regular g _ hg2) he2)
@@ -136,14 +122,9 @@ theorem add_commutative (f g : PR 2) (x y : PTm n)
     crossEquivalent (addF f g) (addF g f) (addData x y) (addData y x) := by
   apply equivalent_of_envelope _ _ _ _ (three+three)
     (GaussianNameArithmetic.add_fast f g x y hf hg) (GaussianNameArithmetic.add_fast g f y x hg hf)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hf.shift
-  have ht : Γ.map Fm.shift ⊢[PRAAx] pointCN g (Syn.shift y) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hg.shift
-  simpa only [Syn.shift,GaussianNameArithmetic.subst_addData,three,PTm.subst_add,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    add_commutative_at f g (Syn.shift x) (Syn.shift y) (var 0) hs ht
+  ipra_enter with [hs := hf, ht := hg]
+    using [subst_pointCN, GaussianNameArithmetic.subst_addData, three, two, one]
+  exact add_commutative_at f g _ _ (var 0) hs ht
 
 theorem multiply_commutative (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y) : Γ ⊢[PRAAx]
@@ -152,14 +133,10 @@ theorem multiply_commutative (f g : PR 2) (x y : PTm n)
   apply equivalent_of_envelope _ _ _ _
     ((multiplyModulus f g x y+one)+(multiplyModulus g f y x+one))
     (GaussianNameArithmetic.multiply_fast f g x y hf hg) (GaussianNameArithmetic.multiply_fast g f y x hg hf)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hf.shift
-  have ht : Γ.map Fm.shift ⊢[PRAAx] pointCN g (Syn.shift y) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hg.shift
-  simpa only [Syn.shift,GaussianNameArithmetic.subst_multiplyData,GaussianNameArithmetic.subst_multiplyModulus,
-    PTm.subst_add,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    multiply_commutative_at f g (Syn.shift x) (Syn.shift y) (var 0) hs ht
+  ipra_enter with [hs := hf, ht := hg]
+    using [subst_pointCN, GaussianNameArithmetic.subst_multiplyData,
+      GaussianNameArithmetic.subst_multiplyModulus, two, one]
+  exact multiply_commutative_at f g _ _ (var 0) hs ht
 
 theorem sum_left_error (a b u A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] distanceBounded a b A B) : Γ ⊢[PRAAx]
@@ -209,16 +186,9 @@ theorem add_associative (f g h : PR 2) (x y z : PTm n)
   apply equivalent_of_envelope _ _ _ _ ((three+three)+(three+three))
     (GaussianNameArithmetic.add_fast _ _ _ _ (GaussianNameArithmetic.add_fast f g x y hf hg) hh)
     (GaussianNameArithmetic.add_fast _ _ _ _ hf (GaussianNameArithmetic.add_fast g h y z hg hh))
-  refine .allI ?_
-  have hf1 : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hf.shift
-  have hg1 : Γ.map Fm.shift ⊢[PRAAx] pointCN g (Syn.shift y) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hg.shift
-  have hh1 : Γ.map Fm.shift ⊢[PRAAx] pointCN h (Syn.shift z) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hh.shift
-  simpa only [Syn.shift,GaussianNameArithmetic.subst_addData,three,PTm.subst_add,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    add_associative_at f g h (Syn.shift x) (Syn.shift y) (Syn.shift z) (var 0) hf1 hg1 hh1
+  ipra_enter with [hf1 := hf, hg1 := hg, hh1 := hh]
+    using [subst_pointCN, GaussianNameArithmetic.subst_addData, three, two, one]
+  exact add_associative_at f g h _ _ _ (var 0) hf1 hg1 hh1
 
 theorem product_left_error (a b u A B U V : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] distanceBounded a b A B)
@@ -279,15 +249,9 @@ theorem multiply_associative (f g h : PR 2) (x y z : PTm n)
   apply equivalent_of_envelope _ _ _ _ (multiplyAssociativeBudget f g h x y z)
     (GaussianNameArithmetic.multiply_fast _ _ _ _ (GaussianNameArithmetic.multiply_fast f g x y hf hg) hh)
     (GaussianNameArithmetic.multiply_fast _ _ _ _ hf (GaussianNameArithmetic.multiply_fast g h y z hg hh))
-  refine .allI ?_
-  have hf1 : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hf.shift
-  have hg1 : Γ.map Fm.shift ⊢[PRAAx] pointCN g (Syn.shift y) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hg.shift
-  have hh1 : Γ.map Fm.shift ⊢[PRAAx] pointCN h (Syn.shift z) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hh.shift
-  simpa only [Syn.shift,GaussianNameArithmetic.subst_multiplyData,subst_multiplyAssociativeBudget] using
-    multiply_associative_at f g h (Syn.shift x) (Syn.shift y) (Syn.shift z) (var 0) hf1 hg1 hh1
+  ipra_enter with [hf1 := hf, hg1 := hg, hh1 := hh]
+    using [subst_pointCN, GaussianNameArithmetic.subst_multiplyData, subst_multiplyAssociativeBudget]
+  exact multiply_associative_at f g h _ _ _ (var 0) hf1 hg1 hh1
 
 def distributiveBudget (f g h : PR 2) (x y z : PTm n) : PTm n :=
   (multiplyModulus f (addF g h) x (addData y z)+one+GaussianNameBounds.U f x*three)+
@@ -328,16 +292,10 @@ theorem distributive (f g h : PR 2) (x y z : PTm n)
     (GaussianNameArithmetic.multiply_fast _ _ _ _ hf (GaussianNameArithmetic.add_fast g h y z hg hh))
     (GaussianNameArithmetic.add_fast _ _ _ _ (GaussianNameArithmetic.multiply_fast f g x y hf hg)
       (GaussianNameArithmetic.multiply_fast f h x z hf hh))
-  refine .allI ?_
-  have hf1 : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hf.shift
-  have hg1 : Γ.map Fm.shift ⊢[PRAAx] pointCN g (Syn.shift y) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hg.shift
-  have hh1 : Γ.map Fm.shift ⊢[PRAAx] pointCN h (Syn.shift z) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hh.shift
-  simpa only [Syn.shift,GaussianNameArithmetic.subst_multiplyData,GaussianNameArithmetic.subst_addData,
-    subst_distributiveBudget] using
-    distributive_at f g h (Syn.shift x) (Syn.shift y) (Syn.shift z) (var 0) hf1 hg1 hh1
+  ipra_enter with [hf1 := hf, hg1 := hg, hh1 := hh]
+    using [subst_pointCN, GaussianNameArithmetic.subst_multiplyData,
+      GaussianNameArithmetic.subst_addData, subst_distributiveBudget]
+  exact distributive_at f g h _ _ _ (var 0) hf1 hg1 hh1
 
 def zeroF : PR 2 := PTm.toPR (qzero : PTm 2)
 def oneF : PR 2 := PTm.toPR (qone : PTm 2)
@@ -515,21 +473,17 @@ theorem multiply_one_at (f : PR 2) (x k : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x
 theorem add_zero (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx]
     crossEquivalent (addF f zeroF) f (addData x x) x := by
   apply equivalent_of_envelope _ _ _ _ three (GaussianNameArithmetic.add_fast f zeroF x x hf (zero_fast x)) hf
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hf.shift
-  simpa only [Syn.shift,GaussianNameArithmetic.subst_addData,three,PTm.subst_add,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using add_zero_at f (Syn.shift x) (var 0) hs
+  ipra_enter with [hs := hf] using [subst_pointCN, GaussianNameArithmetic.subst_addData, three, two, one]
+  exact add_zero_at f (Syn.shift x) (var 0) hs
 
 theorem multiply_one (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx]
     crossEquivalent (multiplyF f oneF) f (multiplyData f oneF x x) x := by
   apply equivalent_of_envelope _ _ _ _ (multiplyModulus f oneF x x+one)
     (GaussianNameArithmetic.multiply_fast f oneF x x hf (one_fast x)) hf
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hf.shift
-  simpa only [Syn.shift,GaussianNameArithmetic.subst_multiplyData,GaussianNameArithmetic.subst_multiplyModulus,
-    PTm.subst_add,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using multiply_one_at f (Syn.shift x) (var 0) hs
+  ipra_enter with [hs := hf]
+    using [subst_pointCN, GaussianNameArithmetic.subst_multiplyData,
+      GaussianNameArithmetic.subst_multiplyModulus, two, one]
+  exact multiply_one_at f (Syn.shift x) (var 0) hs
 
 def negativeRawF (f : PR 2) : PR 2 := GaussianFastValueCut.differenceF zeroF f
 def negativeF (f : PR 2) : PR 2 := GaussianFastValueCut.nameF (negativeRawF f)
@@ -584,11 +538,8 @@ theorem add_negative (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) : �
     crossEquivalent (addF f (negativeF f)) zeroF (addData x (negativeData x)) x := by
   apply equivalent_of_envelope _ _ _ _ (three+three)
     (GaussianNameArithmetic.add_fast _ _ _ _ hf (negative_fast f x hf)) (zero_fast x)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hf.shift
-  simpa only [Syn.shift,GaussianNameArithmetic.subst_addData,subst_negativeData,three,PTm.subst_add,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using add_negative_at f (Syn.shift x) (var 0) hs
+  ipra_enter with [hs := hf] using [subst_pointCN, GaussianNameArithmetic.subst_addData, subst_negativeData, three, two, one]
+  exact add_negative_at f (Syn.shift x) (var 0) hs
 
 theorem add_zero_left (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx]
     crossEquivalent (addF zeroF f) f (addData x x) x :=
@@ -644,17 +595,12 @@ theorem negative_equivalent (f g : PR 2) (x y : PTm n)
     crossEquivalent (negativeF f) (negativeF g) (negativeData x) (negativeData y) := by
   apply GaussianValueNormalizerExtensionality.normalized_names_equivalent _ _ (one+one) (one+one) x y two
     (negative_regular f x hf) (negative_regular g y hg)
-  refine .allI ?_
-  have he1 := GaussianNameEquivalence.shift_diagonalEquivalent he
-  have e : Γ.map Fm.shift ⊢[PRAAx]
-      distanceBounded (ap2 (negativeRawF f) (var 0) (Syn.shift x))
-        (ap2 (negativeRawF g) (var 0) (Syn.shift y)) two (unit (var 0)) :=
-    distance_congr (negative_raw_at f (Syn.shift x) (var 0)).eqSymm
-      (negative_raw_at g (Syn.shift y) (var 0)).eqSymm (by ipra_ring) (.eqRefl _)
-      (GaussianFastValueCut.distance_difference_same _ _ _ _ zero two _ (unit_positive (var 0))
-        (GaussianRationalPowerDifference.distance_refl_zero qzero (unit (var 0)) (unit_positive (var 0)))
-        (GaussianNameEquivalence.diagonal_at f g _ _ (var 0) he1))
-  simpa only [Syn.shift,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using e
+  ipra_enter with [he1 := he] using [GaussianNameEquivalence.subst_diagonalEquivalent, two, one]
+  exact distance_congr (negative_raw_at f (Syn.shift x) (var 0)).eqSymm
+    (negative_raw_at g (Syn.shift y) (var 0)).eqSymm (by ipra_ring) (.eqRefl _)
+    (GaussianFastValueCut.distance_difference_same _ _ _ _ zero two _ (unit_positive (var 0))
+      (GaussianRationalPowerDifference.distance_refl_zero qzero (unit (var 0)) (unit_positive (var 0)))
+      (GaussianNameEquivalence.diagonal_at f g _ _ (var 0) he1))
 
 def tripleInput (f g h : PR 2) (x y z : PTm n) : Fm PTm n :=
   pointCN f x ⋏ (pointCN g y ⋏ pointCN h z)

@@ -48,9 +48,7 @@ ipra_subst tail
 
 theorem lower_congr {q q' r r' : PTm n} (hq : Γ ⊢[PRAAx] q ≐ q') (hr : Γ ⊢[PRAAx] r ≐ r')
     (h : Γ ⊢[PRAAx] lower q r) : Γ ⊢[PRAAx] lower q' r' := by
-  have e := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (lower (var 0) (var 1) : Fm PTm 2)
-    ![q,r] ![q',r'] (fun i => by fin_cases i; exact hq; exact hr) (by simpa using h)
-  simpa using e
+  ipra_eqSubsts (lower (var 0) (var 1) : Fm PTm 2) with [hq, hr] from h
 
 theorem R_positive (h : PTm n) : Γ ⊢[PRAAx] le one (R h) := unit_positive _
 theorem lift_at (f : PR 2) (i s x : PTm n) : Γ ⊢[PRAAx] ap3 (liftF f) i s x ≐ ap2 f s x := by
@@ -58,17 +56,15 @@ theorem lift_at (f : PR 2) (i s x : PTm n) : Γ ⊢[PRAAx] ap3 (liftF f) i s x �
 
 theorem lift_regular (f : PR 2) (i x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx]
     GaussianCoefficientNameBounds.regularCoefficient (liftF f) i x := by
-  refine .allI (.allI ?_)
-  have h2 := GaussianEuclideanDistanceName.shift_pointCN (GaussianEuclideanDistanceName.shift_pointCN hf)
+  ipra_enter with [h2 := hf] using [subst_pointCN]
   exact distance_congr (lift_at f (Syn.shift (Syn.shift i)) (var 1) (Syn.shift (Syn.shift x))).eqSymm
     (lift_at f (Syn.shift (Syn.shift i)) (var 0) (Syn.shift (Syn.shift x))).eqSymm (.eqRefl _) (.eqRefl _)
     (GaussianNameEquivalence.point_at f _ (var 1) (var 0) h2)
 
 theorem lift_CN (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx]
     GaussianGeneralCoefficientNames.generalCN (liftF f) zero x := by
-  refine .allI (.impI ?_)
-  have h1 : (lt (var 0) (Syn.shift (succ zero))::Γ.map Fm.shift) ⊢[PRAAx] pointCN f (Syn.shift x) := (GaussianEuclideanDistanceName.shift_pointCN hf).wk
-  exact lift_regular f (var 0) (Syn.shift x) h1
+  ipra_enter [_hi] with [hf] using [subst_pointCN]
+  exact lift_regular f (var 0) _ hf
 
 /-- The finite original certificate supplies separation on the entire used tail. -/
 theorem tail_lower (f : PR 2) (h x s : PTm n)
@@ -153,19 +149,26 @@ theorem inverse_difference (a b : PTm n)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := left)
   exact inverse_difference_value a b
 
+theorem inverse_distance_two (a b r s A B : PTm n)
+    (hr : Γ ⊢[PRAAx] le one r) (hs : Γ ⊢[PRAAx] le one s) (hB : Γ ⊢[PRAAx] le one B)
+    (ha : Γ ⊢[PRAAx] lower a r) (hb : Γ ⊢[PRAAx] lower b s)
+    (hab : Γ ⊢[PRAAx] distanceBounded a b A B) : Γ ⊢[PRAAx]
+    distanceBounded (reciprocal a) (reciprocal b) (r*s*A) B := by
+  have first : Γ ⊢[PRAAx] bounded (qmul (reciprocal a) (qsub b a)) (r*A) B :=
+    GaussianRationalReciprocal.bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
+      (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ (le_refl one) hB (inverse_bound a r hr ha)
+        (distance_symmetric _ _ _ _ hB hab))
+  have last := GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ hB (le_refl one) first (inverse_bound b s hs hb)
+  exact GaussianRationalReciprocal.bound_congr
+    (inverse_difference a b (lower_norm_positive a r hr ha) (lower_norm_positive b s hs hb)).eqSymm
+    (by ipra_ring) (by ipra_ring) last
+
 /-- A fractional separation disk gives a genuine inverse Lipschitz law. -/
 theorem inverse_distance (a b r A B : PTm n) (hr : Γ ⊢[PRAAx] le one r) (hB : Γ ⊢[PRAAx] le one B)
     (ha : Γ ⊢[PRAAx] lower a r) (hb : Γ ⊢[PRAAx] lower b r)
     (hab : Γ ⊢[PRAAx] distanceBounded a b A B) : Γ ⊢[PRAAx]
-    distanceBounded (reciprocal a) (reciprocal b) (r*r*A) B := by
-  have ba := distance_symmetric _ _ _ _ hB hab
-  have first : Γ ⊢[PRAAx] bounded (qmul (reciprocal a) (qsub b a)) (r*A) B :=
-    GaussianRationalReciprocal.bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
-      (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ (le_refl one) hB (inverse_bound a r hr ha) ba)
-  have last := GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ hB (le_refl one) first (inverse_bound b r hr hb)
-  exact GaussianRationalReciprocal.bound_congr
-    (inverse_difference a b (lower_norm_positive a r hr ha) (lower_norm_positive b r hr hb)).eqSymm
-    (by ipra_ring) (by ipra_ring) last
+    distanceBounded (reciprocal a) (reciprocal b) (r*r*A) B :=
+  inverse_distance_two a b r r A B hr hr hB ha hb hab
 
 def modulus (h : PTm n) : PTm n := R h*R h
 def raw (f : PR 2) (h x s : PTm n) : PTm n := reciprocal (tail f h x s)
@@ -216,12 +219,9 @@ theorem raw_regular_at (f : PR 2) (h x s t : PTm n)
 theorem raw_regular (f : PR 2) (h x : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (ha : Γ ⊢[PRAAx] apart f h x) : Γ ⊢[PRAAx]
     GaussianFastValueCut.regular (rawF f) (modulus h) (rawData h x) := by
-  refine .allI (.allI ?_)
-  have hf2 := GaussianEuclideanDistanceName.shift_pointCN (GaussianEuclideanDistanceName.shift_pointCN hf)
-  have ha2 : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] apart f (Syn.shift (Syn.shift h)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_apart,Syn.shift] using ha.shift.shift
-  simpa only [Syn.shift,subst_modulus,subst_rawData] using
-    raw_regular_at f (Syn.shift (Syn.shift h)) (Syn.shift (Syn.shift x)) (var 1) (var 0) hf2 ha2
+  ipra_enter with [hf2 := hf, ha2 := ha]
+    using [subst_pointCN, subst_apart, subst_modulus, subst_rawData]
+  exact raw_regular_at f _ _ (var 1) (var 0) hf2 ha2
 
 theorem name_fast (f : PR 2) (h x : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (ha : Γ ⊢[PRAAx] apart f h x) : Γ ⊢[PRAAx]
@@ -294,12 +294,10 @@ theorem product_one (f : PR 2) (h x : PTm n)
       (GaussianNameArithmetic.multiplyData f (nameF f) x (nameData h x)) x := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (productBudget f h x)
     (GaussianNameArithmetic.multiply_fast _ _ _ _ hf (name_fast f h x hf ha)) (GaussianNameRingLaws.one_fast x)
-  refine .allI ?_
-  have hf1 := GaussianEuclideanDistanceName.shift_pointCN hf
-  have ha1 : Γ.map Fm.shift ⊢[PRAAx] apart f (Syn.shift h) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_apart,Syn.shift] using ha.shift
-  simpa only [Syn.shift,GaussianNameArithmetic.subst_multiplyData,subst_nameData,subst_productBudget] using
-    product_one_at f (Syn.shift h) (Syn.shift x) (var 0) hf1 ha1
+  ipra_enter with [hf1 := hf, ha1 := ha]
+    using [subst_pointCN, subst_apart, GaussianNameArithmetic.subst_multiplyData,
+      subst_nameData, subst_productBudget]
+  exact product_one_at f _ _ (var 0) hf1 ha1
 
 theorem product_one_left (f : PR 2) (h x : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (ha : Γ ⊢[PRAAx] apart f h x) : Γ ⊢[PRAAx]
@@ -308,20 +306,6 @@ theorem product_one_left (f : PR 2) (h x : PTm n)
   GaussianNameEquivalence.cross_trans _ _ _ _ _ _
     (GaussianNameRingLaws.multiply_commutative (nameF f) f (nameData h x) x (name_fast f h x hf ha) hf)
     (product_one f h x hf ha)
-
-theorem inverse_distance_two (a b r s A B : PTm n)
-    (hr : Γ ⊢[PRAAx] le one r) (hs : Γ ⊢[PRAAx] le one s) (hB : Γ ⊢[PRAAx] le one B)
-    (ha : Γ ⊢[PRAAx] lower a r) (hb : Γ ⊢[PRAAx] lower b s)
-    (hab : Γ ⊢[PRAAx] distanceBounded a b A B) : Γ ⊢[PRAAx]
-    distanceBounded (reciprocal a) (reciprocal b) (r*s*A) B := by
-  have first : Γ ⊢[PRAAx] bounded (qmul (reciprocal a) (qsub b a)) (r*A) B :=
-    GaussianRationalReciprocal.bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
-      (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ (le_refl one) hB (inverse_bound a r hr ha)
-        (distance_symmetric _ _ _ _ hB hab))
-  have last := GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ hB (le_refl one) first (inverse_bound b s hs hb)
-  exact GaussianRationalReciprocal.bound_congr
-    (inverse_difference a b (lower_norm_positive a r hr ha) (lower_norm_positive b s hs hb)).eqSymm
-    (by ipra_ring) (by ipra_ring) last
 
 theorem tails_cross (f g : PR 2) (h h' x y k : PTm n)
     (he : Γ ⊢[PRAAx] GaussianNameEquivalence.crossEquivalent f g x y) : Γ ⊢[PRAAx]
@@ -359,17 +343,10 @@ theorem names_equivalent (f g : PR 2) (h h' x y : PTm n)
     GaussianNameEquivalence.crossEquivalent (nameF f) (nameF g) (nameData h x) (nameData h' y) := by
   apply GaussianValueNormalizerExtensionality.normalized_names_equivalent _ _ (modulus h) (modulus h')
     (rawData h x) (rawData h' y) (R h*R h'*two) (raw_regular f h x hf ha) (raw_regular g h' y hg hb)
-  refine .allI ?_
-  have hf1 := GaussianEuclideanDistanceName.shift_pointCN hf
-  have hg1 := GaussianEuclideanDistanceName.shift_pointCN hg
-  have ha1 : Γ.map Fm.shift ⊢[PRAAx] apart f (Syn.shift h) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_apart,Syn.shift] using ha.shift
-  have hb1 : Γ.map Fm.shift ⊢[PRAAx] apart g (Syn.shift h') (Syn.shift y) := by
-    simpa only [Fm.shift,subst_apart,Syn.shift] using hb.shift
-  have he1 := GaussianNameEquivalence.shift_diagonalEquivalent he
-  simpa only [Syn.shift,subst_rawData,subst_R,PTm.subst_mul,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    raw_equivalent_at f g (Syn.shift h) (Syn.shift h') (Syn.shift x) (Syn.shift y) (var 0) hf1 hg1 ha1 hb1 he1
+  ipra_enter with [hf1 := hf, hg1 := hg, ha1 := ha, hb1 := hb, he1 := he]
+    using [subst_pointCN, subst_apart, GaussianNameEquivalence.subst_diagonalEquivalent,
+      subst_rawData, subst_R, two, one]
+  exact raw_equivalent_at f g _ _ _ _ (var 0) hf1 hg1 ha1 hb1 he1
 
 def equivalenceInput (f g : PR 2) (h h' x y : PTm n) : Fm PTm n :=
   input f h x ⋏ (input g h' y ⋏ GaussianNameEquivalence.diagonalEquivalent f g x y)

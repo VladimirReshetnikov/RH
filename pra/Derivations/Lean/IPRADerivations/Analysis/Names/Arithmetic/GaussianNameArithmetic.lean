@@ -160,20 +160,14 @@ theorem multiply_regular_at (f g : PR 2) (x y s t : PTm n)
 theorem add_regular (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y) : Γ ⊢[PRAAx]
     GaussianFastValueCut.regular (addRawF f g) two (data x y) := by
-  refine .allI (.allI ?_)
-  have hf2 := GaussianEuclideanDistanceName.shift_pointCN (GaussianEuclideanDistanceName.shift_pointCN hf)
-  have hg2 := GaussianEuclideanDistanceName.shift_pointCN (GaussianEuclideanDistanceName.shift_pointCN hg)
-  simpa only [Syn.shift,subst_data,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    add_regular_at f g (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift y)) (var 1) (var 0) hf2 hg2
+  ipra_enter with [hf, hg] using [subst_pointCN, subst_data, two, one]
+  exact add_regular_at f g _ _ (var 1) (var 0) hf hg
 
 theorem multiply_regular (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y) : Γ ⊢[PRAAx]
     GaussianFastValueCut.regular (multiplyRawF f g) (multiplyModulus f g x y) (data x y) := by
-  refine .allI (.allI ?_)
-  have hf2 := GaussianEuclideanDistanceName.shift_pointCN (GaussianEuclideanDistanceName.shift_pointCN hf)
-  have hg2 := GaussianEuclideanDistanceName.shift_pointCN (GaussianEuclideanDistanceName.shift_pointCN hg)
-  simpa only [Syn.shift,subst_data,subst_multiplyModulus] using
-    multiply_regular_at f g (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift y)) (var 1) (var 0) hf2 hg2
+  ipra_enter with [hf, hg] using [subst_pointCN, subst_data, subst_multiplyModulus]
+  exact multiply_regular_at f g _ _ (var 1) (var 0) hf hg
 
 theorem recode_congr {z w : PTm n} (h : Γ ⊢[PRAAx] z ≐ w) : Γ ⊢[PRAAx]
     GaussianFastValueCut.recode z ≐ GaussianFastValueCut.recode w := by
@@ -212,22 +206,14 @@ theorem add_raw_diagonal (f f' g g' : PR 2) (x x' y y' : PTm n)
     (hg : Γ ⊢[PRAAx] diagonalEquivalent g g' y y') : Γ ⊢[PRAAx]
     GaussianValueNormalizerExtensionality.rawDiagonal (addRawF f g) (addRawF f' g')
       (data x y) (data x' y') (two+two) := by
-  refine .allI ?_
-  have hf1 := GaussianNameEquivalence.shift_diagonalEquivalent hf
-  have hg1 := GaussianNameEquivalence.shift_diagonalEquivalent hg
-  have e : Γ.map Fm.shift ⊢[PRAAx]
-      distanceBounded
-        (ap2 (addRawF f g) (var 0) (data (Syn.shift x) (Syn.shift y)))
-        (ap2 (addRawF f' g') (var 0) (data (Syn.shift x') (Syn.shift y')))
-        (two+two)
-        (unit (var 0)) := distance_congr
+  ipra_enter with [hf, hg]
+    using [GaussianNameEquivalence.subst_diagonalEquivalent, subst_data, two, one]
+  exact distance_congr
     (add_raw_at f g (var 0) (Syn.shift x) (Syn.shift y)).eqSymm
     (add_raw_at f' g' (var 0) (Syn.shift x') (Syn.shift y')).eqSymm (.eqRefl _) (.eqRefl _)
     (sum_distance _ _ _ _ _ _ _ (unit_positive (var 0))
-      (GaussianNameEquivalence.diagonal_at f f' _ _ (var 0) hf1)
-      (GaussianNameEquivalence.diagonal_at g g' _ _ (var 0) hg1))
-  simpa only [Syn.shift,subst_data,PTm.subst_add,ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using e
+      (GaussianNameEquivalence.diagonal_at f f' _ _ (var 0) hf)
+      (GaussianNameEquivalence.diagonal_at g g' _ _ (var 0) hg))
 
 theorem multiply_raw_diagonal (f f' g g' : PR 2) (x x' y y' : PTm n)
     (hfp : Γ ⊢[PRAAx] pointCN f' x') (hg : Γ ⊢[PRAAx] pointCN g y)
@@ -235,27 +221,18 @@ theorem multiply_raw_diagonal (f f' g g' : PR 2) (x x' y y' : PTm n)
     (hge : Γ ⊢[PRAAx] diagonalEquivalent g g' y y') : Γ ⊢[PRAAx]
     GaussianValueNormalizerExtensionality.rawDiagonal (multiplyRawF f g) (multiplyRawF f' g')
       (data x y) (data x' y') (two*(GaussianNameBounds.U f' x'+GaussianNameBounds.U g y)) := by
-  refine .allI ?_
-  have hfp1 := GaussianEuclideanDistanceName.shift_pointCN hfp
-  have hg1 := GaussianEuclideanDistanceName.shift_pointCN hg
-  have hfe1 := GaussianNameEquivalence.shift_diagonalEquivalent hfe
-  have hge1 := GaussianNameEquivalence.shift_diagonalEquivalent hge
-  have e : Γ.map Fm.shift ⊢[PRAAx]
-      distanceBounded
-        (ap2 (multiplyRawF f g) (var 0) (data (Syn.shift x) (Syn.shift y)))
-        (ap2 (multiplyRawF f' g') (var 0) (data (Syn.shift x') (Syn.shift y')))
-        (two*(GaussianNameBounds.U f' (Syn.shift x')+GaussianNameBounds.U g (Syn.shift y)))
-        (unit (var 0)) := distance_congr
-    (multiply_raw_at f g (var 0) (Syn.shift x) (Syn.shift y)).eqSymm
-    (multiply_raw_at f' g' (var 0) (Syn.shift x') (Syn.shift y')).eqSymm
+  ipra_enter with [hfp, hg, hfe, hge]
+    using [subst_pointCN, GaussianNameEquivalence.subst_diagonalEquivalent, subst_data,
+      GaussianNameBounds.subst_U, two, one]
+  exact distance_congr
+    (multiply_raw_at f g (var 0) _ _).eqSymm
+    (multiply_raw_at f' g' (var 0) _ _).eqSymm
     (by ipra_ring) (.eqRefl _)
     (product_distance _ _ _ _ _ _ _ _ _ (unit_positive (var 0))
-      (GaussianNameEquivalence.diagonal_at f f' _ _ (var 0) hfe1)
-      (GaussianNameEquivalence.diagonal_at g g' _ _ (var 0) hge1)
-      (GaussianNameBounds.sample_bound g (Syn.shift y) (var 0) hg1)
-      (GaussianNameBounds.sample_bound f' (Syn.shift x') (var 0) hfp1))
-  simpa only [Syn.shift,subst_data,PTm.subst_add,PTm.subst_mul,GaussianNameBounds.subst_U,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using e
+      (GaussianNameEquivalence.diagonal_at f f' _ _ (var 0) hfe)
+      (GaussianNameEquivalence.diagonal_at g g' _ _ (var 0) hge)
+      (GaussianNameBounds.sample_bound g _ (var 0) hg)
+      (GaussianNameBounds.sample_bound f' _ (var 0) hfp))
 
 /-- Different input data may produce different disks and precision shifts. -/
 theorem add_equivalent (f f' g g' : PR 2) (x x' y y' : PTm n)
@@ -309,22 +286,18 @@ theorem actual_multiplication_name_canonical_closed (f g : PR 2) : ([] : List (F
   closeUniv 3 (multiply_canonical f g _ _ _)
 theorem actual_addition_equivalence_closed (f f' g g' : PR 2) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (equivalenceInput f f' g g' (var 0) (var 1) (var 2) (var 3) ⟶
-      crossEquivalent (addF f g) (addF f' g') (addData (var 0) (var 2)) (addData (var 1) (var 3))) := by
-  refine closeUniv 4 (.impI ?_)
-  have h := Prf.hyp0 (Ax := PRAAx) (Γ := [])
-    (φ := equivalenceInput f f' g g' (var 0 : PTm 4) (var 1) (var 2) (var 3))
-  exact add_equivalent f f' g g' _ _ _ _ (.andE₁ (.andE₁ h)) (.andE₁ (.andE₁ (.andE₂ h)))
-    (.andE₂ (.andE₁ h)) (.andE₂ (.andE₁ (.andE₂ h)))
-    (.andE₁ (.andE₂ (.andE₂ h))) (.andE₂ (.andE₂ (.andE₂ h)))
+      crossEquivalent (addF f g) (addF f' g') (addData (var 0) (var 2)) (addData (var 1) (var 3))) :=
+  closeUniv 4 (.impI (add_equivalent f f' g g' _ _ _ _
+    (.andE₁ (.andE₁ Prf.hyp0)) (.andE₁ (.andE₁ (.andE₂ Prf.hyp0)))
+    (.andE₂ (.andE₁ Prf.hyp0)) (.andE₂ (.andE₁ (.andE₂ Prf.hyp0)))
+    (.andE₁ (.andE₂ (.andE₂ Prf.hyp0))) (.andE₂ (.andE₂ (.andE₂ Prf.hyp0)))))
 theorem actual_multiplication_equivalence_closed (f f' g g' : PR 2) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (equivalenceInput f f' g g' (var 0) (var 1) (var 2) (var 3) ⟶
       crossEquivalent (multiplyF f g) (multiplyF f' g')
-        (multiplyData f g (var 0) (var 2)) (multiplyData f' g' (var 1) (var 3))) := by
-  refine closeUniv 4 (.impI ?_)
-  have h := Prf.hyp0 (Ax := PRAAx) (Γ := [])
-    (φ := equivalenceInput f f' g g' (var 0 : PTm 4) (var 1) (var 2) (var 3))
-  exact multiply_equivalent f f' g g' _ _ _ _ (.andE₁ (.andE₁ h)) (.andE₁ (.andE₁ (.andE₂ h)))
-    (.andE₂ (.andE₁ h)) (.andE₂ (.andE₁ (.andE₂ h)))
-    (.andE₁ (.andE₂ (.andE₂ h))) (.andE₂ (.andE₂ (.andE₂ h)))
+        (multiplyData f g (var 0) (var 2)) (multiplyData f' g' (var 1) (var 3))) :=
+  closeUniv 4 (.impI (multiply_equivalent f f' g g' _ _ _ _
+    (.andE₁ (.andE₁ Prf.hyp0)) (.andE₁ (.andE₁ (.andE₂ Prf.hyp0)))
+    (.andE₂ (.andE₁ Prf.hyp0)) (.andE₂ (.andE₁ (.andE₂ Prf.hyp0)))
+    (.andE₁ (.andE₂ (.andE₂ Prf.hyp0))) (.andE₂ (.andE₂ (.andE₂ Prf.hyp0)))))
 
 end LeanProofs.IPRA.Analysis.GaussianNameArithmetic

@@ -31,11 +31,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def body (f : PR 2) : PTm 2 := point (PTm.app f ![var 0,var 1])
 def nameF (f : PR 2) : PR 2 := PTm.toPR (body f)
 theorem sample_at (f : PR 2) (p x : PTm n) : Γ ⊢[PRAAx] ap2 (nameF f) p x ≐ point (ap2 f p x) := by
-  have args : (fun i : Fin 2 => Syn.subst (![p,x] : Fin 2 → PTm n) ((![var 0,var 1] : Fin 2 → PTm 2) i)) = ![p,x] := by
-    funext i
-    fin_cases i <;> rfl
-  simpa only [nameF,body,GaussianRationalConjugation.subst_point,ap2,ConciseIPRA.PTm.subst_app,args] using
-    toPR_eq (Γ := Γ) (body f) ![p,x]
+  have args : (fun i : Fin 2 => Syn.subst (![p, x] : Fin 2 → PTm n) ((![var 0, var 1] : Fin 2 → PTm 2) i)) = ![p, x] := by
+    funext i; fin_cases i <;> rfl
+  simpa only [nameF, body, GaussianRationalConjugation.subst_point, ap2, ConciseIPRA.PTm.subst_app, args] using
+    toPR_eq (Γ := Γ) (body f) ![p, x]
 
 theorem conjugate_cross_at (f g : PR 2) (x y p q : PTm n) (h : Γ ⊢[PRAAx] crossEquivalent f g x y) : Γ ⊢[PRAAx]
     distanceBounded (ap2 (nameF f) p x) (ap2 (nameF g) q y) (unit p+unit q) (unit p*unit q) :=
@@ -45,10 +44,9 @@ theorem conjugate_cross_at (f g : PR 2) (x y p q : PTm n) (h : Γ ⊢[PRAAx] cro
 
 theorem conjugate_cross (f g : PR 2) (x y : PTm n) (h : Γ ⊢[PRAAx] crossEquivalent f g x y) : Γ ⊢[PRAAx]
     crossEquivalent (nameF f) (nameF g) x y := by
-  refine .allI (.allI ?_)
-  have hs := GaussianNameEquivalence.shift_crossEquivalent (GaussianNameEquivalence.shift_crossEquivalent h)
-  simpa only [crossEquivalent,Syn.shift,unit,GaussianEuclideanPointDistance.unit] using
-    conjugate_cross_at f g (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift y)) (var 1) (var 0) hs
+  ipra_enter with [hs := h] using [GaussianNameEquivalence.subst_crossEquivalent]
+  simpa only [unit, GaussianEuclideanPointDistance.unit] using
+    conjugate_cross_at f g _ _ (var 1) (var 0) hs
 
 theorem regular (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx] pointCN (nameF f) x :=
   conjugate_cross f f x x (GaussianNameEquivalence.cross_refl f x h)
@@ -61,12 +59,8 @@ theorem raw_regular_at (f : PR 2) (L x p q : PTm n) (h : Γ ⊢[PRAAx] GaussianF
 
 theorem raw_regular (f : PR 2) (L x : PTm n) (h : Γ ⊢[PRAAx] GaussianFastValueCut.regular f L x) : Γ ⊢[PRAAx]
     GaussianFastValueCut.regular (nameF f) L x := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      GaussianFastValueCut.regular f (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
-  simpa only [GaussianFastValueCut.regular,Syn.shift,PTm.subst_mul,GaussianCoefficientNameBounds.subst_unit] using
-    raw_regular_at f (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift x)) (var 1) (var 0) hs
+  ipra_enter with [hs := h] using [GaussianCoefficientNameBounds.subst_unit]
+  exact raw_regular_at f _ _ (var 1) (var 0) hs
 
 theorem point_recode (q : PTm n) : Γ ⊢[PRAAx] point (GaussianFastValueCut.recode q) ≐ point q :=
   canonical_unique _ _ _ _ (point_canonical _) (point_canonical _) (raw_den_positive q)
@@ -95,23 +89,16 @@ theorem equal_distance (q r D : PTm n) (hD : Γ ⊢[PRAAx] le one D) (e : Γ ⊢
 theorem equal_samples_cross (f g : PR 2) (x y : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
     (he : Γ ⊢[PRAAx] pointwiseEqual f g x y) : Γ ⊢[PRAAx] crossEquivalent f g x y := by
   apply GaussianNameRingLaws.equivalent_of_envelope f g x y zero hf hg
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointwiseEqual f g (Syn.shift x) (Syn.shift y) := by simpa [Fm.shift,Syn.shift] using he.shift
-  have eq : Γ.map Fm.shift ⊢[PRAAx] ap2 f (var 0) (Syn.shift x) ≐ ap2 g (var 0) (Syn.shift y) := by
-    simpa only [pointwiseEqual,Fm.subst_eq,subst_ap2,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using hs.allE (var 0)
-  have d : Γ.map Fm.shift ⊢[PRAAx] distanceBounded
-      (ap2 f (var 0) (Syn.shift x)) (ap2 g (var 0) (Syn.shift y)) zero (unit (var 0)) :=
-    equal_distance _ _ _ (unit_positive _) eq
-  simpa only [Syn.shift,ConciseIPRA.PTm.subst_zero] using d
+  ipra_enter with [hs := he]
+  exact equal_distance _ _ _ (unit_positive _) (by ipra_elim hs at (var 0) using [pointwiseEqual])
 
 theorem normalized_cross (f : PR 2) (L x : PTm n) (h : Γ ⊢[PRAAx] GaussianFastValueCut.regular f L x) : Γ ⊢[PRAAx]
     crossEquivalent (nameF (GaussianFastValueCut.nameF f)) (GaussianFastValueCut.nameF (nameF f))
       (GaussianFastValueCut.nameData L x) (GaussianFastValueCut.nameData L x) := by
   apply equal_samples_cross _ _ _ _ (regular _ _ (GaussianFastValueCut.name_fast f L x h))
     (GaussianFastValueCut.name_fast _ _ _ (raw_regular f L x h))
-  refine .allI ?_
-  simpa only [pointwiseEqual,Syn.shift,GaussianFastValueCut.subst_nameData] using
-    normalized_at (Γ := Γ.map Fm.shift) f (Syn.shift L) (Syn.shift x) (var 0)
+  ipra_enter using [pointwiseEqual, GaussianFastValueCut.subst_nameData]
+  exact normalized_at f _ _ (var 0)
 
 def covariance (f g : PR 2) (x y : PTm n) : Fm PTm n := .all
   (point (ap2 f (var 0) (Syn.shift x)) ≐ ap2 g (var 0) (Syn.shift y))
@@ -125,19 +112,11 @@ theorem normalized_transport (f g : PR 2) (L M x y : PTm n)
     (he : Γ ⊢[PRAAx] covariance f g x y) : Γ ⊢[PRAAx]
     crossEquivalent (nameF (GaussianFastValueCut.nameF f)) (GaussianFastValueCut.nameF g)
       (GaussianFastValueCut.nameData L x) (GaussianFastValueCut.nameData M y) := by
-  have diag : Γ ⊢[PRAAx] GaussianValueNormalizerExtensionality.rawDiagonal (nameF f) g x y zero := by
-    refine .allI ?_
-    have hs : Γ.map Fm.shift ⊢[PRAAx] covariance f g (Syn.shift x) (Syn.shift y) := by simpa [Fm.shift,Syn.shift] using he.shift
-    have eq : Γ.map Fm.shift ⊢[PRAAx] point (ap2 f (var 0) (Syn.shift x)) ≐ ap2 g (var 0) (Syn.shift y) := by
-      simpa only [covariance,Fm.subst_eq,GaussianRationalConjugation.subst_point,subst_ap2,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using hs.allE (var 0)
-    have e : Γ.map Fm.shift ⊢[PRAAx] ap2 (nameF f) (var 0) (Syn.shift x) ≐ ap2 g (var 0) (Syn.shift y) :=
-      (sample_at f (var 0) (Syn.shift x)).eqTrans eq
-    have d : Γ.map Fm.shift ⊢[PRAAx] distanceBounded
-        (ap2 (nameF f) (var 0) (Syn.shift x)) (ap2 g (var 0) (Syn.shift y)) zero (unit (var 0)) :=
-      equal_distance _ _ _ (unit_positive _) e
-    simpa only [Syn.shift,ConciseIPRA.PTm.subst_zero] using d
-  exact GaussianNameEquivalence.cross_trans _ _ _ _ _ _ (normalized_cross f L x hf)
-    (GaussianValueNormalizerExtensionality.normalized_names_equivalent _ _ _ _ _ _ zero (raw_regular f L x hf) hg diag)
+  apply GaussianNameEquivalence.cross_trans _ _ _ _ _ _ (normalized_cross f L x hf)
+  apply GaussianValueNormalizerExtensionality.normalized_names_equivalent _ _ _ _ _ _ zero (raw_regular f L x hf) hg
+  ipra_enter with [hs := he]
+  exact equal_distance _ _ _ (unit_positive _)
+    ((sample_at f (var 0) _).eqTrans (by ipra_elim hs at (var 0) using [covariance, GaussianRationalConjugation.subst_point]))
 
 
 theorem add_raw_covariance_at (f g : PR 2) (p x y : PTm n) : Γ ⊢[PRAAx]
@@ -159,16 +138,14 @@ theorem multiply_raw_covariance_at (f g : PR 2) (p x y : PTm n) : Γ ⊢[PRAAx]
 theorem add_raw_covariance (f g : PR 2) (x y : PTm n) : Γ ⊢[PRAAx]
     covariance (GaussianNameArithmetic.addRawF f g) (GaussianNameArithmetic.addRawF (nameF f) (nameF g))
       (GaussianNameArithmetic.data x y) (GaussianNameArithmetic.data x y) := by
-  refine .allI ?_
-  simpa only [covariance,Syn.shift,GaussianNameArithmetic.subst_data] using
-    add_raw_covariance_at (Γ := Γ.map Fm.shift) f g (var 0) (Syn.shift x) (Syn.shift y)
+  ipra_enter using [covariance, GaussianNameArithmetic.subst_data]
+  exact add_raw_covariance_at f g (var 0) _ _
 
 theorem multiply_raw_covariance (f g : PR 2) (x y : PTm n) : Γ ⊢[PRAAx]
     covariance (GaussianNameArithmetic.multiplyRawF f g) (GaussianNameArithmetic.multiplyRawF (nameF f) (nameF g))
       (GaussianNameArithmetic.data x y) (GaussianNameArithmetic.data x y) := by
-  refine .allI ?_
-  simpa only [covariance,Syn.shift,GaussianNameArithmetic.subst_data] using
-    multiply_raw_covariance_at (Γ := Γ.map Fm.shift) f g (var 0) (Syn.shift x) (Syn.shift y)
+  ipra_enter using [covariance, GaussianNameArithmetic.subst_data]
+  exact multiply_raw_covariance_at f g (var 0) _ _
 
 theorem add_cross (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y) : Γ ⊢[PRAAx]
@@ -198,19 +175,17 @@ theorem embedded_cross_fixed (f : PR 2) (x : PTm n)
     (h : Γ ⊢[PRAAx] pointCN (RationalGaussianNameEmbedding.nameF f) x) : Γ ⊢[PRAAx]
     crossEquivalent (nameF (RationalGaussianNameEmbedding.nameF f)) (RationalGaussianNameEmbedding.nameF f) x x := by
   apply equal_samples_cross _ _ _ _ (regular _ _ h) h
-  refine .allI ?_
-  simpa only [pointwiseEqual,Syn.shift] using embedded_sample_fixed (Γ := Γ.map Fm.shift) f (var 0) (Syn.shift x)
+  ipra_enter using [pointwiseEqual]
+  exact embedded_sample_fixed f (var 0) (Syn.shift x)
 
 theorem exponential_input (f : PR 2) (R x : PTm n)
     (h : Γ ⊢[PRAAx] GaussianRadiusExponentialName.input f R x) : Γ ⊢[PRAAx]
     GaussianRadiusExponentialName.input (nameF f) R x := by
-  refine .andI (regular f x h.andE₁) (.allI ?_)
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianRadiusExponentialName.boundedSamples f (Syn.shift R) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRadiusExponentialName.subst_boundedSamples,Syn.shift] using h.andE₂.shift
-  have bound := GaussianRadiusExponentialName.bounded_samples_at f (Syn.shift R) (Syn.shift x) (var 0) hs
-  have d := GaussianRationalConjugation.point_bound _ _ one (le_refl _) bound
-  have e := GaussianRationalReciprocal.bound_congr (sample_at f (var 0) (Syn.shift x)).eqSymm (.eqRefl (Syn.shift R)) (.eqRefl one) d
-  simpa only [GaussianRadiusExponentialName.boundedSamples,Syn.shift,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using e
+  refine .andI (regular f x h.andE₁) ?_
+  ipra_enter with [hs := h.andE₂] using [GaussianRadiusExponentialName.subst_boundedSamples, one]
+  exact GaussianRationalReciprocal.bound_congr (sample_at f (var 0) _).eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianRationalConjugation.point_bound _ _ one (le_refl _)
+      (GaussianRadiusExponentialName.bounded_samples_at f _ _ (var 0) hs))
 
 theorem scalar_sum_congr {q r : PTm n} (k : PTm n) (e : Γ ⊢[PRAAx] q ≐ r) : Γ ⊢[PRAAx]
     GaussianRationalPolynomialExponential.scalarSum q k ≐ GaussianRationalPolynomialExponential.scalarSum r k :=
@@ -231,9 +206,8 @@ theorem exponential_cross (f : PR 2) (R x : PTm n)
       (GaussianRadiusExponentialName.data R x) (GaussianRadiusExponentialName.data R x) := by
   apply equal_samples_cross _ _ _ _ (regular _ _ (GaussianRadiusExponentialName.name_regular f R x h))
     (GaussianRadiusExponentialName.name_regular (nameF f) R x (exponential_input f R x h))
-  refine .allI ?_
-  simpa only [pointwiseEqual,Syn.shift,GaussianRadiusExponentialName.subst_data] using
-    exponential_sample (Γ := Γ.map Fm.shift) f (Syn.shift R) (var 0) (Syn.shift x)
+  ipra_enter using [pointwiseEqual, GaussianRadiusExponentialName.subst_data]
+  exact exponential_sample f _ (var 0) _
 
 
 theorem sample_canonical (f : PR 2) (p x : PTm n) : Γ ⊢[PRAAx]

@@ -55,20 +55,14 @@ theorem double (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) :
 
 theorem real (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] realSamples f x) :
     Γ ⊢[PRAAx] realSamples (nameF f) (data f x) := by
-  let Δ := Γ.map Fm.shift
-  let y := Syn.shift x
-  let p : PTm (n + 1) := var 0
-  let k := GaussianNamedBoundedProductObservation.clock constantF f p H y
-  have hs : Δ ⊢[PRAAx] realSamples f y := by simpa [Δ,y,Fm.shift,Syn.shift] using hf.shift
-  have e := (GaussianNamedBoundedProductObservation.name_at (Γ := Δ) constantF f p H y).eqTrans
+  ipra_enter with [hs := hf] using [subst_data]
+  let k := GaussianNamedBoundedProductObservation.clock constantF f (var 0) H (Syn.shift x)
+  have e := (GaussianNamedBoundedProductObservation.name_at (Γ := Γ.map Fm.shift) constantF f (var 0) H (Syn.shift x)).eqTrans
     (qmul_congr (constant_at k H) (.eqRefl _))
-  have h := axis_multiply H (ap2 f k y)
-    (axis_congr (GaussianEulerDecayOrder.fraction_embedding (Γ := Δ) one two RationalAlgebra.two_positive)
+  have h := axis_multiply H (ap2 f k (Syn.shift x))
+    (axis_congr (GaussianEulerDecayOrder.fraction_embedding (Γ := Γ.map Fm.shift) one two RationalAlgebra.two_positive)
       (RationalGaussianEmbedding.embed_axis _))
-    (real_sample_at f y k hs).andE₂
-  refine .allI ?_
-  have ed : Syn.shift (data f x) = data f y := subst_data _ f x
-  rw [ed]
+    (real_sample_at f (Syn.shift x) k hs).andE₂
   exact .andI (canonical_congr e (qmul_canonical _ _)) (axis_congr e.eqSymm h)
 
 theorem conjugate_fixed (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x)
@@ -76,10 +70,9 @@ theorem conjugate_fixed (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x)
     Γ ⊢[PRAAx] crossEquivalent (GaussianNameConjugation.nameF f) f x x := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (GaussianNameConjugation.regular f x hf) hf
-  have hs : Γ.map Fm.shift ⊢[PRAAx] realSamples f (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using hr.shift
-  exact .allI ((GaussianNameConjugation.sample_at f (var 0) (Syn.shift x)).eqTrans
-    (GaussianEulerVerticalRealSamples.real_input_fixed f (var 0) (Syn.shift x) hs))
+  ipra_enter with [hs := hr]
+  exact (GaussianNameConjugation.sample_at f (var 0) (Syn.shift x)).eqTrans
+    (GaussianEulerVerticalRealSamples.real_input_fixed f (var 0) (Syn.shift x) hs)
 
 theorem actual_named_halves_sum_closed (f : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1

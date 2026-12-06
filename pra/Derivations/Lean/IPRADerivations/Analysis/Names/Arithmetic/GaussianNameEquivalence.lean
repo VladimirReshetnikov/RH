@@ -55,8 +55,7 @@ theorem shift_crossEquivalent {f g : PR 2} {x y : PTm n}
 
 theorem cross_data_congr (f g : PR 2) (x x' y y' : PTm n) (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ ⊢[PRAAx] y ≐ y')
     (h : Γ ⊢[PRAAx] crossEquivalent f g x y) : Γ ⊢[PRAAx] crossEquivalent f g x' y' := by
-  simpa using Prf.eqSubst (crossEquivalent f g (var 0) (var 1) : Fm PTm 2) ![x,y] ![x',y']
-    (fun i => by fin_cases i; exact hx; exact hy) (by simpa using h)
+  ipra_eqSubsts (crossEquivalent f g (var 0) (var 1) : Fm PTm 2) with [hx, hy] from h
 
 theorem diagonal_at (f g : PR 2) (x y m : PTm n)
     (h : Γ ⊢[PRAAx] diagonalEquivalent f g x y) : Γ ⊢[PRAAx]
@@ -119,21 +118,15 @@ theorem diagonal_cross_at (f g : PR 2) (x y s t : PTm n)
     distanceBounded (ap2 f s x) (ap2 g t y) (unit s+unit t) (unit s*unit t) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ (two*two)
     (positive_product _ _ (unit_positive s) (unit_positive t))
-  refine .allI ?_
-  have hf := GaussianEuclideanDistanceName.shift_pointCN hF
-  have hg := GaussianEuclideanDistanceName.shift_pointCN hG
-  have he := shift_diagonalEquivalent hEq
-  simpa only [Syn.shift,subst_ap2,GaussianRationalMetric.subst_qsub,subst_unit,PTm.subst_add,PTm.subst_mul,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    diagonal_slack f g (Syn.shift x) (Syn.shift y) (Syn.shift s) (Syn.shift t) (var 0) hf hg he
+  ipra_enter with [hf := hF, hg := hG, he := hEq]
+    using [GaussianEuclideanDistanceName.subst_pointCN, subst_diagonalEquivalent, two, one]
+  exact diagonal_slack f g _ _ _ _ (var 0) hf hg he
 
 theorem diagonal_to_cross (f g : PR 2) (x y : PTm n)
     (hF : Γ ⊢[PRAAx] pointCN f x) (hG : Γ ⊢[PRAAx] pointCN g y)
     (hEq : Γ ⊢[PRAAx] diagonalEquivalent f g x y) : Γ ⊢[PRAAx] crossEquivalent f g x y := by
-  refine .allI (.allI ?_)
-  have hf := GaussianEuclideanDistanceName.shift_pointCN (GaussianEuclideanDistanceName.shift_pointCN hF)
-  have hg := GaussianEuclideanDistanceName.shift_pointCN (GaussianEuclideanDistanceName.shift_pointCN hG)
-  have he := shift_diagonalEquivalent (shift_diagonalEquivalent hEq)
+  ipra_enter with [hf := hF, hg := hG, he := hEq]
+    using [GaussianEuclideanDistanceName.subst_pointCN, subst_diagonalEquivalent]
   exact diagonal_cross_at f g _ _ (var 1) (var 0) hf hg he
 
 /-- Compare the original observations at one precision, canceling the common dyadic factor. -/
@@ -166,14 +159,12 @@ theorem cross_refl (f : PR 2) (x : PTm n) (hF : Γ ⊢[PRAAx] pointCN f x) :
 
 theorem diagonal_symm (f g : PR 2) (x y : PTm n)
     (hEq : Γ ⊢[PRAAx] diagonalEquivalent f g x y) : Γ ⊢[PRAAx] diagonalEquivalent g f y x := by
-  refine .allI ?_
-  have he := shift_diagonalEquivalent hEq
+  ipra_enter with [he := hEq] using [subst_diagonalEquivalent]
   exact distance_symmetric _ _ _ _ (unit_positive _) (diagonal_at f g _ _ (var 0) he)
 
 theorem cross_symm (f g : PR 2) (x y : PTm n)
     (hEq : Γ ⊢[PRAAx] crossEquivalent f g x y) : Γ ⊢[PRAAx] crossEquivalent g f y x := by
-  refine .allI (.allI ?_)
-  have he := shift_crossEquivalent (shift_crossEquivalent hEq)
+  ipra_enter with [he := hEq] using [subst_crossEquivalent]
   exact distance_congr (.eqRefl _) (.eqRefl _) (add_comm _ _) (mul_comm _ _)
     (distance_symmetric _ _ _ _ (positive_product _ _ (unit_positive _) (unit_positive _))
       (cross_at f g _ _ (var 0) (var 1) he))
@@ -198,19 +189,13 @@ theorem cross_trans_at (f g h : PR 2) (x y z s t : PTm n)
     Γ ⊢[PRAAx] distanceBounded (ap2 f s x) (ap2 h t z) (unit s+unit t) (unit s*unit t) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ two
     (positive_product _ _ (unit_positive s) (unit_positive t))
-  refine .allI ?_
-  have fg := shift_crossEquivalent hFG
-  have gh := shift_crossEquivalent hGH
-  simpa only [Syn.shift,subst_ap2,GaussianRationalMetric.subst_qsub,subst_unit,PTm.subst_add,PTm.subst_mul,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    cross_trans_slack f g h (Syn.shift x) (Syn.shift y) (Syn.shift z) (Syn.shift s) (Syn.shift t) (var 0) fg gh
+  ipra_enter with [fg := hFG, gh := hGH] using [subst_crossEquivalent, two, one]
+  exact cross_trans_slack f g h _ _ _ _ _ (var 0) fg gh
 
 theorem cross_trans (f g h : PR 2) (x y z : PTm n)
     (hFG : Γ ⊢[PRAAx] crossEquivalent f g x y) (hGH : Γ ⊢[PRAAx] crossEquivalent g h y z) :
     Γ ⊢[PRAAx] crossEquivalent f h x z := by
-  refine .allI (.allI ?_)
-  have fg := shift_crossEquivalent (shift_crossEquivalent hFG)
-  have gh := shift_crossEquivalent (shift_crossEquivalent hGH)
+  ipra_enter with [fg := hFG, gh := hGH] using [subst_crossEquivalent]
   exact cross_trans_at f g h _ _ _ (var 1) (var 0) fg gh
 
 theorem diagonal_trans (f g h : PR 2) (x y z : PTm n)
@@ -239,20 +224,15 @@ theorem cross_zero_at (f g : PR 2) (x y k : PTm n)
     (hEq : Γ ⊢[PRAAx] crossEquivalent f g x y) (hZero : Γ ⊢[PRAAx] programZero f x) : Γ ⊢[PRAAx]
     bounded (ap2 g k y) one (unit k) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ two (unit_positive k)
-  refine .allI ?_
-  have he := shift_crossEquivalent hEq
-  have hz : Γ.map Fm.shift ⊢[PRAAx] programZero f (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianGeneralPolynomialValueName.subst_programZero,Syn.shift] using hZero.shift
-  simpa only [Syn.shift,subst_ap2,subst_unit,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    cross_zero_slack f g (Syn.shift x) (Syn.shift y) (Syn.shift k) (var 0) he hz
+  ipra_enter with [he := hEq, hz := hZero]
+    using [subst_crossEquivalent, GaussianGeneralPolynomialValueName.subst_programZero, two, one]
+  exact cross_zero_slack f g _ _ _ (var 0) he hz
 
 theorem cross_zero_transport (f g : PR 2) (x y : PTm n)
     (hEq : Γ ⊢[PRAAx] crossEquivalent f g x y) (hZero : Γ ⊢[PRAAx] programZero f x) : Γ ⊢[PRAAx]
     programZero g y := by
-  refine .allI ?_
-  have he := shift_crossEquivalent hEq
-  have hz : Γ.map Fm.shift ⊢[PRAAx] programZero f (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianGeneralPolynomialValueName.subst_programZero,Syn.shift] using hZero.shift
+  ipra_enter with [he := hEq, hz := hZero]
+    using [subst_crossEquivalent, GaussianGeneralPolynomialValueName.subst_programZero]
   exact cross_zero_at f g _ _ (var 0) he hz
 
 theorem cross_zero_iff (f g : PR 2) (x y : PTm n)

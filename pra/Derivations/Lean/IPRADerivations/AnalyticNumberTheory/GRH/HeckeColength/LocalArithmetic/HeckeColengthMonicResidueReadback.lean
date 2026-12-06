@@ -44,18 +44,16 @@ private theorem subst_reducedWordProduct {n : ℕ} (σ : Fin k → PTm n) (q N D
         (Syn.subst σ F) (Syn.subst σ A) (Syn.subst σ B) := by
   simp only [reducedWordProduct, subst_rmod, pmul, subst_four]
 
+private theorem subst_four_fun {m : ℕ} (σ : Fin k → PTm m) (a b c d : PTm k) :
+    (fun i => Syn.subst σ (four a b c d i)) =
+      four (Syn.subst σ a) (Syn.subst σ b) (Syn.subst σ c) (Syn.subst σ d) := by
+  simp only [four, three, subst_counter_args]
+
 private theorem decoded_power_elementary (q D i : PTm k) (hq : Γ ⊢[PRAAx] le two q) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
       entry (Syn.shift (residueWordVector q D (pw q i))) (var 0) ≐ eqb (var 0) (Syn.shift i)) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  have hq' : Δ ⊢[PRAAx] le two (Syn.shift q) := (shift_two_le hq).wk
-  have hl : Δ ⊢[PRAAx] lt (var 0) (Syn.shift D) := Prf.hyp0
-  have coordinate := (residue_word_vector_at (Syn.shift q) (Syn.shift D)
-    (pw (Syn.shift q) (Syn.shift i)) (var 0) hl).eqTrans
-      (power_digit (Syn.shift q) (Syn.shift i) (var 0) hq')
-  simpa only [Δ, Syn.shift, pw, subst_ap2, residueWordVector, TerminalRowMultiplicity.subst_digitRows]
-    using coordinate
+  ipra_enter [hl] with [hq] using [two, one, pw, residueWordVector, TerminalRowMultiplicity.subst_digitRows]
+  exact (residue_word_vector_at _ _ _ (var 0) hl).eqTrans (power_digit _ _ (var 0) hq)
 
 private theorem decoded_power_left (q D i : PTm k) (hq : Γ ⊢[PRAAx] le two q) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
@@ -103,31 +101,13 @@ theorem monic_basis_product_vector (P N F i j : PTm k)
     let T := productTable P (monicProductWord q D F)
     Γ ⊢[PRAAx] productVector q T D (residueWordVector q D (pw q i)) (residueWordVector q D (pw q j)) ≐
       residueWordVector q D (reducedWordProduct q N D F (pw q i) (pw q j)) := by
-  refine packed_vectors_eq_of_entries (width P) _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift (width P)) :: Γ.map Fm.shift
-  let P' := Syn.shift P
-  let q' := modulus P'
-  let D' := width P'
-  have hq' : Δ ⊢[PRAAx] le two q' := by
-    simpa [Δ, q', P', Syn.shift, Fm.shift] using hq.shift.wk
-  have hD' : Δ ⊢[PRAAx] le one D' := by
-    simpa [Δ, D', P', Syn.shift, Fm.shift] using hD.shift.wk
-  have hF' : Δ ⊢[PRAAx] lt (Syn.shift F) (pw q' D') := by
-    simpa only [Δ, D', q', P', Fm.shift, Syn.shift, subst_lt, subst_ap2, subst_fstT, subst_sndT] using hF.shift.wk
-  have hN' : Δ ⊢[PRAAx] le (D'+D') (Syn.shift N) := by
-    simpa only [Δ, D', P', Fm.shift, Syn.shift, subst_le, PTm.subst_add, subst_fstT, subst_sndT] using hN.shift.wk
-  have hi' : Δ ⊢[PRAAx] lt (Syn.shift i) D' := by
-    simpa only [Δ, D', P', Fm.shift, Syn.shift, subst_lt, subst_fstT, subst_sndT] using hi.shift.wk
-  have hj' : Δ ⊢[PRAAx] lt (Syn.shift j) D' := by
-    simpa only [Δ, D', P', Fm.shift, Syn.shift, subst_lt, subst_fstT, subst_sndT] using hj.shift.wk
-  have live : Δ ⊢[PRAAx] lt (var 0) D' := by
-    simpa only [Δ, D', P', Syn.shift, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (width P)))
-  simpa only [Δ, q', D', P', Syn.shift, subst_productVector, subst_productTable, subst_monicProductWord,
-    subst_reducedWordProduct, subst_fstT, subst_sndT, residueWordVector,
-    TerminalRowMultiplicity.subst_digitRows, subst_ap2] using
-    monic_basis_product_at P' (Syn.shift N) (Syn.shift F) (Syn.shift i) (Syn.shift j) (var 0)
-      hq' hD' hF' hN' hi' hj' live
+  refine packed_vectors_eq_of_entries (width P) _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [live] with [hq, hD, hF, hN, hi, hj]
+    using [subst_productVector, subst_productTable, subst_monicProductWord,
+      five, four, three, subst_counter_args, residueWordVector, TerminalRowMultiplicity.subst_digitRows, two, one]
+  simpa only [Syn.shift, residueWordVector] using
+    monic_basis_product_at (Syn.shift P) (Syn.shift N) (Syn.shift F) (Syn.shift i) (Syn.shift j) (var 0)
+      hq hD hF hN hi hj live
 
 private theorem decoded_word_congr (q D : PTm k) {A B : PTm k} (h : Γ ⊢[PRAAx] A ≐ B) :
     Γ ⊢[PRAAx] residueWordVector q D A ≐ residueWordVector q D B := by
@@ -140,23 +120,21 @@ theorem decoded_word_add (q N D A B : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hDN : Γ ⊢[PRAAx] le D N) :
     Γ ⊢[PRAAx] residueWordVector q D (padd q N A B) ≐
       sumVector q D (residueWordVector q D A) (residueWordVector q D B) := by
-  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [live] with [hq, hDN]
+    using [padd, subst_four, subst_four_fun, subst_sumVector, residueWordVector, TerminalRowMultiplicity.subst_digitRows, one]
   let q' := Syn.shift q
   let N' := Syn.shift N
   let D' := Syn.shift D
   let A' := Syn.shift A
   let B' := Syn.shift B
-  let l : PTm (k+1) := var 0
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
-  have bound : Δ ⊢[PRAAx] lt l N' := lt_of_lt_of_le live (Order.shift_le hDN).wk
-  have left := (residue_word_vector_at q' D' (padd q' N' A' B') l live).eqTrans
-    (padd_coef q' N' A' B' hq' bound)
-  have right := (sum_vector_at q' D' (residueWordVector q' D' A') (residueWordVector q' D' B') l live).eqTrans
-    (congrAp2 remF (congrAdd (residue_word_vector_at q' D' A' l live)
-      (residue_word_vector_at q' D' B' l live)) (.eqRefl q'))
-  simpa only [Δ, q', N', D', A', B', l, padd, subst_four, Syn.shift, subst_sumVector, residueWordVector,
+  have bound : _ ⊢[PRAAx] lt (var 0) N' := lt_of_lt_of_le live hDN
+  have left := (residue_word_vector_at q' D' (padd q' N' A' B') (var 0) live).eqTrans
+    (padd_coef q' N' A' B' hq bound)
+  have right := (sum_vector_at q' D' (residueWordVector q' D' A') (residueWordVector q' D' B') (var 0) live).eqTrans
+    (congrAp2 remF (congrAdd (residue_word_vector_at q' D' A' (var 0) live)
+      (residue_word_vector_at q' D' B' (var 0) live)) (.eqRefl q'))
+  simpa only [q', N', D', A', B', padd, subst_four, Syn.shift, subst_sumVector, residueWordVector,
     TerminalRowMultiplicity.subst_digitRows] using left.eqTrans right.eqSymm
 
 private theorem decoded_word_scale_at (q N D c A l : PTm k)
@@ -173,13 +151,10 @@ theorem decoded_word_scale (q N D c A : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hDN : Γ ⊢[PRAAx] le D N) :
     Γ ⊢[PRAAx] scaledCoordinates q D c (residueWordVector q D A)
       (residueWordVector q D (psmul q N c A)) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  have hq' : Δ ⊢[PRAAx] le one (Syn.shift q) := (Order.shift_one_le hq).wk
-  have hDN' : Δ ⊢[PRAAx] le (Syn.shift D) (Syn.shift N) := (Order.shift_le hDN).wk
-  simpa only [Δ, psmul, subst_four, Syn.shift, residueWordVector, TerminalRowMultiplicity.subst_digitRows] using
+  ipra_enter [hl] with [hq, hDN] using [psmul, subst_four, subst_four_fun, residueWordVector, TerminalRowMultiplicity.subst_digitRows, one]
+  simpa only [psmul, subst_four, Syn.shift, residueWordVector, TerminalRowMultiplicity.subst_digitRows] using
     decoded_word_scale_at (Syn.shift q) (Syn.shift N) (Syn.shift D) (Syn.shift c) (Syn.shift A)
-      (var 0) hq' hDN' Prf.hyp0
+      (var 0) hq hDN hl
 
 private theorem reduced_word_product_add_right (q N D F A B C : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] lt F (pw q D)) (hD : Γ ⊢[PRAAx] le D N) :
@@ -232,26 +207,25 @@ private theorem append_as_polynomial_sum (q N i A c : PTm k)
     ((congrAp2 remF (congrAdd (.eqRefl _) scale) (.eqRefl q')).eqTrans ?_)
   have pos := Common.pos_of_one_le hp'
   refine .orE (lt_or_le j i') ?_ ?_
-  · have hzero : lt j i' :: Δ ⊢[PRAAx] rem (c' * eqb j i') q' ≐ zero :=
-      (congrAp2 remF (mul_eq_zero_of_right (eqb_zero_of_lt Prf.hyp0)) (.eqRefl q')).eqTrans (rem_zero q')
+  · ipra_branch hlt with [pos, hp']
+    have hzero := (congrAp2 remF (mul_eq_zero_of_right (a := c') (eqb_zero_of_lt hlt)) (.eqRefl q')).eqTrans (rem_zero q')
     exact (congrAp2 remF ((congrAdd (.eqRefl _) hzero).eqTrans (add_zero _)) (.eqRefl q')).eqTrans
-      ((Division.rem_idempotent pos.wk).eqTrans (digit_before q' i' A' c' j hp'.wk Prf.hyp0).eqSymm)
-  · refine .orE (lt_or_eq_of_le Prf.hyp0) ?_ ?_
-    · let Ξ := lt i' j :: le i' j :: Δ
-      have atZero : Ξ ⊢[PRAAx] coef q' A' j ≐ zero := coef_high_zero hp'.wk.wk hA'.wk.wk (le_of_lt Prf.hyp0)
-      have apart : Ξ ⊢[PRAAx] rem (c' * eqb j i') q' ≐ zero :=
-        (congrAp2 remF (mul_eq_zero_of_right (eqb_zero_of_gt Prf.hyp0)) (.eqRefl q')).eqTrans (rem_zero q')
+      ((Division.rem_idempotent pos).eqTrans (digit_before q' i' A' c' j hp' hlt).eqSymm)
+  · ipra_branch hle with [hp', hA', fit', hc']
+    refine .orE (lt_or_eq_of_le hle) ?_ ?_
+    · ipra_branch hgt with [hp', hA', fit']
+      have atZero := coef_high_zero hp' hA' (le_of_lt hgt)
+      have apart := (congrAp2 remF (mul_eq_zero_of_right (a := c') (eqb_zero_of_gt hgt)) (.eqRefl q')).eqTrans (rem_zero q')
       exact (congrAp2 remF ((congrAdd atZero apart).eqTrans (zero_add zero)) (.eqRefl q')).eqTrans
-        ((rem_zero q').eqTrans (coef_high_zero hp'.wk.wk fit'.wk.wk Prf.hyp0).eqSymm)
-    · have same : (i' ≐ j) :: le i' j :: Δ ⊢[PRAAx] i' ≐ j := Prf.hyp0
-      have atZero : (i' ≐ j) :: le i' j :: Δ ⊢[PRAAx] coef q' A' j ≐ zero :=
-        coef_high_zero hp'.wk.wk hA'.wk.wk Prf.hyp0.wk
+        ((rem_zero q').eqTrans (coef_high_zero hp' fit' hgt).eqSymm)
+    · ipra_branch same with [hp', hA', hc', hle]
+      have atZero := coef_high_zero hp' hA' hle
       have value := (congrAp2 remF ((congrMul (.eqRefl c') (eqb_of_eq same.eqSymm)).eqTrans
-        (by ipra_ring)) (.eqRefl q')).eqTrans (remainder_small q' c' hp'.wk.wk hc'.wk.wk)
+        (by ipra_ring)) (.eqRefl q')).eqTrans (remainder_small q' c' hp' hc')
       have appendDigit := (coef_congr (.eqRefl q') (.eqRefl _) same.eqSymm).eqTrans
-        (digit_new q' i' A' c' hp'.wk.wk hA'.wk.wk hc'.wk.wk)
+        (digit_new q' i' A' c' hp' hA' hc')
       exact (congrAp2 remF ((congrAdd atZero value).eqTrans (zero_add c')) (.eqRefl q')).eqTrans
-        ((remainder_small q' c' hp'.wk.wk hc'.wk.wk).eqTrans appendDigit.eqSymm)
+        ((remainder_small q' c' hp' hc').eqTrans appendDigit.eqSymm)
 
 /-- Extending a radix prefix by one place is exact polynomial addition
 of the old prefix and the newly read scalar basis power. -/
@@ -306,13 +280,9 @@ private theorem word_product_readback_congr (P N F A : PTm k) {B B' : PTm k}
 
 private theorem decoded_zero_coordinates (q D : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] zeroCoordinates (residueWordVector q D zero) D := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  have hq' : Δ ⊢[PRAAx] le one (Syn.shift q) := (Order.shift_one_le hq).wk
-  have eq := (residue_word_vector_at (Syn.shift q) (Syn.shift D) zero (var 0)
-    (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift D))).eqTrans (coef_zero_word hq' (var 0))
-  simpa only [Δ, Syn.shift, residueWordVector, TerminalRowMultiplicity.subst_digitRows,
-    ConciseIPRA.PTm.subst_zero] using eq
+  ipra_enter [hl] with [hq] using [residueWordVector, TerminalRowMultiplicity.subst_digitRows, one]
+  exact (residue_word_vector_at (Syn.shift q) (Syn.shift D) zero (var 0) hl).eqTrans
+    (coef_zero_word hq (var 0))
 
 /-- The literal tensor product reads the polynomial product with the
 zero word, at every live coordinate and as a complete vector code. -/
@@ -329,19 +299,17 @@ theorem word_product_readback_zero (P N F A : PTm k)
     (rmod_congr_arg ((pmul_comm q N A zero hp).eqTrans (pmul_zero_left q N A hp))).eqTrans
       (rmod_low hq hF hDN (zero_lt_pw hp D))
   have code : Γ ⊢[PRAAx] productVector q T D (V A) (V zero) ≐ V zero := by
-    refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+    refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+    ipra_enter [hl] with [hq' := hp] using [subst_productVector, residueWordVector, TerminalRowMultiplicity.subst_digitRows, one]
     let q' := Syn.shift q
     let T' := Syn.shift T
     let D' := Syn.shift D
     let A' := Syn.shift A
     let Z := residueWordVector q' D' zero
-    have hl : Δ ⊢[PRAAx] lt (var 0) D' := Prf.hyp0
-    have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hp).wk
     have read := (product_vector_at q' T' D' (residueWordVector q' D' A') Z (var 0) hl).eqTrans
       (product_coordinate_zero q' T' D' (residueWordVector q' D' A') Z (var 0) (.orI₂ (decoded_zero_coordinates q' D' hq')))
     have zeroRead := (residue_word_vector_at q' D' zero (var 0) hl).eqTrans (coef_zero_word hq' (var 0))
-    simpa only [Δ, V, Z, q', T', D', A', Syn.shift, subst_productVector, residueWordVector,
+    simpa only [V, Z, q', T', D', A', Syn.shift, subst_productVector, residueWordVector,
       TerminalRowMultiplicity.subst_digitRows, ConciseIPRA.PTm.subst_zero] using read.eqTrans zeroRead.eqSymm
   exact code.eqTrans (decoded_word_congr q D redZero.eqSymm)
 
@@ -384,11 +352,12 @@ theorem word_product_readback_scale (P N F A B c : PTm k)
   have eqB : Γ ⊢[PRAAx] productVector q T D (V B) (V A) ≐ V R :=
     (monic_product_vector_comm P F (V B) (V A) hp hD).eqTrans hB
   have scalar : Γ ⊢[PRAAx] productVector q T D (V S) (V A) ≐ V (psmul q N c R) := by
-    refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-    let q' := Syn.shift q
+    refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+    ipra_enter [live] with [hp, hDN, eqB]
+      using [q, D, V, S, psmul, subst_four, subst_four_fun, subst_productVector, residueWordVector, TerminalRowMultiplicity.subst_digitRows, one]
+    let q' := modulus (Syn.shift P)
     let T' := Syn.shift T
-    let D' := Syn.shift D
+    let D' := width (Syn.shift P)
     let N' := Syn.shift N
     let c' := Syn.shift c
     let A' := Syn.shift A
@@ -396,22 +365,15 @@ theorem word_product_readback_scale (P N F A B c : PTm k)
     let R' := Syn.shift R
     let V' := residueWordVector q' D'
     let S' := psmul q' N' c' B'
-    let l : PTm (k+1) := var 0
-    have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-    have hp' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hp).wk
-    have hDN' : Δ ⊢[PRAAx] le D' N' := (Order.shift_le hDN).wk
-    have eqB' : Δ ⊢[PRAAx] productVector q' T' D' (V' B') (V' A') ≐ V' R' := by
-      simpa only [Δ, q', T', D', A', B', R', V, V', Fm.shift, Fm.subst_eq, Syn.shift, subst_productVector,
-        residueWordVector, TerminalRowMultiplicity.subst_digitRows] using eqB.shift.wk
-    have read := (product_vector_at q' T' D' (V' B') (V' A') l live).eqSymm.eqTrans
-      (entry_congr eqB' (.eqRefl l))
-    have operation := (product_vector_at q' T' D' (V' S') (V' A') l live).eqTrans
-      ((product_coordinate_scale_left q' T' D' (V' B') (V' S') (V' A') c' l hp'
-        (decoded_word_scale q' N' D' c' B' hp' hDN')).eqTrans
+    have read := (product_vector_at q' T' D' (V' B') (V' A') (var 0) live).eqSymm.eqTrans
+      (entry_congr eqB (.eqRefl (var 0)))
+    have operation := (product_vector_at q' T' D' (V' S') (V' A') (var 0) live).eqTrans
+      ((product_coordinate_scale_left q' T' D' (V' B') (V' S') (V' A') c' (var 0) hp
+        (decoded_word_scale q' N' D' c' B' hp hDN)).eqTrans
         (congrAp2 remF (congrMul (.eqRefl c') read) (.eqRefl q')))
-    simpa only [Δ, V, V', S, S', l, q', T', D', N', c', A', B', R', psmul, subst_four, Syn.shift,
+    simpa only [V, V', S, S', q', T', D', N', c', A', B', R', psmul, subst_four, Syn.shift,
       subst_productVector, residueWordVector, TerminalRowMultiplicity.subst_digitRows] using
-      operation.eqTrans (decoded_word_scale_at q' N' D' c' R' l hp' hDN' live).eqSymm
+      operation.eqTrans (decoded_word_scale_at q' N' D' c' R' (var 0) hp hDN live).eqSymm
   exact (monic_product_vector_comm P F (V A) (V S) hp hD).eqTrans (scalar.eqTrans
     (decoded_word_congr q D (reduced_word_product_smul_right q N D F A B c hq hF hDN).eqSymm))
 
@@ -433,38 +395,20 @@ theorem word_product_readback_from_powers (P N F A B : PTm k)
   let F' := Syn.shift F
   let A' := Syn.shift A
   let B' := Syn.shift B
-  let i : PTm (k+1) := var 0
-  let I := wordProductReadback P' N' F' A' (rem B' (pw q' i))
-  have atD : Γ ⊢[PRAAx] I.subst (Syn.inst D) := by
-    refine qfIndUpTo D (by unfold I wordProductReadback; trivial) ?_ ?_
+  have completed : Γ ⊢[PRAAx] wordProductReadback P N F A (rem B (pw q D)) := by
+    ipra_qfind_upto D with (wordProductReadback P' N' F' A' (rem B' (pw q' (var 0))))
+      (by unfold wordProductReadback; trivial) [P', N', F', A', B', q', q, D, subst_wordProductReadback]
     · have eq : Γ ⊢[PRAAx] rem B (pw q zero) ≐ zero :=
         (congrAp2 remF (.eqRefl B) (pw_zero q)).eqTrans (rem_one B)
-      have base := word_product_readback_congr P N F A eq (word_product_readback_zero P N F A hq hF hDN)
-      simpa only [I, i, P', N', F', A', B', q', q, subst_wordProductReadback,
-        subst_ap2, subst_fstT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using base
-    · refine .impI ?_
-      let Δ := lt i (Syn.shift D) :: I :: Γ.map Fm.shift
-      let D' := width P'
-      have hq' : Δ ⊢[PRAAx] le two q' := by simpa [Δ, i, q', P', Syn.shift, Fm.shift] using hq.shift.wk.wk
-      have hD' : Δ ⊢[PRAAx] le one D' := by simpa [Δ, i, D', P', Syn.shift, Fm.shift] using hD.shift.wk.wk
-      have hF' : Δ ⊢[PRAAx] lt F' (pw q' D') := by
-        simpa only [Δ, i, F', q', D', P', Fm.shift, Syn.shift, subst_lt, subst_ap2, subst_fstT, subst_sndT]
-          using hF.shift.wk.wk
-      have hDN' : Δ ⊢[PRAAx] le D' N' := by
-        simpa only [Δ, i, D', N', P', Fm.shift, Syn.shift, subst_le, subst_fstT, subst_sndT] using hDN.shift.wk.wk
-      have live : Δ ⊢[PRAAx] lt i (Syn.shift D) := Prf.hyp0
-      have iN : Δ ⊢[PRAAx] lt i N' := lt_of_lt_of_le live (Order.shift_le hDN).wk.wk
-      have atPower : Δ ⊢[PRAAx] wordProductReadback P' N' F' A' (pw q' i) :=
-        powers.allOpen.wk.wk.impE live
-      have scale := word_product_readback_scale P' N' F' A' (pw q' i) (digit q' B' i) hq' hD' hF' hDN' atPower
-      have add := word_product_readback_add P' N' F' A' (rem B' (pw q' i))
-        (psmul q' N' (digit q' B' i) (pw q' i)) hq' hF' hDN' (Prf.hyp0.wk : Δ ⊢[PRAAx] I) scale
-      have next := word_product_readback_congr P' N' F' A' (prefix_succ_as_polynomial_sum q' N' B' i hq' iN) add
-      simpa only [Δ, I, i, P', N', F', A', B', q', subst_wordProductReadback,
-        subst_ap2, subst_fstT, subst_repl_shift, Syn.subst_var, Syn.repl_zero] using next
-  have completed : Γ ⊢[PRAAx] wordProductReadback P N F A (rem B (pw q D)) := by
-    simpa only [I, i, P', N', F', A', B', q', q, subst_wordProductReadback,
-      subst_ap2, subst_fstT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atD
+      exact word_product_readback_congr P N F A eq (word_product_readback_zero P N F A hq hF hDN)
+    · ipra_step [ih, live] with [hq, hD, hF, hDN]
+        using [D, P', N', F', A', B', q', two, one]
+      have iN := lt_of_lt_of_le live hDN
+      have scale := word_product_readback_scale P' N' F' A' (pw q' (var 0)) (digit q' B' (var 0)) hq hD hF hDN
+        (powers.allOpen.wk2.impE (by simpa only [Syn.shift, subst_sndT, subst_fstT] using live))
+      have add := word_product_readback_add P' N' F' A' (rem B' (pw q' (var 0)))
+        (psmul q' N' (digit q' B' (var 0)) (pw q' (var 0))) hq hF hDN ih scale
+      exact word_product_readback_congr P' N' F' A' (prefix_succ_as_polynomial_sum q' N' B' (var 0) hq iN) add
   have positive := Common.pos_of_one_le (pw_one_le (le_trans le_one_two hq) D)
   exact word_product_readback_congr P N F A (Division.div_mod_of_lt positive hB).andE₂.eqSymm completed
 
@@ -485,25 +429,9 @@ private theorem monic_basis_left_readback (P N F i B : PTm k)
     (hi : Γ ⊢[PRAAx] lt i (width P)) (hB : Γ ⊢[PRAAx] lt B (pw (modulus P) (width P))) :
     Γ ⊢[PRAAx] wordProductReadback P N F (pw (modulus P) i) B := by
   refine word_product_readback_from_powers P N F _ B hq hD hF
-    (le_trans (le_add_right (width P) (width P)) hN) hB (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift (width P)) :: Γ.map Fm.shift
-  let P' := Syn.shift P
-  let q' := modulus P'
-  let D' := width P'
-  have hq' : Δ ⊢[PRAAx] le two q' := by simpa [Δ, q', P', Fm.shift, Syn.shift] using hq.shift.wk
-  have hD' : Δ ⊢[PRAAx] le one D' := by simpa [Δ, D', P', Fm.shift, Syn.shift] using hD.shift.wk
-  have hF' : Δ ⊢[PRAAx] lt (Syn.shift F) (pw q' D') := by
-    simpa only [Δ, q', D', P', Fm.shift, Syn.shift, subst_lt, subst_ap2, subst_fstT, subst_sndT] using hF.shift.wk
-  have hN' : Δ ⊢[PRAAx] le (D'+D') (Syn.shift N) := by
-    simpa only [Δ, D', P', Fm.shift, Syn.shift, subst_le, PTm.subst_add, subst_fstT, subst_sndT] using hN.shift.wk
-  have hi' : Δ ⊢[PRAAx] lt (Syn.shift i) D' := by
-    simpa only [Δ, D', P', Fm.shift, Syn.shift, subst_lt, subst_fstT, subst_sndT] using hi.shift.wk
-  have hj' : Δ ⊢[PRAAx] lt (var 0) D' := by
-    simpa only [Δ, D', P', Syn.shift, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (width P)))
-  have basis : Δ ⊢[PRAAx] wordProductReadback P' (Syn.shift N) (Syn.shift F) (pw q' (Syn.shift i)) (pw q' (var 0)) :=
-    monic_basis_product_vector P' (Syn.shift N) (Syn.shift F) (Syn.shift i) (var 0) hq' hD' hF' hN' hi' hj'
-  simpa only [Δ, q', P', Syn.shift, subst_ap2, subst_fstT] using basis
+    (le_trans (le_add_right (width P) (width P)) hN) hB ?_
+  ipra_enter [hj'] with [hq, hD, hF, hN, hi] using [two, one]
+  exact monic_basis_product_vector (Syn.shift P) (Syn.shift N) (Syn.shift F) (Syn.shift i) (var 0) hq hD hF hN hi hj'
 
 /-- The exact monic tensor product reads as the common-width reduced
 word product on arbitrary packed words that fit the basis width. -/
@@ -513,25 +441,11 @@ theorem monic_residue_word_product (P N F A B : PTm k)
     (hA : Γ ⊢[PRAAx] lt A (pw (modulus P) (width P))) (hB : Γ ⊢[PRAAx] lt B (pw (modulus P) (width P))) :
     Γ ⊢[PRAAx] wordProductReadback P N F A B := by
   refine word_product_readback_from_powers P N F A B hq hD hF
-    (le_trans (le_add_right (width P) (width P)) hN) hB (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift (width P)) :: Γ.map Fm.shift
-  let P' := Syn.shift P
-  let q' := modulus P'
-  let D' := width P'
-  have hq' : Δ ⊢[PRAAx] le two q' := by simpa [Δ, q', P', Fm.shift, Syn.shift] using hq.shift.wk
-  have hD' : Δ ⊢[PRAAx] le one D' := by simpa [Δ, D', P', Fm.shift, Syn.shift] using hD.shift.wk
-  have hF' : Δ ⊢[PRAAx] lt (Syn.shift F) (pw q' D') := by
-    simpa only [Δ, q', D', P', Fm.shift, Syn.shift, subst_lt, subst_ap2, subst_fstT, subst_sndT] using hF.shift.wk
-  have hN' : Δ ⊢[PRAAx] le (D'+D') (Syn.shift N) := by
-    simpa only [Δ, D', P', Fm.shift, Syn.shift, subst_le, PTm.subst_add, subst_fstT, subst_sndT] using hN.shift.wk
-  have hA' : Δ ⊢[PRAAx] lt (Syn.shift A) (pw q' D') := by
-    simpa only [Δ, q', D', P', Fm.shift, Syn.shift, subst_lt, subst_ap2, subst_fstT, subst_sndT] using hA.shift.wk
-  have hi' : Δ ⊢[PRAAx] lt (var 0) D' := by
-    simpa only [Δ, D', P', Syn.shift, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (width P)))
-  exact word_product_readback_swap P' (Syn.shift N) (Syn.shift F) (Syn.shift A) (pw q' (var 0))
-    (le_trans le_one_two hq') hD'
-    (monic_basis_left_readback P' (Syn.shift N) (Syn.shift F) (var 0) (Syn.shift A) hq' hD' hF' hN' hi' hA')
+    (le_trans (le_add_right (width P) (width P)) hN) hB ?_
+  ipra_enter [hi'] with [hq, hD, hF, hN, hA] using [two, one]
+  exact word_product_readback_swap (Syn.shift P) (Syn.shift N) (Syn.shift F) (Syn.shift A) (pw (modulus (Syn.shift P)) (var 0))
+    (le_trans le_one_two hq) hD
+    (monic_basis_left_readback (Syn.shift P) (Syn.shift N) (Syn.shift F) (var 0) (Syn.shift A) hq hD hF hN hi' hA)
 
 /-- The literal residue product is associative on the complete decoded
 vectors of three packed words in the original monic basis. -/

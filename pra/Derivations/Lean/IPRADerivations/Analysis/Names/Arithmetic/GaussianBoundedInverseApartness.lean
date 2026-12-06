@@ -163,17 +163,9 @@ theorem bounded_inverse_input (f g : PR 2) (x y A B : PTm n) (hA : Γ ⊢[PRAAx]
     (he : Γ ⊢[PRAAx] crossEquivalent (multiplyF f g) oneF (multiplyData f g x y) x) :
     Γ ⊢[PRAAx] GaussianNameReciprocal.input f (height f g x y A) x := by
   refine .andI hf (anchor_apart f g x y A hA hf hg ?_ he)
-  refine .allI ?_
-  have bs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa [Fm.shift, Syn.shift] using hB.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] smallSamples g (Syn.shift y) (Syn.shift A) (Syn.shift B) := by
-    simpa only [Fm.shift, Syn.shift, GaussianExponentialSmallPerturbation.subst_smallSamples] using hb.shift
-  have cmp : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift A*one) (Syn.shift A*Syn.shift B) :=
-    le_mul_mono (le_refl _) bs
-  have b : Γ.map Fm.shift ⊢[PRAAx] bounded (ap2 g (var 0) (Syn.shift y)) (Syn.shift A) one :=
-    GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ bs (le_refl _) cmp
-      (small_samples_at g (Syn.shift y) (Syn.shift A) (Syn.shift B) (var 0) hs)
-  simpa only [smallSamples, Syn.shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using b
+  ipra_enter with [bs := hB, hs := hb] using [GaussianExponentialSmallPerturbation.subst_smallSamples, one]
+  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ bs (le_refl _)
+    (le_mul_mono (le_refl _) bs) (small_samples_at g (Syn.shift y) (Syn.shift A) (Syn.shift B) (var 0) hs)
 
 theorem ones_equivalent (x y : PTm n) : Γ ⊢[PRAAx] crossEquivalent oneF oneF x y :=
   GaussianNameRingLaws.one_name_cross x y

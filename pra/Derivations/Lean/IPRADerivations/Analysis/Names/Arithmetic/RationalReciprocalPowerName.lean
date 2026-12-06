@@ -54,13 +54,11 @@ theorem split_succ (m N r s : PTm n) (ih : Γ ⊢[PRAAx]
 numerical parameters and independently normalized rational additions. -/
 theorem tail_split (m N r s : PTm n) : Γ ⊢[PRAAx]
     tail m N (r+s) ≐ add (tail m N r) (tail m (N+r) s) := by
-  have hall : Γ ⊢[PRAAx] .all (tail (Syn.shift m) (Syn.shift N) (Syn.shift r+var 0) ≐
-      add (tail (Syn.shift m) (Syn.shift N) (Syn.shift r)) (tail (Syn.shift m) (Syn.shift N+Syn.shift r) (var 0))) := by
-    ipra_qfind [RationalReciprocalPowerTail.subst_tail, RationalArithmetic.subst_add]
-    · exact split_zero (Γ := Γ) m N r
-    · exact split_succ (Syn.shift m) (Syn.shift N) (Syn.shift r) (var 0) Prf.hyp0
-  simpa only [Fm.subst_eq,RationalReciprocalPowerTail.subst_tail,RationalArithmetic.subst_add,PTm.subst_add,
-    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using hall.allE s
+  ipra_qfind_at s with (tail (Syn.shift m) (Syn.shift N) (Syn.shift r+var 0) ≐
+      add (tail (Syn.shift m) (Syn.shift N) (Syn.shift r)) (tail (Syn.shift m) (Syn.shift N+Syn.shift r) (var 0)))
+    [RationalReciprocalPowerTail.subst_tail, RationalArithmetic.subst_add]
+  · exact split_zero m N r
+  · exact split_succ (Syn.shift m) (Syn.shift N) (Syn.shift r) (var 0) Prf.hyp0
 
 theorem fraction_add_upper (c A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     upper (add c (fraction A B)) c A B := by
@@ -167,19 +165,11 @@ theorem zeta_sample_at (p m : PTm n) : Γ ⊢[PRAAx] zetaSample p m ≐ observat
     Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.head_cons] using
     toPR_eq (Γ := Γ) (observation (var 0) (var 1) zero : PTm 2) ![p,m]
 theorem tail_sample_at (p m N : PTm n) : Γ ⊢[PRAAx] tailSample p m N ≐ observation p m N := by
-  have e : Γ ⊢[PRAAx] tailSample p m N ≐ observation p (fstT (tailData m N)) (sndT (tailData m N)) := by
-    simpa only [tailSample,tailNameF,ap2,subst_observation,subst_fstT,subst_sndT,Syn.subst_var,
-      Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.head_cons] using
-      toPR_eq (Γ := Γ) (observation (var 0) (fstT (var 1)) (sndT (var 1)) : PTm 2) ![p,tailData m N]
-  exact e.eqTrans (observation_congr (.eqRefl _) (fst_pair _ _) (snd_pair _ _))
+  simpa [tailSample, tailNameF, tailData] using
+    toPR_pair_eq (Γ := Γ) (observation (var 0) (var 1) (var 2)) p m N
 theorem reconstruction_sample_at (p m N : PTm n) : Γ ⊢[PRAAx] reconstructedSample p m N ≐ reconstruction p m N := by
-  have e : Γ ⊢[PRAAx] reconstructedSample p m N ≐ reconstruction p (fstT (tailData m N)) (sndT (tailData m N)) := by
-    simpa only [reconstructedSample,reconstructionF,ap2,subst_reconstruction,subst_fstT,subst_sndT,Syn.subst_var,
-      Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.head_cons] using
-      toPR_eq (Γ := Γ) (reconstruction (var 0) (fstT (var 1)) (sndT (var 1)) : PTm 2) ![p,tailData m N]
-  exact e.eqTrans (RationalAlgebra.add_congr
-    (tail_congr (fst_pair _ _) (.eqRefl _) (snd_pair _ _))
-    (observation_congr (.eqRefl _) (fst_pair _ _) (snd_pair _ _)))
+  simpa [reconstructedSample, reconstructionF, tailData] using
+    toPR_pair_eq (Γ := Γ) (reconstruction (var 0) (var 1) (var 2)) p m N
 
 theorem zeta_sample_canonical (p m : PTm n) : Γ ⊢[PRAAx] RationalNormalForm.wellFormed (zetaSample p m) :=
   RationalCubeMinimum.well_formed_congr (zeta_sample_at p m).eqSymm (tail_canonical m zero (cutoff p))
@@ -197,19 +187,15 @@ theorem tail_samples_regularity (p q m N : PTm n) (hm : Γ ⊢[PRAAx] le two m) 
 
 theorem zeta_name_regular (m : PTm n) (hm : Γ ⊢[PRAAx] le two m) :
     Γ ⊢[PRAAx] RationalCubeInfimumName.regular zetaF m := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le two (Syn.shift (Syn.shift m)) := by
-    simpa [Fm.shift,Syn.shift] using hm.shift.shift
-  simpa only [RationalCubeInfimumName.regular,RationalCubeGrid.scale,unit,zetaSample,Syn.shift] using
-    zeta_samples_regularity (var 1) (var 0) (Syn.shift (Syn.shift m)) hs
+  ipra_enter with [hs := hm] using [two, one]
+  simpa only [RationalCubeInfimumName.regular, RationalCubeGrid.scale, unit, zetaSample] using
+    zeta_samples_regularity (var 1) (var 0) _ hs
 
 theorem tail_name_regular (m N : PTm n) (hm : Γ ⊢[PRAAx] le two m) :
     Γ ⊢[PRAAx] RationalCubeInfimumName.regular tailNameF (tailData m N) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le two (Syn.shift (Syn.shift m)) := by
-    simpa [Fm.shift,Syn.shift] using hm.shift.shift
-  simpa only [RationalCubeInfimumName.regular,RationalCubeGrid.scale,unit,tailSample,subst_tailData,Syn.shift] using
-    tail_samples_regularity (var 1) (var 0) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift N)) hs
+  ipra_enter with [hs := hm] using [two, one, subst_tailData]
+  simpa only [RationalCubeInfimumName.regular, RationalCubeGrid.scale, unit, tailSample] using
+    tail_samples_regularity (var 1) (var 0) _ _ hs
 
 /-- Every actual shifted-tail sample lies in the exact positive C17
 interval. No dyadic error is needed for this samplewise bound. -/
@@ -287,11 +273,9 @@ theorem reconstructed_samples_regularity (p q m N : PTm n) (hm : Γ ⊢[PRAAx] l
 
 theorem reconstructed_name_regular (m N : PTm n) (hm : Γ ⊢[PRAAx] le two m) :
     Γ ⊢[PRAAx] RationalCubeInfimumName.regular reconstructionF (tailData m N) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le two (Syn.shift (Syn.shift m)) := by
-    simpa [Fm.shift,Syn.shift] using hm.shift.shift
-  simpa only [RationalCubeInfimumName.regular,RationalCubeGrid.scale,unit,reconstructedSample,subst_tailData,Syn.shift] using
-    reconstructed_samples_regularity (var 1) (var 0) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift N)) hs
+  ipra_enter with [hs := hm] using [two, one, subst_tailData]
+  simpa only [RationalCubeInfimumName.regular, RationalCubeGrid.scale, unit, reconstructedSample] using
+    reconstructed_samples_regularity (var 1) (var 0) _ _ hs
 
 theorem reconstruction_actual_sum (p m N : PTm n) : Γ ⊢[PRAAx]
     reconstructedSample p m N ≐ add (harmonicPrefix m N) (tailSample p m N) :=

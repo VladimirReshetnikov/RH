@@ -303,15 +303,8 @@ theorem observations (p u z h R B r J : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
 theorem rate (z h R B r J : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hn : Γ ⊢[PRAAx] le one (normSq h)) (hs : Γ ⊢[PRAAx] le ((two*stepDivisor R)*norm1 h) B) :
     Γ ⊢[PRAAx] independentRate (QF V V) F (literalQuotientData z h R B r) (fd z (R+one) B r J one) (gain R*norm1 h) B := by
-  refine .allI (.allI ?_)
-  let sh (x : PTm n) := Syn.shift (Syn.shift x)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hz' : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Δ,sh,Syn.shift,Fm.shift] using hz.shift.shift
-  have hn' : Δ ⊢[PRAAx] le one (normSq (sh h)) := by simpa [Δ,sh,Syn.shift,Fm.shift] using hn.shift.shift
-  have hs' : Δ ⊢[PRAAx] le ((two*stepDivisor (sh R))*norm1 (sh h)) (sh B) :=
-    by simpa [Δ,sh,Syn.shift,Fm.shift,two,one] using hs.shift.shift
-  simpa [independentRate,sh,Δ,Syn.shift,one] using
-    observations (var 1) (var 0) (sh z) (sh h) (sh R) (sh B) (sh r) (sh J) hz' hn' hs'
+  ipra_enter with [hz, hn, hs] using [two, one]
+  simpa [one] using observations (var 1) (var 0) _ _ _ _ _ _ hz hn hs
 
 theorem actual_Barnes_fixed_literal_first_derivative_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6

@@ -78,12 +78,8 @@ def sample (f : PR 2) (p x : PTm n) : PTm n := ap2 (nameF f) p x
 ipra_subst body
 ipra_subst sample
 theorem sample_at (f : PR 2) (p x : PTm n) : Γ ⊢[PRAAx] sample f p x ≐ embed (ap2 f p x) := by
-  change Γ ⊢[PRAAx] PTm.app (PTm.toPR (body f (var 0) (var 1))) ![p,x] ≐ embed (ap2 f p x)
-  have h := toPR_eq (Γ := Γ) (body f (var 0) (var 1) : PTm 2) ![p,x]
-  have e : Syn.subst ![p,x] (body f (var 0) (var 1) : PTm 2) = embed (ap2 f p x) := by
-    rw [subst_body]
-    rfl
-  rw [e] at h
+  have h := toPR_eq (Γ := Γ) (body f (var 0) (var 1) : PTm 2) ![p, x]
+  simp at h
   exact h
 
 theorem sample_canonical (f : PR 2) (p x : PTm n) : Γ ⊢[PRAAx] GaussianRationalHorner.canonical (sample f p x) :=
@@ -109,11 +105,9 @@ theorem sample_regularity (f : PR 2) (x s t : PTm n) (h : Γ ⊢[PRAAx] Rational
     (distance_from_radius _ _ _ _ (positive_product _ _ (unit_positive s) (unit_positive t)) (original_radius_at f x s t h))
 theorem name_regular (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] RationalCubeInfimumName.regular f x) : Γ ⊢[PRAAx]
     pointCN (nameF f) x := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] RationalCubeInfimumName.regular f (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
-  simpa only [pointCN,GaussianEuclideanPointDistance.unit,unit,sample,Syn.shift] using
-    sample_regularity f (Syn.shift (Syn.shift x)) (var 1) (var 0) hs
+  ipra_enter with [hs := h]
+  simpa only [GaussianEuclideanPointDistance.unit, unit, sample] using
+    sample_regularity f _ (var 1) (var 0) hs
 
 /-- A genuine integer sample disk is computed from the actual zeroth
 embedded observation; no uniform bound is supplied as a premise. -/
