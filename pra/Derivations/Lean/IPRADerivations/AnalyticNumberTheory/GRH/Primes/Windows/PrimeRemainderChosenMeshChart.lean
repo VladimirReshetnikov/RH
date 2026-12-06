@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderFineMeshRadius
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderFineMeshStageRetiming
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCorrectedLeadingBound
 
 /-! Choose the original corrected chart and its leading coefficient
 budget using the fine mesh, before any coarse geometric denominator. -/
@@ -17,30 +18,34 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_triangle_same)
-open GaussianRationalHorner (evaluate)
+open GaussianRationalHorner (evaluate positive_product)
+open GaussianNamedNaturalScale (scaled_bound)
 open GaussianRationalL1 (baseBound initial_bounded)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalNaturalScale (natScale)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrimeRemainderCenterClock (comparisonClock)
 open PrimeRemainderCenterName (source)
+open PrimeRemainderCorrectedLeadingBound (chartLeadingCap corrected_leading_bound)
 open PrimeRemainderCorrectedLocalPolynomial (correctedPolynomial corrected_polynomial_length)
 open PrimeRemainderCorrectedNamedChart (nameClock)
 open PrimeRemainderEulerMeanAlignment (principalPrecision)
 open PrimeRemainderFineMeshChartClock (meshStage)
-open PrimeRemainderFineMeshCorrectedChart (named_mean_against_corrected_polynomial_at_mesh)
+open PrimeRemainderFineMeshCorrectedChart (degree_paid named_mean_against_corrected_polynomial_at_mesh)
 open PrimeRemainderFineMeshPrincipalClock (principalMeshStage)
-open PrimeRemainderFineMeshRadius (coarseFloor fineFloor radius_floors_at_mesh)
+open PrimeRemainderFineMeshRadius (chart_center_floors coarseFloor fineFloor radius_floors_at_mesh)
 open PrimeRemainderFineMeshStageRetiming (retimingPrecision transformed_observation_against_chart_stage)
 open PrimeRemainderFineNamedMean (namedTarget)
 open PrimeRemainderFixedGapMesh (meshPrecision logClock)
 open PrimeRemainderLocalMeshOperands (meshBase)
-open PrimeRemainderLocalPolynomialClock (localCenterStage)
-open PrimeRemainderPrincipalLogDerivative (reportLength)
+open PrimeRemainderLocalPolynomialClock (localCenterStage ordinals_ready_at_stage)
+open PrimeRemainderOriginalGermJet (principalStage)
+open PrimeRemainderPrincipalLogDerivative (reportLength report_length_large report_stage_late)
 open PrimeRemainderSignedLocalMean (tailCost)
 open PrimeRemainderVariableFiniteEulerMesh (finiteCutoff)
 open PrimeRemainderVariableFiniteTransform (transformedObservation workingPrecision)
 open PrincipalRightVaryingMomentName (momentClock)
+open RetainedTaylorEvaluationName (clock clock_cofinal)
 open RationalIntegerNormalization (positivePart)
 open RationalSupMetric (numeratorOf denominatorOf)
 
@@ -80,6 +85,40 @@ theorem leading_bound (q d J a g Q K : PTm n) :
     let L := baseBound z
     Γ ⊢[PRAAx] bounded z (positivePart (numeratorOf L)) (denominatorOf L) :=
   initial_bounded _
+
+/-- The actual chosen chart's moment coefficient has a bound fixed
+before the physical scale and either mesh denominator are chosen. -/
+theorem uniform_leading_bound (q d J a g Q K : PTm n)
+    (hSrc : Γ ⊢[PRAAx] source q d) (ha : Γ ⊢[PRAAx] le one a)
+    (centerPaid : Γ ⊢[PRAAx] le (coarseFloor q d J g) (pw a (num 3))) :
+    Γ ⊢[PRAAx] bounded (natScale (fact K) (entry (chart q d J a g Q K) zero))
+      (fact K*chartLeadingCap q d J K) one := by
+  let u := chartReportClock q J a g Q K
+  let s := localChartClock q d J a g Q K
+  let L := reportLength u
+  have qPositive := hSrc.andE₁
+  have dPrime := hSrc.andE₂.andE₁
+  have dPositive := le_trans Common.one_le_two dPrime.andE₁
+  have qdPositive := positive_product q d qPositive dPositive
+  have stageCenter : Γ ⊢[PRAAx] le (localCenterStage q d J) s :=
+    le_trans (le_add_right _ K) (le_add_left _ _)
+  have ordinals := ordinals_ready_at_stage q d J s s qPositive dPrime
+    hSrc.andE₂.andE₂.andE₁ hSrc.andE₂.andE₂.andE₂ stageCenter stageCenter
+  have orderU : Γ ⊢[PRAAx] le K u := le_add_left _ _
+  have orderS : Γ ⊢[PRAAx] le K s := le_trans (le_add_left _ _) (le_add_left _ _)
+  have principalOrder := degree_paid q J (principalStage q J L) K
+    (le_trans orderU (report_stage_late q J u qPositive))
+  have baseOrder := degree_paid q J (clock s) K (le_trans orderS (clock_cofinal s))
+  have twistOrder := degree_paid (q*d) J (clock s) K (le_trans orderS (clock_cofinal s))
+  have center := chart_center_floors q d J a g centerPaid
+  have half (A : PTm n) (paid : Γ ⊢[PRAAx] le (two*A) (pw a (num 3))) :
+      Γ ⊢[PRAAx] le A (pw a (num 3)) :=
+    le_trans (le_congr (one_mul A) (.eqRefl _) (mul_le_mul_right A Common.one_le_two)) paid
+  have leading := corrected_leading_bound q d J L s s a g K qPositive (Common.pos_of_one_le qPositive)
+    (Common.pos_of_one_le qdPositive) (report_length_large u) ha principalOrder baseOrder twistOrder
+    (half _ center.andE₁) (half _ center.andE₂.andE₁) (half _ center.andE₂.andE₂)
+    ordinals.andE₁ ordinals.andE₂
+  exact scaled_bound (fact K) (entry (chart q d J a g Q K) zero) (chartLeadingCap q d J K) leading
 
 /-- The fixed named stages attached to the chosen chart give its exact
 corrected polynomial comparison at every vertex through order K. -/

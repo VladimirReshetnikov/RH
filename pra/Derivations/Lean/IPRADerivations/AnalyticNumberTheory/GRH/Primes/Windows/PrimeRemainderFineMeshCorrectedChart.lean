@@ -54,7 +54,8 @@ def radiusFloors (q d J a g S T : PTm n) : Fm PTm n :=
   le (T*fineThreshold (retainedPairCap q J) (RetainedAxisCenter.centerDenominator q J) (num 256)) S ⋏
   le (T*fineThreshold (retainedPairCap (q*d) J) (RetainedAxisCenter.centerDenominator (q*d) J) (num 256)) S
 
-private theorem degree_paid (q J s K : PTm n) (hs : Γ ⊢[PRAAx] le K s) :
+/-- A late Taylor stage supplies every coefficient through the requested order. -/
+theorem degree_paid (q J s K : PTm n) (hs : Γ ⊢[PRAAx] le K s) :
     Γ ⊢[PRAAx] le K (pred (termCountFor q J s)) := by
   let a := anchor J
   let M := pw two (num 11)*succ q*pw (succ a) two
