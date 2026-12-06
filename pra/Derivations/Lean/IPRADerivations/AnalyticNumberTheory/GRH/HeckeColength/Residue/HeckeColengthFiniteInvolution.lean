@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
 import IPRADerivations.Foundations.RuntimePermutationSums
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Reindex a natural finite sum by a bounded involution
@@ -12,10 +13,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthFiniteInvolution
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_sequence)
-open LeanProofs.IPRA.Foundations.RuntimePermutationSums (reader reader_at total permutation_sum)
+open LeanProofs.IPRA.Foundations.RuntimePermutationSums (reader reader_at permutation_sum)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
   (encode subst_encode encode_bound encode_decode encoded_tuple checker_reflection)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 set_option autoImplicit false
 set_option maxHeartbeats 360000
@@ -65,11 +65,8 @@ theorem involution_mapped_at (f p : PTm 2) (i x : PTm k) :
 private theorem permutation_range (p inverse : PTm 2) (N x : PTm k)
     (h : Γ ⊢[PRAAx] boundedLeftInverse p inverse N x) :
     Γ ⊢[PRAAx] Foundations.RuntimePermutationWords.range (sequence p N x) N := by
-  refine .allI (.impI ?_)
+  ipra_enter [live] with [h' := h] using [subst_boundedLeftInverse]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] boundedLeftInverse p inverse (Syn.shift N) (Syn.shift x) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_boundedLeftInverse] using h.shift.wk
-  have live : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
   simpa only [Δ, Syn.shift, subst_sequence] using
     lt_congr (sequence_decode p (x := Syn.shift x) live).eqSymm (.eqRefl _)
       (bounded_left_inverse_at p inverse (Syn.shift N) (Syn.shift x) (var 0) h' live).andE₁

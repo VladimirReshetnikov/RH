@@ -1,6 +1,7 @@
 import IPRADerivations.Core.Pigeonhole
 import IPRADerivations.Foundations.GuardedTotalization
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalPermutationSum
+import IPRADerivations.Core.BinderTactics
 
 /-! A bounded injection from an initial interval to itself admits a
 primitive-recursive inverse. Appending the desired output forces its
@@ -80,13 +81,11 @@ private theorem extended_after (f : PTm 2) (N x y i : PTm n) (hi : Γ ⊢[PRAAx]
 private theorem extended_range (f : PTm 2) (N x y : PTm n)
     (h : Γ ⊢[PRAAx] boundedRange f N x) (hy : Γ ⊢[PRAAx] lt y N) :
     Γ ⊢[PRAAx] Permutation.rangeAll (extendBody f) N (appendData N x y) := by
-  refine .allI ?_
+  ipra_enter with [H := h] using [subst_boundedRange]
   let N' := Syn.shift N
   let x' := Syn.shift x
   let y' := Syn.shift y
   let i : PTm (n+1) := var 0
-  have H : Γ.map Fm.shift ⊢[PRAAx] boundedRange f N' x' := by
-    simpa only [N',x',Fm.shift,Syn.shift,subst_boundedRange] using h.shift
   have hy' : Γ.map Fm.shift ⊢[PRAAx] lt y' N' := Order.shift_lt hy
   have out : Γ.map Fm.shift ⊢[PRAAx] lt (inst2 (extendBody f) i (appendData N' x' y')) N' := by
     refine .orE (lt_or_le i N') ?_ ?_

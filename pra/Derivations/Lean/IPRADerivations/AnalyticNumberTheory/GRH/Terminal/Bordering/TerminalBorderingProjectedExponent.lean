@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingColumns
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 import IPRADerivations.Foundations.RuntimePermutationInverse
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The removed-row exponent of an actual bordered Leibniz word
@@ -16,8 +17,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalBorderingProjectedExp
 open_ipra exports
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit count words subst_words
-  retained_bound retained_valid checker_reflection)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit count words subst_words retained_bound
+  retained_valid checker_reflection)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInverse (preimage preimage_spec subst_preimage)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 open TerminalBorderingColumns (columnCount heightAt shorterHeight removed exponentRadix
@@ -244,7 +245,7 @@ theorem projected_row_code_eq_of_top (p w P : PTm n) (top : Γ ⊢[PRAAx] topCho
 theorem top_of_projected_row_code_eq (p w P : PTm n)
     (eq : Γ ⊢[PRAAx] projectedRowCode p w P ≐ upperRowCode p w) :
     Γ ⊢[PRAAx] topChoices p w P := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [index, bit]
   let p' := Syn.shift p
   let w' := Syn.shift w
   let P' := Syn.shift P
@@ -253,10 +254,8 @@ theorem top_of_projected_row_code_eq (p w P : PTm n)
   have eq' : Γ.map Fm.shift ⊢[PRAAx] projectedRowCode p' w' P' ≐ upperRowCode p' w' := by
     simpa only [p', w', P', Fm.shift, Fm.subst_eq, Syn.shift, subst_projectedRowCode,
       subst_upperRowCode] using eq.shift
-  have index : Δ ⊢[PRAAx] lt j (columnCount p') := Prf.hyp1
   refine .orE (eq_or_ne (selectedColumn p' w' P' j) (shorterHeight p' w' j)) Prf.hyp0 ?_
   let E := neg (selectedColumn p' w' P' j ≐ shorterHeight p' w' j) :: Δ
-  have bit : Δ ⊢[PRAAx] removed p' w' j ≐ one := Prf.hyp0
   have off : E ⊢[PRAAx] lt (selectedColumn p' w' P' j) (shorterHeight p' w' j) :=
     Order.lt_of_le_of_ne (selected_column_le p' w' P' j bit.wk) Prf.hyp0
   have strict := projected_row_code_lt p' w' P' j index.wk bit.wk off

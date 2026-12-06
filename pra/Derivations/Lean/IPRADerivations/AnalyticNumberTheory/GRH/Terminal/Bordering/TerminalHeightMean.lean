@@ -1,6 +1,7 @@
 import IPRADerivations.Foundations.FinitePowerComparison
 import IPRADerivations.Foundations.FiniteAMGM
 import IPRADerivations.Foundations.FiniteRowNormalization
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Sum finite geometric lower bounds over the terminal minors
@@ -67,7 +68,8 @@ theorem normalized_column_prices (a : PTm 3) (price : PTm 2) (r M x y T C D : PT
   let u := pw d d
   have comparison : Γ ⊢[PRAAx] le ((C*u) * pw (ap2 (sumF price) M y) d)
       (D * pw (ap2 (sumF (pB a)) M (pairT d x)) d) := by
-    refine sum_power_le price (pB a) M y (pairT d x) (C*u) D d (zero_lt_succ _) (.allI (.impI ?_))
+    refine sum_power_le price (pB a) M y (pairT d x) (C*u) D d (zero_lt_succ _) ?_
+    ipra_enter [hin] with [shifted := hPrices] using [d, subst_columnPriceBound, ConciseIPRA.PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
     let r' := Syn.shift r
     let d' := succ r'
@@ -77,9 +79,6 @@ theorem normalized_column_prices (a : PTm 3) (price : PTm 2) (r M x y T C D : PT
     let D' := Syn.shift D
     let product := columnProduct a d' (var 0) x'
     let priceValue := inst2 price (var 0) y'
-    have shifted : Δ ⊢[PRAAx] columnPriceBound a price d' (Syn.shift M) x' y' C' D' := by
-      simpa only [Δ, d, d', r', x', y', C', D', Fm.shift, Syn.shift, subst_columnPriceBound,
-        ConciseIPRA.PTm.subst_succ] using hPrices.shift.wk
     have p := price_at a price d' (Syn.shift M) x' y' C' D' (var 0) shifted Prf.hyp0
     have scaled : Δ ⊢[PRAAx] le ((C'*pw d' d') * pw priceValue d') (D' * (pw d' d' * product)) :=
       le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (pw d' d') p)

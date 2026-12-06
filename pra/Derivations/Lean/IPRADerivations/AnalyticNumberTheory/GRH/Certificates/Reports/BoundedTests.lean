@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyWords
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # GRH in iPRA, step 13: the packet's bounded tests `allTo` and `anyTo`
@@ -22,10 +23,9 @@ open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg sg_zero)
 open scoped Fm
-open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
+open LeanProofs.ConciseIPRA.PTm (zero succ)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
@@ -88,13 +88,11 @@ theorem all_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
     simp only [P, ws, subst_aggAt, subst_bodyAt, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt,
       ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero,
       subst_repl_shift]
-    refine .impI (.impI (.impI ?_))
+    ipra_enter [hin, hE, hlt]
     -- Context: `i' < J' + 1`, `E(J' + 1) = 1`, `J' < J`, `P(J')`.
     let Δ : List (Fm PTm (k + 1)) :=
       lt (Syn.shift i) (succ (var 0)) :: (aggAt .everyBit body (succ (var 0)) ws ≐ succ zero) ::
         lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift
-    have hlt : Δ ⊢[PRAAx] lt (Syn.shift i) (succ (var 0)) := Prf.hyp0
-    have hE : Δ ⊢[PRAAx] aggAt .everyBit body (succ (var 0)) ws ≐ succ zero := Prf.hyp1
     have ih : Δ ⊢[PRAAx] P := .hyp (by simp [Δ])
     have read := all_step_elim ((agg_all_succ (Γ := Δ) body (var 0) ws).eqSymm.eqTrans hE)
     refine .orE (Order.lt_succ_cases hlt) ?_ ?_
@@ -147,10 +145,9 @@ theorem any_intro {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
     simp only [P, ws, subst_aggAt, Fm.subst_imp, Fm.subst_eq, subst_lt,
       ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero,
       subst_repl_shift]
-    refine .impI (.impI ?_)
+    ipra_enter [hin, hlt]
     let Δ : List (Fm PTm (k + 1)) :=
       lt (Syn.shift i) (succ (var 0)) :: lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift
-    have hlt : Δ ⊢[PRAAx] lt (Syn.shift i) (succ (var 0)) := Prf.hyp0
     have ih : Δ ⊢[PRAAx] P := .hyp (by simp [Δ])
     have hrec := agg_any_succ (Γ := Δ) body (var 0) ws
     refine hrec.eqTrans (sg_of_pos ?_)

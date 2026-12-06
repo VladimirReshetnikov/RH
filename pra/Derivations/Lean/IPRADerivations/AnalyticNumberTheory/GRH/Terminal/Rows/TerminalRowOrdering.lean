@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowRanks
 import IPRADerivations.Foundations.MixedRadix
 import IPRADerivations.Foundations.RuntimePermutationSums
 import IPRADerivations.Core.Permutation
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Recovering selected rows in rank order
@@ -24,7 +25,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords
     checker_reflection encoded_tuple)
 open LeanProofs.IPRA.Foundations.RuntimePermutationSums
   (reader data read reader_at read_congr subst_data permutation_sum)
-open LeanProofs.IPRA.Foundations.BoundedReflection (allB nB exB wit ex_cases ex_none ex_elim one_ne_zero)
+open LeanProofs.IPRA.Foundations.BoundedReflection (allB exB wit ex_cases ex_none ex_elim one_ne_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (eq_of_eqb_ne)
 open TerminalRowRanks (rankVector subst_rankVector rank_tuple rankedReadback selectedRowB rank_lt_of_row_lt rank_vector_at
   rank_entry_of_position_eq)
@@ -375,9 +376,7 @@ theorem row_product_by_rank (w : PTm 2) (P N x : PTm n) (h : Γ ⊢[PRAAx] disti
       lt_congr (forward_at (Syn.shift V) (Syn.shift N) (Syn.shift Q) (Syn.shift x) (var 0)).eqSymm
         (.eqRefl _) rankBound
   have inverse : Γ ⊢[PRAAx] Permutation.invAll forwardB inverseB N arg := by
-    refine .allI (.impI ?_)
-    have hj : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-      Prf.hyp0
+    ipra_enter [hj]
     have hit := permutation_hit short.wk hj
     have lookup := inverse_at (Γ := Δ) (Syn.shift V) (Syn.shift N) (Syn.shift Q) (Syn.shift x) (var 0)
     have decoded := (congrInst2 forwardB lookup (.eqRefl _)).eqTrans

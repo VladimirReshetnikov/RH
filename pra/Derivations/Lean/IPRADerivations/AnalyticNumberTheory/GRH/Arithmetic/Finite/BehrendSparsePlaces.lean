@@ -77,9 +77,8 @@ theorem prime_sparse (ℓ L i j N H q0 d s r t v : PTm n)
     have eq : Δ ⊢[PRAAx] ℓ ≐ two := Prf.hyp0
     have twoImpossible := prime_two_sparse (Γ := Δ) i N H q0 d s r t qPos.wk fourDiv.wk hi.wk
       (lt_of_lt_of_le hij.wk (le_of_lt hj.wk)) hr.wk ht.wk
-    refine .impI ?_
+    ipra_enter [hh]
     let both := signedRatio ℓ i (entry P r) (entry P t) D ⋏ signedRatio ℓ j (entry P r) (entry P v) D
-    have hh : both :: Δ ⊢[PRAAx] both := Prf.hyp0
     exact .impE twoImpossible.wk (ratio_congr_prime ℓ two i (entry P r) (entry P t) (q1 q0 d s) eq.wk hh.andE₁)
   · let Δ := neg (ℓ ≐ two) :: Γ
     have neq : Δ ⊢[PRAAx] neg (ℓ ≐ two) := Prf.hyp0
