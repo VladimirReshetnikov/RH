@@ -14,7 +14,7 @@ open GaussianExactMonicSampleSeparation (bezoutIdentity)
 open GaussianGammaHarmonicIncrement (reciprocalPoint)
 open GaussianRationalHorner (evaluate horner_canonical qadd qmul qadd_canonical)
 open GaussianRationalHornerDerivative (prefixF)
-open GaussianRationalNaturalScale (natScale_as_product)
+open GaussianRationalNaturalScale (natScale natScale_as_product subst_natScale)
 open GaussianRationalEulerDerivative (eulerCoefficients euler_length euler_evaluation)
 open GaussianRationalPolynomialBuffers (appendZero append_evaluation)
 open GaussianRationalCoefficientScaling (scaled scaled_length evaluation_linearity qmul_add)
@@ -83,19 +83,30 @@ private theorem derivative_congr {A B z : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) :
     Γ ⊢[PRAAx] derivative A z ≐ derivative B z :=
   congrAp3 prefixF (congrFst h) h (.eqRefl _)
 
-/-- The polynomial division witness alone supplies the exact Bézout
-identity of the original factor and its original Horner derivative. -/
-theorem bezout_of_power_factor (F H m M k : PTm n)
+/-- The Euler identity of a normalized power-factor product. -/
+def eulerIdentity (B N : PTm n) : Fm PTm n := .all
+  (qmul (var 0) (derivative (Syn.shift B) (var 0)) ≐
+    natScale (Syn.shift N) (qadd (evaluate (Syn.shift B) (var 0)) qone))
+
+ipra_subst eulerIdentity [Syn.subst_shift, Syn.shift_subst, GaussianRationalHornerDerivative.subst_evaluate]
+
+private theorem euler_identity_at (B N z : PTm n) (h : Γ ⊢[PRAAx] eulerIdentity B N) :
+    Γ ⊢[PRAAx] qmul z (derivative B z) ≐ natScale N (qadd (evaluate B z) qone) := by
+  simpa only [eulerIdentity, Fm.subst_eq, GaussianRationalHorner.subst_qmul,
+    GaussianRationalHorner.subst_qadd, GaussianRationalHorner.subst_evaluate,
+    GaussianRationalHornerDerivative.subst_evaluate, GaussianRationalSyntheticDivision.subst_qone, subst_natScale,
+    Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] using h.allE z
+
+theorem bezout_of_euler_product (F H m M k : PTm n)
     (hF : Γ ⊢[PRAAx] length F ≐ succ m) (hH : Γ ⊢[PRAAx] length H ≐ succ M)
-    (factorization : Γ ⊢[PRAAx] product F H m M ≐ binomial (succ k)) :
+    (hEuler : Γ ⊢[PRAAx] eulerIdentity (product F H m M) (succ k)) :
     Γ ⊢[PRAAx] bezoutIdentity F (leftWitness H M k) (rightWitness H k) := by
   unfold bezoutIdentity
-  ipra_enter with [hF, hH, factorization]
-    using [Foundations.SequenceComposition.subst_length, GaussianRationalPolynomialProduct.subst_product,
-      GaussianRationalPowerMinusOne.subst_polynomial]
+  ipra_enter with [hF, hH, hEuler]
+    using [Foundations.SequenceComposition.subst_length, subst_eulerIdentity, GaussianRationalPolynomialProduct.subst_product]
   let sh := fun t : PTm n => Syn.shift t
   let z : PTm (n+1) := var 0
-  let C := binomial (succ (sh k))
+  let C := product (sh F) (sh H) (sh m) (sh M)
   let c := evaluate C z
   let d := derivative C z
   let r := reciprocalPoint (sh k)
@@ -104,12 +115,12 @@ theorem bezout_of_power_factor (F H m M k : PTm n)
   let df := derivative (sh F) z
   let dh := derivative (sh H) z
   have eval : Γ.map Fm.shift ⊢[PRAAx] qmul f h ≐ c :=
-    (product_evaluation _ _ _ _ _ hF hH).eqSymm.eqTrans
-      (GaussianRationalMonicReduction.evaluate_congr factorization (.eqRefl _))
+    (product_evaluation _ _ _ _ _ hF hH).eqSymm
   have deriv : Γ.map Fm.shift ⊢[PRAAx] qadd (qmul df h) (qmul f dh) ≐ d :=
-    (product_derivative _ _ _ _ _ hF hH).eqSymm.eqTrans (derivative_congr factorization)
+    (product_derivative _ _ _ _ _ hF hH).eqSymm
+  have eulerAt := euler_identity_at C (succ (sh k)) z hEuler
   have one : Γ.map Fm.shift ⊢[PRAAx] qmul r (qmul z d) ≐ qadd c qone :=
-    (qmul_congr (.eqRefl _) (GaussianRationalPowerMinusOne.polynomial_euler _ _)).eqTrans
+    (qmul_congr (.eqRefl _) eulerAt).eqTrans
       ((qmul_congr (.eqRefl _) (natScale_as_product _ _)).eqTrans
         ((qmul_associative _ _ _).eqSymm.eqTrans
           ((qmul_congr ((qmul_commutative _ _).eqTrans (GaussianEulerBetaProductPascal.natural_reciprocal_unit _))
@@ -123,5 +134,21 @@ theorem bezout_of_power_factor (F H m M k : PTm n)
         ((qsub_congr ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) deriv)).eqTrans one) eval).eqTrans
           (qadd_sub_cancel _ _ GaussianRationalSyntheticDivision.qone_canonical)))
   exact same
+
+/-- The polynomial division witness alone supplies the exact Bézout
+identity of the original factor and its original Horner derivative. -/
+theorem bezout_of_power_factor (F H m M k : PTm n)
+    (hF : Γ ⊢[PRAAx] length F ≐ succ m) (hH : Γ ⊢[PRAAx] length H ≐ succ M)
+    (factorization : Γ ⊢[PRAAx] product F H m M ≐ binomial (succ k)) :
+    Γ ⊢[PRAAx] bezoutIdentity F (leftWitness H M k) (rightWitness H k) := by
+  apply bezout_of_euler_product F H m M k hF hH
+  unfold eulerIdentity
+  ipra_enter with [factorization]
+    using [GaussianRationalPolynomialProduct.subst_product, GaussianRationalPowerMinusOne.subst_polynomial]
+  let z : PTm (n+1) := var 0
+  have ev := GaussianRationalMonicReduction.evaluate_congr factorization (.eqRefl z)
+  exact (qmul_congr (.eqRefl _) (derivative_congr factorization)).eqTrans
+    ((GaussianRationalPowerMinusOne.polynomial_euler _ z).eqTrans
+      (GaussianRationalNaturalScale.natScale_congr (.eqRefl _) (qadd_congr ev.eqSymm (.eqRefl _))))
 
 end LeanProofs.IPRA.Analysis.GaussianPowerFactorBezout
