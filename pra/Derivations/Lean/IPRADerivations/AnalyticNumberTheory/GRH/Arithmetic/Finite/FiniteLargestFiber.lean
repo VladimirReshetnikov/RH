@@ -46,6 +46,14 @@ private theorem class_body_at (f : PTm 2) (i j x : PTm n) :
   rw [classBody,inst2_colB,indicator_at]
   exact Common.congrEqb (congrInst2 f (.eqRefl i) (snd_pair j x)) (fst_pair j x)
 
+/-- A fiber contains at most the original number of indices. -/
+theorem count_le_size (f : PTm 2) (M x j : PTm n) : Γ ⊢[PRAAx] le (count f M x j) M := by
+  refine le_congr (count_at f M x j).eqSymm (Common.mul_one_right M)
+    (sum_le_uniform_bound (classBody f) ?_)
+  ipra_enter [_hi] using [shift_pairT]
+  exact le_congr (class_body_at f (var 0) (Syn.shift j) (Syn.shift x)).eqSymm
+    (.eqRefl _) (Common.eqb_le_one _ _)
+
 /-- The primitive-recursive list of exactly the bounded indices in
 the given class, in increasing order. -/
 def classList (f : PTm 2) (M x j : PTm n) : PTm n :=

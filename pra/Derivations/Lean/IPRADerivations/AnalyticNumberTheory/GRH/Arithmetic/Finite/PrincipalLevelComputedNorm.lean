@@ -38,6 +38,13 @@ theorem class_count_eq (d Q b W : PTm n) (dCong : Γ ⊢[PRAAx] rem d (num 8) �
   rw [show inst1 (formConstant seedTerm) (parameters Q b W d) = formConstant (inst1 seedTerm x) from read]
   exact (congrMul (.eqRefl _) field).eqTrans (form_constant_eq d dCong).eqSymm
 
+/-- The product of the actual two selected principal primes. -/
+def principalProduct (d Q b W : PTm n) : PTm n :=
+  let x := parameters Q b W d
+  let H := classCount d Q b W
+  let cls := label (formConstant seedTerm) (computedRows windowPrime seedTerm)
+  inst2 windowPrime (Pigeonhole.phpI cls H x) x*inst2 windowPrime (Pigeonhole.phpJ cls H x) x
+
 /-- The two selected principal progression primes, their product
 range and the exact norm identity at the computed coordinates. -/
 def normData (d Q b W : PTm n) : Fm PTm n :=
@@ -50,7 +57,7 @@ def normData (d Q b W : PTm n) : Fm PTm n :=
     let j := Pigeonhole.phpJ cls H x
     let p₀ := inst2 windowPrime i x
     let p₁ := inst2 windowPrime j x
-    let M := p₀*p₁
+    let M := principalProduct d Q b W
     let a := stateAt s i x
     let c := stateAt s j x
     lt p₀ p₁ ⋏
@@ -58,6 +65,11 @@ def normData (d Q b W : PTm n) : Fm PTm n :=
       (le one (ap1 primeCode p₁) ⋏ rem p₁ Q ≐ one) ⋏
       le (pw b (num 20)) M ⋏ le M (pw b (num 22)) ⋏
       ZT.eq (norm (ZT.ofNat (inst1 D x)) (first a c) (second a c)) (ZT.ofNat M)
+
+theorem principal_product_bounds (d Q b W : PTm n) (data : Γ ⊢[PRAAx] normData d Q b W) :
+    Γ ⊢[PRAAx] le (pw b (num 20)) (principalProduct d Q b W) ⋏
+      le (principalProduct d Q b W) (pw b (num 22)) :=
+  .andI data.andE₂.andE₂.andE₂.andE₁ data.andE₂.andE₂.andE₂.andE₂.andE₁
 
 /-- Produce the principal product and its norm from the original
 existence statement at each required prime window. -/

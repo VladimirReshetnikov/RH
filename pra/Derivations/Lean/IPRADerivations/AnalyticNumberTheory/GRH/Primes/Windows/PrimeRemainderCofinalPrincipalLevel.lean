@@ -38,7 +38,8 @@ same dyadic scale used to build the place list. -/
 def cutoffWithPrincipal (s : Inputs) (t : PTm 1) : PTm 1 :=
   cutoffWithPlaces s t+pw two (nearExponent t*(s.twist+one))
 
-private def farCutoff (s : Inputs) (x t : PTm 1) : PTm 1 :=
+/-- The selected far cutoff for the same cofinal place list. -/
+def farCutoff (s : Inputs) (x t : PTm 1) : PTm 1 :=
   selectedCutoff (atNear s x t) (length (fixedPlaces s x t)) (totalPlaceCount x)
 
 def cofinalBase (s : Inputs) (x t : PTm 1) : PTm 1 :=
