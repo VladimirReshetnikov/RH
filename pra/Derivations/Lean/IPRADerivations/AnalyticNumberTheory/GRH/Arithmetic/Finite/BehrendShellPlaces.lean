@@ -31,7 +31,7 @@ def representative (g e Q : PTm n) : PTm n := monus Q (rem (pw g e) Q)
 
 ipra_subst representative [PTm.subst_monus,subst_ap2]
 
-private theorem balance (g e Q : PTm n) (qPos : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) :
+theorem representative_balance (g e Q : PTm n) (qPos : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) :
     Γ ⊢[PRAAx] representative g e Q+rem (pw g e) Q ≐ Q := by
   have bound := (LeanProofs.IPRA.div_mod_at (x := pw g e) qPos).andE₂
   exact (add_comm _ _).eqTrans (eq_add_of_le (le_of_lt bound)).eqSymm
@@ -46,7 +46,7 @@ theorem representative_unit (g e Q : PTm n)
   let d := gcd y Q
   have qPos : Γ ⊢[PRAAx] Q ≐ succ (pred Q) := Common.pos_of_one_le (le_trans Common.one_le_two qLarge)
   have xCop := cop_power gPos gCop qPos e
-  have sum : Γ ⊢[PRAAx] y+r ≐ Q := balance g e Q qPos
+  have sum : Γ ⊢[PRAAx] y+r ≐ Q := representative_balance g e Q qPos
   have rPos : Γ ⊢[PRAAx] le one r := by
     refine .orE (zero_or_succ r) ?_ (Common.one_le_of_pos Prf.hyp0)
     have impossible := eq_one_of_coprime_dvd qPos.wk (gcd_comm_one qPos.wk xCop.wk)
@@ -74,7 +74,7 @@ theorem representative_class (g e Q q : PTm n)
     (Division.rem_rem_of_mul hq hQ (eq_of_dvd' hq qDiv)).eqTrans
       ((rem_pow_congr hq gen e).eqTrans (congrAp2 remF (pw_one_base e) (.eqRefl _)))
   have adjust := rem_add_congr hq (.eqRefl (rem y q)) ru.eqSymm
-  exact adjust.eqTrans ((congrAp2 remF (balance g e Q hQ) (.eqRefl _)).eqTrans qDiv)
+  exact adjust.eqTrans ((congrAp2 remF (representative_balance g e Q hQ) (.eqRefl _)).eqTrans qDiv)
 
 private def placeBody : PTm 2 :=
   representative (fstT (var 1)) (entry (sndT (sndT (var 1))) (var 0)) (fstT (sndT (var 1)))
@@ -124,8 +124,8 @@ theorem places_distinct (N H B g Q M r s : PTm n)
   have hr := lt_of_lt_of_le hrs (le_of_lt hs)
   have p := place_at N H B g Q r hr
   have q := place_at N H B g Q s hs
-  have balr := balance g a Q hQ
-  have bals := balance g b Q hQ
+  have balr := representative_balance g a Q hQ
+  have bals := representative_balance g b Q hQ
   have div := eq_of_dvd' hM mDiv
   refine .impI ?_
   let Δ := (entry (places N H B g Q) r ≐ entry (places N H B g Q) s) :: Γ
