@@ -56,19 +56,15 @@ def exactNumerator (q o Y : PTm n) : ZT n :=
 def exactValue (q o Y : PTm n) : PTm n :=
   ofGaussian (code (exactNumerator q o Y) (ZT.ofNat zero)) (Products.fact Y)
 
-/-- The real signed margin is also a positive Gaussian norm bound on
-the original factorial-cleared rational value. -/
-theorem exact_value_lower (q o Y : PTm n)
-    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
-    (hSquare : Γ ⊢[PRAAx] squarePrincipal q o) (hY : Γ ⊢[PRAAx] le (num 4*(q*q)) Y) :
-    Γ ⊢[PRAAx] lower (exactValue q o Y) (num 3) (num 8*q) := by
+/-- Read a positive bound for the exact factorial-cleared signed
+numerator as a Gaussian rational norm bound. -/
+theorem lower_of_numerator (q o Y B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (h : Γ ⊢[PRAAx] le (num 3*Products.fact Y+B*(exactNumerator q o Y).neg)
+      (B*(exactNumerator q o Y).pos)) :
+    Γ ⊢[PRAAx] lower (exactValue q o Y) (num 3) B := by
   let F := Products.fact Y
-  let B := num 8*q
   let T := exactNumerator q o Y
   have hF : Γ ⊢[PRAAx] le one F := Common.one_le_of_pos (AnalyticNumberTheory.Primes.fact_pos Y)
-  have hB : Γ ⊢[PRAAx] le one B :=
-    positive_product _ _ (Common.one_le_succ (num 7)) (Common.one_le_of_pos hq)
-  have h : Γ ⊢[PRAAx] le (num 3*F + B*T.neg) (B*T.pos) := reciprocal_margin q o Y hq ho hSquare hY
   let W := code T (ZT.ofNat zero)
   have norm : 𝔞(normSq W) = (𝔞(T.pos)-𝔞(T.neg))^2 := by
     dsimp only [W]
@@ -80,5 +76,15 @@ theorem exact_value_lower (q o Y : PTm n)
   simp only [sl_def,Q.mk_mul,map_mul,norm]
   ipra_simps
   ring
+
+/-- The real signed margin is also a positive Gaussian norm bound on
+the original factorial-cleared rational value. -/
+theorem exact_value_lower (q o Y : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hSquare : Γ ⊢[PRAAx] squarePrincipal q o) (hY : Γ ⊢[PRAAx] le (num 4*(q*q)) Y) :
+    Γ ⊢[PRAAx] lower (exactValue q o Y) (num 3) (num 8*q) :=
+  lower_of_numerator q o Y (num 8*q)
+    (positive_product _ _ (Common.one_le_succ (num 7)) (Common.one_le_of_pos hq))
+    (reciprocal_margin q o Y hq ho hSquare hY)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeneratedRealCharacterMargin

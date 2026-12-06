@@ -76,11 +76,16 @@ private theorem axis_source (q o : PTm n)
       (Common.one_le_succ (num 15)))))))
 
 private def rawCost (q : PTm n) : PTm n := stridedComparisonCost q zero (num 16)
-def centerClock (q : PTm n) : PTm n := binaryLength ((two+rawCost q)*(num 16*q))
+/-- Pay the high-level sampling cost against the chosen margin scale. -/
+def centerMarginClock (q Q : PTm n) : PTm n := binaryLength ((two+rawCost q)*(num 16*Q))
 
-private theorem cutoff_large (q s : PTm n) :
-    let t := s+binaryLength (num 4*q)
-    Γ ⊢[PRAAx] le (num 4*(q*q)) (shortCutoff q (num 16*t)) := by
+def centerClock (q : PTm n) : PTm n := centerMarginClock q q
+
+/-- Exact cutoff used for the real-axis reciprocal prefix. -/
+def centerCutoff (q s : PTm n) : PTm n := shortCutoff q (num 16*(s+binaryLength (num 4*q)))
+
+theorem center_cutoff_large (q s : PTm n) :
+    Γ ⊢[PRAAx] le (num 4*(q*q)) (centerCutoff q s) := by
   let k := binaryLength (num 4*q)
   let t := s+k
   have m : Γ ⊢[PRAAx] le t (two*(num 16*t)) :=
@@ -90,16 +95,18 @@ private theorem cutoff_large (q s : PTm n) :
     le_trans (binary_length_correct _).andE₁ (unit_monotone (le_trans (le_add_left k s) m))
   exact le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left q d)
 
-/-- A positive margin for every sufficiently precise observation of the
-original Taylor name at the real center. -/
-theorem center_lower (q o J s : PTm n)
+/-- Transfer a reciprocal-prefix margin to the genuine center
+observation, with the margin scale independent of the table modulus. -/
+theorem center_lower_from_prefix (q o J s Q : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
-    (hh : Γ ⊢[PRAAx] squarePrincipal q o) (hs : Γ ⊢[PRAAx] le (centerClock q) s) :
-    Γ ⊢[PRAAx] lower (ap2 nameF s (centerData q o J)) two (num 8*q) := by
+    (hh : Γ ⊢[PRAAx] squarePrincipal q o) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hs : Γ ⊢[PRAAx] le (centerMarginClock q Q) s)
+    (margin : Γ ⊢[PRAAx] lower (exactValue q o (centerCutoff q s)) (num 3) (num 8*Q)) :
+    Γ ⊢[PRAAx] lower (ap2 nameF s (centerData q o J)) two (num 8*Q) := by
   let t := s+binaryLength (num 4*q)
-  let Y := shortCutoff q (num 16*t)
-  let D := num 16*q
-  let B := num 8*q
+  let Y := centerCutoff q s
+  let D := num 16*Q
+  let B := num 8*Q
   let v := binaryLength ((Y*two)*D)
   let p := inputPrecision s Y
   let c := phasePrecisionFloor p+halfTurnClock (totientT q) v
@@ -109,8 +116,8 @@ theorem center_lower (q o J s : PTm n)
   let Z := ap2 nameF s (centerData q o J)
   let X := exactValue q o Y
   have hq' := Common.one_le_of_pos hq
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ (num 15)) hq'
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ (Common.one_le_succ (num 7)) hq'
+  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ (num 15)) hQ
+  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ (Common.one_le_succ (num 7)) hQ
   have close := cross_diagonal_at s (axis_agreement q o J hq' ho)
   have prune : Γ ⊢[PRAAx] distanceBounded W U (rawCost q) (unit s) :=
     strided_name_against_prefix s t q o c K p one one zero zero one zero (num 16)
@@ -133,8 +140,16 @@ theorem center_lower (q o J s : PTm n)
       dsimp only [B,D]
       ipra_ring)) (distance_symmetric _ _ _ _ hD both)
   exact lower_after_error X Z two one B (le_refl one) hB
-    (lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (exact_value_lower q o Y hq ho hh (cutoff_large q s))) err
+    (lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) margin) err
+
+/-- A positive margin for every sufficiently precise observation of the
+original Taylor name at the real center. -/
+theorem center_lower (q o J s : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hh : Γ ⊢[PRAAx] squarePrincipal q o) (hs : Γ ⊢[PRAAx] le (centerClock q) s) :
+    Γ ⊢[PRAAx] lower (ap2 nameF s (centerData q o J)) two (num 8*q) :=
+  center_lower_from_prefix q o J s q hq ho hh (Common.one_le_of_pos hq) hs
+    (exact_value_lower q o _ hq ho hh (center_cutoff_large q s))
 
 def apartClock (q : PTm n) : PTm n := centerClock q+binaryLength (num 8*q)
 
