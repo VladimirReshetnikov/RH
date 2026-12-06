@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialDegree
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicReconstruction
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual convolution, leading coefficient and computed product degree
@@ -77,35 +78,23 @@ def zeroTerms (P Q M t k : PTm n) : Fm PTm n := .all (lt (var 0) (Syn.shift t) �
 ipra_subst zeroTerms [Syn.subst_shift, Syn.shift_subst]
 theorem zero_terms_at (P Q M t k i : PTm n) (h : Γ ⊢[PRAAx] zeroTerms P Q M t k)
     (hi : Γ ⊢[PRAAx] lt i t) : Γ ⊢[PRAAx] contribution P Q M k i ≐ qzero := by
-  have e : Γ ⊢[PRAAx] lt i t ⟶ contribution P Q M k i ≐ qzero := by
-    simpa only [zeroTerms,Fm.subst_imp,Fm.subst_eq,GaussianRationalPolynomialProduct.subst_contribution,
-      GaussianRationalHorner.subst_qzero,subst_lt,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE i
-  exact .impE e hi
+  ipra_elim h at i with [hi] using [zeroTerms]
 theorem coefficient_zero_of_contributions (P Q M t k : PTm n)
     (h : Γ ⊢[PRAAx] zeroTerms P Q M t k) : Γ ⊢[PRAAx]
     coefficient P Q M t k ≐ qzero := by
-  have eqs : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual GaussianRationalPolynomialProduct.contributionBody
-      (qzero : PTm 2) t (GaussianRationalPolynomialProduct.data P Q M k) zero := by
-    refine .allI (.impI ?_)
-    have hs : Γ.map Fm.shift ⊢[PRAAx] zeroTerms (Syn.shift P) (Syn.shift Q) (Syn.shift M) (Syn.shift t) (Syn.shift k) := by
-      simpa only [Fm.shift,subst_zeroTerms,Syn.shift] using h.shift
-    simpa only [Syn.shift,GaussianRationalPolynomialProduct.subst_data,inst2,GaussianRationalHorner.subst_qzero] using
-      (contribution_body_at (Syn.shift P) (Syn.shift Q) (Syn.shift M) (Syn.shift k) (var 0)).eqTrans
-        (zero_terms_at _ _ _ _ _ _ hs.wk Prf.hyp0)
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ eqs).eqTrans (constant_zero_sum _ _)
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ (qzero : PTm 2) _ _ zero ?_).eqTrans
+    (constant_zero_sum _ zero)
+  ipra_enter [hi] with [h]
+  refine (contribution_body_at _ _ _ _ _).eqTrans ((zero_terms_at _ _ _ _ _ _ h hi).eqTrans ?_)
+  simp [inst2]
+  exact .eqRefl _
 
 theorem prefix_coefficient_zero (P Q M t e f k : PTm n)
     (hP : Γ ⊢[PRAAx] zeroPrefix P e) (hQ : Γ ⊢[PRAAx] zeroPrefix Q f)
     (hk : Γ ⊢[PRAAx] lt k (e+f)) : Γ ⊢[PRAAx] coefficient P Q M t k ≐ qzero := by
   apply coefficient_zero_of_contributions
-  refine .allI (.impI ?_)
-  have ps : Γ.map Fm.shift ⊢[PRAAx] zeroPrefix (Syn.shift P) (Syn.shift e) := by
-    simpa only [Fm.shift,GaussianTranslatedNonconstant.subst_zeroPrefix,Syn.shift] using hP.shift
-  have qs : Γ.map Fm.shift ⊢[PRAAx] zeroPrefix (Syn.shift Q) (Syn.shift f) := by
-    simpa only [Fm.shift,GaussianTranslatedNonconstant.subst_zeroPrefix,Syn.shift] using hQ.shift
-  have ks : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift k) (Syn.shift e+Syn.shift f) := by
-    simpa only [Fm.shift,subst_lt,PTm.subst_add,Syn.shift] using hk.shift
-  exact prefix_contribution_zero _ _ _ _ _ _ _ ps.wk qs.wk ks.wk
+  ipra_enter [_hi] with [hP, hQ, hk]
+  exact prefix_contribution_zero _ _ _ _ _ _ _ hP hQ hk
 
 theorem contribution_zero_left (P Q M k i : PTm n)
     (h : Γ ⊢[PRAAx] recode (entry P i) ≐ qzero) : Γ ⊢[PRAAx] contribution P Q M k i ≐ qzero := by
@@ -144,27 +133,14 @@ theorem leading_coefficient (P Q N M e f : PTm n)
     (hP : Γ ⊢[PRAAx] zeroPrefix P e) (hQ : Γ ⊢[PRAAx] zeroPrefix Q f)
     (he : Γ ⊢[PRAAx] le e N) (hf : Γ ⊢[PRAAx] le f M) : Γ ⊢[PRAAx]
     coefficient P Q M (succ N) (e+f) ≐ qmul (recode (entry P e)) (recode (entry Q f)) := by
-  have ps : Γ.map Fm.shift ⊢[PRAAx] zeroPrefix (Syn.shift P) (Syn.shift e) := by
-    simpa only [Fm.shift,GaussianTranslatedNonconstant.subst_zeroPrefix,Syn.shift] using hP.shift
-  have qs : Γ.map Fm.shift ⊢[PRAAx] zeroPrefix (Syn.shift Q) (Syn.shift f) := by
-    simpa only [Fm.shift,GaussianTranslatedNonconstant.subst_zeroPrefix,Syn.shift] using hQ.shift
-  have fs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift f) (Syn.shift M) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hf.shift
-  have eqs : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual GaussianRationalPolynomialProduct.contributionBody spikeBody (succ N)
-      (GaussianRationalPolynomialProduct.data P Q M (e+f)) (spikeData e (qmul (recode (entry P e)) (recode (entry Q f)))) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift
-    have eq : Δ ⊢[PRAAx]
-        inst2 GaussianRationalPolynomialProduct.contributionBody (var 0)
-          (GaussianRationalPolynomialProduct.data (Syn.shift P) (Syn.shift Q) (Syn.shift M) (Syn.shift e+Syn.shift f)) ≐
-        inst2 spikeBody (var 0) (spikeData (Syn.shift e) (qmul (recode (entry (Syn.shift P) (Syn.shift e))) (recode (entry (Syn.shift Q) (Syn.shift f))))) :=
-      (contribution_body_at (Syn.shift P) (Syn.shift Q) (Syn.shift M) (Syn.shift e+Syn.shift f) (var 0)).eqTrans
-      ((leading_contribution _ _ _ _ _ _ ps.wk qs.wk fs.wk).eqTrans (spike_body_at _ _ _).eqSymm)
-    simpa only [Δ,Syn.shift,GaussianRationalPolynomialProduct.subst_data,PTm.subst_add,ConciseIPRA.PTm.subst_succ,GaussianRationalMonicReconstruction.subst_spikeData,
-      GaussianRationalHorner.subst_qmul,GaussianTranslatedNonconstant.subst_recode,subst_entry] using eq
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ eqs).eqTrans
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ spikeBody (succ N)
+      (GaussianRationalPolynomialProduct.data P Q M (e+f))
+      (spikeData e (qmul (recode (entry P e)) (recode (entry Q f)))) ?_).eqTrans
     ((spike_sum _ _ _ (GaussianRationalHorner.qmul_canonical _ _)).eqTrans
       (active_on _ _ _ ((succ_monus_succ _ _).eqTrans he)))
+  ipra_enter [_hi] with [hP, hQ, hf]
+  exact (contribution_body_at _ _ _ _ _).eqTrans
+    ((leading_contribution _ _ _ _ _ _ hP hQ hf).eqTrans (spike_body_at _ _ _).eqSymm)
 
 theorem sum_bound (e f N M : PTm n) (he : Γ ⊢[PRAAx] le e N) (hf : Γ ⊢[PRAAx] le f M) : Γ ⊢[PRAAx]
     le (e+f) (N+M) := le_trans (add_le_add_right f he)
@@ -174,20 +150,9 @@ theorem product_zero_prefix (P Q N M e f : PTm n)
     (hP : Γ ⊢[PRAAx] zeroPrefix P e) (hQ : Γ ⊢[PRAAx] zeroPrefix Q f)
     (he : Γ ⊢[PRAAx] le e N) (hf : Γ ⊢[PRAAx] le f M) : Γ ⊢[PRAAx]
     zeroPrefix (product P Q N M) (e+f) := by
-  have ps : Γ.map Fm.shift ⊢[PRAAx] zeroPrefix (Syn.shift P) (Syn.shift e) := by
-    simpa only [Fm.shift,GaussianTranslatedNonconstant.subst_zeroPrefix,Syn.shift] using hP.shift
-  have qs : Γ.map Fm.shift ⊢[PRAAx] zeroPrefix (Syn.shift Q) (Syn.shift f) := by
-    simpa only [Fm.shift,GaussianTranslatedNonconstant.subst_zeroPrefix,Syn.shift] using hQ.shift
-  have bound : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e+Syn.shift f) (Syn.shift N+Syn.shift M) := by
-    simpa only [Fm.shift,subst_le,PTm.subst_add,Syn.shift] using (sum_bound e f N M he hf).shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift (e+f)) :: Γ.map Fm.shift
-  have below : Δ ⊢[PRAAx] lt (var 0) (Syn.shift e+Syn.shift f) := by
-    simpa only [Δ,Syn.shift,PTm.subst_add] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (e+f)))
-  have eq : Δ ⊢[PRAAx] recode (entry (product (Syn.shift P) (Syn.shift Q) (Syn.shift N) (Syn.shift M)) (var 0)) ≐ qzero :=
-    (recode_congr (product_lookup _ _ _ _ _ (le_trans (le_of_lt below) bound.wk))).eqTrans
-      ((recode_congr (prefix_coefficient_zero _ _ _ _ _ _ _ ps.wk qs.wk below)).eqTrans (recode_eq _ qzero_canonical))
-  simpa only [Δ,Syn.shift,GaussianRationalPolynomialProduct.subst_product] using eq
+  ipra_enter [below] with [hP, hQ, bound := sum_bound e f N M he hf]
+  exact (recode_congr (product_lookup _ _ _ _ _ (le_trans (le_of_lt below) bound))).eqTrans
+    ((recode_congr (prefix_coefficient_zero _ _ _ _ _ _ _ hP hQ below)).eqTrans (recode_eq _ qzero_canonical))
 
 theorem product_entry_at (P Q N M e f : PTm n)
     (hP : Γ ⊢[PRAAx] zeroPrefix P e) (hQ : Γ ⊢[PRAAx] zeroPrefix Q f)
@@ -252,13 +217,9 @@ theorem product_degree (P Q N M : PTm n) (hP : Γ ⊢[PRAAx] nonzeroCoefficients
 
 theorem left_zero_coefficient (P Q N M k : PTm n) (hP : Γ ⊢[PRAAx] allZero P N) : Γ ⊢[PRAAx]
     coefficient P Q M (succ N) k ≐ qzero := by
-  have ps : Γ.map Fm.shift ⊢[PRAAx] allZero (Syn.shift P) (Syn.shift N) := by
-    simpa only [Fm.shift,GaussianRationalPolynomialDegree.subst_allZero,Syn.shift] using hP.shift
   apply coefficient_zero_of_contributions
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,ConciseIPRA.PTm.subst_succ] using
-    contribution_zero_left (Syn.shift P) (Syn.shift Q) (Syn.shift M) (Syn.shift k) (var 0)
-      (zero_prefix_at _ _ _ ps.wk Prf.hyp0)
+  ipra_enter [hi] with [hP]
+  exact contribution_zero_left _ _ _ _ _ (zero_prefix_at _ _ _ hP hi)
 
 theorem padded_all_zero (Q M u : PTm n) (hQ : Γ ⊢[PRAAx] allZero Q M) : Γ ⊢[PRAAx]
     recode (padded Q (succ M) u) ≐ qzero := by
@@ -267,43 +228,23 @@ theorem padded_all_zero (Q M u : PTm n) (hQ : Γ ⊢[PRAAx] allZero Q M) : Γ �
 
 theorem right_zero_coefficient (P Q N M k : PTm n) (hQ : Γ ⊢[PRAAx] allZero Q M) : Γ ⊢[PRAAx]
     coefficient P Q M (succ N) k ≐ qzero := by
-  have qs : Γ.map Fm.shift ⊢[PRAAx] allZero (Syn.shift Q) (Syn.shift M) := by
-    simpa only [Fm.shift,GaussianRationalPolynomialDegree.subst_allZero,Syn.shift] using hQ.shift
   apply coefficient_zero_of_contributions
-  refine .allI (.impI ?_)
-  refine .orE (lt_or_le (Syn.shift k) (var 0)) (contribution_outside _ _ _ _ _ Prf.hyp0) ?_
-  exact (contribution_inside _ _ _ _ _ Prf.hyp0).eqTrans
-    (raw_zero_right _ _ (padded_all_zero _ _ _ qs.wk.wk))
+  ipra_enter [_hi] with [hQ]
+  refine .orE (lt_or_le _ (var 0)) (contribution_outside _ _ _ _ _ Prf.hyp0) ?_
+  ipra_branch hle with [hQ]
+  exact (contribution_inside _ _ _ _ _ hle).eqTrans (raw_zero_right _ _ (padded_all_zero _ _ _ hQ))
 
 theorem product_all_zero_left (P Q N M : PTm n) (hP : Γ ⊢[PRAAx] allZero P N) : Γ ⊢[PRAAx]
     allZero (product P Q N M) (N+M) := by
-  have ps : Γ.map Fm.shift ⊢[PRAAx] allZero (Syn.shift P) (Syn.shift N) := by
-    simpa only [Fm.shift,GaussianRationalPolynomialDegree.subst_allZero,Syn.shift] using hP.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift (N+M))) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift N+Syn.shift M) := by
-    have h : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift N+Syn.shift M)) := by
-      simpa only [Δ,Syn.shift,PTm.subst_add] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift (N+M))))
-    exact (succ_monus_succ _ _).eqSymm.eqTrans h
-  have eq : Δ ⊢[PRAAx] recode (entry (product (Syn.shift P) (Syn.shift Q) (Syn.shift N) (Syn.shift M)) (var 0)) ≐ qzero :=
-    (recode_congr (product_lookup _ _ _ _ _ bound)).eqTrans
-      ((recode_congr (left_zero_coefficient _ _ _ _ _ ps.wk)).eqTrans (recode_eq _ qzero_canonical))
-  simpa only [Δ,Syn.shift,GaussianRationalPolynomialProduct.subst_product,ConciseIPRA.PTm.subst_succ] using eq
+  ipra_enter [hi] with [hP]
+  exact (recode_congr (product_lookup _ _ _ _ _ ((succ_monus_succ _ _).eqSymm.eqTrans hi))).eqTrans
+    ((recode_congr (left_zero_coefficient _ _ _ _ _ hP)).eqTrans (recode_eq _ qzero_canonical))
 
 theorem product_all_zero_right (P Q N M : PTm n) (hQ : Γ ⊢[PRAAx] allZero Q M) : Γ ⊢[PRAAx]
     allZero (product P Q N M) (N+M) := by
-  have qs : Γ.map Fm.shift ⊢[PRAAx] allZero (Syn.shift Q) (Syn.shift M) := by
-    simpa only [Fm.shift,GaussianRationalPolynomialDegree.subst_allZero,Syn.shift] using hQ.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift (N+M))) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift N+Syn.shift M) := by
-    have h : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift N+Syn.shift M)) := by
-      simpa only [Δ,Syn.shift,PTm.subst_add] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift (N+M))))
-    exact (succ_monus_succ _ _).eqSymm.eqTrans h
-  have eq : Δ ⊢[PRAAx] recode (entry (product (Syn.shift P) (Syn.shift Q) (Syn.shift N) (Syn.shift M)) (var 0)) ≐ qzero :=
-    (recode_congr (product_lookup _ _ _ _ _ bound)).eqTrans
-      ((recode_congr (right_zero_coefficient _ _ _ _ _ qs.wk)).eqTrans (recode_eq _ qzero_canonical))
-  simpa only [Δ,Syn.shift,GaussianRationalPolynomialProduct.subst_product,ConciseIPRA.PTm.subst_succ] using eq
+  ipra_enter [hi] with [hQ]
+  exact (recode_congr (product_lookup _ _ _ _ _ ((succ_monus_succ _ _).eqSymm.eqTrans hi))).eqTrans
+    ((recode_congr (right_zero_coefficient _ _ _ _ _ hQ)).eqTrans (recode_eq _ qzero_canonical))
 
 theorem product_failure_left (P Q N M : PTm n) (h : Γ ⊢[PRAAx] flag P N ≐ zero) : Γ ⊢[PRAAx]
     flag (product P Q N M) (N+M) ≐ zero :=
@@ -359,12 +300,10 @@ theorem returned_first (P Q N M : PTm n) : Γ ⊢[PRAAx]
   (program_at _ _ _ _).sndE.sndE.fstE
 theorem returned_degree (P Q N M : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (sndT (sndT (run P Q N M)))) ≐ degree (product P Q N M) (N+M) :=
-  (congrFst ((congrSnd (program_at _ _ _ _).sndE.sndE).eqTrans
-    (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (program_at _ _ _ _).sndE.sndE.sndE.fstE
 theorem returned_leading (P Q N M : PTm n) : Γ ⊢[PRAAx]
     sndT (sndT (sndT (sndT (run P Q N M)))) ≐ leading (product P Q N M) (N+M) :=
-  (congrSnd ((congrSnd (program_at _ _ _ _).sndE.sndE).eqTrans
-    (snd_pair _ _))).eqTrans (snd_pair _ _)
+  (program_at _ _ _ _).sndE.sndE.sndE.sndE
 theorem returned_product_length (P Q N M : PTm n) : Γ ⊢[PRAAx]
     length (fstT (run P Q N M)) ≐ succ (N+M) :=
   (congrFst (returned_product _ _ _ _)).eqTrans (product_length _ _ _ _)

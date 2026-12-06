@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDetermi
 import IPRADerivations.Analysis.Polynomials.Determinants.Multilinearity.GaussianPolynomialColumnAlternation
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantSignTransport
 import IPRADerivations.Foundations.RuntimeWordSorting
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual scalar column selection by numerical words
@@ -155,18 +156,8 @@ theorem selection_swap_values (A m w j : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) 
     GaussianScalarDeterminant.cellValuesEqual
       (GaussianScalarDeterminant.constantTable (columns A m (Foundations.RuntimeAdjacentPermutationSwap.swapWord m w j)) m)
       (GaussianPolynomialColumnAlternation.CS (GaussianScalarDeterminant.constantTable (columns A m w) m) m j) m qzero qzero := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (Syn.shift (Syn.shift m)) :: List.map Fm.shift (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
-  have rr0 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift m)).shift := Prf.hyp1
-  have rr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) := by
-    simpa only [Fm.shift,subst_lt,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using rr0
-  have jj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift m)) := Prf.hyp0
-  have js : Δ ⊢[PRAAx] lt (succ (Syn.shift (Syn.shift j))) (Syn.shift (Syn.shift m)) := by
-    simpa only [Δ,List.map_cons,Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift.shift.wk.wk
-  simpa only [Δ,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one,subst_columns,
-    GaussianScalarDeterminant.subst_constantTable,Foundations.RuntimeAdjacentPermutationSwap.subst_swapWord,
-    GaussianPolynomialColumnAlternation.subst_CS,GaussianRationalHorner.subst_qzero] using
-    selection_swap_cell (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift w)) (Syn.shift (Syn.shift j)) (var 1) (var 0) rr jj js
+  ipra_enter [rr, jj] with [hj]
+  exact selection_swap_cell _ _ _ _ (var 1) (var 0) rr jj hj
 
 theorem selection_swap (A m w j : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx]
     selectedDet A m (Foundations.RuntimeAdjacentPermutationSwap.swapWord m w j) ≐ qnegative (selectedDet A m w) :=
@@ -181,10 +172,7 @@ def adjacentColumnsEqual (A m j : PTm n) : Fm PTm n := .all
 ipra_subst adjacentColumnsEqual [Syn.subst_shift, Syn.shift_subst]
 theorem adjacent_columns_at (A m j r : PTm n) (h : Γ ⊢[PRAAx] adjacentColumnsEqual A m j)
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] GaussianRationalValueEquality.valueEqual (cell A r j) (cell A r (succ j)) := by
-  have rule := h.allE r
-  simp only [adjacentColumnsEqual,Fm.subst_imp,subst_lt,GaussianRationalValueEquality.subst_valueEqual,
-    GaussianPolynomialDeterminantTerms.subst_cell,ConciseIPRA.PTm.subst_succ,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at rule
-  exact .impE rule hr
+  ipra_elim h at r with [hr] using [adjacentColumnsEqual]
 
 theorem adjacent_tau_value (A m j r i : PTm n) (h : Γ ⊢[PRAAx] adjacentColumnsEqual A m j)
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
@@ -217,19 +205,8 @@ theorem equal_columns_values (A m j : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m)
     (h : Γ ⊢[PRAAx] adjacentColumnsEqual A m j) : Γ ⊢[PRAAx]
     GaussianScalarDeterminant.cellValuesEqual (GaussianPolynomialColumnAlternation.CS (GaussianScalarDeterminant.constantTable A m) m j)
       (GaussianScalarDeterminant.constantTable A m) m qzero qzero := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (Syn.shift (Syn.shift m)) :: List.map Fm.shift (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
-  have rr0 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift m)).shift := Prf.hyp1
-  have rr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) := by
-    simpa only [Fm.shift,subst_lt,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using rr0
-  have jj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift m)) := Prf.hyp0
-  have js : Δ ⊢[PRAAx] lt (succ (Syn.shift (Syn.shift j))) (Syn.shift (Syn.shift m)) := by
-    simpa only [Δ,List.map_cons,Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift.shift.wk.wk
-  have hs : Δ ⊢[PRAAx] adjacentColumnsEqual (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift j)) := by
-    simpa only [Δ,List.map_cons,Fm.shift,subst_adjacentColumnsEqual,Syn.shift] using h.shift.shift.wk.wk
-  simpa only [Δ,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one,GaussianScalarDeterminant.subst_constantTable,
-    GaussianPolynomialColumnAlternation.subst_CS,GaussianRationalHorner.subst_qzero] using
-    equal_columns_cell (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift j)) (var 1) (var 0) hs rr jj js
+  ipra_enter [rr, jj] with [hj, h]
+  exact equal_columns_cell _ _ _ (var 1) (var 0) h rr jj hj
 
 theorem adjacent_equal_columns_zero (A m j : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m)
     (h : Γ ⊢[PRAAx] adjacentColumnsEqual A m j) : Γ ⊢[PRAAx] GaussianScalarDeterminant.scalarDet A m ≐ qzero := by
@@ -241,16 +218,13 @@ theorem adjacent_equal_columns_zero (A m j : PTm n) (hj : Γ ⊢[PRAAx] lt (succ
 
 theorem selection_tie_columns (A m w j : PTm n) (h : Γ ⊢[PRAAx] Foundations.RuntimeWordSorting.adjacentTie m w j) : Γ ⊢[PRAAx]
     adjacentColumnsEqual (columns A m w) m j := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] Foundations.RuntimeWordSorting.adjacentTie (Syn.shift m) (Syn.shift w) (Syn.shift j) := by
-    simpa only [Δ,Fm.shift,Foundations.RuntimeWordSorting.subst_adjacentTie,Syn.shift] using h.shift.wk
-  have j1 := Prf.andE₁ hs
+  ipra_enter [hr] with [h]
+  have j1 := Prf.andE₁ h
   have j0 := lt_of_le_of_lt (le_succ_self _) j1
-  have e := (columns_lookup (Syn.shift A) (Syn.shift m) (Syn.shift w) (var 0) (Syn.shift j) Prf.hyp0 j0).eqTrans
-    ((cell_congr (.eqRefl _) (.eqRefl _) (.andE₂ hs)).eqTrans
-      (columns_lookup (Syn.shift A) (Syn.shift m) (Syn.shift w) (var 0) (succ (Syn.shift j)) Prf.hyp0 j1).eqSymm)
-  simpa only [Δ,Syn.shift,subst_columns,ConciseIPRA.PTm.subst_succ] using GaussianRationalValueEquality.value_equal_of_code e
+  exact GaussianRationalValueEquality.value_equal_of_code
+    ((columns_lookup _ _ _ (var 0) _ hr j0).eqTrans
+      ((cell_congr (.eqRefl _) (.eqRefl _) (.andE₂ h)).eqTrans
+        (columns_lookup _ _ _ (var 0) _ hr j1).eqSymm))
 
 theorem selection_adjacent_tie_zero (A m w j : PTm n) (h : Γ ⊢[PRAAx] Foundations.RuntimeWordSorting.adjacentTie m w j) : Γ ⊢[PRAAx]
     selectedDet A m w ≐ qzero := adjacent_equal_columns_zero _ _ _ (.andE₁ h) (selection_tie_columns _ _ _ _ h)
@@ -271,47 +245,30 @@ theorem identity_inversion_bit (m i j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) : Γ 
 
 theorem identity_row_zero (m i t : PTm n) (ht : Γ ⊢[PRAAx] le t m) : Γ ⊢[PRAAx]
     Foundations.RuntimePermutationWords.rowPrefix m (Foundations.RuntimeWordSorting.identityCode m) i t ≐ zero := by
-  have all : Γ ⊢[PRAAx] .all (le (var 0) (Syn.shift m) ⟶
-      Foundations.RuntimePermutationWords.rowPrefix (Syn.shift m) (Foundations.RuntimeWordSorting.identityCode (Syn.shift m)) (Syn.shift i) (var 0) ≐ zero) := by
-    ipra_qfind (⟨le_QF _ _,trivial⟩) [subst_le, Foundations.RuntimePermutationWords.subst_rowPrefix,
-        Foundations.RuntimeWordSorting.subst_identityCode]
-    · exact .impI (Foundations.RuntimePermutationWords.row_zero _ _ _)
-    · refine .impI ?_
-      exact (Foundations.RuntimePermutationWords.row_succ _ _ _ _).eqTrans
-        ((congrAdd (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)) (identity_inversion_bit _ _ _ Prf.hyp0)).eqTrans (add_zero _))
-  have rule : Γ ⊢[PRAAx] le t m ⟶ Foundations.RuntimePermutationWords.rowPrefix m (Foundations.RuntimeWordSorting.identityCode m) i t ≐ zero := by
-    simpa only [Fm.subst_imp,Fm.subst_eq,subst_le,Foundations.RuntimePermutationWords.subst_rowPrefix,
-      Foundations.RuntimeWordSorting.subst_identityCode,ConciseIPRA.PTm.subst_zero,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE t
-  exact .impE rule ht
+  ipra_qfind_upto t with (Foundations.RuntimePermutationWords.rowPrefix (Syn.shift m)
+      (Foundations.RuntimeWordSorting.identityCode (Syn.shift m)) (Syn.shift i) (var 0) ≐ zero)
+  · exact Foundations.RuntimePermutationWords.row_zero _ _ _
+  · ipra_step [ih, hlt] with [ht]
+    exact (Foundations.RuntimePermutationWords.row_succ _ _ _ _).eqTrans
+      ((congrAdd ih (identity_inversion_bit _ _ _ (lt_of_lt_of_le hlt ht))).eqTrans (add_zero _))
 
 theorem identity_prefix_zero (m t : PTm n) : Γ ⊢[PRAAx]
     Foundations.RuntimePermutationWords.inversionPrefix m (Foundations.RuntimeWordSorting.identityCode m) t ≐ zero := by
-  have all : Γ ⊢[PRAAx] .all (Foundations.RuntimePermutationWords.inversionPrefix (Syn.shift m)
-      (Foundations.RuntimeWordSorting.identityCode (Syn.shift m)) (var 0) ≐ zero) := by
-    ipra_qfind [Foundations.RuntimePermutationWords.subst_inversionPrefix,
-        Foundations.RuntimeWordSorting.subst_identityCode]
-    · exact Foundations.RuntimePermutationWords.inversion_prefix_zero _ _
-    · exact (Foundations.RuntimePermutationWords.inversion_prefix_succ _ _ _).eqTrans
-        ((congrAdd Prf.hyp0 (identity_row_zero _ _ _ (le_refl _))).eqTrans (add_zero _))
-  simpa only [Fm.subst_eq,Foundations.RuntimePermutationWords.subst_inversionPrefix,Foundations.RuntimeWordSorting.subst_identityCode,
-    ConciseIPRA.PTm.subst_zero,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE t
+  ipra_qfind_at t with (Foundations.RuntimePermutationWords.inversionPrefix (Syn.shift m)
+      (Foundations.RuntimeWordSorting.identityCode (Syn.shift m)) (var 0) ≐ zero)
+  · exact Foundations.RuntimePermutationWords.inversion_prefix_zero _ _
+  · exact (Foundations.RuntimePermutationWords.inversion_prefix_succ _ _ _).eqTrans
+      ((congrAdd Prf.hyp0 (identity_row_zero _ _ _ (le_refl _))).eqTrans (add_zero _))
 
 theorem sign_identity (m : PTm n) : Γ ⊢[PRAAx] signPoint m (Foundations.RuntimeWordSorting.identityCode m) ≐ qone :=
   sign_even _ _ ((congrAp1 parF (identity_prefix_zero _ _)).eqTrans par_zero)
 
 theorem columns_identity_values (A m : PTm n) : Γ ⊢[PRAAx]
     GaussianScalarDeterminant.scalarCellsEqual (columns A m (Foundations.RuntimeWordSorting.identityCode m)) A m := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (Syn.shift (Syn.shift m)) :: List.map Fm.shift (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
-  have rr0 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift m)).shift := Prf.hyp1
-  have rr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) := by
-    simpa only [Fm.shift,subst_lt,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using rr0
-  have jj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift m)) := Prf.hyp0
-  have e := (columns_lookup (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m))
-    (Foundations.RuntimeWordSorting.identityCode (Syn.shift (Syn.shift m))) (var 1) (var 0) rr jj).eqTrans
-      (cell_congr (.eqRefl _) (.eqRefl _) (Foundations.RuntimeWordSorting.identity_code_digit _ _ jj))
-  simpa only [Δ,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one,subst_columns,Foundations.RuntimeWordSorting.subst_identityCode] using
-    GaussianRationalValueEquality.value_equal_of_code e
+  ipra_enter [rr, jj]
+  exact GaussianRationalValueEquality.value_equal_of_code
+    ((columns_lookup _ _ _ (var 1) (var 0) rr jj).eqTrans
+      (cell_congr (.eqRefl _) (.eqRefl _) (Foundations.RuntimeWordSorting.identity_code_digit _ _ jj)))
 
 theorem columns_identity_det (A m : PTm n) : Γ ⊢[PRAAx]
     selectedDet A m (Foundations.RuntimeWordSorting.identityCode m) ≐ GaussianScalarDeterminant.scalarDet A m :=
@@ -339,14 +296,12 @@ theorem step_signed_selection (A m w : PTm n) : Γ ⊢[PRAAx]
 original horizon is required only when interpreting its final branch. -/
 theorem trajectory_invariant (A m w t : PTm n) : Γ ⊢[PRAAx]
     signedSelection A m (Foundations.RuntimeWordSorting.state m w t) ≐ signedSelection A m w := by
-  have all : Γ ⊢[PRAAx] .all
-      (signedSelection (Syn.shift A) (Syn.shift m) (Foundations.RuntimeWordSorting.state (Syn.shift m) (Syn.shift w) (var 0)) ≐
-        signedSelection (Syn.shift A) (Syn.shift m) (Syn.shift w)) := by
-    ipra_qfind [subst_signedSelection, Foundations.RuntimeWordSorting.subst_state]
-    · exact signed_selection_congr (.eqRefl _) (.eqRefl _) (Foundations.RuntimeWordSorting.state_zero _ _)
-    · exact (signed_selection_congr (.eqRefl _) (.eqRefl _) (Foundations.RuntimeWordSorting.state_succ _ _ _)).eqTrans
-        ((step_signed_selection _ _ _).eqTrans Prf.hyp0)
-  simpa only [Fm.subst_eq,subst_signedSelection,Foundations.RuntimeWordSorting.subst_state,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE t
+  ipra_qfind_at t with (signedSelection (Syn.shift A) (Syn.shift m)
+      (Foundations.RuntimeWordSorting.state (Syn.shift m) (Syn.shift w) (var 0)) ≐
+      signedSelection (Syn.shift A) (Syn.shift m) (Syn.shift w))
+  · exact signed_selection_congr (.eqRefl _) (.eqRefl _) (Foundations.RuntimeWordSorting.state_zero _ _)
+  · exact (signed_selection_congr (.eqRefl _) (.eqRefl _) (Foundations.RuntimeWordSorting.state_succ _ _ _)).eqTrans
+      ((step_signed_selection _ _ _).eqTrans Prf.hyp0)
 
 theorem selection_permutation (A m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (Foundations.RuntimePermutationWords.horizon m))
     (hp : Γ ⊢[PRAAx] Foundations.RuntimePermutationWords.permutationBit m w ≐ one) : Γ ⊢[PRAAx]

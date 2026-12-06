@@ -1,6 +1,7 @@
 import IPRADerivations.Foundations.RuntimePermutationSums
 import IPRADerivations.Foundations.RuntimeWordAppend
 import IPRADerivations.Foundations.InjectionCount
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual deletion of the maximum digit of a numerical permutation word
@@ -48,38 +49,28 @@ theorem max_test_at (m w i : PTm n) : Γ ⊢[PRAAx] inst2 maxTest i (data m w) �
     (RuntimeAdjacentPermutationSwap.digit_congr (congrSucc (snd_pair _ _)) (fst_pair _ _) (.eqRefl _))
 theorem maximum_sum (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon (succ m)))
     (hp : Γ ⊢[PRAAx] permutationBit (succ m) w ≐ one) : Γ ⊢[PRAAx] ap2 (sumF maxTest) (succ m) (data m w) ≐ one := by
-  have terms : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (succ m)) ⟶
-      inst2 maxTest (var 0) (Syn.shift (data m w)) ≐ inst2 (RuntimePermutationSums.reader (eqb (var 1) (var 0) : PTm 2))
-        (var 0) (Syn.shift (RuntimePermutationSums.data (succ m) w m))) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift
-    have rd : Δ ⊢[PRAAx] inst2 (RuntimePermutationSums.reader (eqb (var 1) (var 0) : PTm 2)) (var 0)
-        (RuntimePermutationSums.data (succ (Syn.shift m)) (Syn.shift w) (Syn.shift m)) ≐ eqb (Syn.shift m) (digit (succ (Syn.shift m)) (Syn.shift w) (var 0)) := by
-      simpa only [RuntimePermutationSums.read,inst2,subst_eqb,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-        RuntimePermutationSums.reader_at (Γ := Δ) (eqb (var 1) (var 0) : PTm 2) (succ (Syn.shift m)) (Syn.shift w) (Syn.shift m) (var 0)
-    have e := (max_test_at (Γ := Δ) (Syn.shift m) (Syn.shift w) (var 0)).eqTrans rd.eqSymm
-    simpa only [Δ,Syn.shift,subst_data,RuntimePermutationSums.subst_data,ConciseIPRA.PTm.subst_succ,
-      RuntimePermutationSums.read,inst2,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using e
-  exact (sum_congr_bounded _ _ _ _ _ terms).eqTrans
+  refine (sum_congr_bounded maxTest (RuntimePermutationSums.reader (eqb (var 1) (var 0) : PTm 2))
+      (data m w) (RuntimePermutationSums.data (succ m) w m) (succ m) ?_).eqTrans
     ((RuntimePermutationSums.permutation_sum (eqb (var 1) (var 0) : PTm 2) (succ m) w m hw hp).eqTrans
       (InjectionCount.delta_one (le_refl (succ m))))
+  ipra_enter [_hi]
+  refine (max_test_at _ _ _).eqTrans ?_
+  simpa only [Syn.shift, RuntimePermutationSums.read, inst2, subst_eqb, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one] using
+    (RuntimePermutationSums.reader_at (eqb (var 1) (var 0) : PTm 2)
+      (succ (Syn.shift m)) (Syn.shift w) (Syn.shift m) (var 0)).eqSymm
 theorem maximum_correct (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon (succ m)))
     (hp : Γ ⊢[PRAAx] permutationBit (succ m) w ≐ one) : Γ ⊢[PRAAx]
     lt (maximumPosition m w) (succ m) ⋏ digit (succ m) w (maximumPosition m w) ≐ m := by
   have bit : Γ ⊢[PRAAx] BoundedReflection.exB maxTest (succ m) (data m w) ≐ one := by
     refine .orE (BoundedReflection.ex_cases maxTest (succ m) (data m w)) ?_ Prf.hyp0
-    have no : (BoundedReflection.exB maxTest (succ m) (data m w) ≐ zero) :: Γ ⊢[PRAAx]
-        ap2 (sumF maxTest) (succ m) (data m w) ≐ zero := by
-      apply sum_zero_of_bounded
-      refine .allI (.impI ?_)
-      have hs : ((BoundedReflection.exB maxTest (succ m) (data m w) ≐ zero) :: Γ).map Fm.shift ⊢[PRAAx]
-          BoundedReflection.exB maxTest (succ (Syn.shift m)) (data (Syn.shift m) (Syn.shift w)) ≐ zero := by
-        simpa [Fm.shift,Syn.shift] using (Prf.hyp0 : (BoundedReflection.exB maxTest (succ m) (data m w) ≐ zero) :: Γ ⊢[PRAAx] _).shift
-      simpa only [Syn.shift,subst_data,ConciseIPRA.PTm.subst_succ] using BoundedReflection.ex_none (f := maxTest) hs.wk Prf.hyp0
-    exact .botE _ (succ_ne_zero ((maximum_sum m w hw hp).wk.eqSymm.eqTrans no))
+    ipra_branch hzero with [hsum := maximum_sum m w hw hp]
+    refine .botE _ (succ_ne_zero (hsum.eqSymm.eqTrans (sum_zero_of_bounded _ _ _ ?_)))
+    ipra_enter [hi] with [hzero]
+    exact BoundedReflection.ex_none (f := maxTest) hzero hi
   have found := BoundedReflection.ex_elim (f := maxTest) bit
-  have hit := AnalyticNumberTheory.Valuation.eq_of_eqb_ne (by
-    exact .impI (.impE (Prf.andE₂ found).wk ((max_test_at m w (maximumPosition m w)).wk.eqTrans Prf.hyp0)))
+  have hit := AnalyticNumberTheory.Valuation.eq_of_eqb_ne
+    (.impI (.impE (Prf.andE₂ found).wk ((max_test_at m w (maximumPosition m w)).wk.eqTrans Prf.hyp0)))
   exact .andI (.andE₁ found) hit.eqSymm
 
 theorem slot_before (p i : PTm n) (hi : Γ ⊢[PRAAx] lt i p) : Γ ⊢[PRAAx] slot p i ≐ i :=
@@ -129,33 +120,15 @@ theorem deleted_value_bound (m w i : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon (s
     (.impI (.impE different.wk (Prf.hyp0.eqTrans (Prf.andE₂ max).wk.eqSymm)))
 theorem deleted_range (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon (succ m)))
     (hp : Γ ⊢[PRAAx] permutationBit (succ m) w ≐ one) : Γ ⊢[PRAAx] range (deleted m w) m := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift w) (horizon (succ (Syn.shift m))) := by simpa [Fm.shift,Syn.shift] using hw.shift
-  have ps : Γ.map Fm.shift ⊢[PRAAx] permutationBit (succ (Syn.shift m)) (Syn.shift w) ≐ one := by simpa [Fm.shift,Syn.shift] using hp.shift
-  refine .allI (.impI ?_)
-  have e := lt_congr (deleted_lookup (Syn.shift m) (Syn.shift w) (var 0) Prf.hyp0).eqSymm (.eqRefl _)
-    (deleted_value_bound _ _ _ hs.wk ps.wk Prf.hyp0)
-  simpa only [Syn.shift,subst_deleted] using e
+  ipra_enter [hi] with [hw, hp]
+  exact lt_congr (deleted_lookup _ _ _ hi).eqSymm (.eqRefl _) (deleted_value_bound _ _ _ hw hp hi)
 theorem deleted_distinct (m w : PTm n) (hp : Γ ⊢[PRAAx] permutationBit (succ m) w ≐ one) : Γ ⊢[PRAAx] distinct (deleted m w) m := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (var 1) :: (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) := by
-    simpa only [Δ,List.map_cons,Fm.shift,subst_lt,Syn.subst_var,Syn.shift,Fin.succ_zero_eq_one] using
-      (Prf.hyp1 : Δ ⊢[PRAAx] Fm.shift (lt (var 0) (Syn.shift m)))
-  have hj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift m)) := lt_of_lt_of_le Prf.hyp0 (le_of_lt hi)
-  have ps : Δ ⊢[PRAAx] permutationBit (succ (Syn.shift (Syn.shift m))) (Syn.shift (Syn.shift w)) ≐ one := by
-    have copied : Δ ⊢[PRAAx] (permutationBit (succ m) w ≐ one).shift.shift := hp.shift.shift.wk.wk
-    simpa only [Fm.shift,Fm.subst_eq,Syn.shift,RuntimePermutationWords.subst_permutationBit,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using copied
-  let p := maximumPosition (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift w))
-  have no := digits_different (succ (Syn.shift (Syn.shift m))) (Syn.shift (Syn.shift w)) (slot p (var 1)) (slot p (var 0))
-    ps (slot_bound _ p _ hi) (slot_bound _ p _ hj)
-    (RuntimeAdjacentPermutationSwap.different_symm (RuntimeAdjacentPermutationSwap.different_of_lt (slot_strict p _ _ Prf.hyp0)))
-  have out : Δ ⊢[PRAAx] neg (entry (deleted (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift w))) (var 1) ≐
-      entry (deleted (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift w))) (var 0)) :=
-    .impI (.impE no.wk ((deleted_lookup _ _ _ hi).wk.eqSymm.eqTrans
-      (Prf.hyp0.eqTrans (deleted_lookup _ _ _ hj).wk)))
-  simpa only [Δ,List.map_cons,Fm.shift,subst_lt,RuntimePermutationWords.distinct,RuntimePermutationWords.distinctFrom,Syn.shift,Syn.subst_var,
-    Fin.succ_zero_eq_one,subst_deleted] using out
+  ipra_enter [hi] with [hp]
+  ipra_enter [hlt, heq] with [hp, hi]
+  have hj := lt_of_lt_of_le hlt (le_of_lt hi)
+  exact .impE (digits_different _ _ _ _ hp (slot_bound _ _ _ hi) (slot_bound _ _ _ hj)
+      (RuntimeAdjacentPermutationSwap.different_symm (RuntimeAdjacentPermutationSwap.different_of_lt (slot_strict _ _ _ hlt))))
+    ((deleted_lookup _ _ _ hi).eqSymm.eqTrans (heq.eqTrans (deleted_lookup _ _ _ hj)))
 theorem deleted_tuple (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon (succ m)))
     (hp : Γ ⊢[PRAAx] permutationBit (succ m) w ≐ one) : Γ ⊢[PRAAx] tuple (deleted m w) m :=
   .andI (deleted_length m w) (.andI (deleted_range m w hw hp) (deleted_distinct m w hp))
@@ -211,19 +184,12 @@ theorem position_word_unique (m w v : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon (
     (hv : Γ ⊢[PRAAx] lt v (horizon (succ m))) (hp : Γ ⊢[PRAAx] permutationBit (succ m) w ≐ one)
     (hq : Γ ⊢[PRAAx] permutationBit (succ m) v ≐ one) (he : Γ ⊢[PRAAx] maximumPosition m w ≐ maximumPosition m v)
     (hd : Γ ⊢[PRAAx] deletedWord m w ≐ deletedWord m v) : Γ ⊢[PRAAx] w ≐ v := by
-  refine RuntimePermutationWords.word_unique _ _ _ hw hv (.allI (.impI ?_))
-  let Δ := lt (var 0) (succ (Syn.shift m)) :: Γ.map Fm.shift
-  have ws : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift w) (horizon (succ (Syn.shift m))) := by simpa [Fm.shift,Syn.shift] using hw.shift
-  have vs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift v) (horizon (succ (Syn.shift m))) := by simpa [Fm.shift,Syn.shift] using hv.shift
-  have ps : Γ.map Fm.shift ⊢[PRAAx] permutationBit (succ (Syn.shift m)) (Syn.shift w) ≐ one := by simpa [Fm.shift,Syn.shift] using hp.shift
-  have qs : Γ.map Fm.shift ⊢[PRAAx] permutationBit (succ (Syn.shift m)) (Syn.shift v) ≐ one := by simpa [Fm.shift,Syn.shift] using hq.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] maximumPosition (Syn.shift m) (Syn.shift w) ≐ maximumPosition (Syn.shift m) (Syn.shift v) := by simpa [Fm.shift,Syn.shift] using he.shift
-  have ds : Γ.map Fm.shift ⊢[PRAAx] deletedWord (Syn.shift m) (Syn.shift w) ≐ deletedWord (Syn.shift m) (Syn.shift v) := by simpa [Fm.shift,Syn.shift] using hd.shift
-  have e := (RuntimePermutationWords.word_lookup (Γ := Δ) (succ (Syn.shift m)) (Syn.shift w) (var 0) Prf.hyp0).eqTrans
-    ((recovered_correct _ _ _ ws.wk ps.wk Prf.hyp0).eqSymm.eqTrans
-      ((recovered_congr es.wk ds.wk).eqTrans
-        ((recovered_correct _ _ _ vs.wk qs.wk Prf.hyp0).eqTrans (RuntimePermutationWords.word_lookup _ _ _ Prf.hyp0).eqSymm)))
-  simpa only [Δ,RuntimePermutationWords.subst_word,Syn.shift,ConciseIPRA.PTm.subst_succ] using e
+  refine RuntimePermutationWords.word_unique _ _ _ hw hv ?_
+  ipra_enter [hi] with [hw, hv, hp, hq, he, hd]
+  exact (RuntimePermutationWords.word_lookup _ _ _ hi).eqTrans
+    ((recovered_correct _ _ _ hw hp hi).eqSymm.eqTrans
+      ((recovered_congr he hd).eqTrans
+        ((recovered_correct _ _ _ hv hq hi).eqTrans (RuntimePermutationWords.word_lookup _ _ _ hi).eqSymm)))
 theorem position_rank_unique (m w v : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon (succ m)))
     (hv : Γ ⊢[PRAAx] lt v (horizon (succ m))) (hp : Γ ⊢[PRAAx] permutationBit (succ m) w ≐ one)
     (hq : Γ ⊢[PRAAx] permutationBit (succ m) v ≐ one) (he : Γ ⊢[PRAAx] maximumPosition m w ≐ maximumPosition m v)

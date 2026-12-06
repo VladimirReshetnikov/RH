@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSch
 import IPRADerivations.Analysis.Geometry.Distances.GaussianEuclideanDistanceName
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.GaussianRationalSlackRemoval
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianReconstructionRoots
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual fast Gaussian names and finite envelope transfer
@@ -90,14 +91,13 @@ theorem regular_at (f : PR 2) (L x s t : PTm n) (h : Γ ⊢[PRAAx] regular f L x
   have first : Γ ⊢[PRAAx] .all (distanceBounded (ap2 f (Syn.shift s) (Syn.shift x))
       (ap2 f (var 0) (Syn.shift x)) (Syn.shift L*(unit (Syn.shift s)+unit (var 0)))
       (unit (Syn.shift s)*unit (var 0))) := by
-    simpa only [regular,Fm.subst_all,GaussianRationalMetric.subst_distanceBounded,subst_ap2,subst_unit,
-      PTm.subst_add,PTm.subst_mul,Syn.subst_var,Syn.up_zero,Syn.up_one,Syn.up_succ,
-      Foundations.BoundedFormulas.subst_up_shift',Syn.inst_zero,Syn.inst_succ,Syn.subst_inst_shift,Syn.shift_var] using h.allE s
-  simpa only [GaussianRationalMetric.subst_distanceBounded,subst_ap2,subst_unit,PTm.subst_add,PTm.subst_mul,
-    Syn.subst_var,Syn.inst_zero,Syn.inst_succ,Syn.subst_inst_shift] using first.allE t
+    ipra_elim h at s using [regular, Syn.up_zero, Syn.up_one, Syn.up_succ,
+      Foundations.BoundedFormulas.subst_up_shift', Syn.shift_var]
+  ipra_elim first at t
 
 theorem raw_envelope_at (f : PR 2) (x A B K s : PTm n) (h : Γ ⊢[PRAAx] rawEnvelope f x A B K) : Γ ⊢[PRAAx]
-    bounded (ap2 f s x) (A*unit s+K*B) (B*unit s) := by simpa [rawEnvelope] using h.allE s
+    bounded (ap2 f s x) (A*unit s+K*B) (B*unit s) := by
+  ipra_elim h at s using [rawEnvelope]
 
 theorem exponent_unit (L k : PTm n) : Γ ⊢[PRAAx] unit (exponent L k) ≐ unit k*unit (normalizer L) := pw_add _ _ _
 theorem normalizer_budget (L : PTm n) : Γ ⊢[PRAAx] le L (unit (normalizer L)) :=
@@ -172,15 +172,8 @@ theorem fixed_query_bound (f : PR 2) (L x A B K r : PTm n)
     (hEnv : Γ ⊢[PRAAx] rawEnvelope f x A B K) : Γ ⊢[PRAAx]
     bounded (ap2 f r x) (A*unit r+L*B) (B*unit r) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ (L+K) (positive_product _ _ hB (unit_positive r))
-  refine .allI ?_
-  have reg : Γ.map Fm.shift ⊢[PRAAx] regular f (Syn.shift L) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_regular,Syn.shift] using hReg.shift
-  have b : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hB.shift
-  have env : Γ.map Fm.shift ⊢[PRAAx] rawEnvelope f (Syn.shift x) (Syn.shift A) (Syn.shift B) (Syn.shift K) := by
-    simpa only [Fm.shift,subst_rawEnvelope,Syn.shift] using hEnv.shift
-  simpa only [Syn.shift,subst_ap2,subst_unit,PTm.subst_add,PTm.subst_mul] using
-    fixed_query_slack f (Syn.shift L) (Syn.shift x) (Syn.shift A) (Syn.shift B) (Syn.shift K) (Syn.shift r) (var 0) reg b env
+  ipra_enter with [hReg, hB, hEnv]
+  exact fixed_query_slack f _ _ _ _ _ _ (var 0) hReg hB hEnv
 
 theorem value_cut_at (f : PR 2) (L x A B K k : PTm n)
     (hReg : Γ ⊢[PRAAx] regular f L x) (hB : Γ ⊢[PRAAx] le one B)
@@ -203,14 +196,8 @@ theorem value_cut_at (f : PR 2) (L x A B K k : PTm n)
 theorem envelope_to_value_cut (f : PR 2) (L x A B K : PTm n)
     (hReg : Γ ⊢[PRAAx] regular f L x) (hB : Γ ⊢[PRAAx] le one B)
     (hEnv : Γ ⊢[PRAAx] rawEnvelope f x A B K) : Γ ⊢[PRAAx] valueCut f L x A B := by
-  refine .allI ?_
-  have reg : Γ.map Fm.shift ⊢[PRAAx] regular f (Syn.shift L) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_regular,Syn.shift] using hReg.shift
-  have b : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hB.shift
-  have env : Γ.map Fm.shift ⊢[PRAAx] rawEnvelope f (Syn.shift x) (Syn.shift A) (Syn.shift B) (Syn.shift K) := by
-    simpa only [Fm.shift,subst_rawEnvelope,Syn.shift] using hEnv.shift
-  exact value_cut_at f _ _ _ _ _ (var 0) reg b env
+  ipra_enter with [hReg, hB, hEnv]
+  exact value_cut_at f _ _ _ _ _ (var 0) hReg hB hEnv
 
 /-- Literal normalized differences satisfy the four-operand identity. The
 common denominator is computed from the four actual decoded inputs. -/
@@ -285,12 +272,8 @@ theorem difference_regular_at (f g : PR 2) (L M x s t : PTm n)
 
 theorem difference_regular (f g : PR 2) (L M x : PTm n)
     (hf : Γ ⊢[PRAAx] regular f L x) (hg : Γ ⊢[PRAAx] regular g M x) : Γ ⊢[PRAAx] regular (differenceF f g) (L+M) x := by
-  refine .allI (.allI ?_)
-  have f2 : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] regular f (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_regular,Syn.shift] using hf.shift.shift
-  have g2 : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] regular g (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_regular,Syn.shift] using hg.shift.shift
-  simpa only [Syn.shift,PTm.subst_add] using difference_regular_at f g _ _ _ (var 1) (var 0) f2 g2
+  ipra_enter with [hf, hg]
+  exact difference_regular_at f g _ _ _ (var 1) (var 0) hf hg
 
 def nameData (L x : PTm n) : PTm n := pairT L x
 def nameBody (f : PR 2) : PTm 2 := value f (fstT (var 1)) (sndT (var 1)) (var 0)
@@ -318,28 +301,19 @@ theorem name_canonical (f : PR 2) (L x k : PTm n) : Γ ⊢[PRAAx]
 
 theorem name_fast (f : PR 2) (L x : PTm n) (h : Γ ⊢[PRAAx] regular f L x) : Γ ⊢[PRAAx]
     GaussianEuclideanDistanceName.pointCN (nameF f) (nameData L x) := by
-  refine .allI (.allI ?_)
-  have reg : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] regular f (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_regular,Syn.shift] using h.shift.shift
-  simpa only [Syn.shift,subst_nameData,GaussianCoefficientNameBounds.unit,GaussianEuclideanPointDistance.unit] using
-    distance_congr (name_at f (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift x)) (var 1)).eqSymm
-      (name_at f (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift x)) (var 0)).eqSymm
-      (.eqRefl _) (.eqRefl _) (value_regular_at f _ _ (var 1) (var 0) reg)
+  ipra_enter with [h]
+  simpa only [GaussianCoefficientNameBounds.unit, GaussianEuclideanPointDistance.unit] using
+    distance_congr (name_at f _ _ (var 1)).eqSymm (name_at f _ _ (var 0)).eqSymm
+      (.eqRefl _) (.eqRefl _) (value_regular_at f _ _ (var 1) (var 0) h)
 
 /-- The represented radius comparison is a cut on the actual PR2 name.
 Its all-slack envelope is an input finite bound, not the desired cut. -/
 theorem envelope_to_cut (f : PR 2) (L x A B K : PTm n)
     (hReg : Γ ⊢[PRAAx] regular f L x) (hB : Γ ⊢[PRAAx] le one B)
     (hEnv : Γ ⊢[PRAAx] rawEnvelope f x A B K) : Γ ⊢[PRAAx] radiusCut f L x A B := by
-  refine .allI ?_
-  have reg : Γ.map Fm.shift ⊢[PRAAx] regular f (Syn.shift L) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_regular,Syn.shift] using hReg.shift
-  have b : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hB.shift
-  have env : Γ.map Fm.shift ⊢[PRAAx] rawEnvelope f (Syn.shift x) (Syn.shift A) (Syn.shift B) (Syn.shift K) := by
-    simpa only [Fm.shift,subst_rawEnvelope,Syn.shift] using hEnv.shift
+  ipra_enter with [hReg, hB, hEnv]
   exact GaussianRationalReciprocal.bound_congr (name_at f _ _ (var 0)).eqSymm (.eqRefl _) (.eqRefl _)
-    (value_cut_at f _ _ _ _ _ (var 0) reg b env)
+    (value_cut_at f _ _ _ _ _ (var 0) hReg hB hEnv)
 
 theorem generic_fast_gaussian_name_closed (f : PR 2) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (regular f (var 0) (var 1) ⟶ GaussianEuclideanDistanceName.pointCN (nameF f) (nameData (var 0) (var 1))) :=

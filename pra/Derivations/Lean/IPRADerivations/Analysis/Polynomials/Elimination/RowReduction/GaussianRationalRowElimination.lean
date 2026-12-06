@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalFiniteRoots
 import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianRationalValueEquality
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # One actual rectangular Gaussian-rational row-elimination step
@@ -65,27 +66,18 @@ ipra_subst nullRows [Syn.subst_shift, Syn.shift_subst]
 
 theorem entry_body_at (A i p r j : PTm n) : Γ ⊢[PRAAx]
     Syn.subst ![r,j,data A i p] entryBody ≐ entryValue A i p r j := by
-  simp only [entryBody,subst_entryValue,subst_fstT,subst_sndT,Syn.subst_var,
+  simp only [entryBody,data,subst_entryValue,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  simpa only [subst_entryValue,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.cons_val_three,Matrix.cons_val_four,Matrix.head_cons,Matrix.tail_cons] using
-    Prf.eqCongr (Γ := Γ) (entryValue (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      (σ := ![fstT (data A i p),fstT (sndT (data A i p)),sndT (sndT (data A i p)),r,j])
-      (σ' := ![A,i,p,r,j]) (fun k => by
-        fin_cases k
-        · exact fst_pair _ _
-        · exact (snd_pair _ _).fstE
-        · exact (snd_pair _ _).sndE
-        · exact .eqRefl _
-        · exact .eqRefl _)
+  ipra_congr (entryValue (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+    with [fst_pair _ _, (snd_pair _ _).fstE, (snd_pair _ _).sndE, .eqRefl r, .eqRefl j]
 
 theorem output_length (A R N i p : PTm n) : Γ ⊢[PRAAx] length (eliminate A R N i p) ≐ R := table_length _ _ _ _
 theorem output_row_length (A R N i p r : PTm n) (hr : Γ ⊢[PRAAx] lt r R) : Γ ⊢[PRAAx]
     length (entry (eliminate A R N i p) r) ≐ N := table_row_length _ _ _ _ _ hr
 theorem output_shape (A R N i p : PTm n) : Γ ⊢[PRAAx] shape (eliminate A R N i p) R N := by
-  refine .andI (output_length _ _ _ _ _) (.allI (.impI ?_))
-  simpa only [Syn.shift,subst_eliminate] using output_row_length (Syn.shift A) (Syn.shift R)
-    (Syn.shift N) (Syn.shift i) (Syn.shift p) (var 0) Prf.hyp0
+  refine .andI (output_length _ _ _ _ _) ?_
+  ipra_enter [hr]
+  exact output_row_length _ _ _ _ _ _ hr
 theorem output_lookup (A R N i p r j : PTm n) (hr : Γ ⊢[PRAAx] lt r R) (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx]
     cell (eliminate A R N i p) r j ≐ entryValue A i p r j :=
   (table_lookup _ _ _ _ _ _ hr hj).eqTrans (entry_body_at _ _ _ _ _)
@@ -150,22 +142,15 @@ theorem row_dot_congr {A A' N N' l l' r r' : PTm n}
 
 theorem dot_normalized (A R N i p l : PTm n) (hi : Γ ⊢[PRAAx] lt i R) : Γ ⊢[PRAAx]
     rowDot (eliminate A R N i p) N l i ≐ qmul (inverse A i p) (rowDot A N l i) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift i) (Syn.shift R) := by
-    simpa only [Fm.shift,subst_lt,Syn.shift] using hi.shift
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual dotBody
-      (GaussianRationalFiniteSum.multiplyBody dotBody) N (dotData (eliminate A R N i p) l i)
-        (pairT (inverse A i p) (dotData A l i)) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have low := (dot_body_at (Γ := Δ) (eliminate (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift i) (Syn.shift p))
-      (Syn.shift l) (Syn.shift i) (var 0)).eqTrans
-      ((qmul_congr (normalized_lookup _ _ _ _ _ _ hs.wk Prf.hyp0) (.eqRefl _)).eqTrans
-        (GaussianReciprocalHorner.qmul_associative _ _ _))
-    have high := (GaussianRationalFiniteSum.multiply_body_at (Γ := Δ) dotBody (inverse (Syn.shift A) (Syn.shift i) (Syn.shift p))
-      (var 0) (dotData (Syn.shift A) (Syn.shift l) (Syn.shift i))).eqTrans
-      (qmul_congr (.eqRefl _) (dot_body_at _ _ _ _))
-    simpa only [Δ,Syn.shift,subst_dotData,subst_eliminate,subst_pairT,subst_inverse] using low.eqTrans high.eqSymm
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans (GaussianRationalFiniteSum.sum_multiply _ _ _ _)
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ (GaussianRationalFiniteSum.multiplyBody dotBody)
+      N (dotData (eliminate A R N i p) l i) (pairT (inverse A i p) (dotData A l i)) ?_).eqTrans
+    (GaussianRationalFiniteSum.sum_multiply _ _ _ _)
+  ipra_enter [hj] with [hi]
+  refine ((dot_body_at _ _ _ _).eqTrans
+    ((qmul_congr (normalized_lookup _ _ _ _ _ _ hi hj) (.eqRefl _)).eqTrans
+      (GaussianReciprocalHorner.qmul_associative _ _ _))).eqTrans ?_
+  exact ((GaussianRationalFiniteSum.multiply_body_at dotBody _ _ _).eqTrans
+    (qmul_congr (.eqRefl _) (dot_body_at _ _ _ _))).eqSymm
 
 theorem dot_pivot_recovery (A R N i p l : PTm n) (h : Γ ⊢[PRAAx] input A R N i p) : Γ ⊢[PRAAx]
     qmul (pivot A i p) (rowDot (eliminate A R N i p) N l i) ≐ rowDot A N l i :=
@@ -185,33 +170,21 @@ theorem dot_eliminated (A R N i p l r : PTm n)
     (hi : Γ ⊢[PRAAx] lt i R) (hr : Γ ⊢[PRAAx] lt r R) (hne : Γ ⊢[PRAAx] neg (r ≐ i)) : Γ ⊢[PRAAx]
     rowDot (eliminate A R N i p) N l r ≐ qadd (rowDot A N l r)
       (qmul (qnegative (cell A r p)) (rowDot (eliminate A R N i p) N l i)) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift i) (Syn.shift R) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hi.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift R) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hr.shift
-  have ns : Γ.map Fm.shift ⊢[PRAAx] neg (Syn.shift r ≐ Syn.shift i) := by simpa only [Fm.shift,subst_neg,Fm.subst_eq,Syn.shift] using hne.shift
   apply GaussianInverseBinomialRows.linear_sum dotBody dotBody dotBody N
     (dotData (eliminate A R N i p) l r) (dotData A l r) (dotData (eliminate A R N i p) l i) (qnegative (cell A r p))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have low := (dot_body_at (Γ := Δ) (eliminate (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift i) (Syn.shift p))
-    (Syn.shift l) (Syn.shift r) (var 0)).eqTrans
-    ((qmul_congr ((eliminated_lookup _ _ _ _ _ _ _ rs.wk Prf.hyp0 ns.wk).eqTrans
+  ipra_enter [hj] with [hi, hr, hne]
+  refine ((dot_body_at _ _ _ _).eqTrans
+    ((qmul_congr ((eliminated_lookup _ _ _ _ _ _ _ hr hj hne).eqTrans
       (GaussianInverseBinomialRows.difference_negative_product _ _ _)) (.eqRefl _)).eqTrans
       ((distribute_right _ _ _).eqTrans
-        (qadd_congr (.eqRefl _) (GaussianReciprocalHorner.qmul_associative _ _ _))))
-  have high := qadd_congr (dot_body_at (Γ := Δ) (Syn.shift A) (Syn.shift l) (Syn.shift r) (var 0))
-    (qmul_congr (.eqRefl (qnegative (cell (Syn.shift A) (Syn.shift r) (Syn.shift p))))
-      ((dot_body_at (Γ := Δ) (eliminate (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift i) (Syn.shift p))
-        (Syn.shift l) (Syn.shift i) (var 0)).eqTrans
-        (qmul_congr (normalized_lookup _ _ _ _ _ _ hs.wk Prf.hyp0) (.eqRefl _))))
-  simpa only [Δ,Syn.shift,subst_dotData,subst_eliminate,GaussianRationalMetric.subst_qnegative,
-    subst_cell] using low.eqTrans high.eqSymm
+        (qadd_congr (.eqRefl _) (GaussianReciprocalHorner.qmul_associative _ _ _))))).eqTrans ?_
+  exact (qadd_congr (dot_body_at _ _ _ _)
+    (qmul_congr (.eqRefl _)
+      ((dot_body_at _ _ _ _).eqTrans (qmul_congr (normalized_lookup _ _ _ _ _ _ hi hj) (.eqRefl _))))).eqSymm
 
 theorem null_at (A R N l r : PTm n) (h : Γ ⊢[PRAAx] nullRows A R N l) (hr : Γ ⊢[PRAAx] lt r R) : Γ ⊢[PRAAx]
     rowDot A N l r ≐ qzero := by
-  have rule : Γ ⊢[PRAAx] lt r R ⟶ rowDot A N l r ≐ qzero := by
-    simpa only [nullRows,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_rowDot,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,GaussianRationalHorner.subst_qzero] using h.allE r
-  exact .impE rule hr
+  ipra_elim h at r with [hr] using [nullRows]
 
 theorem off_dot_when_pivot_zero (A R N i p l r : PTm n)
     (hi : Γ ⊢[PRAAx] lt i R) (hr : Γ ⊢[PRAAx] lt r R) (hne : Γ ⊢[PRAAx] neg (r ≐ i))
@@ -228,23 +201,13 @@ theorem null_forward (A R N i p l : PTm n) (hInput : Γ ⊢[PRAAx] input A R N i
     (dot_normalized _ _ _ _ _ _ (.andE₁ (.andE₂ hInput))).eqTrans
       ((qmul_congr (.eqRefl _) (null_at _ _ _ _ _ hNull (.andE₁ (.andE₂ hInput)))).eqTrans
         (GaussianRationalSyntheticDivision.qmul_zero_right _))
-  have ps : Γ.map Fm.shift ⊢[PRAAx]
-      rowDot (eliminate (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift i) (Syn.shift p))
-        (Syn.shift N) (Syn.shift l) (Syn.shift i) ≐ qzero := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_rowDot,subst_eliminate,Syn.shift,GaussianRationalHorner.subst_qzero] using pivotZero.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift i) (Syn.shift p) := by
-    simpa only [Fm.shift,subst_input,Syn.shift] using hInput.shift
-  have ns : Γ.map Fm.shift ⊢[PRAAx] nullRows (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift l) := by
-    simpa only [Fm.shift,subst_nullRows,Syn.shift] using hNull.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have result : Δ ⊢[PRAAx] rowDot (eliminate (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift i) (Syn.shift p))
-      (Syn.shift N) (Syn.shift l) (var 0) ≐ qzero := by
-    refine .orE (eq_or_ne (var 0) (Syn.shift i)) ?_ ?_
-    · exact (row_dot_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) Prf.hyp0).eqTrans ps.wk.wk
-    · exact (off_dot_when_pivot_zero _ _ _ _ _ _ _ (.andE₁ (.andE₂ hs.wk.wk)) Prf.hyp1 Prf.hyp0 ps.wk.wk).eqTrans
-        (null_at _ _ _ _ _ ns.wk.wk Prf.hyp1)
-  simpa only [Δ,Syn.shift,subst_eliminate] using result
+  ipra_enter [hr] with [pivotZero, hInput, hNull]
+  refine .orE (eq_or_ne (var 0) (Syn.shift i)) ?_ ?_
+  · ipra_branch heq with [pivotZero]
+    exact (row_dot_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) heq).eqTrans pivotZero
+  · ipra_branch hne with [hInput, hNull, hr, pivotZero]
+    exact (off_dot_when_pivot_zero _ _ _ _ _ _ _ (.andE₁ (.andE₂ hInput)) hr hne pivotZero).eqTrans
+      (null_at _ _ _ _ _ hNull hr)
 
 theorem null_backward (A R N i p l : PTm n) (hInput : Γ ⊢[PRAAx] input A R N i p)
     (hNull : Γ ⊢[PRAAx] nullRows (eliminate A R N i p) R N l) : Γ ⊢[PRAAx] nullRows A R N l := by
@@ -252,23 +215,13 @@ theorem null_backward (A R N i p l : PTm n) (hInput : Γ ⊢[PRAAx] input A R N 
   have pivotOld : Γ ⊢[PRAAx] rowDot A N l i ≐ qzero :=
     (dot_pivot_recovery _ _ _ _ _ _ hInput).eqSymm.eqTrans
       ((qmul_congr (.eqRefl _) pivotNew).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_right _))
-  have ps : Γ.map Fm.shift ⊢[PRAAx] rowDot (Syn.shift A) (Syn.shift N) (Syn.shift l) (Syn.shift i) ≐ qzero := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_rowDot,Syn.shift,GaussianRationalHorner.subst_qzero] using pivotOld.shift
-  have zs : Γ.map Fm.shift ⊢[PRAAx] rowDot
-      (eliminate (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift i) (Syn.shift p))
-        (Syn.shift N) (Syn.shift l) (Syn.shift i) ≐ qzero := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_rowDot,subst_eliminate,Syn.shift,GaussianRationalHorner.subst_qzero] using pivotNew.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift i) (Syn.shift p) := by
-    simpa only [Fm.shift,subst_input,Syn.shift] using hInput.shift
-  have ns : Γ.map Fm.shift ⊢[PRAAx] nullRows
-      (eliminate (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift i) (Syn.shift p)) (Syn.shift R) (Syn.shift N) (Syn.shift l) := by
-    simpa only [Fm.shift,subst_nullRows,subst_eliminate,Syn.shift] using hNull.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
+  ipra_enter [hr] with [pivotOld, pivotNew, hInput, hNull]
   refine .orE (eq_or_ne (var 0) (Syn.shift i)) ?_ ?_
-  · exact (row_dot_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) Prf.hyp0).eqTrans ps.wk.wk
-  · exact (off_dot_when_pivot_zero _ _ _ _ _ _ _ (.andE₁ (.andE₂ hs.wk.wk)) Prf.hyp1 Prf.hyp0 zs.wk.wk).eqSymm.eqTrans
-      (null_at _ _ _ _ _ ns.wk.wk Prf.hyp1)
+  · ipra_branch heq with [pivotOld]
+    exact (row_dot_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) heq).eqTrans pivotOld
+  · ipra_branch hne with [hInput, hNull, hr, pivotNew]
+    exact (off_dot_when_pivot_zero _ _ _ _ _ _ _ (.andE₁ (.andE₂ hInput)) hr hne pivotNew).eqSymm.eqTrans
+      (null_at _ _ _ _ _ hNull hr)
 
 theorem null_equivalence (A R N i p l : PTm n) (hInput : Γ ⊢[PRAAx] input A R N i p) : Γ ⊢[PRAAx]
     Fm.iff (nullRows A R N l) (nullRows (eliminate A R N i p) R N l) :=
@@ -279,12 +232,7 @@ theorem empty_dot (A l r : PTm n) : Γ ⊢[PRAAx] rowDot A zero l r ≐ qzero :=
 
 theorem null_rows_congr {A B R N l : PTm n} (hA : Γ ⊢[PRAAx] A ≐ B)
     (h : Γ ⊢[PRAAx] nullRows A R N l) : Γ ⊢[PRAAx] nullRows B R N l := by
-  simpa only [subst_nullRows,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.cons_val_three,Matrix.head_cons,Matrix.tail_cons] using
-    Prf.eqSubst (nullRows (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
-      ![A,R,N,l] ![B,R,N,l] (fun i => by fin_cases i; exact hA; exact .eqRefl _; exact .eqRefl _; exact .eqRefl _)
-      (by simpa only [subst_nullRows,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-        Matrix.cons_val_two,Matrix.cons_val_three,Matrix.head_cons,Matrix.tail_cons] using h)
+  ipra_eqSubst (nullRows (var 0) (Syn.shift R) (Syn.shift N) (Syn.shift l)) using hA, h
 
 /-! This PR5 returns the actual rectangular table itself. Lambda is an
 independent numerical proof query; no presumed null vector is a producer input. -/
