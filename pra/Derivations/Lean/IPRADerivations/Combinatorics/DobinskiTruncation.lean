@@ -1,6 +1,8 @@
 import IPRADerivations.Combinatorics.BellDobinski
 import IPRADerivations.Combinatorics.BellTouchardPower
 import IPRADerivations.Probability.Lotus
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # The exact truncation identity of Dobinski's formula (`bell_numbers_ipra`, `thm:dobinski`, `eq:finite-dobinski`)
@@ -103,36 +105,30 @@ theorem row_cm {j k N M c : PTm n} (hc : Γ ⊢[PRAAx] c ≐ ff M (monus M k)) :
       ff M (monus M k) * (stir N j * ff k j) :=
     congrMul ((fst_pair _ _).eqTrans hc)
       ((congrInst2 tB (.eqRefl _) (snd_pair _ _)).eqTrans (tB_at j N k))
-  refine ((row_at aD j k (pairT N M)).eqTrans (aD_at k j N M)).eqTrans (.eqTrans ?_ r.eqSymm)
-  ipra_ring
+  ipra_lc natEq ((row_at aD j k (pairT N M)).eqTrans (aD_at k j N M)) - natEq r
 
 theorem row_eval (k N M : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (rowB aD)) (succ N) (pairT k (pairT N M)) ≐
       pw k N * ff M (monus M k) := by
-  refine (sum_congr_bounded (rowB aD) (cmB tB) (pairT k (pairT N M))
-    (pairT (ff M (monus M k)) (pairT N k)) (succ N) (.allI (.impI ?_))).eqTrans
-    ((sum_const_mul tB (succ N) (ff M (monus M k)) (pairT N k)).eqTrans ?_)
-  · have e : Syn.shift (ff M (monus M k)) =
-        ff (Syn.shift M) (monus (Syn.shift M) (Syn.shift k)) := by simp [Syn.shift]
-    simp only [shift_pair]
-    exact row_cm (by rw [e]; exact .eqRefl _)
-  · apply deriveNat; ipra_simps
-    linear_combination 𝔞 (ff M (monus M k)) * natEq (stirling_powers (Γ := Γ) N k)
+  have h1 : Γ ⊢[PRAAx] ap2 (sumF (rowB aD)) (succ N) (pairT k (pairT N M)) ≐
+      ap2 (sumF (cmB tB)) (succ N) (pairT (ff M (monus M k)) (pairT N k)) := by
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hlt] using [shift_pair]
+    exact row_cm (.eqRefl _)
+  ipra_lc natEq h1 + natEq (sum_const_mul tB (succ N) (ff M (monus M k)) (pairT N k)) +
+    𝔞 (ff M (monus M k)) * natEq (stirling_powers (Γ := Γ) N k)
 
 /-! ## Columns: `(k)_j (M)_{M−k} = (M)_{M−(k−j)}` -/
 
 /-- `(j + i)_j (M)_{M−(j+i)} = (M)_{M−i}` for `j + i ≤ M`. -/
 theorem ff_shift {i j M : PTm n} (hi : Γ ⊢[PRAAx] le (j + i) M) :
     Γ ⊢[PRAAx] ff (j + i) j * ff M (monus M (j + i)) ≐ ff M (monus M i) := by
-  have eM := eq_add_of_le hi
-  have m1 : Γ ⊢[PRAAx] monus M (monus M (j + i)) ≐ j + i := monus_monus hi
-  have m2 : Γ ⊢[PRAAx] monus M i ≐ monus M (j + i) + j := by
-    have w : Γ ⊢[PRAAx] M ≐ i + (monus M (j + i) + j) := by
-      ipra_lc natEq eM
-    exact (congrMonus w (.eqRefl i)).eqTrans (add_monus' _ i)
+  have m2 : Γ ⊢[PRAAx] monus M i ≐ monus M (j + i) + j :=
+    (congrMonus (by ipra_lc natEq (eq_add_of_le hi) : Γ ⊢[PRAAx] M ≐ i + (monus M (j + i) + j))
+      (.eqRefl i)).eqTrans (add_monus' _ i)
   have k1 : Γ ⊢[PRAAx] ff M (monus M i) ≐ ff M (monus M (j + i)) * ff (j + i) j :=
     (congrFF (.eqRefl M) m2).eqTrans
-      ((ff_add M (monus M (j + i)) j).eqTrans (congrMul (.eqRefl _) (congrFF m1 (.eqRefl j))))
+      ((ff_add M (monus M (j + i)) j).eqTrans (congrMul (.eqRefl _) (congrFF (monus_monus hi) (.eqRefl j))))
   exact (mul_comm _ _).eqTrans k1.eqSymm
 
 theorem col_zero {k j N M : PTm n} (h : Γ ⊢[PRAAx] lt k j) :
@@ -156,27 +152,24 @@ theorem col_pt {i j N M s : PTm n} (hs : Γ ⊢[PRAAx] s ≐ stir N j)
 
 theorem add_le_of {i j M : PTm n} (hj : Γ ⊢[PRAAx] le j M)
     (hi : Γ ⊢[PRAAx] lt i (succ (monus M j))) : Γ ⊢[PRAAx] le (j + i) M := by
-  refine le_of_eq_add (d := monus (monus M j) i) ?_
-  ipra_lc natEq (eq_add_of_le hj) + natEq (eq_add_of_le (le_of_lt_succ hi))
+  ipra_le sl (le_of_lt_succ hi) with natEq (eq_add_of_le hj)
 
 theorem col_eval {j N M : PTm n} (hj : Γ ⊢[PRAAx] le j M) :
     Γ ⊢[PRAAx] ap2 (sumF (colB aD)) (succ M) (pairT j (pairT N M)) ≐
       stir N j * ap2 (sumF eD) (succ (monus M j)) M := by
-  have split : Γ ⊢[PRAAx] succ M ≐ j + succ (monus M j) := by
-    ipra_lc natEq (eq_add_of_le hj)
-  have hj' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift j) (Syn.shift M) := by
-    simpa [Fm.shift, Syn.shift] using hj.shift
-  refine (congrAp2 _ split (.eqRefl _)).eqTrans
-    ((sum_split (colB aD) j (succ (monus M j)) (pairT j (pairT N M))).eqTrans ?_)
-  refine (congrAdd (sum_zero_of_bounded _ _ _ (.allI (.impI ?_)))
-    ((sum_congr_bounded (offB (colB aD)) (cmB eD) (pairT j (pairT j (pairT N M)))
-      (pairT (stir N j) M) (succ (monus M j)) (.allI (.impI ?_))).eqTrans
-      (sum_const_mul eD (succ (monus M j)) (stir N j) M))).eqTrans (zero_add _)
-  · simp only [shift_pair]
-    exact col_zero Prf.hyp0
-  · have e : Syn.shift (stir N j) = stir (Syn.shift N) (Syn.shift j) := by simp [Syn.shift]
-    simp only [shift_pair, shift_succ, shift_monus]
-    exact col_pt (by rw [e]; exact .eqRefl _) (add_le_of hj'.wk Prf.hyp0)
+  have split : Γ ⊢[PRAAx] succ M ≐ j + succ (monus M j) := by ipra_lc natEq (eq_add_of_le hj)
+  have hz : Γ ⊢[PRAAx] ap2 (sumF (colB aD)) j (pairT j (pairT N M)) ≐ zero := by
+    refine sum_zero_of_bounded _ _ _ ?_
+    ipra_enter [hlt] using [shift_pair]
+    exact col_zero hlt
+  have hc : Γ ⊢[PRAAx] ap2 (sumF (offB (colB aD))) (succ (monus M j)) (pairT j (pairT j (pairT N M))) ≐
+      ap2 (sumF (cmB eD)) (succ (monus M j)) (pairT (stir N j) M) := by
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hlt] with [hj] using [shift_pair, shift_succ, shift_monus]
+    exact col_pt (.eqRefl _) (add_le_of hj hlt)
+  ipra_lc natEq (congrAp2 (sumF (colB aD)) split (.eqRefl (pairT j (pairT N M)))) +
+    natEq (sum_split (colB aD) j (succ (monus M j)) (pairT j (pairT N M))) +
+    natEq hz + natEq hc + natEq (sum_const_mul eD (succ (monus M j)) (stir N j) M)
 
 /-! ## The identity -/
 
@@ -184,23 +177,17 @@ theorem col_eval {j N M : PTm n} (hj : Γ ⊢[PRAAx] le j M) :
 `∑_{k ≤ M} k^N (M)_{M−k} = ∑_{j ≤ N} S(N, j) ∑_{i ≤ M−j} (M)_{M−i}`. -/
 theorem finite_dobinski {N M : PTm n} (h : Γ ⊢[PRAAx] le N M) :
     Γ ⊢[PRAAx] ap2 (sumF lB) (succ M) (pairT N M) ≐ ap2 (sumF rD) (succ N) (pairT N M) := by
-  have h' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift N) (Syn.shift M) := by
-    simpa [Fm.shift, Syn.shift] using h.shift
   have lhs : Γ ⊢[PRAAx] ap2 (sumF (oB aD)) (succ M) (pairT (succ N) (pairT N M)) ≐
       ap2 (sumF lB) (succ M) (pairT N M) := by
-    refine sum_congr_bounded (oB aD) lB (pairT (succ N) (pairT N M)) (pairT N M) (succ M)
-      (.allI (.impI ?_))
-    simp only [shift_pair, shift_succ]
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hlt] using [shift_pair, shift_succ]
     exact (oB_at aD _ _ _).eqTrans ((row_eval _ _ _).eqTrans (l_at _ _ _).eqSymm)
   have rhs : Γ ⊢[PRAAx] ap2 (sumF (pB aD)) (succ N) (pairT (succ M) (pairT N M)) ≐
       ap2 (sumF rD) (succ N) (pairT N M) := by
-    refine sum_congr_bounded (pB aD) rD (pairT (succ M) (pairT N M)) (pairT N M) (succ N)
-      (.allI (.impI ?_))
-    simp only [shift_pair, shift_succ]
-    rw [inst2_pB]
-    refine (congrAp2 (sumF (colB aD)) (fst_pair _ _)
-      (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans ?_
-    exact (col_eval (le_trans (le_of_lt_succ Prf.hyp0) h'.wk)).eqTrans (r_at _ _ _).eqSymm
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hlt] with [h] using [shift_pair, shift_succ, inst2_pB]
+    refine (congrAp2 (sumF (colB aD)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans ?_
+    exact (col_eval (le_trans (le_of_lt_succ hlt) h)).eqTrans (r_at _ _ _).eqSymm
   exact lhs.eqSymm.eqTrans ((fubini aD (succ M) (succ N) (pairT N M)).eqTrans rhs)
 
 end LeanProofs.IPRA.Combinatorics.DobinskiTruncation

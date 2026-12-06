@@ -1,4 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.QuadraticReciprocity
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The second supplementary law
@@ -65,11 +66,10 @@ theorem v10 : Γ ⊢[PRAAx] (one : PTm n) + zero ≐ one := add_zero _
 /-- `[x ≥ 1] + (1 − x) = 1`. -/
 theorem sg_compl (x : PTm n) : Γ ⊢[PRAAx] sg x + monus one x ≐ one := by
   refine .orE (zero_or_succ x) ?_ ?_
-  · have h0 : ((x ≐ zero) :: Γ) ⊢[PRAAx] x ≐ zero := Prf.hyp0
-    exact (congrAdd ((congrSg h0).eqTrans sg_zero) ((congrMonus (.eqRefl _) h0).eqTrans (monus_zero _))).eqTrans v01
-  · have h1 : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] x ≐ succ (pred x) := Prf.hyp0
-    exact (congrAdd (sg_pos h1) ((congrMonus (.eqRefl _) h1).eqTrans
-      (Order.succ_le_succ (zero_monus _)))).eqTrans v10
+  · ipra_branch h0
+    ipra_lc natEq ((congrSg h0).eqTrans sg_zero) + natEq ((congrMonus (.eqRefl one) h0).eqTrans (monus_zero _))
+  · ipra_branch h1
+    ipra_lc natEq (sg_pos h1) + natEq ((congrMonus (.eqRefl one) h1).eqTrans (Order.succ_le_succ (zero_monus _)))
 
 /-- `e_i + [2 (i + 1) ≤ h] = 1` for `i < h`. -/
 theorem pt {p i : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * half p + one) (hi : Γ ⊢[PRAAx] lt i (half p)) :
@@ -80,23 +80,16 @@ theorem pt {p i : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * half p + one) (hi : Γ 
 /-- `N_p(2) + ⌊h/2⌋ = h` for `p = 2h + 1`. -/
 theorem count_two {p : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * half p + one) :
     Γ ⊢[PRAAx] ap2 (sumF eB) (half p) (pairT p two) + quo (half p) two ≐ half p := by
-  have ep' : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift p ≐ two * half (Syn.shift p) + one := by
-    simpa [Fm.shift, Syn.shift, subst_ap1] using ep.shift
-  have sH : Syn.shift (half p) = half (Syn.shift p) := by simp [Syn.shift, subst_ap1]
-  have s1 : Syn.shift (pairT (pairT p two) (pairT one (half p))) =
-      pairT (pairT (Syn.shift p) two) (pairT one (half (Syn.shift p))) := by simp [Syn.shift, subst_ap1]
   have c1 : Γ ⊢[PRAAx] ap2 (sumF (mixB eB IB)) (half p) (pairT (pairT p two) (pairT one (half p))) ≐ half p := by
-    refine (sum_congr_bounded _ (one : PTm 2) _ (pairT (pairT p two) (pairT one (half p))) _
-      (.allI (.impI ?_))).eqTrans (sum_ones _ _)
-    rw [s1, sH, one_inst]
+    refine (sum_congr_bounded _ (one : PTm 2) _ (pairT (pairT p two) (pairT one (half p))) _ ?_).eqTrans
+      (sum_ones _ _)
+    ipra_enter [hlt] with [ep] using [one_inst]
     refine (mix_at eB IB _ _ _).eqTrans ?_
     rw [inst2_eB]
-    exact (congrAdd (congrE (.eqRefl _) (fst_pair _ _) (snd_pair _ _)) (IB_at _ _ _)).eqTrans
-      (pt ep'.wk Prf.hyp0)
-  have c2 := sum_mix (Γ := Γ) eB IB (half p) (pairT p two) (pairT one (half p))
+    exact (congrAdd (congrE (.eqRefl _) (fst_pair _ _) (snd_pair _ _)) (IB_at _ _ _)).eqTrans (pt ep hlt)
   have c3 : Γ ⊢[PRAAx] ap2 (sumF IB) (half p) (pairT one (half p)) ≐ quo (half p) two :=
     row_count (quo_le_self one (half p))
-  exact (congrAdd (.eqRefl _) c3.eqSymm).eqTrans (c2.eqSymm.eqTrans c1)
+  ipra_lc -natEq (sum_mix (Γ := Γ) eB IB (half p) (pairT p two) (pairT one (half p))) + natEq c1 - natEq c3
 
 /-! ## The parity of `h − ⌊h/2⌋` -/
 
@@ -127,46 +120,33 @@ theorem par_two {h N : PTm n} (hN : Γ ⊢[PRAAx] N + quo h two ≐ h) :
   have rl := rem_lt' (Γ := Γ) two_pos' h
   have eN := n_alg hN d
   refine .orE (zero_or_succ (rem h two)) ?_ ?_
-  · let C : List (Fm PTm n) := (rem h two ≐ zero) :: Γ
-    have r0 : C ⊢[PRAAx] rem h two ≐ zero := Prf.hyp0
-    have eh : C ⊢[PRAAx] h ≐ two * quo h two := d.wk.eqTrans ((congrAdd (.eqRefl _) r0).eqTrans (add_zero _))
-    have q : C ⊢[PRAAx] quo (h * succ h) two ≐ quo h two * succ (two * quo h two) :=
-      quo_eq two_pos' (even_alg eh) (zero_lt_succ _)
-    have pq : C ⊢[PRAAx] par (quo (h * succ h) two) ≐ par (quo h two) :=
-      (congrAp1 parF (q.eqTrans (q_even _))).eqTrans (par_add_two _ _)
-    have pn : C ⊢[PRAAx] par N ≐ par (quo h two) :=
-      congrAp1 parF (eN.wk.eqTrans ((congrAdd (.eqRefl _) r0).eqTrans (add_zero _)))
-    exact pn.eqTrans pq.eqSymm
-  · let C : List (Fm PTm n) := (rem h two ≐ succ (pred (rem h two))) :: Γ
-    have hs : C ⊢[PRAAx] rem h two ≐ succ (pred (rem h two)) := Prf.hyp0
+  · ipra_branch r0 with [d, eN]
+    let C := (rem h two ≐ zero) :: Γ
+    have eh : C ⊢[PRAAx] h ≐ two * quo h two := by ipra_lc natEq d + natEq r0
+    have q := quo_eq two_pos' (even_alg eh) (zero_lt_succ _)
+    exact (congrAp1 parF (by ipra_lc natEq eN + natEq r0 : C ⊢[PRAAx] N ≐ quo h two)).eqTrans
+      ((congrAp1 parF (q.eqTrans (q_even _))).eqTrans (par_add_two _ _)).eqSymm
+  · ipra_branch hs with [d, rl, eN]
+    let C := (rem h two ≐ succ (pred (rem h two))) :: Γ
     have r1 : C ⊢[PRAAx] rem h two ≐ one := by
-      have l : C ⊢[PRAAx] le (pred (rem h two)) zero :=
-        Order.le_of_lt_succ ((congrMonus hs.eqSymm (.eqRefl _)).eqTrans
-          ((succ_monus_succ _ _).eqSymm.eqTrans rl.wk))
+      have l : C ⊢[PRAAx] le (pred (rem h two)) zero := by ipra_le sl rl with natEq hs
       exact hs.eqTrans (congrSucc (le_antisymm l (zero_le _)))
-    have eh : C ⊢[PRAAx] h ≐ two * quo h two + one := d.wk.eqTrans (congrAdd (.eqRefl _) r1)
-    have q : C ⊢[PRAAx] quo (h * succ h) two ≐ succ (two * quo h two) * succ (quo h two) :=
-      quo_eq two_pos' (odd_alg eh) (zero_lt_succ _)
-    have pq : C ⊢[PRAAx] par (quo (h * succ h) two) ≐ par (succ (quo h two)) :=
-      (congrAp1 parF (q.eqTrans (q_odd _))).eqTrans (par_add_two _ _)
-    have pn : C ⊢[PRAAx] par N ≐ par (succ (quo h two)) :=
-      congrAp1 parF (eN.wk.eqTrans ((congrAdd (.eqRefl _) r1).eqTrans (succ_alg _)))
-    exact pn.eqTrans pq.eqSymm
+    have eh : C ⊢[PRAAx] h ≐ two * quo h two + one := by ipra_lc natEq d + natEq r1
+    have q := quo_eq two_pos' (odd_alg eh) (zero_lt_succ _)
+    exact (congrAp1 parF (by ipra_lc natEq eN + natEq r1 : C ⊢[PRAAx] N ≐ succ (quo h two))).eqTrans
+      ((congrAp1 parF (q.eqTrans (q_odd _))).eqTrans (par_add_two _ _)).eqSymm
 
 /-! ## The law -/
 
 /-- `eq:two`: `signBit p 2 = par ⌊h (h + 1)/2⌋` for an odd prime `p = 2h + 1`, where `h (h + 1)/2 = (p² − 1)/8`. -/
 theorem two_law {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one) :
     Γ ⊢[PRAAx] signBit p two ≐ par (quo (half p * succ (half p)) two) := by
-  have hq := prime_two hp
-  have hp1 := p_pos hq
+  have hq := prime_two hp; have hp1 := p_pos hq
   have nd : Γ ⊢[PRAAx] neg (dvd p two) := by
-    refine .impI ?_
-    have l := dvd_le' (Γ := dvd p two :: Γ) hp1.wk Prf.hyp0 two_pos'
-    have e : (dvd p two :: Γ) ⊢[PRAAx] p ≐ two := le_antisymm l hq.wk
-    exact pred_ne_one hp1.wk hodd.wk _ ((congrPred e).eqTrans (pred_succ _))
-  have hc : Γ ⊢[PRAAx] gcd p two ≐ one := gcd_prime hp nd
-  exact (sign_eq p two).eqTrans ((gauss_lemma hp hodd two_pos' hc).eqSymm.eqTrans
+    ipra_enter [hd] with [hp1, hq, hodd]
+    have e : (dvd p two :: Γ) ⊢[PRAAx] p ≐ two := le_antisymm (dvd_le' hp1 hd two_pos') hq
+    exact pred_ne_one hp1 hodd _ ((congrPred e).eqTrans (pred_succ _))
+  exact (sign_eq p two).eqTrans ((gauss_lemma hp hodd two_pos' (gcd_prime hp nd)).eqSymm.eqTrans
     (par_two (count_two (odd_of hodd))))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.SecondSupplement

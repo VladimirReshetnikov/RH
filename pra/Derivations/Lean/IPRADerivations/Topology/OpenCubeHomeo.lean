@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # The open cube is homeomorphic to Euclidean space
@@ -37,17 +39,12 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 /-- `monus (x + c) (y + c) = monus x y`. -/
 theorem monus_add_cancel (x y c : PTm n) : Γ ⊢[PRAAx] monus (x + c) (y + c) ≐ monus x y := by
   refine .orE (le_total y x) ?_ ?_
-  · let C : List (Fm PTm n) := le y x :: Γ
-    have e := natEq (eq_add_of_le (Prf.hyp0 : C ⊢[PRAAx] le y x))
-    have h1 : C ⊢[PRAAx] le (y + c) (x + c) := le_of_eq_add (d := monus x y) (by
-      ipra_lc e)
-    ipra_lc e - natEq (eq_add_of_le h1)
-  · let C : List (Fm PTm n) := le x y :: Γ
-    have h0 : C ⊢[PRAAx] monus x y ≐ zero := Prf.hyp0
-    have h1 : C ⊢[PRAAx] le (x + c) (y + c) := by
-      have e := natEq (eq_add_of_le (Prf.hyp0 : C ⊢[PRAAx] le x y))
-      exact le_of_eq_add (d := monus y x) (by apply deriveNat; ipra_simps; linear_combination e)
-    exact (h1 : C ⊢[PRAAx] monus (x + c) (y + c) ≐ zero).eqTrans h0.eqSymm
+  · ipra_branch h
+    have h1 : le y x :: Γ ⊢[PRAAx] le (y + c) (x + c) := by ipra_le sl h
+    ipra_lc natEq (eq_add_of_le h) - natEq (eq_add_of_le h1)
+  · ipra_branch h
+    have h1 : le x y :: Γ ⊢[PRAAx] le (x + c) (y + c) := by ipra_le sl h
+    exact h1.eqTrans h.eqSymm
 
 /-! ## The forward map -/
 
@@ -61,14 +58,12 @@ theorem fwd_same (t u : PTm n) : Γ ⊢[PRAAx] absd (t * succ u) (u * succ t) �
 /-- `|h(t) − h(u)| ≤ |t − u|` for `t, u ≥ 0`, cleared: `|t(1+u) − u(1+t)| ≤ |t − u| (1+t)(1+u)`. -/
 theorem fwd_same_le (t u : PTm n) :
     Γ ⊢[PRAAx] le (absd (t * succ u) (u * succ t)) (absd t u * (succ t * succ u)) := by
-  refine le_of_eq_add (d := absd t u * (t + u + t * u)) ?_
-  ipra_lc -natEq (fwd_same (Γ := Γ) t u)
+  ipra_le 𝔞 (absd t u) * (𝔞 t + 𝔞 u + 𝔞 t * 𝔞 u) with -natEq (fwd_same (Γ := Γ) t u)
 
 /-- `|h(t)| + |h(u)| ≤ |t| + |u|`, cleared: `t(1+u) + u(1+t) ≤ (t + u)(1+t)(1+u)`. -/
 theorem fwd_opp (t u : PTm n) :
     Γ ⊢[PRAAx] le (t * succ u + u * succ t) ((t + u) * (succ t * succ u)) := by
-  refine le_of_eq_add (d := t * t + u * u + t * t * u + t * u * u) ?_
-  ipra_ring
+  ipra_le 𝔞 t * 𝔞 t + 𝔞 u * 𝔞 u + 𝔞 t * 𝔞 t * 𝔞 u + 𝔞 t * 𝔞 u * 𝔞 u
 
 /-- `h(t) < 1`: `t < 1 + t`. -/
 theorem fwd_bound (t : PTm n) : Γ ⊢[PRAAx] lt t (succ t) := le_refl _
@@ -88,58 +83,38 @@ theorem inv_same {σ τ M : PTm n} (hs : Γ ⊢[PRAAx] le σ M) (ht : Γ ⊢[PRA
     (monus_add_cancel _ _ (σ * τ)).eqSymm.eqTrans (congrMonus a2 a1)
   refine (congrAdd m1 m2).eqTrans ?_
   refine .orE (le_total σ τ) ?_ ?_
-  · let C : List (Fm PTm n) := le σ τ :: Γ
-    have h : C ⊢[PRAAx] le σ τ := Prf.hyp0
-    have z1 : C ⊢[PRAAx] monus σ τ ≐ zero := h
-    have z2 : C ⊢[PRAAx] monus (M * σ) (M * τ) ≐ zero := le_mul_mono (le_refl M) h
-    have d := natEq (eq_add_of_le h)
-    have dM := natEq (eq_add_of_le (le_mul_mono (le_refl M) h : C ⊢[PRAAx] le (M * σ) (M * τ)))
-    have zz1 := natEq z1
-    have zz2 := natEq z2
-    apply deriveNat; ipra_simps
-    linear_combination zz2 - dM - 𝔞 M * zz1 + 𝔞 M * d
-  · let C : List (Fm PTm n) := le τ σ :: Γ
-    have h : C ⊢[PRAAx] le τ σ := Prf.hyp0
-    have z1 : C ⊢[PRAAx] monus τ σ ≐ zero := h
-    have z2 : C ⊢[PRAAx] monus (M * τ) (M * σ) ≐ zero := le_mul_mono (le_refl M) h
-    have d := natEq (eq_add_of_le h)
-    have dM := natEq (eq_add_of_le (le_mul_mono (le_refl M) h : C ⊢[PRAAx] le (M * τ) (M * σ)))
-    have zz1 := natEq z1
-    have zz2 := natEq z2
-    apply deriveNat; ipra_simps
-    linear_combination zz2 - dM - 𝔞 M * zz1 + 𝔞 M * d
+  · ipra_branch h
+    have hM : le σ τ :: Γ ⊢[PRAAx] le (M * σ) (M * τ) := by ipra_le 𝔞 M * sl h
+    ipra_lc natEq hM - natEq (eq_add_of_le hM) - 𝔞 M * natEq h + 𝔞 M * natEq (eq_add_of_le h)
+  · ipra_branch h
+    have hM : le τ σ :: Γ ⊢[PRAAx] le (M * τ) (M * σ) := by ipra_le 𝔞 M * sl h
+    ipra_lc natEq hM - natEq (eq_add_of_le hM) - 𝔞 M * natEq h + 𝔞 M * natEq (eq_add_of_le h)
 
 /-- `D² ≤ (M − σ)(M − τ)` for `σ, τ ≤ M − D`. -/
 theorem inv_den {σ τ M D : PTm n} (hs : Γ ⊢[PRAAx] le (σ + D) M) (ht : Γ ⊢[PRAAx] le (τ + D) M) :
     Γ ⊢[PRAAx] le (D * D) (monus M σ * monus M τ) := by
-  have ls : Γ ⊢[PRAAx] le σ M := le_trans (le_of_eq_add (d := D) (.eqRefl _)) hs
-  have lt' : Γ ⊢[PRAAx] le τ M := le_trans (le_of_eq_add (d := D) (.eqRefl _)) ht
-  have a : Γ ⊢[PRAAx] le D (monus M σ) := le_of_eq_add (d := monus M (σ + D)) (by
-    ipra_lc natEq (eq_add_of_le hs) - natEq (eq_add_of_le ls))
-  have b : Γ ⊢[PRAAx] le D (monus M τ) := le_of_eq_add (d := monus M (τ + D)) (by
-    ipra_lc natEq (eq_add_of_le ht) - natEq (eq_add_of_le lt'))
-  exact le_mul_mono a b
+  have ls : Γ ⊢[PRAAx] le σ M := by ipra_le sl hs + 𝔞 D
+  have lt' : Γ ⊢[PRAAx] le τ M := by ipra_le sl ht + 𝔞 D
+  ipra_le sl hs * sl ht + 𝔞 D * sl hs + 𝔞 D * sl ht with
+    -𝔞 (monus M τ) * natEq (eq_add_of_le ls) - (𝔞 M - 𝔞 σ) * natEq (eq_add_of_le lt')
 
 /-- `|h⁻¹(s) − h⁻¹(v)| ≤ |s − v|/δ²` for `s = σ/M`, `v = τ/M` of the same sign, `σ, τ ≤ M − D`:
 `D² |σ(M−τ) − τ(M−σ)| ≤ M |σ − τ| (M−σ)(M−τ)`. -/
 theorem inv_same_le {σ τ M D : PTm n} (hs : Γ ⊢[PRAAx] le (σ + D) M) (ht : Γ ⊢[PRAAx] le (τ + D) M) :
     Γ ⊢[PRAAx] le (D * D * absd (σ * monus M τ) (τ * monus M σ)) (M * absd σ τ * (monus M σ * monus M τ)) := by
-  have ls : Γ ⊢[PRAAx] le σ M := le_trans (le_of_eq_add (d := D) (.eqRefl _)) hs
-  have lt' : Γ ⊢[PRAAx] le τ M := le_trans (le_of_eq_add (d := D) (.eqRefl _)) ht
-  have e := inv_same ls lt'
-  have m := le_mul_mono (inv_den hs ht) (le_refl (M * absd σ τ))
-  exact le_congr (congrMul (.eqRefl _) e).eqSymm (mul_comm _ _) m
+  have ls : Γ ⊢[PRAAx] le σ M := by ipra_le sl hs + 𝔞 D
+  have lt' : Γ ⊢[PRAAx] le τ M := by ipra_le sl ht + 𝔞 D
+  ipra_le 𝔞 (M * absd σ τ) * sl (inv_den hs ht) with -𝔞 (D * D) * natEq (inv_same ls lt')
 
 /-- Across zero: `D² (σ(M−τ) + τ(M−σ)) ≤ M (σ + τ)(M−σ)(M−τ)`, i.e. `|h⁻¹(s)| + |h⁻¹(v)| ≤ (|s| + |v|)/δ²`. -/
 theorem inv_opp {σ τ M D : PTm n} (hs : Γ ⊢[PRAAx] le (σ + D) M) (ht : Γ ⊢[PRAAx] le (τ + D) M) :
     Γ ⊢[PRAAx] le (D * D * (σ * monus M τ + τ * monus M σ)) (M * (σ + τ) * (monus M σ * monus M τ)) := by
-  have ls : Γ ⊢[PRAAx] le σ M := le_trans (le_of_eq_add (d := D) (.eqRefl _)) hs
-  have lt' : Γ ⊢[PRAAx] le τ M := le_trans (le_of_eq_add (d := D) (.eqRefl _)) ht
-  have num : Γ ⊢[PRAAx] le (σ * monus M τ + τ * monus M σ) (M * (σ + τ)) :=
-    le_of_eq_add (d := two * (σ * τ)) (by
-      ipra_lc 𝔞 σ * natEq (eq_add_of_le lt') + 𝔞 τ * natEq (eq_add_of_le ls))
-  have m := le_mul_mono (inv_den hs ht) num
-  exact le_congr (.eqRefl _) (by ipra_ring) m
+  have ls : Γ ⊢[PRAAx] le σ M := by ipra_le sl hs + 𝔞 D
+  have lt' : Γ ⊢[PRAAx] le τ M := by ipra_le sl ht + 𝔞 D
+  have num : Γ ⊢[PRAAx] le (σ * monus M τ + τ * monus M σ) (M * (σ + τ)) := by
+    ipra_le 2 * 𝔞 σ * 𝔞 τ with 𝔞 σ * natEq (eq_add_of_le lt') + 𝔞 τ * natEq (eq_add_of_le ls)
+  ipra_le sl (inv_den hs ht) * sl num + 𝔞 (D * D) * sl num +
+    𝔞 (σ * monus M τ + τ * monus M σ) * sl (inv_den hs ht)
 
 /-! ## The maps are inverse -/
 
