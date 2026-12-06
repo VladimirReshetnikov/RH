@@ -4,6 +4,8 @@ import IPRADerivations.Core.Division
 import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.Search
 import IPRADerivations.Core.SumOrder
+import IPRADerivations.Foundations.FilteredEnumerationCode
+import IPRADerivations.Foundations.FiniteFiberGrouping
 
 /-! A bounded search finds a fiber whose count times the number of
 possible values covers the whole finite domain. -/
@@ -36,6 +38,75 @@ ipra_subst count [subst_inst2,subst_pairT]
 theorem count_at (f : PTm 2) (M x j : PTm n) :
     Γ ⊢[PRAAx] count f M x j ≐ ap2 (sumF (colB (indicatorMatrix f))) M (pairT j x) :=
   pB_at (indicatorMatrix f) j M x
+
+private def classBody (f : PTm 2) : PTm 2 := colB (indicatorMatrix f)
+
+private theorem class_body_at (f : PTm 2) (i j x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (classBody f) i (pairT j x) ≐ eqb (inst2 f i x) j := by
+  rw [classBody,inst2_colB,indicator_at]
+  exact Common.congrEqb (congrInst2 f (.eqRefl i) (snd_pair j x)) (fst_pair j x)
+
+/-- The primitive-recursive list of exactly the bounded indices in
+the given class, in increasing order. -/
+def classList (f : PTm 2) (M x j : PTm n) : PTm n :=
+  Foundations.FilteredEnumerationCode.list (classBody f) M (pairT j x)
+
+/-- A class member's position is its rank among the matching input
+indices. -/
+def classRank (f : PTm 2) (x j e : PTm n) : PTm n :=
+  Foundations.FilteredEnumeration.rank (classBody f) e (pairT j x)
+
+namespace ClassList
+
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.BoundedReflection (inst2_sgB eqb_cases eq_of_eqb one_ne_zero)
+
+private theorem rank_count (f : PTm 2) (M x j : PTm n) :
+    Γ ⊢[PRAAx] classRank f x j M ≐ count f M x j := by
+  apply Prf.eqTrans _ (count_at f M x j).eqSymm
+  apply sum_congr_bounded
+  ipra_enter [hi] using [shift_pairT]
+  rw [inst2_sgB]
+  have read := class_body_at (Γ := lt (var 0 : PTm (n+1)) (Syn.shift M) :: Γ.map Fm.shift)
+    f (var 0) (Syn.shift j) (Syn.shift x)
+  have sgRead := Common.congrSg read
+  exact sgRead.eqTrans
+    ((Foundations.FiniteFiberGrouping.sg_eqb _ _).eqTrans read.eqSymm)
+
+theorem length_eq (f : PTm 2) (M x j : PTm n) :
+    Γ ⊢[PRAAx] length (classList f M x j) ≐ count f M x j :=
+  (Foundations.FilteredEnumerationCode.list_length _ _ _).eqTrans (rank_count f M x j)
+
+theorem member (f : PTm 2) (M x j r : PTm n) (hr : Γ ⊢[PRAAx] lt r (count f M x j)) :
+    let e := entry (classList f M x j) r
+    Γ ⊢[PRAAx] lt e M ⋏ inst2 f e x ≐ j := by
+  intro e
+  have live : Γ ⊢[PRAAx] lt r (Foundations.FilteredEnumerationCode.count (classBody f) M (pairT j x)) :=
+    lt_congr (.eqRefl _) (rank_count f M x j).eqSymm hr
+  have m := Foundations.FilteredEnumerationCode.entry_valid (classBody f) M (pairT j x) r live
+  have read := class_body_at (Γ := Γ) f e j x
+  refine .andI (Foundations.FilteredEnumerationCode.entry_bound (classBody f) M (pairT j x) r live) ?_
+  refine .orE (eqb_cases (inst2 f e x) j) ?_ (eq_of_eqb Prf.hyp0)
+  exact .botE _ (m.wk.impE (read.wk.eqTrans Prf.hyp0))
+
+theorem listed (f : PTm 2) (M x j e : PTm n)
+    (he : Γ ⊢[PRAAx] lt e M) (hc : Γ ⊢[PRAAx] inst2 f e x ≐ j) :
+    Γ ⊢[PRAAx] lt (classRank f x j e) (count f M x j) ⋏
+      entry (classList f M x j) (classRank f x j e) ≐ e := by
+  have nonzero : Γ ⊢[PRAAx] neg (inst2 (classBody f) e (pairT j x) ≐ zero) := by
+    have read := (class_body_at (Γ := Γ) f e j x).eqTrans (eqb_of_eq hc)
+    exact .impI (one_ne_zero _ (read.eqSymm.wk.eqTrans Prf.hyp0))
+  have found := Foundations.FilteredEnumerationCode.listed (classBody f) M (pairT j x) e he nonzero
+  exact .andI (lt_congr (.eqRefl _) (rank_count f M x j) found.andE₁) found.andE₂
+
+theorem increasing (f : PTm 2) (M x j r s : PTm n)
+    (hrs : Γ ⊢[PRAAx] lt r s) (hs : Γ ⊢[PRAAx] lt s (count f M x j)) :
+    Γ ⊢[PRAAx] lt (entry (classList f M x j) r) (entry (classList f M x j) s) :=
+  Foundations.FilteredEnumerationCode.increasing (classBody f) M (pairT j x) r s hrs
+    (lt_congr (.eqRefl _) (rank_count f M x j).eqSymm hs)
+
+end ClassList
 
 private theorem row_is_one (f : PTm 2) (R x i : PTm n)
     (hi : Γ ⊢[PRAAx] lt (inst2 f i x) R) :
