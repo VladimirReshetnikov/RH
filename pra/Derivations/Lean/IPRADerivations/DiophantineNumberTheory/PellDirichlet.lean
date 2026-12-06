@@ -36,15 +36,14 @@ theorem sqrt_add_le {u v b d D : PTm n} (h₁ : Γ ⊢[PRAAx] le (u * u) (v * v 
     Γ ⊢[PRAAx] le ((u + b) * (u + b)) ((v + d) * (v + d) * D) := by
   have x : Γ ⊢[PRAAx] le (u * b) (v * d * D) :=
     le_of_sq_le (le_congr (by ipra_ring) (by ipra_ring) (le_mul_mono h₁ h₂))
-  refine le_congr ?_ ?_ (le_add_mono (le_add_mono h₁ (le_add_mono x x)) h₂) <;> (ipra_ring)
+  ipra_le sl h₁ + 2 * sl x + sl h₂
 
 /-- The strict dual: `v√D ≤ u`, `d√D < b` give `(v + d)√D < u + b`. -/
 theorem sqrt_add_lt {u v b d D : PTm n} (h₁ : Γ ⊢[PRAAx] le (v * v * D) (u * u)) (h₂ : Γ ⊢[PRAAx] lt (d * d * D) (b * b)) :
     Γ ⊢[PRAAx] lt ((v + d) * (v + d) * D) ((u + b) * (u + b)) := by
   have x : Γ ⊢[PRAAx] le (v * d * D) (u * b) :=
-    le_of_sq_le (le_congr (by ipra_ring) (by ipra_ring)
-      (le_mul_mono h₁ (le_of_lt h₂)))
-  refine le_congr ?_ ?_ (le_add_mono (le_add_mono h₁ (le_add_mono x x)) h₂) <;> (ipra_ring)
+    le_of_sq_le (le_congr (by ipra_ring) (by ipra_ring) (le_mul_mono h₁ (le_of_lt h₂)))
+  ipra_le sl h₁ + 2 * sl x + sl h₂
 
 /-! ## The bins -/
 
@@ -57,23 +56,16 @@ abbrev tj (D j : PTm n) : PTm n := isqrt (D * (j * j))
 abbrev wj (D Q j : PTm n) : PTm n := isqrt (D * (Q * Q) * (j * j))
 
 theorem bB_at (j D Q : PTm n) : Γ ⊢[PRAAx] inst2 bB j (pairT D Q) ≐ monus (wj D Q j) (Q * tj D j) := by
-  have e : inst2 bB j (pairT D Q) = monus (isqrt (fstT (pairT D Q) * (sndT (pairT D Q) * sndT (pairT D Q)) * (j * j)))
-      (sndT (pairT D Q) * isqrt (fstT (pairT D Q) * (j * j))) := by simp [inst2]
-  rw [e]
-  have f : Γ ⊢[PRAAx] fstT (pairT D Q) ≐ D := fst_pair _ _
-  have s : Γ ⊢[PRAAx] sndT (pairT D Q) ≐ Q := snd_pair _ _
-  exact congrMonus (congrAp1 _ (congrMul (congrMul f (congrMul s s)) (.eqRefl _)))
-    (congrMul s (congrAp1 _ (congrMul f (.eqRefl _))))
+  ipra_congr (monus (wj (var 1) (var 2) (var 0)) (var 2 * tj (var 1) (var 0)) : PTm 3)
+    with [.eqRefl j, fst_pair D Q, snd_pair D Q] using [inst2]
 
 /-- `Q t_j ≤ w_j < Q (t_j + 1)`. -/
 theorem w_bounds {Q : PTm n} (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) (D j : PTm n) :
     Γ ⊢[PRAAx] le (Q * tj D j) (wj D Q j) ⋏ lt (wj D Q j) (Q * succ (tj D j)) := by
-  refine .andI (le_isqrt (le_congr (by ipra_ring) (by ipra_ring)
-    (mul_le_mul_right (Q * Q) (isqrt_le (D * (j * j)))))) ?_
-  refine lt_of_sq_lt (lt_of_le_of_lt (isqrt_le _) ?_)
-  have gap := Order.mul_lt_mul_right (c := Q * Q) (Common.one_le_of_pos (pos_mul hQ hQ))
-    (lt_isqrt_succ_sq (D * (j * j)))
-  exact lt_congr (by ipra_ring) (by ipra_ring) gap
+  have hQ1 := one_le_of_pos hQ
+  refine .andI (le_isqrt (by ipra_le 𝔞 Q * 𝔞 Q * sl (isqrt_le (D * (j * j))))) (lt_of_sq_lt ?_)
+  ipra_le sl (isqrt_le (D * (Q * Q) * (j * j))) + 𝔞 Q * 𝔞 Q * sl (lt_isqrt_succ_sq (D * (j * j))) +
+    sl hQ1 * sl hQ1 + 2 * sl hQ1
 
 /-! ## The construction -/
 
@@ -91,33 +83,19 @@ theorem dirichlet {D Q : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D)) (hQ : �
        lt (monus (Q * dp D Q) one * monus (Q * dp D Q) one) (Q * dq D Q * (Q * dq D Q) * D))))) := by
   -- Every bin is below `Q`.
   have hr : Γ ⊢[PRAAx] Permutation.rangeAll bB Q (pairT D Q) := by
-    have hQ' := Common.pos_shift hQ
-    refine .allI ?_
-    rw [shift_pairT]
-    have wb := w_bounds hQ' (Syn.shift D) (var 0)
-    have e := eq_add_of_le (Prf.andE₁ wb)
-    refine lt_congr (bB_at _ _ _).eqSymm (.eqRefl _) (le_of_add_le_add_right (c := Syn.shift Q * tj (Syn.shift D) (var 0)) ?_)
-    refine le_congr ?_ ?_ (Prf.andE₂ wb)
-    · ipra_lc natEq e
-    · ipra_ring
+    refine .allI ?_; rw [shift_pairT]
+    have wb := w_bounds (Common.pos_shift hQ) (Syn.shift D) (var 0)
+    ipra_le sl wb.andE₂ with natEq (eq_add_of_le wb.andE₁) - natEq (bB_at (var 0) (Syn.shift D) (Syn.shift Q))
   have ph := Pigeonhole.pigeonhole (S := bB) hr
-  have hIJ := Prf.andE₁ ph
-  have hJQ := Prf.andE₁ (Prf.andE₂ ph)
-  have hb := Prf.andE₂ (Prf.andE₂ ph)
   -- `J = I + q`, `t_J = t_I + p`, `w_J = w_I + Q p`.
-  have eJ := eq_add_of_le (le_of_lt hIJ)
-  have hq1 : Γ ⊢[PRAAx] le one (dq D Q) := le_of_add_le_add_right (c := Iz D Q)
-    (le_congr (by ipra_ring) (eJ.eqTrans (add_comm _ _)) hIJ)
+  have eJ := eq_add_of_le (le_of_lt ph.andE₁)
+  have hq1 : Γ ⊢[PRAAx] le one (dq D Q) := by ipra_le sl ph.andE₁ with natEq eJ
   have htm : Γ ⊢[PRAAx] le (tj D (Iz D Q)) (tj D (Jz D Q)) :=
-    le_isqrt (le_trans (isqrt_le _) (le_mul_mono (le_refl D) (le_mul_mono (le_of_lt hIJ) (le_of_lt hIJ))))
-  have eT := eq_add_of_le htm
-  have wI := Prf.andE₁ (w_bounds hQ D (Iz D Q))
-  have wJ := Prf.andE₁ (w_bounds hQ D (Jz D Q))
-  have bI := (bB_at (Γ := Γ) (Iz D Q) D Q).eqSymm.eqTrans (hb.eqTrans (bB_at _ _ _))
-  have eWI := eq_add_of_le wI
-  have eWJ := eq_add_of_le wJ
+    le_isqrt (le_trans (isqrt_le _) (le_mul_mono (le_refl D) (le_mul_mono (le_of_lt ph.andE₁) (le_of_lt ph.andE₁))))
+  have bI := (bB_at (Γ := Γ) (Iz D Q) D Q).eqSymm.eqTrans (ph.andE₂.andE₂.eqTrans (bB_at _ _ _))
   have eW : Γ ⊢[PRAAx] wj D Q (Jz D Q) ≐ wj D Q (Iz D Q) + Q * dp D Q := by
-    ipra_lc natEq eWJ - natEq eWI + 𝔞 Q * natEq eT - natEq bI
+    ipra_lc natEq (eq_add_of_le (w_bounds hQ D (Jz D Q)).andE₁) -
+      natEq (eq_add_of_le (w_bounds hQ D (Iz D Q)).andE₁) + 𝔞 Q * natEq (eq_add_of_le htm) - natEq bI
   -- Square-root facts at `I` and `J`, in the form `x² ≤ y² D`.
   have sqI : Γ ⊢[PRAAx] le (wj D Q (Iz D Q) * wj D Q (Iz D Q)) (Q * Iz D Q * (Q * Iz D Q) * D) :=
     le_congr (.eqRefl _) (by ipra_ring) (isqrt_le _)
@@ -127,60 +105,40 @@ theorem dirichlet {D Q : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D)) (hQ : �
     le_congr (.eqRefl _) (by ipra_ring) (isqrt_le _)
   have ltJ : Γ ⊢[PRAAx] lt (Q * Jz D Q * (Q * Jz D Q) * D) ((wj D Q (Jz D Q) + one) * (wj D Q (Jz D Q) + one)) :=
     lt_congr (by ipra_ring) (.eqRefl _) (lt_isqrt_succ_sq _)
-  have eQJ : Γ ⊢[PRAAx] Q * dq D Q + Q * Iz D Q ≐ Q * Jz D Q := by
-    ipra_lc -𝔞 Q * natEq eJ
+  have eQJ : Γ ⊢[PRAAx] Q * dq D Q + Q * Iz D Q ≐ Q * Jz D Q := by ipra_lc -𝔞 Q * natEq eJ
   -- The upper error bound.
   have hU : Γ ⊢[PRAAx] lt (Q * dq D Q * (Q * dq D Q) * D) ((Q * dp D Q + one) * (Q * dp D Q + one)) := by
     refine .orE (lt_or_le (Q * dq D Q * (Q * dq D Q) * D) ((Q * dp D Q + one) * (Q * dp D Q + one))) Prf.hyp0 ?_
-    let C := le ((Q * dp D Q + one) * (Q * dp D Q + one)) (Q * dq D Q * (Q * dq D Q) * D) :: Γ
-    have sa := sqrt_add_le (Prf.hyp0 : C ⊢[PRAAx] _) sqI.wk
-    have e1 : C ⊢[PRAAx] Q * dp D Q + one + wj D Q (Iz D Q) ≐ wj D Q (Jz D Q) + one := by
-      ipra_lc -natEq (eW.wk : C ⊢[PRAAx] _)
-    refine le_lt_absurd _ (le_congr (congrMul e1 e1) (congrMul (congrMul eQJ.wk eQJ.wk) (.eqRefl _)) sa) ltJ.wk
+    ipra_branch hle with [sqI, eW, eQJ, ltJ]
+    refine (fun e => le_lt_absurd _ (le_congr (congrMul e e) (congrMul (congrMul eQJ eQJ) (.eqRefl _))
+      (sqrt_add_le hle sqI)) ltJ) ?_
+    ipra_lc -natEq eW
   -- `p ≥ 1`.
-  have hD1 := one_le_of_pos hD
   have hqq : Γ ⊢[PRAAx] Q * dq D Q * (Q * dq D Q) * D ≐ succ (pred (Q * dq D Q * (Q * dq D Q) * D)) :=
     pos_mul (pos_mul (pos_mul hQ (pos_of_le_one hq1)) (pos_mul hQ (pos_of_le_one hq1))) hD
   have hp1 : Γ ⊢[PRAAx] le one (dp D Q) := by
     refine one_le_of_pos (.orE (zero_or_succ (dp D Q)) ?_ Prf.hyp0)
-    let C := (dp D Q ≐ zero) :: Γ
-    have z : C ⊢[PRAAx] (Q * dp D Q + one) * (Q * dp D Q + one) ≐ one := by
-      ipra_lc (𝔞 Q * 𝔞 Q * 𝔞 (dp D Q) + 2 * 𝔞 Q) * natEq (Prf.hyp0 : C ⊢[PRAAx] _)
-    have u := lt_congr (.eqRefl _) z hU.wk
-    exact not_succ_le_self _ _ (le_trans u (one_le_of_pos hqq.wk))
+    ipra_branch hp0 with [hU, hqq]
+    refine not_succ_le_self (Q * dq D Q * (Q * dq D Q) * D) _
+      (le_trans (lt_congr (.eqRefl _) ?_ hU) (one_le_of_pos hqq))
+    ipra_lc (𝔞 Q * 𝔞 Q * 𝔞 (dp D Q) + 2 * 𝔞 Q) * natEq hp0
   -- The lower error bound.
+  have hQp := pos_mul hQ (pos_of_le_one hp1)
+  have hg : Γ ⊢[PRAAx] monus (Q * dp D Q) one ≐ pred (Q * dp D Q) :=
+    (congrMonus hQp (.eqRefl _)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _))
   have hL : Γ ⊢[PRAAx] lt (monus (Q * dp D Q) one * monus (Q * dp D Q) one) (Q * dq D Q * (Q * dq D Q) * D) := by
-    refine .orE (zero_or_succ (Q * dp D Q)) ?_ ?_
-    · let C := (Q * dp D Q ≐ zero) :: Γ
-      have z : C ⊢[PRAAx] monus (Q * dp D Q) one * monus (Q * dp D Q) one ≐ zero :=
-        (congrMul ((congrMonus Prf.hyp0 (.eqRefl _)).eqTrans (zero_monus _))
-          ((congrMonus Prf.hyp0 (.eqRefl _)).eqTrans (zero_monus _))).eqTrans (zero_mul _)
-      exact lt_congr z.eqSymm (.eqRefl _) (one_le_of_pos hqq.wk)
-    · let C := (Q * dp D Q ≐ succ (pred (Q * dp D Q))) :: Γ
-      have hg : C ⊢[PRAAx] monus (Q * dp D Q) one ≐ pred (Q * dp D Q) :=
-        (congrMonus Prf.hyp0 (.eqRefl _)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _))
-      refine lt_congr (congrMul hg.eqSymm hg.eqSymm) (.eqRefl _) ?_
-      refine .orE (lt_or_le (pred (Q * dp D Q) * pred (Q * dp D Q)) (Q * dq D Q * (Q * dq D Q) * D)) Prf.hyp0 ?_
-      let C' := le (Q * dq D Q * (Q * dq D Q) * D) (pred (Q * dp D Q) * pred (Q * dp D Q)) :: C
-      have sa := sqrt_add_lt (Prf.hyp0 : C' ⊢[PRAAx] _) ltI.wk.wk
-      have e1 : C' ⊢[PRAAx] pred (Q * dp D Q) + (wj D Q (Iz D Q) + one) ≐ wj D Q (Jz D Q) := by
-        ipra_lc -natEq (eW.wk.wk : C' ⊢[PRAAx] _) - natEq (Prf.hyp1 : C' ⊢[PRAAx] _)
-      exact le_lt_absurd _ sqJ.wk.wk (lt_congr (congrMul (congrMul eQJ.wk.wk eQJ.wk.wk) (.eqRefl _)) (congrMul e1 e1) sa)
+    refine lt_congr (congrMul hg.eqSymm hg.eqSymm) (.eqRefl _)
+      (.orE (lt_or_le (pred (Q * dp D Q) * pred (Q * dp D Q)) (Q * dq D Q * (Q * dq D Q) * D)) Prf.hyp0 ?_)
+    ipra_branch hle with [ltI, sqJ, eW, eQJ, hQp]
+    refine (fun e => le_lt_absurd _ sqJ (lt_congr (congrMul (congrMul eQJ eQJ) (.eqRefl _)) (congrMul e e)
+      (sqrt_add_lt hle ltI))) ?_
+    ipra_lc -natEq eW - natEq hQp
   -- `p ≤ D q`.
   have hpD : Γ ⊢[PRAAx] le (dp D Q) (D * dq D Q) := by
-    have dD0 : Γ ⊢[PRAAx] le (D * one) (D * D) := le_mul_mono (le_refl D) hD1
-    have dD : Γ ⊢[PRAAx] le D (D * D) := le_congr (by ipra_ring) (.eqRefl _) dD0
-    have hDD0 : Γ ⊢[PRAAx] le (Q * dq D Q * (Q * dq D Q) * D) (Q * dq D Q * (Q * dq D Q) * (D * D)) :=
-      le_mul_mono (le_refl _) dD
-    have hDD : Γ ⊢[PRAAx] le (Q * dq D Q * (Q * dq D Q) * D) (Q * dq D Q * D * (Q * dq D Q * D)) :=
-      le_congr (.eqRefl _) (by ipra_ring) hDD0
-    have l := lt_of_sq_lt (lt_of_lt_of_le hL hDD)
-    have l2 : Γ ⊢[PRAAx] le (Q * dp D Q) (Q * (D * dq D Q)) :=
-      le_congr (.eqRefl _) (by ipra_ring)
-        (le_trans (le_congr (.eqRefl _) (by ipra_ring) (le_add_monus_l (Q * dp D Q) one)) l)
-    exact le_cancel_pos hQ l2
-  have hqQ : Γ ⊢[PRAAx] le (dq D Q) Q :=
-    le_trans (le_of_eq_add (d := Iz D Q) (eJ.eqTrans (add_comm _ _))) hJQ
+    have l : Γ ⊢[PRAAx] lt (monus (Q * dp D Q) one) (Q * dq D Q * D) :=
+      lt_of_sq_lt (by ipra_le sl hL + 𝔞 (Q * dq D Q * (Q * dq D Q) * D) * sl (one_le_of_pos hD))
+    exact le_cancel_pos hQ (by ipra_le sl l + sl (le_add_monus_l (Q * dp D Q) one))
+  have hqQ : Γ ⊢[PRAAx] le (dq D Q) Q := by ipra_le sl ph.andE₂.andE₁ + 𝔞 (Iz D Q) with natEq eJ
   exact .andI hq1 (.andI hqQ (.andI hp1 (.andI hpD (.andI hU hL))))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.PellDirichlet

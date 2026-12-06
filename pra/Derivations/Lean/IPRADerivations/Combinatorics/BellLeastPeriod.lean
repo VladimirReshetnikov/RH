@@ -1,5 +1,6 @@
 import IPRADerivations.Combinatorics.BellPeriodNp
 import IPRADerivations.Foundations.BoundedReflection
+import IPRADerivations.Core.CongruenceTactic
 
 /-!
 # The least period of the Bell numbers modulo a prime divides `N_p` (`bell_numbers_ipra`, `thm:prime-period`)
@@ -59,11 +60,8 @@ abbrev eB : PTm 2 :=
 
 theorem e_at (i t p : PTm n) :
     Γ ⊢[PRAAx] inst2 eB i (pairT t p) ≐ eqb (rem (bell (t + i)) p) (rem (bell i) p) := by
-  have h : inst2 eB i (pairT t p) = eqb (rem (bell (fstT (pairT t p) + i)) (sndT (pairT t p)))
-      (rem (bell i) (sndT (pairT t p))) := by simp [inst2]
-  rw [h]
-  exact congrEqb (congrAp2 remF (congrBell (congrAdd (fst_pair _ _) (.eqRefl _))) (snd_pair _ _))
-    (congrAp2 remF (.eqRefl _) (snd_pair _ _))
+  ipra_congr (eqb (rem (bell (var 1 + var 0)) (var 2)) (rem (bell (var 0)) (var 2)) : PTm 3)
+    with [.eqRefl i, fst_pair t p, snd_pair t p] using [inst2]
 
 theorem e_elim {i t p : PTm n} (h : Γ ⊢[PRAAx] neg (inst2 eB i (pairT t p) ≐ zero)) :
     Γ ⊢[PRAAx] rem (bell (t + i)) p ≐ rem (bell i) p :=
@@ -96,33 +94,14 @@ theorem big_case {t p N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hQ : Γ ⊢[PRAAx] allB eB N (pairT t p) ≐ one) (hle : Γ ⊢[PRAAx] le p N) :
     Γ ⊢[PRAAx] rem (bell (t + N)) p ≐ rem (bell N) p := by
   have hq := prime_eq_succ_pred hp
-  have h2 := prime_eq_succ_succ hp
   have eN := eq_add_of_le hle
-  have lt1 : Γ ⊢[PRAAx] lt (monus N p) N := by
-    refine le_of_eq_add (d := pred p) ?_
-    have a := natEq eN
-    have b := natEq hq
-    apply deriveNat; ipra_simps
-    linear_combination a + b
-  have lt2 : Γ ⊢[PRAAx] lt (succ (monus N p)) N := by
-    refine le_of_eq_add (d := monus p two) ?_
-    have a := natEq eN
-    have b := natEq h2
-    apply deriveNat; ipra_simps
-    linear_combination a + b
-  have c0 := e_elim (all_elim eB hQ lt1)
-  have c1 := e_elim (all_elim eB hQ lt2)
-  have t1 := touchard hp (t + monus N p)
-  have t0 := touchard hp (monus N p)
-  have e₁ : Γ ⊢[PRAAx] t + N ≐ p + (t + monus N p) := by
-    have a := natEq eN
-    apply deriveNat; ipra_simps
-    linear_combination a
-  have e₂ : Γ ⊢[PRAAx] succ (t + monus N p) ≐ t + succ (monus N p) := by
-    ipra_ring
-  refine (cong_of_eq (congrBell e₁)).eqTrans (t1.eqTrans ?_)
-  refine (cong_add hq ((cong_of_eq (congrBell e₂)).eqTrans c1) c0).eqTrans ?_
-  exact t0.eqSymm.eqTrans (cong_of_eq (congrBell eN.eqSymm))
+  have c0 := e_elim (all_elim eB hQ (by ipra_le 𝔞 (pred p) with natEq eN + natEq hq : Γ ⊢[PRAAx] lt (monus N p) N))
+  have c1 := e_elim (all_elim eB hQ (by
+    ipra_le 𝔞 (monus p two) with natEq eN + natEq (prime_eq_succ_succ hp) : Γ ⊢[PRAAx] lt (succ (monus N p)) N))
+  exact (cong_of_eq (congrBell (by ipra_lc natEq eN))).eqTrans
+    ((touchard hp (t + monus N p)).eqTrans
+      ((cong_add hq ((cong_of_eq (congrBell (by ipra_ring))).eqTrans c1) c0).eqTrans
+        ((touchard hp (monus N p)).eqSymm.eqTrans (cong_of_eq (congrBell eN.eqSymm)))))
 
 theorem propagate_step {t p N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hT : Γ ⊢[PRAAx] Test t p ≐ one) (hQ : Γ ⊢[PRAAx] allB eB N (pairT t p) ≐ one) :
@@ -137,17 +116,10 @@ abbrev propF (t p : PTm n) : Fm PTm (n + 1) :=
 /-- A passing candidate satisfies the congruence at every index below any bound. -/
 theorem propagate_all {t p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hT : Γ ⊢[PRAAx] Test t p ≐ one)
     (N : PTm n) : Γ ⊢[PRAAx] allB eB N (pairT t p) ≐ one := by
-  have hall : Γ ⊢[PRAAx] Fm.all (propF t p) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · simpa using allB_zero (Γ := Γ) eB (pairT t p)
-    · have hT' : (Γ.map Fm.shift) ⊢[PRAAx] Test (Syn.shift t) (Syn.shift p) ≐ one := by
-        simpa [Syn.shift] using Order.shift_eq hT
-      have st : (propF t p :: Γ.map Fm.shift) ⊢[PRAAx]
-          allB eB (succ (var 0)) (pairT (Syn.shift t) (Syn.shift p)) ≐ one :=
-        propagate_step (prime_shift hp).wk hT'.wk Prf.hyp0
-      simpa [subst_repl_shift, Syn.repl_zero] using st
-  have h2 := Prf.allE N hall
-  simpa [Syn.subst_inst_shift, Syn.inst_zero] using h2
+  ipra_qfind_at N with (propF t p) (trivial)
+  · exact allB_zero eB (pairT t p)
+  · ipra_step [ih] with [hp, hT] using [AnalyticNumberTheory.Fermat.subst_prime]
+    exact propagate_step hp hT ih
 
 /-- A passing candidate is a period: `B_{t+N} ≡ B_N (mod p)` for every `N`. -/
 theorem period_of_test {t p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hT : Γ ⊢[PRAAx] Test t p ≐ one)
@@ -162,23 +134,10 @@ abbrev mulF (t p N : PTm n) : Fm PTm (n + 1) :=
 /-- Every multiple of a period is a period. -/
 theorem period_mul {t p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hT : Γ ⊢[PRAAx] Test t p ≐ one)
     (q N : PTm n) : Γ ⊢[PRAAx] rem (bell (q * t + N)) p ≐ rem (bell N) p := by
-  have hall : Γ ⊢[PRAAx] Fm.all (mulF t p N) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · have b : Γ ⊢[PRAAx] rem (bell (zero * t + N)) p ≐ rem (bell N) p :=
-        cong_of_eq (congrBell (by ipra_ring))
-      simpa using b
-    · have hT' : (Γ.map Fm.shift) ⊢[PRAAx] Test (Syn.shift t) (Syn.shift p) ≐ one := by
-        simpa [Syn.shift] using Order.shift_eq hT
-      have st : (mulF t p N :: Γ.map Fm.shift) ⊢[PRAAx]
-          rem (bell (succ (var 0) * Syn.shift t + Syn.shift N)) (Syn.shift p) ≐
-            rem (bell (Syn.shift N)) (Syn.shift p) :=
-        (cong_of_eq (congrBell (a := succ (var 0) * Syn.shift t + Syn.shift N)
-          (b := Syn.shift t + (var 0 * Syn.shift t + Syn.shift N))
-          (by ipra_ring))).eqTrans
-          ((period_of_test (prime_shift hp).wk hT'.wk _).eqTrans Prf.hyp0)
-      simpa [subst_repl_shift, Syn.repl_zero] using st
-  have h2 := Prf.allE q hall
-  simpa [Syn.subst_inst_shift, Syn.inst_zero] using h2
+  ipra_qfind_at q with (mulF t p N) (trivial)
+  · exact cong_of_eq (congrBell (by ipra_ring))
+  · ipra_step [ih] with [hp, hT] using [AnalyticNumberTheory.Fermat.subst_prime, mulF]
+    exact (cong_of_eq (congrBell (by ipra_ring))).eqTrans ((period_of_test hp hT _).eqTrans ih)
 
 /-! ## `N_p` passes the test -/
 
@@ -228,19 +187,15 @@ theorem least_period {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N : PTm n) :
 /-- No smaller positive value passes the test. -/
 theorem least_minimal {p s : PTm n} (h : Γ ⊢[PRAAx] lt s (wT p)) :
     Γ ⊢[PRAAx] Test (succ s) p ≐ zero := by
-  have z := ex_least pB h
-  rw [p_at] at z
-  exact z
+  simpa only [p_at] using ex_least pB h
 
 /-! ## The least period divides `N_p` -/
 
 theorem s_point {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (i : PTm n) :
     Γ ⊢[PRAAx] rem (bell (rem (Np p) (T0 p) + i)) p ≐ rem (bell i) p := by
-  have dm := Prf.andE₁ (div_mod (Γ := Γ) (Np p) (wT p))
-  have pm := period_mul hp (t0_test hp) (quo (Np p) (T0 p)) (rem (Np p) (T0 p) + i)
-  have e : Γ ⊢[PRAAx] quo (Np p) (T0 p) * T0 p + (rem (Np p) (T0 p) + i) ≐ i + Np p := by
-    ipra_lc -natEq dm
-  exact pm.eqSymm.eqTrans ((cong_of_eq (congrBell e)).eqTrans (bell_period_Np hp i))
+  refine (period_mul hp (t0_test hp) (quo (Np p) (T0 p)) (rem (Np p) (T0 p) + i)).eqSymm.eqTrans
+    ((cong_of_eq (congrBell ?_)).eqTrans (bell_period_Np hp i))
+  ipra_lc -natEq (div_mod (Γ := Γ) (Np p) (wT p)).andE₁
 
 theorem shift_s (p : PTm n) : Syn.shift (pairT (rem (Np p) (T0 p)) p) =
     pairT (rem (Np (Syn.shift p)) (T0 (Syn.shift p))) (Syn.shift p) := by
@@ -257,12 +212,8 @@ theorem s_test {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
 theorem least_dvd {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) : Γ ⊢[PRAAx] dvd (T0 p) (Np p) := by
   have hlt := Prf.andE₂ (div_mod (Γ := Γ) (Np p) (wT p))
   refine .orE (zero_or_succ (rem (Np p) (T0 p))) Prf.hyp0 ?_
-  have hs : ((rem (Np p) (T0 p) ≐ succ (pred (rem (Np p) (T0 p)))) :: Γ) ⊢[PRAAx]
-      rem (Np p) (T0 p) ≐ succ (pred (rem (Np p) (T0 p))) := Prf.hyp0
-  have hl : ((rem (Np p) (T0 p) ≐ succ (pred (rem (Np p) (T0 p)))) :: Γ) ⊢[PRAAx]
-      lt (pred (rem (Np p) (T0 p))) (wT p) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (le_congr (congrSucc hs) (.eqRefl _) hlt.wk)
-  exact Foundations.BoundedReflection.one_ne_zero _
-    (((congrTest hs).eqSymm.eqTrans (s_test hp.wk)).eqSymm.eqTrans (least_minimal hl))
+  ipra_branch hs with [hp, hlt]
+  exact Foundations.BoundedReflection.one_ne_zero _ (((congrTest hs).eqSymm.eqTrans (s_test hp)).eqSymm.eqTrans
+    (least_minimal ((succ_monus_succ _ _).eqSymm.eqTrans (le_congr (congrSucc hs) (.eqRefl _) hlt))))
 
 end LeanProofs.IPRA.Combinatorics.BellLeastPeriod

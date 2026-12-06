@@ -1,6 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.SignedEuclidean
 import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Runtime-dimensional residue colors for the finite Minkowski mesh
@@ -76,13 +77,11 @@ theorem range_step {m C P r : PTm n} (hC : Γ ⊢[PRAAx] lt C P) (hr : Γ ⊢[PR
 /-- Global finite color range, with no nontrivial-modulus or vector-shape assumption. -/
 theorem color_range (N m a : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] lt (color N m a) (pw m N) := by
-  have all : Γ ⊢[PRAAx] .all (lt (color (var 0) (Syn.shift m) (Syn.shift a)) (pw (Syn.shift m) (var 0))) := by
-    ipra_qfind (lt_QF _ _) [subst_lt, subst_color, subst_ap2]
-    · exact lt_congr (color_zero m a).eqSymm (pw_zero m).eqSymm (zero_lt_succ zero)
-    · have positive : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := Order.shift_one_le hm
-      exact lt_congr (color_succ _ _ _).eqSymm (pw_succ _ _).eqSymm
-        (range_step Prf.hyp0 (digit_bound _ _ _ positive.wk))
-  simpa only [subst_lt, subst_color, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using Prf.allE N all
+  ipra_qfind_at N with (lt (color (var 0) (Syn.shift m) (Syn.shift a)) (pw (Syn.shift m) (var 0)))
+    (lt_QF _ _) [subst_lt, subst_color, subst_ap2]
+  · exact lt_congr (color_zero m a).eqSymm (pw_zero m).eqSymm (zero_lt_succ zero)
+  · ipra_step [ih] with [hm] using [subst_le]
+    exact lt_congr (color_succ _ _ _).eqSymm (pw_succ _ _).eqSymm (range_step ih (digit_bound _ _ _ hm))
 
 /-- Exact step decoding follows from actual natural division uniqueness. -/
 theorem color_peel (N m a : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
@@ -107,31 +106,27 @@ theorem peel_collision (N m a b : PTm n) (hm : Γ ⊢[PRAAx] le one m)
 theorem coordinate_step (N m a b k : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (previous : Γ ⊢[PRAAx] (lt k N ⟶ (color N m a ≐ color N m b) ⟶ (digit a k m ≐ digit b k m))) :
     Γ ⊢[PRAAx] lt k (succ N) ⟶ (color (succ N) m a ≐ color (succ N) m b) ⟶ (digit a k m ≐ digit b k m) := by
-  refine .impI (.impI ?_)
-  have leN : ((color (succ N) m a ≐ color (succ N) m b) :: lt k (succ N) :: Γ) ⊢[PRAAx] le k N :=
-    Order.le_of_lt_succ Prf.hyp1
-  refine .orE (lt_or_eq_of_le leN) ?_ ?_
-  · exact .impE (.impE previous.wk.wk.wk Prf.hyp0)
-      (Prf.andE₁ (peel_collision N m a b hm.wk.wk.wk Prf.hyp1))
-  · exact (digit_congr (.eqRefl a) (Prf.hyp0 : _ ⊢[PRAAx] k ≐ N) (.eqRefl m)).eqTrans
-      ((Prf.andE₂ (peel_collision N m a b hm.wk.wk.wk Prf.hyp1)).eqTrans
-        (digit_congr (.eqRefl b) (Prf.hyp0 : _ ⊢[PRAAx] k ≐ N) (.eqRefl m)).eqSymm)
+  ipra_enter [hk, hcol] with [hm, previous]
+  have pc := peel_collision N m a b hm hcol
+  refine .orE (lt_or_eq_of_le (Order.le_of_lt_succ hk)) ?_ ?_
+  · ipra_branch hlt with [previous, pc]
+    exact .impE (.impE previous hlt) pc.andE₁
+  · ipra_branch heq with [pc]
+    exact (digit_congr (.eqRefl a) heq (.eqRefl m)).eqTrans
+      (pc.andE₂.eqTrans (digit_congr (.eqRefl b) heq (.eqRefl m)).eqSymm)
 
 /-- Equal colors imply equality of every arbitrary internal in-range residue. -/
 theorem coordinate_injective (N m a b k : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hk : Γ ⊢[PRAAx] lt k N) (h : Γ ⊢[PRAAx] color N m a ≐ color N m b) :
     Γ ⊢[PRAAx] digit a k m ≐ digit b k m := by
-  have all : Γ ⊢[PRAAx] .all (lt (Syn.shift k) (var 0) ⟶
+  refine .impE (.impE ?_ hk) h
+  ipra_qfind_at N with (lt (Syn.shift k) (var 0) ⟶
       (color (var 0) (Syn.shift m) (Syn.shift a) ≐ color (var 0) (Syn.shift m) (Syn.shift b)) ⟶
-        (digit (Syn.shift a) (Syn.shift k) (Syn.shift m) ≐ digit (Syn.shift b) (Syn.shift k) (Syn.shift m))) := by
-    ipra_qfind (⟨lt_QF _ _, ⟨trivial,trivial⟩⟩) [subst_lt, subst_color, subst_digit]
-    · exact .impI (lt_zero_absurd _ Prf.hyp0)
-    · have positive : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := Order.shift_one_le hm
-      exact coordinate_step _ _ _ _ _ positive.wk Prf.hyp0
-  have contract : Γ ⊢[PRAAx] lt k N ⟶ (color N m a ≐ color N m b) ⟶ (digit a k m ≐ digit b k m) := by
-    simpa only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_color, subst_digit, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using Prf.allE N all
-  exact Prf.impE (Prf.impE contract hk) h
+        (digit (Syn.shift a) (Syn.shift k) (Syn.shift m) ≐ digit (Syn.shift b) (Syn.shift k) (Syn.shift m)))
+    (⟨lt_QF _ _, ⟨trivial, trivial⟩⟩) [subst_lt, subst_color, subst_digit]
+  · exact .impI (lt_zero_absurd _ Prf.hyp0)
+  · ipra_step [ih] with [hm] using [subst_le]
+    exact coordinate_step _ _ _ _ _ hm ih
 
 /-- Quantify coordinates only after the pointwise QF proof is complete. -/
 def sameResidues (N m a b : PTm n) : Fm PTm n :=
@@ -139,11 +134,9 @@ def sameResidues (N m a b : PTm n) : Fm PTm n :=
 
 theorem collision_residues (N m a b : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (h : Γ ⊢[PRAAx] color N m a ≐ color N m b) : Γ ⊢[PRAAx] sameResidues N m a b := by
-  refine .allI (.impI ?_)
-  have positive : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := Order.shift_one_le hm
-  have eq : Γ.map Fm.shift ⊢[PRAAx] color (Syn.shift N) (Syn.shift m) (Syn.shift a) ≐ color (Syn.shift N) (Syn.shift m) (Syn.shift b) := by
-    simpa only [Fm.shift, Fm.subst_eq, subst_color, Syn.shift] using h.shift
-  exact coordinate_injective _ _ _ _ _ positive.wk Prf.hyp0 eq.wk
+  unfold sameResidues
+  ipra_enter [hk] with [hm, h] using [subst_le, subst_color]
+  exact coordinate_injective _ _ _ _ _ hm hk h
 
 /-- A color collision therefore gives exact coordinatewise signed lattice differences. -/
 theorem collision_coordinate_difference (N m a b k : PTm n) (hm : Γ ⊢[PRAAx] le one m)
@@ -154,12 +147,9 @@ theorem collision_coordinate_difference (N m a b k : PTm n) (hm : Γ ⊢[PRAAx] 
 
 /-- The degenerate modulus is handled by the same actual fold. -/
 theorem color_one (N a : PTm n) : Γ ⊢[PRAAx] color N one a ≐ zero := by
-  have all : Γ ⊢[PRAAx] .all (color (var 0) one (Syn.shift a) ≐ zero) := by
-    ipra_qfind (trivial) [subst_color]
-    · exact color_zero _ _
-    · exact (color_succ _ _ _).eqTrans ((congrAdd ((one_mul _).eqTrans Prf.hyp0) (digit_one _ _)).eqTrans (add_zero zero))
-  simpa only [Fm.subst_eq, subst_color, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using Prf.allE N all
+  ipra_qfind_at N with (color (var 0) one (Syn.shift a) ≐ zero) (trivial) [subst_color]
+  · exact color_zero _ _
+  · exact (color_succ _ _ _).eqTrans ((congrAdd ((one_mul _).eqTrans Prf.hyp0) (digit_one _ _)).eqTrans (add_zero zero))
 
 /-- Global range at every runtime dimension, modulus and vector. -/
 theorem color_range_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
@@ -184,7 +174,7 @@ theorem coordinate_injective_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
       (ap3 colorF (var 0) (var 1) (var 2) ≐ ap3 colorF (var 0) (var 1) (var 3)) ⟶
         (computedRemainder (entry (var 2) (var 4)) (var 1) ≐ computedRemainder (entry (var 3) (var 4)) (var 1))) :=
   closeUniv 5 (.impI (.impI (.impI (coordinate_injective
-    (var 0) (var 1) (var 2) (var 3) (var 4) Prf.hyp1.wk Prf.hyp1 Prf.hyp0))))
+    (var 0) (var 1) (var 2) (var 3) (var 4) Prf.hyp2 Prf.hyp1 Prf.hyp0))))
 
 theorem collision_residues_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (le one (var 1) ⟶
@@ -200,7 +190,7 @@ theorem collision_coordinate_difference_closed : ([] : List (Fm PTm 0)) ⊢[PRAA
           (ZT.ofNat (var 1)*(computedQuotient (entry (var 2) (var 4)) (var 1)-
             computedQuotient (entry (var 3) (var 4)) (var 1)))) :=
   closeUniv 5 (.impI (.impI (.impI (collision_coordinate_difference
-    (var 0) (var 1) (var 2) (var 3) (var 4) Prf.hyp1.wk Prf.hyp1 Prf.hyp0))))
+    (var 0) (var 1) (var 2) (var 3) (var 4) Prf.hyp2 Prf.hyp1 Prf.hyp0))))
 
 theorem modulus_one_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
     ((ap3 colorF (var 0) one (var 1) ≐ zero) ⋏ (digit (var 1) (var 2) one ≐ zero)) :=
