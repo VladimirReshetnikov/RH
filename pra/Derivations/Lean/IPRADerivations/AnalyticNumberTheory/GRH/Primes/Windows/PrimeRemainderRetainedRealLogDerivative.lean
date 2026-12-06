@@ -73,6 +73,7 @@ private theorem subst_working_precision {m : ℕ} (σ : Fin n → PTm m) (r q o 
     Syn.subst σ (workingPrecision r q o a b) =
       workingPrecision (Syn.subst σ r) (Syn.subst σ q) (Syn.subst σ o) (Syn.subst σ a) (Syn.subst σ b) := by
   simp only [workingPrecision,comparisonCost,perturbationCost,divisor,logNorm,cost,
+    RetainedEulerLogarithmicDerivative.costAtGap,
     RetainedFractionalNameInverse.witness,RetainedMobiusRightStripLower.denominatorLinear,
     GaussianDyadicPrefixBounds.subst_capLinear,GaussianRootSchedule.subst_binaryLength,GaussianNameReciprocal.subst_R,
     GaussianNameReciprocal.subst_modulus,GaussianNameReciprocal.subst_nameData,GaussianNameArithmetic.subst_multiplyModulus,
