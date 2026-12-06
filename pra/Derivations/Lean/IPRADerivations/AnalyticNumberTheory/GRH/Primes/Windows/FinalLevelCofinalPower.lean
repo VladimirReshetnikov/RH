@@ -19,7 +19,8 @@ open FinalLevelPlaceCount (fullCount)
 open FinalLevelPowerWindow (final_level_for_power upper)
 open FinalLevelRationalCutoff (roundUp)
 open FinalLevelScaledArgument (cofinal_argument_bounds)
-open FinalLevelTargetPower (levelPower scaledExponent targetPowerNumerator targetPowerDenominator target_power_bounds)
+open FinalLevelTargetPower (levelPower scaledExponent targetPowerNumerator targetPowerDenominator
+  target_power_bounds weightedDenominator weightedNumerator weighted_power_bounds)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderAdmissibleMultiple (baseExponent cutoffExponent weightBase weight_base_window)
 open PrimeRemainderAdmissibleRanks (nearRank)
@@ -29,7 +30,7 @@ open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixedPlaces)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase cofinal_cutoff_bounds cutoffWithPrincipal farCutoff windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderPlaceWeights (offWeight)
-open PrincipalLevelComputedNorm (normData principalProduct)
+open PrincipalLevelComputedNorm (normData principalProduct principal_product_bounds)
 open PrincipalLevelModulus (progressionModulus)
 open PrincipalLevelPrimeWindowScan (intervalAvailable intervalRow selectInterval)
 open PrincipalLevelSplitRoot (betaReal betaImag)
@@ -132,6 +133,71 @@ theorem final_level_at_cofinal_power (s : Inputs) (x t R S P T : PTm 1)
     hm hB wLo wHi weights.andE₁ args.andE₁ args.andE₂
   have hU : Γ ⊢[PRAAx] le V U := le_trans (le_congr (Common.mul_one_right V) (.eqRefl _)
     (mul_le_mul_left V (pw_one_le (pw_one_le hB m) E))) powers.andE₁
+  have hd := le_trans Common.one_le_two srcF.andE₂.andE₁.andE₁
+  exact final_level_for_power s.leftModulus s.twist x U V E W srcF.andE₁ hd orig hV hU hE supply
+
+/-- Powered final-level numerator using the absolute field discriminant
+`D` and `P/T` as the rational observation of twice pi. -/
+def integralNumerator (s : Inputs) (x t D T : PTm 1) : PTm 1 :=
+  let b := cofinalBase s x t
+  let m := nearRank x
+  let f := fullCount s.leftModulus x
+  let M := principalProduct s.twist (progressionModulus s.leftModulus s.twist x) b (windowWidth s x t)
+  weightedNumerator m f (length (fixedPlaces s x t)) b (offWeight x (farCutoff s x t) b)
+    (FinalLevelScaledArgument.discriminantNumerator m f M D T)
+
+def integralDenominator (s : Inputs) (x t P : PTm 1) : PTm 1 :=
+  weightedDenominator (fullCount s.leftModulus x) (cofinalBase s x t)
+    (FinalLevelScaledArgument.discriminantDenominator (nearRank x) (fullCount s.leftModulus x) P)
+
+/-- Use the absolute field discriminant and the principal product in the
+power calculation. The discriminant bound is at the original field conductor. -/
+theorem final_level_at_integral_discriminant (s : Inputs) (x t D P T : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x)
+    (orig : Γ ⊢[PRAAx] dvd (num 18480) s.leftModulus)
+    (hT : Γ ⊢[PRAAx] le one T)
+    (Dlo : Γ ⊢[PRAAx] le one D)
+    (Dhi : Γ ⊢[PRAAx] le D (pw (conductor s.leftModulus x*s.twist) (levelPower (fullCount s.leftModulus x))))
+    (Plo : Γ ⊢[PRAAx] le T P) (Phi : Γ ⊢[PRAAx] le P (cofinalBase s x t*T))
+    (pair : Γ ⊢[PRAAx] normData s.twist (progressionModulus s.leftModulus s.twist x)
+      (cofinalBase s x t) (windowWidth s x t))
+    (supply : let U := integralNumerator s x t D T
+      let V := integralDenominator s x t P
+      let E := levelPower (fullCount s.leftModulus x)
+      let W := windowWidth s x t
+      Γ ⊢[PRAAx] intervalAvailable (progressionModulus s.leftModulus s.twist x) (roundUp U V E) (upper U V E W)) :
+    let U := integralNumerator s x t D T
+    let V := integralDenominator s x t P
+    let E := levelPower (fullCount s.leftModulus x)
+    let W := windowWidth s x t
+    let Q := progressionModulus s.leftModulus s.twist x
+    let p := selectInterval Q (roundUp U V E) (upper U V E W)
+    Γ ⊢[PRAAx] intervalRow p Q (roundUp U V E) (upper U V E W) ⋏
+      (betaReal p*betaReal p+betaImag p*betaImag p ≐ p) ⋏
+      le U (V*pw p E) ⋏ le (V*pw p E) (U*pw (pw two (succ W)) E) := by
+  intro U V E W Q p
+  let b := cofinalBase s x t
+  let m := nearRank x
+  let f := fullCount s.leftModulus x
+  let M := principalProduct s.twist Q b W
+  let w := offWeight x (farCutoff s x t) b
+  have guards := cofinal_weight_guards s x t one srcF srcG large orig
+  have weights := guards.andE₂.andE₂.andE₂.andE₂
+  have hB := le_trans weights.andE₂.andE₁ weights.andE₂.andE₂
+  have hV : Γ ⊢[PRAAx] le one V :=
+    Common.one_le_mul _ _ (pw_one_le hB (num 15*f)) (pw_one_le (le_trans hT Plo) (scaledExponent m f))
+  have hE := Common.one_le_mul two f Common.one_le_two guards.andE₂.andE₁
+  have product := principal_product_bounds _ _ _ _ pair
+  have dLeBase : Γ ⊢[PRAAx] le D (pw b E) := le_trans Dhi (pw_le_pw E guards.andE₂.andE₂.andE₁)
+  have args := FinalLevelScaledArgument.discriminant_argument_bounds m f b M D P T
+    product.andE₁ product.andE₂ Dlo dLeBase Plo Phi
+  have powers := weighted_power_bounds m f (length (fixedPlaces s x t)) b w _ _
+    guards.andE₁ hB weights.andE₂.andE₁ weights.andE₂.andE₂ weights.andE₁ args.andE₁ args.andE₂
+  have hU : Γ ⊢[PRAAx] le V U := le_trans (le_congr (one_mul V) (.eqRefl _)
+    (mul_le_mul_right V (pw_one_le (pw_one_le hB m) E)))
+    (le_congr (mul_comm _ _) (.eqRefl _) powers.andE₁)
   have hd := le_trans Common.one_le_two srcF.andE₂.andE₁.andE₁
   exact final_level_for_power s.leftModulus s.twist x U V E W srcF.andE₁ hd orig hV hU hE supply
 
