@@ -41,11 +41,8 @@ on the basis. -/
 theorem product_vector_zero (q T D A B : PTm k)
     (h : Γ ⊢[PRAAx] zeroCoordinates A D ⋎ zeroCoordinates B D) :
     Γ ⊢[PRAAx] zeroCoordinates (productVector q T D A B) D := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [Fm.subst_or, subst_zeroCoordinates]
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] zeroCoordinates (Syn.shift A) (Syn.shift D) ⋎
-      zeroCoordinates (Syn.shift B) (Syn.shift D) := by
-    simpa only [Δ, Fm.shift, Fm.subst_or, subst_zeroCoordinates, Syn.shift] using h.shift.wk
   have eq := (product_vector_at (Γ := Δ) (Syn.shift q) (Syn.shift T) (Syn.shift D)
     (Syn.shift A) (Syn.shift B) (var 0) Prf.hyp0).eqTrans
       (product_coordinate_zero _ _ _ _ _ _ hs)

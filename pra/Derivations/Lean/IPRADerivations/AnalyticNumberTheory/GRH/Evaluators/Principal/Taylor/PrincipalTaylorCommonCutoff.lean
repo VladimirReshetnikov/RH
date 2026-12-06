@@ -402,20 +402,17 @@ theorem table_cutoff_distance_at (f : ℕ) (q H L p J z d r s : PTm n) (hf : Γ 
   let C := cutoffCostAt f q A
   have hU := unit_positive (Γ := Γ) r
   have rows : Γ ⊢[PRAAx] termsDistance entryBody entryBody (succ d) x y C (unit r) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hc' := hc, hz' := hz] using [GaussianRationalHorner.subst_canonical,
+      GaussianRationalMetric.subst_bounded, NonprincipalTaylorWideWeight.subst_radiusNumeratorAt,
+      RetainedTaylorWideCutoffTail.subst_reducedAnchor, ConciseIPRA.PTm.subst_succ, PTm.subst_num]
     let t (u : PTm n) := Syn.shift u
     let i : PTm (n+1) := var 0
     let Δ := lt i (t (succ d)) :: Γ.map Fm.shift
     have hi : Δ ⊢[PRAAx] le i (t d) := by
       have e : Δ ⊢[PRAAx] lt i (t (succ d)) := Prf.hyp0
       exact Common.le_of_lt_succ (by simpa only [t,Syn.shift,ConciseIPRA.PTm.subst_succ] using e)
-    have hc' : Δ ⊢[PRAAx] canonical (t z) := by
-      simpa only [Δ,t,Fm.shift,Syn.shift,GaussianRationalHorner.subst_canonical] using hc.shift.wk
     have hf' : Δ ⊢[PRAAx] le one (num f) := by
       simpa only [t,Syn.shift,PTm.subst_num] using (Order.shift_one_le hf).wk
-    have hz' : Δ ⊢[PRAAx] bounded (t z) (radiusNumeratorAt f (succ (succ (reducedAnchor (t J))))) (succ (num f)) := by
-      simpa only [Δ,t,Fm.shift,Syn.shift,GaussianRationalMetric.subst_bounded,NonprincipalTaylorWideWeight.subst_radiusNumeratorAt,
-        RetainedTaylorWideCutoffTail.subst_reducedAnchor,ConciseIPRA.PTm.subst_succ,PTm.subst_num] using hz.shift.wk
     have hh' : Δ ⊢[PRAAx] le (unit (blockWidth f*t r)) (t H) := by
       simpa only [Δ,t,Fm.shift,Syn.shift,subst_le,GaussianCoefficientNameBounds.subst_unit,PTm.subst_mul,NonprincipalOuterGainDyadicRate.subst_blockWidth]
         using hH.shift.wk
@@ -423,7 +420,7 @@ theorem table_cutoff_distance_at (f : ℕ) (q H L p J z d r s : PTm n) (hf : Γ 
       hf' (Order.shift_one_le hq).wk hc' hz' hh'
     have left := table_weighted_row (t q) (t H+t L) (t p) (anchor (t J)) (t d) (t z) i hi
     have right := table_weighted_row (t q) (t H) (t p) (anchor (t J)) (t d) (t z) i hi
-    simpa only [Δ,t,i,x,y,A,C,Syn.shift,GaussianRationalPowerExpansion.subst_terms,
+    simpa [Δ,t,i,x,y,A,C,Syn.shift,GaussianRationalPowerExpansion.subst_terms,
       PrincipalTaylorCommonPoleTable.subst_table,QuarticTaylorCoefficientProgram.subst_anchor,
       subst_cutoffCostAt,GaussianCoefficientNameBounds.subst_unit,PTm.subst_add] using
       distance_congr (left.eqTrans (qmul_commutative _ _)).eqSymm

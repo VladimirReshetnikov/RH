@@ -67,12 +67,11 @@ theorem natural_sum_only_minor_block (f : PTm 2) (m c x : PTm k)
   have tail : Γ ⊢[PRAAx] le H (grid m) :=
     le_congr hH.eqSymm (.eqRefl _) (mul_le_mul_left w hc)
   have hlo : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift L) ⟶ inst2 f (var 0) (Syn.shift x) ≐ zero) := by
-    refine .allI (.impI ?_)
+    ipra_enter [live]
     let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
     let v : PTm (k+1) := var 0
     let w' := count (Syn.shift m)
     let c' := Syn.shift c
-    have live : Δ ⊢[PRAAx] lt v (Syn.shift L) := Prf.hyp0
     have within : Δ ⊢[PRAAx] lt v (w'*c') := by
       simpa only [Δ, L, w, w', c', Syn.shift, subst_count, PTm.subst_mul] using live
     have no := Common.ne_of_lt (Division.quo_lt_of_lt_mul (Common.pos_of_one_le (words_nonempty (Syn.shift m))) within)

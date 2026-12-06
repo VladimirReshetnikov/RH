@@ -46,7 +46,7 @@ private theorem table_distance (q b J k s t v : PTm n)
     (hst : Γ ⊢[PRAAx] le s t) :
     Γ ⊢[PRAAx] coefficientErrors (tableAt q b J k t) (tableAt q b J k s)
       (pred (termCountFor q J k)) cauchyBudget (unit v) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hbs := hb] using [subst_lt, subst_count]
   let sh (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let N := termCountFor (sh q) (sh J) (sh k)
@@ -54,8 +54,6 @@ private theorem table_distance (q b J k s t v : PTm n)
   have hqs : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
     simpa only [Δ,sh,Syn.shift,Fm.shift,Fm.subst_eq,PTm.subst_pred,ConciseIPRA.PTm.subst_succ]
       using hq.shift.wk
-  have hbs : Δ ⊢[PRAAx] lt (sh b) (count (sh q)) := by
-    simpa only [Δ,sh,Syn.shift,Fm.shift,subst_lt,subst_count] using hb.shift.wk
   have hss : Δ ⊢[PRAAx] le (phasePrecisionFloor (sh v)) (sh s) := by
     simpa only [Δ,sh,Syn.shift,Fm.shift,subst_le,CharacterRootPhaseCutoffs.subst_phasePrecisionFloor]
       using hs.shift.wk

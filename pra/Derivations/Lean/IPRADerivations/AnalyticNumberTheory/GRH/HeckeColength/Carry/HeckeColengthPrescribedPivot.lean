@@ -42,9 +42,8 @@ private theorem repacked_word_nonzero (p D A l : PTm k)
     (hp : Γ ⊢[PRAAx] le one p) (hl : Γ ⊢[PRAAx] lt l D)
     (nz : Γ ⊢[PRAAx] neg (rem (entry A l) p ≐ zero)) :
     Γ ⊢[PRAAx] neg (packResidueVector p D A ≐ zero) := by
-  refine .impI ?_
+  ipra_enter [eq]
   let Δ := (packResidueVector p D A ≐ zero) :: Γ
-  have eq : Δ ⊢[PRAAx] packResidueVector p D A ≐ zero := Prf.hyp0
   have digitEq := digit_congr (.eqRefl p) eq (.eqRefl l)
   have zeroDigit : Δ ⊢[PRAAx] digit p zero l ≐ zero := coef_zero_word hp.wk l
   exact nz.wk.impE ((pack_residue_vector_at p D A l hp hl).wk.eqSymm.eqTrans (digitEq.eqTrans zeroDigit))

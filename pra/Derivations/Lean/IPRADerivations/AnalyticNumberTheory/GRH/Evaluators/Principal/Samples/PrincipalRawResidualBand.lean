@@ -49,7 +49,7 @@ private theorem centered_residual (q H V K p a b tpos tneg den d t : PTm n)
     (qsub_congr (GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) f H V x) (.eqRefl (sum f H x))).eqTrans
       (qadd_sub_cancel (sum f H x) (sum (offB f) V (pairT H x)) (sum_canonical (offB f) V (pairT H x)))
   have hRows : Γ ⊢[PRAAx] summandsBounded (offB f) V (pairT H x) (num 6) (unit t) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [abs := hab, lo := ht] using [subst_le, PTm.subst_mul, subst_unit]
     let s (u : PTm n) := Syn.shift u
     let i : PTm (n+1) := var 0
     let Δ := lt i (s V) :: Γ.map Fm.shift
@@ -59,10 +59,6 @@ private theorem centered_residual (q H V K p a b tpos tneg den d t : PTm n)
     have hmod := rem_lt' (Common.pos_of_one_le hq') m
     have hc : Δ ⊢[PRAAx] bounded (entry T (rem m (s q))) two one := by
       simpa only [T, row_body_at] using row_radius_at rowBody (s q) T two one (rem m (s q)) (centered_rows (s q) hq') hmod
-    have abs : Δ ⊢[PRAAx] le (s b) (s d*s a) := by
-      simpa only [Δ, s, Syn.shift, Fm.shift, subst_le, PTm.subst_mul] using hab.shift.wk
-    have lo : Δ ⊢[PRAAx] le (unit (s d*s t)) (s H) := by
-      simpa only [Δ, s, Syn.shift, Fm.shift, subst_le, subst_unit, PTm.subst_mul] using ht.shift.wk
     have hw := weighted_decay m (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) (s d) (s t)
       (Common.one_le_succ _) (Order.shift_one_le hd).wk (Order.shift_one_le hb).wk abs
       (le_trans (le_trans lo (le_add_right (s H) i)) (le_succ_self _))

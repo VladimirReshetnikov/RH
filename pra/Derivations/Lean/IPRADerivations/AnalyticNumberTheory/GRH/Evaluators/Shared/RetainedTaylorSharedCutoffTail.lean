@@ -70,14 +70,11 @@ theorem shared_cutoff_distance (q b J c p z H L d : PTm n)
   let f := columnSumBody cell
   let R : PTm n := pw (num 3) (num 8)
   have rows : Γ ⊢[PRAAx] termsDistance f f (succ d) (pairT (H+L) x) (pairT H x) R H := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [qs := hq, bs := hb] using [Fm.subst_eq, PTm.subst_pred,
+      ConciseIPRA.PTm.subst_succ, subst_lt, subst_count]
     let sh (a : PTm n) := Syn.shift a
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh (succ d)) :: Γ.map Fm.shift
-    have qs : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-      simpa only [Δ,sh,Fm.shift,Fm.subst_eq,Syn.shift,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift.wk
-    have bs : Δ ⊢[PRAAx] lt (sh b) (count (sh q)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,subst_count] using hb.shift.wk
     have zs : Δ ⊢[PRAAx] bounded (sh z) one one := by
       simpa only [Δ,sh,Syn.shift,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
         (shift_bounded_one hz).wk

@@ -51,7 +51,9 @@ private theorem scalar_unit_left (P C a W : PTm k)
     let T := productTable P C
     Γ ⊢[PRAAx] scalarVector Q d a (productVector Q T d (unitVector P) W) ≐ scalarVector Q d a W := by
   intro Q d T
-  refine packed_vectors_eq_of_entries d _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
+  refine packed_vectors_eq_of_entries d _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [hin] with [cert' := cert] using [Fm.subst_eq, subst_unitBit, unitWord, subst_sndT,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
   let l : PTm (k+1) := var 0
   let P' := Syn.shift P
@@ -67,9 +69,6 @@ private theorem scalar_unit_left (P C a W : PTm k)
       (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift d))
   have positive : Δ ⊢[PRAAx] le one Q' := by
     simpa only [P', Q', Syn.shift, modulus, subst_fstT] using (Order.shift_one_le hq).wk
-  have cert' : Δ ⊢[PRAAx] unitBit P' C' (unitWord P') ≐ one := by
-    simpa only [P', C', Fm.shift, Fm.subst_eq, Syn.shift, subst_unitBit, unitWord, subst_sndT,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using cert.shift.wk
   have unit := certified_left_unit_at P' C' (unitWord P') W' l positive cert' live
   have pos := Common.pos_of_one_le positive
   have result := (scalar_vector_at Q' d' a' M' l live).eqTrans
@@ -164,7 +163,7 @@ private theorem common_coordinate_factor_at (q d a Z V n i : PTm k)
 private theorem common_row_factor_coordinates (q d a Z V n : PTm k)
     (h : Γ ⊢[PRAAx] commonRowFactor q d a Z V n) :
     Γ ⊢[PRAAx] commonCoordinateFactor q d a Z V n := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [facts := h] using [subst_commonRowFactor]
   let Δ := lt (var 0) (Syn.shift n) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let d' := Syn.shift d
@@ -173,8 +172,6 @@ private theorem common_row_factor_coordinates (q d a Z V n : PTm k)
   let V' := Syn.shift V
   let n' := Syn.shift n
   let i : PTm (k+1) := var 0
-  have facts : Δ ⊢[PRAAx] commonRowFactor q' d' a' Z' V' n' := by
-    simpa only [q', d', a', Z', V', n', Syn.shift, Fm.shift, subst_commonRowFactor] using h.shift.wk
   have row := common_row_factor_at q' d' a' Z' V' n' i facts (Prf.hyp0 : Δ ⊢[PRAAx] lt i n')
   refine .allI (.impI ?_)
   let Λ := lt (var 0) (Syn.shift d') :: Δ.map Fm.shift

@@ -72,22 +72,14 @@ theorem weighted_coefficient_cutoff_distance (C q H L p a j R z : PTm n)
   let A := succ a+two
   let x := weightedData C p q A j z
   have htail : Γ ⊢[PRAAx] rows (offB weightedBody) H R one (pairT H x) := by
-    refine .allI ?_
+    ipra_enter with [qs := hq, hs := hrows, cs := hc, zs := hz] using [Fm.subst_eq, PTm.subst_pred,
+      ConciseIPRA.PTm.subst_succ, subst_rowRadius, one, ConciseIPRA.PTm.subst_zero, subst_canonical,
+      subst_bounded, NonprincipalTaylorWideWeight.subst_radiusNumerator, PTm.subst_num]
     let Δ := Γ.map Fm.shift
     let s (x : PTm n) := Syn.shift x
     let i : PTm (n+1) := var 0
     let m := succ (s H+i)
     let r := rem m (s q)
-    have qs : Δ ⊢[PRAAx] s q ≐ succ (pred (s q)) := by
-      simpa only [Δ,s,Fm.shift,Fm.subst_eq,Syn.shift,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift
-    have hs : Δ ⊢[PRAAx] rowRadius rowBody (s q) (s C) (s R) one := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_rowRadius,one,ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] using hrows.shift
-    have cs : Δ ⊢[PRAAx] canonical (s z) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_canonical] using hc.shift
-    have zs : Δ ⊢[PRAAx] bounded (s z) (radiusNumerator (s a)) (num 128) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_bounded,NonprincipalTaylorWideWeight.subst_radiusNumerator,
-        PTm.subst_num] using hz.shift
     have char := row_radius_at rowBody _ _ _ _ r hs (rem_lt' qs m)
     rw [row_body_at] at char
     have hm : Δ ⊢[PRAAx] le one m := Common.one_le_succ _
@@ -164,18 +156,12 @@ theorem shared_cutoff_distance (q b J c p z H L d : PTm n)
   let f := columnSumBody cell
   let R : PTm n := pw (num 3) (num 8)
   have comparisons : Γ ⊢[PRAAx] termsDistance f f (succ d) (pairT (H+L) x) (pairT H x) R H := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [qs := hq, bs := hb, cs := hc, zs := hz] using [Fm.subst_eq, PTm.subst_pred,
+      ConciseIPRA.PTm.subst_succ, subst_lt, GeneratedExponentTables.subst_count, subst_canonical,
+      subst_bounded, subst_wideRadiusNumerator, PTm.subst_num]
     let sh (a : PTm n) := Syn.shift a
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh (succ d)) :: Γ.map Fm.shift
-    have qs : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-      simpa only [Δ,sh,Fm.shift,Fm.subst_eq,Syn.shift,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift.wk
-    have bs : Δ ⊢[PRAAx] lt (sh b) (count (sh q)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,GeneratedExponentTables.subst_count] using hb.shift.wk
-    have cs : Δ ⊢[PRAAx] canonical (sh z) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_canonical] using hc.shift.wk
-    have zs : Δ ⊢[PRAAx] bounded (sh z) (wideRadiusNumerator (sh J)) (num 128) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bounded,subst_wideRadiusNumerator,PTm.subst_num] using hz.shift.wk
     simpa only [Δ,sh,i,R,x,f,Syn.shift,subst_pairT,RetainedTaylorSharedCutoffTail.subst_data,PTm.subst_add,
       PTm.subst_num,subst_ap2,pw,ConciseIPRA.PTm.subst_succ] using
       one_degree (sh q) (sh b) (sh J) (sh c) (sh p) (sh z) (sh H) (sh L) i qs bs (Order.shift_one_le hH).wk cs zs

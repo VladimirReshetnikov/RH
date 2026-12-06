@@ -133,12 +133,11 @@ theorem decomposition (q N p A z j : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
     simpa only [x,Syn.shift,subst_pairT] using right_at (var 0) (Syn.shift Y) (Syn.shift W)
   have reindex : Γ ⊢[PRAAx] sum scaledBody N X ≐ sum g N x := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [hq' := hq] using [Fm.subst_eq, PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
     let s (v : PTm n) := Syn.shift v
     let i : PTm (n+1) := var 0
     let Δ := lt i (s N) :: Γ.map Fm.shift
-    have hq' : Δ ⊢[PRAAx] s q ≐ succ (pred (s q)) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift.wk
     let ys := scaledData (centeredTable (s q)) (s p) (s q) (s A) (s j) (s z)
     let ws := pairT (mean (s q)) (plainData (s p) (s A) (s z) (s j))
     have read : Δ ⊢[PRAAx] inst2 g i (pairT ys ws) ≐ qadd (inst2 scaledBody i ys) (inst2 m i ws) := by

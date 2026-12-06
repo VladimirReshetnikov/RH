@@ -84,9 +84,7 @@ theorem pay (q d b D g Xpos Xmass Ypos Ymass cost : PTm n)
   let budget := le (num 32*q*q*cost) (b*D)
   let base := le (b*D+num 4*q*q*Xmass) (num 4*q*q*Xpos)
   let Δ := base :: budget :: Γ
-  refine .impI (.impI ?_)
-  have paid : Δ ⊢[PRAAx] budget := Prf.hyp1
-  have cur : Δ ⊢[PRAAx] base := Prf.hyp0
+  ipra_enter [paid, cur]
   have early : Δ ⊢[PRAAx] le (d*b*D+num 32*q*q*Ymass) (num 32*q*q*Ypos) := by
     apply mul_le_cancel_at (Common.pos_of_one_le hD.wk.wk)
     ipra_le 32*Groth.ι (IPRA.Q.mk Δ q)*Groth.ι (IPRA.Q.mk Δ q)*sl link.wk.wk+

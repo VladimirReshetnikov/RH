@@ -58,9 +58,8 @@ private theorem advance_column (p D S A E n r H J N : PTm k)
     (Γ ⊢[PRAAx] keepsColumn P C A p E n r J N) →
     (Γ ⊢[PRAAx] keepsColumn P C A p E n r J (succ N)) := by
   intro q C P previous
-  refine .impI (.impI ?_)
+  ipra_enter [hin, within]
   let Δ := le (succ N) r :: lt J (succ N) :: Γ
-  have within : Δ ⊢[PRAAx] le (succ N) r := Prf.hyp0
   have jseen : Δ ⊢[PRAAx] le J N := Order.le_of_lt_succ Prf.hyp1
   have hN : Δ ⊢[PRAAx] lt N r := within
   have hJ : Δ ⊢[PRAAx] lt J r := lt_of_le_of_lt jseen hN

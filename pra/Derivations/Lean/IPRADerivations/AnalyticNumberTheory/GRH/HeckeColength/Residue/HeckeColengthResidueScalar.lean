@@ -32,7 +32,8 @@ theorem product_vector_scale_left_of_coordinates (q T D a A S B : PTm k) (hq : �
     (scaled : Γ ⊢[PRAAx] scaledCoordinates q D a A S) :
     Γ ⊢[PRAAx] productVector q T D S B ≐
       scalarVector q D a (productVector q T D A B) := by
-  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
+  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [live] with [scaled' := scaled] using [subst_scaledCoordinates]
   let q' := Syn.shift q
   let T' := Syn.shift T
   let D' := Syn.shift D
@@ -42,10 +43,7 @@ theorem product_vector_scale_left_of_coordinates (q T D a A S B : PTm k) (hq : �
   let l : PTm (k+1) := var 0
   let Δ := lt l D' :: Γ.map Fm.shift
   let S' := Syn.shift S
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
   have positive : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
-  have scaled' : Δ ⊢[PRAAx] scaledCoordinates q' D' a' A' S' := by
-    simpa only [q', D', a', A', S', Fm.shift, Syn.shift, subst_scaledCoordinates] using scaled.shift.wk
   have lhs := (product_vector_at q' T' D' S' B' l live).eqTrans
     (product_coordinate_scale_left q' T' D' A' S' B' a' l positive scaled')
   have rhs := (scalar_vector_at q' D' a' (productVector q' T' D' A' B') l live).eqTrans
@@ -82,13 +80,12 @@ theorem scalar_vector_multiply (q D a b A : PTm k) (hq : Γ ⊢[PRAAx] le one q)
 /-- A scalar equal to the packet modulus kills all live entries. -/
 theorem scalar_vector_modulus_zero (q D A : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] zeroCoordinates (scalarVector q D q A) D := by
-  refine .allI (.impI ?_)
+  ipra_enter [live]
   let q' := Syn.shift q
   let D' := Syn.shift D
   let A' := Syn.shift A
   let l : PTm (k+1) := var 0
   let Δ := lt l D' :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
   have pos := Common.pos_of_one_le ((Order.shift_one_le hq).wk : Δ ⊢[PRAAx] le one q')
   have remZero : Δ ⊢[PRAAx] rem (q' * entry A' l) q' ≐ zero :=
     (congrAp2 remF (zero_add _).eqSymm (.eqRefl q')).eqTrans ((rem_add_mul' pos).eqTrans (rem_zero q'))

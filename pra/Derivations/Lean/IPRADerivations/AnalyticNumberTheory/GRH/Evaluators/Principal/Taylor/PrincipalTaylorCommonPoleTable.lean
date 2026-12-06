@@ -102,7 +102,7 @@ theorem table_length (q N p a d : PTm n) :
 theorem table_errors_paid (q J k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] coefficientErrors (atSchedule q J k) (correctedTable q J k) (pred (termCountFor q J k))
       (num 4) (unit (coefficientPrecisionFor q J k)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let M := termCountFor (sh q) (sh J) (sh k)
@@ -114,7 +114,6 @@ theorem table_errors_paid (q J k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   let Δ := le i d :: Γ.map Fm.shift
   have hq1 : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
   have hd : Δ ⊢[PRAAx] M ≐ succ d := Common.pos_of_one_le (termCountFor_positive (sh q) (sh J) (sh k))
-  have hi : Δ ⊢[PRAAx] le i d := Prf.hyp0
   have hi' := lt_congr (.eqRefl _) hd.eqSymm (Order.lt_succ_of_le hi)
   have hc := clock_paid (sh q) (sh J) (sh k) j (Common.monus_le_self d i : Δ ⊢[PRAAx] le j d)
   have old : Δ ⊢[PRAAx] entry (correctedTable (sh q) (sh J) (sh k)) i ≐

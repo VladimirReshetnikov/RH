@@ -52,14 +52,13 @@ theorem pack_residue_vector_at (q D A l : PTm k)
 
 theorem decoded_pack_equal_residues (q D A : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] equalResidues q D A (residueWordVector q D (packResidueVector q D A)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [live]
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let D' := Syn.shift D
   let A' := Syn.shift A
   let W := packResidueVector q' D' A'
   let l : PTm (k+1) := var 0
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
   have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
   have read := (residue_word_vector_at q' D' W l live).eqTrans (pack_residue_vector_at q' D' A' l hq' live)
   simpa only [Δ, q', D', A', W, l, Syn.shift, residueWordVector, TerminalRowMultiplicity.subst_digitRows,
@@ -73,7 +72,8 @@ theorem product_vector_congr_residues (q T D A B A₀ B₀ : PTm k)
     (hq : Γ ⊢[PRAAx] le one q)
     (ha : Γ ⊢[PRAAx] equalResidues q D A A₀) (hb : Γ ⊢[PRAAx] equalResidues q D B B₀) :
     Γ ⊢[PRAAx] productVector q T D A B ≐ productVector q T D A₀ B₀ := by
-  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
+  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [live] with [ha' := ha, hb' := hb] using [subst_equalResidues]
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let T' := Syn.shift T
@@ -83,12 +83,7 @@ theorem product_vector_congr_residues (q T D A B A₀ B₀ : PTm k)
   let A₀' := Syn.shift A₀
   let B₀' := Syn.shift B₀
   let l : PTm (k+1) := var 0
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
   have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
-  have ha' : Δ ⊢[PRAAx] equalResidues q' D' A' A₀' := by
-    simpa only [Δ, q', D', A', A₀', Fm.shift, Syn.shift, subst_equalResidues] using ha.shift.wk
-  have hb' : Δ ⊢[PRAAx] equalResidues q' D' B' B₀' := by
-    simpa only [Δ, q', D', B', B₀', Fm.shift, Syn.shift, subst_equalResidues] using hb.shift.wk
   have result := (product_vector_at q' T' D' A' B' l live).eqTrans
     ((product_coordinate_congr_residues q' T' D' A' B' A₀' B₀' l hq' ha' hb').eqTrans
       (product_vector_at q' T' D' A₀' B₀' l live).eqSymm)

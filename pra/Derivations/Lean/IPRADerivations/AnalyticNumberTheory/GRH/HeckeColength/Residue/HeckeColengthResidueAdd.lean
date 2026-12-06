@@ -58,7 +58,8 @@ program used by the determinant. -/
 theorem product_vector_add_left (q T D A B C : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] productVector q T D (sumVector q D A B) C ≐
       sumVector q D (productVector q T D A C) (productVector q T D B C) := by
-  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
+  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [live] with [hq' := hq]
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let T' := Syn.shift T
@@ -68,8 +69,6 @@ theorem product_vector_add_left (q T D A B C : PTm k) (hq : Γ ⊢[PRAAx] le one
   let C' := Syn.shift C
   let l : PTm (k+1) := var 0
   let S := sumVector q' D' A' B'
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
   have left := (product_vector_at q' T' D' S C' l live).eqTrans
     (product_coordinate_add_left q' T' D' A' B' S C' l hq' (sum_vector_coordinates q' D' A' B'))
   have right := (sum_vector_at q' D' (productVector q' T' D' A' C') (productVector q' T' D' B' C') l live).eqTrans
@@ -83,7 +82,8 @@ codes. -/
 theorem product_vector_add_right (q T D C A B : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] productVector q T D C (sumVector q D A B) ≐
       sumVector q D (productVector q T D C A) (productVector q T D C B) := by
-  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
+  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [live] with [hq' := hq]
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let T' := Syn.shift T
@@ -93,8 +93,6 @@ theorem product_vector_add_right (q T D C A B : PTm k) (hq : Γ ⊢[PRAAx] le on
   let C' := Syn.shift C
   let l : PTm (k+1) := var 0
   let S := sumVector q' D' A' B'
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
   have left := (product_vector_at q' T' D' C' S l live).eqTrans
     (product_coordinate_add_right q' T' D' C' A' B' S l hq' (sum_vector_coordinates q' D' A' B'))
   have right := (sum_vector_at q' D' (productVector q' T' D' C' A') (productVector q' T' D' C' B') l live).eqTrans

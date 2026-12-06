@@ -100,14 +100,9 @@ private theorem shell_drop_rows (q start L K p a b tpos tneg den R d t B : PTm n
   let x := phaseData start K p a b tpos tneg den
   let y := rootData start K a b
   let E := bandDen K p B t
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [habs := hab, hR' := hR, ht' := ht] using [subst_unit]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let s (u : PTm n) := Syn.shift u
-  have habs : Δ ⊢[PRAAx] le (s b) (s d*s a) := by simpa [Δ,Fm.shift,Syn.shift,s] using hab.shift.wk
-  have hR' : Δ ⊢[PRAAx] bounded (ComplexPhase.coefficient (s tpos) (s tneg) (s den)) (s R) one := by
-    simpa [Δ,Fm.shift,Syn.shift,s] using hR.shift.wk
-  have ht' : Δ ⊢[PRAAx] le (unit (s d*s t)) (s start) := by
-    simpa [Δ,Fm.shift,Syn.shift,s,subst_unit] using ht.shift.wk
   simpa only [Δ,s,x,y,E,Syn.shift,subst_windowData,subst_phaseData,subst_rootData,subst_bandScale,
     subst_bandAllowance,subst_bandDen,ConciseIPRA.PTm.subst_succ] using
     weighted_phase_drop_row weightBody

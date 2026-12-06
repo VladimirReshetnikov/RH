@@ -71,12 +71,11 @@ coefficient terms at every index. -/
 theorem coefficient_eq (q N p a j : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] NonprincipalTaylorCoefficientProgram.coefficient (unitTable q) N p q a j ≐
       coefficient N p q a j := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hin] with [qs := hq] using [Fm.subst_eq, PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh N) :: Γ.map Fm.shift
-  have qs : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-    simpa only [Δ,sh,Fm.shift,Fm.subst_eq,Syn.shift,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift.wk
   have e := (NonprincipalTaylorCoefficientProgram.body_at (Γ := Δ) i (unitTable (sh q)) (sh p) (sh q) (sh a) (sh j)).eqTrans
     ((summand_eq (sh q) (sh p) (sh a) (sh j) (succ i) qs (Common.one_le_succ _)).eqTrans
       (PrincipalTaylorCoefficientProgram.body_at i (sh p) (sh q) (sh a) (sh j)).eqSymm)

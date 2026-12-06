@@ -33,14 +33,13 @@ private theorem digit_already_reduced (p W l : PTm k) (hp : Γ ⊢[PRAAx] le one
 private theorem monic_lift_agrees (q p d W : PTm k)
     (hp : Γ ⊢[PRAAx] le one p) (hpq : Γ ⊢[PRAAx] le p q) :
     Γ ⊢[PRAAx] primeWordAgreement q p d (liftMonicWord p q d W) W := by
-  refine .allI (.impI ?_)
+  ipra_enter [live]
   let q' := Syn.shift q
   let p' := Syn.shift p
   let d' := Syn.shift d
   let W' := Syn.shift W
   let l : PTm (k+1) := var 0
   let Δ := lt l d' :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt l d' := Prf.hyp0
   have pos : Δ ⊢[PRAAx] le one p' := (Order.shift_one_le hp).wk
   have coefLift := lift_monic_word_digit_at p' q' d' W' l pos (Order.shift_le hpq).wk live
   simpa only [Δ, q', p', d', W', l, Syn.shift, subst_liftMonicWord, digit, Probability.ProductPower.dg, coef, rem, quo, pw] using

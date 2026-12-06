@@ -76,9 +76,8 @@ private theorem advance_column (p D S A E m H J N : PTm k)
   let t := pw p (monus (succ H) (entry E J))
   let before := carryColumnPrefix P C A p E m N
   let after := carryColumnPrefix P C A p E m (succ N)
-  refine .impI (.impI ?_)
+  ipra_enter [hin, within]
   let Δ := le (succ N) m :: lt J (succ N) :: Γ
-  have within : Δ ⊢[PRAAx] le (succ N) m := Prf.hyp0
   have jseen : Δ ⊢[PRAAx] le J N := Order.le_of_lt_succ Prf.hyp1
   have hN : Δ ⊢[PRAAx] lt N m := within
   have hp : Γ ⊢[PRAAx] le two p := (prime_of_test hpc).andE₁

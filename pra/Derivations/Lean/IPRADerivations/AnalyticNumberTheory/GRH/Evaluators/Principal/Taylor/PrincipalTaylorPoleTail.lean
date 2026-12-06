@@ -161,7 +161,9 @@ theorem pole_suffix_bound_at (f : ℕ) (p a z H L j s : PTm n)
   let R := qmul r (sumDropAt f Q H L)
   have posH : Γ ⊢[PRAAx] le one H := le_trans (unit_positive _) hH
   have rows : Γ ⊢[PRAAx] rowBounds defectBody (multiplyBody (dropBodyAt f)) L x (pairT r y) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hz' := hz, hc' := hc, hf' := hf] using [GaussianRationalMetric.subst_bounded,
+      NonprincipalTaylorWideWeight.subst_radiusNumeratorAt, ConciseIPRA.PTm.subst_succ, PTm.subst_num,
+      GaussianRationalHorner.subst_canonical, subst_le, ConciseIPRA.PTm.subst_zero]
     let t (v : PTm n) : PTm (n+1) := Syn.shift v
     let i : PTm (n+1) := var 0
     let Δ := lt i (t L) :: Γ.map Fm.shift
@@ -172,14 +174,6 @@ theorem pole_suffix_bound_at (f : ℕ) (p a z H L j s : PTm n)
     let Y := dropDenominatorAt f q m
     let G := dropNumeratorAt f q m
     have hm : Δ ⊢[PRAAx] le one m := le_trans (Order.shift_one_le posH).wk (le_add_right _ _)
-    have hz' : Δ ⊢[PRAAx] bounded (t z) (radiusNumeratorAt f (succ (t a))) (succ (num f)) := by
-      simpa only [Δ,t,Syn.shift,Fm.shift,GaussianRationalMetric.subst_bounded,
-        NonprincipalTaylorWideWeight.subst_radiusNumeratorAt,ConciseIPRA.PTm.subst_succ,PTm.subst_num] using hz.shift.wk
-    have hc' : Δ ⊢[PRAAx] canonical (t z) := by
-      simpa only [Δ,t,Syn.shift,Fm.shift,GaussianRationalHorner.subst_canonical] using hc.shift.wk
-    have hf' : Δ ⊢[PRAAx] le one (num f) := by
-      simpa only [Δ,Syn.shift,Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,
-        PTm.subst_num] using hf.shift.wk
     have value := defect_drop_at f (t p) (t a) (t z) m (t j) hf' hm hc' hz'
     let lhs := defect (t p) (t a) (t z) m (t j)
     let rhs := qmul (radiusPoint c one) (dropValueAt f q m)

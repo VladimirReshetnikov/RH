@@ -34,12 +34,10 @@ theorem entry_bound (w : PTm 2) (x b A i : PTm n) (h : Γ ⊢[PRAAx] rows w x b 
 private theorem first_bound (w : PTm 2) (x b A : PTm n) (h : Γ ⊢[PRAAx] rows w x b A) :
     Γ ⊢[PRAAx] distanceBounded (sum w one x) qzero A one := by
   have terms : Γ ⊢[PRAAx] termsBounded w one x A one := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [valid := h] using [subst_rows]
     let sh (u : PTm n) := Syn.shift u
     let i : PTm (n+1) := var 0
     let Δ := lt i one :: Γ.map Fm.shift
-    have valid : Δ ⊢[PRAAx] rows w (sh x) (sh b) (sh A) := by
-      simpa only [sh,Fm.shift,Syn.shift,subst_rows] using h.shift.wk
     simpa only [i,Δ,sh,Syn.shift,one,PTm.subst_succ,PTm.subst_zero] using entry_bound w (sh x) (sh b) (sh A) i valid
   have norm := sum_bound w one x A one (le_refl one) terms
   exact bound_congr (qsub_zero_right _ (sum_canonical w one x)).eqSymm (one_mul A) (.eqRefl _) norm

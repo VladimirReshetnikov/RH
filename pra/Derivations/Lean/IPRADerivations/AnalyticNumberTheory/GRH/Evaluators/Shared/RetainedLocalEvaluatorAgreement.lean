@@ -180,15 +180,11 @@ theorem weight_rows_at_anchor_radius (H B M P K j J a b tpos tneg den : PTm n)
     (hz : Γ ⊢[PRAAx] bounded (centeredQuery J a b tpos tneg den) (anchor J) one) :
     Γ ⊢[PRAAx] weightRows H K P a b tpos tneg den (anchor J) j (pred M)
       (centeredQuery J a b tpos tneg den) (num 15) (unit P) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h, zs := hz] using [subst_wideRowInputs, subst_anchor, subst_bounded,
+    subst_centeredQuery, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh H) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] wideRowInputs (sh H) (sh B) (sh M) (sh P) (sh K) (sh b) (sh den) (sh j) (anchor (sh J)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_wideRowInputs,subst_anchor] using h.shift.wk
-  have zs : Δ ⊢[PRAAx] bounded (centeredQuery (sh J) (sh a) (sh b) (sh tpos) (sh tneg) (sh den)) (anchor (sh J)) one := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bounded,subst_centeredQuery,subst_anchor,
-      one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hz.shift.wk
   simpa only [Δ,sh,i,weightRows,Syn.shift,subst_anchor,PTm.subst_pred,subst_unit,subst_centeredQuery,PTm.subst_num] using
     one_row (sh H) (sh B) (sh M) (sh P) (sh K) (sh j) (sh J) (sh a) (sh b) (sh tpos) (sh tneg)
       (sh den) i hs zs (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh H))
@@ -258,11 +254,8 @@ theorem wide_cross_agreement (q ordinal J a b tpos tneg den R : PTm n)
   have cf := RetainedTaylorEvaluationName.name_pointCN q ordinal J z hTaylor
   have cg := RawCharacterGrowingWeightName.name_pointCN q ordinal a b tpos tneg den R h.andE₁
   have diagonal : Γ ⊢[PRAAx] diagonalRate f g x y (comparisonCost q R) := by
-    refine .allI ?_
+    ipra_enter with [hs := h] using [subst_wideSource]
     let sh (v : PTm n) := Syn.shift v
-    have hs : Γ.map Fm.shift ⊢[PRAAx] wideSource (sh q) (sh ordinal) (sh J) (sh a) (sh b)
-        (sh tpos) (sh tneg) (sh den) (sh R) := by
-      simpa only [sh,Fm.shift,Syn.shift,subst_wideSource] using h.shift
     simpa only [diagonalRate,f,g,x,y,sh,Syn.shift,subst_taylorData,subst_rawData,subst_comparisonCost] using
       distance_symmetric _ _ _ _ (unit_positive (var 0))
         (wide_same_precision (sh q) (sh ordinal) (sh J) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (sh R) (var 0) hs)

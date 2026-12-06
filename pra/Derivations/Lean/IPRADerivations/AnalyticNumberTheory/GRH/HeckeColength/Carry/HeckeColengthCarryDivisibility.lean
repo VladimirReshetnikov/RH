@@ -42,15 +42,12 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 private theorem equal_zero_of_divisible (q D b A : PTm k)
     (h : Γ ⊢[PRAAx] divisibleResidueRow q D b A) :
     Γ ⊢[PRAAx] equalResidues b D A (digitRows b D zero) := by
-  refine .allI (.impI ?_)
+  ipra_enter [live] with [row := h] using [HeckeColengthNormalizedColumn.subst_divisibleResidueRow]
   let b' := Syn.shift b
   let D' := Syn.shift D
   let A' := Syn.shift A
   let l : PTm (k+1) := var 0
   let Δ := lt l D' :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have row : Δ ⊢[PRAAx] divisibleResidueRow (Syn.shift q) D' b' A' := by
-    simpa only [Δ, b', D', A', Fm.shift, Syn.shift, HeckeColengthNormalizedColumn.subst_divisibleResidueRow] using h.shift.wk
   have left := (divisible_residue_row_at (Syn.shift q) D' b' A' l row live).andE₂
   have right := zero_coordinates_at (digitRows b' D' zero) D' l (packed_zero_coordinates b' D') live
   simpa only [Δ, b', D', A', l, Syn.shift, subst_digitRows, ConciseIPRA.PTm.subst_zero] using

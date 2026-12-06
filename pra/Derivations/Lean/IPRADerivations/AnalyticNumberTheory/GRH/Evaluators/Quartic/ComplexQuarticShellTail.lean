@@ -77,10 +77,9 @@ theorem sum_bound_of_monotone_drops (f g : PTm 2) (N x y P C D : PTm k) (hD : Γ
         (GaussianMonicResidualRadius.zero_bounded zero D hD.wk))
       exact ((congrAdd (congrMul (.eqRefl _) (monus_self _)) (.eqRefl _)).eqTrans (by ipra_ring)).eqSymm
     · unfold accumulator at *
-      refine .impI ?_
+      ipra_enter [hi]
       let i : PTm (k+1) := var 0
       let Δi := lt i (sh N) :: accumulator f g (sh N) (sh x) (sh y) (sh P) (sh C) (sh D) i :: Δ
-      have hi : Δi ⊢[PRAAx] lt i (sh N) := Prf.hyp0
       have stepRow := monotone_drop_row_at f g _ _ _ _ _ _ i rs.wk.wk hi
       have inductionHypothesis : Δi ⊢[PRAAx] accumulator f g (sh N) (sh x) (sh y) (sh P) (sh C) (sh D) i := Prf.hyp1
       have prev := Prf.impE inductionHypothesis (le_trans (le_succ_self i) hi)

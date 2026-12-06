@@ -84,14 +84,7 @@ theorem sample_ordinate_error (p q n N tpos tneg den spos sneg sden R A B : PTm 
       (phaseBudget N p q A B) (B*unit p*unit q) := by
   apply sample_of_difference_envelope p q n tpos tneg den n spos sneg sden (N*A) B (two*R+num 6)
     hn (.andI hn hden) hB hcut
-  refine .allI ?_
-  have Rs : Γ.map Fm.shift ⊢[PRAAx] bounded (coefficient (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den))
-      (Syn.shift R) one := by
-    simpa [Fm.shift,Syn.shift] using hR.shift
-  have gap : Γ.map Fm.shift ⊢[PRAAx] distanceBounded
-      (coefficient (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den))
-      (coefficient (Syn.shift spos) (Syn.shift sneg) (Syn.shift sden)) (Syn.shift A) (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using hgap.shift
+  ipra_enter with [Rs := hR, gap := hgap]
   simpa only [GaussianFastValueCut.rawEnvelope, Syn.shift, ComplexPhaseVariation.subst_exponentDifferenceData,
     PTm.subst_add, PTm.subst_mul, PTm.subst_num, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
     exponentDifference_bound (var 0) (Syn.shift n) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den)

@@ -93,12 +93,11 @@ private theorem monic_power_zero_left (q D F j : PTm k) (hq : Γ ⊢[PRAAx] le t
 private theorem candidate_one_coordinates (q D : PTm k) (hq : Γ ⊢[PRAAx] le two q) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
       entry (Syn.shift (residueWordVector q D one)) (var 0) ≐ eqb (Syn.shift (zero : PTm k)) (var 0)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hq' := hq]
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let D' := Syn.shift D
   let l : PTm (k+1) := var 0
-  have hq' : Δ ⊢[PRAAx] le two q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
   have swapped : Δ ⊢[PRAAx] eqb l zero ≐ eqb zero l :=
     congrMonus (.eqRefl one) (add_comm (monus l zero) (monus zero l))
   have eq := (residue_word_vector_at q' D' one l (Prf.hyp0 : Δ ⊢[PRAAx] lt l D')).eqTrans
@@ -145,19 +144,12 @@ private theorem candidate_one_check (P F i : PTm k)
   refine (vector_agreement_reflect (unitProduct P C one i) (coordinateVector D i) D).iffMpr ?_
   change Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
     entry (Syn.shift (unitProduct P C one i)) (var 0) ≐ entry (Syn.shift (coordinateVector D i)) (var 0))
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hq' := hq, hD' := hD, hF' := hF, hi' := hi] using [subst_lt, subst_ap2, subst_fstT,
+    subst_sndT]
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let P' := Syn.shift P
   let F' := Syn.shift F
   let i' := Syn.shift i
-  have hq' : Δ ⊢[PRAAx] le two (modulus P') := by
-    simpa [Δ, P', Fm.shift, Syn.shift] using hq.shift.wk
-  have hD' : Δ ⊢[PRAAx] le one (width P') := by
-    simpa [Δ, P', Fm.shift, Syn.shift] using hD.shift.wk
-  have hF' : Δ ⊢[PRAAx] lt F' (pw (modulus P') (width P')) := by
-    simpa only [Δ, P', F', Fm.shift, Syn.shift, subst_lt, subst_ap2, subst_fstT, subst_sndT] using hF.shift.wk
-  have hi' : Δ ⊢[PRAAx] lt i' (width P') := by
-    simpa only [Δ, P', i', Fm.shift, Syn.shift, subst_lt, subst_fstT, subst_sndT] using hi.shift.wk
   have live : Δ ⊢[PRAAx] lt (var 0) (width P') := by
     simpa only [Δ, D, P', Syn.shift, subst_fstT, subst_sndT] using
       (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift D))
@@ -175,16 +167,10 @@ theorem monic_candidate_one_accepted (P F : PTm k)
   let C := monicProductWord (modulus P) D F
   refine (unit_bit_reflect P C one).iffMpr ?_
   change Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶ unitCheck (Syn.shift P) (Syn.shift C) (Syn.shift one) (var 0) ≐ one)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hq' := hq, hD' := hD, hF' := hF] using [subst_lt, subst_ap2, subst_fstT, subst_sndT]
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let P' := Syn.shift P
   let F' := Syn.shift F
-  have hq' : Δ ⊢[PRAAx] le two (modulus P') := by
-    simpa [Δ, P', Fm.shift, Syn.shift] using hq.shift.wk
-  have hD' : Δ ⊢[PRAAx] le one (width P') := by
-    simpa [Δ, P', Fm.shift, Syn.shift] using hD.shift.wk
-  have hF' : Δ ⊢[PRAAx] lt F' (pw (modulus P') (width P')) := by
-    simpa only [Δ, P', F', Fm.shift, Syn.shift, subst_lt, subst_ap2, subst_fstT, subst_sndT] using hF.shift.wk
   have live : Δ ⊢[PRAAx] lt (var 0) (width P') := by
     simpa only [Δ, D, P', Syn.shift, subst_fstT, subst_sndT] using
       (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift D))

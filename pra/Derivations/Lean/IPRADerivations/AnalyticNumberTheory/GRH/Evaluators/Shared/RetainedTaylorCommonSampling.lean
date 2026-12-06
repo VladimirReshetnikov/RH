@@ -158,26 +158,19 @@ theorem scheduled_common_sampling_at_anchor_radius (q b J k v z : PTm n)
     le_congr (by dsimp only [phasePrecisionFloor,u]; ipra_ring) (.eqRefl _)
       (add_le_add_right ℓ (le_trans hk (le_succ_self k)))
   have hrows : Γ ⊢[PRAAx] termsDistance (columnSumBody cell) entryBody M (pairT N x) E (R*errorCost) (unit u) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [qi := hq, bi := hb, si := hs, zi := hz] using [Fm.subst_eq, PTm.subst_pred,
+      ConciseIPRA.PTm.subst_succ, subst_lt, subst_count, s, subst_le, subst_phasePrecisionFloor,
+      subst_coefficientPrecisionFor, subst_bounded, subst_anchor, one, ConciseIPRA.PTm.subst_zero]
     let sh (v : PTm n) := Syn.shift v
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh M) :: Γ.map Fm.shift
-    have qi : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-      simpa only [Δ,sh,Fm.shift,Fm.subst_eq,Syn.shift,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift.wk
-    have bi : Δ ⊢[PRAAx] lt (sh b) (count (sh q)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,subst_count] using hb.shift.wk
-    have si : Δ ⊢[PRAAx] le (phasePrecisionFloor (sh u)) (coefficientPrecisionFor (sh q) (sh J) (sh k)) := by
-      simpa only [Δ,sh,s,Fm.shift,Syn.shift,subst_le,subst_phasePrecisionFloor,subst_coefficientPrecisionFor] using hs.shift.wk
     have ii : Δ ⊢[PRAAx] lt i (termCountFor (sh q) (sh J) (sh k)) := by
       simpa only [Δ,sh,M,Syn.shift,subst_termCountFor] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh M))
-    have zi : Δ ⊢[PRAAx] bounded (sh z) (succ (anchor (sh J))) one := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bounded,subst_anchor,one,ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] using hz.shift.wk
     have error := common_row_distance (sh q) (sh b) (sh J) (sh k) (sh u) (sh z) i qi bi si zi ii
     have grow := mul_le_mul_right errorCost
       (pw_le_pw_exp (Common.one_le_succ (anchor (sh J))) (le_of_lt ii))
     have larger := distance_radius_mono_same (unit_positive (sh u)) grow error
-    simpa only [sh,i,Δ,Syn.shift,M,N,s,x,E,R,subst_cutoff,subst_coefficientPrecisionFor,subst_pairT,
+    simpa [sh,i,Δ,Syn.shift,M,N,s,x,E,R,subst_cutoff,subst_coefficientPrecisionFor,subst_pairT,
       subst_exponentialData,subst_scheduledTerms,subst_unit,errorCost,productBudget,pw,subst_ap2,subst_anchor,
       subst_termCountFor,PTm.subst_mul,PTm.subst_add,PTm.subst_num,two,one,ConciseIPRA.PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero] using larger

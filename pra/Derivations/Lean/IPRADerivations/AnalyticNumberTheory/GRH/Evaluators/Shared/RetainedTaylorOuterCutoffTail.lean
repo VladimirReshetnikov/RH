@@ -101,25 +101,14 @@ theorem shared_cutoff_distance (q b J c p z H L d s v : PTm n)
   let f := columnSumBody cell
   have comparisons : Γ ⊢[PRAAx] termsDistance f f (succ d) (pairT (H+q*L) x) (pairT H x)
       (suffixCost q J) (unit s) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [qs := hq, bs := hb, cs := hc, zs := hz, hs := hH, fs := hClock,
+      ps := hPay] using [Fm.subst_eq, PTm.subst_pred, ConciseIPRA.PTm.subst_succ, subst_lt,
+      GeneratedExponentTables.subst_count, subst_canonical, subst_bounded, subst_outerNumerator,
+      PTm.subst_num, GaussianCoefficientNameBounds.subst_unit,
+      CharacterRootPhaseCutoffs.subst_phasePrecisionFloor, RetainedCharacterDyadicCycle.subst_cyclePrecision]
     let sh (a : PTm n) := Syn.shift a
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh (succ d)) :: Γ.map Fm.shift
-    have qs : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-      simpa only [Δ,sh,Fm.shift,Fm.subst_eq,Syn.shift,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift.wk
-    have bs : Δ ⊢[PRAAx] lt (sh b) (count (sh q)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,GeneratedExponentTables.subst_count] using hb.shift.wk
-    have cs : Δ ⊢[PRAAx] canonical (sh z) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_canonical] using hc.shift.wk
-    have zs : Δ ⊢[PRAAx] bounded (sh z) (outerNumerator (sh J)) (num 128) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bounded,subst_outerNumerator,PTm.subst_num] using hz.shift.wk
-    have hs : Δ ⊢[PRAAx] le (unit (num 257*sh s)) (succ (sh H)) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift,GaussianCoefficientNameBounds.subst_unit] using hH.shift.wk
-    have fs : Δ ⊢[PRAAx] le (phasePrecisionFloor (cyclePrecision (sh q) (sh v))) (sh c) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift,CharacterRootPhaseCutoffs.subst_phasePrecisionFloor,
-        RetainedCharacterDyadicCycle.subst_cyclePrecision] using hClock.shift.wk
-    have ps : Δ ⊢[PRAAx] le (((sh H+sh q*sh L)+sh H)*unit (sh s)) (unit (sh v)) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift,GaussianCoefficientNameBounds.subst_unit] using hPay.shift.wk
     simpa only [Δ,sh,i,x,f,Syn.shift,subst_pairT,RetainedTaylorSharedCutoffTail.subst_data,PTm.subst_add,
       PTm.subst_mul,PTm.subst_num,subst_ap2,pw,ConciseIPRA.PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero,GaussianCoefficientNameBounds.subst_unit,suffixCost,QuarticTaylorCoefficientProgram.subst_anchor] using

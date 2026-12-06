@@ -186,18 +186,10 @@ theorem aligned_tail_unit (M V q K p a b tpos tneg den R d : PTm n)
   let z := stateData M V q K p a b tpos tneg den
   let C := q*(num 3*R+num 5)
   have rows : Γ ⊢[PRAAx] pathRows stateBody z d J C := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hR' := hR, rs := hRs, hab' := hab, hp' := hp]
     let sh (u : PTm n) := Syn.shift u
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh J) :: Γ.map Fm.shift
-    have hR' : Δ ⊢[PRAAx] bounded (ComplexPhase.coefficient (sh tpos) (sh tneg) (sh den)) (sh R) one := by
-      simpa [Δ,sh,Fm.shift,Syn.shift] using hR.shift.wk
-    have rs : Δ ⊢[PRAAx] le (sh R) (sh q*sh V) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift] using hRs.shift.wk
-    have hab' : Δ ⊢[PRAAx] le (sh b) (sh d*sh a) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift] using hab.shift.wk
-    have hp' : Δ ⊢[PRAAx] le (sh q*sh M) (unit (sh p)) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift] using hp.shift.wk
     have step := adjacent (sh M) (sh V) (sh q) (sh K) (sh p) (sh a) (sh b) (sh tpos) (sh tneg) (sh den)
       (sh R) (sh d) (sh J) i (Order.shift_one_le hq).wk (Order.shift_one_le hV).wk (Order.shift_one_le hb).wk
       hab' (Order.shift_one_le hd).wk (Order.shift_one_le hd').wk hR' rs hp' (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh J))

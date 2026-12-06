@@ -202,7 +202,7 @@ theorem weighted_coordinate_add (w t : PTm 2) (q D N x y z l : PTm k)
   have positive := Common.pos_of_one_le hq
   refine (rem_sum_add G G G q N (pairT x l) (pairT y l) (pairT z l) hq ?_).eqTrans
     (rem_add_rems _ _ positive)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hq' := hq, hl' := hl] using [subst_lt]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let D' := Syn.shift D
@@ -211,9 +211,6 @@ theorem weighted_coordinate_add (w t : PTm 2) (q D N x y z l : PTm k)
   let z' := Syn.shift z
   let l' := Syn.shift l
   let j : PTm (k+1) := var 0
-  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
-  have hl' : Δ ⊢[PRAAx] lt l' D' := by
-    simpa only [Δ, D', l', Fm.shift, Syn.shift, subst_lt] using hl.shift.wk
   have hp := Common.pos_of_one_le hq'
   have hAt := h.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt j (Syn.shift N))
   have column := (entry_congr hAt.andE₂.andE₂ (.eqRefl l')).eqTrans

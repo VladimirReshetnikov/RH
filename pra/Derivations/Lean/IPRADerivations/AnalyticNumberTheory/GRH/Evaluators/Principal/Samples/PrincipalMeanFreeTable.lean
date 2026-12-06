@@ -234,13 +234,12 @@ private theorem centered_partial_read (q m : PTm n) (hq : Γ ⊢[PRAAx] le one q
   let f := differenceBody rowBody constantBody
   let x := pairT (unitTable q) (mean q)
   have fold : Γ ⊢[PRAAx] sum rowBody m (centeredTable q) ≐ sum f m x := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [hs := hmq] using [subst_le]
     let i : PTm (n+1) := var 0
     let Δ := lt i (Syn.shift m) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] le (Syn.shift m) (Syn.shift q) := by
-      simpa only [Δ, Fm.shift, Syn.shift, subst_le] using hmq.shift.wk
     have hi : Δ ⊢[PRAAx] lt i (Syn.shift q) := lt_of_lt_of_le Prf.hyp0 hs
-    simpa only [Δ,i,centeredTable,f,x,Syn.shift,subst_sequence,row_body_at] using
+    simpa [Δ,i,centeredTable,f,x,Syn.shift,subst_sequence,row_body_at] using
       sequence_decode f (x := Syn.shift x) hi
   have count := (count_prefix q m hmq).eqTrans
     ((radius_rescale (bitCount q m) one q (le_refl one) hq).eqSymm.eqTrans

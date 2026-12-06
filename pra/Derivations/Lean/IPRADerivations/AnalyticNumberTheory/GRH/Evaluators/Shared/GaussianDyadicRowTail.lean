@@ -173,12 +173,10 @@ private theorem path_step_linear (w : PTm 2) (x b A M t : PTm n) (h : Γ ⊢[PRA
   let f := subpath w
   let g := GaussianRationalParameterTelescope.forward f
   have rows : Γ ⊢[PRAAx] termsBounded g b y A (unit t) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h] using [subst_rows]
     let sh (z : PTm n) := Syn.shift z
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh b) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] rows w (sh x) (sh b) (sh A) := by
-      simpa only [sh,Fm.shift,Syn.shift,subst_rows] using h.shift.wk
     have shK : sh K = sh t*sh b := by simp only [sh,K,Syn.shift,PTm.subst_mul]
     have adj := one_doubling w (sh x) (sh b) (sh A) (sh M) (sh t) (sh K+i) hs
       (by rw [← shK]; exact le_add_right _ _)
@@ -211,13 +209,11 @@ theorem finite_tail_linear (w : PTm 2) (x b C M t : PTm n)
   let y := pairT M (pairT b x)
   let cost := C*b
   have adj : Γ ⊢[PRAAx] geometricPathRows (path w) y t M cost := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [valid := h] using [subst_rows]
     let sh (z : PTm n) := Syn.shift z
     let j : PTm (n+1) := var 0
     let Δ := lt j (sh M) :: Γ.map Fm.shift
     let k := sh t+j
-    have valid : Δ ⊢[PRAAx] rows w (sh x) (sh b) (sh C) := by
-      simpa only [sh,Fm.shift,Syn.shift,subst_rows] using h.shift.wk
     have nextStep := path_step_linear w (sh x) (sh b) (sh C) (sh M) k valid
     have advance := congrInst2 (Γ := Δ) (path w) (add_succ (sh t) j) (.eqRefl (pairT (sh M) (pairT (sh b) (sh x))))
     have prev := path_at (Γ := Δ) w (sh M) (sh b) k (sh x)

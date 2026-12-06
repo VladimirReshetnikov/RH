@@ -163,7 +163,8 @@ private theorem copied_adjacent_rows (A m r p j : PTm k)
     (hr : Γ ⊢[PRAAx] lt r m) (hp : Γ ⊢[PRAAx] lt p m) (hne : Γ ⊢[PRAAx] neg (r ≐ p))
     (adjacent : Γ ⊢[PRAAx] ((r ≐ j) ⋏ (p ≐ succ j)) ⋎ ((p ≐ j) ⋏ (r ≐ succ j))) :
     Γ ⊢[PRAAx] equalResidueRows (copyResidueRow A m r p) m j (succ j) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hne' := hne, ordered := adjacent] using [Fm.subst_eq, subst_neg, Fm.subst_or,
+    Fm.subst_and, ConciseIPRA.PTm.subst_succ]
   let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
   let A' := Syn.shift A
   let m' := Syn.shift m
@@ -172,11 +173,6 @@ private theorem copied_adjacent_rows (A m r p j : PTm k)
   let j' := Syn.shift j
   let c : PTm (k+1) := var 0
   let B' := copyResidueRow A' m' r' p'
-  have hne' : Δ ⊢[PRAAx] neg (r' ≐ p') := by
-    simpa only [Δ, r', p', Fm.shift, Fm.subst_eq, Syn.shift, subst_neg] using hne.shift.wk
-  have ordered : Δ ⊢[PRAAx] ((r' ≐ j') ⋏ (p' ≐ succ j')) ⋎ ((p' ≐ j') ⋏ (r' ≐ succ j')) := by
-    simpa only [Δ, r', p', j', Fm.shift, Fm.subst_or, Fm.subst_and, Fm.subst_eq, Syn.shift,
-      ConciseIPRA.PTm.subst_succ] using adjacent.shift.wk
   have eq := copied_rows_equal_at A' m' r' p' c (Order.shift_lt hr).wk (Order.shift_lt hp).wk Prf.hyp0 hne'
   have same : Δ ⊢[PRAAx] cell B' j' c ≐ cell B' (succ j') c :=
     .orE ordered
@@ -272,7 +268,7 @@ private theorem monic_determinant_zero_of_ordered_proportional_rows (q D F S U K
   have distinct : Γ ⊢[PRAAx] neg (r ≐ succ r) := Common.ne_of_lt (Order.lt_succ_of_le (le_refl r))
   have moved : Γ ⊢[PRAAx] proportionalRows q₀ T D₀ K B m
       (if reverse then succ r else r) (if reverse then r else succ r) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hc]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let A' := Syn.shift A
     let m' := Syn.shift m
@@ -289,7 +285,6 @@ private theorem monic_determinant_zero_of_ordered_proportional_rows (q D F S U K
       (Prf.hyp0 : Δ ⊢[PRAAx] lt c m')
     have left := cells.andE₁
     have right := (cell_row_congr (moveResidueRow A' m' i' N') c eq').eqTrans cells.andE₂
-    have hc : Δ ⊢[PRAAx] lt c m' := Prf.hyp0
     cases reverse
     · have original := agree.allOpen.wk.impE hc
       simpa only [Δ, A', m', i', j', N', c, r, B, Syn.shift, subst_moveResidueRow, PTm.subst_add,

@@ -115,17 +115,14 @@ private theorem row_dimensions (P Q C D i : PTm k)
     (hq : Γ ⊢[PRAAx] modulus P ≐ modulus Q) (hd : Γ ⊢[PRAAx] width P ≐ width Q) :
     Γ ⊢[PRAAx] row tableBody D (pairT P C) i ≐ row tableBody D (pairT Q C) i := by
   refine sequence_congr_bounded (rowBody tableBody) (rowBody tableBody) D
-    (pairT i (pairT P C)) (pairT i (pairT Q C)) (.allI (.impI ?_))
+    (pairT i (pairT P C)) (pairT i (pairT Q C)) ?_
+  ipra_enter [hin] with [hq' := hq, hd' := hd] using [Fm.subst_eq, subst_fstT, subst_sndT]
   let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
   let P' := Syn.shift P
   let Q' := Syn.shift Q
   let C' := Syn.shift C
   let i' := Syn.shift i
   let j : PTm (k+1) := var 0
-  have hq' : Δ ⊢[PRAAx] modulus P' ≐ modulus Q' := by
-    simpa only [Δ, P', Q', Fm.shift, Fm.subst_eq, Syn.shift, subst_fstT] using hq.shift.wk
-  have hd' : Δ ⊢[PRAAx] width P' ≐ width Q' := by
-    simpa only [Δ, P', Q', Fm.shift, Fm.subst_eq, Syn.shift, subst_fstT, subst_sndT] using hd.shift.wk
   have p := (row_body_at (Γ := Δ) tableBody (pairT P' C') i' j).eqTrans (table_cell_body_at P' C' i' j)
   have q := (row_body_at (Γ := Δ) tableBody (pairT Q' C') i' j).eqTrans (table_cell_body_at Q' C' i' j)
   simpa only [Δ, P', Q', C', i', j, Syn.shift, subst_pairT] using

@@ -50,9 +50,8 @@ private theorem difference_after_unscaling (C D N : PTm n)
   let B := subCoefficients (scaled (normalized C) (head C)) (scaled D (head C)) N
   refine GaussianPolynomialNormBuffers.norm_entries A B N
     (GaussianCoefficientL1.zip_length _ _ _ _) (GaussianCoefficientL1.zip_length _ _ _ _) ?_
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
   have hN' : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ Syn.shift N := by
     simpa only [Fm.shift,Fm.subst_eq,LeanProofs.IPRA.Foundations.SequenceComposition.subst_length,Syn.shift] using hN.shift
   have hc' : Γ.map Fm.shift ⊢[PRAAx] canonicalCoefficients (Syn.shift C) := by

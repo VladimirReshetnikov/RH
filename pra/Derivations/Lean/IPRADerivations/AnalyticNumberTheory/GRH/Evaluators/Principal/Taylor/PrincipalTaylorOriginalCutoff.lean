@@ -140,7 +140,8 @@ theorem table_cutoff_distance (q H L p A V d z : PTm n)
   let D := H*pw A d
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hH (pw_one_le hA d)
   have rows : Γ ⊢[PRAAx] termsDistance entryBody entryBody (succ d) x y (degreeCost A V d) D := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [c := hc, b := hz] using [GaussianRationalHorner.subst_canonical, subst_bounded,
+      one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
     let s (u : PTm n) := Syn.shift u
     let i : PTm (n+1) := var 0
     let Δ := lt i (s (succ d)) :: Γ.map Fm.shift
@@ -148,11 +149,6 @@ theorem table_cutoff_distance (q H L p A V d z : PTm n)
       have e : Δ ⊢[PRAAx] lt i (s (succ d)) := Prf.hyp0
       exact Common.le_of_lt_succ (by simpa only [s,Syn.shift,ConciseIPRA.PTm.subst_succ] using e)
     have ha : Δ ⊢[PRAAx] le (s A) (s V) := (Order.shift_le hAV).wk
-    have c : Δ ⊢[PRAAx] canonical (s z) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,GaussianRationalHorner.subst_canonical] using hc.shift.wk
-    have b : Δ ⊢[PRAAx] bounded (s z) (s V) one := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_bounded,one,
-        ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hz.shift.wk
     have degree := degree_distance (s q) (s H) (s L) (s p) (s A) (s V) i (s d) (s z)
       (Order.shift_one_le hq).wk (Order.shift_one_le hH).wk (Order.shift_one_le hA).wk ha c b hi
     have left := table_weighted_row (s q) (s H+s L) (s p) (succ (s A)+two) (s d) (s z) i hi

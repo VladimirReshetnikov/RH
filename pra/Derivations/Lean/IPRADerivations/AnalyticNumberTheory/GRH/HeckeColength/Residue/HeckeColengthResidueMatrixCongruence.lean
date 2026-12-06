@@ -68,7 +68,9 @@ theorem residue_matrix_product_dims_congr_at (P C A B A₀ B₀ rows n cols i j 
   refine (residue_matrix_product_dims_at P C A B rows n cols i j l hi hj hl).eqTrans (Prf.eqTrans ?_
     (residue_matrix_product_dims_at P C A₀ B₀ rows n cols i j l hi hj hl).eqSymm)
   refine rem_sum_congr dotBody dotBody (dotData P C A B i j l) (dotData P C A₀ B₀ i j l) n
-    (Common.pos_of_one_le hq) (.allI (.impI ?_))
+    (Common.pos_of_one_le hq) ?_
+  ipra_enter [hin] with [atA := ha, atB := hb] using [subst_equalResidueMatricesDims, modulus, width,
+    subst_fstT, subst_sndT]
   let P' := Syn.shift P
   let C' := Syn.shift C
   let q' := modulus P'
@@ -88,12 +90,6 @@ theorem residue_matrix_product_dims_congr_at (P C A B A₀ B₀ rows n cols i j 
   let Δ := lt s n' :: Γ.map Fm.shift
   have hq' : Δ ⊢[PRAAx] le one q' := by
     simpa only [Δ, q', P', Syn.shift, modulus, subst_fstT, subst_sndT] using (Order.shift_one_le hq).wk
-  have atA : Δ ⊢[PRAAx] equalResidueMatricesDims q' d' rows' n' A' A₀' := by
-    simpa only [Δ, P', q', d', rows', n', A', A₀', Fm.shift, Syn.shift, subst_equalResidueMatricesDims,
-      modulus, width, subst_fstT, subst_sndT] using ha.shift.wk
-  have atB : Δ ⊢[PRAAx] equalResidueMatricesDims q' d' n' cols' B' B₀' := by
-    simpa only [Δ, P', q', d', n', cols', B', B₀', Fm.shift, Syn.shift, subst_equalResidueMatricesDims,
-      modulus, width, subst_fstT, subst_sndT] using hb.shift.wk
   have u := equal_residue_matrix_dims_at q' d' rows' n' A' A₀' i' s atA (Order.shift_lt hi).wk Prf.hyp0
   have v := equal_residue_matrix_dims_at q' d' n' cols' B' B₀' s j' atB Prf.hyp0 (Order.shift_lt hj).wk
   have prod := product_vector_congr_residues q' T' d' (cell A' i' s) (cell B' s j')

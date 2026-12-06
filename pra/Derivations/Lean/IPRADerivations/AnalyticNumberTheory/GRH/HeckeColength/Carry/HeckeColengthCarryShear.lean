@@ -175,7 +175,7 @@ of the unchanged pivot row. -/
 theorem row_correction_proportional (q T D A K n r p : PTm k)
     (hr : Γ ⊢[PRAAx] lt r n) (hp : Γ ⊢[PRAAx] lt p n) (hne : Γ ⊢[PRAAx] neg (r ≐ p)) :
     Γ ⊢[PRAAx] proportionalRows q T D K (rowCorrection q T D A K n r p) n r p := by
-  refine .allI (.impI ?_)
+  ipra_enter [hc]
   let Δ := lt (var 0) (Syn.shift n) :: Γ.map Fm.shift
   let q' := Syn.shift q
   let T' := Syn.shift T
@@ -187,7 +187,6 @@ theorem row_correction_proportional (q T D A K n r p : PTm k)
   let p' := Syn.shift p
   let B := rowCorrection q' T' D' A' K' n' r' p'
   let c : PTm (k+1) := var 0
-  have hc : Δ ⊢[PRAAx] lt c n' := Prf.hyp0
   have hne' : Δ ⊢[PRAAx] neg (p' ≐ r') := by
     simpa only [Δ, p', r', Fm.shift, Syn.shift, subst_neg, Fm.subst_eq] using (Order.ne_symm hne).shift.wk
   have target : Δ ⊢[PRAAx] cell B r' c ≐ productVector q' T' D' K' (cell A' p' c) :=

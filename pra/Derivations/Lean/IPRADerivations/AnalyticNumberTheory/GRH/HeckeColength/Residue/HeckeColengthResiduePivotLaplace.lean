@@ -49,7 +49,7 @@ private theorem cleared_after_movement (A m p c D : PTm k)
     (hp : Γ ⊢[PRAAx] lt p (succ m)) (hc : Γ ⊢[PRAAx] lt c (succ m))
     (h : Γ ⊢[PRAAx] clearedOutsidePivot A m p c D) :
     Γ ⊢[PRAAx] clearedBeforeLastRow (moveResidueRow A (succ m) p (monus m p)) m c D := by
-  refine .allI (.impI ?_)
+  ipra_enter [hr]
   let r : PTm (k+1) := var 0
   let A' := Syn.shift A
   let m' := Syn.shift m
@@ -57,7 +57,6 @@ private theorem cleared_after_movement (A m p c D : PTm k)
   let c' := Syn.shift c
   let D' := Syn.shift D
   let Δ := lt r m' :: Γ.map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt r m' := Prf.hyp0
   have hp' : Δ ⊢[PRAAx] lt p' (succ m') := by
     simpa only [Δ, p', m', Syn.shift, ConciseIPRA.PTm.subst_succ] using (Order.shift_lt hp).wk
   have hc' : Δ ⊢[PRAAx] lt c' (succ m') := by
