@@ -5,6 +5,7 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerPro
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.Foundations.BoundedReflection
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Lucas's congruence, one digit at a time
@@ -71,9 +72,9 @@ theorem dig_carry {z K : PTm n} (h : Γ ⊢[PRAAx] eqb (succ (rem z K)) K ≐ on
 /-- `x < p` and `x + 1 ≠ p` give `x + 1 < p`. -/
 theorem lt_succ_of_ne {x p : PTm n} (hx : Γ ⊢[PRAAx] lt x p) (h : Γ ⊢[PRAAx] eqb (succ x) p ≐ zero) :
     Γ ⊢[PRAAx] lt (succ x) p := by
-  have hle : Γ ⊢[PRAAx] le (succ x) p := hx
-  refine .orE (lt_or_eq_of_le hle) Prf.hyp0 ?_
-  exact one_ne_zero _ ((eqb_of_eq Prf.hyp0).eqSymm.eqTrans (h.wk (ψ := succ x ≐ p)))
+  refine .orE (lt_or_eq_of_le (hx : Γ ⊢[PRAAx] le (succ x) p)) Prf.hyp0 ?_
+  ipra_branch heq with [h]
+  exact one_ne_zero _ ((eqb_of_eq heq).eqSymm.eqTrans h)
 
 /-- `x + 1 < p = y + 1` gives `x + 1 ≤ y`. -/
 theorem le_of_lt_succ {x y p : PTm n} (h : Γ ⊢[PRAAx] lt (succ x) p) (e : Γ ⊢[PRAAx] succ y ≐ p) :
@@ -102,21 +103,16 @@ theorem T_zero_N {p : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (K : PTm n
     congrMul (congrGb (quo_zero p) (.eqRefl _)) (congrGb (rem_zero p) (.eqRefl _))
   refine Prf.eqTrans ?_ eT.eqSymm
   refine .orE (zero_or_succ K) ?_ ?_
-  · have e : ((K ≐ zero) :: Γ) ⊢[PRAAx] K ≐ zero := Prf.hyp0
-    have e1 : ((K ≐ zero) :: Γ) ⊢[PRAAx] gb zero (quo K p) ≐ one :=
-      (congrGb (.eqRefl _) ((congrAp2 quoF e (.eqRefl _)).eqTrans (quo_zero p))).eqTrans (gb_zero _)
-    have e2 : ((K ≐ zero) :: Γ) ⊢[PRAAx] gb zero (rem K p) ≐ one :=
-      (congrGb (.eqRefl _) ((congrAp2 remF e (.eqRefl _)).eqTrans (rem_zero p))).eqTrans (gb_zero _)
-    exact ((congrGb (.eqRefl _) e).eqTrans (gb_zero _)).eqTrans
+  · ipra_branch e
+    have e1 := (congrGb (.eqRefl zero) ((congrAp2 quoF e (.eqRefl _)).eqTrans (quo_zero p))).eqTrans (gb_zero zero)
+    have e2 := (congrGb (.eqRefl zero) ((congrAp2 remF e (.eqRefl _)).eqTrans (rem_zero p))).eqTrans (gb_zero zero)
+    exact ((congrGb (.eqRefl zero) e).eqTrans (gb_zero zero)).eqTrans
       ((congrMul e1 e2).eqTrans (one_mul one)).eqSymm
-  · let C : List (Fm PTm n) := (K ≐ succ (pred K)) :: Γ
-    have hK : C ⊢[PRAAx] K ≐ succ (pred K) := Prf.hyp0
-    have z0 : C ⊢[PRAAx] gb zero K ≐ zero := gb_above (one_le_of_pos hK)
-    refine z0.eqTrans (Prf.eqSymm ?_)
+  · ipra_branch hK with [hp]
+    refine (gb_above (one_le_of_pos hK)).eqTrans (Prf.eqSymm ?_)
     refine .orE (zero_or_succ (rem K p)) ?_ ?_
-    · have hr : ((rem K p ≐ zero) :: C) ⊢[PRAAx] dvd p K := Prf.hyp0
-      have e := eq_of_dvd' hp.wk.wk hr
-      have qpos := pos_of_eq_mul hK.wk e
+    · ipra_branch hr with [hp, hK]
+      have qpos := pos_of_eq_mul hK (eq_of_dvd' hp hr)
       exact (congrMul (gb_above (one_le_of_pos qpos)) (.eqRefl _)).eqTrans (zero_mul _)
     · exact (congrMul (.eqRefl _) (gb_above (one_le_of_pos Prf.hyp0))).eqTrans (mul_zero _)
 
@@ -161,62 +157,38 @@ theorem T_step {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N K : PTm n) :
   have hb : Γ ⊢[PRAAx] lt (rem K p) p := rem_lt' ppos K
   refine .orE (eqb_cases (succ (rem N p)) p) ?_ ?_
   · -- `N` does not carry
-    let C : List (Fm PTm n) := (eqb (succ (rem N p)) p ≐ zero) :: Γ
-    have cN : C ⊢[PRAAx] eqb (succ (rem N p)) p ≐ zero := Prf.hyp0
+    ipra_branch cN with [ha]
     have qN := Prf.andE₁ (dig_no cN); have rN := Prf.andE₂ (dig_no cN)
     refine .orE (eqb_cases (succ (rem K p)) p) ?_ ?_
-    · let D : List (Fm PTm n) := (eqb (succ (rem K p)) p ≐ zero) :: C
-      have cK : D ⊢[PRAAx] eqb (succ (rem K p)) p ≐ zero := Prf.hyp0
+    · ipra_branch cK with [qN, rN]
       have qK := Prf.andE₁ (dig_no cK); have rK := Prf.andE₂ (dig_no cK)
-      have eL : D ⊢[PRAAx] T p (succ N) (succ K) ≐
-          gb (quo N p) (quo K p) * gb (succ (rem N p)) (succ (rem K p)) :=
-        congrMul (congrGb qN.wk qK) (congrGb rN.wk rK)
-      have eM : D ⊢[PRAAx] T p N (succ K) ≐ gb (quo N p) (quo K p) * gb (rem N p) (succ (rem K p)) :=
-        congrMul (congrGb (.eqRefl _) qK) (congrGb (.eqRefl _) rK)
-      exact congrAp2 remF (eL.eqTrans ((dist_alg (gb_pascal _ _)).eqTrans
-        (congrAdd eM.eqSymm (.eqRefl _)))) (.eqRefl _)
-    · let D : List (Fm PTm n) := (eqb (succ (rem K p)) p ≐ one) :: C
-      have cK : D ⊢[PRAAx] eqb (succ (rem K p)) p ≐ one := Prf.hyp0
+      exact congrAp2 remF ((congrMul (congrGb qN qK) (congrGb rN rK)).eqTrans
+        ((dist_alg (gb_pascal _ _)).eqTrans
+          (congrAdd (congrMul (congrGb (.eqRefl _) qK) (congrGb (.eqRefl _) rK)).eqSymm (.eqRefl _)))) (.eqRefl _)
+    · ipra_branch cK with [cN, qN, rN, ha]
       have qK := Prf.andE₁ (dig_carry cK); have rK := Prf.andE₂ (dig_carry cK)
-      have eL : D ⊢[PRAAx] T p (succ N) (succ K) ≐
-          gb (quo N p) (succ (quo K p)) * gb (succ (rem N p)) zero :=
-        congrMul (congrGb qN.wk qK) (congrGb rN.wk rK)
-      have eM : D ⊢[PRAAx] T p N (succ K) ≐ gb (quo N p) (succ (quo K p)) * gb (rem N p) zero :=
-        congrMul (congrGb (.eqRefl _) qK) (congrGb (.eqRefl _) rK)
-      have hlt : D ⊢[PRAAx] le (succ (rem N p)) (rem K p) :=
-        le_of_lt_succ (lt_succ_of_ne ha.wk.wk cN.wk) (eq_of_eqb cK)
-      exact congrAp2 remF (eL.eqTrans ((alg01 (gb_zero _) (gb_zero _) (gb_above hlt)).eqTrans
-        (congrAdd eM.eqSymm (.eqRefl _)))) (.eqRefl _)
+      have hlt := le_of_lt_succ (lt_succ_of_ne ha cN) (eq_of_eqb cK)
+      exact congrAp2 remF ((congrMul (congrGb qN qK) (congrGb rN rK)).eqTrans
+        ((alg01 (gb_zero _) (gb_zero _) (gb_above hlt)).eqTrans
+          (congrAdd (congrMul (congrGb (.eqRefl _) qK) (congrGb (.eqRefl _) rK)).eqSymm (.eqRefl _)))) (.eqRefl _)
   · -- `N` carries
-    let C : List (Fm PTm n) := (eqb (succ (rem N p)) p ≐ one) :: Γ
-    have cN : C ⊢[PRAAx] eqb (succ (rem N p)) p ≐ one := Prf.hyp0
+    ipra_branch cN with [hp, hb]
     have qN := Prf.andE₁ (dig_carry cN); have rN := Prf.andE₂ (dig_carry cN)
-    have ea : C ⊢[PRAAx] succ (rem N p) ≐ p := eq_of_eqb cN
+    have ea := eq_of_eqb cN
     refine .orE (eqb_cases (succ (rem K p)) p) ?_ ?_
-    · let D : List (Fm PTm n) := (eqb (succ (rem K p)) p ≐ zero) :: C
-      have cK : D ⊢[PRAAx] eqb (succ (rem K p)) p ≐ zero := Prf.hyp0
+    · ipra_branch cK with [hp, hb, qN, rN, ea]
       have qK := Prf.andE₁ (dig_no cK); have rK := Prf.andE₂ (dig_no cK)
-      have eL : D ⊢[PRAAx] T p (succ N) (succ K) ≐
-          gb (succ (quo N p)) (quo K p) * gb zero (succ (rem K p)) :=
-        congrMul (congrGb qN.wk qK) (congrGb rN.wk rK)
-      have eM : D ⊢[PRAAx] T p N (succ K) ≐ gb (quo N p) (quo K p) * gb (rem N p) (succ (rem K p)) :=
-        congrMul (congrGb (.eqRefl _) qK) (congrGb (.eqRefl _) rK)
-      have c := case10 (X := gb (quo N p) (quo K p)) (Y := gb (succ (quo N p)) (quo K p)) hp.wk.wk ea.wk
-        (lt_succ_of_ne hb.wk.wk cK)
-      exact (congrAp2 remF eL (.eqRefl _)).eqTrans
-        (c.eqTrans (congrAp2 remF (congrAdd eM.eqSymm (.eqRefl _)) (.eqRefl _)))
-    · let D : List (Fm PTm n) := (eqb (succ (rem K p)) p ≐ one) :: C
-      have cK : D ⊢[PRAAx] eqb (succ (rem K p)) p ≐ one := Prf.hyp0
+      have c := case10 (X := gb (quo N p) (quo K p)) (Y := gb (succ (quo N p)) (quo K p)) hp ea
+        (lt_succ_of_ne hb cK)
+      exact (congrAp2 remF (congrMul (congrGb qN qK) (congrGb rN rK)) (.eqRefl _)).eqTrans
+        (c.eqTrans (congrAp2 remF (congrAdd (congrMul (congrGb (.eqRefl _) qK) (congrGb (.eqRefl _) rK)).eqSymm (.eqRefl _)) (.eqRefl _)))
+    · ipra_branch cK with [qN, rN, ea]
       have qK := Prf.andE₁ (dig_carry cK); have rK := Prf.andE₂ (dig_carry cK)
-      have eL : D ⊢[PRAAx] T p (succ N) (succ K) ≐ gb (succ (quo N p)) (succ (quo K p)) * gb zero zero :=
-        congrMul (congrGb qN.wk qK) (congrGb rN.wk rK)
-      have eM : D ⊢[PRAAx] T p N (succ K) ≐ gb (quo N p) (succ (quo K p)) * gb (rem N p) zero :=
-        congrMul (congrGb (.eqRefl _) qK) (congrGb (.eqRefl _) rK)
-      have eab : D ⊢[PRAAx] rem K p ≐ rem N p :=
-        (pred_succ _).eqSymm.eqTrans ((congrPred ((eq_of_eqb cK).eqTrans ea.wk.eqSymm)).eqTrans (pred_succ _))
-      have e1 : D ⊢[PRAAx] gb (rem N p) (rem K p) ≐ one := (congrGb (.eqRefl _) eab).eqTrans (gb_self _)
-      exact congrAp2 remF (eL.eqTrans ((alg11 (gb_pascal _ _) (gb_zero _) (gb_zero _) e1).eqTrans
-        (congrAdd eM.eqSymm (.eqRefl _)))) (.eqRefl _)
+      have eab := (pred_succ _).eqSymm.eqTrans ((congrPred ((eq_of_eqb cK).eqTrans ea.eqSymm)).eqTrans (pred_succ _))
+      have e1 := (congrGb (.eqRefl (rem N p)) eab).eqTrans (gb_self (rem N p))
+      exact congrAp2 remF ((congrMul (congrGb qN qK) (congrGb rN rK)).eqTrans
+        ((alg11 (gb_pascal _ _) (gb_zero _) (gb_zero _) e1).eqTrans
+          (congrAdd (congrMul (congrGb (.eqRefl _) qK) (congrGb (.eqRefl _) rK)).eqSymm (.eqRefl _)))) (.eqRefl _)
 
 /-! ## The induction on `N` -/
 
@@ -247,41 +219,34 @@ theorem viol_point {p N r R : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   have ppos := prime_eq_succ_pred hp
   refine (viol_at r p (succ N)).eqTrans (viol_of_eq ?_)
   refine .orE (zero_or_succ r) ?_ ?_
-  · have e : ((r ≐ zero) :: Γ) ⊢[PRAAx] r ≐ zero := Prf.hyp0
+  · ipra_branch e
     exact congrAp2 remF (((congrGb (.eqRefl _) e).eqTrans (gb_zero _)).eqTrans
       ((congrT (.eqRefl _) (.eqRefl _) e).eqTrans (T_zero_K p (succ N))).eqSymm) (.eqRefl _)
-  · let C : List (Fm PTm n) := (r ≐ succ (pred r)) :: Γ
-    have e : C ⊢[PRAAx] r ≐ succ (pred r) := Prf.hyp0
-    have l₁ : C ⊢[PRAAx] lt (succ (pred r)) R := lt_congr e (.eqRefl _) hr.wk
-    have l₀ : C ⊢[PRAAx] lt (pred r) R := le_trans (le_succ_self _) l₁
-    have s1 : C ⊢[PRAAx] rem (gb (succ N) (succ (pred r))) p ≐ rem (gb N (succ (pred r)) + gb N (pred r)) p :=
-      congrAp2 remF (gb_pascal N (pred r)) (.eqRefl _)
-    have s2 := rem_add_congr ppos.wk (eq_at ih.wk l₁) (eq_at ih.wk l₀)
-    have s3 : C ⊢[PRAAx] rem (T p (succ N) (succ (pred r))) p ≐ rem (T p N (succ (pred r)) + T p N (pred r)) p :=
-      T_step hp.wk N (pred r)
+  · ipra_branch e with [hp, ppos, ih, hr]
+    have l₁ := lt_congr e (.eqRefl _) hr
+    have l₀ := le_trans (le_succ_self _) l₁
+    have s2 := rem_add_congr ppos (eq_at ih l₁) (eq_at ih l₀)
     exact (congrAp2 remF (congrGb (.eqRefl _) e) (.eqRefl _)).eqTrans
-      (s1.eqTrans (s2.eqTrans (s3.eqSymm.eqTrans
+      ((congrAp2 remF (gb_pascal N (pred r)) (.eqRefl _)).eqTrans (s2.eqTrans ((T_step hp N (pred r)).eqSymm.eqTrans
         (congrAp2 remF (congrT (.eqRefl _) (.eqRefl _) e.eqSymm) (.eqRefl _)))))
 
 theorem viol_step {p N R : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (ih : Γ ⊢[PRAAx] ap2 (sumF violB) R (pairT p N) ≐ zero) :
     Γ ⊢[PRAAx] ap2 (sumF violB) R (pairT p (succ N)) ≐ zero := by
-  refine (sum_congr_bounded violB zB (pairT p (succ N)) (pairT p N) R (.allI (.impI ?_))).eqTrans (zsum _ _)
-  have ih' : Γ.map Fm.shift ⊢[PRAAx]
-      ap2 (sumF violB) (Syn.shift R) (pairT (Syn.shift p) (Syn.shift N)) ≐ zero := by
-    simpa [Fm.shift, Syn.shift] using ih.shift
-  have hp' := prime_shift hp
-  have e₁ : Syn.shift (pairT p (succ N)) = pairT (Syn.shift p) (succ (Syn.shift N)) := by simp [Syn.shift]
-  rw [e₁, inst2_z]
-  exact viol_point hp'.wk ih'.wk Prf.hyp0
+  refine (sum_congr_bounded violB zB (pairT p (succ N)) (pairT p N) R ?_).eqTrans (zsum _ _)
+  ipra_enter [hr] with [ih]
+  rw [inst2_z]
+  exact viol_point (by simpa [Syn.shift] using (prime_shift hp).wk) ih hr
 
 theorem viol_base {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (R : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF violB) R (pairT p zero) ≐ zero := by
-  refine (sum_congr_bounded violB zB (pairT p zero) (pairT p zero) R (.allI (.impI ?_))).eqTrans (zsum _ _)
-  have ppos' := prime_eq_succ_pred (prime_shift hp)
-  have e₁ : Syn.shift (pairT p (zero : PTm n)) = pairT (Syn.shift p) zero := by simp [Syn.shift]
-  rw [e₁, inst2_z]
-  exact (viol_at _ _ _).eqTrans (viol_of_eq (congrAp2 remF (T_zero_N ppos'.wk _) (.eqRefl _)))
+  refine (sum_congr_bounded violB zB (pairT p zero) (pairT p zero) R ?_).eqTrans (zsum _ _)
+  ipra_enter [hr]
+  have ppos' : (lt (var 0) (Syn.subst (fun i => var i.succ) R) :: Γ.map Fm.shift) ⊢[PRAAx]
+      Syn.subst (fun i => var i.succ) p ≐ succ (pred (Syn.subst (fun i => var i.succ) p)) := by
+    simpa [Syn.shift] using (prime_eq_succ_pred (prime_shift hp)).wk
+  rw [inst2_z]
+  exact (viol_at _ _ _).eqTrans (viol_of_eq (congrAp2 remF (T_zero_N ppos' _) (.eqRefl _)))
 
 /-- Variables: `0 = N` (induction), `1 = p`, `2 = R`. -/
 abbrev lucasF : Fm PTm 3 :=
@@ -289,13 +254,11 @@ abbrev lucasF : Fm PTm 3 :=
 
 theorem lucas_open : ([] : List (Fm PTm 3)) ⊢[PRAAx] lucasF := by
   refine ind _ ⟨trivial, trivial⟩ ?_ ?_
-  · simp only [Fm.subst_imp, Fm.subst_eq, subst_isP, Syn.subst_var, Syn.inst_zero, Syn.inst_one, inst_two]
-    simp only [subst_ap2, subst_pairT, Syn.subst_var, Syn.inst_zero, Syn.inst_one, inst_two,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
+  · simp only [Fm.subst_imp, Fm.subst_eq, subst_isP, subst_ap2, subst_pairT, Syn.subst_var,
+      Syn.inst_zero, Syn.inst_one, inst_two, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
     exact .impI (viol_base (prime_of_isP Prf.hyp0) _)
-  · simp only [Fm.subst_imp, Fm.subst_eq, subst_isP, Syn.subst_var, Syn.repl_zero, repl_one, repl_two]
-    simp only [subst_ap2, subst_pairT, Syn.subst_var, Syn.repl_zero, repl_one, repl_two,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
+  · simp only [Fm.subst_imp, Fm.subst_eq, subst_isP, subst_ap2, subst_pairT, Syn.subst_var,
+      Syn.repl_zero, repl_one, repl_two, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
     exact .impI (viol_step (prime_of_isP Prf.hyp0) (.impE Prf.hyp1 Prf.hyp0))
 
 /-- **Lucas's congruence, last digit**: for a prime `p`,
@@ -303,11 +266,7 @@ theorem lucas_open : ([] : List (Fm PTm 3)) ⊢[PRAAx] lucasF := by
 theorem lucas_step {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N K : PTm n) :
     Γ ⊢[PRAAx] rem (gb N K) p ≐ rem (gb (quo N p) (quo K p) * gb (rem N p) (rem K p)) p := by
   have i := inst (Γ := Γ) lucas_open (![N, p, succ K] : Fin 3 → PTm n)
-  simp only [lucasF, Fm.subst_imp, Fm.subst_eq, subst_isP, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at i
-  simp only [subst_ap2, subst_pairT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ConciseIPRA.PTm.subst_zero,
-    ConciseIPRA.PTm.subst_succ] at i
+  simp [lucasF, subst_isP] at i
   exact eq_at (.impE i (isP_of_prime hp)) ((succ_monus_succ _ _).eqTrans (le_refl _))
 
 end LeanProofs.IPRA.Combinatorics.LucasStep

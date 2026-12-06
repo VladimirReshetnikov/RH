@@ -2,6 +2,9 @@ import IPRADerivations.DiophantineNumberTheory.SquareArea
 import IPRADerivations.Geometry.HypercubeSplit
 import IPRADerivations.Combinatorics.Bell
 import IPRADerivations.Core.BlockSum
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Reduced states of the continued fraction of `√D`
@@ -110,20 +113,17 @@ theorem step_closure (hA : Γ ⊢[PRAAx] lt (a * a) D) (hB : Γ ⊢[PRAAx] lt D 
   -- `c ≥ 1`.
   have hc : Γ ⊢[PRAAx] cD a m d ≐ succ (pred (cD a m d)) := by
     refine .orE (zero_or_succ (cD a m d)) ?_ Prf.hyp0
-    let C := (cD a m d ≐ zero) :: Γ
-    have e : C ⊢[PRAAx] rem (a + m) d ≐ a + m := by
-      ipra_lc natEq (eDiv.wk : C ⊢[PRAAx] _) - 𝔞 d * natEq (Prf.hyp0 : C ⊢[PRAAx] _)
-    exact le_lt_absurd _ hdam.wk (lt_congr e (.eqRefl _) htd.wk)
+    ipra_branch hc0 with [eDiv, hdam, htd]
+    refine le_lt_absurd _ hdam (lt_congr ?_ (.eqRefl _) htd)
+    ipra_lc natEq eDiv - 𝔞 d * natEq hc0
   -- `d + t ≤ a + m`.
   have hdt : Γ ⊢[PRAAx] le (rem (a + m) d + d) (a + m) := by
-    refine le_of_eq_add (d := pred (cD a m d) * d) ?_
-    ipra_lc -natEq eDiv + 𝔞 d * natEq hc
+    ipra_le 𝔞 (pred (cD a m d)) * 𝔞 d with -natEq eDiv + 𝔞 d * natEq hc
   -- `t ≤ a`.
   have hta : Γ ⊢[PRAAx] le (rem (a + m) d) a := by
-    refine .orE (le_total d m) ?_ ?_
-    · exact le_trans (le_of_lt htd.wk) (le_trans Prf.hyp0 hm.wk)
-    · refine le_of_add_le_add_right (c := d) (le_trans hdt.wk ?_)
-      exact le_congr (.eqRefl _) (.eqRefl _) (le_add_mono (le_refl a) Prf.hyp0)
+    refine .orE (le_total d m) (le_trans (le_of_lt htd.wk) (le_trans Prf.hyp0 hm.wk)) ?_
+    ipra_branch hmd with [hdt]
+    ipra_le sl hdt + sl hmd
   -- `m' = a − t` and `d c = m' + m`.
   have eA := eq_add_of_le hta
   have hdc : Γ ⊢[PRAAx] d * cD a m d ≐ monus a (rem (a + m) d) + m := by
@@ -136,15 +136,9 @@ theorem step_closure (hA : Γ ⊢[PRAAx] lt (a * a) D) (hB : Γ ⊢[PRAAx] lt D 
   have hmSD : Γ ⊢[PRAAx] lt (mS a m d * mS a m d) D := sq_lt_of_le hA hmSa
   -- `D = m'² + d k'` with `k' = (e + 2cm) − d c²`.
   have hle : Γ ⊢[PRAAx] le (d * cD a m d * cD a m d)
-      (quo (monus D (m * m)) d + two * cD a m d * m) := by
-    refine le_cancel_pos hd ?_
-    have base : Γ ⊢[PRAAx] le (mS a m d * mS a m d + (two * (mS a m d * m) + m * m))
-        (D + (two * (mS a m d * m) + m * m)) := add_le_add_right _ (le_of_lt hmSD)
-    refine le_congr ?_ ?_ base
-    · have x := natEq ex1
-      ipra_lc -(𝔞 d * 𝔞 (cD a m d) + 𝔞 (mS a m d) + 𝔞 m) * x
-    · have x := natEq ex1; have y := natEq De
-      ipra_lc y - 2 * 𝔞 m * x
+      (quo (monus D (m * m)) d + two * cD a m d * m) :=
+    le_cancel_pos hd (by
+      ipra_le sl hmSD + 1 with -natEq De + (2 * 𝔞 m - 𝔞 d * 𝔞 (cD a m d) - 𝔞 (mS a m d) - 𝔞 m) * natEq ex1)
   have eK := eq_add_of_le hle
   have Dk : Γ ⊢[PRAAx] D ≐ mS a m d * mS a m d + d * monus (quo (monus D (m * m)) d + two * cD a m d * m)
       (d * cD a m d * cD a m d) := by
@@ -155,95 +149,59 @@ theorem step_closure (hA : Γ ⊢[PRAAx] lt (a * a) D) (hB : Γ ⊢[PRAAx] lt D 
   -- `d' ≥ 1`.
   have hdSp : Γ ⊢[PRAAx] dS D a m d ≐ succ (pred (dS D a m d)) := by
     refine .orE (zero_or_succ (dS D a m d)) ?_ Prf.hyp0
-    let C := (dS D a m d ≐ zero) :: Γ
-    have e : C ⊢[PRAAx] D ≐ mS a m d * mS a m d := by
-      ipra_lc natEq (ex2.wk : C ⊢[PRAAx] _) + 𝔞 d * natEq (Prf.hyp0 : C ⊢[PRAAx] _)
-    exact not_succ_le_self _ _ (le_congr (.eqRefl _) e hmSD.wk)
+    ipra_branch hd0 with [ex2, hmSD]
+    refine not_succ_le_self (mS a m d * mS a m d) _ (le_congr (.eqRefl _) ?_ hmSD)
+    ipra_lc natEq ex2 + 𝔞 d * natEq hd0
   -- New `R1`: `d < d' + 2 m'`, hence `D < (d' + m')²`.
   have hR1' : Γ ⊢[PRAAx] lt D ((dS D a m d + mS a m d) * (dS D a m d + mS a m d)) := by
     have key : Γ ⊢[PRAAx] lt d (dS D a m d + two * mS a m d) := by
       refine .orE (le_total d (mS a m d)) ?_ ?_
-      · refine lt_of_le_of_lt Prf.hyp0 (le_of_eq_add (d := pred (dS D a m d) + mS a m d) ?_)
-        ipra_lc natEq (hdSp.wk : (le d (mS a m d) :: Γ) ⊢[PRAAx] _)
-      · let C := le (mS a m d) d :: Γ
-        have eu := eq_add_of_le (Prf.hyp0 : C ⊢[PRAAx] le (mS a m d) d)
+      · ipra_branch hdm with [hdSp]
+        ipra_le sl hdm + 𝔞 (pred (dS D a m d)) + 𝔞 (mS a m d) with natEq hdSp
+      · ipra_branch hmd with [hA, hm, hc, ex1, ex2]
+        have eu := eq_add_of_le hmd
         -- `u = d ∸ m' ≤ m`, so `u² < D`.
-        have hu : C ⊢[PRAAx] le (monus d (mS a m d)) m := by
-          refine le_of_add_le_add_right (c := mS a m d) ?_
-          refine le_congr (a := d) (b := d * cD a m d) ?_ ?_ (le_of_eq_add (d := pred (cD a m d) * d) ?_)
-          · ipra_lc natEq eu
-          · exact (ex1.wk : C ⊢[PRAAx] _).eqTrans (add_comm _ _)
-          · have z := natEq (hc.wk : C ⊢[PRAAx] _)
-            ipra_lc 𝔞 d * z
-        have huD : C ⊢[PRAAx] lt (monus d (mS a m d) * monus d (mS a m d)) D := sq_lt_of_le hA.wk (le_trans hu hm.wk)
+        have hu : (le (mS a m d) d :: Γ) ⊢[PRAAx] le (monus d (mS a m d)) m := by
+          ipra_le 𝔞 (pred (cD a m d)) * 𝔞 d with -natEq ex1 + 𝔞 d * natEq hc + natEq eu
+        have huD := sq_lt_of_le hA (le_trans hu hm)
         refine .orE (lt_or_le (monus d (mS a m d)) (mS a m d + dS D a m d)) ?_ ?_
-        · refine le_congr ?_ ?_ (add_le_add_right (mS a m d) Prf.hyp0)
-          · have x := natEq (eu.wk : (lt (monus d (mS a m d)) (mS a m d + dS D a m d) :: C) ⊢[PRAAx] _)
-            ipra_lc -x
-          · ipra_ring
-        · let C' := le (mS a m d + dS D a m d) (monus d (mS a m d)) :: C
-          have h₁ : C' ⊢[PRAAx] le (mS a m d * (mS a m d + dS D a m d)) (mS a m d * monus d (mS a m d)) :=
-            le_mul_mono (le_refl _) Prf.hyp0
-          have h₂ : C' ⊢[PRAAx] le (monus d (mS a m d) * (mS a m d + dS D a m d))
-              (monus d (mS a m d) * monus d (mS a m d)) := le_mul_mono (le_refl _) Prf.hyp0
-          have tot := le_trans (le_add_mono h₁ (le_refl (monus d (mS a m d) * dS D a m d))) (le_congr ?_ (.eqRefl _) h₂)
-          · refine le_lt_absurd _ (le_congr ?_ (.eqRefl _) tot) huD.wk
-            ipra_lc -natEq (ex2.wk.wk : C' ⊢[PRAAx] _) - 𝔞 (dS D a m d) * natEq (eu.wk : C' ⊢[PRAAx] _)
-          · ipra_ring
-    refine lt_of_lt_of_le (b := D + dS D a m d) ?_ ?_
-    · exact le_of_eq_add (d := pred (dS D a m d)) (by ipra_lc natEq hdSp)
-    · refine le_congr ?_ ?_ (add_le_add_right (mS a m d * mS a m d) (le_mul_mono (le_refl (dS D a m d)) key))
-      · ipra_lc -natEq ex2
-      · ipra_ring
+        · ipra_branch hlt with [eu]
+          ipra_le sl hlt with -natEq eu
+        · ipra_branch hge with [ex2, eu, huD]
+          exact le_lt_absurd _ (by
+            ipra_le (𝔞 (monus d (mS a m d)) + 𝔞 (mS a m d)) * sl hge with -natEq ex2 - 𝔞 (dS D a m d) * natEq eu) huD
+    ipra_le 𝔞 (dS D a m d) * sl key + 𝔞 (pred (dS D a m d)) with -natEq ex2 + natEq hdSp
   -- New `R2`: `d' < d + 2 m'` (from `D < (d + m')²`), hence `(d' ∸ m')² < D`.
   have hdm1 : Γ ⊢[PRAAx] le (succ a) (d + mS a m d) := by
-    refine le_of_eq_add (d := monus d (succ (rem (a + m) d))) ?_
-    ipra_lc natEq (eq_add_of_le htd) + natEq hmS - natEq eA
+    ipra_le sl htd with natEq hmS - natEq eA
   have hDdm : Γ ⊢[PRAAx] lt D ((d + mS a m d) * (d + mS a m d)) := lt_sq_of_ge hB hdm1
   have key2 : Γ ⊢[PRAAx] lt (dS D a m d) (d + two * mS a m d) := by
     refine .orE (lt_or_le (dS D a m d) (d + two * mS a m d)) Prf.hyp0 ?_
-    let C := le (d + two * mS a m d) (dS D a m d) :: Γ
-    have m1 : C ⊢[PRAAx] le (d * (d + two * mS a m d)) (d * dS D a m d) := le_mul_mono (le_refl _) Prf.hyp0
-    have m2 := add_le_add_right (mS a m d * mS a m d) m1
-    refine le_lt_absurd _ (le_congr ?_ ?_ m2) hDdm.wk
-    · ipra_ring
-    · ipra_lc -natEq (ex2.wk : C ⊢[PRAAx] _)
+    ipra_branch hge with [ex2, hDdm]
+    exact le_lt_absurd _ (by ipra_le 𝔞 d * sl hge with natEq ex2) hDdm
   have hR2' : Γ ⊢[PRAAx] lt (monus (dS D a m d) (mS a m d) * monus (dS D a m d) (mS a m d)) D := by
     refine .orE (le_total (dS D a m d) (mS a m d)) ?_ ?_
-    · let C := le (dS D a m d) (mS a m d) :: Γ
-      have z : C ⊢[PRAAx] monus (dS D a m d) (mS a m d) ≐ zero := Prf.hyp0
-      refine lt_congr ((zero_mul _).eqSymm.eqTrans (congrMul z.eqSymm z.eqSymm)) (.eqRefl _) ?_
-      exact lt_of_le_of_lt (zero_le _) (sq_lt_of_le hA.wk (zero_le a))
-    · let C := le (mS a m d) (dS D a m d) :: Γ
-      have ev := eq_add_of_le (Prf.hyp0 : C ⊢[PRAAx] le (mS a m d) (dS D a m d))
-      have x := natEq ev
+    · ipra_branch hz with [hA]
+      exact lt_congr ((zero_mul _).eqSymm.eqTrans (congrMul hz.eqSymm hz.eqSymm)) (.eqRefl _)
+        (lt_of_le_of_lt (zero_le _) (sq_lt_of_le hA (zero_le a)))
+    · ipra_branch hmd with [hA, ex2, key2]
+      have ev := eq_add_of_le hmd
       -- `v = d' ∸ m' < d + m'`.
-      have hv : C ⊢[PRAAx] le (succ (monus (dS D a m d) (mS a m d))) (d + mS a m d) := by
-        refine le_of_add_le_add_right (c := mS a m d) (le_congr ?_ ?_ key2.wk)
-        · ipra_lc x
-        · ipra_ring
+      have hv : (le (mS a m d) (dS D a m d) :: Γ) ⊢[PRAAx]
+          le (succ (monus (dS D a m d) (mS a m d))) (d + mS a m d) := by
+        ipra_le sl key2 with natEq ev
       -- `v² + v ≤ (d + m') v ≤ D`.
-      have hmv : C ⊢[PRAAx] le (mS a m d * monus (dS D a m d) (mS a m d)) (mS a m d * (d + mS a m d)) :=
-        le_mul_mono (le_refl _) (le_of_lt hv)
-      have hsum : C ⊢[PRAAx] le (monus (dS D a m d) (mS a m d) * monus (dS D a m d) (mS a m d) +
-          monus (dS D a m d) (mS a m d)) D := by
-        have h₁ : C ⊢[PRAAx] le (succ (monus (dS D a m d) (mS a m d)) * monus (dS D a m d) (mS a m d))
-            ((d + mS a m d) * monus (dS D a m d) (mS a m d)) := mul_le_mul_right _ hv
-        refine le_trans (le_congr ?_ (.eqRefl _) h₁) (le_congr ?_ ?_
-          (add_le_add_right (d * monus (dS D a m d) (mS a m d)) hmv))
-        · ipra_ring
-        · ipra_ring
-        · ipra_lc -natEq (ex2.wk : C ⊢[PRAAx] _) - 𝔞 d * x
+      have hsum : (le (mS a m d) (dS D a m d) :: Γ) ⊢[PRAAx]
+          le (monus (dS D a m d) (mS a m d) * monus (dS D a m d) (mS a m d) +
+            monus (dS D a m d) (mS a m d)) D := by
+        ipra_le 𝔞 (monus (dS D a m d) (mS a m d)) * sl hv + 𝔞 (mS a m d) * (sl hv + 1) with
+          natEq ex2 + 𝔞 d * natEq ev
       refine .orE (zero_or_succ (monus (dS D a m d) (mS a m d))) ?_ ?_
-      · let C' := (monus (dS D a m d) (mS a m d) ≐ zero) :: C
-        have z : C' ⊢[PRAAx] monus (dS D a m d) (mS a m d) ≐ zero := Prf.hyp0
-        refine lt_congr ((zero_mul _).eqSymm.eqTrans (congrMul z.eqSymm z.eqSymm)) (.eqRefl _) ?_
-        exact lt_of_le_of_lt (zero_le _) (sq_lt_of_le hA.wk.wk (zero_le a))
-      · refine lt_of_lt_of_le (b := monus (dS D a m d) (mS a m d) * monus (dS D a m d) (mS a m d) +
-          monus (dS D a m d) (mS a m d)) ?_ hsum.wk
-        refine le_of_eq_add (d := pred (monus (dS D a m d) (mS a m d))) ?_
-        have z := natEq (Prf.hyp0 : ((monus (dS D a m d) (mS a m d) ≐ succ (pred (monus (dS D a m d) (mS a m d)))) :: C) ⊢[PRAAx] _)
-        ipra_lc z
+      · ipra_branch hz with [hA]
+        exact lt_congr ((zero_mul _).eqSymm.eqTrans (congrMul hz.eqSymm hz.eqSymm)) (.eqRefl _)
+          (lt_of_le_of_lt (zero_le _) (sq_lt_of_le hA (zero_le a)))
+      · ipra_branch hv1 with [hsum]
+        ipra_le sl hsum + 𝔞 (pred (monus (dS D a m d) (mS a m d))) with natEq hv1
   -- Assembly.
   have hdS2 : Γ ⊢[PRAAx] le (dS D a m d) (two * a) := by
     have u := le_of_sq_lt hB hR2'
@@ -262,17 +220,7 @@ theorem monus_le_of_le_add {x y z : PTm n} (h : Γ ⊢[PRAAx] le x (y + z)) : Γ
 /-- Reducedness is invariant under provable equality of the state. -/
 theorem Red_congr {m m' d d' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hd : Γ ⊢[PRAAx] d ≐ d')
     (h : Γ ⊢[PRAAx] Red D a m d) : Γ ⊢[PRAAx] Red D a m' d' := by
-  have mm := congrMul hm hm
-  refine .andI (le_congr hm (.eqRefl _) (Prf.andE₁ h)) (.andI (le_congr (.eqRefl _) hd (Prf.andE₁ (Prf.andE₂ h)))
-    (.andI (le_congr hd (.eqRefl _) (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ h))))
-    (.andI (le_congr mm (.eqRefl _) (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h)))))
-    (.andI ?_ (.andI ?_ ?_)))))
-  · exact (congrAp2 remF (congrMonus (.eqRefl _) mm) hd).eqSymm.eqTrans
-      (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h)))))
-  · have s := congrAdd hd hm
-    exact lt_congr (.eqRefl _) (congrMul s s) (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h))))))
-  · have s := congrMonus hd hm
-    exact lt_congr (congrMul s s) (.eqRefl _) (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h))))))
+  ipra_eqSubsts (Red (var 0) (var 1) (var 2) (var 3)) with [.eqRefl D, .eqRefl a, hm, hd] from h
 
 /-- The start: from `(m₀, d₀) = (0, 1)` the step gives `c₀ = a`, `m₁ = a`, `d₁ = D − a²`, exactly, and
 `(a, D − a²)` is reduced. -/
@@ -287,16 +235,8 @@ theorem start_reduced (hA : Γ ⊢[PRAAx] lt (a * a) D) (hB : Γ ⊢[PRAAx] lt D
   have eD := eq_add_of_le (le_of_lt hA)
   have hd : Γ ⊢[PRAAx] dS D a zero one ≐ monus D (a * a) :=
     quo_of_eq one_pos ((congrMonus (.eqRefl _) (congrMul hm hm)).eqTrans (by ipra_ring))
-  have e1 := natEq (eq_add_of_le hA)
-  have hd1 : Γ ⊢[PRAAx] le one (monus D (a * a)) :=
-    le_of_eq_add (d := monus D (succ (a * a))) (by
-      ipra_lc -natEq eD + e1)
-  have hd2 : Γ ⊢[PRAAx] le (monus D (a * a)) (two * a) := by
-    have hB' : Γ ⊢[PRAAx] le D (a * a + two * a) :=
-      le_of_lt_succ' (lt_congr (.eqRefl _) (by ipra_ring) hB)
-    refine le_of_add_le_add_right (c := a * a) (le_congr ?_ ?_ hB')
-    · ipra_lc natEq eD
-    · ipra_ring
+  have hd1 : Γ ⊢[PRAAx] le one (monus D (a * a)) := by ipra_le sl hA with -natEq eD
+  have hd2 : Γ ⊢[PRAAx] le (monus D (a * a)) (two * a) := by ipra_le sl hB with natEq eD
   have R : Γ ⊢[PRAAx] Red D a a (monus D (a * a)) := by
     refine .andI (le_refl _) (.andI hd1 (.andI hd2 (.andI (le_of_lt hA) (.andI ?_ (.andI ?_ ?_)))))
     · exact DiophantineNumberTheory.Coprime.dvd_self' (pos_of_le_one hd1)
@@ -322,9 +262,7 @@ theorem pred_recover (hA : Γ ⊢[PRAAx] lt (a * a) D) (hB : Γ ⊢[PRAAx] lt D 
     refine .orE (lt_or_le a (d + m)) Prf.hyp0 ?_
     exact le_lt_absurd _ (le_of_lt (lt_of_le_of_lt (le_mul_mono Prf.hyp0 Prf.hyp0) hA.wk)) hR1.wk
   have eA := eq_add_of_le hm
-  have hlt : Γ ⊢[PRAAx] lt (monus a m) d := by
-    refine le_of_add_le_add_right (c := m) (le_congr ?_ (.eqRefl _) had)
-    ipra_lc natEq eA
+  have hlt : Γ ⊢[PRAAx] lt (monus a m) d := by ipra_le sl had with natEq eA
   have q := Prf.andE₂ (BlockSum.qr_block (i := cD a m d) hd hlt)
   have e : Γ ⊢[PRAAx] a + mS a m d ≐ cD a m d * d + monus a m := by
     ipra_lc -natEq ex1 + natEq eA

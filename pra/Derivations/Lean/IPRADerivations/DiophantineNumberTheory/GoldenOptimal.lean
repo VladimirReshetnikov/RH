@@ -1,4 +1,5 @@
 import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Topology.CollisionScales
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.SquareReciprocal
 
@@ -57,45 +58,41 @@ theorem quo_mul {x B u : PTm n} (hB : Γ ⊢[PRAAx] B ≐ succ (pred B)) (h : Γ
 
 /-! ## The norm `p² − pq − q²` does not vanish -/
 
+private theorem sq_of_eq {P Q P' Q' : PTm n} (h : Γ ⊢[PRAAx] P * P ≐ P * Q + Q * Q)
+    (eP : Γ ⊢[PRAAx] P ≐ P') (eQ : Γ ⊢[PRAAx] Q ≐ Q') :
+    Γ ⊢[PRAAx] P' * P' ≐ P' * Q' + Q' * Q' :=
+  (congrMul eP eP).eqSymm.eqTrans (h.eqTrans (congrAdd (congrMul eP eQ) (congrMul eQ eQ)))
+
 /-- If `P² = PQ + Q²` then `P` and `Q` are even. -/
 theorem both_even {P Q : PTm n} (h : Γ ⊢[PRAAx] P * P ≐ P * Q + Q * Q) :
     Γ ⊢[PRAAx] (P ≐ two * half P) ⋏ (Q ≐ two * half Q) := by
-  have hP := half_par (Γ := Γ) P
-  have hQ := half_par (Γ := Γ) Q
   refine .orE (par_cases (Γ := Γ) P) ?_ ?_
-  · let Δ : List (Fm PTm n) := (par P ≐ zero) :: Γ
-    have eP : Δ ⊢[PRAAx] P ≐ two * half P := hP.wk.eqTrans ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _))
-    refine .orE (par_cases (Γ := Δ) Q) ?_ ?_
-    · have eQ : ((par Q ≐ zero) :: Δ) ⊢[PRAAx] Q ≐ two * half Q :=
-        hQ.wk.wk.eqTrans ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _))
-      exact .andI eP.wk eQ
+  · ipra_branch hP0 with [h]
+    have eP := (half_par P).eqTrans ((congrAdd (.eqRefl _) hP0).eqTrans (add_zero _))
+    refine .orE (par_cases Q) ?_ ?_
+    · ipra_branch hQ0 with [eP]
+      exact .andI eP ((half_par Q).eqTrans ((congrAdd (.eqRefl _) hQ0).eqTrans (add_zero _)))
     · -- `P` even, `Q` odd
-      let Δ' : List (Fm PTm n) := (par Q ≐ one) :: Δ
-      have eQ : Δ' ⊢[PRAAx] Q ≐ two * half Q + one := hQ.wk.wk.eqTrans (congrAdd (.eqRefl _) Prf.hyp0)
-      have h' := natEq ((congrMul eP.wk eP.wk).eqSymm.eqTrans
-        (h.wk.wk.eqTrans (congrAdd (congrMul eP.wk eQ) (congrMul eQ eQ))))
+      ipra_branch hQ1 with [h, eP]
+      have eQ := (half_par Q).eqTrans (congrAdd (.eqRefl _) hQ1)
       refine even_ne_odd (k := two * half P * half P)
         (m := two * half P * half Q + half P + two * half Q * half Q + two * half Q) _ ?_
-      ipra_lc h'
-  · let Δ : List (Fm PTm n) := (par P ≐ one) :: Γ
-    have eP : Δ ⊢[PRAAx] P ≐ two * half P + one := hP.wk.eqTrans (congrAdd (.eqRefl _) Prf.hyp0)
-    refine .orE (par_cases (Γ := Δ) Q) ?_ ?_
+      ipra_lc natEq (sq_of_eq h eP eQ)
+  · ipra_branch hP1 with [h]
+    have eP := (half_par P).eqTrans (congrAdd (.eqRefl _) hP1)
+    refine .orE (par_cases Q) ?_ ?_
     · -- `P` odd, `Q` even
-      let Δ' : List (Fm PTm n) := (par Q ≐ zero) :: Δ
-      have eQ : Δ' ⊢[PRAAx] Q ≐ two * half Q := hQ.wk.wk.eqTrans ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _))
-      have h' := natEq ((congrMul eP.wk eP.wk).eqSymm.eqTrans
-        (h.wk.wk.eqTrans (congrAdd (congrMul eP.wk eQ) (congrMul eQ eQ))))
+      ipra_branch hQ0 with [h, eP]
+      have eQ := (half_par Q).eqTrans ((congrAdd (.eqRefl _) hQ0).eqTrans (add_zero _))
       refine even_ne_odd (k := (two * half P + one) * half Q + two * half Q * half Q)
         (m := two * half P * half P + two * half P) _ ?_
-      ipra_lc -h'
+      ipra_lc -natEq (sq_of_eq h eP eQ)
     · -- both odd
-      let Δ' : List (Fm PTm n) := (par Q ≐ one) :: Δ
-      have eQ : Δ' ⊢[PRAAx] Q ≐ two * half Q + one := hQ.wk.wk.eqTrans (congrAdd (.eqRefl _) Prf.hyp0)
-      have h' := natEq ((congrMul eP.wk eP.wk).eqSymm.eqTrans
-        (h.wk.wk.eqTrans (congrAdd (congrMul eP.wk eQ) (congrMul eQ eQ))))
+      ipra_branch hQ1 with [h, eP]
+      have eQ := (half_par Q).eqTrans (congrAdd (.eqRefl _) hQ1)
       refine even_ne_odd (k := two * half P * half Q + half P + num 3 * half Q + two * half Q * half Q + one)
         (m := two * half P * half P + two * half P) _ ?_
-      ipra_lc -h'
+      ipra_lc -natEq (sq_of_eq h eP eQ)
 
 /-- The descent invariant: `p² = pq + q²` gives `2^j ∣ p` and `2^j ∣ q`. -/
 def nInv (j p q : PTm n) : Fm PTm n :=
@@ -110,61 +107,45 @@ alias pw_two_pos := LeanProofs.IPRA.AnalyticNumberTheory.Harmonic.pw2_pos
 
 /-- The induction step. -/
 theorem descent_step {j p q : PTm n} (ih : Γ ⊢[PRAAx] nInv j p q) : Γ ⊢[PRAAx] nInv (succ j) p q := by
-  refine .impI ?_
-  let Δ : List (Fm PTm n) := (p * p ≐ p * q + q * q) :: Γ
-  have hE : Δ ⊢[PRAAx] p * p ≐ p * q + q * q := Prf.hyp0
-  have d := Prf.impE ih.wk hE
-  have dp : Δ ⊢[PRAAx] p ≐ pw two j * quo p (pw two j) := Prf.andE₁ d
-  have dq : Δ ⊢[PRAAx] q ≐ pw two j * quo q (pw two j) := Prf.andE₂ d
+  ipra_enter [hE] with [ih]
+  have d := Prf.impE ih hE
+  have dp := Prf.andE₁ d
+  have dq := Prf.andE₂ d
   -- the quotients satisfy the same equation
-  have hA := pw_two_pos (Γ := Δ) j
-  have hN : Δ ⊢[PRAAx] pw two j * pw two j ≐ succ (pred (pw two j * pw two j)) := by
+  have hA := pw_two_pos (Γ := (p * p ≐ p * q + q * q) :: Γ) j
+  have hN : ((p * p ≐ p * q + q * q) :: Γ) ⊢[PRAAx] pw two j * pw two j ≐ succ (pred (pw two j * pw two j)) := by
     refine pos_of_eq (e := pred (pw two j) * succ (pred (pw two j)) + pred (pw two j)) ?_
     refine (congrMul hA hA).eqTrans ?_
     ipra_ring
-  have hPQ : Δ ⊢[PRAAx] quo p (pw two j) * quo p (pw two j) ≐
+  have hPQ : ((p * p ≐ p * q + q * q) :: Γ) ⊢[PRAAx] quo p (pw two j) * quo p (pw two j) ≐
       quo p (pw two j) * quo q (pw two j) + quo q (pw two j) * quo q (pw two j) := by
     refine cancel_eq hN ?_
-    ipra_lc natEq ((congrMul dp dp).eqSymm.eqTrans (hE.eqTrans (congrAdd (congrMul dp dq) (congrMul dq dq))))
+    ipra_lc natEq (sq_of_eq hE dp dq)
   have ev := both_even hPQ
-  have hB := pw_two_pos (Γ := Δ) (succ j)
-  have es := pw_succ (Γ := Δ) two j
+  have hB := pw_two_pos (Γ := (p * p ≐ p * q + q * q) :: Γ) (succ j)
+  have es := pw_succ (Γ := (p * p ≐ p * q + q * q) :: Γ) two j
   -- `p = 2^{j+1} ⌊P/2⌋`
-  have xp : Δ ⊢[PRAAx] p ≐ pw two (succ j) * half (quo p (pw two j)) := by
-    refine dp.eqTrans ((congrMul (.eqRefl _) (Prf.andE₁ ev)).eqTrans ?_)
-    refine .eqTrans ?_ (congrMul es (.eqRefl _)).eqSymm
-    ipra_ring
-  have xq : Δ ⊢[PRAAx] q ≐ pw two (succ j) * half (quo q (pw two j)) := by
-    refine dq.eqTrans ((congrMul (.eqRefl _) (Prf.andE₂ ev)).eqTrans ?_)
-    refine .eqTrans ?_ (congrMul es (.eqRefl _)).eqSymm
-    ipra_ring
+  have xp : ((p * p ≐ p * q + q * q) :: Γ) ⊢[PRAAx] p ≐ pw two (succ j) * half (quo p (pw two j)) := by
+    ipra_lc natEq dp + 𝔞 (pw two j) * natEq (Prf.andE₁ ev) - 𝔞 (half (quo p (pw two j))) * natEq es
+  have xq : ((p * p ≐ p * q + q * q) :: Γ) ⊢[PRAAx] q ≐ pw two (succ j) * half (quo q (pw two j)) := by
+    ipra_lc natEq dq + 𝔞 (pw two j) * natEq (Prf.andE₂ ev) - 𝔞 (half (quo q (pw two j))) * natEq es
   exact .andI (xp.eqTrans (congrMul (.eqRefl _) (quo_mul hB xp).eqSymm))
     (xq.eqTrans (congrMul (.eqRefl _) (quo_mul hB xq).eqSymm))
 
 /-- The base: `2⁰ = 1` divides everything. -/
 theorem descent_base (p q : PTm n) : Γ ⊢[PRAAx] nInv zero p q := by
-  refine .impI ?_
-  let Δ : List (Fm PTm n) := (p * p ≐ p * q + q * q) :: Γ
-  have h0 := pw_zero (Γ := Δ) (two : PTm n)
-  have hB := pw_two_pos (Γ := Δ) (zero : PTm n)
-  have one_x : ∀ x : PTm n, Δ ⊢[PRAAx] x ≐ pw two zero * quo x (pw two zero) := fun x => by
-    have e : Δ ⊢[PRAAx] x ≐ pw two zero * x := (one_mul x).eqSymm.eqTrans (congrMul h0.eqSymm (.eqRefl _))
-    exact e.eqTrans (congrMul (.eqRefl _) (quo_mul hB e).eqSymm)
+  ipra_enter [hE]
+  have one_x : ∀ x : PTm n, ((p * p ≐ p * q + q * q) :: Γ) ⊢[PRAAx] x ≐ pw two zero * quo x (pw two zero) := fun x => by
+    have e : ((p * p ≐ p * q + q * q) :: Γ) ⊢[PRAAx] x ≐ pw two zero * x :=
+      (one_mul x).eqSymm.eqTrans (congrMul (pw_zero (two : PTm n)).eqSymm (.eqRefl _))
+    exact e.eqTrans (congrMul (.eqRefl _) (quo_mul (pw_two_pos zero) e).eqSymm)
   exact .andI (one_x p) (one_x q)
 
 /-- `p² = pq + q²` gives `2^j ∣ p, q` for every `j`. -/
 theorem descent (j p q : PTm n) : Γ ⊢[PRAAx] nInv j p q := by
-  have hall : Γ ⊢[PRAAx] Fm.all (nInv (var 0) (Syn.shift p) (Syn.shift q)) := by
-    refine PRA.qfInd _ (nInv_QF _ _ _) ?_ ?_
-    · rw [subst_nInv]
-      simp only [Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      exact descent_base _ _
-    · rw [subst_nInv]
-      simp only [Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      exact descent_step Prf.hyp0
-  have a := Prf.allE j hall
-  rw [subst_nInv] at a
-  simpa [Syn.subst_inst_shift] using a
+  ipra_qfind_at j with (nInv (var 0) (Syn.shift p) (Syn.shift q)) (nInv_QF _ _ _) [subst_nInv]
+  · exact descent_base _ _
+  · exact descent_step Prf.hyp0
 
 /-- (hw-norm): `p² ≠ pq + q²` for `q ≥ 1`. -/
 theorem golden_norm {p q : PTm n} (φ : Fm PTm n) (hq : Γ ⊢[PRAAx] le one q)
@@ -172,17 +153,12 @@ theorem golden_norm {p q : PTm n} (φ : Fm PTm n) (hq : Γ ⊢[PRAAx] le one q)
   have d := Prf.andE₂ (Prf.impE (descent q p q) h)
   have hlt := lt_pw_two (Γ := Γ) q
   refine .orE (zero_or_succ (quo q (pw two q))) ?_ ?_
-  · have e0 := natEq (Prf.hyp0 : ((quo q (pw two q) ≐ zero) :: Γ) ⊢[PRAAx] quo q (pw two q) ≐ zero)
+  · ipra_branch h0 with [hq, d]
     refine absurd_one_zero _ ?_
-    have hq' : ((quo q (pw two q) ≐ zero) :: Γ) ⊢[PRAAx] le one q := hq.wk
-    have ed' := natEq (d.wk : ((quo q (pw two q) ≐ zero) :: Γ) ⊢[PRAAx] q ≐ pw two q * quo q (pw two q))
-    ipra_le sl hq' with ed' + 𝔞 (pw two q) * e0
-  · let Δ : List (Fm PTm n) := (quo q (pw two q) ≐ succ (pred (quo q (pw two q)))) :: Γ
-    have e1 := natEq (Prf.hyp0 : Δ ⊢[PRAAx] quo q (pw two q) ≐ succ (pred (quo q (pw two q))))
+    ipra_le sl hq with natEq d + 𝔞 (pw two q) * natEq h0
+  · ipra_branch h1 with [hlt, d]
     refine absurd_one_zero _ ?_
-    have hlt' : Δ ⊢[PRAAx] lt q (pw two q) := hlt.wk
-    have ed' := natEq (d.wk : Δ ⊢[PRAAx] q ≐ pw two q * quo q (pw two q))
-    ipra_le sl hlt' + 𝔞 (pw two q) * 𝔞 (pred (quo q (pw two q))) with ed' + 𝔞 (pw two q) * e1
+    ipra_le sl hlt + 𝔞 (pw two q) * 𝔞 (pred (quo q (pw two q))) with natEq d + 𝔞 (pw two q) * natEq h1
 
 /-! ## The optimality bound -/
 
@@ -206,19 +182,15 @@ theorem pos_case {p q a b : PTm n} (ha : Γ ⊢[PRAAx] le one a) (hN : Γ ⊢[PR
   have F2 := sq_gap (X := monus (p * p) (p * q + q * q) * (b * b * (q * q)) + a * a) (c := a * b * q * q)
     (d := two * (a * b * q) * p) F1
   refine .orE (lt_or_le (b * b * (q * q)) (num 5 * (a * a) * (q * q) + two * (a * a))) Prf.hyp0 ?_
-  let Δ : List (Fm PTm n) := le (num 5 * (a * a) * (q * q) + two * (a * a)) (b * b * (q * q)) :: Γ
-  have hR : Δ ⊢[PRAAx] le (num 5 * (a * a) * (q * q) + two * (a * a)) (b * b * (q * q)) := Prf.hyp0
+  ipra_branch hR with [F2, hn, ha, he := eq_add_of_le hle]
   refine absurd_one_zero _ ?_
-  have F2' : Δ ⊢[PRAAx] lt _ _ := F2.wk
-  have hn' : Δ ⊢[PRAAx] le one (monus (p * p) (p * q + q * q)) := hn.wk
-  have ha' : Δ ⊢[PRAAx] le one a := ha.wk
-  have eN' := natEq ((eq_add_of_le hle).wk : Δ ⊢[PRAAx] _ ≐ _)
   -- `K ≥ a² + 1` follows from `K ≥ 5a²q² + 2a²`
-  have hK : Δ ⊢[PRAAx] le (succ (a * a)) (b * b * (q * q)) := by
-    ipra_le sl hR + 5 * 𝔞 a * 𝔞 a * 𝔞 q * 𝔞 q + sl ha' * (𝔞 a + 1)
-  ipra_le sl F2' + sl hR * 𝔞 (b * b * (q * q)) + 𝔞 a * 𝔞 a * 𝔞 a * 𝔞 a +
-      sl hn' * 𝔞 (b * b * (q * q)) * (sl hn' * 𝔞 (b * b * (q * q)) + 2 * sl hK + 2)
-    with (4 * (𝔞 a * 𝔞 b * 𝔞 q) * (𝔞 a * 𝔞 b * 𝔞 q)) * eN'
+  have hK : (le (num 5 * (a * a) * (q * q) + two * (a * a)) (b * b * (q * q)) :: Γ) ⊢[PRAAx]
+      le (succ (a * a)) (b * b * (q * q)) := by
+    ipra_le sl hR + 5 * 𝔞 a * 𝔞 a * 𝔞 q * 𝔞 q + sl ha * (𝔞 a + 1)
+  ipra_le sl F2 + sl hR * 𝔞 (b * b * (q * q)) + 𝔞 a * 𝔞 a * 𝔞 a * 𝔞 a +
+      sl hn * 𝔞 (b * b * (q * q)) * (sl hn * 𝔞 (b * b * (q * q)) + 2 * sl hK + 2)
+    with (4 * (𝔞 a * 𝔞 b * 𝔞 q) * (𝔞 a * 𝔞 b * 𝔞 q)) * natEq he
 
 /-- The case `N = p² − pq − q² ≤ −1` is impossible. -/
 theorem neg_case {p q a b : PTm n} (φ : Fm PTm n)
@@ -233,41 +205,34 @@ theorem neg_case {p q a b : PTm n} (φ : Fm PTm n)
   have hm : Γ ⊢[PRAAx] le one (monus (p * q + q * q) (p * p)) := by ipra_le sl hN with eM
   refine .orE (lt_or_le (monus (p * q + q * q) (p * p) * (b * b * (q * q))) (a * a)) ?_ ?_
   · -- `mK < a²`: `(a² − mK) + sq < 2sp` from `H1`
-    let Δ : List (Fm PTm n) := lt (monus (p * q + q * q) (p * p) * (b * b * (q * q))) (a * a) :: Γ
-    have hy : Δ ⊢[PRAAx] le (monus (p * q + q * q) (p * p) * (b * b * (q * q))) (a * a) :=
-      le_trans (le_succ_self _) Prf.hyp0
-    have eY := natEq (eq_add_of_le hy)
-    have eM' := natEq ((eq_add_of_le hle).wk : Δ ⊢[PRAAx] _ ≐ _)
-    have H1' : Δ ⊢[PRAAx] lt _ _ := H1.wk
-    have G : Δ ⊢[PRAAx] lt (monus (a * a) (monus (p * q + q * q) (p * p) * (b * b * (q * q))) + a * b * q * q)
-        (two * (a * b * q) * p) := by
-      ipra_le sl H1' with eY - 𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q) * eM'
+    ipra_branch hy with [H1, hm, hab, he := eq_add_of_le hle]
+    have eY := natEq (eq_add_of_le (le_trans (le_succ_self _) hy))
+    have eM' := natEq he
+    have G : (lt (monus (p * q + q * q) (p * p) * (b * b * (q * q))) (a * a) :: Γ) ⊢[PRAAx]
+        lt (monus (a * a) (monus (p * q + q * q) (p * p) * (b * b * (q * q))) + a * b * q * q)
+          (two * (a * b * q) * p) := by
+      ipra_le sl H1 with eY - 𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q) * eM'
     have S := sq_gap G
-    have hm' : Δ ⊢[PRAAx] le one (monus (p * q + q * q) (p * p)) := hm.wk
-    have hab' : Δ ⊢[PRAAx] lt (num 5 * (a * a)) (b * b) := hab.wk
     refine absurd_one_zero _ ?_
-    ipra_le sl S + 𝔞 q * 𝔞 q * (sl hab' + 1) * 𝔞 (b * b * (q * q)) +
-        sl hm' * (sl hm' + 2) * 𝔞 (b * b * (q * q)) * 𝔞 (b * b * (q * q)) +
-        2 * (sl hm' + 1) * 𝔞 (b * b * (q * q)) * (𝔞 a * 𝔞 a) + 𝔞 a * 𝔞 a * 𝔞 a * 𝔞 a
+    ipra_le sl S + 𝔞 q * 𝔞 q * (sl hab + 1) * 𝔞 (b * b * (q * q)) +
+        sl hm * (sl hm + 2) * 𝔞 (b * b * (q * q)) * 𝔞 (b * b * (q * q)) +
+        2 * (sl hm + 1) * 𝔞 (b * b * (q * q)) * (𝔞 a * 𝔞 a) + 𝔞 a * 𝔞 a * 𝔞 a * 𝔞 a
       with (4 * (𝔞 a * 𝔞 a) * (𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q))) * eM' -
         (𝔞 (monus (a * a) (monus (p * q + q * q) (p * p) * (b * b * (q * q)))) + 𝔞 a * 𝔞 a -
           𝔞 (monus (p * q + q * q) (p * p)) * (𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q))) * eY
   · -- `mK ≥ a²`: `(mK − a²) + sq < 2sp` from `H2`
-    let Δ : List (Fm PTm n) := le (a * a) (monus (p * q + q * q) (p * p) * (b * b * (q * q))) :: Γ
-    have hy : Δ ⊢[PRAAx] le (a * a) (monus (p * q + q * q) (p * p) * (b * b * (q * q))) := Prf.hyp0
+    ipra_branch hy with [H2, hm, hab, he := eq_add_of_le hle]
     have eY := natEq (eq_add_of_le hy)
-    have eM' := natEq ((eq_add_of_le hle).wk : Δ ⊢[PRAAx] _ ≐ _)
-    have H2' : Δ ⊢[PRAAx] lt _ _ := H2.wk
-    have G : Δ ⊢[PRAAx] lt (monus (monus (p * q + q * q) (p * p) * (b * b * (q * q))) (a * a) + a * b * q * q)
-        (two * (a * b * q) * p) := by
-      ipra_le sl H2' with eY + 𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q) * eM'
+    have eM' := natEq he
+    have G : (le (a * a) (monus (p * q + q * q) (p * p) * (b * b * (q * q))) :: Γ) ⊢[PRAAx]
+        lt (monus (monus (p * q + q * q) (p * p) * (b * b * (q * q))) (a * a) + a * b * q * q)
+          (two * (a * b * q) * p) := by
+      ipra_le sl H2 with eY + 𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q) * eM'
     have S := sq_gap G
-    have hm' : Δ ⊢[PRAAx] le one (monus (p * q + q * q) (p * p)) := hm.wk
-    have hab' : Δ ⊢[PRAAx] lt (num 5 * (a * a)) (b * b) := hab.wk
     refine absurd_one_zero _ ?_
-    ipra_le sl S + 𝔞 q * 𝔞 q * (sl hab' + 1) * 𝔞 (b * b * (q * q)) +
-        sl hm' * (sl hm' + 2) * 𝔞 (b * b * (q * q)) * 𝔞 (b * b * (q * q)) +
-        2 * (sl hm' + 1) * 𝔞 (b * b * (q * q)) * (𝔞 a * 𝔞 a) + 𝔞 a * 𝔞 a * 𝔞 a * 𝔞 a
+    ipra_le sl S + 𝔞 q * 𝔞 q * (sl hab + 1) * 𝔞 (b * b * (q * q)) +
+        sl hm * (sl hm + 2) * 𝔞 (b * b * (q * q)) * 𝔞 (b * b * (q * q)) +
+        2 * (sl hm + 1) * 𝔞 (b * b * (q * q)) * (𝔞 a * 𝔞 a) + 𝔞 a * 𝔞 a * 𝔞 a * 𝔞 a
       with (4 * (𝔞 a * 𝔞 a) * (𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q))) * eM' -
         (𝔞 (monus (monus (p * q + q * q) (p * p) * (b * b * (q * q))) (a * a)) +
           𝔞 (monus (p * q + q * q) (p * p)) * (𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q)) - 𝔞 a * 𝔞 a) * eY
@@ -297,14 +262,10 @@ def optimalFormula : Fm PTm 4 :=
           (var 0 * var 0 * (var 3 * var 3 * (var 1 * var 1)) + var 2 * var 2 + two * (var 2 * var 3 * var 1) * var 0) ⟶
         lt (var 3 * var 3 * (var 1 * var 1)) (num 5 * (var 2 * var 2) * (var 1 * var 1) + two * (var 2 * var 2))))))
 
-private theorem hyp3' {Δ : List (Fm PTm 4)} {a b c φ : Fm PTm 4} : (a :: b :: c :: φ :: Δ) ⊢[PRAAx] φ :=
-  Prf.hyp (by simp)
-
-private theorem hyp4' {Δ : List (Fm PTm 4)} {a b c d φ : Fm PTm 4} : (a :: b :: c :: d :: φ :: Δ) ⊢[PRAAx] φ :=
-  Prf.hyp (by simp)
-
 /-- (hw-optimal-bound), as a closed sentence of iPRA. -/
-theorem optimal_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 optimalFormula :=
-  closeUniv 4 (.impI (.impI (.impI (.impI (.impI (golden_optimal hyp4' hyp3' hyp2 Prf.hyp1 Prf.hyp0))))))
+theorem optimal_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 optimalFormula := by
+  refine closeUniv 4 ?_
+  ipra_enter [ha, hq, hab, H1, H2]
+  exact golden_optimal ha hq hab H1 H2
 
 end LeanProofs.IPRA.DiophantineNumberTheory.GoldenOptimal

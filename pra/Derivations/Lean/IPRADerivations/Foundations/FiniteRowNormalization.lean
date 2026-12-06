@@ -2,6 +2,7 @@ import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.DiophantineNumberTheory.Coprime
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Common row-total scaling for a finite natural matrix
@@ -71,16 +72,13 @@ theorem scaled_entry_at (a : PTm 3) (d m j i x : PTm n) :
 theorem row_total_positive_at (a : PTm 3) {d m j x : PTm n}
     (h : Γ ⊢[PRAAx] rowTotalsPositive a d m x) (hj : Γ ⊢[PRAAx] lt j d) :
     Γ ⊢[PRAAx] le one (rowTotal a m j x) := by
-  have atRow : Γ ⊢[PRAAx] lt j d ⟶ le one (rowTotal a m j x) := by
-    ipra_simpa_inst [rowTotalsPositive, Fm.subst_imp, subst_le, subst_lt, subst_rowTotal, PTm.subst_succ, PTm.subst_zero] using h.allE j
-  exact .impE atRow hj
+  ipra_elim h at j with [hj] using [rowTotalsPositive]
 
 theorem total_product_positive (a : PTm 3) (d m x : PTm n)
     (h : Γ ⊢[PRAAx] rowTotalsPositive a d m x) : Γ ⊢[PRAAx] le one (totalProduct a d m x) := by
-  refine prod_one_le_bounded (oB a) (pairT m x) d (.allI (.impI ?_))
-  rw [shift_pairT]
-  exact le_congr (.eqRefl _) (oB_at a (var 0) (Syn.shift m) (Syn.shift x)).eqSymm
-    (Prf.impE h.allOpen.wk Prf.hyp0)
+  refine prod_one_le_bounded (oB a) (pairT m x) d ?_
+  ipra_enter [hj] with [h]
+  exact le_congr (.eqRefl _) (oB_at a _ _ _).eqSymm (row_total_positive_at a h hj)
 
 /-- The quotient by a positive original row total is exact. -/
 theorem row_total_mul_quotient (a : PTm 3) {d m j x : PTm n}
@@ -115,26 +113,12 @@ private theorem column_body_at (a : PTm 3) (j i x : PTm n) :
 theorem scaled_row_sum (a : PTm 3) {d m j x : PTm n}
     (h : Γ ⊢[PRAAx] rowTotalsPositive a d m x) (hj : Γ ⊢[PRAAx] lt j d) :
     Γ ⊢[PRAAx] rowTotal (scaledBody a) m j (scaledData d m x) ≐ totalProduct a d m x := by
-  let T := totalProduct a d m x
-  let t := rowTotal a m j x
-  let K := quo T t
-  let y := scaledData d m x
-  have sum : Γ ⊢[PRAAx] rowTotal (scaledBody a) m j y ≐ K*t := by
-    refine sum_scale_bounded (rowB (scaledBody a)) (rowB a) m K (pairT j x) (pairT j y) (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    let x' := Syn.shift x
-    let j' := Syn.shift j
-    let d' := Syn.shift d
-    let m' := Syn.shift m
-    let y' := scaledData d' m' x'
-    let K' := quo (totalProduct a d' m' x') (rowTotal a m' j' x')
-    have eq : Δ ⊢[PRAAx] inst2 (rowB (scaledBody a)) (var 0) (pairT j' y') ≐
-        K' * inst2 (rowB a) (var 0) (pairT j' x') :=
-      (row_body_at _ _ _ _).eqTrans
-        ((scaled_entry_at a d' m' j' (var 0) x').eqTrans
-          ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (row_body_at a j' (var 0) x').eqSymm)))
-    simpa only [Δ, y, K, T, t, y', K', x', j', d', m', Syn.shift, subst_ap2, subst_pairT,
-      subst_totalProduct, subst_rowTotal, subst_scaledData] using eq
+  have sum : Γ ⊢[PRAAx] rowTotal (scaledBody a) m j (scaledData d m x) ≐
+      quo (totalProduct a d m x) (rowTotal a m j x) * rowTotal a m j x := by
+    refine sum_scale_bounded (rowB (scaledBody a)) (rowB a) m _ (pairT j x) (pairT j (scaledData d m x)) ?_
+    ipra_enter [hi]
+    exact (row_body_at _ _ _ _).eqTrans ((scaled_entry_at a _ _ _ _ _).eqTrans
+      ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (row_body_at a _ _ _).eqSymm)))
   exact sum.eqTrans ((mul_comm _ _).eqTrans (row_total_mul_quotient a hj (row_total_positive_at a h hj)))
 
 private def pairedMulBody (f g : PTm 2) : PTm 2 := PairedSum.fstB f * PairedSum.sndB g
@@ -152,11 +136,13 @@ private theorem paired_prod (f g : PTm 2) (d x y : PTm n) :
     Γ ⊢[PRAAx] ap2 (prodF (pairedMulBody f g)) d (pairT x y) ≐
       ap2 (prodF f) d x * ap2 (prodF g) d y := by
   refine (prod_mul_body (PairedSum.fstB f) (PairedSum.sndB g) d (pairT x y)).eqTrans (congrMul ?_ ?_)
-  · refine prod_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, PairedSum.inst2_fstB]
+  · refine prod_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi]
+    rw [PairedSum.inst2_fstB]
     exact congrInst2 f (.eqRefl _) (fst_pair _ _)
-  · refine prod_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, PairedSum.inst2_sndB]
+  · refine prod_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi]
+    rw [PairedSum.inst2_sndB]
     exact congrInst2 g (.eqRefl _) (snd_pair _ _)
 
 /-- Clearing the denominators along a column gives the exact common-scale power. -/
@@ -164,64 +150,26 @@ theorem scaled_column_product (a : PTm 3) (d m i x : PTm n)
     (h : Γ ⊢[PRAAx] rowTotalsPositive a d m x) :
     Γ ⊢[PRAAx] totalProduct a d m x * columnProduct (scaledBody a) d i (scaledData d m x) ≐
       pw (totalProduct a d m x) d * columnProduct a d i x := by
-  let T := totalProduct a d m x
-  let U := pairT m x
-  let Y := pairT i (scaledData d m x)
-  let X := pairT i x
-  let f := oB a
-  let g := colB (scaledBody a)
-  let c : PTm 2 := var 1
-  let b := colB a
-  refine (paired_prod f g d U Y).eqSymm.eqTrans ?_
-  refine (prod_congr_bounded (pairedMulBody f g) (pairedMulBody c b)
-    (pairT U Y) (pairT T X) d (.allI (.impI ?_))).eqTrans (paired_prod c b d T X)
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  let d' := Syn.shift d
-  let m' := Syn.shift m
-  let x' := Syn.shift x
-  let i' := Syn.shift i
-  let j : PTm (n+1) := var 0
-  let u' := pairT m' x'
-  let y' := pairT i' (scaledData d' m' x')
-  let xcol' := pairT i' x'
-  let t' := rowTotal a m' j x'
-  let T' := totalProduct a d' m' x'
-  have hj : Δ ⊢[PRAAx] lt j d' := Prf.hyp0
-  have ht : Δ ⊢[PRAAx] le one t' := Prf.impE h.allOpen.wk hj
-  have hq := row_total_mul_quotient a hj ht
-  have v : Δ ⊢[PRAAx] inst2 g j y' ≐ scaledEntry a d' m' j i' x' :=
-    (column_body_at (scaledBody a) j i' (scaledData d' m' x')).eqTrans (scaled_entry_at a d' m' j i' x')
-  have scaled : Δ ⊢[PRAAx] t' * scaledEntry a d' m' j i' x' ≐ T' * inst3 a j i' x' := by
-    have reassociate : Δ ⊢[PRAAx] t' * scaledEntry a d' m' j i' x' ≐
-        (t' * quo T' t') * inst3 a j i' x' := by
-      dsimp only [scaledEntry, T', t']
-      ipra_ring
-    exact reassociate.eqTrans (congrMul hq (.eqRefl _))
-  have original : Δ ⊢[PRAAx] inst2 c j T' ≐ T' := by simp only [c, inst2, Syn.subst_var, Matrix.cons_val_one]; exact .eqRefl _
-  have left := (paired_mul_at f g j u' y').eqTrans (congrMul (oB_at a j m' x') v)
-  have right := (paired_mul_at c b j T' xcol').eqTrans (congrMul original (column_body_at a j i' x'))
-  simpa only [Δ, d', m', x', i', j, u', y', xcol', T', U, Y, T, X, Syn.shift, subst_pairT,
-    subst_scaledData, subst_totalProduct] using left.eqTrans (scaled.eqTrans right.eqSymm)
+  refine (paired_prod (oB a) (colB (scaledBody a)) d (pairT m x) (pairT i (scaledData d m x))).eqSymm.eqTrans ?_
+  refine (prod_congr_bounded (pairedMulBody (oB a) (colB (scaledBody a)))
+    (pairedMulBody (var 1) (colB a)) _ _ d ?_).eqTrans
+    (paired_prod (var 1) (colB a) d (totalProduct a d m x) (pairT i x))
+  ipra_enter [hj] with [h]
+  refine ((paired_mul_at (oB a) (colB (scaledBody a)) _ _ _).eqTrans
+    (congrMul (oB_at a _ _ _) ((column_body_at (scaledBody a) _ _ _).eqTrans (scaled_entry_at a _ _ _ _ _)))).eqTrans
+    ((Prf.eqTrans (by unfold scaledEntry rowTotal; ipra_ring)
+      (congrMul (row_total_mul_quotient a hj (row_total_positive_at a h hj)) (.eqRefl _))).eqTrans
+      ((paired_mul_at (var 1) (colB a) _ _ _).eqTrans
+        (congrMul (by simp [inst2]; exact .eqRefl _) (column_body_at a _ _ _))).eqSymm)
 
 /-- The total over scaled columns is the number of rows times their common total. -/
 theorem scaled_total_column_sum (a : PTm 3) (d m x : PTm n)
     (h : Γ ⊢[PRAAx] rowTotalsPositive a d m x) :
     Γ ⊢[PRAAx] ap2 (sumF (pB (scaledBody a))) m (pairT d (scaledData d m x)) ≐
       d * totalProduct a d m x := by
-  let s := scaledBody a
-  let y := scaledData d m x
-  let T := totalProduct a d m x
-  refine (fubini s d m y).eqSymm.eqTrans
-    ((sum_congr_bounded (oB s) (var 1) (pairT m y) T d (.allI (.impI ?_))).eqTrans (sum_const_param d T))
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  let d' := Syn.shift d
-  let m' := Syn.shift m
-  let x' := Syn.shift x
-  let y' := scaledData d' m' x'
-  have h' : Δ ⊢[PRAAx] rowTotalsPositive a d' m' x' := by
-    simpa only [Δ, d', m', x', Fm.shift, Syn.shift, subst_rowTotalsPositive] using h.shift.wk
-  have read := oB_at (Γ := Δ) s (var 0) m' y'
-  simpa only [Δ, s, d', m', x', y', y, T, Syn.shift, subst_pairT, subst_scaledData, subst_totalProduct,
-    inst2, Syn.subst_var, Matrix.cons_val_one, Matrix.cons_val_zero] using read.eqTrans (scaled_row_sum a h' Prf.hyp0)
+  refine (fubini (scaledBody a) d m (scaledData d m x)).eqSymm.eqTrans
+    ((sum_congr_bounded (oB (scaledBody a)) (var 1) _ _ d ?_).eqTrans (sum_const_param d _))
+  ipra_enter [hj] with [h]
+  simpa [inst2] using (oB_at (scaledBody a) _ _ _).eqTrans (scaled_row_sum a h hj)
 
 end LeanProofs.IPRA.Foundations.FiniteRowNormalization
