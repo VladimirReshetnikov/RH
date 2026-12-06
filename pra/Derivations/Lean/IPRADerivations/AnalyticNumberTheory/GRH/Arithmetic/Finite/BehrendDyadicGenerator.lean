@@ -1,7 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OrderDivides
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendPrimePowerOrder
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.Smooth
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
@@ -17,15 +15,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendDyadicGenerator
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.RSA (pw_mul)
-open LeanProofs.IPRA.AnalyticNumberTheory.Order (ord mu)
-open LeanProofs.IPRA.AnalyticNumberTheory.OrderDivides (order_dvd_of_pow pow_of_order_dvd)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_eq_succ_pred cof_not_dvd pw_pos')
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_dvd_one val_unique not_val_lt)
+open LeanProofs.IPRA.AnalyticNumberTheory.Order (ord)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (coprime_pow)
-open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (pw_dvd_exp)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-  (dvd_of_eq' eq_of_dvd' dvd_trans' gcd_comm_one eq_one_of_coprime_dvd)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (gcd_comm_one)
+open BehrendPrimePowerOrder (exact_order)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
 
@@ -188,62 +182,22 @@ theorem generator_coprime (k u j : PTm n) :
       using congrInst2 (gcd (var 0) (var 1) : PTm 2) (.eqRefl G) modulus
   exact read.eqTrans powCop
 
-private theorem divisor_power (d j : PTm n)
-    (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (divides : Γ ⊢[PRAAx] dvd d (pw two j)) :
-    Γ ⊢[PRAAx] d ≐ pw two (val two d) ⋏ le (val two d) j := by
-  let e := val two d
-  let U := pw two e
-  let P := pw two j
-  let c := quo d U
-  have twoLe : Γ ⊢[PRAAx] le two (two : PTm n) := le_refl two
-  have twoPos : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := Common.succ_pos one
-  have pPos : Γ ⊢[PRAAx] P ≐ succ (pred P) := pw_pos' twoPos j
-  have uPos : Γ ⊢[PRAAx] U ≐ succ (pred U) := pw_pos' twoPos e
-  have cPos : Γ ⊢[PRAAx] c ≐ succ (pred c) := cof_eq_succ_pred twoLe hd
-  have split : Γ ⊢[PRAAx] d ≐ U*c := cof_eq twoLe
-  have copTwo := gcd_comm_one cPos (gcd_prime prime_two (cof_not_dvd twoLe hd))
-  have cDvd : Γ ⊢[PRAAx] dvd c d :=
-    dvd_of_eq' cPos (split.eqTrans (mul_comm _ _))
-  have cOne := eq_one_of_coprime_dvd cPos (coprime_pow cPos copTwo j)
-    (dvd_trans' cPos hd cDvd divides)
-  have exactPower := split.eqTrans ((congrMul (.eqRefl U) cOne).eqTrans (Common.mul_one_right U))
-  have powerDvd : Γ ⊢[PRAAx] dvd U P := dvd_congr_left exactPower divides
-  have valJ : Γ ⊢[PRAAx] val two P ≐ j :=
-    val_unique twoLe pPos (Common.mul_one_right P).eqSymm (not_dvd_one twoLe)
-  refine .andI exactPower (.orE (lt_or_le j e) ?_ Prf.hyp0)
-  exact le_congr (.eqRefl _) valJ.wk (not_val_lt twoLe.wk pPos.wk (eq_of_dvd' uPos.wk powerDvd.wk)
-    (lt_congr valJ.wk.eqSymm (.eqRefl _) Prf.hyp0))
-
-/-- The original generator (1+2^{k+2}u), for odd (u), has exact
-order (2^j) modulo (2^{k+2+j}). -/
+/-- The original generator 1+2^(k+2)u for odd u has exact order
+2^j modulo 2^(k+2+j). -/
 theorem order_at_level (k u j : PTm n) (odd : Γ ⊢[PRAAx] rem u two ≐ one) :
     Γ ⊢[PRAAx] ord (generator k u) (level k j) ≐ pw two j := by
   let G := generator k u
   let M := level k j
-  let O := ord G M
-  let e := val two O
-  let t := pred j
-  have cop : Γ ⊢[PRAAx] gcd G M ≐ one := generator_coprime k u j
-  have mPos : Γ ⊢[PRAAx] M ≐ succ (pred M) :=
+  have pM : Γ ⊢[PRAAx] M ≐ succ (pred M) :=
     Common.pos_of_one_le (le_of_lt (one_lt_level k j))
-  have oPos : Γ ⊢[PRAAx] O ≐ succ (pred O) := Common.succ_pos (mu G M)
-  have d := order_dvd_of_pow cop mPos (power_at_level k u j odd)
-  have exp := divisor_power O j oPos d
-  have ge : Γ ⊢[PRAAx] le j e := by
-    refine .orE (lt_or_le e j) ?_ Prf.hyp0
-    let Δ := lt e j :: Γ
-    have less : Δ ⊢[PRAAx] lt e j := Prf.hyp0
-    have jPos : Δ ⊢[PRAAx] j ≐ succ t :=
-      Common.pos_of_one_le (le_trans (Common.one_le_succ e) less)
-    have small : Δ ⊢[PRAAx] le e t := Common.le_of_lt_succ (lt_congr (.eqRefl _) jPos less)
-    have dSmall : Δ ⊢[PRAAx] dvd O (pw two t) :=
-      dvd_congr_left exp.andE₁.wk.eqSymm (pw_dvd_exp (Common.succ_pos one) small)
-    have bad := pow_of_order_dvd cop.wk mPos.wk dSmall
-    have move : Δ ⊢[PRAAx] M ≐ level k (succ t) :=
-      congrMul (.eqRefl (two*two)) (congrPw (.eqRefl two) (congrAdd (.eqRefl k) jPos))
-    exact .botE _ (.impE (preceding_power_nontrivial k u t odd).wk
-      ((congrAp2 remF (.eqRefl _) move.eqSymm).eqTrans
-        (bad.eqTrans (congrAp2 remF (.eqRefl _) move))))
-  exact exp.andE₁.eqTrans (congrPw (.eqRefl two) (le_antisymm exp.andE₂ ge))
+  apply exact_order two G M j prime_two pM (generator_coprime k u j) (power_at_level k u j odd)
+  refine .impI (.impI ?_)
+  let t := pred j
+  have jPos : le one j :: Γ ⊢[PRAAx] j ≐ succ t := Common.pos_of_one_le Prf.hyp0
+  have modEq : le one j :: Γ ⊢[PRAAx] M ≐ level k (succ t) :=
+    congrMul (.eqRefl (two*two)) (congrPw (.eqRefl two) (congrAdd (.eqRefl k) jPos))
+  exact .impE (preceding_power_nontrivial k u t odd).wk.wk
+    ((congrAp2 remF (.eqRefl _) modEq.wk.eqSymm).eqTrans
+      (Prf.hyp0.eqTrans (congrAp2 remF (.eqRefl one) modEq.wk)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendDyadicGenerator
