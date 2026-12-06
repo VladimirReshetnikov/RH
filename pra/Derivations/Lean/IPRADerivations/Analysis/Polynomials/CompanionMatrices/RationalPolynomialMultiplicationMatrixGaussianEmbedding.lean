@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalPolynomialMonicCompanionGaussianEmbedding
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.GaussianPolynomialMultiplicationMatrix
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual original rational polynomial multiplication matrix
@@ -67,7 +68,7 @@ theorem stage_succ (F G m a c j : PTm n) : Γ ⊢[PRAAx] stage F G m a c (succ j
     rec2_succ_app initial advanceF
       ![fstT (var 2),fstT (sndT (sndT (var 2))),fstT (sndT (sndT (sndT (var 2)))),
         sndT (sndT (sndT (sndT (var 2)))),var 0,var 1]
-      j d _ (by funext i; fin_cases i <;> simp <;> rfl)
+      j d _ (by funext i; fin_cases i <;> (simp; try rfl))
   have f := pairVectorField_eq (Γ := Γ) 4 ![F,G,m,a,c] (z := d) (.eqRefl _)
   refine e.eqTrans (.eqTrans (congrApp (Γ := Γ) advanceF (fun i => by
     fin_cases i; exact f 0; exact f 2; exact f 3; exact f 4; exact .eqRefl _; exact .eqRefl _)) (advance_program _ _ _ _ _ _))
@@ -83,23 +84,18 @@ theorem paired_rows_congr {H H' K K' m b b' : PTm n} (hH : Γ ⊢[PRAAx] H ≐ H
   simpa using out
 theorem normalized_profile (G m a : PTm n) (hG : Γ ⊢[PRAAx] rowShape G m a) : Γ ⊢[PRAAx]
     pairedRows (normalizedRows G m) (GaussianPolynomialMultiplicationMatrix.normalizedRows (RationalRowSpanGaussianEmbedding.matrix G m (succ a)) m) m a := by
-  have gs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift G) (Syn.shift m) (Syn.shift a) := by
-    simpa only [Fm.shift,GaussianPolynomialMonicCompanion.subst_rowShape,Syn.shift] using hG.shift
-  refine .andI (.allI (.impI ?_)) (.allI (.impI ?_))
-  · simpa only [Syn.shift,subst_normalizedRows,ConciseIPRA.PTm.subst_succ,length] using
-      (congrFst (normalized_rows_lookup (Syn.shift G) (Syn.shift m) (var 0) Prf.hyp0)).eqTrans
-        ((normalized_length _).eqTrans (row_shape_at _ _ _ _ gs.wk Prf.hyp0))
-  · let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have value := RationalPolynomialMonicCompanionGaussianEmbedding.normalized_entries
-      (entry (Syn.shift G) (var 0)) (entry (RationalRowSpanGaussianEmbedding.matrix (Syn.shift G) (Syn.shift m) (succ (Syn.shift a))) (var 0))
-      (succ (Syn.shift a)) (row_shape_at _ _ _ _ gs.wk (Γ := Δ) Prf.hyp0)
-      (RationalBivariateGaussianEmbedding.embedded_row_length _ _ _ _ Prf.hyp0)
-      (RationalBivariateGaussianEmbedding.row_embedding _ _ _ _ Prf.hyp0)
-    have moved := RationalPolynomialMonicCompanionGaussianEmbedding.embedded_congr
-      (normalized_rows_lookup (Syn.shift G) (Syn.shift m) (var 0) (Γ := Δ) Prf.hyp0).eqSymm
-      (GaussianPolynomialMultiplicationMatrix.normalized_rows_lookup _ _ _ Prf.hyp0).eqSymm value
-    simpa only [Δ,Syn.shift,subst_normalizedRows,GaussianPolynomialMultiplicationMatrix.subst_normalizedRows,
-      RationalRowSpanGaussianEmbedding.subst_matrix,ConciseIPRA.PTm.subst_succ] using moved
+  refine .andI ?_ ?_
+  · ipra_enter [hr] with [hG]
+    exact (congrFst (normalized_rows_lookup _ _ (var 0) hr)).eqTrans
+      ((normalized_length _).eqTrans (row_shape_at _ _ _ _ hG hr))
+  · ipra_enter [hr] with [hG]
+    exact RationalPolynomialMonicCompanionGaussianEmbedding.embedded_congr
+      (normalized_rows_lookup _ _ (var 0) hr).eqSymm
+      (GaussianPolynomialMultiplicationMatrix.normalized_rows_lookup _ _ _ hr).eqSymm
+      (RationalPolynomialMonicCompanionGaussianEmbedding.normalized_entries _ _ _
+        (row_shape_at _ _ _ _ hG hr)
+        (RationalBivariateGaussianEmbedding.embedded_row_length _ _ _ _ hr)
+        (RationalBivariateGaussianEmbedding.row_embedding _ _ _ _ hr))
 
 theorem profile_base (F G m a c : PTm n) (hG : Γ ⊢[PRAAx] rowShape G m a) : Γ ⊢[PRAAx] profile F G m a c zero :=
   paired_rows_congr (stage_zero F G m a c).eqSymm (GaussianPolynomialMultiplicationMatrix.stage_zero _ _ _ _ _).eqSymm
@@ -134,7 +130,7 @@ theorem stage_profile (F G m a c j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
       exact profile_base F G m a c hG
     · simp only [S,profile_formula,subst_profile,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
       exact profile_step _ _ _ _ _ _ ms.wk fs.wk Prf.hyp0
-  simpa only [subst_profile,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j
+  ipra_elim all at j using [subst_profile]
 
 theorem stage_shape (F G m a c j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hF : Γ ⊢[PRAAx] rowShape F m c) (hG : Γ ⊢[PRAAx] rowShape G m a) : Γ ⊢[PRAAx]
@@ -220,21 +216,15 @@ theorem matrix_polynomial_length (F G m a c r j : PTm n) (h : Γ ⊢[PRAAx] inpu
     (matrix_entry_length F G m a c r j (.andE₁ h) (.andE₁ (.andE₂ h)) (.andE₂ (.andE₂ h)) hr hj)
 theorem matrix_row_cells (F G m a c r : PTm n) (h : Γ ⊢[PRAAx] input F G m a c) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     GaussianPolynomialDeterminantTerms.rowCells (matrix F G m a c) m (width m a c) r := by
-  have ss : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) := by
-    simpa only [Fm.shift,subst_input,Syn.shift] using h.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hr.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_matrix,subst_width,ConciseIPRA.PTm.subst_succ] using
-    matrix_polynomial_length (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (Syn.shift r) (var 0) ss.wk rs.wk Prf.hyp0
+  ipra_enter [hc] with [h, hr]
+  exact matrix_polynomial_length _ _ _ _ _ _ (var 0) h hr hc
 theorem matrix_shape (F G m a c : PTm n) (h : Γ ⊢[PRAAx] input F G m a c) : Γ ⊢[PRAAx]
     GaussianPolynomialDeterminantTerms.tableShape (matrix F G m a c) m (width m a c) := by
-  have ss : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) := by
-    simpa only [Fm.shift,subst_input,Syn.shift] using h.shift
-  refine .andI (matrix_length _ _ _ _ _) (.andI (.allI (.impI ?_)) (.allI (.impI ?_)))
-  · simpa only [Syn.shift,subst_matrix] using
-      matrix_row_length (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (var 0) Prf.hyp0
-  · simpa only [Syn.shift,subst_matrix,subst_width] using
-      matrix_row_cells (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (var 0) ss.wk Prf.hyp0
+  refine .andI (matrix_length _ _ _ _ _) (.andI ?_ ?_)
+  · ipra_enter [hr]
+    exact matrix_row_length _ _ _ _ _ (var 0) hr
+  · ipra_enter [hr] with [h]
+    exact matrix_row_cells _ _ _ _ _ (var 0) h hr
 
 def matrixF : PR 5 := PTm.toPR (matrix (var 0) (var 1) (var 2) (var 3) (var 4))
 def columnsF : PR 5 := PTm.toPR (columns (var 0) (var 1) (var 2) (var 3) (var 4))

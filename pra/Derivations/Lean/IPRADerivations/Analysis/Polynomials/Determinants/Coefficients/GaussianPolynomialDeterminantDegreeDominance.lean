@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Determinants.Coefficients.GaussianPolynomialDeterminantLeadingSelection
 import IPRADerivations.Analysis.Polynomials.Determinants.Coefficients.GaussianPolynomialDeterminantTermDegree
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # A unique maximal computed degree in the retained determinant terms
@@ -50,10 +51,7 @@ theorem strict_at (M m B r s : PTm n) (h : Γ ⊢[PRAAx] strictDominance M m B r
     (hs : Γ ⊢[PRAAx] lt s (count m)) (hne : Γ ⊢[PRAAx] neg (s ≐ r))
     (hf : Γ ⊢[PRAAx] flag (retainedStage M m B s) (m*B) ≐ one) : Γ ⊢[PRAAx]
     lt (degree (retainedStage M m B s) (m*B)) (degree (retainedStage M m B r) (m*B)) := by
-  have above : Γ ⊢[PRAAx] lt s (count m) ⟶ neg (s ≐ r) ⟶ flag (retainedStage M m B s) (m*B) ≐ one ⟶
-      lt (degree (retainedStage M m B s) (m*B)) (degree (retainedStage M m B r) (m*B)) := by
-    simpa [strictDominance] using h.allE s
-  exact .impE (.impE (.impE above hs) hne) hf
+  ipra_elim h at s with [hs, hne, hf] using [strictDominance]
 
 private theorem first_degree_total (P N : PTm n) (h : Γ ⊢[PRAAx] flag P N ≐ one) :
     Γ ⊢[PRAAx] first P N+degree P N ≐ N := (eq_add_of_le (success_index P N h)).eqSymm
@@ -101,39 +99,20 @@ theorem off_rank_coefficient_zero (M m B r s : PTm n) (h : Γ ⊢[PRAAx] strictD
 theorem off_rank_support (M m B r : PTm n) (h : Γ ⊢[PRAAx] strictDominance M m B r)
     (hf : Γ ⊢[PRAAx] flag (retainedStage M m B r) (m*B) ≐ one) : Γ ⊢[PRAAx]
     supportedAt M m B (first (retainedStage M m B r) (m*B)) r := by
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] strictDominance (Syn.shift M) (Syn.shift m) (Syn.shift B) (Syn.shift r) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have flagShift : Γ.map Fm.shift ⊢[PRAAx] flag (retainedStage (Syn.shift M) (Syn.shift m) (Syn.shift B) (Syn.shift r))
-      (Syn.shift m*Syn.shift B) ≐ one := by simpa [Fm.shift,Syn.shift] using hf.shift
-  refine .allI (.impI (.impI ?_))
-  simpa [Syn.shift] using off_rank_coefficient_zero (Syn.shift M) (Syn.shift m) (Syn.shift B) (Syn.shift r) (var 0)
-    shifted.wk.wk flagShift.wk.wk Prf.hyp1 Prf.hyp0
+  ipra_enter [hs, hne] with [h, hf]
+  exact off_rank_coefficient_zero _ _ _ _ (var 0) h hf hs hne
 
 private theorem earlier_slot_support (M m B r i : PTm n) (h : Γ ⊢[PRAAx] strictDominance M m B r)
     (hf : Γ ⊢[PRAAx] flag (retainedStage M m B r) (m*B) ≐ one)
     (hi : Γ ⊢[PRAAx] lt i (first (retainedStage M m B r) (m*B))) : Γ ⊢[PRAAx] supportedAt M m B i (count m) := by
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] strictDominance (Syn.shift M) (Syn.shift m) (Syn.shift B) (Syn.shift r) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have flagShift : Γ.map Fm.shift ⊢[PRAAx] flag (retainedStage (Syn.shift M) (Syn.shift m) (Syn.shift B) (Syn.shift r))
-      (Syn.shift m*Syn.shift B) ≐ one := by simpa [Fm.shift,Syn.shift] using hf.shift
-  have indexShift : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift i)
-      (first (retainedStage (Syn.shift M) (Syn.shift m) (Syn.shift B) (Syn.shift r)) (Syn.shift m*Syn.shift B)) := by
-    simpa [Fm.shift,Syn.shift] using hi.shift
-  refine .allI (.impI (.impI ?_))
-  simpa [Syn.shift] using coefficient_before_selected
-    (Syn.shift M) (Syn.shift m) (Syn.shift B) (Syn.shift r) (var 0) (Syn.shift i)
-    shifted.wk.wk flagShift.wk.wk Prf.hyp1 indexShift.wk.wk
+  ipra_enter [hs, _hne] with [h, hf, hi]
+  exact coefficient_before_selected _ _ _ _ (var 0) _ h hf hs hi
 
 theorem earlier_support (M m B r : PTm n) (h : Γ ⊢[PRAAx] strictDominance M m B r)
     (hf : Γ ⊢[PRAAx] flag (retainedStage M m B r) (m*B) ≐ one) : Γ ⊢[PRAAx]
     earlierTermsZero M m B (first (retainedStage M m B r) (m*B)) := by
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] strictDominance (Syn.shift M) (Syn.shift m) (Syn.shift B) (Syn.shift r) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have flagShift : Γ.map Fm.shift ⊢[PRAAx] flag (retainedStage (Syn.shift M) (Syn.shift m) (Syn.shift B) (Syn.shift r))
-      (Syn.shift m*Syn.shift B) ≐ one := by simpa [Fm.shift,Syn.shift] using hf.shift
-  refine .allI (.impI ?_)
-  simpa [Syn.shift] using earlier_slot_support (Syn.shift M) (Syn.shift m) (Syn.shift B) (Syn.shift r) (var 0)
-    shifted.wk flagShift.wk Prf.hyp0
+  ipra_enter [hi] with [h, hf]
+  exact earlier_slot_support _ _ _ _ (var 0) h hf hi
 
 def signedLeading (M m B r : PTm n) : PTm n :=
   qmul (signPoint m (wordCode m r)) (leading (retainedStage M m B r) (m*B))

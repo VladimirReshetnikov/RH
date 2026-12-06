@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.Elimination.Superelliptic.Matrices.GaussianSuperellipticMatrixLeading
 import IPRADerivations.Analysis.Polynomials.Elimination.Superelliptic.GaussianSuperellipticWordWeights
 import IPRADerivations.Analysis.Polynomials.Determinants.Coefficients.GaussianPolynomialDeterminantTermDegree
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Original superelliptic cells in the actual determinant word product
@@ -53,18 +54,10 @@ theorem factor_flag (f G m a c w j : PTm n) (h : Γ ⊢[PRAAx] input f G m a c)
 theorem factors_of_row_flags_prefix (f G m a c w j : PTm n) (h : Γ ⊢[PRAAx] input f G m a c)
     (hj : Γ ⊢[PRAAx] le j m) (hRows : Γ ⊢[PRAAx] GaussianSuperellipticWordWeights.rowFlags G m a w) : Γ ⊢[PRAAx]
     GaussianPolynomialDeterminantTermDegree.factorFlags (matrix f G m a c) m (width m a c) w j := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) := by
-    simpa only [Fm.shift,subst_input,Syn.shift] using h.shift
-  have js : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift j) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hj.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] GaussianSuperellipticWordWeights.rowFlags (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift w) := by
-    simpa only [Fm.shift,GaussianSuperellipticWordWeights.subst_rowFlags,Syn.shift] using hRows.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift j) :: Γ.map Fm.shift
-  have range : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := lt_of_lt_of_le Prf.hyp0 js.wk
-  simpa only [Δ,Syn.shift,GaussianSuperellipticMatrixEntries.subst_matrix,GaussianPolynomialMultiplicationMatrix.subst_width] using
-    (factor_flag (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (Syn.shift w) (var 0) hs.wk range).eqTrans
-      (GaussianSuperellipticWordWeights.row_flags_at _ _ _ _ _ rs.wk range)
+  ipra_enter [hi] with [h, hj, hRows]
+  have range := lt_of_lt_of_le hi hj
+  exact (factor_flag _ _ _ _ _ _ (var 0) h range).eqTrans
+    (GaussianSuperellipticWordWeights.row_flags_at _ _ _ _ _ hRows range)
 theorem factors_of_row_flags (f G m a c w : PTm n) (h : Γ ⊢[PRAAx] input f G m a c)
     (hRows : Γ ⊢[PRAAx] GaussianSuperellipticWordWeights.rowFlags G m a w) : Γ ⊢[PRAAx]
     GaussianPolynomialDeterminantTermDegree.factorFlags (matrix f G m a c) m (width m a c) w m :=
@@ -72,17 +65,9 @@ theorem factors_of_row_flags (f G m a c w : PTm n) (h : Γ ⊢[PRAAx] input f G 
 theorem rows_of_factor_flags (f G m a c w : PTm n) (h : Γ ⊢[PRAAx] input f G m a c)
     (hFactors : Γ ⊢[PRAAx] GaussianPolynomialDeterminantTermDegree.factorFlags (matrix f G m a c) m (width m a c) w m) : Γ ⊢[PRAAx]
     GaussianSuperellipticWordWeights.rowFlags G m a w := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) := by
-    simpa only [Fm.shift,subst_input,Syn.shift] using h.shift
-  have fs : Γ.map Fm.shift ⊢[PRAAx] GaussianPolynomialDeterminantTermDegree.factorFlags
-      (matrix (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c)) (Syn.shift m)
-        (width (Syn.shift m) (Syn.shift a) (Syn.shift c)) (Syn.shift w) (Syn.shift m) := by
-    simpa only [Fm.shift,GaussianPolynomialDeterminantTermDegree.subst_factorFlags,GaussianSuperellipticMatrixEntries.subst_matrix,
-      GaussianPolynomialMultiplicationMatrix.subst_width,Syn.shift] using hFactors.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift] using (factor_flag (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c)
-    (Syn.shift w) (var 0) hs.wk Prf.hyp0).eqSymm.eqTrans
-      (GaussianPolynomialDeterminantTermDegree.factors_at _ _ _ _ _ _ fs.wk Prf.hyp0)
+  ipra_enter [hi] with [h, hFactors]
+  exact (factor_flag _ _ _ _ _ _ (var 0) h hi).eqSymm.eqTrans
+    (GaussianPolynomialDeterminantTermDegree.factors_at _ _ _ _ _ _ hFactors hi)
 theorem factor_flags_iff (f G m a c w : PTm n) (h : Γ ⊢[PRAAx] input f G m a c) : Γ ⊢[PRAAx]
     Fm.iff (GaussianPolynomialDeterminantTermDegree.factorFlags (matrix f G m a c) m (width m a c) w m)
       (GaussianSuperellipticWordWeights.rowFlags G m a w) :=
@@ -109,23 +94,10 @@ theorem degree_sum (f G m a c w j : PTm n) (h : Γ ⊢[PRAAx] input f G m a c)
     GaussianPolynomialDeterminantTermDegree.degreeSum (matrix f G m a c) m (width m a c) w j ≐
       GaussianSuperellipticWordWeights.candidatePrefix G m a (degree f c) w j := by
   apply sum_congr_bounded
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) := by
-    simpa only [Fm.shift,subst_input,Syn.shift] using h.shift
-  have js : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift j) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hj.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] GaussianSuperellipticWordWeights.rowFlags (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift w) := by
-    simpa only [Fm.shift,GaussianSuperellipticWordWeights.subst_rowFlags,Syn.shift] using hRows.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift j) :: Γ.map Fm.shift
-  have range : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := lt_of_lt_of_le Prf.hyp0 js.wk
-  have e := (GaussianPolynomialDeterminantTermDegree.degree_body_at (Γ := Δ)
-    (matrix (Syn.shift f) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c)) (Syn.shift m)
-      (width (Syn.shift m) (Syn.shift a) (Syn.shift c)) (Syn.shift w) (var 0)).eqTrans
-        ((factor_degree _ _ _ _ _ _ _ hs.wk range rs.wk).eqTrans
-          (candidate_body_at (Γ := Δ) (Syn.shift G) (Syn.shift m) (Syn.shift a) (degree (Syn.shift f) (Syn.shift c))
-            (Syn.shift w) (var 0)).eqSymm)
-  simpa only [Δ,Syn.shift,GaussianSuperellipticMatrixEntries.subst_matrix,GaussianPolynomialMultiplicationMatrix.subst_width,
-    GaussianPolynomialDeterminantTerms.subst_data,GaussianSuperellipticWordWeights.subst_data,GaussianRationalPolynomialDegree.subst_degree] using e
+  ipra_enter [hi] with [h, hj, hRows]
+  exact (GaussianPolynomialDeterminantTermDegree.degree_body_at _ _ _ _ (var 0)).eqTrans
+    ((factor_degree _ _ _ _ _ _ (var 0) h (lt_of_lt_of_le hi hj) hRows).eqTrans
+      (candidate_body_at _ _ _ _ _ (var 0)).eqSymm)
 
 theorem stage_candidate (f G m a c w j : PTm n) (h : Γ ⊢[PRAAx] input f G m a c)
     (hj : Γ ⊢[PRAAx] le j m) (hRows : Γ ⊢[PRAAx] GaussianSuperellipticWordWeights.rowFlags G m a w) : Γ ⊢[PRAAx]

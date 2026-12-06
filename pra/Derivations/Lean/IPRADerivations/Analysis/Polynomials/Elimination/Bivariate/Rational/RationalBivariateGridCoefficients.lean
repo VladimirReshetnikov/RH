@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Rational.RationalBivariateGaussianEmbedding
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariateGridCoefficients
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Original rational coefficient reflection from the actual rectangular grid
@@ -71,15 +72,12 @@ theorem grid_point_embedding (i : PTm n) : Γ ⊢[PRAAx]
 theorem rectangle_at (A B a b i j : PTm n) (h : Γ ⊢[PRAAx] rectangleEqual A B a b)
     (hi : Γ ⊢[PRAAx] le i a) (hj : Γ ⊢[PRAAx] le j b) : Γ ⊢[PRAAx]
     rationalEq (observation A b i j) (observation B b i j) := by
-  have first : Γ ⊢[PRAAx] le i a ⟶ .all (le (var 0) (Syn.shift b) ⟶
+  have row : Γ ⊢[PRAAx] .all (le (var 0) (Syn.shift b) ⟶
       rationalEq (observation (Syn.shift A) (Syn.shift b) (Syn.shift i) (var 0))
         (observation (Syn.shift B) (Syn.shift b) (Syn.shift i) (var 0))) := by
-    simpa only [rectangleEqual,Fm.subst_imp,Fm.subst_all,subst_le,RationalArgmin.subst_rationalEq,subst_observation,
-      Syn.subst_var,Syn.up_zero,Syn.up_one,Syn.up_succ,AnalyticNumberTheory.Fermat.subst_up_shift',
-      Syn.inst_zero,Syn.inst_succ,Syn.subst_inst_shift,Syn.shift_var] using h.allE i
-  have last : Γ ⊢[PRAAx] le j b ⟶ rationalEq (observation A b i j) (observation B b i j) := by
-    simpa [Syn.subst_inst_shift] using (Prf.impE first hi).allE j
-  exact .impE last hj
+    ipra_elim h at i with [hi] using [rectangleEqual, Syn.up_zero, Syn.up_one, Syn.up_succ,
+      AnalyticNumberTheory.Fermat.subst_up_shift', Syn.inst_succ, Syn.shift_var]
+  ipra_elim row at j with [hj]
 
 theorem observation_embedding (A a b i j : PTm n) (hA : Γ ⊢[PRAAx] rowShape A (succ b) a) : Γ ⊢[PRAAx]
     embed (observation A b i j) ≐ GaussianRationalHorner.evaluate
@@ -93,21 +91,11 @@ theorem observation_embedding (A a b i j : PTm n) (hA : Γ ⊢[PRAAx] rowShape A
 theorem gaussian_rectangle (A B a b : PTm n) (hA : Γ ⊢[PRAAx] rowShape A (succ b) a)
     (hB : Γ ⊢[PRAAx] rowShape B (succ b) a) (h : Γ ⊢[PRAAx] rectangleEqual A B a b) : Γ ⊢[PRAAx]
     GaussianBivariateGridCoefficients.rectangleEqual (matrix A (succ b) (succ a)) (matrix B (succ b) (succ a)) a b := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let A' := Syn.shift (Syn.shift A)
-  let B' := Syn.shift (Syn.shift B)
-  let a' := Syn.shift (Syn.shift a)
-  let b' := Syn.shift (Syn.shift b)
-  let Δ := le (var 0) b' :: le (var 1) a' :: (Γ.map Fm.shift).map Fm.shift
-  have shapeA : Δ ⊢[PRAAx] rowShape A' (succ b') a' := by simpa [Δ,A',a',b',Fm.shift,Syn.shift] using hA.shift.shift.wk.wk
-  have shapeB : Δ ⊢[PRAAx] rowShape B' (succ b') a' := by simpa [Δ,B',a',b',Fm.shift,Syn.shift] using hB.shift.shift.wk.wk
-  have rect : Δ ⊢[PRAAx] rectangleEqual A' B' a' b' := by simpa [Δ,A',B',a',b',List.map_cons,Fm.shift,Syn.shift] using h.shift.shift.wk.wk
-  have actual := RationalGaussianEmbedding.embed_equal _ _ (rectangle_at A' B' a' b' (var 1) (var 0) rect Prf.hyp1 Prf.hyp0)
-  have eq := (observation_embedding (Γ := Δ) A' a' b' (var 1) (var 0) shapeA).eqSymm.eqTrans
-    (actual.eqTrans (observation_embedding B' a' b' (var 1) (var 0) shapeB))
-  simpa only [Δ,A',B',a',b',List.map_cons,Fm.shift,subst_le,Syn.shift,RationalRowSpanGaussianEmbedding.subst_matrix,
-    GaussianPolynomialMonicCompanion.subst_values,GaussianRationalFiniteGridIdentity.subst_gridPoint,
-    Syn.subst_var,Syn.shift_var,Fin.succ_zero_eq_one,ConciseIPRA.PTm.subst_succ] using eq
+  ipra_enter [hi] with [hA, hB, h]
+  ipra_enter [hj] with [hA, hB, h, hi]
+  exact (observation_embedding _ _ _ (var 1) (var 0) hA).eqSymm.eqTrans
+    ((RationalGaussianEmbedding.embed_equal _ _ (rectangle_at _ _ _ _ (var 1) (var 0) h hi hj)).eqTrans
+      (observation_embedding _ _ _ (var 1) (var 0) hB))
 
 theorem coefficient_embedding_equal (A B a b r s : PTm n) (hA : Γ ⊢[PRAAx] rowShape A (succ b) a)
     (hB : Γ ⊢[PRAAx] rowShape B (succ b) a) (h : Γ ⊢[PRAAx] rectangleEqual A B a b)
@@ -143,16 +131,9 @@ theorem canonical_coefficient (A B a b r s : PTm n) (hA : Γ ⊢[PRAAx] rowShape
 theorem rectangle_coefficients (A B a b : PTm n) (hA : Γ ⊢[PRAAx] rowShape A (succ b) a)
     (hB : Γ ⊢[PRAAx] rowShape B (succ b) a) (h : Γ ⊢[PRAAx] rectangleEqual A B a b) :
     Γ ⊢[PRAAx] coefficientsEqual A B a b := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := le (var 0) (Syn.shift (Syn.shift a)) :: le (var 1) (Syn.shift (Syn.shift b)) :: (Γ.map Fm.shift).map Fm.shift
-  have shapeA : Δ ⊢[PRAAx] rowShape (Syn.shift (Syn.shift A)) (succ (Syn.shift (Syn.shift b))) (Syn.shift (Syn.shift a)) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hA.shift.shift.wk.wk
-  have shapeB : Δ ⊢[PRAAx] rowShape (Syn.shift (Syn.shift B)) (succ (Syn.shift (Syn.shift b))) (Syn.shift (Syn.shift a)) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hB.shift.shift.wk.wk
-  have rect : Δ ⊢[PRAAx] rectangleEqual (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift a)) (Syn.shift (Syn.shift b)) := by
-    simpa [Δ,Fm.shift,Syn.shift] using h.shift.shift.wk.wk
-  simpa only [Δ,List.map_cons,Fm.shift,subst_le,Syn.shift,Syn.subst_var,Syn.shift_var,Fin.succ_zero_eq_one] using coefficient_equal (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift B))
-    (Syn.shift (Syn.shift a)) (Syn.shift (Syn.shift b)) (var 1) (var 0) shapeA shapeB rect Prf.hyp1 Prf.hyp0
+  ipra_enter [hr] with [hA, hB, h]
+  ipra_enter [hs] with [hA, hB, h, hr]
+  exact coefficient_equal _ _ _ _ (var 1) (var 0) hA hB h hr hs
 
 def gridPointF : PR 1 := PTm.toPR (gridPoint (var 0))
 def observationF : PR 4 := PTm.toPR (observation (var 0) (var 1) (var 2) (var 3))

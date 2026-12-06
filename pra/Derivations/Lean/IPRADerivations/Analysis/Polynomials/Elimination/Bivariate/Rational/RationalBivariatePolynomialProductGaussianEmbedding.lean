@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Rational.RationalBivariatePolynomialBuffersGaussianEmbedding
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePolynomialProduct
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual original rational bivariate convolution
@@ -94,7 +95,7 @@ theorem row_sum_succ (A B q a b k t : PTm n) : Γ ⊢[PRAAx] rowSum A B q a b k 
       app sumStepF ![fields d 0,fields d 1,fields d 2,fields d 3,fields d 4,fields d 5,t,S] :=
     rec2_succ_app initial sumStepF
       ![fields (var 2) 0,fields (var 2) 1,fields (var 2) 2,fields (var 2) 3,fields (var 2) 4,fields (var 2) 5,var 0,var 1]
-      t d _ (by funext i; fin_cases i <;> simp <;> rfl)
+      t d _ (by funext i; fin_cases i <;> (simp; try rfl))
   exact e.eqTrans ((sum_step_program _ _ _ _ _ _ _ _).eqTrans
     (sum_step_parameters d A B q a b k t S (data_fields A B q a b k)))
 theorem row_sum_index {A B q a b k t u : PTm n} (h : Γ ⊢[PRAAx] t ≐ u) : Γ ⊢[PRAAx]
@@ -136,24 +137,16 @@ theorem stage_lookup (A B q a b t k : PTm n) (hk : Γ ⊢[PRAAx] lt k (q+t)) : �
 
 
 theorem stage_shape (A B q a b t : PTm n) : Γ ⊢[PRAAx] rowShape (stage A B q a b t) (q+t) (a+b) := by
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_stage,length,PTm.subst_add] using
-    (congrFst (stage_lookup (Syn.shift A) (Syn.shift B) (Syn.shift q) (Syn.shift a) (Syn.shift b) (Syn.shift t) (var 0) Prf.hyp0)).eqTrans
-      (row_sum_length _ _ _ _ _ _ _)
+  ipra_enter [hk]
+  exact (congrFst (stage_lookup _ _ _ _ _ _ (var 0) hk)).eqTrans (row_sum_length _ _ _ _ _ _ _)
 theorem product_length (A B p q a b : PTm n) : Γ ⊢[PRAAx] length (product A B p q a b) ≐ succ (p+q) :=
   (stage_length _ _ _ _ _ _).eqTrans (by ipra_ring)
 theorem product_lookup (A B p q a b k : PTm n) (hk : Γ ⊢[PRAAx] le k (p+q)) : Γ ⊢[PRAAx]
     entry (product A B p q a b) k ≐ rowSum A B q a b k (succ p) :=
   stage_lookup _ _ _ _ _ _ _ (le_congr (.eqRefl _) (by ipra_ring : Γ ⊢[PRAAx] succ (p+q) ≐ q+succ p) ((succ_monus_succ _ _).eqTrans hk))
 theorem product_shape (A B p q a b : PTm n) : Γ ⊢[PRAAx] rowShape (product A B p q a b) (succ (p+q)) (a+b) := by
-  have out := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (rowShape (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![stage A B q a b (succ p),q+succ p,a+b] ![product A B p q a b,succ (p+q),a+b]
-    (fun i => by
-      fin_cases i
-      · exact .eqRefl _
-      · simpa using (show Γ ⊢[PRAAx] q+succ p ≐ succ (p+q) by ipra_ring)
-      · exact .eqRefl _) (by simpa using stage_shape A B q a b (succ p))
-  simpa using out
+  ipra_eqSubst (rowShape (Syn.shift (product A B p q a b)) (var 0) (Syn.shift (a+b)))
+    using (by ipra_ring : Γ ⊢[PRAAx] q+succ p ≐ succ (p+q)), (stage_shape A B q a b (succ p)) [product]
 
 theorem padded_row_entries (B B' q b i : PTm n) (he : Γ ⊢[PRAAx] rowsEmbedded B B' (succ q) b) : Γ ⊢[PRAAx]
     embeddedEntries (paddedRow B q b i) (GaussianBivariatePolynomialProduct.paddedRow B' q b i) (succ b) := by
@@ -209,9 +202,7 @@ theorem row_sum_transport (A A' B B' P q a b k s t : PTm n)
           (entry_congr (GaussianBivariatePolynomialProduct.row_sum_zero _ _ _ _ _ _) (.eqRefl _)).eqSymm)).wk
     · exact .impI (coefficient_step _ _ _ _ _ _ _ _ _ _ _ as.wk.wk bs.wk.wk ss.wk.wk Prf.hyp0
         (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)))
-  have actual : Γ ⊢[PRAAx] coefficientLaw A A' B B' P q a b k s t := by
-    simpa only [subst_coefficientLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE t
-  exact .impE actual ht
+  ipra_elim all at t with [ht] using [coefficientLaw, subst_coefficientLaw]
 
 def coefficientBody : PTm 2 := entry (contribution (fields (fstT (var 1)) 0) (fields (fstT (var 1)) 1)
   (fields (fstT (var 1)) 2) (fields (fstT (var 1)) 3) (fields (fstT (var 1)) 4) (fields (fstT (var 1)) 5) (var 0)) (sndT (var 1))
@@ -234,16 +225,12 @@ theorem row_sum_coefficient (A B q a b k s t : PTm n) (hs : Γ ⊢[PRAAx] le s (
     · exact (entry_congr (row_sum_zero A B q a b k) (.eqRefl _)).eqTrans
         ((RationalPolynomialBuffersGaussianEmbedding.zeros_lookup _ _ ((succ_monus_succ _ _).eqTrans hs)).eqTrans
           (RationalGaussianRealPart.rational_sum_zero coefficientBody (coefficientData A B q a b k s)).eqSymm)
-    · let Δ := (entry (rowSum (Syn.shift A) (Syn.shift B) (Syn.shift q) (Syn.shift a) (Syn.shift b) (Syn.shift k) (var 0))
-        (Syn.shift s) ≐ coefficient (Syn.shift A) (Syn.shift B) (Syn.shift q) (Syn.shift a) (Syn.shift b) (Syn.shift k) (Syn.shift s) (var 0)) :: Γ.map Fm.shift
-      have bound : Δ ⊢[PRAAx] le (Syn.shift s) (Syn.shift a+Syn.shift b) := hss.wk
-      have step := (entry_congr (row_sum_succ (Γ := Δ) (Syn.shift A) (Syn.shift B) (Syn.shift q)
+    · exact ((entry_congr (row_sum_succ (Syn.shift A) (Syn.shift B) (Syn.shift q)
         (Syn.shift a) (Syn.shift b) (Syn.shift k) (var 0)) (.eqRefl (Syn.shift s))).eqTrans
-        (RationalPolynomialBuffersGaussianEmbedding.added_lookup _ _ _ _ ((succ_monus_succ _ _).eqTrans bound))
-
-      exact step.eqTrans ((RationalAlgebra.add_congr Prf.hyp0 (coefficient_body_at _ _ _ _ _ _ _ _).eqSymm).eqTrans
-        (RationalFiniteSum.sum_succ _ _ _).eqSymm)
-  simpa only [Fm.subst_eq,Foundations.MasterCertificate.subst_entry,subst_rowSum,subst_coefficient,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE t
+        (RationalPolynomialBuffersGaussianEmbedding.added_lookup _ _ _ _ ((succ_monus_succ _ _).eqTrans hss.wk))).eqTrans
+        ((RationalAlgebra.add_congr Prf.hyp0 (coefficient_body_at _ _ _ _ _ _ _ _).eqSymm).eqTrans
+          (RationalFiniteSum.sum_succ _ _ _).eqSymm)
+  ipra_elim all at t using [Foundations.MasterCertificate.subst_entry, subst_rowSum, subst_coefficient]
 theorem product_coefficient (A B p q a b k s : PTm n) (hk : Γ ⊢[PRAAx] le k (p+q)) (hs : Γ ⊢[PRAAx] le s (a+b)) : Γ ⊢[PRAAx]
     entry (entry (product A B p q a b) k) s ≐ coefficient A B q a b k s (succ p) :=
   (entry_congr (product_lookup _ _ _ _ _ _ _ hk) (.eqRefl _)).eqTrans (row_sum_coefficient _ _ _ _ _ _ _ _ hs)
@@ -262,29 +249,14 @@ theorem product_row_entries (A A' B B' p q a b r : PTm n)
     (hA : Γ ⊢[PRAAx] rowsEmbedded A A' (succ p) a) (hB : Γ ⊢[PRAAx] rowsEmbedded B B' (succ q) b)
     (hr : Γ ⊢[PRAAx] le r (p+q)) : Γ ⊢[PRAAx]
     embeddedEntries (entry (product A B p q a b) r) (entry (GaussianBivariatePolynomialProduct.product A' B' p q a b) r) (succ (a+b)) := by
-  have as : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift A) (Syn.shift A') (succ (Syn.shift p)) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hA.shift
-  have bs : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift B) (Syn.shift B') (succ (Syn.shift q)) (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using hB.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift r) (Syn.shift p+Syn.shift q) := by simpa [Fm.shift,Syn.shift] using hr.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift a+Syn.shift b)) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift a+Syn.shift b) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift a+Syn.shift b)))
-  simpa only [Δ,Syn.shift,subst_product,GaussianBivariatePolynomialProduct.subst_product,subst_entry,ConciseIPRA.PTm.subst_succ,PTm.subst_add] using
-    product_entry_transport (Syn.shift A) (Syn.shift A') (Syn.shift B) (Syn.shift B') (Syn.shift p) (Syn.shift q)
-      (Syn.shift a) (Syn.shift b) (Syn.shift r) (var 0) as.wk bs.wk rs.wk bound
+  ipra_enter [hs] with [hA, hB, hr]
+  exact product_entry_transport _ _ _ _ _ _ _ _ _ (var 0) hA hB hr ((succ_monus_succ _ _).eqSymm.eqTrans hs)
 
 theorem product_rows_embedded (A A' B B' p q a b : PTm n)
     (hA : Γ ⊢[PRAAx] rowsEmbedded A A' (succ p) a) (hB : Γ ⊢[PRAAx] rowsEmbedded B B' (succ q) b) : Γ ⊢[PRAAx]
     rowsEmbedded (product A B p q a b) (GaussianBivariatePolynomialProduct.product A' B' p q a b) (succ (p+q)) (a+b) := by
-  have as : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift A) (Syn.shift A') (succ (Syn.shift p)) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hA.shift
-  have bs : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift B) (Syn.shift B') (succ (Syn.shift q)) (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using hB.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift p+Syn.shift q)) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift p+Syn.shift q) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift p+Syn.shift q)))
-  simpa only [Δ,Syn.shift,subst_product,GaussianBivariatePolynomialProduct.subst_product,ConciseIPRA.PTm.subst_succ,PTm.subst_add] using
-    product_row_entries (Syn.shift A) (Syn.shift A') (Syn.shift B) (Syn.shift B') (Syn.shift p) (Syn.shift q)
-      (Syn.shift a) (Syn.shift b) (var 0) as.wk bs.wk bound
+  ipra_enter [hr] with [hA, hB]
+  exact product_row_entries _ _ _ _ _ _ _ _ (var 0) hA hB ((succ_monus_succ _ _).eqSymm.eqTrans hr)
 
 theorem product_evaluation (A B p q a b x y : PTm n) (hA : Γ ⊢[PRAAx] rowShape A (succ p) a)
     (hB : Γ ⊢[PRAAx] rowShape B (succ q) b) : Γ ⊢[PRAAx]
