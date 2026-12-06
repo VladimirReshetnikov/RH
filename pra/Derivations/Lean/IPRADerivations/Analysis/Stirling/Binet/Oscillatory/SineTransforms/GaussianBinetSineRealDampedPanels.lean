@@ -19,7 +19,7 @@ open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianBinetExponentialIntegralGrid (row exponent)
 open GaussianBinetExponentialPanel (unit_bound)
 open GaussianBinetImaginaryExponentialIntegral (coefficient coefficient_bound exponent_nonpositive)
-open GaussianBinetOscillatoryPanelFactor (polarity)
+open GaussianBinetOscillatoryPanelFactor (polarity polarity_bit)
 open GaussianBinetOscillatorySineQuotient (quotient)
 open GaussianBinetSineDampedPanels (multiplier multiplier_bound quotient_at shiftedPanel targetPanel panel_error)
 open GaussianCoefficientNameBounds (unit unit_positive)
@@ -36,11 +36,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def value (p X D A B a b U T : PTm n) : PTm n :=
   qmul (observation (X*a) (D*b) p) (quotient p a b (U*T) A B)
-
-private theorem polarity_bit (s : Bool) : Γ ⊢[PRAAx] polarity s ≐ zero ⋎ polarity s ≐ one := by
-  cases s
-  · exact .orI₁ (.eqRefl _)
-  · exact .orI₂ (.eqRefl _)
 
 theorem quotient_bound (p A B a b U T : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B)
     (hb : Γ ⊢[PRAAx] le one b) (hU : Γ ⊢[PRAAx] le A (U*B)) (ht : Γ ⊢[PRAAx] le a (T*b)) :

@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Series.Basel.BaselAverages
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerSums
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The crucial finite comparison of the Basel packet
@@ -118,9 +119,7 @@ abbrev wSK : PTm 3 := quo (fact (var 2)) (succ (two * (var 1 + var 0)))
 abbrev wS : PTm 2 := lift3 wSK
 
 theorem inst_wS (i K L : PTm n) : Γ ⊢[PRAAx] inst2 wS i (pairT K L) ≐ g (K + i) L := by
-  have h := inst2_lift3 (Γ := Γ) wSK i K L
-  simp at h
-  exact h
+  simpa using inst2_lift3 (Γ := Γ) wSK i K L
 
 /-- The parity parts `E'(j)`, `O'(j)` of `∑_{i<j} (−1)^i g_{K+i}`. -/
 abbrev Ep (j K L : PTm n) : PTm n := Ev wS j (pairT K L)
@@ -184,8 +183,7 @@ theorem shift_rel (j K L : PTm n) :
 /-! ## The alternating tail bound -/
 
 theorem dec_wS (m K L : PTm n) : Γ ⊢[PRAAx] Dec wS (succ m) (pairT K L) := by
-  refine .allI (.impI ?_)
-  rw [shift_pairT]
+  ipra_enter [_hi]
   refine le_congr (inst_wS _ _ _).eqSymm (inst_wS _ _ _).eqSymm ?_
   refine quo_anti (odd_pos _) (le_of_eq_add (d := two) ?_)
   ipra_ring
@@ -199,28 +197,29 @@ theorem tail_bound (K m L : PTm n) :
   have ad := alt_decreasing wS (dec_wS (Γ := Γ) m K L)
   have w0P : Γ ⊢[PRAAx] inst2 wS zero (pairT K L) ≐ g K L := (inst_wS (Γ := Γ) zero K L).eqTrans
     (congrAp2 quoF (.eqRefl _) (congrSucc (congrMul (.eqRefl two) (add_zero K))))
+  have r1P := Prf.andE₁ r; have r2P := Prf.andE₂ r
+  have d1P := eq_add_of_le (Prf.andE₁ ad); have d2P := eq_add_of_le (Prf.andE₂ ad)
   refine .orE (par_cases K) ?_ ?_
-  · have hp := natEq (Prf.hyp0 : ((par K ≐ zero) :: Γ) ⊢[PRAAx] _)
-    have c := natEq ((congrMonus (.eqRefl one) (Prf.hyp0 : ((par K ≐ zero) :: Γ) ⊢[PRAAx] _)).eqTrans (monus_zero _))
-    have r1 := natEq ((Prf.andE₁ r).wk (ψ := par K ≐ zero)); have r2 := natEq ((Prf.andE₂ r).wk (ψ := par K ≐ zero))
-    have d1 := natEq ((eq_add_of_le (Prf.andE₁ ad)).wk (ψ := par K ≐ zero))
-    have d2 := natEq ((eq_add_of_le (Prf.andE₂ ad)).wk (ψ := par K ≐ zero))
+  · ipra_branch hpar with [r1P, r2P, d1P, d2P, w0P]
+    have hp := natEq hpar
+    have c := natEq ((congrMonus (.eqRefl one) hpar).eqTrans (monus_zero _))
+    have r1 := natEq r1P; have r2 := natEq r2P; have d1 := natEq d1P; have d2 := natEq d2P; have w0 := natEq w0P
     refine .andI (le_of_eq_add (d := monus (Om (succ m) K L + inst2 wS zero (pairT K L)) (Ep (succ m) K L)) ?_)
       (le_of_eq_add (d := monus (Ep (succ m) K L) (Om (succ m) K L) + g K L) ?_)
     · ipra_lc r2 - r1 + (𝔞 (Om (succ m) K L) - 𝔞 (Ep (succ m) K L)) * c +
-        (𝔞 (Ep (succ m) K L) - 𝔞 (Om (succ m) K L)) * hp + d2 - natEq (w0P.wk (ψ := par K ≐ zero))
+        (𝔞 (Ep (succ m) K L) - 𝔞 (Om (succ m) K L)) * hp + d2 - w0
     · ipra_lc r1 - r2 + (𝔞 (Ep (succ m) K L) - 𝔞 (Om (succ m) K L)) * c +
         (𝔞 (Om (succ m) K L) - 𝔞 (Ep (succ m) K L)) * hp + d1
-  · have hp := natEq (Prf.hyp0 : ((par K ≐ one) :: Γ) ⊢[PRAAx] _)
-    have c := natEq ((congrMonus (.eqRefl one) (Prf.hyp0 : ((par K ≐ one) :: Γ) ⊢[PRAAx] _)).eqTrans (monus_self _))
-    have r1 := natEq ((Prf.andE₁ r).wk (ψ := par K ≐ one)); have r2 := natEq ((Prf.andE₂ r).wk (ψ := par K ≐ one))
-    have d2 := natEq ((eq_add_of_le (Prf.andE₂ ad)).wk (ψ := par K ≐ one))
+  · ipra_branch hpar with [r1P, r2P, d1P, d2P, w0P]
+    have hp := natEq hpar
+    have c := natEq ((congrMonus (.eqRefl one) hpar).eqTrans (monus_self _))
+    have r1 := natEq r1P; have r2 := natEq r2P; have d1 := natEq d1P; have d2 := natEq d2P; have w0 := natEq w0P
     refine .andI (le_of_eq_add (d := monus (Ep (succ m) K L) (Om (succ m) K L) + g K L) ?_)
       (le_of_eq_add (d := monus (Om (succ m) K L + inst2 wS zero (pairT K L)) (Ep (succ m) K L)) ?_)
     · ipra_lc r2 - r1 + (𝔞 (Ep (succ m) K L) - 𝔞 (Om (succ m) K L)) * hp +
-        (𝔞 (Om (succ m) K L) - 𝔞 (Ep (succ m) K L)) * c + natEq ((eq_add_of_le (Prf.andE₁ ad)).wk (ψ := par K ≐ one))
+        (𝔞 (Om (succ m) K L) - 𝔞 (Ep (succ m) K L)) * c + d1
     · ipra_lc r1 - r2 + (𝔞 (Om (succ m) K L) - 𝔞 (Ep (succ m) K L)) * hp +
-        (𝔞 (Ep (succ m) K L) - 𝔞 (Om (succ m) K L)) * c + d2 - natEq (w0P.wk (ψ := par K ≐ one))
+        (𝔞 (Ep (succ m) K L) - 𝔞 (Om (succ m) K L)) * c + d2 - w0
 
 /-! ## The diagonal identity for `F = L!` -/
 
@@ -236,25 +235,18 @@ abbrev ad : PTm 2 := addBody (lift3 gK) (lift3 rK)
 abbrev Conv (N L : PTm n) : PTm n := ap2 (sumF cv) N (pairT N L)
 
 theorem inst_g (i N L : PTm n) : Γ ⊢[PRAAx] inst2 (lift3 gK) i (pairT N L) ≐ g i L := by
-  have h := inst2_lift3 (Γ := Γ) gK i N L
-  simp at h
-  exact h
+  simpa using inst2_lift3 (Γ := Γ) gK i N L
 
 theorem inst_r (i N L : PTm n) : Γ ⊢[PRAAx] inst2 (lift3 rK) i (pairT N L) ≐ g (monus N (succ i)) L := by
-  have h := inst2_lift3 (Γ := Γ) rK i N L
-  simp at h
-  exact h
+  simpa using inst2_lift3 (Γ := Γ) rK i N L
 
 theorem inst_cv (i N L : PTm n) : Γ ⊢[PRAAx] inst2 cv i (pairT N L) ≐ g i L * g (monus N (succ i)) L := by
-  have h := inst2_lift3 (Γ := Γ) (gK * rK) i N L
-  simp at h
-  exact h
+  simpa using inst2_lift3 (Γ := Γ) (gK * rK) i N L
 
 theorem inst_dc (i N L : PTm n) :
     Γ ⊢[PRAAx] inst2 dc i (pairT N L) ≐ (two * N) * (g i L * g (monus N (succ i)) L) := by
   have h := inst2_lift3 (Γ := Γ) ((two * var 1) * (gK * rK)) i N L
-  simp at h
-  exact h
+  simp at h; exact h
 
 /-- `2i + 1 ∣ L!` for `i < N`, `2N ≤ L`. -/
 theorem odd_dvd_L {i N L : PTm n} (hi : Γ ⊢[PRAAx] lt i N) (hL : Γ ⊢[PRAAx] le (two * N) L) :
@@ -274,35 +266,25 @@ theorem dc_pt {i N L : PTm n} (hi : Γ ⊢[PRAAx] lt i N) (hL : Γ ⊢[PRAAx] le
 /-- The diagonal identity `(eq:diagonal)` at `d = N`, cleared by `F = L!` with `2N ≤ L`:
 `N ∑_{i<N} g_i g_{N−1−i} = F H(N)`, i.e. `∑_{i<N} 1/((2i+1)(2N−2i−1)) = H_N/N`. -/
 theorem diagonal {N L : PTm n} (hL : Γ ⊢[PRAAx] le (two * N) L) : Γ ⊢[PRAAx] N * Conv N L ≐ fact L * H N L := by
-  have hLs := (LeanProofs.IPRA.Analysis.BaselAverages.shift_le hL).wk (ψ := lt (var 0) (Syn.shift N))
-  simp only [Syn.shift, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at hLs
   have s₁ : Γ ⊢[PRAAx] ap2 (sumF dc) N (pairT N L) ≐ fact L * ap2 (sumF ad) N (pairT N L) := by
-    refine LeanProofs.IPRA.Probability.Independence.sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, inst2_addBody]
-    have e : Syn.shift (fact L) = fact (Syn.shift L) := by simp [Syn.shift]
-    rw [e]
-    refine (inst_dc _ _ _).eqTrans ((dc_pt Prf.hyp0 ?_).eqTrans
-      (congrMul (.eqRefl _) (congrAdd (inst_g _ _ _) (inst_r _ _ _)).eqSymm))
-    simpa [Syn.shift] using hLs
+    refine LeanProofs.IPRA.Probability.Independence.sum_scale _ _ _ _ _ _ (by
+      ipra_enter [hi] with [hL] using [inst2_addBody]
+      exact (inst_dc _ _ _).eqTrans ((dc_pt hi (by simpa [Syn.shift] using hL)).eqTrans
+        (congrMul (.eqRefl _) (congrAdd (inst_g _ _ _) (inst_r _ _ _)).eqSymm)))
   have s₂ : Γ ⊢[PRAAx] ap2 (sumF dc) N (pairT N L) ≐ (two * N) * Conv N L := by
-    refine LeanProofs.IPRA.Probability.Independence.sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT]
-    have e : Syn.shift (two * N) = two * Syn.shift N := by simp [Syn.shift]
-    rw [e]
-    exact (inst_dc _ _ _).eqTrans (congrMul (.eqRefl _) (inst_cv _ _ _).eqSymm)
+    refine LeanProofs.IPRA.Probability.Independence.sum_scale _ _ _ _ _ _ (by
+      ipra_enter [_hi]
+      exact (inst_dc _ _ _).eqTrans (congrMul (.eqRefl _) (inst_cv _ _ _).eqSymm))
   have c₁ : Γ ⊢[PRAAx] ap2 (sumF (lift3 gK)) N (pairT N L) ≐ H N L := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, inst2_t]
-    exact (inst_g _ _ _).eqTrans (by simp [Syn.shift]; exact .eqRefl _)
+    refine sum_congr_bounded _ _ _ _ _ (by
+      ipra_enter [_hi] using [inst2_t]
+      exact inst_g _ _ _)
   have r := sum_reflect (Γ := Γ) tB N (fact L)
   have c₂ : Γ ⊢[PRAAx] ap2 (sumF (lift3 rK)) N (pairT N L) ≐ ap2 (sumF (rflBody tB)) N (pairT N (fact L)) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, shift_pairT, inst2_rflBody, inst2_t]
-    refine (inst_r _ _ _).eqTrans ?_
-    have e : Syn.shift (fact L) = fact (Syn.shift L) := by simp [Syn.shift]
-    rw [e]
-    exact congrAp2 quoF (snd_pair _ _).eqSymm
-      (congrSucc (congrMul (.eqRefl _) (congrMonus (fst_pair _ _).eqSymm (.eqRefl _))))
+    refine sum_congr_bounded _ _ _ _ _ (by
+      ipra_enter [_hi] using [inst2_rflBody, inst2_t]
+      exact (inst_r _ _ _).eqTrans (congrAp2 quoF (snd_pair _ _).eqSymm
+        (congrSucc (congrMul (.eqRefl _) (congrMonus (fst_pair _ _).eqSymm (.eqRefl _))))))
   have e₁ := natEq s₁; have e₂ := natEq s₂; have e₃ := natEq c₁; have e₄ := natEq c₂; have e₅ := natEq r
   refine LeanProofs.IPRA.Combinatorics.BinomialIdentities.mul_cancel (D := two)
     LeanProofs.IPRA.AnalyticNumberTheory.PhiDouble.two_pos' ?_
@@ -315,26 +297,17 @@ theorem sum_lin (f h k : PTm 2) (K x y z c : PTm n)
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift K) ⟶
       (inst2 f (var 0) (Syn.shift x) + Syn.shift c * inst2 h (var 0) (Syn.shift y) ≐ inst2 k (var 0) (Syn.shift z)))) :
     Γ ⊢[PRAAx] ap2 (sumF f) K x + c * ap2 (sumF h) K y ≐ ap2 (sumF k) K z := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift K) ⟶
-      (ap2 (sumF f) (var 0) (Syn.shift x) + Syn.shift c * ap2 (sumF h) (var 0) (Syn.shift y) ≐
-        ap2 (sumF k) (var 0) (Syn.shift z))) := by
-    ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_le, subst_ap2]
-    · refine .impI ?_
-      ipra_lc natEq (sum_zero (Γ := le zero K :: Γ) f x) + 𝔞 c * natEq (sum_zero (Γ := le zero K :: Γ) h y) -
-        natEq (sum_zero (Γ := le zero K :: Γ) k z)
-    · refine .impI ?_
-      have hle : (le (succ (var 0)) (Syn.shift K) ::
-          (le (var 0) (Syn.shift K) ⟶ (ap2 (sumF f) (var 0) (Syn.shift x) + Syn.shift c * ap2 (sumF h) (var 0) (Syn.shift y) ≐
-            ap2 (sumF k) (var 0) (Syn.shift z))) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift K) :=
-        le_trans (le_succ_self _) Prf.hyp0
-      refine withEq (Prf.impE Prf.hyp1 hle) fun i => withEq (Prf.impE hp.allOpen.wk.wk Prf.hyp0) fun p =>
-        withEq (sum_succ' f (var 0) (Syn.shift x)) fun s1 => withEq (sum_succ' h (var 0) (Syn.shift y)) fun s2 =>
-        withEq (sum_succ' k (var 0) (Syn.shift z)) fun s3 => ?_
-      ipra_lc s1 + 𝔞 (Syn.shift c) * s2 - s3 + i + p
-  have h2 := Prf.allE K hall
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] at h2
-  exact .impE h2 (le_refl K)
+  let P : Fm PTm (n + 1) := ap2 (sumF f) (var 0) (Syn.shift x) +
+    Syn.shift c * ap2 (sumF h) (var 0) (Syn.shift y) ≐ ap2 (sumF k) (var 0) (Syn.shift z)
+  ipra_qfind_upto K with P [P, subst_ap2]
+  · ipra_lc natEq (sum_zero (Γ := Γ) f x) + 𝔞 c * natEq (sum_zero (Γ := Γ) h y) -
+      natEq (sum_zero (Γ := Γ) k z)
+  · ipra_step [ih, hi] using [P]
+    refine withEq (hp.allOpen.wk2.impE hi) fun p =>
+      withEq (sum_succ' f (var 0) (Syn.shift x)) fun s1 =>
+      withEq (sum_succ' h (var 0) (Syn.shift y)) fun s2 =>
+      withEq (sum_succ' k (var 0) (Syn.shift z)) fun s3 => ?_
+    ipra_lc [Syn.shift] s1 + 𝔞 (Syn.shift c) * s2 - s3 + natEq ih + p
 
 /-! ## The signed reflection -/
 
@@ -343,8 +316,7 @@ abbrev rf : PTm 2 := lift3 (quo (fact (var 2)) (succ (two * monus (var 1) (var 0
 
 theorem inst_rf (i M L : PTm n) : Γ ⊢[PRAAx] inst2 rf i (pairT M L) ≐ g (monus M i) L := by
   have h := inst2_lift3 (Γ := Γ) (quo (fact (var 2)) (succ (two * monus (var 1) (var 0)))) i M L
-  simp at h
-  exact h
+  simp at h; exact h
 
 /-- The parity parts of `R(M) = ∑_{i<M} (−1)^i g_{M−i}`. -/
 abbrev Rp (M L : PTm n) : PTm n := Ev rf M (pairT M L)
@@ -357,17 +329,17 @@ theorem R_succ (M L : PTm n) :
   rw [LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB] at h1
   rw [LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB] at h2
   have c1 : Γ ⊢[PRAAx] ap2 (sumF (shiftBody (LeanProofs.IPRA.Analysis.BaselFinite.eB rf))) M (pairT (succ M) L) ≐ Rm M L := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst2_shiftBody, LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB,
-      shift_pairT, shift_pairT]
-    refine congrMul (compl_succ _) ((inst_rf _ _ _).eqTrans ((congrAp2 quoF (.eqRefl _)
-      (congrSucc (congrMul (.eqRefl _) (succ_monus_succ _ _)))).eqTrans (inst_rf _ _ _).eqSymm))
+    refine sum_congr_bounded _ _ _ _ _ (by
+      ipra_enter [_hi] using [inst2_shiftBody,
+        LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB]
+      exact congrMul (compl_succ _) ((inst_rf _ _ _).eqTrans ((congrAp2 quoF (.eqRefl _)
+        (congrSucc (congrMul (.eqRefl _) (succ_monus_succ _ _)))).eqTrans (inst_rf _ _ _).eqSymm)))
   have c2 : Γ ⊢[PRAAx] ap2 (sumF (shiftBody (LeanProofs.IPRA.Analysis.BaselFinite.oB rf))) M (pairT (succ M) L) ≐ Rp M L := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst2_shiftBody, LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB,
-      shift_pairT, shift_pairT]
-    refine congrMul (par_succ _) ((inst_rf _ _ _).eqTrans ((congrAp2 quoF (.eqRefl _)
-      (congrSucc (congrMul (.eqRefl _) (succ_monus_succ _ _)))).eqTrans (inst_rf _ _ _).eqSymm))
+    refine sum_congr_bounded _ _ _ _ _ (by
+      ipra_enter [_hi] using [inst2_shiftBody,
+        LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB]
+      exact congrMul (par_succ _) ((inst_rf _ _ _).eqTrans ((congrAp2 quoF (.eqRefl _)
+        (congrSucc (congrMul (.eqRefl _) (succ_monus_succ _ _)))).eqTrans (inst_rf _ _ _).eqSymm)))
   have i0 := natEq ((inst_rf (Γ := Γ) zero (succ M) L).eqTrans (congrAp2 quoF (.eqRefl _)
     (congrSucc (congrMul (.eqRefl _) (monus_zero _)))))
   have a := natEq h1; have b := natEq h2; have c := natEq c1; have d := natEq c2
@@ -472,53 +444,36 @@ theorem E_step {M L : PTm n} (hL : Γ ⊢[PRAAx] le (succ (two * succ M)) L) :
   have h2 := sum_succ' (Γ := Γ) (LeanProofs.IPRA.Analysis.BaselFinite.oB wB) M (pairT (succ (succ M)) L)
   rw [LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, inst2_w] at h1
   rw [LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB, inst2_w] at h2
-  have hLs := (LeanProofs.IPRA.Analysis.BaselAverages.shift_le hL).wk (ψ := lt (var 0) (Syn.shift M))
-  have es : Syn.shift (succ (two * succ M)) = succ (two * succ (Syn.shift M)) := by simp [Syn.shift]
-  rw [es] at hLs
-  have esc : Syn.shift (two * g (succ M) L) = two * g (succ (Syn.shift M)) (Syn.shift L) := by simp [Syn.shift]
-  have es2 : Syn.shift (succ (succ M)) = succ (succ (Syn.shift M)) := by simp [Syn.shift]
-  have es1 : Syn.shift (succ M) = succ (Syn.shift M) := by simp [Syn.shift]
-  have pt : ∀ (w : PTm n → PTm n), (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-      b (succ (var 0)) (succ (succ (Syn.shift M))) (Syn.shift L) +
-        two * (g (succ (Syn.shift M)) (Syn.shift L) * g (monus (Syn.shift M) (var 0)) (Syn.shift L)) ≐
-      b (succ (var 0)) (succ (Syn.shift M)) (Syn.shift L) := fun _ => by
-    have hd : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (var 0)) (succ (Syn.shift M)) :=
-      le_trans Prf.hyp0 (le_succ_self _)
-    exact (congrAdd (.eqRefl _) (congrMul (.eqRefl _) (congrMul (.eqRefl _)
-      (congrAp2 quoF (.eqRefl _) (congrSucc (congrMul (.eqRefl _) (succ_monus_succ _ _))))))).eqSymm.eqTrans
-      (b_step hd hLs)
   have s1 := sum_lin (Γ := Γ) (LeanProofs.IPRA.Analysis.BaselFinite.eB wB) (LeanProofs.IPRA.Analysis.BaselFinite.eB rf)
     (LeanProofs.IPRA.Analysis.BaselFinite.eB wB) M (pairT (succ (succ M)) L) (pairT M L) (pairT (succ M) L)
-    (two * g (succ M) L) (.allI (.impI (by
-      rw [LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB,
-        LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, inst2_w, inst2_w, shift_pairT, shift_pairT, shift_pairT,
-        esc, es2, es1]
-      have c2 := natEq (b_congr (d := succ (var 0)) (fst_pair (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift)
-        (succ (succ (Syn.shift M))) (Syn.shift L)) (snd_pair (succ (succ (Syn.shift M))) (Syn.shift L)))
-      have c1 := natEq (b_congr (d := succ (var 0)) (fst_pair (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift)
-        (succ (Syn.shift M)) (Syn.shift L)) (snd_pair (succ (Syn.shift M)) (Syn.shift L)))
-      have cr := natEq (inst_rf (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) (var 0) (Syn.shift M) (Syn.shift L))
-      have bs := natEq (pt id)
-      apply deriveNat; ipra_simps
-      linear_combination 𝔞 (monus one (par (var 0))) * c2 + 𝔞 (monus one (par (var 0))) * bs +
+    (two * g (succ M) L) (by
+      ipra_enter [hi] with [hL] using [LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, inst2_w]
+      refine withEq (b_congr (d := succ (var 0)) (fst_pair (succ (succ (Syn.shift M))) (Syn.shift L))
+          (snd_pair (succ (succ (Syn.shift M))) (Syn.shift L))) fun c2 =>
+        withEq (b_congr (d := succ (var 0)) (fst_pair (succ (Syn.shift M)) (Syn.shift L))
+          (snd_pair (succ (Syn.shift M)) (Syn.shift L))) fun c1 =>
+        withEq (inst_rf (var 0) (Syn.shift M) (Syn.shift L)) fun cr =>
+        withEq ((congrAdd (.eqRefl _) (congrMul (.eqRefl _) (congrMul (.eqRefl _)
+          (congrAp2 quoF (.eqRefl _) (congrSucc (congrMul (.eqRefl _) (succ_monus_succ _ _))))))).eqSymm.eqTrans
+          (b_step (le_trans hi (le_succ_self _)) hL)) fun bs => ?_
+      ipra_lc [Syn.shift] 𝔞 (monus one (par (var 0))) * c2 + 𝔞 (monus one (par (var 0))) * bs +
         2 * 𝔞 (g (succ (Syn.shift M)) (Syn.shift L)) * 𝔞 (monus one (par (var 0))) * cr -
-        𝔞 (monus one (par (var 0))) * c1)))
+        𝔞 (monus one (par (var 0))) * c1)
   have s2 := sum_lin (Γ := Γ) (LeanProofs.IPRA.Analysis.BaselFinite.oB wB) (LeanProofs.IPRA.Analysis.BaselFinite.oB rf)
     (LeanProofs.IPRA.Analysis.BaselFinite.oB wB) M (pairT (succ (succ M)) L) (pairT M L) (pairT (succ M) L)
-    (two * g (succ M) L) (.allI (.impI (by
-      rw [LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB, LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB,
-        LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB, inst2_w, inst2_w, shift_pairT, shift_pairT, shift_pairT,
-        esc, es2, es1]
-      have c2 := natEq (b_congr (d := succ (var 0)) (fst_pair (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift)
-        (succ (succ (Syn.shift M))) (Syn.shift L)) (snd_pair (succ (succ (Syn.shift M))) (Syn.shift L)))
-      have c1 := natEq (b_congr (d := succ (var 0)) (fst_pair (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift)
-        (succ (Syn.shift M)) (Syn.shift L)) (snd_pair (succ (Syn.shift M)) (Syn.shift L)))
-      have cr := natEq (inst_rf (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) (var 0) (Syn.shift M) (Syn.shift L))
-      have bs := natEq (pt id)
-      apply deriveNat; ipra_simps
-      linear_combination 𝔞 (par (var 0)) * c2 + 𝔞 (par (var 0)) * bs +
+    (two * g (succ M) L) (by
+      ipra_enter [hi] with [hL] using [LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB, inst2_w]
+      refine withEq (b_congr (d := succ (var 0)) (fst_pair (succ (succ (Syn.shift M))) (Syn.shift L))
+          (snd_pair (succ (succ (Syn.shift M))) (Syn.shift L))) fun c2 =>
+        withEq (b_congr (d := succ (var 0)) (fst_pair (succ (Syn.shift M)) (Syn.shift L))
+          (snd_pair (succ (Syn.shift M)) (Syn.shift L))) fun c1 =>
+        withEq (inst_rf (var 0) (Syn.shift M) (Syn.shift L)) fun cr =>
+        withEq ((congrAdd (.eqRefl _) (congrMul (.eqRefl _) (congrMul (.eqRefl _)
+          (congrAp2 quoF (.eqRefl _) (congrSucc (congrMul (.eqRefl _) (succ_monus_succ _ _))))))).eqSymm.eqTrans
+          (b_step (le_trans hi (le_succ_self _)) hL)) fun bs => ?_
+      ipra_lc [Syn.shift] 𝔞 (par (var 0)) * c2 + 𝔞 (par (var 0)) * bs +
         2 * 𝔞 (g (succ (Syn.shift M)) (Syn.shift L)) * 𝔞 (par (var 0)) * cr -
-        𝔞 (par (var 0)) * c1)))
+        𝔞 (par (var 0)) * c1)
   have a1 := natEq h1; have a2 := natEq h2; have t1 := natEq s1; have t2 := natEq s2
   refine .andI ?_ ?_
   · ipra_lc a1 + t1 +
@@ -541,14 +496,12 @@ abbrev Tm (N L : PTm n) : PTm n := ap2 (sumF tM) N (pairT N L)
 theorem inst_tP (i N L : PTm n) : Γ ⊢[PRAAx] inst2 tP i (pairT N L) ≐
     monus one (par i) * g i L * Ap (monus N (succ i)) L + par i * g i L * Am (monus N (succ i)) L := by
   have h := inst2_lift3 (Γ := Γ) (monus one (par (var 0)) * gK * ApK + par (var 0) * gK * AmK) i N L
-  simp at h
-  exact h
+  simp at h; exact h
 
 theorem inst_tM (i N L : PTm n) : Γ ⊢[PRAAx] inst2 tM i (pairT N L) ≐
     monus one (par i) * g i L * Am (monus N (succ i)) L + par i * g i L * Ap (monus N (succ i)) L := by
   have h := inst2_lift3 (Γ := Γ) (monus one (par (var 0)) * gK * AmK + par (var 0) * gK * ApK) i N L
-  simp at h
-  exact h
+  simp at h; exact h
 
 /-- The pointwise increment: for `i < N = M + 1`, with `k = N − 1 − i`,
 `s_i A^±(N − i) = s_i A^±(N − 1 − i) + [i + k even or odd] g_i g_k`. -/
@@ -592,18 +545,10 @@ theorem T_step (M L : PTm n) :
   have l2 := natEq (inst_tM (Γ := Γ) (succ M) (succ (succ M)) L)
   have h1 := natEq (sum_succ' (Γ := Γ) tP (succ M) (pairT (succ (succ M)) L))
   have h2 := natEq (sum_succ' (Γ := Γ) tM (succ M) (pairT (succ (succ M)) L))
-  have es1 : Syn.shift (succ M) = succ (Syn.shift M) := by simp [Syn.shift]
-  have es2 : Syn.shift (succ (succ M)) = succ (succ (Syn.shift M)) := by simp [Syn.shift]
-  have esq : Syn.shift (monus one (par M)) = monus one (par (Syn.shift M)) := by simp [Syn.shift]
-  have esp : Syn.shift (par M) = par (Syn.shift M) := by simp [Syn.shift]
   have s1 := natEq (sum_lin (Γ := Γ) tP cv tP (succ M) (pairT (succ M) L) (pairT (succ M) L) (pairT (succ (succ M)) L)
-    (monus one (par M)) (.allI (.impI (by
-      simp only [shift_pairT, es1, es2, esq]
-      exact Prf.andE₁ (t_pt Prf.hyp0)))))
+    (monus one (par M)) (by ipra_enter [hi]; exact Prf.andE₁ (t_pt hi)))
   have s2 := natEq (sum_lin (Γ := Γ) tM cv tM (succ M) (pairT (succ M) L) (pairT (succ M) L) (pairT (succ (succ M)) L)
-    (par M) (.allI (.impI (by
-      simp only [shift_pairT, es1, es2, esp]
-      exact Prf.andE₂ (t_pt Prf.hyp0)))))
+    (par M) (by ipra_enter [hi]; exact Prf.andE₂ (t_pt hi)))
   refine .andI ?_ ?_
   · apply deriveNat; ipra_simps
     rw [h1, l1, a0, b0]
@@ -743,17 +688,14 @@ theorem d_pt {i N L : PTm n} (hi : Γ ⊢[PRAAx] lt i N) :
   have e : Γ ⊢[PRAAx] monus N (succ i) + succ i ≐ N := by
     ipra_lc -natEq (eq_add_of_le hi)
   have tb := tail_bound (Γ := Γ) (monus N (succ i)) i L
-  have ea := natEq (congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.eB tB)) e (.eqRefl (fact L)) (Γ := Γ))
-  have eb := natEq (congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.oB tB)) e (.eqRefl (fact L)) (Γ := Γ))
   have w1P := eq_add_of_le (Prf.andE₁ tb); have w2P := eq_add_of_le (Prf.andE₂ tb)
   refine .orE (par_cases i) ?_ ?_
-  · have hp := natEq (Prf.hyp0 : ((par i ≐ zero) :: Γ) ⊢[PRAAx] _)
-    have c := natEq ((congrMonus (.eqRefl one) (Prf.hyp0 : ((par i ≐ zero) :: Γ) ⊢[PRAAx] _)).eqTrans (monus_zero _))
-    have w1 := natEq (w1P.wk (ψ := par i ≐ zero)); have w2 := natEq (w2P.wk (ψ := par i ≐ zero))
-    have ea' := natEq ((congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.eB tB)) e (.eqRefl (fact L))).wk
-      (ψ := par i ≐ zero))
-    have eb' := natEq ((congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.oB tB)) e (.eqRefl (fact L))).wk
-      (ψ := par i ≐ zero))
+  · ipra_branch hp0 with [w1P, w2P, e]
+    have hp := natEq hp0
+    have c := natEq ((congrMonus (.eqRefl one) hp0).eqTrans (monus_zero _))
+    have w1 := natEq w1P; have w2 := natEq w2P
+    have ea' := natEq (congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.eB tB)) e (.eqRefl (fact L)))
+    have eb' := natEq (congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.oB tB)) e (.eqRefl (fact L)))
     refine .andI (le_of_eq_add (d := g i L * monus (Am (monus N (succ i) + succ i) L + Ap (monus N (succ i)) L +
         g (monus N (succ i)) L) (Ap (monus N (succ i) + succ i) L + Am (monus N (succ i)) L)) ?_)
       (le_of_eq_add (d := g i L * monus (Ap (monus N (succ i) + succ i) L + Am (monus N (succ i)) L +
@@ -764,13 +706,12 @@ theorem d_pt {i N L : PTm n} (hi : Γ ⊢[PRAAx] lt i N) :
     · apply deriveNat; ipra_simps
       rw [hp, c]
       linear_combination 𝔞 (g i L) * w2 - 𝔞 (g i L) * ea' + 𝔞 (g i L) * eb'
-  · have hp := natEq (Prf.hyp0 : ((par i ≐ one) :: Γ) ⊢[PRAAx] _)
-    have c := natEq ((congrMonus (.eqRefl one) (Prf.hyp0 : ((par i ≐ one) :: Γ) ⊢[PRAAx] _)).eqTrans (monus_self _))
-    have w1 := natEq (w1P.wk (ψ := par i ≐ one)); have w2 := natEq (w2P.wk (ψ := par i ≐ one))
-    have ea' := natEq ((congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.eB tB)) e (.eqRefl (fact L))).wk
-      (ψ := par i ≐ one))
-    have eb' := natEq ((congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.oB tB)) e (.eqRefl (fact L))).wk
-      (ψ := par i ≐ one))
+  · ipra_branch hp1 with [w1P, w2P, e]
+    have hp := natEq hp1
+    have c := natEq ((congrMonus (.eqRefl one) hp1).eqTrans (monus_self _))
+    have w1 := natEq w1P; have w2 := natEq w2P
+    have ea' := natEq (congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.eB tB)) e (.eqRefl (fact L)))
+    have eb' := natEq (congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.oB tB)) e (.eqRefl (fact L)))
     refine .andI (le_of_eq_add (d := g i L * monus (Ap (monus N (succ i) + succ i) L + Am (monus N (succ i)) L +
         g (monus N (succ i)) L) (Am (monus N (succ i) + succ i) L + Ap (monus N (succ i)) L)) ?_)
       (le_of_eq_add (d := g i L * monus (Am (monus N (succ i) + succ i) L + Ap (monus N (succ i)) L +
@@ -807,56 +748,40 @@ theorem inst_pAp (i N L : PTm n) : Γ ⊢[PRAAx] inst2 pAp i (pairT N L) ≐ par
 /-- `∑_{i<N} c(i) g_i A(N) = A(N) ∑_{i<N} c(i) g_i`. -/
 theorem sum_qAp (N L : PTm n) : Γ ⊢[PRAAx] ap2 (sumF qAp) N (pairT N L) ≐ Ap N L * Ap N L := by
   refine LeanProofs.IPRA.Probability.Independence.sum_scale _ (LeanProofs.IPRA.Analysis.BaselFinite.eB tB) N
-    (Ap N L) (fact L) (pairT N L) (.allI (.impI ?_))
-  rw [shift_pairT, LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, inst2_t]
-  have e : Syn.shift (Ap N L) = Ap (Syn.shift N) (Syn.shift L) := by simp [Syn.shift]
-  have e' : Syn.shift (fact L) = fact (Syn.shift L) := by simp [Syn.shift]
-  rw [e, e']
-  refine (inst_qAp _ _ _).eqTrans ?_
-  ipra_ring
+    (Ap N L) (fact L) (pairT N L) ?_
+  ipra_enter [_hi] using [LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, inst2_t]
+  refine (inst_qAp _ _ _).eqTrans ?_; ipra_ring
 theorem sum_pAm (N L : PTm n) : Γ ⊢[PRAAx] ap2 (sumF pAm) N (pairT N L) ≐ Am N L * Am N L := by
   refine LeanProofs.IPRA.Probability.Independence.sum_scale _ (LeanProofs.IPRA.Analysis.BaselFinite.oB tB) N
-    (Am N L) (fact L) (pairT N L) (.allI (.impI ?_))
-  rw [shift_pairT, LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB, inst2_t]
-  have e : Syn.shift (Am N L) = Am (Syn.shift N) (Syn.shift L) := by simp [Syn.shift]
-  have e' : Syn.shift (fact L) = fact (Syn.shift L) := by simp [Syn.shift]
-  rw [e, e']
-  refine (inst_pAm _ _ _).eqTrans ?_
-  ipra_ring
+    (Am N L) (fact L) (pairT N L) ?_
+  ipra_enter [_hi] using [LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB, inst2_t]
+  refine (inst_pAm _ _ _).eqTrans ?_; ipra_ring
 theorem sum_qAm (N L : PTm n) : Γ ⊢[PRAAx] ap2 (sumF qAm) N (pairT N L) ≐ Am N L * Ap N L := by
   refine LeanProofs.IPRA.Probability.Independence.sum_scale _ (LeanProofs.IPRA.Analysis.BaselFinite.eB tB) N
-    (Am N L) (fact L) (pairT N L) (.allI (.impI ?_))
-  rw [shift_pairT, LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, inst2_t]
-  have e : Syn.shift (Am N L) = Am (Syn.shift N) (Syn.shift L) := by simp [Syn.shift]
-  have e' : Syn.shift (fact L) = fact (Syn.shift L) := by simp [Syn.shift]
-  rw [e, e']
-  refine (inst_qAm _ _ _).eqTrans ?_
-  ipra_ring
+    (Am N L) (fact L) (pairT N L) ?_
+  ipra_enter [_hi] using [LeanProofs.IPRA.Analysis.BaselFinite.inst2_eB, inst2_t]
+  refine (inst_qAm _ _ _).eqTrans ?_; ipra_ring
 theorem sum_pAp (N L : PTm n) : Γ ⊢[PRAAx] ap2 (sumF pAp) N (pairT N L) ≐ Ap N L * Am N L := by
   refine LeanProofs.IPRA.Probability.Independence.sum_scale _ (LeanProofs.IPRA.Analysis.BaselFinite.oB tB) N
-    (Ap N L) (fact L) (pairT N L) (.allI (.impI ?_))
-  rw [shift_pairT, LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB, inst2_t]
-  have e : Syn.shift (Ap N L) = Ap (Syn.shift N) (Syn.shift L) := by simp [Syn.shift]
-  have e' : Syn.shift (fact L) = fact (Syn.shift L) := by simp [Syn.shift]
-  rw [e, e']
-  refine (inst_pAp _ _ _).eqTrans ?_
-  ipra_ring
+    (Ap N L) (fact L) (pairT N L) ?_
+  ipra_enter [_hi] using [LeanProofs.IPRA.Analysis.BaselFinite.inst2_oB, inst2_t]
+  refine (inst_pAp _ _ _).eqTrans ?_; ipra_ring
 
 /-- `lem:D` (`eq:D`), before clearing `N`: with `D⁺ = A⁺² + A⁻² + T⁻` and `D⁻ = 2 A⁺ A⁻ + T⁺`
 (so `D_N = A_N² − T_N = D⁺ − D⁻`), `|D⁺ − D⁻| ≤ Conv(N)`. -/
 theorem omitted (N L : PTm n) :
     Γ ⊢[PRAAx] le (Ap N L * Ap N L + Am N L * Am N L + Tm N L) (two * (Ap N L * Am N L) + Tp N L + Conv N L) ⋏
       le (two * (Ap N L * Am N L) + Tp N L) (Ap N L * Ap N L + Am N L * Am N L + Tm N L + Conv N L) := by
-  have l1 := LeanProofs.IPRA.Analysis.PowerSums.sum_le (Γ := Γ) dPb (addBody dMb cv) (pairT N L) N (.allI (.impI (by
-    rw [shift_pairT, inst2_addBody, inst2_addBody, inst2_addBody, inst2_addBody, inst2_addBody]
-    refine le_congr ?_ ?_ (Prf.andE₁ (d_pt (L := Syn.shift L) Prf.hyp0))
+  have l1 := LeanProofs.IPRA.Analysis.PowerSums.sum_le (Γ := Γ) dPb (addBody dMb cv) (pairT N L) N (by
+    ipra_enter [hi] using [inst2_addBody]
+    refine le_congr ?_ ?_ (Prf.andE₁ (d_pt (L := Syn.shift L) hi))
     · exact (congrAdd (congrAdd (inst_qAp _ _ _) (inst_pAm _ _ _)) (inst_tM _ _ _)).eqSymm
-    · exact (congrAdd (congrAdd (congrAdd (inst_qAm _ _ _) (inst_pAp _ _ _)) (inst_tP _ _ _)) (inst_cv _ _ _)).eqSymm)))
-  have l2 := LeanProofs.IPRA.Analysis.PowerSums.sum_le (Γ := Γ) dMb (addBody dPb cv) (pairT N L) N (.allI (.impI (by
-    rw [shift_pairT, inst2_addBody, inst2_addBody, inst2_addBody, inst2_addBody, inst2_addBody]
-    refine le_congr ?_ ?_ (Prf.andE₂ (d_pt (L := Syn.shift L) Prf.hyp0))
+    · exact (congrAdd (congrAdd (congrAdd (inst_qAm _ _ _) (inst_pAp _ _ _)) (inst_tP _ _ _)) (inst_cv _ _ _)).eqSymm)
+  have l2 := LeanProofs.IPRA.Analysis.PowerSums.sum_le (Γ := Γ) dMb (addBody dPb cv) (pairT N L) N (by
+    ipra_enter [hi] using [inst2_addBody]
+    refine le_congr ?_ ?_ (Prf.andE₂ (d_pt (L := Syn.shift L) hi))
     · exact (congrAdd (congrAdd (inst_qAm _ _ _) (inst_pAp _ _ _)) (inst_tP _ _ _)).eqSymm
-    · exact (congrAdd (congrAdd (congrAdd (inst_qAp _ _ _) (inst_pAm _ _ _)) (inst_tM _ _ _)) (inst_cv _ _ _)).eqSymm)))
+    · exact (congrAdd (congrAdd (congrAdd (inst_qAp _ _ _) (inst_pAm _ _ _)) (inst_tM _ _ _)) (inst_cv _ _ _)).eqSymm)
   have s1 := natEq (sum_qAp (Γ := Γ) N L); have s2 := natEq (sum_pAm (Γ := Γ) N L)
   have s3 := natEq (sum_qAm (Γ := Γ) N L); have s4 := natEq (sum_pAp (Γ := Γ) N L)
   have w1 := natEq (eq_add_of_le l1); have w2 := natEq (eq_add_of_le l2)
@@ -894,16 +819,17 @@ theorem E_bound {M L : PTm n} (hL : Γ ⊢[PRAAx] le (succ M) L) :
     Γ ⊢[PRAAx] le (succ M * Ep' M L) (succ M * Em' M L + fact L * H (succ M) L) ⋏
       le (succ M * Em' M L) (succ M * Ep' M L + fact L * H (succ M) L) := by
   refine .orE (zero_or_succ M) ?_ ?_
-  · have z1 := natEq ((congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.eB wB))
-      (Prf.hyp0 : ((M ≐ zero) :: Γ) ⊢[PRAAx] _) (.eqRefl (pairT (succ M) L))).eqTrans (sum_zero _ _))
+  · ipra_branch hz
+    have z1 := natEq ((congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.eB wB))
+      hz (.eqRefl (pairT (succ M) L))).eqTrans (sum_zero _ _))
     have z2 := natEq ((congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.oB wB))
-      (Prf.hyp0 : ((M ≐ zero) :: Γ) ⊢[PRAAx] _) (.eqRefl (pairT (succ M) L))).eqTrans (sum_zero _ _))
+      hz (.eqRefl (pairT (succ M) L))).eqTrans (sum_zero _ _))
     refine .andI (le_of_eq_add (d := fact L * H (succ M) L) ?_) (le_of_eq_add (d := fact L * H (succ M) L) ?_)
     · ipra_lc (𝔞 M + 1) * z2 - (𝔞 M + 1) * z1
     · ipra_lc (𝔞 M + 1) * z1 - (𝔞 M + 1) * z2
-  · have e : ((M ≐ succ (pred M)) :: Γ) ⊢[PRAAx] succ (pred M) ≐ M := Prf.hyp0.eqSymm
-    have hL' : ((M ≐ succ (pred M)) :: Γ) ⊢[PRAAx] le (succ (succ (pred M))) L :=
-      le_congr (congrSucc e).eqSymm (.eqRefl _) hL.wk
+  · ipra_branch hs with [hL]
+    have e := hs.eqSymm
+    have hL' := le_congr (congrSucc e).eqSymm (.eqRefl _) hL
     have bE := boundary_E hL'
     have c1 := natEq (congrAp2 (sumF (LeanProofs.IPRA.Analysis.BaselFinite.eB wB)) e
       (congrPairT (congrSucc e) (.eqRefl L)))

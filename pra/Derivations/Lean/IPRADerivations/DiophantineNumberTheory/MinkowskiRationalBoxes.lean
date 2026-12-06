@@ -1,5 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.MinkowskiRationalScaling
 import IPRADerivations.DiophantineNumberTheory.MinkowskiBoxUnion
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual common-denominator conversion of rational box endpoints
@@ -215,15 +216,13 @@ def rationalSides (N B : PTm n) : Fm PTm n :=
 
 theorem rationalSides_at (N B j k : PTm n) (h : Γ ⊢[PRAAx] rationalSides N B)
     (hj : Γ ⊢[PRAAx] lt j (length B)) (hk : Γ ⊢[PRAAx] lt k N) : Γ ⊢[PRAAx] rationalSide B j k := by
-  have first : Γ ⊢[PRAAx] lt j (length B) ⟶ .all (lt (var 0) (Syn.shift N) ⟶
+  have h1 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       rationalSide (Syn.shift B) (Syn.shift j) (var 0)) := by
+    refine .impE ?_ hj
     simpa only [rationalSides, Fm.subst_all, Fm.subst_imp, subst_lt, subst_length, subst_rationalSide,
       Syn.subst_var, Syn.inst_zero, Syn.up_zero, Syn.up_one, Syn.up_succ, Syn.subst_inst_shift,
       LeanProofs.IPRA.AnalyticNumberTheory.Fermat.subst_up_shift'] using Prf.allE j h
-  have last : Γ ⊢[PRAAx] lt k N ⟶ rationalSide B j k := by
-    ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_rationalSide] using
-      Prf.allE k (Prf.impE first hj)
-  exact .impE last hk
+  ipra_elim h1 at k with [hk] using [subst_rationalSide]
 
 theorem widthNumerator_positive (B j k : PTm n) (h : Γ ⊢[PRAAx] rationalSide B j k) :
     Γ ⊢[PRAAx] le one (widthNumerator B j k) := by
@@ -269,26 +268,15 @@ theorem integer_width_clears (N B j k : PTm n)
 theorem integer_sides_at (N B j : PTm n) (h : Γ ⊢[PRAAx] rationalSides N B)
     (hj : Γ ⊢[PRAAx] lt j (length B)) :
     Γ ⊢[PRAAx] MinkowskiBoxes.sides N (fstT (entry (integerBoxes N B) j)) (sndT (entry (integerBoxes N B) j)) := by
-  refine .allI (.impI ?_)
-  have guards : Γ.map Fm.shift ⊢[PRAAx] rationalSides (Syn.shift N) (Syn.shift B) := by
-    simpa only [Fm.shift, subst_rationalSides, Syn.shift] using h.shift
-  have bound : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (length (Syn.shift B)) := by
-    simpa only [Fm.shift, subst_lt, subst_length, Syn.shift] using hj.shift
-  have out := integer_side (Syn.shift N) (Syn.shift B) (Syn.shift j) (var 0) bound.wk
-    (Prf.hyp0 : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx] _)
-    (rationalSides_at _ _ _ _ guards.wk bound.wk Prf.hyp0)
-  simpa only [Syn.shift, subst_fstT, subst_sndT, subst_entry, subst_integerBoxes] using out
+  ipra_enter [hk] with [h, hj]
+  exact integer_side (Syn.shift N) (Syn.shift B) (Syn.shift j) (var 0) hj hk
+    (rationalSides_at _ _ _ _ h hj hk)
 
 theorem integer_allSides (N B : PTm n) (h : Γ ⊢[PRAAx] rationalSides N B) :
     Γ ⊢[PRAAx] MinkowskiBoxUnion.allSides N (integerBoxes N B) := by
-  refine .allI (.impI ?_)
-  have guards : Γ.map Fm.shift ⊢[PRAAx] rationalSides (Syn.shift N) (Syn.shift B) := by
-    simpa only [Fm.shift, subst_rationalSides, Syn.shift] using h.shift
-  have bound : lt (var 0) (length (Syn.shift (integerBoxes N B))) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (length (Syn.shift B)) :=
-    lt_congr (.eqRefl _) (integerBoxes_length (Syn.shift N) (Syn.shift B))
-      (by simpa only [Syn.shift, subst_integerBoxes] using (Prf.hyp0 : lt (var 0) (length (Syn.shift (integerBoxes N B))) :: Γ.map Fm.shift ⊢[PRAAx] _))
-  simpa only [Syn.shift, subst_integerBoxes] using integer_sides_at (Syn.shift N) (Syn.shift B) (var 0) guards.wk bound
+  ipra_enter [hj] with [h]
+  exact integer_sides_at (Syn.shift N) (Syn.shift B) (var 0) h
+    (lt_congr (.eqRefl _) (integerBoxes_length (Syn.shift N) (Syn.shift B)) hj)
 
 
 /-- The original rational endpoint form of source eq:box-disjoint. -/
@@ -317,15 +305,10 @@ def rationalDisjoint (N B : PTm n) : Fm PTm n :=
 theorem rationalDisjoint_at (N B i j : PTm n) (h : Γ ⊢[PRAAx] rationalDisjoint N B)
     (hj : Γ ⊢[PRAAx] lt j (length B)) (hij : Γ ⊢[PRAAx] lt i j) :
     Γ ⊢[PRAAx] rationalSeparated N B i j := by
-  have first : Γ ⊢[PRAAx] lt j (length B) ⟶ .all (lt (var 0) (Syn.shift j) ⟶
+  have h1 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift j) ⟶
       rationalSeparated (Syn.shift N) (Syn.shift B) (var 0) (Syn.shift j)) := by
-    simpa only [rationalDisjoint, Fm.subst_all, Fm.subst_imp, subst_lt, subst_length, subst_rationalSeparated,
-      Syn.subst_var, Syn.inst_zero, Syn.up_zero, Syn.up_one, Syn.up_succ, Syn.subst_inst_shift,
-      LeanProofs.IPRA.AnalyticNumberTheory.Fermat.subst_up_shift'] using Prf.allE j h
-  have last : Γ ⊢[PRAAx] lt i j ⟶ rationalSeparated N B i j := by
-    ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_rationalSeparated] using
-      Prf.allE i (Prf.impE first hj)
-  exact .impE last hij
+    ipra_elim h at j with [hj] using [rationalDisjoint, LeanProofs.IPRA.AnalyticNumberTheory.Fermat.subst_up_shift']
+  ipra_elim h1 at i with [hij]
 
 /-- A genuine rational separating axis remains a separating axis after the
 actual common-denominator conversion, including touching endpoints. -/
@@ -339,15 +322,17 @@ theorem integer_separation_at (N B i j k : PTm n)
   have ui := entry_congr (integer_upper N B i hi) (.eqRefl k)
   have lj := entry_congr (integer_lower N B j hj) (.eqRefl k)
   have uj := entry_congr (integer_upper N B j hj) (.eqRefl k)
-  refine .orE h (.orI₁ ?_) (.orI₂ ?_)
-  · have original := endpoint_weak N B (upperIndex B i) j (upperRow B i) (lowerRow B j) k
-      (upper_row_bound B i hi.wk) (lower_row_bound B j hj.wk) hk.wk (pool_upper B i hi.wk) (pool_lower B j hj.wk) Prf.hyp0
-    exact le_congr (congrAdd (congrFst ui.wk).eqSymm (congrSnd lj.wk).eqSymm)
-      (congrAdd (congrFst lj.wk).eqSymm (congrSnd ui.wk).eqSymm) original
-  · have original := endpoint_weak N B (upperIndex B j) i (upperRow B j) (lowerRow B i) k
-      (upper_row_bound B j hj.wk) (lower_row_bound B i hi.wk) hk.wk (pool_upper B j hj.wk) (pool_lower B i hi.wk) Prf.hyp0
-    exact le_congr (congrAdd (congrFst uj.wk).eqSymm (congrSnd li.wk).eqSymm)
-      (congrAdd (congrFst li.wk).eqSymm (congrSnd uj.wk).eqSymm) original
+  refine .orE h ?_ ?_
+  · ipra_branch h1 with [hi, hj, hk, ui, lj]
+    exact .orI₁ (le_congr (congrAdd (congrFst ui).eqSymm (congrSnd lj).eqSymm)
+      (congrAdd (congrFst lj).eqSymm (congrSnd ui).eqSymm)
+      (endpoint_weak N B (upperIndex B i) j (upperRow B i) (lowerRow B j) k
+        (upper_row_bound B i hi) (lower_row_bound B j hj) hk (pool_upper B i hi) (pool_lower B j hj) h1))
+  · ipra_branch h2 with [hi, hj, hk, uj, li]
+    exact .orI₂ (le_congr (congrAdd (congrFst uj).eqSymm (congrSnd li).eqSymm)
+      (congrAdd (congrFst li).eqSymm (congrSnd uj).eqSymm)
+      (endpoint_weak N B (upperIndex B j) i (upperRow B j) (lowerRow B i) k
+        (upper_row_bound B j hj) (lower_row_bound B i hi) hk (pool_upper B j hj) (pool_lower B i hi) h2))
 
 theorem integer_separated (N B i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (length B)) (hj : Γ ⊢[PRAAx] lt j (length B))
@@ -378,20 +363,10 @@ theorem integer_separated (N B i j : PTm n)
 
 theorem integer_disjoint (N B : PTm n) (h : Γ ⊢[PRAAx] rationalDisjoint N B) :
     Γ ⊢[PRAAx] MinkowskiBoxUnion.disjoint N (integerBoxes N B) := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (var 1) ::
-    lt (var 1) (length (integerBoxes (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift B)))) ::
-      (Γ.map Fm.shift).map Fm.shift
-  have guards : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      rationalDisjoint (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift B)) := by
-    simpa only [Fm.shift, subst_rationalDisjoint, Syn.shift] using h.shift.shift
-  have jbound : Δ ⊢[PRAAx] lt (var 1) (length (Syn.shift (Syn.shift B))) :=
-    lt_congr (.eqRefl _) (integerBoxes_length _ _) Prf.hyp1
-  have ibound := lt_of_lt_of_le (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (var 1)) (le_of_lt jbound)
-  have original := rationalDisjoint_at _ _ _ _ guards.wk.wk jbound (Prf.hyp0 : Δ ⊢[PRAAx] _)
-  have out := integer_separated _ _ _ _ ibound jbound original
-  simpa only [List.map_cons, Fm.shift, subst_lt, subst_length, Syn.shift, Syn.subst_var,
-    Fin.succ_zero_eq_one, subst_integerBoxes] using out
+  ipra_enter [hj, hij] with [h] using [List.map_cons, Fin.succ_zero_eq_one]
+  have jbound := lt_congr (.eqRefl _) (integerBoxes_length _ _) hj
+  exact integer_separated _ _ _ _ (lt_of_lt_of_le hij (le_of_lt jbound)) jbound
+    (rationalDisjoint_at _ _ _ _ h jbound hij)
 
 /-- The source rational endpoint guards produce the actual integer mesh input
 guards. The volume/count inequality is not assumed or claimed here. -/

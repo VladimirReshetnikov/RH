@@ -327,14 +327,6 @@ def reportAverageRadius (v n₀ y q H F : PTm n) : PTm n × PTm n :=
   let right := reportEulerRadius n₀ y q H F
   (right.1*avg.2+avg.1*right.2, num 6*(right.2*avg.2))
 
-private theorem left_factor_positive (x y : PTm n) (h : Γ ⊢[PRAAx] le one (x*y)) :
-    Γ ⊢[PRAAx] le one x := by
-  refine (lt_or_le x one).orE ?_ Prf.hyp0
-  have xzero : lt x one :: Γ ⊢[PRAAx] x ≐ zero :=
-    le_antisymm (Common.le_of_lt_succ Prf.hyp0) (zero_le x)
-  have no := le_congr (.eqRefl _) ((congrMul xzero (.eqRefl y)).eqTrans (zero_mul y)) h.wk
-  exact le_lt_absurd _ no (le_refl one)
-
 /-- On the actual marked mesh, replace the principal Perron terms by
 three times their common denominator before turn normalization. -/
 theorem report_average_radius_paid (v n₀ y q H F : PTm n)
@@ -357,7 +349,8 @@ theorem report_average_radius_paid (v n₀ y q H F : PTm n)
     report_perron_average_paid v q y H G.1 G.2 hy hq hv hH selected
   have full : Γ ⊢[PRAAx] le one ((num 6*euler.2)*avg.2) :=
     le_congr (.eqRefl _) (mul_assoc (num 6) euler.2 avg.2).eqSymm hRaw
-  have right : Γ ⊢[PRAAx] le one (num 6*euler.2) := left_factor_positive _ _ full
+  have right : Γ ⊢[PRAAx] le one (num 6*euler.2) :=
+    GaussianDominantScalarOrder.factor_positive_left _ _ full
   have changed : Γ ⊢[PRAAx] le (euler.1*avg.2+avg.1*euler.2) ((euler.1+num 3*euler.2)*avg.2) :=
     le_congr (.eqRefl _) (by ipra_ring)
       (add_le_add_left (euler.1*avg.2) (mul_le_mul_right euler.2 pay))

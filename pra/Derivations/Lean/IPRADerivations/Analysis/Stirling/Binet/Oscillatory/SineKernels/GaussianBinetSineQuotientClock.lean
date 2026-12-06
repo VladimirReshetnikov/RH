@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetSineQuotientClock
 open_ipra
 open GaussianBinetExponentialIntegralGrid (row exponent)
 open GaussianBinetImaginaryExponentialIntegral (coefficient coefficient_bound)
-open GaussianBinetOscillatoryPanelFactor (polarity)
+open GaussianBinetOscillatoryPanelFactor (polarity polarity_bit)
 open GaussianBinetOscillatorySineQuotient (quotient)
 open GaussianBinetSineDampedPanels (multiplier multiplier_bound)
 open GaussianCoefficientNameBounds (unit unit_positive)
@@ -29,11 +29,6 @@ open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianReciprocalHorner (qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem polarity_bit (s : Bool) : Γ ⊢[PRAAx] polarity s ≐ zero ⋎ polarity s ≐ one := by
-  cases s
-  · exact .orI₁ (.eqRefl _)
-  · exact .orI₂ (.eqRefl _)
 
 private theorem row_input (s : Bool) (a b C : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hC : Γ ⊢[PRAAx] le a (C*b)) : Γ ⊢[PRAAx]

@@ -22,7 +22,7 @@ open ComplexLogarithmRemainder (normSq)
 open GaussianBinetExponentialIntegralGrid (exponent row)
 open GaussianBinetExponentialPanel (sample unit_bound)
 open GaussianBinetImaginaryExponentialIntegral (coefficient coefficient_bound exponent_nonpositive)
-open GaussianBinetOscillatoryPanelFactor (polarity)
+open GaussianBinetOscillatoryPanelFactor (polarity polarity_bit)
 open GaussianBinetOscillatorySineQuotient (quotient)
 open GaussianBinetSineDampedPanels (multiplier)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
@@ -44,11 +44,6 @@ local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
 def pairDifference (p A B C : PTm n) : PTm n :=
   qsub (row p (coefficient A B (polarity true)) (C*one) one one)
     (row p (coefficient A B (polarity false)) (C*one) one one)
-
-private theorem polarity_bit (s : Bool) : Γ ⊢[PRAAx] polarity s ≐ zero ⋎ polarity s ≐ one := by
-  cases s
-  · exact .orI₁ (.eqRefl _)
-  · exact .orI₂ (.eqRefl _)
 
 theorem coefficient_bound_exact (s : Bool) (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] bounded (coefficient A B (polarity s)) A B := by

@@ -46,7 +46,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def polarity (s : Bool) : PTm n := if s then one else zero
 
-private theorem polarity_bit (s : Bool) : Γ ⊢[PRAAx] polarity s ≐ zero ⋎ polarity s ≐ one := by
+theorem polarity_bit (s : Bool) : Γ ⊢[PRAAx] polarity s ≐ zero ⋎ polarity s ≐ one := by
   cases s
   · exact .orI₁ (.eqRefl _)
   · exact .orI₂ (.eqRefl _)
