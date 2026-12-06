@@ -13,18 +13,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimePhysica
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
+open CenteredGeometricPrimeMass (normalized_total_mass_of_rows sourceMassRows)
 open CenteredGeometricPrimeModel (sourceDenominator)
-open CenteredGeometricPrimeModelGuard (common_positive totient_positive)
+open CenteredGeometricPrimeModelGuard (common_positive scaledDenominator totient_positive)
 open CenteredGeometricPrimeMoment (Data negativeMoment positiveMoment)
 open CenteredGeometricPrimeSource (sourcePos sourceNeg)
 open CenteredGeometricPrimeWindow (coarseScaledColumn coarse_scaled_column_at
   component_moment_of_coarse_scaled_column geometric_window_gap_with_clearing
   matchingParameters originalColumns original_window_columns)
-open CenteredGeometricPrimeWindowGrowth (combine_source_allowances sourceGrowth source_growth_at)
+open CenteredGeometricPrimeWindowGrowth (combine_source_allowances sourceGrowth source_growth_at subst_sourceDenominator)
 open GaussianRationalHorner (positive_product)
 open PrimeRemainderGeometricHinge (lastCutoff)
 open PrimeRemainderWindowPointwiseGrowth (original_row_linear_growth)
 open SignedGammaGeometricMoments (tailCoefficient)
+open SignedGammaGeometricTotalAmplitude (totalAmplitude)
 open SignedGammaGeometricWeights (centralScale geometricGrid)
 open SignedGammaMomentBudget (componentMoment order)
 open SignedGammaWindowSelection (Grid)
@@ -98,6 +100,43 @@ theorem linear_source_rows (data : Data) (x C : PTm n)
   exact original_row_linear_growth data (var 0) (Syn.shift x) (Syn.shift C) hS (le_of_lt hi)
     caps.andE₁ caps.andE₂.andE₁ caps.andE₂.andE₂.andE₁ caps.andE₂.andE₂.andE₂.andE₁
     caps.andE₂.andE₂.andE₂.andE₂.andE₁ caps.andE₂.andE₂.andE₂.andE₂.andE₂
+
+def linearMassCap (A T C : PTm n) : PTm n := A*T*((num 17+C)*(one+A*T))
+
+/-- The same linear source rows that pay the physical window give
+a quadratic normalized mass cap in the cutoff ratio. -/
+theorem normalized_total_mass_of_linear_rows (data : Data) (x T C : PTm n)
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (hN : Γ ⊢[PRAAx] le (scalarAt data.horizon x) (scalarAt data.grid.denominator x*T))
+    (rows : Γ ⊢[PRAAx] linearSourceRows data x C) :
+    let A := pw (scalarAt data.grid.scale x) (num 3)
+    let W := totalAmplitude data.grid data.horizon (sourcePos data) x+
+      totalAmplitude data.grid data.horizon (sourceNeg data) x
+    Γ ⊢[PRAAx] le (A*W) (linearMassCap A T C*scaledDenominator data x) := by
+  intro A W
+  apply normalized_total_mass_of_rows data x T ((num 17+C)*(one+A*T)) hN
+  ipra_enter [hi] with [hS,hN] using [sourceMassRows, A, subst_scalarAt, subst_sourceDenominator]
+  let y := Syn.shift x
+  let i : PTm (n+1) := var 0
+  let S := scalarAt data.grid.denominator y
+  let A' := pw (scalarAt data.grid.scale y) (num 3)
+  let C' := Syn.shift C
+  let T' := Syn.shift T
+  let Z := sourceDenominator data y
+  let Δ := lt i (scalarAt data.horizon y) :: Γ.map Fm.shift
+  have row : Δ ⊢[PRAAx] le (S*(inst2 (sourcePos data) i y+inst2 (sourceNeg data) i y))
+      (Z*((num 17+C')*(S+A'*i))) :=
+    .impE rows.allOpen.wk hi
+  have indexBound : Δ ⊢[PRAAx] le i (S*T') := le_trans (le_of_lt hi) hN
+  have displacement : Δ ⊢[PRAAx] le (S+A'*i) (S*(one+A'*T')) :=
+    le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left S (mul_le_mul_left A' indexBound))
+  have bound := le_trans row (mul_le_mul_left Z (mul_le_mul_left (num 17+C') displacement))
+  have cleared : Δ ⊢[PRAAx] le (S*inst2 (sourcePos data+sourceNeg data) i y)
+      (S*(Z*((num 17+C')*(one+A'*T')))) :=
+    le_congr (by simp only [inst2, PTm.subst_add]; exact .eqRefl _) (by ipra_ring) bound
+  have mass := Common.mul_cancel_le (show Δ ⊢[PRAAx] le one S from hS) cleared
+  simpa only [Δ, i, y, Z, C', A', T', A, Syn.shift, PTm.subst_mul, PTm.subst_add, PTm.subst_num,
+    PTm.subst_succ, PTm.subst_zero, subst_sourceDenominator, subst_scalarAt, pw, subst_ap2] using mass
 
 private def gridLinearRows (grid : Grid) (horizon : PTm 1) (data : Data) (x C : PTm n) : Fm PTm n :=
   let y := Syn.shift x

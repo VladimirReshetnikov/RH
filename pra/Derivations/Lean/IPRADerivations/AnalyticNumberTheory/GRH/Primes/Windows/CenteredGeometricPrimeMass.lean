@@ -341,14 +341,20 @@ private theorem subst_source_denominator {m : ℕ} (σ : Fin n → PTm m) (data 
 /-- The sum of the two actual amplitudes, divided by their original
 physical normalization, is bounded using only the cutoff-to-grid
 ratio and the three normalized source caps. -/
-theorem normalized_total_mass (data : Data) (x T P C : PTm n)
+def sourceMassRows (data : Data) (x B : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift (scalarAt data.horizon x)) ⟶
+    le (inst2 (sourcePos data+sourceNeg data) (var 0) (Syn.shift x))
+      (Syn.shift (sourceDenominator data x*B)))
+
+/-- Sum a uniform bound for the two actual source columns and clear
+their geometric amplitudes at the original normalized moment scale. -/
+theorem normalized_total_mass_of_rows (data : Data) (x T B : PTm n)
     (hN : Γ ⊢[PRAAx] le (scalarAt data.horizon x) (scalarAt data.grid.denominator x*T))
-    (hq : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.modulus x))
-    (caps : Γ ⊢[PRAAx] massCaps data x P C) :
+    (rows : Γ ⊢[PRAAx] sourceMassRows data x B) :
     let A := pw (scalarAt data.grid.scale x) (num 3)
     let W := totalAmplitude data.grid data.horizon (sourcePos data) x+
       totalAmplitude data.grid data.horizon (sourceNeg data) x
-    Γ ⊢[PRAAx] le (A*W) ((A*T*(P+C+A*T))*scaledDenominator data x) := by
+    Γ ⊢[PRAAx] le (A*W) ((A*T*B)*scaledDenominator data x) := by
   intro A W
   let N := scalarAt data.horizon x
   let S := scalarAt data.grid.denominator x
@@ -356,15 +362,9 @@ theorem normalized_total_mass (data : Data) (x T P C : PTm n)
   let g := sourceNeg data
   let V := sourceDenominator data x
   let D := amplitudeScale data x
-  let B := P+C+A*T
   let Ps := ap2 (sumF f) N x
   let Ms := ap2 (sumF g) N x
-  have rowBound : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-    le (inst2 (f+g) (var 0) (Syn.shift x)) (Syn.shift (V*B))) := by
-    ipra_enter [hi] with [hN,hq,caps] using [N, V, B, A, S, subst_scalarAt, subst_source_denominator]
-    exact source_pair_cap data (var 0) (Syn.shift x) (Syn.shift T) (Syn.shift P) (Syn.shift C)
-      (le_of_lt hi) hN hq caps
-  have sums := sum_le_uniform_bound (f+g) rowBound
+  have sums := sum_le_uniform_bound (f+g) rows
   have sumsRead : Γ ⊢[PRAAx] ap2 (sumF (f+g)) N x ≐ Ps+Ms := sum_add f g N x
   have separate : Γ ⊢[PRAAx] le (Ps+Ms) (N*(V*B)) := le_congr sumsRead (.eqRefl _) sums
   have weights := add_le_add₂ (total_amplitude_cap (Γ := Γ) data.grid data.horizon f x)
@@ -382,5 +382,19 @@ theorem normalized_total_mass (data : Data) (x T P C : PTm n)
     change Γ ⊢[PRAAx] _ ≐ (A*T*B)*(succ S*(D*V))
     ipra_ring
   exact le_congr (.eqRefl _) regroup (le_trans (mul_le_mul_left A raw) volume)
+
+theorem normalized_total_mass (data : Data) (x T P C : PTm n)
+    (hN : Γ ⊢[PRAAx] le (scalarAt data.horizon x) (scalarAt data.grid.denominator x*T))
+    (hq : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.modulus x))
+    (caps : Γ ⊢[PRAAx] massCaps data x P C) :
+    let A := pw (scalarAt data.grid.scale x) (num 3)
+    let W := totalAmplitude data.grid data.horizon (sourcePos data) x+
+      totalAmplitude data.grid data.horizon (sourceNeg data) x
+    Γ ⊢[PRAAx] le (A*W) ((A*T*(P+C+A*T))*scaledDenominator data x) := by
+  intro A W
+  apply normalized_total_mass_of_rows data x T (P+C+A*T) hN
+  ipra_enter [hi] with [hN,hq,caps] using [sourceMassRows, A, subst_scalarAt, subst_source_denominator]
+  exact source_pair_cap data (var 0) (Syn.shift x) (Syn.shift T) (Syn.shift P) (Syn.shift C)
+    (le_of_lt hi) hN hq caps
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeMass
