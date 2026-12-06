@@ -140,6 +140,31 @@ theorem shared_scan_payments (grid : Grid) (Q W demand : PTm 1) (x : PTm n)
   exact .andI charge (.andI need (.andI active (.andI bound (.andI fullPositive
     (.andI window.andE₂.andE₂.andE₂.andE₁ (.andI lower upper))))))
 
+/-- The shared scan covers at least two original coarse steps,
+as required by the central window mass estimate. -/
+theorem shared_scan_covers_two_steps (grid : Grid) (Q W demand : PTm 1) (x : PTm n)
+    (ha : Γ ⊢[PRAAx] le one (scalarAt grid.scale x))
+    (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
+    (hQ : Γ ⊢[PRAAx] le one (scalarAt Q x)) :
+    let S := scalarAt grid.denominator x
+    Γ ⊢[PRAAx] le (S+S) (scalarAt (sharedHorizon grid Q W demand) x) := by
+  intro S
+  let A := pw (scalarAt grid.scale x) (num 3)
+  let D := pw (scalarAt Q x) (succ (scalarAt grid.order x))
+  let M := scalarAt W x
+  let p := scalarAt demand x
+  let R := sharedRatio A M D p
+  let X := sharedTarget A M D p
+  let w := chartPrimePrecision A D
+  have base : Γ ⊢[PRAAx] le one (succ w+binaryLength (num 40*succ A)+binaryLength X) :=
+    le_trans (Common.one_le_succ w) (le_trans (le_add_right _ _) (le_add_right _ _))
+  have twoSteps : Γ ⊢[PRAAx] le two R :=
+    le_congr (Common.mul_one_right two) (.eqRefl _) (mul_le_mul_left two base)
+  have scan := shared_scan_payments grid Q W demand x ha hS hQ
+  have endLower : Γ ⊢[PRAAx] le (S*R) (scalarAt (sharedHorizon grid Q W demand) x) :=
+    scan.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  exact le_trans (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left S twoSteps)) endLower
+
 /-- The dyadic precision selected before the scan gives the actual
 fine chart denominator at the displayed order. -/
 theorem distance_at_chart_denominator (Q K u v E : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) :
