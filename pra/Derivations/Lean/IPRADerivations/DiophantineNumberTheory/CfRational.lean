@@ -1,5 +1,7 @@
 import IPRADerivations.Foundations.CrtCoprime
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CoprimeModulus
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
 
 /-!
 # Finite continued fractions of rationals
@@ -56,28 +58,22 @@ abbrev EA (j a b : PTm n) : PTm n := sim₁ (var 0 : PTm 2) (var 1) sA sB j ![a,
 abbrev EB (j a b : PTm n) : PTm n := sim₂ (var 0 : PTm 2) (var 1) sA sB j ![a, b]
 
 theorem EA_zero (a b : PTm n) : Γ ⊢[PRAAx] EA zero a b ≐ a := by
-  have h := sim₁_zero (Γ := Γ) (var 0 : PTm 2) (var 1) sA sB ![a, b]
-  simpa [vec2] using h
+  simpa [vec2] using sim₁_zero (Γ := Γ) (var 0 : PTm 2) (var 1) sA sB ![a, b]
 
 theorem EB_zero (a b : PTm n) : Γ ⊢[PRAAx] EB zero a b ≐ b := by
-  have h := sim₂_zero (Γ := Γ) (var 0 : PTm 2) (var 1) sA sB ![a, b]
-  simpa [vec2] using h
+  simpa [vec2] using sim₂_zero (Γ := Γ) (var 0 : PTm 2) (var 1) sA sB ![a, b]
 
 theorem EA_succ (j a b : PTm n) : Γ ⊢[PRAAx] EA (succ j) a b ≐ EB j a b := by
-  have h := sim₁_succ (Γ := Γ) (var 0 : PTm 2) (var 1) sA sB ![a, b] j
-  simpa [vec2] using h
+  simpa [vec2] using sim₁_succ (Γ := Γ) (var 0 : PTm 2) (var 1) sA sB ![a, b] j
 
 theorem EB_succ (j a b : PTm n) : Γ ⊢[PRAAx] EB (succ j) a b ≐ rem (EA j a b) (EB j a b) := by
-  have h := sim₂_succ (Γ := Γ) (var 0 : PTm 2) (var 1) sA sB ![a, b] j
-  simpa [vec2] using h
+  simpa [vec2] using sim₂_succ (Γ := Γ) (var 0 : PTm 2) (var 1) sA sB ![a, b] j
 
 theorem congrEA_j {j j' a b : PTm n} (h : Γ ⊢[PRAAx] j ≐ j') : Γ ⊢[PRAAx] EA j a b ≐ EA j' a b := by
-  have h' := congrE3 (EA (var 0) (var 1) (var 2) : PTm 3) h (.eqRefl a) (.eqRefl b)
-  simpa [vec2] using h'
+  ipra_congr (EA (var 0) (var 1) (var 2) : PTm 3) with [h, .eqRefl a, .eqRefl b] using [vec2]
 
 theorem congrEB_j {j j' a b : PTm n} (h : Γ ⊢[PRAAx] j ≐ j') : Γ ⊢[PRAAx] EB j a b ≐ EB j' a b := by
-  have h' := congrE3 (EB (var 0) (var 1) (var 2) : PTm 3) h (.eqRefl a) (.eqRefl b)
-  simpa [vec2] using h'
+  ipra_congr (EB (var 0) (var 1) (var 2) : PTm 3) with [h, .eqRefl a, .eqRefl b] using [vec2]
 
 /-- The `j`-th coefficient `⌊EA j / EB j⌋`. -/
 abbrev cf (j a b : PTm n) : PTm n := quo (EA j a b) (EB j a b)
@@ -94,36 +90,28 @@ abbrev Qc (j a b : PTm n) : PTm n := sim₁ (zero : PTm 2) one cS cS' j ![a, b]
 abbrev Qc' (j a b : PTm n) : PTm n := sim₂ (zero : PTm 2) one cS cS' j ![a, b]
 
 theorem Pc_zero (a b : PTm n) : Γ ⊢[PRAAx] Pc zero a b ≐ one := by
-  have h := sim₁_zero (Γ := Γ) (one : PTm 2) zero cS cS' ![a, b]
-  simpa [vec2] using h
+  simpa [vec2] using sim₁_zero (Γ := Γ) (one : PTm 2) zero cS cS' ![a, b]
 
 theorem Pc'_zero (a b : PTm n) : Γ ⊢[PRAAx] Pc' zero a b ≐ zero := by
-  have h := sim₂_zero (Γ := Γ) (one : PTm 2) zero cS cS' ![a, b]
-  simpa [vec2] using h
+  simpa [vec2] using sim₂_zero (Γ := Γ) (one : PTm 2) zero cS cS' ![a, b]
 
 theorem Qc_zero (a b : PTm n) : Γ ⊢[PRAAx] Qc zero a b ≐ zero := by
-  have h := sim₁_zero (Γ := Γ) (zero : PTm 2) one cS cS' ![a, b]
-  simpa [vec2] using h
+  simpa [vec2] using sim₁_zero (Γ := Γ) (zero : PTm 2) one cS cS' ![a, b]
 
 theorem Qc'_zero (a b : PTm n) : Γ ⊢[PRAAx] Qc' zero a b ≐ one := by
-  have h := sim₂_zero (Γ := Γ) (zero : PTm 2) one cS cS' ![a, b]
-  simpa [vec2] using h
+  simpa [vec2] using sim₂_zero (Γ := Γ) (zero : PTm 2) one cS cS' ![a, b]
 
 theorem Pc_succ (j a b : PTm n) : Γ ⊢[PRAAx] Pc (succ j) a b ≐ cf j a b * Pc j a b + Pc' j a b := by
-  have h := sim₁_succ (Γ := Γ) (one : PTm 2) zero cS cS' ![a, b] j
-  simpa [vec2] using h
+  simpa [vec2] using sim₁_succ (Γ := Γ) (one : PTm 2) zero cS cS' ![a, b] j
 
 theorem Pc'_succ (j a b : PTm n) : Γ ⊢[PRAAx] Pc' (succ j) a b ≐ Pc j a b := by
-  have h := sim₂_succ (Γ := Γ) (one : PTm 2) zero cS cS' ![a, b] j
-  simpa [vec2] using h
+  simpa [vec2] using sim₂_succ (Γ := Γ) (one : PTm 2) zero cS cS' ![a, b] j
 
 theorem Qc_succ (j a b : PTm n) : Γ ⊢[PRAAx] Qc (succ j) a b ≐ cf j a b * Qc j a b + Qc' j a b := by
-  have h := sim₁_succ (Γ := Γ) (zero : PTm 2) one cS cS' ![a, b] j
-  simpa [vec2] using h
+  simpa [vec2] using sim₁_succ (Γ := Γ) (zero : PTm 2) one cS cS' ![a, b] j
 
 theorem Qc'_succ (j a b : PTm n) : Γ ⊢[PRAAx] Qc' (succ j) a b ≐ Qc j a b := by
-  have h := sim₂_succ (Γ := Γ) (zero : PTm 2) one cS cS' ![a, b] j
-  simpa [vec2] using h
+  simpa [vec2] using sim₂_succ (Γ := Γ) (zero : PTm 2) one cS cS' ![a, b] j
 
 /-! ## The invariant -/
 
@@ -135,8 +123,7 @@ theorem inst2_z (i z : PTm n) : inst2 zB i z = eqb (EB i (fstT z) (sndT z)) zero
 
 theorem congrEB {a a' b b' : PTm n} (j : PTm n) (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] EB j a b ≐ EB j a' b' := by
-  have h := congrE3 (EB (var 0) (var 1) (var 2) : PTm 3) (.eqRefl j) ha hb
-  simpa [vec2] using h
+  ipra_congr (EB (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl j, ha, hb] using [vec2]
 
 theorem z_at (i a b : PTm n) : Γ ⊢[PRAAx] inst2 zB i (pairT a b) ≐ eqb (EB i a b) zero := by
   rw [inst2_z]
@@ -175,9 +162,9 @@ theorem dec_alg {E B j b r : PTm n} (h : Γ ⊢[PRAAx] le (B + j) b) (hr : Γ �
 theorem inv_step {j a b : PTm n} (hI : Γ ⊢[PRAAx] Inv j a b)
     (hB : Γ ⊢[PRAAx] EB j a b ≐ succ (pred (EB j a b))) : Γ ⊢[PRAAx] Inv (succ j) a b := by
   have hd : Γ ⊢[PRAAx] EA j a b ≐ EB j a b * cf j a b + rem (EA j a b) (EB j a b) := div_eq hB
-  refine .andI (inv_alg (Prf.andE₁ hI) (Pc_succ j a b) (Pc'_succ j a b) (EA_succ j a b) (EB_succ j a b) hd)
-    (.andI (inv_alg (Prf.andE₁ (Prf.andE₂ hI)) (Qc_succ j a b) (Qc'_succ j a b) (EA_succ j a b) (EB_succ j a b) hd)
-      (dec_alg (Prf.andE₂ (Prf.andE₂ hI)) (rem_lt' hB _) (EB_succ j a b)))
+  refine .andI (inv_alg hI.andE₁ (Pc_succ j a b) (Pc'_succ j a b) (EA_succ j a b) (EB_succ j a b) hd)
+    (.andI (inv_alg hI.andE₂.andE₁ (Qc_succ j a b) (Qc'_succ j a b) (EA_succ j a b) (EB_succ j a b) hd)
+      (dec_alg hI.andE₂.andE₂ (rem_lt' hB _) (EB_succ j a b)))
 
 theorem pos_of_eqb {x : PTm n} (h : Γ ⊢[PRAAx] eqb x zero ≐ zero) : Γ ⊢[PRAAx] x ≐ succ (pred x) := by
   refine .orE (zero_or_succ x) ?_ Prf.hyp0
@@ -192,15 +179,10 @@ theorem inv_succ {j a b : PTm n} (ih : Γ ⊢[PRAAx] (Z j a b ≐ zero) ⟶ Inv 
 /-- **The invariant**: while no remainder has vanished (`Z j = 0`), the backward substitution and the decrease of
 the remainders hold. -/
 theorem invariant (a b j : PTm n) : Γ ⊢[PRAAx] (Z j a b ≐ zero) ⟶ Inv j a b := by
-  have hall : Γ ⊢[PRAAx] Fm.all ((Z (var 0) (Syn.shift a) (Syn.shift b) ≐ zero) ⟶
-      Inv (var 0) (Syn.shift a) (Syn.shift b)) := by
-    ipra_qfind (⟨trivial, trivial, trivial, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT, subst_sim₁, subst_sim₂, vec2]
-    · exact .impI (by simpa using inv_zero (Γ := (Z zero a b ≐ zero) :: Γ) a b)
-    · exact .impI (inv_succ Prf.hyp1 Prf.hyp0)
-  have h2 := Prf.allE j hall
-  simp only [Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_le, subst_ap2, subst_pairT, PTm.subst_add, PTm.subst_mul,
-    subst_sim₁, subst_sim₂, vec2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] at h2
-  exact h2
+  ipra_qfind_at j with ((Z (var 0) (Syn.shift a) (Syn.shift b) ≐ zero) ⟶ Inv (var 0) (Syn.shift a) (Syn.shift b))
+    (⟨trivial, trivial, trivial, le_QF _ _⟩) [subst_le, subst_pairT, vec2]
+  · exact .impI (inv_zero _ _)
+  · exact .impI (inv_succ Prf.hyp1 Prf.hyp0)
 
 /-! ## The expansion -/
 
@@ -208,24 +190,16 @@ theorem invariant (a b j : PTm n) : Γ ⊢[PRAAx] (Z j a b ≐ zero) ⟶ Inv j a
 abbrev fB : PTm 2 := EB (var 0) (fstT (var 1)) (sndT (var 1))
 
 theorem f_at (i a b : PTm n) : Γ ⊢[PRAAx] inst2 fB i (pairT a b) ≐ EB i a b := by
-  have e : inst2 fB i (pairT a b) = EB i (fstT (pairT a b)) (sndT (pairT a b)) := by simp [inst2, vec2]
-  rw [e]; exact congrEB i (fst_pair _ _) (snd_pair _ _)
+  ipra_congr (EB (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl i, fst_pair a b, snd_pair a b] using [inst2, vec2]
 
 /-- The first stage with a vanishing remainder, searched below `b + 2`. -/
 abbrev M (a b : PTm n) : PTm n := Search.mu fB (succ (succ b)) (pairT a b)
 
 /-- No remainder vanishes before the stage `M`. -/
 theorem Z_M (a b : PTm n) : Γ ⊢[PRAAx] Z (M a b) a b ≐ zero := by
-  refine sum_zero_of_bounded zB (pairT a b) (M a b) (.allI (.impI ?_))
-  have sP : Syn.shift (pairT a b) = pairT (Syn.shift a) (Syn.shift b) := by simp [Syn.shift]
-  have sM : Syn.shift (M a b) = M (Syn.shift a) (Syn.shift b) := by simp [Syn.shift]
-  rw [sP]
-  have hlt : (lt (var 0) (Syn.shift (M a b)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (M (Syn.shift a) (Syn.shift b)) := by
-    rw [← sM]; exact Prf.hyp0
-  have ne := Search.search_minimal (f := fB) hlt
-  have ne' : (lt (var 0) (Syn.shift (M a b)) :: Γ.map Fm.shift) ⊢[PRAAx] neg (EB (var 0) (Syn.shift a) (Syn.shift b) ≐ zero) :=
-    .impI (.impE ne.wk ((f_at _ _ _).eqTrans Prf.hyp0))
-  exact (z_at _ _ _).eqTrans (eqb_of_ne ne')
+  refine sum_zero_of_bounded zB (pairT a b) (M a b) ?_
+  ipra_enter [hlt]
+  exact (z_at _ _ _).eqTrans (eqb_of_ne (.impI (.impE (Search.search_minimal (f := fB) hlt).wk ((f_at _ _ _).eqTrans Prf.hyp0))))
 
 theorem le_zero_absurd' {x b : PTm n} (φ : Fm PTm n) (h : Γ ⊢[PRAAx] le (x + succ b) b) : Γ ⊢[PRAAx] φ := by
   have bad : Γ ⊢[PRAAx] le one zero := by ipra_le sl h + 𝔞 x
@@ -234,24 +208,22 @@ theorem le_zero_absurd' {x b : PTm n} (φ : Fm PTm n) (h : Γ ⊢[PRAAx] le (x +
 /-- The search succeeds: `M < b + 2` and `EB M = 0`. -/
 theorem M_found (a b : PTm n) : Γ ⊢[PRAAx] lt (M a b) (succ (succ b)) ⋏ (EB (M a b) a b ≐ zero) := by
   have s := Search.search_spec (Γ := Γ) (f := fB) (succ (succ b)) zero (pairT a b)
-  refine .orE (lt_or_eq_of_le (Prf.andE₁ s)) ?_ ?_
-  · have hlt : (lt (M a b) (succ (succ b)) :: Γ) ⊢[PRAAx] lt (M a b) (succ (succ b)) := Prf.hyp0
-    exact .andI hlt ((f_at _ _ _).eqSymm.eqTrans (.impE (Prf.andE₁ (Prf.andE₂ s)).wk hlt))
+  refine .orE (lt_or_eq_of_le s.andE₁) ?_ ?_
+  · ipra_branch hlt with [s]
+    exact .andI hlt ((f_at _ _ _).eqSymm.eqTrans (.impE s.andE₂.andE₁ hlt))
   · -- `M = b + 2`: then no remainder vanished up to `b + 1`, contradicting the decrease
-    have e : ((M a b ≐ succ (succ b)) :: Γ) ⊢[PRAAx] M a b ≐ succ (succ b) := Prf.hyp0
-    have Zb : ((M a b ≐ succ (succ b)) :: Γ) ⊢[PRAAx] Z (succ (succ b)) a b ≐ zero :=
-      (congrAp2 (sumF zB) e.eqSymm (.eqRefl _)).eqTrans (Z_M a b)
+    ipra_branch e
+    have Zb := (congrAp2 (sumF zB) e.eqSymm (.eqRefl _)).eqTrans (Z_M a b)
     have hs := (sum_succ' zB (succ b) (pairT a b)).eqSymm.eqTrans Zb
-    have I := Prf.impE (invariant (Γ := (M a b ≐ succ (succ b)) :: Γ) a b (succ b)) (left_zero hs)
-    exact le_zero_absurd' _ (Prf.andE₂ (Prf.andE₂ I))
+    exact le_zero_absurd' _ (Prf.impE (invariant a b (succ b)) (left_zero hs)).andE₂.andE₂
 
 /-- `M ≥ 1` for `b ≥ 1`: the first remainder is `b`. -/
 theorem M_pos {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) : Γ ⊢[PRAAx] M a b ≐ succ (pred (M a b)) := by
   refine .orE (zero_or_succ (M a b)) ?_ Prf.hyp0
-  have e : ((M a b ≐ zero) :: Γ) ⊢[PRAAx] M a b ≐ zero := Prf.hyp0
-  have z := Prf.andE₂ (M_found (Γ := (M a b ≐ zero) :: Γ) a b)
-  exact .botE _ (succ_ne_zero (a := pred b) (hb.wk.eqSymm.eqTrans ((EB_zero a b).eqSymm.eqTrans
-    ((congrEB_j e.eqSymm).eqTrans z))))
+  ipra_branch e with [hb]
+  exact .botE _ (succ_ne_zero (a := pred b) (hb.eqSymm.eqTrans ((EB_zero a b).eqSymm.eqTrans
+    ((congrEB_j e.eqSymm).eqTrans (M_found a b).andE₂))))
+
 theorem val_alg {a P P' A B : PTm n} (h : Γ ⊢[PRAAx] a ≐ P * A + P' * B) (hB : Γ ⊢[PRAAx] B ≐ zero) :
     Γ ⊢[PRAAx] a ≐ P * A := by
   ipra_lc natEq h + 𝔞 P' * natEq hB
@@ -263,9 +235,8 @@ theorem cf_rational {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
       ((a ≐ Pc (M a b) a b * EA (M a b) a b) ⋏ (b ≐ Qc (M a b) a b * EA (M a b) a b)) := by
   have F := M_found (Γ := Γ) a b
   have I := Prf.impE (invariant (Γ := Γ) a b (M a b)) (Z_M a b)
-  have hlt : Γ ⊢[PRAAx] le (M a b) (succ b) := Order.le_of_lt_succ (Prf.andE₁ F)
-  exact .andI (.andI hlt (M_pos hb))
-    (.andI (val_alg (Prf.andE₁ I) (Prf.andE₂ F)) (val_alg (Prf.andE₁ (Prf.andE₂ I)) (Prf.andE₂ F)))
+  exact .andI (.andI (Order.le_of_lt_succ F.andE₁) (M_pos hb))
+    (.andI (val_alg I.andE₁ F.andE₂) (val_alg I.andE₂.andE₁ F.andE₂))
 
 /-! ## The coefficients -/
 
@@ -284,31 +255,23 @@ theorem quo_le_self' {A B : PTm n} (hB : Γ ⊢[PRAAx] B ≐ succ (pred B)) : Γ
 
 /-- **Every coefficient is at most `a + b`.** -/
 theorem cf_le {a b j : PTm n} (hj : Γ ⊢[PRAAx] lt j (M a b)) : Γ ⊢[PRAAx] le (cf j a b) (a + b) := by
-  have hB := EB_pos hj
-  refine le_trans (quo_le_self' hB) ?_
-  refine .orE (zero_or_succ j) ?_ ?_
-  · have e : ((j ≐ zero) :: Γ) ⊢[PRAAx] EA j a b ≐ a := (congrEA_j Prf.hyp0).eqTrans (EA_zero a b)
-    exact le_congr e.eqSymm (.eqRefl _) (le_add_right a b)
-  · let C : List (Fm PTm n) := (j ≐ succ (pred j)) :: Γ
-    have hj' : C ⊢[PRAAx] le (pred j) (M a b) :=
-      le_trans (le_succ_self _) (le_congr ((Prf.hyp0 : C ⊢[PRAAx] j ≐ succ (pred j))) (.eqRefl _)
-        (le_trans (le_succ_self _) hj.wk))
-    have I := Prf.impE (invariant (Γ := C) a b (pred j)) (Z_below hj')
-    have eA : C ⊢[PRAAx] EA j a b ≐ EB (pred j) a b := (congrEA_j Prf.hyp0).eqTrans (EA_succ _ a b)
-    have l := Prf.andE₂ (Prf.andE₂ I)
-    exact le_congr eA.eqSymm (.eqRefl _) (le_trans (le_trans (le_add_right _ _) l) (le_add_left b a))
+  refine le_trans (quo_le_self' (EB_pos hj)) (.orE (zero_or_succ j) ?_ ?_)
+  · ipra_branch e
+    exact le_congr ((congrEA_j e).eqTrans (EA_zero a b)).eqSymm (.eqRefl _) (le_add_right a b)
+  · ipra_branch e with [hj]
+    have hj' := le_trans (le_succ_self _) (le_congr e (.eqRefl _) (le_trans (le_succ_self _) hj))
+    have I := Prf.impE (invariant a b (pred j)) (Z_below hj')
+    exact le_congr ((congrEA_j e).eqTrans (EA_succ _ a b)).eqSymm (.eqRefl _)
+      (le_trans (le_trans (le_add_right _ _) I.andE₂.andE₂) (le_add_left b a))
 
 /-! ## Later coefficients -/
 
 /-- For `1 ≤ j < m`: `EB j < EA j`, since `EA j = EB (j − 1)` and `EB j` is a remainder modulo it. -/
 theorem EB_lt_EA {a b j : PTm n} (hj : Γ ⊢[PRAAx] lt j (M a b)) (h1 : Γ ⊢[PRAAx] j ≐ succ (pred j)) :
     Γ ⊢[PRAAx] lt (EB j a b) (EA j a b) := by
-  have hp : Γ ⊢[PRAAx] lt (pred j) (M a b) :=
-    le_congr h1 (.eqRefl _) (le_trans (le_succ_self _) hj)
-  have hB := EB_pos hp
-  have eA : Γ ⊢[PRAAx] EA j a b ≐ EB (pred j) a b := (congrEA_j h1).eqTrans (EA_succ _ a b)
-  have eB : Γ ⊢[PRAAx] EB j a b ≐ rem (EA (pred j) a b) (EB (pred j) a b) := (congrEB_j h1).eqTrans (EB_succ _ a b)
-  exact lt_congr eB.eqSymm eA.eqSymm (rem_lt' hB _)
+  have hB := EB_pos (le_congr h1 (.eqRefl _) (le_trans (le_succ_self _) hj))
+  exact lt_congr ((congrEB_j h1).eqTrans (EB_succ _ a b)).eqSymm ((congrEA_j h1).eqTrans (EA_succ _ a b)).eqSymm
+    (rem_lt' hB _)
 
 /-- `B ≤ A` with `B ≥ 1` gives `⌊A/B⌋ ≥ 1`. -/
 theorem quo_pos {A B : PTm n} (hB : Γ ⊢[PRAAx] B ≐ succ (pred B)) (h : Γ ⊢[PRAAx] le B A) :
@@ -334,11 +297,10 @@ theorem cf_last {a b : PTm n} (h2 : Γ ⊢[PRAAx] le two (M a b)) :
   have lt' := EB_lt_EA hj h1
   -- the last remainder vanishes: `EA j = EB j · cf j`
   have z : Γ ⊢[PRAAx] rem (EA (pred (M a b)) a b) (EB (pred (M a b)) a b) ≐ zero :=
-    (EB_succ _ a b).eqSymm.eqTrans ((congrEB_j eM.eqSymm).eqTrans (Prf.andE₂ (M_found a b)))
+    (EB_succ _ a b).eqSymm.eqTrans ((congrEB_j eM.eqSymm).eqTrans (M_found a b).andE₂)
   have d := Coprime.eq_of_dvd' hB z
-  refine AnalyticNumberTheory.CoprimeModulus.two_le_of_ne (cf_pos hj h1) (.impI ?_)
-  have e1 : ((cf (pred (M a b)) a b ≐ one) :: Γ) ⊢[PRAAx] EA (pred (M a b)) a b ≐ EB (pred (M a b)) a b :=
-    d.wk.eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (by ipra_ring))
-  exact lt_irrefl _ _ (lt_congr (.eqRefl _) e1 lt'.wk)
+  refine AnalyticNumberTheory.CoprimeModulus.two_le_of_ne (cf_pos hj h1) ?_
+  ipra_enter [hcf] with [d, lt']
+  exact lt_irrefl _ _ (lt_congr (.eqRefl _) (d.eqTrans ((congrMul (.eqRefl _) hcf).eqTrans (by ipra_ring))) lt')
 
 end LeanProofs.IPRA.DiophantineNumberTheory.CfRational

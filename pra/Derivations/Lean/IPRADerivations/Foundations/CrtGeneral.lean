@@ -1,4 +1,6 @@
 import IPRADerivations.Foundations.CrtLcm
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
 
 /-!
 # The Chinese remainder theorem for a finite system
@@ -33,6 +35,10 @@ open LeanProofs.IPRA.Foundations.CrtLcm (Lc Lc_zero Lc_succ Lc_pos m_dvd_Lc Lc_c
   dvd_lcm_left dvd_lcm_right lcm_dvd_of)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+private theorem subst_vec2 {m n : ℕ} (σ : Fin m → PTm n) (a b : PTm m) :
+    (fun i => Syn.subst σ (![a, b] i)) = ![Syn.subst σ a, Syn.subst σ b] := by
+  funext k; fin_cases k <;> rfl
 
 section System
 
@@ -69,13 +75,9 @@ theorem inst2_c (i z : PTm n) :
 theorem c_at (i j y : PTm n) :
     Γ ⊢[PRAAx] inst2 (cB mB aB) i (pairT j y) ≐
       monus one (eqb (rem (inst2 aB i y) (g mB i j y)) (rem (inst2 aB j y) (g mB i j y))) := by
-  rw [inst2_c]
-  have ey := snd_pair (Γ := Γ) j y
-  have ej := fst_pair (Γ := Γ) j y
-  have eg : Γ ⊢[PRAAx] g mB i (fstT (pairT j y)) (sndT (pairT j y)) ≐ g mB i j y :=
-    DiophantineNumberTheory.QuarticStep.congrGcd (congrInst2 _ (.eqRefl _) ey) (congrInst2 _ ej ey)
-  exact congrMonus (.eqRefl _) (AnalyticNumberTheory.Euler.congrEqb
-    (congrAp2 remF (congrInst2 aB (.eqRefl _) ey) eg) (congrAp2 remF (congrInst2 aB ej ey) eg))
+  ipra_congr (monus one (eqb (rem (inst2 aB (var 0) (var 2)) (g mB (var 0) (var 1) (var 2)))
+      (rem (inst2 aB (var 1) (var 2)) (g mB (var 0) (var 1) (var 2)))) : PTm 3)
+    with [.eqRefl i, fst_pair j y, snd_pair j y] using [inst2_c, subst_vec2]
 
 /-- The row `∑_{i<j} [a_i ≢ a_j (mod gcd(m_i, m_j))]`, over `0 = j`, `1 = y`. -/
 abbrev oB : PTm 2 := ap2 (sumF (cB mB aB)) (var 0) (pairT (var 0) (var 1))
@@ -104,12 +106,9 @@ theorem necessary {x i j y : PTm n}
     (hj : Γ ⊢[PRAAx] rem x (inst2 (mS mB) j y) ≐ rem (inst2 aB j y) (inst2 (mS mB) j y)) :
     Γ ⊢[PRAAx] rem (inst2 aB i y) (g mB i j y) ≐ rem (inst2 aB j y) (g mB i j y) := by
   have mi := m_pos (Γ := Γ) mB i y
-  have mj := m_pos (Γ := Γ) mB j y
   have gp := gcd_pos (B := inst2 (mS mB) j y) mi
   have gd := gcd_dvd' (b := inst2 (mS mB) j y) mi
-  have ri := rem_down gp mi (Prf.andE₁ gd) hi
-  have rj := rem_down gp mj (Prf.andE₂ gd) hj
-  exact ri.eqSymm.eqTrans rj
+  exact (rem_down gp mi gd.andE₁ hi).eqSymm.eqTrans (rem_down gp (m_pos mB j y) gd.andE₂ hj)
 
 /-! ## The lcm of the gcds -/
 
@@ -124,11 +123,9 @@ theorem inst2_g (i z : PTm n) :
   rfl
 
 theorem g_at (i J y : PTm n) : Γ ⊢[PRAAx] inst2 (mS (gB mB)) i (pairT J y) ≐ g mB i J y := by
-  rw [inst2_g]
-  have e : Γ ⊢[PRAAx] g mB i (fstT (pairT J y)) (sndT (pairT J y)) ≐ g mB i J y :=
-    DiophantineNumberTheory.QuarticStep.congrGcd (congrInst2 _ (.eqRefl _) (snd_pair _ _))
-      (congrInst2 _ (fst_pair _ _) (snd_pair _ _))
-  exact (congrSucc (congrPred e)).eqTrans (gcd_pos (B := inst2 (mS mB) J y) (m_pos mB i y)).eqSymm
+  refine Prf.eqTrans ?_ (gcd_pos (B := inst2 (mS mB) J y) (m_pos mB i y)).eqSymm
+  ipra_congr (succ (pred (g mB (var 0) (var 1) (var 2))) : PTm 3)
+    with [.eqRefl i, fst_pair J y, snd_pair J y] using [inst2_g, subst_vec2]
 
 /-- `G K J y = lcm_{i<K} gcd(m_i, m_J)`. -/
 abbrev G (K J y : PTm n) : PTm n := Lc (gB mB) K (pairT J y)
@@ -161,16 +158,11 @@ theorem gd_step {K J y : PTm n}
 /-- `gcd(lcm(m_0, …, m_{K−1}), m_J) ∣ lcm_{i<K} gcd(m_i, m_J)`. -/
 theorem gcd_dvd_G (K J y : PTm n) :
     Γ ⊢[PRAAx] dvd (gcd (Lc mB K y) (inst2 (mS mB) J y)) (G mB K J y) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (dvd (gcd (Lc mB (var 0) (Syn.shift y)) (inst2 (mS mB) (Syn.shift J) (Syn.shift y)))
-      (G mB (var 0) (Syn.shift J) (Syn.shift y))) := by
-    ipra_qfind (trivial) [subst_dvd, subst_ap2, subst_ex2, subst_pairT, subst_inst2]
-    · exact dvd_congr_left (DiophantineNumberTheory.QuarticStep.congrGcd (Lc_zero mB y) (.eqRefl _)).eqSymm
-        (gcd_one_dvd _ _)
-    · exact gd_step mB Prf.hyp0
-  have h2 := Prf.allE K hall
-  simp only [subst_dvd, subst_ap2, subst_ex2, subst_pairT, subst_inst2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ] at h2
-  exact h2
+  ipra_qfind_at K with (dvd (gcd (Lc mB (var 0) (Syn.shift y)) (inst2 (mS mB) (Syn.shift J) (Syn.shift y)))
+      (G mB (var 0) (Syn.shift J) (Syn.shift y))) (by trivial) [subst_dvd, subst_pairT, subst_vec2]
+  · exact dvd_congr_left (DiophantineNumberTheory.QuarticStep.congrGcd (Lc_zero mB y) (.eqRefl _)).eqSymm
+      (gcd_one_dvd _ _)
+  · exact gd_step mB Prf.hyp0
 
 /-! ## The search and the step -/
 
@@ -212,22 +204,13 @@ theorem step {K y : PTm n}
   have ih' := Prf.impE ih (left_zero hs)
   have hrow0 := right_zero hs
   rw [inst2_o] at hrow0
-  have hV := Prf.andE₁ ih'
+  have hV := ih'.andE₁
   have Lp := Lc_pos (Γ := Γ) mB K y
   -- `X ≡ a_K` modulo `G = lcm_{i<K} gcd(m_i, m_K)`
   have hG : Γ ⊢[PRAAx] rem (X mB aB K y) (G mB K K y) ≐ rem (inst2 aB K y) (G mB K K y) := by
-    refine Lc_cong (gB mB) (.allI (.impI ?_))
-    have hV' : Γ.map Fm.shift ⊢[PRAAx] CrtCoprime.V mB aB (X mB aB (Syn.shift K) (Syn.shift y)) (Syn.shift K) (Syn.shift y) ≐ zero := by
-      simpa [Fm.shift, Syn.shift] using hV.shift
-    have hr' : Γ.map Fm.shift ⊢[PRAAx]
-        ap2 (sumF (cB mB aB)) (Syn.shift K) (pairT (Syn.shift K) (Syn.shift y)) ≐ zero := by
-      simpa [Fm.shift, Syn.shift] using hrow0.shift
-    have sX : Syn.shift (X mB aB K y) = X mB aB (Syn.shift K) (Syn.shift y) := by simp [Syn.shift]
-    have sA : Syn.shift (inst2 aB K y) = inst2 aB (Syn.shift K) (Syn.shift y) :=
-      AnalyticNumberTheory.MobiusInversion.shift_inst2 _ _ _
-    have sP : Syn.shift (pairT K y) = pairT (Syn.shift K) (Syn.shift y) := by simp [Syn.shift]
-    rw [sX, sA, sP]
-    exact pt_compat mB aB hV'.wk hr'.wk Prf.hyp0
+    refine Lc_cong (gB mB) ?_
+    ipra_enter [hi] with [hV, hrow0]
+    exact pt_compat mB aB hV hrow0 hi
   have hg : Γ ⊢[PRAAx] rem (X mB aB K y) (gcd (Lc mB K y) (inst2 (mS mB) K y)) ≐
       rem (inst2 aB K y) (gcd (Lc mB K y) (inst2 (mS mB) K y)) :=
     rem_down (gcd_pos (B := inst2 (mS mB) K y) Lp) (Lc_pos (gB mB) K (pairT K y)) (gcd_dvd_G mB K K y) hG
@@ -243,13 +226,13 @@ theorem base (y : PTm n) :
 and lies below `L = lcm(m_0, …, m_{K−1})`. -/
 theorem crt_general {K y : PTm n} (hC : Γ ⊢[PRAAx] C mB aB K y ≐ zero) :
     Γ ⊢[PRAAx] (CrtCoprime.V mB aB (X mB aB K y) K y ≐ zero) ⋏ lt (X mB aB K y) (Lc mB K y) := by
-  have hall : Γ ⊢[PRAAx] Fm.all ((C mB aB (var 0) (Syn.shift y) ≐ zero) ⟶
+  refine .impE ?_ hC
+  ipra_qfind_at K with ((C mB aB (var 0) (Syn.shift y) ≐ zero) ⟶
       ((CrtCoprime.V mB aB (X mB aB (var 0) (Syn.shift y)) (var 0) (Syn.shift y) ≐ zero) ⋏
-        lt (X mB aB (var 0) (Syn.shift y)) (Lc mB (var 0) (Syn.shift y)))) := by
-    ipra_qfind (⟨trivial, trivial, le_QF _ _⟩) [subst_le, subst_lt, subst_ap2, subst_pairT]
-    · exact .impI (base mB aB y)
-    · exact .impI (step mB aB Prf.hyp1 Prf.hyp0)
-  exact .impE (by simpa using Prf.allE K hall) hC
+        lt (X mB aB (var 0) (Syn.shift y)) (Lc mB (var 0) (Syn.shift y))))
+    (⟨trivial, trivial, le_QF _ _⟩) [subst_le, subst_pairT]
+  · exact .impI (base mB aB y)
+  · exact .impI (step mB aB Prf.hyp1 Prf.hyp0)
 
 /-- The representative solves the `i`-th congruence, `i < K`. -/
 theorem crt_general_at {K y i : PTm n} (hC : Γ ⊢[PRAAx] C mB aB K y ≐ zero) (hi : Γ ⊢[PRAAx] lt i K) :
@@ -261,15 +244,11 @@ theorem crt_unique {x x' K y : PTm n} (hx : Γ ⊢[PRAAx] CrtCoprime.V mB aB x K
     (lx : Γ ⊢[PRAAx] lt x (Lc mB K y)) (lx' : Γ ⊢[PRAAx] lt x' (Lc mB K y)) : Γ ⊢[PRAAx] x ≐ x' := by
   have Lp := Lc_pos (Γ := Γ) mB K y
   have hc : Γ ⊢[PRAAx] rem x (Lc mB K y) ≐ rem x' (Lc mB K y) := by
-    refine Lc_cong mB (.allI (.impI ?_))
-    have h1 : Γ.map Fm.shift ⊢[PRAAx] CrtCoprime.V mB aB (Syn.shift x) (Syn.shift K) (Syn.shift y) ≐ zero := by
-      simpa [Fm.shift, Syn.shift] using hx.shift
-    have h2 : Γ.map Fm.shift ⊢[PRAAx] CrtCoprime.V mB aB (Syn.shift x') (Syn.shift K) (Syn.shift y) ≐ zero := by
-      simpa [Fm.shift, Syn.shift] using hx'.shift
-    exact (sol_at mB aB h1.wk Prf.hyp0).eqTrans (sol_at mB aB h2.wk Prf.hyp0).eqSymm
-  have r1 := Prf.andE₂ (Division.div_mod_of_lt Lp lx)
-  have r2 := Prf.andE₂ (Division.div_mod_of_lt Lp lx')
-  exact r1.eqSymm.eqTrans (hc.eqTrans r2)
+    refine Lc_cong mB ?_
+    ipra_enter [hi] with [hx, hx']
+    exact (sol_at mB aB hx hi).eqTrans (sol_at mB aB hx' hi).eqSymm
+  exact (Division.div_mod_of_lt Lp lx).andE₂.eqSymm.eqTrans
+    (hc.eqTrans (Division.div_mod_of_lt Lp lx').andE₂)
 
 end System
 

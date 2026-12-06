@@ -1,4 +1,6 @@
 import IPRADerivations.Core.SumOrder
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Finite calculus: summed increments and the cell error of a rectangle sum
@@ -47,10 +49,8 @@ theorem increments_le (F g : PTm 2) (x N : PTm n)
   · ipra_ind_simp [subst_le, subst_ap2, subst_inst2, Syn.subst_inst_shift]
     exact le_add_right _ _
   · ipra_ind_simp [subst_le, subst_ap2, subst_inst2, subst_repl_shift]
-    refine .impI (le_trans (.impE h.allOpen.wk.wk Prf.hyp0) ?_)
-    exact le_congr (.eqRefl _)
-      ((add_assoc _ _ _).eqTrans (congrAdd (.eqRefl _) (sum_succ' g (var 0) _).eqSymm))
-      (add_le_add_right (inst2 g (var 0) (Syn.shift x)) Prf.hyp1)
+    refine .impI ?_
+    ipra_le sl (.impE h.allOpen.wk2 Prf.hyp0) + sl Prf.hyp1 with natEq (sum_succ' g (var 0) (Syn.shift x))
 
 /-! ## A Lipschitz bound for equally spaced samples -/
 
@@ -67,8 +67,7 @@ theorem lip_up (f : PTm 2) (x N D : PTm n)
   · ipra_ind_simp [subst_le, subst_inst2, Syn.subst_inst_shift]
     exact le_add_right _ _
   · ipra_ind_simp [subst_le, subst_inst2, subst_repl_shift]
-    refine .impI (le_trans (.impE h.allOpen.wk.wk Prf.hyp0) ?_)
-    exact le_congr (.eqRefl _) (lin_step _ _ _) (add_le_add_right (Syn.shift D) Prf.hyp1)
+    exact .impI (by ipra_le sl (.impE h.allOpen.wk2 Prf.hyp0) + sl Prf.hyp1)
 
 /-! ## The sum of a linear sequence -/
 
@@ -85,11 +84,8 @@ theorem lin_succ {r c D : PTm n}
     (ih : Γ ⊢[PRAAx] two * ap2 (sumF linB) r (pairT c D) + D * r ≐ two * (r * c) + D * (r * r)) :
     Γ ⊢[PRAAx] two * ap2 (sumF linB) (succ r) (pairT c D) + D * succ r ≐
       two * (succ r * c) + D * (succ r * succ r) := by
-  have e := sum_succ' (Γ := Γ) linB r (pairT c D)
-  rw [inst2_lin] at e
-  have t : Γ ⊢[PRAAx] fstT (pairT c D) + sndT (pairT c D) * r ≐ c + D * r :=
-    congrAdd (fst_pair _ _) (congrMul (snd_pair _ _) (.eqRefl _))
-  ipra_lc 2 * natEq (e.eqTrans (congrAdd (.eqRefl _) t)) + natEq ih
+  ipra_lc [inst2_lin] 2 * natEq (sum_succ' linB r (pairT c D)) + 2 * natEq (fst_pair c D) +
+    2 * 𝔞 r * natEq (snd_pair c D) + natEq ih
 
 /-- Variables: `0 = r` (induction), `1 = c`, `2 = D`. -/
 private abbrev linF : Fm PTm 3 :=
@@ -117,17 +113,15 @@ theorem cell_upper (f : PTm 2) (x r D : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift r) ⟶
       le (inst2 f (succ (var 0)) (Syn.shift x)) (inst2 f (var 0) (Syn.shift x) + Syn.shift D))) :
     Γ ⊢[PRAAx] le (two * ap2 (sumF f) r x + D * r) (two * (r * inst2 f zero x) + D * (r * r)) := by
-  have lipO := (lip_up f x r D h).allOpen
   have hs : Γ ⊢[PRAAx] le (ap2 (sumF f) r x) (ap2 (sumF linB) r (pairT (inst2 f zero x) D)) := by
     refine sum_le_params f linB x (pairT (inst2 f zero x) D) r (.allI (.impI ?_))
     have e : Syn.shift (pairT (inst2 f zero x) D) = pairT (inst2 f zero (Syn.shift x)) (Syn.shift D) := by
       simp [Syn.shift, subst_inst2]
     rw [e, inst2_lin]
-    exact le_congr (.eqRefl _)
-      (congrAdd (fst_pair _ _).eqSymm (congrMul (snd_pair _ _).eqSymm (.eqRefl _)))
-      (Prf.impE lipO.wk (le_of_lt Prf.hyp0))
-  exact le_congr (.eqRefl _) (lin_sum r (inst2 f zero x) D)
-    (add_le_add_right (D * r) (two_mul_le_two_mul hs))
+    ipra_le sl (Prf.impE (lip_up f x r D h).allOpen.wk (le_of_lt Prf.hyp0)) with
+      natEq (fst_pair (inst2 f zero (Syn.shift x)) (Syn.shift D)) +
+        𝔞 (var 0) * natEq (snd_pair (inst2 f zero (Syn.shift x)) (Syn.shift D))
+  ipra_le 2 * sl hs with natEq (lin_sum (Γ := Γ) r (inst2 f zero x) D)
 
 /-! ## Lower bounds -/
 
@@ -144,9 +138,7 @@ theorem lip_down (f : PTm 2) (x N D : PTm n)
   · ipra_ind_simp [subst_le, subst_inst2, Syn.subst_inst_shift]
     exact le_add_right _ _
   · ipra_ind_simp [subst_le, subst_inst2, subst_repl_shift]
-    refine .impI (le_trans Prf.hyp1 ?_)
-    exact le_congr (.eqRefl _) (lin_step' _ _ _)
-      (add_le_add_right (Syn.shift D * var 0) (.impE h.allOpen.wk.wk Prf.hyp0))
+    exact .impI (by ipra_le sl Prf.hyp1 + sl (.impE h.allOpen.wk2 Prf.hyp0))
 
 /-- `f(i, fst y)`: the body `f` read at the first component of a pair parameter. -/
 abbrev fp (f : PTm 2) : PTm 2 := Syn.subst ![var 0, fstT (var 1)] f
@@ -165,7 +157,6 @@ theorem cell_lower (f : PTm 2) (x r D : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift r) ⟶
       le (inst2 f (var 0) (Syn.shift x)) (inst2 f (succ (var 0)) (Syn.shift x) + Syn.shift D))) :
     Γ ⊢[PRAAx] le (two * (r * inst2 f zero x) + D * r) (two * ap2 (sumF f) r x + D * (r * r)) := by
-  have lipO := (lip_down f x r D h).allOpen
   have e₁ : Syn.shift (pairT (inst2 f zero x) zero) = pairT (inst2 f zero (Syn.shift x)) zero := by
     simp [Syn.shift, subst_inst2]
   have e₂ : Syn.shift (pairT x D) = pairT (Syn.shift x) (Syn.shift D) := by simp [Syn.shift]
@@ -178,7 +169,7 @@ theorem cell_lower (f : PTm 2) (x r D : PTm n)
       ((congrAdd (fst_pair _ _) ((congrMul (snd_pair _ _) (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
         (add_zero _)).eqSymm
       (congrAdd (congrInst2 f (.eqRefl _) (fst_pair _ _)) (congrMul (snd_pair _ _) (.eqRefl _))).eqSymm
-      (Prf.impE lipO.wk (le_of_lt Prf.hyp0))
+      (Prf.impE (lip_down f x r D h).allOpen.wk (le_of_lt Prf.hyp0))
   have c₁ : Γ ⊢[PRAAx] ap2 (sumF (fp f)) r (pairT x D) ≐ ap2 (sumF f) r x := by
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
     rw [e₂, inst2_fp]
@@ -188,10 +179,7 @@ theorem cell_lower (f : PTm 2) (x r D : PTm n)
     rw [e₂, e₃, inst2_linZ, inst2_lin]
     exact (congrMul (snd_pair _ _) (.eqRefl _)).eqTrans
       ((congrAdd (fst_pair _ _) (congrMul (snd_pair _ _) (.eqRefl _))).eqTrans (zero_add _)).eqSymm
-  have b₁ := natEq c₁; have b₂ := natEq c₂
-  refine le_congr ?_ ?_ (add_le_add_right (D * r) (two_mul_le_two_mul s₁))
-  · ipra_lc natEq (lin_sum (Γ := Γ) r (inst2 f zero x) zero)
-  · ipra_lc 2 * natEq (sum_add (Γ := Γ) (fp f) linZ r (pairT x D)) + 2 * b₁ + 2 * b₂ +
-      natEq (lin_sum (Γ := Γ) r zero D)
+  ipra_le 2 * sl s₁ with 2 * natEq (sum_add (Γ := Γ) (fp f) linZ r (pairT x D)) + 2 * natEq c₁ + 2 * natEq c₂ +
+    natEq (lin_sum (Γ := Γ) r zero D) - natEq (lin_sum (Γ := Γ) r (inst2 f zero x) zero)
 
 end LeanProofs.IPRA.Analysis.FiniteCalculus

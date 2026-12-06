@@ -1,4 +1,5 @@
 import IPRADerivations.Foundations.BackwardViability
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Finite solvability without a coherent branch (`ipra_categorical_methods`, `thm:tree`)
@@ -79,11 +80,7 @@ theorem shift_Adm (n c : PTm k) :
 theorem adm_elim {n c e : PTm k} (h : Γ ⊢[PRAAx] Adm o n c) (he : Γ ⊢[PRAAx] lt e n) :
     Γ ⊢[PRAAx] ((inst2 o n e ≐ one) ⟶ (dg two e c ≐ one)) ⋏
       ((inst2 o n e ≐ two) ⟶ (dg two e c ≐ zero)) := by
-  have a : Γ ⊢[PRAAx] lt e n ⟶
-      (((inst2 o n e ≐ one) ⟶ (dg two e c ≐ one)) ⋏
-        ((inst2 o n e ≐ two) ⟶ (dg two e c ≐ zero))) := by
-    simpa [Adm] using Prf.allE e h
-  exact .impE a he
+  ipra_elim h at e with [he] using [Adm]
 
 /-! ## The selector -/
 
@@ -103,10 +100,8 @@ theorem shift_selc (n : PTm k) : Syn.shift (selc o n) = selc o (Syn.shift n) := 
 /-- The bits of the selected word. -/
 theorem sel_bit {n e : PTm k} (he : Γ ⊢[PRAAx] lt e n) :
     Γ ⊢[PRAAx] dg two e (selc o n) ≐ eqb (inst2 o n e) one := by
-  have r := ev_curry_of_lt (sT o) (N := n) (j := e) (p := n) two_pos he
+  simpa only [inst2_sT] using ev_curry_of_lt (sT o) (N := n) (j := e) (p := n) two_pos he
     (by rw [inst2_sT]; exact lt_two_of_bit (eqb_cases _ _))
-  rw [inst2_sT] at r
-  exact r
 
 /-- The selected word is a word of length `n`. -/
 theorem sel_word (n : PTm k) : Γ ⊢[PRAAx] lt (selc o n) (pw two n) :=
@@ -150,26 +145,18 @@ theorem restrict_pt (P : Persist o) {n c e : PTm k} (h : Γ ⊢[PRAAx] Adm o (su
     Γ ⊢[PRAAx] ((inst2 o n e ≐ one) ⟶ (dg two e (rem c (pw two n)) ≐ one)) ⋏
       ((inst2 o n e ≐ two) ⟶ (dg two e (rem c (pw two n)) ≐ zero)) := by
   have a := adm_elim o h (le_trans he (le_succ_self n))
-  refine .andI (.impI ?_) (.impI ?_)
-  · have h1 : ((inst2 o n e ≐ one) :: Γ) ⊢[PRAAx] inst2 o n e ≐ one := Prf.hyp0
-    have up := (P.keep (pos_of_eq_succ (c := zero) h1)).eqTrans h1
-    exact (bit_rem he.wk).eqTrans (.impE (Prf.andE₁ a.wk) up)
-  · have h2 : ((inst2 o n e ≐ two) :: Γ) ⊢[PRAAx] inst2 o n e ≐ two := Prf.hyp0
-    have up := (P.keep (pos_of_eq_succ (c := one) h2)).eqTrans h2
-    exact (bit_rem he.wk).eqTrans (.impE (Prf.andE₂ a.wk) up)
+  refine .andI ?_ ?_
+  · ipra_enter [h1] with [a, he]
+    exact (bit_rem he).eqTrans (.impE a.andE₁ ((P.keep (pos_of_eq_succ (c := zero) h1)).eqTrans h1))
+  · ipra_enter [h2] with [a, he]
+    exact (bit_rem he).eqTrans (.impE a.andE₂ ((P.keep (pos_of_eq_succ (c := one) h2)).eqTrans h2))
 
 /-- The prefix of a word admissible at level `n + 1` is admissible at level `n`. -/
 theorem restrict_adm (P : Persist o) {n c : PTm k} (h : Γ ⊢[PRAAx] Adm o (succ n) c) :
     Γ ⊢[PRAAx] Adm o n (rem c (pw two n)) := by
-  refine .allI (.impI ?_)
-  have h' := h.shift
-  rw [shift_Adm] at h'
-  have e₁ : Syn.shift (rem c (pw two n)) = rem (Syn.shift c) (pw two (Syn.shift n)) := by
-    simp [Syn.shift]
-  have e₂ : Syn.shift (succ n) = succ (Syn.shift n) := by simp [Syn.shift]
-  rw [e₁]
-  rw [e₂] at h'
-  exact restrict_pt P h'.wk Prf.hyp0
+  unfold Adm
+  ipra_enter [he] with [h]
+  exact restrict_pt P h he
 
 /-! ## Persistence in time -/
 
@@ -181,15 +168,9 @@ private abbrev perF (o : PTm 2) : Fm PTm 3 :=
 private theorem per₀ (P : Persist o) : ([] : List (Fm PTm 3)) ⊢[PRAAx] perF o := by
   ipra_ind (⟨trivial, trivial⟩) [subst_inst2]
   · exact .impI (congrInst2 o (add_zero _) (.eqRefl _))
-  · refine .impI ?_
-    have hp : [inst2 o (var 1 : PTm 3) (var 2) ≐ succ (pred (inst2 o (var 1) (var 2))), perF o]
-        ⊢[PRAAx] inst2 o (var 1 : PTm 3) (var 2) ≐ succ (pred (inst2 o (var 1) (var 2))) :=
-      Prf.hyp0
-    have ih : [inst2 o (var 1 : PTm 3) (var 2) ≐ succ (pred (inst2 o (var 1) (var 2))), perF o]
-        ⊢[PRAAx] inst2 o (var 1 + var 0 : PTm 3) (var 2) ≐ inst2 o (var 1) (var 2) :=
-      .impE Prf.hyp1 hp
-    have st := P.keep (pos_of_eq_succ (c := pred (inst2 o (var 1 : PTm 3) (var 2)))
-      (ih.eqTrans hp))
+  · ipra_enter [hp]
+    have ih := Prf.impE Prf.hyp1 hp
+    have st := P.keep (pos_of_eq_succ (c := pred (inst2 o (var 1 : PTm 3) (var 2))) (ih.eqTrans hp))
     exact ((congrInst2 o (by ipra_ring) (.eqRefl _)).eqTrans st).eqTrans ih
 
 /-- A nonzero observation is kept `d` steps later. -/
@@ -218,14 +199,12 @@ theorem no_coherent (P : Persist o) {n c d t : PTm k} (hc : Γ ⊢[PRAAx] Adm o 
     Γ ⊢[PRAAx] Fm.bot := by
   have a := adm_elim o hc hd
   refine .orE (bit_of_lt_two (dg_lt two_pos d c)) ?_ ?_
-  · have b0 : ((dg two d c ≐ zero) :: Γ) ⊢[PRAAx] dg two d c ≐ zero := Prf.hyp0
-    have ot := Prf.impE h0.wk b0
-    have on := (persist_le P ht.wk (pos_of_eq_succ (c := zero) ot)).eqTrans ot
-    exact one_ne_zero _ ((Prf.impE (Prf.andE₁ a.wk) on).eqSymm.eqTrans b0)
-  · have b1 : ((dg two d c ≐ one) :: Γ) ⊢[PRAAx] dg two d c ≐ one := Prf.hyp0
-    have ot := Prf.impE h1.wk b1
-    have on := (persist_le P ht.wk (pos_of_eq_succ (c := one) ot)).eqTrans ot
-    exact one_ne_zero _ (b1.eqSymm.eqTrans (Prf.impE (Prf.andE₂ a.wk) on))
+  · ipra_branch b0 with [h0, ht, a]
+    have ot := Prf.impE h0 b0
+    exact one_ne_zero _ ((Prf.impE a.andE₁ ((persist_le P ht (pos_of_eq_succ (c := zero) ot)).eqTrans ot)).eqSymm.eqTrans b0)
+  · ipra_branch b1 with [h1, ht, a]
+    have ot := Prf.impE h1 b1
+    exact one_ne_zero _ (b1.eqSymm.eqTrans (Prf.impE a.andE₂ ((persist_le P ht (pos_of_eq_succ (c := one) ot)).eqTrans ot)))
 
 /-! ## An instance: every index observed as halted with output zero -/
 

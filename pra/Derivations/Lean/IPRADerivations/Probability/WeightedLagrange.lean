@@ -1,4 +1,6 @@
 import IPRADerivations.Probability.ExpectationCorollaries
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
 
 /-!
 # The weighted Lagrange identity and equality in Cauchy–Schwarz
@@ -56,14 +58,10 @@ theorem inst2_eB (i z : PTm n) : inst2 (eB w u v) i z = inst2 w i (sndT z) *
 
 theorem eB_at (i U V x : PTm n) : Γ ⊢[PRAAx] inst2 (eB w u v) i (pairT (pairT U V) x) ≐
     inst2 w i x * (ad (U * inst2 v i x) (V * inst2 u i x) * ad (U * inst2 v i x) (V * inst2 u i x)) := by
-  rw [inst2_eB]
-  have hx : Γ ⊢[PRAAx] sndT (pairT (pairT U V) x) ≐ x := snd_pair _ _
-  have hU : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT U V) x)) ≐ U := (fst_pair _ _).fstE
-  have hV : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT U V) x)) ≐ V := (fst_pair _ _).sndE
-  have ha := congrMul hU (congrInst2 v (.eqRefl i) hx)
-  have hb := congrMul hV (congrInst2 u (.eqRefl i) hx)
-  have hd := congrAdd (congrMonus ha hb) (congrMonus hb ha)
-  exact congrMul (congrInst2 w (.eqRefl i) hx) (congrMul hd hd)
+  ipra_congr (inst2 w (var 0) (var 3) * (ad (var 1 * inst2 v (var 0) (var 3)) (var 2 * inst2 u (var 0) (var 3)) *
+      ad (var 1 * inst2 v (var 0) (var 3)) (var 2 * inst2 u (var 0) (var 3))) : PTm 4)
+    with [.eqRefl i, (fst_pair (pairT U V) x).fstE, (fst_pair (pairT U V) x).sndE, snd_pair (pairT U V) x]
+    using [inst2_eB]
 
 theorem inst2_DB (j x : PTm n) :
     inst2 (DB w u v) j x = inst2 w j x * ap2 (sumF (eB w u v)) j (pairT (pairT (inst2 u j x) (inst2 v j x)) x) := by
@@ -73,66 +71,48 @@ theorem inst2_DB (j x : PTm n) :
 theorem row_identity (U V x M : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (eB w u v)) M (pairT (pairT U V) x) + two * (U * V) * ap2 (sumF (Cb w u v)) M x ≐
       U * U * ap2 (sumF (Bb w v)) M x + V * V * ap2 (sumF (Ab w u)) M x := by
-  have hall : Γ ⊢[PRAAx] Fm.all (ap2 (sumF (eB w u v)) (var 0) (pairT (pairT (Syn.shift U) (Syn.shift V)) (Syn.shift x)) +
+  ipra_qfind_at M with
+    (ap2 (sumF (eB w u v)) (var 0) (pairT (pairT (Syn.shift U) (Syn.shift V)) (Syn.shift x)) +
       two * (Syn.shift U * Syn.shift V) * ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x) ≐
       Syn.shift U * Syn.shift U * ap2 (sumF (Bb w v)) (var 0) (Syn.shift x) +
-        Syn.shift V * Syn.shift V * ap2 (sumF (Ab w u)) (var 0) (Syn.shift x)) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · ipra_lc [Fm.subst_eq, PTm.subst_add, PTm.subst_mul, subst_ap2, subst_pairT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] natEq (sum_zero (Γ := Γ) (eB w u v) (pairT (pairT U V) x)) +
-        2 * 𝔞 U * 𝔞 V * natEq (sum_zero (Γ := Γ) (Cb w u v) x) - 𝔞 U * 𝔞 U * natEq (sum_zero (Γ := Γ) (Bb w v) x) -
-        𝔞 V * 𝔞 V * natEq (sum_zero (Γ := Γ) (Ab w u) x)
-    · simp only [Fm.subst_eq, PTm.subst_add, PTm.subst_mul, subst_ap2, subst_pairT, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
-      let D : List (Fm PTm (n + 1)) := (ap2 (sumF (eB w u v)) (var 0) (pairT (pairT (Syn.shift U) (Syn.shift V)) (Syn.shift x)) +
-        two * (Syn.shift U * Syn.shift V) * ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x) ≐
-        Syn.shift U * Syn.shift U * ap2 (sumF (Bb w v)) (var 0) (Syn.shift x) +
-          Syn.shift V * Syn.shift V * ap2 (sumF (Ab w u)) (var 0) (Syn.shift x)) :: Γ.map Fm.shift
-      have s1 := sum_succ' (Γ := D) (eB w u v) (var 0) (pairT (pairT (Syn.shift U) (Syn.shift V)) (Syn.shift x))
-      have s2 := sum_succ' (Γ := D) (Cb w u v) (var 0) (Syn.shift x)
-      have s3 := sum_succ' (Γ := D) (Bb w v) (var 0) (Syn.shift x)
-      have s4 := sum_succ' (Γ := D) (Ab w u) (var 0) (Syn.shift x)
-      rw [inst2_mul', inst2_mul'] at s2 s3 s4
-      ipra_lc natEq (Prf.hyp0 : D ⊢[PRAAx] _) + natEq (s1.eqTrans (congrAdd (.eqRefl _) (eB_at w u v _ _ _ _))) +
-        2 * 𝔞 (Syn.shift U) * 𝔞 (Syn.shift V) * natEq s2 - 𝔞 (Syn.shift U) * 𝔞 (Syn.shift U) * natEq s3 -
-        𝔞 (Syn.shift V) * 𝔞 (Syn.shift V) * natEq s4 +
-        𝔞 (inst2 w (var 0) (Syn.shift x)) * natEq (ad_sq (Γ := D) (Syn.shift U * inst2 v (var 0) (Syn.shift x)) (Syn.shift V * inst2 u (var 0) (Syn.shift x)))
-  have h := Prf.allE M hall
-  simp only [Fm.subst_eq, PTm.subst_add, PTm.subst_mul, subst_ap2, subst_pairT, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h
-  exact h
+        Syn.shift V * Syn.shift V * ap2 (sumF (Ab w u)) (var 0) (Syn.shift x))
+    (by trivial) [subst_pairT]
+  · ipra_lc natEq (sum_zero (Γ := Γ) (eB w u v) (pairT (pairT U V) x)) +
+      2 * 𝔞 U * 𝔞 V * natEq (sum_zero (Γ := Γ) (Cb w u v) x) -
+      𝔞 U * 𝔞 U * natEq (sum_zero (Γ := Γ) (Bb w v) x) -
+      𝔞 V * 𝔞 V * natEq (sum_zero (Γ := Γ) (Ab w u) x)
+  · ipra_lc [inst2_mul'] natEq Prf.hyp0 +
+      natEq ((sum_succ' (eB w u v) (var 0) (pairT (pairT (Syn.shift U) (Syn.shift V)) (Syn.shift x))).eqTrans
+        (congrAdd (.eqRefl _) (eB_at w u v _ _ _ _))) +
+      2 * 𝔞 (Syn.shift U) * 𝔞 (Syn.shift V) * natEq (sum_succ' (Cb w u v) (var 0) (Syn.shift x)) -
+      𝔞 (Syn.shift U) * 𝔞 (Syn.shift U) * natEq (sum_succ' (Bb w v) (var 0) (Syn.shift x)) -
+      𝔞 (Syn.shift V) * 𝔞 (Syn.shift V) * natEq (sum_succ' (Ab w u) (var 0) (Syn.shift x)) +
+      𝔞 (inst2 w (var 0) (Syn.shift x)) *
+        natEq (ad_sq (Syn.shift U * inst2 v (var 0) (Syn.shift x)) (Syn.shift V * inst2 u (var 0) (Syn.shift x)))
 
 /-- `lem:lagrange`: `A B = C² + ∑_{j<M} w_j ∑_{i<j} w_i |u_j v_i − v_j u_i|²`. -/
 theorem lagrange (M x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (Ab w u)) M x * ap2 (sumF (Bb w v)) M x ≐
       ap2 (sumF (Cb w u v)) M x * ap2 (sumF (Cb w u v)) M x + ap2 (sumF (DB w u v)) M x := by
-  have hall : Γ ⊢[PRAAx] Fm.all (ap2 (sumF (Ab w u)) (var 0) (Syn.shift x) * ap2 (sumF (Bb w v)) (var 0) (Syn.shift x) ≐
+  ipra_qfind_at M with
+    (ap2 (sumF (Ab w u)) (var 0) (Syn.shift x) * ap2 (sumF (Bb w v)) (var 0) (Syn.shift x) ≐
       ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x) * ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x) +
-        ap2 (sumF (DB w u v)) (var 0) (Syn.shift x)) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · ipra_lc [Fm.subst_eq, PTm.subst_add, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] 𝔞 (ap2 (sumF (Bb w v)) zero x) * natEq (sum_zero (Γ := Γ) (Ab w u) x) -
-        natEq (sum_zero (Γ := Γ) (DB w u v) x) -
-        (𝔞 (ap2 (sumF (Cb w u v)) zero x)) * natEq (sum_zero (Γ := Γ) (Cb w u v) x)
-    · simp only [Fm.subst_eq, PTm.subst_add, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
-      let D : List (Fm PTm (n + 1)) := (ap2 (sumF (Ab w u)) (var 0) (Syn.shift x) * ap2 (sumF (Bb w v)) (var 0) (Syn.shift x) ≐
-        ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x) * ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x) +
-          ap2 (sumF (DB w u v)) (var 0) (Syn.shift x)) :: Γ.map Fm.shift
-      have sA := sum_succ' (Γ := D) (Ab w u) (var 0) (Syn.shift x)
-      have sB := sum_succ' (Γ := D) (Bb w v) (var 0) (Syn.shift x)
-      have sC := sum_succ' (Γ := D) (Cb w u v) (var 0) (Syn.shift x)
-      have sD := sum_succ' (Γ := D) (DB w u v) (var 0) (Syn.shift x)
-      rw [inst2_mul', inst2_mul'] at sA sB sC
-      rw [inst2_DB] at sD
-      ipra_lc natEq (Prf.hyp0 : D ⊢[PRAAx] _) -
-        𝔞 (inst2 w (var 0) (Syn.shift x)) * natEq (row_identity (Γ := D) w u v (inst2 u (var 0) (Syn.shift x)) (inst2 v (var 0) (Syn.shift x)) (Syn.shift x) (var 0)) +
-        𝔞 (ap2 (sumF (Bb w v)) (succ (var 0)) (Syn.shift x)) * natEq sA +
-        (𝔞 (ap2 (sumF (Ab w u)) (var 0) (Syn.shift x)) + 𝔞 (inst2 w (var 0) (Syn.shift x)) * (𝔞 (inst2 u (var 0) (Syn.shift x)) * 𝔞 (inst2 u (var 0) (Syn.shift x)))) * natEq sB -
-        (𝔞 (ap2 (sumF (Cb w u v)) (succ (var 0)) (Syn.shift x)) + 𝔞 (ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x)) + 𝔞 (inst2 w (var 0) (Syn.shift x)) * (𝔞 (inst2 u (var 0) (Syn.shift x)) * 𝔞 (inst2 v (var 0) (Syn.shift x)))) * natEq sC -
-        natEq sD
-  have h := Prf.allE M hall
-  simp only [Fm.subst_eq, PTm.subst_add, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] at h
-  exact h
+        ap2 (sumF (DB w u v)) (var 0) (Syn.shift x))
+  · ipra_lc 𝔞 (ap2 (sumF (Bb w v)) zero x) * natEq (sum_zero (Γ := Γ) (Ab w u) x) -
+      natEq (sum_zero (Γ := Γ) (DB w u v) x) -
+      (𝔞 (ap2 (sumF (Cb w u v)) zero x)) * natEq (sum_zero (Γ := Γ) (Cb w u v) x)
+  · ipra_lc [inst2_mul'] natEq Prf.hyp0 -
+      𝔞 (inst2 w (var 0) (Syn.shift x)) *
+        natEq (row_identity w u v (inst2 u (var 0) (Syn.shift x)) (inst2 v (var 0) (Syn.shift x)) (Syn.shift x) (var 0)) +
+      𝔞 (ap2 (sumF (Bb w v)) (succ (var 0)) (Syn.shift x)) * natEq (sum_succ' (Ab w u) (var 0) (Syn.shift x)) +
+      (𝔞 (ap2 (sumF (Ab w u)) (var 0) (Syn.shift x)) + 𝔞 (inst2 w (var 0) (Syn.shift x)) *
+        (𝔞 (inst2 u (var 0) (Syn.shift x)) * 𝔞 (inst2 u (var 0) (Syn.shift x)))) *
+        natEq (sum_succ' (Bb w v) (var 0) (Syn.shift x)) -
+      (𝔞 (ap2 (sumF (Cb w u v)) (succ (var 0)) (Syn.shift x)) + 𝔞 (ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x)) +
+        𝔞 (inst2 w (var 0) (Syn.shift x)) * (𝔞 (inst2 u (var 0) (Syn.shift x)) * 𝔞 (inst2 v (var 0) (Syn.shift x)))) *
+        natEq (sum_succ' (Cb w u v) (var 0) (Syn.shift x)) -
+      natEq (sum_succ' (DB w u v) (var 0) (Syn.shift x)) -
+      congrArg (fun t => 𝔞 t) (inst2_DB w u v (var 0) (Syn.shift x))
 
 /-- `cor:cs-equality`, necessity: if `A B = C²` then `w_j w_i |u_j v_i − v_j u_i|² = 0` for `i < j < M`. -/
 theorem cs_equality {M x i j : PTm n}
@@ -146,9 +126,9 @@ theorem cs_equality {M x i j : PTm n}
   have r := sum_zero_elim (DB w u v) d0 hj
   rw [inst2_DB] at r
   refine .orE (zero_or_zero_of_mul r) (zml Prf.hyp0 _) ?_
-  have t := (eB_at (Γ := (ap2 (sumF (eB w u v)) j (pairT (pairT (inst2 u j x) (inst2 v j x)) x) ≐ zero) :: Γ)
-    w u v i (inst2 u j x) (inst2 v j x) x).eqSymm.eqTrans (sum_zero_elim (eB w u v) Prf.hyp0 hi.wk)
-  exact (congrMul (.eqRefl _) t).eqTrans (mul_zero _)
+  ipra_branch h0 with [hi]
+  exact (congrMul (.eqRefl _) ((eB_at w u v i (inst2 u j x) (inst2 v j x) x).eqSymm.eqTrans
+    (sum_zero_elim (eB w u v) h0 hi))).eqTrans (mul_zero _)
 
 /-- `cor:cs-equality`, sufficiency: if every row `w_j ∑_{i<j} w_i |u_j v_i − v_j u_i|²` vanishes,
 then `A B = C²`. -/
