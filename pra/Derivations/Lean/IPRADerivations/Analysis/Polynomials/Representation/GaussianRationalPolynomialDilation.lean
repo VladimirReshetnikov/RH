@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationa
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerExpansion
 import IPRADerivations.Analysis.Polynomials.Interpolation.GaussianRationalGridCoefficientEquality
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalConvolutionNorm
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual variable dilation and its finite coefficient norm
@@ -44,36 +45,20 @@ ipra_subst weightedNorm
 
 theorem body_at (C N t i : PTm n) : Γ ⊢[PRAAx]
     inst2 body i (data C N t) ≐ qmul (entry C i) (power t (monus N i)) := by
-  have p := snd_pair (Γ := Γ) C (pairT N t)
-  have e := Prf.eqCongr (Γ := Γ)
-    (qmul (entry (var 0) (var 3)) (power (var 2) (monus (var 1) (var 3))) : PTm 4)
-    (σ := ![fstT (data C N t),fstT (sndT (data C N t)),sndT (sndT (data C N t)),i])
-    (σ' := ![C,N,t,i])
-    (fun j => by
-      fin_cases j
-      · exact fst_pair _ _
-      · exact p.fstE
-      · exact p.sndE
-      · exact .eqRefl _)
-  simpa [body,inst2,data] using e
+  simp only [body, inst2, data, GaussianRationalHorner.subst_qmul, Foundations.MasterCertificate.subst_entry,
+    GaussianRationalReciprocal.subst_power, PTm.subst_monus, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  ipra_congr (qmul (entry (var 0) (var 3)) (power (var 2) (monus (var 1) (var 3))) : PTm 4)
+    with [fst_pair _ _, (snd_pair _ _).fstE, (snd_pair _ _).sndE, .eqRefl i]
 
 theorem dilated_length (C N t : PTm n) : Γ ⊢[PRAAx] length (dilated C N t) ≐ succ N := sequence_length _ _ _
 theorem dilated_lookup (C N t i : PTm n) (hi : Γ ⊢[PRAAx] le i N) : Γ ⊢[PRAAx]
     entry (dilated C N t) i ≐ qmul (entry C i) (power t (monus N i)) :=
   (sequence_decode body ((succ_monus_succ _ _).eqTrans hi)).eqTrans (body_at C N t i)
 theorem dilated_canonical (C N t : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients (dilated C N t) := by
-  refine .allI (.impI ?_)
-  have hi : (lt (var 0) (length (Syn.shift (dilated C N t))) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (var 0) (Syn.shift N) := by
-    have h : (lt (var 0) (length (Syn.shift (dilated C N t))) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (var 0) (succ (Syn.shift N)) :=
-      lt_congr (.eqRefl _) (dilated_length (Syn.shift C) (Syn.shift N) (Syn.shift t))
-        (by simpa only [Syn.shift,subst_dilated] using
-          (Prf.hyp0 : (lt (var 0) (length (Syn.shift (dilated C N t))) :: Γ.map Fm.shift) ⊢[PRAAx]
-            lt (var 0) (length (Syn.shift (dilated C N t)))))
-    exact (succ_monus_succ _ _).eqSymm.eqTrans h
-  simpa only [Syn.shift,subst_dilated] using
-    GaussianRationalHorner.canonical_congr (dilated_lookup _ _ _ _ hi) (GaussianRationalHorner.qmul_canonical _ _)
+  ipra_enter [hi]
+  have hle := (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) (dilated_length _ _ _) hi)
+  exact GaussianRationalHorner.canonical_congr (dilated_lookup _ _ _ _ hle) (GaussianRationalHorner.qmul_canonical _ _)
 
 theorem exponent_dilated (C N t e : PTm n) (he : Γ ⊢[PRAAx] le e N) : Γ ⊢[PRAAx]
     exponentCoefficient (dilated C N t) N e ≐ qmul (exponentCoefficient C N e) (power t e) :=
@@ -96,13 +81,10 @@ theorem term_dilated (C N t z e : PTm n) (he : Γ ⊢[PRAAx] le e N) : Γ ⊢[PR
 theorem expansion_entries (C N t z : PTm n) : Γ ⊢[PRAAx] entriesEqual
     (GaussianRationalPowerExpansion.terms (dilated C N t) N z)
     (GaussianRationalPowerExpansion.terms C N (qmul t z)) (succ N) := by
-  refine .allI (.impI ?_)
-  have he : (lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift N) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  simpa only [Syn.shift,subst_dilated,GaussianRationalPowerExpansion.subst_terms,GaussianRationalHorner.subst_qmul] using
-    (GaussianRationalPowerExpansion.terms_lookup _ _ _ _ he).eqTrans
-      ((term_dilated (Syn.shift C) (Syn.shift N) (Syn.shift t) (Syn.shift z) (var 0) he).eqTrans
-        (GaussianRationalPowerExpansion.terms_lookup _ _ _ _ he).eqSymm)
+  ipra_enter [hi]
+  have he := (succ_monus_succ _ _).eqSymm.eqTrans hi
+  exact (GaussianRationalPowerExpansion.terms_lookup _ _ _ _ he).eqTrans
+    ((term_dilated _ _ _ _ _ he).eqTrans (GaussianRationalPowerExpansion.terms_lookup _ _ _ _ he).eqSymm)
 
 /-- The actual original evaluator conjugacy follows from existing genuine
 finite power-expansion induction and bounded actual stored entries. -/
@@ -131,15 +113,8 @@ theorem dilated_product_value (P Q N M t z : PTm n) (hP : Γ ⊢[PRAAx] length P
 theorem product_grid (P Q N M t : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N)
     (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) : Γ ⊢[PRAAx] GaussianRationalGridCoefficientEquality.gridEqual
     (dilated (product P Q N M) (N+M) t) (product (dilated P N t) (dilated Q M t) N M) (N+M) := by
-  have ps : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift P) ≐ succ (Syn.shift N) := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hP.shift
-  have qs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift Q) ≐ succ (Syn.shift M) := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hQ.shift
-  refine .allI (.impI ?_)
-  let Δ := le (var 0) (Syn.shift (N+M)) :: Γ.map Fm.shift
-  simpa only [Δ,Syn.shift,subst_dilated,GaussianRationalPolynomialProduct.subst_product,PTm.subst_add] using
-    dilated_product_value (Syn.shift P) (Syn.shift Q) (Syn.shift N) (Syn.shift M) (Syn.shift t)
-      (GaussianRationalFiniteGridIdentity.gridPoint (var 0)) ps.wk qs.wk
+  ipra_enter [_hi] with [hP, hQ]
+  exact dilated_product_value _ _ _ _ _ (GaussianRationalFiniteGridIdentity.gridPoint (var 0)) hP hQ
 
 theorem product_coefficient (P Q N M t i : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N)
     (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) (hi : Γ ⊢[PRAAx] le i (N+M)) : Γ ⊢[PRAAx]
@@ -151,14 +126,8 @@ theorem product_coefficient (P Q N M t i : PTm n) (hP : Γ ⊢[PRAAx] length P �
 theorem product_entries (P Q N M t : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N)
     (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) : Γ ⊢[PRAAx] entriesEqual
     (dilated (product P Q N M) (N+M) t) (product (dilated P N t) (dilated Q M t) N M) (succ (N+M)) := by
-  have grid := GaussianRationalGridCoefficientEquality.coefficients_equal _ _ _
-    (dilated_length _ _ _) (product_length _ _ _ _) (dilated_canonical _ _ _) (product_canonical _ _ _ _)
-    (product_grid (Γ := Γ) P Q N M t hP hQ)
-  refine .allI (.impI ?_)
-  have hi : (lt (var 0) (Syn.shift (succ (N+M))) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (var 0) (Syn.shift (N+M)) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  have hAt := Prf.impE grid.allOpen.wk hi
-  simpa only [Syn.shift] using hAt
+  ipra_enter [hi] with [hP, hQ]
+  exact product_coefficient _ _ _ _ _ _ hP hQ ((succ_monus_succ _ _).eqSymm.eqTrans hi)
 
 /-- The actual original convolution is submultiplicative for the computed
 weighted norm. Its coefficient identity was derived from the SAME program. -/
@@ -186,11 +155,8 @@ theorem added_coefficient (P Q N t i : PTm n) (hi : Γ ⊢[PRAAx] le i N) : Γ �
 theorem added_entries (P Q N t : PTm n) : Γ ⊢[PRAAx] entriesEqual
     (dilated (GaussianRationalPolynomialBuffers.added P Q (succ N)) N t)
     (GaussianRationalPolynomialBuffers.added (dilated P N t) (dilated Q N t) (succ N)) (succ N) := by
-  refine .allI (.impI ?_)
-  have hi : (lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (var 0) (Syn.shift N) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  simpa only [Syn.shift,subst_dilated,GaussianRationalPolynomialBuffers.subst_added,ConciseIPRA.PTm.subst_succ] using
-    added_coefficient (Syn.shift P) (Syn.shift Q) (Syn.shift N) (Syn.shift t) (var 0) hi
+  ipra_enter [hi]
+  exact added_coefficient _ _ _ _ _ ((succ_monus_succ _ _).eqSymm.eqTrans hi)
 
 /-- Actual finite addition is subadditive for the weighted coefficient norm;
 its truncation semantics are the original N+1 constructor's semantics. -/
@@ -218,13 +184,8 @@ theorem scaled_coefficient (C N t a i : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ 
 theorem scaled_entries (C N t a : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N) : Γ ⊢[PRAAx] entriesEqual
     (dilated (GaussianRationalCoefficientScaling.scaled C a) N t)
     (GaussianRationalCoefficientScaling.scaled (dilated C N t) a) (succ N) := by
-  have cs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hC.shift
-  refine .allI (.impI ?_)
-  have hi : (lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (var 0) (Syn.shift N) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  simpa only [Syn.shift,subst_dilated,GaussianRationalCoefficientScaling.subst_scaled] using
-    scaled_coefficient (Syn.shift C) (Syn.shift N) (Syn.shift t) (Syn.shift a) (var 0) cs.wk hi
+  ipra_enter [hi] with [hC]
+  exact scaled_coefficient _ _ _ _ _ hC ((succ_monus_succ _ _).eqSymm.eqTrans hi)
 
 theorem weighted_scaled_bound (C N t a : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N) :
     Γ ⊢[PRAAx] RationalArgmin.rationalLE (weightedNorm (GaussianRationalCoefficientScaling.scaled C a) N t)
@@ -274,19 +235,8 @@ theorem padded_coefficient (C N t k i : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ 
 theorem padded_entries (C N t k : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N) : Γ ⊢[PRAAx] entriesEqual
     (dilated (GaussianRationalPolynomialBuffers.leftPad C k) (k+N) t)
     (GaussianRationalPolynomialBuffers.leftPad (dilated C N t) k) (succ (k+N)) := by
-  have cs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hC.shift
-  refine .allI (.impI ?_)
-  have hi : (lt (var 0) (Syn.shift (succ (k+N))) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (var 0) (Syn.shift k+Syn.shift N) := by
-    have hlt : (lt (var 0) (Syn.shift (succ (k+N))) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (var 0) (succ (Syn.shift k+Syn.shift N)) := by
-      simpa only [Syn.shift,PTm.subst_add,ConciseIPRA.PTm.subst_succ] using
-        (Prf.hyp0 : (lt (var 0) (Syn.shift (succ (k+N))) :: Γ.map Fm.shift) ⊢[PRAAx]
-          lt (var 0) (Syn.shift (succ (k+N))))
-    exact (succ_monus_succ _ _).eqSymm.eqTrans hlt
-  simpa only [Syn.shift,subst_dilated,GaussianRationalPolynomialBuffers.subst_leftPad,PTm.subst_add] using
-    padded_coefficient (Syn.shift C) (Syn.shift N) (Syn.shift t) (Syn.shift k) (var 0) cs.wk hi
+  ipra_enter [hi] with [hC]
+  exact padded_coefficient _ _ _ _ _ hC ((succ_monus_succ _ _).eqSymm.eqTrans hi)
 
 theorem weighted_padding (C N t k : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N) : Γ ⊢[PRAAx]
     weightedNorm (GaussianRationalPolynomialBuffers.leftPad C k) (k+N) t ≐ weightedNorm C N t :=

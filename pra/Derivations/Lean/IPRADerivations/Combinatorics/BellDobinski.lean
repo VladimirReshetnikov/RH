@@ -1,6 +1,7 @@
 import IPRADerivations.Combinatorics.StirlingInclusion
 import IPRADerivations.Combinatorics.FallingFactorial
 import IPRADerivations.Probability.Independence
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The finite Dobinski formula
@@ -130,10 +131,10 @@ theorem tail_zero (a : PTm 3) (ha : ∀ {m : ℕ} {Δ : List (Fm PTm m)} {K i N 
   have e := natEq (eq_add_of_le hk)
   have hN : Γ ⊢[PRAAx] succ N ≐ succ K + monus N K := by apply deriveNat; ipra_simps; linear_combination e
   refine (congrAp2 _ hN (.eqRefl _)).eqTrans ((sum_split _ _ _ _).eqTrans ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _)))
-  refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-  rw [shift_pairT, shift_pairT, inst2_offB, show Syn.shift (succ K) = succ (Syn.shift K) by simp [Syn.shift]]
+  refine sum_zero_of_bounded _ _ _ ?_
+  ipra_enter [_hi] with [hk] using [inst2_offB]
   refine (congrInst2 _ (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans ((row_at a _ _ _).eqTrans ?_)
-  exact ha (le_shift hk).wk (le_of_eq_add (d := var 0) (by apply deriveNat; ipra_simps))
+  exact ha hk (le_of_eq_add (d := var 0) (by apply deriveNat; ipra_simps))
 
 theorem aP_tail {m : ℕ} {Δ : List (Fm PTm m)} {K i N : PTm m} (hk : Δ ⊢[PRAAx] le K N) (hi : Δ ⊢[PRAAx] lt K i) :
     Δ ⊢[PRAAx] inst3 aP K i N ≐ zero :=
@@ -146,19 +147,17 @@ theorem aM_tail {m : ℕ} {Δ : List (Fm PTm m)} {K i N : PTm m} (hk : Δ ⊢[PR
 /-- `(n)_{n−k} E⁺(n, k) = ∑_{i ≤ n} [k − i even] C(n, i) iⁿ (n − i)_{n−k}` for `k ≤ n`. -/
 theorem scaled_e {N K : PTm n} (hk : Γ ⊢[PRAAx] le K N) :
     Γ ⊢[PRAAx] ff N (monus N K) * Ep N K ≐ ap2 (sumF (rowB aP)) (succ N) (pairT K N) := by
-  refine (sum_scale (rowB aP) StirlingInclusion.eB (succ K) (ff N (monus N K)) (pairT N K) (pairT K N)
-    (.allI (.impI ?_))).eqSymm.eqTrans (tail_zero aP aP_tail hk).eqSymm
-  simp only [shift_pairT]
-  rw [show Syn.shift (ff N (monus N K)) = ff (Syn.shift N) (monus (Syn.shift N) (Syn.shift K)) by simp [Syn.shift]]
-  exact (row_at aP _ _ _).eqTrans (pt_e (le_shift hk).wk)
+  refine (sum_scale (rowB aP) StirlingInclusion.eB (succ K) (ff N (monus N K)) (pairT N K) (pairT K N) ?_).eqSymm.eqTrans
+    (tail_zero aP aP_tail hk).eqSymm
+  ipra_enter [_hi] with [hk]
+  exact (row_at aP _ _ _).eqTrans (pt_e hk)
 
 theorem scaled_o {N K : PTm n} (hk : Γ ⊢[PRAAx] le K N) :
     Γ ⊢[PRAAx] ff N (monus N K) * Om N K ≐ ap2 (sumF (rowB aM)) (succ N) (pairT K N) := by
-  refine (sum_scale (rowB aM) StirlingInclusion.oB (succ K) (ff N (monus N K)) (pairT N K) (pairT K N)
-    (.allI (.impI ?_))).eqSymm.eqTrans (tail_zero aM aM_tail hk).eqSymm
-  simp only [shift_pairT]
-  rw [show Syn.shift (ff N (monus N K)) = ff (Syn.shift N) (monus (Syn.shift N) (Syn.shift K)) by simp [Syn.shift]]
-  exact (row_at aM _ _ _).eqTrans (pt_o (le_shift hk).wk)
+  refine (sum_scale (rowB aM) StirlingInclusion.oB (succ K) (ff N (monus N K)) (pairT N K) (pairT K N) ?_).eqSymm.eqTrans
+    (tail_zero aM aM_tail hk).eqSymm
+  ipra_enter [_hi] with [hk]
+  exact (row_at aM _ _ _).eqTrans (pt_o hk)
 
 /-! ## Reindexing the inner sum by `j = k − i` -/
 
@@ -204,47 +203,34 @@ theorem reindex_split {i N : PTm n} (hi : Γ ⊢[PRAAx] le i N) : Γ ⊢[PRAAx] 
 theorem reindex_e {i N : PTm n} (hi : Γ ⊢[PRAAx] le i N) :
     Γ ⊢[PRAAx] ap2 (sumF rPB) (succ N) (pairT i N) ≐ dP (monus N i) := by
   refine (congrAp2 _ (reindex_split hi) (.eqRefl _)).eqTrans ((sum_split _ _ _ _).eqTrans ?_)
-  refine (congrAdd (sum_zero_of_bounded _ _ _ (.allI (.impI ?_))) (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))).eqTrans
-    (zero_add _)
-  · simp only [shift_pairT]
-    exact (rPB_at _ _ _).eqTrans (mul_eq_zero_of_right (ff_below (le_shift hi).wk Prf.hyp0))
-  · simp only [shift_pairT]
-    rw [inst2_offB]
-    have e : inst2 dpB (var 0) (Syn.shift (monus N i)) =
-        ev (var 0) * ff (Syn.shift (monus N i)) (monus (Syn.shift (monus N i)) (var 0)) := by simp [inst2]
-    rw [e, show Syn.shift (monus N i) = monus (Syn.shift N) (Syn.shift i) by simp [Syn.shift]]
+  refine (congrAdd (sum_zero_of_bounded _ _ _ ?_) (sum_congr_bounded _ _ _ _ _ ?_)).eqTrans (zero_add _)
+  · ipra_enter [hk] with [hi]
+    exact (rPB_at _ _ _).eqTrans (mul_eq_zero_of_right (ff_below hi hk))
+  · ipra_enter [_hk] using [inst2_offB]
     refine (congrInst2 _ (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans ((rPB_at _ _ _).eqTrans ?_)
-    have m1 : (lt (var 0) (Syn.shift (succ (monus N i))) :: Γ.map Fm.shift) ⊢[PRAAx]
-        monus (Syn.shift i + var 0) (Syn.shift i) ≐ var 0 :=
-      (congrMonus (add_comm _ _) (.eqRefl _)).eqTrans (add_monus _ _)
-    exact congrMul (congrEv m1) (congrFF (.eqRefl _) (monus_monus_add _ _ _).eqSymm)
+    simp [inst2]
+    exact congrMul (congrEv ((congrMonus (add_comm _ _) (.eqRefl _)).eqTrans (add_monus _ _)))
+      (congrFF (.eqRefl _) (monus_monus_add _ _ _).eqSymm)
 
 theorem reindex_o {i N : PTm n} (hi : Γ ⊢[PRAAx] le i N) :
     Γ ⊢[PRAAx] ap2 (sumF rMB) (succ N) (pairT i N) ≐ dM (monus N i) := by
   refine (congrAp2 _ (reindex_split hi) (.eqRefl _)).eqTrans ((sum_split _ _ _ _).eqTrans ?_)
-  refine (congrAdd (sum_zero_of_bounded _ _ _ (.allI (.impI ?_))) (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))).eqTrans
-    (zero_add _)
-  · simp only [shift_pairT]
-    exact (rMB_at _ _ _).eqTrans (mul_eq_zero_of_right (ff_below (le_shift hi).wk Prf.hyp0))
-  · simp only [shift_pairT]
-    rw [inst2_offB]
-    have e : inst2 dmB (var 0) (Syn.shift (monus N i)) =
-        od (var 0) * ff (Syn.shift (monus N i)) (monus (Syn.shift (monus N i)) (var 0)) := by simp [inst2]
-    rw [e, show Syn.shift (monus N i) = monus (Syn.shift N) (Syn.shift i) by simp [Syn.shift]]
+  refine (congrAdd (sum_zero_of_bounded _ _ _ ?_) (sum_congr_bounded _ _ _ _ _ ?_)).eqTrans (zero_add _)
+  · ipra_enter [hk] with [hi]
+    exact (rMB_at _ _ _).eqTrans (mul_eq_zero_of_right (ff_below hi hk))
+  · ipra_enter [_hk] using [inst2_offB]
     refine (congrInst2 _ (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans ((rMB_at _ _ _).eqTrans ?_)
-    have m1 : (lt (var 0) (Syn.shift (succ (monus N i))) :: Γ.map Fm.shift) ⊢[PRAAx]
-        monus (Syn.shift i + var 0) (Syn.shift i) ≐ var 0 :=
-      (congrMonus (add_comm _ _) (.eqRefl _)).eqTrans (add_monus _ _)
-    exact congrMul (congrOd m1) (congrFF (.eqRefl _) (monus_monus_add _ _ _).eqSymm)
+    simp [inst2]
+    exact congrMul (congrOd ((congrMonus (add_comm _ _) (.eqRefl _)).eqTrans (add_monus _ _)))
+      (congrFF (.eqRefl _) (monus_monus_add _ _ _).eqSymm)
 
 /-! ## Column sums and the formula -/
 
 theorem colsum_e {i N : PTm n} (hi : Γ ⊢[PRAAx] le i N) :
     Γ ⊢[PRAAx] ap2 (sumF (colB aP)) (succ N) (pairT i N) ≐ (gb N i * pw i N) * dP (monus N i) := by
-  refine (sum_scale (colB aP) rPB (succ N) (gb N i * pw i N) (pairT i N) (pairT i N) (.allI (.impI ?_))).eqTrans
+  refine (sum_scale (colB aP) rPB (succ N) (gb N i * pw i N) (pairT i N) (pairT i N) ?_).eqTrans
     (congrMul (.eqRefl _) (reindex_e hi))
-  simp only [shift_pairT]
-  rw [show Syn.shift (gb N i * pw i N) = gb (Syn.shift N) (Syn.shift i) * pw (Syn.shift i) (Syn.shift N) by simp [Syn.shift]]
+  ipra_enter [_hk]
   refine (col_at aP _ _ _).eqTrans ?_
   rw [aP_eq]
   refine .eqTrans ?_ (congrMul (.eqRefl _) (rPB_at _ _ _)).eqSymm
@@ -252,10 +238,9 @@ theorem colsum_e {i N : PTm n} (hi : Γ ⊢[PRAAx] le i N) :
 
 theorem colsum_o {i N : PTm n} (hi : Γ ⊢[PRAAx] le i N) :
     Γ ⊢[PRAAx] ap2 (sumF (colB aM)) (succ N) (pairT i N) ≐ (gb N i * pw i N) * dM (monus N i) := by
-  refine (sum_scale (colB aM) rMB (succ N) (gb N i * pw i N) (pairT i N) (pairT i N) (.allI (.impI ?_))).eqTrans
+  refine (sum_scale (colB aM) rMB (succ N) (gb N i * pw i N) (pairT i N) (pairT i N) ?_).eqTrans
     (congrMul (.eqRefl _) (reindex_o hi))
-  simp only [shift_pairT]
-  rw [show Syn.shift (gb N i * pw i N) = gb (Syn.shift N) (Syn.shift i) * pw (Syn.shift i) (Syn.shift N) by simp [Syn.shift]]
+  ipra_enter [_hk]
   refine (col_at aM _ _ _).eqTrans ?_
   rw [aM_eq]
   refine .eqTrans ?_ (congrMul (.eqRefl _) (rMB_at _ _ _)).eqSymm
@@ -283,58 +268,41 @@ alias le_of_lt_succ' := Common.le_of_lt_succ
 theorem shift_succ' (a : PTm n) : Syn.shift (succ a) = succ (Syn.shift a) := by simp [Syn.shift]
 
 theorem sumP (N : PTm n) : Γ ⊢[PRAAx] ap2 (sumF pkB) (succ N) N ≐ Rp N := by
-  refine (sum_congr_bounded pkB (oB aP) N (pairT (succ N) N) (succ N) (.allI (.impI ?_))).eqTrans
-    ((fubini aP (succ N) (succ N) N).eqTrans (sum_congr_bounded (pB aP) RPB (pairT (succ N) N) N (succ N) (.allI (.impI ?_))))
-  · have hk := le_of_lt_succ' (by rw [← shift_succ']; exact Prf.hyp0 :
-      (lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (succ (Syn.shift N)))
-    have e : inst2 pkB (var 0) (Syn.shift N) = ff (Syn.shift N) (monus (Syn.shift N) (var 0)) * Ep (Syn.shift N) (var 0) := by
-      simp [inst2]
-    rw [e, shift_pairT, shift_succ']
-    exact (scaled_e hk).eqTrans (oB_at aP _ _ _).eqSymm
-  · have hk := le_of_lt_succ' (by rw [← shift_succ']; exact Prf.hyp0 :
-      (lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (succ (Syn.shift N)))
-    have e : inst2 RPB (var 0) (Syn.shift N) = (gb (Syn.shift N) (var 0) * pw (var 0) (Syn.shift N)) *
-        dP (monus (Syn.shift N) (var 0)) := by simp [inst2]
-    rw [e, shift_pairT, shift_succ', inst2_pB]
-    exact (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans (colsum_e hk)
+  refine (sum_congr_bounded pkB (oB aP) N (pairT (succ N) N) (succ N) ?_).eqTrans
+    ((fubini aP (succ N) (succ N) N).eqTrans (sum_congr_bounded (pB aP) RPB (pairT (succ N) N) N (succ N) ?_))
+  · ipra_enter [hi]
+    refine .eqTrans ?_ (oB_at aP _ _ _).eqSymm
+    simp [inst2]
+    exact scaled_e (le_of_lt_succ' hi)
+  · ipra_enter [hi] using [inst2_pB]
+    simp [inst2]
+    exact (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans (colsum_e (le_of_lt_succ' hi))
 
 theorem sumM (N : PTm n) : Γ ⊢[PRAAx] ap2 (sumF mkB) (succ N) N ≐ Rm N := by
-  refine (sum_congr_bounded mkB (oB aM) N (pairT (succ N) N) (succ N) (.allI (.impI ?_))).eqTrans
-    ((fubini aM (succ N) (succ N) N).eqTrans (sum_congr_bounded (pB aM) RMB (pairT (succ N) N) N (succ N) (.allI (.impI ?_))))
-  · have hk := le_of_lt_succ' (by rw [← shift_succ']; exact Prf.hyp0 :
-      (lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (succ (Syn.shift N)))
-    have e : inst2 mkB (var 0) (Syn.shift N) = ff (Syn.shift N) (monus (Syn.shift N) (var 0)) * Om (Syn.shift N) (var 0) := by
-      simp [inst2]
-    rw [e, shift_pairT, shift_succ']
-    exact (scaled_o hk).eqTrans (oB_at aM _ _ _).eqSymm
-  · have hk := le_of_lt_succ' (by rw [← shift_succ']; exact Prf.hyp0 :
-      (lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (succ (Syn.shift N)))
-    have e : inst2 RMB (var 0) (Syn.shift N) = (gb (Syn.shift N) (var 0) * pw (var 0) (Syn.shift N)) *
-        dM (monus (Syn.shift N) (var 0)) := by simp [inst2]
-    rw [e, shift_pairT, shift_succ', inst2_pB]
-    exact (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans (colsum_o hk)
+  refine (sum_congr_bounded mkB (oB aM) N (pairT (succ N) N) (succ N) ?_).eqTrans
+    ((fubini aM (succ N) (succ N) N).eqTrans (sum_congr_bounded (pB aM) RMB (pairT (succ N) N) N (succ N) ?_))
+  · ipra_enter [hi]
+    refine .eqTrans ?_ (oB_at aM _ _ _).eqSymm
+    simp [inst2]
+    exact scaled_o (le_of_lt_succ' hi)
+  · ipra_enter [hi] using [inst2_pB]
+    simp [inst2]
+    exact (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans (colsum_o (le_of_lt_succ' hi))
 
 theorem split_P (N : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF pkB) (succ N) N ≐ ap2 (sumF hkB) (succ N) N + ap2 (sumF mkB) (succ N) N := by
-  refine (sum_congr_bounded pkB (addBody hkB mkB) N N (succ N) (.allI (.impI ?_))).eqTrans (sum_add _ _ _ _)
-  have hk := le_of_lt_succ' (by rw [← shift_succ']; exact Prf.hyp0 :
-    (lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (succ (Syn.shift N)))
-  rw [inst2_addBody]
-  have e1 : inst2 pkB (var 0) (Syn.shift N) = ff (Syn.shift N) (monus (Syn.shift N) (var 0)) * Ep (Syn.shift N) (var 0) := by
-    simp [inst2]
-  have e2 : inst2 mkB (var 0) (Syn.shift N) = ff (Syn.shift N) (monus (Syn.shift N) (var 0)) * Om (Syn.shift N) (var 0) := by
-    simp [inst2]
-  have e3 : inst2 hkB (var 0) (Syn.shift N) = fact (Syn.shift N) * stir (Syn.shift N) (var 0) := by simp [inst2]
-  rw [e1, e2, e3]
-  ipra_lc -(𝔞(ff (Syn.shift N) (monus (Syn.shift N) (var 0)))) * natEq (stirling_ie (Γ := lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) (Syn.shift N) (var 0)) +
-    𝔞(gle (var 0) (Syn.shift N)) * 𝔞(Bell.nth (Stirling.row (Syn.shift N)) (monus (Syn.shift N) (var 0))) * natEq (ff_fact_k hk)
+  refine (sum_congr_bounded pkB (addBody hkB mkB) N N (succ N) ?_).eqTrans (sum_add _ _ _ _)
+  ipra_enter [hi] using [inst2_addBody]
+  simp [inst2]
+  ipra_lc [Syn.shift] -(𝔞(ff (Syn.shift N) (monus (Syn.shift N) (var 0)))) * natEq (stirling_ie (Syn.shift N) (var 0)) +
+    𝔞(gle (var 0) (Syn.shift N)) * 𝔞(Bell.nth (Stirling.row (Syn.shift N)) (monus (Syn.shift N) (var 0))) *
+      natEq (ff_fact_k (le_of_lt_succ' hi))
 
 theorem sumH (N : PTm n) : Γ ⊢[PRAAx] ap2 (sumF hkB) (succ N) N ≐ fact N * Bell.bell N := by
-  refine (sum_scale hkB BellStirling.tB (succ N) (fact N) N N (.allI (.impI ?_))).eqTrans
+  refine (sum_scale hkB BellStirling.tB (succ N) (fact N) N N ?_).eqTrans
     (congrMul (.eqRefl _) (BellStirling.bell_stirling N))
-  have e3 : inst2 hkB (var 0) (Syn.shift N) = fact (Syn.shift N) * stir (Syn.shift N) (var 0) := by simp [inst2]
-  have e4 : inst2 BellStirling.tB (var 0) (Syn.shift N) = stir (Syn.shift N) (var 0) := by simp [inst2]
-  rw [e3, e4, show Syn.shift (fact N) = fact (Syn.shift N) by simp [Syn.shift]]
+  ipra_enter [_hi]
+  simp [inst2]
   exact .eqRefl _
 
 /-- `eq:bell-finite-dobinski` (and `eq:bell-derangements` with `D_t = d(t)`), cleared of `n!`:

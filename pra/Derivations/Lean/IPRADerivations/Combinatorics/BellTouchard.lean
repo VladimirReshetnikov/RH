@@ -4,6 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 import IPRADerivations.Combinatorics.LegendreFact
 import IPRADerivations.Combinatorics.FallingFactorial
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Touchard's congruence
@@ -70,9 +71,8 @@ theorem weighted_stirling (N : PTm n) : Γ ⊢[PRAAx] J N + bell N ≐ bell (suc
   -- `∑_{k ≤ N} S(N + 1, k + 1) = ∑_{k ≤ N} ((k + 1) S(N, k + 1) + S(N, k))`
   have a2 : Γ ⊢[PRAAx] ap2 (sumF (shiftBody BellStirling.tB)) (succ N) (succ N) ≐
       ap2 (sumF (addBody (shiftBody jB) BellStirling.tB)) (succ N) N := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    have e1 : Syn.shift (succ N) = succ (Syn.shift N) := by simp [Syn.shift]
-    rw [e1, shift_t, inst2_addBody, shift_j, inst2_t]
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hi] using [shift_t, inst2_addBody, shift_j, inst2_t]
     exact stir_rec _ _
   have a3 := sum_add (Γ := Γ) (shiftBody jB) BellStirling.tB (succ N) N
   -- `∑_{k ≤ N + 1} k S(N, k) = 0 + ∑_{k ≤ N} (k + 1) S(N, k + 1)`
@@ -122,19 +122,13 @@ theorem G_split {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (j : PTm n) :
 
 /-- `p ∣ Mid(p, j)`: each middle binomial coefficient is divisible by `p`. -/
 theorem Mid_dvd {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (j : PTm n) : Γ ⊢[PRAAx] dvd p (Mid p j) := by
-  have hq := prime_eq_succ_pred hp
-  refine dvd_congr_left hq.eqSymm (dvd_sum _ (.allI (.impI ?_)))
-  rw [inst2_shiftBody, shift_pairT2]
-  have hp' := (prime_shift hp).wk (ψ := lt (var 0) (Syn.shift (pred p)))
-  have hq' := prime_eq_succ_pred hp'
-  have e : Syn.shift (pred p) = pred (Syn.shift p) := by simp [Syn.shift]
-  have hb := prime_dvd_binom hp' hq' (j := var 0) (q := pred (Syn.shift p)) (by rw [← e]; exact Prf.hyp0)
-  have hgb : _ ⊢[PRAAx] dvd (Syn.shift p) (gb (Syn.shift p) (succ (var 0))) :=
-    dvd_congr (mul_comm _ _) (dvd_mul' hq' _ hb)
-  have ht := dvd_mul' hq' (bell (succ (var 0))) (dvd_mul' hq' (pw (Syn.shift j) (monus (Syn.shift p) (succ (var 0)))) hgb)
-  have hq2 := hq'
-  rw [← e] at hq2
-  exact dvd_congr_left hq2 (dvd_congr (g_at _ _ _).eqSymm ht)
+  refine dvd_congr_left (prime_eq_succ_pred hp).eqSymm (dvd_sum _ ?_)
+  ipra_enter [hi] with [hp] using [inst2_shiftBody]
+  have hq' := prime_eq_succ_pred hp
+  have hb := prime_dvd_binom hp hq' (j := var 0) (q := pred (Syn.shift p)) hi
+  have hgb : _ ⊢[PRAAx] dvd _ (gb _ (succ (var 0))) := dvd_congr (mul_comm _ _) (dvd_mul' hq' _ hb)
+  exact dvd_congr_left hq' (dvd_congr (g_at _ _ _).eqSymm
+    (dvd_mul' hq' (bell (succ (var 0))) (dvd_mul' hq' _ hgb)))
 
 /-! ## The Spivey sum at a prime -/
 
@@ -196,67 +190,45 @@ theorem spivey_prime {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N : PTm n) :
   have s0 := spivey (Γ := Γ) p N
   have pt : Γ ⊢[PRAAx] ap2 (sumF (addBody fB aB)) (succ N) (pairT N p) ≐
       ap2 (sumF (addBody (addBody jB2 cB) qB)) (succ N) (pairT N p) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT2, inst2_addBody, inst2_addBody, inst2_addBody]
-    have hp' := (prime_shift hp).wk (ψ := lt (var 0) (Syn.shift (succ N)))
-    have g := natEq (congrMul (.eqRefl (stir (Syn.shift N) (var 0))) (G_split hp' (var 0)))
-    have fw := natEq (congrMul (.eqRefl (stir (Syn.shift N) (var 0))) (fermat_witness hp' (var 0)))
-    have f1 := natEq (f_at (Γ := lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) (var 0) (Syn.shift N) (Syn.shift p))
-    have a1 := natEq (aB_at (Γ := lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) (var 0) (Syn.shift N) (Syn.shift p))
-    have c1 := natEq (cB_at (Γ := lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) (var 0) (Syn.shift N) (Syn.shift p))
-    have j1 := natEq (jB2_at (Γ := lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) (var 0) (Syn.shift N) (Syn.shift p))
-    have q1 := natEq (qB_at (Γ := lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) (var 0) (Syn.shift N) (Syn.shift p))
-    apply deriveNat; ipra_simps
-    linear_combination f1 + a1 - j1 - c1 - q1 + g + fw
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hi] with [hp] using [inst2_addBody]
+    ipra_lc [Syn.shift] natEq (f_at (var 0) (Syn.shift N) (Syn.shift p)) + natEq (aB_at (var 0) (Syn.shift N) (Syn.shift p)) -
+      natEq (jB2_at (var 0) (Syn.shift N) (Syn.shift p)) - natEq (cB_at (var 0) (Syn.shift N) (Syn.shift p)) -
+      natEq (qB_at (var 0) (Syn.shift N) (Syn.shift p)) +
+      natEq (congrMul (.eqRefl (stir (Syn.shift N) (var 0))) (G_split hp (var 0))) +
+      natEq (congrMul (.eqRefl (stir (Syn.shift N) (var 0))) (fermat_witness hp (var 0)))
   have s1 := sum_add (Γ := Γ) fB aB (succ N) (pairT N p)
   have s2 := sum_add (Γ := Γ) (addBody jB2 cB) qB (succ N) (pairT N p)
   have s3 := sum_add (Γ := Γ) jB2 cB (succ N) (pairT N p)
   have s4 : Γ ⊢[PRAAx] ap2 (sumF jB2) (succ N) (pairT N p) ≐ J N := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT2, inst2_j]
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hi] using [inst2_j]
     exact jB2_at _ _ _
   have s5 : Γ ⊢[PRAAx] ap2 (sumF cB) (succ N) (pairT N p) ≐ bell p * ap2 (sumF BellStirling.tB) (succ N) N := by
-    refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT2, inst2_t]
-    have e : Syn.shift (bell p) = bell (Syn.shift p) := by simp [Syn.shift]
-    rw [e]
+    refine sum_scale _ _ _ _ _ _ ?_
+    ipra_enter [_hi] using [inst2_t]
     exact (cB_at _ _ _).eqTrans (mul_comm _ _)
   have s6 : Γ ⊢[PRAAx] ap2 (sumF BellStirling.tB) (succ N) N ≐ bell N := bell_stirling N
-  have a := natEq s0; have b := natEq pt; have c := natEq s1; have d := natEq s2; have e := natEq s3
-  have f := natEq s4; have g := natEq s5; have h := natEq s6
-  apply deriveNat; ipra_simps
-  linear_combination -a - c + b + d + e + f + g + 𝔞 (bell p) * h
+  ipra_lc -natEq s0 - natEq s1 + natEq pt + natEq s2 + natEq s3 + natEq s4 + natEq s5 + 𝔞 (bell p) * natEq s6
 
 theorem aB_dvd {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N : PTm n) :
     Γ ⊢[PRAAx] dvd p (ap2 (sumF aB) (succ N) (pairT N p)) := by
-  have hq := prime_eq_succ_pred hp
-  refine dvd_congr_left hq.eqSymm (dvd_sum _ (.allI (.impI ?_)))
-  rw [shift_pairT2]
-  have hq' := prime_eq_succ_pred ((prime_shift hp).wk (ψ := lt (var 0) (Syn.shift (succ N))))
-  have hq2 := hq'
-  have e : Syn.shift (pred p) = pred (Syn.shift p) := by simp [Syn.shift]
-  rw [← e] at hq2
-  refine dvd_congr_left hq2 (dvd_of_eq' hq' (w := stir (Syn.shift N) (var 0) * quo (var 0) (Syn.shift p)) ?_)
+  refine dvd_congr_left (prime_eq_succ_pred hp).eqSymm (dvd_sum _ ?_)
+  ipra_enter [_hi] with [hp]
+  have hq' := prime_eq_succ_pred hp
+  refine dvd_congr_left hq' (dvd_of_eq' hq' (w := stir (Syn.shift N) (var 0) * quo (var 0) (Syn.shift p)) ?_)
   refine (aB_at _ _ _).eqTrans ?_
-  ipra_ring
+  ipra_lc [Syn.shift]
 
 theorem qB_dvd {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N : PTm n) :
     Γ ⊢[PRAAx] dvd p (ap2 (sumF qB) (succ N) (pairT N p)) := by
-  have hq := prime_eq_succ_pred hp
-  refine dvd_congr_left hq.eqSymm (dvd_sum _ (.allI (.impI ?_)))
-  rw [shift_pairT2]
-  have hp' := (prime_shift hp).wk (ψ := lt (var 0) (Syn.shift (succ N)))
-  have hq' := prime_eq_succ_pred hp'
-  have hq2 := hq'
-  have e : Syn.shift (pred p) = pred (Syn.shift p) := by simp [Syn.shift]
-  rw [← e] at hq2
-  have m := eq_of_dvd' hq' (Mid_dvd hp' (var 0))
-  refine dvd_congr_left hq2 (dvd_of_eq' hq' (w := stir (Syn.shift N) (var 0) *
+  refine dvd_congr_left (prime_eq_succ_pred hp).eqSymm (dvd_sum _ ?_)
+  ipra_enter [_hi] with [hp]
+  have hq' := prime_eq_succ_pred hp
+  refine dvd_congr_left hq' (dvd_of_eq' hq' (w := stir (Syn.shift N) (var 0) *
     (quo (pw (var 0) (Syn.shift p)) (Syn.shift p) + quo (Mid (Syn.shift p) (var 0)) (Syn.shift p))) ?_)
   refine (qB_at _ _ _).eqTrans ?_
-  have m' := natEq (congrMul (.eqRefl (stir (Syn.shift N) (var 0))) m)
-  apply deriveNat; ipra_simps
-  linear_combination m'
+  ipra_lc [Syn.shift] natEq (congrMul (.eqRefl (stir (Syn.shift N) (var 0))) (eq_of_dvd' hq' (Mid_dvd hp (var 0))))
 
 /-- Witness form: `B_{p+N} + B_N + p x = B_{N+1} + B_p B_N + p y`. -/
 theorem touchard_witness {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N : PTm n) :
@@ -320,30 +292,19 @@ theorem stir_diag (N : PTm n) : Γ ⊢[PRAAx] stir N N ≐ one := by
 /-- A prime does not divide `k!` for `k < p`: the step uses Euclid's lemma on `k! (k + 1)`. -/
 theorem not_dvd_fact {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (K : PTm n) (hK : Γ ⊢[PRAAx] lt K p) :
     Γ ⊢[PRAAx] neg (dvd p (ap2 factF K zero)) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift p) ⟶ neg (dvd (Syn.shift p) (ap2 factF (var 0) zero))) := by
-    ipra_qfind (⟨lt_QF _ _, trivial, trivial⟩) [subst_lt, subst_neg, subst_ap2, Syn.repl_succ]
-    · have h2 : Γ ⊢[PRAAx] le two p := Prf.andE₁ hp
-      refine .impI (.impI (.impE (AnalyticNumberTheory.ValuationMul.not_dvd_one h2.wk.wk) ?_))
-      exact (congrAp2 remF (fact_zero _).eqSymm (.eqRefl _)).eqTrans Prf.hyp0
-    · have hp' := prime_shift hp
-      refine .impI (.impI ?_)
-      let φ : Fm PTm (n + 1) := lt (var 0) (Syn.shift p) ⟶ neg (dvd (Syn.shift p) (ap2 factF (var 0) zero))
-      let C : List (Fm PTm (n + 1)) := [dvd (Syn.shift p) (ap2 factF (succ (var 0)) zero),
-        lt (succ (var 0)) (Syn.shift p), φ] ++ Γ.map Fm.shift
-      have hpc : C ⊢[PRAAx] prime (Syn.shift p) := hp'.wk.wk.wk
-      have hlt : C ⊢[PRAAx] lt (succ (var 0)) (Syn.shift p) := Prf.hyp1
-      have ih : C ⊢[PRAAx] φ := Prf.hyp1.wk
-      have d : C ⊢[PRAAx] dvd (Syn.shift p) (ap2 factF (var 0) zero * succ (var 0)) :=
-        (congrAp2 remF (fact_succ _ _).eqSymm (.eqRefl _)).eqTrans Prf.hyp0
-      refine .orE (euclid_lemma_at hpc d) ?_ ?_
-      · exact .impE (.impE ih.wk (le_trans (le_succ_self _) hlt.wk)) Prf.hyp0
-      · have l := DiophantineNumberTheory.Coprime.dvd_le' (prime_eq_succ_pred hpc.wk) Prf.hyp0
-          (congrSucc (pred_succ (var 0)).eqSymm)
-        exact lt_irrefl _ _ (le_trans hlt.wk l)
-  have i := Prf.allE K hall
-  simp only [Fm.subst_imp, subst_lt, subst_neg, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] at i
-  exact .impE i hK
+  ipra_qfind_upto K with (neg (dvd (Syn.shift p) (ap2 factF (var 0) zero))) (⟨trivial, trivial⟩)
+  · refine .impI (.impE (AnalyticNumberTheory.ValuationMul.not_dvd_one (Prf.andE₁ hp).wk) ?_)
+    exact (congrAp2 remF (fact_zero _).eqSymm (.eqRefl _)).eqTrans Prf.hyp0
+  · ipra_step [ih, hlt] with [hp, hK]
+    ipra_enter [hd] with [ih, hlt, hp, hK]
+    have d := (congrAp2 remF (fact_succ _ _).eqSymm (.eqRefl _)).eqTrans hd
+    refine .orE (euclid_lemma_at hp d) ?_ ?_
+    · ipra_branch h1 with [ih]
+      exact .impE ih h1
+    · ipra_branch h2 with [hp, hlt, hK]
+      have l := DiophantineNumberTheory.Coprime.dvd_le' (prime_eq_succ_pred hp) h2
+        (congrSucc (pred_succ (var 0)).eqSymm)
+      exact lt_irrefl _ _ (le_trans (le_trans (Order.succ_le_succ hlt) hK) l)
 
 /-! ## `p ∣ S(p, k)` for `2 ≤ k < p` -/
 
@@ -368,15 +329,11 @@ theorem stir_dvd_step {p K2 : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hK : Γ ⊢[P
     apply deriveNat; ipra_simps; linear_combination e
   have tail : Γ ⊢[PRAAx] ap2 (sumF (offB StirlingPowers.tB)) (monus p (succ (succ K2)))
       (pairT (succ (succ (succ K2))) (pairT p (succ (succ K2)))) ≐ zero := by
-    refine (sum_congr_bounded (offB StirlingPowers.tB) Vandermonde.zB
-      (pairT (succ (succ (succ K2))) (pairT p (succ (succ K2))))
-      (pairT (succ (succ (succ K2))) (pairT p (succ (succ K2)))) _ (.allI (.impI ?_))).eqTrans (Vandermonde.zsum _ _)
-    rw [shift_pairT2, shift_pairT2, Vandermonde.inst2_z, inst2_offB]
+    refine (sum_congr_bounded (offB StirlingPowers.tB) Vandermonde.zB _ _ _ ?_).eqTrans
+      (Vandermonde.zsum _ (pairT (succ (succ (succ K2))) (pairT p (succ (succ K2)))))
+    ipra_enter [_hi] using [Vandermonde.inst2_z, inst2_offB]
     refine (congrInst2 _ (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans ((tB_at' _ _ _).eqTrans ?_)
-    refine (congrMul (.eqRefl _) (StirlingPowers.ff_zero_above ?_)).eqTrans (mul_zero _)
-    have e3 : Syn.shift (succ (succ (succ K2))) = succ (Syn.shift (succ (succ K2))) := by simp [Syn.shift]
-    rw [e3]
-    exact le_add_right _ _
+    exact (congrMul (.eqRefl _) (StirlingPowers.ff_zero_above (le_add_right _ _))).eqTrans (mul_zero _)
   have whole : Γ ⊢[PRAAx] ap2 (sumF StirlingPowers.tB) (succ p) (pairT p (succ (succ K2))) ≐
       ap2 (sumF StirlingPowers.tB) (succ (succ (succ K2))) (pairT p (succ (succ K2))) :=
     (congrAp2 _ eD (.eqRefl _)).eqTrans ((sum_split _ _ _ _).eqTrans ((congrAdd (.eqRefl _) tail).eqTrans (add_zero _)))
@@ -396,18 +353,13 @@ theorem stir_dvd_step {p K2 : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hK : Γ ⊢[P
       stir p (succ (succ K2)) * ap2 factF (succ (succ K2)) zero :=
     (tB_at' _ _ _).eqTrans (congrMul (.eqRefl _) (FallingFactorial.ff_self _))
   -- the middle terms are divisible by `p`
-  have ih' : Γ.map Fm.shift ⊢[PRAAx] ap2 (sumF rvB) (Syn.shift K2) (Syn.shift p) ≐ zero := by
-    simpa [Fm.shift, Syn.shift] using ih.shift
   have mid : Γ ⊢[PRAAx] dvd p (ap2 (sumF (shiftBody (shiftBody StirlingPowers.tB))) K2 (pairT p (succ (succ K2)))) := by
-    refine dvd_congr_left hq.eqSymm (dvd_sum _ (.allI (.impI ?_)))
-    rw [inst2_shiftBody, inst2_shiftBody, shift_pairT2]
-    have z := sum_zero_elim rvB (ih'.wk (ψ := lt (var 0) (Syn.shift K2))) Prf.hyp0
+    refine dvd_congr_left hq.eqSymm (dvd_sum _ ?_)
+    ipra_enter [hi] with [hp, ih] using [inst2_shiftBody]
+    have z := sum_zero_elim rvB ih hi
     rw [inst2_rv] at z
-    have hq' := prime_eq_succ_pred ((prime_shift hp).wk (ψ := lt (var 0) (Syn.shift K2)))
-    have hq2 := hq'
-    have e : Syn.shift (pred p) = pred (Syn.shift p) := by simp [Syn.shift]
-    rw [← e] at hq2
-    exact dvd_congr_left hq2 (dvd_congr (tB_at' _ _ _).eqSymm (dvd_mul' hq' _ z))
+    have hq' := prime_eq_succ_pred hp
+    exact dvd_congr_left hq' (dvd_congr (tB_at' _ _ _).eqSymm (dvd_mul' hq' _ z))
   -- Fermat: `K^p ≡ K`, hence `p ∣ S(p, K) K!`
   have a1 := natEq pw1; have a2 := natEq whole; have a3 := natEq c1; have a4 := natEq c2; have a5 := natEq c3
   have b0 := natEq t0; have b1 := natEq t1; have bK := natEq tK
@@ -424,23 +376,12 @@ theorem stir_dvd_step {p K2 : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hK : Γ ⊢[P
 /-- `p ∣ S(p, i + 2)` for all `i < K₂` whenever `K₂ + 2 ≤ p`, by induction on `K₂`. -/
 theorem all_viol {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) {K2 : PTm n} (h : Γ ⊢[PRAAx] le (succ (succ K2)) p) :
     Γ ⊢[PRAAx] ap2 (sumF rvB) K2 p ≐ zero := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (succ (succ (var 0))) (Syn.shift p) ⟶
-      ap2 (sumF rvB) (var 0) (Syn.shift p) ≐ zero) := by
-    ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_le, subst_ap2]
-    · exact .impI (sum_zero _ _)
-    · refine .impI ?_
-      let C : List (Fm PTm (n + 1)) := [le (succ (succ (succ (var 0)))) (Syn.shift p),
-          le (succ (succ (var 0))) (Syn.shift p) ⟶ ap2 (sumF rvB) (var 0) (Syn.shift p) ≐ zero] ++ Γ.map Fm.shift
-      have hp' : C ⊢[PRAAx] prime (Syn.shift p) := (prime_shift hp).wk.wk
-      have ih : C ⊢[PRAAx] ap2 (sumF rvB) (var 0) (Syn.shift p) ≐ zero :=
-        Prf.impE Prf.hyp1 (le_trans (le_succ_self (succ (succ (var 0)))) Prf.hyp0)
-      have st := stir_dvd_step hp' Prf.hyp0 ih
-      refine (sum_succ' _ _ _).eqTrans ((congrAdd ih ?_).eqTrans (add_zero _))
-      rw [inst2_rv]; exact st
-  have i := Prf.allE K2 hall
-  simp only [Fm.subst_imp, subst_le, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at i
-  exact .impE i h
+  ipra_qfind_upto K2 with (ap2 (sumF rvB) (var 0) (Syn.shift p) ≐ zero)
+  · exact sum_zero _ _
+  · ipra_step [ih, hlt] with [hp, h]
+    have st := stir_dvd_step hp (le_trans (Order.succ_le_succ (Order.succ_le_succ hlt)) h) ih
+    refine (sum_succ' _ _ _).eqTrans ((congrAdd ih ?_).eqTrans (add_zero _))
+    rw [inst2_rv]; exact st
 
 /-! ## `B_p ≡ 2` and Touchard's congruence -/
 
@@ -467,18 +408,12 @@ theorem bell_prime {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
   have tp : Γ ⊢[PRAAx] stir p (succ (succ (monus p two))) ≐ one :=
     (congrStir (.eqRefl _) e2.eqSymm).eqTrans (stir_diag p)
   have viol := all_viol hp (K2 := monus p two) (le_congr e2 (.eqRefl _) (le_refl p))
-  have viol' : Γ.map Fm.shift ⊢[PRAAx] ap2 (sumF rvB) (Syn.shift (monus p two)) (Syn.shift p) ≐ zero := by
-    simpa [Fm.shift, Syn.shift] using viol.shift
   have mid : Γ ⊢[PRAAx] dvd p (ap2 (sumF (shiftBody (shiftBody BellStirling.tB))) (monus p two) p) := by
-    refine dvd_congr_left hq.eqSymm (dvd_sum _ (.allI (.impI ?_)))
-    rw [inst2_shiftBody, inst2_shiftBody, inst2_t]
-    have z := sum_zero_elim rvB (viol'.wk (ψ := lt (var 0) (Syn.shift (monus p two)))) Prf.hyp0
+    refine dvd_congr_left hq.eqSymm (dvd_sum _ ?_)
+    ipra_enter [hi] with [hp, viol] using [inst2_shiftBody, inst2_t]
+    have z := sum_zero_elim rvB viol hi
     rw [inst2_rv] at z
-    have hq' := prime_eq_succ_pred ((prime_shift hp).wk (ψ := lt (var 0) (Syn.shift (monus p two))))
-    have hq2 := hq'
-    have e : Syn.shift (pred p) = pred (Syn.shift p) := by simp [Syn.shift]
-    rw [← e] at hq2
-    exact dvd_congr_left hq2 z
+    exact dvd_congr_left (prime_eq_succ_pred hp) z
   ipra_lc -natEq b + natEq cg + natEq c1 + natEq c2 + natEq c3 + natEq t0 + natEq t1 + natEq tp +
     natEq (eq_of_dvd' hq mid)
 

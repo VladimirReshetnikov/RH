@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.FactorOperatio
 import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
 import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianRationalValueEquality
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Scalar observations of the SAME actual runtime polynomial determinant
@@ -51,16 +52,14 @@ theorem constant_cell_length (A m r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hj :
   (congrFst (constant_lookup _ _ _ _ hr hj)).eqTrans (singleton_length _)
 theorem constant_row_cells (A m r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     rowCells (constantTable A m) m zero r := by
-  refine .allI (.impI ?_)
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hr.shift
-  simpa only [Syn.shift,subst_constantTable,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using
-    constant_cell_length (Syn.shift A) (Syn.shift m) (Syn.shift r) (var 0) rs.wk Prf.hyp0
+  ipra_enter [hj] with [hr]
+  exact constant_cell_length _ _ _ _ hr hj
 theorem constant_shape (A m : PTm n) : Γ ⊢[PRAAx] tableShape (constantTable A m) m zero := by
-  refine .andI (table_length _ _ _ _) (.andI (.allI (.impI ?_)) (.allI (.impI ?_)))
-  · simpa only [Syn.shift,subst_constantTable,constantTable,GaussianRationalFiberVandermonde.subst_table] using
-      table_row_length constantBody (Syn.shift m) (Syn.shift m) (Syn.shift A) (var 0) Prf.hyp0
-  · simpa only [Syn.shift,subst_constantTable,ConciseIPRA.PTm.subst_zero] using
-      constant_row_cells (Syn.shift A) (Syn.shift m) (var 0) Prf.hyp0
+  refine .andI (table_length _ _ _ _) (.andI ?_ ?_)
+  · ipra_enter [hr]
+    exact table_row_length constantBody _ _ _ _ hr
+  · ipra_enter [hr]
+    exact constant_row_cells _ _ _ hr
 
 theorem constant_cell_evaluation (A m r j z : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     evaluate (cell (constantTable A m) r j) z ≐ recode (cell A r j) :=
@@ -93,22 +92,14 @@ theorem factor_body_at (A m w i : PTm n) : Γ ⊢[PRAAx]
 
 theorem constant_scalar_product (A m w z : PTm n) : Γ ⊢[PRAAx]
     scalarProduct (constantTable A m) m zero w z m ≐ rawProduct A m w := by
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual GaussianRationalAdjacentProduct.evaluatedFactorBody
-      (GaussianRationalFiniteProduct.recodeBody factorBody) m
-      (GaussianRationalAdjacentProduct.factorData (constantTable A m) m zero w z) (factorData A m w) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 GaussianRationalAdjacentProduct.evaluatedFactorBody (var 0)
-        (GaussianRationalAdjacentProduct.factorData (constantTable (Syn.shift A) (Syn.shift m)) (Syn.shift m) zero (Syn.shift w) (Syn.shift z)) ≐
-        recode (inst2 factorBody (var 0) (factorData (Syn.shift A) (Syn.shift m) (Syn.shift w))) :=
-      (GaussianRationalAdjacentProduct.evaluated_factor_at _ _ _ _ _ _).eqTrans
-        ((constant_cell_evaluation _ _ _ _ _ (Foundations.RuntimePermutationWords.digit_bound _ _ _ Prf.hyp0) Prf.hyp0).eqTrans
-          (recode_congr (factor_body_at _ _ _ _)).eqSymm)
-    simpa only [Δ,Syn.shift,GaussianRationalFiniteProduct.recode_body_at,GaussianRationalAdjacentProduct.subst_factorData,
-      subst_constantTable,subst_factorData,ConciseIPRA.PTm.subst_zero] using e
-  exact (GaussianRationalAdjacentProduct.scalar_product_as_qprod _ _ _ _ _ _).eqTrans
-    ((GaussianRationalFiniteProduct.product_congr_bounded _ _ _ _ _ terms).eqTrans
+  refine (GaussianRationalAdjacentProduct.scalar_product_as_qprod _ _ _ _ _ _).eqTrans
+    ((GaussianRationalFiniteProduct.product_congr_bounded _ (GaussianRationalFiniteProduct.recodeBody factorBody)
+      m _ (factorData A m w) ?_).eqTrans
       (GaussianRationalFiniteProduct.product_recode factorBody m (factorData A m w)))
+  ipra_enter [hi] using [GaussianRationalFiniteProduct.recode_body_at]
+  exact (GaussianRationalAdjacentProduct.evaluated_factor_at _ _ _ _ _ _).eqTrans
+    ((constant_cell_evaluation _ _ _ _ _ (Foundations.RuntimePermutationWords.digit_bound _ _ _ hi) hi).eqTrans
+      (recode_congr (factor_body_at _ _ _ _)).eqSymm)
 
 def signedTerm (A m t : PTm n) : PTm n := qmul (signPoint m (GaussianPolynomialDeterminant.wordCode m t))
   (rawProduct A m (GaussianPolynomialDeterminant.wordCode m t))
@@ -123,20 +114,11 @@ theorem signed_body_at (A m t : PTm n) : Γ ⊢[PRAAx] inst2 signedBody t (pairT
   ipra_congr (signedTerm (var 0) (var 1) (var 2) : PTm 3) with [fst_pair _ _, snd_pair _ _, .eqRefl t]
 
 theorem scalar_leibniz (A m : PTm n) : Γ ⊢[PRAAx] scalarDet A m ≐ scalarSum A m := by
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual GaussianPolynomialDeterminant.valueBody signedBody
-      (Foundations.RuntimePermutationWords.count m)
-      (GaussianPolynomialDeterminantTerms.data (constantTable A m) m zero qzero) (pairT A m) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift (Foundations.RuntimePermutationWords.count m)) :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 GaussianPolynomialDeterminant.valueBody (var 0)
-        (GaussianPolynomialDeterminantTerms.data (constantTable (Syn.shift A) (Syn.shift m)) (Syn.shift m) zero qzero) ≐
-        inst2 signedBody (var 0) (pairT (Syn.shift A) (Syn.shift m)) :=
-      (GaussianPolynomialDeterminant.value_body_at _ _ _ _ _).eqTrans
-        ((qmul_congr (.eqRefl _) (constant_scalar_product _ _ _ _)).eqTrans (signed_body_at _ _ _).eqSymm)
-    simpa only [Δ,Syn.shift,GaussianPolynomialDeterminantTerms.subst_data,subst_constantTable,subst_pairT,
-      ConciseIPRA.PTm.subst_zero,GaussianRationalHorner.subst_qzero] using e
-  exact (GaussianPolynomialDeterminant.evaluation_leibniz _ _ _ _ (constant_shape A m)).eqTrans
-    (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms)
+  refine (GaussianPolynomialDeterminant.evaluation_leibniz _ _ _ _ (constant_shape A m)).eqTrans
+    (GaussianRationalFiniteSum.sum_congr_bounded _ signedBody _ _ (pairT A m) ?_)
+  ipra_enter [_ht]
+  exact (GaussianPolynomialDeterminant.value_body_at _ _ _ _ _).eqTrans
+    ((qmul_congr (.eqRefl _) (constant_scalar_product _ _ _ _)).eqTrans (signed_body_at _ _ _).eqSymm)
 
 /-- Only bounded original cell VALUE equations, with independent query codes. -/
 def rowValuesEqual (M N m r z y : PTm n) : Fm PTm n := .all
@@ -150,34 +132,24 @@ ipra_subst cellValuesEqual [Syn.subst_shift, Syn.shift_subst]
 theorem cell_value_at (M N m z y r j : PTm n) (h : Γ ⊢[PRAAx] cellValuesEqual M N m z y)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     evaluate (cell M r j) z ≐ evaluate (cell N r j) y := by
-  have outer : Γ ⊢[PRAAx] lt r m ⟶ rowValuesEqual M N m r z y := by simpa [cellValuesEqual] using h.allE r
-  have inner : Γ ⊢[PRAAx] lt j m ⟶ evaluate (cell M r j) z ≐ evaluate (cell N r j) y := by
-    simpa [rowValuesEqual] using (Prf.impE outer hr).allE j
-  exact .impE inner hj
+  have row : Γ ⊢[PRAAx] rowValuesEqual M N m r z y := by
+    ipra_elim h at r with [hr] using [cellValuesEqual]
+  ipra_elim row at j with [hj] using [rowValuesEqual]
 
 /-- The SAME original scalarProduct program observes only the bounded cells.
 No table shape is required until evaluation of the polynomial determinant. -/
 theorem scalar_products_congr_values (M N m L K w z y : PTm n)
     (h : Γ ⊢[PRAAx] cellValuesEqual M N m z y) : Γ ⊢[PRAAx]
     scalarProduct M m L w z m ≐ scalarProduct N m K w y m := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] cellValuesEqual (Syn.shift M) (Syn.shift N) (Syn.shift m) (Syn.shift z) (Syn.shift y) := by
-    simpa only [Fm.shift,subst_cellValuesEqual,Syn.shift] using h.shift
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual GaussianRationalAdjacentProduct.evaluatedFactorBody
-      GaussianRationalAdjacentProduct.evaluatedFactorBody m
-      (GaussianRationalAdjacentProduct.factorData M m L w z) (GaussianRationalAdjacentProduct.factorData N m K w y) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 GaussianRationalAdjacentProduct.evaluatedFactorBody (var 0)
-        (GaussianRationalAdjacentProduct.factorData (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (Syn.shift z)) ≐
-        inst2 GaussianRationalAdjacentProduct.evaluatedFactorBody (var 0)
-          (GaussianRationalAdjacentProduct.factorData (Syn.shift N) (Syn.shift m) (Syn.shift K) (Syn.shift w) (Syn.shift y)) :=
-      (GaussianRationalAdjacentProduct.evaluated_factor_at _ _ _ _ _ _).eqTrans
-        ((cell_value_at _ _ _ _ _ _ _ hs.wk (Foundations.RuntimePermutationWords.digit_bound _ _ _ Prf.hyp0) Prf.hyp0).eqTrans
-          (GaussianRationalAdjacentProduct.evaluated_factor_at _ _ _ _ _ _).eqSymm)
-    simpa only [Δ,Syn.shift,GaussianRationalAdjacentProduct.subst_factorData] using e
-  exact (GaussianRationalAdjacentProduct.scalar_product_as_qprod _ _ _ _ _ _).eqTrans
-    ((GaussianRationalFiniteProduct.product_congr_bounded _ _ _ _ _ terms).eqTrans
+  refine (GaussianRationalAdjacentProduct.scalar_product_as_qprod _ _ _ _ _ _).eqTrans
+    ((GaussianRationalFiniteProduct.product_congr_bounded _ GaussianRationalAdjacentProduct.evaluatedFactorBody
+      m (GaussianRationalAdjacentProduct.factorData M m L w z)
+      (GaussianRationalAdjacentProduct.factorData N m K w y) ?_).eqTrans
       (GaussianRationalAdjacentProduct.scalar_product_as_qprod _ _ _ _ _ _).eqSymm)
+  ipra_enter [hi] with [h]
+  exact (GaussianRationalAdjacentProduct.evaluated_factor_at _ _ _ _ _ _).eqTrans
+    ((cell_value_at _ _ _ _ _ _ _ h (Foundations.RuntimePermutationWords.digit_bound _ _ _ hi) hi).eqTrans
+      (GaussianRationalAdjacentProduct.evaluated_factor_at _ _ _ _ _ _).eqSymm)
 
 /-- Different numerical polynomial widths and queries are allowed; no outer table equality. -/
 theorem determinant_evaluation_congr (M N m L K z y : PTm n)
@@ -185,38 +157,24 @@ theorem determinant_evaluation_congr (M N m L K z y : PTm n)
     (h : Γ ⊢[PRAAx] cellValuesEqual M N m z y) : Γ ⊢[PRAAx]
     evaluate (GaussianPolynomialDeterminant.determinant M m L) z ≐
       evaluate (GaussianPolynomialDeterminant.determinant N m K) y := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] cellValuesEqual (Syn.shift M) (Syn.shift N) (Syn.shift m) (Syn.shift z) (Syn.shift y) := by
-    simpa only [Fm.shift,subst_cellValuesEqual,Syn.shift] using h.shift
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual GaussianPolynomialDeterminant.valueBody GaussianPolynomialDeterminant.valueBody
-      (Foundations.RuntimePermutationWords.count m) (GaussianPolynomialDeterminantTerms.data M m L z) (GaussianPolynomialDeterminantTerms.data N m K y) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift (Foundations.RuntimePermutationWords.count m)) :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 GaussianPolynomialDeterminant.valueBody (var 0)
-        (GaussianPolynomialDeterminantTerms.data (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift z)) ≐
-        inst2 GaussianPolynomialDeterminant.valueBody (var 0)
-          (GaussianPolynomialDeterminantTerms.data (Syn.shift N) (Syn.shift m) (Syn.shift K) (Syn.shift y)) :=
-      (GaussianPolynomialDeterminant.value_body_at _ _ _ _ _).eqTrans
-        ((qmul_congr (.eqRefl _) (scalar_products_congr_values _ _ _ _ _ _ _ _ hs.wk)).eqTrans
-          (GaussianPolynomialDeterminant.value_body_at _ _ _ _ _).eqSymm)
-    simpa only [Δ,Syn.shift,GaussianPolynomialDeterminantTerms.subst_data] using e
-  exact (GaussianPolynomialDeterminant.evaluation_leibniz _ _ _ _ hM).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
+  refine (GaussianPolynomialDeterminant.evaluation_leibniz _ _ _ _ hM).eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ GaussianPolynomialDeterminant.valueBody
+      (Foundations.RuntimePermutationWords.count m)
+      (GaussianPolynomialDeterminantTerms.data M m L z)
+      (GaussianPolynomialDeterminantTerms.data N m K y) ?_).eqTrans
       (GaussianPolynomialDeterminant.evaluation_leibniz _ _ _ _ hN).eqSymm)
+  ipra_enter [_ht] with [h]
+  exact (GaussianPolynomialDeterminant.value_body_at _ _ _ _ _).eqTrans
+    ((qmul_congr (.eqRefl _) (scalar_products_congr_values _ _ _ _ _ _ _ _ h)).eqTrans
+      (GaussianPolynomialDeterminant.value_body_at _ _ _ _ _).eqSymm)
 
 /-- A real evaluated-table constructor binds the scalar observer to arbitrary polynomial inputs. -/
 theorem determinant_evaluation_specialization (M m L z : PTm n) (hM : Γ ⊢[PRAAx] tableShape M m L) : Γ ⊢[PRAAx]
     evaluate (GaussianPolynomialDeterminant.determinant M m L) z ≐ scalarDet (evaluatedTable M m z) m := by
-  have terms : Γ ⊢[PRAAx] cellValuesEqual M (constantTable (evaluatedTable M m z) m) m z qzero := by
-    refine .allI (.impI (.allI (.impI ?_)))
-    let Δ := lt (var 0) (Syn.shift (Syn.shift m)) :: List.map Fm.shift (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
-    have rr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) :=
-      (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift m) Prf.hyp0).wk
-    have jj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift m)) := Prf.hyp0
-    have e := (constant_cell_evaluation (Γ := Δ) (evaluatedTable (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift z)))
-      (Syn.shift (Syn.shift m)) (var 1) (var 0) qzero rr jj).eqTrans
-        ((recode_eq _ (evaluated_canonical _ _ _ _ _ rr jj)).eqTrans (evaluated_lookup _ _ _ _ _ rr jj))
-    simpa only [Δ,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one,subst_evaluatedTable,subst_constantTable,GaussianRationalHorner.subst_qzero] using e.eqSymm
-  exact determinant_evaluation_congr _ _ _ _ _ _ _ hM (constant_shape _ _) terms
+  refine determinant_evaluation_congr _ _ _ _ _ _ _ hM (constant_shape _ _) ?_
+  ipra_enter [rr, jj]
+  exact ((constant_cell_evaluation _ _ (var 1) (var 0) qzero rr jj).eqTrans
+    ((recode_eq _ (evaluated_canonical _ _ _ _ _ rr jj)).eqTrans (evaluated_lookup _ _ _ _ _ rr jj))).eqSymm
 
 /-- Native decoded FIELD equality of original scalar cells, not raw code equality. -/
 def scalarRowEqual (A B m r : PTm n) : Fm PTm n := .all (lt (var 0) (Syn.shift m) ⟶
@@ -229,26 +187,16 @@ ipra_subst scalarCellsEqual [Syn.subst_shift, Syn.shift_subst]
 theorem scalar_cell_at (A B m r j : PTm n) (h : Γ ⊢[PRAAx] scalarCellsEqual A B m)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     GaussianRationalValueEquality.valueEqual (cell A r j) (cell B r j) := by
-  have outer : Γ ⊢[PRAAx] lt r m ⟶ scalarRowEqual A B m r := by simpa [scalarCellsEqual] using h.allE r
-  have inner : Γ ⊢[PRAAx] lt j m ⟶ GaussianRationalValueEquality.valueEqual (cell A r j) (cell B r j) := by
-    simpa [scalarRowEqual] using (Prf.impE outer hr).allE j
-  exact .impE inner hj
+  have row : Γ ⊢[PRAAx] scalarRowEqual A B m r := by
+    ipra_elim h at r with [hr] using [scalarCellsEqual]
+  ipra_elim row at j with [hj] using [scalarRowEqual]
 
 theorem scalar_det_congr (A B m : PTm n) (h : Γ ⊢[PRAAx] scalarCellsEqual A B m) : Γ ⊢[PRAAx] scalarDet A m ≐ scalarDet B m := by
-  have values : Γ ⊢[PRAAx] cellValuesEqual (constantTable A m) (constantTable B m) m qzero qzero := by
-    refine .allI (.impI (.allI (.impI ?_)))
-    let Δ := lt (var 0) (Syn.shift (Syn.shift m)) :: List.map Fm.shift (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
-    have rr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) :=
-      (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift m) Prf.hyp0).wk
-    have jj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift m)) := Prf.hyp0
-    have hs : Δ ⊢[PRAAx] scalarCellsEqual (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift m)) := by
-      simpa only [Δ,List.map_cons,Fm.shift,subst_scalarCellsEqual,Syn.shift] using h.shift.shift.wk.wk
-    have native := scalar_cell_at _ _ _ _ _ hs rr jj
-    have e := (constant_cell_evaluation (Γ := Δ) (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m)) (var 1) (var 0) qzero rr jj).eqTrans
-      (((GaussianRationalValueEquality.recode_equal_iff _ _).iffMpr native).eqTrans
-        (constant_cell_evaluation (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift m)) (var 1) (var 0) qzero rr jj).eqSymm)
-    simpa only [Δ,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one,subst_constantTable,GaussianRationalHorner.subst_qzero] using e
-  exact determinant_evaluation_congr _ _ _ _ _ _ _ (constant_shape _ _) (constant_shape _ _) values
+  refine determinant_evaluation_congr _ _ _ _ _ _ _ (constant_shape _ _) (constant_shape _ _) ?_
+  ipra_enter [rr, jj] with [h]
+  exact (constant_cell_evaluation _ _ (var 1) (var 0) qzero rr jj).eqTrans
+    (((GaussianRationalValueEquality.recode_equal_iff _ _).iffMpr (scalar_cell_at _ _ _ _ _ h rr jj)).eqTrans
+      (constant_cell_evaluation _ _ (var 1) (var 0) qzero rr jj).eqSymm)
 
 /-- Actual scalar payload retains the lifted table and SAME old determinant run. -/
 def output (A m : PTm n) : PTm n := pairT (constantTable A m)
