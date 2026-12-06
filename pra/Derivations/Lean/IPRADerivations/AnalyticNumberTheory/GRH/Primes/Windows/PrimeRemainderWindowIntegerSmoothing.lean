@@ -56,7 +56,7 @@ harmonic factorial and progression/twist coefficients. -/
 def integerSmoothed (data : Data) (i x : PTm n) : PTm n :=
   smoothedNumerator (atCutoff data.arithmetic) (pairT (rowCutoff data.grid i x) x)
 
-private theorem smoothed_body_at_cutoff (data : SmoothingData) (k j x : PTm n) :
+theorem smoothed_body_at_cutoff (data : SmoothingData) (k j x : PTm n) :
     let F := fact (scalarAt data.horizon x)
     Γ ⊢[PRAAx] inst2 (smoothedBody (atCutoff data)) j (pairT k x) ≐
       twistedResidue (scalarAt data.twist x) (scalarAt data.modulus x) j*
@@ -84,7 +84,7 @@ private theorem smoothed_body_at_cutoff (data : SmoothingData) (k j x : PTm n) :
   have fac := congrAp2 factF nk (.eqRefl zero)
   exact congrMul (congrMul residue coeff) (congrMonus (congrMul nk (congrAp2 quoF fac (.eqRefl j))) fac)
 
-private theorem normalizations_at_index (d q M F X Z j : PTm n)
+theorem normalizations_at_index (d q M F X Z j : PTm n)
     (hj : Γ ⊢[PRAAx] le j Z) (hnX : Γ ⊢[PRAAx] le Z X) :
     let w := twistedResidue d q j*Lam wt j (pairT M F)
     let c := w*quo (fact X) j
