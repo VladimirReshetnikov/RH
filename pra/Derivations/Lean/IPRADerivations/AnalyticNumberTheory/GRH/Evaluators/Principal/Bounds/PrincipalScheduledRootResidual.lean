@@ -136,13 +136,9 @@ theorem scheduled_root_residual_of_three_guards (y h q J L H S X U E D z : PTm n
   exact distance_radius_mono _ qzero _ V one D hV hD
     (le_congr (.eqRefl _) (one_mul V).eqSymm (le_succ_self _)) out
 
-/-- The computed principal root residual keeps the original left score
-weight breakpoint independent of the analytic chart height. -/
-theorem computed_principal_root_residual_weight_height (y h q J L H Hleft D : PTm n)
-    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
-    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
-    (hJ : Γ ⊢[PRAAx] le one J) (hWin : Γ ⊢[PRAAx] le (succ J) H)
-    (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hD : Γ ⊢[PRAAx] le one D) :
+/-- The computed marks pay their certificates and the scheduled principal root residual is at most
+`1/D`; the left score is read at height `Hleft` and the analytic chart at height `H`. -/
+def ScheduledRootResidual (Γ : List (Fm PTm n)) (y h q J L H Hleft D : PTm n) : Prop :=
     let R := principalRoots q J L
     let N := reportLeftDivisions R J y h
     let M := reportHeightDivisions R
@@ -168,7 +164,17 @@ theorem computed_principal_root_residual_weight_height (y h q J L H Hleft D : PT
     let K := sampleClock C p B H J y h V R S
     Γ ⊢[PRAAx] le a N ⋏ le b M ⋏ le (inst2 leftScore a leftData) leftBudget ⋏
       RetainedHorizontalPassingMark.accepts q J R aTop aBot b ⋏
-      distanceBounded (tableValue (clock C V+num 3) K y h J (A*S) (A*X) (A*U) H R) qzero one D := by
+      distanceBounded (tableValue (clock C V+num 3) K y h J (A*S) (A*X) (A*U) H R) qzero one D
+
+/-- The computed principal root residual keeps the original left score
+weight breakpoint independent of the analytic chart height. -/
+theorem computed_principal_root_residual_weight_height (y h q J L H Hleft D : PTm n)
+    (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
+    (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hJ : Γ ⊢[PRAAx] le one J) (hWin : Γ ⊢[PRAAx] le (succ J) H)
+    (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hD : Γ ⊢[PRAAx] le one D) :
+    ScheduledRootResidual Γ y h q J L H Hleft D := by
+  unfold ScheduledRootResidual
   intro R N M leftScore pTop pBot leftData leftBudget a aTop aBot b S X U E B C V W p A K
   have left := computed_principal_left_mark q J Hleft L y h hq hL
   have horizontal := actual_principal_mark q J L hq hL
@@ -196,32 +202,7 @@ theorem computed_principal_root_residual (y h q J L H D : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)
     (hJ : Γ ⊢[PRAAx] le one J) (hWin : Γ ⊢[PRAAx] le (succ J) H)
     (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hD : Γ ⊢[PRAAx] le one D) :
-    let R := principalRoots q J L
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let leftScore := reportScoreBody mask chargeBody
-    let pTop := dataTable J R (radiusTable J R true) true
-    let pBot := dataTable J R (radiusTable J R false) false
-    let leftData := reportScoreData J H R N chargeDenominator q pTop pBot
-    let leftBudget := reportBudget chargeBody J H R q
-    let a := RetainedLeftMarkAggregate.findMark leftScore leftData J R N leftBudget
-    let aTop := RetainedRadiusMark.radiusMark J R true
-    let aBot := RetainedRadiusMark.radiusMark J R false
-    let b := RetainedHorizontalMarkSearch.findMark q J R aTop aBot
-    let S := meshDenominator N M
-    let X := leftNumerator N M a
-    let U := heightNumerator J N M b
-    let E := safetyDenominator R
-    let B := binaryLength (y+h)
-    let C := capOfRoots y h J S U R
-    let V := precisionDenominator R D
-    let W := E+commonDenominator R
-    let p := kernelPrecision C y h W H V
-    let A := scaleFactor C p B H J y h V R
-    let K := sampleClock C p B H J y h V R S
-    Γ ⊢[PRAAx] le a N ⋏ le b M ⋏ le (inst2 leftScore a leftData) leftBudget ⋏
-      RetainedHorizontalPassingMark.accepts q J R aTop aBot b ⋏
-      distanceBounded (tableValue (clock C V+num 3) K y h J (A*S) (A*X) (A*U) H R) qzero one D :=
+    ScheduledRootResidual Γ y h q J L H H D :=
   computed_principal_root_residual_weight_height y h q J L H H D hy hh hq hL hJ hWin hH hD
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalScheduledRootResidual
