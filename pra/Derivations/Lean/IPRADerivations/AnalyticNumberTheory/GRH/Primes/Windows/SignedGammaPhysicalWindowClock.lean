@@ -10,7 +10,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaPhysicalWindowCloc
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (positive_product)
 open SignedGammaSharpPhysicalStep (fineFloor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

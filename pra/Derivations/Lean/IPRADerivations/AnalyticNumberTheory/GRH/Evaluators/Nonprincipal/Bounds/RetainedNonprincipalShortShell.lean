@@ -22,7 +22,7 @@ open GaussianAbelVariation (weightDifference zero_boundary_scaled_bound bandScal
   subst_bandScale subst_bandAllowance subst_bandDen bandDen_positive weighted_phase_drop_row)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono bounded_radius_mono_same)
 open GaussianPeriodicSums (whole_window_zero)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
+open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (bound_congr)

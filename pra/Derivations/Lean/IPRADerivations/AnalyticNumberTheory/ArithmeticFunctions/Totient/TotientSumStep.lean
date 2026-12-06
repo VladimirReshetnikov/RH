@@ -26,10 +26,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.TotientSumStep
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (totBody)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg congrEqb' zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos not_dvd_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_eq cM sum_le_bound)
+open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_eq sum_le_bound)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveRecursion (cM_succ shift_cop shift_mul')
 open LeanProofs.IPRA.AnalyticNumberTheory.QuotientBlocks (mul_le_of_le_quo)
 open LeanProofs.IPRA.AnalyticNumberTheory.TotientTermStep (gt split_pt scale_pt)

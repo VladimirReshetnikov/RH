@@ -24,7 +24,7 @@ The upper end `U(n, k) = (Up − Um)/Ud` is the upper corner of the same program
 namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinUpperEnd
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv Pv sv Wv nn dd Pt Qt P_succ' Q_succ dB_at nB_at)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv Pv dd Pt Qt P_succ' Q_succ dB_at nB_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Nz_succ frac_trans L_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval
   (eb eb_spec exp_le loN loD hiN hiD Kp lo_mono lo_le_hi_any loD_pos hiD_pos dt st Wt c3 c8 st_pos Wt_pos)

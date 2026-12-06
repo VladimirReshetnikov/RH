@@ -34,7 +34,7 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cel
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
   (scalarDot scalar_body_at subst_scalarData)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table row table_row subst_row)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table row)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowSpan (rowCombination subst_rowCombination)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr sequence_congr_bounded)

@@ -29,7 +29,6 @@ open GaussianPolynomialDeterminantTerms (cell)
 open GaussianNormFiberDivisibility (sourceOriginal)
 open GaussianRationalFiberGrouping (abscissa)
 open RationalCurvePointsGaussianEmbedding (points points_length abscissa_at)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 local notation "embedRows" => RationalRowSpanGaussianEmbedding.matrix

@@ -18,10 +18,10 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianMonicSplitNorm
 
 open_ipra
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianPolynomialMonicCompanion (rowShape values monicValues)
-open GaussianPolynomialMonicNorm (matrix norm width)
-open GaussianRationalHorner (evaluate qmul qzero subst_qmul subst_qzero)
+open GaussianPolynomialDeterminantTerms (cell)
+open GaussianPolynomialMonicCompanion (values monicValues)
+open GaussianPolynomialMonicNorm (matrix norm)
+open GaussianRationalHorner (evaluate qmul qzero)
 open GaussianScalarDeterminant (scalarDet evaluatedTable subst_evaluatedTable determinant_evaluation_specialization)
 open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
 open GaussianScalarDeterminantColumnScaling (weightedColumns determinant_scale_columns)
@@ -31,7 +31,7 @@ open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup
 open GaussianRationalMatrixFiniteSums (matrixProduct subst_matrixProduct)
 open GaussianRationalFiberVandermonde (W subst_W)
 open GaussianRationalFiniteProduct (qprod)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

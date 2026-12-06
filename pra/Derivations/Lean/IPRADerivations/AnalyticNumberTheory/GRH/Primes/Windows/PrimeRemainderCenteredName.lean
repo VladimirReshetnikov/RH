@@ -13,16 +13,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCenteredName
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN subst_pointCN)
 open GaussianExponentialReference (dyadic_rescale)
 open GaussianNameEquivalence (point_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalMetric (distanceBounded subst_distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrimeRemainderCenterCofinality (centerClock)
 open PrimeRemainderCenterObservation (center)
-open PrimeRemainderCenteredTransform (distance_at_positive_node rate rateAt transform subst_rateAt subst_transform)
+open PrimeRemainderCenteredTransform (distance_at_positive_node rate rateAt transform)
 open PrimeRemainderPrincipalRealLogDerivative (collarScale poleDenominator quotientClock)
 open PrimeRemainderRealMean (observation rowPrecision)
 open PrimeRemainderTwistOrdinal (table)

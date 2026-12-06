@@ -24,7 +24,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalValueEquality (equal_values_of_recode_equal)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode retained_word)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell signPoint subst_signPoint)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (signPoint subst_signPoint)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant
   (scalarDet scalarCellsEqual scalar_det_congr scalar_leibniz signed_body_at subst_scalarDet
     rawProduct subst_factorData factor_body_at)

@@ -13,11 +13,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingValueRows
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap subst_rightMap right_map_shape)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapComposition (left_inverse_map_at left_map_preserves_null)
-open LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank (identityCells subst_identityCells)
+open LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank (identityCells)
 open LeanProofs.IPRA.Analysis.GaussianRationalRankKernelComparison
   (sameKernel rank_eq_of_same_kernel null_iff_of_row_dots)
 open LeanProofs.IPRA.Analysis.GaussianRationalRankNullityCriterion (rank)
-open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape rowDot dot_body_at subst_dotData nullRows)
+open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape rowDot dot_body_at nullRows)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticCoefficientValues (qmul_recode_left)

@@ -13,8 +13,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianMonicOrbitCoordinates
 open_ipra
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open GaussianRationalHorner (qzero evaluate subst_qzero)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalMatrixFiniteSums
@@ -23,8 +22,8 @@ open GaussianRationalFiniteSum (sum_congr_bounded)
 open GaussianTranslatedNonconstant (recode recode_eq)
 open GaussianPolynomialMonicCompanion
   (rowShape subst_rowShape values subst_values values_lookup monicValues)
-open GaussianPolynomialMultiplicationMatrix (stage subst_stage stage_zero normalizedRows normalized_values_entry
-  slot slot_range)
+open GaussianPolynomialMultiplicationMatrix (stage subst_stage stage_zero normalized_values_entry slot
+  slot_range)
 open GaussianMonicCompanionAction (column column_lookup scalarCompanion multiplication_stage_succ)
 open GaussianMonicCyclicBasis (orbit orbit_basis basis_slot)
 open GaussianMonicShiftedOrbit

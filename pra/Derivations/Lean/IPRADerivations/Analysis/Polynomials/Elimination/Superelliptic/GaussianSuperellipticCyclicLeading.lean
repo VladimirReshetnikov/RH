@@ -25,7 +25,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (power powerF)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (stage term factor signPoint)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialMultiplicationMatrix (width slot)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

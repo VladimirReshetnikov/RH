@@ -37,7 +37,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant
   (recode recode_eq recode_congr zeroPrefix zero_prefix_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (singleton singleton_lookup)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 

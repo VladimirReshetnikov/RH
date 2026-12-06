@@ -30,7 +30,7 @@ open TerminalRowIncreasing (increasingWordBit subst_increasingWordBit increasing
   increasing_rows_bit_cases increasing_word_bit_reflection)
 open TerminalRowMultiplicity (digitRows subst_digitRows)
 open TerminalRowMinor (rowMinor subst_rowMinor)
-open TerminalRowFiberGrid (gridBound gridChoice gridIndex subst_gridIndex gridOrdinal gridSubset grid_index_decode grid_choice_kept)
+open TerminalRowFiberGrid (gridIndex gridOrdinal gridSubset grid_index_decode grid_choice_kept)
 open TerminalRowSignedFiber (orderedFiberSum orderedFiberBody orderedFiberData subst_orderedFiberData
   ordered_fiber_body_at ordered_fiber_sum_eq)
 open TerminalRowOrderedReindex (weightedGridBody weighted_grid_kept weighted_grid_skipped ordered_sum_eq_grid)

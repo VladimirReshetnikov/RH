@@ -17,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (canonical qadd qadd_canonical qmul qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded subst_distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_right)

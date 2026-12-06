@@ -20,7 +20,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalProperSpanWitness
 
 open_ipra
-open GaussianRationalHorner (qzero canonical canonical_congr)
+open GaussianRationalHorner (canonical canonical_congr)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open GaussianRationalRowSpan (vectorDot membership)

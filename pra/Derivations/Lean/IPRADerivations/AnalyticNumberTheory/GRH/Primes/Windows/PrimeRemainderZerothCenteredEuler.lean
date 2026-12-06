@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open CenteredGeometricPrimeMoment (Data harmonicSlope withHarmonicSlope)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radius_bounded radius_congr radiusPoint)
+open GaussianDominantPairAlgebra (radius_bounded radiusPoint)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (qmul)
@@ -29,7 +29,7 @@ open PrimeRemainderEulerPoleCharge (chargedMoment poleCharge)
 open PrimeRemainderZerothCenteredReadback
   (centerSample normalizedCentered normalized_centered_readback slopeSample terminalData)
 open PrimeRemainderZerothChargeBounds (constantMass linearMass)
-open PrimeRemainderZerothPoleComparison (linear_charge_against_pole radius_reciprocal shifted_reciprocal)
+open PrimeRemainderZerothPoleComparison (radius_reciprocal shifted_reciprocal)
 open PrimeRemainderZerothPrimeMass (normalizedPrimeMass)
 open SignedGammaWindowSelection.Grid (scalarAt)
 

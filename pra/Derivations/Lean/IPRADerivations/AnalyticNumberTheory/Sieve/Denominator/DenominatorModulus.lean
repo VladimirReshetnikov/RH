@@ -29,19 +29,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.DenominatorModulus
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (totBody inst2_tot)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime val_not_dvd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg isP_zero)
-open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE XE inst2_PE inst2_XE PE_pos val_PE)
+open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE inst2_PE inst2_XE PE_pos val_PE)
 open LeanProofs.IPRA.AnalyticNumberTheory.RSA (quo_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerDomination (Sm gB base_le le_zero_of)
-open LeanProofs.IPRA.AnalyticNumberTheory.TotientTermStep (gt gt_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.TotientTermStep (gt_dvd)
 open LeanProofs.IPRA.AnalyticNumberTheory.TotientSumStep (Gs GtB Gt_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorRange (VaB Cz P3 Va_at le_of_Cz range_step S_zero)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.Foundations.BooleanBits (band_bit left_of_band right_of_band)
 open LeanProofs.IPRA.Probability.ProductReplacement (prod_succ')
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg sg_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

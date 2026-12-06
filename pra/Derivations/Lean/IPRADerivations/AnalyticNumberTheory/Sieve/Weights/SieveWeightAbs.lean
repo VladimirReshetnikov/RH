@@ -35,14 +35,13 @@ of `weights_le` and is not derived here.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightAbs
 
 open_ipra exports
-open LeanProofs.IPRA.Signum (sg sg_zero)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
+open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveInversion (hS inst2_hS wB wB_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveDiagonal (Ab Ab_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (lB inst2_lB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePrimes (sg_le_one eqb_le1)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightRows (uB inst2_uB)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightValues (YP YN eqb_zero_one)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightValues (YP YN)
 open LeanProofs.IPRA.Probability.Independence (row_pt)
 export PowerDivisorGrowth (mu_sum_le)
 

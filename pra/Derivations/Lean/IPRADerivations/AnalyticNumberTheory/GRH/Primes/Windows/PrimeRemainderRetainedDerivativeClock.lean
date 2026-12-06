@@ -13,12 +13,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (positive_product)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrimeRemainderRetainedRealChart (stepCost)
 open RawCharacterFractionalLogName (tailIndex)
 open RawCharacterFractionalLogTail (stage)
-open RawCharacterFractionalLogWeight (stride)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

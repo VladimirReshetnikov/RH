@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (Data)
-open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
+open GaussianCoefficientNameBounds (bounded_radius_mono unit)
 open GaussianRationalDistanceOrder (distance_radius_mono norm_from_distance_same)
 open GaussianRationalL1 (baseBound initial_bounded)
 open GaussianRationalMetric (bounded)

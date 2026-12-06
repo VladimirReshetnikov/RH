@@ -17,10 +17,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalRowSpanRewind
 open_ipra
 open GaussianRationalEliminationLoop (matrix history matrix_zero matrix_succ)
 open GaussianRationalPivotSearch (flag selected flag_cases next_failure next_success selected_correct)
-open GaussianRationalRowSpan (columnBody columnData combinationAt combination_lookup membership membership_at)
+open GaussianRationalRowSpan (columnBody combinationAt combination_lookup membership membership_at)
 open GaussianRationalRowSpanPivotTransfer (transfer transfer_length)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

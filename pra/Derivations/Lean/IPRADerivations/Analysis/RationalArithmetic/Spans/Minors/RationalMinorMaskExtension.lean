@@ -20,7 +20,7 @@ open RationalSelectedMinors (count indices index index_bound index_selected sele
 open RationalMinorFreeColumn (bit_cases)
 open RationalArithmetic (select select_zero select_one)
 open LeanProofs.IPRA.Foundations.BoundedReflection (sgB inst2_sgB)
-open LeanProofs.IPRA.Foundations.MixedRadix (Cd Pl dP)
+open LeanProofs.IPRA.Foundations.MixedRadix (Cd dP)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

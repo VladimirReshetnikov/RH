@@ -33,8 +33,8 @@ open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialProduct (product product
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (evaluate_congr canonical_coefficients_congr)
 open LeanProofs.IPRA.Foundations.RuntimeCyclicPermutation (inverseIndex wrap)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

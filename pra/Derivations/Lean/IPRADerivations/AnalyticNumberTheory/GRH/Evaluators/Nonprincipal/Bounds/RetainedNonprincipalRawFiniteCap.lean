@@ -16,7 +16,7 @@ open ChangedLevelPrimePrefix (prefixData subst_prefixData source_row)
 open CorrectedCharacterScheduledTail (rawFiniteValue correctionDenominator correction_denominator_positive
   literal_corrected_raw_prefix_distance weight_bounded_three)
 open CorrectedCharacterWeightedTail (body finiteValue)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianRationalDistanceOrder
   (distance_congr distance_radius_mono distance_symmetric distance_triangle_same norm_from_distance_same)
 open GaussianRationalFiniteSum (sum)

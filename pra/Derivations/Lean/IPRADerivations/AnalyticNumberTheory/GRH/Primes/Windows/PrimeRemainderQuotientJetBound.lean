@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qadd qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (qsub bounded boundedSyntax bounded_formula subst_bounded)
 open GaussianRationalReciprocal (reciprocal qone bound_congr bounded_difference_one bounded_product_one)
 open GaussianRationalLowerBounds (lower inverse_bound reciprocal_identity_of_lower)

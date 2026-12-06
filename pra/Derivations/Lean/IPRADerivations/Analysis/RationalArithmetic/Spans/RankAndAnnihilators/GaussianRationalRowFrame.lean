@@ -20,13 +20,12 @@ open GaussianRationalFiberVandermonde (delta)
 open GaussianRationalHorner (qzero)
 open GaussianRationalPivotHistoryCount (count_partition zeroBody zeroCount zero_body_at)
 open GaussianRationalProperSpanWitness (unit subst_unit unit_length unit_lookup unit_dot)
-open GaussianRationalRankNullityCriterion (rank subst_rank rank_bound finalHistory subst_finalHistory finalMatrix subst_finalMatrix
-  marked_cell tag_row_bound reader reader_at marked_dot_of_unmarked_zero zeroVector zero_nonzero_absurd hasNonzeroNull has_nonzero_null_implies_deficit)
-open GaussianRationalRowElimination (shape subst_shape rowDot dotBody dotData dot_body_at subst_dotData
-  nullRows subst_nullRows null_at)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
-open GaussianRationalSyntheticCoefficientValues (qmul_recode_left qmul_recode_right)
-open GaussianRationalFreeColumnVector (pivotRow subst_pivotRow)
+open GaussianRationalRankNullityCriterion (rank rank_bound finalHistory subst_finalHistory finalMatrix
+  tag_row_bound marked_dot_of_unmarked_zero zeroVector zero_nonzero_absurd hasNonzeroNull
+  has_nonzero_null_implies_deficit)
+open GaussianRationalRowElimination (shape rowDot dot_body_at nullRows null_at)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalFreeColumnVector (pivotRow)
 open GaussianTranslatedNonconstant (recode subst_recode recode_congr)
 open GaussianRationalMonicReduction (singleton singleton_lookup)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (eq_of_eqb_ne)

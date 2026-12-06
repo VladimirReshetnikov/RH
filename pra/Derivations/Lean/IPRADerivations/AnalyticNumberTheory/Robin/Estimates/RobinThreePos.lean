@@ -34,8 +34,8 @@ nesting (`exp_name`) down to three closed cross-multiplications (`lo5041`, `lo17
 namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv L_zero Pv P_succ P_zero)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Nz_zero Nz_succ Lz frac_trans)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (L_zero P_succ P_zero)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Nz_zero Nz_succ frac_trans)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval
   (eb eb_eq a_eq loN loD hiN hiD Kp lo_mono_le loD_pos dt st c3)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval (k2 L_one L_two Pv_two An Ad Ad_pos t3 gamma_lower)

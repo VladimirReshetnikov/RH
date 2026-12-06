@@ -28,9 +28,9 @@ The quadratic form is not yet evaluated through `SieveDiagonal.diag`, and no wei
 namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveInequality
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (cB lB)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (lB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveClosedForms (gU sgV bil_le bil_ge)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveMajorant (S0 Nb majorant)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveMajorant (S0 majorant)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveDiagonal (Lb)
 open LeanProofs.IPRA.Probability.Independence (dsum)
 

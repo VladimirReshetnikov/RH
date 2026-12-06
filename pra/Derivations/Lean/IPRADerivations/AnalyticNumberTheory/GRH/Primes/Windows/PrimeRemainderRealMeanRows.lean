@@ -18,10 +18,10 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry subst_sequence)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianNamedDifference (difference_distance negative_distance)
+open GaussianNamedDifference (negative_distance)
 open GaussianNameEquivalence (point_at_later)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_symmetric distance_triangle_same)
-open GaussianRationalMetric (distanceBounded qnegative qsub subst_qnegative subst_qsub)
+open GaussianRationalMetric (distanceBounded qnegative qsub subst_qsub)
 open GeneratedExponentTables (count subst_count)
 open PrimeRemainderPrincipalLogDerivative (reportStage reportLength)
 open PrimeRemainderPrincipalRealLogDerivative

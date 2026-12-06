@@ -13,7 +13,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLocalAxisMargin
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalLowerBounds (lower)

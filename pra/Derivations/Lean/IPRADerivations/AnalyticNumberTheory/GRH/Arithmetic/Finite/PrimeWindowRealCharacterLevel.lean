@@ -20,7 +20,7 @@ open GeneratedRealCharacterTable (digit digit_zero_of_nonunit subst_digit)
 open PrimeWindowPeriodicCharacter (periodic_digit quotient_divides)
 open PrimeWindowRealDescendedPacket (lowOrdinal subst_lowOrdinal ordinal_digit ordinal_lookup)
 open PrimeWindowRealDescendedProduct (lowDigit uplift_at)
-open RawExponentTableProgram (totientT subst_totientT subst_rawDigit)
+open RawExponentTableProgram (totientT subst_totientT)
 open RetainedCharacterRawExtensionality (raw_ext)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

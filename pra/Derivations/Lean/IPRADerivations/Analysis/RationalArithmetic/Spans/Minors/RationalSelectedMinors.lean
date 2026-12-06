@@ -134,7 +134,7 @@ open RationalScalarDeterminantGaussianEmbedding (determinant determinant_embeddi
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_left_action diagonal_det weight_upper)
 open GaussianRationalMatrixFiniteSums (matrixProduct)
-open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr)
+open GaussianScalarDeterminant (scalarCellsEqual scalar_det_congr)
 open GaussianRationalHorner (qmul qzero)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
 open GaussianRationalReciprocal (power)

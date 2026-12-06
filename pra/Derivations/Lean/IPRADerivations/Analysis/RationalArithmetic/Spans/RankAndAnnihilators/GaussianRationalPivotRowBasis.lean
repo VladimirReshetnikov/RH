@@ -16,18 +16,17 @@ open_ipra exports
 open GaussianRationalRankNullityCriterion (rank subst_rank finalMatrix subst_finalMatrix finalHistory
   subst_finalHistory tag_row_bound)
 open GaussianRationalEliminationLoop (matrix_shape final_null_equivalence)
-open GaussianRationalRowElimination (shape subst_shape rowDot dotBody dotData subst_dotData dot_body_at
-  nullRows subst_nullRows null_at)
+open GaussianRationalRowElimination (shape rowDot dot_body_at nullRows null_at)
 open GaussianRationalPivotColumnRestriction (retainedColumn retained_count retained_column_marked)
 open GaussianRationalFreeColumnVector (pivotRow subst_pivotRow field_zero_row_dot)
 open GaussianRationalPivotHistoryCount (markedBody marked_body_at marked_one)
 
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalPivotSearch (available available_cases available_unmarked)
+open GaussianRationalPivotSearch (available_cases available_unmarked)
 open GaussianRationalEliminationTagProfile (column column_found)
 open GaussianRationalAnnihilatorVector (reduced_unmarked_row)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (sel_rank sel_spec rank_lt_size)
 
 set_option autoImplicit false

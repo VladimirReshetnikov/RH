@@ -11,7 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowRealCharacterKerne
 open_ipra
 open ChangedLevelExponentPacketValidity (source_support_at)
 open ChangedLevelUnitProducts (unit_rem_product)
-open GeneratedCharacterSquare (squareSourceDigit)
 open GeneratedExponentTables (count rawAt)
 open GeneratedRealCharacterDigits (squarePrincipal principal_square_at)
 open RawCharacterVerifier (nonzeroT)

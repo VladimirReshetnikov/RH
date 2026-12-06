@@ -16,7 +16,7 @@ open GaussianInverseBinomialRows (negative_product)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalHorner (canonical ofGaussian_canonical positive_product qadd qmul qmul_canonical)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
-open GaussianRationalLowerBounds (inverse_bound lower lower_congr lower_from_representation product_lower
+open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower
   reciprocal_identity_of_lower)
 open GaussianRationalMetric (qnegative qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)

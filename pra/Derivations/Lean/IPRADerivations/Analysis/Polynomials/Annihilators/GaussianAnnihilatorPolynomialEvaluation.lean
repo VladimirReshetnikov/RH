@@ -22,7 +22,7 @@ open GaussianAnnihilatorPolynomial
 open GaussianBivariateFlatSum (flatBody flat_body_at flat_expansion)
 open GaussianRationalBlockSums (filteredData selectedBody maskBody mask_zero mask_kept filtered_sum selected_list_at)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (evaluate qmul qzero)
+open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalMonicReduction (singleton singleton_lookup)
 open GaussianRationalReciprocal (power powerF)
 open GaussianRationalRowElimination (rowDot dotData dotBody dot_body_at)

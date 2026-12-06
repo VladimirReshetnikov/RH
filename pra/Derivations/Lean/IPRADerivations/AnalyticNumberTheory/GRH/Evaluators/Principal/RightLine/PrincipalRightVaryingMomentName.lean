@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pac
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_radius_mono_den distance_triangle_same
   distance_congr distance_symmetric distance_from_later_observations)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRootSchedule (binaryLength subst_binaryLength binary_length_correct binary_length_minimal)

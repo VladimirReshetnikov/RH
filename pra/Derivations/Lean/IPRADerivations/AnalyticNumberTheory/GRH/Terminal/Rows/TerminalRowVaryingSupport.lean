@@ -15,7 +15,7 @@ open_ipra exports
 open TerminalRowSupportMinimum (omega subst_omega)
 open TerminalRowRejectedMask (omega_le_extension_mass)
 open TerminalRowSpanWeight (validityData)
-open TerminalRowSpanMass (rowMassLower extensionRowMass extension_bounds_of_row_mass_lower)
+open TerminalRowSpanMass (rowMassLower extension_bounds_of_row_mass_lower)
 open TerminalRowRankInduction (path_extension_product_bound)
 open TerminalRowExtensionBound (selectionData)
 open TerminalRowMinorSupport (minorSupportWeightB)

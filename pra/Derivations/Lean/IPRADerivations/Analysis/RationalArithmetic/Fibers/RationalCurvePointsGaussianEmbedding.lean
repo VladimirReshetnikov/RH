@@ -16,7 +16,6 @@ namespace LeanProofs.IPRA.Analysis.RationalCurvePointsGaussianEmbedding
 
 open_ipra
 open RationalGaussianEmbedding (embed scalarZero)
-open RationalPolynomialGaussianEmbedding (embed_congr)
 open RationalRowSpanGaussianEmbedding (matrix)
 open RationalBivariateGaussianEmbedding (monic bivariate)
 open RationalArgmin (rationalEq)
@@ -25,7 +24,7 @@ open GaussianRationalHorner (qzero evaluate)
 open GaussianRationalValueEquality (valueEqual)
 open GaussianPolynomialMonicCompanion (rowShape monicValues values)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

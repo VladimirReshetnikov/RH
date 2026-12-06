@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingMinorAction
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
+open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap right_map_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
   (scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant
@@ -30,10 +30,10 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul)
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (dg_lt)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalRowMinor (rowMinor subst_rowMinor row_minor_at rowSelectionTable subst_rowSelectionTable row_selection_at)
+open TerminalRowMinor (rowMinor subst_rowMinor row_minor_at rowSelectionTable row_selection_at)
 open TerminalRowCauchyBinet (groupedSum groupedBody grouped_body_kept rectangular_cauchy_binet_all)
 open TerminalRowIncreasing (increasingWordBit)
-open TerminalRowMultiplicity (digitRows subst_digitRows digit_rows_at)
+open TerminalRowMultiplicity (digitRows digit_rows_at)
 
 set_option autoImplicit false
 

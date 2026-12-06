@@ -16,7 +16,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
   (scalarData subst_scalarData scalarFields subst_scalarFields)
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open TerminalFillingMinorAction (selectionIn subst_selectionIn)
 open TerminalRowMultiplicity (digitRows subst_digitRows)

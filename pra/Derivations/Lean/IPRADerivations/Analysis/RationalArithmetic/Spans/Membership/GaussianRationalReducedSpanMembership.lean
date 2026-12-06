@@ -22,17 +22,15 @@ open GaussianRationalRowSpan
   (columnBody columnData combinationAt rowCombination column_body_at combination_lookup
     combination_canonical membership membership_at)
 open GaussianRationalEliminationTagProfile (rowColumn row_column_found)
-open GaussianRationalFreeColumnVector (pivotRow pivot_row_at field_zero_at)
-open GaussianRationalRankNullityCriterion (finalMatrix finalHistory reader reader_at)
-open GaussianRationalEliminationLoop (matrix history)
-open GaussianRationalFullReducedSpan (weights weights_lookup tagged_column)
+open GaussianRationalFreeColumnVector (pivot_row_at field_zero_at)
+open GaussianRationalRankNullityCriterion (finalMatrix finalHistory)
+open GaussianRationalFullReducedSpan (weights weights_lookup)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
 open GaussianRationalSyntheticCoefficientValues (qmul_recode_right)
 open GaussianRationalValueEquality
   (recode_equal_of_equal_values equal_values_of_recode_equal qmul_right_recode_equal)
 open GaussianTranslatedNonconstant (recode recode_eq recode_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.BoundedReflection (allB all_elim all_intro all_cases eq_of_eqb eqb_cases one_ne_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

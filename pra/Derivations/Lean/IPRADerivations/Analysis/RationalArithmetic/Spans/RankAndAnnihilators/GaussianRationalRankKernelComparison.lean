@@ -11,11 +11,10 @@ inclusion by one with exactly its computed rank as the row count.
 namespace LeanProofs.IPRA.Analysis.GaussianRationalRankKernelComparison
 
 open_ipra exports
-open GaussianRationalHorner (qzero)
-open GaussianRationalRankNullityCriterion (rank subst_rank)
-open GaussianRationalRowElimination (shape subst_shape rowDot nullRows)
+open GaussianRationalRankNullityCriterion (rank)
+open GaussianRationalRowElimination (shape rowDot nullRows)
 open GaussianRationalSpanRankBound (nullInclusion rank_le_of_null_inclusion)
-open GaussianRationalPivotRowBasis (pivotRows subst_pivotRows pivot_rows_null_iff)
+open GaussianRationalPivotRowBasis (pivotRows pivot_rows_null_iff)
 
 set_option autoImplicit false
 

@@ -18,7 +18,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length)
-open GaussianBivariatePowerExpansion (evaluate_power_sum powerSum)
+open GaussianBivariatePowerExpansion (evaluate_power_sum)
 open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_same)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
 open GaussianEulerBetaPrimitivePascal (right_product_difference)

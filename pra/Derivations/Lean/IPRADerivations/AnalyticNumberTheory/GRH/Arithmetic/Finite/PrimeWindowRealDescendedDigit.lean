@@ -9,8 +9,7 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowRealDescendedDigit
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Order (phi_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (phi_even_at evB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (phi_even_at)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd')
 open GeneratedRealSignBits (positive negative signs_zero signs_one signs_negative)
 open RawCharacterVerifier (nonzeroT)

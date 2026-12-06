@@ -20,13 +20,13 @@ namespace LeanProofs.IPRA.Analysis.RationalPolynomialMonicHornerReductionGaussia
 open_ipra
 open RationalGaussianEmbedding (embed scalarZero)
 open RationalPolynomialGaussianEmbedding (embed_congr)
-open RationalPolynomialBuffersGaussianEmbedding (zeros zeros_length embeddedEntries)
+open RationalPolynomialBuffersGaussianEmbedding (zeros zeros_length)
 open RationalPolynomialMonicCompanionGaussianEmbedding (companion rowsEmbedded row_embedded_at)
 open RationalPolynomialConstantInjectionGaussianEmbedding (inject fields)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at)
 open RationalPolynomialMultiplicationMatrixGaussianEmbedding (pairedRows paired_rows_congr rowShapeSyntax rowsEmbeddedSyntax)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 export GaussianPolynomialMonicHornerReduction
   (width data input subst_width subst_data subst_input tuple_seven_fifth tuple_seven_last data_fields)

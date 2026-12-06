@@ -17,7 +17,7 @@ open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)
 open ComplexQuarticDyadicTail (dyadic clipped subst_clipped clipped_terminal clipped_clock clipped_lower
-  clipped_step_room subst_dyadic dyadic_monotone geometricPathRows geometric_path_bound_coarse)
+  clipped_step_room dyadic_monotone geometricPathRows geometric_path_bound_coarse)
 open RetainedPrimePowerEulerLine (source subst_source data subst_data body prefixSample dyadic_interval_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

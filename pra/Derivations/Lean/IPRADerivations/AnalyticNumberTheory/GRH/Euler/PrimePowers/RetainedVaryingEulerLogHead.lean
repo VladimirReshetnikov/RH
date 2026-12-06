@@ -10,10 +10,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerLogHead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GeneratedExponentTables (count)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalPowerAlgebra (qmul_commutative)

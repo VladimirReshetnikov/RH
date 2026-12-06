@@ -29,14 +29,12 @@ open PrimeRemainderPoleDerivativeChart (slopeChart slope_evaluation slope_length
   principal_denominator_floor retainedNumerator retainedDenominator retainedPairCap retained_pair_coefficients
   retained_sample_values retained_denominator_center)
 open PrimeRemainderChartCenter (scheduled_degree_positive constant_at_one retained_center_readback pole_point_eq_vertex)
-open PrimeRemainderOriginalChartNormalization (principalChart retainedChart)
 open PrimeRemainderNormalizedChart (physicalChart physical_chart_length)
 open CountedDiskPrincipalPoleCollar (polePoint)
 open PrincipalTaylorSplit (source source_length)
 open PrincipalRawPoleSample (lower_weaken)
 open RetainedTaylorEvaluationName (clock)
 open QuarticTaylorBudgets (termCountFor coefficientPrecisionFor)
-open RetainedTaylorHornerRefinement (tableAt)
 open GeneratedExponentTables (count)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

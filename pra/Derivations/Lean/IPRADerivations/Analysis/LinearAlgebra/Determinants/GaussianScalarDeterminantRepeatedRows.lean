@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianScalarDeterminantRepeatedRows
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr subst_scalarDet)
+open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr)
 open GaussianScalarDeterminantRowSelection (selected selected_lookup selected_determinant_zero)
 open GaussianScalarDeterminantLastRowTransport (repeatedLastRow repeated_last_determinant normalized_read_value)
 open GaussianScalarColumnSelection (cell_congr)

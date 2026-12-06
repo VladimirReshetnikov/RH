@@ -14,31 +14,31 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingDiagramGrid
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiniteGridIdentity (gridPoint subst_gridPoint)
+open GaussianPolynomialDeterminantTerms (cell)
+open GaussianRationalFiniteGridIdentity (gridPoint)
 open GaussianRationalFiniteSum (sum_index_congr)
-open GaussianRationalMatrixFiniteSums (scalarDot scalarData subst_scalarData scalar_body_at)
+open GaussianRationalMatrixFiniteSums (scalarDot scalarData scalar_body_at)
 open GaussianRationalRankNullityCriterion (rank)
-open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell right_map_row_at)
-open GaussianRationalFiberVandermonde (row subst_row table table_row)
-open GaussianRationalRowSpan (rowCombination subst_rowCombination)
+open GaussianRationalRightMapRank (rightMap right_map_cell right_map_row_at)
+open GaussianRationalFiberVandermonde (row table table_row)
+open GaussianRationalRowSpan (rowCombination)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open TerminalRowSubspaceSupport (generated_sequence_eq)
 open GaussianRationalRowElimination (shape)
 open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianTranslatedNonconstant (recode subst_recode recode_congr)
+open GaussianTranslatedNonconstant (recode_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open TerminalFillingDiagramFactors (evaluatedDiagram subst_evaluatedDiagram diagram_shape
-  marked_identity_product decoded_right_product)
+open TerminalFillingDiagramFactors (evaluatedDiagram diagram_shape marked_identity_product
+  decoded_right_product)
 open TerminalFillingDiagramRows
   (diagramRowValid subst_diagramRowValid row_labels_valid rowLabels subst_rowLabels
     increasingFillings subst_increasingFillings increasing_filling_at decodedFilling
     diagramHeights subst_diagramHeights diagramPolynomials subst_diagramPolynomials diagram_polynomial_at)
 open TerminalFillingGridReverse (gridExpansion coefficient_reverse_of_grid)
-open TerminalFillingPaddedCoefficients (fillingGrid subst_fillingGrid filling_grid_at)
-open TerminalFillingPolynomialProduct (fillingValue subst_fillingValue)
-open TerminalFillingPolynomialRows (coefficientTable commonHorizon subst_commonHorizon)
+open TerminalFillingPaddedCoefficients (fillingGrid filling_grid_at)
+open TerminalFillingPolynomialProduct (fillingValue)
+open TerminalFillingPolynomialRows (coefficientTable commonHorizon)
 open TerminalFillingValueRows (valueRows value_rows_rank)
 open TerminalFillingProductAction
   (fillingValid subst_fillingValid selectedLabelColumns subst_selectedLabelColumns

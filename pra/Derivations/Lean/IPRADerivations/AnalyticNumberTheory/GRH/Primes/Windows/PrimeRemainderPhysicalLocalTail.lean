@@ -17,7 +17,7 @@ open GaussianRationalHorner (evaluate qadd qmul qzero canonical positive_product
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside)
+open GaussianRationalLowCoefficientConvolution (exponent_inside)
 open GaussianRationalTranslation (translated ascending_constant evaluate_congr)
 open GaussianRationalPolynomialDilation (dilated dilated_length dilated_lookup dilation_evaluation)
 open GaussianRationalCoefficientScaling (scaled scaled_length scaled_lookup evaluation_linearity qmul_add)
@@ -27,8 +27,8 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianEuclideanResidualRadius (coefficientBounds coefficient_at)
 open PrimeRemainderGermDerivative (coefficientCap numerator_coefficients denominator_coefficients)
 open PrimeRemainderPhysicalGermScale (numeratorInput denominatorInput normalizedSample meshThreshold
-  scaledValue scaledJetAt scaled_jet_zero_value sample_physical_offset linear_factor_coefficients
-  linear_factor_center linear_factor_length)
+  scaledJetAt scaled_jet_zero_value sample_physical_offset linear_factor_coefficients linear_factor_center
+  linear_factor_length)
 open PrimeRemainderShiftedQuotientJet (shiftDenominator shifted_denominator_lower)
 open PrimeRemainderLocalQuotientTail (localTable local_table_length localThreshold localTailCap
   local_denominator_floor local_quotient_tail local_table_bounds)

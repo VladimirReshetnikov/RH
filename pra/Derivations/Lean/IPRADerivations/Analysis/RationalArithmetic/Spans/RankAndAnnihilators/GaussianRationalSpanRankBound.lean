@@ -16,20 +16,17 @@ zero, contradicting the checked null-vector certificate.
 namespace LeanProofs.IPRA.Analysis.GaussianRationalSpanRankBound
 
 open_ipra exports
-open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalHorner (qzero)
-open GaussianRationalPivotColumnRestriction (retainedCount retainedColumn retained_count retained_column_marked
-  restrictColumns restricted_shape subst_restrictColumns scatter subst_scatter scatter_unmarked scatter_retained restricted_dot)
+open GaussianRationalPivotColumnRestriction (retainedCount retained_count retained_column_marked
+  restrictColumns restricted_shape scatter scatter_unmarked scatter_retained restricted_dot)
 open GaussianRationalPivotHistoryCount (marked_zero)
-open GaussianRationalRankNullityCriterion (rank finalHistory subst_finalHistory finalMatrix subst_finalMatrix reader reader_at
-  marked_cell tag_row_bound marked_dot_of_unmarked_zero zeroVector zero_nonzero_absurd)
-open GaussianRationalRowElimination (shape rowDot nullRows subst_nullRows null_at dotBody dotData subst_dotData dot_body_at)
+open GaussianRationalRankNullityCriterion (rank finalHistory finalMatrix tag_row_bound
+  marked_dot_of_unmarked_zero zeroVector zero_nonzero_absurd)
+open GaussianRationalRowElimination (shape rowDot nullRows null_at dot_body_at)
 open GaussianRationalRowSpan (vectorDot vector_dot_term)
-open GaussianRationalSyntheticCoefficientValues (qmul_recode_left)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
 open GaussianSuperellipticSubspaceFromSpan (hasCoefficients subst_hasCoefficients span_dot_zero)
 open GaussianTranslatedNonconstant (recode recode_congr)
-open GaussianRationalFreeColumnVector (pivotRow subst_pivotRow)
+open GaussianRationalFreeColumnVector (pivotRow)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (sel_spec)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 

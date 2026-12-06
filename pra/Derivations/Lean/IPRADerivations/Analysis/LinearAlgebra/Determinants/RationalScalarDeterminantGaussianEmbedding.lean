@@ -17,12 +17,11 @@ namespace LeanProofs.IPRA.Analysis.RationalScalarDeterminantGaussianEmbedding
 open_ipra
 open RationalGaussianEmbedding (embed scalarZero scalarOne)
 open RationalGaussianRealPart (embedBody embed_congr)
-open GaussianRationalHorner (qzero qmul)
+open GaussianRationalHorner (qzero)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianPolynomialDeterminantTerms (cell signPoint)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count parity digit)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

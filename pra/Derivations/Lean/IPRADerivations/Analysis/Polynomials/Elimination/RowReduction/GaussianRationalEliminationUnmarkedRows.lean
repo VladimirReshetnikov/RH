@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalEliminationUnmarkedRows
 
 open_ipra
 open GaussianRationalHorner (qzero)
-open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalRowElimination (pivot shape)
 open GaussianRationalEliminationLoop (matrix history matrix_succ matrix_shape history_previous history_pivot)
 open GaussianRationalPivotSearch (unmarked unmarked_at flag flag_cases selected selected_correct next next_failure

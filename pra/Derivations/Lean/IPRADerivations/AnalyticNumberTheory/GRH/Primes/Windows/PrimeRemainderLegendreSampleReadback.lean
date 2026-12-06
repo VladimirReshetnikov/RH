@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderLegendreSampleR
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt' gcd_rem cop_right)
+open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.GoldbachPhi (phi_prime)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_mul)

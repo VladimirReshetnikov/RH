@@ -15,7 +15,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open CenteredGeometricPrimeMoment (Data harmonicSlope)
-open CenteredGeometricPrimeModelGuard (scaledNormalizer)
 open CenteredGeometricPrimeSource (sourcePos sourceNeg)
 open GammaEulerMesh (factorial_positive)
 open GaussianDominantPairAlgebra (radiusPoint)

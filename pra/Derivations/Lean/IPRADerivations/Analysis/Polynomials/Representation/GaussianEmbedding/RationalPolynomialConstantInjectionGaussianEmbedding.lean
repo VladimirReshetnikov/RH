@@ -23,7 +23,7 @@ open RationalPolynomialMonicCompanionGaussianEmbedding
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 export GaussianPolynomialConstantInjection (data fields subst_data subst_fields fields_at tuple_six_last)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

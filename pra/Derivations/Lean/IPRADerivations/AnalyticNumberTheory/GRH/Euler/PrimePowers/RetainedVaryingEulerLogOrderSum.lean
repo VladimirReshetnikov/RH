@@ -17,8 +17,8 @@ open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qmu
 open GaussianRationalNaturalScale (naturalPoint natScale natScale_as_product subst_naturalPoint subst_natScale)
 open GaussianRationalFiniteSum (sum termsEqual sum_index_congr subst_sum multiplyBody multiply_body_at
   sum_multiply sum_canonical sum_shift_first)
-open GaussianRationalFubini (row rowBody column columnBody rowFirst columnFirst
-  row_entry column_entry row_sum_at column_sum_at rowSumBody columnSumBody subst_column)
+open GaussianRationalFubini (row rowBody column columnBody rowFirst columnFirst row_entry column_entry
+  row_sum_at column_sum_at rowSumBody subst_column)
 open RetainedVaryingEulerLogCutoff (binomialBody binomialCell binomial_body_at subst_binomialCell
   binomial_cell_sum binomial_cell_at binomial_cell_zero cutoffData subst_cutoffData orderData subst_orderData
   readOrder subst_readOrder orderInput subst_orderInput order_input_at eulerOrderBody dirichletOrderBody)

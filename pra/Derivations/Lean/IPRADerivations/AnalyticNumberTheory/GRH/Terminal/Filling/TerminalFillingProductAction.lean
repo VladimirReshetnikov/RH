@@ -20,11 +20,11 @@ open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
 open LeanProofs.IPRA.Analysis.GaussianScalarRectangularDeterminant (orderedData subst_orderedData)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet subst_scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap subst_rightMap)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (subst_sum sum_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (qprod subst_qprod product_congr_bounded)
-open LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion (rowProduct tupleSum expansion_total choiceBody choiceData subst_choiceData choiceProduct
-    choice_body_at tupleBody tupleData tuple_body_at)
-open LeanProofs.IPRA.Analysis.GaussianRationalFubini (row subst_row rowBody rowSumBody row_entry row_sum_at row_succ)
+open LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion (tupleSum expansion_total choiceBody choiceData
+  subst_choiceData choiceProduct choice_body_at tupleBody tupleData tuple_body_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalFubini (row subst_row rowSumBody row_entry row_sum_at row_succ)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left)
 open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qadd_zero_right)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (select subst_select select_one select_zero)

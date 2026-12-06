@@ -23,7 +23,7 @@ open GaussianRationalSyntheticDivision
   (qadd_congr qmul_congr qmul_zero_left qzero_canonical quotient quotient_length quotient_lookup)
 open GaussianRationalTranslation (translated translated_length translated_coefficient_canonical ascending_coefficient
   evaluate_congr)
-open GaussianRationalTranslationStages (stage_index_congr stage_zero stage_succ remaining)
+open GaussianRationalTranslationStages (stage_zero stage_succ remaining)
 open GaussianReciprocalHorner (qadd_zero_right)
 open PrimeRemainderCauchyScaledCircle (evaluatedCircle coefficient_bound)
 

@@ -26,17 +26,15 @@ inequality is needed for the weight bound.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightPrime
 
 open_ipra exports
-open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN prime_two swap kill congrSg zero_mul_l)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two swap kill)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.AnalyticNumberTheory.Radical (phi_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorSplit (mul_cancel)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightFacts (g_supp)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightValues (YP YN YP_at YN_at)
-open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -15,10 +15,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianMonicProductMatrixOrbit
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalMatrixFiniteSums (scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
 open GaussianRationalFiniteSum (sum sum_index_congr)
 open GaussianRationalFiniteSumReversal (reverseBody reverse_body_at sum_reverse)
@@ -33,7 +32,7 @@ open GaussianMonicCyclicBasis (orbit subst_orbit)
 open GaussianMonicCompanionAction (column multiplication_matrix_cell)
 open GaussianMonicShiftedOrbit (weighted weighted_cell weighted_term_at subst_orbitTable subst_column)
 open GaussianMonicOrbitCoordinates (literal_stage_coordinates weighted_restart)
-open GaussianMonicConvolutionOrbit (shiftedSum shiftedRowBody datum subst_datum shifted_term_at)
+open GaussianMonicConvolutionOrbit (shiftedSum datum subst_datum shifted_term_at)
 
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false

@@ -34,7 +34,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion
 
 open_ipra exports
 open LeanProofs.IPRA.Signum (sg)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveCount (fB cnt)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveCount (cnt)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairCount (lc pair_pt)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairBound (eqb_factor sg_factor eq_with_indicator)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd' Am inst3_Am inst3_wB)

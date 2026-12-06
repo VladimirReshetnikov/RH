@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRetainedLocalRo
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPolynomialDeterminantTerms (one_mul_canonical)
 open GaussianRationalDistanceOrder (distance_congr)
@@ -29,7 +28,7 @@ open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GeneratedExponentTables (count)
 open PrimeRemainderChartCenter (retainedTable)
-open PrimeRemainderLocalPolynomialFold (fold fold_evaluation lengthRows sumValues valueBody value_row_at)
+open PrimeRemainderLocalPolynomialFold (fold fold_evaluation lengthRows valueBody value_row_at)
 open PrimeRemainderOriginalGermJet (retainedThreshold)
 open PrimeRemainderOriginalLocalReadback (canceledObservation retained_local_readback)
 open PrimeRemainderOriginalLocalTail (retainedLocalJet retainedLocalTruncation retained_local_length retained_local_block_tail)

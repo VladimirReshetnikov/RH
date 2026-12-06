@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalPolynomialMonicCompanionGaussianEmbedding
 
 open_ipra
-open RationalGaussianEmbedding (embed scalarZero scalarOne)
+open RationalGaussianEmbedding (embed scalarOne)
 open RationalPolynomialGaussianEmbedding (coefficients embed_congr)
 open RationalPolynomialBuffersGaussianEmbedding (embeddedEntries)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at data)

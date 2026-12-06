@@ -18,8 +18,8 @@ namespace LeanProofs.IPRA.Analysis.RationalOriginalAnnihilator
 
 open_ipra
 open RationalRowSpanGaussianEmbedding (matrix matrix_shape matrix_lookup realVector real_vector_lookup real_vector_length)
-open RationalGaussianEmbedding (embed scalarOne scalarZero)
-open RationalArgmin (rationalEq rationalEq_congr)
+open RationalGaussianEmbedding (scalarOne scalarZero)
+open RationalArgmin (rationalEq_congr)
 open GaussianRationalRankNullityCriterion (rank)
 open GaussianRationalRowElimination (dotData)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)

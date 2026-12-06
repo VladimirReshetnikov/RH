@@ -23,10 +23,10 @@ namespace LeanProofs.IPRA.Analysis.RationalSubtupleSpan
 open_ipra
 open RationalRowSpanGaussianEmbedding (matrix matrix_shape matrix_lookup hasCoefficients span_embedding span_real_part)
 open RationalPolynomialGaussianEmbedding (coefficients coefficient_lookup embed_congr)
-open RationalGaussianEmbedding (embed scalarOne)
+open RationalGaussianEmbedding (scalarOne)
 open RationalSuperellipticSubspace (properSpan rank_deficit proper_of_deficit)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalHorner (qzero qmul)
+open GaussianRationalHorner (qzero)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open GaussianRationalRowSpan (vectorDot)

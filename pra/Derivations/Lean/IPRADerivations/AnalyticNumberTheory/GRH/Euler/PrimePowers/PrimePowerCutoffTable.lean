@@ -26,8 +26,8 @@ open MasterCertificate (entry sequence sequence_decode sequence_length)
 open SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (primeCode)
 open PrimePowerComparator (comparatorProduct progressionProducts comparator_product_eq_progression_products
-  gcdFactor subst_gcdFactor gcdRow gcd_row_at)
-open FilteredProduct (selectedProduct selectedBody selected_body_at maskedProduct selected_product_eq_masked)
+  gcdFactor subst_gcdFactor gcd_row_at)
+open FilteredProduct (selectedProduct selected_body_at maskedProduct selected_product_eq_masked)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

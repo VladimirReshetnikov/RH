@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open ComplexLogarithmRemainder (normSq re im scale eval_re_code eval_im_code)
 open GaussianRationalGridRounding (box box_of_absolute shifted shifted_identity shifted_bound)
-open GaussianRationalHorner (canonical canonical_pair canonical_unique represents qadd qadd_canonical
+open GaussianRationalHorner (canonical canonical_pair canonical_unique represents qadd_canonical
   qadd_represents represents_rescale represents_congr)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalMetric (distanceBounded qsub bounded_to_cleared)

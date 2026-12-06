@@ -25,7 +25,7 @@ The lower name telescopes from `a_1 = 1/2` with the *upper* logarithm names `U_K
 namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lf Lv L_zero L_succ Pv P_succ P_zero sv Wv)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv L_zero L_succ Pv P_succ P_zero sv Wv)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName
   (Nz Nz_zero Nz_succ Dz Un Ud Lz log_name L_eq N_bridge Un_congr Ud_congr Ud_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)

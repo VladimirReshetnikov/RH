@@ -29,14 +29,14 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianScalarColumnSelection (cell_congr)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (select select_zero select_one subst_select)
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (dg_lt)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count distinct)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct)
 open TerminalRowMultiplicity (digitRows subst_digitRows digit_rows_at)
 open TerminalRowMinor (rowMinor row_minor_at subst_rowMinor distinct_of_minor_nonzero)
-open TerminalRowFiberWords (permutedWord permuted_word_bound)
+open TerminalRowFiberWords (permuted_word_bound)
 open TerminalRowIncreasing (increasingWordBit subst_increasingWordBit increasing_rows_bit_cases)
 open TerminalRowFiberGrid (gridBound subst_gridBound gridChoice subst_gridChoice gridOwner subst_gridOwner
-  gridSubset subst_gridSubset gridOrdinal subst_gridOrdinal grid_choice_kept grid_choice_skipped grid_owner_bound
-  grid_cross_at distinct_word_cases distinct_word_zero distinct_word_one)
+  gridSubset subst_gridSubset gridOrdinal grid_choice_kept grid_choice_skipped grid_owner_bound grid_cross_at
+  distinct_word_cases distinct_word_zero distinct_word_one)
 
 set_option autoImplicit false
 

@@ -18,8 +18,8 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianSuperellipticMatrixLeading
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr qzero_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant
   (recode recode_congr recode_eq recode_canonical zeroPrefix zero_prefix_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialDegree
@@ -37,7 +37,7 @@ open LeanProofs.IPRA.Analysis.GaussianSuperellipticMatrixEntries (input entryPol
 open LeanProofs.IPRA.Analysis.GaussianSuperellipticMatrixCoefficients
   (APolynomial wrapped localBound localPolynomial witness)
 open LeanProofs.IPRA.Foundations.RuntimeCyclicPermutation (inverseIndex wrap)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

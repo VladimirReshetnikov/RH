@@ -34,7 +34,6 @@ The error estimate `|S(X, z) − X ∏_{p ≤ z} (1 − 1/p)| ≤ 2^{π(z)}` of 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.LegendreSieve
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv cv_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (RB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HyperbolaSwap (conv_congr_m)

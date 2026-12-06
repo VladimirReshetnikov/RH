@@ -30,7 +30,7 @@ open NonprincipalExponentCoefficient (subst_naturalPoint)
 open PrimeRemainderEntryFold (weightedBody)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient integerMassBody momentNumerator
   primeRemainderHinge prime_remainder_weighted_integer_mass weightedIntegerMassBody weighted_integer_mass_at)
-open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
+open PrimeRemainderHarmonicBound (SmoothingData)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open StandardGaussianFiniteFolds (naturalPoint)

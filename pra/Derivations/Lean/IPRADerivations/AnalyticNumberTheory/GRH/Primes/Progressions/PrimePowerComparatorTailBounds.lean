@@ -19,8 +19,8 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (primeCode)
 open PrimePowerCutoffTable (comparatorScanBody comparatorCell comparator_cell_cases)
 open PrimePowerComparator (gcdFactor)
-open PrimePowerComparatorSplit (comparatorRowData comparatorHigherRow comparatorHigherBody
-  comparatorHigher comparator_higher_body_at)
+open PrimePowerComparatorSplit (comparatorRowData comparatorHigherRow comparatorHigher
+  comparator_higher_body_at)
 open LeanProofs.IPRA.Foundations.FiniteObservations.MetricKernel (meet meet_left meet_right meet_le_right)
 open scoped Fm
 

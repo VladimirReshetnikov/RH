@@ -14,10 +14,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingPaddedCoeffici
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul evaluate hornerF horner_congr_entries)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul evaluate hornerF horner_congr_entries)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarData scalar_body_at)
+open GaussianRationalMatrixFiniteSums (scalar_body_at)
 open GaussianRationalRightMapRank (rightMap right_map_cell)
 open GaussianRationalFiniteGridIdentity (grid subst_grid)
 open GaussianRationalLagrangeCardinals (inverseCoefficient subst_inverseCoefficient)

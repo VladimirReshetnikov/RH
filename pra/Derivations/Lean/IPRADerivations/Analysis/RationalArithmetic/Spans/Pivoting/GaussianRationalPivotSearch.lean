@@ -20,8 +20,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape pivot eliminate nullRows)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open LeanProofs.IPRA.Foundations.BoundedReflection (allB all_cases all_elim all_intro exB wit ex_cases ex_intro ex_elim ex_none ex_least)
+open LeanProofs.IPRA.Foundations.BoundedReflection (allB all_cases all_elim all_intro exB wit ex_cases
+  ex_intro ex_elim ex_least)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

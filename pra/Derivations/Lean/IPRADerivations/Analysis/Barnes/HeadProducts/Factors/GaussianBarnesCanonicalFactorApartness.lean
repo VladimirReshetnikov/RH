@@ -14,7 +14,7 @@ set_option maxHeartbeats 450000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalFactorApartness
 
 open_ipra
-open GaussianBarnesCanonicalFactor (base correction exponentialData exponentRadius clock powerValue nameF data source)
+open GaussianBarnesCanonicalFactor (base correction exponentRadius clock powerValue nameF data source)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianGammaCanonicalExponent (constantF)
 open GaussianCoefficientNameBounds (unit)

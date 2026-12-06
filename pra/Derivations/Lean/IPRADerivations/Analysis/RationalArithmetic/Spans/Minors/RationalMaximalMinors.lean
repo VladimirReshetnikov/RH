@@ -26,7 +26,6 @@ open RationalGaussianEmbedding (embed)
 open RationalPolynomialGaussianEmbedding (embed_congr)
 open GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length add_lt_left)
-open LeanProofs.IPRA.Foundations.BoundedReflection (eq_of_eqb)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

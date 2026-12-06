@@ -15,8 +15,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRootSchedule (binaryLength)
 open GeneratedExponentTables (count)
-open PrimeRemainderCenterObservation (retainedObservation principalObservation baseObservation base_retained
-  base_principal)
+open PrimeRemainderCenterObservation (retainedObservation baseObservation base_retained base_principal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -13,7 +13,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowNearOneTaylorBound
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (scale oneCode eval_re_code eval_im_code)
-open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusNumerator radius_represents)
 open GaussianRationalDistanceOrder (distance_congr norm_from_distance_same)
 open GaussianRationalHorner (represents ofGaussian_represents qadd_represents represents_rescale represents_congr)

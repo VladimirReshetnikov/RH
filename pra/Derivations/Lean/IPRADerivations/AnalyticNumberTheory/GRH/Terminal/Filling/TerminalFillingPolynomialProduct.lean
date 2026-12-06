@@ -16,7 +16,7 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (evaluate subst_evaluate qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction
   (singleton subst_singleton singleton_length singleton_evaluation evaluate_congr)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone subst_qone qone_canonical qmul_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialProduct
   (product subst_product product_evaluation product_length)
 open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeConvolution product_coefficient_at_degree degreeSplit subst_degreeSplit splitSupported degree_split_supported)

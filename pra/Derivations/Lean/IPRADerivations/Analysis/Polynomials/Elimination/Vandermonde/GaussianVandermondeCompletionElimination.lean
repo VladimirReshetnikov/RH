@@ -20,10 +20,11 @@ open GaussianRationalHorner (qzero qadd qmul canonical canonical_congr qmul_cano
 open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul_congr qadd_congr)
 open GaussianRationalMetric (qnegative qnegative_canonical)
 open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
-open GaussianRationalReciprocal (power power_canonical)
+open GaussianRationalReciprocal (power)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalFiberVandermonde (delta weight W W_lookup table table_lookup)
-open GaussianRationalMatrixFiniteSums (matrixProduct scalarDot scalarBody scalarData product_lookup scalar_body_at deltaBody deltaSum)
+open GaussianRationalMatrixFiniteSums (matrixProduct scalarDot product_lookup scalar_body_at deltaBody
+  deltaSum)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarTriangularDeterminant (belowZeros diagonalOnes)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)

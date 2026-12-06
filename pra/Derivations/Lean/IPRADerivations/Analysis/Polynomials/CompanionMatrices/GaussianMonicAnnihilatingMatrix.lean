@@ -12,22 +12,21 @@ namespace LeanProofs.IPRA.Analysis.GaussianMonicAnnihilatingMatrix
 
 open_ipra
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open GaussianRationalHorner (qzero qadd qmul evaluate canonical subst_qzero)
-open GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_left qmul_zero_right qadd_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open GaussianRationalHorner (qzero canonical subst_qzero)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right qadd_congr)
 open GaussianRationalFiberVandermonde
   (productData subst_productData table table_lookup subst_table fields subst_fields field_at)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalMatrixFiniteSums
   (scalarDot scalarBody scalarData subst_scalarData scalar_body_at sum_zero_of_terms zeroTerms)
-open GaussianRationalFiniteSum (sum sum_shift_first sum_congr_bounded subst_sum)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianRationalFiniteSum (sum sum_shift_first sum_congr_bounded)
 open GaussianPolynomialMonicCompanion
   (rowShape subst_rowShape monicValues monic_head monic_tail subst_monicValues values_lookup)
 open GaussianMonicCompanionAction (scalarCompanion column)
 open GaussianPolynomialMultiplicationMatrix (slot subst_slot stage)
-open GaussianMonicCyclicBasis (orbit subst_orbit unitRows monicAction lowerBody lower_body_at monic_annihilates_cyclic_basis)
+open GaussianMonicCyclicBasis (orbit unitRows monicAction lowerBody lower_body_at
+  monic_annihilates_cyclic_basis)
 open GaussianMonicShiftedOrbit
   (weighted weighted_succ weighted_cell weighted_term_at subst_weighted orbitTable subst_orbitTable subst_column)
 

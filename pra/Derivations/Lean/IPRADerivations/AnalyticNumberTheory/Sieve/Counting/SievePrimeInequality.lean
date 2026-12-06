@@ -30,7 +30,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SievePrimeInequality
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (lB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveClosedForms (gU sgV)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveMajorant (S0 amgm)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveMajorant (amgm)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveInequality (sieve_ineq)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePrimes (piB primes_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveDiagonal (Lb)

@@ -13,7 +13,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianMonicConvolutionOrbit
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianPolynomialDeterminantTerms (cell)
@@ -155,17 +154,15 @@ theorem product_orbit_exchange (F m c x j r P Q N M : PTm n) (hr : Γ ⊢[PRAAx]
   exact (weighted_cell F m c x L j C r hr).eqTrans
     (e.eqTrans (GaussianRationalFubini.fubini contributionGrid (succ N) L X).eqSymm)
 
-open GaussianRationalHorner (qzero qadd subst_qzero)
+open GaussianRationalHorner (qzero subst_qzero)
 open GaussianRationalSyntheticDivision (qmul_zero_right qadd_congr qzero_add)
-open GaussianRationalFiniteSum (sum_canonical sum_index_congr subst_sum)
+open GaussianRationalFiniteSum (sum_canonical sum_index_congr)
 open GaussianRationalMatrixFiniteSums (sum_zero_of_terms)
-open GaussianRationalFubini (row rowBody row_entry row_sum_at rowSumBody subst_row)
+open GaussianRationalFubini (row rowBody row_entry row_sum_at)
 open GaussianRationalFiniteProduct (offset_at)
 open GaussianRationalLinearProduct (padded_inside padded_outside padded_congr)
-open GaussianPolynomialMultiplicationMatrix (slot_range)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qadd_zero_right)
-open GaussianPolynomialMonicCompanion (subst_values)
 
 private theorem slot_add (N M i k : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ N))
     (hk : Γ ⊢[PRAAx] lt k (succ M)) : Γ ⊢[PRAAx]

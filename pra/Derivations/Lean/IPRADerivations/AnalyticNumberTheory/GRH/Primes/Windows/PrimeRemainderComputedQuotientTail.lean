@@ -16,7 +16,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
-open GaussianRationalHorner (evaluate horner qmul qzero positive_product horner_canonical)
+open GaussianRationalHorner (evaluate qmul horner_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal power bound_congr bounded_product bounded_power bounded_product_one)
 open GaussianRationalLowerBounds (lower subst_lower inverse_bound reciprocal_identity_of_lower)

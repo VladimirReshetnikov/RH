@@ -16,15 +16,17 @@ namespace LeanProofs.IPRA.Analysis.GaussianScalarDeterminantRowSelection
 
 open_ipra
 open GaussianRationalFiberVandermonde (table table_lookup delta)
-open GaussianPolynomialDeterminantTerms (cell signPoint)
-open GaussianScalarDeterminant (scalarDet signedBody signedTerm factorBody factorData rawProduct)
-open GaussianRationalMatrixFiniteSums (matrixProduct product_lookup scalarDot scalarBody scalarData scalar_body_at deltaBody deltaSum delta_body_at)
+open GaussianPolynomialDeterminantTerms (cell)
+open GaussianScalarDeterminant (scalarDet signedBody signedTerm factorBody factorData)
+open GaussianRationalMatrixFiniteSums (matrixProduct product_lookup scalarDot scalar_body_at deltaSum
+  delta_body_at)
 open GaussianRationalHorner (qzero)
 open GaussianTranslatedNonconstant (recode)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
 open GaussianRationalFiniteSum (termsEqual)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count words digit retained_bound retained_valid checker_reflection)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count words retained_bound retained_valid
+  checker_reflection)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (maximumPosition maximum_correct)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

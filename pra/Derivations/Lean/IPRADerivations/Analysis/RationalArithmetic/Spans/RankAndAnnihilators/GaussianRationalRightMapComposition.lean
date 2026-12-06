@@ -11,12 +11,12 @@ the original finite matrix-product cells in either order.
 namespace LeanProofs.IPRA.Analysis.GaussianRationalRightMapComposition
 
 open_ipra
-open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell right_map_dot pullback subst_pullback pullback_at)
+open GaussianRationalRightMapRank (rightMap right_map_cell right_map_dot pullback pullback_at)
 open GaussianRationalRightInverseRank (identityCells identity_dot)
-open GaussianRationalRowElimination (rowDot dotBody dotData subst_dotData dot_body_at nullRows subst_nullRows null_at)
-open GaussianRationalMatrixFiniteSums (scalarDot scalarBody scalar_body_at subst_scalarData)
+open GaussianRationalRowElimination (rowDot dot_body_at nullRows null_at)
+open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
-open GaussianRationalHorner (qzero subst_qzero)
+open GaussianRationalHorner (qzero)
 open GaussianRationalFubini (zero_body_sum)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianScalarColumnSelection (cell_congr)

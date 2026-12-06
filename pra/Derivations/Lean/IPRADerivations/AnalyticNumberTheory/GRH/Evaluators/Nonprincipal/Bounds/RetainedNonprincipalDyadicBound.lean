@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open CorrectedCharacterWeightedTail (body data finiteValue subst_data)
-open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalFiniteSum (sum subst_sum sum_index_congr)
 open GaussianRationalHorner (positive_product)
@@ -21,7 +21,7 @@ open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRootSchedule (binaryLength)
 open GeneratedExponentTables (block count subst_block subst_count)
 open PrincipalDyadicVariationBudget (weight pathRows)
-open PrincipalMeanFreeDyadicBound (scale clipped subst_clipped adjacent_of_shell dyadic_path_bound)
+open PrincipalMeanFreeDyadicBound (scale clipped adjacent_of_shell dyadic_path_bound)
 open RetainedCharacterDyadicCycle (cycleSamplePrecision subst_cycleSamplePrecision)
 open RetainedNonprincipalShortShell (corrected_short_shell)
 

@@ -29,7 +29,7 @@ open GaussianRationalRowElimination (shape pivot rowDot nullRows)
 open GaussianRationalEliminationLoop (matrix history)
 open GaussianRationalFreeColumnVector (freeInput nonzeroVector pivotProfile fieldZeroRow)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

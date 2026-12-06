@@ -24,7 +24,6 @@ open TerminalRowExtensionBound (selectionData selectionMask selection_mask_at pr
 open TerminalRowWeights (extensions)
 open TerminalRowMinorSupport (minorSupportWeightB)
 open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial)
-open LeanProofs.IPRA.Foundations.BoundedReflection (one_ne_zero)
 open LeanProofs.IPRA.Analysis.GaussianRationalRankNullityCriterion (rank subst_rank rank_zero)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowIndependence (transpose subst_transpose)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantRowRank (scalar_det_nonzero_of_row_rank)

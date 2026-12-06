@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (value)
 open StandardArithmetic (eval_eq_single eval_monus eval_succ holds_le holds_lt)
-open StandardGaussian (readGaussian readGaussian_congr)
+open StandardGaussian (readGaussian)
 open StandardGaussianFiniteFolds
   (eval_numeral read_eq_of_value_eq read_qzero bufferPolynomial polynomialPrefix
     prefix_coefficient_inside prefix_coefficient_outside)

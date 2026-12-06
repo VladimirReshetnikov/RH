@@ -24,7 +24,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_commutative)
+open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalQuotientPerturbation (quotient)

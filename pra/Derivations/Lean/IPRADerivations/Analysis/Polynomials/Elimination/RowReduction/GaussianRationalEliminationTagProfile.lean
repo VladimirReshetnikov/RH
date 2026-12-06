@@ -17,8 +17,8 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalEliminationTagProfile
 
 open_ipra
-open GaussianRationalEliminationLoop (matrix history history_length history_previous history_tag history_skip history_pivot)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open GaussianRationalEliminationLoop (matrix history history_previous history_skip history_pivot)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

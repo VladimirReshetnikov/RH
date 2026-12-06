@@ -23,7 +23,7 @@ open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qzero)
 open GaussianRationalPivotHistoryCount (markedBit subst_markedBit markedBody marked_body_at
   marked_cases marked_zero marked_one count)
-open GaussianRationalRowElimination (shape rowDot dotData subst_dotData dotBody dot_body_at)
+open GaussianRationalRowElimination (shape rowDot dotData dotBody dot_body_at)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)

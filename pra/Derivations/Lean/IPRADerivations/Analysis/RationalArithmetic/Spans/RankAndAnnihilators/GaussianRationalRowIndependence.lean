@@ -19,11 +19,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalRowIndependence
 
 open_ipra exports
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalCoefficientScaling (scaled scaled_length scaled_lookup subst_scaled)
+open GaussianRationalCoefficientScaling (scaled scaled_length scaled_lookup)
 open GaussianRationalFiberVandermonde (table table_length table_row_length table_lookup subst_table)
-open GaussianRationalFiniteSum (sum sum_canonical sum_shift_first
-  multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalHorner (qzero qmul qadd qmul_canonical subst_qzero)
+open GaussianRationalFiniteSum (sum_canonical sum_shift_first multiplyBody multiply_body_at sum_multiply)
+open GaussianRationalHorner (qzero qmul qadd qmul_canonical)
 open GaussianRationalMetric (qnegative qnegative_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRankNullityCriterion

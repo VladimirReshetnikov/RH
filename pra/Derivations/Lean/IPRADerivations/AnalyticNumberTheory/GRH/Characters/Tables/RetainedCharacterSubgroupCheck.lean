@@ -12,8 +12,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounded_reflection)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open RetainedCharacterSubgroupReturn (member subst_member productClosed subst_productClosed
-  quotientClosed subst_quotientClosed product_at quotient_at)
+open RetainedCharacterSubgroupReturn (member productClosed quotientClosed product_at quotient_at)
 open RetainedCharacterEnlargedSubgroup (unitSupported unit_supported_at)
 open RetainedCharacterEnlargementClosure (subgroup subst_subgroup)
 open RetainedCharacterSubgroupScan (tableBody table_member_range)

@@ -25,9 +25,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.DenominatorSmooth
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (dvd_of_le_val)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg congrEqb' zero_mul_l)
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg congrEqb')
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE)
 open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (pw_dvd_base_exp prod_prefix_dvd K_eq lpf_two K_split cof_pos cof_lt factor_zero_step)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveSurvivors (sz_alg)

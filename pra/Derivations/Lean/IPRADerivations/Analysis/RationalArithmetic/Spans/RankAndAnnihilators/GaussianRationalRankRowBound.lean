@@ -20,7 +20,7 @@ open GaussianRationalPivotHistoryCount
   (count markedBit markedBody marked_body_at subst_markedBit marked_cases marked_zero)
 open GaussianRationalEliminationTagProfile (equal_tags_unique)
 open GaussianRationalFreeColumnVector (pivotRow subst_pivotRow)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.InjectionCount
   (coll viol clB rowCB vB inst2_clB inst2_rowCB inst2_vB injection_count)
 open LeanProofs.IPRA.Signum (sg_zero sg_succ)

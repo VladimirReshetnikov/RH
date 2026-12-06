@@ -16,7 +16,7 @@ open RetainedCyclicCharacter (unitPower exponent subst_exponent exponent_at_powe
   exponent_at_nonidentity)
 open RetainedCharacterSubgroupReturn (member)
 open RetainedCharacterCoset (index)
-open RetainedCharacterSubgroupScan (tableBody next subst_next next_length table_member_range)
+open RetainedCharacterSubgroupScan (tableBody subst_next next_length table_member_range)
 open RetainedCharacterCyclicSeed (identityTable subst_identityTable cyclicTable cyclic_member_read)
 open RetainedCharacterSubgroupLift (exponentLaw)
 open RetainedCharacterExponentScan (seedExponents subst_seedExponents seed_at)

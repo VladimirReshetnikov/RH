@@ -28,7 +28,7 @@ open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalarRowEqual scalar
 open GaussianMonicRemainderMatrix (remainder_matrix_orbit)
 open GaussianMonicProductMatrixOrbit (sourceMatrix subst_sourceMatrix source_product_shifted_sum)
 open GaussianMonicConvolutionOrbit (product_weighted_orbit)
-open GaussianMonicShiftedOrbit (weighted weighted_cell weighted_term_at subst_orbitTable subst_column)
+open GaussianMonicShiftedOrbit (weighted_cell weighted_term_at subst_orbitTable subst_column)
 open GaussianMonicCompanionAction (column)
 
 set_option autoImplicit false

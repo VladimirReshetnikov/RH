@@ -26,7 +26,6 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GeneratedExponentTables (count)
 open PrimeRemainderRealPrefixStep (retained_prefix_step)
 open PrimeRemainderRealWeightStep (weightFloor)
-open PrincipalRightRawDifference (adjacentQuotient)
 open PrimeRemainderRetainedDerivativeClock
   (clocks_pays_prefix cutoff cutoffBits cutoff_bits_le_step cutoff_pays_log logPrecision mesh_pays_chart
    mesh_pays_prefix precisionFloor rate rowCost shell stepDen stepExponent valuePrecision value_tail_pays)

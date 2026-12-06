@@ -33,7 +33,7 @@ open LeanProofs.IPRA.Analysis.GaussianSuperellipticTail (tailRows)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (power powerF power_zero power_succ)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (evaluate_congr)
 open LeanProofs.IPRA.Foundations.RuntimeCyclicPermutation (rotation wrap inverseIndex)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

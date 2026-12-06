@@ -20,7 +20,7 @@ open GaussianRationalHorner (qzero qadd qmul)
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalRowElimination (pivot inverse normalizedPivot eliminate input)
+open GaussianRationalRowElimination (pivot normalizedPivot eliminate input)
 open GaussianRationalRowSpan (columnBody columnData combinationAt membership)
 open GaussianRationalRowSpanPivotTransfer
   (offColumn maskBody mask_body_at data fields fields_at off_column_eq_of_other membership_of_column)

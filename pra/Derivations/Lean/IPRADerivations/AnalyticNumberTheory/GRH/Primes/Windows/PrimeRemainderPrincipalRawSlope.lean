@@ -13,11 +13,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPrincipalRawSlo
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexPhase (logSample)
-open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_one unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_one unit subst_unit)
 open GaussianDominantPairAlgebra (radius_bounded radiusPoint)
 open GaussianInverseBinomialRows (negative_congr negative_product)
 open GaussianNameArithmetic (sum_distance)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den distance_triangle_same)
 open GaussianRationalFactorialEulerSums (scale_zero_value)
 open GaussianRationalHorner (canonical positive_product qadd qmul qzero)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
@@ -25,7 +25,6 @@ open GaussianRationalMetric (bounded distanceBounded qnegative qsub qsub_canonic
 open GaussianRationalReciprocal (bounded_negative bounded_product bounded_product_one_left)
 open GaussianRationalRiemannRefinement (constantBody constant_entry constant_sum)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right qzero_canonical)
 open GaussianRationalTravelScaling (inverse_radius)
 open GaussianReconstructionRoots (distance_zero_iff)
 open NonprincipalHarmonicLogDyadicBound (log_sample_bounded)

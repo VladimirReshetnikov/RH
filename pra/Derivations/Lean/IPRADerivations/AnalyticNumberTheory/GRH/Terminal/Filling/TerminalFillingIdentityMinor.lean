@@ -14,17 +14,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingIdentityMinor
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
+open GaussianRationalRightMapRank (rightMap right_map_cell)
 open GaussianRationalRightMapComposition (dot_column columnVector column_vector_at)
-open GaussianScalarIdentityDeterminant (identityTable subst_identityTable identity_lookup)
+open GaussianScalarIdentityDeterminant (identityTable identity_lookup)
 open GaussianRationalRightInverseRank (identityCells identityRow identity_dot)
-open GaussianRationalFiberVandermonde (delta subst_delta delta_canonical)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianTranslatedNonconstant (recode subst_recode recode_congr recode_eq)
+open GaussianRationalFiberVandermonde (delta_canonical)
+open GaussianPolynomialDeterminantTerms (cell)
+open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open GaussianScalarDeterminant (scalarDet scalar_det_congr scalarCellsEqual scalarRowEqual)
-open GaussianRationalValueEquality (equal_values_of_recode_equal subst_valueEqual)
+open GaussianRationalValueEquality (equal_values_of_recode_equal)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalFillingMinorAction (selectionIn subst_selectionIn selection_in_at minorTable subst_minorTable minor_at)
+open TerminalFillingMinorAction (selectionIn selection_in_at minorTable minor_at)
 open TerminalWeylCoefficientSplit
   (identityMinor identityMinorTable subst_identityMinorTable identity_minor_lookup)
 

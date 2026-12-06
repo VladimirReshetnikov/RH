@@ -14,9 +14,8 @@ open StandardArithmetic (eval_add eval_mul eval_pw eval_succ eval_two eval_monus
 open StandardGaussianFiniteFolds (eval_numeral)
 open GeneratedExponentTables (block)
 open NonprincipalExponentTaylorSplit (roots)
-open RetainedSelectedRectangleVerifier (errorBudgets samplingPrecision)
+open RetainedSelectedRectangleVerifier (errorBudgets)
 open RetainedRectangleMeshCap (sizeBase rightReciprocalCap right_slope_le_cap)
-open RetainedRectangleRootSelection (meshDenominator leftNumerator heightNumerator read_selected_mesh)
 open RetainedRightContourIntegration (errorNumerators)
 open scoped BigOperators
 

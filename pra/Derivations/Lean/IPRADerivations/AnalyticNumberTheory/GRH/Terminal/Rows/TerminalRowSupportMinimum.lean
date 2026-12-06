@@ -227,7 +227,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination
 open LeanProofs.IPRA.Analysis.GaussianRationalRankNullityCriterion (nonzero_null_implies_deficit)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowSpan (vectorDot)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (singleton_lookup)
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (divide_spec)
 

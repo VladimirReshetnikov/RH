@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderEulerPoleCharge
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_numerator_norm radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_numerator_norm radius_represents)
 open GaussianEulerBetaPrimitivePascal (right_product_difference)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianNamedDifference (difference_distance)
@@ -21,7 +21,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (ofGaussian_canonical qadd qmul)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation reciprocal_identity_of_lower)
 open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalPowerAlgebra (qmul_commutative swap_last)
+open GaussianRationalPowerAlgebra (swap_last)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalReciprocal (qone reciprocal)

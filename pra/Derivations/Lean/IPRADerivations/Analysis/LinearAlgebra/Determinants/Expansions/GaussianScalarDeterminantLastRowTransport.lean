@@ -23,11 +23,10 @@ open GaussianScalarDeterminantRowSelection
   (selected selected_lookup selected_determinant_zero zeroLastRow zero_last_determinant)
 open GaussianRationalHorner (qzero)
 open GaussianTranslatedNonconstant (recode recode_congr recode_eq recode_canonical)
-open GaussianRationalValueEquality (valueEqual recode_equal_of_equal_values equal_values_of_recode_equal value_equal_symm)
+open GaussianRationalValueEquality (valueEqual recode_equal_of_equal_values equal_values_of_recode_equal)
 open GaussianScalarColumnSelection (cell_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot slot_bound)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

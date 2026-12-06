@@ -18,7 +18,7 @@ open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalFiberVandermonde
   (fields productData field_at subst_fields subst_productData table table_lookup subst_table)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarData scalar_body_at)
 open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
 open GaussianRationalRightMapComposition (right_map_assoc_at)

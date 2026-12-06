@@ -16,8 +16,8 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_leng
 open LeanProofs.IPRA.Foundations.SequenceComposition
   (length empty append empty_length append_length append_left append_right entry_congr subst_length subst_append)
 open LeanProofs.IPRA.Foundations.MixedRadix (pos_of_lt)
-open GaussianRationalHorner (qadd qmul subst_qmul)
-open GaussianRationalMetric (qsub subst_qsub bounded qsub_canonical)
+open GaussianRationalHorner (qmul)
+open GaussianRationalMetric (qsub bounded qsub_canonical)
 open GaussianRationalNaturalScale (natScale natScale_as_product)
 open GaussianNamedNaturalScale (natural_point_bound)
 open GaussianRationalReciprocal (qone reciprocal subst_reciprocal bound_congr bounded_product_one)
@@ -28,7 +28,6 @@ open GaussianRationalLowCoefficientConvolution
 open GaussianRationalCoefficientRecursion (priorSum priorBody prior_at subst_priorSum)
 open GaussianRationalPolynomialExponentialStability (exponent_congr)
 open PrimeRemainderQuotientJetBound (quotientRecursion coefficientBounds quotient_coefficients_bounded productJet)
-open GaussianRationalPolynomialProduct (product)
 open GaussianFiniteLogarithmCoefficientRecursion (cauchy_to_prior)
 open GaussianRationalPowerAlgebra (qmul_commutative swap_last)
 

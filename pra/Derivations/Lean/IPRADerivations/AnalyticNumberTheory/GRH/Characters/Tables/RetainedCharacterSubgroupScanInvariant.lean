@@ -9,12 +9,9 @@ set_option maxHeartbeats 620000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterSubgroupScanInvariant
 
 open_ipra
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
-open RetainedCharacterSubgroupReturn (member subst_member member_congr productClosed quotientClosed
-  product_at quotient_at)
+open RetainedCharacterSubgroupReturn (member productClosed quotientClosed product_at quotient_at)
 open RetainedCharacterEnlargedSubgroup (unitSupported unit_supported_at enlargedBody enlargedData
-  subst_enlargedData enlarged_body_at enlarged_bit_iff enlarged_member_iff accepts_generator accepts_old_member)
+  subst_enlargedData enlarged_body_at enlarged_bit_iff enlarged_member_iff)
 open RetainedCharacterEnlargementClosure (subgroup subst_subgroup enlarged_subgroup)
 open RetainedCharacterSubgroupScan (tableBody next subst_next next_at next_length table_member_range
   scan subst_scan scan_zero scan_succ_unit scan_succ_nonunit)

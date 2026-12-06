@@ -30,14 +30,13 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeLoss (LD uB U inst2_uB u_le loss_sum scaled_weierstrass_lower ld_product_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeExact (prod_mul eL e_low e_high factor_id)
-open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (PP eB inst2_e F₂ mul_one')
+open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (PP inst2_e F₂ mul_one')
 open LeanProofs.IPRA.AnalyticNumberTheory.SigmaProduct (G inst2_G sigma_product monus_succ_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinUpperEnd (NegR Uup Uud Uum uud_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinUpperEnd (NegR Uup Uud)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (fB reconstruct)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (val_zero_of_lt_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
-open LeanProofs.IPRA.Signum (sg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

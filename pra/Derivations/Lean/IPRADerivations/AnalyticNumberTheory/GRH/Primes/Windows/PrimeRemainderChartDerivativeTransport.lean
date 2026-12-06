@@ -15,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalHorner (evaluate qadd qmul canonical horner_canonical qmul_canonical)
+open GaussianRationalHorner (evaluate qadd qmul canonical horner_canonical)
 open GaussianRationalSyntheticDivision (quotient qadd_congr qmul_congr)
 open GaussianRationalTranslation (translated translated_length translated_canonical subst_translated
   evaluate_congr translation_evaluation ascending_coefficient)
@@ -26,8 +26,7 @@ open GaussianRationalTravelScaling (radius inverse ratio inverse_radius)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalReciprocal (qone)
+open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalFiniteGridIdentity (gridPoint)

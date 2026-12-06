@@ -371,7 +371,7 @@ theorem scaled_value_sample_factor (P Q dP dQ B a g U V D : PTm n)
     (step.eqTrans (qsub_congr (quotient_congr (.eqRefl _) denEq) (.eqRefl _)))
 
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside subst_exponentCoefficient)
-open GaussianRationalCoefficientRecursion (priorSum priorBody subst_priorSum)
+open GaussianRationalCoefficientRecursion (priorSum subst_priorSum)
 open GaussianRationalTranslation (translated ascending_constant)
 open PrimeRemainderQuotientJetBound (quotientRecursion)
 open PrimeRemainderShiftedQuotientJet (shiftedTable)

@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaPoleZeros
 
 open_ipra
-open GaussianRationalHorner (qzero qmul ofGaussian ofGaussian_represents canonical_unique represents_congr)
+open GaussianRationalHorner (qzero ofGaussian ofGaussian_represents canonical_unique represents_congr)
 open GaussianRationalSyntheticDivision (qzero_canonical qmul_congr qmul_zero_left qmul_zero_right)
 open GaussianGammaEulerHead (head factor head_zero head_succ head_split program_at)
 open GaussianGammaEulerHeadLower (translated translated_zero factor_represents)

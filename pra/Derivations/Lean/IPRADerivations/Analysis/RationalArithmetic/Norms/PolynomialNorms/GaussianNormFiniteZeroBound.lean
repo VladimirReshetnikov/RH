@@ -29,7 +29,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalBlockFactorTransfer (baseLeft base
 open LeanProofs.IPRA.Analysis.GaussianRationalCurveFibers (selectedX)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberGrouping (fiberCount groupCount)
 open LeanProofs.IPRA.Analysis.GaussianRationalFixedWidthStrip (block block_length)
-open LeanProofs.IPRA.Analysis.GaussianRationalGridCoefficientEquality (gridEqual coefficientsEqual)
+open LeanProofs.IPRA.Analysis.GaussianRationalGridCoefficientEquality (coefficientsEqual)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteGridIdentity (gridPoint)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (evaluate qmul qzero horner_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (evaluate_congr)
@@ -41,7 +41,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr cano
 open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

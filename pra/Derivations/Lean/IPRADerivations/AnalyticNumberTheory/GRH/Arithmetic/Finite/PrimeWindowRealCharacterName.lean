@@ -13,10 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowRealCharacterName
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
-open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open ChangedLevelAlignedRawPrefix (alignedCutoff aligned_cutoff_exact cofinal_start cutoffs_ordered sharedRootClock
   shared_root_guards sourceCost source_name_against_aligned_prefix subst_sourceCost)
-open ComplexQuarticDyadicTail (subst_dyadic)
 open CorrectedCharacterWeightedTail (body)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)

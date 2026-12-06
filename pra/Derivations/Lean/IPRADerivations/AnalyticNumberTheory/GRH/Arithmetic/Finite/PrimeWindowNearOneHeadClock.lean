@@ -9,7 +9,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowNearOneHeadClock
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (subst_radiusPoint)
 open GaussianExponentialReference (unit_monotone)
 open GaussianNameArithmetic (subst_multiplyModulus)

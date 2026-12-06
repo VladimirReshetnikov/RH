@@ -21,7 +21,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner
   (canonical canonical_unique ofGaussian_canonical ofGaussian_represents positive_product qadd qmul qmul_canonical)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalMetric (distanceBounded qnegative qsub qsub_canonical)
+open GaussianRationalMetric (distanceBounded qnegative qsub)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open GaussianSignedObservationReadback (realProjection)
 open PrimeRemainderCenteredTransform (rateAt)

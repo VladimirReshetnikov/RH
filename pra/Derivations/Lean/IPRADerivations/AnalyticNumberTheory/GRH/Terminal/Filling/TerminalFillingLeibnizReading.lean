@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingLeibnizReading
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
-open StandardArithmetic (eval_eq holds_lt)
+open StandardArithmetic (holds_lt)
 open StandardGaussian (readGaussian readGaussian_congr)
 open StandardGaussianFiniteFolds
   (eval_numeral read_eq_of_value_eq read_sum read_product bufferPolynomial read_evaluate naturalPoint read_naturalPoint)

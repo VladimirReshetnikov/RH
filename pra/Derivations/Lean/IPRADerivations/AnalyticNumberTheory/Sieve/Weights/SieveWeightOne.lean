@@ -29,11 +29,10 @@ the second from the summand at `r = 1`: `G ≥ 1`.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightOne
 
 open_ipra exports
-open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN om_two_one sq_two_one congrSg zero_mul_l congrEqb')
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP om_two_one sq_two_one congrEqb')
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryInstances (rem_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi quo_eq)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveInversion (wB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (lB inst2_lB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightRows (sg_idem uB inst2_uB wB_read)

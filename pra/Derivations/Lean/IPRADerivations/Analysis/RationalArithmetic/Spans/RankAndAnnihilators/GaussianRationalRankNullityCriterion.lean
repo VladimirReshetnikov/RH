@@ -32,7 +32,7 @@ open GaussianRationalPivotHistoryCount (count allMarked allMarked_at count_lt_of
 open GaussianRationalFreeColumnVector (pivotRow nonzeroVector)
 open GaussianTranslatedNonconstant (recode recode_congr)
 open GaussianRationalFiberVandermonde (delta)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

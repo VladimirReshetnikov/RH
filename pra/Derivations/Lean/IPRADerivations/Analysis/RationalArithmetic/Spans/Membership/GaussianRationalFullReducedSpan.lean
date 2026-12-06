@@ -14,15 +14,14 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalFullReducedSpan
 
 open_ipra
-open GaussianRationalHorner (qmul)
 open GaussianRationalFiberVandermonde (delta)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalRowElimination (pivot shape)
-open GaussianRationalRowSpan (columnBody columnData combinationAt witness)
+open GaussianRationalRowSpan (columnBody combinationAt witness)
 open GaussianRationalEliminationTagProfile (rowColumn row_column_at)
 open GaussianRationalFreeColumnVector (pivotRow)
 open GaussianRationalRankNullityCriterion (rank finalMatrix finalHistory positive_tag_row tag_row_bound
-  count_full_marked reader reader_at subst_finalMatrix subst_finalHistory)
+  count_full_marked reader reader_at)
 open GaussianRationalPivotHistoryCount (allMarked allMarked_at)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianTranslatedNonconstant (recode recode_congr)

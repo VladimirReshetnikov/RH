@@ -13,11 +13,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingDiagramFactors
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (product_congr_bounded)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarFields subst_scalarFields)
-open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet subst_scalarDet)
+open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarFields)
+open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion
   (choiceProduct choiceData subst_choiceData digit_congr)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open TerminalFillingProductAction
   (dimension height sameColumnShape evaluatedLabelColumns subst_evaluatedLabelColumns
@@ -30,11 +30,11 @@ open TerminalFillingDiagramRows
   (rowLabels subst_rowLabels row_label_shape label_rows_at label_columns_at label_matrix_at decodedFilling subst_decodedFilling
     decoded_filling_at diagramHeights subst_diagramHeights height_at same_shape_at same_shape_trans
     decoded_valid diagram_row_at)
-open TerminalFillingMinorAction (minorTable subst_minorTable)
-open TerminalFillingPolynomialMinor (scalarTable subst_scalarTable)
+open TerminalFillingMinorAction (minorTable)
+open TerminalFillingPolynomialMinor (scalarTable)
 open TerminalFillingPolynomialProduct (fillingValue scalar_column_at)
-open TerminalFillingSelectedSpecialization (selectLabels subst_selectLabels selected_specialization)
-open TerminalRowMultiplicity (digitRows subst_digitRows)
+open TerminalFillingSelectedSpecialization (selectLabels selected_specialization)
+open TerminalRowMultiplicity (digitRows)
 open TerminalWeylCoefficientSplit
   (identityMinor subst_identityMinor identityFilling identity_filling_body_at)
 

@@ -14,7 +14,7 @@ open LeanProofs.IPRA.Analysis
 open ChangedLevelCharacterSamples (sample subst_sample)
 open GeneratedExponentTables (count block subst_count)
 open GaussianRationalFiniteSum (sum termsEqual)
-open GaussianRationalHorner (qadd qmul qzero)
+open GaussianRationalHorner (qadd qzero)
 open GaussianRationalNaturalScale (natScale natScale_as_product)
 open StandardGaussianFiniteFolds (naturalPoint)
 open GaussianReciprocalHorner (qadd_commutative)

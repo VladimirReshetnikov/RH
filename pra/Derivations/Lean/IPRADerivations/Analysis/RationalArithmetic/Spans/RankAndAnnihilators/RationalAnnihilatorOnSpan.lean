@@ -20,13 +20,11 @@ open RationalOriginalAnnihilator (rowDot dotBody dot_body_at nullRows)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup hasCoefficients span_embedding)
 open RationalPolynomialGaussianEmbedding (coefficients coefficient_lookup)
 open RationalGaussianEmbedding (embed scalarZero)
-open GaussianRationalRowElimination (dotData subst_dotData)
+open GaussianRationalRowElimination (dotData)
 open GaussianWeightedMonomialBasis (count)
 open RationalWeightedMonomialEvaluation (vector vector_embedding)
 open RationalAnnihilatorPolynomial (polynomial evaluation_embedding)
 open RationalCurvePointsGaussianEmbedding (functionZeros)
-open GaussianRationalFiberGrouping (abscissa ordinate)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

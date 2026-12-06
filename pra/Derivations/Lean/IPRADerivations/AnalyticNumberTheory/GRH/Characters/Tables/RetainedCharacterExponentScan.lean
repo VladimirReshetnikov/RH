@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode sequence_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RetainedCyclicCharacter (exponent subst_exponent)
 open RetainedCharacterCosetExtension (extendedExponent subst_extendedExponent)

@@ -12,16 +12,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingGridReverse
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalRankNullityCriterion (rank)
 open GaussianRationalRowIndependence (transpose)
 open GaussianRationalRowElimination (shape)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
 open GaussianRationalRightMapComposition (right_map_assoc_at)
-open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarData scalar_body_at)
+open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalSyntheticCoefficientValues (qmul_recode_right)
-open GaussianTranslatedNonconstant (recode subst_recode recode_congr recode_eq)
+open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open TerminalFillingPolynomialRows
   (coefficientTable commonHorizon degree_le_common_left degree_le_common_right bufferDegree)
 open TerminalFillingPaddedCoefficients

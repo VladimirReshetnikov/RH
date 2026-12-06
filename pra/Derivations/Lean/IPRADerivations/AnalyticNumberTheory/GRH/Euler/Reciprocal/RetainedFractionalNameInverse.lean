@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (positive_product)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalLowerBounds (lower lower_congr)
+open GaussianRationalLowerBounds (lower)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den distance_symmetric)
 open GaussianRationalWeightedApartness (lower_after_relative_error)
 open GaussianRootSchedule (binaryLength binary_length_correct)

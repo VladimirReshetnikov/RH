@@ -26,7 +26,7 @@ open GaussianRationalDistanceOrder (distance_symmetric distance_radius_scale nor
 open GaussianRationalDyadicOrbit (rotation rotation_unit)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (canonical positive_product evaluate)
-open GaussianRationalMetric (bounded subst_bounded qnormSq)
+open GaussianRationalMetric (bounded qnormSq)
 open GaussianRationalPowerAlgebra (unit_bounded unit_power)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_left bounded_product)
 open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)

@@ -16,7 +16,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open CenteredGeometricPrimeMoment (Data)
-open CharacterExponentValidity (digitValue digitValue_zero digitValue_one)
+open CharacterExponentValidity (digitValue_zero digitValue_one)
 open ComplexLogarithmRemainder (re)
 open DirichletCharacter
 open GaussianRationalL1 (rawDen rawGaussian)
@@ -32,7 +32,7 @@ open RawExponentTableProgram (rawDigit rawTable totientT read_rawDigit)
 open RetainedCharacterAugmentedTable (augmentedRaw augmented_retained augmented_principal)
 open RetainedCharacterPrincipalCode (principalRaw principal_digit)
 open SignedGammaWindowSelection.Grid (scalarAt)
-open StandardArithmetic (eval_eq_single eval_mul eval_succ holds_le holds_lt)
+open StandardArithmetic (eval_mul eval_succ holds_le holds_lt)
 open StandardEuclideanReading (eval_eqb eval_gcd)
 open StandardGaussianFiniteFolds (eval_numeral)
 

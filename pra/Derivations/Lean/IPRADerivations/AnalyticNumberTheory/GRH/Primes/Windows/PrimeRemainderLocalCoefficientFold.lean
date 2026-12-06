@@ -13,7 +13,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (qzero)
 open GaussianRationalMetric (bounded)
 open GaussianRationalPolynomialBuffers (added_lookup zeros_lookup)
 open GaussianRationalReciprocal (bound_congr)

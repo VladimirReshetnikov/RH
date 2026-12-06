@@ -13,7 +13,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalPowerAlgebra (qmul_shuffle qmul_commutative)

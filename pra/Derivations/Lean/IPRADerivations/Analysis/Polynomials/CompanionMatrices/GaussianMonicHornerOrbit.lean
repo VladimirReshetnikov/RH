@@ -15,19 +15,19 @@ open_ipra
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open GaussianRationalHorner (qzero qadd qmul evaluate subst_qzero)
+open GaussianRationalHorner (qadd qmul evaluate)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qmul_zero_left)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalMatrixFiniteSums
   (scalarDot scalarBody scalarData subst_scalarData scalar_body_at scalar_dot_zero)
 open GaussianRationalFiniteSum (sum sum_succ)
-open GaussianRationalFiberVandermonde (delta subst_delta)
+open GaussianRationalFiberVandermonde (delta)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianPolynomialMonicCompanion
   (values subst_values values_lookup rowShape subst_rowShape row_shape_at monicValues)
 open GaussianPolynomialMonicHornerReduction
   (stage subst_stage zeroRows zero_rows_lookup stage_zero remainder)
-open GaussianPolynomialMultiplicationMatrix (slot subst_slot)
+open GaussianPolynomialMultiplicationMatrix (slot)
 open GaussianMonicCyclicBasis (orbit orbit_zero basis)
 open GaussianMonicCompanionAction
   (column column_lookup scalarCompanion injectValue horner_stage_succ)

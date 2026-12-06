@@ -13,17 +13,14 @@ also to the rank-many pivot rows and use kernel inclusion.
 namespace LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank
 
 open_ipra exports
-open GaussianRationalRankNullityCriterion (rank subst_rank)
+open GaussianRationalRankNullityCriterion (rank)
 open GaussianRationalSpanRankBound (rank_le_of_null_inclusion)
-open GaussianRationalPivotRowBasis (pivotRows subst_pivotRows pivot_rows_null_iff row_dot_congr_of_entry)
-open GaussianRationalHorner (qzero)
-open GaussianRationalRowElimination (shape subst_shape rowDot subst_rowDot row_dot_congr dotBody
-  dotData subst_dotData dot_body_at nullRows subst_nullRows)
+open GaussianRationalPivotRowBasis (pivotRows pivot_rows_null_iff row_dot_congr_of_entry)
+open GaussianRationalRowElimination (shape rowDot subst_rowDot row_dot_congr dot_body_at nullRows)
 open GaussianRationalRowSpan (rowCombination subst_rowCombination combination_length combination_dot
-  combinationAt combination_lookup column_body_at subst_columnData vectorDot weightedDot subst_weightedData
-  weighted_body_at)
+  combinationAt combination_lookup column_body_at vectorDot weightedDot weighted_body_at)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at subst_scalarData)
+open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at)
 open GaussianRationalMonicReduction (singleton singleton_lookup)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode sequence_length)

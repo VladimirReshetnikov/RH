@@ -25,7 +25,7 @@ open RationalPolynomialMonicCompanionGaussianEmbedding (rowsEmbedded row_embedde
 open GaussianMonicSplitNorm (split roots root_at productValues valueProduct)
 open RationalMonicScalarNorm (norm)
 open RationalGaussianEmbedding (embed scalarZero embed_eq_iff)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 local notation "embedRows" => RationalRowSpanGaussianEmbedding.matrix

@@ -31,7 +31,7 @@ open TerminalFillingLeibnizReading (minorPolynomial fillingReference read_fillin
 open TerminalFillingPolynomialMinor (exponentAt)
 open TerminalFillingPolynomialProduct (fillingPolynomial)
 open TerminalFillingPolynomialRows (coefficientTable)
-open TerminalMarkedKronecker (specialize specialize_X digitsBound linearIndependent_specialize)
+open TerminalMarkedKronecker (specialize digitsBound linearIndependent_specialize)
 
 open scoped Fm BigOperators
 

@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (Data withHarmonicSlope)
-open ComplexLogarithmRemainder (code eval_im_code eval_re_code re im normSq normSq_code)
+open ComplexLogarithmRemainder (code eval_im_code eval_re_code re normSq normSq_code)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radius_represents radiusPoint)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
@@ -22,8 +22,6 @@ open GaussianRationalHorner (canonical canonical_unique ofGaussian_canonical ofG
 open GaussianRationalMetric (bounded bounded_to_cleared distanceBounded qsub_canonical qsub_represents)
 open GaussianRationalL1 (rawDen rawGaussian)
 open RationalSupMetric (denominatorOf numeratorOf)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (qone)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianRootAlgebra (equal_of_values im_sub re_sub)

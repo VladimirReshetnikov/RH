@@ -11,14 +11,12 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterSeparatorDigits
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed subst_packed packed_lt packed_digit)
 open RawExponentTableProgram (totientT rawDigit rawBound subst_totientT)
-open RetainedCyclicCharacter (unitPower)
 open RetainedCharacterSubgroupReturn (member member_congr)
-open RetainedCharacterSubgroupScan (tableBody next subst_next scan)
+open RetainedCharacterSubgroupScan (tableBody subst_next scan)
 open RetainedCharacterSubgroupScanCoverage (scan_all_units_iff)
-open RetainedCharacterCyclicSeed (identityTable subst_identityTable cyclicTable cyclic_table_check cyclic_member_power)
+open RetainedCharacterCyclicSeed (subst_identityTable cyclicTable cyclic_table_check cyclic_member_power)
 open RetainedCharacterExponentScan (seedExponents subst_seedExponents scanExponents subst_scanExponents)
 open RetainedCharacterExponentCheck (invariant exponent_bound_at)
 open RetainedCharacterExponentInvariant (exp_scan_invariant)

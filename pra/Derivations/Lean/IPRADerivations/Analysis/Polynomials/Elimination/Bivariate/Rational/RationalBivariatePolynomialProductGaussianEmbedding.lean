@@ -18,7 +18,7 @@ open_ipra
 open RationalGaussianEmbedding (embed)
 open RationalPolynomialGaussianEmbedding (embed_congr)
 open RationalPolynomialBuffersGaussianEmbedding (zeros zeros_length added added_length added_lookup embeddedEntries)
-open RationalPolynomialMonicCompanionGaussianEmbedding (rowsEmbedded row_embedded_at embedded_at)
+open RationalPolynomialMonicCompanionGaussianEmbedding (rowsEmbedded row_embedded_at)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)

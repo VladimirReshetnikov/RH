@@ -33,7 +33,7 @@ open RationalGaussianEmbedding (embed scalarZero embed_eq_iff embed_congr)
 open RationalRowSpanGaussianEmbedding (matrix_lookup)
 open RationalScalarDeterminantGaussianEmbedding (determinant determinant_embedding)
 open RationalArgmin (rationalEq)
-open RationalPolynomialGaussianEmbedding (evaluate subst_evaluate)
+open RationalPolynomialGaussianEmbedding (evaluate)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 

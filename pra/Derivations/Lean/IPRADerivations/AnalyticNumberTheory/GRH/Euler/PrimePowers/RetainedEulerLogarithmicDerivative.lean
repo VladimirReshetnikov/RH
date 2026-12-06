@@ -12,9 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedEulerLogarithmicDeriv
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_symmetric distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_triangle_same distance_symmetric distance_radius_mono)
 open GaussianRationalQuotientPerturbation (quotient)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus)
 open GaussianRootSchedule (binaryLength binary_length_correct)

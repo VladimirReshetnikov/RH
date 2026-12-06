@@ -9,8 +9,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexPhaseOrdinateDoubling
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexPhase (numerator coefficient coefficient_represents exponentF exponentData exponent_regular exponent_input
-  radius sample data nameF name_regular)
+open ComplexPhase (numerator coefficient coefficient_represents exponentF exponentData exponent_input radius
+  sample data nameF name_regular)
 open ComplexLogarithmRemainder (eval_re_code eval_im_code)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaCanonicalExponent (constantF constant_regular)

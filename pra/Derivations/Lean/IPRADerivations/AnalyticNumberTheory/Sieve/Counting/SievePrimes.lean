@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SievePrimes
 
 open_ipra exports
 open LeanProofs.IPRA.Signum (sg sg_zero)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrSg zero_mul_l congrEqb')
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrSg zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (sum_ones)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (cB inst2_cB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveRough (rB inst2_rB rgh)

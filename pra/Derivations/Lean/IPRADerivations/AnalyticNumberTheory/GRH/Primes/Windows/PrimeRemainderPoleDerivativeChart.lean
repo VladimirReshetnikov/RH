@@ -20,20 +20,18 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_leng
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianRationalHorner (canonical evaluate horner hornerF horner_succ horner_canonical qadd qmul qmul_canonical
   qzero positive_product)
-open GaussianRationalHornerDerivative (derivativePrefix)
 open GaussianRationalMetric (bounded)
 open GaussianEuclideanResidualRadius (coefficientBounds coefficient_at subst_coefficientBounds)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr quotient quotient_length quotient_lookup)
 open GaussianRationalNaturalScale (natScale natScale_congr natScale_as_product natScale_one_canonical)
 open GaussianRationalEulerCoefficients (euler euler_lookup rowBody row_at)
-open GaussianRationalPolynomialDilation (dilated dilated_lookup dilated_length dilation_evaluation subst_dilated)
-open GaussianRationalCoefficientScaling (scaled scaled_length scaled_lookup evaluation_linearity subst_scaled)
+open GaussianRationalPolynomialDilation (dilated dilated_lookup dilated_length dilation_evaluation)
+open GaussianRationalCoefficientScaling (scaled scaled_length scaled_lookup evaluation_linearity)
 open GaussianRationalReciprocal (power bound_congr bounded_product bounded_power)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open PrincipalRightRawDerivative (derivative_eq_quotient_at_base)
 open PrimeRemainderPhysicalGermScale (normalizedSample)
-open GaussianRationalTravelScaling (radius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

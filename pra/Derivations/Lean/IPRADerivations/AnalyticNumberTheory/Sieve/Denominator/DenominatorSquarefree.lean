@@ -27,8 +27,7 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (val_mono)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg congrEqb' zero_mul_l sq sqB inst2_sq muP
-  muN)
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg zero_mul_l sq sqB inst2_sq muP muN)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightValues (YP YN YP_at YN_at)
@@ -39,7 +38,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorRange (P3 P3_z)
 open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorModulus (Aq Aq_pos Aq_zero AqAppendsPrime Aq_step_cases val_Aq_at_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorSmooth (sum_le2 Hq Hq_le_G)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

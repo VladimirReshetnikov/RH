@@ -9,29 +9,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalMeshEnt
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
-open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
-open GaussianCoefficientNameBounds (unit subst_unit)
-open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
+open CharacterRootPhaseCutoffs (subst_phasePrecisionFloor)
+open GaussianCoefficientNameBounds (subst_unit)
+open GaussianDominantPairAlgebra (subst_radiusPoint)
 open GaussianRationalHorner (subst_qmul)
-open GaussianRationalMetric (distanceBounded subst_distanceBounded subst_qsub)
-open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianRootSchedule (subst_binaryLength)
 open PrimeRemainderDirectTwistedColumn (twistCost)
 open PrimeRemainderDirectTwistedFubini (subst_parameters)
-open PrimeRemainderGeometricHinge (lastCutoff)
-open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderLegendreSampleReadback (twistPhaseClock)
-open PrimeRemainderObservedEntryFold (Observation)
-open PrimeRemainderRationalActiveFold (observedInput observedRows)
-open PrimeRemainderRationalActiveFoldTerminal (entryInput entryRows subst_entryInput)
-open PrimeRemainderRationalActiveMeshEntry (terminal_free_entry_on_mesh)
-open PrimeRemainderRationalEntrySchedule (coarseEntryPrice entryError rootPrice)
-open PrimeRemainderRationalRateGap (coarseGap nodeGapCost)
+open PrimeRemainderRationalActiveFold (observedInput)
+open PrimeRemainderRationalEntrySchedule (coarseEntryPrice entryError)
+open PrimeRemainderRationalRateGap (nodeGapCost)
 open PrimeRemainderSignedLocalMean (meanFactor)
 open PrimeRemainderVariableFiniteEuler (subst_weightData)
-open RetainedCharacterColumnCancellation (relativeColumnPrecision subst_relativeColumnPrecision)
-open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
 

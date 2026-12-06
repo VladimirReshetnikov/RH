@@ -15,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open GaussianRationalHorner (horner horner_zero horner_succ evaluate qzero qadd qmul positive_product subst_horner)
 open GaussianRationalMetric (bounded boundedSyntax distanceBounded subst_bounded)
@@ -30,7 +30,7 @@ open GaussianRationalLowCoefficientConvolution
   (exponentCoefficient exponent_inside exponent_outside subst_exponentCoefficient)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalNaturalScale (natScale)
-open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open LeanProofs.IPRA.Analysis.Products (fact)
 

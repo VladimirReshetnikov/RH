@@ -33,7 +33,7 @@ open RationalArithmetic (select select_one select_zero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalIntegerMinorDeterminants (content cleared_minor_determinant_content)
 open RationalMatrixClearingBounds (inputMatrix entryCap)
-open RationalGaussianEmbedding (embed scalarZero embed_zero)
+open RationalGaussianEmbedding (scalarZero embed_zero)
 open RationalPolynomialGaussianEmbedding (embed_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

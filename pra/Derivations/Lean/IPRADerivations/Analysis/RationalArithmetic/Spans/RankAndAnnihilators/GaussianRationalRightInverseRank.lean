@@ -15,11 +15,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank
 open_ipra exports
 open GaussianRationalRankNullityCriterion (rank reader reader_at reader_delta_body_at)
 open GaussianRationalRankKernelComparison (sameKernel rank_eq_of_same_kernel null_iff_of_row_dots)
-open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_shape right_map_dot rank_right_map_le
-  pullback subst_pullback pullback_at)
-open GaussianRationalRowElimination (shape rowDot subst_rowDot dotBody dotData subst_dotData dot_body_at nullRows)
+open GaussianRationalRightMapRank (rightMap right_map_shape right_map_dot rank_right_map_le pullback
+  pullback_at)
+open GaussianRationalRowElimination (shape rowDot dot_body_at nullRows)
 open GaussianRationalFiberVandermonde (delta subst_delta)
-open GaussianRationalMatrixFiniteSums (delta_body_at)
 open GaussianRationalSyntheticCoefficientValues (qmul_recode_left qmul_recode_right)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianTranslatedNonconstant (recode subst_recode)

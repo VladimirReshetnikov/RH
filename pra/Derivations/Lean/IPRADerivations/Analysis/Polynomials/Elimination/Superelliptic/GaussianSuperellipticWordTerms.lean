@@ -22,12 +22,11 @@ open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialDegree
   (flag degree nonzeroCoefficients nonzero_of_flag_one degree_le)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialWeightedDegree
   (rowFlag rowDegree nonzeroRows weightedDegree)
-open LeanProofs.IPRA.Analysis.GaussianSuperellipticMatrixEntries (matrix rowsInput entryPolynomial)
+open LeanProofs.IPRA.Analysis.GaussianSuperellipticMatrixEntries (matrix rowsInput)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialMultiplicationMatrix (width)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit horizon permutationBit)
 open LeanProofs.IPRA.Foundations.RuntimeCyclicPermutation (rotationCode)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

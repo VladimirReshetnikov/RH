@@ -19,10 +19,9 @@ open RetainedCharacterSubgroupScan (tableBody next subst_next next_length table_
   scan subst_scan scan_zero scan_succ_unit scan_succ_nonunit)
 open RetainedCharacterSubgroupCheck (check subst_check subgroup_of_check)
 open RetainedCharacterSubgroupScanInvariant (scan_check)
-open RetainedCharacterCosetExtension (extendedExponent)
 open RetainedCharacterSubgroupLift (exponentLaw)
-open RetainedCharacterExponentScan (seedExponents scanExponents subst_scanExponents exp_scan_zero
-  nextExponents subst_nextExponents next_exp_at exp_scan_succ exp_scan_succ_nonunit)
+open RetainedCharacterExponentScan (scanExponents subst_scanExponents exp_scan_zero nextExponents
+  subst_nextExponents next_exp_at exp_scan_succ exp_scan_succ_nonunit)
 open RetainedCharacterExponentTransport (next_exp_preserves next_exp_product)
 open RetainedCharacterExponentCheck (invariant subst_invariant exponentBound exponent_bound_at
   expCheck subst_expCheck invariant_of_exp_check exp_check_of_invariant)

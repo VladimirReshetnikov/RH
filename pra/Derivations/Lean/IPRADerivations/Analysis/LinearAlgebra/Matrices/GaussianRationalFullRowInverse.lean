@@ -12,18 +12,16 @@ transposed coefficient table to obtain the actual column of the inverse.
 namespace LeanProofs.IPRA.Analysis.GaussianRationalFullRowInverse
 
 open_ipra exports
-open GaussianRationalHorner (qmul)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalSyntheticCoefficientValues (qmul_recode_left qmul_recode_right)
 open GaussianRationalFiberVandermonde (delta subst_delta delta_canonical table subst_table table_lookup)
 open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarData scalar_body_at deltaSum sum_delta delta_body_at)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalRightMapComposition (right_map_assoc_at)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_shape transpose_lookup)
 open GaussianRationalOriginalSpanRank (weights subst_weights original_witness)
-open GaussianRationalRowSpan (combinationAt columnData subst_columnData column_body_at
-  rowCombination combination_lookup membership membership_at)
+open GaussianRationalRowSpan (combinationAt subst_columnData column_body_at combination_lookup membership
+  membership_at)
 open GaussianRationalRankNullityCriterion (rank)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
@@ -32,7 +30,6 @@ open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open GaussianRationalValueEquality (recode_equal_of_equal_values)
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry subst_entry sequence subst_sequence sequence_length sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 set_option autoImplicit false
 

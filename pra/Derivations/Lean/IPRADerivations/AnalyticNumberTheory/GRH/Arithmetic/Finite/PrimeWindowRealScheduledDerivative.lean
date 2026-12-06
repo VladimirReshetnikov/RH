@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowRealScheduledDeriv
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ChangedLevelGridMesh (centered_vertex_scale subst_centeredVertex)
+open ChangedLevelGridMesh (centered_vertex_scale)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric norm_from_distance_same)
 open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents positive_product qmul)

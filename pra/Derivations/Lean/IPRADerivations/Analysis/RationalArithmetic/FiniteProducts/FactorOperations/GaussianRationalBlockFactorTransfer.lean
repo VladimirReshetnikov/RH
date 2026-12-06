@@ -23,17 +23,17 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalBlockFactorTransfer
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul canonical evaluate)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul evaluate)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qsub)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr canonicalCoefficients)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr canonicalCoefficients)
 open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialProduct (product product_length product_canonical product_evaluation)
 open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialBuffers (leftPad pad_length pad_evaluation)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialRowQuotient (H H_length H_canonical H_evaluation)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialRowQuotient (H H_length H_evaluation)
 open LeanProofs.IPRA.Analysis.GaussianRationalFixedWidthStrip (block block_length block_zero block_factor)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (power powerF power_zero power_succ)
 open LeanProofs.IPRA.Analysis.GaussianRationalGridCoefficientEquality (gridEqual coefficientsEqual)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

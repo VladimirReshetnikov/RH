@@ -12,7 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderTwistColumnFold
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.GaussLemma (rb)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (inv)
 open StandardGaussianFiniteFolds (naturalPoint)
 open NonprincipalExponentCoefficient (subst_naturalPoint)
@@ -25,7 +24,7 @@ open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_righ
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiberVandermonde (delta)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open RetainedCharacterColumn (characterColumn columnData columnBody)
+open RetainedCharacterColumn (characterColumn columnData)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open RetainedCharacterColumnCancellation (relativeColumnPrecision)
 open PrimeRemainderTwistColumnGuards (signedFiberWeight weighted_inverse_column signed_fiber_at_residue)

@@ -32,7 +32,6 @@ open PrimeRemainderEulerPoleCharge (poleCharge)
 open PrimeRemainderZerothChargeBounds (harmonic_slope_payment linearMass mass_errors)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
-open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

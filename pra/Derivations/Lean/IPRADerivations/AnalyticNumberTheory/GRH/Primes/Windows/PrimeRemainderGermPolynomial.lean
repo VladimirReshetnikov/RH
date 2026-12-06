@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (evaluate canonical qzero qadd qmul positive_product horner_canonical qmul_canonical)
-open GaussianRationalMetric (qsub bounded)
+open GaussianRationalMetric (bounded)
 open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalSyntheticDivision (quotient_length division_evaluation qadd_congr qsub_congr qmul_congr canonicalCoefficients qone_canonical)
 open GaussianRationalPolynomialBuffers (leftPad pad_length pad_evaluation appendZero append_length append_evaluation

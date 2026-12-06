@@ -13,14 +13,14 @@ weighted extension calculation.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowRejectedMask
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianSuperellipticSubspaceFromSpan (hasCoefficients subst_hasCoefficients)
+open LeanProofs.IPRA.Analysis.GaussianSuperellipticSubspaceFromSpan (hasCoefficients)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qzero_canonical)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode_congr recode_eq)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape)
 open LeanProofs.IPRA.Analysis.GaussianRationalRankNullityCriterion (zeroVector)
 open LeanProofs.IPRA.Analysis.GaussianRationalSpanRankBound (rank_le_spanning_rows)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.BoundedReflection (one_ne_zero)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (not_of_zero not_of_one)
 open TerminalRowMultiplicity (digitRows subst_digitRows)

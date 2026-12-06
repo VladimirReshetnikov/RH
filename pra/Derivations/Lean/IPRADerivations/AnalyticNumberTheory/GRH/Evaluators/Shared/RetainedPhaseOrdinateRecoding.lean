@@ -19,7 +19,7 @@ open GaussianRationalSyntheticDivision (rescale_to)
 open GaussianInverseBinomialRows (negative_congr)
 open GaussianNameArithmetic (multiplyData subst_multiplyData)
 open GaussianGammaCanonicalExponent (constantF)
-open GaussianGammaFiniteApproximantName (logF logExponentData)
+open GaussianGammaFiniteApproximantName (logF)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

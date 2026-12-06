@@ -43,7 +43,6 @@ open RetainedVaryingEulerCutoff (eulerBody euler_body_at)
 open RetainedVaryingEulerCoefficient (eulerTerm)
 open PrincipalRightUnitArithmetic (unitDirichletRow)
 open PrincipalTaylorCommonHead (unitSample)
-open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

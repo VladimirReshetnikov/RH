@@ -11,12 +11,11 @@ set_option maxHeartbeats 620000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerLogProduct
 
 open_ipra
-open LeanProofs.IPRA (shiftBody)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb congrGb)
 open LeanProofs.IPRA.DiophantineNumberTheory.KroneckerBinomialTail (binom_term)
 open GaussianCoefficientNameBounds (unit subst_unit unit_positive bounded_radius_mono_one)
-open GaussianRationalHorner (qmul subst_qmul positive_product)
+open GaussianRationalHorner (subst_qmul positive_product)
 open GaussianRationalMetric (distanceBounded bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_congr)
@@ -30,7 +29,7 @@ open GaussianRootSchedule (subst_binaryLength)
 open GaussianDyadicRowTail (subst_cutoff)
 open GaussianDyadicPrefixBounds (subst_cap)
 open GaussianDyadicHyperbolaTail (thresholdAt splitAt highScaleAt lowScaleAt)
-open RetainedGaussianHyperbolaTail (rectangularProduct hyperbolicProduct)
+open RetainedGaussianHyperbolaTail (rectangularProduct)
 open RetainedPrimePowerEulerLine (source subst_source)
 open RetainedVaryingEulerCutoff (data subst_data cutoffClocks)
 open RetainedVaryingEulerLogCutoff (readOrder subst_readOrder orderInput subst_orderInput orderData order_input_at

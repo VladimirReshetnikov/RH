@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ChangedLevelPrimePrefix (prefixData source_row subst_prefixData)
 open CorrectedCharacterWeightedTail (body)
-open GaussianCoefficientNameBounds (bounded_radius_mono unit subst_unit unit_positive)
+open GaussianCoefficientNameBounds (bounded_radius_mono unit subst_unit)
 open GaussianDominantPairAlgebra (subst_radiusPoint)
 open GaussianRationalHorner (subst_ofGaussian subst_qadd positive_product)
 open GaussianRationalMetric (bounded subst_bounded subst_qsub)

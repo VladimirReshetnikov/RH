@@ -25,7 +25,7 @@ open LeanProofs.IPRA.Analysis.GaussianScalarIdentityDeterminant
   (identityWord identityRank identity_digit identity_sign identity_word_bound identity_rank_bound identity_rank_word)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet rawProduct factorBody factorData signedTerm signedBody)
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)

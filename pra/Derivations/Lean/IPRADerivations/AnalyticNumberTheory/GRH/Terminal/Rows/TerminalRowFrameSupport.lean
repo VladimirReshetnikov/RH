@@ -21,7 +21,7 @@ open TerminalRowRejectedMask (omega_attained)
 open TerminalRowRightMapMask (rank_masked_right_map_eq_of_right_inverse)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap subst_rightMap right_map_shape)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank (identityCells subst_identityCells)
-open TerminalRowSupportMinimum (omega winner omittedWeight omega_le_omitted maskedRows subst_maskedRows eligible)
+open TerminalRowSupportMinimum (omega winner omega_le_omitted maskedRows subst_maskedRows eligible)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape subst_shape)
 open LeanProofs.IPRA.Analysis.GaussianRationalRankNullityCriterion (rank subst_rank)
 

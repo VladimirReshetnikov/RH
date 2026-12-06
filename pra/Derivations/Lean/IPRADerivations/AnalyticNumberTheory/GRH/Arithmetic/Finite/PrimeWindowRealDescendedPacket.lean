@@ -17,7 +17,7 @@ open GeneratedRealCharacterDigits (squarePrincipal subst_squarePrincipal)
 open GeneratedRealCharacterTable (digit)
 open PrimeWindowRealDescendedProduct
   (lowDigit subst_lowDigit digit_bound identity_at negative_witness product_at support_at)
-open RawCharacterVerifier (digitMulT identitySyntax nonprincipalSyntax nonzeroT productSyntax supportSyntax validitySyntax)
+open RawCharacterVerifier (identitySyntax nonprincipalSyntax productSyntax supportSyntax validitySyntax)
 open RawExponentTableProgram (rawBound rawDigit subst_rawDigit totientT subst_totientT)
 open RetainedCharacterCycle (unitIndex)
 

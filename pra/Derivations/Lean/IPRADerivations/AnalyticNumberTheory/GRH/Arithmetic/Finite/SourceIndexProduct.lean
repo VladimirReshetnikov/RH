@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceIndexProduct
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open SourceIndexArithmetic (supportBit factor subst_factor)
-open StandardArithmetic (eval_inst2 eval_add eval_succ eval_monus eval_mul eval_pw eval_quo eval_zero)
+open StandardArithmetic (eval_inst2 eval_add eval_succ eval_mul eval_pw eval_quo)
 open StandardEuclideanReading (eval_eqb)
 open StandardGaussianFiniteFolds (eval_numeral)
 open PrimePowerComparator (eval_prodF)

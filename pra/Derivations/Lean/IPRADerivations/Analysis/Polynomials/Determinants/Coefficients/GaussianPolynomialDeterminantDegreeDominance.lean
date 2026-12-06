@@ -25,7 +25,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialDegree
 open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialProductDegree
   (leading leading_canonical leading_nonzero raw_zero_right multiply_nonzero)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (zero_prefix_at)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr add_lt_left)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count)
 

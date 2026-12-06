@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalHorner (horner horner_succ evaluate qzero qadd positive_product)
+open GaussianRationalHorner (horner horner_succ evaluate qzero positive_product)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product_one bounded_difference_one)
 open GaussianRationalPowerDifference (bounded_sum_one)

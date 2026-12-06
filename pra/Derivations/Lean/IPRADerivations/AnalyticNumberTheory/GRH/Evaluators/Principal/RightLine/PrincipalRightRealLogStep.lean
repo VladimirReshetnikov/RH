@@ -22,7 +22,7 @@ open GaussianGammaFiniteApproximantName
   (logF logExponentF logExponentData log_exponent_regular log_regular exponential_input log_sample_at)
 open GaussianNameEquivalence (cross_diagonal_at cross_refl cross_trans point_at_later)
 open GaussianNameRingLaws (oneF one_at one_fast add_sample_error sum_right_error)
-open GaussianNamedExponentialLinearRate (smallSamples linearF linearData)
+open GaussianNamedExponentialLinearRate (smallSamples)
 open GaussianNamedSmallPerturbationTransport (product_at productClock)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den distance_radius_scale distance_triangle_same)
 open GaussianRationalHorner (canonical positive_product qadd qmul qmul_canonical)

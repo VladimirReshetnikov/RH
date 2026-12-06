@@ -12,23 +12,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeneratedRealReciprocalPrefix
 open_ipra
 open LeanProofs.IPRA.Analysis
 open Products (fact)
-open ComplexLogarithmRemainder (code oneCode zeroCode mul scale eval_re_code eval_im_code subst_code subst_oneCode)
-open GaussianRootAlgebra (equal_of_values equal_refl re_add im_add re_scale im_scale
-  re_one im_one re_zero im_zero re_sub im_sub re_mul im_mul)
-open GaussianRationalMetric (qsub qsub_represents qsub_canonical)
+open ComplexLogarithmRemainder (code oneCode zeroCode eval_re_code eval_im_code subst_code subst_oneCode)
+open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale re_one im_one re_zero im_zero
+  re_sub im_sub re_mul im_mul)
+open GaussianRationalMetric (qsub_represents)
 open GaussianRationalHorner (ofGaussian subst_ofGaussian qmul qadd qzero
   canonical_unique ofGaussian_canonical ofGaussian_represents qadd_represents qmul_canonical
   represents_congr represents zero_represents qadd_canonical qmul_represents)
-open GaussianRationalSyntheticDivision (qzero_canonical qmul_congr qsub_congr rescale_to)
-open GaussianRationalFiniteSum (sum subst_sum termsEqual sum_congr_bounded)
-open GaussianRationalLowerBounds (lower)
-open StandardGaussianFiniteFolds (naturalPoint)
+open GaussianRationalSyntheticDivision (qzero_canonical rescale_to)
+open GaussianRationalFiniteSum (sum termsEqual sum_congr_bounded)
 open GeneratedRealCharacterTable (digit positiveBody negativeBody positive_at negative_at)
 open GeneratedRealCharacterSample (signedPoint subst_signedPoint)
-open GeneratedRealCharacterMargin (exactNumerator exactValue exact_value_lower)
+open GeneratedRealCharacterMargin (exactValue)
 open GeneratedRealSignBits (positive negative)
-open GeneratedRealCharacterDigits (squarePrincipal)
-open GeneratedExponentTables (count)
 open HarmonicLogSum (fact_quo)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

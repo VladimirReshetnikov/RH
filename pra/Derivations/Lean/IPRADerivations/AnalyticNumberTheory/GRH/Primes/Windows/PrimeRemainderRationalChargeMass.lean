@@ -23,7 +23,7 @@ open GaussianRationalFiniteSum (sum sum_canonical)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalHorner (canonical_unique ofGaussian_canonical qadd qmul qmul_canonical qzero represents_congr)
 open GaussianRootAlgebra (equal_of_values re_scale im_scale re_one im_one)
-open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalNaturalScale
   (naturalPoint natural_point_represents natScale natScale_add natScale_congr natScale_product natScale_sub natScale_zero natScale_one_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative)

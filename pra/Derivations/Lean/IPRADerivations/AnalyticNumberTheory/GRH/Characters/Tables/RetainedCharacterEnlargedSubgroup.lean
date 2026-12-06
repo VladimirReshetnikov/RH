@@ -12,18 +12,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterEnlargedSubg
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
-open LeanProofs.IPRA.AnalyticNumberTheory.Euler (cop_mul cop_rem euler_at)
-open LeanProofs.IPRA.AnalyticNumberTheory.Order (phi_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.Euler (cop_mul cop_rem)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (cop_pw)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm bit bit_subst formula bounded_reflection)
-open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_congr_both rem_mul_right_congr)
-open RawExponentTableProgram (totientT)
+open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_congr_both)
 open RetainedCyclicCharacter (unitPower)
-open RetainedCharacterSubgroupReturn (member subst_member member_congr productClosed subst_productClosed
-  quotientClosed subst_quotientClosed product_at member_multiples firstReturn subst_firstReturn)
+open RetainedCharacterSubgroupReturn (member subst_member productClosed quotientClosed product_at firstReturn
+  subst_firstReturn)
 open RetainedCharacterCoset (translate representative index subst_index index_congr index_live_member
   index_at_translate k_le_totient translate_representative)
 open RetainedCharacterCosetExtension (translate_product)
