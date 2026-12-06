@@ -62,10 +62,9 @@ private theorem center_projection_cap (z : PTm n) :
   exact bound_congr (projection_readback z).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono v C B (succ C) one hB (le_refl one) cross (initial_bounded v))
 
-/-- The original center and pole have common fine precision and uniform
-numerators at every vertex. The comparison uses the same finite
-center observation as the one rounded into the original source. -/
-theorem stored_charges_at_mesh_vertex (data : Data) (z : PTm 1) (x Q l r target K D j : PTm n)
+/-- A supplied uniform cap for the original projected and stored center
+pays the charges at every vertex. -/
+theorem stored_charges_at_mesh_vertex_with_bound (data : Data) (z : PTm 1) (x Q l r target K D j W : PTm n)
     (ha : Γ ⊢[PRAAx] le one (scalarAt data.grid.scale x))
     (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
     (hq : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.modulus x))
@@ -82,7 +81,6 @@ theorem stored_charges_at_mesh_vertex (data : Data) (z : PTm 1) (x Q l r target 
     let q := scalarAt data.arithmetic.modulus x
     let A := pw a (num 3)
     let C := scalarAt z x
-    let W := centerCap C
     let T := horizonRatio A r target
     let N := scalarAt data.horizon x
     let τ := precision g.grid g.horizon (sourcePos g) (sourceNeg g) x Q
@@ -91,13 +89,15 @@ theorem stored_charges_at_mesh_vertex (data : Data) (z : PTm 1) (x Q l r target 
     let V := physicalDenominator g.grid x Q l L τ j
     let w := radiusPoint U V
     let R := radiusPoint (meshBase a Q) (meshIncrement a one Q j)
+    (Γ ⊢[PRAAx] GaussianRationalMetric.bounded (PrimeRemainderZerothCenteredReadback.centerSample g x) W one) →
+    (Γ ⊢[PRAAx] GaussianRationalMetric.bounded (projection C) W one) →
     (Γ ⊢[PRAAx] le (chargeTarget A W D) target) →
     (Γ ⊢[PRAAx] le (chargeFloor A D K) S) →
     (Γ ⊢[PRAAx] le (S*T) N) →
     (Γ ⊢[PRAAx] le N (S*succ T)) →
     (Γ ⊢[PRAAx] distanceBounded (scaledCenter g x w) (qmul (projection C) R) (one+A+W) D ⋏
       distanceBounded (scaledHarmonic g x w) (qmul (meanFactor q) (qmul R R)) two D) := by
-  intro g a S q A C W T N τ L U V w R hTarget hCoarse hN hUpper
+  intro g a S q A C T N τ L U V w R hStored hProjected hTarget hCoarse hN hUpper
   let M := mesh l
   let Z := harmonicSlope a S M L
   let nodeClock := clock S a Q (succ (scalarAt g.grid.order x)) τ+
@@ -139,7 +139,7 @@ theorem stored_charges_at_mesh_vertex (data : Data) (z : PTm 1) (x Q l r target 
     (distance_congr (.eqRefl _) (projection_readback C).eqSymm (.eqRefl _) (.eqRefl _)
       (stored_center_distance data z x))
   have center := scaled_center_against_named g x U V T R (projection C) W one W one one D
-    hS hv uv gap hN hD (stored_center_cap data z x) (center_projection_cap C) hY stored nearFine
+    hS hv uv gap hN hD hStored hProjected hY stored nearFine
     (le_congr (.eqRefl _) (one_mul _).eqSymm tails.andE₁)
   have readSlope : Γ ⊢[PRAAx] scalarAt g.logSlope x ≐
       harmonicSlope a S (scalarAt data.arithmetic.mesh x) (scalarAt data.arithmetic.horizon x) := by
@@ -153,5 +153,44 @@ theorem stored_charges_at_mesh_vertex (data : Data) (z : PTm 1) (x Q l r target 
   have centerCost : Γ ⊢[PRAAx] one+(one*A+W*one) ≐ one+A+W := by ipra_ring
   exact .andI (distance_congr (.eqRefl _) (.eqRefl _) centerCost (.eqRefl _) center)
     (distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) pole)
+
+/-- The original center and pole have common fine precision and uniform
+numerators at every vertex. The comparison uses the same finite
+center observation as the one rounded into the original source. -/
+theorem stored_charges_at_mesh_vertex (data : Data) (z : PTm 1) (x Q l r target K D j : PTm n)
+    (ha : Γ ⊢[PRAAx] le one (scalarAt data.grid.scale x))
+    (hS : Γ ⊢[PRAAx] le one (scalarAt data.grid.denominator x))
+    (hq : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.modulus x))
+    (hQ : Γ ⊢[PRAAx] le one Q) (hD : Γ ⊢[PRAAx] le one D)
+    (hFine : Γ ⊢[PRAAx] le (pw (scalarAt data.grid.scale x) (num 3)) Q)
+    (hj : Γ ⊢[PRAAx] le j K)
+    (hMesh : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.mesh x))
+    (hBlock : Γ ⊢[PRAAx] le (scalarAt data.arithmetic.mesh x*succ (scalarAt data.grid.denominator x))
+      (scalarAt data.arithmetic.horizon x))
+    (hRound : Γ ⊢[PRAAx] le D (fact (scalarAt data.arithmetic.horizon x))) :
+    let g := withCenterObservation data z
+    let a := scalarAt data.grid.scale x
+    let S := scalarAt data.grid.denominator x
+    let q := scalarAt data.arithmetic.modulus x
+    let A := pw a (num 3)
+    let C := scalarAt z x
+    let W := centerCap C
+    let T := horizonRatio A r target
+    let N := scalarAt data.horizon x
+    let τ := precision g.grid g.horizon (sourcePos g) (sourceNeg g) x Q
+    let L := RationalHarmonicInterval.horizon (succ S) S (mesh l)
+    let U := physicalNumerator g.grid x Q l L τ j
+    let V := physicalDenominator g.grid x Q l L τ j
+    let w := radiusPoint U V
+    let R := radiusPoint (meshBase a Q) (meshIncrement a one Q j)
+    (Γ ⊢[PRAAx] le (chargeTarget A W D) target) →
+    (Γ ⊢[PRAAx] le (chargeFloor A D K) S) →
+    (Γ ⊢[PRAAx] le (S*T) N) →
+    (Γ ⊢[PRAAx] le N (S*succ T)) →
+    (Γ ⊢[PRAAx] distanceBounded (scaledCenter g x w) (qmul (projection C) R) (one+A+W) D ⋏
+      distanceBounded (scaledHarmonic g x w) (qmul (meanFactor q) (qmul R R)) two D) := by
+  intro g a S q A C W T N τ L U V w R
+  exact stored_charges_at_mesh_vertex_with_bound data z x Q l r target K D j W
+    ha hS hq hQ hD hFine hj hMesh hBlock hRound (stored_center_cap data z x) (center_projection_cap C)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeMeshCharges
