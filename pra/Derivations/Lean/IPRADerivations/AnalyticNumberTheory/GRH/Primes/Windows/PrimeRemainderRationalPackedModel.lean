@@ -16,13 +16,13 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open CenteredGeometricPrimeMoment (Data common momentScale)
 open CenteredGeometricPrimeModel (amplitudeScale sourceDenominator)
 open CenteredGeometricPrimeModelGuard (scaledDenominator scaledNormalizer)
-open CenteredGeometricPrimeSource (sourcePos sourceNeg)
+open CenteredGeometricPrimeSource (primeBody sourcePos sourceNeg)
 open GaussianDominantPairAlgebra (radius_congr)
 open GaussianRationalFiniteSum (termsEqual)
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open PrimeRemainderRationalPackedSource
-  (liftArithmetic liftGrid liftScalar liftSource lifted_common_at lifted_source_neg_at
+  (liftArithmetic liftGrid liftScalar liftSource lifted_common_at lifted_prime_body_at lifted_source_neg_at
     lifted_source_pos_at scalar_lift_at)
 open SignedGammaGeometricPowerSeries (nodeScale powerSeries power_series_row)
 open SignedGammaGeometricRowPayment (modelValue)
@@ -85,5 +85,13 @@ theorem lifted_scaled_model (data : Data) (y z : PTm n) :
   unfold modelValue
   rw [Nread,norm,amp]
   exact qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (qsub_congr left right))
+
+/-- The packed prime component uses precisely the original natural
+rows at the same numerical geometric base and finite horizon. -/
+theorem lifted_prime_series (data : Data) (N y z : PTm n) :
+    Γ ⊢[PRAAx] powerSeries (primeBody (liftSource data)) N y z ≐
+      powerSeries (primeBody data) N (sndT y) z :=
+  series_at (primeBody (liftSource data)) (primeBody data) N y z
+    (fun i x => lifted_prime_body_at data i x)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalPackedModel
