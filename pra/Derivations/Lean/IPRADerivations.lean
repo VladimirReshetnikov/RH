@@ -3000,6 +3000,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevel
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelReducedNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelWindowNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelComputedRows
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowSquareStep
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.WeightedDigitSphere
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FiniteLargestFiber
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendDigitShell
