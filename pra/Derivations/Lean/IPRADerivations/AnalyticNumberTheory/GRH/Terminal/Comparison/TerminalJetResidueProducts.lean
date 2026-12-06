@@ -56,6 +56,11 @@ private theorem body_at (T A B i j l : PTm k) :
     with [fst_pair T (pairT A (pairT B l)), (congrFst tail).eqTrans (fst_pair A (pairT B l)),
       (congrFst bl).eqTrans (fst_pair B l), .eqRefl i, .eqRefl j, (congrSnd bl).eqTrans (snd_pair B l)]
 
+private theorem row_body_at (T A B i j l : PTm k) :
+    Γ ⊢[PRAAx] inst2 (rowB body) j (pairT i (data T A B l)) ≐ summand T A B i j l := by
+  rw [inst2_rowB]
+  exact (congrInst3 body (fst_pair i _) (.eqRefl j) (snd_pair i _)).eqTrans (body_at T A B i j l)
+
 /-- In dimension one the two bounded sums have exactly one entry. -/
 theorem product_coordinate_width_one (q T D A B l : PTm k) (hD : Γ ⊢[PRAAx] D ≐ one) :
     Γ ⊢[PRAAx] productCoordinate q T D A B l ≐
@@ -85,67 +90,33 @@ ipra_subst zeroCoordinates [subst_entry, Syn.subst_shift, Syn.shift_subst]
 
 theorem zero_coordinates_at (A D i : PTm k) (h : Γ ⊢[PRAAx] zeroCoordinates A D)
     (hi : Γ ⊢[PRAAx] lt i D) : Γ ⊢[PRAAx] entry A i ≐ zero := by
-  have hiEq : Γ ⊢[PRAAx] lt i D ⟶ entry A i ≐ zero := by
-    ipra_simpa_inst [zeroCoordinates, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_entry,
-      ConciseIPRA.PTm.subst_zero] using
-      Prf.allE i h
-  exact hiEq.impE hi
+  ipra_elim h at i with [hi] using [zeroCoordinates]
 
 theorem zero_coordinates_congr (D : PTm k) {A B : PTm k} (he : Γ ⊢[PRAAx] A ≐ B)
     (h : Γ ⊢[PRAAx] zeroCoordinates A D) : Γ ⊢[PRAAx] zeroCoordinates B D := by
-  let G : Fm PTm 2 := zeroCoordinates (var 0) (var 1)
-  have hA : Γ ⊢[PRAAx] G.subst ![A,D] := by
-    simpa only [G, subst_zeroCoordinates, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using h
-  have hB := Prf.eqSubst G ![A,D] ![B,D] (fun i ↦ by
-    fin_cases i
-    · exact he
-    · exact .eqRefl D) hA
-  simpa only [G, subst_zeroCoordinates, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using hB
+  ipra_eqSubst (zeroCoordinates (var 0) (Syn.shift D) : Fm PTm (k + 1)) using he, h
 
 private theorem row_sum_zero (T A B D i l : PTm k)
     (h : Γ ⊢[PRAAx] (entry A i ≐ zero) ⋎ zeroCoordinates B D) :
     Γ ⊢[PRAAx] ap2 (sumF (rowB body)) D (pairT i (data T A B l)) ≐ zero := by
   apply sum_zero_of_bounded
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] (entry (Syn.shift A) (Syn.shift i) ≐ zero) ⋎
-      zeroCoordinates (Syn.shift B) (Syn.shift D) := by
-    simpa only [Δ, Fm.shift, Fm.subst_or, Fm.subst_eq, subst_entry, subst_zeroCoordinates,
-      Syn.shift, ConciseIPRA.PTm.subst_zero] using h.shift.wk
-  have hTerm : Δ ⊢[PRAAx] summand (Syn.shift T) (Syn.shift A) (Syn.shift B)
-      (Syn.shift i) (var 0) (Syn.shift l) ≐ zero := by
-    refine .orE hs ?_ ?_
-    · exact mul_eq_zero_of_left (mul_eq_zero_of_left Prf.hyp0)
-    · exact mul_eq_zero_of_left (mul_eq_zero_of_right
-        (zero_coordinates_at (Syn.shift B) (Syn.shift D) (var 0) Prf.hyp0 Prf.hyp0.wk))
-  let x := data (Syn.shift T) (Syn.shift A) (Syn.shift B) (Syn.shift l)
-  have eq : Δ ⊢[PRAAx] inst2 (rowB body) (var 0) (pairT (Syn.shift i) x) ≐ zero := by
-    rw [inst2_rowB]
-    exact ((congrInst3 body (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
-      (body_at _ _ _ _ _ _)).eqTrans hTerm
-  simpa only [Δ, x, Syn.shift, subst_pairT, subst_data] using eq
+  ipra_enter [hj] with [h]
+  refine (row_body_at _ _ _ _ (var 0) _).eqTrans ?_
+  refine .orE h ?_ ?_
+  · ipra_branch ha
+    exact mul_eq_zero_of_left (mul_eq_zero_of_left ha)
+  · ipra_branch hb with [hj]
+    exact mul_eq_zero_of_left (mul_eq_zero_of_right (zero_coordinates_at _ _ (var 0) hb hj))
 
 /-- The computed multiplication at any coordinate vanishes if either
 input vector has zero entries across the residue basis. -/
 theorem product_coordinate_zero (q T D A B l : PTm k)
     (h : Γ ⊢[PRAAx] zeroCoordinates A D ⋎ zeroCoordinates B D) :
     Γ ⊢[PRAAx] productCoordinate q T D A B l ≐ zero := by
-  have hSum : Γ ⊢[PRAAx] ap2 (sumF (oB body)) D (pairT D (data T A B l)) ≐ zero := by
-    apply sum_zero_of_bounded
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] zeroCoordinates (Syn.shift A) (Syn.shift D) ⋎
-        zeroCoordinates (Syn.shift B) (Syn.shift D) := by
-      simpa only [Δ, Fm.shift, Fm.subst_or, subst_zeroCoordinates, Syn.shift] using h.shift.wk
-    have hz : Δ ⊢[PRAAx] (entry (Syn.shift A) (var 0) ≐ zero) ⋎
-        zeroCoordinates (Syn.shift B) (Syn.shift D) :=
-      .orE hs (.orI₁ (zero_coordinates_at (Syn.shift A) (Syn.shift D) (var 0) Prf.hyp0 Prf.hyp0.wk))
-        (.orI₂ Prf.hyp0)
-    have eq := (oB_at body (var 0) (Syn.shift D)
-      (data (Syn.shift T) (Syn.shift A) (Syn.shift B) (Syn.shift l))).eqTrans
-      (row_sum_zero _ _ _ _ _ _ hz)
-    simpa only [Δ, Syn.shift, subst_pairT, subst_data] using eq
-  exact (congrAp2 remF hSum (.eqRefl _)).eqTrans (rem_zero q)
+  refine (congrAp2 remF (sum_zero_of_bounded (oB body) (pairT D (data T A B l)) D ?_) (.eqRefl _)).eqTrans (rem_zero q)
+  ipra_enter [hi] with [h]
+  refine (oB_at body (var 0) _ _).eqTrans (row_sum_zero _ _ _ _ _ _ ?_)
+  exact .orE h (.orI₁ (zero_coordinates_at _ _ (var 0) Prf.hyp0 hi.wk)) (.orI₂ Prf.hyp0)
 
 private def columnCoefficient (T A i j l : PTm k) : PTm k :=
   entry A i * basisProductEntry T i j l
@@ -181,20 +152,11 @@ private theorem column_scaled_sum (T D A B j l : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF (colB body)) D (pairT j (data T A B l)) ≐
       entry B j * columnSum T D A j l := by
   apply sum_scale_bounded (colB body) coefficientBody D (entry B j)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  let T' := Syn.shift T
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let j' := Syn.shift j
-  let l' := Syn.shift l
-  have shuffle : Δ ⊢[PRAAx] summand T' A' B' (var 0) j' l' ≐
-      entry B' j' * columnCoefficient T' A' (var 0) j' l' := by
-    unfold summand columnCoefficient
-    ipra_ring
-  have eq := (col_body_at (Γ := Δ) T' A' B' (var 0) j' l').eqTrans
-    (shuffle.eqTrans (congrMul (.eqRefl _) (coefficient_body_at T' A' (var 0) j' l').eqSymm))
-  simpa only [Δ, T', A', B', j', l', Syn.shift, subst_pairT, subst_data, subst_entry] using eq
+  ipra_enter [hi]
+  refine (col_body_at _ _ _ (var 0) _ _).eqTrans
+    (Prf.eqTrans ?_ (congrMul (.eqRefl _) (coefficient_body_at _ _ (var 0) _ _).eqSymm))
+  unfold summand columnCoefficient
+  ipra_ring
 
 private def columnTerm (T D A B j l : PTm k) : PTm k := entry B j * columnSum T D A j l
 
@@ -222,16 +184,8 @@ private theorem product_coordinate_columns (q T D A B l : PTm k) :
   let x := pairT D (data T A B l)
   apply congrAp2 remF _ (.eqRefl q)
   refine (fubini body D D (data T A B l)).eqTrans (sum_congr_bounded (pB body) columnBody x x D ?_)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
-  let T' := Syn.shift T
-  let D' := Syn.shift D
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let l' := Syn.shift l
-  have eq := (pB_at (Γ := Δ) body (var 0) D' (data T' A' B' l')).eqTrans
-    ((column_scaled_sum T' D' A' B' (var 0) l').eqTrans (column_body_at T' D' A' B' (var 0) l').eqSymm)
-  simpa only [Δ, x, T', D', A', B', l', Syn.shift, subst_pairT, subst_data] using eq
+  ipra_enter [hj] using [x]
+  exact (pB_at body (var 0) _ _).eqTrans ((column_scaled_sum _ _ _ _ (var 0) _).eqTrans (column_body_at _ _ _ _ (var 0) _).eqSymm)
 
 private def columnCoefficientsBody : PTm 2 :=
   let x := sndT (var 1)
@@ -257,8 +211,8 @@ theorem product_coordinate_elementary_right (q T D A B j l : PTm k)
   refine (product_coordinate_columns q T D A B l).eqTrans (congrAp2 remF ?_ (.eqRefl q))
   refine (sum_congr_bounded columnBody (dB columnCoefficientsBody) x (pairT j x) D ?_).eqTrans
     ((sum_delta columnCoefficientsBody hj).eqTrans (column_coefficients_body_at T D A B j l))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  dsimp only [x]
+  ipra_enter [hj']
   let T' := Syn.shift T
   let D' := Syn.shift D
   let A' := Syn.shift A
@@ -266,18 +220,13 @@ theorem product_coordinate_elementary_right (q T D A B j l : PTm k)
   let j' := Syn.shift j
   let l' := Syn.shift l
   let x' := pairT D' (data T' A' B' l')
-  have hCoeff : Δ ⊢[PRAAx] entry B' (var 0) ≐ eqb j' (var 0) := by
-    have eq := hB.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) D')
-    exact eq.eqTrans (congrMonus (.eqRefl one) (add_comm _ _))
-  have target : Δ ⊢[PRAAx] inst2 (dB columnCoefficientsBody) (var 0) (pairT j' x') ≐
-      eqb j' (var 0) * columnSum T' D' A' (var 0) l' := by
-    rw [inst2_dB]
-    exact congrMul (Common.congrEqb (fst_pair j' x') (.eqRefl _))
-      ((congrInst2 columnCoefficientsBody (.eqRefl _) (snd_pair j' x')).eqTrans
-        (column_coefficients_body_at T' D' A' B' (var 0) l'))
-  have eq := (column_body_at (Γ := Δ) T' D' A' B' (var 0) l').eqTrans
-    ((congrMul hCoeff (.eqRefl _)).eqTrans target.eqSymm)
-  simpa only [Δ, x, x', T', D', A', B', j', l', Syn.shift, subst_pairT, subst_data] using eq
+  have hCoeff := (hB.allOpen.wk.impE hj').eqTrans (congrMonus (.eqRefl one) (add_comm _ _))
+  refine (column_body_at T' D' A' B' (var 0) l').eqTrans
+    ((congrMul hCoeff (.eqRefl _)).eqTrans (Prf.eqSymm ?_))
+  rw [inst2_dB]
+  exact congrMul (Common.congrEqb (fst_pair j' x') (.eqRefl _))
+    ((congrInst2 columnCoefficientsBody (.eqRefl _) (snd_pair j' x')).eqTrans
+      (column_coefficients_body_at T' D' A' B' (var 0) l'))
 
 private def basisColumnBody : PTm 2 :=
   basisProductEntry (fstT (var 1)) (var 0) (fstT (sndT (var 1))) (sndT (sndT (var 1)))
@@ -300,8 +249,8 @@ theorem column_sum_elementary_left (T D A i j l : PTm k)
   let x := pairT T (pairT j l)
   refine (sum_congr_bounded coefficientBody (dB basisColumnBody) (data T A j l) (pairT i x) D ?_).eqTrans
     ((sum_delta basisColumnBody hi).eqTrans (basis_column_body_at T i j l))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  dsimp only [x]
+  ipra_enter [ht]
   let T' := Syn.shift T
   let A' := Syn.shift A
   let i' := Syn.shift i
@@ -309,16 +258,11 @@ theorem column_sum_elementary_left (T D A i j l : PTm k)
   let l' := Syn.shift l
   let t : PTm (k+1) := var 0
   let x' := pairT T' (pairT j' l')
-  have hA' : Δ ⊢[PRAAx] entry A' t ≐ eqb i' t := hA.allOpen.wk.impE Prf.hyp0
-  have source := (coefficient_body_at (Γ := Δ) T' A' t j' l').eqTrans (congrMul hA' (.eqRefl _))
-  have target : Δ ⊢[PRAAx] inst2 (dB basisColumnBody) t (pairT i' x') ≐
-      eqb i' t * basisProductEntry T' t j' l' := by
-    rw [inst2_dB]
-    exact congrMul (Common.congrEqb (fst_pair i' x') (.eqRefl t))
-      ((congrInst2 basisColumnBody (.eqRefl t) (snd_pair i' x')).eqTrans
-        (basis_column_body_at T' t j' l'))
-  simpa only [Δ, x, x', T', A', i', j', l', t, Syn.shift, subst_pairT, subst_data] using
-    source.eqTrans target.eqSymm
+  refine ((coefficient_body_at T' A' t j' l').eqTrans (congrMul (hA.allOpen.wk.impE ht) (.eqRefl _))).eqTrans (Prf.eqSymm ?_)
+  rw [inst2_dB]
+  exact congrMul (Common.congrEqb (fst_pair i' x') (.eqRefl t))
+    ((congrInst2 basisColumnBody (.eqRefl t) (snd_pair i' x')).eqTrans
+      (basis_column_body_at T' t j' l'))
 
 private def entryBody : PTm 2 := entry (var 1) (var 0)
 
@@ -337,8 +281,8 @@ theorem product_coordinate_left_unit (q T D U B l : PTm k)
   have hM := Common.pos_of_one_le hq
   refine (product_coordinate_columns q T D U B l).eqTrans ?_
   refine (rem_sum_congr columnBody (dB entryBody) x (pairT l B) D hM ?_).eqTrans ?_
-  · refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  · dsimp only [x]
+    ipra_enter [hj] with [hq]
     let q' := Syn.shift q
     let T' := Syn.shift T
     let D' := Syn.shift D
@@ -346,20 +290,15 @@ theorem product_coordinate_left_unit (q T D U B l : PTm k)
     let B' := Syn.shift B
     let l' := Syn.shift l
     let j : PTm (k+1) := var 0
-    let X := columnSum T' D' U' j l'
-    have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
-    have hM' := Common.pos_of_one_le hq'
-    have hCol : Δ ⊢[PRAAx] rem X q' ≐ eqb l' j := hColumns.allOpen.wk.impE Prf.hyp0
-    have hl' : Δ ⊢[PRAAx] rem X q' ≐ rem (eqb l' j) q' := (rem_eq_of_eq_rem hM' hCol.eqSymm).eqSymm
-    have bodyEq : Δ ⊢[PRAAx] inst2 (dB entryBody) j (pairT l' B') ≐ eqb l' j * entry B' j := by
-      rw [inst2_dB, entry_body_at]
-      exact congrMul (Common.congrEqb (fst_pair l' B') (.eqRefl j))
-        (entry_congr (snd_pair l' B') (.eqRefl j))
-    have eq := (congrAp2 remF (column_body_at (Γ := Δ) T' D' U' B' j l') (.eqRefl q')).eqTrans
+    have hM' := Common.pos_of_one_le hq
+    have hl' := (rem_eq_of_eq_rem hM' (hColumns.allOpen.wk.impE hj).eqSymm).eqSymm
+    refine (congrAp2 remF (column_body_at T' D' U' B' j l') (.eqRefl q')).eqTrans
       ((rem_mul_congr hM' (.eqRefl _) hl').eqTrans
         ((congrAp2 remF (mul_comm _ _) (.eqRefl q')).eqTrans
-          (congrAp2 remF bodyEq.eqSymm (.eqRefl q'))))
-    simpa only [Δ, x, q', T', D', U', B', l', j, Syn.shift, subst_pairT, subst_data] using eq
+          (congrAp2 remF (Prf.eqSymm ?_) (.eqRefl q'))))
+    rw [inst2_dB, entry_body_at]
+    exact congrMul (Common.congrEqb (fst_pair l' B') (.eqRefl j))
+      (entry_congr (snd_pair l' B') (.eqRefl j))
   · simpa only [entry_body_at] using congrAp2 remF (sum_delta entryBody (x := B) hl) (.eqRefl q)
 
 private def scaleBody (f : PTm 2) : PTm 2 :=
@@ -379,17 +318,15 @@ theorem rem_sum_factor (f g : PTm 2) (D q a x y : PTm k)
       rem (inst2 f (var 0) (Syn.shift x)) (Syn.shift q) ≐
         rem (Syn.shift a * inst2 g (var 0) (Syn.shift y)) (Syn.shift q))) :
     Γ ⊢[PRAAx] rem (ap2 (sumF f) D x) q ≐ rem (a * ap2 (sumF g) D y) q := by
-  have eval := scale_body_at (Γ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift)
-    g (Syn.shift a) (var 0) (Syn.shift y)
   have scaled : Γ ⊢[PRAAx] ap2 (sumF (scaleBody g)) D (pairT a y) ≐ a * ap2 (sumF g) D y := by
     apply sum_scale_bounded (scaleBody g) g D a y (pairT a y)
-    exact .allI (.impI (by simpa only [Syn.shift, subst_pairT] using eval))
+    ipra_enter [hi]
+    exact scale_body_at g (Syn.shift a) (var 0) (Syn.shift y)
   refine (rem_sum_congr f (scaleBody g) x (pairT a y) D (Common.pos_of_one_le hq) ?_).eqTrans
     (congrAp2 remF scaled (.eqRefl q))
-  refine .allI (.impI ?_)
-  have eq := (h.allOpen.wk.impE Prf.hyp0).eqTrans
-    (congrAp2 remF eval.eqSymm (.eqRefl (Syn.shift q)))
-  simpa only [Syn.shift, subst_pairT] using eq
+  ipra_enter [hi]
+  exact (h.allOpen.wk.impE hi).eqTrans
+    (congrAp2 remF (scale_body_at g (Syn.shift a) (var 0) (Syn.shift y)).eqSymm (.eqRefl (Syn.shift q)))
 
 /-- The live coordinates of one vector are the reduced scalar
 multiples of the corresponding coordinates of the other. -/
@@ -405,8 +342,8 @@ private theorem column_sum_scale (q T D A S a j l : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hV : Γ ⊢[PRAAx] scaledCoordinates q D a A S) :
     Γ ⊢[PRAAx] rem (columnSum T D S j l) q ≐ rem (a * columnSum T D A j l) q := by
   refine rem_sum_factor coefficientBody coefficientBody D q a (data T S j l) (data T A j l) hq ?_
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  unfold scaledCoordinates at hV
+  ipra_enter [hi] with [hq]
   let q' := Syn.shift q
   let T' := Syn.shift T
   let A' := Syn.shift A
@@ -415,19 +352,13 @@ private theorem column_sum_scale (q T D A S a j l : PTm k)
   let j' := Syn.shift j
   let l' := Syn.shift l
   let i : PTm (k+1) := var 0
-  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
-  have hV' : Δ ⊢[PRAAx] entry S' i ≐ rem (a' * entry A' i) q' :=
-    hV.allOpen.wk.impE Prf.hyp0
-  have hM := Common.pos_of_one_le hq'
-  have residues : Δ ⊢[PRAAx] rem (columnCoefficient T' S' i j' l') q' ≐
-      rem (a' * columnCoefficient T' A' i j' l') q' := by
-    unfold columnCoefficient
-    exact (rem_mul_congr hM (rem_eq_of_eq_rem hM hV') (.eqRefl _)).eqTrans
-      (congrAp2 remF (mul_assoc _ _ _) (.eqRefl q'))
-  have eq := (congrAp2 remF (coefficient_body_at (Γ := Δ) T' S' i j' l') (.eqRefl q')).eqTrans
-    (residues.eqTrans (congrAp2 remF (congrMul (.eqRefl a')
+  have hM := Common.pos_of_one_le hq
+  refine (congrAp2 remF (coefficient_body_at T' S' i j' l') (.eqRefl q')).eqTrans
+    (Prf.eqTrans ?_ (congrAp2 remF (congrMul (.eqRefl a')
       (coefficient_body_at T' A' i j' l').eqSymm) (.eqRefl q')))
-  simpa only [Δ, q', T', A', S', a', j', l', i, Syn.shift, subst_data] using eq
+  unfold columnCoefficient
+  exact (rem_mul_congr hM (rem_eq_of_eq_rem hM (hV.allOpen.wk.impE hi)) (.eqRefl _)).eqTrans
+    (congrAp2 remF (mul_assoc _ _ _) (.eqRefl q'))
 
 /-- Pull a scalar out of the left input of the exact residue product.
 The modulus may be any positive natural number. -/
@@ -441,8 +372,8 @@ theorem product_coordinate_scale_left (q T D A S B a l : PTm k)
   refine (rem_sum_factor columnBody columnBody D q a x y hq ?_).eqTrans
     (rem_mul_congr hM (.eqRefl _)
       (rem_eq_of_eq_rem hM (product_coordinate_columns q T D A B l)).eqSymm)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  dsimp only [x, y]
+  ipra_enter [hj] with [hq, hV]
   let q' := Syn.shift q
   let T' := Syn.shift T
   let D' := Syn.shift D
@@ -452,19 +383,14 @@ theorem product_coordinate_scale_left (q T D A S B a l : PTm k)
   let a' := Syn.shift a
   let l' := Syn.shift l
   let j : PTm (k+1) := var 0
-  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
-  have hV' : Δ ⊢[PRAAx] scaledCoordinates q' D' a' A' S' := by
-    simpa only [Δ, q', D', a', A', S', Fm.shift, Syn.shift, subst_scaledCoordinates] using hV.shift.wk
-  have hCol := column_sum_scale q' T' D' A' S' a' j l' hq' hV'
-  have shuffle : Δ ⊢[PRAAx] entry B' j * (a' * columnSum T' D' A' j l') ≐
-      a' * columnTerm T' D' A' B' j l' := by
-    unfold columnTerm
-    ipra_ring
-  have eq := (congrAp2 remF (column_body_at (Γ := Δ) T' D' S' B' j l') (.eqRefl q')).eqTrans
-    ((rem_mul_congr (Common.pos_of_one_le hq') (.eqRefl _) hCol).eqTrans
-      ((congrAp2 remF shuffle (.eqRefl q')).eqTrans
-        (congrAp2 remF (congrMul (.eqRefl a') (column_body_at T' D' A' B' j l').eqSymm) (.eqRefl q'))))
-  simpa only [Δ, x, y, q', T', D', A', S', B', a', l', j, Syn.shift, subst_pairT, subst_data] using eq
+  have hCol := column_sum_scale q' T' D' A' S' a' j l' hq hV
+  refine (congrAp2 remF (column_body_at T' D' S' B' j l') (.eqRefl q')).eqTrans
+    ((rem_mul_congr (Common.pos_of_one_le hq) (.eqRefl _) hCol).eqTrans
+      (Prf.eqTrans ?_ (congrAp2 remF (congrMul (.eqRefl a')
+        (column_body_at T' D' A' B' j l').eqSymm) (.eqRefl q'))))
+  refine congrAp2 remF ?_ (.eqRefl q')
+  unfold columnTerm
+  ipra_ring
 
 /-- The live entries of one vector are the reduced sums of the two
 other vectors' corresponding entries. -/
@@ -480,8 +406,9 @@ private theorem coefficient_add (q T D A B S j l : PTm k)
     Γ ⊢[PRAAx] rem (columnSum T D S j l) q ≐
       rem (columnSum T D A j l + columnSum T D B j l) q := by
   refine rem_sum_add coefficientBody coefficientBody coefficientBody q D
-    (data T S j l) (data T A j l) (data T B j l) hq (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+    (data T S j l) (data T A j l) (data T B j l) hq ?_
+  unfold addedCoordinates at h
+  ipra_enter [hi] with [hq]
   let q' := Syn.shift q
   let T' := Syn.shift T
   let A' := Syn.shift A
@@ -490,19 +417,13 @@ private theorem coefficient_add (q T D A B S j l : PTm k)
   let j' := Syn.shift j
   let l' := Syn.shift l
   let i : PTm (k+1) := var 0
-  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
-  have h' : Δ ⊢[PRAAx] entry S' i ≐ rem (entry A' i + entry B' i) q' :=
-    h.allOpen.wk.impE Prf.hyp0
-  have hM := Common.pos_of_one_le hq'
-  have expand : Δ ⊢[PRAAx] rem (columnCoefficient T' S' i j' l') q' ≐
-      rem (columnCoefficient T' A' i j' l' + columnCoefficient T' B' i j' l') q' := by
-    unfold columnCoefficient
-    exact (rem_mul_congr hM (rem_eq_of_eq_rem hM h') (.eqRefl _)).eqTrans
-      (congrAp2 remF (add_mul _ _ _) (.eqRefl q'))
-  have result := (congrAp2 remF (coefficient_body_at (Γ := Δ) T' S' i j' l') (.eqRefl q')).eqTrans
-    (expand.eqTrans (congrAp2 remF (congrAdd (coefficient_body_at T' A' i j' l').eqSymm
+  have hM := Common.pos_of_one_le hq
+  refine (congrAp2 remF (coefficient_body_at T' S' i j' l') (.eqRefl q')).eqTrans
+    (Prf.eqTrans ?_ (congrAp2 remF (congrAdd (coefficient_body_at T' A' i j' l').eqSymm
       (coefficient_body_at T' B' i j' l').eqSymm) (.eqRefl q')))
-  simpa only [Δ, q', T', A', B', S', i, j', l', Syn.shift, subst_data] using result
+  unfold columnCoefficient
+  exact (rem_mul_congr hM (rem_eq_of_eq_rem hM (h.allOpen.wk.impE hi)) (.eqRefl _)).eqTrans
+    (congrAp2 remF (add_mul _ _ _) (.eqRefl q'))
 
 /-- The literal contraction distributes over residue addition in its
 left vector. The table entries may be arbitrary. -/
@@ -519,8 +440,8 @@ theorem product_coordinate_add_left (q T D A B S C l : PTm k)
       (rem_add_congr hM
         (rem_eq_of_eq_rem hM (product_coordinate_columns q T D A C l)).eqSymm
         (rem_eq_of_eq_rem hM (product_coordinate_columns q T D B C l)).eqSymm))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  dsimp only [x, y, z]
+  ipra_enter [hj] with [hq, h]
   let q' := Syn.shift q
   let T' := Syn.shift T
   let D' := Syn.shift D
@@ -530,19 +451,13 @@ theorem product_coordinate_add_left (q T D A B S C l : PTm k)
   let C' := Syn.shift C
   let l' := Syn.shift l
   let j : PTm (k+1) := var 0
-  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
-  have h' : Δ ⊢[PRAAx] addedCoordinates q' D' A' B' S' := by
-    simpa only [Δ, q', D', A', B', S', Fm.shift, Syn.shift, subst_addedCoordinates] using h.shift.wk
-  have expand : Δ ⊢[PRAAx] rem (columnTerm T' D' S' C' j l') q' ≐
-      rem (columnTerm T' D' A' C' j l' + columnTerm T' D' B' C' j l') q' := by
-    unfold columnTerm
-    exact (rem_mul_congr (Common.pos_of_one_le hq') (.eqRefl _)
-      (coefficient_add q' T' D' A' B' S' j l' hq' h')).eqTrans
-        (congrAp2 remF (mul_add _ _ _) (.eqRefl q'))
-  have result := (congrAp2 remF (column_body_at (Γ := Δ) T' D' S' C' j l') (.eqRefl q')).eqTrans
-    (expand.eqTrans (congrAp2 remF (congrAdd (column_body_at T' D' A' C' j l').eqSymm
+  refine (congrAp2 remF (column_body_at T' D' S' C' j l') (.eqRefl q')).eqTrans
+    (Prf.eqTrans ?_ (congrAp2 remF (congrAdd (column_body_at T' D' A' C' j l').eqSymm
       (column_body_at T' D' B' C' j l').eqSymm) (.eqRefl q')))
-  simpa only [Δ, x, y, z, q', T', D', A', B', S', C', j, l', Syn.shift, subst_pairT, subst_data] using result
+  unfold columnTerm
+  exact (rem_mul_congr (Common.pos_of_one_le hq) (.eqRefl _)
+    (coefficient_add q' T' D' A' B' S' j l' hq h)).eqTrans
+      (congrAp2 remF (mul_add _ _ _) (.eqRefl q'))
 
 /-- The literal contraction also distributes over residue addition
 in its right vector. -/
@@ -559,8 +474,9 @@ theorem product_coordinate_add_right (q T D C A B S l : PTm k)
       (rem_add_congr hM
         (rem_eq_of_eq_rem hM (product_coordinate_columns q T D C A l)).eqSymm
         (rem_eq_of_eq_rem hM (product_coordinate_columns q T D C B l)).eqSymm))
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  dsimp only [x, y, z]
+  unfold addedCoordinates at h
+  ipra_enter [hj] with [hq]
   let q' := Syn.shift q
   let T' := Syn.shift T
   let D' := Syn.shift D
@@ -570,19 +486,13 @@ theorem product_coordinate_add_right (q T D C A B S l : PTm k)
   let C' := Syn.shift C
   let l' := Syn.shift l
   let j : PTm (k+1) := var 0
-  have hq' : Δ ⊢[PRAAx] le one q' := by simpa [Δ, q', Fm.shift, Syn.shift] using hq.shift.wk
-  have h' : Δ ⊢[PRAAx] entry S' j ≐ rem (entry A' j + entry B' j) q' :=
-    h.allOpen.wk.impE Prf.hyp0
-  have hM' := Common.pos_of_one_le hq'
-  have expand : Δ ⊢[PRAAx] rem (columnTerm T' D' C' S' j l') q' ≐
-      rem (columnTerm T' D' C' A' j l' + columnTerm T' D' C' B' j l') q' := by
-    unfold columnTerm
-    exact (rem_mul_congr hM' (rem_eq_of_eq_rem hM' h') (.eqRefl _)).eqTrans
-      (congrAp2 remF (add_mul _ _ _) (.eqRefl q'))
-  have result := (congrAp2 remF (column_body_at (Γ := Δ) T' D' C' S' j l') (.eqRefl q')).eqTrans
-    (expand.eqTrans (congrAp2 remF (congrAdd (column_body_at T' D' C' A' j l').eqSymm
+  have hM' := Common.pos_of_one_le hq
+  refine (congrAp2 remF (column_body_at T' D' C' S' j l') (.eqRefl q')).eqTrans
+    (Prf.eqTrans ?_ (congrAp2 remF (congrAdd (column_body_at T' D' C' A' j l').eqSymm
       (column_body_at T' D' C' B' j l').eqSymm) (.eqRefl q')))
-  simpa only [Δ, x, y, z, q', T', D', A', B', S', C', j, l', Syn.shift, subst_pairT, subst_data] using result
+  unfold columnTerm
+  exact (rem_mul_congr hM' (rem_eq_of_eq_rem hM' (h.allOpen.wk.impE hj)) (.eqRefl _)).eqTrans
+    (congrAp2 remF (add_mul _ _ _) (.eqRefl q'))
 
 private def symmetricSliceAt (T D i l : PTm k) : Fm PTm k :=
   .all (lt (var 0) (Syn.shift D) ⟶
@@ -602,24 +512,16 @@ ipra_subst symmetricSlice [subst_symmetricSliceAt, Syn.subst_shift, Syn.shift_su
 theorem symmetric_slice_at (T D l i j : PTm k)
     (h : Γ ⊢[PRAAx] symmetricSlice T D l) (hi : Γ ⊢[PRAAx] lt i D) (hj : Γ ⊢[PRAAx] lt j D) :
     Γ ⊢[PRAAx] basisProductEntry T i j l ≐ basisProductEntry T j i l := by
-  have row : Γ ⊢[PRAAx] lt i D ⟶ symmetricSliceAt T D i l := by
-    ipra_simpa_inst [symmetricSlice, Fm.subst_imp, subst_lt, subst_symmetricSliceAt] using Prf.allE i h
-  have column : Γ ⊢[PRAAx] lt j D ⟶ basisProductEntry T i j l ≐ basisProductEntry T j i l := by
-    ipra_simpa_inst [symmetricSliceAt, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_basisProductEntry] using
-      Prf.allE j (row.impE hi)
-  exact column.impE hj
-
-private theorem row_body_at (T A B i j l : PTm k) :
-    Γ ⊢[PRAAx] inst2 (rowB body) j (pairT i (data T A B l)) ≐ summand T A B i j l := by
-  rw [inst2_rowB]
-  exact (congrInst3 body (fst_pair i _) (.eqRefl j) (snd_pair i _)).eqTrans (body_at T A B i j l)
+  have row : Γ ⊢[PRAAx] symmetricSliceAt T D i l := by
+    ipra_elim h at i with [hi] using [symmetricSlice]
+  ipra_elim row at j with [hj] using [symmetricSliceAt]
 
 private theorem exchange_row_column (T D A B i l : PTm k)
     (h : Γ ⊢[PRAAx] symmetricSlice T D l) (hi : Γ ⊢[PRAAx] lt i D) :
     Γ ⊢[PRAAx] ap2 (sumF (rowB body)) D (pairT i (data T A B l)) ≐
       ap2 (sumF (colB body)) D (pairT i (data T B A l)) := by
-  refine sum_congr_bounded (rowB body) (colB body) _ _ D (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  refine sum_congr_bounded (rowB body) (colB body) _ _ D ?_
+  ipra_enter [hj] with [h, hi]
   let T' := Syn.shift T
   let D' := Syn.shift D
   let A' := Syn.shift A
@@ -627,16 +529,9 @@ private theorem exchange_row_column (T D A B i l : PTm k)
   let i' := Syn.shift i
   let l' := Syn.shift l
   let j : PTm (k+1) := var 0
-  have h' : Δ ⊢[PRAAx] symmetricSlice T' D' l' := by
-    simpa only [Δ, T', D', l', Fm.shift, Syn.shift, subst_symmetricSlice] using h.shift.wk
-  have hi' : Δ ⊢[PRAAx] lt i' D' := by
-    simpa only [Δ, i', D', Fm.shift, Syn.shift, subst_lt] using hi.shift.wk
-  have hj' : Δ ⊢[PRAAx] lt j D' := Prf.hyp0
-  have exchange : Δ ⊢[PRAAx] summand T' A' B' i' j l' ≐ summand T' B' A' j i' l' :=
-    congrMul (mul_comm (entry A' i') (entry B' j)) (symmetric_slice_at T' D' l' i' j h' hi' hj')
-  have result := (row_body_at (Γ := Δ) T' A' B' i' j l').eqTrans
+  have exchange := congrMul (mul_comm (entry A' i') (entry B' j)) (symmetric_slice_at T' D' l' i' j h hi hj)
+  exact (row_body_at T' A' B' i' j l').eqTrans
     (exchange.eqTrans (col_body_at T' B' A' j i' l').eqSymm)
-  simpa only [Δ, T', A', B', i', j, l', Syn.shift, subst_pairT, subst_data] using result
 
 /-- For a symmetric tensor slice, the two input vectors to the
 literal contraction may be exchanged at its output coordinate. -/
@@ -646,20 +541,15 @@ theorem product_coordinate_comm (q T D A B l : PTm k)
   apply congrAp2 remF _ (.eqRefl q)
   refine (sum_congr_bounded (oB body) (pB body) _ _ D ?_).eqTrans
     (fubini body D D (data T B A l)).eqSymm
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  ipra_enter [hi] with [h]
   let T' := Syn.shift T
   let D' := Syn.shift D
   let A' := Syn.shift A
   let B' := Syn.shift B
   let l' := Syn.shift l
   let i : PTm (k+1) := var 0
-  have h' : Δ ⊢[PRAAx] symmetricSlice T' D' l' := by
-    simpa only [Δ, T', D', l', Fm.shift, Syn.shift, subst_symmetricSlice] using h.shift.wk
-  have hi : Δ ⊢[PRAAx] lt i D' := Prf.hyp0
-  have result := (oB_at (Γ := Δ) body i D' (data T' A' B' l')).eqTrans
-    ((exchange_row_column T' D' A' B' i l' h' hi).eqTrans (pB_at body i D' (data T' B' A' l')).eqSymm)
-  simpa only [Δ, T', D', A', B', l', i, Syn.shift, subst_pairT, subst_data] using result
+  exact (oB_at body i D' (data T' A' B' l')).eqTrans
+    ((exchange_row_column T' D' A' B' i l' h hi).eqTrans (pB_at body i D' (data T' B' A' l')).eqSymm)
 
 /-- Corresponding live entries have equal residues, at the same
 modulus and width. -/
@@ -673,10 +563,7 @@ ipra_subst equalResidues [subst_entry, subst_ap2, Syn.subst_shift, Syn.shift_sub
 private theorem equal_residues_at (q D A B i : PTm k)
     (h : Γ ⊢[PRAAx] equalResidues q D A B) (hi : Γ ⊢[PRAAx] lt i D) :
     Γ ⊢[PRAAx] rem (entry A i) q ≐ rem (entry B i) q := by
-  have hI : Γ ⊢[PRAAx] lt i D ⟶ rem (entry A i) q ≐ rem (entry B i) q := by
-    ipra_simpa_inst [equalResidues, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_entry, subst_ap2] using
-      Prf.allE i h
-  exact hI.impE hi
+  ipra_elim h at i with [hi] using [equalResidues]
 
 /-- Two multiplication-table slices agree modulo the same modulus
 at every live pair of basis inputs. -/
@@ -695,8 +582,9 @@ private theorem equal_residue_row_sum (q T T₀ D A B A₀ B₀ i l : PTm k)
         rem (basisProductEntry (Syn.shift T₀) (Syn.shift i) (var 0) (Syn.shift l)) (Syn.shift q))) :
     Γ ⊢[PRAAx] rem (ap2 (sumF (rowB body)) D (pairT i (data T A B l))) q ≐
       rem (ap2 (sumF (rowB body)) D (pairT i (data T₀ A₀ B₀ l))) q := by
-  refine rem_sum_congr (rowB body) (rowB body) _ _ D (Common.pos_of_one_le hq) (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  have eqA0 := equal_residues_at q D A A₀ i ha hi
+  refine rem_sum_congr (rowB body) (rowB body) _ _ D (Common.pos_of_one_le hq) ?_
+  ipra_enter [hj] with [hq, hb, eqA0]
   let q' := Syn.shift q
   let T' := Syn.shift T
   let T₀' := Syn.shift T₀
@@ -708,22 +596,11 @@ private theorem equal_residue_row_sum (q T T₀ D A B A₀ B₀ i l : PTm k)
   let i' := Syn.shift i
   let l' := Syn.shift l
   let j : PTm (k+1) := var 0
-  have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
-  have eqA : Δ ⊢[PRAAx] rem (entry A' i') q' ≐ rem (entry A₀' i') q' := by
-    simpa only [Δ, q', A', A₀', i', Fm.shift, Fm.subst_eq, Syn.shift, subst_ap2, subst_entry] using
-      (equal_residues_at q D A A₀ i ha hi).shift.wk
-  have hb' : Δ ⊢[PRAAx] equalResidues q' D' B' B₀' := by
-    simpa only [Δ, q', D', B', B₀', Fm.shift, Syn.shift, subst_equalResidues] using hb.shift.wk
-  have eqB := equal_residues_at q' D' B' B₀' j hb' Prf.hyp0
-  have hM := Common.pos_of_one_le hq'
-  have eqT : Δ ⊢[PRAAx] rem (basisProductEntry T' i' j l') q' ≐ rem (basisProductEntry T₀' i' j l') q' :=
-    hT.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt j D')
-  have eq : Δ ⊢[PRAAx] rem (summand T' A' B' i' j l') q' ≐
-      rem (summand T₀' A₀' B₀' i' j l') q' :=
-    rem_mul_congr hM (rem_mul_congr hM eqA eqB) eqT
-  have result := (congrAp2 remF (row_body_at (Γ := Δ) T' A' B' i' j l') (.eqRefl q')).eqTrans
+  have eqB := equal_residues_at q' D' B' B₀' j hb hj
+  have hM := Common.pos_of_one_le hq
+  have eq := rem_mul_congr hM (rem_mul_congr hM eqA0 eqB) (hT.allOpen.wk.impE hj)
+  exact (congrAp2 remF (row_body_at T' A' B' i' j l') (.eqRefl q')).eqTrans
     (eq.eqTrans (congrAp2 remF (row_body_at T₀' A₀' B₀' i' j l').eqSymm (.eqRefl q')))
-  simpa only [Δ, q', T', T₀', A', B', A₀', B₀', i', j, l', Syn.shift, subst_data, subst_pairT] using result
 
 /-- A residue contraction depends only on the residues of its live
 input vectors and the table slice at its output coordinate. -/
@@ -732,8 +609,8 @@ theorem product_coordinate_congr_residue_slice (q T T₀ D A B A₀ B₀ l : PTm
     (ha : Γ ⊢[PRAAx] equalResidues q D A A₀) (hb : Γ ⊢[PRAAx] equalResidues q D B B₀)
     (hs : Γ ⊢[PRAAx] equalResidueSlice q D l T T₀) :
     Γ ⊢[PRAAx] productCoordinate q T D A B l ≐ productCoordinate q T₀ D A₀ B₀ l := by
-  refine rem_sum_congr (oB body) (oB body) _ _ D (Common.pos_of_one_le hq) (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift D) :: Γ.map Fm.shift
+  refine rem_sum_congr (oB body) (oB body) _ _ D (Common.pos_of_one_le hq) ?_
+  ipra_enter [hi] with [hq, ha, hb]
   let q' := Syn.shift q
   let T' := Syn.shift T
   let T₀' := Syn.shift T₀
@@ -744,20 +621,10 @@ theorem product_coordinate_congr_residue_slice (q T T₀ D A B A₀ B₀ l : PTm
   let B₀' := Syn.shift B₀
   let l' := Syn.shift l
   let i : PTm (k+1) := var 0
-  have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
-  have ha' : Δ ⊢[PRAAx] equalResidues q' D' A' A₀' := by
-    simpa only [Δ, q', D', A', A₀', Fm.shift, Syn.shift, subst_equalResidues] using ha.shift.wk
-  have hb' : Δ ⊢[PRAAx] equalResidues q' D' B' B₀' := by
-    simpa only [Δ, q', D', B', B₀', Fm.shift, Syn.shift, subst_equalResidues] using hb.shift.wk
-  have slice : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D') ⟶
-      rem (basisProductEntry (Syn.shift T') (Syn.shift i) (var 0) (Syn.shift l')) (Syn.shift q') ≐
-        rem (basisProductEntry (Syn.shift T₀') (Syn.shift i) (var 0) (Syn.shift l')) (Syn.shift q')) := by
-    simpa only [Δ, q', D', T', T₀', l', i, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one] using
-      hs.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt i D')
-  have result := (congrAp2 remF (oB_at (Γ := Δ) body i D' (data T' A' B' l')) (.eqRefl q')).eqTrans
-    ((equal_residue_row_sum q' T' T₀' D' A' B' A₀' B₀' i l' hq' Prf.hyp0 ha' hb' slice).eqTrans
+  exact (congrAp2 remF (oB_at body i D' (data T' A' B' l')) (.eqRefl q')).eqTrans
+    ((equal_residue_row_sum q' T' T₀' D' A' B' A₀' B₀' i l' hq hi ha hb
+      (by simpa only [q', T', T₀', D', l', i, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one] using hs.allOpen.wk.impE hi)).eqTrans
       (congrAp2 remF (oB_at body i D' (data T₀' A₀' B₀' l')).eqSymm (.eqRefl q')))
-  simpa only [Δ, q', T', T₀', D', A', B', A₀', B₀', i, l', Syn.shift, subst_data, subst_pairT] using result
 
 /-- The literal residue contraction depends only on the remainders
 of the live input entries. -/

@@ -79,12 +79,7 @@ theorem H_congr {x y s t : PTm n} (hx : Γ ⊢[PRAAx] x ≐ y) (hs : Γ ⊢[PRAA
   ipra_congr (H (var 0) (var 1) : PTm 2) with [hx, hs]
 theorem coefficients_congr {A A' B B' N : PTm n} (hA : Γ ⊢[PRAAx] A ≐ A')
     (hB : Γ ⊢[PRAAx] B ≐ B') (h : Γ ⊢[PRAAx] coefficientsEqual A B N) : Γ ⊢[PRAAx] coefficientsEqual A' B' N := by
-  have transport := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (coefficientsEqual (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![A,B,N] ![A',B',N] (fun i => by fin_cases i; exact hA; exact hB; exact .eqRefl _)
-  have rule : (Γ ⊢[PRAAx] coefficientsEqual A B N) → (Γ ⊢[PRAAx] coefficientsEqual A' B' N) := by
-    simpa only [GaussianRationalGridCoefficientEquality.subst_coefficientsEqual,Syn.subst_var,
-      Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using transport
-  exact rule h
+  ipra_eqSubsts (coefficientsEqual (var 0) (var 1) (var 2) : Fm PTm 3) with [hA, hB, .eqRefl N] from h
 
 theorem right_bound (T D E t r : PTm n) : Γ ⊢[PRAAx] le (remaining t r+E) (width T D E t) :=
   le_trans (add_le_add₂ (GaussianRationalMonicReconstruction.monus_le_left t r) (le_refl E))
@@ -121,33 +116,16 @@ theorem base_right_canonical (J T D E t x : PTm n) : Γ ⊢[PRAAx] canonicalCoef
 theorem relation_at (C Q J T D E t x r i : PTm n) (h : Γ ⊢[PRAAx] relation C Q J T D E t x r)
     (hi : Γ ⊢[PRAAx] le i (width T D E t)) : Γ ⊢[PRAAx]
     entry (leftBuffer C Q T D E t x r) i ≐ entry (rightBuffer J T D E t x r) i := by
-  have rule : Γ ⊢[PRAAx] lt i (succ (width T D E t)) ⟶
-      entry (leftBuffer C Q T D E t x r) i ≐ entry (rightBuffer J T D E t x r) i := by simpa [relation] using h.allE i
-  exact .impE rule ((succ_monus_succ _ _).eqTrans hi)
+  ipra_elim h at i with [(succ_monus_succ _ _).eqTrans hi] using [relation, lt, le]
 theorem relation_coefficients (C Q J T D E t x r : PTm n) (h : Γ ⊢[PRAAx] relation C Q J T D E t x r) : Γ ⊢[PRAAx]
     coefficientsEqual (leftBuffer C Q T D E t x r) (rightBuffer J T D E t x r) (width T D E t) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] relation (Syn.shift C) (Syn.shift Q) (Syn.shift J) (Syn.shift T)
-      (Syn.shift D) (Syn.shift E) (Syn.shift t) (Syn.shift x) (Syn.shift r) := by
-    simpa only [Fm.shift,subst_relation,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_leftBuffer,subst_rightBuffer,subst_width] using
-    relation_at (Syn.shift C) (Syn.shift Q) (Syn.shift J) (Syn.shift T) (Syn.shift D) (Syn.shift E)
-      (Syn.shift t) (Syn.shift x) (Syn.shift r) (var 0) hs.wk Prf.hyp0
+  ipra_enter [hi] with [h]
+  exact relation_at _ _ _ _ _ _ _ _ _ (var 0) h hi
 theorem coefficients_relation (C Q J T D E t x r : PTm n)
     (h : Γ ⊢[PRAAx] coefficientsEqual (leftBuffer C Q T D E t x r) (rightBuffer J T D E t x r) (width T D E t)) : Γ ⊢[PRAAx]
     relation C Q J T D E t x r := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] coefficientsEqual
-      (leftBuffer (Syn.shift C) (Syn.shift Q) (Syn.shift T) (Syn.shift D) (Syn.shift E) (Syn.shift t) (Syn.shift x) (Syn.shift r))
-      (rightBuffer (Syn.shift J) (Syn.shift T) (Syn.shift D) (Syn.shift E) (Syn.shift t) (Syn.shift x) (Syn.shift r))
-      (width (Syn.shift T) (Syn.shift D) (Syn.shift E) (Syn.shift t)) := by
-    simpa only [Fm.shift,GaussianRationalGridCoefficientEquality.subst_coefficientsEqual,
-      subst_leftBuffer,subst_rightBuffer,subst_width,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (width (Syn.shift T) (Syn.shift D) (Syn.shift E) (Syn.shift t))) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] le (var 0) (width (Syn.shift T) (Syn.shift D) (Syn.shift E) (Syn.shift t)) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (Prf.hyp0 : Δ ⊢[PRAAx]
-      lt (var 0) (succ (width (Syn.shift T) (Syn.shift D) (Syn.shift E) (Syn.shift t))))
-  exact GaussianRationalLinearCancellation.coefficients_at _ _ _ (var 0) hs.wk hi
+  ipra_enter [hi] with [h]
+  exact GaussianRationalLinearCancellation.coefficients_at _ _ _ (var 0) h ((succ_monus_succ _ _).eqSymm.eqTrans hi)
 
 theorem left_evaluation (C Q T D E t x r z : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ T)
     (hQ : Γ ⊢[PRAAx] length Q ≐ succ D) : Γ ⊢[PRAAx]
@@ -239,20 +217,8 @@ theorem step_grid (C Q J T D E t x r : PTm n) (h : Γ ⊢[PRAAx] input C Q J T D
     gridEqual (GaussianRationalLinearProduct.linear (leftBuffer C Q T D E t x (succ r)) x (succ (width T D E t)))
       (GaussianRationalLinearProduct.linear (rightBuffer J T D E t x (succ r)) x (succ (width T D E t)))
       (succ (width T D E t)) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift C) (Syn.shift Q) (Syn.shift J) (Syn.shift T)
-      (Syn.shift D) (Syn.shift E) (Syn.shift t) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_input,Syn.shift] using h.shift
-  have hrs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift t) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hr.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] relation (Syn.shift C) (Syn.shift Q) (Syn.shift J) (Syn.shift T)
-      (Syn.shift D) (Syn.shift E) (Syn.shift t) (Syn.shift x) (Syn.shift r) := by
-    simpa only [Fm.shift,subst_relation,Syn.shift] using hRel.shift
-  refine .allI (.impI ?_)
-  let Δ := le (var 0) (succ (width (Syn.shift T) (Syn.shift D) (Syn.shift E) (Syn.shift t))) :: Γ.map Fm.shift
-  have eq := linear_evaluation_equal (Γ := Δ) (Syn.shift C) (Syn.shift Q) (Syn.shift J) (Syn.shift T)
-    (Syn.shift D) (Syn.shift E) (Syn.shift t) (Syn.shift x) (Syn.shift r)
-    (GaussianRationalFiniteGridIdentity.gridPoint (var 0)) hs.wk hrs.wk rs.wk
-  simpa only [Δ,Syn.shift,GaussianRationalLinearProduct.subst_linear,subst_leftBuffer,subst_rightBuffer,
-    subst_width,ConciseIPRA.PTm.subst_succ] using eq
+  ipra_enter [hi] with [h, hr, hRel]
+  exact linear_evaluation_equal _ _ _ _ _ _ _ _ _ (GaussianRationalFiniteGridIdentity.gridPoint (var 0)) h hr hRel
 
 theorem relation_step (C Q J T D E t x r : PTm n) (h : Γ ⊢[PRAAx] input C Q J T D E t x)
     (hr : Γ ⊢[PRAAx] lt r t) (hRel : Γ ⊢[PRAAx] relation C Q J T D E t x r) : Γ ⊢[PRAAx]
@@ -282,17 +248,12 @@ theorem transfer_relation (C Q J T D E t x r : PTm n) (h : Γ ⊢[PRAAx] input C
     simp only [A,state_formula,subst_stateLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
     exact .impI (base_relation _ _ _ _ _ _ _ _ h).wk
   have hs : formula A :: Γ.map Fm.shift ⊢[PRAAx] (formula A).subst (repl (succ (var 0))) := by
-    simp only [A,state_formula,subst_stateLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-    refine .impI ?_
-    let Δ := le (succ (var 0)) (Syn.shift t) :: stateLaw (Syn.shift C) (Syn.shift Q) (Syn.shift J)
-      (Syn.shift T) (Syn.shift D) (Syn.shift E) (Syn.shift t) (Syn.shift x) (var 0) :: Γ.map Fm.shift
-    have source : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift C) (Syn.shift Q) (Syn.shift J)
-        (Syn.shift T) (Syn.shift D) (Syn.shift E) (Syn.shift t) (Syn.shift x) := by
-      simpa only [Fm.shift,subst_input,Syn.shift] using h.shift
-    have bound : Δ ⊢[PRAAx] lt (var 0) (Syn.shift t) := Prf.hyp0
-    have past : Δ ⊢[PRAAx] stateLaw (Syn.shift C) (Syn.shift Q) (Syn.shift J)
-        (Syn.shift T) (Syn.shift D) (Syn.shift E) (Syn.shift t) (Syn.shift x) (var 0) := Prf.hyp1
-    exact relation_step _ _ _ _ _ _ _ _ _ source.wk.wk bound (.impE past (le_of_lt bound))
+    rw [show formula A = stateLaw (Syn.shift C) (Syn.shift Q) (Syn.shift J) (Syn.shift T)
+      (Syn.shift D) (Syn.shift E) (Syn.shift t) (Syn.shift x) (var 0) from state_formula _ _ _ _ _ _ _ _ _]
+    simp only [subst_stateLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
+    ipra_step [past] with [h]
+    ipra_enter [bound] with [h, past] using [stateLaw]
+    exact relation_step _ _ _ _ _ _ _ _ _ h bound (past.impE (le_of_lt bound))
   have lawAt : Γ ⊢[PRAAx] stateLaw C Q J T D E t x r := by
     simpa only [A,state_formula,subst_stateLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
       Foundations.BoundedSyntaxInduction.induction_at A r h0 hs

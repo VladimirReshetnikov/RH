@@ -81,9 +81,7 @@ theorem cell_inactive (M m j r i : PTm n) (hr : Γ ⊢[PRAAx] lt r m)
 
 theorem original_row_length (M m L r : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] length (entry M r) ≐ m := by
-  have rule : Γ ⊢[PRAAx] lt r m ⟶ length (entry M r) ≐ m := by
-    simpa using (Prf.andE₁ (Prf.andE₂ h)).allE r
-  exact .impE rule hr
+  ipra_elim (Prf.andE₁ (Prf.andE₂ h)) at r with [hr]
 theorem CS_row_length (M m L j r : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] length (entry (CS M m j) r) ≐ m :=
   (congrFst (row_at _ _ _ _ hr)).eqTrans (selected_row_length _ _ _ (original_row_length _ _ _ _ h hr))
@@ -98,20 +96,15 @@ theorem CS_cell_length (M m L j r i : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L
       (GaussianPolynomialDeterminantTerms.cell_length _ _ _ _ _ h.wk hr.wk hi.wk)
 theorem CS_row_cells (M m L j r : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] rowCells (CS M m j) m L r := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] tableShape (Syn.shift M) (Syn.shift m) (Syn.shift L) := by
-    simpa only [Fm.shift,GaussianPolynomialDeterminantTerms.subst_tableShape,Syn.shift] using h.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_lt,Syn.shift] using hr.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_CS,GaussianPolynomialDeterminantTerms.subst_cell] using
-    CS_cell_length (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift r) (var 0) hs.wk rs.wk Prf.hyp0
+  ipra_enter [hi] with [h, hr]
+  exact CS_cell_length _ _ _ _ _ (var 0) h hr hi
 theorem CS_shape (M m L j : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L) : Γ ⊢[PRAAx]
     tableShape (CS M m j) m L := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] tableShape (Syn.shift M) (Syn.shift m) (Syn.shift L) := by
-    simpa only [Fm.shift,GaussianPolynomialDeterminantTerms.subst_tableShape,Syn.shift] using h.shift
-  refine .andI (CS_length _ _ _) (.andI (.allI (.impI ?_)) (.allI (.impI ?_)))
-  · simpa only [Syn.shift,subst_CS] using CS_row_length (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (var 0) hs.wk Prf.hyp0
-  · simpa only [Syn.shift,subst_CS] using CS_row_cells (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (var 0) hs.wk Prf.hyp0
+  refine .andI (CS_length _ _ _) (.andI ?_ ?_)
+  · ipra_enter [hr] with [h]
+    exact CS_row_length _ _ _ _ (var 0) h hr
+  · ipra_enter [hr] with [h]
+    exact CS_row_cells _ _ _ _ (var 0) h hr
 
 theorem CS_congr {M M' m m' j j' : PTm n}
     (hM : Γ ⊢[PRAAx] M ≐ M') (hm : Γ ⊢[PRAAx] m ≐ m') (hj : Γ ⊢[PRAAx] j ≐ j') : Γ ⊢[PRAAx]
@@ -133,26 +126,20 @@ theorem scalar_swap (M m L j w z : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m) : �
     GaussianPolynomialDeterminantTerms.scalarProduct (CS M m j) m L
       (Foundations.RuntimeAdjacentPermutationSwap.swapWord m w j) z m ≐
         GaussianPolynomialDeterminantTerms.scalarProduct M m L w z m := by
-  have js : Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift
   have entries : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual
       GaussianRationalAdjacentProduct.evaluatedFactorBody
       (GaussianRationalAdjacentProduct.swapBody GaussianRationalAdjacentProduct.evaluatedFactorBody) m
       (GaussianRationalAdjacentProduct.factorData (CS M m j) m L (Foundations.RuntimeAdjacentPermutationSwap.swapWord m w j) z)
       (pairT j (GaussianRationalAdjacentProduct.factorData M m L w z)) := by
-    refine .allI (.impI ?_)
-    have e := (GaussianRationalAdjacentProduct.evaluated_factor_at
-        (CS (Syn.shift M) (Syn.shift m) (Syn.shift j)) (Syn.shift m) (Syn.shift L)
-        (Foundations.RuntimeAdjacentPermutationSwap.swapWord (Syn.shift m) (Syn.shift w) (Syn.shift j)) (Syn.shift z) (var 0)).eqTrans
+    unfold GaussianRationalFiniteSum.termsEqual
+    ipra_enter [hi] with [hj]
+    exact (GaussianRationalAdjacentProduct.evaluated_factor_at _ _ _ _ _ (var 0)).eqTrans
       ((GaussianRationalMonicReduction.evaluate_congr
-          (factor_swap (Syn.shift M) (Syn.shift m) (Syn.shift j) (Syn.shift w) (var 0) js.wk Prf.hyp0) (.eqRefl _)).eqTrans
-        ((GaussianRationalAdjacentProduct.evaluated_factor_at (Syn.shift M) (Syn.shift m) (Syn.shift L)
-          (Syn.shift w) (Syn.shift z) (Foundations.RuntimeAdjacentPermutationSwap.tau (Syn.shift j) (var 0))).eqSymm.eqTrans
+          (factor_swap (subst (fun i => var i.succ) M) _ _ (subst (fun i => var i.succ) w) (var 0) hj hi)
+          (.eqRefl _)).eqTrans
+        ((GaussianRationalAdjacentProduct.evaluated_factor_at _ _ _ _ _ _).eqSymm.eqTrans
           (GaussianRationalAdjacentProduct.swap_body_at GaussianRationalAdjacentProduct.evaluatedFactorBody
-            (Syn.shift j) (var 0) (GaussianRationalAdjacentProduct.factorData (Syn.shift M) (Syn.shift m)
-              (Syn.shift L) (Syn.shift w) (Syn.shift z))).eqSymm))
-    simpa only [Syn.shift,subst_CS,Foundations.RuntimeAdjacentPermutationSwap.subst_swapWord,
-      GaussianRationalAdjacentProduct.subst_factorData,subst_pairT] using e
+            (subst (fun i => var i.succ) j) (var 0) _).eqSymm))
   exact (GaussianRationalAdjacentProduct.scalar_product_as_qprod _ _ _ _ _ _).eqTrans
     ((GaussianRationalFiniteProduct.product_congr_bounded _ _ _ _ _ entries).eqTrans
       ((GaussianRationalAdjacentProduct.adjacent_product _ _ _ _ hj).eqTrans
@@ -221,32 +208,19 @@ theorem new_body_at (M m L j z t : PTm n) : Γ ⊢[PRAAx]
 
 theorem rank_range (M m L j z : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx]
     GaussianRationalPermutationSum.boundedRange rankBody (Foundations.RuntimePermutationWords.count m) (pack M m L j z) := by
-  have js : Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift
-  refine .allI (.impI ?_)
-  have ht : lt (var 0) (Syn.shift (Foundations.RuntimePermutationWords.count m)) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Foundations.RuntimePermutationWords.count (Syn.shift m)) := by
-    simpa only [Syn.shift,Foundations.RuntimePermutationWords.subst_count] using
-      (Prf.hyp0 (Ax := PRAAx) (Γ := Γ.map Fm.shift) (φ := lt (var 0) (Syn.shift (Foundations.RuntimePermutationWords.count m))))
-  have e := lt_congr (rank_body_at (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift z) (var 0)).eqSymm
-    (.eqRefl _) (.andE₁ (Foundations.RuntimeAdjacentPermutationSwap.retained_transport _ _ _ ht js.wk))
-  simpa only [Syn.shift,subst_pack,Foundations.RuntimePermutationWords.subst_count] using e
+  unfold GaussianRationalPermutationSum.boundedRange
+  ipra_enter [ht] with [hj]
+  exact lt_congr (rank_body_at _ _ _ _ _ (var 0)).eqSymm (.eqRefl _)
+    (.andE₁ (Foundations.RuntimeAdjacentPermutationSwap.retained_transport _ _ _ ht hj))
 theorem rank_inverse (M m L j z : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx]
     GaussianRationalPermutationSum.inverseLaw rankBody rankBody (Foundations.RuntimePermutationWords.count m) (pack M m L j z) := by
-  have js : Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift
-  refine .allI (.impI ?_)
-  have ht : lt (var 0) (Syn.shift (Foundations.RuntimePermutationWords.count m)) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Foundations.RuntimePermutationWords.count (Syn.shift m)) := by
-    simpa only [Syn.shift,Foundations.RuntimePermutationWords.subst_count] using
-      (Prf.hyp0 (Ax := PRAAx) (Γ := Γ.map Fm.shift) (φ := lt (var 0) (Syn.shift (Foundations.RuntimePermutationWords.count m))))
-  have inner := rank_body_at (Γ := lt (var 0) (Syn.shift (Foundations.RuntimePermutationWords.count m)) :: Γ.map Fm.shift)
-    (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift z) (var 0)
-  have e := (rank_body_at (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift z)
-      (inst2 rankBody (var 0) (pack (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift z)))).eqTrans
-    ((rank_congr (.eqRefl _) (.eqRefl _) inner).eqTrans
-      (Foundations.RuntimeAdjacentPermutationSwap.rank_involution _ _ _ ht js.wk))
-  simpa only [Syn.shift,subst_pack,Foundations.RuntimePermutationWords.subst_count] using e
+  unfold GaussianRationalPermutationSum.inverseLaw
+  ipra_enter [ht] with [hj]
+  have inner := rank_body_at (Γ := lt (var 0) (Foundations.RuntimePermutationWords.count (subst (fun i => var i.succ) m)) :: Γ.map Fm.shift)
+    (subst (fun i => var i.succ) M) (subst (fun i => var i.succ) m) (subst (fun i => var i.succ) L)
+    (subst (fun i => var i.succ) j) (subst (fun i => var i.succ) z) (var 0)
+  exact (rank_body_at _ _ _ _ _ _).eqTrans ((rank_congr (.eqRefl _) (.eqRefl _) inner).eqTrans
+    (Foundations.RuntimeAdjacentPermutationSwap.rank_involution _ _ _ ht hj))
 
 theorem mapped_value_negative (M m L j z t : PTm n)
     (ht : Γ ⊢[PRAAx] lt t (Foundations.RuntimePermutationWords.count m))
@@ -262,32 +236,23 @@ theorem mapped_terms_negative (M m L j z : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j
     GaussianRationalFiniteSum.termsEqual (GaussianRationalPermutationSum.mappedBody newBody rankBody)
       (GaussianRationalMatrixFiniteSums.negativeBody oldBody) (Foundations.RuntimePermutationWords.count m)
       (pack M m L j z) (pack M m L j z) := by
-  have js : Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift
-  refine .allI (.impI ?_)
-  have ht : lt (var 0) (Syn.shift (Foundations.RuntimePermutationWords.count m)) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Foundations.RuntimePermutationWords.count (Syn.shift m)) := by
-    simpa only [Syn.shift,Foundations.RuntimePermutationWords.subst_count] using
-      (Prf.hyp0 (Ax := PRAAx) (Γ := Γ.map Fm.shift) (φ := lt (var 0) (Syn.shift (Foundations.RuntimePermutationWords.count m))))
-  simpa only [Syn.shift,subst_pack,Foundations.RuntimePermutationWords.subst_count] using
-    mapped_value_negative (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift z) (var 0) ht js.wk
+  ipra_enter [ht] with [hj] using [GaussianRationalFiniteSum.termsEqual]
+  have e := mapped_value_negative (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift z) (var 0) ht hj
+  rw [GaussianRationalPermutationSum.inst2_mappedBody, GaussianRationalMatrixFiniteSums.negative_body_at] at e
+  exact e
 theorem old_sum (M m L j z k : PTm n) : Γ ⊢[PRAAx]
     GaussianRationalFiniteSum.sum oldBody k (pack M m L j z) ≐ GaussianPolynomialDeterminant.valueSum M m L k z := by
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
-  have e := (old_body_at (Γ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift)
-      (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift z) (var 0)).eqTrans
+  ipra_enter [ht]
+  exact (old_body_at (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift z) (var 0)).eqTrans
     (GaussianPolynomialDeterminant.value_body_at (Syn.shift M) (Syn.shift m) (Syn.shift L) (var 0) (Syn.shift z)).eqSymm
-  simpa only [Syn.shift,subst_pack,GaussianPolynomialDeterminantTerms.subst_data] using e
 theorem new_sum (M m L j z k : PTm n) : Γ ⊢[PRAAx]
     GaussianRationalFiniteSum.sum newBody k (pack M m L j z) ≐ GaussianPolynomialDeterminant.valueSum (CS M m j) m L k z := by
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
-  have e := (new_body_at (Γ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift)
-      (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift z) (var 0)).eqTrans
+  ipra_enter [ht]
+  exact (new_body_at (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift z) (var 0)).eqTrans
     (GaussianPolynomialDeterminant.value_body_at (CS (Syn.shift M) (Syn.shift m) (Syn.shift j))
       (Syn.shift m) (Syn.shift L) (var 0) (Syn.shift z)).eqSymm
-  simpa only [Syn.shift,subst_pack,subst_CS,GaussianPolynomialDeterminantTerms.subst_data] using e
 
 /-- The exact retained-rank involution reindexes the SAME finite field
 sum. Its local range and inverse contracts are derived above. -/

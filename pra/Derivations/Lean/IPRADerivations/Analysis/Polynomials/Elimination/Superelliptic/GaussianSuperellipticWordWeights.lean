@@ -88,17 +88,10 @@ theorem reader_at (f : PTm 6) (G m a d w j : PTm n) : Γ ⊢[PRAAx]
       Matrix.cons_val_zero,Matrix.cons_val_one]
   simp only [reader,inst2,Syn.subst_subst]
   rw [env]
-  exact Prf.eqCongr (Γ := Γ) f
-    (σ := ![fields (data G m a d w) 0,fields (data G m a d w) 1,fields (data G m a d w) 2,
-      fields (data G m a d w) 3,fields (data G m a d w) 4,j])
-    (σ' := ![G,m,a,d,w,j]) (fun i => by
-      fin_cases i <;> simp only [Matrix.cons_val_zero',Matrix.cons_val_succ']
-      · exact fields_at _ _ _ _ _ 0
-      · exact fields_at _ _ _ _ _ 1
-      · exact fields_at _ _ _ _ _ 2
-      · exact fields_at _ _ _ _ _ 3
-      · exact fields_at _ _ _ _ _ 4
-      · exact .eqRefl _)
+  exact Prf.eqCongr f fun i => by
+    fin_cases i <;> simp only [Matrix.cons_val_zero',Matrix.cons_val_succ']
+    exacts [fields_at _ _ _ _ _ 0, fields_at _ _ _ _ _ 1, fields_at _ _ _ _ _ 2,
+      fields_at _ _ _ _ _ 3, fields_at _ _ _ _ _ 4, .eqRefl j]
 
 theorem prefix_zero (f : PTm 6) (G m a d w : PTm n) : Γ ⊢[PRAAx] prefixSum f G m a d w zero ≐ zero := sum_zero _ _
 theorem prefix_succ (f : PTm 6) (G m a d w j : PTm n) : Γ ⊢[PRAAx]
@@ -140,45 +133,34 @@ theorem point_balance (G m a d w j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢
 theorem prefix_balance (G m a d w j : PTm n) (hj : Γ ⊢[PRAAx] le j m) : Γ ⊢[PRAAx]
     m*candidatePrefix G m a d w j+digitPrefix G m a d w j ≐
       weightPrefix G m a d w j+positionPrefix G m a d w j := by
-  have all : Γ ⊢[PRAAx] .all (le (var 0) (Syn.shift m) ⟶
-      Syn.shift m*candidatePrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)+
-        digitPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0) ≐
-      weightPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)+
-        positionPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _,trivial⟩) [subst_le, subst_candidatePrefix, subst_digitPrefix, subst_weightPrefix,
-        subst_positionPrefix]
-    · refine .impI ?_
-      unfold candidatePrefix digitPrefix weightPrefix positionPrefix
-      have z : (le zero m :: Γ) ⊢[PRAAx] m*zero+zero ≐ zero+zero := by ipra_ring
-      exact (congrAdd (congrMul (.eqRefl _) (prefix_zero _ _ _ _ _ _)) (prefix_zero _ _ _ _ _ _)).eqTrans
-        (z.eqTrans (congrAdd (prefix_zero _ _ _ _ _ _).eqSymm (prefix_zero _ _ _ _ _ _).eqSymm))
-    · refine .impI ?_
-      let Δ := (le (succ (var 0)) (Syn.shift m)) ::
-        (le (var 0) (Syn.shift m) ⟶ Syn.shift m*candidatePrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)+
-            digitPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0) ≐
-          weightPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)+
-            positionPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)) :: Γ.map Fm.shift
-      have h : Δ ⊢[PRAAx] Syn.shift m*candidatePrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)+
-            digitPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0) ≐
-          weightPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)+
-            positionPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0) :=
-        Prf.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)
-      have e := point_balance (Γ := Δ) (Syn.shift G) (Syn.shift m)
-        (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0) Prf.hyp0
-      have sc := candidate_succ (Γ := Δ) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)
-      have sd := digit_succ (Γ := Δ) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)
-      have sw := weight_succ (Γ := Δ) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)
-      have sp := position_succ (Γ := Δ) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)
-      change Δ ⊢[PRAAx] Syn.shift m*candidatePrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (succ (var 0))+
-        digitPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (succ (var 0)) ≐
-        weightPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (succ (var 0))+
-        positionPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (succ (var 0))
-      ipra_lc natEq h+natEq e+(Groth.ι (IPRA.Q.mk _ (Syn.shift m)))*natEq sc+natEq sd-natEq sw-natEq sp
-  have endp := all.allE j
-  simp only [Fm.subst_imp,Fm.subst_eq,subst_le,PTm.subst_add,PTm.subst_mul,
-    subst_candidatePrefix,subst_digitPrefix,subst_weightPrefix,subst_positionPrefix,
-    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at endp
-  exact .impE endp hj
+  let P : Fm PTm (n+1) := le (var 0) (Syn.shift m) ⟶
+    Syn.shift m*candidatePrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)+
+      digitPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0) ≐
+    weightPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)+
+      positionPrefix (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)
+  refine Prf.impE ?_ hj
+  ipra_qfind_at j with P (⟨le_QF _ _,trivial⟩) [P]
+  · ipra_enter [hz]
+    unfold candidatePrefix digitPrefix weightPrefix positionPrefix
+    have z : (le zero m :: Γ) ⊢[PRAAx] m*zero+zero ≐ zero+zero := by ipra_ring
+    exact (congrAdd (congrMul (.eqRefl _) (prefix_zero _ _ _ _ _ _)) (prefix_zero _ _ _ _ _ _)).eqTrans
+      (z.eqTrans (congrAdd (prefix_zero _ _ _ _ _ _).eqSymm (prefix_zero _ _ _ _ _ _).eqSymm))
+  · ipra_step [ih] using [P]
+    ipra_enter [hle] with [ih]
+    let G' := subst (fun i => var i.succ) G
+    let m' := subst (fun i => var i.succ) m
+    let a' := subst (fun i => var i.succ) a
+    let d' := subst (fun i => var i.succ) d
+    let w' := subst (fun i => var i.succ) w
+    let Δ := le (succ (var 0)) m' :: P :: Γ.map Fm.shift
+    have h := ih.impE (le_trans (le_succ_self _) hle)
+    have e := point_balance G' m' a' d' w' (var 0) hle
+    have sc := candidate_succ (Γ := Δ) G' m' a' d' w' (var 0)
+    have sd := digit_succ (Γ := Δ) G' m' a' d' w' (var 0)
+    have sw := weight_succ (Γ := Δ) G' m' a' d' w' (var 0)
+    have sp := position_succ (Γ := Δ) G' m' a' d' w' (var 0)
+    dsimp only [G', m', a', d', w', Δ, P, Syn.shift] at e sc sd sw sp
+    ipra_lc natEq h+natEq e+(Groth.ι (IPRA.Q.mk _ m'))*natEq sc+natEq sd-natEq sw-natEq sp
 
 def linearBody : PTm 2 := var 1*var 0
 
@@ -189,32 +171,29 @@ theorem digit_position (G m a d w : PTm n)
   have lo : Γ ⊢[PRAAx] digitPrefix G m a d w m ≐
       Foundations.RuntimePermutationSums.total linearBody m w d := by
     apply sum_congr_bounded
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have e := reader_at (Γ := Δ) digitSchema (Syn.shift G) (Syn.shift m) (Syn.shift a)
-      (Syn.shift d) (Syn.shift w) (var 0)
-    have u := Foundations.RuntimePermutationSums.reader_at (Γ := Δ) linearBody (Syn.shift m)
-      (Syn.shift w) (Syn.shift d) (var 0)
-    have leq : Δ ⊢[PRAAx] inst2 (reader digitSchema) (var 0)
-        (data (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w)) ≐
-        Syn.shift d*Foundations.RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (var 0) := by
-      simpa only [digitSchema,Foundations.RuntimePermutationWords.subst_digit,PTm.subst_mul,Syn.subst_var,
-        Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,
-        Matrix.cons_val_four,val_five,Matrix.head_cons,Matrix.tail_cons] using e
-    have ueq : Δ ⊢[PRAAx] inst2 (Foundations.RuntimePermutationSums.reader linearBody) (var 0)
-        (Foundations.RuntimePermutationSums.data (Syn.shift m) (Syn.shift w) (Syn.shift d)) ≐
-        Syn.shift d*Foundations.RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (var 0) := by
-      simpa only [Foundations.RuntimePermutationSums.read,linearBody,inst2,PTm.subst_mul,
-        Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using u
-    simpa only [Δ,Syn.shift,Foundations.RuntimePermutationSums.subst_data,subst_data]
-      using leq.eqTrans ueq.eqSymm
+    ipra_enter [hi]
+    let Δ := lt (var 0) (subst (fun i => var i.succ) m) :: Γ.map Fm.shift
+    let G' := subst (fun i => var i.succ) G
+    let m' := subst (fun i => var i.succ) m
+    let a' := subst (fun i => var i.succ) a
+    let d' := subst (fun i => var i.succ) d
+    let w' := subst (fun i => var i.succ) w
+    have e := reader_at (Γ := Δ) digitSchema G' m' a' d' w' (var 0)
+    have u := Foundations.RuntimePermutationSums.reader_at (Γ := Δ) linearBody m' w' d' (var 0)
+    simp only [digitSchema,Foundations.RuntimePermutationWords.subst_digit,PTm.subst_mul,Syn.subst_var,
+      Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,
+      Matrix.cons_val_four,val_five,Matrix.head_cons,Matrix.tail_cons] at e
+    simp only [Foundations.RuntimePermutationSums.read,linearBody,inst2,PTm.subst_mul,
+      Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] at u
+    exact e.eqTrans u.eqSymm
   have hi : Γ ⊢[PRAAx] positionPrefix G m a d w m ≐
       Foundations.RuntimePermutationSums.ordinary linearBody m d := by
     apply sum_congr_bounded
-    refine .allI (.impI ?_)
-    have e := reader_at (Γ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) positionSchema
-      (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)
-    simpa only [positionSchema,linearBody,subst_data,Syn.shift,PTm.subst_mul,inst2,Syn.subst_var,
+    ipra_enter [hj]
+    have e := reader_at (Γ := lt (var 0) (subst (fun i => var i.succ) m) :: Γ.map Fm.shift) positionSchema
+      (subst (fun i => var i.succ) G) (subst (fun i => var i.succ) m) (subst (fun i => var i.succ) a)
+      (subst (fun i => var i.succ) d) (subst (fun i => var i.succ) w) (var 0)
+    simpa only [positionSchema,linearBody,PTm.subst_mul,inst2,Syn.subst_var,
       Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,
       Matrix.cons_val_four,val_five,Matrix.head_cons,Matrix.tail_cons] using e
   exact lo.eqTrans ((Foundations.RuntimePermutationSums.permutation_sum _ _ _ _ hw hp).eqTrans hi.eqSymm)
@@ -229,11 +208,7 @@ theorem word_balance (G m a d w : PTm n)
 theorem row_flags_at (G m a w j : PTm n) (h : Γ ⊢[PRAAx] rowFlags G m a w)
     (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     GaussianPolynomialWeightedDegree.rowFlag G m a (rowIndex m w j) ≐ one := by
-  have rule : Γ ⊢[PRAAx] lt j m ⟶ GaussianPolynomialWeightedDegree.rowFlag G m a (rowIndex m w j) ≐ one := by
-    simpa only [rowFlags,Fm.subst_imp,Fm.subst_eq,subst_lt,GaussianPolynomialWeightedDegree.subst_rowFlag,
-      subst_rowIndex,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using h.allE j
-  exact .impE rule hj
+  ipra_elim h at j with [hj] using [rowFlags]
 
 theorem weight_body_at (G m a d w j : PTm n) : Γ ⊢[PRAAx]
     inst2 (reader weightSchema) j (data G m a d w) ≐ rowWeight G m a d w j := by
@@ -246,18 +221,10 @@ theorem weight_sum_bound (G m a d w : PTm n)
     (hRows : Γ ⊢[PRAAx] rowFlags G m a w) : Γ ⊢[PRAAx]
     le (weightPrefix G m a d w m) (m*GaussianPolynomialWeightedDegree.weightedDegree G m a d) := by
   apply Foundations.AuxiliaryEnvelope.sum_le_const (reader weightSchema)
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianPolynomialWeightedDegree.input (Syn.shift G) (Syn.shift m) (Syn.shift a) := by
-    simpa only [Fm.shift,GaussianPolynomialWeightedDegree.subst_input,Syn.shift] using hInput.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] rowFlags (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift w) := by
-    simpa only [Fm.shift,subst_rowFlags,Syn.shift] using hRows.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have b := GaussianPolynomialWeightedDegree.weight_le_max (Γ := Δ) (Syn.shift G) (Syn.shift m) (Syn.shift a)
-    (Syn.shift d) (rowIndex (Syn.shift m) (Syn.shift w) (var 0)) (.andE₂ (.andE₂ hs.wk))
-    (index_bound _ _ _ Prf.hyp0) (row_flags_at _ _ _ _ _ rs.wk Prf.hyp0)
-  simpa only [Δ,Syn.shift,subst_data,GaussianPolynomialWeightedDegree.subst_weightedDegree] using
-    le_congr (weight_body_at (Γ := Δ) (Syn.shift G) (Syn.shift m) (Syn.shift a)
-      (Syn.shift d) (Syn.shift w) (var 0)).eqSymm (.eqRefl _) b
+  ipra_enter [hj] with [hInput, hRows]
+  exact le_congr (weight_body_at _ _ _ _ _ (var 0)).eqSymm (.eqRefl _)
+    (GaussianPolynomialWeightedDegree.weight_le_max _ _ _ _ _ (.andE₂ (.andE₂ hInput))
+      (index_bound _ _ _ hj) (row_flags_at _ _ _ _ _ hRows hj))
 
 theorem word_degree_le (G m a d w : PTm n)
     (hInput : Γ ⊢[PRAAx] GaussianPolynomialWeightedDegree.input G m a)
@@ -293,23 +260,16 @@ theorem no_bad_rotation (G m a d w : PTm n)
     (hBad : Γ ⊢[PRAAx] firstBad G m a d w ≐ m) : Γ ⊢[PRAAx]
     w ≐ Foundations.RuntimeCyclicPermutation.rotationCode m (GaussianPolynomialWeightedDegree.index G m a d) := by
   apply Foundations.RuntimeCyclicPermutation.rotation_unique _ _ _ hw
-  have hs : Γ.map Fm.shift ⊢[PRAAx] firstBad (Syn.shift G) (Syn.shift m) (Syn.shift a)
-      (Syn.shift d) (Syn.shift w) ≐ Syn.shift m := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_firstBad,Syn.shift] using hBad.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have e := no_bad_index (Γ := Δ) (Syn.shift G) (Syn.shift m) (Syn.shift a)
-    (Syn.shift d) (Syn.shift w) (var 0) hs.wk Prf.hyp0
-  have inv := GaussianSuperellipticMatrixEntries.inverse_row (Γ := Δ) (Syn.shift m)
+  ipra_enter [hj] with [hBad]
+  have e := no_bad_index (Syn.shift G) (Syn.shift m) (Syn.shift a)
+    (Syn.shift d) (Syn.shift w) (var 0) hBad hj
+  have inv := GaussianSuperellipticMatrixEntries.inverse_row (Syn.shift m)
     (Foundations.RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (var 0)) (var 0)
-    (Foundations.RuntimePermutationWords.digit_bound _ _ _ Prf.hyp0) Prf.hyp0
-  have r : Δ ⊢[PRAAx] Foundations.RuntimeCyclicPermutation.rotation (Syn.shift m)
-      (rowIndex (Syn.shift m) (Syn.shift w) (var 0)) (var 0) ≐
-    Foundations.RuntimeCyclicPermutation.rotation (Syn.shift m)
-      (GaussianPolynomialWeightedDegree.index (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d)) (var 0) := by
-    ipra_congr (Foundations.RuntimeCyclicPermutation.rotation (var 0) (var 1) (var 2) : PTm 3) with
-      [.eqRefl (Syn.shift m), e, .eqRefl (var 0)]
-  simpa only [Δ,Syn.shift,GaussianPolynomialWeightedDegree.subst_index] using inv.eqSymm.eqTrans r
+    (Foundations.RuntimePermutationWords.digit_bound _ _ _ hj) hj
+  simp only [Syn.shift, rowIndex] at e inv
+  refine inv.eqSymm.eqTrans ?_
+  ipra_congr (Foundations.RuntimeCyclicPermutation.rotation (var 0) (var 1) (var 2) : PTm 3) with
+    [.eqRefl (subst (fun i => var i.succ) m), e, .eqRefl (var 0)]
 
 theorem first_bad_found (G m a d w : PTm n)
     (hw : Γ ⊢[PRAAx] lt w (Foundations.RuntimePermutationWords.horizon m))
@@ -324,17 +284,8 @@ theorem first_bad_found (G m a d w : PTm n)
 
 theorem row_weight_index_congr (G m a d w i j : PTm n) (h : Γ ⊢[PRAAx] i ≐ j) : Γ ⊢[PRAAx]
     rowWeight G m a d w i ≐ rowWeight G m a d w j := by
-  simpa only [subst_rowWeight,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.cons_val_three,Matrix.cons_val_four,val_five,Matrix.head_cons,Matrix.tail_cons]
-    using Prf.eqCongr (Γ := Γ) (rowWeight (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-      (σ := ![G,m,a,d,w,i]) (σ' := ![G,m,a,d,w,j]) (fun k => by
-        fin_cases k <;> simp only [Matrix.cons_val_zero',Matrix.cons_val_succ']
-        · exact .eqRefl _
-        · exact .eqRefl _
-        · exact .eqRefl _
-        · exact .eqRefl _
-        · exact .eqRefl _
-        · exact h)
+  ipra_congr (rowWeight (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6) with
+    [.eqRefl G, .eqRefl m, .eqRefl a, .eqRefl d, .eqRefl w, h]
 
 def liftedWeight : PTm 2 := inst2 (reader weightSchema) (var 0) (sndT (var 1))
 def bonusBody : PTm 2 := liftedWeight+dB (one : PTm 2)
@@ -367,10 +318,9 @@ theorem bonus_sum (G m a d w b : PTm n) (hb : Γ ⊢[PRAAx] lt b m) : Γ ⊢[PRA
     ap2 (sumF bonusBody) m (pairT b (data G m a d w)) ≐ weightPrefix G m a d w m+one := by
   have old : Γ ⊢[PRAAx] ap2 (sumF liftedWeight) m (pairT b (data G m a d w)) ≐ weightPrefix G m a d w m := by
     apply sum_congr_bounded
-    refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_pairT,subst_data] using
-      lifted_at (Γ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) (var 0) (Syn.shift b)
-        (data (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w))
+    ipra_enter [hj]
+    exact lifted_at (var 0) (Syn.shift b)
+      (data (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w))
   exact (sum_add liftedWeight (dB (one : PTm 2)) _ _).eqTrans
     (congrAdd old (by simpa only [inst2,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using sum_delta (one : PTm 2) (x := data G m a d w) hb))
 
@@ -380,37 +330,27 @@ theorem strict_weight_sum (G m a d w b : PTm n)
     (hb : Γ ⊢[PRAAx] lt b m)
     (hne : Γ ⊢[PRAAx] neg (rowIndex m w b ≐ GaussianPolynomialWeightedDegree.index G m a d)) : Γ ⊢[PRAAx]
     le (weightPrefix G m a d w m+one) (m*GaussianPolynomialWeightedDegree.weightedDegree G m a d) := by
-  have hi : Γ.map Fm.shift ⊢[PRAAx] GaussianPolynomialWeightedDegree.input (Syn.shift G) (Syn.shift m) (Syn.shift a) := by
-    simpa only [Fm.shift,GaussianPolynomialWeightedDegree.subst_input,Syn.shift] using hInput.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] rowFlags (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift w) := by
-    simpa only [Fm.shift,subst_rowFlags,Syn.shift] using hRows.shift
-  have st := GaussianPolynomialWeightedDegree.strict_below G m a d (rowIndex m w b) (.andE₁ hInput) hg
-    (.andE₂ (.andE₂ hInput)) (index_bound _ _ _ hb) (row_flags_at _ _ _ _ _ hRows hb) hne
-  have ss : Γ.map Fm.shift ⊢[PRAAx] le (succ (rowWeight (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (Syn.shift b)))
-      (GaussianPolynomialWeightedDegree.weightedDegree (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d)) := by
-    simpa only [Fm.shift,subst_lt,subst_le,ConciseIPRA.PTm.subst_succ,lt,rowWeight,subst_rowWeight,GaussianPolynomialWeightedDegree.subst_weight,
-      GaussianPolynomialWeightedDegree.subst_weightedDegree,subst_rowIndex,Syn.shift] using st.shift
+  have st : Γ ⊢[PRAAx] le (succ (rowWeight G m a d w b))
+      (GaussianPolynomialWeightedDegree.weightedDegree G m a d) :=
+    GaussianPolynomialWeightedDegree.strict_below G m a d (rowIndex m w b) (.andE₁ hInput) hg
+      (.andE₂ (.andE₂ hInput)) (index_bound _ _ _ hb) (row_flags_at _ _ _ _ _ hRows hb) hne
   have bound : Γ ⊢[PRAAx] le (ap2 (sumF bonusBody) m (pairT b (data G m a d w)))
       (m*GaussianPolynomialWeightedDegree.weightedDegree G m a d) := by
     apply Foundations.AuxiliaryEnvelope.sum_le_const bonusBody
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have point : Δ ⊢[PRAAx] le
-        (rowWeight (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (var 0)+eqb (Syn.shift b) (var 0))
-        (GaussianPolynomialWeightedDegree.weightedDegree (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d)) := by
-      refine .orE (eq_or_ne (Syn.shift b) (var 0)) ?_ ?_
-      · have eqw := row_weight_index_congr (Γ := (Syn.shift b ≐ var 0) :: Δ)
-          (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (Syn.shift w) (Syn.shift b) (var 0) Prf.hyp0
-        exact le_congr ((succ_eq_add_one _).eqTrans (congrAdd eqw (eqb_of_eq Prf.hyp0).eqSymm))
-          (.eqRefl _) ss.wk.wk
-      · have bnd := GaussianPolynomialWeightedDegree.weight_le_max (Γ := neg (Syn.shift b ≐ var 0) :: Δ)
-          (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d) (rowIndex (Syn.shift m) (Syn.shift w) (var 0))
-          (.andE₂ (.andE₂ hi.wk.wk)) (index_bound _ _ _ Prf.hyp1) (row_flags_at _ _ _ _ _ rs.wk.wk Prf.hyp1)
-        exact le_congr ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) (eqb_of_ne Prf.hyp0).eqSymm))
-          (.eqRefl _) bnd
-    simpa only [Δ,Syn.shift,subst_pairT,subst_data,GaussianPolynomialWeightedDegree.subst_weightedDegree] using
-      le_congr (bonus_body_at (Γ := Δ) (Syn.shift G) (Syn.shift m) (Syn.shift a)
-        (Syn.shift d) (Syn.shift w) (Syn.shift b) (var 0)).eqSymm (.eqRefl _) point
+    ipra_enter [hj] with [hInput, hRows, st]
+    refine le_congr (bonus_body_at (Syn.shift G) (Syn.shift m) (Syn.shift a)
+      (Syn.shift d) (Syn.shift w) (Syn.shift b) (var 0)).eqSymm (.eqRefl _) ?_
+    refine .orE (eq_or_ne (Syn.shift b) (var 0)) ?_ ?_
+    · ipra_branch heq with [st]
+      have eqw := row_weight_index_congr (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d)
+        (Syn.shift w) (Syn.shift b) (var 0) heq
+      exact le_congr ((succ_eq_add_one _).eqTrans (congrAdd eqw (eqb_of_eq heq).eqSymm)) (.eqRefl _) st
+    · ipra_branch hne' with [hInput, hRows, hj]
+      have bnd := GaussianPolynomialWeightedDegree.weight_le_max (Syn.shift G) (Syn.shift m)
+        (Syn.shift a) (Syn.shift d) (rowIndex (Syn.shift m) (Syn.shift w) (var 0))
+        (.andE₂ (.andE₂ hInput)) (index_bound _ _ _ hj) (row_flags_at _ _ _ _ _ hRows hj)
+      exact le_congr ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) (eqb_of_ne hne').eqSymm))
+        (.eqRefl _) bnd
   exact le_congr (bonus_sum G m a d w b hb) (.eqRefl _) bound
 
 theorem word_degree_strict (G m a d w : PTm n)
@@ -425,14 +365,11 @@ theorem word_degree_strict (G m a d w : PTm n)
   have bad := first_bad_found G m a d w hw hne
   have st := strict_weight_sum G m a d w (firstBad G m a d w) hInput hg hRows (.andE₁ bad) (.andE₂ bad)
   refine .orE (lt_or_le (candidatePrefix G m a d w m) (GaussianPolynomialWeightedDegree.weightedDegree G m a d)) Prf.hyp0 ?_
-  have bk : (le (GaussianPolynomialWeightedDegree.weightedDegree G m a d) (candidatePrefix G m a d w m)) :: Γ ⊢[PRAAx]
-      le (m*GaussianPolynomialWeightedDegree.weightedDegree G m a d) (m*candidatePrefix G m a d w m) :=
-    AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl m) Prf.hyp0
-  have bd : (le (GaussianPolynomialWeightedDegree.weightedDegree G m a d) (candidatePrefix G m a d w m)) :: Γ ⊢[PRAAx]
-      le (m*GaussianPolynomialWeightedDegree.weightedDegree G m a d) (weightPrefix G m a d w m) :=
-    le_congr (.eqRefl _) (word_balance G m a d w hw.wk hp.wk) bk
+  ipra_branch hge with [hw, hp, st]
+  have bk := AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl m) hge
+  have bd := le_congr (.eqRefl _) (word_balance G m a d w hw hp) bk
   exact not_succ_le_self (weightPrefix G m a d w m) _
-    (le_trans (le_congr (succ_eq_add_one _).eqSymm (.eqRefl _) st.wk) bd)
+    (le_trans (le_congr (succ_eq_add_one _).eqSymm (.eqRefl _) st) bd)
 
 theorem rotation_index (m k j : PTm n) (hk : Γ ⊢[PRAAx] lt k m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     rowIndex m (Foundations.RuntimeCyclicPermutation.rotationCode m k) j ≐ k := by
@@ -461,20 +398,12 @@ theorem rotation_wrap_total (m k : PTm n) (hk : Γ ⊢[PRAAx] lt k m) : Γ ⊢[P
   have eq : Γ ⊢[PRAAx] wrapPrefix m (Foundations.RuntimeCyclicPermutation.rotationCode m k) m ≐
       Foundations.RuntimeCyclicPermutation.wrapCount m k := by
     apply sum_congr_bounded
-    have ks : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift k) (Syn.shift m) := by
-      simpa only [Fm.shift,subst_lt,Syn.shift] using hk.shift
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have lo : Δ ⊢[PRAAx] inst2 (reader wrapSchema) (var 0)
-        (data zero (Syn.shift m) zero zero (Foundations.RuntimeCyclicPermutation.rotationCode (Syn.shift m) (Syn.shift k))) ≐
-        wrapAt (Syn.shift m) (Foundations.RuntimeCyclicPermutation.rotationCode (Syn.shift m) (Syn.shift k)) (var 0) := by
-      simpa only [wrapSchema,subst_wrapAt,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_four,
-        val_five,Matrix.head_cons,Matrix.tail_cons] using reader_at (Γ := Δ) wrapSchema zero (Syn.shift m) zero zero
-          (Foundations.RuntimeCyclicPermutation.rotationCode (Syn.shift m) (Syn.shift k)) (var 0)
-    simpa only [Δ,Syn.shift,subst_data,subst_pairT,ConciseIPRA.PTm.subst_zero,
-      Foundations.RuntimeCyclicPermutation.subst_rotationCode] using
-      lo.eqTrans ((rotation_wrap_at _ _ _ ks.wk Prf.hyp0).eqTrans
-        (Foundations.RuntimeCyclicPermutation.wrap_body_at _ _ _).eqSymm)
+    ipra_enter [hj] with [hk]
+    refine Prf.eqTrans ?_ ((rotation_wrap_at _ _ _ hk hj).eqTrans
+      (Foundations.RuntimeCyclicPermutation.wrap_body_at _ _ _).eqSymm)
+    simpa only [Syn.shift,wrapSchema,subst_wrapAt,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_four,
+      val_five,Matrix.head_cons,Matrix.tail_cons] using reader_at wrapSchema zero (Syn.shift m) zero zero
+        (Foundations.RuntimeCyclicPermutation.rotationCode (Syn.shift m) (Syn.shift k)) (var 0)
   exact eq.eqTrans (Foundations.RuntimeCyclicPermutation.wrap_count m k hk)
 
 theorem rotation_weight_at (G m a d k j : PTm n) (hk : Γ ⊢[PRAAx] lt k m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
@@ -488,14 +417,10 @@ theorem rotation_candidate_weight (G m a d k : PTm n) (hk : Γ ⊢[PRAAx] lt k m
   have weights : Γ ⊢[PRAAx] weightPrefix G m a d (Foundations.RuntimeCyclicPermutation.rotationCode m k) m ≐
       m*GaussianPolynomialWeightedDegree.weight G m a d k := by
     apply Probability.Variance.sum_const_of (reader weightSchema)
-    have ks : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift k) (Syn.shift m) := by simpa only [Fm.shift,subst_lt,Syn.shift] using hk.shift
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    simpa only [Δ,Syn.shift,subst_data,Foundations.RuntimeCyclicPermutation.subst_rotationCode,
-      GaussianPolynomialWeightedDegree.subst_weight] using
-      (weight_body_at (Γ := Δ) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d)
-        (Foundations.RuntimeCyclicPermutation.rotationCode (Syn.shift m) (Syn.shift k)) (var 0)).eqTrans
-        (rotation_weight_at _ _ _ _ _ _ ks.wk Prf.hyp0)
+    ipra_enter [hj] with [hk]
+    exact (weight_body_at (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d)
+      (Foundations.RuntimeCyclicPermutation.rotationCode (Syn.shift m) (Syn.shift k)) (var 0)).eqTrans
+      (rotation_weight_at _ _ _ _ _ _ hk hj)
   have h := (word_balance G m a d (Foundations.RuntimeCyclicPermutation.rotationCode m k)
     (Foundations.RuntimeCyclicPermutation.rotation_code_bound _ _)
     (Foundations.RuntimeCyclicPermutation.rotation_checker _ _ hk)).eqTrans weights
@@ -513,28 +438,16 @@ theorem rotation_candidate (G m a d : PTm n)
 theorem rotation_row_flags (G m a d : PTm n)
     (hInput : Γ ⊢[PRAAx] GaussianPolynomialWeightedDegree.input G m a) : Γ ⊢[PRAAx]
     rowFlags G m a (Foundations.RuntimeCyclicPermutation.rotationCode m (GaussianPolynomialWeightedDegree.index G m a d)) := by
-  have ks : Γ.map Fm.shift ⊢[PRAAx] lt
-      (GaussianPolynomialWeightedDegree.index (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d)) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_lt,GaussianPolynomialWeightedDegree.subst_index,Syn.shift] using
-      (Prf.andE₁ (GaussianPolynomialWeightedDegree.index_attains G m a d (.andE₁ hInput))).shift
-  have fs : Γ.map Fm.shift ⊢[PRAAx] GaussianPolynomialWeightedDegree.rowFlag (Syn.shift G) (Syn.shift m) (Syn.shift a)
-      (GaussianPolynomialWeightedDegree.index (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d)) ≐ one := by
-    simpa only [Fm.shift,Fm.subst_eq,GaussianPolynomialWeightedDegree.subst_rowFlag,
-      GaussianPolynomialWeightedDegree.subst_index,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using
-      (GaussianPolynomialWeightedDegree.selected_flag_one G m a d (.andE₁ hInput) (.andE₂ (.andE₂ hInput))).shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have e := rotation_index (Γ := Δ) (Syn.shift m)
-    (GaussianPolynomialWeightedDegree.index (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d)) (var 0) ks.wk Prf.hyp0
-  have fl : Δ ⊢[PRAAx] GaussianPolynomialWeightedDegree.rowFlag (Syn.shift G) (Syn.shift m) (Syn.shift a)
-      (rowIndex (Syn.shift m) (Foundations.RuntimeCyclicPermutation.rotationCode (Syn.shift m)
-        (GaussianPolynomialWeightedDegree.index (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d))) (var 0)) ≐
-      GaussianPolynomialWeightedDegree.rowFlag (Syn.shift G) (Syn.shift m) (Syn.shift a)
-        (GaussianPolynomialWeightedDegree.index (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d)) := by
-    ipra_congr (GaussianPolynomialWeightedDegree.rowFlag (var 0) (var 1) (var 2) (var 3) : PTm 4) with
-      [.eqRefl (Syn.shift G), .eqRefl (Syn.shift m), .eqRefl (Syn.shift a), e]
-  simpa only [Δ,Syn.shift,Foundations.RuntimeCyclicPermutation.subst_rotationCode,
-    GaussianPolynomialWeightedDegree.subst_index] using fl.eqTrans fs.wk
+  have hAtt := Prf.andE₁ (GaussianPolynomialWeightedDegree.index_attains G m a d (.andE₁ hInput))
+  have hFlag := GaussianPolynomialWeightedDegree.selected_flag_one G m a d (.andE₁ hInput) (.andE₂ (.andE₂ hInput))
+  ipra_enter [hj] with [hAtt, hFlag] using [one]
+  have e := rotation_index (Syn.shift m)
+    (GaussianPolynomialWeightedDegree.index (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift d)) (var 0) hAtt hj
+  simp only [Syn.shift] at e
+  refine Prf.eqTrans ?_ hFlag
+  ipra_congr (GaussianPolynomialWeightedDegree.rowFlag (var 0) (var 1) (var 2) (var 3) : PTm 4) with
+    [.eqRefl (subst (fun i => var i.succ) G), .eqRefl (subst (fun i => var i.succ) m),
+      .eqRefl (subst (fun i => var i.succ) a), e]
 
 /-! These are local native helper guards. Actual nonzero determinant terms
 must derive rowFlags before applying them; no output law is a guard. -/
