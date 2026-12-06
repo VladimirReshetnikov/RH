@@ -34,8 +34,8 @@ def atNear (s : Inputs) (n t : PTm 1) : Inputs :=
     exponent := toleranceExponent t }
 
 private def cost (s : Inputs) (t : PTm 1) : PTm 1 :=
-  nearExponent t+(pairScaleFloor s.leftModulus s.rightModulus s.twist s.length (toleranceExponent t)+
-    ((num 11*phi s.leftModulus+one)+s.leftModulus))
+  nearExponent t+(num 46*succ (nearExponent t)+(pairScaleFloor s.leftModulus s.rightModulus s.twist s.length (toleranceExponent t)+
+    ((num 11*phi s.leftModulus+one)+s.leftModulus)))
 
 /-- The cutoff floor pays both source thresholds and the near power loss. -/
 def cutoffFloor (s : Inputs) (t : PTm 1) : PTm 1 := pw two (nearExponent t*cost s t)
@@ -46,7 +46,7 @@ theorem cofinal_guards (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cut
     Γ ⊢[PRAAx] (le (pw a k) n ⋏ lt n (pw a (succ k))) ⋏
       le (pairScaleFloor s.leftModulus s.rightModulus s.twist s.length (toleranceExponent t)) a ⋏
       le (num 11*phi s.leftModulus+one) a ⋏ le s.leftModulus (pw a (num 6)) ⋏
-      le (pw a (num 2500)) n ⋏ le (num 62501) a := by
+      le (pw a (num 2500)) n ⋏ le (num 62501) a ⋏ le (num 46*succ k) a := by
   intro k a
   let J := pairScaleFloor s.leftModulus s.rightModulus s.twist s.length (toleranceExponent t)
   let P := num 11*phi s.leftModulus+one
@@ -56,7 +56,9 @@ theorem cofinal_guards (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cut
   have kRange : Γ ⊢[PRAAx] le k R := le_add_right k _
   have bounds := chosen_near_scale_bounds n k R kpos kRange large
   have room : Γ ⊢[PRAAx] le R a := le_trans (amplitude_absorb R) bounds.andE₁
-  have charges : Γ ⊢[PRAAx] le (J+(P+s.leftModulus)) a := le_trans (le_add_left _ k) room
+  have costs : Γ ⊢[PRAAx] le (num 46*succ k+(J+(P+s.leftModulus))) a := le_trans (le_add_left _ k) room
+  have charges : Γ ⊢[PRAAx] le (J+(P+s.leftModulus)) a := le_trans (le_add_left _ (num 46*succ k)) costs
+  have far : Γ ⊢[PRAAx] le (num 46*succ k) a := le_trans (le_add_right _ _) costs
   have floor : Γ ⊢[PRAAx] le J a := le_trans (le_add_right J _) charges
   have extra : Γ ⊢[PRAAx] le (P+s.leftModulus) a := le_trans (le_add_left _ J) charges
   have loss : Γ ⊢[PRAAx] le P a := le_trans (le_add_right P _) extra
@@ -67,7 +69,8 @@ theorem cofinal_guards (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cut
   have klog : Γ ⊢[PRAAx] le (num 2500) k :=
     le_trans (le_of_eq_add (d := num 60001) (by ipra_ring)) kLarge
   exact .andI bounds.andE₂ (.andI floor (.andI loss (.andI modulus
-    (.andI (le_trans (pw_le_pw_exp ha klog) bounds.andE₂.andE₁) (le_trans kLarge (le_trans kRange room))))))
+    (.andI (le_trans (pw_le_pw_exp ha klog) bounds.andE₂.andE₁)
+      (.andI (le_trans kLarge (le_trans kRange room)) far)))))
 
 /-- Once the near cutoff exceeds the explicit floor, the fixed places
 and terminal data give the requested positive-remainder power bound. -/

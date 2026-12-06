@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderAdmissibleMultiple
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCofinalNearScale
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderAdmissibleConductor
 
 /-! Use the actual selected cutoff to compute the original weight base
 and its arithmetic logarithm in the conditional near bound. -/
@@ -11,6 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCofinalWeightBa
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
+open PrimeRemainderAdmissibleConductor (conductor selected_conductor)
 open PrimeRemainderAdmissibleMultiple (baseExponent weightBase weightBaseHorizon weight_base_logs weight_base_window)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank nearRank place_ratio_payment)
 open PrimeRemainderCenterName (source)
@@ -53,26 +54,26 @@ theorem selected_weight_base (s : Inputs) (n t u c a₀ M q : PTm 1)
   have place := place_ratio_payment a a₀ u c s.leftModulus smallScale smallPlaces guards.andE₂.andE₂.andE₂.andE₁
   have w := paired_integer_window config u c srcF srcG guards.andE₂.andE₁ hu place
   have hN : Γ ⊢[PRAAx] le one N := le_trans (pw_one_le Common.one_le_two _) w.andE₁.andE₁
-  have reserve := guards.andE₂.andE₂.andE₂.andE₂.andE₂
+  have reserve := guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   exact .andI (weight_base_window q N hq hN conductor).andE₁
     (weight_base_logs a M q N reserve hM hq hN conductor w.andE₁.andE₂)
 
-/-- At the selected weight base only its terminal comparison and
-the fixed-place and conductor data remain as geometric premises. -/
+/-- Use the computed weight base and conductor in the power bound
+with the fixed-place and terminal comparison inputs. -/
 theorem near_bound_at_weight_base (s : Inputs)
-    (n t u c a₀ M q dim level height vp vm gp gm eu el : PTm 1)
+    (n t u c a₀ M dim level height vp vm gp gm eu el : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffFloor s t) n)
     (hu : Γ ⊢[PRAAx] le one u)
     (smallScale : Γ ⊢[PRAAx] le a₀ (atNear s n t).geometry.scale)
     (smallPlaces : Γ ⊢[PRAAx] le c (u*pw a₀ (num 6)))
-    (hM : Γ ⊢[PRAAx] le one M) (hq : Γ ⊢[PRAAx] le one q)
-    (conductor : Γ ⊢[PRAAx] le q (selectedCutoff (atNear s n t) u c))
+    (hM : Γ ⊢[PRAAx] le one M)
     (hrv : Γ ⊢[PRAAx] le (auxiliaryRank n) dim)
     (hLevel : Γ ⊢[PRAAx] le (num 5) level)
     (terminal : let config := atNear s n t
       let N := selectedCutoff config u c
+      let q := conductor s.leftModulus n
       Γ ⊢[PRAAx] terminalComparisons config u c n (nearRank n) (logNumerator M q N) (logDenominator M N)
         (auxiliaryRank n) dim level height vp vm gp gm eu el) :
     let x : PTm 1 := var 0
@@ -84,7 +85,9 @@ theorem near_bound_at_weight_base (s : Inputs)
     Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) := by
   intro x config f near D E
   let N := selectedCutoff config u c
-  have weights := selected_weight_base s n t u c a₀ M q srcF srcG large hu smallScale smallPlaces hM hq conductor
+  let q := conductor s.leftModulus n
+  have hq := selected_conductor s n t u c a₀ srcF srcG large hu smallScale smallPlaces
+  have weights := selected_weight_base s n t u c a₀ M q srcF srcG large hu smallScale smallPlaces hM hq.andE₁ hq.andE₂
   exact cofinal_near_bound s n t u c a₀ (logNumerator M q N) (logDenominator M N) dim level height vp vm gp gm eu el
     srcF srcG large hu smallScale smallPlaces weights.andE₂.andE₁ weights.andE₂.andE₂.andE₂.andE₂.andE₂
     hrv hLevel terminal
