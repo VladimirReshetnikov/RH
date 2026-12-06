@@ -2981,6 +2981,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellEx
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellPlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendSignedPlaceRatio
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOriginalSparsityRatios
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOddPrimePowerBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOriginalPlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendSelectedOriginalPlaces
