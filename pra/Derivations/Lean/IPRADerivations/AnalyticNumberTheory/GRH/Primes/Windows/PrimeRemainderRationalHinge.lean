@@ -17,7 +17,7 @@ open PrimeRemainderGeometricHinge
     negativeTransform positiveTransform primeHinge primeRemainderHinge)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open SignedGammaGeometricPowerSeries (geometricNumerator geometricNumeratorBody geometricNumeratorData
   geometric_numerator_row powerSeries power_series_at_ratio subst_geometricNumeratorData)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
@@ -28,10 +28,6 @@ open GaussianRationalSyntheticDivision (qadd_sub_cancel qsub_congr)
 open GaussianReciprocalHorner (qadd_commutative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (t : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt t x) = scalarAt t (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem scalar_congr (t : PTm 1) {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
     Γ ⊢[PRAAx] scalarAt t x ≐ scalarAt t y :=

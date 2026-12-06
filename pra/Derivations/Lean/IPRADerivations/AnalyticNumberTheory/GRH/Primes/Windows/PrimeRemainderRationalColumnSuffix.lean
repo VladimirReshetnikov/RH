@@ -24,14 +24,14 @@ open GaussianRationalPowerAlgebra (power_add qmul_commutative)
 open GaussianRationalReciprocal (power subst_power)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr qsub_congr)
-open GaussianReciprocalHorner (qadd_commutative qmul_associative qmul_one_right)
+open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open PrimeRemainderGeometricHinge
   (arithmeticCoefficient crossing crossing_le hingeBody negativeBody positiveBody sum_hinge_split)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderRationalHinge (originalHinge reweight)
 open PrimeRemainderRationalSuffixFactors (normalized_suffix positive_suffix_on_common_mass suffix_on_common_mass)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -105,10 +105,6 @@ private theorem original_horizon_at (grid : Grid) (horizon : PTm 1) (data : Smoo
     scalarAt (originalHinge grid horizon data).horizon x = scalarAt horizon (sndT x) := by
   change Syn.subst (fun _ => x) (Syn.subst (fun _ => sndT (var 0 : PTm 1)) horizon) = _
   simp only [scalarAt,Syn.subst_subst,subst_sndT,Syn.subst_var]
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (b : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt b x) = scalarAt b (Syn.subst σ x) := by
-  simp only [scalarAt, Syn.subst_subst]
 
 /-- The coefficient of the positive column is the original prime
 weight. The negative column also has the original prime-power factor. -/

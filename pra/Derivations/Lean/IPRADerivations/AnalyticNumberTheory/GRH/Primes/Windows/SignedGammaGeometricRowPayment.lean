@@ -25,12 +25,9 @@ open SignedGammaGeometricWeights (geometricGrid)
 open SignedGammaLiteralMomentReadback (amplitudeBody)
 open SignedGammaSignedSampleJet (signedSamples)
 open SignedGammaWindowSelection (Grid)
+open SignedGammaWindowSelection.Grid (subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (Grid.scalarAt f x) = Grid.scalarAt f (Syn.subst σ x) := by
-  simp only [Grid.scalarAt, Syn.subst_subst]
 
 def nodeCount (grid : Grid) (p : PTm n) : PTm n :=
   succ (Grid.scalarAt grid.order (fstT p))

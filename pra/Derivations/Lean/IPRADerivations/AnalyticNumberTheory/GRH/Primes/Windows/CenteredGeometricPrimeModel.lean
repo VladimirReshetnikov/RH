@@ -35,15 +35,11 @@ open SignedGammaGeometricAmplitudeBound (weightDenominator)
 open SignedGammaGeometricPowerSeries
   (nodeScale powerSeries power_series_add power_series_coefficients_congr power_series_scale scaledColumn)
 open SignedGammaGeometricRowPayment (modelValue)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private def totient (data : Data) (x : PTm n) : PTm n := phi (scalarAt data.arithmetic.modulus x)
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem common_at (data : Data) (x : PTm n) : scalarAt (common data (var 0)) x = common data x := by
   let a := (primeHinge data.grid data.horizon zero).largeBase

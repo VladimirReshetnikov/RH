@@ -23,7 +23,7 @@ open SignedGammaGeometricWeights (geometricGrid weight)
 open SignedGammaMomentBudget (componentMoment)
 open SignedGammaSignedSampleJet (source_bound_from_sum)
 open SignedGammaWindow (kernelWeight)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -47,10 +47,6 @@ and the other part of the stored center, on their shared denominator. -/
 def sourceNeg (data : Data) : PTm 2 :=
   let x := var 1
   common data x*(scalarAt data.logSlope x*var 0+totient data x*scalarAt data.centerPos x)
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem subst_common {m : ℕ} (σ : Fin n → PTm m) (data : Data) (x : PTm n) :
     Syn.subst σ (common data x) = common data (Syn.subst σ x) := by

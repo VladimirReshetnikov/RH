@@ -17,15 +17,11 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt psi_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (LamB Psi inst2_LamB)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open PrimeRemainderHarmonicBound (SmoothingData twistedResidue twisted_residue_le_two)
 open PrimeRemainderObservedEntryFold (Observation decayComponentBody decay_component_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem binary_length_le_of_le_pow (N B : PTm n) (h : Γ ⊢[PRAAx] le N (unit B)) :
     Γ ⊢[PRAAx] le (binaryLength N) B := by

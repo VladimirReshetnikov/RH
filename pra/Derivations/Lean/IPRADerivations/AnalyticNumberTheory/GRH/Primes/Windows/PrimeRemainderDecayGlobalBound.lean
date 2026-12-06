@@ -11,13 +11,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderDecayGlobalBoun
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianRootSchedule (binaryLength subst_binaryLength)
+open GaussianRootSchedule (binaryLength)
 open RawCharacterFractionalLogWeight (stride)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.FiniteObservations.MetricKernel
   (meet meet_left meet_right meet_le_left meet_le_right)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderObservedEntryFold (Observation decayComponentBody decay_component_at)
 open PrimeRemainderDecayErrorBound (sampled_block_bound)
@@ -51,10 +51,6 @@ private def stepBudget (data : Observation) (smoothing : SmoothingData) (x : PTm
   let s := stride (scalarAt data.order x) (pw (scalarAt data.grid.scale x) (num 3))
   num 8*unit s*fact (scalarAt smoothing.horizon x)*
     (pw (s+two) (scalarAt data.order x)*unit (scalarAt data.weightClock x))
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 ipra_subst stepBudget [subst_scalarAt,RawCharacterFractionalLogWeight.subst_stride,subst_unit,
   fact,subst_ap2,PTm.subst_num,PTm.subst_mul,PTm.subst_add]

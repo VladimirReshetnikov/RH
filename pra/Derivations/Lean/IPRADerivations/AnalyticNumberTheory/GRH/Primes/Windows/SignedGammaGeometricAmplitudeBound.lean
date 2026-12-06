@@ -12,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaGeometricAmplitude
 open_ipra
 open LeanProofs.IPRA.Analysis
 open SignedGammaWindowSelection (Grid)
+open SignedGammaWindowSelection.Grid (subst_scalarAt)
 open SignedGammaGeometricWeights (geometricGrid weight)
 open SignedGammaLiteralMomentReadback (amplitudeNumerator amplitudeBody amplitude_bounded)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_power subst_radiusPoint)
@@ -60,10 +61,6 @@ def amplitudeCap (grid : Grid) (horizon : PTm 1) (x C : PTm n) : PTm n :=
   let S := Grid.scalarAt grid.denominator x
   let K := Grid.scalarAt grid.order x
   C*pw (Grid.scalarAt grid.scale x) K*pw S K*weightDenominator S (Grid.scalarAt horizon x)
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (b : PTm 1) (x : PTm n) :
-    Syn.subst σ (Grid.scalarAt b x) = Grid.scalarAt b (Syn.subst σ x) := by
-  simp only [Grid.scalarAt, Syn.subst_subst]
 
 ipra_subst weightDenominator [pw, subst_ap2]
 ipra_subst amplitudeCap [subst_scalarAt, pw, subst_ap2, subst_weightDenominator]

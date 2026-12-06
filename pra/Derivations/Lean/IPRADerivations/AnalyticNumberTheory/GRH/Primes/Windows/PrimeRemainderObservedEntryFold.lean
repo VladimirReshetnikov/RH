@@ -16,7 +16,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
 open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open PrimeRemainderGeometricHinge (crossing packedPrimeHinge packedGrid arithmeticCoefficient)
 open PrimeRemainderEntryCoefficient (normalizedWeight normalizedSample normalized_coefficient_error
   subst_normalizedWeight subst_normalizedSample)
@@ -30,7 +30,6 @@ open GaussianRationalHorner (qmul qzero positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerDifference (budget distance_refl_zero)
 open GaussianRationalReciprocal (power)
-open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianRationalFiniteSum (sum)
 open GaussianEuclideanDistanceName (fraction)
 open RationalGaussianEmbedding (embed)
@@ -56,10 +55,6 @@ private abbrev N (data : Observation) (y : PTm n) := scalarAt (packet data).hori
 private abbrev E (data : Observation) (y : PTm n) := pw (a data y) (num 3)
 
 private def parameter (p : PTm 1) (y : PTm n) : PTm n := scalarAt p (sndT y)
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 ipra_subst parameter [subst_scalarAt]
 
@@ -218,7 +213,7 @@ private theorem packed_row_distance (data : Observation) (y : PTm n) (h : Γ ⊢
     have hz : Δ ⊢[PRAAx] sg (monus t zero) ≐ zero := sg_le Prf.hyp0
     exact zeroCase hD.wk (sel_zero hz) (sel_zero hz)
 
-open PrimeRemainderGeometricHinge (packed_scale_at packed_denominator_at packed_horizon_at packed_order_at)
+open PrimeRemainderGeometricHinge (packed_scale_at packed_denominator_at packed_horizon_at)
 
 def uniformAllowance (data : Observation) (x : PTm n) : PTm n :=
   let l := scalarAt data.logarithmClock x
@@ -544,7 +539,7 @@ theorem sampled_negative_fold_distance (data : Observation) (smoothing : Smoothi
 
 open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
 open PrimeRemainderNegativeEntry (negative_weight_sampled_error)
-open PrimeRemainderEntryFold (rowDistances weightedErrorBody weighted_sum_distance_at_radii)
+open PrimeRemainderEntryFold (weightedErrorBody weighted_sum_distance_at_radii)
 
 private def decayAllowance (data : Observation) (y : PTm n) : PTm n :=
   let t := fstT y

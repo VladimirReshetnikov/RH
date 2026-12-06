@@ -17,6 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open SignedGammaWindowSelection (Grid)
+open SignedGammaWindowSelection.Grid (subst_scalarAt)
 open SignedGammaGeometricWeights (geometricGrid)
 open SignedGammaLiteralMomentReadback (amplitudeBody)
 open SignedGammaGeometricAmplitudeBound
@@ -51,10 +52,6 @@ def nodeScale (grid : Grid) (horizon : PTm 1) (x : PTm n) : PTm n :=
   let K := Grid.scalarAt grid.order x
   let N := Grid.scalarAt horizon x
   radiusPoint (pw (Grid.scalarAt grid.scale x) K*pw S K*weightDenominator S N) one
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (b : PTm 1) (x : PTm n) :
-    Syn.subst σ (Grid.scalarAt b x) = Grid.scalarAt b (Syn.subst σ x) := by
-  simp only [Grid.scalarAt, Syn.subst_subst]
 
 ipra_subst nodeBase [subst_scalarAt]
 ipra_subst nodeScale [subst_scalarAt, pw, subst_ap2, subst_weightDenominator]
