@@ -3019,6 +3019,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowRea
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowRealAxisCenter
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowRealNearOne
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowRealDescendedProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowRealCharacterSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.WeightedDigitSphere
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FiniteLargestFiber
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendDigitShell
