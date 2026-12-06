@@ -1,3 +1,5 @@
+import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Stirling.Binet.SecondFormula.WeightedSine.Grid.GaussianBinetSecondWeightedSinePoint
 import IPRADerivations.Analysis.Stirling.Binet.SecondFormula.Decay.FiniteRows.GaussianBinetSecondDecayGrid
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianCompactScalarMajorant
@@ -64,94 +66,28 @@ ipra_subst value [one]
 private theorem reader_at (q a b T H J X Y D sign R K : PTm n) :
     Γ ⊢[PRAAx] pointReader q a b T H J (parameters X Y D sign R K) ≐
       point q X Y D sign a b R T K H J := by
-  let x := parameters X Y D sign R K
-  let z := sndT x
-  have z₀ : Γ ⊢[PRAAx] z ≐ fixedData X Y D sign := snd_pair _ _
-  have z₁ := (congrSnd z₀).eqTrans (snd_pair X (pairT Y (pairT D sign)))
-  have z₂ := (congrSnd z₁).eqTrans (snd_pair Y (pairT D sign))
-  have r : Γ ⊢[PRAAx] fstT x ≐ pairT R K := fst_pair _ _
-  have ex := (congrFst z₀).eqTrans (fst_pair X (pairT Y (pairT D sign)))
-  have ey := (congrFst z₁).eqTrans (fst_pair Y (pairT D sign))
-  have ed := (congrFst z₂).eqTrans (fst_pair D sign)
-  have es := (congrSnd z₂).eqTrans (snd_pair D sign)
-  have er := (congrFst r).eqTrans (fst_pair R K)
-  have ek := (congrSnd r).eqTrans (snd_pair R K)
-  have bind0 : Γ ⊢[PRAAx] point q (fstT z) (fstT (sndT z)) (fstT (sndT (sndT z))) (sndT (sndT (sndT z))) a b
-      (fstT (fstT x)) T (sndT (fstT x)) H J ≐
-      point q X (fstT (sndT z)) (fstT (sndT (sndT z))) (sndT (sndT (sndT z))) a b
-      (fstT (fstT x)) T (sndT (fstT x)) H J := by
-    simpa only [subst_point,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var] using
-      Prf.eqCongr1 (point (Syn.shift q) (var 0) (Syn.shift (fstT (sndT z))) (Syn.shift (fstT (sndT (sndT z)))) (Syn.shift (sndT (sndT (sndT z)))) (Syn.shift a) (Syn.shift b)
-      (Syn.shift (fstT (fstT x))) (Syn.shift T) (Syn.shift (sndT (fstT x))) (Syn.shift H) (Syn.shift J)) ex
-  have bind1 : Γ ⊢[PRAAx] point q X (fstT (sndT z)) (fstT (sndT (sndT z))) (sndT (sndT (sndT z))) a b
-      (fstT (fstT x)) T (sndT (fstT x)) H J ≐
-      point q X Y (fstT (sndT (sndT z))) (sndT (sndT (sndT z))) a b
-      (fstT (fstT x)) T (sndT (fstT x)) H J := by
-    simpa only [subst_point,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var] using
-      Prf.eqCongr1 (point (Syn.shift q) (Syn.shift X) (var 0) (Syn.shift (fstT (sndT (sndT z)))) (Syn.shift (sndT (sndT (sndT z)))) (Syn.shift a) (Syn.shift b)
-      (Syn.shift (fstT (fstT x))) (Syn.shift T) (Syn.shift (sndT (fstT x))) (Syn.shift H) (Syn.shift J)) ey
-  have bind2 : Γ ⊢[PRAAx] point q X Y (fstT (sndT (sndT z))) (sndT (sndT (sndT z))) a b
-      (fstT (fstT x)) T (sndT (fstT x)) H J ≐
-      point q X Y D (sndT (sndT (sndT z))) a b
-      (fstT (fstT x)) T (sndT (fstT x)) H J := by
-    simpa only [subst_point,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var] using
-      Prf.eqCongr1 (point (Syn.shift q) (Syn.shift X) (Syn.shift Y) (var 0) (Syn.shift (sndT (sndT (sndT z)))) (Syn.shift a) (Syn.shift b)
-      (Syn.shift (fstT (fstT x))) (Syn.shift T) (Syn.shift (sndT (fstT x))) (Syn.shift H) (Syn.shift J)) ed
-  have bind3 : Γ ⊢[PRAAx] point q X Y D (sndT (sndT (sndT z))) a b
-      (fstT (fstT x)) T (sndT (fstT x)) H J ≐
-      point q X Y D sign a b
-      (fstT (fstT x)) T (sndT (fstT x)) H J := by
-    simpa only [subst_point,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var] using
-      Prf.eqCongr1 (point (Syn.shift q) (Syn.shift X) (Syn.shift Y) (Syn.shift D) (var 0) (Syn.shift a) (Syn.shift b)
-      (Syn.shift (fstT (fstT x))) (Syn.shift T) (Syn.shift (sndT (fstT x))) (Syn.shift H) (Syn.shift J)) es
-  have bind4 : Γ ⊢[PRAAx] point q X Y D sign a b
-      (fstT (fstT x)) T (sndT (fstT x)) H J ≐
-      point q X Y D sign a b
-      R T (sndT (fstT x)) H J := by
-    simpa only [subst_point,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var] using
-      Prf.eqCongr1 (point (Syn.shift q) (Syn.shift X) (Syn.shift Y) (Syn.shift D) (Syn.shift sign) (Syn.shift a) (Syn.shift b)
-      (var 0) (Syn.shift T) (Syn.shift (sndT (fstT x))) (Syn.shift H) (Syn.shift J)) er
-  have bind5 : Γ ⊢[PRAAx] point q X Y D sign a b
-      R T (sndT (fstT x)) H J ≐
-      point q X Y D sign a b
-      R T K H J := by
-    simpa only [subst_point,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var] using
-      Prf.eqCongr1 (point (Syn.shift q) (Syn.shift X) (Syn.shift Y) (Syn.shift D) (Syn.shift sign) (Syn.shift a) (Syn.shift b)
-      (Syn.shift R) (Syn.shift T) (var 0) (Syn.shift H) (Syn.shift J)) ek
-  exact bind0.eqTrans (bind1.eqTrans (bind2.eqTrans (bind3.eqTrans (bind4.eqTrans bind5))))
+  have z₀ : Γ ⊢[PRAAx] sndT (parameters X Y D sign R K) ≐
+      pairT X (pairT Y (pairT D sign)) := snd_pair _ _
+  have z₁ := z₀.sndE
+  have z₂ := z₁.sndE
+  have r : Γ ⊢[PRAAx] fstT (parameters X Y D sign R K) ≐ pairT R K := fst_pair _ _
+  ipra_congr (point (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)
+      (var 6) (var 7) (var 8) (var 9) (var 10) (var 11) : PTm 12)
+    with [.eqRefl q, z₀.fstE, z₁.fstE, z₂.fstE, z₂.sndE, .eqRefl a, .eqRefl b,
+      r.fstE, .eqRefl T, r.sndE, .eqRefl H, .eqRefl J]
+    using [pointReader]
 
 theorem row_at (i q M T H J X Y D sign R K : PTm n) :
     Γ ⊢[PRAAx] inst2 body i (data q M T H J X Y D sign R K) ≐
       point q X Y D sign (T*i) M R T K H J := by
   let x := parameters X Y D sign R K
-  let d := data q M T H J X Y D sign R K
-  have read : inst2 body i d =
-      pointReader (field0 d) (field2 d*i) (field1 d) (field2 d) (field3 d) (field4 d) (field5 d) := by
-    simp only [body,term,inst2,subst_pointReader,subst_field0,subst_field1,subst_field2,subst_field3,
-      subst_field4,subst_field5,Syn.subst_var,PTm.subst_mul,Matrix.cons_val_zero,Matrix.cons_val_one]
-  let e : Fin 7 → PTm n := ![field0 d,field2 d*i,field1 d,field2 d,field3 d,field4 d,field5 d]
-  let f : Fin 7 → PTm n := ![q,T*i,M,T,H,J,x]
-  let schema : PTm 7 := pointReader (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)
-  have raw := Prf.eqCongr (Γ := Γ) (Ax := PRAAx) schema (σ := e) (σ' := f) (fun j => by
-    fin_cases j
-    · exact field0_at _ _ _ _ _ _
-    · exact congrMul (field2_at _ _ _ _ _ _) (.eqRefl i)
-    · exact field1_at _ _ _ _ _ _
-    · exact field2_at _ _ _ _ _ _
-    · exact field3_at _ _ _ _ _ _
-    · exact field4_at _ _ _ _ _ _
-    · exact field5_at _ _ _ _ _ _)
-  have left : Syn.subst e schema =
-      pointReader (field0 d) (field2 d*i) (field1 d) (field2 d) (field3 d) (field4 d) (field5 d) := by
-    dsimp only [schema]
-    rw [subst_pointReader]
-    rfl
-  have right : Syn.subst f schema = pointReader q (T*i) M T H J x := by
-    dsimp only [schema]
-    rw [subst_pointReader]
-    rfl
-  rw [left,right] at raw
-  rw [read]
+  have raw : Γ ⊢[PRAAx] inst2 body i (data q M T H J X Y D sign R K) ≐
+      pointReader q (T*i) M T H J x := by
+    ipra_congr (pointReader (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
+      with [field0_at q M T H J x, congrMul (field2_at q M T H J x) (.eqRefl i),
+        field1_at q M T H J x, field2_at q M T H J x, field3_at q M T H J x,
+        field4_at q M T H J x, field5_at q M T H J x]
+      using [body, term, data, inst2]
   exact raw.eqTrans (reader_at q (T*i) M T H J X Y D sign R K)
 
 private theorem grid_cell_error (i q M T H J X Y D sign R K : PTm n)
@@ -175,18 +111,11 @@ theorem grid_error (q M T H J X Y D sign R K : PTm n)
   let x := GaussianBinetSecondDecayGrid.rowData q M T H J X Y D sign
   let y := data q M T H J X Y D sign R K
   have rows : Γ ⊢[PRAAx] termsDistance f body M x y (cost K T) (unit q) := by
-    refine .allI (.impI ?_)
-    let s (v : PTm n) := Syn.shift v
-    let Δ := lt (var 0) (s M)::Γ.map Fm.shift
-    have hz : Δ ⊢[PRAAx] source (s X) (s Y) (s D) (s sign) (s R) :=
-      by simpa [Δ,s,Fm.shift,Syn.shift] using z.shift.wk
-    have hms : Δ ⊢[PRAAx] le one (s M) := (Order.shift_one_le hm).wk
-    have hjs : Δ ⊢[PRAAx] le one (s J) := (Order.shift_one_le hJ).wk
-    have hks : Δ ⊢[PRAAx] le (s D) (s K*s X) := by simpa [Δ,s,Fm.shift,Syn.shift] using hK.shift.wk
-    simpa only [f,x,y,s,Δ,Syn.shift,GaussianBinetSecondDecayGrid.subst_rowData,subst_data,subst_cost,
+    unfold termsDistance
+    ipra_enter [hi] with [z, hm, hJ, hK]
+    simpa only [f, x, y, Syn.shift, GaussianBinetSecondDecayGrid.subst_rowData, subst_data, subst_cost,
       GaussianCoefficientNameBounds.subst_unit] using
-      grid_cell_error (var 0) (s q) (s M) (s T) (s H) (s J) (s X) (s Y) (s D) (s sign) (s R) (s K)
-        hz hms hjs hks Prf.hyp0
+      grid_cell_error (var 0) _ _ _ _ _ _ _ _ _ _ _ z hm hJ hK hi
   have raw := GaussianCompactScalarMajorant.common_mesh_distance f body M x y T one (cost K T) (unit q)
     hm (le_refl one) (unit_positive q) rows
   exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (one_mul _) raw

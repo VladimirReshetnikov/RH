@@ -1,3 +1,5 @@
+import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerDampedTimeRate
 import IPRADerivations.Analysis.Euler.CompactExhaustion.Grids.GaussianEulerCompactAdditivity
 
@@ -35,19 +37,8 @@ ipra_subst data
 private theorem fixed_data_congr (z B a b c d z' B' c' d' : PTm n)
     (hz : Γ ⊢[PRAAx] z ≐ z') (hB : Γ ⊢[PRAAx] B ≐ B') (hc : Γ ⊢[PRAAx] c ≐ c') (hd : Γ ⊢[PRAAx] d ≐ d') : Γ ⊢[PRAAx]
     dampedData z B a b c d ≐ dampedData z' B' a b c' d' := by
-  have e1 : Γ ⊢[PRAAx] dampedData z B a b c d ≐ dampedData z' B a b c d := by
-    simpa only [GaussianEulerPositiveScalingIntegrand.subst_dampedData,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      Prf.eqCongr1 (dampedData (var 0) (Syn.shift B) (Syn.shift a) (Syn.shift b) (Syn.shift c) (Syn.shift d)) hz
-  have e2 : Γ ⊢[PRAAx] dampedData z' B a b c d ≐ dampedData z' B' a b c d := by
-    simpa only [GaussianEulerPositiveScalingIntegrand.subst_dampedData,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      Prf.eqCongr1 (dampedData (Syn.shift z') (var 0) (Syn.shift a) (Syn.shift b) (Syn.shift c) (Syn.shift d)) hB
-  have e3 : Γ ⊢[PRAAx] dampedData z' B' a b c d ≐ dampedData z' B' a b c' d := by
-    simpa only [GaussianEulerPositiveScalingIntegrand.subst_dampedData,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      Prf.eqCongr1 (dampedData (Syn.shift z') (Syn.shift B') (Syn.shift a) (Syn.shift b) (var 0) (Syn.shift d)) hc
-  have e4 : Γ ⊢[PRAAx] dampedData z' B' a b c' d ≐ dampedData z' B' a b c' d' := by
-    simpa only [GaussianEulerPositiveScalingIntegrand.subst_dampedData,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      Prf.eqCongr1 (dampedData (Syn.shift z') (Syn.shift B') (Syn.shift a) (Syn.shift b) (Syn.shift c') (var 0)) hd
-  exact e1.eqTrans (e2.eqTrans (e3.eqTrans e4))
+  ipra_congr (dampedData (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
+    with [hz, hB, .eqRefl a, .eqRefl b, hc, hd]
 
 theorem evaluator_raw_at (p t z B c d : PTm n) : Γ ⊢[PRAAx]
     ap3 evaluatorF p t (fixedData z B c d) ≐ ap2 dampedF p (dampedData z B (fstT t) (sndT t) c d) := by
@@ -80,20 +71,9 @@ theorem local_modulus_at (z R B c d a C E T t u A D : PTm n) (h : Γ ⊢[PRAAx] 
 
 theorem sampled_modulus (z R B c d a C E T : PTm n) (h : Γ ⊢[PRAAx] source z R B c d a C E T) : Γ ⊢[PRAAx]
     sampledModulus evaluatorF a C E (lipschitz R E T c d) (fixedData z B c d) := by
-  have hs : (((Γ.map Fm.shift).map Fm.shift).map Fm.shift).map Fm.shift ⊢[PRAAx]
-      source (Syn.shift (Syn.shift (Syn.shift (Syn.shift z)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift R))))
-        (Syn.shift (Syn.shift (Syn.shift (Syn.shift B)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift c))))
-        (Syn.shift (Syn.shift (Syn.shift (Syn.shift d)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift a))))
-        (Syn.shift (Syn.shift (Syn.shift (Syn.shift C)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift E))))
-        (Syn.shift (Syn.shift (Syn.shift (Syn.shift T)))) := by simpa [Fm.shift,Syn.shift] using h.shift.shift.shift.shift
-  refine .allI (.allI (.allI (.allI (.impI (.impI (.impI (.impI ?_)))))))
-  simpa only [localBody,GaussianEulerPositiveScalingIntegrand.subst_fixedData,GaussianEulerDampedTimeRate.subst_lipschitz,Syn.shift] using
-    local_modulus_at (Syn.shift (Syn.shift (Syn.shift (Syn.shift z)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift R))))
-      (Syn.shift (Syn.shift (Syn.shift (Syn.shift B)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift c))))
-      (Syn.shift (Syn.shift (Syn.shift (Syn.shift d)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift a))))
-      (Syn.shift (Syn.shift (Syn.shift (Syn.shift C)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift E))))
-      (Syn.shift (Syn.shift (Syn.shift (Syn.shift T)))) (var 3) (var 2) (var 1) (var 0)
-      hs.wk.wk.wk.wk Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0
+  unfold sampledModulus localBody
+  ipra_enter [hD, ht, hu, hd] with [h]
+  exact local_modulus_at _ _ _ _ _ _ _ _ _ (var 3) (var 2) (var 1) (var 0) h hD ht hu hd
 
 theorem compact_input (z R B c d a C E T : PTm n) (h : Γ ⊢[PRAAx] source z R B c d a C E T) : Γ ⊢[PRAAx]
     GaussianCompactRiemannName.input evaluatorF a C E (lipschitz R E T c d) T (fixedData z B c d) :=

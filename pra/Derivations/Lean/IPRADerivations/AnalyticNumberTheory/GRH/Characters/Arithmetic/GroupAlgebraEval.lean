@@ -74,6 +74,22 @@ abbrev evP (fp fm χp χm : PTm 2) (q u t : PTm k) : PTm k := ap2 (sumF (gaEvPB 
 /-- `evM F = Σ_{c<q} (f⁺(c, u) χ⁻(c, t) + f⁻(c, u) χ⁺(c, t))`. -/
 abbrev evM (fp fm χp χm : PTm 2) (q u t : PTm k) : PTm k := ap2 (sumF (gaEvMB fp fm χp χm)) q (pairT u t)
 
+/-- Positive multiplicativity of a real character `(χ⁺, χ⁻)` modulo `q` with parameter `t`. -/
+abbrev gaCharacterMulPos (χp χm : PTm 2) (q t : PTm k) : Fm PTm k :=
+  Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
+    (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
+      (inst2 χp (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
+        inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)) +
+        inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t))))))
+
+/-- Negative multiplicativity of a real character `(χ⁺, χ⁻)` modulo `q` with parameter `t`. -/
+abbrev gaCharacterMulNeg (χp χm : PTm 2) (q t : PTm k) : Fm PTm k :=
+  Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
+    (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
+      (inst2 χm (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
+        inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)) +
+        inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t))))))
+
 /-- The collapsed cell `f(x, u) g(y, v) · w(x·y mod q, t)`: variables `0 = x`, `1 = y`,
 `2 = Z = ⟨q, ⟨u, ⟨v, t⟩⟩⟩`. -/
 def gaWPairB (f g w : PTm 2) : PTm 3 :=
@@ -417,16 +433,8 @@ theorem gev_sum_neg (fp fm gp gm w : PTm 2) (q z : PTm k) :
 
 /-- Target 2, positive part: `evP(F ∗ G) = evP F · evP G + evM F · evM G`. -/
 theorem ga_eval_mul_pos (fp fm gp gm χp χm : PTm 2) {q u v t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
-    (hmP : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        (inst2 χp (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-          inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)) +
-          inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)))))))
-    (hmM : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        (inst2 χm (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-          inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)) +
-          inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t))))))) :
+    (hmP : Γ ⊢[PRAAx] gaCharacterMulPos χp χm q t)
+    (hmM : Γ ⊢[PRAAx] gaCharacterMulNeg χp χm q t) :
     Γ ⊢[PRAAx] evP (gaSPosB fp fm gp gm) (gaSNegB fp fm gp gm) χp χm q (gaPar q u v) t ≐
       evP fp fm χp χm q u t * evP gp gm χp χm q v t + evM fp fm χp χm q u t * evM gp gm χp χm q v t := by
   let z := pairT (gaPar q u v) t
@@ -450,16 +458,8 @@ private theorem gev_sum_add_comm (f g : PTm 2) (q z : PTm k) :
 
 /-- Target 2, negative part: `evM(F ∗ G) = evP F · evM G + evM F · evP G`. -/
 theorem ga_eval_mul_neg (fp fm gp gm χp χm : PTm 2) {q u v t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
-    (hmP : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        (inst2 χp (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-          inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)) +
-          inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)))))))
-    (hmM : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        (inst2 χm (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-          inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)) +
-          inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t))))))) :
+    (hmP : Γ ⊢[PRAAx] gaCharacterMulPos χp χm q t)
+    (hmM : Γ ⊢[PRAAx] gaCharacterMulNeg χp χm q t) :
     Γ ⊢[PRAAx] evM (gaSPosB fp fm gp gm) (gaSNegB fp fm gp gm) χp χm q (gaPar q u v) t ≐
       evP fp fm χp χm q u t * evM gp gm χp χm q v t + evM fp fm χp χm q u t * evP gp gm χp χm q v t :=
   (gev_sum_add_comm (gaEvB (gaSPosB fp fm gp gm) χm) (gaEvB (gaSNegB fp fm gp gm) χp) q _).eqTrans
@@ -494,16 +494,8 @@ theorem gev_certificate_bound {c P M up um vp vm rp rm V R : PTm k}
 `1 ≤ |evP U − evM U| · ‖V‖₁ + ‖e − X‖₁`, the multiplied-out form of
 `|Û(χ)| ≥ (1 − ‖e − U ∗ V‖₁) / ‖V‖₁`. -/
 theorem ga_certificate (up um vp vm χp χm : PTm 2) {q u v t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
-    (hmP : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        (inst2 χp (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-          inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)) +
-          inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)))))))
-    (hmM : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        (inst2 χm (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-          inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)) +
-          inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)))))))
+    (hmP : Γ ⊢[PRAAx] gaCharacterMulPos χp χm q t)
+    (hmM : Γ ⊢[PRAAx] gaCharacterMulNeg χp χm q t)
     (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
       le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) (succ zero)))
     (h1P : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q) t ≐ succ zero)

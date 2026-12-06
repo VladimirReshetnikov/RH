@@ -1,3 +1,5 @@
+import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Stirling.Binet.Laplace.Moments.Improper.GaussianBinetLaplaceMomentHorizon
 import IPRADerivations.Analysis.Stirling.Binet.Laplace.Moments.GaussianBinetLaplaceMomentAdditivity
 import IPRADerivations.Analysis.Stirling.Binet.Laplace.Moments.Improper.GaussianBinetLaplaceMomentTail
@@ -57,31 +59,23 @@ private theorem tail_samples (j X D R K L C : PTm n)
     (h : Γ ⊢[PRAAx] stripSource X zero D zero R K L C one)
     (hL : Γ ⊢[PRAAx] le one L) (hC : Γ ⊢[PRAAx] le one C) :
     Γ ⊢[PRAAx] tailSamples nameF (data j X D R K L C one) (tailNumerator j D) L := by
-  refine .allI ?_
-  let s (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
+  unfold tailSamples
+  ipra_enter with [h, hL, hC]
+  let s (v : PTm n) := Syn.subst (fun i => var i.succ) v
   let p : PTm (n+1) := var 0
-  have hs : Δ ⊢[PRAAx] stripSource (s X) zero (s D) zero (s R) (s K) (s L) (s C) one := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,GaussianBinetLaplaceStrip.subst_source,one,
-      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using h.shift
-  have l : Δ ⊢[PRAAx] le one (s L) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hL.shift
-  have c : Δ ⊢[PRAAx] le one (s C) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hC.shift
-  have hc : Δ ⊢[PRAAx] canonical (ap2 nameF p (data (s j) (s X) (s D) (s R) (s K) (s L) (s C) one)) :=
+  have hc : Γ.map Fm.shift ⊢[PRAAx] canonical (ap2 nameF p (data (s j) (s X) (s D) (s R) (s K) (s L) (s C) one)) :=
     GaussianCompactRiemannName.name_canonical evaluatorF p (one+s L) (s C) one
       (gain (s j) (s R) (s K)) (s K) (fixedData (s j) (s X) (s D) (s R) (s K))
-  have hb : Δ ⊢[PRAAx] bounded (ap2 nameF p (data (s j) (s X) (s D) (s R) (s K) (s L) (s C) one))
+  have hb : Γ.map Fm.shift ⊢[PRAAx] bounded (ap2 nameF p (data (s j) (s X) (s D) (s R) (s K) (s L) (s C) one))
       (tailNumerator (s j) (s D)*unit p+s L) (s L*unit p) :=
     bound_congr (.eqRefl _) (by unfold tailNumerator; ipra_ring) (by ipra_ring)
-      (GaussianBinetLaplaceMomentTail.name_bound p (s j) (s X) (s D) (s R) (s K) (s L) (s C) one hs l c)
-  simpa only [tailSamples,Δ,s,p,Syn.shift,subst_tailNumerator,GaussianBinetLaplaceMomentCompact.subst_data,
-    one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using Prf.andI hc hb
+      (GaussianBinetLaplaceMomentTail.name_bound p (s j) (s X) (s D) (s R) (s K) (s L) (s C) one h hL hC)
+  exact .andI hc hb
 
 private theorem panel_width_congr (j X D R T A C C' : PTm n) (e : Γ ⊢[PRAAx] C ≐ C') :
     Γ ⊢[PRAAx] data j X D R T A C one ≐ data j X D R T A C' one := by
-  simpa only [GaussianBinetLaplaceMomentCompact.subst_data,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var,
-    one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    Prf.eqCongr1 (data (Syn.shift j) (Syn.shift X) (Syn.shift D) (Syn.shift R) (Syn.shift T)
-      (Syn.shift A) (var 0) one) e
+  ipra_congr (data (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) one : PTm 7)
+    with [.eqRefl j, .eqRefl X, .eqRefl D, .eqRefl R, .eqRefl T, .eqRefl A, e]
 
 private theorem same_horizon_rate (j X D R K L C : PTm n)
     (h : Γ ⊢[PRAAx] realSource X zero D zero R) (hw : Γ ⊢[PRAAx] le (L+C) K)
@@ -97,13 +91,10 @@ private theorem same_horizon_rate (j X D R K L C : PTm n)
   let z := data j X D R K L C one
   let z' := data j X D R K (zero+L) C one
   have eq : Γ ⊢[PRAAx] z' ≐ z := by
-    simpa only [z,z',GaussianBinetLaplaceMomentCompact.subst_data,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var,
-      one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-      Prf.eqCongr1 (data (Syn.shift j) (Syn.shift X) (Syn.shift D) (Syn.shift R) (Syn.shift K)
-        (var 0) (Syn.shift C) one) (zero_add L)
+    ipra_congr (data (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) one : PTm 7)
+      with [.eqRefl j, .eqRefl X, .eqRefl D, .eqRefl R, .eqRefl K, zero_add L, .eqRefl C]
   have e : Γ ⊢[PRAAx] addData x z' ≐ addData x z := by
-    simpa only [GaussianNameArithmetic.subst_addData,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var] using
-      Prf.eqCongr1 (addData (Syn.shift x) (var 0)) eq
+    ipra_congr (addData (var 0) (var 1) : PTm 2) with [.eqRefl x, eq]
   have split : Γ ⊢[PRAAx] crossEquivalent nameF (addF nameF nameF) y (addData x z) :=
     cross_data_congr nameF (addF nameF nameF) _ _ _ _ (.eqRefl _) e
       (GaussianBinetLaplaceMomentAdditivity.additivity j X D R K zero L C one full hL hC)
@@ -124,8 +115,8 @@ theorem ordered_rate (j X D R L K : PTm n) (h : Γ ⊢[PRAAx] realSource X zero 
   · have same : (C ≐ zero)::Γ ⊢[PRAAx] K ≐ L :=
       ec.wk.eqTrans ((congrAdd (.eqRefl L) Prf.hyp0).eqTrans (add_zero L))
     have ex : (C ≐ zero)::Γ ⊢[PRAAx] x ≐ y := by
-      simpa only [x,y,subst_prefixData,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var] using
-        Prf.eqCongr1 (prefixData (Syn.shift j) (Syn.shift X) (Syn.shift D) (Syn.shift R) (var 0)) same.eqSymm
+      ipra_congr (prefixData (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+        with [.eqRefl j, .eqRefl X, .eqRefl D, .eqRefl R, same.eqSymm]
     have step := GaussianNamedDifferenceRate.self_rate (Γ := (C ≐ zero)::Γ) nameF x hx.wk
     have widened := GaussianNamedRateRadius.weaken nameF nameF x x zero one (tailNumerator j D) L
       (le_refl one) hL.wk (by ipra_le Groth.ι (Q.mk ((C ≐ zero)::Γ) (tailNumerator j D))) step

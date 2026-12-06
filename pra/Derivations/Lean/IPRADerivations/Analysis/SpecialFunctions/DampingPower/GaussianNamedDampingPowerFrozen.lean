@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.SpecialFunctions.DampingPower.GaussianNamedDampingPowerIntegrand
 import IPRADerivations.Analysis.Names.Approximation.GaussianNamedRationalApproximation
 
@@ -42,16 +43,12 @@ private def sampleGuard (q E T : PTm n) : Fm PTm n :=
 private theorem constant_source (q E T : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (h : Γ ⊢[PRAAx] sampleGuard q E T) :
     Γ ⊢[PRAAx] GaussianNamedPositiveLogarithm.source constantF q E T := by
-  refine .andI (constant_regular q) (.andI hE (.allI ?_))
-  let sh (a : PTm n) := Syn.shift a
-  have hs : Γ.map Fm.shift ⊢[PRAAx] sampleGuard (sh q) (sh E) (sh T) := by
-    simpa only [Fm.shift,Syn.shift,subst_sampleGuard,sh] using h.shift
-  have eq := constant_at (Γ := Γ.map Fm.shift) (var 0) (sh q)
-  have bound : Γ.map Fm.shift ⊢[PRAAx] sampleGuard (ap2 constantF (var 0) (sh q)) (sh E) (sh T) := by
-    simpa only [subst_sampleGuard,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      Prf.eqSubst1 (sampleGuard (var 0) (Syn.shift (sh E)) (Syn.shift (sh T))) eq.eqSymm
-        (by simpa only [subst_sampleGuard,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using hs)
-  exact bound
+  refine .andI (constant_regular q) (.andI hE ?_)
+  ipra_enter with [h]
+  have eq := constant_at (Γ := Γ.map Fm.shift) (var 0) (Syn.subst (fun i => var i.succ) q)
+  dsimp only [sampleGuard] at h
+  ipra_eqSubst (sampleGuard (var 0) (Syn.shift (Syn.subst (fun i => var i.succ) E))
+    (Syn.shift (Syn.subst (fun i => var i.succ) T))) using eq.eqSymm, h [sampleGuard]
 
 theorem frozen_parameter_source (F : PR 2) (k x E T : PTm n)
     (hs : Γ ⊢[PRAAx] GaussianNamedPositiveLogarithm.source F x E T) :
@@ -59,9 +56,7 @@ theorem frozen_parameter_source (F : PR 2) (k x E T : PTm n)
   have old : Γ ⊢[PRAAx] sampleGuard (ap2 F k x) E T := GaussianNamedPositiveLogarithm.admissible_at F k x E T hs
   have eq := GaussianNamedPositiveLogarithm.decoded_value F k x E T hs
   apply constant_source _ _ _ hs.andE₂.andE₁
-  simpa only [subst_sampleGuard,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,value] using
-    Prf.eqSubst1 (sampleGuard (var 0) (Syn.shift E) (Syn.shift T)) eq.eqSymm
-      (by simpa only [subst_sampleGuard,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using old)
+  ipra_eqSubst (sampleGuard (var 0) (Syn.shift E) (Syn.shift T)) using eq.eqSymm, old [value]
 
 theorem frozen_parameter_rate (F : PR 2) (k x E T : PTm n)
     (hs : Γ ⊢[PRAAx] GaussianNamedPositiveLogarithm.source F x E T) :
@@ -72,9 +67,8 @@ theorem frozen_parameter_rate (F : PR 2) (k x E T : PTm n)
   have eq : Γ ⊢[PRAAx] GaussianFastValueCut.recode q ≐ y :=
     (GaussianExponentialReference.recode_fixed q (GaussianNamedPositiveLogarithm.admissible_at F k x E T hs).andE₁).eqTrans
       (GaussianNamedPositiveLogarithm.decoded_value F k x E T hs).eqSymm
-  simpa only [GaussianNamedInverseRate.subst_independentRate,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    Prf.eqSubst1 (independentRate F constantF (Syn.shift x) (var 0) (Syn.shift one) (Syn.shift (unit k))) eq
-      (by simpa only [GaussianNamedInverseRate.subst_independentRate,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using r)
+  ipra_eqSubst (independentRate F constantF (Syn.shift x) (var 0) (Syn.shift one) (Syn.shift (unit k)))
+    using eq, r [q, y, one]
 
 private theorem positive_upper (a b T : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hu : Γ ⊢[PRAAx] le a (T*b)) :
     Γ ⊢[PRAAx] le one T := by

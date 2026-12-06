@@ -135,16 +135,8 @@ theorem ga_eval_subsc_neg (xp xm χp χm : PTm 2) {c q w t : PTm k} (hq : Γ ⊢
 `⟨⟨c, q⟩, gaPar q u v⟩`. `ga_certificate` is the case `c = 1` up to the packing of the parameter. -/
 theorem ga_certificate_scaled (up um vp vm χp χm : PTm 2) (c : PTm k) {q u v t : PTm k}
     (hq : Γ ⊢[PRAAx] le (succ zero) q)
-    (hmP : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        (inst2 χp (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-          inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)) +
-          inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)))))))
-    (hmM : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        (inst2 χm (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-          inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)) +
-          inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)))))))
+    (hmP : Γ ⊢[PRAAx] gaCharacterMulPos χp χm q t)
+    (hmM : Γ ⊢[PRAAx] gaCharacterMulNeg χp χm q t)
     (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
       le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) (succ zero)))
     (h1P : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q) t ≐ succ zero)
@@ -171,16 +163,8 @@ theorem ga_certificate_scaled (up um vp vm χp χm : PTm 2) (c : PTm k) {q u v t
 then `E ≤ D · |evP U − evM U|`. -/
 theorem ga_cert_test (up um vp vm χp χm : PTm 2) (c D E : PTm k) {q u v t : PTm k}
     (hq : Γ ⊢[PRAAx] le (succ zero) q)
-    (hmP : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        (inst2 χp (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-          inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)) +
-          inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)))))))
-    (hmM : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        (inst2 χm (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-          inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)) +
-          inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)))))))
+    (hmP : Γ ⊢[PRAAx] gaCharacterMulPos χp χm q t)
+    (hmM : Γ ⊢[PRAAx] gaCharacterMulNeg χp χm q t)
     (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
       le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) (succ zero)))
     (h1P : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q) t ≐ succ zero)

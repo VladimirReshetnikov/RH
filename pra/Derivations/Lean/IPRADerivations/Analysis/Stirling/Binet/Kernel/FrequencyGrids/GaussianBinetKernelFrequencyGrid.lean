@@ -1,3 +1,4 @@
+import IPRADerivations.Core.CongruenceTactic
 import IPRADerivations.Analysis.Stirling.Binet.Kernel.FrozenQuadrature.GaussianBinetKernelFrozenIndependent
 import IPRADerivations.Analysis.Stirling.Binet.Oscillatory.Rectangles.GaussianBinetOscillatoryColumns
 
@@ -38,15 +39,8 @@ abbrev originalData (q N X Y D sign R T C : PTm n) : PTm n :=
 private theorem physical_data_congr (X Y D sign R T a a' b b' : PTm n)
     (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] cofinalData X Y D sign R T a b ≐ cofinalData X Y D sign R T a' b' := by
-  have ea : Γ ⊢[PRAAx] cofinalData X Y D sign R T a b ≐ cofinalData X Y D sign R T a' b := by
-    simpa only [subst_cofinalData,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var] using
-      Prf.eqCongr1 (cofinalData (Syn.shift X) (Syn.shift Y) (Syn.shift D) (Syn.shift sign)
-        (Syn.shift R) (Syn.shift T) (var 0) (Syn.shift b)) ha
-  have eb : Γ ⊢[PRAAx] cofinalData X Y D sign R T a' b ≐ cofinalData X Y D sign R T a' b' := by
-    simpa only [subst_cofinalData,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var] using
-      Prf.eqCongr1 (cofinalData (Syn.shift X) (Syn.shift Y) (Syn.shift D) (Syn.shift sign)
-        (Syn.shift R) (Syn.shift T) (Syn.shift a') (var 0)) hb
-  exact ea.eqTrans eb
+  ipra_congr (cofinalData (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
+    with [.eqRefl X, .eqRefl Y, .eqRefl D, .eqRefl sign, .eqRefl R, .eqRefl T, ha, hb]
 
 theorem physical_tag (j N C W : PTm n) (hw : Γ ⊢[PRAAx] C ≐ W) :
     Γ ⊢[PRAAx] (tagNumerator (grid j N (one+zero) C one) ≐ W*j) ⋏
@@ -67,9 +61,7 @@ theorem physical_row_at (j q N X Y D sign R T C W : PTm n) (hw : Γ ⊢[PRAAx] C
 
 theorem physical_weight (N C W : PTm n) (hw : Γ ⊢[PRAAx] C ≐ W) :
     Γ ⊢[PRAAx] weight C one N ≐ weight W one N := by
-  simpa only [subst_weight,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var,one,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    Prf.eqCongr1 (weight (var 0) one (Syn.shift N)) hw
+  ipra_congr (weight (var 0) one (var 1) : PTm 2) with [hw, .eqRefl N]
 
 theorem late_physical_row_error (j r p q k I N X Y D sign R T C W : PTm n)
     (h : Γ ⊢[PRAAx] domain X Y D sign R) (hN : Γ ⊢[PRAAx] le one N)
@@ -121,9 +113,8 @@ theorem damping_suffix_error (j J s p q k I N X Y D sign R T C W : PTm n)
   let data := GaussianBinetLaplaceExponential.data (n := n)
   let Exp := GaussianBinetLaplaceExponential.nameF
   have hd : Γ ⊢[PRAAx] data X Y D sign R T A N ≐ data X Y D sign R W A N := by
-    simpa only [data,GaussianBinetLaplaceExponential.subst_data,Syn.inst_zero,Syn.subst_inst_shift,Syn.subst_var]
-      using Prf.eqCongr1 (GaussianBinetLaplaceExponential.data (Syn.shift X) (Syn.shift Y) (Syn.shift D)
-        (Syn.shift sign) (Syn.shift R) (var 0) (Syn.shift A) (Syn.shift N)) ht
+    ipra_congr (GaussianBinetLaplaceExponential.data (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
+      with [.eqRefl X, .eqRefl Y, .eqRefl D, .eqRefl sign, .eqRefl R, ht, .eqRefl A, .eqRefl N]
   have e : Γ ⊢[PRAAx] ap2 Exp (s+N) (data X Y D sign R T A N) ≐ damping s X Y D sign W (J+j) N R :=
     congrAp2 Exp (.eqRefl (s+N)) hd
   have hwT : Γ ⊢[PRAAx] le W T := le_congr (.eqRefl W) ht.eqSymm (le_refl W)

@@ -43,23 +43,8 @@ private theorem data_congr (j z R B a C E T a' C' E' T' : PTm n)
     (ha : Γ ⊢[PRAAx] a ≐ a') (hc : Γ ⊢[PRAAx] C ≐ C')
     (he : Γ ⊢[PRAAx] E ≐ E') (ht : Γ ⊢[PRAAx] T ≐ T') : Γ ⊢[PRAAx]
     data j z R B a C E T ≐ data j z R B a' C' E' T' := by
-  have first : Γ ⊢[PRAAx] data j z R B a C E T ≐ data j z R B a' C E T := by
-    simpa only [GaussianEulerLogarithmicIntervalName.subst_data,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      Prf.eqCongr1 (data (Syn.shift j) (Syn.shift z) (Syn.shift R) (Syn.shift B) (var 0)
-        (Syn.shift C) (Syn.shift E) (Syn.shift T)) ha
-  have second : Γ ⊢[PRAAx] data j z R B a' C E T ≐ data j z R B a' C' E T := by
-    simpa only [GaussianEulerLogarithmicIntervalName.subst_data,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      Prf.eqCongr1 (data (Syn.shift j) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a')
-        (var 0) (Syn.shift E) (Syn.shift T)) hc
-  have third : Γ ⊢[PRAAx] data j z R B a' C' E T ≐ data j z R B a' C' E' T := by
-    simpa only [GaussianEulerLogarithmicIntervalName.subst_data,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      Prf.eqCongr1 (data (Syn.shift j) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a')
-        (Syn.shift C') (var 0) (Syn.shift T)) he
-  have fourth : Γ ⊢[PRAAx] data j z R B a' C' E' T ≐ data j z R B a' C' E' T' := by
-    simpa only [GaussianEulerLogarithmicIntervalName.subst_data,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      Prf.eqCongr1 (data (Syn.shift j) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a')
-        (Syn.shift C') (Syn.shift E') (var 0)) ht
-  exact first.eqTrans (second.eqTrans (third.eqTrans fourth))
+  ipra_congr (data (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
+    with [.eqRefl j, .eqRefl z, .eqRefl R, .eqRefl B, ha, hc, he, ht]
 
 theorem lower_data_shift (j z R B A k l : PTm n) (hA : Γ ⊢[PRAAx] le one A) : Γ ⊢[PRAAx]
     GaussianEulerLogarithmicLowerGuardBound.data j z R B (lowerIndex k R j) (lowerIndex l R j) A (top l (two*A) (R+j)) ≐
