@@ -20,7 +20,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaReciprocalInverse
 open_ipra
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast multiply_equivalent)
 open GaussianNameRingLaws (oneF one_at one_fast multiply_associative multiply_commutative negativeF negativeData)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_to_diagonal cross_symm cross_trans cross_at diagonal_refl)
+open GaussianNameEquivalence (crossEquivalent cross_refl cross_to_diagonal cross_symm cross_trans
+  diagonal_refl)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular exponentF exponentData exponentRadius)
 open GaussianGammaCanonicalExponentBound (numericalRadius exact_exponential_input)

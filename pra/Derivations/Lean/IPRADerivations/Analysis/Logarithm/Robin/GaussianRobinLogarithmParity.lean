@@ -21,7 +21,7 @@ open GaussianRobinOddLogarithm (oddIndex oddSum term)
 open GaussianFiniteLogarithmPolynomial (coefficient coefficient_represents sourceTerm source_term_at value)
 open GaussianRationalHorner
   (qzero qadd qmul canonical represents ofGaussian ofGaussian_represents positive_product represents_congr canonical_unique qmul_represents)
-open GaussianRationalSyntheticDivision (qzero_canonical qzero_add qmul_congr qadd_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr)
 open GaussianRationalMetric (qsub qsub_represents)
 open GaussianRootAlgebra
   (equal equal_of_values equal_symm equal_re equal_im values_of_code re_one im_one re_zero im_zero

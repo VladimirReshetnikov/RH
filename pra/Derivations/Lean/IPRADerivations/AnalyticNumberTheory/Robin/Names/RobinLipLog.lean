@@ -19,7 +19,7 @@ abstract cleared-fraction lemmas (`same_up`, `same_low`, `adj_up`, `adj_low`).
 namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinLipLog
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Lz Dz_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Dz Dz_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipName (Rv)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipArg (Nz_p0 arg_up arg_low)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval

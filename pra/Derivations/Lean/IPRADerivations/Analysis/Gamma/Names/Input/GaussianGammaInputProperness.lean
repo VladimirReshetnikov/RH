@@ -22,8 +22,8 @@ open_ipra
 open GaussianRootAlgebra (equal)
 open GaussianGammaFiniteValueProperness (fraction_equal source_equal literal_prefix_equal)
 open GaussianGammaCanonicalExponent (source constantF gammaF)
-open GaussianGammaWeierstrassApproximant (positiveExponentF positiveExponentData positiveExpF positiveExpData
-  positive_exp_regular literalF literalData literal_regular)
+open GaussianGammaWeierstrassApproximant (positiveExponentF positiveExpF positiveExpData positive_exp_regular
+  literalF literalData)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalMetric (distanceBounded)

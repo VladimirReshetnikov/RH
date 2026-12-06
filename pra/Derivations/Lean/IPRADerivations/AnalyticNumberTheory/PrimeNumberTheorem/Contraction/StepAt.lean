@@ -20,7 +20,7 @@ The auxiliary `stage_mono` (a stage bound from `Y` holds from any `Y' ≥ Y`) an
 namespace LeanProofs.IPRA.AnalyticNumberTheory.StepAt
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockTests (one_le_mul)

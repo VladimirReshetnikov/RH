@@ -25,8 +25,7 @@ most one binade per step.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinLipSum
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv Pv)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Lz Dz_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipName (Rv)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipLog (lo_lip_up lo_lip_low mul1)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval

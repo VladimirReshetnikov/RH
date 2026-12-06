@@ -18,14 +18,15 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaFixedEulerExponentBalance
 
 open_ipra
-open GaussianNameArithmetic (addF addData multiplyF multiplyData multiplyModulus)
+open GaussianNameArithmetic (addF addData multiplyModulus)
 open GaussianRationalHorner (qadd qmul ofGaussian)
 open GaussianRationalMetric (qsub qnegative distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular harmonicPoint gammaF)
 open GaussianGammaLogHarmonicName (fixedF fixed_regular)
 open GaussianGammaFixedEulerExponent (differenceF differenceData difference_regular productF productData product_regular)
-open GaussianGammaFoldedExponentBalance (correctionF correctionData correction_fast correctionCore correctionBudget correction_error pCore pBudget p_error)
+open GaussianGammaFoldedExponentBalance (correctionF correctionData correction_fast correctionBudget
+  correction_error pBudget p_error)
 open GaussianGammaFoldedMajorantExponent (input tail_source)
 open GaussianNameRingLaws (three add_sample_error multiply_sample_error sum_left_error sum_right_error product_left_error through_identity equivalent_of_envelope)
 open GaussianGeneralFTAConstants (ceilL1 ceil_norm_bound)

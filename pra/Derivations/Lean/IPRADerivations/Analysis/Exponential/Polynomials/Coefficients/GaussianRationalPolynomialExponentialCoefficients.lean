@@ -18,14 +18,15 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalPolynomialExponentialCoeffici
 
 open_ipra
 open GaussianRationalHorner (qzero qmul canonical)
-open GaussianRationalSyntheticDivision (qone qzero_canonical qadd_congr qmul_congr canonicalCoefficients canonical_coefficient_at)
+open GaussianRationalSyntheticDivision (qzero_canonical qadd_congr qmul_congr canonicalCoefficients
+  canonical_coefficient_at)
 open GaussianRationalPolynomialPowers (powerPrefix prefix_length prefix_canonical prefix_zero)
 open GaussianRationalPolynomialExponential (stage stage_coefficient_succ inverseFactorial inverse_factorial_zero)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside exponent_outside)
 open GaussianRationalPolynomialExponentialStability (coefficient exponent_congr)
 open GaussianRationalFiniteSum (sum)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

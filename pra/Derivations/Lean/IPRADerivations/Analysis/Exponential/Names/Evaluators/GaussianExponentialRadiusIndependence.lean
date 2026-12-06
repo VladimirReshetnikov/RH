@@ -18,10 +18,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianExponentialRadiusIndependence
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_radius_mono)
-open GaussianRadiusExponentialName (input nameF data sample index inputPrecision boundedSamples bounded_samples_at
-  query query_bound value sample_at name_regular)
+open GaussianRadiusExponentialName (input nameF data sample index inputPrecision boundedSamples
+  bounded_samples_at query query_bound sample_at name_regular)
 open GaussianExponentialReference (finite_reference)
 open GaussianNameEquivalence (diagonalEquivalent crossEquivalent)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)

@@ -22,9 +22,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaFoldedMajorantExponent
 
 open_ipra
 open GaussianRationalHorner (positive_product qzero)
-open GaussianRationalMetric (bounded qsub)
+open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianGammaCanonicalExponent (source exponentF exponentData exponentPoint exponentValue addPrecision)
+open GaussianGammaCanonicalExponent (source exponentF exponentData exponentPoint addPrecision)
 open GaussianNameRingLaws (negativeF negativeData)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)

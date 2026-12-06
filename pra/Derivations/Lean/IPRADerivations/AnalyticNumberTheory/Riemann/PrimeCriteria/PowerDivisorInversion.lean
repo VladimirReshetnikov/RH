@@ -22,7 +22,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorPrefix
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 
 set_option autoImplicit false
 

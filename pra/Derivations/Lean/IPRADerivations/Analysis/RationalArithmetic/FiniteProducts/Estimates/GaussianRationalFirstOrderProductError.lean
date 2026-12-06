@@ -16,7 +16,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalFirstOrderProductError
 
 open_ipra
-open GaussianRationalHorner (qadd qmul represents canonical positive_product qmul_represents qadd_represents represents_congr canonical_unique)
+open GaussianRationalHorner (qadd qmul represents positive_product qmul_represents qadd_represents
+  represents_congr canonical_unique)
 open GaussianRationalMetric (qsub qsub_represents bounded)
 open GaussianRationalSyntheticDivision (rescale_to)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)

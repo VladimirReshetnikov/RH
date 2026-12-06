@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerHalfDecayProduct
 
 open_ipra
 open GaussianEulerIntegrandName (decayF decayData decayPoint)
-open GaussianEulerDecayOrder (signedTime signed_time_embedding)
+open GaussianEulerDecayOrder (signed_time_embedding)
 open GaussianEuclideanDistanceName (fraction)
 open GaussianGammaCanonicalExponent (constantF)
 open GaussianGammaFiniteApproximantName (exponentialInputData)

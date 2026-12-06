@@ -21,9 +21,9 @@ open_ipra
 open GaussianRationalHorner (qadd qmul evaluate canonical)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRationalPolynomialExponential (scalarBody scalarSum)
+open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianScalarExponentialDiagonal (coefficient coefficient_congr coefficient_canonical original_term
-  diagonal diagonal_at_sum)
+  diagonal_at_sum)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside product_exponent)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)

@@ -20,8 +20,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerBetaPrimitivePascal
 
 open_ipra
-open GaussianEulerBetaPolynomialPrimitive (base kernel primitive coefficient kernel_length kernel_entry_canonical)
-open GaussianRationalHorner (qzero qmul qadd canonical)
+open GaussianEulerBetaPolynomialPrimitive (base kernel primitive kernel_entry_canonical)
+open GaussianRationalHorner (qzero qmul canonical)
 open GaussianRationalMetric (qnegative qsub)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr)
 open GaussianRationalReciprocal (qone reciprocal)

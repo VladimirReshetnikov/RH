@@ -26,7 +26,7 @@ criterion, and therefore Eisenstein's lemma `eq:eisenstein` and the reciprocity 
 namespace LeanProofs.IPRA.DiophantineNumberTheory.FoldedPermutation
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Euler (lift3 at_pair shift_cop)
+open LeanProofs.IPRA.AnalyticNumberTheory.Euler (shift_cop)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sum_perm)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (inv inv_spec inv_cop)
 open LeanProofs.IPRA.DiophantineNumberTheory.FoldedResidues (fold fold_le fold_spec rem_pos comp)

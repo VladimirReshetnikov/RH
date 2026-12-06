@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PsiTheta
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (ellB Lw inst2_ell)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (ellB inst2_ell)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (isP isP_01 prime_of_isP val)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (Psi lcmu lcmuF lcmu_dvd lcmu_pos psi_lcm
   pw_val_le_of_pos val_le_of_lt_pow val_zero_of_lt_prime)

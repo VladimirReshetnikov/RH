@@ -23,7 +23,7 @@ open RationalHarmonicInterval (common numerator horizon interval)
 open RationalGaussianEmbedding (embed native)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (positive_product represents_congr)
-open GaussianRationalMetric (distanceBounded qsub)
+open GaussianRationalMetric (distanceBounded)
 open ComplexLogarithmRemainder (oneCode scale normSq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

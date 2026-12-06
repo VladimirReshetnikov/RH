@@ -29,7 +29,7 @@ open PacketLanguage
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
+open LeanProofs.IPRA.PTm (monus pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}

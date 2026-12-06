@@ -17,14 +17,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerLowerPowerRebasing
 
 open_ipra
 open GaussianEulerLowerPowerCoefficients (lowerMultiplier)
-open GaussianRationalNaturalScale (naturalPoint natScale natural_point_represents)
-open GaussianRationalHorner (qmul qadd canonical_unique qmul_represents qadd_represents represents_congr)
-open GaussianRationalConjugation (point point_represents)
+open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
+open GaussianRationalHorner (qmul canonical_unique qmul_represents qadd_represents represents_congr)
+open GaussianRationalConjugation (point_represents)
 open GaussianRationalMetric (qnegative qnegative_represents)
 open ComplexLogarithmRemainder (oneCode scale mul add neg)
 open GaussianRationalReciprocal (conjugate re_conjugate im_conjugate)
 open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_add im_add re_sub im_sub re_neg im_neg re_scale im_scale re_one im_one)
-open RationalHarmonicInterval (common interval numerator horizon at_common common_value)
+open RationalHarmonicInterval (interval numerator horizon at_common common_value)
 open RationalGaussianEmbedding (embed native)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -15,8 +15,8 @@ open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Signum (sg sg_zero)
-open TerminalBorderingColumns (columnCount heightAt shorterHeight removed removed_le_one shorter_height_balance)
-open TerminalBorderingFillings (borderFilling border_filling_prefix border_filling_last restoreLocal activeColumn)
+open TerminalBorderingColumns (columnCount heightAt shorterHeight removed_le_one shorter_height_balance)
+open TerminalBorderingFillings (borderFilling border_filling_prefix border_filling_last restoreLocal)
 
 open scoped Fm
 

@@ -13,7 +13,7 @@ identity holds. All cancellations use positive natural factors.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le le_absd_r)
+open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd le_absd_r)
 open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}

@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaEulerShift
 
 open_ipra
 open GaussianGammaEulerHeadShift (shifted linear returned_shift_identity)
-open GaussianRationalHorner (qadd qmul ofGaussian ofGaussian_represents positive_product represents_congr canonical_unique)
+open GaussianRationalHorner (qadd qmul ofGaussian ofGaussian_represents represents_congr canonical_unique)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalMatrixFiniteSums (minusOne)
 open GaussianRationalMetric (qnegative qnegative_represents)

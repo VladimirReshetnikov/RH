@@ -23,13 +23,12 @@ open GaussianGammaFoldedMajorantExponent (input majorant majorantF majorantData 
 open GaussianGammaFiniteApproximantName (pF pData p_regular)
 open GaussianGammaCanonicalExponent (constantF constant_regular exponentF exponentialF exponentData exponentialData)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent diagonalEquivalent cross_refl cross_symm cross_trans)
+open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalMetric (bounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianNameRingLaws (negativeF negativeData oneF one_fast one_at)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
+open GaussianNameRingLaws (negativeF negativeData oneF one_fast)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -20,8 +20,8 @@ open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint radius_one radiu
 open GaussianReciprocalHorner (qmul_one_right)
 open LeanProofs.IPRA (shiftBody inst2_shiftBody)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply sum_shift_first sum_canonical termsEqual)
-open GaussianRationalFubini (row rowBody rowFirst rowSumBody column columnFirst columnBody columnSumBody
-  row_entry row_sum_at column_entry column_sum_at fubini)
+open GaussianRationalFubini (row rowBody rowFirst rowSumBody column row_entry row_sum_at column_entry
+  column_sum_at fubini)
 open RetainedGaussianMultipleReindex (multiplesBody multiples_body_at maskedBody masked_at_multiple
   masked_at_nonmultiple sum_positive_multiples)
 open RetainedGaussianZeroTail (zeroTail sum_without_zero_tail)

@@ -24,7 +24,7 @@ open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (canonical canonical_unique ofGaussian_represents positive_product qadd qadd_canonical
   represents represents_congr represents_rescale)
 open GaussianRationalSyntheticDivision (qadd_congr qone)
-open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qnegative_represents)
+open GaussianRationalMetric (bounded distanceBounded qnegative_canonical qnegative_represents)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRootAlgebra (equal_of_values re_add im_add re_neg im_neg re_scale im_scale re_one im_one)

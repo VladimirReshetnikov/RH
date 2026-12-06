@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SigmaMult
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorFactor
-open LeanProofs.IPRA.Probability.Lotus (cmB inst2_cmB sum_const_mul)
+open LeanProofs.IPRA.Probability.Lotus (inst2_cmB sum_const_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb')
 
 set_option autoImplicit false

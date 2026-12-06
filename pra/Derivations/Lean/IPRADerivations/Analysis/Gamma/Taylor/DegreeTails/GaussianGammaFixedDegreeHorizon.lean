@@ -15,8 +15,8 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaFixedDegreeHorizon
 
 open_ipra
-open GaussianGammaCanonicalTailFiniteSplit (gaussianSum term)
-open GaussianRationalHorner (qadd qzero)
+open GaussianGammaCanonicalTailFiniteSplit (gaussianSum)
+open GaussianRationalHorner (qadd)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qadd_sub_cancel)
 open GaussianRationalFiniteSum (sum_index_congr)
 open GaussianRationalMetric (distanceBounded)

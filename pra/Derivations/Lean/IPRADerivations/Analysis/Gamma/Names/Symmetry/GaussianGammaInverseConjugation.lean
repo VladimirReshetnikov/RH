@@ -17,7 +17,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaInverseConjugation
 
 open_ipra
-open GaussianRationalConjugation (point point_congr)
+open GaussianRationalConjugation (point_congr)
 open GaussianRationalReciprocal (conjugate)
 open GaussianGammaEulerHeadLower (translated poleAt poleGuard)
 open GaussianGammaReciprocalInverse (source gammaF gammaData gammaHeight gamma_regular gamma_product original_gamma_inverse)

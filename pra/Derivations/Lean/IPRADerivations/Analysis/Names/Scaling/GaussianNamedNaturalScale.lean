@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedNaturalScale
 
 open_ipra
 open GaussianRationalNaturalScale (natScale naturalPoint)
-open GaussianRationalHorner (canonical qadd qmul ofGaussian positive_product)
+open GaussianRationalHorner (canonical qadd positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)

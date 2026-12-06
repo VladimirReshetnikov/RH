@@ -16,11 +16,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalCharacteristicPolynomial
 
 open_ipra
-open GaussianRationalHorner (qzero qadd qmul evaluate canonical canonical_congr qmul_canonical)
-open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul_congr qadd_congr canonicalCoefficients)
+open GaussianRationalHorner (qmul evaluate canonical canonical_congr)
+open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr canonicalCoefficients)
 open GaussianRationalMetric (qnegative qnegative_canonical)
 open GaussianTranslatedNonconstant (recode recode_congr recode_eq zeroPrefix)
-open GaussianPolynomialDeterminantTerms (cell factor stage stage_zero stage_succ stage_length stage_canonical)
+open GaussianPolynomialDeterminantTerms (cell factor stage stage_zero stage_succ)
 open GaussianRationalFiberVandermonde (table table_lookup table_length table_row_length delta)
 open GaussianRationalFiniteProduct (qprod product_zero product_succ product_canonical)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)

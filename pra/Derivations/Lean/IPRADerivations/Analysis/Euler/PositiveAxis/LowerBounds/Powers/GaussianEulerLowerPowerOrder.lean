@@ -19,12 +19,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerLowerPowerOrder
 open_ipra
 open GaussianEulerUpperPowerCoefficients (realMultiplier)
 open GaussianEulerLowerPowerCoefficients (lowerMultiplier amplification)
-open GaussianRationalHorner (qmul)
 open ComplexLogarithmRemainder (oneCode)
 open GaussianRationalMetric (bounded)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianNamedPositiveExponentialOrder (sampleOrder realOrder)
-open GaussianSignedNameExponentialOrder (realSamples)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

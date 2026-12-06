@@ -18,11 +18,11 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde
   (table subst_table table_length table_row_length table_lookup delta subst_delta delta_canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul evaluate subst_evaluate)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul evaluate)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (power subst_power power_canonical power_zero)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr canonical_coefficient_at qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (deltaSum delta_body_at)
-open LeanProofs.IPRA.Analysis.GaussianRationalPowerExpansion (termBody subst_data term_body_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalPowerExpansion (term_body_at)
 open LeanProofs.IPRA.Analysis.GaussianOffDominantTerms (term)
 open LeanProofs.IPRA.Analysis.GaussianBivariatePowerExpansion (powerSum evaluate_power_sum)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms
@@ -35,8 +35,9 @@ open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (evaluate_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalValueEquality (equal_values_of_recode_equal)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode_congr recode_eq)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_length sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_length
+  sequence_decode)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit digit_bound count subst_count)
 open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (power_add)
 open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_one_right)

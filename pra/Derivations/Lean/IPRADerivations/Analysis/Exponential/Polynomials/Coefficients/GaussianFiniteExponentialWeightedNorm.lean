@@ -19,14 +19,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianFiniteExponentialWeightedNorm
 
 open_ipra
 open GaussianRationalPolynomialDilation (weightedNorm dilated)
-open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qone qone_canonical)
 open GaussianRationalPolynomialPowers (powerPrefix prefix_length)
-open GaussianRationalPolynomialExponential (stage advance inverseFactorial factorial_positive)
-open GaussianRationalPolynomialBuffers (leftPad added)
+open GaussianRationalPolynomialExponential (stage inverseFactorial factorial_positive)
+open GaussianRationalPolynomialBuffers (leftPad)
 open GaussianRationalCoefficientScaling (scaled)
 open GaussianRationalMonicReduction (singleton)
-open GaussianCoefficientL1 (coefficientNorm prefixNorm qL1_congr)
+open GaussianCoefficientL1 (qL1_congr)
 open GaussianRationalL1 (qL1)
 open GaussianEuclideanDistanceName (fraction fraction_represents fraction_order)
 open RationalArgmin (rationalLE)

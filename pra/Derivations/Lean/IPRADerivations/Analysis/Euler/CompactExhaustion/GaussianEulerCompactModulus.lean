@@ -22,7 +22,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerCompactModulus
 open_ipra
 open GaussianRationalMetric (distanceBounded)
 open GaussianNamedInverseRate (independentRate)
-open GaussianNameEquivalence (crossEquivalent)
 open GaussianEulerIntegrandName (exponentF exponentData)
 open GaussianCompactLogarithmBounds (domain)
 

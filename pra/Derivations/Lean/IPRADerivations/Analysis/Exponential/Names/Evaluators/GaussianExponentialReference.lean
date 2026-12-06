@@ -18,19 +18,18 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianExponentialReference
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianRationalHorner (qadd qmul canonical positive_product)
+open GaussianRationalHorner (qadd canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same distance_radius_mono_den)
 open GaussianRadiusExponentialName (input index inputPrecision sample sample_at value query_bound
   boundedSamples bounded_samples_at precision_budget commonDenominator)
-open GaussianRationalExponentialTail (cutoff lastIndex last_successor precisionDenominator precision_positive)
+open GaussianRationalExponentialTail (cutoff last_successor precisionDenominator precision_positive)
 open GaussianRationalRadiusExponentialLipschitz (factor)
 open GaussianScalarExponentialProductTail (rectangleCutoff reserve growthExponent)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
+open GaussianRationalL1 (raw_represents raw_den_positive)
 open Syn
 open scoped Fm
 open ConciseIPRA.PTm (zero succ)

@@ -15,7 +15,7 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
-open LeanProofs.IPRA.Foundations.FiniteSetExponential (code cB code_lt ev_curry pair_lt pair_fst pair_snd)
+open LeanProofs.IPRA.Foundations.FiniteSetExponential (code code_lt ev_curry pair_lt pair_fst pair_snd)
 
 set_option autoImplicit false
 set_option maxHeartbeats 270000

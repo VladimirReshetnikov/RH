@@ -20,9 +20,9 @@ open_ipra
 open RationalValueBounds (upper)
 open RationalSupMetric (numeratorOf denominatorOf)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
-open GaussianCompactRiemannName (sampleBody sampleData quadrature grid sample_body_at)
+open GaussianCompactRiemannName (quadrature grid)
 open GaussianRationalRiemannRefinement (leftSum weight)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (positive_product)
 open RationalGaussianRealPart (realBody real_sum real_product)
 open PolynomialBisection (slack)
 

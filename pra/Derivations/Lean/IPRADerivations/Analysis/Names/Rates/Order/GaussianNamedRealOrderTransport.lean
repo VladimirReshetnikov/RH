@@ -17,7 +17,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedRealOrderTransport
 
 open_ipra
-open GaussianNamedPositiveExponentialOrder (realOrder real_order_at positiveSamples positive_at scalar_coordinate_distance)
+open GaussianNamedPositiveExponentialOrder (realOrder real_order_at scalar_coordinate_distance)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open RationalValueBounds (upper upper_of_radius upper_triangle crossLeft)

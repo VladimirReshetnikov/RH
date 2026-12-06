@@ -21,7 +21,7 @@ open GaussianPositiveRationalLogarithmProperness (original_finite_difference sam
 open RationalGaussianEmbedding (embed)
 open RationalHarmonicInterval (interval)
 open GammaEulerConstantName (mesh mesh_positive)
-open GaussianRationalHorner (qadd positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (qsub qnegative distanceBounded)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)

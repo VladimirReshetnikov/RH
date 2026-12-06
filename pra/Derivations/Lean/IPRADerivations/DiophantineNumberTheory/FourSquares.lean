@@ -34,7 +34,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (one_le_pos lpf_prime' lp
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrEqb')
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm dmu)
 open LeanProofs.IPRA.DiophantineNumberTheory.FourSquaresAlgebra
-open LeanProofs.IPRA.DiophantineNumberTheory.FourSquaresDescent (Af sf Uf mq descent)
+open LeanProofs.IPRA.DiophantineNumberTheory.FourSquaresDescent (descent)
 open LeanProofs.IPRA.DiophantineNumberTheory.FourSquaresSeed (sa sb seed)
 open LeanProofs.IPRA.Foundations.BoundedReflection (wit one_ne_zero signum_guard_nonzero least_positive_witness)
 open LeanProofs.IPRA.Signum (sg)

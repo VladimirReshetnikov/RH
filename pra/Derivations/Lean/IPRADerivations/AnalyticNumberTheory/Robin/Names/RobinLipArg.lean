@@ -19,7 +19,7 @@ The first is `2(z' − z)/(1 − z'²) = (y' − y)(y' + 1)/(y'(y + 1)) ≤ (y' 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinLipArg
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv L_zero L_succ Pv P_succ P_zero)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv Pv)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Nz_zero Nz_succ Dz Lz)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipName (Rv lip_up lip_low)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval (c3)

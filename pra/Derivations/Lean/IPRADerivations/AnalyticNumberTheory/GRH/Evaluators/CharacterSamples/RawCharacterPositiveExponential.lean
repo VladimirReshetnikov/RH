@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterPositiveExponenti
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_represents)
+open GaussianDominantPairAlgebra (radiusNumerator radius_represents)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianExponentialRealPart (squareF squareData square_regular square_sample_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at)

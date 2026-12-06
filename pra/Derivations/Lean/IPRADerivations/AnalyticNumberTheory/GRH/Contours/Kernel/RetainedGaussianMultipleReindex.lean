@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd' dvd_le')
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qzero)
-open GaussianTranslatedNonconstant (recode recode_eq recode_congr)
+open GaussianTranslatedNonconstant (recode_eq recode_congr)
 open GaussianRationalMonicReconstruction (active active_on active_off subst_active)
 open GaussianRationalPartialReindex (crossed rowSupport columnSupport partial_reindex_sum)
 

@@ -19,9 +19,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerIncompleteFactorialDenominator
 
 open_ipra
 open GaussianEulerIncompleteFactorialPolynomial (polynomial polynomial_zero polynomial_succ)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_congr radius_multiply radius_power)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_congr radius_power)
 open GaussianRationalHorner (qadd canonical_unique represents_congr positive_product)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalNaturalScale (natScale)
 open Products (fact)
 

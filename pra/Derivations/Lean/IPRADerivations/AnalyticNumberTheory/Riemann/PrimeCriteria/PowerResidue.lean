@@ -20,8 +20,8 @@ For a modulus `q ≥ 2` and a unit `D` (`gcd(D, q) = 1`):
 namespace LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Euler (N_pos cop_mul cop_of_mul cop_rem cop_of_rem rem_rem rem_small rem_lt
-  rem_mul_rem rem_decomp shift_le_two)
+open LeanProofs.IPRA.AnalyticNumberTheory.Euler (N_pos cop_mul cop_of_mul cop_rem cop_of_rem rem_rem
+  rem_small rem_lt rem_mul_rem shift_le_two)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 
 set_option autoImplicit false

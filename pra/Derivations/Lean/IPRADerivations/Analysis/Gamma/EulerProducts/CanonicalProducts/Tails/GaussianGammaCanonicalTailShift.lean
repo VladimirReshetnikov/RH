@@ -21,7 +21,7 @@ open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono distance_triangle_same)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianGammaCanonicalTailMetric (localValue ofGaussian_congr)
+open GaussianGammaCanonicalTailMetric (localValue)
 open GaussianGammaCanonicalTailName (source)
 open GaussianNameEquivalence (diagonalEquivalent crossEquivalent)
 

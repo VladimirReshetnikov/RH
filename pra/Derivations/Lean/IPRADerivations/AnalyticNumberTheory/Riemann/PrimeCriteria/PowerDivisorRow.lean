@@ -24,7 +24,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorPrefix
 open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_eq cM)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb' congrSg)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 

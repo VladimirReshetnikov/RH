@@ -17,7 +17,7 @@ open GaussianCompactAlignedTime (alignedSamples)
 open GaussianCompactRiemannName (quadrature)
 open GaussianRationalHorner (qadd positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_triangle_same distance_radius_mono)
 open GaussianCoefficientNameBounds (unit unit_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

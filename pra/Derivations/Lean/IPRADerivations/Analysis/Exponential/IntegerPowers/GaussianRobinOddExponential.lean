@@ -27,11 +27,11 @@ open GaussianRationalHorner
     qadd_represents qmul_represents represents_congr canonical_unique positive_product)
 open GaussianRationalSyntheticDivision (qone qone_canonical rescale_to qmul_congr)
 open GaussianRationalMetric (bounded)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono)
 open GaussianRadiusExponentialName (input)
 open GaussianRadiusExponentialName renaming data → expData, nameF → expF
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

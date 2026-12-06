@@ -16,7 +16,7 @@ identity.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceBorelDegree
 
 open MvPolynomial Finset Finsupp Algebra MonomialOrder
-open TerminalBorderingLeadingTerm (HasLeadingTerm columnOrder rowExpansion)
+open TerminalBorderingLeadingTerm (columnOrder rowExpansion)
 open TerminalSourceBorel (borelMul nabla mem_nabla)
 open scoped BigOperators
 

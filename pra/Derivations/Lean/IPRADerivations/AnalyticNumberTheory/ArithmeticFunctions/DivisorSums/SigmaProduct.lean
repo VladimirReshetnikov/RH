@@ -25,10 +25,9 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.SigmaPrimePower (sigma_pow sig_congr sig_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (PP eB inst2_e peelE pp_peel_of_split F₂ eqb_comm' eq_of_viol viol_of_eq pp_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Radical (two_le_of_prime val_pos cof_rem_pos cof_pos cof_lt pm_peel)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq isP isP_01 prime_of_isP isP_of_prime
-  pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq isP isP_01 prime_of_isP pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.GcdFiber (shift_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiEvenPow (shift_pw' shift_rpos p_dvd_n)
+open LeanProofs.IPRA.AnalyticNumberTheory.PhiEvenPow (shift_pw' shift_rpos)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (shift_mul')
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)

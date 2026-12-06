@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaFoldedQBound
 open_ipra
 open GaussianGammaFoldedMajorantExponent (input majorant)
 open GaussianGammaFixedEulerExponent (correctedF correctedData)
-open GaussianGammaFiniteApproximantName (pF pData p_regular qF qData q_regular)
+open GaussianGammaFiniteApproximantName (pF pData p_regular qF qData)
 open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
 open GaussianGammaFoldedExponentBalance (correctionF correctionData correction_fast)
 open GaussianGammaFoldedApproximantBalance (correctionExpF correctionExpData)

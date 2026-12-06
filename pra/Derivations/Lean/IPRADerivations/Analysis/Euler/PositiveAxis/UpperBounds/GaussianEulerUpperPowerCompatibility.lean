@@ -18,14 +18,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUpperPowerCompatibility
 open_ipra
 open GaussianEulerUpperPowerOrder (source leftData rightData radius leftExpData rightExpData inputF expF)
 open GaussianEulerUpperPowerCoefficients (realMultiplier upperMultiplier amplification)
-open GaussianEulerIntegrandName (coefficient powerExponentF powerExponentData powerRadius powerF powerData)
+open GaussianEulerIntegrandName (powerExponentF powerExponentData powerRadius powerF powerData)
 open GaussianRationalHorner (qmul qadd)
 open GaussianRationalConjugation (point)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm)
-open GaussianEuclideanDistanceName (pointCN)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

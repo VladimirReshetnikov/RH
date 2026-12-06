@@ -18,7 +18,7 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameArithmetic (addF addData add_fast add_equivalent sum_distance)
 open GaussianNameEquivalence (crossEquivalent cross_to_diagonal cross_trans diagonal_refl)
 open GaussianNameRingLaws (negativeF negativeData negative_fast negative_sample_error add_sample_error
-  add_associative add_commutative add_negative equivalent_of_envelope zeroF zero_at zero_fast)
+  add_associative add_commutative add_negative zeroF zero_fast)
 open GaussianRationalHorner (qadd qzero)
 open GaussianRationalMetric (qsub qnegative distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_negative)

@@ -18,9 +18,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalRadiusExponentialLipschitz
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianRationalHorner (qzero positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bound_congr bounded_product)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalExponentialLipschitz (termDifference difference difference_zero difference_succ)
 open GaussianRationalPolynomialExponential (scalarSum inverseFactorial factorial_positive)
 

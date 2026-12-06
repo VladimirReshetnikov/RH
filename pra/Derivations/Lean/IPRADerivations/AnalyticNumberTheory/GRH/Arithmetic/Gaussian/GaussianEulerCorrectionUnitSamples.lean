@@ -16,7 +16,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianEulerCorrectionUnitSa
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (eB)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_entry sequence_decode)
 open ComplexLogarithmRemainder (zeroCode normSq_zero)

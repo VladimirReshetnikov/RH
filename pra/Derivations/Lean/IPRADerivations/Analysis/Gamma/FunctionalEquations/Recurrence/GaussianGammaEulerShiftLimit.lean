@@ -22,7 +22,7 @@ open_ipra
 open GaussianGammaEulerHeadShift (shifted linear)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaFiniteApproximantName (qF qData q_regular)
-open GaussianGammaEulerShift (expF negativeLogExpData negative_log_exp_regular leftF leftData rightF rightData)
+open GaussianGammaEulerShift (expF negativeLogExpData negative_log_exp_regular leftF leftData)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans)

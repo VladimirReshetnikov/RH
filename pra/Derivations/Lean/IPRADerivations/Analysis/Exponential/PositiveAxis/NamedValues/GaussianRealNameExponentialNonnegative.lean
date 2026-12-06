@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRealNameExponentialNonnegative
 
 open_ipra
 open GaussianSignedNameExponentialOrder (realSamples real_sample_at constant_input constant_equal_cross)
-open GaussianRealExponentialPositiveRepresentative (positiveF positiveData originalData)
+open GaussianRealExponentialPositiveRepresentative (positiveF positiveData)
 open GaussianRadiusExponentialName (input nameF data)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaFiniteApproximantName (exponential_input)

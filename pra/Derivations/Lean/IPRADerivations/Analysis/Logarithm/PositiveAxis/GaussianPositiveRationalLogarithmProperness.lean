@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianPositiveRationalLogarithmProperness
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.MeshChange (S_denom)
 open Products (fact)
 open RationalHarmonicInterval (horizon interval)

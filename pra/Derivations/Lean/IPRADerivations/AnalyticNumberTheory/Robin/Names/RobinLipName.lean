@@ -27,8 +27,8 @@ comparisons of `RobinLipLog` therefore use `S_K` for both directions and reach t
 namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinLipName
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv L_zero L_succ Pv P_succ P_zero)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Nz_zero Dz Lz cross_numerator_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv L_succ Pv P_succ P_zero)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Nz_zero Lz cross_numerator_succ)
 
 set_option autoImplicit false
 

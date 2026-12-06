@@ -21,11 +21,10 @@ open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRadiusExponentialName (input nameF inputPrecision index sample bounded_samples_at)
+open GaussianRadiusExponentialName (input nameF inputPrecision sample bounded_samples_at)
 open GaussianExponentialReference (finite_reference dyadic_weaken index_below_rectangle recode_fixed add_input add_sample)
 open GaussianScalarExponentialProductTail (rectangleCutoff actual_scalar_product_dyadic)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (diagonalEquivalent crossEquivalent)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

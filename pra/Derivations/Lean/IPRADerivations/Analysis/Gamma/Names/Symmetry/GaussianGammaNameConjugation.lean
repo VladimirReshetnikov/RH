@@ -21,11 +21,9 @@ open_ipra
 open GaussianRationalConjugation (point point_congr)
 open GaussianRationalReciprocal (conjugate)
 open GaussianGammaCanonicalExponent (source gammaF gamma_regular constantF constant_at constant_regular)
-open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans cross_symm)
-open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaWeierstrassApproximant (positiveExponentF positiveExponentData positiveExpF positiveExpData literalF literalData
-  positive_exponent_regular positive_exp_regular literal_regular)
+open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm)
+open GaussianGammaWeierstrassApproximant (positiveExponentF positiveExponentData positiveExpF positiveExpData
+  literalF literalData positive_exponent_regular positive_exp_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (distanceBounded)
 

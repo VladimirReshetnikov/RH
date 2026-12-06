@@ -20,7 +20,7 @@ open_ipra
 open GaussianGammaShiftTrajectory (point point_zero point_succ point_source point_linear)
 open GaussianGammaEulerHeadShift (linear shifted)
 open GaussianGammaCanonicalExponent (source constantF constant_regular)
-open GaussianRationalHorner (qmul canonical ofGaussian positive_product)
+open GaussianRationalHorner (qmul canonical positive_product)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)

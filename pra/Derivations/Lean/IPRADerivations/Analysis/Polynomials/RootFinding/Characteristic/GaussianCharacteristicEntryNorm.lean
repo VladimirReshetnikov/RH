@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianCharacteristicEntryNorm
 open_ipra
 open GaussianRationalCharacteristicPolynomial (cellPolynomial cell_length cell_head cell_tail)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianCoefficientL1 (coefficientNorm prefixNorm prefix_succ qL1_congr subCoefficients sub_lookup)
+open GaussianCoefficientL1 (coefficientNorm prefix_succ qL1_congr subCoefficients sub_lookup)
 open GaussianRationalHorner (qzero canonical_unique represents_congr)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded qnegative_represents qsub_represents)
 open GaussianRationalL1 (qL1 qL1_guard)

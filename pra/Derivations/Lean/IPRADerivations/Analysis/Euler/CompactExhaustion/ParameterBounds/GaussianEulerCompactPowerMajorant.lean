@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerCompactPowerMajorant
 
 open_ipra
 open GaussianEulerExponentCompactBounds (source)
-open GaussianEulerIntegrandName (coefficient powerClock powerExponentF powerExponentData powerF powerData powerRadius)
+open GaussianEulerIntegrandName (powerClock powerExponentF powerExponentData powerF powerData powerRadius)
 open GaussianCompactLogarithmBounds (domain)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)

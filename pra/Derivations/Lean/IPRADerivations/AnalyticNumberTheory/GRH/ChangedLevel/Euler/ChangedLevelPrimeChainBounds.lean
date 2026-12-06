@@ -16,8 +16,8 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorTrace (trT)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
   (dvd_of_eq' dvd_le' eq_of_dvd' pos_of_eq_mul)
-open ChangedLevelPrimeChain (level edge trace_positive trace_divides level_decomposition
-  level_positive level_divides_target level_step)
+open ChangedLevelPrimeChain (level trace_positive trace_divides level_decomposition level_positive
+  level_divides_target level_step)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

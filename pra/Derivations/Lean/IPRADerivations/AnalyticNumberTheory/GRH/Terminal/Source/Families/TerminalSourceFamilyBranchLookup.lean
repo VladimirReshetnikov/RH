@@ -19,8 +19,8 @@ open LeanProofs.IPRA.Foundations.SequenceFlattenInverse (flattenBlock flattenOff
   flatten_indices flatten_lookup_inverse)
 open TerminalBorderingFillings (borderFilling)
 open TerminalInterlacingWords (interlacingCount interlacingWords)
-open TerminalSourceFamilyStage (borderedBlocks mapBorder map_border_length map_border_at
-  bordered_blocks_length bordered_block_at nextFamily subst_borderedBlocks)
+open TerminalSourceFamilyStage (borderedBlocks map_border_length map_border_at bordered_blocks_length
+  bordered_block_at nextFamily subst_borderedBlocks)
 open TerminalSourceFamilyTable (tableSize familyAt profile familyTable childAt childTable child_table_at
   restoreRows family_at_succ)
 

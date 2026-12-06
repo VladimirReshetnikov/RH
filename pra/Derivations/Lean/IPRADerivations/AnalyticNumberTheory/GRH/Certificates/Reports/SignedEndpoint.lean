@@ -40,8 +40,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd_le)
 open LeanProofs.IPRA.Foundations.NegativeTranslation (CPRAAx proof_translation qf_conservative)
 open scoped Fm
-open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num)
+open LeanProofs.ConciseIPRA.PTm (zero)
+open LeanProofs.IPRA.PTm (monus)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 

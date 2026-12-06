@@ -11,17 +11,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedKernelGeometricBuffer
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalHorner (qadd qmul qzero evaluate subst_evaluate)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianRationalHorner (qadd qmul qzero evaluate)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_canonical qone_canonical)
-open GaussianRationalReciprocal (qone power power_zero power_succ)
+open GaussianRationalReciprocal (qone power_zero power_succ)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalMonicReduction (singleton singleton_length singleton_evaluation)
 open GaussianTranslatedNonconstant (recode_eq)
-open GaussianRationalPolynomialBuffers (added leftPad added_length pad_length pad_evaluation added_evaluation
-  subst_added subst_leftPad)
-open GaussianRationalPolynomialProduct (product product_length product_evaluation subst_product)
-open GaussianRationalFiniteGeometric (body body_at geometricSum subst_geometricSum)
+open GaussianRationalPolynomialBuffers (added leftPad pad_length pad_evaluation added_evaluation)
+open GaussianRationalPolynomialProduct (product product_length product_evaluation)
+open GaussianRationalFiniteGeometric (body body_at geometricSum)
 open GaussianRationalFiniteSum (sum sum_zero sum_shift_first sum_congr_bounded
   multiplyBody multiply_body_at sum_multiply)
 open scoped Fm

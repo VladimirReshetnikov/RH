@@ -21,7 +21,7 @@ open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalRiemannRefinement (sum_distance termsDistance weight leftSum)
+open GaussianRationalRiemannRefinement (sum_distance termsDistance weight)
 open GaussianCompactRiemannName (grid sampleBody sampleData quadrature sample_body_at)
 open GaussianCoefficientNameBounds (unit_positive)
 

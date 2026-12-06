@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianCompactZeroWidth
 open_ipra
 open GaussianCompactRiemannName (sample quadrature)
 open GaussianRationalHorner (qzero)
-open GaussianRationalMetric (distanceBounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameEquivalence (crossEquivalent)
 

@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalFiniteProduct (qprod)
 open GaussianRationalMetric (qnormSq squaredTolerance)
 open GaussianRationalProductWitness (normNumerator normDenominator subst_normNumerator subst_normDenominator)
-open GaussianSampleProductMargin (product_margin_iff normNumeratorProduct normDenominatorProduct)
+open GaussianSampleProductMargin (product_margin_iff)
 open GaussianSampleMarginComparison (row_norm_cap_iff norm_denominator_positive selectedMargin selected_margin_iff)
 open RationalArgmin (rationalLE)
 open RationalIntegerNormalization (normalize)

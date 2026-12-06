@@ -19,7 +19,7 @@ open_ipra
 open GaussianEulerIntegrandName (decayF decayData decayPoint)
 open GaussianEulerDecayIncrement (decay_linear_increment)
 open GaussianGammaCanonicalExponent (constantF)
-open GaussianRationalHorner (qadd qmul qmul_canonical qzero positive_product)
+open GaussianRationalHorner (qadd qmul qmul_canonical positive_product)
 open GaussianRationalSyntheticDivision (qadd_congr qone qone_canonical)
 open GaussianRationalMetric (distanceBounded qnegative qsub)
 open GaussianPositiveRationalLogarithm (fraction)

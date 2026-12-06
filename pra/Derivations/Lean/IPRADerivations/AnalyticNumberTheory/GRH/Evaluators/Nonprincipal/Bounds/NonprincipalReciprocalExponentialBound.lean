@@ -25,12 +25,12 @@ open ExponentialMajorant (Ee Ee_zero Ee_succ exp_majorant)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianFactorBudget (power_positive)
 open GaussianRationalHorner (positive_product qmul)
-open GaussianRationalMetric (bounded bounded_of_same_denominator)
+open GaussianRationalMetric (bounded)
 open GaussianRationalPolynomialExponential
   (inverseFactorial inverse_factorial_represents factorial_positive scalarSum
     scalar_sum_zero scalar_sum_succ)
 open GaussianRationalPowerDifference (bounded_sum_same)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_power power qone_bounded)
+open GaussianRationalReciprocal (bound_congr bounded_power power qone_bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

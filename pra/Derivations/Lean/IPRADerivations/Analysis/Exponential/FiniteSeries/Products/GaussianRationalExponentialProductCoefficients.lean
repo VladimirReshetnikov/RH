@@ -17,10 +17,10 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalExponentialProductCoefficients
 
 open_ipra
-open GaussianRationalHorner (qzero qadd qmul evaluate)
+open GaussianRationalHorner (qadd qmul evaluate)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr canonicalCoefficients)
 open GaussianRationalPolynomialProduct (product product_length product_canonical product_evaluation)
-open GaussianRationalPolynomialExponential (stage stage_length stage_canonical inverseFactorial)
+open GaussianRationalPolynomialExponential (stage stage_length inverseFactorial)
 open GaussianRationalPolynomialPowers (powerPrefix prefix_length)
 open GaussianRationalCoefficientScaling (scaled scaled_length evaluation_linearity)
 open GaussianRationalPolynomialBuffers (leftPad pad_length pad_evaluation added added_length added_evaluation)

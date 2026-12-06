@@ -20,14 +20,14 @@ open_ipra
 open GaussianGammaCanonicalExponent
   (source gammaF gamma_regular constantF constant_at constant_regular differenceF differenceData difference_regular
     harmonicPoint productF productData product_regular)
-open GaussianGammaFiniteApproximantName (pF pData exponentialInputData exponential_input p_regular)
-open GaussianNameArithmetic (addF addData add_fast add_equivalent multiplyF multiplyData multiply_fast)
+open GaussianGammaFiniteApproximantName (pF pData exponentialInputData exponential_input)
+open GaussianNameArithmetic (addF addData add_equivalent multiplyF multiplyData multiply_fast)
 open GaussianNameRingLaws (add_commutative multiply_commutative multiply_associative distributive)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_refl cross_symm cross_trans cross_to_diagonal)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianRationalHorner (canonical ofGaussian qmul qzero)
-open GaussianRationalMetric (qsub qnegative)
+open GaussianRationalHorner (ofGaussian qmul)
+open GaussianRationalMetric (qnegative)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianGammaWeierstrassFactors (width harmonicArgument)
 

@@ -23,7 +23,7 @@ stands for `d = i + 1`.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerBudget (BudgetBelow budget_below log_absorb mul_one')
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerBudget (BudgetBelow budget_below log_absorb)
 open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell clog_bracket)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)

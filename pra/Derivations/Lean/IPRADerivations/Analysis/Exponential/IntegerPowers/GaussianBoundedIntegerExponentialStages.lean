@@ -23,7 +23,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianBoundedIntegerExponentialStages
 
 open_ipra
-open GaussianRationalHorner (canonical qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalReciprocal (power)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalMetric (bounded distanceBounded)

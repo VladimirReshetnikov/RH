@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.RationalHarmonicIntervalProduct
 
 open_ipra
 open RationalHarmonicInterval (interval common numerator horizon at_common common_value common_canonical)
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (hB)
 open Products (fact)
 open GaussianRationalHorner (qadd)
 open RationalGaussianEmbedding (embed)

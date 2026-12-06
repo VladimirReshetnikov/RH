@@ -20,12 +20,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (isP isP_01 prime_of_isP isP_of_prime)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (add_lt_left)
-open GaussianRationalFiniteProduct (qprod product_zero product_succ product_index_congr product_canonical
-  product_split offset_at product_congr_bounded)
+open GaussianRationalFiniteProduct (qprod product_zero product_succ product_index_congr product_split
+  offset_at product_congr_bounded)
 open GaussianRationalProductAlgebra (oneTerms product_one_of_terms)
-open GaussianRationalRectangularProduct (row row_at row_succ rectangle rectangle_at rectangleBody rowBody swap swap_at transpose)
-open GaussianRationalHorner (qmul qzero canonical)
+open GaussianRationalRectangularProduct (row row_at row_succ rectangle rectangle_at rowBody swap swap_at
+  transpose)
+open GaussianRationalHorner (qmul qzero)
 open GaussianRationalMetric (qsub qsub_canonical subst_qsub)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qone qone_canonical)
 open GaussianReciprocalHorner (qmul_one_right)
@@ -35,7 +35,7 @@ open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianEulerCorrection (correction factor factor_at factor_inactive factor_active mask_cases)
 open ChangedLevelPrimeChain (level edge edge_le_target subst_level subst_edge)
 open ChangedLevelPrimeMask (mask firstPrimeBit introductions introductions_succ introduction_count
-  subst_mask subst_firstPrimeBit subst_introductions)
+  subst_firstPrimeBit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

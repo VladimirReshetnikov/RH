@@ -20,7 +20,7 @@ open_ipra
 open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical represents represents_congr
   qzero qadd canonical_unique positive_product)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GammaCanonicalFactors (factorNumerator factorDenominator finiteSum finiteTail tailDenominator summand)
+open GammaCanonicalFactors (finiteSum finiteTail tailDenominator summand)
 open GaussianRationalFiniteSum (sum sum_canonical)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

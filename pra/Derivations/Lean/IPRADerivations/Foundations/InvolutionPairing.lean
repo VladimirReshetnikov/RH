@@ -28,7 +28,7 @@ contributes the product `F(i) F(σ(i))` once, and every fixed point contributes 
 namespace LeanProofs.IPRA.Foundations.InvolutionPairing
 
 open_ipra exports
-open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sum_perm sg_lt sg_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (sum_ones)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)

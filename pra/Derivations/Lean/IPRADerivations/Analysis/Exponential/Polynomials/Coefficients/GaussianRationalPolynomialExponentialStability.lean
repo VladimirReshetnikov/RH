@@ -24,7 +24,7 @@ open GaussianRationalPolynomialPowers (powerPrefix)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside index_decompose)
 open GaussianRationalPolynomialPowerSupport (min_product low_power_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

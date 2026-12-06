@@ -9,7 +9,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonrealEulerPositivity
 
 open_ipra
-open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (re im mul normSq normSq_eval)
+open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (re mul normSq normSq_eval)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

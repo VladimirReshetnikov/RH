@@ -26,7 +26,7 @@ open GaussianRationalMetric (distanceBounded bounded)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameEquivalence (crossEquivalent)
-open ComplexLogarithmRemainder (oneCode scale normSq)
+open ComplexLogarithmRemainder (oneCode normSq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

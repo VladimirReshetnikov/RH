@@ -16,13 +16,13 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerExponentCompactBounds
 
 open_ipra
-open GaussianRationalHorner (positive_product qadd qmul)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianCompactLogarithmBounds (domain)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianEulerIntegrandName (coefficient decayPoint exponentF exponentData exponent_at)
+open GaussianEulerIntegrandName (coefficient exponentF exponentData exponent_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

@@ -13,7 +13,7 @@ from different bounded exponent vectors cannot collide.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.FiniteSetExponential (cB code cB_at rem_of_lt code_lt ev_curry_of_lt)
+open LeanProofs.IPRA.Foundations.FiniteSetExponential (code cB_at rem_of_lt code_lt ev_curry_of_lt)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Probability.ProductPower (dg)

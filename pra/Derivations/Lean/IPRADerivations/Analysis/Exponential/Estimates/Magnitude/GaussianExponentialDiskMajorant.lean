@@ -15,7 +15,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianExponentialDiskMajorant
 
 open_ipra
-open GaussianRationalHorner (qmul qadd represents represents_congr represents_rescale qadd_represents qmul_represents)
+open GaussianRationalHorner (qmul represents represents_congr represents_rescale qadd_represents
+  qmul_represents)
 open GaussianRationalMetric (bounded comparison_to_cleared)
 open GaussianRationalReciprocal (power bound_congr)
 open GaussianRationalPolynomialExponential (inverseFactorial inverse_factorial_represents scalarBody scalarSum

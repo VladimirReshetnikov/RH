@@ -11,9 +11,9 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderHarmonicBound
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt harmonic_lw S_mono psi_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam Lw lamB)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam Lw)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLambda (AB Sw harmonic_sandwich)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (lw_fact_zero lw_fact_succ)
 open LeanProofs.IPRA.Analysis.Products (fact)

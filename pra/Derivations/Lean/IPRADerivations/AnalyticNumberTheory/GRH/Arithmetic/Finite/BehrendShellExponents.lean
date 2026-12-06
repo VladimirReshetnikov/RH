@@ -10,7 +10,7 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellExponents
 
 open_ipra
-open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed subst_packed packed_lt)
+open LeanProofs.IPRA.Foundations.ConstantRadixPacking (subst_packed packed_lt)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_entry sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (ord)

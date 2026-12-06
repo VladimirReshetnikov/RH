@@ -29,9 +29,9 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt psi_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.StepAt (Pq Pq_scaled_upper stage_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (sN stage_advance p4_mono StageSizeBounds stage_index_le le_sN shift_one_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTThresholds (Dq Q3 J_spec)
+open LeanProofs.IPRA.AnalyticNumberTheory.PNTThresholds (Dq J_spec)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le cancel_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (cancel_pos)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Analysis.Products (fact)
 

@@ -20,19 +20,17 @@ namespace LeanProofs.IPRA.Analysis.GaussianRobinMeshExponential
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval (eb Bt one_le_Bt dt st c3)
 open GaussianRobinMeshLogDecomposition (baseData reducedData integerData integerF)
-open GaussianRobinOddLogarithmName (inputs)
 open GaussianRobinOddExponential (oddF constantF)
 open GaussianGammaCanonicalExponent (constant_regular)
 open GaussianGammaCanonicalExponent (source)
 open GaussianRobinLogarithmParity (native)
-open GaussianMeshLogSign (positiveIdentity positiveF positiveData)
+open GaussianMeshLogSign (positiveIdentity)
 open GaussianGammaFiniteApproximantName (logF log_regular exponential_input)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalHorner
   (ofGaussian ofGaussian_represents qmul qmul_canonical ofGaussian_canonical qmul_represents
     canonical_unique represents_congr positive_product)
 open GaussianRationalSyntheticDivision (rescale_to)
-open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm)
 open GaussianEuclideanDistanceName (pointCN)
 open ComplexLogarithmRemainder (oneCode scale)

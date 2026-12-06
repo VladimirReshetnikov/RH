@@ -21,9 +21,9 @@ open GaussianPositiveRealArithmetic
   (positive positiveTerms positive_congr positive_sum natural_representation)
 open GaussianPositiveExponentialProduct (positive_coefficient positive_scalar_sum scalar_le_add)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody inverseFactorial factorial_positive)
-open GaussianRationalExponentialTail (scalarPrefix shiftedBody tail prefix_split prefix_succ)
+open GaussianRationalExponentialTail (scalarPrefix tail prefix_split prefix_succ)
 open GaussianScalarExponentialDiagonal (coefficient)
-open GaussianRationalHorner (qadd qmul represents canonical represents_congr positive_product scalar_congr)
+open GaussianRationalHorner (qmul represents canonical represents_congr positive_product scalar_congr)
 open GaussianRationalFiniteSum (sum_canonical sum_index_congr)
 open GaussianDominantPairAlgebra
   (radiusPoint radiusNumerator radius_represents radius_numerator_norm radius_multiply radius_power radius_bounded)

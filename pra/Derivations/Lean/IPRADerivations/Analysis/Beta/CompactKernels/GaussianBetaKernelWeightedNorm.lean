@@ -18,9 +18,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianBetaKernelWeightedNorm
 
 open_ipra
 open GaussianEulerBetaPolynomialPrimitive (base kernel base_length)
-open GaussianRationalHorner (qmul qzero positive_product)
+open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (qnegative)
-open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qadd_congr)
+open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open GaussianRationalPolynomialDilation (weightedNorm dilated dilated_lookup)
 open GaussianCoefficientL1 (qL1_congr prefixNorm)
 open GaussianRationalL1 (qL1)

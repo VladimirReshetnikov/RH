@@ -20,7 +20,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianPositiveExponentialMajorant
 
 open_ipra
-open GaussianPositiveRealArithmetic (positive sign)
+open GaussianPositiveRealArithmetic (positive)
 open GaussianPositiveExponentialProduct (positive_scalar_sum scalar_sum_submultiplicative)
 open GaussianRationalNaturalScale (naturalPoint natural_point_add)
 open GaussianRationalPolynomialExponential (scalarSum factorial_positive)

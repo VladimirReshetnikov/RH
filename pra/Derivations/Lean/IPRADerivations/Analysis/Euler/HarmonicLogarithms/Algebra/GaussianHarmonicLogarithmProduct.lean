@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianHarmonicLogarithmProduct
 
 open_ipra
-open GaussianHarmonicLogarithmName (nameF data sample observation sample_at name_regular clock)
+open GaussianHarmonicLogarithmName (nameF data sample sample_at name_regular clock)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den distance_triangle_same distance_symmetric)
 open GaussianCoefficientNameBounds (unit unit_positive)

@@ -37,7 +37,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Euler (shift_cop)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorSplit (mul_cancel)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.DiophantineNumberTheory.UnitInvolution (sB s_at unit_perm pair_mul fixed_sq succ_lt_of)
-open LeanProofs.IPRA.Foundations.InvolutionPairing (LB EB inst2_LB inst2_EB inst2_pw pair_count pair_prod)
+open LeanProofs.IPRA.Foundations.InvolutionPairing (LB EB inst2_EB inst2_pw pair_count pair_prod)
 open LeanProofs.IPRA.Foundations.BoundedReflection (exB wit ex_elim ex_none)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

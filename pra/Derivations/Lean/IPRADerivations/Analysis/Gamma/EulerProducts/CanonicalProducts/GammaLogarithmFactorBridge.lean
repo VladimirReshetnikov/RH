@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GammaLogarithmFactorBridge
 
 open_ipra
 open LogarithmRemainder (denominator)
-open ComplexLogarithmRemainder (add scale series mul)
+open ComplexLogarithmRemainder (add scale)
 open GaussianRootAlgebra (equal equal_symm equal_of_values re_add im_add re_scale im_scale re_neg im_neg)
 open GammaCanonicalFactors (factorNumerator factorDenominator factorDenominator_positive)
 open ComplexLogarithmName (finiteNumerator finiteDenominator)

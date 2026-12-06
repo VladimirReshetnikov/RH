@@ -23,8 +23,9 @@ open_ipra
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast multiply_equivalent)
 open GaussianNameEquivalence (crossEquivalent cross_to_diagonal cross_trans cross_symm diagonal_refl)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaFoldedApproximantBalance (tail_factor_identity euler_factor_identity exponential_product_equivalent
-  tailExpF tailExpData tailProductF tailProductData correctionExpF correctionExpData eulerProductF eulerProductData)
+open GaussianGammaFoldedApproximantBalance (tail_factor_identity euler_factor_identity
+  exponential_product_equivalent tailExpF tailExpData tailProductF tailProductData correctionExpF
+  correctionExpData)
 open GaussianGammaFoldedExponentBalance (correctionF correctionData correction_fast)
 open GaussianGammaFiniteApproximantName (pF pData p_regular qF qData exponentialInputData exponential_input)
 open GaussianGammaPerturbationExponent (deltaF deltaData delta_regular delta_envelope numerator slack tail_plus_delta)

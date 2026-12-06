@@ -16,7 +16,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianHarmonicIntervalPower
 
 open_ipra
-open RationalHarmonicInterval (interval numerator horizon common_value common_canonical)
+open RationalHarmonicInterval (interval numerator horizon common_value)
 open GaussianRationalHorner (qzero qadd)
 open GaussianRationalNaturalScale (natScale)
 open RationalGaussianEmbedding (embed native)

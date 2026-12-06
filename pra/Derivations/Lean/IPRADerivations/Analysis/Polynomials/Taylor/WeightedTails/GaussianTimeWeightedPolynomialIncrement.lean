@@ -15,11 +15,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianTimeWeightedPolynomialIncrement
 
 open_ipra
-open GaussianRationalHorner (evaluate qadd qmul qzero qmul_canonical canonical positive_product)
+open GaussianRationalHorner (evaluate qadd qmul canonical positive_product)
 open GaussianRationalMetric (qsub bounded)
 open GaussianRationalFirstOrderPolynomial (slope remainder)
 open GaussianRationalUniformFirstOrderPolynomial (constant slopeConstant)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qadd_sub_cancel qzero_add)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
 open GaussianRationalPowerDifference (product_difference bounded_sum_same)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)

@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaEulerHead
 
 open_ipra
 open GaussianRationalFiniteProduct (qprod product_zero product_succ product_split)
-open GaussianRationalHorner (qadd qmul ofGaussian ofGaussian_represents positive_product canonical)
+open GaussianRationalHorner (qadd qmul ofGaussian ofGaussian_represents positive_product)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianRationalReciprocal (bound_congr bounded_sum bounded_product_one qone_bounded)
 open GaussianRationalMetric (bounded bounded_iff)

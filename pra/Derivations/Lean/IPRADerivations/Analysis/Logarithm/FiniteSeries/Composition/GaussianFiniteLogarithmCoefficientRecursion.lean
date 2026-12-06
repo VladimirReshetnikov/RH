@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianFiniteLogarithmCoefficientRecursion
 
 open_ipra
-open GaussianRationalHorner (qzero qmul)
+open GaussianRationalHorner (qzero)
 open GaussianRationalSyntheticDivision (qmul_congr canonicalCoefficients)
 open GaussianRationalPolynomialProduct (product)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside cauchySum term termBody data)

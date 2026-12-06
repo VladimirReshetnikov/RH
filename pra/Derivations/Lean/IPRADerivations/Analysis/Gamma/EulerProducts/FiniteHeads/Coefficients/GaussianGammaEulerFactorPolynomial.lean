@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaEulerFactorPolynomial
 
 open_ipra
-open GaussianRationalHorner (qadd qmul evaluate ofGaussian)
+open GaussianRationalHorner (evaluate ofGaussian)
 open GaussianRationalSyntheticDivision (qone qadd_congr)
 open GaussianGammaHarmonicIncrement (reciprocalPoint)
 open GaussianRationalPolynomialBuffers (leftPad added)
@@ -24,7 +24,7 @@ open GaussianGammaLinearCoefficient (monomial monomial_length)
 open GaussianRationalPolynomialDilation (weightedNorm)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalSyntheticBounds (natCode)
-open GaussianEuclideanDistanceName (fraction fraction_order)
+open GaussianEuclideanDistanceName (fraction_order)
 open GaussianRationalL1 (qL1)
 open RationalArgmin (rationalLE)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)

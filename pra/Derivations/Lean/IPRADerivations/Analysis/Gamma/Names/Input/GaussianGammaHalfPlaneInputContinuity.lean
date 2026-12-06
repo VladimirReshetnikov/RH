@@ -21,7 +21,7 @@ open GaussianGammaEncodingRescaling (fraction_rescale fraction_denominator_congr
   rescaled_source original_C7_rescale)
 open GaussianGammaReciprocalInverse (lambdaNumerator lambdaDenominator inverseF inverseData
   lambda_positive inverse_regular inverse_disk inverse_product gammaF gammaData original_gamma_inverse)
-open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
+open GaussianNameEquivalence (cross_symm cross_trans)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator denominator_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalMetric (distanceBounded)

@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords
   (digit subst_digit digit_bound count subst_count word subst_word word_lookup entriesEqual tuple_transfer
     encode_entries encode_word retained_bound distinct subst_distinct distinct_at retained_position_unique checker_reflection)
 open TerminalRowRanks (rank rankVector subst_rankVector rank_vector_at belowB below_at selectedRowB)
-open TerminalRowOrdering (byRank inverseRank inverse_rank_at inverse_rank_value)
+open TerminalRowOrdering (inverseRank inverse_rank_at inverse_rank_value)
 open TerminalRowIncreasing (increasingRows subst_increasingRows increasing_rank_entry)
 open TerminalRowMultiplicity (digitRows subst_digitRows digit_rows_at rankedWord subst_rankedWord ranked_word_digit ranked_word_bound)
 open TerminalRowFiberWords (permutedWord subst_permutedWord permuted_word_at orderingOrdinal)

@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaLogExponentContinuity
 
 open_ipra
 open GaussianGammaFiniteApproximantName (logF logExponentF logExponentData log_regular log_exponent_regular)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianRationalHorner (ofGaussian qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnegative)
 open GaussianRationalReciprocal (bound_congr bounded_negative)

@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalFiniteExponentialEuler
 
 open_ipra
-open GaussianRationalHorner (qzero qmul)
+open GaussianRationalHorner (qzero)
 open GaussianRationalSyntheticDivision (qmul_congr canonicalCoefficients)
 open GaussianRationalPolynomialPowers (powerPrefix prefix_length)
 open GaussianRationalEulerCoefficients (euler euler_length)

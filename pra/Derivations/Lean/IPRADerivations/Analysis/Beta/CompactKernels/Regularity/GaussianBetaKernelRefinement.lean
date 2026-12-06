@@ -16,9 +16,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianBetaKernelRefinement
 
 open_ipra
-open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical canonical_unique positive_product)
+open GaussianRationalHorner (ofGaussian_represents ofGaussian_canonical canonical_unique positive_product)
 open GaussianBetaKernelExponential (base kernel)
-open GaussianRationalReciprocal (qone)
 open ComplexLogarithmRemainder (scale oneCode)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open RationalArgmin (rationalLE)

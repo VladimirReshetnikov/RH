@@ -34,7 +34,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.FermatTwoSquares
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm dmu)
-open LeanProofs.IPRA.Combinatorics.IndependentSets (half_double half_double_succ)
+open LeanProofs.IPRA.Combinatorics.IndependentSets (half_double_succ)
 open LeanProofs.IPRA.DiophantineNumberTheory.PairProduct (sqB)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuadraticSupplements (root_of_sign minus_one_law)
 open LeanProofs.IPRA.DiophantineNumberTheory.ThueGrid (G1 G2 root_to_squares)

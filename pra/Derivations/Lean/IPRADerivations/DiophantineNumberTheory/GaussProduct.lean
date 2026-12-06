@@ -43,18 +43,18 @@ symbol `signBit`.
 namespace LeanProofs.IPRA.DiophantineNumberTheory.GaussProduct
 
 open_ipra exports
-open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.Signum (sg_zero)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime fact_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrSg prime_two inst2_mulB)
-open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionAssoc (sg_pos rem_small)
+open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionAssoc (sg_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (shift_cop prod_pw)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (inv inv_spec inv_cop mul_inv_rem)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open LeanProofs.IPRA.DiophantineNumberTheory.FoldedResidues (fold fold_small fold_large rem_pos)
-open LeanProofs.IPRA.DiophantineNumberTheory.FoldedPermutation (bF congrBF sB tB perm_data b_eq_succ_s)
-open LeanProofs.IPRA.DiophantineNumberTheory.EisensteinParity (rV eV bV rB eB bB mB idB inst2_rB inst2_eB inst2_bB
-  inst2_mB inst2_idB)
+open LeanProofs.IPRA.DiophantineNumberTheory.FoldedResidues (fold_small fold_large rem_pos)
+open LeanProofs.IPRA.DiophantineNumberTheory.FoldedPermutation (bF congrBF sB perm_data b_eq_succ_s)
+open LeanProofs.IPRA.DiophantineNumberTheory.EisensteinParity (rV eV rB eB bB mB idB inst2_rB inst2_eB
+  inst2_bB inst2_mB inst2_idB)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

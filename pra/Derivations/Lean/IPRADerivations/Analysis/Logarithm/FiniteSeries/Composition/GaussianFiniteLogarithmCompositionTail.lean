@@ -26,8 +26,8 @@ open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (power bound_congr bounded_product bounded_sum)
 open GaussianRationalPowerExpansion (partialSum conservationLeft remaining)
 open GaussianFiniteLogarithmPolynomial (composition)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

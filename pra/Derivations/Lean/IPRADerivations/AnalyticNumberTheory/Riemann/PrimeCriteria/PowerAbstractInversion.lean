@@ -34,8 +34,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN congrEqb' congrSg)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open Syn
 open scoped Fm
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (pred)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -118,8 +118,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow
   (reindex_positive_multiples inst2_scaledPositiveBody inst2_divisorIndicatorBody scaledPositive_at)
 open Syn
 open scoped Fm
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (pred)
 
 set_option autoImplicit false
 

@@ -17,15 +17,13 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianFiniteLogarithmBellIdentification
 
 open_ipra
-open GaussianRationalHorner (ofGaussian represents canonical canonical_unique)
-open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical canonicalCoefficients rescale_to)
+open GaussianRationalHorner (ofGaussian canonical_unique)
+open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical rescale_to)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient)
-open GaussianFiniteLogarithmPolynomial (composition polynomial)
+open GaussianFiniteLogarithmPolynomial (composition)
 open GaussianFiniteLogarithmLinearRecursion (linear linear_length linear_canonical linear_low linear_high)
 open GaussianRationalCoefficientRecursion (prefixEqual)
-open GaussianRationalEulerCoefficients (euler)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

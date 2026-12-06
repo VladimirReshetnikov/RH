@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerDecayRealSamples
 open_ipra
 open GaussianEulerIntegrandName (decayF decayData decayPoint)
 open GaussianRationalConjugation (point point_congr point_represents)
-open GaussianRationalHorner (represents represents_congr canonical canonical_unique canonical_congr)
+open GaussianRationalHorner (represents represents_congr canonical_unique canonical_congr)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalReciprocal (conjugate)
 open GaussianRationalMetric (bounded)

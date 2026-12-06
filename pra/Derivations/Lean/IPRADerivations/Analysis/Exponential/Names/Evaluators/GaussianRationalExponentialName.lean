@@ -23,7 +23,7 @@ open GaussianRationalHorner (canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody)
 open GaussianRationalExponentialTail (cutoff lastIndex precisionDenominator)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
 open GaussianEuclideanDistanceName (pointCN)
 

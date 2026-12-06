@@ -10,8 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthDiagonalWeights
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_not_dvd cof_eq_succ_pred pw_pos')
-open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_eq_of_eq rem_mul_congr_both rem_mul_right_congr
-  bezout_reduced₁ bezout_reduced₂)
+open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_eq_of_eq rem_mul_right_congr bezout_reduced₂)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 
 set_option autoImplicit false

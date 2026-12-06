@@ -12,10 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedBoundedSquareSummatio
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (positive_product qzero)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)
 open GaussianRationalFiniteSum (sum sum_canonical sum_index_congr)
 open GaussianRationalMonicReconstruction (active active_off active_on subst_active)

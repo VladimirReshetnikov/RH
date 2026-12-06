@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRobinLowerDecomposition
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval (eb Bt dt st c3 loN loD)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval (eb dt st c3 loN loD)
 open GaussianRobinLogarithmParity (native)
 open GaussianRobinOddLogarithmName (stored)
 open GaussianRationalHorner

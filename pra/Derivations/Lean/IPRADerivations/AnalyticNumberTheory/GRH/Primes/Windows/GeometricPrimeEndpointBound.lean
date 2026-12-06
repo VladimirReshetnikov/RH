@@ -13,9 +13,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
-open PrimeRemainderGeometricHinge (primeHinge crossing crossing_le crossing_at geometric_column_summand
+open PrimeRemainderGeometricHinge (primeHinge crossing crossing_le geometric_column_summand
   prime_entry_at_boundary positiveBody negativeBody)
-open GeometricMomentBoundary (Geometry primeGeometry column weightBody indexPower exponentAt pointwiseProduct)
+open GeometricMomentBoundary (primeGeometry column weightBody indexPower pointwiseProduct)
 open GeometricMomentRecurrence (lowerPowerMatrix prime_column_recurrence)
 open SignedGammaGeometricMoments (endpointNumerator endpoint_numerator_bound)
 

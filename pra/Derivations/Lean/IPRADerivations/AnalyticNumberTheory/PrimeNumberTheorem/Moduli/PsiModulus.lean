@@ -22,8 +22,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (q4_mono)
-open LeanProofs.IPRA.AnalyticNumberTheory.StageInduction (Aj Amin Jst sT stages s_ge cutoff_division)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTThresholds (Dq Q3)
+open LeanProofs.IPRA.AnalyticNumberTheory.StageInduction (Aj Amin Jst sT stages cutoff_division)
+open LeanProofs.IPRA.AnalyticNumberTheory.PNTThresholds (Dq)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Analysis.Products (fact)

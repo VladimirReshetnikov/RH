@@ -28,8 +28,8 @@ open TerminalBorderingRowOrder (border_filling_row_bound)
 open TerminalInterlacingWords (interlacingWords)
 open TerminalSourceHeightWords (decodedHeights heightRadix decoded_height_at subst_decodedHeights)
 open TerminalSourceFamilyTable (tableSize familyAt familyTable childAddress childAt childTable restoreRows
-  columns horizon rowColours columnColours profile subst_tableSize subst_columns subst_horizon
-  subst_familyTable family_at_zero seed_cell_length restore_rows_at)
+  columns horizon profile subst_tableSize subst_columns subst_horizon subst_familyTable family_at_zero
+  seed_cell_length restore_rows_at)
 open TerminalSourceFamilyTableBounds (child_address_bounded child_address_height_at)
 open TerminalSourceFamilyBranchLookup (memberBranch memberChild family_at_succ_branch_at)
 

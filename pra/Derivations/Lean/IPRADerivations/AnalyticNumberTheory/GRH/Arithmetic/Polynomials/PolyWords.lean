@@ -23,7 +23,7 @@ open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 open scoped Fm
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
 open LeanProofs.IPRA.PTm (monus num pred)

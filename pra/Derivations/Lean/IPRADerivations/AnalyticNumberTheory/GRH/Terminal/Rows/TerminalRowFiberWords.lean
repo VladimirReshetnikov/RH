@@ -13,8 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowFiberWords
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode tuple_coverage)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (code code_lt dg_lt ev_curry_of_lt)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
   (digit subst_digit digit_bound count distinct subst_distinct position subst_position encode_decode range_at)

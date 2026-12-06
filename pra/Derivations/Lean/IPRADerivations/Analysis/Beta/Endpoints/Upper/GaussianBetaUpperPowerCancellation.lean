@@ -18,14 +18,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianBetaUpperPowerCancellation
 
 open_ipra
 open GaussianGammaFiniteApproximantName (logF logExponentF logExponentData exponentialInputData exponential_input)
-open GaussianGammaEulerShift (negativeLogData negativeLogExpData)
+open GaussianGammaEulerShift (negativeLogData)
 open GaussianEulerIntegrandName (coefficient powerExponentF powerExponentData powerRadius powerF powerData)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianRationalHorner (qadd qzero positive_product ofGaussian canonical_unique represents_congr)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qmul_zero_left)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left)
 open GaussianRationalMatrixFiniteSums (minusOne)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)

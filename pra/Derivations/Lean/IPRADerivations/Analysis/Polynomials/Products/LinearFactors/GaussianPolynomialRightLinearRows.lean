@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianPolynomialRightLinearRows
 open_ipra
 open GaussianRationalHorner (qadd qmul)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianRationalPolynomialProduct (coefficient contribution contributionBody data product)
+open GaussianRationalPolynomialProduct (coefficient contributionBody data product)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

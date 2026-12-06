@@ -18,10 +18,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianPositiveRationalLogarithm
 
 open_ipra
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData)
+open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianRationalHorner (ofGaussian qmul represents positive_product canonical_unique represents_congr)
+open GaussianRationalHorner (ofGaussian qmul represents canonical_unique represents_congr)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open ComplexLogarithmRemainder (oneCode scale)
 

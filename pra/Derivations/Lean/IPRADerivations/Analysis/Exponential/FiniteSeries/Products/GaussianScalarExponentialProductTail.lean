@@ -18,10 +18,10 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianScalarExponentialProductTail
 
 open_ipra
-open GaussianRationalHorner (qzero qmul positive_product)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalHorner (qmul)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalReciprocal (bound_congr bounded_product)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalHornerPerturbation (bounded_sum_same_den)
 open GaussianScalarExponentialProductLowDegrees (buffer descending_at product highPart high_part_term
   evaluationData subst_evaluationData)

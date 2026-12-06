@@ -21,9 +21,9 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaWeierstrassFactors
 
 open_ipra
-open GaussianRationalHorner (ofGaussian qadd qmul qzero canonical)
+open GaussianRationalHorner (ofGaussian qadd qmul qzero)
 open GaussianRationalMetric (bounded distanceBounded qsub qnegative qnegative_canonical)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qzero_add)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qzero_add)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
 open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalFiniteProduct (qprod product_zero product_succ)

@@ -5,14 +5,13 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.Termina
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceFamilyTableBounds
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry entry_congr subst_entry)
-open TerminalBorderingColumns (inputs columnCount heightAt heightBound removed shorterHeight shorterHeights
-  input_column_count input_height_at input_height_bound shorter_height_at shorter_height_balance
-  subst_inputs subst_columnCount subst_heightAt subst_heightBound subst_shorterHeights)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry entry_congr)
+open TerminalBorderingColumns (inputs columnCount heightAt heightBound shorterHeight shorterHeights
+  input_column_count input_height_at input_height_bound shorter_height_at shorter_height_balance subst_inputs
+  subst_shorterHeights)
 open TerminalSourceFamilyTable (horizon columns columnColours rowColours tableSize profile childAddress)
 open TerminalSourceHeightWords (boundedHeights heightRadix heightSpace heightWord decodedHeights
-  bounded_height_at decoded_heights_bounded height_word_bound height_decode_pack subst_decodedHeights
-  subst_boundedHeights subst_heightRadix subst_heightSpace subst_heightWord)
+  bounded_height_at decoded_heights_bounded height_word_bound height_decode_pack subst_boundedHeights)
 
 open scoped Fm
 

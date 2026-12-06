@@ -9,7 +9,7 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalLevelReducedKey
 
 open_ipra
-open PrincipalLevelQuadraticForm (Form discriminant middle)
+open PrincipalLevelQuadraticForm (discriminant middle)
 open PrincipalLevelPositiveForm (positive_trailing trailingNat)
 open PrincipalLevelReductionStep (State valid reduced)
 

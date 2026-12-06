@@ -20,7 +20,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianFiniteLogarithmGeometricTail
 
 open_ipra
-open GaussianRationalHorner (qadd qmul evaluate horner)
+open GaussianRationalHorner (qmul evaluate horner)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (power bound_congr)
@@ -30,7 +30,6 @@ open GaussianFiniteLogarithmWeightedNorm (point)
 open GaussianFiniteLogarithmPolynomial (composition)
 open GaussianFiniteLogarithmCompositionTail (linearValue)
 open GaussianRationalPowerExpansion (partialSum)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

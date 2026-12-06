@@ -26,7 +26,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerBetaPolynomialPrimitive
 
 open_ipra
-open GaussianRationalHorner (qmul qadd canonical evaluate represents positive_product)
+open GaussianRationalHorner (qmul qadd canonical evaluate represents)
 open GaussianRationalMetric (qnegative qsub)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr canonicalCoefficients)
 open GaussianRationalReciprocal (qone reciprocal power)

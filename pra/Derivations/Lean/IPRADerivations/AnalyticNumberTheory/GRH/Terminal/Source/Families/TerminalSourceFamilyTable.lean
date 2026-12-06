@@ -16,10 +16,10 @@ open_ipra exports
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry entry_congr sequence sequence_length sequence_decode subst_entry subst_sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length empty subst_empty subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length empty subst_empty)
 open TerminalBorderingColumns (inputs columnCount heightBound shorterHeights
   subst_inputs subst_columnCount subst_heightBound subst_shorterHeights)
-open TerminalBorderingFillings (borderFilling subst_borderFilling)
+open TerminalBorderingFillings (borderFilling)
 open TerminalInterlacingWords (interlacingCount interlacingWords
   subst_interlacingCount subst_interlacingWords)
 open TerminalSourceFamilyStage (nextFamily branchStart next_family_at subst_nextFamily)

@@ -25,7 +25,6 @@ open GaussianRationalNaturalScale (natScale)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_two_errors distance_triangle_same distance_radius_mono_den)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent cross_trans)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

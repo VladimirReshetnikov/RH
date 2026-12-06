@@ -18,7 +18,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaEulerContinuityReference
 
 open_ipra
-open GaussianGammaFiniteApproximantName (logF logExponentF logExponentData qF qData log_exponent_regular)
+open GaussianGammaFiniteApproximantName (logExponentF logExponentData qF qData log_exponent_regular)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianGammaLogExponentContinuity (logRadius exponentRadius exponent_input exponent_bound)
 open GaussianRationalHorner (qmul positive_product ofGaussian)

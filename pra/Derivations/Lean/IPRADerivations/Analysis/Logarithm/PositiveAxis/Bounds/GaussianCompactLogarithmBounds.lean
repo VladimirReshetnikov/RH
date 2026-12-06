@@ -16,9 +16,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianCompactLogarithmBounds
 
 open_ipra
 open GaussianPositiveRationalLogarithm (fraction source sample logF data name_regular)
-open GaussianPositiveRationalLogarithmVariation (native crossNumerator cross_norm)
+open GaussianPositiveRationalLogarithmVariation (native cross_norm)
 open RationalHarmonicIntervalVariation (gap)
-open GaussianRationalHorner (ofGaussian positive_product represents_congr)
+open GaussianRationalHorner (positive_product represents_congr)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)

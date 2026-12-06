@@ -19,7 +19,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaAdjacentCutoff
 
 open_ipra
 open GaussianRationalHorner (qmul ofGaussian)
-open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianNameEquivalence (diagonalEquivalent crossEquivalent cross_refl cross_symm cross_trans cross_to_diagonal)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)

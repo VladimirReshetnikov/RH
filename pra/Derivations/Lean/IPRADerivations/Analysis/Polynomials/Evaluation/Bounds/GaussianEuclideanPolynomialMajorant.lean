@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEuclideanPolynomialMajorant
 
 open_ipra
-open GaussianRationalHorner (qmul horner)
+open GaussianRationalHorner (horner)
 open GaussianRationalSyntheticDivision (qone qadd_congr)
 open GaussianRationalSumMajorant (majorized majorized_congr)
 open GaussianRationalL1 (qL1)

@@ -18,8 +18,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalUniformFirstOrderPolynomial
 open_ipra
 open GaussianRationalVariableHornerBudget (size size_succ denominator denominator_positive)
 open GaussianRationalFirstOrderPolynomial (paddedQuotient slope remainder padded_length)
-open GaussianRationalHorner (positive_product evaluate horner qadd)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalHorner (evaluate horner qadd)
+open GaussianRationalMetric (bounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalSyntheticDivision (quotient)
 open GaussianEuclideanResidualRadius (coefficientBounds)

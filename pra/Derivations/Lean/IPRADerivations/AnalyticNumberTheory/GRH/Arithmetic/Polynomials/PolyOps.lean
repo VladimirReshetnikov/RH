@@ -25,8 +25,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage
 open scoped Fm
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
-open LeanProofs.ConciseIPRA.Syn (var)
+open LeanProofs.IPRA.PTm (monus num)
 
 variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
 

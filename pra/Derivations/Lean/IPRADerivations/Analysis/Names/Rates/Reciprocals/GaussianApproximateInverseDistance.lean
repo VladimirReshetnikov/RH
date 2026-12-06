@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianApproximateInverseDistance
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianRationalHorner (qmul positive_product)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono distance_triangle_same)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)

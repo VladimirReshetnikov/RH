@@ -25,7 +25,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockTests (one_le_mul)
-open LeanProofs.IPRA.AnalyticNumberTheory.StepCondition (DecLin DecCst mul_le2)
+open LeanProofs.IPRA.AnalyticNumberTheory.StepCondition (DecLin DecCst)
 open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell muP BP clog_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.StepAt (Pq step_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)

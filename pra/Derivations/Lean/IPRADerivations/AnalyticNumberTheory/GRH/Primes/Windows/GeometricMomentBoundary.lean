@@ -11,7 +11,7 @@ set_option maxHeartbeats 500000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeometricMomentBoundary
 
 open_ipra
-open LeanProofs.IPRA (addBody shiftBody inst2_shiftBody)
+open LeanProofs.IPRA (shiftBody inst2_shiftBody)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open PrimeRemainderGeometricHinge (primeHinge crossing crossing_at crossing_le geometric_column_summand

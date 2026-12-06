@@ -28,7 +28,6 @@ open GaussianEuclideanDistanceName (fraction fraction_represents)
 open RationalArgmin (rationalLE)
 open GaussianCoefficientL1 (prefixNorm coefficientNorm)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

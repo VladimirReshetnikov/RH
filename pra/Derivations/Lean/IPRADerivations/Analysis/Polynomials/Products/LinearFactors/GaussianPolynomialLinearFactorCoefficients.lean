@@ -21,7 +21,6 @@ open GaussianRationalPolynomialProduct (product coefficient contribution coeffic
 open GaussianRationalLinearProduct (padded_inside padded_congr)
 open GaussianRationalMonicReduction (singleton)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -31,7 +31,6 @@ open GaussianRationalHorner (canonical ofGaussian qadd)
 open GaussianRationalMetric (bounded qnegative qsub)
 open GaussianRationalMatrixFiniteSums (minusOne negative_as_minusOne)
 open GaussianRationalNaturalScale (naturalPoint)
-open GaussianDominantPairAlgebra (radiusPoint)
 open LeanProofs.IPRA (pw_base_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

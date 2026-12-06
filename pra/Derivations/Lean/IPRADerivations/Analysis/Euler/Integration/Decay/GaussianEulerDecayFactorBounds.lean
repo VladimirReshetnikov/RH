@@ -23,9 +23,9 @@ open GaussianPositiveRationalExponentialDecay
   (expF negF negData inverseData inverseQuery inverse_sample_at degree_in_cutoff
     named_negative_is_reciprocal actual_positive_input exact_reciprocal_weighted_decay doubled_monomial)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianRationalPolynomialExponential (scalarSum scalarBody)
+open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_bounded radius_power)
-open GaussianRationalHorner (ofGaussian positive_product canonical_unique represents_congr qmul qmul_canonical qzero)
+open GaussianRationalHorner (canonical_unique represents_congr qmul qmul_canonical qzero)
 open GaussianRationalMetric (bounded qnegative qsub)
 open GaussianRationalReciprocal (reciprocal power bound_congr bounded_product_one bounded_sum)
 open GaussianRationalSyntheticDivision (qsub_congr qmul_congr qzero_add)

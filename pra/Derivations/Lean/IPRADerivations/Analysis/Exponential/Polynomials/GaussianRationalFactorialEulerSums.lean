@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalFactorialEulerSums
 
 open_ipra
-open GaussianRationalHorner (qzero qmul canonical represents canonical_unique)
+open GaussianRationalHorner (qzero qmul represents canonical_unique)
 open GaussianRationalSyntheticDivision (qmul_congr canonicalCoefficients rescale_to)
 open GaussianRationalPolynomialExponential (inverseFactorial inverse_factorial_represents inverse_factorial_canonical factorial_positive)
 open GaussianRationalNaturalScale (naturalPoint natScale natScale_congr)
@@ -28,7 +28,6 @@ open GaussianRationalPolynomialProduct (product product_length)
 open GaussianRationalPolynomialExponentialCoefficients (coefficientSum data term termBody term_at)
 open GaussianRationalFiniteSum (sum)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -30,7 +30,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionAssoc (rem_small)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (shift_cop)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (inv res res_spec res_unique res_lt res_cop)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (res res_spec res_unique res_lt res_cop)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -16,9 +16,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianPositiveExponentialProduct
 
 open_ipra
 open GaussianPositiveRealArithmetic
-open GaussianRationalHorner (qzero qadd qmul)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody)
-open GaussianScalarExponentialProductLowDegrees (buffer product highPart evaluationData)
+open GaussianScalarExponentialProductLowDegrees (buffer product highPart)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open RationalArgmin (rationalLE)

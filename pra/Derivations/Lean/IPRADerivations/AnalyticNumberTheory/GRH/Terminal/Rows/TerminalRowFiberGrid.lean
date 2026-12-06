@@ -23,7 +23,7 @@ open TerminalRowIncreasing (increasingWordBit subst_increasingWordBit increasing
   increasing_word_bit_reflection ranked_word_increasing_bit)
 open TerminalRowMultiplicity (digitRows subst_digitRows rankedWord subst_rankedWord ranked_word_bound)
 open TerminalRowFiberWords (permutedWord subst_permutedWord orderingOrdinal subst_orderingOrdinal
-  ordering_ordinal_bound permuted_word_bound permuted_word_of_ordering)
+  ordering_ordinal_bound permuted_word_of_ordering)
 open TerminalRowFiberBijection (permuted_word_fiber)
 
 set_option autoImplicit false

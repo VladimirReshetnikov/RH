@@ -24,7 +24,6 @@ open GammaEulerMesh (numerator commonSample sample common_value common_canonical
   factorial_positive factorial_quotient synchronous_samples sample_range)
 open RationalArgmin (rationalLE rationalLE_congr)
 open RationalValueBounds (upper upper_mono upper_triangle upper_order_left radius radius_of_upper)
-open RationalSupMetric (denominatorOf)
 open GaussianRationalSyntheticBounds (natCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

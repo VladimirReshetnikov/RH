@@ -23,11 +23,11 @@ open GaussianRationalPowerDifference (bounded_sum_one)
 open ComplexLogarithmRemainder (re im normSq)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq)
 open GaussianEulerIntegrandName (coefficient)
-open GaussianRationalHorner (qadd canonical positive_product)
+open GaussianRationalHorner (qadd)
 open GaussianRationalConjugation (point)
 open GaussianRationalMetric (bounded)
 open GaussianRationalSyntheticBounds (natCode)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

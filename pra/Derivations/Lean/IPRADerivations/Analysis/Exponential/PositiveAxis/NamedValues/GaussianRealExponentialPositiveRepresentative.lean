@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRealExponentialPositiveRepresentative
 open_ipra
 open RationalGaussianEmbedding (embed native)
 open RationalSupMetric (numeratorOf denominatorOf)
-open GaussianRationalHorner (ofGaussian represents canonical_unique represents_congr positive_product qadd)
+open GaussianRationalHorner (ofGaussian canonical_unique represents_congr positive_product qadd)
 open GaussianRationalConjugation (point)
 open GaussianExponentialRealPart (squareF squareData doubleRealF doubleRealData)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)

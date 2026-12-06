@@ -12,8 +12,8 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendDigitShell
 
 open_ipra
-open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed packed_digit weightedDigitBody weighted_digit_body_at)
-open LeanProofs.IPRA.Foundations.MixedRadix (Cd Pl dP inst2_dP)
+open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed packed_digit weighted_digit_body_at)
+open LeanProofs.IPRA.Foundations.MixedRadix (Cd Pl inst2_dP)
 open LeanProofs.IPRA.Foundations.MixedRadixExpansion (dgB inst2_dgB reencode)
 open FiniteLargestFiber (count selectedClass selected_class_count)
 open WeightedDigitSphere (digitsBelow squaredLength)

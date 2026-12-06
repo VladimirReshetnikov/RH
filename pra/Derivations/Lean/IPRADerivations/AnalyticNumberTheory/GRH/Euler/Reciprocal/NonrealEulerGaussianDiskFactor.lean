@@ -9,7 +9,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonrealEulerGaussianDiskFactor
 
 open_ipra
-open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (re im mul scale oneCode normSq normSq_eval)
+open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (re mul scale oneCode normSq normSq_eval)
 open LeanProofs.IPRA.Analysis.GaussianRootAlgebra
   (sub re_sub im_sub re_scale im_scale re_one im_one re_mul im_mul)
 open NonrealEulerDiskFactor (firstFactor secondFactor disk_factor_nonnegative)

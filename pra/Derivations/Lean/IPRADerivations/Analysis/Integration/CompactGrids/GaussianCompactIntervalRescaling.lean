@@ -18,11 +18,10 @@ open_ipra
 open GaussianCompactRiemannName (inside sampledModulus localBody grid value sampleData sampleBody sample quadrature mesh precision
   sampled_modulus_rate shift_sampled_modulus)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance weight)
-open GaussianRationalFiniteSum (sum)
 open GaussianNameEquivalence (crossEquivalent)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -13,10 +13,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalLevelReductionCode
 open_ipra
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.TupleRecursion (congrPrj prj prj_tup subst_prj subst_tup tup)
-open PrincipalLevelCenteredForm (amount centered)
+open PrincipalLevelCenteredForm (centered)
 open PrincipalLevelPositiveForm (initial trailingNat)
 open PrincipalLevelQuadraticForm (Form discriminant middle shear swap value)
-open PrincipalLevelReductionStep (State center exchange reduced valid valid_center valid_exchange)
+open PrincipalLevelReductionStep (State center exchange reduced valid)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -21,12 +21,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaCanonicalTailExponential
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianRationalHorner (qzero qadd qmul positive_product)
+open GaussianRationalHorner (qzero positive_product)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
-open GaussianRationalPolynomialExponential (scalarSum scalarBody inverseFactorial)
+open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianGammaCanonicalTailName (source safeSource data point pointF radius denominator)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianCoefficientNameBounds (unit unit_positive)

@@ -18,11 +18,11 @@ open_ipra
 open GaussianNameArithmetic (addF addData)
 open GaussianNameRingLaws (negativeF negativeData negative_fast negative_sample_error add_sample_error
   three sum_right_error equivalent_of_envelope)
-open GaussianRationalHorner (qadd qzero positive_product)
+open GaussianRationalHorner (qadd positive_product)
 open GaussianRationalMetric (qsub qnegative qnegative_canonical bounded distanceBounded)
 open GaussianRationalReciprocal (bounded_negative bound_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
-open GaussianRationalSyntheticDivision (qadd_congr qzero_add)
+open GaussianRationalSyntheticDivision (qzero_add)
 open GaussianGammaFoldedExponentBalance (correctionF correctionData correction_fast)
 open GaussianGammaCanonicalTailName (pointF point source)
 open GaussianCoefficientNameBounds (unit unit_positive)

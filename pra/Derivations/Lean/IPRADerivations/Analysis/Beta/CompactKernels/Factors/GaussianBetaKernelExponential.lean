@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBetaKernelExponential
 
 open_ipra
 open GaussianRationalPowerDifference (bounded_sum_one)
-open GaussianBetaKernelLogarithm (source negativeNumerator localData target radius)
+open GaussianBetaKernelLogarithm (source negativeNumerator localData radius)
 open GaussianRationalHorner (qadd ofGaussian positive_product)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalMetric (bounded distanceBounded qsub)
