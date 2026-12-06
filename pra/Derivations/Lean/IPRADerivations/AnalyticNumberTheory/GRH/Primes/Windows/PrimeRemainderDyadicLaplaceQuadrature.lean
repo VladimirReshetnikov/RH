@@ -26,7 +26,7 @@ open PrimeRemainderFractionalCenteredBound (fractionalDen fractionalPos fraction
 open PrimeRemainderHarmonicBound (SmoothingData remainderDen remainderNeg remainderPos)
 open PrimeRemainderPositiveLaplaceDensity (densityPoint dyadic_density_from_near)
 open PrimeRemainderWindowIntegerSmoothing (atCutoff)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -116,10 +116,6 @@ def weightBody (g : Grid) : PTm 2 := weight g (var 0) (var 1)
 def argumentBody (g : Grid) : PTm 2 := argument g (var 0) (var 1)
 def nearRows (g : Grid) (N x : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift N) ⟶ nearAt g (var 0) (Syn.shift x))
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (s : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt s x) = scalarAt s (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 ipra_subst sourceReady [subst_scalarAt,GammaEulerConstantName.mesh,GammaEulerConstantName.unit]
 

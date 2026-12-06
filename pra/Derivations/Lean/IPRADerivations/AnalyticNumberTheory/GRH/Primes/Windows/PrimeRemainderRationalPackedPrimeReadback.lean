@@ -29,13 +29,9 @@ open PrimeRemainderRationalPackedRate
 open PrimeRemainderRationalPackedSource (liftGrid liftSource lifted_common_at scalar_lift_at)
 open PrimeRemainderRationalPhysicalEntryFold (physicalDenominator physicalNumerator)
 open SignedGammaGeometricPowerSeries (powerSeries)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem subst_common (σ : Fin n → PTm m) (data : Data) (x : PTm n) :
     Syn.subst σ (common data x) = common data (Syn.subst σ x) := by

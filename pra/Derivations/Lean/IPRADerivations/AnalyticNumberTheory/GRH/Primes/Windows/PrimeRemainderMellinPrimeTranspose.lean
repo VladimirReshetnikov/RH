@@ -38,13 +38,9 @@ open PrimeRemainderMellinPrimeRows
   (primeRow sourceMass source_mass_positive normalizedBody normalized_body_at panelMass normalizedPrefix
     zero_radius original_prime_prefix split_prime_row)
 open PrimeRemainderRationalCutoffMonotonicity (body body_at parameters)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem arithmetic_zero (s : SmoothingData) (x : PTm n) :
     Γ ⊢[PRAAx] inst2 (arithmeticCoefficient s) zero x ≐ zero := by

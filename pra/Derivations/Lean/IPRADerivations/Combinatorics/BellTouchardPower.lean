@@ -3,6 +3,7 @@ import IPRADerivations.Combinatorics.BinomialTransform
 import IPRADerivations.Probability.Lotus
 import IPRADerivations.Foundations.BoundedReflection
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The generalized Touchard congruence (`bell_numbers_ipra`, `thm:touchard-power`)
@@ -71,18 +72,14 @@ theorem cong_sum (f g : PTm 2) {p x y N : PTm n} (hq : Γ ⊢[PRAAx] p ≐ succ 
       (rem (inst2 f (var 0) (Syn.shift x)) (Syn.shift p) ≐
         rem (inst2 g (var 0) (Syn.shift y)) (Syn.shift p)))) :
     Γ ⊢[PRAAx] rem (ap2 (sumF f) N x) p ≐ rem (ap2 (sumF g) N y) p := by
-  let I : Fm PTm (n + 1) :=
-    rem (ap2 (sumF f) (var 0) (Syn.shift x)) (Syn.shift p) ≐
-      rem (ap2 (sumF g) (var 0) (Syn.shift y)) (Syn.shift p)
-  have atBound : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa [I] using cong_of_eq (p := p)
-        ((sum_zero (Γ := Γ) f x).eqTrans (sum_zero g y).eqSymm)
-    · simp [I, subst_repl_shift]
-      exact .impI (((cong_of_eq (sum_succ' f (var 0) _)).eqTrans
-        (cong_add (Common.pos_shift hq).wk.wk Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0))).eqTrans
-          (cong_of_eq (sum_succ' g (var 0) _)).eqSymm)
-  simpa [I] using atBound
+  ipra_qfind_upto N with
+    (rem (ap2 (sumF f) (var 0) (Syn.shift x)) (Syn.shift p) ≐
+      rem (ap2 (sumF g) (var 0) (Syn.shift y)) (Syn.shift p))
+  · exact cong_of_eq ((sum_zero (Γ := Γ) f x).eqTrans (sum_zero g y).eqSymm)
+  · ipra_step [ih, hlt] with [hq]
+    exact ((cong_of_eq (sum_succ' f (var 0) _)).eqTrans
+      (cong_add hq ih (.impE (by simpa [Syn.shift] using h.allOpen.wk2) hlt))).eqTrans
+        (cong_of_eq (sum_succ' g (var 0) _)).eqSymm
 
 /-! ## The weighted binomial sum -/
 
@@ -157,14 +154,13 @@ theorem pascal_U (j ρ c : PTm n) :
     Γ ⊢[PRAAx] U (succ j) ρ c ≐ ρ * U j ρ c + U j ρ (succ c) := by
   refine (pascal_sum wB j (par (succ j) ρ c)).eqTrans (congrAdd ?_ ?_)
   · refine (sum_congr_bounded (bgB wB) (cmB (bgB wB)) (pairT j (par (succ j) ρ c))
-      (pairT ρ (pairT j (par j ρ c))) (succ j) (.allI (.impI ?_))).eqTrans
+      (pairT ρ (pairT j (par j ρ c))) (succ j) ?_).eqTrans
       (sum_const_mul (bgB wB) (succ j) ρ (pairT j (par j ρ c)))
-    simp only [shift_pair, shift_succ]
-    exact pt_scale (by simpa only [shift_succ] using
-      (Prf.hyp0 (Γ := Γ.map Fm.shift) (φ := lt (var 0) (Syn.shift (succ j)))))
+    ipra_enter [hi]
+    exact pt_scale hi
   · refine sum_congr_bounded (bgB (shiftBody wB)) (bgB wB) (pairT j (par (succ j) ρ c))
-      (pairT j (par j ρ (succ c))) (succ j) (.allI (.impI ?_))
-    simp only [shift_pair, shift_succ]
+      (pairT j (par j ρ (succ c))) (succ j) ?_
+    ipra_enter [hi]
     exact pt_shift _ _ _ _
 
 /-! ## Small evaluations -/
@@ -213,28 +209,21 @@ theorem top_split {p : PTm n} (hq : Γ ⊢[PRAAx] p ≐ succ (pred p)) (ρ c : P
         (pw_zero _)
     refine (congrMul g1 (congrMul g2 (congrBell (congrAdd (.eqRefl c) hq.eqSymm)))).eqTrans ?_
     ipra_ring
-  have a := natEq s1; have b := natEq s2; have c' := natEq s3
-  have d := natEq t0; have e := natEq tq
-  apply deriveNat; ipra_simps
-  linear_combination a + b + c' + d + e
+  ipra_lc natEq s1 + natEq s2 + natEq s3 + natEq t0 + natEq tq
 
 /-- `p ∣ Mid`: each middle binomial coefficient is divisible by `p`. -/
 theorem mid_dvd {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ρ c : PTm n) :
     Γ ⊢[PRAAx] dvd p (Mid p ρ c) := by
   have hq := prime_eq_succ_pred hp
-  refine dvd_congr_left hq.eqSymm (dvd_sum _ (.allI (.impI ?_)))
+  refine dvd_congr_left hq.eqSymm (dvd_sum _ ?_)
+  ipra_enter [hi]
   rw [inst2_shiftBody]
-  simp only [shift_pair]
-  have hp' := (prime_shift hp).wk (ψ := lt (var 0) (Syn.shift (pred p)))
+  have hp' := (prime_shift hp).wk (ψ := lt (var 0) (pred (Syn.shift p)))
   have hq' := prime_eq_succ_pred hp'
-  have e : Syn.shift (pred p) = pred (Syn.shift p) := by simp [Syn.shift]
-  have hb := prime_dvd_binom hp' hq' (j := var 0) (q := pred (Syn.shift p))
-    (by rw [← e]; exact Prf.hyp0)
+  have hb := prime_dvd_binom hp' hq' hi
   have ht := DiophantineNumberTheory.Coprime.dvd_mul' hq'
     (pw (Syn.shift ρ) (monus (Syn.shift p) (succ (var 0))) * bell (Syn.shift c + succ (var 0))) hb
-  have hq2 := hq'
-  rw [← e] at hq2
-  exact dvd_congr_left hq2 (dvd_congr (bg_at _ _ _ _ _).eqSymm ht)
+  exact dvd_congr_left hq' (dvd_congr (bg_at _ _ _ _ _).eqSymm ht)
 
 /-- `U p ρ c ≡ B_{c+1} + (ρ + 1) B_c (mod p)`: Fermat and `thm:touchard`. -/
 theorem top_cong {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ρ c : PTm n) :
@@ -265,26 +254,17 @@ theorem cong_sum_lin (f g h : PTm 2) {p ρ x y z N : PTm n} (hq : Γ ⊢[PRAAx] 
         rem (inst2 g (var 0) (Syn.shift y) + Syn.shift ρ * inst2 h (var 0) (Syn.shift z))
           (Syn.shift p)))) :
     Γ ⊢[PRAAx] rem (ap2 (sumF f) N x) p ≐ rem (ap2 (sumF g) N y + ρ * ap2 (sumF h) N z) p := by
-  let I : Fm PTm (n + 1) :=
-    rem (ap2 (sumF f) (var 0) (Syn.shift x)) (Syn.shift p) ≐
+  ipra_qfind_upto N with
+    (rem (ap2 (sumF f) (var 0) (Syn.shift x)) (Syn.shift p) ≐
       rem (ap2 (sumF g) (var 0) (Syn.shift y) + Syn.shift ρ * ap2 (sumF h) (var 0) (Syn.shift z))
-        (Syn.shift p)
-  have atBound : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simp [I]
-      refine cong_of_eq ?_
-      have a₁ := natEq (sum_zero (Γ := Γ) f x)
-      have a₂ := natEq (sum_zero (Γ := Γ) g y)
-      have a₃ := natEq (sum_zero (Γ := Γ) h z)
-      ipra_lc a₁ - a₂ - 𝔞 ρ * a₃
-    · simp [I, subst_repl_shift]
-      refine .impI (((cong_of_eq (sum_succ' f (var 0) _)).eqTrans
-        (cong_add (Common.pos_shift hq).wk.wk Prf.hyp1 (.impE H.allOpen.wk.wk Prf.hyp0))).eqTrans (cong_of_eq ?_))
-      let Δ := lt (var 0) (Syn.shift N) :: I :: Γ.map Fm.shift
-      have a₂ := natEq (sum_succ' (Γ := Δ) g (var 0) (Syn.shift y))
-      have a₃ := natEq (sum_succ' (Γ := Δ) h (var 0) (Syn.shift z))
-      ipra_lc -a₂ - 𝔞 (Syn.shift ρ) * a₃
-  simpa [I] using atBound
+        (Syn.shift p))
+  · refine cong_of_eq ?_
+    ipra_lc natEq (sum_zero (Γ := Γ) f x) - natEq (sum_zero (Γ := Γ) g y) - 𝔞 ρ * natEq (sum_zero (Γ := Γ) h z)
+  · ipra_step [ih, hlt] with [hq]
+    refine ((cong_of_eq (sum_succ' f (var 0) _)).eqTrans
+      (cong_add hq ih (.impE (by simpa [Syn.shift] using H.allOpen.wk2) hlt))).eqTrans (cong_of_eq ?_)
+    ipra_lc -natEq (sum_succ' g (var 0) (Syn.subst (fun i => var i.succ) y)) -
+      𝔞 (Syn.subst (fun i => var i.succ) ρ) * natEq (sum_succ' h (var 0) (Syn.subst (fun i => var i.succ) z))
 
 /-- One term: `C ρ^{j−i} B_{c+q+i} ≡ C ρ^{j−i} B_{c+1+i} + ρ · C ρ^{j−i} B_{c+i}`. -/
 theorem pt_cong {p ρ q c i j : PTm n} (hq : Γ ⊢[PRAAx] p ≐ succ (pred p))
@@ -314,13 +294,10 @@ theorem tele_step {p ρ q c j : PTm n} (hq : Γ ⊢[PRAAx] p ≐ succ (pred p))
         rem (bell (succ (Syn.shift c + var 0)) + Syn.shift ρ * bell (Syn.shift c + var 0))
           (Syn.shift p)))) :
     Γ ⊢[PRAAx] rem (U j ρ (c + q)) p ≐ rem (U (succ j) ρ c) p := by
-  have hq' : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift p ≐ succ (pred (Syn.shift p)) := Common.pos_shift hq
   refine (cong_sum_lin (bgB wB) (bgB wB) (bgB wB) (ρ := ρ) (x := pairT j (par j ρ (c + q)))
-    (y := pairT j (par j ρ (succ c))) (z := pairT j (par j ρ c)) hq (.allI (.impI ?_))).eqTrans
-    (cong_of_eq ?_)
-  · simp only [shift_pair, shift_add]
-    rw [shift_succ (a := c)]
-    exact pt_cong hq'.wk (.impE H.allOpen.wk Prf.hyp0)
+    (y := pairT j (par j ρ (succ c))) (z := pairT j (par j ρ c)) hq ?_).eqTrans (cong_of_eq ?_)
+  · ipra_enter [hi] with [hq]
+    exact pt_cong hq (.impE (by simpa [Syn.shift] using H.allOpen.wk) hi)
   · ipra_lc -natEq (pascal_U (Γ := Γ) j ρ c)
 
 /-! ## The level bit -/
@@ -414,18 +391,9 @@ theorem tele_link {p r T m J j : PTm n} (hq : Γ ⊢[PRAAx] p ≐ succ (pred p))
       rem (U (succ j) r (m + monus J (succ j) * pw p r)) p := by
   have e₀ : Γ ⊢[PRAAx] m + monus J j * pw p r ≐ m + monus J (succ j) * pw p r + pw p r := by
     ipra_lc 𝔞 (pw p r) * natEq (monus_of_lt hjJ)
-  refine (cong_of_eq (congrU e₀)).eqTrans (tele_step hq (.allI (.impI ?_)))
-  simp only [shift_add, shift_mul, shift_monus, shift_succ, shift_pw]
-  have hQ' : (Γ.map Fm.shift) ⊢[PRAAx]
-      allB lvB (succ (Syn.shift T)) (lvP (Syn.shift r) (Syn.shift T) (Syn.shift p)) ≐ one := by
-    simpa [Syn.shift] using Order.shift_eq hQ
-  have hq' : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift p ≐ succ (pred (Syn.shift p)) := Common.pos_shift hq
-  have hjJ' : (Γ.map Fm.shift) ⊢[PRAAx] le (succ (Syn.shift j)) (Syn.shift J) := by
-    simpa [Syn.shift] using Order.shift_le hjJ
-  have hm' : (Γ.map Fm.shift) ⊢[PRAAx]
-      le (Syn.shift m + Syn.shift J * pw (Syn.shift p) (Syn.shift r)) (Syn.shift T) := by
-    simpa [Syn.shift] using Order.shift_le hm
-  exact level_at hQ'.wk (tele_bound (pw_pos' hq'.wk _) hjJ'.wk Prf.hyp0 hm'.wk)
+  refine (cong_of_eq (congrU e₀)).eqTrans (tele_step hq ?_)
+  ipra_enter [hi] with [hq, hQ, hjJ, hm]
+  exact level_at hQ (tele_bound (pw_pos' hq _) hjJ hi hm)
 
 /-- The induction formula of the chain; variable `0` is the number of links. -/
 abbrev teleF (p r m J : PTm n) : Fm PTm (n + 1) :=
@@ -439,29 +407,18 @@ theorem tele {p r T m J : PTm n} (hq : Γ ⊢[PRAAx] p ≐ succ (pred p))
     (hQ : Γ ⊢[PRAAx] allB lvB (succ T) (lvP r T p) ≐ one)
     (hm : Γ ⊢[PRAAx] le (m + J * pw p r) T) :
     Γ ⊢[PRAAx] rem (bell (m + J * pw p r)) p ≐ rem (U J r m) p := by
-  let I : Fm PTm (n + 1) :=
-    rem (bell (Syn.shift m + Syn.shift J * pw (Syn.shift p) (Syn.shift r))) (Syn.shift p) ≐
+  suffices result : Γ ⊢[PRAAx] rem (bell (m + J * pw p r)) p ≐
+      rem (U J r (m + monus J J * pw p r)) p by
+    refine result.eqTrans (cong_of_eq (congrU ?_))
+    ipra_lc 𝔞 (pw p r) * natEq (monus_self (Γ := Γ) J)
+  ipra_qfind_upto J with
+    (rem (bell (Syn.shift m + Syn.shift J * pw (Syn.shift p) (Syn.shift r))) (Syn.shift p) ≐
       rem (U (var 0) (Syn.shift r)
-        (Syn.shift m + monus (Syn.shift J) (var 0) * pw (Syn.shift p) (Syn.shift r))) (Syn.shift p)
-  have atBound : Γ ⊢[PRAAx] I.subst (Syn.inst J) := by
-    refine qfIndUpTo J trivial ?_ ?_
-    · simp [I]
-      exact cong_of_eq ((congrBell (congrAdd (.eqRefl m)
-        (congrMul (monus_zero J).eqSymm (.eqRefl _)))).eqTrans (U_zero r _).eqSymm)
-    · simp [I, subst_repl_shift]
-      have hQ' : (Γ.map Fm.shift) ⊢[PRAAx]
-          allB lvB (succ (Syn.shift T)) (lvP (Syn.shift r) (Syn.shift T) (Syn.shift p)) ≐ one := by
-        simpa [Syn.shift] using Order.shift_eq hQ
-      have hm' : (Γ.map Fm.shift) ⊢[PRAAx]
-          le (Syn.shift m + Syn.shift J * pw (Syn.shift p) (Syn.shift r)) (Syn.shift T) := by
-        simpa [Syn.shift] using LeanProofs.IPRA.Order.shift_le hm
-      exact .impI (Prf.eqTrans Prf.hyp1
-        (tele_link (Common.pos_shift hq).wk.wk hQ'.wk.wk Prf.hyp0 hm'.wk.wk))
-  have result : Γ ⊢[PRAAx] rem (bell (m + J * pw p r)) p ≐
-      rem (U J r (m + monus J J * pw p r)) p := by
-    simpa [I] using atBound
-  refine result.eqTrans (cong_of_eq (congrU ?_))
-  ipra_lc 𝔞 (pw p r) * natEq (monus_self (Γ := Γ) J)
+        (Syn.shift m + monus (Syn.shift J) (var 0) * pw (Syn.shift p) (Syn.shift r))) (Syn.shift p))
+  · exact cong_of_eq ((congrBell (congrAdd (.eqRefl m)
+      (congrMul (monus_zero J).eqSymm (.eqRefl _)))).eqTrans (U_zero r _).eqSymm)
+  · ipra_step [ih, hlt] with [hq, hQ, hm]
+    exact ih.eqTrans (tele_link hq hQ hlt hm)
 
 /-! ## From level `r` to level `r + 1` -/
 
@@ -485,14 +442,9 @@ theorem level_zero (m T p : PTm n) : Γ ⊢[PRAAx] neg (inst2 lvB m (lvP zero T 
 theorem level_succ {p r T : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hQ : Γ ⊢[PRAAx] allB lvB (succ T) (lvP r T p) ≐ one) :
     Γ ⊢[PRAAx] allB lvB (succ T) (lvP (succ r) T p) ≐ one := by
-  refine all_intro lvB (.allI (.impI ?_))
-  have e : Syn.shift (lvP (succ r) T p) =
-      lvP (succ (Syn.shift r)) (Syn.shift T) (Syn.shift p) := by simp [Syn.shift]
-  rw [e]
-  have hQ' : (Γ.map Fm.shift) ⊢[PRAAx]
-      allB lvB (succ (Syn.shift T)) (lvP (Syn.shift r) (Syn.shift T) (Syn.shift p)) ≐ one := by
-    simpa [Syn.shift] using Order.shift_eq hQ
-  exact lv_ne (.impI (power_step (prime_shift hp).wk.wk hQ'.wk.wk Prf.hyp0))
+  refine all_intro lvB ?_
+  ipra_enter [hm] with [hQ]
+  exact lv_ne (.impI (power_step (prime_shift hp).wk2 hQ.wk Prf.hyp0))
 
 /-- The induction formula on `r`: the level bit below `T`. -/
 abbrev powF (p T : PTm n) : Fm PTm (n + 1) :=

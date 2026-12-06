@@ -34,13 +34,9 @@ open PrimeRemainderRationalRateGap (coarseGap nodeGapCost)
 open PrimeRemainderSignedLocalMean (meanFactor)
 open PrimeRemainderVariableFiniteEuler (subst_weightData)
 open RetainedCharacterColumnCancellation (relativeColumnPrecision subst_relativeColumnPrecision)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 /-- The checked pointwise entry theorem supplies the actual bounded
 comparison consumed by the finite summation on the original cutoff. -/

@@ -36,14 +36,10 @@ open PrimeRemainderHarmonicBound (SmoothingData twistedResidue twisted_residue_l
 open PrimeRemainderNormalizedEulerProjection (normalizedSample)
 open PrimeRemainderObservedEntryFold (Observation)
 open PrimeRemainderSignedEulerPrefix (observedWeight observed_weight_bounded)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem selected_row_bound (o : Observation) (smoothing : SmoothingData) (i B x : PTm n)
     (hi : Γ ⊢[PRAAx] le one i) (hB : Γ ⊢[PRAAx] le i (unit B))

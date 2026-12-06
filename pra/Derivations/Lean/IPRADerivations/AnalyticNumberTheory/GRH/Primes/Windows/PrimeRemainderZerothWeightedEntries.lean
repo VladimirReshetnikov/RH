@@ -37,14 +37,10 @@ open PrimeRemainderZerothActiveRow
   (clipped_hinge_against_entries combinedEntryAt combinedEntryBody combined_entry_body_at)
 open PrimeRemainderZerothPrimeMass (clippedBody clipped_body_at normalizedPrimeMass normalized_prime_mass_readback)
 open PrimeRemainderZerothRateFactor (negativeGap negativeMassFactor)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 def coefficient (data : Observation) (x : PTm n) : PTm n :=
   negativeMassFactor (scalarAt data.grid.denominator x) (pw (scalarAt data.grid.scale x) (num 3))

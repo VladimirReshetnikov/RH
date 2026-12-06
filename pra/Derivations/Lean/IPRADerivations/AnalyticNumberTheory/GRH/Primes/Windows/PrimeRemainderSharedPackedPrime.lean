@@ -45,7 +45,7 @@ open PrimeRemainderVariableFiniteEuler (observedMean weightData)
 open PrimeRemainderVariableFiniteEulerName (realRootClock subst_realRootClock)
 open SignedGammaLiteralNodeClock (powerClock)
 open SignedGammaNamedExponentialRate (cutoff cutoff_positive)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
 
@@ -80,10 +80,6 @@ def paidDistance (data : Data) (Q W demand u pMin fMin LMin H l L τ : PTm 1)
   let E := observedMean q d (p+num 552) p (realRootClock X f p b m) b m X
   distanceBounded (scaledPrime g x (radiusPoint U V))
     (qmul (radiusPoint b m) (qmul (radiusPoint b (b+m)) E)) one (pw Q₀ (succ T))
-
-private theorem subst_scalarAt (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem subst_guards (σ : Fin n → PTm m) (data : Data) (Q W demand l L H₀ H : PTm 1) (x j : PTm n) :
     (guards data Q W demand l L H₀ H x j).subst σ =

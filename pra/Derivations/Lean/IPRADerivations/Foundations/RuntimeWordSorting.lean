@@ -1,4 +1,5 @@
 import IPRADerivations.Foundations.RuntimeAdjacentPermutationSwap
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual bounded adjacent sorting of numerical words
@@ -114,10 +115,9 @@ theorem active_inversion_drop (m w : PTm n) (h : Γ ⊢[PRAAx] active m w ≐ on
   have ho := RuntimeAdjacentPermutationSwap.old_pair_one m w (descentIndex m w) (.andE₂ df)
   have hz : Γ ⊢[PRAAx] RuntimePermutationWords.inversionBit m (RuntimeAdjacentPermutationSwap.swapWord m w (descentIndex m w)) (descentIndex m w) (succ (descentIndex m w)) ≐ zero := by
     refine .orE (RuntimePermutationWords.inversion_cases m (RuntimeAdjacentPermutationSwap.swapWord m w (descentIndex m w)) (descentIndex m w) (succ (descentIndex m w))) Prf.hyp0 ?_
-    have hr : (RuntimePermutationWords.inversionBit m (RuntimeAdjacentPermutationSwap.swapWord m w (descentIndex m w)) (descentIndex m w) (succ (descentIndex m w)) ≐ one) :: Γ ⊢[PRAAx]
-        lt (RuntimePermutationWords.digit m w (descentIndex m w)) (RuntimePermutationWords.digit m w (succ (descentIndex m w))) :=
-      RuntimeAdjacentPermutationSwap.new_pair_lt m w (descentIndex m w) (.andE₁ df.wk) Prf.hyp0
-    exact lt_irrefl _ _ (lt_of_lt_of_le hr (le_of_lt (.andE₂ df.wk)))
+    ipra_branch h1 with [df]
+    have hr := RuntimeAdjacentPermutationSwap.new_pair_lt m w (descentIndex m w) (.andE₁ df) h1
+    exact lt_irrefl _ _ (lt_of_lt_of_le hr (le_of_lt (.andE₂ df)))
   have se : Γ ⊢[PRAAx] RuntimePermutationWords.inversions m (sortStep m w) ≐ RuntimePermutationWords.inversions m (RuntimeAdjacentPermutationSwap.swapWord m w (descentIndex m w)) := by
     ipra_congr (RuntimePermutationWords.inversions (var 0) (var 1) : PTm 2) with [.eqRefl m, step_active _ _ h]
   exact (congrAdd se ho.eqSymm).eqTrans ((RuntimeAdjacentPermutationSwap.inversion_balance _ _ _ (.andE₁ df)).eqTrans
@@ -128,21 +128,19 @@ theorem inversion_bit_bound (m w i j : PTm n) : Γ ⊢[PRAAx] le (RuntimePermuta
   · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)
   · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl _)
 theorem inversion_row_bound (m w i t : PTm n) : Γ ⊢[PRAAx] le (RuntimePermutationWords.rowPrefix m w i t) t := by
-  have all : Γ ⊢[PRAAx] .all (le (RuntimePermutationWords.rowPrefix (Syn.shift m) (Syn.shift w) (Syn.shift i) (var 0)) (var 0)) := by
-    ipra_qfind (le_QF _ _) [subst_le, RuntimePermutationWords.subst_rowPrefix]
-    · exact le_congr (RuntimePermutationWords.row_zero _ _ _).eqSymm (.eqRefl _) (le_refl _)
-    · have hb := inversion_bit_bound (Γ := le (RuntimePermutationWords.rowPrefix (Syn.shift m) (Syn.shift w) (Syn.shift i) (var 0)) (var 0) :: Γ.map Fm.shift)
-        (Syn.shift m) (Syn.shift w) (Syn.shift i) (var 0)
-      exact le_congr (RuntimePermutationWords.row_succ _ _ _ _).eqSymm (.eqRefl _) (by ipra_le sl Prf.hyp0 + sl hb)
-  ipra_simpa_inst [subst_le,RuntimePermutationWords.subst_rowPrefix] using all.allE t
+  ipra_qfind_at t with (le (RuntimePermutationWords.rowPrefix (Syn.shift m) (Syn.shift w) (Syn.shift i) (var 0)) (var 0)) (le_QF _ _)
+  · exact le_congr (RuntimePermutationWords.row_zero _ _ _).eqSymm (.eqRefl _) (le_refl _)
+  · ipra_step [ih]
+    exact le_congr (RuntimePermutationWords.row_succ _ _ _ _).eqSymm (.eqRefl _)
+      (by ipra_le sl ih + sl (inversion_bit_bound (Syn.subst (fun j => var j.succ) m)
+        (Syn.subst (fun j => var j.succ) w) (Syn.subst (fun j => var j.succ) i) (var 0)))
 theorem inversion_prefix_bound (m w t : PTm n) : Γ ⊢[PRAAx] le (RuntimePermutationWords.inversionPrefix m w t) (t*m) := by
-  have all : Γ ⊢[PRAAx] .all (le (RuntimePermutationWords.inversionPrefix (Syn.shift m) (Syn.shift w) (var 0)) (var 0*Syn.shift m)) := by
-    ipra_qfind (le_QF _ _) [subst_le, RuntimePermutationWords.subst_inversionPrefix]
-    · exact le_congr (RuntimePermutationWords.inversion_prefix_zero _ _).eqSymm (zero_mul _).eqSymm (le_refl _)
-    · have hb := inversion_row_bound (Γ := le (RuntimePermutationWords.inversionPrefix (Syn.shift m) (Syn.shift w) (var 0)) (var 0*Syn.shift m) :: Γ.map Fm.shift)
-        (Syn.shift m) (Syn.shift w) (var 0) (Syn.shift m)
-      exact le_congr (RuntimePermutationWords.inversion_prefix_succ _ _ _).eqSymm (.eqRefl _) (by ipra_le sl Prf.hyp0 + sl hb)
-  ipra_simpa_inst [subst_le,RuntimePermutationWords.subst_inversionPrefix,PTm.subst_mul] using all.allE t
+  ipra_qfind_at t with (le (RuntimePermutationWords.inversionPrefix (Syn.shift m) (Syn.shift w) (var 0)) (var 0*Syn.shift m)) (le_QF _ _)
+  · exact le_congr (RuntimePermutationWords.inversion_prefix_zero _ _).eqSymm (zero_mul _).eqSymm (le_refl _)
+  · ipra_step [ih]
+    exact le_congr (RuntimePermutationWords.inversion_prefix_succ _ _ _).eqSymm (.eqRefl _)
+      (by ipra_le sl ih + sl (inversion_row_bound (Syn.subst (fun j => var j.succ) m)
+        (Syn.subst (fun j => var j.succ) w) (var 0) (Syn.subst (fun j => var j.succ) m)))
 theorem inversion_bound (m w : PTm n) : Γ ⊢[PRAAx] le (RuntimePermutationWords.inversions m w) (m*m) := inversion_prefix_bound _ _ _
 
 theorem state_zero (m w : PTm n) : Γ ⊢[PRAAx] state m w zero ≐ w := by
@@ -153,12 +151,9 @@ theorem state_succ (m w j : PTm n) : Γ ⊢[PRAAx] state m w (succ j) ≐ sortSt
   have h := rec2_succ (Γ := Γ) (fstT (var 0)) stateStep j (RuntimePermutationWords.data m w)
   simp only [stateStep,subst_sortStep,subst_sndT,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_two,
     Matrix.head_cons,Matrix.tail_cons] at h
-  have e : Γ ⊢[PRAAx] sortStep (sndT (RuntimePermutationWords.data m w)) (state m w j) ≐ sortStep m (state m w j) := by
-    simpa only [subst_sortStep,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-      (Prf.eqCongr (Γ := Γ) (sortStep (var 0) (var 1) : PTm 2)
-        (σ := ![sndT (RuntimePermutationWords.data m w),state m w j]) (σ' := ![m,state m w j])
-        (fun k => by fin_cases k; exact snd_pair _ _; exact .eqRefl _))
-  exact h.eqTrans e
+  exact h.eqTrans (by
+    change Γ ⊢[PRAAx] sortStep (sndT (pairT w m)) (state m w j) ≐ sortStep m (state m w j)
+    ipra_congr (sortStep (var 0) (var 1) : PTm 2) with [snd_pair w m, .eqRefl _])
 
 theorem inactive_congr {m m' w w' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hw : Γ ⊢[PRAAx] w ≐ w') :
     Γ ⊢[PRAAx] inactive m w ≐ inactive m' w' := by
@@ -176,16 +171,14 @@ theorem step_rank (m w j R : PTm n)
   refine .orE (active_cases m w) ?_ ?_
   · have hi := inactive_of_active_zero m w (Prf.hyp0 (Γ := Γ))
     exact .orI₁ ((inactive_congr (.eqRefl _) (step_inactive m w hi)).eqTrans hi)
-  · refine .orE h.wk ?_ ?_
-    · exact BoundedReflection.one_ne_zero _
-        ((Prf.hyp1 : (inactive m w ≐ one) :: (active m w ≐ one) :: Γ ⊢[PRAAx] active m w ≐ one).eqSymm.eqTrans
-          (active_zero_of_inactive _ _ Prf.hyp0))
-    · have drop : le (RuntimePermutationWords.inversions m w+j) R :: (active m w ≐ one) :: Γ ⊢[PRAAx]
-          RuntimePermutationWords.inversions m (sortStep m w)+one ≐ RuntimePermutationWords.inversions m w :=
-        active_inversion_drop m w Prf.hyp1
-      have e := natEq drop
+  · ipra_branch ha with [h]
+    refine .orE h ?_ ?_
+    · ipra_branch hi with [ha]
+      exact BoundedReflection.one_ne_zero _ (ha.eqSymm.eqTrans (active_zero_of_inactive _ _ hi))
+    · ipra_branch hle with [ha]
+      have e := natEq (active_inversion_drop m w ha)
       ipra_simps
-      exact .orI₂ (by ipra_le sl Prf.hyp0 with e)
+      exact .orI₂ (by ipra_le sl hle with e)
 
 def stateInvariant (m w j : PTm n) : Fm PTm n :=
   lt (state m w j) (RuntimePermutationWords.horizon m) ⋏
@@ -207,44 +200,32 @@ theorem invariant_succ (m w j : PTm n) (h : Γ ⊢[PRAAx] stateInvariant m w j) 
     (.orI₂ (le_congr (congrAdd ir.wk (.eqRefl _)) (.eqRefl _) Prf.hyp0))
 theorem state_invariant (m w j : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m)) :
     Γ ⊢[PRAAx] stateInvariant m w j := by
-  have all : Γ ⊢[PRAAx] .all (stateInvariant (Syn.shift m) (Syn.shift w) (var 0)) := by
-    refine PRA.qfInd _ ⟨lt_QF _ _,⟨trivial,le_QF _ _⟩⟩ ?_ ?_
-    · simpa only [subst_stateInvariant,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using invariant_zero m w hw
-    · simpa only [subst_stateInvariant,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
-        invariant_succ (Syn.shift m) (Syn.shift w) (var 0) Prf.hyp0
-  ipra_simpa_inst [subst_stateInvariant] using all.allE j
+  ipra_qfind_at j with (stateInvariant (Syn.shift m) (Syn.shift w) (var 0)) (⟨lt_QF _ _, ⟨trivial, le_QF _ _⟩⟩)
+  · exact invariant_zero m w hw
+  · exact invariant_succ (Syn.shift m) (Syn.shift w) (var 0) Prf.hyp0
 theorem state_bound (m w j : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m)) :
     Γ ⊢[PRAAx] lt (state m w j) (RuntimePermutationWords.horizon m) := .andE₁ (state_invariant _ _ _ hw)
 theorem final_inactive (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m)) :
     Γ ⊢[PRAAx] inactive m (final m w) ≐ one := by
   refine .orE (.andE₂ (state_invariant m w (fuel m) hw)) Prf.hyp0 ?_
-  have hi := inversion_bound (Γ := le (RuntimePermutationWords.inversions m (final m w)+fuel m) (RuntimePermutationWords.inversions m w) :: Γ) m w
-  have bad : le (RuntimePermutationWords.inversions m (final m w)+fuel m) (RuntimePermutationWords.inversions m w) :: Γ ⊢[PRAAx] le (succ (m*m)) (m*m) := by
-    unfold fuel at *
-    ipra_le sl Prf.hyp0 + sl hi + 𝔟 (RuntimePermutationWords.inversions m (final m w))
-  exact lt_irrefl _ _ bad
+  ipra_branch hle with [hi := inversion_bound m w]
+  refine lt_irrefl (m*m) _ ?_
+  unfold fuel at *
+  ipra_le sl hle + sl hi + 𝔟 (RuntimePermutationWords.inversions m (state m w (succ (m * m))))
 
 theorem swap_checker_preserved (m w i : PTm n)
     (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m)) (hi : Γ ⊢[PRAAx] lt (succ i) m) :
     Γ ⊢[PRAAx] RuntimePermutationWords.permutationBit m (RuntimeAdjacentPermutationSwap.swapWord m w i) ≐ RuntimePermutationWords.permutationBit m w := by
   refine .orE (RuntimePermutationWords.checker_cases m w) ?_ ?_
-  · refine .orE (RuntimePermutationWords.checker_cases m (RuntimeAdjacentPermutationSwap.swapWord m w i)) ?_ ?_
-    · exact Prf.hyp0.eqTrans Prf.hyp1.eqSymm
-    · let Δ := (RuntimePermutationWords.permutationBit m (RuntimeAdjacentPermutationSwap.swapWord m w i) ≐ one) ::
-        (RuntimePermutationWords.permutationBit m w ≐ zero) :: Γ
-      have hp : Δ ⊢[PRAAx] RuntimePermutationWords.permutation m
-          (RuntimeAdjacentPermutationSwap.swapWord m (RuntimeAdjacentPermutationSwap.swapWord m w i) i) :=
-        RuntimeAdjacentPermutationSwap.swapped_permutation m (RuntimeAdjacentPermutationSwap.swapWord m w i) i
-          ((RuntimePermutationWords.checker_reflection _ _).iffMp Prf.hyp0) hi.wk.wk
-      have inv : Δ ⊢[PRAAx] RuntimeAdjacentPermutationSwap.swapWord m (RuntimeAdjacentPermutationSwap.swapWord m w i) i ≐ w :=
-        RuntimeAdjacentPermutationSwap.word_involution m w i hw.wk.wk hi.wk.wk
-      have he : Δ ⊢[PRAAx] RuntimePermutationWords.permutationBit m
-          (RuntimeAdjacentPermutationSwap.swapWord m (RuntimeAdjacentPermutationSwap.swapWord m w i) i) ≐ RuntimePermutationWords.permutationBit m w :=
-        checker_congr (.eqRefl m) inv
-      have ho : Δ ⊢[PRAAx] RuntimePermutationWords.permutationBit m
-          (RuntimeAdjacentPermutationSwap.swapWord m (RuntimeAdjacentPermutationSwap.swapWord m w i) i) ≐ one :=
-        (RuntimePermutationWords.checker_reflection _ _).iffMpr hp
-      exact BoundedReflection.one_ne_zero _ (ho.eqSymm.eqTrans (he.eqTrans Prf.hyp1))
+  · ipra_branch h0 with [hw, hi]
+    refine .orE (RuntimePermutationWords.checker_cases m (RuntimeAdjacentPermutationSwap.swapWord m w i)) ?_ ?_
+    · exact Prf.hyp0.eqTrans h0.wk.eqSymm
+    · ipra_branch h1 with [h0, hw, hi]
+      have hp := RuntimeAdjacentPermutationSwap.swapped_permutation m (RuntimeAdjacentPermutationSwap.swapWord m w i) i
+        ((RuntimePermutationWords.checker_reflection _ _).iffMp h1) hi
+      have he := checker_congr (.eqRefl m) (RuntimeAdjacentPermutationSwap.word_involution m w i hw hi)
+      have ho := (RuntimePermutationWords.checker_reflection _ _).iffMpr hp
+      exact BoundedReflection.one_ne_zero _ (ho.eqSymm.eqTrans (he.eqTrans h0))
   · have hp := RuntimeAdjacentPermutationSwap.swapped_permutation m w i
       ((RuntimePermutationWords.checker_reflection _ _).iffMp Prf.hyp0) hi.wk
     exact ((RuntimePermutationWords.checker_reflection _ _).iffMpr hp).eqTrans Prf.hyp0.eqSymm
@@ -256,17 +237,13 @@ theorem step_checker_preserved (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePe
       (swap_checker_preserved _ _ _ hw.wk (.andE₁ (descent_found _ _ Prf.hyp0)))
 theorem checker_preserved (m w j : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m)) :
     Γ ⊢[PRAAx] RuntimePermutationWords.permutationBit m (state m w j) ≐ RuntimePermutationWords.permutationBit m w := by
-  have all : Γ ⊢[PRAAx] .all (RuntimePermutationWords.permutationBit (Syn.shift m) (state (Syn.shift m) (Syn.shift w) (var 0)) ≐
-      RuntimePermutationWords.permutationBit (Syn.shift m) (Syn.shift w)) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · simpa only [Fm.subst_eq,RuntimePermutationWords.subst_permutationBit,subst_state,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-        checker_congr (.eqRefl m) (state_zero m w)
-    · ipra_ind_simp [RuntimePermutationWords.subst_permutationBit, subst_state, subst_repl_shift]
-      have hs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift w) (RuntimePermutationWords.horizon (Syn.shift m)) := by
-        simpa only [Fm.shift,subst_lt,RuntimePermutationWords.subst_horizon,Syn.shift] using hw.shift
-      exact (checker_congr (.eqRefl _) (state_succ _ _ _)).eqTrans
-        ((step_checker_preserved _ _ (state_bound _ _ _ hs.wk)).eqTrans Prf.hyp0)
-  ipra_simpa_inst [Fm.subst_eq,RuntimePermutationWords.subst_permutationBit,subst_state] using all.allE j
+  ipra_qfind_at j with
+    (RuntimePermutationWords.permutationBit (Syn.shift m) (state (Syn.shift m) (Syn.shift w) (var 0)) ≐
+      RuntimePermutationWords.permutationBit (Syn.shift m) (Syn.shift w))
+  · exact checker_congr (.eqRefl m) (state_zero m w)
+  · ipra_step [ih] with [hw]
+    exact (checker_congr (.eqRefl _) (state_succ _ _ _)).eqTrans
+      ((step_checker_preserved _ _ (state_bound _ _ _ hw)).eqTrans ih)
 
 def sorted (m w : PTm n) : Fm PTm n := .all
   (lt (succ (var 0)) (Syn.shift m) ⟶ le (RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (var 0))
@@ -278,56 +255,33 @@ ipra_subst sorted [Syn.subst_shift, Syn.shift_subst]
 ipra_subst strictSorted [Syn.subst_shift, Syn.shift_subst]
 theorem sorted_at (m w i : PTm n) (h : Γ ⊢[PRAAx] sorted m w) (hi : Γ ⊢[PRAAx] lt (succ i) m) :
     Γ ⊢[PRAAx] le (RuntimePermutationWords.digit m w i) (RuntimePermutationWords.digit m w (succ i)) := by
-  have hh := h.allE i
-  simp only [Fm.subst_imp, subst_lt, subst_le, ConciseIPRA.PTm.subst_succ, RuntimePermutationWords.subst_digit,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hh
-  exact .impE hh hi
+  ipra_elim h at i with [hi] using [sorted]
 theorem strict_at (m w i : PTm n) (h : Γ ⊢[PRAAx] strictSorted m w) (hi : Γ ⊢[PRAAx] lt (succ i) m) :
     Γ ⊢[PRAAx] lt (RuntimePermutationWords.digit m w i) (RuntimePermutationWords.digit m w (succ i)) := by
-  have hh := h.allE i
-  simp only [Fm.subst_imp, subst_lt, ConciseIPRA.PTm.subst_succ, RuntimePermutationWords.subst_digit, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] at hh
-  exact .impE hh hi
+  ipra_elim h at i with [hi] using [strictSorted]
 theorem final_sorted (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m)) :
     Γ ⊢[PRAAx] sorted m (final m w) := by
-  refine .allI (.impI ?_)
-  have hs : Γ.map Fm.shift ⊢[PRAAx] inactive (Syn.shift m) (final (Syn.shift m) (Syn.shift w)) ≐ one := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_inactive,subst_final,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using (final_inactive m w hw).shift
-  simpa only [Syn.shift,subst_final] using descent_none (Syn.shift m) (final (Syn.shift m) (Syn.shift w)) (var 0) hs.wk Prf.hyp0
+  ipra_enter [hi] with [hs := final_inactive m w hw]
+  exact descent_none _ _ (var 0) hs hi
 
 /-! Strict adjacent increase is converted to literal identity digits by
 numeric prefix and tail bounds, not a fixed external finite order. -/
 theorem strict_gap (m w i d : PTm n) (h : Γ ⊢[PRAAx] strictSorted m w)
     (hi : Γ ⊢[PRAAx] lt (i+d) m) :
     Γ ⊢[PRAAx] le (RuntimePermutationWords.digit m w i+d) (RuntimePermutationWords.digit m w (i+d)) := by
-  have all : Γ ⊢[PRAAx] .all (lt (Syn.shift i+var 0) (Syn.shift m) ⟶
+  suffices imp : Γ ⊢[PRAAx] lt (i+d) m ⟶
+      le (RuntimePermutationWords.digit m w i+d) (RuntimePermutationWords.digit m w (i+d)) from .impE imp hi
+  ipra_qfind_at d with (lt (Syn.shift i+var 0) (Syn.shift m) ⟶
       le (RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (Syn.shift i)+var 0)
-        (RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (Syn.shift i+var 0))) := by
-    ipra_qfind (⟨lt_QF _ _,le_QF _ _⟩) [subst_lt, subst_le, RuntimePermutationWords.subst_digit]
-    · refine .impI ?_
-      exact le_congr (add_zero _).eqSymm (RuntimeAdjacentPermutationSwap.digit_congr (.eqRefl _) (.eqRefl _) (add_zero i)).eqSymm (le_refl _)
-    · refine .impI ?_
-      let Δ := lt (Syn.shift i+succ (var 0)) (Syn.shift m) ::
-        (lt (Syn.shift i+var 0) (Syn.shift m) ⟶
-          le (RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (Syn.shift i)+var 0)
-            (RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (Syn.shift i+var 0))) :: Γ.map Fm.shift
-      have hr : Δ ⊢[PRAAx] lt (Syn.shift i+var 0) (Syn.shift m) :=
-        lt_of_le_of_lt (le_succ_self _) (lt_congr (add_succ _ _) (.eqRefl _) Prf.hyp0)
-      have ih : Δ ⊢[PRAAx] le (RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (Syn.shift i)+var 0)
-          (RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (Syn.shift i+var 0)) := .impE Prf.hyp1 hr
-      have hs : Γ.map Fm.shift ⊢[PRAAx] strictSorted (Syn.shift m) (Syn.shift w) := by
-        simpa only [Fm.shift,subst_strictSorted,Syn.shift] using h.shift
-      have hn : Δ ⊢[PRAAx] lt (succ (Syn.shift i+var 0)) (Syn.shift m) :=
-        lt_congr (add_succ _ _) (.eqRefl _) Prf.hyp0
-      have hv := strict_at (Syn.shift m) (Syn.shift w) (Syn.shift i+var 0) hs.wk.wk hn
-      have he : Δ ⊢[PRAAx] RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (Syn.shift i+succ (var 0)) ≐
-          RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (succ (Syn.shift i+var 0)) :=
-        RuntimeAdjacentPermutationSwap.digit_congr (.eqRefl (Syn.shift m)) (.eqRefl (Syn.shift w)) (add_succ (Syn.shift i) (var 0))
-      exact le_congr (.eqRefl _) he.eqSymm (by ipra_le sl ih + sl hv)
-  have hh := all.allE d
-  simp only [Fm.subst_imp,subst_lt,subst_le,PTm.subst_add,RuntimePermutationWords.subst_digit,
-    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at hh
-  exact .impE hh hi
+        (RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (Syn.shift i+var 0)))
+  · refine .impI ?_
+    exact le_congr (add_zero _).eqSymm (RuntimeAdjacentPermutationSwap.digit_congr (.eqRefl _) (.eqRefl _) (add_zero i)).eqSymm (le_refl _)
+  · refine step1_of_all ?_
+    ipra_enter [ih, hbd] with [h]
+    have hn := lt_congr (add_succ _ _) (.eqRefl _) hbd
+    have hv := strict_at _ _ _ h hn
+    exact le_congr (.eqRefl _) (RuntimeAdjacentPermutationSwap.digit_congr (.eqRefl _) (.eqRefl _) (add_succ _ (var 0))).eqSymm
+      (by ipra_le sl (.impE ih (lt_of_le_of_lt (le_succ_self _) hn)) + sl hv)
 theorem strict_identity_at (m w i : PTm n) (h : Γ ⊢[PRAAx] strictSorted m w)
     (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx] RuntimePermutationWords.digit m w i ≐ i := by
   have hg := strict_gap m w zero i h (lt_congr (zero_add _).eqSymm (.eqRefl _) hi)
@@ -359,24 +313,16 @@ theorem identity_code_permutation (m : PTm n) : Γ ⊢[PRAAx] RuntimePermutation
 theorem strict_identity_code (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m))
     (hs : Γ ⊢[PRAAx] strictSorted m w) : Γ ⊢[PRAAx] w ≐ identityCode m := by
   apply RuntimePermutationWords.word_unique m w (identityCode m) hw (identity_code_bound _)
-  refine .allI (.impI ?_)
-  have hh : Γ.map Fm.shift ⊢[PRAAx] strictSorted (Syn.shift m) (Syn.shift w) := by
-    simpa only [Fm.shift,subst_strictSorted,Syn.shift] using hs.shift
-  simpa only [Syn.shift,subst_identityCode,RuntimePermutationWords.subst_word] using
-    (RuntimePermutationWords.word_lookup (Syn.shift m) (Syn.shift w) (var 0) Prf.hyp0).eqTrans
-      ((strict_identity_at _ _ _ hh.wk Prf.hyp0).eqTrans
-        ((identity_code_digit _ _ Prf.hyp0).eqSymm.eqTrans
-          (RuntimePermutationWords.word_lookup (Syn.shift m) (identityCode (Syn.shift m)) (var 0) Prf.hyp0).eqSymm))
+  ipra_enter [hi] with [hs]
+  exact (RuntimePermutationWords.word_lookup _ _ (var 0) hi).eqTrans
+    ((strict_identity_at _ _ _ hs hi).eqTrans
+      ((identity_code_digit _ _ hi).eqSymm.eqTrans
+        (RuntimePermutationWords.word_lookup _ (identityCode _) (var 0) hi).eqSymm))
 theorem sorted_permutation_strict (m w : PTm n) (hs : Γ ⊢[PRAAx] sorted m w)
     (hp : Γ ⊢[PRAAx] RuntimePermutationWords.permutation m w) : Γ ⊢[PRAAx] strictSorted m w := by
-  refine .allI (.impI ?_)
-  have ss : Γ.map Fm.shift ⊢[PRAAx] sorted (Syn.shift m) (Syn.shift w) := by
-    simpa only [Fm.shift,subst_sorted,Syn.shift] using hs.shift
-  have ps : Γ.map Fm.shift ⊢[PRAAx] RuntimePermutationWords.permutation (Syn.shift m) (Syn.shift w) := by
-    simpa only [Fm.shift,RuntimePermutationWords.subst_permutation,Syn.shift] using hp.shift
-  have hl := sorted_at (Syn.shift m) (Syn.shift w) (var 0) ss.wk Prf.hyp0
-  have hd := RuntimeAdjacentPermutationSwap.adjacent_digits_different (Syn.shift m) (Syn.shift w) (var 0) ps.wk Prf.hyp0
-  exact Order.lt_of_le_of_ne hl hd
+  ipra_enter [hi] with [hs, hp]
+  exact Order.lt_of_le_of_ne (sorted_at _ _ (var 0) hs hi)
+    (RuntimeAdjacentPermutationSwap.adjacent_digits_different _ _ (var 0) hp hi)
 theorem permutation_final_identity (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m))
     (hp : Γ ⊢[PRAAx] RuntimePermutationWords.permutationBit m w ≐ one) :
     Γ ⊢[PRAAx] final m w ≐ identityCode m :=
@@ -429,17 +375,12 @@ theorem tie_least (m w i : PTm n) (hi : Γ ⊢[PRAAx] lt i (tieIndex m w)) :
     Γ ⊢[PRAAx] tieBit m w i ≐ zero := (tie_body_at _ _ _).eqSymm.eqTrans (BoundedReflection.ex_least tieBody hi)
 theorem sorted_strict_of_no_tie (m w : PTm n) (hs : Γ ⊢[PRAAx] sorted m w)
     (hz : Γ ⊢[PRAAx] tieExists m w ≐ zero) : Γ ⊢[PRAAx] strictSorted m w := by
-  refine .allI (.impI ?_)
-  have ss : Γ.map Fm.shift ⊢[PRAAx] sorted (Syn.shift m) (Syn.shift w) := by
-    simpa only [Fm.shift,subst_sorted,Syn.shift] using hs.shift
-  have zs : Γ.map Fm.shift ⊢[PRAAx] tieExists (Syn.shift m) (Syn.shift w) ≐ zero := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_tieExists,ConciseIPRA.PTm.subst_zero,Syn.shift] using hz.shift
-  have hl := sorted_at (Syn.shift m) (Syn.shift w) (var 0) ss.wk Prf.hyp0
-  have ht : lt (succ (var 0)) (Syn.shift m) :: Γ.map Fm.shift ⊢[PRAAx] tieBit (Syn.shift m) (Syn.shift w) (var 0) ≐ zero :=
-    (tie_body_at _ _ _).eqSymm.eqTrans (BoundedReflection.ex_none tieBody zs.wk (lt_of_le_of_lt (le_succ_self _) Prf.hyp0))
-  refine Order.lt_of_le_of_ne hl (.impI ?_)
+  ipra_enter [hi] with [hs, hz]
+  have ht := (tie_body_at _ _ _).eqSymm.eqTrans (BoundedReflection.ex_none tieBody hz (lt_of_le_of_lt (le_succ_self _) hi))
+  refine Order.lt_of_le_of_ne (sorted_at _ _ (var 0) hs hi) ?_
+  ipra_enter [heq] with [hi, ht]
   exact BoundedReflection.one_ne_zero _
-    (((tie_reflection (Syn.shift m) (Syn.shift w) (var 0)).iffMpr (.andI Prf.hyp1 Prf.hyp0)).eqSymm.eqTrans ht.wk)
+    (((tie_reflection _ _ (var 0)).iffMpr (.andI hi heq)).eqSymm.eqTrans ht)
 theorem nonpermutation_final_tie (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m))
     (hp : Γ ⊢[PRAAx] RuntimePermutationWords.permutationBit m w ≐ zero) : Γ ⊢[PRAAx]
     lt (succ (tieIndex m (final m w))) m ⋏
@@ -460,14 +401,10 @@ theorem sortStep_congr {m m' w w' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hw : �
   ipra_congr (sortStep (var 0) (var 1) : PTm 2) with [hm, hw]
 theorem state_from_inactive (m w j : PTm n) (h : Γ ⊢[PRAAx] inactive m w ≐ one) :
     Γ ⊢[PRAAx] state m w j ≐ w := by
-  have all : Γ ⊢[PRAAx] .all (state (Syn.shift m) (Syn.shift w) (var 0) ≐ Syn.shift w) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · simpa only [Fm.subst_eq,subst_state,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using state_zero m w
-    · ipra_ind_simp [subst_state, subst_repl_shift]
-      have hs : Γ.map Fm.shift ⊢[PRAAx] inactive (Syn.shift m) (Syn.shift w) ≐ one := by
-        simpa only [Fm.shift,Fm.subst_eq,subst_inactive,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using h.shift
-      exact (state_succ _ _ _).eqTrans ((sortStep_congr (.eqRefl _) Prf.hyp0).eqTrans (step_inactive _ _ hs.wk))
-  ipra_simpa_inst [Fm.subst_eq,subst_state] using all.allE j
+  ipra_qfind_at j with (state (Syn.shift m) (Syn.shift w) (var 0) ≐ Syn.shift w)
+  · exact state_zero m w
+  · ipra_step [ih] with [h]
+    exact (state_succ _ _ _).eqTrans ((sortStep_congr (.eqRefl _) ih).eqTrans (step_inactive _ _ h))
 theorem inactive_small (m w : PTm n) (hm : Γ ⊢[PRAAx] le m one) : Γ ⊢[PRAAx] inactive m w ≐ one := by
   refine .orE (active_cases m w) (inactive_of_active_zero _ _ Prf.hyp0) ?_
   have hi := Prf.andE₁ (descent_found m w (Prf.hyp0 (Γ := Γ)))
@@ -523,25 +460,21 @@ theorem returned_final (m w : PTm n) : Γ ⊢[PRAAx] fstT (run m w) ≐ final m 
 theorem returned_word (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (run m w)) ≐ RuntimePermutationWords.word m (final m w) :=
   Prf.fstE (Prf.sndE (program_at m w))
 theorem returned_original_checker (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (run m w))) ≐ RuntimePermutationWords.permutationBit m w :=
-  (congrFst (Prf.sndE ((congrSnd (program_at m w)).eqTrans (snd_pair _ _)))).eqTrans (fst_pair _ _)
+  (program_at m w).sndE.sndE.fstE
 theorem returned_final_checker (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (run m w)))) ≐ RuntimePermutationWords.permutationBit m (final m w) :=
-  (congrFst ((congrSnd (Prf.sndE ((congrSnd (program_at m w)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (program_at m w).sndE.sndE.sndE.fstE
 theorem returned_inversions (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (sndT (run m w))))) ≐ RuntimePermutationWords.inversions m (final m w) :=
-  (congrFst ((congrSnd ((congrSnd (Prf.sndE ((congrSnd (program_at m w)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (program_at m w).sndE.sndE.sndE.sndE.fstE
 theorem returned_tie_index (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (sndT (sndT (run m w)))))) ≐ tieIndex m (final m w) :=
-  (congrFst ((congrSnd ((congrSnd ((congrSnd (Prf.sndE ((congrSnd (program_at m w)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (program_at m w).sndE.sndE.sndE.sndE.sndE.fstE
 theorem returned_fuel (m w : PTm n) : Γ ⊢[PRAAx] sndT (sndT (sndT (sndT (sndT (sndT (run m w)))))) ≐ fuel m :=
-  (congrSnd ((congrSnd ((congrSnd ((congrSnd (Prf.sndE ((congrSnd (program_at m w)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+  (program_at m w).sndE.sndE.sndE.sndE.sndE.sndE
 theorem returned_bound (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m)) :
     Γ ⊢[PRAAx] lt (fstT (run m w)) (RuntimePermutationWords.horizon m) :=
   lt_congr (returned_final _ _).eqSymm (.eqRefl _) (state_bound _ _ _ hw)
 theorem returned_sorted (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m)) :
     Γ ⊢[PRAAx] sorted m (fstT (run m w)) := by
-  have hs : Γ ⊢[PRAAx] (sorted (var 0) (var 1) : Fm PTm 2).subst ![m,final m w] := by
-    simpa only [subst_sorted,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using final_sorted m w hw
-  simpa only [subst_sorted,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-    Prf.eqSubst (sorted (var 0) (var 1) : Fm PTm 2) ![m,final m w] ![m,fstT (run m w)]
-      (fun k => by fin_cases k; exact .eqRefl _; exact (returned_final m w).eqSymm) hs
+  ipra_eqSubst (sorted (Syn.shift m) (var 0)) using (returned_final m w).eqSymm, (final_sorted m w hw)
 theorem returned_checkers_equal (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m)) : Γ ⊢[PRAAx]
     fstT (sndT (sndT (sndT (run m w)))) ≐ fstT (sndT (sndT (run m w))) :=
   (returned_final_checker _ _).eqTrans ((checker_preserved _ _ _ hw).eqTrans (returned_original_checker _ _).eqSymm)

@@ -31,13 +31,9 @@ open PrimeRemainderMellinPrimeRows (primeRow sourceMass source_mass_positive)
 open PrimeRemainderMellinPrimeTranspose (covers nodeBody)
 open PrimeRemainderMellinStrictRight (gap subst_gap original_endpoint_decay)
 open PrimeRemainderMellinWeightedFold (weightedTerms weighted_sum_distance)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 def dirichletColumn (g : Grid) (p z B : PTm 1) (T j x : PTm n) : PTm n :=
   qmul (primeRow g.source (succ j) x)

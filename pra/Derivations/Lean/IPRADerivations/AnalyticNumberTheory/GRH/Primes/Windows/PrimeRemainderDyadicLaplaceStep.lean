@@ -32,13 +32,9 @@ open PrimeRemainderPositiveLaplaceMoments (shiftedPrefix)
 open PrimeRemainderPositiveLaplaceTail (argumentBounds positive_self_radius)
 open RationalArgmin (rationalLE)
 open RationalValueBounds (positive_cancel)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (s : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt s x) = scalarAt s (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 /-- The actual cleared harmonic logarithm at a/b is bounded by any
 integer K covering a/b, uniformly in both original harmonic clocks. -/

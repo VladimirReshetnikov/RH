@@ -29,13 +29,9 @@ open PrimeRemainderMellinActivePrimitive (primitive primitiveCost active_primiti
 open PrimeRemainderMellinPrimeRows (primeRow sourceMass source_mass_positive)
 open PrimeRemainderMellinPrimeTranspose (column_readback covers matrix nodeBody prime_quadrature_transposed)
 open PrimeRemainderMellinWeightedFold (weightedTerms weighted_sum_distance)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 def ready (g : Grid) (p z B : PTm 1) (R T N x : PTm n) : Fm PTm n :=
   let Z := scalarAt z x

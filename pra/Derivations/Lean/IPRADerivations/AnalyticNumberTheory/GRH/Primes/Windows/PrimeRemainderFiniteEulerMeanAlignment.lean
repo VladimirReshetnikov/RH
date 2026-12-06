@@ -44,12 +44,9 @@ open RetainedMobiusRightStripLower (denominatorLinear)
 open RetainedVaryingEulerCutoffClock (cutoffClock subst_cutoffClock)
 open RetainedVaryingEulerLogRecurrence (namedClock namedCutoff subst_namedClock subst_namedCutoff)
 open RetainedVaryingEulerProduct (eulerHead)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (a : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt a x) = scalarAt a (Syn.subst σ x) := by simp only [scalarAt,Syn.subst_subst]
 
 def realRootClock (X floor p b : PTm n) : PTm n := cutoffClock X (floor+p) p (succ b) b zero zero b
 

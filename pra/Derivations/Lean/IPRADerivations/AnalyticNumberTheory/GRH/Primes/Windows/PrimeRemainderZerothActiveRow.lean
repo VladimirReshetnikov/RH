@@ -39,7 +39,7 @@ open PrimeRemainderZerothPrimeMass (clippedHinge hingeDenominator hinge_denomina
 open PrimeRemainderZerothRateFactor (negativeMassFactor negative_mass_factor_bounded)
 open PrimeRemainderZerothTerminal (terminal_weight_bound)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
 
@@ -62,10 +62,6 @@ def combinedEntryAt (data : Observation) (i x : PTm n) : PTm n :=
   let S := scalarAt data.grid.denominator x
   let E := pw (scalarAt data.grid.scale x) (num 3)
   qsub (inst2 (geometricBody data) i x) (qmul (negativeMassFactor S E) (inst2 (negativeBody data) i x))
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 ipra_subst combinedEntryAt [subst_scalarAt,subst_negative_factor,subst_inst2,subst_ap2,PTm.subst_num]
 

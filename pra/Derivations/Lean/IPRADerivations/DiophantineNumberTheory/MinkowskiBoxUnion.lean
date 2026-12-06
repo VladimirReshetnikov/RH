@@ -1,5 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.MinkowskiBoxes
 import IPRADerivations.Core.Fubini
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual global indexing and separation of concatenated integer boxes
@@ -65,11 +66,11 @@ theorem location_found (N B q : PTm n) (hq : Γ ⊢[PRAAx] lt q (total N B)) :
     Γ ⊢[PRAAx] lt (location N B q) (length B) ⋏
       lt q (prefixCount N B (succ (location N B q))) := by
   have positive : Γ ⊢[PRAAx] le one (length B) := by
-    refine .orE (zero_or_succ (length B)) ?_ ?_
-    · have zeroCount : (length B ≐ zero) :: Γ ⊢[PRAAx] total N B ≐ zero :=
-        (congrAp3 _ Prf.hyp0 (.eqRefl B) (.eqRefl N)).eqTrans (MinkowskiBoxes.prefixCount_zero N B)
-      exact lt_zero_absurd _ (lt_congr (.eqRefl _) zeroCount hq.wk)
-    · exact Order.zero_lt_of_eq_succ Prf.hyp0
+    refine .orE (zero_or_succ (length B)) ?_ (Order.zero_lt_of_eq_succ Prf.hyp0)
+    ipra_branch h0 with [hq]
+    have zeroCount : _ ⊢[PRAAx] total N B ≐ zero :=
+      (congrAp3 _ h0 (.eqRefl B) (.eqRefl N)).eqTrans (MinkowskiBoxes.prefixCount_zero N B)
+    exact lt_zero_absurd _ (lt_congr (.eqRefl _) zeroCount hq)
   have e := SignedEuclidean.positive_form (length B) positive
   have bound : Γ ⊢[PRAAx] lt (pred (length B)) (length B) :=
     lt_congr (.eqRefl _) e.eqSymm (le_refl _)
@@ -87,16 +88,13 @@ theorem location_lower (N B q : PTm n) :
   refine .orE (zero_or_succ (location N B q)) ?_ ?_
   · exact le_congr ((congrAp3 _ Prf.hyp0 (.eqRefl B) (.eqRefl N)).eqTrans (MinkowskiBoxes.prefixCount_zero N B)).eqSymm
       (.eqRefl _) (zero_le q)
-  · let E := location N B q ≐ succ (pred (location N B q))
-    have smaller : E :: Γ ⊢[PRAAx] lt (pred (location N B q)) (location N B q) :=
-      lt_congr (.eqRefl _) Prf.hyp0.eqSymm (le_refl _)
-    have minimal := Search.search_minimal (f := locationBody) smaller
+  · ipra_branch hE
+    have minimal := Search.search_minimal (f := locationBody) (lt_congr (.eqRefl _) hE.eqSymm (le_refl _))
     refine .orE (lt_or_le q (prefixCount N B (location N B q))) ?_ Prf.hyp0
-    have next : lt q (prefixCount N B (location N B q)) :: E :: Γ ⊢[PRAAx]
-        prefixCount N B (succ (pred (location N B q))) ≐ prefixCount N B (location N B q) :=
-      congrAp3 _ Prf.hyp1.eqSymm (.eqRefl B) (.eqRefl N)
-    exact .botE _ (.impE minimal.wk ((locationBody_at _ _ _ _).eqTrans
-      (le_congr (.eqRefl _) next.eqSymm Prf.hyp0)))
+    ipra_branch hlt with [hE, minimal]
+    have next : _ ⊢[PRAAx] prefixCount N B (succ (pred (location N B q))) ≐ prefixCount N B (location N B q) :=
+      congrAp3 _ hE.eqSymm (.eqRefl B) (.eqRefl N)
+    exact .botE _ (.impE minimal ((locationBody_at _ _ _ _).eqTrans (le_congr (.eqRefl _) next.eqSymm hlt)))
 
 /-- Full numerical location information for the actual global index. -/
 theorem location_spec (N B q : PTm n) (hq : Γ ⊢[PRAAx] lt q (total N B)) :
@@ -148,17 +146,17 @@ theorem separated_integer_ne (a u l b : ZT n)
     (ha : Γ ⊢[PRAAx] lt (a.pos+u.neg) (u.pos+a.neg))
     (hm : Γ ⊢[PRAAx] le (u.pos+l.neg) (l.pos+u.neg))
     (hb : Γ ⊢[PRAAx] le (l.pos+b.neg) (b.pos+l.neg)) : Γ ⊢[PRAAx] neg (ZT.eq a b) := by
-  refine .impI ?_
-  have e1 := natEq (eq_add_of_le (ha.wk (ψ := ZT.eq a b)))
-  have e2 := natEq (eq_add_of_le (hm.wk (ψ := ZT.eq a b)))
-  have e3 := natEq (eq_add_of_le (hb.wk (ψ := ZT.eq a b)))
-  have same := ZT.toZ_eq (Prf.hyp0 : ZT.eq a b :: Γ ⊢[PRAAx] _)
+  ipra_enter [same] with [ha, hm, hb]
+  have e1 := natEq (eq_add_of_le ha)
+  have e2 := natEq (eq_add_of_le hm)
+  have e3 := natEq (eq_add_of_le hb)
+  have hsame := ZT.toZ_eq same
   refine succ_ne_zero (a := monus (u.pos+a.neg) (succ (a.pos+u.neg))+
     monus (l.pos+u.neg) (u.pos+l.neg)+monus (b.pos+l.neg) (l.pos+b.neg)) ?_
   apply deriveNat
-  simp only [ZT.toZ] at same
+  simp only [ZT.toZ] at hsame
   ipra_simps
-  linear_combination -e1-e2-e3-same
+  linear_combination -e1-e2-e3-hsame
 
 /-- The source separating-coordinate witness gives an explicit decoded point
 inequality, using half-open box membership to handle touching boundaries. -/
@@ -235,23 +233,16 @@ def disjoint (N B : PTm n) : Fm PTm n :=
 theorem allSides_at (N B j : PTm n) (h : Γ ⊢[PRAAx] allSides N B)
     (hj : Γ ⊢[PRAAx] lt j (length B)) :
     Γ ⊢[PRAAx] sides N (fstT (entry B j)) (sndT (entry B j)) := by
-  have all := Prf.allE j h
-  simp only [Fm.subst_imp, subst_lt, subst_length, subst_sides, subst_fstT, subst_sndT, subst_entry, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] at all
-  exact .impE all hj
+  ipra_elim h at j with [hj] using [allSides]
 
 theorem disjoint_at (N B i j : PTm n) (h : Γ ⊢[PRAAx] disjoint N B)
     (hj : Γ ⊢[PRAAx] lt j (length B)) (hij : Γ ⊢[PRAAx] lt i j) :
     Γ ⊢[PRAAx] separated N (fstT (entry B i)) (sndT (entry B i)) (fstT (entry B j)) (sndT (entry B j)) := by
-  have first : Γ ⊢[PRAAx] lt j (length B) ⟶ .all (lt (var 0) (Syn.shift j) ⟶
+  have first : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift j) ⟶
       separated (Syn.shift N) (fstT (entry (Syn.shift B) (var 0))) (sndT (entry (Syn.shift B) (var 0)))
         (fstT (entry (Syn.shift B) (Syn.shift j))) (sndT (entry (Syn.shift B) (Syn.shift j)))) := by
-    simpa only [disjoint, Fm.subst_all, Fm.subst_imp, subst_lt, subst_length, subst_separated,
-      subst_fstT, subst_sndT, subst_entry, Syn.subst_var, Syn.inst_zero, Syn.up_zero, Syn.up_one,
-      Syn.up_succ, Syn.subst_inst_shift, LeanProofs.IPRA.AnalyticNumberTheory.Fermat.subst_up_shift'] using Prf.allE j h
-  have contract : Γ ⊢[PRAAx] lt i j ⟶ separated N (fstT (entry B i)) (sndT (entry B i)) (fstT (entry B j)) (sndT (entry B j)) := by
-    ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_separated, subst_fstT, subst_sndT, subst_entry] using Prf.allE i (Prf.impE first hj)
-  exact .impE contract hij
+    ipra_elim h at j with [hj] using [disjoint, LeanProofs.IPRA.AnalyticNumberTheory.Fermat.subst_up_shift']
+  ipra_elim first at i with [hij]
 
 
 /-- Congruence through the actual sequence constructor avoids expanding its
@@ -325,8 +316,8 @@ theorem boxes_distinct (N B q r : PTm n) (h : Γ ⊢[PRAAx] allSides N B)
   refine .orE (lt_or_le (location N B q) (location N B r)) ?_ ?_
   · exact cross_box_distinct _ _ _ _ h.wk hd.wk hq.wk hr.wk Prf.hyp0
   · refine .orE (lt_or_eq_of_le Prf.hyp0) ?_ ?_
-    · exact differentCoordinate_symm _ _ _ (cross_box_distinct _ _ _ _ h.wk.wk hd.wk.wk hr.wk.wk hq.wk.wk Prf.hyp0)
-    · exact same_box_distinct _ _ _ _ h.wk.wk hq.wk.wk hr.wk.wk hqr.wk.wk Prf.hyp0.eqSymm
+    · exact differentCoordinate_symm _ _ _ (cross_box_distinct _ _ _ _ h.wk2 hd.wk2 hr.wk2 hq.wk2 Prf.hyp0)
+    · exact same_box_distinct _ _ _ _ h.wk2 hq.wk2 hr.wk2 hqr.wk2 Prf.hyp0.eqSymm
 
 /-- Arbitrary actual global lookup has a proved box location, stored point
 shape, and half-open membership in that supplied box. -/
@@ -345,27 +336,9 @@ theorem union_prefixDistinct (N m B : PTm n) (h : Γ ⊢[PRAAx] allSides N B)
     (hd : Γ ⊢[PRAAx] disjoint N B)
     (hsize : Γ ⊢[PRAAx] le (succ (MinkowskiMesh.horizon N m)) (total N B)) :
     Γ ⊢[PRAAx] MinkowskiMesh.prefixDistinct N m (boxes N B) := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (var 1) ::
-    le (var 1) (MinkowskiMesh.horizon (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift m))) ::
-      (Γ.map Fm.shift).map Fm.shift
-  have guards : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      allSides (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift B)) := by
-    simpa only [Fm.shift, subst_allSides, Syn.shift] using h.shift.shift
-  have apart : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      disjoint (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift B)) := by
-    simpa only [Fm.shift, subst_disjoint, Syn.shift] using hd.shift.shift
-  have enough : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      le (succ (MinkowskiMesh.horizon (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift m))))
-        (total (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift B))) := by
-    simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_succ,
-      MinkowskiMesh.subst_horizon, subst_total, Syn.shift] using hsize.shift.shift
-  have rbound : Δ ⊢[PRAAx] lt (var 1) (total (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift B))) :=
-    le_trans (Order.succ_le_succ Prf.hyp1) enough.wk.wk
-  have qbound := lt_of_lt_of_le (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (var 1)) (le_of_lt rbound)
-  have out := boxes_distinct _ _ _ _ guards.wk.wk apart.wk.wk qbound rbound Prf.hyp0
-  simpa only [List.map_cons, Fm.shift, subst_le, MinkowskiMesh.subst_horizon, Syn.shift,
-    Syn.subst_var, Fin.succ_zero_eq_one, subst_boxes] using out
+  ipra_enter [hr, hqr] with [h, hd, hsize]
+  have rbound := le_trans (Order.succ_le_succ hr) hsize
+  exact boxes_distinct _ _ _ _ h hd (lt_of_lt_of_le hqr (le_of_lt rbound)) rbound hqr
 
 /-- Full integer-box-union mesh extraction. Only source endpoint positivity,
 separating axes, positive modulus and an actual total-count inequality are
@@ -410,7 +383,7 @@ theorem boxes_distinct_closed :
         lt (var 2) (total (var 0) (var 1)) ⟶ lt (var 3) (total (var 0) (var 1)) ⟶ lt (var 2) (var 3) ⟶
           MinkowskiMesh.differentCoordinate (var 0) (entry (boxes (var 0) (var 1)) (var 2)) (entry (boxes (var 0) (var 1)) (var 3))) :=
   closeUniv 4 (.impI (.impI (.impI (.impI (.impI
-    (boxes_distinct (var 0) (var 1) (var 2) (var 3) Prf.hyp1.wk.wk.wk Prf.hyp1.wk.wk Prf.hyp1.wk Prf.hyp1 Prf.hyp0))))))
+    (boxes_distinct (var 0) (var 1) (var 2) (var 3) Prf.hyp3.wk Prf.hyp3 Prf.hyp2 Prf.hyp1 Prf.hyp0))))))
 
 /-- Closed source integer certificate kernel. The variables are dimension,
 modulus, and numerical box list. The source additionally assumes N≥1;
@@ -421,6 +394,6 @@ theorem union_mesh_closed :
         le (succ (MinkowskiMesh.horizon (var 0) (var 1))) (total (var 0) (var 2)) ⟶
           MinkowskiMesh.correct (var 0) (var 1) (boxes (var 0) (var 2))
             (ap3 MinkowskiMesh.meshF (var 0) (var 1) (boxes (var 0) (var 2)))) :=
-  closeUniv 3 (.impI (.impI (.impI (.impI (union_mesh (var 0) (var 1) (var 2) Prf.hyp1.wk.wk Prf.hyp1.wk Prf.hyp1 Prf.hyp0)))))
+  closeUniv 3 (.impI (.impI (.impI (.impI (union_mesh (var 0) (var 1) (var 2) Prf.hyp3 Prf.hyp2 Prf.hyp1 Prf.hyp0)))))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiBoxUnion
