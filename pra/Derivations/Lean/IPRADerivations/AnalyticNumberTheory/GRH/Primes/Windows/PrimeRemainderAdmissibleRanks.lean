@@ -202,4 +202,96 @@ theorem selected_log_for_fixed_places (data : Data) (i x : PTm n)
       (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right F right))
   exact .andI (Common.mul_cancel_le (Common.one_le_succ S) lower) (Common.mul_cancel_le hS upper)
 
+/-- The original ternary place period is the least power of three
+strictly above `27*s`. -/
+def placePeriod (s : PTm n) : PTm n := pw (num 3) (leastExponent (num 3) (succ (num 27*s)))
+
+theorem place_period_bounds (s : PTm n) (hs : Γ ⊢[PRAAx] le one s) :
+    Γ ⊢[PRAAx] lt (num 27*s) (placePeriod s) ⋏ le (placePeriod s) (num 81*s) := by
+  let Y := num 27*s
+  let e := leastExponent (num 3) (succ Y)
+  have lo : Γ ⊢[PRAAx] lt Y (placePeriod s) :=
+    (least_exponent_found (num 3) (succ Y) (le_succ_self two)).andE₁
+  have hi : Γ ⊢[PRAAx] le (placePeriod s) (num 81*s) := by
+    refine .orE (zero_or_succ e) ?_ ?_
+    · let Δ := (e ≐ zero) :: Γ
+      have ez : Δ ⊢[PRAAx] e ≐ zero := Prf.hyp0
+      have read : Δ ⊢[PRAAx] placePeriod s ≐ one := (congrAp2 powF ez (.eqRefl _)).eqTrans (pw_zero _)
+      exact le_congr read.eqSymm (.eqRefl _) (positive_product _ _ (Common.one_le_succ (num 80)) hs.wk)
+    · let Δ := (e ≐ succ (pred e)) :: Γ
+      have en : Δ ⊢[PRAAx] e ≐ succ (pred e) := Prf.hyp0
+      have earlier : Δ ⊢[PRAAx] lt (pred e) e := le_congr (.eqRefl _) en.eqSymm (le_refl _)
+      have covered := Common.le_of_lt_succ (earlier_power_lt (num 3) (succ Y) (pred e) earlier)
+      have read : Δ ⊢[PRAAx] placePeriod s ≐ pw (num 3) (pred e)*num 3 :=
+        (congrAp2 powF en (.eqRefl _)).eqTrans (pw_succ _ _)
+      have top : Δ ⊢[PRAAx] Y*num 3 ≐ num 81*s := by unfold Y; ipra_ring
+      exact le_congr read.eqSymm top (mul_le_mul_right (num 3) covered)
+  exact .andI lo hi
+
+theorem place_period_minimal (s i : PTm n) (bound : Γ ⊢[PRAAx] lt (num 27*s) (pw (num 3) i)) :
+    Γ ⊢[PRAAx] le (placePeriod s) (pw (num 3) i) :=
+  pw_le_pw_exp (Common.one_le_succ two) (least_exponent_le (num 3) (succ (num 27*s)) i bound)
+
+def sparsityCutoff (x : PTm n) : PTm n :=
+  monus (succ (auxiliaryRank x)) (nearRank x)*(num 5*auxiliaryRank x)
+
+/-- The actual rank programs pay the strict modulus-size condition
+for the sparse places. The scale guard uses the finite near logarithm. -/
+theorem sparsity_order_room (x M F : PTm n)
+    (hx : Γ ⊢[PRAAx] le one x) (hs : Γ ⊢[PRAAx] le one (fieldExponent x))
+    (hF : Γ ⊢[PRAAx] le one F)
+    (field : Γ ⊢[PRAAx] le (fieldExponent x*F) (num 32*logNum M F x))
+    (logCap : Γ ⊢[PRAAx] le (num 1000000*logNum M F x) (x*F)) :
+    Γ ⊢[PRAAx] lt (two*placePeriod (fieldExponent x)*(sparsityCutoff x+one)) (pw two (fieldExponent x)) := by
+  let m := nearRank x
+  let r := auxiliaryRank x
+  let s := fieldExponent x
+  let l := placePeriod s
+  let v := logNum M F x
+  let P := pw x (num 10)
+  let Q := pw x (num 11)
+  let L := sparsityCutoff x
+  let A := two*l*(L+one)
+  have ranks := admissible_rank_bounds x hx
+  have period : Γ ⊢[PRAAx] le l (num 81*s) := (place_period_bounds s hs).andE₂
+  have ltLog : Γ ⊢[PRAAx] le (two*l*F) (num 5184*v) :=
+    le_trans (mul_le_mul_right F (mul_le_mul_left two period))
+      (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (num 162) field))
+  have lSize : Γ ⊢[PRAAx] le (num 1000000*(two*l)) (num 5184*x) :=
+    Common.mul_cancel_le hF (le_congr (by ipra_ring) (by ipra_ring)
+      (le_trans (mul_le_mul_left (num 1000000) ltLog)
+        (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 5184) logCap))))
+  have hm : Γ ⊢[PRAAx] le one m := pw_one_le (Common.one_le_succ one) _
+  have included : Γ ⊢[PRAAx] le (succ r) (m+r) :=
+    le_congr ((add_comm one r).eqTrans (succ_eq_add_one r).eqSymm) (.eqRefl _) (add_le_add_right r hm)
+  have endIndex : Γ ⊢[PRAAx] le (monus (succ r) m) r := Order.monus_le_of_le_add included
+  have half : Γ ⊢[PRAAx] le L (num 5*(r*r)) :=
+    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right (num 5*r) endIndex)
+  have twiceFive : Γ ⊢[PRAAx] pw x (num 5)*pw x (num 5) ≐ P :=
+    (pw_add x (num 5) (num 5)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl _))
+  have square : Γ ⊢[PRAAx] le (r*r) (num 9*P) :=
+    le_congr (.eqRefl _) ((by ipra_ring : Γ ⊢[PRAAx] (num 3*pw x (num 5))*(num 3*pw x (num 5)) ≐
+      num 9*(pw x (num 5)*pw x (num 5))).eqTrans (congrMul (.eqRefl _) twiceFive))
+      (Common.mul_le_mul ranks.andE₂.andE₂.andE₂.andE₁ ranks.andE₂.andE₂.andE₂.andE₁)
+  have lBound : Γ ⊢[PRAAx] le L (num 45*P) :=
+    le_trans half (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (num 5) square))
+  have hp : Γ ⊢[PRAAx] le one P := pw_one_le hx (num 10)
+  have limit : Γ ⊢[PRAAx] le (L+one) (num 46*P) :=
+    le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ lBound hp)
+  have powStep : Γ ⊢[PRAAx] x*P ≐ Q := (mul_comm x P).eqTrans (pw_succ x (num 10)).eqSymm
+  have cap : Γ ⊢[PRAAx] le (num 1000000*A) (num 238464*Q) :=
+    le_congr (by unfold A; ipra_ring) ((by ipra_ring : Γ ⊢[PRAAx] (num 5184*x)*(num 46*P) ≐
+      num 238464*(x*P)).eqTrans (congrMul (.eqRefl _) powStep)) (Common.mul_le_mul lSize limit)
+  have numeric : Γ ⊢[PRAAx] lt (num 238464) (num 1000000) :=
+    le_of_eq_add (d := num 761535) (by ipra_ring)
+  have strict : Γ ⊢[PRAAx] lt (num 1000000*A) (num 1000000*Q) :=
+    lt_of_le_of_lt cap (Order.mul_lt_mul_right (pw_one_le hx _) numeric)
+  have room : Γ ⊢[PRAAx] lt A Q := by
+    refine .orE (lt_or_le A Q) Prf.hyp0 ?_
+    exact le_lt_absurd _ (mul_le_mul_left (num 1000000) Prf.hyp0) strict.wk
+  have pwRead : Γ ⊢[PRAAx] pw (m*m) (num 11) ≐ pw two s :=
+    ((congrAp2 powF (.eqRefl _) (Common.pw_two m).eqSymm).eqTrans (pw_pow m two (num 11))).eqTrans
+      ((congrAp2 powF (by ipra_ring) (.eqRefl m)).eqTrans ranks.andE₂.andE₂.andE₂.andE₂.eqSymm)
+  exact lt_of_lt_of_le room (le_congr (.eqRefl Q) pwRead (pw_le_pw (num 11) ranks.andE₁))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderAdmissibleRanks
