@@ -169,17 +169,18 @@ theorem coefficient_after (P Q M t k : PTm n) (hk : Γ ⊢[PRAAx] le (M+t) k) : 
         (contribution_after _ _ _ _ _ _ hs.wk Prf.hyp0)
   exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ eqs).eqTrans (constant_zero_sum _ _)
 
+theorem stage_zero_entries (P Q M : PTm n) : Γ ⊢[PRAAx] .all
+    (lt (var 0) (Syn.shift M) ⟶ entry (Syn.shift (stage P Q M zero)) (var 0) ≐
+      entry (Syn.shift (zeros M)) (var 0)) := by
+  refine .allI (.impI ?_)
+  simpa only [Syn.shift,subst_stage,GaussianRationalPolynomialBuffers.subst_zeros,ConciseIPRA.PTm.subst_zero,lt] using
+    (stage_lookup (Syn.shift P) (Syn.shift Q) (Syn.shift M) zero (var 0)
+      (le_congr (.eqRefl _) (add_zero _).eqSymm Prf.hyp0)).eqTrans
+        ((coefficient_zero _ _ _ _).eqTrans (zeros_lookup _ _ Prf.hyp0).eqSymm)
 theorem stage_zero_evaluation (P Q M z : PTm n) : Γ ⊢[PRAAx]
     evaluate (stage P Q M zero) z ≐ qzero := by
-  have entries : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶
-      entry (Syn.shift (stage P Q M zero)) (var 0) ≐ entry (Syn.shift (zeros M)) (var 0)) := by
-    refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_stage,GaussianRationalPolynomialBuffers.subst_zeros,ConciseIPRA.PTm.subst_zero,lt] using
-      (stage_lookup (Syn.shift P) (Syn.shift Q) (Syn.shift M) zero (var 0)
-        (le_congr (.eqRefl _) (add_zero _).eqSymm Prf.hyp0)).eqTrans
-          ((coefficient_zero _ _ _ _).eqTrans (zeros_lookup _ _ Prf.hyp0).eqSymm)
   exact (congrAp3 hornerF ((stage_length P Q M zero).eqTrans (add_zero M)) (.eqRefl _) (.eqRefl _)).eqTrans
-    ((GaussianRationalLinearProduct.horner_ext _ _ _ _ _ entries (le_refl M)).eqTrans
+    ((GaussianRationalLinearProduct.horner_ext _ _ _ _ _ (stage_zero_entries P Q M) (le_refl M)).eqTrans
       ((congrAp3 hornerF (GaussianRationalPolynomialBuffers.zeros_length M).eqSymm (.eqRefl _) (.eqRefl _)).eqTrans
         (zeros_evaluation M z)))
 
@@ -220,10 +221,13 @@ theorem padded_scaled_lookup (P Q M t k : PTm n) (hQ : Γ ⊢[PRAAx] length Q �
         ((qmul_congr (.eqRefl _) (padded_inside Q (succ M) _ ((succ_monus_succ _ _).eqTrans ik)).eqSymm).eqTrans
           (contribution_inside P Q M k t Prf.hyp0).eqSymm)))
 
-/-- A true generated-column recurrence for the finite convolutions. -/
-theorem stage_step_evaluation (P Q M t z : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) : Γ ⊢[PRAAx]
-    evaluate (stage P Q M (succ t)) z ≐
-      qadd (qmul (evaluate (stage P Q M t) z) z) (qmul (entry P t) (evaluate Q z)) := by
+/-- Exact coefficient readback for the multiplication step's appended and padded rows. -/
+theorem stage_step_buffers (P Q M t : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) :
+    let A := appendZero (stage P Q M t)
+    let B := leftPad (GaussianRationalCoefficientScaling.scaled Q (entry P t)) t
+    let L := M+succ t
+    Γ ⊢[PRAAx] (length A ≐ L) ⋏ ((length B ≐ L) ⋏ .all (lt (var 0) (Syn.shift L) ⟶
+      entry (Syn.shift (stage P Q M (succ t))) (var 0) ≐ entry (Syn.shift (added A B L)) (var 0))) := by
   let A := appendZero (stage P Q M t)
   let B := leftPad (GaussianRationalCoefficientScaling.scaled Q (entry P t)) t
   let L := M+succ t
@@ -250,10 +254,20 @@ theorem stage_step_evaluation (P Q M t z : PTm n) (hQ : Γ ⊢[PRAAx] length Q �
           ((qadd_congr (append_stage_lookup _ _ _ _ _ bound).eqSymm
             (padded_scaled_lookup _ _ _ _ _ hs.wk domain).eqSymm).eqTrans
               (added_lookup _ _ _ _ Prf.hyp0).eqSymm))
+  exact .andI hA (.andI hB entries)
+
+/-- A true generated-column recurrence for the finite convolutions. -/
+theorem stage_step_evaluation (P Q M t z : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) : Γ ⊢[PRAAx]
+    evaluate (stage P Q M (succ t)) z ≐
+      qadd (qmul (evaluate (stage P Q M t) z) z) (qmul (entry P t) (evaluate Q z)) := by
+  let A := appendZero (stage P Q M t)
+  let B := leftPad (GaussianRationalCoefficientScaling.scaled Q (entry P t)) t
+  let L := M+succ t
+  have rows := stage_step_buffers P Q M t hQ
   have compare : Γ ⊢[PRAAx] evaluate (stage P Q M (succ t)) z ≐ evaluate (added A B L) z := (congrAp3 hornerF (stage_length P Q M (succ t)) (.eqRefl _) (.eqRefl _)).eqTrans
-    ((GaussianRationalLinearProduct.horner_ext _ _ _ _ _ entries (le_refl L)).eqTrans
+    ((GaussianRationalLinearProduct.horner_ext _ _ _ _ _ rows.andE₂.andE₂ (le_refl L)).eqTrans
       (congrAp3 hornerF (added_length A B L).eqSymm (.eqRefl _) (.eqRefl _)))
-  exact compare.eqTrans ((added_evaluation A B L z hA hB).eqTrans
+  exact compare.eqTrans ((added_evaluation A B L z rows.andE₁ rows.andE₂.andE₁).eqTrans
     (qadd_congr (append_evaluation _ z)
       ((pad_evaluation _ t z).eqTrans (GaussianRationalCoefficientScaling.evaluation_linearity Q (entry P t) z))))
 
