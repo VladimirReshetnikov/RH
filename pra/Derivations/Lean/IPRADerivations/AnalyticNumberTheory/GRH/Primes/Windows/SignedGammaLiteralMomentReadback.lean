@@ -13,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaLiteralMomentReadb
 open_ipra
 open LeanProofs.IPRA.Analysis
 open SignedGammaWindowSelection (Grid)
+open SignedGammaWindowSelection.Grid (subst_scalarAt)
 open SignedGammaWindow (kernelWeight)
 open SignedGammaMomentBudget (componentMoment)
 open SignedGammaGeometricWeights (geometricGrid)
@@ -42,10 +43,6 @@ def amplitudeNumerator (grid : Grid) (f : PTm 2) : PTm 2 :=
 
 def amplitudeBody (grid : Grid) (f : PTm 2) : PTm 2 :=
   radiusPoint (amplitudeNumerator grid f) one
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (b : PTm 1) (x : PTm n) :
-    Syn.subst σ (Grid.scalarAt b x) = Grid.scalarAt b (Syn.subst σ x) := by
-  simp only [Grid.scalarAt, Syn.subst_subst]
 
 theorem amplitude_at (grid : Grid) (f : PTm 2) (i x : PTm n) :
     inst2 (amplitudeBody grid f) i x =

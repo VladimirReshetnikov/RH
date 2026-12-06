@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderGeometricHinge
 
 open_ipra
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -28,10 +28,6 @@ structure Hinge where
   largeBase : PTm 1
   horizon : PTm 1
   weight : PTm 2
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (s : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt s x) = scalarAt s (Syn.subst σ x) := by
-  simp only [scalarAt, Syn.subst_subst]
 
 private def enterTest (h : Hinge) : PTm 2 :=
   monus (scalarAt h.primePower (var 1)*pw (scalarAt h.smallBase (var 1)) (var 0))

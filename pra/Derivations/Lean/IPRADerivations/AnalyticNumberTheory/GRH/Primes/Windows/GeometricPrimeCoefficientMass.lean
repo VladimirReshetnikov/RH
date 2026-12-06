@@ -14,16 +14,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLambda (AB Sw AB_at lam_d0)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (dvd_fact)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open PrimeRemainderHarmonicBound
   (SmoothingData logNum twistedResidue twisted_residue_le_two harmonic_mangoldt_le)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (t : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt t x) = scalarAt t (Syn.subst σ x) := by
-  simp only [scalarAt, Syn.subst_subst]
 
 /-- Read the original integer coefficient on its actual factorial. -/
 theorem coefficient_at (data : SmoothingData) (i x : PTm n) :

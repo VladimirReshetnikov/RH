@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeometricPrimeWeightedRecurre
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderGeometricHinge (Hinge primeHinge hingeBody positiveBody negativeBody crossing
   crossing_le packedGrid packedPrimeHinge packed_horizon_at packed_scale_at packed_denominator_at packed_order_at
@@ -23,10 +23,6 @@ open GeometricMomentRecurrence (lowerPowerMatrix)
 open GeometricPrimeClippedRecurrence (clipped_moment_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem subst_cross {m : ℕ} (σ : Fin n → PTm m) (h : Hinge) (x : PTm n) :
     Syn.subst σ (crossing h x) = crossing h (Syn.subst σ x) := by

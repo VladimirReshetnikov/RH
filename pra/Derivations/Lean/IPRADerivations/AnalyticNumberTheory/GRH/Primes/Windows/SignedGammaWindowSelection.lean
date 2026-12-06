@@ -165,7 +165,7 @@ namespace Grid
 /-- Evaluate a scalar body at the parameter common to all grid rows. -/
 def scalarAt (t : PTm 1) (x : PTm n) := Syn.subst (fun _ => x) t
 
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (t : PTm 1) (x : PTm n) :
+theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (t : PTm 1) (x : PTm n) :
     Syn.subst σ (scalarAt t x) = scalarAt t (Syn.subst σ x) := by
   simp only [scalarAt, Syn.subst_subst]
 

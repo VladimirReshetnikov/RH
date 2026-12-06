@@ -12,16 +12,12 @@ open_ipra
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (tBody inst2_t congrBinom congrPw)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open PrimeRemainderGeometricHinge (primeHinge crossing)
 open GeometricMomentBoundary (Geometry weightBody indexPower exponentAt pointwiseProduct forwardDifference
   primeGeometry column index_power_difference prime_column_gap_identity)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem subst_exponent {m : ℕ} (σ : Fin n → PTm m) (g : Geometry) (i x : PTm n) :
     Syn.subst σ (exponentAt g i x) = exponentAt g (Syn.subst σ i) (Syn.subst σ x) := by
