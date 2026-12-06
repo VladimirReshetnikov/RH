@@ -14,15 +14,20 @@ This module provides:
 * `Prf.hyp2`, `Prf.hyp3`, `Prf.wk2`, `Prf.wk3`: short structural helpers;
 * `qfIndUpTo_of_eq`, `qfInd_of_eq`: induction matching the goal up to a
   substitution equality;
+* `step_of_all`, `step1_of_all`, `branch_of_imp`: context-lifting adapters;
 * `ipra_enter [p₁, ...] (with [h₁, ...])? (using [l₁, ...])?`: peel `.all` and
-  `.imp` layers into named object-language derivations, automatically shifting
-  and weakening any carried outer derivations into the resulting context;
+  `.imp` layers into named object-language derivations (peeling all leading
+  `.all` layers if `[p₁, ...]` is omitted or empty, otherwise stopping after the
+  last named `.imp` premise), automatically shifting and weakening any carried
+  outer derivations into the resulting context;
 * `ipra_elim h at t (with [p₁, ...])? (using [l₁, ...])?`: instantiate a
   universally quantified derivation `h` at `t` and discharge premises;
 * `ipra_qfind_upto N with P (hQF)? [l₁, ...]?` and `ipra_qfind_at`: run
   (bounded) quantifier-free induction directly on a goal matching `P[N]`;
 * `ipra_step [hI, hlt] (with [h₁, ...])? (using [l₁, ...])?`: return an induction
   step goal to the outer context and enter it via `ipra_enter`;
+* `ipra_branch p (with [h₁, ...])? (using [l₁, ...])?`: enter a `Prf.orE` branch
+  goal via `branch_of_imp` and `ipra_enter`, keeping carried outer derivations;
 * `ipra_eqSubst φ using hab, h [l₁, ...]?`: substitute an object-language
   equality through a formula template `φ`.
 -/
@@ -79,6 +84,12 @@ theorem step1_of_all {n : ℕ} {Γ : List (Fm PTm n)} {P R : Fm PTm (n + 1)}
     (h : Γ ⊢[PRAAx] Fm.all (P ⟶ R)) : P :: Γ.map Fm.shift ⊢[PRAAx] R :=
   (Prf.allOpen h).wk.impE Prf.hyp0
 
+/-- Convert a `Prf.orE` branch goal `p :: Γ ⊢ q` into an outer implication `Γ ⊢ p ⟶ q`
+so `ipra_enter` can weaken carried outer derivations automatically. -/
+theorem branch_of_imp {n : ℕ} {Γ : List (Fm PTm n)} {p q : Fm PTm n}
+    (h : Γ ⊢[PRAAx] p ⟶ q) : p :: Γ ⊢[PRAAx] q :=
+  h.wk.impE Prf.hyp0
+
 /-- Substitute an object-language equality into a formula template `φ`, matching source and goal
 up to simplification of `Syn.inst`. -/
 theorem eqSubst1_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (φ : Fm PTm (n + 1)) {a b : PTm n}
@@ -111,7 +122,14 @@ syntax ident " := " term : ipraCarry
 /-- `ipra_enter [p₁, …] (with [h₁, …])? (using [l₁, …])?`: peel leading `.all` binders and `.imp`
 premises into named derivations `pᵢ`, and transport each carried outer derivation `hⱼ` into the
 inner sequent context by `Prf.shift` and `Prf.wk`, simplifying shifts across all introduced
-hypotheses and the conclusion in a single pass. -/
+hypotheses and the conclusion in a single pass.
+
+Stopping semantics:
+* When `[p₁, …, pₖ]` is non-empty, peels interleaved `.all` and `.imp` layers until `k`
+  implications have been introduced, stopping immediately after the `k`-th implication (leaving any
+  trailing `.all` untouched).
+* When the premise list is omitted (or empty `[]`), peels all leading `.all` binders and stops
+  before the first non-`.all` head. -/
 syntax "ipra_enter" (" [" ident,* "]")? (" with " "[" ipraCarry,* "]")?
   (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
@@ -127,22 +145,40 @@ elab_rules : tactic
           | `(ipraCarry| $id:ident := $val:term) => return (id, val)
           | _ => throwUnsupportedSyntax
         | none => pure #[]
+      let mut seen : NameSet := {}
+      for id in pIdents do
+        let nm := id.getId
+        if seen.contains nm then
+          throwErrorAt id "ipra_enter: duplicate introduced premise name `{nm}`"
+        seen := seen.insert nm
+      for (id, _) in carrySpecs do
+        let nm := id.getId
+        if seen.contains nm then
+          throwErrorAt id "ipra_enter: duplicate introduced name `{nm}`"
+        seen := seen.insert nm
       let userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
         | some ls => ls.getElems
         | none => #[]
       let origMVar ← getMainGoal
       let (carried, _) ← origMVar.withContext do
         let origTy ← whnfR (← origMVar.getType)
-        let (origAx, origCtx) ← match origTy.getAppFn.constName?, origTy.getAppArgs with
-          | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, origAx, _, origCtx, _] => pure (origAx, origCtx)
+        let (origAx, origN, origCtx) ← match origTy.getAppFn.constName?, origTy.getAppArgs with
+          | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, origAx, origN, origCtx, _] =>
+            pure (origAx, origN, origCtx)
           | _, _ => throwError "ipra_enter: expected a `Prf` goal, got {origTy}"
         let carried ← carrySpecs.mapM fun (id, valStx) => do
           let valExpr ← elabTerm valStx none
           let valTy ← whnfR (← inferType valExpr)
-          if let (some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax', _, ctx', _]) :=
-              (valTy.getAppFn.constName?, valTy.getAppArgs) then
-            discard <| isDefEq ax' origAx
-            discard <| isDefEq ctx' origCtx
+          match valTy.getAppFn.constName?, valTy.getAppArgs with
+          | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax', n', ctx', _] =>
+            unless ← isDefEq ax' origAx do
+              throwErrorAt id "ipra_enter: carried derivation `{id.getId}` has theory `{ax'}`, expected `{origAx}`"
+            unless ← isDefEq n' origN do
+              throwErrorAt id "ipra_enter: carried derivation `{id.getId}` has arity `{n'}`, expected `{origN}`"
+            unless ← isDefEq ctx' origCtx do
+              throwErrorAt id "ipra_enter: carried derivation `{id.getId}` has context `{ctx'}`, expected `{origCtx}`"
+          | _, _ =>
+            throwErrorAt id "ipra_enter: carried `{id.getId}` is not an object-language derivation (`Prf`), got `{valTy}`"
           return (id, valExpr)
         return (carried, ())
       let mut curMVar := origMVar
@@ -231,68 +267,60 @@ syntax "ipra_elim " term " at " term (" with " "[" term,* "]")?
   (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 macro_rules
-  | `(tactic| ipra_elim $h at $t) =>
-    `(tactic| simpa [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift]
+  | `(tactic| ipra_elim $h at $t $[with [$ps,*]]? $[using [$ls,*]]?) => do
+    let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+      | some ls => ls.getElems
+      | none => #[]
+    let step ← `(tactic| simpa [LeanProofs.ConciseIPRA.Syn.inst_zero,
+        LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*]
         using LeanProofs.ConciseIPRA.Prf.allE $t $h)
-  | `(tactic| ipra_elim $h at $t using [$ls,*]) =>
-    `(tactic| simpa [$ls,*, LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift]
-        using LeanProofs.ConciseIPRA.Prf.allE $t $h)
-  | `(tactic| ipra_elim $h at $t with [$ps,*]) => do
-    let mut acc : Lean.Term ← `(term| ?_)
-    for p in ps.getElems do
-      acc ← `(term| LeanProofs.ConciseIPRA.Prf.impE $acc $p)
-    `(tactic| (refine $acc
-               simpa [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift]
-                 using LeanProofs.ConciseIPRA.Prf.allE $t $h))
-  | `(tactic| ipra_elim $h at $t with [$ps,*] using [$ls,*]) => do
-    let mut acc : Lean.Term ← `(term| ?_)
-    for p in ps.getElems do
-      acc ← `(term| LeanProofs.ConciseIPRA.Prf.impE $acc $p)
-    `(tactic| (refine $acc
-               simpa [$ls,*, LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift]
-                 using LeanProofs.ConciseIPRA.Prf.allE $t $h))
+    match ps with
+    | none => return step
+    | some ps =>
+      let elems := ps.getElems
+      if elems.isEmpty then
+        return step
+      else
+        let mut acc : Lean.Term ← `(term| ?_)
+        for p in elems do
+          acc ← `(term| LeanProofs.ConciseIPRA.Prf.impE $acc $p)
+        `(tactic| (refine $acc; $step))
 
 /-- `ipra_qfind_upto N with P (hQF)? [l₁, …]?`: bounded quantifier-free induction matching `P[N]`. -/
 syntax "ipra_qfind_upto " term " with " term:max (" (" term ")")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 macro_rules
-  | `(tactic| ipra_qfind_upto $N with $P) =>
-    `(tactic| ipra_qfind_upto $N with $P (trivial))
-  | `(tactic| ipra_qfind_upto $N with $P [$ls,*]) =>
-    `(tactic| ipra_qfind_upto $N with $P (trivial) [$ls,*])
-  | `(tactic| ipra_qfind_upto $N with $P ($qf)) =>
-    `(tactic| (refine LeanProofs.IPRA.qfIndUpTo_of_eq $N $P $qf
-                  (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
+  | `(tactic| ipra_qfind_upto $N with $P $[($qf)]? $[[$ls,*]]?) => do
+    let qfTerm : Lean.Term ← match qf with
+      | some qf => pure qf
+      | none => `(term| by trivial)
+    let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+      | some ls => ls.getElems
+      | none => #[]
+    `(tactic| (refine LeanProofs.IPRA.qfIndUpTo_of_eq $N $P ($qfTerm)
+                  (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero,
+                    LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*])
                   ?_ ?_ <;>
         simp [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift,
-          LeanProofs.ConciseIPRA.Syn.repl_zero, LeanProofs.IPRA.subst_repl_shift]))
-  | `(tactic| ipra_qfind_upto $N with $P ($qf) [$ls,*]) =>
-    `(tactic| (refine LeanProofs.IPRA.qfIndUpTo_of_eq $N $P $qf
-                  (by simp [$ls,*, LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
-                  ?_ ?_ <;>
-        simp [$ls,*, LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift,
-          LeanProofs.ConciseIPRA.Syn.repl_zero, LeanProofs.IPRA.subst_repl_shift]))
+          LeanProofs.ConciseIPRA.Syn.repl_zero, LeanProofs.IPRA.subst_repl_shift, $extra,*]))
 
 /-- `ipra_qfind_at N with P (hQF)? [l₁, …]?`: unbounded quantifier-free induction instantiated at `N`. -/
 syntax "ipra_qfind_at " term " with " term:max (" (" term ")")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 macro_rules
-  | `(tactic| ipra_qfind_at $N with $P) =>
-    `(tactic| ipra_qfind_at $N with $P (trivial))
-  | `(tactic| ipra_qfind_at $N with $P [$ls,*]) =>
-    `(tactic| ipra_qfind_at $N with $P (trivial) [$ls,*])
-  | `(tactic| ipra_qfind_at $N with $P ($qf)) =>
-    `(tactic| (refine LeanProofs.IPRA.qfInd_of_eq $N $P $qf
-                  (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
+  | `(tactic| ipra_qfind_at $N with $P $[($qf)]? $[[$ls,*]]?) => do
+    let qfTerm : Lean.Term ← match qf with
+      | some qf => pure qf
+      | none => `(term| by trivial)
+    let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+      | some ls => ls.getElems
+      | none => #[]
+    `(tactic| (refine LeanProofs.IPRA.qfInd_of_eq $N $P ($qfTerm)
+                  (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero,
+                    LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*])
                   ?_ ?_ <;>
         simp [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift,
-          LeanProofs.ConciseIPRA.Syn.repl_zero, LeanProofs.IPRA.subst_repl_shift]))
-  | `(tactic| ipra_qfind_at $N with $P ($qf) [$ls,*]) =>
-    `(tactic| (refine LeanProofs.IPRA.qfInd_of_eq $N $P $qf
-                  (by simp [$ls,*, LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
-                  ?_ ?_ <;>
-        simp [$ls,*, LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift,
-          LeanProofs.ConciseIPRA.Syn.repl_zero, LeanProofs.IPRA.subst_repl_shift]))
+          LeanProofs.ConciseIPRA.Syn.repl_zero, LeanProofs.IPRA.subst_repl_shift, $extra,*]))
 
 /-- `ipra_step [hI, hlt] (with [h₁, …])? (using [l₁, …])?`: turn a one- or two-premise induction
 step goal back into a `Γ`-context quantified implication (`step1_of_all` / `step_of_all`) and enter
@@ -311,17 +339,28 @@ macro_rules
                  ipra_enter [$ps,*] $[with [$cs,*]]? $[using [$ls,*]]?))
     | _ => Lean.Macro.throwError "ipra_step expects one or two premise names"
 
+/-- `ipra_branch p (with [h₁, …])? (using [l₁, …])?`: turn a `Prf.orE` branch goal `p :: Γ ⊢ q`
+back into an outer implication (`branch_of_imp`) and enter it via `ipra_enter`, naming the branch
+assumption `p` and automatically weakening carried outer derivations `[h₁, …]`. -/
+syntax "ipra_branch " ident (" with " "[" ipraCarry,* "]")?
+  (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| ipra_branch $p $[with [$cs,*]]? $[using [$ls,*]]?) =>
+    `(tactic| (refine LeanProofs.IPRA.branch_of_imp ?_
+               ipra_enter [$p] $[with [$cs,*]]? $[using [$ls,*]]?))
+
 /-- `ipra_eqSubst φ using hab, h [l₁, …]?`: transport `h : Γ ⊢ φ[a]` to `Γ ⊢ φ[b]` along `hab : Γ ⊢ a ≐ b`. -/
 syntax "ipra_eqSubst " term:max " using " term ", " term:max (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 macro_rules
-  | `(tactic| ipra_eqSubst $φ using $hab, $h) =>
+  | `(tactic| ipra_eqSubst $φ using $hab, $h $[[$ls,*]]?) => do
+    let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+      | some ls => ls.getElems
+      | none => #[]
     `(tactic| refine LeanProofs.IPRA.eqSubst1_of_eq $φ
-        (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
-        (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
-        $hab $h)
-  | `(tactic| ipra_eqSubst $φ using $hab, $h [$ls,*]) =>
-    `(tactic| refine LeanProofs.IPRA.eqSubst1_of_eq $φ
-        (by simp [$ls,*, LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
-        (by simp [$ls,*, LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift])
+        (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero,
+          LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*])
+        (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero,
+          LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*])
         $hab $h)

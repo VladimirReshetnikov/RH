@@ -1,0 +1,190 @@
+import IPRADerivations.Core.BinderTactics
+
+/-!
+# Regression suite for `Core/BinderTactics`
+
+Standalone positive and negative regression checks covering `ipra_enter`
+(stopping semantics, carry validation, duplicate-name rejection, interleaved
+spines), `ipra_elim`, `ipra_qfind_upto` and `ipra_qfind_at` (including the
+`(by trivial)` quantifier-free default), `ipra_step`, `ipra_branch`, and
+`ipra_eqSubst`.
+-/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.Checks.BinderTacticsTests
+
+open_ipra
+
+section Helpers
+
+private def wrappedPred {n : ℕ} (a b : PTm n) : Fm PTm n := a ≐ b
+
+@[simp] private theorem subst_wrappedPred {n m : ℕ} (σ : Fin n → PTm m) (a b : PTm n) :
+    (wrappedPred a b).subst σ = wrappedPred (Syn.subst σ a) (Syn.subst σ b) := by
+  simp [wrappedPred]
+
+private def eqZero {n : ℕ} (x : PTm n) : Fm PTm n := x ≐ zero
+
+@[simp] private theorem subst_eqZero {n m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
+    (eqZero x).subst σ = eqZero (Syn.subst σ x) := by
+  simp [eqZero]
+
+private def stepLaw {n : ℕ} (N a : PTm n) : Fm PTm n := N ≐ N ⋏ a ≐ a
+
+@[simp] private theorem subst_stepLaw {n m : ℕ} (σ : Fin n → PTm m) (N a : PTm n) :
+    (stepLaw N a).subst σ = stepLaw (Syn.subst σ N) (Syn.subst σ a) := by
+  simp [stepLaw]
+
+end Helpers
+
+/-! ## `ipra_enter` positive checks -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) (h : Γ ⊢[PRAAx] a ≐ a) :
+    Γ ⊢[PRAAx] Fm.all (Syn.shift a ≐ Syn.shift a ⋏ var 0 ≐ var 0) := by
+  ipra_enter with [h]
+  exact .andI h (.eqRefl _)
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] Fm.all ((Syn.shift b ≐ var 0) ⟶ (Syn.shift a ≐ var 0)) := by
+  ipra_enter [hp] with [h' := h]
+  exact h'.eqTrans hp
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) :
+    Γ ⊢[PRAAx] (a ≐ zero ⟶ zero ≐ a) := by
+  ipra_enter [hp] with []
+  exact hp.eqSymm
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) :
+    Γ ⊢[PRAAx] Fm.all ((var 0 ≐ Syn.shift a) ⟶ Fm.all (var 0 ≐ var 0)) := by
+  ipra_enter [_hp]
+  exact .allI (.eqRefl _)
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) (h : Γ ⊢[PRAAx] a ≐ a) :
+    Γ ⊢[PRAAx] Fm.all (Fm.all (Fm.all (Fm.all (
+      (var 0 ≐ var 1) ⟶ (var 1 ≐ var 2) ⟶ (var 2 ≐ var 3) ⟶
+      (var 3 ≐ Syn.shift (Syn.shift (Syn.shift (Syn.shift a)))) ⟶
+      (var 0 ≐ var 0) ⟶ (var 1 ≐ var 1) ⟶ (var 2 ≐ var 2) ⟶
+      (var 3 ≐ var 3) ⟶ (var 0 ≐ var 0) ⟶
+      Syn.shift (Syn.shift (Syn.shift (Syn.shift a))) ≐ var 0)))) := by
+  ipra_enter [h1, h2, h3, h4, _h5, _h6, _h7, _h8, _h9] with [h]
+  exact (((h.eqTrans h4.eqSymm).eqTrans h3.eqSymm).eqTrans h2.eqSymm).eqTrans h1.eqSymm
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] Fm.all ((wrappedPred (Syn.shift b) (var 0)) ⟶ (wrappedPred (Syn.shift a) (var 0))) := by
+  ipra_enter [hp] with [h] using [wrappedPred]
+  exact h.eqTrans hp
+
+/-! ## `ipra_enter` negative checks -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) (bad : Nat) :
+    Γ ⊢[PRAAx] (a ≐ zero ⟶ a ≐ zero) := by
+  let _ := bad
+  fail_if_success ipra_enter [_hp] with [bad]
+  exact .impI Prf.hyp0
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (p q : Fm PTm n)
+    (hwrongCtx : (p :: Γ) ⊢[PRAAx] q) :
+    Γ ⊢[PRAAx] (p ⟶ q ⟶ q) := by
+  let _ := hwrongCtx
+  fail_if_success ipra_enter [_hp] with [hwrongCtx]
+  exact .impI (.impI Prf.hyp0)
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (hwrongArity : ([] : List (Fm PTm (n + 1))) ⊢[PRAAx] var 0 ≐ var 0)
+    (p : Fm PTm n) :
+    Γ ⊢[PRAAx] (p ⟶ p) := by
+  let _ := hwrongArity
+  fail_if_success ipra_enter [_hp] with [hwrongArity]
+  exact .impI Prf.hyp0
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (p q : Fm PTm n) :
+    Γ ⊢[PRAAx] (p ⟶ q ⟶ q) := by
+  fail_if_success ipra_enter [h, h]
+  exact .impI (.impI Prf.hyp0)
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) (h : Γ ⊢[PRAAx] a ≐ a) :
+    Γ ⊢[PRAAx] (a ≐ zero ⟶ a ≐ a) := by
+  fail_if_success ipra_enter [h] with [h]
+  exact .impI h.wk
+
+/-! ## `ipra_elim` checks -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (h : Γ ⊢[PRAAx] Fm.all (var 0 ≐ var 0)) (t : PTm n) :
+    Γ ⊢[PRAAx] t ≐ t := by
+  ipra_elim h at t
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (t a : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (var 0 ≐ Syn.shift a ⟶ Syn.shift a ≐ var 0))
+    (ha : Γ ⊢[PRAAx] t ≐ a) :
+    Γ ⊢[PRAAx] a ≐ t := by
+  ipra_elim h at t with [ha] using []
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (t : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (wrappedPred (var 0) (var 0))) :
+    Γ ⊢[PRAAx] wrappedPred t t := by
+  ipra_elim h at t using [wrappedPred]
+
+/-! ## `ipra_qfind_upto` and `ipra_qfind_at` checks (including `(by trivial)` QF default) -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] eqZero (zero * N) := by
+  ipra_qfind_upto N with (eqZero (zero * var 0)) [eqZero]
+  · exact zero_mul zero
+  · ipra_step [_ih, _hlt] using [eqZero]
+    exact zero_mul (succ (var 0))
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] eqZero (zero * N) := by
+  ipra_qfind_at N with (eqZero (zero * var 0)) [eqZero]
+  · exact zero_mul zero
+  · ipra_step [_ih] using [eqZero]
+    exact zero_mul (succ (var 0))
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] (N + zero ≐ N) := by
+  ipra_qfind_at N with (var 0 + zero ≐ var 0) (by trivial) []
+  · exact zero_add zero
+  · ipra_step [ih]
+    exact (succ_add (var 0) zero).eqTrans (congrSucc ih)
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n)
+    (h : Γ ⊢[PRAAx] zero + N ≐ N) :
+    Γ ⊢[PRAAx] zero + N ≐ N := by
+  fail_if_success ipra_qfind_at N with (Fm.all (var 0 ≐ var 0 ⋏ (Syn.shift (zero + var 0) ≐ Syn.shift (var 0))))
+  exact h
+
+/-! ## `ipra_step`, `ipra_branch`, and `ipra_eqSubst` checks -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N a : PTm n) (ha : Γ ⊢[PRAAx] a ≐ a) :
+    Γ ⊢[PRAAx] stepLaw N a := by
+  ipra_qfind_upto N with (stepLaw (Syn.shift N) (Syn.shift a)) (by trivial)
+  · exact .andI (.eqRefl _) ha
+  · fail_if_success ipra_step [x, y, z]
+    ipra_step [_ih, _hlt] with [ha]
+    exact .andI (.eqRefl _) ha
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] Fm.all (Syn.shift a ≐ Syn.shift b) := by
+  refine .orE (zero_or_succ a) ?_ ?_
+  · ipra_branch _hz with [h]
+    ipra_enter with [h]
+    exact h
+  · ipra_branch _hsucc with [h]
+    exact .allI (by simpa [Fm.shift, Syn.shift] using h.shift)
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (hab : Γ ⊢[PRAAx] a ≐ b) (h : Γ ⊢[PRAAx] a ≐ c) :
+    Γ ⊢[PRAAx] b ≐ c := by
+  ipra_eqSubst (var 0 ≐ Syn.shift c) using hab, h
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (hab : Γ ⊢[PRAAx] a ≐ b) (h : Γ ⊢[PRAAx] a ≐ c) :
+    Γ ⊢[PRAAx] b ≐ c := by
+  ipra_eqSubst (var 0 ≐ Syn.shift c) using hab, h []
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (hab : Γ ⊢[PRAAx] a ≐ b) (h : Γ ⊢[PRAAx] wrappedPred a c) :
+    Γ ⊢[PRAAx] wrappedPred b c := by
+  ipra_eqSubst (wrappedPred (var 0) (Syn.shift c)) using hab, h [wrappedPred]
+
+end LeanProofs.IPRA.Checks.BinderTacticsTests
