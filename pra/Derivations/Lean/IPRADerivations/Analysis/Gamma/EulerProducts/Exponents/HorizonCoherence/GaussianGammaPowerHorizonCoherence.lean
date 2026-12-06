@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianPolynomialLowJetProduct
 import IPRADerivations.Analysis.Polynomials.Products.LinearFactors.GaussianPolynomialLinearFactorCoefficients
 import IPRADerivations.Analysis.Gamma.Taylor.ExponentCoefficients.GaussianGammaExponentCoefficientStability
@@ -33,17 +34,11 @@ theorem jet_transport {P N Q M P' N' Q' M' H : PTm n}
     (hP : Γ ⊢[PRAAx] P ≐ P') (hN : Γ ⊢[PRAAx] N ≐ N')
     (hQ : Γ ⊢[PRAAx] Q ≐ Q') (hM : Γ ⊢[PRAAx] M ≐ M')
     (h : Γ ⊢[PRAAx] jetEqual P N Q M H) : Γ ⊢[PRAAx] jetEqual P' N' Q' M' H := by
-  have hp : Γ.map Fm.shift ⊢[PRAAx] Syn.shift P ≐ Syn.shift P' := by simpa [Fm.shift,Syn.shift] using hP.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] Syn.shift N ≐ Syn.shift N' := by simpa [Fm.shift,Syn.shift] using hN.shift
-  have hq : Γ.map Fm.shift ⊢[PRAAx] Syn.shift Q ≐ Syn.shift Q' := by simpa [Fm.shift,Syn.shift] using hQ.shift
-  have hm : Γ.map Fm.shift ⊢[PRAAx] Syn.shift M ≐ Syn.shift M' := by simpa [Fm.shift,Syn.shift] using hM.shift
-  have hh : Γ.map Fm.shift ⊢[PRAAx] jetEqual (Syn.shift P) (Syn.shift N) (Syn.shift Q) (Syn.shift M) (Syn.shift H) := by
-    simpa only [Fm.shift,GaussianPolynomialLowJetProduct.subst_jetEqual,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift H)) :: Γ.map Fm.shift
-  have he : Δ ⊢[PRAAx] le (var 0) (Syn.shift H) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  exact (exponent_congr hp.wk.eqSymm hn.wk.eqSymm (.eqRefl (var 0))).eqTrans
-    ((jet_at _ _ _ _ _ _ hh.wk he).eqTrans (exponent_congr hq.wk hm.wk (.eqRefl _)))
+  unfold jetEqual
+  ipra_enter [he0] with [hP, hN, hQ, hM, h]
+  have he := Order.le_of_lt_succ he0
+  exact (exponent_congr hP.eqSymm hN.eqSymm (.eqRefl (var 0))).eqTrans
+    ((jet_at _ _ _ _ _ _ h he).eqTrans (exponent_congr hQ hM (.eqRefl _)))
 
 theorem prefix_index (C N K : PTm n) {i j : PTm n} (h : Γ ⊢[PRAAx] i ≐ j) : Γ ⊢[PRAAx]
     powerPrefix C N K i ≐ powerPrefix C N K j :=
@@ -51,13 +46,10 @@ theorem prefix_index (C N K : PTm n) {i j : PTm n} (h : Γ ⊢[PRAAx] i ≐ j) :
 
 theorem zero_power_jet (C N D M K T H : PTm n) : Γ ⊢[PRAAx]
     jetEqual (powerPrefix C N K zero) (zero*N) (powerPrefix D M T zero) (zero*M) H := by
-  refine .allI (.impI ?_)
-  simpa only [jetEqual,Syn.shift,GaussianRationalPolynomialPowers.subst_prefix,PTm.subst_mul,PTm.subst_zero] using
-    (exponent_congr (Γ := lt (var 0) (succ (Syn.shift H)) :: Γ.map Fm.shift)
-      (GaussianRationalPolynomialPowers.prefix_zero (Syn.shift C) (Syn.shift N) (Syn.shift K))
-      (zero_mul (Syn.shift N)) (.eqRefl (var 0))).eqTrans
-        (exponent_congr (GaussianRationalPolynomialPowers.prefix_zero (Syn.shift D) (Syn.shift M) (Syn.shift T))
-          (zero_mul (Syn.shift M)) (.eqRefl (var 0))).eqSymm
+  unfold jetEqual
+  ipra_enter [_he]
+  exact (exponent_congr (GaussianRationalPolynomialPowers.prefix_zero _ _ _) (zero_mul _) (.eqRefl (var 0))).eqTrans
+    (exponent_congr (GaussianRationalPolynomialPowers.prefix_zero _ _ _) (zero_mul _) (.eqRefl (var 0))).eqSymm
 
 theorem first_power_reader (C N K e : PTm n) (hK : Γ ⊢[PRAAx] lt zero K)
     (he : Γ ⊢[PRAAx] le e N) : Γ ⊢[PRAAx]
@@ -83,19 +75,12 @@ theorem first_power_jet (C N D M K T H : PTm n) (h : Γ ⊢[PRAAx] jetEqual C N 
     (hN : Γ ⊢[PRAAx] le H N) (hM : Γ ⊢[PRAAx] le H M)
     (hK : Γ ⊢[PRAAx] lt zero K) (hT : Γ ⊢[PRAAx] lt zero T) : Γ ⊢[PRAAx]
     jetEqual (powerPrefix C N K one) (one*N) (powerPrefix D M T one) (one*M) H := by
-  have hh : Γ.map Fm.shift ⊢[PRAAx] jetEqual (Syn.shift C) (Syn.shift N) (Syn.shift D) (Syn.shift M) (Syn.shift H) := by
-    simpa only [Fm.shift,GaussianPolynomialLowJetProduct.subst_jetEqual,Syn.shift] using h.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift H) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hN.shift
-  have hm : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift H) (Syn.shift M) := by simpa [Fm.shift,Syn.shift] using hM.shift
-  have hk : Γ.map Fm.shift ⊢[PRAAx] lt zero (Syn.shift K) := by simpa [Fm.shift,Syn.shift] using hK.shift
-  have ht : Γ.map Fm.shift ⊢[PRAAx] lt zero (Syn.shift T) := by simpa [Fm.shift,Syn.shift] using hT.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift H)) :: Γ.map Fm.shift
-  have he : Δ ⊢[PRAAx] le (var 0) (Syn.shift H) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  simpa only [jetEqual,Syn.shift,GaussianRationalPolynomialPowers.subst_prefix,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero] using
-    (first_power_reader (Syn.shift C) (Syn.shift N) (Syn.shift K) (var 0) hk.wk (le_trans he hn.wk)).eqTrans
-      ((qmul_congr (.eqRefl qone) (jet_at _ _ _ _ _ _ hh.wk he)).eqTrans
-        (first_power_reader (Syn.shift D) (Syn.shift M) (Syn.shift T) (var 0) ht.wk (le_trans he hm.wk)).eqSymm)
+  unfold jetEqual
+  ipra_enter [he0] with [h, hN, hM, hK, hT]
+  have he := Order.le_of_lt_succ he0
+  exact (first_power_reader _ _ _ (var 0) hK (le_trans he hN)).eqTrans
+    ((qmul_congr (.eqRefl qone) (jet_at _ _ _ _ _ _ h he)).eqTrans
+      (first_power_reader _ _ _ (var 0) hT (le_trans he hM)).eqSymm)
 
 theorem positive_degree_bound (H N r : PTm n) (hN : Γ ⊢[PRAAx] le H N) : Γ ⊢[PRAAx] le H (succ r*N) :=
   le_trans hN (le_congr (one_mul N) (.eqRefl _) (mul_le_mul_right N (zero_lt_succ r)))
@@ -107,38 +92,27 @@ theorem power_base (C N D M K T H : PTm n) (h : Γ ⊢[PRAAx] jetEqual C N D M H
 theorem power_step (C N D M K T H r : PTm n) (h : Γ ⊢[PRAAx] jetEqual C N D M H)
     (hN : Γ ⊢[PRAAx] le H N) (hM : Γ ⊢[PRAAx] le H M)
     (ih : Γ ⊢[PRAAx] powerLaw C N D M K T H r) : Γ ⊢[PRAAx] powerLaw C N D M K T H (succ r) := by
-  refine .impI (.impI ?_)
-  let Δ := lt (succ r) T :: lt (succ r) K :: Γ
-  have hk : Δ ⊢[PRAAx] lt r K := lt_of_le_of_lt (le_succ_self r) Prf.hyp1
-  have ht : Δ ⊢[PRAAx] lt r T := lt_of_le_of_lt (le_succ_self r) Prf.hyp0
-  have previous := Prf.impE (Prf.impE ih.wk.wk hk) ht
-  have products := GaussianPolynomialLowJetProduct.product_jet (Γ := Δ)
+  unfold powerLaw
+  ipra_enter [hK, hT] with [h, hN, hM, ih]
+  have previous := (ih.impE (lt_of_le_of_lt (le_succ_self r) hK)).impE (lt_of_le_of_lt (le_succ_self r) hT)
+  have products := GaussianPolynomialLowJetProduct.product_jet
     (powerPrefix C N K (succ r)) (succ r*N) C N (powerPrefix D M T (succ r)) (succ r*M) D M H
-    previous h.wk.wk (positive_degree_bound H N r hN.wk.wk) hN.wk.wk
-    (positive_degree_bound H M r hM.wk.wk) hM.wk.wk
-  exact jet_transport (GaussianRationalPolynomialPowers.prefix_succ C N K (succ r) Prf.hyp1).eqSymm
-    (by ipra_ring) (GaussianRationalPolynomialPowers.prefix_succ D M T (succ r) Prf.hyp0).eqSymm (by ipra_ring) products
+    previous h (positive_degree_bound H N r hN) hN (positive_degree_bound H M r hM) hM
+  exact jet_transport (GaussianRationalPolynomialPowers.prefix_succ C N K (succ r) hK).eqSymm
+    (by ipra_ring) (GaussianRationalPolynomialPowers.prefix_succ D M T (succ r) hT).eqSymm (by ipra_ring) products
 
 theorem positive_power_jet (C N D M K T H r : PTm n) (h : Γ ⊢[PRAAx] jetEqual C N D M H)
     (hN : Γ ⊢[PRAAx] le H N) (hM : Γ ⊢[PRAAx] le H M)
     (hK : Γ ⊢[PRAAx] lt r K) (hT : Γ ⊢[PRAAx] lt r T) : Γ ⊢[PRAAx]
     jetEqual (powerPrefix C N K (succ r)) (succ r*N) (powerPrefix D M T (succ r)) (succ r*M) H := by
-  have hh : Γ.map Fm.shift ⊢[PRAAx] jetEqual (Syn.shift C) (Syn.shift N) (Syn.shift D) (Syn.shift M) (Syn.shift H) := by
-    simpa only [Fm.shift,GaussianPolynomialLowJetProduct.subst_jetEqual,Syn.shift] using h.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift H) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hN.shift
-  have hm : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift H) (Syn.shift M) := by simpa [Fm.shift,Syn.shift] using hM.shift
   have all : Γ ⊢[PRAAx] .all (formula (powerSyntax (Syn.shift C) (Syn.shift N) (Syn.shift D) (Syn.shift M)
       (Syn.shift K) (Syn.shift T) (Syn.shift H) (var 0))) := by
     refine Foundations.BoundedSyntaxInduction.induction _ ?_ ?_
     · simpa only [power_formula,subst_powerLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using power_base C N D M K T H h hN hM
-    · simpa only [power_formula,subst_powerLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
-        power_step (Γ := formula (powerSyntax (Syn.shift C) (Syn.shift N) (Syn.shift D) (Syn.shift M)
-          (Syn.shift K) (Syn.shift T) (Syn.shift H) (var 0)) :: Γ.map Fm.shift)
-          (Syn.shift C) (Syn.shift N) (Syn.shift D) (Syn.shift M) (Syn.shift K) (Syn.shift T) (Syn.shift H) (var 0)
-          hh.wk hn.wk hm.wk (by simpa only [power_formula] using (Prf.hyp0 (Ax := PRAAx)))
-  have gate : Γ ⊢[PRAAx] powerLaw C N D M K T H r := by
-    simpa only [power_formula,subst_powerLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE r
-  exact Prf.impE (Prf.impE gate hK) hT
+    · simp only [power_formula,subst_powerLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
+      ipra_step [ih] with [h, hN, hM] using [power_formula]
+      exact power_step _ _ _ _ _ _ _ (var 0) h hN hM ih
+  ipra_elim all at r with [hK, hT] using [power_formula, powerLaw]
 
 theorem power_jet (C N D M K T H j : PTm n) (h : Γ ⊢[PRAAx] jetEqual C N D M H)
     (hN : Γ ⊢[PRAAx] le H N) (hM : Γ ⊢[PRAAx] le H M)
@@ -147,30 +121,21 @@ theorem power_jet (C N D M K T H j : PTm n) (h : Γ ⊢[PRAAx] jetEqual C N D M 
   refine .orE (zero_or_succ j) ?_ ?_
   · exact jet_transport (prefix_index C N K Prf.hyp0.eqSymm) (congrMul Prf.hyp0.eqSymm (.eqRefl N))
       (prefix_index D M T Prf.hyp0.eqSymm) (congrMul Prf.hyp0.eqSymm (.eqRefl M)) (zero_power_jet _ _ _ _ _ _ _)
-  · have hk : ((j ≐ succ (LeanProofs.IPRA.PTm.pred j)) :: Γ) ⊢[PRAAx] lt (LeanProofs.IPRA.PTm.pred j) K :=
-      le_congr Prf.hyp0 (.eqRefl K) hK.wk
-    have ht : ((j ≐ succ (LeanProofs.IPRA.PTm.pred j)) :: Γ) ⊢[PRAAx] lt (LeanProofs.IPRA.PTm.pred j) T :=
-      le_congr Prf.hyp0 (.eqRefl T) hT.wk
-    exact jet_transport (prefix_index C N K Prf.hyp0.eqSymm) (congrMul Prf.hyp0.eqSymm (.eqRefl N))
-      (prefix_index D M T Prf.hyp0.eqSymm) (congrMul Prf.hyp0.eqSymm (.eqRefl M))
-        (positive_power_jet _ _ _ _ _ _ _ _ h.wk hN.wk hM.wk hk ht)
+  · ipra_branch hj with [h, hN, hM, hK, hT]
+    exact jet_transport (prefix_index C N K hj.eqSymm) (congrMul hj.eqSymm (.eqRefl N))
+      (prefix_index D M T hj.eqSymm) (congrMul hj.eqSymm (.eqRefl M))
+      (positive_power_jet _ _ _ _ _ _ _ _ h hN hM (le_congr hj (.eqRefl K) hK) (le_congr hj (.eqRefl T) hT))
 
 theorem original_input_jet (q N L M H : PTm n)
     (hL : Γ ⊢[PRAAx] le H (GaussianGammaReciprocalDegreeCells.degree L))
     (hM : Γ ⊢[PRAAx] le H (GaussianGammaReciprocalDegreeCells.degree M)) : Γ ⊢[PRAAx]
     jetEqual (GaussianGammaExponentCoefficientPolynomial.polynomial q N L) (GaussianGammaReciprocalDegreeCells.degree L)
       (GaussianGammaExponentCoefficientPolynomial.polynomial q N M) (GaussianGammaReciprocalDegreeCells.degree M) H := by
-  have hl : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift H) (GaussianGammaReciprocalDegreeCells.degree (Syn.shift L)) := by
-    simpa [Fm.shift,Syn.shift] using hL.shift
-  have hm : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift H) (GaussianGammaReciprocalDegreeCells.degree (Syn.shift M)) := by
-    simpa [Fm.shift,Syn.shift] using hM.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift H)) :: Γ.map Fm.shift
-  have he : Δ ⊢[PRAAx] le (var 0) (Syn.shift H) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  simpa only [Δ,jetEqual,Syn.shift,GaussianGammaExponentCoefficientPolynomial.subst_polynomial,
-    GaussianGammaReciprocalDegreeCells.subst_degree] using
-    GaussianGammaExponentCoefficientStability.input_horizon_coherence (Syn.shift q) (Syn.shift N) (Syn.shift L) (Syn.shift M)
-      (var 0) (le_trans he hl.wk) (le_trans he hm.wk)
+  unfold jetEqual
+  ipra_enter [he0] with [hL, hM]
+  have he := Order.le_of_lt_succ he0
+  exact GaussianGammaExponentCoefficientStability.input_horizon_coherence _ _ _ _ (var 0)
+    (le_trans he hL) (le_trans he hM)
 
 theorem original_positive_power_horizon (q N L M K T H r : PTm n)
     (hL : Γ ⊢[PRAAx] le H (GaussianGammaReciprocalDegreeCells.degree L))

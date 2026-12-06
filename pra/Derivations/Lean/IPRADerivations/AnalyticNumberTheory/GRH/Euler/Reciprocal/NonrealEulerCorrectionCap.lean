@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerRetainedFactorRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerProductFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerProductPerturbation
@@ -74,18 +75,8 @@ private theorem body_at (j : Fin 3) (Q A B C i : PTm n) :
 private theorem body_fold (j : Fin 3) (Q A B C : PTm n) :
     Γ ⊢[PRAAx] qprod (body j) (succ Q) (tables Q A B C) ≐ correction Q (![A,B,C] j) := by
   unfold correction
-  refine product_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let f (x : PTm n) := Syn.shift x
-  let i : PTm (n+1) := var 0
-  have vector : Syn.shift (![A,B,C] j) = ![f A,f B,f C] j := by
-    fin_cases j <;> rfl
-  have rows : Syn.shift (tables Q A B C) = tables (f Q) (f A) (f B) (f C) := subst_tables _ _ _ _ _
-  have original : Syn.shift (pairT Q (![A,B,C] j)) = pairT (f Q) (![f A,f B,f C] j) := by
-    change Syn.subst _ (pairT Q (![A,B,C] j)) = _
-    rw [subst_pairT]
-    exact congrArg (pairT (f Q)) vector
-  rw [rows,original]
-  exact (body_at j (f Q) (f A) (f B) (f C) i).eqTrans (factor_at _ _ i).eqSymm
+  refine product_congr_bounded _ _ _ _ _ ?_
+  fin_cases j <;> (ipra_enter [_hi]; exact (body_at _ _ _ _ _ (var 0)).eqTrans (factor_at _ _ (var 0)).eqSymm)
 
 theorem combination_congr {p p' q q' r r' : PTm n}
     (hp : Γ ⊢[PRAAx] p ≐ p') (hq : Γ ⊢[PRAAx] q ≐ q') (hr : Γ ⊢[PRAAx] r ≐ r') :
@@ -147,14 +138,7 @@ private theorem principal_read (q Q A K a b i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (succ Q)) (hm : Γ ⊢[PRAAx] mask i Q ≐ one) :
     Γ ⊢[PRAAx] (mask i q ≐ one ⟶ entry A i ≐ qzero) ⋏
       (mask i q ≐ zero ⟶ entry A i ≐ ComplexQuarticVariation.weight K a b i) := by
-  have read : Γ ⊢[PRAAx] lt i (succ Q) ⟶ mask i Q ≐ one ⟶
-      ((mask i q ≐ one ⟶ entry A i ≐ qzero) ⋏
-        (mask i q ≐ zero ⟶ entry A i ≐ ComplexQuarticVariation.weight K a b i)) := by
-    simpa only [principalRows,Fm.subst_imp,Fm.subst_and,Fm.subst_eq,subst_lt,subst_mask,
-      subst_entry,ComplexQuarticVariation.subst_weight,GaussianRationalHorner.subst_qzero,
-      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.subst_var,Syn.inst_zero,
-      Syn.subst_inst_shift] using h.allE i
-  exact .impE (.impE read hi) hm
+  ipra_elim h at i with [hi, hm] using [principalRows]
 
 def commonWeightClock (p b : PTm n) : PTm n :=
   RawCharacterRealWeightAgreement.rawClock (GaussianFastValueCut.exponent ChangedLevelEulerFactorName.cost p) b
@@ -184,41 +168,35 @@ private theorem row_bound (q m o r p A a b den s i : PTm n)
   let F := eulerCombination (factor Q i (entry A i)) (factor Q i (entry B i)) (factor Q i (entry C i))
   have hH := unit_positive (Γ := Γ) s
   refine .orE (mask_cases Q i) ?_ ?_
-  · have e : (mask i Q ≐ zero) :: Γ ⊢[PRAAx] F ≐ qone :=
-      (combination_congr (factor_inactive Q i _ Prf.hyp0) (factor_inactive Q i _ Prf.hyp0)
-        (factor_inactive Q i _ Prf.hyp0)).eqTrans combination_one
-    exact constant_row F H E hH.wk e
-  · let Δ := (mask i Q ≐ one) :: Γ
-    have maskQ : Δ ⊢[PRAAx] mask i Q ≐ one := Prf.hyp0
+  · ipra_branch hm0 with [hH]
+    exact constant_row F H E hH ((combination_congr (factor_inactive Q i _ hm0)
+      (factor_inactive Q i _ hm0) (factor_inactive Q i _ hm0)).eqTrans combination_one)
+  · ipra_branch maskQ with [hq, ho, hr, hw, hDen, hp, hA, hi, hH]
     have hqI := (selected_prime Q i maskQ).andE₁
-    have he := principal_read q Q A K a b i hA.wk hi.wk maskQ
+    have he := principal_read q Q A K a b i hA hi maskQ
     have f0 := factor_active Q i (entry A i) maskQ
     have f1 := factor_active Q i (entry B i) maskQ
     have f2 := factor_active Q i (entry C i) maskQ
-    refine .orE (mask_cases (Γ := Δ) q i) ?_ ?_
-    · let Δ' := (mask i q ≐ zero) :: Δ
-      have entryEq : Δ' ⊢[PRAAx] entry A i ≐ ComplexQuarticVariation.weight K a b i :=
-        .impE he.andE₂.wk Prf.hyp0
-      have aEq : Δ' ⊢[PRAAx] factor Q i (entry A i) ≐ principalFactor K i a b :=
-        f0.wk.eqTrans ((qsub_congr (.eqRefl _) entryEq).eqTrans (qsub_congr (.eqRefl _)
-          (qmul_one_right _ (ofGaussian_canonical _ _ (unit_positive K))).eqSymm))
-      have bEq := f1.wk.eqTrans (table_factor_at (Γ := Δ') p q m o a b zero zero den i hi.wk.wk)
-      have cEq := f2.wk.eqTrans (table_factor_at (Γ := Δ') p q m j a b zero zero den i hi.wk.wk)
-      have row := named_row_near_unit (Γ := Δ') q o r p i a b den s hq.wk.wk ho.wk.wk hr.wk.wk hw.wk.wk hDen.wk.wk hp.wk.wk
+    refine .orE (mask_cases q i) ?_ ?_
+    · ipra_branch hmq0 with [hq, ho, hr, hw, hDen, hp, hi, hH, he, f0, f1, f2]
+      have aEq := f0.eqTrans ((qsub_congr (.eqRefl _) (he.andE₂.impE hmq0)).eqTrans
+        (qsub_congr (.eqRefl _) (qmul_one_right _ (ofGaussian_canonical _ _ (unit_positive K))).eqSymm))
+      have bEq := f1.eqTrans (table_factor_at p q m o a b zero zero den i hi)
+      have cEq := f2.eqTrans (table_factor_at p q m j a b zero zero den i hi)
+      have row := named_row_near_unit q o r p i a b den s hq ho hr hw hDen hp
       have near := distance_congr (combination_congr aEq bEq cEq).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) row.andE₂
-      have cap := GaussianReconstructionRoots.norm_from_distance _ _ _ _ _ _ hH.wk.wk (le_refl _) near row.andE₁
+      have cap := GaussianReconstructionRoots.norm_from_distance _ _ _ _ _ _ hH (le_refl _) near row.andE₁
       exact bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring) cap
-    · let Δ' := (mask i q ≐ one) :: Δ
-      have qDiv := (selected_prime (Γ := Δ') q i Prf.hyp0).andE₂
-      have hj := (square_index_lookup (Γ := Δ') q o r hq.wk.wk ho.wk.wk hr.wk.wk hw.wk.wk).andE₁
-      have aZero : Δ' ⊢[PRAAx] entry A i ≐ qzero := .impE he.andE₁.wk Prf.hyp0
-      have bZero := table_entry_zero p q m o a b zero zero den i hq.wk.wk ho.wk.wk hi.wk.wk hqI.wk qDiv
-      have cZero := table_entry_zero p q m j a b zero zero den i hq.wk.wk hj hi.wk.wk hqI.wk qDiv
-      have remove {x : PTm n} (e : Δ' ⊢[PRAAx] x ≐ qzero) : Δ' ⊢[PRAAx] qsub qone x ≐ qone :=
+    · ipra_branch hmq1 with [hq, ho, hr, hw, hi, hH, hqI, he, f0, f1, f2]
+      have qDiv := (selected_prime q i hmq1).andE₂
+      have hj := (square_index_lookup q o r hq ho hr hw).andE₁
+      have bZero := table_entry_zero p q m o a b zero zero den i hq ho hi hqI qDiv
+      have cZero := table_entry_zero p q m j a b zero zero den i hq hj hi hqI qDiv
+      have remove {Δ'} {x : PTm n} (e : Δ' ⊢[PRAAx] x ≐ qzero) :=
         (qsub_congr (.eqRefl _) e).eqTrans (qsub_zero_right _ qone_canonical)
-      exact constant_row F H E hH.wk.wk
-        ((combination_congr (f0.wk.eqTrans (remove aZero)) (f1.wk.eqTrans (remove bZero))
-          (f2.wk.eqTrans (remove cZero))).eqTrans combination_one)
+      exact constant_row F H E hH
+        ((combination_congr (f0.eqTrans (remove (he.andE₁.impE hmq1))) (f1.eqTrans (remove bZero))
+          (f2.eqTrans (remove cZero))).eqTrans combination_one)
 
 theorem subst_squareIndex {k : ℕ} (σ : Fin n → PTm k) (q i : PTm n) :
     Syn.subst σ (squareIndex q i) = squareIndex (Syn.subst σ q) (Syn.subst σ i) := by
@@ -240,11 +218,7 @@ private theorem correction_rows_at (Q A B C H E p : PTm n)
     (h : Γ ⊢[PRAAx] correctionRows Q A B C H E) (hp : Γ ⊢[PRAAx] lt p (succ Q)) :
     Γ ⊢[PRAAx] bounded (eulerCombination (factor Q p (entry A p)) (factor Q p (entry B p))
       (factor Q p (entry C p))) (H+E) H := by
-  have rule : Γ ⊢[PRAAx] lt p (succ Q) ⟶ bounded (eulerCombination (factor Q p (entry A p))
-      (factor Q p (entry B p)) (factor Q p (entry C p))) (H+E) H := by
-    simpa only [correctionRows,Fm.subst_imp,GaussianRationalMetric.subst_bounded,subst_eulerCombination,
-      GaussianEulerCorrection.subst_factor,subst_entry,subst_lt,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,PTm.subst_add] using h.allE p
-  exact rule.impE hp
+  ipra_elim h at p with [hp] using [correctionRows, subst_eulerCombination]
 
 /-- Fold a certified bound on each actual correction slot. This covers
 any three finite masked tables over the same inclusive prime range. -/
@@ -253,24 +227,12 @@ theorem correction_cap_of_rows (Q A B C H E : PTm n) (hH : Γ ⊢[PRAAx] le one 
     Γ ⊢[PRAAx] bounded (eulerCombination (correction Q A) (correction Q B) (correction Q C)) (num 3) two := by
   let b := combinedBody (body 0) (body 1) (body 2)
   let x := tables Q A B C
-  have slots : Γ ⊢[PRAAx] factorsBounded b (succ Q) x (H+E) H := by
-    refine .allI (.impI ?_)
-    let p : PTm (n+1) := var 0
-    let sh (z : PTm n) := Syn.shift z
-    let Δ := lt p (sh (succ Q)) :: Γ.map Fm.shift
-    have here : Δ ⊢[PRAAx] bounded
-        (eulerCombination (factor (sh Q) p (entry (sh A) p)) (factor (sh Q) p (entry (sh B) p))
-          (factor (sh Q) p (entry (sh C) p))) (sh (H+E)) (sh H) := by
-      have h' : Δ ⊢[PRAAx] correctionRows (sh Q) (sh A) (sh B) (sh C) (sh H) (sh E) := by
-        simpa only [Δ,sh,Fm.shift,Syn.shift,subst_correctionRows] using h.shift.wk
-      have i' : Δ ⊢[PRAAx] lt p (succ (sh Q)) := by
-        simpa only [Δ,sh,Syn.shift,ConciseIPRA.PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt p (sh (succ Q)))
-      simpa only [sh,Syn.shift,PTm.subst_add] using correction_rows_at _ _ _ _ _ _ p h' i'
-    have read := correction_body (Γ := Δ) (sh Q) (sh A) (sh B) (sh C) p
-    simpa only [Δ,p,b,x,sh,Syn.shift,subst_tables] using
-      (bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) here)
-  exact bound_congr (combined_correction Q A B C) (.eqRefl _) (.eqRefl _)
-    (product_bound b (succ Q) x H E hH hPay slots)
+  refine bound_congr (combined_correction Q A B C) (.eqRefl _) (.eqRefl _)
+    (product_bound b (succ Q) x H E hH hPay ?_)
+  unfold factorsBounded
+  ipra_enter [hi] with [h] using [b, x]
+  exact bound_congr (correction_body _ _ _ _ (var 0)).eqSymm (.eqRefl _) (.eqRefl _)
+    (correction_rows_at _ _ _ _ _ _ (var 0) h hi)
 
 /-- With a principal table at the same weight clock and the computed
 square ordinal, the original three finite Euler corrections in
@@ -291,33 +253,11 @@ theorem correction_cap (q m o r p A a b den s : PTm n)
   let E : PTm n := localBudget cyclicProductBudget
   apply correction_cap_of_rows Q A B C (unit s) E (unit_positive s) hPay
   unfold correctionRows
-  refine .allI (.impI ?_)
-  let sh (v : PTm n) := Syn.shift v
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (Syn.shift (succ Q)) :: Γ.map Fm.shift
-  have hq' : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := (Common.pos_shift hq).wk
-  have ho' : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,GeneratedExponentTables.subst_count] using ho.shift.wk
-  have hr' : Δ ⊢[PRAAx] lt (sh r) (sh q) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt] using hr.shift.wk
-  have hw' : Δ ⊢[PRAAx] lt one (squareSourceDigit (sh q) (sh o) (sh r)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,GeneratedCharacterSquare.subst_squareSourceDigit,
-      one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hw.shift.wk
-  have hDen' : Δ ⊢[PRAAx] le one (sh den) := (Order.shift_one_le hDen).wk
-  have hp' : Δ ⊢[PRAAx] le (sh s+sh s+num 14) (sh p) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_add,PTm.subst_num] using hp.shift.wk
-  have hA' : Δ ⊢[PRAAx] principalRows (sh q) (sh q*sh m) (sh A) (commonWeightClock (sh p) (sh b)) (sh a) (sh b) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_principalRows,PTm.subst_mul,subst_commonWeightClock] using hA.shift.wk
-  have hi : Δ ⊢[PRAAx] lt i (succ (sh q*sh m)) := by
-    simpa only [Δ,sh,Q,Syn.shift,ConciseIPRA.PTm.subst_succ,PTm.subst_mul] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift (succ Q)))
-  have near := row_bound (sh q) (sh m) (sh o) (sh r) (sh p) (sh A) (sh a) (sh b) (sh den) (sh s) i
-    hq' ho' hr' hw' hDen' hp' hA' hi
-  simpa only [Δ,i,Q,B,C,E,sh,Syn.shift,PTm.subst_add,PTm.subst_mul,ChangedLevelNamedFactorTable.subst_table,
-    subst_squareIndex,ConciseIPRA.PTm.subst_zero,GaussianCoefficientNameBounds.subst_unit,
-    NonrealEulerLocalFactorPerturbation.localBudget,CharacterCyclicRootMultiplication.cyclicProductBudget,
-    CharacterRootPhaseCutoffs.productBudget,CharacterRootWrappedProduct.wrapBudget,
-    PTm.subst_num,subst_ap2,two,one,ConciseIPRA.PTm.subst_succ] using near
+  ipra_enter [hi] with [hq, ho, hr, hw, hDen, hp, hA]
+    using [Q, B, C, E, ChangedLevelNamedFactorTable.subst_table, subst_squareIndex,
+      NonrealEulerLocalFactorPerturbation.localBudget, CharacterCyclicRootMultiplication.cyclicProductBudget,
+      CharacterRootPhaseCutoffs.productBudget, CharacterRootWrappedProduct.wrapBudget]
+  exact row_bound _ _ _ _ _ _ _ _ _ _ (var 0) hq ho hr hw hDen hp hA hi
 
 /-- A computed common accuracy sufficient for every masked row. -/
 def rowStage (q m : PTm n) : PTm n :=
