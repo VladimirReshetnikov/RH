@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCauchyCoefficientBound
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialDilation
 import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
+import IPRADerivations.Core.BinderTactics
 
 /-! The exact finite Cauchy coefficient estimate works at an arbitrary
 positive rational disk radius using only the original evaluation code. -/
@@ -13,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCauchyScaledCir
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open CountedDiskPoissonGeometricError (samples sampleCount subst_samples subst_sampleCount)
 open CountedDiskRationalOrbitRows (orbit_entry_unit)
 open GaussianBalancedRadiusSyntax (coefficient)
@@ -69,6 +70,33 @@ private theorem scaled_orbit_cap (C d t A B a T : PTm n) (hC : Γ ⊢[PRAAx] len
   have got := evaluated_at C' V A' B' z hs hz
   have bound := bound_congr (dilation_evaluation C' D V z hc).eqSymm (.eqRefl _) (.eqRefl _) got
   simpa only [Δ,C',D,V,A',B',a',t',z,Syn.shift,subst_dilated,subst_samples] using bound
+
+/-- Uniform unit-denominator circle bounds give the same cap on
+every stored coefficient of the radius-normalized polynomial. -/
+theorem normalized_coefficient_bounds (C d t A : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ d)
+    (h : Γ ⊢[PRAAx] evaluatedCircle C t A one) :
+    Γ ⊢[PRAAx] GaussianEuclideanResidualRadius.coefficientBounds (dilated C d t) A := by
+  unfold GaussianEuclideanResidualRadius.coefficientBounds GaussianMonicResidualRadius.euclideanCoefficientBounds
+  ipra_enter [hi] with [hC,h] using [subst_length,subst_dilated,subst_evaluatedCircle]
+  let i : PTm (n+1) := var 0
+  let U := Syn.shift C
+  let D := Syn.shift d
+  let T := Syn.shift t
+  let M := Syn.shift A
+  let F := dilated U D T
+  let e := monus D i
+  let Δ := lt i (length F) :: Γ.map Fm.shift
+  have atMost : Δ ⊢[PRAAx] le i D :=
+    Order.le_of_lt_succ (lt_congr (.eqRefl _) (dilated_length U D T) hi)
+  have read : Δ ⊢[PRAAx] coefficient F D e ≐ entry F i :=
+    entry_congr (.eqRefl F) (Common.monus_of_eq ((eq_add_of_le atMost).eqTrans (add_comm _ _)))
+  have hc : Δ ⊢[PRAAx] canonical (coefficient F D e) :=
+    GaussianRationalHorner.canonical_congr (read.eqTrans (dilated_lookup U D T i atMost))
+      (qmul_canonical _ _)
+  have he : Δ ⊢[PRAAx] lt e (succ D) := Order.lt_succ_of_le (Common.monus_le_self D i)
+  have cap := coefficient_bound_from_circle F D e M one (le_refl one) (dilated_length U D T) he hc
+    (scaled_orbit_cap U D T M one _ _ hC h)
+  exact bound_congr read (.eqRefl _) (.eqRefl _) cap
 
 /-- A bound A/B on the original polynomial evaluated on radius u/v
 gives the exact Cauchy estimate A·v^j/(B·u^j) on its j-th coefficient. -/

@@ -28,9 +28,9 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianEulerCorrection (correction)
 open FactorialLevelEulerProduct (modulus)
 open CofinalFactorialEulerProduct (commonFloor height strict_product_near_one)
-open NonrealEulerCenterPayment (eulerCombination)
+open NonrealEulerCenterPayment (eulerCombination requiredDenominator cube_scale_pays)
 open NonrealEulerCorrectionCap (commonWeightClock rowStage row_stage_pays correction_cap)
-open NonrealEulerApproximateCenterPayment (shiftDenominator approximate_euler_center_lower)
+open NonrealEulerApproximateCenterPayment (shiftDenominator approximate_inverse_lower center_lower_with_slack)
 open RawCharacterFractionalLogName (nameF data tailIndex)
 open RawCharacterFractionalLogTail (stage)
 open RetainedEulerCenterReadback (center lipschitz squareCap)
@@ -46,6 +46,12 @@ def cutoff (E : PTm n) : PTm n :=
 def branchClock (q M o E : PTm n) : PTm n :=
   commonFloor (num 14) M q o (E+one) E zero zero E (height zero zero) one
 
+/-- One clock for both original fractional-log values to participate in
+the same finite Euler product at the strict-right shift 1/E. -/
+def shiftedClock (q o E : PTm n) : PTm n :=
+  let M := cutoff E
+  binaryLength (two*E)+(branchClock q M o E+branchClock q M (squareIndex q o) E)
+
 def centerClock (q o J J' : PTm n) : PTm n :=
   let E := shift q J J'
   let M := cutoff E
@@ -55,7 +61,8 @@ private def factorClock (q M E t : PTm n) : PTm n :=
   let s := rowStage q (fact M)
   t+(s+s+num 14)+PrincipalFactorialNamedClock.clockFloor q M E E
 
-private def value (t q o E : PTm n) : PTm n :=
+/-- The original strict-right fractional-log sample at physical 1+1/E. -/
+def value (t q o E : PTm n) : PTm n :=
   ap2 nameF t (data q o (E+one) E zero zero E zero)
 
 private def inverse (p M q o E : PTm n) : PTm n :=
@@ -97,15 +104,19 @@ private theorem branch (p M t q o E : PTm n)
     (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (strict_product_near_one (num 14) M t p q o (E+one) E zero zero E src hM ht hp)
 
-/-- Every sufficiently late actual centered Taylor sample at one has
-the stated positive norm bound. The only character classification
-input is a literal witness for its generated nonprincipal square. -/
-theorem center_lower (q o r J J' t : PTm n)
+/-- Pay the exact three-four-one comparison for an arbitrary target
+near the positive rational shift. The denominator may be chosen from
+any proved square-value and distance bounds. -/
+theorem lower_of_shift_comparison (q o r t E L B z : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
     (hr : Γ ⊢[PRAAx] lt r q) (hw : Γ ⊢[PRAAx] lt one (squareSourceDigit q o r))
-    (ht : Γ ⊢[PRAAx] le (centerClock q o J J') t) :
-    Γ ⊢[PRAAx] lower (center t q o J one zero zero) (lipschitz q J) (shift q J J') := by
-  let E := shift q J J'
+    (ht : Γ ⊢[PRAAx] le (shiftedClock q o E) t)
+    (hE : Γ ⊢[PRAAx] le one E)
+    (hCenter : Γ ⊢[PRAAx] canonical z)
+    (hSquare : Γ ⊢[PRAAx] GaussianRationalMetric.bounded (value t q (squareIndex q o) E) B one)
+    (hNear : Γ ⊢[PRAAx] distanceBounded (value t q o E) z L E)
+    (hPay : Γ ⊢[PRAAx] lt (requiredDenominator (num 12*L) (B*two)) E) :
+    Γ ⊢[PRAAx] lower z L E := by
   let M := cutoff E
   let p := factorClock q M E t
   let s := rowStage q (fact M)
@@ -119,11 +130,9 @@ theorem center_lower (q o r J J' t : PTm n)
   let G := value t q j E
   let U := inverse p M q o E
   let V := inverse p M q j E
-  have hE : Γ ⊢[PRAAx] le one E := pw_one_le (Common.one_le_succ _) _
   have hq1 := Common.one_le_of_pos hq
   have hj := (square_index_lookup q o r hq ho hr hw).andE₁
   have hM : Γ ⊢[PRAAx] le (stage (tailIndex (num 14) zero E) zero E) M := le_add_right _ _
-  have ht0 : Γ ⊢[PRAAx] le (binaryLength (two*E)) t := le_trans (le_add_right _ _) ht
   have ht1 : Γ ⊢[PRAAx] le (branchClock q M o E) t :=
     le_trans (le_add_right _ _) (le_trans (le_add_left _ _) ht)
   have ht2 : Γ ⊢[PRAAx] le (branchClock q M j E) t :=
@@ -148,9 +157,32 @@ theorem center_lower (q o r J J' t : PTm n)
     (le_refl _) Pnear Unear Vnear
   have disk := correction_cap q (fact M) o r p A (E+one) E E s hq ho hr hw hE hp1 principal.andE₁
     (row_stage_pays q (fact M))
+  have hF : Γ ⊢[PRAAx] canonical F := canonical_congr
+    (RawCharacterFractionalLogName.sample_at t q o (E+one) E zero zero E zero)
+    (GaussianRationalFiniteSum.sum_canonical _ _ _)
+  exact center_lower_with_slack P F G z E (num 12) L B two hE (Common.one_le_succ (num 11))
+    (Common.one_le_succ one) hCenter hF Pcap hSquare hNear
+    (approximate_inverse_lower _ _ disk joint) hPay
+
+/-- Every sufficiently late actual centered Taylor sample at one has
+the stated positive norm bound. The only character classification
+input is a literal witness for its generated nonprincipal square. -/
+theorem center_lower (q o r J J' t : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hr : Γ ⊢[PRAAx] lt r q) (hw : Γ ⊢[PRAAx] lt one (squareSourceDigit q o r))
+    (ht : Γ ⊢[PRAAx] le (centerClock q o J J') t) :
+    Γ ⊢[PRAAx] lower (center t q o J one zero zero) (lipschitz q J) (shift q J J') := by
+  let E := shift q J J'
+  let j := squareIndex q o
+  let L := lipschitz q J
+  let B := squareCap q J'
+  have hE : Γ ⊢[PRAAx] le one E := pw_one_le (Common.one_le_succ _) _
+  have hq1 := Common.one_le_of_pos hq
+  have hj := (square_index_lookup q o r hq ho hr hw).andE₁
+  have ht0 : Γ ⊢[PRAAx] le (binaryLength (two*E)) t := le_trans (le_add_right _ _) ht
   have hi : Γ ⊢[PRAAx] lt E (E+one) := le_congr (.eqRefl _) (by ipra_ring) (le_refl (succ E))
   have wide : Γ ⊢[PRAAx] le (E+one) (num 4*E) := by ipra_le sl hE + 2*sl (zero_le E)
-  have hSquare : Γ ⊢[PRAAx] GaussianRationalMetric.bounded G (squareCap q J') one :=
+  have hSquare : Γ ⊢[PRAAx] GaussianRationalMetric.bounded (value t q j E) B one :=
     bound_congr (axis_value_congr t q j E (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_zero E) (.eqRefl _))
       (.eqRefl _) (.eqRefl _)
       (RetainedNearOneVertex.fractional_bound t q j J' E zero (E+one) zero hq1 hj hE hi wide (zero_le _) (zero_le _))
@@ -158,17 +190,13 @@ theorem center_lower (q o r J J' t : PTm n)
     le_trans (binary_length_correct (two*E)).andE₁ (GaussianExponentialReference.unit_monotone ht0)
   have change := RetainedNearOneVertex.shifted_to_center t q o J one zero zero E hq1 ho (le_refl one)
     hE (zero_le _) (zero_le _) late
-  have hNear : Γ ⊢[PRAAx] distanceBounded F (center t q o J one zero zero) (lipschitz q J) E :=
+  have hNear : Γ ⊢[PRAAx] distanceBounded (value t q o E) (center t q o J one zero zero) L E :=
     distance_congr (axis_value_congr t q o E (congrAdd (one_mul E) (.eqRefl _)) (one_mul E)
       (zero_mul E) (mul_zero _) (one_mul E)) (.eqRefl _) (.eqRefl _) (.eqRefl _) change
-  have hF : Γ ⊢[PRAAx] canonical F := canonical_congr
-    (RawCharacterFractionalLogName.sample_at t q o (E+one) E zero zero E zero)
-    (GaussianRationalFiniteSum.sum_canonical _ _ _)
   have hCenter : Γ ⊢[PRAAx] canonical (center t q o J one zero zero) := canonical_congr
     (RetainedTaylorEvaluationName.sample_at t q o J _) (GaussianRationalHorner.horner_canonical _ _ _)
-  exact approximate_euler_center_lower P F G _ (eulerCombination u U V) (num 12)
-    (lipschitz q J) (squareCap q J') (Common.one_le_succ (num 11)) hCenter hF
-    Pcap hSquare hNear disk joint
+  exact lower_of_shift_comparison q o r t E L B _ hq ho hr hw ht hE hCenter hSquare hNear
+    (cube_scale_pays (num 12*L) (B*two))
 
 /-- An explicit reciprocal-name index for the original centered
 Taylor evaluation. -/

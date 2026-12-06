@@ -75,7 +75,9 @@ private theorem circle_point (z w a L : PTm n)
   have both := distance_triangle_same _ _ _ _ _ _ hD stepDist hz
   exact distance_radius_mono _ _ _ _ _ _ hD hL (le_congr (by dsimp only [D]; ipra_ring) (one_mul D).eqSymm (le_refl D)) both
 
-private theorem near_one_value (q o J k z : PTm n)
+/-- The scheduled value cap applies to a canonical rational query
+anywhere in the full near-one disk. -/
+theorem near_one_value (q o J k z : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
     (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock zero) k)
     (hz : Γ ⊢[PRAAx] canonical z)
@@ -94,7 +96,9 @@ private theorem near_one_value (q o J k z : PTm n)
     evaluate_congr (.eqRefl (scheduledBuffer q o J k)) g.andE₂.andE₂.andE₂.andE₂.andE₂
   exact bound_congr e (.eqRefl _) (.eqRefl _) v
 
-private theorem circle_values (q o J k z d : PTm n)
+/-- The full near-one bound applies on every radius-normalized circle
+whose center lies in the half disk. -/
+theorem circle_values (q o J k z d : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
     (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock zero) k)
     (hLen : Γ ⊢[PRAAx] length (scheduledBuffer q o J k) ≐ succ d)
