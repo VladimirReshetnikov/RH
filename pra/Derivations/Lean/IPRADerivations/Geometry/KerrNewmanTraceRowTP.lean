@@ -19,8 +19,7 @@ certified in every commutative ring.
 namespace LeanProofs.IPRA.Geometry.KerrNewmanTraceRowTP
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open LeanProofs.IPRA.Geometry.KerrNewmanBase (δr δx δr_0 δr_1 δr_2 δr_3 δr_4 δr_5 δx_0 δx_1 δx_2
-  δx_3 δx_4 δx_5 Sg sx)
+open LeanProofs.IPRA.Geometry.KerrNewmanBase (δr δx Sg sx)
 open LeanProofs.IPRA.Geometry.KerrNewmanConnection
 open LeanProofs.IPRA.Geometry.KerrNewmanRiemannT
 open LeanProofs.IPRA.Geometry.KerrNewmanRiemannR
@@ -65,10 +64,7 @@ def P_tp_n1 : ZExp 6 := (2 * a ^ 4 * x ^ 2 - 2 * a ^ 2 * d * x ^ 2 + 4 * a ^ 2 *
 theorem P_tp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (M_tp_tp * M_tp_tp) (⟨P_tp_n1, P_tp_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tp_tp, P_tp_n1, P_tp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0, δx_1,
-        δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tp_tp, P_tp_n1, P_tp_cd])
 
 /-- The numerator of `M_{tp,rx} M_{rx,tp}` over the common denominator. -/
 def P_tp_n2 : ZExp 6 := -a ^ 2 * x ^ 2 * (2 * a ^ 2 * r * x ^ 2 - 4 * a ^ 2 * r - a ^ 2 * v * x ^ 2
@@ -77,18 +73,12 @@ def P_tp_n2 : ZExp 6 := -a ^ 2 * x ^ 2 * (2 * a ^ 2 * r * x ^ 2 - 4 * a ^ 2 * r 
 theorem P_tp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (M_tp_rx * M_rx_tp) (⟨P_tp_n2, P_tp_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tp_rx, M_rx_tp, P_tp_n2, P_tp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0,
-        δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tp_rx, M_rx_tp, P_tp_n2, P_tp_cd])
 
 /-- The row `tp` of `tr(M M)`: `Σ_K M_{tp,K} M_{K,tp}` is the reduced fraction. -/
 theorem row_tp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨P_tp_n1 + P_tp_n2, P_tp_cd⟩) (P_tp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [P_tp_n1, P_tp_n2, P_tp_cd, P_tp, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0,
-        δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [P_tp_n1, P_tp_n2, P_tp_cd, P_tp])
 
 end LeanProofs.IPRA.Geometry.KerrNewmanTraceRowTP

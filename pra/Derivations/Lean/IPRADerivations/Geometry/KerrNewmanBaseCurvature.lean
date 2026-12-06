@@ -140,11 +140,11 @@ def xx_t9_n : ZExp 6 := 2 * Sg ^ 2 * x ^ 2 + 4 * Sg * a ^ 2 * sx * x ^ 2 +
 
 /-- Certificates of this module. -/
 macro "kc_poly" : tactic =>
-  `(tactic| (frac_poly R ρ h [Grrr, Grrx, Grxx, Gxrr, Gxrx, Gxxx, trR, trX, Wn,
+  `(tactic| kn_base_poly [Grrr, Grrx, Grxx, Gxrr, Gxrx, Gxxx, trR, trX, Wn,
       cd_rr, cd_rx, cd_xx, rr_t1_n, rr_t2_n, rr_t3_n, rr_t4_n, rr_t5_n, rr_t6_n, rr_t7_n,
       rr_t8_n, rr_t9_n, rx_t1_n, rx_t2_n, rx_t3_n, rx_t4_n, rx_t5_n, rx_t6_n, rx_t7_n, rx_t8_n,
       rx_t9_n, xx_t1_n, xx_t2_n, xx_t3_n, xx_t4_n, xx_t5_n, xx_t6_n, xx_t7_n, xx_t8_n, xx_t9_n,
-      Sg, sx, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]; ring))
+      Sg, sx])
 
 /-! ## The entry `R(h)_{rr}` -/
 

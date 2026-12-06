@@ -19,8 +19,7 @@ certified in every commutative ring.
 namespace LeanProofs.IPRA.Geometry.KerrNewmanTraceRowTR
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open LeanProofs.IPRA.Geometry.KerrNewmanBase (δr δx δr_0 δr_1 δr_2 δr_3 δr_4 δr_5 δx_0 δx_1 δx_2
-  δx_3 δx_4 δx_5 Sg sx)
+open LeanProofs.IPRA.Geometry.KerrNewmanBase (δr δx Sg sx)
 open LeanProofs.IPRA.Geometry.KerrNewmanConnection
 open LeanProofs.IPRA.Geometry.KerrNewmanRiemannT
 open LeanProofs.IPRA.Geometry.KerrNewmanRiemannR
@@ -125,10 +124,7 @@ def P_tr_n1 : ZExp 6 := d * ((P_tr_n1_c1 - P_tr_n1_c2) ^ 2)
 theorem P_tr_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (M_tr_tr * M_tr_tr) (⟨P_tr_n1, P_tr_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tr_tr, P_tr_n1, P_tr_n1_c1, P_tr_n1_c2, P_tr_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tr_tr, P_tr_n1, P_tr_n1_c1, P_tr_n1_c2, P_tr_cd])
 
 /-- The numerator of `M_{tr,tx} M_{tx,tr}` over the common denominator. -/
 def P_tr_n2 : ZExp 6 := -a ^ 4 * x ^ 2 * (x - 1) * (x + 1) * (a ^ 2 + 2 * d + r ^ 2) * (2 * a ^ 2 +
@@ -138,10 +134,7 @@ def P_tr_n2 : ZExp 6 := -a ^ 4 * x ^ 2 * (x - 1) * (x + 1) * (a ^ 2 + 2 * d + r 
 theorem P_tr_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (M_tr_tx * M_tx_tr) (⟨P_tr_n2, P_tr_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tr_tx, M_tx_tr, P_tr_n2, P_tr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0,
-        δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tr_tx, M_tx_tr, P_tr_n2, P_tr_cd])
 
 /-- The numerator of `M_{tr,rp} M_{rp,tr}` over the common denominator. -/
 def P_tr_n3 : ZExp 6 := a ^ 2 * d * (a ^ 2 + r ^ 2) * (x - 1) * (x + 1) * (a ^ 4 * w * x ^ 4 - 2 *
@@ -152,10 +145,7 @@ def P_tr_n3 : ZExp 6 := a ^ 2 * d * (a ^ 2 + r ^ 2) * (x - 1) * (x + 1) * (a ^ 4
 theorem P_tr_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (M_tr_rp * M_rp_tr) (⟨P_tr_n3, P_tr_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tr_rp, M_rp_tr, P_tr_n3, P_tr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0,
-        δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tr_rp, M_rp_tr, P_tr_n3, P_tr_cd])
 
 /-- The numerator of `M_{tr,xp} M_{xp,tr}` over the common denominator. -/
 def P_tr_n4 : ZExp 6 := -a ^ 2 * x ^ 2 * (a ^ 2 * x ^ 2 - a ^ 2 - 2 * d) * (-2 * a ^ 4 + a ^ 2 * d
@@ -165,19 +155,14 @@ def P_tr_n4 : ZExp 6 := -a ^ 2 * x ^ 2 * (a ^ 2 * x ^ 2 - a ^ 2 - 2 * d) * (-2 *
 theorem P_tr_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (M_tr_xp * M_xp_tr) (⟨P_tr_n4, P_tr_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tr_xp, M_xp_tr, P_tr_n4, P_tr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0,
-        δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tr_xp, M_xp_tr, P_tr_n4, P_tr_cd])
 
 /-- The row `tr` of `tr(M M)`: `Σ_K M_{tr,K} M_{K,tr}` is the reduced fraction. -/
 theorem row_tr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨P_tr_n1 + P_tr_n2 + P_tr_n3 + P_tr_n4, P_tr_cd⟩) (P_tr))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [P_tr_n1, P_tr_n1_c1, P_tr_n1_c2, P_tr_n2, P_tr_n3, P_tr_n4, P_tr_cd, P_tr,
-        P_tr_c1, P_tr_c2, P_tr_c3, P_tr_c4, P_tr_c5, P_tr_c6, P_tr_c7, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+      kn_base_poly [P_tr_n1, P_tr_n1_c1, P_tr_n1_c2, P_tr_n2, P_tr_n3, P_tr_n4, P_tr_cd, P_tr, P_tr_c1, P_tr_c2,
+      P_tr_c3, P_tr_c4, P_tr_c5, P_tr_c6, P_tr_c7])
 
 end LeanProofs.IPRA.Geometry.KerrNewmanTraceRowTR

@@ -67,6 +67,28 @@ theorem δx_3 : δx 3 = 0 := rfl
 theorem δx_4 : δx 4 = 0 := rfl
 theorem δx_5 : δx 5 = 0 := rfl
 
+/-- Normalize a rational identity using the radial-function base derivations `δr`, `δx`
+and close the cleared polynomial equality by `ring`. -/
+syntax "kn_base_poly" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+macro_rules
+  | `(tactic| kn_base_poly $[[$ls,*]]?) => do
+    let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+      | some ls => ls.getElems
+      | none => #[]
+    `(tactic| (frac_poly R ρ h [
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δr_0,
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δr_1,
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δr_2,
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δr_3,
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δr_4,
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δr_5,
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δx_0,
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δx_1,
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δx_2,
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δx_3,
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δx_4,
+        LeanProofs.IPRA.Geometry.KerrNewmanBase.δx_5, $extra,*]; all_goals ring))
+
 /-- `Σ = r² + a² x²`. -/
 def Sg : ZExp 6 := r ^ 2 + a ^ 2 * x ^ 2
 /-- `s = 1 − x²`. -/
@@ -83,8 +105,7 @@ def ixx : Frac 6 := ⟨sx, Sg⟩
 
 /-- Certificates of this module: unfold the definitions and the two derivations. -/
 macro "kn_poly" : tactic =>
-  `(tactic| (frac_poly R ρ h [hrr, hxx, irr, ixx, Sg, sx, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-      δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]; ring))
+  `(tactic| kn_base_poly [hrr, hxx, irr, ixx, Sg, sx])
 
 /-! ## The inverse -/
 

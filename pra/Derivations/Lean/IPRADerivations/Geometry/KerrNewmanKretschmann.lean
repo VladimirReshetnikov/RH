@@ -41,8 +41,7 @@ certified in every commutative ring.
 namespace LeanProofs.IPRA.Geometry.KerrNewmanKretschmann
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open LeanProofs.IPRA.Geometry.KerrNewmanBase (δr δx δr_0 δr_1 δr_2 δr_3 δr_4 δr_5 δx_0 δx_1 δx_2
-  δx_3 δx_4 δx_5 Sg sx)
+open LeanProofs.IPRA.Geometry.KerrNewmanBase (δr δx Sg sx)
 open LeanProofs.IPRA.Geometry.KerrNewmanConnection
 open LeanProofs.IPRA.Geometry.KerrNewmanRiemannT
 open LeanProofs.IPRA.Geometry.KerrNewmanRiemannR
@@ -165,10 +164,8 @@ theorem K_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (Frac.ofZ 4 * P_tr) (⟨K_n1, K_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [P_tr, P_tr_c1, P_tr_c2, P_tr_c3, P_tr_c4, P_tr_c5, P_tr_c6, P_tr_c7, K_n1,
-        K_n1_c1, K_n1_c2, K_n1_c3, K_n1_c4, K_n1_c5, K_n1_c6, K_n1_c7, K_cd, δr_0, δr_1, δr_2,
-        δr_3, δr_4, δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+      kn_base_poly [P_tr, P_tr_c1, P_tr_c2, P_tr_c3, P_tr_c4, P_tr_c5, P_tr_c6, P_tr_c7, K_n1, K_n1_c1, K_n1_c2,
+      K_n1_c3, K_n1_c4, K_n1_c5, K_n1_c6, K_n1_c7, K_cd])
 
 def K_n2_c1 : ZExp 6 := 36 * a ^ 10 * x ^ 6 - 32 * a ^ 10 * x ^ 4 - 72 * a ^ 8 * d * x ^ 6
     + 64 * a ^ 8 * d * x ^ 4 - 16 * a ^ 8 * r ^ 2 * x ^ 8
@@ -205,9 +202,7 @@ theorem K_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (Frac.ofZ 4 * P_tx) (⟨K_n2, K_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [P_tx, P_tx_c1, P_tx_c2, P_tx_c3, P_tx_c4, K_n2, K_n2_c1, K_n2_c2, K_n2_c3,
-        K_n2_c4, K_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+      kn_base_poly [P_tx, P_tx_c1, P_tx_c2, P_tx_c3, P_tx_c4, K_n2, K_n2_c1, K_n2_c2, K_n2_c3, K_n2_c4, K_cd])
 
 
 
@@ -225,10 +220,7 @@ def K_n3 : ZExp 6 := -((a ^ 2 * x ^ 2 + r ^ 2) * (-2 * a ^ 4 * x ^ 2
 theorem K_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (Frac.ofZ 4 * P_tp) (⟨K_n3, K_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [P_tp, K_n3, K_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0, δx_1, δx_2, δx_3,
-        δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [P_tp, K_n3, K_cd])
 
 
 
@@ -246,10 +238,7 @@ def K_n4 : ZExp 6 := -((a ^ 2 * x ^ 2 + r ^ 2) * (-2 * a ^ 4 * x ^ 2
 theorem K_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (Frac.ofZ 4 * P_rx) (⟨K_n4, K_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [P_rx, K_n4, K_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0, δx_1, δx_2, δx_3,
-        δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [P_rx, K_n4, K_cd])
 
 def K_n5_c1 : ZExp 6 := a ^ 10 * w ^ 2 * x ^ 10 - a ^ 10 * w ^ 2 * x ^ 8
     - 4 * a ^ 10 * w * x ^ 10 + 8 * a ^ 10 * w * x ^ 8 - 4 * a ^ 10 * w * x ^ 6
@@ -311,10 +300,8 @@ theorem K_t5 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (Frac.ofZ 4 * P_rp) (⟨K_n5, K_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [P_rp, P_rp_c1, P_rp_c2, P_rp_c3, P_rp_c4, P_rp_c5, P_rp_c6, P_rp_c7, K_n5,
-        K_n5_c1, K_n5_c2, K_n5_c3, K_n5_c4, K_n5_c5, K_n5_c6, K_n5_c7, K_cd, δr_0, δr_1, δr_2,
-        δr_3, δr_4, δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+      kn_base_poly [P_rp, P_rp_c1, P_rp_c2, P_rp_c3, P_rp_c4, P_rp_c5, P_rp_c6, P_rp_c7, K_n5, K_n5_c1, K_n5_c2,
+      K_n5_c3, K_n5_c4, K_n5_c5, K_n5_c6, K_n5_c7, K_cd])
 
 def K_n6_c1 : ZExp 6 := 4 * a ^ 10 * x ^ 6
     + 32 * a ^ 10 * x ^ 4 - 8 * a ^ 8 * d * x ^ 6 - 64 * a ^ 8 * d * x ^ 4
@@ -352,9 +339,7 @@ theorem K_t6 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (Frac.ofZ 4 * P_xp) (⟨K_n6, K_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [P_xp, P_xp_c1, P_xp_c2, P_xp_c3, P_xp_c4, K_n6, K_n6_c1, K_n6_c2, K_n6_c3,
-        K_n6_c4, K_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+      kn_base_poly [P_xp, P_xp_c1, P_xp_c2, P_xp_c3, P_xp_c4, K_n6, K_n6_c1, K_n6_c2, K_n6_c3, K_n6_c4, K_cd])
 
 /-- `eq:paircontract`: `𝒦 = R_{αβγδ} R^{αβγδ} = 4 tr(C J C J)` for the radial-function metric is
 `Kf`. -/
@@ -362,11 +347,9 @@ theorem kretschmann_radial :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨K_n1 + K_n2 + K_n3 + K_n4 + K_n5 + K_n6, K_cd⟩) (Kf))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [K_n1, K_n1_c1, K_n1_c2, K_n1_c3, K_n1_c4, K_n1_c5, K_n1_c6, K_n1_c7, K_n2,
-        K_n2_c1, K_n2_c2, K_n2_c3, K_n2_c4, K_n3, K_n4, K_n5, K_n5_c1, K_n5_c2, K_n5_c3, K_n5_c4,
-        K_n5_c5, K_n5_c6, K_n5_c7, K_n6, K_n6_c1, K_n6_c2, K_n6_c3, K_n6_c4, K_cd, Kf, Kf_c1,
-        Kf_c2, Kf_c3, Kf_c4, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+      kn_base_poly [K_n1, K_n1_c1, K_n1_c2, K_n1_c3, K_n1_c4, K_n1_c5, K_n1_c6, K_n1_c7, K_n2, K_n2_c1, K_n2_c2,
+      K_n2_c3, K_n2_c4, K_n3, K_n4, K_n5, K_n5_c1, K_n5_c2, K_n5_c3, K_n5_c4, K_n5_c5, K_n5_c6,
+      K_n5_c7, K_n6, K_n6_c1, K_n6_c2, K_n6_c3, K_n6_c4, K_cd, Kf, Kf_c1, Kf_c2, Kf_c3, Kf_c4])
 
 /-! ## The Kerr–Newman specialization -/
 

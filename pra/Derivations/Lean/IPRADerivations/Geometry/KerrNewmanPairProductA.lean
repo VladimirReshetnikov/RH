@@ -19,8 +19,7 @@ certified in every commutative ring.
 namespace LeanProofs.IPRA.Geometry.KerrNewmanPairProductA
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open LeanProofs.IPRA.Geometry.KerrNewmanBase (δr δx δr_0 δr_1 δr_2 δr_3 δr_4 δr_5 δx_0 δx_1 δx_2
-  δx_3 δx_4 δx_5 Sg sx)
+open LeanProofs.IPRA.Geometry.KerrNewmanBase (δr δx Sg sx)
 open LeanProofs.IPRA.Geometry.KerrNewmanConnection
 open LeanProofs.IPRA.Geometry.KerrNewmanRiemannT
 open LeanProofs.IPRA.Geometry.KerrNewmanRiemannR
@@ -63,10 +62,7 @@ def M_tr_tr_n1 : ZExp 6 := (a ^ 4 + a ^ 2 * d * x ^ 2 - a ^ 2 * d + 2 * a ^ 2 * 
 theorem M_tr_tr_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tr_tr * J_tr_tr) (⟨M_tr_tr_n1, M_tr_tr_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tr_tr, J_tr_tr, M_tr_tr_n1, M_tr_tr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tr_tr, J_tr_tr, M_tr_tr_n1, M_tr_tr_cd])
 
 /-- The numerator of `C_{tr,rp} J_{rp,tr}` over the common denominator. -/
 def M_tr_tr_n2 : ZExp 6 := -a ^ 2 * (x - 1) * (x + 1) * (a ^ 2 - d + r ^ 2) * (2 * a ^ 6 * x ^ 2 +
@@ -79,19 +75,13 @@ def M_tr_tr_n2 : ZExp 6 := -a ^ 2 * (x - 1) * (x + 1) * (a ^ 2 - d + r ^ 2) * (2
 theorem M_tr_tr_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tr_rp * J_rp_tr) (⟨M_tr_tr_n2, M_tr_tr_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tr_rp, J_rp_tr, M_tr_tr_n2, M_tr_tr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tr_rp, J_rp_tr, M_tr_tr_n2, M_tr_tr_cd])
 
 /-- `M_{tr,tr} = Σ_J C_{tr,J} J_{J,tr}`: the reduced fraction. -/
 theorem product_tr_tr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨M_tr_tr_n1 + M_tr_tr_n2, M_tr_tr_cd⟩) (M_tr_tr))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tr_tr_n1, M_tr_tr_n2, M_tr_tr_cd, M_tr_tr, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tr_tr_n1, M_tr_tr_n2, M_tr_tr_cd, M_tr_tr])
 
 /-! ### `M_{tr,tx}` -/
 
@@ -111,10 +101,7 @@ def M_tr_tx_n1 : ZExp 6 := 3 * a ^ 2 * x * (x - 1) * (x + 1) * (a ^ 4 + a ^ 2 * 
 theorem M_tr_tx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tr_tx * J_tx_tx) (⟨M_tr_tx_n1, M_tr_tx_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tr_tx, J_tx_tx, M_tr_tx_n1, M_tr_tx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tr_tx, J_tx_tx, M_tr_tx_n1, M_tr_tx_cd])
 
 /-- The numerator of `C_{tr,xp} J_{xp,tx}` over the common denominator. -/
 def M_tr_tx_n2 : ZExp 6 := a ^ 2 * x * (x - 1) * (x + 1) * (a ^ 2 - d + r ^ 2) * (a ^ 2 * x ^ 2 - 3
@@ -124,19 +111,13 @@ def M_tr_tx_n2 : ZExp 6 := a ^ 2 * x * (x - 1) * (x + 1) * (a ^ 2 - d + r ^ 2) *
 theorem M_tr_tx_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tr_xp * J_xp_tx) (⟨M_tr_tx_n2, M_tr_tx_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tr_xp, J_xp_tx, M_tr_tx_n2, M_tr_tx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tr_xp, J_xp_tx, M_tr_tx_n2, M_tr_tx_cd])
 
 /-- `M_{tr,tx} = Σ_J C_{tr,J} J_{J,tx}`: the reduced fraction. -/
 theorem product_tr_tx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨M_tr_tx_n1 + M_tr_tx_n2, M_tr_tx_cd⟩) (M_tr_tx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tr_tx_n1, M_tr_tx_n2, M_tr_tx_cd, M_tr_tx, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tr_tx_n1, M_tr_tx_n2, M_tr_tx_cd, M_tr_tx])
 
 /-! ### `M_{tr,rp}` -/
 
@@ -160,10 +141,7 @@ def M_tr_rp_n1 : ZExp 6 := -a * (a ^ 2 - d + r ^ 2) * (2 * a ^ 6 * x ^ 4 - 2 * a
 theorem M_tr_rp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tr_tr * J_tr_rp) (⟨M_tr_rp_n1, M_tr_rp_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tr_tr, J_tr_rp, M_tr_rp_n1, M_tr_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tr_tr, J_tr_rp, M_tr_rp_n1, M_tr_rp_cd])
 
 /-- The numerator of `C_{tr,rp} J_{rp,rp}` over the common denominator. -/
 def M_tr_rp_n2 : ZExp 6 := a * (a ^ 2 * x ^ 2 - a ^ 2 + d) * (2 * a ^ 6 * x ^ 2 + a ^ 4 * d * w * x
@@ -176,19 +154,13 @@ def M_tr_rp_n2 : ZExp 6 := a * (a ^ 2 * x ^ 2 - a ^ 2 + d) * (2 * a ^ 6 * x ^ 2 
 theorem M_tr_rp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tr_rp * J_rp_rp) (⟨M_tr_rp_n2, M_tr_rp_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tr_rp, J_rp_rp, M_tr_rp_n2, M_tr_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tr_rp, J_rp_rp, M_tr_rp_n2, M_tr_rp_cd])
 
 /-- `M_{tr,rp} = Σ_J C_{tr,J} J_{J,rp}`: the reduced fraction. -/
 theorem product_tr_rp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨M_tr_rp_n1 + M_tr_rp_n2, M_tr_rp_cd⟩) (M_tr_rp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tr_rp_n1, M_tr_rp_n2, M_tr_rp_cd, M_tr_rp, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tr_rp_n1, M_tr_rp_n2, M_tr_rp_cd, M_tr_rp])
 
 /-! ### `M_{tr,xp}` -/
 
@@ -207,10 +179,7 @@ def M_tr_xp_n1 : ZExp 6 := -3 * a ^ 3 * x * (x - 1) * (x + 1) * (a ^ 2 - d + r ^
 theorem M_tr_xp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tr_tx * J_tx_xp) (⟨M_tr_xp_n1, M_tr_xp_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tr_tx, J_tx_xp, M_tr_xp_n1, M_tr_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tr_tx, J_tx_xp, M_tr_xp_n1, M_tr_xp_cd])
 
 /-- The numerator of `C_{tr,xp} J_{xp,xp}` over the common denominator. -/
 def M_tr_xp_n2 : ZExp 6 := -a * x * (a ^ 2 * x ^ 2 - 3 * a ^ 2 - 2 * r ^ 2) * (a ^ 2 * x ^ 2 - a ^
@@ -220,19 +189,13 @@ def M_tr_xp_n2 : ZExp 6 := -a * x * (a ^ 2 * x ^ 2 - 3 * a ^ 2 - 2 * r ^ 2) * (a
 theorem M_tr_xp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tr_xp * J_xp_xp) (⟨M_tr_xp_n2, M_tr_xp_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tr_xp, J_xp_xp, M_tr_xp_n2, M_tr_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tr_xp, J_xp_xp, M_tr_xp_n2, M_tr_xp_cd])
 
 /-- `M_{tr,xp} = Σ_J C_{tr,J} J_{J,xp}`: the reduced fraction. -/
 theorem product_tr_xp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨M_tr_xp_n1 + M_tr_xp_n2, M_tr_xp_cd⟩) (M_tr_xp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tr_xp_n1, M_tr_xp_n2, M_tr_xp_cd, M_tr_xp, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tr_xp_n1, M_tr_xp_n2, M_tr_xp_cd, M_tr_xp])
 
 /-! ### `M_{tx,tr}` -/
 
@@ -252,10 +215,7 @@ def M_tx_tr_n1 : ZExp 6 := -3 * a ^ 2 * x * (a ^ 4 + a ^ 2 * d * x ^ 2 - a ^ 2 *
 theorem M_tx_tr_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tx_tr * J_tr_tr) (⟨M_tx_tr_n1, M_tx_tr_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tx_tr, J_tr_tr, M_tx_tr_n1, M_tx_tr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tx_tr, J_tr_tr, M_tx_tr_n1, M_tx_tr_cd])
 
 /-- The numerator of `C_{tx,rp} J_{rp,tr}` over the common denominator. -/
 def M_tx_tr_n2 : ZExp 6 := -a ^ 2 * x * (a ^ 2 - d + r ^ 2) * (2 * a ^ 2 * x ^ 2 - 3 * a ^ 2 - r ^
@@ -265,19 +225,13 @@ def M_tx_tr_n2 : ZExp 6 := -a ^ 2 * x * (a ^ 2 - d + r ^ 2) * (2 * a ^ 2 * x ^ 2
 theorem M_tx_tr_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tx_rp * J_rp_tr) (⟨M_tx_tr_n2, M_tx_tr_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tx_rp, J_rp_tr, M_tx_tr_n2, M_tx_tr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tx_rp, J_rp_tr, M_tx_tr_n2, M_tx_tr_cd])
 
 /-- `M_{tx,tr} = Σ_J C_{tx,J} J_{J,tr}`: the reduced fraction. -/
 theorem product_tx_tr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨M_tx_tr_n1 + M_tx_tr_n2, M_tx_tr_cd⟩) (M_tx_tr))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tx_tr_n1, M_tx_tr_n2, M_tx_tr_cd, M_tx_tr, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tx_tr_n1, M_tx_tr_n2, M_tx_tr_cd, M_tx_tr])
 
 /-! ### `M_{tx,tx}` -/
 
@@ -301,10 +255,7 @@ def M_tx_tx_n1 : ZExp 6 := -(a ^ 4 + a ^ 2 * d * x ^ 2 - a ^ 2 * d + 2 * a ^ 2 *
 theorem M_tx_tx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tx_tx * J_tx_tx) (⟨M_tx_tx_n1, M_tx_tx_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tx_tx, J_tx_tx, M_tx_tx_n1, M_tx_tx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tx_tx, J_tx_tx, M_tx_tx_n1, M_tx_tx_cd])
 
 /-- The numerator of `C_{tx,xp} J_{xp,tx}` over the common denominator. -/
 def M_tx_tx_n2 : ZExp 6 := a ^ 2 * (x - 1) * (x + 1) * (a ^ 2 - d + r ^ 2) * (6 * a ^ 6 * x ^ 2 - 4
@@ -315,19 +266,13 @@ def M_tx_tx_n2 : ZExp 6 := a ^ 2 * (x - 1) * (x + 1) * (a ^ 2 - d + r ^ 2) * (6 
 theorem M_tx_tx_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tx_xp * J_xp_tx) (⟨M_tx_tx_n2, M_tx_tx_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tx_xp, J_xp_tx, M_tx_tx_n2, M_tx_tx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tx_xp, J_xp_tx, M_tx_tx_n2, M_tx_tx_cd])
 
 /-- `M_{tx,tx} = Σ_J C_{tx,J} J_{J,tx}`: the reduced fraction. -/
 theorem product_tx_tx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨M_tx_tx_n1 + M_tx_tx_n2, M_tx_tx_cd⟩) (M_tx_tx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tx_tx_n1, M_tx_tx_n2, M_tx_tx_cd, M_tx_tx, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tx_tx_n1, M_tx_tx_n2, M_tx_tx_cd, M_tx_tx])
 
 /-! ### `M_{tx,rp}` -/
 
@@ -346,10 +291,7 @@ def M_tx_rp_n1 : ZExp 6 := 3 * a ^ 3 * x * (x - 1) * (x + 1) * (a ^ 2 - d + r ^ 
 theorem M_tx_rp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tx_tr * J_tr_rp) (⟨M_tx_rp_n1, M_tx_rp_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tx_tr, J_tr_rp, M_tx_rp_n1, M_tx_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tx_tr, J_tr_rp, M_tx_rp_n1, M_tx_rp_cd])
 
 /-- The numerator of `C_{tx,rp} J_{rp,rp}` over the common denominator. -/
 def M_tx_rp_n2 : ZExp 6 := a * x * (a ^ 2 * x ^ 2 - a ^ 2 + d) * (2 * a ^ 2 * x ^ 2 - 3 * a ^ 2 - r
@@ -359,19 +301,13 @@ def M_tx_rp_n2 : ZExp 6 := a * x * (a ^ 2 * x ^ 2 - a ^ 2 + d) * (2 * a ^ 2 * x 
 theorem M_tx_rp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tx_rp * J_rp_rp) (⟨M_tx_rp_n2, M_tx_rp_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tx_rp, J_rp_rp, M_tx_rp_n2, M_tx_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tx_rp, J_rp_rp, M_tx_rp_n2, M_tx_rp_cd])
 
 /-- `M_{tx,rp} = Σ_J C_{tx,J} J_{J,rp}`: the reduced fraction. -/
 theorem product_tx_rp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨M_tx_rp_n1 + M_tx_rp_n2, M_tx_rp_cd⟩) (M_tx_rp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tx_rp_n1, M_tx_rp_n2, M_tx_rp_cd, M_tx_rp, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tx_rp_n1, M_tx_rp_n2, M_tx_rp_cd, M_tx_rp])
 
 /-! ### `M_{tx,xp}` -/
 
@@ -392,10 +328,7 @@ def M_tx_xp_n1 : ZExp 6 := a * (a ^ 2 - d + r ^ 2) * (6 * a ^ 6 * x ^ 4 - 6 * a 
 theorem M_tx_xp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tx_tx * J_tx_xp) (⟨M_tx_xp_n1, M_tx_xp_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tx_tx, J_tx_xp, M_tx_xp_n1, M_tx_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tx_tx, J_tx_xp, M_tx_xp_n1, M_tx_xp_cd])
 
 /-- The numerator of `C_{tx,xp} J_{xp,xp}` over the common denominator. -/
 def M_tx_xp_n2 : ZExp 6 := -a * (a ^ 2 * x ^ 2 - a ^ 2 + d) * (6 * a ^ 6 * x ^ 2 - 4 * a ^ 4 * d *
@@ -406,19 +339,13 @@ def M_tx_xp_n2 : ZExp 6 := -a * (a ^ 2 * x ^ 2 - a ^ 2 + d) * (6 * a ^ 6 * x ^ 2
 theorem M_tx_xp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tx_xp * J_xp_xp) (⟨M_tx_xp_n2, M_tx_xp_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tx_xp, J_xp_xp, M_tx_xp_n2, M_tx_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tx_xp, J_xp_xp, M_tx_xp_n2, M_tx_xp_cd])
 
 /-- `M_{tx,xp} = Σ_J C_{tx,J} J_{J,xp}`: the reduced fraction. -/
 theorem product_tx_xp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨M_tx_xp_n1 + M_tx_xp_n2, M_tx_xp_cd⟩) (M_tx_xp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tx_xp_n1, M_tx_xp_n2, M_tx_xp_cd, M_tx_xp, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δr_5, δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [M_tx_xp_n1, M_tx_xp_n2, M_tx_xp_cd, M_tx_xp])
 
 /-! ### `M_{tp,tp}` -/
 
@@ -437,18 +364,13 @@ def M_tp_tp_n1 : ZExp 6 := 2 * a ^ 4 * x ^ 2 - 2 * a ^ 2 * d * x ^ 2 + 4 * a ^ 2
 theorem M_tp_tp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tp_tp * J_tp_tp) (⟨M_tp_tp_n1, M_tp_tp_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tp_tp, J_tp_tp, M_tp_tp_n1, M_tp_tp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tp_tp, J_tp_tp, M_tp_tp_n1, M_tp_tp_cd])
 
 /-- `M_{tp,tp} = Σ_J C_{tp,J} J_{J,tp}`: the reduced fraction. -/
 theorem product_tp_tp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨M_tp_tp_n1, M_tp_tp_cd⟩) (M_tp_tp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tp_tp_n1, M_tp_tp_cd, M_tp_tp, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0,
-        δx_1, δx_2, δx_3, δx_4, δx_5])
+  derive_imp _ _ (by kn_base_poly [M_tp_tp_n1, M_tp_tp_cd, M_tp_tp])
 
 /-! ### `M_{tp,rx}` -/
 
@@ -466,17 +388,12 @@ def M_tp_rx_n1 : ZExp 6 := a * d * x * (x - 1) * (x + 1) * (2 * a ^ 2 * r * x ^ 
 theorem M_tp_rx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (C_tp_rx * J_rx_rx) (⟨M_tp_rx_n1, M_tp_rx_cd⟩))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [C_tp_rx, J_rx_rx, M_tp_rx_n1, M_tp_rx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5,
-        δx_0, δx_1, δx_2, δx_3, δx_4, δx_5]
-    ring)
+  derive_imp _ _ (by kn_base_poly [C_tp_rx, J_rx_rx, M_tp_rx_n1, M_tp_rx_cd])
 
 /-- `M_{tp,rx} = Σ_J C_{tp,J} J_{J,rx}`: the reduced fraction. -/
 theorem product_tp_rx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 6)
       (imp [] (Frac.eqn (⟨M_tp_rx_n1, M_tp_rx_cd⟩) (M_tp_rx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [M_tp_rx_n1, M_tp_rx_cd, M_tp_rx, δr_0, δr_1, δr_2, δr_3, δr_4, δr_5, δx_0,
-        δx_1, δx_2, δx_3, δx_4, δx_5])
+  derive_imp _ _ (by kn_base_poly [M_tp_rx_n1, M_tp_rx_cd, M_tp_rx])
 
 end LeanProofs.IPRA.Geometry.KerrNewmanPairProductA
