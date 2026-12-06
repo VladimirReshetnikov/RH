@@ -33,7 +33,8 @@ def selectedRootsWithSlack (A m U V K : PTm n) : Fm PTm n := .all
 ipra_subst productSlack
 ipra_subst selectedRootsWithSlack [Syn.subst_shift, Syn.shift_subst]
 
-private theorem product_budget (U V K L m : PTm n) (hV : Γ ⊢[PRAAx] le one V)
+/-- Convert the exact power of a dyadically enlarged scalar radius to a common product slack. -/
+theorem product_budget (U V K L m : PTm n) (hV : Γ ⊢[PRAAx] le one V)
     (hL : Γ ⊢[PRAAx] le one L) :
     Γ ⊢[PRAAx] le (pw (U*L+K*V) m*(pw V m*L)) ((pw U m*L+productSlack U V K m*pw V m)*pw (V*L) m) := by
   let B := K*V
