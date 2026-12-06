@@ -14,12 +14,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (Data withHarmonicSlope)
-open ComplexLogarithmRemainder (code eval_im_code eval_re_code re im)
+open ComplexLogarithmRemainder (code eval_im_code eval_re_code re im normSq normSq_code)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radius_represents radiusPoint)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical ofGaussian_represents qmul represents_congr)
-open GaussianRationalMetric (bounded distanceBounded qsub_canonical qsub_represents)
+open GaussianRationalHorner (canonical canonical_unique ofGaussian_canonical ofGaussian_represents qmul represents_congr)
+open GaussianRationalMetric (bounded bounded_to_cleared distanceBounded qsub_canonical qsub_represents)
+open GaussianRationalL1 (rawDen rawGaussian)
+open RationalSupMetric (denominatorOf numeratorOf)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalRoundedPower (distance_mul_left_one)
@@ -54,6 +56,79 @@ private theorem signed_readback (A B F : PTm n) (hF : Γ ⊢[PRAAx] le one F) :
   exact canonical_unique _ _ U F (qsub_canonical _ _) (ofGaussian_canonical _ _ hF) hF
     (represents_congr (.eqRefl _) hEq (.eqRefl _) repr) (ofGaussian_represents U F hF)
 
+private theorem stored_rounding_at (data : Data) (z : PTm 1) (x : PTm n) :
+    let g := withCenterObservation data z
+    let F := fact (scalarAt data.arithmetic.horizon x)
+    ZT.mk (scalarAt g.centerPos x) (scalarAt g.centerNeg x) = rounded (scalarAt z x) F := by
+  intro g F
+  dsimp only [g,withCenterObservation,withHarmonicSlope,scalarAt,F]
+  change (rounded z (fact data.arithmetic.horizon)).subst (fun _ => x) = _
+  simp [subst_rounded,Products.fact]
+
+private theorem rounded_parts_disjoint (Z F : PTm n) (hZ : Γ ⊢[PRAAx] canonical Z) :
+    Γ ⊢[PRAAx] ((rounded Z F).pos ≐ zero) ⋎ ((rounded Z F).neg ≐ zero) := by
+  let a := numeratorOf (fstT Z)
+  let D := denominatorOf (sndT Z)
+  let u := a*ZT.ofNat D
+  let v := numeratorOf (sndT Z)*ZT.ofNat (denominatorOf (fstT Z))
+  let c := re (rawGaussian Z)
+  have read := fst_pair (Γ := Γ) (pairT u.pos u.neg) (pairT v.pos v.neg)
+  have pos : Γ ⊢[PRAAx] c.pos ≐ a.pos*D :=
+    ((congrFst read).eqTrans (fst_pair _ _)).eqTrans
+      (by change Γ ⊢[PRAAx] a.pos*D+a.neg*zero ≐ a.pos*D; ipra_ring)
+  have neg : Γ ⊢[PRAAx] c.neg ≐ a.neg*D :=
+    ((congrSnd read).eqTrans (snd_pair _ _)).eqTrans
+      (by change Γ ⊢[PRAAx] a.pos*zero+a.neg*D ≐ a.neg*D; ipra_ring)
+  have signs : Γ ⊢[PRAAx] (a.pos ≐ zero) ⋎ (a.neg ≐ zero) := hZ.andE₂.andE₁.andE₂.andE₁
+  refine .orE signs ?_ ?_
+  · have noPos := pos.wk.eqTrans ((congrMul Prf.hyp0 (.eqRefl D)).eqTrans (zero_mul D))
+    exact .orI₁ ((congrAp2 quoF ((congrMul (.eqRefl F) noPos).eqTrans (by ipra_ring))
+      (.eqRefl (rawDen Z))).eqTrans (quo_zero _))
+  · have noNeg := neg.wk.eqTrans ((congrMul Prf.hyp0 (.eqRefl D)).eqTrans (zero_mul D))
+    exact .orI₂ ((congrAp2 quoF ((congrMul (.eqRefl F) noNeg).eqTrans (by ipra_ring))
+      (.eqRefl (rawDen Z))).eqTrans (quo_zero _))
+
+/-- A canonical center has disjoint stored positive and negative
+columns. Its norm bound therefore controls their actual unsigned sum. -/
+theorem stored_center_columns_bound (data : Data) (z : PTm 1) (x W : PTm n)
+    (hZ : Γ ⊢[PRAAx] canonical (scalarAt z x))
+    (hNorm : Γ ⊢[PRAAx] bounded (centerSample (withCenterObservation data z) x) W one) :
+    let g := withCenterObservation data z
+    let F := fact (scalarAt data.arithmetic.horizon x)
+    Γ ⊢[PRAAx] le (scalarAt g.centerPos x+scalarAt g.centerNeg x) (F*W) := by
+  intro g F
+  let A := scalarAt g.centerPos x
+  let B := scalarAt g.centerNeg x
+  let u : ZT n := ⟨A,B⟩
+  let v := code u (ZT.ofNat zero)
+  have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
+  have signs : Γ ⊢[PRAAx] (A ≐ zero) ⋎ (B ≐ zero) := by
+    change Γ ⊢[PRAAx] (u.pos ≐ zero) ⋎ (u.neg ≐ zero)
+    rw [show u = rounded (scalarAt z x) F from stored_rounding_at data z x]
+    exact rounded_parts_disjoint (scalarAt z x) F hZ
+  have representation := represents_congr (signed_readback A B F hF).eqSymm
+    (GaussianRootAlgebra.equal_refl v) (.eqRefl F) (ofGaussian_represents v F hF)
+  have cleared := bounded_to_cleared _ v F W one hF (le_refl one) representation hNorm
+  have square : Γ ⊢[PRAAx] normSq v ≐ (A+B)*(A+B) := by
+    refine .orE signs ?_ ?_
+    · apply deriveNat
+      unfold v
+      rw [normSq_code]
+      have zeroA := natEq (Prf.hyp0 : (A ≐ zero) :: Γ ⊢[PRAAx] A ≐ zero)
+      simp only [u, ZT.toZ, ZT.ofNat, Q.mk_zero, map_zero, Q.mk_add, Q.mk_mul, map_add, map_mul] at zeroA ⊢
+      rw [zeroA]
+      ring
+    · apply deriveNat
+      unfold v
+      rw [normSq_code]
+      have zeroB := natEq (Prf.hyp0 : (B ≐ zero) :: Γ ⊢[PRAAx] B ≐ zero)
+      simp only [u, ZT.toZ, ZT.ofNat, Q.mk_zero, map_zero, Q.mk_add, Q.mk_mul, map_add, map_mul] at zeroB ⊢
+      rw [zeroB]
+      ring
+  have norm : Γ ⊢[PRAAx] le (normSq v) ((F*W)*(F*W)) :=
+    le_congr (by ipra_ring) (by ipra_ring) cleared
+  exact Common.le_of_sq_le (le_congr square (.eqRefl _) norm)
+
 /-- The original stored center uses the same signed real lattice point
 and has the original reciprocal-factorial distance. -/
 theorem stored_center_distance (data : Data) (z : PTm 1) (x : PTm n) :
@@ -62,10 +137,7 @@ theorem stored_center_distance (data : Data) (z : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] distanceBounded (centerSample g x) (realProjection (scalarAt z x)) one F := by
   intro g F
   have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
-  have read : ZT.mk (scalarAt g.centerPos x) (scalarAt g.centerNeg x) = rounded (scalarAt z x) F := by
-    dsimp only [g,withCenterObservation,withHarmonicSlope,scalarAt,F]
-    change (rounded z (fact data.arithmetic.horizon)).subst (fun _ => x) = _
-    simp [subst_rounded,Products.fact]
+  have read : ZT.mk (scalarAt g.centerPos x) (scalarAt g.centerNeg x) = rounded (scalarAt z x) F := stored_rounding_at data z x
   have center := signed_readback (scalarAt g.centerPos x) (scalarAt g.centerNeg x) F hF
   rw [read] at center
   exact distance_congr center.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)

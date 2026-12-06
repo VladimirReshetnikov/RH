@@ -17,12 +17,13 @@ open CenteredGeometricPrimeMoment (Data)
 open GaussianGammaRealValues (projection projection_distance)
 open GaussianGeneralFTAConstants (ceilL1 ceil_norm_bound)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono norm_from_distance_same)
+open GaussianRationalHorner (canonical_congr qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 open PrimeRemainderCenterCofinality (centerClock centers_at_precision)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCenterObservation (center withCenterObservation)
-open PrimeRemainderZerothCenterComparison (stored_center_distance)
+open PrimeRemainderZerothCenterComparison (stored_center_columns_bound stored_center_distance)
 open PrimeRemainderZerothCenteredReadback (centerSample)
 open PrimeRemainderTwistOrdinal (table)
 open SignedGammaWindowSelection.Grid (scalarAt)
@@ -72,5 +73,18 @@ theorem center_bounds (data : Data) (z : PTm 1) (x q d J s : PTm n)
       (.eqRefl _) hRound)
     (GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
       (mul_le_mul_right one hLe) hProj)
+
+/-- The fixed reference cap also pays the unsigned original integer
+columns, which are used by the signed window's linear growth bound. -/
+theorem center_column_bound (data : Data) (z : PTm 1) (x q d J s : PTm n)
+    (hSrc : Γ ⊢[PRAAx] source q d)
+    (hLate : Γ ⊢[PRAAx] le (centerClock zero q J) s)
+    (hRead : Γ ⊢[PRAAx] scalarAt z x ≐ center s q d J (table q d)) :
+    let g := withCenterObservation data z
+    let F := fact (scalarAt data.arithmetic.horizon x)
+    Γ ⊢[PRAAx] le (scalarAt g.centerPos x+scalarAt g.centerNeg x) (F*cap q d J) := by
+  have valid := canonical_congr hRead (qmul_canonical _ _)
+  exact stored_center_columns_bound data z x (cap q d J) valid
+    (center_bounds data z x q d J s hSrc hLate hRead).andE₁
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderUniformCenterCap
