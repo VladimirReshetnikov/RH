@@ -1,5 +1,6 @@
 import IPRADerivations.Algebra.QuadraticTowerGrowth
 import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Bounded height verification for the actual five-call table
@@ -30,48 +31,38 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem array_mono (h A b B : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A b)
     (hb : Γ ⊢[PRAAx] le b B) : Γ ⊢[PRAAx] arrayHeight h A B := by
-  have hs := ha.shift; have bs := hb.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at hs bs ⊢
-  exact height_mono _ _ _ (height_at _ _ _ (var 0) hs.wk Prf.hyp0) bs.wk
+  ipra_enter [hi] with [ha, hb]
+  exact height_mono _ _ _ (height_at _ _ _ (var 0) ha hi) hb
 
 theorem restored_height (h A b B : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A b)
     (hb : Γ ⊢[PRAAx] le b B) : Γ ⊢[PRAAx] arrayHeight h (restored h A B) b := by
-  have hs := ha.shift; have bs := hb.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at hs bs ⊢
+  ipra_enter [hi] with [ha, hb]
   exact height_congr
-    (QuadraticTowerArrayCodec.restored_entry _ _ _ (var 0) (array_mono _ _ _ _ hs.wk bs.wk) Prf.hyp0).eqSymm
-    (.eqRefl _) (QuadraticTowerScalarBudget.recode_height _ _ (height_at _ _ _ (var 0) hs.wk Prf.hyp0))
+    (QuadraticTowerArrayCodec.restored_entry _ _ _ (var 0) (array_mono _ _ _ _ ha hb) hi).eqSymm
+    (.eqRefl _) (QuadraticTowerScalarBudget.recode_height _ _ (height_at _ _ _ (var 0) ha hi))
 
 theorem left_height (h A b : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight (succ h) A b) :
     Γ ⊢[PRAAx] arrayHeight h (leftHalf h A) b := by
-  have hs := ha.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at hs ⊢
+  ipra_enter [hi] with [ha]
   exact height_congr
-    ((RealizerComposition.slice_lookup _ zero _ _ Prf.hyp0).eqTrans (entry_congr (.eqRefl _) (zero_add _))).eqSymm
-    (.eqRefl _) (height_at _ _ _ (var 0) hs.wk
-      (lt_of_lt_of_le Prf.hyp0 (QuadraticTowerCoefficientArithmetic.width_le_next _)))
+    ((RealizerComposition.slice_lookup _ zero _ _ hi).eqTrans (entry_congr (.eqRefl _) (zero_add _))).eqSymm
+    (.eqRefl _) (height_at _ _ _ (var 0) ha
+      (lt_of_lt_of_le hi (QuadraticTowerCoefficientArithmetic.width_le_next _)))
 
 theorem right_height (h A b : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight (succ h) A b) :
     Γ ⊢[PRAAx] arrayHeight h (rightHalf h A) b := by
-  have hs := ha.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at hs ⊢
-  exact height_congr (RealizerComposition.slice_lookup _ _ _ _ Prf.hyp0).eqSymm (.eqRefl _)
-    (height_at _ _ _ (width (Syn.shift h)+var 0) hs.wk
-      (QuadraticTowerCoefficientArithmetic.right_half_bound _ _ Prf.hyp0))
+  ipra_enter [hi] with [ha]
+  exact height_congr (RealizerComposition.slice_lookup _ _ _ _ hi).eqSymm (.eqRefl _)
+    (height_at _ _ _ (width (Syn.shift h)+var 0) ha
+      (QuadraticTowerCoefficientArithmetic.right_half_bound _ _ hi))
 
 theorem added_height (h A C b : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A b)
     (hc : Γ ⊢[PRAAx] arrayHeight h C b) :
     Γ ⊢[PRAAx] arrayHeight h (QuadraticTowerCoefficientArithmetic.added h A C) (amp b) := by
-  have as' := ha.shift; have cs := hc.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at as' cs ⊢
-  exact height_congr (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ (var 0) Prf.hyp0).eqSymm (.eqRefl _)
+  ipra_enter [hi] with [ha, hc]
+  exact height_congr (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ (var 0) hi).eqSymm (.eqRefl _)
     (QuadraticTowerScalarBudget.add_height _ _ _
-      (height_at _ _ _ (var 0) as'.wk Prf.hyp0) (height_at _ _ _ (var 0) cs.wk Prf.hyp0))
+      (height_at _ _ _ (var 0) ha hi) (height_at _ _ _ (var 0) hc hi))
 
 theorem right_index_bound (W i : PTm n) (hi : Γ ⊢[PRAAx] lt i (W+W)) (hw : Γ ⊢[PRAAx] le W i) :
     Γ ⊢[PRAAx] lt (monus i W) W := by
@@ -84,42 +75,36 @@ theorem append_height_at (h A C b i : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A
     (hC : Γ ⊢[PRAAx] length C ≐ width h) (hi : Γ ⊢[PRAAx] lt i (width (succ h))) :
     Γ ⊢[PRAAx] height (entry (append A C) i) b := by
   refine .orE (lt_or_le i (width h)) ?_ ?_
-  · have e : ((lt i (width h)) :: Γ) ⊢[PRAAx] entry (append A C) i ≐ entry A i :=
-      SequenceComposition.append_left (lt_congr (.eqRefl _) hA.wk.eqSymm Prf.hyp0)
-    exact height_congr e.eqSymm (.eqRefl _) (height_at h A b i ha.wk Prf.hyp0)
-  · have hj := right_index_bound (width h) i (lt_congr (.eqRefl _) (width_succ h) hi.wk) Prf.hyp0
-    have e := entry_congr (Γ := le (width h) i :: Γ) (.eqRefl (append A C))
-      ((eq_add_of_le Prf.hyp0).eqTrans (congrAdd hA.wk.eqSymm (.eqRefl _)))
-    have eq := e.eqTrans (SequenceComposition.append_right (lt_congr (.eqRefl _) hC.wk.eqSymm hj))
-    exact height_congr eq.eqSymm (.eqRefl _) (height_at h C b (monus i (width h)) hc.wk hj)
+  · ipra_branch hlt with [ha, hA]
+    have e : _ ⊢[PRAAx] entry (append A C) i ≐ entry A i :=
+      SequenceComposition.append_left (lt_congr (.eqRefl _) hA.eqSymm hlt)
+    exact height_congr e.eqSymm (.eqRefl _) (height_at h A b i ha hlt)
+  · ipra_branch hge with [hc, hA, hC, hi]
+    have hj := right_index_bound (width h) i (lt_congr (.eqRefl _) (width_succ h) hi) hge
+    have e := entry_congr (.eqRefl (append A C)) ((eq_add_of_le hge).eqTrans (congrAdd hA.eqSymm (.eqRefl _)))
+    have eq := e.eqTrans (SequenceComposition.append_right (lt_congr (.eqRefl _) hC.eqSymm hj))
+    exact height_congr eq.eqSymm (.eqRefl _) (height_at h C b (monus i (width h)) hc hj)
 
 theorem append_height (h A C b : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A b)
     (hc : Γ ⊢[PRAAx] arrayHeight h C b) (hA : Γ ⊢[PRAAx] length A ≐ width h)
     (hC : Γ ⊢[PRAAx] length C ≐ width h) : Γ ⊢[PRAAx] arrayHeight (succ h) (append A C) b := by
-  have as' := ha.shift; have cs := hc.shift; have als := hA.shift; have cls := hC.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at as' cs als cls ⊢
-  exact append_height_at _ _ _ _ (var 0) as'.wk cs.wk als.wk cls.wk Prf.hyp0
+  ipra_enter [hi] with [ha, hc, hA, hC]
+  exact append_height_at _ _ _ _ (var 0) ha hc hA hC hi
 
 def radicandsHeight (D h b : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift h) ⟶ arrayHeight (var 0) (entry (Syn.shift D) (var 0)) (Syn.shift b))
 ipra_subst radicandsHeight [Syn.subst_shift, Syn.shift_subst]
 theorem radicand_at (D h b j : PTm n) (hD : Γ ⊢[PRAAx] radicandsHeight D h b)
     (hj : Γ ⊢[PRAAx] lt j h) : Γ ⊢[PRAAx] arrayHeight j (entry D j) b := by
-  have gate : Γ ⊢[PRAAx] lt j h ⟶ arrayHeight j (entry D j) b := by simpa [radicandsHeight] using hD.allE j
-  exact .impE gate hj
+  ipra_elim hD at j with [hj] using [radicandsHeight]
 theorem radicands_prefix (D h H b : PTm n) (hD : Γ ⊢[PRAAx] radicandsHeight D H b)
     (hh : Γ ⊢[PRAAx] le h H) : Γ ⊢[PRAAx] radicandsHeight D h b := by
-  have ds := hD.shift; have hs := hh.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at ds hs ⊢
-  exact radicand_at _ _ _ (var 0) ds.wk (le_trans Prf.hyp0 hs.wk)
+  ipra_enter [hj] with [hD, hh]
+  exact radicand_at _ _ _ (var 0) hD (le_trans hj hh)
 theorem radicands_mono (D h b B : PTm n) (hD : Γ ⊢[PRAAx] radicandsHeight D h b)
     (hb : Γ ⊢[PRAAx] le b B) : Γ ⊢[PRAAx] radicandsHeight D h B := by
-  have ds := hD.shift; have bs := hb.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at ds bs ⊢
-  exact array_mono (var 0) _ _ _ (radicand_at _ _ _ (var 0) ds.wk Prf.hyp0) bs.wk
+  ipra_enter [hj] with [hD, hb]
+  exact array_mono (var 0) _ _ _ (radicand_at _ _ _ (var 0) hD hj) hb
 
 open BoundedSyntax (BFm formula)
 open QuadraticTowerMultiplicationTable (rows lookup budget)
@@ -184,12 +169,10 @@ theorem local_at (h B D T b u v : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hD : Γ ⊢[PRAAx] radicandsHeight D h b) (ha : Γ ⊢[PRAAx] arrayHeight h (word h B u) b)
     (hc : Γ ⊢[PRAAx] arrayHeight h (word h B v) b) :
     Γ ⊢[PRAAx] arrayHeight h (entry T (rowIndex h B u v)) (growth (path h) b) := by
-  have bGate : Γ ⊢[PRAAx] lt b (succ B) ⟶ atHeight h B D T b := by simpa [localLaw] using hL.allE b
-  have uGate : Γ ⊢[PRAAx] lt u (QuadraticTowerArrayCodec.horizon h B) ⟶ atWord h B D T b u := by
-    simpa [atHeight] using (Prf.impE bGate ((succ_monus_succ _ _).eqTrans hb)).allE u
-  have vGate : Γ ⊢[PRAAx] lt v (QuadraticTowerArrayCodec.horizon h B) ⟶ rowLaw h B D T b u v := by
-    simpa [atWord] using (Prf.impE uGate hu).allE v
-  exact .impE (.impE (.impE (.impE vGate hv) hD) ha) hc
+  have h1 : Γ ⊢[PRAAx] atHeight h B D T b := by
+    ipra_elim hL at b with [Order.lt_succ_of_le hb] using [localLaw]
+  have h2 : Γ ⊢[PRAAx] atWord h B D T b u := by ipra_elim h1 at u with [hu] using [atHeight]
+  ipra_elim h2 at v with [hv, hD, ha, hc] using [atWord, rowLaw]
 
 theorem lookup_height (h B D T A C b : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hb : Γ ⊢[PRAAx] le b B) (hD : Γ ⊢[PRAAx] radicandsHeight D h b)
@@ -203,9 +186,7 @@ theorem lookup_height (h B D T A C b : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D
 theorem array_congr {h h' A A' b b' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h')
     (ha : Γ ⊢[PRAAx] A ≐ A') (hb : Γ ⊢[PRAAx] b ≐ b') (hA : Γ ⊢[PRAAx] arrayHeight h A b) :
     Γ ⊢[PRAAx] arrayHeight h' A' b' := by
-  have proof := Prf.eqSubst (arrayHeight (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![h,A,b] ![h',A',b'] (fun i => by fin_cases i; exact hh; exact ha; exact hb) (by simpa using hA)
-  simpa using proof
+  ipra_eqSubsts (arrayHeight (var 0) (var 1) (var 2) : Fm PTm 3) with [hh, ha, hb] from hA
 
 /-- The lower object contract, rather than an external rule bundle, yields
 the actual be height before it is passed to the third lower lookup. -/
@@ -273,24 +254,18 @@ theorem row_at_words (h B T D u v : PTm n)
 
 theorem local_step (h B D T : PTm n) (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) D T) :
     Γ ⊢[PRAAx] localLaw (succ h) B D (QuadraticTowerMultiplicationTable.step h B T D) := by
-  have ls := hL.shift.shift.shift
-  refine .allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI ?_))))))))
-  simp [Fm.shift, Syn.shift] at ls ⊢
+  ipra_enter [hb, hu, hv, hD, ha, hc] with [hL]
   exact array_congr (.eqRefl _)
     ((QuadraticTowerMultiplicationTable.step_lookup _ _ _ _ _
-      (row_index_bound _ _ _ _ Prf.hyp0.wk.wk.wk.wk Prf.hyp0.wk.wk.wk)).eqTrans
-        (row_at_words _ _ _ _ _ _ Prf.hyp0.wk.wk.wk)).eqSymm (.eqRefl _)
-    (recipe_height _ _ _ _ _ _ _ ls.wk.wk.wk.wk.wk.wk
-      (Order.le_of_lt_succ Prf.hyp0.wk.wk.wk.wk.wk) Prf.hyp0.wk.wk Prf.hyp0.wk Prf.hyp0)
+      (row_index_bound _ _ _ _ hu hv)).eqTrans (row_at_words _ _ _ _ _ _ hv)).eqSymm (.eqRefl _)
+    (recipe_height _ _ _ _ _ _ _ hL (Order.le_of_lt_succ hb) hD ha hc)
 
 theorem singleton_height (q b : PTm n) (hq : Γ ⊢[PRAAx] height q b) :
     Γ ⊢[PRAAx] arrayHeight zero (singleton q) b := by
-  have qs := hq.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at qs ⊢
+  ipra_enter [hi] with [hq]
   exact height_congr ((entry_congr (.eqRefl _) (le_antisymm
-    ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) width_zero Prf.hyp0))
-    (zero_le _))).eqTrans (QuadraticTowerCoefficients.singleton_entry _)).eqSymm (.eqRefl _) qs.wk
+    ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) width_zero hi))
+    (zero_le _))).eqTrans (QuadraticTowerCoefficients.singleton_entry _)).eqSymm (.eqRefl _) hq
 
 theorem word_zero_lookup (B u : PTm n) : Γ ⊢[PRAAx] entry (word zero B u) zero ≐
     QuadraticTowerArrayCodec.digit (codeCap B) u zero :=
@@ -330,9 +305,8 @@ theorem base_height_at (B _D b u v : PTm n)
   exact array_congr (.eqRefl _) stored.eqSymm (.eqRefl _) single
 
 theorem local_base (B D : PTm n) : Γ ⊢[PRAAx] localLaw zero B D (QuadraticTowerMultiplicationTable.base B) := by
-  refine .allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI ?_))))))))
-  simp [Fm.shift, Syn.shift]
-  exact base_height_at _ zero _ _ _ (.hyp (by simp)) (.hyp (by simp)) Prf.hyp1 Prf.hyp0
+  ipra_enter [hb, hu, hv, hD, ha, hc]
+  exact base_height_at _ zero _ _ _ hu hv ha hc
 
 /-- Bundled local table predicate with bounded syntax and substitution law. -/
 structure TowerLaw where
@@ -345,10 +319,7 @@ structure TowerLaw where
 theorem TowerLaw.congr (L : TowerLaw) {h h' B B' D D' T T' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h')
     (hb : Γ ⊢[PRAAx] B ≐ B') (hd : Γ ⊢[PRAAx] D ≐ D') (ht : Γ ⊢[PRAAx] T ≐ T')
     (hL : Γ ⊢[PRAAx] L.law h B D T) : Γ ⊢[PRAAx] L.law h' B' D' T' := by
-  have proof := Prf.eqSubst (L.law (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
-    ![h,B,D,T] ![h',B',D',T'] (fun i => by fin_cases i; exact hh; exact hb; exact hd; exact ht)
-    (by simpa [L.hS] using hL)
-  simpa [L.hS] using proof
+  ipra_eqSubsts (L.law (var 0) (var 1) (var 2) (var 3) : Fm PTm 4) with [hh, hb, hd, ht] from hL using [L.hS]
 
 def towerLaw : TowerLaw := ⟨localLaw, localSyntax, local_formula, subst_localLaw⟩
 

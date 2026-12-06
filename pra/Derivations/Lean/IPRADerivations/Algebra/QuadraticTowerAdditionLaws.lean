@@ -47,11 +47,11 @@ theorem add_body_lookup (h A C i : PTm n) (hi : Γ ⊢[PRAAx] lt i (width h)) : 
 
 theorem added_associative (h A C E : PTm n) : Γ ⊢[PRAAx] added h (added h A C) E ≐ added h A (added h C E) := by
   refine sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerCoefficientArithmetic.addBody
-    (width h) (pairT (added h A C) E) (pairT A (added h C E)) (.allI (.impI ?_))
-  simp [Syn.shift]
-  exact (add_body_lookup _ _ _ (var 0) Prf.hyp0).eqTrans
-    ((QuadraticTowerCoefficientArithmetic.added_associative_at _ _ _ _ _ Prf.hyp0).eqTrans
-      (add_body_lookup _ _ _ _ Prf.hyp0).eqSymm)
+    (width h) (pairT (added h A C) E) (pairT A (added h C E)) ?_
+  ipra_enter [hi]
+  exact (add_body_lookup _ _ _ (var 0) hi).eqTrans
+    ((QuadraticTowerCoefficientArithmetic.added_associative_at _ _ _ _ _ hi).eqTrans
+      (add_body_lookup _ _ _ _ hi).eqSymm)
 
 theorem added_four (h A C E F : PTm n) : Γ ⊢[PRAAx]
     added h (added h A C) (added h E F) ≐ added h (added h A E) (added h C F) :=
@@ -66,52 +66,50 @@ theorem added_four (h A C E F : PTm n) : Γ ⊢[PRAAx]
 theorem left_added (h A C : PTm n) : Γ ⊢[PRAAx]
     leftHalf h (added (succ h) A C) ≐ added h (leftHalf h A) (leftHalf h C) := by
   refine sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
-    (width h) (pairT zero (added (succ h) A C)) (pairT (leftHalf h A) (leftHalf h C)) (.allI (.impI ?_))
-  simp [Syn.shift]
+    (width h) (pairT zero (added (succ h) A C)) (pairT (leftHalf h A) (leftHalf h C)) ?_
+  ipra_enter [hi]
   exact ((Foundations.RealizerComposition.sliceBody_at _ zero (var 0)).eqTrans
     ((entry_congr (.eqRefl _) (zero_add _)).eqTrans (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ (var 0)
-      (lt_of_lt_of_le Prf.hyp0 (QuadraticTowerCoefficientArithmetic.width_le_next _))))).eqTrans
+      (lt_of_lt_of_le hi (QuadraticTowerCoefficientArithmetic.width_le_next _))))).eqTrans
     ((RationalAlgebra.add_congr
-      ((Foundations.RealizerComposition.slice_lookup _ zero _ (var 0) Prf.hyp0).eqTrans (entry_congr (.eqRefl _) (zero_add _))).eqSymm
-      ((Foundations.RealizerComposition.slice_lookup _ zero _ (var 0) Prf.hyp0).eqTrans (entry_congr (.eqRefl _) (zero_add _))).eqSymm).eqTrans
+      ((Foundations.RealizerComposition.slice_lookup _ zero _ (var 0) hi).eqTrans (entry_congr (.eqRefl _) (zero_add _))).eqSymm
+      ((Foundations.RealizerComposition.slice_lookup _ zero _ (var 0) hi).eqTrans (entry_congr (.eqRefl _) (zero_add _))).eqSymm).eqTrans
       (QuadraticTowerCoefficientArithmetic.add_body_at _ _ (var 0)).eqSymm)
 
 theorem right_added (h A C : PTm n) : Γ ⊢[PRAAx]
     rightHalf h (added (succ h) A C) ≐ added h (rightHalf h A) (rightHalf h C) := by
   refine sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
-    (width h) (pairT (width h) (added (succ h) A C)) (pairT (rightHalf h A) (rightHalf h C)) (.allI (.impI ?_))
-  simp [Syn.shift]
+    (width h) (pairT (width h) (added (succ h) A C)) (pairT (rightHalf h A) (rightHalf h C)) ?_
+  ipra_enter [hi]
   exact ((Foundations.RealizerComposition.sliceBody_at _ _ (var 0)).eqTrans
     (QuadraticTowerCoefficientArithmetic.added_lookup _ _ _ _
-      (QuadraticTowerCoefficientArithmetic.right_half_bound _ (var 0) Prf.hyp0))).eqTrans
+      (QuadraticTowerCoefficientArithmetic.right_half_bound _ (var 0) hi))).eqTrans
     ((RationalAlgebra.add_congr
-      (Foundations.RealizerComposition.slice_lookup _ _ _ (var 0) Prf.hyp0).eqSymm
-      (Foundations.RealizerComposition.slice_lookup _ _ _ (var 0) Prf.hyp0).eqSymm).eqTrans
+      (Foundations.RealizerComposition.slice_lookup _ _ _ (var 0) hi).eqSymm
+      (Foundations.RealizerComposition.slice_lookup _ _ _ (var 0) hi).eqSymm).eqTrans
       (QuadraticTowerCoefficientArithmetic.add_body_at _ _ (var 0)).eqSymm)
 
 theorem left_added_join (h A B C D : PTm n) (hA : Γ ⊢[PRAAx] length A ≐ width h)
     (hC : Γ ⊢[PRAAx] length C ≐ width h) : Γ ⊢[PRAAx]
     leftHalf h (added (succ h) (append A B) (append C D)) ≐ added h A C := by
-  have as := hA.shift; have cs := hC.shift
   refine sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
-    (width h) (pairT zero (added (succ h) (append A B) (append C D))) (pairT A C) (.allI (.impI ?_))
-  simp [Fm.shift, Syn.shift] at as cs ⊢
+    (width h) (pairT zero (added (succ h) (append A B) (append C D))) (pairT A C) ?_
+  ipra_enter [hi] with [hA, hC]
   exact (Foundations.RealizerComposition.sliceBody_at _ zero (var 0)).eqTrans
     ((entry_congr (.eqRefl _) (zero_add _)).eqTrans
-      ((QuadraticTowerCoefficientArithmetic.added_join_left _ _ _ _ _ (var 0) as.wk cs.wk Prf.hyp0).eqTrans
-        (add_body_lookup _ _ _ (var 0) Prf.hyp0).eqSymm))
+      ((QuadraticTowerCoefficientArithmetic.added_join_left _ _ _ _ _ (var 0) hA hC hi).eqTrans
+        (add_body_lookup _ _ _ (var 0) hi).eqSymm))
 
 theorem right_added_join (h A B C D : PTm n) (hA : Γ ⊢[PRAAx] length A ≐ width h)
     (hB : Γ ⊢[PRAAx] length B ≐ width h) (hC : Γ ⊢[PRAAx] length C ≐ width h)
     (hD : Γ ⊢[PRAAx] length D ≐ width h) : Γ ⊢[PRAAx]
     rightHalf h (added (succ h) (append A B) (append C D)) ≐ added h B D := by
-  have as := hA.shift; have bs := hB.shift; have cs := hC.shift; have ds := hD.shift
   refine sequence_equal Foundations.RealizerComposition.sliceBody QuadraticTowerCoefficientArithmetic.addBody
-    (width h) (pairT (width h) (added (succ h) (append A B) (append C D))) (pairT B D) (.allI (.impI ?_))
-  simp [Fm.shift, Syn.shift] at as bs cs ds ⊢
+    (width h) (pairT (width h) (added (succ h) (append A B) (append C D))) (pairT B D) ?_
+  ipra_enter [hi] with [hA, hB, hC, hD]
   exact (Foundations.RealizerComposition.sliceBody_at _ _ (var 0)).eqTrans
-    ((QuadraticTowerCoefficientArithmetic.added_join_right _ _ _ _ _ (var 0) as.wk bs.wk cs.wk ds.wk Prf.hyp0).eqTrans
-      (add_body_lookup _ _ _ (var 0) Prf.hyp0).eqSymm)
+    ((QuadraticTowerCoefficientArithmetic.added_join_right _ _ _ _ _ (var 0) hA hB hC hD hi).eqTrans
+      (add_body_lookup _ _ _ (var 0) hi).eqSymm)
 
 theorem added_join (h A B C D : PTm n) (hA : Γ ⊢[PRAAx] length A ≐ width h)
     (hB : Γ ⊢[PRAAx] length B ≐ width h) (hC : Γ ⊢[PRAAx] length C ≐ width h)

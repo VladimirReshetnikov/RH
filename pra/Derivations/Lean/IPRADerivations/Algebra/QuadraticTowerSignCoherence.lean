@@ -69,12 +69,9 @@ theorem local_at (h B C D T U b u : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B C D 
     (hb : Γ ⊢[PRAAx] le b B) (hc : Γ ⊢[PRAAx] le b C) (hu : Γ ⊢[PRAAx] lt u (horizon h b))
     (hD : Γ ⊢[PRAAx] radicandsHeight D h b) (ha : Γ ⊢[PRAAx] arrayHeight h (word h b u) b) : Γ ⊢[PRAAx]
     read h B T (word h b u) ≐ read h C U (word h b u) := by
-  have bg : Γ ⊢[PRAAx] lt b (succ B) ⟶ le b C ⟶ atHeight h B C D T U b := by
-    simpa [localLaw] using hL.allE b
-  have heightRule := Prf.impE (Prf.impE bg ((succ_monus_succ _ _).eqTrans hb)) hc
-  have ug : Γ ⊢[PRAAx] lt u (horizon h b) ⟶ rowLaw h B C D T U b u := by
-    simpa [atHeight] using heightRule.allE u
-  exact .impE (.impE (.impE ug hu) hD) ha
+  have h1 : Γ ⊢[PRAAx] atHeight h B C D T U b := by
+    ipra_elim hL at b with [Order.lt_succ_of_le hb, hc] using [localLaw]
+  ipra_elim h1 at u with [hu, hD, ha] using [atHeight, rowLaw]
 
 theorem read_coherent (h B C D T U b A : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B C D T U)
     (hb : Γ ⊢[PRAAx] le b B) (hc : Γ ⊢[PRAAx] le b C)
@@ -174,11 +171,8 @@ theorem step_coherent_at (h B C D T U b A : PTm n)
 theorem local_step (h B C D T U : PTm n)
     (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) (budget h C D) D T U) : Γ ⊢[PRAAx]
     localLaw (succ h) B C D (QuadraticTowerSignTable.step h B T D) (QuadraticTowerSignTable.step h C U D) := by
-  have ls := hL.shift.shift
-  refine .allI (.impI (.impI (.allI (.impI (.impI (.impI ?_))))))
-  simp [Fm.shift, Syn.shift] at ls ⊢
-  exact step_coherent_at _ _ _ _ _ _ _ _ ls.wk.wk.wk.wk.wk
-    (Order.le_of_lt_succ (.hyp (by simp))) (.hyp (by simp)) Prf.hyp1 Prf.hyp0
+  ipra_enter [hb, hc, hu, hD, ha] with [hL]
+  exact step_coherent_at _ _ _ _ _ _ _ _ hL (Order.le_of_lt_succ hb) hc hD ha
 
 theorem read_table_congr (h B S T A : PTm n) (hS : Γ ⊢[PRAAx] S ≐ T) : Γ ⊢[PRAAx] read h B S A ≐ read h B T A :=
   congrAp2 remF (entry_congr hS (.eqRefl _)) (.eqRefl _)
@@ -197,9 +191,8 @@ theorem base_coherent_at (B C b A : PTm n) (hb : Γ ⊢[PRAAx] le b B) (hc : Γ 
 
 theorem local_base (B C D : PTm n) : Γ ⊢[PRAAx] localLaw zero B C D
     (QuadraticTowerSignTable.base B) (QuadraticTowerSignTable.base C) := by
-  refine .allI (.impI (.impI (.allI (.impI (.impI (.impI ?_))))))
-  simp [Fm.shift, Syn.shift]
-  exact base_coherent_at _ _ _ _ (Order.le_of_lt_succ (.hyp (by simp))) (.hyp (by simp)) Prf.hyp0
+  ipra_enter [hb, hc, hu, hD, ha]
+  exact base_coherent_at _ _ _ _ (Order.le_of_lt_succ hb) hc ha
 
 open QuadraticTowerMultiplicationHeight (cap)
 

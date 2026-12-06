@@ -85,21 +85,15 @@ theorem local_at (h B C D T U b u v : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B C 
     (hA : Γ ⊢[PRAAx] arrayHeight h (word h b u) b)
     (hE : Γ ⊢[PRAAx] arrayHeight h (word h b v) b) : Γ ⊢[PRAAx]
     lookup h B T (word h b u) (word h b v) ≐ lookup h C U (word h b u) (word h b v) := by
-  have bg : Γ ⊢[PRAAx] lt b (succ B) ⟶ le b C ⟶ atHeight h B C D T U b := by
-    simpa [localLaw] using hL.allE b
-  have heightRule := Prf.impE (Prf.impE bg ((succ_monus_succ _ _).eqTrans hb)) hc
-  have ug : Γ ⊢[PRAAx] lt u (horizon h b) ⟶ atWord h B C D T U b u := by
-    simpa [atHeight] using heightRule.allE u
-  have vg : Γ ⊢[PRAAx] lt v (horizon h b) ⟶ rowLaw h B C D T U b u v := by
-    simpa [atWord] using (Prf.impE ug hu).allE v
-  exact .impE (.impE (.impE (.impE vg hv) hD) hA) hE
+  have h1 : Γ ⊢[PRAAx] atHeight h B C D T U b := by
+    ipra_elim hL at b with [Order.lt_succ_of_le hb, hc] using [localLaw]
+  have h2 : Γ ⊢[PRAAx] atWord h B C D T U b u := by ipra_elim h1 at u with [hu] using [atHeight]
+  ipra_elim h2 at v with [hv, hD, hA, hE] using [atWord, rowLaw]
 
 theorem restored_values (h A b : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A b) : Γ ⊢[PRAAx]
     QuadraticTowerCoefficientArithmetic.equalValues h (QuadraticTowerArrayCodec.restored h A b) A := by
-  have hs := ha.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift] at hs ⊢
-  exact QuadraticTowerArrayCodec.restored_value _ _ _ (var 0) hs.wk Prf.hyp0
+  ipra_enter [hi] with [ha]
+  exact QuadraticTowerArrayCodec.restored_value _ _ _ (var 0) ha hi
 
 theorem lookup_coherent (h B C D T U b A E : PTm n)
     (hL : Γ ⊢[PRAAx] localLaw h B C D T U)
@@ -200,13 +194,8 @@ theorem local_step (h B C D T U : PTm n)
     (hT : Γ ⊢[PRAAx] QuadraticTowerMultiplicationHeight.localLaw h (budget h B D) D T) : Γ ⊢[PRAAx]
     localLaw (succ h) B C D (QuadraticTowerMultiplicationTable.step h B T D)
       (QuadraticTowerMultiplicationTable.step h C U D) := by
-  have ls := hL.shift.shift.shift
-  have ts := hT.shift.shift.shift
-  refine .allI (.impI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI ?_)))))))))
-  simp [Fm.shift, Syn.shift] at ls ts ⊢
-  exact step_coherent_at _ _ _ _ _ _ _ _ _ ls.wk.wk.wk.wk.wk.wk.wk ts.wk.wk.wk.wk.wk.wk.wk
-    (Order.le_of_lt_succ Prf.hyp0.wk.wk.wk.wk.wk.wk)
-    Prf.hyp0.wk.wk.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp0.wk Prf.hyp0
+  ipra_enter [hb, hc, hu, hv, hD, ha, he] with [hL, hT]
+  exact step_coherent_at _ _ _ _ _ _ _ _ _ hL hT (Order.le_of_lt_succ hb) hc hD ha he
 
 theorem base_lookup_original (B A E : PTm n)
     (ha : Γ ⊢[PRAAx] arrayHeight zero A B) (he : Γ ⊢[PRAAx] arrayHeight zero E B) : Γ ⊢[PRAAx]
@@ -226,11 +215,8 @@ theorem base_coherent_at (B C b A E : PTm n) (hb : Γ ⊢[PRAAx] le b B) (hc : �
 
 theorem local_base (B C D : PTm n) : Γ ⊢[PRAAx]
     localLaw zero B C D (QuadraticTowerMultiplicationTable.base B) (QuadraticTowerMultiplicationTable.base C) := by
-  refine .allI (.impI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI ?_)))))))))
-  simp [Fm.shift, Syn.shift]
-  exact base_coherent_at _ _ _ _ _
-    (Order.le_of_lt_succ Prf.hyp0.wk.wk.wk.wk.wk.wk)
-    Prf.hyp0.wk.wk.wk.wk.wk Prf.hyp1 Prf.hyp0
+  ipra_enter [hb, hc, hu, hv, hD, ha, he]
+  exact base_coherent_at _ _ _ _ _ (Order.le_of_lt_succ hb) hc ha he
 
 open QuadraticTowerMultiplicationHeight (cap state)
 
@@ -250,11 +236,8 @@ theorem PairedTowerLaw.congr (L : PairedTowerLaw) {h h' B B' C C' D D' T T' U U'
     (hh : Γ ⊢[PRAAx] h ≐ h') (hb : Γ ⊢[PRAAx] B ≐ B') (hc : Γ ⊢[PRAAx] C ≐ C')
     (hd : Γ ⊢[PRAAx] D ≐ D') (ht : Γ ⊢[PRAAx] T ≐ T') (hu : Γ ⊢[PRAAx] U ≐ U')
     (hL : Γ ⊢[PRAAx] L.law h B C D T U) : Γ ⊢[PRAAx] L.law h' B' C' D' T' U' := by
-  have p := Prf.eqSubst (L.law (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : Fm PTm 6)
-    ![h,B,C,D,T,U] ![h',B',C',D',T',U']
-      (fun i => by fin_cases i; exact hh; exact hb; exact hc; exact hd; exact ht; exact hu)
-      (by simpa [L.hS] using hL)
-  simpa [L.hS] using p
+  ipra_eqSubsts (L.law (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : Fm PTm 6)
+    with [hh, hb, hc, hd, ht, hu] from hL using [L.hS]
 
 def PairedTowerLaw.fwd (L : PairedTowerLaw) (H B C D t : PTm n) : Fm PTm n :=
   le t H ⟶ L.law t (cap H B t D) (cap H C t D) D (L.st H B t D) (L.st H C t D)

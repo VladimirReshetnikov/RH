@@ -30,13 +30,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem added_commutative (h A C : PTm n) : Γ ⊢[PRAAx] added h A C ≐ added h C A := by
   apply sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerCoefficientArithmetic.addBody
     (width h) (pairT A C) (pairT C A)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have value : Δ ⊢[PRAAx] inst2 QuadraticTowerCoefficientArithmetic.addBody (var 0) (pairT (Syn.shift A) (Syn.shift C)) ≐
-      inst2 QuadraticTowerCoefficientArithmetic.addBody (var 0) (pairT (Syn.shift C) (Syn.shift A)) :=
-    (QuadraticTowerCoefficientArithmetic.add_body_at _ _ _).eqTrans
-      ((RationalAlgebra.add_commutative _ _).eqTrans (QuadraticTowerCoefficientArithmetic.add_body_at _ _ _).eqSymm)
-  simpa only [Δ,Syn.shift,subst_pairT,QuadraticTowerCoefficients.subst_width] using value
+  ipra_enter [hi]
+  exact (QuadraticTowerCoefficientArithmetic.add_body_at _ _ _).eqTrans
+    ((RationalAlgebra.add_commutative _ _).eqTrans (QuadraticTowerCoefficientArithmetic.add_body_at _ _ _).eqSymm)
 
 def rowLaw (h B D T b u v : PTm n) : Fm PTm n := radicandsHeight D h b ⟶
   arrayHeight h (word h b u) b ⟶ arrayHeight h (word h b v) b ⟶
@@ -81,12 +77,10 @@ theorem local_at (h B D T b u v : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hD : Γ ⊢[PRAAx] radicandsHeight D h b) (ha : Γ ⊢[PRAAx] arrayHeight h (word h b u) b)
     (hc : Γ ⊢[PRAAx] arrayHeight h (word h b v) b) : Γ ⊢[PRAAx]
     lookup h B T (word h b u) (word h b v) ≐ lookup h B T (word h b v) (word h b u) := by
-  have bg : Γ ⊢[PRAAx] lt b (succ B) ⟶ atHeight h B D T b := by simpa [localLaw] using hL.allE b
-  have ug : Γ ⊢[PRAAx] lt u (horizon h b) ⟶ atWord h B D T b u := by
-    simpa [atHeight] using (Prf.impE bg ((succ_monus_succ _ _).eqTrans hb)).allE u
-  have vg : Γ ⊢[PRAAx] lt v (horizon h b) ⟶ rowLaw h B D T b u v := by
-    simpa [atWord] using (Prf.impE ug hu).allE v
-  exact .impE (.impE (.impE (.impE vg hv) hD) ha) hc
+  have h1 : Γ ⊢[PRAAx] atHeight h B D T b := by
+    ipra_elim hL at b with [Order.lt_succ_of_le hb] using [localLaw]
+  have h2 : Γ ⊢[PRAAx] atWord h B D T b u := by ipra_elim h1 at u with [hu] using [atHeight]
+  ipra_elim h2 at v with [hv, hD, ha, hc] using [atWord, rowLaw]
 
 theorem lookup_commutative (h B D T A C b : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hb : Γ ⊢[PRAAx] le b B) (hD : Γ ⊢[PRAAx] radicandsHeight D h b)
@@ -148,17 +142,13 @@ theorem base_commutative (B A C b : PTm n) (hb : Γ ⊢[PRAAx] le b B)
       (QuadraticTowerMultiplicationCoherence.base_lookup_original B C A cb ab).eqSymm)
 
 theorem local_base (B D : PTm n) : Γ ⊢[PRAAx] localLaw zero B D (QuadraticTowerMultiplicationTable.base B) := by
-  refine .allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI ?_))))))))
-  simp [Fm.shift, Syn.shift]
-  exact base_commutative _ _ _ _ (Order.le_of_lt_succ (.hyp (by simp))) Prf.hyp1 Prf.hyp0
+  ipra_enter [hb, hu, hv, hD, ha, hc]
+  exact base_commutative _ _ _ _ (Order.le_of_lt_succ hb) ha hc
 
 theorem local_step (h B D T : PTm n) (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) D T) : Γ ⊢[PRAAx]
     localLaw (succ h) B D (QuadraticTowerMultiplicationTable.step h B T D) := by
-  have ls := hL.shift.shift.shift
-  refine .allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI ?_))))))))
-  simp [Fm.shift, Syn.shift] at ls ⊢
-  exact step_commutative _ _ _ _ _ _ _ ls.wk.wk.wk.wk.wk.wk
-    (Order.le_of_lt_succ (.hyp (by simp))) (.hyp (by simp)) Prf.hyp1 Prf.hyp0
+  ipra_enter [hb, hu, hv, hD, ha, hc] with [hL]
+  exact step_commutative _ _ _ _ _ _ _ hL (Order.le_of_lt_succ hb) hD ha hc
 
 def towerLaw : QuadraticTowerMultiplicationHeight.TowerLaw :=
   ⟨localLaw, localSyntax, local_formula, subst_localLaw⟩

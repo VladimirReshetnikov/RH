@@ -93,14 +93,11 @@ theorem local_at (h B D T b u v w : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     lookup h B T (word h b u) (added h (word h b v) (word h b w)) ≐
       added h (lookup h B T (word h b u) (word h b v)) (lookup h B T (word h b u) (word h b w)) := by
   have bound := le_trans (QuadraticTowerGrowth.amp_inflation b) hb
-  have bg : Γ ⊢[PRAAx] lt b (succ B) ⟶ atHeight h B D T b := by simpa [localLaw] using hL.allE b
-  have ug : Γ ⊢[PRAAx] lt u (horizon h b) ⟶ atWord h B D T b u := by
-    simpa [atHeight] using (Prf.impE bg ((succ_monus_succ _ _).eqTrans bound)).allE u
-  have vg : Γ ⊢[PRAAx] lt v (horizon h b) ⟶ atSecond h B D T b u v := by
-    simpa [atWord] using (Prf.impE ug hu).allE v
-  have wg : Γ ⊢[PRAAx] lt w (horizon h b) ⟶ rowLaw h B D T b u v w := by
-    simpa [atSecond] using (Prf.impE vg hv).allE w
-  exact .impE (.impE (.impE (.impE (.impE (.impE wg hw) hb) hD) ha) hc) he
+  have h1 : Γ ⊢[PRAAx] atHeight h B D T b := by
+    ipra_elim hL at b with [Order.lt_succ_of_le bound] using [localLaw]
+  have h2 : Γ ⊢[PRAAx] atWord h B D T b u := by ipra_elim h1 at u with [hu] using [atHeight]
+  have h3 : Γ ⊢[PRAAx] atSecond h B D T b u v := by ipra_elim h2 at v with [hv] using [atWord]
+  ipra_elim h3 at w with [hw, hb, hD, ha, hc, he] using [atSecond, rowLaw]
 
 theorem lookup_distributive (h B D T A C E b : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hb : Γ ⊢[PRAAx] le (amp b) B) (hD : Γ ⊢[PRAAx] radicandsHeight D h b)
@@ -250,21 +247,16 @@ theorem base_distributive (B A C E b : PTm n) (hb : Γ ⊢[PRAAx] le (amp b) B)
   exact first.eqTrans ((QuadraticTowerMultiplicationZero.sequence_congr (var 1) (.eqRefl one) scalar).eqTrans right.eqSymm)
 
 theorem local_base (B D : PTm n) : Γ ⊢[PRAAx] localLaw zero B D (QuadraticTowerMultiplicationTable.base B) := by
-  refine .allI (.impI (.allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))))))))
-  simp [Fm.shift, Syn.shift]
-  exact base_distributive _ _ _ _ _ (.hyp (by simp)) (.hyp (by simp)) Prf.hyp1 Prf.hyp0
+  ipra_enter [hb, hu, hv, hw, hAmp, hD, ha, hc, he]
+  exact base_distributive _ _ _ _ _ hAmp ha hc he
 
 theorem local_step (h B D T : PTm n)
     (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) D T)
     (hComm : Γ ⊢[PRAAx] QuadraticTowerMultiplicationCommutativity.localLaw h (budget h B D) D T)
     (hHeight : Γ ⊢[PRAAx] QuadraticTowerMultiplicationHeight.localLaw h (budget h B D) D T) : Γ ⊢[PRAAx]
     localLaw (succ h) B D (QuadraticTowerMultiplicationTable.step h B T D) := by
-  have ls := hL.shift.shift.shift.shift; have cs := hComm.shift.shift.shift.shift; have hs := hHeight.shift.shift.shift.shift
-  refine .allI (.impI (.allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))))))))
-  simp [Fm.shift, Syn.shift] at ls cs hs ⊢
-  exact step_distributive _ _ _ _ _ _ _ _
-    ls.wk.wk.wk.wk.wk.wk.wk.wk.wk cs.wk.wk.wk.wk.wk.wk.wk.wk.wk hs.wk.wk.wk.wk.wk.wk.wk.wk.wk
-    (.hyp (by simp)) (.hyp (by simp)) (.hyp (by simp)) Prf.hyp1 Prf.hyp0
+  ipra_enter [hb, hu, hv, hw, hAmp, hD, ha, hc, he] with [hL, hComm, hHeight]
+  exact step_distributive _ _ _ _ _ _ _ _ hL hComm hHeight hAmp hD ha hc he
 
 def towerLaw : QuadraticTowerMultiplicationHeight.TowerLaw :=
   ⟨localLaw, localSyntax, local_formula, subst_localLaw⟩

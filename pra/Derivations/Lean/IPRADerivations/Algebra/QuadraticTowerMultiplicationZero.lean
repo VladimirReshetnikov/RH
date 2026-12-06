@@ -70,23 +70,24 @@ theorem singleton_zero : Γ ⊢[PRAAx] singleton (zeroScalar : PTm n) ≐ zeroAr
 
 theorem added_zero (h : PTm n) : Γ ⊢[PRAAx] added h (zeroArray h) (zeroArray h) ≐ zeroArray h := by
   refine sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerScalarArrays.zeroBody
-    (width h) (pairT (zeroArray h) (zeroArray h)) zero (.allI (.impI ?_))
-  simp [Syn.shift, QuadraticTowerScalarArrays.zero_body_at]
+    (width h) (pairT (zeroArray h) (zeroArray h)) zero ?_
+  ipra_enter [hi] using [QuadraticTowerScalarArrays.zero_body_at]
   exact (QuadraticTowerCoefficientArithmetic.add_body_at _ _ (var 0)).eqTrans
-    ((RationalAlgebra.add_congr (QuadraticTowerScalarArrays.zero_lookup _ (var 0) Prf.hyp0)
-      (QuadraticTowerScalarArrays.zero_lookup _ (var 0) Prf.hyp0)).eqTrans scalar_add_zero_zero)
+    ((RationalAlgebra.add_congr (QuadraticTowerScalarArrays.zero_lookup _ (var 0) hi)
+      (QuadraticTowerScalarArrays.zero_lookup _ (var 0) hi)).eqTrans scalar_add_zero_zero)
 
 theorem append_zero_at (h i : PTm n) (hi : Γ ⊢[PRAAx] lt i (width (succ h))) : Γ ⊢[PRAAx]
     entry (append (zeroArray h) (zeroArray h)) i ≐ zeroScalar := by
   refine .orE (lt_or_le i (width h)) ?_ ?_
-  · exact (Foundations.SequenceComposition.append_left
-      (lt_congr (.eqRefl _) (QuadraticTowerScalarArrays.zero_length h).wk.eqSymm Prf.hyp0)).eqTrans
-        (QuadraticTowerScalarArrays.zero_lookup _ _ Prf.hyp0)
-  · have hj := QuadraticTowerMultiplicationHeight.right_index_bound (width h) i
-      (lt_congr (.eqRefl _) (QuadraticTowerCoefficients.width_succ h) hi.wk) Prf.hyp0
-    have eq := entry_congr (Γ := le (width h) i :: Γ) (.eqRefl (append (zeroArray h) (zeroArray h)))
-      ((eq_add_of_le Prf.hyp0).eqTrans
-        (congrAdd (QuadraticTowerScalarArrays.zero_length h).eqSymm (.eqRefl _)))
+  · ipra_branch hlt
+    exact (Foundations.SequenceComposition.append_left
+      (lt_congr (.eqRefl _) (QuadraticTowerScalarArrays.zero_length h).eqSymm hlt)).eqTrans
+        (QuadraticTowerScalarArrays.zero_lookup _ _ hlt)
+  · ipra_branch hge with [hi]
+    have hj := QuadraticTowerMultiplicationHeight.right_index_bound (width h) i
+      (lt_congr (.eqRefl _) (QuadraticTowerCoefficients.width_succ h) hi) hge
+    have eq := entry_congr (.eqRefl (append (zeroArray h) (zeroArray h)))
+      ((eq_add_of_le hge).eqTrans (congrAdd (QuadraticTowerScalarArrays.zero_length h).eqSymm (.eqRefl _)))
     exact eq.eqTrans ((Foundations.SequenceComposition.append_right
       (lt_congr (.eqRefl _) (QuadraticTowerScalarArrays.zero_length h).eqSymm hj)).eqTrans
         (QuadraticTowerScalarArrays.zero_lookup _ _ hj))
@@ -156,10 +157,9 @@ theorem local_at (h B D T b u : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hD : Γ ⊢[PRAAx] radicandsHeight D h b) (ha : Γ ⊢[PRAAx] arrayHeight h (word h b u) b) : Γ ⊢[PRAAx]
     ((lookup h B T (word h b u) (zeroArray h) ≐ zeroArray h) ⋏
       (lookup h B T (zeroArray h) (word h b u) ≐ zeroArray h)) := by
-  have bg : Γ ⊢[PRAAx] lt b (succ B) ⟶ atHeight h B D T b := by simpa [localLaw] using hL.allE b
-  have ug : Γ ⊢[PRAAx] lt u (horizon h b) ⟶ rowLaw h B D T b u := by
-    simpa [atHeight] using (Prf.impE bg (Order.lt_succ_of_le hb)).allE u
-  exact .impE (.impE (.impE (.impE ug hu) h1) hD) ha
+  have hb1 : Γ ⊢[PRAAx] atHeight h B D T b := by
+    ipra_elim hL at b with [Order.lt_succ_of_le hb] using [localLaw]
+  ipra_elim hb1 at u with [hu, h1, hD, ha] using [atHeight, rowLaw]
 
 theorem lookup_zero (h B D T A b : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hb : Γ ⊢[PRAAx] le b B) (h1 : Γ ⊢[PRAAx] le one b)
@@ -256,16 +256,13 @@ theorem base_zero (B A b : PTm n) (hb : Γ ⊢[PRAAx] le b B) (h1 : Γ ⊢[PRAAx
   exact .andI right left
 
 theorem local_base (B D : PTm n) : Γ ⊢[PRAAx] localLaw zero B D (QuadraticTowerMultiplicationTable.base B) := by
-  refine .allI (.impI (.allI (.impI (.impI (.impI (.impI ?_))))))
-  simp [Fm.shift, Syn.shift]
-  exact base_zero _ _ _ (Order.le_of_lt_succ (.hyp (by simp))) (.hyp (by simp)) Prf.hyp0
+  ipra_enter [hb, hu, h1, hD, ha]
+  exact base_zero _ _ _ (Order.le_of_lt_succ hb) h1 ha
 
 theorem local_step (h B D T : PTm n) (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) D T) : Γ ⊢[PRAAx]
     localLaw (succ h) B D (QuadraticTowerMultiplicationTable.step h B T D) := by
-  have ls := hL.shift.shift
-  refine .allI (.impI (.allI (.impI (.impI (.impI (.impI ?_))))))
-  simp [Fm.shift, Syn.shift] at ls ⊢
-  exact step_zero _ _ _ _ _ _ ls.wk.wk.wk.wk.wk (Order.le_of_lt_succ (.hyp (by simp))) (.hyp (by simp)) Prf.hyp1 Prf.hyp0
+  ipra_enter [hb, hu, h1, hD, ha] with [hL]
+  exact step_zero _ _ _ _ _ _ hL (Order.le_of_lt_succ hb) h1 hD ha
 
 def towerLaw : QuadraticTowerMultiplicationHeight.TowerLaw :=
   ⟨localLaw, localSyntax, local_formula, subst_localLaw⟩

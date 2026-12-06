@@ -75,47 +75,39 @@ theorem recipe_components (h B T D A C : PTm n) : Γ ⊢[PRAAx]
 
 theorem left_join_values (h A C : PTm n) (ha : Γ ⊢[PRAAx] length A ≐ width h) : Γ ⊢[PRAAx]
     equalValues h (leftHalf h (append A C)) A := by
-  have as := ha.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift, QuadraticTowerMultiplicationTable.leftHalf] at as ⊢
+  ipra_enter [hi] with [ha] using [QuadraticTowerMultiplicationTable.leftHalf]
   exact RationalArgmin.rationalEq_congr
-    ((Foundations.RealizerComposition.slice_lookup (append (Syn.shift A) (Syn.shift C)) zero _ _ Prf.hyp0).eqTrans
+    ((Foundations.RealizerComposition.slice_lookup (append (Syn.shift A) (Syn.shift C)) zero _ _ hi).eqTrans
       ((entry_congr (.eqRefl _) (zero_add _)).eqTrans
-        (Foundations.SequenceComposition.append_left (lt_congr (.eqRefl _) as.wk.eqSymm Prf.hyp0)))).eqSymm
+        (Foundations.SequenceComposition.append_left (lt_congr (.eqRefl _) ha.eqSymm hi)))).eqSymm
     (.eqRefl _) (.eqRefl _)
 
 theorem right_join_values (h A C : PTm n) (ha : Γ ⊢[PRAAx] length A ≐ width h)
     (hc : Γ ⊢[PRAAx] length C ≐ width h) : Γ ⊢[PRAAx] equalValues h (rightHalf h (append A C)) C := by
-  have as := ha.shift
-  have cs := hc.shift
-  refine .allI (.impI ?_)
-  simp [Fm.shift, Syn.shift, QuadraticTowerMultiplicationTable.rightHalf] at as cs ⊢
+  ipra_enter [hi] with [ha, hc] using [QuadraticTowerMultiplicationTable.rightHalf]
   exact RationalArgmin.rationalEq_congr
-    ((Foundations.RealizerComposition.slice_lookup (append (Syn.shift A) (Syn.shift C)) (width (Syn.shift h)) _ _ Prf.hyp0).eqTrans
-      ((entry_congr (.eqRefl _) (congrAdd as.wk.eqSymm (.eqRefl _))).eqTrans
-        (Foundations.SequenceComposition.append_right (lt_congr (.eqRefl _) cs.wk.eqSymm Prf.hyp0)))).eqSymm
+    ((Foundations.RealizerComposition.slice_lookup (append (Syn.shift A) (Syn.shift C)) (width (Syn.shift h)) _ _ hi).eqTrans
+      ((entry_congr (.eqRefl _) (congrAdd ha.eqSymm (.eqRefl _))).eqTrans
+        (Foundations.SequenceComposition.append_right (lt_congr (.eqRefl _) hc.eqSymm hi)))).eqSymm
     (.eqRefl _) (.eqRefl _)
 
 theorem left_step_values (h B T D A C : PTm n)
     (ha : Γ ⊢[PRAAx] arrayHeight (succ h) A B) (hc : Γ ⊢[PRAAx] arrayHeight (succ h) C B) : Γ ⊢[PRAAx]
     equalValues h (leftHalf h (lookup (succ h) B (QuadraticTowerMultiplicationTable.step h B T D) A C)) (firstComponent h B T D A C) := by
   have eq := (step_lookup_original h B T D A C ha hc).eqTrans (recipe_components _ _ _ _ _ _)
-  let φ : Fm PTm (n + 1) := equalValues (Syn.shift h) (leftHalf (Syn.shift h) (var 0)) (Syn.shift (firstComponent h B T D A C))
-  ipra_simpa_inst [φ, QuadraticTowerCoefficientArithmetic.subst_equalValues, QuadraticTowerMultiplicationTable.subst_leftHalf] using
-    Prf.eqSubst1 φ eq.eqSymm (by
-      ipra_simpa_inst [φ, QuadraticTowerCoefficientArithmetic.subst_equalValues, QuadraticTowerMultiplicationTable.subst_leftHalf] using
-        left_join_values h (firstComponent h B T D A C) (secondComponent h B T D A C) (QuadraticTowerCoefficientArithmetic.added_length _ _ _))
+  ipra_eqSubst (equalValues (Syn.shift h) (leftHalf (Syn.shift h) (var 0)) (Syn.shift (firstComponent h B T D A C)))
+    using eq.eqSymm, (left_join_values h (firstComponent h B T D A C) (secondComponent h B T D A C)
+      (QuadraticTowerCoefficientArithmetic.added_length _ _ _))
+    [QuadraticTowerCoefficientArithmetic.subst_equalValues, QuadraticTowerMultiplicationTable.subst_leftHalf]
 
 theorem right_step_values (h B T D A C : PTm n)
     (ha : Γ ⊢[PRAAx] arrayHeight (succ h) A B) (hc : Γ ⊢[PRAAx] arrayHeight (succ h) C B) : Γ ⊢[PRAAx]
     equalValues h (rightHalf h (lookup (succ h) B (QuadraticTowerMultiplicationTable.step h B T D) A C)) (secondComponent h B T D A C) := by
   have eq := (step_lookup_original h B T D A C ha hc).eqTrans (recipe_components _ _ _ _ _ _)
-  let φ : Fm PTm (n + 1) := equalValues (Syn.shift h) (rightHalf (Syn.shift h) (var 0)) (Syn.shift (secondComponent h B T D A C))
-  ipra_simpa_inst [φ, QuadraticTowerCoefficientArithmetic.subst_equalValues, QuadraticTowerMultiplicationTable.subst_rightHalf] using
-    Prf.eqSubst1 φ eq.eqSymm (by
-      ipra_simpa_inst [φ, QuadraticTowerCoefficientArithmetic.subst_equalValues, QuadraticTowerMultiplicationTable.subst_rightHalf] using
-        right_join_values h (firstComponent h B T D A C) (secondComponent h B T D A C)
-          (QuadraticTowerCoefficientArithmetic.added_length _ _ _) (QuadraticTowerCoefficientArithmetic.added_length _ _ _))
+  ipra_eqSubst (equalValues (Syn.shift h) (rightHalf (Syn.shift h) (var 0)) (Syn.shift (secondComponent h B T D A C)))
+    using eq.eqSymm, (right_join_values h (firstComponent h B T D A C) (secondComponent h B T D A C)
+      (QuadraticTowerCoefficientArithmetic.added_length _ _ _) (QuadraticTowerCoefficientArithmetic.added_length _ _ _))
+    [QuadraticTowerCoefficientArithmetic.subst_equalValues, QuadraticTowerMultiplicationTable.subst_rightHalf]
 
 theorem normalized_append (h A C : PTm n) (ha : Γ ⊢[PRAAx] length A ≐ width h)
     (hc : Γ ⊢[PRAAx] length C ≐ width h) (a : Γ ⊢[PRAAx] normalized h A ≐ A)
@@ -142,8 +134,8 @@ def outputFixed (h B D A C : PTm n) : Fm PTm n := normalized h (query h B D A C)
 ipra_subst outputFixed
 theorem fixed_depth_congr {h k : PTm n} (B D A C : PTm n) (e : Γ ⊢[PRAAx] h ≐ k)
     (p : Γ ⊢[PRAAx] outputFixed h B D A C) : Γ ⊢[PRAAx] outputFixed k B D A C := by
-  let φ : Fm PTm (n + 1) := outputFixed (var 0) (Syn.shift B) (Syn.shift D) (Syn.shift A) (Syn.shift C)
-  ipra_simpa_inst [φ, subst_outputFixed] using Prf.eqSubst1 φ e (by ipra_simpa_inst [φ, subst_outputFixed] using p)
+  ipra_eqSubst (outputFixed (var 0) (Syn.shift B) (Syn.shift D) (Syn.shift A) (Syn.shift C))
+    using e, p [subst_outputFixed]
 
 theorem normalized_query_zero (B D A C : PTm n)
     (ha : Γ ⊢[PRAAx] arrayHeight zero A B) (hc : Γ ⊢[PRAAx] arrayHeight zero C B) : Γ ⊢[PRAAx] outputFixed zero B D A C := by

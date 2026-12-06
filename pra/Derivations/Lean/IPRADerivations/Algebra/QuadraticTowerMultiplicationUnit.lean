@@ -69,10 +69,10 @@ theorem scalar_add_zero (q : PTm n) : Γ ⊢[PRAAx] RationalArithmetic.add q zer
 
 theorem added_zero_normalized (h A : PTm n) : Γ ⊢[PRAAx] added h A (zeroArray h) ≐ normalized h A := by
   refine sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerArrayCodec.normalizeBody
-    (width h) (pairT A (zeroArray h)) A (.allI (.impI ?_))
-  simp [Syn.shift, QuadraticTowerArrayCodec.normalize_body_at]
+    (width h) (pairT A (zeroArray h)) A ?_
+  ipra_enter [hi] using [QuadraticTowerArrayCodec.normalize_body_at]
   exact (QuadraticTowerCoefficientArithmetic.add_body_at _ _ (var 0)).eqTrans
-    ((RationalAlgebra.add_congr (.eqRefl _) (QuadraticTowerScalarArrays.zero_lookup _ (var 0) Prf.hyp0)).eqTrans (scalar_add_zero _))
+    ((RationalAlgebra.add_congr (.eqRefl _) (QuadraticTowerScalarArrays.zero_lookup _ (var 0) hi)).eqTrans (scalar_add_zero _))
 
 theorem normalized_base (A : PTm n) : Γ ⊢[PRAAx] normalized zero A ≐ singleton (RationalArithmetic.recode (entry A zero)) :=
   (QuadraticTowerMultiplicationZero.sequence_congr _ QuadraticTowerCoefficients.width_zero (.eqRefl _)).eqTrans
@@ -83,25 +83,26 @@ theorem normalized_base (A : PTm n) : Γ ⊢[PRAAx] normalized zero A ≐ single
 
 theorem normalized_join_at (h A i : PTm n) (hi : Γ ⊢[PRAAx] lt i (width (succ h))) : Γ ⊢[PRAAx]
     entry (append (normalized h (leftHalf h A)) (normalized h (rightHalf h A))) i ≐ RationalArithmetic.recode (entry A i) := by
-  refine .orE (lt_or_le i (width h))
-    ((Foundations.SequenceComposition.append_left
-      (lt_congr (.eqRefl _) (Foundations.MasterCertificate.sequence_length _ _ _).eqSymm Prf.hyp0)).eqTrans
-      ((QuadraticTowerArrayCodec.normalized_lookup _ _ _ Prf.hyp0).eqTrans
+  refine .orE (lt_or_le i (width h)) ?_ ?_
+  · ipra_branch hlt
+    exact (Foundations.SequenceComposition.append_left
+      (lt_congr (.eqRefl _) (Foundations.MasterCertificate.sequence_length _ _ _).eqSymm hlt)).eqTrans
+      ((QuadraticTowerArrayCodec.normalized_lookup _ _ _ hlt).eqTrans
         (QuadraticTowerArrayNormalization.recode_congr
-          ((Foundations.RealizerComposition.slice_lookup _ zero _ _ Prf.hyp0).eqTrans
-            (entry_congr (.eqRefl _) (zero_add _)))))) ?_
-  have hj : (le (width h) i :: Γ) ⊢[PRAAx] lt (monus i (width h)) (width h) :=
-    QuadraticTowerMultiplicationHeight.right_index_bound (width h) i
-      (lt_congr (.eqRefl _) (QuadraticTowerCoefficients.width_succ h) hi.wk) Prf.hyp0
-  have eqi := eq_add_of_le (Prf.hyp0 : (le (width h) i :: Γ) ⊢[PRAAx] le (width h) i)
-  exact ((entry_congr (.eqRefl _) (eqi.eqTrans
-      (congrAdd (Foundations.MasterCertificate.sequence_length _ _ _).eqSymm (.eqRefl _)))).eqTrans
-    (Foundations.SequenceComposition.append_right
-      (lt_congr (.eqRefl _) (Foundations.MasterCertificate.sequence_length _ _ _).eqSymm hj))).eqTrans
-    ((QuadraticTowerArrayCodec.normalized_lookup h (rightHalf h A) _ hj).eqTrans
-      (QuadraticTowerArrayNormalization.recode_congr
-        ((Foundations.RealizerComposition.slice_lookup A (width h) (width h) _ hj).eqTrans
-          (entry_congr (.eqRefl _) eqi.eqSymm))))
+          ((Foundations.RealizerComposition.slice_lookup _ zero _ _ hlt).eqTrans
+            (entry_congr (.eqRefl _) (zero_add _)))))
+  · ipra_branch hge with [hi]
+    have hj := QuadraticTowerMultiplicationHeight.right_index_bound (width h) i
+      (lt_congr (.eqRefl _) (QuadraticTowerCoefficients.width_succ h) hi) hge
+    have eqi := eq_add_of_le hge
+    exact ((entry_congr (.eqRefl _) (eqi.eqTrans
+        (congrAdd (Foundations.MasterCertificate.sequence_length _ _ _).eqSymm (.eqRefl _)))).eqTrans
+      (Foundations.SequenceComposition.append_right
+        (lt_congr (.eqRefl _) (Foundations.MasterCertificate.sequence_length _ _ _).eqSymm hj))).eqTrans
+      ((QuadraticTowerArrayCodec.normalized_lookup h (rightHalf h A) _ hj).eqTrans
+        (QuadraticTowerArrayNormalization.recode_congr
+          ((Foundations.RealizerComposition.slice_lookup A (width h) (width h) _ hj).eqTrans
+            (entry_congr (.eqRefl _) eqi.eqSymm))))
 
 theorem normalized_join (h A : PTm n) : Γ ⊢[PRAAx]
     append (normalized h (leftHalf h A)) (normalized h (rightHalf h A)) ≐ normalized (succ h) A :=
@@ -158,10 +159,9 @@ theorem local_at (h B D T b u : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hb : Γ ⊢[PRAAx] le b B) (hu : Γ ⊢[PRAAx] lt u (horizon h b))
     (hD : Γ ⊢[PRAAx] radicandsHeight D h b) (ha : Γ ⊢[PRAAx] arrayHeight h (word h b u) b) : Γ ⊢[PRAAx]
     lookup h B T (word h b u) (unitArray h) ≐ normalized h (word h b u) := by
-  have bg : Γ ⊢[PRAAx] lt b (succ B) ⟶ atHeight h B D T b := by simpa [localLaw] using hL.allE b
-  have ug : Γ ⊢[PRAAx] lt u (horizon h b) ⟶ rowLaw h B D T b u := by
-    simpa [atHeight] using (Prf.impE bg (Order.lt_succ_of_le hb)).allE u
-  exact .impE (.impE (.impE ug hu) hD) ha
+  have h1 : Γ ⊢[PRAAx] atHeight h B D T b := by
+    ipra_elim hL at b with [Order.lt_succ_of_le hb] using [localLaw]
+  ipra_elim h1 at u with [hu, hD, ha] using [atHeight, rowLaw]
 
 theorem lookup_unit (h B D T A b : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hb : Γ ⊢[PRAAx] le b B) (hD : Γ ⊢[PRAAx] radicandsHeight D h b) (ha : Γ ⊢[PRAAx] arrayHeight h A b) : Γ ⊢[PRAAx]
@@ -227,17 +227,14 @@ theorem base_unit (B A b : PTm n) (hb : Γ ⊢[PRAAx] le b B) (ha : Γ ⊢[PRAAx
     ((QuadraticTowerMultiplicationZero.sequence_congr (var 1) (.eqRefl one) mulUnit).eqTrans (normalized_base A).eqSymm)
 
 theorem local_base (B D : PTm n) : Γ ⊢[PRAAx] localLaw zero B D (QuadraticTowerMultiplicationTable.base B) := by
-  refine .allI (.impI (.allI (.impI (.impI (.impI ?_)))))
-  simp [Fm.shift, Syn.shift]
-  exact base_unit _ _ _ (Order.le_of_lt_succ (.hyp (by simp))) Prf.hyp0
+  ipra_enter [hb, hu, hD, ha]
+  exact base_unit _ _ _ (Order.le_of_lt_succ hb) ha
 
 theorem local_step (h B D T : PTm n) (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) D T)
     (hZ : Γ ⊢[PRAAx] QuadraticTowerMultiplicationZero.localLaw h (budget h B D) D T) : Γ ⊢[PRAAx]
     localLaw (succ h) B D (QuadraticTowerMultiplicationTable.step h B T D) := by
-  have ls := hL.shift.shift; have zs := hZ.shift.shift
-  refine .allI (.impI (.allI (.impI (.impI (.impI ?_)))))
-  simp [Fm.shift, Syn.shift] at ls zs ⊢
-  exact step_unit _ _ _ _ _ _ ls.wk.wk.wk.wk zs.wk.wk.wk.wk (Order.le_of_lt_succ (.hyp (by simp))) Prf.hyp1 Prf.hyp0
+  ipra_enter [hb, hu, hD, ha] with [hL, hZ]
+  exact step_unit _ _ _ _ _ _ hL hZ (Order.le_of_lt_succ hb) hD ha
 
 def towerLaw : QuadraticTowerMultiplicationHeight.TowerLaw :=
   ⟨localLaw, localSyntax, local_formula, subst_localLaw⟩
