@@ -246,7 +246,10 @@ theorem horizontal_denominator_guard (q ordinal J k S L tpos tneg A B : PTm n)
       Γ ⊢[PRAAx] heightGuard (roots (sndT T) q (fstT T) J k) S tpos tneg A B) :
     Γ ⊢[PRAAx] denominatorGuard (buffer q ordinal J k)
       (queryRows J S L tpos tneg) (rowCount S L) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hss := hs, hgs := hg] using [Fm.subst_eq,
+    NonprincipalExponentTaylorSplit.subst_status, GeneratedExponentTables.subst_block, subst_fstT,
+    subst_sndT, subst_entry, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_heightGuard,
+    NonprincipalExponentTaylorSplit.subst_roots]
   let s (p : PTm n) := Syn.shift p
   let j : PTm (n+1) := var 0
   let Δ := lt j (rowCount (s S) (s L)) :: Γ.map Fm.shift
@@ -256,14 +259,6 @@ theorem horizontal_denominator_guard (q ordinal J k S L tpos tneg A B : PTm n)
   have hSs : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
   have hAs : Δ ⊢[PRAAx] le one (s A) := (Order.shift_one_le hA).wk
   have hBs : Δ ⊢[PRAAx] le one (s B) := (Order.shift_one_le hB).wk
-  have hss : Δ ⊢[PRAAx] status (sndT T) (s q) (fstT T) (s J) (s k) ≐ one := by
-    simpa only [Δ,s,T,Syn.shift,Fm.shift,Fm.subst_eq,NonprincipalExponentTaylorSplit.subst_status,
-      GeneratedExponentTables.subst_block,subst_fstT,subst_sndT,subst_entry,one,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hs.shift.wk
-  have hgs : Δ ⊢[PRAAx] heightGuard (roots (sndT T) (s q) (fstT T) (s J) (s k))
-      (s S) (s tpos) (s tneg) (s A) (s B) := by
-    simpa only [Δ,s,T,Syn.shift,Fm.shift,subst_heightGuard,NonprincipalExponentTaylorSplit.subst_roots,
-      GeneratedExponentTables.subst_block,subst_fstT,subst_sndT,subst_entry] using hg.shift.wk
   have hn := horizontal_value_nonzero (s q) (s ordinal) (s J) (s k) (s L+j) (s S) (s tpos) (s tneg)
     (s A) (s B) hSs hAs hBs hss hgs
   have ev := evaluate_congr (.eqRefl (buffer (s q) (s ordinal) (s J) (s k)))

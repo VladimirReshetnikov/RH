@@ -98,16 +98,14 @@ theorem correction_distance (Q X Y R A D : PTm n)
 /-- Every factor of a unit-capped table has radius at most two. -/
 theorem unit_factor_bounds (Q Z R : PTm n) (hR : Γ ⊢[PRAAx] le two R) :
     Γ ⊢[PRAAx] factorBounds Q (GaussianEulerCorrectionUnitSamples.unitSamples Q Z) R := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hR' := hR] using [subst_le, two, one, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero]
   let q := Syn.shift Q
   let z := Syn.shift Z
   let p : PTm (n+1) := var 0
   let r := Syn.shift R
   let Δ := lt p (Syn.shift (succ Q)) :: Γ.map Fm.shift
   let U := GaussianEulerCorrectionUnitSamples.unitSamples q z
-  have hR' : Δ ⊢[PRAAx] le two r := by
-    simpa only [Δ,r,Fm.shift,Syn.shift,subst_le,two,one,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hR.shift.wk
   have hp : Δ ⊢[PRAAx] lt p (succ q) := by
     simpa only [Δ,q,Syn.shift,ConciseIPRA.PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt p (Syn.shift (succ Q)))
   have sampleBound : Δ ⊢[PRAAx] bounded (entry U p) one one :=
@@ -122,6 +120,6 @@ theorem unit_factor_bounds (Q Z R : PTm n) (hR : Γ ⊢[PRAAx] le two R) :
         (.eqRefl _) (.eqRefl _) (GaussianCoefficientNameBounds.bounded_radius_mono_same (le_refl one)
           (le_congr (by ipra_ring : _ ⊢[PRAAx] two ≐ one+one) (.eqRefl _) hR'.wk)
           (GaussianRationalReciprocal.bounded_difference_one GaussianRationalReciprocal.qone_bounded sampleBound.wk))
-  simpa only [Δ,q,z,p,r,U,Syn.shift,GaussianEulerCorrectionUnitSamples.subst_unitSamples] using bound
+  simpa [Δ,q,z,p,r,U,Syn.shift,GaussianEulerCorrectionUnitSamples.subst_unitSamples] using bound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianEulerCorrection

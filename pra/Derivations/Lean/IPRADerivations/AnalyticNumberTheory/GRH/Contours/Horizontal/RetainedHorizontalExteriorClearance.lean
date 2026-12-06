@@ -405,17 +405,11 @@ theorem marked_horizontal_exterior_degree_bound (p y h q J R N a m atop abot A :
     · exact le_congr (.eqRefl _) (top_span U).eqSymm h
   have weights := horizontal_weight_bounds p y h S J L tpos tneg hy hh hS hJ height
   have cap : Γ ⊢[PRAAx] physicalRowCaps J R m V T E one top := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [b' := hb, l' := hL] using [subst_le, subst_findMark, subst_reportHeightDivisions,
+      PTm.subst_mul, PTm.subst_succ, PTm.subst_zero, subst_leftNumerator, subst_meshDenominator]
     let sh (u : PTm n) := Syn.shift u
     let j : PTm (n+1) := var 0
     let Δ := lt j (sh T) :: Γ.map Fm.shift
-    have b' : Δ ⊢[PRAAx] le (findMark (sh q) (sh J) (sh R) (sh atop) (sh abot))
-        (reportHeightDivisions (sh R)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_findMark,subst_reportHeightDivisions] using hb.shift.wk
-    have l' : Δ ⊢[PRAAx] le ((sh A)*leftNumerator (sh N) (reportHeightDivisions (sh R)) (sh a))
-        (two*((sh A)*meshDenominator (sh N) (reportHeightDivisions (sh R)))) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,
-        subst_leftNumerator,subst_meshDenominator,subst_reportHeightDivisions] using hL.shift.wk
     have j' : Δ ⊢[PRAAx] lt j (rowCount ((sh A)*meshDenominator (sh N) (reportHeightDivisions (sh R)))
           ((sh A)*leftNumerator (sh N) (reportHeightDivisions (sh R)) (sh a))) := by
       have k : Δ ⊢[PRAAx] lt j (sh T) := Prf.hyp0

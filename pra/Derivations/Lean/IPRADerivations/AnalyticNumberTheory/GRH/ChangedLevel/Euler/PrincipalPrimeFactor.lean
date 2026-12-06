@@ -67,12 +67,10 @@ theorem removed_close (q d L K p a b tp tn den : PTm n) (hq : Γ ⊢[PRAAx] le o
   let x := data q K p a b tp tn den
   let w := unitDirichletRow q K p d a b tp tn den
   have rows : Γ ⊢[PRAAx] termsDistance (strideBody body) (multiplyBody body) L (pairT d x) (pairT w x) (num 316) (unit p) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [lower := hK] using [subst_le, subst_weightClockFor, PTm.subst_zero]
     let sh (v : PTm n) := Syn.shift v
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh L) :: Γ.map Fm.shift
-    have lower : Δ ⊢[PRAAx] le (weightClockFor (sh L) (sh p) (sh d) (sh a) (sh b) (sh tp) (sh tn) (sh den) zero) (sh K) := by
-      simpa only [sh,Δ,Fm.shift,Syn.shift,subst_le,subst_weightClockFor,PTm.subst_zero] using hK.shift.wk
     have clock := le_trans (reserve_pays_row (sh L) (sh p) (sh d) (sh a) (sh b) (sh tp) (sh tn) (sh den) zero i (Prf.hyp0 : Δ ⊢[PRAAx] _)) lower
     simpa only [Δ,sh,i,x,w,Syn.shift,subst_unit,subst_pairT,subst_unitDirichletRow,subst_data,PTm.subst_num] using
       factor_row (sh q) (sh d) (sh K) (sh p) (sh a) (sh b) (sh tp) (sh tn) (sh den) i

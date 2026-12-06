@@ -240,11 +240,10 @@ theorem character_total (q p u : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   let U := unit u
   have hU := unit_positive (Γ := Γ) u
   have rows : Γ ⊢[PRAAx] termsDistance f (qzero : PTm 2) (count q) x zero one U := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi]
     let sh (z : PTm n) := Syn.shift z
     let j : PTm (n+1) := var 0
     let Δ := lt j (sh (count q))::Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt j (sh (count q)) := Prf.hyp0
     have binding : sh (count q) = count (sh q) := by simp only [sh,Syn.shift,subst_count]
     have hj : Δ ⊢[PRAAx] lt j (count (sh q)) := binding ▸ hi
     have hp' : Δ ⊢[PRAAx] le (cycleSamplePrecision (sh q) (sh u)) (sh p) := by
@@ -256,7 +255,7 @@ theorem character_total (q p u : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     have canonical : Δ ⊢[PRAAx] GaussianRationalHorner.canonical
         (cycleSum (sndT (entry (block (sh q)) j)) (sh q) (fstT (entry (block (sh q)) j)) (sh p)) := sum_canonical _ _ _
     have near := distance_congr read.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) (distance_to_zero _ one (sh u) canonical cyc)
-    simpa only [f,X,x,U,j,Δ,sh,Syn.shift,inst2,subst_qzero,subst_pairT,subst_unit,PTm.subst_succ,PTm.subst_zero,one]
+    simpa [f,X,x,U,j,Δ,sh,Syn.shift,inst2,subst_qzero,subst_pairT,subst_unit,PTm.subst_succ,PTm.subst_zero,one]
       using near
   have pre := distance_congr (.eqRefl _) (zero_body_sum (count q) zero) (.eqRefl _) (.eqRefl _)
     (GaussianRationalRiemannRefinement.sum_distance f (qzero : PTm 2) (count q) x zero one U hU rows)

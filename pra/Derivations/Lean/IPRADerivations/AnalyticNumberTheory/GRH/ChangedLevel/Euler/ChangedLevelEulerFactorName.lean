@@ -194,10 +194,8 @@ private theorem rough_regular_at (s t q ordinal d a b tpos tneg den : PTm n)
 private theorem rough_regular (q ordinal d a b tpos tneg den : PTm n)
     (h : Γ ⊢[PRAAx] source q ordinal d b den) :
     Γ ⊢[PRAAx] GaussianFastValueCut.regular roughF cost (roughData q ordinal d a b tpos tneg den) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [src := h] using [subst_source]
   let sh (x : PTm n) := Syn.shift (Syn.shift x)
-  have src : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (sh q) (sh ordinal) (sh d) (sh b) (sh den) := by
-    simpa only [sh,Fm.shift,Syn.shift,subst_source] using h.shift.shift
   simpa only [GaussianFastValueCut.regular,sh,Syn.shift,subst_cost,subst_roughData] using
     rough_regular_at (var 1) (var 0) (sh q) (sh ordinal) (sh d) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) src
 

@@ -227,11 +227,8 @@ theorem cross_agreement (q d ordinal a b tpos tneg den R stride : PTm n)
     (factor_source q d ordinal a b tpos tneg den R stride h hd₁)
   have cz := GaussianNameArithmetic.multiply_fast rawF factorF x f cx cf
   have diagonal : Γ ⊢[PRAAx] diagonalRate rawF productF y z C := by
-    refine .allI ?_
+    ipra_enter with [hs := h] using [RawCharacterStridedName.subst_source]
     let sh (v : PTm n) := Syn.shift v
-    have hs : Γ.map Fm.shift ⊢[PRAAx] RawCharacterStridedName.source
-        (sh q) (sh ordinal) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (sh R) (sh stride) := by
-      simpa only [sh,Fm.shift,Syn.shift,RawCharacterStridedName.subst_source] using h.shift
     have hp : Γ.map Fm.shift ⊢[PRAAx] prime (sh d) := AnalyticNumberTheory.Fermat.prime_shift hd
     simpa only [diagonalRate,y,z,C,sh,Syn.shift,subst_targetData,subst_productData,subst_comparisonCost] using
       same_precision (var 0) (sh q) (sh d) (sh ordinal) (sh a) (sh b) (sh tpos) (sh tneg)

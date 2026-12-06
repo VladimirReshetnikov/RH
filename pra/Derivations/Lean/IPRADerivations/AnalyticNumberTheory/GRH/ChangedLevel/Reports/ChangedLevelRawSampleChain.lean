@@ -204,16 +204,13 @@ private theorem sampled_edges (s q m ordinal a b tpos tneg den R stride : PTm n)
     let Z := ChangedLevelNamedFactorTable.table s q m ordinal a b tpos tneg den
     Γ ⊢[PRAAx] GaussianRationalProductChain.edges rawBody ChangedLevelPrimeProduct.chainBody costBody
       radiusBody m (pairT s x) (ChangedLevelPrimeProduct.chainData q m Z) x (unit s) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h' := h] using [RawCharacterStridedName.subst_source]
   let sh (v : PTm n) := Syn.shift v
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh m) :: Γ.map Fm.shift
   have hm' : Δ ⊢[PRAAx] le one (sh m) := by
     simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
       using hm.shift.wk
-  have h' : Δ ⊢[PRAAx] RawCharacterStridedName.source (sh q) (sh ordinal) (sh a) (sh b)
-      (sh tpos) (sh tneg) (sh den) (sh R) (sh stride) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,RawCharacterStridedName.subst_source] using h.shift.wk
   let Z := ChangedLevelNamedFactorTable.table (sh s) (sh q) (sh m) (sh ordinal) (sh a) (sh b)
     (sh tpos) (sh tneg) (sh den)
   have est := sampled_edge (sh s) i (sh q) (sh m) (sh ordinal) (sh a) (sh b) (sh tpos) (sh tneg) (sh den)

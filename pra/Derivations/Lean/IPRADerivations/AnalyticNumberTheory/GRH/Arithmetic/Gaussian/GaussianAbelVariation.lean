@@ -61,7 +61,7 @@ theorem zero_boundary_scaled_bound (c g v : PTm 2) (N x y R E P C D : PTm n)
     Γ ⊢[PRAAx] bounded (sum (productBody c g) N x)
       (R*P*monus (inst2 v zero y) (inst2 v N y)+N*(R*C)) (E*D) := by
   have hRows : Γ ⊢[PRAAx] monotoneDropRows (dropBody c g) v N x y (R*P) (R*C) (E*D) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi]
     let Δ := Γ.map Fm.shift
     let sh (a : PTm n) := Syn.shift a
     let i : PTm (n+1) := var 0
@@ -72,7 +72,6 @@ theorem zero_boundary_scaled_bound (c g v : PTm 2) (N x y R E P C D : PTm n)
         (sh N) (sh x) (sh y) (sh P) (sh C) (sh D) := by
       simpa only [Δ,sh,Fm.shift,subst_monotoneDropRows,Syn.shift,one,
         ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hDrops.shift
-    have hi : Δi ⊢[PRAAx] lt i (sh N) := Prf.hyp0
     have hg := monotone_drop_row_at (weightDifference g) v _ _ _ _ _ _ i hw.wk hi
     have hc := prefix_at c _ _ _ _ i hs.wk hi
     have denE : Δi ⊢[PRAAx] le one (sh E) := (Order.shift_one_le hE).wk
@@ -82,7 +81,7 @@ theorem zero_boundary_scaled_bound (c g v : PTm 2) (N x y R E P C D : PTm n)
       rw [drop_at, ← weight_at g]
       exact bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
         (bounded_product _ _ _ _ _ _ denE denD hc hg.andE₂.andE₂)
-    simpa only [Δi,Δ,sh,Syn.shift,i,LeanProofs.IPRA.PTm.subst_mul] using
+    simpa [Δi,Δ,sh,Syn.shift,i,LeanProofs.IPRA.PTm.subst_mul] using
       (Prf.andI hg.andE₁ (Prf.andI hg.andE₂.andE₁ prod))
   have hb := sum_bound_of_monotone_drops (dropBody c g) v N x y (R*P) (R*C) (E*D)
     (positive_product _ _ hE hD) hRows
@@ -119,7 +118,7 @@ theorem positive_variation_bound (c g d : PTm 2) (N x y R E : PTm n)
     Γ ⊢[PRAAx] boundBy (sum (dropBody c g) N x) (qmul (embed (fraction R E)) (sum d N y)) := by
   let r := embed (fraction R E)
   have rows : Γ ⊢[PRAAx] rowBounds (dropBody c g) (multiplyBody d) N x (pairT r y) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi]
     let Δ := Γ.map Fm.shift
     let sh (z : PTm n) := Syn.shift z
     let i : PTm (n+1) := var 0
@@ -128,7 +127,6 @@ theorem positive_variation_bound (c g d : PTm 2) (N x y R E : PTm n)
       simpa only [Δ,sh,Fm.shift,subst_prefixRadius,Syn.shift] using hPrefix.shift
     have hw : Δ ⊢[PRAAx] rowBounds (weightDifference g) d (sh N) (sh x) (sh y) := by
       simpa only [Δ,sh,Fm.shift,subst_rowBounds,Syn.shift] using hDrops.shift
-    have hi : Δi ⊢[PRAAx] lt i (sh N) := Prf.hyp0
     have den : Δi ⊢[PRAAx] le one (sh E) := (Order.shift_one_le hE).wk
     have hc := prefix_at c _ _ _ _ i hs.wk hi
     have hg := row_at (weightDifference g) d _ _ _ i hw.wk hi
@@ -143,7 +141,7 @@ theorem positive_variation_bound (c g d : PTm 2) (N x y R E : PTm n)
       exact multiply_bound _ _ _ _ pc hg
     have out := GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _)
       (multiply_body_at d (sh r) i (sh y)).eqSymm hb
-    simpa only [Δi,Δ,sh,i,Syn.shift,subst_pairT] using out
+    simpa [Δi,Δ,sh,i,Syn.shift,subst_pairT] using out
   have hb := GaussianPositiveRadiusFiniteSum.sum_bound _ _ _ _ _ rows
   exact GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _) (sum_multiply d r N y) hb
 

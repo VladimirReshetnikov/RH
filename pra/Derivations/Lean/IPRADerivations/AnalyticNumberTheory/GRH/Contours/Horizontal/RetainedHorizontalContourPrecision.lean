@@ -48,15 +48,11 @@ theorem weight_rows_later (p t y h S L a b : PTm n)
     (hpt : Γ ⊢[PRAAx] le p t) :
     Γ ⊢[PRAAx] weightDistances (weightRows t y h S L a b) (weightRows p y h S L a b)
       (rowCount S L) (weightNumerator y h S) (weightDenominator p h S a b) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ht' := ht, hp' := hpt] using [subst_le, ad, PTm.subst_add, PTm.subst_monus, one,
+    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
   let s (z : PTm n) := Syn.shift z
   let j : PTm (n+1) := var 0
   let Δ := lt j (rowCount (s S) (s L)) :: Γ.map Fm.shift
-  have ht' : Δ ⊢[PRAAx] le one (ad (s a) (s b)) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,ad,PTm.subst_add,PTm.subst_monus,one,
-      ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using ht.shift.wk
-  have hp' : Δ ⊢[PRAAx] le (s p) (s t) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le] using hpt.shift.wk
   have e := row_weight_later (s p) (s t) (s y) (s h) (s L+j) (s S) (s a) (s b)
     (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk ht' hp'
   have eq (u : PTm n) := weight_lookup (s u) (s y) (s h) (s S) (s L) (s a) (s b) j
@@ -69,15 +65,13 @@ private theorem horizontal_column_bounds (R J S L a b i B A : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B)
     (gap : Γ ⊢[PRAAx] le (A*rootGapDenominator S (entry R i)) (B*rootGapNumerator S a b (entry R i))) :
     Γ ⊢[PRAAx] columnBounds R (queryRows J S L a b) (rowCount S L) i B A := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [gap' := gap] using [subst_le, PTm.subst_mul, subst_rootGapDenominator,
+    subst_rootGapNumerator, subst_entry]
   let s (z : PTm n) := Syn.shift z
   let j : PTm (n+1) := var 0
   let Δ := lt j (rowCount (s S) (s L)) :: Γ.map Fm.shift
   let r := entry (s R) (s i)
   let z := centered (s J) (s L+j) (s S) (s a) (s b)
-  have gap' : Δ ⊢[PRAAx] le (s A*rootGapDenominator (s S) r) (s B*rootGapNumerator (s S) (s a) (s b) r) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,subst_rootGapDenominator,subst_rootGapNumerator,
-      subst_entry,r] using gap.shift.wk
   have qeq := query_lookup (s J) (s S) (s L) (s a) (s b) j
     (Prf.hyp0 : Δ ⊢[PRAAx] lt j (rowCount (s S) (s L)))
   have inv := inverse_bound (qsub z r) (s A) (s B) (Order.shift_one_le hA).wk (Order.shift_one_le hB).wk
@@ -95,12 +89,10 @@ theorem horizontal_factor_bounds (R J S L a b B A : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B)
     (hg : Γ ⊢[PRAAx] heightGuard R S a b A B) :
     Γ ⊢[PRAAx] factorBounds R (queryRows J S L a b) (rowCount S L) B A := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hg' := hg] using [RetainedHorizontalContourClearance.subst_heightGuard]
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have hg' : Δ ⊢[PRAAx] heightGuard (s R) (s S) (s a) (s b) (s A) (s B) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,RetainedHorizontalContourClearance.subst_heightGuard] using hg.shift.wk
   have out := horizontal_column_bounds (s R) (s J) (s S) (s L) (s a) (s b) i (s B) (s A)
     (Order.shift_one_le hS).wk (Order.shift_one_le hA).wk (Order.shift_one_le hB).wk
     (height_guard_at (s R) (s S) (s a) (s b) (s A) (s B) i hg' Prf.hyp0)

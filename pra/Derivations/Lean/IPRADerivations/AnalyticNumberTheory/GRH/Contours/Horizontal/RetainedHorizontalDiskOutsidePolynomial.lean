@@ -485,15 +485,13 @@ theorem outside_norm_positive (J R a lead z G : PTm n) (top : Bool)
   have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ (Common.one_le_succ (num 62)) hG
   have hD : Γ ⊢[PRAAx] le one D := raw_den_positive lead
   have hf : Γ ⊢[PRAAx] GaussianRationalFiniteLowerProduct.factorsLower f N x B := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hp := hg] using [subst_poleClearance]
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh N) :: Γ.map Fm.shift
     have hi : Δ ⊢[PRAAx] lt i (length (sh R)) := by
       have h0 : Δ ⊢[PRAAx] lt i (sh N) := Prf.hyp0
       simpa only [sh,N,Syn.shift,subst_length] using h0
-    have hp : Δ ⊢[PRAAx] poleClearance (sh R) (sh z) (sh G) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_poleClearance] using hg.shift.wk
     have lowerFactor := chart_factor_lower (sh J) (sh z) (entry (sh R) i) (sh G) top
       (Order.shift_one_le hG).wk (pole_clearance_at _ _ _ _ hp hi)
     simpa only [f,w,x,B,Δ,sh,i,Syn.shift,subst_factorData,subst_normalizedRoot,

@@ -85,9 +85,8 @@ theorem conv_comm (p a b j : PTm k) : Γ ⊢[PRAAx] conv p a b j ≐ conv p b a 
   refine (sum_reflect convB (succ j) (pack4 p a b j)).eqTrans ?_
   refine sum_congr_bounded (rflBody convB) convB _ _ (succ j) (.allI ?_)
   simp only [pack4, shift_pairT, shift_succ'']
-  refine .impI ?_
+  ipra_enter [hi]
   let sh : PTm k → PTm (k + 1) := Syn.shift
-  have hi : (lt (var 0) (succ (sh j)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (succ (sh j)) := Prf.hyp0
   have hij : (lt (var 0) (succ (sh j)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (sh j) :=
     Order.le_of_lt_succ hi
   rw [inst2_rflBody]

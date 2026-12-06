@@ -110,13 +110,11 @@ private theorem guard_of_bad_row_zero (J R b : PTm n) (top : Bool)
     let U := J*M+b
     Γ ⊢[PRAAx] heightGuard R M (if top then U else zero) (if top then zero else U) one
       (safetyDenominator R) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hz := h] using [badRow, Fm.subst_eq, subst_ap2, subst_pairT, subst_length,
+    PTm.subst_zero]
   let s (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have hz : Δ ⊢[PRAAx] badRow (s J) (s R) (s b) ≐ zero := by
-    simpa only [Δ,s,badRow,Fm.shift,Fm.subst_eq,subst_ap2,subst_pairT,subst_length,PTm.subst_zero,
-      Syn.shift] using h.shift.wk
   have cell := sum_zero_elim (rowB badMatrix) hz (Prf.hyp0 : Δ ⊢[PRAAx] lt i (length (s R)))
   rw [inst2_rowB] at cell
   have e := (bad_cell_at (s J) (s R) (s b) i).eqSymm.eqTrans

@@ -56,13 +56,10 @@ private theorem correction_samples (f : PR 2) (x A B : PTm n)
     (samples : Γ ⊢[PRAAx] GaussianNamedExponentialLinearRate.smallSamples f x A B) :
     Γ ⊢[PRAAx] GaussianNamedSmallPerturbationTransport.correctionSamples
       (GaussianUnitDiskExponentialName.nameF f) x (A*(B+A)) (num 3*(B*B)) := by
-  refine .allI ?_
+  ipra_enter with [hs := samples, ab := hAB]
   let s (z : PTm n) := Syn.shift z
   let j : PTm (n+1) := var 0
   let Δ := Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] GaussianNamedExponentialLinearRate.smallSamples f (s x) (s A) (s B) := by
-    simpa [Δ,s,Fm.shift,Syn.shift] using samples.shift
-  have ab : Δ ⊢[PRAAx] le (s A) (s B) := by simpa [Δ,s,Fm.shift,Syn.shift] using hAB.shift
   have b : Δ ⊢[PRAAx] le one (s B) := Order.shift_one_le hB
   have input := GaussianNamedExponentialLinearRate.sample_input f (s x) (s A) (s B)
     (GaussianUnitDiskExponentialName.shifted j) hs

@@ -93,8 +93,7 @@ theorem square_cross_one (N tpos tneg den : PTm n) (h : Γ ⊢[PRAAx] ComplexPha
   have heq : Γ ⊢[PRAAx] crossEquivalent (doubleRealF f) zeroF y y := by
     apply GaussianNameConjugation.equal_samples_cross _ _ _ _
       (GaussianExponentialRealPart.double_real_regular f x hf.andE₁) (zero_fast y)
-    refine .allI ?_
-    have hd : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift den) := by simpa [Fm.shift, Syn.shift] using h.andE₂.shift
+    ipra_enter with [hd := h.andE₂]
     have hs := double_real_zero (var 0) (Syn.shift N) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den) hd
     simpa only [GaussianNameConjugation.pointwiseEqual, y, x, f, Syn.shift,
       GaussianExponentialRealPart.subst_doubleRealData, ComplexPhase.subst_exponentData] using

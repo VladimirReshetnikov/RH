@@ -60,13 +60,11 @@ theorem retained_table_distance (q b p t u : PTm k)
       (valueTable (sndT T) q (fstT T) t) (valueTable (sndT T) q (fstT T) p)
       productBudget (unit u) := by
   dsimp only
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hbs := hb] using [subst_lt, subst_count]
   let Δ := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift
   let s (x : PTm k) := Syn.shift x
   let T := entry (block (s q)) (s b)
   have hqs : Δ ⊢[PRAAx] le one (s q) := (Order.shift_one_le (Common.one_le_of_pos hq)).wk
-  have hbs : Δ ⊢[PRAAx] lt (s b) (count (s q)) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_lt,subst_count] using hb.shift.wk
   have hps : Δ ⊢[PRAAx] le (phasePrecisionFloor (s u)) (s p) := by
     simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,CharacterRootPhaseCutoffs.subst_phasePrecisionFloor]
       using hp.shift.wk

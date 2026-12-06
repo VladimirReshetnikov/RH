@@ -123,15 +123,12 @@ theorem rem_high_zero (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) 
     simp only [P, R, sh, subst_remAt, coef, rem, quo, pw, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt,
       subst_ap2, ConciseIPRA.PTm.subst_zero, PTm.subst_add, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI (.impI (.impI ?_))
+    ipra_enter [hin, hjlo, hjN] with [hpΔ := hps.wk]
     let Δ : List (Fm PTm (k + 1)) :=
       lt (sh j) (sh d + sh K) :: le (sh d + monus (sh K) (succ (var 0))) (sh j) ::
         lt (var 0) (sh K) :: P :: Γ.map Fm.shift
-    have hjN : Δ ⊢[PRAAx] lt (sh j) (sh d + sh K) := Prf.hyp0
-    have hjlo : Δ ⊢[PRAAx] le (sh d + monus (sh K) (succ (var 0))) (sh j) := Prf.hyp1
     have huK : Δ ⊢[PRAAx] lt (var 0) (sh K) := hyp2
     have ih : Δ ⊢[PRAAx] P := .hyp (by simp [Δ])
-    have hpΔ : Δ ⊢[PRAAx] le (succ zero) (sh p) := hps.wk.wk.wk.wk
     -- `R_{u+1}` and its coefficient at `j`.
     have eR := remAt_succ (Γ := Δ) (sh p) (sh d) (sh K) (sh D) (sh A) (var 0)
     have ec := (coef_congr (.eqRefl _) eR (.eqRefl (sh j))).eqTrans (step_coef _ _ _ _ _ _ _ hpΔ hjN)

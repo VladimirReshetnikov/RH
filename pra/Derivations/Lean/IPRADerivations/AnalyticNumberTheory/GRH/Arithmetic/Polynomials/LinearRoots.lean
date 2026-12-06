@@ -351,9 +351,8 @@ theorem rmod_xw_pow {p N d D g t c : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
         (congrAp2 remF (pw_zero c).eqSymm (.eqRefl p))))
   · simp only [P, Fm.subst_eq, subst_rmod, subst_xw, PTm.subst_mul, rem, pw, subst_ap2,
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
+    ipra_enter [hv]
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift t) :: P :: Γ.map Fm.shift
-    have hv : Δ ⊢[PRAAx] lt (var 0) (Syn.shift t) := Prf.hyp0
     have hNs : Δ ⊢[PRAAx] le (succ (succ (Syn.shift g * Syn.shift t))) (Syn.shift N) := by
       simpa only [Syn.shift, ConciseIPRA.PTm.subst_succ, PTm.subst_mul] using (Order.shift_le hN).wk.wk
     have e : Δ ⊢[PRAAx] Syn.shift g * succ (var 0) ≐ Syn.shift g + Syn.shift g * var 0 :=

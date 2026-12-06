@@ -73,13 +73,12 @@ theorem word_spec {name : String} (dg : E (name :: ctx)) (ip : Fin ctx.length)
     simp only [P, ws, wordAt, aggAt, bodyAt, coef, rem, quo, pw, Fm.subst_and, Fm.subst_imp,
       Fm.subst_eq, subst_lt, subst_ap2, subst_cases_app, ConciseIPRA.PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
+    ipra_enter [hin] with [hm := hPs.wk]
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift
     have ih : Δ ⊢[PRAAx] P := Prf.hyp1
     have hT : Δ ⊢[PRAAx] lt (wordAt dg ip (var 0) ws) (pw (ws ip) (var 0)) := .andE₁ ih
     have hv : Δ ⊢[PRAAx] lt (bodyAt dg (var 0) ws) (ws ip) :=
       hdig.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))
-    have hm : Δ ⊢[PRAAx] le (succ zero) (ws ip) := hPs.wk.wk
     -- One more digit: `word(J' + 1) = append p J' word(J') c_{J'}`.
     have eT : Δ ⊢[PRAAx] wordAt dg ip (succ (var 0)) ws ≐
         append (ws ip) (var 0) (wordAt dg ip (var 0) ws) (bodyAt dg (var 0) ws) :=

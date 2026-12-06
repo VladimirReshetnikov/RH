@@ -99,9 +99,7 @@ theorem branch_distance (b p q : PTm n) (hb : Γ ⊢[PRAAx] le (num 5) b) :
 /-- Every literal branch at a base of at least five is a regular point name. -/
 theorem branch_regular (b : PTm n) (hb : Γ ⊢[PRAAx] le (num 5) b) :
     Γ ⊢[PRAAx] GaussianEuclideanDistanceName.pointCN branchF b := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le (num 5) (Syn.shift (Syn.shift b)) := by
-    simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_num] using hb.shift.shift
+  ipra_enter with [hs := hb] using [subst_le, PTm.subst_num]
   exact branch_distance _ (var 1) (var 0) hs
 
 /-- Exact native readback on the cofinal reciprocal grids chosen by the Machin branch. -/
@@ -130,11 +128,9 @@ theorem cross_from_grid_readback (f : PR 2) (x b : PTm n)
     (hr : Γ ⊢[PRAAx] gridReadback f x b) :
     Γ ⊢[PRAAx] crossEquivalent f branchF x b := by
   apply cross_of_diagonal_rate f branchF x b (num 3) hf (branch_regular b hb)
-  refine .allI ?_
+  ipra_enter with [hB := hb] using [subst_le, PTm.subst_num]
   have hF : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) :=
     GaussianEuclideanDistanceName.shift_pointCN hf
-  have hB : Γ.map Fm.shift ⊢[PRAAx] le (num 5) (Syn.shift b) := by
-    simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_num] using hb.shift
   have hR : Γ.map Fm.shift ⊢[PRAAx]
       ap2 f (meshStage (var 0)) (Syn.shift x) ≐ gridSum (Syn.shift b) (meshSize (var 0)) := hr.allOpen
   simpa only [Syn.shift, PTm.subst_num] using

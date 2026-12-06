@@ -159,12 +159,11 @@ private theorem at_other_slot (i p q m Z : PTm n) (hne : Γ ⊢[PRAAx] neg (p �
 private theorem row_prefix_one (i q m Z : PTm n) :
     Γ ⊢[PRAAx] row cell i (edge m i) (chainData q m Z) ≐ qone := by
   apply product_one_of_terms
-  refine .allI (.impI ?_)
+  ipra_enter [h]
   let sh (v : PTm n) := Syn.shift v
   let p : PTm (n+1) := var 0
   let d := edge (sh m) (sh i)
   let Δ := lt p d :: Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] lt p d := Prf.hyp0
   have ne : Δ ⊢[PRAAx] neg (p ≐ d) :=
     .impI (lt_irrefl d _ (lt_congr Prf.hyp0 (.eqRefl d) h.wk))
   have read := (row_at (Γ := Δ) cell (sh i) p (chainData (sh q) (sh m) (sh Z))).eqTrans

@@ -173,10 +173,8 @@ theorem split_chart_product_at (S B T J z : PTm n) (top : Bool)
 theorem split_chart_product (S B T J : PTm n) (top : Bool)
     (hs : Γ ⊢[PRAAx] status S B ≐ one) :
     Γ ⊢[PRAAx] fullProductLaw (splitChart S B T J top) J (returnedRoots S B T) (chartLeading S B T) top := by
-  refine .allI ?_
+  ipra_enter with [h := hs]
   let s (v : PTm n) := Syn.shift v
-  have h : Γ.map Fm.shift ⊢[PRAAx] status (s S) (s B) ≐ one := by
-    simpa [s,Fm.shift,Syn.shift] using hs.shift
   simpa [s,Syn.shift,splitChart,chartLeading,chart,subst_radius, RetainedHorizontalCostDiskMask.subst_center,
     GaussianRationalPolynomialDilation.subst_dilated, GaussianRationalTranslation.subst_translated] using
     split_chart_product_at (s S) (s B) (s T) (s J) (var 0) top h

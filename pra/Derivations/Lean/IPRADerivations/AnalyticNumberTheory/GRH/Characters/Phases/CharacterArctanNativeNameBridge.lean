@@ -42,9 +42,7 @@ theorem sample_grid_at (b p : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
 
 theorem native_grid_readback (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] gridReadback GaussianArctangentPartialQuadrature.nameF (GaussianArctangentPartialQuadrature.data one b) b := by
-  refine .allI ?_
-  have hb' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by
-    simpa [Fm.shift, Syn.shift] using hb.shift
+  ipra_enter with [hb' := hb]
   simpa only [Syn.shift, GaussianArctangentPartialQuadrature.subst_data, one, ConciseIPRA.PTm.subst_succ,
     ConciseIPRA.PTm.subst_zero] using sample_grid_at (Syn.shift b) (var 0) hb'
 

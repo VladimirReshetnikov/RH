@@ -147,11 +147,8 @@ theorem cross_agreement (q Q ordinal a b tpos tneg den R stride : PTm n)
     (correction_source q ordinal a b tpos tneg den R stride h)
   have hz := multiply_fast rawF correctionF x f hx hf
   have rate : Γ ⊢[PRAAx] diagonalRate rawF productF y z A := by
-    refine .allI ?_
+    ipra_enter with [hh := h] using [RawCharacterStridedName.subst_source]
     let sh (v : PTm n) := Syn.shift v
-    have hh : Γ.map Fm.shift ⊢[PRAAx] RawCharacterStridedName.source (sh q) (sh ordinal) (sh a) (sh b)
-        (sh tpos) (sh tneg) (sh den) (sh R) (sh stride) := by
-      simpa only [sh,Fm.shift,Syn.shift,RawCharacterStridedName.subst_source] using h.shift
     simpa only [diagonalRate,y,z,A,sh,Syn.shift,subst_targetData,subst_productData,subst_cost] using
       same_precision (var 0) (sh q) (sh Q) (sh ordinal) (sh a) (sh b) (sh tpos) (sh tneg) (sh den)
         (sh R) (sh stride) (Common.pos_shift hQ) (AnalyticNumberTheory.ConvolutionDivisorWeights.dvd_shift hd) hh

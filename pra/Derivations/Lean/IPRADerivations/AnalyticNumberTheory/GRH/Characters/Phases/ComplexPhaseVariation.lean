@@ -140,10 +140,7 @@ private theorem difference_bound (p N tpos tneg den R : PTm n) (hN : Γ ⊢[PRAA
 private theorem difference_envelope (N tpos tneg den R : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hR : Γ ⊢[PRAAx] bounded (coefficient tpos tneg den) R one) : Γ ⊢[PRAAx]
     GaussianFastValueCut.rawEnvelope exponentDifferenceF (differenceData N tpos tneg den) R N (two*R+num 6) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] bounded
-      (coefficient (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den)) (Syn.shift R) one := by
-    simpa [Fm.shift, Syn.shift] using hR.shift
+  ipra_enter with [hs := hR]
   simpa only [GaussianFastValueCut.rawEnvelope, differenceData, Syn.shift, subst_exponentDifferenceData, PTm.subst_add, PTm.subst_mul, PTm.subst_num, ConciseIPRA.PTm.subst_succ,
     ConciseIPRA.PTm.subst_zero] using
     difference_bound (var 0) (Syn.shift N) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den) (Syn.shift R)
@@ -151,9 +148,7 @@ private theorem difference_envelope (N tpos tneg den R : PTm n) (hN : Γ ⊢[PRA
 
 theorem prefactor_samples (N tpos tneg den : PTm n) (h : Γ ⊢[PRAAx] source N den) : Γ ⊢[PRAAx]
     GaussianNamedUnitPrefactorTransport.unitPrefactorSamples ComplexPhase.nameF (data N tpos tneg den) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift N) (Syn.shift den) := by
-    simpa [Fm.shift, Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianNamedUnitPrefactorTransport.unitPrefactorSamples, ComplexPhase.sample, Syn.shift, ComplexPhase.subst_data,
     PTm.subst_num, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
     Prf.andI (ComplexPhase.sample_canonical (var 0) (Syn.shift N) (Syn.shift tpos) (Syn.shift tneg) (Syn.shift den))
@@ -337,11 +332,10 @@ theorem base_interval_exponent_envelope (N M tpos tneg den : PTm n)
     Γ ⊢[PRAAx] GaussianFastValueCut.rawEnvelope exponentDifferenceF
       (exponentDifferenceData M tpos tneg den N tpos tneg den) A B (two*R+num 6) := by
   intro R A B
-  refine .allI ?_
+  ipra_enter with [mono := hNM]
   let N' := Syn.shift N
   let M' := Syn.shift M
   let S := Syn.shift den
-  have mono : Γ.map Fm.shift ⊢[PRAAx] le N' M' := by simpa [N', M', Syn.shift, Fm.shift] using hNM.shift
   simpa only [A, B, R, N', M', S, Syn.shift, GaussianFastValueCut.rawEnvelope, subst_exponentDifferenceData,
     subst_baseIntervalNumerator, Foundations.GapDecision.subst_zabs, ZT.subst, PTm.subst_add, PTm.subst_monus,
     PTm.subst_mul, PTm.subst_num, PTm.subst_succ, PTm.subst_zero] using

@@ -58,11 +58,9 @@ theorem aligned_partial_period (f : PTm 2) (K N q x : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le N q) : Γ ⊢[PRAAx]
     periodicWindow f (q*K) N q x ≐ sum f N x := by
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hNs := hN] using [subst_le]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   have hqs : Δ ⊢[PRAAx] le one (Syn.shift q) := (Order.shift_one_le hq).wk
-  have hNs : Δ ⊢[PRAAx] le (Syn.shift N) (Syn.shift q) := by
-    simpa only [Fm.shift, Syn.shift, subst_le] using hN.shift.wk
   have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift q) := lt_of_lt_of_le Prf.hyp0 hNs
   have he := Multiplicative.rem_eq' (Common.pos_of_one_le hqs)
     (.eqRefl (Syn.shift q*Syn.shift K+var 0)) hi
@@ -81,12 +79,10 @@ theorem whole_periods_zero (f : PTm 2) (K q x : PTm n) (hq : Γ ⊢[PRAAx] le on
     periodicPrefix f (q*K) q x ≐ qzero := by
   refine (sum_blocks (periodicBody f) q K (pairT q x)).eqTrans ?_
   apply GaussianRationalMatrixFiniteSums.sum_zero_of_terms
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hzs := hzero] using [Fm.subst_eq, GaussianRationalFiniteSum.subst_sum,
+    GaussianRationalHorner.subst_qzero]
   let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
   have hqs : Δ ⊢[PRAAx] le one (Syn.shift q) := (Order.shift_one_le hq).wk
-  have hzs : Δ ⊢[PRAAx] sum f (Syn.shift q) (Syn.shift x) ≐ qzero := by
-    simpa only [Fm.shift, Syn.shift, Fm.subst_eq, GaussianRationalFiniteSum.subst_sum,
-      GaussianRationalHorner.subst_qzero] using hzero.shift.wk
   simpa only [Δ, Syn.shift, subst_pairT] using
     (block_body_at (periodicBody f) (Syn.shift q) (var 0) (pairT (Syn.shift q) (Syn.shift x))).eqTrans
       ((aligned_partial_period f (var 0) (Syn.shift q) (Syn.shift q) (Syn.shift x) hqs
@@ -122,10 +118,7 @@ theorem partial_period_bound (f : PTm 2) (N q x R D : PTm n) (hN : Γ ⊢[PRAAx]
     (hD : Γ ⊢[PRAAx] le one D) (hrows : Γ ⊢[PRAAx] rowRadius f q x R D) : Γ ⊢[PRAAx]
     bounded (sum f N x) (N*R) D := by
   have sub : Γ ⊢[PRAAx] GaussianUniformFiniteSumBound.summandsBounded f N x R D := by
-    refine .allI (.impI ?_)
-    have hrs : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-        rowRadius f (Syn.shift q) (Syn.shift x) (Syn.shift R) (Syn.shift D) := by
-      simpa only [Fm.shift, Syn.shift, subst_rowRadius] using hrows.shift.wk
+    ipra_enter [hin] with [hrs := hrows] using [subst_rowRadius]
     exact row_radius_at f _ _ _ _ (var 0) hrs (lt_of_lt_of_le Prf.hyp0 (Order.shift_le hN).wk)
   exact GaussianUniformFiniteSumBound.uniform_sum_bound f N x R D hD sub
 

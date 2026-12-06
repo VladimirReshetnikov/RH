@@ -108,7 +108,8 @@ private theorem rowsAgree_of_guard (C B τ V N : PTm n)
     (hg : Γ ⊢[PRAAx] denominatorGuard (GaussianTaylorSplitCore.returnedPolynomial C B τ) V N) :
     Γ ⊢[PRAAx] rowsAgree (GaussianTaylorSplitCore.returnedPolynomial C B τ)
       (GaussianTaylorSplitCore.returnedRoots C B τ) V N := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hss := hs] using [Fm.subst_eq, GaussianTaylorSplitCore.subst_status, one,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let s (t : PTm n) := Syn.shift t
   let j : PTm (n+1) := var 0
   let Δ := lt j (s N) :: Γ.map Fm.shift
@@ -122,9 +123,6 @@ private theorem rowsAgree_of_guard (C B τ V N : PTm n)
     simpa only [Δ,s,j,denominatorGuard,Fm.subst_imp,subst_lt,subst_le,subst_normNumerator,subst_evaluate,
       subst_entry,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,one,ConciseIPRA.PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero] using (p.allE j).wk
-  have hss : Δ ⊢[PRAAx] GaussianTaylorSplitCore.status (s C) (s B) ≐ one := by
-    simpa only [Δ,s,Syn.shift,Fm.shift,Fm.subst_eq,GaussianTaylorSplitCore.subst_status,
-      one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hs.shift.wk
   simpa only [s,j,Δ,Syn.shift,GaussianTaylorSplitCore.subst_returnedPolynomial,
     GaussianTaylorSplitCore.subst_returnedRoots]
       using returned_log_derivative (s C) (s B) (s τ) (entry (s V) j) hss (Prf.impE rule Prf.hyp0)

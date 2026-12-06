@@ -85,9 +85,7 @@ private theorem arctan_term_axis (b i : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
 theorem arctan_sample_axis (b p : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] axis (arctanSample b p) := by
   apply sum_axis
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by
-    simpa [Fm.shift,Syn.shift,one] using hb.shift
+  ipra_enter with [hs := hb] using [one]
   exact axis_congr (arctan_body_at _ _).eqSymm (arctan_term_axis _ _ hs)
 
 theorem pi_sample_axis (p : PTm n) : Γ ⊢[PRAAx] axis (piSample p) := by

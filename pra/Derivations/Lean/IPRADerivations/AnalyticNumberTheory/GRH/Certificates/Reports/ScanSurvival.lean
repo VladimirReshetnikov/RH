@@ -151,11 +151,10 @@ theorem surv_outer {p d w t₀ a₀ : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
   have step : Q :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift t₀) ⟶ Q.subst (Syn.repl (succ (var 0))) := by
     simp only [Q, sh, subst_survInv, subst_outAt, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero,
       subst_repl_shift]
-    refine .impI ?_
+    ipra_enter [hlt]
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift t₀) :: Q :: Γ.map Fm.shift
     have ih : Δ ⊢[PRAAx] survInv (sh p) (sh d) (succ (sh t₀)) (sh a₀) (outAt (sh p) (sh d) (sh w) (var 0)) :=
       Prf.hyp1
-    have hlt : Δ ⊢[PRAAx] lt (var 0) (sh t₀) := Prf.hyp0
     have hlts := Order.shift_lt hlt
     have hd : (lt (var 0) (Syn.shift (pw (sh p) (succ (var 0)))) :: Δ.map Fm.shift) ⊢[PRAAx]
         neg ((Syn.shift (succ (sh t₀)) ≐ Syn.shift (succ (var 0))) ⋏ (Syn.shift (sh a₀) ≐ var 0)) := by

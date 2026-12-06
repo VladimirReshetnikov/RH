@@ -65,12 +65,11 @@ theorem selected_center_product_bound (J R a : PTm n) (top : Bool) (ha : Γ ⊢[
     let N := diskCount J R a top
     Γ ⊢[PRAAx] bounded (linearProduct (selectedRoots J R a top) N qzero) (pw (num 44) N) (pw (num 45) N) := by
   intro N
-  refine center_product_bound _ _ (.allI (.impI ?_))
+  refine center_product_bound _ _ ?_
+  ipra_enter [hin] with [shifted := ha] using [subst_le, subst_length]
   let s (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (s N) :: Γ.map Fm.shift
-  have shifted : Δ ⊢[PRAAx] le (s a) (length (s R)) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,subst_length] using ha.shift.wk
   have h : Δ ⊢[PRAAx] lt i (diskCount (s J) (s R) (s a) top) := by
     simpa only [Δ,i,s,N,Syn.shift,subst_diskCount] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s N))
   simpa only [Δ,i,s,Syn.shift,subst_selectedRoots] using selected_entry_bounds (s J) (s R) (s a) i top shifted h

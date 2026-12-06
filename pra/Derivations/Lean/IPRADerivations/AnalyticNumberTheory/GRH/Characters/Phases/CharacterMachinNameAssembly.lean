@@ -119,14 +119,12 @@ theorem full_turn_cross_of_branch_matches (f g : PR 2) (x y z : PTm n)
     crossEquivalent CharacterMachinFullTurnName.fullTurnName (turnNameF f g) z (turnData x y) := by
   apply cross_of_diagonal_rate _ _ _ _ (num 69) (CharacterMachinFullTurnName.name_regular z)
     (four_regular _ _ (quarter_regular f g x y hf hg))
-  refine .allI ?_
+  ipra_enter with [haf := hf, hbg := hg]
   let Δ := Γ.map Fm.shift
   let a := Syn.shift x
   let b := Syn.shift y
   let t := Syn.shift z
   let p : PTm (n+1) := var 0
-  have haf : Δ ⊢[PRAAx] pointCN f a := by simpa [Fm.shift,Syn.shift,Δ,a] using hf.shift
-  have hbg : Δ ⊢[PRAAx] pointCN g b := by simpa [Fm.shift,Syn.shift,Δ,b] using hg.shift
   have ha : Δ ⊢[PRAAx] ap2 f p a ≐ qmul twiceImaginary (arctanSample (num 5) ((p+num 3)+num 5)) := by
     simpa only [matchesBranch,Syn.shift,LeanProofs.IPRA.PTm.subst_num,Δ,a,p] using h5.allOpen
   have hb : Δ ⊢[PRAAx] ap2 g p b ≐ qmul twiceImaginary (arctanSample (num 239) ((p+num 3)+num 5)) := by
