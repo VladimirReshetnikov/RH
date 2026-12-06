@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicReduction
 import IPRADerivations.Analysis.Polynomials.Products.GaussianRationalPolynomialProduct
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Coefficient reconstruction for the actual monic reduction
@@ -57,14 +58,13 @@ theorem padded_added (A B L j : PTm n) : Γ ⊢[PRAAx]
         (qadd_congr (padded_outside A L j Prf.hyp0).eqSymm (padded_outside B L j Prf.hyp0).eqSymm))
 
 theorem padded_append (Q M j : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) : Γ ⊢[PRAAx]
-    padded (appendZero Q) (succ (succ M)) j ≐ padded Q (succ M) j := by
-  refine .orE (lt_or_le j (succ (succ M))) ?_ ?_
-  · have range : _ ⊢[PRAAx] le j (length Q) :=
-      le_congr (.eqRefl _) hQ.wk.eqSymm ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0)
-    exact (padded_inside _ _ _ Prf.hyp0).eqTrans
-      ((append_lookup Q j range).eqTrans (padded_congr (.eqRefl _) hQ.wk (.eqRefl _)))
-  · exact (padded_outside _ _ _ Prf.hyp0).eqTrans
-      (padded_outside Q (succ M) j (le_trans (le_succ_self _) Prf.hyp0)).eqSymm
+    padded (appendZero Q) (succ (succ M)) j ≐ padded Q (succ M) j :=
+  .orE (lt_or_le j (succ (succ M)))
+    ((padded_inside _ _ _ Prf.hyp0).eqTrans
+      ((append_lookup Q j (le_congr (.eqRefl _) hQ.wk.eqSymm ((succ_monus_succ j (succ M)).eqSymm.eqTrans Prf.hyp0))).eqTrans
+        (padded_congr (.eqRefl _) hQ.wk (.eqRefl _))))
+    ((padded_outside _ _ _ Prf.hyp0).eqTrans
+      (padded_outside Q (succ M) j (le_trans (le_succ_self _) Prf.hyp0)).eqSymm)
 
 theorem contribution_added (P A B M k i : PTm n) : Γ ⊢[PRAAx]
     contribution P (added A B (succ M)) M k i ≐
@@ -85,47 +85,37 @@ def addLaw (P A B M k t : PTm n) : Fm PTm n :=
 ipra_subst addLaw
 
 theorem coefficient_added (P A B M t k : PTm n) : Γ ⊢[PRAAx] addLaw P A B M k t := by
-  have all : Γ ⊢[PRAAx] .all (addLaw (Syn.shift P) (Syn.shift A) (Syn.shift B) (Syn.shift M) (Syn.shift k) (var 0)) := by
-    ipra_qfind [subst_addLaw]
-    · exact (coefficient_zero _ _ _ _).eqTrans
-        ((qadd_congr (coefficient_zero _ _ _ _) (coefficient_zero _ _ _ _)).eqTrans zero_add_zero).eqSymm
-    · exact (coefficient_succ _ _ _ _ _).eqTrans
-        ((qadd_congr Prf.hyp0 (contribution_added _ _ _ _ _ _)).eqTrans
-          ((GaussianRationalFiniteSum.add_shuffle _ _ _ _).eqTrans
-            (qadd_congr (coefficient_succ _ _ _ _ _).eqSymm (coefficient_succ _ _ _ _ _).eqSymm)))
-  simpa only [subst_addLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE t
+  ipra_qfind_at t with (addLaw (Syn.shift P) (Syn.shift A) (Syn.shift B) (Syn.shift M) (Syn.shift k) (var 0)) [subst_addLaw]
+  · exact (coefficient_zero _ _ _ _).eqTrans
+      ((qadd_congr (coefficient_zero _ _ _ _) (coefficient_zero _ _ _ _)).eqTrans zero_add_zero).eqSymm
+  · exact (coefficient_succ _ _ _ _ _).eqTrans
+      ((qadd_congr Prf.hyp0 (contribution_added _ _ _ _ _ _)).eqTrans
+        ((GaussianRationalFiniteSum.add_shuffle _ _ _ _).eqTrans
+          (qadd_congr (coefficient_succ _ _ _ _ _).eqSymm (coefficient_succ _ _ _ _ _).eqSymm)))
 
 def paddedEqual (Q Q' M M' k : PTm n) : Fm PTm n := .all
   (le (var 0) (Syn.shift k) ⟶ padded (Syn.shift Q) (succ (Syn.shift M)) (var 0) ≐
     padded (Syn.shift Q') (succ (Syn.shift M')) (var 0))
 ipra_subst paddedEqual [Syn.subst_shift, Syn.shift_subst]
 theorem padded_equal_at (Q Q' M M' k j : PTm n) (h : Γ ⊢[PRAAx] paddedEqual Q Q' M M' k)
-    (hj : Γ ⊢[PRAAx] le j k) : Γ ⊢[PRAAx] padded Q (succ M) j ≐ padded Q' (succ M') j := by
-  have gate : Γ ⊢[PRAAx] le j k ⟶ padded Q (succ M) j ≐ padded Q' (succ M') j := by
-    simpa only [paddedEqual,Fm.subst_imp,Fm.subst_eq,subst_le,GaussianRationalLinearProduct.subst_padded,
-      ConciseIPRA.PTm.subst_succ,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE j
-  exact .impE gate hj
+    (hj : Γ ⊢[PRAAx] le j k) : Γ ⊢[PRAAx] padded Q (succ M) j ≐ padded Q' (succ M') j :=
+  .impE (by simpa only [paddedEqual, Fm.subst_imp, Fm.subst_eq, subst_le, GaussianRationalLinearProduct.subst_padded,
+    ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h.allE j) hj
 
 theorem coefficient_padded_ext (P Q Q' M M' t k : PTm n)
     (h : Γ ⊢[PRAAx] .all (le (var 0) (Syn.shift k) ⟶
       padded (Syn.shift Q) (succ (Syn.shift M)) (var 0) ≐ padded (Syn.shift Q') (succ (Syn.shift M')) (var 0))) : Γ ⊢[PRAAx]
     coefficient P Q M t k ≐ coefficient P Q' M' t k := by
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift t) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] paddedEqual (Syn.shift Q) (Syn.shift Q') (Syn.shift M) (Syn.shift M') (Syn.shift k) := by
-    simpa only [Fm.shift,subst_paddedEqual,Syn.shift] using (show Γ ⊢[PRAAx] paddedEqual Q Q' M M' k from h).shift.wk
-  have pad := padded_equal_at (Γ := Δ) _ _ _ _ _ (monus (Syn.shift k) (var 0)) hs (monus_le_left _ _)
-  have term : Δ ⊢[PRAAx]
-      contribution (Syn.shift P) (Syn.shift Q) (Syn.shift M) (Syn.shift k) (var 0) ≐
-        contribution (Syn.shift P) (Syn.shift Q') (Syn.shift M') (Syn.shift k) (var 0) := by
-    refine .orE (le_or_lt (var 0) (Syn.shift k)) ?_ ?_
-    · exact (contribution_inside _ _ _ _ _ Prf.hyp0).eqTrans
-        ((qmul_congr (.eqRefl _) pad.wk).eqTrans (contribution_inside _ _ _ _ _ Prf.hyp0).eqSymm)
-    · exact (contribution_outside _ _ _ _ _ Prf.hyp0).eqTrans (contribution_outside _ _ _ _ _ Prf.hyp0).eqSymm
-  simpa only [Δ,Syn.shift,GaussianRationalPolynomialProduct.subst_data] using
-    (GaussianRationalPolynomialProduct.contribution_body_at _ _ _ _ _).eqTrans
-      (term.eqTrans (GaussianRationalPolynomialProduct.contribution_body_at _ _ _ _ _).eqSymm)
+  have hs : Γ ⊢[PRAAx] paddedEqual Q Q' M M' k := h
+  ipra_enter [_ht] with [hs] using [subst_paddedEqual, GaussianRationalPolynomialProduct.subst_data]
+  have pad := padded_equal_at _ _ _ _ _ (monus (Syn.shift k) (var 0)) hs (monus_le_left _ _)
+  refine (GaussianRationalPolynomialProduct.contribution_body_at _ _ _ _ _).eqTrans (.eqTrans ?_
+    (GaussianRationalPolynomialProduct.contribution_body_at _ _ _ _ _).eqSymm)
+  refine .orE (le_or_lt (var 0) (Syn.shift k)) ?_
+    ((contribution_outside _ _ _ _ _ Prf.hyp0).eqTrans (contribution_outside _ _ _ _ _ Prf.hyp0).eqSymm)
+  exact (contribution_inside _ _ _ _ _ Prf.hyp0).eqTrans
+    ((qmul_congr (.eqRefl _) pad.wk).eqTrans (contribution_inside _ _ _ _ _ Prf.hyp0).eqSymm)
 
 def spike (a q i : PTm n) : PTm n := RationalArithmetic.select (eqb i a) qzero q
 def active (a q t : PTm n) : PTm n := RationalArithmetic.select (Signum.sg (monus t a)) qzero q
@@ -166,31 +156,29 @@ theorem spike_sum_succ (a q t : PTm n) : Γ ⊢[PRAAx]
 
 theorem spike_sum_step (a q t : PTm n) (hq : Γ ⊢[PRAAx] canonical q)
     (h : Γ ⊢[PRAAx] spikeSum a q t ≐ active a q t) : Γ ⊢[PRAAx]
-    spikeSum a q (succ t) ≐ active a q (succ t) := by
-  refine .orE (lt_or_le a t) ?_ ?_
-  · exact (spike_sum_succ _ _ _).eqTrans
+    spikeSum a q (succ t) ≐ active a q (succ t) :=
+  .orE (lt_or_le a t)
+    ((spike_sum_succ _ _ _).eqTrans
       ((qadd_congr (h.wk.eqTrans (active_on _ _ _ Prf.hyp0)) (spike_miss _ _ _ (different_of_gt Prf.hyp0))).eqTrans
         ((GaussianRationalLinearProduct.qadd_zero_right q hq.wk).eqTrans
-          (active_on _ _ _ (lt_of_lt_of_le Prf.hyp0 (le_succ_self _))).eqSymm))
-  · refine .orE (lt_or_eq_of_le Prf.hyp0) ?_ ?_
-    · exact (spike_sum_succ _ _ _).eqTrans
+          (active_on _ _ _ (lt_of_lt_of_le Prf.hyp0 (le_succ_self _))).eqSymm)))
+    (.orE (lt_or_eq_of_le Prf.hyp0)
+      ((spike_sum_succ _ _ _).eqTrans
         ((qadd_congr (h.wk.wk.eqTrans (active_off _ _ _ (le_of_lt Prf.hyp0)))
           (spike_miss _ _ _ (different_of_lt Prf.hyp0))).eqTrans
-            (zero_add_zero.eqTrans (active_off _ _ _ Prf.hyp0).eqSymm))
-    · exact (spike_sum_succ _ _ _).eqTrans
+            (zero_add_zero.eqTrans (active_off _ _ _ Prf.hyp0).eqSymm)))
+      ((spike_sum_succ _ _ _).eqTrans
         ((qadd_congr (h.wk.wk.eqTrans (active_off _ _ _ (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl a)))) (spike_hit _ _ _ Prf.hyp0)).eqTrans
           ((qzero_add q hq.wk.wk).eqTrans
-            (active_on _ _ _ (lt_congr Prf.hyp0 (.eqRefl _) (le_refl (succ t)))).eqSymm))
+            (active_on _ _ _ (lt_congr Prf.hyp0 (.eqRefl _) (le_refl (succ t)))).eqSymm))))
 
 theorem spike_sum (a q t : PTm n) (hq : Γ ⊢[PRAAx] canonical q) : Γ ⊢[PRAAx]
     spikeSum a q t ≐ active a q t := by
-  have qs : Γ.map Fm.shift ⊢[PRAAx] canonical (Syn.shift q) := by
-    simpa only [Fm.shift,GaussianRationalHorner.subst_canonical,Syn.shift] using hq.shift
-  have all : Γ ⊢[PRAAx] .all (spikeSum (Syn.shift a) (Syn.shift q) (var 0) ≐ active (Syn.shift a) (Syn.shift q) (var 0)) := by
-    ipra_qfind [subst_spikeSum, subst_active]
-    · exact (GaussianRationalFiniteSum.sum_zero _ _).eqTrans (active_off a q zero (zero_le a)).eqSymm
-    · exact spike_sum_step _ _ _ qs.wk Prf.hyp0
-  simpa only [Fm.subst_eq,subst_spikeSum,subst_active,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE t
+  ipra_qfind_at t with (spikeSum (Syn.shift a) (Syn.shift q) (var 0) ≐ active (Syn.shift a) (Syn.shift q) (var 0))
+    [subst_spikeSum, subst_active]
+  · exact (GaussianRationalFiniteSum.sum_zero _ _).eqTrans (active_off a q zero (zero_le a)).eqSymm
+  · ipra_step [ih] with [hq] using [GaussianRationalHorner.subst_canonical]
+    exact spike_sum_step _ _ _ hq ih
 
 theorem leftPad_congr {C C' a a' : PTm n} (hC : Γ ⊢[PRAAx] C ≐ C') (ha : Γ ⊢[PRAAx] a ≐ a') : Γ ⊢[PRAAx]
     leftPad C a ≐ leftPad C' a' := by
@@ -199,51 +187,39 @@ theorem constant_code (c a : PTm n) : Γ ⊢[PRAAx] constant c (succ a) ≐ left
   leftPad_congr (.eqRefl _) (pred_succ a)
 theorem constant_padded (c a j : PTm n) : Γ ⊢[PRAAx]
     padded (constant c (succ a)) (succ a) j ≐ spike a c j := by
-  refine .orE (lt_or_le j (succ a)) ?_ ?_
-  · have value : lt j (succ a) :: Γ ⊢[PRAAx]
-        padded (constant c (succ a)) (succ a) j ≐ entry (leftPad (singleton c) a) j :=
-      (padded_inside (constant c (succ a)) (succ a) j Prf.hyp0).eqTrans
-      (entry_congr (constant_code c a) (.eqRefl _))
-    have ja : lt j (succ a) :: Γ ⊢[PRAAx] le j a := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-    refine .orE (lt_or_eq_of_le ja) ?_ ?_
-    · exact value.wk.eqTrans ((pad_leading _ _ _ Prf.hyp0).eqTrans
-        (spike_miss _ _ _ (different_of_lt Prf.hyp0)).eqSymm)
-    · have atOffset : (j ≐ a) :: lt j (succ a) :: Γ ⊢[PRAAx] entry (leftPad (singleton c) a) j ≐ c :=
-        (entry_congr (.eqRefl _) Prf.hyp0).eqTrans
-          ((entry_congr (.eqRefl _) (add_zero a).eqSymm).eqTrans
-            ((pad_tail _ _ zero (le_congr (.eqRefl _) (GaussianRationalMonicReduction.singleton_length c).eqSymm (le_refl one))).eqTrans
-              (GaussianRationalMonicReduction.singleton_lookup c)))
-      exact value.wk.eqTrans (atOffset.eqTrans (spike_hit _ _ _ Prf.hyp0).eqSymm)
-  · exact (padded_outside _ _ _ Prf.hyp0).eqTrans (spike_miss _ _ _ (different_of_gt Prf.hyp0)).eqSymm
+  refine .orE (lt_or_le j (succ a)) ?_
+    ((padded_outside _ _ _ Prf.hyp0).eqTrans (spike_miss _ _ _ (different_of_gt Prf.hyp0)).eqSymm)
+  ipra_branch hj
+  have value := (padded_inside (constant c (succ a)) (succ a) j hj).eqTrans
+    (entry_congr (constant_code c a) (.eqRefl _))
+  refine .orE (lt_or_eq_of_le ((succ_monus_succ j a).eqSymm.eqTrans hj)) ?_ ?_
+  · exact value.wk.eqTrans ((pad_leading _ _ _ Prf.hyp0).eqTrans
+      (spike_miss _ _ _ (different_of_lt Prf.hyp0)).eqSymm)
+  · exact value.wk.eqTrans (((entry_congr (.eqRefl _) Prf.hyp0).eqTrans
+      ((entry_congr (.eqRefl _) (add_zero a).eqSymm).eqTrans
+        ((pad_tail _ _ zero (le_congr (.eqRefl _) (GaussianRationalMonicReduction.singleton_length c).eqSymm (le_refl one))).eqTrans
+          (GaussianRationalMonicReduction.singleton_lookup c)))).eqTrans (spike_hit _ _ _ Prf.hyp0).eqSymm)
 
 theorem complement (k a : PTm n) (ha : Γ ⊢[PRAAx] le a k) : Γ ⊢[PRAAx] monus k (monus k a) ≐ a :=
   (congrMonus (eq_add_of_le ha) (.eqRefl _)).eqTrans (add_monus _ _)
 
 theorem contribution_constant (P c a k i : PTm n) (ha : Γ ⊢[PRAAx] le a k) : Γ ⊢[PRAAx]
     contribution P (constant c (succ a)) a k i ≐ spike (monus k a) (qmul (entry P (monus k a)) c) i := by
-  refine .orE (le_or_lt i k) ?_ ?_
-  · have inside : le i k :: Γ ⊢[PRAAx] le i k := Prf.hyp0
-    have actual : le i k :: Γ ⊢[PRAAx] contribution P (constant c (succ a)) a k i ≐
-        qmul (entry P i) (spike a c (monus k i)) :=
-      (contribution_inside P (constant c (succ a)) a k i Prf.hyp0).eqTrans
-      (qmul_congr (.eqRefl _) (constant_padded c a (monus k i)))
-    refine .orE (eq_or_ne i (monus k a)) ?_ ?_
-    · have reverse : (i ≐ monus k a) :: le i k :: Γ ⊢[PRAAx] monus k i ≐ a :=
-        (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (complement k a ha.wk.wk)
-      exact actual.wk.eqTrans
-        ((qmul_congr (.eqRefl _) (spike_hit _ _ _ reverse)).eqTrans
-          ((qmul_congr (entry_congr (.eqRefl _) Prf.hyp0) (.eqRefl _)).eqTrans (spike_hit _ _ _ Prf.hyp0).eqSymm))
-    · have miss : neg (i ≐ monus k a) :: le i k :: Γ ⊢[PRAAx] neg (monus k i ≐ a) := by
-        refine .impI ?_
-        have idx : (monus k i ≐ a) :: neg (i ≐ monus k a) :: le i k :: Γ ⊢[PRAAx] monus k a ≐ i :=
-          (congrMonus (eq_add_of_le inside.wk.wk) (.eqRefl _)).eqTrans
-            ((congrMonus (congrAdd (.eqRefl _) Prf.hyp0) (.eqRefl _)).eqTrans (add_monus i a))
-        exact .impE Prf.hyp1 idx.eqSymm
-      exact actual.wk.eqTrans
-        ((qmul_congr (.eqRefl _) (spike_miss _ _ _ miss)).eqTrans
-          ((qmul_zero_right _).eqTrans (spike_miss _ _ _ Prf.hyp0).eqSymm))
-  · exact (contribution_outside _ _ _ _ _ Prf.hyp0).eqTrans
-      (spike_miss _ _ _ (different_of_gt (lt_of_le_of_lt (monus_le_left k a) Prf.hyp0))).eqSymm
+  refine .orE (le_or_lt i k) ?_
+    ((contribution_outside _ _ _ _ _ Prf.hyp0).eqTrans
+      (spike_miss _ _ _ (different_of_gt (lt_of_le_of_lt (monus_le_left k a) Prf.hyp0))).eqSymm)
+  ipra_branch hle with [ha]
+  have actual := (contribution_inside P (constant c (succ a)) a k i hle).eqTrans
+    (qmul_congr (.eqRefl _) (constant_padded c a (monus k i)))
+  refine .orE (eq_or_ne i (monus k a)) ?_ ?_
+  · ipra_branch heq with [ha, actual]
+    exact actual.eqTrans ((qmul_congr (.eqRefl _) (spike_hit _ _ _ ((congrMonus (.eqRefl _) heq).eqTrans (complement k a ha)))).eqTrans
+      ((qmul_congr (entry_congr (.eqRefl _) heq) (.eqRefl _)).eqTrans (spike_hit _ _ _ heq).eqSymm))
+  · ipra_branch hne with [hle, actual]
+    exact actual.eqTrans ((qmul_congr (.eqRefl _) (spike_miss _ _ _
+      (.impI (.impE hne.wk ((congrMonus (eq_add_of_le hle.wk) (.eqRefl _)).eqTrans
+        ((congrMonus (congrAdd (.eqRefl _) Prf.hyp0) (.eqRefl _)).eqTrans (add_monus i a))).eqSymm)))).eqTrans
+      ((qmul_zero_right _).eqTrans (spike_miss _ _ _ hne).eqSymm))
 
 def offsetCoefficient (P c t a k : PTm n) : PTm n :=
   RationalArithmetic.select (Signum.sg (monus (succ k) a)) qzero (qmul c (padded P t (monus k a)))
@@ -258,21 +234,16 @@ theorem offset_off (P c t a k : PTm n) (ha : Γ ⊢[PRAAx] lt k a) : Γ ⊢[PRAA
 theorem coefficient_constant (P c a t k : PTm n) : Γ ⊢[PRAAx]
     coefficient P (constant c (succ a)) a t k ≐ offsetCoefficient P c t a k := by
   refine .orE (le_or_lt a k) ?_ ?_
-  · have as : (le a k :: Γ).map Fm.shift ⊢[PRAAx] le (Syn.shift a) (Syn.shift k) := by
-      simpa only [Fm.shift,subst_le,Syn.shift] using (Prf.hyp0 (Ax := PRAAx) (Γ := Γ) (φ := le a k)).shift
+  · ipra_branch hak
     have sum : (le a k :: Γ) ⊢[PRAAx] coefficient P (constant c (succ a)) a t k ≐
         spikeSum (monus k a) (qmul (entry P (monus k a)) c) t := by
       apply GaussianRationalFiniteSum.sum_congr_bounded
-      refine .allI (.impI ?_)
-      let Δ := lt (var 0) (Syn.shift t) :: (le a k :: Γ).map Fm.shift
-      have h := contribution_constant (Γ := Δ) (Syn.shift P) (Syn.shift c) (Syn.shift a) (Syn.shift k) (var 0) as.wk
-      simpa only [Δ,Fm.shift,subst_le,Syn.shift,GaussianRationalPolynomialProduct.subst_data,
-        GaussianRationalMonicReduction.subst_constant,ConciseIPRA.PTm.subst_succ,subst_spikeData,
-        GaussianRationalHorner.subst_qmul,Foundations.MasterCertificate.subst_entry,PTm.subst_monus] using
-        (GaussianRationalPolynomialProduct.contribution_body_at _ _ _ _ _).eqTrans
-          (h.eqTrans (spike_body_at _ _ _).eqSymm)
-    have hit := sum.eqTrans (spike_sum _ _ _ (GaussianRationalHorner.qmul_canonical _ _))
-    refine hit.eqTrans ?_
+      ipra_enter [_ht] with [hak] using [subst_le, GaussianRationalPolynomialProduct.subst_data,
+        GaussianRationalMonicReduction.subst_constant, ConciseIPRA.PTm.subst_succ, subst_spikeData,
+        GaussianRationalHorner.subst_qmul, Foundations.MasterCertificate.subst_entry, PTm.subst_monus]
+      exact (GaussianRationalPolynomialProduct.contribution_body_at _ _ _ _ _).eqTrans
+        ((contribution_constant _ _ _ _ _ hak).eqTrans (spike_body_at _ _ _).eqSymm)
+    refine sum.eqTrans ((spike_sum _ _ _ (GaussianRationalHorner.qmul_canonical _ _)).eqTrans ?_)
     refine .orE (lt_or_le (monus k a) t) ?_ ?_
     · exact (active_on _ _ _ Prf.hyp0).eqTrans
         ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
@@ -280,34 +251,23 @@ theorem coefficient_constant (P c a t k : PTm n) : Γ ⊢[PRAAx]
     · exact (active_off _ _ _ Prf.hyp0).eqTrans
         ((qmul_zero_right c).eqSymm.eqTrans
           ((qmul_congr (.eqRefl _) (padded_outside _ _ _ Prf.hyp0).eqSymm).eqTrans (offset_on _ _ _ _ _ Prf.hyp1).eqSymm))
-  · have ks : (lt k a :: Γ).map Fm.shift ⊢[PRAAx] lt (Syn.shift k) (Syn.shift a) := by
-      simpa only [Fm.shift,subst_lt,Syn.shift] using (Prf.hyp0 (Ax := PRAAx) (Γ := Γ) (φ := lt k a)).shift
-    have eqs : (lt k a :: Γ) ⊢[PRAAx]
-        GaussianRationalFiniteSum.termsEqual GaussianRationalPolynomialProduct.contributionBody (qzero : PTm 2)
-          t (GaussianRationalPolynomialProduct.data P (constant c (succ a)) a k) zero := by
-      refine .allI (.impI ?_)
-      let Δ := lt (var 0) (Syn.shift t) :: (lt k a :: Γ).map Fm.shift
-      have value : Δ ⊢[PRAAx] contribution (Syn.shift P) (constant (Syn.shift c) (succ (Syn.shift a)))
-          (Syn.shift a) (Syn.shift k) (var 0) ≐ qzero := by
-        refine .orE (le_or_lt (var 0) (Syn.shift k)) ?_ ?_
-        · exact (contribution_inside _ _ _ _ _ Prf.hyp0).eqTrans
-            ((qmul_congr (.eqRefl _) ((constant_padded _ _ _).eqTrans
-              (spike_miss _ _ _ (different_of_lt (lt_of_le_of_lt (monus_le_left _ _) ks.wk.wk))))).eqTrans (qmul_zero_right _))
-        · exact contribution_outside _ _ _ _ _ Prf.hyp0
-      simpa only [Δ,Syn.shift,GaussianRationalPolynomialProduct.subst_data,GaussianRationalMonicReduction.subst_constant,
-        ConciseIPRA.PTm.subst_succ,inst2,GaussianRationalHorner.subst_qzero] using
-          (GaussianRationalPolynomialProduct.contribution_body_at _ _ _ _ _).eqTrans value
-    exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ eqs).eqTrans
-      ((GaussianRationalPolynomialProduct.constant_zero_sum _ _).eqTrans (offset_off _ _ _ _ _ Prf.hyp0).eqSymm)
+  · ipra_branch hk
+    refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ zero ?_).eqTrans
+      ((GaussianRationalPolynomialProduct.constant_zero_sum _ zero).eqTrans (offset_off _ _ _ _ _ hk).eqSymm)
+    ipra_enter [_ht] with [hk] using [subst_lt, GaussianRationalPolynomialProduct.subst_data,
+      GaussianRationalMonicReduction.subst_constant, ConciseIPRA.PTm.subst_succ, inst2,
+      GaussianRationalHorner.subst_qzero]
+    refine (GaussianRationalPolynomialProduct.contribution_body_at _ _ _ _ _).eqTrans ?_
+    refine .orE (le_or_lt (var 0) (Syn.shift k)) ?_ (contribution_outside _ _ _ _ _ Prf.hyp0)
+    exact (contribution_inside _ _ _ _ _ Prf.hyp0).eqTrans ((qmul_congr (.eqRefl _) ((constant_padded _ _ _).eqTrans
+      (spike_miss _ _ _ (different_of_lt (lt_of_le_of_lt (monus_le_left _ _) hk.wk))))).eqTrans (qmul_zero_right _))
 
 theorem coefficient_append (P Q M t k : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) : Γ ⊢[PRAAx]
     coefficient P (appendZero Q) (succ M) t k ≐ coefficient P Q M t k := by
   apply coefficient_padded_ext
-  refine .allI (.impI ?_)
-  have qs : (le (var 0) (Syn.shift k)) :: Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift Q) ≐ succ (Syn.shift M) := by
-    simpa only [Fm.shift,Fm.subst_eq,Foundations.SequenceComposition.subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hQ.shift.wk
-  simpa only [Syn.shift,GaussianRationalPolynomialBuffers.subst_appendZero,ConciseIPRA.PTm.subst_succ] using
-    padded_append (Syn.shift Q) (Syn.shift M) (var 0) qs
+  ipra_enter [_hj] with [hQ] using [Foundations.SequenceComposition.subst_length,
+    GaussianRationalPolynomialBuffers.subst_appendZero, ConciseIPRA.PTm.subst_succ]
+  exact padded_append _ _ _ hQ
 
 theorem coefficient_quotient_next (P Q R r t k : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ r) : Γ ⊢[PRAAx]
     coefficient P (quotientNext Q R r) (succ r) t k ≐
@@ -332,18 +292,15 @@ theorem shifted_at_add (C L a j : PTm n) : Γ ⊢[PRAAx] shifted C L a (a+j) ≐
   (shifted_on _ _ _ _ (le_add_right _ _)).eqTrans (padded_congr (.eqRefl _) (.eqRefl _) (add_monus' j a))
 
 theorem shifted_compose (C L a b j : PTm n) : Γ ⊢[PRAAx]
-    shifted C L (a+b) (a+j) ≐ shifted C L b j := by
-  refine .orE (lt_or_le j b) ?_ ?_
-  · have ltSum : lt j b :: Γ ⊢[PRAAx] lt (a+j) (a+b) :=
-      le_congr (by ipra_ring : _ ⊢[PRAAx] a+succ j ≐ succ (a+j)) (.eqRefl _)
-        (add_le_add₂ (le_refl a) Prf.hyp0)
-    exact (shifted_off _ _ _ _ ltSum).eqTrans (shifted_off _ _ _ _ Prf.hyp0).eqSymm
-  · have index : le b j :: Γ ⊢[PRAAx] a+j ≐ (a+b)+monus j b :=
-      (congrAdd (.eqRefl _) (eq_add_of_le Prf.hyp0)).eqTrans (by ipra_ring)
-    exact (shifted_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) index).eqTrans
+    shifted C L (a+b) (a+j) ≐ shifted C L b j :=
+  .orE (lt_or_le j b)
+    ((shifted_off _ _ _ _ (le_congr (by ipra_ring : _ ⊢[PRAAx] a+succ j ≐ succ (a+j)) (.eqRefl _)
+      (add_le_add₂ (le_refl a) Prf.hyp0))).eqTrans (shifted_off _ _ _ _ Prf.hyp0).eqSymm)
+    ((shifted_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      ((congrAdd (.eqRefl _) (eq_add_of_le Prf.hyp0)).eqTrans (by ipra_ring))).eqTrans
       ((shifted_at_add _ _ _ _).eqTrans
         ((shifted_at_add C L b (monus j b)).eqSymm.eqTrans
-          (shifted_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (eq_add_of_le Prf.hyp0).eqSymm)))
+          (shifted_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (eq_add_of_le Prf.hyp0).eqSymm))))
 
 theorem offset_as_multiply (P c t a k : PTm n) : Γ ⊢[PRAAx]
     offsetCoefficient P c t a k ≐ qmul c (shifted P t a k) := by
@@ -385,24 +342,20 @@ theorem subtract_bound (a L k : PTm n) (ha : Γ ⊢[PRAAx] le a k) (hk : Γ ⊢[
 
 theorem shifted_pad_entry (C L a k : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ L)
     (hk : Γ ⊢[PRAAx] lt k (a+L)) : Γ ⊢[PRAAx]
-    shifted C L a k ≐ entry (leftPad C a) k := by
-  refine .orE (lt_or_le k a) ?_ ?_
-  · exact (shifted_off _ _ _ _ Prf.hyp0).eqTrans (pad_leading _ _ _ Prf.hyp0).eqSymm
-  · have sub := subtract_bound a L k Prf.hyp0 hk.wk
-    have decode : _ ⊢[PRAAx] entry (leftPad C a) k ≐ entry C (monus k a) :=
-      (entry_congr (.eqRefl _) (eq_add_of_le Prf.hyp0)).eqTrans
-        (pad_tail C a _ (lt_congr (.eqRefl _) hC.wk.eqSymm sub))
-    exact (shifted_on _ _ _ _ Prf.hyp0).eqTrans
-      ((padded_inside _ _ _ sub).eqTrans decode.eqSymm)
+    shifted C L a k ≐ entry (leftPad C a) k :=
+  .orE (lt_or_le k a)
+    ((shifted_off _ _ _ _ Prf.hyp0).eqTrans (pad_leading _ _ _ Prf.hyp0).eqSymm)
+    (let sub := subtract_bound a L k Prf.hyp0 hk.wk
+     (shifted_on _ _ _ _ Prf.hyp0).eqTrans ((padded_inside _ _ _ sub).eqTrans
+       ((entry_congr (.eqRefl _) (eq_add_of_le Prf.hyp0)).eqTrans
+         (pad_tail C a _ (lt_congr (.eqRefl _) hC.wk.eqSymm sub))).eqSymm))
 
-theorem spike_at_add (a b c j : PTm n) : Γ ⊢[PRAAx] spike (a+b) c (a+j) ≐ spike b c j := by
-  refine .orE (eq_or_ne j b) ?_ ?_
-  · exact (spike_hit _ _ _ (congrAdd (.eqRefl _) Prf.hyp0)).eqTrans (spike_hit _ _ _ Prf.hyp0).eqSymm
-  · have miss : neg (j ≐ b) :: Γ ⊢[PRAAx] neg (a+j ≐ a+b) := by
-      refine .impI ?_
-      have e : (a+j ≐ a+b) :: neg (j ≐ b) :: Γ ⊢[PRAAx] j ≐ b := (add_monus' j a).eqSymm.eqTrans ((congrMonus Prf.hyp0 (.eqRefl _)).eqTrans (add_monus' b a))
-      exact .impE Prf.hyp1 e
-    exact (spike_miss _ _ _ miss).eqTrans (spike_miss _ _ _ Prf.hyp0).eqSymm
+theorem spike_at_add (a b c j : PTm n) : Γ ⊢[PRAAx] spike (a+b) c (a+j) ≐ spike b c j :=
+  .orE (eq_or_ne j b)
+    ((spike_hit _ _ _ (congrAdd (.eqRefl _) Prf.hyp0)).eqTrans (spike_hit _ _ _ Prf.hyp0).eqSymm)
+    ((spike_miss _ _ _ (.impI (.impE Prf.hyp1
+      ((add_monus' j a).eqSymm.eqTrans ((congrMonus Prf.hyp0 (.eqRefl _)).eqTrans (add_monus' b a)))))).eqTrans
+      (spike_miss _ _ _ Prf.hyp0).eqSymm)
 
 theorem shifted_constant (c b a k : PTm n) : Γ ⊢[PRAAx]
     shifted (constant c (succ b)) (succ b) a k ≐ spike (a+b) c k := by
@@ -442,82 +395,67 @@ theorem companion_balance_zero (P R D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
 theorem companion_balance_succ (P R D i : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ D)
     (hR : Γ ⊢[PRAAx] length R ≐ D) (hCan : Γ ⊢[PRAAx] canonicalCoefficients R) : Γ ⊢[PRAAx]
     padded R D (succ i) ≐ qadd (qmul (GaussianRationalMonicCompanion.lead R) (padded P (succ D) (succ i)))
-      (shifted (GaussianRationalMonicCompanion.companionY P R D) D one (succ i)) := by
+      (shifted (GaussianRationalMonicCompanion.companionY P R D) D one (succ i)) :=
   have shiftCode : Γ ⊢[PRAAx] shifted (GaussianRationalMonicCompanion.companionY P R D) D one (succ i) ≐
       padded (GaussianRationalMonicCompanion.companionY P R D) D i :=
     (shifted_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by ipra_ring)).eqTrans (shifted_at_add _ _ _ _)
-  refine .orE (lt_or_le i D) ?_ ?_
-  · have pRange : lt i D :: Γ ⊢[PRAAx] lt (succ i) (succ D) := (succ_monus_succ _ _).eqTrans Prf.hyp0
-    have rhs : lt i D :: Γ ⊢[PRAAx]
-        qadd (qmul (GaussianRationalMonicCompanion.lead R) (padded P (succ D) (succ i)))
-          (shifted (GaussianRationalMonicCompanion.companionY P R D) D one (succ i)) ≐ padded R D (succ i) :=
-      (qadd_congr (qmul_congr (.eqRefl _) (padded_inside _ _ _ pRange))
-        (shiftCode.wk.eqTrans ((padded_inside _ _ _ Prf.hyp0).eqTrans
-          (GaussianRationalMonicCompanion.companion_lookup P R D i hP.wk hR.wk Prf.hyp0)))).eqTrans
-            (GaussianRationalLinearProduct.add_sub_right _ _ (padded_canonical R D (succ i) hR.wk hCan.wk))
-    exact rhs.eqSymm
-  · have rhs : le D i :: Γ ⊢[PRAAx]
-        qadd (qmul (GaussianRationalMonicCompanion.lead R) (padded P (succ D) (succ i)))
-          (shifted (GaussianRationalMonicCompanion.companionY P R D) D one (succ i)) ≐ qzero :=
-      (qadd_congr ((qmul_congr (.eqRefl _) (padded_outside _ _ _ ((succ_monus_succ _ _).eqTrans Prf.hyp0))).eqTrans (qmul_zero_right _))
-        (shiftCode.wk.eqTrans (padded_outside _ _ _ Prf.hyp0))).eqTrans zero_add_zero
-    exact (padded_outside _ _ _ (le_trans Prf.hyp0 (le_succ_self _))).eqTrans rhs.eqSymm
+  .orE (lt_or_le i D)
+    ((qadd_congr (qmul_congr (.eqRefl _) (padded_inside _ _ _ ((succ_monus_succ _ _).eqTrans Prf.hyp0)))
+      (shiftCode.wk.eqTrans ((padded_inside _ _ _ Prf.hyp0).eqTrans
+        (GaussianRationalMonicCompanion.companion_lookup P R D i hP.wk hR.wk Prf.hyp0)))).eqTrans
+          (GaussianRationalLinearProduct.add_sub_right _ _ (padded_canonical R D (succ i) hR.wk hCan.wk))).eqSymm
+    ((padded_outside _ _ _ (le_trans Prf.hyp0 (le_succ_self _))).eqTrans
+      ((qadd_congr ((qmul_congr (.eqRefl _) (padded_outside _ _ _ ((succ_monus_succ _ _).eqTrans Prf.hyp0))).eqTrans (qmul_zero_right _))
+        (shiftCode.wk.eqTrans (padded_outside _ _ _ Prf.hyp0))).eqTrans zero_add_zero).eqSymm)
 
 theorem companion_balance (P R D j : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hP : Γ ⊢[PRAAx] length P ≐ succ D) (hMonic : Γ ⊢[PRAAx] entry P zero ≐ qone)
     (hR : Γ ⊢[PRAAx] length R ≐ D) (hCan : Γ ⊢[PRAAx] canonicalCoefficients R) : Γ ⊢[PRAAx]
     padded R D j ≐ qadd (qmul (GaussianRationalMonicCompanion.lead R) (padded P (succ D) j))
-      (shifted (GaussianRationalMonicCompanion.companionY P R D) D one j) := by
-  refine .orE (zero_or_succ j) ?_ ?_
-  · exact (padded_congr (.eqRefl _) (.eqRefl _) Prf.hyp0).eqTrans
+      (shifted (GaussianRationalMonicCompanion.companionY P R D) D one j) :=
+  .orE (zero_or_succ j)
+    ((padded_congr (.eqRefl _) (.eqRefl _) Prf.hyp0).eqTrans
       ((companion_balance_zero P R D hD.wk hP.wk hMonic.wk hR.wk hCan.wk).eqTrans
         (qadd_congr (qmul_congr (.eqRefl _) (padded_congr (.eqRefl _) (.eqRefl _) Prf.hyp0.eqSymm))
-          (shifted_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) Prf.hyp0.eqSymm)))
-  · exact (padded_congr (.eqRefl _) (.eqRefl _) Prf.hyp0).eqTrans
+          (shifted_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) Prf.hyp0.eqSymm))))
+    ((padded_congr (.eqRefl _) (.eqRefl _) Prf.hyp0).eqTrans
       ((companion_balance_succ P R D (pred j) hP.wk hR.wk hCan.wk).eqTrans
         (qadd_congr (qmul_congr (.eqRefl _) (padded_congr (.eqRefl _) (.eqRefl _) Prf.hyp0.eqSymm))
-          (shifted_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) Prf.hyp0.eqSymm)))
+          (shifted_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) Prf.hyp0.eqSymm))))
 
 theorem shifted_companion_balance (P R D a k : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hP : Γ ⊢[PRAAx] length P ≐ succ D) (hMonic : Γ ⊢[PRAAx] entry P zero ≐ qone)
     (hR : Γ ⊢[PRAAx] length R ≐ D) (hCan : Γ ⊢[PRAAx] canonicalCoefficients R) : Γ ⊢[PRAAx]
     shifted R D a k ≐ qadd (offsetCoefficient P (GaussianRationalMonicCompanion.lead R) (succ D) a k)
-      (shifted (GaussianRationalMonicCompanion.companionY P R D) D (succ a) k) := by
-  refine .orE (lt_or_le k a) ?_ ?_
-  · exact (shifted_off _ _ _ _ Prf.hyp0).eqTrans
+      (shifted (GaussianRationalMonicCompanion.companionY P R D) D (succ a) k) :=
+  .orE (lt_or_le k a)
+    ((shifted_off _ _ _ _ Prf.hyp0).eqTrans
       (zero_add_zero.eqSymm.eqTrans
         (qadd_congr (offset_off _ _ _ _ _ Prf.hyp0).eqSymm
-          (shifted_off _ _ _ _ (lt_of_lt_of_le Prf.hyp0 (le_succ_self _))).eqSymm))
-  · have comp : le a k :: Γ ⊢[PRAAx]
-        shifted (GaussianRationalMonicCompanion.companionY P R D) D (succ a) k ≐
-          shifted (GaussianRationalMonicCompanion.companionY P R D) D one (monus k a) :=
-      (shifted_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (eq_add_of_le Prf.hyp0)).eqTrans
-        (shifted_compose _ _ a one (monus k a))
-    exact (shifted_on _ _ _ _ Prf.hyp0).eqTrans
+          (shifted_off _ _ _ _ (lt_of_lt_of_le Prf.hyp0 (le_succ_self _))).eqSymm)))
+    ((shifted_on _ _ _ _ Prf.hyp0).eqTrans
       ((companion_balance P R D (monus k a) hD.wk hP.wk hMonic.wk hR.wk hCan.wk).eqTrans
-        (qadd_congr (offset_on _ _ _ _ _ Prf.hyp0).eqSymm comp.eqSymm))
+        (qadd_congr (offset_on _ _ _ _ _ Prf.hyp0).eqSymm
+          ((shifted_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (eq_add_of_le Prf.hyp0)).eqTrans
+            (shifted_compose _ _ a one (monus k a))).eqSymm)))
 
 theorem recode_zero : Γ ⊢[PRAAx] recode (qzero : PTm n) ≐ qzero := recode_eq _ qzero_canonical
 
 theorem padded_prefix_succ (S r j : PTm n) : Γ ⊢[PRAAx]
-    recode (padded S (succ r) j) ≐ qadd (recode (padded S r j)) (spike r (entry S r) j) := by
-  refine .orE (lt_or_le j r) ?_ ?_
-  · have rhs : lt j r :: Γ ⊢[PRAAx] qadd (recode (padded S r j)) (spike r (entry S r) j) ≐ recode (entry S j) :=
-      (qadd_congr (GaussianTranslatedNonconstant.recode_congr (padded_inside _ _ _ Prf.hyp0))
+    recode (padded S (succ r) j) ≐ qadd (recode (padded S r j)) (spike r (entry S r) j) :=
+  .orE (lt_or_le j r)
+    ((GaussianTranslatedNonconstant.recode_congr (padded_inside _ _ _ (lt_of_lt_of_le Prf.hyp0 (le_succ_self _)))).eqTrans
+      ((qadd_congr (GaussianTranslatedNonconstant.recode_congr (padded_inside _ _ _ Prf.hyp0))
         (spike_miss _ _ _ (different_of_lt Prf.hyp0))).eqTrans
-          (GaussianRationalLinearProduct.qadd_zero_right _ (recode_canonical _))
-    exact (GaussianTranslatedNonconstant.recode_congr (padded_inside _ _ _ (lt_of_lt_of_le Prf.hyp0 (le_succ_self _)))).eqTrans rhs.eqSymm
-  · refine .orE (lt_or_eq_of_le Prf.hyp0) ?_ ?_
-    · have rhs : lt r j :: le r j :: Γ ⊢[PRAAx] qadd (recode (padded S r j)) (spike r (entry S r) j) ≐ qzero :=
-        (qadd_congr ((GaussianTranslatedNonconstant.recode_congr (padded_outside _ _ _ (le_of_lt Prf.hyp0))).eqTrans recode_zero)
-          (spike_miss _ _ _ (different_of_gt Prf.hyp0))).eqTrans zero_add_zero
-      exact ((GaussianTranslatedNonconstant.recode_congr (padded_outside _ _ _ Prf.hyp0)).eqTrans recode_zero).eqTrans rhs.eqSymm
-    · have rhs : (r ≐ j) :: le r j :: Γ ⊢[PRAAx] qadd (recode (padded S r j)) (spike r (entry S r) j) ≐ recode (entry S r) :=
-        qadd_congr ((GaussianTranslatedNonconstant.recode_congr (padded_outside _ _ _ Prf.hyp1)).eqTrans recode_zero)
-          (spike_hit _ _ _ Prf.hyp0.eqSymm)
-      have range : (r ≐ j) :: le r j :: Γ ⊢[PRAAx] lt j (succ r) := lt_congr Prf.hyp0 (.eqRefl _) (le_refl (succ r))
-      exact (GaussianTranslatedNonconstant.recode_congr
-        ((padded_inside _ _ _ range).eqTrans (entry_congr (.eqRefl _) Prf.hyp0.eqSymm))).eqTrans rhs.eqSymm
+          (GaussianRationalLinearProduct.qadd_zero_right _ (recode_canonical _))).eqSymm)
+    (.orE (lt_or_eq_of_le Prf.hyp0)
+      (((GaussianTranslatedNonconstant.recode_congr (padded_outside _ _ _ Prf.hyp0)).eqTrans recode_zero).eqTrans
+        ((qadd_congr ((GaussianTranslatedNonconstant.recode_congr (padded_outside _ _ _ (le_of_lt Prf.hyp0))).eqTrans recode_zero)
+          (spike_miss _ _ _ (different_of_gt Prf.hyp0))).eqTrans zero_add_zero).eqSymm)
+      ((GaussianTranslatedNonconstant.recode_congr
+        ((padded_inside _ _ _ (lt_congr Prf.hyp0 (.eqRefl _) (le_refl (succ r)))).eqTrans (entry_congr (.eqRefl _) Prf.hyp0.eqSymm))).eqTrans
+        (qadd_congr ((GaussianTranslatedNonconstant.recode_congr (padded_outside _ _ _ Prf.hyp1)).eqTrans recode_zero)
+          (spike_hit _ _ _ Prf.hyp0.eqSymm)).eqSymm))
 
 theorem spike_local_global (a b c k : PTm n) (ha : Γ ⊢[PRAAx] le a k) : Γ ⊢[PRAAx]
     spike b c (monus k a) ≐ spike (a+b) c k :=
@@ -525,16 +463,15 @@ theorem spike_local_global (a b c k : PTm n) (ha : Γ ⊢[PRAAx] le a k) : Γ �
     (spike_congr (.eqRefl _) (.eqRefl _) (eq_add_of_le ha).eqSymm)
 
 theorem shifted_prefix_succ (S r a k : PTm n) : Γ ⊢[PRAAx]
-    recode (shifted S (succ r) a k) ≐ qadd (recode (shifted S r a k)) (spike (a+r) (entry S r) k) := by
-  refine .orE (lt_or_le k a) ?_ ?_
-  · have rhs : lt k a :: Γ ⊢[PRAAx] qadd (recode (shifted S r a k)) (spike (a+r) (entry S r) k) ≐ qzero :=
-      (qadd_congr ((GaussianTranslatedNonconstant.recode_congr (shifted_off _ _ _ _ Prf.hyp0)).eqTrans recode_zero)
-        (spike_miss _ _ _ (different_of_lt (lt_of_lt_of_le Prf.hyp0 (le_add_right _ _))))).eqTrans zero_add_zero
-    exact ((GaussianTranslatedNonconstant.recode_congr (shifted_off _ _ _ _ Prf.hyp0)).eqTrans recode_zero).eqTrans rhs.eqSymm
-  · exact (GaussianTranslatedNonconstant.recode_congr (shifted_on _ _ _ _ Prf.hyp0)).eqTrans
+    recode (shifted S (succ r) a k) ≐ qadd (recode (shifted S r a k)) (spike (a+r) (entry S r) k) :=
+  .orE (lt_or_le k a)
+    (((GaussianTranslatedNonconstant.recode_congr (shifted_off _ _ _ _ Prf.hyp0)).eqTrans recode_zero).eqTrans
+      ((qadd_congr ((GaussianTranslatedNonconstant.recode_congr (shifted_off _ _ _ _ Prf.hyp0)).eqTrans recode_zero)
+        (spike_miss _ _ _ (different_of_lt (lt_of_lt_of_le Prf.hyp0 (le_add_right _ _))))).eqTrans zero_add_zero).eqSymm)
+    ((GaussianTranslatedNonconstant.recode_congr (shifted_on _ _ _ _ Prf.hyp0)).eqTrans
       ((padded_prefix_succ _ _ _).eqTrans
         (qadd_congr (GaussianTranslatedNonconstant.recode_congr (shifted_on _ _ _ _ Prf.hyp0).eqSymm)
-          (spike_local_global a r (entry S r) k Prf.hyp0)))
+          (spike_local_global a r (entry S r) k Prf.hyp0))))
 
 theorem remainder_next_shifted (P R D a r k : PTm n) (hD : Γ ⊢[PRAAx] le one D) : Γ ⊢[PRAAx]
     shifted (remainderNext P R D a) D (succ (succ r)) k ≐
@@ -553,21 +490,14 @@ theorem coefficient_right_congr (P M t k : PTm n) {Q Q' : PTm n} (hQ : Γ ⊢[PR
 
 theorem coefficient_zeros (P M t k : PTm n) : Γ ⊢[PRAAx]
     coefficient P (GaussianRationalPolynomialBuffers.zeros (succ M)) M t k ≐ qzero := by
-  have eqs : Γ ⊢[PRAAx]
-      GaussianRationalFiniteSum.termsEqual GaussianRationalPolynomialProduct.contributionBody (qzero : PTm 2)
-        t (GaussianRationalPolynomialProduct.data P (GaussianRationalPolynomialBuffers.zeros (succ M)) M k) zero := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift t) :: Γ.map Fm.shift
-    have value : Δ ⊢[PRAAx] contribution (Syn.shift P) (GaussianRationalPolynomialBuffers.zeros (succ (Syn.shift M)))
-        (Syn.shift M) (Syn.shift k) (var 0) ≐ qzero := by
-      refine .orE (le_or_lt (var 0) (Syn.shift k)) ?_ ?_
-      · exact (contribution_inside _ _ _ _ _ Prf.hyp0).eqTrans
-          ((qmul_congr (.eqRefl _) (padded_zeros _ _)).eqTrans (qmul_zero_right _))
-      · exact contribution_outside _ _ _ _ _ Prf.hyp0
-    simpa only [Δ,Syn.shift,GaussianRationalPolynomialProduct.subst_data,GaussianRationalPolynomialBuffers.subst_zeros,
-      ConciseIPRA.PTm.subst_succ,inst2,GaussianRationalHorner.subst_qzero] using
-        (GaussianRationalPolynomialProduct.contribution_body_at _ _ _ _ _).eqTrans value
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ eqs).eqTrans (GaussianRationalPolynomialProduct.constant_zero_sum _ _)
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ zero ?_).eqTrans
+    (GaussianRationalPolynomialProduct.constant_zero_sum _ zero)
+  ipra_enter [_ht] using [GaussianRationalFiniteSum.termsEqual, GaussianRationalPolynomialProduct.subst_data,
+    GaussianRationalPolynomialBuffers.subst_zeros, ConciseIPRA.PTm.subst_succ, inst2, GaussianRationalHorner.subst_qzero]
+  refine (GaussianRationalPolynomialProduct.contribution_body_at _ _ _ _ _).eqTrans ?_
+  refine .orE (le_or_lt (var 0) (Syn.shift k)) ?_ (contribution_outside _ _ _ _ _ Prf.hyp0)
+  exact (contribution_inside _ _ _ _ _ Prf.hyp0).eqTrans
+    ((qmul_congr (.eqRefl _) (padded_zeros _ _)).eqTrans (qmul_zero_right _))
 
 def rowLaw (P S D k r : PTm n) : Fm PTm n :=
   recode (shifted S r (succ D) k) ≐
@@ -585,48 +515,27 @@ current prefix, so no quantified induction or global row law is assumed. -/
 theorem prefix_reconstruction (P S D k r : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hP : Γ ⊢[PRAAx] length P ≐ succ D) (hMonic : Γ ⊢[PRAAx] entry P zero ≐ qone) : Γ ⊢[PRAAx]
     rowLaw P S D k r := by
-  have ds : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift D) := by
-    simpa only [Fm.shift,subst_le,Syn.shift,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hD.shift
-  have ps : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift P) ≐ succ (Syn.shift D) := by
-    simpa only [Fm.shift,Fm.subst_eq,Foundations.SequenceComposition.subst_length,Syn.shift,ConciseIPRA.PTm.subst_succ] using hP.shift
-  have ms : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift P) zero ≐ qone := by
-    simpa only [Fm.shift,Fm.subst_eq,Foundations.MasterCertificate.subst_entry,Syn.shift,ConciseIPRA.PTm.subst_zero,
-      GaussianRationalSyntheticDivision.subst_qone] using hMonic.shift
-  have all : Γ ⊢[PRAAx] .all (rowLaw (Syn.shift P) (Syn.shift S) (Syn.shift D) (Syn.shift k) (var 0)) := by
-    ipra_qfind [subst_rowLaw]
-    · have left : Γ ⊢[PRAAx] recode (shifted S zero (succ D) k) ≐ qzero :=
-        (GaussianTranslatedNonconstant.recode_congr (shifted_empty S _ _)).eqTrans recode_zero
-      have right : Γ ⊢[PRAAx]
-          qadd (coefficient P (quotient P S D zero) zero (succ D) k) (shifted (remainder P S D zero) D one k) ≐ qzero :=
-        (qadd_congr ((coefficient_right_congr P _ _ _ (GaussianRationalMonicReduction.quotient_zero P S D)).eqTrans
-          (coefficient_zeros _ _ _ _))
-          ((shifted_congr (GaussianRationalMonicReduction.remainder_zero P S D) (.eqRefl _) (.eqRefl _) (.eqRefl _)).eqTrans
-            (shifted_zeros _ _ _))).eqTrans zero_add_zero
-      exact left.eqTrans right.eqSymm
-    · let Δ := rowLaw (Syn.shift P) (Syn.shift S) (Syn.shift D) (Syn.shift k) (var 0) :: Γ.map Fm.shift
-      have qstep : Δ ⊢[PRAAx]
-          coefficient (Syn.shift P) (quotient (Syn.shift P) (Syn.shift S) (Syn.shift D) (succ (var 0)))
-            (succ (var 0)) (succ (Syn.shift D)) (Syn.shift k) ≐
-          qadd (coefficient (Syn.shift P) (quotient (Syn.shift P) (Syn.shift S) (Syn.shift D) (var 0))
-            (var 0) (succ (Syn.shift D)) (Syn.shift k))
-            (offsetCoefficient (Syn.shift P) (GaussianRationalMonicCompanion.lead
-              (remainder (Syn.shift P) (Syn.shift S) (Syn.shift D) (var 0))) (succ (Syn.shift D)) (succ (var 0)) (Syn.shift k)) :=
-        (coefficient_right_congr _ _ _ _ (GaussianRationalMonicReduction.quotient_succ _ _ _ _)).eqTrans
-          (coefficient_quotient_next _ _ _ _ _ _ (GaussianRationalMonicReduction.quotient_length _ _ _ _))
-      have rstep := (shifted_congr (Γ := Δ) (GaussianRationalMonicReduction.remainder_succ
-          (Syn.shift P) (Syn.shift S) (Syn.shift D) (var 0)) (.eqRefl (Syn.shift D)) (.eqRefl (succ (succ (var 0)))) (.eqRefl (Syn.shift k))).eqTrans
-        (remainder_next_shifted _ _ _ _ (var 0) (Syn.shift k) ds.wk)
-      have balance := shifted_companion_balance (Γ := Δ) (Syn.shift P)
-        (remainder (Syn.shift P) (Syn.shift S) (Syn.shift D) (var 0)) (Syn.shift D) (succ (var 0)) (Syn.shift k)
-        ds.wk ps.wk ms.wk (GaussianRationalMonicReduction.remainder_length _ _ _ _)
-        (GaussianRationalMonicReduction.remainder_canonical _ _ _ _)
-      have rhs := (qadd_congr qstep rstep).eqTrans
-        ((reconstruction_shuffle _ _ _ _).eqTrans
-          ((qadd_congr (qadd_congr (.eqRefl _) balance.eqSymm) (.eqRefl _)).eqTrans
-            ((qadd_congr (Prf.hyp0 : Δ ⊢[PRAAx] rowLaw (Syn.shift P) (Syn.shift S) (Syn.shift D) (Syn.shift k) (var 0)).eqSymm (.eqRefl _)).eqTrans
-              (shifted_prefix_succ (Syn.shift S) (var 0) (succ (Syn.shift D)) (Syn.shift k)).eqSymm)))
-      exact rhs.eqSymm
-  simpa only [subst_rowLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE r
+  ipra_qfind_at r with (rowLaw (Syn.shift P) (Syn.shift S) (Syn.shift D) (Syn.shift k) (var 0)) [subst_rowLaw]
+  · have left : Γ ⊢[PRAAx] recode (shifted S zero (succ D) k) ≐ qzero :=
+      (GaussianTranslatedNonconstant.recode_congr (shifted_empty S _ _)).eqTrans recode_zero
+    have right : Γ ⊢[PRAAx]
+        qadd (coefficient P (quotient P S D zero) zero (succ D) k) (shifted (remainder P S D zero) D one k) ≐ qzero :=
+      (qadd_congr ((coefficient_right_congr P _ _ _ (GaussianRationalMonicReduction.quotient_zero P S D)).eqTrans
+        (coefficient_zeros _ _ _ _))
+        ((shifted_congr (GaussianRationalMonicReduction.remainder_zero P S D) (.eqRefl _) (.eqRefl _) (.eqRefl _)).eqTrans
+          (shifted_zeros _ _ _))).eqTrans zero_add_zero
+    exact left.eqTrans right.eqSymm
+  · ipra_step [ih] with [hD, hP, hMonic] using [rowLaw, Foundations.SequenceComposition.subst_length,
+      Foundations.MasterCertificate.subst_entry, GaussianRationalSyntheticDivision.subst_qone]
+    refine ((qadd_congr ?_ ?_).eqTrans ((reconstruction_shuffle _ _ _ _).eqTrans
+      ((qadd_congr (qadd_congr (.eqRefl _) (shifted_companion_balance _ _ _ (succ (var 0)) _ hD hP hMonic
+        (GaussianRationalMonicReduction.remainder_length _ _ _ _)
+        (GaussianRationalMonicReduction.remainder_canonical _ _ _ _)).eqSymm) (.eqRefl _)).eqTrans
+        ((qadd_congr ih.eqSymm (.eqRefl _)).eqTrans (shifted_prefix_succ _ (var 0) _ _).eqSymm)))).eqSymm
+    · exact (coefficient_right_congr _ _ _ _ (GaussianRationalMonicReduction.quotient_succ _ _ _ _)).eqTrans
+        (coefficient_quotient_next _ _ _ _ _ _ (GaussianRationalMonicReduction.quotient_length _ _ _ _))
+    · exact (shifted_congr (GaussianRationalMonicReduction.remainder_succ _ _ _ _) (.eqRefl _) (.eqRefl _) (.eqRefl _)).eqTrans
+        (remainder_next_shifted _ _ _ _ (var 0) _ hD)
 
 def width (D M : PTm n) : PTm n := succ (D+succ M)
 def outputQuotient (P S D M : PTm n) : PTm n := fstT (GaussianRationalMonicReduction.run P S D M)
