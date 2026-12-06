@@ -34,13 +34,11 @@ theorem window_weight_rows_later (p t y h S H a M : PTm n)
     (hbox : Γ ⊢[PRAAx] le (a+M) (rowCount S H)) :
     Γ ⊢[PRAAx] weightDistances (segment (weightRows t y h S H) a M)
       (segment (weightRows p y h S H) a M) M (phaseBudget y h) (phaseDenominator h S p) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [box := hbox] using [subst_le, PTm.subst_add, subst_rowCount]
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let j := s a+i
   let Δ := lt i (s M) :: Γ.map Fm.shift
-  have box : Δ ⊢[PRAAx] le (s a+s M) (rowCount (s S) (s H)) := by
-    simpa only [Δ,Fm.shift,Syn.shift,s,subst_le,PTm.subst_add,subst_rowCount] using hbox.shift.wk
   have hj : Δ ⊢[PRAAx] lt j (rowCount (s S) (s H)) :=
     le_trans (le_congr (add_succ (s a) i) (.eqRefl _)
       (add_le_add_left (s a) (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s M)))) box

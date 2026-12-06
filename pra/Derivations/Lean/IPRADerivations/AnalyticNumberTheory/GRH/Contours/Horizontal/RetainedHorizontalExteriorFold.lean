@@ -211,14 +211,11 @@ private theorem query_pole_clearance (J R S L tpos tneg G j : PTm n)
     (hj : Γ ⊢[PRAAx] lt j (rowCount S L)) :
     Γ ⊢[PRAAx] poleClearance R (entry (queryRows J S L tpos tneg) j) G := by
   let z := entry (queryRows J S L tpos tneg) j
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h' := guard, hj' := hj] using [subst_heightGuard, PTm.subst_succ, PTm.subst_zero,
+    subst_lt, subst_rowCount]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (sh R)) :: Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] heightGuard (sh R) (sh S) (sh tpos) (sh tneg) one (sh G) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_heightGuard,PTm.subst_succ,PTm.subst_zero] using guard.shift.wk
-  have hj' : Δ ⊢[PRAAx] lt (sh j) (rowCount (sh S) (sh L)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,subst_rowCount] using hj.shift.wk
   have read := query_lookup (Γ := Δ) (sh J) (sh S) (sh L) (sh tpos) (sh tneg) (sh j) hj'
   have hS' : Δ ⊢[PRAAx] le one (sh S) := (Order.shift_one_le hS).wk
   have hG' : Δ ⊢[PRAAx] le one (sh G) := (Order.shift_one_le hG).wk

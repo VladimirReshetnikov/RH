@@ -48,17 +48,14 @@ private theorem projection_bound (C J ξ : PTm n)
   let X := GaussianRationalPowerExpansion.data C J ξ
   let B := coefficientCap C J
   have rows : Γ ⊢[PRAAx] summandsBounded termBody (succ J) X B one := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [norm := hξ] using [Fm.subst_eq, GaussianRationalMetric.subst_qnormSq,
+      GaussianEuclideanDistanceName.subst_fraction, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift (succ J)) :: Γ.map Fm.shift
     let R := Syn.shift C
     let D := Syn.shift J
     let Z := Syn.shift ξ
     let A := coefficientCap R D
     let j : PTm (n+1) := var 0
-    have norm : Δ ⊢[PRAAx] qnormSq Z ≐ fraction one one := by
-      simpa only [Z, Fm.shift, Syn.shift, Fm.subst_eq, GaussianRationalMetric.subst_qnormSq,
-        GaussianEuclideanDistanceName.subst_fraction, ConciseIPRA.PTm.subst_zero,
-        ConciseIPRA.PTm.subst_succ] using hξ.shift.wk
     have coeff : Δ ⊢[PRAAx] bounded (coefficient R D j) A one :=
       GaussianMonicResidualRadius.bounded_of_l1 _ _ (coefficient_bound R (succ D) (monus D j)
         (Order.lt_succ_of_le (Common.monus_le_self D j)))

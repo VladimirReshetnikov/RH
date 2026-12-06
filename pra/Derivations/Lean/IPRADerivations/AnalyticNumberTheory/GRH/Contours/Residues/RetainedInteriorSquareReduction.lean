@@ -197,20 +197,16 @@ theorem central_square_reduction (J S L U r K c : PTm n)
   let wl := segmentData Y X z
   let h := incrementData K c
   have hr : Γ ⊢[PRAAx] differenceRows b₀ b₀ incrementBody N wb wt h := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [guard := hi] using [subst_strictInterior]
     let s (t : PTm n) := Syn.shift t
     let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
-    have guard : Δ ⊢[PRAAx] strictInterior (s J) (s S) (s L) (s U) (s r) := by
-      simpa only [s,Fm.shift,Syn.shift,subst_strictInterior] using hi.shift.wk
     simpa [X,Y,z,N,wb,wt,h,s,b₀,Syn.shift] using
       horizontal_pair (s J) (s S) (s L) (s U) (s r) (s K) (s c) (var 0)
         (Order.shift_one_le hS).wk (Order.shift_one_le hK).wk guard
   have vr : Γ ⊢[PRAAx] differenceRows v₀ v₀ incrementBody N wr wl h := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [guard := hi] using [subst_strictInterior]
     let s (t : PTm n) := Syn.shift t
     let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
-    have guard : Δ ⊢[PRAAx] strictInterior (s J) (s S) (s L) (s U) (s r) := by
-      simpa only [s,Fm.shift,Syn.shift,subst_strictInterior] using hi.shift.wk
     simpa [X,Y,z,N,wr,wl,h,s,v₀,Syn.shift] using
       vertical_pair (s J) (s S) (s L) (s U) (s r) (s K) (s c) (var 0)
         (Order.shift_one_le hS).wk (Order.shift_one_le hK).wk guard

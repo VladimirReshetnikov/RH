@@ -116,16 +116,13 @@ theorem remainder_circle_cap (P C R d N M : PTm n)
     (hc : Γ ⊢[PRAAx] length C ≐ succ d) (hroots : Γ ⊢[PRAAx] canonicalRoots R N)
     (hf : Γ ⊢[PRAAx] sourceFactorization P C R N) (hcap : Γ ⊢[PRAAx] unitCircleCap P M) :
     Γ ⊢[PRAAx] unitCircleCap (remainderBuffer C R d N) M := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hC := hc, roots := hroots] using [Fm.subst_eq, subst_length, PTm.subst_succ,
+    subst_canonicalRoots]
   let s (t : PTm n) := Syn.shift t
   let z : PTm (n+1) := var 0
   let U := canonical z ⋏ qnormSq z ≐ fraction one one
   let Δ := U :: Γ.map Fm.shift
   have hu : Δ ⊢[PRAAx] U := .hyp0
-  have hC : Δ ⊢[PRAAx] length (s C) ≐ succ (s d) := by
-    simpa only [Δ,s,Fm.shift,Fm.subst_eq,Syn.shift,subst_length,PTm.subst_succ] using hc.shift.wk
-  have roots : Δ ⊢[PRAAx] canonicalRoots (s R) (s N) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_canonicalRoots] using hroots.shift.wk
   have eq := remainder_boundary_norm (s C) (s R) (s d) (s N) (evaluate (s P) z) z hC roots
     hu.andE₁ hu.andE₂ (hf.allOpen.wk.impE hu)
   have cap : Δ ⊢[PRAAx] bounded (evaluate (s P) z) (s M) one := hcap.allOpen.wk.impE hu

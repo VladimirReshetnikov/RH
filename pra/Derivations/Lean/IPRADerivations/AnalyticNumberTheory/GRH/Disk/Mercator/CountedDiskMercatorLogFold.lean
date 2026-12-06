@@ -81,7 +81,7 @@ private theorem observations (S N D k z : PTm n) (hD : Γ ⊢[PRAAx] le two D)
   let x := pairT p (pairT S z)
   let y := seriesData S d z
   have rows : Γ ⊢[PRAAx] termsDistance CountedDiskAffineLogFold.logBody (realBody seriesBody) N x y (num 5) (unit k) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hB := hD, hZ := hz]
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     let j : PTm (n+1) := var 0
     let A := Syn.shift S
@@ -90,8 +90,6 @@ private theorem observations (S N D k z : PTm n) (hD : Γ ⊢[PRAAx] le two D)
     let Z := Syn.shift z
     let h := qmul (entry A j) Z
     have hs : Δ ⊢[PRAAx] bounded (entry A j) (pred B) B := hS.allOpen.wk.impE Prf.hyp0
-    have hB : Δ ⊢[PRAAx] le two B := by simpa [Δ, B, Fm.shift, Syn.shift] using hD.shift.wk
-    have hZ : Δ ⊢[PRAAx] bounded Z one one := by simpa [Δ, Z, Fm.shift, Syn.shift] using hz.shift.wk
     have bound : Δ ⊢[PRAAx] bounded h (pred B) B :=
       bound_congr (.eqRefl _) (Common.mul_one_right _) (.eqRefl _)
         (bounded_product_one_right (le_trans (Common.one_le_succ _) hB) hs hZ)

@@ -114,11 +114,10 @@ private theorem euler_value (C N z : PTm n)
   have leP : Γ ⊢[PRAAx] length P ≐ J := euler_length _ _
   have leQ : Γ ⊢[PRAAx] length Q ≐ J := (append_length C).eqTrans (congrSucc hC)
   have entries : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift J) ⟶ entry (Syn.shift P) (var 0) ≐ entry (Syn.shift Q) (var 0)) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [len := hC]
     let s (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (succ (succ (s N))) :: Γ.map Fm.shift
-    have len : Δ ⊢[PRAAx] length (s C) ≐ succ (s N) := by simpa [Δ,s,Fm.shift,Syn.shift] using hC.shift.wk
     have can : Δ ⊢[PRAAx] canonicalCoefficients (s C) :=
       by simpa only [Δ,s,Fm.shift,Syn.shift,subst_canonicalCoefficients] using hc.shift.wk
     simpa [P,Q,J,s,i,Δ,Syn.shift] using euler_entry (s C) (s N) i len can (Prf.hyp0 : Δ ⊢[PRAAx] lt i (succ (succ (s N))))

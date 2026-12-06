@@ -122,13 +122,10 @@ theorem principal_affine_circle_cap (q J j L : PTm n) (top : Bool)
     let R := principalRoots q J L
     Γ ⊢[PRAAx] affineCircleCap (slopesAt (binCenter J j top) R) (length R)
       (chargeExponent (scorerCap q j)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hh := hj, qq := hq, ll := hL]
   let s (x : PTm n) := Syn.shift x
   let ξ : PTm (n+1) := var 0
   let Δ := (canonical ξ ⋏ qnormSq ξ ≐ fraction one one) :: Γ.map Fm.shift
-  have hh : Δ ⊢[PRAAx] le (s j) (s J) := by simpa [Δ,s,Fm.shift,Syn.shift] using hj.shift.wk
-  have qq : Δ ⊢[PRAAx] le one (s q) := by simpa [Δ,s,Fm.shift,Syn.shift] using hq.shift.wk
-  have ll : Δ ⊢[PRAAx] le (num 8) (s L) := by simpa [Δ,s,Fm.shift,Syn.shift] using hL.shift.wk
   simpa only [Δ,s,ξ,Syn.shift,subst_principalRoots,subst_scorerCap,subst_chargeExponent,
     subst_slopesAt,subst_length,subst_binCenter] using
     principal_affine_bound_at (s q) (s J) (s j) (s L) ξ top hh qq ll
@@ -140,14 +137,10 @@ theorem nonprincipal_affine_circle_cap (q ordinal J j k : PTm n) (top : Bool)
     let R := nonprincipalRoots q ordinal J k
     Γ ⊢[PRAAx] affineCircleCap (slopesAt (binCenter J j top) R) (length R)
       (chargeExponent (scorerCap q j)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hh := hj, qq := hq, oo := ho, kk := hk]
   let s (x : PTm n) := Syn.shift x
   let ξ : PTm (n+1) := var 0
   let Δ := (canonical ξ ⋏ qnormSq ξ ≐ fraction one one) :: Γ.map Fm.shift
-  have hh : Δ ⊢[PRAAx] le (s j) (s J) := by simpa [Δ,s,Fm.shift,Syn.shift] using hj.shift.wk
-  have qq : Δ ⊢[PRAAx] le one (s q) := by simpa [Δ,s,Fm.shift,Syn.shift] using hq.shift.wk
-  have oo : Δ ⊢[PRAAx] lt (s ordinal) (count (s q)) := by simpa [Δ,s,Fm.shift,Syn.shift] using ho.shift.wk
-  have kk : Δ ⊢[PRAAx] le (num 550) (s k) := by simpa [Δ,s,Fm.shift,Syn.shift] using hk.shift.wk
   simpa only [Δ,s,ξ,Syn.shift,subst_nonprincipalRoots,subst_scorerCap,subst_chargeExponent,
     subst_slopesAt,subst_length,subst_binCenter] using
     nonprincipal_affine_bound_at (s q) (s ordinal) (s J) (s j) (s k) ξ top hh qq oo kk

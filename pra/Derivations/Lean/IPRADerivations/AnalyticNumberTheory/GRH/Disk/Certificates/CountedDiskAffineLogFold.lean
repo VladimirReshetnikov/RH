@@ -78,14 +78,13 @@ private theorem prefix_succ (S N D p z i : PTm n)
     (hD : Γ ⊢[PRAAx] le two D) (hz : Γ ⊢[PRAAx] bounded z one one)
     (hS : Γ ⊢[PRAAx] slopesBounded S N D) (ih : Γ ⊢[PRAAx] prefixLaw S N D p z i) :
     Γ ⊢[PRAAx] prefixLaw S N D p z (succ i) := by
-  refine .impI ?_
+  ipra_enter [hi]
   let Δ := le (succ i) N :: Γ
   let a := product S i z
   let b := affine (entry S i) z
   let A := pw D i
   let L := logSample p a
   let T := logSample p b
-  have hi : Δ ⊢[PRAAx] lt i N := Prf.hyp0
   have before := ih.wk.impE (le_of_lt hi)
   have hs : Δ ⊢[PRAAx] bounded (entry S i) (pred D) D := by
     have φ := (hS.wk (ψ := le (succ i) N)).allE i

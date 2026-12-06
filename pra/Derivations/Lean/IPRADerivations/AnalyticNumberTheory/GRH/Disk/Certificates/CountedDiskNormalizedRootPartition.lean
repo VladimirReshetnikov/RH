@@ -113,11 +113,10 @@ private theorem entry_canonical (R i : PTm n) (h : Γ ⊢[PRAAx] canonicalCoeffi
 
 theorem filtered_canonical (K : PTm 2) (R : PTm n) (h : Γ ⊢[PRAAx] canonicalCoefficients R) :
     Γ ⊢[PRAAx] canonicalCoefficients (filtered K R) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let S := Syn.shift R
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (filtered K S)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (length (filtered K S)) := Prf.hyp0
   have hs := sel_spec K (lt_congr (.eqRefl _) (filtered_length K S) hi)
   have hcan : Δ ⊢[PRAAx] canonicalCoefficients S := by simpa only [Δ, S, Fm.shift, Syn.shift, subst_canonicalCoefficients] using (h.shift.wk (ψ := lt i (length (filtered K S))))
   simpa [Δ, S, i, Syn.shift] using canonical_congr (filtered_entry K S i hi)
@@ -137,11 +136,10 @@ private theorem selected_inside (R i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length (
 
 theorem selected_radii (R : PTm n) (h : Γ ⊢[PRAAx] canonicalCoefficients R) :
     Γ ⊢[PRAAx] rootRadii (selected R) (length (selected R)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let S := Syn.shift R
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (selected S)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (length (selected S)) := Prf.hyp0
   have hcan : Δ ⊢[PRAAx] canonicalCoefficients S := by simpa only [Δ, S, Fm.shift, Syn.shift, subst_canonicalCoefficients] using (h.shift.wk (ψ := lt i (length (selected S))))
   simpa [Δ, S, i, selected, Syn.shift] using Prf.andI (entry_canonical _ _ (filtered_canonical mask S hcan) hi)
     (selected_inside S i hi)

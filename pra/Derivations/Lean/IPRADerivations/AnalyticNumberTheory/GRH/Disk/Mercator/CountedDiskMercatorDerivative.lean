@@ -199,15 +199,13 @@ theorem derivative_scaled (P s d ξ : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ su
   let t := multiplyBody derivativeBody
   let X := derivativeData P d ξ
   have rows : Γ ⊢[PRAAx] termsEqual derivativeBody t (succ d) (derivativeData C d ξ) (pairT s X) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [len := hP] using [Fm.subst_eq, subst_length, PTm.subst_succ]
     let j : PTm (n+1) := var 0
     let A := Syn.shift P
     let a := Syn.shift s
     let D := Syn.shift d
     let z := Syn.shift ξ
     let Δ := lt j (succ D) :: Γ.map Fm.shift
-    have len : Δ ⊢[PRAAx] length A ≐ succ D := by
-      simpa only [A, D, Fm.shift, Syn.shift, Fm.subst_eq, subst_length, PTm.subst_succ] using hP.shift.wk
     have valid : Δ ⊢[PRAAx] lt (monus D j) (length A) :=
       lt_congr (.eqRefl _) len.eqSymm ((succ_monus_succ _ _).eqTrans (monus_le_left _ _))
     have lookup : Δ ⊢[PRAAx] coefficient (scaled A a) D j ≐ qmul a (coefficient A D j) :=

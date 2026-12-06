@@ -85,7 +85,8 @@ theorem remainder_lower (G R U B c M v : PTm n)
   let Z := (circleData R U B).1
   let m := (circleData R U B).2
   have cb : Γ ⊢[PRAAx] boundaryNormCap R U B := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [zero_lower := hc, budget := hB] using [GaussianRationalLowerBounds.subst_lower,
+      subst_evaluate, subst_qzero, pw, subst_ap2, PTm.subst_succ, PTm.subst_zero, subst_le, PTm.subst_mul]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let w := entry (Syn.shift Z) (var 0)
     let A := Syn.shift G
@@ -100,14 +101,8 @@ theorem remainder_lower (G R U B c M v : PTm n)
           subst_chart,subst_qmul,subst_qzero,subst_affine,subst_under_shift,Syn.up_zero,
           Syn.subst_var] using he.shift
       exact (normalization_at A S T w shifted).wk
-    have zero_lower : Δ ⊢[PRAAx] lower (evaluate A qzero) one (pw two e) := by
-      simpa only [A,e,Δ,Fm.shift,Syn.shift,GaussianRationalLowerBounds.subst_lower,subst_evaluate,
-        subst_qzero,pw,subst_ap2,PTm.subst_succ,PTm.subst_zero] using hc.shift.wk
     have cap : Δ ⊢[PRAAx] bounded (evaluate A (chartPoint w)) K one :=
       hM.allOpen.wk.impE Prf.hyp0
-    have budget : Δ ⊢[PRAAx] le (K*pw two e) (pw two b) := by
-      simpa only [K,e,b,Δ,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,pw,subst_ap2,
-        PTm.subst_succ,PTm.subst_zero] using hB.shift.wk
     exact normalized_bound A S T w e K b read zero_lower cap budget
   have ap := norm_cap_to_affine_lower R U B v hR hU hv cb
   have product := product_lower _ _ one (pw two c) one (pw two (normExponent B))

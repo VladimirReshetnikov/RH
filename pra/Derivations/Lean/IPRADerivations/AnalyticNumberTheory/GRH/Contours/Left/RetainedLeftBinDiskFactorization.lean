@@ -183,12 +183,10 @@ private theorem factorization_on_circle (mask : PTm 2) (P R p center lead : PTm 
     (binary : Γ ⊢[PRAAx] binaryMask mask R p) (h : Γ ⊢[PRAAx] fullProductLaw P R center lead) :
     Γ ⊢[PRAAx] sourceFactorization P (outsidePolynomial mask R p center lead)
       (selectedRoots mask R p center) (binCount mask R p) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [b := binary] using [subst_binaryMask]
   let s (t : PTm n) := Syn.shift t
   let z : PTm (n+1) := var 0
   let Δ := (canonical z ⋏ qnormSq z ≐ fraction one one) :: Γ.map Fm.shift
-  have b : Δ ⊢[PRAAx] binaryMask mask (s R) (s p) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_binaryMask] using binary.shift.wk
   have eq := selected_factorization_of_full_product mask (s R) (s p) (s center) (s lead) (evaluate (s P) z) z b h.allOpen.wk
   simpa only [Δ,z,s,Syn.shift,subst_outsidePolynomial,subst_selectedRoots,subst_binCount] using eq
 

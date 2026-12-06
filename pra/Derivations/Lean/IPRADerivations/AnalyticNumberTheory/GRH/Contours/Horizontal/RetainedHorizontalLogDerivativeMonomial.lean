@@ -93,7 +93,9 @@ theorem orbit_sum_error (a T d z c j C : PTm n)
   let A := columnBudget a d C
   have rows : Γ ⊢[PRAAx] termsDistance (columnSumBody gridBody) RetainedHorizontalLogDerivativeDiagonal.body
       M X Y A (unit T) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [z' := hz, c' := hc, large := hL, orbitPrecision := hf] using [subst_bounded,
+      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, subst_lt, subst_sampleCount, PTm.subst_add,
+      subst_le, PTm.subst_mul, subst_unit, PTm.subst_num]
     let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
     let a' := Syn.shift a
     let T' := Syn.shift T
@@ -106,20 +108,8 @@ theorem orbit_sum_error (a T d z c j C : PTm n)
     have ei : Δ ⊢[PRAAx] lt e (succ (D+D)) := by
       simpa only [Δ, e, D, M, Syn.shift, PTm.subst_add, ConciseIPRA.PTm.subst_succ] using
         (Prf.hyp0 : Δ ⊢[PRAAx] lt e (Syn.shift M))
-    have z' : Δ ⊢[PRAAx] bounded Z one one := by
-      simpa only [Z, Fm.shift, Syn.shift, subst_bounded,
-        ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hz.shift.wk
-    have c' : Δ ⊢[PRAAx] bounded v B one := by
-      simpa only [v, B, Fm.shift, Syn.shift, subst_bounded,
-        ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hc.shift.wk
-    have large : Δ ⊢[PRAAx] lt (J+succ (D+D)) (sampleCount a') := by
-      simpa only [J, D, a', Fm.shift, Syn.shift, subst_lt, subst_sampleCount, PTm.subst_add,
-        ConciseIPRA.PTm.subst_succ] using hL.shift.wk
     have room : Δ ⊢[PRAAx] lt (J+succ e) (sampleCount a') :=
       lt_of_le_of_lt (add_le_add_left J (Order.succ_le_succ (Order.le_of_lt_succ ei))) large
-    have orbitPrecision : Δ ⊢[PRAAx] le (num 4*unit a'*unit a') (unit T') := by
-      simpa only [a', T', Fm.shift, Syn.shift, subst_le, PTm.subst_add, PTm.subst_mul, subst_unit,
-        PTm.subst_num, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hf.shift.wk
     have norm := weighted_coefficient_bound D Z e (Order.le_of_lt_succ ei) z'
     have err := column_error a' T' D Z v J e (coefficientCap D) B norm c' room orbitPrecision
     have lhs := column_sum_at (Γ := Δ) gridBody e (sampleCount a') (data (samples a' T') D Z v J)
@@ -130,7 +120,7 @@ theorem orbit_sum_error (a T d z c j C : PTm n)
           (RetainedHorizontalLogDerivativeDiagonal.data D Z v J (sampleCount a')))
         (columnBudget a' D B) (unit T') :=
       GaussianRationalDistanceOrder.distance_congr lhs.eqSymm rhs.eqSymm (.eqRefl _) (.eqRefl _) err
-    simpa only [Δ, a', T', D, Z, v, J, B, e, S, N, X, Y, A, Syn.shift, subst_pairT, subst_samples,
+    simpa [Δ, a', T', D, Z, v, J, B, e, S, N, X, Y, A, Syn.shift, subst_pairT, subst_samples,
       subst_sampleCount, subst_columnBudget, subst_unit, RetainedHorizontalLogDerivativeGrid.subst_data,
       RetainedHorizontalLogDerivativeDiagonal.subst_data] using paid
   exact GaussianRationalDistanceOrder.distance_congr (orbit_by_degree a T d z c j).eqSymm

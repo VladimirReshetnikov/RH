@@ -106,12 +106,10 @@ theorem bin_caps_of_native_count (mask : PTm 2) (q J R p : PTm n) (hq : Γ ⊢[P
         ap2 (sumF mask) (length (Syn.shift R)) (entry (Syn.shift p) (var 0)))
       (num 45*upperNumerator (Syn.shift q) (var 0) (num 16)))) :
     Γ ⊢[PRAAx] binCaps mask chargeBody J R chargeDenominator q p := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [qpos := hq] using [subst_le, one, PTm.subst_succ, PTm.subst_zero]
   let s (t : PTm n) := Syn.shift t
   let j : PTm (n+1) := var 0
   let Δ := lt j (succ (s J)) :: Γ.map Fm.shift
-  have qpos : Δ ⊢[PRAAx] le one (s q) := by
-    simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, one, PTm.subst_succ, PTm.subst_zero] using hq.shift.wk
   have hbin := h.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt j (succ (s J)))
   have eq := charge_body_at (Γ := Δ) (s q) j
   have pay := le_congr (.eqRefl _) eq.eqSymm (charge_pays_one (s q) j qpos)

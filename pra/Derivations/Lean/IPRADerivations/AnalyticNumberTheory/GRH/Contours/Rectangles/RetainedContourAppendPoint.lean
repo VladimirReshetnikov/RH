@@ -63,15 +63,10 @@ theorem append_point_cases (R P i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length (app
 
 theorem append_point_canonical (R P : PTm n) (hR : Γ ⊢[PRAAx] canonicalCoefficients R)
     (hP : Γ ⊢[PRAAx] canonical P) : Γ ⊢[PRAAx] canonicalCoefficients (appendPoint R P) := by
-  refine .allI (.impI ?_)
+  ipra_enter [live] with [canR := hR, canP := hP] using [subst_canonicalCoefficients, subst_canonical]
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (appendPoint (s R) (s P))) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt i (length (appendPoint (s R) (s P))) := Prf.hyp0
-  have canR : Δ ⊢[PRAAx] canonicalCoefficients (s R) := by
-    simpa only [s,Δ,Syn.shift,Fm.shift,subst_canonicalCoefficients] using hR.shift.wk
-  have canP : Δ ⊢[PRAAx] canonical (s P) := by
-    simpa only [s,Δ,Syn.shift,Fm.shift,subst_canonical] using hP.shift.wk
   have cases := append_point_cases (s R) (s P) i live
   have out : Δ ⊢[PRAAx] canonical (entry (appendPoint (s R) (s P)) i) :=
     cases.orE (canonical_congr Prf.hyp0.andE₂ (canonical_coefficient_at (s R) i canR.wk Prf.hyp0.andE₁))
@@ -91,17 +86,12 @@ private theorem height_gap_congr (S t b E r r' : PTm n) (e : Γ ⊢[PRAAx] r ≐
 theorem append_height_guard (R P S t b E : PTm n) (hR : Γ ⊢[PRAAx] heightGuard R S t b one E)
     (hP : Γ ⊢[PRAAx] le (one*rootGapDenominator S P) (E*rootGapNumerator S t b P)) :
     Γ ⊢[PRAAx] heightGuard (appendPoint R P) S t b one E := by
-  refine .allI (.impI ?_)
+  ipra_enter [live] with [gR := hR, gP := hP] using [subst_heightGuard, one, PTm.subst_succ, PTm.subst_zero,
+    subst_le, PTm.subst_mul, subst_rootGapDenominator, subst_rootGapNumerator]
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (appendPoint (s R) (s P))) :: Γ.map Fm.shift
   let r := entry (appendPoint (s R) (s P)) i
-  have live : Δ ⊢[PRAAx] lt i (length (appendPoint (s R) (s P))) := Prf.hyp0
-  have gR : Δ ⊢[PRAAx] heightGuard (s R) (s S) (s t) (s b) one (s E) := by
-    simpa only [s,Δ,Syn.shift,Fm.shift,subst_heightGuard,one,PTm.subst_succ,PTm.subst_zero] using hR.shift.wk
-  have gP : Δ ⊢[PRAAx] le (one*rootGapDenominator (s S) (s P)) (s E*rootGapNumerator (s S) (s t) (s b) (s P)) := by
-    simpa only [s,Δ,Syn.shift,Fm.shift,subst_le,PTm.subst_mul,one,PTm.subst_succ,PTm.subst_zero,subst_rootGapDenominator,
-      subst_rootGapNumerator] using hP.shift.wk
   have out := (append_point_cases (s R) (s P) i live).orE
     (height_gap_congr (s S) (s t) (s b) (s E) r (entry (s R) i) Prf.hyp0.andE₂
       (height_guard_at (s R) (s S) (s t) (s b) one (s E) i gR.wk Prf.hyp0.andE₁))
@@ -121,17 +111,12 @@ private theorem real_gap_congr (J X S E r r' : PTm n) (e : Γ ⊢[PRAAx] r ≐ r
 theorem append_real_guard (R P J X S E : PTm n) (hR : Γ ⊢[PRAAx] realGuard R J X S one E)
     (hP : Γ ⊢[PRAAx] le (one*rootGapDenominator S P) (E*realGapNumerator J X S P)) :
     Γ ⊢[PRAAx] realGuard (appendPoint R P) J X S one E := by
-  refine .allI (.impI ?_)
+  ipra_enter [live] with [gR := hR, gP := hP] using [subst_realGuard, one, PTm.subst_succ, PTm.subst_zero,
+    subst_le, PTm.subst_mul, subst_rootGapDenominator, subst_realGapNumerator]
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (appendPoint (s R) (s P))) :: Γ.map Fm.shift
   let r := entry (appendPoint (s R) (s P)) i
-  have live : Δ ⊢[PRAAx] lt i (length (appendPoint (s R) (s P))) := Prf.hyp0
-  have gR : Δ ⊢[PRAAx] realGuard (s R) (s J) (s X) (s S) one (s E) := by
-    simpa only [s,Δ,Syn.shift,Fm.shift,subst_realGuard,one,PTm.subst_succ,PTm.subst_zero] using hR.shift.wk
-  have gP : Δ ⊢[PRAAx] le (one*rootGapDenominator (s S) (s P)) (s E*realGapNumerator (s J) (s X) (s S) (s P)) := by
-    simpa only [s,Δ,Syn.shift,Fm.shift,subst_le,PTm.subst_mul,one,PTm.subst_succ,PTm.subst_zero,subst_rootGapDenominator,
-      subst_realGapNumerator] using hP.shift.wk
   have out := (append_point_cases (s R) (s P) i live).orE
     (real_gap_congr (s J) (s X) (s S) (s E) r (entry (s R) i) Prf.hyp0.andE₂
       (real_guard_at (s R) (s J) (s X) (s S) one (s E) i gR.wk Prf.hyp0.andE₁))
@@ -183,18 +168,15 @@ private theorem right_ne_congr (J r r' : PTm n) (eq : Γ ⊢[PRAAx] r ≐ r')
 theorem append_right_avoids (R P J S X U : PTm n) (hR : Γ ⊢[PRAAx] rightAvoids R J S X U)
     (hP : Γ ⊢[PRAAx] neg (realPositive J P ≐ two*rawDen P+realNegative P)) :
     Γ ⊢[PRAAx] rightAvoids (appendPoint R P) J S X U := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, hin1] with [rows := hR, point := hP] using [subst_rightAvoids, subst_neg, Fm.subst_eq,
+    subst_realPositive, subst_realNegative, subst_rawDen, PTm.subst_mul, PTm.subst_add, two, one,
+    PTm.subst_succ, PTm.subst_zero]
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let r := entry (appendPoint (s R) (s P)) i
   let Δ := (crossingBit (s J) (s S) (s X) (s U) r ≐ one) :: lt i (length (appendPoint (s R) (s P))) :: Γ.map Fm.shift
   have live : Δ ⊢[PRAAx] lt i (length (appendPoint (s R) (s P))) := .hyp1
   have hit : Δ ⊢[PRAAx] crossingBit (s J) (s S) (s X) (s U) r ≐ one := .hyp0
-  have rows : Δ ⊢[PRAAx] rightAvoids (s R) (s J) (s S) (s X) (s U) := by
-    simpa only [s,Δ,Syn.shift,Fm.shift,subst_rightAvoids] using hR.shift.wk.wk
-  have point : Δ ⊢[PRAAx] neg (realPositive (s J) (s P) ≐ two*rawDen (s P)+realNegative (s P)) := by
-    simpa only [s,Δ,Syn.shift,Fm.shift,subst_neg,Fm.subst_eq,subst_realPositive,subst_realNegative,
-      subst_rawDen,PTm.subst_mul,PTm.subst_add,two,one,PTm.subst_succ,PTm.subst_zero] using hP.shift.wk.wk
   have cases := append_point_cases (s R) (s P) i live
   have out : Δ ⊢[PRAAx] neg (realPositive (s J) r ≐ two*rawDen r+realNegative r) := by
     refine .orE cases ?_ (right_ne_congr (s J) r (s P) .hyp0 point.wk)
@@ -214,15 +196,13 @@ same extended packet. -/
 theorem clearance_of_right_avoids (R J S X U T E : PTm n)
     (h : Γ ⊢[PRAAx] rightAvoids R J S X U) :
     Γ ⊢[PRAAx] crossedRightClearance R J S X U T (E+commonDenominator R) := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, hin1] with [rows := h] using [subst_rightAvoids]
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let r := entry (s R) i
   let Δ := (crossingBit (s J) (s S) (s X) (s U) r ≐ one) :: lt i (length (s R)) :: Γ.map Fm.shift
   have live : Δ ⊢[PRAAx] lt i (length (s R)) := .hyp1
   have hit : Δ ⊢[PRAAx] crossingBit (s J) (s S) (s X) (s U) r ≐ one := .hyp0
-  have rows : Δ ⊢[PRAAx] rightAvoids (s R) (s J) (s S) (s X) (s U) := by
-    simpa only [s,Δ,Syn.shift,Fm.shift,subst_rightAvoids] using h.shift.wk.wk
   have paid := le_trans (root_denominator_le_common (s R) i live) (le_add_left (commonDenominator (s R)) (s E))
   have gap := right_clearance_of_ne (s J) (s T) (s E+commonDenominator (s R)) r paid
     (avoid_at (s R) (s J) (s S) (s X) (s U) i rows live hit)

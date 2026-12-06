@@ -111,9 +111,8 @@ private theorem failure_mass (score : PTm 2) (x J R N B : PTm n)
     rw [shift_pairT]
     exact weighted_at (Γ := Δ) (sh K) (sh y) i
   have pointwise : Γ ⊢[PRAAx] le (T*K) (ap2 (sumF (PairedSum.mixB score weightedBadBody)) T z) := by
-    refine uniform_bound_le_sum (PairedSum.mixB score weightedBadBody) (.allI (.impI ?_))
-    have now : Δ ⊢[PRAAx] lt (sh N) (findMark score (sh x) (sh J) (sh R) (sh N) (sh B)) := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_lt, subst_findMark] using fail.shift.wk
+    refine uniform_bound_le_sum (PairedSum.mixB score weightedBadBody) ?_
+    ipra_enter [hin] with [now := fail] using [sh, subst_lt, subst_findMark]
     have hi : Δ ⊢[PRAAx] lt i (succ (sh N)) := by
       rw [← show sh T = succ (sh N) by simp only [T, sh, Syn.shift, PTm.subst_succ]]
       exact Prf.hyp0

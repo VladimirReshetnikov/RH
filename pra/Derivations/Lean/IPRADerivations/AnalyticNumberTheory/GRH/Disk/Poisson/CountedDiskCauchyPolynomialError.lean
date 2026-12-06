@@ -60,7 +60,7 @@ theorem paid_polynomial_mean (C d w k : PTm n)
   let y := GaussianRationalPowerExpansion.data C d w
   let B := initialBound C (succ d)
   have rows : Γ ⊢[PRAAx] termsDistance degreeBody termBody (succ d) x y B (unit r) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [wb := hw] using [subst_bounded, PTm.subst_zero, PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift (succ d)) :: Γ.map Fm.shift
     let A := Syn.shift C
     let D := Syn.shift d
@@ -73,8 +73,6 @@ theorem paid_polynomial_mean (C d w k : PTm n)
     let j : PTm (n+1) := var 0
     have slot : Δ ⊢[PRAAx] lt j (succ D) := by
       simpa only [Δ,D,j,Syn.shift,PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt j (Syn.shift (succ d)))
-    have wb : Δ ⊢[PRAAx] bounded W one one := by
-      simpa only [W,Fm.shift,Syn.shift,subst_bounded,PTm.subst_zero,PTm.subst_succ] using hw.shift.wk
     have count : Δ ⊢[PRAAx] le (succ D) N :=
       le_trans (binary_length_correct _).andE₁
         (pw_le_pw_exp (Common.one_le_succ one) (le_succ_self P))

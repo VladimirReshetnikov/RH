@@ -84,7 +84,8 @@ theorem diagonal_sum (d z c j N : PTm n)
   have hk : Γ ⊢[PRAAx] lt k M :=
     lt_of_lt_of_le hkd (Order.succ_le_succ (le_add_right d d))
   have read : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum body M (data d z c j N) ≐ slotSum k M U := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded body slotBody M _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded body slotBody M _ _ ?_
+    ipra_enter [hin] with [hD := hd] using [subst_le, ConciseIPRA.PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
     let D := Syn.shift d
     let Z := Syn.shift z
@@ -95,8 +96,6 @@ theorem diagonal_sum (d z c j N : PTm n)
     have hJ : Δ ⊢[PRAAx] le one J := by
       simpa only [J, Fm.shift, Syn.shift, subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
         using hj.shift.wk
-    have hD : Δ ⊢[PRAAx] le J (succ D) := by
-      simpa only [D, J, Fm.shift, Syn.shift, subst_le, ConciseIPRA.PTm.subst_succ] using hd.shift.wk
     simpa only [Δ, D, Z, C, J, Q, i, k, U, Syn.shift, PTm.subst_pred, subst_pairT,
       subst_data, subst_target] using
       ((body_at (Γ := Δ) D Z C J Q i).eqTrans

@@ -182,12 +182,10 @@ private theorem clear_body_at (J R N b : PTm n) :
 
 private theorem clear_of_row_zero (J R N b : PTm n) (hz : Γ ⊢[PRAAx] badRow J R N b ≐ zero) :
     Γ ⊢[PRAAx] clearAt J R N b := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [zeroRow := hz] using [badRow, Fm.subst_eq, subst_ap2, subst_pairT, subst_length,
+    subst_data, PTm.subst_zero]
   let s (t : PTm n) := Syn.shift t
   let Δ := lt (var 0) (length (s R)) :: Γ.map Fm.shift
-  have zeroRow : Δ ⊢[PRAAx] badRow (s J) (s R) (s N) (s b) ≐ zero := by
-    simpa only [Δ, s, badRow, Fm.shift, Fm.subst_eq, subst_ap2, subst_pairT, subst_length,
-      subst_data, PTm.subst_zero, Syn.shift] using hz.shift.wk
   have cell := sum_zero_elim (rowB badMatrix) zeroRow (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (length (s R)))
   rw [inst2_rowB] at cell
   exact LeanProofs.IPRA.AnalyticNumberTheory.PhiDivides.sg_zero_inv

@@ -107,13 +107,11 @@ theorem phase_envelope (N S U K j R : PTm n)
     Γ ⊢[PRAAx] GaussianFastValueCut.rawEnvelope exponentDifferenceF
       (exponentDifferenceData N (K*U) j (K*S) N U (quo j K) S)
       (GaussianNameBounds.U logF N) S (two*R+num 6) := by
-  refine .allI ?_
+  ipra_enter with [hR' := hR] using [GaussianRationalMetric.subst_bounded, ComplexPhase.subst_coefficient,
+    quo, subst_ap2, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let s (z : PTm n) := Syn.shift z
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
-  have hR' : Δ ⊢[PRAAx] bounded (coefficient (s U) (quo (s j) (s K)) (s S)) (s R) one := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,GaussianRationalMetric.subst_bounded,ComplexPhase.subst_coefficient,
-      quo,subst_ap2,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hR.shift
   have hN' : Δ ⊢[PRAAx] le one (s N) := Order.shift_one_le hN
   have hS' : Δ ⊢[PRAAx] le one (s S) := Order.shift_one_le hS
   have d := exponent_distance (s N) p (s S) (s U) (s K) (s j) (s R) hN' hS' (Order.shift_one_le hK) hR'

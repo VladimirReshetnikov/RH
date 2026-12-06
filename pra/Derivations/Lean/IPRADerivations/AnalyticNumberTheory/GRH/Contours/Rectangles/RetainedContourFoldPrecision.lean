@@ -80,17 +80,15 @@ theorem per_root_precision (R V W' W M B A C D : PTm n)
       (length R*(M*(B*C))) (A*D) := by
   have cols : Γ ⊢[PRAAx] termsDistance (columnSumBody rootCell) (columnSumBody rootCell) (length R)
       (pairT M (foldData R V W')) (pairT M (foldData R V W)) (M*(B*C)) (A*D) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [wb := hw] using [subst_weightDistances]
     let s (x : PTm n) := Syn.shift x
     let i : PTm (n+1) := var 0
     let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-    have wb : Δ ⊢[PRAAx] weightDistances (s W') (s W) (s M) (s C) (s D) := by
-      simpa only [Δ,s,Syn.shift,Fm.shift,subst_weightDistances] using hw.shift.wk
     have bounds : Δ ⊢[PRAAx] columnBounds (s R) (s V) (s M) i (s B) (s A) :=
       .impE hf.allOpen.wk Prf.hyp0
     have diff := column_distance (s R) (s V) (s W') (s W) (s M) i (s B) (s A) (s C) (s D)
       (Order.shift_one_le hA).wk (Order.shift_one_le hD).wk wb bounds
-    simpa only [s,i,Δ,Syn.shift,subst_length,subst_foldData,subst_pairT,PTm.subst_mul] using
+    simpa [s,i,Δ,Syn.shift,subst_length,subst_foldData,subst_pairT,PTm.subst_mul] using
       distance_congr (column_sum_at rootCell i (s M) (foldData (s R) (s V) (s W'))).eqSymm
         (column_sum_at rootCell i (s M) (foldData (s R) (s V) (s W))).eqSymm
         (.eqRefl _) (.eqRefl _) diff

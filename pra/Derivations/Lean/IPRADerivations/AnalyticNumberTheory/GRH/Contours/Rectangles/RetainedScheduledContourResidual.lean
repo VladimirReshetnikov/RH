@@ -75,13 +75,11 @@ def crossedRightClearance (R J S L U T E : PTm n) : Fm PTm n :=
 private theorem crossed_clearance_of_real_guard (R J S L U T E : PTm n)
     (hr : Γ ⊢[PRAAx] realGuard R J (two*T) T one E) :
     Γ ⊢[PRAAx] crossedRightClearance R J S L U T E := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, hin1] with [hg := hr]
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let r := entry (s R) i
   let Δ := (crossingBit (s J) (s S) (s L) (s U) r ≐ one) :: lt i (length (s R)) :: Γ.map Fm.shift
-  have hg : Δ ⊢[PRAAx] realGuard (s R) (s J) (two*s T) (s T) one (s E) := by
-    simpa [Δ,r,i,s,Fm.shift,Syn.shift] using hr.shift.wk.wk
   exact real_guard_at (s R) (s J) (two*s T) (s T) one (s E) i hg .hyp1
 
 /-- Apply the contour estimate to every live occurrence at a paid mesh
@@ -248,9 +246,7 @@ private theorem clearance_guard_widen {P : Fm PTm (n+1)} {den gap : PTm (n+1)} {
     (h : Γ ⊢[PRAAx] Fm.all (P ⟶ le den (Syn.shift E*gap)))
     (leEW : Γ ⊢[PRAAx] le E W) :
     Γ ⊢[PRAAx] Fm.all (P ⟶ le den (Syn.shift W*gap)) := by
-  refine .allI (.impI ?_)
-  have grow : P :: Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift E) (Syn.shift W) := by
-    simpa only [Fm.shift, subst_le, Syn.shift] using leEW.shift.wk
+  ipra_enter [hin] with [grow := leEW] using [subst_le]
   exact le_trans (.impE h.allOpen.wk .hyp0) (mul_le_mul_right gap grow)
 
 theorem height_guard_widen (R S a b E W : PTm n)
@@ -274,7 +270,10 @@ private theorem crossed_clearance_from_split (q ordinal J k S L U H T E : PTm n)
     (Γ ⊢[PRAAx] canonicalCoefficients R) →
     (Γ ⊢[PRAAx] crossedRightClearance R J S L U T (E+commonDenominator R)) := by
   intro O R can
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, hin1] with [hos := ho, hJs := hJ, hks := hk, hUs := hU, hss := hs] using [subst_lt,
+    GeneratedExponentTables.subst_count, subst_le, PTm.subst_add, PTm.subst_num, PTm.subst_mul, O,
+    Fm.subst_eq, NonprincipalExponentTaylorSplit.subst_status, GeneratedExponentTables.subst_block,
+    subst_fstT, subst_sndT, subst_entry, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let r := entry (s R) i
@@ -284,18 +283,6 @@ private theorem crossed_clearance_from_split (q ordinal J k S L U H T E : PTm n)
   have eR : s R = Rs := by
     simp only [s,R,O,Os,Rs,Syn.shift,NonprincipalExponentTaylorSplit.subst_roots,
       GeneratedExponentTables.subst_block,subst_fstT,subst_sndT,subst_entry]
-  have hos : Δ ⊢[PRAAx] lt (s ordinal) (count (s q)) := by
-    simpa only [s,Syn.shift,Fm.shift,subst_lt,GeneratedExponentTables.subst_count] using ho.shift.wk.wk
-  have hJs : Δ ⊢[PRAAx] le (s H) (s J+num 8) := by
-    simpa only [s,Syn.shift,Fm.shift,subst_le,PTm.subst_add,PTm.subst_num] using hJ.shift.wk.wk
-  have hks : Δ ⊢[PRAAx] le (num 550) (s k) := by
-    simpa only [s,Syn.shift,Fm.shift,subst_le,PTm.subst_num] using hk.shift.wk.wk
-  have hUs : Δ ⊢[PRAAx] le (s U) (s S*s H) := by
-    simpa only [s,Syn.shift,Fm.shift,subst_le,PTm.subst_mul] using hU.shift.wk.wk
-  have hss : Δ ⊢[PRAAx] status (sndT Os) (s q) (fstT Os) (s J) (s k) ≐ one := by
-    simpa only [O,Os,s,Syn.shift,Fm.shift,Fm.subst_eq,NonprincipalExponentTaylorSplit.subst_status,
-      GeneratedExponentTables.subst_block,subst_fstT,subst_sndT,subst_entry,one,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hs.shift.wk.wk
   have cans : Δ ⊢[PRAAx] canonicalCoefficients (s R) :=
     by simpa [s,Δ,Fm.shift,Syn.shift] using can.shift.wk.wk
   have live : Δ ⊢[PRAAx] lt i (length (s R)) := .hyp1

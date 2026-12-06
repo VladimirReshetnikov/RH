@@ -40,11 +40,10 @@ theorem radius_at (J R j : PTm n) (top : Bool) (hj : Γ ⊢[PRAAx] lt j (succ J)
 
 theorem radius_table_in_range (J R : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] radiusTableInRange J R (radiusTable J R top) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hj]
   let s (t : PTm n) := Syn.shift t
   let j : PTm (n+1) := var 0
   let Δ := lt j (succ (s J)) :: Γ.map Fm.shift
-  have hj : Δ ⊢[PRAAx] lt j (succ (s J)) := Prf.hyp0
   have e := radius_at (s J) (s R) j top hj
   have paid := le_congr e.eqSymm (.eqRefl _) (radius_mark_at_in_range (binCenter (s J) j top) (s R))
   simpa only [s,j,Δ,Syn.shift,subst_radiusTable] using paid

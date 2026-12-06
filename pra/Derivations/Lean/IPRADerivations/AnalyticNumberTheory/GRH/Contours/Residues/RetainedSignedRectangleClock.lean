@@ -43,24 +43,20 @@ theorem right_factor_bounds (q ordinal J k H S U A B : PTm n)
 private theorem height_guard_mono (R S a b A B B' : PTm n)
     (h : Γ ⊢[PRAAx] heightGuard R S a b A B) (hB : Γ ⊢[PRAAx] le B B') :
     Γ ⊢[PRAAx] heightGuard R S a b A B' := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [g := h] using [subst_heightGuard]
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have g : Δ ⊢[PRAAx] heightGuard (s R) (s S) (s a) (s b) (s A) (s B) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_heightGuard] using h.shift.wk
   exact le_trans (height_guard_at _ _ _ _ _ _ i g Prf.hyp0)
     (mul_le_mul_right _ (Order.shift_le hB).wk)
 
 private theorem real_guard_mono (R J L S A B B' : PTm n)
     (h : Γ ⊢[PRAAx] realGuard R J L S A B) (hB : Γ ⊢[PRAAx] le B B') :
     Γ ⊢[PRAAx] realGuard R J L S A B' := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [g := h] using [subst_realGuard]
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have g : Δ ⊢[PRAAx] realGuard (s R) (s J) (s L) (s S) (s A) (s B) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_realGuard] using h.shift.wk
   exact le_trans (real_guard_at _ _ _ _ _ _ i g Prf.hyp0)
     (mul_le_mul_right _ (Order.shift_le hB).wk)
 

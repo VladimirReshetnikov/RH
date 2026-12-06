@@ -117,14 +117,12 @@ theorem assigned_tight_radius (J S X U R j : PTm n) (top : Bool)
       (crossingBit (Syn.shift J) (Syn.shift S) (Syn.shift X) (Syn.shift U) (entry (Syn.shift R) (var 0)) ≐ one ⟶
         strictInterior (Syn.shift J) (Syn.shift S) (Syn.shift X) (Syn.shift U) (entry (Syn.shift R) (var 0))))) :
     Γ ⊢[PRAAx] selectedRadiusAt (mask top) R (data J S X U R j) (binCenter J j top) (num 13) (num 14) := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [live, hit]
   let s (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let r := entry (s R) i
   let d := data (s J) (s S) (s X) (s U) (s R) (s j)
   let Δ := (inst2 (mask top) i d ≐ one) :: lt i (length (s R)) :: Γ.map Fm.shift
-  have hit : Δ ⊢[PRAAx] inst2 (mask top) i d ≐ one := Prf.hyp0
-  have live : Δ ⊢[PRAAx] lt i (length (s R)) := Prf.hyp1
   have atBin := (assigned_bit_iff (Γ := Δ) (s J) (s S) (s X) (s U) r (s j) top).iffMp
     ((mask_at (s J) (s S) (s X) (s U) (s R) (s j) i top).eqSymm.eqTrans hit)
   have inside := (strict.allOpen.wk.wk.impE live).impE atBin.andE₁

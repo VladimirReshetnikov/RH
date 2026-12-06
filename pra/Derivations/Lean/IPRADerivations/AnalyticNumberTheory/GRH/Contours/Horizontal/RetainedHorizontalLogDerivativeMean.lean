@@ -81,7 +81,7 @@ private theorem weighted_sum_bound_at_radius (a T X z b : PTm n)
   let C : PTm n := embed (fraction (two*(succ b*succ b)) one)
   have rows : Γ ⊢[PRAAx] rowBounds weightedBody (multiplyBody weightBody) N
       (weightedData S X z) (pairT C X) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [vz := hz] using [subst_bounded, PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     let i : PTm (n+1) := var 0
     let A := Syn.shift a
@@ -97,8 +97,6 @@ private theorem weighted_sum_bound_at_radius (a T X z b : PTm n)
       simpa only [Δ, i, A, N, Syn.shift, subst_sampleCount] using
         (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift N))
     have hb' : Δ ⊢[PRAAx] le one b' := (Order.shift_one_le hb).wk
-    have vz : Δ ⊢[PRAAx] bounded V b' (succ b') := by
-      simpa only [V, b', Fm.shift, Syn.shift, subst_bounded, PTm.subst_succ] using hz.shift.wk
     have shifted : Γ.map Fm.shift ⊢[PRAAx] nonnegativeRows X' (Syn.shift N) := by
       simpa only [X', Fm.shift, Syn.shift, subst_nonnegativeRows] using hX.shift
     have rules : Δ ⊢[PRAAx] lt i (Syn.shift N) ⟶ sign x := by

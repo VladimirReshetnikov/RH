@@ -36,12 +36,10 @@ The weighted same-mark receiver consumes one such proof for each sign. -/
 theorem native_count_caps_of_bin_charts (mask : PTm 2) (q J R p : PTm n) (center chart lead : PTm (n+1))
     (hq : Γ ⊢[PRAAx] le one q) (h : Γ ⊢[PRAAx] binChartBounds mask q J R p center chart lead) :
     Γ ⊢[PRAAx] nativeCountCaps mask q J R p := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [qpos := hq] using [subst_le, one, PTm.subst_succ, PTm.subst_zero]
   let j : PTm (n+1) := var 0
   let live := lt j (succ (Syn.shift J))
   let Δ := live :: Γ.map Fm.shift
-  have qpos : Δ ⊢[PRAAx] le one (Syn.shift q) := by
-    simpa only [Δ,Fm.shift,Syn.shift,subst_le,one,PTm.subst_succ,PTm.subst_zero] using hq.shift.wk
   have data := h.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] live)
   exact native_count_of_full_chart mask (Syn.shift q) j (Syn.shift R) (entry (Syn.shift p) j) center chart lead
     qpos data.andE₁ data.andE₂.andE₁ data.andE₂.andE₂.andE₁ data.andE₂.andE₂.andE₂.andE₁ data.andE₂.andE₂.andE₂.andE₂

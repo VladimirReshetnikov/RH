@@ -108,10 +108,8 @@ theorem bin_split_product (S B T J j : PTm n) (top : Bool)
     (hs : Γ ⊢[PRAAx] status S B ≐ one) :
     Γ ⊢[PRAAx] fullProductLaw (binSplitChart S B T J j top) (returnedRoots S B T)
       (binCenter J j top) (chartLeading S B T) := by
-  refine .allI ?_
+  ipra_enter with [h := hs]
   let s (t : PTm n) := Syn.shift t
-  have h : Γ.map Fm.shift ⊢[PRAAx] status (s S) (s B) ≐ one := by
-    simpa [s,Fm.shift,Syn.shift] using hs.shift
   simpa only [s,Syn.shift,subst_binSplitChart,GaussianTaylorSplitCore.subst_returnedRoots,
     subst_binCenter,subst_chartLeading] using
     bin_split_product_at (s S) (s B) (s T) (s J) (s j) (var 0) top h

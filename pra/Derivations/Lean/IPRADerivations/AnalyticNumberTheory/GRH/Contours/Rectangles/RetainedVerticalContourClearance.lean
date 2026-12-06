@@ -107,12 +107,10 @@ theorem root_norms_of_real_guard (R J x S a b A B : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B)
     (hg : Γ ⊢[PRAAx] realGuard R J x S A B) :
     Γ ⊢[PRAAx] rootNormGuard R (centered J x S a b) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hh := hg] using [subst_realGuard]
   let s (p : PTm n) := Syn.shift p
   let j : PTm (n+1) := var 0
   let Δ := lt j (length (s R)) :: Γ.map Fm.shift
-  have hh : Δ ⊢[PRAAx] realGuard (s R) (s J) (s x) (s S) (s A) (s B) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_realGuard] using hg.shift.wk
   have ha : Δ ⊢[PRAAx] le one (s A) := (Order.shift_one_le hA).wk
   have hb : Δ ⊢[PRAAx] le one (s B) := (Order.shift_one_le hB).wk
   have fl := factor_real_lower (s J) (s x) (s S) (s a) (s b) (entry (s R) j) (s A) (s B)

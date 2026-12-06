@@ -178,14 +178,11 @@ private theorem selected_bounds (mask : PTm 2) (R p center A B : PTm n)
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       (canonical (entry (Syn.shift U) (var 0)) ⋏ bounded (entry (Syn.shift U) (var 0)) (Syn.shift A) (Syn.shift B))) := by
   intro N U
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [binary' := binary, radius' := radius] using [subst_binaryMask,
+    subst_selectedRadiusAt]
   let s (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (s N) :: Γ.map Fm.shift
-  have binary' : Δ ⊢[PRAAx] binaryMask mask (s R) (s p) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_binaryMask] using binary.shift.wk
-  have radius' : Δ ⊢[PRAAx] selectedRadiusAt mask (s R) (s p) (s center) (s A) (s B) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_selectedRadiusAt] using radius.shift.wk
   have hi : Δ ⊢[PRAAx] lt i (binCount mask (s R) (s p)) := by
     simpa only [Δ,N,s,Syn.shift,subst_binCount] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s N))
   have eq := selected_entry mask (s R) (s p) (s center) i hi

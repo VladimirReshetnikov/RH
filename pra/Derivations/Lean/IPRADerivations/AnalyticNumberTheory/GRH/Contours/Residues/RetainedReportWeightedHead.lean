@@ -69,18 +69,15 @@ theorem head_weight_exact_before (J H N : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (sum_singleton weightBody x).eqTrans ((weight_body_at J H zero).eqTrans
       (RetainedLeftBinWeights.weight_numerator_at_zero J H zero (.eqRefl _)))
   refine (congrAp2 (sumF weightBody) splitAt (.eqRefl x)).eqTrans ((sum_split weightBody one M x).eqTrans (congrAdd base ?_))
-  refine sum_scale_bounded (offB weightBody) hB M (two*F) F (pairT one x) (.allI (.impI ?_))
+  refine sum_scale_bounded (offB weightBody) hB M (two*F) F (pairT one x) ?_
+  ipra_enter [hin] with [hs' := hs, up := hJ] using [Fm.subst_eq, PTm.subst_succ, subst_le]
   let s (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
   let Δ := lt i (s M) :: Γ.map Fm.shift
   let F' := fact (succ (s J))
   let j := succ i
-  have hs' : Δ ⊢[PRAAx] s N ≐ succ (s M) := by
-    simpa only [Δ,s,Syn.shift,Fm.shift,Fm.subst_eq,PTm.subst_succ] using hs.shift.wk
   have hlt : Δ ⊢[PRAAx] lt j (s N) := lt_congr (.eqRefl _) hs'.eqSymm
     (Order.succ_le_succ (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s M)))
-  have up : Δ ⊢[PRAAx] le (s N) (succ (s J)) := by
-    simpa only [Δ,s,Syn.shift,Fm.shift,subst_le,PTm.subst_succ] using hJ.shift.wk
   have jJ := Common.le_of_lt_succ (lt_of_lt_of_le hlt up)
   have hb : Δ ⊢[PRAAx] lt j (s H) := lt_of_lt_of_le hlt (Order.shift_le hH).wk
   have jForm : Δ ⊢[PRAAx] one+i ≐ j := by dsimp only [j]; ipra_ring

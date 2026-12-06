@@ -75,15 +75,14 @@ private theorem no_large_count (J j R N r T : PTm n) (top : Bool)
   let H := succ N*Q
   refine (BlockSum.flatten A (Γ := Γ) (m := succ N) (N := Q) (x := x)
     (Common.pos_of_one_le (mesh_positive R))).eqSymm.eqTrans ?_
-  refine sum_zero_of_bounded (BlockSum.flatB A) (pairT Q x) H (.allI (.impI ?_))
+  refine sum_zero_of_bounded (BlockSum.flatB A) (pairT Q x) H ?_
+  ipra_enter [hin] with [shifted := cap] using [subst_le, subst_safetyDenominator]
   let s (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (s H) :: Γ.map Fm.shift
   let Q' := reportHeightDivisions (s R)
   let X := countData (s J) (s j) (s R) (s N) (s r) (s T)
   let a := quo (var 0) Q'
   let i := rem (var 0) Q'
-  have shifted : Δ ⊢[PRAAx] le (safetyDenominator (s R)) (s T) := by
-    simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, subst_safetyDenominator] using cap.shift.wk
   have read := (BlockSum.flat_at (Γ := Δ) A (var 0) Q' X).eqTrans
     (large_matrix_at (s J) (s j) (s R) (s N) a i (s r) (s T) top)
   simpa only [Δ, s, Syn.shift, Q, Q', x, X, subst_pairT, subst_countData, subst_reportHeightDivisions] using
@@ -164,7 +163,8 @@ private theorem sum_pole_layers (J j R N r E : PTm n) (top : Bool)
       subst_valueRounding, PTm.subst_num, PTm.subst_succ, PTm.subst_mul] using
       le_congr (layer_at (s J) (s j) (s R) (s N) (s r) (var 0) top).eqSymm (.eqRefl _) localBound
   have tail : Γ ⊢[PRAAx] le (ap2 (sumF (offB A)) E (pairT (num 4) x)) (two*(num 4*S)) := by
-    refine sum_le_of_binary_decay (offB A) E (pairT (num 4) x) (num 4*S) (.allI (.impI ?_))
+    refine sum_le_of_binary_decay (offB A) E (pairT (num 4) x) (num 4*S) ?_
+    ipra_enter [hin] with [hgn := hGN] using [subst_le, subst_safetyDenominator]
     let s (u : PTm n) := Syn.shift u
     let Δ := lt (var 0) (s E) :: Γ.map Fm.shift
     let X := costData (s J) (s j) (s R) (s N) (s r)
@@ -172,8 +172,6 @@ private theorem sum_pole_layers (J j R N r E : PTm n) (top : Bool)
     let U : PTm (n+1) := pw two (var 0)
     let C := layerCost (s J) (s j) (s R) (s N) (s r) T top
     let S' := succ (s N)*reportHeightDivisions (s R)*valueRounding (s R)
-    have hgn : Δ ⊢[PRAAx] le (safetyDenominator (s R)) (s N) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, subst_safetyDenominator] using hGN.shift.wk
     have paid := rectangle_layer_scaled (s J) (s j) (s R) (s N) (s r) T top hgn
       (pw_one_le Common.one_le_two (num 4+var 0))
     have split : Δ ⊢[PRAAx] T ≐ num 16*U :=

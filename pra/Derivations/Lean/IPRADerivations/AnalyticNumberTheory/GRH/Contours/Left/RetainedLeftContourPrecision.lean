@@ -59,12 +59,10 @@ theorem weight_rows_later (p t y h S L U : PTm n)
     (hpt : Γ ⊢[PRAAx] le p t) :
     Γ ⊢[PRAAx] weightDistances (weightRows t y h S L U) (weightRows p y h S L U)
       (two*U) (RetainedRealKernelPrecision.precisionNumerator y h) (S*unit p) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hL' := hL] using [subst_le, PTm.subst_mul, PTm.subst_num]
   let s (z : PTm n) := Syn.shift z
   let j : PTm (n+1) := var 0
   let Δ := lt j (two*s U) :: Γ.map Fm.shift
-  have hL' : Δ ⊢[PRAAx] le (s S) (num 4*s L) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,PTm.subst_num] using hL.shift.wk
   have d := weight_later (Γ := Δ) (s p) (s t) (s y) (s h) (s S) (s L) (s U) j
     (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk hL' (Order.shift_le hpt).wk
   have e (v : PTm n) := weight_lookup (Γ := Δ) (s v) (s y) (s h) (s S) (s L) (s U) j Prf.hyp0

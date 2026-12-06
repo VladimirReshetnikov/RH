@@ -164,11 +164,8 @@ theorem cross_agreement (q ordinal J a b tpos tneg den R : PTm n)
   have cf := RetainedTaylorEvaluationName.name_pointCN q ordinal J z (taylor_source q ordinal J a b tpos tneg den R h)
   have cg := RawCharacterGrowingWeightName.name_pointCN q ordinal a b tpos tneg den R h.andE₁
   have diagonal : Γ ⊢[PRAAx] diagonalRate f g x y (comparisonCost q J R) := by
-    refine .allI ?_
+    ipra_enter with [hs := h] using [subst_source]
     let sh (v : PTm n) := Syn.shift v
-    have hs : Γ.map Fm.shift ⊢[PRAAx] source (sh q) (sh ordinal) (sh J) (sh a) (sh b)
-        (sh tpos) (sh tneg) (sh den) (sh R) := by
-      simpa only [sh,Fm.shift,Syn.shift,subst_source] using h.shift
     simpa only [diagonalRate,f,g,x,y,sh,Syn.shift,subst_taylorData,subst_rawData,subst_comparisonCost] using
       distance_symmetric _ _ _ _ (unit_positive (var 0))
         (same_precision (sh q) (sh ordinal) (sh J) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (sh R) (var 0) hs)

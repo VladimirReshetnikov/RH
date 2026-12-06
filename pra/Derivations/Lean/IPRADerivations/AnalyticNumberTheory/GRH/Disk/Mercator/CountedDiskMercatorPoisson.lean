@@ -92,7 +92,8 @@ theorem long_mean_error (S N D k r a T v : PTm n)
   let m := sampleCount a
   have rows : Γ ⊢[PRAAx] termsDistance longBody evaluationBody m
       (longData S N (d+r) Z v) (evaluationData C Z v) (num 13) (unit k) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hB := hS, hV := hv] using [subst_slopesBounded, subst_bounded, PTm.subst_num,
+      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let A := Syn.shift a
     let T' := Syn.shift T
@@ -114,11 +115,6 @@ theorem long_mean_error (S N D k r a T v : PTm n)
     have hE : Δ ⊢[PRAAx] le one E := by
       simpa only [E, Fm.shift, Syn.shift, subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
         using hD.shift.wk
-    have hB : Δ ⊢[PRAAx] slopesBounded B j E := by
-      simpa only [B, j, E, Fm.shift, Syn.shift, subst_slopesBounded] using hS.shift.wk
-    have hV : Δ ⊢[PRAAx] bounded V (num 12) one := by
-      simpa only [V, Fm.shift, Syn.shift, subst_bounded, PTm.subst_num,
-        ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hv.shift.wk
     have dist := paid_polynomial_tail B j E K R ξ hE hB (GaussianRationalPowerAlgebra.unit_bounded ξ unit)
     have weighted := distance_mul_left (le_refl one) (unit_positive K) (weight_bound ξ V unit hV) dist
     have read := distance_congr (long_at B j (e+R) Z' V i).eqSymm (evaluation_at P Z' V i).eqSymm

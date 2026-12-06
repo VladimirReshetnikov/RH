@@ -82,12 +82,11 @@ private theorem right_distributes (a b w : PTm n) : Γ ⊢[PRAAx]
 
 private theorem prefix_succ (d w m : PTm n) (ih : Γ ⊢[PRAAx] prefixLaw d w m) :
     Γ ⊢[PRAAx] prefixLaw d w (succ m) := by
-  refine .impI ?_
+  ipra_enter [hm]
   let Δ := le (succ m) d :: Γ
   let C := euler (polynomial d) d
   let X := GaussianRationalPowerExpansion.data C d w
   let z := qnegative w
-  have hm : Δ ⊢[PRAAx] lt m d := Prf.hyp0
   have before := ih.wk.impE (le_of_lt hm)
   have row := (term_body_at (Γ := Δ) C d w (succ m)).eqTrans
     ((qmul_congr (weighted_entry d m hm) (.eqRefl _)).eqTrans (weighted_negative_power w m).eqSymm)

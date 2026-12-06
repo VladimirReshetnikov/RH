@@ -176,15 +176,11 @@ private theorem horizontal_rows (H N J S L a b : PTm n)
     Γ ⊢[PRAAx] termsDistance horizontalPoleBody (forward (horizontalBody primitiveF))
       (rowCount S L) (horizontalPoleData L S a b) (horizontalData (primitiveData H N J) J L S a b)
       (cellErrorNumerator H N S) (cellErrorDenominator H N S) := by
-  refine .allI (.impI ?_)
+  ipra_enter [h₄] with [h₁ := hL, h₂ := hl, h₃ := ht]
   let s (t : PTm n) := Syn.shift t
   let j : PTm (n+1) := var 0
   let Δ := lt j (rowCount (s S) (s L)) :: Γ.map Fm.shift
   have h₀ : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-  have h₁ : Δ ⊢[PRAAx] le (s L) (two*s S) := by simpa [s,Fm.shift,Syn.shift] using hL.shift.wk
-  have h₂ : Δ ⊢[PRAAx] le (s S) (num 4*s L) := by simpa [s,Fm.shift,Syn.shift] using hl.shift.wk
-  have h₃ : Δ ⊢[PRAAx] le (ad (s b) (s a)) (s H*s S) := by simpa [s,Fm.shift,Syn.shift] using ht.shift.wk
-  have h₄ : Δ ⊢[PRAAx] lt j (rowCount (s S) (s L)) := Prf.hyp0
   simpa [Δ,j,s,Syn.shift] using horizontal_local (s H) (s N) (s J) (s S) (s L) (s a) (s b) j h₀ h₁ h₂ h₃ h₄
 
 private theorem vertical_rows (H N J S x U : PTm n)
@@ -193,15 +189,11 @@ private theorem vertical_rows (H N J S x U : PTm n)
     Γ ⊢[PRAAx] termsDistance verticalPoleBody (forward (verticalBody primitiveF))
       (two*U) (verticalPoleData x S U) (verticalData (primitiveData H N J) J x S U)
       (cellErrorNumerator H N S) (cellErrorDenominator H N S) := by
-  refine .allI (.impI ?_)
+  ipra_enter [h₄] with [h₁ := hx, h₂ := hl, h₃ := hU]
   let s (t : PTm n) := Syn.shift t
   let j : PTm (n+1) := var 0
   let Δ := lt j (two*s U) :: Γ.map Fm.shift
   have h₀ : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-  have h₁ : Δ ⊢[PRAAx] le (s x) (two*s S) := by simpa [s,Fm.shift,Syn.shift] using hx.shift.wk
-  have h₂ : Δ ⊢[PRAAx] le (s S) (num 4*s x) := by simpa [s,Fm.shift,Syn.shift] using hl.shift.wk
-  have h₃ : Δ ⊢[PRAAx] le (s U) (s H*s S) := by simpa [s,Fm.shift,Syn.shift] using hU.shift.wk
-  have h₄ : Δ ⊢[PRAAx] lt j (two*s U) := Prf.hyp0
   simpa [Δ,j,s,Syn.shift] using vertical_local (s H) (s N) (s J) (s S) (s x) (s U) j h₀ h₁ h₂ h₃ h₄
 
 def poleFold (S L U : PTm n) : PTm n := signed

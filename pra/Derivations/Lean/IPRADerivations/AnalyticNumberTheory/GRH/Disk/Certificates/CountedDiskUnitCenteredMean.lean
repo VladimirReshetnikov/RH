@@ -32,15 +32,13 @@ theorem center_upper (G d M : PTm n) (hG : Γ ⊢[PRAAx] length G ≐ succ d)
   let m := sampleCount d
   have hm : Γ ⊢[PRAAx] le one m := sample_count_positive d
   have rows : Γ ⊢[PRAAx] summandsBounded evaluationBody m (pairT G Z) M one := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [h := hc] using [subst_unitCircleCap]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let C := Syn.shift G
     let D := Syn.shift d
     let K := Syn.shift M
     let S := samples C D K
     let z := entry S (var 0)
-    have h : Δ ⊢[PRAAx] unitCircleCap C K := by
-      simpa only [Δ,C,K,Fm.shift,Syn.shift,subst_unitCircleCap] using hc.shift.wk
     have index : Δ ⊢[PRAAx] lt (var 0) (sampleCount D) := by
       simpa only [Δ,D,m,Syn.shift,subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
     have cap := unit_cap_at C K z h (sample_row_unit C D K (var 0) index)

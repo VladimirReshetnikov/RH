@@ -59,14 +59,12 @@ ipra_subst signedBinCaps [subst_binCap,Syn.subst_shift,Syn.shift_subst]
 
 theorem principal_signed_bin_caps (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hL : Γ ⊢[PRAAx] le (num 8) L) : Γ ⊢[PRAAx] signedBinCaps q J (principalRoots q J L) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [L' := hL] using [subst_le, PTm.subst_num, PTm.subst_zero, PTm.subst_succ]
   let sh (a : PTm n) := Syn.shift a
   let t : PTm (n+1) := var 0
   let Δ := lt t (succ (sh J)) :: Γ.map Fm.shift
   have fit : Δ ⊢[PRAAx] le t (sh J) := Common.le_of_lt_succ (Prf.hyp0 : Δ ⊢[PRAAx] lt t (succ (sh J)))
   have q' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
-  have L' : Δ ⊢[PRAAx] le (num 8) (sh L) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_num,PTm.subst_zero,PTm.subst_succ] using hL.shift.wk
   exact .andI
     (by simpa only [Δ,sh,t,Syn.shift,subst_principalRoots,binCap] using principal_affine_circle_cap (sh q) (sh J) t (sh L) false fit q' L')
     (by simpa only [Δ,sh,t,Syn.shift,subst_principalRoots,binCap] using principal_affine_circle_cap (sh q) (sh J) t (sh L) true fit q' L')
@@ -74,16 +72,13 @@ theorem principal_signed_bin_caps (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q)
 theorem nonprincipal_signed_bin_caps (q ordinal J k : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (ho : Γ ⊢[PRAAx] lt ordinal (count q)) (hk : Γ ⊢[PRAAx] le (num 550) k) :
     Γ ⊢[PRAAx] signedBinCaps q J (nonprincipalRoots q ordinal J k) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [o' := ho, k' := hk] using [subst_lt, subst_count, subst_le, PTm.subst_num,
+    PTm.subst_zero, PTm.subst_succ]
   let sh (a : PTm n) := Syn.shift a
   let t : PTm (n+1) := var 0
   let Δ := lt t (succ (sh J)) :: Γ.map Fm.shift
   have fit : Δ ⊢[PRAAx] le t (sh J) := Common.le_of_lt_succ (Prf.hyp0 : Δ ⊢[PRAAx] lt t (succ (sh J)))
   have q' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
-  have o' : Δ ⊢[PRAAx] lt (sh ordinal) (count (sh q)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,subst_count] using ho.shift.wk
-  have k' : Δ ⊢[PRAAx] le (num 550) (sh k) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_num,PTm.subst_zero,PTm.subst_succ] using hk.shift.wk
   exact .andI
     (by simpa only [Δ,sh,t,Syn.shift,subst_nonprincipalRoots,binCap] using
       nonprincipal_affine_circle_cap (sh q) (sh ordinal) (sh J) t (sh k) false fit q' o' k')

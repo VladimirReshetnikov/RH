@@ -75,15 +75,12 @@ private theorem column_bounds (R V M i B A : PTm n)
     (hp : Γ ⊢[PRAAx] le (A*factorBudget R V M) B)
     (hi : Γ ⊢[PRAAx] lt i (length R)) :
     Γ ⊢[PRAAx] columnBounds R V M i B A := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hi' := hi, hp' := hp] using [subst_lt, subst_length, subst_le, PTm.subst_mul,
+    subst_factorBudget]
   let s (z : PTm n) := Syn.shift z
   let j : PTm (n+1) := var 0
   let Δ := lt j (s M) :: Γ.map Fm.shift
   let r := reciprocal (qsub (entry (s V) j) (entry (s R) (s i)))
-  have hi' : Δ ⊢[PRAAx] lt (s i) (length (s R)) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_lt,subst_length] using hi.shift.wk
-  have hp' : Δ ⊢[PRAAx] le (s A*factorBudget (s R) (s V) (s M)) (s B) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,subst_factorBudget] using hp.shift.wk
   have hcap : Δ ⊢[PRAAx] le (integerCap r) (factorBudget (s R) (s V) (s M)) :=
     cap_at (s R) (s V) (s M) (s i) j hi' Prf.hyp0
   have pay : Δ ⊢[PRAAx] le (integerCap r*s A) (s B*one) :=
@@ -97,12 +94,10 @@ theorem factor_bounds_of_budget (R V M B A : PTm n)
     (hA : Γ ⊢[PRAAx] le one A)
     (hp : Γ ⊢[PRAAx] le (A*factorBudget R V M) B) :
     Γ ⊢[PRAAx] factorBounds R V M B A := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hp' := hp] using [subst_le, PTm.subst_mul, subst_factorBudget]
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have hp' : Δ ⊢[PRAAx] le (s A*factorBudget (s R) (s V) (s M)) (s B) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,subst_factorBudget] using hp.shift.wk
   exact column_bounds (s R) (s V) (s M) i (s B) (s A) (Order.shift_one_le hA).wk hp' Prf.hyp0
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedContourFactorBudget

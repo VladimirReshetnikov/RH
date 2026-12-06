@@ -230,15 +230,13 @@ private theorem nonnegative_boundary_table (a T J R B : PTm n) (top : Bool)
     (h : Γ ⊢[PRAAx] affineBoundaryCap J R B top) :
     let C := deficit J R B top
     Γ ⊢[PRAAx] nonnegativeRows (realTable (samples a T) C (sampleCount a)) (sampleCount a) := by
-  refine nonnegative_boundary_table_of_circle _ _ _ (.allI (.impI ?_))
+  refine nonnegative_boundary_table_of_circle _ _ _ ?_
+  ipra_enter [u] with [guard := h] using [subst_affineBoundaryCap]
   let J' := Syn.shift J
   let R' := Syn.shift R
   let B' := Syn.shift B
   let ξ : PTm (n+1) := var 0
   let Δ := (canonical ξ ⋏ qnormSq ξ ≐ fraction one one) :: Γ.map Fm.shift
-  have guard : Δ ⊢[PRAAx] affineBoundaryCap J' R' B' top := by
-    simpa only [J', R', B', Fm.shift, Syn.shift, subst_affineBoundaryCap] using h.shift.wk
-  have u : Δ ⊢[PRAAx] canonical ξ ⋏ qnormSq ξ ≐ fraction one one := Prf.hyp0
   simpa only [J', R', B', ξ, Δ, Syn.shift, subst_deficit] using
     deficit_nonnegative J' R' B' ξ top (unit_bounded ξ u.andE₂) (affine_cap_at J' R' B' ξ top guard u)
 

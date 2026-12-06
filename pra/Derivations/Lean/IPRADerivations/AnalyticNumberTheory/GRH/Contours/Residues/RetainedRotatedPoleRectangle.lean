@@ -169,7 +169,7 @@ private theorem horizontal_rows (o : Rotation) (H Q N J t U r c B D x y W : PTm 
     Γ ⊢[PRAAx] termsDistance (segmentBody horizontalF) (segmentBody (advance (primitiveF o))) W
       (segmentData x y (data J S U r c)) (segmentData x y (primitiveData H Q N J t U r c))
       (B*cellA H Q N S) (D*cellD H Q N S) := by
-  refine .allI (.impI ?_)
+  ipra_enter [i0]
   let s (a : PTm n) := Syn.shift a
   let i : PTm (n+1) := var 0
   let Δ := lt i (s W) :: Γ.map Fm.shift
@@ -177,7 +177,6 @@ private theorem horizontal_rows (o : Rotation) (H Q N J t U r c B D x y W : PTm 
   let S := s t*rawDen (s r)
   have hs : Δ ⊢[PRAAx] horizontalGuard o (s H) (s Q) (s J) (s t) (s U) (s r) (s x) (s y) (s W) :=
     by simpa only [Δ,s,Fm.shift,Syn.shift,subst_horizontalGuard] using h.shift.wk
-  have i0 : Δ ⊢[PRAAx] lt i (s W) := Prf.hyp0
   have lo : Δ ⊢[PRAAx] le (s x) j := le_add_right _ _
   have hi : Δ ⊢[PRAAx] le (succ j) (s x+s W) := le_congr (add_succ _ _) (.eqRefl _) (add_le_add_left (s x) i0)
   have a := horizontal_guard_at _ _ _ _ _ _ _ _ _ _ _ hs lo (le_trans (le_succ_self j) hi)
@@ -200,7 +199,7 @@ private theorem vertical_rows (o : Rotation) (H Q N J t U r c B D x y W : PTm n)
     Γ ⊢[PRAAx] termsDistance (segmentBody verticalF) (segmentBody (advance (transpose (primitiveF o)))) W
       (segmentData y x (data J S U r c)) (segmentData y x (primitiveData H Q N J t U r c))
       (B*cellA H Q N S) (D*cellD H Q N S) := by
-  refine .allI (.impI ?_)
+  ipra_enter [i0]
   let s (a : PTm n) := Syn.shift a
   let i : PTm (n+1) := var 0
   let Δ := lt i (s W) :: Γ.map Fm.shift
@@ -208,7 +207,6 @@ private theorem vertical_rows (o : Rotation) (H Q N J t U r c B D x y W : PTm n)
   let S := s t*rawDen (s r)
   have hs : Δ ⊢[PRAAx] verticalGuard o (s H) (s Q) (s J) (s t) (s U) (s r) (s x) (s y) (s W) :=
     by simpa only [Δ,s,Fm.shift,Syn.shift,subst_verticalGuard] using h.shift.wk
-  have i0 : Δ ⊢[PRAAx] lt i (s W) := Prf.hyp0
   have lo : Δ ⊢[PRAAx] le (s y) j := le_add_right _ _
   have hi : Δ ⊢[PRAAx] le (succ j) (s y+s W) := le_congr (add_succ _ _) (.eqRefl _) (add_le_add_left (s y) i0)
   have a := vertical_guard_at _ _ _ _ _ _ _ _ _ _ _ hs lo (le_trans (le_succ_self j) hi)

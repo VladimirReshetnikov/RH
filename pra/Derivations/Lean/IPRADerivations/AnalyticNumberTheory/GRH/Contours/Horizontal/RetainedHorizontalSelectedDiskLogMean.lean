@@ -53,7 +53,8 @@ theorem center_error (a T C J : PTm n)
   let V := unit T
   let W := weightedData C J S N
   have rows : Γ ⊢[PRAAx] summandsBounded (shiftBody weightedBody) J W (B*momentError a) V := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi] with [hJ := hj, hF := hf] using [subst_lt, subst_sampleCount, subst_le, PTm.subst_mul,
+      subst_unit, PTm.subst_num, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift J) :: Γ.map Fm.shift
     let A := Syn.shift a
     let P := Syn.shift T
@@ -64,12 +65,6 @@ theorem center_error (a T C J : PTm n)
     let Q := sampleCount A
     let D := coefficientCap R B'
     let Y := samples A P
-    have hi : Δ ⊢[PRAAx] le j B' := Prf.hyp0
-    have hJ : Δ ⊢[PRAAx] lt B' Q := by
-      simpa only [Δ, B', Q, A, Fm.shift, Syn.shift, subst_lt, subst_sampleCount] using hj.shift.wk
-    have hF : Δ ⊢[PRAAx] le (num 4*unit A*unit A) (unit P) := by
-      simpa only [A, P, Fm.shift, Syn.shift, subst_le, PTm.subst_mul, subst_unit,
-        PTm.subst_num, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hf.shift.wk
     have q := degree_sum A P j (Common.one_le_succ i) (lt_of_le_of_lt hi hJ) hF
     have read := orbit_row_sum (Γ := Δ) (rotation A P) Q j
     have moment := bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) q

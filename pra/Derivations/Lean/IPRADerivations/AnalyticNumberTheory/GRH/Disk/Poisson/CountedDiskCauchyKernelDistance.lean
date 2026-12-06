@@ -145,7 +145,8 @@ theorem orbit_mean_distance (C w v a T m M A D : PTm n)
   let Y := evaluationData C S (pairT v m)
   let B := M*(num 225*A)
   have rows : Γ ⊢[PRAAx] termsDistance evaluationBody evaluationBody N X Y B D := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [cap' := hcap, sw := hw, sv := hv] using [subst_unitCircleCap, subst_bounded,
+      PTm.subst_num]
     let s (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (s N) :: Γ.map Fm.shift
@@ -153,17 +154,11 @@ theorem orbit_mean_distance (C w v a T m M A D : PTm n)
     let z := entry S' i
     let J := s m
     let C' := s C
-    have cap' : Δ ⊢[PRAAx] unitCircleCap C' (s M) := by
-      simpa only [C',s,Fm.shift,Syn.shift,subst_unitCircleCap] using hcap.shift.wk
     have iw : Δ ⊢[PRAAx] lt i (sampleCount (s a)) := by
       simpa only [Δ,s,Syn.shift,N,subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s N))
     have hz : Δ ⊢[PRAAx] GaussianRationalHorner.canonical z ⋏ qnormSq z ≐ fraction one one :=
       orbit_entry_unit (Γ := Δ) _ _ i iw (GaussianRationalDyadicOrbit.rotation_unit (s a) (s T))
     have hcapZ := unit_cap_at C' (s M) z cap' hz
-    have sw : Δ ⊢[PRAAx] bounded (s w) (num 14) (num 15) := by
-      simpa only [s,Fm.shift,Syn.shift,subst_bounded,PTm.subst_num] using hw.shift.wk
-    have sv : Δ ⊢[PRAAx] bounded (s v) (num 14) (num 15) := by
-      simpa only [s,Fm.shift,Syn.shift,subst_bounded,PTm.subst_num] using hv.shift.wk
     have hnear := weight_distance (s w) (s v) z J (s A) (s D) (Order.shift_one_le hD).wk
       sw sv hz.andE₂ (GaussianRationalMetric.shift_distanceBounded hclose).wk
     have prod := distance_mul_left_one (Order.shift_one_le hD).wk hcapZ hnear

@@ -120,25 +120,20 @@ private theorem nonprincipal_bound_at (q ordinal J k ξ : PTm n) (top : Bool)
 theorem principal_affine_cap (q J L : PTm n) (top : Bool)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L) :
     Γ ⊢[PRAAx] affineBoundaryCap J (principalRoots q J L) (chargeExponent (scorerCap q J)) top := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [qq := hq, ll := hL]
   let s (x : PTm n) := Syn.shift x
   let ξ : PTm (n+1) := var 0
   let Δ := (canonical ξ ⋏ qnormSq ξ ≐ fraction one one) :: Γ.map Fm.shift
-  have qq : Δ ⊢[PRAAx] le one (s q) := by simpa [Δ,s,Fm.shift,Syn.shift] using hq.shift.wk
-  have ll : Δ ⊢[PRAAx] le (num 8) (s L) := by simpa [Δ,s,Fm.shift,Syn.shift] using hL.shift.wk
   simpa only [Δ,s,ξ,Syn.shift,subst_principalRoots,subst_scorerCap,subst_chargeExponent] using
     principal_bound_at (s q) (s J) (s L) ξ top qq ll (Prf.hyp0 : Δ ⊢[PRAAx] canonical ξ ⋏ qnormSq ξ ≐ fraction one one)
 
 theorem nonprincipal_affine_cap (q ordinal J k : PTm n) (top : Bool)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q)) (hk : Γ ⊢[PRAAx] le (num 550) k) :
     Γ ⊢[PRAAx] affineBoundaryCap J (nonprincipalRoots q ordinal J k) (chargeExponent (scorerCap q J)) top := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [qq := hq, oo := ho, kk := hk]
   let s (x : PTm n) := Syn.shift x
   let ξ : PTm (n+1) := var 0
   let Δ := (canonical ξ ⋏ qnormSq ξ ≐ fraction one one) :: Γ.map Fm.shift
-  have qq : Δ ⊢[PRAAx] le one (s q) := by simpa [Δ,s,Fm.shift,Syn.shift] using hq.shift.wk
-  have oo : Δ ⊢[PRAAx] lt (s ordinal) (count (s q)) := by simpa [Δ,s,Fm.shift,Syn.shift] using ho.shift.wk
-  have kk : Δ ⊢[PRAAx] le (num 550) (s k) := by simpa [Δ,s,Fm.shift,Syn.shift] using hk.shift.wk
   simpa only [Δ,s,ξ,Syn.shift,subst_nonprincipalRoots,subst_scorerCap,subst_chargeExponent] using
     nonprincipal_bound_at (s q) (s ordinal) (s J) (s k) ξ top qq oo kk
       (Prf.hyp0 : Δ ⊢[PRAAx] canonical ξ ⋏ qnormSq ξ ≐ fraction one one)

@@ -261,12 +261,10 @@ private theorem contribution_distance (p y h J S L U K H R i A B : PTm n)
 
 theorem real_guard_scale (R J S L K A B : PTm n) (h : Γ ⊢[PRAAx] realGuard R J L S A B) :
     Γ ⊢[PRAAx] realGuard R J (K*L) (K*S) A B := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [g := h] using [subst_realGuard]
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have g : Δ ⊢[PRAAx] realGuard (s R) (s J) (s L) (s S) (s A) (s B) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_realGuard] using h.shift.wk
   simpa only [Δ,s,i,Syn.shift,PTm.subst_mul] using
     scale_real_gap (s J) (s L) (s S) (entry (s R) i) (s K) (s A) (s B)
       (real_guard_at _ _ _ _ _ _ i g Prf.hyp0)
@@ -286,29 +284,19 @@ private theorem fold_distance (p y h J S L U K H R A B : PTm n)
   let Y := pairT (two*U) (foldData R (queryRows J S L U) (weightRows p y h S L U))
   have hE := cell_denominator_positive p S A hS hA
   refine sum_distance (columnSumBody rootCell) (columnSumBody rootCell) (length R) X Y _ _
-    (positive_product _ _ hS hE) (.allI (.impI ?_))
+    (positive_product _ _ hS hE) ?_
+  ipra_enter [hin] with [hL' := hL, hq' := hq, hU' := hU, yl := hylog, Yl := hYlog, g := hg] using [subst_le,
+    PTm.subst_mul, two, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, PTm.subst_num,
+    GaussianNameBounds.subst_U, PTm.subst_add, subst_realGuard]
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have hL' : Δ ⊢[PRAAx] le (s L) (two*s S) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,two,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hL.shift.wk
-  have hq' : Δ ⊢[PRAAx] le (s S) (num 4*s L) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,PTm.subst_num] using hq.shift.wk
-  have hU' : Δ ⊢[PRAAx] le (s U) (s S*s H) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul] using hU.shift.wk
-  have yl : Δ ⊢[PRAAx] le (GaussianNameBounds.U logF (s y)) (s S) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,GaussianNameBounds.subst_U] using hylog.shift.wk
-  have Yl : Δ ⊢[PRAAx] le (GaussianNameBounds.U logF (s y+s h)) (s S) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,GaussianNameBounds.subst_U,PTm.subst_add] using hYlog.shift.wk
-  have g : Δ ⊢[PRAAx] realGuard (s R) (s J) (s L) (s S) (s A) (s B) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_realGuard] using hg.shift.wk
   have d := contribution_distance (s p) (s y) (s h) (s J) (s S) (s L) (s U) (s K) (s H) (s R) i (s A) (s B)
     (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk (Order.shift_one_le hK).wk
     hL' hq' hU' yl Yl (Order.shift_one_le hA).wk (Order.shift_one_le hB).wk Prf.hyp0 g
   have e (u v w : PTm (n+1)) := column_sum_at (Γ := Δ) rootCell i (two*w)
     (foldData (s R) (queryRows (s J) u v w) (weightRows (s p) (s y) (s h) u v w))
-  simpa only [termsDistance,s,i,Δ,X,Y,Syn.shift,subst_length,subst_foldData,subst_pairT,subst_queryRows,
+  simpa [termsDistance,s,i,Δ,X,Y,Syn.shift,subst_length,subst_foldData,subst_pairT,subst_queryRows,
     subst_weightRows,subst_cellCost,subst_cellDenominator,PTm.subst_mul,two,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     distance_congr (e (s K*s S) (s K*s L) (s K*s U)).eqSymm (e (s S) (s L) (s U)).eqSymm

@@ -90,16 +90,11 @@ theorem principal_marked_geometry (q J cut y h : PTm n)
   have hH : Γ ⊢[PRAAx] le (succ J) (J+num 8) :=
     le_congr (succ_eq_add_one J).eqSymm (.eqRefl _) (add_le_add_left J (Common.one_le_succ (num 7)))
   have right := crossed_clearance q J cut S X U (succ J) S E hq hc hH hS hU
-  refine .andI hS (.andI (selected_left_at_least_quarter N M a) (.andI hU (.allI (.impI ?_))))
+  refine .andI hS (.andI (selected_left_at_least_quarter N M a) (.andI hU ?_))
+  ipra_enter [hin] with [hb := horizontal.andE₁, ht := horizontal.andE₂, hl := left] using [s]
   let Δ := lt i (length (s R)) :: Γ.map Fm.shift
   have live : Δ ⊢[PRAAx] lt i (length (s R)) := .hyp0
   have hs : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-  have hb : Δ ⊢[PRAAx] heightGuard (s R) (s S) zero (s U) one (s E) := by
-    simpa [s, Δ, Fm.shift, Syn.shift] using horizontal.andE₁.shift.wk
-  have ht : Δ ⊢[PRAAx] heightGuard (s R) (s S) (s U) zero one (s E) := by
-    simpa [s, Δ, Fm.shift, Syn.shift] using horizontal.andE₂.shift.wk
-  have hl : Δ ⊢[PRAAx] realGuard (s R) (s J) (s X) (s S) one (s E) := by
-    simpa [s, Δ, Fm.shift, Syn.shift] using left.shift.wk
   have gap : (hit :: Δ) ⊢[PRAAx] le (one*rootGapDenominator (s S) z)
       (s (E+commonDenominator R)*realGapNumerator (s J) (two*s S) (s S) z) :=
     (right.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0

@@ -220,12 +220,11 @@ theorem residue_fold_later (p t y h J S L U R : PTm n)
     Γ ⊢[PRAAx] distanceBounded (residueFold t y h J S L U R) (residueFold p y h J S L U R)
       (length R*precisionNumerator y h) (unit p) := by
   refine sum_distance foldBody foldBody (length R) (foldData t y h J S L U R)
-    (foldData p y h J S L U R) _ _ (unit_positive p) (.allI (.impI ?_))
+    (foldData p y h J S L U R) _ _ (unit_positive p) ?_
+  ipra_enter [hin] with [hL' := hL] using [subst_le, PTm.subst_mul, PTm.subst_num]
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have hL' : Δ ⊢[PRAAx] le (s S) (num 4*s L) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,PTm.subst_num] using hL.shift.wk
   have d := residue_row_later (Γ := Δ) (s p) (s t) (s y) (s h) (s J) (s S) (s L) (s U) (entry (s R) i)
     (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk hL' (Order.shift_le hpt).wk
   have e (v : PTm n) := fold_body_at (Γ := Δ) (s v) (s y) (s h) (s J) (s S) (s L) (s U) (s R) i

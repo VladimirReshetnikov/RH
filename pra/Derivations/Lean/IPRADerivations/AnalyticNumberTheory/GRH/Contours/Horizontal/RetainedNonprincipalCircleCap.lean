@@ -203,14 +203,10 @@ theorem bin_scorer_circle_cap (q ordinal J j k : PTm n) (top : Bool)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
     (hk : Γ ⊢[PRAAx] le (num 550) k) :
     Γ ⊢[PRAAx] binScorerCircleCap q ordinal J j k (scorerBudget q j) top := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ho' := ho, hk' := hk] using [subst_lt, subst_count, subst_le, PTm.subst_num]
   let s (v : PTm n) := Syn.shift v
   let w : PTm (n+1) := var 0
   let Δ := (canonical w ⋏ qnormSq w ≐ fraction one one) :: Γ.map Fm.shift
-  have ho' : Δ ⊢[PRAAx] lt (s ordinal) (count (s q)) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_lt,subst_count] using ho.shift.wk
-  have hk' : Δ ⊢[PRAAx] le (num 550) (s k) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_num] using hk.shift.wk
   have hUnit := unit_bounded w (Prf.hyp0 : Δ ⊢[PRAAx] canonical w ⋏ qnormSq w ≐ fraction one one).andE₂
   simpa only [Δ,w,s,Syn.shift,subst_sourceTable,subst_scorerBudget] using
     bin_scorer_cap_at (s q) (s ordinal) (s J) (s j) (s k) w top (Order.shift_le hj).wk

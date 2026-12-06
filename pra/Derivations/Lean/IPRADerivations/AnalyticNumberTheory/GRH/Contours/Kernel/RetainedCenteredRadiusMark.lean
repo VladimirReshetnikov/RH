@@ -128,9 +128,8 @@ theorem original_radius_mark (J R : PTm n) (top : Bool) :
   apply le_antisymm
   · refine RetainedRadiusMark.radius_mark_le_of_away zero T a true ?_
     intro i
-    refine .impI ?_
+    ipra_enter [h]
     let E := lt i (length T)
-    have h : E :: Γ ⊢[PRAAx] E := Prf.hyp0
     have hi : E :: Γ ⊢[PRAAx] lt i (length R) :=
       lt_congr (.eqRefl i) (translated_length c R) h
     have p := translated_squares c R a i hi

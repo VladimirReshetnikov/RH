@@ -121,7 +121,8 @@ theorem polynomial_tail (S N d ξ L M : PTm n) (hL : Γ ⊢[PRAAx] le one L)
       (N*(M*pw (pred M) d)) (pw M d) := by
   have rows : Γ ⊢[PRAAx] termsDistance factorBody exactBody N (seriesData S d ξ) (pairT S ξ)
       (M*pw (pred M) d) (pw M d) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [pos := hL, radius := hM, query := hξ] using [subst_le, PTm.subst_succ,
+      PTm.subst_zero, subst_bounded, PTm.subst_pred]
     let j : PTm (n+1) := var 0
     let Δ := lt j (Syn.shift N) :: Γ.map Fm.shift
     let A := Syn.shift S
@@ -129,12 +130,6 @@ theorem polynomial_tail (S N d ξ L M : PTm n) (hL : Γ ⊢[PRAAx] le one L)
     let Z := Syn.shift ξ
     let H := Syn.shift M
     let K := Syn.shift L
-    have pos : Δ ⊢[PRAAx] le one K := by
-      simpa only [Δ, K, Syn.shift, j, Fm.shift, subst_le, PTm.subst_succ, PTm.subst_zero] using hL.shift.wk
-    have radius : Δ ⊢[PRAAx] le two H := by
-      simpa only [Δ, H, Syn.shift, j, Fm.shift, subst_le, PTm.subst_succ, PTm.subst_zero] using hM.shift.wk
-    have query : Δ ⊢[PRAAx] bounded Z (pred H) H := by
-      simpa only [Δ, Z, H, Syn.shift, j, Fm.shift, subst_bounded, PTm.subst_pred] using hξ.shift.wk
     have strict : Δ ⊢[PRAAx] bounded (entry A j) (pred K) K := hS.allOpen.wk.impE Prf.hyp0
     have small : Δ ⊢[PRAAx] le (pred K*one) (one*K) :=
       le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm

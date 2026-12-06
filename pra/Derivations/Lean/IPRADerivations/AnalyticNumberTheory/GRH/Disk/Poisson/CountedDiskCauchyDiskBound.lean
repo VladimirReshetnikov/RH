@@ -47,7 +47,7 @@ private theorem mean_bound (C a T w K M : PTm n)
   let Y := evaluationData C S V
   let B := num 15*M
   have rows : Γ ⊢[PRAAx] summandsBounded evaluationBody m Y B one := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [radius := hw] using [subst_bounded, PTm.subst_num]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let A := Syn.shift a
     let P := Syn.shift T
@@ -60,8 +60,6 @@ private theorem mean_bound (C a T w K M : PTm n)
       simpa only [Δ,m,A,Syn.shift,subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
     have u : Δ ⊢[PRAAx] qnormSq z ≐ fraction one one :=
       (orbit_entry_unit _ _ _ index (GaussianRationalDyadicOrbit.rotation_unit A P)).andE₂
-    have radius : Δ ⊢[PRAAx] bounded W (num 14) (num 15) := by
-      simpa only [W,Δ,Fm.shift,Syn.shift,subst_bounded,PTm.subst_num] using hw.shift.wk
     have p : Δ ⊢[PRAAx] bounded (evaluate U z) E one := by
       have old : Δ ⊢[PRAAx] bounded (evaluate U (entry (Syn.shift S) (var 0))) E one :=
         hc.allOpen.wk.impE Prf.hyp0

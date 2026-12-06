@@ -168,7 +168,9 @@ theorem polynomial_orbit_by_degree (a T d z C J : PTm n) (hC : Γ ⊢[PRAAx] len
   let F := inversePoint N
   let t := columnSumBody gridBody
   have orbit : Γ ⊢[PRAAx] sum orbitBody N X ≐ rowFirst gridBody N M X := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [len := hC] using [Fm.subst_eq,
+      LeanProofs.IPRA.Foundations.SequenceComposition.subst_length, ConciseIPRA.PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     let A := Syn.shift C
     let B := Syn.shift J
@@ -176,12 +178,9 @@ theorem polynomial_orbit_by_degree (a T d z C J : PTm n) (hC : Γ ⊢[PRAAx] len
     let D := Syn.shift d
     let Z := Syn.shift z
     let i : PTm (n+1) := var 0
-    have len : Δ ⊢[PRAAx] length A ≐ succ B := by
-      simpa only [A, B, Fm.shift, Syn.shift, Fm.subst_eq, LeanProofs.IPRA.Foundations.SequenceComposition.subst_length,
-        ConciseIPRA.PTm.subst_succ] using hC.shift.wk
     have lhs := orbit_at (Γ := Δ) R D Z A B i
     have rhs := (row_sum_at (Γ := Δ) gridBody i (succ B) (data R D Z A B)).eqTrans (row_sum R D Z A B i len)
-    simpa only [Δ, A, B, R, D, Z, i, M, X, Syn.shift, subst_data, subst_pairT,
+    simpa [Δ, A, B, R, D, Z, i, M, X, Syn.shift, subst_data, subst_pairT,
       ConciseIPRA.PTm.subst_succ] using lhs.eqTrans rhs.eqSymm
   have degree : Γ ⊢[PRAAx] sum (multiplyBody t) M (pairT F (pairT N X)) ≐
       sum degreeBody M (degreeData a T d z C J) := by

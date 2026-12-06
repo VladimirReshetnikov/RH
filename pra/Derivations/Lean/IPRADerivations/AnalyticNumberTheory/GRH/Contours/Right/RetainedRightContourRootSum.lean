@@ -350,24 +350,17 @@ private theorem retained_rows (q ordinal J k S H : PTm n)
   let T := entry (block q) ordinal
   let R := roots (sndT T) q (fstT T) J k
   let P := buffer q ordinal J k
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hos := ho, hJs := hJ, hks := hk, hss := hs] using [subst_lt,
+    GeneratedExponentTables.subst_count, subst_le, PTm.subst_add, PTm.subst_num, T, Fm.subst_eq,
+    NonprincipalExponentTaylorSplit.subst_status, GeneratedExponentTables.subst_block, subst_fstT,
+    subst_sndT, subst_entry, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (rowCount (s S) (s H)) :: Γ.map Fm.shift
   have he := query_lookup (Γ := Δ) (s J) (s S) (s H) i Prf.hyp0
   have hqs := Order.shift_one_le hq
   have hSs := Order.shift_one_le hS
-  have hos : Δ ⊢[PRAAx] lt (s ordinal) (count (s q)) := by
-    simpa only [Δ,s,Syn.shift,Fm.shift,subst_lt,GeneratedExponentTables.subst_count] using ho.shift.wk
-  have hJs : Δ ⊢[PRAAx] le (s H) (s J+num 8) := by
-    simpa only [Δ,s,Syn.shift,Fm.shift,subst_le,PTm.subst_add,PTm.subst_num] using hJ.shift.wk
-  have hks : Δ ⊢[PRAAx] le (num 550) (s k) := by
-    simpa only [Δ,s,Syn.shift,Fm.shift,subst_le,PTm.subst_num] using hk.shift.wk
   let Ts := entry (block (s q)) (s ordinal)
-  have hss : Δ ⊢[PRAAx] status (sndT Ts) (s q) (fstT Ts) (s J) (s k) ≐ one := by
-    simpa only [Δ,Ts,T,s,Syn.shift,Fm.shift,Fm.subst_eq,NonprincipalExponentTaylorSplit.subst_status,
-      GeneratedExponentTables.subst_block,subst_fstT,subst_sndT,subst_entry,one,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hs.shift.wk
   have hright : Δ ⊢[PRAAx] le (two*(s S)) (num 4*(s S)) :=
     le_of_eq_add (d := two*(s S)) (by ipra_ring)
   have h := GaussianTaylorSplitLogDerivative.retained_right_strip (Γ := Δ)
@@ -407,13 +400,12 @@ theorem fold_eq_per_root_window (P R V W B a M : PTm n)
     (h : Γ ⊢[PRAAx] rowsAgree P R V B) :
     Γ ⊢[PRAAx] quotientFold P (segment V a M) (segment W a M) M ≐
       perRootFold R (segment V a M) (segment W a M) M := by
-  refine fold_eq_per_root _ _ _ _ _ (.allI (.impI ?_))
+  refine fold_eq_per_root _ _ _ _ _ ?_
+  ipra_enter [hin] with [bound := hbox] using [subst_le, PTm.subst_add]
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (s M) :: Γ.map Fm.shift
   let j := s a+i
-  have bound : Δ ⊢[PRAAx] le (s a+s M) (s B) := by
-    simpa only [Δ,Fm.shift,Syn.shift,s,subst_le,PTm.subst_add] using hbox.shift.wk
   have hj : Δ ⊢[PRAAx] lt j (s B) :=
     le_trans (le_congr (add_succ (s a) i) (.eqRefl _)
       (add_le_add_left (s a) (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s M)))) bound

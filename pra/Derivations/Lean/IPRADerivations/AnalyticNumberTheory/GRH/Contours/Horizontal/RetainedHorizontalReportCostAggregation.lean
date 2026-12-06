@@ -214,24 +214,20 @@ theorem marked_rows_cost_le_report (q J R N a m atop abot A : PTm n) (top : Bool
   have step : Γ ⊢[PRAAx] le (actualRowsCost J R m V T top)
       (ap2 (sumF (repeatOffsetBody f)) T (repeatOffsetData D C y)) := by
     unfold actualRowsCost
-    refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
+    refine sum_le_params _ _ _ _ _ ?_
+    ipra_enter [hin] with [l' := hL, b' := hb] using [subst_le, PTm.subst_mul, PTm.subst_succ,
+      PTm.subst_zero, subst_leftNumerator, subst_meshDenominator, subst_reportHeightDivisions,
+      subst_findMark]
     let sh (u : PTm n) := Syn.shift u
     let j : PTm (n+1) := var 0
     let Δ := lt j (sh T) :: Γ.map Fm.shift
     let I := coarseIndex (sh N) (reportHeightDivisions (sh R)) (sh a) (sh A) j
-    have l' : Δ ⊢[PRAAx] le (sh A*leftNumerator (sh N) (reportHeightDivisions (sh R)) (sh a))
-        (two*(sh A*meshDenominator (sh N) (reportHeightDivisions (sh R)))) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,
-        subst_leftNumerator,subst_meshDenominator,subst_reportHeightDivisions] using hL.shift.wk
     have j' : Δ ⊢[PRAAx] lt j
         (rowCount (sh A*meshDenominator (sh N) (reportHeightDivisions (sh R)))
           (sh A*leftNumerator (sh N) (reportHeightDivisions (sh R)) (sh a))) := by
       have p : Δ ⊢[PRAAx] lt j (sh T) := Prf.hyp0
       simpa only [T,S,L,M,sh,Syn.shift,PTm.subst_mul,subst_rowCount,subst_leftNumerator,
         subst_meshDenominator,subst_reportHeightDivisions] using p
-    have b' : Δ ⊢[PRAAx] le (findMark (sh q) (sh J) (sh R) (sh atop) (sh abot))
-        (reportHeightDivisions (sh R)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_findMark,subst_reportHeightDivisions] using hb.shift.wk
     have left := actual_cost_at (Γ := Δ) (sh J) (sh R) (sh m) (sh V) j top
     have eqI : Δ ⊢[PRAAx] quo (sh C+j) (sh D) ≐ I := by
       unfold I coarseIndex

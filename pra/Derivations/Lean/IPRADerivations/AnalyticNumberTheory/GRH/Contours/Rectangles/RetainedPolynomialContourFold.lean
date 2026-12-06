@@ -38,19 +38,14 @@ private theorem horizontal_rows (C N S L a U H : PTm n)
     Γ ⊢[PRAAx] termsDistance (segmentBody horizontalF) (segmentBody (advance evaluatorF)) (rowCount S L)
       (segmentData L a (data C S U)) (segmentData L a (data (primitive C N) S U))
       (errorConstant C N (H+two)) (S*S) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [len := hC, hL' := hL, h₀ := hlo, ha' := ha, hU' := hU]
   let s (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (rowCount (s S) (s L)) :: Γ.map Fm.shift
   let x := s L+i
   let P := primitive (s C) (s N)
-  have len : Δ ⊢[PRAAx] length (s C) ≐ succ (s N) := by simpa [Δ,s,Fm.shift,Syn.shift] using hC.shift.wk
   have can : Δ ⊢[PRAAx] canonicalCoefficients (s C) :=
     by simpa only [Δ,s,Fm.shift,Syn.shift,subst_canonicalCoefficients] using hc.shift.wk
-  have hL' : Δ ⊢[PRAAx] le (s L) (two*s S) := by simpa [Δ,s,Fm.shift,Syn.shift] using hL.shift.wk
-  have h₀ : Δ ⊢[PRAAx] le (s S) (num 4*s L) := by simpa [Δ,s,Fm.shift,Syn.shift] using hlo.shift.wk
-  have ha' : Δ ⊢[PRAAx] le (s a) (two*s U) := by simpa [Δ,s,Fm.shift,Syn.shift] using ha.shift.wk
-  have hU' : Δ ⊢[PRAAx] le (s U) (s S*s H) := by simpa [Δ,s,Fm.shift,Syn.shift] using hU.shift.wk
   have b := row_index_bounds (s S) (s L) i hL' Prf.hyp0
   have d := horizontal_cell (s C) (s N) x (s S) (s a) (s U) (s H) len can (Order.shift_one_le hS).wk
     (le_trans h₀ (mul_le_mul_left (num 4) b.andE₁)) b.andE₂ ha' hU'
@@ -66,18 +61,13 @@ private theorem vertical_rows (C N S L x U H : PTm n)
     Γ ⊢[PRAAx] termsDistance (segmentBody verticalF) (segmentBody (advance (transpose evaluatorF))) (two*U)
       (segmentData zero x (data C S U)) (segmentData zero x (data (primitive C N) S U))
       (errorConstant C N (H+two)) (S*S) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [len := hC, hL' := hL, h₀ := hlo, hx' := hx, hU' := hU]
   let s (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (two*s U) :: Γ.map Fm.shift
   let P := primitive (s C) (s N)
-  have len : Δ ⊢[PRAAx] length (s C) ≐ succ (s N) := by simpa [Δ,s,Fm.shift,Syn.shift] using hC.shift.wk
   have can : Δ ⊢[PRAAx] canonicalCoefficients (s C) :=
     by simpa only [Δ,s,Fm.shift,Syn.shift,subst_canonicalCoefficients] using hc.shift.wk
-  have hL' : Δ ⊢[PRAAx] le (s L) (s x) := by simpa [Δ,s,Fm.shift,Syn.shift] using hL.shift.wk
-  have h₀ : Δ ⊢[PRAAx] le (s S) (num 4*s L) := by simpa [Δ,s,Fm.shift,Syn.shift] using hlo.shift.wk
-  have hx' : Δ ⊢[PRAAx] le (s x) (two*s S) := by simpa [Δ,s,Fm.shift,Syn.shift] using hx.shift.wk
-  have hU' : Δ ⊢[PRAAx] le (s U) (s S*s H) := by simpa [Δ,s,Fm.shift,Syn.shift] using hU.shift.wk
   have d := vertical_cell (s C) (s N) (s x) (s S) i (s U) (s H) len can (Order.shift_one_le hS).wk
     (le_trans h₀ (mul_le_mul_left (num 4) hL')) hx' Prf.hyp0 hU'
   have left := (segment_at (Γ := Δ) verticalF zero (s x) (data (s C) (s S) (s U)) i).eqTrans
