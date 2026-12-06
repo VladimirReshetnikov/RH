@@ -1,4 +1,5 @@
 import IPRADerivations.Foundations.CubicBisection
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The certified enclosure of the cubic root
@@ -50,9 +51,8 @@ abbrev St (t x : PTm k) : PTm k := Run cinit (bStep cc) t x
 theorem enclosure_width {x : PTm k} (hq : Γ ⊢[PRAAx] le one (sndT x)) (m : PTm k) :
     Γ ⊢[PRAAx] le (sndT (St (m + succ (fstT x)) x) * pw two m)
       (fstT (St (m + succ (fstT x)) x) * pw two m + pw two (m + succ (fstT x))) := by
-  have hw := natEq (Prf.andE₂ (Prf.andE₂ (cubic_bisection hq (m + succ (fstT x)))))
-  have hf := width_fuel (Γ := Γ) (succ (fstT x)) m
-  ipra_le sl hf using linear_combination (-𝔟 (pw two m)) * hw
+  ipra_le sl (width_fuel (Γ := Γ) (succ (fstT x)) m) with
+    (-𝔟 (pw two m)) * natEq (Prf.andE₂ (Prf.andE₂ (cubic_bisection hq (m + succ (fstT x)))))
 
 /-- One more stage of nestedness. -/
 theorem nested_step {x t j : PTm k} (hq : Γ ⊢[PRAAx] le one (sndT x))
@@ -62,27 +62,19 @@ theorem nested_step {x t j : PTm k} (hq : Γ ⊢[PRAAx] le one (sndT x))
       le (sndT (St (t + succ j) x)) (pw two (succ j) * sndT (St t x)) := by
   have ns := cubic_nested hq (t + j)
   have c := congrAp2 (rec2 cinit (bStep cc)) (add_succ (Γ := Γ) t j) (Prf.eqRefl x)
-  have e₁ := natEq (congrFst c)
-  have e₂ := natEq (congrSnd c)
   have p := natEq (pw_succ (Γ := Γ) two j)
-  have ih₁ := Prf.andE₁ ih
-  have ih₂ := Prf.andE₂ ih
-  have n₁ := Prf.andE₁ ns
-  have n₂ := Prf.andE₂ ns
   refine .andI ?_ ?_
-  · ipra_le 2 * sl ih₁ + sl n₁ using rw [e₁, p]; ring
-  · ipra_le 2 * sl ih₂ + sl n₂ using rw [e₂, p]; ring
+  · ipra_le 2 * sl (Prf.andE₁ ih) + sl (Prf.andE₁ ns) using rw [natEq (congrFst c), p]; ring
+  · ipra_le 2 * sl (Prf.andE₂ ih) + sl (Prf.andE₂ ns) using rw [natEq (congrSnd c), p]; ring
 
 theorem nested_base (x t : PTm k) :
     Γ ⊢[PRAAx] le (pw two zero * fstT (St t x)) (fstT (St (t + zero) x)) ⋏
       le (sndT (St (t + zero) x)) (pw two zero * sndT (St t x)) := by
   have c := congrAp2 (rec2 cinit (bStep cc)) (add_zero (Γ := Γ) t) (Prf.eqRefl x)
-  have e₁ := natEq (congrFst c)
-  have e₂ := natEq (congrSnd c)
   have p := natEq (pw_zero (Γ := Γ) (two : PTm k))
   refine .andI ?_ ?_
-  · ipra_le 0 using rw [e₁, p]; ring
-  · ipra_le 0 using rw [e₂, p]; ring
+  · ipra_le 0 using rw [natEq (congrFst c), p]; ring
+  · ipra_le 0 using rw [natEq (congrSnd c), p]; ring
 
 /-- `thm:cubic-enclosure`, nestedness: the bracket of stage `t + j` lies inside the bracket of stage
 `t`. -/
@@ -92,45 +84,21 @@ theorem nested_multi {x : PTm k} (hq : Γ ⊢[PRAAx] le one (sndT x)) (t : PTm k
           (fstT (St (Syn.shift t + var 0) (Syn.shift x))) ⋏
         le (sndT (St (Syn.shift t + var 0) (Syn.shift x)))
           (pw two (var 0) * sndT (St (Syn.shift t) (Syn.shift x)))) := by
-  refine PRA.qfInd _ ⟨le_QF _ _, le_QF _ _⟩ ?_ ?_
-  · have e : (le (pw two (var 0) * fstT (St (Syn.shift t) (Syn.shift x)))
-          (fstT (St (Syn.shift t + var 0) (Syn.shift x))) ⋏
-        le (sndT (St (Syn.shift t + var 0) (Syn.shift x)))
-          (pw two (var 0) * sndT (St (Syn.shift t) (Syn.shift x)))).subst (Syn.inst zero) =
-        (le (pw two zero * fstT (St t x)) (fstT (St (t + zero) x)) ⋏
-          le (sndT (St (t + zero) x)) (pw two zero * sndT (St t x))) := by
-      simp
-    rw [e]
-    exact nested_base x t
-  · have e : (le (pw two (var 0) * fstT (St (Syn.shift t) (Syn.shift x)))
-          (fstT (St (Syn.shift t + var 0) (Syn.shift x))) ⋏
-        le (sndT (St (Syn.shift t + var 0) (Syn.shift x)))
-          (pw two (var 0) * sndT (St (Syn.shift t) (Syn.shift x)))).subst (Syn.repl (succ (var 0))) =
-        (le (pw two (succ (var 0)) * fstT (St (Syn.shift t) (Syn.shift x)))
-            (fstT (St (Syn.shift t + succ (var 0)) (Syn.shift x))) ⋏
-          le (sndT (St (Syn.shift t + succ (var 0)) (Syn.shift x)))
-            (pw two (succ (var 0)) * sndT (St (Syn.shift t) (Syn.shift x)))) := by
-      simp
-    rw [e]
-    have hq' := hq.shift
-    have eq' : Fm.shift (le one (sndT x)) = le one (sndT (Syn.shift x)) := by simp [Fm.shift, Syn.shift]
-    rw [eq'] at hq'
-    exact nested_step hq'.wk Prf.hyp0
+  refine PRA.qfInd _ ⟨le_QF _ _, le_QF _ _⟩ (by simpa using nested_base x t) ?_
+  have hq' : Γ.map Fm.shift ⊢[PRAAx] le one (sndT (Syn.shift x)) := by
+    simpa only [Fm.shift, subst_le, subst_sndT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
+      Syn.shift] using hq.shift
+  simpa using nested_step hq'.wk (Prf.hyp0 :
+    ((le (pw two (var 0) * fstT (St (Syn.shift t) (Syn.shift x)))
+        (fstT (St (Syn.shift t + var 0) (Syn.shift x))) ⋏
+      le (sndT (St (Syn.shift t + var 0) (Syn.shift x)))
+        (pw two (var 0) * sndT (St (Syn.shift t) (Syn.shift x)))) :: Γ.map Fm.shift) ⊢[PRAAx] _)
 
 /-- Nestedness at a given number of further stages. -/
 theorem nested_at {x : PTm k} (hq : Γ ⊢[PRAAx] le one (sndT x)) (t j : PTm k) :
     Γ ⊢[PRAAx] le (pw two j * fstT (St t x)) (fstT (St (t + j) x)) ⋏
       le (sndT (St (t + j) x)) (pw two j * sndT (St t x)) := by
-  have a := Prf.allE j (nested_multi hq t)
-  have e : (le (pw two (var 0) * fstT (St (Syn.shift t) (Syn.shift x)))
-        (fstT (St (Syn.shift t + var 0) (Syn.shift x))) ⋏
-      le (sndT (St (Syn.shift t + var 0) (Syn.shift x)))
-        (pw two (var 0) * sndT (St (Syn.shift t) (Syn.shift x)))).subst (Syn.inst j) =
-      (le (pw two j * fstT (St t x)) (fstT (St (t + j) x)) ⋏
-        le (sndT (St (t + j) x)) (pw two j * sndT (St t x))) := by
-    simp
-  rw [e] at a
-  exact a
+  simpa using Prf.allE j (nested_multi hq t)
 
 /-- The midpoints of later brackets stay within half the width of the bracket of stage `t`. -/
 theorem midpoint_close {x : PTm k} (hq : Γ ⊢[PRAAx] le one (sndT x)) (t j : PTm k) :
@@ -140,13 +108,11 @@ theorem midpoint_close {x : PTm k} (hq : Γ ⊢[PRAAx] le one (sndT x)) (t j : P
         le (pw two j * (fstT (St t x) + sndT (St t x)))
           (fstT (St (t + j) x) + sndT (St (t + j) x) + pw two j * succ (fstT x)) := by
   have na := nested_at hq t j
-  have n₁ := Prf.andE₁ na
-  have n₂ := Prf.andE₂ na
   have w₁ := natEq (Prf.andE₂ (Prf.andE₂ (cubic_bisection hq t)))
   have w₂ := natEq (Prf.andE₂ (Prf.andE₂ (cubic_bisection hq (t + j))))
   refine .andI ?_ ?_
-  · ipra_le 2 * sl n₂ + (𝔟 (fstT x) + 1) using linear_combination (-𝔟 (pw two j)) * w₁ + w₂
-  · ipra_le 2 * sl n₁ + (𝔟 (fstT x) + 1) using linear_combination (-𝔟 (pw two j)) * w₁ + w₂
+  · ipra_le 2 * sl (Prf.andE₂ na) + (𝔟 (fstT x) + 1) with (-𝔟 (pw two j)) * w₁ + w₂
+  · ipra_le 2 * sl (Prf.andE₁ na) + (𝔟 (fstT x) + 1) with (-𝔟 (pw two j)) * w₁ + w₂
 
 /-- The residual of the equation at the endpoints of the bracket is at most
 `(U_t − L_t)(3U_t² + 1)`. -/
@@ -159,13 +125,11 @@ theorem endpoint_residual {x : PTm k} (hq : Γ ⊢[PRAAx] le one (sndT x)) (t : 
           (sndT x * (fstT (St t x) * fstT (St t x) * fstT (St t x) + fstT (St t x) * pw (num 4) t) +
             sndT x * succ (fstT x) * (num 3 * (sndT (St t x) * sndT (St t x)) + pw (num 4) t)) := by
   have br := cubic_bracket hq t
-  have lo := Prf.andE₁ br
-  have hi := Prf.andE₁ (Prf.andE₂ br)
   have w := natEq (Prf.andE₂ (Prf.andE₂ br))
   refine .andI ?_ ?_
-  · ipra_le sl lo + 𝔟 (sndT x) * (𝔟 (fstT x) + 1) * (𝔟 (fstT x) + 1) *
+  · ipra_le sl (Prf.andE₁ br) + 𝔟 (sndT x) * (𝔟 (fstT x) + 1) ^ 2 *
         (2 * 𝔟 (sndT (St t x)) + 𝔟 (fstT (St t x))) using rw [w]; ring
-  · ipra_le sl hi + 𝔟 (sndT x) * (𝔟 (fstT x) + 1) * (𝔟 (fstT x) + 1) *
+  · ipra_le sl (Prf.andE₁ (Prf.andE₂ br)) + 𝔟 (sndT x) * (𝔟 (fstT x) + 1) ^ 2 *
         (2 * 𝔟 (sndT (St t x)) + 𝔟 (fstT (St t x))) using rw [w]; ring
 
 end LeanProofs.IPRA.Foundations.CubicEnclosure

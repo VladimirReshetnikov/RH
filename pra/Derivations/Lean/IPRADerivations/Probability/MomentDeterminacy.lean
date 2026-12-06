@@ -3,6 +3,8 @@ import IPRADerivations.Foundations.ChainViability
 import IPRADerivations.Combinatorics.CatalanConvolution
 import IPRADerivations.Combinatorics.StirlingPowers
 import IPRADerivations.Combinatorics.BinomialIdentities
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Finite-support moment determinacy: uniqueness by back substitution
@@ -70,8 +72,7 @@ theorem inst2_adB (i x : PTm n) :
 def tB : PTm 2 := c * rdB P
 
 theorem inst2_tB (i y : PTm n) : inst2 (tB c P) i y = inst2 c i y * inst2 P i (sndT y) := by
-  have e : inst2 (tB c P) i y = inst2 c i y * inst2 (rdB P) i y := by simp [inst2, tB]
-  rw [e, inst2_rdB]
+  rw [show inst2 (tB c P) i y = inst2 c i y * inst2 (rdB P) i y by simp [inst2, tB], inst2_rdB]
 
 /-- A vanishing sum of absolute differences gives agreement below the bound. -/
 theorem agree_pt {i J x : PTm n} (hZ : Γ ⊢[PRAAx] ap2 (sumF (adB P Q)) J x ≐ zero)
@@ -83,20 +84,13 @@ theorem agree_pt {i J x : PTm n} (hZ : Γ ⊢[PRAAx] ap2 (sumF (adB P Q)) J x �
 /-- The partial sums of the system agree when the sequences agree below `J`. -/
 theorem sum_agree {J x : PTm n} (hZ : Γ ⊢[PRAAx] ap2 (sumF (adB P Q)) J x ≐ zero) :
     Γ ⊢[PRAAx] ap2 (sumF (tB c P)) J (pairT J x) ≐ ap2 (sumF (tB c Q)) J (pairT J x) := by
-  refine sum_congr_bounded (tB c P) (tB c Q) (pairT J x) (pairT J x) J (.allI (.impI ?_))
-  rw [inst2_tB, inst2_tB, shift_pairT]
-  have hZ' := Prf.shift hZ
-  have e : ((ap2 (sumF (adB P Q)) J x ≐ zero : Fm PTm n)).shift =
-      (ap2 (sumF (adB P Q)) (Syn.shift J) (Syn.shift x) ≐ zero) := by
-    simp [Fm.shift, Syn.shift]
-  rw [e] at hZ'
-  have a : (lt (var 0) (Syn.shift J) :: Γ.map Fm.shift) ⊢[PRAAx]
-      inst2 P (var 0) (Syn.shift x) ≐ inst2 Q (var 0) (Syn.shift x) :=
-    agree_pt P Q hZ'.wk Prf.hyp0
+  refine sum_congr_bounded (tB c P) (tB c Q) (pairT J x) (pairT J x) J ?_
+  ipra_enter [hlt] with [hZ]
+  rw [inst2_tB, inst2_tB]
   have s : (lt (var 0) (Syn.shift J) :: Γ.map Fm.shift) ⊢[PRAAx]
       sndT (pairT (Syn.shift J) (Syn.shift x)) ≐ Syn.shift x := snd_pair _ _
   exact congrMul (.eqRefl _)
-    (((congrInst2 P (.eqRefl _) s).eqTrans a).eqTrans (congrInst2 Q (.eqRefl _) s).eqSymm)
+    (((congrInst2 P (.eqRefl _) s).eqTrans (agree_pt P Q hZ hlt)).eqTrans (congrInst2 Q (.eqRefl _) s).eqSymm)
 
 /-- The back-substitution step. -/
 theorem back_step {J x : PTm n}
@@ -105,11 +99,9 @@ theorem back_step {J x : PTm n}
     (hD : Γ ⊢[PRAAx] inst2 D J x ≐ succ (pred (inst2 D J x)))
     (ih : Γ ⊢[PRAAx] ap2 (sumF (adB P Q)) J x ≐ zero) :
     Γ ⊢[PRAAx] ap2 (sumF (adB P Q)) (succ J) x ≐ zero := by
-  have hPQ : Γ ⊢[PRAAx] inst2 P J x ≐ inst2 Q J x := by
-    refine mul_cancel hD ?_
-    ipra_lc natEq hE - natEq (sum_agree c P Q ih)
-  have s := sum_succ' (Γ := Γ) (adB P Q) J x
-  rw [inst2_adB] at s
+  have hPQ : Γ ⊢[PRAAx] inst2 P J x ≐ inst2 Q J x :=
+    mul_cancel hD (by ipra_lc natEq hE - natEq (sum_agree c P Q ih))
+  have s := sum_succ' (Γ := Γ) (adB P Q) J x; rw [inst2_adB] at s
   ipra_lc natEq s + natEq ih + natEq ((congrMonus hPQ (.eqRefl (inst2 Q J x))).eqTrans (monus_self _)) +
     natEq ((congrMonus (.eqRefl (inst2 Q J x)) hPQ).eqTrans (monus_self _))
 
@@ -121,9 +113,8 @@ theorem back_guard {J B x : PTm n}
     (hD : Γ ⊢[PRAAx] le J B ⟶ (inst2 D J x ≐ succ (pred (inst2 D J x))))
     (ih : Γ ⊢[PRAAx] le J (succ B) ⟶ (ap2 (sumF (adB P Q)) J x ≐ zero)) :
     Γ ⊢[PRAAx] ap2 (sumF (adB P Q)) (succ J) x ≐ zero := by
-  have hJB : Γ ⊢[PRAAx] le J B := (succ_monus_succ J B).eqSymm.eqTrans hJ
-  exact back_step c D P Q (Prf.impE hE hJB) (Prf.impE hD hJB)
-    (Prf.impE ih (le_trans (le_succ_self J) hJ))
+  have hJB : Γ ⊢[PRAAx] le J B := by ipra_le sl hJ
+  exact back_step c D P Q (Prf.impE hE hJB) (Prf.impE hD hJB) (Prf.impE ih (by ipra_le sl hJ + 1))
 
 variable {c D P Q}
 
@@ -137,12 +128,10 @@ theorem back_all {B x : PTm n}
       (inst2 D (var 0) (Syn.shift x) ≐ succ (pred (inst2 D (var 0) (Syn.shift x)))))) :
     Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift (succ B)) ⟶
       (ap2 (sumF (adB P Q)) (var 0) (Syn.shift x) ≐ zero)) := by
-  refine qfIndAllUpTo (succ B) trivial ?_ ?_
-  · simpa using sum_zero (Γ := Γ) (adB P Q) x
-  · simp
-    exact .impI (back_step c D P Q
-      (.impE hE.allOpen.wk.wk (Order.le_of_lt_succ Prf.hyp0))
-      (.impE hD.allOpen.wk.wk (Order.le_of_lt_succ Prf.hyp0)) Prf.hyp1)
+  refine qfIndAllUpTo (succ B) trivial (by simpa using sum_zero (Γ := Γ) (adB P Q) x) ?_
+  simp; ipra_enter [hlt]
+  exact back_step c D P Q (.impE hE.allOpen.wk.wk (by ipra_le sl hlt))
+    (.impE hD.allOpen.wk.wk (by ipra_le sl hlt)) Prf.hyp1
 
 /-- Uniqueness by back substitution: two solutions of a triangular system with positive diagonal
 agree at every index `d ≤ B`. -/
@@ -155,12 +144,8 @@ theorem back_unique {B x d : PTm n}
     (hD : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift B) ⟶
       (inst2 D (var 0) (Syn.shift x) ≐ succ (pred (inst2 D (var 0) (Syn.shift x))))))
     (hd : Γ ⊢[PRAAx] le d B) : Γ ⊢[PRAAx] inst2 P d x ≐ inst2 Q d x := by
-  have a := Prf.allE (succ B) (back_all hE hD)
-  have e : (le (var 0) (Syn.shift (succ B)) ⟶
-        (ap2 (sumF (adB P Q)) (var 0) (Syn.shift x) ≐ zero)).subst (Syn.inst (succ B)) =
-      (le (succ B) (succ B) ⟶ (ap2 (sumF (adB P Q)) (succ B) x ≐ zero)) := by
-    simp
-  rw [e] at a
+  have a : Γ ⊢[PRAAx] le (succ B) (succ B) ⟶ (ap2 (sumF (adB P Q)) (succ B) x ≐ zero) := by
+    simpa using Prf.allE (succ B) (back_all hE hD)
   exact agree_pt P Q (Prf.impE a (le_refl (succ B))) (lt_succ_of_le' hd)
 
 end Triangular
@@ -171,8 +156,7 @@ end Triangular
 def rvB (p : PTm 2) : PTm 2 := Syn.subst ![monus (fstT (var 1)) (var 0), var 1] p
 
 theorem inst2_rvB (p : PTm 2) (i x : PTm n) : inst2 (rvB p) i x = inst2 p (monus (fstT x) i) x := by
-  simp only [inst2, rvB, Syn.subst_subst]
-  congr 1; funext j; fin_cases j <;> simp
+  simpa [inst2, rvB] using subst_inst2 ![i, x] p (monus (fstT (var 1)) (var 0)) (var 1)
 
 /-- The coefficients `(B − i)_{B − d}`; variables `0 = i`, `1 = y = ⟨d, x⟩`, `B = fst x`. -/
 def fcB : PTm 2 :=
@@ -194,13 +178,11 @@ theorem moment_determinacy {p q : PTm 2} {x k : PTm n}
           inst2 fdB (var 0) (Syn.shift x) * inst2 (rvB q) (var 0) (Syn.shift x))))
     (hk : Γ ⊢[PRAAx] le k (fstT x)) : Γ ⊢[PRAAx] inst2 p k x ≐ inst2 q k x := by
   have hD : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift (fstT x)) ⟶
-      (inst2 fdB (var 0) (Syn.shift x) ≐ succ (pred (inst2 fdB (var 0) (Syn.shift x))))) := by
-    refine .allI (.impI ?_)
-    rw [inst2_fdB]
-    exact fact_pos _
+      (inst2 fdB (var 0) (Syn.shift x) ≐ succ (pred (inst2 fdB (var 0) (Syn.shift x))))) :=
+    .allI (.impI (by rw [inst2_fdB]; exact fact_pos _))
   have u := back_unique hE hD (monus_le (fstT x) k)
   rw [inst2_rvB, inst2_rvB] at u
-  have m := monus_monus hk
-  exact ((congrInst2 p m (.eqRefl x)).eqSymm.eqTrans u).eqTrans (congrInst2 q m (.eqRefl x))
+  exact ((congrInst2 p (monus_monus hk) (.eqRefl x)).eqSymm.eqTrans u).eqTrans
+    (congrInst2 q (monus_monus hk) (.eqRefl x))
 
 end LeanProofs.IPRA.Probability.MomentDeterminacy

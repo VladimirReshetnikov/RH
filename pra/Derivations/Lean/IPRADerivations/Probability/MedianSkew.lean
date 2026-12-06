@@ -1,4 +1,5 @@
 import IPRADerivations.Probability.MedianCounts
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # A skewed sample whose median exceeds its mean
@@ -35,32 +36,28 @@ theorem sum_five (f : PTm 2) (x : PTm n) :
       inst2 f (num 0) x + inst2 f (num 1) x + inst2 f (num 2) x + inst2 f (num 3) x + inst2 f (num 4) x := by
   have s : ∀ k : ℕ, Γ ⊢[PRAAx] ap2 (sumF f) (num (k + 1)) x ≐ ap2 (sumF f) (num k) x + inst2 f (num k) x :=
     fun k => sum_succ' f (num k) x
-  refine (s 4).eqTrans (congrAdd ((s 3).eqTrans (congrAdd ((s 2).eqTrans (congrAdd ((s 1).eqTrans
-    (congrAdd ((s 0).eqTrans ((congrAdd (sum_zero _ _) (.eqRefl _)).eqTrans (zero_add _))) (.eqRefl _)))
-    (.eqRefl _))) (.eqRefl _))) (.eqRefl _))
+  have s0 : Γ ⊢[PRAAx] ap2 (sumF f) (num 0) x ≐ zero := sum_zero _ _
+  ipra_lc natEq (s 4) + natEq (s 3) + natEq (s 2) + natEq (s 1) + natEq (s 0) + natEq s0
 
 theorem eqb_num (i j : ℕ) : Γ ⊢[PRAAx] eqb (num i : PTm n) (num j) ≐ num (if i = j then 1 else 0) := by
   split_ifs with h
   · subst h; exact eqb_of_eq (.eqRefl _)
   · rcases Nat.lt_or_gt_of_ne h with h' | h'
     · obtain ⟨k, rfl⟩ : ∃ k, j = i + 1 + k := ⟨j - i - 1, by omega⟩
-      exact eqb_zero_of_lt (le_of_eq_add (d := num k) (by apply deriveNat; ipra_simps; push_cast; ring))
+      exact eqb_zero_of_lt (by ipra_le (k : Groth (Q Γ)) using push_cast; ring)
     · obtain ⟨k, rfl⟩ : ∃ k, i = j + 1 + k := ⟨i - j - 1, by omega⟩
-      exact eqb_zero_of_gt (le_of_eq_add (d := num k) (by apply deriveNat; ipra_simps; push_cast; ring))
+      exact eqb_zero_of_gt (by ipra_le (k : Groth (Q Γ)) using push_cast; ring)
 
 theorem x_at (i : ℕ) (x : PTm n) :
     Γ ⊢[PRAAx] inst2 xB (num i) x ≐ num ((if i = 2 then 1 else 0) + (if i = 3 then 1 else 0) + 2 * (if i = 4 then 1 else 0)) := by
-  have e : inst2 xB (num i) x = eqb (num i) (num 2) + eqb (num i) (num 3) + two * eqb (num i) (num 4) := by
-    simp [inst2]
-  rw [e]
+  rw [show inst2 xB (num i) x = eqb (num i) (num 2) + eqb (num i) (num 3) + two * eqb (num i) (num 4) by simp [inst2]]
   refine (congrAdd (congrAdd (eqb_num i 2) (eqb_num i 3)) (congrMul (.eqRefl _) (eqb_num i 4))).eqTrans ?_
-  apply deriveNat; ipra_simps; split_ifs <;> simp_all <;> norm_num
+  apply deriveNat; ipra_simps; push_cast; ring
 
 /-- `∑_{i<5} x_i = 4`. -/
 theorem skew_sum (x : PTm n) : Γ ⊢[PRAAx] ap2 (sumF xB) (num 5) x ≐ num 4 := by
-  refine (sum_five xB x).eqTrans ?_
-  refine (congrAdd (congrAdd (congrAdd (congrAdd (x_at 0 x) (x_at 1 x)) (x_at 2 x)) (x_at 3 x)) (x_at 4 x)).eqTrans ?_
-  apply deriveNat; ipra_simps; norm_num
+  ipra_lc natEq (sum_five (Γ := Γ) xB x) + natEq (x_at (Γ := Γ) 0 x) + natEq (x_at (Γ := Γ) 1 x) +
+    natEq (x_at (Γ := Γ) 2 x) + natEq (x_at (Γ := Γ) 3 x) + natEq (x_at (Γ := Γ) 4 x)
 
 /-- The sample values `0, 0, 1, 1, 2`. -/
 def xv (i : ℕ) : ℕ := (if i = 2 then 1 else 0) + (if i = 3 then 1 else 0) + 2 * (if i = 4 then 1 else 0)
@@ -68,12 +65,10 @@ def xv (i : ℕ) : ℕ := (if i = 2 then 1 else 0) + (if i = 3 then 1 else 0) + 
 theorem monus_num (t v : ℕ) : Γ ⊢[PRAAx] monus (num t : PTm n) (num v) ≐ num (t - v) := by
   rcases le_or_gt t v with h | h
   · obtain ⟨k, rfl⟩ : ∃ k, v = t + k := ⟨v - t, by omega⟩
-    have e : t - (t + k) = 0 := by omega
-    rw [e]
-    exact le_of_eq_add (d := num k) (by apply deriveNat; ipra_simps; push_cast; ring)
+    rw [show t - (t + k) = 0 by omega]
+    ipra_le (k : Groth (Q Γ)) using push_cast; ring
   · obtain ⟨k, rfl⟩ : ∃ k, t = v + k := ⟨t - v, by omega⟩
-    have e : v + k - v = k := by omega
-    rw [e]
+    rw [show v + k - v = k by omega]
     have c : Γ ⊢[PRAAx] (num (v + k) : PTm n) ≐ num k + num v := by apply deriveNat; ipra_simps; push_cast; ring
     exact (congrMonus c (.eqRefl _)).eqTrans (add_monus _ _)
 
@@ -95,16 +90,16 @@ theorem above_at (t i : ℕ) (p : PTm n) :
 theorem B_count (t : ℕ) (p : PTm n) :
     Γ ⊢[PRAAx] Bc xB (num 5) (num t) p ≐ num ((if t - xv 0 = 0 then 0 else 1) + (if t - xv 1 = 0 then 0 else 1) +
       (if t - xv 2 = 0 then 0 else 1) + (if t - xv 3 = 0 then 0 else 1) + (if t - xv 4 = 0 then 0 else 1)) := by
-  refine (sum_five _ _).eqTrans ((congrAdd (congrAdd (congrAdd (congrAdd (below_at t 0 p) (below_at t 1 p))
-    (below_at t 2 p)) (below_at t 3 p)) (below_at t 4 p)).eqTrans ?_)
-  ipra_lc
+  ipra_lc natEq (sum_five (Γ := Γ) (belowB xB) (pairT (num t) p)) + natEq (below_at (Γ := Γ) t 0 p) +
+    natEq (below_at (Γ := Γ) t 1 p) + natEq (below_at (Γ := Γ) t 2 p) +
+    natEq (below_at (Γ := Γ) t 3 p) + natEq (below_at (Γ := Γ) t 4 p)
 
 theorem A_count (t : ℕ) (p : PTm n) :
     Γ ⊢[PRAAx] Ac xB (num 5) (num t) p ≐ num ((if xv 0 - t = 0 then 0 else 1) + (if xv 1 - t = 0 then 0 else 1) +
       (if xv 2 - t = 0 then 0 else 1) + (if xv 3 - t = 0 then 0 else 1) + (if xv 4 - t = 0 then 0 else 1)) := by
-  refine (sum_five _ _).eqTrans ((congrAdd (congrAdd (congrAdd (congrAdd (above_at t 0 p) (above_at t 1 p))
-    (above_at t 2 p)) (above_at t 3 p)) (above_at t 4 p)).eqTrans ?_)
-  ipra_lc
+  ipra_lc natEq (sum_five (Γ := Γ) (aboveB xB) (pairT (num t) p)) + natEq (above_at (Γ := Γ) t 0 p) +
+    natEq (above_at (Γ := Γ) t 1 p) + natEq (above_at (Γ := Γ) t 2 p) +
+    natEq (above_at (Γ := Γ) t 3 p) + natEq (above_at (Γ := Γ) t 4 p)
 
 /-- `1` is a balance median of the sample (`B(1) = 2`, `A(1) = 1`), while `0` (`A(0) = 3`) and `2`
 (`B(2) = 4`) are not. -/
@@ -114,11 +109,8 @@ theorem skew_median (p : PTm n) :
   have b1 := B_count (Γ := Γ) 1 p; have a1 := A_count (Γ := Γ) 1 p
   have a0 := A_count (Γ := Γ) 0 p; have b2 := B_count (Γ := Γ) 2 p
   simp only [xv] at b1 a1 a0 b2; norm_num at b1 a1 a0 b2
-  refine .andI (.andI ?_ ?_) (.andI ?_ ?_)
-  · exact le_congr (congrMul (.eqRefl _) b1).eqSymm (.eqRefl _) (le_of_eq_add (d := num 1) (by apply deriveNat; ipra_simps; norm_num))
-  · exact le_congr (congrMul (.eqRefl _) a1).eqSymm (.eqRefl _) (le_of_eq_add (d := num 3) (by apply deriveNat; ipra_simps; norm_num))
-  · exact le_congr (.eqRefl _) (congrMul (.eqRefl _) a0).eqSymm (le_of_eq_add (d := num 0) (by apply deriveNat; ipra_simps; norm_num))
-  · exact le_congr (.eqRefl _) (congrMul (.eqRefl _) b2).eqSymm (le_of_eq_add (d := num 2) (by apply deriveNat; ipra_simps; norm_num))
+  exact .andI (.andI (by ipra_le 1 with 2 * natEq b1) (by ipra_le 3 with 2 * natEq a1))
+    (.andI (by ipra_le 0 with 2 * natEq a0) (by ipra_le 2 with 2 * natEq b2))
 
 /-- The positive and negative parts of the centred, scaled values `d_i = 5 x_i − 4`, cubed. -/
 abbrev posB : PTm 2 := monus (num 5 * xB) (num 4) * monus (num 5 * xB) (num 4) * monus (num 5 * xB) (num 4)
@@ -128,16 +120,14 @@ theorem scaled_at (i : ℕ) (x : PTm n) : Γ ⊢[PRAAx] num 5 * inst2 xB (num i)
   (congrMul (.eqRefl _) (x_at i x)).eqTrans (by apply deriveNat; ipra_simps; unfold xv; push_cast; ring)
 
 theorem pos_at (i : ℕ) (x : PTm n) : Γ ⊢[PRAAx] inst2 posB (num i) x ≐ num ((5 * xv i - 4) ^ 3) := by
-  have e : inst2 posB (num i) x = monus (num 5 * inst2 xB (num i) x) (num 4) *
-      monus (num 5 * inst2 xB (num i) x) (num 4) * monus (num 5 * inst2 xB (num i) x) (num 4) := by simp [inst2]
-  rw [e]
+  rw [show inst2 posB (num i) x = monus (num 5 * inst2 xB (num i) x) (num 4) *
+      monus (num 5 * inst2 xB (num i) x) (num 4) * monus (num 5 * inst2 xB (num i) x) (num 4) by simp [inst2]]
   have m := (congrMonus (scaled_at (Γ := Γ) i x) (.eqRefl _)).eqTrans (monus_num (5 * xv i) 4)
   exact (congrMul (congrMul m m) m).eqTrans (by apply deriveNat; ipra_simps; push_cast; ring)
 
 theorem neg_at (i : ℕ) (x : PTm n) : Γ ⊢[PRAAx] inst2 negB (num i) x ≐ num ((4 - 5 * xv i) ^ 3) := by
-  have e : inst2 negB (num i) x = monus (num 4) (num 5 * inst2 xB (num i) x) *
-      monus (num 4) (num 5 * inst2 xB (num i) x) * monus (num 4) (num 5 * inst2 xB (num i) x) := by simp [inst2]
-  rw [e]
+  rw [show inst2 negB (num i) x = monus (num 4) (num 5 * inst2 xB (num i) x) *
+      monus (num 4) (num 5 * inst2 xB (num i) x) * monus (num 4) (num 5 * inst2 xB (num i) x) by simp [inst2]]
   have m := (congrMonus (.eqRefl _) (scaled_at (Γ := Γ) i x)).eqTrans (monus_num 4 (5 * xv i))
   exact (congrMul (congrMul m m) m).eqTrans (by apply deriveNat; ipra_simps; push_cast; ring)
 
@@ -145,17 +135,15 @@ theorem neg_at (i : ℕ) (x : PTm n) : Γ ⊢[PRAAx] inst2 negB (num i) x ≐ nu
 theorem skew_moment (x : PTm n) :
     Γ ⊢[PRAAx] (ap2 (sumF posB) (num 5) x ≐ num 218) ⋏ ((ap2 (sumF negB) (num 5) x ≐ num 128) ⋏
       (ap2 (sumF posB) (num 5) x ≐ ap2 (sumF negB) (num 5) x + num 90)) := by
+  have p0 := pos_at (Γ := Γ) 0 x; have p1 := pos_at (Γ := Γ) 1 x; have p2 := pos_at (Γ := Γ) 2 x
+  have p3 := pos_at (Γ := Γ) 3 x; have p4 := pos_at (Γ := Γ) 4 x
+  have n0 := neg_at (Γ := Γ) 0 x; have n1 := neg_at (Γ := Γ) 1 x; have n2 := neg_at (Γ := Γ) 2 x
+  have n3 := neg_at (Γ := Γ) 3 x; have n4 := neg_at (Γ := Γ) 4 x
+  simp only [xv] at p0 p1 p2 p3 p4 n0 n1 n2 n3 n4; norm_num at p0 p1 p2 p3 p4 n0 n1 n2 n3 n4
   have P : Γ ⊢[PRAAx] ap2 (sumF posB) (num 5) x ≐ num 218 := by
-    refine (sum_five _ _).eqTrans ((congrAdd (congrAdd (congrAdd (congrAdd (pos_at 0 x) (pos_at 1 x))
-      (pos_at 2 x)) (pos_at 3 x)) (pos_at 4 x)).eqTrans ?_)
-    simp only [xv]; norm_num
-    apply deriveNat; ipra_simps; norm_num
+    ipra_lc natEq (sum_five (Γ := Γ) posB x) + natEq p0 + natEq p1 + natEq p2 + natEq p3 + natEq p4
   have N : Γ ⊢[PRAAx] ap2 (sumF negB) (num 5) x ≐ num 128 := by
-    refine (sum_five _ _).eqTrans ((congrAdd (congrAdd (congrAdd (congrAdd (neg_at 0 x) (neg_at 1 x))
-      (neg_at 2 x)) (neg_at 3 x)) (neg_at 4 x)).eqTrans ?_)
-    simp only [xv]; norm_num
-    apply deriveNat; ipra_simps; norm_num
-  refine .andI P (.andI N (P.eqTrans (.eqTrans ?_ (congrAdd N (.eqRefl _)).eqSymm)))
-  apply deriveNat; ipra_simps; norm_num
+    ipra_lc natEq (sum_five (Γ := Γ) negB x) + natEq n0 + natEq n1 + natEq n2 + natEq n3 + natEq n4
+  exact .andI P (.andI N (by ipra_lc natEq P - natEq N))
 
 end LeanProofs.IPRA.Probability.MedianSkew

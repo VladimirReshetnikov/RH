@@ -1,5 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.DiophantineNumberTheory.DigitCode
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
 
 /-!
 # Polynomial systems and the modular certificate
@@ -47,18 +49,17 @@ abbrev polyEval (C E V : PTm 2) (K N x : PTm k) : PTm k := ap2 (sumF (termB C E 
 
 theorem monoB_at (E V : PTm 2) (i k' x : PTm k) :
     Γ ⊢[PRAAx] inst2 (monoB E V) i (pairT k' x) ≐ pw (inst2 V i x) (inst2 E k' i) := by
-  have h : inst2 (monoB E V) i (pairT k' x) = pw (inst2 V i (sndT (pairT k' x))) (inst2 E (fstT (pairT k' x)) i) := by
-    rw [show inst2 (monoB E V) i (pairT k' x) = Syn.subst ![i, pairT k' x] (monoB E V) from rfl]; simp
-  rw [h]
+  rw [show inst2 (monoB E V) i (pairT k' x) =
+      pw (inst2 V i (sndT (pairT k' x))) (inst2 E (fstT (pairT k' x)) i) from by
+    rw [show inst2 (monoB E V) i (pairT k' x) = Syn.subst ![i, pairT k' x] (monoB E V) from rfl]; simp]
   exact congrPw (congrInst2 V (.eqRefl _) (snd_pair _ _)) (congrInst2 E (fst_pair _ _) (.eqRefl _))
 
 theorem termB_at (C E V : PTm 2) (k' N x : PTm k) :
     Γ ⊢[PRAAx] inst2 (termB C E V) k' (pairT N x) ≐
       inst2 C k' x * ap2 (prodF (monoB E V)) N (pairT k' x) := by
-  have h : inst2 (termB C E V) k' (pairT N x) =
-      inst2 C k' (sndT (pairT N x)) * ap2 (prodF (monoB E V)) (fstT (pairT N x)) (pairT k' (sndT (pairT N x))) := by
-    rw [show inst2 (termB C E V) k' (pairT N x) = Syn.subst ![k', pairT N x] (termB C E V) from rfl]; simp
-  rw [h]
+  rw [show inst2 (termB C E V) k' (pairT N x) =
+      inst2 C k' (sndT (pairT N x)) * ap2 (prodF (monoB E V)) (fstT (pairT N x)) (pairT k' (sndT (pairT N x))) from by
+    rw [show inst2 (termB C E V) k' (pairT N x) = Syn.subst ![k', pairT N x] (termB C E V) from rfl]; simp]
   exact congrMul (congrInst2 C (.eqRefl _) (snd_pair _ _))
     (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _)))
 
@@ -67,10 +68,10 @@ theorem mono_congr (E V W : PTm 2) {N x M : PTm k} (k' : PTm k) (hM : Γ ⊢[PRA
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       rem (inst2 V (var 0) (Syn.shift x)) (Syn.shift M) ≐ rem (inst2 W (var 0) (Syn.shift x)) (Syn.shift M))) :
     Γ ⊢[PRAAx] rem (ap2 (prodF (monoB E V)) N (pairT k' x)) M ≐ rem (ap2 (prodF (monoB E W)) N (pairT k' x)) M := by
-  refine prod_congr_mod _ _ hM (.allI (.impI ?_))
-  have e : Syn.shift (pairT k' x) = pairT (Syn.shift k') (Syn.shift x) := by simp [Syn.shift]
-  rw [e]
-  have c := pw_congr_mod (shift_pos hM).wk (Prf.impE h.allOpen.wk Prf.hyp0) (inst2 E (Syn.shift k') (var 0))
+  refine prod_congr_mod _ _ hM (.allI ?_)
+  ipra_enter [hlt]
+  rw [shift_pairT]
+  have c := pw_congr_mod (shift_pos hM).wk (Prf.impE h.allOpen.wk hlt) (inst2 E (Syn.shift k') (var 0))
   exact (congrAp2 remF (monoB_at E V _ _ _) (.eqRefl _)).eqTrans
     (c.eqTrans (congrAp2 remF (monoB_at E W _ _ _) (.eqRefl _)).eqSymm)
 
@@ -79,17 +80,18 @@ theorem poly_congr (C E V W : PTm 2) {K N x M : PTm k} (hM : Γ ⊢[PRAAx] M ≐
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       rem (inst2 V (var 0) (Syn.shift x)) (Syn.shift M) ≐ rem (inst2 W (var 0) (Syn.shift x)) (Syn.shift M))) :
     Γ ⊢[PRAAx] rem (polyEval C E V K N x) M ≐ rem (polyEval C E W K N x) M := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (Syn.shift N)) ⟶
-      rem (inst2 V (var 0) (Syn.shift (Syn.shift x))) (Syn.shift (Syn.shift M)) ≐
-        rem (inst2 W (var 0) (Syn.shift (Syn.shift x))) (Syn.shift (Syn.shift M))) := by
-    have e := h.shift
-    simpa [Fm.shift, Syn.shift, Syn.subst_subst, Syn.up_succ, Syn.up_zero, Syn.shift_var] using e
-  refine sum_congr_mod _ _ hM (.allI (.impI ?_))
-  have e : Syn.shift (pairT N x) = pairT (Syn.shift N) (Syn.shift x) := by simp [Syn.shift]
-  rw [e]
-  have m := mono_congr E V W (var 0) ((shift_pos hM).wk : (lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx] _)
-    (hs.wk : (lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx] _)
-  have r := rem_mul_congr2 ((shift_pos hM).wk : (lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx] _) (.eqRefl (rem (inst2 C (var 0) (Syn.shift x)) (Syn.shift M))) m
+  refine sum_congr_mod _ _ hM (.allI ?_)
+  ipra_enter [hlt]
+  rw [shift_pairT]
+  have hMs : (lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx] Syn.shift M ≐ succ (pred (Syn.shift M)) :=
+    (shift_pos hM).wk
+  have hs : (lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx]
+      Fm.all (lt (var 0) (Syn.shift (Syn.shift N)) ⟶
+        rem (inst2 V (var 0) (Syn.shift (Syn.shift x))) (Syn.shift (Syn.shift M)) ≐
+          rem (inst2 W (var 0) (Syn.shift (Syn.shift x))) (Syn.shift (Syn.shift M))) := by
+    simpa [Fm.shift, Syn.shift, Syn.subst_subst, Syn.up_succ, Syn.up_zero, Syn.shift_var] using h.shift.wk
+  have r := rem_mul_congr2 hMs (.eqRefl (rem (inst2 C (var 0) (Syn.shift x)) (Syn.shift M)))
+    (mono_congr E V W (var 0) hMs hs)
   exact (congrAp2 remF (termB_at C E V _ _ _) (.eqRefl _)).eqTrans
     (r.eqTrans (congrAp2 remF (termB_at C E W _ _ _) (.eqRefl _)).eqSymm)
 
@@ -102,14 +104,13 @@ theorem modular_cert (Cp Cm E V W : PTm 2) {K N x M : PTm k} (hM : Γ ⊢[PRAAx]
     Γ ⊢[PRAAx] rem (polyEval Cp E W K N x) M ≐ rem (polyEval Cm E W K N x) M := by
   have cong : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       rem (inst2 V (var 0) (Syn.shift x)) (Syn.shift M) ≐ rem (inst2 W (var 0) (Syn.shift x)) (Syn.shift M)) := by
-    refine .allI (.impI ?_)
+    refine .allI ?_
+    ipra_enter [hlt]
     have hMs := (shift_pos hM).wk (ψ := lt (var 0) (Syn.shift N))
-    have w := Prf.impE hW.allOpen.wk Prf.hyp0
-    have lt1 := Prf.andE₂ (dm hMs (inst2 V (var 0) (Syn.shift x)))
-    exact (rem_small hMs lt1).eqSymm.eqTrans (congrAp2 remF w.eqSymm (.eqRefl _))
-  have p1 := (poly_congr Cp E V W (K := K) hM cong).eqSymm
-  have p2 := poly_congr Cm E V W (K := K) hM cong
-  exact p1.eqTrans ((congrAp2 remF hP (.eqRefl _)).eqTrans p2)
+    exact (rem_small hMs (Prf.andE₂ (dm hMs (inst2 V (var 0) (Syn.shift x))))).eqSymm.eqTrans
+      (congrAp2 remF (Prf.impE hW.allOpen.wk hlt).eqSymm (.eqRefl _))
+  exact (poly_congr Cp E V W (K := K) hM cong).eqSymm.eqTrans
+    ((congrAp2 remF hP (.eqRefl _)).eqTrans (poly_congr Cm E V W (K := K) hM cong))
 
 /-- `thm:modular` for natural coordinates, the residues: if `gcd(v) = 1`, every positive common divisor `d` of `M`
 and all residues `w_i = v_i mod M` is `1`. -/
