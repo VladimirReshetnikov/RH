@@ -91,7 +91,8 @@ private theorem subst_diagonalCost {m : ℕ} (σ : Fin n → PTm m) (q o a b u v
     Syn.subst σ (diagonalCost q o a b u v den) =
       diagonalCost (Syn.subst σ q) (Syn.subst σ o) (Syn.subst σ a) (Syn.subst σ b)
         (Syn.subst σ u) (Syn.subst σ v) (Syn.subst σ den) := by
-  simp only [diagonalCost,recurrenceError,cost,subst_factorError,subst_boundDenominator,subst_strideBudget,
+  simp only [diagonalCost,recurrenceError,cost,RetainedEulerLogarithmicDerivative.costAtGap,
+    subst_factorError,subst_boundDenominator,subst_strideBudget,
     GaussianNameReciprocal.subst_R,GaussianNameReciprocal.subst_modulus,GaussianNameReciprocal.subst_nameData,
     RawCharacterFractionalLogName.subst_data,subst_witness,subst_multiplyModulus,PTm.subst_add,PTm.subst_mul,
     PTm.subst_succ,PTm.subst_zero,one,two]
