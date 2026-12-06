@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianSineNormalizedForwardProduct
 open_ipra
 open GaussianArctangentDivisionAngleResidual (sineSample)
 open GaussianRationalFiniteProduct (qprod product_congr_bounded)
-open GaussianRationalProductReverse (reverseBody reversed reverse_at reverse_product)
+open GaussianRationalProductReverse (reverseBody reverse_at reverse_product)
 open GaussianSineNormalizedSampleProduct (data normalizedProduct)
 open GaussianSineRootNormalization (normalizedFactor)
 

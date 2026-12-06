@@ -23,7 +23,7 @@ open GaussianEulerIntegrandName (decayF decayData)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same distance_symmetric)
 open GaussianRationalHorner (positive_product)
-open RationalValueBounds (upper crossLeft upper_mono upper_triangle upper_of_radius radius_of_upper)
+open RationalValueBounds (upper crossLeft upper_mono upper_of_radius radius_of_upper)
 open RationalSupMetric (numeratorOf denominatorOf)
 open GaussianCoefficientNameBounds (unit unit_positive)
 

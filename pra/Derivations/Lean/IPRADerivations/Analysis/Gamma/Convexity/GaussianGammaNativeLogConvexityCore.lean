@@ -26,12 +26,12 @@ open GaussianNamedInverseRate (independentRate)
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at scalar_coordinate_distance)
 open GaussianNaturalScaleProductName (productF productData)
 open GaussianNaturalScaleProductRate (scaled_sample_error)
-open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_symmetric distance_triangle_same)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalHorner (positive_product)
-open GaussianStirlingGammaLogarithm (source logGammaF logGammaData log_gamma_regular)
-open RationalValueBounds (upper upper_of_radius upper_mono upper_triangle)
+open GaussianStirlingGammaLogarithm (logGammaF logGammaData log_gamma_regular)
+open RationalValueBounds (upper upper_of_radius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "E" => GaussianGammaEulerRationalLog.nameF

@@ -19,11 +19,10 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaEulerHeadLogarithmicKernel
 
 open_ipra
-open GaussianRationalHorner (qzero qadd qmul)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside cauchySum term termBody data)
 open GaussianRationalPolynomialProduct (product)
-open GaussianRationalNaturalScale (natScale)
 open GaussianRationalEulerCoefficients (euler parityPoint)
 open GaussianGammaEulerHeadExponentStep (reader)
 open GaussianGammaEulerHeadPolynomial (polynomial)

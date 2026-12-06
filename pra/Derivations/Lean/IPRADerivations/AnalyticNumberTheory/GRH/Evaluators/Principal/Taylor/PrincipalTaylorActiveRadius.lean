@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorActiveRadius
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (code normSq normSq_code eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code normSq normSq_code)
 open GaussianRationalMetric (bounded bounded_of_cleared)
 open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorCoefficientProgram (anchor)

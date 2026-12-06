@@ -15,7 +15,7 @@ open_ipra
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
-open GaussianNameRingLaws (multiply_associative multiply_commutative multiply_one oneF one_fast)
+open GaussianNameRingLaws (multiply_associative multiply_commutative)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalReciprocal (qone)

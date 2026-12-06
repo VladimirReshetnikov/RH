@@ -21,10 +21,9 @@ open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at scalar_coordinate_distance)
 open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm)
+open GaussianNameEquivalence (cross_refl cross_symm)
 open GaussianRationalHorner (qadd qzero positive_product)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianStirlingGlobalBounds
   (limitRemainderF limitRemainderData remainderF remainderData finalUpper steps translatedPoint translatedRate
     endpoint_close rate_at integer_rate small_join limit_remainder_regular remainder_cross limit_bounds first_order_bounds)

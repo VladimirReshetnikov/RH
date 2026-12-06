@@ -31,7 +31,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (primeCode)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 open LeanProofs.ConciseIPRA.PTm (app zero succ)

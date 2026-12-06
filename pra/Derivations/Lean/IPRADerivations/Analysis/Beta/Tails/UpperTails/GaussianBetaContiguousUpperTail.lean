@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianBetaContiguousUpperTail
 
 open_ipra
-open GaussianBetaSharpPartition (halfPoint halfDen even_denominator half_boundary_order half_point_decay_sample)
+open GaussianBetaSharpPartition (halfPoint even_denominator half_boundary_order half_point_decay_sample)
 open GaussianGammaIntegralCutoffs (etaDen eta_den_positive)
 open GaussianWeightedHalfDecayEndpoint (coefficient)
 open GaussianCoefficientNameBounds (unit unit_positive)

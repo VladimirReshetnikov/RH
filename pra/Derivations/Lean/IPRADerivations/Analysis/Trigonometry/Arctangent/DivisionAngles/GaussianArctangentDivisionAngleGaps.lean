@@ -15,8 +15,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentDivisionAngleGaps
 
 open_ipra
-open ComplexLogarithmRemainder (scale eval_im_code)
-open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentDivisionAngles (nameF data clock modulus odd_reserve sample_represents quarter_represents
   quarterNumerator quarterDenominator)
 open GaussianArctangentExponentialPrefix (total original_mesh_source)
@@ -25,7 +23,6 @@ open GaussianGammaHalfPiName (meshAt clearing)
 open GaussianRationalHorner (positive_product scalar_add_same scalar_congr scalar_rescale represents
   canonical_congr qmul_canonical)
 open GaussianRationalMetric (comparison_of_cleared)
-open GaussianRootAlgebra (im_scale)
 open RationalArithmetic (add)
 open RationalArgmin (rationalLE)
 open RationalCubeMidpoint (fraction fraction_represents)

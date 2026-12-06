@@ -18,9 +18,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingGammaFractionalIncrementConve
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
+open GaussianGammaCanonicalExponent (constant_regular)
 open GaussianGammaEulerRationalHeadConvexity (weight barycenter)
-open GaussianGammaNativeLogConvexityCore (nativeCenterData nativeWeightedData)
 open GaussianGammaWeierstrassApproximant (constant_data_cross)
 open GaussianNameArithmetic (addF addData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_refl)

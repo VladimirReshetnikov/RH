@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBetaLowRowError
 open_ipra
 open GaussianEulerCompactProductComparison (clock)
 open GaussianBetaKernelGridComparison (row)
-open GaussianEulerIntegrandName (powerF powerData decayF decayData productF productData nameF data)
+open GaussianEulerIntegrandName (productF productData nameF data)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_through_auxiliary)

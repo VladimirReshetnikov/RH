@@ -18,15 +18,15 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianSineSquaredPolynomial
 
 open_ipra
-open GaussianCoefficientL1 (subCoefficients sub_lookup subst_subCoefficients)
+open GaussianCoefficientL1 (subCoefficients sub_lookup)
 open GaussianRationalHorner (qmul canonical evaluate)
-open GaussianRationalLinearProduct (linear linear_length linear_evaluation linear_lookup linear_canonical padded_inside delayed_zero)
+open GaussianRationalLinearProduct (linear linear_length linear_evaluation linear_canonical)
 open GaussianRationalMetric (qsub)
 open GaussianRationalMonicCompanion (sub_length difference_evaluation)
 open GaussianRationalMonicReduction (singleton singleton_length singleton_lookup singleton_evaluation evaluate_congr
   canonical_coefficients_congr)
 open GaussianRationalPolynomialBuffers (leftPad pad_length pad_evaluation pad_leading)
-open GaussianRationalSyntheticDivision (qone qone_canonical qmul_zero_right qmul_congr qsub_congr canonicalCoefficients)
+open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qsub_congr canonicalCoefficients)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianSineMultipleAngleRecurrence (twoPoint evenValue even_zero even_one even_recurrence)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)

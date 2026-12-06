@@ -26,7 +26,6 @@ open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_ins
 open GaussianRationalPolynomialExponentialStability (exponent_congr)
 open GaussianPolynomialLowJetProduct (jetEqual jetSyntax jet_formula jet_at)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

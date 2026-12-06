@@ -20,9 +20,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaPolynomialConstantLinear
 
 open_ipra
-open GaussianRationalHorner (qzero qmul qadd)
+open GaussianRationalHorner (qzero)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qzero_canonical qone_canonical)
-open GaussianRationalPolynomialBuffers (leftPad)
 open GaussianRationalMonicReduction (singleton)
 open GaussianGammaReciprocalDegreeCells (degree)
 open GaussianGammaLinearCoefficient (coefficient)

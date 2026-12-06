@@ -17,8 +17,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaEulerHeadQuadratic
 
 open_ipra
-open GaussianRationalHorner (qzero qadd qmul canonical)
-open GaussianRationalSyntheticDivision (qone qone_canonical qadd_congr qmul_congr)
+open GaussianRationalHorner (qzero canonical)
+open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
 open GaussianGammaEulerHeadPolynomial (polynomial)
 open GaussianGammaCanonicalExponent (harmonicPoint)
 open GaussianGammaHarmonicIncrement (reciprocalPoint harmonic_point_increment)

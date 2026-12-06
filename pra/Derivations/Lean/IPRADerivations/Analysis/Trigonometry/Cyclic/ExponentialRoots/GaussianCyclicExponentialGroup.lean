@@ -15,20 +15,20 @@ namespace LeanProofs.IPRA.Analysis.GaussianCyclicExponentialGroup
 
 open_ipra
 open GaussianCyclicExponentialRoots (source coefficient angleF angleData angle_at angle_input angle_regular
-  coefficient_bound rootF rootData root_regular)
+  coefficient_bound rootF rootData)
 open GaussianArctangentExponentialPeriod (fullTurnF fullTurnData fullTurnRadius original_full_turn_input)
 open GaussianBoundedConstantProductName (clock)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData)
+open GaussianNameArithmetic (addF addData multiplyF multiplyData)
 open GaussianExponentialReference (add_sample add_input)
 open GaussianNamedSincSamples (common_late_distance)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm)
 open GaussianNamedDiagonalRate (cross_of_diagonal_rate diagonalRate)
 open GaussianGammaCanonicalExponent (constantF)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical canonical_unique
-  qadd qadd_canonical qadd_represents qmul represents_rescale represents_congr)
+open GaussianRationalHorner (ofGaussian_represents ofGaussian_canonical canonical_unique qadd qadd_canonical
+  qadd_represents qmul represents_congr)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (qone qone_represents_scaled qone_bounded)
+open GaussianRationalReciprocal (qone qone_represents_scaled)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)

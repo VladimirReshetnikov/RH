@@ -24,7 +24,7 @@ open GaussianNameRingLaws (add_sample_error multiply_sample_error sum_left_error
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at scalar_coordinate_distance)
 open GaussianNaturalScaleProductName (productF productData)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (canonical qadd qmul positive_product)
+open GaussianRationalHorner (canonical qadd positive_product)
 open GaussianRationalInverseQuadraticAlgebra (subtract_sum)
 open GaussianRationalMetric (distanceBounded qnegative qsub)
 open GaussianRationalNaturalScale

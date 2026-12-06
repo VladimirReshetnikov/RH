@@ -15,14 +15,14 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingDifferenceAlgebra
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode)
-open GaussianRationalHorner (qadd qmul represents qadd_represents qmul_represents qadd_canonical
-  canonical_unique represents_congr represents_rescale ofGaussian_represents positive_product)
+open ComplexLogarithmRemainder (scale)
+open GaussianRationalHorner (qadd qmul represents qadd_represents qmul_represents canonical_unique
+  represents_congr represents_rescale ofGaussian_represents positive_product)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (qsub qsub_canonical qsub_represents)
 open GaussianRationalSyntheticDivision (qone rescale_to)
 open GaussianRootAlgebra (equal equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale re_one im_one sub)
-open GaussianStirlingGammaLogarithm (source arg)
+open GaussianStirlingGammaLogarithm (arg)
 open GaussianStirlingNames (point offset)
 open GaussianStirlingDifference (coefficient)
 

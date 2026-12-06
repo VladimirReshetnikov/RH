@@ -18,7 +18,7 @@ open GaussianRationalHorner (positive_product represents)
 open GaussianRationalMetric (bounded)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open RationalGaussianEmbedding (native)
-open ComplexLogarithmRemainder (normSq mul)
+open ComplexLogarithmRemainder (normSq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

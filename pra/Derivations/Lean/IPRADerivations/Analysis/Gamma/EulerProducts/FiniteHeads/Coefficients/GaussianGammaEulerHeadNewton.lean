@@ -23,7 +23,7 @@ open_ipra
 open GaussianRationalHorner (qzero qadd qmul)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalNaturalScale (natScale natScale_congr)
-open GaussianGammaEulerHeadExponentStep (reader reader_congr reader_zero)
+open GaussianGammaEulerHeadExponentStep (reader reader_congr)
 open GaussianGammaEulerHeadGeometricStep (value)
 open GaussianGammaHarmonicIncrement (reciprocalPoint)
 open GaussianRationalFiniteSum (sum)

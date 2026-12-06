@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaGaussReflectionPowerConstant
 
 open_ipra
 open ComplexLogarithmRemainder (scale oneCode mul)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianGammaFactorialValues (natural_congr natural_one)
 open GaussianGammaGaussReflectionCancellation (inverseRatio)
@@ -26,9 +26,9 @@ open GaussianNameConjugation (pointwiseEqual equal_samples_cross)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianRationalHorner (qmul qmul_canonical qmul_represents represents_congr canonical_unique
   ofGaussian ofGaussian_represents ofGaussian_canonical)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents natural_product_value)
+open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRootAlgebra (equal equal_of_values equal_trans re_scale im_scale re_mul im_mul re_one im_one)
+open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_one im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "FProd" => GaussianNamedFiniteProductName.nameF

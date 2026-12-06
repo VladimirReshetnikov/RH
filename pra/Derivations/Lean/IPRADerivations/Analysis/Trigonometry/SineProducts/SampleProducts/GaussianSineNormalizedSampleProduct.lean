@@ -16,12 +16,12 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianSineNormalizedSampleProduct
 
 open_ipra
-open GaussianArctangentDivisionAngleResidual (sineSample rootSample)
+open GaussianArctangentDivisionAngleResidual (sineSample)
 open GaussianNameReciprocal (lower inverse_bound)
 open GaussianRationalFiniteProduct (qprod product_zero product_succ product_canonical)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalLowerBounds (product_lower name_lower)
-open GaussianRationalMetric (bounded qsub)
+open GaussianRationalMetric (bounded)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
 open GaussianRationalReciprocal (qone qone_bounded reciprocal bounded_difference_one bounded_product bound_congr)

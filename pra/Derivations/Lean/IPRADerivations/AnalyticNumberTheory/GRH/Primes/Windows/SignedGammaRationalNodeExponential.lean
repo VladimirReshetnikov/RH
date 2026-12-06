@@ -28,13 +28,13 @@ open GaussianNamedNaturalScale (sample_at)
 open GaussianPositiveRationalExponentialDecay (actual_positive_input negData negF)
 open GaussianRationalDistanceOrder (distance_triangle_same)
 open GaussianRationalHorner (canonical_unique ofGaussian_canonical positive_product represents_congr qzero)
-open GaussianRationalMetric (distanceBounded qsub)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalNaturalScale (naturalPoint natScale natScale_as_product natScale_canonical natScale_congr natScale_represents natScale_sub)
 open GaussianRationalReciprocal (power)
 open GaussianRationalSyntheticDivision (qmul_zero_left qsub_congr)
 open SignedGammaExponentialRateStep (multiplier)
 open SignedGammaNamedExponentialRate (cutoff)
-open SignedGammaNamedExponentialPowers (exponentialAt multiplier_power_against_exponential)
+open SignedGammaNamedExponentialPowers (multiplier_power_against_exponential)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

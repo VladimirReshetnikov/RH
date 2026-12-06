@@ -20,7 +20,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Algebra.PowerDifference (gd gd_le power_diff)
 open ComplexLogarithmRemainder (oneCode scale)
-open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_den)
+open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusNumerator radius_numerator_norm)
 open GaussianFactorBudget (power_positive)
 open GaussianPositiveExponentialProduct (positive_coefficient)
@@ -37,7 +37,7 @@ open NonprincipalOuterLogIncrement (commonDenominatorAt commonJumpAt common_deno
   scaled_log_common_representations_at scaled_log_increment_bound_at)
 open NonprincipalOuterMeshExponential (meshLength scaledLogAt scaled_log_positive_at scaled_mesh_scalar_sum_order_at)
 open NonprincipalPositiveCoefficientIncrement (coefficient_distance_of_order)
-open NonprincipalTaylorUnitWeight (scaled_weight_distance unsignedScaledWeight)
+open NonprincipalTaylorUnitWeight (scaled_weight_distance)
 open NonprincipalTaylorWeightBounds (weight)
 open RationalArgmin (rationalLE transitive)
 open RationalCubeMidpoint (fraction)

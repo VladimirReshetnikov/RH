@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianCyclicAngleAxis
 
 open_ipra
 open GaussianCyclicExponentialRoots (coefficient angleF angleData angle_at)
-open GaussianArctangentQuarterExponential (quarterF radius)
+open GaussianArctangentQuarterExponential (quarterF)
 open GaussianArctangentExponentialPeriod (twiceF twiceData fullTurnF fullTurnData)
 open GaussianArctangentDivisionAngles (quarterNumerator quarterDenominator quarter_represents)
 open GaussianArctangentCayleyValues (imaginaryCode)

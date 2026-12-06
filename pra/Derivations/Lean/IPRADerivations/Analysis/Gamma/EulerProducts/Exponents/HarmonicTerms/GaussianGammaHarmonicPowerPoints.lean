@@ -18,8 +18,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaHarmonicPowerPoints
 
 open_ipra
-open GaussianRationalHorner (qzero qadd qmul ofGaussian)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr)
+open GaussianRationalHorner (qzero qadd ofGaussian)
+open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open GaussianRationalReciprocal (power)
 open GaussianGammaHarmonicIncrement (reciprocalPoint)
 open RationalGaussianEmbedding (embed)

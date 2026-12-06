@@ -28,14 +28,14 @@ open GaussianNamedRightHalfPlane (marginPoint)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_at multiply_fast)
 open GaussianSignedNameExponentialOrder (realSamples)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (qmul qmul_canonical canonical canonical_congr ofGaussian_canonical
-  ofGaussian_represents positive_product)
+open GaussianRationalHorner (qmul qmul_canonical canonical_congr ofGaussian_canonical ofGaussian_represents
+  positive_product)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianEuclideanDistanceName (pointCN)
 open RationalValueBounds (upper upper_congr upper_of_order positive_cancel)
 open RationalArgmin (rationalLE)
-open RationalGaussianEmbedding (axis axis_congr)
+open RationalGaussianEmbedding (axis_congr)
 open ComplexLogarithmRemainder (re oneCode)
 open Products (fact)
 

@@ -28,7 +28,7 @@ open NonprincipalOuterGainDrop
     drop_den_positive_at drop_payment_at)
 open NonprincipalOuterTaylorVariation (literal_scaled_weight_distance_at)
 open NonprincipalOuterGainDyadicRate (blockWidth)
-open NonprincipalTaylorWeightBounds (weight subst_weight)
+open NonprincipalTaylorWeightBounds (weight)
 open QuarticTaylorCoefficientProgram (anchor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

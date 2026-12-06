@@ -24,7 +24,7 @@ open GaussianGammaInputPrecisionNorm (radiusNumerator radiusDenominator denomina
 open GaussianGammaReciprocalDegreeCells (degree)
 open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr scaled_distance_at_earlier_precisions)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalL1 (qL1)
 open GaussianCoefficientL1 (coefficientNorm qL1_congr)
 open GaussianRationalSyntheticBounds (natCode)

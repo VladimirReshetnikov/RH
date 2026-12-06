@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedFiniteProductMap
 open_ipra
 open GaussianNamedFiniteProduct (sample sample_zero sample_succ)
 open GaussianRationalHorner (qmul)
-open GaussianRationalNormSquareTransport (value value_congr product_value)
+open GaussianRationalNormSquareTransport (value product_value)
 open GaussianRationalConjugation (point_one)
 open GaussianRationalReciprocal (qone)
 open GaussianReciprocalHorner (qmul_one_right)

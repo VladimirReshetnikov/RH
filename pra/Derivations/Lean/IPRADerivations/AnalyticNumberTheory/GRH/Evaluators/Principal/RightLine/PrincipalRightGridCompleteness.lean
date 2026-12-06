@@ -15,12 +15,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightGridCompletenes
 
 open_ipra
 open Complex DirichletCharacter Metric Set Polynomial
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms)
 open StandardGaussianFiniteFolds (eval_numeral)
 open ComplexQuarticBoxCover (InBox left)
 open PrincipalApproximantBounds (derivativeCap)
 open PrincipalRightBoxGrid (denominator meshBase first vertex)
-open PrincipalRightRationalGrid (GridCertified principal_box_margin samplingPrecision sampling_payment vertexGuard)
+open PrincipalRightRationalGrid (GridCertified principal_box_margin samplingPrecision sampling_payment)
 open PrincipalRightGridFormula (vertexGuard_iff)
 open PrincipalTaylorComputedApproximation (computedApproximant_error)
 open QuarticTaylorApproximation (mem_inner_disk_of_rectangle)

@@ -27,7 +27,6 @@ open QuadraticTaylorScheduledTable (scheduledTable scheduled_length read_schedul
 open QuarticTaylorScheduledTable (twoQuery)
 open QuarticTaylorDiskProgram (translated translated_length)
 open OneSidedSplitPolynomial (splitPolynomial)
-open GaussianRationalHorner (evaluate)
 open GaussianCoefficientL1 (coefficientNorm subCoefficients)
 open GaussianRationalL1 (qL1)
 open RationalArgmin (rationalLE)

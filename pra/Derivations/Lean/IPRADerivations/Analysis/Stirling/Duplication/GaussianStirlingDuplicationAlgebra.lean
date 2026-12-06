@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingDuplicationAlgebra
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode neg)
+open ComplexLogarithmRemainder (scale oneCode)
 open GaussianGaussMultiplicationPowerRate (multiplier)
 open GaussianRationalHorner (qadd qmul represents represents_rescale ofGaussian_represents represents_congr
   qadd_represents qmul_represents canonical_unique qadd_canonical positive_product)
@@ -26,7 +26,7 @@ open GaussianRootAlgebra (sub equal_of_values re_add im_add re_sub im_sub re_mul
   re_one im_one re_neg im_neg equal_refl)
 open GaussianStirlingDifferenceAlgebra (rawA)
 open GaussianStirlingGammaLogarithm (arg)
-open GaussianStirlingNames (point offset)
+open GaussianStirlingNames (point)
 open GaussianStirlingNativeDuplication (halfNumerator halfDenominator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

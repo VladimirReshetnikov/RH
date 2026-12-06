@@ -19,7 +19,7 @@ open_ipra
 open GaussianGammaEulerRationalHeadConvexity (barycenter weight)
 open GaussianGammaNativeLogConvexity (weighted_convexity)
 open GaussianGammaNativeLogConvexityCore (nativeCenterData)
-open GaussianNameArithmetic (addF addData add_fast)
+open GaussianNameArithmetic (addF addData)
 open GaussianNameEquivalence (cross_refl cross_symm)
 open GaussianNamedGammaHalfShift (add_cross)
 open GaussianNamedPositiveExponentialOrder (realOrder)

@@ -22,7 +22,7 @@ open GaussianArctangentDivisionAngleResidual (rootSample mesh index mesh_positiv
 open GaussianArctangentDivisionCayleyMargins (precision sine_lower_at squared_sine_gap_at)
 open GaussianCoefficientNameBounds (unit)
 open GaussianNameReciprocal (lower lower_congr)
-open GaussianRationalHorner (qmul evaluate positive_product)
+open GaussianRationalHorner (evaluate positive_product)
 open GaussianRationalMetric (bounded qsub distanceBounded)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalReconstruction (product)
@@ -31,7 +31,6 @@ open GaussianRationalSeparatedReconstruction (errorNumerator)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianSineSampleRootList (roots roots_at roots_length subst_roots sineMargins reconstruction normalization_at_four)
 open GaussianSineSquaredPolynomial (coefficients)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

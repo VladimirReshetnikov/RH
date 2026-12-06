@@ -18,7 +18,7 @@ set_option maxHeartbeats 750000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaGaussReflectionFamily
 
 open_ipra
-open GaussianGammaGaussReflectionDomain (source referenceData complement pairData pair_regular reference_regular)
+open GaussianGammaGaussReflectionDomain (source referenceData complement reference_regular)
 open GaussianGammaGaussReflectionRow (rowF rowData row_regular reflection_row cyclic_source)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianGammaReflectionProduct (gammaPairF)
@@ -30,7 +30,6 @@ open GaussianNamedFiniteProductFamilyCongruence (equalRows family_product_cross)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNameArithmetic (multiplyData)
-open GaussianRootAlgebra (equal_of_values)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "P" => GaussianGammaHalfPiName.nameF

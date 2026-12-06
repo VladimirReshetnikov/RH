@@ -15,14 +15,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingConstantIdentificationCore
 
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameArithmetic (add_fast sum_distance)
 open GaussianNameEquivalence (crossEquivalent cross_diagonal_at)
 open GaussianNameRingLaws (add_sample_error equivalent_of_envelope)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (qadd qzero positive_product)
-open GaussianRationalMetric (distanceBounded qsub)
+open GaussianRationalHorner (qzero positive_product)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel)
 open GaussianStirlingNames (nameData name_regular source)

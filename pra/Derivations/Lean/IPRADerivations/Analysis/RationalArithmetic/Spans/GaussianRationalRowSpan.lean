@@ -23,10 +23,10 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (singleton singleton_lookup)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (rowDot nullRows)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum sum_congr_bounded sum_index_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum sum_congr_bounded)
 open LeanProofs.IPRA.Analysis.GaussianRationalValueEquality (valueEqual)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

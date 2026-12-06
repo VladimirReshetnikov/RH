@@ -21,14 +21,13 @@ open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianNamedSineFromExponential (multiplier)
 open GaussianRationalNormSquareTransport (value actual_squared_norm)
 open GaussianRationalConjugation (point point_represents)
-open GaussianRationalHorner (qadd qmul canonical_unique qmul_canonical qadd_canonical qmul_represents
-  qadd_represents positive_product represents_congr ofGaussian_represents scalar_congr)
+open GaussianRationalHorner (qadd qmul canonical_unique qmul_canonical qmul_represents qadd_represents
+  positive_product represents_congr ofGaussian_represents scalar_congr)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open GaussianRationalMetric (qsub qnormSq_represents qsub_represents qnegative_represents
   bounded bounded_to_cleared bounded_of_cleared)
-open GaussianRationalReciprocal (conjugate re_conjugate im_conjugate qone)
+open GaussianRationalReciprocal (conjugate re_conjugate im_conjugate)
 open GaussianRationalDistanceOrder (reversed_difference)
-open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRootAlgebra (sub equal equal_of_values equal_refl re_mul im_mul re_add im_add re_sub im_sub re_scale im_scale
   re_neg im_neg)
 open RationalGaussianEmbedding (embed embed_canonical embed_from_representation native)

@@ -20,10 +20,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelNamedEulerStep
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (qmul qzero qmul_canonical canonical canonical_congr positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (qone)

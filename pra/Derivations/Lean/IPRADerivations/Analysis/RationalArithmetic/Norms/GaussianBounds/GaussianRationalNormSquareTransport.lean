@@ -16,18 +16,16 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalNormSquareTransport
 
 open_ipra
-open ComplexLogarithmRemainder (normSq mul)
 open GaussianRationalConjugation (point point_mul point_represents point_bound point_distance point_embed)
 open GaussianRationalHorner (qmul qmul_represents qmul_canonical canonical_unique represents_congr)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open GaussianRationalMetric (bounded distanceBounded qnormSq qnormSq_represents)
 open GaussianRationalPowerAlgebra (qmul_shuffle)
-open GaussianRationalReciprocal (qone conjugate re_conjugate im_conjugate)
+open GaussianRationalReciprocal (conjugate)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianNameArithmetic (product_distance)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRootAlgebra (equal equal_of_values re_mul im_mul)
-open RationalGaussianEmbedding (embed embed_canonical embed_from_representation native)
+open RationalGaussianEmbedding (embed embed_canonical embed_from_representation)
 open RationalGaussianEmbedding renaming native_conjugate_product → native_norm_square
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

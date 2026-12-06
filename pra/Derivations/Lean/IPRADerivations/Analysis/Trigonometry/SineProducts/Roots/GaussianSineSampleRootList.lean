@@ -32,9 +32,8 @@ open GaussianRationalSeparatedDeflation (separation laterResiduals)
 open GaussianRationalSeparatedReconstruction (differencesBounded errorNumerator reconstruction_distance)
 open GaussianSineSquaredPolynomial (coefficients coefficients_length coefficients_monic)
 open GaussianSineSquaredResidual (multiplier_bound)
-open GaussianSineSquaredTrace (sineValue fromSine)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_length sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

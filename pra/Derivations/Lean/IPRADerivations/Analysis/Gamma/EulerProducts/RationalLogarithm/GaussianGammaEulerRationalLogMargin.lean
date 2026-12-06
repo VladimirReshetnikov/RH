@@ -18,7 +18,7 @@ open_ipra
 open ComplexLogarithmRemainder (oneCode re)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEulerVerticalProjection (projected_source)
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianGammaCanonicalExponent (constant_at)
 open GaussianGammaEulerInverseConvergence (coefficientNumerator coefficientDenominator)
 open GaussianGammaEulerReciprocalInverse (eulerF eulerData)
 open GaussianGammaRealValues (axisF)

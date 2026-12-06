@@ -17,9 +17,9 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianShrinkingGridCoefficientSensitivity
 
 open_ipra
-open GaussianRationalHorner (evaluate qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalReciprocal (power)
 open GaussianRationalTravelScaling (radius inverse)
 open GaussianRationalPolynomialDilation (dilated)
@@ -31,7 +31,6 @@ open GaussianRationalL1 (qL1)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArgmin (rationalLE)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -41,8 +41,8 @@ open RationalArgmin (rationalLE)
 open RationalCubeMidpoint (fraction fraction_represents)
 open RationalRepresentedUpper (to_signed from_signed left right)
 open RationalSupMetric (numeratorOf denominatorOf)
-open RationalValueBounds (upper radius radius_symmetric radius_congr radius_triangle radius_mono radius_diagonal upper_of_radius upper_of_order
-  upper_triangle upper_mono upper_congr upper_order_right positive_cancel)
+open RationalValueBounds (upper radius radius_symmetric radius_congr radius_mono radius_diagonal
+  upper_of_radius upper_mono upper_order_right positive_cancel)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

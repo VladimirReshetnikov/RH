@@ -16,17 +16,17 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalRowSpanPivotTransfer
 
 open_ipra
-open GaussianRationalHorner (qzero qadd qmul canonical)
+open GaussianRationalHorner (qzero qadd qmul)
 open GaussianRationalMetric (qsub qnegative)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qzero_canonical)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_canonical)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalRowElimination (inverse normalizedPivot eliminate)
 open GaussianRationalRowSpan (columnBody columnData combinationAt membership)
 open GaussianTranslatedNonconstant (recode recode_eq recode_canonical)
-open GaussianRationalFiniteSum (sum sum_canonical)
+open GaussianRationalFiniteSum (sum)
 open GaussianRationalMonicReconstruction (spike spike_hit spike_miss)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

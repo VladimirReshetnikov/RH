@@ -16,7 +16,7 @@ set_option maxHeartbeats 550000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingGammaFractionalIncrementAffine
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode add re)
+open ComplexLogarithmRemainder (scale add re)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (represents represents_congr positive_product ofGaussian_represents qmul qadd qmul_represents qadd_represents)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)

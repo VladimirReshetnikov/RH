@@ -14,17 +14,17 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingHalfStep
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at)
-open GaussianNameArithmetic (addF addData multiplyModulus multiply_at recode_congr sum_distance)
+open GaussianNameArithmetic (multiplyModulus multiply_at recode_congr sum_distance)
 open GaussianNameEquivalence (cross_diagonal_at)
 open GaussianNameRingLaws (three add_sample_error recode_left_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (qadd qmul qzero qmul_canonical positive_product)
+open GaussianRationalHorner (qmul qzero qmul_canonical positive_product)
 open GaussianRationalMetric (distanceBounded bounded qsub qsub_canonical)
-open GaussianRationalReciprocal (bound_congr bounded_product)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalSyntheticDivision (qmul_congr qzero_add qzero_canonical)
-open GaussianStirlingHalfStepIdentity (differenceF differenceData scaledLogF scaledLogData scaled_log_regular
-  rightF rightData half_step_identity integer_source)
+open GaussianStirlingHalfStepIdentity (scaledLogF scaledLogData scaled_log_regular rightF rightData
+  half_step_identity integer_source)
 open GaussianStirlingNames (point nameF nameData name_regular)
 open GaussianStirlingWallisGammaRatio (halfNumerator half_source)
 

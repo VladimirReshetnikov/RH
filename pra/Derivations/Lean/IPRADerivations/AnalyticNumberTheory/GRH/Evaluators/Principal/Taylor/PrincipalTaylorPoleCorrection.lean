@@ -35,7 +35,7 @@ open StandardGaussian (readGaussian readInteger_nat)
 open StandardArithmetic (eval_zero holds_le)
 open StandardGaussianFiniteFolds (read_naturalPoint)
 open QuarticTaylorCoefficientReading (logObservation read_weighted_numerator)
-open ComplexPhaseReading (read_qadd read_qmul)
+open ComplexPhaseReading (read_qmul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

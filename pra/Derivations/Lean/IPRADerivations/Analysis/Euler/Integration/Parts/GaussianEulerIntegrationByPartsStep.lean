@@ -15,18 +15,20 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerIntegrationByPartsStep
 
 open_ipra
-open GaussianEulerIntegrationByPartsLinear (decay originalProduct primitive productLinear linear cell original_linear_is_cell)
-open GaussianEulerIntegrationByPartsProductStep (source powerCurvature linearBound observationCost denominator denominator_positive)
+open GaussianEulerIntegrationByPartsLinear (decay originalProduct primitive productLinear cell
+  original_linear_is_cell)
+open GaussianEulerIntegrationByPartsProductStep (source linearBound observationCost denominator
+  denominator_positive)
 open GaussianEulerPowerIncrement (point slopeTerm)
 open GaussianEulerCompactPowerMajorant (majorant)
-open GaussianRationalFirstOrderProductError (error productError decomposedError linearPart)
+open GaussianRationalFirstOrderProductError (error productError linearPart)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (qmul qadd qmul_canonical positive_product canonical)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr qmul_zero_right)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalPowerDifference (bounded_sum_same)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

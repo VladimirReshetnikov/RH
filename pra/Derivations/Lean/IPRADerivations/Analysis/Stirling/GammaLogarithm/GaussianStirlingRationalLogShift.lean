@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingRationalLogShift
 
 open_ipra
 open GaussianNameArithmetic (addF addData add_equivalent)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_to_diagonal cross_trans)
+open GaussianNameEquivalence (crossEquivalent cross_to_diagonal cross_trans)
 open GaussianPositiveRationalLogarithm (logF data source name_regular)
 open GaussianRationalHorner (positive_product)
 

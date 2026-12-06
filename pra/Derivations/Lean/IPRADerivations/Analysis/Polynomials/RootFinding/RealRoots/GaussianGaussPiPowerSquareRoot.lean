@@ -20,14 +20,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianGaussPiPowerSquareRoot
 open_ipra
 open GaussianGammaGaussReferenceSquare (doubledPiBody doubledPiPowerF doubledPiPowerData
   normalizationF normalizationData)
-open GaussianGammaGaussIndependentSquareRoot (doubled_power_nonnegative reciprocal_fraction positive_reference_observations)
+open GaussianGammaGaussIndependentSquareRoot (doubled_power_nonnegative reciprocal_fraction)
 open GaussianGammaGaussReflectionPowerConstant (reciprocalModulus)
 open GaussianGaussMultiplicationHalfPower (halfData half_regular half_square half_sample_canonical half_sample_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianGammaWeierstrassApproximant (constant_data_cross constant_product_cross)
-open GaussianNamedBoundedSquareRoot (observations observation_at sqrtF square_root_cross)
+open GaussianNamedBoundedSquareRoot (observations sqrtF square_root_cross)
 open GaussianNamedProductSquare (square_product right_unit)
-open GaussianNameRingLaws (multiply_associative multiply_commutative)
+open GaussianNameRingLaws (multiply_associative)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_fast multiply_canonical)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)

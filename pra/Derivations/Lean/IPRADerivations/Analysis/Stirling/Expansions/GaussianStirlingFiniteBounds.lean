@@ -20,12 +20,12 @@ open GaussianGammaHalfSqrtBrackets (fraction_first_represents)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (qadd positive_product)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianStirlingFiniteSeries (folded denominator denominator_positive partial_equals_fold)
+open GaussianStirlingFiniteSeries (denominator denominator_positive partial_equals_fold)
 open GaussianStirlingOddSeries (partialSum)
 open GaussianStirlingRationalTelescopers
   (fraction_same numeratorSquare denominatorSquare gap square_split square_positive gap_positive
    small_numeral_positive firstTerm geometricMain upperMargin)
-open StirlingRationalSeries (fold upper_at_base upperWithBase)
+open StirlingRationalSeries (fold upper_at_base)
 open Products (fact)
 open RationalArgmin (rationalLE)
 

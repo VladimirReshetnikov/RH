@@ -19,8 +19,8 @@ open GaussianRationalHorner (qadd qmul qadd_canonical qadd_represents qmul_repre
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (qsub qsub_canonical qsub_represents)
 open GaussianRationalSyntheticDivision (rescale_to)
-open GaussianRootAlgebra (sub equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale
-  re_one im_one)
+open GaussianRootAlgebra (equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale re_one
+  im_one)
 open GaussianStirlingDifferenceAlgebra (rawA)
 open GaussianStirlingDuplicationAlgebra (rawResidual)
 open GaussianStirlingGammaLogarithm (arg)

@@ -14,10 +14,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalNonnegativeFractions
 
 open_ipra
 open GaussianRationalNonnegativeProducts (nonnegative nonnegative_mul)
-open GaussianRationalHorner (canonical ofGaussian_canonical ofGaussian_represents scalar_congr)
+open GaussianRationalHorner (canonical ofGaussian_canonical ofGaussian_represents)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianPositiveRealArithmetic (sign natural_representation)
-open RationalGaussianEmbedding (embed native scalarZero scalar_zero_represents)
+open RationalGaussianEmbedding (native scalarZero scalar_zero_represents)
 open RationalSupMetric (denominatorOf numeratorOf)
 open RationalValueBounds (upper_of_order)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_at)

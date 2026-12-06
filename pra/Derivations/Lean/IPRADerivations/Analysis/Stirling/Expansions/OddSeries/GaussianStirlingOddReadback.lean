@@ -16,15 +16,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingOddReadback
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Pv Lv)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Un Ud Lz L_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Un Ud)
 open GaussianStirlingDifference (coefficient minusOne)
 open GaussianStirlingOddSeries (partialSum partial_zero partial_succ tail baseDenominator degree)
 open GaussianStirlingOddLogBrackets (logLower logUpper gap_positive upper_denominator_positive)
 open GaussianStirlingOddGrid (gap denominator_positive)
 open GaussianStirlingOddCoefficients
   (fraction_equal fraction_add_same fraction_embed first_term scaled_term scaled_odd_fraction additive_constant_zero base_positive)
-open GaussianRationalHorner (qzero qadd qmul positive_product)
+open GaussianRationalHorner (qadd qmul positive_product)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_add)
 open GaussianRationalSumAlgebra (qadd_swap_tail)
 open GaussianPositiveRationalLogarithm (fraction)

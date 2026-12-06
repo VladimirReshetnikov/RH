@@ -15,13 +15,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianImaginaryNameConjugation
 
 open_ipra
 open ComplexLogarithmRemainder (re)
-open GaussianCoefficientNameBounds (unit)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianNameRingLaws (negativeF negativeData negative_fast negative_sample_error
   equivalent_of_envelope three)
 open GaussianRationalConjugation (point point_represents point_canonical)
-open GaussianRationalHorner (canonical_unique scalar_congr represents_congr qzero)
+open GaussianRationalHorner (canonical_unique scalar_congr represents_congr)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open GaussianRationalMetric (qnegative qnegative_represents qnegative_canonical)
 open GaussianRationalReciprocal (conjugate re_conjugate im_conjugate)

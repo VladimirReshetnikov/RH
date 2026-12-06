@@ -18,14 +18,14 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingWallisLogRate
 
 open_ipra
-open GaussianStirlingWallisGammaRatio (wallisF wallisData ratioF ratioData wallis_cross)
+open GaussianStirlingWallisGammaRatio (wallisF wallisData)
 open GaussianStirlingWallisRatioRate (wallis_rate)
 open GaussianStirlingWallisFactor (ratioFactor even_square_positive)
 open GaussianStirlingNames (fraction_axis constant_real multiply_real positive_log_real)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNamedRightHalfPlane (marginPoint threshold)
 open GaussianNamedPositiveLateLogSource (retimedF retimedData)
-open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_refl)
+open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianNameArithmetic (multiply_fast)
 open GaussianRationalHorner (qzero ofGaussian_canonical ofGaussian_represents positive_product)
 open GaussianRationalMetric (distanceBounded)
@@ -34,7 +34,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianPositiveRationalLogarithm (fraction)
-open RationalValueBounds (upper upper_congr upper_mono upper_of_radius)
+open RationalValueBounds (upper upper_congr upper_of_radius)
 open RationalSupMetric (numeratorOf denominatorOf)
 open ComplexLogarithmRemainder (oneCode re)
 open Products (fact)

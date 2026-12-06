@@ -36,7 +36,6 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianNamedPositiveLogarithmScale (sum_axis)
 open GaussianRealNameExponentialInjectivity (axisSamples independent_radii_injective)
 open GaussianSignedNameExponentialOrder (realSamples real_sample_at)
-open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalReciprocal (qone)
 

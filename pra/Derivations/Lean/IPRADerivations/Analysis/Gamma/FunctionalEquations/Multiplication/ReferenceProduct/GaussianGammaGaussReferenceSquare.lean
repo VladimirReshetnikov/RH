@@ -21,8 +21,8 @@ open_ipra
 open GaussianCyclicSineProductSquare (data)
 open GaussianGammaGaussReflectionFamily (reflection_body_eq sineBody pairBody leftBody rightBody piBody
   sine_rows left_rows right_rows pi_rows)
-open GaussianGammaGaussReferenceSquareAlgebra (reflectionF reflectionData leftF rightF leftData rightData
-  pairF pairData piPowerF piPowerData pi_power_regular referenceSquareF referenceSquareData targetF targetData
+open GaussianGammaGaussReferenceSquareAlgebra (reflectionF reflectionData leftF rightF pairF pairData
+  piPowerF piPowerData pi_power_regular referenceSquareF referenceSquareData targetF targetData
   reflectionFactorization squared_normalization)
 open GaussianGammaGaussReflectionPowerConstant (twoBody twoPowerF twoPowerData reciprocalModulus
   two_rows two_power_cross power_times_reciprocal)

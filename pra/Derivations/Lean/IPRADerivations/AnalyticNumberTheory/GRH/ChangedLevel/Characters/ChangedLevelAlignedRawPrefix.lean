@@ -35,7 +35,7 @@ open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qadd_commutative)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
-open GeneratedExponentTables (block count)
+open GeneratedExponentTables (block)
 open NonprincipalExponentCoefficient (valueTable)
 open RawCharacterPrunedSampling
   (shortCutoff shortPrefix inputPrecision stridedComparisonCost strided_name_against_prefix)

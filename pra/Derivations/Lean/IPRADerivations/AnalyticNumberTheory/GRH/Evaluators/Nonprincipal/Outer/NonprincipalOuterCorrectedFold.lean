@@ -26,14 +26,14 @@ open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianPositiveRadiusFiniteSum (boundBy rowBounds row_at subst_rowBounds)
 open GaussianPositiveRealArithmetic (numerator natural_representation)
-open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_bounded radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_represents)
 open RationalCubeMidpoint (fraction fraction_represents)
 open RationalGaussianEmbedding (embed embed_canonical embed_from_representation)
 open RationalSupMetric (denominatorOf)
 open NonprincipalOuterTaylorAbelRows
   (weightBody weightData subst_weightData scaledWeight dropData subst_dropData
    dropScale scaledDropBody weight_at row_bounds scaled_drop_sum)
-open NonprincipalOuterGainDrop (sumDrop sumDrop_bounded_one)
+open NonprincipalOuterGainDrop (sumDrop_bounded_one)
 open NonprincipalOuterTaylorAbelWindow
   (windowWeightBody windowWeightData windowDropData window_weight_at window_row_bounds window_scaled_drop_bound
    subst_windowWeightData subst_windowDropData)

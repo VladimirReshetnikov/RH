@@ -16,7 +16,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentInverseSampler
 
 open_ipra
-open ComplexLogarithmRemainder (code scale oneCode zeroCode im eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code scale oneCode zeroCode eval_re_code eval_im_code)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentClampedTarget (clamped clamped_le clampedSpec native_clamped zero_index)
 open GaussianArctangentExponentialPrefix (source)

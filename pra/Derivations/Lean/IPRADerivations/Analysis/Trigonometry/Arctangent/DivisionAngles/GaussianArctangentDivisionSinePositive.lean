@@ -17,7 +17,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentDivisionSinePositive
 
 open_ipra
-open ComplexLogarithmRemainder (re scale eval_im_code eval_re_code)
+open ComplexLogarithmRemainder (re eval_im_code eval_re_code)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentDivisionAngles (nameF data clock source coefficient coefficient_bound sample_at
   exponential_input interval_input imaginary_samples quarter_represents quarterDenominator quarterNumerator)
@@ -28,12 +28,12 @@ open GaussianArctangentQuarterExponential (quarterF quarter_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNamedPositiveExponentialOrder (realOrder scalar_coordinate_distance)
-open GaussianNamedRealOrderTransport (upperSlack precision remove_upper_slack)
+open GaussianNamedRealOrderTransport (precision remove_upper_slack)
 open GaussianNamedSineFromExponential (sineF sineData sine_regular sine_proper)
 open GaussianNameArithmetic (multiplyModulus)
 open GaussianNameEquivalence (point_at cross_refl)
 open GaussianNameRingLaws (multiply_sample_error)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qmul qmul_represents ofGaussian_represents represents scalar_congr positive_product)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRootAlgebra (im_mul re_scale im_scale)

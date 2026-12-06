@@ -28,13 +28,13 @@ open GaussianNameRingLaws (add_sample_error multiply_sample_error)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianNaturalScaleProductName (productF productData)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (qadd qmul positive_product)
+open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalNaturalScale (naturalPoint natScale natScale_as_product natScale_congr)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianStirlingGammaFractionalIncrementObservations (scalar_upper)
 open GaussianStirlingGlobalBounds (small_join)
-open RationalValueBounds (upper upper_congr upper_mono)
+open RationalValueBounds (upper upper_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "H" => GaussianHarmonicLogarithmName.nameF

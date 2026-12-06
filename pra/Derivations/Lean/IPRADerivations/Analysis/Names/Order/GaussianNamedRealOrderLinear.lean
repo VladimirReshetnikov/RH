@@ -26,7 +26,7 @@ open GaussianNameRingLaws (negativeF negativeData negative_fast negative_at add_
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianNaturalScaleProductName (productF productData)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qzero qmul)
+open GaussianRationalHorner (qzero)
 open GaussianRationalMetric (qsub qsub_canonical)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qsub_congr)

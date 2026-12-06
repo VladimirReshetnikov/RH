@@ -20,7 +20,6 @@ open GaussianRationalMetric (qsub qnegative_canonical)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qsub_congr qzero_add
   qmul_zero_left)
 open GaussianRationalReciprocal (reciprocal reciprocal_identity)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalLowerBounds (product_lower name_lower)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalNaturalScale (naturalPoint)

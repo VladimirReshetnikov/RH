@@ -30,7 +30,7 @@ open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalCubeMidpoint (fraction fraction_negative_zero fraction_represents)
 open RationalGaussianEmbedding (embed embed_add embed_canonical embed_congr embed_from_representation
   embed_multiply native)
-open RationalArithmetic (add multiply)
+open RationalArithmetic (add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

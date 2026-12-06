@@ -25,13 +25,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (primeCode)
 open PacketLanguage
-open LeanProofs.IPRA.Foundations.NegativeTranslation (CPRAAx qf_conservative)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
+open LeanProofs.IPRA.PTm (monus num)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}

@@ -15,10 +15,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaUnitCoefficientMass
 
 open_ipra
 open GaussianGammaReciprocalDegreeCells (degree)
-open GaussianGammaFiniteCoefficientPolynomial (polynomial totalDegree)
+open GaussianGammaFiniteCoefficientPolynomial (polynomial)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianCoefficientL1 (coefficientNorm)
-open GaussianRationalPolynomialDilation (weightedNorm)
 open GaussianRationalSyntheticBounds (natCode)
 open GaussianGammaInputStaticNorm (unit_weighted_norm)
 open RationalArgmin (rationalLE)

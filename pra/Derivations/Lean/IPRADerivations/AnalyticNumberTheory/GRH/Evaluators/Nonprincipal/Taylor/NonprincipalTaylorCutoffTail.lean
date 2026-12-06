@@ -30,7 +30,7 @@ open GeneratedExponentTables (block count)
 open NonprincipalExponentCoefficient (valueTable)
 open QuarticTaylorCoefficientProgram (anchor)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)
-open GaussianRationalFiniteSum (sum sum_canonical)
+open GaussianRationalFiniteSum (sum_canonical)
 open GaussianScaledReciprocalSquareInterval (rows tail_bound)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}

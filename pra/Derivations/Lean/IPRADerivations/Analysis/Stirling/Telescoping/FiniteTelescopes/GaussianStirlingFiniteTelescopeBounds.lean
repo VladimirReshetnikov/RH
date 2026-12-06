@@ -17,11 +17,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingFiniteTelescopeBounds
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (qadd qzero positive_product)
-open GaussianRationalSyntheticDivision (qadd_congr qzero_canonical)
-open GaussianStirlingNames (source)
+open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianStirlingRationalTelescopers
   (upperDifference geometricMain fraction_same upper_den_positive gap_positive small_numeral_positive)
-open GaussianStirlingTelescope (shifted shifted_source rawSum dBody d_at sampleData)
+open GaussianStirlingTelescope (shifted rawSum dBody d_at sampleData)
 open GaussianStirlingTailComparison (point_add_upper_same)
 open GaussianEulerPositivePowerChartCorrectedImage (fraction_sum)
 open GaussianPositiveRationalLogarithm (fraction)

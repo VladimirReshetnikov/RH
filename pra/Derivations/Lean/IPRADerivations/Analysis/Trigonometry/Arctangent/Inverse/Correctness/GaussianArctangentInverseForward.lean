@@ -31,13 +31,13 @@ open GaussianArctangentRationalTarget (targetPoint)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameRingLaws (zeroF zero_at)
-open GaussianRationalHorner (qzero ofGaussian_represents scalar_congr positive_product zero_represents)
+open GaussianRationalHorner (qzero ofGaussian_represents scalar_congr zero_represents)
 open GaussianRationalMetric (comparison_of_cleared)
 open GaussianRootAlgebra (im_scale)
 open RationalArithmetic (represents order_of_representations)
 open RationalSupMetric (numeratorOf)
 open RationalValueBounds (upper radius upper_congr radius_congr radius_symmetric radius_mono upper_mono
-  upper_of_order upper_of_radius radius_of_upper upper_order_left upper_order_right upper_triangle)
+  upper_of_order upper_of_radius radius_of_upper upper_order_left upper_order_right)
 open Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

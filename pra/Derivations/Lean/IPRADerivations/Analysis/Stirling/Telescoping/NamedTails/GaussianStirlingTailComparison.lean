@@ -24,7 +24,7 @@ open GaussianStirlingRationalTelescopers
   (fraction_same numeratorSquare denominatorSquare gap gap_positive square_positive upperMargin geometricMain
    small_numeral_positive)
 open RationalArgmin (rationalLE rationalLE_congr)
-open RationalValueBounds (upper upper_congr upper_order_right upper_of_order)
+open RationalValueBounds (upper upper_congr)
 open GaussianStirlingFiniteSeries renaming twice_power → square_power
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

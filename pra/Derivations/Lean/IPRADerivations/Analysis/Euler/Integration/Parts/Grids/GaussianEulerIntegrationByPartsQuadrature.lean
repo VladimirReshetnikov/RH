@@ -26,7 +26,6 @@ open GaussianRationalRiemannRefinement (weight)
 open GaussianRationalHorner (qmul ofGaussian)
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
-open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerAlgebra renaming commute_nested → commute_outer
 

@@ -20,7 +20,7 @@ open ComplexLogarithmRemainder (scale oneCode)
 open GaussianCyclicExponentialRoots
   (source coefficient angleF angleData angle_input rootF rootData root_regular sample)
 open GaussianCyclicExponentialGroup (productF productData product_index_cross)
-open GaussianArctangentExponentialPeriod (fullTurnData fullTurnRadius)
+open GaussianArctangentExponentialPeriod (fullTurnRadius)
 open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents represents_rescale
   canonical_unique represents_congr)
 open GaussianRootAlgebra (equal_of_values re_scale im_scale re_one im_one)

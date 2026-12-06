@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorAnchorFold
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open NonprincipalTaylorCoefficientProgram (coefficient cutoff valuePrecision)
 open NonprincipalTaylorWeightBounds (weight summand_factor)

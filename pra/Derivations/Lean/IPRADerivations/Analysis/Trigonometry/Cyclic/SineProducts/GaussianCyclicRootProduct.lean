@@ -17,13 +17,13 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianCyclicRootProduct
 
 open_ipra
-open GaussianCyclicExponentialRoots (sample sample_zero sample_bound sampleRadius source power_residual powerBudget)
+open GaussianCyclicExponentialRoots (sample sample_zero sample_bound sampleRadius power_residual powerBudget)
 open GaussianCyclicExponentialSeparation (clock fine clock_fine denominator denominator_positive pair_margin_at)
 open GaussianCyclicGeometricPolynomial (coefficients coefficients_length coefficients_monic evaluation_at_one
   geometric_factorization)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameReciprocal (lower_norm_positive)
-open GaussianRationalHorner (horner_canonical positive_product qmul evaluate represents_congr)
+open GaussianRationalHorner (horner_canonical qmul evaluate represents_congr)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalLowerBounds (lower lower_to_cleared lower_from_representation name_lower)
 open GaussianRationalMetric (bounded distanceBounded qsub qnegative_represents)

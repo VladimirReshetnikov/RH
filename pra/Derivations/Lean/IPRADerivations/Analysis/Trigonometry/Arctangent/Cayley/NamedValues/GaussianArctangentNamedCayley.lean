@@ -27,7 +27,7 @@ open GaussianNameEquivalence (crossEquivalent cross_to_diagonal diagonal_at poin
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
 open GaussianRationalDistanceOrder
   (distance_congr distance_two_errors distance_symmetric distance_triangle_same distance_through_product_denominator)
-open GaussianRationalHorner (canonical ofGaussian_canonical positive_product)
+open GaussianRationalHorner (canonical ofGaussian_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalReciprocal (bound_congr)

@@ -16,13 +16,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingDuplicationLogs
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianNameArithmetic (addF addData)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNameRingLaws (negativeF negativeData negative_fast negative_equivalent negative_sample_error)
 open GaussianPositiveRationalLogarithm (logF data source name_regular)
-open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (distanceBounded qnegative)
+open GaussianRationalMetric (qnegative)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianStirlingNativeDuplication (halfNumerator halfDenominator half_source double_source)
 open RationalHarmonicInterval (interval common horizon numerator common_value common_canonical)

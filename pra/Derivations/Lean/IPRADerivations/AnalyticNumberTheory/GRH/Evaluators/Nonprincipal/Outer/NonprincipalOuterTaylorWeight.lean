@@ -35,7 +35,7 @@ open NonprincipalOuterExponentialTelescope (gainNumerator gainDenominator gainNu
 open NonprincipalOuterMeshExponential (meshLength radial_weight_bound_at)
 open NonprincipalTaylorCoefficientProgram (summand)
 open NonprincipalTaylorUnitWeight (scaled_weight_bounded)
-open NonprincipalTaylorWeightBounds (weight subst_weight summand_factor)
+open NonprincipalTaylorWeightBounds (weight summand_factor)
 open QuarticTaylorCoefficientProgram (anchor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

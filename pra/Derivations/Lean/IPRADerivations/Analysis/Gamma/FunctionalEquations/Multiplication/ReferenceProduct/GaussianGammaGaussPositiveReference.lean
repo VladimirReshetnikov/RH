@@ -31,7 +31,7 @@ open GaussianNamedFiniteProductName (clock)
 open GaussianNamedFiniteProductApartness (denominator rowLower rowLowerAt)
 open GaussianRationalNonnegativeProducts (nonnegative nonnegativeRows)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
-open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
+open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameReciprocal (lower lower_congr)
 

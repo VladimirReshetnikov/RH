@@ -14,9 +14,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorPoleTable
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (evaluate subst_evaluate)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalAllCoefficientPerturbation (coefficientErrors evaluation_bound)
@@ -24,7 +24,6 @@ open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open QuarticTaylorCoefficientProgram (anchor)
 open QuarticTaylorBudgets (termCountFor termCountFor_positive coefficientPrecisionFor strictBinaryLength
   subst_termCountFor subst_coefficientPrecisionFor)
-open PrincipalTaylorCoefficientProgram (scheduledCoefficient)
 open PrincipalTaylorScheduledTable
   (scheduledTable scheduled_table_at scheduled_length scheduled_lookup subst_scheduledTable)
 open PrincipalTaylorPoleCorrection (correctedCoefficient corrected_coefficient_error subst_correctedCoefficient)

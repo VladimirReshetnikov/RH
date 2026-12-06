@@ -17,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
-open NonprincipalTaylorCoefficientProgram (cutoff valuePrecision)
+open NonprincipalTaylorCoefficientProgram (cutoff)
 open RetainedTaylorCommonSampling (rootClock)
 open QuarticTaylorBudgets (coefficientPrecisionFor termCountFor)
 open QuarticTaylorCoefficientProgram (anchor)

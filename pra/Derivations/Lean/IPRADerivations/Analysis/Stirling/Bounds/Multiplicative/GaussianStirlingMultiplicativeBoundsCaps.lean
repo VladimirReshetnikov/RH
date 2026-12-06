@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingMultiplicativeBoundsCaps
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianEulerPowerChartTimeOrder (order_trans)
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at)
@@ -29,7 +29,7 @@ open GaussianStirlingMultiplicativeBoundsOrder (fraction_real_part)
 open GaussianStirlingNames (source)
 open GaussianStirlingRationalTelescopers (denominatorSquare square_positive lower_den_positive small_numeral_positive)
 open RationalArgmin (rationalLE rationalLE_congr)
-open RationalValueBounds (upper upper_mono upper_congr)
+open RationalValueBounds (upper upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

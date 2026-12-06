@@ -31,10 +31,10 @@ open GaussianGammaWeierstrassApproximant (constant_product_cross constant_data_c
 open GaussianNameRingLaws (multiply_associative multiply_commutative)
 open GaussianNamedProductSquare (square_product)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_refl)
+open GaussianNameEquivalence (crossEquivalent cross_trans cross_refl)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRootAlgebra (equal equal_of_values equal_symm)
+open GaussianRootAlgebra (equal equal_of_values)
 open Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

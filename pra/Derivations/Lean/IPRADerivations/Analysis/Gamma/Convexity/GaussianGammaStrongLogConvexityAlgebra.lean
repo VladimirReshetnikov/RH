@@ -19,7 +19,7 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaEulerRationalLogOrder (add_order order_refl)
 open GaussianHarmonicLogarithmName (nameF data)
-open GaussianNameArithmetic (addF addData add_fast multiply_fast)
+open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNameRingLaws
   (negativeF negativeData negative_fast add_negative add_zero_left add_associative add_commutative zeroF zero_at zero_fast)

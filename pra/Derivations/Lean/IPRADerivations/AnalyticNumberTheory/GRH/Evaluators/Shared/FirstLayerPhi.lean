@@ -32,13 +32,12 @@ open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (primeCode)
 open PacketLanguage
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open LeanProofs.IPRA.Foundations.NegativeTranslation (CPRAAx qf_conservative)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
-open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
+open LeanProofs.ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (monus)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}

@@ -29,7 +29,7 @@ open GaussianGammaGaussReflectionDomain (argument)
 open GaussianGammaReflectionSineTransfer (argumentF argumentData argumentRadius sineAtPiF sineAtPiData)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNamedSineTaylor (imaginaryF imaginary_at imaginary_input)
-open GaussianNamedSineFromExponential (sineF sine_proper sine_regular)
+open GaussianNamedSineFromExponential (sineF sine_proper)
 open GaussianRationalHorner (qmul qmul_canonical qmul_represents ofGaussian ofGaussian_represents ofGaussian_canonical
   positive_product represents_congr represents_rescale canonical_unique)
 open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded)
@@ -45,7 +45,7 @@ open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
 open GaussianNamedSincSamples (common_late_distance)
 open GaussianApproximateInverseDistance (multiply_distance)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRootAlgebra (equal equal_of_values equal_refl equal_trans equal_symm re_scale im_scale)
+open GaussianRootAlgebra (equal equal_of_values equal_refl equal_trans re_scale im_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

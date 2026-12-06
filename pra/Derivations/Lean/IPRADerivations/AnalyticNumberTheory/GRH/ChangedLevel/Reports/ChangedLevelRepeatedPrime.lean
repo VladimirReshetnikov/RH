@@ -17,16 +17,16 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
   (dvd_of_eq' dvd_self' coprime_dvd_left eq_one_of_coprime_dvd gcd_comm_one)
-open GaussianRationalHorner (qzero qadd canonical)
+open GaussianRationalHorner (qzero canonical)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qadd_congr qzero_add qzero_canonical)
 open GaussianReciprocalHorner (qadd_zero_right)
 open GaussianRationalMultiples (strideBody stride_at successor_stride)
-open GaussianRationalMatrixFiniteSums (sum_zero_of_terms zeroTerms)
+open GaussianRationalMatrixFiniteSums (sum_zero_of_terms)
 open CorrectedCharacterWeightedTail (body)
 open ChangedLevelExponentPacket (changedIndex)
 open ChangedLevelPrimePrefix
   (prefixData subst_prefixData removedPrefix source_row source_sample_zero aligned_prefix_partition)
-open ChangedLevelPrimeFactor (primeSample subst_primeSample)
+open ChangedLevelPrimeFactor (primeSample)
 open GeneratedExponentTables (count)
 open RawCharacterPrunedSampling (shortPrefix)
 

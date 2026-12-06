@@ -31,7 +31,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime lpf fact_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (piB inst2_piB Pi)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimesModFour (gt_of_dvd)
-open LeanProofs.IPRA.Foundations.BoundedReflection (exB wit ex_intro ex_elim ex_least)
+open LeanProofs.IPRA.Foundations.BoundedReflection (wit ex_intro ex_elim ex_least)
 open LeanProofs.IPRA.Foundations.CrossingSearch (wit_le_of)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

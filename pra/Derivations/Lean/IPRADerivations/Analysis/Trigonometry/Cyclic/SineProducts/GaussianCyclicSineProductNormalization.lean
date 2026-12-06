@@ -21,8 +21,7 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.Analysis.GaussianCyclicSineProductNormalization
 
 open_ipra
-open GaussianArctangentDivisionAngles (coefficient)
-open GaussianCyclicChordSquare (realSine doubledSine)
+open GaussianCyclicChordSquare (realSine)
 open GaussianCyclicSinePositiveRows (first_half_upper first_half_nonnegative scalar_nonnegative_of_upper)
 open GaussianCyclicSineSupplement (supplementary_sine_distance supplementError)
 open GaussianCyclicSineProductSquare (data sineF sine_at index normBudget product_square_error)
@@ -35,9 +34,8 @@ open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianCoordinateRadius (coordinates)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (positive_product)
 open RationalGaussianEmbedding (scalarZero)
-open RationalValueBounds (upper upper_of_radius upper_triangle upper_mono)
+open RationalValueBounds (upper_of_radius)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

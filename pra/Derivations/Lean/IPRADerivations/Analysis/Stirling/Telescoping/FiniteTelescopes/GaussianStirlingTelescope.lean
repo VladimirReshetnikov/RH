@@ -28,8 +28,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_r
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
-open GaussianNameEquivalence (crossEquivalent cross_at cross_symm cross_trans point_at)
-open GaussianEuclideanDistanceName (pointCN)
+open GaussianNameEquivalence (crossEquivalent cross_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

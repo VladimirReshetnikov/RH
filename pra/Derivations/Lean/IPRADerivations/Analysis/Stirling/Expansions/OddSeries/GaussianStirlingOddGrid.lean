@@ -16,11 +16,10 @@ set_option maxHeartbeats 600000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingOddGrid
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Lz)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv Pv)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipName (Rv lip_up lip_low)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le cancel_pos)
-open GammaMeshRobinLogBridge (leftSum rightSum left_zero right_zero left_succ right_succ)
 open Products (fact)
 open RationalAlgebra (positive_product)
 

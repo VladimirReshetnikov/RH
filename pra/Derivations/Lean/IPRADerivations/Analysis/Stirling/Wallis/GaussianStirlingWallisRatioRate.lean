@@ -20,7 +20,7 @@ open GaussianStirlingWallisGammaRatio (ratioF ratioData wallisF wallisData walli
 open GaussianStirlingWallisFactor (ratioFactor correction ratio_bound correction_distance ratio_times_wallis pair_odd_positive)
 open GaussianGammaHalfPiName (meshAt clearing)
 open GaussianGammaHalfWallisConvergence (twiceWallis original_Wallis_rate upperNumerator upperDenominator)
-open GaussianGammaHalfWallisRate (evenSquare pairOdd odd)
+open GaussianGammaHalfWallisRate (evenSquare pairOdd)
 open GaussianGammaHalfRisingFactorial (factorial_positive)
 open GaussianStirlingNames (fraction_axis)
 open GaussianGammaCanonicalExponent (constantF constant_at)

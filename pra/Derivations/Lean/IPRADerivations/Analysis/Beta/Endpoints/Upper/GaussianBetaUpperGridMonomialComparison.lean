@@ -19,7 +19,7 @@ open GaussianBetaRowMonomialReference (scalarMajorant scaledMonomial comparisonN
 open GaussianCompactRiemannName (sampleBody sampleData sample_body_at quadrature field0 field1 field2 field3 field4 field5
   field0_at field1_at field2_at field3_at field4_at field5_at)
 open GaussianRationalFiniteSum (sum termsEqual multiplyBody multiply_body_at)
-open GaussianRationalRiemannRefinement (weight leftSum termsDistance)
+open GaussianRationalRiemannRefinement (weight termsDistance)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at weighted_difference)
 open GaussianRationalSumMajorant (majorized termsMajorized majorized_congr)
 open GaussianRationalHorner (qmul positive_product)
@@ -27,7 +27,7 @@ open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

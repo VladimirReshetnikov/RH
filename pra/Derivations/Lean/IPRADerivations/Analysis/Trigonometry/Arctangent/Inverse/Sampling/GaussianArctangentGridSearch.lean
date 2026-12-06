@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentGridSearch
 
 open_ipra
-open GaussianArctangentExponentialPrefix (source total subst_total)
+open GaussianArctangentExponentialPrefix (source total)
 open BaselQuadrature (Qb)
 open Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)

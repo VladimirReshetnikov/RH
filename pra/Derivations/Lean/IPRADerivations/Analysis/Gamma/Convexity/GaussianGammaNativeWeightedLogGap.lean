@@ -18,16 +18,16 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNativeWeightedLogGap
 
 open_ipra
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaEulerMidpointLogHeadGap (margin)
 open GaussianGammaEulerRationalHeadConvexity (weight barycenter)
 open GaussianGammaEulerRationalLogOrder (add_order order_refl add_interleave)
 open GaussianGammaNativeLogConvexityCore (nativeCenterData nativeWeightedData)
 open GaussianGammaWeightedMidpointGrouping
   (first_group second_group groupNumerator groupWeight groupData midpointData group_numerator_positive group_denominator_positive)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData)
+open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (oneF one_at one_fast multiply_one_left add_associative)
+open GaussianNameRingLaws (oneF one_fast multiply_one_left add_associative)
 open GaussianNamedGammaHalfShift (add_cross constant_sum)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianNaturalScaleProductName (productF productData)

@@ -16,22 +16,21 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingMultiplicativeBounds
 
 open_ipra
-open GaussianGammaCanonicalExponent (constantF constant_regular)
+open GaussianGammaCanonicalExponent (constantF)
 open GaussianGammaFiniteApproximantName (exponential_input)
-open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameBounds (U)
-open GaussianNameEquivalence (cross_refl cross_symm cross_trans)
+open GaussianNameEquivalence (cross_symm cross_trans)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianPositiveRationalLogarithm (fraction logF data)
-open GaussianRationalHorner (qadd qzero positive_product canonical)
+open GaussianRationalHorner (qzero positive_product canonical)
 open GaussianRationalMetric (qnegative)
 open GaussianSignedNameExponentialOrder (realSamples)
-open GaussianStirlingMultiplicative (quotientF quotientData reciprocalF reciprocalData multiplicative_formula)
+open GaussianStirlingMultiplicative (quotientF quotientData multiplicative_formula)
 open GaussianStirlingMultiplicativeAlgebra (remainderF remainderData remainder_regular)
-open GaussianStirlingMultiplicativeBoundsLog (constant_order fractions_order logarithm_rectangles)
+open GaussianStirlingMultiplicativeBoundsLog (constant_order logarithm_rectangles)
 open GaussianStirlingNames (source)
-open GaussianStirlingRationalTelescopers (firstTerm upperValue lowerValue upperMargin lowerMargin
-  denominatorSquare square_positive small_numeral_positive upper_den_positive lower_den_positive)
+open GaussianStirlingRationalTelescopers (upperValue lowerValue denominatorSquare square_positive
+  small_numeral_positive upper_den_positive lower_den_positive)
 open GaussianStirlingTailComparison (point_add_order point_order_refl)
 open RationalArgmin (rationalLE rationalLE_congr)
 

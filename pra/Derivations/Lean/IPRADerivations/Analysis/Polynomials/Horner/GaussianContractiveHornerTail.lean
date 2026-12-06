@@ -15,17 +15,16 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianContractiveHornerTail
 
 open_ipra
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianEuclideanResidualRadius (coefficientBounds coefficient_at subst_coefficientBounds)
 open GaussianRationalHorner (horner evaluate qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bounded_product bounded_power bound_congr)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianRationalPowerDifference (bounded_sum_one)
-open GaussianFiniteLogarithmCompositionTail (highPart tail_identity)
+open GaussianFiniteLogarithmCompositionTail (tail_identity)
 open GaussianRationalPowerExpansion (partialSum)
 open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation expansion_entries)
-open GaussianRationalSyntheticDivision (qsub_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

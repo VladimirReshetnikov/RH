@@ -23,7 +23,7 @@ open GaussianArctangentQuarterExponential (quarterF quarter_regular)
 open GaussianBoundedConstantProductName (clock)
 open ComplexLogarithmRemainder (scale mul oneCode eval_re_code eval_im_code)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint)
-open GaussianRationalHorner (qmul ofGaussian ofGaussian_represents ofGaussian_canonical qmul_canonical qmul_represents
+open GaussianRationalHorner (qmul ofGaussian_represents ofGaussian_canonical qmul_canonical qmul_represents
   canonical_unique represents_rescale represents_congr positive_product)
 open GaussianRootAlgebra (equal_of_values equal_refl re_mul im_mul re_neg im_neg re_scale im_scale re_one im_one)
 open GaussianRationalNaturalScale (natScale natScale_canonical natScale_represents natScale_product natScale_congr)

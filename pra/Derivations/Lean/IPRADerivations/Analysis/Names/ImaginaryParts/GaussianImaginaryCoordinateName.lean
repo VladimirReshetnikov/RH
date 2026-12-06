@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianImaginaryCoordinateName
 
 open_ipra
 open GaussianArctangentNamedChord (imaginary_coordinate_radius)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianRationalHorner (positive_product)

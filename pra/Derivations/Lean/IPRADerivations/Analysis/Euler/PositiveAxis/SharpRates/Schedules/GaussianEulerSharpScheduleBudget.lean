@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerSharpScheduleBudget
 
 open_ipra
-open GaussianEulerSharpDegreeSchedule (degree height size coefficient tailCoefficient degree_is_four_height height_positive)
+open GaussianEulerSharpDegreeSchedule (degree height size coefficient tailCoefficient degree_is_four_height)
 open GaussianWeightedHalfDecayEndpoint (coefficient_positive)
 open GaussianBetaContiguousUpperTail (quarterSample sampleNumerator sampleDenominator)
 open GaussianBetaContiguousUpperTailBudget (fixedNumerator fixedDenominator)
@@ -24,7 +24,7 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (qmul canonical positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive qL1 qL1_represents)
+open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive qL1_represents)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

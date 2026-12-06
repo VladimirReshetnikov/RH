@@ -23,7 +23,7 @@ open GaussianNamedFiniteProduct (sample sample_zero sample_succ)
 open GaussianRationalHorner (qmul qadd qmul_canonical qmul_represents qadd_represents ofGaussian
   ofGaussian_canonical ofGaussian_represents canonical_unique represents_rescale represents_congr positive_product)
 open GaussianRationalReciprocal (qone)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents natural_product_value)
+open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalSyntheticDivision (qmul_congr qone_canonical)
 open GaussianRationalMetric (bounded distanceBounded bounded_of_cleared)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)

@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingGammaLogRescale
 
 open_ipra
-open GaussianGammaFiniteApproximantName (exponential_input exponentialInputData)
+open GaussianGammaFiniteApproximantName (exponential_input)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianRationalHorner (positive_product)

@@ -27,16 +27,15 @@ open GaussianNamedFiniteProductMap (normF squareF norm_at square_at sample_norm 
 open GaussianRationalNormSquareTransport (value value_congr)
 open GaussianRationalConjugation (point point_bound)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalHorner (qmul ofGaussian)
-open GaussianRationalReciprocal (qone qone_bounded bounded_product bound_congr)
+open GaussianRationalHorner (qmul)
+open GaussianRationalReciprocal (qone bound_congr)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qsub_congr qmul_congr)
 open GaussianRationalReconstruction (factors factors_zero factors_succ product)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
-open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
+open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNamedNaturalScale (natural_point_bound)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

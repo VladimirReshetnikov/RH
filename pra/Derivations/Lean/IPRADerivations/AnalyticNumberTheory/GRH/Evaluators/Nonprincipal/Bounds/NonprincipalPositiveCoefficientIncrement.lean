@@ -24,7 +24,7 @@ open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_represents 
 open GaussianRationalHorner (canonical canonical_unique ofGaussian_canonical positive_product qmul_represents
   represents represents_congr scalar_congr)
 open GaussianRationalMetric (bounded_of_same_denominator comparison_to_cleared distanceBounded qsub_represents)
-open GaussianRationalPolynomialExponential (inverseFactorial inverse_factorial_represents factorial_positive)
+open GaussianRationalPolynomialExponential (inverse_factorial_represents factorial_positive)
 open GaussianScalarExponentialDiagonal (coefficient coefficient_congr)
 open RationalArgmin (rationalLE)
 open RationalCubeMidpoint (fraction fraction_represents)

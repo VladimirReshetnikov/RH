@@ -26,7 +26,7 @@ open PacketLanguage
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
+open LeanProofs.IPRA.PTm (monus num)
 open LeanProofs.ConciseIPRA.Syn (var)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (append_bound)
 

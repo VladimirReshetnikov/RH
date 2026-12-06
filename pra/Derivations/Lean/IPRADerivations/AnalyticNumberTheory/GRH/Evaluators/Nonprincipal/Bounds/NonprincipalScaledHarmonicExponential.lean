@@ -16,18 +16,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalScaledHarmonicExp
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPositiveRealArithmetic (positive positive_congr positive_embed positive_multiply positive_natural sign)
+open GaussianPositiveRealArithmetic (positive positive_congr positive_multiply positive_natural sign)
 open GaussianPositiveExponentialProduct (positive_scalar_sum scalar_sum_submultiplicative)
-open GaussianRationalHorner (canonical qadd qmul)
-open GaussianRationalMetric (bounded bounded_of_same_denominator)
-open GaussianRationalNaturalScale (natScale natScale_add natScale_as_product natScale_congr natScale_one_canonical
-  natScale_zero natural_point_zero subst_natScale)
+open GaussianRationalHorner (canonical qadd)
+open GaussianRationalNaturalScale (natScale natScale_add natScale_as_product natScale_congr
+  natScale_one_canonical natScale_zero natural_point_zero)
 open GaussianRationalPolynomialExponential (scalarBody scalarSum)
-open GaussianRationalReciprocal (bound_congr)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
 open RationalArithmetic (multiply)
-open RationalCubeMidpoint (fraction fraction_negative_zero fraction_represents)
-open RationalGaussianEmbedding (embed embed_canonical embed_from_representation native)
+open RationalCubeMidpoint (fraction fraction_negative_zero)
+open RationalGaussianEmbedding (embed embed_canonical)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -23,7 +23,7 @@ open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr canonicalCoef
 open GaussianGammaEulerHeadPolynomial (polynomial)
 open GaussianGammaHarmonicIncrement (reciprocalPoint)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

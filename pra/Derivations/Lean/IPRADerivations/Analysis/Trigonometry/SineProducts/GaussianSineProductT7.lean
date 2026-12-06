@@ -25,10 +25,9 @@ open GaussianGammaReflectionSineTransfer
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_at)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_two_errors distance_triangle_same)
-open GaussianRationalHorner (ofGaussian positive_product)
+open GaussianRationalDistanceOrder (distance_symmetric distance_two_errors distance_triangle_same)
+open GaussianRationalHorner (ofGaussian)
 open GaussianRationalMetric (distanceBounded)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

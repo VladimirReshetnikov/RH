@@ -25,7 +25,7 @@ open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at scalar_coordinate_distance)
 open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm)
-open GaussianRationalHorner (positive_product qadd qzero)
+open GaussianRationalHorner (positive_product qzero)
 open GaussianRationalMetric (distanceBounded qsub qnegative)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_radius_mono)
 open GaussianStirlingGlobalBoundsFinite (upperCap endpoint_bounds)
@@ -34,7 +34,7 @@ open GaussianStirlingRationalTelescopers (firstTerm upperDifference upperMargin 
 open GaussianStirlingTelescope (shifted shifted_source)
 open GaussianStirlingTailComparison (point_add_order point_order_refl)
 open RationalArgmin (rationalLE rationalLE_congr)
-open RationalValueBounds (upper upper_congr upper_mono upper_triangle upper_of_radius radius_symmetric upper_order_right)
+open RationalValueBounds (upper upper_congr upper_mono upper_of_radius radius_symmetric upper_order_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

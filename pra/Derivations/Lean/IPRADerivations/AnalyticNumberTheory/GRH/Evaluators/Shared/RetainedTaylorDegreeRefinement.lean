@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorDegreeRefinemen
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open GeneratedExponentTables (block)
 open QuarticTaylorBudgets (termCountFor termCountFor_positive subst_termCountFor)

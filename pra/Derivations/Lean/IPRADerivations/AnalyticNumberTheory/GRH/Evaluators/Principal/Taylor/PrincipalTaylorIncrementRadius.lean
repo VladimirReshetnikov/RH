@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorIncrementRadiu
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (canonical positive_product qadd qmul)
+open GaussianRationalHorner (positive_product qadd qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (power bound_congr bounded_power bounded_product)

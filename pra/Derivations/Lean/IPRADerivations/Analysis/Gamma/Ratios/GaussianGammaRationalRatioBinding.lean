@@ -18,11 +18,9 @@ open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaFiniteApproximantName (exponentialInputData exponential_input)
 open GaussianGammaRationalLogGautschi (ratioExponentF ratioExponentData ratio_exponent_regular)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData)
+open GaussianNameArithmetic (addF addData multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_refl)
-open GaussianNameRingLaws (negativeF negativeData negative_fast add_commutative add_associative add_negative add_zero zeroF zero_at zero_fast)
-open GaussianNamedGammaHalfShift (add_cross)
-open GaussianNamedDifference (nameF data name_regular)
+open GaussianNamedDifference (nameF data)
 open GaussianStirlingGammaLogarithm (source logGammaF logGammaData log_gamma_regular gammaData)
 open GaussianStirlingLogDuplication (exponential_regular exponential_gamma)
 open Syn

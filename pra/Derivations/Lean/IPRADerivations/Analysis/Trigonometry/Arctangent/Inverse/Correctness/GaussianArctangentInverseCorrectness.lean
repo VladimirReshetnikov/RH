@@ -23,11 +23,10 @@ open GaussianArctangentInverseSampler (ordinate index mesh index_le mesh_positiv
 open GaussianArctangentNamedInverse (data precision precision_later forward_sample_later forwardSample modulus name_represents)
 open GaussianArctangentNamedChord (imaginary_coordinate_radius)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
-open RationalValueBounds (radius radius_triangle radius_mono)
+open RationalValueBounds (radius radius_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

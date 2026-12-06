@@ -23,7 +23,6 @@ open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPolynomialExponential (scalarBody factorial_positive)
 open GaussianRationalRoundedPower (multiply_distance_bound)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open Products (fact)
 open QuarticTaylorCoefficientProgram (negativeLog)
 open RawCharacterHarmonicExponentialReading

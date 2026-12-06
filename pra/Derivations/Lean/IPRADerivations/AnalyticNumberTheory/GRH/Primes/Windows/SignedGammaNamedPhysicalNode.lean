@@ -34,7 +34,7 @@ open GaussianPositiveRationalLogarithm (logF)
 open GaussianRationalHorner (qadd qzero)
 open GaussianRationalMetric (qnegative qnegative_canonical qsub)
 open GaussianRationalSyntheticDivision (qadd_congr qzero_add)
-open SignedGammaNamedGeometricCenter (centerExpData centerExpF center_exponential centerLogData centerLogF slopeData)
+open SignedGammaNamedGeometricCenter (center_exponential centerLogData centerLogF slopeData)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

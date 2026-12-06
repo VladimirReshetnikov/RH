@@ -189,7 +189,7 @@ open GaussianRationalFiniteSum (sum sum_zero sum_succ)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianReciprocalHorner (qadd_commutative qadd_zero_right)
-open GaussianPositiveRealArithmetic (positive positiveTerms positive_from_representation positive_sum)
+open GaussianPositiveRealArithmetic (positive positive_from_representation positive_sum)
 
 theorem value_positive_at (f : ℕ) (Q N : PTm n) : Γ ⊢[PRAAx] positive (valueAt f Q N) :=
   positive_from_representation _ _ _ (ofGaussian_canonical _ _ (denominator_positive_at f Q N))

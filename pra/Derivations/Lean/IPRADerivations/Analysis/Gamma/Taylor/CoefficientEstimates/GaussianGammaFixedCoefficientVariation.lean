@@ -18,12 +18,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaFixedCoefficientVariation
 
 open_ipra
-open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalL1 (qL1)
 open GaussianCoefficientL1 (coefficientNorm qL1_congr)
 open GaussianRationalSyntheticBounds (natCode natCode_represents)
-open GaussianRationalSyntheticDivision (qone qsub_congr canonicalCoefficients)
+open GaussianRationalSyntheticDivision (qsub_congr canonicalCoefficients)
 open GaussianGammaReciprocalDegreeCells (degree)
 open GaussianGammaInputPrecisionNorm (radiusNumerator radiusDenominator denominator_positive)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside)

@@ -17,9 +17,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianBetaRowMonomialReference
 open_ipra
 open GaussianBetaKernelDecayDampedError (reference referenceScalar referenceNumerator referenceDenominator)
 open GaussianBetaUpperRowDampedError (monomialNumerator monomialDenominator)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_numerator_norm radius_bounded radius_multiply radius_congr)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_bounded
+  radius_multiply radius_congr)
 open GaussianMonomialDecayMajorant (monomial)
-open GaussianRationalHorner (qmul ofGaussian positive_product canonical_unique represents_congr)
+open GaussianRationalHorner (qmul positive_product canonical_unique represents_congr)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)

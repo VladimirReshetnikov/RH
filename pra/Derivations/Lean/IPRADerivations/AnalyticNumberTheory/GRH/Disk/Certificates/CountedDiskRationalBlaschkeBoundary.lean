@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Analysis
 open CountedDiskRationalBlaschke (denominator factor denominator_distance)
 open GaussianRationalHorner (canonical qmul qzero)
 open GaussianRationalMetric (bounded qsub qnegative qnormSq qnormSq_represents qnormSq_canonical)
-open GaussianRationalReciprocal (qone reciprocal bounded_product reciprocal_identity normNumerator)
+open GaussianRationalReciprocal (qone reciprocal bounded_product reciprocal_identity)
 open GaussianRationalConjugation (point point_sub point_mul point_one point_bound point_represents
     point_involution_canonical)
 open GaussianRationalLowerBounds (lower lower_congr norm_positive)

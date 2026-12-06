@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaEulerRationalLogPower
 
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN subst_pointCN)
+open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianGammaEulerRationalHeadConvexity (weight barycenter)
@@ -29,7 +29,7 @@ open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNameRingLaws (negativeF negativeData negativeRawF multiply_associative multiply_commutative)
 open GaussianNamedGammaHalfShift (add_cross constant_sum)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qadd qmul qzero ofGaussian_canonical positive_product)
+open GaussianRationalHorner (qmul ofGaussian_canonical positive_product)
 open GaussianRationalMatrixFiniteSums (minusOne negative_as_minusOne)
 open GaussianRationalMetric (qnegative qnegative_canonical)
 open GaussianRationalNaturalScale (naturalPoint)

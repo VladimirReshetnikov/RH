@@ -28,7 +28,7 @@ open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArithmetic (multiply)
 open RationalArgmin (rationalLE)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

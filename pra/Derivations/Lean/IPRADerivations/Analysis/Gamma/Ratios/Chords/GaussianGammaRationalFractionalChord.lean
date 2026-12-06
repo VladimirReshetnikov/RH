@@ -18,7 +18,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaRationalFractionalChord
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
-open ComplexLogarithmRemainder (scale oneCode)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaEulerRationalHeadConvexity (weight barycenter)
@@ -27,13 +26,10 @@ open GaussianGammaNativeStrictLogConvexity (strict_order)
 open GaussianGammaStrongLogConvexityAlgebra (swap_first weighted_recurrence)
 open GaussianNameArithmetic (addF addData add_fast multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (add_associative)
 open GaussianNamedGammaHalfShift (add_cross constant_sum)
 open GaussianNaturalScaleProductName (productF productData)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical positive_product qadd qadd_canonical
-  qadd_represents represents_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale re_one im_one)
+open GaussianRationalHorner (qadd)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianStirlingGammaFractionalIncrementConvexity (gamma_rescale_from scale_cross scaled_regular)
 open GaussianStirlingGammaLogarithm (source logGammaF logGammaData log_gamma_regular source_shift)
 open GaussianStirlingMultiplicativeBoundsStrictOrder (strictOrder strict_transport)

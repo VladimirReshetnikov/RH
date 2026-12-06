@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaExponentEulerCoefficients
 open_ipra
 open GaussianRationalHorner (qzero qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside)
+open GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open GaussianRationalNaturalScale (natScale natScale_congr)
 open GaussianRationalEulerCoefficients (euler parityPoint)
 open GaussianGammaExponentCoefficientPolynomial (polynomial)

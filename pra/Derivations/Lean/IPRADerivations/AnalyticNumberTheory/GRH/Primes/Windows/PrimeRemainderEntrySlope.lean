@@ -19,8 +19,7 @@ open PrimeRemainderNegativeEntry (negativeWeight negative_entry_column)
 open PrimeRemainderEntryCoefficient (normalizedWeight)
 open StandardGaussianFiniteFolds (naturalPoint)
 open GaussianEuclideanDistanceName (fraction fraction_represents subst_fraction)
-open GaussianRationalHorner (qmul canonical_unique ofGaussian_canonical ofGaussian_represents represents_congr
-  positive_product)
+open GaussianRationalHorner (qmul canonical_unique ofGaussian_canonical ofGaussian_represents positive_product)
 open RationalGaussianEmbedding (embed embed_congr native embed_canonical embed_from_representation
   embed_multiply embed_one)
 open GaussianRationalReciprocal (power power_zero power_succ)

@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaReflectionR3Domain
 
 open_ipra
 open ComplexLogarithmRemainder (bounded bounded_neg)
-open GaussianGammaEulerHeadLower (poleAt poleGuard pole_at subst_poleGuard)
+open GaussianGammaEulerHeadLower (poleAt poleGuard pole_at)
 open GaussianGammaReflectionProduct (complementarySource)
 open GaussianSineProductReflectionLower (guardCutoff automatic_pole_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)

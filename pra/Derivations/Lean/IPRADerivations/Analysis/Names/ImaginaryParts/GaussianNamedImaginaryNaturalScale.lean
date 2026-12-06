@@ -22,11 +22,8 @@ open GaussianNamedNaturalScale (clock data exponential_input nameF radius sample
 open GaussianNamedSineFromExponential (sineF sineData sine_proper)
 open GaussianNamedSineTaylor (imaginaryArgument imaginaryF imaginary_at imaginary_input)
 open GaussianRadiusExponentialName (input)
-open GaussianRationalHorner (qmul)
 open GaussianRationalNaturalScale (naturalPoint natScale natScale_as_product natScale_congr)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

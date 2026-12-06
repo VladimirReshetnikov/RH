@@ -22,7 +22,7 @@ open GaussianGammaEulerRationalLogMargin (margin margin_positive source cutoff_s
 open GaussianGammaEulerReciprocalInverse (eulerF)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianGammaFiniteApproximantName (exponential_input exponentialInputData)
-open GaussianGammaRealValues (axisF axis_cross axis_regular)
+open GaussianGammaRealValues (axisF axis_cross)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedPositiveLateLogSource (retimedF retimedData original_cross positive_source)

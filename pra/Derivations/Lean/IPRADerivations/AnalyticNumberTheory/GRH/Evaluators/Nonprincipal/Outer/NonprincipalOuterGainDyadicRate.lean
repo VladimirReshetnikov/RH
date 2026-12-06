@@ -20,7 +20,7 @@ open GaussianRationalMetric (bounded)
 open NonprincipalOuterExponentialTelescope
   (gainNumerator gainDenominator gainNumeratorAt gainDenominatorAt strideProductAt stride_zero_at stride_positive_at)
 open NonprincipalOuterGainBlocks (stride_split_at block_gain_bound_at dyadic_block_gain_at)
-open NonprincipalOuterGainDrop (numerator denominator value denominator_positive)
+open NonprincipalOuterGainDrop (numerator denominator value)
 open NonprincipalOuterMeshExponential (meshLength)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

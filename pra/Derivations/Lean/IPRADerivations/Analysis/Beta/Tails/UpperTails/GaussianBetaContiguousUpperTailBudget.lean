@@ -21,7 +21,7 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalDistanceOrder (distance_radius_mono distance_congr)
+open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -20,7 +20,7 @@ open RationalHarmonicInterval (common common_value)
 open GaussianRationalHorner (qadd represents canonical_unique qadd_canonical qadd_represents represents_congr)
 open GaussianPositiveRealArithmetic (positive positive_from_representation)
 open RationalCubeMidpoint (fraction fraction_represents)
-open ComplexLogarithmRemainder (add eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal_of_values re_add im_add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

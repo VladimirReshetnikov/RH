@@ -20,7 +20,6 @@ open_ipra
 open ComplexLogarithmRemainder (oneCode scale)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at)
-open GaussianNameArithmetic (multiplyModulus)
 open GaussianPositiveRationalLogarithm (logF)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
@@ -32,7 +31,7 @@ open GaussianStirlingOddReadback (affine affine_congr lower_readback upper_readb
 open GaussianStirlingOddSeries (partialSum tail)
 open RationalGaussianEmbedding (embed)
 open RationalSupMetric (denominatorOf numeratorOf)
-open RationalValueBounds (upper upper_congr upper_mono upper_triangle upper_of_radius radius_symmetric)
+open RationalValueBounds (upper upper_congr upper_mono upper_triangle upper_of_radius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

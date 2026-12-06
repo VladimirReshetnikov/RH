@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianCyclicRootChord
 
 open_ipra
-open GaussianCyclicExponentialRoots (rootF rootData sample)
+open GaussianCyclicExponentialRoots (sample)
 open GaussianCyclicRootHalfAngle (positiveData exponential_square)
 open GaussianCyclicHalfSineMargin (sineSample sine_lower_at)
 open GaussianCyclicExponentialSamples (sampleBound product_error exponential_bound
@@ -22,9 +22,8 @@ open GaussianCyclicExponentialSamples (sampleBound product_error exponential_bou
 open GaussianArctangentExponentialPeriod (twiceImaginary)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentDivisionAngles (source)
-open GaussianNamedSineFromExponential (sineF sineData differenceF differenceData multiplier)
+open GaussianNamedSineFromExponential (differenceF differenceData multiplier)
 open GaussianNamedSincSamples (common_late_distance)
-open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameRingLaws (negativeF negativeData)
 open GaussianNameEquivalence (cross_diagonal_at)
 open GaussianGammaCanonicalExponent (constantF constant_at)
@@ -32,7 +31,7 @@ open GaussianNamedSmallPerturbationTransport (product_at productClock)
 open GaussianRationalHorner (qmul qmul_canonical positive_product qmul_represents ofGaussian_represents
   represents_congr canonical_unique)
 open GaussianRationalMetric (bounded distanceBounded qsub bounded_of_cleared)
-open GaussianRationalReciprocal (qone qone_represents_scaled bound_congr)
+open GaussianRationalReciprocal (qone qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qmul_congr qone_canonical)
 open GaussianRationalLowerBounds (lower lower_from_representation product_lower name_lower)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)

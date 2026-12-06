@@ -15,18 +15,15 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianSineSquaredNormalization
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode zeroCode)
 open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalHorner (canonical qzero qadd qmul evaluate canonical_unique ofGaussian_canonical
-  ofGaussian_represents zero_represents qadd_canonical qmul_canonical
-  qadd_represents represents_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents natScale_as_product natScale_represents)
+open GaussianRationalHorner (canonical qzero qadd qmul evaluate ofGaussian_canonical qadd_canonical)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open GaussianReciprocalHorner (qsub_add_cancel qmul_one_right)
-open GaussianRootAlgebra (equal_of_values equal_refl re_scale im_scale re_add im_add re_one im_one re_zero im_zero)
-open GaussianSineMultipleAngleRecurrence (twoPoint evenValue value previous previous_zero value_zero previous_succ value_succ)
+open GaussianSineMultipleAngleRecurrence (twoPoint value previous previous_zero value_zero previous_succ
+  value_succ)
 open GaussianSineSquaredPolynomial (coefficients evaluation_square)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

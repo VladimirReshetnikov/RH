@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEvenMomentWholeLine
 
 open_ipra
-open GaussianGammaHalfIntegerDomain (argument radius)
+open GaussianGammaHalfIntegerDomain (radius)
 open GaussianEvenMomentSymmetricGrid (symmetricGrid)
 open GaussianGammaIntegralCutoffs (etaDen height top)
 open GaussianEulerQuadraticUpperEndpoint (preimage)

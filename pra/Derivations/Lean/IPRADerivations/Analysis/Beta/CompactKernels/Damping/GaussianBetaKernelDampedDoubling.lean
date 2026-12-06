@@ -18,7 +18,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianBetaKernelDampedDoubling
 
 open_ipra
 open GaussianBetaKernelRefinement (value)
-open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

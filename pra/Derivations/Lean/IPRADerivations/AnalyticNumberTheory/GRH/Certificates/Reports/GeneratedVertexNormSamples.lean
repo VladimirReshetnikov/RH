@@ -18,14 +18,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeneratedVertexNormSamples
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_entry subst_sequence)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length append append_length append_left append_right entry_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (singleton singleton_length singleton_lookup)
 open Riemann.RiemannIPRA (termValue naturalTerms)
 open StandardArithmetic (eval_eq_single eval_succ holds_lt)
 open StandardGaussian (readRational readRational_congr readInteger)
 open RationalSupMetric (numeratorOf denominatorOf)
-open GeneratedExponentTables (count block rawAt block_entry subst_block subst_count)
+open GeneratedExponentTables (count block rawAt block_entry subst_block)
 open QuadraticRightBoxGrid (centeredVertex normSquare read_centeredVertex read_normSquare)
 open GaussianRationalMetric (qnormSq)
 open PrincipalRightBoxGrid (vertex)

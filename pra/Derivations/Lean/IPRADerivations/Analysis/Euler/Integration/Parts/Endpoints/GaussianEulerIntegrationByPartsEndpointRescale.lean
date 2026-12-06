@@ -17,8 +17,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerIntegrationByPartsEndpointRescale
 
 open_ipra
-open GaussianEulerIntegrationByPartsLinear (primitive decay originalProduct subst_primitive)
-open GaussianEulerIntegrandName (decayF decayData decayPoint powerF powerData)
+open GaussianEulerIntegrationByPartsLinear (primitive decay)
+open GaussianEulerIntegrandName (decayF decayData decayPoint)
 open GaussianGammaFiniteApproximantName (exponentialInputData)
 open GaussianGammaCanonicalExponent (constantF)
 open GaussianEulerPowerIncrement (point)

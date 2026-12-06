@@ -18,17 +18,17 @@ set_option linter.unnecessarySeqFocus false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentNamedChord
 
 open_ipra
-open ComplexLogarithmRemainder (code scale im normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale im normSq normSq_eval eval_re_code eval_im_code)
 open GaussianArctangentCayleyValues (denominator denominator_positive imaginaryCode)
 open GaussianArctangentCayleyTrig (sineCode sinePoint)
 open GaussianArctangentExponentialPrefix (source total prefixValue)
 open GaussianArctangentPartialQuadrature (observation clearing prefix_as_sum rowBody)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaRealValues (scalar_radius_of_embedded_distance)
-open GaussianNamedRealOrderTransport (upperSlack precision remove_upper_slack)
+open GaussianNamedRealOrderTransport (upperSlack remove_upper_slack)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents represents_rescale positive_product
-  scalar_congr qzero qmul qmul_represents)
+open GaussianRationalHorner (ofGaussian_represents represents_rescale positive_product scalar_congr qzero
+  qmul qmul_represents)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (comparison_of_cleared bounded bounded_of_cleared bounded_difference_iff distanceBounded)
 open GaussianRootAlgebra (im_scale im_mul re_scale)

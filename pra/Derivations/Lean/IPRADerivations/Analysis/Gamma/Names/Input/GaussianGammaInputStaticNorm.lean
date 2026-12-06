@@ -19,11 +19,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaInputStaticNorm
 open_ipra
 open GaussianRationalSyntheticDivision (qone qmul_congr canonicalCoefficients canonical_coefficient_at)
 open GaussianCoefficientL1 (coefficientNorm)
-open GaussianRationalPolynomialDilation (dilated weightedNorm)
+open GaussianRationalPolynomialDilation (weightedNorm)
 open GaussianRationalSyntheticBounds (natCode)
 open GaussianGammaExponentCoefficientPolynomial (polynomial massNumerator)
 open GaussianGammaReciprocalDegreeCells (degree)
-open GaussianEuclideanDistanceName (fraction fraction_order)
+open GaussianEuclideanDistanceName (fraction_order)
 open RationalArgmin (rationalLE)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 

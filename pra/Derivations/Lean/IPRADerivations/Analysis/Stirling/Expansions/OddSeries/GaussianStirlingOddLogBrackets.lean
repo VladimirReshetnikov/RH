@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingOddLogBrackets
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Un Ud low_mono log_name Ud_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (cancel_pos pos_of_one_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open GaussianStirlingOddGrid (parameter gap numerator denominator square_split parameter_positive denominator_positive)
 open GaussianStirlingOddGridTelescope (grid_telescope)
 open GammaMeshRobinLogBridge (leftSum rightSum rectangle_balance left_sum_bound)

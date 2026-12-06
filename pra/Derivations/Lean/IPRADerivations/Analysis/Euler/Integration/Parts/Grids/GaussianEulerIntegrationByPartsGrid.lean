@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerIntegrationByPartsGrid
 
 open_ipra
-open GaussianEulerIntegrationByPartsLinear (primitive originalProduct cell)
+open GaussianEulerIntegrationByPartsLinear (primitive originalProduct)
 open GaussianEulerCompactAdditivity (intervalSource)
 open GaussianEulerIntegrandName (fixedData)
 open GaussianCompactRiemannName (sampleBody sampleData sample_body_at quadrature)

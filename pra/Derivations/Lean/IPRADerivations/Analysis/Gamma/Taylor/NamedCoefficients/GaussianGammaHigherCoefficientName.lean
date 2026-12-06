@@ -23,7 +23,7 @@ open GaussianGammaFiniteCoefficientStability (cofinalObservation fixedCoefficien
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalHorner (canonical)
 open GaussianRationalDistanceOrder (distance_congr scaled_distance_at_earlier_precisions)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianEuclideanDistanceName (pointCN)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

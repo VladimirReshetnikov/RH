@@ -19,11 +19,11 @@ open GaussianCyclicExponentialRoots
 open GaussianCyclicExponentialGroup (productF productData product_index_cross product_equal_cross endpoint_root_cross)
 open GaussianCyclicExponentialSamples (product_error exponential_lower inverseBudget lower_under_half_error)
 open GaussianArctangentExponentialPeriod (fullTurnRadius)
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianGammaCanonicalExponent (constant_at)
 open GaussianNameEquivalence (cross_diagonal_at)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (qmul positive_product represents_congr)
-open GaussianRationalMetric (bounded distanceBounded qsub qnegative_represents)
+open GaussianRationalMetric (distanceBounded qsub qnegative_represents)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalLowerBounds (lower lower_from_representation lower_to_cleared product_lower)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_radius_mono reversed_difference)
@@ -32,7 +32,6 @@ open GaussianApproximateInverseDistance (multiply_distance)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open GaussianRationalSyntheticDivision (qsub_congr)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

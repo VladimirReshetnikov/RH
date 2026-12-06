@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianBetaSharpAlignedFourSplit
 
 open_ipra
-open GaussianBetaSharpPartition (lowWidth middleWidth supportTailWidth exteriorWidth halfPoint)
+open GaussianBetaSharpPartition (lowWidth middleWidth supportTailWidth exteriorWidth)
 open GaussianGammaIntegralCutoffs (etaDen top eta_den_positive)
 open GaussianGammaCompactQuadratureBoundary (width)
 open GaussianCompactRiemannName (quadrature)

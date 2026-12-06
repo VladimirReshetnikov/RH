@@ -24,10 +24,9 @@ open GaussianBetaSharpAlignedThreeSplit (tailWidth threePieces)
 open GaussianGammaIntegralCutoffs (etaDen top eta_den_positive)
 open GaussianCompactRiemannName (quadrature)
 open GaussianCompactAlignedSplit (quadrature_congr)
-open GaussianRationalHorner (qadd qzero positive_product)
+open GaussianRationalHorner (qadd qzero)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

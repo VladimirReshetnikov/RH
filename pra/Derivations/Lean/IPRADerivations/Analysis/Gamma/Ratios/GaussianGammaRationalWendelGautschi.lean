@@ -19,8 +19,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaRationalWendelGautschi
 open_ipra
 open GaussianGammaFiniteApproximantName (exponentialInputData)
 open GaussianGammaRationalGautschi (powerF powerData source)
-open GaussianGammaRationalUnscaledChord (fractionalData fractional_regular fractional_real)
-open GaussianGammaRationalLogGautschi (ratioExponentF ratioExponentData ratio_exponent_regular ratio_exponent_real)
+open GaussianGammaRationalUnscaledChord (fractional_regular fractional_real)
+open GaussianGammaRationalLogGautschi (ratioExponentData)
 open GaussianGammaRationalLogWendel (relativeExponentF relativeExponentData relative_exponent_regular relative_exponent_real)
 open GaussianNameEquivalence (cross_refl)
 open GaussianNameRingLaws (oneF zeroF zero_at zero_fast)

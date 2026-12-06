@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaRationalMeshBase
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianDominantPairAlgebra
   (radiusPoint radiusNumerator radius_congr radius_multiply radius_numerator_norm radius_power radius_represents)

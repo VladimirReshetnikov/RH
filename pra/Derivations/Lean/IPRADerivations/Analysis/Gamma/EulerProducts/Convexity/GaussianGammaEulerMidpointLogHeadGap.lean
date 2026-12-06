@@ -17,14 +17,14 @@ set_option maxHeartbeats 1100000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaEulerMidpointLogHeadGap
 
 open_ipra
-open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianGammaEulerMidpointHeadGap (large small gap gap_split head_gap square_power)
+open GaussianGammaCanonicalExponent (constantF)
+open GaussianGammaEulerMidpointHeadGap (large small gap gap_split head_gap)
 open GaussianGammaEulerRationalHead (numerator denominator)
 open GaussianGammaEulerRationalLog (headLogData head_log_source)
 open GaussianGammaEulerRationalLogHead (scaled_regular logarithm_power)
 open GaussianGammaEulerRationalLogOrder (add_order order_refl)
 open GaussianNameArithmetic (addF addData)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
+open GaussianNameEquivalence (cross_refl cross_symm cross_trans)
 open GaussianNamedGammaHalfShift (add_cross)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianNaturalScaleProductName (productF productData)

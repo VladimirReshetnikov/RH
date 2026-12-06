@@ -25,9 +25,9 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianRadiusExponentialName (input)
 open GaussianNamedSincSamples (common_late_distance)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents positive_product qmul
-  represents_congr represents_rescale canonical_unique qzero zero_represents)
+open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents qmul represents_congr
+  represents_rescale canonical_unique qzero zero_represents)
 open GaussianRationalNaturalScale (natScale naturalPoint natScale_congr natScale_represents natScale_canonical
   natural_point_represents natScale_as_product)
 open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded)

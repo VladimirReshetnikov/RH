@@ -34,7 +34,7 @@ open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianStirlingGammaFractionalIncrementObservations (scalar_upper)
 open GaussianStirlingGammaLogarithm (source logGammaF logGammaData log_gamma_regular)
-open RationalValueBounds (upper upper_mono upper_congr)
+open RationalValueBounds (upper upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "E" => GaussianGammaEulerRationalLog.nameF
