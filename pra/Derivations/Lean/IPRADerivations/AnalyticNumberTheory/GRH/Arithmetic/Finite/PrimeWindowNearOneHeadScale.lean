@@ -73,4 +73,50 @@ theorem head_guards (q R : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     le_congr (.eqRefl _) (pw_add two b (two*t)).eqSymm (mul_le_mul_right (unit (two*t)) hb)
   exact .andI hR (.andI rawCost head)
 
+/-- At height one the logarithmic head budget has this explicit
+affine bound in the modulus bit length. -/
+theorem unit_height_log_budget (q : PTm n) :
+    Γ ⊢[PRAAx] le (headLogBudget q one) (num 54+num 5*binaryLength q) := by
+  let U : PTm n := pw (num 3) (num 8)+one
+  let V : PTm n := num 3+num 3*(num 9*one+two)
+  let D (k : ℕ) : PTm n := pw two (num k)
+  have p : Γ ⊢[PRAAx] le (pw (num 3) (num 8)) (D 16) := by
+    have base : Γ ⊢[PRAAx] le (num 3 : PTm n) (pw two two) :=
+      le_congr (.eqRefl _) (pw_numeral 2 2).eqSymm (le_succ_self (num 3))
+    exact le_congr (.eqRefl _) ((pw_pow two two (num 8)).eqTrans
+      (congrAp2 powF (by ipra_ring) (.eqRefl two))) (pw_le_pw (num 8) base)
+  have hPow : Γ ⊢[PRAAx] le one (D 16) := pw_one_le Common.one_le_two _
+  have uBound : Γ ⊢[PRAAx] le U (D 17) := by
+    have grow : Γ ⊢[PRAAx] D 17 ≐ two*D 16 :=
+      (pw_succ two (num 16)).eqTrans (mul_comm _ _)
+    exact le_congr (.eqRefl _) grow.eqSymm
+      (le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ p hPow))
+  have vBound : Γ ⊢[PRAAx] le V (D 6) := by
+    refine le_congr (.eqRefl _) (pw_numeral 2 6).eqSymm ?_
+    apply le_of_eq_add (d := num 28)
+    dsimp only [V]
+    ipra_ring
+  have double : Γ ⊢[PRAAx] le (two*(two*U*V)) (D 25) := by
+    have e : Γ ⊢[PRAAx] two*(two*D 17*D 6) ≐ D 25 := by
+      have du : Γ ⊢[PRAAx] two*D 17 ≐ D 18 :=
+        (mul_comm _ _).eqTrans (pw_succ two (num 17)).eqSymm
+      have dv : Γ ⊢[PRAAx] D 18*D 6 ≐ D 24 :=
+        (pw_add two (num 18) (num 6)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl _))
+      exact (congrMul (.eqRefl _) ((congrMul du (.eqRefl _)).eqTrans dv)).eqTrans
+        ((mul_comm _ _).eqTrans (pw_succ two (num 24)).eqSymm)
+    exact le_congr (.eqRefl _) e (mul_le_mul_left two (Common.mul_le_mul (mul_le_mul_left two uBound) vBound))
+  have atMost32 : Γ ⊢[PRAAx] le (two*num 9) (num 32) :=
+    le_of_eq_add (d := num 14) (by ipra_ring)
+  have extra : Γ ⊢[PRAAx] le (two*num 9) (D 25) :=
+    le_trans (le_congr (.eqRefl _) (pw_numeral 2 5).eqSymm atMost32) (unit_monotone (by ipra_le 20))
+  have all : Γ ⊢[PRAAx] le (two*tailConstant one) (D 26) :=
+    le_congr (by dsimp only [tailConstant,U,V]; ipra_ring)
+      ((pw_succ two (num 25)).eqTrans (by ipra_ring)).eqSymm (add_le_add₂ double extra)
+  have bits : Γ ⊢[PRAAx] le (binaryLength (two*tailConstant one)) (num 26) := by
+    refine .orE (lt_or_le (num 26) (binaryLength (two*tailConstant one))) ?_ Prf.hyp0
+    exact .botE _ ((GaussianRootSchedule.binary_length_minimal _ _ Prf.hyp0).impE all.wk)
+  have twice := mul_le_mul_left two bits
+  have result := add_le_add_right (num 5*binaryLength q+two) twice
+  exact le_congr (by dsimp only [headLogBudget,headStage,start]; ipra_ring) (by ipra_ring) result
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowNearOneHeadScale
