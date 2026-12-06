@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Products.Powers.RationalPolynomialPowers
 import IPRADerivations.Analysis.RationalArithmetic.GoldenRatio.RationalPhiSharpness
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The literal general-Q sharp superelliptic family
@@ -90,18 +91,14 @@ theorem point_ordinate (Q m j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAA
   (point_lookup Q m j hj).sndE
 
 theorem points_distinct (Q m : PTm n) : Γ ⊢[PRAAx] distinct (points Q m) := by
-  refine .allI (.impI (.allI (.impI (.impI (.impI ?_)))))
-  let C := Syn.shift (Syn.shift Q)
-  let M := Syn.shift (Syn.shift m)
-  let F := rationalEq (abscissa (points C M) (var 0)) (abscissa (points C M) (var 1)) ⋏
-    rationalEq (ordinate (points C M) (var 0)) (ordinate (points C M) (var 1))
-  let Δ := F :: lt (var 1) (var 0) :: lt (var 0) (length (points C M)) :: lt (var 1) (length (points C M)) :: (Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 1) M := lt_congr (.eqRefl _) (points_length C M) (.hyp (by simp [Δ]))
-  have hj : Δ ⊢[PRAAx] lt (var 0) M := lt_congr (.eqRefl _) (points_length C M) (.hyp (by simp [Δ]))
+  ipra_enter [hi]
+  ipra_enter [hj, hlt, heq] with [hi]
   have eq := RationalPhiSharpness.root_injective (var 0) (var 1)
-    (rationalEq_congr (point_abscissa C M (var 0) hj) (point_abscissa C M (var 1) hi) (.andE₁ Prf.hyp0))
-  have bot : Δ ⊢[PRAAx] .bot := le_lt_absurd _ (le_congr (.eqRefl _) eq (le_refl (var 0))) Prf.hyp1
-  simpa [Δ,F,C,M,Fm.shift,Syn.shift] using bot
+    (rationalEq_congr
+      (point_abscissa _ _ (var 0) (lt_congr (.eqRefl _) (points_length _ _) hj))
+      (point_abscissa _ _ (var 1) (lt_congr (.eqRefl _) (points_length _ _) hi))
+      heq.andE₁)
+  exact le_lt_absurd _ (le_congr (.eqRefl _) eq (le_refl (var 0))) hlt
 
 theorem curve_point_at (Q s r m j : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ s) (hm : Γ ⊢[PRAAx] le (r*s) m)
     (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] rationalEq
@@ -116,16 +113,8 @@ theorem curve_point_at (Q s r m j : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ
 
 theorem points_on_curve (Q s r m : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ s) (hm : Γ ⊢[PRAAx] le (r*s) m) : Γ ⊢[PRAAx]
     pointPowers (polynomial Q s r m) r (points Q m) := by
-  refine .allI (.impI ?_)
-  let a := Syn.shift Q
-  let b := Syn.shift s
-  let c := Syn.shift r
-  let M := Syn.shift m
-  let Δ := lt (var 0) (length (points a M)) :: Γ.map Fm.shift
-  have hh : Δ ⊢[PRAAx] length a ≐ succ b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using hQ.shift.wk
-  have mh : Δ ⊢[PRAAx] le (c*b) M := by simpa [Δ,b,c,M,Fm.shift,Syn.shift] using hm.shift.wk
-  simpa [Δ,a,b,c,M,Fm.shift,Syn.shift] using curve_point_at a b c M (var 0) hh mh
-    (lt_congr (.eqRefl _) (points_length a M) Prf.hyp0)
+  ipra_enter [hj] with [hQ, hm]
+  exact curve_point_at _ _ _ _ (var 0) hQ hm (lt_congr (.eqRefl _) (points_length _ _) hj)
 
 /-- Coefficients are ascending in the source feature vector; the last
 coordinate is one. The original Q buffer remains descending. -/
@@ -174,19 +163,13 @@ theorem hyperplane_polynomial_evaluation (Q s x : PTm n) (hQ : Γ ⊢[PRAAx] len
   let D := RationalSectionCollapse.negativePolynomial C
   have entries : Γ ⊢[PRAAx] RationalPolynomialBuffersGaussianEmbedding.embeddedEntries
       (RationalPhiFeatures.polynomial (hyperplane Q s) s) D (succ s) := by
-    refine .allI (.impI ?_)
-    let a := Syn.shift Q
-    let b := Syn.shift s
-    let Δ := lt (var 0) (succ b) :: Γ.map Fm.shift
-    have kk : Δ ⊢[PRAAx] le (var 0) b := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-    have bound : Δ ⊢[PRAAx] lt (var 0) (length (RationalPolynomialGaussianEmbedding.coefficients a (succ b))) :=
-      lt_congr (.eqRefl _) (RationalPolynomialGaussianEmbedding.coefficients_length _ _).eqSymm Prf.hyp0
-    have high := (GaussianRationalCoefficientScaling.scaled_lookup (RationalPolynomialGaussianEmbedding.coefficients a (succ b))
-      GaussianRationalMatrixFiniteSums.minusOne (var 0) bound).eqTrans
-        ((GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) (RationalPolynomialGaussianEmbedding.coefficient_lookup a (succ b) (var 0) Prf.hyp0)).eqTrans
-          (GaussianRationalMatrixFiniteSums.negative_as_minusOne _).eqSymm)
-    simpa [Δ,a,b,C,D,Fm.shift,Syn.shift,RationalSectionCollapse.negativePolynomial] using
-      (hyperplane_polynomial_entry a b (var 0) kk).eqTrans high.eqSymm
+    ipra_enter [hk] using [C, D]
+    have bound := lt_congr (.eqRefl _) (RationalPolynomialGaussianEmbedding.coefficients_length (Syn.shift Q) _).eqSymm hk
+    have high := (GaussianRationalCoefficientScaling.scaled_lookup _ GaussianRationalMatrixFiniteSums.minusOne (var 0) bound).eqTrans
+      ((GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _)
+        (RationalPolynomialGaussianEmbedding.coefficient_lookup (Syn.shift Q) _ (var 0) hk)).eqTrans
+        (GaussianRationalMatrixFiniteSums.negative_as_minusOne _).eqSymm)
+    exact (hyperplane_polynomial_entry _ _ (var 0) ((succ_monus_succ _ _).eqSymm.eqTrans hk)).eqTrans high.eqSymm
   have dl : Γ ⊢[PRAAx] length D ≐ succ s := (GaussianRationalCoefficientScaling.scaled_length _ _).eqTrans
     (RationalPolynomialGaussianEmbedding.coefficients_length _ _)
   exact (RationalPolynomialBuffersGaussianEmbedding.evaluation_transport _ _ _ x (RationalPhiFeatures.polynomial_length _ _) dl entries).eqTrans
@@ -209,37 +192,21 @@ theorem hyperplane_equation (Q s x : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ suc
 
 theorem points_on_hyperplane (Q s m : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ s) : Γ ⊢[PRAAx]
     RationalPhiSectionNonzero.lineEquations (hyperplane Q s) s (points Q m) := by
-  refine .allI (.impI ?_)
-  let a := Syn.shift Q
-  let b := Syn.shift s
-  let M := Syn.shift m
-  let Δ := lt (var 0) (length (points a M)) :: Γ.map Fm.shift
-  have hj : Δ ⊢[PRAAx] lt (var 0) M := lt_congr (.eqRefl _) (points_length a M) Prf.hyp0
-  have hh : Δ ⊢[PRAAx] length a ≐ succ b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using hQ.shift.wk
-  have args : Δ ⊢[PRAAx] RationalPhiFeatures.equation (hyperplane a b) b (abscissa (points a M) (var 0)) (ordinate (points a M) (var 0)) ≐
-      RationalPhiFeatures.equation (hyperplane a b) b (root (var 0)) (evaluate a (root (var 0))) := by
-    ipra_congr (RationalPhiFeatures.equation (var 0) (var 1) (var 2) (var 3) : PTm 4) with
-      [.eqRefl (hyperplane a b), .eqRefl b, point_abscissa a M (var 0) hj, point_ordinate a M (var 0) hj]
-  simpa [Δ,a,b,M,Fm.shift,Syn.shift] using args.eqTrans (hyperplane_equation a b (root (var 0)) hh)
+  ipra_enter [hj] with [hQ]
+  have hj' := lt_congr (.eqRefl _) (points_length _ _) hj
+  refine Prf.eqTrans ?_ (hyperplane_equation _ _ (root (var 0)) hQ)
+  ipra_congr (RationalPhiFeatures.equation (var 0) (var 1) (var 2) (var 3) : PTm 4) with
+    [.eqRefl _, .eqRefl _, point_abscissa _ _ (var 0) hj', point_ordinate _ _ (var 0) hj']
 
 theorem point_dot_zero (Q s m j : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ s) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     RationalPhiFeatures.dot (hyperplane Q s) s (abscissa (points Q m) j) (ordinate (points Q m) j) ≐ scalarZero := by
+  refine (RationalPhiFeatures.dot_identity _ _ _ _).eqTrans ?_
   have lines := points_on_hyperplane Q s m hQ
-  have rule : Γ ⊢[PRAAx] lt j (length (points Q m)) ⟶
-      RationalPhiFeatures.equation (hyperplane Q s) s (abscissa (points Q m) j) (ordinate (points Q m) j) ≐ scalarZero := by
-    simpa [RationalPhiSectionNonzero.lineEquations] using lines.allE j
-  exact (RationalPhiFeatures.dot_identity _ _ _ _).eqTrans (.impE rule (lt_congr (.eqRefl _) (points_length Q m).eqSymm hj))
+  ipra_elim lines at j with [lt_congr (.eqRefl _) (points_length Q m).eqSymm hj] using [RationalPhiSectionNonzero.lineEquations]
 theorem points_dot (Q s m : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ succ s) : Γ ⊢[PRAAx]
     RationalPhiSection.dotEquations (hyperplane Q s) s (points Q m) := by
-  refine .allI (.impI ?_)
-  let a := Syn.shift Q
-  let b := Syn.shift s
-  let M := Syn.shift m
-  let Δ := lt (var 0) (length (points a M)) :: Γ.map Fm.shift
-  have hh : Δ ⊢[PRAAx] length a ≐ succ b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using hQ.shift.wk
-  have code := point_dot_zero a b M (var 0) hh (lt_congr (.eqRefl _) (points_length a M) Prf.hyp0)
-  have original := rational_equal_of_embed _ _ (embed_congr code)
-  simpa [Δ,a,b,M,Fm.shift,Syn.shift] using original
+  ipra_enter [hj] with [hQ]
+  exact rational_equal_of_embed _ _ (embed_congr (point_dot_zero _ _ _ (var 0) hQ (lt_congr (.eqRefl _) (points_length _ _) hj)))
 
 /-- Exact original source sharp-family assertion, with actual buffers and
 point/vector codes throughout. Quantitative cover existence is separate. -/

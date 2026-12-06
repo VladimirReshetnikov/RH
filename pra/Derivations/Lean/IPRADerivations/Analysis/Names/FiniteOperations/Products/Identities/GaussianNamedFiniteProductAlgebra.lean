@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.GaussianNamedFiniteProductName
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Multiplication of finite families of Gaussian names
@@ -51,91 +52,53 @@ def sampleLaw (f g : PR 3) (p N x y : PTm n) : Fm PTm n :=
 ipra_subst sampleLaw
 
 theorem sample_product (f g : PR 3) (p N x y : PTm n) : Γ ⊢[PRAAx] sampleLaw f g p N x y := by
-  have all : Γ ⊢[PRAAx] .all (sampleLaw f g (Syn.shift p) (var 0) (Syn.shift x) (Syn.shift y)) := by
-    ipra_qfind [subst_sampleLaw]
-    · exact (sample_zero (rowProduct f g) p (pairT x y)).eqTrans
-        ((qmul_congr (sample_zero f p x) (sample_zero g p y)).eqTrans
-          (GaussianReciprocalHorner.qmul_one_right qone qone_canonical)).eqSymm
-    · exact (sample_succ (rowProduct f g) _ _ _).eqTrans
-        ((qmul_congr Prf.hyp0 (row_at f g _ _ _ _)).eqTrans
-          ((qmul_shuffle _ _ _ _).eqTrans
-            (qmul_congr (sample_succ f _ _ _).eqSymm (sample_succ g _ _ _).eqSymm)))
-  simpa only [subst_sampleLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE N
+  ipra_qfind_at N with (sampleLaw f g (Syn.shift p) (var 0) (Syn.shift x) (Syn.shift y)) [subst_sampleLaw]
+  · exact (sample_zero (rowProduct f g) p (pairT x y)).eqTrans
+      ((qmul_congr (sample_zero f p x) (sample_zero g p y)).eqTrans
+        (GaussianReciprocalHorner.qmul_one_right qone qone_canonical)).eqSymm
+  · exact (sample_succ (rowProduct f g) _ _ _).eqTrans
+      ((qmul_congr Prf.hyp0 (row_at f g _ _ _ _)).eqTrans
+        ((qmul_shuffle _ _ _ _).eqTrans
+          (qmul_congr (sample_succ f _ _ _).eqSymm (sample_succ g _ _ _).eqSymm)))
 
 theorem bounded_rows_at (f g : PR 3) (p N R S x y : PTm n) (hf : Γ ⊢[PRAAx] rowBoundsAt f p N R x)
     (hg : Γ ⊢[PRAAx] rowBoundsAt g p N S y) :
     Γ ⊢[PRAAx] rowBoundsAt (rowProduct f g) p N (R*S) (pairT x y) := by
-  refine .allI (.impI ?_)
-  let sh := fun t : PTm n => Syn.shift t
-  let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have hF : Δ ⊢[PRAAx] rowBoundsAt f (sh p) (sh N) (sh R) (sh x) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hf.shift.wk
-  have hG : Δ ⊢[PRAAx] rowBoundsAt g (sh p) (sh N) (sh S) (sh y) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hg.shift.wk
-  have a := row_bound_at f (sh p) (sh N) (sh R) (sh x) (var 0) hF Prf.hyp0
-  have b := row_bound_at g (sh p) (sh N) (sh S) (sh y) (var 0) hG Prf.hyp0
-  simpa [rowBoundsAt,Syn.shift,sh,Δ,one] using
-    bound_congr (row_at f g (sh p) (var 0) (sh x) (sh y)).eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_product_one a b)
+  ipra_enter [hi] with [hf, hg]
+  exact bound_congr (row_at f g _ (var 0) _ _).eqSymm (.eqRefl _) (.eqRefl _)
+    (bounded_product_one (row_bound_at f _ _ _ _ (var 0) hf hi) (row_bound_at g _ _ _ _ (var 0) hg hi))
 
 theorem product_row_bounds (f g : PR 3) (N R S x y : PTm n) (hf : Γ ⊢[PRAAx] rowBounds f N R x)
     (hg : Γ ⊢[PRAAx] rowBounds g N S y) :
     Γ ⊢[PRAAx] rowBounds (rowProduct f g) N (R*S) (pairT x y) := by
-  refine .allI ?_
-  let sh := fun t : PTm n => Syn.shift t
-  let Δ := Γ.map Fm.shift
-  have hF := shift_row_bounds hf
-  have hG := shift_row_bounds hg
-  simpa [rowBounds,Syn.shift,sh,Δ] using bounded_rows_at f g (var 0) (sh N) (sh R) (sh S) (sh x) (sh y)
-    (bounds_at _ _ _ _ _ hF) (bounds_at _ _ _ _ _ hG)
+  ipra_enter [hi] with [hf, hg]
+  exact bound_congr (row_at f g (var 1) (var 0) _ _).eqSymm (.eqRefl _) (.eqRefl _)
+    (bounded_product_one (row_bound_at f (var 1) _ _ _ (var 0) (bounds_at _ (var 1) _ _ _ hf) hi)
+      (row_bound_at g (var 1) _ _ _ (var 0) (bounds_at _ (var 1) _ _ _ hg) hi))
 
 theorem product_rows_distance (f g : PR 3) (p q N R S A B D E x y : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hE : Γ ⊢[PRAAx] A*S+R*B ≐ E)
     (hf : Γ ⊢[PRAAx] rowBoundsAt f q N R x) (hg : Γ ⊢[PRAAx] rowBoundsAt g p N S y)
     (df : Γ ⊢[PRAAx] rowDistance f f p q N A D x x) (dg : Γ ⊢[PRAAx] rowDistance g g p q N B D y y) :
     Γ ⊢[PRAAx] rowDistance (rowProduct f g) (rowProduct f g) p q N E D (pairT x y) (pairT x y) := by
-  refine .allI (.impI ?_)
-  let sh := fun t : PTm n => Syn.shift t
-  let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have hD' : Δ ⊢[PRAAx] le one (sh D) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hD.shift.wk
-  have hE' : Δ ⊢[PRAAx] sh A*sh S+sh R*sh B ≐ sh E := by simpa [Fm.shift,Syn.shift,sh,Δ] using hE.shift.wk
-  have hF : Δ ⊢[PRAAx] rowBoundsAt f (sh q) (sh N) (sh R) (sh x) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hf.shift.wk
-  have hG : Δ ⊢[PRAAx] rowBoundsAt g (sh p) (sh N) (sh S) (sh y) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hg.shift.wk
-  have dF : Δ ⊢[PRAAx] rowDistance f f (sh p) (sh q) (sh N) (sh A) (sh D) (sh x) (sh x) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using df.shift.wk
-  have dG : Δ ⊢[PRAAx] rowDistance g g (sh p) (sh q) (sh N) (sh B) (sh D) (sh y) (sh y) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using dg.shift.wk
-  have a := row_distance_at f f (sh p) (sh q) (sh N) (sh A) (sh D) (sh x) (sh x) (var 0) dF Prf.hyp0
-  have b := row_distance_at g g (sh p) (sh q) (sh N) (sh B) (sh D) (sh y) (sh y) (var 0) dG Prf.hyp0
-  have u := row_bound_at g (sh p) (sh N) (sh S) (sh y) (var 0) hG Prf.hyp0
-  have v := row_bound_at f (sh q) (sh N) (sh R) (sh x) (var 0) hF Prf.hyp0
-  simpa [rowDistance,Syn.shift,sh,Δ] using distance_congr (row_at f g (sh p) (var 0) (sh x) (sh y)).eqSymm
-    (row_at f g (sh q) (var 0) (sh x) (sh y)).eqSymm hE' (.eqRefl _)
-    (product_distance _ _ _ _ _ _ _ _ _ hD' a b u v)
+  ipra_enter [hi] with [hD, hE, hf, hg, df, dg]
+  exact distance_congr (row_at f g _ (var 0) _ _).eqSymm (row_at f g _ (var 0) _ _).eqSymm hE (.eqRefl _)
+    (product_distance _ _ _ _ _ _ _ _ _ hD
+      (row_distance_at f f _ _ _ _ _ _ _ (var 0) df hi) (row_distance_at g g _ _ _ _ _ _ _ (var 0) dg hi)
+      (row_bound_at g _ _ _ _ (var 0) hg hi) (row_bound_at f _ _ _ _ (var 0) hf hi))
 
 theorem product_row_regular (f g : PR 3) (N R S L M x y : PTm n) (hf : Γ ⊢[PRAAx] rowBounds f N R x)
     (hg : Γ ⊢[PRAAx] rowBounds g N S y) (df : Γ ⊢[PRAAx] rowRegular f N L x)
     (dg : Γ ⊢[PRAAx] rowRegular g N M y) :
     Γ ⊢[PRAAx] rowRegular (rowProduct f g) N (L*S+R*M) (pairT x y) := by
-  refine .allI (.allI ?_)
-  let sh := fun t : PTm n => Syn.shift (Syn.shift t)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
-  let p : PTm (n+2) := var 1
-  let q : PTm (n+2) := var 0
-  let D := unit p*unit q
-  let c := unit p+unit q
-  have hF := shift_row_bounds (shift_row_bounds hf)
-  have hG := shift_row_bounds (shift_row_bounds hg)
-  have dF := shift_row_regular (shift_row_regular df)
-  have dG := shift_row_regular (shift_row_regular dg)
-  have d := product_rows_distance f g p q (sh N) (sh R) (sh S) (sh L*c) (sh M*c) D
-    ((sh L*sh S+sh R*sh M)*c) (sh x) (sh y)
-    (positive_product _ _ (unit_positive p) (unit_positive q)) (by ipra_ring)
-    (bounds_at _ _ _ _ _ hF) (bounds_at _ _ _ _ _ hG)
-    (regular_rows_at _ _ _ _ _ _ dF) (regular_rows_at _ _ _ _ _ _ dG)
-  simpa [rowRegular,Syn.shift,sh,Δ,p,q,D,c] using d
+  ipra_enter [hi] with [hf, hg, df, dg]
+  refine distance_congr (row_at f g (var 2) (var 0) _ _).eqSymm (row_at f g (var 1) (var 0) _ _).eqSymm ?_ (.eqRefl _)
+    (product_distance _ _ _ _ _ _ _ _ _ (positive_product _ _ (unit_positive (var 2)) (unit_positive (var 1)))
+      (row_distance_at f f (var 2) (var 1) _ _ _ _ _ (var 0) (regular_rows_at _ (var 2) (var 1) _ _ _ df) hi)
+      (row_distance_at g g (var 2) (var 1) _ _ _ _ _ (var 0) (regular_rows_at _ (var 2) (var 1) _ _ _ dg) hi)
+      (row_bound_at g (var 2) _ _ _ (var 0) (bounds_at _ (var 2) _ _ _ hg) hi)
+      (row_bound_at f (var 1) _ _ _ (var 0) (bounds_at _ (var 1) _ _ _ hf) hi))
+  ipra_ring
 
 def productBudget (N R S L M : PTm n) : PTm n :=
   (modulus N R L+one)*radius S N+radius R N*(modulus N S M+one)
@@ -169,26 +132,14 @@ theorem named_product (f g : PR 3) (N R S L M x y : PTm n)
     (df : Γ ⊢[PRAAx] rowRegular f N L x) (dg : Γ ⊢[PRAAx] rowRegular g N M y) :
     Γ ⊢[PRAAx] crossEquivalent (nameF (rowProduct f g)) (multiplyF (nameF f) (nameF g))
       (data N (R*S) (L*S+R*M) (pairT x y)) (multiplyData (nameF f) (nameF g) (data N R L x) (data N S M y)) := by
-  let X := data N R L x
-  let Y := data N S M y
   have left := raw_regular (rowProduct f g) N (R*S) (L*S+R*M) (pairT x y)
     (product_row_bounds f g N R S x y hf hg) (product_row_regular f g N R S L M x y hf hg df dg)
-  have right := multiply_regular (nameF f) (nameF g) X Y
+  have right := multiply_regular (nameF f) (nameF g) (data N R L x) (data N S M y)
     (name_regular f N R L x hf df) (name_regular g N S M y hg dg)
   refine GaussianValueNormalizerExtensionality.normalized_names_equivalent _ _ _ _ _ _
-    (productBudget N R S L M) left right (.allI ?_)
-  let sh := fun t : PTm n => Syn.shift t
-  let Δ := Γ.map Fm.shift
-  have hF : Δ ⊢[PRAAx] rowBounds f (sh N) (sh R) (sh x) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hf.shift
-  have hG : Δ ⊢[PRAAx] rowBounds g (sh N) (sh S) (sh y) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hg.shift
-  have dF : Δ ⊢[PRAAx] rowRegular f (sh N) (sh L) (sh x) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using df.shift
-  have dG : Δ ⊢[PRAAx] rowRegular g (sh N) (sh M) (sh y) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using dg.shift
-  simpa [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,Δ,sh,X,Y] using
-    diagonal_product_error f g (var 0) (sh N) (sh R) (sh S) (sh L) (sh M) (sh x) (sh y) hF hG dF dG
+    (productBudget N R S L M) left right ?_
+  ipra_enter with [hf, hg, df, dg]
+  exact diagonal_product_error f g (var 0) _ _ _ _ _ _ _ hf hg df dg
 
 theorem actual_named_finite_products_multiply_closed (f g : PR 3) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7
     ((rowBounds f (var 0) (var 1) (var 5) ⋏ rowBounds g (var 0) (var 2) (var 6)) ⟶

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedVaryingEulerLogCutoff
+import IPRADerivations.Core.BinderTactics
 
 /-! Regroup the sampled Euler cutoff by divisor and numerical logarithm
 order while keeping the original positive factor indices. -/
@@ -42,13 +43,11 @@ theorem divisor_order_at (i j r z : PTm n) :
 
 theorem divisor_order_row (i j R z : PTm n) :
     Γ ⊢[PRAAx] row divisorOrderMatrix j R (pairT i z) ≐ sum binomialBody R (pairT i (pairT j z)) := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ R _ _ (.allI (.impI ?_))
-  simp only [Syn.shift,subst_pairT]
-  let sh (u : PTm n) := Syn.shift u
-  let r : PTm (n+1) := var 0
-  let Δ := lt r (sh R) :: Γ.map Fm.shift
-  exact (row_entry (Γ := Δ) divisorOrderMatrix (sh j) r (pairT (sh i) (sh z))).eqTrans
-    ((divisor_order_at (sh i) (sh j) r (sh z)).eqTrans (binomial_body_at (sh i) (sh j) r (sh z)).eqSymm)
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ R _ _ ?_
+  ipra_enter [_hr]
+  rw [← GaussianRationalFubini.row_body_at]
+  exact (row_entry divisorOrderMatrix _ (var 0) _).eqTrans
+    ((divisor_order_at _ _ (var 0) _).eqTrans (binomial_body_at _ _ (var 0) _).eqSymm)
 
 /-- Dividend and order after summing over a common divisor cutoff. -/
 def dividendOrderMatrix : PTm 3 :=
@@ -65,46 +64,28 @@ theorem dividend_order_at (i r D z : PTm n) :
 literal stored samples. -/
 theorem dividend_order_row (i D R z : PTm n) :
     Γ ⊢[PRAAx] row dividendOrderMatrix i R (pairT D z) ≐ rowFirst divisorOrderMatrix D R (pairT i z) := by
-  have align : Γ ⊢[PRAAx] row dividendOrderMatrix i R (pairT D z) ≐
-      columnFirst divisorOrderMatrix D R (pairT i z) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ R _ _ (.allI (.impI ?_))
-    simp only [Syn.shift,subst_pairT]
-    let sh (u : PTm n) := Syn.shift u
-    let r : PTm (n+1) := var 0
-    let Δ := lt r (sh R) :: Γ.map Fm.shift
-    exact (row_entry (Γ := Δ) dividendOrderMatrix (sh i) r (pairT (sh D) (sh z))).eqTrans
-      ((dividend_order_at (sh i) r (sh D) (sh z)).eqTrans
-        (column_sum_at divisorOrderMatrix r (sh D) (pairT (sh i) (sh z))).eqSymm)
-  exact align.eqTrans (GaussianRationalFubini.fubini divisorOrderMatrix D R (pairT i z)).eqSymm
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ R _ _ ?_).eqTrans
+    (GaussianRationalFubini.fubini divisorOrderMatrix D R (pairT i z)).eqSymm
+  ipra_enter [_hr]
+  rw [← GaussianRationalFubini.row_body_at, ← GaussianRationalFubini.column_sum_body_at]
+  exact (row_entry dividendOrderMatrix _ (var 0) _).eqTrans
+    ((dividend_order_at _ (var 0) _ _).eqTrans (column_sum_at divisorOrderMatrix (var 0) _ _).eqSymm)
 
 private theorem zero_past_dividend (i j R z : PTm n) (h : Γ ⊢[PRAAx] le (succ i) j) :
     Γ ⊢[PRAAx] row divisorOrderMatrix j R (pairT i z) ≐ qzero := by
-  have entries : Γ ⊢[PRAAx] termsEqual binomialBody qzero R (pairT i (pairT j z)) z := by
-    refine .allI (.impI ?_)
-    simp only [Syn.shift,subst_pairT,inst2,subst_qzero]
-    let sh (u : PTm n) := Syn.shift u
-    let r : PTm (n+1) := var 0
-    let Δ := lt r (sh R) :: Γ.map Fm.shift
-    have limit : Γ.map Fm.shift ⊢[PRAAx] le (succ (sh i)) (sh j) := by
-      simpa only [sh,Fm.shift,Syn.shift,subst_le,PTm.subst_succ] using h.shift
-    exact (binomial_body_at (Γ := Δ) (sh i) (sh j) r (sh z)).eqTrans
-      (binomial_cell_zero (sh i) (sh j) r (sh z) limit.wk)
-  exact (divisor_order_row i j R z).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries).eqTrans
+  refine (divisor_order_row i j R z).eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
       (GaussianRationalFubini.zero_body_sum R z))
+  ipra_enter [_hr] with [h] using [inst2]
+  exact (binomial_body_at _ _ (var 0) _).eqTrans (binomial_cell_zero _ _ (var 0) _ h)
 
 theorem trim_divisors (i X R z : PTm n) (hi : Γ ⊢[PRAAx] lt i X) :
     Γ ⊢[PRAAx] rowFirst divisorOrderMatrix X R (pairT i z) ≐
       rowFirst divisorOrderMatrix (succ i) R (pairT i z) := by
-  have padding : Γ ⊢[PRAAx] zeroTail (rowSumBody divisorOrderMatrix) (succ i) X (pairT R (pairT i z)) := by
-    refine .allI (.impI (.impI ?_))
-    simp only [Syn.shift,subst_pairT,PTm.subst_succ]
-    let sh (u : PTm n) := Syn.shift u
-    let j : PTm (n+1) := var 0
-    let Δ := le (succ (sh i)) j :: lt j (sh X) :: Γ.map Fm.shift
-    exact (row_sum_at (Γ := Δ) divisorOrderMatrix j (sh R) (pairT (sh i) (sh z))).eqTrans
-      (zero_past_dividend (sh i) j (sh R) (sh z) Prf.hyp0)
-  exact sum_without_zero_tail _ _ _ _ hi padding
+  refine sum_without_zero_tail _ _ _ _ hi ?_
+  ipra_enter [_hj, hle]
+  rw [← GaussianRationalFubini.row_sum_body_at]
+  exact (row_sum_at divisorOrderMatrix (var 0) _ _).eqTrans (zero_past_dividend _ (var 0) _ _ hle)
 
 /-- At each dividend below the common cutoff, the two finite inner sums
 recover its original sampled Euler convolution. -/
@@ -124,22 +105,11 @@ theorem higher_dividend_row (q o c l K p a b u v den i X k : PTm n)
     exact base.eqTrans ((qmul_congr (.eqRefl _) row).eqTrans (qmul_zero_right _))
   have matched : Γ ⊢[PRAAx] termsEqual (rowSumBody divisorOrderMatrix) (shiftBody higherBody) m
       (pairT (succ k) (pairT i x)) y := by
-    refine .allI (.impI ?_)
-    simp only [m,x,y,Syn.shift,subst_pairT,subst_cutoffData,RetainedVaryingEulerCutoff.subst_data,
-      RetainedVaryingEulerCoefficient.subst_data,PTm.subst_succ]
-    rw [inst2_shiftBody]
-    let sh (w : PTm n) := Syn.shift w
-    let j : PTm (n+1) := var 0
-    let Δ := lt j (succ (sh i)) :: Γ.map Fm.shift
-    let x' := cutoffData (sh l) (sh k)
-      (RetainedVaryingEulerCutoff.data (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den))
-    have four := (row_sum_at (Γ := Δ) divisorOrderMatrix j (succ (sh k)) (pairT (sh i) x')).eqTrans
-      (divisor_order_row (sh i) j (succ (sh k)) x')
-    have coefficient := binomial_cell_sum (Γ := Δ) (sh q) (sh o) (sh c) (sh l) (sh K) (sh p)
-      (sh a) (sh b) (sh u) (sh v) (sh den) (sh i) j (sh k)
-    have original := higher_body_at (Γ := Δ) (sh q) (sh o) (sh c) (sh l) (sh K) (sh p)
-      (sh a) (sh b) (sh u) (sh v) (sh den) (succ (sh i)) (succ j) (sh k)
-    exact four.eqTrans (coefficient.eqTrans original.eqSymm)
+    ipra_enter [_hj] using [m, x, y]
+    rw [← GaussianRationalFubini.row_sum_body_at, inst2_shiftBody]
+    exact ((row_sum_at divisorOrderMatrix (var 0) _ _).eqTrans (divisor_order_row _ (var 0) _ _)).eqTrans
+      ((binomial_cell_sum _ _ _ _ _ _ _ _ _ _ _ _ (var 0) _).eqTrans
+        (higher_body_at _ _ _ _ _ _ _ _ _ _ _ _ (succ (var 0)) _).eqSymm)
   have rest := GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ matched
   have original : Γ ⊢[PRAAx] higherConvolution q o c l K p a b u v den m k ≐ sum (shiftBody higherBody) m y :=
     (sum_shift_first higherBody m y).eqTrans
@@ -160,26 +130,14 @@ private theorem fixed_order_divisor_row (l k x i X r : PTm n) :
     Γ ⊢[PRAAx] column divisorOrderMatrix r X (pairT i z) ≐
       qmul C (row (cellBody eulerOrderBody dirichletOrderBody) i X y) := by
   intro z y C
-  let f := rowBody (cellBody eulerOrderBody dirichletOrderBody)
-  have matched : Γ ⊢[PRAAx] termsEqual (columnBody divisorOrderMatrix) (multiplyBody f) X
-      (pairT r (pairT i z)) (pairT C (pairT i y)) := by
-    refine .allI (.impI ?_)
-    simp only [z,y,C,Syn.shift,subst_pairT,subst_cutoffData,subst_orderData,subst_naturalPoint,
-      substGb,PTm.subst_monus]
-    let sh (w : PTm n) := Syn.shift w
-    let j : PTm (n+1) := var 0
-    let Δ := lt j (sh X) :: Γ.map Fm.shift
-    let z' := cutoffData (sh l) (sh k) (sh x)
-    let y' := orderData (sh l) (sh r) (monus (sh k) (sh r)) (sh x)
-    let C' := naturalPoint (gb (sh k) (sh r))
-    have left := (column_entry (Γ := Δ) divisorOrderMatrix j (sh r) (pairT (sh i) z')).eqTrans
-      ((divisor_order_at (sh i) j (sh r) z').eqTrans (binomial_cell_at (sh l) (sh k) (sh x) (sh i) j (sh r)))
-    have entry := row_entry (Γ := Δ) (cellBody eulerOrderBody dirichletOrderBody) (sh i) j y'
-    rw [cell_body_at] at entry
-    have right := (multiply_body_at (Γ := Δ) f C' j (pairT (sh i) y')).eqTrans
-      (qmul_congr (.eqRefl C') entry)
-    exact left.eqTrans ((natScale_as_product _ _).eqTrans right.eqSymm)
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ matched).eqTrans (sum_multiply _ _ _ _)
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans (sum_multiply _ _ _ _)
+  ipra_enter [_hj] using [z, y, C]
+  rw [← GaussianRationalFubini.column_body_at]
+  refine ((column_entry divisorOrderMatrix (var 0) _ _).eqTrans
+    ((divisor_order_at _ (var 0) _ _).eqTrans (binomial_cell_at _ _ _ _ (var 0) _))).eqTrans
+    ((natScale_as_product _ _).eqTrans ((multiply_body_at _ _ (var 0) _).eqTrans (qmul_congr (.eqRefl _) ?_)).eqSymm)
+  rw [← cell_body_at]
+  exact row_entry _ _ (var 0) _
 
 /-- At a single numerical order, the whole original doubly truncated
 divisor fold is exactly a weighted hyperbolic cutoff of the two samples. -/
@@ -189,26 +147,15 @@ theorem fixed_order_hyperbola (l k x X r : PTm n) :
     Γ ⊢[PRAAx] column dividendOrderMatrix r X (pairT X z) ≐
       natScale (gb k r) (sum (factorBody eulerOrderBody dirichletOrderBody) X (pairT X y)) := by
   intro z y
-  let C := naturalPoint (gb k r)
-  let f := rowSumBody (cellBody eulerOrderBody dirichletOrderBody)
-  have matched : Γ ⊢[PRAAx] termsEqual (columnBody dividendOrderMatrix) (multiplyBody f) X
-      (pairT r (pairT X z)) (pairT C (pairT X y)) := by
-    refine .allI (.impI ?_)
-    simp only [z,y,C,Syn.shift,subst_pairT,subst_cutoffData,subst_orderData,subst_naturalPoint,
-      substGb,PTm.subst_monus]
-    let sh (w : PTm n) := Syn.shift w
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (sh X) :: Γ.map Fm.shift
-    let z' := cutoffData (sh l) (sh k) (sh x)
-    let y' := orderData (sh l) (sh r) (monus (sh k) (sh r)) (sh x)
-    let C' := naturalPoint (gb (sh k) (sh r))
-    have left := (column_entry (Γ := Δ) dividendOrderMatrix i (sh r) (pairT (sh X) z')).eqTrans
-      ((dividend_order_at i (sh r) (sh X) z').eqTrans (fixed_order_divisor_row (sh l) (sh k) (sh x) i (sh X) (sh r)))
-    have right := (multiply_body_at (Γ := Δ) f C' i (pairT (sh X) y')).eqTrans
-      (qmul_congr (.eqRefl C') (row_sum_at _ i (sh X) y'))
-    exact left.eqTrans right.eqSymm
-  have sumScaled := (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ matched).eqTrans (sum_multiply f C X (pairT X y))
-  exact sumScaled.eqTrans ((qmul_congr (.eqRefl C) (finite_hyperbola eulerOrderBody dirichletOrderBody X y)).eqTrans
+  have sumScaled : Γ ⊢[PRAAx] column dividendOrderMatrix r X (pairT X z) ≐
+      qmul (naturalPoint (gb k r)) (sum (rowSumBody (cellBody eulerOrderBody dirichletOrderBody)) X (pairT X y)) := by
+    refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans (sum_multiply _ _ _ _)
+    ipra_enter [_hi] using [z, y]
+    rw [← GaussianRationalFubini.column_body_at]
+    exact ((column_entry dividendOrderMatrix (var 0) _ _).eqTrans
+      ((dividend_order_at (var 0) _ _ _).eqTrans (fixed_order_divisor_row _ _ _ (var 0) _ _))).eqTrans
+      ((multiply_body_at _ _ (var 0) _).eqTrans (qmul_congr (.eqRefl _) (row_sum_at _ (var 0) _ _))).eqSymm
+  exact sumScaled.eqTrans ((qmul_congr (.eqRefl _) (finite_hyperbola eulerOrderBody dirichletOrderBody X y)).eqTrans
     (natScale_as_product _ _).eqSymm)
 
 /-- The actual Euler moment cutoff, with dividend as its outer index. -/
@@ -247,20 +194,11 @@ hyperbolic products for the two complementary internal log orders. -/
 theorem higher_prefix_as_hyperbolas (l k x X : PTm n) :
     Γ ⊢[PRAAx] higherPrefix l k x X ≐
       sum hyperbolaOrderBody (succ k) (pairT X (cutoffData l k x)) := by
-  let z := cutoffData l k x
-  have aligned : Γ ⊢[PRAAx] columnFirst dividendOrderMatrix X (succ k) (pairT X z) ≐
-      sum hyperbolaOrderBody (succ k) (pairT X z) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [z,Syn.shift,subst_pairT,subst_cutoffData,PTm.subst_succ]
-    let sh (w : PTm n) := Syn.shift w
-    let r : PTm (n+1) := var 0
-    let Δ := lt r (succ (sh k)) :: Γ.map Fm.shift
-    let z' := cutoffData (sh l) (sh k) (sh x)
-    have left := (column_sum_at (Γ := Δ) dividendOrderMatrix r (sh X) (pairT (sh X) z')).eqTrans
-      (fixed_order_hyperbola (sh l) (sh k) (sh x) (sh X) r)
-    have right := (hyperbola_order_at (Γ := Δ) r (sh X) z').eqTrans
-      (hyperbola_order_value (sh l) (sh k) (sh x) (sh X) r)
-    exact left.eqTrans right.eqSymm
-  exact (GaussianRationalFubini.fubini dividendOrderMatrix X (succ k) (pairT X z)).eqTrans aligned
+  refine (GaussianRationalFubini.fubini dividendOrderMatrix X (succ k) (pairT X (cutoffData l k x))).eqTrans
+    (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
+  ipra_enter [_hr]
+  rw [← GaussianRationalFubini.column_sum_body_at]
+  exact ((column_sum_at dividendOrderMatrix (var 0) _ _).eqTrans (fixed_order_hyperbola _ _ _ _ (var 0))).eqTrans
+    ((hyperbola_order_at (var 0) _ _).eqTrans (hyperbola_order_value _ _ _ _ (var 0))).eqSymm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerLogOrderSum
