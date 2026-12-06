@@ -48,10 +48,7 @@ ipra_subst inverseCell [sel, subst_eqb, unitVector, zeroVector, unitWord, modulu
 private def invData (P C Z r : PTm k) : PTm k := pairVector 3 ![P,C,Z,r]
 ipra_subst invData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 4) : PTm k := pairVectorField 3 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 4) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 3 x i
+private abbrev field (x : PTm k) (i : Fin 4) : PTm k := pairVectorField 3 x i
 
 private theorem field_at (P C Z r : PTm k) (i : Fin 4) :
     Γ ⊢[PRAAx] field (invData P C Z r) i ≐ ![P,C,Z,r] i :=
@@ -74,7 +71,7 @@ private theorem inverse_cell_at (P C A r c n i j : PTm k)
       inverseCell P C (sourceColumn A n c) r i j := by
   let Z := sourceColumn A n c
   refine (table_lookup inverseBody n n (invData P C Z r) i j hi hj).eqTrans ?_
-  simp only [inverseBody, subst_inverseCell, subst_field, Syn.subst_var, Matrix.cons_val_zero,
+  simp only [inverseBody, subst_inverseCell, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two]
   ipra_congr (inverseCell (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
     with [field_at P C Z r 0, field_at P C Z r 1, field_at P C Z r 2, field_at P C Z r 3, .eqRefl i, .eqRefl j]

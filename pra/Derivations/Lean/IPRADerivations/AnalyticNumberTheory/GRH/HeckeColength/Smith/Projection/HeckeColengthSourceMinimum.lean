@@ -36,10 +36,7 @@ ipra_subst coeff [subst_ap2, subst_entry]
 private def scoreData (p H D Z : PTm k) : PTm k := pairVector 3 ![p,H,D,Z]
 ipra_subst scoreData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 4) : PTm k := pairVectorField 3 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 4) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 3 x i
+private abbrev field (x : PTm k) (i : Fin 4) : PTm k := pairVectorField 3 x i
 
 private theorem field_at (p H D Z : PTm k) (i : Fin 4) :
     Γ ⊢[PRAAx] field (scoreData p H D Z) i ≐ ![p,H,D,Z] i :=
@@ -51,7 +48,7 @@ private def scoreBody : PTm 2 :=
 
 private theorem score_at (p H D Z r : PTm k) :
     Γ ⊢[PRAAx] inst2 scoreBody r (scoreData p H D Z) ≐ cappedValuation p H (coeff D Z r) := by
-  simp only [scoreBody, inst2, subst_cappedValuation, subst_coeff, subst_field,
+  simp only [scoreBody, inst2, subst_cappedValuation, subst_coeff, subst_pairVectorField,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   ipra_congr (cappedValuation (var 0) (var 1) (coeff (var 2) (var 3) (var 4)) : PTm 5)
     with [field_at p H D Z 0, field_at p H D Z 1, field_at p H D Z 2, field_at p H D Z 3, .eqRefl r]

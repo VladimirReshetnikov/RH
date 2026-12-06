@@ -79,9 +79,7 @@ ipra_subst denominatorAt [subst_pairingDenominator, subst_entry, subst_exponentW
 private def request (P p h f : PTm k) : PTm k := pairVector 3 ![P,p,h,f]
 ipra_subst request [pairVector, subst_pairT]
 
-private def field (z : PTm k) (i : Fin 4) : PTm k := pairVectorField 3 z i
-private theorem subst_field {n : ℕ} (s : Fin k → PTm n) (z : PTm k) (i : Fin 4) :
-    Syn.subst s (field z i) = field (Syn.subst s z) i := subst_pairVectorField s 3 z i
+private abbrev field (z : PTm k) (i : Fin 4) : PTm k := pairVectorField 3 z i
 
 private def pairingCoefficientBody : PTm 2 :=
   let z := var 1
@@ -92,7 +90,7 @@ private theorem pairing_coefficient_at (P p h f i : PTm k) :
     Γ ⊢[PRAAx] inst2 pairingCoefficientBody i (request P p h f) ≐
       pairingWeight p h (pairingPower P f) (denominatorAt P i) := by
   simp only [pairingCoefficientBody, inst2, subst_pairingWeight, subst_pairingPower, subst_denominatorAt,
-    subst_field, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+    subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   have read (j : Fin 4) : Γ ⊢[PRAAx] field (request P p h f) j ≐ ![P,p,h,f] j :=
     pairVectorField_eq 3 ![P,p,h,f] (.eqRefl _) j
   ipra_congr (pairingWeight (var 1) (var 2) (pairingPower (var 0) (var 3)) (denominatorAt (var 0) (var 4)) : PTm 5)

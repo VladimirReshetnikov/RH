@@ -40,30 +40,19 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 private theorem sum_assoc (q D A B C : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] sumVector q D (sumVector q D A B) C ≐ sumVector q D A (sumVector q D B C) := by
-  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-  let q' := Syn.shift q
-  let D' := Syn.shift D
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let C' := Syn.shift C
-  let l : PTm (k+1) := var 0
-  let Δ := lt l D' :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt l D' := Prf.hyp0
-  have pos := Common.pos_of_one_le ((Order.shift_one_le hq).wk : Δ ⊢[PRAAx] le one q')
-  have lhs := (sum_vector_at q' D' (sumVector q' D' A' B') C' l live).eqTrans
-    (rem_add_congr pos (rem_eq_of_eq_rem pos (sum_vector_at q' D' A' B' l live)) (.eqRefl _))
-  have rhs := (sum_vector_at q' D' A' (sumVector q' D' B' C') l live).eqTrans
-    (rem_add_congr pos (.eqRefl _) (rem_eq_of_eq_rem pos (sum_vector_at q' D' B' C' l live)))
-  simpa only [Δ, q', D', A', B', C', l, Syn.shift, subst_sumVector] using
-    lhs.eqTrans ((congrAp2 remF (add_assoc _ _ _) (.eqRefl q')).eqTrans rhs.eqSymm)
+  refine packed_vectors_eq_of_entries D _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [live] with [hq] using [one]
+  have pos := Common.pos_of_one_le hq
+  refine ((sum_vector_at _ _ (sumVector _ _ _ _) _ _ live).eqTrans
+    (rem_add_congr pos (rem_eq_of_eq_rem pos (sum_vector_at _ _ _ _ _ live)) (.eqRefl _))).eqTrans ?_
+  refine (congrAp2 remF (add_assoc _ _ _) (.eqRefl _)).eqTrans ?_
+  exact ((sum_vector_at _ _ _ (sumVector _ _ _ _) _ live).eqTrans
+    (rem_add_congr pos (.eqRefl _) (rem_eq_of_eq_rem pos (sum_vector_at _ _ _ _ _ live)))).eqSymm
 
 private def inverseData (q T D B E : PTm k) : PTm k := pairVector 4 ![q,T,D,B,E]
 ipra_subst inverseData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 5) : PTm k := pairVectorField 4 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 5) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 4 x i
+private abbrev field (x : PTm k) (i : Fin 5) : PTm k := pairVectorField 4 x i
 
 private theorem field_at (q T D B E : PTm k) (i : Fin 5) :
     Γ ⊢[PRAAx] field (inverseData q T D B E) i ≐ ![q,T,D,B,E] i :=
@@ -86,14 +75,14 @@ ipra_subst correctedInverse [subst_ap2, subst_inverseData]
 theorem corrected_inverse_zero (q T D B E : PTm k) :
     Γ ⊢[PRAAx] correctedInverse q T D B E zero ≐ B := by
   refine (rec2_zero inverseBase inverseStep (inverseData q T D B E)).eqTrans ?_
-  simp only [inverseBase, subst_field, Syn.subst_var, Matrix.cons_val_zero]
+  simp only [inverseBase, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero]
   exact field_at q T D B E 3
 
 theorem corrected_inverse_succ (q T D B E n : PTm k) :
     Γ ⊢[PRAAx] correctedInverse q T D B E (succ n) ≐
       sumVector q D B (productVector q T D (correctedInverse q T D B E n) E) := by
   refine (rec2_succ inverseBase inverseStep n (inverseData q T D B E)).eqTrans ?_
-  simp only [inverseStep, subst_sumVector, subst_productVector, subst_field, Syn.subst_var,
+  simp only [inverseStep, subst_sumVector, subst_productVector, subst_pairVectorField, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
   let x := inverseData q T D B E
   change Γ ⊢[PRAAx] sumVector (field x 0) (field x 2) (field x 3)
@@ -111,29 +100,16 @@ private theorem unit_times_defect (P C p R : PTm k)
     let E := scalarVector Q d p R
     Γ ⊢[PRAAx] productVector Q (productTable P C) d (unitVector P) E ≐ E := by
   intro Q d E
-  refine packed_vectors_eq_of_entries d _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let p' := Syn.shift p
-  let R' := Syn.shift R
-  let l : PTm (k+1) := var 0
-  let Q' := modulus P'
-  let d' := width P'
-  let E' := scalarVector Q' d' p' R'
-  have live : Δ ⊢[PRAAx] lt l d' := by
-    simpa only [Δ, d, d', P', l, Syn.shift, width, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift d))
-  have positive : Δ ⊢[PRAAx] le one Q' := by
-    simpa only [P', Q', Syn.shift, modulus, subst_fstT] using (Order.shift_one_le hq).wk
-  have cert' : Δ ⊢[PRAAx] HeckeColengthResidueUnitSearch.unitBit P' C' (unitWord P') ≐ one := by
-    simpa only [P', C', Fm.shift, Fm.subst_eq, Syn.shift, HeckeColengthResidueUnitSearch.subst_unitBit,
-      unitWord, subst_sndT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using cert.shift.wk
-  have reduced := scalar_vector_at Q' d' p' R' l live
-  have exactUnit := certified_left_unit_at P' C' (unitWord P') E' l positive cert' live
-  simpa only [Δ, Q, d, E, Q', d', E', P', C', p', R', l, Syn.shift, modulus, width, unitWord, subst_fstT, subst_sndT,
-    subst_productTable, subst_productVector, residueWordVector, subst_digitRows, subst_scalarVector] using
-    exactUnit.eqTrans ((rem_eq_of_eq_rem (Common.pos_of_one_le positive) reduced).eqTrans reduced.eqSymm)
+  refine packed_vectors_eq_of_entries d _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [live] with [hq, cert] using
+    [Q, d, E, modulus, width, unitWord, residueWordVector, subst_digitRows,
+     HeckeColengthResidueUnitSearch.subst_unitBit, one]
+  have positive : _ ⊢[PRAAx] le one (modulus (subst (fun i => var i.succ) P)) := hq
+  let P' := subst (fun i => var i.succ) P
+  have reduced := scalar_vector_at (modulus P') (width P') (subst (fun i => var i.succ) p)
+    (subst (fun i => var i.succ) R) (var 0) live
+  exact (certified_left_unit_at _ _ (unitWord _) _ _ positive cert live).eqTrans
+    ((rem_eq_of_eq_rem (Common.pos_of_one_le positive) reduced).eqTrans reduced.eqSymm)
 
 private theorem lift_equation_step (q D F S A B E X Y : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] lt F (pw q D)) :
@@ -172,62 +148,19 @@ private theorem geometric_equation (q D F S A B E n : PTm k)
     (Γ ⊢[PRAAx] mul U E ≐ E) →
     (Γ ⊢[PRAAx] add (mul A (correctedInverse Q T d B E n)) (positivePower Q T d E n) ≐ U) := by
   intro C P Q d T mul add U base unit
-  let q' := Syn.shift q
-  let D' := Syn.shift D
-  let F' := Syn.shift F
-  let S' := Syn.shift S
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  let E' := Syn.shift E
-  let n' := Syn.shift n
-  let C' := monicProductWord q' D' F'
-  let P' := rawPacketFromTensor q' D' C' S'
-  let Q' := modulus P'
-  let d' := width P'
-  let T' := productTable P' C'
-  let mul' := productVector Q' T' d'
-  let add' := sumVector Q' d'
-  let U' := unitVector P'
-  let t : PTm (k+1) := var 0
   let I : Fm PTm (k+1) :=
-    add' (mul' A' (correctedInverse Q' T' d' B' E' t)) (positivePower Q' T' d' E' t) ≐ U'
-  have atN : Γ ⊢[PRAAx] I.subst (Syn.inst n) := by
-    refine qfIndUpTo n trivial ?_ ?_
-    · have start := (sum_congr Q d (product_congr Q T d (.eqRefl A) (corrected_inverse_zero Q T d B E))
-        (positive_power_zero Q T d E)).eqTrans base
-      simpa only [I, C', P', Q', d', T', mul', add', U', q', D', F', S', A', B', E', t, Fm.subst_eq,
-        subst_correctedInverse, subst_positivePower, subst_sumVector, subst_productVector, subst_rawPacketFromTensor,
-        subst_monicProductWord, subst_productTable, modulus, width, unitWord, residueWordVector, subst_digitRows,
-        subst_fstT, subst_sndT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using start
-    · refine .impI ?_
-      let Δ := lt t n' :: I :: Γ.map Fm.shift
-      let X := correctedInverse Q' T' d' B' E' t
-      let Y := positivePower Q' T' d' E' t
-      have hF' : Δ ⊢[PRAAx] lt F' (pw q' D') := by
-        simpa only [Δ, F', q', D', Syn.shift, pw, subst_ap2] using (Order.shift_lt hF).wk.wk
-      have base' : Δ ⊢[PRAAx] add' (mul' A' B') E' ≐ U' := by
-        simpa only [Δ, C, P, Q, d, T, add, mul, U, C', P', Q', d', T', add', mul', U', q', D', F', S', A', B', E',
-          Fm.shift, Fm.subst_eq, Syn.shift, subst_sumVector, subst_productVector, subst_rawPacketFromTensor,
-          subst_monicProductWord, subst_productTable, modulus, width, unitWord, residueWordVector, subst_digitRows,
-          subst_fstT, subst_sndT] using base.shift.wk.wk
-      have unit' : Δ ⊢[PRAAx] mul' U' E' ≐ E' := by
-        simpa only [Δ, C, P, Q, d, T, mul, U, C', P', Q', d', T', mul', U', q', D', F', S', E',
-          Fm.shift, Fm.subst_eq, Syn.shift, subst_productVector, subst_rawPacketFromTensor, subst_monicProductWord,
-          subst_productTable, modulus, width, unitWord, residueWordVector, subst_digitRows, subst_fstT, subst_sndT] using
-          unit.shift.wk.wk
-      have old : Δ ⊢[PRAAx] I := Prf.hyp0.wk
-      have step := lift_equation_step q' D' F' S' A' B' E' X Y
-        (shift_two_le hq).wk.wk (Order.shift_one_le hD).wk.wk hF' base' unit' old
-      have next := (sum_congr Q' d' (product_congr Q' T' d' (.eqRefl A') (corrected_inverse_succ Q' T' d' B' E' t))
-        (positive_power_succ Q' T' d' E' t)).eqTrans step
-      simpa only [Δ, I, C', P', Q', d', T', mul', add', U', q', D', F', S', A', B', E', n', t, Fm.subst_eq,
-        subst_correctedInverse, subst_positivePower, subst_sumVector, subst_productVector, subst_rawPacketFromTensor,
-        subst_monicProductWord, subst_productTable, modulus, width, unitWord, residueWordVector, subst_digitRows,
-        subst_fstT, subst_sndT, Syn.subst_var, Syn.repl_zero, subst_repl_shift] using next
-  simpa only [I, C, P, Q, d, T, mul, add, U, C', P', Q', d', T', mul', add', U', q', D', F', S', A', B', E', t,
-    Fm.subst_eq, subst_correctedInverse, subst_positivePower, subst_sumVector, subst_productVector, subst_rawPacketFromTensor,
-    subst_monicProductWord, subst_productTable, modulus, width, unitWord, residueWordVector, subst_digitRows,
-    subst_fstT, subst_sndT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atN
+    sumVector (Syn.shift Q) (Syn.shift d)
+      (productVector (Syn.shift Q) (Syn.shift T) (Syn.shift d) (Syn.shift A)
+        (correctedInverse (Syn.shift Q) (Syn.shift T) (Syn.shift d) (Syn.shift B) (Syn.shift E) (var 0)))
+      (positivePower (Syn.shift Q) (Syn.shift T) (Syn.shift d) (Syn.shift E) (var 0)) ≐ Syn.shift U
+  ipra_qfind_upto n with I [I, mul, add]
+  · exact (sum_congr Q d (product_congr Q T d (.eqRefl A) (corrected_inverse_zero Q T d B E))
+      (positive_power_zero Q T d E)).eqTrans base
+  · ipra_step [old, hlt] with [hq, hD, hF, base, unit] using
+      [I, C, P, Q, d, T, mul, add, U, modulus, width, unitWord, residueWordVector, subst_digitRows, two, one]
+    have step := lift_equation_step _ _ _ _ _ _ _ _ _ hq hD hF base unit old
+    exact (sum_congr _ _ (product_congr _ _ _ (.eqRefl _) (corrected_inverse_succ _ _ _ _ _ _))
+      (positive_power_succ _ _ _ _ _)).eqTrans step
 
 private theorem inverse_of_vanishing_residual (P C A X Y : PTm k)
     (hq : Γ ⊢[PRAAx] le one (modulus P))
@@ -235,40 +168,18 @@ private theorem inverse_of_vanishing_residual (P C A X Y : PTm k)
     (eq : Γ ⊢[PRAAx] sumVector (modulus P) (width P)
       (productVector (modulus P) (productTable P C) (width P) A X) Y ≐ unitVector P) :
     Γ ⊢[PRAAx] productVector (modulus P) (productTable P C) (width P) A X ≐ unitVector P := by
-  refine packed_vectors_eq_of_entries (width P) _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift (width P)) :: Γ.map Fm.shift
-  let P' := Syn.shift P
-  let C' := Syn.shift C
-  let A' := Syn.shift A
-  let X' := Syn.shift X
-  let Y' := Syn.shift Y
-  let l : PTm (k+1) := var 0
-  let Q := modulus P'
-  let d := width P'
-  let T := productTable P' C'
-  let M := productVector Q T d A' X'
-  have live : Δ ⊢[PRAAx] lt l d := by
-    simpa only [Δ, d, P', l, Syn.shift, width, subst_fstT, subst_sndT] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (width P)))
-  have positive : Δ ⊢[PRAAx] le one Q := by
-    simpa only [P', Q, Syn.shift, modulus, subst_fstT] using (Order.shift_one_le hq).wk
-  have zero' : Δ ⊢[PRAAx] zeroCoordinates Y' d := by
-    simpa only [Y', d, P', Fm.shift, Syn.shift, subst_zeroCoordinates, width, subst_fstT, subst_sndT] using
-      vanishes.shift.wk
-  have east : Δ ⊢[PRAAx] sumVector Q d M Y' ≐ unitVector P' := by
-    simpa only [P', C', A', X', Y', Q, d, T, M, Fm.shift, Fm.subst_eq, Syn.shift, modulus, width, unitWord,
-      subst_fstT, subst_sndT, subst_productTable, subst_productVector, subst_sumVector, residueWordVector, subst_digitRows]
-      using eq.shift.wk
-  have pos := Common.pos_of_one_le positive
-  have coordinate := product_vector_at Q T d A' X' l live
-  have reduced : Δ ⊢[PRAAx] rem (entry M l) Q ≐ entry M l :=
-    (rem_eq_of_eq_rem pos (by simpa only [M, productCoordinate] using coordinate)).eqTrans coordinate.eqSymm
-  have remove := (sum_vector_at Q d M Y' l live).eqTrans
-    ((congrAp2 remF ((congrAdd (.eqRefl (entry M l)) (zero_coordinates_at Y' d l zero' live)).eqTrans
-      (add_zero (entry M l))) (.eqRefl Q)).eqTrans reduced)
-  simpa only [Δ, P', C', A', X', Q, d, T, M, l, Syn.shift, modulus, width, unitWord, subst_fstT, subst_sndT,
-    subst_productTable, subst_productVector, residueWordVector, subst_digitRows] using
-    remove.eqSymm.eqTrans (entry_congr east (.eqRefl l))
+  refine packed_vectors_eq_of_entries (width P) _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩ ?_
+  ipra_enter [live] with [hq, vanishes, eq] using
+    [modulus, width, unitWord, residueWordVector, subst_digitRows, one]
+  have pos := Common.pos_of_one_le (hq : _ ⊢[PRAAx] le one (modulus (subst (fun i => var i.succ) P)))
+  let P' := subst (fun i => var i.succ) P
+  have coordinate := product_vector_at (modulus P') (productTable P' (subst (fun i => var i.succ) C))
+    (width P') (subst (fun i => var i.succ) A) (subst (fun i => var i.succ) X) (var 0) live
+  have reduced := (rem_eq_of_eq_rem pos coordinate).eqTrans coordinate.eqSymm
+  refine Prf.eqTrans (Prf.eqSymm ?_) (entry_congr eq (.eqRefl _))
+  exact (sum_vector_at _ _ _ _ _ live).eqTrans
+    ((congrAp2 remF ((congrAdd (.eqRefl _) (zero_coordinates_at _ _ _ vanishes live)).eqTrans
+      (add_zero _)) (.eqRefl _)).eqTrans reduced)
 
 /-- An inverse whose exact defect is a prime multiple lifts to an
 exact inverse in the same actual monic residue packet at precision p^(n+1). -/

@@ -21,9 +21,7 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 private def signedData (q T D U A m l : PTm k) : PTm k := pairVector 6 ![q,T,D,U,A,m,l]
 ipra_subst signedData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 7) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 6 x i
+private abbrev field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
 
 private def signedBody : PTm 2 :=
   let x := var 1
@@ -31,7 +29,7 @@ private def signedBody : PTm 2 :=
 
 private theorem signed_body_at (q T D U A m s l : PTm k) :
     Γ ⊢[PRAAx] inst2 signedBody s (signedData q T D U A m l) ≐ signedResidueTerm q T D U A m s l := by
-  simp only [signedBody, inst2, subst_signedResidueTerm, subst_field, Syn.subst_var,
+  simp only [signedBody, inst2, subst_signedResidueTerm, subst_pairVectorField, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   let read (r : Fin 7) : Γ ⊢[PRAAx] field (signedData q T D U A m l) r ≐ ![q,T,D,U,A,m,l] r :=
     pairVectorField_eq 6 ![q,T,D,U,A,m,l] (.eqRefl _) r

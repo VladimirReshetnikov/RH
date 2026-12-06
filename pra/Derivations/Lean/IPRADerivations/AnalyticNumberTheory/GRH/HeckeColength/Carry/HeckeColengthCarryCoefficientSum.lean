@@ -86,10 +86,7 @@ private theorem sum_two_delta (f : PTm 2) (x i j a b n : PTm k)
 def dotData (P C M A i j l : PTm k) : PTm k := pairVector 6 ![P,C,M,A,i,j,l]
 ipra_subst dotData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 7) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 6 x i
+private abbrev field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
 
 /-- The scalar coordinate term of the dot-product summand. -/
 def dotBody : PTm 2 :=
@@ -99,7 +96,7 @@ def dotBody : PTm 2 :=
 /-- Read the scalar coordinate of the exact dot-product summand. -/
 theorem dot_body_at (P C M A i j s l : PTm k) :
     Γ ⊢[PRAAx] inst2 dotBody s (dotData P C M A i j l) ≐ carryDotTerm P C M A i j s l := by
-  simp only [dotBody, inst2, subst_carryDotTerm, subst_field, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp only [dotBody, inst2, subst_carryDotTerm, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   let read (r : Fin 7) : Γ ⊢[PRAAx] field (dotData P C M A i j l) r ≐ ![P,C,M,A,i,j,l] r :=
     pairVectorField_eq 6 ![P,C,M,A,i,j,l] (.eqRefl _) r
   ipra_congr (carryDotTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
@@ -117,7 +114,7 @@ theorem dot_vector_body_at (P C M A i j s l : PTm k) :
     Γ ⊢[PRAAx] inst2 dotVectorBody s (dotData P C M A i j l) ≐
       productVector (modulus P) (productTable P C) (width P) (cell M i s) (cell A s j) := by
   simp only [dotVectorBody, inst2, subst_productVector, subst_productTable, modulus, width, subst_fstT,
-    subst_sndT, subst_cell, subst_field, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+    subst_sndT, subst_cell, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   let read (r : Fin 7) : Γ ⊢[PRAAx] field (dotData P C M A i j l) r ≐ ![P,C,M,A,i,j,l] r :=
     pairVectorField_eq 6 ![P,C,M,A,i,j,l] (.eqRefl _) r
   ipra_congr (productVector (modulus (var 0)) (productTable (var 0) (var 1)) (width (var 0))

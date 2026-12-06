@@ -45,9 +45,7 @@ ipra_subst splitTerm [subst_productVector, subst_productTable, subst_entry, subs
 def splitData (P C U V A B E W i j l : PTm k) : PTm k := pairVector 10 ![P,C,U,V,A,B,E,W,i,j,l]
 ipra_subst splitData [pairVector, subst_pairT]
 
-private def field (y : PTm k) (i : Fin 11) : PTm k := pairVectorField 10 y i
-private theorem subst_field {n : ℕ} (s : Fin k → PTm n) (y : PTm k) (i : Fin 11) :
-    Syn.subst s (field y i) = field (Syn.subst s y) i := subst_pairVectorField s 10 y i
+private abbrev field (y : PTm k) (i : Fin 11) : PTm k := pairVectorField 10 y i
 
 /-- The same contraction term when used as a two-index sum body. -/
 def splitBody : PTm 3 :=
@@ -57,7 +55,7 @@ def splitBody : PTm 3 :=
 
 theorem split_body_at (P C U V A B E W i j h b l : PTm k) :
     Γ ⊢[PRAAx] inst3 splitBody h b (splitData P C U V A B E W i j l) ≐ splitTerm P C U V A B E W i j h b l := by
-  simp only [splitBody, inst3, subst_splitTerm, subst_field, Syn.subst_var, Matrix.cons_val_zero,
+  simp only [splitBody, inst3, subst_splitTerm, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
   have read (r : Fin 11) : Γ ⊢[PRAAx] field (splitData P C U V A B E W i j l) r ≐ ![P,C,U,V,A,B,E,W,i,j,l] r :=
     pairVectorField_eq 10 ![P,C,U,V,A,B,E,W,i,j,l] (.eqRefl _) r

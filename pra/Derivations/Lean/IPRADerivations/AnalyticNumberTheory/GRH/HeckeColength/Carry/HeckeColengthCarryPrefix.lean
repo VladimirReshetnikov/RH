@@ -36,11 +36,8 @@ private def prefixData (P C A B m p : PTm k) : PTm k :=
 
 ipra_subst prefixData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 6) : PTm k :=
+private abbrev field (x : PTm k) (i : Fin 6) : PTm k :=
   pairVectorField 5 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 6) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 5 x i
 
 private theorem field_at (P C A B m p : PTm k) (i : Fin 6) :
     Γ ⊢[PRAAx] field (prefixData P C A B m p) i ≐ ![P,C,A,B,m,p] i :=
@@ -75,14 +72,14 @@ ipra_subst carryShearPrefix [subst_fixedCarryShearPrefix, subst_carryColumn, sub
 theorem fixed_carry_shear_prefix_zero (P C A B m p : PTm k) :
     Γ ⊢[PRAAx] fixedCarryShearPrefix P C A B m p zero ≐ A := by
   refine (rec2_zero prefixBase prefixStep (prefixData P C A B m p)).eqTrans ?_
-  simp only [prefixBase, subst_field, Syn.subst_var, Matrix.cons_val_zero]
+  simp only [prefixBase, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero]
   exact field_at P C A B m p 2
 
 private theorem fixed_carry_shear_prefix_succ (P C A B m p i : PTm k) :
     Γ ⊢[PRAAx] fixedCarryShearPrefix P C A B m p (succ i) ≐
       carryStep P C B m p i (fixedCarryShearPrefix P C A B m p i) := by
   refine (rec2_succ prefixBase prefixStep i (prefixData P C A B m p)).eqTrans ?_
-  simp only [prefixStep, subst_carryStep, subst_field, Syn.subst_var, Matrix.cons_val_zero,
+  simp only [prefixStep, subst_carryStep, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two]
   let M := fixedCarryShearPrefix P C A B m p i
   let x := prefixData P C A B m p

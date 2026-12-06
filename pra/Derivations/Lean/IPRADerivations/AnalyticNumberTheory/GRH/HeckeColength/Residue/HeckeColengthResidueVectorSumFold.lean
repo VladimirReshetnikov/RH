@@ -55,9 +55,7 @@ theorem residue_vector_sum_fold_succ (f : PTm 2) (q D N x : PTm k) :
 def leftMultiplyData (q T D U x : PTm k) : PTm k := pairVector 4 ![q,T,D,U,x]
 ipra_subst leftMultiplyData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 5) : PTm k := pairVectorField 4 x i
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 5) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 4 x i
+private abbrev field (x : PTm k) (i : Fin 5) : PTm k := pairVectorField 4 x i
 
 private theorem field_at (q T D U x : PTm k) (i : Fin 5) :
     Γ ⊢[PRAAx] field (leftMultiplyData q T D U x) i ≐ ![q,T,D,U,x] i :=
@@ -73,7 +71,7 @@ def leftMultiplySummand (f : PTm 2) : PTm 2 :=
 theorem left_multiply_summand_at (f : PTm 2) (q T D U x i : PTm k) :
     Γ ⊢[PRAAx] inst2 (leftMultiplySummand f) i (leftMultiplyData q T D U x) ≐
       productVector q T D U (inst2 f i x) := by
-  simp only [leftMultiplySummand, inst2, Syn.subst_subst, subst_productVector, subst_field, Syn.subst_var,
+  simp only [leftMultiplySummand, inst2, Syn.subst_subst, subst_productVector, subst_pairVectorField, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   have args : (fun j : Fin 2 => Syn.subst ![i, leftMultiplyData q T D U x] (![var 0, field (var 1) 4] j)) =
       ![i, field (leftMultiplyData q T D U x) 4] := by
@@ -82,7 +80,7 @@ theorem left_multiply_summand_at (f : PTm 2) (q T D U x i : PTm k) :
     · change Syn.subst ![i, leftMultiplyData q T D U x] (var 0) = i
       rfl
     · change Syn.subst ![i, leftMultiplyData q T D U x] (field (var 1) 4) = field (leftMultiplyData q T D U x) 4
-      rw [subst_field]
+      rw [subst_pairVectorField]
       rfl
   rw [args]
   change Γ ⊢[PRAAx] productVector (field (leftMultiplyData q T D U x) 0) (field (leftMultiplyData q T D U x) 1)

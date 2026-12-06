@@ -41,10 +41,7 @@ theorem smith_column_advance_at (P p H state previous j : PTm k)
 private def inputData (P C p H A n U : PTm k) : PTm k := pairVector 6 ![P,C,p,H,A,n,U]
 ipra_subst inputData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 7) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 6 x i
+private abbrev field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
 
 private theorem field_at (P C p H A n U : PTm k) (i : Fin 7) :
     Γ ⊢[PRAAx] field (inputData P C p H A n U) i ≐ ![P,C,p,H,A,n,U] i :=
@@ -73,7 +70,7 @@ theorem smith_column_prefix_zero_at (P C p H A n U j : PTm k) (hj : Γ ⊢[PRAAx
     Γ ⊢[PRAAx] entry (smithColumnPrefix P C p H A n U zero) j ≐ j := by
   have start : Γ ⊢[PRAAx] smithColumnPrefix P C p H A n U zero ≐ firstColumns n := by
     refine (rec2_zero prefixBase prefixStep (inputData P C p H A n U)).eqTrans ?_
-    simp only [prefixBase, subst_firstColumns, subst_field, Syn.subst_var, Matrix.cons_val_zero]
+    simp only [prefixBase, subst_firstColumns, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero]
     ipra_congr (firstColumns (var 0) : PTm 1) with [field_at P C p H A n U 5]
   refine (entry_congr start (.eqRefl j)).eqTrans ?_
   simpa only [firstColumns, inst2, Syn.subst_var, Matrix.cons_val_zero] using (sequence_decode (var 0 : PTm 2) hj (x := zero))
@@ -82,7 +79,7 @@ theorem smith_column_prefix_succ (P C p H A n U i : PTm k) :
     Γ ⊢[PRAAx] smithColumnPrefix P C p H A n U (succ i) ≐
       smithColumnAdvance P p H (smithElimination P C p H A n U i) (smithColumnPrefix P C p H A n U i) := by
   refine (rec2_succ prefixBase prefixStep i (inputData P C p H A n U)).eqTrans ?_
-  simp only [prefixStep, subst_smithColumnAdvance, subst_smithElimination, subst_field, Syn.subst_var,
+  simp only [prefixStep, subst_smithColumnAdvance, subst_smithElimination, subst_pairVectorField, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
   let z := inputData P C p H A n U
   let B := smithColumnPrefix P C p H A n U i

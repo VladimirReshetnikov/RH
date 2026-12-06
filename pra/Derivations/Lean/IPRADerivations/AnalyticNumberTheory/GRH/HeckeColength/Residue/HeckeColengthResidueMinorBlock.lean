@@ -47,42 +47,20 @@ theorem residue_determinant_zero_of_zero_column (q T D U A m c l : PTm k)
     Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐ zero := by
   let f : PTm 2 := zero
   have read : Γ ⊢[PRAAx] entry (residueDeterminant q T D U A m) l ≐ rem (ap2 (sumF f) (count m) zero) q := by
-    refine residue_determinant_as_signed_sum_at f q T D U A m l zero hl (.allI (.impI ?_))
-    let s : PTm (k+1) := var 0
-    let Δ := lt s (Syn.shift (count m)) :: Γ.map Fm.shift
-    let q' := Syn.shift q
-    let T' := Syn.shift T
-    let D' := Syn.shift D
-    let U' := Syn.shift U
-    let A' := Syn.shift A
-    let m' := Syn.shift m
-    let c' := Syn.shift c
-    let l' := Syn.shift l
-    let r := digit m' (wordCode m' s) c'
-    have hc' : Δ ⊢[PRAAx] lt c' m' := by
-      simpa only [Δ, c', m', Fm.shift, subst_lt, Syn.shift] using hc.shift.wk
-    have hl' : Δ ⊢[PRAAx] lt l' D' := by
-      simpa only [Δ, l', D', Fm.shift, subst_lt, Syn.shift] using hl.shift.wk
-    have all : Δ ⊢[PRAAx] clearedBeforeLastRow A' m' c' D' := by
-      simpa only [Δ, A', m', c', D', Fm.shift, subst_clearedBeforeLastRow, Syn.shift] using cleared.shift.wk
-    have atR : Δ ⊢[PRAAx] lt r m' ⟶ zeroCoordinates (cell A' r c') D' := by
-      ipra_simpa_inst [clearedBeforeLastRow, Fm.subst_imp, subst_lt, subst_zeroCoordinates, subst_cell] using all.allE r
-    have product := product_term_zero_at q' T' D' U' A' m' s c' hc' (atR.impE (digit_bound m' _ c' hc'))
-    have ze := zero_coordinates_at _ D' l' product hl'
-    have term : Δ ⊢[PRAAx] signedResidueTerm q' T' D' U' A' m' s l' ≐ zero :=
-      (congrMul (.eqRefl _) ze).eqTrans (mul_zero _)
-    simpa only [Δ, f, inst2, ConciseIPRA.PTm.subst_zero] using term.eqSymm
+    refine residue_determinant_as_signed_sum_at f q T D U A m l zero hl ?_
+    ipra_enter [hs] with [hc, hl, cleared] using [f, inst2]
+    let m' := subst (fun i => var i.succ) m
+    let c' := subst (fun i => var i.succ) c
+    refine ((congrMul (.eqRefl _) (zero_coordinates_at _ _ _ (product_term_zero_at _ _ _ _ _ _ (var 0) c' hc
+      (by ipra_elim cleared at (digit m' (wordCode m' (var 0)) c') with [digit_bound m' (wordCode m' (var 0)) c' hc] using [clearedBeforeLastRow]))
+      hl)).eqTrans (mul_zero _)).eqSymm
   exact read.eqTrans ((congrAp2 remF (sum_zeroB (count m) zero) (.eqRefl q)).eqTrans (rem_zero q))
 
 private def termData (q T D U A n l : PTm k) : PTm k := pairVector 6 ![q,T,D,U,A,n,l]
 
 ipra_subst termData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 7) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i :=
-  subst_pairVectorField σ 6 x i
+private abbrev field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
 
 private theorem field_at (q T D U A n l : PTm k) (i : Fin 7) :
     Γ ⊢[PRAAx] field (termData q T D U A n l) i ≐ ![q,T,D,U,A,n,l] i :=
@@ -94,7 +72,7 @@ private def determinantBody : PTm 2 :=
 
 private theorem determinant_body_at (q T D U A n l r : PTm k) :
     Γ ⊢[PRAAx] inst2 determinantBody r (termData q T D U A n l) ≐ signedResidueTerm q T D U A n r l := by
-  simp only [determinantBody, inst2, subst_signedResidueTerm, subst_field, Syn.subst_var, Matrix.cons_val_zero,
+  simp only [determinantBody, inst2, subst_signedResidueTerm, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one]
   ipra_congr (signedResidueTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
     with [field_at q T D U A n l 0, field_at q T D U A n l 1, field_at q T D U A n l 2,
@@ -136,64 +114,39 @@ theorem residue_last_row_block_scale_sum_at (f : PTm 2) (q T D U A m c l a x : P
   have pos := Common.pos_of_one_le hq
   refine (rem_sum_factor b f (count m) q a y x hq ?_).eqTrans
     (rem_mul_congr pos (.eqRefl (rem a q)) (rem_rem' _ pos).eqSymm)
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
-  let m' := Syn.shift m
-  let c' := Syn.shift c
-  let q' := Syn.shift q
-  have value := residue_last_row_block_term_at (Γ := Δ) q' (Syn.shift T) (Syn.shift D) (Syn.shift U)
-    (Syn.shift A) m' c' (Syn.shift l) (var 0)
-  have target : Δ ⊢[PRAAx] rem (signedResidueTerm q' (Syn.shift T) (Syn.shift D) (Syn.shift U)
-      (Syn.shift A) (succ m') (unpackRank m' (count m'*c' + var 0)) (Syn.shift l)) q' ≐
-        rem (Syn.shift a * inst2 f (var 0) (Syn.shift x)) q' := by
-    simpa only [Δ, m', c', q', Syn.shift, subst_count, PTm.subst_mul] using
-      h.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (count m)))
-  simpa only [Δ, b, y, q', m', c', Syn.shift, subst_count, PTm.subst_mul, subst_pairT, subst_termData,
-    ConciseIPRA.PTm.subst_succ] using (congrAp2 remF value (.eqRefl q')).eqTrans target
+  ipra_enter [hs] using [b, y]
+  have h0 := h.allOpen
+  simp [Syn.shift] at h0
+  exact (congrAp2 remF (residue_last_row_block_term_at _ _ _ _ _ _ _ _ (var 0)) (.eqRefl _)).eqTrans (h0.wk.impE hs)
 
 private theorem other_blocks_zero (q T D U A m c l : PTm k)
     (hc : Γ ⊢[PRAAx] lt c (succ m)) (hl : Γ ⊢[PRAAx] lt l D)
     (cleared : Γ ⊢[PRAAx] clearedBeforeLastRow A m c D) :
     Γ ⊢[PRAAx] outsideMinorBlock (reorderedBody determinantBody) m c (pairT m (termData q T D U A (succ m) l)) := by
-  refine .allI (.impI (.impI ?_))
-  let m' := Syn.shift m
-  let c' := Syn.shift c
-  let A' := Syn.shift A
-  let D' := Syn.shift D
-  let q' := Syn.shift q
-  let T' := Syn.shift T
-  let U' := Syn.shift U
-  let l' := Syn.shift l
-  let z : PTm (k+1) := var 0
-  let Δ := neg (quo z (Syn.shift (count m)) ≐ c') :: lt z (Syn.shift (grid m)) :: Γ.map Fm.shift
-  let p := column m' z
-  let r := minorRank m' z
-  have hz : Δ ⊢[PRAAx] lt z (grid m') := by
-    simpa only [Δ, m', Syn.shift, subst_grid] using (Prf.hyp1 : Δ ⊢[PRAAx] lt z (Syn.shift (grid m)))
-  have different : Δ ⊢[PRAAx] neg (c' ≐ p) := by
-    have ne : Δ ⊢[PRAAx] neg (p ≐ c') := by
-      simpa only [Δ, p, column, m', Syn.shift, subst_count] using
-        (Prf.hyp0 : Δ ⊢[PRAAx] neg (quo z (Syn.shift (count m)) ≐ c'))
-    exact Order.ne_symm ne
-  have hc' : Δ ⊢[PRAAx] lt c' (succ m') := by
-    simpa only [Δ, c', m', Syn.shift, ConciseIPRA.PTm.subst_succ] using (Order.shift_lt hc).wk.wk
-  have clear' : Δ ⊢[PRAAx] clearedBeforeLastRow A' m' c' D' := by
-    simpa only [Δ, A', m', c', D', Fm.shift, Syn.shift, subst_clearedBeforeLastRow] using cleared.shift.wk.wk
-  have zeroProduct := residue_other_minor_block_zero q' T' D' U' A' m' c' p r hc' (column_bound m' z hz)
-    (minor_rank_bound m' z) different clear'
-  have packed : Δ ⊢[PRAAx] z ≐ count m'*p+r := (divide_spec (count m') z (words_nonempty m')).andE₁
-  have zeroValue := zero_coordinates_at _ D' l' zeroProduct (Order.shift_lt hl).wk.wk
-  have unpack : Δ ⊢[PRAAx] unpackRank m' z ≐ unpackRank m' (count m'*p+r) := by
-    ipra_congr (unpackRank (var 0) (var 1) : PTm 2) with [.eqRefl m', packed]
-  have signed : Δ ⊢[PRAAx] signedResidueTerm q' T' D' U' A' (succ m') (unpackRank m' (count m'*p+r)) l' ≐ zero := by
+  unfold outsideMinorBlock
+  ipra_enter [hz, hne] with [hc, hl, cleared] using [column]
+  let q' := subst (fun i => var i.succ) q
+  let T' := subst (fun i => var i.succ) T
+  let D' := subst (fun i => var i.succ) D
+  let U' := subst (fun i => var i.succ) U
+  let A' := subst (fun i => var i.succ) A
+  let m' := subst (fun i => var i.succ) m
+  let l' := subst (fun i => var i.succ) l
+  have zeroProduct := residue_other_minor_block_zero q' T' D' U' A' m' (subst (fun i => var i.succ) c) _ _
+    hc (column_bound _ _ hz) (minor_rank_bound m' (var 0)) (Order.ne_symm hne) cleared
+  let Γ' := neg (quo (var 0) (count m') ≐ subst (fun i => var i.succ) c) ::
+    lt (var 0) (grid m') :: List.map Fm.shift Γ
+  have packed : Γ' ⊢[PRAAx] _ ≐ _ := (divide_spec (count m') (var 0) (words_nonempty _)).andE₁
+  have unpack : Γ' ⊢[PRAAx] unpackRank m' (var 0) ≐
+      unpackRank m' (count m' * quo (var 0) (count m') + rem (var 0) (count m')) := by
+    ipra_congr (unpackRank (var 0) (var 1) : PTm 2) with [.eqRefl _, packed]
+  have signed : Γ' ⊢[PRAAx] signedResidueTerm q' T' D' U' A' m'.succ
+      (unpackRank m' (count m' * quo (var 0) (count m') + rem (var 0) (count m'))) l' ≐ zero := by
     unfold signedResidueTerm
-    exact (congrMul (.eqRefl _) zeroValue).eqTrans (by ipra_ring)
-  have signCongr : Δ ⊢[PRAAx] signedResidueTerm q' T' D' U' A' (succ m') (unpackRank m' z) l' ≐
-      signedResidueTerm q' T' D' U' A' (succ m') (unpackRank m' (count m'*p+r)) l' := by
-    ipra_congr (signedResidueTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
-      with [.eqRefl q', .eqRefl T', .eqRefl D', .eqRefl U', .eqRefl A', .eqRefl (succ m'), unpack, .eqRefl l']
-  simpa only [outsideMinorBlock, Δ, q', T', D', U', A', m', c', l', z, Syn.shift, subst_pairT, subst_termData,
-    ConciseIPRA.PTm.subst_succ] using (terms_reordered_at q' T' D' U' A' m' l' z).eqTrans (signCongr.eqTrans signed)
+    exact (congrMul (.eqRefl _) (zero_coordinates_at _ _ _ zeroProduct hl)).eqTrans (by ipra_ring)
+  refine (terms_reordered_at _ _ _ _ _ _ _ (var 0)).eqTrans (Prf.eqTrans ?_ signed)
+  ipra_congr (signedResidueTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
+    with [.eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, unpack, .eqRefl _]
 
 private theorem residue_determinant_grouped_sum_at (q T D U A m l : PTm k)
     (hl : Γ ⊢[PRAAx] lt l D) :
@@ -202,10 +155,7 @@ private theorem residue_determinant_grouped_sum_at (q T D U A m l : PTm k)
       rem (ap2 (sumF (reorderedBody determinantBody)) (grid m) (pairT m x)) q := by
   intro x
   have original := residue_determinant_as_signed_sum_at determinantBody q T D U A (succ m) l x hl
-    (.allI (.impI (by
-      simpa only [x, Syn.shift, subst_termData, ConciseIPRA.PTm.subst_succ] using
-        determinant_body_at (Syn.shift q) (Syn.shift T) (Syn.shift D) (Syn.shift U) (Syn.shift A)
-          (succ (Syn.shift m)) (Syn.shift l) (var 0))))
+    (by ipra_enter [hs] using [x]; exact determinant_body_at _ _ _ _ _ _ _ _)
   exact original.eqTrans (congrAp2 remF (natural_sum_grouped determinantBody m x) (.eqRefl q))
 
 /-- Sum every literal last-row block at the same residue modulus.
@@ -225,23 +175,11 @@ theorem residue_determinant_last_row_blocks_at (f : PTm 2) (q T D U A m l y : PT
     (congrAp2 (sumF g) (mul_comm (count m) (succ m)) (.eqRefl x)).eqTrans (block_sum g (succ m) (count m) x)
   refine (residue_determinant_grouped_sum_at q T D U A m l hl).eqTrans
     ((congrAp2 remF blocks (.eqRefl q)).eqTrans
-      (rem_sum_congr (blkB g) f z y (succ m) (Common.pos_of_one_le hq) (.allI (.impI ?_))))
-  let c : PTm (k+1) := var 0
-  let Δ := lt c (Syn.shift (succ m)) :: Γ.map Fm.shift
-  let q' := Syn.shift q
-  let T' := Syn.shift T
-  let D' := Syn.shift D
-  let U' := Syn.shift U
-  let A' := Syn.shift A
-  let m' := Syn.shift m
-  let l' := Syn.shift l
-  let x' := pairT m' (termData q' T' D' U' A' (succ m') l')
-  have block := (blk_at (Γ := Δ) g c (count m') x').eqTrans
-    (congrAp2 (sumF (offB g)) (.eqRefl (count m')) (congrPairT (mul_comm c (count m')) (.eqRefl x')))
-  have live : Δ ⊢[PRAAx] lt c (succ m') := by
-    simpa only [Δ, m', Syn.shift, ConciseIPRA.PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt c (Syn.shift (succ m)))
-  have value := (congrAp2 remF block (.eqRefl q')).eqTrans (h.allOpen.wk.impE live).eqSymm
-  simpa only [Δ, c, z, x, x', m', q', T', D', U', A', l', Syn.shift, subst_pairT, subst_count, subst_termData, ConciseIPRA.PTm.subst_succ] using value
+      (rem_sum_congr (blkB g) f z y (succ m) (Common.pos_of_one_le hq) ?_))
+  ipra_enter [hc] using [z, x]
+  refine (congrAp2 remF ((blk_at g (var 0) (count _) _).eqTrans
+    (congrAp2 (sumF (offB g)) (.eqRefl (count _)) (congrPairT (mul_comm (var 0) (count _)) (.eqRefl _)))) (.eqRefl _)).eqTrans ?_
+  exact (h.allOpen.wk.impE hc).eqSymm
 
 /-- In a cleared column, the literal residue determinant coordinate
 is the one block read by the ordered smaller minor. -/

@@ -26,10 +26,7 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 private def matrixData (P C M A n : PTm k) : PTm k := pairVector 4 ![P,C,M,A,n]
 ipra_subst matrixData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 5) : PTm k := pairVectorField 4 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 5) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 4 x i
+private abbrev field (x : PTm k) (i : Fin 5) : PTm k := pairVectorField 4 x i
 
 private theorem field_at (P C M A n : PTm k) (i : Fin 5) :
     Γ ⊢[PRAAx] field (matrixData P C M A n) i ≐ ![P,C,M,A,n] i :=
@@ -51,14 +48,14 @@ ipra_subst dotVector [subst_sequence, subst_pairT]
 private theorem dot_vector_at (P C M A n i j l : PTm k) (hl : Γ ⊢[PRAAx] lt l (width P)) :
     Γ ⊢[PRAAx] entry (dotVector (width P) (matrixData P C M A n) i j) l ≐ dotCoordinate P C M A n i j l := by
   refine (sequence_decode dotVectorBody hl).eqTrans ?_
-  simp only [dotVectorBody, inst2, subst_dotCoordinate, subst_field, subst_fstT, subst_sndT, Syn.subst_var,
+  simp only [dotVectorBody, inst2, subst_dotCoordinate, subst_pairVectorField, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   let x := matrixData P C M A n
   have data := fst_pair (Γ := Γ) x (pairT i j)
   have ij := snd_pair (Γ := Γ) x (pairT i j)
   have read (r : Fin 5) : Γ ⊢[PRAAx] field (fstT (pairT x (pairT i j))) r ≐ ![P,C,M,A,n] r := by
     have project : Γ ⊢[PRAAx] field (fstT (pairT x (pairT i j))) r ≐ field x r := by
-      ipra_congr (field (var 0) r : PTm 1) with [data] using [subst_field]
+      ipra_congr (field (var 0) r : PTm 1) with [data] using [subst_pairVectorField]
     exact project.eqTrans (field_at P C M A n r)
   ipra_congr (dotCoordinate (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
     with [read 0, read 1, read 2, read 3, read 4, ij.fstE, ij.sndE, .eqRefl l]
@@ -79,7 +76,7 @@ theorem residue_matrix_product_dims_at (P C M A rows n r i j l : PTm k)
   let x := matrixData P C M A n
   have atCell : Γ ⊢[PRAAx] cell (residueMatrixProductDims P C M A rows n r) i j ≐ dotVector (width P) x i j := by
     refine (table_lookup prodCellBody rows r x i j hi hj).eqTrans ?_
-    simp only [prodCellBody, subst_dotVector, width, subst_fstT, subst_sndT, subst_field, Syn.subst_var,
+    simp only [prodCellBody, subst_dotVector, width, subst_fstT, subst_sndT, subst_pairVectorField, Syn.subst_var,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
     ipra_congr (dotVector (width (var 0)) (var 1) (var 2) (var 3) : PTm 4)
       with [field_at P C M A n 0, .eqRefl x, .eqRefl i, .eqRefl j]

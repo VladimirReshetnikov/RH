@@ -47,10 +47,7 @@ ipra_subst smithBasisRetreat [subst_smithElimination, subst_smithStateField, PTm
 private def inputData (P C p H A n U : PTm k) : PTm k := pairVector 6 ![P,C,p,H,A,n,U]
 ipra_subst inputData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 7) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 6 x i
+private abbrev field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
 
 private theorem field_at (P C p H A n U : PTm k) (i : Fin 7) :
     Γ ⊢[PRAAx] field (inputData P C p H A n U) i ≐ ![P,C,p,H,A,n,U] i :=
@@ -82,7 +79,7 @@ theorem smith_basis_backward_succ (P C p H A n U s : PTm k) :
     Γ ⊢[PRAAx] smithBasisBackward P C p H A n U (succ s) ≐
       smithBasisRetreat P C p H A n U (monus n (succ s)) (smithBasisBackward P C p H A n U s) := by
   refine (rec2_succ backwardBase backwardStep s (inputData P C p H A n U)).eqTrans ?_
-  simp only [backwardStep, subst_smithBasisRetreat, subst_field, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
+  simp only [backwardStep, subst_smithBasisRetreat, subst_pairVectorField, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
   let x := inputData P C p H A n U
   let K := smithBasisBackward P C p H A n U s

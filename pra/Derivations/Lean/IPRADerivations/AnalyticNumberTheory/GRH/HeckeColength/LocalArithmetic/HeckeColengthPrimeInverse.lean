@@ -126,10 +126,7 @@ ipra_subst primeWordAction [subst_packResidueVector, subst_productVector, subst_
 private def primeActionData (P C p A : PTm k) : PTm k := pairVector 3 ![P,C,p,A]
 ipra_subst primeActionData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 4) : PTm k := pairVectorField 3 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 4) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 3 x i
+private abbrev field (x : PTm k) (i : Fin 4) : PTm k := pairVectorField 3 x i
 
 private theorem field_at (P C p A : PTm k) (i : Fin 4) :
     Γ ⊢[PRAAx] field (primeActionData P C p A) i ≐ ![P,C,p,A] i :=
@@ -141,7 +138,7 @@ private def primeActionBody : PTm 2 :=
 
 private theorem prime_action_at (P C p A W : PTm k) :
     Γ ⊢[PRAAx] inst2 primeActionBody W (primeActionData P C p A) ≐ primeWordAction P C p A W := by
-  simp only [primeActionBody, inst2, subst_primeWordAction, subst_field, Syn.subst_var,
+  simp only [primeActionBody, inst2, subst_primeWordAction, subst_pairVectorField, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   ipra_congr (primeWordAction (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
     with [field_at P C p A 0, field_at P C p A 1, field_at P C p A 2, field_at P C p A 3, .eqRefl W]

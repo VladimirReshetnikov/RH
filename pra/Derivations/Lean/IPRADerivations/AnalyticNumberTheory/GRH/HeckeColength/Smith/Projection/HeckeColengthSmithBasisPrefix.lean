@@ -85,10 +85,7 @@ ipra_subst smithBasisAdvance [subst_deleteBasisRow, subst_smithBasisTransform,
 private def inputData (P C p H A n U : PTm k) : PTm k := pairVector 6 ![P,C,p,H,A,n,U]
 ipra_subst inputData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 7) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 6 x i
+private abbrev field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
 
 private theorem field_at (P C p H A n U : PTm k) (i : Fin 7) :
     Γ ⊢[PRAAx] field (inputData P C p H A n U) i ≐ ![P,C,p,H,A,n,U] i :=
@@ -115,7 +112,7 @@ ipra_subst smithBasisPrefix [subst_ap2, subst_inputData]
 theorem smith_basis_prefix_zero (P C p H A n U : PTm k) :
     Γ ⊢[PRAAx] smithBasisPrefix P C p H A n U zero ≐ residueIdentity P n := by
   refine (rec2_zero prefixBase prefixStep (inputData P C p H A n U)).eqTrans ?_
-  simp only [prefixBase, subst_residueIdentity, subst_field, Syn.subst_var, Matrix.cons_val_zero]
+  simp only [prefixBase, subst_residueIdentity, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero]
   ipra_congr (residueIdentity (var 0) (var 1) : PTm 2)
     with [field_at P C p H A n U 0, field_at P C p H A n U 5]
 
@@ -123,7 +120,7 @@ theorem smith_basis_prefix_succ (P C p H A n U i : PTm k) :
     Γ ⊢[PRAAx] smithBasisPrefix P C p H A n U (succ i) ≐
       smithBasisAdvance P C p H n (smithElimination P C p H A n U i) (smithBasisPrefix P C p H A n U i) := by
   refine (rec2_succ prefixBase prefixStep i (inputData P C p H A n U)).eqTrans ?_
-  simp only [prefixStep, subst_smithBasisAdvance, subst_smithElimination, subst_field, Syn.subst_var,
+  simp only [prefixStep, subst_smithBasisAdvance, subst_smithElimination, subst_pairVectorField, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
   let z := inputData P C p H A n U
   let B := smithBasisPrefix P C p H A n U i
@@ -157,7 +154,7 @@ ipra_subst smithEmittedBasis [subst_sequence, subst_inputData]
 theorem smith_emitted_basis_at (P C p H A n U i : PTm k) (hi : Γ ⊢[PRAAx] lt i n) :
     Γ ⊢[PRAAx] entry (smithEmittedBasis P C p H A n U) i ≐ smithEmittedBasisRow P C p H A n U i := by
   refine (sequence_decode rowsBody hi).eqTrans ?_
-  simp only [rowsBody, inst2, subst_smithEmittedBasisRow, subst_field, Syn.subst_var, Matrix.cons_val_zero,
+  simp only [rowsBody, inst2, subst_smithEmittedBasisRow, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one]
   ipra_congr (smithEmittedBasisRow (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
     with [field_at P C p H A n U 0, field_at P C p H A n U 1, field_at P C p H A n U 2,

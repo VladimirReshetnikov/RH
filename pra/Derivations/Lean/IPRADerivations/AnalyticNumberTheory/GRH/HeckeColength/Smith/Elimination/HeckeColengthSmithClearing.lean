@@ -45,10 +45,7 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 private def shearData (P C A r c : PTm k) : PTm k := pairVector 4 ![P,C,A,r,c]
 ipra_subst shearData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 5) : PTm k := pairVectorField 4 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 5) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 4 x i
+private abbrev field (x : PTm k) (i : Fin 5) : PTm k := pairVectorField 4 x i
 
 private theorem field_at (P C A r c : PTm k) (i : Fin 5) :
     Γ ⊢[PRAAx] field (shearData P C A r c) i ≐ ![P,C,A,r,c] i :=
@@ -71,7 +68,7 @@ private theorem shear_coefficient_at (P C A r c n i : PTm k)
     Γ ⊢[PRAAx] cell (shearCoefficients P C A r c n) i r ≐
       negativeWord P (findQuotient P C (cell A r c) (cell A i c)) := by
   refine (table_lookup shearBody n n (shearData P C A r c) i r hi hr).eqTrans ?_
-  simp only [shearBody, subst_negativeWord, subst_findQuotient, subst_cell, subst_field, Syn.subst_var,
+  simp only [shearBody, subst_negativeWord, subst_findQuotient, subst_cell, subst_pairVectorField, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_two]
   ipra_congr (negativeWord (var 0) (findQuotient (var 0) (var 1)
     (cell (var 2) (var 3) (var 4)) (cell (var 2) (var 5) (var 4))) : PTm 6)

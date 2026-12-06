@@ -46,10 +46,7 @@ theorem smith_state_field_congr {X Y : PTm k} (i : Fin 4) (eq : Γ ⊢[PRAAx] X 
 private def inputData (P C p H A n U : PTm k) : PTm k := pairVector 6 ![P,C,p,H,A,n,U]
 ipra_subst inputData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 7) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 6 x i
+private abbrev field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
 
 private theorem field_at (P C p H A n U : PTm k) (i : Fin 7) :
     Γ ⊢[PRAAx] field (inputData P C p H A n U) i ≐ ![P,C,p,H,A,n,U] i :=
@@ -98,7 +95,7 @@ ipra_subst smithElimination [subst_ap2, subst_inputData]
 theorem smith_elimination_zero (P C p H A n U : PTm k) :
     Γ ⊢[PRAAx] smithElimination P C p H A n U zero ≐ smithState A n zero U := by
   refine (rec2_zero prefixBase prefixStep (inputData P C p H A n U)).eqTrans ?_
-  simp only [prefixBase, subst_smithState, subst_field, Syn.subst_var, Matrix.cons_val_zero,
+  simp only [prefixBase, subst_smithState, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero,
     ConciseIPRA.PTm.subst_zero]
   ipra_congr (smithState (var 0) (var 1) zero (var 2) : PTm 3)
     with [field_at P C p H A n U 4, field_at P C p H A n U 5, field_at P C p H A n U 6]
@@ -111,7 +108,7 @@ theorem smith_elimination_succ (P C p H A n U N : PTm k) :
       (smithStateField state 0) (pred (smithStateField state 1)) (smithStateField state 2) (smithStateField state 3) := by
   intro state
   refine (rec2_succ prefixBase prefixStep N (inputData P C p H A n U)).eqTrans ?_
-  simp only [prefixStep, subst_smithAdvance, subst_field, subst_smithStateField, PTm.subst_pred,
+  simp only [prefixStep, subst_smithAdvance, subst_pairVectorField, subst_smithStateField, PTm.subst_pred,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
   let x := inputData P C p H A n U
   let A' := smithStateField state 0

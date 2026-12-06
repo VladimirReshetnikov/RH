@@ -39,10 +39,7 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 private def defectData (q p U M : PTm k) : PTm k := pairVector 3 ![q,p,U,M]
 ipra_subst defectData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 4) : PTm k := pairVectorField 3 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 4) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 3 x i
+private abbrev field (x : PTm k) (i : Fin 4) : PTm k := pairVectorField 3 x i
 
 private theorem field_at (q p U M : PTm k) (i : Fin 4) :
     Γ ⊢[PRAAx] field (defectData q p U M) i ≐ ![q,p,U,M] i :=
@@ -63,7 +60,7 @@ theorem prime_defect_quotient_at (q p D U M l : PTm k) (hl : Γ ⊢[PRAAx] lt l 
     Γ ⊢[PRAAx] entry (primeDefectQuotient q p D U M) l ≐
       quo (monus (q+entry U l) (entry M l)) p := by
   refine (sequence_decode defectBody hl).eqTrans ?_
-  simp only [defectBody, inst2, quo, subst_ap2, PTm.subst_monus, PTm.subst_add, subst_field, subst_entry,
+  simp only [defectBody, inst2, quo, subst_ap2, PTm.subst_monus, PTm.subst_add, subst_pairVectorField, subst_entry,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact congrAp2 quoF (congrMonus (congrAdd (field_at q p U M 0)
     (entry_congr (field_at q p U M 2) (.eqRefl l))) (entry_congr (field_at q p U M 3) (.eqRefl l)))

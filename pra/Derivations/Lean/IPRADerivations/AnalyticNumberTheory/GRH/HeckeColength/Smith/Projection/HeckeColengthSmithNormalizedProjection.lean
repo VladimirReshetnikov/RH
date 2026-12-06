@@ -51,10 +51,7 @@ ipra_subst normalizedCell [subst_smithEmittedBasis, subst_residueMatrixProductRe
 private def data (P C p H A n U : PTm k) : PTm k := pairVector 6 ![P,C,p,H,A,n,U]
 ipra_subst data [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 7) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 6 x i
+private abbrev field (x : PTm k) (i : Fin 7) : PTm k := pairVectorField 6 x i
 
 private theorem field_at (P C p H A n U : PTm k) (i : Fin 7) :
     Γ ⊢[PRAAx] field (data P C p H A n U) i ≐ ![P,C,p,H,A,n,U] i :=
@@ -83,7 +80,7 @@ theorem smith_normalized_projection_cell_at (P C p H A n U i j : PTm k)
   have cellEq : Γ ⊢[PRAAx] cell (smithNormalizedProjection P C p H A n U) i j ≐
       normalizedCell P C p H A n U i j := by
     refine (table_lookup cellBody n n (data P C p H A n U) i j hi hj).eqTrans ?_
-    simp only [cellBody, subst_normalizedCell, subst_field, Syn.subst_var,
+    simp only [cellBody, subst_normalizedCell, subst_pairVectorField, Syn.subst_var,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
     ipra_congr (normalizedCell (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) : PTm 9)
       with [field_at P C p H A n U 0, field_at P C p H A n U 1, field_at P C p H A n U 2,

@@ -30,9 +30,7 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 def matrixTripleData (P C A B E i j l : PTm k) : PTm k := pairVector 7 ![P,C,A,B,E,i,j,l]
 ipra_subst matrixTripleData [pairVector, subst_pairT]
 
-private def field (x : PTm k) (i : Fin 8) : PTm k := pairVectorField 7 x i
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 8) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 7 x i
+private abbrev field (x : PTm k) (i : Fin 8) : PTm k := pairVectorField 7 x i
 
 /-- Read the three original matrix factors at their exact row and column
 addresses, with the two inner factors multiplied first. -/
@@ -50,7 +48,7 @@ def matrixTripleBody : PTm 3 :=
 
 private theorem triple_body_at (P C A B E i j s t l : PTm k) :
     Γ ⊢[PRAAx] inst3 matrixTripleBody s t (matrixTripleData P C A B E i j l) ≐ matrixTripleTerm P C A B E i j s t l := by
-  simp only [matrixTripleBody, inst3, subst_matrixTripleTerm, subst_field, Syn.subst_var,
+  simp only [matrixTripleBody, inst3, subst_matrixTripleTerm, subst_pairVectorField, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
   let read (r : Fin 8) : Γ ⊢[PRAAx] field (matrixTripleData P C A B E i j l) r ≐ ![P,C,A,B,E,i,j,l] r :=
     pairVectorField_eq 7 ![P,C,A,B,E,i,j,l] (.eqRefl _) r

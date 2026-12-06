@@ -45,12 +45,9 @@ set_option maxHeartbeats 660000
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 private def pivotData (q T D K x : PTm k) : PTm k := pairVector 4 ![q,T,D,K,x]
-private def field (x : PTm k) (i : Fin 5) : PTm k := pairVectorField 4 x i
+private abbrev field (x : PTm k) (i : Fin 5) : PTm k := pairVectorField 4 x i
 
 ipra_subst pivotData [pairVector, subst_pairT]
-
-private theorem subst_field {n : ℕ} (σ : Fin k → PTm n) (x : PTm k) (i : Fin 5) :
-    Syn.subst σ (field x i) = field (Syn.subst σ x) i := subst_pairVectorField σ 4 x i
 
 private theorem field_at (q T D K x : PTm k) (i : Fin 5) :
     Γ ⊢[PRAAx] field (pivotData q T D K x) i ≐ ![q,T,D,K,x] i :=
@@ -65,7 +62,7 @@ private def pivotProduct : PTm 2 :=
 private theorem pivot_weight_at (q T D K x s : PTm k) :
     Γ ⊢[PRAAx] inst2 pivotWeight s (pivotData q T D K x) ≐ inst2 signBody s x := by
   change Γ ⊢[PRAAx] Syn.subst ![s, pivotData q T D K x] (inst2 signBody (var 0) (field (var 1) 4)) ≐ _
-  simp only [subst_inst2, subst_field, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp only [subst_inst2, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact congrInst2 signBody (.eqRefl s) (field_at q T D K x 4)
 
 private theorem pivot_product_at (q T D K x s : PTm k) :
@@ -73,7 +70,7 @@ private theorem pivot_product_at (q T D K x s : PTm k) :
   change Γ ⊢[PRAAx] Syn.subst ![s, pivotData q T D K x]
     (productVector (field (var 1) 0) (field (var 1) 1) (field (var 1) 2) (field (var 1) 3)
       (inst2 productBody (var 0) (field (var 1) 4))) ≐ _
-  simp only [subst_productVector, subst_inst2, subst_field, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp only [subst_productVector, subst_inst2, subst_pairVectorField, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   ipra_congr (productVector (var 0) (var 1) (var 2) (var 3) (inst2 productBody (var 4) (var 5)) : PTm 6)
     with [field_at q T D K x 0, field_at q T D K x 1, field_at q T D K x 2, field_at q T D K x 3,
       .eqRefl s, field_at q T D K x 4]
