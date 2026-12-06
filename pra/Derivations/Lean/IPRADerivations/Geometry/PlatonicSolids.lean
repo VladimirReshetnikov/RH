@@ -1,4 +1,6 @@
 import IPRADerivations.Core.Order
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # The five Platonic solids (`platonic_solids_ipra`)
@@ -23,20 +25,23 @@ namespace LeanProofs.IPRA.Geometry.PlatonicSolids
 
 open_ipra
 
+local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
+
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `x < 3` gives `x = 0 ∨ x = 1 ∨ x = 2`. -/
 theorem lt_three_cases {x : PTm n} (h : Γ ⊢[PRAAx] lt x (num 3)) :
     Γ ⊢[PRAAx] (x ≐ num 0) ⋎ ((x ≐ num 1) ⋎ (x ≐ num 2)) := by
   refine .orE (zero_or_succ x) (.orI₁ Prf.hyp0) ?_
+  ipra_branch hx1 with [h]
   refine .orE (zero_or_succ (pred x)) ?_ ?_
-  · exact .orI₂ (.orI₁ (Prf.hyp1.eqTrans (congrSucc Prf.hyp0)))
+  · exact .orI₂ (.orI₁ (hx1.wk.eqTrans (congrSucc Prf.hyp0)))
+  ipra_branch hx2 with [hx1, h]
   refine .orE (zero_or_succ (pred (pred x))) ?_ ?_
-  · exact .orI₂ (.orI₂ (hyp2.eqTrans (congrSucc (Prf.hyp1.eqTrans (congrSucc Prf.hyp0)))))
-  · refine le_lt_absurd _ (a := num 3) (b := x) ?_ h.wk.wk.wk
-    refine le_of_eq_add (d := pred (pred (pred x))) ?_
-    refine hyp2.eqTrans ((congrSucc (Prf.hyp1.eqTrans (congrSucc Prf.hyp0))).eqTrans ?_)
-    ipra_ring
+  · exact .orI₂ (.orI₂ (hx1.wk.eqTrans (congrSucc (hx2.wk.eqTrans (congrSucc Prf.hyp0)))))
+  ipra_branch hx3 with [hx1, hx2, h]
+  exact .botE _ (not_succ_le_self zero _ (by
+    ipra_le sl h + 𝔞 (pred (pred (pred x))) with natEq hx1 + natEq hx2 + natEq hx3))
 
 /-- The five Schläfli symbols, as values of `p' = p − 3` and `q' = q − 3`. -/
 def schlafli (a b : PTm n) : Fm PTm n :=
@@ -47,39 +52,37 @@ def schlafli (a b : PTm n) : Fm PTm n :=
 private theorem exclude {Θ : List (Fm PTm n)} {a b : PTm n} (c₁ c₂ k : ℕ)
     (hk : c₁ * c₂ + c₁ + c₂ = 3 + k) (ha : Θ ⊢[PRAAx] a ≐ num c₁) (hb : Θ ⊢[PRAAx] b ≐ num c₂)
     (hs : Θ ⊢[PRAAx] lt (a * b + a + b) (num 3)) (φ : Fm PTm n) : Θ ⊢[PRAAx] φ := by
-  refine le_lt_absurd φ (a := num 3) (b := num 3 + num k) (le_add_right _ _) ?_
-  refine lt_congr ?_ (.eqRefl _) hs
-  have e₁ := natEq ha
-  have e₂ := natEq hb
-  apply deriveNat
-  ipra_simps
-  rw [e₁, e₂]
-  exact_mod_cast congrArg (fun m : ℕ => (m : Groth (Q Θ))) hk
+  refine .botE φ (not_succ_le_self zero _ (by
+    ipra_le sl hs + (k : Groth (Q Θ)) using
+      (rw [natEq ha, natEq hb]; ipra_simps
+       have h := congrArg (fun m : ℕ => (m : Groth (Q Θ))) hk; push_cast at h; linear_combination h)))
 
 /-- `ab + a + b < 3` gives the five cases. -/
 theorem classify {a b : PTm n} (hs : Γ ⊢[PRAAx] lt (a * b + a + b) (num 3)) :
     Γ ⊢[PRAAx] schlafli a b := by
-  have ha : Γ ⊢[PRAAx] lt a (num 3) :=
-    lt_of_le_of_lt (le_of_eq_add (d := a * b + b) (by ipra_ring)) hs
-  have hb : Γ ⊢[PRAAx] lt b (num 3) :=
-    lt_of_le_of_lt (le_of_eq_add (d := a * b + a) (by ipra_ring)) hs
+  have ha : Γ ⊢[PRAAx] lt a (num 3) := by ipra_le sl hs + 𝔞 (a * b + b)
+  have hb : Γ ⊢[PRAAx] lt b (num 3) := by ipra_le sl hs + 𝔞 (a * b + a)
   unfold schlafli
-  refine .orE (lt_three_cases ha) ?_ (.orE Prf.hyp0 ?_ ?_)
+  refine .orE (lt_three_cases ha) ?_ ?_
   · -- a = 0
     refine .orE (lt_three_cases hb.wk) ?_ (.orE Prf.hyp0 ?_ ?_)
     · exact .orI₁ (.andI Prf.hyp1 Prf.hyp0)
     · exact .orI₂ (.orI₁ (.andI hyp2 Prf.hyp0))
     · exact .orI₂ (.orI₂ (.orI₂ (.orI₁ (.andI hyp2 Prf.hyp0))))
+  ipra_branch ha12 with [hb, hs]
+  refine .orE ha12 ?_ ?_
   · -- a = 1
-    refine .orE (lt_three_cases hb.wk.wk) ?_ (.orE Prf.hyp0 ?_ ?_)
-    · exact .orI₂ (.orI₂ (.orI₁ (.andI Prf.hyp1 Prf.hyp0)))
-    · exact exclude 1 1 0 rfl (.hyp (by simp)) Prf.hyp0 (hs.weaken (fun x hx => by simp [hx])) _
-    · exact exclude 1 2 2 rfl (.hyp (by simp)) Prf.hyp0 (hs.weaken (fun x hx => by simp [hx])) _
+    ipra_branch ha1 with [hb, hs]
+    refine .orE (lt_three_cases hb) ?_ (.orE Prf.hyp0 ?_ ?_)
+    · exact .orI₂ (.orI₂ (.orI₁ (.andI ha1.wk Prf.hyp0)))
+    · exact exclude 1 1 0 rfl ha1.wk.wk Prf.hyp0 hs.wk.wk _
+    · exact exclude 1 2 2 rfl ha1.wk.wk Prf.hyp0 hs.wk.wk _
   · -- a = 2
-    refine .orE (lt_three_cases hb.wk.wk) ?_ (.orE Prf.hyp0 ?_ ?_)
-    · exact .orI₂ (.orI₂ (.orI₂ (.orI₂ (.andI Prf.hyp1 Prf.hyp0))))
-    · exact exclude 2 1 2 rfl (.hyp (by simp)) Prf.hyp0 (hs.weaken (fun x hx => by simp [hx])) _
-    · exact exclude 2 2 5 rfl (.hyp (by simp)) Prf.hyp0 (hs.weaken (fun x hx => by simp [hx])) _
+    ipra_branch ha2 with [hb, hs]
+    refine .orE (lt_three_cases hb) ?_ (.orE Prf.hyp0 ?_ ?_)
+    · exact .orI₂ (.orI₂ (.orI₂ (.orI₂ (.andI ha2.wk Prf.hyp0))))
+    · exact exclude 2 1 2 rfl ha2.wk.wk Prf.hyp0 hs.wk.wk _
+    · exact exclude 2 2 5 rfl ha2.wk.wk Prf.hyp0 hs.wk.wk _
 
 /-! ## The theorem -/
 
@@ -102,21 +105,13 @@ abbrev platonicFormula : Fm PTm 5 :=
 abbrev Δ : List (Fm PTm 5) := [faceDegree, vertexDegree, euler]
 
 theorem platonic_solids : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5 platonicFormula := by
-  refine closeUniv 5 (.impI (.impI (.impI (classify ?_))))
-  refine .orE (lt_or_le (var 3 * var 4 + var 3 + var 4) (num 3)) Prf.hyp0 ?_
+  refine closeUniv 5 ?_
+  ipra_enter [hE, hV, hF]
+  refine classify (.orE (lt_or_le (var 3 * var 4 + var 3 + var 4) (num 3)) Prf.hyp0 ?_)
   -- Otherwise p'q' + p' + q' = 3 + d, and E d + 2pq = 0, which is absurd.
-  have w := eq_add_of_le (Prf.hyp0 : (le (num 3) (var 3 * var 4 + var 3 + var 4) :: Δ) ⊢[PRAAx] _)
-  have e₁ := natEq (Γ := le (num 3) (var 3 * var 4 + var 3 + var 4) :: Δ) (.hyp (by simp) :
-    _ ⊢[PRAAx] euler)
-  have e₂ := natEq (Γ := le (num 3) (var 3 * var 4 + var 3 + var 4) :: Δ) (.hyp (by simp) :
-    _ ⊢[PRAAx] vertexDegree)
-  have e₃ := natEq (Γ := le (num 3) (var 3 * var 4 + var 3 + var 4) :: Δ) (.hyp (by simp) :
-    _ ⊢[PRAAx] faceDegree)
-  have e₄ := natEq w
-  refine .botE _ (succ_ne_zero (a := var 1 * monus (var 3 * var 4 + var 3 + var 4) (num 3) +
-    num 2 * (var 3 * var 4 + num 3 * var 3 + num 3 * var 4) + num 17) (deriveNat ?_))
-  ipra_simps
-  linear_combination (-((V _ 3 + 3) * (V _ 4 + 3))) * e₁ + (V _ 3 + 3) * e₂ +
-    (V _ 4 + 3) * e₃ - V _ 1 * e₄
+  ipra_branch hge with [hE, hV, hF]
+  exact .botE _ (not_succ_le_self zero _ (by
+    ipra_le 𝔞 (var 1) * sl hge + 2 * (𝔞 (var 3) * 𝔞 (var 4) + 3 * 𝔞 (var 3) + 3 * 𝔞 (var 4)) + 17 with
+      -((𝔞 (var 3) + 3) * (𝔞 (var 4) + 3)) * natEq hE + (𝔞 (var 3) + 3) * natEq hV + (𝔞 (var 4) + 3) * natEq hF))
 
 end LeanProofs.IPRA.Geometry.PlatonicSolids

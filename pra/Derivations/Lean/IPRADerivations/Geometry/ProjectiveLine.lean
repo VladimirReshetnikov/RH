@@ -1,5 +1,6 @@
 import IPRADerivations.Core.SumReflect
 import IPRADerivations.Core.SumSplit
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Global sections of `O(d)` on the projective line
@@ -65,21 +66,12 @@ abbrev bB (c : PTm 2) : PTm 2 :=
 
 theorem inst2_a (c : PTm 2) (e y : PTm n) :
     inst2 (aB c) e y = inst2 c e (xOf y) * pw (tOf y) e * pw (uOf y) (monus (dOf y) e) := by
-  have h : Syn.subst ![e, y] (Syn.subst ![var 0, xOf (var 1)] c) = inst2 c e (xOf y) := by
-    simp only [inst2, Syn.subst_subst]
-    congr 1; funext j; fin_cases j <;> simp
-  simp only [inst2, PTm.subst_mul, h]
-  simp [inst2]
+  simp [inst2, aB]; simpa [inst2] using congrArg (· * _ * _) (subst_inst2 ![e, y] c (var 0) (xOf (var 1)))
 
 theorem inst2_b (c : PTm 2) (j y : PTm n) :
     inst2 (bB c) j y =
       inst2 c (monus (dOf y) j) (xOf y) * pw (uOf y) j * pw (tOf y) (monus (dOf y) j) := by
-  have h : Syn.subst ![j, y] (Syn.subst ![monus (dOf (var 1)) (var 0), xOf (var 1)] c) =
-      inst2 c (monus (dOf y) j) (xOf y) := by
-    simp only [inst2, Syn.subst_subst]
-    congr 1; funext i; fin_cases i <;> simp
-  simp only [inst2, PTm.subst_mul, h]
-  simp [inst2]
+  simp [inst2, bB]; simpa [inst2] using congrArg (· * _ * _) (subst_inst2 ![j, y] c (monus (dOf (var 1)) (var 0)) (xOf (var 1)))
 
 /-! ## The correspondence -/
 
@@ -96,13 +88,10 @@ theorem refl_pt (c : PTm 2) {i y : PTm n} (h : Γ ⊢[PRAAx] le i (dOf y)) :
 theorem p1_sections (c : PTm 2) (y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (aB c)) (succ (dOf y)) y ≐ ap2 (sumF (bB c)) (succ (dOf y)) y := by
   refine (sum_reflect (aB c) (succ (dOf y)) y).eqTrans ?_
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  have e : Syn.shift (pairT (succ (dOf y)) y) = pairT (succ (dOf (Syn.shift y))) (Syn.shift y) := by
-    simp [Syn.shift]
-  have e' : Syn.shift (succ (dOf y)) = succ (dOf (Syn.shift y)) := by simp [Syn.shift]
-  rw [e]
-  rw [e'] at *
-  exact refl_pt c ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0)
+  refine sum_congr_bounded _ _ _ _ _ (.allI ?_)
+  ipra_enter [hlt]
+  simp [Syn.shift] at *
+  exact refl_pt c ((succ_monus_succ _ _).eqSymm.eqTrans hlt)
 
 /-! ## The `H¹` normal form -/
 
@@ -175,21 +164,18 @@ theorem gle'_of_le {k N : PTm n} (h : Γ ⊢[PRAAx] le k N) : Γ ⊢[PRAAx] gle'
 
 /-- Above the degree: `a_{e−A} = 0` for `e > A + d`, `e ≥ A`. -/
 theorem ker_high {A Ad e pa pb : PTm n} (h : Γ ⊢[PRAAx] kerEq A Ad e pa pb) (h₁ : Γ ⊢[PRAAx] le A e)
-    (h₂ : Γ ⊢[PRAAx] lt Ad e) : Γ ⊢[PRAAx] pa ≐ zero :=
-  (one_mul _).eqSymm.eqTrans ((congrMul (gle'_of_le h₁).eqSymm (.eqRefl _)).eqTrans
-    (h.eqTrans ((congrMul (gle'_above h₂) (.eqRefl _)).eqTrans (zero_mul _))))
+    (h₂ : Γ ⊢[PRAAx] lt Ad e) : Γ ⊢[PRAAx] pa ≐ zero := by
+  ipra_lc natEq h - 𝔞 pa * natEq (gle'_of_le h₁) + 𝔞 pb * natEq (gle'_above h₂)
 
 /-- Below zero: `b_{Ad−e} = 0` for `e < A`, `e ≤ A + d`. -/
 theorem ker_low {A Ad e pa pb : PTm n} (h : Γ ⊢[PRAAx] kerEq A Ad e pa pb) (h₁ : Γ ⊢[PRAAx] lt e A)
-    (h₂ : Γ ⊢[PRAAx] le e Ad) : Γ ⊢[PRAAx] pb ≐ zero :=
-  (one_mul _).eqSymm.eqTrans ((congrMul (gle'_of_le h₂).eqSymm (.eqRefl _)).eqTrans
-    (h.eqSymm.eqTrans ((congrMul (gle'_above h₁) (.eqRefl _)).eqTrans (zero_mul _))))
+    (h₂ : Γ ⊢[PRAAx] le e Ad) : Γ ⊢[PRAAx] pb ≐ zero := by
+  ipra_lc -natEq h + 𝔞 pa * natEq (gle'_above h₁) - 𝔞 pb * natEq (gle'_of_le h₂)
 
 /-- In the window `0 ≤ e − A ≤ d`: `a_{e−A} = b_{Ad−e}`, i.e. `b(u) = ∑ c_{d−j} u^j`. -/
 theorem ker_mid {A Ad e pa pb : PTm n} (h : Γ ⊢[PRAAx] kerEq A Ad e pa pb) (h₁ : Γ ⊢[PRAAx] le A e)
-    (h₂ : Γ ⊢[PRAAx] le e Ad) : Γ ⊢[PRAAx] pa ≐ pb :=
-  (one_mul _).eqSymm.eqTrans ((congrMul (gle'_of_le h₁).eqSymm (.eqRefl _)).eqTrans
-    (h.eqTrans ((congrMul (gle'_of_le h₂) (.eqRefl _)).eqTrans (one_mul _))))
+    (h₂ : Γ ⊢[PRAAx] le e Ad) : Γ ⊢[PRAAx] pa ≐ pb := by
+  ipra_lc natEq h - 𝔞 pa * natEq (gle'_of_le h₁) + 𝔞 pb * natEq (gle'_of_le h₂)
 
 /-- `thm:p1-h0` for `d < 0` (`A + d < A`): every exponent of a cocycle is above the degree or
 below zero, so the kernel is zero. -/

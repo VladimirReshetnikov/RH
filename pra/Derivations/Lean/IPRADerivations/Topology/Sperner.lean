@@ -1,4 +1,6 @@
 import IPRADerivations.Core.BoundedSums
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.LinearCombination
 
 /-!
 # The one-dimensional Sperner lemma (`dimension_invariance_ipra`)
@@ -53,14 +55,13 @@ abbrev invFormula : Fm PTm 1 := par (C f (var 0) + ℓ f zero) ≐ ℓ f (var 0)
 private theorem flip {x v w : PTm n} (hx : Γ ⊢[PRAAx] par x ≐ v) (hv : Γ ⊢[PRAAx] (v ≐ zero) ⋎ (v ≐ one))
     (hw : Γ ⊢[PRAAx] (w ≐ zero) ⋎ (w ≐ one)) (hne : Γ ⊢[PRAAx] neg (v ≐ w)) :
     Γ ⊢[PRAAx] par (succ x) ≐ w := by
-  refine (par_succ x).eqTrans ((congrMonus (.eqRefl _) hx).eqTrans ?_)
-  refine .orE hv ?_ ?_
-  · refine .orE hw.wk ?_ ?_
-    · exact .botE _ (.impE hne.wk.wk (Prf.hyp1.eqTrans Prf.hyp0.eqSymm))
-    · exact (congrMonus (.eqRefl _) Prf.hyp1).eqTrans ((monus_zero _).eqTrans Prf.hyp0.eqSymm)
-  · refine .orE hw.wk ?_ ?_
-    · exact (congrMonus (.eqRefl _) Prf.hyp1).eqTrans ((monus_self _).eqTrans Prf.hyp0.eqSymm)
-    · exact .botE _ (.impE hne.wk.wk (Prf.hyp1.eqTrans Prf.hyp0.eqSymm))
+  refine (par_succ x).eqTrans ((congrMonus (.eqRefl _) hx).eqTrans (.orE hv ?_ ?_))
+  · ipra_branch hv0 with [hw, hne]; refine .orE hw ?_ ?_
+    · ipra_branch hw0 with [hv0, hne]; exact .botE _ (.impE hne (hv0.eqTrans hw0.eqSymm))
+    · ipra_branch hw1 with [hv0]; exact (congrMonus (.eqRefl _) hv0).eqTrans ((monus_zero _).eqTrans hw1.eqSymm)
+  · ipra_branch hv1 with [hw, hne]; refine .orE hw ?_ ?_
+    · ipra_branch hw0 with [hv1]; exact (congrMonus (.eqRefl _) hv1).eqTrans ((monus_self _).eqTrans hw0.eqSymm)
+    · ipra_branch hw1 with [hv1, hne]; exact .botE _ (.impE hne (hv1.eqTrans hw1.eqSymm))
 
 /-- `|v − w|` for `v, w ∈ {0, 1}`: `0` if `v = w`, `1` otherwise. -/
 private theorem dist_eq {v w : PTm n} (h : Γ ⊢[PRAAx] v ≐ w) : Γ ⊢[PRAAx] dist v w ≐ zero :=
@@ -71,19 +72,18 @@ private theorem dist_ne {v w : PTm n} (hv : Γ ⊢[PRAAx] (v ≐ zero) ⋎ (v �
     (hw : Γ ⊢[PRAAx] (w ≐ zero) ⋎ (w ≐ one)) (hne : Γ ⊢[PRAAx] neg (v ≐ w)) :
     Γ ⊢[PRAAx] dist v w ≐ one := by
   refine .orE hv ?_ ?_
-  · refine .orE hw.wk ?_ ?_
-    · exact .botE _ (.impE hne.wk.wk (Prf.hyp1.eqTrans Prf.hyp0.eqSymm))
-    · refine (congrAdd (congrMonus Prf.hyp1 Prf.hyp0) (congrMonus Prf.hyp0 Prf.hyp1)).eqTrans ?_
-      exact (congrAdd (zero_monus _) (monus_zero _)).eqTrans (zero_add _)
-  · refine .orE hw.wk ?_ ?_
-    · refine (congrAdd (congrMonus Prf.hyp1 Prf.hyp0) (congrMonus Prf.hyp0 Prf.hyp1)).eqTrans ?_
-      exact (congrAdd (monus_zero _) (zero_monus _)).eqTrans (add_zero _)
-    · exact .botE _ (.impE hne.wk.wk (Prf.hyp1.eqTrans Prf.hyp0.eqSymm))
+  · ipra_branch hv0 with [hw, hne]; refine .orE hw ?_ ?_
+    · ipra_branch hw0 with [hv0, hne]; exact .botE _ (.impE hne (hv0.eqTrans hw0.eqSymm))
+    · ipra_branch hw1 with [hv0]
+      ipra_lc natEq (congrMonus hv0 hw1) + natEq (zero_monus one) + natEq (congrMonus hw1 hv0) + natEq (monus_zero one)
+  · ipra_branch hv1 with [hw, hne]; refine .orE hw ?_ ?_
+    · ipra_branch hw0 with [hv1]
+      ipra_lc natEq (congrMonus hv1 hw0) + natEq (monus_zero one) + natEq (congrMonus hw0 hv1) + natEq (zero_monus one)
+    · ipra_branch hw1 with [hv1, hne]; exact .botE _ (.impE hne (hv1.eqTrans hw1.eqSymm))
 
 theorem parity_invariant₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] invFormula (f := f) := by
   ipra_ind [subst_ap1, subst_ap2]
-  · refine (congrAp1 parF ((congrAdd (sum_zero _ _) (.eqRefl _)).eqTrans (zero_add _))).eqTrans ?_
-    exact par_par _
+  · exact (congrAp1 parF (by ipra_lc natEq (sum_zero (Γ := []) (changeBody f) zero))).eqTrans (par_par _)
   · have ih : [invFormula (f := f)] ⊢[PRAAx] par (C f (var 0) + ℓ f zero) ≐ ℓ f (var 0) := Prf.hyp0
     -- C(N+1) + ℓ(0) = (C(N) + ℓ(0)) + |ℓ(N+1) − ℓ(N)|.
     have hs : [invFormula (f := f)] ⊢[PRAAx]
@@ -91,15 +91,13 @@ theorem parity_invariant₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] invFormula (f :=
       refine (congrAdd (sum_succ' (changeBody f) (var 0) zero) (.eqRefl _)).eqTrans ?_
       simp only [inst2, changeBody, PTm.subst_add, PTm.subst_monus, subst_ap1,
         ConciseIPRA.PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero]
-      exact add_right_comm _ _ _
-    refine (congrAp1 parF hs).eqTrans ?_
-    refine .orE (eq_or_ne (ℓ f (succ (var 0))) (ℓ f (var 0))) ?_ ?_
-    · refine (congrAp1 parF ((congrAdd (.eqRefl _) (dist_eq Prf.hyp0)).eqTrans (add_zero _))).eqTrans ?_
-      exact ih.wk.eqTrans Prf.hyp0.eqSymm
-    · refine (congrAp1 parF ((congrAdd (.eqRefl _) (dist_ne (par_cases _) (par_cases _) Prf.hyp0)).eqTrans
-        (succ_eq_add_one _).eqSymm)).eqTrans ?_
-      refine flip ih.wk (par_cases _) (par_cases _) (.impI ?_)
-      exact .impE Prf.hyp1 Prf.hyp0.eqSymm
+      ipra_lc
+    refine (congrAp1 parF hs).eqTrans (.orE (eq_or_ne (ℓ f (succ (var 0))) (ℓ f (var 0))) ?_ ?_)
+    · ipra_branch he with [ih]
+      exact (congrAp1 parF (by ipra_lc natEq (dist_eq he))).eqTrans (ih.eqTrans he.eqSymm)
+    · ipra_branch hne with [ih]
+      exact (congrAp1 parF (by ipra_lc natEq (dist_ne (par_cases _) (par_cases _) hne))).eqTrans
+        (flip ih (par_cases _) (par_cases _) (.impI (.impE hne.wk Prf.hyp0.eqSymm)))
 
 /-- `par (C(N) + ℓ(0)) = ℓ(N)` for every `N`. -/
 theorem parity_invariant : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1 (invFormula (f := f)) :=
@@ -110,10 +108,8 @@ abbrev spernerFormula : Fm PTm 1 :=
   (ℓ f zero ≐ zero) ⟶ (ℓ f (var 0) ≐ one) ⟶ (par (C f (var 0)) ≐ one)
 
 theorem sperner_1d : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1 (spernerFormula (f := f)) := by
-  refine closeUniv 1 (.impI (.impI ?_))
-  have h : ([ℓ f (var 0) ≐ one, ℓ f zero ≐ zero] : List (Fm PTm 1)) ⊢[PRAAx] invFormula (f := f) :=
-    (parity_invariant₀ (f := f)).ofNil
-  exact (congrAp1 parF ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) Prf.hyp1.eqSymm))).eqTrans
-    (h.eqTrans Prf.hyp0)
+  refine closeUniv 1 ?_
+  ipra_enter [h0, hN]
+  exact (congrAp1 parF (by ipra_lc -natEq h0)).eqTrans ((parity_invariant₀ (f := f)).ofNil.eqTrans hN)
 
 end LeanProofs.IPRA.Topology.Sperner

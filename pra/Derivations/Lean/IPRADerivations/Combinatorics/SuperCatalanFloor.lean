@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SumReindex
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
+import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The floor inequality of the super-Catalan numbers (`catalan_numbers_ipra_2026-11-16`, (7.15))
@@ -38,17 +40,14 @@ alias succ_pos₁ := Common.succ_pos
 
 /-- `2 ⌊m/a⌋ ≤ ⌊2m/a⌋`. -/
 theorem two_quo_le (m a' : PTm k) :
-    Γ ⊢[PRAAx] le (two * quo m (succ a')) (quo (two * m) (succ a')) := by
-  refine le_quo_of_mul_le (succ_pos₁ a') (le_of_eq_add (d := two * rem m (succ a')) ?_)
-  ipra_lc 2 * natEq (Prf.andE₁ (div_mod (Γ := Γ) m a'))
+    Γ ⊢[PRAAx] le (two * quo m (succ a')) (quo (two * m) (succ a')) :=
+  le_quo_of_mul_le (succ_pos₁ a') (by ipra_le 2 * 𝔞 (rem m (succ a')) with 2 * natEq (Prf.andE₁ (div_mod (Γ := Γ) m a')))
 
 /-- `2 ⌊m/a⌋ + 1 ≤ ⌊2m/a⌋` when the remainder is at least `a/2`. -/
 theorem two_quo_succ_le {m a' : PTm k}
     (h : Γ ⊢[PRAAx] le (succ a') (two * rem m (succ a'))) :
-    Γ ⊢[PRAAx] le (succ (two * quo m (succ a'))) (quo (two * m) (succ a')) := by
-  refine le_quo_of_mul_le (succ_pos₁ a')
-    (le_of_eq_add (d := monus (two * rem m (succ a')) (succ a')) ?_)
-  ipra_lc 2 * natEq (Prf.andE₁ (div_mod (Γ := Γ) m a')) + natEq (eq_add_of_le h)
+    Γ ⊢[PRAAx] le (succ (two * quo m (succ a'))) (quo (two * m) (succ a')) :=
+  le_quo_of_mul_le (succ_pos₁ a') (by ipra_le sl h with 2 * natEq (Prf.andE₁ (div_mod (Γ := Γ) m a')))
 
 /-- No carry: `⌊(m + n)/a⌋ = ⌊m/a⌋ + ⌊n/a⌋`. -/
 theorem add_quo_lt {m n a' : PTm k}
@@ -65,34 +64,23 @@ theorem add_quo_ge {m n a' : PTm k}
   have d₂ := div_mod (Γ := Γ) n a'
   refine quo_eq (r := monus (rem m (succ a') + rem n (succ a')) (succ a')) (succ_pos₁ a') ?_ ?_
   · ipra_lc natEq (Prf.andE₁ d₁) + natEq (Prf.andE₁ d₂) + natEq (eq_add_of_le h)
-  · refine le_of_eq_add (d := succ (monus (succ a') (succ (rem m (succ a'))) +
-      monus (succ a') (succ (rem n (succ a'))))) ?_
-    ipra_lc natEq (eq_add_of_le (Prf.andE₂ d₁)) + natEq (eq_add_of_le (Prf.andE₂ d₂)) + natEq (eq_add_of_le h)
+  · ipra_le sl (Prf.andE₂ d₁) + sl (Prf.andE₂ d₂) + 1 with natEq (eq_add_of_le h)
 
 /-- If two numbers sum to at least `a`, one of them is at least `a/2`. -/
 theorem half_cases {r₁ r₂ a : PTm k} (h : Γ ⊢[PRAAx] le a (r₁ + r₂)) :
     Γ ⊢[PRAAx] le a (two * r₁) ⋎ le a (two * r₂) := by
   refine .orE (lt_or_le (two * r₁) a) ?_ (.orI₁ Prf.hyp0)
+  ipra_branch h₁ with [h]
   refine .orE (lt_or_le (two * r₂) a) ?_ (.orI₂ Prf.hyp0)
-  have u₁ := natEq (eq_add_of_le
-    (Prf.hyp1 : (lt (two * r₂) a :: lt (two * r₁) a :: Γ) ⊢[PRAAx] lt (two * r₁) a))
-  have u₂ := natEq (eq_add_of_le
-    (Prf.hyp0 : (lt (two * r₂) a :: lt (two * r₁) a :: Γ) ⊢[PRAAx] lt (two * r₂) a))
-  have g := natEq (eq_add_of_le (h.wk.wk :
-    (lt (two * r₂) a :: lt (two * r₁) a :: Γ) ⊢[PRAAx] le a (r₁ + r₂)))
-  refine succ_ne_zero' _ (a := succ (monus a (succ (two * r₁)) + monus a (succ (two * r₂)) +
-    two * monus (r₁ + r₂) a)) ?_
-  ipra_lc -u₁ - u₂ - 2 * g
+  ipra_branch h₂ with [h₁, h]
+  exact not_succ_le_self zero _ (by ipra_le sl h₁ + sl h₂ + 2 * sl h + 1)
 
 /-- The case without a carry. -/
 theorem case_lt {m n a' : PTm k}
     (h : Γ ⊢[PRAAx] lt (rem m (succ a') + rem n (succ a')) (succ a')) :
     Γ ⊢[PRAAx] le (quo m (succ a') + quo n (succ a') + quo (m + n) (succ a'))
       (quo (two * m) (succ a') + quo (two * n) (succ a')) := by
-  refine le_of_eq_add (d := monus (quo (two * m) (succ a')) (two * quo m (succ a')) +
-    monus (quo (two * n) (succ a')) (two * quo n (succ a'))) ?_
-  ipra_lc natEq (eq_add_of_le (two_quo_le (Γ := Γ) m a')) + natEq (eq_add_of_le (two_quo_le (Γ := Γ) n a')) -
-    natEq (add_quo_lt h)
+  ipra_le sl (two_quo_le (Γ := Γ) m a') + sl (two_quo_le (Γ := Γ) n a') with -natEq (add_quo_lt h)
 
 /-- The case with a carry, the first remainder being at least `a/2`. -/
 theorem case_ge₁ {m n a' : PTm k}
@@ -100,10 +88,7 @@ theorem case_ge₁ {m n a' : PTm k}
     (h₁ : Γ ⊢[PRAAx] le (succ a') (two * rem m (succ a'))) :
     Γ ⊢[PRAAx] le (quo m (succ a') + quo n (succ a') + quo (m + n) (succ a'))
       (quo (two * m) (succ a') + quo (two * n) (succ a')) := by
-  refine le_of_eq_add (d := monus (quo (two * m) (succ a')) (succ (two * quo m (succ a'))) +
-    monus (quo (two * n) (succ a')) (two * quo n (succ a'))) ?_
-  ipra_lc natEq (eq_add_of_le (two_quo_succ_le h₁)) + natEq (eq_add_of_le (two_quo_le (Γ := Γ) n a')) -
-    natEq (add_quo_ge h)
+  ipra_le sl (two_quo_succ_le h₁) + sl (two_quo_le (Γ := Γ) n a') with -natEq (add_quo_ge h)
 
 /-- The case with a carry, the second remainder being at least `a/2`. -/
 theorem case_ge₂ {m n a' : PTm k}
@@ -111,10 +96,7 @@ theorem case_ge₂ {m n a' : PTm k}
     (h₂ : Γ ⊢[PRAAx] le (succ a') (two * rem n (succ a'))) :
     Γ ⊢[PRAAx] le (quo m (succ a') + quo n (succ a') + quo (m + n) (succ a'))
       (quo (two * m) (succ a') + quo (two * n) (succ a')) := by
-  refine le_of_eq_add (d := monus (quo (two * m) (succ a')) (two * quo m (succ a')) +
-    monus (quo (two * n) (succ a')) (succ (two * quo n (succ a')))) ?_
-  ipra_lc natEq (eq_add_of_le (two_quo_le (Γ := Γ) m a')) + natEq (eq_add_of_le (two_quo_succ_le h₂)) -
-    natEq (add_quo_ge h)
+  ipra_le sl (two_quo_le (Γ := Γ) m a') + sl (two_quo_succ_le h₂) with -natEq (add_quo_ge h)
 
 /-- (7.15): `⌊m/a⌋ + ⌊n/a⌋ + ⌊(m + n)/a⌋ ≤ ⌊2m/a⌋ + ⌊2n/a⌋` for every `a ≥ 1`. -/
 theorem super_floor (m n a' : PTm k) :
