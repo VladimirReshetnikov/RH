@@ -1,4 +1,5 @@
 import IPRADerivations.Core.Order
+import IPRADerivations.Core.BinderTactics
 
 /-! Imported from the packet `analysis/constructive_computable_analysis_ipra_2026-11-20`, `lean/ZeroObject.lean`: the namespace is placed under `LeanProofs.IPRA.Analysis` and the `#print axioms` lines are dropped (the library audits axioms in `Checks/Axioms.lean`). -/
 
@@ -26,14 +27,18 @@ theorem branches (K C h Lm Um Lu Uv : PTm n)
     (laws : Γ ⊢[PRAAx] localLaws C h Lm Um Lu Uv) :
     Γ ⊢[PRAAx] admissibleBranch K C h Lm Um Lu Uv := by
   refine .orE (lt_or_le C (K+h)) ?_ ?_
-  · refine .orE (lt_or_le K (C+h)) ?_ ?_
-    · exact .orI₂ (.orI₂ (.andI (.andI Prf.hyp1 Prf.hyp0)
-        (.andI (le_of_add_le_add_right (le_trans laws.andE₂.andE₁.wk.wk (le_of_lt Prf.hyp1)))
-          (le_trans (le_of_lt Prf.hyp0) laws.andE₂.andE₂.wk.wk))))
-    · exact .orI₂ (.orI₁ (.andI (.andI Prf.hyp1 Prf.hyp0)
-        (le_trans laws.andE₁.andE₁.wk.wk Prf.hyp0)))
-  · exact .orI₁ (.andI Prf.hyp0
-      (le_of_add_le_add_right (le_trans Prf.hyp0 laws.andE₁.andE₂.wk)))
+  · ipra_branch hlt1 with [laws]
+    refine .orE (lt_or_le K (C+h)) ?_ ?_
+    · ipra_branch hlt2 with [hlt1, laws]
+      exact .orI₂ (.orI₂ (.andI (.andI hlt1 hlt2)
+        (.andI (le_of_add_le_add_right (le_trans laws.andE₂.andE₁ (le_of_lt hlt1)))
+          (le_trans (le_of_lt hlt2) laws.andE₂.andE₂))))
+    · ipra_branch hle2 with [hlt1, laws]
+      exact .orI₂ (.orI₁ (.andI (.andI hlt1 hle2)
+        (le_trans laws.andE₁.andE₁ hle2)))
+  · ipra_branch hle1 with [laws]
+    exact .orI₁ (.andI hle1
+      (le_of_add_le_add_right (le_trans hle1 laws.andE₁.andE₂)))
 
 
 def body : Fm PTm 7 :=

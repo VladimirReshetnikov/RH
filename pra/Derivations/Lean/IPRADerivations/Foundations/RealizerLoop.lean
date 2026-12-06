@@ -333,10 +333,7 @@ theorem checked_source_loop {X Y : Interface} {D : Code} (h : Laws X Y D) :
 theorem external_congr (X : Interface) (D : Code) {C C' q q' p p' : PTm n}
     (hC : Γ ⊢[PRAAx] C ≐ C') (hq : Γ ⊢[PRAAx] q ≐ q') (hp : Γ ⊢[PRAAx] p ≐ p')
     (h : Γ ⊢[PRAAx] external X D C q p) : Γ ⊢[PRAAx] external X D C' q' p' := by
-  have source : Γ ⊢[PRAAx] (external X D (var 0) (var 1) (var 2)).subst ![C, q, p] := by simpa using h
-  have out := Prf.eqSubst (external X D (var 0) (var 1) (var 2)) ![C, q, p] ![C', q', p']
-    (fun j => by fin_cases j <;> assumption) source
-  simpa using out
+  ipra_eqSubsts (external X D (var 0) (var 1) (var 2) : Fm PTm 3) with [hC, hq, hp] from h
 
 /-- Source guarded-loop elimination yields actual bounded-fold soundness. -/
 theorem fold_sound {X Y : Interface} {D : Code} (h : Laws X Y D) (C q p : PTm n)

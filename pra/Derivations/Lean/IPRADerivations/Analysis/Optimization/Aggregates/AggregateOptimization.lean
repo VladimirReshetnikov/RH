@@ -88,21 +88,11 @@ theorem mapContract_at (f : PR 3) (d A B x q r p t C D : PTm n)
       subst_argument, Syn.subst_var, Syn.inst_zero] using Prf.allE z h
   have eqs (i : Fin 6) : Γ ⊢[PRAAx] argument i z ≐ (![q,r,p,t,C,D] : Fin 6 → PTm n) i :=
     BoundedSyntax.projections_pack _ i
-  have current := Prf.eqSubst (mapInstance f (var 6) (var 7) (var 8) (var 9)
-      (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : Fm PTm 10)
-    (σ := ![argument 0 z,argument 1 z,argument 2 z,argument 3 z,argument 4 z,argument 5 z,d,A,B,x])
-    (σ' := ![q,r,p,t,C,D,d,A,B,x]) (fun i => by
-      fin_cases i
-      · exact eqs 0
-      · exact eqs 1
-      · exact eqs 2
-      · exact eqs 3
-      · exact eqs 4
-      · exact eqs 5
-      all_goals exact .eqRefl _)
-    (by simpa [subst_mapInstance] using raw)
   have contract : Γ ⊢[PRAAx] mapInstance f d A B x q r p t C D := by
-    simpa [subst_mapInstance] using current
+    ipra_eqSubsts (mapInstance f (var 6) (var 7) (var 8) (var 9)
+        (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : Fm PTm 10)
+      with [eqs 0, eqs 1, eqs 2, eqs 3, eqs 4, eqs 5, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _]
+      from raw using [subst_mapInstance]
   exact .impE contract hqr
 
 /-- The stage/data specialization is an actual fixed PR evaluator. -/
@@ -127,18 +117,13 @@ theorem stageValues_at (S : PR 2) (f : PR 3) (s i x : PTm n) :
   have base := toPR_eq (Γ := Γ)
     (evaluate f (entry (sample S (fstT (var 1)) (sndT (var 1))) (var 0))
       (fstT (var 1)) (sndT (var 1)) : PTm 2) ![i,pairT s x]
-  have args := Prf.eqCongr (Γ := Γ)
-    (evaluate f (entry (sample S (var 0) (var 2)) (var 1)) (var 0) (var 2) : PTm 3)
-    (σ := ![fstT (pairT s x),i,sndT (pairT s x)]) (σ' := ![s,i,x]) (fun j => by
-      fin_cases j
-      · exact fst_pair _ _
-      · exact .eqRefl _
-      · exact snd_pair _ _)
   have first : Γ ⊢[PRAAx] RationalArgmin.value (stageValues S f) i (pairT s x) ≐
       evaluate f (entry (sample S (fstT (pairT s x)) (sndT (pairT s x))) i)
         (fstT (pairT s x)) (sndT (pairT s x)) := by
     simpa [stageValues, RationalArgmin.value, ap2, subst_evaluate, subst_sample, subst_entry] using base
-  exact first.eqTrans (by simpa [subst_evaluate] using args)
+  refine first.eqTrans ?_
+  ipra_congr (evaluate f (entry (sample S (var 0) (var 2)) (var 1)) (var 0) (var 2) : PTm 3)
+    with [fst_pair _ _, .eqRefl _, snd_pair _ _] using [subst_evaluate]
 
 theorem minimum_index_range (S : PR 2) (f : PR 3) (s x : PTm n)
     (hS : Γ ⊢[PRAAx] nonempty S x) :

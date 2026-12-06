@@ -51,20 +51,28 @@ theorem tau_other (j i : PTm n) (h0 : Γ ⊢[PRAAx] neg (i ≐ j)) (h1 : Γ ⊢[
     Γ ⊢[PRAAx] tau j i ≐ i := (sel_zero (eqb_of_ne h0)).eqTrans (sel_zero (eqb_of_ne h1))
 theorem tau_involution (j i : PTm n) : Γ ⊢[PRAAx] tau j (tau j i) ≐ i := by
   refine .orE (eq_or_ne i j) ?_ ?_
-  · exact (tau_congr (.eqRefl _) ((tau_congr (.eqRefl _) Prf.hyp0).eqTrans (tau_left _))).eqTrans
-      ((tau_right _).eqTrans Prf.hyp0.eqSymm)
-  · refine .orE (eq_or_ne i (succ j)) ?_ ?_
-    · exact (tau_congr (.eqRefl _) ((tau_congr (.eqRefl _) Prf.hyp0).eqTrans (tau_right _))).eqTrans
-        ((tau_left _).eqTrans Prf.hyp0.eqSymm)
-    · exact (tau_congr (.eqRefl _) (tau_other _ _ Prf.hyp1 Prf.hyp0)).eqTrans (tau_other _ _ Prf.hyp1 Prf.hyp0)
+  · ipra_branch hij
+    exact (tau_congr (.eqRefl _) ((tau_congr (.eqRefl _) hij).eqTrans (tau_left _))).eqTrans
+      ((tau_right _).eqTrans hij.eqSymm)
+  · ipra_branch hne0
+    refine .orE (eq_or_ne i (succ j)) ?_ ?_
+    · ipra_branch his
+      exact (tau_congr (.eqRefl _) ((tau_congr (.eqRefl _) his).eqTrans (tau_right _))).eqTrans
+        ((tau_left _).eqTrans his.eqSymm)
+    · ipra_branch hne1 with [hne0]
+      exact (tau_congr (.eqRefl _) (tau_other _ _ hne0 hne1)).eqTrans (tau_other _ _ hne0 hne1)
 theorem tau_range (m j i : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] lt (tau j i) m := by
   refine .orE (eq_or_ne i j) ?_ ?_
-  · exact lt_congr ((tau_congr (.eqRefl _) Prf.hyp0).eqTrans (tau_left _)).eqSymm (.eqRefl _) hj.wk
-  · refine .orE (eq_or_ne i (succ j)) ?_ ?_
-    · exact lt_congr ((tau_congr (.eqRefl _) Prf.hyp0).eqTrans (tau_right _)).eqSymm (.eqRefl _)
-        (lt_of_le_of_lt (le_succ_self _) hj.wk.wk)
-    · exact lt_congr (tau_other _ _ Prf.hyp1 Prf.hyp0).eqSymm (.eqRefl _) hi.wk.wk
+  · ipra_branch hij with [hj]
+    exact lt_congr ((tau_congr (.eqRefl _) hij).eqTrans (tau_left _)).eqSymm (.eqRefl _) hj
+  · ipra_branch hne0 with [hj, hi]
+    refine .orE (eq_or_ne i (succ j)) ?_ ?_
+    · ipra_branch his with [hj]
+      exact lt_congr ((tau_congr (.eqRefl _) his).eqTrans (tau_right _)).eqSymm (.eqRefl _)
+        (lt_of_le_of_lt (le_succ_self _) hj)
+    · ipra_branch hne1 with [hne0, hi]
+      exact lt_congr (tau_other _ _ hne0 hne1).eqSymm (.eqRefl _) hi
 
 theorem tuple_body_at (P j i : PTm n) : Γ ⊢[PRAAx] inst2 tupleBody i (tupleData P j) ≐ entry P (tau j i) := by
   simpa only [tupleBody,inst2,subst_entry,subst_tau,subst_fstT,subst_sndT,Syn.subst_var,
@@ -76,13 +84,10 @@ theorem tuple_lookup (P m j i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAA
   (sequence_decode tupleBody hi).eqTrans (tuple_body_at _ _ _)
 theorem tuple_range (P m j : PTm n) (hP : Γ ⊢[PRAAx] RuntimePermutationWords.range P m)
     (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx] RuntimePermutationWords.range (swapTuple P m j) m := by
-  refine .allI (.impI ?_)
-  have ps : Γ.map Fm.shift ⊢[PRAAx] RuntimePermutationWords.range (Syn.shift P) (Syn.shift m) := by
-    simpa only [Fm.shift,RuntimePermutationWords.subst_range,Syn.shift] using hP.shift
-  have js : Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift
-  simpa only [Syn.shift,subst_swapTuple] using lt_congr (tuple_lookup _ _ _ _ Prf.hyp0).eqSymm (.eqRefl _)
-    (RuntimePermutationWords.range_at _ _ _ ps.wk (tau_range _ _ _ js.wk Prf.hyp0))
+  ipra_enter [live] with [hP, hj] using
+    [RuntimePermutationWords.subst_range, subst_swapTuple, subst_lt, ConciseIPRA.PTm.subst_succ]
+  exact lt_congr (tuple_lookup _ _ _ _ live).eqSymm (.eqRefl _)
+    (RuntimePermutationWords.range_at _ _ _ hP (tau_range _ _ _ hj live))
 theorem distinct_entries (P m i l : PTm n) (h : Γ ⊢[PRAAx] RuntimePermutationWords.distinct P m)
     (hi : Γ ⊢[PRAAx] lt i m) (hl : Γ ⊢[PRAAx] lt l m) (hne : Γ ⊢[PRAAx] neg (i ≐ l)) :
     Γ ⊢[PRAAx] neg (entry P i ≐ entry P l) :=
@@ -93,38 +98,22 @@ theorem distinct_entries (P m i l : PTm n) (h : Γ ⊢[PRAAx] RuntimePermutation
 theorem tuple_preserved (P m j : PTm n) (hP : Γ ⊢[PRAAx] RuntimePermutationWords.tuple P m)
     (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx] RuntimePermutationWords.tuple (swapTuple P m j) m := by
   refine .andI (tuple_length _ _ _) (.andI (tuple_range _ _ _ (.andE₁ (.andE₂ hP)) hj) ?_)
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (var 1) :: (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift).map Fm.shift
-  have ps : Δ ⊢[PRAAx] RuntimePermutationWords.tuple (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift m)) := by
-    simpa only [Δ,List.map_cons,Fm.shift,RuntimePermutationWords.subst_tuple,Syn.shift] using hP.shift.wk.shift.wk
-  have js0 : Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift
-  have js1 : lt (var 0) (Syn.shift m) :: Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := js0.wk
-  have js : Δ ⊢[PRAAx] lt (succ (Syn.shift (Syn.shift j))) (Syn.shift (Syn.shift m)) := by
-    simpa only [Δ,List.map_cons,Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using js1.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) := by
-    simpa only [Δ,List.map_cons,Fm.shift,subst_lt,Syn.subst_var,Syn.shift,Fin.succ_zero_eq_one] using
-      (Prf.hyp1 : Δ ⊢[PRAAx] Fm.shift (lt (var 0) (Syn.shift m)))
-  have hl : Δ ⊢[PRAAx] lt (var 0) (var 1) := Prf.hyp0
-  have hne : Δ ⊢[PRAAx] neg (tau (Syn.shift (Syn.shift j)) (var 1) ≐ tau (Syn.shift (Syn.shift j)) (var 0)) := by
-    refine .impI ?_
-    exact .impE (different_of_lt hl).wk
-      ((tau_involution _ _).wk.eqSymm.eqTrans ((tau_congr (.eqRefl _) Prf.hyp0).eqTrans (tau_involution _ _))).eqSymm
+  ipra_enter [hi, hl] with [ps := hP, js := hj] using
+    [List.map_cons, RuntimePermutationWords.subst_tuple, subst_swapTuple, subst_lt,
+      ConciseIPRA.PTm.subst_succ, Fin.succ_zero_eq_one]
   have no := distinct_entries _ _ _ _ (.andE₂ (.andE₂ ps)) (tau_range _ _ _ js hi)
-    (tau_range _ _ _ js (lt_of_lt_of_le hl (le_of_lt hi))) hne
-  have ei := tuple_lookup (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift j)) (var 1) hi
-  have el := tuple_lookup (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift j)) (var 0)
-    (lt_of_lt_of_le hl (le_of_lt hi))
-  have out : Δ ⊢[PRAAx] neg (entry (swapTuple (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift j))) (var 1) ≐
-      entry (swapTuple (Syn.shift (Syn.shift P)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift j))) (var 0)) :=
-    .impI (.impE no.wk (ei.wk.eqSymm.eqTrans (Prf.hyp0.eqTrans el.wk)))
-  simpa only [Δ,List.map_cons,Fm.shift,subst_lt,Syn.subst_var,Syn.shift,Fin.succ_zero_eq_one,subst_swapTuple] using out
+    (tau_range _ _ _ js (lt_of_lt_of_le hl (le_of_lt hi))) (by
+      ipra_enter [heq] with [hl]
+      exact .impE (different_of_lt hl)
+        ((tau_involution _ _).eqSymm.eqTrans ((tau_congr (.eqRefl _) heq).eqTrans (tau_involution _ _))).eqSymm)
+  ipra_enter [heq] with [no, hi, hl]
+  exact .impE no ((tuple_lookup _ _ _ (var 1) hi).eqSymm.eqTrans
+    (heq.eqTrans (tuple_lookup _ _ _ (var 0) (lt_of_lt_of_le hl (le_of_lt hi)))))
 
 theorem word_range (m w : PTm n) : Γ ⊢[PRAAx] RuntimePermutationWords.range (RuntimePermutationWords.word m w) m := by
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,RuntimePermutationWords.subst_word] using lt_congr
-    (RuntimePermutationWords.word_lookup _ _ _ Prf.hyp0).eqSymm (.eqRefl _)
-    (RuntimePermutationWords.digit_bound (Syn.shift m) (Syn.shift w) (var 0) Prf.hyp0)
+  ipra_enter [hi] using [RuntimePermutationWords.subst_word]
+  exact lt_congr (RuntimePermutationWords.word_lookup _ _ _ hi).eqSymm (.eqRefl _)
+    (RuntimePermutationWords.digit_bound _ _ (var 0) hi)
 theorem swapped_bound (m w j : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx]
     lt (swapWord m w j) (RuntimePermutationWords.horizon m) :=
   RuntimePermutationWords.encode_bound _ _ (tuple_range _ _ _ (word_range _ _) hj)
@@ -147,20 +136,13 @@ theorem swapped_permutation (m w j : PTm n) (h : Γ ⊢[PRAAx] RuntimePermutatio
 
 theorem word_involution (m w j : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m))
     (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx] swapWord m (swapWord m w j) j ≐ w := by
-  have js : Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := by
-    simpa only [Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift
   apply RuntimePermutationWords.word_unique m (swapWord m (swapWord m w j) j) w (swapped_bound _ _ _ hj) hw
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have e : Δ ⊢[PRAAx]
-      entry (RuntimePermutationWords.word (Syn.shift m) (swapWord (Syn.shift m) (swapWord (Syn.shift m) (Syn.shift w) (Syn.shift j)) (Syn.shift j))) (var 0) ≐
-        entry (RuntimePermutationWords.word (Syn.shift m) (Syn.shift w)) (var 0) :=
-    (RuntimePermutationWords.word_lookup _ _ _ Prf.hyp0).eqTrans
-      ((swapped_digit _ _ _ _ js.wk Prf.hyp0).eqTrans
-        ((swapped_digit _ _ _ _ js.wk (tau_range _ _ _ js.wk Prf.hyp0)).eqTrans
-          ((digit_congr (.eqRefl _) (.eqRefl _) (tau_involution _ _)).eqTrans
-            (RuntimePermutationWords.word_lookup _ _ _ Prf.hyp0).eqSymm)))
-  simpa only [Δ,Syn.shift,subst_swapWord,RuntimePermutationWords.subst_word] using e
+  ipra_enter [hi] with [js := hj] using [subst_lt, ConciseIPRA.PTm.subst_succ, subst_swapWord, RuntimePermutationWords.subst_word]
+  exact (RuntimePermutationWords.word_lookup _ _ _ hi).eqTrans
+    ((swapped_digit _ _ _ _ js hi).eqTrans
+      ((swapped_digit _ _ _ _ js (tau_range _ _ _ js hi)).eqTrans
+        ((digit_congr (.eqRefl _) (.eqRefl _) (tau_involution _ _)).eqTrans
+          (RuntimePermutationWords.word_lookup _ _ _ hi).eqSymm)))
 
 theorem retained_transport (m j t : PTm n) (ht : Γ ⊢[PRAAx] lt t (RuntimePermutationWords.count m))
     (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx]
@@ -206,10 +188,9 @@ theorem tau_after (j i : PTm n) (hi : Γ ⊢[PRAAx] le (succ (succ j)) i) : Γ �
 theorem swap_sum_prefix (g : PTm 2) (j x : PTm n) : Γ ⊢[PRAAx]
     ap2 (sumF (sumSwapBody g)) j (pairT j x) ≐ ap2 (sumF g) j x := by
   apply sum_congr_bounded
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_pairT] using
-    (sum_swap_body_at g (Syn.shift j) (var 0) (Syn.shift x)).eqTrans
-      (congrInst2 g (tau_before _ _ Prf.hyp0) (.eqRefl _))
+  ipra_enter [hi] using [subst_pairT]
+  exact (sum_swap_body_at g (Syn.shift j) (var 0) (Syn.shift x)).eqTrans
+    (congrInst2 g (tau_before _ _ hi) (.eqRefl _))
 theorem swap_sum_middle (g : PTm 2) (j x : PTm n) : Γ ⊢[PRAAx]
     ap2 (sumF (offB (sumSwapBody g))) two (pairT j (pairT j x)) ≐
       ap2 (sumF (offB g)) two (pairT j x) := by
@@ -233,15 +214,11 @@ theorem swap_sum_tail (g : PTm 2) (j t x : PTm n) : Γ ⊢[PRAAx]
     ap2 (sumF (offB (sumSwapBody g))) t (pairT (j+two) (pairT j x)) ≐
       ap2 (sumF (offB g)) t (pairT (j+two) x) := by
   apply sum_congr_bounded
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift t) :: Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] le (succ (succ (Syn.shift j))) (Syn.shift j+two+var 0) :=
-    le_congr (by ipra_ring) (.eqRefl _) (le_add_right (Syn.shift j+two) (var 0))
-  have e := (off_at (Γ := Δ) (sumSwapBody g) (Syn.shift j+two) (var 0) (pairT (Syn.shift j) (Syn.shift x))).eqTrans
+  ipra_enter [_hi] using [subst_pairT, PTm.subst_add, two, one]
+  exact (off_at (sumSwapBody g) (Syn.shift j+two) (var 0) (pairT (Syn.shift j) (Syn.shift x))).eqTrans
     ((sum_swap_body_at g (Syn.shift j) (Syn.shift j+two+var 0) (Syn.shift x)).eqTrans
-      ((congrInst2 g (tau_after _ _ h) (.eqRefl _)).eqTrans
+      ((congrInst2 g (tau_after _ _ (le_congr (by ipra_ring) (.eqRefl _) (le_add_right _ (var 0)))) (.eqRefl _)).eqTrans
         (off_at g (Syn.shift j+two) (var 0) (Syn.shift x)).eqSymm))
-  simpa only [Δ,Syn.shift,subst_pairT,PTm.subst_add,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using e
 
 theorem adjacent_sum (g : PTm 2) (m j x : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx]
     ap2 (sumF (sumSwapBody g)) m (pairT j x) ≐ ap2 (sumF g) m x := by
@@ -277,21 +254,28 @@ theorem tau_order_before_right (j i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ j))
 theorem tau_order_forward (j i l : PTm n) (hil : Γ ⊢[PRAAx] lt i l)
     (hpair : Γ ⊢[PRAAx] neg (pairT i l ≐ pairT j (succ j))) : Γ ⊢[PRAAx] lt (tau j i) (tau j l) := by
   refine .orE (eq_or_ne i j) ?_ ?_
-  · have hlt : (i ≐ j) :: Γ ⊢[PRAAx] lt j l := lt_congr Prf.hyp0 (.eqRefl _) hil.wk
-    have no : (i ≐ j) :: Γ ⊢[PRAAx] neg (l ≐ succ j) :=
-      .impI (.impE hpair.wk.wk (congrPairT Prf.hyp1 Prf.hyp0))
-    exact lt_congr (tau_congr (.eqRefl _) Prf.hyp0).eqSymm (.eqRefl _) (tau_order_left _ _ hlt no)
-  · refine .orE (eq_or_ne i (succ j)) ?_ ?_
-    · exact lt_congr (tau_congr (.eqRefl _) Prf.hyp0).eqSymm (.eqRefl _)
-        (tau_order_right _ _ (lt_congr Prf.hyp0 (.eqRefl _) hil.wk.wk))
-    · refine .orE (eq_or_ne l j) ?_ ?_
-      · exact lt_congr (.eqRefl _) (tau_congr (.eqRefl _) Prf.hyp0).eqSymm
-          (tau_order_before _ _ (lt_congr (.eqRefl _) Prf.hyp0 hil.wk.wk.wk))
-      · refine .orE (eq_or_ne l (succ j)) ?_ ?_
-        · exact lt_congr (.eqRefl _) (tau_congr (.eqRefl _) Prf.hyp0).eqSymm
-            (tau_order_before_right _ _ (lt_congr (.eqRefl _) Prf.hyp0 hil.wk.wk.wk.wk) (.hyp (by simp)))
-        · exact lt_congr (tau_other _ _ (.hyp (by simp)) (.hyp (by simp))).eqSymm
-            (tau_other _ _ (.hyp (by simp)) (.hyp (by simp))).eqSymm hil.wk.wk.wk.wk
+  · ipra_branch hij with [hil, hpair]
+    exact lt_congr (tau_congr (.eqRefl _) hij).eqSymm (.eqRefl _)
+      (tau_order_left _ _ (lt_congr hij (.eqRefl _) hil) (by
+        ipra_enter [hls] with [hpair, hij]
+        exact .impE hpair (congrPairT hij hls)))
+  · ipra_branch hni with [hil]
+    refine .orE (eq_or_ne i (succ j)) ?_ ?_
+    · ipra_branch his with [hil]
+      exact lt_congr (tau_congr (.eqRefl _) his).eqSymm (.eqRefl _)
+        (tau_order_right _ _ (lt_congr his (.eqRefl _) hil))
+    · ipra_branch hnis with [hil, hni]
+      refine .orE (eq_or_ne l j) ?_ ?_
+      · ipra_branch hlj with [hil]
+        exact lt_congr (.eqRefl _) (tau_congr (.eqRefl _) hlj).eqSymm
+          (tau_order_before _ _ (lt_congr (.eqRefl _) hlj hil))
+      · ipra_branch hnl with [hil, hni, hnis]
+        refine .orE (eq_or_ne l (succ j)) ?_ ?_
+        · ipra_branch hls with [hil, hni]
+          exact lt_congr (.eqRefl _) (tau_congr (.eqRefl _) hls).eqSymm
+            (tau_order_before_right _ _ (lt_congr (.eqRefl _) hls hil) hni)
+        · ipra_branch hnls with [hil, hni, hnis, hnl]
+          exact lt_congr (tau_other _ _ hni hnis).eqSymm (tau_other _ _ hnl hnls).eqSymm hil
 
 theorem tau_order_iff (j i l : PTm n)
     (hf : Γ ⊢[PRAAx] neg (pairT i l ≐ pairT j (succ j)))
@@ -316,10 +300,14 @@ theorem delta_one (i l a b : PTm n) (h : Γ ⊢[PRAAx] pairT i l ≐ pairT a b) 
   (congrMul (eqb_of_eq (pair_first h)) (eqb_of_eq (pair_second h))).eqTrans (one_mul _)
 theorem delta_zero (i l a b : PTm n) (h : Γ ⊢[PRAAx] neg (pairT i l ≐ pairT a b)) : Γ ⊢[PRAAx] pairDelta i l a b ≐ zero := by
   refine .orE (eq_or_ne i a) ?_ ?_
-  · refine .orE (eq_or_ne l b) ?_ ?_
-    · exact .botE _ (.impE h.wk.wk (congrPairT Prf.hyp1 Prf.hyp0))
-    · exact mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)
-  · exact mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)
+  · ipra_branch hia with [h]
+    refine .orE (eq_or_ne l b) ?_ ?_
+    · ipra_branch hlb with [hia, h]
+      exact .botE _ (.impE h (congrPairT hia hlb))
+    · ipra_branch hneb
+      exact mul_eq_zero_of_right (eqb_of_ne hneb)
+  · ipra_branch hnea
+    exact mul_eq_zero_of_left (eqb_of_ne hnea)
 theorem inversion_congr {m m' w w' i i' l l' : PTm n}
     (hm : Γ ⊢[PRAAx] m ≐ m') (hw : Γ ⊢[PRAAx] w ≐ w')
     (hi : Γ ⊢[PRAAx] i ≐ i') (hl : Γ ⊢[PRAAx] l ≐ l') : Γ ⊢[PRAAx]
@@ -369,49 +357,44 @@ theorem inversion_point_balance (m w j i l : PTm n) (hj : Γ ⊢[PRAAx] lt (succ
       RuntimePermutationWords.inversionBit m w (tau j i) (tau j l)+
         pairDelta i l j (succ j)*RuntimePermutationWords.inversionBit m (swapWord m w j) j (succ j) := by
   refine .orE (eq_or_ne (pairT i l) (pairT j (succ j))) ?_ ?_
-  · let Δ := (pairT i l ≐ pairT j (succ j)) :: Γ
-    have ep : Δ ⊢[PRAAx] pairT i l ≐ pairT j (succ j) := Prf.hyp0
-    have ef : Δ ⊢[PRAAx] RuntimePermutationWords.inversionBit m (swapWord m w j) i l ≐
+  · ipra_branch ep
+    have ef : _ ⊢[PRAAx] RuntimePermutationWords.inversionBit m (swapWord m w j) i l ≐
         RuntimePermutationWords.inversionBit m (swapWord m w j) j (succ j) :=
       inversion_congr (.eqRefl _) (.eqRefl _) (pair_first ep) (pair_second ep)
-    have er : Δ ⊢[PRAAx] RuntimePermutationWords.inversionBit m w (tau j i) (tau j l) ≐ zero :=
+    have er : _ ⊢[PRAAx] RuntimePermutationWords.inversionBit m w (tau j i) (tau j l) ≐ zero :=
       (inversion_congr (.eqRefl _) (.eqRefl _)
         ((tau_congr (.eqRefl _) (pair_first ep)).eqTrans (tau_left _))
         ((tau_congr (.eqRefl _) (pair_second ep)).eqTrans (tau_right _))).eqTrans
           (inversion_zero_position _ _ _ _ (le_succ_self _))
-    have no : Δ ⊢[PRAAx] neg (pairT i l ≐ pairT (succ j) j) := by
-      refine .impI ?_
-      exact .impE (different_of_lt (le_refl (succ j))).wk (pair_first (ep.wk.eqSymm.eqTrans Prf.hyp0))
     refine withEq ef fun a => withEq er fun b => withEq (delta_one _ _ _ _ ep) fun c =>
-      withEq (delta_zero _ _ _ _ no) fun d => ?_
+      withEq (delta_zero i l (succ j) j (by
+        ipra_enter [heq] with [ep]
+        exact .impE (different_of_lt (le_refl (succ j))) (pair_first (ep.eqSymm.eqTrans heq)))) fun d => ?_
     apply deriveNat
     ipra_simps
     rw [a,b,c,d]
     ring
-  · refine .orE (eq_or_ne (pairT i l) (pairT (succ j) j)) ?_ ?_
-    · let Δ := (pairT i l ≐ pairT (succ j) j) :: neg (pairT i l ≐ pairT j (succ j)) :: Γ
-      have ep : Δ ⊢[PRAAx] pairT i l ≐ pairT (succ j) j := Prf.hyp0
-      have ef : Δ ⊢[PRAAx] RuntimePermutationWords.inversionBit m (swapWord m w j) i l ≐ zero :=
+  · ipra_branch hne1 with [hj, hi, hl]
+    refine .orE (eq_or_ne (pairT i l) (pairT (succ j) j)) ?_ ?_
+    · ipra_branch ep with [hne1]
+      have ef : _ ⊢[PRAAx] RuntimePermutationWords.inversionBit m (swapWord m w j) i l ≐ zero :=
         (inversion_congr (.eqRefl _) (.eqRefl _) (pair_first ep) (pair_second ep)).eqTrans
           (inversion_zero_position _ _ _ _ (le_succ_self _))
-      have er : Δ ⊢[PRAAx] RuntimePermutationWords.inversionBit m w (tau j i) (tau j l) ≐
+      have er : _ ⊢[PRAAx] RuntimePermutationWords.inversionBit m w (tau j i) (tau j l) ≐
           RuntimePermutationWords.inversionBit m w j (succ j) :=
         inversion_congr (.eqRefl _) (.eqRefl _)
           ((tau_congr (.eqRefl _) (pair_first ep)).eqTrans (tau_right _))
           ((tau_congr (.eqRefl _) (pair_second ep)).eqTrans (tau_left _))
       refine withEq ef fun a => withEq er fun b => withEq (delta_one _ _ _ _ ep) fun c =>
-        withEq (delta_zero _ _ _ _ (Prf.hyp1 : Δ ⊢[PRAAx] neg (pairT i l ≐ pairT j (succ j)))) fun d => ?_
+        withEq (delta_zero _ _ _ _ hne1) fun d => ?_
       apply deriveNat
       ipra_simps
       rw [a,b,c,d]
       ring
-    · let Δ := neg (pairT i l ≐ pairT (succ j) j) :: neg (pairT i l ≐ pairT j (succ j)) :: Γ
-      have eq : Δ ⊢[PRAAx] RuntimePermutationWords.inversionBit m (swapWord m w j) i l ≐
-          RuntimePermutationWords.inversionBit m w (tau j i) (tau j l) :=
-        inversion_outside _ _ _ _ _ hj.wk.wk hi.wk.wk hl.wk.wk Prf.hyp1 Prf.hyp0
-      refine withEq eq fun a =>
-        withEq (delta_zero _ _ _ _ (Prf.hyp1 : Δ ⊢[PRAAx] neg (pairT i l ≐ pairT j (succ j)))) fun b =>
-        withEq (delta_zero _ _ _ _ (Prf.hyp0 : Δ ⊢[PRAAx] neg (pairT i l ≐ pairT (succ j) j))) fun c => ?_
+    · ipra_branch hne2 with [hj, hi, hl, hne1]
+      have eq := inversion_outside m w j i l hj hi hl hne1 hne2
+      refine withEq eq fun a => withEq (delta_zero _ _ _ _ hne1) fun b =>
+        withEq (delta_zero _ _ _ _ hne2) fun c => ?_
       apply deriveNat
       ipra_simps
       rw [a,b,c]
@@ -429,14 +412,10 @@ ipra_subst rowEqual [Syn.subst_shift, Syn.shift_subst]
 ipra_subst tableEqual [Syn.subst_shift, Syn.shift_subst]
 theorem row_equal_at (g h : PTm 3) (m p q i l : PTm n) (he : Γ ⊢[PRAAx] rowEqual g h m p q i)
     (hl : Γ ⊢[PRAAx] lt l m) : Γ ⊢[PRAAx] inst3 g i l p ≐ inst3 h i l q := by
-  have gate : Γ ⊢[PRAAx] lt l m ⟶ inst3 g i l p ≐ inst3 h i l q := by
-    ipra_simpa_inst [rowEqual,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_inst3] using he.allE l
-  exact .impE gate hl
+  ipra_elim he at l with [hl] using [rowEqual]
 theorem table_equal_row (g h : PTm 3) (m p q i : PTm n) (he : Γ ⊢[PRAAx] tableEqual g h m p q)
     (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx] rowEqual g h m p q i := by
-  have gate : Γ ⊢[PRAAx] lt i m ⟶ rowEqual g h m p q i := by
-    ipra_simpa_inst [tableEqual,Fm.subst_imp,subst_lt,subst_rowEqual] using he.allE i
-  exact .impE gate hi
+  ipra_elim he at i with [hi] using [tableEqual]
 
 theorem row_entry_at (g : PTm 3) (i l p : PTm n) : Γ ⊢[PRAAx] inst2 (rowB g) l (pairT i p) ≐ inst3 g i l p := by
   rw [inst2_rowB]
@@ -444,20 +423,14 @@ theorem row_entry_at (g : PTm 3) (i l p : PTm n) : Γ ⊢[PRAAx] inst2 (rowB g) 
 theorem row_sum_congr (g h : PTm 3) (m p q i : PTm n) (he : Γ ⊢[PRAAx] rowEqual g h m p q i) : Γ ⊢[PRAAx]
     ap2 (sumF (rowB g)) m (pairT i p) ≐ ap2 (sumF (rowB h)) m (pairT i q) := by
   apply sum_congr_bounded
-  refine .allI (.impI ?_)
-  have hs : Γ.map Fm.shift ⊢[PRAAx] rowEqual g h (Syn.shift m) (Syn.shift p) (Syn.shift q) (Syn.shift i) := by
-    simpa only [Fm.shift,subst_rowEqual,Syn.shift] using he.shift
-  simpa only [Syn.shift,subst_pairT] using (row_entry_at g (Syn.shift i) (var 0) (Syn.shift p)).eqTrans
-    ((row_equal_at g h _ _ _ _ _ hs.wk Prf.hyp0).eqTrans (row_entry_at h (Syn.shift i) (var 0) (Syn.shift q)).eqSymm)
+  ipra_enter [hl] with [hs := he] using [subst_rowEqual, subst_pairT]
+  exact (row_entry_at g _ _ _).eqTrans ((row_equal_at g h _ _ _ _ _ hs hl).eqTrans (row_entry_at h _ _ _).eqSymm)
 theorem double_congr (g h : PTm 3) (m p q : PTm n) (he : Γ ⊢[PRAAx] tableEqual g h m p q) : Γ ⊢[PRAAx]
     doubleSum g m p ≐ doubleSum h m q := by
   apply sum_congr_bounded
-  refine .allI (.impI ?_)
-  have hs : Γ.map Fm.shift ⊢[PRAAx] tableEqual g h (Syn.shift m) (Syn.shift p) (Syn.shift q) := by
-    simpa only [Fm.shift,subst_tableEqual,Syn.shift] using he.shift
-  simpa only [Syn.shift,subst_pairT] using (oB_at g (var 0) (Syn.shift m) (Syn.shift p)).eqTrans
-    ((row_sum_congr _ _ _ _ _ _ (table_equal_row _ _ _ _ _ _ hs.wk Prf.hyp0)).eqTrans
-      (oB_at h (var 0) (Syn.shift m) (Syn.shift q)).eqSymm)
+  ipra_enter [hi] with [hs := he] using [subst_tableEqual, subst_pairT]
+  exact (oB_at g _ _ _).eqTrans
+    ((row_sum_congr _ _ _ _ _ _ (table_equal_row _ _ _ _ _ _ hs hi)).eqTrans (oB_at h _ _ _).eqSymm)
 
 theorem double_add (g h : PTm 3) (m p : PTm n) : Γ ⊢[PRAAx]
     doubleSum (g+h) m p ≐ doubleSum g m p+doubleSum h m p := by
@@ -490,28 +463,18 @@ theorem row_swap_sum (g : PTm 3) (m j i p : PTm n) (hj : Γ ⊢[PRAAx] lt (succ 
   have bridge : Γ ⊢[PRAAx] ap2 (sumF (rowB (swapTable g))) m (pairT i (pairT j p)) ≐
       ap2 (sumF (sumSwapBody (rowB g))) m (pairT j (pairT (tau j i) p)) := by
     apply sum_congr_bounded
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 (rowB (swapTable g)) (var 0) (pairT (Syn.shift i) (pairT (Syn.shift j) (Syn.shift p))) ≐
-        inst2 (sumSwapBody (rowB g)) (var 0) (pairT (Syn.shift j) (pairT (tau (Syn.shift j) (Syn.shift i)) (Syn.shift p))) :=
-      (row_entry_at (swapTable g) _ _ _).eqTrans ((swap_table_at g _ _ _ _).eqTrans
-        ((row_entry_at g _ _ _).eqSymm.eqTrans (sum_swap_body_at (rowB g) _ _ _).eqSymm))
-    simpa only [Δ,Syn.shift,subst_pairT,subst_tau] using e
+    ipra_enter [_hi] using [subst_pairT, subst_tau]
+    exact (row_entry_at (swapTable g) _ _ _).eqTrans ((swap_table_at g _ _ _ _).eqTrans
+      ((row_entry_at g _ _ _).eqSymm.eqTrans (sum_swap_body_at (rowB g) _ _ _).eqSymm))
   exact bridge.eqTrans (adjacent_sum (rowB g) _ _ _ hj)
 theorem double_swap (g : PTm 3) (m j p : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx]
     doubleSum (swapTable g) m (pairT j p) ≐ doubleSum g m p := by
   have bridge : Γ ⊢[PRAAx] doubleSum (swapTable g) m (pairT j p) ≐
       ap2 (sumF (sumSwapBody (oB g))) m (pairT j (pairT m p)) := by
     apply sum_congr_bounded
-    refine .allI (.impI ?_)
-    have js : Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := by
-      simpa only [Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 (oB (swapTable g)) (var 0) (pairT (Syn.shift m) (pairT (Syn.shift j) (Syn.shift p))) ≐
-        inst2 (sumSwapBody (oB g)) (var 0) (pairT (Syn.shift j) (pairT (Syn.shift m) (Syn.shift p))) :=
-      (oB_at (swapTable g) _ _ _).eqTrans ((row_swap_sum g _ _ _ _ js.wk).eqTrans
-        ((oB_at g _ _ _).eqSymm.eqTrans (sum_swap_body_at (oB g) _ _ _).eqSymm))
-    simpa only [Δ,Syn.shift,subst_pairT] using e
+    ipra_enter [_hi] with [js := hj] using [subst_pairT, subst_lt, ConciseIPRA.PTm.subst_succ]
+    exact (oB_at (swapTable g) _ _ _).eqTrans ((row_swap_sum g _ _ _ _ js).eqTrans
+      ((oB_at g _ _ _).eqSymm.eqTrans (sum_swap_body_at (oB g) _ _ _).eqSymm))
   exact bridge.eqTrans (adjacent_sum (oB g) _ _ _ hj)
 
 def deltaData (a b v : PTm n) : PTm n := pairT a (pairT b v)
@@ -545,27 +508,17 @@ theorem row_delta (m a b v i : PTm n) (hb : Γ ⊢[PRAAx] lt b m) : Γ ⊢[PRAAx
   have bridge : Γ ⊢[PRAAx] ap2 (sumF (rowB deltaTable)) m (pairT i (deltaData a b v)) ≐
       ap2 (sumF (dB (var 1 : PTm 2))) m (pairT b (eqb i a*v)) := by
     apply sum_congr_bounded
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 (rowB deltaTable) (var 0) (pairT (Syn.shift i) (deltaData (Syn.shift a) (Syn.shift b) (Syn.shift v))) ≐
-        inst2 (dB (var 1 : PTm 2)) (var 0) (pairT (Syn.shift b) (eqb (Syn.shift i) (Syn.shift a)*Syn.shift v)) :=
-      (row_entry_at deltaTable _ _ _).eqTrans ((delta_table_at _ _ _ _ _).eqTrans
-        ((delta_pair_reorder _ _ _ _ _).eqTrans (delta_body_at _ _ _).eqSymm))
-    simpa only [Δ,Syn.shift,subst_pairT,subst_deltaData,PTm.subst_mul,subst_eqb] using e
+    ipra_enter [_hi] using [subst_pairT, subst_deltaData, PTm.subst_mul, subst_eqb]
+    exact (row_entry_at deltaTable _ _ _).eqTrans ((delta_table_at _ _ _ _ _).eqTrans
+      ((delta_pair_reorder _ _ _ _ _).eqTrans (delta_body_at _ _ _).eqSymm))
   exact bridge.eqTrans (by simpa only [inst2,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.head_cons] using sum_delta (var 1 : PTm 2) (x := eqb i a*v) hb)
 theorem double_delta (m a b v : PTm n) (ha : Γ ⊢[PRAAx] lt a m) (hb : Γ ⊢[PRAAx] lt b m) : Γ ⊢[PRAAx]
     doubleSum deltaTable m (deltaData a b v) ≐ v := by
   have bridge : Γ ⊢[PRAAx] doubleSum deltaTable m (deltaData a b v) ≐ ap2 (sumF (dB (var 1 : PTm 2))) m (pairT a v) := by
     apply sum_congr_bounded
-    refine .allI (.impI ?_)
-    have bs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift b) (Syn.shift m) := by
-      simpa only [Fm.shift,subst_lt,Syn.shift] using hb.shift
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] inst2 (oB deltaTable) (var 0) (pairT (Syn.shift m) (deltaData (Syn.shift a) (Syn.shift b) (Syn.shift v))) ≐
-        inst2 (dB (var 1 : PTm 2)) (var 0) (pairT (Syn.shift a) (Syn.shift v)) :=
-      (oB_at deltaTable _ _ _).eqTrans ((row_delta _ _ _ _ _ bs.wk).eqTrans
-        ((congrMul (eqb_symmetric _ _) (.eqRefl _)).eqTrans (delta_body_at _ _ _).eqSymm))
-    simpa only [Δ,Syn.shift,subst_pairT,subst_deltaData] using e
+    ipra_enter [_hi] with [bs := hb] using [subst_pairT, subst_deltaData, subst_lt]
+    exact (oB_at deltaTable _ _ _).eqTrans ((row_delta _ _ _ _ _ bs).eqTrans
+      ((congrMul (eqb_symmetric _ _) (.eqRefl _)).eqTrans (delta_body_at _ _ _).eqSymm))
   exact bridge.eqTrans (by simpa only [inst2,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.head_cons] using sum_delta (var 1 : PTm 2) (x := v) ha)
 
 def inversionTable : PTm 3 := RuntimePermutationWords.inversionBit (sndT (var 2)) (fstT (var 2)) (var 0) (var 1)
@@ -577,21 +530,13 @@ theorem inversion_table_at (m w i l : PTm n) : Γ ⊢[PRAAx]
 theorem inversion_row_bridge (m w i : PTm n) : Γ ⊢[PRAAx]
     ap2 (sumF (rowB inversionTable)) m (pairT i (RuntimePermutationWords.data m w)) ≐ RuntimePermutationWords.rowPrefix m w i m := by
   apply sum_congr_bounded
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have e : Δ ⊢[PRAAx] inst2 (rowB inversionTable) (var 0) (pairT (Syn.shift i) (RuntimePermutationWords.data (Syn.shift m) (Syn.shift w))) ≐
-      inst2 RuntimePermutationWords.inversionColumn (var 0) (pairT (Syn.shift i) (RuntimePermutationWords.data (Syn.shift m) (Syn.shift w))) :=
-    (row_entry_at inversionTable _ _ _).eqTrans ((inversion_table_at _ _ _ _).eqTrans (RuntimePermutationWords.inversion_column_at _ _ _ _).eqSymm)
-  simpa only [Δ,Syn.shift,subst_pairT,RuntimePermutationWords.subst_data] using e
+  ipra_enter [_hi] using [subst_pairT, RuntimePermutationWords.subst_data]
+  exact (row_entry_at inversionTable _ _ _).eqTrans ((inversion_table_at _ _ _ _).eqTrans (RuntimePermutationWords.inversion_column_at _ _ _ _).eqSymm)
 theorem inversion_double_bridge (m w : PTm n) : Γ ⊢[PRAAx]
     doubleSum inversionTable m (RuntimePermutationWords.data m w) ≐ RuntimePermutationWords.inversions m w := by
   apply sum_congr_bounded
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have e : Δ ⊢[PRAAx] inst2 (oB inversionTable) (var 0) (pairT (Syn.shift m) (RuntimePermutationWords.data (Syn.shift m) (Syn.shift w))) ≐
-      inst2 RuntimePermutationWords.inversionRow (var 0) (RuntimePermutationWords.data (Syn.shift m) (Syn.shift w)) :=
-    (oB_at inversionTable _ _ _).eqTrans ((inversion_row_bridge _ _ _).eqTrans (RuntimePermutationWords.inversion_row_at _ _ _).eqSymm)
-  simpa only [Δ,Syn.shift,subst_pairT,RuntimePermutationWords.subst_data] using e
+  ipra_enter [_hi] using [subst_pairT, RuntimePermutationWords.subst_data]
+  exact (oB_at inversionTable _ _ _).eqTrans ((inversion_row_bridge _ _ _).eqTrans (RuntimePermutationWords.inversion_row_at _ _ _).eqSymm)
 
 /-! Fixed-syntax reparameterization keeps all numerical data inside actual
 unary bodies. It introduces no evaluator or semantic composition premise. -/

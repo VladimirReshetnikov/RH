@@ -1,4 +1,5 @@
 import IPRADerivations.Foundations.SequenceComposition
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Composition of bounded finite-query certificate realizers
@@ -38,13 +39,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def ap4 (f : PR 4) (a b c d : PTm n) : PTm n := app f ![a, b, c, d]
 
-@[simp] theorem subst_ap4 {m : ℕ} (σ : Fin n → PTm m) (f : PR 4) (a b c d : PTm n) :
-    Syn.subst σ (ap4 f a b c d) = ap4 f (Syn.subst σ a) (Syn.subst σ b)
-      (Syn.subst σ c) (Syn.subst σ d) := by
-  show app _ _ = app _ _
-  congr 1
-  funext i
-  fin_cases i <;> rfl
+ipra_subst ap4
 
 alias pair_congr := Common.congrPairT
 
@@ -59,15 +54,12 @@ theorem stack_mono (f g : PTm 2) (N x y : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] le (stack f N x) (stack g N y) := by
-  let P := le (stack f (var 0) (Syn.shift x)) (stack g (var 0) (Syn.shift y))
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simp only [P, subst_le, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      exact le_congr (stack_zero f x).eqSymm (stack_zero g y).eqSymm (le_refl zero)
-    · simp only [P, subst_le, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      exact .impI (le_congr (stack_succ _ _ _).eqSymm (stack_succ _ _ _).eqSymm
-        (pair_mono (.impE h.allOpen.wk.wk Prf.hyp0) Prf.hyp1))
-  simpa only [P, subst_le, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atBound
+  ipra_qfind_upto N with (le (stack f (var 0) (Syn.shift x)) (stack g (var 0) (Syn.shift y)))
+      (le_QF _ _) [subst_le, subst_ap2]
+  · exact le_congr (stack_zero f x).eqSymm (stack_zero g y).eqSymm (le_refl zero)
+  · ipra_step [ih, hlt]
+    exact le_congr (stack_succ _ _ _).eqSymm (stack_succ _ _ _).eqSymm
+      (pair_mono (.impE h.allOpen.wk.wk hlt) ih)
 
 theorem sequence_mono (f g : PTm 2) (N x y : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
@@ -90,18 +82,13 @@ def valid (X : Interface) (c q p : PTm n) : Fm PTm n :=
 def related (X : Interface) (c c' q p : PTm n) : Fm PTm n :=
   ap4 X.related (ap3 X.observe c q p) (ap3 X.observe c' q p) q p ≐ one
 
-@[simp] theorem subst_valid {m : ℕ} (σ : Fin n → PTm m) (X : Interface) (c q p : PTm n) :
-    (valid X c q p).subst σ = valid X (Syn.subst σ c) (Syn.subst σ q) (Syn.subst σ p) := by
-  simp [valid]
+ipra_subst valid
 ipra_subst related
 
 theorem valid_congr (X : Interface) {c c' q q' p p' : PTm n}
     (hc : Γ ⊢[PRAAx] c ≐ c') (hq : Γ ⊢[PRAAx] q ≐ q') (hp : Γ ⊢[PRAAx] p ≐ p')
     (h : Γ ⊢[PRAAx] valid X c q p) : Γ ⊢[PRAAx] valid X c' q' p' := by
-  have hs : Γ ⊢[PRAAx] (valid X (var 0) (var 1) (var 2)).subst ![c, q, p] := by simpa using h
-  have out := Prf.eqSubst (valid X (var 0) (var 1) (var 2)) ![c, q, p] ![c', q', p']
-    (fun i => by fin_cases i <;> assumption) hs
-  simpa using out
+  ipra_eqSubsts (valid X (var 0) (var 1) (var 2) : Fm PTm 3) with [hc, hq, hp] from h
 
 #print axioms sequence_mono
 
@@ -427,11 +414,7 @@ theorem related_congr (X : Interface) {c c' d d' q q' p p' : PTm n}
     (hc : Γ ⊢[PRAAx] c ≐ c') (hd : Γ ⊢[PRAAx] d ≐ d')
     (hq : Γ ⊢[PRAAx] q ≐ q') (hp : Γ ⊢[PRAAx] p ≐ p')
     (h : Γ ⊢[PRAAx] related X c d q p) : Γ ⊢[PRAAx] related X c' d' q' p' := by
-  have source : Γ ⊢[PRAAx] (related X (var 0) (var 1) (var 2) (var 3)).subst ![c, d, q, p] := by
-    simpa using h
-  have out := Prf.eqSubst (related X (var 0) (var 1) (var 2) (var 3)) ![c, d, q, p] ![c', d', q', p']
-    (fun i => by fin_cases i <;> assumption) source
-  simpa using out
+  ipra_eqSubsts (related X (var 0) (var 1) (var 2) (var 3) : Fm PTm 4) with [hc, hd, hq, hp] from h
 
 /-- Literal local sequents are inputs. Global composed soundness and
 stability are derived from them, not supplied as fields. `guard` retains
@@ -689,19 +672,13 @@ theorem residuals_R {X Y Z : Interface} (R : Realizer X Y) (S : Realizer Y Z) (q
 theorem masterValid_congr (X : Interface) {demands demands' C C' p p' : PTm n}
     (hd : Γ ⊢[PRAAx] demands ≐ demands') (hc : Γ ⊢[PRAAx] C ≐ C') (hp : Γ ⊢[PRAAx] p ≐ p')
     (h : Γ ⊢[PRAAx] masterValid X demands C p) : Γ ⊢[PRAAx] masterValid X demands' C' p' := by
-  have source : Γ ⊢[PRAAx] (masterValid X (var 0) (var 1) (var 2)).subst ![demands, C, p] := by simpa using h
-  have out := Prf.eqSubst (masterValid X (var 0) (var 1) (var 2)) ![demands, C, p] ![demands', C', p']
-    (fun i => by fin_cases i <;> assumption) source
-  simpa using out
+  ipra_eqSubsts (masterValid X (var 0) (var 1) (var 2) : Fm PTm 3) with [hd, hc, hp] from h
 
 theorem masterRelated_congr (X : Interface) {demands demands' C C' D D' p p' : PTm n}
     (hd : Γ ⊢[PRAAx] demands ≐ demands') (hc : Γ ⊢[PRAAx] C ≐ C')
     (hD : Γ ⊢[PRAAx] D ≐ D') (hp : Γ ⊢[PRAAx] p ≐ p')
     (h : Γ ⊢[PRAAx] masterRelated X demands C D p) : Γ ⊢[PRAAx] masterRelated X demands' C' D' p' := by
-  have source : Γ ⊢[PRAAx] (masterRelated X (var 0) (var 1) (var 2) (var 3)).subst ![demands, C, D, p] := by simpa using h
-  have out := Prf.eqSubst (masterRelated X (var 0) (var 1) (var 2) (var 3))
-    ![demands, C, D, p] ![demands', C', D', p'] (fun i => by fin_cases i <;> assumption) source
-  simpa using out
+  ipra_eqSubsts (masterRelated X (var 0) (var 1) (var 2) (var 3) : Fm PTm 4) with [hd, hc, hD, hp] from h
 
 theorem composed_sound {X Y Z : Interface} (R : Realizer X Y) (S : Realizer Y Z) (C q p : PTm n)
     (hguard : Γ ⊢[PRAAx] queryAt (compositeGuard R S) q p)

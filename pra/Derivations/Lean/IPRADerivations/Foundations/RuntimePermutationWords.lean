@@ -1,6 +1,7 @@
 import IPRADerivations.Foundations.MixedRadixExpansion
 import IPRADerivations.Foundations.FilteredEnumerationCode
 import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Numeric permutation words for the runtime determinant
@@ -88,30 +89,20 @@ theorem word_lookup (m w i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx]
 
 theorem range_at (P m i : PTm n) (h : Γ ⊢[PRAAx] range P m) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx]
     lt (entry P i) m := by
-  have gate : Γ ⊢[PRAAx] lt i m ⟶ lt (entry P i) m := by
-    ipra_simpa_inst [range,Fm.subst_imp,subst_lt,subst_entry] using h.allE i
-  exact .impE gate hi
+  ipra_elim h at i with [hi] using [range]
 theorem entries_at (P Q m i : PTm n) (h : Γ ⊢[PRAAx] entriesEqual P Q m) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx]
     entry P i ≐ entry Q i := by
-  have gate : Γ ⊢[PRAAx] lt i m ⟶ entry P i ≐ entry Q i := by
-    ipra_simpa_inst [entriesEqual,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_entry] using h.allE i
-  exact .impE gate hi
+  ipra_elim h at i with [hi] using [entriesEqual]
 theorem distinct_at (P m i j : PTm n) (h : Γ ⊢[PRAAx] distinct P m)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j i) : Γ ⊢[PRAAx] neg (entry P i ≐ entry P j) := by
-  have outer : Γ ⊢[PRAAx] lt i m ⟶ distinctFrom P i := by
-    ipra_simpa_inst [distinct,Fm.subst_imp,subst_lt,subst_distinctFrom] using h.allE i
-  have gate : Γ ⊢[PRAAx] lt j i ⟶ neg (entry P i ≐ entry P j) := by
-    simpa [distinctFrom,neg] using (Prf.impE outer hi).allE j
-  exact .impE gate hj
+  have hfrom : Γ ⊢[PRAAx] distinctFrom P i := by ipra_elim h at i with [hi] using [distinct]
+  ipra_elim hfrom at j with [hj] using [distinctFrom, neg]
 
 theorem encode_bound (P m : PTm n) (h : Γ ⊢[PRAAx] range P m) : Γ ⊢[PRAAx] lt (encode P m) (horizon m) := by
   have all : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
       lt (inst2 vectorBody (var 0) (Syn.shift (data m P))) (inst2 radixBody (var 0) (Syn.shift (data m P)))) := by
-    refine .allI (.impI ?_)
-    have hs : Γ.map Fm.shift ⊢[PRAAx] range (Syn.shift P) (Syn.shift m) := by
-      simpa only [Fm.shift,subst_range,Syn.shift] using h.shift
-    simpa only [Syn.shift,subst_data] using lt_congr (vector_at _ _ _).eqSymm (radix_at _ _ _).eqSymm
-      (range_at _ _ _ hs.wk Prf.hyp0)
+    ipra_enter [hi] with [hs := h] using [subst_range, subst_data]
+    exact lt_congr (vector_at _ _ _).eqSymm (radix_at _ _ _).eqSymm (range_at _ _ _ hs hi)
   exact lt_congr (.eqRefl _) (places m P m) (MixedRadix.code_lt _ _ _ _ all)
 
 theorem suffix_balance (m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx]
@@ -361,15 +352,8 @@ theorem inversion_column_at (m w i j : PTm n) : Γ ⊢[PRAAx]
     inst2 inversionColumn j (pairT i (data m w)) ≐ inversionBit m w i j := by
   simp only [inversionColumn,inst2,subst_inversionBit,subst_sndT,subst_fstT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,data]
-  simpa using
-    Prf.eqCongr (Γ := Γ) (inversionBit (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    (σ := ![sndT (sndT (pairT i (pairT w m))),fstT (sndT (pairT i (pairT w m))),fstT (pairT i (pairT w m)),j])
-    (σ' := ![m,w,i,j]) (fun k => by
-      fin_cases k
-      · exact Prf.sndE (snd_pair _ _)
-      · exact Prf.fstE (snd_pair _ _)
-      · exact fst_pair _ _
-      · exact .eqRefl _)
+  ipra_congr (inversionBit (var 0) (var 1) (var 2) (var 3) : PTm 4) with
+    [Prf.sndE (snd_pair _ _), Prf.fstE (snd_pair _ _), fst_pair _ _, .eqRefl _]
 theorem inversion_row_at (m w i : PTm n) : Γ ⊢[PRAAx]
     inst2 inversionRow i (data m w) ≐ rowPrefix m w i m := by
   simp only [inversionRow,inst2,subst_rowPrefix,subst_sndT,subst_fstT,Syn.subst_var,

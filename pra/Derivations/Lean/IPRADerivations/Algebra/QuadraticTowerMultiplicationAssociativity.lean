@@ -1,5 +1,6 @@
 import IPRADerivations.Algebra.QuadraticTowerMultiplicationDistributivity
 import IPRADerivations.Algebra.QuadraticTowerMultiplicationRecurrence
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Associativity of the actual numerical tower multiplication
@@ -389,9 +390,8 @@ theorem base_associative (B D A C E s : PTm n) (hCap : Γ ⊢[PRAAx] le (product
   exact left.eqTrans ((QuadraticTowerOperandProperness.singleton_congr (RationalAlgebra.multiply_associative _ _ _)).eqTrans right.eqSymm)
 
 theorem local_base (B D : PTm n) : Γ ⊢[PRAAx] localLaw zero B D (QuadraticTowerMultiplicationTable.base B) := by
-  refine .allI (.impI (.allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))))))))
-  simp [Fm.shift, Syn.shift]
-  exact base_associative _ _ _ _ _ _ (.hyp (by simp)) Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0
+  ipra_enter [_hb, _hu, _hv, _hw, hCap, hD, ha, hc, he]
+  exact base_associative _ _ _ _ _ _ hCap hD ha hc he
 
 theorem local_step (h B D T : PTm n)
     (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) D T)
@@ -399,13 +399,8 @@ theorem local_step (h B D T : PTm n)
     (hDist : Γ ⊢[PRAAx] QuadraticTowerMultiplicationDistributivity.localLaw h (budget h B D) D T)
     (hHeight : Γ ⊢[PRAAx] QuadraticTowerMultiplicationHeight.localLaw h (budget h B D) D T) : Γ ⊢[PRAAx]
     localLaw (succ h) B D (QuadraticTowerMultiplicationTable.step h B T D) := by
-  have ls := hL.shift.shift.shift.shift; have cs := hComm.shift.shift.shift.shift
-  have ds := hDist.shift.shift.shift.shift; have hs := hHeight.shift.shift.shift.shift
-  refine .allI (.impI (.allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))))))))
-  simp [Fm.shift, Syn.shift] at ls cs ds hs ⊢
-  exact step_associative _ _ _ _ _ _ _ _ ls.wk.wk.wk.wk.wk.wk.wk.wk.wk
-    cs.wk.wk.wk.wk.wk.wk.wk.wk.wk ds.wk.wk.wk.wk.wk.wk.wk.wk.wk hs.wk.wk.wk.wk.wk.wk.wk.wk.wk
-    (.hyp (by simp)) Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0
+  ipra_enter [_hb, _hu, _hv, _hw, hCap, hD, ha, hc, he] with [hL, hComm, hDist, hHeight]
+  exact step_associative _ _ _ _ _ _ _ _ hL hComm hDist hHeight hCap hD ha hc he
 
 def towerLaw : QuadraticTowerMultiplicationHeight.TowerLaw :=
   ⟨localLaw, localSyntax, local_formula, subst_localLaw⟩
