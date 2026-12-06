@@ -122,7 +122,7 @@ private theorem fraction_bounded (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     ring
   exact le_congr (congrMul (.eqRefl _) e).eqSymm (by ipra_ring) (le_refl ((B*B)*(A*A)))
 
-private theorem raised_power (f : PR 2) (t N R y allowance : PTm n)
+theorem raised_power (f : PR 2) (t N R y allowance : PTm n)
     (hf : Γ ⊢[PRAAx] input f R y)
     (hr : Γ ⊢[PRAAx] realSamples (expF f) (singleData N R y)) :
     Γ ⊢[PRAAx] distanceBounded (power (embed (raisedCapWith f t N R y allowance)) N) (point f t (succ N) N R y)
