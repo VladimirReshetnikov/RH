@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowSignedTransfer
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedComparison
 
 /-! Combine the signed bound at the selected integer cutoff with the
 same-cutoff determinant comparison in the one-sided argument. -/
@@ -22,6 +23,7 @@ open PrimeRemainderWindowPointwiseGrowth (harmonic_log_at_row_power)
 open PrimeRemainderWindowRowCutoff (rowCutoff)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalSignedComparison (lowerVolume main_inequality_from_original_rank upperVolume)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -104,5 +106,58 @@ theorem near_remainder_of_selected_far (near : SmoothingData) (f g : Data)
   have hF := ordinary_cutoff_denominator_positive f.arithmetic N x hN hqf
   have hG := ordinary_cutoff_denominator_positive g.arithmetic N x hN hqg
   exact Common.mul_cancel_le (positive_product _ _ hF hG) (le_of_add_le_add_right cleared)
+
+/-- Pay the original near remainder using the terminal rank and the two
+rounded volume comparisons on the same ordinary cutoffs. -/
+theorem near_remainder_of_terminal_volumes (near : SmoothingData) (f g : Data)
+    (x N cp cn U V B m logB logDen r dim level height vp vm gp gm eu el : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N)
+    (hU : Γ ⊢[PRAAx] le one U)
+    (hqf : Γ ⊢[PRAAx] le one (scalarAt f.arithmetic.modulus x))
+    (hqg : Γ ⊢[PRAAx] le one (scalarAt g.arithmetic.modulus x))
+    (hr : Γ ⊢[PRAAx] le one r) (hrv : Γ ⊢[PRAAx] le r dim)
+    (hLevel : Γ ⊢[PRAAx] le (num 5) level)
+    (rank : Γ ⊢[PRAAx] le ((two*(N*N)*level)*dim) ((two*(N*N)*level+one)*r))
+    (far :
+      let y := pairT N x
+      let df := atCutoff f.arithmetic
+      let dg := atCutoff g.arithmetic
+      let F := remainderDen df y
+      let G := remainderDen dg y
+      let P := remainderPos df y (scalarAt f.centerNeg x)
+      let M := remainderNeg df y (scalarAt f.centerPos x)
+      let R := remainderPos dg y (scalarAt g.centerNeg x)
+      let S := remainderNeg dg y (scalarAt g.centerPos x)
+      Γ ⊢[PRAAx] le (B*(U*G*P+V*F*S)) (B*(U*G*M+V*F*R)+(num 3*U+two*V)*F*G))
+    (volumes :
+      let y := pairT N x
+      let df := atCutoff f.arithmetic
+      let dg := atCutoff g.arithmetic
+      let F := remainderDen df y
+      let G := remainderDen dg y
+      let P := remainderPos df y (scalarAt f.centerNeg x)
+      let M := remainderNeg df y (scalarAt f.centerPos x)
+      let R := remainderPos dg y (scalarAt g.centerNeg x)
+      let S := remainderNeg dg y (scalarAt g.centerPos x)
+      let D := remainderDen near x
+      let J := U*(m*pw logDen (num 4))
+      let t := J*(U*F*G*remainderPos near x cn+D*(U*G*M+V*F*R))
+      let s := J*(U*F*G*remainderNeg near x cp+D*(U*G*P+V*F*S))
+      let loss := (phi (scalarAt near.modulus x)*V*pw logB (num 4))*(D*U*F*G)
+      Γ ⊢[PRAAx] le (num 10*(eu+el)) (r*loss) ⋏
+        upperVolume r height loss t s vp vm gp gm eu ⋏ lowerVolume r dim height loss vp vm gp gm el) :
+    let D := remainderDen near x
+    let A := remainderPos near x cn
+    let C := remainderNeg near x cp
+    let J := m*pw logDen (num 4)
+    let H := num 11*phi (scalarAt near.modulus x)*V*pw logB (num 4)
+    Γ ⊢[PRAAx] le (B*J*U*A)
+      (B*J*U*C+D*(B*H+J*(num 3*U+two*V))) := by
+  intro D A C J H
+  have comparison := main_inequality_from_original_rank hr hrv hN hLevel rank
+    volumes.andE₁ volumes.andE₂.andE₁ volumes.andE₂.andE₂
+  have nearBound := near_remainder_of_selected_far near f g x N cp cn U V B H (U*J) hN hqf hqg far
+    (le_congr (.eqRefl _) (by unfold H J; ipra_ring) comparison)
+  exact Common.mul_cancel_le hU (le_congr (by ipra_ring) (by ipra_ring) nearBound)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderOneSidedTransfer
