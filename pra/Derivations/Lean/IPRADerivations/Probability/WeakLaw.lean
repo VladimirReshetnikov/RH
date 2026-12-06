@@ -2,6 +2,9 @@ import IPRADerivations.Probability.ProductPower
 import IPRADerivations.Probability.ExpectationCorollaries
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 import IPRADerivations.DiophantineNumberTheory.SquareArea
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # The weak law and Monte Carlo frequencies
@@ -92,30 +95,18 @@ theorem sb_at (t K R C p : PTm n) :
 
 theorem dz_at (t K R C p : PTm n) :
     Γ ⊢[PRAAx] inst2 (dz X) t (pairT (pairT K (pairT R C)) p) ≐ ad (K * inst2 (SB X) t p) R := by
-  have e : inst2 (dz X) t (pairT (pairT K (pairT R C)) p) =
-      ad (fstT (fstT (pairT (pairT K (pairT R C)) p)) * Syn.subst ![t, pairT (pairT K (pairT R C)) p] (sbp (SB X)))
-        (fstT (sndT (fstT (pairT (pairT K (pairT R C)) p)))) := by
-    simp only [inst2, dz, ad, PTm.subst_add, PTm.subst_mul, PTm.subst_monus, subst_fstT, subst_sndT]; simp
-  rw [e]
-  have a := congrMul (sel_K (Γ := Γ) (K := K) (R := R) (C := C) (p := p)) (sb_at X t K R C p)
-  have b := sel_R (Γ := Γ) (K := K) (R := R) (C := C) (p := p)
-  exact congrAdd (congrMonus a b) (congrMonus b a)
+  ipra_congr (ad (var 0 * var 1) (var 2)) with [sel_K, sb_at X t K R C p, sel_R] using [inst2, dz, ad]
 
 theorem GB_at (t K R C p : PTm n) : Γ ⊢[PRAAx] inst2 (GB w X) t (pairT (pairT K (pairT R C)) p) ≐
     K * K * inst2 (BB w X) t p + (R * R * inst2 (TB w) t p + zero * inst2 (AB w X) t p) := by
-  have e : inst2 (GB w X) t (pairT (pairT K (pairT R C)) p) =
-      inst2 (wz w) t (pairT (pairT K (pairT R C)) p) * (inst2 (dz X) t (pairT (pairT K (pairT R C)) p) *
-        inst2 (dz X) t (pairT (pairT K (pairT R C)) p)) +
-      two * (fstT (fstT (pairT (pairT K (pairT R C)) p)) * fstT (sndT (fstT (pairT (pairT K (pairT R C)) p)))) *
-        (inst2 (wz w) t (pairT (pairT K (pairT R C)) p) * Syn.subst ![t, pairT (pairT K (pairT R C)) p] (sbp (SB X))) := by
-    simp only [inst2, GB, PTm.subst_add, PTm.subst_mul, subst_fstT, subst_sndT]; simp
-  rw [e, inst2_BB, inst2_AB]
-  have w0 := wz_at (Γ := Γ) w t K R C p
-  have d0 := dz_at (Γ := Γ) X t K R C p
-  have s0 := sb_at (Γ := Γ) X t K R C p
-  refine (congrAdd (congrMul w0 (congrMul d0 d0)) (congrMul (congrMul (.eqRefl _) (congrMul sel_K sel_R))
-    (congrMul w0 s0))).eqTrans ?_
-  ipra_lc 𝔞 (inst2 (TB w) t p) * natEq (ad_sq (Γ := Γ) (K * inst2 (SB X) t p) R)
+  have lhs : Γ ⊢[PRAAx] inst2 (GB w X) t (pairT (pairT K (pairT R C)) p) ≐
+      inst2 (TB w) t p * (ad (K * inst2 (SB X) t p) R * ad (K * inst2 (SB X) t p) R) +
+        two * (K * R) * (inst2 (TB w) t p * inst2 (SB X) t p) := by
+    ipra_congr (var 0 * (var 1 * var 1) + two * (var 2 * var 3) * (var 0 * var 4))
+      with [wz_at w t K R C p, dz_at X t K R C p, sel_K, sel_R, sb_at X t K R C p]
+      using [inst2, GB]
+  rw [inst2_BB, inst2_AB]
+  ipra_lc natEq lhs + 𝔞 (inst2 (TB w) t p) * natEq (ad_sq (Γ := Γ) (K * inst2 (SB X) t p) R)
 
 /-- `∑_t P_r |K S_r − R|² + 2 K R A = K² B + R² T`. -/
 theorem dev_sum (r M x K R C : PTm n) :
@@ -134,17 +125,9 @@ theorem dev_sum (r M x K R C : PTm n) :
     sum_add (wz w * (dz X * dz X)) (two * (Kz * Rz) * (wz w * sbp (SB X))) (pw M r) z
   have sc : Γ ⊢[PRAAx] ap2 (sumF (two * (Kz * Rz) * (wz w * sbp (SB X)))) (pw M r) z ≐ two * (K * R) * At w X r M x := by
     refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    rw [hz, shift_mul'', shift_mul'', shift_two', shift_pairT, shift_pairT]
-    have e : inst2 (two * (Kz * Rz) * (wz w * sbp (SB X))) (var 0)
-        (pairT (pairT (Syn.shift K) (pairT (Syn.shift R) (Syn.shift C))) (pairT (Syn.shift r) (pairT (Syn.shift M) (Syn.shift x)))) =
-        two * (fstT (fstT (pairT (pairT (Syn.shift K) (pairT (Syn.shift R) (Syn.shift C))) (pairT (Syn.shift r) (pairT (Syn.shift M) (Syn.shift x))))) *
-          fstT (sndT (fstT (pairT (pairT (Syn.shift K) (pairT (Syn.shift R) (Syn.shift C))) (pairT (Syn.shift r) (pairT (Syn.shift M) (Syn.shift x))))))) *
-        (inst2 (wz w) (var 0) (pairT (pairT (Syn.shift K) (pairT (Syn.shift R) (Syn.shift C))) (pairT (Syn.shift r) (pairT (Syn.shift M) (Syn.shift x)))) *
-          Syn.subst ![var 0, pairT (pairT (Syn.shift K) (pairT (Syn.shift R) (Syn.shift C))) (pairT (Syn.shift r) (pairT (Syn.shift M) (Syn.shift x)))]
-            (sbp (SB X))) := by
-      simp only [inst2, PTm.subst_mul, subst_fstT, subst_sndT]; simp
-    rw [e, inst2_AB]
-    exact congrMul (congrMul (.eqRefl _) (congrMul sel_K sel_R)) (congrMul (wz_at w _ _ _ _ _) (sb_at X _ _ _ _ _))
+    rw [hz, shift_mul'', shift_mul'', shift_two', shift_pairT, shift_pairT, inst2_AB]
+    ipra_congr (two * (var 0 * var 1) * (var 2 * var 3))
+      with [sel_K, sel_R, wz_at w _ _ _ _ _, sb_at X _ _ _ _ _] using [inst2]
   ipra_lc -natEq sa + natEq l - natEq sc
 
 /-- `thm:weak-law`: for the `r`-fold product law with `W = ∑ w ≥ 1`, `S = ∑ w X`, `Q = ∑ w X²`,
@@ -167,12 +150,13 @@ theorem weak_law {M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
   have ch' := le_congr (congrMul (congrMul sc sc) (.eqRefl _)) (.eqRefl _) ch
   have m := sample_moments (Γ := Γ) w X (x := x) hM r
   have i2 := natEq (Prf.andE₁ m); have i3 := natEq (Prf.andE₂ m)
-  have hP := pw_pos' hW r
-  refine le_cancel_pos hP ?_
-  refine le_congr (.eqRefl _) ?_ (le_mul_mono (le_refl _) (le_add_mono ch' (le_refl _)))
-  ipra_lc 𝔞 (Tt w r M x) * natEq (dev_sum (Γ := Γ) w X r M x W (r * S) C) +
-    (𝔞 W * 𝔞 (At w X r M x) - 𝔞 r * 𝔞 S * 𝔞 (Tt w r M x)) * i2 + i3 -
-    (𝔞 (Ew (wz w) (dz X * dz X) (pw M r) z) + 𝔞 r * 𝔞 (Tt w r M x) * (𝔞 S * 𝔞 S) - 𝔞 r * 𝔞 (Tt w r M x) * (𝔞 W * 𝔞 (ap2 (sumF (w * (X * X))) M x))) * natEq (total_pow (Γ := Γ) w (x := x) hM r)
+  refine le_cancel_pos (pw_pos' hW r) ?_
+  ipra_le 𝔞 (pw W r) * sl ch' with
+    𝔞 (Tt w r M x) * natEq (dev_sum (Γ := Γ) w X r M x W (r * S) C) +
+      (𝔞 W * 𝔞 (At w X r M x) - 𝔞 r * 𝔞 S * 𝔞 (Tt w r M x)) * i2 + i3 -
+      (𝔞 (Ew (wz w) (dz X * dz X) (pw M r) z) + 𝔞 r * 𝔞 (Tt w r M x) * (𝔞 S * 𝔞 S) -
+        𝔞 r * 𝔞 (Tt w r M x) * (𝔞 W * 𝔞 (ap2 (sumF (w * (X * X))) M x))) *
+        natEq (total_pow (Γ := Γ) w (x := x) hM r)
 
 end Laws
 

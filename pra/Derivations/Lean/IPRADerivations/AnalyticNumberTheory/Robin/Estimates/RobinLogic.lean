@@ -1,4 +1,5 @@
 import IPRADerivations.Foundations.BoundedReflection
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The logical form of the Robin criterion in iPRA (`robin_ipra_research_2026-11-19`)
@@ -47,10 +48,8 @@ theorem dn_intro {φ : Fm PTm n} (h : Γ ⊢[PRAAx] φ) : Γ ⊢[PRAAx] neg (neg
 /-- `¬¬X` and `X → ∀k ¬N(k)` give `∀k ¬N(k)`. -/
 theorem weak_of_dn {X : Fm PTm n} {N : Fm PTm (n + 1)} (dn : Γ ⊢[PRAAx] neg (neg X))
     (inc : Γ ⊢[PRAAx] X ⟶ Fm.all (neg N)) : Γ ⊢[PRAAx] Fm.all (neg N) := by
-  refine .allI (.impI ?_)
-  have dn' : (Γ.map Fm.shift) ⊢[PRAAx] neg (neg X.shift) := by simpa [Fm.shift, neg] using dn.shift
-  refine .impE dn'.wk (.impI ?_)
-  have g : (X.shift :: N :: Γ.map Fm.shift) ⊢[PRAAx] (Fm.all (neg N)).shift := Prf.impE inc.shift.wk.wk Prf.hyp0
+  refine .allI (.impI (.impE (by simpa [Fm.shift, neg] using dn.shift.wk) (.impI ?_)))
+  have g : (X.shift :: N :: Γ.map Fm.shift) ⊢[PRAAx] (Fm.all (neg N)).shift := Prf.impE inc.shift.wk2 Prf.hyp0
   have e := Prf.allE (var 0) g
   rw [Fm.subst_up_succ_inst] at e
   exact .impE e Prf.hyp1
@@ -58,16 +57,14 @@ theorem weak_of_dn {X : Fm PTm n} {N : Fm PTm (n + 1)} (dn : Γ ⊢[PRAAx] neg (
 /-- `¬¬∀φ` gives `¬¬φ` at a fresh variable. -/
 theorem dn_open {φ : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] neg (neg (Fm.all φ))) :
     (Γ.map Fm.shift) ⊢[PRAAx] neg (neg φ) := by
-  have h' : (Γ.map Fm.shift) ⊢[PRAAx] neg (neg (Fm.all φ).shift) := by simpa [Fm.shift, neg] using h.shift
-  refine .impI (.impE h'.wk (.impI ?_))
+  refine .impI (.impE (by simpa [Fm.shift, neg] using h.shift.wk) (.impI ?_))
   have e := Prf.allE (var 0) (Prf.hyp0 : ((Fm.all φ).shift :: neg φ :: Γ.map Fm.shift) ⊢[PRAAx] (Fm.all φ).shift)
   rw [Fm.subst_up_succ_inst] at e
   exact .impE Prf.hyp1 e
 
 /-- `¬¬(A → B)` gives `A → ¬¬B`. -/
 theorem dn_imp {A C : Fm PTm n} (h : Γ ⊢[PRAAx] neg (neg (A ⟶ C))) : Γ ⊢[PRAAx] A ⟶ neg (neg C) :=
-  .impI (.impI (.impE h.wk.wk (.impI (.impE Prf.hyp1 (.impE Prf.hyp0
-    (.hyp (by simp) : ((A ⟶ C) :: neg C :: A :: Γ) ⊢[PRAAx] A))))))
+  .impI (.impI (.impE h.wk2 (.impI (.impE Prf.hyp1 (.impE Prf.hyp0 Prf.hyp2)))))
 
 /-- `¬¬¬X` gives `¬X`. -/
 theorem tne {X : Fm PTm n} (h : Γ ⊢[PRAAx] neg (neg (neg X))) : Γ ⊢[PRAAx] neg X :=
@@ -100,9 +97,7 @@ theorem weak_stable : Γ ⊢[PRAAx] neg (neg (Rweak c N)) ⟶ Rweak c N :=
 
 theorem converse_of_contrapositive :
     Γ ⊢[PRAAx] (neg (RHneg B) ⟶ neg (Rstr c P)) ⟶ (Rstr c P ⟶ RHneg B) :=
-  .impI (.impI (.impE (rhneg_stable (B := B)).wk.wk (.impI (.impE (.impE
-    (.hyp (by simp) : (neg (RHneg B) :: Rstr c P :: (neg (RHneg B) ⟶ neg (Rstr c P)) :: Γ) ⊢[PRAAx]
-      (neg (RHneg B) ⟶ neg (Rstr c P))) Prf.hyp0) Prf.hyp1))))
+  .impI (.impI (.impE (rhneg_stable (B := B)).wk2 (.impI (.impE (.impE Prf.hyp2 Prf.hyp0) Prf.hyp1))))
 
 theorem converse_of_translated : Γ ⊢[PRAAx] (Rdn c P ⟶ RHneg B) ⟶ (Rstr c P ⟶ RHneg B) :=
   .impI (.impI (.impE Prf.hyp1 (str_dn Prf.hyp0)))
@@ -121,18 +116,13 @@ theorem criterion (hinc : Γ ⊢[PRAAx] Incomp c P N) (hcov : Γ ⊢[PRAAx] Cove
     (hrev : Γ ⊢[PRAAx] Reverse c N B) : Γ ⊢[PRAAx] Fm.iff (RHneg B) (Rstr c P) := by
   refine .andI (.impI ?_) (.impI ?_)
   · -- `RHneg → Rstr`
-    refine .allI (.impI ?_)
-    have rh : ((lt (Syn.shift c) (var 0)) :: (RHneg B :: Γ).map Fm.shift) ⊢[PRAAx] (RHneg B).shift := Prf.hyp1
-    refine .orE (.impE hcov.wk.allOpen.wk Prf.hyp0) ?_ Prf.hyp0
-    exact .botE _ (.impE rh.wk Prf.hyp0)
+    exact .allI (.impI (.orE (.impE hcov.wk.allOpen.wk Prf.hyp0) (.botE _ (.impE Prf.hyp2 Prf.hyp0)) Prf.hyp0))
   · -- `Rstr → RHneg`
-    refine .impI ?_
-    have hw := str_weak hinc.wk.wk (Prf.hyp1 : (Fm.ex B :: Rstr c P :: Γ) ⊢[PRAAx] Rstr c P)
-    refine .exE (.impE hrev.wk.wk Prf.hyp0) ?_
+    refine .impI (.exE (.impE hrev.wk2 Prf.hyp0) ?_)
+    have hw := str_weak hinc.wk2 (Prf.hyp1 : (Fm.ex B :: Rstr c P :: Γ) ⊢[PRAAx] Rstr c P)
     have hc : ((lt (Syn.shift c) (var 0) ⋏ Fm.ex N) :: (Fm.ex B :: Rstr c P :: Γ).map Fm.shift) ⊢[PRAAx]
         lt (Syn.shift c) (var 0) ⋏ Fm.ex N := Prf.hyp0
-    have a := Prf.impE hw.allOpen.wk (Prf.andE₁ hc)
-    exact .exE (Prf.andE₂ hc) (.impE a.allOpen.wk Prf.hyp0)
+    exact .exE (Prf.andE₂ hc) (.impE (Prf.impE hw.allOpen.wk (Prf.andE₁ hc)).allOpen.wk Prf.hyp0)
 
 /-! ## The generic converse fails: the zero gap -/
 
@@ -140,9 +130,8 @@ theorem no_bot : Γ ⊢[PRAAx] neg (Fm.ex (Fm.bot : Fm PTm (n + 1))) := .impI (.
 
 theorem inst_above {c : PTm n} {φ : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] Fm.all (lt (Syn.shift c) (var 0) ⟶ φ)) :
     Γ ⊢[PRAAx] φ.subst (Syn.inst (succ c)) := by
-  have a := Prf.allE (succ c) h
-  simp only [Fm.subst_imp, subst_lt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at a
-  exact .impE a (le_refl _)
+  have a : Γ ⊢[PRAAx] lt c (succ c) ⟶ φ.subst (Syn.inst (succ c)) := by ipra_elim h at (succ c)
+  exact Prf.impE a (le_refl _)
 
 /-- For the empty certificates, iPRA proves `Rweak` and refutes `Rdn` and `Rstr`. -/
 theorem zero_gap (c : PTm n) :
@@ -151,7 +140,6 @@ theorem zero_gap (c : PTm n) :
   · have a := inst_above (Prf.hyp0 : (Rdn c Fm.bot :: Γ) ⊢[PRAAx] Rdn c Fm.bot)
     simp only [subst_neg] at a
     exact .impE a no_bot
-  · have a := inst_above (Prf.hyp0 : (Rstr c Fm.bot :: Γ) ⊢[PRAAx] Rstr c Fm.bot)
-    exact .impE no_bot a
+  · exact .impE no_bot (inst_above (Prf.hyp0 : (Rstr c Fm.bot :: Γ) ⊢[PRAAx] Rstr c Fm.bot))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.RobinLogic
