@@ -12,7 +12,7 @@ open LeanProofs.IPRA.Analysis
 open ChangedLevelAlignedRawPrefix (cofinal_start)
 open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRootSchedule (binaryLength binary_length_correct)
+open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
 open RawCharacterCofinalTail (cost)
 open RawCharacterPrunedSampling (shortCutoff)
 
@@ -41,6 +41,8 @@ def headStage (q R : PTm n) := start q R+R
 /-- Every index in the corresponding head is at most two to this
 explicit logarithmic budget. -/
 def headLogBudget (q R : PTm n) := binaryLength q+two*headStage q R
+
+ipra_subst headLogBudget [headStage,start,tailConstant,subst_binaryLength,pw]
 
 theorem head_guards (q R : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     let t := headStage q R
