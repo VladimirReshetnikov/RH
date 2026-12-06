@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendSelectedOriginalPlaces
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.DyadicPolynomialBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderAdmissibleSeparation
 
 /-! Attach the computed original place list to the cofinal source
@@ -10,10 +11,11 @@ set_option maxHeartbeats 750000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCofinalPlaces
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH (blog blog_le_of_le_pw le_of_pw_two_le le_of_pw_two_lt_succ lt_blog_all)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open BehrendOriginalPlaces (coefficient)
 open BehrendSelectedOriginalPlaces (selectedPlaces selected_place_ratio)
-open PrimeRemainderAdmissibleRanks (admissible_rank_bounds fieldExponent nearRank auxiliaryRank placePeriod placePeriodExponent)
+open PrimeRemainderAdmissibleRanks (admissible_rank_bounds fieldExponent field_exponent_binary_bound nearRank auxiliaryRank placePeriod placePeriodExponent place_period_bounds)
 open PrimeRemainderCofinalNearScale (atNear cofinal_guards cutoffFloor nearExponent)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderAdmissibleMultiple (weightBase)
@@ -79,13 +81,51 @@ theorem fixed_place_ratio (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (
   exact selected_place_ratio (width t) (atNear s n t).geometry.scale s.leftModulus (fieldExponent n)
     scale.andE₂.andE₁ scale.andE₁ scale.andE₂.andE₂.andE₁ scale.andE₂.andE₂.andE₂ room
 
+private def periodCost (t : PTm 1) : PTm 1 := num 162*(num 11*succ (nearExponent t)+num 22)
+
+/-- A single cutoff floor for both the prime window and the computed
+place list at the original near scale. -/
+def cutoffWithPlaces (s : Inputs) (t : PTm 1) : PTm 1 :=
+  cutoffFloor s t+pw two (nearExponent t*DyadicPolynomialBound.threshold (periodCost t) (width t))
+
+/-- The fixed-place radix fits at every cutoff beyond the computed
+threshold for the requested near exponent. -/
+theorem radix_room (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n) :
+    let a := (atNear s n t).geometry.scale
+    Γ ⊢[PRAAx] le (pw (two*placePeriod (fieldExponent n)) (width t)) a := by
+  intro a
+  let k := nearExponent t
+  let j := quo (blog n) k
+  let S := fieldExponent n
+  let R := DyadicPolynomialBound.threshold (periodCost t) (width t)
+  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
+  have extra : Γ ⊢[PRAAx] le (pw two (k*R)) n := le_trans (le_add_left _ _) large
+  have hk : Γ ⊢[PRAAx] le one k := le_trans (Common.one_le_succ (num 62500)) (le_add_right _ _)
+  have jRoom : Γ ⊢[PRAAx] le R j := Division.le_quo_of_mul_le (Common.pos_of_one_le hk)
+    (le_of_pw_two_lt_succ (lt_of_le_of_lt extra (lt_blog_all n)))
+  have hj : Γ ⊢[PRAAx] le one j := le_trans (pw_one_le Common.one_le_two _) jRoom
+  have aTwo : Γ ⊢[PRAAx] le two a := le_congr (pw_one two) (.eqRefl _) (pw_le_pw_exp Common.one_le_two hj)
+  have hS : Γ ⊢[PRAAx] le one S := le_of_pw_two_le (le_congr (pw_one two).eqSymm (.eqRefl _)
+    (le_trans aTwo (field_fit s n t baseLarge).andE₂.andE₂.andE₁))
+  have room := (cofinal_guards s n t baseLarge).andE₁.andE₂
+  have xLog : Γ ⊢[PRAAx] le (blog n) (j*succ k) := blog_le_of_le_pw
+    (le_congr (.eqRefl _) (pw_pow two j (succ k)) (le_of_lt room))
+  have field : Γ ⊢[PRAAx] le S ((num 11*succ k+num 22)*j) := le_trans (field_exponent_binary_bound n)
+    (le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ (mul_le_mul_left (num 11) xLog)
+      (le_congr (Common.mul_one_right (num 22)) (.eqRefl _) (mul_le_mul_left (num 22) hj))))
+  have period : Γ ⊢[PRAAx] le (two*placePeriod S) (periodCost t*j) :=
+    le_trans (le_congr (.eqRefl _) (by ipra_ring)
+      (mul_le_mul_left two (place_period_bounds S hS).andE₂))
+      (le_congr (.eqRefl _) (mul_assoc (num 162) (num 11*succ k+num 22) j).eqSymm
+        (mul_le_mul_left (num 162) field))
+  exact le_trans (pw_le_pw (width t) period) (DyadicPolynomialBound.dominates (periodCost t) (width t) j jRoom)
+
 /-- Use the selected place list from the original field exponent in
 the cofinal remainder comparison. -/
 theorem near_bound_with_computed_places (s : Inputs) (n t M dim height vp vm gp gm eu el : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
-    (large : Γ ⊢[PRAAx] le (cutoffFloor s t) n)
-    (room : Γ ⊢[PRAAx] le (pw (two*placePeriod (fieldExponent n)) (width t)) (atNear s n t).geometry.scale)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n)
     (hM : Γ ⊢[PRAAx] le one M)
     (hrv : Γ ⊢[PRAAx] le (auxiliaryRank n) dim)
     (terminal : let config := atNear s n t
@@ -103,9 +143,10 @@ theorem near_bound_with_computed_places (s : Inputs) (n t M dim height vp vm gp 
     let E := monus (remainderPos near x (scalarAt f.centerNeg x)) (remainderNeg near x (scalarAt f.centerPos x))
     Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) := by
   intro x config f near D E
-  have ratio := fixed_place_ratio s n t large room
+  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
+  have ratio := fixed_place_ratio s n t baseLarge (radix_room s n t large)
   exact near_bound_at_original_scales s n t (length (fixedPlaces s n t)) (totalPlaceCount n)
-    config.geometry.scale M dim height vp vm gp gm eu el srcF srcG large ratio.andE₁
+    config.geometry.scale M dim height vp vm gp gm eu el srcF srcG baseLarge ratio.andE₁
     (le_refl _) ratio.andE₂ hM hrv terminal
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCofinalPlaces

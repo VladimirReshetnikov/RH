@@ -126,7 +126,8 @@ theorem place_ratio_payment (a a₀ U V q : PTm n)
   exact le_congr (.eqRefl _) ((mul_assoc U _ _).eqTrans (congrMul (.eqRefl U) powers))
     (Common.mul_le_mul ratio modulus)
 
-private theorem field_exponent_binary_bound (x : PTm n) :
+/-- Bound the field exponent by the literal binary logarithm of the near cutoff. -/
+theorem field_exponent_binary_bound (x : PTm n) :
     Γ ⊢[PRAAx] le (fieldExponent x) (num 11*blog x+num 22) := by
   let k := blog x
   let j := quo k two
