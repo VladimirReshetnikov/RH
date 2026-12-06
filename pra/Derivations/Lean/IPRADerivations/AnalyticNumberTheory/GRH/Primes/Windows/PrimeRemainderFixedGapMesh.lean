@@ -32,10 +32,10 @@ open PrimeRemainderVariableFiniteEulerMesh (finiteCutoff)
 open PrimeRemainderVariableFiniteEulerName
   (meanPrecisionAtGap subst_meanPrecisionAtGap realRootClock floors_at_later_clocks_at_gap observed_against_named_mean_paid_at_gap)
 open PrimeRemainderVariableFiniteTransform (transformedObservation transform_against_named_target workingPrecision)
-open PrincipalRightVaryingMomentName (nameF input momentClock momentCutoff)
+open PrincipalRightVaryingMomentName (nameF input momentClock)
 open RawCharacterDyadicRate (gap)
 open RetainedMobiusRightStripLower (denominatorLinear)
-open RetainedVaryingEulerLogRecurrence (namedClock namedCutoff)
+open RetainedVaryingEulerLogRecurrence (namedClock)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

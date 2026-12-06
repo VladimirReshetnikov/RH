@@ -14,9 +14,9 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open HeckeColengthPackedMinor (residuePacket modulus width order matrixWord unitWord
-  originalCoordinate identityCoordinate selectedMinor selectedColumn augmented_coordinate_original
-    augmented_coordinate_identity selected_minor_coordinate_at)
+open HeckeColengthPackedMinor (modulus width order matrixWord unitWord originalCoordinate identityCoordinate
+  selectedMinor selectedColumn augmented_coordinate_original augmented_coordinate_identity
+  selected_minor_coordinate_at)
 open HeckeColengthMixedRadixRawMatrix (rawMatrixOrder mixedRadixRawCell mixedRadixRawMatrixWord
   mixedRadixRawPacket mixed_radix_raw_matrix_word_coordinate)
 

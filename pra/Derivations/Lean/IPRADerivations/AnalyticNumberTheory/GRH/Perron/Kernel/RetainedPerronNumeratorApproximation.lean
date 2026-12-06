@@ -13,19 +13,18 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (code scale oneCode eval_re_code eval_im_code)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents radius_bounded radius_one)
+open GaussianDominantPairAlgebra (radius_congr radius_represents radius_bounded radius_one)
 open GaussianDeterminantSignTransport (negative_involution)
 open GaussianFactorBudget (power_positive)
 open GaussianNameArithmetic (product_distance)
 open GaussianNamedNaturalScale (natural_point_bound)
 open GaussianRationalExponentialTail (scalarPrefix)
 open GaussianRationalFiniteSum (sum_canonical)
-open GaussianInverseBinomialRows (negative_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den distance_symmetric
   norm_from_distance_same)
-open GaussianRationalHorner (canonical_unique evaluate ofGaussian_canonical ofGaussian_represents
-  qadd qadd_canonical qadd_represents qmul positive_product represents_congr represents_rescale zero_represents)
-open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qsub)
+open GaussianRationalHorner (canonical_unique evaluate ofGaussian_canonical ofGaussian_represents qadd
+  qadd_canonical qadd_represents qmul represents_congr represents_rescale zero_represents)
+open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open GaussianRationalNaturalScale (natScale natScale_as_product naturalPoint natural_point_represents natural_point_zero)
 open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalPowerAlgebra (qmul_commutative)

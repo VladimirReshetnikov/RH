@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftContourPowerMesh
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (scale oneCode)
-open ComplexQuarticVariation (weight weight_bound weightedPhase)
+open ComplexQuarticVariation (weight weight_bound)
 open GaussianGammaFiniteApproximantName (logF)
 open GaussianRationalHorner (qmul positive_product ofGaussian)
 open GaussianRationalMetric (bounded distanceBounded qsub)

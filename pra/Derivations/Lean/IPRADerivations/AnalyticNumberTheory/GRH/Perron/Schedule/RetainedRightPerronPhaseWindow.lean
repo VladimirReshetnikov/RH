@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightPerronPhaseWindo
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (projections projections_pack)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianFactorBudget (power_positive)

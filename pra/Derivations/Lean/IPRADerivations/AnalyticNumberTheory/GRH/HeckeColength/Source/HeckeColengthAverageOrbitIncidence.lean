@@ -13,8 +13,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (divide_unique divide_spec)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
-open HeckeColengthAssignmentHistogram (assignmentCount assignmentHistogramData assignmentHistogramBody
-  assignment_histogram_body_at subst_assignmentHistogramData)
+open HeckeColengthAssignmentHistogram (assignmentCount assignmentHistogramBody assignment_histogram_body_at
+  subst_assignmentHistogramData)
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
 open TerminalRowMultiplicity (subst_digitRows)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula formula_subst bit bit_subst bounded_reflection)

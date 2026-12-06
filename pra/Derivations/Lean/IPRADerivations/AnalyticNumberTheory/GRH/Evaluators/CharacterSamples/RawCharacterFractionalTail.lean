@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalTail
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianRationalMetric (distanceBounded qsub)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalFiniteSum (sum sum_index_congr sum_canonical)

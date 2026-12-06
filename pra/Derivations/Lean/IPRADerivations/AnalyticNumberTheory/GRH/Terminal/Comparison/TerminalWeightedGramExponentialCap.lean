@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedGramExponenti
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open TerminalRowWeightedGram (weightedGram)
-open TerminalRowGramDiagonal (diagonalValue subst_diagonalValue)
+open TerminalRowGramDiagonal (subst_diagonalValue)
 open TerminalRowGramHadamardSchedule (columnCaps subst_columnCaps column_caps_at)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianRadiusExponentialName (input)
@@ -24,7 +24,7 @@ open GaussianSignedNameExponentialOrder (realSamples)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianGammaCanonicalExponent (constantF)
 open GaussianCoefficientNameBounds (unit)
-open RationalGaussianEmbedding (embed subst_embed)
+open RationalGaussianEmbedding (subst_embed)
 open TerminalWeightedGramNamedCovolume (namedColumnCaps diagonal_constant_at weighted_gram_named_covolume)
 
 export TerminalWeightedGramNamedCovolume (singleData volumeData capAt subst_singleData subst_volumeData subst_capAt)

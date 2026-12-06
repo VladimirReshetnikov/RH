@@ -18,7 +18,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.RationalMonicPlaceBudget
 
 open_ipra
-open RationalPrimeValuation (value nonzero)
+open RationalPrimeValuation (value)
 open RationalMonicScalarNorm (norm multiplicationMatrix)
 open RationalMonicPlaceProfile (profileCheck exponentSum determinant_profile_value)
 open RationalMonicPlaceIntegralCertificate (unitCertificate unit_certificate_sound)

@@ -15,11 +15,10 @@ these inputs.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingSourceMarkingSearch
 
 open_ipra
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations
-open BoundedSyntax (BFm formula)
-open BoundedPairSearch (limit subst_limit)
+open BoundedSyntax (BFm)
+open BoundedPairSearch (limit)
 open StandardArithmetic (holds_lt)
 open StandardBoundedNumerals (prove_bounded_at_numerals)
 open TerminalDiagramRadix (diagramRadix markedRowsValidSyntax formula_markedRowsValid)

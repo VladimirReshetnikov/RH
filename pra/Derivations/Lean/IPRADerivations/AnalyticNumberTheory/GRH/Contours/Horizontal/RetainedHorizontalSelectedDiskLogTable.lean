@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalSelectedDis
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand (finiteMaximum finiteMaximum_at)
 open GaussianRationalHorner (evaluate qzero)
 open GaussianRationalMetric (bounded distanceBounded)

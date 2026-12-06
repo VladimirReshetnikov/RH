@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianRationalHorner (positive_product)
 open RationalArgmin (rationalLE)

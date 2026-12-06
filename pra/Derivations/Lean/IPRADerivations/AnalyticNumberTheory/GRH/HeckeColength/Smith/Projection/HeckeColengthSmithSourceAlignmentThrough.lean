@@ -9,15 +9,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithSourceAlign
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord subst_firstMonicIrreducibleWord)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
-open HeckeColengthMonicWordLift (prescribedMonicWord subst_prescribedMonicWord lift_monic_word_lt)
+open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
+open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthMonicWordLift (prescribedMonicWord lift_monic_word_lt)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthResidueMatrixProduct (residueMatrixProductRect)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthSmithBasisPrefix (smithBasisPrefix)
-open HeckeColengthSmithCanonicalBit (smithCanonicalBit subst_smithCanonicalBit)
-open HeckeColengthSmithElimination (smithElimination smithStateField smithState subst_smithState)
+open HeckeColengthSmithCanonicalBit (smithCanonicalBit)
+open HeckeColengthSmithElimination (smithElimination smithStateField smithState)
 open HeckeColengthSmithEliminationDeterminant
   (smithStateDeterminant subst_smithStateDeterminant smithDeterminantPaid subst_smithDeterminantPaid)
 open HeckeColengthSmithSourceAlignment (activeColumnsAgree active_columns_agree_reflect)

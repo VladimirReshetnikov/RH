@@ -10,12 +10,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalSelectedDis
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalHorner (canonical qadd qmul qmul_canonical)
-open GaussianRationalMetric (bounded bounded_of_cleared qnormSq subst_qnormSq)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianRationalHorner (canonical qadd qmul)
+open GaussianRationalMetric (bounded bounded_of_cleared qnormSq)
 open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr)
-open GaussianRationalProductWitness (qnormSq_congr norm_multiply)
+open GaussianRationalProductWitness (qnormSq_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianEuclideanDistanceName (fraction)

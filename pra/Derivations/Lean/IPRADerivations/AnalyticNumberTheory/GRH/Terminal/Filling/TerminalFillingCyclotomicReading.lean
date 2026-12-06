@@ -19,15 +19,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingCyclotomicRead
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open StandardGaussian (readGaussian)
-open StandardGaussianFiniteFolds (eval_numeral bufferPolynomial prefix_coefficient_outside)
+open StandardGaussianFiniteFolds (eval_numeral prefix_coefficient_outside)
 open TerminalFillingDeterminantReading
   (fillingLabelsIn markingPolynomial fillingReference_specialize read_marked_coefficient)
-open TerminalFillingLeibnizReading (fillingReference read_filling_polynomial)
-open TerminalFillingPolynomialProduct (fillingPolynomial)
+open TerminalFillingLeibnizReading (read_filling_polynomial)
 open TerminalFillingPolynomialRows (commonHorizon coefficientTable)
 open TerminalMarkedCoefficientBudget (common_horizon_covers)
 open TerminalMarkedKronecker (specialize specialize_X)

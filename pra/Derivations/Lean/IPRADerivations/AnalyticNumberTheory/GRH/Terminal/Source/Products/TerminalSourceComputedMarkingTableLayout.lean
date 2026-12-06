@@ -13,7 +13,6 @@ so the object's membership certificate also holds for the marking.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceComputedMarkingTableLayout
 
 open_ipra exports
-open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
@@ -31,7 +30,7 @@ open TerminalSourceComputedMarkingBranch (computedMarkedGlobalRows computed_mark
 open TerminalSourceComputedMarkingLayout (computedMarkingProfile computed_marking_height computed_marking_column_count
   computed_marking_row_layout)
 open TerminalSourceFamilyShapeReading (packedShape packedHeight packed_height_bound)
-open TerminalSourceFamilyTable (tableSize columns profile familyAt familyTable restoreRows childTable)
+open TerminalSourceFamilyTable (columns familyTable restoreRows childTable)
 open TerminalSourceFamilyBranchLookup (memberBranch)
 open TerminalSourceFamilyRemovedRow (family_at_succ_removed_row removed_row_of_equal_entries)
 open TerminalBorderingColumns (columnCount heightAt input_column_count)

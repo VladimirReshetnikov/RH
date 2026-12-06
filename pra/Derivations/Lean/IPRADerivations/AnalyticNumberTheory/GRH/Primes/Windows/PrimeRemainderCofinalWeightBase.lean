@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCofinalWeightBa
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open PrimeRemainderAdmissibleConductor (conductor selected_conductor)
-open PrimeRemainderAdmissibleMultiple (baseExponent weightBase weightBaseHorizon weight_base_logs weight_base_window)
+open PrimeRemainderAdmissibleMultiple (weightBase weightBaseHorizon weight_base_logs weight_base_window)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank nearRank place_ratio_payment)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalNearScale (atNear cofinal_guards cofinal_near_bound cutoffFloor)

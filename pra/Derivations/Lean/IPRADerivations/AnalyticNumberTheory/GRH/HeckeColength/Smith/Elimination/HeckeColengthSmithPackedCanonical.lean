@@ -8,16 +8,14 @@ matrix guard needed by the Smith calculation. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithPackedCanonical
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthNormalizedColumn (divisibleSourceColumn divisibleResidueRow subst_divisibleResidueRow)
+open HeckeColengthNormalizedColumn (divisibleResidueRow)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPackedSmithInput (packedSmithInput subst_packedSmithInput packed_smith_input_at)
-open HeckeColengthRawResidueInput (rawInputDigit raw_input_vector_at)
+open HeckeColengthPackedSmithInput (packedSmithInput packed_smith_input_at)
+open HeckeColengthRawResidueInput (raw_input_vector_at)
 open HeckeColengthSmithCanonicalBit (smithCanonicalBit smith_canonical_bit_reflect)
-open HeckeColengthSmithMatrixMinimum (smithMatrixCells subst_smithMatrixCells smith_matrix_cells_index_at)
+open HeckeColengthSmithMatrixMinimum (smith_matrix_cells_index_at)
 
 set_option autoImplicit false
 set_option maxHeartbeats 690000

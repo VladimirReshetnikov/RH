@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalLogName
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit subst_unit unit_positive bounded_radius_mono_den bounded_radius_mono_one)
+open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_den bounded_radius_mono_one)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalHorner (qzero qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)

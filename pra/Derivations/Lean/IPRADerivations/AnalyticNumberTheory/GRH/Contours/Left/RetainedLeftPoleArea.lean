@@ -19,7 +19,6 @@ open_ipra
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Analysis.NaturalBinaryDecaySum (sum_le_of_binary_decay)
 open RetainedSelectedMeshSchedule (reportHeightDivisions reportLeftDivisions safetyDenominator)
-open RetainedRectangleMeshCap (sizeBase)
 open RetainedHorizontalForbiddenHeight
   (radiusSteps height_divisions_factor subst_reportHeightDivisions subst_safetyDenominator)
 open RetainedHorizontalPassingMark (valueRounding)

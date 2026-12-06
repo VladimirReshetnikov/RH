@@ -11,7 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalPrescribedChartCompa
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalHorner (qadd qmul qadd_canonical)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)

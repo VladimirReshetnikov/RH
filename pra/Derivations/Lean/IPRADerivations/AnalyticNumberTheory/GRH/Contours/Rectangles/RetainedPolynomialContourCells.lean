@@ -13,14 +13,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPolynomialContourCell
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qmul evaluate subst_evaluate ofGaussian_canonical)
-open GaussianRationalMetric (qsub distanceBounded)
+open GaussianRationalHorner (qmul evaluate ofGaussian_canonical)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalSyntheticDivision (canonicalCoefficients qmul_congr qsub_congr)
 open GaussianRationalDistanceOrder (distance_congr)
-open RetainedRightContourRootSum (contourStep subst_contourStep)
-open RetainedHorizontalContourGeometry (point subst_point)
-open RetainedExteriorPoleRectangleGeometry (horizontalStep subst_horizontalStep
-  horizontal_displacement vertical_displacement horizontal_distance vertical_distance)
+open RetainedRightContourRootSum (contourStep)
+open RetainedHorizontalContourGeometry (point)
+open RetainedExteriorPoleRectangleGeometry (horizontalStep horizontal_displacement vertical_displacement
+  horizontal_distance vertical_distance)
 open RetainedRealKernelPrecision (point_real_lower)
 open RetainedRectanglePhysicalBounds (box_radius)
 open RetainedPolynomialPrimitive (primitive)

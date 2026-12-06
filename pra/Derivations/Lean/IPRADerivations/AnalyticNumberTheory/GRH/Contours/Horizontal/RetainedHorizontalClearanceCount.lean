@@ -17,9 +17,9 @@ open LeanProofs.IPRA.Signum (sg sg_succ)
 open LeanProofs.IPRA.Common (congrSg)
 open RetainedSelectedMeshSchedule (reportHeightDivisions safetyDenominator)
 open RetainedHorizontalContourClearance (heightGuard rootGapDenominator)
-open RetainedHorizontalForbiddenHeight (radiusSteps signedGap forbidden forbiddenBit subst_forbiddenBit
-  forbidden_bit_one_iff height_divisions_factor countBody countData count_body_at forbiddenCount forbidden_count_bound
-  subst_reportHeightDivisions subst_safetyDenominator)
+open RetainedHorizontalForbiddenHeight (radiusSteps signedGap forbiddenBit subst_forbiddenBit
+  forbidden_bit_one_iff height_divisions_factor countBody countData count_body_at forbiddenCount
+  forbidden_count_bound subst_reportHeightDivisions subst_safetyDenominator)
 open RetainedHorizontalMarkSearch (clearanceBit clearance_bit_reflect eligible findMark)
 open RetainedHorizontalFiniteAverage (clearBody clear_body_at clearanceCount reportLimit scoreMass
   find_mark_of_finite_average)

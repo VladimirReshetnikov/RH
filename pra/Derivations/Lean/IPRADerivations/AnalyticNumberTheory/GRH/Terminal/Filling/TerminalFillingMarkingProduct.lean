@@ -8,7 +8,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFilling
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingMarkingReading
 
 open_ipra exports
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)

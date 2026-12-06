@@ -6,11 +6,10 @@ column address, by following the same active deletion trace. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithColumnPermutationInverse
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthPackedMinor (width)
 open HeckeColengthSmithActiveColumnSearch
   (activeColumnIndex subst_activeColumnIndex active_column_of_address active_column_found)
-open HeckeColengthSmithColumnHistory (smithColumnLive subst_smithColumnLive smith_emitted_columns_distinct)
+open HeckeColengthSmithColumnHistory (smithColumnLive smith_emitted_columns_distinct)
 open HeckeColengthSmithColumnPermutation
   (smithEmittedColumnWord subst_smithEmittedColumnWord smith_emitted_column_word_at)
 open HeckeColengthSmithColumnTrace (smith_column_prefix_succ_partition)

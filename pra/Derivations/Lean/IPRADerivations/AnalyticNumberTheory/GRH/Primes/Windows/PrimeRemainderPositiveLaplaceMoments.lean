@@ -20,7 +20,7 @@ open GaussianPositiveRealArithmetic
 open GaussianRationalFiniteProduct (offset_at)
 open GaussianRationalFiniteSum
   (multiplyBody multiply_body_at sum sum_canonical sum_congr_bounded sum_index_congr sum_multiply subst_sum termsEqual)
-open GaussianRationalFubini (row rowBody row_entry row_sum_at rowFirst column columnBody column_entry columnFirst)
+open GaussianRationalFubini (row row_sum_at rowFirst column columnFirst)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalMatrixFiniteSums (sum_split)
 open GaussianRationalPolynomialExponential (scalarBody scalar_body_at)

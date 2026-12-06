@@ -11,8 +11,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightContourRootSum
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskPrincipalSplitChart (reportSplitStage splitBuffer)
 open CountedDiskPrincipalSplitCenter (report_split_success)
 open GaussianRationalHorner (evaluate)

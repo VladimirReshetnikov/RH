@@ -16,7 +16,7 @@ open QuadraticRightBoxGrid (centeredVertex)
 open ChangedLevelStoredMargin (productInputAt)
 open GeneratedVertexRatioMargin (product storedCap)
 open RightGridVertexMargin (liftGrid)
-open RationalIntegerNormalization (normalize subst_normalize)
+open RationalIntegerNormalization (subst_normalize)
 
 ipra_subst product [GaussianRationalFiniteProduct.subst_qprod, GeneratedVertexNormSamples.subst_samples,
   GeneratedVertexNormSamples.subst_values, subst_length]

@@ -14,11 +14,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qadd qmul qzero evaluate)
+open GaussianRationalHorner (qmul qzero evaluate)
 open GaussianRationalFiniteProduct (product_zero product_succ product_index_congr)
 open GaussianRationalProductReverse (reversed reverseBody reverse_at reverse_product)
 open GaussianRationalReconstruction (factors factors_zero factors_succ)
-open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qmul_zero_right qsub_congr)
+open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qmul_zero_right)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
 open GaussianRationalReciprocal (power power_zero power_succ)
 open GaussianReciprocalHorner (qmul_one_right qmul_associative)

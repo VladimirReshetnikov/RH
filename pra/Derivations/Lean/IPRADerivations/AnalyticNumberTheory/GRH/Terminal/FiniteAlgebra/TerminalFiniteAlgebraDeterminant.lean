@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFiniteAlgebraDetermin
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell signPoint subst_signPoint)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell signPoint subst_signPoint)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count digit)
 open RuntimeDeterminantPermutationReading (eval_entry retainedEquiv retainedPermutation_digit)
 open RuntimeDeterminantSignReading

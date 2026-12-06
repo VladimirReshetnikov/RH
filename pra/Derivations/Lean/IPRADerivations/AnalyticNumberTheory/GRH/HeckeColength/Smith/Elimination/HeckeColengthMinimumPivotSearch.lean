@@ -17,25 +17,23 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (remainder_small)
 open HeckeColengthCappedValuation (capped_valuation_le)
 open HeckeColengthMonicTensor (monicProductWord)
-open HeckeColengthNormalizedColumn (divisibleSourceColumn divisibleResidueRow subst_divisibleResidueRow
-  normalizedSourceColumn monic_source_pivot_of_normalized_prime_inverse)
+open HeckeColengthNormalizedColumn (divisibleSourceColumn divisibleResidueRow normalizedSourceColumn
+  monic_source_pivot_of_normalized_prime_inverse)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPackedProducts (productTable subst_productTable)
-open HeckeColengthPivotMatrix (sourceColumn rowQuotient subst_rowQuotient)
-open HeckeColengthPivotQuotient (findQuotient find_quotient_of_witness quotientBit)
+open HeckeColengthPackedProducts (productTable)
+open HeckeColengthPivotMatrix (sourceColumn rowQuotient)
+open HeckeColengthPivotQuotient (findQuotient find_quotient_of_witness)
 open HeckeColengthPivotSelection (choosePivot choose_pivot_of_eligible)
 open HeckeColengthPrimeInverse (primeActionInjective primeInverseWord prime_inverse_word_agreement)
-open HeckeColengthQuotientSearch (quotientBound subst_quotientBound)
+open HeckeColengthQuotientSearch (quotientBound)
 open HeckeColengthQuotientWitness (quotientProduct vector_agreement_reflect)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_fields)
-open HeckeColengthResidueAlgebra (productVector subst_productVector)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthResidueZeroFold (product_vector_zero packed_zero_coordinates)
 open HeckeColengthSelectedDeterminant (residueWordVector)
 open HeckeColengthSourceMinimum
   (minimumValuation minimumValuationPosition minimum_valuation_position_live minimum_valuation_divides_source)
 open TerminalJetResidueProducts (zeroCoordinates subst_zeroCoordinates zero_coordinates_at)
-open TerminalRowMultiplicity (digitRows subst_digitRows)
 
 set_option autoImplicit false
 set_option maxHeartbeats 700000

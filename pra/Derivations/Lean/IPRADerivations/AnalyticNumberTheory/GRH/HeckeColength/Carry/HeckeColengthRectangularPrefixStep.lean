@@ -9,22 +9,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthRectangularPrefi
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthColumnPrefixDeterminant (determinantDigit subst_determinantDigit)
+open HeckeColengthColumnPrefixDeterminant (determinantDigit)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicWordLift (prescribedMonicWord lift_monic_word_lt)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPivotMatrix (sourceColumn)
-open HeckeColengthPivotSelection (choosePivot carryColumn)
+open HeckeColengthPivotSelection (carryColumn)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
 open HeckeColengthRectangularCarry (monic_rectangular_carry_column_at)
 open HeckeColengthRectangularPrefix (rectangularCoefficientPrefix rectangular_coefficient_prefix_succ
   monic_rectangular_prefix_pivot_live)
 open HeckeColengthResidueMatrixAssociative (monic_residue_matrix_product_rect_assoc_at)
-open HeckeColengthResidueMatrixProduct (residueMatrixProduct residueMatrixProductRect subst_residueMatrixProductRect)
+open HeckeColengthResidueMatrixProduct (residueMatrixProduct residueMatrixProductRect)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 
 set_option autoImplicit false

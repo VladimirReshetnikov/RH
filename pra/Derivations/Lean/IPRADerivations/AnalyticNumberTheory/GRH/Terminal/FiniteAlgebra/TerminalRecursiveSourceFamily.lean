@@ -20,9 +20,9 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (empty)
 open StandardArithmetic (eval_add eval_zero eval_succ holds_lt holds_le)
 open StandardGaussianFiniteFolds (eval_numeral)
-open TerminalBorderingColumns (inputs columnCount colourAt heightAt activeColour removed shorterHeight
-  shorterHeights input_column_count input_colour_at input_height_at input_active_colour
-  shorter_height_at shorter_height_balance removed_le_one)
+open TerminalBorderingColumns (inputs columnCount activeColour removed shorterHeight shorterHeights
+  input_column_count input_colour_at input_height_at input_active_colour shorter_height_at
+  shorter_height_balance removed_le_one)
 open TerminalBorderingFillings (borderFilling)
 open TerminalBorderingFillingReading (read_border_prefix read_border_last read_restoreLocal)
 open TerminalBorderingReading (heightValue colourValue read_removed removalValue)

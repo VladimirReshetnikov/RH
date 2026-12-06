@@ -32,7 +32,7 @@ open QuadraticTaylorSplit (reportPolynomial reportRoots leading)
 open QuadraticTaylorDiskError (reportPolynomial_error)
 open QuarticTaylorRightScan (scanF)
 open QuarticTaylorRightContour (read_scan_exhausts_of_root_exclusion)
-open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial)
+open OneSidedSplitPolynomial (eval_splitPolynomial)
 
 variable {n : ℕ}
 

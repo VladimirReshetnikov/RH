@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalLogDerivati
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open GaussianRationalHorner (qzero qadd qmul)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (power bounded_product bound_congr)
 open GaussianRationalConjugation (point point_bound)

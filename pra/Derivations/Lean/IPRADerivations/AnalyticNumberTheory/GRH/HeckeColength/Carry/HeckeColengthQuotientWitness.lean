@@ -17,12 +17,11 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
 open LeanProofs.IPRA.Foundations.BoundedSyntax
   (BFm formula bit bit_subst bounded_reflection)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open StandardArithmetic (eval_eq_single holds_lt eval_shift eval_var eval_zero)
 open StandardGaussianFiniteFolds (eval_numeral)
 open RuntimeDeterminantPermutationReading (eval_entry)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
-open TerminalJetResidueProducts (productCoordinate eval_product_coordinate)
+open TerminalJetResidueProducts (eval_product_coordinate)
 open HeckeColengthPackedMinor
   (modulus width order unitWord augmentedCell augmented_cell_at read_augmented_coordinate subst_augmentedCell)
 open HeckeColengthPackedProducts (productTable subst_productTable)

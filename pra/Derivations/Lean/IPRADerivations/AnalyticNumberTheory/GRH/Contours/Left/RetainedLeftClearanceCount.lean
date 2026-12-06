@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.BoundedReflection
   (sgB inst2_sgB exB wit ex_cases ex_elim ex_none one_ne_zero eq_of_eqb)
-open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.Common (congrSg)
 open RetainedSelectedMeshSchedule (reportLeftDivisions reportHeightDivisions safetyDenominator)
 open RetainedRectangleMeshCap (sizeBase)

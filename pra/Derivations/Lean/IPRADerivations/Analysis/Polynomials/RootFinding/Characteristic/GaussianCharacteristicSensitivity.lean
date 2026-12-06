@@ -23,7 +23,7 @@ open GaussianRationalCharacteristicPolynomial (characteristicTable table_shape p
 open GaussianCoefficientL1 (coefficientNorm subCoefficients)
 open GaussianCoefficientNormOrder (coefficientNorm_congr subCoefficients_congr)
 open GaussianRationalSyntheticBounds (natCode natCode_multiply natCode_represents)
-open GaussianRationalMetric (qsub distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerDifference (budget)
 open GaussianPolynomialDeterminantStageNorm (factorBounds)
 open GaussianPolynomialDeterminantStageError (factorDifferences signed_term_error)

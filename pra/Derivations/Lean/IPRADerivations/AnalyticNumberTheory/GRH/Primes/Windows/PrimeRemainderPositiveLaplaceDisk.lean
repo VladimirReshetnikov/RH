@@ -10,13 +10,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPositiveLaplace
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPositiveExponentialProduct (positive_coefficient)
 open GaussianPositiveRadiusFiniteSum (boundBy bound_congr rowBounds sum_bound enlarge_radius)
 open GaussianPositiveRealArithmetic (positive positive_congr positive_multiply positive_sum positive_term positiveTerms)
 open GaussianRationalFiniteSum (sum sum_canonical)
-open GaussianRationalFubini (column columnBody columnSumBody column_entry column_sum_at)
+open GaussianRationalFubini (column columnSumBody column_entry column_sum_at)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (power subst_power)

@@ -12,7 +12,6 @@ then constructs its object proof at the requested numerals.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardBoundedNumerals
 
 open_ipra exports
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounded_reflection)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open TerminalMarkedRankNumerals (prove_eq_at_numerals)

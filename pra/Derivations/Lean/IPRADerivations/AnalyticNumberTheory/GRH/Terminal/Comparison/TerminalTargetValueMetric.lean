@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cel
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero subst_qzero)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (select subst_select select_one select_zero)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open StandardArithmetic (eval_eq_single eval_zero)
+open StandardArithmetic (eval_eq_single)
 open StandardGaussian (readGaussian readGaussian_congr)
 open StandardGaussianFiniteFolds (eval_numeral read_eq_of_value_eq read_qzero)
 open TerminalFiniteRationalAlgebra (rationalCode read_rational_code)

@@ -19,7 +19,7 @@ open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open GaussianRootSchedule (binaryLength)
 open PrimeRemainderCenteredName (against_components cube loss nodeNameData observationPrecision)
-open PrimeRemainderCenteredTransform (rateAt transform)
+open PrimeRemainderCenteredTransform (transform)
 open PrimeRemainderEulerMeanAlignment
   (eulerObservation observation_against_euler_mean principalPrecision principalReport)
 open PrimeRemainderEulerMeanRows (poleAndConstant strictRightEulerMean)

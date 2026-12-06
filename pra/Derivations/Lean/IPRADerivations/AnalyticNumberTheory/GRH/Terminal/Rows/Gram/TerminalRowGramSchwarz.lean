@@ -15,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPositiveRealArithmetic (sign numerator natural_representation sign_multiply)
-open GaussianRationalHorner (qadd qmul qzero)
+open GaussianRationalHorner (qmul qzero)
 open GaussianRationalConjugation (point)
 open GaussianRationalNormSquareTransport (actual_squared_norm)
 open GaussianRationalL1 (nonnegative_of_lower)
@@ -23,7 +23,7 @@ open GaussianRationalMetric (qnormSq)
 open GaussianRationalSyntheticBounds (natCode natCode_nonnegative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qzero_add)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open RationalAlgebra (add_commutative multiply_associative multiply_congr multiply_commutative)
+open RationalAlgebra (add_commutative multiply_associative multiply_commutative)
 open RationalArgmin (rationalEq rationalLE rationalLE_congr transitive eq_le reflexive denominator_positive)
 open RationalArithmetic (add multiply value_equality)
 open RationalGaussianEmbedding (embed embed_add embed_congr embed_multiply embed_zero scalarZero

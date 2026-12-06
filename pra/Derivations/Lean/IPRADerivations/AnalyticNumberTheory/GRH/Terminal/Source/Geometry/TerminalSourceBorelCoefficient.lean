@@ -28,9 +28,8 @@ open TerminalSourceBorelDegree (degree_rowExpansion_le_difference)
 open RuntimeDeterminantPermutationReading (eval_entry)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalSourceBorelWeights (sourceWeight source_weight_at source_branch_weight)
-open TerminalRecursiveSourceFamily (SourceShape SourceFillingValid HeightWithin rowColour columnColour
-  rowAt heightAtCode sourceProfile branchWord recursiveFamily emptyFilling recursive_family_valid
-  value assignment)
+open TerminalRecursiveSourceFamily (SourceShape SourceFillingValid rowColour columnColour rowAt heightAtCode
+  sourceProfile branchWord recursiveFamily emptyFilling recursive_family_valid value assignment)
 open TerminalRecursiveSourceProducts (SourceCoefficientReduction FamilyMember sourceProduct skipVariable empty_product)
 open TerminalSourceFamilyShapeReading (ProfileValid packedShape packedHeight)
 open TerminalSourceFamilyTable (familyAt)

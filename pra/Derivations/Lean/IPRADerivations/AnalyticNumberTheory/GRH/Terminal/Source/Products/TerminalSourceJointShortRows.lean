@@ -16,8 +16,7 @@ open TerminalFiniteAlgebraEmbedding (readBasisVector)
 open TerminalFiniteRationalAlgebra (rationalBasisImages rationalBasisTable)
 open TerminalSourceDiagram (PrefixDiagram Assignment pairLabel)
 open TerminalSourceFibreRowAction (sourceRowAction)
-open TerminalSourceJointField (jointField jointBasis jointWeightEmbedding jointRoot
-  jointWeightEmbedding_value jointRoot_value)
+open TerminalSourceJointField (jointField jointBasis jointWeightEmbedding jointRoot)
 open TerminalSourceRationalShortRows (shortBasisRows shortUnitArray read_rational_source_short_row)
 
 open scoped BigOperators

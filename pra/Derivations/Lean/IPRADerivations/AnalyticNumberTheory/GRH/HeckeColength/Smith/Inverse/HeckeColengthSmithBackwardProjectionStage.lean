@@ -8,20 +8,13 @@ one more row of the actual original basis. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithBackwardProjectionStage
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
+open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueMatrixProduct (residueMatrixProductRect subst_residueMatrixProductRect)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthSmithBackwardBasis (smithBasisBackward subst_smithBasisBackward)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthSmithBackwardStep (monic_smith_backward_step_at)
 open HeckeColengthSmithBackwardTest
   (smithBackwardProjectionBit subst_smithBackwardProjectionBit smith_backward_projection_reflect)
-open HeckeColengthSmithBasisPrefix (smithBasisPrefix subst_smithBasisPrefix smithEmittedBasis subst_smithEmittedBasis)
-open HeckeColengthSmithKilledColumnTest (shiftTwo zeroColumnContext zero_column_hyp
-  zero_column_row_bound zero_column_digit_bound)
 
 set_option autoImplicit false
 set_option maxHeartbeats 890000

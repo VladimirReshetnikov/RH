@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryMinor
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthCarryClearance (monic_carry_shear_source_column_zero)
 open HeckeColengthCarryScale (scaledCarryTable subst_scaledCarryTable scaled_carry_nonpivot_at monic_scaled_carry_determinant_at)
@@ -27,7 +27,6 @@ open HeckeColengthResidueMinorSign (residueSignBit)
 open HeckeColengthResidueOrderedMinor (orderedResidueMinor)
 open HeckeColengthResiduePivotLaplace (clearedOutsidePivot monic_residue_pivot_laplace)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open TerminalJetResidueProducts (zeroCoordinates)
 
 set_option autoImplicit false
 set_option maxHeartbeats 480000

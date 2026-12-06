@@ -22,7 +22,6 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.TwoSquaresObstruction
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
-open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionAssoc (rem_small)
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm)
 open LeanProofs.IPRA.Combinatorics.IndependentSets (half_double_succ)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuadraticSupplements (minus_one_law no_root_of_sign)

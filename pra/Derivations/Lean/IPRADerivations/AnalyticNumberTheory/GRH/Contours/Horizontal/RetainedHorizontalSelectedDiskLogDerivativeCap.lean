@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalSelectedDis
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (canonical evaluate qmul subst_canonical subst_evaluate subst_qmul)
 open GaussianRationalMetric (bounded distanceBounded qnormSq subst_qnormSq)
 open GaussianRationalSyntheticDivision (qmul_congr)

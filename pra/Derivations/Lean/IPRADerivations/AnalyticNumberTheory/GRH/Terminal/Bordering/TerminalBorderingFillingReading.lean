@@ -12,15 +12,13 @@ increasing inclusion in both directions.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalBorderingFillingReading
 
 open_ipra exports
-open LeanProofs.ConciseIPRA.PTm (succ)
-open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic (eval_succ eval_zero eval_add eval_mul eval_monus holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)
 open RuntimeDeterminantPermutationReading (eval_entry)
-open TerminalBorderingColumns (activeColour columnCount heightAt shorterHeight removed
-  shorter_height_balance removed_le_one)
+open TerminalBorderingColumns (activeColour columnCount heightAt shorterHeight shorter_height_balance
+  removed_le_one)
 open TerminalBorderingFillings
   (restoreLocal deleteLocal activeColumn borderFilling unborderFilling
   border_filling_prefix border_filling_last unborder_filling_entry)

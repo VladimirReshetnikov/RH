@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticCauchyName
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (code re im scale eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code scale eval_re_code eval_im_code)
 open GaussianRootAlgebra (sub re_sub im_sub re_scale im_scale equal_refl)
 open GaussianRationalHorner (ofGaussian ofGaussian_congr ofGaussian_represents represents_rescale represents_congr)
 open GaussianRationalMetric (distanceBounded qsub_represents)

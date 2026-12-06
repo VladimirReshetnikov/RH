@@ -12,7 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSearchDivisibili
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
 open HeckeColengthPackedMinor (modulus width order unitWord)
 open HeckeColengthPackedProducts (productTable)

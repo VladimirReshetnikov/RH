@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightRealPrefixDiffe
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexPhase (logSample sample)
-open ComplexQuarticVariation (weight weightedPhase)
+open ComplexQuarticVariation (weight)
 open CorrectedCharacterScheduledTail (body_at tableData subst_tableData)
 open CorrectedCharacterWeightedTail (body)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one unit unit_positive subst_unit)

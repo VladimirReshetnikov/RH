@@ -23,7 +23,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open PrimeRemainderEulerWeightReadback (mangoldt_at_factorial)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient)
 open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
-open PrimeRemainderMellinPrimeRows (primeRow sourceMass)
+open PrimeRemainderMellinPrimeRows (primeRow)
 open RetainedEulerWeightedProduct (logWeight)
 open SignedGammaWindowSelection.Grid (scalarAt)
 

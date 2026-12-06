@@ -14,9 +14,9 @@ open LeanProofs.IPRA.Probability.Variance (ad)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation)
 open GaussianRationalMetric (qsub)
-open ComplexLogarithmRemainder (code normSq normSq_code)
+open ComplexLogarithmRemainder (normSq normSq_code)
 open RetainedPerronRationalWinding (chartDilation chartDenominator chartLeft chartPole chartPoleNumerator)
-open RetainedPerronWindingGeometry (closingScale poleNumerator left_closing_pole_indices right_closing_pole_index
+open RetainedPerronWindingGeometry (closingScale left_closing_pole_indices right_closing_pole_index
   right_closing_width)
 open RetainedPerronAffinePoleRows (poleDisplacementNumerator chart_query_displacement)
 open RetainedHorizontalContourGeometry (centered rowCount)

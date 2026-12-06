@@ -23,8 +23,8 @@ open StandardGaussianFiniteFolds (eval_numeral)
 open ComplexQuarticBoxCover (InBox)
 open OneSidedReportScale (reportJ reportL)
 open OneSidedCharacterTransfer (HasCharacterBounds log_comparator_difference_le comparator)
-open LiteralCharacterBounds (hasCharacterBounds_of_gridEvidence NonprincipalEvidence characterAtNumeral
-  characterAtNumeral_ne_one characterAtNumeral_LFunction)
+open LiteralCharacterBounds (hasCharacterBounds_of_gridEvidence characterAtNumeral characterAtNumeral_ne_one
+  characterAtNumeral_LFunction)
 
 /-- The exact analytic zero-free hypotheses on the two boxes for each divisor of the report modulus. -/
 def ReportBoxesZeroFree (m n : ℕ) : Prop :=

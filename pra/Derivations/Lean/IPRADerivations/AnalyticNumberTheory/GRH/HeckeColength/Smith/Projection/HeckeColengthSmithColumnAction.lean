@@ -11,10 +11,9 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthCarryCoefficientSum (dotData subst_dotData dotBody dot_body_at carryDotSum)
+open HeckeColengthCarryCoefficientSum (dotData dotBody dot_body_at)
 open HeckeColengthMonicResidueRepack (product_vector_congr_residues)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPackedProducts (productTable)
 open HeckeColengthResidueMatrixProduct (residueMatrixProductRect residue_matrix_product_rect_at)
 open TerminalJetResidueProducts (equalResidues subst_equalResidues)
 

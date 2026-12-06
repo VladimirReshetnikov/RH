@@ -17,7 +17,8 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.RationalMonicPlaceIntegralCertificate
 
 open_ipra
-open RationalDeterminantPrimeIntegral (integral integralMatrix integralRow inverseAgreement determinant_unit_of_integral_inverse)
+open RationalDeterminantPrimeIntegral (integral integralMatrix integralRow
+  determinant_unit_of_integral_inverse)
 open RationalMonicScalarNorm (norm multiplicationMatrix agreementBit agreement_sound)
 open RationalMonicPlaceProfile (profileCheck exponentSum determinant_profile_value)
 open RationalPrimeValuation (value nonzero)

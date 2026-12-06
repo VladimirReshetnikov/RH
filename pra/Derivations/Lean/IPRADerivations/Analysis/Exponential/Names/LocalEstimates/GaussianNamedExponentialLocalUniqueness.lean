@@ -19,13 +19,12 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.Analysis.GaussianNamedExponentialLocalUniqueness
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianEuclideanDistanceName (pointCN)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianExponentialRadiusIndependence (independent_radii_proper input_widen)
+open GaussianExponentialRadiusIndependence (input_widen)
 open GaussianFastValueCut (exponent query_budget)
 open GaussianFiniteExponentialLocalUniqueness (tolerance contraction)
-open GaussianNameEquivalence (crossEquivalent cross_at cross_trans cross_symm cross_refl point_at)
+open GaussianNameEquivalence (crossEquivalent cross_at cross_trans point_at)
 open GaussianNameRingLaws (oneF one_at)
 open GaussianRadiusExponentialName (input sample_at data nameF inputPrecision index value)
 open GaussianRationalHorner (canonical positive_product)

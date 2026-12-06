@@ -7,11 +7,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithNextSourceR
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot subst_slot)
+open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthPackedMinor (width)
 open HeckeColengthPivotMatrix (subst_pivotMatrix subst_sourceColumn)
-open HeckeColengthResidueMatrixProduct (residueMatrixProductRect subst_residueMatrixProductRect)
+open HeckeColengthResidueMatrixProduct (residueMatrixProductRect)
 open HeckeColengthResidueOrderedMinor (orderedResidueMinor)
 open HeckeColengthSmithBasisPrefix
   (smithBasisPrefix smithBasisAdvance smithBasisPivotRow smithBasisPivotColumn
@@ -19,11 +19,11 @@ open HeckeColengthSmithBasisPrefix
 open HeckeColengthSmithClearing (smithCrossClear)
 open HeckeColengthSmithElimination
   (smithAdvance smithElimination smithStateField subst_smithStateField smith_state_field_at smith_elimination_succ)
-open HeckeColengthSmithMatrixMinimum (smithMatrixCells subst_smithMatrixCells)
+open HeckeColengthSmithMatrixMinimum (smithMatrixCells)
 open HeckeColengthSmithRowMatrix (smithRowMatrix)
 open HeckeColengthSmithSourceColumns
   (smithColumnPrefix smith_column_prefix_succ smith_column_advance_at)
-open HeckeColengthSourceMinimum (minimumValuationPosition subst_minimumValuationPosition)
+open HeckeColengthSourceMinimum (minimumValuationPosition)
 
 set_option autoImplicit false
 set_option maxHeartbeats 760000

@@ -23,7 +23,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SievePeriod
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrSg congrEqb' zero_mul_l)
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb' zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveRecursion (Phi)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)

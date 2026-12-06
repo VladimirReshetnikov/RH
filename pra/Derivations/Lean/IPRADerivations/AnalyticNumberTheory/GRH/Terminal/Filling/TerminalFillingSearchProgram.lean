@@ -19,7 +19,7 @@ open StandardArithmetic (eval_add eval_mul eval_pw eval_succ eval_ap2 eval_factF
 open StandardGaussianFiniteFolds (eval_numeral)
 open StandardIntegralWitnessBounds (determinantBound rightInverseEntryBound)
 open TerminalDiagramRadix (diagramRadix subst_diagramRadix)
-open TerminalFillingBoundedSearchReading (boundedDiagramSearchResult prove_diagram_search_at_numerals)
+open TerminalFillingBoundedSearchReading (prove_diagram_search_at_numerals)
 open TerminalFillingForwardExpansion (diagramMarkingsIndependent diagramIntegerSpan)
 open TerminalFillingCoefficientCap (diagramCoefficientCap subst_diagramCoefficientCap)
 open TerminalFillingDiagramGrid (increasingPolynomials subst_increasingPolynomials)

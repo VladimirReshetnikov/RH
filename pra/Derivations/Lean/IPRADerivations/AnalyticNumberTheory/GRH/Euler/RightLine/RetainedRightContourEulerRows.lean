@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourEulerRows
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
-open GaussianRationalMetric (distanceBounded subst_distanceBounded qnegative subst_qnegative)
+open GaussianRationalMetric (distanceBounded subst_distanceBounded qnegative)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianNamedDifference (negative_distance)
 open GaussianInverseBinomialRows (negative_congr)

@@ -10,7 +10,7 @@ valuation bound through the literal remainder arithmetic. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageTraceHeadroom
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (bit_cases)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (power_positive divide_spec)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -45,7 +45,7 @@ open HeckeColengthResidueDeterminantBalance (scalarUnitEntries residueDeterminan
   scalar_residue_determinant_parts_count_bound)
 open HeckeColengthResidueSums (scalar_vector_at)
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 set_option autoImplicit false
 

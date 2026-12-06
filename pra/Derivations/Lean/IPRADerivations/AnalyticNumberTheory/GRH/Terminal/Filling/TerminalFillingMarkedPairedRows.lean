@@ -13,18 +13,17 @@ with a paired prefix.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingMarkedPairedRows
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarFields subst_scalarFields)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct subst_distinct distinctFrom subst_distinctFrom
-  distinct_at)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct subst_distinct distinctFrom distinct_at)
 open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix paired_prefix_at source_row_injective)
-open TerminalDiagramRadix (marked_label_at marked_column_height)
-open TerminalFillingDiagramGrid (markedRowsValid subst_markedRowsValid marked_rows_at)
+open TerminalDiagramRadix (marked_label_at)
+open TerminalFillingDiagramGrid (markedRowsValid marked_rows_at)
 open TerminalFillingDiagramRows (diagramPolynomials subst_diagramPolynomials diagram_row_at)
-open TerminalFillingMinorAction (selectionIn subst_selectionIn selection_in_at)
-open TerminalFillingProductAction (height subst_height dimension subst_dimension fillingValid subst_fillingValid valid_at)
+open TerminalFillingMinorAction (selectionIn selection_in_at)
+open TerminalFillingProductAction (height subst_height dimension subst_dimension fillingValid valid_at)
 
 open scoped Fm
 

@@ -26,8 +26,7 @@ open RawCharacterDyadicRate (gap)
 open RawCharacterRealWeightAgreement (rawClock)
 open PrincipalRegularizedCofinalTail (cutoff commonPhaseClock)
 open PrincipalEulerHeadFloor (denominatorLinear head_floor_linear)
-open RawCharacterPrunedSampling (inputPrecision)
-open RetainedMobiusCutoffInverse (rootClock pays_floor)
+open RetainedMobiusCutoffInverse (rootClock)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

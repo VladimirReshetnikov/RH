@@ -18,16 +18,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceProjectedCoordi
 open_ipra
 open LeanProofs.IPRA.Analysis
 open TerminalSourceProjectedCoordinates (inputs subst_inputs coefficients subst_coefficients
-  projectedColumn projectedCoordinates subst_projectedCoordinates projected_coordinate_at)
+  projectedCoordinates subst_projectedCoordinates projected_coordinate_at)
 open TerminalRowGramVariation (entriesBounded subst_entriesBounded entriesClose subst_entriesClose)
 open TerminalSourceShortRowsVariation (classEntriesBounded subst_classEntriesBounded
   classEntriesClose subst_classEntriesClose map_cell_bound map_cell_distance)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

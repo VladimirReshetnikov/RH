@@ -16,9 +16,9 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde
   (table subst_table table_lookup table_row row subst_row)
-open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowProduct (minorTable minorBody minor_lookup cell_congr)
+open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowProduct (minorTable minorBody minor_lookup)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot subst_slot slot_bound)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
 open HeckeColengthResidueRowMovement (moveResidueRow)

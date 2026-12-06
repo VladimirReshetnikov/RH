@@ -17,7 +17,7 @@ open GaussianRationalLowerBounds (lower)
 open GaussianRationalLinearProduct (add_sub_right)
 open GaussianRationalReconstruction (evaluate_congr)
 open GaussianRationalUniformFirstOrderPolynomial (constant first_order_bound)
-open GaussianRationalFirstOrderPolynomial (remainder slope)
+open GaussianRationalFirstOrderPolynomial (remainder)
 open RetainedPolynomialPrimitive (primitive primitive_length derivative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

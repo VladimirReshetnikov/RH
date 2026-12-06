@@ -9,7 +9,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithKilledColum
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounded_reflection)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthPackedMinor (width)
 open HeckeColengthResidueMatrixProduct (residueMatrixProductRect subst_residueMatrixProductRect)
 open HeckeColengthSmithBasisPrefix (smithBasisPrefix subst_smithBasisPrefix)

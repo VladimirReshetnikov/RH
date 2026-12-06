@@ -19,7 +19,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Radical (rad rad_pos rad_dvd rad_peel 
 open LeanProofs.IPRA.AnalyticNumberTheory.GcdFiber (eqb_iff)
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (gcd_pos_right)
 open LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus (two_le_of_ne cop_symm)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr)
+open GaussianDominantPairAlgebra (radius_congr)
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open PrincipalRealAxisHead (mass mass_succ mass_zero subst_mass)

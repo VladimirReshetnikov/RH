@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPositiveLaplace
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalFiniteSum (sum sum_congr_bounded multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalFubini (column columnBody columnFirst columnSumBody column_sum_at column_entry)
+open GaussianRationalFubini (column columnBody columnSumBody column_sum_at column_entry)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalPowerAlgebra (power_product qmul_commutative)
 open GaussianRationalReciprocal (power subst_power)

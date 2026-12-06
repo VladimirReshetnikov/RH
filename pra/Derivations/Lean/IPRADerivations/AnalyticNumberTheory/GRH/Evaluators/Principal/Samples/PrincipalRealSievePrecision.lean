@@ -11,12 +11,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRealSievePrecision
 open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalNonnegativePowerOrder (natural_power_order_reflect)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open CountedDiskPrincipalMeshBudget (meshExponent)
 open CountedDiskPrincipalMeshComparator (precision)
-open PrincipalTaylorPrescribedBudget (majorantBits majorant_caps prescribedStage activeShell suffixPrecision)
+open PrincipalTaylorPrescribedBudget (majorantBits majorant_caps prescribedStage activeShell)
 open PrincipalTaylorPrescribedAgreement (workingPrecision)
 open QuarticTaylorCoefficientProgram (anchor)
 open QuarticTaylorBudgets (termCountFor)

@@ -28,7 +28,6 @@ open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPivotMatrix (sourceColumn)
 open HeckeColengthPivotSelection (choosePivot)
 open HeckeColengthPrimeActionField (prime_action_injective_of_irreducible)
-open HeckeColengthPrimeInverse (primeActionInjective)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthSourceMinimum (minimumValuation minimumValuationPosition

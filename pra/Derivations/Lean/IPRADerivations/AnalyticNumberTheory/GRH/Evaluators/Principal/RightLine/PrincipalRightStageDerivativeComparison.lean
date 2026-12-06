@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Analysis
 open ChangedLevelGridMesh (centered_vertex_scale)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
+open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianFastValueCut (distance_difference_same)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale
   distance_symmetric distance_triangle_same)

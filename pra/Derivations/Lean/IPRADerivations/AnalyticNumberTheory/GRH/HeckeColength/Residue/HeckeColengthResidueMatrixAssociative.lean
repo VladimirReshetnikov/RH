@@ -17,7 +17,7 @@ open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueAlgebra (productVector subst_productVector)
+open HeckeColengthResidueAlgebra (productVector)
 open HeckeColengthResidueMatrixProduct
   (residueMatrixProduct residueMatrixProductRect residueMatrixProductDims subst_residueMatrixProductDims
     residue_matrix_product_dims_at)

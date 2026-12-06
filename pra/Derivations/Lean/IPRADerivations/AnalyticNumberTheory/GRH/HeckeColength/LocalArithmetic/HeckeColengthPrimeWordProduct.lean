@@ -12,10 +12,9 @@ prime-power packet action with the prime polynomial product.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPrimeWordProduct
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthMonicResidueReadback (wordProductReadback monic_residue_word_product)
+open HeckeColengthMonicResidueReadback (monic_residue_word_product)
 open HeckeColengthMonicResidueRepack (packResidueVector subst_packResidueVector pack_residue_vector_lt
   decoded_pack_equal_residues product_vector_congr_residues)
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)

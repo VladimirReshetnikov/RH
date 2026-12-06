@@ -25,9 +25,8 @@ open RationalArgmin (rationalLE)
 open RetainedHorizontalContourGeometry (point)
 open RetainedPerronAffinePoleRows (poleDisplacementNumerator)
 open RetainedPerronOuterSideGeometry (physical_displacement_at)
-open RetainedPerronRationalWinding (chartDenominator chartDilation chartLeft chartPoleNumerator)
+open RetainedPerronRationalWinding (chartDenominator chartLeft)
 open RetainedPerronRegularChartBuffer (physicalArgument physicalShift pole_zero_numerator)
-open RetainedPerronWindingGeometry (closingScale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

@@ -9,7 +9,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRealChartCoordinates
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (add code re im normSq normSq_eval scale eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (add re im normSq normSq_eval scale eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal_refl re_add im_add re_sub im_sub re_scale im_scale)
 open GaussianRationalHorner (represents_congr represents_rescale qadd_represents ofGaussian_represents)
 open GaussianRationalMetric (bounded distanceBounded qsub_represents bounded_of_same_denominator)

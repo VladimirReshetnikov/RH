@@ -13,7 +13,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs_sq)
 open ComplexLogarithmRemainder (re im normSq normSq_eval eval_re_code eval_im_code)
 open GaussianRootAlgebra (re_sub im_sub)
-open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
+open GaussianRationalL1 (rawGaussian rawDen raw_represents)
 open GaussianRationalMetric (bounded distanceBounded qsub_represents bounded_of_same_denominator bounded_of_cleared)
 open QuadraticRightBoxGrid (centeredVertex)
 open RightGridVertexTranslation (vertexNumerator centered_vertex_represents)

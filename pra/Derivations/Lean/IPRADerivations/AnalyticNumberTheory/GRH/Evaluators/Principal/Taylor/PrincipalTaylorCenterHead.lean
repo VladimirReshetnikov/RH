@@ -14,12 +14,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical qmul qadd qzero evaluate hornerF horner_succ)
+open GaussianRationalHorner (ofGaussian ofGaussian_canonical qmul qzero evaluate hornerF horner_succ)
 open GaussianRationalSyntheticDivision
   (canonical_coefficient_at qone qmul_congr qadd_congr qmul_zero_left qmul_zero_right qzero_add)
 open GaussianRationalReciprocal (power_zero)
 open GaussianReciprocalHorner (qadd_zero_right qmul_one_right)
-open GaussianRationalFiniteSum (sum termsEqual sum_congr_bounded)
+open GaussianRationalFiniteSum (sum sum_congr_bounded)
 open PrincipalTaylorCoefficientProgram
   (classCode summand data body coefficient cutoff headApprox scheduledCoefficient body_at subst_classCode subst_naturalPoint)
 open QuarticTaylorCoefficientProgram (anchor)

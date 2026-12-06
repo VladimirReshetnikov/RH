@@ -15,12 +15,13 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit)
-open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalMetric (qsub bounded)
+open GaussianRationalHorner (qmul)
+open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianRationalConjugation (point)
-open RetainedHorizontalCostDiskMask (center radiusNumerator radiusDenominator clearedRadiusSquare clearedDistanceSquare)
+open RetainedHorizontalCostDiskMask (radiusNumerator radiusDenominator clearedRadiusSquare
+  clearedDistanceSquare)
 open RetainedRadiusMark (radius_mark_partition_at)
 open RetainedCenteredRadiusMark
   (translatedRoots subst_translatedRoots translated_length translated_difference translated_squares radiusMarkAt)

@@ -12,7 +12,6 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounde
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthResidueMatrixRelation (matrixEntryContext matrixEntryDimsContext shiftThree)
 open HeckeColengthSmithColumnAction (smithColumnAgreement subst_smithColumnAgreement)
-open TerminalJetResidueProducts (equalResidues)
 
 set_option autoImplicit false
 set_option maxHeartbeats 690000

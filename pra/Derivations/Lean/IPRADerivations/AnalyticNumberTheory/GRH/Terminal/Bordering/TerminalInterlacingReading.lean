@@ -11,7 +11,6 @@ choices fit exactly in one bounded word with its original digits.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalInterlacingReading
 
 open_ipra exports
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms naturalTerms_sound termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic (eval_succ eval_pw holds_lt)

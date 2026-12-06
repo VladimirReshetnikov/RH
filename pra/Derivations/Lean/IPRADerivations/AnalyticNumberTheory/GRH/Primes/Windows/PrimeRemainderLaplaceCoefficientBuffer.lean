@@ -12,12 +12,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderLaplaceCoeffici
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_decode sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianBalancedRadiusSyntax (coefficient)
-open GaussianBivariatePowerExpansion (powerSum evaluate_power_sum)
-open GaussianRationalFiniteSum (sum sum_canonical sum_congr_bounded)
+open GaussianBivariatePowerExpansion (evaluate_power_sum)
+open GaussianRationalFiniteSum (sum_canonical sum_congr_bounded)
 open GaussianRationalFubini (column subst_column)
-open GaussianRationalHorner (canonical evaluate subst_qmul)
+open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open PrimeRemainderPositiveLaplaceDisk (diskPrefix diskData disk_body_at subst_diskData)

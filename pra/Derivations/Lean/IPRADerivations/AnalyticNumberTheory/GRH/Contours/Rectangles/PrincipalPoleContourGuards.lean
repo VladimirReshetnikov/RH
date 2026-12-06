@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Foundations.EigenvalueBound (ad_congr)
-open ComplexLogarithmRemainder (code scale re im eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code scale re eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal equal_refl re_scale im_scale)
 open GaussianRationalHorner (canonical represents ofGaussian_canonical ofGaussian_represents represents_rescale represents_congr)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
@@ -22,8 +22,7 @@ open RetainedHorizontalContourGeometry (centered subst_centered)
 open RetainedHorizontalContourClearance (rootGapDenominator rootGapNumerator)
 open RetainedInteriorRootSquare (realPositive realNegative imagPositive imagNegative)
 open RetainedVerticalContourClearance (realGapNumerator)
-open RetainedRectangleRootSelection (crossingBit crossingSyntax crossing_bit_iff)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (formula)
+open RetainedRectangleRootSelection (crossingBit crossing_bit_iff)
 open QuarticTaylorCoefficientProgram (anchor)
 open scoped Fm
 

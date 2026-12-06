@@ -17,7 +17,6 @@ open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric dist
 open GaussianRationalMetric (distanceBounded)
 open GaussianRootAdequacySchedule (binary_power_budget)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GeneratedExponentTables (count)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderDirectTwistedPrefix (activeCutoff directProjection direct_sampled_prefix errorNumerator phaseClock)
 open PrimeRemainderEulerMeanRows (strictRightEulerMean)

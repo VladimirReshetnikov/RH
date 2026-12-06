@@ -9,16 +9,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedContourFoldPrecision
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalMetric (qsub bounded distanceBounded subst_bounded subst_distanceBounded)
-open GaussianRationalReciprocal (reciprocal subst_reciprocal)
+open GaussianRationalMetric (qsub bounded distanceBounded)
+open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
-open GaussianRationalFubini (column columnBody column_entry columnSumBody column_sum_at columnFirst)
+open GaussianRationalFubini (column columnBody column_entry columnSumBody column_sum_at)
 open RetainedRightContourRootSum (rootCell foldData subst_foldData cell_at perRootFold)
 open scoped Fm
 

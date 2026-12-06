@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bounded_reflecti
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open OneSidedReportScaleTerms (reportLT reportJT read_reportLT read_reportJT)
+open OneSidedReportScaleTerms (reportLT reportJT read_reportLT)
 open CountedGridResolutionTerm (resolutionT read_resolutionT)
 open WiderBoxCountedMargin (resolution_pos)
 open StandardArithmetic (holds_lt holds_le eval_shift eval_var)

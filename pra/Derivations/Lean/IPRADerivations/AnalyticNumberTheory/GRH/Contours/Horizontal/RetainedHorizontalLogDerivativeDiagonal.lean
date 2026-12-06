@@ -10,14 +10,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalLogDerivati
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qzero qmul_canonical subst_qmul subst_qzero)
-open GaussianRationalReciprocal (power subst_power)
+open GaussianRationalHorner (qmul qzero qmul_canonical subst_qzero)
+open GaussianRationalReciprocal (power)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
-open GaussianRationalSingleSlotSum (slot slotBody slotSum slot_at slot_hit slot_miss sum_slot subst_slot)
-open GaussianRationalLowCoefficientConvolution (exponentCoefficient subst_exponentCoefficient)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natScale_as_product)
+open GaussianRationalSingleSlotSum (slot slotBody slotSum slot_at slot_hit slot_miss sum_slot)
+open GaussianRationalLowCoefficientConvolution (exponentCoefficient)
+open GaussianRationalNaturalScale (naturalPoint natScale_as_product)
 open GaussianRationalRiemannRefinement (constantBody constant_entry constant_sum)
-open RetainedHorizontalLogDerivativeCoefficients (squareTable square_low_coefficient subst_squareTable)
+open RetainedHorizontalLogDerivativeCoefficients (squareTable square_low_coefficient)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

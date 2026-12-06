@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicTensorReadi
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
-open StandardArithmetic (eval_add eval_pw eval_eq_single holds_lt holds_le)
+open StandardArithmetic (eval_add eval_pw holds_lt holds_le)
 open StandardGaussianFiniteFolds (eval_numeral)
 open HeckeColengthPackedMinor (modulus width read_digit)
 open HeckeColengthPackedProducts (productTable)

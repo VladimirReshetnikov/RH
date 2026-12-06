@@ -9,17 +9,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithSourceAlign
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord subst_firstMonicIrreducibleWord)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
-open HeckeColengthMonicWordLift (prescribedMonicWord subst_prescribedMonicWord)
-open HeckeColengthNormalizedColumn (divisibleSourceColumn subst_divisibleSourceColumn)
+open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
+open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthMonicWordLift (prescribedMonicWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthResidueMatrixProduct (residueMatrixProductRect subst_residueMatrixProductRect)
-open HeckeColengthResidueMatrixRelation (matrixEntryContext shiftThree matrix_entry_row_bound
-  matrix_entry_column_bound matrix_entry_digit_bound matrix_entry_hyp)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthSmithBasisPrefix (smithBasisPrefix subst_smithBasisPrefix)
 open HeckeColengthSmithCanonicalBit (smithCanonicalBit)
 open HeckeColengthSmithElimination (smithElimination subst_smithElimination smithStateField subst_smithStateField smithState)
@@ -29,8 +24,8 @@ open HeckeColengthSmithMatrixMinimum
   (smithMatrixCells smithMatrixMinimum subst_smithMatrixCells subst_smithMatrixMinimum)
 open HeckeColengthSmithPaidStage (monic_smith_paid_stage_guards)
 open HeckeColengthSmithRunningAlignment (monic_smith_running_alignment_step_at)
-open HeckeColengthSmithSourceAlignment (activeColumnsAgree subst_activeColumnsAgree
-  activeColumnsAgreeBit subst_activeColumnsAgreeBit active_columns_agree_intro active_columns_agree_reflect)
+open HeckeColengthSmithSourceAlignment (activeColumnsAgree activeColumnsAgreeBit subst_activeColumnsAgreeBit
+  active_columns_agree_reflect)
 open HeckeColengthSmithSourceColumns (smithColumnPrefix subst_smithColumnPrefix)
 
 set_option autoImplicit false

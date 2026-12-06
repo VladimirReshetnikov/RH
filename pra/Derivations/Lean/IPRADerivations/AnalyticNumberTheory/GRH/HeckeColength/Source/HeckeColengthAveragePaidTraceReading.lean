@@ -7,7 +7,7 @@ native paid source minor, including its determinant's precision loss. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAveragePaidTraceReading
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open HeckeColengthAverageCandidateSource (average_orbit_candidate_matches_integer decodedIntegralAverageNumerator
   decodedPaddedOrbitMinor selected_average_determinant_valuation_budget selected_average_trace_reads_integral_numerator)

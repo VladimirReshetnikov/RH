@@ -14,9 +14,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIntegralCertificateAc
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta delta_canonical subst_delta)
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarDot scalarData scalarBody scalar_body_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank (identityCells identityRow)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap right_map_cell)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_eq subst_recode)

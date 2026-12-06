@@ -12,7 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedKernelNumeratorPolyno
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_negative)
 open GaussianRationalNaturalScale (natScale natScale_as_product)

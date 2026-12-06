@@ -11,15 +11,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderChosenCenterFlo
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open GeneratedExponentTables (count)
 open PrimeRemainderCenterClock (comparisonClock)
 open PrimeRemainderChosenMeshChart (centerClock)
 open PrimeRemainderCorrectedNamedChart (nameClock nameCost)
-open PrimeRemainderPrincipalCenterCofinality (pairStage meshError)
-open PrimeRemainderPrincipalLogDerivative (meshExponent valuePrecision derivativeStage quotientClock quotientCost)
+open PrimeRemainderPrincipalCenterCofinality (meshError)
+open PrimeRemainderPrincipalLogDerivative (meshExponent valuePrecision derivativeStage quotientCost)
 open PrincipalRawWeightDefect (defectCost)
 open PrincipalTaylorStageAgreement (queryStage pairCost)
 open PrincipalWeightRatioError (ratioCost)

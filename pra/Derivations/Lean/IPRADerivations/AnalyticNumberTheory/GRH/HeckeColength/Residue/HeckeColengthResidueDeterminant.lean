@@ -26,7 +26,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationInverse (preimage subst_preim
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open RuntimeDeterminantPermutationReading (eval_entry retainedEquiv retainedPermutation_digit)
 open RuntimeDeterminantSignReading
   (sign_eq_parity_power factorData subst_factorData factorTerm subst_factorTerm factorBody factor_body_at

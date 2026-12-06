@@ -7,21 +7,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthColumnPrefixChos
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthCarryScale (scaled_carry_coordinate_reduced)
-open HeckeColengthColumnPrefix (carryColumnPrefix subst_carryColumnPrefix carry_column_prefix_succ)
+open HeckeColengthColumnPrefix (carryColumnPrefix carry_column_prefix_succ)
 open HeckeColengthColumnPrefixLive (monic_prescribed_column_prefix_live)
 open HeckeColengthColumnPrefixStep (monic_prescribed_column_prefix_step_at)
-open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord subst_firstMonicIrreducibleWord)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
-open HeckeColengthMonicWordLift (prescribedMonicWord subst_prescribedMonicWord)
-open HeckeColengthNormalizedColumn (divisibleSourceColumn subst_divisibleSourceColumn)
+open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
+open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthMonicWordLift (prescribedMonicWord)
+open HeckeColengthNormalizedColumn (divisibleSourceColumn)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPivotMatrix (sourceColumn subst_sourceColumn source_column_at)
+open HeckeColengthPivotMatrix (sourceColumn source_column_at)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 
 set_option autoImplicit false
 set_option maxHeartbeats 620000

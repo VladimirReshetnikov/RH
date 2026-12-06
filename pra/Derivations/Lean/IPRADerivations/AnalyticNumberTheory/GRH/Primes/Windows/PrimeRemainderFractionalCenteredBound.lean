@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (hB)
 open CenteredGeometricPrimeModelGuard (totient_positive)
 open LogisticName (monus_scale)
 open PrimeRemainderFractionalHarmonicLog (fractionalLog fractional_log_against_ceiling)

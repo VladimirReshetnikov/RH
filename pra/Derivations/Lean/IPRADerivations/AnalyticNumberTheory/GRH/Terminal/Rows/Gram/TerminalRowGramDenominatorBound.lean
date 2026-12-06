@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramDenominatorBou
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet scalar_det_canonical subst_scalarDet)
+open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet scalar_det_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero represents scalar_congr scalar_add_same positive_product)
 open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteRoots (norm_positive_of_nonzero_representation)
@@ -36,7 +36,7 @@ open TerminalRowSpanWeight (validityData)
 open TerminalRowVaryingSupport (supportProduct omega_product_le_terminal_support)
 open TerminalRowMultiplicity (digitRows subst_digitRows rowBase rowLength)
 open TerminalRowIncreasing (increasingWordBit increasing_rows_bit_cases)
-open TerminalRowMinor (rowMinor subst_rowMinor minorNonzeroBit minor_nonzero_reflection)
+open TerminalRowMinor (rowMinor minorNonzeroBit minor_nonzero_reflection)
 open TerminalRowMinorSupport (minorSupportBit subst_minorSupportBit minorSupportWeightB support_weight_at)
 open TerminalRowExtensionBound (selectionData)
 open TerminalRowOrdering (rowProduct)

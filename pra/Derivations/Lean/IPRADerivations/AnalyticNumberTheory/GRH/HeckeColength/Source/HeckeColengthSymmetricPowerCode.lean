@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cel
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (bit_cases)
-open HeckeColengthPackedMinor (modulus width unitWord read_digit)
+open HeckeColengthPackedMinor (modulus width unitWord)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthSelectedDeterminant (residueWordVector)
 open TerminalRowMultiplicity (subst_digitRows)

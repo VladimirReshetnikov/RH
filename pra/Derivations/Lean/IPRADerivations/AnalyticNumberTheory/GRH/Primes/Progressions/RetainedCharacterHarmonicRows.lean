@@ -15,30 +15,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterHarmonicRows
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorialError (S_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
-open GeneratedExponentTables (count subst_count)
+open GeneratedExponentTables (count)
 open GammaEulerMesh (factorial_positive)
 open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_bounded radius_multiply)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded bounded)
-open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open GaussianRationalFiniteSum (sum subst_sum)
-open NonprincipalExponentCoefficient (subst_naturalPoint)
-open RetainedCharacterColumn (characterColumn columnData)
+open RetainedCharacterColumn (characterColumn)
 open RetainedCharacterColumnCancellation (columnPrecision relativeColumnPrecision)
-open RetainedCharacterProgressionColumn (residueBit progressionValue subst_progressionValue column_against_progression
+open RetainedCharacterProgressionColumn (residueBit progressionValue column_against_progression
   column_against_progression_relative)
-open RetainedComparatorHarmonicRetiming (sharedHarmonicPoint subst_sharedHarmonicPoint comparator_harmonic_geometry)
-open PrimePowerCutoffTable (baseAt exponentAt powerAt retainedIndices retainedCount cutoffTable cutoff_retained cutoff_table_row
-  shift_retainedCount shift_cutoffTable)
-open ComparatorHarmonicProgressions (harmonic_body_at)
+open RetainedComparatorHarmonicRetiming (sharedHarmonicPoint)
+open PrimePowerCutoffTable (baseAt exponentAt powerAt retainedIndices retainedCount cutoffTable
+  cutoff_retained cutoff_table_row)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

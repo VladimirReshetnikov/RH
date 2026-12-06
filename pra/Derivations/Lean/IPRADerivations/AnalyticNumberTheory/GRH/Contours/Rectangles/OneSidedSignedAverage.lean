@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedSignedAverage
 
 open Complex MeasureTheory Set
-open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im)
+open OneSidedPerronInversion (eulerPoint)
 open OneSidedRectangleIntegral (rectIntegral)
 open scoped Interval BigOperators
 

@@ -10,8 +10,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalPoleArea
 open_ipra
 open RetainedSelectedMeshSchedule (reportHeightDivisions safetyDenominator)
 open RetainedHorizontalPassingMark (quadratureCount valueRounding)
-open RetainedHorizontalCostBoxCount (subst_quadratureCount subst_valueRounding)
-open RetainedHorizontalCostSample (subst_reportHeightDivisions subst_safetyDenominator)
 open RetainedHorizontalCostDyadicLayers (poleMass poleData layerBody layer_at pole_mass_le_dyadic_layers)
 open RetainedHorizontalDyadicTail (layerCost sum_pole_layers_le)
 open LeanProofs.IPRA.Analysis.NaturalDyadicCostLayers (threshold)

@@ -8,7 +8,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FourUnitCharacterPeriods
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd qmul qadd_canonical)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianReciprocalHorner (qadd_zero_right)
 open GaussianRationalFiniteSum (sum sum_index_congr sum_canonical)

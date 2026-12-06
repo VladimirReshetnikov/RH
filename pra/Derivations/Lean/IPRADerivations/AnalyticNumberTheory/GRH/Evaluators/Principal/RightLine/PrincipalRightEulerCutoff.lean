@@ -20,7 +20,7 @@ open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (positive_product qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bounded_product_one_left)
-open GaussianRationalRiemannRefinement (termsDistance sum_distance)
+open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrincipalRightPrimePowerConvolution
   (convolution convolution_estimate dirichletRow subst_convolution subst_dirichletRow)

@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open DirichletCharacter
 open StandardArithmetic (eval_eq)
 open StandardGaussianFiniteFolds (eval_numeral)
-open CharacterRootObservation (rootValue exists_root_exponent)
+open CharacterRootObservation (exists_root_exponent)
 open NonprincipalExponentCoefficient (TableMatches)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (singleton singleton_length singleton_lookup)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length append append_length append_left append_right entry_congr)

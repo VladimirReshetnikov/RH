@@ -9,9 +9,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPairingDiagonalP
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq_succ_pred cof_not_dvd pw_pos')
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_right_congr)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open HeckeColengthDiagonalWeights (pairingWeight subst_pairingWeight inverseResidue inverse_residue_mul pairing_weight_mul_denominator)
-open HeckeColengthExponentWords (letterCount variableCount degree exponentCount exponentWords subst_exponentWords)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open HeckeColengthDiagonalWeights (pairingWeight inverseResidue inverse_residue_mul
+  pairing_weight_mul_denominator)
+open HeckeColengthExponentWords (letterCount variableCount degree exponentCount exponentWords)
 open HeckeColengthPairingMultinomial (pairingDenominator retained_pairing_denominator_budget)
 
 set_option autoImplicit false

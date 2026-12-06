@@ -18,7 +18,7 @@ open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalNaturalScale (natScale subst_natScale natScale_congr naturalPoint natScale_as_product
   natScale_product)
-open GaussianRationalFiniteSum (sum subst_sum multiply_body_at sum_multiply)
+open GaussianRationalFiniteSum (sum multiply_body_at sum_multiply)
 open GaussianRationalFubini (rowBody columnBody rowSumBody columnSumBody row_entry column_entry
   row_sum_at column_sum_at rowFirst columnFirst)
 open RetainedHorizontalCostDiskMask (diskBit subst_diskBit)

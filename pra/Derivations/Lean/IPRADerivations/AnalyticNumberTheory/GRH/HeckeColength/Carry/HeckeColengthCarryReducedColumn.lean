@@ -8,14 +8,12 @@ import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Smith.Projection.H
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryReducedColumn
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthCarryScale (scaledCarryTable subst_scaledCarryTable scaled_carry_coordinate_reduced)
+open HeckeColengthCarryScale (scaledCarryTable scaled_carry_coordinate_reduced)
 open HeckeColengthNormalizedColumn (divisibleSourceColumn)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPivotMatrix (sourceColumn subst_sourceColumn source_column_at)
-open HeckeColengthPivotSelection (choosePivot subst_choosePivot)
+open HeckeColengthPivotMatrix (sourceColumn source_column_at)
+open HeckeColengthPivotSelection (choosePivot)
 
 set_option autoImplicit false
 set_option maxHeartbeats 500000

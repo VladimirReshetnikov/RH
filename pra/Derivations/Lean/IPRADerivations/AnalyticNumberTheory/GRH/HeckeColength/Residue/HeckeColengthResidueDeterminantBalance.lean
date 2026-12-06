@@ -14,11 +14,11 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cel
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (rem_of_lt)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count parity subst_parity parity_cases digit digit_bound)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count parity subst_parity parity_cases digit_bound)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueDeterminant (termsData subst_termsData productTerm subst_productTerm productBody product_body_at
-  signTerm signBody sign_body_at signedResidueTerm residueDeterminant residue_determinant_as_signed_sum_at
-  factorBody factorData subst_factorData factor_body_at)
+open HeckeColengthResidueDeterminant (termsData productTerm productBody product_body_at signTerm signBody
+  sign_body_at signedResidueTerm residueDeterminant residue_determinant_as_signed_sum_at factorBody
+  factorData factor_body_at)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthResidueAlgebra (productFold subst_productFold product_fold_zero product_fold_succ)

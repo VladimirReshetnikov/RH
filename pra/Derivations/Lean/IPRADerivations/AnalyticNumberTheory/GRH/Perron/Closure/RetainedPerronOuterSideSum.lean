@@ -18,7 +18,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalSyntheticDivision (qzero_add qzero_canonical qmul_zero_right)
 open GaussianRationalNaturalScale (natScale_as_product)
 open GaussianRationalReconstruction (qsub_zero_right)
-open GaussianRationalRiemannRefinement (termsDistance constantBody constant_entry constant_sum)
+open GaussianRationalRiemannRefinement (constantBody constant_entry constant_sum)
 open GaussianNamedDifference (difference_distance)
 open RetainedRectangleSubdivision (segment segmentBody segmentData segment_at subst_segmentData)
 open RetainedHorizontalContourGeometry (rowCount)

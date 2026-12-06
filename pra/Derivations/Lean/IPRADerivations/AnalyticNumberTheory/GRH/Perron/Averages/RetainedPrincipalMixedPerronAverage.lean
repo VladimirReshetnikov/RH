@@ -16,18 +16,14 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_decode seq
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open ComplexQuarticDyadicTail (dyadic subst_dyadic)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_represents subst_radiusPoint)
-open GaussianInverseBinomialRows (negative_congr negative_product)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteProduct (offset_at)
-open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum sum_canonical sum_index_congr sum_multiply sum_shift_first)
+open GaussianRationalFiniteSum (multiplyBody sum sum_multiply)
 open GaussianRationalHorner
   (canonical canonical_congr canonical_unique ofGaussian_canonical positive_product qadd_canonical qmul
     qmul_canonical qzero subst_qmul zero_represents)
-open GaussianRationalMatrixFiniteSums (negative_as_minusOne sum_zero_of_terms zeroTerms)
-open GaussianRationalMetric (bounded distanceBounded qnegative subst_distanceBounded subst_qnegative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
+open GaussianRationalMetric (bounded distanceBounded qnegative subst_qnegative)
+open GaussianRationalQuadratureDifference (differenceBody difference_body_at)
 open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianUniformFiniteSumBound (summandsBounded)
 open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product_one_left)
@@ -36,7 +32,6 @@ open GaussianRationalSyntheticDivision
   (canonicalCoefficients qadd_congr qmul_congr qmul_zero_left qmul_zero_right qsub_congr qzero_add qzero_canonical)
 open GaussianReciprocalSquareMixedTail
   (mixed_tail_bound rowDenominator rowNumerator rowsBounded subst_rowDenominator subst_rowNumerator)
-open GaussianReciprocalHorner (qadd_zero_right qmul_associative)
 open GaussianReconstructionRoots (distance_triangle)
 open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
 open PrincipalTaylorCommonHead (unitSample)
@@ -45,7 +40,7 @@ open RetainedEulerWeightedProduct (logWeight)
 open RetainedPrimeAverageUnsmoothing
   (average_distance cutoff literal_average_eq rampBody rampNumerator ramp_body_at smoothed
     subst_rampNumerator subst_windowData window_at windowBody windowData)
-open RetainedPrimePowerCoefficients (base exponent indicator indicator_support)
+open RetainedPrimePowerCoefficients (base indicator indicator_support)
 open RetainedPrimePowerConvolution (log_weight_bound)
 open RetainedPrimePowerDenseReindex (sum_distance_retained)
 open RetainedPrimePowerEulerName (clock shell subst_clock subst_shell)
@@ -55,7 +50,7 @@ open RetainedPrincipalMixedPerronRetiming (mixed_scalar_against_retained)
 open RetainedRightContourValueTransfer (weightNumerator weightDenominator weight_denominator_positive)
 open RetainedRightPerronSmoothedAverage (mixed_denominator_positive mixed_difference_from_shifted
   padded_ramp_eq_smoothed ramp_target_at scalar_mixed_row_error_at scalarMixedRowErrors
-  subst_scalarMixedRowErrors subst_scalarPerronWindow)
+  subst_scalarMixedRowErrors)
 open StandardGaussianFiniteFolds (naturalPoint)
 open scoped Fm
 

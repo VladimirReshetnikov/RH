@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftFullPoleBudget
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_same)
-open GaussianRationalHorner (qadd positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalPowerDifference (bounded_sum_same)

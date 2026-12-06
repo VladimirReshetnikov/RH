@@ -14,7 +14,6 @@ open ComplexLogarithmRemainder (code normSq normSq_code)
 open GaussianRationalHorner (ofGaussian_represents)
 open GaussianRationalMetric (bounded bounded_of_cleared)
 open RetainedHorizontalContourGeometry (point)
-open RetainedRealKernelPrecision (point_real_lower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

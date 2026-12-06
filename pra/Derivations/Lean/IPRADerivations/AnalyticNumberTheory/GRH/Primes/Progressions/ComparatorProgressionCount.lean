@@ -24,8 +24,8 @@ open LeanProofs.IPRA.Signum (sg sg_succ sg_zero)
 open LeanProofs.IPRA.Topology.StaggeredGrids (eqb01' congrEqb')
 open LeanProofs.IPRA.Foundations.InjectionCount
   (injection_count sgB inst2_sgB inst2_clB inst2_vB inst2_rowCB)
-open PrimePowerCutoffTable (baseAt powerAt retainedCount retainedIndices cutoffTable
-  cutoff_retained cutoff_indices_increasing cutoff_table_row shift_cutoffTable shift_retainedCount)
+open PrimePowerCutoffTable (powerAt retainedCount retainedIndices cutoffTable cutoff_retained
+  cutoff_indices_increasing cutoff_table_row shift_cutoffTable shift_retainedCount)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

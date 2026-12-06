@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramDiagonal
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open TerminalRowWeightedGram (weightedGram)
-open TerminalRowGramProjection (gramWeight leftColumn rightColumn gram_weight_at left_column_at right_column_at
+open TerminalRowGramProjection (gramWeight leftColumn gram_weight_at left_column_at right_column_at
   dot_body_at original_weighted_gram_entry)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents subst_naturalPoint)
@@ -34,7 +34,7 @@ open RationalArgmin (rationalLE rationalLE_congr)
 open RationalGaussianEmbedding (embed subst_embed embed_canonical embed_from_representation embed_multiply native)
 open RationalGaussianRealPart (embedBody embed_sum)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
-open GaussianRationalDeflationError (zeroBody zero_sum zero_term)
+open GaussianRationalDeflationError (zeroBody zero_sum)
 open RationalConvexSecants (multiply_natural_representation)
 open GaussianScalarOrderCut (scalar_nonnegative)
 

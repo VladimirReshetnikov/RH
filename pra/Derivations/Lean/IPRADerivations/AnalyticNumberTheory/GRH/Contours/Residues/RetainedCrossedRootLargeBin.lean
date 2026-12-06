@@ -11,11 +11,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootLargeBin
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded qsub)
-open GaussianRationalReciprocal (reciprocal bound_congr bounded_difference bounded_product)
+open GaussianRationalReciprocal (bound_congr bounded_difference bounded_product)
 open GaussianRationalL1 (rawDen raw_den_positive)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open RetainedHorizontalContourGeometry (kernelDenominator)
 open RetainedHorizontalContourKernel (kernel powerSample)
 open RetainedRectangleResidueSampling (rootKernel)

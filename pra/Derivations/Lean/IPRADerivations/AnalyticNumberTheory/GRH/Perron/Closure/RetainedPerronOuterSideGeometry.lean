@@ -12,13 +12,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Probability.Variance (ad)
 open GaussianRationalHorner (qadd qmul ofGaussian ofGaussian_represents positive_product)
-open GaussianRationalMetric (qsub)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianRationalNaturalScale (naturalPoint)
 open ComplexLogarithmRemainder (normSq normSq_code)
-open RetainedHorizontalContourGeometry (point centered rowCount)
-open RetainedPerronRationalWinding (chartDilation chartDenominator chartLeft chartPole chartPoleNumerator
+open RetainedHorizontalContourGeometry (point rowCount)
+open RetainedPerronRationalWinding (chartDilation chartDenominator chartLeft chartPoleNumerator
   chart_pole_affine_index chart_mesh_factorization)
 open RetainedPerronRegularChartBuffer (physicalArgument)
 open RetainedPerronClosureCells (closure_physical_displacement)

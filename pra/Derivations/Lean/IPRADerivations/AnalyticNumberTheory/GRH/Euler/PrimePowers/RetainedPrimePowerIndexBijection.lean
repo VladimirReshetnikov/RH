@@ -10,7 +10,7 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrimePowerIndexBijection
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (pair_eta)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)

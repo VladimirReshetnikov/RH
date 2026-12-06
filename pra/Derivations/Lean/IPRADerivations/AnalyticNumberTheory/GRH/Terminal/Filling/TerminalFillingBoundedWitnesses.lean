@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingBoundedWitness
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardIntegralWitnessBounds (rightInverseEntryBound exists_bounded_witness_matrices)
 open TerminalDiagramRadix (diagramRadix diagram_labels_in)
 open TerminalFillingDiagramGrid (increasingPolynomials)

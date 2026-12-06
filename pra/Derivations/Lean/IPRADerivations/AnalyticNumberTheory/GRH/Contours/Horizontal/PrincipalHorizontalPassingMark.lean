@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open PrincipalTaylorSplit (roots leading reportPolynomial reportRoots)
+open PrincipalTaylorSplit (roots leading reportPolynomial)
 open PrincipalTaylorDiskError (report_disk_inputs)
 open QuarticTaylorDiskProgram (translated_length)
 open QuarticTaylorReturnedFactors (read_translated_entry)

@@ -16,9 +16,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB tail_lower)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open HarmonicLogReading (read_scaled_harmonic harmonic_gap_log_bounds)
-open StandardArithmetic (eval_add eval_mul eval_monus eval_factF holds_le)
+open StandardArithmetic (eval_add eval_mul eval_monus eval_factF)
 open StandardGaussianFiniteFolds (eval_numeral)
 open Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.MeshChange (S_denom)

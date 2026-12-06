@@ -10,7 +10,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueSuffixInv
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
@@ -18,7 +17,7 @@ open HeckeColengthPackedMinor (modulus width unitWord)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
-open HeckeColengthResidueAlgebra (productVector subst_productVector packed_vectors_eq_of_entries)
+open HeckeColengthResidueAlgebra (productVector packed_vectors_eq_of_entries)
 open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant)
 open HeckeColengthResidueDeterminantCongruence (residue_determinant_matrix_congr_at)
 open HeckeColengthResidueDiagonalInverse

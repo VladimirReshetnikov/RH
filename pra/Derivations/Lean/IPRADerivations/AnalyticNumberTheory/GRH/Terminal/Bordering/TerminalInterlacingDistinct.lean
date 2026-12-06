@@ -6,7 +6,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorde
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalInterlacingDistinct
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms_sound)
 open TerminalBorderingColumns (exponentRadix heightBound)
 open TerminalBorderingReading (wordDigit)
 open TerminalBorderingExponentReading (borderExponent read_borderExponent)

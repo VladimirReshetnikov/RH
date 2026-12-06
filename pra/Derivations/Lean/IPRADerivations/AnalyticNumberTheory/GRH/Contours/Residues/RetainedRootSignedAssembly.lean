@@ -15,7 +15,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qadd)
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_congr reverse_difference)
 open GaussianRationalSumAlgebra (qadd_associative)

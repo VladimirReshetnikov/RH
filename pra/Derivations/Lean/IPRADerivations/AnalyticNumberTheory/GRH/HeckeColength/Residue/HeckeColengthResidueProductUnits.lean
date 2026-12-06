@@ -8,7 +8,7 @@ primitive-recursive monic quotient used by the determinant. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueProductUnits
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
 open HeckeColengthMonicCommutative (monic_raw_product_vector_comm)
 open HeckeColengthMonicResidueRepack (monic_raw_residue_tensor_assoc)
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)

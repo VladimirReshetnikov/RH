@@ -19,7 +19,7 @@ open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDelayedExponentialLogSource (compactUpper compactFloor delayedF delayedData delayed_exponential_at
   delayed_exponential_source delayed_exponential_cross subst_delayedData)
-open GaussianEuclideanDistanceName (fraction pointCN)
+open GaussianEuclideanDistanceName (fraction)
 open GaussianFastValueCut (exponent)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_at cross_refl)
@@ -36,7 +36,7 @@ open GaussianRationalReciprocal (bound_congr)
 open GaussianRealNameExponentialInjectivity (axisSamples independent_radii_injective)
 open GaussianSignedNameExponentialOrder (realSamples real_sample_at subst_realSamples)
 open RationalGaussianEmbedding (axis)
-open RationalValueBounds (upper upper_two_errors_same upper_congr order_of_upper_zero upper_order_left)
+open RationalValueBounds (upper_two_errors_same upper_congr order_of_upper_zero upper_order_left)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "positiveFraction" => GaussianPositiveRationalLogarithm.fraction

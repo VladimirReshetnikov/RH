@@ -17,12 +17,11 @@ open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode tuple_coverage)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (signPoint)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta)
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit parity count position
-  retained_valid checker_reflection)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (parity count position retained_valid
+  checker_reflection)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInsertion (inserted insertedWord subst_insertedWord inserted_tuple)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInsertionParity
   (appended_digit appended_maximum appended_inversions)

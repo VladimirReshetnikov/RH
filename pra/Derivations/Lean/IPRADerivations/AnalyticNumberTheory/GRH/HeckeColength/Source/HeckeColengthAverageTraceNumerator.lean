@@ -13,7 +13,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_look
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthResidueMinorBlock (clearedBeforeLastRow subst_clearedBeforeLastRow residue_determinant_zero_of_zero_column)
-open TerminalJetResidueProducts (zeroCoordinates zero_coordinates_congr subst_zeroCoordinates)
+open TerminalJetResidueProducts (zeroCoordinates zero_coordinates_congr)
 open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant)
 open StandardArithmetic (eval_sumF eval_inst2 eval_rem)
 open StandardGaussianFiniteFolds (eval_numeral)

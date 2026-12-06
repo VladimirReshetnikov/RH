@@ -110,7 +110,7 @@ theorem weighted_gram_at (w : PTm 2) (A b N x : PTm n) {i j : PTm n}
   simpa only [Δ, Syn.shift, subst_scalarData, subst_gramData, subst_weightedAdjoint] using
     left.eqTrans ((qmul_congr read (.eqRefl _)).eqTrans right.eqSymm)
 
-open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr)
+open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr)
 open LeanProofs.IPRA.Analysis.GaussianScalarRectangularDeterminant
   (rectangularProduct rectangular_product_lookup subst_rectangularProduct orderedSum determinant_ordered_sum)
 

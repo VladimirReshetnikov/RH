@@ -13,7 +13,6 @@ word therefore determines the same source prefix filling.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceDiagramComputedRows
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry entry_congr)
 open TerminalSourceDiagram (PrefixDiagram)
 open TerminalSourceDiagramProducts (PrefixFilling prefixMinorProduct)

@@ -17,9 +17,9 @@ open RetainedLeftBinWeights (weightNumerator)
 open RetainedLeftMaskedBinArea (markedPoleBody markedData)
 open RetainedLeftWeightedLocalRows (reportRowBody reportRowData subst_reportRowData)
 open RetainedLeftWeightedReportBudget (report_bin_node_sum)
-open RetainedLeftWeightedScore (binCaps binScore matrixData subst_matrixData scoreMatrix score_cell_at
-  signedData weightedChargeBody weightedChargeMass weighted_charge_at reportScoreBody reportScoreData
-  reportBudget find_weighted_mark_of_bin_caps)
+open RetainedLeftWeightedScore (binCaps matrixData subst_matrixData scoreMatrix score_cell_at signedData
+  weightedChargeBody weightedChargeMass weighted_charge_at reportScoreBody reportScoreData reportBudget
+  find_weighted_mark_of_bin_caps)
 open RetainedSelectedMeshSchedule (reportHeightDivisions reportLeftDivisions)
 open RetainedLeftMarkAggregate (findMark)
 

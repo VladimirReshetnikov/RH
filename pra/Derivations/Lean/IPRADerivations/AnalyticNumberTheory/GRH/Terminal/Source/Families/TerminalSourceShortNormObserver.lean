@@ -19,8 +19,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open TerminalSourceShortObserver (rowData subst_rowData tables table_at sourceClock
   subst_sourceClock stacked_observations)
-open TerminalSourceShortNorm (stackedRows subst_stackedRows sourceShortNorm subst_sourceShortNorm
-  source_short_norm_at)
+open TerminalSourceShortNorm (stackedRows sourceShortNorm subst_sourceShortNorm source_short_norm_at)
 open TerminalSourceShortRowsVariation (classEntriesBounded classEntriesClose)
 open TerminalSourceProjectedCoordinates (projectedCoordinates)
 open TerminalSourceProjectedCoordinateVariation (projectionObserverF projectionObserverData projectionPacketBounds

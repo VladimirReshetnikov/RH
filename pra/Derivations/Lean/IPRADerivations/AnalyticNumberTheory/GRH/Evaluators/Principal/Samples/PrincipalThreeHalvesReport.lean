@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open CountedDiskPrincipalMeshBudget (meshExponent)
 open CountedDiskPrincipalMeshComparator (rawSample floorDenominator precision)
-open PrincipalTaylorPrescribedBudget (prescribedStage activeShell suffixPrecision majorantBits majorant_caps)
+open PrincipalTaylorPrescribedBudget (prescribedStage activeShell suffixPrecision majorant_caps)
 open PrincipalTaylorPrescribedAgreement (workingPrecision)
 open RawCharacterPrunedSampling (inputPrecision shortCutoff)
 open GaussianRootSchedule (binaryLength)

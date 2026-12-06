@@ -12,13 +12,12 @@ variable array. Both selections use the initial ordinal positions.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceDiagram
 
 open_ipra exports
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarData scalarFields scalar_fields_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry entry_congr)
 open TerminalDiagramRadix (diagramLabelCount entry_le_code first_projection_le)
-open TerminalFillingProductAction (columnData dimension height fillingValid)
+open TerminalFillingProductAction (columnData dimension height)
 open TerminalSignedTableReading (vectorCode vector_entry)
 open StandardArithmetic (holds_lt)
 

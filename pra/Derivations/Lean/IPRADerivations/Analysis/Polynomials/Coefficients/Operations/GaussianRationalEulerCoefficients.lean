@@ -18,12 +18,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalEulerCoefficients
 
 open_ipra
-open GaussianRationalHorner (qzero qadd qmul canonical ofGaussian represents canonical_unique)
+open GaussianRationalHorner (qzero ofGaussian represents canonical_unique)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr canonicalCoefficients)
 open GaussianRationalNaturalScale (natScale natScale_congr)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside cauchySum termBody data)
 open GaussianRationalWeightedCoefficientConvolution (leftSum rightSum leftBody rightBody)
-open GaussianRationalPolynomialProduct (product product_length)
+open GaussianRationalPolynomialProduct (product)
 open GaussianRationalPolynomialBuffers (added added_lookup)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)

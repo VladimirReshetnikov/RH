@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicWordLift
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open LeanProofs.IPRA.Foundations.FiniteSetExponential (code cB ev_curry code_lt rem_of_lt)
+open LeanProofs.IPRA.Foundations.FiniteSetExponential (code ev_curry code_lt rem_of_lt)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord subst_firstMonicIrreducibleWord)
 open HeckeColengthMonicTensor (selectedRawDeterminantFromMonic subst_selectedRawDeterminantFromMonic)
 

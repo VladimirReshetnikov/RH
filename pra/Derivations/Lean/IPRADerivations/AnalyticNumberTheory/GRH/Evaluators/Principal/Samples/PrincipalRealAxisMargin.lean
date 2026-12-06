@@ -12,8 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRealAxisMargin
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents radius_numerator_norm
-  radius_one radius_multiply)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents radius_numerator_norm radius_one
+  radius_multiply)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
 open GaussianRationalHorner (qadd qmul qzero positive_product ofGaussian_canonical ofGaussian_represents
   qadd_canonical canonical_unique represents_congr zero_represents)
@@ -23,14 +23,13 @@ open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open PrincipalMeanFreePrefix (regularizingFactor)
-open PrincipalTaylorPoleCorrection (mean boundaryValue)
+open PrincipalTaylorPoleCorrection (mean)
 open PrincipalTaylorCommonRowError (rawHead)
 open PrincipalTaylorSharedObservation (rawCorrected)
 open RawCharacterWeightedPhaseAgreement (coordinate ordinate)
 open RetainedLocalEvaluatorAgreement (centeredQuery)
 open QuarticTaylorCoefficientProgram (anchor)
 open RawExponentTableProgram (totientT)
-open ComplexQuarticVariation (weightedPhase)
 open CountedDiskPrincipalMeshComparator (rawSample floorDenominator)
 open PrincipalRawPoleSample (lower_weaken)
 

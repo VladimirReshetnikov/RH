@@ -10,7 +10,6 @@ At height `i + 1` the deterministic choice removes exactly the
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalBorderingWeights
 
 open_ipra exports
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open TerminalBorderingColumns (activeColour columnCount removed shorterHeights)

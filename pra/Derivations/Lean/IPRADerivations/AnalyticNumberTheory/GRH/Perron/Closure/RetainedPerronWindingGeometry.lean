@@ -14,7 +14,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (positive_product ofGaussian_represents)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianDominantPairAlgebra (represents_cross)
-open ComplexLogarithmRemainder (code re im eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal_re equal_im re_scale im_scale)
 open RetainedHorizontalContourGeometry (centered)
 open RetainedInteriorRootSquare (strictInterior realPositive realNegative imagPositive imagNegative)

@@ -56,8 +56,8 @@ open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
-open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
+open LeanProofs.ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 open LeanProofs.IPRA.DiophantineNumberTheory.GaussLemma (rb)
 

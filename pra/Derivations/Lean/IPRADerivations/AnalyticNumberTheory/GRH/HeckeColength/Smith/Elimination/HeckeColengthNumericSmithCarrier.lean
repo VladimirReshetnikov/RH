@@ -7,7 +7,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthNumericSmithCarr
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
-open LeanProofs.ConciseIPRA.PTm (app)
 open PacketLanguage (primeCode value value_primeCode)
 open RiemannIPRA (termValue naturalTerms)
 open StandardArithmetic (holds_le holds_lt eval_pw eval_succ eval_sumF eval_inst2)

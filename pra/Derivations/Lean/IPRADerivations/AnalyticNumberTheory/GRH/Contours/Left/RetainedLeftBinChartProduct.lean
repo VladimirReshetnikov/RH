@@ -26,7 +26,7 @@ open GaussianTaylorSplitCore
   (status degree returnedRoots returnedPolynomial returned_product_evaluation returned_roots_canonical root_count)
 open RetainedHorizontalChartProduct
   (chartLeading subst_chartLeading binSplitChart subst_binSplitChart bin_split_chart_value affine_factor_at_center)
-open RetainedHorizontalWideChart (binCenter subst_binCenter binAtPoint subst_binAtPoint diskRadius)
+open RetainedHorizontalWideChart (binCenter subst_binCenter binAtPoint diskRadius)
 open RetainedLeftBinDiskCount
   (factorBody factorData subst_factorData factor_body_at normalizedRoot fullLinearProduct binCount binaryMask selectedRadius)
 open RetainedLeftBinDiskFactorization (fullProductLaw native_count_of_full_chart)

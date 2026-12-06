@@ -6,12 +6,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithMatrixMinim
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (divide_unique)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr add_lt_left)
-open HeckeColengthCappedValuation (cappedValuation subst_cappedValuation capped_valuation_divisible capped_valuation_lt_of_nonzero)
+open HeckeColengthCappedValuation (cappedValuation capped_valuation_divisible)
 open HeckeColengthSourceMinimum (minimumValuation minimumValuationPosition minimum_valuation_position_live
-  minimum_valuation_le_at subst_minimumValuation subst_minimumValuationPosition)
+  minimum_valuation_le_at subst_minimumValuation)
 open HeckeColengthNormalizedColumn (divisibleResidueRow)
 
 set_option autoImplicit false

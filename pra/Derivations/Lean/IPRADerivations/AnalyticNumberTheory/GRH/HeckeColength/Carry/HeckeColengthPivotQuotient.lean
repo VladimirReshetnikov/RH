@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePeriod (rem_self')
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
-open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at)
+open HeckeColengthResidueAlgebra (subst_productVector product_vector_at)
 open HeckeColengthSelectedDeterminant (residueWordVector)
 open HeckeColengthQuotientWitness
   (quotientProduct vectorAgreementBit subst_vectorAgreementBit vector_agreement_at)

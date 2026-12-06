@@ -10,36 +10,31 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueIdentityD
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianScalarIdentityDeterminant
   (identityRank subst_identityRank identity_rank_word identity_digit)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
 open HeckeColengthPackedMinor (modulus width unitWord)
-open HeckeColengthPackedProducts (productTable subst_productTable)
-open HeckeColengthPivotMatrix (pivotMatrix subst_pivotMatrix pivot_other_column_at unitVector)
+open HeckeColengthPackedProducts (productTable)
+open HeckeColengthPivotMatrix (pivotMatrix pivot_other_column_at unitVector)
 open HeckeColengthPivotPermutationProduct (pivot_determinant_identity_at)
 open HeckeColengthPivotUnitReading (unit_product)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
-open HeckeColengthResidueAlgebra (productVector subst_productVector productFold subst_productFold
-  product_fold_zero product_fold_succ product_fold_congr_bounded packed_vectors_eq_of_entries)
-open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant factorBody factorData subst_factorData
-  factor_body_at productTerm)
+open HeckeColengthResidueAlgebra (productVector productFold product_fold_zero product_fold_succ
+  product_fold_congr_bounded packed_vectors_eq_of_entries)
+open HeckeColengthResidueDeterminant (residueDeterminant factorBody factorData factor_body_at productTerm)
 open HeckeColengthResidueDeterminantCongruence (residue_determinant_matrix_congr_at)
 open HeckeColengthResidueMatrixCongruence (equalResidueMatrices)
-open HeckeColengthResidueMatrixIdentity (residueIdentity subst_residueIdentity residue_identity_cell_at)
-open HeckeColengthResidueMatrixRelation (shiftThree matrixEntryContext matrix_entry_row_bound matrix_entry_column_bound
-  equal_residue_matrices_intro)
+open HeckeColengthResidueMatrixIdentity (residueIdentity residue_identity_cell_at)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
-open HeckeColengthResidueUnitSearch (unitBit subst_unitBit)
+open HeckeColengthResidueUnitSearch (unitBit)
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
-open TerminalRowMultiplicity (subst_digitRows)
 
 set_option autoImplicit false
 set_option maxHeartbeats 620000

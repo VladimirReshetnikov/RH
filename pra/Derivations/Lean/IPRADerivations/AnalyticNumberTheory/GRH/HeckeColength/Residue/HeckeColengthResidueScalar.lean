@@ -11,8 +11,7 @@ as the determinant and quotient programs.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueScalar
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthMonicCommutative (monic_raw_product_vector_comm)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)

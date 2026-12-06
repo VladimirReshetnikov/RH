@@ -16,14 +16,14 @@ open LeanProofs.IPRA.Analysis
 open TerminalRowWeightedGram (weightedGram)
 open TerminalRowGramChange (weighted_gram_change_determinant)
 open GaussianRationalRightMapRank (rightMap right_map_cell)
-open GaussianRationalHorner (qzero qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open GaussianRationalMetric (qnegative subst_qnegative)
 open GaussianRationalConjugation (point point_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianRationalMonicReconstruction (spike subst_spike spike_hit spike_miss different_of_gt)
-open GaussianTranslatedNonconstant (recode subst_recode recode_congr)
+open GaussianTranslatedNonconstant (recode recode_congr)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarTriangularDeterminant (diagonalBody diagonal_body_at diagonalProduct belowZeros triangular_det)
 open GaussianRationalFiniteProduct (qprod subst_qprod product_zero product_succ product_index_congr
@@ -137,12 +137,12 @@ theorem original_pivot_gram_determinant (w : PTm 2) (A b k x : PTm n) :
   exact (weighted_gram_change_determinant w A T b N x).eqTrans
     (qmul_congr (qmul_congr (point_congr h) h) (.eqRefl _))
 
-open GaussianRationalHorner (qadd subst_qmul qmul_canonical)
+open GaussianRationalHorner (qadd qmul_canonical)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_zero_right)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalMatrixFiniteSums (scalarData subst_scalarData scalarBody scalar_body_at zeroTerms sum_zero_of_terms)
+open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalar_body_at zeroTerms sum_zero_of_terms)
 open GaussianRationalFiniteSum (sum_shift_first)
-open GaussianRationalMonicReconstruction (spikeBody spikeData subst_spikeData spike_body_at spike_sum active_on)
+open GaussianRationalMonicReconstruction (spikeData spike_body_at spike_sum active_on)
 
 private theorem tail_pivot_term (G A r k l t : PTm n) (hl : Γ ⊢[PRAAx] lt l k)
     (ht : Γ ⊢[PRAAx] lt t k) :

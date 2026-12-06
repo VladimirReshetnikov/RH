@@ -7,19 +7,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithBackwardThr
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
+open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueMatrixIdentity (residueIdentity)
 open HeckeColengthResidueMatrixProduct (residueMatrixProductRect residue_matrix_product_rect_at)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthSmithBackwardBasis (smithBasisBackward)
 open HeckeColengthSmithBackwardProjectionStage (monic_smith_backward_projection_step)
 open HeckeColengthSmithBackwardTest
   (smithBackwardProjectionBit subst_smithBackwardProjectionBit smith_backward_projection_reflect)
-open HeckeColengthSmithBasisPrefix (smithBasisPrefix subst_smithBasisPrefix smith_basis_prefix_zero smithEmittedBasis)
+open HeckeColengthSmithBasisPrefix (smithBasisPrefix smith_basis_prefix_zero smithEmittedBasis)
 open HeckeColengthSmithColumnAction (smithColumnAgreement smith_column_agreement_at)
 open TerminalJetResidueProducts (equalResidues)
 

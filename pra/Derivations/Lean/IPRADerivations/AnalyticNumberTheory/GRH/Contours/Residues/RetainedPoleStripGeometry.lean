@@ -16,8 +16,7 @@ open GaussianRationalL1 (rawDen raw_den_positive)
 open RetainedInteriorRootSquare (strictInterior centerX centerY center_bounds
   realPositive realNegative imagPositive imagNegative)
 open RetainedInteriorRootTrim (squareLower squareUpper lower_plus_radius)
-open RetainedPoleMeshTranslation (Rotation imagPart rotatedX rotatedY
-  rotatedReal rotatedImag)
+open RetainedPoleMeshTranslation (Rotation imagPart rotatedX rotatedY rotatedReal)
 open RetainedRotatedPolePrimitive (imageGuard)
 open RetainedRectangleRootSelection (crossingBit crossing_bit_iff)
 open scoped Fm

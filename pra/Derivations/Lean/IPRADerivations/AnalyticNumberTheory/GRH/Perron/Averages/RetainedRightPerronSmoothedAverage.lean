@@ -21,7 +21,7 @@ open GaussianRationalFiniteSum (sum sum_index_congr sum_canonical sum_multiply s
   multiplyBody multiply_body_at)
 open GaussianRationalHorner (canonical_unique ofGaussian_canonical qmul qzero positive_product zero_represents)
 open GaussianRationalMatrixFiniteSums (negative_as_minusOne sum_zero_of_terms zeroTerms)
-open GaussianRationalMetric (bounded distanceBounded qnegative subst_qnegative)
+open GaussianRationalMetric (bounded distanceBounded qnegative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
 open GaussianRationalReciprocal (bound_congr bounded_negative)
@@ -37,8 +37,8 @@ open GeneratedExponentTables (count subst_count)
 open RetainedPrimeAverageUnsmoothing (rampBody rampNumerator ramp_body_at literal_average_eq smoothed
   windowData subst_windowData subst_rampNumerator)
 open RetainedPrimePowerCoefficients (coefficient coefficient_at_one coefficient_at_zero coefficientBody
-  coefficientData coefficient_body_at coefficient_table_canonical coefficient_bound subst_coefficientData)
-open RetainedPrimePowerEulerName (charClock clock shell subst_charClock subst_clock subst_shell)
+  coefficientData coefficient_body_at coefficient_table_canonical coefficient_bound)
+open RetainedPrimePowerEulerName (charClock clock shell subst_shell)
 open RetainedRightContourRootSum (subst_weightRows)
 open RetainedRightPerronRamp (cutoffWindow scalar_ramp_error)
 open RetainedRightPerronSeparation (subst_scalarSum perronData perron_summand_at primePowerPerronFold scalarPerronWindow

@@ -15,31 +15,29 @@ the actual profile heights.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceRawBranchLayout
 
 open_ipra exports
-open LeanProofs.ConciseIPRA.PTm (succ subst_succ)
+open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (entriesEqual subst_entriesEqual entries_at
   distinct distinctFrom subst_distinct distinct_at)
 open TerminalBorderingColumns (columnCount heightAt input_column_count input_height_at subst_columnCount subst_heightAt)
 open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix)
 open TerminalDiagramRadix (marked_column_height)
-open TerminalFillingDiagramRows (diagramPolynomials subst_diagramPolynomials)
-open TerminalFillingMarkedPairedRows (markedSourceRows subst_markedSourceRows originalSourcePairs
-  subst_originalSourcePairs marked_source_paired_prefix)
-open TerminalFillingProductAction (height subst_height fillingValid subst_fillingValid)
+open TerminalFillingDiagramRows (diagramPolynomials)
+open TerminalFillingMarkedPairedRows (markedSourceRows originalSourcePairs subst_originalSourcePairs
+  marked_source_paired_prefix)
+open TerminalFillingProductAction (height subst_height fillingValid)
 open TerminalFillingSourceRowProjection (factorLayout sourceRowLayout)
 open TerminalInterlacingWords (interlacingWords subst_interlacingWords)
-open TerminalSourceFamilyTable (tableSize profile columns horizon columnColours rowColours
-  familyAt familyTable restoreRows childTable subst_tableSize subst_profile subst_familyTable subst_restoreRows subst_childTable)
-open TerminalSourceHeightWords (decodedHeights)
+open TerminalSourceFamilyTable (tableSize profile columns familyAt familyTable restoreRows childTable
+  subst_profile subst_familyTable subst_restoreRows subst_childTable)
 open TerminalSourceFamilyBranchLookup (memberBranch subst_memberBranch)
 open TerminalSourceFamilyRowBounds (tableRowHeight subst_familyAt)
 open TerminalSourceFamilyRowOrder (table_rows_distinct_at)
 open TerminalSourceFamilyRemovedRow (family_at_succ_removed_row removed_row_of_equal_entries)
-open TerminalSourceRawFibreMarking (rawFibreMarking subst_rawFibreMarking)
-open TerminalSourceRawFibreCoverage (rawFibreCoverage subst_rawFibreCoverage raw_fibre_marking_valid
-  raw_fibre_marked_entries_equal)
+open TerminalSourceRawFibreMarking (rawFibreMarking)
+open TerminalSourceRawFibreCoverage (rawFibreCoverage raw_fibre_marking_valid raw_fibre_marked_entries_equal)
 
 open scoped Fm
 

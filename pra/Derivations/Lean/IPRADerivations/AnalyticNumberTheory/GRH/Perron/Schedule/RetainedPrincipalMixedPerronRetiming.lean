@@ -14,7 +14,7 @@ open ComplexQuarticVariation (weightedPhase)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianRationalRoundedPower (distance_mul_left)
@@ -24,10 +24,10 @@ open PrincipalRightRealWeightDifference (weightFloor)
 open RetainedEulerCutoffClock (cutoffClock clock_accepts_floor)
 open RetainedPrimePowerEulerName (clock subst_clock)
 open RetainedPrincipalMixedPerronColumns (phase scalar_row_at scalarBody scalarData scalarWindow subst_scalarData)
-open RetainedRightContourRootSum (rowWeight weightRows subst_weightRows)
+open RetainedRightContourRootSum (weightRows subst_weightRows)
 open RetainedRightContourValueTransfer
   (weightNumerator weightDenominator weight_denominator_positive weight_bound subst_weightNumerator subst_weightDenominator)
-open RetainedRightPerronSeparation (scalarCell scalarPerronWindow scalar_perron_row_at)
+open RetainedRightPerronSeparation (scalarPerronWindow scalar_perron_row_at)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

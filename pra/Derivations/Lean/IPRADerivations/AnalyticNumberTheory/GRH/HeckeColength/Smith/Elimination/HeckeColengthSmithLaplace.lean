@@ -8,23 +8,23 @@ smaller matrix, since the second side cannot change its residues. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithLaplace
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot slot_bound slot_different)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
-open HeckeColengthResidueAlgebra (productVector product_vector_at subst_productVector)
-open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant)
+open HeckeColengthResidueAlgebra (productVector product_vector_at)
+open HeckeColengthResidueDeterminant (residueDeterminant)
 open HeckeColengthResidueDeterminantCongruence (residue_determinant_matrix_congr_at)
-open HeckeColengthResidueMatrixCongruence (equalResidueMatrices subst_equalResidueMatrices)
+open HeckeColengthResidueMatrixCongruence (equalResidueMatrices)
 open HeckeColengthResidueMinorSign (residueSignBit)
-open HeckeColengthResidueOrderedMinor (orderedResidueMinor subst_orderedResidueMinor ordered_residue_minor_cell_at)
-open HeckeColengthResiduePivotLaplace (clearedOutsidePivot subst_clearedOutsidePivot monic_residue_pivot_laplace)
+open HeckeColengthResidueOrderedMinor (orderedResidueMinor ordered_residue_minor_cell_at)
+open HeckeColengthResiduePivotLaplace (clearedOutsidePivot monic_residue_pivot_laplace)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
-open HeckeColengthSmithClearing (smithRowClear subst_smithRowClear smithCrossClear subst_smithCrossClear
-  smith_cross_clear_survivor_at smith_row_clear_pivot_at monic_smith_row_clear_determinant_at)
+open HeckeColengthSmithClearing (smithRowClear smithCrossClear smith_cross_clear_survivor_at
+  smith_row_clear_pivot_at monic_smith_row_clear_determinant_at)
 open TerminalJetResidueProducts
   (zeroCoordinates subst_zeroCoordinates equalResidues product_coordinate_congr_residues)
 

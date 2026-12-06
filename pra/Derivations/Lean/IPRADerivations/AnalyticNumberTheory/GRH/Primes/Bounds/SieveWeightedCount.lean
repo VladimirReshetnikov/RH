@@ -21,8 +21,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Signum (sg_zero sg_succ)
 open LeanProofs.ConciseIPRA.PTm (zero succ)
-open LeanProofs.IPRA.PTm (num pred)
-open LeanProofs.ConciseIPRA.Syn (var)
+open LeanProofs.IPRA.PTm (num)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 

@@ -13,24 +13,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithSelectedPay
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthColumnDivisibility (divisible_source_column_cell_at)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicWordLift (prescribedMonicWord)
-open HeckeColengthNormalizedColumn (subst_divisibleResidueRow)
-open HeckeColengthPackedMinor (modulus width order unitWord selectedMinor subst_selectedMinor
-  augmented_cell_at augmented_coordinate_identity identityCoordinate)
-open HeckeColengthPackedProducts (productTable subst_productTable)
+open HeckeColengthPackedMinor (modulus width order unitWord selectedMinor augmented_cell_at
+  augmented_coordinate_identity identityCoordinate)
+open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (unitVector)
-open HeckeColengthQuotientSearch (selectedQuotientBit subst_selectedQuotientBit selectedQuotientSearch
-  searchLimit selected_quotient_search_accepted)
-open HeckeColengthQuotientWitness (quotientProduct quotient_witness_at scaledUnit)
+open HeckeColengthQuotientSearch (selectedQuotientBit selectedQuotientSearch searchLimit
+  selected_quotient_search_accepted)
+open HeckeColengthQuotientWitness (quotient_witness_at scaledUnit)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueAlgebra (productVector subst_productVector packed_vectors_eq_of_entries)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
+open HeckeColengthResidueAlgebra (productVector packed_vectors_eq_of_entries)
+open HeckeColengthResidueSums (scalarVector scalar_vector_at)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
-open HeckeColengthSelectedDeterminant (residueWordVector selectedDeterminant subst_selectedDeterminant residue_word_vector_at)
+open HeckeColengthSelectedDeterminant (residueWordVector selectedDeterminant residue_word_vector_at)
 open HeckeColengthSelectedPivot (selected_minor_source_column_reduced)
 open HeckeColengthSmithCanonicalBit (smithCanonicalBit smith_canonical_bit_reflect)
 open HeckeColengthSmithElimination (smithState)
@@ -39,7 +37,6 @@ open HeckeColengthSmithInitialPayment (monic_smith_initial_paid)
 open HeckeColengthSmithMatrixMinimum
   (smithMatrixCells subst_smithMatrixCells smith_matrix_cells_index_at)
 open HeckeColengthSmithRemainder (divisible_row_congr)
-open TerminalRowMultiplicity (subst_digitRows)
 
 set_option autoImplicit false
 set_option maxHeartbeats 670000

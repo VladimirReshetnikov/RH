@@ -24,7 +24,7 @@ open PrimePowerCutoffTableReading (read_cutoff_comparator)
 open OneSidedCharacterTransfer (comparator comparator_positive HasCharacterBounds)
 open OneSidedDyadicTransfer (dyadicDifference comparator_dyadic_bound)
 open OneSidedReportScale (reportL)
-open StandardArithmetic (eval_add eval_mul eval_pw eval_two eval_monus eval_zero)
+open StandardArithmetic (eval_mul eval_pw eval_two eval_monus eval_zero)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalMarkedRankNumerals (prove_eq_at_numerals)
 

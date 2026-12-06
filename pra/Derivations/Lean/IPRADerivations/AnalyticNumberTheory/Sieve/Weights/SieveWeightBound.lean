@@ -45,7 +45,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (lB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePrimes (sg_le_one eqb_le1)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightValues (YP YN)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightAbs (wS inst2_wS mul_le_one weights_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightStep (habs hv Ab_h prime_step zero_le_of)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightStep (habs Ab_h prime_step zero_le_of)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

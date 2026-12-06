@@ -12,15 +12,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuadraticTaylorDiskError
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open StandardArithmetic (eval_add eval_succ eval_eq_single)
+open StandardArithmetic (eval_add eval_succ)
 open StandardGaussian (readGaussian readRational)
 open StandardGaussianFiniteFolds (bufferPolynomial)
-open FiniteCauchyApproximation (shifted)
 open GaussianGridRootBudget (eval_shifted_eq_eval_centered)
-open QuarticTaylorApproximation (anchor terms magnitude innerRadius)
+open QuarticTaylorApproximation (anchor magnitude innerRadius)
 open QuadraticTaylorComputedApproximation (computedApproximant computedApproximant_error)
 open QuadraticTaylorSplit (source horizon diskCost splitStage source_length read_diskCost read_flag reportPolynomial reportPolynomial_eval)
 open QuadraticCharacterReading (character character_ne_principal)

@@ -16,7 +16,6 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms termValue)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul subst_qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalFubini (rowFirst row_sum_at row_entry)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open ComplexPhaseReading (read_qmul)

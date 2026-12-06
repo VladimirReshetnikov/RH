@@ -21,10 +21,9 @@ open GaussianRootSchedule (binaryLength binary_length_correct binary_length_mini
 open PrimeRemainderVariableFiniteEulerMesh (finiteCutoff)
 open PrincipalRightVaryingMomentName (momentCutoff)
 open RawCharacterFractionalLogName (tailIndex)
-open RawCharacterFractionalLogTail (stage strideBudget)
+open RawCharacterFractionalLogTail (stage)
 open RawCharacterFractionalLogWeight (stride)
 open RetainedVaryingEulerLogPrecision (minimumCutoff rectangularClock rectangularRadius)
-open RetainedVaryingEulerLogProduct (commonThreshold)
 open RetainedVaryingEulerLogRecurrence (named_cutoff_order_zero)
 open RetainedVaryingEulerLogTail (rate mass)
 

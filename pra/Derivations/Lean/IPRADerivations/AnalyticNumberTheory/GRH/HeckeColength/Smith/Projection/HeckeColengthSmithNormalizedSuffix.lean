@@ -9,21 +9,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithNormalizedS
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr add_lt_left)
-open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord subst_firstMonicIrreducibleWord)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
-open HeckeColengthMonicWordLift (prescribedMonicWord subst_prescribedMonicWord)
+open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
+open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthMonicWordLift (prescribedMonicWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthResiduePivotLaplace (clearedOutsidePivot)
-open HeckeColengthResidueSuffix (residueSquareSuffix subst_residueSquareSuffix residue_square_suffix_at)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthSmithCanonicalBit (smithCanonicalBit subst_smithCanonicalBit)
-open HeckeColengthSmithElimination (smithState subst_smithState)
+open HeckeColengthResidueSuffix (residueSquareSuffix residue_square_suffix_at)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
+open HeckeColengthSmithCanonicalBit (smithCanonicalBit)
+open HeckeColengthSmithElimination (smithState)
 open HeckeColengthSmithEliminationDeterminant
   (smithStateDeterminant subst_smithStateDeterminant smithDeterminantPaid subst_smithDeterminantPaid)
-open HeckeColengthSmithNormalizedProjection (smithNormalizedProjection subst_smithNormalizedProjection
+open HeckeColengthSmithNormalizedProjection (smithNormalizedProjection
   monic_smith_paid_normalized_subdiagonal_zero_at)
 
 set_option autoImplicit false

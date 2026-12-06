@@ -21,14 +21,14 @@ open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowProduct
   (minorTable subst_minorTable minor_lookup cell_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count digit digit_bound)
 open LeanProofs.IPRA.Foundations.RuntimePermutationPacking (unpackRank)
-open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot subst_slot slot_bound)
+open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot slot_bound)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInsertion
   (insertedWord subst_insertedWord inserted_digit recovered_at recovered_skip recovered_off compressed inverse_before_skip)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
-open HeckeColengthResidueAlgebra (productVector subst_productVector productFold subst_productFold)
+open HeckeColengthResidueAlgebra (productVector productFold)
 open HeckeColengthResidueFoldDeletion (monic_raw_product_fold_remove)
 open HeckeColengthResidueDeterminant
   (factorData subst_factorData factorBody factor_body_at productTerm product_term_zero_at)

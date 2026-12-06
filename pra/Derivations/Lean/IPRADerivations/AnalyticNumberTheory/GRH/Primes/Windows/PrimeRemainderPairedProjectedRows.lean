@@ -19,12 +19,10 @@ open PrimeRemainderCenterName (source)
 open PrimeRemainderChartCutoffGrowth (chartCutoff)
 open PrimeRemainderChosenMeshChart (chart)
 open PrimeRemainderFineMeshRadius (coarseFloor fineFloor)
-open PrimeRemainderPairFineClock (chosenRowError cutoffDemand)
-open PrimeRemainderPairScale (pairFineExtra)
+open PrimeRemainderPairFineClock (chosenRowError)
 open PrimeRemainderPairedSourceConfiguration
   (Inputs seed commonGrid orderedGrid fineDenominator centerBound scanDemand eulerStage logMinimum sourceStages
     harmonicHorizon centerStage originalSource fine_clock_paid harmonic_horizons_paid coarse_grid_paid)
-open PrimeRemainderSharedScanSchedule (sharedCoarseFloor)
 open PrimeRemainderUniformCenterCap (cap)
 open SignedGammaComputedMesh (meshPairAt)
 open SignedGammaWindowSelection.Grid (scalarAt)

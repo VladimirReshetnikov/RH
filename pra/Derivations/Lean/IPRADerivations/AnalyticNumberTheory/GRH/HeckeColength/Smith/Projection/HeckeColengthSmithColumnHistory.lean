@@ -6,7 +6,6 @@ stage, so a deleted original column can never re-enter the active tape. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithColumnHistory
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthPackedMinor (width)
 open HeckeColengthSmithActiveColumnSearch
   (activeColumnIndex subst_activeColumnIndex active_column_found active_column_of_address)

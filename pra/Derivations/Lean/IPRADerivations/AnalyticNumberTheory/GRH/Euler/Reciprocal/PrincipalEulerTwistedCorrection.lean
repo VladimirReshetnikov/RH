@@ -9,7 +9,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalEulerTwistedCorrecti
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qzero ofGaussian_canonical)
+open GaussianRationalHorner (qmul ofGaussian_canonical)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (qone qone_bounded bound_congr)
 open GaussianRationalSyntheticDivision (qsub_congr qone_canonical)

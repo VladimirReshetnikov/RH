@@ -12,7 +12,6 @@ then gives the actual expansion needed by the coefficient certificate.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingSourceSpan
 
 open_ipra exports
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry entry_congr)
 open StandardArithmetic (holds_lt)
@@ -24,7 +23,7 @@ open TerminalFillingDiagramRows
   (diagram_row_at increasingFillings decodedFilling decoded_valid increasing_filling_at)
 open TerminalFillingForwardExpansion (diagramIntegerSpan diagramMarkingsIndependent)
 open TerminalFillingIntegralReading (markingOver)
-open TerminalFillingMarkingReading (Columns Height Rows Filling)
+open TerminalFillingMarkingReading (Columns Height Filling)
 open TerminalFillingMinorAction (selection_in_at)
 open TerminalFillingProductAction (fillingValid dimension height retainedFillingCount)
 open TerminalFillingSourceBasis

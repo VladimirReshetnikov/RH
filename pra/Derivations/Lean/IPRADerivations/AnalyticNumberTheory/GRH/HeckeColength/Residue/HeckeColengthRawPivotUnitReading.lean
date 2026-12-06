@@ -24,7 +24,7 @@ open HeckeColengthQuotientWitness (scaledUnit)
 open HeckeColengthResidueDeterminant (residueDeterminant)
 open HeckeColengthResidueUnitDeterminant (residueDimensions rawPacketFromTensor)
 open HeckeColengthResidueUnitLaws (unit_certificate_dimensions)
-open HeckeColengthResidueUnitSearch (unitBit subst_unitBit residueUnitWord residue_unit_word_accepted)
+open HeckeColengthResidueUnitSearch (unitBit residueUnitWord residue_unit_word_accepted)
 
 set_option autoImplicit false
 set_option maxHeartbeats 430000

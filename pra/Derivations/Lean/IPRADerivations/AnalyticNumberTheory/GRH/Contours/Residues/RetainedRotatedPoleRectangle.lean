@@ -25,8 +25,8 @@ open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalRiemannRefinement (termsDistance)
 open RetainedHorizontalContourGeometry (centered)
 open RetainedPoleMeshTranslation (Rotation)
-open RetainedRotatedPolePrimitive (gridPrimitive subst_gridPrimitive imageGuard subst_imageGuard rotated_grid_cell
-  horizontal_grid_step vertical_grid_step centered_displacement cellA cellD subst_cellA subst_cellD cell_den_positive)
+open RetainedRotatedPolePrimitive (gridPrimitive imageGuard rotated_grid_cell horizontal_grid_step
+  vertical_grid_step centered_displacement cellA cellD subst_cellA subst_cellD cell_den_positive)
 open RetainedExteriorPoleRectangleGeometry (horizontal_displacement vertical_displacement)
 open RetainedInteriorWeightedPole (horizontalF verticalF data subst_data horizontalStep weightedPole)
 open RetainedRightContourRootSum (contourStep)

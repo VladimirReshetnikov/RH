@@ -15,7 +15,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
   (termValue naturalTerms naturalTerms_sound)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (append_bound)
 open StandardArithmetic (eval_monus eval_pw eval_succ holds_le holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)

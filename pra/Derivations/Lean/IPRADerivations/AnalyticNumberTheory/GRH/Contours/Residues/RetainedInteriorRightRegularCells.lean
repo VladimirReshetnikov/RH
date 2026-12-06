@@ -16,8 +16,8 @@ open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_le_of)
 open ComplexLogarithmRemainder (code eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal_of_values)
-open GaussianRationalHorner (qmul evaluate canonical ofGaussian ofGaussian_represents
-  ofGaussian_canonical canonical_unique represents_congr)
+open GaussianRationalHorner (qmul canonical ofGaussian ofGaussian_represents ofGaussian_canonical
+  canonical_unique represents_congr)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal bound_congr)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)

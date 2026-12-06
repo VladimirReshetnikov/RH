@@ -29,7 +29,6 @@ open RetainedHorizontalContourGeometry (point)
 open GaussianRationalCoefficientScaling (scaled)
 open GaussianRationalGridCoefficientEquality (difference)
 open GaussianRationalSumSegments (subst_segment)
-open GaussianRationalL1 (rawDen rawGaussian)
 open scoped Fm
 
 variable {n : ℕ}

@@ -14,7 +14,7 @@ open_ipra exports
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot_before)
-open GaussianRationalHorner (qzero qadd qmul canonical qmul_canonical subst_qzero)
+open GaussianRationalHorner (qzero qmul canonical qmul_canonical subst_qzero)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_one_right qadd_zero_right qadd_commutative)
@@ -24,7 +24,7 @@ open GaussianScalarDeterminantLastRowProduct (minorTable minor_lookup cell_congr
 open GaussianScalarDeterminantLaplace (expansion summand expansionBody expansion_body_at rowWeight
   unitSign sign_bit_even last_row_expansion)
 open GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
-open GaussianRationalFiniteSum (sum sum_succ)
+open GaussianRationalFiniteSum (sum_succ)
 
 open scoped Fm
 

@@ -17,7 +17,7 @@ open GaussianRationalHorner (positive_product qzero)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianScaledReciprocalSquareInterval (rows row_at full_prefix_bound)
+open GaussianScaledReciprocalSquareInterval (rows full_prefix_bound)
 open RationalArithmetic (select select_one select_zero subst_select)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

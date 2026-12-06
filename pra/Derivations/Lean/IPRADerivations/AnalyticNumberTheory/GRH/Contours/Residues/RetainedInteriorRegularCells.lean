@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedInteriorRegularCells
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open GaussianRationalHorner (qmul qadd canonical evaluate)
+open GaussianRationalHorner (qmul canonical evaluate)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal bound_congr)
 open GaussianRationalSyntheticDivision (quotient qmul_congr qsub_congr)

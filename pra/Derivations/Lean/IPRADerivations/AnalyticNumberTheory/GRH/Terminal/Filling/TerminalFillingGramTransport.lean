@@ -21,15 +21,15 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalConjugation (point subst_point)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
   (scalarDot subst_scalarData scalar_body_at)
-open LeanProofs.IPRA.Analysis.GaussianRationalRowSpan (rowCombination subst_rowCombination)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Analysis.GaussianRationalRowSpan (rowCombination)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalRowSubspaceSupport (sameColumnPrefix subst_sameColumnPrefix same_column_prefix_at generated_sequence_eq)
+open TerminalRowSubspaceSupport (sameColumnPrefix same_column_prefix_at generated_sequence_eq)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet scalar_det_congr subst_scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianRationalValueEquality (value_equal_of_code)
 open TerminalRowWeightedGram (weightedGram subst_weightedGram)
 open TerminalRowGramChange (weighted_gram_right_map_at)
-open TerminalFillingValueRows (valueRows subst_valueRows)
+open TerminalFillingValueRows (valueRows)
 
 set_option autoImplicit false
 

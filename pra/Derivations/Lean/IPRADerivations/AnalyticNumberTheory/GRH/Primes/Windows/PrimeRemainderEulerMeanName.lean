@@ -18,7 +18,6 @@ open GaussianNameEquivalence (crossEquivalent diagonalEquivalent diagonal_to_cro
 open GaussianRationalDistanceOrder
   (distance_congr distance_from_later_observations distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRootSchedule (binaryLength)
 open PrimeRemainderEulerMeanAlignment (eulerObservation observation_against_euler_mean principalPrecision principalReport)
 open PrimeRemainderPrincipalEulerAlignment (eulerPrecision)
 open PrimeRemainderPrincipalRealLogDerivative (collarScale quotientClock)

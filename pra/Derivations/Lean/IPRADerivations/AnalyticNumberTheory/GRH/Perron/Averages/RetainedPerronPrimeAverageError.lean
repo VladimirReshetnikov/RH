@@ -20,7 +20,7 @@ open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalHorner (qzero)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRootSchedule (binaryLength subst_binaryLength binary_length_correct)
-open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)
+open GaussianUniformFiniteSumBound (uniform_sum_bound)
 open GeneratedExponentTables (count subst_count)
 open RetainedPerronPrimeCutoff (properPowerBit properPowerBody properPowerSum proper_power_row_cases
   sampledPrimeSum sampled_average_against_prime_cutoff)

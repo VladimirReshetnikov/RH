@@ -8,7 +8,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithNextMinimum
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot slot_bound)
+open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot_bound)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (power_positive)
 open LeanProofs.IPRA.Foundations.SequenceComposition (add_lt_left)
 open HeckeColengthCappedValuation (cappedValuation capped_valuation_le capped_valuation_next_fails)

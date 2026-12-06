@@ -10,9 +10,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithElimination
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord subst_firstMonicIrreducibleWord)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
-open HeckeColengthMonicWordLift (prescribedMonicWord subst_prescribedMonicWord)
+open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
+open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthMonicWordLift (prescribedMonicWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthPivotMatrix (unitVector)
@@ -24,12 +24,12 @@ open HeckeColengthSmithPaidPivot (monic_paid_smith_pivot_strict)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
 open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthSmithCanonicalBit (smithCanonicalBit subst_smithCanonicalBit smith_canonical_bit_reflect)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
+open HeckeColengthSmithCanonicalBit (smithCanonicalBit smith_canonical_bit_reflect)
 open HeckeColengthSmithEliminationCanonical (state_canonical_at_width smith_elimination_canonical)
 open HeckeColengthSmithEliminationWidth (smith_elimination_width_succ)
-open HeckeColengthSmithElimination (smithAdvance smithElimination subst_smithElimination smithState
-  smithStateField subst_smithStateField smith_state_field_at smith_elimination_zero smith_elimination_succ)
+open HeckeColengthSmithElimination (smithElimination subst_smithElimination smithState smithStateField
+  subst_smithStateField smith_elimination_zero smith_elimination_succ)
 open HeckeColengthSmithMatrixMinimum (smithMatrixMinimum subst_smithMatrixMinimum)
 open HeckeColengthSmithAccumulatedDet (monic_smith_advance_preserves_determinant)
 

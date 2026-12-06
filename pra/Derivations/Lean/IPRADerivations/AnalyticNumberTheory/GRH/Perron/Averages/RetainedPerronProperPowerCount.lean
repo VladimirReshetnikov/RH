@@ -16,8 +16,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrSg)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank)
 open LeanProofs.IPRA.Foundations.SeparatedCount (sep_count)
 open LeanProofs.IPRA.Signum (sg sg_zero)
-open RetainedPerronPrimeCutoff (properPowerBit subst_properPowerBit proper_power_support)
-open RetainedPrimePowerCoefficients (base exponent subst_base subst_exponent)
+open RetainedPerronPrimeCutoff (properPowerBit proper_power_support)
+open RetainedPrimePowerCoefficients (base exponent)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

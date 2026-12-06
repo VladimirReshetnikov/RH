@@ -17,7 +17,7 @@ open GaussianCoefficientNameBounds (unit)
 open GaussianEulerIntegrandName (coefficient powerExponentF powerExponentData powerF powerData powerRadius
   power_regular power_input)
 open GaussianEulerPowerIncrement (point)
-open GaussianEulerVerticalExponentReference (source subst_source productF productData product_input
+open GaussianEulerVerticalExponentReference (source productF productData product_input
   coefficient_real_coordinate projection_equivalent)
 open GaussianEulerVerticalNativeProjection (argument subst_argument)
 open GaussianExponentialRealPart (squareF squareData)

@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorDerivative
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open GaussianRationalHorner (qmul qadd qzero qmul_canonical)
+open GaussianRationalHorner (qmul qzero qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded qsub qnegative subst_bounded qnegative_canonical)
 open GaussianRationalReciprocal (qone reciprocal reciprocal_canonical bound_congr bounded_negative
   bounded_product_one_left bounded_power)
@@ -25,12 +25,12 @@ open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalOrbitMoments (powerSum)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteSum (sum subst_sum)
-open CountedDiskMercatorDerivative (factorTerm factorBody factorSum factor_at derivative_polynomial)
+open GaussianRationalFiniteSum (sum)
+open CountedDiskMercatorDerivative (factorTerm factorBody factor_at derivative_polynomial)
 open CountedDiskMercatorSum (seriesData subst_seriesData polynomial slopesBounded)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open RetainedHorizontalLogDerivativePolynomial (derivative)
-open CountedDiskMercatorNormalization (affine subst_affine)
+open CountedDiskMercatorNormalization (affine)
 open CountedDiskPoissonSeries (geometricValue geometric_error_identity)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -16,31 +16,29 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis
 open TerminalRowGramDiagonal (diagonalValue weighted_gram_diagonal_value normBody norm_body_at
   weighted_square_nonnegative)
-open TerminalRowWeightedGram (weightedGram subst_weightedGram weightedAdjoint subst_weightedAdjoint
-  weighted_adjoint_at)
+open TerminalRowWeightedGram (weightedGram weightedAdjoint weighted_adjoint_at)
 open TerminalFirstBlockDeterminant (zeroAfterFirstColumn scalar_det_first_block)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianRationalDeflationError (zeroBody zero_term zero_sum)
 open GaussianRationalSyntheticBounds (natCode natCode_represents add_monotone)
 open GaussianRationalLinearProduct (scalar_add_zero scalar_zero_add)
-open RationalFiniteSum (term subst_term sum subst_sum sum_monotone sum_succ sum_well_formed
-  termwiseLE subst_termwiseLE termwise_at)
+open RationalFiniteSum (term subst_term sum subst_sum sum_monotone sum_succ sum_well_formed termwiseLE
+  termwise_at)
 open RationalNormalForm (wellFormed subst_wellFormed)
 open RationalArgmin (rationalLE subst_rationalLE rationalLE_congr transitive reflexive eq_le)
-open RationalArithmetic (add multiply)
-open RationalGaussianEmbedding (embed embed_zero rational_equal_of_embed)
+open RationalArithmetic (multiply)
+open RationalGaussianEmbedding (embed_zero rational_equal_of_embed)
 open GaussianRationalMetric (qnormSq qnormSq_represents comparison_to_cleared)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
-open GaussianRationalHorner (qzero qmul positive_product)
+open GaussianRationalHorner (qzero qmul)
 open GaussianRationalConjugation (point point_congr point_add point_zero point_canonical)
 open GaussianRationalNaturalScale (naturalPoint natural_point_zero)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qmul_zero_left qzero_add)
 open GaussianTranslatedNonconstant (recode recode_canonical recode_represents)
 open GaussianRationalFiniteRoots (canonical_zero_of_represented_norm_zero)
 open GaussianRationalRightMapRank (right_map_cell)
-open GaussianRationalMatrixFiniteSums (scalarData subst_scalarData scalarBody scalar_body_at
-  sum_zero_of_terms)
+open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalar_body_at sum_zero_of_terms)
 open RationalConvexSecants (multiply_natural_representation)
 
 set_option autoImplicit false
@@ -130,7 +128,6 @@ private theorem zero_pivot_adjoint_at (w : PTm 2) (A b N x r : PTm n)
   have rz := rationalLE_congr (norm_body_at w A x zero r) (.eqRefl _) (transitive lower zeroOrder)
   exact (weighted_adjoint_at w A b N x hN hr).eqTrans (weighted_adjoint_term_zero _ _ rz)
 
-open GaussianRationalMatrixFiniteSums (zeroTerms)
 
 /-- A zero original weighted pivot forces every entry of its first Gram row to be zero. -/
 theorem zero_pivot_first_row_at (w : PTm 2) (A b N x j : PTm n)

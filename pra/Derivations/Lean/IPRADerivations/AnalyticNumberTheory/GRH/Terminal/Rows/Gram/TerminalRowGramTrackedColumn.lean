@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramTrackedColumn
 open_ipra
 open LeanProofs.IPRA.Analysis
 open TerminalRowGramDiagonal (diagonalValue diagonal_value_nonnegative subst_diagonalValue)
-open TerminalRowGramPivotDeterminant (residualColumns subst_residualColumns)
+open TerminalRowGramPivotDeterminant (residualColumns)
 open TerminalRowGramPivotOrder (residual_diagonal_order)
 open TerminalRowGramHadamardSchedule (stageTable stageCap subst_stageTable subst_stageCap
   stage_table_zero stage_cap_zero stage_table_succ stage_cap_succ stage_width_succ)

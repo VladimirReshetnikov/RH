@@ -14,11 +14,10 @@ samples are the corresponding products of minors before that action.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceCyclicVariables
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms termValue)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open RuntimeDeterminantPermutationReading (eval_entry)
 open StandardArithmetic (eval_mul eval_pw eval_rem eval_succ eval_zero holds_lt)
 open StandardGaussian (readGaussian)

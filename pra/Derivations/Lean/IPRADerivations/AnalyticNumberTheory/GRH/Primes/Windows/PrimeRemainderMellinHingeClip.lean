@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderMellinHingeClip
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusPoint radius_congr)
+open GaussianDominantPairAlgebra (radius_congr)
 open GaussianRationalFiniteProduct (offset_at)
 open GaussianRationalFiniteSum (sum sum_index_congr sum_canonical)
 open GaussianRationalHorner (positive_product qzero)

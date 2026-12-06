@@ -11,7 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRealSieveBudget
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (positive_product)
 open PrincipalRealAxisHead (mass)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

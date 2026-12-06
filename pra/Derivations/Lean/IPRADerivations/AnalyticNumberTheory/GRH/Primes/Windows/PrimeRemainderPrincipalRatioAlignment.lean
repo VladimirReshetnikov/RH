@@ -12,8 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPrincipalRatioA
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_numerator_norm radius_represents)
-open GaussianExponentialReference (unit_monotone)
+open GaussianDominantPairAlgebra (radiusPoint radius_numerator_norm radius_represents)
 open GaussianInverseBinomialRows (negative_congr negative_product)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
 open GaussianRationalFiniteSum (sum_canonical)
@@ -33,7 +32,7 @@ open PrimeRemainderPrincipalPrefixStep (logHead)
 open PrimeRemainderPrincipalRealDerivative (derivative)
 open PrimeRemainderPrincipalRealLogDerivative (collarScale logDerivative poleDenominator report_floor value)
 open PrimeRemainderPrincipalSlopeAlignment (bareCutoff phaseFloor report_against_raw_slope stageFloor weightFloor)
-open PrincipalRightUniformDerivative (derivativeCap innerNumerator scheduled_derivative_bounded)
+open PrincipalRightUniformDerivative (derivativeCap scheduled_derivative_bounded)
 open PrincipalTaylorActiveRadius (centered_vertex_three_eighths_gap)
 open PrincipalTaylorCommonRowError (rawHead)
 open QuadraticRightBoxGrid (centeredVertex)

@@ -11,25 +11,23 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalPhysicalB
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianRationalHorner (positive_product)
 open CountedDiskPrincipalMeshBudget (meshExponent)
-open CountedDiskPrincipalOrdinateBand (width rate)
+open CountedDiskPrincipalOrdinateBand (rate)
 open CountedDiskPrincipalPhysicalOrdinate (stripDenominator)
-open PrincipalReportCostBound (Fits raise base product sum digit dyadic)
+open PrincipalReportCostBound (Fits raise base product sum digit)
 open PrincipalCanonicalCostBound (commonBase)
 open PrincipalRightUniformDerivative (valueCap)
 open PrincipalPrescribedOrdinateCenter (denominator numerator)
-open PrincipalTaylorPrescribedBudget (prescribedStage majorantBits)
+open PrincipalTaylorPrescribedBudget (prescribedStage)
 open PrincipalTaylorPrescribedAgreement (report_length_paid)
 open PrincipalEulerCofinalTransfer (scale)
 open PrincipalEulerHeadFloor (denominatorLinear)
 open RetainedReportRadiusBudget (binary_length_ge_of_unit)
 open RetainedAxisReportPrecision (size size_lower anchor_bounds)
 open OneSidedReportScaleTerms (reportJT reportLT)
-open QuarticTaylorCoefficientProgram (anchor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" x:max => Groth.ι (IPRA.Q.mk Γ x)

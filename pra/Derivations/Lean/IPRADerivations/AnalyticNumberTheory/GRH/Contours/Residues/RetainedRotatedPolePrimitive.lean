@@ -12,8 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRotatedPolePrimitive
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Probability.Variance (ad)
-open GaussianRationalHorner (qadd qmul positive_product)
-open GaussianRationalL1 (rawDen subst_rawDen raw_den_positive)
+open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalL1 (rawDen raw_den_positive)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal bound_congr)
 open GaussianRationalSyntheticDivision (qsub_congr qmul_congr)
@@ -21,14 +21,13 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalFiniteGeometric (geometricSum)
-open RetainedHorizontalContourGeometry (point centered subst_centered)
+open RetainedHorizontalContourGeometry (point centered)
 open RetainedHalfPlanePoleDisk (scaleDenominator contractionNumerator contractionDenominator
   scale_positive contraction_den_positive contraction_num_positive chart_value chart_contracts pole_error)
 open RetainedRationalPolePrimitive (primitiveValue derivativeSample cellErrorNumerator cellErrorDenominator primitive_cell_error)
 open RetainedPoleMeshTranslation (Rotation multiplier rotatedX rotatedY positivePoint rotated_point
   rotated_cell_distance pole_step_rotation)
-open RetainedExteriorPoleRectangleGeometry (physical_query horizontal_displacement vertical_displacement
-  horizontal_distance vertical_distance)
+open RetainedExteriorPoleRectangleGeometry (physical_query horizontal_distance vertical_distance)
 open QuarticTaylorCoefficientProgram (anchor)
 open scoped Fm
 

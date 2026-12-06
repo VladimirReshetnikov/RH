@@ -11,7 +11,7 @@ set_option maxHeartbeats 420000
 namespace LeanProofs.IPRA.Analysis.GaussianNamedNonpositiveExponentialBound
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialRealPart (squarePrecision)
 open GaussianExponentialRealPartMajorant (expF expData majorant original_actual_squared_norm_upper)
 open GaussianExponentialRadiusIndependence (same_input_precision)
@@ -21,8 +21,7 @@ open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaFiniteApproximantName (exponential_input)
 open GaussianNameEquivalence (point_at_later)
 open GaussianNamedInverseRate (diagonal_rate)
-open GaussianNamedPositiveExponentialOrder (sampleOrder order_at)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric norm_from_distance_same)
+open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric norm_from_distance_same)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnormSq squaredTolerance squared_tolerance_represents)
 open GaussianRationalReciprocal (bound_congr)

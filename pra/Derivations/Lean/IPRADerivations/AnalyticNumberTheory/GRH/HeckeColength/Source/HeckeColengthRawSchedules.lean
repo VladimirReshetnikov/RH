@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthRawSchedules
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
   (termValue naturalTerms naturalTerms_sound)
-open StandardArithmetic (eval_add eval_mul holds_lt eval_eq_single)
+open StandardArithmetic (eval_add eval_mul holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup subst_table)

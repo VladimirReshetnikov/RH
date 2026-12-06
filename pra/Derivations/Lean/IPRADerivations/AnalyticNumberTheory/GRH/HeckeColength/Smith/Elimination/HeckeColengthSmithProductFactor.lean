@@ -7,8 +7,6 @@ valuations as an actual scalar factor in the original residue basis. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithProductFactor
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimeWordAppend (power_positive)
 open HeckeColengthMonicCommutative (monic_raw_product_vector_comm)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthNormalizedColumn (normalizedResidueRow normalized_residue_row_factor divisibleResidueRow)
@@ -19,7 +17,7 @@ open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueAlgebra (productVector)
 open HeckeColengthResidueScalar (product_vector_scale_left_of_coordinates monic_product_vector_scale_right
   scalar_vector_multiply scalar_vector_modulus_zero)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at subst_scalarVector)
+open HeckeColengthResidueSums (scalarVector scalar_vector_at)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open TerminalJetResidueProducts (zeroCoordinates zero_coordinates_congr)
 

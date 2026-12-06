@@ -24,8 +24,8 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax
 open LeanProofs.IPRA.Foundations.AffineBandCount (span scaled_count_le)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank)
 open RetainedHorizontalContourClearance (rootGapDenominator subst_rootGapDenominator)
-open RetainedVerticalContourClearance (realGapNumerator realGuard subst_realGapNumerator subst_realGuard)
-open RetainedSelectedMeshSchedule (reportLeftDivisions reportHeightDivisions safetyDenominator)
+open RetainedVerticalContourClearance (realGapNumerator realGuard subst_realGapNumerator)
+open RetainedSelectedMeshSchedule (reportLeftDivisions safetyDenominator)
 open RetainedRectangleRootSelection (meshDenominator leftNumerator)
 open RetainedHorizontalCostBoxes (real_affine_gap_span)
 

@@ -12,7 +12,7 @@ to the left and stays there throughout the remaining fold.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueFoldDeletion
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot subst_slot slot_before slot_after)
+open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot slot_before slot_after)
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
 open HeckeColengthMonicCommutative (monic_raw_product_vector_comm)
 open HeckeColengthMonicResidueRepack (monic_raw_residue_tensor_assoc)

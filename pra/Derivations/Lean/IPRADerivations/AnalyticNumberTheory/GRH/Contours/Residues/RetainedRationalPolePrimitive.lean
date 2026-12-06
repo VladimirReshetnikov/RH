@@ -14,14 +14,14 @@ open ComplexLogarithmRemainder (oneCode normSq_one)
 open GaussianRationalHorner (qmul ofGaussian ofGaussian_represents positive_product)
 open GaussianRationalMetric (qsub qnegative qsub_canonical bounded distanceBounded bounded_of_same_denominator)
 open GaussianRationalReciprocal (qone reciprocal bound_congr)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalDistanceOrder (reversed_difference distance_symmetric distance_congr)
 open GaussianRationalRoundedPower (multiplication_difference distance_mul_left)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalFiniteGeometric (geometricSum)
 open GaussianReconstructionRoots (distance_triangle)
-open RetainedGeometricPrimitive (primitive primitive_increment subst_primitive)
+open RetainedGeometricPrimitive (primitive primitive_increment)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

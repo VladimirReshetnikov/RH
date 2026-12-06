@@ -7,9 +7,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithElimination
 
 open_ipra exports
 open HeckeColengthPackedMinor (width)
-open HeckeColengthSmithElimination (smithAdvance smithElimination subst_smithElimination
-  smithStateField subst_smithStateField smith_state_field_at smith_state_field_congr
-  smith_elimination_zero smith_elimination_succ)
+open HeckeColengthSmithElimination (smithAdvance smithElimination smithStateField subst_smithStateField
+  smith_state_field_at smith_state_field_congr smith_elimination_zero smith_elimination_succ)
 
 set_option autoImplicit false
 set_option maxHeartbeats 710000

@@ -20,8 +20,7 @@ open GaussianRootSchedule (binaryLength binary_length_correct binary_length_mini
 open GaussianDyadicHyperbolaTail (highScale lowScale split)
 open GaussianDyadicPrefixBounds (cap)
 open PrincipalEulerReportBudget (stage scale errorCost bits clockCost)
-open PrincipalEulerHeadFloor (denominator)
-open PrincipalTaylorPrescribedBudget (majorantBits majorant_caps)
+open PrincipalTaylorPrescribedBudget (majorant_caps)
 open GaussianRationalLowerBounds (lower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

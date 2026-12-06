@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula formula_subst bit bounded_reflection)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms termValue naturalTerms_sound)
 open StandardBoundedNumerals (prove_bounded_at_numerals)
-open StandardArithmetic (eval_succ eval_add eval_mul eval_var eval_shift holds_le holds_lt)
+open StandardArithmetic (eval_succ eval_mul eval_var eval_shift holds_le holds_lt)
 open ComplexQuarticCauchyName (stageValue)
 open ComplexQuarticNameMargin (guards cutoff marginNumerator marginDenominator)
 open ComplexQuarticOrdinate (ordinateGap)

@@ -19,7 +19,7 @@ open GaussianEulerPowerIncrement (point)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianNamedDifferenceQuotient (inverse inverse_bound separated parameter_lower)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric reversed_difference)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono reversed_difference)
 open GaussianRationalHorner (qadd qmul qmul_canonical canonical ofGaussian ofGaussian_canonical positive_product)
 open GaussianRationalMetric (qnegative qsub distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -29,7 +29,6 @@ open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qadd_cong
 open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_commutative qsub_add_cancel)
 open PrimeRemainderMellinHinge (paired pairedPrimitive)
 open PrimeRemainderMellinPowerCell (power_shift_diagonal)
-open PrimeRemainderMellinPowerSum (boundary primitiveDiff)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

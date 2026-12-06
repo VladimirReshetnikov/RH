@@ -20,8 +20,8 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalL1 (rawDen raw_den_positive)
 open RetainedHorizontalContourGeometry (rowCount)
 open RetainedPoleMeshTranslation (Rotation)
-open RetainedPoleStripGeometry (cap exteriorSide exterior_of_mask exterior_left_gap exterior_right_gap
-  exterior_bottom_gap exterior_top_gap)
+open RetainedPoleStripGeometry (cap exterior_of_mask exterior_left_gap exterior_right_gap exterior_bottom_gap
+  exterior_top_gap)
 open RetainedPoleBox (cornerGap box_tolerance)
 open RetainedRotatedPoleTolerance (minDegree minMesh)
 open RetainedInteriorWeightedPole (originalPole original_constant_pole horizontalF verticalF data)

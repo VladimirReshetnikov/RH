@@ -23,7 +23,7 @@ open HeckeColengthAssignmentHistogram
   (assignmentCount assignmentBit eval_assignment_count eval_assignment_bit_iff)
 open HeckeColengthColumnWord (columnWord column_word_of_witness column_word_accepted)
 open HeckeColengthSymmetricAssignment (rowHistogram)
-open HeckeColengthSymmetricPowerReading (assignmentEquiv assignmentRows)
+open HeckeColengthSymmetricPowerReading (assignmentEquiv)
 
 open scoped BigOperators
 

@@ -17,9 +17,9 @@ open TerminalRowGramDiagonal (diagonalValue)
 open TerminalRowGramPivotDeterminant (residualColumns subst_residualColumns)
 open TerminalRowGramPivotOrder (determinantValue subst_determinantValue)
 open TerminalRowGramHadamardStep (empty_gram_bound weighted_gram_hadamard_step)
-open TerminalRowGramHadamardSchedule (stageTable subst_stageTable stageCap subst_stageCap
-  stage_table_zero stage_cap_zero stage_table_succ stage_cap_succ stage_width_succ
-  columnCaps subst_columnCaps stage_caps_forward column_caps_at)
+open TerminalRowGramHadamardSchedule (stageTable subst_stageTable stageCap subst_stageCap stage_table_zero
+  stage_cap_zero stage_table_succ stage_cap_succ stage_width_succ columnCaps stage_caps_forward
+  column_caps_at)
 open RationalArithmetic (multiply)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalArgmin (rationalLE subst_rationalLE rationalLE_congr)

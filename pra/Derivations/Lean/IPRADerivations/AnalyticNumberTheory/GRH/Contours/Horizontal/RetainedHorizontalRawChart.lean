@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalRawChart
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (code scale im add re eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code scale im add eval_re_code eval_im_code)
 open CountedDiskPrincipalBoundaryCoordinates (realNumerator)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
 open GaussianRationalHorner (represents qadd qmul ofGaussian_represents ofGaussian_canonical qadd_represents
@@ -28,7 +28,7 @@ open PrincipalMeanFreeTable (natural_radius)
 open PrincipalRawWeightDefect (chart_coordinate)
 open QuarticTaylorBudgets (anchor_positive)
 open QuarticTaylorCoefficientProgram (anchor)
-open RawCharacterWeightedPhaseAgreement (coordinate displacement ordinate)
+open RawCharacterWeightedPhaseAgreement (coordinate)
 open RetainedHorizontalChartCoordinates (bin_chart_readback bin_physical_query_bound)
 open RetainedHorizontalContourGeometry (centered)
 open RetainedHorizontalWideChart (atPoint binAtPoint diskRadius)

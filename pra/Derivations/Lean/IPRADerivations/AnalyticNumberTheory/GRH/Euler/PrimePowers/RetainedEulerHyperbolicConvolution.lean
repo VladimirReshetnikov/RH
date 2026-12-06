@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedEulerHyperbolicConvol
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg_zero sg_succ)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (projections projections_pack)
 open GaussianRationalHorner (qzero qmul canonical_unique ofGaussian_canonical zero_represents)

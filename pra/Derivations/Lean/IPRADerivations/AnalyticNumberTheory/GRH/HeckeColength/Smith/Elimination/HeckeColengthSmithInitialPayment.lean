@@ -9,25 +9,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithInitialPaym
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
 open HeckeColengthMonicWordLift (prescribedMonicWord lift_monic_word_lt)
 open HeckeColengthPackedMinor (modulus width unitWord)
-open HeckeColengthPackedProducts (productTable subst_productTable)
+open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
-open HeckeColengthResidueAlgebra (productVector subst_productVector packed_vectors_eq_of_entries)
-open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant residue_determinant_coordinate_reduced)
+open HeckeColengthResidueAlgebra (productVector packed_vectors_eq_of_entries)
+open HeckeColengthResidueDeterminant (residueDeterminant residue_determinant_coordinate_reduced)
 open HeckeColengthResidueSums (scalarVector)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthResidueUnitLaws (certified_left_unit_at)
-open HeckeColengthResidueUnitSearch (unitBit subst_unitBit)
-open HeckeColengthSelectedDeterminant (residueWordVector)
+open HeckeColengthResidueUnitSearch (unitBit)
 open HeckeColengthSmithElimination (smithState smith_state_field_at)
 open HeckeColengthSmithEliminationDeterminant (smithStateDeterminant smithDeterminantPaid)
-open TerminalRowMultiplicity (subst_digitRows)
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

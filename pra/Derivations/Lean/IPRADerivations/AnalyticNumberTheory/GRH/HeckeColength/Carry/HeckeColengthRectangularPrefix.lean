@@ -9,7 +9,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthRectangularPrefi
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
@@ -17,7 +16,7 @@ open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicWordLift (prescribedMonicWord)
 open HeckeColengthNormalizedColumn (divisibleSourceColumn)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPivotMatrix (sourceColumn subst_sourceColumn source_column_at)
+open HeckeColengthPivotMatrix (sourceColumn source_column_at)
 open HeckeColengthPivotSelection (choosePivot carryColumn)
 open HeckeColengthCarryPrefix (subst_carryColumn)
 open HeckeColengthPrescribedPivot (monic_prescribed_source_pivot_live)

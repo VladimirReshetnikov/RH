@@ -7,19 +7,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithGuards
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (power_positive remainder_small)
 open HeckeColengthCappedValuation (capped_valuation_le)
-open HeckeColengthNormalizedColumn (divisibleSourceColumn subst_divisibleSourceColumn
-  divisibleResidueRow divisible_residue_row_at)
+open HeckeColengthNormalizedColumn (divisibleSourceColumn divisibleResidueRow divisible_residue_row_at)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthResidueOrderedMinor (orderedResidueMinor subst_orderedResidueMinor)
-open HeckeColengthSmithClearing (smithCrossClear subst_smithCrossClear)
-open HeckeColengthSmithMatrixMinimum (smithMatrixCells subst_smithMatrixCells smithMatrixMinimum
-  smith_matrix_cells_index_at smith_matrix_minimum_position smith_matrix_minimum_divides_at)
+open HeckeColengthResidueOrderedMinor (orderedResidueMinor)
+open HeckeColengthSmithClearing (smithCrossClear)
+open HeckeColengthSmithMatrixMinimum (smithMatrixCells smithMatrixMinimum smith_matrix_cells_index_at
+  smith_matrix_minimum_position smith_matrix_minimum_divides_at)
 open HeckeColengthSmithNextMinimum (reduced_matrix_cell smith_next_matrix_divisible_at)
 open HeckeColengthSmithRemainder (divisible_row_congr)
-open HeckeColengthSourceMinimum (minimumValuationPosition subst_minimumValuationPosition)
+open HeckeColengthSourceMinimum (minimumValuationPosition)
 
 set_option autoImplicit false
 set_option maxHeartbeats 820000

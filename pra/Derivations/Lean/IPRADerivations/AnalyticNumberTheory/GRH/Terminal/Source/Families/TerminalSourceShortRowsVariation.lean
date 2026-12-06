@@ -26,8 +26,8 @@ open GaussianRationalReciprocal (bound_congr bounded_product_one)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianNameArithmetic (product_distance)
-open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)
-open GaussianRationalRiemannRefinement (termsDistance sum_distance)
+open GaussianUniformFiniteSumBound (uniform_sum_bound)
+open GaussianRationalRiemannRefinement (sum_distance)
 
 set_option autoImplicit false
 

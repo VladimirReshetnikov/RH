@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open PrimePowerCutoffTable (cutoffTable retainedCount retainedIndices cutoff_retained cutoff_table_row
-  shift_cutoffTable shift_retainedCount row baseAt exponentAt powerAt)
+  shift_cutoffTable shift_retainedCount row baseAt powerAt)
 open ComparatorProgressionWeights (progressionBody progressionWeight progression_body_at progressionFloorGap
   progressionFloorAllowance grh_of_comparator_progression_gaps)
 open ComparatorDyadicWeights (comparatorWeightPrecision)

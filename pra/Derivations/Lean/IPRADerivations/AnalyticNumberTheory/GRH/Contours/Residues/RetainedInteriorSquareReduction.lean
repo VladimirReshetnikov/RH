@@ -18,18 +18,16 @@ open GaussianRationalFiniteSum (sum sum_add addBody inst2_addBody sum_canonical 
 open GaussianReciprocalHorner (qadd_commutative qsub_add_cancel)
 open GaussianNameArithmetic (sum_difference)
 open GaussianRationalLinearProduct (add_sub_right)
-open GaussianRationalL1 (rawDen subst_rawDen)
+open GaussianRationalL1 (rawDen)
 open RetainedRectangleAntiderivative (signed)
-open RetainedRectangleSubdivision (segment rectangle segmentBody segmentData subst_segmentData segment_at)
+open RetainedRectangleSubdivision (rectangle segmentBody segmentData segment_at)
 open RetainedInteriorRootTrim (squareLower)
 open RetainedInteriorRootSquare (strictInterior centerX centerY realPositive realNegative imagPositive imagNegative)
-open RetainedInteriorWeightedPole (horizontalF verticalF data subst_data)
+open RetainedInteriorWeightedPole (horizontalF verticalF data)
 open RetainedInteriorSquareCells (horizontal_square_at vertical_square_at)
-open RetainedInteriorSquarePair (cell bottom_cell top_cell right_cell left_cell row_difference)
+open RetainedInteriorSquarePair (bottom_cell top_cell right_cell left_cell row_difference)
 open RetainedInteriorSquareEvenSum (absIncrementF abs_increment_at symmetricSum)
 open GaussianArctangentCayleyStep (increment)
-open GaussianArctangentCayleyValues (imaginaryCode)
-open ComplexLogarithmRemainder (oneCode)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

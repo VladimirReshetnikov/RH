@@ -8,13 +8,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRectangleSubdivision
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd qzero)
+open GaussianRationalHorner (qadd)
 open GaussianRationalMetric (qsub)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qzero_canonical)
+open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
 open GaussianRationalFiniteSum (sum sum_index_congr add_shuffle)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianReciprocalHorner (qadd_zero_right qadd_commutative)
-open GaussianNameArithmetic (sum_difference sum_difference_cancel_left sum_difference_cancel_right)
+open GaussianNameArithmetic (sum_difference sum_difference_cancel_right)
 open RetainedRectangleAntiderivative (signed)
 open scoped Fm
 

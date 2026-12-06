@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open GaussianRationalHorner (qzero subst_qzero)
-open GaussianRationalMetric (bounded distanceBounded qsub subst_distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded subst_distanceBounded)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianScalarExponentialProductTail (sum_bound)
@@ -27,7 +27,7 @@ open GaussianRationalSyntheticDivision (qsub_congr qzero_canonical)
 open GaussianRationalPartialReindex (crossed rowSupport columnSupport partial_reindex_sum)
 open PrimePowerCutoffTable (retainedCount cutoffTable shift_retainedCount shift_cutoffTable)
 open RetainedPrimePowerCoefficients (base subst_base indicator subst_indicator)
-open RetainedPrimePowerIndexBijection (densePosition subst_densePosition dense_active_at dense_inactive_at
+open RetainedPrimePowerIndexBijection (densePosition subst_densePosition dense_active_at
   compact_row_roundtrip crossed_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

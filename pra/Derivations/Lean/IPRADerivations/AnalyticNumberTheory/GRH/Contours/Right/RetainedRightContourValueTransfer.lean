@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianRationalHorner (qmul positive_product)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal bound_congr bounded_product bounded_product_one
   bounded_product_one_left bounded_difference_one)
 open GaussianRationalFiniteSum (sum)
@@ -27,13 +27,12 @@ open GaussianNamedNaturalScale (natural_point_bound)
 open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalSumSegments (segment segment_lookup subst_segment)
-open RetainedRightContourRootSum (rowCount subst_rowCount rowWeight weightRows subst_weightRows
-  queryRows subst_queryRows query_lookup weight_lookup kernel contourStep kernelDenominator
-  kernel_denominator_lower quotientBody quotient_at foldData subst_foldData right_height_window_fits)
+open RetainedRightContourRootSum (rowCount rowWeight weightRows subst_weightRows queryRows subst_queryRows
+  query_lookup weight_lookup kernel kernelDenominator kernel_denominator_lower quotientBody quotient_at
+  foldData subst_foldData right_height_window_fits)
 open RetainedRightContourKernelError (phaseBudget contour_step_bound)
 open RetainedRightContourIntegration (quotientSample)
-open RetainedTaylorSplitQuotientError (logarithmicDerivative returnedBuffer subst_logarithmicDerivative
-  subst_returnedBuffer)
+open RetainedTaylorSplitQuotientError (logarithmicDerivative returnedBuffer)
 open RetainedTaylorRightEdgeSplitMargin (buffer)
 open QuadraticRightBoxGrid (centeredVertex)
 open scoped Fm

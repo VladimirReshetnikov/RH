@@ -27,7 +27,7 @@ open GaussianPositiveRealArithmetic (sign sign_multiply)
 open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_associative multiply_commutative multiply_congr)
 open RationalArgmin (rationalLE rationalLE_congr subst_rationalLE)
-open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ power_canonical)
+open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
 open RationalGaussianEmbedding (scalarOne embed_multiply embed_one embed_canonical rational_equal_of_embed scalar_recode_equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

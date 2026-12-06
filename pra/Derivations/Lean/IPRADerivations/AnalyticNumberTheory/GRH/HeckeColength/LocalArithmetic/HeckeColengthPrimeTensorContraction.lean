@@ -23,12 +23,11 @@ open HeckeColengthPackedProducts (productTable subst_productTable product_table_
 open HeckeColengthPrimeInverse (primeWordAction)
 open HeckeColengthPrimePrecision (prime_word_action_reduce_precision_at)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
-open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at)
+open HeckeColengthResidueAlgebra (productVector product_vector_at)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open HeckeColengthSelectedDeterminant (residueWordVector)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry subst_basisProductEntry)
 open TerminalJetResidueProducts (equalResidueSlice product_coordinate_congr_residue_slice)
-open TerminalRowMultiplicity (subst_digitRows)
 
 set_option autoImplicit false
 set_option maxHeartbeats 560000

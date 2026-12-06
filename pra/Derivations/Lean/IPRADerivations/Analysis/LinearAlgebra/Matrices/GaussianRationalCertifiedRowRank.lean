@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalCertifiedRowRank
 open_ipra exports
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (delta subst_delta)
-open GaussianRationalHorner (qzero)
 open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at subst_scalarData)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRankNullityCriterion (rank rank_bound zeroVector zero_nonzero_absurd)

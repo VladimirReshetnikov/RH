@@ -26,7 +26,6 @@ open PrimeRemainderVariableFiniteEulerName
     observed_against_named_mean_uniform_paid_at_gap)
 open PrimeRemainderVariableFiniteTransform (transformedObservation transform_against_named_target workingPrecision)
 open PrincipalRightVaryingMomentName (nameF input momentClock)
-open RawCharacterDyadicRate (gap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

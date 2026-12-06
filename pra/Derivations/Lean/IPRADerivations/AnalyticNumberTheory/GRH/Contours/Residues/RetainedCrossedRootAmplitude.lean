@@ -10,8 +10,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootAmplitude
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit)
-open GaussianRationalHorner (positive_product)
-open RetainedCrossedRootPowerCap (root_weight_at_cut)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

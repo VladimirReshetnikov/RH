@@ -25,7 +25,7 @@ open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans cross_to_diagonal)
 open GaussianNaturalScaleProductName (productF productData subst_productData sampleCost subst_sampleCost sample_error)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_represents natural_point_add
-  natural_point_mul natScale natScale_as_product)
+  natural_point_mul natScale_as_product)
 open GaussianNameArithmetic (addF addData add_fast add_equivalent)
 open GaussianNamedRealOrderEnvelope (order_from_envelope envelope)
 open GaussianNamedRealOrderTransport (transport)
@@ -34,7 +34,6 @@ open GaussianEulerPowerChartTimeOrder (order_trans)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalSyntheticBounds (natCode natCode_order)
 open RationalValueBounds (upper_of_order upper_congr upper_two_errors_same upper_of_radius upper_triangle_same)
-open GaussianRationalHorner (qadd qmul)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

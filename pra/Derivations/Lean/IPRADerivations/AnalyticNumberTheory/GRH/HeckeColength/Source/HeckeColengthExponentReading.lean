@@ -14,7 +14,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
   (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations
-open StandardArithmetic (eval_eq_single eval_pw eval_mul eval_succ holds_lt)
+open StandardArithmetic (eval_pw eval_mul eval_succ holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)
 open RuntimeDeterminantPermutationReading (digits_of_list eval_entry)
 open HeckeColengthExponentWords

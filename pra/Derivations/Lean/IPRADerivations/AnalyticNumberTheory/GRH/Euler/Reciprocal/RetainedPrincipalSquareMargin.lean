@@ -15,7 +15,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open Products (fact)
 open GeneratedExponentTables (count)
-open GeneratedCharacterSquare (squareSourceDigit squareIndex square_index_lookup)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalReciprocal (bound_congr)

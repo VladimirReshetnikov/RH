@@ -17,9 +17,9 @@ open GaussianRationalHorner (qmul qmul_canonical qmul_represents canonical_uniqu
   ofGaussian_represents represents_congr)
 open GaussianRationalMetric (qsub qsub_canonical qsub_represents)
 open GaussianRationalReciprocal (reciprocal reciprocal_canonical qone conjugate re_conjugate im_conjugate
-  scaled_conjugate_product qone_represents_scaled)
+  qone_represents_scaled)
 open GaussianRationalLowerBounds (lower_from_representation reciprocal_identity_of_lower)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (multiplication_difference)

@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianCharacteristicDeterminantProduct
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalHorner (evaluate hornerF horner_succ positive_product qzero)
 open GaussianRationalSyntheticDivision (qmul_zero_left qmul_zero_right qadd_congr qzero_add)
@@ -24,7 +24,7 @@ open GaussianTranslatedNonconstant (recode recode_canonical recode_eq)
 open GaussianRationalValueEquality (equal_values_of_recode_equal)
 open GaussianScalarDeterminant (scalarDet subst_scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr)
 open GaussianRationalCharacteristicPolynomial (shiftedTable shifted_lookup subst_shiftedTable)
-open GaussianCharacteristicRootSupport (stage_entry_binding actualPolynomial sourcePrecision)
+open GaussianCharacteristicRootSupport (stage_entry_binding sourcePrecision)
 
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false

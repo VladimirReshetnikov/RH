@@ -15,14 +15,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDiagramRadix
 
 open_ipra exports
 open LeanProofs.ConciseIPRA.PTm (succ)
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry drop subst_drop drop_zero drop_succ)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarFields)
-open TerminalFillingSelectedSpecialization (selectLabels subst_selectLabels selected_label_at)
+open TerminalFillingSelectedSpecialization (selectLabels selected_label_at)
 open TerminalFillingDiagramRows (rowLabels label_height_at label_matrix_at label_rows_at label_columns_at diagramPolynomials subst_diagramPolynomials diagram_polynomial_at)
 open TerminalFillingDiagramGrid (markedRowsValid markedFullRank valueRankIdentity diagram_value_rows_rank)
 open TerminalFillingProductAction (height subst_height dimension selectedLabelColumn selected_label_column_at fillingValid)

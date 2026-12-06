@@ -11,13 +11,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRootPhaseCaps
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack subst_pack)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalL1 (rawDen rawGaussian subst_rawDen subst_rawGaussian)
+open GaussianRationalL1 (rawDen)
 open GaussianL1 (norm1)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open RetainedSignedGaussianResidual (integerCap integer_cap_bounded)

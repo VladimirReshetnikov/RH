@@ -12,7 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalSelectedCos
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (positive_product)
 open RetainedHorizontalCostBudget (costScore costLimit)
 open RetainedHorizontalCostFold (diskCount sideTotal)
 open RetainedHorizontalMarkSearch (findMark find_mark_accepted)

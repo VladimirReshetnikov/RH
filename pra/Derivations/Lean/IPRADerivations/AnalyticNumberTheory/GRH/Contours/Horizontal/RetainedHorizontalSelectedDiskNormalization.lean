@@ -14,9 +14,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalHorner (canonical qadd qmul qzero qmul_canonical subst_qadd subst_qmul subst_qzero)
+open GaussianRationalHorner (canonical qadd qmul qzero qmul_canonical subst_qadd subst_qzero)
 open GaussianRationalMetric (qnormSq subst_qnormSq)
-open GaussianRationalSyntheticDivision (qone qmul_congr qzero_add subst_qone)
+open GaussianRationalSyntheticDivision (qone qmul_congr qzero_add)
 open GaussianRationalProductWitness (qnormSq_congr norm_multiply)
 open GaussianRationalInvertibleNorm (norm_nonnegative)
 open GaussianRationalFiniteProduct (qprod subst_qprod product_zero product_succ product_congr_bounded)

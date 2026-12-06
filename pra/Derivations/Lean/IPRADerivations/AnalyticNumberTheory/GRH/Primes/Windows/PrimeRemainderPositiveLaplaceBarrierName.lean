@@ -18,10 +18,9 @@ open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents 
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalDistanceOrder (distance_congr distance_from_later_observations)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded bounded_difference_iff)
 open GaussianRootAlgebra (equal_of_values normSq_equal re_sub im_sub)
-open PrimeRemainderPositiveLaplaceBarrier (barrier subst_barrier)
+open PrimeRemainderPositiveLaplaceBarrier (barrier)
 open PrimeRemainderPositiveLaplaceBarrierRefinement (dyadic_refinement_bracket)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

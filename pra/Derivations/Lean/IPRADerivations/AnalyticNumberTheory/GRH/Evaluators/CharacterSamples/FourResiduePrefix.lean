@@ -15,7 +15,6 @@ open GaussianRationalHorner (qadd qmul qzero ofGaussian_canonical canonical_uniq
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qzero_add qzero_canonical)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalFiniteSum (sum sum_index_congr add_shuffle)
-open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GeneratedExponentTables (count subst_count)
 open ChangedLevelCharacterSamples (sample subst_sample)

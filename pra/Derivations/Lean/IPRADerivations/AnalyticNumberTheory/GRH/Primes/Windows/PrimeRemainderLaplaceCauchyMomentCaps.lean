@@ -12,16 +12,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderLaplaceCauchyMo
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianBalancedRadiusSyntax (coefficient subst_coefficient)
+open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
 open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms)
 open GaussianRationalDistanceOrder (distance_radius_scale norm_from_distance_same)
 open GaussianRationalFiniteSum (sum_canonical)
-open GaussianRationalFubini (column subst_column)
+open GaussianRationalFubini (column)
 open GaussianRationalHorner (positive_product qadd)
-open GaussianRationalMetric (bounded distanceBounded subst_bounded subst_distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyCaps)
 open PrimeRemainderPositiveLaplaceDisk (positive_moment)

@@ -8,30 +8,27 @@ ordinary weight and monomial matrix products. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthEdgewiseProductFactors
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthCarryCoefficientSum (dotData subst_dotData dotVectorBody dot_vector_body_at)
-open HeckeColengthEdgewiseBlock (edgeOf subst_edgeOf weightOf subst_weightOf edgewiseBlock subst_edgewiseBlock
-  edgewise_block_same_edge_at edgewise_block_distinct_edges_at edgewise_product_distinct_edges_at)
-open HeckeColengthEdgewiseProductSum (splitData subst_splitData splitBody split_body_at
-  monic_edgewise_product_same_edge_at)
+open HeckeColengthCarryCoefficientSum (dotData dotVectorBody dot_vector_body_at)
+open HeckeColengthEdgewiseBlock (edgeOf weightOf edgewiseBlock edgewise_block_same_edge_at
+  edgewise_block_distinct_edges_at edgewise_product_distinct_edges_at)
+open HeckeColengthEdgewiseProductSum (splitData splitBody split_body_at monic_edgewise_product_same_edge_at)
 open HeckeColengthMonicCommutative (monic_raw_product_vector_comm)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
+open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPackedProducts (productTable subst_productTable)
+open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (zeroVector)
 open HeckeColengthResidueZeroFold (packed_zero_coordinates)
 open TerminalJetResidueProducts (zero_coordinates_at)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueAlgebra (productVector subst_productVector)
+open HeckeColengthResidueAlgebra (productVector)
 open HeckeColengthResidueMatrixProduct (residueMatrixProduct subst_residueMatrixProduct)
 open HeckeColengthResidueMatrixCongruence (equalResidueMatricesDims)
-open HeckeColengthResidueMatrixRelation (matrixEntryDimsContext shiftThree matrix_entry_dims_row_bound
-  matrix_entry_dims_column_bound matrix_entry_dims_digit_bound matrix_entry_dims_hyp equal_residue_matrices_dims_intro)
 open HeckeColengthResidueMatrixProductFold (matrix_product_cell_mul_left)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthResidueVectorSumFold (leftMultiplyData subst_leftMultiplyData leftMultiplySummand left_multiply_summand_at)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
+open HeckeColengthResidueVectorSumFold (leftMultiplyData leftMultiplySummand left_multiply_summand_at)
 open HeckeColengthResidueVectorSumReading (residue_vector_sum_fold_at)
 
 set_option autoImplicit false

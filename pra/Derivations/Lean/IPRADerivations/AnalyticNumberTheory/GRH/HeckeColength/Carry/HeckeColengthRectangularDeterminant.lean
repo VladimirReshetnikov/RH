@@ -21,7 +21,6 @@ open HeckeColengthRectangularPrefix (rectangularCoefficientPrefix subst_rectangu
   rectangular_coefficient_prefix_zero rectangular_coefficient_prefix_succ monic_rectangular_prefix_pivot_live)
 open HeckeColengthResidueIdentityDeterminant (monic_residue_identity_det_at)
 open HeckeColengthResidueMatrixIdentity (residueIdentity)
-open HeckeColengthResidueMatrixProduct (residueMatrixProductRect)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 
 set_option autoImplicit false

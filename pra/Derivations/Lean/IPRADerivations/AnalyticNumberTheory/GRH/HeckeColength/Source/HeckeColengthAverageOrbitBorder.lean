@@ -16,7 +16,6 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open HeckeColengthResidueRowMovement (residue_determinant_zero_of_equal_rows)
-open HeckeColengthResidueRowPair (equalResidueRows)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowProduct (minorTable subst_minorTable minor_lookup)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot_before)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_zero)

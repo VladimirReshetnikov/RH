@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_cases lt_bit_one_iff)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
@@ -25,7 +25,7 @@ open RetainedLeftMaskedPoleFold (signedWeightBounds)
 open RetainedLeftPowerAmplitude (ceilingNumerator)
 open RetainedLeftReportCellTransport (reportIndex)
 open RetainedLeftReportCostAggregation (subst_meshDenominator subst_leftNumerator subst_heightNumerator)
-open RetainedLeftWeightedLocalRows (assignedBinWeight subst_assignedBinWeight)
+open RetainedLeftWeightedLocalRows (assignedBinWeight)
 open RetainedRectangleRootSelection (meshDenominator leftNumerator heightNumerator)
 open RetainedSelectedMeshSchedule (reportHeightDivisions)
 

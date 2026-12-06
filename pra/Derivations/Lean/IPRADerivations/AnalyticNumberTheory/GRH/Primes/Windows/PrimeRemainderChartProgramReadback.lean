@@ -9,14 +9,13 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderChartProgramReadback
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Analysis
 open CenteredGeometricPrimeUniformRows (vertexError)
 open CenteredGeometricPrimeMoment (Data)
 open CenteredGeometricPrimeSource (sourcePos sourceNeg)
 open GaussianGammaRealValues (projection)
 open GaussianGeneralFTAConstants (ceilL1)
-open PrimeRemainderCenterClock (comparisonClock subst_comparison_clock)
+open PrimeRemainderCenterClock (subst_comparison_clock)
 open PrimeRemainderCenterCofinality (centerClock)
 open PrimeRemainderCenterObservation (center)
 open PrimeRemainderChartCutoffGrowth (chartStage chartCutoff)

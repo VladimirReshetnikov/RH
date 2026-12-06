@@ -14,17 +14,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderLaplaceCauchyDi
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianBalancedRadiusSyntax (coefficient subst_coefficient)
+open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianCoefficientL1 (subCoefficients)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianPositiveRealArithmetic (positiveTerms)
 open GaussianRationalHorner (canonical evaluate qmul)
-open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical)
+open GaussianRationalMetric (bounded distanceBounded qsub_canonical)
 open GaussianRationalReciprocal (bound_congr)
 open PrimeRemainderCauchyPolynomialDifference (difference_length difference_coefficient difference_evaluation)
-open PrimeRemainderCauchyScaledCircle (evaluatedCircle unitCircle subst_unitCircle coefficient_bound)
-open PrimeRemainderLaplaceCauchyMomentCaps (estimates estimatesAt cauchy_caps_from_coefficients)
+open PrimeRemainderCauchyScaledCircle (evaluatedCircle unitCircle coefficient_bound)
+open PrimeRemainderLaplaceCauchyMomentCaps (estimates cauchy_caps_from_coefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at subst_buffer)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyCaps)
 

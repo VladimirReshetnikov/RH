@@ -11,15 +11,15 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthCarryDivisibility (monic_scaled_carry_preserves_divisibility_at)
-open HeckeColengthCarryScale (scaledCarryTable subst_scaledCarryTable scaled_carry_coordinate_reduced)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
+open HeckeColengthCarryScale (scaledCarryTable scaled_carry_coordinate_reduced)
+open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthNormalizedColumn
   (divisibleResidueRow subst_divisibleResidueRow divisibleSourceColumn subst_divisibleSourceColumn)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPivotMatrix (sourceColumn subst_sourceColumn source_column_at)
-open HeckeColengthPivotSelection (choosePivot subst_choosePivot)
+open HeckeColengthPivotMatrix (sourceColumn source_column_at)
+open HeckeColengthPivotSelection (choosePivot)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 
 set_option autoImplicit false
 set_option maxHeartbeats 620000

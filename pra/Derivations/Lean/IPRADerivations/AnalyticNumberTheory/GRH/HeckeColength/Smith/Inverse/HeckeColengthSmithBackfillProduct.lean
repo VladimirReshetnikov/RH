@@ -8,22 +8,20 @@ by the emitted basis reconstructs that row in its old active location. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithBackfillProduct
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInsertion (compressed inverse_before_skip)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
+open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueMatrixIdentity (residueIdentity subst_residueIdentity monic_residue_identity_left_at)
-open HeckeColengthResidueMatrixProduct (residueMatrixProductRect subst_residueMatrixProductRect residue_matrix_product_rect_at)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthSmithBasisInsertion (insertBasisRow subst_insertBasisRow insert_basis_row_pivot insert_basis_row_other)
-open HeckeColengthSmithBasisPrefix (deleteBasisRow subst_deleteBasisRow delete_basis_row_at)
-open HeckeColengthSmithColumnAction (smithColumnAgreement subst_smithColumnAgreement smith_column_agreement_at)
+open HeckeColengthResidueMatrixIdentity (residueIdentity monic_residue_identity_left_at)
+open HeckeColengthResidueMatrixProduct (residueMatrixProductRect residue_matrix_product_rect_at)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
+open HeckeColengthSmithBasisInsertion (insertBasisRow insert_basis_row_pivot insert_basis_row_other)
+open HeckeColengthSmithBasisPrefix (deleteBasisRow delete_basis_row_at)
+open HeckeColengthSmithColumnAction (smithColumnAgreement smith_column_agreement_at)
 open HeckeColengthSmithEmittedProjection (residue_matrix_product_rect_agrees_at_row)
-open HeckeColengthSmithKilledColumnTest (shiftTwo zeroColumnContext zero_column_row_bound
-  zero_column_digit_bound zero_column_hyp)
 open TerminalJetResidueProducts (equalResidues)
 
 set_option autoImplicit false

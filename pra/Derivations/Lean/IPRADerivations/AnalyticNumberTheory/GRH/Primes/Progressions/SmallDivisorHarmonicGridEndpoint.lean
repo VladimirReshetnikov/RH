@@ -14,12 +14,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SmallDivisorHarmonicGridEndpoint
 
 open_ipra
-open Riemann.RiemannIPRA (termValue naturalTerms)
+open Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (formula)
 open StandardArithmetic
 open StandardGaussianFiniteFolds (eval_numeral)
 open LiteralCharacterBounds (PrincipalEvidence NonprincipalEvidence characterAtNumeral
-  nonprincipalReportGrid hasCharacterBounds_of_gridEvidence)
+  hasCharacterBounds_of_gridEvidence)
 open ComparatorHarmonicLogTransfer (HasSmallDivisorCharacterBounds reportSmallDivisorHarmonicSyntax
   prove_small_divisor_harmonic_at_numerals)
 open OneSidedReportScale (reportJ reportL)

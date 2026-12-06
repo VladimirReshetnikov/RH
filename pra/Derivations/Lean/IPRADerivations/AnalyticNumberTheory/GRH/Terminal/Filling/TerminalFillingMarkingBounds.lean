@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
 open StandardArithmetic (holds_le eval_succ eval_pw eval_mul eval_add eval_ap2)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalDiagramRadix (first_projection_le second_projection_le entry_le_code)
-open TerminalFillingMarkingReading (Columns Filling Height Rows fillingFamilyCode)
+open TerminalFillingMarkingReading (Columns Filling fillingFamilyCode)
 open TerminalFillingProductAction (dimension height)
 open TerminalSignedTableReading (vectorCode vector_le_constant)
 

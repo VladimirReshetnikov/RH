@@ -27,12 +27,11 @@ open RetainedRectangleRootSelection (physicalRoot meshDenominator leftNumerator 
 open RetainedSelectedMeshSchedule (reportLeftDivisions reportHeightDivisions safetyDenominator read_report_divisions)
 open RetainedVerticalContourClearance (realGuard)
 open RetainedVerticalContourClearanceReading (report_real_guard)
-open OneSidedLeftMesh (abscissa abscissa_mem meshDivisions safetyRadius)
+open OneSidedLeftMesh (abscissa abscissa_mem meshDivisions)
 open OneSidedHorizontalMesh (horizontalDivisions)
 open OneSidedSplitPolynomial (splitPolynomial)
 open OneSidedRadiusChoice (select_weighted_phi_from_disks radiusChoice)
 open OneSidedLocalMajorant (phi)
-open StandardArithmetic (eval_zero)
 open StandardGaussianFiniteFolds (eval_numeral)
 open StandardGaussian (readGaussian)
 open Set

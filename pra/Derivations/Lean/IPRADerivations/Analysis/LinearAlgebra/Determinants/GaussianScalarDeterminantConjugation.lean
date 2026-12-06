@@ -14,12 +14,11 @@ open_ipra exports
 open GaussianScalarDeterminant (scalarDet scalarSum scalar_leibniz signedBody signedTerm signed_body_at
   rawProduct factorBody factorData factor_body_at subst_factorData)
 open GaussianRationalConjugation (point subst_point point_congr point_mul point_one point_negative)
-open GaussianRationalConjugationFiniteOperations (pointBody point_body_at point_sum point_product)
+open GaussianRationalConjugationFiniteOperations (point_body_at point_sum point_product)
 open GaussianRationalFiniteProduct (product_congr_bounded)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalMetric (qnegative subst_qnegative)
 open GaussianPolynomialDeterminantTerms (cell subst_cell signPoint sign_even sign_odd)
-open GaussianPolynomialDeterminant (wordCode)
 
 set_option autoImplicit false
 

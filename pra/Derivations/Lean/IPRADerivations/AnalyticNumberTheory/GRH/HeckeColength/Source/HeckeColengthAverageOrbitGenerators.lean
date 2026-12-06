@@ -14,10 +14,10 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthAssignmentHistogram (assignmentCount subst_assignmentCount eval_assignment_count)
 open HeckeColengthAverageOrbitWords (orbitWordIncidence subst_orbitWordIncidence)
 open HeckeColengthAverageMomentWeight (momentProfile)
-open HeckeColengthExponentWords (exponentProfile subst_exponentProfile exponentWords subst_exponentWords exponentCount subst_exponentCount)
+open HeckeColengthExponentWords (subst_exponentProfile exponentWords subst_exponentWords exponentCount
+  subst_exponentCount)
 open StandardArithmetic (eval_monus eval_add eval_succ)
 open StandardEuclideanReading (eval_eqb)
-open StandardGaussianFiniteFolds (eval_numeral)
 open scoped BigOperators
 
 set_option autoImplicit false

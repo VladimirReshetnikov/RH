@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorDeficitDer
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qzero qadd qmul)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (bounded distanceBounded qnegative subst_qnegative)
 open GaussianRationalSyntheticDivision (qone qadd_congr qzero_add)
 open GaussianRationalCoefficientScaling (scaled)

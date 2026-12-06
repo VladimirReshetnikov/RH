@@ -18,16 +18,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceProjectedCoordi
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianScalarColumnSelection (cell_congr)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
-open GaussianRationalMatrixFiniteSums (scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
+open GaussianRationalMatrixFiniteSums (subst_scalarData scalar_body_at)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open TerminalSourceShortNorm (classRows subst_classRows sourceShortNorm sourceClassNormCaps source_short_norm_le_class_count class_count_scale)
 open TerminalFillingValueRows (valueRows subst_valueRows)
-open TerminalRowGramDiagonal (normBody norm_body_at diagonalValue)
+open TerminalRowGramDiagonal (norm_body_at diagonalValue)
 open GaussianRationalMetric (qnormSq subst_qnormSq)
 open TerminalRowGramVariation (entriesBounded subst_entriesBounded)
 open TerminalRowGramHadamardSchedule (columnCaps subst_columnCaps)

@@ -13,9 +13,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSelectedPivot
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
 open HeckeColengthMonicTensor (monicProductWord)
@@ -24,7 +21,7 @@ open HeckeColengthNormalizedColumn (divisibleSourceColumn)
 open HeckeColengthPackedMinor
   (modulus width order originalCoordinate identityCoordinate augmentedCoordinate augmented_coordinate_original
     augmented_coordinate_identity selectedMinor subst_selectedMinor selectedColumn selected_minor_coordinate_at)
-open HeckeColengthPivotMatrix (sourceColumn subst_sourceColumn source_column_at)
+open HeckeColengthPivotMatrix (sourceColumn source_column_at)
 open HeckeColengthPivotSelection (choosePivot)
 open HeckeColengthPrescribedPivot (monic_prescribed_source_pivot_live)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)

@@ -29,7 +29,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalMonicReduction (subst_singleton)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open TerminalRealPivotRows (realMatrix subst_realMatrix real_matrix_at)
 open TerminalGaussianNormSumZero (squaredNormSum squared_norm_body_at entry_zero_of_squared_norm_sum_zero)
 

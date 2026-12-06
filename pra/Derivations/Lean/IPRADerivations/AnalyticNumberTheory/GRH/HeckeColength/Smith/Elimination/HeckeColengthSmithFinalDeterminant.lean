@@ -9,7 +9,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithFinalDeterm
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (remainder_small)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
@@ -19,23 +19,21 @@ open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
 open HeckeColengthMonicWordLift (prescribedMonicWord lift_monic_word_lt)
 open HeckeColengthNormalizedColumn (divisible_residue_row_at)
 open HeckeColengthPackedMinor (modulus width unitWord)
-open HeckeColengthPackedProducts (productTable subst_productTable)
+open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
-open HeckeColengthResidueAlgebra (productVector packed_vectors_eq_of_entries)
+open HeckeColengthResidueAlgebra (productVector)
 open HeckeColengthResidueDeterminant
   (residueDeterminant subst_residueDeterminant residue_determinant_coordinate_reduced)
 open HeckeColengthResidueIdentityDeterminant (empty_residue_det)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthResidueUnitLaws (certified_left_unit_at)
-open HeckeColengthSelectedDeterminant (residueWordVector)
 open HeckeColengthSmithCanonicalBit (smithCanonicalBit)
 open HeckeColengthSmithElimination (smithElimination smithStateField smithState smith_state_field_at)
 open HeckeColengthSmithEliminationDeterminant
   (smithStateDeterminant smithDeterminantPaid monic_smith_paid_elimination_determinant)
 open HeckeColengthSmithEliminationExponent (monic_smith_paid_elimination_exponent)
 open HeckeColengthSmithEliminationWidth (smith_elimination_width)
-open TerminalRowMultiplicity (subst_digitRows)
 
 set_option autoImplicit false
 set_option maxHeartbeats 900000

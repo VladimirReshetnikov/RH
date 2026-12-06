@@ -19,7 +19,7 @@ open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalFiniteProduct (qprod subst_qprod product_zero product_succ)
+open GaussianRationalFiniteProduct (qprod product_zero product_succ)
 open GaussianRationalFilteredProduct (selectedPrefix complement)
 open GaussianRationalBlockSums (selectedBody filteredData subst_filteredData selected_body_at)
 open GaussianRationalReconstruction (factors factors_zero factors_succ reconstruct reconstruct_length)
@@ -245,7 +245,7 @@ theorem omitted_chart_log_derivative (J R a lead z : PTm n) (top : Bool)
 
 
 open GaussianRationalTravelScaling (radius inverse inverse_radius)
-open GaussianRationalHorner (canonical qzero)
+open GaussianRationalHorner (qzero)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalSyntheticDivision (qone qmul_zero_right)
@@ -446,10 +446,10 @@ theorem omitted_physical_pole_at (J R a z i : PTm n) (top : Bool) :
       (((natScale_congr mark (.eqRefl w)).eqTrans (natScale_zero w)).eqSymm)
 
 
-open GaussianDominantPairAlgebra (radiusNumerator radius_represents radius_numerator_norm)
+open GaussianDominantPairAlgebra (radius_represents radius_numerator_norm)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalLowerBounds (lower_from_representation lower_congr product_lower norm_positive)
-open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
+open GaussianRationalL1 (rawDen raw_den_positive raw_represents)
 
 private theorem inverse_radius_lower : Γ ⊢[PRAAx] lower (inverseRadius : PTm n) one (num 63) := by
   let D : PTm n := num 63

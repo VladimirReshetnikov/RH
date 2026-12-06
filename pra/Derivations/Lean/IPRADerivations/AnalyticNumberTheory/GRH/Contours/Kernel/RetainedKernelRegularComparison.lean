@@ -11,8 +11,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedKernelRegularComparis
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qadd qmul positive_product)
-open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
-open GaussianRationalReciprocal (reciprocal normNumerator)
+open GaussianRationalMetric (qsub qnegative distanceBounded)
+open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalLowerBounds (lower lower_congr norm_positive inverse_bound)
 open GaussianCoefficientNameBounds (unit unit_positive)

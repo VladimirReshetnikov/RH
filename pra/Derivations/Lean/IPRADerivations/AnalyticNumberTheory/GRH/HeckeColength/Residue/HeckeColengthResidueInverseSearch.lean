@@ -9,7 +9,7 @@ its generating term is not part of the search program. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueInverseSearch
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthMonicResidueRepack
   (packResidueVector pack_residue_vector_lt decoded_pack_equal_residues product_vector_congr_residues)

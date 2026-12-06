@@ -12,11 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalEulerReportBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianDyadicRowTail (cutoff)
-open GaussianDyadicHyperbolaTail (threshold highScale lowScale split)
+open GaussianDyadicHyperbolaTail (threshold highScale lowScale)
 open GaussianRationalHorner (positive_product)
 open PrincipalEulerHeadFloor (denominator)
 

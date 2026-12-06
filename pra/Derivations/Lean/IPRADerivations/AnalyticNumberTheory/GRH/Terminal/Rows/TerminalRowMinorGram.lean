@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinorGram
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalConjugation (point point_congr)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianRationalFiniteSum (sum_congr_bounded)

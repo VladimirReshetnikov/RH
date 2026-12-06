@@ -17,11 +17,11 @@ open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianDyadicPrefixBounds (subst_capLinear)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_radius_mono)
-open GaussianRationalRiemannRefinement (termsDistance subst_termsDistance term_distance_at)
+open GaussianRationalRiemannRefinement (termsDistance term_distance_at)
 open RetainedMobiusRightStripLower (denominatorLinear)
 open RetainedVaryingEulerCutoff (subst_data)
 open RetainedVaryingEulerCutoffClock (subst_cutoffClock)
-open RetainedVaryingEulerLogRecurrence (factorError subst_factorError jointCutoff jointClock subst_jointCutoff
+open RetainedVaryingEulerLogRecurrence (subst_factorError jointCutoff jointClock subst_jointCutoff
   subst_jointClock named_cutoff_le_joint named_clock_le_joint)
 open RetainedVaryingEulerLogStability (eulerHead eulerHeadBody eulerHeadData subst_eulerHeadData euler_head_at
   lowerError subst_lowerError)

@@ -12,11 +12,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalPhysicalC
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs_congr zabs_sq)
-open ComplexLogarithmRemainder (re im code normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (re im normSq normSq_eval eval_re_code eval_im_code)
 open GaussianRootAlgebra (re_sub im_sub)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open GaussianRationalMetric (bounded distanceBounded qsub_represents bounded_of_same_denominator)
-open GaussianRationalDistanceOrder (distance_radius_mono)
 open CountedDiskPrincipalBoundaryCoordinates (imaginaryPositive imaginaryNegative realNumerator real_from_radius)
 open PrincipalPoleOrdinateFloor (height)
 open QuadraticRightBoxGrid (centeredVertex)

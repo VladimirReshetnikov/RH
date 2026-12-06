@@ -16,15 +16,14 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis
 open TerminalRowWeightedGram (weightedGram subst_weightedGram)
 open TerminalRowGramPivot (pivotChange subst_pivotChange pivot_right_map_first_at pivot_right_map_tail_at)
-open TerminalRowGramProjection (dot subst_dot dot_body_at leftColumn rightColumn gramWeight
-  gram_weight_at left_column_at right_column_at withParameter with_parameter_at
-  columnCombination column_combination_at originalResidualData original_weighted_gram_entry
-  original_weighted_projection_orthogonal dot_conjugate
+open TerminalRowGramProjection (dot dot_body_at leftColumn rightColumn gramWeight gram_weight_at
+  left_column_at right_column_at withParameter with_parameter_at columnCombination column_combination_at
+  originalResidualData original_weighted_gram_entry original_weighted_projection_orthogonal dot_conjugate
   original_weighted_projection_squared_norm)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open GaussianRationalHorner (qzero qadd qmul)
-open GaussianRationalMetric (qnegative subst_qnegative)
-open GaussianRationalConjugation (point point_mul point_add point_zero point_canonical point_congr)
+open GaussianRationalMetric (qnegative)
+open GaussianRationalConjugation (point point_add point_zero point_canonical point_congr)
 open GaussianRationalSyntheticDivision (qmul_congr qzero_add)
 open GaussianRationalSyntheticCoefficientValues (qmul_recode_right)
 open GaussianTranslatedNonconstant (recode)

@@ -24,13 +24,12 @@ open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalInverseQuadraticAlgebra (cancel_nested_product)
 open GaussianRootAlgebra (equal_of_values re_mul im_mul re_scale im_scale re_one im_one re_sub im_sub)
-open ComplexLogarithmRemainder (code scale oneCode normSq eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code scale oneCode eval_re_code eval_im_code)
 open RetainedHorizontalContourGeometry (centered point)
 open RetainedRightContourRootSum (contourStep)
 open RetainedInteriorWeightedPole (horizontalStep weightedPole)
 open RetainedPerronRationalWinding (chartDilation chartDenominator chartLeft chartPole chartPoleNumerator
   chart_mesh_factorization chart_pole_affine_index)
-open RetainedPerronWindingGeometry (closingScale)
 open QuarticTaylorCoefficientProgram (anchor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

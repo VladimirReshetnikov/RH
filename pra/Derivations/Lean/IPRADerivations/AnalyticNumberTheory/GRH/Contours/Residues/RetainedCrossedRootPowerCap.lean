@@ -14,10 +14,10 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded)
-open GaussianRationalNaturalScale (naturalPoint natScale_as_product)
+open GaussianRationalNaturalScale (natScale_as_product)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_left)
 open GaussianNamedNaturalScale (natural_point_bound)
-open ComplexQuarticVariation (weight weightedPhase weight_bound)
+open ComplexQuarticVariation (weight weight_bound)
 open RetainedHorizontalContourKernel (powerSample)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

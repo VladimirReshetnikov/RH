@@ -9,11 +9,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCoefficientPrefi
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthCarryCoefficientDeterminant (monic_carry_coefficient_mul_det_at)
 open HeckeColengthCoefficientPrefix (carryCoefficientPrefix subst_carryCoefficientPrefix
   carry_coefficient_prefix_succ carry_coefficient_prefix_zero)
-open HeckeColengthColumnPrefix (carryColumnPrefix)
 open HeckeColengthColumnPrefixDeterminant (columnExponentSum determinantDigit determinant_digit_congr
   shift_divisible_first monic_prefix_det_scale_of_step)
 open HeckeColengthColumnPrefixLive (monic_prescribed_column_prefix_live)
@@ -22,7 +20,7 @@ open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicWordLift (prescribedMonicWord)
 open HeckeColengthNormalizedColumn (divisibleSourceColumn)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPivotMatrix (sourceColumn unitVector)
+open HeckeColengthPivotMatrix (sourceColumn)
 open HeckeColengthResidueMatrixIdentity (residueIdentity)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 

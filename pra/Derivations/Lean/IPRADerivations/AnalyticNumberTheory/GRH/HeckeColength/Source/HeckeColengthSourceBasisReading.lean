@@ -17,7 +17,6 @@ open HeckeColengthPackedProducts (productTable)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
 open HeckeColengthLocalizedQuotient (localizedQuotientWord subst_localizedQuotientWord wordVector)
 open HeckeColengthLocalizedQuotientReading (localized_quotient_word_reads)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open StandardGaussianFiniteFolds (eval_numeral)
 open scoped BigOperators
 

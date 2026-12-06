@@ -19,11 +19,11 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianRationalHorner (qmul qadd qzero ofGaussian_canonical canonical_congr)
 open GaussianRationalSyntheticDivision (qzero_add qzero_canonical qmul_congr qadd_congr qmul_zero_left)
 open GaussianReciprocalHorner (qadd_zero_right)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply subst_radiusPoint)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply add_shuffle)
 open GaussianRationalMultiples (multipleBody multipleBit bit_at strideBody stride_at successor_stride sum_multiples)
 open GaussianRationalBlockSums (mask_zero mask_kept)
-open PrincipalTaylorCenterHead (headTerm headBody head head_body_at subst_headTerm)
+open PrincipalTaylorCenterHead (headTerm headBody head head_body_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

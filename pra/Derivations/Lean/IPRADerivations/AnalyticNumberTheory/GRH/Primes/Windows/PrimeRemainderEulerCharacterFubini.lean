@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderEulerCharacterF
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA (shiftBody inst2_shiftBody)
-open GaussianRationalHorner (qadd qmul subst_qadd subst_qmul)
+open GaussianRationalHorner (qmul subst_qadd subst_qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalFiniteSum (sum subst_sum multiplyBody multiply_body_at sum_multiply)

@@ -13,7 +13,7 @@ open StandardArithmetic (holds_lt holds_le eval_rem eval_mul eval_pw eval_zero e
 open StandardGaussianFiniteFolds (eval_numeral)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open HeckeColengthColumnPrefixDeterminant (columnExponentSum determinantDigit)
+open HeckeColengthColumnPrefixDeterminant (columnExponentSum)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicWordLift (prescribedMonicWord)

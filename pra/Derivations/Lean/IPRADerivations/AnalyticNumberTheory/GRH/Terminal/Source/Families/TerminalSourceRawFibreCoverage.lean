@@ -20,8 +20,8 @@ open TerminalFillingDiagramGrid (markedRowsValid)
 open TerminalFillingDiagramRows (diagramRowValid)
 open TerminalFillingMinorAction (selectionIn)
 open TerminalFillingProductAction (height dimension subst_height subst_dimension)
-open TerminalFillingMarkedPairedRows (markedSourceRows subst_markedSourceRows)
-open TerminalSourceRawFibreMarking (fibreRepresentative subst_fibreRepresentative rawFibreMarking subst_rawFibreMarking
+open TerminalFillingMarkedPairedRows (markedSourceRows)
+open TerminalSourceRawFibreMarking (fibreRepresentative subst_fibreRepresentative rawFibreMarking
   raw_fibre_marking_slot raw_fibre_marked_global_row)
 
 open scoped Fm

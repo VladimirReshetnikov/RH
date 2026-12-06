@@ -21,7 +21,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalFubini (rowFirst columnFirst rowSumBody rowBody columnBody row_sum_at row_entry column_entry fubini)
+open GaussianRationalFubini (rowFirst columnFirst rowSumBody rowBody row_sum_at row_entry fubini)
 open RetainedCharacterColumnCancellation (columnPrecision relativeColumnPrecision)
 open RetainedCharacterColumnReindex (augmentedSample subst_augmentedSample data subst_data sampleBody sample_body_at augmented_sum)
 open RetainedCharacterHarmonicSum (weightedEntry weightedData subst_weightedData weightedBody weighted_body_at weightedSum

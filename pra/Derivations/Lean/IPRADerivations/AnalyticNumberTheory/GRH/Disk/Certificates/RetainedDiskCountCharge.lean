@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open RationalArgmin (rationalLE rationalLE_congr)
-open RationalHarmonicInterval (interval common horizon numerator common_value common_canonical at_common)
+open RationalHarmonicInterval (interval common horizon numerator common_value common_canonical)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open RationalArithmetic (add multiply order_of_representations)
 open RationalConvexEndpointBudget (order_of_upper)

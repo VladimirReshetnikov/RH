@@ -17,7 +17,7 @@ open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_righ
 open GaussianRationalNaturalScale (naturalPoint natural_point_zero)
 open GaussianRationalCoefficientRecursion (inversePoint)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalFubini (columnSumBody column_sum_at columnFirst)
+open GaussianRationalFubini (columnSumBody column_sum_at)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianBalancedRadiusSyntax (unit unit_positive subst_unit)
 open GaussianInitialCoefficientBound (initialBound coefficient_bound)

@@ -23,7 +23,7 @@ open GaussianRationalSyntheticDivision (qone qsub_congr)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_symmetric)
 
 open GaussianExponentialLinearRemainder (original_finite_linear_remainder)
 

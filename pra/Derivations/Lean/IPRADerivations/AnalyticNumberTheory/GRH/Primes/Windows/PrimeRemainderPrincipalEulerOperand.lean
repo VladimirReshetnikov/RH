@@ -29,7 +29,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open PrimeRemainderPrincipalLogDerivative (reportStage)
 open PrimeRemainderPrincipalPrefixStep (logHead)
 open PrimeRemainderPrincipalRatioAlignment (rawFloor report_against_raw_ratio workingPrecision)
-open PrimeRemainderPrincipalRealLogDerivative (collarScale logDerivative poleDenominator)
+open PrimeRemainderPrincipalRealLogDerivative (collarScale logDerivative)
 open PrimeRemainderPrincipalSlopeAlignment (bareCutoff phaseFloor stageFloor weightFloor)
 open PrincipalTaylorCommonRowError (rawHead)
 

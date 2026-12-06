@@ -20,7 +20,7 @@ open HeckeColengthMonicTensor
   (monicPowerWord monicProductWord subst_monicProductWord monic_product_table_at)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
-open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_comm)
+open HeckeColengthResidueAlgebra (productVector product_vector_comm)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
 

@@ -9,7 +9,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceBorelWeights
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open TerminalBorderingColumns (heightBound columnCount activeColour shorterHeights input_height_bound)
 open TerminalBorderingReading (heightValue tallerCount wordDigit)
 open TerminalBorderingWeights (colourWeightAt shorterColourWeightAt shorter_weight_balance)

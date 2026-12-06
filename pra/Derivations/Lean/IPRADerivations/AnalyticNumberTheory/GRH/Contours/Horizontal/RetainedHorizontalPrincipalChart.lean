@@ -23,7 +23,6 @@ open GaussianRationalDistanceOrder
 open GaussianRationalHorner (canonical evaluate qzero)
 open GaussianRationalMetric (bounded qnormSq)
 open GaussianRationalPowerAlgebra (unit_bounded)
-open GaussianRationalReciprocal (bound_congr)
 open GeneratedVertexNormSamples (principalValue)
 open PrincipalTaylorPrescribedBudget (prescribedStage)
 open PrincipalTaylorSplitValueError (scheduled_error)

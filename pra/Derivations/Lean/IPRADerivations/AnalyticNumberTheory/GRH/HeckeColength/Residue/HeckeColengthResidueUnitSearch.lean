@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueUnitSearc
 open_ipra exports
 open LeanProofs.IPRA.Foundations.BooleanizationCorollaries (first first_le first_found inst2_nf nf)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bit_cases bounded_reflection)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_sequence subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_sequence)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
   (termValue term_subst naturalTerms naturalTerms_sound)
 open StandardArithmetic (holds_lt eval_var eval_shift eval_eq_single)

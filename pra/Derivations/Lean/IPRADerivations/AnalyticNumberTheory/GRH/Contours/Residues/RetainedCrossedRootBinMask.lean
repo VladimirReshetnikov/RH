@@ -13,9 +13,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm bit formula bit_subst formula_subst bounded_reflection bit_cases)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Probability.Variance (ad)
-open GaussianRationalL1 (rawDen subst_rawDen)
+open GaussianRationalL1 (subst_rawDen)
 open GaussianRationalSyntheticDivision (canonicalCoefficients canonical_coefficient_at subst_canonicalCoefficients)
 open RetainedRectangleRootSelection (crossingBit subst_crossingBit)
 open RetainedInteriorRootSquare (strictInterior imagPositive imagNegative)

@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderLocalMeshChartT
 open_ipra
 open LeanProofs.IPRA.Analysis
 open CountedDiskPrincipalPoleCollar (polePoint)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra
   (radiusPoint radiusNumerator radius_congr radius_one radius_numerator_norm radius_represents)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
@@ -28,7 +28,6 @@ open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalReciprocal (qone reciprocal reciprocal_canonical)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
-open GaussianRationalTranslation (evaluate_congr)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open PrimeRemainderCenteredTransform (transform)
 open PrimeRemainderLocalMeshOperands

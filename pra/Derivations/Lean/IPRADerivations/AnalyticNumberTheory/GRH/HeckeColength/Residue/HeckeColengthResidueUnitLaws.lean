@@ -11,11 +11,11 @@ contraction extends those tests to arbitrary right inputs in iPRA.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueUnitLaws
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable product_table_dimensions)
-open HeckeColengthQuotientWitness (vectorAgreementBit subst_vectorAgreementBit)
-open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at)
+open HeckeColengthQuotientWitness (vectorAgreementBit)
+open HeckeColengthResidueAlgebra (productVector product_vector_at)
 open HeckeColengthSelectedDeterminant (residueWordVector)
 open HeckeColengthResidueUnitSearch
 open TerminalJetResidueProducts

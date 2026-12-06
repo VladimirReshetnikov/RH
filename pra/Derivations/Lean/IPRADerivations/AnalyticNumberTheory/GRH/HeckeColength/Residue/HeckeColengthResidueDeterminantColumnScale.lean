@@ -7,13 +7,13 @@ pulls out of the determinant in the literal scalar packet. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueDeterminantColumnScale
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count digit subst_digit digit_bound)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit digit_bound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueDeterminant (factorBody factorData subst_factorData factor_body_at
-  productTerm subst_productTerm residueDeterminant residue_determinant_scale_terms_at)
+open HeckeColengthResidueDeterminant (factorBody factorData factor_body_at productTerm residueDeterminant
+  residue_determinant_scale_terms_at)
 open HeckeColengthResidueLaplace (scalar_residue_product_coordinate)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)

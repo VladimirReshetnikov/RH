@@ -18,7 +18,7 @@ open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (sourceColumn unitVector)
 open HeckeColengthPivotSelection (choosePivot)
-open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant)
+open HeckeColengthResidueDeterminant (residueDeterminant)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 
 set_option autoImplicit false

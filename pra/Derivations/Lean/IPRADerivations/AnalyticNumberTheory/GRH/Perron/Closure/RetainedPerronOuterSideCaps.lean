@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono_den bounded_radius_mono_one)
 open GaussianFactorBudget (power_positive)
 open GaussianRationalHorner (qadd canonical)
-open GaussianRationalMetric (bounded qsub qsub_canonical)
+open GaussianRationalMetric (bounded qsub_canonical)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalLinearProduct (add_sub_right)

@@ -6,7 +6,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFilling
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingSourceBoundedSearch
 
 open_ipra exports
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open TerminalFillingSearchProgram (computedDiagramSearchResult prove_computed_diagram_search_at_numerals)
 open TerminalFillingMarkingReading (Columns)

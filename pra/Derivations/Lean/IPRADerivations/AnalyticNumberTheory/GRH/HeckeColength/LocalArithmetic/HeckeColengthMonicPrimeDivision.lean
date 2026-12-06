@@ -12,7 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicPrimeDivisi
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Foundations.SequenceComposition (add_lt_left)
 open HeckeColengthMonicPrimeReduction (primeWordAgreement subst_primeWordAgreement monic_prime_step_at)
 open HeckeColengthMonicResidueRepack (packResidueVector subst_packResidueVector pack_residue_vector_at pack_residue_vector_lt)

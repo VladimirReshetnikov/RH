@@ -13,8 +13,8 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open ComplexLogarithmRemainder (code eval_re_code eval_im_code re im)
 open GaussianRootAlgebra (equal_of_values)
-open GaussianRationalHorner (qmul positive_product ofGaussian_canonical
-  ofGaussian_represents canonical_unique represents_congr)
+open GaussianRationalHorner (positive_product ofGaussian_canonical ofGaussian_represents canonical_unique
+  represents_congr)
 open GaussianRationalMetric (bounded distanceBounded bounded_of_same_denominator)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_scale)
 open GaussianRationalReciprocal (reciprocal bound_congr bounded_product_one)

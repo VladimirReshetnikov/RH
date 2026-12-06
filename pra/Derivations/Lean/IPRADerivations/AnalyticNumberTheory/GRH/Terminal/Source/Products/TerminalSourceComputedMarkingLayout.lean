@@ -14,7 +14,6 @@ structural layout certificate.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceComputedMarkingLayout
 
 open_ipra exports
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (formula)
@@ -32,7 +31,6 @@ open TerminalSourceFamilyRowsOrdered (compiled_family_rows_ordered)
 open TerminalSourceFamilyShapeReading (packedShape packedHeight table_source_profile)
 open TerminalSourceFamilyTable (profile)
 open TerminalBorderingColumns (columnCount heightAt input_column_count input_height_at shorterHeight removed)
-open TerminalFillingMarkingReading (Height)
 open TerminalFillingProductAction (height)
 open TerminalFillingDiagramGrid (markedRowsValid)
 open TerminalFillingDiagramRows (diagramPolynomials)

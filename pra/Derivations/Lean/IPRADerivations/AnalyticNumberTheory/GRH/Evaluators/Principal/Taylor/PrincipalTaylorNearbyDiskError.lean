@@ -14,7 +14,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic (eval_succ holds_le)
 open StandardGaussian (readRational)
-open StandardGaussianFiniteFolds (bufferPolynomial)
 open DirichletCharacter Polynomial Metric FiniteCauchyApproximation
 open QuarticTaylorApproximation (anchor anchor_ge outerRadius terms magnitude)
 open QuarticTaylorComputedApproximation (coefficientPrecision coefficient_payment)

@@ -7,7 +7,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFilling
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceDiagramBasis
 
 open_ipra exports
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalFillingDiagramGrid (markedRowsValid)

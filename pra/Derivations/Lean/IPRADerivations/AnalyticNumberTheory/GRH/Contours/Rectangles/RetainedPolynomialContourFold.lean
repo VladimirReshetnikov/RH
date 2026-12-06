@@ -9,18 +9,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPolynomialContourFold
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (qzero positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalSyntheticDivision (canonicalCoefficients subst_canonicalCoefficients)
 open GaussianRationalRiemannRefinement (termsDistance)
-open RetainedHorizontalContourGeometry (rowCount row_index_bounds subst_rowCount)
-open RetainedRectangleSubdivision (rectangle segmentBody segmentData subst_segmentData segment_at)
+open RetainedHorizontalContourGeometry (rowCount row_index_bounds)
+open RetainedRectangleSubdivision (rectangle segmentBody segmentData segment_at)
 open RetainedRectanglePrimitiveSubdivision (advance transpose rectangle_error)
-open RetainedPolynomialPrimitive (primitive subst_primitive)
+open RetainedPolynomialPrimitive (primitive)
 open RetainedPolynomialPrimitiveCell (errorConstant)
-open RetainedPolynomialContourCells (horizontalF verticalF evaluatorF data subst_data horizontal_cell vertical_cell)
+open RetainedPolynomialContourCells (horizontalF verticalF evaluatorF data horizontal_cell vertical_cell)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

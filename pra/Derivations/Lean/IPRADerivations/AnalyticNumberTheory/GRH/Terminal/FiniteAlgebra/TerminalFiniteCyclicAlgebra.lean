@@ -28,7 +28,7 @@ open StandardGaussianFiniteFolds (eval_numeral read_eq_of_value_eq read_qzero)
 open TerminalFillingCyclicValues (cyclicCoefficient subst_cyclicCoefficient read_filling_cyclic_unit_sample)
 open TerminalFillingCyclotomicReading (coefficientUnitSample)
 open TerminalFillingPolynomialRows (commonHorizon coefficientTable)
-open TerminalFiniteAlgebraEmbedding (basisProductEntry readBasisVector basisProductVector basis_product_reads_mul)
+open TerminalFiniteAlgebraEmbedding (basisProductEntry readBasisVector)
 
 open scoped BigOperators
 

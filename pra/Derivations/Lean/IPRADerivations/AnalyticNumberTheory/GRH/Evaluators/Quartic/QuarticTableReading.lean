@@ -18,14 +18,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTableReading
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst naturalTerms)
 open LeanProofs.ConciseIPRA.PTm (zero succ)
 open LeanProofs.ConciseIPRA.Syn (var)
 open StandardArithmetic
 open StandardGaussian (readInteger read_ofGaussian readGaussian_congr)
 open QuarticCharacterReading (coefficient residueValue character character_natCast eval_qchP)
 open QuarticCauchyName (tableValue sample sample_at clock nameF data)
-open ComplexLogarithmRemainder (code re im)
+open ComplexLogarithmRemainder (code re)
 open scoped Fm BigOperators Topology
 
 variable {k : Nat}

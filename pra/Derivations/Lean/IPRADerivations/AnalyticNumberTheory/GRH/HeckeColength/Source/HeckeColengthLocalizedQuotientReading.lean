@@ -17,7 +17,7 @@ open HeckeColengthPackedProducts (productTable)
 open HeckeColengthResidueAlgebra
   (productVector product_vector_at readResidueVector product_vector_reads_mul)
 open HeckeColengthSelectedDeterminant (read_residue_word_vector_at)
-open HeckeColengthQuotientWitness (quotientProduct read_vector_agreement)
+open HeckeColengthQuotientWitness (read_vector_agreement)
 open HeckeColengthQuotientSearch (quotientBound read_quotient_bound exists_quotient_word)
 open HeckeColengthLocalizedQuotient
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)

@@ -11,7 +11,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (qnormSq squaredTolerance squared_tolerance_represents comparison_of_cleared)
+open GaussianRationalMetric (squaredTolerance squared_tolerance_represents comparison_of_cleared)
 open GaussianRationalProductWitness (qnormSq_congr)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalIntegerNormalization (normalize)

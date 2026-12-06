@@ -17,7 +17,7 @@ open GaussianFastValueCut (distance_difference_same)
 open GaussianRationalDistanceOrder (distance_congr distance_from_model_comparison
   distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (canonical positive_product qmul)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalTravelScaling (inverse inverse_radius radius)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)

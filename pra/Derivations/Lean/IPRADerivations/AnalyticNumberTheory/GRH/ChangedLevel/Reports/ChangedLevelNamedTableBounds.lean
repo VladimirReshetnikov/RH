@@ -10,7 +10,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelNamedTableBounds
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianEulerCorrection (factor factorBounds mask_cases factor_active factor_inactive subst_factor)
 open ChangedLevelNamedFactorTable (table table_factor_at subst_table)

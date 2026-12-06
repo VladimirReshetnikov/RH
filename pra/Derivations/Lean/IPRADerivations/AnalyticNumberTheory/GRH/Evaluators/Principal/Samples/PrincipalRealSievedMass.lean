@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRealSievedMass
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_one_of_coprime_dvd gcd_comm_one)
-open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open PrincipalRealAxisHead (mass mass_succ mass_zero subst_mass)
 open PrincipalRealLeftPrefix (step_mass)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (quo_succ_readback)

@@ -16,14 +16,14 @@ The literal finite dot product then gives the coefficient bound.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceRawGridHeight
 
 open_ipra exports
-open LeanProofs.ConciseIPRA.PTm (succ subst_succ)
+open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis.GaussianL1 (norm1 subst_norm1 normSq_le_norm1_square)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalNormalization (denominator subst_denominator clearPoint subst_clearPoint
   clearPoint_clearing denominator_positive cofactor_clears)
-open LeanProofs.IPRA.Analysis.GaussianRationalCommonDenominator (hasDen subst_hasDen has_den_congr
-  qmul_has_den termsHaveDen sum_has_den)
-open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded subst_bounded bounded_of_same_denominator)
+open LeanProofs.IPRA.Analysis.GaussianRationalCommonDenominator (hasDen has_den_congr qmul_has_den
+  termsHaveDen sum_has_den)
+open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded bounded_of_same_denominator)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (bound_congr bounded_product)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (positive_product)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (positive_form)
@@ -45,7 +45,7 @@ open TerminalFillingPaddedCoefficients (fillingGrid interpolationMatrix filling_
 open TerminalFillingPolynomialProduct (fillingValue)
 open TerminalFillingPolynomialRows (coefficientTable)
 open TerminalSourceFamilyTable (profile familyAt)
-open TerminalSourceRawCoefficientTrace (rawCoefficientHorizon rawGridCoefficientAgreement raw_grid_coefficient_at)
+open TerminalSourceRawCoefficientTrace (rawCoefficientHorizon raw_grid_coefficient_at)
 open TerminalSourceRawFibreMarking (rawFibreMarking)
 
 open scoped Fm

@@ -20,7 +20,7 @@ open StandardBoundedNumerals (prove_bounded_at_numerals)
 open RuntimeDeterminantPermutationReading (eval_entry)
 open TerminalSourceDiagram (PrefixDiagram Assignment sourceDiagramCode coded_height_at)
 open TerminalSourceDiagramLayout (CodeColumns sourceColumn)
-open TerminalSourceDiagramProducts (prefixFillingEquiv prefixFillingEquiv_apply)
+open TerminalSourceDiagramProducts (prefixFillingEquiv_apply)
 open TerminalSourceDiagramBasis (codedPrefixFamily)
 open TerminalSourceDiagramComputedRows (CertifiedProfile read_decoded_computed_row)
 open TerminalSourceDiagramComputedBasis (computedCodes computedIndices computedPrefixBasis computedPrefixMarking

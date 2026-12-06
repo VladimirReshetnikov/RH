@@ -13,7 +13,7 @@ open ComplexLogarithmRemainder (code scale oneCode eval_re_code eval_im_code nor
 open GaussianRootAlgebra (equal equal_of_values re_add im_add re_sub im_sub re_scale im_scale re_one im_one)
 open GaussianRationalHorner (represents qadd ofGaussian ofGaussian_represents ofGaussian_canonical qadd_canonical
   qadd_represents canonical_unique represents_congr)
-open GaussianRationalMetric (qsub qsub_represents qsub_canonical bounded distanceBounded bounded_of_same_denominator)
+open GaussianRationalMetric (qsub qsub_represents qsub_canonical distanceBounded bounded_of_same_denominator)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open RetainedHorizontalContourGeometry (point centered)
 open QuarticTaylorCoefficientProgram (anchor)

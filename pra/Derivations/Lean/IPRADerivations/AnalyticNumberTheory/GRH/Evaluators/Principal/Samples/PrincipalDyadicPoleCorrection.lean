@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents radius_one radius_bounded)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
 open GaussianRationalHorner (qadd qmul positive_product ofGaussian_represents qadd_represents qmul_canonical qadd_canonical)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
+open GaussianRationalSyntheticDivision (qone qadd_congr qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qadd_commutative)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)

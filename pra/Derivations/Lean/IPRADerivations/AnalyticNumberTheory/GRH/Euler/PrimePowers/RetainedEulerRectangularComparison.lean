@@ -25,7 +25,7 @@ open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open ChangedLevelPrimePrefix (prefixData subst_prefixData source_row)
 open RetainedPrimePowerEulerLine (prefixSample source subst_source term_bound)
 open RawCharacterRightStripTail (strip_factor_bound)
-open RetainedEulerSummedConvolution (data subst_data cutoffDerivative cutoffClocks rowBudget)
+open RetainedEulerSummedConvolution (data subst_data cutoffDerivative rowBudget)
 open RetainedEulerHyperbolicConvolution (eulerBody euler_body_at dirichletBody dirichlet_body_at
   cutoffProduct hyperbolic_product_at_derivative)
 open RetainedBoundedSquareSummation (squareRows)

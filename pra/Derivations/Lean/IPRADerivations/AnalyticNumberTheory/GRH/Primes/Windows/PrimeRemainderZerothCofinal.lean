@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderZerothCofinal
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (Data harmonicSlope)
 open GammaEulerConstantName (mesh)
 open GaussianCoefficientNameBounds (unit)
@@ -36,7 +35,7 @@ open PrimeRemainderObservedEntryFold (Observation cutoffClocks)
 open PrimeRemainderRealMean (rowPrecision)
 open PrimeRemainderRealMeanName (source)
 open PrimeRemainderTwistOrdinal (table)
-open PrimeRemainderZerothCenteredEuler (finiteTransform harmonic_slope_at)
+open PrimeRemainderZerothCenteredEuler (finiteTransform)
 open PrimeRemainderZerothCenteredReadback (slopeSample terminalData)
 open PrimeRemainderZerothChargeSchedule
   (centerCap denominatorSchedule denominator_schedule linear_tail_payment literal_scan_upper

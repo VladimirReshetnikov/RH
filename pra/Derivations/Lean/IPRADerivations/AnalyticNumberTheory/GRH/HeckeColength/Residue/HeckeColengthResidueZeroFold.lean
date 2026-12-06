@@ -13,8 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueZeroFold
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
-open TerminalJetResidueProducts (zeroCoordinates subst_zeroCoordinates zero_coordinates_at product_coordinate_zero)
+open TerminalJetResidueProducts (zeroCoordinates subst_zeroCoordinates product_coordinate_zero)
 open TerminalRowMultiplicity (digitRows digit_rows_at subst_digitRows)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounded_reflection)
 open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at

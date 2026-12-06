@@ -6,14 +6,13 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalR
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceFamilyTableProducts
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open TerminalBorderingColumns (heightBound columnCount shorterHeights shorter_heights_sequence
-  input_column_count input_height_bound subst_heightBound subst_columnCount subst_shorterHeights)
-open TerminalBorderingFillings (borderFilling subst_borderFilling)
-open TerminalBorderingLeadingTerm (prefixMinor)
-open TerminalInterlacingWords (interlacingWords interlacingCount subst_interlacingWords subst_interlacingCount)
-open TerminalSourceHeightWords (heightWord subst_heightWord)
+  input_column_count input_height_bound)
+open TerminalBorderingFillings (borderFilling)
+open TerminalInterlacingWords (interlacingWords interlacingCount)
+open TerminalSourceHeightWords (heightWord)
 open TerminalSourceFamilyTable (tableSize profile childAddress restoreRows familyAt)
 open TerminalSourceFamilyTableBounds (shortened_profile_bounded child_address_bounded)
 open TerminalSourceFamilyStageReading (WordMember border_value_congr)

@@ -19,7 +19,7 @@ open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_to_di
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianEulerUpperPowerOrder (logarithmF inputF)
 open RationalArgmin (rationalLE rationalLE_congr)
-open RationalGaussianEmbedding (axis subst_axis)
+open RationalGaussianEmbedding (axis)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

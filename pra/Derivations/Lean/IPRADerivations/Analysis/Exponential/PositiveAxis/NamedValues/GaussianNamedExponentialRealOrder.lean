@@ -23,7 +23,7 @@ open GaussianSignedNameExponentialOrder (realSamples real_sample_at constant_rea
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at scalar_coordinate_distance)
 open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (bounded)
 open GaussianRationalHorner (canonical)
 open RationalGaussianEmbedding (axis canonical_axis_roundtrip)
 open RationalValueBounds (upper upper_of_radius upper_congr upper_two_errors_same upper_of_order upper_mono)

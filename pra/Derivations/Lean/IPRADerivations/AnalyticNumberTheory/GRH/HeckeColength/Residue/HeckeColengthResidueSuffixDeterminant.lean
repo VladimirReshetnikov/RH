@@ -10,23 +10,22 @@ its original addressed diagonal factor times the next trailing determinant. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueSuffixDeterminant
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthMonicResidueRepack (product_vector_congr_residues)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
+open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPackedProducts (productTable subst_productTable)
+open HeckeColengthPackedProducts (productTable)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueAlgebra (productVector subst_productVector packed_vectors_eq_of_entries)
-open HeckeColengthResidueDeterminant (residueDeterminant subst_residueDeterminant)
+open HeckeColengthResidueAlgebra (productVector packed_vectors_eq_of_entries)
+open HeckeColengthResidueDeterminant (residueDeterminant)
 open HeckeColengthResidueDeterminantCongruence (residue_determinant_matrix_congr_at)
 open HeckeColengthResidueFirstPivotProduct (monic_residue_first_pivot_product_at)
-open HeckeColengthResidueOrderedMinor (orderedResidueMinor subst_orderedResidueMinor)
-open HeckeColengthResiduePivotLaplace (clearedOutsidePivot subst_clearedOutsidePivot)
+open HeckeColengthResidueOrderedMinor (orderedResidueMinor)
+open HeckeColengthResiduePivotLaplace (clearedOutsidePivot)
 open HeckeColengthResidueSuffix
   (residueSquareSuffix subst_residueSquareSuffix residue_square_suffix_at residue_square_suffix_deleted)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open TerminalJetResidueProducts (equalResidues)
 
 set_option autoImplicit false

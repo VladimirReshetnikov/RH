@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
 open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarData scalar_body_at)
-open GaussianRationalTupleExpansion (choiceProduct subst_choiceProduct tupleData subst_tupleData)
+open GaussianRationalTupleExpansion (choiceProduct subst_choiceProduct subst_tupleData)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalSyntheticCoefficientValues (qmul_recode_left qmul_recode_right)
 open GaussianTranslatedNonconstant (recode subst_recode recode_congr)

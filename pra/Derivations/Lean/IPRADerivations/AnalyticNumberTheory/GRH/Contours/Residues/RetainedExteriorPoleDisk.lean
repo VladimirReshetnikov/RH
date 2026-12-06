@@ -15,7 +15,7 @@ open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal qone power bound_congr)
 open GaussianRationalDistanceOrder (distance_congr)
 open RetainedHorizontalContourGeometry (point)
-open RetainedHalfPlanePoleDisk (diskContractionDen diskContractionNum diskInverseScale diskChart diskDerivativeSample
+open RetainedHalfPlanePoleDisk (diskContractionDen diskContractionNum diskChart diskDerivativeSample
   disk_chart_contracts disk_chart_complement disk_derivative_identity disk_pole_error)
 open scoped Fm
 

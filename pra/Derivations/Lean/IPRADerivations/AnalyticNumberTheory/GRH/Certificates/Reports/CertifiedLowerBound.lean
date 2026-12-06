@@ -40,10 +40,7 @@ open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le le_absd_l le_absd_r)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
-open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
-open LeanProofs.ConciseIPRA.Syn (var)
-open LeanProofs.IPRA.DiophantineNumberTheory.GaussLemma (rb)
+open LeanProofs.ConciseIPRA.PTm (zero succ)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 

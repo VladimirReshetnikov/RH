@@ -20,7 +20,7 @@ open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open PrimeRemainderCenteredName
   (cube loss nodeData nodeNameData raw_node_at subst_cube subst_loss subst_nodeData)
-open PrimeRemainderCenteredTransform (distance_at_positive_node rateAt transform subst_rateAt subst_transform)
+open PrimeRemainderCenteredTransform (distance_at_positive_node rateAt transform)
 open PrimeRemainderRealMeanName (source)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

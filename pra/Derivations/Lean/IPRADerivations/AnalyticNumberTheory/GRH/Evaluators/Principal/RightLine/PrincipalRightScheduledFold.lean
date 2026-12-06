@@ -39,8 +39,8 @@ open RetainedRegularContourColumns (windowWeights)
 open RetainedRightContourKernelError (phaseBudget subst_phaseBudget)
 open RetainedRightContourValueTransfer (weight_bound weight_denominator_positive)
 open RetainedRightContourPrecision (windowQueries)
-open RetainedRightContourRootSum (perRootFold queryRows query_lookup right_height_window_fits rootContribution
-  rowCount rowWeight subst_queryRows subst_weightRows weightRows weight_lookup)
+open RetainedRightContourRootSum (perRootFold query_lookup right_height_window_fits rootContribution rowCount
+  rowWeight subst_queryRows subst_weightRows weight_lookup)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -27,7 +27,7 @@ open RetainedHorizontalPassingMark (valueRounding)
 open RetainedHorizontalCostBoxCount (subst_valueRounding)
 open RetainedHorizontalCostSample (rounded_numerator_spec)
 open RetainedHorizontalCostGridBounds (mesh_positive)
-open RetainedLeftPoleGrid (poleAt subst_poleAt largeBit large_bit_cases large_bit_one_iff)
+open RetainedLeftPoleGrid (poleAt subst_poleAt)
 open RetainedLeftPoleBoxCount (countData subst_countData largeCount largeMatrix large_matrix_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -16,16 +16,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LocalEulerScheduledCorrection
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open GaussianRationalMetric (distanceBounded subst_distanceBounded)
-open GaussianCoefficientNameBounds (unit subst_unit)
-open GaussianEulerCorrection (factor subst_factor)
-open GaussianEulerCorrectionUnitSamples (unitSamples subst_unitSamples)
-open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open GaussianRationalMetric (distanceBounded)
+open GaussianCoefficientNameBounds (unit)
+open GaussianEulerCorrection (factor)
+open GaussianEulerCorrectionUnitSamples (unitSamples)
+open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open GeneratedExponentTables (count subst_count)
-open LocalEulerObservationTable (retainedTable subst_retainedTable)
+open LocalEulerObservationTable (retainedTable)
 open LocalEulerTableClock (tableClock floor_le subst_tableClock)
-open LocalEulerNamedCorrectionComparison (rowCost subst_rowCost scheduled_correction_factor)
+open LocalEulerNamedCorrectionComparison (rowCost scheduled_correction_factor)
 open LocalEulerScheduledUnit (sample_unit_reserve)
 open RawCharacterRealWeightAgreement (rawClock)
 

@@ -17,7 +17,7 @@ open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (primeCode)
 open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorRange (P3 P3_L)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (cB inst2_cB)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (inst2_cB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePrimes (piB piB_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (isP isP_01 isP_of_prime prime_of_isP)
 open LeanProofs.IPRA.Signum (sg)

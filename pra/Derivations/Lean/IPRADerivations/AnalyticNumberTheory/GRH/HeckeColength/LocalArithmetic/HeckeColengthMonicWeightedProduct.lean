@@ -13,7 +13,6 @@ tensor sends every new weighted term to the weighted product term.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicWeightedProduct
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
@@ -22,7 +21,7 @@ open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFro
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueAlgebra
   (productVector subst_productVector product_vector_at product_congr packed_vectors_eq_of_entries)
-open HeckeColengthResidueAdd (sumVector subst_sumVector sum_congr product_vector_add_right)
+open HeckeColengthResidueAdd (sum_congr product_vector_add_right)
 open HeckeColengthResidueZeroFold (product_vector_zero)
 open HeckeColengthResidueSums
   (scalarVector subst_scalarVector scalar_vector_at scalar_vector_coordinates

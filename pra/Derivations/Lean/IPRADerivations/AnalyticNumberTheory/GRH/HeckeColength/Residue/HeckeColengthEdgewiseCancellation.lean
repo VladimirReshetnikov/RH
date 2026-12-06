@@ -7,22 +7,21 @@ weight block of the original Hecke pairing. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthEdgewiseCancellation
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthEdgewiseBlock (edgeOf weightOf edgewiseBlock edgewise_block_same_edge_at edgewise_block_distinct_edges_at)
-open HeckeColengthEdgewiseProductFactors (edgeWeightProducts subst_edgeWeightProducts edge_weight_products_at monic_edgewise_mul_at)
+open HeckeColengthEdgewiseProductFactors (edgeWeightProducts subst_edgeWeightProducts monic_edgewise_mul_at)
 open HeckeColengthMonicResidueRepack (product_vector_congr_residues)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueAlgebra (productVector subst_productVector)
+open HeckeColengthResidueAlgebra (productVector)
 open HeckeColengthResidueMatrixCongruence (equalResidueMatrices subst_equalResidueMatrices equal_residue_matrix_at)
 open HeckeColengthResidueMatrixIdentity (residueIdentity subst_residueIdentity)
 open HeckeColengthResidueMatrixProduct (residueMatrixProduct)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
-open TerminalJetResidueProducts (equalResidues)
 
 set_option autoImplicit false
 set_option maxHeartbeats 680000

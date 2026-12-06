@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceShortObserver
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open TerminalSourceShortNorm (stackedRows subst_stackedRows sourceShortNorm subst_sourceShortNorm sourceNormCaps)
+open TerminalSourceShortNorm (stackedRows subst_stackedRows sourceShortNorm sourceNormCaps)
 open TerminalSourceShortRowsVariation (classEntriesBounded classEntriesClose stacked_entries_bounded
   fixed_filling_entries_close entries_bounded_congr entries_close_congr)
 open TerminalRowGramVariation (entriesBounded subst_entriesBounded unit_weights_bounded)
@@ -26,7 +26,6 @@ open TerminalWeightedGramNamedCovolume (singleData volumeData capAt subst_capAt 
 open TerminalWeightedGramCofinalCovolume (source_cofinal_covolume)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianRadiusExponentialName (input)
 open GaussianSignedNameExponentialOrder (realSamples)
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at)

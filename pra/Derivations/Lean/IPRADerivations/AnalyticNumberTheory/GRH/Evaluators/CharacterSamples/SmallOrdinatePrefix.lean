@@ -9,12 +9,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SmallOrdinatePrefix
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalRoundedPower (distance_mul_left)
-open GaussianRationalRiemannRefinement (termsDistance sum_distance)
-open ComplexQuarticVariation (weight weight_bound weightedPhase)
+open GaussianRationalRiemannRefinement (sum_distance)
+open ComplexQuarticVariation (weight weight_bound)
 open GeneratedExponentTables (count subst_count)
 open ChangedLevelCharacterSamples (sample)
 open ChangedLevelPrimePrefix (prefixData source_row subst_prefixData)

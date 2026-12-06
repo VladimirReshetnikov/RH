@@ -23,7 +23,7 @@ open RetainedVerticalContourClearance
 open RetainedContourFoldPrecision (columnBounds factorBounds)
 open RetainedTaylorRightEdgeSplitMargin (buffer)
 open GaussianRationalMetric (qsub)
-open GaussianRationalReciprocal (reciprocal bound_congr normNumerator subst_normNumerator)
+open GaussianRationalReciprocal (reciprocal bound_congr normNumerator)
 open GaussianRationalLowerBounds (inverse_bound)
 open GaussianRationalReconstruction (evaluate_congr)
 open scoped Fm

@@ -8,7 +8,7 @@ import IPRADerivations.Core.BinderTactics
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueColumnSign
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_of_balanced_add)
@@ -17,14 +17,14 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap
   (tau subst_tau tau_range tau_involution tau_congr rankSwap subst_rankSwap retained_transport
     rank_involution retained_parity_flip digit_congr swapped_digit sumSwapBody sum_swap_body_at)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count digit digit_bound)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count digit_bound)
 open HeckeColengthFiniteInvolution (rem_sum_add_zero_of_involution)
 open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
-open HeckeColengthResidueAlgebra (productFold subst_productFold product_fold_congr_bounded)
-open HeckeColengthResidueDeterminant (productTerm factorBody factorData factor_body_at subst_factorData
-  residueDeterminant signedResidueTerm subst_signedResidueTerm residue_determinant_as_signed_sum_at
+open HeckeColengthResidueAlgebra (productFold product_fold_congr_bounded)
+open HeckeColengthResidueDeterminant (productTerm factorBody factorData factor_body_at residueDeterminant
+  signedResidueTerm subst_signedResidueTerm residue_determinant_as_signed_sum_at
   signed_residue_cross_pair_zero residue_determinant_coordinate_reduced)
 open HeckeColengthResidueFoldExchange (monic_raw_product_fold_adjacent)
 open HeckeColengthResidueLaplace (scalar_monic_tensor_dimensions)

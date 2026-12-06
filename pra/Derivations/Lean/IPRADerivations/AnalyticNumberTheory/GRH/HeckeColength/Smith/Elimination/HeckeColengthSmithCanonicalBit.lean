@@ -9,7 +9,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithCanonicalBi
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounded_reflection)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthNormalizedColumn (divisibleSourceColumn divisibleResidueRow)
 open HeckeColengthSmithMatrixMinimum (smithMatrixCells subst_smithMatrixCells)
 

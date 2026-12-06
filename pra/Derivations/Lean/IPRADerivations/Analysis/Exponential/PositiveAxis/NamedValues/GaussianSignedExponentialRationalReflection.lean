@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianSignedExponentialRationalReflection
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianGammaFiniteApproximantName (exponential_input exponentialInputData)
+open GaussianGammaFiniteApproximantName (exponential_input)
 open GaussianNameEquivalence (crossEquivalent cross_at)
 open GaussianNamedPositiveExponentialOrder (realOrder scalar_coordinate_distance)
 open GaussianNamedRealOrderTransport (precision upperSlack remove_upper_slack)

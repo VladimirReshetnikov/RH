@@ -19,10 +19,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComparatorDyadicWeights
 open_ipra
 open LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize (congrGcd)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open PrimePowerComparator (gcdRow gcdFactor gcd_row_at)
+open PrimePowerComparator (gcdRow gcd_row_at)
 open PrimePowerComparatorTailBounds (gcd_weight_le)
-open PrimePowerCutoffTable (cutoffTable retainedIndices retainedCount cutoff_retained cutoff_table_row
-  baseAt powerAt row shift_cutoffTable shift_retainedCount)
+open PrimePowerCutoffTable (cutoffTable retainedIndices retainedCount cutoff_retained cutoff_table_row baseAt
+  row shift_cutoffTable shift_retainedCount)
 open LiteralRatioBudget (comparatorAt comparatorPrice comparatorForward comparatorBackward
   grh_of_large_comparator_ratios)
 

@@ -11,9 +11,9 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianScalarIdentityDeterminant
   (identityWord identityRank subst_identityRank identity_rank_bound identity_rank_word identity_inversions)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count parity subst_parity)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count parity)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open HeckeColengthPackedMinor (modulus width unitWord)
+open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthPivotMatrix (unitVector pivotMatrix subst_pivotMatrix)
 open HeckeColengthSelectedDeterminant (residueWordVector)

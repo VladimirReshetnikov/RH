@@ -18,7 +18,7 @@ open RetainedHorizontalCostSample (roundedNumerator subst_roundedNumerator subst
 open RetainedHorizontalPassingMark (valueRounding)
 open RetainedLeftContourFold (queryRows subst_queryRows)
 open RetainedLeftMaskedBinArea (gridData subst_gridData sampleMatrix marked_cell_at)
-open RetainedLeftPoleGrid (gridPoint poleAt subst_gridPoint subst_poleAt)
+open RetainedLeftPoleGrid (gridPoint poleAt subst_gridPoint)
 open RetainedLeftReportCellTransport (reportIndex subst_reportIndex actual_left_pole_cost_le_report)
 open RetainedRectangleRootSelection (meshDenominator leftNumerator heightNumerator)
 open RetainedSelectedMeshSchedule (reportHeightDivisions safetyDenominator)

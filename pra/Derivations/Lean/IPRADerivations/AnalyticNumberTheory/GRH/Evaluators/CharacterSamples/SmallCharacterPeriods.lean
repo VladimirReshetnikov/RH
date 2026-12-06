@@ -10,10 +10,10 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SmallCharacterPeriods
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd qadd_canonical)
+open GaussianRationalHorner (qadd_canonical)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianReciprocalHorner (qadd_zero_right)
-open GaussianRationalFiniteSum (sum sum_succ sum_index_congr)
+open GaussianRationalFiniteSum (sum_succ sum_index_congr)
 open ChangedLevelPrimePrefix (prefixData)
 open CorrectedCharacterWeightedTail (body)
 open TwoResidueCharacterAxis (periodLaw)

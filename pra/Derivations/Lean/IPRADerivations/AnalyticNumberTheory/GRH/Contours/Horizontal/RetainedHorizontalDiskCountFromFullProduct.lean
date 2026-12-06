@@ -10,7 +10,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalDiskCountFr
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open CountedDiskBlaschkeFactorization (linearProduct)
 open CountedDiskCauchyUnitCircle (unitCircleCap)
 open GaussianRationalHorner (qmul qzero evaluate canonical subst_evaluate subst_qmul)
 open GaussianRationalMetric (qnormSq)

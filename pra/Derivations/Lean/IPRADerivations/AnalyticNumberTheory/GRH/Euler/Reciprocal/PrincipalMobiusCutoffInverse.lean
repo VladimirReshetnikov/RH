@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (qadd qmul)
+open GaussianRationalHorner (qadd)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qadd_congr)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianDominantPairAlgebra (radius_congr)

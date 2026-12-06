@@ -23,11 +23,11 @@ open HeckeColengthPackedProducts (productTable)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
 open HeckeColengthSelectedDeterminant (residueWordVector)
 open HeckeColengthResidueAlgebra (readResidueVector read_residue_vector_of_value_eq)
-open HeckeColengthExponentWords (letterCount variableCount degree exponentCount exponentWords retainedDepths)
+open HeckeColengthExponentWords (letterCount variableCount exponentCount exponentWords retainedDepths)
 open HeckeColengthExponentReading
   (HomogeneousExponents exponentEquiv retained_word_eq_packed packed_exponent_word_digit)
 open HeckeColengthDepthSchedule (eval_computed_depths_at eval_depth_from_word)
-open HeckeColengthCompiledLetter (letterIndex compiledLetterEntry compiled_letter_entry_reads_prod)
+open HeckeColengthCompiledLetter (letterIndex compiled_letter_entry_reads_prod)
 open HeckeColengthCompiledEdgeLetters
   (leftLetterSlices rightLetterSlices left_letter_slice_at right_letter_slice_at edgeEntryFromRawLetters)
 open HeckeColengthComputedEdge (computed_edge_entry_reads_sum)

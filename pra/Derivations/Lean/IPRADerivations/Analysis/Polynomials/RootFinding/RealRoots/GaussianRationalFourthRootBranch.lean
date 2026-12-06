@@ -17,11 +17,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalFourthRootBranch
 open_ipra
 open ComplexLogarithmRemainder (normSq normSq_eval oneCode eval_re_code eval_im_code)
 open GaussianArctangentCayleyValues (imaginaryPoint imaginaryCode)
-open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianRationalHorner (qmul qadd canonical positive_product ofGaussian_represents ofGaussian_canonical
   represents canonical_unique represents_congr)
 open GaussianRationalLowerBounds (lower lower_congr product_lower cancel_bounded_product)
-open GaussianRationalMetric (bounded distanceBounded qsub qnegative qnegative_represents qsub_represents
+open GaussianRationalMetric (bounded distanceBounded qsub qnegative qnegative_represents
   bounded_difference_iff qsub_canonical qnegative_canonical)
 open GaussianRationalReciprocal (qone bound_congr)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)

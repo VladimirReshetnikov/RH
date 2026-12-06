@@ -12,15 +12,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedInteriorWeightedPole
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open ComplexLogarithmRemainder (code eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal_of_values)
 open GaussianRationalHorner (qadd qmul positive_product ofGaussian_canonical ofGaussian_represents canonical_unique represents_congr)
 open GaussianRationalMetric (qsub)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
-open GaussianRationalFiniteSum (sum)
-open RetainedHorizontalContourGeometry (point subst_point centered subst_centered rowCount subst_rowCount)
+open RetainedHorizontalContourGeometry (point centered rowCount)
 open RetainedInteriorRootSquare (strictInterior centerX centerY)
 open RetainedInteriorRootTrim (squareLower squareUpper before after trim_selected)
 open GaussianRationalL1 (rawDen raw_den_positive)

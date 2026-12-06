@@ -21,10 +21,10 @@ open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qmul_congr canonicalCoefficients)
 open GaussianReciprocalHorner (qadd_commutative)
 open GaussianRationalTranslation (translated translated_length translation_evaluation evaluate_congr)
-open GaussianRationalPolynomialDilation (dilated dilated_length dilated_canonical dilation_evaluation)
+open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
 open GaussianRationalCoefficientScaling (scaled scaled_length evaluation_linearity)
 open RetainedPerronTwoPoleAlgebra (regularBuffer regular_buffer_length)
-open RetainedPerronRationalWinding (chartDilation chartDenominator chartPoleNumerator)
+open RetainedPerronRationalWinding (chartDilation chartPoleNumerator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

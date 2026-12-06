@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open CountedDiskPrincipalMeshBudget (meshExponent)
 open CountedDiskPrincipalMeshComparator (rawSample floorDenominator)
-open PrincipalTaylorPrescribedBudget (majorantBits majorant_caps)
+open PrincipalTaylorPrescribedBudget (majorant_caps)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)

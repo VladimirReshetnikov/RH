@@ -19,7 +19,7 @@ open RawCharacterCommonTaylorRow (meshPrecisionAtRadius observationClockAtRadius
 open RawCharacterWeightedPhaseAgreement (displacement)
 open PrincipalRegularizedCofinalTail (subst_displacement)
 open PrincipalRegularizedBandSchedule (subst_rawClock)
-open RetainedExponentialFoldComparison (weightRows finiteWeight)
+open RetainedExponentialFoldComparison (weightRows)
 open PrincipalWeightedRowBudget (outer subst_outer)
 open PrincipalWeightedRawRow (weighted_phase_against_finite_weight)
 open PrincipalTaylorSharedObservation (rawCorrected rowCost)

@@ -13,19 +13,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPrincipalSlopeA
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open CorrectedCharacterScheduledTail (body_at tableData subst_tableData)
+open CorrectedCharacterScheduledTail (body_at subst_tableData)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
 open GaussianDominantPairAlgebra (radius_bounded radiusPoint)
 open GaussianExponentialReference (unit_monotone)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalFiniteSum (sum sum_canonical)
-open GaussianRationalHorner (canonical canonical_pair positive_product qadd qmul)
+open GaussianRationalFiniteSum (sum_canonical)
+open GaussianRationalHorner (canonical canonical_pair positive_product qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open PrimeRemainderPrincipalLogDerivative (reportStage report_stage_late)
+open PrimeRemainderPrincipalLogDerivative (reportStage)
 open PrimeRemainderPrincipalPrefixStep (logHead principal_prefix_step)
 open PrimeRemainderPrincipalRawSlope (corrected_slope_step log_head_bound)
 open PrimeRemainderPrincipalRealDerivative (derivative meshError)

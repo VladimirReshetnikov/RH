@@ -6,7 +6,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorde
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalBorderingExponentReading
 
 open_ipra exports
-open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
   (termValue naturalTerms naturalTerms_sound)
 open TerminalBorderingColumns (columnCount shorterHeight removed removed_le_one shorter_height_balance)

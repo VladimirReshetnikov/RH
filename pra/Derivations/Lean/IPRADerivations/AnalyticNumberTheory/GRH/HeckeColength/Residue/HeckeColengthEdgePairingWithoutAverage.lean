@@ -7,11 +7,12 @@ same finite basis and incidence order as the averaged matrices. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthEdgePairingWithoutAverage
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (prime_shift)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel)
-open HeckeColengthEdgePairingNearInverse (transpose subst_transpose monic_edge_pairing_near_inverse_at monic_transposed_incidence_product_at)
+open HeckeColengthEdgePairingNearInverse (transpose monic_edge_pairing_near_inverse_at
+  monic_transposed_incidence_product_at)
 open HeckeColengthEdgePairingScaledIdentity (monic_edgewise_pairing_scaled_identity_at monic_scaled_identity_left_dims_at)
 open HeckeColengthEdgewiseBlock (edgewiseBlock subst_edgewiseBlock)
 open HeckeColengthEdgewiseCancellation (edgeWeightInverses subst_edgeWeightInverses)
@@ -29,7 +30,7 @@ open HeckeColengthResidueMatrixRelation (matrixEntryDimsContext shiftThree matri
   equal_residue_matrices_dims_refl)
 open HeckeColengthResidueMatrixScalar (residueMatrixScale subst_residueMatrixScale residue_matrix_scale_cell_at
   monic_residue_matrix_product_scale_right_at)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at)
+open HeckeColengthResidueSums (scalar_vector_at)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open TerminalJetResidueProducts (equalResidues)

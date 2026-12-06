@@ -19,13 +19,13 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthAverageOrbitCofactor
   (orbitCramerCoefficientFrom subst_orbitCramerCoefficientFrom orbitCramerReplacementFrom
     subst_orbitCramerReplacementFrom orbit_cramer_replacement_from_at)
-open HeckeColengthAverageOrbitMinorSearch (orbitMinorRows subst_orbitMinorRows)
+open HeckeColengthAverageOrbitMinorSearch (orbitMinorRows)
 open HeckeColengthCarryCoefficientSum (dotVectorBody dotData dot_vector_body_at)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthResidueAdd (sumVector)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
-open HeckeColengthResidueDeterminant (factorAddition residueDeterminant)
+open HeckeColengthResidueDeterminant (factorAddition)
 open HeckeColengthResidueDeterminantColumnLinearity (columnAddition residue_determinant_column_add_at)
 open HeckeColengthResidueDeterminantColumnScale (scalar_residue_determinant_column_scale)
 open HeckeColengthResidueLaplace (scalar_residue_product_coordinate)
@@ -34,11 +34,11 @@ open HeckeColengthResidueMatrixProduct (residueMatrixProductDims subst_residueMa
 open HeckeColengthResidueMatrixProductFold (matrixCellSum subst_matrixCellSum matrix_product_dims_cell_sum_at)
 open HeckeColengthResidueMatrixRelation (equal_residue_matrices_intro matrixEntryContext
   matrix_entry_row_bound matrix_entry_column_bound matrix_entry_digit_bound matrix_entry_hyp shiftThree)
-open HeckeColengthResidueMinorBlock (clearedBeforeLastRow residue_determinant_zero_of_zero_column)
+open HeckeColengthResidueMinorBlock (residue_determinant_zero_of_zero_column)
 open HeckeColengthResidueVectorSumFold (residue_vector_sum_fold_zero residue_vector_sum_fold_succ)
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
 open TerminalJetResidueProducts (zeroCoordinates zero_coordinates_congr)
-open TerminalRowMultiplicity (digitRows digit_rows_at)
+open TerminalRowMultiplicity (digitRows)
 
 set_option autoImplicit false
 set_option maxHeartbeats 620000

@@ -12,7 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalLogDerivati
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianRationalHorner (evaluate hornerF qadd qmul subst_qadd subst_qmul)
 open GaussianRationalMetric (qnormSq)
 open GaussianRationalReciprocal (power subst_power)
@@ -24,12 +23,11 @@ open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalFubini
   (row rowBody row_entry rowFirst rowSumBody row_sum_at columnFirst)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents natScale_as_product)
-open GaussianRationalOrbitMoments (subst_powerSum)
 open GaussianDominantPairAlgebra (radiusPoint radius_represents)
 open GaussianEuclideanDistanceName (fraction)
-open GaussianExponentialRealPart (projection subst_projection conjugate_sum)
+open GaussianExponentialRealPart (projection conjugate_sum)
 open GaussianRationalPowerExpansion (terms_length power_expansion termBody term_body_at)
-open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside subst_exponentCoefficient)
+open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside)
 open GaussianRationalDyadicOrbit (rotation rotation_unit)
 open CountedDiskRationalOrbitRows (orbit_entry_unit)
 open CountedDiskPoissonGeometricError (samples sampleCount subst_samples subst_sampleCount)

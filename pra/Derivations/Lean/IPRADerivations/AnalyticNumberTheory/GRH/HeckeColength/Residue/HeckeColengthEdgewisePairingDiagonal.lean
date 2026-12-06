@@ -7,9 +7,9 @@ matrices give a scalar identity in the full weight-edge-monomial order. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthEdgewisePairingDiagonal
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthEdgewiseBlock (edgeOf weightOf edgeIndex edgewiseBlock edgewise_block_same_edge_at edgewise_block_distinct_edges_at)
 open HeckeColengthEdgewiseCancellation (edgeWeightInverses edgeIdentityFamily monic_edgewise_cancel_at)
@@ -18,12 +18,12 @@ open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
 open HeckeColengthPackedMinor (modulus width unitWord)
 open HeckeColengthPackedProducts (productTable)
-open HeckeColengthPairingDiagonalMatrix (pairingDiagonal dualPairingDiagonal scaledPairingIdentity
-  scaled_pairing_identity_at monic_pairing_diagonal_product_at)
+open HeckeColengthPairingDiagonalMatrix (pairingDiagonal dualPairingDiagonal scaled_pairing_identity_at
+  monic_pairing_diagonal_product_at)
 open HeckeColengthPairingDiagonalProvider (pairingPower)
 open HeckeColengthPivotMatrix (zeroVector unitVector)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
-open HeckeColengthResidueAlgebra (productVector subst_productVector)
+open HeckeColengthResidueAlgebra (productVector)
 open HeckeColengthResidueMatrixIdentity (residueIdentity residue_identity_cell_at)
 open HeckeColengthResidueMatrixProduct (residueMatrixProduct)
 open HeckeColengthResidueSums (scalarVector)

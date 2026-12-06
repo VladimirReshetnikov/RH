@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FinalLevelPlaceCount
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiPower (phi_mul_pow_at)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' dvd_trans' eq_of_dvd')
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd')
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open BehrendOriginalPlaces (coefficient l0 place_list_length radix)
 open BehrendDigitShell (boxClass shellCount shellRadius)

@@ -15,21 +15,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthColumnPrefixLive
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthCarryReducedColumn (scaled_carry_source_column_reduced)
 open HeckeColengthCarryScale (scaledCarryTable)
 open HeckeColengthColumnPrefix
   (carryColumnPrefix subst_carryColumnPrefix carry_column_prefix_zero carry_column_prefix_succ)
-open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord subst_firstMonicIrreducibleWord)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
-open HeckeColengthMonicWordLift (prescribedMonicWord subst_prescribedMonicWord)
-open HeckeColengthNormalizedColumn (divisibleSourceColumn subst_divisibleSourceColumn)
+open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
+open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthMonicWordLift (prescribedMonicWord)
+open HeckeColengthNormalizedColumn (divisibleSourceColumn)
 open HeckeColengthPackedMinor (modulus width order selectedMinor)
 open HeckeColengthPivotMatrix (sourceColumn subst_sourceColumn)
 open HeckeColengthPivotSelection (choosePivot subst_choosePivot)
 open HeckeColengthPrescribedPivot (monic_prescribed_source_pivot_live)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthSelectedPivot (selected_minor_source_column_reduced)
 
 set_option autoImplicit false

@@ -18,11 +18,10 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GeneratedExponentTables (count subst_count)
 open ComplexPhase (logSample subst_logSample)
-open ChangedLevelPrimeFactor (primeSample subst_primeSample sampleCost subst_sampleCost rowClock subst_rowClock)
+open ChangedLevelPrimeFactor (primeSample subst_primeSample sampleCost subst_sampleCost)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
-open RetainedPrimePowerConvolution (convolution divisorLogSum clocks subst_clocks convolution_estimate)
+open RetainedPrimePowerConvolution (convolution clocks subst_clocks convolution_estimate)
 open RetainedEulerDerivativeCoefficient (weighted_logarithm_error)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

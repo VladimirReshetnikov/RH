@@ -13,13 +13,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramPivotDetermina
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open TerminalRowWeightedGram (weightedGram subst_weightedGram)
+open TerminalRowWeightedGram (weightedGram)
 open TerminalRowGramPivot (original_pivot_gram_determinant)
 open TerminalRowGramProjection (weighted_gram_diagonal_real)
 open TerminalRowGramPivotBlock (pivotedColumns subst_pivotedColumns pivot_gram_first_row_zero
   pivot_gram_first_diagonal tailColumns subst_tailColumns tail_weighted_gram_at)
-open TerminalFirstBlockDeterminant (tailTable subst_tailTable tail_lookup zeroAfterFirstColumn
-  scalar_det_first_block)
+open TerminalFirstBlockDeterminant (tailTable tail_lookup zeroAfterFirstColumn scalar_det_first_block)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr)
 open GaussianRationalHorner (qmul)

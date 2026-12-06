@@ -17,21 +17,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramChange
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open TerminalRowWeightedGram (weightedAdjoint subst_weightedAdjoint weighted_adjoint_at
-  weightedGram subst_weightedGram)
-open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
+open TerminalRowWeightedGram (weightedAdjoint subst_weightedAdjoint weighted_adjoint_at weightedGram)
+open GaussianRationalRightMapRank (rightMap right_map_cell)
 open GaussianRationalRightMapComposition (right_map_assoc_at)
-open GaussianRationalHorner (qmul subst_qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
-open GaussianRationalConjugation (point subst_point point_congr point_mul point_canonical)
+open GaussianRationalConjugation (point point_congr point_mul point_canonical)
 open GaussianRationalConjugationFiniteOperations (point_sum pointBody point_body_at)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_one)
-open GaussianRationalMatrixFiniteSums (scalarDot scalarData subst_scalarData scalarBody scalar_body_at
-  matrixProduct subst_matrixProduct product_lookup)
-open GaussianRationalFiniteSum (multiplyBody multiply_body_at)
+open GaussianRationalNaturalScale (naturalPoint natural_point_one)
+open GaussianRationalMatrixFiniteSums (scalarDot scalarData scalarBody scalar_body_at matrixProduct
+  product_lookup)
+open GaussianRationalFiniteSum (multiply_body_at)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_one_right qmul_associative)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (cell)
 
 set_option autoImplicit false
 
@@ -108,11 +107,11 @@ theorem weighted_gram_right_map_at (w : PTm 2) (A T b N K x i j : PTm n)
   exact outer.eqTrans ((right_map_cell C R K N K i j hi hj).eqTrans
     (replaceProduct.eqTrans (right_map_cell C S K N K i j hi hj).eqSymm))
 
-open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr)
+open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr)
 open GaussianScalarDeterminantConjugation (conjugateCells determinant_conjugate)
 open GaussianScalarDeterminantTranspose (scalar_det_transpose)
 open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
-open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
+open GaussianRationalRowIndependence (transpose transpose_lookup)
 open GaussianRationalValueEquality (value_equal_of_code)
 
 private theorem adjoint_conjugate_cells (T N : PTm n) :

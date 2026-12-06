@@ -11,7 +11,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (oneCode scale normSq_one)
 open GaussianRationalHorner (qzero qadd qmul qmul_canonical canonical canonical_unique ofGaussian
-  ofGaussian_canonical ofGaussian_represents qmul_represents represents_congr positive_product)
+  ofGaussian_represents qmul_represents represents_congr positive_product)
 open GaussianRationalMetric (qsub distanceBounded bounded bounded_of_same_denominator)
 open GaussianRationalReciprocal (power power_canonical subst_power qone qone_represents_scaled bound_congr)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents natScale_as_product)
@@ -20,11 +20,11 @@ open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteGeometric (geometricSum)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
-open GaussianRationalRoundedPower (distance_mul_left_one multiplication_difference)
+open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalCoefficientScaling (qmul_add)
-open RetainedUnitDiskPowerTangent (tangent remainder power_tangent_bound)
+open RetainedUnitDiskPowerTangent (tangent power_tangent_bound)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

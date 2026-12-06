@@ -12,7 +12,7 @@ the ambient lower bound at the restricted table's computed denominator.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceRawGridGram
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap subst_rightMap right_map_shape)
+open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap right_map_shape)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape subst_shape)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowIndependence (transpose)
 open LeanProofs.IPRA.Analysis.GaussianRationalRankNullityCriterion (rank subst_rank)
@@ -20,8 +20,8 @@ open LeanProofs.IPRA.Analysis.GaussianRationalPivotRowBasis
   (pivotRows subst_pivotRows pivot_rows_shape pivot_rows_null_iff)
 open LeanProofs.IPRA.Analysis.GaussianRationalRankKernelComparison (sameKernel rank_eq_of_same_kernel)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet)
-open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantDenominator (tableLcmDen subst_tableLcmDen)
-open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize subst_normalize)
+open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantDenominator (tableLcmDen)
+open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize)
 open LeanProofs.IPRA.Analysis.RationalArgmin (rationalLE rationalLE_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
@@ -35,7 +35,7 @@ open TerminalFillingGramTransport (coordinateGram)
 open TerminalFillingPaddedCoefficients (fillingGrid)
 open TerminalFillingProductAction (fillingValid retainedFillingCount)
 open TerminalFillingValueRows (valueRows)
-open TerminalRowCoordinateSupport (ambientOmegaProduct ambientData subst_ambientData)
+open TerminalRowCoordinateSupport (ambientOmegaProduct ambientData)
 open TerminalRowSpanWeight (validityData)
 open TerminalSourceFamilyTable (profile familyAt)
 open TerminalSourceRawCoefficientTrace (rawCoefficientHorizon)

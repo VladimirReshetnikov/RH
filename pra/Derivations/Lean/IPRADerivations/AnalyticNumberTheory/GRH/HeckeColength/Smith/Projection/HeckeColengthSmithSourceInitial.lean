@@ -8,23 +8,21 @@ original matrix, and identity column addresses. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithSourceInitial
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
+open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueMatrixIdentity (residueIdentity monic_residue_identity_left_at)
-open HeckeColengthResidueMatrixProduct (residueMatrixProductRect subst_residueMatrixProductRect)
-open HeckeColengthResidueMatrixRelation (matrixEntryContext shiftThree matrix_entry_row_bound
-  matrix_entry_column_bound matrix_entry_digit_bound matrix_entry_hyp)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthSmithBasisPrefix (smithBasisPrefix subst_smithBasisPrefix smith_basis_prefix_zero)
-open HeckeColengthSmithElimination (smithElimination subst_smithElimination smithStateField subst_smithStateField
-  smithState smith_state_field_at smith_elimination_zero)
+open HeckeColengthResidueMatrixProduct (residueMatrixProductRect)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
+open HeckeColengthSmithBasisPrefix (smithBasisPrefix smith_basis_prefix_zero)
+open HeckeColengthSmithElimination (smithElimination smithStateField subst_smithStateField
+  smith_state_field_at smith_elimination_zero)
 open HeckeColengthSmithEliminationWidth (smith_elimination_width)
-open HeckeColengthSmithSourceAlignment (activeColumnsAgree active_columns_agree_intro)
-open HeckeColengthSmithSourceColumns (smithColumnPrefix subst_smithColumnPrefix smith_column_prefix_zero_at)
+open HeckeColengthSmithSourceAlignment (activeColumnsAgree)
+open HeckeColengthSmithSourceColumns (smithColumnPrefix smith_column_prefix_zero_at)
 
 set_option autoImplicit false
 set_option maxHeartbeats 840000

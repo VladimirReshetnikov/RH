@@ -27,11 +27,11 @@ open TerminalRowRankInduction (path_extension_product_bound)
 open TerminalRowMultiplicity (digitRows subst_digitRows)
 open TerminalRowMinor (rowSelectionTable subst_rowSelectionTable)
 open TerminalRowSpanWeight (validityData)
-open TerminalRowSpanExtension (rowExtensionBit row_extension_bit_of_visible)
+open TerminalRowSpanExtension (row_extension_bit_of_visible)
 open TerminalRowSpanMass (extensionRowMass subst_extensionRowMass row_sum_le_extension_mass
   short_selection_has_nonzero_null rowMassLower extension_bounds_of_row_mass_lower)
-open TerminalRowSupportMinimum (omega subst_omega omittedWeight omittedBody omitted_body_at
-  kernelMask subst_kernelMask kernel_mask_at row_dot_vector omega_one_le_kernel_visible)
+open TerminalRowSupportMinimum (omega subst_omega omittedBody omitted_body_at kernelMask subst_kernelMask
+  kernel_mask_at row_dot_vector omega_one_le_kernel_visible)
 
 set_option autoImplicit false
 

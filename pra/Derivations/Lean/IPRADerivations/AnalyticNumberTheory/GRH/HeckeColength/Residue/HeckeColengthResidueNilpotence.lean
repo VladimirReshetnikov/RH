@@ -14,7 +14,8 @@ open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueAlgebra (productVector subst_productVector productFold subst_productFold product_fold_zero product_fold_succ)
+open HeckeColengthResidueAlgebra (productVector productFold subst_productFold product_fold_zero
+  product_fold_succ)
 open HeckeColengthResidueScalar
   (product_vector_scale_left scalar_vector_multiply scalar_vector_modulus_zero monic_product_vector_scale_right)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector)

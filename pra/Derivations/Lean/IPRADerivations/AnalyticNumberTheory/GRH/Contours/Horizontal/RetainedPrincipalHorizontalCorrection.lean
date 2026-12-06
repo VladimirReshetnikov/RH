@@ -30,7 +30,7 @@ open RetainedHorizontalContourFold (queryRows query_lookup weightRows weight_loo
 open RetainedHorizontalContourGeometry (rowCount top_span bottom_span)
 open RetainedHorizontalMarkedResidual (height_mesh_positive)
 open RetainedHorizontalMarkSearch (findMark)
-open RetainedHorizontalReportFoldBound (markedEdge principal_marked_edge_bound)
+open RetainedHorizontalReportFoldBound (principal_marked_edge_bound)
 open RetainedHorizontalReturnedCost (horizontal_row_weight_bound)
 open RetainedHorizontalSelectedDiskScorerCap (principalRoots)
 open RetainedPrincipalCircleCap (actual_principal_mark)

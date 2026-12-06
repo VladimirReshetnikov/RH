@@ -13,8 +13,8 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianRationalMetric (bounded subst_bounded)
-open PrimeRemainderCauchyScaledCircle (evaluatedCircle subst_evaluatedCircle)
+open GaussianRationalMetric (bounded)
+open PrimeRemainderCauchyScaledCircle (evaluatedCircle)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
 open PrimeRemainderTwoRadiusPropagation (inputPrecision)
 open PrimeRemainderTwoRadiusOverlap

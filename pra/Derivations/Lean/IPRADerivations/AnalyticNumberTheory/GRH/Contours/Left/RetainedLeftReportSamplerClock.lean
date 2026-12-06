@@ -15,7 +15,6 @@ open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (positive_product)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open OneSidedReportScaleTerms (reportLT)
-open QuarticTaylorBudgets (strictBinaryLength)
 open RawCharacterRealWeightAgreement (rawClock)
 open RetainedKernelNumeratorPolynomial (degreeCount phaseClock requiredClock)
 open RetainedScheduledOccurrenceContour

@@ -17,7 +17,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronMarkedReturnedA
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open ComplexQuarticDyadicTail (dyadic)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianFactorBudget (power_positive)

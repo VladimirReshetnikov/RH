@@ -11,23 +11,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPolynomialPrimitive
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_length sequence_decode subst_sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode
+  subst_sequence)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open GaussianRationalHorner (qmul qzero evaluate hornerF horner_congr_entries horner_canonical)
-open GaussianRationalMetric (qsub bounded distanceBounded)
-open GaussianRationalReciprocal (qone reciprocal bound_congr)
-open GaussianRationalSyntheticDivision (canonicalCoefficients canonical_coefficient_at subst_canonicalCoefficients qmul_congr qsub_congr)
+open GaussianRationalReciprocal (qone reciprocal)
+open GaussianRationalSyntheticDivision (canonicalCoefficients canonical_coefficient_at
+  subst_canonicalCoefficients qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalLowerBounds (lower reciprocal_identity_of_lower)
 open GaussianRationalNaturalScale (naturalPoint natScale natScale_as_product natScale_congr)
 open GaussianEulerBetaProductValue (natural_point_lower)
 open GaussianRationalLinearProduct (padded_inside padded_outside)
-open GaussianRationalPolynomialBuffers (appendZero append_lookup append_length append_evaluation subst_appendZero)
+open GaussianRationalPolynomialBuffers (appendZero append_lookup append_length append_evaluation)
 open GaussianRationalEulerCoefficients (euler euler_length euler_lookup euler_constant)
 open GaussianRationalPolynomialEulerSlope (euler_slope)
-open GaussianRationalFirstOrderPolynomial (slope remainder)
-open GaussianRationalUniformFirstOrderPolynomial (constant first_order_bound)
+open GaussianRationalFirstOrderPolynomial (slope)
+open GaussianRationalUniformFirstOrderPolynomial (constant)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

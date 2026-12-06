@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRealLeftMargin
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (normSq normSq_eval re im eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (normSq normSq_eval eval_re_code eval_im_code)
 open GaussianRootAlgebra (re_sub im_sub re_add im_add re_mul im_mul)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_one radius_congr radius_multiply radius_represents)
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)

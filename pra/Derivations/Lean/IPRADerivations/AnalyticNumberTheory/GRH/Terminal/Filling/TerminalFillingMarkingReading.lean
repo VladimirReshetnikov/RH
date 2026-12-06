@@ -12,7 +12,6 @@ identifies every selected label in the marked products of minors.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingMarkingReading
 
 open_ipra exports
-open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarFields)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
@@ -24,7 +23,7 @@ open TerminalDiagramRadix (marked_column_height)
 open TerminalFillingDiagramRows (diagramPolynomials diagram_polynomial_at rowLabels label_height_at
   label_matrix_at label_rows_at label_columns_at)
 open TerminalFillingPolynomialProduct (column)
-open TerminalFillingProductAction (height dimension selectedLabelColumn selected_label_column_at)
+open TerminalFillingProductAction (height dimension selected_label_column_at)
 open TerminalFillingSelectedSpecialization (selectLabels selected_label_at)
 open TerminalSignedTableReading (vectorCode vector_entry)
 

@@ -14,19 +14,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceFamilyRemovedRo
 open_ipra exports
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (entriesEqual subst_entriesEqual entries_at)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
-open TerminalBorderingColumns (columnCount heightAt shorterHeight removed shorter_height_balance subst_heightAt subst_shorterHeight)
-open TerminalBorderingFillings (borderFilling border_filling_last subst_borderFilling)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (entriesEqual entries_at)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open TerminalBorderingColumns (columnCount heightAt shorterHeight removed shorter_height_balance)
+open TerminalBorderingFillings (borderFilling border_filling_last)
 open TerminalBorderingRowOrder (border_filling_prefix_below)
-open TerminalFillingRowProjection (rowAbsent subst_rowAbsent)
+open TerminalFillingRowProjection (rowAbsent)
 open TerminalInterlacingWords (interlacingWords)
-open TerminalSourceFamilyTable (tableSize familyAt familyTable childAddress childAt childTable restoreRows columns
-  profile restore_rows_at subst_columns)
+open TerminalSourceFamilyTable (tableSize familyAt familyTable childAddress childTable restoreRows columns
+  profile restore_rows_at)
 open TerminalSourceFamilyTableBounds (child_address_bounded)
 open TerminalSourceFamilyBranchLookup (memberBranch memberChild family_at_succ_branch_at)
-open TerminalSourceFamilyRowBounds (tableRowHeight subst_tableRowHeight subst_familyAt
-  table_rows_below table_rows_below_at table_child_height)
+open TerminalSourceFamilyRowBounds (subst_familyAt table_rows_below table_rows_below_at table_child_height)
 
 open scoped Fm
 

@@ -35,7 +35,6 @@ open RetainedHorizontalNonprincipalChart (sourceTable subst_sourceTable scorer_a
   binScorerCircleCap nonprincipalBinChart bin_split_circle_cap prescribed_nonprincipal_mark)
 open RetainedHorizontalRawChart (queryDen queryRe queryPos queryNeg bin_query_guards)
 open RetainedHorizontalWideChart (atPoint binAtPoint bin_query_inside)
-open RetainedLocalEvaluatorAgreement (centeredQuery)
 open RetainedNonprincipalRawFiniteCap (raw_finite_cap)
 open RetainedRadiusMark (radiusMark)
 open RetainedSelectedMeshSchedule (reportHeightDivisions)

@@ -139,11 +139,10 @@ theorem horizontal_center_distance (J x S U : PTm n) (top : Bool)
       (num 233) (num 128) :=
   bin_center_distance J J x S U top hS hx₀ hx₁ hy₀ hy₁
 
-open RetainedHorizontalCostDiskMask (diskBit disk_bit_cases disk_bit_lt_iff clearedDistanceSquare clearedRadiusSquare
-  radiusNumerator radiusDenominator)
+open RetainedHorizontalCostDiskMask (diskBit disk_bit_cases disk_bit_lt_iff radiusNumerator radiusDenominator)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalMetric (bounded_iff bounded_to_cleared distanceBounded)
+open GaussianRationalMetric (bounded_iff bounded_to_cleared)
 open GaussianRationalLowerBounds (lower lower_from_representation lower_to_cleared)
 open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalReciprocal (bounded_sum)
@@ -255,7 +254,7 @@ open RetainedSelectedSignedRectangleClock (selected_height_interval)
 open RetainedHorizontalMarkedResidual (height_mesh_positive)
 open RetainedHorizontalContourFold (queryRows query_lookup subst_queryRows)
 open RetainedHorizontalContourGeometry (rowCount row_index_bounds subst_rowCount)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (subst_length)
 
 private theorem marked_height_interval (J R N b A : PTm n)

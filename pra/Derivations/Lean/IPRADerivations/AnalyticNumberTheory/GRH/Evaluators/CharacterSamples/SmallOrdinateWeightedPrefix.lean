@@ -14,12 +14,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SmallOrdinateWeightedPrefix
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianRationalHorner (qadd qmul positive_product)
+open GaussianRationalHorner (qadd positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_scale distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_scale)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
-open GaussianRationalFiniteSum (sum subst_sum sum_index_congr sum_succ sum_zero sum_canonical)
+open GaussianRationalFiniteSum (sum sum_index_congr sum_succ sum_zero sum_canonical)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open ComplexQuarticVariation (weight weight_bound)
 open GeneratedExponentTables (count subst_count)

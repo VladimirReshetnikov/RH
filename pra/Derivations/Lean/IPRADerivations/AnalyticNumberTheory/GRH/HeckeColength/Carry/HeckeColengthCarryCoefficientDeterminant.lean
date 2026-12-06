@@ -8,26 +8,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryCoefficient
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthCarryCoefficientAction (monic_fixed_carry_matrix_action_at)
-open HeckeColengthCarryPrefix (fixedCarryShearPrefix subst_fixedCarryShearPrefix subst_carryColumn
-  monic_fixed_carry_prefix_preserves_determinant)
-open HeckeColengthCarryScale (scaleResidueRow subst_scaleResidueRow monic_scaled_residue_row_determinant_at)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
-open HeckeColengthPackedMinor (modulus width subst_augmentedCell)
+open HeckeColengthCarryPrefix (fixedCarryShearPrefix monic_fixed_carry_prefix_preserves_determinant)
+open HeckeColengthCarryScale (scaleResidueRow monic_scaled_residue_row_determinant_at)
+open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
-open HeckeColengthPivotMatrix (sourceColumn subst_sourceColumn)
-open HeckeColengthPivotSelection (choosePivot subst_choosePivot carryColumn)
+open HeckeColengthPivotMatrix (sourceColumn)
+open HeckeColengthPivotSelection (choosePivot carryColumn)
 open HeckeColengthQuotientWitness (scaledUnit)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
 open HeckeColengthResidueDeterminant (residueDeterminant)
 open HeckeColengthResidueDeterminantCongruence (residue_determinant_matrix_congr_at)
 open HeckeColengthResidueMatrixCongruence (equalResidueMatrices)
-open HeckeColengthResidueMatrixProduct (residueMatrixProduct subst_residueMatrixProduct residue_matrix_product_at)
-open HeckeColengthResidueMatrixRelation (shiftThree matrixEntryContext matrix_entry_hyp matrix_entry_row_bound
-  matrix_entry_column_bound matrix_entry_digit_bound equal_residue_matrices_intro)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueMatrixProduct (residueMatrixProduct residue_matrix_product_at)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 
 set_option autoImplicit false
 set_option maxHeartbeats 650000

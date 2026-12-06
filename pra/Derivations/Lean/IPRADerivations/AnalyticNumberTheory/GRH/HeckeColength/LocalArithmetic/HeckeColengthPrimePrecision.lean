@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPrimePrecision
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
-open LeanProofs.IPRA.Foundations.RuntimeWordAppend (divide_spec)
 open HeckeColengthMonicResidueRepack (pack_residue_vector_at)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)

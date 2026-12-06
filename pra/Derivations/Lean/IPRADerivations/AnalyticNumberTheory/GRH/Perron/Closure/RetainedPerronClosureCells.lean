@@ -19,7 +19,7 @@ open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalLowerBounds (lower lower_congr product_lower)
 open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr rescale_to)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
-open GaussianReciprocalHorner (qmul_associative qadd_commutative)
+open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianInverseBinomialRows (negative_product)
@@ -32,7 +32,6 @@ open RetainedPerronAffinePoleRows (poleDisplacementNumerator cancel_chart_dilati
   affine_weighted_difference)
 open RetainedHorizontalContourGeometry (point centered)
 open RetainedInteriorWeightedPole (weightedPole)
-open RetainedPerronWindingGeometry (closingScale poleNumerator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

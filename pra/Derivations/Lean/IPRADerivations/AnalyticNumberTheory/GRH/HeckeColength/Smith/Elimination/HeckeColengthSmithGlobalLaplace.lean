@@ -9,12 +9,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithGlobalLapla
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord subst_firstMonicIrreducibleWord)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
-open HeckeColengthMonicWordLift (prescribedMonicWord subst_prescribedMonicWord lift_monic_word_lt)
-open HeckeColengthNormalizedColumn (divisibleSourceColumn subst_divisibleSourceColumn)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
+open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthMonicWordLift (prescribedMonicWord lift_monic_word_lt)
+open HeckeColengthNormalizedColumn (divisibleSourceColumn)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
@@ -23,14 +23,13 @@ open HeckeColengthResidueDeterminant (residueDeterminant)
 open HeckeColengthResidueMinorSign (residueSignBit)
 open HeckeColengthResidueOrderedMinor (orderedResidueMinor)
 open HeckeColengthResiduePivotLaplace (clearedOutsidePivot)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
-open HeckeColengthSmithClearing (smithRowClear subst_smithRowClear smithCrossClear monic_smith_row_clear_at)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
+open HeckeColengthSmithClearing (smithRowClear smithCrossClear monic_smith_row_clear_at)
 open HeckeColengthSmithLaplace (monic_smith_cross_laplace_at)
-open HeckeColengthSmithMatrixMinimum (smithMatrixCells subst_smithMatrixCells smithMatrixMinimum
-  subst_smithMatrixMinimum smith_matrix_minimum_position)
+open HeckeColengthSmithMatrixMinimum (smithMatrixCells smithMatrixMinimum smith_matrix_minimum_position)
 open HeckeColengthSmithNextMinimum (reduced_matrix_cell)
 open HeckeColengthSmithPivotQuotient (monic_smith_pivot_quotient_live)
-open HeckeColengthSourceMinimum (minimumValuationPosition subst_minimumValuationPosition)
+open HeckeColengthSourceMinimum (minimumValuationPosition)
 
 set_option autoImplicit false
 set_option maxHeartbeats 830000

@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalDiskArea
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open RetainedSelectedMeshSchedule (reportHeightDivisions safetyDenominator)
+open RetainedSelectedMeshSchedule (reportHeightDivisions)
 open RetainedHorizontalPassingMark (quadratureCount valueRounding)
 open RetainedHorizontalCostBoxCount (subst_quadratureCount subst_valueRounding subst_poleAt)
 open RetainedHorizontalForbiddenHeight (subst_reportHeightDivisions)
@@ -26,7 +26,6 @@ open RetainedHorizontalCostBoxes (poleAt)
 open RetainedHorizontalCostFold (diskData countBody count_body_at diskCount rowTotal row_body_at sideTotal
   side_body_at subst_diskData)
 open RetainedHorizontalCostSample (reportPoint subst_reportPoint)
-open RetainedHorizontalCostDiskMask (diskBit)
 open RetainedHorizontalFiniteAverage (markedPoleTotal pole_body_at poleMass)
 open RetainedHorizontalPoleArea (original_pole_grid_mass_le)
 open RetainedHorizontalCostDyadicLayers (poleMatrix poleData subst_poleData pole_matrix_at)

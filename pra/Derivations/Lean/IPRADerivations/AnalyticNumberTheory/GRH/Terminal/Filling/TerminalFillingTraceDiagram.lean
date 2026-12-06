@@ -16,18 +16,17 @@ open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit digit_bound)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit_bound)
 open TerminalFillingProductAction (height)
-open TerminalFillingDiagramRows (diagramPolynomials subst_diagramPolynomials)
-open TerminalDiagramRadix (diagramDegree diagramRadix diagramLabelCount subst_diagramLabelCount
-  marked_column_height marked_degree_eq marked_label_lt_count)
-open TerminalFillingPolynomialMinor (selectedLabelWord selected_label_at)
-open TerminalFillingSupportTrace (traceWord coefficientSupported)
+open TerminalFillingDiagramRows (diagramPolynomials)
+open TerminalDiagramRadix (diagramDegree diagramRadix diagramLabelCount marked_column_height marked_degree_eq
+  marked_label_lt_count)
+open TerminalFillingPolynomialMinor (selected_label_at)
+open TerminalFillingSupportTrace (coefficientSupported)
 open TerminalFillingKronecker (labelRange)
-open TerminalFillingTraceLabelCounts (factorLabels subst_factorLabels factorHeight subst_factorHeight
-  traceLabelsBound traceHeightSum full_trace_height_sum)
+open TerminalFillingTraceLabelCounts (factorLabels factorHeight traceLabelsBound traceHeightSum
+  full_trace_height_sum)
 open TerminalFillingRowProjection (degreeRowProjection)
 open TerminalFillingSourceRowProjection (sourceRowLayout traceOrdinals supported_degree_is_projected_row_code supported_degree_top_choices
   coefficient_above_row_projection_zero)

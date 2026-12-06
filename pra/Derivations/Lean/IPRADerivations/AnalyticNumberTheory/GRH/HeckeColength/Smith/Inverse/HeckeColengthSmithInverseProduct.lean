@@ -8,11 +8,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithInverseProd
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthCarryCoefficientSum (carry_dot_sum_two_indices)
-open HeckeColengthCarryCoefficientSupport (carryDotTerm subst_carryDotTerm)
+open HeckeColengthCarryCoefficientSupport (carryDotTerm)
 open HeckeColengthCarryPrefix (fixedCarryShearPrefix)
 open HeckeColengthCarryPrefixCells
   (fixed_carry_shear_prefix_pivot_cell_at fixed_carry_shear_prefix_nonpivot_cell_at)
@@ -20,7 +19,7 @@ open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
 open HeckeColengthPackedMinor (modulus width unitWord)
 open HeckeColengthPackedProducts (productTable)
-open HeckeColengthPivotMatrix (zeroVector unitVector)
+open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
 open HeckeColengthResidueAdd (sum_vector_at)
 open HeckeColengthResidueAlgebra (productVector)
@@ -28,8 +27,8 @@ open HeckeColengthResidueMatrixProduct (residueMatrixProductRect residue_matrix_
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthResidueUnitLaws (certified_left_unit_at)
 open HeckeColengthResidueZeroFold (packed_zero_coordinates product_vector_zero)
-open HeckeColengthSmithRowInverse (smithRowInverseMatrix subst_smithRowInverseMatrix
-  smith_row_inverse_diagonal_at smith_row_inverse_off_at)
+open HeckeColengthSmithRowInverse (smithRowInverseMatrix smith_row_inverse_diagonal_at
+  smith_row_inverse_off_at)
 open TerminalJetResidueProducts (zero_coordinates_at zero_coordinates_congr)
 
 set_option autoImplicit false

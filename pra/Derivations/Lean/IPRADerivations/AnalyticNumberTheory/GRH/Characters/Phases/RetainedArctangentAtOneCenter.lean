@@ -10,9 +10,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (code normSq normSq_code scale oneCode eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal equal_of_values re_one im_one re_scale im_scale re_mul im_mul re_sub im_sub)
-open GaussianRationalHorner (qmul qmul_canonical qmul_represents ofGaussian ofGaussian_represents
+open GaussianRationalHorner (qmul_canonical qmul_represents ofGaussian ofGaussian_represents
   ofGaussian_canonical canonical_unique represents_congr positive_product)
-open GaussianRationalMetric (qsub qsub_represents distanceBounded bounded_of_cleared)
+open GaussianRationalMetric (qsub_represents distanceBounded bounded_of_cleared)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents natScale_as_product)
 open GaussianRationalSyntheticDivision (rescale_to)
 open GaussianRationalDistanceOrder (distance_congr)

@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithRunningAlig
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot slot_bound)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -21,7 +21,7 @@ open HeckeColengthMonicWordLift (prescribedMonicWord)
 open HeckeColengthNormalizedColumn (divisibleSourceColumn)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
-open HeckeColengthResidueMatrixProduct (residueMatrixProductRect subst_residueMatrixProductRect)
+open HeckeColengthResidueMatrixProduct (residueMatrixProductRect)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthSmithActiveColumnSearch (active_column_of_address)
 open HeckeColengthSmithBasisPrefix (smithBasisPrefix)

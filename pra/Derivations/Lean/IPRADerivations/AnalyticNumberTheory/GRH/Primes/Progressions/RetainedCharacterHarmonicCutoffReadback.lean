@@ -39,7 +39,7 @@ open RetainedRightPerronSmoothedAverage (sampledAverage)
 open RetainedComparatorHarmonicCutoff (harmonicBody harmonicData subst_harmonicData harmonic_body_at harmonicCoefficient
   harmonicCutoff rowErrorNumerator rowErrorDenominator sampled_average_against_harmonic
   sampled_average_against_harmonic_retained)
-open PrimePowerCutoffTable (cutoffTable retainedCount shift_cutoffTable shift_retainedCount)
+open PrimePowerCutoffTable (cutoffTable retainedCount shift_cutoffTable)
 open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

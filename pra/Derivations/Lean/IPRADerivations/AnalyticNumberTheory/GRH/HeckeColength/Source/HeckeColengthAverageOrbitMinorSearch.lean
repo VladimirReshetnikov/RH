@@ -9,7 +9,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitMino
 open_ipra exports
 open LeanProofs.IPRA.Foundations.BooleanizationCorollaries (first first_found inst2_nf nf)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthAverageMomentWeight (momentProfile subst_momentProfile)
 open HeckeColengthAverageSelectedTrace (selectedAverageTraceDenominator subst_selectedAverageTraceDenominator)
 open HeckeColengthExponentWords (exponentCount subst_exponentCount)

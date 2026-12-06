@@ -11,7 +11,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Probability.Variance (ad)
 open GaussianRationalHorner (qzero qadd qmul positive_product)
-open GaussianRationalMetric (qsub distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
@@ -19,15 +19,16 @@ open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianRationalParameterTelescope (forward forward_at)
-open RetainedHorizontalContourGeometry (point subst_point centered rowCount subst_rowCount row_index_bounds top_span bottom_span)
+open RetainedHorizontalContourGeometry (point subst_point centered rowCount row_index_bounds top_span
+  bottom_span)
 open RetainedRightContourRootSum (contourStep subst_contourStep)
 open RetainedExteriorPoleRectangleGeometry (physical_query horizontalStep subst_horizontalStep
   horizontal_displacement vertical_displacement horizontal_distance vertical_distance)
 open RetainedExteriorPolePrimitiveStep (primitiveValue subst_primitiveValue cellErrorNumerator cellErrorDenominator
   primitive_cell_error)
 open RetainedExteriorPoleDisk (scaleDenominator contractionNumerator scale_lower)
-open RetainedRectangleAntiderivative (horizontalBody horizontalData subst_horizontalData horizontal_at
-  verticalBody verticalData subst_verticalData vertical_at signed)
+open RetainedRectangleAntiderivative (horizontalBody horizontalData horizontal_at verticalBody verticalData
+  vertical_at signed)
 open QuarticTaylorCoefficientProgram (anchor)
 open scoped Fm
 

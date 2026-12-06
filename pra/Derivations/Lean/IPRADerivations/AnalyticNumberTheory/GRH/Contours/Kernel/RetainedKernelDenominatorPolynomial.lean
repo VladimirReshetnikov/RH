@@ -24,8 +24,7 @@ open GaussianNameReciprocal (inverse_difference)
 open GaussianNamedDifference (difference_distance)
 open RetainedHorizontalContourGeometry (point kernelDenominator)
 open RetainedRealKernelPrecision (point_real_lower)
-open RetainedKernelDividedDifference (denominator denominator_at point_plus_one)
-open RetainedKernelRegularComparison (denominator_lower)
+open RetainedKernelDividedDifference (denominator point_plus_one)
 open RetainedHalfPlanePoleDisk (derivativeSample contractionNumerator contraction_num_positive pole_error)
 open scoped Fm
 

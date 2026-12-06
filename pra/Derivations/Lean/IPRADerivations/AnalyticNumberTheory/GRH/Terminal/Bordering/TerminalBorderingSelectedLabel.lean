@@ -16,8 +16,8 @@ open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit digit_bound
-  distinct distinct_at count retained_valid checker_reflection permutationBit)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit digit_bound distinct distinct_at count
+  retained_valid checker_reflection permutationBit)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInverse (digit_injective)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open TerminalBorderingColumns (heightAt shorterHeight removed shorter_height_balance)

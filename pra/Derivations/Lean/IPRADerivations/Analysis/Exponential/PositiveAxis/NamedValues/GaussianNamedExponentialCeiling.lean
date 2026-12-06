@@ -18,19 +18,19 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedExponentialCeiling
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
+open GaussianGammaCanonicalExponent (constantF)
 open GaussianNameEquivalence (cross_refl point_at)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianNamedRationalCeiling (observedCeiling order_to_observed_ceiling)
-open GaussianPositiveRealArithmetic (sign numerator natural_representation)
+open GaussianPositiveRealArithmetic (numerator natural_representation)
 open GaussianRadiusExponentialName (input nameF data name_regular)
-open GaussianRationalHorner (positive_product canonical_unique)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded comparison_to_cleared)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_scaled_left)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianSignedNameExponentialOrder (realSamples real_sample_at)
 open RationalArgmin (denominator_positive rationalLE)
-open RationalGaussianEmbedding (embed embed_add embed_canonical embed_from_representation native)
+open RationalGaussianEmbedding (embed embed_add embed_canonical)
 open RationalSupMetric (denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -21,7 +21,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (qsub)
-open GaussianRationalLowerBounds (lower)
 open RetainedHorizontalContourClearance (rootGapDenominator rootGapNumerator subst_rootGapNumerator factor_lower)
 open RetainedVerticalContourClearance (realGapNumerator factor_real_lower)
 open RetainedContourGuardScaling (height_gap_scale real_gap_scale scale_clearance)

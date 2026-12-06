@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftWeightedScore
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RetainedSelectedMeshSchedule (reportHeightDivisions reportLeftDivisions safetyDenominator)
 open RetainedHorizontalForbiddenHeight (subst_reportHeightDivisions)
 open RetainedLeftClearanceCount (subst_reportLeftDivisions)

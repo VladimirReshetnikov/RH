@@ -10,11 +10,11 @@ open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthSmithCanonicalBit (smithCanonicalBit subst_smithCanonicalBit smith_canonical_bit_reflect)
 open HeckeColengthSmithClearing (smithCrossClear)
 open HeckeColengthResidueOrderedMinor (orderedResidueMinor)
-open HeckeColengthSmithElimination (smithAdvance smithElimination subst_smithElimination
-  smithStateField subst_smithStateField smith_state_field_at smith_elimination_zero smith_elimination_succ)
+open HeckeColengthSmithElimination (smithAdvance smithElimination smithStateField subst_smithStateField
+  smith_state_field_at smith_elimination_zero smith_elimination_succ)
 open HeckeColengthSmithEliminationWidth (smith_advance_width smith_elimination_width_succ)
 open HeckeColengthSmithGuards (smith_next_matrix_reduced)
-open HeckeColengthSmithMatrixMinimum (smithMatrixCells smithMatrixMinimum)
+open HeckeColengthSmithMatrixMinimum (smithMatrixCells)
 open HeckeColengthSourceMinimum (minimumValuationPosition)
 
 set_option autoImplicit false

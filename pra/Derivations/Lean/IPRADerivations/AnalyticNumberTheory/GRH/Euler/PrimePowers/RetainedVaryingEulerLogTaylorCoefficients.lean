@@ -30,7 +30,7 @@ open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalPolynomialExponential (inverseFactorial factorial_positive inverse_factorial_represents)
-open RetainedVaryingEulerLogNameFold (productBody productData productTerm product_at named_leibniz_at_precision)
+open RetainedVaryingEulerLogNameFold (productBody productData product_at named_leibniz_at_precision)
 open RetainedVaryingEulerLogRecurrence (factorError)
 open RetainedVaryingEulerLogStability (lowerError)
 

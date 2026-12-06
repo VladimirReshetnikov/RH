@@ -27,19 +27,19 @@ open StandardGaussianFiniteFolds (eval_numeral)
 open StandardBoundedNumerals (prove_bounded_at_numerals)
 open TerminalFillingMarkingValidity (holds_bounded_all)
 open TerminalSignedTableReading (vectorCode vector_entry)
-open TerminalSourceDiagram (PrefixDiagram Assignment sourceDiagramCode labelTerm
-  coded_dimension_at coded_height_at coded_label_at coded_column_prefix_at)
+open TerminalSourceDiagram (PrefixDiagram Assignment sourceDiagramCode coded_dimension_at coded_height_at
+  coded_label_at coded_column_prefix_at)
 open TerminalSourceDiagramValidity (prove_source_code_valid)
 open TerminalFillingDiagramGrid (markedRowsValid)
 open TerminalFillingDiagramRows (diagramPolynomials)
 open TerminalDiagramRadix (marked_column_height)
 open TerminalBorderingColumns (columnCount heightAt shorterHeight removed)
 open TerminalFillingRowProjection (rowAbsent)
-open TerminalFillingSourceRowProjection (sourceRowLayout factorLayout source_row_layout_from_numerals)
+open TerminalFillingSourceRowProjection (sourceRowLayout source_row_layout_from_numerals)
 open TerminalFillingProductAction (dimension height)
 open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix)
-open TerminalFillingMarkedPairedRows (originalSourcePairs initialColumns markedSourceRows
-  marked_source_paired_prefix marked_source_rows_distinct)
+open TerminalFillingMarkedPairedRows (originalSourcePairs markedSourceRows marked_source_paired_prefix
+  marked_source_rows_distinct)
 
 open scoped Fm
 

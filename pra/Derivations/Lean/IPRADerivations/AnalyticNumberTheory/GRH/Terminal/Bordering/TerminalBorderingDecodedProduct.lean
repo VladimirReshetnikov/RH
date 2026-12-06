@@ -9,15 +9,13 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
   (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalBorderingColumns (columnCount heightAt shorterHeight removed
-  shorter_height_balance removed_le_one)
+open TerminalBorderingColumns (columnCount shorterHeight removed shorter_height_balance removed_le_one)
 open TerminalBorderingFillings (borderFilling restoreLocal activeColumn)
 open TerminalBorderingFillingReading (read_border_prefix read_border_last)
 open TerminalBorderingLeadingTerm (HasLeadingTerm rowExpansion prefixMinor borderedRows)
 open TerminalBorderingExponentReading (borderExponent border_product_coefficient)
 open TerminalBorderingReading (heightValue)
 open StandardArithmetic (eval_eq eval_add eval_zero eval_succ holds_le)
-open LeanProofs.ConciseIPRA.PTm (succ)
 
 open scoped BigOperators Fm
 

@@ -19,7 +19,6 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open StandardGaussian (readGaussian)
 open QuarticTaylorDiskProgram (reportRoots leading)
 open QuarticTaylorDiskError (report_disk_inputs)
-open QuarticTaylorReturnedFactors (reportPolynomial)
 open OneSidedLocalMajorant (unit_bin_distance)
 open OneSidedSplitPolynomial (contour_root_caps)
 

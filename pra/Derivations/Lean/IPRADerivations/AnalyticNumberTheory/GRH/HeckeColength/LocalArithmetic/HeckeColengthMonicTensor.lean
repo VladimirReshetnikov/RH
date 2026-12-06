@@ -13,7 +13,6 @@ Pack the words in the same order as the residue determinant input.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicTensor
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr add_lt_left)
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (rem_of_lt)

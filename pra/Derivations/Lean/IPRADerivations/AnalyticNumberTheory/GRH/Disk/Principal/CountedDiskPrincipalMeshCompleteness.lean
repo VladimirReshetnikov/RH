@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalMeshCompl
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open StandardArithmetic (eval_add eval_mul eval_monus eval_succ eval_shift eval_pw eval_two holds_le)
+open StandardArithmetic (eval_add eval_mul eval_monus eval_pw eval_two holds_le)
 open StandardGaussian (readGaussian readInteger_nat)
 open StandardGaussianCoefficientError (read_qsub read_rationalLE_iff)
 open StandardGaussianFiniteFolds (eval_numeral read_evaluate)

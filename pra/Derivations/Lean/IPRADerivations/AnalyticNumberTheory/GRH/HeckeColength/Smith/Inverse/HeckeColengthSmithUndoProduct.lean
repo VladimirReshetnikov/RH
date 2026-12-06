@@ -9,24 +9,21 @@ Smith coefficients acts as the identity on the same basis coordinates. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithUndoProduct
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthCarryPrefix (fixedCarryShearPrefix subst_fixedCarryShearPrefix)
+open HeckeColengthCarryPrefix (fixedCarryShearPrefix)
 open HeckeColengthCarryPrefixCells
   (fixed_carry_shear_prefix_pivot_cell_at fixed_carry_shear_prefix_nonpivot_cell_at)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
+open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPivotMatrix (subst_pivotMatrix subst_sourceColumn)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueMatrixProduct (residueMatrixProductRect subst_residueMatrixProductRect residue_matrix_product_rect_at)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueMatrixProduct (residueMatrixProductRect)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthSmithBasisAction (monic_smith_basis_rect_action_at)
 open HeckeColengthSmithColumnAction (smithColumnAgreement smith_column_action_at)
 open HeckeColengthSmithInverseProduct (monic_smith_inverse_product_at)
-open HeckeColengthSmithKilledColumnTest (zeroColumnContext shiftTwo zero_column_hyp
-  zero_column_row_bound zero_column_digit_bound)
-open HeckeColengthSmithRowInverse (smithRowInverseMatrix smithRectangularRowUndo smith_rectangular_row_undo_at)
+open HeckeColengthSmithRowInverse (smithRowInverseMatrix smith_rectangular_row_undo_at)
 open HeckeColengthSmithRowMatrix (smithRowMatrix)
 
 set_option autoImplicit false

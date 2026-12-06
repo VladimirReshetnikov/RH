@@ -14,10 +14,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalSelectedDis
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open GaussianRationalHorner (canonical evaluate subst_canonical)
-open GaussianRationalMetric (bounded qnormSq subst_bounded subst_qnormSq)
+open GaussianRationalHorner (canonical)
+open GaussianRationalMetric (bounded qnormSq)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianEuclideanDistanceName (fraction subst_fraction)
+open GaussianEuclideanDistanceName (fraction)
 open GaussianBalancedRadiusSyntax (unit)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GeneratedExponentTables (block count subst_block)

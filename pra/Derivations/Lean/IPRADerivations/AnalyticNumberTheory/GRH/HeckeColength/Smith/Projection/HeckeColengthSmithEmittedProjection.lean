@@ -7,17 +7,17 @@ the corresponding pivot row of that stage's effective basis transform. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithEmittedProjection
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthCarryCoefficientSum (dotData subst_dotData dotBody dot_body_at)
+open HeckeColengthCarryCoefficientSum (dotData dotBody dot_body_at)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (subst_pivotMatrix subst_sourceColumn)
 open HeckeColengthResidueAlgebra (productVector)
-open HeckeColengthResidueMatrixProduct (residueMatrixProductRect subst_residueMatrixProductRect residue_matrix_product_rect_at)
-open HeckeColengthSmithBasisPrefix (smithBasisPrefix smithEmittedBasis smithEmittedBasisRow
-  smithBasisPivotRow smithBasisPivotColumn smith_emitted_basis_at)
+open HeckeColengthResidueMatrixProduct (residueMatrixProductRect residue_matrix_product_rect_at)
+open HeckeColengthSmithBasisPrefix (smithBasisPrefix smithEmittedBasis smithBasisPivotRow
+  smithBasisPivotColumn smith_emitted_basis_at)
 open HeckeColengthSmithElimination (smithElimination smithStateField)
 open HeckeColengthSmithEliminationWidth (smith_elimination_width smith_elimination_width_succ)
 open HeckeColengthSmithMatrixMinimum (smithMatrixCells smith_matrix_minimum_position)

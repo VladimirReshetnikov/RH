@@ -12,7 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeConfigu
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (Data)
 open CenteredGeometricPrimeSource (sourcePos sourceNeg)
 open CenteredGeometricPrimeUniformRows (VertexGuards)
@@ -27,7 +26,7 @@ open PrimeRemainderFixedGapMesh (logClock)
 open PrimeRemainderGeometricHinge (lastCutoff)
 open PrimeRemainderHarmonicEntryReadback (mesh)
 open PrimeRemainderLocalMeshOperands (meshBase meshIncrement)
-open PrimeRemainderMeshChargePayment (chargeFloor chargeTarget)
+open PrimeRemainderMeshChargePayment (chargeTarget)
 open PrimeRemainderOriginalCenter (withOriginalCenter)
 open PrimeRemainderRationalModelComposition (scaledPrime)
 open PrimeRemainderRationalPhysicalEntryFold (physicalNumerator physicalDenominator)

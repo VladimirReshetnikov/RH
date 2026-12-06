@@ -28,7 +28,7 @@ open PrimeRemainderFixedGapMesh (logClock)
 open PrimeRemainderLocalMeshOperands (meshBase)
 open PrimeRemainderSignedLocalMean (tailCost)
 open PrimeRemainderVariableFiniteEulerName (raw_margin_le_uniform_column_cost uniformColumnCost)
-open PrimeRemainderVariableFiniteTransform (transformedObservation workingPrecision)
+open PrimeRemainderVariableFiniteTransform (transformedObservation)
 open PrincipalRightVaryingMomentName (momentClock)
 open RetainedMobiusRightStripLower (denominatorLinear)
 

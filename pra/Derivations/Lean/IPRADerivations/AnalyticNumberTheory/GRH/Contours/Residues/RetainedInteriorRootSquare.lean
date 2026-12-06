@@ -16,8 +16,7 @@ open GaussianRationalHorner (canonical canonical_unique represents ofGaussian_re
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalSyntheticDivision (rescale_to)
 open RetainedHorizontalContourGeometry (centered)
-open RetainedRectangleRootSelection (crossingSyntax crossingBit crossing_bit_iff crossing_bit_scale)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (formula)
+open RetainedRectangleRootSelection (crossingBit crossing_bit_iff crossing_bit_scale)
 open QuarticTaylorCoefficientProgram (anchor)
 open scoped Fm
 

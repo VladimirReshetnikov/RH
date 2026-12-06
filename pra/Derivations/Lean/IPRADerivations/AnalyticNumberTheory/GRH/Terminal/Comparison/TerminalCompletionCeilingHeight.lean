@@ -19,7 +19,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RationalPrimeProductHeight (powerCaps 
 open GaussianCoefficientNameBounds (unit)
 open GaussianGammaCanonicalExponent (constantF)
 open GaussianNameArithmetic (addF addData)
-open GaussianNameEquivalence (crossEquivalent cross_refl)
+open GaussianNameEquivalence (cross_refl)
 open GaussianNamedExponentialCeiling (ceilingNumerator ceilingDenominator)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianPositiveRationalLogarithm (source logF name_regular)

@@ -19,7 +19,6 @@ open GaussianRationalHorner (ofGaussian_canonical positive_product qadd)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qsub_congr)
-open GaussianReciprocalHorner (qadd_commutative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

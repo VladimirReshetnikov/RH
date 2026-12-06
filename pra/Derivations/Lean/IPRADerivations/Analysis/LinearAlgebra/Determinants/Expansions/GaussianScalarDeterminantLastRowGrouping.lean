@@ -18,14 +18,15 @@ namespace LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowGrouping
 
 open_ipra
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count words)
-open LeanProofs.IPRA.Foundations.RuntimePermutationPacking (grid unpackRank unpack_spec pack_unpack unpack_pack successor_count column minorRank minorWord)
+open LeanProofs.IPRA.Foundations.RuntimePermutationPacking (grid unpackRank unpack_spec pack_unpack
+  unpack_pack successor_count column minorWord)
 open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (packingF packing_bound)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInsertion (insertedWord)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianRationalFiniteSum (sum sum_index_congr termsEqual)
 open GaussianRationalBlockSums (blockTotal sum_blocks)
 open GaussianRationalPermutationSum (boundedRange inverseLaw mappedBody)
-open GaussianScalarDeterminant (scalarDet signedBody signedTerm rawProduct)
+open GaussianScalarDeterminant (scalarDet signedBody rawProduct)
 open GaussianPolynomialDeterminantTerms (signPoint)
 open GaussianRationalHorner (qmul)
 

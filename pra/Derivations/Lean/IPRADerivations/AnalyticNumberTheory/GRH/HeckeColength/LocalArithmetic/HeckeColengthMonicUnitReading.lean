@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 open HeckeColengthMonicTensor
   (monicPowerWord monicProductWord subst_monicProductWord monic_product_table_at)
-open HeckeColengthPackedMinor (width modulus residuePacket)
+open HeckeColengthPackedMinor (width modulus)
 open HeckeColengthPivotMatrix (pivotMatrix unitVector)
 open HeckeColengthRawPivotUnitReading (raw_packet_pivot_determinant)
 open HeckeColengthPackedProducts (productTable)

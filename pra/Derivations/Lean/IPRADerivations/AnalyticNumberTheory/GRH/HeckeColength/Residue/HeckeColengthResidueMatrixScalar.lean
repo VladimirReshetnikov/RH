@@ -9,18 +9,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueMatrixSca
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup subst_table)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthCarryCoefficientSum (carryDotSum dotBody dotData subst_dotData dot_body_at)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
+open HeckeColengthCarryCoefficientSum (carryDotSum dotBody dotData dot_body_at)
+open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPackedProducts (productTable)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive)
-open HeckeColengthResidueAlgebra (productVector subst_productVector)
+open HeckeColengthResidueAlgebra (productVector)
 open HeckeColengthResidueMatrixProduct (residueMatrixProductDims residue_matrix_product_dims_at)
 open HeckeColengthResidueScalar (product_vector_scale_left monic_product_vector_scale_right)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open TerminalJetResidueProducts (rem_sum_factor)
 
 set_option autoImplicit false

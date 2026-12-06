@@ -13,7 +13,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open HeckeColengthCoefficientPrefix (carryCoefficientPrefix)
 open HeckeColengthCoefficientValuation
   (monic_coefficient_prefix_det_digits_below_precision monic_coefficient_prefix_det_valuation)
-open HeckeColengthColumnPrefixDeterminant (columnExponentSum column_exponent_le_sum determinantDigit subst_columnExponentSum)
+open HeckeColengthColumnPrefixDeterminant (columnExponentSum column_exponent_le_sum determinantDigit)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
 open HeckeColengthMixedRadixRawMatrix (rawMatrixOrder)
 open HeckeColengthMixedRadixRawMinor (mixed_radix_raw_packet_fields)

@@ -18,7 +18,7 @@ open GaussianRationalDistanceOrder
 open GaussianRationalMetric (bounded distanceBounded)
 open RawCharacterCommonTaylorRow (actual_mesh_later actual_terms_later meshPrecisionAtRadius observationClockAtRadius)
 open RawCharacterHarmonicExponentialReading (anchorTaylorRow weighted_phase_against_taylor_row_uniform)
-open RawCharacterTaylorMeshRetiming (actualRowMesh actualRowDegree rowAt row_mesh_distance_at_radius)
+open RawCharacterTaylorMeshRetiming (actualRowMesh actualRowDegree row_mesh_distance_at_radius)
 open RawCharacterWeightedPhaseAgreement (displacement)
 open RetainedExponentialFoldComparison (finiteWeight)
 open PrincipalWeightedRowBudget (outer original_weighted_row_tail)

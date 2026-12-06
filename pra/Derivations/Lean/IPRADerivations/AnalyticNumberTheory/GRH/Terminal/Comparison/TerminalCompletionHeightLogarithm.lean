@@ -22,7 +22,6 @@ open GaussianNamedPositiveExponentialOrder (realOrder real_order_at)
 open GaussianNamedPositiveLogarithmScale (exact_rational_axis sum_axis)
 open GaussianPositiveRationalLogarithm (source logF expF expData fraction radius exponential_input exponential_fraction
   exponential_regular)
-open GaussianRadiusExponentialName (input)
 open GaussianRationalHorner (qmul canonical_unique ofGaussian_canonical ofGaussian_represents qmul_canonical qmul_represents
   represents_congr positive_product)
 open GaussianCoefficientNameBounds (unit unit_positive)

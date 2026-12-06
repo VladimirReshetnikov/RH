@@ -18,8 +18,8 @@ open PrimePowerCutoffTable
     cutoff_lists_candidate cutoff_table_row cutoff_retained)
 open RetainedPrimePowerCoefficients
   (base exponent indicator coefficient indicator_support coefficient_at_power subst_coefficient)
-open ChangedLevelCharacterSamples (sample subst_sample)
-open ComplexPhase (logSample subst_logSample)
+open ChangedLevelCharacterSamples (sample)
+open ComplexPhase (logSample)
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 

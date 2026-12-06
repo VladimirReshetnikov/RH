@@ -18,7 +18,7 @@ open GaussianRationalSyntheticDivision (qmul_congr qsub_congr rescale_to qone_ca
 open GaussianRationalReciprocal (qone reciprocal qone_represents_scaled reciprocal_canonical bound_congr)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalRoundedPower (multiplication_difference distance_mul_left_one)
+open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower reciprocal_identity_of_lower)
 open RetainedHorizontalContourGeometry (centered point)
 open RetainedInteriorRootSquare (realPositive realNegative imagPositive imagNegative)

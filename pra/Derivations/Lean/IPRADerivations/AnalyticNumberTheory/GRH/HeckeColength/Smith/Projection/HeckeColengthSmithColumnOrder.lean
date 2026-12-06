@@ -11,11 +11,9 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounded_reflection)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot slot_bound slot_strict)
-open HeckeColengthSmithBasisPrefix (smithBasisPivotColumn)
-open HeckeColengthSmithElimination (smithElimination smithStateField subst_smithElimination subst_smithStateField)
+open HeckeColengthSmithElimination (smithElimination smithStateField subst_smithStateField)
 open HeckeColengthSmithEliminationWidth (smith_elimination_width smith_elimination_width_succ)
-open HeckeColengthSmithSourceColumns (smithColumnAdvance smithColumnPrefix
-  subst_smithColumnPrefix subst_smithColumnAdvance smith_column_advance_at
+open HeckeColengthSmithSourceColumns (smithColumnAdvance smithColumnPrefix smith_column_advance_at
   smith_column_prefix_zero_at smith_column_prefix_succ)
 
 set_option autoImplicit false

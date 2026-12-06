@@ -11,9 +11,9 @@ over the same finite scalar ring used by the selected determinant.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicArithmeticReading
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open StandardArithmetic (eval_eq eval_eq_single eval_inst2 eval_sumF eval_quo eval_rem eval_pw
-  eval_succ eval_add eval_mul eval_monus holds_lt holds_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
+open StandardArithmetic (eval_eq eval_inst2 eval_sumF eval_quo eval_rem eval_pw eval_succ eval_add eval_mul
+  eval_monus holds_lt holds_le)
 open StandardGaussianFiniteFolds (eval_numeral)
 open Polynomial (monomial coeff_monomial coeff_mul)
 open scoped BigOperators Polynomial

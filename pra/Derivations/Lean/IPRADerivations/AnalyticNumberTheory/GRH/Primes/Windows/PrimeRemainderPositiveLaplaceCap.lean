@@ -18,7 +18,7 @@ open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale
 open GaussianPositiveExponentialOrder (radius_real_representation)
 open GaussianPositiveRealArithmetic (positiveTerms)
 open GaussianRationalFiniteSum (sum subst_sum)
-open GaussianRationalFubini (column columnSumBody columnFirst subst_column column_sum_at column_sum_body_at)
+open GaussianRationalFubini (columnSumBody column_sum_at)
 open GaussianRationalHorner (qadd qzero canonical_unique ofGaussian_canonical zero_represents)
 open GaussianRationalMetric (comparison_of_cleared)
 open GaussianRationalSyntheticBounds (add_monotone)

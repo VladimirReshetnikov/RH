@@ -17,7 +17,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftPoleGrid
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.BoundedSyntax
   (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
 open GaussianRationalMetric (qsub subst_qsub)

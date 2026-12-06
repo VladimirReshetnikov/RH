@@ -7,10 +7,9 @@ native dual matrix product's inner sum. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageTraceNumeratorContraction
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimeWordAppend (divide_spec)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA (rowB oB pB oB_at fubini inst2_rowB congrInst3)
 open HeckeColengthAverageOrbitBorder (orbitMinorTable subst_orbitMinorTable)
@@ -29,7 +28,6 @@ open HeckeColengthResidueDeterminantCongruence (residue_determinant_matrix_congr
 open HeckeColengthResidueMatrixProduct (residueMatrixProductDims subst_residueMatrixProductDims)
 open HeckeColengthResidueMatrixRelation (equal_residue_matrices_intro matrixEntryContext
   matrix_entry_row_bound matrix_entry_column_bound shiftThree)
-open HeckeColengthSelectedDeterminant (residue_word_vector_at)
 
 set_option autoImplicit false
 set_option maxHeartbeats 640000

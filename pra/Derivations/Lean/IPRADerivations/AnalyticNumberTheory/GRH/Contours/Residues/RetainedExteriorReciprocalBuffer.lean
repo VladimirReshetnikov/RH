@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedExteriorReciprocalBuf
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (evaluate qmul qadd qzero qmul_canonical qadd_canonical positive_product)
+open GaussianRationalHorner (evaluate qmul qadd qzero qmul_canonical positive_product)
 open GaussianRationalMetric (qsub qnegative qnegative_canonical qsub_canonical bounded distanceBounded)
 open GaussianRationalReciprocal (qone reciprocal reciprocal_canonical bound_congr bounded_product_one_left)
 open GaussianRationalSyntheticDivision
@@ -21,7 +21,7 @@ open GaussianRationalLowerBounds (lower lower_congr product_lower inverse_bound 
 open GaussianRationalCoefficientScaling (qmul_add scaled scaled_length evaluation_linearity)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalFiniteGeometric (geometricSum subst_geometricSum)
+open GaussianRationalFiniteGeometric (geometricSum)
 open GaussianNameArithmetic (sum_difference sum_difference_cancel_right)
 open GaussianMomentReflection (negative_right_product)
 open GaussianRationalRoundedPower (multiply_distance_bound)

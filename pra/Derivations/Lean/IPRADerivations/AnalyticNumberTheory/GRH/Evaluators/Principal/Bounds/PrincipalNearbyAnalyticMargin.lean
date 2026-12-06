@@ -9,7 +9,7 @@ set_option maxHeartbeats 220000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalNearbyAnalyticMargin
 
 open DirichletCharacter Metric MeromorphicOn
-open ComplexQuarticBoxCover (InBox left)
+open ComplexQuarticBoxCover (InBox)
 open WiderBoxMargin (InWiderBox offset majorant majorant_pos)
 open WiderBoxCountedMargin (disk_margin)
 open BlaschkeDiskFactorization (roots mem_roots_iff mem_closedBall_of_mem_roots)

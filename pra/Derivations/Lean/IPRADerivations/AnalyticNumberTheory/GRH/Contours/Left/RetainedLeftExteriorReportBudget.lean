@@ -22,7 +22,6 @@ open RetainedLeftExteriorFoldBudget (assignedBinIndex exteriorRowCost exteriorCo
   subst_exteriorCostData exterior_cost_at)
 open RetainedLeftReportCellTransport (reportIndex lower_reflected_report_index upper_shifted_report_index
   center_report_index)
-open RetainedLeftReportCostAggregation (subst_heightNumerator)
 open RetainedLeftReportRowSum (left_row_sum_le_report)
 open RetainedLeftWeightedLocalRows (assignedBinData assignedBinWeight)
 open RetainedRectangleRootSelection (heightNumerator)

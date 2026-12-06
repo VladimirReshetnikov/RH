@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPivotUnitReading
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open HeckeColengthPackedMinor
   (modulus width order unitWord augmentedCell subst_augmentedCell augmented_cell_at
     augmented_coordinate_identity identityCoordinate)

@@ -21,9 +21,8 @@ open TerminalBorderingReading (read_eqb)
 open TerminalInterlacingWords (interlacingCount interlacingWords)
 open TerminalSourceFamilyStage (nextFamily)
 open TerminalSourceFamilyStageReading (WordMember read_next_family_members)
-open TerminalSourceFamilyTable (profile restoreRows tableSize seedCell emptyFilling childAt childTable
-  childAddress familyAt familyTable stageCell family_at_zero family_at_succ seed_cell_length
-  seed_cell_at child_table_at)
+open TerminalSourceFamilyTable (profile restoreRows tableSize seedCell emptyFilling childTable childAddress
+  familyAt familyTable family_at_zero family_at_succ seed_cell_length seed_cell_at child_table_at)
 open TerminalSourceFamilyTableBounds (child_address_bounded)
 open StandardArithmetic (eval_zero holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)

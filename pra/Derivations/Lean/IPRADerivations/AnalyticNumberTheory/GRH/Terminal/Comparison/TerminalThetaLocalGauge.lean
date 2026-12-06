@@ -17,8 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalThetaLocalGauge
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open StandardGaussian (readGaussian)
-open TerminalFiniteAlgebraEmbedding (basisProductEntry basisProductVector readBasisVector basis_product_reads_mul)
+open TerminalFiniteAlgebraEmbedding (basisProductVector readBasisVector basis_product_reads_mul)
 open TerminalFiniteAlgebraRowAction (basisDotVector basis_dot_reads_sum_mul)
 open TerminalFiniteRationalAlgebra (rationalBasisImages rationalBasisTable rationalBasisVector
   rational_basis_embedding_law read_rational_basis_vector)

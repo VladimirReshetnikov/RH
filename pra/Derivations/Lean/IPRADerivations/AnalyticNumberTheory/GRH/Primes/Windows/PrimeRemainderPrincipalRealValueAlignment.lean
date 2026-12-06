@@ -10,7 +10,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPrincipalRealVa
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianDyadicRowTail (cutoff)

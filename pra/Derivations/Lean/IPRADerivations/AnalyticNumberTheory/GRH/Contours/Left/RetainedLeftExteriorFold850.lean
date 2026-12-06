@@ -22,8 +22,8 @@ open RetainedLeftComputedBinMask (radiusTable subst_radiusTable)
 open RetainedLeftBinDiskCount (binCount subst_binCount)
 open RetainedLeftBinMask (mask dataTable subst_dataTable)
 open RetainedLeftExactLogRemainder (exterior_row_bound_850)
-open RetainedLeftExteriorFoldBudget (assignedBinIndex binCap subst_binCap signedBinCaps subst_signedBinCaps
-  bin_cap_at assigned_exterior_row_of_side actual_exterior_fold_of_row)
+open RetainedLeftExteriorFoldBudget (assignedBinIndex signedBinCaps subst_signedBinCaps bin_cap_at
+  assigned_exterior_row_of_side actual_exterior_fold_of_row)
 open RetainedLeftMaskedPoleFold (exteriorFold signedWeightBounds)
 open RetainedLeftWeightedLocalRows (assignedBinWeight)
 open RetainedLeftWeightedScore (binCaps)

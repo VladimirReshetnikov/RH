@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalChargePayme
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
-open RetainedHorizontalReportCharge (chargeArgument denominator upperNumerator lowerNumerator denominator_positive)
+open RetainedHorizontalReportCharge (chargeArgument denominator upperNumerator denominator_positive)
 open RetainedLeftCommonCharge (chargeDenominator chargeNumerator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -15,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
-open LeanProofs.IPRA.Foundations.FiniteQueryDemand (finiteMaximum finiteMaximum_at subst_finiteMaximum)
+open LeanProofs.IPRA.Foundations.FiniteQueryDemand (finiteMaximum finiteMaximum_at)
 open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_right)
 open RetainedKernelNumeratorPolynomial (mesh degreeCount)
 open RetainedPerronNumeratorPolynomial (numeratorBuffer)

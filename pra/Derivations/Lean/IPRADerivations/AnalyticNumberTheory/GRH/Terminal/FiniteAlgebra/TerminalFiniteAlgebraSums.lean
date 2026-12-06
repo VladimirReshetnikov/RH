@@ -14,7 +14,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms termValue)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum subst_sum)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul subst_qmul)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode sequence_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open ComplexPhaseReading (read_qmul)
 open StandardArithmetic (eval_eq_single holds_lt)

@@ -15,26 +15,23 @@ set_option maxHeartbeats 1650000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaRationalWendelUniformLog
 
 open_ipra
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaEulerRationalLogOrder (order_refl)
 open GaussianGammaRationalFractionalChord (harmonicF)
 open GaussianGammaRationalUnscaledChord (fractionalData fractional_regular)
 open GaussianGammaRationalLogGautschi (ratioExponentData)
-open GaussianGammaRationalLogWendel (relativeExponentF relativeExponentData relative_exponent_regular log_ratio_sum)
-open GaussianGammaRationalWendelBoundary (difference_cross harmonic_one fractional_zero zero_data_cross
-  relative_zero_step relative_full_step lower_zero_step)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiplyModulus multiply_at)
+open GaussianGammaRationalLogWendel (relativeExponentF relativeExponentData log_ratio_sum)
+open GaussianGammaRationalWendelBoundary (difference_cross harmonic_one fractional_zero relative_zero_step
+  relative_full_step lower_zero_step)
+open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (negativeF negativeData negative_fast zeroF zero_fast zero_at add_zero_left)
+open GaussianNameRingLaws (negativeF negativeData negative_fast zeroF zero_fast add_zero_left)
 open GaussianNamedDifference (name_regular)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianNamedRealOrderLinear (negative_constant negative_order fractional_order)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qzero qmul qmul_canonical positive_product)
+open GaussianRationalHorner (qzero positive_product)
 open GaussianRationalMetric (qsub)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
-open GaussianStirlingGammaLogarithm (source)
 open GaussianStirlingMultiplicativeBoundsLog (constant_order fractions_order logarithm_rectangles)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

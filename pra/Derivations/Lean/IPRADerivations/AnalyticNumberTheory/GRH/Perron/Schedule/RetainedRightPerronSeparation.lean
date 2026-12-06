@@ -21,17 +21,17 @@ open GaussianInverseBinomialRows (negative_congr negative_product)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalFiniteSum (sum sum_congr_bounded termsEqual multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalFubini (row rowBody row_entry rowFirst rowSumBody row_sum_at
-  column columnBody column_entry columnFirst columnSumBody column_sum_at fubini)
+open GaussianRationalFubini (row rowBody row_entry rowSumBody row_sum_at column columnBody column_entry
+  columnFirst columnSumBody column_sum_at fubini)
 open GaussianRationalSumSegments (segment segment_lookup subst_segment)
-open ComplexQuarticVariation (weightedPhase subst_weightedPhase)
+open ComplexQuarticVariation (weightedPhase)
 open ComplexQuarticDyadicTail (dyadic subst_dyadic)
 open RetainedPrimePowerEulerName (clock charClock shell subst_clock subst_charClock subst_shell sample_at)
-open RetainedPrimePowerEulerLine (prefixSample body body_at term subst_term)
+open RetainedPrimePowerEulerLine (prefixSample body body_at term)
 open RetainedPrimePowerCoefficients (coefficient subst_coefficient)
 open RetainedRightContourRootSum (rowWeight weightRows weight_lookup subst_weightRows)
 open RetainedRightContourValueTransfer (productBody product_at window_index)
-open RetainedRightContourEulerRows (signedEulerWindow signedEulerValue signedEulerRows subst_signedEulerRows
+open RetainedRightContourEulerRows (signedEulerWindow signedEulerRows subst_signedEulerRows
   signed_euler_row_at)
 open scoped Fm
 

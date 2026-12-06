@@ -17,8 +17,7 @@ open GaussianRationalFiniteSum (sum subst_sum multiplyBody multiply_body_at)
 open GaussianRationalConjugation (point subst_point point_congr point_mul point_add point_zero point_involution_canonical
   point_represents point_canonical)
 open GaussianRationalConjugationFiniteOperations (point_sum pointBody point_body_at)
-open GaussianRationalHorner (qadd qmul qzero subst_qadd subst_qmul canonical_unique ofGaussian_canonical
-  represents_congr)
+open GaussianRationalHorner (qadd qmul qzero subst_qmul canonical_unique ofGaussian_canonical represents_congr)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_represents)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open GaussianRationalCoefficientScaling (qmul_add)

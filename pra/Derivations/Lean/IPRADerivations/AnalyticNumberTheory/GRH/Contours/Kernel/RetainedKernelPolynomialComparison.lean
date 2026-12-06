@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Probability.Variance (ad)
 open GaussianRationalHorner (qmul qzero qmul_canonical)
-open GaussianRationalMetric (qsub bounded distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal reciprocal_canonical bound_congr)
 open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)

@@ -6,19 +6,16 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalR
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceFamilyShapeReading
 
 open_ipra exports
-open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations
-open MasterCertificate (entry entry_congr sequence subst_sequence)
+open MasterCertificate (entry entry_congr sequence)
 open SequenceComposition (empty)
 open RuntimePermutationWords (radixBody vectorBody data vector_at places)
-open TerminalBorderingColumns (inputs subst_inputs)
-open TerminalBorderingReading (read_eqb)
+open TerminalBorderingColumns (inputs)
 open TerminalSourceHeightWords (heightSpace heightRadix decodedHeights heightWord boundedHeights
-  height_decode_canonical height_word_bound bounded_height_at subst_heightSpace subst_decodedHeights)
+  height_decode_canonical height_word_bound bounded_height_at)
 open TerminalSourceFamilyTable (shape horizon columns rowColours columnColours tableSize profile
   restoreRows familyAt familyTable)
-open TerminalSourceFamilyStageReading (WordMember)
 open TerminalSourceFamilyTableReading (PackedSourceFamily read_family_table_members member_congr)
 open TerminalRecursiveSourceFamily (SourceShape assignment value heightAtCode sourceProfile restoredRows HeightWithin)
 open TerminalSignedTableReading (constant_vector_sequence)

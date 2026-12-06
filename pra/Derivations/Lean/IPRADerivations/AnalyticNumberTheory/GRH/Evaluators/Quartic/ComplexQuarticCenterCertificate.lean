@@ -19,14 +19,13 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open StandardArithmetic
 open ComplexQuarticBoxCover (centerGuard)
-open ComplexQuarticCauchyName (precision stageValue)
+open ComplexQuarticCauchyName (precision)
 open ComplexQuarticCauchyReading (Valid eval_source standardCost eval_errorConstant read_stageValue)
 open ComplexQuarticNameMargin (guards cutoff marginNumerator marginDenominator)
 open ComplexQuarticRectangle (rectangleNumerator rectangleDenominator)
 open ComplexQuarticTableReading (argument standardPrefix periodCutoff dyadicPrefix_LFunction_error)
 open QuarticCharacterReading (character eval_qchP)
 open GaussianCoefficientNameBounds (unit)
-open StandardGaussian (readGaussian)
 
 def centerCost (m R : ℕ) : ℕ := 2*(4*m+1)+(2*standardCost m R+4*(4*m+1))
 

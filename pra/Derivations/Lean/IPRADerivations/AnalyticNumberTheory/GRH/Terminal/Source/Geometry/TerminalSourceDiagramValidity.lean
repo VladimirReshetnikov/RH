@@ -6,8 +6,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFilling
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceDiagramValidity
 
 open_ipra exports
-open LeanProofs.ConciseIPRA (TermModel)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarFields)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open StandardArithmetic (holds_lt)
@@ -16,7 +14,7 @@ open TerminalDiagramRadix (prove_filling_valid_at_numerals)
 open TerminalFillingMarkingValidity (holds_bounded_all encoded_marking_valid)
 open TerminalFillingDiagramGrid (markedRowsValid)
 open TerminalFillingMinorAction (selectionIn)
-open TerminalFillingProductAction (dimension height columnValid fillingValid subst_columnValid)
+open TerminalFillingProductAction (dimension height fillingValid subst_columnValid)
 open TerminalSourceDiagram
   (PrefixDiagram Assignment sourceDiagramCode coded_height_at coded_dimension_at coded_row_prefix_at coded_column_prefix_at)
 open TerminalSourceDiagramLayout (sourceColumn sourceCodeLayout)

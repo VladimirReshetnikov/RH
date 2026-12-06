@@ -6,9 +6,9 @@ so a changed column changes the same factor in every retained word. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueDeterminantColumnLinearity
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count digit digit_bound subst_count subst_digit)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count digit digit_bound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthResidueDeterminant (factorAddition subst_factorAddition product_term_one_factor_add
   residueDeterminant residue_determinant_add_terms_at)

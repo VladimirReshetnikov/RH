@@ -19,10 +19,10 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (bit formula bounded_reflection)
 open ComplexQuarticGridProgram (originalGrid gridData)
 open ComplexQuarticCauchyReading (eval_errorConstant)
 open ComplexQuarticGridCertificate (centerStage certified_grid_of_margin)
-open ComplexQuarticBoxCover (InBox scale first)
+open ComplexQuarticBoxCover (InBox)
 open QuarticTaylorBudgets (strictBinaryLength read_strictBinaryLength)
 open QuarticCharacterReading (character eval_qchP)
-open StandardArithmetic (eval_mul eval_add eval_zero eval_succ eval_two eval_pw)
+open StandardArithmetic (eval_mul eval_add eval_succ eval_two eval_pw)
 open TerminalMarkedRankNumerals (prove_eq_at_numerals)
 
 variable {n : ℕ}

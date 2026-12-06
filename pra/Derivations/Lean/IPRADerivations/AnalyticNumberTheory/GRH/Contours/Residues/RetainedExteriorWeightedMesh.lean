@@ -13,7 +13,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianRationalHorner (qzero positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalL1 (rawDen raw_den_positive)
 open RetainedHorizontalContourGeometry (rowCount)
 open RetainedPoleMeshTranslation (Rotation)

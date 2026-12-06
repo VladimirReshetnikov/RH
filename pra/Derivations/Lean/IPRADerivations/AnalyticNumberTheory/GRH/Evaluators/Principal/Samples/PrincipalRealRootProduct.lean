@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRealRootProduct
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (positive_product)
 open RationalNonnegativePowerOrder (natural_power_order_reflect)
 variable {n : ℕ} {Γ : List (Fm PTm n)}

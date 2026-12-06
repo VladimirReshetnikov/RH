@@ -14,7 +14,7 @@ open LeanProofs.IPRA.Analysis
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open ComplexQuarticDyadicTail (dyadic)
 open CountedGridResolutionTerm (resolutionT)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (positive_product)

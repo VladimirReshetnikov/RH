@@ -25,7 +25,7 @@ open GaussianRationalParameterTelescope (forward_at localRows local_error)
 open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianRationalSyntheticDivision (qone qsub_congr qmul_congr)
 open GaussianNamedDifferenceQuotient (inverse inverse_bound actual_inverse separated scale_distance)
-open PrimeRemainderMellinPowerCell (panel value clockCost numerator denominator primitive_cell)
+open PrimeRemainderMellinPowerCell (panel clockCost numerator denominator primitive_cell)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

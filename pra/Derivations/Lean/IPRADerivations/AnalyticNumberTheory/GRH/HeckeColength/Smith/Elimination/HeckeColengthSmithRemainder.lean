@@ -8,12 +8,12 @@ computed Smith shear and the original ordered deletion. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithRemainder
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot slot_bound)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthCarryDivisibility (product_rem_zero_of_divisible)
-open HeckeColengthNormalizedColumn (divisibleResidueRow subst_divisibleResidueRow divisible_residue_row_at)
+open HeckeColengthNormalizedColumn (divisibleResidueRow divisible_residue_row_at)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (negativeWord)
@@ -22,8 +22,8 @@ open HeckeColengthPrimePrecision (rem_of_multiple_precision)
 open HeckeColengthResidueAdd (sum_vector_at)
 open HeckeColengthResidueAlgebra (productVector)
 open HeckeColengthResidueOrderedMinor (orderedResidueMinor ordered_residue_minor_cell_at)
-open HeckeColengthSmithClearing (smithRowClear subst_smithRowClear smith_row_clear_pivot_at
-  smith_row_clear_nonpivot_at smithTranspose smith_transpose_at smithCrossClear)
+open HeckeColengthSmithClearing (smithRowClear smith_row_clear_pivot_at smith_row_clear_nonpivot_at
+  smithTranspose smith_transpose_at smithCrossClear)
 
 set_option autoImplicit false
 set_option maxHeartbeats 730000

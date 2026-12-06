@@ -15,7 +15,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry sequence sequence_decode subst_sequence sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length sequence_congr_bounded)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open StandardArithmetic (eval_eq eval_eq_single eval_ap2 holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral)
 open RuntimeDeterminantPermutationReading (eval_entry)

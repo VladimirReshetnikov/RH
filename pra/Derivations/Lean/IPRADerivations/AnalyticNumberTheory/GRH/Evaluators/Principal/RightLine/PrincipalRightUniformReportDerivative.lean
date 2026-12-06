@@ -23,7 +23,6 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalHorner (qadd qmul qzero canonical canonical_pair qadd_canonical positive_product evaluate)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalPowerDifference (bounded_sum_same)
-open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_zero_right qadd_sub_cancel)
 open GaussianRationalTranslation (evaluate_congr)

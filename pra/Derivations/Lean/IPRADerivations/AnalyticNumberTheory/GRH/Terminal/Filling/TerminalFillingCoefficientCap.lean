@@ -15,11 +15,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingCoefficientCap
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Analysis.RationalSupMetric (denominatorOf numeratorOf)
+open LeanProofs.IPRA.Analysis.RationalSupMetric (denominatorOf)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic (holds_le eval_succ eval_add)
-open StandardGaussian (readGaussian readRational readInteger)
+open StandardGaussian (readGaussian)
 open TerminalDiagramRadix (diagramRadix subst_diagramRadix diagram_labels_in first_projection_le
   second_projection_le entry_le_code)
 open TerminalFillingDeterminantReading (fillingLabelsIn)

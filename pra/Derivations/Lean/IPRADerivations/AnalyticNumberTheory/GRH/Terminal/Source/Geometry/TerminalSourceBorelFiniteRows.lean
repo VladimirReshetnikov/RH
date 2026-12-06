@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceBorelFiniteRows
 open_ipra exports
 open MvPolynomial
 open TerminalSourceBorel (borelMul nabla mem_nabla)
-open TerminalSourceBorelRows (eraseRows keptPolynomials mem_keptPolynomials rename_mem_nabla)
+open TerminalSourceBorelRows (eraseRows mem_keptPolynomials rename_mem_nabla)
 open TerminalSourceBorelCoefficient (sourceSpace compiled_family_span_eq_source_space)
 open TerminalSourceBorelWeights (sourceWeight)
 open TerminalRecursiveSourceFamily (SourceShape rowColour assignment)

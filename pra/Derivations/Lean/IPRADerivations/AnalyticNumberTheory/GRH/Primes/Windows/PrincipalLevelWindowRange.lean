@@ -9,7 +9,7 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalLevelWindowRange
 
 open_ipra
-open PrimeRemainderAdmissibleMultiple (baseExponent base_exponent_upper weightBase weight_base_window)
+open PrimeRemainderAdmissibleMultiple (base_exponent_upper weightBase weight_base_window)
 open PrimeRemainderPrincipalPrimeWindows (lower upper window_bounds)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
