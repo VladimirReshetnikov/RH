@@ -71,6 +71,50 @@ theorem stored_slope_value (data : Data) (x : PTm n) :
   simp only [withHarmonicSlope,harmonicSlope,scalarAt,PTm.subst_mul,PTm.subst_monus,subst_ap2,PTm.subst_num,
     PTm.subst_succ,PTm.subst_zero]
 
+/-- Ordinary cutoff readiness also supplies the weaker arithmetic
+guards used by the literal source and chosen moment. -/
+theorem source_guards_of_floor_ready (data : Data) (x : PTm n)
+    (ready : Γ ⊢[PRAAx] floorSourceReady data x) :
+    let S := scalarAt data.grid.denominator x
+    let M := scalarAt data.arithmetic.mesh x
+    let L := scalarAt data.arithmetic.horizon x
+    let X := scalarAt (lastCutoff data.grid data.horizon) x
+    Γ ⊢[PRAAx] le one M ⋏ le (M*succ S) L ⋏ le (M*X) L ⋏
+      le (M*pw two (two*(two*X))) L := by
+  intro S M L X
+  have mesh := ready.andE₁
+  have slope : Γ ⊢[PRAAx] le (M*succ S) L :=
+    le_trans (mul_le_mul_left M (le_add_right (succ S) S)) ready.andE₂.andE₁
+  have range : Γ ⊢[PRAAx] le X (two*(two*X)) := by
+    have twice : Γ ⊢[PRAAx] le X (two*X) :=
+      le_congr (one_mul X) (.eqRefl _) (mul_le_mul_right X Common.one_le_two)
+    exact le_trans twice (mul_le_mul_left two twice)
+  have cut := le_trans (le_succ_self X)
+    (le_trans (RationalClosure.succ_le_two_pow X) (pw_le_pw_exp Common.one_le_two range))
+  have cheb := ready.andE₂.andE₂.andE₁
+  exact .andI mesh (.andI slope (.andI (le_trans (mul_le_mul_left M cut) cheb) cheb))
+
+/-- The ordinary rounding guards can use any later stored factorial
+that already pays the source's harmonic block and prime cutoff. -/
+theorem floor_source_at_paid_horizon (grid : Grid) (data : Data) (x b p : PTm n)
+    (hp : Γ ⊢[PRAAx] le (floorLogStage grid x b) p)
+    (meshRead : Γ ⊢[PRAAx] scalarAt data.arithmetic.mesh x ≐ mesh p)
+    (hM : Γ ⊢[PRAAx] le one (scalarAt data.arithmetic.mesh x)) :
+    let S := scalarAt data.grid.denominator x
+    let M := scalarAt data.arithmetic.mesh x
+    let L := scalarAt data.arithmetic.horizon x
+    let X := scalarAt (lastCutoff data.grid data.horizon) x
+    (Γ ⊢[PRAAx] le (horizon (succ S) S M) L) →
+    (Γ ⊢[PRAAx] le (M*pw two (two*(two*X))) L) →
+    (Γ ⊢[PRAAx] floorSourceReady (withHarmonicSlope data) x ⋏ le (meshBudget grid x b) M) := by
+  intro S M L X hSlope hCheb
+  have slope : Γ ⊢[PRAAx] scalarAt (withHarmonicSlope data).logSlope x ≐
+      harmonicSlope (scalarAt data.grid.scale x) S M L := by
+    rw [stored_slope_value]
+    exact .eqRefl _
+  exact .andI (.andI hM (.andI hSlope (.andI hCheb slope)))
+    (le_congr (.eqRefl _) meshRead.eqSymm (floor_mesh_payment grid x b p hp))
+
 /-- Give either source of the exact configured window its harmonic
 readiness and its integer floor mesh from the common later clock. -/
 theorem configured_floor_source (grid : Grid) (horizonTerm : PTm 1) (data : Data)
@@ -99,11 +143,6 @@ theorem configured_floor_source (grid : Grid) (horizonTerm : PTm 1) (data : Data
     (pw_le_pw_exp (Common.one_le_succ one) (mul_le_mul_left two (mul_le_mul_left two cap)))) pays.andE₂.andE₂
   have hCheb : Γ ⊢[PRAAx] le (M*pw two (two*(two*X))) L :=
     le_congr (congrMul meshRead.eqSymm (.eqRefl _)) horizonRead.eqSymm payment
-  have slope : Γ ⊢[PRAAx] scalarAt (withHarmonicSlope data).logSlope x ≐
-      harmonicSlope (scalarAt data.grid.scale x) (scalarAt data.grid.denominator x) M L := by
-    rw [stored_slope_value]
-    exact .eqRefl _
-  exact .andI (.andI hM (.andI hSlope (.andI hCheb slope)))
-    (le_congr (.eqRefl _) meshRead.eqSymm (floor_mesh_payment grid x b p hp))
+  exact floor_source_at_paid_horizon grid data x b p hp meshRead hM hSlope hCheb
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderWindowFloorReadiness
