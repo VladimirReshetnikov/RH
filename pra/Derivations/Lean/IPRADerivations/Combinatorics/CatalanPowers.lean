@@ -83,10 +83,11 @@ theorem allEq_intro {N x : PTm n}
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 L (var 0) (Syn.shift x) ≐ inst2 R (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] allB (eqB L R) N x ≐ one := by
-  refine all_intro (eqB L R) (.allI (.impI ?_))
+  refine all_intro (eqB L R) ?_
+  ipra_enter [hi]
   rw [inst2_eqB]
   exact .impI (one_ne_zero _
-    ((eqb_of_eq (.impE h.allOpen.wk Prf.hyp0)).wk.eqSymm.eqTrans Prf.hyp0))
+    ((eqb_of_eq (h.allOpen.wk.impE hi)).wk.eqSymm.eqTrans Prf.hyp0))
 
 end EqBit
 
@@ -176,8 +177,8 @@ theorem Tb_succ {k m N : PTm n} (h : Γ ⊢[PRAAx] le m N) :
     (congrNth (row_succ k N) (.eqRefl _)).eqTrans (nth_build eT _ (monus_le' h))
   rw [inst2_eT] at a
   refine a.eqTrans ((congrAp2 _ (congrSucc hm) (pair_congr hm (.eqRefl _))).eqTrans ?_)
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  simp only [shift_pair, shift_row]
+  refine sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hi] using [shift_row]
   exact c_at _ _ _ _
 
 /-! ## Independence of the bound -/
@@ -206,28 +207,17 @@ theorem indep_step_pt {k m N : PTm n}
     (hQ : Γ ⊢[PRAAx] allB (eqB iL iR) (succ N) (pairT k N) ≐ one) (h : Γ ⊢[PRAAx] le m N) :
     Γ ⊢[PRAAx] Tb (succ k) m N ≐ Tb (succ k) m (succ N) := by
   refine (Tb_succ h).eqTrans (.eqTrans ?_ (Tb_succ (le_trans h (le_succ_self N))).eqSymm)
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  have hQ' : (Γ.map Fm.shift) ⊢[PRAAx]
-      allB (eqB iL iR) (succ (Syn.shift N)) (pairT (Syn.shift k) (Syn.shift N)) ≐ one := by
-    simpa [Fm.shift, Syn.shift] using hQ.shift
-  have h' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift m) (Syn.shift N) := by
-    simpa [Fm.shift, Syn.shift] using h.shift
-  simp only [shift_pair, shift_succ]
-  have hi : (lt (var 0) (succ (Syn.shift m)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (monus (Syn.shift m) (var 0)) (succ (Syn.shift N)) :=
-    lt_succ_of_le (le_trans (monus_le_left _ _) h'.wk)
-  have e := allEq_elim iL iR hQ'.wk hi
+  refine sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hi] with [hQ, h]
+  have e := allEq_elim iL iR hQ (lt_succ_of_le (le_trans (monus_le_left _ (var 0)) h))
   exact (tb_at _ _ _ _).eqTrans ((congrMul (.eqRefl _)
     ((iL_at _ _ _).eqSymm.eqTrans (e.eqTrans (iR_at _ _ _)))).eqTrans (tb_at _ _ _ _).eqSymm)
 
 theorem indep_step {k N : PTm n} (hQ : Γ ⊢[PRAAx] allB (eqB iL iR) (succ N) (pairT k N) ≐ one) :
     Γ ⊢[PRAAx] allB (eqB iL iR) (succ N) (pairT (succ k) N) ≐ one := by
-  refine allEq_intro iL iR (.allI (.impI ?_))
-  have hQ' : (Γ.map Fm.shift) ⊢[PRAAx]
-      allB (eqB iL iR) (succ (Syn.shift N)) (pairT (Syn.shift k) (Syn.shift N)) ≐ one := by
-    simpa [Fm.shift, Syn.shift] using hQ.shift
-  simp only [shift_pair, shift_succ]
-  exact (iL_at _ _ _).eqTrans ((indep_step_pt hQ'.wk (le_of_lt_succ Prf.hyp0)).eqTrans
+  refine allEq_intro iL iR ?_
+  ipra_enter [hi] with [hQ]
+  exact (iL_at _ _ _).eqTrans ((indep_step_pt hQ (le_of_lt_succ hi)).eqTrans
     (iR_at _ _ _).eqSymm)
 
 /-- The induction formula of `indep_all`; variable `0 = k`. -/
@@ -236,20 +226,12 @@ abbrev indF (N : PTm n) : Fm PTm (n + 1) :=
 
 /-- The entries `m ≤ N` of the rows of bounds `N` and `N + 1` agree. -/
 theorem indep_all (k N : PTm n) : Γ ⊢[PRAAx] allB (eqB iL iR) (succ N) (pairT k N) ≐ one := by
-  have hall : Γ ⊢[PRAAx] Fm.all (indF N) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · have b : Γ ⊢[PRAAx] allB (eqB iL iR) (succ N) (pairT zero N) ≐ one := by
-        refine allEq_intro iL iR (.allI (.impI ?_))
-        simp only [shift_pair, shift_succ, shift_zero]
-        exact (iL_at _ _ _).eqTrans ((indep_base_pt (le_of_lt_succ Prf.hyp0)).eqTrans
-          (iR_at _ _ _).eqSymm)
-      simpa using b
-    · have st : (indF N :: Γ.map Fm.shift) ⊢[PRAAx]
-          allB (eqB iL iR) (succ (Syn.shift N)) (pairT (succ (var 0)) (Syn.shift N)) ≐ one :=
-        indep_step Prf.hyp0
-      simpa [subst_repl_shift, Syn.repl_zero] using st
-  have h2 := Prf.allE k hall
-  simpa [Syn.subst_inst_shift, Syn.inst_zero] using h2
+  ipra_qfind_at k with (indF N)
+  · refine allEq_intro iL iR ?_
+    ipra_enter [hi]
+    exact (iL_at _ _ _).eqTrans ((indep_base_pt (le_of_lt_succ hi)).eqTrans
+      (iR_at _ _ _).eqSymm)
+  · exact indep_step Prf.hyp0
 
 theorem indep_at {k m N : PTm n} (h : Γ ⊢[PRAAx] le m N) :
     Γ ⊢[PRAAx] Tb k m N ≐ Tb k m (succ N) :=
@@ -269,19 +251,10 @@ abbrev teF (k m : PTm n) : Fm PTm (n + 1) :=
   Tb (Syn.shift k) (Syn.shift m) (Syn.shift m + var 0) ≐ T (Syn.shift k) (Syn.shift m)
 
 theorem Tb_add (k m d : PTm n) : Γ ⊢[PRAAx] Tb k m (m + d) ≐ T k m := by
-  have hall : Γ ⊢[PRAAx] Fm.all (teF k m) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · have b : Γ ⊢[PRAAx] Tb k m (m + zero) ≐ T k m :=
-        congrTb (.eqRefl _) (.eqRefl _) (add_zero _)
-      simpa using b
-    · have st : (teF k m :: Γ.map Fm.shift) ⊢[PRAAx]
-          Tb (Syn.shift k) (Syn.shift m) (Syn.shift m + succ (var 0)) ≐
-            T (Syn.shift k) (Syn.shift m) :=
-        (congrTb (.eqRefl _) (.eqRefl _) (add_succ _ _)).eqTrans
-          ((indep_at (le_add_right _ _)).eqSymm.eqTrans Prf.hyp0)
-      simpa [subst_repl_shift, Syn.repl_zero] using st
-  have h2 := Prf.allE d hall
-  simpa [Syn.subst_inst_shift, Syn.inst_zero] using h2
+  ipra_qfind_at d with (teF k m)
+  · exact congrTb (.eqRefl _) (.eqRefl _) (add_zero _)
+  · exact (congrTb (.eqRefl _) (.eqRefl _) (add_succ _ _)).eqTrans
+      ((indep_at (le_add_right _ _)).eqSymm.eqTrans Prf.hyp0)
 
 /-- An entry does not depend on the bound of its row. -/
 theorem Tb_eq {k m N : PTm n} (h : Γ ⊢[PRAAx] le m N) : Γ ⊢[PRAAx] Tb k m N ≐ T k m :=
@@ -302,8 +275,8 @@ theorem T_zero (m : PTm n) : Γ ⊢[PRAAx] T zero m ≐ monus one m := Tb_zero (
 /-- `T(k + 1, m) = Σ_{i ≤ m} Cat_i T(k, m − i)`. -/
 theorem T_succ (k m : PTm n) :
     Γ ⊢[PRAAx] T (succ k) m ≐ ap2 (sumF tB) (succ m) (pairT k m) := by
-  refine (Tb_succ (le_refl m)).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
-  simp only [shift_pair, shift_succ]
+  refine (Tb_succ (le_refl m)).eqTrans (sum_congr_bounded _ _ _ _ _ ?_)
+  ipra_enter [hi]
   exact (tb_at _ _ _ _).eqTrans ((congrMul (.eqRefl _) (Tb_eq (monus_le_left _ _))).eqTrans
     (t_at _ _ _).eqSymm)
 
@@ -324,25 +297,19 @@ abbrev czF : Fm PTm (n + 1) := T (var 0) zero ≐ one
 
 /-- `T(k, 0) = 1`. -/
 theorem T_col_zero (k : PTm n) : Γ ⊢[PRAAx] T k zero ≐ one := by
-  have hall : Γ ⊢[PRAAx] Fm.all (czF (n := n)) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · have b : Γ ⊢[PRAAx] T (zero : PTm n) zero ≐ one := (T_zero zero).eqTrans (monus_zero one)
-      simpa using b
-    · have st : (czF (n := n) :: Γ.map Fm.shift) ⊢[PRAAx] T (succ (var 0)) zero ≐ one :=
-        col_zero_step Prf.hyp0
-      simpa [subst_repl_shift, Syn.repl_zero] using st
-  have h2 := Prf.allE k hall
-  simpa [Syn.subst_inst_shift, Syn.inst_zero] using h2
+  ipra_qfind_at k with (czF (n := n))
+  · exact (T_zero zero).eqTrans (monus_zero one)
+  · exact col_zero_step Prf.hyp0
 
 /-- `T(1, m) = Cat_m`. -/
 theorem T_one (m : PTm n) : Γ ⊢[PRAAx] T (succ zero) m ≐ cat m := by
   have s₁ := T_succ (Γ := Γ) zero m
   have s₂ := sum_succ' (Γ := Γ) tB m (pairT zero m)
   have z : Γ ⊢[PRAAx] ap2 (sumF tB) m (pairT zero m) ≐ zero := by
-    refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-    simp only [shift_pair, shift_zero]
+    refine sum_zero_of_bounded _ _ _ ?_
+    ipra_enter [hi]
     exact (t_at _ _ _).eqTrans ((congrMul (.eqRefl _)
-      ((T_zero _).eqTrans (gle_above Prf.hyp0))).eqTrans (mul_zero _))
+      ((T_zero _).eqTrans (gle_above hi))).eqTrans (mul_zero _))
   have l : Γ ⊢[PRAAx] inst2 tB m (pairT zero m) ≐ cat m * one :=
     (t_at m zero m).eqTrans (congrMul (.eqRefl _)
       ((T_zero _).eqTrans ((congrMonus (.eqRefl _) (monus_self m)).eqTrans (monus_zero one))))
@@ -367,8 +334,8 @@ theorem rec_base_pt (m : PTm n) :
     (T_zero (succ m)).eqTrans ((succ_monus_succ zero m).eqTrans (zero_monus m))
   have b : Γ ⊢[PRAAx] T (succ (succ zero)) m ≐ cat (succ m) := by
     refine (T_succ (succ zero) m).eqTrans (.eqTrans ?_ (segner m))
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pair, shift_succ, shift_zero]
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi]
     rw [inst2_conv]
     exact (t_at _ _ _).eqTrans (congrMul (.eqRefl _) (T_one _))
   exact (T_one (succ m)).eqTrans ((congrAdd a b).eqTrans (zero_add _)).eqSymm
@@ -382,27 +349,13 @@ theorem rec_step_pt {k m M : PTm n} (hQ : Γ ⊢[PRAAx] allB (eqB rL rR) M k ≐
   have lin : Γ ⊢[PRAAx] ap2 (sumF tB) (succ m) (pairT (succ k) (succ m)) ≐
       one * ap2 (sumF tB) (succ m) (pairT k (succ m)) +
         ap2 (sumF tB) (succ m) (pairT (succ (succ k)) m) := by
-    refine sum_lin tB tB tB (.allI (.impI ?_))
-    have hQ' : (Γ.map Fm.shift) ⊢[PRAAx] allB (eqB rL rR) (Syn.shift M) (Syn.shift k) ≐ one := by
-      simpa [Fm.shift, Syn.shift] using hQ.shift
-    have hm' : (Γ.map Fm.shift) ⊢[PRAAx] lt (Syn.shift m) (Syn.shift M) := by
-      simpa [Fm.shift, Syn.shift] using hm.shift
-    simp only [shift_pair, shift_succ, shift_zero]
-    have hv : (lt (var 0) (succ (Syn.shift m)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (var 0) (Syn.shift m) := le_of_lt_succ Prf.hyp0
-    have sm := succ_monus_of_le hv
-    have ih : (lt (var 0) (succ (Syn.shift m)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        inst2 rL (monus (Syn.shift m) (var 0)) (Syn.shift k) ≐
-          inst2 rR (monus (Syn.shift m) (var 0)) (Syn.shift k) :=
-      allEq_elim rL rR hQ'.wk
-        (lt_of_le_of_lt (monus_le_left (Syn.shift m) (var 0)) hm'.wk)
+    refine sum_lin tB tB tB ?_
+    ipra_enter [hi] with [hQ, hm]
+    have sm := succ_monus_of_le (le_of_lt_succ hi)
+    have ih := allEq_elim rL rR hQ (lt_of_le_of_lt (monus_le_left _ (var 0)) hm)
     rw [inst2_rL, inst2_rR] at ih
-    have abc : (lt (var 0) (succ (Syn.shift m)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        T (succ (Syn.shift k)) (monus (succ (Syn.shift m)) (var 0)) ≐
-          T (Syn.shift k) (monus (succ (Syn.shift m)) (var 0)) +
-            T (succ (succ (Syn.shift k))) (monus (Syn.shift m) (var 0)) :=
-      (congrT (.eqRefl _) sm).eqTrans (ih.eqTrans
-        (congrAdd (congrT (.eqRefl _) sm.eqSymm) (.eqRefl _)))
+    have abc := (congrT (.eqRefl _) sm).eqTrans (ih.eqTrans
+      (congrAdd (congrT (.eqRefl _) sm.eqSymm) (.eqRefl _)))
     refine (t_at _ _ _).eqTrans (.eqTrans ?_
       (congrAdd (congrMul (.eqRefl _) (t_at _ _ _)) (t_at _ _ _)).eqSymm)
     ipra_lc (𝔞 (cat (var 0))) * natEq abc
@@ -415,30 +368,21 @@ theorem rec_step_pt {k m M : PTm n} (hQ : Γ ⊢[PRAAx] allB (eqB rL rR) M k ≐
 
 theorem rec_step {k M : PTm n} (hQ : Γ ⊢[PRAAx] allB (eqB rL rR) M k ≐ one) :
     Γ ⊢[PRAAx] allB (eqB rL rR) M (succ k) ≐ one := by
-  refine allEq_intro rL rR (.allI (.impI ?_))
-  have hQ' : (Γ.map Fm.shift) ⊢[PRAAx] allB (eqB rL rR) (Syn.shift M) (Syn.shift k) ≐ one := by
-    simpa [Fm.shift, Syn.shift] using hQ.shift
-  simp only [shift_succ]
+  refine allEq_intro rL rR ?_
+  ipra_enter [hi] with [hQ]
   rw [inst2_rL, inst2_rR]
-  exact rec_step_pt hQ'.wk Prf.hyp0
+  exact rec_step_pt hQ hi
 
 /-- The induction formula of `rec_all`; variable `0 = k`. -/
 abbrev recF (M : PTm n) : Fm PTm (n + 1) := allB (eqB rL rR) (Syn.shift M) (var 0) ≐ one
 
 theorem rec_all (k M : PTm n) : Γ ⊢[PRAAx] allB (eqB rL rR) M k ≐ one := by
-  have hall : Γ ⊢[PRAAx] Fm.all (recF M) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · have b : Γ ⊢[PRAAx] allB (eqB rL rR) M zero ≐ one := by
-        refine allEq_intro rL rR (.allI (.impI ?_))
-        simp only [shift_zero]
-        rw [inst2_rL, inst2_rR]
-        exact rec_base_pt _
-      simpa using b
-    · have st : (recF M :: Γ.map Fm.shift) ⊢[PRAAx]
-          allB (eqB rL rR) (Syn.shift M) (succ (var 0)) ≐ one := rec_step Prf.hyp0
-      simpa [subst_repl_shift, Syn.repl_zero] using st
-  have h2 := Prf.allE k hall
-  simpa [Syn.subst_inst_shift, Syn.inst_zero] using h2
+  ipra_qfind_at k with (recF M)
+  · refine allEq_intro rL rR ?_
+    ipra_enter [hi]
+    rw [inst2_rL, inst2_rR]
+    exact rec_base_pt _
+  · exact rec_step Prf.hyp0
 
 /-- `T(k + 1, m + 1) = T(k, m + 1) + T(k + 2, m)`: the coefficient form of
 `C^{k+1} = C^k + x C^{k+2}`. -/

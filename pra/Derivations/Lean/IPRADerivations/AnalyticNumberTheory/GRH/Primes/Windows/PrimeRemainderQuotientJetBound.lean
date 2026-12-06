@@ -40,10 +40,7 @@ ipra_subst coefficientBounds [Syn.subst_shift,Syn.shift_subst]
 
 private theorem at_coefficient (C d M K e : PTm n) (h : Γ ⊢[PRAAx] coefficientBounds C d M K)
     (he : Γ ⊢[PRAAx] le e K) : Γ ⊢[PRAAx] bounded (exponentCoefficient C d e) M one := by
-  have r : Γ ⊢[PRAAx] lt e (succ K) ⟶ bounded (exponentCoefficient C d e) M one := by
-    simpa only [coefficientBounds,Fm.subst_imp,subst_lt,subst_bounded,subst_exponentCoefficient,
-      PTm.subst_succ,PTm.subst_zero,one,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE e
-  exact .impE r (Common.lt_succ_of_le he)
+  ipra_elim h at e with [Common.lt_succ_of_le he] using [coefficientBounds]
 
 def quotientRecursion (P Q H dP dQ dH V K : PTm n) : Fm PTm n :=
   .all (lt (var 0) (succ (Syn.shift K)) ⟶
@@ -60,29 +57,16 @@ private theorem quotient_row_bound (P Q H dP dQ dH V M D K A e : PTm n)
     (hold : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift e) ⟶
       bounded (exponentCoefficient (Syn.shift H) (Syn.shift dH) (var 0)) (Syn.shift A) one)) :
     Γ ⊢[PRAAx] bounded (exponentCoefficient H dH e) (D*(M+e*(A*M))) one := by
-  have eq : Γ ⊢[PRAAx] lt e (succ K) ⟶ exponentCoefficient H dH e ≐
+  have eq : Γ ⊢[PRAAx] exponentCoefficient H dH e ≐
       qmul V (qsub (exponentCoefficient P dP e) (priorSum Q dQ H dH e)) := by
-    simpa only [quotientRecursion,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_exponentCoefficient,subst_priorSum,
-      GaussianRationalHorner.subst_qmul,GaussianRationalMetric.subst_qsub,PTm.subst_succ,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using hH.allE e
-  let x := data Q H dQ dH e
+    ipra_elim hH at e with [Common.lt_succ_of_le he] using [quotientRecursion]
   have pr : Γ ⊢[PRAAx] bounded (priorSum Q dQ H dH e) (e*(A*M)) one := by
-    refine sum_bound priorBody e x (A*M) one (le_refl _) (.allI (.impI ?_))
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (Syn.shift e) :: Γ.map Fm.shift
-    have qShift : Γ.map Fm.shift ⊢[PRAAx] coefficientBounds (Syn.shift Q) (Syn.shift dQ)
-        (Syn.shift M) (Syn.shift K) := by
-      simpa only [Fm.shift,Syn.shift,subst_coefficientBounds] using hQ.shift
-    have prev : Δ ⊢[PRAAx] bounded (exponentCoefficient (Syn.shift H) (Syn.shift dH) i) (Syn.shift A) one :=
-      .impE hold.allOpen.wk Prf.hyp0
-    have upper : Δ ⊢[PRAAx] le (monus (Syn.shift e) i) (Syn.shift K) :=
-      le_trans (Common.monus_le_self _ _) (Order.shift_le he).wk
-    have fresh := at_coefficient _ _ _ _ _ qShift.wk upper
-    have row := bounded_product_one prev fresh
-    have exactRow := prior_at (Γ := Δ) (Syn.shift Q) (Syn.shift dQ) (Syn.shift H) (Syn.shift dH) (Syn.shift e) i
-    simpa only [Δ,i,x,Syn.shift,subst_data,PTm.subst_mul,one,PTm.subst_succ,PTm.subst_zero] using
-      bound_congr exactRow.eqSymm (.eqRefl _) (.eqRefl _) row
-  exact bound_congr (Prf.impE eq (Common.lt_succ_of_le he)).eqSymm (.eqRefl _) (.eqRefl _)
+    refine sum_bound priorBody e (data Q H dQ dH e) (A*M) one (le_refl _) ?_
+    ipra_enter [hi] with [hQ, he] using [subst_coefficientBounds, subst_data, one]
+    exact bound_congr (prior_at _ _ _ _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
+      (bounded_product_one (hold.allOpen.wk.impE hi)
+        (at_coefficient _ _ _ _ _ hQ (le_trans (Common.monus_le_self _ _) he)))
+  exact bound_congr eq.eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_product_one hV (bounded_difference_one (at_coefficient _ _ _ _ _ hP he) pr))
 
 private def profile (H d A B r : PTm n) : Fm PTm n :=
@@ -100,45 +84,28 @@ ipra_subst profile [Syn.subst_shift,Syn.shift_subst]
 
 private theorem profile_at (H d A B r i : PTm n) (h : Γ ⊢[PRAAx] profile H d A B r)
     (hi : Γ ⊢[PRAAx] le i r) : Γ ⊢[PRAAx] bounded (exponentCoefficient H d i) (A*pw B i) one := by
-  have step : Γ ⊢[PRAAx] lt i (succ r) ⟶ bounded (exponentCoefficient H d i) (A*pw B i) one := by
-    simpa only [profile,Fm.subst_imp,subst_lt,subst_bounded,subst_exponentCoefficient,PTm.subst_mul,subst_ap2,
-      PTm.subst_zero,PTm.subst_succ,one,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE i
-  exact .impE step (Common.lt_succ_of_le hi)
+  ipra_elim h at i with [Common.lt_succ_of_le hi] using [profile]
 
 private theorem profile_zero (H d A B : PTm n)
     (h : Γ ⊢[PRAAx] bounded (exponentCoefficient H d zero) (A*pw B zero) one) :
     Γ ⊢[PRAAx] profile H d A B zero := by
-  refine .allI ?_
-  rw [show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
-  refine .impI ?_
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (succ zero) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] i ≐ zero := le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0) (zero_le _)
-  have hs : Δ ⊢[PRAAx] bounded (exponentCoefficient (Syn.shift H) (Syn.shift d) zero)
-      (Syn.shift A*pw (Syn.shift B) zero) one := by
-    simpa only [Δ,Fm.shift,Syn.shift,subst_bounded,subst_exponentCoefficient,PTm.subst_mul,subst_ap2,
-      PTm.subst_succ,PTm.subst_zero,one] using h.shift.wk
-  have e := GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl (Syn.shift H)) (.eqRefl (Syn.shift d)) hi.eqSymm
-  exact bound_congr e (congrMul (.eqRefl _) (congrAp2 powF hi.eqSymm (.eqRefl _))) (.eqRefl _) hs
+  unfold profile
+  ipra_enter [hi] with [h] using [one]
+  have h0 := le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hi) (zero_le _)
+  exact bound_congr (GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl _) (.eqRefl _) h0.eqSymm)
+    (congrMul (.eqRefl _) (congrAp2 powF h0.eqSymm (.eqRefl _))) (.eqRefl _) h
 
 private theorem profile_extend (H d A B r : PTm n) (old : Γ ⊢[PRAAx] profile H d A B r)
     (next : Γ ⊢[PRAAx] bounded (exponentCoefficient H d (succ r)) (A*pw B (succ r)) one) :
     Γ ⊢[PRAAx] profile H d A B (succ r) := by
-  refine .allI (.impI ?_)
-  let i : PTm (n+1) := var 0
-  let R := Syn.shift r
-  let Δ := lt i (succ (succ R)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] le i (succ R) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  have hs : Δ ⊢[PRAAx] profile (Syn.shift H) (Syn.shift d) (Syn.shift A) (Syn.shift B) R := by
-    simpa only [Δ,R,Fm.shift,Syn.shift,subst_profile] using old.shift.wk
-  have hn : Δ ⊢[PRAAx] bounded (exponentCoefficient (Syn.shift H) (Syn.shift d) (succ R))
-      (Syn.shift A*pw (Syn.shift B) (succ R)) one := by
-    simpa only [Δ,R,Fm.shift,Syn.shift,subst_bounded,subst_exponentCoefficient,PTm.subst_mul,subst_ap2,
-      PTm.subst_succ,PTm.subst_zero,one] using next.shift.wk
-  refine .orE (lt_or_eq_of_le hi) ?_ ?_
-  · exact profile_at _ _ _ _ _ _ hs.wk ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0)
-  · exact bound_congr (GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl _) (.eqRefl _) Prf.hyp0.eqSymm)
-      (congrMul (.eqRefl _) (congrAp2 powF Prf.hyp0.eqSymm (.eqRefl _))) (.eqRefl _) hn.wk
+  unfold profile
+  ipra_enter [hi] with [old, next] using [subst_profile, one]
+  refine .orE (lt_or_eq_of_le ((succ_monus_succ _ _).eqSymm.eqTrans hi)) ?_ ?_
+  · ipra_branch hlt with [old]
+    exact profile_at _ _ _ _ _ _ old ((succ_monus_succ _ _).eqSymm.eqTrans hlt)
+  · ipra_branch heq with [next]
+    exact bound_congr (GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl _) (.eqRefl _) heq.eqSymm)
+      (congrMul (.eqRefl _) (congrAp2 powF heq.eqSymm (.eqRefl _))) (.eqRefl _) next
 
 private def law (H d A B K r : PTm n) : Fm PTm n := le r K ⟶ profile H d A B r
 
@@ -153,35 +120,26 @@ private theorem law_step (P Q H dP dQ dH V M D K r : PTm n)
   let B := succ (K*A)
   let e := succ r
   let E := A*pw B r
-  let Δ := le e K :: Γ
-  refine .impI ?_
-  have he : Δ ⊢[PRAAx] le e K := Prf.hyp0
-  have old : Δ ⊢[PRAAx] profile H dH A B r := .impE ih.wk (le_trans (le_succ_self r) he)
+  unfold law
+  ipra_enter [he] with [hP, hQ, hV, hRec, ih]
+  have old := ih.impE (le_trans (le_succ_self r) he)
   refine profile_extend H dH A B r old ?_
-  have oldShift : Δ.map Fm.shift ⊢[PRAAx] profile (Syn.shift H) (Syn.shift dH) (Syn.shift A) (Syn.shift B) (Syn.shift r) := by
-    simpa only [Fm.shift,Syn.shift,subst_profile] using old.shift
-  have previous : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift e) ⟶
+  have previous : (le e K :: Γ) ⊢[PRAAx] .all (lt (var 0) (Syn.shift e) ⟶
       bounded (exponentCoefficient (Syn.shift H) (Syn.shift dH) (var 0)) (Syn.shift E) one) := by
-    refine .allI ?_
-    rw [show Syn.shift e = succ (Syn.shift r) by simp [e,Syn.shift]]
-    refine .impI ?_
-    let i : PTm (n+1) := var 0
-    let Δ' := lt i (succ (Syn.shift r)) :: Δ.map Fm.shift
-    have hi : Δ' ⊢[PRAAx] le i (Syn.shift r) := (succ_monus_succ i (Syn.shift r)).eqSymm.eqTrans Prf.hyp0
-    have p := profile_at _ _ _ _ _ _ oldShift.wk hi
-    have b : Δ' ⊢[PRAAx] le one (Syn.shift B) :=
-      (Order.shift_one_le (show Δ ⊢[PRAAx] le one B from Common.one_le_succ _)).wk
-    simpa only [Δ',i,E,Syn.shift,PTm.subst_mul,subst_ap2] using
-      bounded_radius_mono_same (le_refl one) (mul_le_mul_left (Syn.shift A) (pw_le_pw_exp b hi)) p
-  have row := quotient_row_bound P Q H dP dQ dH V M D K E e hP.wk hQ.wk hV.wk he hRec.wk previous
-  have size : Δ ⊢[PRAAx] le A E := le_congr (Common.mul_one_right A) (.eqRefl _)
+    ipra_enter [hi] with [old] using [e, E, A, B, subst_profile, one]
+    have hi' := (succ_monus_succ _ _).eqSymm.eqTrans hi
+    exact bounded_radius_mono_same (le_refl one)
+      (mul_le_mul_left _ (pw_le_pw_exp (Common.one_le_succ _) hi'))
+      (profile_at _ _ _ _ _ _ old hi')
+  have row := quotient_row_bound P Q H dP dQ dH V M D K E e hP hQ hV he hRec previous
+  have size : (le e K :: Γ) ⊢[PRAAx] le A E := le_congr (Common.mul_one_right A) (.eqRefl _)
     (mul_le_mul_left A (pw_one_le (Common.one_le_succ _) r))
-  have pad : Δ ⊢[PRAAx] le (D*(M+e*(E*M))) (A*pw B e) := by
+  have pad : (le e K :: Γ) ⊢[PRAAx] le (D*(M+e*(E*M))) (A*pw B e) := by
     have grow := add_le_add₂ size (mul_le_mul_right (A*E) he)
-    have eB : Δ ⊢[PRAAx] E+K*(A*E) ≐ A*pw B e := by
-      refine (show Δ ⊢[PRAAx] E+K*(A*E) ≐ A*(pw B r*B) from by unfold E B; ipra_ring).eqTrans ?_
-      exact congrMul (.eqRefl _) (pw_succ B r).eqSymm
-    exact le_congr (by unfold A; ipra_ring) eB grow
+    have eB : (le e K :: Γ) ⊢[PRAAx] E+K*(A*E) ≐ A*pw B e :=
+      (show (le e K :: Γ) ⊢[PRAAx] E+K*(A*E) ≐ A*(pw B r*B) from by unfold E B; ipra_ring).eqTrans
+        (congrMul (.eqRefl _) (pw_succ B r).eqSymm)
+    exact le_congr (by unfold A e; ipra_ring) eB grow
   exact bounded_radius_mono_same (le_refl one) pad row
 
 /-- Every derivative order up to the checked Taylor cutoff has an
@@ -199,9 +157,7 @@ theorem quotient_coefficients_bounded (P Q H dP dQ dH V M D K e : PTm n)
   have f : formula S = Inv := by simp only [S,Inv,formula,profile_formula,law,BFm.le,le]
   have base : Γ ⊢[PRAAx] law H dH A B K zero := by
     have row := quotient_row_bound P Q H dP dQ dH V M D K A zero hP hQ hV (zero_le K) hRec
-      (.allI (by
-        rw [show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
-        exact .impI (lt_zero_absurd _ Prf.hyp0)))
+      (by ipra_enter [hi]; exact lt_zero_absurd _ hi)
     have e₀ : Γ ⊢[PRAAx] D*(M+zero*(A*M)) ≐ A*pw B zero :=
       (show Γ ⊢[PRAAx] D*(M+zero*(A*M)) ≐ A from by unfold A; ipra_ring).eqTrans
         ((congrMul (.eqRefl _) (pw_zero B)).eqTrans (Common.mul_one_right A)).eqSymm
@@ -209,27 +165,14 @@ theorem quotient_coefficients_bounded (P Q H dP dQ dH V M D K e : PTm n)
   have all : Γ ⊢[PRAAx] .all Inv := by
     refine Foundations.BoundedSyntaxInduction.induction_of_formula S f ?_ ?_
     · simpa only [Inv,subst_law,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using base
-    · let Δ := Inv :: Γ.map Fm.shift
-      have hp : Δ ⊢[PRAAx] coefficientBounds (Syn.shift P) (Syn.shift dP) (Syn.shift M) (Syn.shift K) := by
-        simpa only [Δ,Fm.shift,Syn.shift,subst_coefficientBounds] using hP.shift.wk
-      have hq : Δ ⊢[PRAAx] coefficientBounds (Syn.shift Q) (Syn.shift dQ) (Syn.shift M) (Syn.shift K) := by
-        simpa only [Δ,Fm.shift,Syn.shift,subst_coefficientBounds] using hQ.shift.wk
-      have hv : Δ ⊢[PRAAx] bounded (Syn.shift V) (Syn.shift D) one := by
-        simpa only [Δ,Fm.shift,Syn.shift,subst_bounded,one,PTm.subst_succ,PTm.subst_zero] using hV.shift.wk
-      have hr : Δ ⊢[PRAAx] quotientRecursion (Syn.shift P) (Syn.shift Q) (Syn.shift H)
-          (Syn.shift dP) (Syn.shift dQ) (Syn.shift dH) (Syn.shift V) (Syn.shift K) := by
-        simpa only [Δ,Fm.shift,Syn.shift,subst_quotientRecursion] using hRec.shift.wk
-      have prev : Δ ⊢[PRAAx] law (Syn.shift H) (Syn.shift dH) (Syn.shift D*Syn.shift M)
-          (succ (Syn.shift K*(Syn.shift D*Syn.shift M))) (Syn.shift K) (var 0) := by
-        simpa only [Δ,Inv,A,B,Syn.shift,PTm.subst_mul,PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] Inv)
-      have res : Δ ⊢[PRAAx] law (Syn.shift H) (Syn.shift dH) (Syn.shift A) (Syn.shift B) (Syn.shift K)
-          (succ (var 0)) := by
-        simpa only [A,B,Syn.shift,PTm.subst_mul,PTm.subst_succ] using
-          law_step _ _ _ _ _ _ _ _ _ _ _ hp hq hv hr prev
-      simpa only [Inv,subst_law,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using res
-  have atE : Γ ⊢[PRAAx] law H dH A B K e := by
-    simpa only [Inv,subst_law,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE e
-  exact profile_at _ _ _ _ _ _ (.impE atE he) (le_refl e)
+    · simpa only [Inv, subst_law, Syn.subst_var, Syn.repl_zero, subst_repl_shift] using
+        step1_of_all (by
+          ipra_enter [prev] with [hP, hQ, hV, hRec] using
+            [Inv, A, B, subst_law, subst_coefficientBounds, subst_quotientRecursion, one]
+          exact law_step _ _ _ _ _ _ _ _ _ _ _ hP hQ hV hRec prev)
+  have atE : Γ ⊢[PRAAx] profile H dH A B e := by
+    ipra_elim all at e with [he] using [Inv, subst_law, law]
+  exact profile_at _ _ _ _ _ _ atE (le_refl e)
 
 /-- The exact coefficient identity `Q*H = P` through the retained degree. -/
 def productJet (P Q H dP dQ dH K : PTm n) : Fm PTm n :=
@@ -246,47 +189,36 @@ theorem recursion_of_product_jet (P Q H dP dQ dH K D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (h₀ : Γ ⊢[PRAAx] lower (exponentCoefficient Q dQ zero) one D)
     (h : Γ ⊢[PRAAx] productJet P Q H dP dQ dH K) :
     Γ ⊢[PRAAx] quotientRecursion P Q H dP dQ dH (reciprocal (exponentCoefficient Q dQ zero)) K := by
-  refine .allI (.impI ?_)
-  let sh (x : PTm n) := Syn.shift x
+  unfold quotientRecursion
+  ipra_enter [hi] with [hLen, hCan, hQ, hH, hD, h₀] using
+    [LeanProofs.IPRA.Foundations.SequenceComposition.subst_length,
+     GaussianRationalSyntheticDivision.subst_canonicalCoefficients,
+     GaussianRationalLowerBounds.subst_lower, GaussianRationalReciprocal.subst_reciprocal, one]
   let i : PTm (n+1) := var 0
-  let Δ := lt i (succ (sh K)) :: Γ.map Fm.shift
-  let Q₀ := exponentCoefficient (sh Q) (sh dQ) zero
-  let Hᵢ := exponentCoefficient (sh H) (sh dH) i
-  let A := priorSum (sh Q) (sh dQ) (sh H) (sh dH) i
+  let Q₀ := exponentCoefficient (Syn.shift Q) (Syn.shift dQ) zero
+  let Hᵢ := exponentCoefficient (Syn.shift H) (Syn.shift dH) i
+  let A := priorSum (Syn.shift Q) (Syn.shift dQ) (Syn.shift H) (Syn.shift dH) i
   let V := reciprocal Q₀
-  have gate : Δ ⊢[PRAAx] le i (sh K) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  have hQ' : Δ ⊢[PRAAx] le i (sh dQ) := le_trans gate (Order.shift_le hQ).wk
-  have hH' : Δ ⊢[PRAAx] le i (sh dH) := le_trans gate (Order.shift_le hH).wk
-  have hLen' : Δ ⊢[PRAAx] length (sh H) ≐ succ (sh dH) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,LeanProofs.IPRA.Foundations.SequenceComposition.subst_length,
-      PTm.subst_succ] using hLen.shift.wk
-  have hCan' : Δ ⊢[PRAAx] canonicalCoefficients (sh H) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,GaussianRationalSyntheticDivision.subst_canonicalCoefficients] using hCan.shift.wk
-  have h₀' : Δ ⊢[PRAAx] lower Q₀ one (sh D) := by
-    simpa only [Δ,Q₀,sh,Fm.shift,Syn.shift,GaussianRationalLowerBounds.subst_lower,subst_exponentCoefficient,
-      one,PTm.subst_zero,PTm.subst_succ] using h₀.shift.wk
-  have q0 : Δ ⊢[PRAAx] exponentCoefficient (sh Q) (sh dQ) (monus i i) ≐ Q₀ :=
-    GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl _) (.eqRefl _) (monus_self i)
-  have clear := (product_exponent (sh H) (sh Q) (sh dH) (sh dQ) i hH' hQ').eqTrans
-    ((cauchy_to_prior (sh Q) (sh dQ) (sh H) (sh dH) i hQ' hH').eqTrans
-      ((GaussianRationalFiniteSum.sum_succ priorBody i (data (sh Q) (sh H) (sh dQ) (sh dH) i)).eqTrans
-      (qadd_congr (.eqRefl _) ((prior_at (sh Q) (sh dQ) (sh H) (sh dH) i i).eqTrans
+  have gate := (succ_monus_succ _ _).eqSymm.eqTrans hi
+  have hQ' := le_trans gate hQ
+  have hH' := le_trans gate hH
+  have q0 := GaussianRationalPolynomialExponentialStability.exponent_congr (Γ := lt i (succ (Syn.shift K)) :: Γ.map Fm.shift)
+    (.eqRefl (Syn.shift Q)) (.eqRefl (Syn.shift dQ)) (monus_self i)
+  have clear := (product_exponent (Syn.shift H) (Syn.shift Q) (Syn.shift dH) (Syn.shift dQ) i hH' hQ').eqTrans
+    ((cauchy_to_prior (Syn.shift Q) (Syn.shift dQ) (Syn.shift H) (Syn.shift dH) i hQ' hH').eqTrans
+      ((GaussianRationalFiniteSum.sum_succ priorBody i (data (Syn.shift Q) (Syn.shift H) (Syn.shift dQ) (Syn.shift dH) i)).eqTrans
+      (qadd_congr (.eqRefl _) ((prior_at (Syn.shift Q) (Syn.shift dQ) (Syn.shift H) (Syn.shift dH) i i).eqTrans
         (qmul_congr (.eqRefl _) q0)))))
-  have step := (.impE h.allOpen.wk Prf.hyp0 : Δ ⊢[PRAAx]
-    exponentCoefficient (sh P) (sh dP) i ≐
-      exponentCoefficient (product (sh H) (sh Q) (sh dH) (sh dQ)) (sh dH+sh dQ) i).eqTrans clear
+  have step := (h.allOpen.wk.impE hi).eqTrans clear
   have left := (qsub_congr step (.eqRefl _)).eqTrans
     (qadd_sub_cancel A (qmul Hᵢ Q₀) (GaussianRationalHorner.qmul_canonical _ _))
-  have inv : Δ ⊢[PRAAx] qmul Q₀ V ≐ qone :=
-    reciprocal_identity_of_lower Q₀ one (sh D) (le_refl _) (Order.shift_one_le hD).wk h₀'
-  have canonical : Δ ⊢[PRAAx] GaussianRationalHorner.canonical Hᵢ :=
-    GaussianRationalPolynomialExponentialCoefficients.exponent_canonical _ _ _ hCan' hLen'
-  have result := (qmul_congr (.eqRefl V) left).eqTrans
+  have inv := reciprocal_identity_of_lower Q₀ one (Syn.shift D) (le_refl _) hD h₀
+  have canonical := GaussianRationalPolynomialExponentialCoefficients.exponent_canonical
+    (Syn.shift H) (Syn.shift dH) i hCan hLen
+  exact ((qmul_congr (.eqRefl V) left).eqTrans
     ((GaussianRationalPowerAlgebra.qmul_commutative V _).eqTrans
       ((GaussianReciprocalHorner.qmul_associative Hᵢ Q₀ V).eqTrans
-        ((qmul_congr (.eqRefl _) inv).eqTrans (GaussianReciprocalHorner.qmul_one_right Hᵢ canonical))))
-  simpa only [Δ,i,A,Hᵢ,V,Q₀,sh,Syn.shift,GaussianRationalReciprocal.subst_reciprocal,
-    subst_exponentCoefficient,PTm.subst_zero] using result.eqSymm
+        ((qmul_congr (.eqRefl _) inv).eqTrans (GaussianReciprocalHorner.qmul_one_right Hᵢ canonical))))).eqSymm
 
 /-- The arbitrary-order derivative readback `e! * H_e` is bounded on an
 exact normalized rational Taylor chart. Each table entry is read from

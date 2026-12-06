@@ -55,10 +55,9 @@ theorem equal_term_of_order_and_sum (f g : PTm 2) (N x i : PTm n) (h : Γ ⊢[PR
     (lt (var 0) (Syn.shift N) ⟶ le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift x))))
     (hSum : Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ ap2 (sumF g) N x) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] inst2 f i x ≐ inst2 g i x := by
-  have rule : Γ ⊢[PRAAx] lt i N ⟶ le (inst2 f i x) (inst2 g i x) := by simpa using h.allE i
   have reverse : Γ ⊢[PRAAx] le (inst2 g i x) (inst2 f i x) := by
     simpa only [le,gap_body_at] using sum_zero_elim (gapBody f g) (sum_gap_zero f g N x h hSum) hi
-  exact le_antisymm (.impE rule hi) reverse
+  exact le_antisymm (by ipra_elim h at i with [hi]) reverse
 
 def comparisonBody (f g : PTm 2) : PTm 2 := eqb (monus f g) zero
 def comparison (f g : PTm 2) (N x : PTm n) : PTm n := allB (comparisonBody f g) N x
@@ -73,9 +72,8 @@ theorem comparison_at (f g : PTm 2) (N x i : PTm n) (h : Γ ⊢[PRAAx] compariso
   exact AnalyticNumberTheory.Valuation.eq_of_eqb_ne (by simpa only [comparison_body_at] using nonzero)
 theorem comparison_all (f g : PTm 2) (N x : PTm n) (h : Γ ⊢[PRAAx] comparison f g N x ≐ one) : Γ ⊢[PRAAx] .all
     (lt (var 0) (Syn.shift N) ⟶ le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift x))) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] comparison f g (Syn.shift N) (Syn.shift x) ≐ one := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  exact .allI (.impI (comparison_at f g (Syn.shift N) (Syn.shift x) (var 0) hs.wk Prf.hyp0))
+  ipra_enter [hi] with [h] using [one]
+  exact comparison_at f g _ _ _ h hi
 theorem comparison_failure (f g : PTm 2) (N x : PTm n) (h : Γ ⊢[PRAAx] comparison f g N x ≐ zero) : Γ ⊢[PRAAx]
     lt (firstBad f g N x) N ⋏ lt (inst2 g (firstBad f g N x) x) (inst2 f (firstBad f g N x) x) := by
   have failed := Foundations.BoundedReflection.all_fail (f := comparisonBody f g) h
@@ -94,41 +92,26 @@ theorem permutation_sum (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
 theorem word_of_digits (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ digit (Syn.shift m) (Syn.shift w) (var 0) ≐ var 0)) :
     Γ ⊢[PRAAx] w ≐ identityWord m := by
-  refine Foundations.RuntimePermutationWords.word_unique _ _ _ hw (identity_word_bound m) (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have digitEq : Δ ⊢[PRAAx] digit (Syn.shift m) (Syn.shift w) (var 0) ≐ var 0 := .impE h.allOpen.wk Prf.hyp0
-  have identityEq : Δ ⊢[PRAAx] digit (Syn.shift m) (identityWord (Syn.shift m)) (var 0) ≐ var 0 := identity_digit _ _ Prf.hyp0
-  have actual := (Foundations.RuntimePermutationWords.word_lookup (Γ := Δ) (Syn.shift m) (Syn.shift w) (var 0) Prf.hyp0).eqTrans
-    (digitEq.eqTrans (identityEq.eqSymm.eqTrans
-      (Foundations.RuntimePermutationWords.word_lookup _ _ _ Prf.hyp0).eqSymm))
-  simpa only [Δ,Syn.shift,Foundations.RuntimePermutationWords.subst_word,GaussianScalarIdentityDeterminant.subst_identityWord] using actual
+  refine Foundations.RuntimePermutationWords.word_unique _ _ _ hw (identity_word_bound m) ?_
+  ipra_enter [hi] using [Foundations.RuntimePermutationWords.subst_word, GaussianScalarIdentityDeterminant.subst_identityWord]
+  exact (Foundations.RuntimePermutationWords.word_lookup _ _ _ hi).eqTrans
+    ((h.allOpen.wk.impE hi).eqTrans ((identity_digit _ _ hi).eqSymm.eqTrans
+      (Foundations.RuntimePermutationWords.word_lookup _ _ _ hi).eqSymm))
 
 theorem below_word (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one)
     (h : Γ ⊢[PRAAx] comparison digitBody (var 0 : PTm 2) m (data m w) ≐ one) : Γ ⊢[PRAAx] w ≐ identityWord m := by
-  have totals := permutation_sum m w hw hp
-  refine word_of_digits m w hw (.allI (.impI ?_))
-  have hs : Γ.map Fm.shift ⊢[PRAAx] comparison digitBody (var 0 : PTm 2) (Syn.shift m) (data (Syn.shift m) (Syn.shift w)) ≐ one := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have os := comparison_all digitBody (var 0 : PTm 2) (Syn.shift m) (data (Syn.shift m) (Syn.shift w)) hs
-  have ts : Γ.map Fm.shift ⊢[PRAAx] ap2 (sumF digitBody) (Syn.shift m) (data (Syn.shift m) (Syn.shift w)) ≐
-      ap2 (sumF (var 0 : PTm 2)) (Syn.shift m) (data (Syn.shift m) (Syn.shift w)) := by
-    simpa [Fm.shift,Syn.shift] using totals.shift
-  have e := equal_term_of_order_and_sum digitBody (var 0 : PTm 2) (Syn.shift m) (data (Syn.shift m) (Syn.shift w)) (var 0) os.wk ts.wk Prf.hyp0
+  refine word_of_digits m w hw ?_
+  ipra_enter [hi] with [h, totals := permutation_sum m w hw hp] using [one]
+  have e := equal_term_of_order_and_sum digitBody (var 0 : PTm 2) _ _ (var 0) (comparison_all _ _ _ _ h) totals hi
   exact (Foundations.RuntimePermutationWords.digit_body_at _ _ _).eqSymm.eqTrans (by simpa [inst2] using e)
 
 theorem above_word (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one)
     (h : Γ ⊢[PRAAx] comparison (var 0 : PTm 2) digitBody m (data m w) ≐ one) : Γ ⊢[PRAAx] w ≐ identityWord m := by
-  have totals := (permutation_sum m w hw hp).eqSymm
-  refine word_of_digits m w hw (.allI (.impI ?_))
-  have hs : Γ.map Fm.shift ⊢[PRAAx] comparison (var 0 : PTm 2) digitBody (Syn.shift m) (data (Syn.shift m) (Syn.shift w)) ≐ one := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have os := comparison_all (var 0 : PTm 2) digitBody (Syn.shift m) (data (Syn.shift m) (Syn.shift w)) hs
-  have ts : Γ.map Fm.shift ⊢[PRAAx] ap2 (sumF (var 0 : PTm 2)) (Syn.shift m) (data (Syn.shift m) (Syn.shift w)) ≐
-      ap2 (sumF digitBody) (Syn.shift m) (data (Syn.shift m) (Syn.shift w)) := by
-    simpa [Fm.shift,Syn.shift] using totals.shift
-  have e := equal_term_of_order_and_sum (var 0 : PTm 2) digitBody (Syn.shift m) (data (Syn.shift m) (Syn.shift w)) (var 0) os.wk ts.wk Prf.hyp0
+  refine word_of_digits m w hw ?_
+  ipra_enter [hi] with [h, totals := (permutation_sum m w hw hp).eqSymm] using [one]
+  have e := equal_term_of_order_and_sum (var 0 : PTm 2) digitBody _ _ (var 0) (comparison_all _ _ _ _ h) totals hi
   exact (Foundations.RuntimePermutationWords.digit_body_at _ _ _).eqSymm.eqTrans (by simpa [inst2] using e.eqSymm)
 
 def excessIndex (m w : PTm n) : PTm n := firstBad digitBody (var 0 : PTm 2) m (data m w)
@@ -179,17 +162,13 @@ ipra_subst diagonalProduct
 theorem below_at (A m r j : PTm n) (h : Γ ⊢[PRAAx] belowZeros A m)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) (hjr : Γ ⊢[PRAAx] lt j r) :
     Γ ⊢[PRAAx] recode (cell A r j) ≐ qzero := by
-  have row : Γ ⊢[PRAAx] lt r m ⟶ belowRow A m r := by simpa [belowZeros] using h.allE r
-  have entry : Γ ⊢[PRAAx] lt j m ⟶ lt j r ⟶ recode (cell A r j) ≐ qzero := by
-    simpa [belowRow] using (Prf.impE row hr).allE j
-  exact .impE (.impE entry hj) hjr
+  have row : Γ ⊢[PRAAx] belowRow A m r := by ipra_elim h at r with [hr] using [belowZeros]
+  ipra_elim row at j with [hj, hjr] using [belowRow]
 theorem above_at (A m r j : PTm n) (h : Γ ⊢[PRAAx] aboveZeros A m)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) (hrj : Γ ⊢[PRAAx] lt r j) :
     Γ ⊢[PRAAx] recode (cell A r j) ≐ qzero := by
-  have row : Γ ⊢[PRAAx] lt r m ⟶ aboveRow A m r := by simpa [aboveZeros] using h.allE r
-  have entry : Γ ⊢[PRAAx] lt j m ⟶ lt r j ⟶ recode (cell A r j) ≐ qzero := by
-    simpa [aboveRow] using (Prf.impE row hr).allE j
-  exact .impE (.impE entry hj) hrj
+  have row : Γ ⊢[PRAAx] aboveRow A m r := by ipra_elim h at r with [hr] using [aboveZeros]
+  ipra_elim row at j with [hj, hrj] using [aboveRow]
 
 theorem zero_factor_product (A m w j : PTm n) (hj : Γ ⊢[PRAAx] lt j m)
     (hZero : Γ ⊢[PRAAx] recode (cell A (digit m w j) j) ≐ qzero) : Γ ⊢[PRAAx] rawProduct A m w ≐ qzero := by
@@ -204,21 +183,23 @@ theorem other_word_product_zero (A m w : PTm n) (h : Γ ⊢[PRAAx] triangular A 
     (hw : Γ ⊢[PRAAx] lt w (horizon m)) (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one)
     (hne : Γ ⊢[PRAAx] neg (w ≐ identityWord m)) : Γ ⊢[PRAAx] rawProduct A m w ≐ qzero := by
   refine .orE h ?_ ?_
-  · have found := excess_found (Γ := belowZeros A m :: Γ) m w hw.wk hp.wk hne.wk
+  · ipra_branch hb with [hw, hp, hne]
+    have found := excess_found m w hw hp hne
     exact zero_factor_product A m w (excessIndex m w) (.andE₁ found)
-      (below_at A m (digit m w (excessIndex m w)) (excessIndex m w) Prf.hyp0
+      (below_at A m (digit m w (excessIndex m w)) (excessIndex m w) hb
         (Foundations.RuntimePermutationWords.digit_bound _ _ _ (.andE₁ found)) (.andE₁ found) (.andE₂ found))
-  · have found := deficit_found (Γ := aboveZeros A m :: Γ) m w hw.wk hp.wk hne.wk
+  · ipra_branch ha with [hw, hp, hne]
+    have found := deficit_found m w hw hp hne
     exact zero_factor_product A m w (deficitIndex m w) (.andE₁ found)
-      (above_at A m (digit m w (deficitIndex m w)) (deficitIndex m w) Prf.hyp0
+      (above_at A m (digit m w (deficitIndex m w)) (deficitIndex m w) ha
         (Foundations.RuntimePermutationWords.digit_bound _ _ _ (.andE₁ found)) (.andE₁ found) (.andE₂ found))
 
 theorem identity_product (A m : PTm n) : Γ ⊢[PRAAx] rawProduct A m (identityWord m) ≐ diagonalProduct A m := by
-  refine GaussianRationalFiniteProduct.product_congr_bounded factorBody diagonalBody m (factorData A m (identityWord m)) A (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have actual := (GaussianScalarDeterminant.factor_body_at (Γ := Δ) (Syn.shift A) (Syn.shift m) (identityWord (Syn.shift m)) (var 0)).eqTrans
-    (entry_congr (entry_congr (.eqRefl (Syn.shift A)) (identity_digit _ _ Prf.hyp0)) (.eqRefl (var 0)))
-  simpa only [Δ,Syn.shift,GaussianScalarDeterminant.subst_factorData,GaussianScalarIdentityDeterminant.subst_identityWord,diagonal_body_at,cell] using actual
+  refine GaussianRationalFiniteProduct.product_congr_bounded factorBody diagonalBody m (factorData A m (identityWord m)) A ?_
+  ipra_enter [hi] using [GaussianScalarDeterminant.subst_factorData, GaussianScalarIdentityDeterminant.subst_identityWord,
+    diagonal_body_at, cell]
+  exact (GaussianScalarDeterminant.factor_body_at _ _ _ _).eqTrans
+    (entry_congr (entry_congr (.eqRefl _) (identity_digit _ _ hi)) (.eqRefl _))
 theorem diagonal_canonical (A m : PTm n) : Γ ⊢[PRAAx] canonical (diagonalProduct A m) := GaussianRationalFiniteProduct.product_canonical _ _ _
 theorem selected_term (A m r : PTm n) (he : Γ ⊢[PRAAx] GaussianPolynomialDeterminant.wordCode m r ≐ identityWord m) :
     Γ ⊢[PRAAx] signedTerm A m r ≐ diagonalProduct A m :=
@@ -232,37 +213,35 @@ theorem other_term (A m r : PTm n) (h : Γ ⊢[PRAAx] triangular A m)
     (hr : Γ ⊢[PRAAx] lt r (count m)) (hne : Γ ⊢[PRAAx] neg (r ≐ identityRank m)) :
     Γ ⊢[PRAAx] signedTerm A m r ≐ qzero := by
   have wordNe : Γ ⊢[PRAAx] neg (GaussianPolynomialDeterminant.wordCode m r ≐ identityWord m) := by
-    refine .impI (.impE hne.wk ?_)
-    exact Foundations.RuntimePermutationWords.retained_position_unique m r (identityRank m) hr.wk (identity_rank_bound m).wk
-      (Prf.hyp0.eqTrans (identity_rank_word m).wk.eqSymm)
+    ipra_enter [heq] with [hr, hne]
+    exact .impE hne (Foundations.RuntimePermutationWords.retained_position_unique _ r _ hr (identity_rank_bound _)
+      (heq.eqTrans (identity_rank_word _).eqSymm))
   have valid := (Foundations.RuntimePermutationWords.checker_reflection m (GaussianPolynomialDeterminant.wordCode m r)).iffMpr (retained_valid m r hr)
   exact (qmul_congr (.eqRefl _) (other_word_product_zero A m _ h (retained_bound m r hr) valid wordNe)).eqTrans
     (GaussianRationalSyntheticDivision.qmul_zero_right _)
 
 theorem triangular_det (A m : PTm n) (h : Γ ⊢[PRAAx] triangular A m) :
     Γ ⊢[PRAAx] scalarDet A m ≐ diagonalProduct A m := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] triangular (Syn.shift A) (Syn.shift m) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
   have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual signedBody
       GaussianRationalMonicReconstruction.spikeBody (count m) (pairT A m)
       (GaussianRationalMonicReconstruction.spikeData (identityRank m) (diagonalProduct A m)) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift (count m)) :: Γ.map Fm.shift
-    have rr : Δ ⊢[PRAAx] lt (var 0) (count (Syn.shift m)) := by
-      simpa only [Δ,Syn.shift,Foundations.RuntimePermutationWords.subst_count] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
-    have e : Δ ⊢[PRAAx] signedTerm (Syn.shift A) (Syn.shift m) (var 0) ≐
-        GaussianRationalMonicReconstruction.spike (identityRank (Syn.shift m)) (diagonalProduct (Syn.shift A) (Syn.shift m)) (var 0) := by
+    unfold GaussianRationalFiniteSum.termsEqual
+    ipra_enter [hr] with [h] using [Foundations.RuntimePermutationWords.subst_count,
+      subst_diagonalProduct, GaussianScalarIdentityDeterminant.subst_identityRank,
+      GaussianRationalMonicReconstruction.subst_spikeData]
+    have e : (lt (var 0) (count (Syn.shift m)) :: Γ.map Fm.shift) ⊢[PRAAx]
+        signedTerm (Syn.shift A) (Syn.shift m) (var 0) ≐
+          GaussianRationalMonicReconstruction.spike (identityRank (Syn.shift m))
+            (diagonalProduct (Syn.shift A) (Syn.shift m)) (var 0) := by
       refine .orE (eq_or_ne (var 0) (identityRank (Syn.shift m))) ?_ ?_
-      · have word : ((var 0) ≐ identityRank (Syn.shift m)) :: Δ ⊢[PRAAx]
-            GaussianPolynomialDeterminant.wordCode (Syn.shift m) (var 0) ≐ identityWord (Syn.shift m) :=
-          (entry_congr (.eqRefl _) Prf.hyp0).eqTrans (identity_rank_word (Syn.shift m))
-        exact (selected_term _ _ _ word).eqTrans (GaussianRationalMonicReconstruction.spike_hit _ _ _ Prf.hyp0).eqSymm
-      · exact (other_term _ _ _ hs.wk.wk rr.wk Prf.hyp0).eqTrans
-          (GaussianRationalMonicReconstruction.spike_miss _ _ _ Prf.hyp0).eqSymm
-    have actual := (GaussianScalarDeterminant.signed_body_at (Γ := Δ) (Syn.shift A) (Syn.shift m) (var 0)).eqTrans
+      · ipra_branch heq
+        have word := (entry_congr (.eqRefl _) heq).eqTrans (identity_rank_word (Syn.shift m))
+        exact (selected_term _ _ _ word).eqTrans (GaussianRationalMonicReconstruction.spike_hit _ _ _ heq).eqSymm
+      · ipra_branch hne with [h, hr]
+        exact (other_term _ _ _ h hr hne).eqTrans
+          (GaussianRationalMonicReconstruction.spike_miss _ _ _ hne).eqSymm
+    exact (GaussianScalarDeterminant.signed_body_at (Syn.shift A) (Syn.shift m) (var 0)).eqTrans
       (e.eqTrans (GaussianRationalMonicReconstruction.spike_body_at _ _ _).eqSymm)
-    simpa only [Δ,Syn.shift,subst_diagonalProduct,GaussianScalarIdentityDeterminant.subst_identityRank,subst_pairT,
-      GaussianRationalMonicReconstruction.subst_spikeData] using actual
   exact (GaussianScalarDeterminant.scalar_leibniz A m).eqTrans
     ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
       ((GaussianRationalMonicReconstruction.spike_sum _ _ _ (diagonal_canonical A m)).eqTrans
@@ -309,12 +288,12 @@ theorem actual_excess_digit_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (lt (var 1) (horizon (var 0)) ⟶ permutationBit (var 0) (var 1) ≐ one ⟶ neg (var 1 ≐ identityWord (var 0)) ⟶
       lt (excessIndex (var 0) (var 1)) (var 0) ⋏
         lt (excessIndex (var 0) (var 1)) (digit (var 0) (var 1) (excessIndex (var 0) (var 1)))) :=
-  closeUniv 2 (.impI (.impI (.impI (excess_found _ _ Prf.hyp1.wk Prf.hyp1 Prf.hyp0))))
+  closeUniv 2 (.impI (.impI (.impI (excess_found _ _ Prf.hyp2 Prf.hyp1 Prf.hyp0))))
 theorem actual_deficit_digit_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (lt (var 1) (horizon (var 0)) ⟶ permutationBit (var 0) (var 1) ≐ one ⟶ neg (var 1 ≐ identityWord (var 0)) ⟶
       lt (deficitIndex (var 0) (var 1)) (var 0) ⋏
         lt (digit (var 0) (var 1) (deficitIndex (var 0) (var 1))) (deficitIndex (var 0) (var 1))) :=
-  closeUniv 2 (.impI (.impI (.impI (deficit_found _ _ Prf.hyp1.wk Prf.hyp1 Prf.hyp0))))
+  closeUniv 2 (.impI (.impI (.impI (deficit_found _ _ Prf.hyp2 Prf.hyp1 Prf.hyp0))))
 theorem actual_upper_triangular_det_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (belowZeros (var 0) (var 1) ⟶ scalarDet (var 0) (var 1) ≐ diagonalProduct (var 0) (var 1)) :=
   closeUniv 2 (.impI (upper_triangular_det _ _ Prf.hyp0))

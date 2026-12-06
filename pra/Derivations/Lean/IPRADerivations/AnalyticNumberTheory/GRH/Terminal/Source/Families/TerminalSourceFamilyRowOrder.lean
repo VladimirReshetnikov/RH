@@ -83,24 +83,16 @@ theorem table_rows_ordered_at (S r c t j a b : PTm n) (all : Γ ⊢[PRAAx] table
     (hb : Γ ⊢[PRAAx] lt b (tableRowHeight S c j)) :
     let C := entry (entry (familyAt S r c) t) j
     Γ ⊢[PRAAx] lt (entry C a) (entry C b) := by
-  unfold tableRowsOrdered at all
-  have hc' : Γ ⊢[PRAAx] cellRowsOrdered S r c :=
-    .impE (by ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_cellRowsOrdered] using all.allE c) hc
-  unfold cellRowsOrdered at hc'
-  have ht' : Γ ⊢[PRAAx] wordRowsOrdered S c (entry (familyAt S r c) t) :=
-    .impE (by ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_wordRowsOrdered, subst_entry, subst_familyAt] using hc'.allE t) ht
-  unfold wordRowsOrdered at ht'
+  have hc' : Γ ⊢[PRAAx] cellRowsOrdered S r c := by ipra_elim all at c with [hc] using [tableRowsOrdered]
+  have ht' : Γ ⊢[PRAAx] wordRowsOrdered S c (entry (familyAt S r c) t) := by
+    ipra_elim hc' at t with [ht] using [cellRowsOrdered, subst_familyAt]
   let P := entry (familyAt S r c) t
-  have hj' : Γ ⊢[PRAAx] columnRowsOrdered S c P j :=
-    .impE (by ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_columnRowsOrdered] using ht'.allE j) hj
-  unfold columnRowsOrdered at hj'
+  have hj' : Γ ⊢[PRAAx] columnRowsOrdered S c P j := by ipra_elim ht' at j with [hj] using [wordRowsOrdered]
+  have atOne : Syn.up (Syn.inst b) (1 : Fin (n+2)) = Syn.shift b := rfl
   have hb' : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift b) ⟶
       lt (entry (Syn.shift (entry P j)) (var 0)) (entry (Syn.shift (entry P j)) (Syn.shift b))) := by
-    refine .impE ?_ hb
-    have atOne : Syn.up (Syn.inst b) (1 : Fin (n+2)) = Syn.shift b := rfl
-    ipra_simpa_inst [Fm.subst_all, Fm.subst_imp, subst_lt, subst_entry, subst_up_shift', Syn.up_zero, atOne] using
-      hj'.allE b
-  exact .impE (by ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_entry] using hb'.allE a) ab
+    ipra_elim hj' at b with [hb] using [columnRowsOrdered, subst_up_shift', Syn.up_zero, atOne]
+  ipra_elim hb' at a with [ab]
 
 private theorem seed_rows_ordered_at (S c t j a b : PTm n)
     (hc : Γ ⊢[PRAAx] lt c (tableSize S)) (ht : Γ ⊢[PRAAx] lt t (length (familyAt S zero c)))
@@ -134,13 +126,13 @@ private theorem next_rows_ordered_at (S r c t j a b : PTm n) (all : Γ ⊢[PRAAx
   have height := table_child_height S r c w j hj
   have below := table_rows_below (Γ := Γ) S r
   have old (s : PTm n) : Γ ⊢[PRAAx] lt s k ⟶ lt (entry (entry W j) s) r := by
-    refine .impI ?_
-    exact table_rows_below_at S r d i j s below.wk cd.wk read.andE₂.andE₁.wk hj.wk
-      (lt_congr (.eqRefl _) height.wk.eqSymm Prf.hyp0)
+    ipra_enter [hs] with [below, cd, r21 := read.andE₂.andE₁, hj, height]
+    exact table_rows_below_at S r d i j s below cd r21 hj
+      (lt_congr (.eqRefl _) height.eqSymm hs)
   have oldOrder : Γ ⊢[PRAAx] lt b k ⟶ lt (entry (entry W j) a) (entry (entry W j) b) := by
-    refine .impI ?_
-    exact table_rows_ordered_at S r d i j a b all.wk cd.wk read.andE₂.andE₁.wk hj.wk ab.wk
-      (lt_congr (.eqRefl _) height.wk.eqSymm Prf.hyp0)
+    ipra_enter [hb'] with [all, cd, r21 := read.andE₂.andE₁, hj, ab, height]
+    exact table_rows_ordered_at S r d i j a b all cd r21 hj ab
+      (lt_congr (.eqRefl _) height.eqSymm hb')
   have ordered := border_filling_row_order p w X W j a b r jp ab bp (restore_rows_at S r j hj) (old a) (old b) oldOrder
   have col := entry_congr read.andE₂.andE₂ (.eqRefl j)
   exact lt_congr (entry_congr col (.eqRefl a)).eqSymm (entry_congr col (.eqRefl b)).eqSymm ordered
@@ -168,30 +160,23 @@ private theorem table_rows_ordered_intro (S r : PTm n)
 
 private theorem seed_rows_ordered (S : PTm n) : Γ ⊢[PRAAx] tableRowsOrdered S zero := by
   refine table_rows_ordered_intro S zero ?_
-  have live : orderSite Γ S zero ⊢[PRAAx]
-      lt (var 3) (length (familyAt (shiftFive S) zero (var 4))) := by
-    simpa only [orderSite, shiftFive, Syn.shift, subst_zero] using
-      (Prf.hyp0.wk.wk.wk : orderSite Γ S zero ⊢[PRAAx]
-        lt (var 3) (length (familyAt (shiftFive S) (shiftFive zero) (var 4))))
-  have read := seed_rows_ordered_at (Γ := orderSite Γ S zero)
-    (shiftFive S) (var 4) (var 3) (var 2) (var 0) (var 1) Prf.hyp0.wk.wk.wk.wk live Prf.hyp0.wk.wk Prf.hyp0.wk
-  simpa only [orderSite, shiftFive, Syn.shift, subst_zero] using read
+  simpa only [orderSite, shiftFive, Syn.shift, subst_zero] using
+    seed_rows_ordered_at (Γ := orderSite Γ S zero) (shiftFive S) (var 4) (var 3) (var 2) (var 0) (var 1)
+      Prf.hyp0.wk.wk.wk.wk
+      (by simpa only [orderSite, shiftFive, Syn.shift, subst_zero] using Prf.hyp3)
+      Prf.hyp2 Prf.hyp1
 
 private theorem next_rows_ordered (S r : PTm n) (prev : Γ ⊢[PRAAx] tableRowsOrdered S r) :
     Γ ⊢[PRAAx] tableRowsOrdered S (succ r) := by
   refine table_rows_ordered_intro S (succ r) ?_
   have prev' : orderSite Γ S (succ r) ⊢[PRAAx] tableRowsOrdered (shiftFive S) (shiftFive r) := by
-    have hp : orderSite Γ S (succ r) ⊢[PRAAx] (tableRowsOrdered S r).shift.shift.shift.shift.shift :=
+    simpa only [orderSite, shiftFive, Fm.shift, Syn.shift, subst_tableRowsOrdered] using
       prev.shift.shift.shift.shift.shift.wk.wk.wk.wk.wk
-    simpa only [orderSite, shiftFive, Fm.shift, Syn.shift, subst_tableRowsOrdered] using hp
-  have live : orderSite Γ S (succ r) ⊢[PRAAx]
-      lt (var 3) (length (familyAt (shiftFive S) (succ (shiftFive r)) (var 4))) := by
-    simpa only [orderSite, shiftFive, Syn.shift, subst_succ] using
-      (Prf.hyp0.wk.wk.wk : orderSite Γ S (succ r) ⊢[PRAAx]
-        lt (var 3) (length (familyAt (shiftFive S) (shiftFive (succ r)) (var 4))))
-  have read := next_rows_ordered_at (shiftFive S) (shiftFive r) (var 4) (var 3) (var 2) (var 0) (var 1) prev'
-    Prf.hyp0.wk.wk.wk.wk live Prf.hyp0.wk.wk Prf.hyp0 Prf.hyp0.wk
-  simpa only [shiftFive, Syn.shift, subst_succ] using read
+  simpa only [shiftFive, Syn.shift, subst_succ] using
+    next_rows_ordered_at (shiftFive S) (shiftFive r) (var 4) (var 3) (var 2) (var 0) (var 1) prev'
+      Prf.hyp0.wk.wk.wk.wk
+      (by simpa only [orderSite, shiftFive, Syn.shift, subst_succ] using Prf.hyp3)
+      Prf.hyp2 Prf.hyp0 Prf.hyp1
 
 /-- Every live compiled column has strictly increasing global rows,
 uniformly in the packed shape and stage. -/
@@ -204,7 +189,7 @@ theorem table_rows_ordered (S r : PTm n) : Γ ⊢[PRAAx] tableRowsOrdered S r :=
       next_rows_ordered (Syn.shift S) (var 0) (show P :: Γ.map Fm.shift ⊢[PRAAx] P from Prf.hyp0)
   have all := induction_of_formula _ (rows_ordered_formula (Syn.shift S) (var 0)) h0 hs
   rw [rows_ordered_formula] at all
-  simpa only [subst_tableRowsOrdered, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE r
+  ipra_elim all at r using [P, subst_tableRowsOrdered]
 
 /-- Uniform distinctness in the format consumed by the determinant
 row layout. -/
@@ -213,33 +198,14 @@ theorem table_rows_distinct_at (S r c t j : PTm n)
     (hj : Γ ⊢[PRAAx] lt j (columns S)) :
     Γ ⊢[PRAAx] distinct (entry (entry (familyAt S r c) t) j) (tableRowHeight S c j) := by
   unfold distinct distinctFrom
-  refine .allI (.impI (.allI (.impI ?_)))
+  ipra_enter [hb, hab, heq] with [hc, ht, hj] using
+    [subst_entry, subst_length, subst_familyAt, subst_tableSize, subst_columns, subst_tableRowHeight]
   let S' := Syn.shift (Syn.shift S)
   let r' := Syn.shift (Syn.shift r)
   let c' := Syn.shift (Syn.shift c)
   let t' := Syn.shift (Syn.shift t)
   let j' := Syn.shift (Syn.shift j)
-  let a : PTm (n+2) := var 0
-  let b : PTm (n+2) := var 1
-  let Δ := lt a b :: (lt (var 0) (Syn.shift (tableRowHeight S c j)) :: Γ.map Fm.shift).map Fm.shift
-  have hc' : Δ ⊢[PRAAx] lt c' (tableSize S') := by
-    have h : Δ ⊢[PRAAx] (lt c (tableSize S)).shift.shift := hc.shift.wk.shift.wk
-    simpa only [S', c', Fm.shift, Syn.shift, subst_lt, subst_tableSize] using h
-  have ht' : Δ ⊢[PRAAx] lt t' (length (familyAt S' r' c')) := by
-    have h : Δ ⊢[PRAAx] (lt t (length (familyAt S r c))).shift.shift := ht.shift.wk.shift.wk
-    simpa only [S', r', c', t', Fm.shift, Syn.shift, subst_lt, subst_length, subst_familyAt] using h
-  have hj' : Δ ⊢[PRAAx] lt j' (columns S') := by
-    have h : Δ ⊢[PRAAx] (lt j (columns S)).shift.shift := hj.shift.wk.shift.wk
-    simpa only [S', j', Fm.shift, Syn.shift, subst_lt, subst_columns] using h
-  have hb' : Δ ⊢[PRAAx] lt b (tableRowHeight S' c' j') := by
-    let F := lt (var 0) (Syn.shift (tableRowHeight S c j))
-    have h : Δ ⊢[PRAAx] F.shift := (Prf.hyp0 : F :: Γ.map Fm.shift ⊢[PRAAx] F).shift.wk
-    simp only [F, S', c', j', Fm.shift, Syn.shift, subst_lt, subst_tableRowHeight, Syn.subst_var] at h ⊢
-    exact h
-  have ordered := table_rows_ordered_at S' r' c' t' j' a b (table_rows_ordered S' r') hc' ht' hj' Prf.hyp0 hb'
-  simp only [Syn.shift, subst_entry, subst_familyAt, Syn.subst_var]
-  refine .impI ?_
-  apply lt_irrefl (entry (entry (entry (familyAt S' r' c') t') j') a)
-  exact lt_congr (.eqRefl _) Prf.hyp0 ordered.wk
+  exact lt_irrefl _ _ (lt_congr (.eqRefl _) heq
+    (table_rows_ordered_at S' r' c' t' j' (var 0) (var 1) (table_rows_ordered S' r') hc ht hj hab hb))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceFamilyRowOrder
