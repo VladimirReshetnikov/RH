@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalLowCoefficientConvolution
 import IPRADerivations.Analysis.Logarithm.FiniteSeries.Composition.GaussianFiniteLogarithmPolynomial
 import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual low-exponent support of the existing polynomial powers
@@ -45,11 +46,7 @@ theorem support_formula (C N K j : PTm n) : formula (supportSyntax C N K j) = su
 theorem support_at (C N K j e : PTm n) (h : Γ ⊢[PRAAx] lowSupport C N K j)
     (he : Γ ⊢[PRAAx] le e N) (hj : Γ ⊢[PRAAx] lt e j) : Γ ⊢[PRAAx]
     exponentCoefficient (powerPrefix C N K j) (j*N) e ≐ qzero := by
-  have gate : Γ ⊢[PRAAx] lt e (succ N) ⟶ lt e j ⟶ exponentCoefficient (powerPrefix C N K j) (j*N) e ≐ qzero := by
-    simpa only [lowSupport,Fm.subst_imp,Fm.subst_eq,subst_lt,ConciseIPRA.PTm.subst_succ,
-      GaussianRationalLowCoefficientConvolution.subst_exponentCoefficient,GaussianRationalPolynomialPowers.subst_prefix,
-      PTm.subst_mul,GaussianRationalHorner.subst_qzero,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE e
-  exact .impE (.impE gate ((succ_monus_succ _ _).eqTrans he)) hj
+  ipra_elim h at e with [Order.lt_succ_of_le he, hj] using [lowSupport]
 
 theorem min_product (e j N : PTm n) (hN : Γ ⊢[PRAAx] le e N)
     (hj : Γ ⊢[PRAAx] le e j) : Γ ⊢[PRAAx] le e (j*N) := by
@@ -78,22 +75,10 @@ theorem cauchy_term_zero (C N K j e i : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐
 theorem cauchy_zero (C N K j e : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (hSupport : Γ ⊢[PRAAx] lowSupport C N K j) (he : Γ ⊢[PRAAx] le e N)
     (hej : Γ ⊢[PRAAx] le e j) : Γ ⊢[PRAAx] cauchySum (powerPrefix C N K j) C (j*N) N e ≐ qzero := by
-  have hc : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift C) (Syn.shift N) ≐ qzero := by
-    simpa only [Fm.shift,Fm.subst_eq,Foundations.MasterCertificate.subst_entry,GaussianRationalHorner.subst_qzero,Syn.shift] using hC.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] lowSupport (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift j) := by
-    simpa only [Fm.shift,subst_lowSupport,Syn.shift] using hSupport.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift N) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using he.shift
-  have hj : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift j) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hej.shift
-  refine GaussianRationalMatrixFiniteSums.sum_zero_of_terms termBody (succ e) (data (powerPrefix C N K j) C (j*N) N e) (.allI (.impI ?_))
-  let Δ := lt (var 0) (succ (Syn.shift e)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] le (var 0) (Syn.shift e) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  have ht := (term_at (Γ := Δ) (powerPrefix (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift j))
-      (Syn.shift C) (Syn.shift j*Syn.shift N) (Syn.shift N) (Syn.shift e) (var 0)).eqTrans
-    (cauchy_term_zero (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift j) (Syn.shift e) (var 0) hc.wk hs.wk hn.wk hj.wk hi)
-  simpa only [Δ,Syn.shift,GaussianRationalLowCoefficientConvolution.subst_data,
-    GaussianRationalPolynomialPowers.subst_prefix,PTm.subst_mul,ConciseIPRA.PTm.subst_succ,GaussianRationalHorner.subst_qzero] using ht
+  refine GaussianRationalMatrixFiniteSums.sum_zero_of_terms termBody (succ e) (data (powerPrefix C N K j) C (j*N) N e) ?_
+  unfold GaussianRationalMatrixFiniteSums.zeroTerms
+  ipra_enter [hi] with [hC, hSupport, he, hej]
+  exact (term_at _ _ _ _ _ (var 0)).eqTrans (cauchy_term_zero _ _ _ _ _ (var 0) hC hSupport he hej (Order.le_of_lt_succ hi))
 
 theorem successor_zero (C N K j e : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (hSupport : Γ ⊢[PRAAx] lowSupport C N K j) (he : Γ ⊢[PRAAx] le e N)
@@ -110,25 +95,16 @@ theorem successor_zero (C N K j e : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qze
       (cauchy_zero C N K j e hC hSupport he ej)))
 
 theorem support_zero (C N K : PTm n) : Γ ⊢[PRAAx] supportLaw C N K zero := by
-  refine .impI (.allI (.impI (.impI ?_)))
-  exact lt_zero_absurd _ (by simpa only [Syn.shift,ConciseIPRA.PTm.subst_zero] using
-    (Prf.hyp0 (Ax := PRAAx)))
+  refine .impI ?_
+  unfold lowSupport
+  ipra_enter [_he, hlt]
+  exact lt_zero_absurd _ hlt
 
 theorem low_support_step (C N K j : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (hs : Γ ⊢[PRAAx] lowSupport C N K j) (hj : Γ ⊢[PRAAx] lt j K) : Γ ⊢[PRAAx] lowSupport C N K (succ j) := by
-  have hc : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift C) (Syn.shift N) ≐ qzero := by
-    simpa only [Fm.shift,Fm.subst_eq,Foundations.MasterCertificate.subst_entry,GaussianRationalHorner.subst_qzero,Syn.shift] using hC.shift
-  have hss : Γ.map Fm.shift ⊢[PRAAx] lowSupport (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift j) := by
-    simpa only [Fm.shift,subst_lowSupport,Syn.shift] using hs.shift
-  have hjs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (Syn.shift K) := by
-    simpa only [Fm.shift,subst_lt,Syn.shift] using hj.shift
-  refine .allI (.impI (.impI ?_))
-  let Δ := lt (var 0) (succ (Syn.shift j)) :: lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift
-  have he : Δ ⊢[PRAAx] le (var 0) (Syn.shift N) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp1
-  have hej : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift j)) := Prf.hyp0
-  simpa only [Δ,Syn.shift,ConciseIPRA.PTm.subst_succ,GaussianRationalLowCoefficientConvolution.subst_exponentCoefficient,
-    GaussianRationalPolynomialPowers.subst_prefix,PTm.subst_mul] using
-    successor_zero (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift j) (var 0) hc.wk.wk hss.wk.wk he hej hjs.wk.wk
+  unfold lowSupport
+  ipra_enter [he, hej] with [hC, hs, hj]
+  exact successor_zero _ _ _ _ (var 0) hC hs (Order.le_of_lt_succ he) hej hj
 
 theorem support_step (C N K j : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (ih : Γ ⊢[PRAAx] supportLaw C N K j) : Γ ⊢[PRAAx] supportLaw C N K (succ j) := by
@@ -138,18 +114,13 @@ theorem support_step (C N K j : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
 
 theorem power_support (C N K j : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (hj : Γ ⊢[PRAAx] le j K) : Γ ⊢[PRAAx] lowSupport C N K j := by
-  have hc : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift C) (Syn.shift N) ≐ qzero := by
-    simpa only [Fm.shift,Fm.subst_eq,Foundations.MasterCertificate.subst_entry,GaussianRationalHorner.subst_qzero,Syn.shift] using hC.shift
   have all : Γ ⊢[PRAAx] .all (formula (supportSyntax (Syn.shift C) (Syn.shift N) (Syn.shift K) (var 0))) := by
     refine Foundations.BoundedSyntaxInduction.induction _ ?_ ?_
     · simpa only [support_formula,subst_supportLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using support_zero (Γ := Γ) C N K
-    · simpa only [support_formula,subst_supportLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
-        support_step (Γ := formula (supportSyntax (Syn.shift C) (Syn.shift N) (Syn.shift K) (var 0)) :: Γ.map Fm.shift)
-          (Syn.shift C) (Syn.shift N) (Syn.shift K) (var 0) hc.wk
-          (by simpa only [support_formula] using (Prf.hyp0 (Ax := PRAAx)))
-  have gate : Γ ⊢[PRAAx] supportLaw C N K j := by
-    simpa only [support_formula,subst_supportLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j
-  exact .impE gate hj
+    · simp only [support_formula,subst_supportLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
+      ipra_step [ih] with [hC]
+      exact support_step _ _ _ (var 0) hC ih
+  ipra_elim all at j with [hj] using [support_formula, supportLaw]
 
 theorem low_power_zero (C N K j e : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (hj : Γ ⊢[PRAAx] le j K) (he : Γ ⊢[PRAAx] le e N) (hej : Γ ⊢[PRAAx] lt e j) : Γ ⊢[PRAAx]

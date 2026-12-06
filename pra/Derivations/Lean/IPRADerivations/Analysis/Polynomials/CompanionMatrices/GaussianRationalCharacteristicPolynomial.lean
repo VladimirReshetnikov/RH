@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarIdentityDeterminant
 import IPRADerivations.Analysis.Polynomials.Products.GaussianRationalPolynomialProductDegree
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The actual characteristic polynomial at numerical matrix size
@@ -40,8 +41,8 @@ theorem head_table_lookup (M m r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ
     cell (headTable M m) r j ≐ recode (entry (cell M r j) zero) := by
   simpa [headTable,headBody] using table_lookup headBody m m M r j hr hj
 theorem zero_prefix_zero (C : PTm n) : Γ ⊢[PRAAx] zeroPrefix C zero := by
-  refine .allI (.impI ?_)
-  have hi : lt (var 0) (Syn.shift zero) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) zero := by simpa [Syn.shift] using (Prf.hyp0 : lt (var 0) (Syn.shift zero) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift zero))
+  unfold zeroPrefix
+  ipra_enter [hi]
   exact lt_zero_absurd _ hi
 theorem coefficient_index {P Q M t k k' : PTm n} (h : Γ ⊢[PRAAx] k ≐ k') : Γ ⊢[PRAAx]
     GaussianRationalPolynomialProduct.coefficient P Q M t k ≐ GaussianRationalPolynomialProduct.coefficient P Q M t k' :=
@@ -64,37 +65,26 @@ def headLaw (M m L w j : PTm n) : Fm PTm n := le j m ⟶ entry (stage M m L w j)
 ipra_subst headLaw
 theorem stage_head (M m L w j : PTm n) (hj : Γ ⊢[PRAAx] le j m) : Γ ⊢[PRAAx]
     entry (stage M m L w j) zero ≐ headProduct M m w j := by
-  have all : Γ ⊢[PRAAx] .all (headLaw (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _,trivial⟩) [subst_headLaw]
-    · exact .impI ((entry_congr (stage_zero M m L w) (.eqRefl _)).eqTrans
-        ((GaussianRationalMonicReduction.singleton_lookup qone).eqTrans (head_product_zero M m w).eqSymm))
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) (Syn.shift m) :: headLaw (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (var 0) :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] entry (stage (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (var 0)) zero ≐
-          headProduct (Syn.shift M) (Syn.shift m) (Syn.shift w) (var 0) := .impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)
-      have recoded := (recode_congr ih).eqTrans (recode_eq _ (product_canonical _ _ _))
-      exact (entry_congr (stage_succ (Γ := Δ) (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (var 0)) (.eqRefl _)).eqTrans
-        ((product_head _ _ _ _).eqTrans ((qmul_congr recoded (.eqRefl _)).eqTrans
-          (head_product_succ _ _ _ _ Prf.hyp0).eqSymm))
-  have atJ : Γ ⊢[PRAAx] headLaw M m L w j := by
-    simpa only [subst_headLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j
-  exact .impE atJ hj
+  ipra_qfind_upto j with (entry (stage (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (var 0)) zero ≐
+      headProduct (Syn.shift M) (Syn.shift m) (Syn.shift w) (var 0))
+  · exact (entry_congr (stage_zero M m L w) (.eqRefl _)).eqTrans
+      ((GaussianRationalMonicReduction.singleton_lookup qone).eqTrans (head_product_zero M m w).eqSymm)
+  · ipra_step [ih, hlt] with [hj]
+    have recoded := (recode_congr ih).eqTrans (recode_eq _ (product_canonical _ _ _))
+    exact (entry_congr (stage_succ _ _ _ _ (var 0)) (.eqRefl _)).eqTrans
+      ((product_head _ _ _ _).eqTrans ((qmul_congr recoded (.eqRefl _)).eqTrans
+        (head_product_succ _ _ _ (var 0) (lt_of_lt_of_le hlt hj)).eqSymm))
 
 theorem determinant_head (M m L : PTm n) : Γ ⊢[PRAAx]
     entry (GaussianPolynomialDeterminant.determinant M m L) zero ≐ GaussianScalarDeterminant.scalarDet (headTable M m) m := by
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual GaussianPolynomialDeterminant.coefficientBody
-      GaussianScalarDeterminant.signedBody (Foundations.RuntimePermutationWords.count m)
-      (GaussianPolynomialDeterminantTerms.data M m L zero) (pairT (headTable M m) m) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift (Foundations.RuntimePermutationWords.count m)) :: Γ.map Fm.shift
-    have e := (GaussianPolynomialDeterminant.coefficient_body_at (Γ := Δ) (Syn.shift M) (Syn.shift m) (Syn.shift L) (var 0) zero).eqTrans
-      ((qmul_congr (.eqRefl _) (stage_head (Syn.shift M) (Syn.shift m) (Syn.shift L)
-        (GaussianPolynomialDeterminant.wordCode (Syn.shift m) (var 0)) (Syn.shift m) (le_refl _))).eqTrans
-          (GaussianScalarDeterminant.signed_body_at (headTable (Syn.shift M) (Syn.shift m)) (Syn.shift m) (var 0)).eqSymm)
-    simpa only [Δ,Syn.shift,Foundations.RuntimePermutationWords.subst_count,GaussianPolynomialDeterminantTerms.subst_data,
-      subst_pairT,subst_headTable,ConciseIPRA.PTm.subst_zero] using e
-  exact (GaussianPolynomialDeterminant.coefficient_leibniz _ _ _ _ (zero_le _)).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans (GaussianScalarDeterminant.scalar_leibniz _ _).eqSymm)
+  refine (GaussianPolynomialDeterminant.coefficient_leibniz _ _ _ _ (zero_le _)).eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans (GaussianScalarDeterminant.scalar_leibniz _ _).eqSymm)
+  unfold GaussianRationalFiniteSum.termsEqual
+  ipra_enter [_hi]
+  let i : PTm (n + 1) := var 0
+  exact (GaussianPolynomialDeterminant.coefficient_body_at _ _ _ i zero).eqTrans
+    ((qmul_congr (.eqRefl _) (stage_head _ _ _ (GaussianPolynomialDeterminant.wordCode (Syn.shift m) i) _ (le_refl _))).eqTrans
+      (GaussianScalarDeterminant.signed_body_at _ _ i).eqSymm)
 
 /-! Two actual descending coefficients, with no scalar zero-row shortcut. -/
 def cellData (A r j : PTm n) : PTm n := pairT A (pairT r j)
@@ -129,35 +119,31 @@ theorem cell_coefficient_canonical (A r j k : PTm n) : Γ ⊢[PRAAx] canonical (
   · exact canonical_congr (sel_one (eqb_of_eq Prf.hyp0)) (GaussianRationalFiberVandermonde.delta_canonical _ _)
   · exact canonical_congr (sel_zero (eqb_of_ne Prf.hyp0)) (qnegative_canonical _)
 theorem cell_canonical (A r j : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients (cellPolynomial A r j) := by
-  refine .allI (.impI ?_)
-  have hi : lt (var 0) (length (Syn.shift (cellPolynomial A r j))) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) two :=
-    lt_congr (.eqRefl _) (by simpa [Syn.shift] using cell_length (Syn.shift A) (Syn.shift r) (Syn.shift j)) Prf.hyp0
-  simpa only [Syn.shift,subst_cellPolynomial] using canonical_congr (cell_lookup (Syn.shift A) (Syn.shift r) (Syn.shift j) (var 0) hi)
+  unfold canonicalCoefficients
+  ipra_enter [hi]
+  exact canonical_congr (cell_lookup _ _ _ (var 0) (lt_congr (.eqRefl _) (cell_length _ _ _) hi))
     (cell_coefficient_canonical _ _ _ _)
 theorem table_lookup_at (A m r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     cell (characteristicTable A m) r j ≐ cellPolynomial A r j := by
   simpa [characteristicTable,characteristicBody] using table_lookup characteristicBody m m A r j hr hj
 theorem table_shape (A m : PTm n) : Γ ⊢[PRAAx] GaussianPolynomialDeterminantTerms.tableShape (characteristicTable A m) m one := by
-  refine .andI (table_length _ _ _ _) (.andI (.allI (.impI ?_)) (.allI (.impI (.allI (.impI ?_)))))
-  · simpa only [Syn.shift,subst_characteristicTable,characteristicTable,GaussianRationalFiberVandermonde.subst_table] using table_row_length
-      (Γ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) characteristicBody (Syn.shift m) (Syn.shift m) (Syn.shift A) (var 0) Prf.hyp0
-  · let Δ := lt (var 0) (Syn.shift (Syn.shift m)) :: List.map Fm.shift (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
-    have hr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) := by
-      simpa only [Δ,List.map_cons,Fm.shift,subst_lt,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift m)).shift)
-    have e := (congrFst (table_lookup_at (Γ := Δ) (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m)) (var 1) (var 0) hr Prf.hyp0)).eqTrans (cell_length _ _ _)
-    simpa [Δ,GaussianPolynomialDeterminantTerms.rowCells,Syn.shift,length,one,two] using e
+  unfold GaussianPolynomialDeterminantTerms.tableShape
+  refine .andI (table_length _ _ _ _) (.andI ?_ ?_)
+  · ipra_enter [hr]
+    exact table_row_length _ _ _ _ (var 0) hr
+  · ipra_enter [hr]
+    unfold GaussianPolynomialDeterminantTerms.rowCells
+    ipra_enter [hj] with [hr]
+    exact (congrFst (table_lookup_at _ _ (var 1) (var 0) hr hj)).eqTrans (cell_length _ _ _)
 
 theorem head_identity (A m : PTm n) : Γ ⊢[PRAAx] GaussianScalarIdentityDeterminant.identityEntries (headTable (characteristicTable A m) m) m := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (Syn.shift (Syn.shift m)) :: List.map Fm.shift (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) := by
-    simpa only [Δ,List.map_cons,Fm.shift,subst_lt,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift m)).shift)
-  have e := (head_table_lookup (Γ := Δ) (characteristicTable (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m)))
-      (Syn.shift (Syn.shift m)) (var 1) (var 0) hr Prf.hyp0).eqTrans
-    ((recode_congr ((entry_congr (table_lookup_at _ _ _ _ hr Prf.hyp0) (.eqRefl _)).eqTrans (cell_head _ _ _))).eqTrans
+  unfold GaussianScalarIdentityDeterminant.identityEntries
+  ipra_enter [hr]
+  unfold GaussianScalarIdentityDeterminant.identityRow
+  ipra_enter [hj] with [hr]
+  exact (head_table_lookup _ _ (var 1) (var 0) hr hj).eqTrans
+    ((recode_congr ((entry_congr (table_lookup_at _ _ _ _ hr hj) (.eqRefl _)).eqTrans (cell_head _ _ _))).eqTrans
       (recode_eq _ (GaussianRationalFiberVandermonde.delta_canonical _ _)))
-  simpa only [Δ,GaussianScalarIdentityDeterminant.identityEntries,GaussianScalarIdentityDeterminant.identityRow,
-    Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one,subst_headTable,subst_characteristicTable] using e
 theorem polynomial_length (A m : PTm n) : Γ ⊢[PRAAx] length (polynomial A m) ≐ succ m :=
   (GaussianPolynomialDeterminant.determinant_length _ _ _).eqTrans (congrSucc (by ipra_ring))
 theorem polynomial_canonical (A m : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients (polynomial A m) := GaussianPolynomialDeterminant.determinant_canonical _ _ _
@@ -188,19 +174,14 @@ theorem cell_evaluation (A r j z : PTm n) : Γ ⊢[PRAAx] evaluate (cellPolynomi
         (qadd_congr (GaussianRationalPowerAlgebra.qmul_commutative _ _) (.eqRefl _))))
 theorem evaluated_cells (A m z : PTm n) : Γ ⊢[PRAAx] GaussianScalarDeterminant.scalarCellsEqual
     (GaussianScalarDeterminant.evaluatedTable (characteristicTable A m) m z) (shiftedTable A m z) m := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (Syn.shift (Syn.shift m)) :: List.map Fm.shift (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift m)) := by
-    simpa only [Δ,List.map_cons,Fm.shift,subst_lt,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using
-      (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift m)).shift)
-  have e := (GaussianScalarDeterminant.evaluated_lookup (Γ := Δ)
-      (characteristicTable (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift m))) (Syn.shift (Syn.shift m))
-      (Syn.shift (Syn.shift z)) (var 1) (var 0) hr Prf.hyp0).eqTrans
-    ((GaussianRationalMonicReduction.evaluate_congr (table_lookup_at _ _ _ _ hr Prf.hyp0) (.eqRefl _)).eqTrans
-      ((cell_evaluation _ _ _ _).eqTrans (shifted_lookup _ _ _ _ _ hr Prf.hyp0).eqSymm))
-  simpa only [Δ,GaussianScalarDeterminant.scalarCellsEqual,GaussianScalarDeterminant.scalarRowEqual,
-    Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one,GaussianScalarDeterminant.subst_evaluatedTable,
-    subst_characteristicTable,subst_shiftedTable] using GaussianRationalValueEquality.value_equal_of_code e
+  unfold GaussianScalarDeterminant.scalarCellsEqual
+  ipra_enter [hr]
+  unfold GaussianScalarDeterminant.scalarRowEqual
+  ipra_enter [hj] with [hr]
+  exact GaussianRationalValueEquality.value_equal_of_code
+    ((GaussianScalarDeterminant.evaluated_lookup _ _ _ (var 1) (var 0) hr hj).eqTrans
+      ((GaussianRationalMonicReduction.evaluate_congr (table_lookup_at _ _ _ _ hr hj) (.eqRefl _)).eqTrans
+        ((cell_evaluation _ _ _ _).eqTrans (shifted_lookup _ _ _ _ _ hr hj).eqSymm)))
 theorem polynomial_evaluation (A m z : PTm n) : Γ ⊢[PRAAx]
     evaluate (polynomial A m) z ≐ GaussianScalarDeterminant.scalarDet (shiftedTable A m z) m :=
   (GaussianScalarDeterminant.determinant_evaluation_specialization _ _ _ _ (table_shape A m)).eqTrans

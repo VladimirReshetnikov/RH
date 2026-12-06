@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.GoldenRatio.RationalPhiFeatures
 import IPRADerivations.Analysis.RationalArithmetic.Fibers.RationalCurvePointsGaussianEmbedding
 import IPRADerivations.Foundations.FiniteCoverAssignment
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The zero-ordinate-coefficient branch of the original Phi_s section
@@ -39,8 +40,7 @@ ipra_subst embeddedPolynomial
 
 theorem equation_at (a s P i : PTm n) (h : Γ ⊢[PRAAx] equations a s P) (hi : Γ ⊢[PRAAx] lt i (length P)) : Γ ⊢[PRAAx]
     equation a s (abscissa P i) (ordinate P i) ≐ scalarZero := by
-  have rule : Γ ⊢[PRAAx] lt i (length P) ⟶ equation a s (abscissa P i) (ordinate P i) ≐ scalarZero := by simpa [equations] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [equations]
 
 theorem zero_equation_root (a s x y : PTm n) (ha : Γ ⊢[PRAAx] RationalArgmin.rationalEq (entry a (succ s)) scalarZero)
     (he : Γ ⊢[PRAAx] equation a s x y ≐ scalarZero) : Γ ⊢[PRAAx]
@@ -58,30 +58,24 @@ theorem zero_equation_root (a s x y : PTm n) (ha : Γ ⊢[PRAAx] RationalArgmin.
 theorem polynomial_nonzero (a s : PTm n) (hn : Γ ⊢[PRAAx] nonzero a s)
     (ha : Γ ⊢[PRAAx] RationalArgmin.rationalEq (entry a (succ s)) scalarZero) : Γ ⊢[PRAAx]
     GaussianRationalPolynomialDegree.nonzeroCoefficients (embeddedPolynomial a s) s := by
-  have has : Γ.map Fm.shift ⊢[PRAAx] RationalArgmin.rationalEq (entry (Syn.shift a) (succ (Syn.shift s))) scalarZero := by
-    simpa [Fm.shift,Syn.shift] using ha.shift
   refine .exE hn ?_
-  let Δ := (lt (var 0) (dimension (Syn.shift s)) ⋏ neg (RationalArgmin.rationalEq (entry (Syn.shift a) (var 0)) scalarZero)) :: Γ.map Fm.shift
-  suffices result : Δ ⊢[PRAAx] GaussianRationalPolynomialDegree.nonzeroCoefficients (embeddedPolynomial (Syn.shift a) (Syn.shift s)) (Syn.shift s) by
-    simpa [Δ,Fm.shift,Syn.shift] using result
-  have hi : Δ ⊢[PRAAx] le (var 0) (succ (Syn.shift s)) := (succ_monus_succ _ _).eqSymm.eqTrans (.andE₁ Prf.hyp0)
-  refine .orE (lt_or_eq_of_le hi) ?_ ?_
-  · let Ξ := lt (var 0) (succ (Syn.shift s)) :: Δ
-    have hle : Ξ ⊢[PRAAx] le (var 0) (Syn.shift s) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-    have hk : Ξ ⊢[PRAAx] lt (monus (Syn.shift s) (var 0)) (succ (Syn.shift s)) :=
-      (succ_monus_succ _ _).eqTrans (GaussianRationalMonicReconstruction.monus_le_left _ _)
-    have hit := (coefficient_lookup (Γ := Ξ) (polynomial (Syn.shift a) (Syn.shift s)) (succ (Syn.shift s)) _ hk).eqTrans
-      ((embed_congr (RationalPhiFeatures.polynomial_ascending _ _ _ hle)).eqTrans (RationalGaussianEmbedding.embed_recode _))
-    have recoded := (GaussianTranslatedNonconstant.recode_congr hit).eqTrans
-      (GaussianTranslatedNonconstant.recode_eq _ (RationalGaussianEmbedding.embed_canonical _))
-    have nz : Ξ ⊢[PRAAx] neg (GaussianTranslatedNonconstant.recode (entry (embeddedPolynomial (Syn.shift a) (Syn.shift s)) (monus (Syn.shift s) (var 0))) ≐ qzero) := by
-      refine .impI (.impE (.andE₂ (Prf.hyp1.wk : _ ⊢[PRAAx] _)) ?_)
-      exact (RationalGaussianEmbedding.zero_iff _).iffMp (recoded.wk.eqSymm.eqTrans Prf.hyp0)
+  ipra_step [hw] with [ha]
+  refine .orE (lt_or_eq_of_le (Order.le_of_lt_succ hw.andE₁)) ?_ ?_
+  · ipra_branch hlt with [hw]
     refine .exI (monus (Syn.shift s) (var 0)) ?_
-    simpa [GaussianRationalPolynomialDegree.nonzeroCoefficients] using Prf.andI hk nz
-  · have eq : (var 0 ≐ succ (Syn.shift s)) :: Δ ⊢[PRAAx] RationalArgmin.rationalEq (entry (Syn.shift a) (var 0)) scalarZero :=
-      RationalArgmin.rationalEq_congr (entry_congr (.eqRefl _) Prf.hyp0).eqSymm (.eqRefl _) has.wk.wk
-    exact .botE _ (.impE (.andE₂ Prf.hyp1) eq)
+    simp only [Fm.subst_and, subst_lt, subst_neg, Fm.subst_eq, GaussianTranslatedNonconstant.subst_recode,
+      Foundations.MasterCertificate.subst_entry, GaussianRationalHorner.subst_qzero,
+      ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+    refine .andI (Order.lt_succ_of_le (GaussianRationalMonicReconstruction.monus_le_left _ _)) ?_
+    ipra_enter [hz] with [hlt, hw]
+    exact .impE hw.andE₂ ((RationalGaussianEmbedding.zero_iff _).iffMp
+      (((GaussianTranslatedNonconstant.recode_congr
+        ((coefficient_lookup _ _ _ (Order.lt_succ_of_le (GaussianRationalMonicReconstruction.monus_le_left _ _))).eqTrans
+          ((embed_congr (RationalPhiFeatures.polynomial_ascending _ _ _ (Order.le_of_lt_succ hlt))).eqTrans
+            (RationalGaussianEmbedding.embed_recode _)))).eqTrans
+        (GaussianTranslatedNonconstant.recode_eq _ (RationalGaussianEmbedding.embed_canonical _))).eqSymm.eqTrans hz))
+  · ipra_branch heq with [hw, ha]
+    exact .botE _ (.impE hw.andE₂ (RationalArgmin.rationalEq_congr (entry_congr (.eqRefl _) heq).eqSymm (.eqRefl _) ha))
 
 /-- Actual distinct abscissae of the original first-occurrence groups. -/
 def xBody : PTm 2 := abscissa (var 1) (representative (var 1) zero (var 0))
@@ -98,18 +92,14 @@ theorem x_list_lookup (L g : PTm n) (hg : Γ ⊢[PRAAx] lt g (groupCount L zero)
 
 theorem x_root_at (C L i : PTm n) (h : Γ ⊢[PRAAx] xRoots C L) (hi : Γ ⊢[PRAAx] lt i (length L)) : Γ ⊢[PRAAx]
     GaussianRationalHorner.evaluate C (abscissa L i) ≐ qzero := by
-  have rule : Γ ⊢[PRAAx] lt i (length L) ⟶ GaussianRationalHorner.evaluate C (abscissa L i) ≐ qzero := by simpa [xRoots] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [xRoots]
 
 theorem x_list_roots (C L : PTm n) (h : Γ ⊢[PRAAx] xRoots C L) : Γ ⊢[PRAAx] GaussianRationalFiniteRoots.roots C (xList L) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] xRoots (Syn.shift C) (Syn.shift L) := by simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (xList (Syn.shift L))) :: Γ.map Fm.shift
-  have hg : Δ ⊢[PRAAx] lt (var 0) (groupCount (Syn.shift L) zero) := lt_congr (.eqRefl _) (x_list_length _) Prf.hyp0
-  have hi := Foundations.FiniteFiberGrouping.representative_bound xKeyF (Syn.shift L) zero (var 0) hg
-  simpa only [Δ,Syn.shift,subst_xList] using
-    (GaussianRationalMonicReduction.evaluate_congr (.eqRefl (Syn.shift C)) (x_list_lookup _ _ hg)).eqTrans
-      (x_root_at _ _ _ hs.wk hi)
+  unfold GaussianRationalFiniteRoots.roots
+  ipra_enter [hi] with [h]
+  have hg := lt_congr (.eqRefl _) (x_list_length _) hi
+  exact (GaussianRationalMonicReduction.evaluate_congr (.eqRefl _) (x_list_lookup _ _ hg)).eqTrans
+    (x_root_at _ _ _ h (Foundations.FiniteFiberGrouping.representative_bound xKeyF _ zero (var 0) hg))
 
 theorem x_list_distinct_at (L i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (groupCount L zero))
     (hj : Γ ⊢[PRAAx] lt j (groupCount L zero)) (hij : Γ ⊢[PRAAx] lt i j) : Γ ⊢[PRAAx]
@@ -122,20 +112,11 @@ theorem x_list_distinct_at (L i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (groupCount 
 
 theorem x_list_distinct (L : PTm n) : Γ ⊢[PRAAx] GaussianRationalFiniteRoots.distinct (xList L) := by
   unfold GaussianRationalFiniteRoots.distinct
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   unfold GaussianRationalFiniteRoots.distinctFrom
-  refine .allI (.impI (.impI ?_))
-  let Δ : List (Fm PTm (n+2)) := lt (var 1) (var 0) :: lt (var 0) (length (Syn.shift (Syn.shift (xList L)))) ::
-    Fm.shift (lt (var 0) (length (Syn.shift (xList L)))) :: (Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 1) (groupCount (Syn.shift (Syn.shift L)) zero) := by
-    apply lt_congr (.eqRefl _) (x_list_length _)
-    simpa only [Δ,Fm.shift,subst_lt,Foundations.SequenceComposition.subst_length,subst_xList,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] using
-      (Prf.hyp (by simp [Δ]) : Δ ⊢[PRAAx] Fm.shift (lt (var 0) (length (Syn.shift (xList L)))))
-  have hj : Δ ⊢[PRAAx] lt (var 0) (groupCount (Syn.shift (Syn.shift L)) zero) := by
-    apply lt_congr (.eqRefl _) (x_list_length _)
-    simpa only [Δ,Syn.shift,subst_xList] using (Prf.hyp1 : Δ ⊢[PRAAx] _)
-  simpa only [Δ,Syn.shift,subst_xList,Syn.subst_var,Fin.succ_zero_eq_one,List.map_cons] using
-    x_list_distinct_at (Syn.shift (Syn.shift L)) (var 1) (var 0) hi hj (Prf.hyp0 : Δ ⊢[PRAAx] _)
+  ipra_enter [hj, hij] with [hi]
+  exact x_list_distinct_at _ (var 1) (var 0) (lt_congr (.eqRefl _) (x_list_length _) hi)
+    (lt_congr (.eqRefl _) (x_list_length _) hj) hij
 
 theorem group_root_bound (C s L : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ s)
     (hNZ : Γ ⊢[PRAAx] GaussianRationalPolynomialDegree.nonzeroCoefficients C s) (hx : Γ ⊢[PRAAx] xRoots C L) : Γ ⊢[PRAAx]
@@ -146,17 +127,14 @@ theorem group_root_bound (C s L : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ s
 theorem vertical_count (F r C s L : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ s)
     (hNZ : Γ ⊢[PRAAx] GaussianRationalPolynomialDegree.nonzeroCoefficients C s) (hx : Γ ⊢[PRAAx] xRoots C L)
     (hf : Γ ⊢[PRAAx] curveZeros F r L) (hd : Γ ⊢[PRAAx] pointDistinct L) : Γ ⊢[PRAAx] le (length L) (r*s) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] curveZeros (Syn.shift F) (Syn.shift r) (Syn.shift L) := by simpa [Fm.shift,Syn.shift] using hf.shift
-  have ds : Γ.map Fm.shift ⊢[PRAAx] pointDistinct (Syn.shift L) := by simpa [Fm.shift,Syn.shift] using hd.shift
   have sums : Γ ⊢[PRAAx] le (partitionTotal L zero)
       (ap2 (sumF (var 1 : PTm 2)) (groupCount L zero) r) := by
     refine sum_le_params (Foundations.FiniteFiberGrouping.sizeBody xKeyF) (var 1 : PTm 2)
-      (Foundations.FiniteFiberGrouping.data L zero) r (groupCount L zero) (.allI (.impI ?_))
-    let Δ := lt (var 0) (groupCount (Syn.shift L) zero) :: Γ.map Fm.shift
-    have bound := GaussianRationalCurveFibers.fiber_size_bound (Γ := Δ) (Syn.shift F) (Syn.shift r) (Syn.shift L) zero (var 0) hs.wk ds.wk
-    simpa only [Δ,Syn.shift,Foundations.FiniteFiberGrouping.subst_data,Foundations.FiniteFiberGrouping.subst_groupCount,
-      ConciseIPRA.PTm.subst_zero,inst2,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero] using
-      le_congr (Foundations.FiniteFiberGrouping.size_at xKeyF (Syn.shift L) zero (var 0)).eqSymm (.eqRefl (Syn.shift r)) bound
+      (Foundations.FiniteFiberGrouping.data L zero) r (groupCount L zero) ?_
+    ipra_enter [_hg] with [hf, hd]
+    rw [show ∀ i y : PTm (n + 1), inst2 (var 1 : PTm 2) i y = y by intro i y; simp [inst2]]
+    exact le_congr (Foundations.FiniteFiberGrouping.size_at xKeyF _ zero (var 0)).eqSymm (.eqRefl _)
+      (GaussianRationalCurveFibers.fiber_size_bound _ _ _ zero (var 0) hf hd)
   have total : Γ ⊢[PRAAx] le (length L) (groupCount L zero*r) :=
     le_congr (GaussianRationalFiberGrouping.cardinal_partition L zero) (Foundations.FiniteCoverAssignment.constant_sum _ _) sums
   exact le_trans total (le_congr (.eqRefl _) (mul_comm s r) (mul_le_mul_right r (group_root_bound C s L hC hNZ hx)))
@@ -167,18 +145,12 @@ ipra_subst sourceCurve
 theorem mapped_x_roots (a s P : PTm n) (ha : Γ ⊢[PRAAx] RationalArgmin.rationalEq (entry a (succ s)) scalarZero)
     (he : Γ ⊢[PRAAx] equations a s P) : Γ ⊢[PRAAx]
     xRoots (embeddedPolynomial a s) (RationalCurvePointsGaussianEmbedding.points P) := by
-  have has : Γ.map Fm.shift ⊢[PRAAx] RationalArgmin.rationalEq (entry (Syn.shift a) (succ (Syn.shift s))) scalarZero := by
-    simpa [Fm.shift,Syn.shift] using ha.shift
-  have hes : Γ.map Fm.shift ⊢[PRAAx] equations (Syn.shift a) (Syn.shift s) (Syn.shift P) := by simpa [Fm.shift,Syn.shift] using he.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (RationalCurvePointsGaussianEmbedding.points (Syn.shift P))) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (length (Syn.shift P)) :=
-    lt_congr (.eqRefl _) (RationalCurvePointsGaussianEmbedding.points_length _) Prf.hyp0
-  have root := zero_equation_root (Syn.shift a) (Syn.shift s) (abscissa (Syn.shift P) (var 0)) (ordinate (Syn.shift P) (var 0)) has.wk
-    (equation_at _ _ _ _ hes.wk hi)
-  simpa only [Δ,Syn.shift,subst_embeddedPolynomial,RationalCurvePointsGaussianEmbedding.subst_points] using
-    (GaussianRationalMonicReduction.evaluate_congr (.eqRefl (embeddedPolynomial (Syn.shift a) (Syn.shift s)))
-      (RationalCurvePointsGaussianEmbedding.abscissa_at (Syn.shift P) (var 0) hi)).eqTrans root
+  unfold xRoots
+  ipra_enter [hi0] with [ha, he]
+  have hi := lt_congr (.eqRefl _) (RationalCurvePointsGaussianEmbedding.points_length _) hi0
+  exact (GaussianRationalMonicReduction.evaluate_congr (.eqRefl _)
+    (RationalCurvePointsGaussianEmbedding.abscissa_at _ (var 0) hi)).eqTrans
+      (zero_equation_root _ _ _ _ ha (equation_at _ _ _ _ he hi))
 
 /-- Original source branch: no degree, coprimality or nonzero-f condition is needed here. -/
 theorem zero_section_bound (f a r c s P : PTm n) (hr : Γ ⊢[PRAAx] le one r)

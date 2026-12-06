@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Translation.RationalPolynomialYShiftGaussianEmbedding
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePolynomialBuffers
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual original rational rectangular padding and addition
@@ -74,10 +75,9 @@ theorem add_coefficient (A B m a r s : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hs : 
   (entry_congr (add_lookup _ _ _ _ _ hr) (.eqRefl _)).eqTrans (added_lookup _ _ _ _ ((succ_monus_succ _ _).eqTrans hs))
 theorem pad_shape (G m a dx dy : PTm n) (hG : Γ ⊢[PRAAx] rowShape G m a) : Γ ⊢[PRAAx]
     rowShape (pad G m a dx dy) (dy+m) (a+dx) := by
-  have gs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift G) (Syn.shift m) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hG.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_pad,PTm.subst_add] using
-    pad_row_length (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift dx) (Syn.shift dy) (var 0) gs.wk Prf.hyp0
+  unfold rowShape
+  ipra_enter [hr] with [hG]
+  exact pad_row_length _ _ _ _ _ (var 0) hG hr
 
 theorem pad_entry_transport (G G' m a dx dy r s : PTm n)
     (hG : Γ ⊢[PRAAx] rowShape G m a) (hG' : Γ ⊢[PRAAx] rowShape G' m a)
@@ -107,33 +107,22 @@ theorem pad_row_entries (G G' m a dx dy r : PTm n)
     (hG : Γ ⊢[PRAAx] rowShape G m a) (hG' : Γ ⊢[PRAAx] rowShape G' m a)
     (he : Γ ⊢[PRAAx] rowsEmbedded G G' m a) (hr : Γ ⊢[PRAAx] lt r (dy+m)) : Γ ⊢[PRAAx]
     embeddedEntries (entry (pad G m a dx dy) r) (entry (GaussianBivariatePolynomialBuffers.pad G' m a dx dy) r) (succ (a+dx)) := by
-  have gs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift G) (Syn.shift m) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hG.shift
-  have gs' : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift G') (Syn.shift m) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hG'.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift G) (Syn.shift G') (Syn.shift m) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using he.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift dy+Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hr.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift a+Syn.shift dx)) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift a+Syn.shift dx) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift a+Syn.shift dx)))
-  simpa only [Δ,Syn.shift,subst_pad,GaussianBivariatePolynomialBuffers.subst_pad,subst_entry,ConciseIPRA.PTm.subst_succ,PTm.subst_add] using
-    pad_entry_transport (Syn.shift G) (Syn.shift G') (Syn.shift m) (Syn.shift a) (Syn.shift dx) (Syn.shift dy) (Syn.shift r) (var 0)
-      gs.wk gs'.wk es.wk rs.wk bound
+  unfold embeddedEntries
+  ipra_enter [hs] with [hG, hG', he, hr]
+  exact pad_entry_transport _ _ _ _ _ _ _ (var 0) hG hG' he hr (Order.le_of_lt_succ hs)
 
 theorem pad_rows_embedded (G G' m a dx dy : PTm n)
     (hG : Γ ⊢[PRAAx] rowShape G m a) (hG' : Γ ⊢[PRAAx] rowShape G' m a)
     (he : Γ ⊢[PRAAx] rowsEmbedded G G' m a) : Γ ⊢[PRAAx]
     rowsEmbedded (pad G m a dx dy) (GaussianBivariatePolynomialBuffers.pad G' m a dx dy) (dy+m) (a+dx) := by
-  have gs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift G) (Syn.shift m) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hG.shift
-  have gs' : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift G') (Syn.shift m) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hG'.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift G) (Syn.shift G') (Syn.shift m) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using he.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_pad,GaussianBivariatePolynomialBuffers.subst_pad,PTm.subst_add] using
-    pad_row_entries (Syn.shift G) (Syn.shift G') (Syn.shift m) (Syn.shift a) (Syn.shift dx) (Syn.shift dy) (var 0) gs.wk gs'.wk es.wk Prf.hyp0
+  unfold rowsEmbedded
+  ipra_enter [hr] with [hG, hG', he]
+  exact pad_row_entries _ _ _ _ _ _ (var 0) hG hG' he hr
 
 theorem add_shape (A B m a : PTm n) : Γ ⊢[PRAAx] rowShape (add A B m a) m a := by
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_add,length,ConciseIPRA.PTm.subst_succ] using
-    (congrFst (add_lookup (Syn.shift A) (Syn.shift B) (Syn.shift m) (Syn.shift a) (var 0) Prf.hyp0)).eqTrans (added_length _ _ _)
+  unfold rowShape
+  ipra_enter [hr]
+  exact (congrFst (add_lookup _ _ _ _ (var 0) hr)).eqTrans (added_length _ _ _)
 
 theorem add_entry_transport (A A' B B' m a r s : PTm n)
     (hA : Γ ⊢[PRAAx] rowsEmbedded A A' m a) (hB : Γ ⊢[PRAAx] rowsEmbedded B B' m a)
@@ -150,25 +139,16 @@ theorem add_row_entries (A A' B B' m a r : PTm n)
     (hA : Γ ⊢[PRAAx] rowsEmbedded A A' m a) (hB : Γ ⊢[PRAAx] rowsEmbedded B B' m a)
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     embeddedEntries (entry (add A B m a) r) (entry (GaussianBivariatePolynomialBuffers.add A' B' m a) r) (succ a) := by
-  have as : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift A) (Syn.shift A') (Syn.shift m) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hA.shift
-  have bs : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift B) (Syn.shift B') (Syn.shift m) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hB.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hr.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift a)) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift a) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift a)))
-  simpa only [Δ,Syn.shift,subst_add,GaussianBivariatePolynomialBuffers.subst_add,subst_entry,ConciseIPRA.PTm.subst_succ] using
-    add_entry_transport (Syn.shift A) (Syn.shift A') (Syn.shift B) (Syn.shift B') (Syn.shift m) (Syn.shift a) (Syn.shift r) (var 0)
-      as.wk bs.wk rs.wk bound
+  unfold embeddedEntries
+  ipra_enter [hs] with [hA, hB, hr]
+  exact add_entry_transport _ _ _ _ _ _ _ (var 0) hA hB hr (Order.le_of_lt_succ hs)
 
 theorem add_rows_embedded (A A' B B' m a : PTm n)
     (hA : Γ ⊢[PRAAx] rowsEmbedded A A' m a) (hB : Γ ⊢[PRAAx] rowsEmbedded B B' m a) : Γ ⊢[PRAAx]
     rowsEmbedded (add A B m a) (GaussianBivariatePolynomialBuffers.add A' B' m a) m a := by
-  have as : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift A) (Syn.shift A') (Syn.shift m) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hA.shift
-  have bs : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift B) (Syn.shift B') (Syn.shift m) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hB.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_add,GaussianBivariatePolynomialBuffers.subst_add] using
-    add_row_entries (Syn.shift A) (Syn.shift A') (Syn.shift B) (Syn.shift B') (Syn.shift m) (Syn.shift a) (var 0) as.wk bs.wk Prf.hyp0
+  unfold rowsEmbedded
+  ipra_enter [hr] with [hA, hB]
+  exact add_row_entries _ _ _ _ _ _ (var 0) hA hB hr
 
 
 theorem pad_evaluation (G m a dx dy x y : PTm n) (hG : Γ ⊢[PRAAx] rowShape G m a) : Γ ⊢[PRAAx]

@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowVaryingSupport
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalPrefixSpanRankBound
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Ambient support cuts in a presented coordinate frame
@@ -70,10 +71,8 @@ theorem coordinate_at (B b N : PTm n) {i j : PTm n}
   exact .eqRefl _
 
 /-- The first-coordinate cut is always of the declared rectangular shape. -/
-theorem coordinate_shape (B b N : PTm n) : Γ ⊢[PRAAx] shape (coordinateTable B b N) b N := by
-  refine .andI (table_length _ _ _ _) (.allI (.impI ?_))
-  simp only [Syn.shift, subst_coordinateTable]
-  exact table_row_length _ _ _ _ _ Prf.hyp0
+theorem coordinate_shape (B b N : PTm n) : Γ ⊢[PRAAx] shape (coordinateTable B b N) b N :=
+  .andI (table_length _ _ _ _) (by ipra_enter [hi]; exact table_row_length _ _ _ _ (var 0) hi)
 
 private theorem masked_coordinate_at (B b V N m : PTm n) {i j : PTm n}
     (hNV : Γ ⊢[PRAAx] le N V) (hi : Γ ⊢[PRAAx] lt i b) (hj : Γ ⊢[PRAAx] lt j N) :
@@ -96,65 +95,32 @@ ipra_subst prefixEntriesEqual [subst_entry, Syn.subst_shift, Syn.shift_subst]
 private theorem coefficients_of_prefix (T R N u v : PTm n)
     (same : Γ ⊢[PRAAx] prefixEntriesEqual u v N)
     (h : Γ ⊢[PRAAx] hasCoefficients T R N v) : Γ ⊢[PRAAx] hasCoefficients T R N u := by
-  let T' := Syn.shift T
-  let R' := Syn.shift R
-  let N' := Syn.shift N
-  let u' := Syn.shift u
-  let v' := Syn.shift v
-  let premise := (length (var 0) ≐ R') ⋏ membership T' R' N' (var 0) v'
-  let Γ' := premise :: Γ.map Fm.shift
-  have same1 : Γ.map Fm.shift ⊢[PRAAx] prefixEntriesEqual u' v' N' := by
-    simpa only [u', v', N', Fm.shift, Syn.shift, subst_prefixEntriesEqual] using same.shift
   refine .exE h ?_
-  have witness : Γ' ⊢[PRAAx] premise := Prf.hyp0
-  have mem : Γ' ⊢[PRAAx] membership T' R' N' (var 0) u' := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift N') :: Γ'.map Fm.shift
-    have hm : Δ ⊢[PRAAx] membership (Syn.shift T') (Syn.shift R') (Syn.shift N') (var 1) (Syn.shift v') := by
-      simpa only [Δ, Fm.shift, Syn.shift, subst_membership, Syn.subst_var, Fin.succ_zero_eq_one] using
-        witness.andE₂.shift.wk
-    have inContext : Γ' ⊢[PRAAx] prefixEntriesEqual u' v' N' := same1.wk
-    have matchAt : Δ ⊢[PRAAx] entry (Syn.shift u') (var 0) ≐ entry (Syn.shift v') (var 0) :=
-      .impE inContext.allOpen.wk Prf.hyp0
-    have value := membership_at _ _ _ _ _ (var 0) hm Prf.hyp0
-    simpa only [Δ, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one] using
-      equal_values_of_recode_equal _ _ ((recode_congr matchAt).eqTrans (recode_equal_of_equal_values _ _ value))
+  ipra_step [witness] with [same]
   refine .exI (var 0) ?_
-  simpa only [Γ', premise, T', R', N', u', v', Fm.shift, hasCoefficients, Fm.subst_and, Fm.subst_eq,
-    subst_length, subst_membership, Syn.subst_var, Syn.up_zero, Syn.inst_zero, Syn.subst_inst_shift,
-    Foundations.BoundedSyntaxBackwardInduction.shifted_shift_inst] using
-    Prf.andI witness.andE₁ mem
+  simp only [Fm.subst_and, Fm.subst_eq, subst_length, subst_membership,
+    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+  refine .andI witness.andE₁ ?_
+  ipra_enter [hj] with [hm := witness.andE₂, same]
+  refine equal_values_of_recode_equal _ _ ((recode_congr ?_).eqTrans
+    (recode_equal_of_equal_values _ _ (membership_at _ _ _ _ _ (var 0) hm hj)))
+  ipra_elim same at (var 0) with [hj] using [prefixEntriesEqual]
 
 /-- The first coordinates of every padded ambient row in the rejected mask lie in the prefix span. -/
 theorem rejected_ambient_prefix_span (B P b V N R : PTm n)
     (hNV : Γ ⊢[PRAAx] le N V) :
     Γ ⊢[PRAAx] rowsInSpan (maskedRows B b V (rejectedMask (coordinateTable B b N) P b R N))
       (rowSelectionTable (coordinateTable B b N) P R N) b R N := by
-  refine .allI (.impI ?_)
-  simp only [Syn.shift, subst_coordinateTable, subst_maskedRows, subst_rejectedMask, subst_rowSelectionTable]
-  let B' := Syn.shift B
-  let b' := Syn.shift b
-  let V' := Syn.shift V
-  let N' := Syn.shift N
-  let R' := Syn.shift R
-  let P' := Syn.shift P
-  let A' := coordinateTable B' b' N'
-  let m := rejectedMask A' P' b' R' N'
-  let i : PTm (n+1) := var 0
-  let Δ := lt i b' :: Γ.map Fm.shift
-  let T := rowSelectionTable A' P' R' N'
-  have hi : Δ ⊢[PRAAx] lt i b' := Prf.hyp0
-  have hv : Δ ⊢[PRAAx] hasCoefficients T R' N' (entry (maskedRows A' b' N' m) i) := by
-    have point := (rejected_mask_rows_member (Γ := Δ) A' P' b' R' N').allE i
-    have rule : Δ ⊢[PRAAx] lt i b' ⟶ hasCoefficients T R' N' (entry (maskedRows A' b' N' m) i) := by
-      simpa only [Fm.subst_imp, subst_lt, subst_hasCoefficients, subst_entry, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift] using point
-    exact .impE rule hi
-  refine coefficients_of_prefix T R' N' _ _ (.allI (.impI ?_)) hv
-  let Θ := lt (var 0) (Syn.shift N') :: Δ.map Fm.shift
-  have atCell := masked_coordinate_at (Γ := Θ) (Syn.shift B') (Syn.shift b') (Syn.shift V') (Syn.shift N')
-    (Syn.shift m) (j := var 0) (Order.shift_le (Order.shift_le hNV).wk).wk (Order.shift_lt hi).wk Prf.hyp0
-  simpa only [Θ, Δ, A', B', b', N', V', R', P', m, i, cell, Syn.shift, subst_coordinateTable, subst_maskedRows, subst_entry, subst_rejectedMask] using atCell
+  unfold rowsInSpan
+  ipra_enter [hi] with [hNV]
+  simp only [show ∀ t : PTm n, Syn.subst (fun i => var i.succ) t = Syn.shift t from fun _ => rfl] at hi hNV ⊢
+  refine coefficients_of_prefix _ _ _ _
+    (entry (maskedRows (coordinateTable (Syn.shift B) (Syn.shift b) (Syn.shift N)) (Syn.shift b) (Syn.shift N)
+      (rejectedMask (coordinateTable (Syn.shift B) (Syn.shift b) (Syn.shift N)) (Syn.shift P) (Syn.shift b) (Syn.shift R) (Syn.shift N))) (var 0)) ?_ ?_
+  · unfold prefixEntriesEqual
+    ipra_enter [hj] with [hNV, hi]
+    exact masked_coordinate_at _ _ _ _ _ hNV hi hj
+  · ipra_elim (rejected_mask_rows_member _ _ _ _ _) at (var 0) with [hi]
 
 private theorem ambient_codimension (V N R : PTm n)
     (hNV : Γ ⊢[PRAAx] le N V) (hR : Γ ⊢[PRAAx] le R N) :
@@ -217,25 +183,11 @@ theorem ambient_omega_le_extension_mass (w : PTm 2) (B b V N x R v : PTm n)
   have minimum := omega_le_omitted w B b V (monus N R) x m (rejected_mask_bound A P b R N)
     (rejected_ambient_eligible B P b V N R hB hNV hR)
   refine le_trans minimum (row_sum_le_extension_mass (omittedBody w) (ambientWeightB w)
-    A b N (ambientData B V x) R v (pairT m x) (.allI (.impI ?_)))
-  let B' := Syn.shift B
-  let b' := Syn.shift b
-  let V' := Syn.shift V
-  let N' := Syn.shift N
-  let x' := Syn.shift x
-  let R' := Syn.shift R
-  let A' := coordinateTable B' b' N'
-  let P' := digitRows b' R' (Syn.shift v)
-  let m' := rejectedMask A' P' b' R' N'
-  let i : PTm (n+1) := var 0
-  let Δ := lt i b' :: Γ.map Fm.shift
-  have hbit := rejected_mask_omission_at (Γ := Δ) A' P' b' R' N' i Prf.hyp0
-  have read := omitted_body_at (Γ := Δ) w x' m' i
-  have weight := ambient_weight_at (Γ := Δ) w A' B' b' V' N' x' i
-  have same := read.eqTrans (congrMul weight.eqSymm hbit)
-  simpa only [Δ, m, A, P, i, m', A', P', B', b', V', N', x', R', Syn.shift, subst_pairT, subst_coordinateTable, subst_ambientData,
-    subst_rejectedMask, subst_digitRows] using
-    le_congr same.eqSymm (.eqRefl _) (le_refl _)
+    A b N (ambientData B V x) R v (pairT m x) ?_)
+  ipra_enter [hi] using [A, P, m]
+  exact le_congr ((omitted_body_at w _ _ (var 0)).eqTrans
+    (congrMul (ambient_weight_at w _ _ _ _ _ _ (var 0)).eqSymm (rejected_mask_omission_at _ _ _ _ _ (var 0) hi))).eqSymm
+    (.eqRefl _) (le_refl _)
 
 /-- The bound program reads only the ambient rows, the weight data, and the remaining dimension. -/
 def ambientCutB (w : PTm 2) : PTm 2 :=
@@ -274,14 +226,9 @@ def ambientOmegaProduct (w : PTm 2) (B b V N x : PTm n) : PTm n :=
 theorem ambient_product_at (w : PTm 2) (A B b V N x : PTm n) :
     Γ ⊢[PRAAx] ambientOmegaProduct w B b V N x ≐
       ap2 (prodF (ambientCutB w)) N (pairT b (pairT b (validityData A b N (ambientData B V x)))) := by
-  refine prod_congr_bounded (ambientCutB w) (ambientCutB w) _ _ N (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have h := ambient_cut_at (Γ := Δ) w zero (Syn.shift B) (Syn.shift b) (Syn.shift V) (Syn.shift N)
-    (Syn.shift x) (var 0)
-  have t := ambient_cut_at (Γ := Δ) w (Syn.shift A) (Syn.shift B) (Syn.shift b) (Syn.shift V) (Syn.shift N)
-    (Syn.shift x) (var 0)
-  simpa only [Δ, Syn.shift, validityData, subst_pairT, subst_ambientData, ConciseIPRA.PTm.subst_zero]
-    using h.eqTrans t.eqSymm
+  refine prod_congr_bounded (ambientCutB w) (ambientCutB w) _ _ N ?_
+  ipra_enter [_hi] using [validityData]
+  exact (ambient_cut_at w zero _ _ _ _ _ (var 0)).eqTrans (ambient_cut_at w _ _ _ _ _ _ (var 0)).eqSymm
 
 /-- The ambient product bounds the weighted nonzero minors of the selected coordinates. -/
 theorem ambient_product_le_coordinate_support (w : PTm 2) (B b V N x : PTm n)
@@ -292,30 +239,13 @@ theorem ambient_product_le_coordinate_support (w : PTm 2) (B b V N x : PTm n)
           (selectionData b N (validityData (coordinateTable B b N) b N (ambientData B V x))))) := by
   let A := coordinateTable B b N
   let y := ambientData B V x
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let B' := Syn.shift B
-  let V' := Syn.shift V
-  let x' := Syn.shift x
-  have shape1 : Γ.map Fm.shift ⊢[PRAAx] shape B' b' V' := by
-    simpa only [Fm.shift, Syn.shift, subst_shape, B', b', V'] using hB.shift
-  have rowBounds : Γ ⊢[PRAAx] .all (lt (var 0) N' ⟶
-      rowMassLower (ambientWeightB w) (ambientCutB w) (Syn.shift A) b' N' (Syn.shift y) (var 0)) := by
-    refine .allI (.impI (.allI (.impI ?_)))
-    let Δ := lt (var 0) N' :: Γ.map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-    have shape2 : Δ.map Fm.shift ⊢[PRAAx] shape (Syn.shift B') (Syn.shift b') (Syn.shift V') := by
-      simpa only [Fm.shift, Syn.shift, subst_shape] using shape1.wk.shift
-    let R' := Syn.shift (var 0 : PTm (n+1))
-    let Δ' := lt (var 0) (pw (Syn.shift b') R') :: Δ.map Fm.shift
-    have lower := ambient_omega_le_extension_mass (Γ := Δ') w (Syn.shift B') (Syn.shift b') (Syn.shift V')
-      (Syn.shift N') (Syn.shift x') R' (var 0) shape2.wk (Order.shift_le (Order.shift_le hNV).wk).wk
-      (le_of_lt (Order.shift_lt hr)).wk
-    have read := ambient_cut_at (Γ := Δ') w (coordinateTable (Syn.shift B') (Syn.shift b') (Syn.shift N'))
-      (Syn.shift B') (Syn.shift b') (Syn.shift V') (Syn.shift N') (Syn.shift x') R'
-    simpa only [Δ', Δ, R', B', b', V', N', x', A, y, pw, Syn.shift, subst_coordinateTable,
-      subst_inst2, subst_pairT, subst_ap2, validityData, subst_ambientData, Syn.subst_var, Syn.subst_subst]
-      using le_congr read.eqSymm (.eqRefl _) lower
+  have rowBounds : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      rowMassLower (ambientWeightB w) (ambientCutB w) (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift y) (var 0)) := by
+    ipra_enter [hr] with [hB, hNV] using [A, y]
+    unfold rowMassLower
+    ipra_enter [_hv] with [hB, hNV, hr] using [validityData]
+    exact le_congr (ambient_cut_at w _ _ _ _ _ _ (var 1)).eqSymm (.eqRefl _)
+      (ambient_omega_le_extension_mass w _ _ _ _ _ (var 1) (var 0) hB hNV (le_of_lt hr))
   have support := path_extension_product_bound (ambientWeightB w) (ambientCutB w) A b N y hb
     (extension_bounds_of_row_mass_lower (ambientWeightB w) (ambientCutB w) A b N y hb rowBounds)
   exact le_congr (ambient_product_at w A B b V N x).eqSymm (.eqRefl _) support
