@@ -1,4 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.SquareArea
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The rational points of the Fermat quartic
@@ -74,50 +75,45 @@ then the other equals `z`. -/
 theorem quartic_points {x y z : PTm n} (h : Γ ⊢[PRAAx] q4 x + q4 y ≐ q4 z) :
     Γ ⊢[PRAAx] ((x ≐ zero) ⋏ (y ≐ z)) ⋎ ((y ≐ zero) ⋏ (x ≐ z)) := by
   refine .orE (zero_or_succ x) ?_ ?_
-  · have hx : ((x ≐ zero) :: Γ) ⊢[PRAAx] x ≐ zero := Prf.hyp0
-    exact .orI₁ (.andI hx (q4_inj ((zero_add _).eqSymm.eqTrans ((congrAdd (q4_zero hx).eqSymm (.eqRefl _)).eqTrans h.wk))))
-  · refine .orE (zero_or_succ y) ?_ ?_
-    · have hy : ((y ≐ zero) :: (x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] y ≐ zero := Prf.hyp0
-      exact .orI₂ (.andI hy (q4_inj ((add_zero _).eqSymm.eqTrans ((congrAdd (.eqRefl _) (q4_zero hy).eqSymm).eqTrans h.wk.wk))))
-    · exact .botE _ (flt4' Prf.hyp1 Prf.hyp0 h.wk.wk)
+  · ipra_branch hx with [h]
+    exact .orI₁ (.andI hx (q4_inj (by ipra_lc natEq h - natEq (q4_zero hx))))
+  · refine .orE (zero_or_succ y) ?_ (.botE _ (flt4' Prf.hyp1 Prf.hyp0 h.wk.wk))
+    ipra_branch hy with [h := h.wk]
+    exact .orI₂ (.andI hy (q4_inj (by ipra_lc natEq h - natEq (q4_zero hy))))
 
 /-- Primitivity: no `d ≥ 2` divides `x`, `y` and `z`. -/
 abbrev PrimF (x y z : PTm n) : Fm PTm n :=
   Fm.all (le two (var 0) ⟶ neg (dvd (var 0) (Syn.shift x) ⋏ (dvd (var 0) (Syn.shift y) ⋏ dvd (var 0) (Syn.shift z))))
+
+private theorem canon_z_one {u v z : PTm n} {Γ : List (Fm PTm n)}
+    (hu : Γ ⊢[PRAAx] u ≐ zero) (hvz : Γ ⊢[PRAAx] v ≐ z)
+    (hzero : ((z ≐ zero) :: Γ) ⊢[PRAAx] Fm.bot)
+    (hprim : ((lt one z :: Γ) ⊢[PRAAx] dvd z u) → ((lt one z :: Γ) ⊢[PRAAx] dvd z v) →
+      ((lt one z :: Γ) ⊢[PRAAx] dvd z z) → ((lt one z :: Γ) ⊢[PRAAx] Fm.bot)) :
+    Γ ⊢[PRAAx] z ≐ one := by
+  have hz : Γ ⊢[PRAAx] z ≐ succ (pred z) := .orE (zero_or_succ z) (.botE _ hzero) Prf.hyp0
+  refine .orE (lt_or_le one z) ?_ (le_antisymm Prf.hyp0 (one_le_of_pos hz.wk))
+  have du : (lt one z :: Γ) ⊢[PRAAx] dvd z u := (congrAp2 remF hu.wk (.eqRefl _)).eqTrans (rem_zero _)
+  have dv : (lt one z :: Γ) ⊢[PRAAx] dvd z v := (congrAp2 remF hvz.wk (.eqRefl _)).eqTrans (dvd_self' hz.wk)
+  exact .botE _ (hprim du dv (dvd_self' hz.wk))
 
 /-- `thm:fq-complete`, canonical form: a primitive nonzero solution of `x⁴ + y⁴ = z⁴` has `z = 1` and
 `(x, y) = (1, 0)` or `(0, 1)`. -/
 theorem quartic_canonical {x y z : PTm n} (h : Γ ⊢[PRAAx] q4 x + q4 y ≐ q4 z)
     (hprim : Γ ⊢[PRAAx] PrimF x y z) (hnz : Γ ⊢[PRAAx] neg ((x ≐ zero) ⋏ ((y ≐ zero) ⋏ (z ≐ zero)))) :
     Γ ⊢[PRAAx] (z ≐ one) ⋏ (((x ≐ zero) ⋏ (y ≐ one)) ⋎ ((y ≐ zero) ⋏ (x ≐ one))) := by
-  have hpI : ∀ (d : PTm n), Γ ⊢[PRAAx] le two d ⟶ neg (dvd d x ⋏ (dvd d y ⋏ dvd d z)) := fun d => by
-    simpa using Prf.allE d hprim
+  have hpz : Γ ⊢[PRAAx] le two z ⟶ neg (dvd z x ⋏ (dvd z y ⋏ dvd z z)) := by
+    ipra_elim hprim at z
   refine .orE (quartic_points h) ?_ ?_
-  · let A : List (Fm PTm n) := ((x ≐ zero) ⋏ (y ≐ z)) :: Γ
-    have hx : A ⊢[PRAAx] x ≐ zero := Prf.andE₁ Prf.hyp0
-    have hyz : A ⊢[PRAAx] y ≐ z := Prf.andE₂ Prf.hyp0
-    have hz : A ⊢[PRAAx] z ≐ succ (pred z) := by
-      refine .orE (zero_or_succ z) ?_ Prf.hyp0
-      have hz0 : ((z ≐ zero) :: A) ⊢[PRAAx] z ≐ zero := Prf.hyp0
-      exact .botE _ (Prf.impE hnz.wk.wk (.andI hx.wk (.andI (hyz.wk.eqTrans hz0) hz0)))
-    have z1 : A ⊢[PRAAx] z ≐ one := by
-      refine .orE (lt_or_le one z) ?_ (le_antisymm Prf.hyp0 (one_le_of_pos hz.wk))
-      have dx : (lt one z :: A) ⊢[PRAAx] dvd z x := (congrAp2 remF hx.wk (.eqRefl _)).eqTrans (rem_zero _)
-      have dy : (lt one z :: A) ⊢[PRAAx] dvd z y := (congrAp2 remF hyz.wk (.eqRefl _)).eqTrans (dvd_self' hz.wk)
-      exact .botE _ (Prf.impE (Prf.impE (hpI z).wk.wk Prf.hyp0) (.andI dx (.andI dy (dvd_self' hz.wk))))
+  · have hx := Prf.andE₁ (Prf.hyp0 : (((x ≐ zero) ⋏ (y ≐ z)) :: Γ) ⊢[PRAAx] _)
+    have hyz := Prf.andE₂ (Prf.hyp0 : (((x ≐ zero) ⋏ (y ≐ z)) :: Γ) ⊢[PRAAx] _)
+    have z1 := canon_z_one hx hyz (hnz.wk.wk.impE (.andI hx.wk (.andI (hyz.wk.eqTrans Prf.hyp0) Prf.hyp0)))
+      (fun dx dy dz => (hpz.wk.wk.impE Prf.hyp0).impE (.andI dx (.andI dy dz)))
     exact .andI z1 (.orI₁ (.andI hx (hyz.eqTrans z1)))
-  · let B : List (Fm PTm n) := ((y ≐ zero) ⋏ (x ≐ z)) :: Γ
-    have hy : B ⊢[PRAAx] y ≐ zero := Prf.andE₁ Prf.hyp0
-    have hxz : B ⊢[PRAAx] x ≐ z := Prf.andE₂ Prf.hyp0
-    have hz : B ⊢[PRAAx] z ≐ succ (pred z) := by
-      refine .orE (zero_or_succ z) ?_ Prf.hyp0
-      have hz0 : ((z ≐ zero) :: B) ⊢[PRAAx] z ≐ zero := Prf.hyp0
-      exact .botE _ (Prf.impE hnz.wk.wk (.andI (hxz.wk.eqTrans hz0) (.andI hy.wk hz0)))
-    have z1 : B ⊢[PRAAx] z ≐ one := by
-      refine .orE (lt_or_le one z) ?_ (le_antisymm Prf.hyp0 (one_le_of_pos hz.wk))
-      have dx : (lt one z :: B) ⊢[PRAAx] dvd z x := (congrAp2 remF hxz.wk (.eqRefl _)).eqTrans (dvd_self' hz.wk)
-      have dy : (lt one z :: B) ⊢[PRAAx] dvd z y := (congrAp2 remF hy.wk (.eqRefl _)).eqTrans (rem_zero _)
-      exact .botE _ (Prf.impE (Prf.impE (hpI z).wk.wk Prf.hyp0) (.andI dx (.andI dy (dvd_self' hz.wk))))
+  · have hy := Prf.andE₁ (Prf.hyp0 : (((y ≐ zero) ⋏ (x ≐ z)) :: Γ) ⊢[PRAAx] _)
+    have hxz := Prf.andE₂ (Prf.hyp0 : (((y ≐ zero) ⋏ (x ≐ z)) :: Γ) ⊢[PRAAx] _)
+    have z1 := canon_z_one hy hxz (hnz.wk.wk.impE (.andI (hxz.wk.eqTrans Prf.hyp0) (.andI hy.wk Prf.hyp0)))
+      (fun dy dx dz => (hpz.wk.wk.impE Prf.hyp0).impE (.andI dx (.andI dy dz)))
     exact .andI z1 (.orI₂ (.andI hy (hxz.eqTrans z1)))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.FermatQuarticPoints

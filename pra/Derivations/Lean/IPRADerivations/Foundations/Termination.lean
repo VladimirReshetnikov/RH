@@ -1,5 +1,7 @@
 import IPRADerivations.Algebra.CubeRootTwo
 import IPRADerivations.Core.Header
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Termination of measure-decreasing runs (`ipra_unified_finitary_framework_2026-11-15`)
@@ -85,38 +87,33 @@ theorem decrease_at {Δ : List (Fm PTm n)} (h : Δ ⊢[PRAAx] decrease done step
 theorem step_case : Δ done step m ⊢[PRAAx]
     (dn done (R' done step) ≐ one) ⋎ le (ap1 m (R' done step) + succ (var 0)) (ap1 m (var 1)) := by
   have hR' := r_succ (Γ := Δ done step m) (done := done) (step := step) (var 0) (var 1)
+  have hD : Δ done step m ⊢[PRAAx] decrease done step m := Prf.hyp1
   refine .orE (sg_cases (ap1 done (R done step))) ?_ ?_
   · -- dn R = 0: R' = step R.
-    have eR : _ ⊢[PRAAx] R' done step ≐ ap1 step (R done step) :=
-      hR'.wk.eqTrans ((congrAdd (congrMul Prf.hyp0 (.eqRefl _))
-        (congrMul ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _)) (.eqRefl _))).eqTrans
-        ((congrAdd (zero_mul _) (one_mul _)).eqTrans (zero_add _)))
-    refine .orE (Prf.hyp1 : _ ⊢[PRAAx] invariant done step m) ?_ ?_
-    · exact .botE _ (succ_ne_zero (a := zero) (Prf.hyp0.eqSymm.eqTrans Prf.hyp1))
-    · have hD : Δ done step m ⊢[PRAAx] decrease done step m := Prf.hyp1
-      have hlt : (le (ap1 m (R done step) + var 0) (ap1 m (var 1)) :: (dn done (R done step) ≐ zero) ::
-          Δ done step m) ⊢[PRAAx] lt (ap1 m (ap1 step (R done step))) (ap1 m (R done step)) :=
-        Prf.impE (decrease_at hD.wk.wk (R done step)) Prf.hyp1
-      refine .orI₂ (le_congr (a := succ (ap1 m (ap1 step (R done step))) + var 0) ?_ (.eqRefl _)
-        (le_trans (add_le_add_right (var 0) hlt) Prf.hyp0))
-      refine (succ_add _ _).eqTrans ((add_succ _ _).eqSymm.eqTrans ?_)
-      exact congrAdd (congrAp1 m eR.wk).eqSymm (.eqRefl _)
+    ipra_branch hdn0 with [hR', hD]
+    have om := (congrMonus (.eqRefl one) hdn0).eqTrans (monus_zero one)
+    have eR : ((dn done (R done step) ≐ zero) :: Δ done step m) ⊢[PRAAx] R' done step ≐ ap1 step (R done step) := by
+      ipra_lc natEq hR' + Groth.ι (Q.mk _ (R done step)) * natEq hdn0 + Groth.ι (Q.mk _ (ap1 step (R done step))) * natEq om
+    refine .orE Prf.hyp1 (.botE _ (succ_ne_zero (a := zero) (Prf.hyp0.eqSymm.eqTrans hdn0.wk))) ?_
+    ipra_branch hle with [hdn0, eR, hD]
+    refine .orI₂ ?_
+    have hlt := Prf.impE (decrease_at hD (R done step)) hdn0
+    ipra_le sl hlt + sl hle with natEq (congrAp1 m eR)
   · -- dn R = 1: R' = R.
-    have eR : _ ⊢[PRAAx] R' done step ≐ R done step :=
-      hR'.wk.eqTrans ((congrAdd (congrMul Prf.hyp0 (.eqRefl _))
-        (congrMul ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self _)) (.eqRefl _))).eqTrans
-        ((congrAdd (one_mul _) (zero_mul _)).eqTrans (add_zero _)))
-    refine .orI₁ (.eqTrans ?_ Prf.hyp0)
-    exact congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrAp1 done eR))
+    ipra_branch hdn1 with [hR']
+    have om := (congrMonus (.eqRefl one) hdn1).eqTrans (monus_self one)
+    have eR : ((dn done (R done step) ≐ one) :: Δ done step m) ⊢[PRAAx] R' done step ≐ R done step := by
+      ipra_lc natEq hR' + Groth.ι (Q.mk _ (R done step)) * natEq hdn1 + Groth.ι (Q.mk _ (ap1 step (R done step))) * natEq om
+    exact .orI₁ ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrAp1 done eR))).eqTrans hdn1)
 
 theorem termination : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1 (terminationFormula done step m) := by
   refine closeUniv 1 (.impI ?_)
-  have hall : [decrease done step m] ⊢[PRAAx] Fm.all (invariant done step m) := by
-    ipra_qfind (⟨trivial, le_QF _ _⟩) [subst_le, subst_ap1, subst_ap2, List.map_cons, List.map_nil, shift_decrease]
+  have h : [decrease done step m] ⊢[PRAAx] (invariant done step m).subst (Syn.inst (succ (ap1 m (var 0)))) := by
+    ipra_qfind_at (succ (ap1 m (var 0))) with (invariant done step m) (⟨trivial, le_QF _ _⟩)
+      [subst_le, shift_decrease]
     · refine .orI₂ (le_congr ?_ (.eqRefl _) (le_refl _))
       exact (congrAp1 m (r_zero _)).eqSymm.eqTrans (add_zero _).eqSymm
     · exact step_case
-  have h := Prf.allE (succ (ap1 m (var 0))) hall
   simp only [Fm.subst_or, Fm.subst_eq, subst_le, PTm.subst_add, PTm.subst_monus, subst_ap1, subst_ap2, Syn.subst_var,
     Syn.inst_zero, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h
   refine .orE h Prf.hyp0 ?_

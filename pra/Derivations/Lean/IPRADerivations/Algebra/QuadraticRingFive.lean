@@ -1,4 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.Coprime
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The norm of `ℤ[√−5]`: zero, units, and the absence of norms `2` and `3`
@@ -70,31 +71,13 @@ theorem big_a {a b p r c e : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ p) (hp : Γ �
 theorem no_small_norm {a b c e0 e4 e5 : PTm n} (hc : Γ ⊢[PRAAx] c ≐ succ (succ e0))
     (h4 : Γ ⊢[PRAAx] c + succ e4 ≐ num 4) (h5 : Γ ⊢[PRAAx] c + succ e5 ≐ num 5) :
     Γ ⊢[PRAAx] neg (N5 a b ≐ c) := by
-  refine .impI ?_
-  have h : ((N5 a b ≐ c) :: Γ) ⊢[PRAAx] N5 a b ≐ c := Prf.hyp0
-  refine .orE (zero_or_succ b) ?_ ?_
-  · have hb : ((b ≐ zero) :: (N5 a b ≐ c) :: Γ) ⊢[PRAAx] b ≐ zero := Prf.hyp0
-    refine .orE (zero_or_succ a) ?_ ?_
-    · have ha : ((a ≐ zero) :: (b ≐ zero) :: (N5 a b ≐ c) :: Γ) ⊢[PRAAx] a ≐ zero := Prf.hyp0
-      exact zero_zero ha hb.wk (h.wk.wk.eqTrans hc.wk.wk.wk)
-    · refine .orE (zero_or_succ (pred a)) ?_ ?_
-      · let C : List (Fm PTm n) :=
-          (pred a ≐ zero) :: (a ≐ succ (pred a)) :: (b ≐ zero) :: (N5 a b ≐ c) :: Γ
-        have ha : C ⊢[PRAAx] a ≐ succ (pred a) := Prf.hyp1
-        have hp : C ⊢[PRAAx] pred a ≐ zero := Prf.hyp0
-        have hb' : C ⊢[PRAAx] b ≐ zero := hb.wk.wk
-        have h' : C ⊢[PRAAx] N5 a b ≐ c := h.wk.wk.wk
-        have hc' : C ⊢[PRAAx] c ≐ succ (succ e0) := hc.wk.wk.wk.wk
-        exact one_zero ha hp hb' (h'.eqTrans hc')
-      · let C : List (Fm PTm n) :=
-          (pred a ≐ succ (pred (pred a))) :: (a ≐ succ (pred a)) :: (b ≐ zero) :: (N5 a b ≐ c) :: Γ
-        have ha : C ⊢[PRAAx] a ≐ succ (pred a) := Prf.hyp1
-        have hp : C ⊢[PRAAx] pred a ≐ succ (pred (pred a)) := Prf.hyp0
-        have h' : C ⊢[PRAAx] N5 a b ≐ c := h.wk.wk.wk
-        have h4' : C ⊢[PRAAx] c + succ e4 ≐ num 4 := h4.wk.wk.wk.wk
-        exact big_a ha hp h' h4'
-  · have hb : ((b ≐ succ (pred b)) :: (N5 a b ≐ c) :: Γ) ⊢[PRAAx] b ≐ succ (pred b) := Prf.hyp0
-    exact big_b hb h.wk h5.wk.wk
+  ipra_enter [h] with [hc, h4, h5]
+  refine .orE (zero_or_succ b) ?_ (big_b Prf.hyp0 h.wk h5.wk)
+  ipra_branch hb with [h, hc, h4]
+  refine .orE (zero_or_succ a) (zero_zero Prf.hyp0 hb.wk (h.wk.eqTrans hc.wk)) ?_
+  ipra_branch ha with [hb, h, hc, h4]
+  exact .orE (zero_or_succ (pred a)) (one_zero ha.wk Prf.hyp0 hb.wk (h.wk.eqTrans hc.wk))
+    (big_a ha.wk Prf.hyp0 h.wk h4.wk)
 
 theorem c2_4 : Γ ⊢[PRAAx] (two : PTm n) + succ one ≐ num 4 := by
   ipra_lc
@@ -141,16 +124,11 @@ theorem unit_alg {a b p : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ p) (hb : Γ ⊢[
 
 /-- **The units**: `a² + 5b² = 1` gives `a = 1` and `b = 0`. -/
 theorem unit_norm {a b : PTm n} (h : Γ ⊢[PRAAx] N5 a b ≐ one) : Γ ⊢[PRAAx] (a ≐ one) ⋏ (b ≐ zero) := by
-  have hb : Γ ⊢[PRAAx] b ≐ zero := by
-    refine .orE (zero_or_succ b) Prf.hyp0 ?_
-    exact .botE _ (big_b (Prf.hyp0 (Γ := Γ) (φ := b ≐ succ (pred b))) h.wk one5)
-  refine .andI ?_ hb
-  refine .orE (zero_or_succ a) ?_ ?_
-  · exact .botE _ (zero_zero (Prf.hyp0 (Γ := Γ) (φ := a ≐ zero)) hb.wk h.wk)
-  · have ha : ((a ≐ succ (pred a)) :: Γ) ⊢[PRAAx] a ≐ succ (pred a) := Prf.hyp0
-    have pz : ((a ≐ succ (pred a)) :: Γ) ⊢[PRAAx] pred a ≐ zero :=
-      (monus_zero (pred a)).eqSymm.eqTrans (le_of_eq_add (unit_alg ha hb.wk h.wk))
-    exact ha.eqTrans (congrSucc pz)
+  have hb : Γ ⊢[PRAAx] b ≐ zero :=
+    .orE (zero_or_succ b) Prf.hyp0 (.botE _ (big_b Prf.hyp0 h.wk one5))
+  refine .andI (.orE (zero_or_succ a) (.botE _ (zero_zero Prf.hyp0 hb.wk h.wk)) ?_) hb
+  ipra_branch ha with [hb, h]
+  exact ha.eqTrans (congrSucc ((monus_zero (pred a)).eqSymm.eqTrans (le_of_eq_add (unit_alg ha hb h))))
 
 /-! ## Integrality and the two factorizations of `6` -/
 

@@ -48,22 +48,14 @@ theorem part_identities (a b : PTm n) :
 /-- `[x⁻ > k] = [x ≤ −k−1]`: for `x = a − b`, `[b ∸ a ≥ k+1] = [b ≥ a + k + 1]`. -/
 theorem neg_tail_pt (a b k : PTm n) : Γ ⊢[PRAAx] geI (succ k) (monus b a) ≐ geI (a + succ k) b := by
   refine .orE (lt_or_le b a) ?_ ?_
-  · let C := lt b a :: Γ
-    have h : C ⊢[PRAAx] lt b a := Prf.hyp0
-    have e := eq_add_of_le h
-    have hz : C ⊢[PRAAx] le b a := le_of_eq_add (d := succ (monus a (succ b)))
-      (e.eqTrans (by ipra_ring))
-    have hl : C ⊢[PRAAx] lt b (a + succ k) := le_of_eq_add (d := monus a (succ b) + succ k)
-      (by have e' := natEq e; apply deriveNat; ipra_simps; linear_combination e')
-    refine .eqTrans ?_ (geI_false hl).eqSymm
-    refine (congrMonus (.eqRefl _) ((congrMonus (.eqRefl _) (show C ⊢[PRAAx] monus b a ≐ zero from hz)).eqTrans
-      (monus_zero _))).eqTrans ?_
-    exact (succ_monus_succ _ _).eqTrans (zero_monus _)
-  · have h : (le a b :: Γ) ⊢[PRAAx] le a b := Prf.hyp0
-    have e := eq_add_of_le h
-    refine congrMonus (.eqRefl _) ?_
-    refine .eqSymm ((congrMonus (.eqRefl _) e).eqTrans ?_)
-    exact (congrMonus (add_comm _ _) (add_comm _ _)).eqTrans (monus_add_add _ _ _)
+  · have h : (lt b a :: Γ) ⊢[PRAAx] lt b a := Prf.hyp0
+    have hz : (lt b a :: Γ) ⊢[PRAAx] le b a := by ipra_le sl h + 1
+    have hl : (lt b a :: Γ) ⊢[PRAAx] lt b (a + succ k) := by ipra_le sl h + 𝔞 k + 1
+    exact ((congrMonus (.eqRefl _) ((congrMonus (.eqRefl _) hz).eqTrans (monus_zero _))).eqTrans
+      ((succ_monus_succ _ _).eqTrans (zero_monus _))).eqTrans (geI_false hl).eqSymm
+  · have e := eq_add_of_le (Prf.hyp0 : (le a b :: Γ) ⊢[PRAAx] le a b)
+    exact (congrMonus (.eqRefl _) ((congrMonus (.eqRefl _) e).eqTrans
+      ((congrMonus (add_comm _ _) (add_comm _ _)).eqTrans (monus_add_add _ _ _)))).eqSymm
 
 /-! ## Expectation of the parts -/
 
@@ -86,18 +78,12 @@ theorem expect_parts (M x : PTm n) :
 theorem abs_expect_le (M x : PTm n) :
     Γ ⊢[PRAAx] le (ad (Ew w P M x) (Ew w N M x)) (Ew w (monus P N + monus N P) M x) := by
   refine .orE (le_total (Ew w P M x) (Ew w N M x)) ?_ ?_
-  · let C := le (Ew w P M x) (Ew w N M x) :: Γ
-    have h2 := natEq (Prf.andE₂ (expect_parts (Γ := C) w P N M x))
-    have hz := natEq (show C ⊢[PRAAx] monus (Ew w P M x) (Ew w N M x) ≐ zero from Prf.hyp0)
-    have e := natEq (eq_add_of_le (Prf.hyp0 : C ⊢[PRAAx] le (Ew w P M x) (Ew w N M x)))
-    refine le_of_eq_add (d := Ew w (monus P N) M x + Ew w (monus P N) M x) ?_
-    ipra_lc h2 - natEq (Prf.andE₁ (expect_parts (Γ := C) w P N M x)) + e - hz
-  · let C := le (Ew w N M x) (Ew w P M x) :: Γ
-    have h2 := natEq (Prf.andE₂ (expect_parts (Γ := C) w P N M x))
-    have hz := natEq (show C ⊢[PRAAx] monus (Ew w N M x) (Ew w P M x) ≐ zero from Prf.hyp0)
-    have e := natEq (eq_add_of_le (Prf.hyp0 : C ⊢[PRAAx] le (Ew w N M x) (Ew w P M x)))
-    refine le_of_eq_add (d := Ew w (monus N P) M x + Ew w (monus N P) M x) ?_
-    ipra_lc h2 + natEq (Prf.andE₁ (expect_parts (Γ := C) w P N M x)) + e - hz
+  · have ep := expect_parts (Γ := le (Ew w P M x) (Ew w N M x) :: Γ) w P N M x
+    have hle : (le (Ew w P M x) (Ew w N M x) :: Γ) ⊢[PRAAx] le (Ew w P M x) (Ew w N M x) := Prf.hyp0
+    ipra_le 2 * 𝔞 (Ew w (monus P N) M x) with natEq (Prf.andE₂ ep) - natEq (Prf.andE₁ ep) + natEq (eq_add_of_le hle) - natEq hle
+  · have ep := expect_parts (Γ := le (Ew w N M x) (Ew w P M x) :: Γ) w P N M x
+    have hle : (le (Ew w N M x) (Ew w P M x) :: Γ) ⊢[PRAAx] le (Ew w N M x) (Ew w P M x) := Prf.hyp0
+    ipra_le 2 * 𝔞 (Ew w (monus N P) M x) with natEq (Prf.andE₂ ep) + natEq (Prf.andE₁ ep) + natEq (eq_add_of_le hle) - natEq hle
 
 /-- `thm:nonneg`: `X = P − N ≥ 0` at every outcome gives `E X ≥ 0`, i.e. `Ew N ≤ Ew P`. -/
 theorem signed_nonneg {M x : PTm n}
@@ -151,16 +137,13 @@ def wXB : PTm 3 := Syn.subst ![var 0, var 2] w * X
 def eB : PTm 3 := Syn.subst ![var 0, var 2] w * lcB a X
 
 theorem inst3_lcB (i j x : PTm n) : inst3 (lcB a X) i j x = inst2 a j x * inst3 X i j x := by
-  simp only [inst3, inst2, lcB, PTm.subst_mul, Syn.subst_subst]
-  congr 1; congr 1; funext k; fin_cases k <;> rfl
+  simp only [inst3, lcB, PTm.subst_mul]; exact congrArg (· * _) (subst_inst2 ![i, j, x] a (var 1) (var 2))
 
 theorem inst3_wXB (i j x : PTm n) : inst3 (wXB w X) i j x = inst2 w i x * inst3 X i j x := by
-  simp only [inst3, inst2, wXB, PTm.subst_mul, Syn.subst_subst]
-  congr 1; congr 1; funext k; fin_cases k <;> rfl
+  simp only [inst3, wXB, PTm.subst_mul]; exact congrArg (· * _) (subst_inst2 ![i, j, x] w (var 0) (var 2))
 
 theorem inst3_eB (i j x : PTm n) : inst3 (eB w a X) i j x = inst2 w i x * inst3 (lcB a X) i j x := by
-  simp only [inst3, inst2, eB, PTm.subst_mul, Syn.subst_subst]
-  congr 1; congr 1; funext k; fin_cases k <;> rfl
+  simp only [inst3, eB, PTm.subst_mul]; exact congrArg (· * _) (subst_inst2 ![i, j, x] w (var 0) (var 2))
 
 /-- `cor:finite-linearity`: `∑_{i<M} w_i ∑_{j<r} a_j X_j(i) = ∑_{j<r} a_j ∑_{i<M} w_i X_j(i)`,
 i.e. `E[∑_j a_j X_j] = ∑_j a_j E[X_j]` after clearing `W`. -/

@@ -1,5 +1,6 @@
 import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.SumOrder
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Foundations.BoundedFormulas
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 
@@ -86,27 +87,23 @@ private theorem ratio_with_mark {f g F G C D e : PTm n}
     (opposite : Γ ⊢[PRAAx] lt (D * pw G e) (C * pw F e)) :
     Γ ⊢[PRAAx] le (G*f + sg f) (F*g) := by
   refine .orE (zero_or_succ f) ?_ ?_
-  · have z : (f ≐ zero) :: Γ ⊢[PRAAx] G*f + sg f ≐ zero :=
-      (congrAdd (mul_eq_zero_of_right Prf.hyp0) (sg_of_zero Prf.hyp0)).eqTrans (zero_add _)
-    exact le_congr z.eqSymm (.eqRefl _) (zero_le _)
-  · have hp := Order.zero_lt_of_eq_succ (Prf.hyp0 : (f ≐ succ (pred f)) :: Γ ⊢[PRAAx] f ≐ succ (pred f))
-    have lt' := strict_ratio hp h.wk opposite.wk
-    exact le_congr ((congrAdd (.eqRefl _) (sg_of_pos Prf.hyp0)).eqTrans (by ipra_ring)).eqSymm
-      (.eqRefl _) lt'
+  · have fz : ((f ≐ zero) :: Γ) ⊢[PRAAx] f ≐ zero := Prf.hyp0
+    ipra_le Groth.ι (Q.mk _ (F * g)) with Groth.ι (Q.mk _ G) * natEq fz + natEq (sg_of_zero fz)
+  · have fp : ((f ≐ succ (pred f)) :: Γ) ⊢[PRAAx] f ≐ succ (pred f) := Prf.hyp0
+    have lt' := strict_ratio (Order.zero_lt_of_eq_succ fp) h.wk opposite.wk
+    ipra_le sl lt' with natEq (sg_of_pos fp)
 
 private theorem all_zero_of_no_marks (f : PTm 2) (M x : PTm n)
     (h : Γ ⊢[PRAAx] ap2 (sumF (markedBody f)) M x ≐ zero) :
     Γ ⊢[PRAAx] ap2 (sumF f) M x ≐ zero := by
-  refine sum_zero_of_bounded f x M (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-  let v := inst2 f (var 0) (Syn.shift x)
-  have hs : Δ ⊢[PRAAx] ap2 (sumF (markedBody f)) (Syn.shift M) (Syn.shift x) ≐ zero := by
-    simpa only [Δ, Fm.shift, Fm.subst_eq, Syn.shift, subst_ap2, ConciseIPRA.PTm.subst_zero] using h.shift.wk
-  have term := term_le_sum (Γ := Δ) (markedBody f) (x := Syn.shift x) Prf.hyp0
-  have z : Δ ⊢[PRAAx] le (sg v) zero := by
-    simpa only [marked_at, v] using le_congr (.eqRefl _) hs term
-  refine .orE (zero_or_succ v) Prf.hyp0 ?_
-  exact le_lt_absurd _ (le_congr (sg_of_pos Prf.hyp0) (.eqRefl _) z.wk) (zero_lt_succ zero)
+  refine sum_zero_of_bounded f x M ?_
+  ipra_enter [hlt] with [h]
+  have term := term_le_sum (markedBody f) (x := Syn.shift x) hlt
+  simp only [Syn.shift, marked_at] at term
+  refine .orE (zero_or_succ _) Prf.hyp0 ?_
+  ipra_branch hp with [h, term]
+  refine le_lt_absurd _ ?_ (zero_lt_succ zero)
+  ipra_le sl term with natEq h - natEq (sg_of_pos hp)
 
 /-- A common cleared comparison of positive powers is preserved by summation. -/
 theorem sum_power_le (f g : PTm 2) (M x y C D e : PTm n) (he : Γ ⊢[PRAAx] le one e)
@@ -119,32 +116,22 @@ theorem sum_power_le (f g : PTm 2) (M x y C D e : PTm n) (he : Γ ⊢[PRAAx] le 
   let L := D * pw G e
   let R := C * pw F e
   refine .orE (lt_or_le L R) ?_ Prf.hyp0
-  let Θ := lt L R :: Γ
-  have opposite : Θ ⊢[PRAAx] lt L R := Prf.hyp0
-  have compared : Θ ⊢[PRAAx] le (ap2 (sumF (withMark f)) M (pairT G x))
+  ipra_branch opposite with [h, he]
+  have compared : (lt L R :: Γ) ⊢[PRAAx] le (ap2 (sumF (withMark f)) M (pairT G x))
       (ap2 (sumF (scaledBody g)) M (pairT F y)) := by
     refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift M) :: Θ.map Fm.shift
-    have shifted : Δ ⊢[PRAAx] lt (Syn.shift L) (Syn.shift R) := (Order.shift_lt opposite).wk
-    have point : Δ ⊢[PRAAx] le (Syn.shift C * pw (inst2 f (var 0) (Syn.shift x)) (Syn.shift e))
-        (Syn.shift D * pw (inst2 g (var 0) (Syn.shift y)) (Syn.shift e)) :=
-      Prf.impE h.wk.allOpen.wk Prf.hyp0
-    have ratio := ratio_with_mark (F := Syn.shift F) (G := Syn.shift G) point (by
-      simpa only [L, R, Syn.shift, PTm.subst_mul, pw, subst_ap2] using shifted)
-    simpa only [Δ, Syn.shift, subst_pairT] using le_congr
-      (with_mark_at (Γ := Δ) f (Syn.shift G) (var 0) (Syn.shift x)).eqSymm
+    have ratio := ratio_with_mark (F := Syn.shift F) (G := Syn.shift G)
+      (Prf.impE h.allOpen.wk Prf.hyp0)
+      (by simpa only [L, R, Syn.shift, PTm.subst_mul, pw, subst_ap2] using (Order.shift_lt opposite).wk)
+    simpa only [Syn.shift, subst_pairT] using le_congr
+      (with_mark_at f (Syn.shift G) (var 0) (Syn.shift x)).eqSymm
       (scaled_at g (Syn.shift F) (var 0) (Syn.shift y)).eqSymm ratio
   let H := ap2 (sumF (markedBody f)) M x
-  have counts : Θ ⊢[PRAAx] le (G*F + H) (G*F) :=
-    le_congr (with_mark_sum f G M x) ((scaled_sum g F M y).eqTrans (mul_comm _ _)) compared
-  have cancels : Θ ⊢[PRAAx] zero ≐ H + monus (G*F) (G*F+H) :=
-    add_left_cancel ((add_zero (G*F)).eqTrans ((eq_add_of_le counts).eqTrans (add_assoc _ _ _)))
-  have noneMarked : Θ ⊢[PRAAx] H ≐ zero :=
-    le_antisymm (le_congr (.eqRefl _) cancels.eqSymm (le_add_right _ _)) (zero_le _)
-  have Fzero := all_zero_of_no_marks f M x noneMarked
-  have ep : Θ ⊢[PRAAx] e ≐ succ (pred e) := Common.pos_of_one_le he.wk
-  have powerZero : Θ ⊢[PRAAx] pw F e ≐ zero :=
-    (congrAp2 powF ep Fzero).eqTrans ((pw_succ zero _).eqTrans (mul_zero _))
+  have leH0 : (lt L R :: Γ) ⊢[PRAAx] le H zero := by
+    ipra_le sl compared with natEq (scaled_sum g F M y) - natEq (with_mark_sum f G M x)
+  have Fzero := all_zero_of_no_marks f M x ((monus_zero H).eqSymm.eqTrans leH0)
+  have powerZero : (lt L R :: Γ) ⊢[PRAAx] pw F e ≐ zero :=
+    (congrAp2 powF (Common.pos_of_one_le he) Fzero).eqTrans ((pw_succ zero _).eqTrans (mul_zero _))
   exact lt_zero_absurd _ (lt_congr (.eqRefl _) (mul_eq_zero_of_right powerZero) opposite)
 
 end LeanProofs.IPRA.Foundations.FinitePowerComparison
