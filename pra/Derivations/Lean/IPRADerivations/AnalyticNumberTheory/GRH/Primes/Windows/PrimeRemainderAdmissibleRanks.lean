@@ -204,7 +204,9 @@ theorem selected_log_for_fixed_places (data : Data) (i x : PTm n)
 
 /-- The original ternary place period is the least power of three
 strictly above `27*s`. -/
-def placePeriod (s : PTm n) : PTm n := pw (num 3) (leastExponent (num 3) (succ (num 27*s)))
+def placePeriodExponent (s : PTm n) : PTm n := leastExponent (num 3) (succ (num 27*s))
+
+def placePeriod (s : PTm n) : PTm n := pw (num 3) (placePeriodExponent s)
 
 theorem place_period_bounds (s : PTm n) (hs : Γ ⊢[PRAAx] le one s) :
     Γ ⊢[PRAAx] lt (num 27*s) (placePeriod s) ⋏ le (placePeriod s) (num 81*s) := by
