@@ -91,6 +91,12 @@ theorem subst_changedRaw {m : ℕ} (σ : Fin n → PTm m) (q Q i : PTm n) :
       changedRaw (Syn.subst σ q) (Syn.subst σ Q) (Syn.subst σ i) := by
   simp only [changedRaw,subst_liftRaw,subst_sndT,subst_entry,subst_block]
 
+theorem subst_changedIndex {m : ℕ} (σ : Fin n → PTm m) (q Q i : PTm n) :
+    Syn.subst σ (changedIndex q Q i) =
+      changedIndex (Syn.subst σ q) (Syn.subst σ Q) (Syn.subst σ i) := by
+  simp only [changedIndex,GeneratedExponentTables.indexOfRaw,
+    LeanProofs.IPRA.Foundations.FilteredEnumeration.rank,subst_ap2,subst_changedRaw]
+
 /-- The semantic comparison of the actual source packet field and its raw code is an object equality. -/
 theorem sourceDigit_read (q i r : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q))
     (hr : Γ ⊢[PRAAx] lt r q) :

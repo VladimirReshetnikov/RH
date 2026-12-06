@@ -34,7 +34,7 @@ open NonprincipalExponentCoefficient (valueTable)
 open GeneratedExponentTables (block count)
 open RawCharacterVerifier (nonzeroT)
 open ChangedLevelExponentPacket (changedIndex)
-open ChangedLevelExponentPacketValidity (subst_changedRaw source_support_at sourceDigit_read)
+open ChangedLevelExponentPacketValidity (subst_changedIndex source_support_at sourceDigit_read)
 open ChangedLevelCharacterSamples (sample induced_sample table_sample_at)
 open RawCharacterPrunedSampling (shortPrefix)
 
@@ -50,12 +50,6 @@ def removedPrefix (L q d ordinal c K p a b tpos tneg den : PTm n) : PTm n :=
   sum (strideBody body) L (pairT d (prefixData q ordinal c K p a b tpos tneg den))
 
 ipra_subst removedPrefix
-
-private theorem subst_changedIndex {k : ℕ} (σ : Fin n → PTm k) (q Q ordinal : PTm n) :
-    Syn.subst σ (changedIndex q Q ordinal) =
-      changedIndex (Syn.subst σ q) (Syn.subst σ Q) (Syn.subst σ ordinal) := by
-  simp only [changedIndex,GeneratedExponentTables.indexOfRaw,LeanProofs.IPRA.Foundations.FilteredEnumeration.rank,
-    subst_ap2,subst_changedRaw]
 
 theorem source_sample_zero (q ordinal c N : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hi : Γ ⊢[PRAAx] lt ordinal (count q))

@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open ChangedLevelExponentPacket (changedIndex liftDigit)
-open ChangedLevelExponentPacketValidity (changedIndex_digit changedIndex_live scaleDigit sourceDigit_read subst_changedRaw)
+open ChangedLevelExponentPacketValidity (changedIndex_digit changedIndex_live scaleDigit sourceDigit_read subst_changedIndex)
 open ChangedLevelUnitProducts (unit_project)
 open GeneratedExponentTables (block count indexOfRaw indexOfRaw_rawAt rawAt rawAt_bound subst_count subst_rawAt)
 open GeneratedRealCharacterDigits (squarePrincipal subst_squarePrincipal)
@@ -26,11 +26,6 @@ open RetainedCharacterRawExtensionality (raw_ext)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private abbrev four : PTm n := two*two
-
-private theorem subst_changedIndex {j : ℕ} (σ : Fin n → PTm j) (q Q o : PTm n) :
-    Syn.subst σ (changedIndex q Q o) =
-      changedIndex (Syn.subst σ q) (Syn.subst σ Q) (Syn.subst σ o) := by
-  simp only [changedIndex,indexOfRaw,rank,subst_ap2,subst_changedRaw]
 
 private theorem induced_digit (M k o r : PTm n) (hM : Γ ⊢[PRAAx] le two M) (h4 : Γ ⊢[PRAAx] dvd four M)
     (hk : Γ ⊢[PRAAx] le two k) (ho : Γ ⊢[PRAAx] lt o (count (pw M k)))

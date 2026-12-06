@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterDigitProduct
 import IPRADerivations.Foundations.ConstantRadixPacking
+import IPRADerivations.Core.BinderTactics
 
 /-! The product of two literal character codes has the three common
 verifier laws. The product can be the principal character. -/
@@ -53,12 +54,10 @@ theorem identity_at (q A : PTm n) (h : Γ ⊢[PRAAx] laws q A) :
 
 theorem support_at (q A r : PTm n) (h : Γ ⊢[PRAAx] laws q A) (hr : Γ ⊢[PRAAx] lt r q) :
     Γ ⊢[PRAAx] nonzeroT (digit q A r) ≐ eqb (gcd r q) one := by
-  have hs : Γ ⊢[PRAAx] formula (.all q (supportSyntax A q (totientT q))) := h.andE₂.andE₁
-  have he : Γ ⊢[PRAAx] lt r q ⟶ nonzeroT (digit q A r) ≐ eqb (gcd r q) one := by
-    simpa only [formula,supportSyntax,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_rawDigit,
-      subst_nonzeroT,subst_gcd',subst_eqb,PTm.subst_succ,PTm.subst_zero,
-      Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero,digit] using hs.allE r
-  exact .impE he hr
+  refine .impE ?_ hr
+  simpa only [formula, supportSyntax, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_rawDigit,
+    subst_nonzeroT, subst_gcd', subst_eqb, PTm.subst_succ, PTm.subst_zero,
+    Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero, digit] using h.andE₂.andE₁.allE r
 
 theorem product_at (q A r s : PTm n) (h : Γ ⊢[PRAAx] laws q A)
     (hr : Γ ⊢[PRAAx] lt r q) (hs : Γ ⊢[PRAAx] lt s q) :
@@ -101,10 +100,9 @@ ipra_subst rawProduct [subst_packed,productData,subst_pairT,subst_totientT]
 private theorem product_bounds (q A B : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift q) ⟶
       lt (inst2 productBody (var 0) (Syn.shift (productData q A B))) (Syn.shift (succ (totientT q)))) := by
-  refine .allI (.impI ?_)
-  simp only [productData,Syn.shift,subst_pairT,PTm.subst_succ,subst_totientT]
-  exact lt_congr (product_body_at (Syn.shift q) (Syn.shift A) (Syn.shift B) (var 0)).eqSymm (.eqRefl _)
-    (digit_product_bound (totientT (Syn.shift q)) _ _ (phi_pos (Common.pos_shift hq).wk))
+  ipra_enter [_hr] with [hq] using [productData, subst_pairT, PTm.subst_succ, subst_totientT]
+  exact lt_congr (product_body_at _ _ _ (var 0)).eqSymm (.eqRefl _)
+    (digit_product_bound (totientT _) _ _ (phi_pos hq))
 
 theorem raw_product_bound (q A B : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] lt (rawProduct q A B) (rawBound q (totientT q)) :=
@@ -162,33 +160,20 @@ private theorem product_multiplicative_at (q A B r s : PTm n) (hq : Γ ⊢[PRAAx
   have pos := Common.pos_of_two_le hq
   have hv := rem_lt' pos (r*s)
   refine .orE (eq_or_ne (gcd s q) one) ?_ ?_
-  · let Δ := (gcd s q ≐ one) :: Γ
-    have us : Δ ⊢[PRAAx] gcd s q ≐ one := Prf.hyp0
+  · ipra_branch us with [hq, hA, hB, pos, hr, hs, hv]
     refine .orE (eq_or_ne (gcd r q) one) ?_ ?_
-    · exact product_units_at q A B r s pos.wk.wk hA.wk.wk hB.wk.wk hr.wk.wk hs.wk.wk Prf.hyp0 us.wk
-    · let Θ := neg (gcd r q ≐ one) :: Δ
-      have nr : Θ ⊢[PRAAx] neg (gcd r q ≐ one) := Prf.hyp0
-      have nv : Θ ⊢[PRAAx] neg (gcd v q ≐ one) := .impI
-        (.impE nr.wk (Euler.cop_of_mul hq.wk.wk.wk
-          ((congrGcd (mul_comm s r) (.eqRefl q)).eqTrans (Euler.cop_of_rem hq.wk.wk.wk Prf.hyp0))))
-      have rz := product_digit_zero q A B r pos.wk.wk hA.wk.wk hr.wk.wk nr
-      exact (product_digit_zero q A B v pos.wk.wk hA.wk.wk hv.wk.wk nv).eqTrans
-        (digit_product_zero_left m (digit q P r) (digit q P s) (zero_bit rz)).eqSymm
-  · let Δ := neg (gcd s q ≐ one) :: Γ
-    have ns : Δ ⊢[PRAAx] neg (gcd s q ≐ one) := Prf.hyp0
-    have nv : Δ ⊢[PRAAx] neg (gcd v q ≐ one) := .impI
-      (.impE ns.wk (Euler.cop_of_mul hq.wk.wk (Euler.cop_of_rem hq.wk.wk Prf.hyp0)))
-    have sz := product_digit_zero q A B s pos.wk hA.wk hs.wk ns
-    exact (product_digit_zero q A B v pos.wk hA.wk hv.wk nv).eqTrans
+    · exact product_units_at q A B r s pos.wk hA.wk hB.wk hr.wk hs.wk Prf.hyp0 us.wk
+    · ipra_branch nr with [hq, hA, pos, hr, hv]
+      have nv : _ ⊢[PRAAx] neg (gcd v q ≐ one) := .impI (.impE nr.wk (Euler.cop_of_mul hq.wk
+        ((congrGcd (mul_comm s r) (.eqRefl q)).eqTrans (Euler.cop_of_rem hq.wk Prf.hyp0))))
+      exact (product_digit_zero q A B v pos hA hv nv).eqTrans
+        (digit_product_zero_left m (digit q P r) (digit q P s)
+          (zero_bit (product_digit_zero q A B r pos hA hr nr))).eqSymm
+  · ipra_branch ns with [hq, hA, pos, hr, hs, hv]
+    have nv : _ ⊢[PRAAx] neg (gcd v q ≐ one) := .impI (.impE ns.wk (Euler.cop_of_mul hq.wk (Euler.cop_of_rem hq.wk Prf.hyp0)))
+    have sz := product_digit_zero q A B s pos hA hs ns
+    exact (product_digit_zero q A B v pos hA hv nv).eqTrans
       (digitMul_zero_right m (digit q P r) (digit q P s) (zero_bit sz)).eqSymm
-
-private theorem modulus_shift {q : PTm n} (hq : Γ ⊢[PRAAx] le two q) :
-    Γ.map Fm.shift ⊢[PRAAx] le two (Syn.shift q) := by
-  simpa only [Syn.shift,PTm.subst_succ,PTm.subst_zero] using LeanProofs.IPRA.Order.shift_le hq
-
-private theorem shift_laws {q A : PTm n} (h : Γ ⊢[PRAAx] laws q A) :
-    Γ.map Fm.shift ⊢[PRAAx] laws (Syn.shift q) (Syn.shift A) := by
-  simpa only [Fm.shift,Syn.shift,subst_laws] using h.shift
 
 /-- Two codes satisfying the actual common verifier laws have a
 bounded literal product satisfying those same laws. -/
@@ -196,34 +181,16 @@ theorem raw_product_laws (q A B : PTm n) (hq : Γ ⊢[PRAAx] le two q)
     (hA : Γ ⊢[PRAAx] laws q A) (hB : Γ ⊢[PRAAx] laws q B) :
     Γ ⊢[PRAAx] laws q (rawProduct q A B) := by
   let P := rawProduct q A B
-  let q' := Syn.shift q
-  let A' := Syn.shift A
-  let B' := Syn.shift B
   let pos := Common.pos_of_two_le hq
   have atOne : Γ ⊢[PRAAx] formula (identitySyntax P q (totientT q)) :=
     (raw_product_digit q A B (rem one q) pos (rem_lt' pos one)).eqTrans
       ((digit_product_congr (totientT q) (identity_at q A hA) (identity_at q B hB)).eqTrans (digit_product_one _))
   have support : Γ ⊢[PRAAx] formula (.all q (supportSyntax P q (totientT q))) := by
-    refine .allI (.impI ?_)
-    have out := product_support q' A' B' (Common.pos_shift pos).wk (shift_laws hA).wk (shift_laws hB).wk
-      (r := var 0) Prf.hyp0
-    simpa only [formula,supportSyntax,P,q',A',B',Syn.shift,subst_rawProduct,subst_totientT,digit] using out
-  have mult : Γ ⊢[PRAAx] formula (.all q (.all q' (productSyntax P q (totientT q)))) := by
-    refine .allI (.impI (.allI (.impI ?_)))
-    let q'' := Syn.shift q'
-    let A'' := Syn.shift A'
-    let B'' := Syn.shift B'
-    let r : PTm (n+2) := var 1
-    let s : PTm (n+2) := var 0
-    let L := lt (var 0) q'
-    let Δ := lt s q'' :: (L :: Γ.map Fm.shift).map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt r q'' := (LeanProofs.IPRA.Order.shift_lt
-      (show (L :: Γ.map Fm.shift) ⊢[PRAAx] L from Prf.hyp0)).wk
-    have hs : Δ ⊢[PRAAx] lt s q'' := Prf.hyp0
-    have out := product_multiplicative_at q'' A'' B'' r s (modulus_shift (modulus_shift hq)).wk.wk
-      (shift_laws (shift_laws hA)).wk.wk (shift_laws (shift_laws hB)).wk.wk hr hs
-    simpa only [formula,productSyntax,P,q'',A'',B'',q',A',B',Δ,L,r,s,
-      Syn.shift,subst_rawProduct,subst_totientT,digit,List.map_cons] using out
+    ipra_enter [hr] with [hq, hA, hB] using [formula, supportSyntax, P, subst_laws, subst_rawProduct, subst_totientT, digit]
+    exact product_support _ _ _ _ (Common.pos_of_two_le hq) hA hB hr
+  have mult : Γ ⊢[PRAAx] formula (.all q (.all (Syn.shift q) (productSyntax P q (totientT q)))) := by
+    ipra_enter [hr, hs] with [hq, hA, hB] using [formula, productSyntax, P, subst_laws, subst_rawProduct, subst_totientT, digit]
+    exact product_multiplicative_at _ _ _ _ _ hq hA hB hr hs
   exact .andI atOne (.andI support mult)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterRawProduct

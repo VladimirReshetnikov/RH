@@ -36,7 +36,7 @@ open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
 open GaussianNameEquivalence (crossEquivalent cross_diagonal_at point_at_later)
 open GeneratedExponentTables (count)
 open ChangedLevelExponentPacket (changedIndex)
-open ChangedLevelExponentPacketValidity (changedIndex_live)
+open ChangedLevelExponentPacketValidity (changedIndex_live subst_changedIndex)
 open ChangedLevelAlignedRawPrefix (alignedCutoff sourceCost sharedRootClock cofinal_start shared_root_guards
   cutoffs_ordered source_name_against_aligned_prefix induced_name_against_deleted_multiples)
 open ChangedLevelPrimePrefix (removedPrefix)
@@ -62,12 +62,6 @@ def targetData (q d ordinal a b tpos tneg den R stride : PTm n) : PTm n :=
 def productData (q d ordinal a b tpos tneg den R stride : PTm n) : PTm n :=
   multiplyData rawF factorF (sourceData q ordinal a b tpos tneg den R stride)
     (ChangedLevelEulerFactorName.data q ordinal d a b tpos tneg den)
-
-private theorem subst_changedIndex {k : ℕ} (σ : Fin n → PTm k) (q Q ordinal : PTm n) :
-    Syn.subst σ (changedIndex q Q ordinal) =
-      changedIndex (Syn.subst σ q) (Syn.subst σ Q) (Syn.subst σ ordinal) := by
-  simp only [changedIndex,GeneratedExponentTables.indexOfRaw,LeanProofs.IPRA.Foundations.FilteredEnumeration.rank,
-    subst_ap2,ChangedLevelExponentPacketValidity.subst_changedRaw]
 
 ipra_subst sourceData [RawCharacterStridedName.subst_data]
 ipra_subst targetData [RawCharacterStridedName.subst_data,subst_changedIndex]

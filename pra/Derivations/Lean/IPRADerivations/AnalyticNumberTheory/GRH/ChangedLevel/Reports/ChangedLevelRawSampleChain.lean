@@ -34,17 +34,11 @@ open GaussianRationalProductChain (chainBudget product_chain)
 open ChangedLevelPrimeChain (level edge level_step level_positive)
 open ChangedLevelPrimeChainBounds (source_divides_level)
 open ChangedLevelExponentPacket (changedIndex)
-open ChangedLevelExponentPacketValidity (changedIndex_live)
+open ChangedLevelExponentPacketValidity (changedIndex_live subst_changedIndex)
 open ChangedLevelNamedEulerStep (rawF singleClockCost single_clock_error source_sample_canonical)
 open ChangedLevelPrimeProduct (edgeFactor chainProduct)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_changedIndex {k : ℕ} (σ : Fin n → PTm k) (q Q ordinal : PTm n) :
-    Syn.subst σ (changedIndex q Q ordinal) =
-      changedIndex (Syn.subst σ q) (Syn.subst σ Q) (Syn.subst σ ordinal) := by
-  simp only [changedIndex,GeneratedExponentTables.indexOfRaw,LeanProofs.IPRA.Foundations.FilteredEnumeration.rank,
-    subst_ap2,ChangedLevelExponentPacketValidity.subst_changedRaw]
 
 def rawAt (s i q m ordinal a b tpos tneg den R stride : PTm n) : PTm n :=
   let Q := level q m i

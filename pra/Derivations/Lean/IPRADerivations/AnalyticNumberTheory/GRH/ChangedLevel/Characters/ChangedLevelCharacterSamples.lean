@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketValidity
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootPhaseArithmetic
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterPrunedSampling
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Literal character samples under change of level
@@ -33,7 +34,7 @@ open GeneratedExponentTables (count block block_entry)
 open RawExponentTableProgram (totientT)
 open RawCharacterVerifier (nonzeroT)
 open ChangedLevelExponentPacket (changedIndex)
-open ChangedLevelExponentPacketValidity (changedIndex_live changedIndex_digit source_support_at sourceDigit_read)
+open ChangedLevelExponentPacketValidity (changedIndex_live changedIndex_digit source_support_at sourceDigit_read subst_changedIndex)
 open ChangedLevelExponentPacketBounds (totient_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -213,12 +214,6 @@ private theorem prefix_row (q Q ordinal c K p a b tpos tneg den i : PTm n)
     exact sel_zero_congr (.eqRefl _) sourceRow.eqSymm
   exact targetRow.eqTrans (filt.eqTrans (align.eqTrans (filtered_body_at Q _ i).eqSymm))
 
-private theorem subst_changedIndex {k : ℕ} (σ : Fin n → PTm k) (q Q ordinal : PTm n) :
-    Syn.subst σ (changedIndex q Q ordinal) =
-      changedIndex (Syn.subst σ q) (Syn.subst σ Q) (Syn.subst σ ordinal) := by
-  simp only [changedIndex,GeneratedExponentTables.indexOfRaw,LeanProofs.IPRA.Foundations.FilteredEnumeration.rank,
-    subst_ap2,ChangedLevelExponentPacketValidity.subst_changedRaw]
-
 /-- The literal raw short prefix of the induced character is exactly the
 coprime-filtered prefix of the divisor character at all shared clocks. -/
 theorem induced_short_prefix (N q Q ordinal c K p a b tpos tneg den : PTm n)
@@ -228,19 +223,9 @@ theorem induced_short_prefix (N q Q ordinal c K p a b tpos tneg den : PTm n)
       filteredPrefix N q Q ordinal c K p a b tpos tneg den := by
   refine GaussianRationalFiniteSum.sum_congr_bounded body filteredBody N
     (prefixData Q (changedIndex q Q ordinal) c K p a b tpos tneg den)
-    (pairT Q (prefixData q ordinal c K p a b tpos tneg den)) (.allI (.impI ?_))
-  let sh (t : PTm n) := Syn.shift t
-  have hqs : Γ.map Fm.shift ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-    simpa only [sh,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift
-  have hQs : Γ.map Fm.shift ⊢[PRAAx] sh Q ≐ succ (pred (sh Q)) := by
-    simpa only [sh,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hQ.shift
-  have hds : Γ.map Fm.shift ⊢[PRAAx] dvd (sh q) (sh Q) := by
-    simpa [sh,Fm.shift,Syn.shift] using hd.shift
-  have his : Γ.map Fm.shift ⊢[PRAAx] lt (sh ordinal) (count (sh q)) := by
-    simpa [sh,Fm.shift,Syn.shift] using hi.shift
-  simpa only [sh,termsEqual,Syn.shift,subst_prefixData,subst_changedIndex,subst_pairT] using
-    prefix_row (sh q) (sh Q) (sh ordinal) (sh c) (sh K) (sh p) (sh a) (sh b)
-      (sh tpos) (sh tneg) (sh den) (var 0) hqs.wk hQs.wk hds.wk his.wk
+    (pairT Q (prefixData q ordinal c K p a b tpos tneg den)) ?_
+  ipra_enter [_hi] with [hq, hQ, hd, hi] using [subst_prefixData, subst_changedIndex, subst_pairT]
+  exact prefix_row _ _ _ _ _ _ _ _ _ _ _ _ hq hQ hd hi
 
 theorem induced_sample_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     (((var 0 ≐ succ (pred (var 0))) ⋏ (var 1 ≐ succ (pred (var 1))) ⋏ dvd (var 0) (var 1) ⋏

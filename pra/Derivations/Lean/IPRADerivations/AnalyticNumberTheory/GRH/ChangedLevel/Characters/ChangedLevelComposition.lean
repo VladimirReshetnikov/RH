@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketValidity
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Composition of the actual generated changed-level ordinals
@@ -22,7 +23,7 @@ open GeneratedExponentTables (block count subst_block indexOfRaw)
 open RawExponentTableProgram (totientT)
 open ChangedLevelExponentPacket (liftDigit changedRaw changedIndex liftRaw_congr_digits)
 open ChangedLevelExponentPacketBounds (totient_scale)
-open ChangedLevelExponentPacketValidity (changedIndex_digit subst_changedRaw)
+open ChangedLevelExponentPacketValidity (changedIndex_digit subst_changedIndex)
 open ChangedLevelUnitProducts (unit_project)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -84,11 +85,6 @@ private theorem step_digit (q M N ordinal r : PTm n)
     exact ((congrMul bit (.eqRefl _)).eqTrans (zero_mul _)).eqTrans
       ((congrMul bit (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
 
-private theorem subst_changedIndex {k : ℕ} (σ : Fin n → PTm k) (q M ordinal : PTm n) :
-    Syn.subst σ (changedIndex q M ordinal) =
-      changedIndex (Syn.subst σ q) (Syn.subst σ M) (Syn.subst σ ordinal) := by
-  simp only [changedIndex,indexOfRaw,LeanProofs.IPRA.Foundations.FilteredEnumeration.rank,subst_ap2,subst_changedRaw]
-
 /-- Direct and successive change of level pack the same actual digit word. -/
 theorem changed_raw_trans (q M N ordinal : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
@@ -96,21 +92,9 @@ theorem changed_raw_trans (q M N ordinal : PTm n)
     (hqM : Γ ⊢[PRAAx] dvd q M) (hMN : Γ ⊢[PRAAx] dvd M N)
     (hi : Γ ⊢[PRAAx] lt ordinal (count q)) :
     Γ ⊢[PRAAx] changedRaw q N ordinal ≐ changedRaw M N (changedIndex q M ordinal) := by
-  refine (liftRaw_congr_digits _ _ M q N (.allI (.impI ?_))).eqSymm
-  let sh (u : PTm n) := Syn.shift u
-  let r : PTm (n+1) := var 0
-  let Δ := lt r (sh N) :: Γ.map Fm.shift
-  have hqs : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift.wk
-  have hMs : Δ ⊢[PRAAx] sh M ≐ succ (pred (sh M)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hM.shift.wk
-  have hNs : Δ ⊢[PRAAx] sh N ≐ succ (pred (sh N)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hN.shift.wk
-  have hqMs : Δ ⊢[PRAAx] dvd (sh q) (sh M) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hqM.shift.wk
-  have hMNs : Δ ⊢[PRAAx] dvd (sh M) (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hMN.shift.wk
-  have his : Δ ⊢[PRAAx] lt (sh ordinal) (count (sh q)) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hi.shift.wk
-  simpa only [Δ,sh,r,Syn.shift,subst_sndT,subst_entry,subst_block,subst_changedIndex] using
-    step_digit (sh q) (sh M) (sh N) (sh ordinal) r hqs hMs hNs hqMs hMNs his
+  refine (liftRaw_congr_digits _ _ M q N ?_).eqSymm
+  ipra_enter [_hr] with [hq, hM, hN, hqM, hMN, hi] using [subst_sndT, subst_entry, subst_block, subst_changedIndex]
+  exact step_digit _ _ _ _ _ hq hM hN hqM hMN hi
 
 /-- Two successive computed selectors agree exactly with the direct
 selector at the final modulus, including repeated-prime steps. -/

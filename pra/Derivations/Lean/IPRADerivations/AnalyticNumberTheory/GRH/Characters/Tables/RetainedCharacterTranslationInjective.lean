@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharac
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterRawExtensionality
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterDigitCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.RetainedCharacterCycle
+import IPRADerivations.Core.BinderTactics
 
 /-! Right multiplication in the actual augmented character family is
 injective. Both the principal row and all retained ordinals are included. -/
@@ -64,20 +65,18 @@ theorem augmented_injective (q a b : PTm n) (hq : Γ ⊢[PRAAx] le two q)
     (ha : Γ ⊢[PRAAx] lt a (succ (count q))) (hb : Γ ⊢[PRAAx] lt b (succ (count q)))
     (e : Γ ⊢[PRAAx] augmentedRaw q a ≐ augmentedRaw q b) : Γ ⊢[PRAAx] a ≐ b := by
   refine .orE (LeanProofs.IPRA.Order.lt_succ_cases ha) ?_ ?_
-  · let Δ := lt a (count q) :: Γ
-    have la : Δ ⊢[PRAAx] lt a (count q) := Prf.hyp0
+  · ipra_branch la with [e, hq, hb]
     have ar := augmented_retained q a la
-    refine .orE (LeanProofs.IPRA.Order.lt_succ_cases (hb.wk (ψ := lt a (count q)))) ?_ ?_
+    refine .orE (LeanProofs.IPRA.Order.lt_succ_cases hb) ?_ ?_
     · exact rawAt_injective q a b la.wk Prf.hyp0
-        (ar.wk.eqSymm.eqTrans (e.wk.wk.eqTrans (augmented_retained q b Prf.hyp0)))
-    · exact .botE _ (.impE (retained_ne_principal q a hq.wk.wk la.wk)
-        (ar.wk.eqSymm.eqTrans (e.wk.wk.eqTrans (augmented_principal q b Prf.hyp0))))
-  · let Δ := (a ≐ count q) :: Γ
-    have ap : Δ ⊢[PRAAx] a ≐ count q := Prf.hyp0
+        (ar.wk.eqSymm.eqTrans (e.wk.eqTrans (augmented_retained q b Prf.hyp0)))
+    · exact .botE _ (.impE (retained_ne_principal q a hq.wk la.wk)
+        (ar.wk.eqSymm.eqTrans (e.wk.eqTrans (augmented_principal q b Prf.hyp0))))
+  · ipra_branch ap with [e, hq, hb]
     have ar := augmented_principal q a ap
-    refine .orE (LeanProofs.IPRA.Order.lt_succ_cases (hb.wk (ψ := a ≐ count q))) ?_ ?_
-    · exact .botE _ (.impE (retained_ne_principal q b hq.wk.wk Prf.hyp0)
-        ((augmented_retained q b Prf.hyp0).eqSymm.eqTrans (e.wk.wk.eqSymm.eqTrans ar.wk)))
+    refine .orE (LeanProofs.IPRA.Order.lt_succ_cases hb) ?_ ?_
+    · exact .botE _ (.impE (retained_ne_principal q b hq.wk Prf.hyp0)
+        ((augmented_retained q b Prf.hyp0).eqSymm.eqTrans (e.wk.eqSymm.eqTrans ar.wk)))
     · exact ap.wk.eqTrans (Prf.eqSymm Prf.hyp0)
 
 private theorem digit_lt (h A r : PTm n) : Γ ⊢[PRAAx] lt (rawDigit A h r) (succ h) :=
@@ -105,32 +104,14 @@ private theorem same_digit (q a b c r : PTm n) (hq : Γ ⊢[PRAAx] le two q)
       (digit_lt m A r) (digit_lt m B r) (digit_lt m C r) (ar.wk.eqTrans Prf.hyp0) (br.wk.eqTrans Prf.hyp0)
       (cr.wk.eqTrans Prf.hyp0) same.wk
 
-private theorem modulus_shift {q : PTm n} (hq : Γ ⊢[PRAAx] le two q) :
-    Γ.map Fm.shift ⊢[PRAAx] le two (Syn.shift q) := by
-  simpa only [Syn.shift,PTm.subst_succ,PTm.subst_zero] using LeanProofs.IPRA.Order.shift_le hq
-
-private theorem live_shift {q a : PTm n} (ha : Γ ⊢[PRAAx] lt a (succ (count q))) :
-    Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift a) (succ (count (Syn.shift q))) := by
-  simpa only [Syn.shift,PTm.subst_succ,subst_count] using LeanProofs.IPRA.Order.shift_lt ha
-
 /-- The literal augmented translation by a fixed original row is injective. -/
 theorem translate_injective (q a b c : PTm n) (hq : Γ ⊢[PRAAx] le two q)
     (ha : Γ ⊢[PRAAx] lt a (succ (count q))) (hb : Γ ⊢[PRAAx] lt b (succ (count q)))
     (hc : Γ ⊢[PRAAx] lt c (succ (count q))) (e : Γ ⊢[PRAAx] translate q a c ≐ translate q b c) :
     Γ ⊢[PRAAx] a ≐ b := by
-  let A := augmentedRaw q a
-  let B := augmentedRaw q b
-  refine augmented_injective q a b hq ha hb (raw_ext q A B (augmented_bound q a hq ha) (augmented_bound q b hq hb) ?_)
-  refine .allI (.impI ?_)
-  let q' := Syn.shift q
-  let a' := Syn.shift a
-  let b' := Syn.shift b
-  let c' := Syn.shift c
-  let r : PTm (n+1) := var 0
-  have e' : Γ.map Fm.shift ⊢[PRAAx] translate q' a' c' ≐ translate q' b' c' := by
-    simpa only [q',a',b',c',Fm.shift,Fm.subst_eq,Syn.shift,subst_translate] using e.shift
-  have out := same_digit q' a' b' c' r (modulus_shift hq).wk (live_shift ha).wk (live_shift hb).wk
-    (live_shift hc).wk Prf.hyp0 e'.wk
-  simpa only [A,B,q',a',b',r,Syn.shift,subst_augmentedRaw] using out
+  refine augmented_injective q a b hq ha hb
+    (raw_ext q (augmentedRaw q a) (augmentedRaw q b) (augmented_bound q a hq ha) (augmented_bound q b hq hb) ?_)
+  ipra_enter [hr] with [hq, ha, hb, hc, e] using [subst_count, subst_translate, subst_augmentedRaw]
+  exact same_digit _ _ _ _ _ hq ha hb hc hr e
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterTranslationInjective

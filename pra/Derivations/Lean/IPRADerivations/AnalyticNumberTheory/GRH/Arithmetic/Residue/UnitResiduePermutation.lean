@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalPermutationSum
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Gaussian rational sums reindexed by multiplication by a unit
@@ -39,59 +40,33 @@ def inverseBody (d q : PTm 1) : PTm 2 :=
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_inst1, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
 
-private theorem modulus_shift {q : PTm 1} {x : PTm n}
-    (hq : Γ ⊢[PRAAx] le two (inst1 q x)) :
-    Γ.map Fm.shift ⊢[PRAAx] le two (inst1 q (Syn.shift x)) := by
-  simpa only [Syn.shift, subst_inst1, two, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using LeanProofs.IPRA.Order.shift_le hq
-
-private theorem coprime_shift {d q : PTm 1} {x : PTm n}
-    (hd : Γ ⊢[PRAAx] gcd (inst1 d x) (inst1 q x) ≐ one) :
-    Γ.map Fm.shift ⊢[PRAAx] gcd (inst1 d (Syn.shift x)) (inst1 q (Syn.shift x)) ≐ one := by
-  simpa only [Syn.shift, subst_inst1] using Gcd.shift_coprime hd
-
 theorem mul_range (d q : PTm 1) (x : PTm n) (hq : Γ ⊢[PRAAx] le two (inst1 q x)) :
     Γ ⊢[PRAAx] boundedRange (mulBody d q) (inst1 q x) x := by
-  refine .allI (.impI ?_)
-  rw [mul_body_at]
-  simpa only [Syn.shift, subst_inst1] using Euler.rem_lt (modulus_shift hq).wk
-    (inst1 d (Syn.shift x) * var 0)
+  ipra_enter [_hi] with [hq] using [boundedRange, mul_body_at, subst_inst1]
+  exact Euler.rem_lt hq (inst1 d _ * var 0)
 
 theorem inverse_range (d q : PTm 1) (x : PTm n) (hq : Γ ⊢[PRAAx] le two (inst1 q x)) :
     Γ ⊢[PRAAx] boundedRange (inverseBody d q) (inst1 q x) x := by
-  refine .allI (.impI ?_)
-  rw [inverse_body_at]
-  simpa only [Syn.shift, subst_inst1] using
-    (PowerResidue.res_lt (D := inst1 d (Syn.shift x)) (b := var 0) (modulus_shift hq).wk)
+  ipra_enter [_hi] with [hq] using [boundedRange, inverse_body_at, subst_inst1]
+  exact PowerResidue.res_lt hq
 
 theorem inverse_after_mul (d q : PTm 1) (x : PTm n)
     (hq : Γ ⊢[PRAAx] le two (inst1 q x))
     (hd : Γ ⊢[PRAAx] gcd (inst1 d x) (inst1 q x) ≐ one) :
     Γ ⊢[PRAAx] inverseLaw (mulBody d q) (inverseBody d q) (inst1 q x) x := by
-  refine .allI (.impI ?_)
-  rw [inverse_body_at, mul_body_at]
-  have hi : lt (var 0) (Syn.shift (inst1 q x)) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (inst1 q (Syn.shift x)) := by
-    simpa only [Syn.shift, subst_inst1] using
-      (Prf.hyp0 : lt (var 0) (Syn.shift (inst1 q x)) :: Γ.map Fm.shift ⊢[PRAAx]
-        lt (var 0) (Syn.shift (inst1 q x)))
-  have hq' := (modulus_shift hq).wk (ψ := lt (var 0) (Syn.shift (inst1 q x)))
-  exact (PowerResidue.res_unique hq' (coprime_shift hd).wk hi
-    (Division.rem_idempotent (Euler.N_pos hq')).eqSymm).eqSymm
+  ipra_enter [hi] with [hq] using [inverseLaw, inverse_body_at, mul_body_at, subst_inst1]
+  exact (PowerResidue.res_unique hq
+    (by simpa only [Syn.shift, subst_inst1] using (Gcd.shift_coprime hd).wk) hi
+    (Division.rem_idempotent (Euler.N_pos hq)).eqSymm).eqSymm
 
 theorem mul_after_inverse (d q : PTm 1) (x : PTm n)
     (hq : Γ ⊢[PRAAx] le two (inst1 q x))
     (hd : Γ ⊢[PRAAx] gcd (inst1 d x) (inst1 q x) ≐ one) :
     Γ ⊢[PRAAx] inverseLaw (inverseBody d q) (mulBody d q) (inst1 q x) x := by
-  refine .allI (.impI ?_)
-  rw [mul_body_at, inverse_body_at]
-  have hi : lt (var 0) (Syn.shift (inst1 q x)) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (inst1 q (Syn.shift x)) := by
-    simpa only [Syn.shift, subst_inst1] using
-      (Prf.hyp0 : lt (var 0) (Syn.shift (inst1 q x)) :: Γ.map Fm.shift ⊢[PRAAx]
-        lt (var 0) (Syn.shift (inst1 q x)))
-  have hq' := (modulus_shift hq).wk (ψ := lt (var 0) (Syn.shift (inst1 q x)))
-  exact (PowerResidue.res_spec hq' (coprime_shift hd).wk).eqTrans (Euler.rem_small hq' hi)
+  ipra_enter [hi] with [hq] using [inverseLaw, mul_body_at, inverse_body_at, subst_inst1]
+  exact (PowerResidue.res_spec hq
+    (by simpa only [Syn.shift, subst_inst1] using (Gcd.shift_coprime hd).wk)).eqTrans
+    (Euler.rem_small hq hi)
 
 theorem sum_permutation (t : PTm 2) (d q : PTm 1) (x : PTm n)
     (hq : Γ ⊢[PRAAx] le two (inst1 q x))

@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FiniteInjectionInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterTranslationInjective
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumn
+import IPRADerivations.Core.BinderTactics
 
 /-! Multiplication by any original augmented row reindexes the exact
 Gaussian sum that defines the retained character column. -/
@@ -89,73 +90,28 @@ theorem augmented_sum (q p u b : PTm n) :
   let x := data q p u b
   let P := naturalPoint (eqb (gcd u q) one)
   have initial : Γ ⊢[PRAAx] sum sampleBody (count q) x ≐ sum columnBody (count q) (columnData q p u) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded sampleBody columnBody (count q) x (columnData q p u) (.allI (.impI ?_))
-    let q' := Syn.shift q
-    let p' := Syn.shift p
-    let u' := Syn.shift u
-    let b' := Syn.shift b
-    have out : lt (var 0) (count q') :: Γ.map Fm.shift ⊢[PRAAx]
-        inst2 sampleBody (var 0) (data q' p' u' b') ≐ inst2 columnBody (var 0) (columnData q' p' u') :=
-      (sample_body_at q' p' u' b' (var 0)).eqTrans ((augmented_sample_retained q' p' u' (var 0) Prf.hyp0).eqTrans
-        (column_body_at q' p' u' (var 0)).eqSymm)
-    rw [shift_columnData]
-    simpa only [x,q',p',u',b',Syn.shift,subst_data,subst_count] using out
+    refine GaussianRationalFiniteSum.sum_congr_bounded sampleBody columnBody (count q) x (columnData q p u) ?_
+    ipra_enter [ha] using [x, subst_data, subst_count]
+    have sc := shift_columnData q p u
+    simp only [Syn.shift] at sc
+    rw [sc]
+    exact (sample_body_at _ _ _ _ _).eqTrans ((augmented_sample_retained _ _ _ _ ha).eqTrans
+      (column_body_at _ _ _ _).eqSymm)
   have last : Γ ⊢[PRAAx] inst2 sampleBody (count q) x ≐ P :=
     (sample_body_at q p u b (count q)).eqTrans (augmented_sample_principal q p u)
   exact (GaussianRationalFiniteSum.sum_succ sampleBody (count q) x).eqTrans ((qadd_congr initial last).eqTrans (qadd_commutative _ _))
 
-private theorem modulus_shift {q : PTm n} (hq : Γ ⊢[PRAAx] le two q) :
-    Γ.map Fm.shift ⊢[PRAAx] le two (Syn.shift q) := by
-  simpa only [Syn.shift,PTm.subst_succ,PTm.subst_zero] using LeanProofs.IPRA.Order.shift_le hq
-
-private theorem live_shift {q a : PTm n} (ha : Γ ⊢[PRAAx] lt a (succ (count q))) :
-    Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift a) (succ (count (Syn.shift q))) := by
-  simpa only [Syn.shift,PTm.subst_succ,subst_count] using LeanProofs.IPRA.Order.shift_lt ha
-
 private theorem translation_range (q p u b : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hb : Γ ⊢[PRAAx] lt b (succ (count q))) :
     Γ ⊢[PRAAx] boundedRange translationBody (succ (count q)) (data q p u b) := by
-  refine .allI (.impI ?_)
-  let q' := Syn.shift q
-  let p' := Syn.shift p
-  let u' := Syn.shift u
-  let b' := Syn.shift b
-  let a : PTm (n+1) := var 0
-  let Δ := lt a (succ (count q')) :: Γ.map Fm.shift
-  have hq' : Δ ⊢[PRAAx] le two q' := (modulus_shift hq).wk
-  have hb' : Δ ⊢[PRAAx] lt b' (succ (count q')) := (live_shift hb).wk
-  have ha : Δ ⊢[PRAAx] lt a (succ (count q')) := Prf.hyp0
-  have live := (translate_at q' a b' (rem one q') hq' ha hb' (rem_lt' (Common.pos_of_two_le hq') one)).andE₁
-  have out := lt_congr (translation_body_at q' p' u' b' a).eqSymm (.eqRefl _) live
-  simpa only [Δ,q',p',u',b',a,Syn.shift,PTm.subst_succ,subst_count,subst_data] using out
+  ipra_enter [ha] with [hq, hb] using [boundedRange, subst_count, subst_data]
+  exact lt_congr (translation_body_at _ _ _ _ _).eqSymm (.eqRefl _)
+    (translate_at _ _ _ (rem one _) hq ha hb (rem_lt' (Common.pos_of_two_le hq) one)).andE₁
 
 private theorem translation_injection (q p u b : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hb : Γ ⊢[PRAAx] lt b (succ (count q))) :
     Γ ⊢[PRAAx] injective translationBody (succ (count q)) (data q p u b) := by
-  refine .allI (.impI (.allI (.impI (.impI ?_))))
-  let sh (z : PTm n) := Syn.shift (Syn.shift z)
-  let q' := sh q
-  let p' := sh p
-  let u' := sh u
-  let b' := sh b
-  let a : PTm (n+2) := Syn.shift (var 0 : PTm (n+1))
-  let c : PTm (n+2) := var 0
-  let N := succ (count q)
-  let N' := succ (count q')
-  let x' := data q' p' u' b'
-  let L := lt (var 0) (Syn.shift N)
-  let E := (inst2 translationBody a x' ≐ inst2 translationBody c x')
-  let Δ := E :: lt c N' :: (L :: Γ.map Fm.shift).map Fm.shift
-  have ha : Δ ⊢[PRAAx] lt a N' := by
-    have out : Δ ⊢[PRAAx] lt a (Syn.shift (Syn.shift N)) :=
-      (LeanProofs.IPRA.Order.shift_lt (show L :: Γ.map Fm.shift ⊢[PRAAx] L from Prf.hyp0)).wk.wk
-    simpa only [Δ,L,q',sh,N,N',a,Syn.shift,PTm.subst_succ,subst_count] using out
-  have hc : Δ ⊢[PRAAx] lt c N' := Prf.hyp1
-  have e : Δ ⊢[PRAAx] E := Prf.hyp0
-  have hq' : Δ ⊢[PRAAx] le two q' := (modulus_shift (modulus_shift hq)).wk.wk.wk
-  have hb' : Δ ⊢[PRAAx] lt b' N' := (live_shift (live_shift hb)).wk.wk.wk
-  have readA := translation_body_at (Γ := Δ) q' p' u' b' a
-  have readC := translation_body_at (Γ := Δ) q' p' u' b' c
-  have out := translate_injective q' a c b' hq' ha hc hb' (readA.eqSymm.eqTrans (e.eqTrans readC))
-  simpa only [Δ,E,x',L,N,N',q',p',u',b',sh,a,c,Syn.shift,PTm.subst_succ,subst_count,subst_data,List.map_cons] using out
+  ipra_enter [ha, hc, he] with [hq, hb] using [subst_inst2, subst_count, subst_data]
+  exact translate_injective _ _ _ _ hq ha hc hb
+    ((translation_body_at _ _ _ _ _).eqSymm.eqTrans (he.eqTrans (translation_body_at _ _ _ _ _)))
 
 /-- Exact reindexing of the original column by multiplying by any live
 augmented character. -/

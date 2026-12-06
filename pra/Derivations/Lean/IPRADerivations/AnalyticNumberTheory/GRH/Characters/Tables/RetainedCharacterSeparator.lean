@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterSeparatorDigits
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketValidity
+import IPRADerivations.Core.BinderTactics
 
 /-! The constructive separator passes the original verifier and is
 listed at a computed ordinal of the original retained character block. -/
@@ -64,31 +65,25 @@ private theorem product_at (q u a b : PTm n) (hq : Γ ⊢[PRAAx] le two q)
   let r := rem (a*b) q
   let hr := rem_lt' (Common.pos_of_two_le hq) (a*b)
   refine .orE (eq_or_ne (gcd b q) one) ?_ ?_
-  · let Δ := (gcd b q ≐ one) :: Γ
-    have ub : Δ ⊢[PRAAx] gcd b q ≐ one := Prf.hyp0
+  · ipra_branch ub with [hq, hu, ha, hb, hr]
     refine .orE (eq_or_ne (gcd a q) one) ?_ ?_
-    · exact product_of_units q u a b hq.wk.wk hu.wk.wk ha.wk.wk hb.wk.wk Prf.hyp0 ub.wk
-    · let Θ := neg (gcd a q ≐ one) :: Δ
-      have na : Θ ⊢[PRAAx] neg (gcd a q ≐ one) := Prf.hyp0
-      have nprod : Θ ⊢[PRAAx] neg (gcd r q ≐ one) := .impI
-        (.impE na.wk (Euler.cop_of_mul hq.wk.wk.wk
-          ((congrGcd (mul_comm b a) (.eqRefl q)).eqTrans (Euler.cop_of_rem hq.wk.wk.wk Prf.hyp0))))
-      have az := zero_bit (raw_digit_at_nonunit q u a hq.wk.wk hu.wk.wk ha.wk.wk na)
-      have rz := raw_digit_at_nonunit q u r hq.wk.wk hu.wk.wk hr.wk.wk nprod
-      have prod : Θ ⊢[PRAAx] digitMulT (totientT q) (code q u a) (code q u b) ≐ zero :=
+    · ipra_branch ua with [hq, hu, ha, hb, ub]
+      exact product_of_units q u a b hq hu ha hb ua ub
+    · ipra_branch na with [hq, hu, ha, hr]
+      have nprod : _ ⊢[PRAAx] neg (gcd r q ≐ one) := .impI
+        (.impE na.wk (Euler.cop_of_mul hq.wk
+          ((congrGcd (mul_comm b a) (.eqRefl q)).eqTrans (Euler.cop_of_rem hq.wk Prf.hyp0))))
+      have az := zero_bit (raw_digit_at_nonunit q u a hq hu ha na)
+      have rz := raw_digit_at_nonunit q u r hq hu hr nprod
+      have prod : _ ⊢[PRAAx] digitMulT (totientT q) (code q u a) (code q u b) ≐ zero :=
         (congrMul ((congrMul az (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (zero_mul _)
       exact rz.eqTrans prod.eqSymm
-  · let Δ := neg (gcd b q ≐ one) :: Γ
-    have nb : Δ ⊢[PRAAx] neg (gcd b q ≐ one) := Prf.hyp0
-    have nprod : Δ ⊢[PRAAx] neg (gcd r q ≐ one) := .impI
-      (.impE nb.wk (Euler.cop_of_mul hq.wk.wk (Euler.cop_of_rem hq.wk.wk Prf.hyp0)))
-    have bz := zero_bit (raw_digit_at_nonunit q u b hq.wk hu.wk hb.wk nb)
-    have rz := raw_digit_at_nonunit q u r hq.wk hu.wk hr.wk nprod
+  · ipra_branch nb with [hq, hu, hb, hr]
+    have nprod : _ ⊢[PRAAx] neg (gcd r q ≐ one) := .impI
+      (.impE nb.wk (Euler.cop_of_mul hq.wk (Euler.cop_of_rem hq.wk Prf.hyp0)))
+    have bz := zero_bit (raw_digit_at_nonunit q u b hq hu hb nb)
+    have rz := raw_digit_at_nonunit q u r hq hu hr nprod
     exact rz.eqTrans (digitMul_zero_right (totientT q) (code q u a) (code q u b) bz).eqSymm
-
-private theorem modulus_shift {q : PTm n} (hq : Γ ⊢[PRAAx] le two q) :
-    Γ.map Fm.shift ⊢[PRAAx] le two (Syn.shift q) := by
-  simpa only [Syn.shift,PTm.subst_succ,PTm.subst_zero] using LeanProofs.IPRA.Order.shift_le hq
 
 /-- The candidate digit at the distinguished unit represents a
 nonidentity character value. -/
@@ -110,22 +105,12 @@ theorem raw_valid (q u : PTm n) (hq : Γ ⊢[PRAAx] le two q)
       (Euler.cop_rem hq (LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue.gcd_one_left q))).eqTrans
         (congrSucc (final_invariant q u hq hu).andE₁)
   have hSupport : Γ ⊢[PRAAx] formula (.all q (supportSyntax (raw q u) q (totientT q))) := by
-    refine .allI (.impI ?_)
-    simp only [formula,supportSyntax,Syn.shift,subst_raw,subst_totientT]
-    exact support_at (Syn.shift q) (Syn.shift u) (var 0) (modulus_shift hq).wk (Gcd.shift_coprime hu).wk Prf.hyp0
+    ipra_enter [hr] with [hq] using [formula, supportSyntax, subst_raw, subst_totientT]
+    exact support_at _ _ _ hq (Gcd.shift_coprime hu).wk hr
   have hProduct : Γ ⊢[PRAAx] formula (.all q (.all (Syn.shift q) (productSyntax (raw q u) q (totientT q)))) := by
-    refine .allI (.impI (.allI (.impI ?_)))
-    let q' := Syn.shift (Syn.shift q)
-    let u' := Syn.shift (Syn.shift u)
-    let a : PTm (n+2) := var 1
-    let b : PTm (n+2) := var 0
-    let Δ := lt b q' :: (lt (var 0) (Syn.shift q) :: Γ.map Fm.shift).map Fm.shift
-    have ha : Δ ⊢[PRAAx] lt a q' := (LeanProofs.IPRA.Order.shift_lt
-      (show (lt (var 0) (Syn.shift q) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift q) from Prf.hyp0)).wk
-    have hb : Δ ⊢[PRAAx] lt b q' := Prf.hyp0
-    have out := product_at q' u' a b (modulus_shift (modulus_shift hq)).wk.wk
-      (Gcd.shift_coprime (Gcd.shift_coprime hu)).wk.wk ha hb
-    simpa only [formula,productSyntax,Δ,q',u',a,b,Syn.shift,subst_raw,subst_totientT,code,List.map_cons] using out
+    ipra_enter [ha, hb] with [hq] using [formula, productSyntax, subst_raw, subst_totientT, code]
+    exact product_at _ _ _ _ hq
+      (by simpa only [List.map_map, Syn.shift] using (Gcd.shift_coprime (Gcd.shift_coprime hu)).wk.wk) ha hb
   have hWitness : Γ ⊢[PRAAx] formula (.ex q (nonprincipalSyntax (raw q u) (totientT q))) := by
     refine .exI (rem u q) ?_
     simpa only [nonprincipalSyntax,formula,BFm.lt,BFm.le,Fm.subst_and,subst_lt,Fm.subst_eq,

@@ -28,7 +28,7 @@ open GaussianFastValueCut (exponent)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
 open ChangedLevelNamedEulerStep (rawF)
 open ChangedLevelExponentPacket (changedIndex)
-open ChangedLevelExponentPacketValidity (changedIndex_live)
+open ChangedLevelExponentPacketValidity (changedIndex_live subst_changedIndex)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -73,12 +73,6 @@ def productData (q Q ordinal a b tpos tneg den R stride : PTm n) : PTm n :=
 def cost (q Q ordinal a b tpos tneg den R stride : PTm n) : PTm n :=
   two+ChangedLevelRawSampleChain.budget q (quo Q q) ordinal a b tpos tneg den R stride+
     ChangedLevelCorrectionName.radius q (quo Q q)*two
-
-private theorem subst_changedIndex {k : ℕ} (σ : Fin n → PTm k) (q Q ordinal : PTm n) :
-    Syn.subst σ (changedIndex q Q ordinal) =
-      changedIndex (Syn.subst σ q) (Syn.subst σ Q) (Syn.subst σ ordinal) := by
-  simp only [changedIndex,GeneratedExponentTables.indexOfRaw,LeanProofs.IPRA.Foundations.FilteredEnumeration.rank,
-    subst_ap2,ChangedLevelExponentPacketValidity.subst_changedRaw]
 
 ipra_subst sourceData [RawCharacterStridedName.subst_data]
 ipra_subst targetData [subst_changedIndex]
