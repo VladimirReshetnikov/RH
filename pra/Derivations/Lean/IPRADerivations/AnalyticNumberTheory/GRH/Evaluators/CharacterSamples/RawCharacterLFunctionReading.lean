@@ -12,7 +12,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open StandardArithmetic (eval_add eval_mul eval_pw eval_two eval_succ eval_eq holds_le)
-open StandardGaussian (readGaussian readGaussian_congr)
+open StandardGaussian (readGaussian)
 open StandardGaussianFiniteFolds (eval_numeral)
 open ComplexQuarticTableReading
   (argument realArgument imaginaryArgument exactPhase observedPhase observedPhase_error roundedWeight

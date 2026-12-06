@@ -28,7 +28,7 @@ open CountedDiskPoissonGeometricError (samples sampleCount)
 open CountedDiskPoissonArithmetic (kernel)
 open CountedDiskMercatorPoisson (longBody longData longMean long_at original_factor_mean)
 open CountedDiskMercatorSum (seriesSum)
-open CountedDiskMercatorSchedule (slopes denominator denominator_positive outsideRoots)
+open CountedDiskMercatorSchedule (slopes denominator outsideRoots)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

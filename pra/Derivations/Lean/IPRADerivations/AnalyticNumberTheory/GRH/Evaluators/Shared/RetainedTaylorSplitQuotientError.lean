@@ -18,21 +18,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorSplitQuotientEr
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalLowerBounds (lower)
-open GaussianRationalQuotientPerturbation (quotient subst_quotient quotient_distance)
+open GaussianRationalQuotientPerturbation (quotient quotient_distance)
 open GaussianRationalVariableHornerBudget (variation denominator denominator_positive)
 open GaussianDescentClockArithmetic (ceiling ceiling_lower)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono bounded_radius_mono_one)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GeneratedExponentTables (block count subst_block)
+open GeneratedExponentTables (block count)
 open QuarticTaylorCoefficientProgram (anchor)
-open QuadraticTaylorSplit (horizon splitStage subst_horizon subst_splitStage)
+open QuadraticTaylorSplit (horizon splitStage)
 open RetainedTaylorDegreeBudget (innerNumerator)
-open NonprincipalExponentTaylorSplit (source subst_source)
-open GaussianTaylorSplitCore (returnedPolynomial subst_returnedPolynomial)
+open NonprincipalExponentTaylorSplit (source)
+open GaussianTaylorSplitCore (returnedPolynomial)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

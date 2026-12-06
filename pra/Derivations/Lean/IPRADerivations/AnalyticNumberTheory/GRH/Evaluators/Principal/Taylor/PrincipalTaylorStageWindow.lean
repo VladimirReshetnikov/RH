@@ -9,7 +9,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorStageWindow
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open RetainedLocalComparisonSchedule (scale degreeStage)

@@ -25,7 +25,7 @@ open GaussianNamedFiniteProductName (rowBounds rowRegular bounds_at regular_rows
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalFiniteProduct (qprod product_congr_bounded)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded distanceBounded subst_bounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

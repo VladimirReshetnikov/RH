@@ -13,15 +13,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open StandardArithmetic (eval_add eval_mul eval_monus eval_two holds_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
+open StandardArithmetic (eval_add eval_mul eval_monus holds_le)
 open StandardGaussian (readGaussian readGaussian_represented readInteger readGaussian_congr)
 open StandardGaussianFiniteFolds (read_qzero read_sum read_eq_of_value_eq)
-open RetainedRectangleRootSelection (physicalRoot crossingBit subst_crossingBit crossing_bit_cases
-  crossingCount sum_crossed_eq_masked read_crossing_count meshDenominator leftNumerator heightNumerator
-  read_selected_mesh crossing_bit_iff crossingSyntax crossing_bit_scale)
+open RetainedRectangleRootSelection (physicalRoot crossingBit crossing_bit_cases crossingCount
+  sum_crossed_eq_masked read_crossing_count meshDenominator leftNumerator heightNumerator read_selected_mesh
+  crossing_bit_iff crossing_bit_scale)
 open OneSidedRectangleResidues (crossed)
-open OneSidedRectangleIntegral (region)
 open OneSidedHorizontalError (smoothingKernel)
 open RetainedHorizontalContourKernel (kernel)
 open RetainedHorizontalContourKernelReading (horizontalPoint kernel_error_of_real_lower)
@@ -30,7 +29,7 @@ open ComplexLogarithmRemainder (re im)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalHorner (qzero)
 open GaussianRationalFiniteSum (sum)
-open RationalArithmetic (select subst_select)
+open RationalArithmetic (select)
 open QuarticTaylorCoefficientReading (eval_anchor)
 open GeneratedExponentTables (block)
 open NonprincipalExponentTaylorSplit (roots)

@@ -12,9 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorCommonClock
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianRationalHorner (qadd qmul positive_product)
-open GaussianRationalMetric (bounded distanceBounded subst_bounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den)
@@ -24,7 +24,7 @@ open GaussianCoefficientNameBounds (bounded_radius_mono_one unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open QuarticTaylorCoefficientProgram (anchor logStage logCost log_stage_budget)
 open QuarticTaylorBudgets (anchor_positive)
-open PrincipalTaylorCoefficientProgram (cutoff headStage coefficient scheduledCoefficient)
+open PrincipalTaylorCoefficientProgram (cutoff headStage coefficient)
 open PrincipalTaylorPoleCorrection
   (mean_bounded boundaryCoefficient correctedCoefficient)
 open PrincipalTaylorCommonHead (unitSample unitTable unit_entry coefficient_eq subst_unitTable)

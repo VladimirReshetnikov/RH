@@ -21,7 +21,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open CharacterMeanZeroTable (rowBody row_body_at)
-open ComplexLogarithmRemainder (code oneCode zeroCode neg scale normSq)
+open ComplexLogarithmRemainder (oneCode zeroCode neg scale normSq)
 open ComplexQuarticDyadicTail (dyadic)
 open ComplexQuarticVariation (weight weightedPhase)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
@@ -32,7 +32,7 @@ open GaussianRationalHorner (canonical_unique ofGaussian
   ofGaussian_canonical ofGaussian_represents positive_product qmul qzero represents_congr
   represents_rescale zero_represents)
 open GaussianRationalMetric (bounded distanceBounded qsub_represents)
-open GaussianRationalPolynomialExponential (scalarBody scalarSum)
+open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right qone qzero_canonical)
 open GaussianReciprocalHorner (qmul_one_right)

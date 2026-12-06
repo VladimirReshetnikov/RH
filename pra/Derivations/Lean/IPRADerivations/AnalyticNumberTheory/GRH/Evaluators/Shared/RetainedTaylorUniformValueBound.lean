@@ -22,15 +22,13 @@ open GaussianRationalMetric (bounded)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalTravelScaling (radius ratio)
-open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
+open GaussianRationalPolynomialDilation (dilated dilation_evaluation)
 open RetainedTaylorDegreeBudget (innerNumerator outerNumerator magnitude)
 open RetainedTaylorDegreeRefinement (table_length normalized_query recover_query)
 open RetainedTaylorHornerRefinement (tableAt)
 open RetainedTaylorOuterBudget (cycle_floor_le_coefficient_precision corrected_outer_cap_le_magnitude)
 open QuarticTaylorBudgets (termCountFor termCountFor_positive coefficientPrecisionFor)
-open GeneratedExponentTables (count)
 open GeneratedVertexNormSamples (values values_succ)
-open QuadraticRightBoxGrid (centeredVertex)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

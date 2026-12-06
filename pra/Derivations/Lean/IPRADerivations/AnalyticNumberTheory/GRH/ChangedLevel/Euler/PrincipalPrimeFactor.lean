@@ -19,7 +19,7 @@ open PrincipalRightUnitArithmetic (unitDirichletRow subst_unitDirichletRow unit_
 open PrincipalTaylorCommonRowError (rawHead)
 open ChangedLevelPrimeFactor (rowClock)
 open ChangedLevelPrimeWeightClock (weightClockFor subst_weightClockFor reserve_pays_row)
-open GaussianRationalHorner (qmul qzero qmul_canonical positive_product)
+open GaussianRationalHorner (qmul qmul_canonical positive_product)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qzero_add qsub_congr qadd_sub_cancel)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum_multiply sum_canonical)
 open GaussianRationalMultiples (strideBody stride_at successor_stride)

@@ -23,7 +23,7 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pac
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open ChangedLevelNamedFactorTable (namedSample table table_factor_at subst_table)
-open ChangedLevelPrimeMask (mask subst_mask)
+open ChangedLevelPrimeMask (mask)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_same)
 open GaussianEuclideanDistanceName (pointCN subst_pointCN)
 open GaussianEulerCorrection (correction factor_at factor_active factor_inactive mask_cases)
@@ -32,10 +32,10 @@ open GaussianNamedFiniteProductFamily (regularRows)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalFiniteProduct (product_congr_bounded)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded distanceBounded subst_bounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (qone qone_bounded bound_congr)
 open GaussianUniformSampledProductName (uniformBounds)
-open GeneratedExponentTables (count subst_count)
+open GeneratedExponentTables (count)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

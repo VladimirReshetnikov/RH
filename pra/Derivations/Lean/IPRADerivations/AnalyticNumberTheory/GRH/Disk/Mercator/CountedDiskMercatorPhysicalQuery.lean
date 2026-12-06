@@ -9,17 +9,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorPhysicalQu
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul canonical ofGaussian represents canonical_unique represents_congr represents_rescale)
+open GaussianRationalHorner (qmul canonical)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalReciprocal (qone bound_congr bounded_product_one_left)
+open GaussianRationalReciprocal (qone bounded_product_one_left)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalMetric (bounded)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded radius_multiply radius_congr)
-open GaussianRationalCoefficientRecursion (inversePoint)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_multiply radius_congr)
 open CountedDiskMercatorFactor (circleRadius chartPoint)
 open CountedDiskPoissonKernelMean (query)
-open ComplexLogarithmRemainder (oneCode scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

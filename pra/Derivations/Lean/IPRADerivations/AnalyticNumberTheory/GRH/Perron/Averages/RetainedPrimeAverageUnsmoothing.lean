@@ -25,7 +25,7 @@ open GaussianUniformFiniteSumBound (summandsBounded summand_bound_at uniform_sum
 open GaussianRationalReciprocal (bound_congr bounded_product_one_left)
 
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_decode sequence_length subst_sequence)
-open GaussianRationalSyntheticDivision (canonicalCoefficients subst_canonicalCoefficients canonical_coefficient_at)
+open GaussianRationalSyntheticDivision (canonicalCoefficients canonical_coefficient_at)
 open GaussianRationalSumSegments (entriesEqual segment subst_segment segment_lookup prefix_entries_congr
   sum_segment)
 

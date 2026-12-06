@@ -22,7 +22,7 @@ open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open scoped Fm
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
+open LeanProofs.IPRA.PTm (num)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 

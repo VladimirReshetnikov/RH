@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionDivisorWeights (quotient_product)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionMultiplicative (conv_at_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB cv_at conv)
+open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB cv_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorFactor
   (Xp lB riB rB lB_at riB_at rB_at divisor_factor pos_sh gcd_sh)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_up_shift')

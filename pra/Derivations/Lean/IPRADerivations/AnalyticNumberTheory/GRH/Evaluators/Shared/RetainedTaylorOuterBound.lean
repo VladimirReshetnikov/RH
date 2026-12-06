@@ -11,8 +11,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorOuterBound
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GeneratedExponentTables (block count)
 open QuarticTaylorCoefficientProgram (anchor logStage)
 open QuarticTaylorBudgets (termCountFor termCountFor_positive subst_termCountFor anchor_positive)

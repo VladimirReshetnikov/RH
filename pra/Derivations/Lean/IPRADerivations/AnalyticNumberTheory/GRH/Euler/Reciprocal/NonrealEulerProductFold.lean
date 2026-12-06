@@ -9,12 +9,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonrealEulerProductFold
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul subst_qmul)
+open GaussianRationalHorner (subst_qmul)
 open GaussianRationalReciprocal (subst_power bound_congr)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianRationalRoundedPower (qone_power)
-open GaussianRationalFiniteProduct (qprod product_zero product_succ subst_qprod)
+open GaussianRationalFiniteProduct (qprod product_zero product_succ)
 open GaussianRationalMetric (bounded)
 open GaussianRationalFiniteUpperProduct (factorsBounded uniform_product_bound)
 open NonrealEulerCenterPayment (eulerCombination)

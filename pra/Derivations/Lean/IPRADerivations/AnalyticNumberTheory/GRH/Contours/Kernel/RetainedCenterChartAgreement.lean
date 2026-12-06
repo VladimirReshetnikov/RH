@@ -12,11 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCenterChartAgreement
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalDistanceOrder (distance_symmetric distance_triangle_same distance_radius_mono)
-open GaussianRationalMetric (distanceBounded)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalWeightedApartness (lower_after_relative_error)
 open RetainedEulerCenterReadback (center shifted lipschitz)

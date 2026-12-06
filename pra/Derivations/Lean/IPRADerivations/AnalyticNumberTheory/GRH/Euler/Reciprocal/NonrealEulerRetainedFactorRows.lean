@@ -13,9 +13,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonrealEulerRetainedFactorRow
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul subst_qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (qone power powerF bound_congr)
+open GaussianRationalReciprocal (qone powerF bound_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)

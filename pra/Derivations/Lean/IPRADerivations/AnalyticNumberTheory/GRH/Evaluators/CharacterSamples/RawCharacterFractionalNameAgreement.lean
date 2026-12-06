@@ -31,7 +31,6 @@ open RawCharacterPrecision (cutoffClock)
 open RawCharacterWeightPrecision (weightClock)
 open RawCharacterPrunedSampling (shortPrefix shortCutoff)
 open ChangedLevelPrimePrefix (prefixData subst_prefixData source_row)
-open ComplexQuarticDyadicTail (dyadic)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

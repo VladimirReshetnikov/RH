@@ -12,9 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonrealEulerRealFactorReadbac
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qmul qzero canonical_unique represents_congr zero_represents ofGaussian_canonical)
-open GaussianRationalMetric (qnegative qnegative_canonical)
+open GaussianRationalMetric (qnegative_canonical)
 open GaussianRationalReciprocal (qone)
-open GaussianRationalSyntheticDivision (qone_canonical qzero_canonical qmul_congr qmul_zero_right qsub_congr)
+open GaussianRationalSyntheticDivision (qzero_canonical qmul_congr qmul_zero_right qsub_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianRationalFiniteSum (sum_index_congr)

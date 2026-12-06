@@ -22,10 +22,10 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianScalarDeterminantMultiplication
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul qzero)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell signPoint subst_signPoint)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (signPoint subst_signPoint)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant
   (scalarDet scalarSum signedBody signedTerm signed_body_at scalar_leibniz rawProduct
     subst_rawProduct subst_factorData factor_body_at)

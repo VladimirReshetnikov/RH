@@ -29,8 +29,7 @@ open PrincipalTaylorPrescribedAgreement (sample workingPrecision)
 open PrincipalTaylorPrescribedBudget (cutoff phasePrecision radius prescribedStage shell suffixPrecision)
 open PrincipalTaylorSharedObservation (rawCorrected rowCost)
 open QuarticTaylorCoefficientProgram (anchor)
-open RawCharacterPrunedSampling (inputPrecision shortCutoff)
-open RawCharacterRealWeightAgreement (rawClock comparisonBit)
+open RawCharacterRealWeightAgreement (rawClock)
 open RawCharacterCommonTaylorRow (observationClockAtRadius meshPrecisionAtRadius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

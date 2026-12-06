@@ -10,12 +10,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskBlaschkeRemainderP
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (append append_length append_left append_right length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (append append_length append_left append_right length)
 open GaussianRationalDeflation (singleton singleton_length singleton_entry subst_singleton)
-open GaussianRationalHorner (evaluate horner hornerF horner_zero horner_succ qmul qadd qzero subst_evaluate)
+open GaussianRationalHorner (evaluate horner hornerF horner_zero horner_succ qmul qadd qzero)
 open GaussianRationalMetric (qsub qnegative qnegative_canonical bounded)
-open GaussianRationalSyntheticDivision (qone qone_canonical qzero_add qmul_congr
-  qadd_congr qmul_zero_left qmul_zero_right)
+open GaussianRationalSyntheticDivision (qone qzero_add qmul_congr qadd_congr qmul_zero_left qmul_zero_right)
 open GaussianRationalReconstruction (singleton_evaluation)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalPowerAlgebra (qmul_commutative)

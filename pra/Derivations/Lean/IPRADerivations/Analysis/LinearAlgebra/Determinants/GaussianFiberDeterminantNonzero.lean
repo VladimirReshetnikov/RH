@@ -29,8 +29,8 @@ open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (W WP)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberRightInverse (Z)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (matrixProduct)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

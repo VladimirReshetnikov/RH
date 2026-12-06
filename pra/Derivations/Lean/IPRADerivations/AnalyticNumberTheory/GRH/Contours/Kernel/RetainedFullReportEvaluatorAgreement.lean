@@ -17,19 +17,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedFullReportEvaluatorAg
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalMetric (bounded distanceBounded qsub_canonical subst_bounded)
+open GaussianRationalMetric (bounded distanceBounded qsub_canonical)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_two_errors distance_triangle_same)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_data_congr)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
 open QuarticTaylorBudgets (termCountFor)
-open RetainedTaylorDegreeBudget (innerNumerator subst_innerNumerator)
-open RetainedLocalEvaluatorAgreement (centeredQuery subst_centeredQuery taylorData subst_taylorData)
+open RetainedTaylorDegreeBudget (innerNumerator)
+open RetainedLocalEvaluatorAgreement (centeredQuery taylorData subst_taylorData)
 open RetainedLocalComparisonSchedule (scale degreeStage scale_lower outerShell outerPrecision outer_bounds)
 open RetainedReportEvaluatorAgreement (prefixWeightClock same_precision_of_raw_prefix)
 open RetainedExponentialFoldComparison (prefixComparisonCost)
 open RetainedTaylorCommonSampling (rootClock errorCost)
 open RetainedTaylorOuterSuffix (suffixCost)
-open QuarticTaylorCoefficientProgram (subst_anchor)
 open RawCharacterPrunedSampling
   (shortCutoff shortPrefix inputPrecision stridedComparisonCost subst_stridedComparisonCost strided_name_against_prefix)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor productBudget)

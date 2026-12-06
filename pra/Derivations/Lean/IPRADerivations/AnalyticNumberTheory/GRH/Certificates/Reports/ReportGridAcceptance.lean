@@ -25,7 +25,7 @@ open OneSidedReportScaleTerms (reportLT reportJT read_reportLT read_reportJT)
 open CountedGridResolutionTerm (resolutionT read_resolutionT)
 open WiderBoxCountedMargin (resolution resolution_pos)
 open WiderBoxMargin (InWiderBox)
-open StandardArithmetic (eval_add eval_mul eval_zero eval_succ eval_two eval_shift eval_var eval_rem holds_lt holds_le)
+open StandardArithmetic (eval_add eval_mul eval_succ eval_two eval_shift eval_var eval_rem holds_lt holds_le)
 open StandardGaussianFiniteFolds (eval_numeral)
 open RightGridAcceptance (principalBit principal_verify read_principalBit nonprincipalBit read_nonprincipalBit)
 open scoped Fm

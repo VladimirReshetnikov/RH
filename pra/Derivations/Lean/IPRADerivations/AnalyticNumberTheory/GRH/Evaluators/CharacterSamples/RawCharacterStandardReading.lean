@@ -21,7 +21,7 @@ open ComplexQuarticVariation (weight weightedPhase)
 open CorrectedCharacterScheduledTail (rawFiniteValue tableData body_at)
 open NonprincipalExponentCoefficient (valueTable)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open ComplexLogarithmRemainder (code oneCode scale)
+open ComplexLogarithmRemainder (oneCode scale)
 open scoped BigOperators
 
 variable {n : ℕ}

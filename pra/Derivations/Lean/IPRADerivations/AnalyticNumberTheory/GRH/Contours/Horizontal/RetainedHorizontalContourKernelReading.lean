@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic (holds_le eval_add eval_mul eval_monus eval_two eval_zero eval_pw)
-open StandardGaussian (readGaussian readGaussian_represented_model readInteger readInteger_nat read_code)
+open StandardGaussian (readGaussian readGaussian_represented_model readInteger_nat read_code)
 open StandardGaussianFiniteFolds (eval_numeral)
 open ComplexPhaseReading (read_qmul)
 open StandardGaussianCoefficientError (read_qsub)

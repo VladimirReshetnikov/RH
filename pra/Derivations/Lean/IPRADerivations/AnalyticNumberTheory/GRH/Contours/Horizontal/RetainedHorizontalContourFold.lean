@@ -8,16 +8,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalContourFold
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode sequence_length subst_sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open RetainedHorizontalContourGeometry (centered subst_centered rowCount subst_rowCount)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode sequence_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open RetainedHorizontalContourGeometry (centered subst_centered rowCount)
 open RetainedHorizontalContourKernel (rowWeight subst_rowWeight)
 open RetainedRightContourRootSum (rowsAgree quotientFold perRootFold fold_eq_per_root)
-open GaussianTaylorSplitLogDerivative (logDerivative returned_log_derivative)
+open GaussianTaylorSplitLogDerivative (returned_log_derivative)
 open GaussianRationalReciprocal (normNumerator subst_normNumerator)
-open GaussianRationalMetric (qsub)
 open GaussianRationalHorner (evaluate subst_evaluate)
-open GaussianRationalRootLogDerivative (rootSum)
 open RetainedTaylorRightEdgeSplitMargin (buffer)
 open NonprincipalExponentTaylorSplit (roots status source)
 open GeneratedExponentTables (block)

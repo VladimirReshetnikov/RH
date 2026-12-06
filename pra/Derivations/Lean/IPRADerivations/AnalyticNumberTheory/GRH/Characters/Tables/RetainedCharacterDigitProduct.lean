@@ -10,8 +10,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterDigitProduct
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
-open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
-open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_mul)
 open RawCharacterVerifier (nonzeroT digitMulT)
 open ChangedLevelExponentPacketValidity (digitMul_units digitMul_zero_right)
 

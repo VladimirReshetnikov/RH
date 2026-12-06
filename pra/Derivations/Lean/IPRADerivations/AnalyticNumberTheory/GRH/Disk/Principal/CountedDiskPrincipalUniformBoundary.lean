@@ -14,11 +14,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalUniformBo
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (canonical evaluate qadd qmul)
+open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalMetric (bounded qnormSq)
 open GaussianRationalL1 (rawDen)
 open GaussianEuclideanDistanceName (fraction)
-open GaussianRationalReciprocal (qone bound_congr)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_symmetric norm_from_distance_same)
 open GaussianRationalPowerAlgebra (unit_bounded)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one)

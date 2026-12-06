@@ -10,12 +10,9 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeneratedRealCharacterTable
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (formula BFm)
-open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
-open GeneratedExponentTables (block count rawAt retained_validity block_entry subst_count)
+open GeneratedExponentTables (count rawAt retained_validity block_entry subst_count)
 open RawExponentTableProgram (rawDigit totientT subst_rawDigit subst_totientT)
-open RawCharacterVerifier (nonzeroT nonprincipalSyntax)
+open RawCharacterVerifier (nonzeroT)
 open GeneratedRealCharacterDigits (squarePrincipal subst_squarePrincipal unit_exponent)
 open GeneratedRealSignBits (positive negative subst_positive subst_negative
   positive_congr negative_congr signs_zero signs_one signs_negative signs_complement signed_mul)

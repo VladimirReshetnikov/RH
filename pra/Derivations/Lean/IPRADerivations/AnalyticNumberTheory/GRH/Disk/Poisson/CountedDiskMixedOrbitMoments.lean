@@ -22,7 +22,7 @@ open GaussianRationalConjugationFiniteOperations (pointBody point_body_at point_
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPowerAlgebra (power_add unit_power qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalFiniteSum (sum subst_sum)
+open GaussianRationalFiniteSum (sum)
 open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalDyadicOrbit (rotation rotation_unit degree_sum)
 open GaussianBalancedRadiusSyntax (unit unit_positive)

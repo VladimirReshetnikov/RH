@@ -19,8 +19,9 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qone_canonical qadd_congr qmul_congr qmul_zero_right)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr
+  qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum sum_index_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (qprod product_index_congr)
 

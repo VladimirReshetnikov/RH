@@ -13,7 +13,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open ComplexLogarithmRemainder (mul normSq normSq_scale scale oneCode re)
-open GaussianRootAlgebra (equal_refl equal_of_values re_sub im_sub re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal_of_values re_sub im_sub re_scale im_scale re_one im_one)
 open GaussianRationalHorner
   (ofGaussian ofGaussian_represents ofGaussian_canonical canonical_unique qmul qmul_represents
     positive_product represents represents_congr)
@@ -23,7 +23,7 @@ open GaussianRationalSyntheticDivision (rescale_to qsub_congr qmul_congr)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianRationalNaturalScale (natural_product_value)
 open GaussianIntegerFractionPowers (fraction_multiply)
-open NonrealEulerGaussianDiskFactor (firstCode secondCode)
+open NonrealEulerGaussianDiskFactor (firstCode)
 open NonrealEulerRationalFactor (principal original square rational_factor_bound)
 open NonrealEulerCenterPayment (eulerCombination)
 

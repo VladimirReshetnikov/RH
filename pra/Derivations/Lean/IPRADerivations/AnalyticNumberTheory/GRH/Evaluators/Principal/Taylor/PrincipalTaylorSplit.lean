@@ -27,7 +27,6 @@ open PrincipalTaylorScheduledTable (scheduledTable scheduled_length read_schedul
 open QuarticTaylorScheduledTable (twoQuery)
 open QuarticTaylorDiskProgram (translated translated_length)
 open OneSidedSplitPolynomial (splitPolynomial)
-open GaussianRationalHorner (evaluate)
 open StandardGaussian (readGaussian)
 open GaussianTaylorSplitCoreReading (translated_buffer_eval)
 open scoped BigOperators Fm

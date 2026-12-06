@@ -24,8 +24,8 @@ open GaussianGridRootBudget (eval_shifted_eq_eval_centered)
 open GaussianTaylorSplitCoreReading (lead_l1_le_of_entry_bound)
 open NonprincipalExponentCoefficient (TableMatches scheduledExponentCoefficient_at
   scheduledExponentCoefficient_error)
-open NonprincipalExponentTaylorTable (scheduledTable scheduled_length scheduled_lookup
-  computedApproximant computedApproximant_error)
+open NonprincipalExponentTaylorTable (scheduledTable scheduled_lookup computedApproximant
+  computedApproximant_error)
 open NonprincipalExponentTaylorSplit (source source_length read_flag reportPolynomial reportPolynomial_eval)
 open QuarticTaylorApproximation (anchor innerRadius magnitude nonprincipal_cauchy_coefficient_norm_le)
 open QuarticTaylorBudgets (termCountFor coefficientPrecisionFor read_termCountFor read_coefficientPrecisionFor)

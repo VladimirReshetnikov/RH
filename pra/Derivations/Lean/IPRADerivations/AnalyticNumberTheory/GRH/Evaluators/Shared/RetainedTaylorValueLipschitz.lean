@@ -13,8 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorValueLipschitz
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (canonical evaluate qmul)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalHorner (canonical evaluate)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalContractiveDifference (dividedValue value_increment divided_derivative_bound)
 open GaussianRationalPolynomialDilation (dilated dilation_evaluation)

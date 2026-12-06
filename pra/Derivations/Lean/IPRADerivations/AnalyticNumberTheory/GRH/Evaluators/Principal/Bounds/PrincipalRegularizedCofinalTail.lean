@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pac
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand (finiteMaximum finiteMaximum_at subst_finiteMaximum)
 open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
 open GaussianRationalMetric (bounded distanceBounded subst_bounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_congr)
 open ComplexQuarticDyadicTail (geometricPathRows geometric_path_bound)
 open PrincipalRegularizedBandSchedule
   (phaseClock subst_windowBudget subst_defectCost subst_coordinate subst_rawClock subst_regularizingFactor band_at_later)

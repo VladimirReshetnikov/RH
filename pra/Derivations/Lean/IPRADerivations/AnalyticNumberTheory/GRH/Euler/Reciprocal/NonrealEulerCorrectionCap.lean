@@ -13,13 +13,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonrealEulerCorrectionCap
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (eB inst2_e)
+open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (inst2_e)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (isP isP_01 prime_of_isP)
-open GaussianRationalHorner (qmul qzero)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalHorner (qzero)
+open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (qone bound_congr)
-open GaussianRationalSyntheticDivision (qone_canonical qzero_canonical qsub_congr)
+open GaussianRationalSyntheticDivision (qone_canonical qsub_congr)
 open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalRoundedPower (qone_power)
 open GaussianReciprocalHorner (qmul_one_right)
@@ -105,8 +105,6 @@ private theorem combined_correction (Q A B C : PTm n) :
     (combination_congr (body_fold 0 Q A B C) (body_fold 1 Q A B C) (body_fold 2 Q A B C))
 
 open ChangedLevelPrimeMask (mask subst_mask)
-open GaussianCoefficientNormOrder (qsub_self)
-open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalHorner (ofGaussian_canonical)
 open NonrealEulerProductPerturbation (product_bound)
 

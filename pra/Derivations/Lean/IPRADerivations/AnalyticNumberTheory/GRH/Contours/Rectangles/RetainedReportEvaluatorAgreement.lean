@@ -17,13 +17,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportEvaluatorAgreem
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianRationalMetric (bounded distanceBounded qsub_canonical subst_bounded)
+open GaussianRationalMetric (bounded distanceBounded qsub_canonical)
 open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
 open NonprincipalTaylorCoefficientProgram (cutoff)
 open QuarticTaylorBudgets (coefficientPrecisionFor termCountFor termCountFor_positive)
-open QuarticTaylorCoefficientProgram (anchor subst_anchor)
+open QuarticTaylorCoefficientProgram (anchor)
 open RetainedTaylorDegreeBudget
   (innerNumerator outerNumerator subst_innerNumerator blockSize radius_numerators)
 open RetainedLocalEvaluatorAgreement

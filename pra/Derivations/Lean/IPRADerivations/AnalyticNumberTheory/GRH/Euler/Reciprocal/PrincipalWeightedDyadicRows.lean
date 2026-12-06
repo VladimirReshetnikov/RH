@@ -29,7 +29,7 @@ open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianDyadicRowTail (cutoff subst_cutoff rows finite_tail)
 open RawCharacterDyadicRate (gap subst_gap weight)
 open PrincipalTaylorCommonHead (unitSample unitTable subst_unitTable unit_table_at)
-open CorrectedCharacterScheduledTail (tableData subst_tableData body_at)
+open CorrectedCharacterScheduledTail (subst_tableData body_at)
 open PrincipalTaylorCommonRowError (rawHead)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

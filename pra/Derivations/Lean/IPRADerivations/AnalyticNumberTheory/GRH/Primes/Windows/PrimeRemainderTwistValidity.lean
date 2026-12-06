@@ -14,26 +14,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderTwistValidity
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open LeanProofs.IPRA.Foundations.BoundedSyntax (formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small crt_surj crt_reduced_inv)
-open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (gcd_one_left)
 open ChangedLevelExponentPacket (liftRaw liftDigit subst_liftRaw liftDigitsBounded liftRaw_bounded
   liftRaw_table_entry changedRaw)
-open ChangedLevelExponentPacketValidity (changedRaw_digit_unit subst_changedRaw changedRaw_identity changedRaw_support
+open ChangedLevelExponentPacketValidity (changedRaw_digit_unit changedRaw_identity changedRaw_support
   changedRaw_product digitMul_units)
 open ChangedLevelExponentPacketBounds (totient_scale)
 open ChangedLevelUnitProducts (unit_project)
-open GeneratedExponentTables (block block_entry rawAt count retention retention_reflects indexOfRaw indexOfRaw_lookup)
-open PrimeRemainderLegendrePacket (legendreRaw subst_legendreRaw)
+open GeneratedExponentTables (block block_entry rawAt count retention_reflects indexOfRaw indexOfRaw_lookup)
+open PrimeRemainderLegendrePacket (legendreRaw)
 open PrimeRemainderLegendreValidity (legendre_index_live negativeResidue negative_residue negative_digit_large)
 open PrimeRemainderTwistOrdinal (twistIndex twistRaw table table_entry)
-open RawExponentTableProgram (rawBound rawDigit rawTable totientT subst_rawDigit subst_rawTable
-  subst_totientT rawTable_entry)
-open RawCharacterVerifier (nonzeroT digitMulT nonprincipalSyntax)
+open RawExponentTableProgram (rawDigit rawTable totientT subst_rawDigit subst_rawTable subst_totientT
+  rawTable_entry)
+open RawCharacterVerifier (digitMulT nonprincipalSyntax)
 open RetainedCharacterPrincipalCode (principalRaw principal_bound principal_digit principal_laws)
 open RetainedCharacterAugmentedTable (augmentedRaw augmented_retained augmented_principal)
 open RetainedCharacterDigitProduct (successor_bit digit_product_congr)

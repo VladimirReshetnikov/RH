@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskCauchyKernel
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd qmul qzero subst_qmul)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalMetric (bounded qnormSq subst_bounded)
 open GaussianEuclideanDistanceName (fraction)
@@ -21,7 +21,7 @@ open LeanProofs.IPRA (shiftBody inst2_shiftBody)
 open GaussianRationalFiniteSum (sum sum_shift_first
   multiplyBody multiply_body_at sum_multiply sum_congr_bounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalConjugation (point point_bound subst_point)
+open GaussianRationalConjugation (point point_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

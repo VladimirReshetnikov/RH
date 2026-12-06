@@ -45,7 +45,6 @@ open RawCharacterCommonTaylorRow
 open RawCharacterRealWeightAgreement (rawClock)
 open RawCharacterWeightedPhaseAgreement (displacement coordinate ordinate)
 open RawCharacterNamedRationalPower (weightCoordinate)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

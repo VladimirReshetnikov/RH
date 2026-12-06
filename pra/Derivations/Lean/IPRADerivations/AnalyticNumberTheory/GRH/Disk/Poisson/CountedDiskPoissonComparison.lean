@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPoissonComparison
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianRationalMetric (bounded subst_bounded qnormSq)
 open GaussianRationalHorner (qzero subst_qzero positive_product)
 open GaussianRationalDyadicOrbit (rotation rotation_unit)
@@ -20,21 +20,21 @@ open CountedDiskPoissonGeometricError (samples sampleCount subst_samples subst_s
 open CountedDiskPoissonKernelMean (circle circle_norm)
 open CountedDiskPoissonArithmetic (kernel rational_kernel_bounds)
 open CountedDiskPoissonMass (kernelData kernelBody kernel_at mass subst_kernelData)
-open CountedDiskMercatorSum (seriesSum subst_seriesSum)
+open CountedDiskMercatorSum (seriesSum)
 open CountedDiskMercatorPoisson (longData longBody subst_longData)
 open CountedDiskMercatorCenter (plainBody plainMean plain_row)
 open CountedDiskMercatorRealMean (realMean real_row)
-open GaussianEuclideanDistanceName (fraction fraction_represents subst_fraction)
-open RationalSupMetric (numeratorOf denominatorOf)
+open GaussianEuclideanDistanceName (fraction fraction_represents)
+open RationalSupMetric (denominatorOf)
 open RationalGaussianRealPart (realBody)
 open RationalArithmetic (add negative multiply subst_multiply)
 open RationalAlgebra (add_associative add_congr add_commutative swap_tail multiply_congr
   multiply_commutative multiply_add multiply_negative multiply_associative)
-open RationalFiniteSum (term sum termwiseLE)
+open RationalFiniteSum (sum termwiseLE)
 open RationalSumLinearity (scaledBody scaled_term sum_homogeneous)
 open RationalSumAdditivity (addedBody added_term sum_additive)
 open RationalSumConstants (constantBody term_constant sum_constant multiply_one_right)
-open RationalArgmin (rationalLE rationalLE_congr subst_rationalLE)
+open RationalArgmin (rationalLE rationalLE_congr)
 open GaussianBalancedRadiusSyntax (unit_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

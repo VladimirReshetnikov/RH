@@ -11,14 +11,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPoissonPolynomialE
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (evaluate qmul)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded distanceBounded subst_bounded)
-open GaussianRationalMetric (subst_distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianRationalPowerExpansion (termBody term_body_at)
-open GaussianBivariatePowerExpansion (powerSum evaluate_power_sum)
+open GaussianBivariatePowerExpansion (evaluate_power_sum)
 open GaussianBalancedRadiusSyntax (coefficient unit subst_unit unit_positive)
 open GaussianInitialCoefficientBound (coefficient_bound initialBound subst_initialBound)
 open GaussianRootSchedule (binaryLength)

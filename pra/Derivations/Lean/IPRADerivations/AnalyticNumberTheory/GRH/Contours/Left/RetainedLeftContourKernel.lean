@@ -95,9 +95,9 @@ open StandardGaussian (readGaussian)
 open ComplexPhaseReading (read_qmul)
 open ComplexQuarticTableReading (imaginaryArgument)
 open GaussianRationalHorner (qmul)
-open RetainedRightContourRootSum (contourStep subst_contourStep)
+open RetainedRightContourRootSum (contourStep)
 open RetainedHorizontalContourGeometry (point)
-open RetainedHorizontalContourKernel (kernel subst_kernel)
+open RetainedHorizontalContourKernel (kernel)
 open RetainedHorizontalContourKernelReading (horizontalPoint read_point kernel_error_of_real_lower)
 
 variable {n : ℕ}

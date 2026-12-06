@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorQuarterCoeffic
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (bounded_radius_mono_one unit unit_positive)
+open GaussianCoefficientNameBounds (bounded_radius_mono_one unit)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalDistanceOrder (distance_congr norm_from_distance_same)
@@ -31,7 +31,7 @@ open PrincipalTaylorCoefficientCutoff (term_factor unitSample)
 open PrincipalTaylorCoefficientProgram (body body_at coefficient data summand)
 open PrincipalTaylorCommonClock (commonCoefficient)
 open PrincipalTaylorCommonCutoff (cutoffCostAt cutoff_distance_at report_integral_radius_at)
-open PrincipalTaylorPoleCorrection (boundaryCoefficient boundaryValue mean_bounded)
+open PrincipalTaylorPoleCorrection (boundaryCoefficient mean_bounded)
 open QuarticTaylorCoefficientProgram (anchor)
 open RetainedTaylorWideCutoffTail (reducedAnchor)
 

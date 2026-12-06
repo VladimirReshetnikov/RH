@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskSquaredNormLogProd
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qadd qmul qmul_represents positive_product scalar_congr)
-open GaussianRationalMetric (distanceBounded qnormSq qnormSq_represents)
+open GaussianRationalMetric (distanceBounded qnormSq_represents)
 open GaussianRationalLowerBounds (lower norm_positive product_lower)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open ComplexLogarithmRemainder (normSq normSq_mul)

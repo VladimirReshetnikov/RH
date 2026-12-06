@@ -38,8 +38,8 @@ open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialRowQuotient (H)
 open LeanProofs.IPRA.Analysis.GaussianRationalGridCoefficientEquality (gridEqual coefficientsEqual)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteGridIdentity (gridPoint)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

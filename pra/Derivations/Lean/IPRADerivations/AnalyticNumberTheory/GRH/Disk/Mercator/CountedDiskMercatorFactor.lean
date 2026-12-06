@@ -20,7 +20,7 @@ open GaussianRationalConjugation (point point_bound)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_numerator_norm radius_bounded radius_represents)
-open ComplexLogarithmRemainder (normSq normSq_scale normSq_mul normSq_neg normSq_one scale mul oneCode)
+open ComplexLogarithmRemainder (normSq normSq_scale normSq_mul normSq_neg mul)
 open GaussianInverseBinomialRows (negative_product)
 open CountedDiskRationalBlaschke (denominator)
 

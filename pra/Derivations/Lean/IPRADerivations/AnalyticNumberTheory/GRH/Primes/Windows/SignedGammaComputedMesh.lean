@@ -17,7 +17,6 @@ open LeanProofs.IPRA.Analysis
 open CenteredGeometricPrimeMoment (harmonicSlope harmonic_slope_bounds)
 open GammaEulerMesh (factorial_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalQuotientPerturbation (quotient)

@@ -22,7 +22,7 @@ open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianFiniteLogarithmPolynomial (value sourceTerm)
 open GaussianPositiveRationalLogarithm (sample)
 open GaussianPositiveRationalLogarithmSignedIncrement (observed)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open CountedDiskMercatorLogStep (normNum normDen)
 open CountedDiskMercatorLogCell (realTwice real_twice_sub comparisonError comparisonDen compare_increment)
 open CountedDiskMercatorRadialMesh (increment node affineNode node_succ affine_succ node_zero node_end

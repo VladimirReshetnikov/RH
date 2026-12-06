@@ -25,7 +25,7 @@ open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)
 open PrincipalMeanFreePrefix (regularizingFactor)
 open PrincipalTaylorCommonHead (unitSample unitTable unit_table_at subst_unitTable)
 open PrincipalTaylorCommonRowError (rawHead)
-open PrincipalTaylorPoleCorrection (mean_bounded mean boundaryValue)
+open PrincipalTaylorPoleCorrection (mean_bounded boundaryValue)
 open PrincipalTaylorSharedObservation (rawCorrected)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

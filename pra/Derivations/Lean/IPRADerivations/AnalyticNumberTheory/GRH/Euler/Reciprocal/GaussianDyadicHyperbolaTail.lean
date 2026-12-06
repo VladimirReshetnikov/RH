@@ -25,7 +25,7 @@ open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalDistanceOrder (distance_triangle_same distance_radius_mono)
 open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalFiniteSum (sum sum_canonical)
-open GaussianScalarExponentialProductTail (sum_bound termsBounded)
+open GaussianScalarExponentialProductTail (sum_bound)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

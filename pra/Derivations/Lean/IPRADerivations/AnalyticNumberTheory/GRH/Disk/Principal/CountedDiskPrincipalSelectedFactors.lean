@@ -11,8 +11,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalSelectedF
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_length sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open CountedDiskBlaschkeCount (rootRadii)
 open CountedDiskBlaschkeFactorization (linearBody linearProduct linear_at)
 open CountedDiskMercatorFactor (chartPoint)

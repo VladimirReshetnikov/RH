@@ -14,26 +14,26 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open GaussianRationalHorner (qadd qmul qzero evaluate ofGaussian ofGaussian_canonical ofGaussian_represents
-  positive_product represents_congr canonical_unique qmul_canonical)
+open GaussianRationalHorner (qadd qmul qzero ofGaussian_canonical ofGaussian_represents represents_congr
+  canonical_unique)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_add qmul_zero_left)
 open GaussianRationalNaturalScale (natScale natScale_canonical natScale_represents)
-open GaussianRationalMetric (qnegative qsub subst_qnegative)
+open GaussianRationalMetric (qnegative qsub)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (power)
 open GaussianRationalParityPower (weighted_negative_power)
-open GaussianRationalEulerCoefficients (euler euler_entry_exponent euler_length euler_constant parityPoint subst_euler)
+open GaussianRationalEulerCoefficients (euler euler_entry_exponent euler_length euler_constant parityPoint)
 open GaussianRationalPolynomialEulerSlope (euler_slope)
 open GaussianRationalFirstOrderPolynomial (slope)
 open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalOrbitMoments (powerSum powerBody subst_powerSum telescope)
-open GaussianRationalFiniteSum (sum subst_sum)
+open GaussianRationalOrbitMoments (powerSum powerBody telescope)
+open GaussianRationalFiniteSum (sum)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 open GaussianBivariatePowerExpansion (evaluate_power_sum)
 open GaussianFiniteLogarithmPolynomial (polynomial polynomial_positive_coefficient coefficient
-  coefficient_represents signNumerator subst_polynomial)
+  coefficient_represents signNumerator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

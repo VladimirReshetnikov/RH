@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorSplitValueErro
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianEuclideanDistanceName (fraction fraction_represents)

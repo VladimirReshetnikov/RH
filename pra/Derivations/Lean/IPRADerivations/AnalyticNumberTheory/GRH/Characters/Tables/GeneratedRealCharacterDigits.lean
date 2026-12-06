@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GeneratedExponentTables (block count rawAt block_entry)
 open RawExponentTableProgram (rawDigit totientT)
-open RawCharacterVerifier (nonzeroT digitMulT)
+open RawCharacterVerifier (nonzeroT)
 open ChangedLevelExponentPacketValidity (source_support_at sourceDigit_read source_product_at digitMul_units)
 open GeneratedCharacterSquare (squareSourceDigit subst_squareSourceDigit)
 

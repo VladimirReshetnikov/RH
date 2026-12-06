@@ -17,7 +17,7 @@ open GaussianRationalMetric (bounded)
 open GaussianRationalLowerBounds (lower norm_positive)
 open RationalArithmetic (add multiply)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
-open RationalAlgebra (add_congr add_commutative add_associative multiply_associative multiply_add)
+open RationalAlgebra (add_congr add_associative multiply_associative multiply_add)
 open RationalValueBounds (radius_congr upper_of_radius)
 open RationalConvexEndpointBudget (order_of_upper)
 open GaussianRationalSyntheticBounds (add_monotone)
@@ -33,7 +33,6 @@ open CountedDiskAffineNormMargin (observationClock normExponent circularCap frac
   scale_fraction scale_mul log_precision_later log_stage_later finite_norm_margin)
 open CountedDiskMercatorLogStep (normNum)
 open CountedDiskPoissonKernelMean (meanDepth meanOrbitPrecision query)
-open CountedDiskPoissonComparison (circleBound)
 open CountedDiskPoissonGeometricError (samples sampleCount)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

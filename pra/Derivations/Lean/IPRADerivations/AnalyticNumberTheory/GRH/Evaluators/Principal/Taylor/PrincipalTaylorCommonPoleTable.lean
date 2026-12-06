@@ -22,7 +22,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalAllCoefficientPerturbation (coefficientErrors coefficient_error_at evaluation_bound)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
-open QuarticTaylorCoefficientProgram (anchor subst_anchor logStage logCost subst_logStage)
+open QuarticTaylorCoefficientProgram (anchor subst_anchor logStage subst_logStage)
 open QuarticTaylorBudgets (termCountFor termCountFor_positive coefficientPrecisionFor strictBinaryLength
   subst_termCountFor subst_coefficientPrecisionFor anchor_positive)
 open PrincipalTaylorCoefficientProgram (cutoff headStage subst_cutoff subst_headStage)

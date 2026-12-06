@@ -11,7 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorCommonRowError
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalDistanceOrder (distance_congr)
@@ -20,11 +19,11 @@ open GaussianCoefficientNameBounds (bounded_radius_mono_one)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalFubini (rowSumBody)
-open GaussianRationalRiemannRefinement (termsDistance sum_distance)
+open GaussianRationalRiemannRefinement (sum_distance)
 open RetainedTaylorFiniteExponential (cell)
 open RetainedExponentialFoldComparison (finiteWeight weightRows weight_row_at subst_weightRows)
 open CorrectedCharacterScheduledTail (tableData subst_tableData body_at)
-open ComplexQuarticVariation (weightedPhase subst_weightedPhase)
+open ComplexQuarticVariation (weightedPhase)
 open PrincipalTaylorCommonHead (unitSample unitTable sharedData finiteHead unit_table_at principal_row subst_unitTable subst_sharedData)
 open PrincipalTaylorPoleCorrection (boundaryValue mean_bounded)
 

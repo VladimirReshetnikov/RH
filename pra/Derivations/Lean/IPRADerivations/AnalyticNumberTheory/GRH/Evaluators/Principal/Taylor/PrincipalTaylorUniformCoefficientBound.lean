@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorUniformCoeffic
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanResidualRadius (coefficientBounds)
 open GaussianExponentialReference (unit_monotone)
@@ -32,7 +32,6 @@ open PrincipalTaylorCommonPoleTable (atSchedule commonClock lookup)
 open PrincipalTaylorCoefficientProgram (cutoff)
 open PrincipalTaylorPoleTable (correctedTable)
 open PrincipalTaylorQuarterCoefficientBound (commonCoefficientCap common_scaled_bound quarter_disk subst_commonCoefficientCap)
-open PrincipalTaylorScheduledTable (scheduledTable)
 open PrincipalTaylorSplit (source subst_source)
 open QuarticTaylorBudgets (anchor_positive coefficientPrecisionFor strictBinaryLength termCountFor termCountFor_positive
   subst_termCountFor)

@@ -11,25 +11,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourEulerComp
 
 open_ipra
 open Set MeasureTheory DirichletCharacter
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open StandardArithmetic (eval_eq holds_le holds_lt eval_mul)
+open StandardArithmetic (eval_eq)
 open StandardGaussian (readGaussian)
-open StandardGaussianFiniteFolds (eval_numeral)
-open GeneratedExponentTables (block count)
+open GeneratedExponentTables (block)
 open NonprincipalExponentCoefficient (TableMatches)
-open NonprincipalExponentTaylorSplit (roots leading status reportRoots reportPolynomial)
+open NonprincipalExponentTaylorSplit (roots leading reportRoots reportPolynomial)
 open NonprincipalExponentTaylorDiskError (reportPolynomial_error)
 open OneSidedPerronInversion (eulerPoint eulerPoint_re)
-open OneSidedHorizontalError (smoothingKernel)
 open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial split_logDeriv)
 open QuarticTaylorDiskProgram (translated translated_length)
 open QuarticTaylorReturnedFactors (read_translated_entry)
 open QuarticTaylorCoefficientReading (eval_anchor)
 open RetainedRightContourFoldReading (retainedPoleSum)
-open RetainedRightContourPoleQuadrature (poleSum)
-open RetainedRightContourIntegration (quotientSample rightIntegral errorNumerators quotient_error)
 open QuarticSplitLogDerivative (derivativeCap log_derivative_error_of_nonprincipal_disk_approximation)
 open scoped BigOperators Interval Fm
 

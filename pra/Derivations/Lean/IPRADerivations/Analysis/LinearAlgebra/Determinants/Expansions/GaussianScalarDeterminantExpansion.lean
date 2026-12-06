@@ -104,9 +104,9 @@ theorem product_word_expansion_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
 
 open GaussianPolynomialDeterminant (wordCode subst_wordCode)
 open GaussianPolynomialDeterminantTerms (subst_signPoint)
-open GaussianScalarDeterminant (scalarDet scalarSum signedBody signedTerm signed_body_at scalar_leibniz)
+open GaussianScalarDeterminant (scalarDet signedBody signedTerm signed_body_at scalar_leibniz)
 open GaussianRationalFiniteSum (sum_multiply multiplyBody multiply_body_at)
-open GaussianRationalFubini (row rowFirst columnFirst rowBody rowSumBody row_entry row_sum_at)
+open GaussianRationalFubini (row columnFirst rowBody rowSumBody row_entry row_sum_at)
 
 /-- The retained-rank sign times the contribution of one arbitrary choice word. -/
 def signedChoiceEntry : PTm 3 :=

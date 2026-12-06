@@ -18,7 +18,6 @@ open_ipra
 open DirichletCharacter
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open StandardGaussianFiniteFolds (eval_numeral)
-open ComplexQuarticBoxCover (InBox)
 open NonprincipalExponentCoefficient (TableMatches)
 open WiderBoxMargin (InWiderBox majorant majorant_pos)
 open WiderBoxCountedMargin (precisionExponent resolution margin_le_two)

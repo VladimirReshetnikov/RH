@@ -20,8 +20,6 @@ open GaussianRationalMetric (bounded qsub qnegative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_left)
 open GaussianRationalSumAlgebra (qadd_associative qadd_swap_tail)
-open GaussianReciprocalHorner (qadd_commutative)
-open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalFiniteSum (multiplyBody sum_multiply)
 open GaussianRationalParameterTelescope (forward forward_at forward_sum)
 open GaussianPositiveRadiusFiniteSum (rowBounds boundBy)
@@ -34,7 +32,6 @@ open PrincipalTaylorPoleLinear (weightedCoefficient coefficient_gain_at)
 open PrincipalTaylorBoundaryWeight (bareBoundary)
 open PrincipalTaylorHarmonicIncrement (input)
 open GammaEulerConstantName (mesh mesh_positive)
-open GaussianScalarExponentialDiagonal (coefficient)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

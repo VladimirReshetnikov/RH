@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalRootSepar
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open CountedDiskBlaschkeCount (rootRadii)
 open CountedDiskBlaschkeFactorization (linearBody linearProduct linear_at)
@@ -24,9 +24,9 @@ open CountedDiskPrincipalSplitChart
 open CountedDiskPrincipalBoundaryGeometry (chart_query_in_source)
 open CountedDiskPrincipalTaylorChart (vertexCenter vertexQuery vertex_query_bound vertex_query_readback)
 open QuadraticRightBoxGrid (centeredVertex)
-open CountedDiskPrincipalNormalizedRoots (packet subst_normalizedRoots subst_circleRadius)
+open CountedDiskPrincipalNormalizedRoots (packet subst_circleRadius)
 open CountedDiskRationalBlaschkeProduct (rootGuard)
-open CountedDiskRetainedTaylorChart (chartPoint circleRadius)
+open CountedDiskRetainedTaylorChart (chartPoint)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianNameArithmetic (sum_distance)

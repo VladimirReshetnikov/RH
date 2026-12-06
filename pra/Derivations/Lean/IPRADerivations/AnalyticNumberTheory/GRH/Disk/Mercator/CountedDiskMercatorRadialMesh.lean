@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorRadialMesh
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (canonical qadd qmul qzero ofGaussian ofGaussian_canonical positive_product
+open GaussianRationalHorner (canonical qadd qzero ofGaussian ofGaussian_canonical positive_product
   cleared_input_exact)
 open GaussianRationalSyntheticDivision (qone qadd_congr)
 open GaussianRationalMetric (bounded)

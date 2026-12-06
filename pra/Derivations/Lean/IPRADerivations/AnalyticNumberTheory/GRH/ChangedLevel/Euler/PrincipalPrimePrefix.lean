@@ -14,7 +14,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (cop_left)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open GaussianRationalHorner (qmul qadd qzero qmul_canonical canonical_congr positive_product)
+open GaussianRationalHorner (qadd qzero qmul_canonical canonical_congr positive_product)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qzero_add qmul_zero_left)
 open GaussianDominantPairAlgebra (radius_congr)
 open GaussianReciprocalHorner (qadd_zero_right)

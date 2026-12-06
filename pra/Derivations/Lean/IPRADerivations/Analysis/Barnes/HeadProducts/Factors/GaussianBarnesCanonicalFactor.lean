@@ -23,7 +23,8 @@ open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_at multiply_fast)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents qadd qmul qzero qmul_canonical positive_product)
 open GaussianRationalMetric (bounded bounded_of_cleared qsub)
-open GaussianRationalReciprocal (bound_congr bounded_sum bounded_product bounded_product_one bounded_difference power powerF power_succ qone_bounded)
+open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one bounded_difference power
+  powerF power_succ qone_bounded)
 open GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_left qmul_zero_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -19,7 +19,7 @@ open GaussianRationalHorner (evaluate qzero canonical)
 open GaussianRationalMetric (bounded)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open CountedDiskBlaschkeRemainderPolynomial (remainderBuffer denominatorBuffer remainder_factorization)
+open CountedDiskBlaschkeRemainderPolynomial (remainderBuffer remainder_factorization)
 open CountedDiskBlaschkeCount (remainder_center_lower)
 open CountedDiskPrincipalSelectedFactors
   (selectedRoots outwardRoots outsidePolynomial outside_length selected_root_radii outward_root_radii

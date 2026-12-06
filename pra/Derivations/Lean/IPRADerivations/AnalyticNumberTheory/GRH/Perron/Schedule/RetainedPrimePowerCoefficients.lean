@@ -13,12 +13,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrimePowerCoefficient
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (lpf μz lpf_dvd lpf_prime prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val lpf_congr val_eq_succ_pred_of_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val val_eq_succ_pred_of_dvd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrVal)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (val_pw)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (prime_dvd_pw)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bit_cases bounded_reflection bit_zero_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bit_cases bounded_reflection)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open GaussianRationalHorner (qmul qzero qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -215,7 +215,6 @@ open RetainedPrimeAverageUnsmoothing (windowData windowBody cutoff rampBody lite
 open GaussianUniformFiniteSumBound (summandsBounded)
 open GaussianRationalFiniteSum (sum)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence sequence_decode sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (subst_length)
 open GaussianRationalSyntheticDivision (canonicalCoefficients)
 
 theorem coefficient_table_canonical (q ordinal c p N : PTm n) :

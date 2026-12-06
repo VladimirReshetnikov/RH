@@ -11,14 +11,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalMeanFreeDyadicBound
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_radius_scale)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open PrincipalDyadicVariationBudget (weight pathRows path_bound subst_pathRows)
-open PrincipalMeanFreePrefix (centeredHead subst_centeredHead)
+open PrincipalDyadicVariationBudget (weight pathRows path_bound)
+open PrincipalMeanFreePrefix (centeredHead)
 open PrincipalMeanFreeShell (short_shell_distance_half_unit)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack subst_pack)

@@ -26,7 +26,7 @@ open PrincipalTaylorPrescribedBudget (prescribedStage)
 open PrincipalTaylorSplit (status)
 open QuarticTaylorCoefficientProgram (anchor)
 open RetainedLocalEvaluatorAgreement (centeredQuery)
-open RetainedTaylorDegreeBudget (blockSize innerNumerator)
+open RetainedTaylorDegreeBudget (innerNumerator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

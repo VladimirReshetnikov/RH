@@ -12,12 +12,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length)
-open GaussianRationalHorner (canonical qadd qmul qzero evaluate horner horner_succ hornerF qmul_canonical)
-open GaussianRationalSyntheticDivision (qone qone_canonical qzero_add qzero_canonical qmul_zero_right
-  qmul_congr qadd_congr qsub_congr qadd_sub_cancel quotient quotient_length quotient_recurrence)
+open GaussianRationalHorner (canonical qadd qmul qzero horner horner_succ hornerF qmul_canonical)
+open GaussianRationalSyntheticDivision (qone qone_canonical qzero_add qmul_zero_right qmul_congr qadd_congr
+  qsub_congr qadd_sub_cancel quotient quotient_length quotient_recurrence)
 open GaussianRationalMetric (bounded qnegative qnegative_canonical qsub)
-open GaussianRationalReciprocal (normNumerator reciprocal reciprocal_identity power power_succ
-  power_canonical bounded_power bounded_negative bound_congr bounded_product)
+open GaussianRationalReciprocal (normNumerator reciprocal reciprocal_identity power power_succ bounded_power
+  bounded_negative bound_congr bounded_product)
 open GaussianRationalLowerBounds (lower reciprocal_identity_of_lower inverse_bound)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalOrbitMoments (powerBody powerSum telescope)

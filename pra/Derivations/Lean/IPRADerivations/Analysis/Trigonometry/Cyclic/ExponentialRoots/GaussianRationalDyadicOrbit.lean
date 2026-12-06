@@ -12,7 +12,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalDyadicOrbit
 
 open_ipra
-open GaussianRationalHorner (canonical qmul ofGaussian_represents)
+open GaussianRationalHorner (qmul ofGaussian_represents)
 open GaussianRationalMetric (bounded distanceBounded qnormSq qsub qnegative qnegative_canonical
   qnegative_represents qsub_represents)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
@@ -25,7 +25,7 @@ open GaussianRationalPowerDifference (unit_disk_power_difference)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalOrbitMoments (powerSum power_sum_bound_at_power)
 open GaussianDyadicOrbitIndices (stride stride_le stride_product oddPart cofactor_le cofactor_odd)
-open GaussianRationalHalfAngleIteration (iterate iterate_unit iterate_canonical)
+open GaussianRationalHalfAngleIteration (iterate iterate_unit)
 open GaussianBalancedRadiusSyntax (unit unit_positive)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open ComplexLogarithmRemainder (normSq normSq_neg normSq_one normSq_scale oneCode scale)

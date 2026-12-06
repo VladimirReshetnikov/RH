@@ -15,15 +15,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourKernelErr
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open RetainedRightContourRootSum (kernel rowWeight rowCount contourStep weightRows weight_lookup
   kernelDenominator kernel_denominator_lower)
-open GaussianRationalHorner (qmul ofGaussian_represents positive_product)
-open GaussianRationalMetric (bounded distanceBounded subst_distanceBounded)
-open GaussianRationalReciprocal (reciprocal bound_congr)
+open GaussianRationalHorner (ofGaussian_represents positive_product)
+open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalNaturalScale (natScale naturalPoint natScale_as_product)
+open GaussianRationalNaturalScale (natScale natScale_as_product)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalSumSegments (segment segment_lookup subst_segment)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)

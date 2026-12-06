@@ -30,7 +30,7 @@ open PrincipalTaylorActiveRadius (centered_vertex_quarter_gap)
 open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorBudgets (anchor_positive)
 open QuarticTaylorCoefficientProgram (anchor)
-open RationalCubeMidpoint (fraction fraction_represents)
+open RationalCubeMidpoint (fraction_represents)
 open RationalGaussianEmbedding (embed_canonical embed_from_representation)
 open RationalNormalForm (normalize_well_formed)
 

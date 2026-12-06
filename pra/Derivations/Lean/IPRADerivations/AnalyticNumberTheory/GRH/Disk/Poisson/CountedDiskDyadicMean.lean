@@ -13,9 +13,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (evaluate qzero canonical positive_product qmul)
+open GaussianRationalHorner (evaluate qzero canonical positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnormSq)
-open GaussianRationalReciprocal (power bounded_product bound_congr)
+open GaussianRationalReciprocal (bounded_product bound_congr)
 open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalClosedNormBall (closureDenominator)
 open GaussianRationalDyadicOrbit (rotation rotation_unit degree_sum)

@@ -15,15 +15,13 @@ open_ipra
 open LeanProofs.IPRA.Foundations.BoundedSyntax (formula)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
-open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
 open LeanProofs.IPRA.AnalyticNumberTheory.GoldbachPhi (phi_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
-open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_mul)
-open GeneratedExponentTables (count block retention indexOfRaw indexOfRaw_lookup)
-open PrimeRemainderLegendrePacket (legendreDigit subst_legendreDigit legendreRaw subst_legendreRaw raw_bound raw_digit_at)
-open RawExponentTableProgram (totientT rawDigit rawTable subst_totientT subst_rawDigit)
-open RawCharacterVerifier (nonzeroT digitMulT identitySyntax supportSyntax productSyntax nonprincipalSyntax validitySyntax)
-open RetainedCharacterDigitProduct (subst_nonzeroT subst_digitMulT zero_bit successor_bit digit_product_congr
+open GeneratedExponentTables (count retention indexOfRaw indexOfRaw_lookup)
+open PrimeRemainderLegendrePacket (legendreDigit legendreRaw subst_legendreRaw raw_bound raw_digit_at)
+open RawExponentTableProgram (totientT rawDigit subst_totientT subst_rawDigit)
+open RawCharacterVerifier (nonzeroT digitMulT identitySyntax supportSyntax productSyntax nonprincipalSyntax)
+open RetainedCharacterDigitProduct (subst_nonzeroT zero_bit successor_bit digit_product_congr
   digit_product_one digit_product_zero_left)
 open ChangedLevelExponentPacketValidity (digitMul_units digitMul_zero_right)
 

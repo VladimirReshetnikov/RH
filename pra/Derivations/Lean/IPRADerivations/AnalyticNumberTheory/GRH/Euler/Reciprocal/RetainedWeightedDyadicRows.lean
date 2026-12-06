@@ -15,7 +15,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA (shiftBody inst2_shiftBody)
 open GeneratedExponentTables (count subst_count)
-open ChangedLevelPrimeFactor (primeSample)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono bounded_radius_mono_same)
 open GaussianRationalMetric (bounded)
 open GaussianRationalHorner (positive_product)

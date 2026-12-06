@@ -12,19 +12,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorSum
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalHorner (evaluate qmul qadd qzero subst_qmul)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianRationalHorner (evaluate qmul subst_qmul)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalReconstruction (evaluate_congr)
 open GaussianRationalPolynomialBuffers
   (zeros added subst_zeros subst_added zeros_length added_length zeros_evaluation added_evaluation)
-open GaussianRationalFiniteSum (sum subst_sum)
+open GaussianRationalFiniteSum (sum)
 open GaussianRationalMetric (bounded subst_bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianBalancedRadiusSyntax (unit subst_unit unit_positive)
 open GaussianFiniteLogarithmPolynomial (value subst_value)
-open GaussianRootSchedule (binaryLength subst_binaryLength)
+open GaussianRootSchedule (binaryLength)
 open GaussianRootAdequacySchedule (binary_power_budget)
 open CountedDiskMercatorPolynomial (terms table table_length table_value paid_table_tail)
 

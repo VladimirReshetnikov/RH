@@ -10,9 +10,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Probability.Variance (ad)
 open ComplexLogarithmRemainder (code normSq normSq_code eval_re_code eval_im_code)
-open GaussianRootAlgebra (equal_of_values re_add im_add)
-open GaussianRationalHorner (ofGaussian represents qadd qmul ofGaussian_canonical ofGaussian_represents
-  qadd_canonical qadd_represents canonical_unique represents_congr positive_product)
+open GaussianRootAlgebra (equal_of_values)
+open GaussianRationalHorner (ofGaussian qmul ofGaussian_canonical ofGaussian_represents canonical_unique
+  represents_congr positive_product)
 open GaussianRationalLowerBounds (lower lower_from_representation product_lower reciprocal_identity_of_lower)
 open GaussianRationalReciprocal (reciprocal)
 open QuadraticRightBoxGrid (centeredVertex)

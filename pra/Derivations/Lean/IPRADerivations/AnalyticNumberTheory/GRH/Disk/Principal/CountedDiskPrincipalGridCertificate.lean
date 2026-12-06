@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalGridCerti
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm bit)
 open CountedDiskPrincipalAcceptance (leftRootClearance report_accepts_of_root_clearance)
 open CountedDiskPrincipalClearanceGrid (reportCertificateBit report_guard_from_bit)
 open CountedDiskPrincipalSplitCenter (report_split_success)

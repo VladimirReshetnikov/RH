@@ -19,10 +19,11 @@ open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_congr qadd_su
 open GaussianRationalConjugation (point subst_point point_power point_mul point_congr point_involution_canonical point_bound)
 open GaussianRationalPowerAlgebra (power_add power_product qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalOrbitMoments (powerBody powerSum subst_powerSum)
+open GaussianRationalOrbitMoments (powerBody powerSum)
 open GaussianRationalFiniteSum
   (sum subst_sum sum_shift_first multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalFubini (row column rowBody columnBody rowFirst columnFirst columnSumBody row_entry column_entry column_sum_at)
+open GaussianRationalFubini (row column rowBody columnBody rowFirst columnSumBody row_entry column_entry
+  column_sum_at)
 open GaussianBalancedRadiusSyntax (unit subst_unit unit_positive)
 open GaussianRationalDyadicOrbit (rotation degree_sum)
 open CountedDiskPoissonGeometricMean (gridData subst_gridData)
@@ -31,7 +32,6 @@ open CountedDiskPoissonGeometricError
 open CountedDiskCircularPowerExpansion (momentBody momentSum moment_at)
 open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)
 open CountedDiskRationalOrbitRows (orbit_row_sum)
-open GaussianRationalCoefficientRecursion (inversePoint)
 open GaussianRationalConjugationFiniteOperations (pointBody point_body_at point_sum)
 open GaussianRationalSumAlgebra (qadd_associative)
 open CountedDiskPoissonSeries (finiteValue)

@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianPolynomialForwardDifferenceGrid (point sample_lookup samples)
+open GaussianPolynomialForwardDifferenceGrid (sample_lookup samples)
 open GaussianPolynomialForwardDifferenceGridError (rowBound row_at)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianRationalHorner (evaluate qmul qzero)

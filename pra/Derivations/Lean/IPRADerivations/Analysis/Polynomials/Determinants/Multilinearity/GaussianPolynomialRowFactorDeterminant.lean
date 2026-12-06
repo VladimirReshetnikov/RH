@@ -25,20 +25,19 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianPolynomialRowFactorDeterminant
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul canonical evaluate)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr canonicalCoefficients canonical_coefficient_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul evaluate)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr canonicalCoefficients)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qsub)
 open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialBuffers (leftPad pad_length pad_evaluation)
-open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (evaluate_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (firstRowsZero)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell tableShape)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialRowQuotient (Qhat H)
-open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (evaluatedTable scalarDet)
+open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (evaluatedTable)
 open LeanProofs.IPRA.Analysis.GaussianScalarDiagonalDeterminant (weight diagonal)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (matrixProduct)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (power)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

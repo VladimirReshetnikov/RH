@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourRootSum
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode sequence_length subst_sequence)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GeneratedExponentTables (block count)
 open GaussianRationalHorner (qadd qmul ofGaussian positive_product)
@@ -77,7 +77,7 @@ ipra_subst rowWeight
 open GaussianRationalHorner (represents ofGaussian_represents qadd_represents ofGaussian_canonical
   qadd_canonical canonical_unique represents_congr)
 open GaussianRationalLowerBounds (lower lower_from_representation)
-open ComplexLogarithmRemainder (re im code scale oneCode eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code scale oneCode eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale re_one im_one)
 
 theorem physical_query (J S H j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :

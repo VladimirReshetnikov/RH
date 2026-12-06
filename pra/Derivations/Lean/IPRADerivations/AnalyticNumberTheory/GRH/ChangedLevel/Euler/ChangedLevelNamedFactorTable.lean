@@ -19,7 +19,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack subst_pack)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_sequence subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length
+  subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (inst2_e)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)

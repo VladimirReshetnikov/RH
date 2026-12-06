@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono

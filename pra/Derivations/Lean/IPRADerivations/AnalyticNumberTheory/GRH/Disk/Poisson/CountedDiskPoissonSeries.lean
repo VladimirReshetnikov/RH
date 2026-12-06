@@ -23,14 +23,14 @@ open GaussianRationalReciprocal
   (qone reciprocal power power_zero subst_qone subst_power bound_congr bounded_power bounded_product_one_left)
 open GaussianRationalLowerBounds (lower reciprocal_identity_of_lower)
 open GaussianRationalOrbitMoments (powerBody powerSum telescope)
-open GaussianRationalConjugation (point point_bound point_sub point_add point_congr point_one subst_point)
+open GaussianRationalConjugation (point point_bound point_sub point_add point_congr point_one)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianNameArithmetic (sum_difference sum_difference_cancel_right)
 open GaussianRationalSumAlgebra (qadd_associative qadd_swap_tail shuffle_four)
-open GaussianRationalFiniteSum (sum subst_sum)
+open GaussianRationalFiniteSum (sum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

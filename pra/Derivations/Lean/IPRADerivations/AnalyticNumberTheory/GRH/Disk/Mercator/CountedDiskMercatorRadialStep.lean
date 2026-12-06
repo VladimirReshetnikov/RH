@@ -9,10 +9,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorRadialStep
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd qmul qzero canonical represents positive_product qadd_represents qmul_canonical)
-open GaussianRationalMetric (bounded distanceBounded qsub qnormSq qnormSq_represents)
-open GaussianRationalSyntheticDivision (qone qone_canonical qadd_congr qsub_congr qmul_congr
-  qzero_add qadd_sub_cancel)
+open GaussianRationalHorner (qadd qmul qzero canonical positive_product qadd_represents qmul_canonical)
+open GaussianRationalMetric (bounded distanceBounded qnormSq qnormSq_represents)
+open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qzero_add qadd_sub_cancel)
 open GaussianRationalReciprocal (reciprocal qone_represents_scaled)
 open GaussianReciprocalHorner (qmul_one_right affine_inverse)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
@@ -23,7 +22,7 @@ open GaussianRationalLinearProduct (qadd_zero_right)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalProductWitness (norm_multiply qnormSq_congr)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
-open ComplexLogarithmRemainder (normSq normSq_eval normSq_one oneCode scale re im eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (normSq_eval normSq_one oneCode scale eval_re_code eval_im_code)
 open CountedDiskMercatorNormalization (affine)
 open RationalArithmetic (add multiply)
 

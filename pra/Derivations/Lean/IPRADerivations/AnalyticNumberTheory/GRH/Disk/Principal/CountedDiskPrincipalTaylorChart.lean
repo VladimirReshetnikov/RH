@@ -17,7 +17,7 @@ open ComplexLogarithmRemainder (add code normSq zeroCode eval_re_code eval_im_co
 open CountedDiskRetainedTaylorChart (circleRadius chartPoint degree)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radius_bounded)
-open GaussianRationalHorner (evaluate qadd qmul qzero ofGaussian represents qadd_represents represents_congr
+open GaussianRationalHorner (evaluate qadd qmul qzero ofGaussian qadd_represents represents_congr
   canonical_unique ofGaussian_represents ofGaussian_canonical qadd_canonical positive_product)
 open GaussianRationalMetric (bounded bounded_of_cleared)
 open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)

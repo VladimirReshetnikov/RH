@@ -22,11 +22,11 @@ open GaussianRationalPowerAlgebra (power_product qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalOrbitMoments (powerBody powerSum subst_powerSum)
-open GaussianRationalFiniteSum (sum subst_sum multiplyBody multiply_body_at sum_multiply)
+open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalFubini
   (row column rowBody columnBody rowFirst columnFirst rowSumBody columnSumBody
     row_entry column_entry row_sum_at column_sum_at)
-open CountedDiskMixedOrbitMoments (mixedPower mixedBody mixedSum mixed_at subst_mixedPower subst_mixedSum)
+open CountedDiskMixedOrbitMoments (mixedPower mixedBody mixedSum mixed_at subst_mixedPower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

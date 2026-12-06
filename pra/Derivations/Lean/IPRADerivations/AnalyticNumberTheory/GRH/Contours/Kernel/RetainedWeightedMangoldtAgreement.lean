@@ -9,9 +9,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedWeightedMangoldtAgree
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam Lw lamB DB inst2_lam inst2_DB ppI congrPpI lambda_divsum)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam Lw DB inst2_lam inst2_DB ppI congrPpI
+  lambda_divsum)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerMangoldt (lam_pw')
-open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.Signum (sg_zero)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (bit_cases)
 open LeanProofs.IPRA.Foundations.BoundedReflection (one_ne_zero)
 open RetainedPrimePowerCoefficients

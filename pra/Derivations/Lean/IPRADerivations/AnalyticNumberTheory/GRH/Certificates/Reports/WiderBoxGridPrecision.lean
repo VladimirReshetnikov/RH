@@ -21,7 +21,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open StandardGaussianFiniteFolds (eval_numeral)
 open ComplexQuarticBoxCover (InBox)
 open NonprincipalExponentCoefficient (TableMatches)
-open WiderBoxMargin (InWiderBox offset majorant majorant_pos precisionExponent resolution resolution_pos margin_le_two)
+open WiderBoxMargin (InWiderBox offset majorant majorant_pos precisionExponent resolution margin_le_two)
 open DirichletRightStripMargin (half_le_norm_LFunction_of_two_le
   half_le_norm_regularized_principal_of_two_le)
 

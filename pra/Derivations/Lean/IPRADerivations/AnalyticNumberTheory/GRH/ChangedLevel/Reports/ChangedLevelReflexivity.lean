@@ -18,7 +18,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open LeanProofs.IPRA.Foundations
 open GeneratedExponentTables (count rawAt rawAt_bound indexOfRaw indexOfRaw_rawAt subst_count subst_rawAt)
 open RawCharacterVerifier (nonzeroT)
-open RawExponentTableProgram (totientT rawDigit rawBound subst_totientT subst_rawDigit)
+open RawExponentTableProgram (totientT rawDigit subst_totientT)
 open ChangedLevelExponentPacket (changedRaw changedIndex)
 open ChangedLevelExponentPacketBounds (changedRaw_bounded)
 open ChangedLevelExponentPacketValidity (source_support_at changedRaw_digit_unit changedRaw_digit_nonunit subst_changedRaw)

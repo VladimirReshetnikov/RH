@@ -26,7 +26,6 @@ open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
 open ChangedLevelPrimeFactor (primeSample subst_primeSample sampleCost subst_sampleCost)
-open GeneratedExponentTables (count subst_count)
 open RetainedVaryingEulerCoefficient
   (convRow convolution clocks subst_clocks derivative_coefficient conv_row_as_euler_product eulerTerm logError)
 open RetainedPrimePowerConvolution (divisorBit divisor_log_zero)

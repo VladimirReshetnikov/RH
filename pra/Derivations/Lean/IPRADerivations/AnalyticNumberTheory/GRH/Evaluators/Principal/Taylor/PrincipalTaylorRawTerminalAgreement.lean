@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorRawTerminalAgr
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
+open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)

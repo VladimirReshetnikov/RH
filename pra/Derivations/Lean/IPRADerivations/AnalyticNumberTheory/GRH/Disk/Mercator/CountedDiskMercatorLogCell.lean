@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorLogCell
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (canonical qadd qmul qzero qadd_canonical positive_product)
+open GaussianRationalHorner (canonical qadd qmul qadd_canonical positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub qnormSq)
 open GaussianRationalSyntheticDivision (qone qadd_sub_cancel qadd_congr qsub_congr qmul_congr)
 open GaussianReciprocalHorner (qadd_commutative qsub_add_cancel)
@@ -21,7 +21,7 @@ open GaussianGammaRealValues (projection projection_distance)
 open RationalGaussianEmbedding (embed embed_canonical embed_add embed_multiply)
 open RationalGaussianRealPart (embed_congr real_add)
 open GaussianEuclideanDistanceName renaming fraction → scalarFraction
-open GaussianPositiveRationalLogarithm (fraction sample)
+open GaussianPositiveRationalLogarithm (fraction)
 open GaussianPositiveRationalLogarithmSignedIncrement (observed budget)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open CountedDiskMercatorRadialStep (relativeStep relative_bound)

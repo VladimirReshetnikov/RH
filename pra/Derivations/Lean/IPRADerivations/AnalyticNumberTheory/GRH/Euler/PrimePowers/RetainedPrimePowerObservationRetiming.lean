@@ -29,7 +29,6 @@ open RetainedCharacterTablePrecision (retained_table_distance)
 open RetainedPrimePowerCoefficients (base base_prime base_divides coefficient indicator)
 open GaussianRationalRiemannRefinement (term_distance_at)
 open GaussianNameArithmetic (product_distance)
-open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -115,9 +114,8 @@ theorem coefficient_later (q ordinal c c' l l' N B v : PTm n)
 
 open RetainedPrimePowerEulerLine (source subst_source term data subst_data body body_at prefixSample)
 open GaussianRootSchedule (binaryLength subst_binaryLength)
-open ComplexQuarticVariation (weightedPhase)
 open GaussianRationalDistanceOrder (distance_triangle_same)
-open GaussianRationalRiemannRefinement (termsDistance sum_distance)
+open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianCoefficientNameBounds (subst_unit)
 
 def retimes (v c c' l l' K K' p p' : PTm n) : Fm PTm n :=

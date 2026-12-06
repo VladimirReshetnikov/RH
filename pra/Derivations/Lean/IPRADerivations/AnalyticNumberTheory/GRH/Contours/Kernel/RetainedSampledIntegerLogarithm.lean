@@ -13,7 +13,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open Products (fact)
-open ComplexPhase (logSample subst_logSample)
+open ComplexPhase (logSample)
 open GammaEulerConstantName (mesh mesh_positive)
 open GammaEulerMesh (factorial_positive)
 open RationalHarmonicInterval (interval common_value horizon subst_interval)

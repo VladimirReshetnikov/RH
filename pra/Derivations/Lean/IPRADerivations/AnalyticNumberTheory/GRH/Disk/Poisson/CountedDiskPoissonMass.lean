@@ -21,7 +21,7 @@ open CountedDiskPoissonGeometricMean (gridData subst_gridData)
 open CountedDiskPoissonGeometricError (samples sampleCount subst_samples subst_sampleCount)
 open CountedDiskPoissonKernelMean
   (circle circle_norm subst_circle subst_kernel actualBody actual_at momentMean meanDepth meanOrbitPrecision)
-open CountedDiskPoissonArithmetic (kernel kernelNumerator kernelDenominator rational_kernel_bounds)
+open CountedDiskPoissonArithmetic (kernel kernelDenominator rational_kernel_bounds)
 open CountedDiskMercatorRealMean (read_real_average)
 open RationalGaussianRealPart (realBody real_product)
 open RationalGaussianEmbedding (embed)

@@ -10,16 +10,16 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterAugmentedTable
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_cases bit_zero_iff bounded_reflection bit_subst formula_subst)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_cases bit_zero_iff bounded_reflection
+  formula_subst)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open GeneratedExponentTables (rawAt subst_rawAt count subst_count indexOfRaw indexOfRaw_lookup rawAt_bound retention_reflects)
 open RawExponentTableProgram (rawDigit rawBound totientT subst_rawDigit subst_totientT)
 open RawCharacterVerifier (nonprincipalSyntax validitySyntax nonzeroT digitMulT)
 open RetainedCharacterDigitProduct (zero_bit zero_of_zero_bit)
-open RetainedCharacterRawProduct (laws subst_laws retained_laws support_at rawProduct subst_rawProduct
-  raw_product_bound raw_product_laws raw_product_digit)
+open RetainedCharacterRawProduct (laws subst_laws retained_laws support_at rawProduct raw_product_bound
+  raw_product_laws raw_product_digit)
 open RetainedCharacterPrincipalCode (principalRaw subst_principalRaw principal_bound principal_digit principal_laws)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

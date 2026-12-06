@@ -20,9 +20,9 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_trans')
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open GeneratedExponentTables (block count subst_block indexOfRaw)
 open RawExponentTableProgram (totientT)
-open ChangedLevelExponentPacket (liftDigit liftRaw changedRaw changedIndex liftRaw_congr_digits)
+open ChangedLevelExponentPacket (liftDigit changedRaw changedIndex liftRaw_congr_digits)
 open ChangedLevelExponentPacketBounds (totient_scale)
-open ChangedLevelExponentPacketValidity (changedIndex_live changedIndex_digit subst_changedRaw)
+open ChangedLevelExponentPacketValidity (changedIndex_digit subst_changedRaw)
 open ChangedLevelUnitProducts (unit_project)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

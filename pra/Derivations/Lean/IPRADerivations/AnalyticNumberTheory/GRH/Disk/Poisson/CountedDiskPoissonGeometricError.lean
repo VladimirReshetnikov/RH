@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPoissonGeometricEr
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qzero qmul_canonical)
+open GaussianRationalHorner (qmul qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded subst_bounded)
 open GaussianRationalReciprocal (power bound_congr bounded_power bounded_product_one_left)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -25,12 +25,12 @@ open GaussianRationalCoefficientRecursion (inversePoint scale_recovery)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianRationalFubini (column columnSumBody columnFirst column_sum_at)
-open GaussianRationalSingleSlotSum (slot slotBody slotSum slot_at slot_hit slot_miss sum_slot)
+open GaussianRationalFubini (column columnSumBody column_sum_at)
+open GaussianRationalSingleSlotSum (slot slotBody slot_at slot_hit slot_miss sum_slot)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianBalancedRadiusSyntax (unit unit_positive subst_unit)
-open GaussianRationalDyadicOrbit (rotation rotation_unit subst_rotation)
-open CountedDiskRationalOrbitRows (orbitRows subst_orbitRows)
+open GaussianRationalDyadicOrbit (rotation rotation_unit)
+open CountedDiskRationalOrbitRows (orbitRows)
 open CountedDiskMixedOrbitMoments (mixedSum dyadic_mixed_bounds orbit_mixed_diagonal)
 open CountedDiskPoissonGeometricMean (geometricSum geometric_sum_by_degree gridBody gridData grid_column subst_gridData)
 

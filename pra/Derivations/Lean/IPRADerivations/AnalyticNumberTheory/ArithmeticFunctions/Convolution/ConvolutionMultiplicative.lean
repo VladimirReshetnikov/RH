@@ -28,7 +28,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.DivisorFactor
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_up_shift')
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Probability.Independence (sum_scale shift_inst2)
-open LeanProofs.IPRA.Signum (sg sg_zero)
 open SumPhi renaming shift_mul' → shift_product
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -15,7 +15,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation
   (val cof_eq cof_eq_succ_pred cof_lt_of_dvd coprime_prime_power_cofactor pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (mul_mul_mul_comm)
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (gcd_comm_one)
 open LeanProofs.IPRA.Signum (sg sg_succ sg_zero)
 

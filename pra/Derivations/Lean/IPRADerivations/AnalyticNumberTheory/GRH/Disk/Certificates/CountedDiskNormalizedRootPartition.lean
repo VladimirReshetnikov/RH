@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm bit bit_subst bounded_reflection bit_zero_iff)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank sel sel_spec)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_length sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open ComplexLogarithmRemainder (normSq)
 open CountedDiskBlaschkeCount (rootRadii)
 open CountedDiskBlaschkeFactorization (linearBody linearProduct linear_at)

@@ -18,7 +18,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianNameEquivalence (cross_diagonal_at cross_symm)
-open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus)
+open GaussianNameArithmetic (multiplyModulus)
 open GaussianNameBounds (U sample_bound)
 open GaussianNameRingLaws (multiply_sample_error)
 open RawCharacterNamedAnchorExponential (nameF data name_regular anchor_factorization)

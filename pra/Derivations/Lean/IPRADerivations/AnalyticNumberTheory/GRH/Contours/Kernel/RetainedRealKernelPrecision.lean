@@ -8,7 +8,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRealKernelPrecision
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul ofGaussian_represents positive_product)
+open GaussianRationalHorner (ofGaussian_represents)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalLowerBounds (lower lower_from_representation lower_congr product_lower inverse_bound)
 open GaussianRationalReciprocal (reciprocal)

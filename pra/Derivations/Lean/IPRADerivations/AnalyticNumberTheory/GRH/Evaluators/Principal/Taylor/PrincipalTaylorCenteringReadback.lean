@@ -14,21 +14,18 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
-open GaussianRationalHorner (canonical qadd qmul qmul_canonical ofGaussian_canonical)
+open GaussianRationalHorner (qadd qmul ofGaussian_canonical)
 open GaussianRationalReciprocal (power)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative qsub_add_cancel)
+open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open GaussianRationalRowElimination (distribute_right)
-open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalFiniteSum (sum sum_multiply sum_add sum_congr_bounded multiplyBody multiply_body_at)
-open GaussianDominantPairAlgebra (radiusPoint)
 open PrincipalTaylorPoleCorrection (mean subst_mean)
 open PrincipalTaylorCommonHead (coefficient_eq unitSample unitTable unit_entry subst_unitTable)
 open PrincipalMeanFreeTable (centeredTable centered_entry subst_centeredTable)
 open PrincipalTaylorPoleLinear (weightedCoefficient weighted_coefficient_at)
 open PrincipalTaylorHarmonicIncrement (input)
-open QuarticTaylorCoefficientProgram (negativeLog)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

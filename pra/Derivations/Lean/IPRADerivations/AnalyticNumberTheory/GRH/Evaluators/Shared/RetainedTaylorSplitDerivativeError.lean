@@ -26,7 +26,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalHornerDerivative (derivativePrefix evaluate prefixF prefix_zero prefix_succ)
 open GaussianRationalMetric (distanceBounded bounded)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalVariableHornerBudget (denominator denominator_positive)
+open GaussianRationalVariableHornerBudget (denominator_positive)
 open GaussianPositiveRealArithmetic (numerator)
 open GaussianRationalL1 (qL1)
 open RationalArgmin (rationalLE rationalLE_congr)

@@ -11,23 +11,21 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
-open GaussianRationalHorner (qadd qmul qzero canonical evaluate subst_qadd subst_qmul subst_qzero)
-open GaussianRationalSyntheticDivision (qone subst_qone qone_canonical qadd_congr qmul_congr qsub_congr
-  qmul_zero_right qzero_add canonicalCoefficients)
+open GaussianRationalHorner (qadd qmul qzero canonical evaluate subst_qzero)
+open GaussianRationalSyntheticDivision (qone subst_qone qone_canonical qmul_congr qsub_congr qmul_zero_right
+  qzero_add canonicalCoefficients)
 open GaussianRationalMetric (qsub qnegative subst_qsub qnegative_canonical)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalFiniteSum (termsEqual)
 open GaussianRationalFiniteProduct (qprod product_split product_congr_bounded offset_at)
 open GaussianRationalProductAlgebra (multiplyBody multiply_body_at product_multiply)
 open CountedDiskBlaschkeFactorization
   (linearBody linear_at linearProduct denominatorBody denominator_at denominatorProduct)
-open CountedDiskBlaschkeRemainderPolynomial (remainderBuffer denominatorBuffer denominator_buffer)
+open CountedDiskBlaschkeRemainderPolynomial (remainderBuffer denominator_buffer)
 open CountedDiskMercatorSchedule (slopes selected_slope_at outside_slope_at outsideRoots subst_slopes)
 open CountedDiskMercatorFactor
   (chartPoint selectedSlope selected_affine outsideSlope outside_affine outsideCut)
 open CountedDiskRationalBlaschke (denominator)
-open CountedDiskBlaschkeCount (rootRadii)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

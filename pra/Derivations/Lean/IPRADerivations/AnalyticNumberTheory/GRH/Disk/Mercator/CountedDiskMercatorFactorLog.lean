@@ -11,10 +11,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorFactorLog
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (canonical qadd qzero hornerF horner_succ)
 open GaussianRationalSyntheticDivision (qone qzero_canonical qzero_add qsub_congr qmul_zero_right)
-open GaussianRationalMetric (bounded distanceBounded qsub qnormSq qnormSq_represents)
+open GaussianRationalMetric (bounded distanceBounded qsub qnormSq_represents)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)

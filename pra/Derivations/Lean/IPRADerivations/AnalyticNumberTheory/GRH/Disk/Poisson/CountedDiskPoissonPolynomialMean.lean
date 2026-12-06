@@ -26,9 +26,9 @@ open GaussianBalancedRadiusSyntax (coefficient subst_coefficient)
 open GaussianBivariatePowerExpansion (powerSum evaluate_power_sum)
 open GaussianRationalReciprocal (power powerF subst_power)
 open CountedDiskPoissonGeometricMean (gridData subst_gridData)
-open CountedDiskPoissonKernelMean (circle subst_circle subst_kernel)
+open CountedDiskPoissonKernelMean (circle)
 open CountedDiskPoissonArithmetic (kernel)
-open RationalGaussianEmbedding (embed subst_embed)
+open RationalGaussianEmbedding (embed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

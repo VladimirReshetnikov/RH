@@ -16,7 +16,7 @@ set_option maxHeartbeats 400000
 namespace LeanProofs.IPRA.Analysis.GaussianRationalOrbitMoments
 
 open_ipra
-open GaussianRationalHorner (canonical qadd qmul qzero ofGaussian)
+open GaussianRationalHorner (qadd qmul qzero ofGaussian)
 open GaussianRationalMetric (qsub qnegative bounded qnormSq)
 open GaussianRationalReciprocal
   (qone power power_zero power_succ subst_power power_canonical bound_congr bounded_product)

@@ -26,8 +26,6 @@ open PrincipalPrimeFactorTable (table at_prime row_zero prime_edge)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianRationalHorner (qzero)
 open ChangedLevelPrimeMask (mask)
-open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (inst2_e)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (isP isP_01 prime_of_isP isP_of_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open NonrealEulerLocalFactors (factor)
 

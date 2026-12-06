@@ -10,16 +10,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeneratedCharacterSquareSampl
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt' gcd_rem)
+open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open GeneratedExponentTables (block count block_entry rawAt)
 open RawExponentTableProgram (rawDigit totientT)
 open GeneratedCharacterSquare (squareIndex squareRaw squareResidue squareSourceDigit square_raw_digit square_index_lookup)
 open ChangedLevelExponentPacketValidity (sourceDigit_read)
 open ChangedLevelCharacterSamples (sample)
-open ChangedLevelUnitProducts (unit_rem_product)
 open ChangedLevelPrimePrefix (source_sample_zero)
 open ChangedLevelSampleProduct (sample_product)
-open NonprincipalExponentCoefficient (valueRow subst_valueRow)
+open NonprincipalExponentCoefficient (valueRow)
 open GaussianRationalHorner (qmul qzero)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open GaussianRationalMetric (distanceBounded)

@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open CharacterExponentValidity (digitMul digitValue digitValue_mul digitValue_zero digitValue_one)
+open CharacterExponentValidity (digitMul digitValue_mul)
 open ChangedLevelExponentPacket (liftRaw liftRaw_matches changeLevel_nat_unit)
 open DirichletCharacter
 open GeneratedExponentTables (block block_entry count indexOfRaw matches_congr rawAt read_indexOfRaw_lookup
@@ -24,11 +24,10 @@ open PrimeRemainderLegendrePacket (legendreRaw)
 open RawCharacterCoverage (matches_iff_digit_value validityBit_iff_exists_matching)
 open RawCharacterVerifier (digitMulT digits nonzeroT read_validityBit validityBit)
 open RawExponentTableProgram (rawBound rawDigit rawTable totientT read_totientT read_rawDigit)
-open RetainedCharacterAugmentedTable (augmentedRaw augmented_retained augmented_principal)
-open RetainedCharacterPrincipalCode (principalRaw principal_digit)
+open RetainedCharacterAugmentedTable (augmentedRaw)
 open RetainedCharacterRawProduct (rawProduct raw_product_bound raw_product_digit)
-open StandardArithmetic (eval_add eval_eq_single eval_monus eval_mul eval_rem eval_succ holds_le holds_lt)
-open StandardEuclideanReading (eval_eqb eval_gcd)
+open StandardArithmetic (eval_add eval_monus eval_mul eval_rem holds_le holds_lt)
+open StandardEuclideanReading (eval_eqb)
 open StandardGaussianFiniteFolds (eval_numeral)
 open scoped Fm
 

@@ -13,9 +13,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorPoleDefect
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_multiply radius_congr)
-open GaussianRationalHorner (canonical positive_product qadd qmul qmul_canonical qzero)
+open GaussianRationalHorner (canonical positive_product qadd qmul qzero)
 open GaussianRationalMetric (bounded qsub qnegative)
-open GaussianRationalReciprocal (bound_congr bounded_sum bounded_product)
+open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qadd_commutative qmul_associative qmul_one_right)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qmul_zero_right)
@@ -29,8 +29,8 @@ open PrincipalTaylorIncrementDiagonal (highPart)
 open PrincipalTaylorPoleLinear (weightedCoefficient coefficient_gain_at gain_paid_by_drop_at harmonic_linear_error)
 open PrincipalTaylorBoundaryWeight (bareBoundary boundary_weight_error)
 open NonprincipalOuterLogIncrement (increment)
-open NonprincipalOuterGainDrop (numerator denominator denominator_positive dropNumerator dropDenominator drop_den_positive numeratorAt denominatorAt denominator_positive_at
-    dropNumeratorAt dropDenominatorAt drop_den_positive_at)
+open NonprincipalOuterGainDrop (dropNumerator dropDenominator numeratorAt denominatorAt
+  denominator_positive_at dropNumeratorAt dropDenominatorAt drop_den_positive_at)
 open NonprincipalTaylorWideWeight (radiusNumerator radiusNumeratorAt)
 open NonprincipalOuterGainDyadicRate (blockWidth)
 open GammaEulerConstantName (mesh mesh_positive)

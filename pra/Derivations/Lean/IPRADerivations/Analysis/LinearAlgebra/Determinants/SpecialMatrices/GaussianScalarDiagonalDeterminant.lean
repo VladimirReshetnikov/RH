@@ -18,15 +18,15 @@ namespace LeanProofs.IPRA.Analysis.GaussianScalarDiagonalDeterminant
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta table table_lookup)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell signPoint)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (qprod product_zero product_succ product_index_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (power power_zero power_succ power_canonical)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
