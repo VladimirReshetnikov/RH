@@ -1,23 +1,28 @@
 import IPRADerivations.Core.Basic
 
 /-!
-# Congruence of a term in all its arguments
+# Congruence and equality transport in all arguments
 
-`Prf.eqCongr t h` derives `t[σ] ≐ t[σ']` from derivations `h i : Γ ⊢ σ i ≐ σ' i`. In use, the two substitutions
-are written out, the derivations are matched to the variables by a case split, and the substitutions are pushed
-back through the term. `ipra_congr` does this from the template and the list of derivations alone:
+`Prf.eqCongr t h` derives `t[σ] ≐ t[σ']` from derivations `h i : Γ ⊢ σ i ≐ σ' i`, and `Prf.eqSubst φ σ σ' h`
+transports a formula derivation along the same equations. In use, the two substitutions are written out, the
+derivations are matched to the variables by a case split, and the substitutions are pushed back through the term or
+formula. `ipra_congr` and `ipra_eqSubsts` do this from the template and the list of derivations alone:
 
     theorem f_congr (ha : Γ ⊢ a ≐ a') (hb : Γ ⊢ b ≐ b') : Γ ⊢ f a b ≐ f a' b' := by
       ipra_congr (f (var 0) (var 1) : PTm 2) with [ha, hb]
 
-* `EqPair Γ` packs a derived equation with its two sides, so that a vector of derivations determines both
-  substitutions;
+* `EqPair Γ` and `eqPairOf h` pack a derived equation with its two sides, so that a vector of derivations determines
+  both substitutions;
 * `eqCongrPairs t v` is `Prf.eqCongr` for such a vector;
+* `eqSubstPairs φ v h` and `eqSubstPairs_of_eq` specialize `Prf.eqSubst` to such a vector;
 * `ipra_congr t with [h₀, …, h_{k−1}]` closes a goal `Γ ⊢ s ≐ s'` whose sides are `t` at the left and right sides
-  of the `hᵢ`, up to `simp` (the lemmas `subst_f` that push substitutions through defined terms are simp
-  lemmas); `ipra_congr t with [h₀, …] using [l₁, …]` adds simp lemmas, for definitions to be unfolded.
-  A derivation whose statement is not literally the one meant is given as `(show Γ ⊢ a ≐ b from h)`;
-* `vec6_5`, …: the entries of a vector literal beyond the fifth, for templates with six to twelve variables.
+  of the `hᵢ`, up to `simp` using `Matrix.cons_val` at any arity (the lemmas `subst_f` that push substitutions
+  through defined terms are simp lemmas); `ipra_congr t with [h₀, …] using [l₁, …]` adds simp lemmas, for
+  definitions to be unfolded. A derivation whose statement is not literally the one meant is given as
+  `(show Γ ⊢ a ≐ b from h)`;
+* `ipra_eqSubsts φ with [h₀, …, h_{k−1}] from raw` transports `raw : Γ ⊢ s` (matching `φ[a₀, …]`) to `Γ ⊢ s'`
+  (matching `φ[b₀, …]`) along `hᵢ : Γ ⊢ aᵢ ≐ bᵢ`, optionally `using [l₁, …]`;
+* `vec6_5`, …: legacy entries of vector literals for six to twelve variables, retained for explicit callers.
 -/
 
 namespace LeanProofs.IPRA
@@ -42,7 +47,22 @@ theorem eqCongrPairs {k : ℕ} (t : PTm k) (v : Fin k → EqPair Γ) :
     Γ ⊢[PRAAx] Syn.subst (fun i => (v i).lhs) t ≐ Syn.subst (fun i => (v i).rhs) t :=
   Prf.eqCongr t fun i => (v i).eq
 
-/-! Entries of a vector literal beyond the fifth, which `simp` does not look up by itself. -/
+/-- Pack a derived equation into an `EqPair`. -/
+abbrev eqPairOf {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : EqPair Γ := ⟨a, b, h⟩
+
+/-- Formula equality transport in all variables, for a vector of derived equations. -/
+theorem eqSubstPairs {k : ℕ} (φ : Fm PTm k) (v : Fin k → EqPair Γ)
+    (h : Γ ⊢[PRAAx] φ.subst (fun i => (v i).lhs)) :
+    Γ ⊢[PRAAx] φ.subst (fun i => (v i).rhs) :=
+  Prf.eqSubst φ (fun i => (v i).lhs) (fun i => (v i).rhs) (fun i => (v i).eq) h
+
+/-- Formula equality transport with explicit source and target normalization equalities. -/
+theorem eqSubstPairs_of_eq {k : ℕ} (φ : Fm PTm k) (v : Fin k → EqPair Γ) {src dst : Fm PTm n}
+    (hs : φ.subst (fun i => (v i).lhs) = src) (hd : φ.subst (fun i => (v i).rhs) = dst)
+    (h : Γ ⊢[PRAAx] src) : Γ ⊢[PRAAx] dst :=
+  hd ▸ eqSubstPairs φ v (hs.symm ▸ h)
+
+/-! Legacy entries of vector literals beyond the fifth (retained for existing explicit callers). -/
 
 theorem vec6_5 {α : Type*} (a b c d e f : α) : (![a, b, c, d, e, f] : Fin 6 → α) 5 = f := rfl
 theorem vec7_5 {α : Type*} (a b c d e f g : α) : (![a, b, c, d, e, f, g] : Fin 7 → α) 5 = f := rfl
@@ -80,25 +100,32 @@ end LeanProofs.IPRA
 syntax "ipra_congr " term " with " "[" term,* "]" (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 macro_rules
-  | `(tactic| ipra_congr $t with [$hs,*]) => do
-      let ps ← hs.getElems.mapM fun h => `((⟨_, _, $h⟩ : LeanProofs.IPRA.EqPair _))
-      `(tactic| simpa [LeanProofs.IPRA.vec6_5, LeanProofs.IPRA.vec7_5, LeanProofs.IPRA.vec7_6,
-          LeanProofs.IPRA.vec8_5, LeanProofs.IPRA.vec8_6, LeanProofs.IPRA.vec8_7, LeanProofs.IPRA.vec9_5,
-          LeanProofs.IPRA.vec9_6, LeanProofs.IPRA.vec9_7, LeanProofs.IPRA.vec9_8, LeanProofs.IPRA.vec10_5,
-          LeanProofs.IPRA.vec10_6, LeanProofs.IPRA.vec10_7, LeanProofs.IPRA.vec10_8, LeanProofs.IPRA.vec10_9,
-          LeanProofs.IPRA.vec11_5, LeanProofs.IPRA.vec11_6, LeanProofs.IPRA.vec11_7, LeanProofs.IPRA.vec11_8,
-          LeanProofs.IPRA.vec11_9, LeanProofs.IPRA.vec11_10, LeanProofs.IPRA.vec12_5, LeanProofs.IPRA.vec12_6,
-          LeanProofs.IPRA.vec12_7, LeanProofs.IPRA.vec12_8, LeanProofs.IPRA.vec12_9, LeanProofs.IPRA.vec12_10,
-          LeanProofs.IPRA.vec12_11] using
-          LeanProofs.IPRA.eqCongrPairs $t ![$ps,*])
-  | `(tactic| ipra_congr $t with [$hs,*] using [$ls,*]) => do
-      let ps ← hs.getElems.mapM fun h => `((⟨_, _, $h⟩ : LeanProofs.IPRA.EqPair _))
-      `(tactic| simpa [$ls,*, LeanProofs.IPRA.vec6_5, LeanProofs.IPRA.vec7_5, LeanProofs.IPRA.vec7_6,
-          LeanProofs.IPRA.vec8_5, LeanProofs.IPRA.vec8_6, LeanProofs.IPRA.vec8_7, LeanProofs.IPRA.vec9_5,
-          LeanProofs.IPRA.vec9_6, LeanProofs.IPRA.vec9_7, LeanProofs.IPRA.vec9_8, LeanProofs.IPRA.vec10_5,
-          LeanProofs.IPRA.vec10_6, LeanProofs.IPRA.vec10_7, LeanProofs.IPRA.vec10_8, LeanProofs.IPRA.vec10_9,
-          LeanProofs.IPRA.vec11_5, LeanProofs.IPRA.vec11_6, LeanProofs.IPRA.vec11_7, LeanProofs.IPRA.vec11_8,
-          LeanProofs.IPRA.vec11_9, LeanProofs.IPRA.vec11_10, LeanProofs.IPRA.vec12_5, LeanProofs.IPRA.vec12_6,
-          LeanProofs.IPRA.vec12_7, LeanProofs.IPRA.vec12_8, LeanProofs.IPRA.vec12_9, LeanProofs.IPRA.vec12_10,
-          LeanProofs.IPRA.vec12_11] using
-          LeanProofs.IPRA.eqCongrPairs $t ![$ps,*])
+  | `(tactic| ipra_congr $t with [$hs,*] $[using [$ls,*]]?) => do
+      let pairs ← hs.getElems.mapM fun h => `((⟨_, _, $h⟩ : LeanProofs.IPRA.EqPair _))
+      let k := Lean.Syntax.mkNumLit (toString hs.getElems.size)
+      let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+        | some ls => ls.getElems
+        | none => #[]
+      `(tactic| (
+          let tm : LeanProofs.ConciseIPRA.PTm $k := $t
+          simpa [tm, Matrix.cons_val, $extra,*] using
+            LeanProofs.IPRA.eqCongrPairs tm ![$pairs,*]))
+
+/-- `ipra_eqSubsts φ with [h₀, …, h_{k−1}] from raw` transports `raw : Γ ⊢ φ[a₀, …]` to
+`Γ ⊢ φ[b₀, …]` along `hᵢ : Γ ⊢ aᵢ ≐ bᵢ`, for a formula template `φ : Fm PTm k` written with
+`var 0, …, var (k − 1)`. -/
+syntax "ipra_eqSubsts " term " with " "[" term,* "]" " from " term
+  (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| ipra_eqSubsts $φ with [$hs,*] from $raw $[using [$ls,*]]?) => do
+      let pairs ← hs.getElems.mapM fun h => `((⟨_, _, $h⟩ : LeanProofs.IPRA.EqPair _))
+      let k := Lean.Syntax.mkNumLit (toString hs.getElems.size)
+      let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+        | some ls => ls.getElems
+        | none => #[]
+      `(tactic| (
+          let φm : LeanProofs.ConciseIPRA.Fm LeanProofs.ConciseIPRA.PTm $k := $φ
+          simpa [φm, Matrix.cons_val, $extra,*] using
+            LeanProofs.IPRA.eqSubstPairs φm ![$pairs,*]
+              (by simpa [φm, Matrix.cons_val, $extra,*] using $raw)))
