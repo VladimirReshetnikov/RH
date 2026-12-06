@@ -20,7 +20,7 @@ open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
 open GaussianRationalDistanceOrder
   (distance_congr distance_radius_mono distance_radius_mono_den distance_symmetric distance_triangle_same norm_from_distance_same)
-open GaussianRationalHorner (ofGaussian_canonical positive_product qmul qmul_canonical)
+open GaussianRationalHorner (positive_product qmul qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalPowerDifference (bounded_power_integer)
@@ -29,7 +29,7 @@ open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open PrimeRemainderDirectTwistedColumn (signedColumn twistCost)
-open PrimeRemainderGeometricHinge (arithmeticCoefficient crossing packedGrid primeHinge primeRemainderHinge)
+open PrimeRemainderGeometricHinge (arithmeticCoefficient crossing packedGrid)
 open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
 open PrimeRemainderLegendreSampleReadback (twistPhaseClock)
 open PrimeRemainderNegativeEntry (negativeFactor negative_factor_error)
@@ -47,10 +47,6 @@ open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem coefficient_at (data : SmoothingData) (x t : PTm n) :
     let d := scalarAt data.twist x

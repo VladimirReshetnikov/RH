@@ -27,13 +27,9 @@ open PrimeRemainderGeometricHinge (arithmeticCoefficient hingeBody hingeMatrix l
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderRationalHinge (originalHinge)
 open PrimeRemainderWindowRowCutoff (large small rowCutoff rowExponent row_cutoff_bounds row_cutoff_gap row_cutoff_power_budget)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (s : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt s x) = scalarAt s (Syn.subst σ x) := by
-  simp only [scalarAt, Syn.subst_subst]
 
 private theorem subst_rowCutoff {m : ℕ} (σ : Fin n → PTm m) (data : Data) (i x : PTm n) :
     Syn.subst σ (rowCutoff data.grid i x) = rowCutoff data.grid (Syn.subst σ i) (Syn.subst σ x) := by

@@ -12,13 +12,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderDirectTwistedFu
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qadd subst_qmul)
+open GaussianRationalHorner (qmul subst_qmul)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalFiniteSum (sum subst_sum addBody sum_add multiplyBody multiply_body_at sum_multiply)
+open GaussianRationalFiniteSum (sum subst_sum sum_add multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalFubini (rowFirst columnFirst rowSumBody rowBody row_entry row_sum_at)
 open GaussianRationalMatrixFiniteSums (negativeBody sum_negative)
 open GeneratedExponentTables (count subst_count)
@@ -28,10 +28,10 @@ open RetainedCharacterColumnReindex (sampleBody sample_body_at augmented_sum aug
 open ChangedLevelCharacterSamples (sample)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open PrimeRemainderTwistOrdinal (table)
-open PrimeRemainderDirectTwistedColumn (twistedBody twistedColumn twisted_at signedColumn normalizedSignedColumn)
+open PrimeRemainderDirectTwistedColumn (twistedBody twisted_at signedColumn)
 open PrimeRemainderDirectTwistedPrefix (activeCutoff directBody directProjection direct_at)
 open PrimeRemainderSignedEulerPrefix (observedWeight subst_observedWeight)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open PrimeRemainderObservedEntryFold (Observation)
 open PrimeRemainderHarmonicBound (SmoothingData)
 
@@ -214,10 +214,6 @@ theorem character_first_eq (w : PTm 2) (q d p X x : PTm n) :
     have e := row_total (Γ := Δ) w (Syn.shift q) (Syn.shift d) (Syn.shift p) (Syn.shift x) i
     simpa only [Δ,i,z,C,f,Syn.shift,subst_pairT,subst_parameters,subst_count,PTm.subst_succ] using e
   exact (GaussianRationalFubini.fubini f X C z).eqSymm.eqTrans rows
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (a : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt a x) = scalarAt a (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 /-- Weights of the actual original window, entered at the positive
 integer corresponding to each prefix index. -/

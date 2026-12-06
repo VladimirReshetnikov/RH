@@ -27,14 +27,10 @@ open PrimeRemainderGeometricHinge (arithmeticCoefficient hingeMatrix hinge_cell_
 open PrimeRemainderRationalHinge (originalHinge unweightedRows unweighted_row_at)
 open SignedGammaGeometricAmplitudeBound (amplitudeCap)
 open SignedGammaGeometricTotalAmplitude (totalAmplitude total_amplitude_cap)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt, Syn.subst_subst]
 
 /-- The complete original integer-cutoff arithmetic coefficient sum. -/
 def arithmeticMass (data : Data) (x : PTm n) : PTm n :=
@@ -170,7 +166,7 @@ ipra_subst massCaps [subst_scalarAt, fact, pw, subst_ap2]
 
 open CenteredGeometricPrimeMoment (withHarmonicSlope stored_harmonic_slope_bounds)
 open PrimeRemainderHarmonicBound (logNum)
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicUpper (block_up)
 

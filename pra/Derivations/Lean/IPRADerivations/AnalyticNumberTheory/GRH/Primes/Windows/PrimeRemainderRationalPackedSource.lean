@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open CenteredGeometricPrimeMoment (Data common hData)
 open CenteredGeometricPrimeSource (primeBody sourcePos sourceNeg source_pos_at source_neg_at)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -25,7 +25,7 @@ open PrimeRemainderRationalHinge (originalHinge unweighted_row_at)
 open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
 open PrimeRemainderObservedEntryFold (Observation)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -101,10 +101,6 @@ theorem lifted_common_at (data : Data) (y : PTm n) :
       pw (scalarAt (pw (succ data.grid.denominator) (pw data.grid.scale (num 3))) (sndT y))
         (scalarAt data.horizon (sndT y))
   simp only [lifted_last_cutoff,scalarPow,scalarSucc,scalarThree,scalar_lift_at]
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem coefficient_at (data : SmoothingData) (x t : PTm n) :
     let d := scalarAt data.twist x

@@ -26,7 +26,7 @@ open SignedGammaGeometricMoments (tailCoefficient)
 open SignedGammaGeometricWeights (centralScale)
 open SignedGammaMomentBudget (order)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -34,10 +34,6 @@ def sourceGrowth (f g : Data) : PTm 1 := sourceDenominator f (var 0)+sourceDenom
 
 def withSourceGrowth (grid : Grid) (f g : Data) : Grid :=
   { grid with growth := sourceGrowth f g }
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt, Syn.subst_subst]
 
 /-- The source clearing can be evaluated as a scalar window parameter. -/
 theorem subst_sourceDenominator {m : ℕ} (σ : Fin n → PTm m) (data : Data) (x : PTm n) :

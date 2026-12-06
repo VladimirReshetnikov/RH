@@ -27,7 +27,6 @@ open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
-open GaussianRationalMatrixFiniteSums (negativeBody sum_negative)
 open GaussianRationalFubini (column columnBody column_entry)
 open ComplexPhase (logSample)
 open ComplexQuarticVariation (weight weightedPhase)
@@ -37,8 +36,8 @@ open ChangedLevelCharacterSamples (sample)
 open RetainedEulerWeightedProduct (logWeight)
 open PrimeRemainderDirectTwistedFubini (matrix matrix_at_character_samples parameters subst_parameters observedBody)
 open PrimeRemainderObservedEntryFold (Observation)
-open PrimeRemainderSignedEulerPrefix (observedWeight subst_observedWeight)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open PrimeRemainderSignedEulerPrefix (subst_observedWeight)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open GaussianHarmonicLogarithmName (clock subst_clock)
 open PrimeRemainderEulerWeightReadback (realEulerRow subst_realEulerRow)
 open PrimeRemainderTwistOrdinal (table)
@@ -50,7 +49,6 @@ open RetainedVaryingEulerCutoff (eulerBody euler_body_at)
 open RetainedVaryingEulerCoefficient (eulerTerm)
 open PrincipalRightUnitArithmetic (unitDirichletRow)
 open PrincipalTaylorCommonHead (unitSample)
-open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -98,9 +96,6 @@ private theorem principal_row_at_real (q c l K p b t : PTm n) (hb : Γ ⊢[PRAAx
 def rateDenominator (o : Observation) (x : PTm n) : PTm n := pw (scalarAt o.grid.scale x) (num 3)
 def rootPrecision (o : Observation) (x : PTm n) : PTm n := scalarAt o.weightClock x
 def logPrecision (o : Observation) (x : PTm n) : PTm n := clock (scalarAt o.logarithmClock x)
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (a : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt a x) = scalarAt a (Syn.subst σ x) := by simp only [scalarAt,Syn.subst_subst]
 
 ipra_subst rateDenominator [subst_scalarAt,pw,subst_ap2,PTm.subst_num]
 ipra_subst rootPrecision [subst_scalarAt]

@@ -22,13 +22,9 @@ open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderRationalFold (foldBody foldData fold_row_at largeBaseAt)
 open PrimeRemainderRationalHinge (originalHinge reweight)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt (σ : Fin n → PTm m) (s : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt s x) = scalarAt s (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem coefficient_zero (data : SmoothingData) (x : PTm n) :
     Γ ⊢[PRAAx] inst2 (arithmeticCoefficient data) zero x ≐ zero := by

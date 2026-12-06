@@ -28,13 +28,9 @@ open PrimeRemainderRationalActiveFold (active_fold_against_observation observedI
 open PrimeRemainderRationalFold (entryBody fold_row_terminal_error normalizedSeries subst_foldData subst_largeBaseAt terminalCostBody)
 open PrimeRemainderVariableFiniteEuler (observedMean)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 def entryRows (grid : Grid) (horizon U V : PTm 1) (data : SmoothingData) : PTm 2 :=
   multiplyBody (shiftBody (entryBody grid horizon U V data))

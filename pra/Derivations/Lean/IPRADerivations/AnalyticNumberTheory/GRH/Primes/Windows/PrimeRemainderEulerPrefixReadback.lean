@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderEulerPrefixRead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA (shiftBody inst2_shiftBody)
+open LeanProofs.IPRA (shiftBody)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
@@ -20,7 +20,7 @@ open GaussianRationalFiniteSum (sum sum_canonical multiply_body_at sum_multiply 
 open StandardGaussianFiniteFolds (naturalPoint)
 open NonprincipalExponentCoefficient (subst_naturalPoint)
 open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open PrimeRemainderGeometricHinge (lastCutoff arithmeticCoefficient)
 open PrimeRemainderObservedEntryFold (Observation sampledBody directSampledBody sampled_fold_exact_prefix direct_sampled_positive)
 open PrimeRemainderEntryFold (weightedBody)
@@ -29,10 +29,6 @@ open PrimeRemainderEulerWeightReadback (realEulerRow subst_realEulerRow cleared_
 open GaussianHarmonicLogarithmName (clock subst_clock)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem subst_residue {m : ℕ} (σ : Fin n → PTm m) (d q i : PTm n) :
     Syn.subst σ (twistedResidue d q i) = twistedResidue (Syn.subst σ d) (Syn.subst σ q) (Syn.subst σ i) := by

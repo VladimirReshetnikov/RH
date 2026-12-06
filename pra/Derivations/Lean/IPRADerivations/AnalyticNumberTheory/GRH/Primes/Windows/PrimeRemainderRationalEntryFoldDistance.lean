@@ -26,13 +26,9 @@ open PrimeRemainderRationalHinge (originalHinge)
 open SignedGammaGeometricAmplitudeBound (sourceBound subst_sourceBound)
 open SignedGammaSignedSampleJet (source_bound_from_sum)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem entry_row_distance (grid : Grid) (horizon U V W Z : PTm 1) (data : SmoothingData)
     (x i B D E H : PTm n) (hH : Γ ⊢[PRAAx] le one H)

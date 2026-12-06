@@ -34,7 +34,7 @@ open CharacterCyclicRootMultiplication (cyclicProductBudget)
 open GeneratedExponentTables (count subst_count)
 open StandardGaussianFiniteFolds (naturalPoint)
 open NonprincipalExponentCoefficient (subst_naturalPoint)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
 open PrimeRemainderGeometricHinge (lastCutoff)
 open PrimeRemainderObservedEntryFold (Observation)
@@ -47,10 +47,6 @@ open GaussianHarmonicLogarithmName (clock)
 open GammaEulerConstantName (mesh)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (a : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt a x) = scalarAt a (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem subst_characterColumn {m : ℕ} (σ : Fin n → PTm m) (q p t : PTm n) :
     Syn.subst σ (characterColumn q p t) = characterColumn (Syn.subst σ q) (Syn.subst σ p) (Syn.subst σ t) := by

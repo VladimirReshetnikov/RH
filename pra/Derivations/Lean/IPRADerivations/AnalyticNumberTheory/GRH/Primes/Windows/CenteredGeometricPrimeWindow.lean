@@ -17,7 +17,7 @@ open SignedGammaGeometricWeights (central_mass centralScale geometricGrid weight
 open SignedGammaMomentBudget (componentMoment grid_moment_gap_scaled order tailMass)
 open SignedGammaWindow (kernelWeight)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
@@ -37,10 +37,6 @@ def matchingParameters (grid : Grid) (horizon : PTm 1) (data : Data) (x : PTm n)
   (scalarAt grid.denominator x ≐ scalarAt data.grid.denominator x) ⋏
   (scalarAt grid.order x ≐ scalarAt data.grid.order x) ⋏
   (scalarAt horizon x ≐ scalarAt data.horizon x)
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (t : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt t x) = scalarAt t (Syn.subst σ x) := by
-  simp only [scalarAt, Syn.subst_subst]
 
 private def weighted (grid : Grid) (horizon : PTm 1) (f : PTm 2) : PTm 2 :=
   let x := var 1

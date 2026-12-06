@@ -16,13 +16,14 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLambda (lam_d0)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 open CenteredGeometricPrimeMass (largePower prime_body_prefix_sum)
 open CenteredGeometricPrimeMoment (Data common hData)
-open GeometricPrimeCoefficientMass (coefficient_at coefficient_prefix_mass_bound quotient_from_factorial)
+open GeometricPrimeCoefficientMass (coefficient_at quotient_from_factorial)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient hingeMatrix lastCutoff)
-open PrimeRemainderHarmonicBound (SmoothingData logNum smoothedBody smoothedNumerator smoothed_body_formula twistedResidue)
+open PrimeRemainderHarmonicBound (SmoothingData smoothedBody smoothedNumerator smoothed_body_formula
+  twistedResidue)
 open PrimeRemainderRationalHinge (originalHinge)
 open PrimeRemainderWindowPointwiseGrowth (original_hinge_cell_readback original_hinge_zero_suffix)
 open PrimeRemainderWindowRowCutoff (cutoff_kernel_floor large rowCutoff row_cutoff_bounds small)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -34,10 +35,6 @@ def atCutoff (data : SmoothingData) : SmoothingData :=
     cutoff := fstT (var 0)
     mesh := scalarAt data.mesh (sndT (var 0))
     horizon := scalarAt data.horizon (sndT (var 0)) }
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt, Syn.subst_subst]
 
 /-- The other fields of the ordinary prime program keep the original input. -/
 theorem at_cutoff_field (f : PTm 1) (k x : PTm n) :

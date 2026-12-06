@@ -30,7 +30,7 @@ open SignedGammaGeometricTotalAmplitude (totalAmplitude)
 open SignedGammaGeometricWeights (centralScale geometricGrid)
 open SignedGammaMomentBudget (componentMoment order)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -64,10 +64,6 @@ theorem physical_window_columns (grid : Grid) (horizon : PTm 1) (f g : Data) (x 
     (.andI ((read (sourceNeg f)).eqTrans (congrMul (.eqRefl _) raw.andE₂.andE₁))
       (.andI ((read (sourcePos g)).eqTrans (congrMul (.eqRefl _) raw.andE₂.andE₂.andE₁))
         ((read (sourceNeg g)).eqTrans (congrMul (.eqRefl _) raw.andE₂.andE₂.andE₂))))
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt, Syn.subst_subst]
 
 def linearSourceCaps (data : Data) (x C : PTm n) : Fm PTm n :=
   let Z := scalarAt (lastCutoff data.grid data.horizon) x

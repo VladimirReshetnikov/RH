@@ -14,7 +14,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents)
 open GaussianRationalFiniteSum (sum sum_canonical sum_index_congr)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical positive_product qmul qzero subst_qzero zero_represents)
+open GaussianRationalHorner (canonical_unique ofGaussian_canonical positive_product qzero subst_qzero
+  zero_represents)
 open GaussianRationalMatrixFiniteSums (sum_split sum_zero_of_terms zeroTerms)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qzero_canonical)
 open GaussianReciprocalHorner (qadd_zero_right)
@@ -25,13 +26,9 @@ open PrimeRemainderRationalColumnSuffix (small_base_le)
 open PrimeRemainderRationalFold (foldBody foldData fold_row_at normalizedSeries original_prime_series_as_fold subst_foldData)
 open PrimeRemainderRationalHinge (originalHinge reweight)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt (σ : Fin n → PTm m) (s : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt s x) = scalarAt s (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem subst_crossing (σ : Fin n → PTm m) (h : PrimeRemainderGeometricHinge.Hinge) (x : PTm n) :
     Syn.subst σ (crossing h x) = crossing h (Syn.subst σ x) := by

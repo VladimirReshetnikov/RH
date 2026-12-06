@@ -13,21 +13,21 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA (shiftBody inst2_shiftBody)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open GaussianRationalHorner (qmul qadd subst_qmul subst_qadd)
+open GaussianRationalHorner (qmul subst_qmul subst_qadd)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalReciprocal (power bound_congr bounded_product_one)
+open GaussianRationalReciprocal (bound_congr bounded_product_one)
 open GaussianRationalMetric (bounded distanceBounded subst_qsub)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalFiniteSum (sum subst_sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianCoefficientNameBounds (unit_positive)
-open GeneratedExponentTables (count subst_count)
+open GeneratedExponentTables (subst_count)
 open StandardGaussianFiniteFolds (naturalPoint)
 open NonprincipalExponentCoefficient (subst_naturalPoint)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
 open PrimeRemainderGeometricHinge (lastCutoff arithmeticCoefficient)
 open PrimeRemainderObservedEntryFold (Observation sampledBody)
@@ -35,21 +35,16 @@ open PrimeRemainderEntryFold (weightedBody)
 open PrimeRemainderEulerPrefixReadback (selectedBody selected_at sampled_fold_as_euler_prefix)
 open PrimeRemainderEulerWeightReadback (realEulerRow subst_realEulerRow)
 open PrimeRemainderSignedEulerProjection (clearingCount projectedSelector selector_projection)
-open PrimeRemainderTwistColumnFold (columnInput observedBody subst_columnInput)
+open PrimeRemainderTwistColumnFold (subst_columnInput)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
 open RetainedCharacterColumnCancellation (relativeColumnPrecision subst_relativeColumnPrecision)
 open RetainedCharacterColumn (characterColumn columnData)
 open GaussianHarmonicLogarithmName (clock subst_clock)
 open GammaEulerConstantName (mesh)
 open ComplexQuarticVariation (weight weight_bound)
-open RetainedEulerWeightedProduct (logWeight)
 open ComplexPhase (logSample)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (a : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt a x) = scalarAt a (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem subst_characterColumn {m : ℕ} (σ : Fin n → PTm m) (q p t : PTm n) :
     Syn.subst σ (characterColumn q p t) =

@@ -26,13 +26,9 @@ open SignedGammaExponentialRateStep (input)
 open SignedGammaLiteralNodeClock (subst_powerClock)
 open SignedGammaRationalMeshBase (multiplierDenominator multiplierNumerator nodeDenominator nodeNumerator)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem subst_clock {m : ℕ} (σ : Fin n → PTm m) (S a Q N r : PTm n) :
     Syn.subst σ (clock S a Q N r) = clock (Syn.subst σ S) (Syn.subst σ a) (Syn.subst σ Q) (Syn.subst σ N) (Syn.subst σ r) := by
