@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalFiniteSum
 import IPRADerivations.Foundations.BoundedSyntax
 import IPRADerivations.Core.Header
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The actual rational slab interval checker
@@ -112,11 +113,7 @@ def coordinateBox (N l u q : PTm n) : Fm PTm n :=
 theorem coordinate_at (N l u q i : PTm n) (h : Γ ⊢[PRAAx] coordinateBox N l u q)
     (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx]
     rationalLE (entry l i) (entry q i) ⋏ rationalLE (entry q i) (entry u i) := by
-  have ht : Γ ⊢[PRAAx] lt i N ⟶
-      (rationalLE (entry l i) (entry q i) ⋏ rationalLE (entry q i) (entry u i)) := by
-    ipra_simpa_inst [Fm.subst_imp,Fm.subst_and,subst_lt,Analysis.RationalArgmin.subst_rationalLE,
-      subst_entry] using h.allE i
-  exact .impE ht hi
+  ipra_elim h at i with [hi] using [coordinateBox]
 
 /-- The sum inequalities are derived from genuine coordinate inequalities. -/
 theorem dot_interval (N c l u q : PTm n) (h : Γ ⊢[PRAAx] coordinateBox N l u q) :
@@ -127,23 +124,21 @@ theorem dot_interval (N c l u q : PTm n) (h : Γ ⊢[PRAAx] coordinateBox N l u 
         (term productBody (var 0) (pairT (Syn.shift c) (Syn.shift q))) ⋏
        rationalLE (term productBody (var 0) (pairT (Syn.shift c) (Syn.shift q)))
         (term upperBody (var 0) (pairT (Syn.shift c) (pairT (Syn.shift l) (Syn.shift u)))))) := by
-    refine .allI (.impI ?_)
-    have source : Γ.map Fm.shift ⊢[PRAAx] coordinateBox (Syn.shift N) (Syn.shift l) (Syn.shift u) (Syn.shift q) := by
-      simpa only [Fm.shift,subst_coordinateBox,Syn.shift] using h.shift
-    have ih := coordinate_at _ _ _ _ (var 0) source.wk Prf.hyp0
+    ipra_enter [hi] with [h]
+    have ih := coordinate_at _ _ _ _ (var 0) h hi
     have bounds := Analysis.RationalArithmetic.multiply_interval (entry (Syn.shift c) (var 0)) _ _ _
       (Prf.andE₁ ih) (Prf.andE₂ ih)
     exact .andI
       (Analysis.RationalArgmin.rationalLE_congr (lower_at _ _ _ _).eqSymm (product_at _ _ _).eqSymm (Prf.andE₁ bounds))
       (Analysis.RationalArgmin.rationalLE_congr (product_at _ _ _).eqSymm (upper_at _ _ _ _).eqSymm (Prf.andE₂ bounds))
   have low : Γ ⊢[PRAAx] termwiseLE lowerBody productBody N (pairT c (pairT l u)) (pairT c q) := by
-    refine .allI (.impI ?_)
-    have bound := Prf.impE (point.allOpen.wk (ψ := lt (var 0) (Syn.shift N))) Prf.hyp0
-    simpa only [Syn.shift,subst_pairT] using Prf.andE₁ bound
+    unfold termwiseLE
+    ipra_enter [hi]
+    exact Prf.andE₁ (point.allOpen.wk.impE hi)
   have high : Γ ⊢[PRAAx] termwiseLE productBody upperBody N (pairT c q) (pairT c (pairT l u)) := by
-    refine .allI (.impI ?_)
-    have bound := Prf.impE (point.allOpen.wk (ψ := lt (var 0) (Syn.shift N))) Prf.hyp0
-    simpa only [Syn.shift,subst_pairT] using Prf.andE₂ bound
+    unfold termwiseLE
+    ipra_enter [hi]
+    exact Prf.andE₂ (point.allOpen.wk.impE hi)
   exact .andI (sum_monotone _ _ _ _ _ low) (sum_monotone _ _ _ _ _ high)
 
 /-- The numerical interval test for one supplied row and rational bound. -/
@@ -195,20 +190,14 @@ def facetsMember (N F q : PTm n) : Fm PTm n :=
 theorem facet_at (N F l u j : PTm n) (h : Γ ⊢[PRAAx] facetsCertificate N F l u)
     (hj : Γ ⊢[PRAAx] lt j (length F)) : Γ ⊢[PRAAx]
     rowCertificate N (fstT (entry F j)) (sndT (entry F j)) l u := by
-  have ht : Γ ⊢[PRAAx] lt j (length F) ⟶ rowCertificate N (fstT (entry F j)) (sndT (entry F j)) l u := by
-    ipra_simpa_inst [Fm.subst_imp,subst_lt,subst_length,subst_rowCertificate,subst_fstT,subst_sndT,
-      subst_entry] using h.allE j
-  exact .impE ht hj
+  ipra_elim h at j with [hj] using [facetsCertificate]
 
 theorem facets_containment (N F l u q : PTm n)
     (hc : Γ ⊢[PRAAx] facetsCertificate N F l u) (hq : Γ ⊢[PRAAx] coordinateBox N l u q) :
     Γ ⊢[PRAAx] facetsMember N F q := by
-  refine .allI (.impI ?_)
-  have cert : Γ.map Fm.shift ⊢[PRAAx] facetsCertificate (Syn.shift N) (Syn.shift F) (Syn.shift l) (Syn.shift u) := by
-    simpa only [Fm.shift,subst_facetsCertificate,Syn.shift] using hc.shift
-  have point : Γ.map Fm.shift ⊢[PRAAx] coordinateBox (Syn.shift N) (Syn.shift l) (Syn.shift u) (Syn.shift q) := by
-    simpa only [Fm.shift,subst_coordinateBox,Syn.shift] using hq.shift
-  exact row_containment _ _ _ _ _ _ (facet_at _ _ _ _ (var 0) cert.wk Prf.hyp0) point.wk
+  unfold facetsMember
+  ipra_enter [hj] with [hc, hq]
+  exact row_containment _ _ _ _ _ _ (facet_at _ _ _ _ (var 0) hc hj) hq
 
 /-- Literal bounded syntax for the numerical rational interval test. -/
 def rowSyntax (N c b l u : PTm n) : BoundedSyntax.BFm n :=
@@ -265,10 +254,8 @@ no global containment premise or fixed dimension. -/
 theorem accepted_box (N F l u : PTm n) (hc : Γ ⊢[PRAAx] check N F l u ≐ one) : Γ ⊢[PRAAx]
     .all (coordinateBox (Syn.shift N) (Syn.shift l) (Syn.shift u) (var 0) ⟶
       facetsMember (Syn.shift N) (Syn.shift F) (var 0)) := by
-  refine .allI (.impI ?_)
-  have checked : Γ.map Fm.shift ⊢[PRAAx] check (Syn.shift N) (Syn.shift F) (Syn.shift l) (Syn.shift u) ≐ one := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_check,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.shift] using hc.shift
-  exact accepted_containment _ _ _ _ _ checked.wk Prf.hyp0
+  ipra_enter [hq] with [hc]
+  exact accepted_containment _ _ _ _ _ hc hq
 
 /-- Executable numerical metadata for the actual sums, independently of
 the certificate Boolean. -/
@@ -277,18 +264,13 @@ def lowerF : PR 4 := PTm.toPR (lowerSum (var 0) (var 1) (var 2) (var 3))
 def upperF : PR 4 := PTm.toPR (upperSum (var 0) (var 1) (var 2) (var 3))
 
 theorem dot_program (N c q : PTm n) : Γ ⊢[PRAAx] ap3 dotF N c q ≐ dot N c q := by
-  simpa only [dotF,ap3,subst_dot,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using toPR_eq (Γ := Γ) (dot (var 0) (var 1) (var 2) : PTm 3) ![N,c,q]
+  simpa [dotF, ap3] using toPR_eq (Γ := Γ) (dot (var 0) (var 1) (var 2) : PTm 3) ![N,c,q]
 
 theorem lower_program (N c l u : PTm n) : Γ ⊢[PRAAx] app lowerF ![N,c,l,u] ≐ lowerSum N c l u := by
-  simpa only [lowerF,subst_lowerSum,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.cons_val_three,Matrix.head_cons,Matrix.tail_cons] using
-      toPR_eq (Γ := Γ) (lowerSum (var 0) (var 1) (var 2) (var 3) : PTm 4) ![N,c,l,u]
+  simpa [lowerF] using toPR_eq (Γ := Γ) (lowerSum (var 0) (var 1) (var 2) (var 3) : PTm 4) ![N,c,l,u]
 
 theorem upper_program (N c l u : PTm n) : Γ ⊢[PRAAx] app upperF ![N,c,l,u] ≐ upperSum N c l u := by
-  simpa only [upperF,subst_upperSum,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.cons_val_three,Matrix.head_cons,Matrix.tail_cons] using
-      toPR_eq (Γ := Γ) (upperSum (var 0) (var 1) (var 2) (var 3) : PTm 4) ![N,c,l,u]
+  simpa [upperF] using toPR_eq (Γ := Γ) (upperSum (var 0) (var 1) (var 2) (var 3) : PTm 4) ![N,c,l,u]
 
 theorem dot_interval_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     (coordinateBox (var 0) (var 2) (var 3) (var 4) ⟶

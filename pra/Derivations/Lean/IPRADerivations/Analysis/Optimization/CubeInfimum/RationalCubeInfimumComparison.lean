@@ -1,4 +1,6 @@
 import IPRADerivations.Analysis.Optimization.CubeInfimum.RationalCubeInfimumName
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
 
 /-!
 # Finite comparison and uniqueness of the actual cube infimum name
@@ -50,11 +52,9 @@ ipra_subst namedLE [Syn.subst_shift, Syn.shift_subst]
 ipra_subst equivalent
 
 theorem lower_bound_at (A : PR 3) (f : PR 2) (d x z y p q : PTm n) (h : Γ ⊢[PRAAx] lowerBound A f d x z)
-    (hy : Γ ⊢[PRAAx] presentedCube y d) : Γ ⊢[PRAAx] lowerAt A f x z y p q := by
-  have h' := ((h.allE y).allE p).allE q
-  have law : Γ ⊢[PRAAx] presentedCube y d ⟶ lowerAt A f x z y p q := by
-    simpa [lowerBound,Syn.subst_shift,Syn.shift_subst,Syn.shift,Syn.subst_subst,Function.comp_def] using h'
-  exact .impE law hy
+    (hy : Γ ⊢[PRAAx] presentedCube y d) : Γ ⊢[PRAAx] lowerAt A f x z y p q :=
+  .impE (by simpa [lowerBound,Syn.subst_shift,Syn.shift_subst,Syn.shift,Syn.subst_subst,Function.comp_def] using
+    ((h.allE y).allE p).allE q) hy
 
 theorem cube_points_at (b : PR 2) (d y k : PTm n) (h : Γ ⊢[PRAAx] cubePoints b d y) :
     Γ ⊢[PRAAx] presentedCube (ap2 b k y) d := by simpa [cubePoints] using h.allE k
@@ -99,14 +99,9 @@ theorem lower_le_attained_at (A : PR 3) (f g b : PR 2) (d x z u y q t : PTm n)
 theorem lower_le_attained (A : PR 3) (f g b : PR 2) (d x z u y : PTm n)
     (hL : Γ ⊢[PRAAx] lowerBound A f d x z) (hP : Γ ⊢[PRAAx] cubePoints b d y)
     (hA : Γ ⊢[PRAAx] attainment A g b x u y) : Γ ⊢[PRAAx] namedLE f g z u := by
-  refine .allI (.allI ?_)
-  have l : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] lowerBound A f (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift z)) := by
-    simpa only [Fm.shift,subst_lowerBound,Syn.shift] using hL.shift.shift
-  have p : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] cubePoints b (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift y)) := by
-    simpa only [Fm.shift,subst_cubePoints,Syn.shift] using hP.shift.shift
-  have a : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] attainment A g b (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift u)) (Syn.shift (Syn.shift y)) := by
-    simpa only [Fm.shift,subst_attainment,Syn.shift] using hA.shift.shift
-  exact lower_le_attained_at A f g b _ _ _ _ _ (var 1) (var 0) l p a
+  unfold namedLE
+  ipra_enter with [hL, hP, hA]
+  exact lower_le_attained_at A f g b _ _ _ _ _ (var 1) (var 0) hL hP hA
 
 theorem value_unique (A : PR 3) (f g b c : PR 2) (d x z u y v : PTm n)
     (hf : Γ ⊢[PRAAx] lowerBound A f d x z) (hg : Γ ⊢[PRAAx] lowerBound A g d x u)
@@ -124,45 +119,28 @@ theorem point_at (A : PR 3) (mu : PR 2) (d k x : PTm n) : Γ ⊢[PRAAx]
     (toPR_pair_eq (Γ := Γ) (RationalCubeMinimum.minimizer A mu (var 1) (var 0) (var 2)) k d x)
 
 theorem source_cube_points (A : PR 3) (mu : PR 2) (d x : PTm n) : Γ ⊢[PRAAx] cubePoints (pointF A mu) d (data d x) := by
-  refine .allI ?_
-  have eq := point_at (Γ := Γ.map Fm.shift) A mu (Syn.shift d) (var 0) (Syn.shift x)
-  have proof := Prf.eqSubst (Γ := Γ.map Fm.shift) (presentedCube (var 0) (var 1) : Fm PTm 2)
-    ![RationalCubeMinimum.minimizer A mu (Syn.shift d) (var 0) (Syn.shift x),Syn.shift d]
-    ![ap2 (pointF A mu) (var 0) (data (Syn.shift d) (Syn.shift x)),Syn.shift d]
-    (fun i => by fin_cases i; exact eq.eqSymm; exact .eqRefl _)
-    (by simpa using RationalCubeMinimum.minimizer_presented (Γ := Γ.map Fm.shift) A mu (Syn.shift d) (var 0) (Syn.shift x))
-  simpa [Syn.shift,RationalCubeInfimumName.subst_data] using proof
+  unfold cubePoints
+  ipra_enter
+  ipra_eqSubsts (presentedCube (var 0) (var 1) : Fm PTm 2)
+    with [(point_at A mu _ (var 0) _).eqSymm, .eqRefl _]
+    from RationalCubeMinimum.minimizer_presented A mu _ (var 0) _
 
 theorem source_lower_bound (A : PR 3) (mu : PR 2) (d x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) : Γ ⊢[PRAAx] lowerBound A (RationalCubeInfimumName.nameF A mu) d x (data d x) := by
-  refine .allI (.allI (.allI (.impI ?_)))
-  let D := Syn.shift (Syn.shift (Syn.shift d))
-  let X := Syn.shift (Syn.shift (Syn.shift x))
-  let Δ := presentedCube (var 2) D :: ((Γ.map Fm.shift).map Fm.shift).map Fm.shift
-  have c : Δ ⊢[PRAAx] coherence A D X := by
-    simpa only [Δ,D,X,Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift.shift.shift.wk
-  have t : Δ ⊢[PRAAx] continuity A mu D X := by
-    simpa only [Δ,D,X,Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift.shift.shift.wk
-  have h := RationalValueBounds.upper_congr (RationalCubeInfimumName.name_at A mu D (var 0) X).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (RationalCubeInfimumName.value_lower_bound A mu D (var 0) X (var 2) (var 1) c t (Prf.hyp0 : Δ ⊢[PRAAx] presentedCube (var 2) D))
-  simpa only [lowerAt,Δ,D,X,Syn.shift,RationalCubeInfimumName.subst_data] using h
+  unfold lowerBound lowerAt
+  ipra_enter [hy] with [hc, ht]
+  exact RationalValueBounds.upper_congr (RationalCubeInfimumName.name_at A mu _ (var 0) _).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (RationalCubeInfimumName.value_lower_bound A mu _ (var 0) _ (var 2) (var 1) hc ht hy)
 
 theorem source_attainment (A : PR 3) (mu : PR 2) (d x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) : Γ ⊢[PRAAx]
     attainment A (RationalCubeInfimumName.nameF A mu) (pointF A mu) x (data d x) (data d x) := by
-  refine .allI (.allI (.allI ?_))
-  let D := Syn.shift (Syn.shift (Syn.shift d))
-  let X := Syn.shift (Syn.shift (Syn.shift x))
-  let Δ := ((Γ.map Fm.shift).map Fm.shift).map Fm.shift
-  have c : Δ ⊢[PRAAx] coherence A D X := by
-    simpa only [Δ,D,X,Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift.shift.shift
-  have t : Δ ⊢[PRAAx] continuity A mu D X := by
-    simpa only [Δ,D,X,Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift.shift.shift
-  have h := RationalValueBounds.upper_congr
-    (congrAp3 A (point_at A mu D (var 2) X).eqSymm (.eqRefl _) (.eqRefl _))
-    (RationalCubeInfimumName.name_at A mu D (var 1) X).eqSymm (.eqRefl _) (.eqRefl _)
-    (RationalCubeInfimumName.approximate_attainment A mu D (var 2) (var 1) (var 0) X c t)
-  simpa only [attainedAt,sample,Δ,D,X,Syn.shift,RationalCubeInfimumName.subst_data] using h
+  unfold attainment attainedAt sample
+  ipra_enter with [hc, ht]
+  exact RationalValueBounds.upper_congr
+    (congrAp3 A (point_at A mu _ (var 2) _).eqSymm (.eqRefl _) (.eqRefl _))
+    (RationalCubeInfimumName.name_at A mu _ (var 1) _).eqSymm (.eqRefl _) (.eqRefl _)
+    (RationalCubeInfimumName.approximate_attainment A mu _ (var 2) (var 1) (var 0) _ hc ht)
 
 /-- Original source hypotheses alone return the actual regular value and
 actual approximate points with both defining infimum properties. -/

@@ -1,5 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.MinkowskiRationalBoxes
 import IPRADerivations.DiophantineNumberTheory.MinkowskiContentSum
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
 
 /-!
 # Original rational box content and the actual integer cell count
@@ -54,19 +56,15 @@ def partialCount (N B j k : PTm n) : PTm n :=
 
 theorem numeratorBody_at (B j k : PTm n) :
     Γ ⊢[PRAAx] inst2 numeratorBody k (pairT B j) ≐ widthNumerator B j k := by
-  have h := Prf.eqCongr (Γ := Γ) (widthNumerator (var 0) (var 1) (var 2) : PTm 3)
-    (σ := ![fstT (pairT B j),sndT (pairT B j),k]) (σ' := ![B,j,k])
-    (fun i => by fin_cases i; exact fst_pair _ _; exact snd_pair _ _; exact .eqRefl _)
-  simpa only [numeratorBody, inst2, subst_widthNumerator, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using h
+  simp only [numeratorBody, inst2, subst_widthNumerator, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  ipra_congr (widthNumerator (var 0) (var 1) (var 2) : PTm 3) with [fst_pair _ _, snd_pair _ _, .eqRefl k]
 
 theorem denominatorBody_at (B j k : PTm n) :
     Γ ⊢[PRAAx] inst2 denominatorBody k (pairT B j) ≐ widthDenominator B j k := by
-  have h := Prf.eqCongr (Γ := Γ) (widthDenominator (var 0) (var 1) (var 2) : PTm 3)
-    (σ := ![fstT (pairT B j),sndT (pairT B j),k]) (σ' := ![B,j,k])
-    (fun i => by fin_cases i; exact fst_pair _ _; exact snd_pair _ _; exact .eqRefl _)
-  simpa only [denominatorBody, inst2, subst_widthDenominator, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using h
+  simp only [denominatorBody, inst2, subst_widthDenominator, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  ipra_congr (widthDenominator (var 0) (var 1) (var 2) : PTm 3) with [fst_pair _ _, snd_pair _ _, .eqRefl k]
 
 theorem boxNumerator_zero (B j : PTm n) : Γ ⊢[PRAAx] boxNumerator zero B j ≐ one := prod_zero _ _
 theorem boxDenominator_zero (B j : PTm n) : Γ ⊢[PRAAx] boxDenominator zero B j ≐ one := prod_zero _ _
@@ -86,70 +84,41 @@ theorem partialCount_succ (N B j k : PTm n) (hk : Γ ⊢[PRAAx] lt k N) :
 
 /-- Positivity uses the original rational endpoint denominators only. -/
 theorem box_denominator_positive (N B j : PTm n) : Γ ⊢[PRAAx] le one (boxDenominator N B j) := by
-  refine prod_one_le_bounded denominatorBody (pairT B j) N (.allI (.impI ?_))
-  have hp : Γ.map Fm.shift ⊢[PRAAx] le one (widthDenominator (Syn.shift B) (Syn.shift j) (var 0)) :=
-    MinkowskiRationalBoxes.widthDenominator_positive _ _ _
-  have ep : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx]
-      inst2 denominatorBody (var 0) (Syn.shift (pairT B j)) ≐ widthDenominator (Syn.shift B) (Syn.shift j) (var 0) := by
-    simpa only [Syn.shift, subst_pairT] using denominatorBody_at (Syn.shift B) (Syn.shift j) (var 0)
-  exact le_congr (.eqRefl _) ep.eqSymm hp.wk
+  refine prod_one_le_bounded denominatorBody (pairT B j) N ?_
+  ipra_enter [_hk]
+  exact le_congr (.eqRefl _) (denominatorBody_at _ _ _).eqSymm
+    (MinkowskiRationalBoxes.widthDenominator_positive _ _ _)
 
 /-- The induction invariant contains only natural order and one equation of
 actual PR products. No induction on a quantified box correctness predicate. -/
 theorem box_content_clears (N B j : PTm n) (h : Γ ⊢[PRAAx] rationalSides N B)
     (hj : Γ ⊢[PRAAx] lt j (length B)) :
     Γ ⊢[PRAAx] boxDenominator N B j*integerCount N B j ≐ pw (mesh N B) N*boxNumerator N B j := by
+  change Γ ⊢[PRAAx] boxDenominator N B j * partialCount N B j N ≐ pw (mesh N B) N * boxNumerator N B j
   let P : Fm PTm (n + 1) :=
     boxDenominator (var 0) (Syn.shift B) (Syn.shift j) *
       partialCount (Syn.shift N) (Syn.shift B) (Syn.shift j) (var 0) ≐
     pw (mesh (Syn.shift N) (Syn.shift B)) (var 0) * boxNumerator (var 0) (Syn.shift B) (Syn.shift j)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · ipra_ind_simp [P, subst_boxDenominator, subst_partialCount, subst_boxNumerator, subst_ap2, subst_mesh,
-        Syn.subst_inst_shift]
-      exact (congrMul (boxDenominator_zero _ _) (partialCount_zero _ _ _)).eqTrans
-        (congrMul (pw_zero _) (boxNumerator_zero _ _)).eqSymm
-    · ipra_ind_simp [P, subst_boxDenominator, subst_partialCount, subst_boxNumerator, subst_ap2, subst_mesh,
-        subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have guards : Γ.map Fm.shift ⊢[PRAAx] rationalSides (Syn.shift N) (Syn.shift B) := by
-        simpa only [Fm.shift, subst_rationalSides, Syn.shift] using h.shift
-      have bound : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (length (Syn.shift B)) := by
-        simpa only [Fm.shift, subst_lt, subst_length, Syn.shift] using hj.shift
-      have hk : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-      have width := MinkowskiRationalBoxes.integer_width_clears (Syn.shift N) (Syn.shift B) (Syn.shift j) (var 0)
-        bound.wk.wk hk (MinkowskiRationalBoxes.rationalSides_at _ _ _ _ guards.wk.wk bound.wk.wk hk)
-      refine (congrMul (boxDenominator_succ _ _ _) (partialCount_succ _ _ _ _ hk)).eqTrans ?_
-      refine .eqTrans (show Δ ⊢[PRAAx]
-        (boxDenominator (var 0) (Syn.shift B) (Syn.shift j)*widthDenominator (Syn.shift B) (Syn.shift j) (var 0))*
-          (partialCount (Syn.shift N) (Syn.shift B) (Syn.shift j) (var 0)*
-            MinkowskiBoxes.width (fstT (entry (integerBoxes (Syn.shift N) (Syn.shift B)) (Syn.shift j)))
-              (sndT (entry (integerBoxes (Syn.shift N) (Syn.shift B)) (Syn.shift j))) (var 0)) ≐
-        (boxDenominator (var 0) (Syn.shift B) (Syn.shift j)*partialCount (Syn.shift N) (Syn.shift B) (Syn.shift j) (var 0))*
-          (widthDenominator (Syn.shift B) (Syn.shift j) (var 0)*
-            MinkowskiBoxes.width (fstT (entry (integerBoxes (Syn.shift N) (Syn.shift B)) (Syn.shift j)))
-              (sndT (entry (integerBoxes (Syn.shift N) (Syn.shift B)) (Syn.shift j))) (var 0)) from by ipra_ring) ?_
-      refine (congrMul ih width).eqTrans ?_
-      refine .eqTrans (show Δ ⊢[PRAAx]
-        (pw (mesh (Syn.shift N) (Syn.shift B)) (var 0)*boxNumerator (var 0) (Syn.shift B) (Syn.shift j))*
-          (mesh (Syn.shift N) (Syn.shift B)*widthNumerator (Syn.shift B) (Syn.shift j) (var 0)) ≐
-        (pw (mesh (Syn.shift N) (Syn.shift B)) (var 0)*mesh (Syn.shift N) (Syn.shift B))*
-          (boxNumerator (var 0) (Syn.shift B) (Syn.shift j)*widthNumerator (Syn.shift B) (Syn.shift j) (var 0)) from by ipra_ring) ?_
-      exact congrMul (pw_succ _ _).eqSymm (boxNumerator_succ _ _ _).eqSymm
-  simp only [P, Fm.subst_eq, PTm.subst_mul, subst_boxDenominator, subst_partialCount,
-    subst_boxNumerator, subst_ap2, subst_mesh, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at atBound
-  exact atBound
+  ipra_qfind_upto N with P [P]
+  · exact (congrMul (boxDenominator_zero _ _) (partialCount_zero _ _ _)).eqTrans
+      (congrMul (pw_zero _) (boxNumerator_zero _ _)).eqSymm
+  · ipra_step [ih, hk] with [h, hj] using [P]
+    have width := MinkowskiRationalBoxes.integer_width_clears _ _ _ (var 0) hj hk
+      (MinkowskiRationalBoxes.rationalSides_at _ _ _ _ h hj hk)
+    have step1 := congrMul (boxDenominator_succ (var 0) (Syn.shift B) (Syn.shift j))
+      (partialCount_succ (Syn.shift N) (Syn.shift B) (Syn.shift j) (var 0) hk)
+    have step2 := congrMul ih width
+    refine step1.eqTrans (Prf.eqTrans ?_ (step2.eqTrans (Prf.eqTrans ?_
+      (congrMul (pw_succ (mesh (Syn.shift N) (Syn.shift B)) (var 0))
+        (boxNumerator_succ (var 0) (Syn.shift B) (Syn.shift j))).eqSymm))) <;>
+      (try simp only [Syn.shift]; ipra_ring)
 
 /-- Count body is compiled as a fixed PR symbol so its pair-parameter identity
 does not unfold the whole endpoint-conversion program. -/
 def integerCountF : PR 3 := PTm.toPR (integerCount (var 0) (var 1) (var 2))
 
 theorem integerCount_at (N B j : PTm n) : Γ ⊢[PRAAx] ap3 integerCountF N B j ≐ integerCount N B j := by
-  have h := toPR_eq (Γ := Γ) (integerCount (var 0) (var 1) (var 2) : PTm 3) ![N,B,j]
-  simpa only [integerCountF, ap3, subst_integerCount, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using h
+  simpa [integerCountF, ap3] using toPR_eq (Γ := Γ) (integerCount (var 0) (var 1) (var 2) : PTm 3) ![N,B,j]
 
 
 /-- Fixed sum-facing bodies: index j, persistent data pair(N,B). -/
@@ -186,15 +155,14 @@ theorem integerCountSum_succ (N B r : PTm n) :
 
 theorem prefix_integer_count_sum (N B r : PTm n) :
     Γ ⊢[PRAAx] MinkowskiBoxes.prefixCount N (integerBoxes N B) r ≐ integerCountSum N B r := by
-  have all : Γ ⊢[PRAAx] .all
-      (MinkowskiBoxes.prefixCount (Syn.shift N) (integerBoxes (Syn.shift N) (Syn.shift B)) (var 0) ≐
-        integerCountSum (Syn.shift N) (Syn.shift B) (var 0)) := by
-    ipra_qfind (trivial) [MinkowskiBoxes.subst_prefixCount, subst_integerBoxes, subst_integerCountSum]
-    · exact (MinkowskiBoxes.prefixCount_zero _ _).eqTrans (integerCountSum_zero N B).eqSymm
-    · exact (MinkowskiBoxes.prefixCount_succ _ _ _).eqTrans
-        ((congrAdd Prf.hyp0 (.eqRefl _)).eqTrans (integerCountSum_succ _ _ _).eqSymm)
-  ipra_simpa_inst [Fm.subst_eq, MinkowskiBoxes.subst_prefixCount, subst_integerBoxes,
-    subst_integerCountSum] using Prf.allE r all
+  let P : Fm PTm (n + 1) :=
+    MinkowskiBoxes.prefixCount (Syn.shift N) (integerBoxes (Syn.shift N) (Syn.shift B)) (var 0) ≐
+      integerCountSum (Syn.shift N) (Syn.shift B) (var 0)
+  ipra_qfind_at r with P [P]
+  · exact (MinkowskiBoxes.prefixCount_zero _ _).eqTrans (integerCountSum_zero N B).eqSymm
+  · ipra_step [ih] using [P]
+    exact (MinkowskiBoxes.prefixCount_succ _ _ _).eqTrans
+      ((congrAdd ih (.eqRefl _)).eqTrans (integerCountSum_succ _ _ _).eqSymm)
 
 /-- The sum-facing count is the actual concatenated integer point-list count,
 not a separate cardinality quantity assumed equal to it. -/
@@ -241,23 +209,16 @@ from original endpoint positivity and the actual per-box product identity. -/
 theorem content_clearing (N B : PTm n) (h : Γ ⊢[PRAAx] rationalSides N B) :
     Γ ⊢[PRAAx] MinkowskiContentSum.clearing countAt numeratorAt denominatorAt (length B)
       (pw (mesh N B) N) (pairT N B) := by
-  refine .allI (.impI ?_)
-  have guards : Γ.map Fm.shift ⊢[PRAAx] rationalSides (Syn.shift N) (Syn.shift B) := by
-    simpa only [Fm.shift, subst_rationalSides, Syn.shift] using h.shift
-  have identity := box_content_clears (Syn.shift N) (Syn.shift B) (var 0) guards.wk
-    (Prf.hyp0 : lt (var 0) (length (Syn.shift B)) :: Γ.map Fm.shift ⊢[PRAAx] _)
-  have out := (congrMul (denominatorAt_at (Syn.shift N) (Syn.shift B) (var 0))
-    (countAt_at (Syn.shift N) (Syn.shift B) (var 0))).eqTrans
-    (identity.eqTrans (congrMul (.eqRefl _) (numeratorAt_at (Syn.shift N) (Syn.shift B) (var 0)).eqSymm))
-  simpa only [Syn.shift, subst_pairT, subst_ap2, subst_mesh, subst_length] using out
+  unfold MinkowskiContentSum.clearing
+  ipra_enter [hj] with [h]
+  exact (congrMul (denominatorAt_at _ _ (var 0)) (countAt_at _ _ (var 0))).eqTrans
+    ((box_content_clears _ _ (var 0) h hj).eqTrans (congrMul (.eqRefl _) (numeratorAt_at _ _ (var 0)).eqSymm))
 
 theorem content_denominators_positive (N B : PTm n) :
     Γ ⊢[PRAAx] MinkowskiContentSum.positiveDenominators denominatorAt (length B) (pairT N B) := by
-  refine .allI (.impI ?_)
-  have pos : Γ.map Fm.shift ⊢[PRAAx] le one (boxDenominator (Syn.shift N) (Syn.shift B) (var 0)) :=
-    box_denominator_positive _ _ _
-  have out := le_congr (.eqRefl _) (denominatorAt_at (Syn.shift N) (Syn.shift B) (var 0)).eqSymm pos
-  simpa only [Syn.shift, subst_pairT, subst_length] using out.wk
+  unfold MinkowskiContentSum.positiveDenominators
+  ipra_enter [_hj]
+  exact le_congr (.eqRefl _) (denominatorAt_at _ _ (var 0)).eqSymm (box_denominator_positive _ _ _)
 
 theorem content_denominator_positive (N B : PTm n) : Γ ⊢[PRAAx] le one (contentDenominator N B) :=
   MinkowskiContentSum.denominator_positive denominatorAt (length B) (pairT N B) (content_denominators_positive N B)
@@ -304,16 +265,13 @@ def contentDenominatorF : PR 2 := PTm.toPR (contentDenominator (var 0) (var 1))
 def extractorF : PR 2 := PTm.toPR (extractor (var 0) (var 1))
 
 theorem contentNumerator_at (N B : PTm n) : Γ ⊢[PRAAx] ap2 contentNumeratorF N B ≐ contentNumerator N B := by
-  have h := toPR_eq (Γ := Γ) (contentNumerator (var 0) (var 1) : PTm 2) ![N,B]
-  simpa only [contentNumeratorF, ap2, subst_contentNumerator, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using h
+  simpa [contentNumeratorF, ap2] using toPR_eq (Γ := Γ) (contentNumerator (var 0) (var 1) : PTm 2) ![N,B]
 
 theorem contentDenominator_at (N B : PTm n) : Γ ⊢[PRAAx] ap2 contentDenominatorF N B ≐ contentDenominator N B := by
-  have h := toPR_eq (Γ := Γ) (contentDenominator (var 0) (var 1) : PTm 2) ![N,B]
-  simpa only [contentDenominatorF, ap2, subst_contentDenominator, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using h
+  simpa [contentDenominatorF, ap2] using toPR_eq (Γ := Γ) (contentDenominator (var 0) (var 1) : PTm 2) ![N,B]
 
 theorem extractor_at (N B : PTm n) : Γ ⊢[PRAAx] ap2 extractorF N B ≐ extractor N B := by
-  have h := toPR_eq (Γ := Γ) (extractor (var 0) (var 1) : PTm 2) ![N,B]
-  simpa only [extractorF, ap2, subst_extractor, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using h
+  simpa [extractorF, ap2] using toPR_eq (Γ := Γ) (extractor (var 0) (var 1) : PTm 2) ![N,B]
 
 /-- Correctness also names the actual fixed PR2 output program. -/
 theorem rational_program_correct (N B : PTm n) (h : Γ ⊢[PRAAx] rationalSides N B)
@@ -321,13 +279,9 @@ theorem rational_program_correct (N B : PTm n) (h : Γ ⊢[PRAAx] rationalSides 
     (hW : Γ ⊢[PRAAx] lt (contentDenominator N B) (contentNumerator N B)) :
     Γ ⊢[PRAAx] MinkowskiMesh.correct N (mesh N B) (MinkowskiBoxes.boxes N (integerBoxes N B)) (ap2 extractorF N B) := by
   have e := (extractor_at (Γ := Γ) N B).eqSymm
-  exact MinkowskiMesh.good_congr N (mesh N B) (MinkowskiBoxes.boxes N (integerBoxes N B))
-    (fstT (fstT (extractor N B))) (sndT (fstT (extractor N B)))
-    (fstT (sndT (extractor N B))) (sndT (sndT (extractor N B)))
-    (fstT (fstT (ap2 extractorF N B))) (sndT (fstT (ap2 extractorF N B)))
-    (fstT (sndT (ap2 extractorF N B))) (sndT (sndT (ap2 extractorF N B)))
-    (congrFst (congrFst e)) (congrSnd (congrFst e)) (congrFst (congrSnd e)) (congrSnd (congrSnd e))
-    (rational_mesh N B h hd hW)
+  have hr := rational_mesh N B h hd hW
+  ipra_eqSubst (MinkowskiMesh.correct (Syn.shift N) (Syn.shift (mesh N B))
+    (Syn.shift (MinkowskiBoxes.boxes N (integerBoxes N B))) (var 0)) using e, hr
 
 theorem content_count_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2

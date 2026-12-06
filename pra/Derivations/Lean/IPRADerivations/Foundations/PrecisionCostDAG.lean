@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.RationalArithmetic.RationalAlgebra
 import IPRADerivations.Analysis.Inequalities.WeightedComparison.GaussianWeightedErrorBudget
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Foundations.BoundedEnumeration
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual rational budgets on finite topologically ordered dependency graphs
@@ -125,19 +126,19 @@ theorem row_succ (G Eta v : PTm n) : Γ ⊢[PRAAx]
     subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
     Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] at step
   have fields : Γ ⊢[PRAAx] ap4 nextF (fstT (data G Eta)) (sndT (data G Eta)) v (row G Eta v) ≐
-      ap4 nextF G Eta v (row G Eta v) :=
-    congrApp nextF (ts := ![fstT (data G Eta),sndT (data G Eta),v,row G Eta v])
-      (us := ![G,Eta,v,row G Eta v]) (fun i => by
-        fin_cases i; exact fst_pair G Eta; exact snd_pair G Eta; exact .eqRefl v; exact .eqRefl _)
+      ap4 nextF G Eta v (row G Eta v) := by
+    dsimp only [data]
+    ipra_congr (ap4 nextF (var 0) (var 1) (var 2) (var 3) : PTm 4) with
+      [fst_pair G Eta, snd_pair G Eta, .eqRefl v, .eqRefl _]
   exact step.eqTrans (append_congr (.eqRefl _) (singleton_congr (fields.eqTrans (next_at _ _ _ _))))
 
 theorem row_length (G Eta r : PTm n) : Γ ⊢[PRAAx] length (row G Eta r) ≐ r := by
-  have all : Γ ⊢[PRAAx] .all (length (row (Syn.shift G) (Syn.shift Eta) (var 0)) ≐ var 0) := by
-    ipra_qfind (trivial) [SequenceComposition.subst_length, subst_row]
-    · exact (congrFst (row_zero G Eta)).eqTrans SequenceComposition.empty_length
-    · exact (congrFst (row_succ (Syn.shift G) (Syn.shift Eta) (var 0))).eqTrans
-        ((append_length _ _).eqTrans ((congrAdd Prf.hyp0 (singleton_length _)).eqTrans (succ_eq_add_one _).eqSymm))
-  ipra_simpa_inst [Fm.subst_eq,SequenceComposition.subst_length,subst_row] using all.allE r
+  let P : Fm PTm (n + 1) := length (row (Syn.shift G) (Syn.shift Eta) (var 0)) ≐ var 0
+  ipra_qfind_at r with P [P]
+  · exact (congrFst (row_zero G Eta)).eqTrans SequenceComposition.empty_length
+  · ipra_step [ih] using [P]
+    exact (congrFst (row_succ _ _ (var 0))).eqTrans
+      ((append_length _ _).eqTrans ((congrAdd ih (singleton_length _)).eqTrans (succ_eq_add_one _).eqSymm))
 
 theorem row_old (G Eta r w : PTm n) (hw : Γ ⊢[PRAAx] lt w r) : Γ ⊢[PRAAx]
     entry (row G Eta (succ r)) w ≐ entry (row G Eta r) w :=
@@ -154,9 +155,8 @@ theorem row_new (G Eta r : PTm n) : Γ ⊢[PRAAx] entry (row G Eta (succ r)) r �
 theorem next_congr {G G' Eta Eta' v v' R R' : PTm n}
     (hG : Γ ⊢[PRAAx] G ≐ G') (hEta : Γ ⊢[PRAAx] Eta ≐ Eta')
     (hv : Γ ⊢[PRAAx] v ≐ v') (hR : Γ ⊢[PRAAx] R ≐ R') : Γ ⊢[PRAAx]
-    next G Eta v R ≐ next G' Eta' v' R' :=
-  (next_at _ _ _ _).eqSymm.eqTrans ((congrApp nextF (ts := ![G,Eta,v,R]) (us := ![G',Eta',v',R'])
-    (fun i => by fin_cases i; exact hG; exact hEta; exact hv; exact hR)).eqTrans (next_at _ _ _ _))
+    next G Eta v R ≐ next G' Eta' v' R' := by
+  ipra_congr (next (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hG, hEta, hv, hR]
 theorem node_index_congr {v w : PTm n} (G Eta : PTm n) (h : Γ ⊢[PRAAx] v ≐ w) : Γ ⊢[PRAAx]
     node G Eta v ≐ node G Eta w :=
   next_congr (.eqRefl _) (.eqRefl _) h (congrAp2 rowF h (.eqRefl _))
@@ -168,18 +168,19 @@ ipra_subst lookupLaw
 /-- Actual earlier stored entries are stable throughout the whole recursion. -/
 theorem row_lookup (G Eta r w : PTm n) (hw : Γ ⊢[PRAAx] lt w r) : Γ ⊢[PRAAx]
     entry (row G Eta r) w ≐ node G Eta w := by
-  have all : Γ ⊢[PRAAx] .all (lookupLaw (Syn.shift G) (Syn.shift Eta) (Syn.shift w) (var 0)) := by
-    ipra_qfind (⟨lt_QF _ _,trivial⟩) [subst_lookupLaw]
-    · exact .impI (.botE _ (succ_ne_zero' _ ((monus_zero _).eqSymm.eqTrans Prf.hyp0)))
-    · refine .impI ?_
-      refine .orE (Order.lt_succ_cases Prf.hyp0) ?_ ?_
-      · exact (row_old (Syn.shift G) (Syn.shift Eta) (var 0) (Syn.shift w) Prf.hyp0).eqTrans
-          (.impE Prf.hyp1.wk Prf.hyp0)
-      · exact (entry_congr (.eqRefl _) Prf.hyp0).eqTrans
-          ((row_new (Syn.shift G) (Syn.shift Eta) (var 0)).eqTrans
-            (node_index_congr (Syn.shift G) (Syn.shift Eta) Prf.hyp0.eqSymm))
+  let P : Fm PTm (n + 1) := lookupLaw (Syn.shift G) (Syn.shift Eta) (Syn.shift w) (var 0)
   have rule : Γ ⊢[PRAAx] lookupLaw G Eta w r := by
-    ipra_simpa_inst [subst_lookupLaw] using all.allE r
+    ipra_qfind_at r with P (⟨lt_QF _ _, trivial⟩) [P]
+    · exact .impI (.botE _ (succ_ne_zero' _ ((monus_zero _).eqSymm.eqTrans Prf.hyp0)))
+    · unfold lookupLaw
+      ipra_step [ih] using [P]
+      ipra_enter [hlt] with [ih]
+      refine .orE (Order.lt_succ_cases hlt) ?_ ?_
+      · ipra_branch hlt' with [ih]
+        exact (row_old _ _ (var 0) _ hlt').eqTrans (ih.impE hlt')
+      · ipra_branch heq
+        exact (entry_congr (.eqRefl _) heq).eqTrans
+          ((row_new _ _ (var 0)).eqTrans (node_index_congr _ _ heq.eqSymm))
   exact .impE rule hw
 
 def weightF : PR 3 := PTm.toPR (weight (var 0) (var 1) (var 2))
@@ -187,8 +188,8 @@ theorem weight_at (G v w : PTm n) : Γ ⊢[PRAAx] ap3 weightF G v w ≐ weight G
   simpa [weightF,ap3] using toPR_eq (Γ := Γ) (weight (var 0) (var 1) (var 2) : PTm 3) ![G,v,w]
 theorem weight_congr {G G' v v' w w' : PTm n} (hG : Γ ⊢[PRAAx] G ≐ G')
     (hv : Γ ⊢[PRAAx] v ≐ v') (hw : Γ ⊢[PRAAx] w ≐ w') : Γ ⊢[PRAAx]
-    weight G v w ≐ weight G' v' w' :=
-  (weight_at _ _ _).eqSymm.eqTrans ((congrAp3 weightF hG hv hw).eqTrans (weight_at _ _ _))
+    weight G v w ≐ weight G' v' w' := by
+  ipra_congr (weight (var 0) (var 1) (var 2) : PTm 3) with [hG, hv, hw]
 
 theorem weighted_at (G v R w : PTm n) : Γ ⊢[PRAAx]
     Analysis.RationalFiniteSum.term weightedBody w (productData G v R) ≐
@@ -210,14 +211,10 @@ theorem incoming_ext (G v R S : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift v) ⟶ entry (Syn.shift R) (var 0) ≐ entry (Syn.shift S) (var 0))) : Γ ⊢[PRAAx]
     incoming G v R ≐ incoming G v S := by
   apply Analysis.RationalFiniteSum.sum_ext weightedBody weightedBody
-  refine .allI (.impI ?_)
-  have equality := Prf.impE h.allOpen.wk Prf.hyp0
-  have e : (lt (var 0) (Syn.shift v)) :: Γ.map Fm.shift ⊢[PRAAx]
-      Analysis.RationalFiniteSum.term weightedBody (var 0) (productData (Syn.shift G) (Syn.shift v) (Syn.shift R)) ≐
-        Analysis.RationalFiniteSum.term weightedBody (var 0) (productData (Syn.shift G) (Syn.shift v) (Syn.shift S)) :=
-    (weighted_at _ _ _ _).eqTrans ((Analysis.RationalAlgebra.multiply_congr (.eqRefl _) equality).eqTrans
-      (weighted_at _ _ _ _).eqSymm)
-  simpa only [Syn.shift,subst_productData] using rationalEq_of_code e
+  ipra_enter [hw]
+  exact rationalEq_of_code ((weighted_at _ _ _ _).eqTrans
+    ((Analysis.RationalAlgebra.multiply_congr (.eqRefl _) (h.allOpen.wk.impE hw)).eqTrans
+      (weighted_at _ _ _ _).eqSymm))
 
 /-- Source recurrence for the ACTUAL final returned row, not an incoming
 recurrence or an equality between arbitrary sequence codes. -/
@@ -225,12 +222,9 @@ theorem final_recurrence (G Eta N v : PTm n) (hv : Γ ⊢[PRAAx] lt v N) : Γ �
     entry (row G Eta N) v ≐ add (localError Eta v) (incoming G v (row G Eta N)) := by
   refine (row_lookup G Eta N v hv).eqTrans (Analysis.RationalAlgebra.add_congr (.eqRefl _) ?_)
   apply incoming_ext
-  refine .allI (.impI ?_)
-  have range : (lt (var 0) (Syn.shift v)) :: Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift v) (Syn.shift N) := by
-    simpa only [Fm.shift,subst_lt,Syn.shift] using hv.shift.wk
-  simpa only [Syn.shift,subst_row] using
-    (row_lookup (Syn.shift G) (Syn.shift Eta) (Syn.shift v) (var 0) Prf.hyp0).eqTrans
-      (row_lookup (Syn.shift G) (Syn.shift Eta) (Syn.shift N) (var 0) (lt_of_lt_of_le Prf.hyp0 (le_of_lt range))).eqSymm
+  ipra_enter [hw] with [hv]
+  exact (row_lookup _ _ _ (var 0) hw).eqTrans
+    (row_lookup _ _ _ (var 0) (lt_of_lt_of_le hw (le_of_lt hv))).eqSymm
 
 /-- Reuse the existing independent-denominator scalar arithmetic. -/
 theorem fraction_add (a b D : PTm n) (hD : Γ ⊢[PRAAx] le one D) : Γ ⊢[PRAAx]
@@ -293,28 +287,14 @@ ipra_subst sumNonnegativeLaw
 
 theorem sum_nonnegative (A : PTm 2) (N x : PTm n) (h : Γ ⊢[PRAAx] nonnegativeTerms A N x) : Γ ⊢[PRAAx]
     rationalLE zeroCode (sum A N x) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] nonnegativeTerms A (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_nonnegativeTerms,Syn.shift] using h.shift
-  have all : Γ ⊢[PRAAx] .all (sumNonnegativeLaw A (Syn.shift N) (Syn.shift x) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _,le_QF _ _⟩) [subst_sumNonnegativeLaw]
-    · exact .impI (Analysis.RationalArgmin.rationalLE_congr (.eqRefl _) (sum_zero_code A x).eqSymm
-        (Analysis.RationalArgmin.reflexive _))
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) (Syn.shift N) ::
-        sumNonnegativeLaw A (Syn.shift N) (Syn.shift x) (var 0) :: Γ.map Fm.shift
-      have previous : Δ ⊢[PRAAx] rationalLE zeroCode (sum A (var 0) (Syn.shift x)) :=
-        .impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)
-      have gate : Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift N) ⟶
-          rationalLE zeroCode (Analysis.RationalFiniteSum.term A (var 0) (Syn.shift x)) := by
-        ipra_simpa_inst [nonnegativeTerms,Fm.subst_imp,subst_lt,Analysis.RationalArgmin.subst_rationalLE,
-          subst_zeroCode,Analysis.RationalFiniteSum.subst_term] using hs.allE (var 0)
-      have term : Δ ⊢[PRAAx] rationalLE zeroCode (Analysis.RationalFiniteSum.term A (var 0) (Syn.shift x)) :=
-        .impE gate.wk.wk Prf.hyp0
-      exact Analysis.RationalArgmin.rationalLE_congr (.eqRefl _)
-        (Analysis.RationalFiniteSum.sum_succ A (var 0) (Syn.shift x)).eqSymm (add_nonnegative _ _ previous term)
-  have final : Γ ⊢[PRAAx] sumNonnegativeLaw A N x N := by
-    ipra_simpa_inst [subst_sumNonnegativeLaw] using all.allE N
-  exact .impE final (le_refl _)
+  let P : Fm PTm (n + 1) := rationalLE zeroCode (sum A (var 0) (Syn.shift x))
+  ipra_qfind_upto N with P (le_QF _ _) [P]
+  · exact Analysis.RationalArgmin.rationalLE_congr (.eqRefl _) (sum_zero_code A x).eqSymm
+      (Analysis.RationalArgmin.reflexive _)
+  · ipra_step [ih, hk] with [h] using [P]
+    exact Analysis.RationalArgmin.rationalLE_congr (.eqRefl _)
+      (Analysis.RationalFiniteSum.sum_succ A (var 0) _).eqSymm
+      (add_nonnegative _ _ ih (by ipra_elim h at (var 0) with [hk] using [nonnegativeTerms]))
 
 /-- This finite all-bit, not a quantified induction predicate, records
 nonnegativity of every already computed scalar budget. -/
@@ -338,12 +318,9 @@ theorem rows_nonnegative_intro (r R : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶ rationalLE zeroCode (entry (Syn.shift R) (var 0)))) : Γ ⊢[PRAAx]
     rowsNonnegative r R := by
   apply BoundedReflection.all_intro nonnegativeBody
-  refine .allI (.impI ?_)
-  have localOrder := Prf.impE h.allOpen.wk Prf.hyp0
-  have valid : (lt (var 0) (Syn.shift r)) :: Γ.map Fm.shift ⊢[PRAAx]
-      inst2 nonnegativeDefect (var 0) (Syn.shift R) ≐ zero := by
-    simpa only [nonnegative_defect_at,Analysis.RationalArgmin.rationalLE,le] using localOrder
-  exact BoundedEnumeration.kept_of_valid valid
+  ipra_enter [hi]
+  exact BoundedEnumeration.kept_of_valid
+    (by simpa only [Syn.shift, nonnegative_defect_at, Analysis.RationalArgmin.rationalLE, le] using h.allOpen.wk.impE hi)
 
 theorem decode_nonnegative (c : PTm n) : Γ ⊢[PRAAx] rationalLE zeroCode (decodeFraction c) :=
   fraction_nonnegative _ _ (zero_lt_succ _)
@@ -354,41 +331,36 @@ theorem next_nonnegative (G Eta v R : PTm n) (hRows : Γ ⊢[PRAAx] rowsNonnegat
     rationalLE zeroCode (next G Eta v R) := by
   apply add_nonnegative _ _ (error_nonnegative _ _)
   apply sum_nonnegative weightedBody
-  refine .allI (.impI ?_)
-  have hs : Γ.map Fm.shift ⊢[PRAAx] rowsNonnegative (Syn.shift v) (Syn.shift R) := by
-    simpa only [Fm.shift,subst_rowsNonnegative,Syn.shift] using hRows.shift
-  have actual := Analysis.RationalArgmin.rationalLE_congr (.eqRefl _)
-    (weighted_at (Γ := lt (var 0) (Syn.shift v) :: Γ.map Fm.shift) (Syn.shift G) (Syn.shift v) (Syn.shift R) (var 0)).eqSymm
-      (multiply_nonnegative _ _ (weight_nonnegative _ _ _) (rows_nonnegative_at _ _ _ hs.wk Prf.hyp0))
-  simpa only [Syn.shift,subst_productData] using actual
+  unfold nonnegativeTerms
+  ipra_enter [hw] with [hRows]
+  exact Analysis.RationalArgmin.rationalLE_congr (.eqRefl _) (weighted_at _ _ _ (var 0)).eqSymm
+    (multiply_nonnegative _ _ (weight_nonnegative _ _ _) (rows_nonnegative_at _ _ _ hRows hw))
 
 theorem new_entry_nonnegative (G Eta r w : PTm n)
     (hRows : Γ ⊢[PRAAx] rowsNonnegative r (row G Eta r)) (hw : Γ ⊢[PRAAx] lt w (succ r)) : Γ ⊢[PRAAx]
     rationalLE zeroCode (entry (row G Eta (succ r)) w) := by
   refine .orE (Order.lt_succ_cases hw) ?_ ?_
-  · exact Analysis.RationalArgmin.rationalLE_congr (.eqRefl _) (row_old G Eta r w Prf.hyp0).eqSymm
-      (rows_nonnegative_at _ _ _ hRows.wk Prf.hyp0)
-  · have e : ((w ≐ r) :: Γ) ⊢[PRAAx] entry (row G Eta (succ r)) w ≐ node G Eta r :=
-      (entry_congr (.eqRefl _) Prf.hyp0).eqTrans (row_new G Eta r)
-    exact Analysis.RationalArgmin.rationalLE_congr (.eqRefl _) e.eqSymm (next_nonnegative G Eta r _ hRows).wk
+  · ipra_branch hlt with [hRows]
+    exact Analysis.RationalArgmin.rationalLE_congr (.eqRefl _) (row_old G Eta r w hlt).eqSymm
+      (rows_nonnegative_at _ _ _ hRows hlt)
+  · ipra_branch heq with [hRows]
+    have e := (entry_congr (.eqRefl (row G Eta (succ r))) heq).eqTrans (row_new G Eta r)
+    exact Analysis.RationalArgmin.rationalLE_congr (.eqRefl _) e.eqSymm (next_nonnegative G Eta r _ hRows)
 
 theorem rows_nonnegative_step (G Eta r : PTm n) (hRows : Γ ⊢[PRAAx] rowsNonnegative r (row G Eta r)) : Γ ⊢[PRAAx]
     rowsNonnegative (succ r) (row G Eta (succ r)) := by
   apply rows_nonnegative_intro
-  refine .allI (.impI ?_)
-  have hs : Γ.map Fm.shift ⊢[PRAAx] rowsNonnegative (Syn.shift r) (row (Syn.shift G) (Syn.shift Eta) (Syn.shift r)) := by
-    simpa only [Fm.shift,subst_rowsNonnegative,subst_row,Syn.shift] using hRows.shift
-  simpa only [Syn.shift,subst_row,ConciseIPRA.PTm.subst_succ] using
-    new_entry_nonnegative (Syn.shift G) (Syn.shift Eta) (Syn.shift r) (var 0) hs.wk Prf.hyp0
+  ipra_enter [hw] with [hRows]
+  exact new_entry_nonnegative _ _ _ (var 0) hRows hw
 
 /-- Genuine QF induction on the actual finite universal bit derives all
 budget nonnegativity; it is never supplied as an incoming invariant. -/
 theorem rows_nonnegative (G Eta r : PTm n) : Γ ⊢[PRAAx] rowsNonnegative r (row G Eta r) := by
-  have all : Γ ⊢[PRAAx] .all (rowsNonnegative (var 0) (row (Syn.shift G) (Syn.shift Eta) (var 0))) := by
-    ipra_qfind (trivial) [subst_rowsNonnegative, subst_row]
-    · exact BoundedReflection.allB_zero nonnegativeBody _
-    · exact rows_nonnegative_step _ _ _ Prf.hyp0
-  ipra_simpa_inst [subst_rowsNonnegative,subst_row] using all.allE r
+  let P : Fm PTm (n + 1) := rowsNonnegative (var 0) (row (Syn.shift G) (Syn.shift Eta) (var 0))
+  ipra_qfind_at r with P [P]
+  · exact BoundedReflection.allB_zero nonnegativeBody _
+  · ipra_step [ih] using [P]
+    exact rows_nonnegative_step _ _ _ ih
 
 theorem zero_fst : Γ ⊢[PRAAx] fstT (zero : PTm n) ≐ zero :=
   Prf.fstE (show Γ ⊢[PRAAx] zero ≐ pairT zero zero by unfold pairT; ipra_ring)
