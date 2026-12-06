@@ -21,6 +21,12 @@ private def shifted (a : PTm n) (m : ZT n) : PTm n := m.pos+pred a*m.neg+quo a t
 /-- The shear carries the half middle coefficient to a centered residue. -/
 def amount (a : PTm n) (m : ZT n) : ZT n := ZT.ofNat m.neg-ZT.ofNat (quo (shifted a m) a)
 
+@[simp] theorem subst_amount {k : ℕ} (σ : Fin n → PTm k) (a : PTm n) (m : ZT n) :
+    (amount a m).subst σ = amount (Syn.subst σ a) (m.subst σ) := by
+  unfold amount
+  rw [ZT.subst_sub, ZT.subst_ofNat, ZT.subst_ofNat]
+  simp [shifted, ZT.subst]
+
 def centered (a : PTm n) (f : Form n) : Form n := shear f (amount a f.middleHalf)
 
 private theorem residue (a : PTm n) (m : ZT n) (ha : Γ ⊢[PRAAx] le one a) :
