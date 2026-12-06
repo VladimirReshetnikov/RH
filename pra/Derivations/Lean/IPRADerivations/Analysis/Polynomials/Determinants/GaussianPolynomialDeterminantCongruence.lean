@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalPolynomialDeterminantTermsGaussianEmbedding
 import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminant
 
@@ -37,10 +38,8 @@ ipra_subst matrixEntries [Syn.subst_shift, Syn.shift_subst]
 theorem matrix_entries_at (M P m L r j : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m L)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] entriesEqual (cell M r j) (cell P r j) (succ L) := by
-  have rows : Γ ⊢[PRAAx] lt r m ⟶ rowEntries M P m L r := by simpa [matrixEntries] using h.allE r
-  have cells : Γ ⊢[PRAAx] lt j m ⟶ entriesEqual (cell M r j) (cell P r j) (succ L) := by
-    simpa [rowEntries] using (Prf.impE rows hr).allE j
-  exact .impE cells hj
+  have rows : Γ ⊢[PRAAx] rowEntries M P m L r := by ipra_elim h at r with [hr] using [matrixEntries]
+  ipra_elim rows at j with [hj] using [rowEntries]
 
 theorem factor_entries (M P m L w j : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m L)
     (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] entriesEqual (factor M m w j) (factor P m w j) (succ L) :=
@@ -55,10 +54,9 @@ private theorem padded_at {C D L i : PTm n} (h : Γ ⊢[PRAAx] entriesEqual C D 
 
 theorem padded_entries (C D L k : PTm n) (h : Γ ⊢[PRAAx] entriesEqual C D (succ L)) :
     Γ ⊢[PRAAx] paddedEqual C D L L k := by
-  refine .allI (.impI ?_)
-  have sh : Γ.map Fm.shift ⊢[PRAAx] entriesEqual (Syn.shift C) (Syn.shift D) (succ (Syn.shift L)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  simpa only [Syn.shift] using padded_at (i := var 0) sh.wk
+  unfold paddedEqual
+  ipra_enter [_hi] with [h]
+  exact padded_at (i := var 0) h
 
 def stageEntries (M P m L w j : PTm n) : Fm PTm n :=
   entriesEqual (stage M m L w j) (stage P m L w j) (succ (j*L))
@@ -68,10 +66,9 @@ ipra_subst stageEntries
 ipra_subst stageLaw
 
 theorem stage_base (M P m L w : PTm n) : Γ ⊢[PRAAx] stageEntries M P m L w zero := by
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,GaussianPolynomialDeterminantTerms.subst_stage,ConciseIPRA.PTm.subst_zero] using
-    entry_congr ((stage_zero (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w)).eqTrans
-      (stage_zero (Syn.shift P) (Syn.shift m) (Syn.shift L) (Syn.shift w)).eqSymm) (.eqRefl (var 0))
+  unfold stageEntries entriesEqual
+  ipra_enter [_hi]
+  exact entry_congr ((stage_zero _ _ _ _).eqTrans (stage_zero _ _ _ _).eqSymm) (.eqRefl (var 0))
 
 theorem stage_step_at (M P m L w j s : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m L) (hj : Γ ⊢[PRAAx] lt j m)
     (ih : Γ ⊢[PRAAx] stageEntries M P m L w j) (hs : Γ ⊢[PRAAx] le s (succ j*L)) :
@@ -88,16 +85,9 @@ theorem stage_step_at (M P m L w j s : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M
 
 theorem stage_step (M P m L w j : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m L) (hj : Γ ⊢[PRAAx] lt j m)
     (ih : Γ ⊢[PRAAx] stageEntries M P m L w j) : Γ ⊢[PRAAx] stageEntries M P m L w (succ j) := by
-  refine .allI (.impI ?_)
-  have hj' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hj.shift
-  have h' : Γ.map Fm.shift ⊢[PRAAx] matrixEntries (Syn.shift M) (Syn.shift P) (Syn.shift m) (Syn.shift L) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have ih' : Γ.map Fm.shift ⊢[PRAAx] stageEntries (Syn.shift M) (Syn.shift P) (Syn.shift m) (Syn.shift L)
-      (Syn.shift w) (Syn.shift j) := by simpa [Fm.shift,Syn.shift] using ih.shift
-  have hs : lt (var 0) (succ (succ (Syn.shift j)*Syn.shift L)) :: Γ.map Fm.shift ⊢[PRAAx]
-      le (var 0) (succ (Syn.shift j)*Syn.shift L) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  simpa only [Syn.shift,GaussianPolynomialDeterminantTerms.subst_stage,ConciseIPRA.PTm.subst_succ,PTm.subst_mul] using
-    stage_step_at (Syn.shift M) (Syn.shift P) (Syn.shift m) (Syn.shift L) (Syn.shift w) (Syn.shift j) (var 0) h'.wk hj'.wk ih'.wk hs
+  unfold stageEntries entriesEqual
+  ipra_enter [hi] with [h, hj, ih]
+  exact stage_step_at _ _ _ _ _ _ (var 0) h hj ih ((succ_monus_succ _ _).eqSymm.eqTrans hi)
 
 def stageSyntax (M P m L w j : PTm n) : BFm n := .imp (.le j m) (.all (succ (j*L)) (.eq
   (entry (Syn.shift (stage M m L w j)) (var 0)) (entry (Syn.shift (stage P m L w j)) (var 0))))
@@ -108,15 +98,14 @@ theorem stage_congruence (M P m L w j : PTm n) (h : Γ ⊢[PRAAx] matrixEntries 
   let S := stageSyntax (Syn.shift M) (Syn.shift P) (Syn.shift m) (Syn.shift L) (Syn.shift w) (var 0)
   have h' : Γ.map Fm.shift ⊢[PRAAx] matrixEntries (Syn.shift M) (Syn.shift P) (Syn.shift m) (Syn.shift L) := by
     simpa [Fm.shift,Syn.shift] using h.shift
-  have all : Γ ⊢[PRAAx] .all (stageLaw (Syn.shift M) (Syn.shift P) (Syn.shift m) (Syn.shift L) (Syn.shift w) (var 0)) := by
-    change Γ ⊢[PRAAx] .all (formula S)
+  have all : Γ ⊢[PRAAx] .all (formula S) := by
     apply Foundations.BoundedSyntaxInduction.induction S
     · simp only [S,stage_formula,subst_stageLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
       exact .impI (stage_base M P m L w).wk
     · simp only [S,stage_formula,subst_stageLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
       exact .impI (stage_step _ _ _ _ _ _ h'.wk.wk Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)))
   have gate : Γ ⊢[PRAAx] stageLaw M P m L w j := by
-    simpa only [subst_stageLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j
+    simpa only [S,stage_formula,subst_stageLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j
   exact .impE gate hj
 
 theorem term_congruence (M P m L w s : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m L)
@@ -128,23 +117,13 @@ theorem term_congruence (M P m L w s : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M
 theorem sum_congruence (M P m L t s : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m L)
     (hs : Γ ⊢[PRAAx] le s (m*L)) : Γ ⊢[PRAAx]
     GaussianPolynomialDeterminant.coefficientSum M m L t s ≐ GaussianPolynomialDeterminant.coefficientSum P m L t s := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ t _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift t) :: Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] matrixEntries (Syn.shift M) (Syn.shift P) (Syn.shift m) (Syn.shift L) := by
-    simpa [Δ,Fm.shift,Syn.shift] using h.shift.wk
-  have hs' : Δ ⊢[PRAAx] le (Syn.shift s) (Syn.shift m*Syn.shift L) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hs.shift.wk
-  have left := GaussianPolynomialDeterminant.coefficient_body_at (Γ := Δ)
-    (Syn.shift M) (Syn.shift m) (Syn.shift L) (var 0) (Syn.shift s)
-  have right := GaussianPolynomialDeterminant.coefficient_body_at (Γ := Δ)
-    (Syn.shift P) (Syn.shift m) (Syn.shift L) (var 0) (Syn.shift s)
-  let w := GaussianPolynomialDeterminant.wordCode (Syn.shift m) (var 0)
-  have sameEntries := stage_congruence _ _ _ _ w (Syn.shift m) h' (le_refl _)
-  have same : Δ ⊢[PRAAx]
-      GaussianPolynomialDeterminant.coefficientTerm (Syn.shift M) (Syn.shift m) (Syn.shift L) (var 0) (Syn.shift s) ≐
-      GaussianPolynomialDeterminant.coefficientTerm (Syn.shift P) (Syn.shift m) (Syn.shift L) (var 0) (Syn.shift s) :=
-    qmul_congr (.eqRefl _) (entry_equal_at _ _ _ _ sameEntries ((succ_monus_succ _ _).eqTrans hs'))
-  simpa [Δ,Syn.shift] using left.eqTrans (same.eqTrans right.eqSymm)
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ t _ _ ?_
+  ipra_enter [_hi] with [h, hs]
+  let i : PTm (n + 1) := var 0
+  have sameEntries := stage_congruence _ _ _ _ (GaussianPolynomialDeterminant.wordCode (Syn.shift m) i) (Syn.shift m) h (le_refl _)
+  exact (GaussianPolynomialDeterminant.coefficient_body_at _ _ _ i _).eqTrans
+    ((qmul_congr (.eqRefl _) (entry_equal_at _ _ _ _ sameEntries ((succ_monus_succ _ _).eqTrans hs))).eqTrans
+      (GaussianPolynomialDeterminant.coefficient_body_at _ _ _ i _).eqSymm)
 
 theorem determinant_coefficient (M P m L s : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m L)
     (hs : Γ ⊢[PRAAx] le s (m*L)) : Γ ⊢[PRAAx]

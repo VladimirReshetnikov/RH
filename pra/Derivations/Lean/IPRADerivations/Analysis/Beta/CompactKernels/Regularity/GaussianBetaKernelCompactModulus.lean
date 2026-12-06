@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Beta.CompactKernels.Regularity.GaussianBetaKernelLipschitz
 import IPRADerivations.Analysis.Euler.CompactExhaustion.ParameterBounds.GaussianEulerCompactPowerVariation
 import IPRADerivations.Analysis.Beta.CompactKernels.Regularity.GaussianBetaKernelGridComparison
@@ -105,18 +106,10 @@ theorem evaluator_rate (t u z R B E T N A D : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hTN : Γ ⊢[PRAAx] le T N) : Γ ⊢[PRAAx]
     independentRate (GaussianCompactRiemannName.evaluatorName evaluatorF) (GaussianCompactRiemannName.evaluatorName evaluatorF)
       (GaussianCompactRiemannName.nameData t (sampleDataBeta z B N)) (GaussianCompactRiemannName.nameData u (sampleDataBeta z B N)) (lipschitz R E T*A) D := by
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] input (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R))
-      (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift E)) (Syn.shift (Syn.shift T))
-      (fstT (Syn.shift (Syn.shift t))) (sndT (Syn.shift (Syn.shift t))) (fstT (Syn.shift (Syn.shift u))) (sndT (Syn.shift (Syn.shift u)))
-      (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift D)) := by simpa [Fm.shift,Syn.shift] using h.shift.shift
-  have ns : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift N)) := by simpa [Fm.shift,Syn.shift] using hN.shift.shift
-  have ts : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le (Syn.shift (Syn.shift T)) (Syn.shift (Syn.shift N)) := by simpa [Fm.shift,Syn.shift] using hTN.shift.shift
-  refine .allI (.allI ?_)
-  simpa only [independentRate,GaussianCompactRiemannName.subst_nameData,GaussianBetaKernelGridComparison.subst_sampleDataBeta,
-    subst_lipschitz,PTm.subst_mul,Syn.shift] using
-    distance_congr (wrapped_at (var 1) (Syn.shift (Syn.shift t)) (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift N))).eqSymm
-      (wrapped_at (var 0) (Syn.shift (Syn.shift u)) (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift N))).eqSymm
-      (.eqRefl _) (.eqRefl _) (row_distance (var 1) (var 0) _ _ _ _ _ _ _ _ _ _ _ _ hs ns ts)
+  unfold independentRate
+  ipra_enter with [h, hN, hTN]
+  exact distance_congr (wrapped_at (var 1) _ _ _ _).eqSymm (wrapped_at (var 0) _ _ _ _).eqSymm
+    (.eqRefl _) (.eqRefl _) (row_distance (var 1) (var 0) _ _ _ _ _ _ _ _ _ _ _ _ h hN hTN)
 
 theorem local_modulus_at (z R B E T a C N t u A D : PTm n) (hz : Γ ⊢[PRAAx] compactSource z R B E T a C N)
     (hD : Γ ⊢[PRAAx] le one D) (ht : Γ ⊢[PRAAx] GaussianCompactRiemannName.inside a C E t)
@@ -130,20 +123,9 @@ theorem local_modulus_at (z R B E T a C N t u A D : PTm n) (hz : Γ ⊢[PRAAx] c
 
 theorem sampled_modulus (z R B E T a C N : PTm n) (h : Γ ⊢[PRAAx] compactSource z R B E T a C N) : Γ ⊢[PRAAx]
     GaussianCompactRiemannName.sampledModulus evaluatorF a C E (lipschitz R E T) (sampleDataBeta z B N) := by
-  have hs : (((Γ.map Fm.shift).map Fm.shift).map Fm.shift).map Fm.shift ⊢[PRAAx]
-      compactSource (Syn.shift (Syn.shift (Syn.shift (Syn.shift z)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift R))))
-        (Syn.shift (Syn.shift (Syn.shift (Syn.shift B)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift E))))
-        (Syn.shift (Syn.shift (Syn.shift (Syn.shift T)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift a))))
-        (Syn.shift (Syn.shift (Syn.shift (Syn.shift C)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift N)))) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift.shift.shift
-  refine .allI (.allI (.allI (.allI (.impI (.impI (.impI (.impI ?_)))))))
-  simpa only [GaussianCompactRiemannName.localBody,GaussianBetaKernelGridComparison.subst_sampleDataBeta,subst_lipschitz,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using
-    local_modulus_at (Syn.shift (Syn.shift (Syn.shift (Syn.shift z)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift R))))
-      (Syn.shift (Syn.shift (Syn.shift (Syn.shift B)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift E))))
-      (Syn.shift (Syn.shift (Syn.shift (Syn.shift T)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift a))))
-      (Syn.shift (Syn.shift (Syn.shift (Syn.shift C)))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift N))))
-      (var 3) (var 2) (var 1) (var 0) hs.wk.wk.wk.wk Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0
+  unfold GaussianCompactRiemannName.sampledModulus GaussianCompactRiemannName.localBody
+  ipra_enter [hD, ht, hu, hd] with [h]
+  exact local_modulus_at _ _ _ _ _ _ _ _ (var 3) (var 2) (var 1) (var 0) h hD ht hu hd
 
 theorem compact_input (z R B E T a C N : PTm n) (h : Γ ⊢[PRAAx] compactSource z R B E T a C N) : Γ ⊢[PRAAx]
     GaussianCompactRiemannName.input evaluatorF a C E (lipschitz R E T) T (sampleDataBeta z B N) :=

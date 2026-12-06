@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalLowCoefficientConvolution
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 
@@ -39,67 +40,36 @@ theorem jet_formula (P N Q M H : PTm n) : formula (jetSyntax P N Q M H) = jetEqu
 theorem jet_at (P N Q M H e : PTm n) (h : Γ ⊢[PRAAx] jetEqual P N Q M H)
     (he : Γ ⊢[PRAAx] le e H) : Γ ⊢[PRAAx]
     exponentCoefficient P N e ≐ exponentCoefficient Q M e := by
-  have gate : Γ ⊢[PRAAx] lt e (succ H) ⟶ exponentCoefficient P N e ≐ exponentCoefficient Q M e := by
-    simpa only [jetEqual,Fm.subst_imp,Fm.subst_eq,subst_lt,PTm.subst_succ,
-      GaussianRationalLowCoefficientConvolution.subst_exponentCoefficient,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE e
-  exact Prf.impE gate ((succ_monus_succ _ _).eqTrans he)
+  ipra_elim h at e with [Order.lt_succ_of_le he] using [jetEqual]
 
 theorem product_reader (P N Q M P' N' Q' M' H e : PTm n)
     (hP : Γ ⊢[PRAAx] jetEqual P N P' N' H) (hQ : Γ ⊢[PRAAx] jetEqual Q M Q' M' H)
     (he : Γ ⊢[PRAAx] le e H) (hN : Γ ⊢[PRAAx] le e N) (hM : Γ ⊢[PRAAx] le e M)
     (hN' : Γ ⊢[PRAAx] le e N') (hM' : Γ ⊢[PRAAx] le e M') : Γ ⊢[PRAAx]
     exponentCoefficient (product P Q N M) (N+M) e ≐ exponentCoefficient (product P' Q' N' M') (N'+M') e := by
-  have hp : Γ.map Fm.shift ⊢[PRAAx] jetEqual (Syn.shift P) (Syn.shift N) (Syn.shift P') (Syn.shift N') (Syn.shift H) := by
-    simpa only [Fm.shift,subst_jetEqual,Syn.shift] using hP.shift
-  have hq : Γ.map Fm.shift ⊢[PRAAx] jetEqual (Syn.shift Q) (Syn.shift M) (Syn.shift Q') (Syn.shift M') (Syn.shift H) := by
-    simpa only [Fm.shift,subst_jetEqual,Syn.shift] using hQ.shift
-  have eh : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift H) := by simpa [Fm.shift,Syn.shift] using he.shift
-  have en : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hN.shift
-  have em : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift M) := by simpa [Fm.shift,Syn.shift] using hM.shift
-  have en' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift N') := by simpa [Fm.shift,Syn.shift] using hN'.shift
-  have em' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift M') := by simpa [Fm.shift,Syn.shift] using hM'.shift
-  have sums : Γ ⊢[PRAAx] cauchySum P Q N M e ≐ cauchySum P' Q' N' M' e := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded termBody termBody (succ e) (data P Q N M e) (data P' Q' N' M' e)
-      (.allI (.impI ?_))
-    let Δ := lt (var 0) (succ (Syn.shift e)) :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] le (var 0) (Syn.shift e) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-    have hj : Δ ⊢[PRAAx] le (monus (Syn.shift e) (var 0)) (Syn.shift e) :=
-      GaussianRationalMonicReconstruction.monus_le_left _ _
-    have left : Δ ⊢[PRAAx] entry (Syn.shift P) (monus (Syn.shift N) (var 0)) ≐
-        entry (Syn.shift P') (monus (Syn.shift N') (var 0)) :=
-      (exponent_inside _ _ _ (le_trans hi en.wk)).eqSymm.eqTrans
-        ((jet_at _ _ _ _ _ _ hp.wk (le_trans hi eh.wk)).eqTrans (exponent_inside _ _ _ (le_trans hi en'.wk)))
-    have right : Δ ⊢[PRAAx] entry (Syn.shift Q) (monus (Syn.shift M) (monus (Syn.shift e) (var 0))) ≐
-        entry (Syn.shift Q') (monus (Syn.shift M') (monus (Syn.shift e) (var 0))) :=
-      (exponent_inside _ _ _ (le_trans hj em.wk)).eqSymm.eqTrans
-        ((jet_at _ _ _ _ _ _ hq.wk (le_trans hj eh.wk)).eqTrans (exponent_inside _ _ _ (le_trans hj em'.wk)))
-    simpa only [Δ,Syn.shift,PTm.subst_succ,GaussianRationalLowCoefficientConvolution.subst_data] using
-      (term_at (Γ := Δ) (Syn.shift P) (Syn.shift Q) (Syn.shift N) (Syn.shift M) (Syn.shift e) (var 0)).eqTrans
-        ((qmul_congr left right).eqTrans
-          (term_at (Syn.shift P') (Syn.shift Q') (Syn.shift N') (Syn.shift M') (Syn.shift e) (var 0)).eqSymm)
-  exact (GaussianRationalLowCoefficientConvolution.product_exponent P Q N M e hN hM).eqTrans
-    (sums.eqTrans (GaussianRationalLowCoefficientConvolution.product_exponent P' Q' N' M' e hN' hM').eqSymm)
+  refine (GaussianRationalLowCoefficientConvolution.product_exponent P Q N M e hN hM).eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded termBody termBody (succ e) (data P Q N M e) (data P' Q' N' M' e) ?_).eqTrans
+      (GaussianRationalLowCoefficientConvolution.product_exponent P' Q' N' M' e hN' hM').eqSymm)
+  unfold GaussianRationalFiniteSum.termsEqual
+  ipra_enter [hi0] with [hP, hQ, he, hN, hM, hN', hM']
+  have hi := Order.le_of_lt_succ hi0
+  have left := (exponent_inside _ _ _ (le_trans hi hN)).eqSymm.eqTrans
+    ((jet_at _ _ _ _ _ _ hP (le_trans hi he)).eqTrans (exponent_inside _ _ _ (le_trans hi hN')))
+  have right := (exponent_inside _ _ _ (le_trans (GaussianRationalMonicReconstruction.monus_le_left _ (var 0)) hM)).eqSymm.eqTrans
+    ((jet_at _ _ _ _ _ _ hQ (le_trans (GaussianRationalMonicReconstruction.monus_le_left _ (var 0)) he)).eqTrans
+      (exponent_inside _ _ _ (le_trans (GaussianRationalMonicReconstruction.monus_le_left _ (var 0)) hM')))
+  exact (term_at _ _ _ _ _ (var 0)).eqTrans ((qmul_congr left right).eqTrans (term_at _ _ _ _ _ (var 0)).eqSymm)
 
 theorem product_jet (P N Q M P' N' Q' M' H : PTm n)
     (hP : Γ ⊢[PRAAx] jetEqual P N P' N' H) (hQ : Γ ⊢[PRAAx] jetEqual Q M Q' M' H)
     (hN : Γ ⊢[PRAAx] le H N) (hM : Γ ⊢[PRAAx] le H M)
     (hN' : Γ ⊢[PRAAx] le H N') (hM' : Γ ⊢[PRAAx] le H M') : Γ ⊢[PRAAx]
     jetEqual (product P Q N M) (N+M) (product P' Q' N' M') (N'+M') H := by
-  have hp : Γ.map Fm.shift ⊢[PRAAx] jetEqual (Syn.shift P) (Syn.shift N) (Syn.shift P') (Syn.shift N') (Syn.shift H) := by
-    simpa only [Fm.shift,subst_jetEqual,Syn.shift] using hP.shift
-  have hq : Γ.map Fm.shift ⊢[PRAAx] jetEqual (Syn.shift Q) (Syn.shift M) (Syn.shift Q') (Syn.shift M') (Syn.shift H) := by
-    simpa only [Fm.shift,subst_jetEqual,Syn.shift] using hQ.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift H) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hN.shift
-  have hm : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift H) (Syn.shift M) := by simpa [Fm.shift,Syn.shift] using hM.shift
-  have hn' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift H) (Syn.shift N') := by simpa [Fm.shift,Syn.shift] using hN'.shift
-  have hm' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift H) (Syn.shift M') := by simpa [Fm.shift,Syn.shift] using hM'.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift H)) :: Γ.map Fm.shift
-  have he : Δ ⊢[PRAAx] le (var 0) (Syn.shift H) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  simpa only [jetEqual,Syn.shift,PTm.subst_add,GaussianRationalPolynomialProduct.subst_product] using
-    product_reader (Syn.shift P) (Syn.shift N) (Syn.shift Q) (Syn.shift M)
-      (Syn.shift P') (Syn.shift N') (Syn.shift Q') (Syn.shift M') (Syn.shift H) (var 0)
-      hp.wk hq.wk he (le_trans he hn.wk) (le_trans he hm.wk) (le_trans he hn'.wk) (le_trans he hm'.wk)
+  unfold jetEqual
+  ipra_enter [he0] with [hP, hQ, hN, hM, hN', hM']
+  have he := Order.le_of_lt_succ he0
+  exact product_reader _ _ _ _ _ _ _ _ _ (var 0) hP hQ he
+    (le_trans he hN) (le_trans he hM) (le_trans he hN') (le_trans he hM')
 
 theorem actual_product_low_jet_different_degrees_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 9
     (jetEqual (var 0) (var 1) (var 4) (var 5) (var 8) ⟶ jetEqual (var 2) (var 3) (var 6) (var 7) (var 8) ⟶

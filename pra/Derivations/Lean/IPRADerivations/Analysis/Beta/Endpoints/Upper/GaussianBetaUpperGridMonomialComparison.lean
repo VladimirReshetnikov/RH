@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Beta.Endpoints.GaussianBetaRowMonomialReference
 import IPRADerivations.Analysis.Integration.Quadrature.GaussianRationalQuadratureDifference
 
@@ -92,15 +93,12 @@ theorem scaled_quadrature (r M a C E d N : PTm n) : Γ ⊢[PRAAx]
   let w := weight C E M
   let S := sum g M y
   have rows : Γ ⊢[PRAAx] termsEqual f (multiplyBody g) M x (pairT c y) := by
-    refine .allI (.impI ?_)
-    let i : PTm (n+1) := var 0
-    let grid := GaussianCompactRiemannName.grid i (Syn.shift M) (Syn.shift a) (Syn.shift C) (Syn.shift E)
-    have e := (sample_body_at (Γ := lt i (Syn.shift M) :: Γ.map Fm.shift) scaledF i (Syn.shift r) (Syn.shift M) (Syn.shift a) (Syn.shift C) (Syn.shift E) (pairT (Syn.shift d) (Syn.shift N))).eqTrans
-      ((scaled_at (Syn.shift r) grid (Syn.shift d) (Syn.shift N)).eqTrans (qmul_congr (.eqRefl _)
-        (sample_body_at GaussianMonomialDecayQuadrature.evaluatorF i (Syn.shift r) (Syn.shift M) (Syn.shift a) (Syn.shift C) (Syn.shift E) (Syn.shift d)).eqSymm))
-    simpa only [termsEqual,f,x,y,c,i,Syn.shift,GaussianCompactRiemannName.subst_sampleData,
-      GaussianDominantPairAlgebra.subst_radiusPoint,subst_pairT,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-      e.eqTrans (multiply_body_at g (radiusPoint one (Syn.shift N)) i (sampleData (Syn.shift r) (Syn.shift M) (Syn.shift a) (Syn.shift C) (Syn.shift E) (Syn.shift d))).eqSymm
+    unfold termsEqual
+    ipra_enter [_hi] using [x, y, c]
+    let i : PTm (n + 1) := var 0
+    exact ((sample_body_at scaledF i _ _ _ _ _ _).eqTrans
+      ((scaled_at _ _ _ _).eqTrans (qmul_congr (.eqRefl _) (sample_body_at GaussianMonomialDecayQuadrature.evaluatorF i _ _ _ _ _ _).eqSymm))).eqTrans
+        (multiply_body_at g _ i _).eqSymm
   have sumEq := (GaussianRationalFiniteSum.sum_congr_bounded f (multiplyBody g) M x (pairT c y) rows).eqTrans
     (GaussianRationalFiniteSum.sum_multiply g c M y)
   exact (qmul_congr (.eqRefl w) sumEq).eqTrans
@@ -138,55 +136,35 @@ theorem rows_majorized (p v q z R B a C E T N M : PTm n)
       (pairT (sampleData p M a C E (GaussianBetaKernelGridComparison.sampleDataBeta z B N))
         (sampleData v M a C E (GaussianEulerIntegrandName.fixedData z B)))
       (sampleData p M a C E (majorantData v q R N)) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-  let i : PTm (n+1) := var 0
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a) (Syn.shift C)
-      (Syn.shift E) (Syn.shift T) (Syn.shift N) (Syn.shift M) := by simpa [Fm.shift,Syn.shift] using h.shift
-  have guard := grid_guards (Γ := Δ) i _ _ _ _ _ _ _ _ _ Prf.hyp0 hs.wk
-  have left := (sample_body_at (Γ := Δ) GaussianBetaKernelGridComparison.evaluatorF i (Syn.shift p) (Syn.shift M) (Syn.shift a) (Syn.shift C) (Syn.shift E)
-    (GaussianBetaKernelGridComparison.sampleDataBeta (Syn.shift z) (Syn.shift B) (Syn.shift N))).eqTrans
-      (GaussianBetaKernelGridComparison.row_at (Syn.shift p) (Syn.shift z) (Syn.shift B)
-        (Syn.shift a*Syn.shift M+Syn.shift C*i) (Syn.shift E*Syn.shift M) (Syn.shift N))
-  have right : Δ ⊢[PRAAx] inst2 (sampleBody GaussianEulerIntegrandName.evaluatorF) i
-      (sampleData (Syn.shift v) (Syn.shift M) (Syn.shift a) (Syn.shift C) (Syn.shift E) (GaussianEulerIntegrandName.fixedData (Syn.shift z) (Syn.shift B))) ≐
-      GaussianEulerIntegrandName.sample (Syn.shift v) (Syn.shift z) (Syn.shift B)
-        (Syn.shift a*Syn.shift M+Syn.shift C*i) (Syn.shift E*Syn.shift M) :=
-    sample_body_at _ _ _ _ _ _ _ _
-  have literal := (difference_body_at _ _ i _ _).eqTrans (qsub_congr left right)
-  have scalar := scalar_body_at (Γ := Δ) i (Syn.shift p) (Syn.shift v) (Syn.shift q) (Syn.shift M) (Syn.shift a) (Syn.shift C) (Syn.shift E) (Syn.shift R) (Syn.shift N)
-  have actual := GaussianBetaRowMonomialReference.row_majorized (Syn.shift p) (Syn.shift v) (Syn.shift q) (Syn.shift z) (Syn.shift R) (Syn.shift B)
-    (Syn.shift a*Syn.shift M+Syn.shift C*i) (Syn.shift E*Syn.shift M) (Syn.shift N) guard.andE₁
-  simpa only [termsMajorized,Δ,i,Syn.shift,subst_pairT,GaussianCompactRiemannName.subst_sampleData,
-    GaussianBetaKernelGridComparison.subst_sampleDataBeta,GaussianEulerIntegrandName.subst_fixedData,subst_majorantData] using
-    majorized_congr literal.eqSymm scalar.eqSymm actual
+  unfold termsMajorized
+  ipra_enter [hi] with [h]
+  have guard := grid_guards (var 0) _ _ _ _ _ _ _ _ _ hi h
+  exact majorized_congr
+    ((difference_body_at _ _ (var 0) _ _).eqTrans (qsub_congr
+      ((sample_body_at GaussianBetaKernelGridComparison.evaluatorF (var 0) _ _ _ _ _ _).eqTrans
+        (GaussianBetaKernelGridComparison.row_at _ _ _ _ _ _))
+      (sample_body_at GaussianEulerIntegrandName.evaluatorF (var 0) _ _ _ _ _ _))).eqSymm
+    (scalar_body_at (var 0) _ _ _ _ _ _ _ _ _).eqSymm
+    (GaussianBetaRowMonomialReference.row_majorized _ _ _ _ _ _ _ _ _ guard.andE₁)
 
 theorem reference_rows (p v q r z R B a C E T N M : PTm n)
     (h : Γ ⊢[PRAAx] source z R B a C E T N M) : Γ ⊢[PRAAx]
     termsDistance (RationalGaussianRealPart.embedBody scalarBody) (sampleBody scaledF) M
       (sampleData p M a C E (majorantData v q R N)) (sampleData r M a C E (pairT (R+two) N))
       (comparisonNumerator p v q r (R+two) T N) (comparisonDenominator p v q r N) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-  let i : PTm (n+1) := var 0
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a) (Syn.shift C)
-      (Syn.shift E) (Syn.shift T) (Syn.shift N) (Syn.shift M) := by simpa [Fm.shift,Syn.shift] using h.shift
-  have guard := grid_guards (Γ := Δ) i _ _ _ _ _ _ _ _ _ Prf.hyp0 hs.wk
-  have den := guard.andE₁.andE₂.andE₁
-  have degree := guard.andE₁.andE₂.andE₂.andE₁
-  have scalar := scalar_body_at (Γ := Δ) i (Syn.shift p) (Syn.shift v) (Syn.shift q) (Syn.shift M) (Syn.shift a) (Syn.shift C) (Syn.shift E) (Syn.shift R) (Syn.shift N)
-  have left := RationalGaussianRealPart.embed_congr scalar
-  have right := (sample_body_at (Γ := Δ) scaledF i (Syn.shift r) (Syn.shift M) (Syn.shift a) (Syn.shift C) (Syn.shift E) (pairT (Syn.shift R+two) (Syn.shift N))).eqTrans
-    ((scaled_at (Syn.shift r) (GaussianCompactRiemannName.grid i (Syn.shift M) (Syn.shift a) (Syn.shift C) (Syn.shift E)) (Syn.shift R+two) (Syn.shift N)).eqTrans
-      (qmul_congr (.eqRefl _) (GaussianMonomialDecayQuadrature.evaluator_at (Syn.shift r)
-        (Syn.shift a*Syn.shift M+Syn.shift C*i) (Syn.shift E*Syn.shift M) (Syn.shift R+two))))
-  have actual := GaussianBetaRowMonomialReference.original_majorant_monomial_comparison (Syn.shift p) (Syn.shift v) (Syn.shift q) (Syn.shift r) (Syn.shift R)
-    (Syn.shift a*Syn.shift M+Syn.shift C*i) (Syn.shift E*Syn.shift M) (Syn.shift N) (Syn.shift T) den degree guard.andE₂
-  simpa only [termsDistance,Δ,i,Syn.shift,GaussianCompactRiemannName.subst_sampleData,subst_majorantData,subst_pairT,
-    PTm.subst_add,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,
-    GaussianBetaRowMonomialReference.subst_comparisonNumerator,GaussianBetaRowMonomialReference.subst_comparisonDenominator,
-    RationalGaussianRealPart.embedBody,inst2,RationalGaussianEmbedding.subst_embed] using
-    distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _) actual
+  unfold termsDistance
+  ipra_enter [hi] with [h]
+  let i : PTm (n + 1) := var 0
+  rw [show ∀ d, inst2 (RationalGaussianRealPart.embedBody scalarBody) i d =
+    RationalGaussianEmbedding.embed (inst2 scalarBody i d) by intro d; simp [RationalGaussianRealPart.embedBody, inst2],
+    ← GaussianCompactRiemannName.sample_entry]
+  have guard := grid_guards i _ _ _ _ _ _ _ _ _ hi h
+  exact distance_congr (RationalGaussianRealPart.embed_congr (scalar_body_at i _ _ _ _ _ _ _ _ _)).eqSymm
+    ((sample_body_at scaledF i _ _ _ _ _ _).eqTrans
+      ((scaled_at _ _ _ _).eqTrans (qmul_congr (.eqRefl _) (GaussianMonomialDecayQuadrature.evaluator_at _ _ _ _)))).eqSymm
+    (.eqRefl _) (.eqRefl _)
+    (GaussianBetaRowMonomialReference.original_majorant_monomial_comparison _ _ _ _ _ _ _ _ _
+      guard.andE₁.andE₂.andE₁ guard.andE₁.andE₂.andE₂.andE₁ guard.andE₂)
 
 theorem original_grid_from_monomial_bound (p v q r z R B a C E T N M U V : PTm n)
     (h : Γ ⊢[PRAAx] source z R B a C E T N M) (hV : Γ ⊢[PRAAx] le one V)

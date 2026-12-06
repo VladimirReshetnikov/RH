@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalPolynomialMonicCompanionGaussianEmbedding
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianPolynomialConstantInjection
 
@@ -67,28 +68,26 @@ theorem coefficient_lookup (G C m a d r s : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (
     (added_lookup _ _ _ _ ((succ_monus_succ _ _).eqTrans hs))
 
 theorem inject_shape (G C m a d : PTm n) : Γ ⊢[PRAAx] rowShape (inject G C m a d) m (a+d) := by
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_inject,PTm.subst_add,length] using
-    (congrFst (inject_lookup (Syn.shift G) (Syn.shift C) (Syn.shift m) (Syn.shift a) (Syn.shift d) (var 0) Prf.hyp0)).eqTrans
-      (row_length _ _ _ _ _ _)
+  unfold rowShape
+  ipra_enter [hr]
+  exact (congrFst (inject_lookup _ _ _ _ _ (var 0) hr)).eqTrans (row_length _ _ _ _ _ _)
 
 theorem constant_entry_transport (C C' m a d r s : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ a) (hC' : Γ ⊢[PRAAx] length C' ≐ succ a)
     (he : Γ ⊢[PRAAx] embeddedEntries C C' (succ a)) (hs : Γ ⊢[PRAAx] le s (a+d)) : Γ ⊢[PRAAx]
     embed (entry (constantRow C m a d r) s) ≐ entry (GaussianPolynomialConstantInjection.constantRow C' m a d r) s := by
   refine .orE (eq_or_ne (succ r) m) ?_ ?_
-  · let Δ := (succ r ≐ m) :: Γ
-    have hN : Δ ⊢[PRAAx] embeddedEntries (normalizedRow C) (GaussianPolynomialMonicCompanion.normalizedRow C') (succ a) :=
-      normalized_entries C C' (succ a) hC.wk hC'.wk he.wk
+  · ipra_branch hlast with [hC, hC', he, hs]
     have e := pad_transport (normalizedRow C) (GaussianPolynomialMonicCompanion.normalizedRow C') (succ a) d s
-      ((normalized_length C).eqTrans hC).wk
-      ((GaussianPolynomialMonicCompanion.normalized_length C').eqTrans hC').wk hN
-      (lt_congr (.eqRefl _) (by ipra_ring) ((succ_monus_succ _ _).eqTrans hs.wk))
-    exact (embed_congr (entry_congr (constant_last _ _ _ _ _ Prf.hyp0) (.eqRefl _))).eqTrans
-      (e.eqTrans (entry_congr (GaussianPolynomialConstantInjection.constant_last _ _ _ _ _ Prf.hyp0) (.eqRefl _)).eqSymm)
-  · exact (embed_congr (entry_congr (constant_other _ _ _ _ _ Prf.hyp0) (.eqRefl _))).eqTrans
-      ((RationalPolynomialBuffersGaussianEmbedding.zeros_embedding _ _ ((succ_monus_succ _ _).eqTrans hs.wk)).eqTrans
-        (entry_congr (GaussianPolynomialConstantInjection.constant_other _ _ _ _ _ Prf.hyp0) (.eqRefl _)).eqSymm)
+      ((normalized_length C).eqTrans hC) ((GaussianPolynomialMonicCompanion.normalized_length C').eqTrans hC')
+      (normalized_entries C C' (succ a) hC hC' he)
+      (lt_congr (.eqRefl _) (by ipra_ring) ((succ_monus_succ _ _).eqTrans hs))
+    exact (embed_congr (entry_congr (constant_last _ _ _ _ _ hlast) (.eqRefl _))).eqTrans
+      (e.eqTrans (entry_congr (GaussianPolynomialConstantInjection.constant_last _ _ _ _ _ hlast) (.eqRefl _)).eqSymm)
+  · ipra_branch hne with [hs]
+    exact (embed_congr (entry_congr (constant_other _ _ _ _ _ hne) (.eqRefl _))).eqTrans
+      ((RationalPolynomialBuffersGaussianEmbedding.zeros_embedding _ _ ((succ_monus_succ _ _).eqTrans hs)).eqTrans
+        (entry_congr (GaussianPolynomialConstantInjection.constant_other _ _ _ _ _ hne) (.eqRefl _)).eqSymm)
 
 theorem injected_entry_transport (G G' C C' m a d r s : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ a) (hC' : Γ ⊢[PRAAx] length C' ≐ succ a)
@@ -108,32 +107,17 @@ theorem injected_row_entries (G G' C C' m a d r : PTm n)
     (hG : Γ ⊢[PRAAx] rowsEmbedded G G' m (a+d)) (he : Γ ⊢[PRAAx] embeddedEntries C C' (succ a))
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     embeddedEntries (entry (inject G C m a d) r) (entry (GaussianPolynomialConstantInjection.inject G' C' m a d) r) (succ (a+d)) := by
-  have cs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hC.shift
-  have ds : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C') ≐ succ (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hC'.shift
-  have gs : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift G) (Syn.shift G') (Syn.shift m) (Syn.shift a+Syn.shift d) := by simpa [Fm.shift,Syn.shift] using hG.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] embeddedEntries (Syn.shift C) (Syn.shift C') (succ (Syn.shift a)) := by simpa [Fm.shift,Syn.shift] using he.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hr.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift a+Syn.shift d)) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] le (var 0) (Syn.shift a+Syn.shift d) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift a+Syn.shift d)))
-  simpa only [Δ,Syn.shift,subst_inject,GaussianPolynomialConstantInjection.subst_inject,subst_entry,ConciseIPRA.PTm.subst_succ,PTm.subst_add] using
-    injected_entry_transport (Syn.shift G) (Syn.shift G') (Syn.shift C) (Syn.shift C') (Syn.shift m)
-      (Syn.shift a) (Syn.shift d) (Syn.shift r) (var 0) cs.wk ds.wk gs.wk es.wk rs.wk
-      hs
+  unfold embeddedEntries
+  ipra_enter [hs0] with [hC, hC', hG, he, hr]
+  exact injected_entry_transport _ _ _ _ _ _ _ _ (var 0) hC hC' hG he hr (Order.le_of_lt_succ hs0)
 
 theorem inject_rows_embedded (G G' C C' m a d : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ a) (hC' : Γ ⊢[PRAAx] length C' ≐ succ a)
     (hG : Γ ⊢[PRAAx] rowsEmbedded G G' m (a+d)) (he : Γ ⊢[PRAAx] embeddedEntries C C' (succ a)) : Γ ⊢[PRAAx]
     rowsEmbedded (inject G C m a d) (GaussianPolynomialConstantInjection.inject G' C' m a d) m (a+d) := by
-  have cs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hC.shift
-  have ds : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C') ≐ succ (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hC'.shift
-  have gs : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift G) (Syn.shift G') (Syn.shift m) (Syn.shift a+Syn.shift d) := by simpa [Fm.shift,Syn.shift] using hG.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] embeddedEntries (Syn.shift C) (Syn.shift C') (succ (Syn.shift a)) := by simpa [Fm.shift,Syn.shift] using he.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_inject,GaussianPolynomialConstantInjection.subst_inject,subst_entry,ConciseIPRA.PTm.subst_succ,PTm.subst_add] using
-    injected_row_entries (Syn.shift G) (Syn.shift G') (Syn.shift C) (Syn.shift C') (Syn.shift m)
-      (Syn.shift a) (Syn.shift d) (var 0) cs.wk ds.wk gs.wk es.wk Prf.hyp0
+  unfold rowsEmbedded
+  ipra_enter [hr] with [hC, hC', hG, he]
+  exact injected_row_entries _ _ _ _ _ _ _ (var 0) hC hC' hG he hr
 
 /- The same local coefficient relation transports both genuine Horner folds. -/
 theorem values_transport (P P' R b x : PTm n)
@@ -141,17 +125,12 @@ theorem values_transport (P P' R b x : PTm n)
     (he : Γ ⊢[PRAAx] rowsEmbedded P P' R b) : Γ ⊢[PRAAx]
     embeddedEntries (RationalBivariateGaussianEmbedding.values P R x)
       (GaussianPolynomialMonicCompanion.values P' R (embed x)) R := by
-  have ps : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift P) (Syn.shift R) (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using hP.shift
-  have qs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift P') (Syn.shift R) (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using hP'.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift P) (Syn.shift P') (Syn.shift R) (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using he.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  have e := (embed_congr (RationalBivariateGaussianEmbedding.values_lookup (Γ := Δ) (Syn.shift P) (Syn.shift R) (Syn.shift x) (var 0) Prf.hyp0)).eqTrans
+  unfold embeddedEntries
+  ipra_enter [hr] with [hP, hP', he]
+  exact (embed_congr (RationalBivariateGaussianEmbedding.values_lookup _ _ _ (var 0) hr)).eqTrans
     ((RationalPolynomialBuffersGaussianEmbedding.evaluation_transport _ _ _ _
-      (row_shape_at _ _ _ _ ps.wk Prf.hyp0) (row_shape_at _ _ _ _ qs.wk Prf.hyp0)
-      (row_embedded_at _ _ _ _ _ es.wk Prf.hyp0)).eqTrans
-        (GaussianPolynomialMonicCompanion.values_lookup _ _ _ _ Prf.hyp0).eqSymm)
-  simpa only [Δ,Syn.shift,RationalBivariateGaussianEmbedding.subst_values,GaussianPolynomialMonicCompanion.subst_values,RationalGaussianEmbedding.subst_embed] using e
+      (row_shape_at _ _ _ _ hP hr) (row_shape_at _ _ _ _ hP' hr) (row_embedded_at _ _ _ _ _ he hr)).eqTrans
+        (GaussianPolynomialMonicCompanion.values_lookup _ _ _ _ hr).eqSymm)
 
 theorem bivariate_transport (P P' R b x y : PTm n)
     (hP : Γ ⊢[PRAAx] rowShape P R b) (hP' : Γ ⊢[PRAAx] rowShape P' R b)
