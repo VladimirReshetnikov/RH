@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Characteristic.GaussianCharacteristicDeterminantProduct
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantVariation
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantMultiplication
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarTriangularDeterminant
 
@@ -81,6 +82,20 @@ theorem determinant_error (A D E m B P Q L : PTm n) (hE : Γ ⊢[PRAAx] reciproc
       qmul (scalarDet E m) (scalarDet D m) :=
     (characteristic_constant Y m zero).eqTrans
       ((scalar_det_multiply D E m).eqTrans (qmul_commutative (scalarDet D m) (scalarDet E m)))
+  exact cancel_factor (scalarDet E m) (scalarDet A m) (scalarDet D m) (sensitivity m B*P) Q L
+    hQ hE.andE₁ hE.andE₂ (distance_congr left right (.eqRefl _) (.eqRefl _) error)
+
+/-- Entry estimates on the original products suffice without a separate
+characteristic-matrix sampling certificate. -/
+theorem determinant_error_of_entry_distances (A D E m B P Q L : PTm n)
+    (hE : Γ ⊢[PRAAx] reciprocalBound E m L) (hQ : Γ ⊢[PRAAx] le one Q)
+    (hLeft : Γ ⊢[PRAAx] GaussianCharacteristicFactorBounds.entryBounds (matrixProduct E A m) m B)
+    (hRight : Γ ⊢[PRAAx] GaussianCharacteristicFactorBounds.entryBounds (matrixProduct D E m) m B)
+    (hNear : Γ ⊢[PRAAx] GaussianCharacteristicFactorBounds.entryDistances (matrixProduct E A m) (matrixProduct D E m) m P Q) :
+    Γ ⊢[PRAAx] distanceBounded (scalarDet A m) (scalarDet D m) ((sensitivity m B*P)*L) Q := by
+  have error := GaussianScalarDeterminantVariation.determinant_distance _ _ _ _ _ _ hQ hLeft hRight hNear
+  have left := scalar_det_multiply (Γ := Γ) E A m
+  have right := (scalar_det_multiply (Γ := Γ) D E m).eqTrans (qmul_commutative _ _)
   exact cancel_factor (scalarDet E m) (scalarDet A m) (scalarDet D m) (sensitivity m B*P) Q L
     hQ hE.andE₁ hE.andE₂ (distance_congr left right (.eqRefl _) (.eqRefl _) error)
 
