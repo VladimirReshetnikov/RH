@@ -100,14 +100,15 @@ theorem sourceDigit_read (q i r : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q))
     (congrSnd (block_entry q i hi)).eqTrans (snd_pair _ _)
   exact (entry_congr hc (.eqRefl r)).eqTrans (rawTable_entry _ _ _ _ hr)
 
-private abbrev scaleDigit (v a : PTm n) : PTm n := succ (monus a one * v)
+/-- Translate a nonzero digit through the ratio of the root orders. -/
+abbrev scaleDigit (v a : PTm n) : PTm n := succ (monus a one * v)
 
-private theorem digitMul_congr (h : PTm n) {a a' b b' : PTm n}
+theorem digitMul_congr (h : PTm n) {a a' b b' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] digitMulT h a b ≐ digitMulT h a' b' := by
   ipra_congr (digitMulT (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl h,ha,hb] using [subst_digitMulT]
 
-private theorem digitMul_zero_left (h a b : PTm n) (ha : Γ ⊢[PRAAx] nonzeroT a ≐ zero) :
+theorem digitMul_zero_left (h a b : PTm n) (ha : Γ ⊢[PRAAx] nonzeroT a ≐ zero) :
     Γ ⊢[PRAAx] digitMulT h a b ≐ zero :=
   (congrMul ((congrMul ha (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (zero_mul _)
 
@@ -140,7 +141,8 @@ private theorem rem_scale (h H v x : PTm n) (hh : Γ ⊢[PRAAx] h ≐ succ (pred
         (congrAdd (congrMul he.eqSymm (.eqRefl _)) (.eqRefl _)))
   exact (div_mod_unique_at hH hdecomp (lt_congr (.eqRefl _) he.eqSymm hrem)).andE₂
 
-private theorem digitMul_scale (h H v a b : PTm n)
+/-- Multiplication of nonzero digits commutes with changing the root order. -/
+theorem digitMul_scale (h H v a b : PTm n)
     (hh : Γ ⊢[PRAAx] h ≐ succ (pred h)) (hH : Γ ⊢[PRAAx] H ≐ succ (pred H))
     (hv : Γ ⊢[PRAAx] le one v) (he : Γ ⊢[PRAAx] H ≐ h * v)
     (ha : Γ ⊢[PRAAx] nonzeroT a ≐ one) (hb : Γ ⊢[PRAAx] nonzeroT b ≐ one) :
