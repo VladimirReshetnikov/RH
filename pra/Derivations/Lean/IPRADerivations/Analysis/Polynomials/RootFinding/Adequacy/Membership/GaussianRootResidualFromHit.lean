@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootSupport.GaussianRootFiniteEvaluation
 import IPRADerivations.Analysis.Polynomials.Horner.Perturbation.GaussianRationalHornerLipschitz
 import IPRADerivations.Analysis.RationalArithmetic.Covers.GaussianRationalCover
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual sampled residuals from original finite root-list hits
@@ -50,35 +51,24 @@ theorem sample_coefficient_bound (a : PR 3) (N s x i : PTm n)
     (hCN : Γ ⊢[PRAAx] CN a N x) (hi : Γ ⊢[PRAAx] le i N) : Γ ⊢[PRAAx]
     bounded (entry (GaussianRootSamples.sample a N s x) i) (A a N x) one := by
   refine .orE (zero_or_succ i) ?_ ?_
-  · have leading : ((i ≐ zero) :: Γ) ⊢[PRAAx]
-        entry (GaussianRootSamples.sample a N s x) i ≐ GaussianRationalSyntheticDivision.qone :=
-      (entry_congr (.eqRefl _) Prf.hyp0).eqTrans (GaussianRootSamples.sample_leading a N s x)
-    have oneBound : ((i ≐ zero) :: Γ) ⊢[PRAAx]
-        bounded GaussianRationalSyntheticDivision.qone (A a N x) one :=
-      bounded_radius_mono_one (GaussianRootRadius.A_positive a N x) GaussianRationalReciprocal.qone_bounded
-    exact bound_congr leading.eqSymm (.eqRefl _) (.eqRefl _) oneBound
-  · have inside : ((i ≐ succ (PTm.pred i)) :: Γ) ⊢[PRAAx] lt (PTm.pred i) N :=
-      le_congr Prf.hyp0 (.eqRefl _) hi.wk
-    have original := GaussianCoefficientNameBounds.sample_bound a N x (PTm.monus N (succ (PTm.pred i))) s hCN.wk
-      (GaussianApproximateFactorization.remaining_active N (PTm.pred i) inside)
-    have bigger := bounded_radius_mono_one (GaussianMonicResidualRadius.monus_le_left (A a N x) one) original
-    exact bound_congr ((entry_congr (.eqRefl _) Prf.hyp0).eqTrans
+  · ipra_branch hz
+    exact bound_congr ((entry_congr (.eqRefl _) hz).eqTrans (GaussianRootSamples.sample_leading a N s x)).eqSymm
+      (.eqRefl _) (.eqRefl _) (bounded_radius_mono_one (GaussianRootRadius.A_positive a N x) GaussianRationalReciprocal.qone_bounded)
+  · ipra_branch hs with [hCN, hi]
+    have inside := le_congr hs (.eqRefl _) hi
+    have bigger := bounded_radius_mono_one (GaussianMonicResidualRadius.monus_le_left (A a N x) one)
+      (GaussianCoefficientNameBounds.sample_bound a N x (PTm.monus N (succ (PTm.pred i))) s hCN
+        (GaussianApproximateFactorization.remaining_active N (PTm.pred i) inside))
+    exact bound_congr ((entry_congr (.eqRefl _) hs).eqTrans
       (GaussianRootSamples.sample_coefficient a N s x (PTm.pred i) inside)).eqSymm (.eqRefl _) (.eqRefl _) bigger
 
 /-- All stored sample coefficients inherit their original Euclidean A bound;
 no coefficient-bound contract is an input. -/
 theorem sample_coefficients (a : PR 3) (N s x : PTm n) (hCN : Γ ⊢[PRAAx] CN a N x) : Γ ⊢[PRAAx]
     GaussianEuclideanResidualRadius.coefficientBounds (GaussianRootSamples.sample a N s x) (A a N x) := by
-  refine .allI (.impI ?_)
-  have cnShift : Γ.map Fm.shift ⊢[PRAAx] CN a (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianCoefficientNameBounds.subst_CN,Syn.shift] using hCN.shift
-  have inside : (lt (var 0) (length (Syn.shift (GaussianRootSamples.sample a N s x))) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (var 0) (Syn.shift N) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans
-      (lt_congr (.eqRefl _) (GaussianRootSamples.sample_length a (Syn.shift N) (Syn.shift s) (Syn.shift x))
-        (by simpa only [Syn.shift,GaussianRootSamples.subst_sample] using Prf.hyp0))
-  simpa only [Syn.shift,GaussianRootSamples.subst_sample,GaussianCoefficientNameBounds.subst_A] using
-    sample_coefficient_bound a (Syn.shift N) (Syn.shift s) (Syn.shift x) (var 0) cnShift.wk inside
+  ipra_enter [hi] with [hCN]
+  exact sample_coefficient_bound a _ _ _ _ hCN
+    ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) (GaussianRootSamples.sample_length a _ _ _) hi))
 
 /-- The actual listed product root has a small actual sample-polynomial
 residual at radius R, obtained from actual AF and CN discrepancies. -/
@@ -126,30 +116,9 @@ theorem residual_from_hit (step a : PR 3) (N U t s x z p q : PTm n)
     bounded (evaluate (GaussianRootSamples.sample a N s x) z)
       (numerator a N U t s x p q) (denominator a N t s x q) := by
   refine .exE hHit ?_
-  let E : Fm PTm (n+1) := lt (var 0) (length (Syn.shift (roots step a N t x))) ⋏
-    distanceBounded (Syn.shift z) (entry (Syn.shift (roots step a N t x)) (var 0)) (Syn.shift p) (Syn.shift q)
-  have rdShift : Γ.map Fm.shift ⊢[PRAAx] monicRD step := by
-    simpa only [Fm.shift,GaussianFactorParameters.subst_monicRD] using hRD.shift
-  have cnShift : Γ.map Fm.shift ⊢[PRAAx] CN a (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianCoefficientNameBounds.subst_CN,Syn.shift] using hCN.shift
-  have nShift : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hN.shift
-  have ruShift : Γ.map Fm.shift ⊢[PRAAx] le (R a (Syn.shift N) (Syn.shift x)) (Syn.shift U) := by
-    simpa only [Fm.shift,subst_le,GaussianCoefficientNameBounds.subst_R,Syn.shift] using hRU.shift
-  have zShift : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift z) (Syn.shift U) one := by
-    simpa only [Fm.shift,GaussianRationalMetric.subst_bounded,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hz.shift
-  have qShift : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift q) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hq.shift
-  have inside : E :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-    lt_congr (.eqRefl _) (GaussianRootRadius.roots_length (Γ := Γ.map Fm.shift) step a (Syn.shift N) (Syn.shift t) (Syn.shift x)).wk
-      (by simpa only [E,Syn.shift,GaussianRootRadius.subst_roots] using Prf.andE₁ Prf.hyp0)
-  have near : E :: Γ.map Fm.shift ⊢[PRAAx] distanceBounded (Syn.shift z)
-      (entry (roots step a (Syn.shift N) (Syn.shift t) (Syn.shift x)) (var 0)) (Syn.shift p) (Syn.shift q) := by
-    simpa only [E,Syn.shift,GaussianRootRadius.subst_roots] using Prf.andE₂ Prf.hyp0
-  have result := point_residual_bound step a (Syn.shift N) (Syn.shift U) (Syn.shift t) (Syn.shift s) (Syn.shift x)
-    (Syn.shift z) (Syn.shift p) (Syn.shift q) (var 0) rdShift.wk cnShift.wk nShift.wk ruShift.wk zShift.wk qShift.wk inside near
-  simpa only [E,Fm.shift,GaussianRationalMetric.subst_bounded,GaussianRationalHorner.subst_evaluate,
-    GaussianRootSamples.subst_sample,subst_numerator,subst_denominator,Syn.shift] using result
+  ipra_step [hw] with [hRD, hCN, hN, hRU, hz, hq]
+  exact point_residual_bound step a _ _ _ _ _ _ _ _ (var 0) hRD hCN hN hRU hz hq
+    (lt_congr (.eqRefl _) (GaussianRootRadius.roots_length step a _ _ _) (.andE₁ hw)) (.andE₂ hw)
 
 theorem denominator_positive (a : PR 3) (N t s x q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le one (denominator a N t s x q) :=
@@ -208,7 +177,7 @@ theorem sampled_listed_root_residual_closed (step a : PR 3) : ([] : List (Fm PTm
           coefficientNumerator a (var 0) (var 1) (var 2) (var 3))
         (coefficientDenominator a (var 0) (var 1) (var 2) (var 3))) :=
   closeUniv 5 (.impI (.impI (.impI (.impI (sample_at_listed_root _ _ _ _ _ _ _
-    Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0)))))
+    Prf.hyp3 Prf.hyp2 Prf.hyp1 Prf.hyp0)))))
 
 theorem finite_residual_from_hit_closed (step a : PR 3) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8
     (monicRD step ⟶ CN a (var 0) (var 4) ⟶ le one (var 0) ⟶ le (R a (var 0) (var 4)) (var 1) ⟶
@@ -217,9 +186,8 @@ theorem finite_residual_from_hit_closed (step a : PR 3) : ([] : List (Fm PTm 0))
         (numerator a (var 0) (var 1) (var 2) (var 3) (var 4) (var 6) (var 7))
         (denominator a (var 0) (var 2) (var 3) (var 4) (var 7))) := by
   apply closeUniv 8
-  refine .impI (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))
-  exact residual_from_hit _ _ _ _ _ _ _ _ _ _ Prf.hyp0.wk.wk.wk.wk.wk.wk Prf.hyp0.wk.wk.wk.wk.wk
-    Prf.hyp0.wk.wk.wk.wk Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0
+  ipra_enter [hRD, hCN, hN, hRU, hz, hq, hHit]
+  exact residual_from_hit _ _ _ _ _ _ _ _ _ _ hRD hCN hN hRU hz hq hHit
 
 theorem residual_from_hit_program_closed (a : PR 3) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8
     (run a (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) ≐
@@ -234,8 +202,7 @@ theorem residual_from_hit_certificate_closed (step a : PR 3) : ([] : List (Fm PT
           (fstT (sndT (run a (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7))))
           (sndT (sndT (run a (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)))))) := by
   apply closeUniv 8
-  refine .impI (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))
-  exact program_certificate _ _ _ _ _ _ _ _ _ _ Prf.hyp0.wk.wk.wk.wk.wk.wk Prf.hyp0.wk.wk.wk.wk.wk
-    Prf.hyp0.wk.wk.wk.wk Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp1 Prf.hyp0
+  ipra_enter [hRD, hCN, hN, hRU, hz, hq, hHit]
+  exact program_certificate _ _ _ _ _ _ _ _ _ _ hRD hCN hN hRU hz hq hHit
 
 end LeanProofs.IPRA.Analysis.GaussianRootResidualFromHit

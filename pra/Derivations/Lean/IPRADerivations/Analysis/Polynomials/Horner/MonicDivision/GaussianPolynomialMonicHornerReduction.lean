@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianPolynomialConstantInjection
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual arbitrary-high-Y remainder fold for a monic plane equation
@@ -73,19 +74,18 @@ theorem stage_succ (F H m a c j : PTm n) : Γ ⊢[PRAAx] stage F H m a c (succ j
       app advanceF ![fields d 0,fields d 1,fields d 2,fields d 3,fields d 4,j,R] :=
     rec2_succ_app initial advanceF
       ![fields (var 2) 0,fields (var 2) 1,fields (var 2) 2,fields (var 2) 3,fields (var 2) 4,var 0,var 1]
-      j d _ (by funext i; fin_cases i <;> simp <;> rfl)
+      j d _ (by funext i; (fin_cases i <;> simp); rfl)
   exact e.eqTrans ((advance_program _ _ _ _ _ _ _).eqTrans
     (advance_congr (data_fields F H m a c 0) (data_fields F H m a c 1) (data_fields F H m a c 2)
       (data_fields F H m a c 3) (data_fields F H m a c 4) (.eqRefl _) (.eqRefl _)))
 
 theorem zero_rows_stored (m a : PTm n) : Γ ⊢[PRAAx] stored (zeroRows m a) m a := by
   refine .andI (zero_rows_length _ _) (.andI ?_ ?_)
-  · refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_zeroRows,length] using (congrFst
-      (zero_rows_lookup (Syn.shift m) (Syn.shift a) (var 0) Prf.hyp0)).eqTrans (zeros_length _)
-  · refine .allI (.impI ?_)
-    simpa only [Syn.shift,subst_zeroRows] using GaussianRationalMonicReduction.canonical_coefficients_congr
-      (zero_rows_lookup (Syn.shift m) (Syn.shift a) (var 0) Prf.hyp0) (GaussianRationalMonicReduction.zeros_canonical _)
+  · ipra_enter [hr]
+    exact (congrFst (zero_rows_lookup _ _ _ hr)).eqTrans (zeros_length _)
+  · ipra_enter [hr]
+    exact GaussianRationalMonicReduction.canonical_coefficients_congr
+      (zero_rows_lookup _ _ _ hr) (GaussianRationalMonicReduction.zeros_canonical _)
 
 theorem stage_stored (F H m a c j : PTm n) : Γ ⊢[PRAAx] stored (stage F H m a c j) m (width a c j) := by
   let S := storedSyntax (stage (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c) (var 0))
@@ -98,23 +98,19 @@ theorem stage_stored (F H m a c j : PTm n) : Γ ⊢[PRAAx] stored (stage F H m a
     · simp only [S,formula_stored,GaussianPolynomialMultiplicationMatrix.subst_stored,subst_stage,subst_width,
         Syn.subst_var,Syn.repl_zero,subst_repl_shift]
       exact stored_congr (stage_succ _ _ _ _ _ _).eqSymm (.eqRefl _) (.eqRefl _) (inject_stored _ _ _ _ _)
-  ipra_simpa_inst [S,formula_stored,GaussianPolynomialMultiplicationMatrix.subst_stored,subst_stage,subst_width] using all.allE j
+  ipra_elim all at j using [S, formula_stored]
 
 theorem stage_length (F H m a c j : PTm n) : Γ ⊢[PRAAx] length (stage F H m a c j) ≐ m := .andE₁ (stage_stored _ _ _ _ _ _)
 theorem stage_shape (F H m a c j : PTm n) : Γ ⊢[PRAAx] rowShape (stage F H m a c j) m (width a c j) := .andE₁ (.andE₂ (stage_stored _ _ _ _ _ _))
 
 theorem zero_rows_evaluation (m a x y : PTm n) : Γ ⊢[PRAAx] evaluate (values (zeroRows m a) m x) y ≐ qzero := by
-  have entries : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      entry (Syn.shift (values (zeroRows m a) m x)) (var 0) ≐ entry (Syn.shift (zeros m)) (var 0)) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have e := (values_lookup (Γ := Δ) (zeroRows (Syn.shift m) (Syn.shift a)) (Syn.shift m) (Syn.shift x) (var 0) Prf.hyp0).eqTrans
-      ((GaussianPolynomialMonicCompanion.evaluation_congr (zero_rows_lookup _ _ _ Prf.hyp0) (.eqRefl _)).eqTrans
-        ((zeros_evaluation _ _).eqTrans (zeros_lookup _ _ Prf.hyp0).eqSymm))
-    simpa only [Δ,Syn.shift,GaussianPolynomialMonicCompanion.subst_values,subst_zeroRows,GaussianRationalPolynomialBuffers.subst_zeros] using e
-  exact (congrAp3 hornerF (values_length _ _ _) (.eqRefl _) (.eqRefl y)).eqTrans
-    ((GaussianRationalLinearProduct.horner_ext _ _ _ m m entries (le_refl _)).eqTrans
+  refine (congrAp3 hornerF (values_length _ _ _) (.eqRefl _) (.eqRefl y)).eqTrans
+    ((GaussianRationalLinearProduct.horner_ext _ _ _ m m ?_ (le_refl _)).eqTrans
       ((congrAp3 hornerF (zeros_length m).eqSymm (.eqRefl _) (.eqRefl y)).eqTrans (zeros_evaluation _ _)))
+  ipra_enter [hi]
+  exact (values_lookup _ _ _ _ hi).eqTrans
+    ((GaussianPolynomialMonicCompanion.evaluation_congr (zero_rows_lookup _ _ _ hi) (.eqRefl _)).eqTrans
+      ((zeros_evaluation _ _).eqTrans (zeros_lookup _ _ hi).eqSymm))
 
 theorem advance_evaluation (F H m a c j R x y : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hF : Γ ⊢[PRAAx] rowShape F m c) (hR : Γ ⊢[PRAAx] rowShape R m (width a c j))
@@ -137,32 +133,19 @@ theorem prefix_evaluation (F H m a c L x y j : PTm n) (hm : Γ ⊢[PRAAx] le one
     (hF : Γ ⊢[PRAAx] rowShape F m c) (hH : Γ ⊢[PRAAx] rowShape H L a)
     (hCurve : Γ ⊢[PRAAx] evaluate (monicValues F m x) y ≐ qzero) (hj : Γ ⊢[PRAAx] le j L) : Γ ⊢[PRAAx]
     evaluate (values (stage F H m a c j) m x) y ≐ horner (values H L x) y j := by
-  have hms : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hm.shift
-  have hFs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by simpa [Fm.shift,Syn.shift] using hF.shift
-  have hHs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift H) (Syn.shift L) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using hH.shift
-  have hCs : Γ.map Fm.shift ⊢[PRAAx] evaluate (monicValues (Syn.shift F) (Syn.shift m) (Syn.shift x)) (Syn.shift y) ≐ qzero := by
-    simpa [Fm.shift,Syn.shift] using hCurve.shift
-  have all : Γ ⊢[PRAAx] .all (prefixLaw (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c)
-      (Syn.shift L) (Syn.shift x) (Syn.shift y) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _,trivial⟩) [subst_prefixLaw]
-    · exact .impI ((GaussianPolynomialMonicCompanion.evaluation_congr
-        (GaussianPolynomialMonicCompanion.values_congr (stage_zero _ _ _ _ _) (.eqRefl _) (.eqRefl _)) (.eqRefl _)).eqTrans
-          ((zero_rows_evaluation _ _ _ _).eqTrans (GaussianRationalHorner.horner_zero _ _).eqSymm)).wk
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) (Syn.shift L) :: prefixLaw (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c)
-        (Syn.shift L) (Syn.shift x) (Syn.shift y) (var 0) :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] evaluate (values (stage (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c) (var 0))
-          (Syn.shift m) (Syn.shift x)) (Syn.shift y) ≐ horner (values (Syn.shift H) (Syn.shift L) (Syn.shift x)) (Syn.shift y) (var 0) :=
-        .impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)
-      have incoming := row_shape_at (Γ := Δ) (Syn.shift H) (Syn.shift L) (Syn.shift a) (var 0) hHs.wk.wk Prf.hyp0
-      have step := (GaussianPolynomialMonicCompanion.evaluation_congr
-        (GaussianPolynomialMonicCompanion.values_congr (stage_succ (Γ := Δ) _ _ _ _ _ _) (.eqRefl _) (.eqRefl _)) (.eqRefl _)).eqTrans
-          (advance_evaluation _ _ _ _ _ _ _ _ _ hms.wk.wk hFs.wk.wk (stage_shape _ _ _ _ _ _) incoming hCs.wk.wk)
-      exact step.eqTrans ((qadd_congr (qmul_congr ih (.eqRefl _)) (values_lookup _ _ _ _ Prf.hyp0).eqSymm).eqTrans
-        (GaussianRationalHorner.horner_succ _ _ _).eqSymm)
-  have queried : Γ ⊢[PRAAx] prefixLaw F H m a c L x y j := by
-    ipra_simpa_inst [subst_prefixLaw] using all.allE j
-  exact .impE queried hj
+  ipra_qfind_upto j with (evaluate (values (stage (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a)
+      (Syn.shift c) (var 0)) (Syn.shift m) (Syn.shift x)) (Syn.shift y) ≐
+    horner (values (Syn.shift H) (Syn.shift L) (Syn.shift x)) (Syn.shift y) (var 0))
+  · exact (GaussianPolynomialMonicCompanion.evaluation_congr
+      (GaussianPolynomialMonicCompanion.values_congr (stage_zero _ _ _ _ _) (.eqRefl _) (.eqRefl _)) (.eqRefl _)).eqTrans
+      ((zero_rows_evaluation _ _ _ _).eqTrans (GaussianRationalHorner.horner_zero _ _).eqSymm)
+  · ipra_step [ih, hlt] with [hm, hF, hH, hCurve, hj]
+    have hj' := le_trans hlt hj
+    have step := (GaussianPolynomialMonicCompanion.evaluation_congr
+      (GaussianPolynomialMonicCompanion.values_congr (stage_succ _ _ _ _ _ _) (.eqRefl _) (.eqRefl _)) (.eqRefl _)).eqTrans
+      (advance_evaluation _ _ _ _ _ _ _ _ _ hm hF (stage_shape _ _ _ _ _ _) (row_shape_at _ _ _ _ hH hj') hCurve)
+    exact step.eqTrans ((qadd_congr (qmul_congr ih (.eqRefl _)) (values_lookup _ _ _ _ hj').eqSymm).eqTrans
+      (GaussianRationalHorner.horner_succ _ _ _).eqSymm)
 
 def input (F H m a c N : PTm n) : Fm PTm n := le one m ⋏ ((length F ≐ m) ⋏
   (rowShape F m c ⋏ ((length H ≐ succ N) ⋏ rowShape H (succ N) a)))
@@ -212,9 +195,10 @@ theorem actual_high_y_prefix_evaluation_closed : ([] : List (Fm PTm 0)) ⊢[PRAA
     (le one (var 2) ⟶ rowShape (var 0) (var 2) (var 4) ⟶ rowShape (var 1) (var 5) (var 3) ⟶
       evaluate (monicValues (var 0) (var 2) (var 6)) (var 7) ≐ qzero ⟶ le (var 8) (var 5) ⟶
         evaluate (values (stage (var 0) (var 1) (var 2) (var 3) (var 4) (var 8)) (var 2) (var 6)) (var 7) ≐
-          horner (values (var 1) (var 5) (var 6)) (var 7) (var 8)) :=
-  closeUniv 9 (.impI (.impI (.impI (.impI (.impI
-    (prefix_evaluation _ _ _ _ _ _ _ _ _ Prf.hyp1.wk.wk.wk Prf.hyp1.wk.wk Prf.hyp1.wk Prf.hyp1 Prf.hyp0))))))
+          horner (values (var 1) (var 5) (var 6)) (var 7) (var 8)) := by
+  apply closeUniv 9
+  ipra_enter [hm, hF, hH, hC, hj]
+  exact prefix_evaluation _ _ _ _ _ _ _ _ _ hm hF hH hC hj
 theorem actual_high_y_remainder_evaluation_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8
     (input (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) ⟶
       evaluate (monicValues (var 0) (var 2) (var 6)) (var 7) ≐ qzero ⟶

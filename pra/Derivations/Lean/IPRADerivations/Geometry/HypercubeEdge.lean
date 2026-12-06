@@ -2,6 +2,7 @@ import IPRADerivations.Geometry.HypercubeSplit
 import IPRADerivations.Combinatorics.IndependentSets
 import IPRADerivations.DiophantineNumberTheory.FLTMultiples
 import IPRADerivations.Combinatorics.BinomialTwo
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The hypercube edge inequality
@@ -86,23 +87,20 @@ theorem sum_lin3 (f g h k : PTm 2) (x y z u N : PTm n)
   have ik : ∀ (i q : PTm (n + 1)), inst2 k' i q = inst2 k i (sndT (sndT q)) := fun i q => by
     rw [inst2_sub]; simp [inst2]
   have e₀ : Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ ap2 (sumF (addBody (addBody g' h') k')) N (pairT y (pairT z u)) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [LeanProofs.IPRA.Combinatorics.BinomialTwo.shift_y, inst2_addBody, inst2_addBody, ig, ih, ik]
-    refine (Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans ?_
-    exact congrAdd (congrAdd (congrInst2 g (.eqRefl _) (fM _ _ _).eqSymm) (congrInst2 h (.eqRefl _) (fX _ _ _).eqSymm))
-      (congrInst2 k (.eqRefl _) (fY _ _ _).eqSymm)
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi] using [inst2_addBody, ig, ih, ik]
+    exact (Prf.impE hp.allOpen.wk hi).eqTrans
+      (congrAdd (congrAdd (congrInst2 g (.eqRefl _) (fM _ _ _).eqSymm) (congrInst2 h (.eqRefl _) (fX _ _ _).eqSymm))
+        (congrInst2 k (.eqRefl _) (fY _ _ _).eqSymm))
   have eg : Γ ⊢[PRAAx] ap2 (sumF g') N (pairT y (pairT z u)) ≐ ap2 (sumF g) N y := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [LeanProofs.IPRA.Combinatorics.BinomialTwo.shift_y, ig]
-    exact congrInst2 g (.eqRefl _) (fM _ _ _)
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hi] using [ig]; exact congrInst2 g (.eqRefl _) (fM _ _ _)
   have eh : Γ ⊢[PRAAx] ap2 (sumF h') N (pairT y (pairT z u)) ≐ ap2 (sumF h) N z := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [LeanProofs.IPRA.Combinatorics.BinomialTwo.shift_y, ih]
-    exact congrInst2 h (.eqRefl _) (fX _ _ _)
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hi] using [ih]; exact congrInst2 h (.eqRefl _) (fX _ _ _)
   have ek : Γ ⊢[PRAAx] ap2 (sumF k') N (pairT y (pairT z u)) ≐ ap2 (sumF k) N u := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [LeanProofs.IPRA.Combinatorics.BinomialTwo.shift_y, ik]
-    exact congrInst2 k (.eqRefl _) (fY _ _ _)
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hi] using [ik]; exact congrInst2 k (.eqRefl _) (fY _ _ _)
   exact e₀.eqTrans ((sum_add _ _ _ _).eqTrans (congrAdd ((sum_add _ _ _ _).eqTrans (congrAdd eg eh)) ek))
 
 /-! ## The sets `S_{m,r}` -/
@@ -143,13 +141,8 @@ theorem k_split (d m r x : PTm n) :
     Γ ⊢[PRAAx] K χ (succ d) m r x ≐ K χ d (two * m) r x + K χ d (two * m) (m + r) x := by
   refine (congrAp2 (sumF (mB χ)) (pw_two_succ _) (.eqRefl _)).eqTrans ((sum_pairs _ _ _).eqTrans ?_)
   refine (sum_lin3 _ (mB χ) (mB χ) LeanProofs.IPRA.Combinatorics.Vandermonde.zB _ (Y (two * m) r x) (Y (two * m) (m + r) x)
-    zero _ (.allI (.impI ?_))).eqTrans ((congrAdd (.eqRefl _) (LeanProofs.IPRA.Combinatorics.Vandermonde.zsum _ _)).eqTrans
-      (add_zero _))
-  have ez : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
-  have e₁ : Syn.shift (Y (two * m) r x) = Y (two * Syn.shift m) (Syn.shift r) (Syn.shift x) := by simp [Syn.shift]
-  have e₂ : Syn.shift (Y (two * m) (m + r) x) = Y (two * Syn.shift m) (Syn.shift m + Syn.shift r) (Syn.shift x) := by
-    simp [Syn.shift]
-  rw [LeanProofs.IPRA.Combinatorics.BinomialTwo.shift_y, e₁, e₂, ez, inst2_pair, LeanProofs.IPRA.Combinatorics.Vandermonde.inst2_z]
+    zero _ ?_).eqTrans ((congrAdd (.eqRefl _) (LeanProofs.IPRA.Combinatorics.Vandermonde.zsum _ _)).eqTrans (add_zero _))
+  ipra_enter [_hi] using [inst2_pair, LeanProofs.IPRA.Combinatorics.Vandermonde.inst2_z]
   refine (congrAdd ((m_at _ _ _ _ _).eqTrans ((Mv_even _ _ _ _ _).eqTrans (m_at _ _ _ _ _).eqSymm))
     ((m_at _ _ _ _ _).eqTrans ((Mv_odd _ _ _ _ _).eqTrans (m_at _ _ _ _ _).eqSymm))).eqTrans (add_zero _).eqSymm
 
@@ -224,16 +217,11 @@ theorem EI_even (d w m r x : PTm n) :
     refine (congrMul (congrMul (.eqRefl _) (congrMv χ _ _ _ (congrAdd (.eqRefl _) (pw_zero two))))
       (nb_of_zero ((bit_zero _).eqTrans (par_double w)))).eqTrans ?_
     exact (mul_comm _ _).eqTrans (one_mul _)
-  · refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    have e₁ : Syn.shift (pairT (two * w) (Y m r x)) = pairT (two * Syn.shift w) (Y (Syn.shift m) (Syn.shift r) (Syn.shift x)) := by
-      simp [Syn.shift]
-    have e₂ : Syn.shift (pairT w (Y (two * m) r x)) = pairT (Syn.shift w) (Y (two * Syn.shift m) (Syn.shift r) (Syn.shift x)) := by
-      simp [Syn.shift]
-    rw [e₁, e₂, inst2_shiftBody]
+  · refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hi] using [inst2_shiftBody]
     refine (ei_at _ _ _ _ _ _).eqTrans (.eqTrans ?_ (ei_at _ _ _ _ _ _).eqSymm)
-    have ev2 : (lt (var 0) (Syn.shift d) :: Γ.map Fm.shift) ⊢[PRAAx] two * Syn.shift w + pw two (succ (var 0)) ≐ two * (Syn.shift w + pw two (var 0)) :=
-      (congrAdd (.eqRefl _) (pw_two_succ _)).eqTrans (by ipra_ring)
-    exact congrMul (congrMul (Mv_even _ _ _ _ _) ((congrMv χ _ _ _ ev2).eqTrans (Mv_even _ _ _ _ _)))
+    exact congrMul (congrMul (Mv_even _ _ _ _ _)
+        ((congrMv χ _ _ _ ((congrAdd (.eqRefl _) (pw_two_succ _)).eqTrans (by ipra_ring))).eqTrans (Mv_even _ _ _ _ _)))
       (congrMonus (.eqRefl _) (bit_double _ _))
 
 theorem EI_odd (d w m r x : PTm n) :
@@ -241,31 +229,19 @@ theorem EI_odd (d w m r x : PTm n) :
   refine (sum_shift _ _ _).eqTrans ((congrAdd ?_ ?_).eqTrans (zero_add _))
   · refine (ei_at _ _ _ _ _ _).eqTrans ?_
     exact (congrMul (.eqRefl _) (nb_of_one ((bit_zero _).eqTrans (par_double_succ w)))).eqTrans (mul_zero _)
-  · refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    have e₁ : Syn.shift (pairT (two * w + one) (Y m r x)) =
-        pairT (two * Syn.shift w + one) (Y (Syn.shift m) (Syn.shift r) (Syn.shift x)) := by simp [Syn.shift]
-    have e₂ : Syn.shift (pairT w (Y (two * m) (m + r) x)) =
-        pairT (Syn.shift w) (Y (two * Syn.shift m) (Syn.shift m + Syn.shift r) (Syn.shift x)) := by simp [Syn.shift]
-    rw [e₁, e₂, inst2_shiftBody]
+  · refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hi] using [inst2_shiftBody]
     refine (ei_at _ _ _ _ _ _).eqTrans (.eqTrans ?_ (ei_at _ _ _ _ _ _).eqSymm)
-    have ev2 : (lt (var 0) (Syn.shift d) :: Γ.map Fm.shift) ⊢[PRAAx] two * Syn.shift w + one + pw two (succ (var 0)) ≐ two * (Syn.shift w + pw two (var 0)) + one :=
-      (congrAdd (.eqRefl _) (pw_two_succ _)).eqTrans (by ipra_ring)
-    exact congrMul (congrMul (Mv_odd _ _ _ _ _) ((congrMv χ _ _ _ ev2).eqTrans (Mv_odd _ _ _ _ _)))
+    exact congrMul (congrMul (Mv_odd _ _ _ _ _)
+        ((congrMv χ _ _ _ ((congrAdd (.eqRefl _) (pw_two_succ _)).eqTrans (by ipra_ring))).eqTrans (Mv_odd _ _ _ _ _)))
       (congrMonus (.eqRefl _) (bit_succ (le_refl one)))
 
 /-- `e(S_{m,r}) = c + e(S_{2m,r}) + e(S_{2m,m+r})`. -/
 theorem E_split (d m r x : PTm n) :
     Γ ⊢[PRAAx] E χ (succ d) m r x ≐ Cc χ d m r x + E χ d (two * m) r x + E χ d (two * m) (m + r) x := by
   refine (congrAp2 (sumF (eoB χ)) (pw_two_succ _) (.eqRefl _)).eqTrans ((sum_pairs _ _ _).eqTrans ?_)
-  refine sum_lin3 _ (cB χ) (eoB χ) (eoB χ) _ (Y m r x) (pairT d (Y (two * m) r x)) (pairT d (Y (two * m) (m + r) x)) _
-    (.allI (.impI ?_))
-  have e₀ : Syn.shift (pairT (succ d) (Y m r x)) = pairT (succ (Syn.shift d)) (Y (Syn.shift m) (Syn.shift r) (Syn.shift x)) := by
-    simp [Syn.shift]
-  have e₁ : Syn.shift (pairT d (Y (two * m) r x)) = pairT (Syn.shift d) (Y (two * Syn.shift m) (Syn.shift r) (Syn.shift x)) := by
-    simp [Syn.shift]
-  have e₂ : Syn.shift (pairT d (Y (two * m) (m + r) x)) =
-      pairT (Syn.shift d) (Y (two * Syn.shift m) (Syn.shift m + Syn.shift r) (Syn.shift x)) := by simp [Syn.shift]
-  rw [e₀, e₁, e₂, LeanProofs.IPRA.Combinatorics.BinomialTwo.shift_y, inst2_pair]
+  refine sum_lin3 _ (cB χ) (eoB χ) (eoB χ) _ (Y m r x) (pairT d (Y (two * m) r x)) (pairT d (Y (two * m) (m + r) x)) _ ?_
+  ipra_enter [_hi] using [inst2_pair]
   refine (congrAdd ((eo_at _ _ _ _ _ _).eqTrans (EI_even _ _ _ _ _ _)) ((eo_at _ _ _ _ _ _).eqTrans (EI_odd _ _ _ _ _ _))).eqTrans ?_
   exact congrAdd (congrAdd (c_at _ _ _ _ _).eqSymm (eo_at _ _ _ _ _ _).eqSymm) (eo_at _ _ _ _ _ _).eqSymm
 
@@ -280,18 +256,15 @@ variable (χ : PTm 2)
 alias sg_le_one := Common.sg_le_one
 
 theorem c_le_left (d m r x : PTm n) : Γ ⊢[PRAAx] le (Cc χ d m r x) (K χ d (two * m) r x) := by
-  refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
-  have e₁ : Syn.shift (Y (two * m) r x) = Y (two * Syn.shift m) (Syn.shift r) (Syn.shift x) := by simp [Syn.shift]
-  rw [LeanProofs.IPRA.Combinatorics.BinomialTwo.shift_y, e₁]
+  refine sum_le_params _ _ _ _ _ ?_
+  ipra_enter [_hi]
   refine le_congr (c_at _ _ _ _ _).eqSymm ((Mv_even _ _ _ _ _).eqTrans (m_at _ _ _ _ _).eqSymm) ?_
   exact le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (one_mul _))
     (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl _) (sg_le_one _))
 
 theorem c_le_right (d m r x : PTm n) : Γ ⊢[PRAAx] le (Cc χ d m r x) (K χ d (two * m) (m + r) x) := by
-  refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
-  have e₁ : Syn.shift (Y (two * m) (m + r) x) = Y (two * Syn.shift m) (Syn.shift m + Syn.shift r) (Syn.shift x) := by
-    simp [Syn.shift]
-  rw [LeanProofs.IPRA.Combinatorics.BinomialTwo.shift_y, e₁]
+  refine sum_le_params _ _ _ _ _ ?_
+  ipra_enter [_hi]
   refine le_congr (c_at _ _ _ _ _).eqSymm ((Mv_odd _ _ _ _ _).eqTrans (m_at _ _ _ _ _).eqSymm) ?_
   exact le_congr (.eqRefl _) (one_mul _)
     (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono (sg_le_one _) (le_refl _))
@@ -377,56 +350,32 @@ theorem P_of_viol {d D t x : PTm n} (h : Γ ⊢[PRAAx] Vt χ d D t x ≐ zero) :
   exact succ_ne_zero' _ ((sg_succ _).eqSymm.eqTrans ((congrSg Prf.hyp0).eqSymm.eqTrans h.wk))
 
 theorem psi_base (D x N : PTm n) : Γ ⊢[PRAAx] ap2 (sumF (vB χ)) N (pairT zero (pairT D x)) ≐ zero := by
-  refine sum_zero_of_all (vB χ) _ (.allI ?_) _
-  have e : Syn.shift (pairT (zero : PTm n) (pairT D x)) = pairT zero (pairT (Syn.shift D) (Syn.shift x)) := by simp [Syn.shift]
-  rw [e]
+  refine sum_zero_of_all (vB χ) _ ?_ _
+  ipra_enter
   exact (v_at _ _ _ _ _).eqTrans (viol_of_P χ (P_zero χ _ _ _))
 
 theorem psi_step {d D x : PTm n}
     (ih : Γ ⊢[PRAAx] le d D ⟶ (ap2 (sumF (vB χ)) (pw two (monus D d)) (pairT d (pairT D x)) ≐ zero)) :
     Γ ⊢[PRAAx] le (succ d) D ⟶ (ap2 (sumF (vB χ)) (pw two (monus D (succ d))) (pairT (succ d) (pairT D x)) ≐ zero) := by
-  refine .impI ?_
-  have hle : (le (succ d) D :: Γ) ⊢[PRAAx] le (succ d) D := Prf.hyp0
-  have ih' := Prf.impE ih.wk (le_trans (le_succ_self d) hle)
+  ipra_enter [hle] with [ih]
+  have ih' := Prf.impE ih (le_trans (le_succ_self d) hle)
   -- `2^{D−d} = 2 · 2^{D−(d+1)}`.
   have eD : (le (succ d) D :: Γ) ⊢[PRAAx] pw two (monus D d) ≐ two * pw two (monus D (succ d)) := by
-    have e₀ : (le (succ d) D :: Γ) ⊢[PRAAx] D ≐ succ (monus D (succ d)) + d := by
-      ipra_lc natEq (eq_add_of_le hle)
+    have e₀ : (le (succ d) D :: Γ) ⊢[PRAAx] D ≐ succ (monus D (succ d)) + d := by ipra_lc natEq (eq_add_of_le hle)
     exact (congrPw (.eqRefl _) ((congrMonus e₀ (.eqRefl _)).eqTrans (add_monus _ _))).eqTrans (pw_two_succ _)
-  refine (sum_congr_bounded (vB χ) LeanProofs.IPRA.Combinatorics.Vandermonde.zB (pairT (succ d) (pairT D x))
-    (pairT (succ d) (pairT D x)) (pw two (monus D (succ d))) (.allI (.impI ?_))).eqTrans
-    (LeanProofs.IPRA.Combinatorics.Vandermonde.zsum _ _)
-  rw [LeanProofs.IPRA.Combinatorics.Vandermonde.inst2_z]
-  have e₁ : Syn.shift (pairT (succ d) (pairT D x)) = pairT (succ (Syn.shift d)) (pairT (Syn.shift D) (Syn.shift x)) := by
-    simp [Syn.shift]
-  have e₂ : Syn.shift (pw two (monus D (succ d))) = pw two (monus (Syn.shift D) (succ (Syn.shift d))) := by simp [Syn.shift]
-  rw [e₁, e₂]
+  refine (sum_congr_bounded (vB χ) LeanProofs.IPRA.Combinatorics.Vandermonde.zB _
+    (pairT (succ d) (pairT D x)) _ ?_).eqTrans (LeanProofs.IPRA.Combinatorics.Vandermonde.zsum _ _)
+  ipra_enter [ht] with [ih', eD] using [LeanProofs.IPRA.Combinatorics.Vandermonde.inst2_z]
   refine (v_at _ _ _ _ _).eqTrans (viol_of_P χ ?_)
   -- In the binder: `t < m'`, `2^{D'−d'} = 2m'`.
-  have ih'' : (le (succ d) D :: Γ).map Fm.shift ⊢[PRAAx]
-      ap2 (sumF (vB χ)) (pw two (monus (Syn.shift D) (Syn.shift d))) (pairT (Syn.shift d) (pairT (Syn.shift D) (Syn.shift x))) ≐ zero := by
-    simpa [Fm.shift, Syn.shift] using ih'.shift
-  have eD' : (le (succ d) D :: Γ).map Fm.shift ⊢[PRAAx]
-      pw two (monus (Syn.shift D) (Syn.shift d)) ≐ two * pw two (monus (Syn.shift D) (succ (Syn.shift d))) := by
-    simpa [Fm.shift, Syn.shift] using eD.shift
-  have ht : (lt (var 0) (pw two (monus (Syn.shift D) (succ (Syn.shift d)))) :: (le (succ d) D :: Γ).map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (pw two (monus (Syn.shift D) (succ (Syn.shift d)))) := Prf.hyp0
-  have h₀ : (lt (var 0) (pw two (monus (Syn.shift D) (succ (Syn.shift d)))) :: (le (succ d) D :: Γ).map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (pw two (monus (Syn.shift D) (Syn.shift d))) := by
-    have e := natEq (eD'.wk (ψ := lt (var 0) (pw two (monus (Syn.shift D) (succ (Syn.shift d))))))
-    refine le_of_eq_add (d := pw two (monus (Syn.shift D) (succ (Syn.shift d))) + monus (pw two (monus (Syn.shift D)
-      (succ (Syn.shift d)))) (succ (var 0))) ?_
-    ipra_lc e + natEq (eq_add_of_le ht)
-  have h₁ : (lt (var 0) (pw two (monus (Syn.shift D) (succ (Syn.shift d)))) :: (le (succ d) D :: Γ).map Fm.shift) ⊢[PRAAx]
-      lt (pw two (monus (Syn.shift D) (succ (Syn.shift d))) + var 0) (pw two (monus (Syn.shift D) (Syn.shift d))) := by
-    have e := natEq (eD'.wk (ψ := lt (var 0) (pw two (monus (Syn.shift D) (succ (Syn.shift d))))))
-    refine le_of_eq_add (d := monus (pw two (monus (Syn.shift D) (succ (Syn.shift d)))) (succ (var 0))) ?_
-    ipra_lc e + natEq (eq_add_of_le ht)
-  have v₀ := sum_zero_elim (vB χ) ih''.wk h₀
-  have v₁ := sum_zero_elim (vB χ) ih''.wk h₁
-  have P₀ := congrPd χ eD'.wk (.eqRefl _) (P_of_viol χ ((v_at _ _ _ _ _).eqSymm.eqTrans v₀))
-  have P₁ := congrPd χ eD'.wk (.eqRefl _) (P_of_viol χ ((v_at _ _ _ _ _).eqSymm.eqTrans v₁))
-  exact P_succ χ P₀ P₁
+  refine P_succ χ
+    (congrPd χ eD (.eqRefl _) (P_of_viol χ ((v_at _ _ _ _ _).eqSymm.eqTrans (sum_zero_elim (vB χ) ih' ?_))))
+    (congrPd χ eD (.eqRefl _) (P_of_viol χ ((v_at _ _ _ _ _).eqSymm.eqTrans (sum_zero_elim (vB χ) ih' ?_))))
+  · refine le_of_eq_add (d := pw two (monus (Syn.shift D) (succ (Syn.shift d))) +
+      monus (pw two (monus (Syn.shift D) (succ (Syn.shift d)))) (succ (var 0))) ?_
+    ipra_lc [Syn.shift] natEq eD + natEq (eq_add_of_le ht)
+  · refine le_of_eq_add (d := monus (pw two (monus (Syn.shift D) (succ (Syn.shift d)))) (succ (var 0))) ?_
+    ipra_lc [Syn.shift] natEq eD + natEq (eq_add_of_le ht)
 
 /-- Variables: `0 = d`, `1 = D`, `2 = x`. -/
 private abbrev psiF : Fm PTm 3 :=

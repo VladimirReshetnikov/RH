@@ -1,4 +1,5 @@
 import IPRADerivations.Core.SumSplit
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Finite orthogonality by pairing (`isoperimetric_ipra`, `lem:ortho`)
@@ -79,36 +80,14 @@ theorem sum_pair_congr (f₁ f₂ g₁ g₂ : PTm 2) {N x₁ x₂ y₁ y₂ : PT
         inst2 g₁ (var 0) (Syn.shift y₁) + inst2 g₂ (var 0) (Syn.shift y₂)))) :
     Γ ⊢[PRAAx] ap2 (sumF f₁) N x₁ + ap2 (sumF f₂) N x₂ ≐
       ap2 (sumF g₁) N y₁ + ap2 (sumF g₂) N y₂ := by
-  have hall : Γ ⊢[PRAAx] Fm.all (pairF f₁ f₂ g₁ g₂ N x₁ x₂ y₁ y₂) := by
-    ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_le, subst_ap2]
-    · refine .impI ?_
-      have a₁ := natEq (sum_zero (Γ := le zero N :: Γ) f₁ x₁)
-      have a₂ := natEq (sum_zero (Γ := le zero N :: Γ) f₂ x₂)
-      have b₁ := natEq (sum_zero (Γ := le zero N :: Γ) g₁ y₁)
-      have b₂ := natEq (sum_zero (Γ := le zero N :: Γ) g₂ y₂)
-      apply deriveNat; ipra_simps
-      linear_combination a₁ + a₂ - b₁ - b₂
-    · refine .impI ?_
-      have ih := natEq (Prf.impE (Prf.hyp1 (Γ := Γ.map Fm.shift)
-        (φ := pairF f₁ f₂ g₁ g₂ N x₁ x₂ y₁ y₂) (ψ := le (succ (var 0)) (Syn.shift N)))
-        (le_trans (le_succ_self _) Prf.hyp0))
-      have pt := natEq (Prf.impE H.allOpen.wk.wk
-        (Prf.hyp0 (Γ := pairF f₁ f₂ g₁ g₂ N x₁ x₂ y₁ y₂ :: Γ.map Fm.shift)
-          (φ := le (succ (var 0)) (Syn.shift N))))
-      have a₁ := natEq (sum_succ' (Γ := le (succ (var 0)) (Syn.shift N) ::
-        pairF f₁ f₂ g₁ g₂ N x₁ x₂ y₁ y₂ :: Γ.map Fm.shift) f₁ (var 0) (Syn.shift x₁))
-      have a₂ := natEq (sum_succ' (Γ := le (succ (var 0)) (Syn.shift N) ::
-        pairF f₁ f₂ g₁ g₂ N x₁ x₂ y₁ y₂ :: Γ.map Fm.shift) f₂ (var 0) (Syn.shift x₂))
-      have b₁ := natEq (sum_succ' (Γ := le (succ (var 0)) (Syn.shift N) ::
-        pairF f₁ f₂ g₁ g₂ N x₁ x₂ y₁ y₂ :: Γ.map Fm.shift) g₁ (var 0) (Syn.shift y₁))
-      have b₂ := natEq (sum_succ' (Γ := le (succ (var 0)) (Syn.shift N) ::
-        pairF f₁ f₂ g₁ g₂ N x₁ x₂ y₁ y₂ :: Γ.map Fm.shift) g₂ (var 0) (Syn.shift y₂))
-      apply deriveNat; ipra_simps
-      linear_combination a₁ + a₂ - b₁ - b₂ + ih + pt
-  have h2 := Prf.allE N hall
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2, PTm.subst_add,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] at h2
-  exact .impE h2 (le_refl N)
+  ipra_qfind_upto N with (ap2 (sumF f₁) (var 0) (Syn.shift x₁) + ap2 (sumF f₂) (var 0) (Syn.shift x₂) ≐
+      ap2 (sumF g₁) (var 0) (Syn.shift y₁) + ap2 (sumF g₂) (var 0) (Syn.shift y₂))
+  · ipra_lc natEq (sum_zero (Γ := Γ) f₁ x₁) + natEq (sum_zero (Γ := Γ) f₂ x₂) -
+      natEq (sum_zero (Γ := Γ) g₁ y₁) - natEq (sum_zero (Γ := Γ) g₂ y₂)
+  · ipra_step [ih, hlt]
+    ipra_lc [Syn.shift] natEq (sum_succ' f₁ (var 0) (Syn.shift x₁)) + natEq (sum_succ' f₂ (var 0) (Syn.shift x₂)) -
+      natEq (sum_succ' g₁ (var 0) (Syn.shift y₁)) - natEq (sum_succ' g₂ (var 0) (Syn.shift y₂)) +
+      natEq ih + natEq (Prf.impE H.allOpen.wk2 hlt)
 
 /-! ## One block -/
 
@@ -150,21 +129,15 @@ theorem block_point {M B x j : PTm n}
 theorem block_cancel {M x : PTm n} (B : PTm n) (H : Γ ⊢[PRAAx] antiF p q M x) :
     Γ ⊢[PRAAx] ap2 (sumF (offB p)) (M + M) (pairT B x) ≐
       ap2 (sumF (offB q)) (M + M) (pairT B x) := by
-  have sp := sum_split (Γ := Γ) (offB p) M M (pairT B x)
-  have sq := sum_split (Γ := Γ) (offB q) M M (pairT B x)
-  have key := sum_pair_congr (Γ := Γ) (offB (offB p)) (offB p) (offB (offB q)) (offB q)
-    (N := M) (x₁ := pairT M (pairT B x)) (x₂ := pairT B x)
-    (y₁ := pairT M (pairT B x)) (y₂ := pairT B x) (.allI (.impI (by
-      simp only [shift_pair]
-      have h := allE_under H (Syn.shift B + var 0)
-      have h' : (Γ.map Fm.shift) ⊢[PRAAx]
-          inst2 p (Syn.shift M + (Syn.shift B + var 0)) (Syn.shift x) +
-            inst2 p (Syn.shift B + var 0) (Syn.shift x) ≐
-          inst2 q (Syn.shift M + (Syn.shift B + var 0)) (Syn.shift x) +
-            inst2 q (Syn.shift B + var 0) (Syn.shift x) := by
-        simpa [subst_repl_shift, Syn.repl_zero] using h
-      exact block_point p q h'.wk)))
-  refine sp.eqTrans (.eqTrans ?_ sq.eqSymm)
+  have key : Γ ⊢[PRAAx] ap2 (sumF (offB (offB p))) M (pairT M (pairT B x)) + ap2 (sumF (offB p)) M (pairT B x) ≐
+      ap2 (sumF (offB (offB q))) M (pairT M (pairT B x)) + ap2 (sumF (offB q)) M (pairT B x) := by
+    refine sum_pair_congr (offB (offB p)) (offB p) (offB (offB q)) (offB q) ?_
+    ipra_enter [_hi]
+    exact block_point p q (by
+      have h' := allE_under H (Syn.shift B + var 0)
+      simp [subst_repl_shift, Syn.repl_zero] at h'
+      exact h'.wk)
+  refine (sum_split (offB p) M M (pairT B x)).eqTrans (.eqTrans ?_ (sum_split (offB q) M M (pairT B x)).eqSymm)
   ipra_lc natEq key
 
 end Blocks
@@ -191,21 +164,10 @@ abbrev blocksF (p q : PTm 2) (M x : PTm n) : Fm PTm (n + 1) :=
 positive and the negative parts have equal sums, `∑_{j < K·2M} z(j) = 0`. -/
 theorem blocks_cancel (p q : PTm 2) {M x : PTm n} (K : PTm n) (H : Γ ⊢[PRAAx] antiF p q M x) :
     Γ ⊢[PRAAx] ap2 (sumF p) (K * (M + M)) x ≐ ap2 (sumF q) (K * (M + M)) x := by
-  have hall : Γ ⊢[PRAAx] Fm.all (blocksF p q M x) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · have b : Γ ⊢[PRAAx] ap2 (sumF p) (zero * (M + M)) x ≐ ap2 (sumF q) (zero * (M + M)) x :=
-        (congrAp2 (sumF p) (zero_mul _) (.eqRefl x)).eqTrans ((sum_zero p x).eqTrans
-          ((sum_zero q x).eqSymm.eqTrans (congrAp2 (sumF q) (zero_mul _) (.eqRefl x)).eqSymm))
-      simpa using b
-    · have H' : (Γ.map Fm.shift) ⊢[PRAAx] antiF p q (Syn.shift M) (Syn.shift x) := by
-        rw [← shift_anti]
-        exact H.shift
-      have st : (blocksF p q M x :: Γ.map Fm.shift) ⊢[PRAAx]
-          ap2 (sumF p) (succ (var 0) * (Syn.shift M + Syn.shift M)) (Syn.shift x) ≐
-            ap2 (sumF q) (succ (var 0) * (Syn.shift M + Syn.shift M)) (Syn.shift x) :=
-        blocks_step p q Prf.hyp0 H'.wk
-      simpa [subst_repl_shift, Syn.repl_zero] using st
-  have h2 := Prf.allE K hall
-  simpa [Syn.subst_inst_shift, Syn.inst_zero] using h2
+  ipra_qfind_at K with (blocksF p q M x)
+  · exact (congrAp2 (sumF p) (zero_mul _) (.eqRefl x)).eqTrans ((sum_zero p x).eqTrans
+      ((sum_zero q x).eqSymm.eqTrans (congrAp2 (sumF q) (zero_mul _) (.eqRefl x)).eqSymm))
+  · ipra_step [ih]
+    exact blocks_step p q ih (shift_anti p q M x ▸ H.shift).wk
 
 end LeanProofs.IPRA.Geometry.RootOrthogonality
