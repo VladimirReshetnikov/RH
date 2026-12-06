@@ -1,6 +1,7 @@
 import IPRADerivations.Probability.Histogram
 import IPRADerivations.Probability.SignedParts
 import IPRADerivations.Core.BlockSum
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Joint LOTUS and componentwise expectation
@@ -61,25 +62,21 @@ theorem code_eqb {u v j K : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (hv 
     Γ ⊢[PRAAx] eqb (u * K + v) j ≐ eqb u (quo j K) * eqb v (rem j K) := by
   refine .orE (eqb_cases u (quo j K)) ?_ ?_
   · -- `u ≠ ⌊j/K⌋`: both sides vanish.
-    let C := (eqb u (quo j K) ≐ zero) :: Γ
-    refine .eqTrans ?_ ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+    ipra_branch hu0 with [hK, hv]
+    refine .eqTrans ?_ ((congrMul hu0 (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
     refine .orE (eqb_cases (u * K + v) j) Prf.hyp0 ?_
-    have inv := code_inv (Γ := (eqb (u * K + v) j ≐ one) :: C) hK.wk.wk hv.wk.wk (eq_of_eqb Prf.hyp0)
-    exact one_ne_zero' ((eqb_of_eq (Prf.andE₁ inv).eqSymm).eqSymm.eqTrans Prf.hyp1)
-  · let C := (eqb u (quo j K) ≐ one) :: Γ
-    have eu : C ⊢[PRAAx] u ≐ quo j K := eq_of_eqb Prf.hyp0
+    ipra_branch heq with [hK, hv, hu0]
+    exact one_ne_zero' ((eqb_of_eq (Prf.andE₁ (code_inv hK hv (eq_of_eqb heq))).eqSymm).eqSymm.eqTrans hu0)
+  · ipra_branch hu1 with [hK, hv]
     refine .orE (eqb_cases v (rem j K)) ?_ ?_
-    · let D := (eqb v (rem j K) ≐ zero) :: C
-      refine .eqTrans ?_ ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)).eqSymm
+    · ipra_branch hv0 with [hK, hv]
+      refine .eqTrans ?_ ((congrMul (.eqRefl _) hv0).eqTrans (mul_zero _)).eqSymm
       refine .orE (eqb_cases (u * K + v) j) Prf.hyp0 ?_
-      have inv := code_inv (Γ := (eqb (u * K + v) j ≐ one) :: D) hK.wk.wk.wk hv.wk.wk.wk (eq_of_eqb Prf.hyp0)
-      exact one_ne_zero' ((eqb_of_eq (Prf.andE₂ inv).eqSymm).eqSymm.eqTrans Prf.hyp1)
-    · let D := (eqb v (rem j K) ≐ one) :: C
-      have ev : D ⊢[PRAAx] v ≐ rem j K := eq_of_eqb Prf.hyp0
-      have sp := code_split (Γ := D) j hK.wk.wk
-      have e : D ⊢[PRAAx] u * K + v ≐ j :=
-        (congrAdd (congrMul eu.wk (.eqRefl _)) ev).eqTrans (Prf.andE₁ sp)
-      exact (eqb_of_eq e).eqTrans ((congrMul Prf.hyp1 Prf.hyp0).eqTrans (one_mul _)).eqSymm
+      ipra_branch heq with [hK, hv, hv0]
+      exact one_ne_zero' ((eqb_of_eq (Prf.andE₂ (code_inv hK hv (eq_of_eqb heq))).eqSymm).eqSymm.eqTrans hv0)
+    · ipra_branch hv1 with [hK, hu1]
+      have e := (congrAdd (congrMul (eq_of_eqb hu1) (.eqRefl _)) (eq_of_eqb hv1)).eqTrans (Prf.andE₁ (code_split j hK))
+      exact (eqb_of_eq e).eqTrans ((congrMul hu1 hv1).eqTrans (one_mul _)).eqSymm
 
 /-! ## Bodies -/
 
@@ -141,18 +138,12 @@ theorem inner_eq {j M K x : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K))
     (h₂ : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶ lt (inst2 X₂ (var 0) (Syn.shift x)) (Syn.shift K))) :
     Γ ⊢[PRAAx] ap2 (sumF (vB (sbq w) (cB X₁ X₂))) M (pairT j (pairT K x)) ≐
       ap2 (sumF (JB w X₁ X₂)) M (pairT (pairT (quo j K) (rem j K)) x) := by
-  have hK' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift K ≐ succ (pred (Syn.shift K)) := by
-    simpa [Fm.shift, Syn.shift] using hK.shift
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  have hq : Syn.shift (quo j K) = quo (Syn.shift j) (Syn.shift K) := by simp [Syn.shift]
-  have hr : Syn.shift (rem j K) = rem (Syn.shift j) (Syn.shift K) := by simp [Syn.shift]
-  rw [shift_pairT, shift_pairT, shift_pairT, shift_pairT, hq, hr, inst2_vB, inst2_sbq]
+  refine sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hi] with [hK] using [inst2_vB, inst2_sbq]
   refine .eqTrans ?_ (JB_at w X₁ X₂ _ _ _ _).eqSymm
-  have s : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] sndT (sndT (pairT (Syn.shift j) (pairT (Syn.shift K) (Syn.shift x)))) ≐ Syn.shift x :=
-    (snd_pair _ _).sndE
-  refine congrMul (congrInst2 w (.eqRefl _) s) ?_
+  refine congrMul (congrInst2 w (.eqRefl _) (snd_pair _ _).sndE) ?_
   refine (congrEqb ((congrInst2 _ (.eqRefl _) (snd_pair _ _)).eqTrans (cB_at X₁ X₂ _ _ _)) (fst_pair _ _)).eqTrans ?_
-  exact code_eqb hK'.wk (Prf.impE h₂.allOpen.wk Prf.hyp0)
+  exact code_eqb hK (Prf.impE h₂.allOpen.wk hi)
 
 end Bodies
 
@@ -164,48 +155,37 @@ theorem multi_lotus (w X₁ X₂ : PTm 2) (g : PTm 3) {M n₁ K x : PTm n} (hK :
     (h₁ : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶ lt (inst2 X₁ (var 0) (Syn.shift x)) (Syn.shift n₁)))
     (h₂ : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶ lt (inst2 X₂ (var 0) (Syn.shift x)) (Syn.shift K))) :
     Γ ⊢[PRAAx] Ew w (gX X₁ X₂ g) M x ≐ ap2 (sumF (oB (TB w X₁ X₂ g))) n₁ (pairT K (pairT M x)) := by
-  have hK' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift K ≐ succ (pred (Syn.shift K)) := by
-    simpa [Fm.shift, Syn.shift] using hK.shift
   -- Step 1: rewrite the integrand through the code.
   have s1 : Γ ⊢[PRAAx] Ew w (gX X₁ X₂ g) M x ≐ ap2 (sumF (sbq w * gσ (cB X₁ X₂) (flatB g))) M (pairT K x) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, inst2_mul', inst2_mul', inst2_sbq, inst2_gσ, inst2_gX]
-    have c := cB_at (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) X₁ X₂ (var 0) (Syn.shift K) (Syn.shift x)
-    have inv := code_inv (u := inst2 X₁ (var 0) (Syn.shift x)) hK'.wk (Prf.impE h₂.allOpen.wk Prf.hyp0) (.eqRefl _)
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi] with [hK] using [inst2_mul', inst2_sbq, inst2_gσ, inst2_gX]
+    have inv := code_inv (u := inst2 X₁ (var 0) (Syn.shift x)) hK (Prf.impE h₂.allOpen.wk hi) (.eqRefl _)
     refine .eqSymm (congrMul (congrInst2 w (.eqRefl _) (snd_pair _ _)) ?_)
-    refine ((congrInst2 _ c (.eqRefl _)).eqTrans (flat_at g _ _ _)).eqTrans ?_
+    refine ((congrInst2 _ (cB_at X₁ X₂ _ _ _) (.eqRefl _)).eqTrans (flat_at g _ _ _)).eqTrans ?_
     exact congrInst3 g (Prf.andE₁ inv) (Prf.andE₂ inv) (.eqRefl _)
   -- Step 2: the bounded LOTUS for the code `σ < n₁ K`.
   have hr : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶
       lt (inst2 (cB X₁ X₂) (var 0) (Syn.shift (pairT K x))) (Syn.shift (n₁ * K))) := by
-    refine .allI (.impI ?_)
-    have hm : Syn.shift (n₁ * K) = Syn.shift n₁ * Syn.shift K := by simp [Syn.shift]
-    rw [shift_pairT, hm]
+    ipra_enter [hi]
     refine lt_congr (cB_at X₁ X₂ _ _ _).eqSymm (.eqRefl _) ?_
     refine le_of_eq_add (d := monus (Syn.shift K) (succ (inst2 X₂ (var 0) (Syn.shift x))) +
       monus (Syn.shift n₁) (succ (inst2 X₁ (var 0) (Syn.shift x))) * Syn.shift K) ?_
-    ipra_lc 𝔞 (Syn.shift K) * natEq (eq_add_of_le (Prf.impE h₁.allOpen.wk Prf.hyp0)) +
-      natEq (eq_add_of_le (Prf.impE h₂.allOpen.wk Prf.hyp0))
+    ipra_lc [Syn.shift] 𝔞 (Syn.shift K) * natEq (eq_add_of_le (Prf.impE h₁.allOpen.wk hi)) +
+      natEq (eq_add_of_le (Prf.impE h₂.allOpen.wk hi))
   have s2 := lotus_bounded (sbq w) (cB X₁ X₂) (flatB g) hr
   -- Step 3: identify the code sum with the flattened joint sum.
   have s3 : Γ ⊢[PRAAx] ap2 (sumF (rB (sbq w) (cB X₁ X₂) (flatB g))) (n₁ * K) (pairT M (pairT K x)) ≐
       ap2 (sumF (flatB (TB w X₁ X₂ g))) (n₁ * K) (pairT K (pairT M x)) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    have h₂' : Γ.map Fm.shift ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (Syn.shift M)) ⟶
-        lt (inst2 X₂ (var 0) (Syn.shift (Syn.shift x))) (Syn.shift (Syn.shift K))) := by
-      simpa [Fm.shift, Syn.shift, Syn.subst_subst] using h₂.shift
-    simp only [shift_pairT]
-    rw [inst2_rB]
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hi] with [hK, h₂] using [inst2_rB]
     refine .eqTrans ?_ (flat_at _ _ _ _).eqSymm
     rw [inst3_TB]
-    have s : (lt (var 0) (Syn.shift (n₁ * K)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        sndT (pairT (Syn.shift M) (pairT (Syn.shift K) (Syn.shift x))) ≐ pairT (Syn.shift K) (Syn.shift x) :=
-      snd_pair _ _
-    refine congrMul (((congrInst2 _ (.eqRefl _) s).eqTrans (flat_at g _ _ _)).eqTrans
+    refine congrMul (((congrInst2 _ (.eqRefl _) (snd_pair _ _)).eqTrans (flat_at g _ _ _)).eqTrans
       (congrInst3 g (.eqRefl _) (.eqRefl _) (snd_pair _ _).eqSymm)) ?_
-    refine (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) s)).eqTrans ?_
-    refine (inner_eq w X₁ X₂ hK'.wk h₂'.wk).eqTrans ?_
-    exact (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqSymm
+    refine (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans ?_
+    exact (inner_eq w X₁ X₂ (M := Syn.shift M) (x := Syn.shift x) hK
+      (by simpa [Syn.shift, Syn.subst_subst] using h₂)).eqTrans
+      (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqSymm
   exact s1.eqTrans (s2.eqTrans (s3.eqTrans (flatten _ hK)))
 
 /-! ## Componentwise expectation -/

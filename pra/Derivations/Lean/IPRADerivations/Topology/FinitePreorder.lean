@@ -1,4 +1,5 @@
 import IPRADerivations.Core.Descent
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Finite topology through the specialization preorder
@@ -98,8 +99,7 @@ theorem subst_Mono (R S : Fm PTm 2) (f : PTm 1) {k : ℕ} (σ : Fin m → PTm k)
 /-! ## Eliminations -/
 
 theorem refl_elim {R : Fm PTm 2} (h : Γ ⊢[PRAAx] Refl R) (s : PTm m) : Γ ⊢[PRAAx] App R s s := by
-  have h₁ := Prf.allE s h
-  simpa only [subst_App, Syn.subst_var, Syn.inst_zero] using h₁
+  ipra_elim h at s using [Refl, subst_App]
 
 theorem trans_elim {R : Fm PTm 2} (h : Γ ⊢[PRAAx] Trans R) {s t u : PTm m}
     (h₁ : Γ ⊢[PRAAx] App R s t) (h₂ : Γ ⊢[PRAAx] App R t u) : Γ ⊢[PRAAx] App R s u := by
@@ -155,28 +155,18 @@ theorem up_univ (R : Fm PTm 2) (p : PTm m) : Γ ⊢[PRAAx] Up R (var 0 ≐ var 0
 
 theorem up_inter {R A B : Fm PTm 2} {p : PTm m} (hA : Γ ⊢[PRAAx] Up R A p) (hB : Γ ⊢[PRAAx] Up R B p) :
     Γ ⊢[PRAAx] Up R (A ⋏ B) p := by
-  have hA' := lift (shift_Up R A _) (lift (shift_Up R A p) hA)
-  have hB' := lift (shift_Up R B _) (lift (shift_Up R B p) hB)
-  refine up_intro ?_
-  have hyp : ((App (A ⋏ B) (var 1) (Syn.shift (Syn.shift p)) ⋏ App R (var 1) (var 0)) ::
-      (Γ.map Fm.shift).map Fm.shift) ⊢[PRAAx]
-      (App A (var 1) (Syn.shift (Syn.shift p)) ⋏ App B (var 1) (Syn.shift (Syn.shift p))) ⋏
-        App R (var 1) (var 0) := Prf.hyp0
-  exact .andI (up_elim hA'.wk (Prf.andE₁ (Prf.andE₁ hyp)) (Prf.andE₂ hyp))
-    (up_elim hB'.wk (Prf.andE₂ (Prf.andE₁ hyp)) (Prf.andE₂ hyp))
+  ipra_enter [hyp] with [hA, hB] using [subst_Up]
+  exact .andI (up_elim hA (Prf.andE₁ (Prf.andE₁ hyp)) (Prf.andE₂ hyp))
+    (up_elim hB (Prf.andE₂ (Prf.andE₁ hyp)) (Prf.andE₂ hyp))
 
 theorem up_union {R A B : Fm PTm 2} {p : PTm m} (hA : Γ ⊢[PRAAx] Up R A p) (hB : Γ ⊢[PRAAx] Up R B p) :
     Γ ⊢[PRAAx] Up R (A ⋎ B) p := by
-  have hA' := lift (shift_Up R A _) (lift (shift_Up R A p) hA)
-  have hB' := lift (shift_Up R B _) (lift (shift_Up R B p) hB)
-  refine up_intro ?_
-  have hyp : ((App (A ⋎ B) (var 1) (Syn.shift (Syn.shift p)) ⋏ App R (var 1) (var 0)) ::
-      (Γ.map Fm.shift).map Fm.shift) ⊢[PRAAx]
-      (App A (var 1) (Syn.shift (Syn.shift p)) ⋎ App B (var 1) (Syn.shift (Syn.shift p))) ⋏
-        App R (var 1) (var 0) := Prf.hyp0
+  ipra_enter [hyp] with [hA, hB] using [subst_Up]
   refine .orE (Prf.andE₁ hyp) ?_ ?_
-  · exact .orI₁ (up_elim hA'.wk.wk Prf.hyp0 (Prf.andE₂ hyp).wk)
-  · exact .orI₂ (up_elim hB'.wk.wk Prf.hyp0 (Prf.andE₂ hyp).wk)
+  · ipra_branch ha with [hA, hyp]
+    exact .orI₁ (up_elim hA ha (Prf.andE₂ hyp))
+  · ipra_branch hb with [hB, hyp]
+    exact .orI₂ (up_elim hB hb (Prf.andE₂ hyp))
 
 /-! ## Minimal neighbourhoods -/
 
@@ -189,10 +179,8 @@ theorem App_nbhd (R : Fm PTm 2) (t p : PTm m) : App (nbhd R) t p = App R p t := 
 
 /-- For a transitive relation, `U_x` is upward closed. -/
 theorem nbhd_up {R : Fm PTm 2} (htrans : Γ ⊢[PRAAx] Trans R) (x : PTm m) : Γ ⊢[PRAAx] Up R (nbhd R) x := by
-  have ht := lift (subst_Trans R _) (lift (subst_Trans R _) htrans)
-  refine up_intro ?_
-  simp only [App_nbhd]
-  exact trans_elim ht.wk (Prf.andE₁ Prf.hyp0) (Prf.andE₂ Prf.hyp0)
+  ipra_enter [hyp] with [htrans] using [subst_Trans, App_nbhd]
+  exact trans_elim htrans (Prf.andE₁ hyp) (Prf.andE₂ hyp)
 
 /-- For a reflexive relation, `x ∈ U_x`. -/
 theorem nbhd_self {R : Fm PTm 2} (hrefl : Γ ⊢[PRAAx] Refl R) (x : PTm m) :
@@ -223,11 +211,8 @@ theorem App_pre (f : PTm 1) (V : Fm PTm 2) (t p : PTm m) :
 /-- A monotone map is continuous: preimages of upward-closed sets are upward closed. -/
 theorem preimage_up {R S V : Fm PTm 2} {f : PTm 1} {p : PTm m} (hmono : Γ ⊢[PRAAx] Mono R S f)
     (hV : Γ ⊢[PRAAx] Up S V p) : Γ ⊢[PRAAx] Up R (pre f V) p := by
-  have hm := lift (subst_Mono R S f _) (lift (subst_Mono R S f _) hmono)
-  have hV' := lift (shift_Up S V _) (lift (shift_Up S V p) hV)
-  refine up_intro ?_
-  simp only [App_pre]
-  exact up_elim hV'.wk (Prf.andE₁ Prf.hyp0) (mono_elim hm.wk (Prf.andE₂ Prf.hyp0))
+  ipra_enter [hyp] with [hmono, hV] using [subst_Mono, subst_Up, App_pre]
+  exact up_elim hV (Prf.andE₁ hyp) (mono_elim hmono (Prf.andE₂ hyp))
 
 /-- Continuity at the minimal neighbourhoods: the preimage of every `U_{f(x)}` is upward closed. -/
 def Cont {m : ℕ} (R S : Fm PTm 2) (f : PTm 1) : Fm PTm m :=
@@ -239,22 +224,13 @@ theorem subst_Cont (R S : Fm PTm 2) (f : PTm 1) {k : ℕ} (σ : Fin m → PTm k)
 
 theorem cont_elim {R S : Fm PTm 2} {f : PTm 1} (h : Γ ⊢[PRAAx] Cont R S f) (s : PTm m) :
     Γ ⊢[PRAAx] Up R (pre f (nbhd S)) (inst1 f s) := by
-  have h₁ := Prf.allE s h
-  simpa only [subst_Up, subst_inst1, Syn.subst_var, Syn.inst_zero] using h₁
+  ipra_elim h at s using [Cont, subst_Up, subst_inst1]
 
 /-- A continuous map between preordered spaces is monotone. -/
 theorem mono_of_continuous {R S : Fm PTm 2} {f : PTm 1} (hrefl : Γ ⊢[PRAAx] Refl S)
     (hcont : Γ ⊢[PRAAx] Cont R S f) : Γ ⊢[PRAAx] Mono R S f := by
-  have hr := lift (subst_Refl S _) (lift (subst_Refl S _) hrefl)
-  have hc := lift (subst_Cont R S f _) (lift (subst_Cont R S f _) hcont)
-  refine .allI (.allI (.impI ?_))
-  have hu := cont_elim hc (var 1)
-  have hs := refl_elim hr (inst1 f (var 1))
-  have hs' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] App (pre f (nbhd S)) (var 1) (inst1 f (var 1)) := by
-    rw [App_pre, App_nbhd]; exact hs
-  have key : (App R (var 1) (var 0) :: (Γ.map Fm.shift).map Fm.shift) ⊢[PRAAx]
-      App (pre f (nbhd S)) (var 0) (inst1 f (var 1)) := up_elim hu.wk hs'.wk Prf.hyp0
-  rw [App_pre, App_nbhd] at key
-  exact key
+  ipra_enter [hr] with [hrefl, hcont] using [subst_Refl, subst_Cont]
+  rw [← App_nbhd S, ← App_pre f]
+  exact up_elim (cont_elim hcont (var 1)) (by rw [App_pre, App_nbhd]; exact refl_elim hrefl _) hr
 
 end LeanProofs.IPRA.Topology.FinitePreorder

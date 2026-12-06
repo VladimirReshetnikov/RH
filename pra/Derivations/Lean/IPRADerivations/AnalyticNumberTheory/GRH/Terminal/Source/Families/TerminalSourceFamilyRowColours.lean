@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceFamilyRowBounds
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Uniform colour preservation in the compiled source family
@@ -107,18 +108,13 @@ theorem table_rows_have_colour_at (S r c t j a : PTm n) (all : Γ ⊢[PRAAx] tab
     (hc : Γ ⊢[PRAAx] lt c (tableSize S)) (ht : Γ ⊢[PRAAx] lt t (length (familyAt S r c)))
     (hj : Γ ⊢[PRAAx] lt j (columns S)) (ha : Γ ⊢[PRAAx] lt a (tableRowHeight S c j)) :
     Γ ⊢[PRAAx] rowHasColour S (entry (entry (familyAt S r c) t) j) j a := by
-  unfold tableRowsHaveColour at all
-  have hc' : Γ ⊢[PRAAx] cellRowsHaveColour S r c :=
-    .impE (by ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_cellRowsHaveColour] using all.allE c) hc
-  unfold cellRowsHaveColour at hc'
-  have ht' : Γ ⊢[PRAAx] wordRowsHaveColour S c (entry (familyAt S r c) t) :=
-    .impE (by
-      ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_wordRowsHaveColour, subst_entry, subst_familyAt] using hc'.allE t) ht
-  unfold wordRowsHaveColour at ht'
-  have hj' : Γ ⊢[PRAAx] columnRowsHaveColour S c (entry (familyAt S r c) t) j :=
-    .impE (by ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_columnRowsHaveColour] using ht'.allE j) hj
-  unfold columnRowsHaveColour at hj'
-  exact .impE (by ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_rowHasColour] using hj'.allE a) ha
+  have hc' : Γ ⊢[PRAAx] cellRowsHaveColour S r c := by
+    ipra_elim all at c with [hc] using [tableRowsHaveColour]
+  have ht' : Γ ⊢[PRAAx] wordRowsHaveColour S c (entry (familyAt S r c) t) := by
+    ipra_elim hc' at t with [ht] using [cellRowsHaveColour, subst_familyAt]
+  have hj' : Γ ⊢[PRAAx] columnRowsHaveColour S c (entry (familyAt S r c) t) j := by
+    ipra_elim ht' at j with [hj] using [wordRowsHaveColour]
+  ipra_elim hj' at a with [ha] using [columnRowsHaveColour]
 
 private theorem seed_rows_have_colour_at (S c t j a : PTm n)
     (hc : Γ ⊢[PRAAx] lt c (tableSize S)) (ht : Γ ⊢[PRAAx] lt t (length (familyAt S zero c)))
@@ -150,69 +146,29 @@ private theorem next_rows_have_colour_at (S r c t j a : PTm n) (all : Γ ⊢[PRA
   have restored := restore_rows_at S r j hj
   have outColour : Γ ⊢[PRAAx] rowHasColour S N j a := by
     refine .orE (lt_or_le a k) ?_ ?_
-    · have live : lt a k :: Γ ⊢[PRAAx] lt a (tableRowHeight S c' j) :=
-        lt_congr (.eqRefl _) childHeight.wk.eqSymm Prf.hyp0
-      have old := table_rows_have_colour_at S r c' i j a all.wk child.wk childIndex.wk hj.wk live
-      have bound := table_rows_below_at S r c' i j a (table_rows_below S r) child.wk childIndex.wk hj.wk live
-      have unchanged := border_filling_prefix_below p w X W j a r jp.wk Prf.hyp0 restored.wk bound
-      exact (entry_congr (.eqRefl _) unchanged).eqTrans old
-    · have inserted := removed_after_shorter p w j a Prf.hyp0 ap.wk
-      have last := live_slot_after_shorter_eq p w j a ap.wk Prf.hyp0
-      have readLast : le k a :: Γ ⊢[PRAAx] entry N a ≐ r :=
-        (entry_congr (.eqRefl _) last).eqTrans ((border_filling_last p w X W j jp.wk
-          (lt_of_le_of_lt Prf.hyp0 ap.wk)).eqTrans restored.wk)
-      have act : le k a :: Γ ⊢[PRAAx] activeColour p ≐ entry (rowColours S) r :=
-        input_active_colour _ _ _ _ _
-      have col : le k a :: Γ ⊢[PRAAx] colourAt p j ≐ entry (columnColours S) j :=
-        input_colour_at _ _ _ _ _ _
+    · ipra_branch hak with [all, child, childIndex, hj, jp, childHeight, restored]
+      have live := lt_congr (.eqRefl _) childHeight.eqSymm hak
+      have old := table_rows_have_colour_at S r c' i j a all child childIndex hj live
+      have bound := table_rows_below_at S r c' i j a (table_rows_below S r) child childIndex hj live
+      exact (entry_congr (.eqRefl _) (border_filling_prefix_below p w X W j a r jp hak restored bound)).eqTrans old
+    · ipra_branch hka with [ap, jp, restored]
+      have inserted := removed_after_shorter p w j a hka ap
+      have readLast := (entry_congr (.eqRefl _) (live_slot_after_shorter_eq p w j a ap hka)).eqTrans
+        ((border_filling_last p w X W j jp (lt_of_le_of_lt hka ap)).eqTrans restored)
+      have act : le k a :: Γ ⊢[PRAAx] activeColour p ≐ entry (rowColours S) r := input_active_colour _ _ _ _ _
+      have col : le k a :: Γ ⊢[PRAAx] colourAt p j ≐ entry (columnColours S) j := input_colour_at _ _ _ _ _ _
       exact (entry_congr (.eqRefl _) readLast).eqTrans
         (act.eqSymm.eqTrans ((colour_of_removed_box p w j inserted).eqSymm.eqTrans col))
   exact (entry_congr (.eqRefl _) (entry_congr (entry_congr read.andE₂.andE₂ (.eqRefl j)) (.eqRefl a))).eqTrans outColour
 
-private abbrev shiftFour (x : PTm n) : PTm (n+4) := Syn.shift (Syn.shift (Syn.shift (Syn.shift x)))
-
-private def colourSite (Γ : List (Fm PTm n)) (S r : PTm n) : List (Fm PTm (n+4)) :=
-  lt (var 0) (tableRowHeight (shiftFour S) (var 3) (var 1)) ::
-  lt (var 1) (columns (shiftFour S)) ::
-  lt (var 2) (length (familyAt (shiftFour S) (shiftFour r) (var 3))) ::
-  lt (var 3) (tableSize (shiftFour S)) ::
-  (((Γ.map Fm.shift).map Fm.shift).map Fm.shift).map Fm.shift
-
-private theorem table_rows_have_colour_intro (S r : PTm n)
-    (prove : colourSite Γ S r ⊢[PRAAx] rowHasColour (shiftFour S)
-      (entry (entry (familyAt (shiftFour S) (shiftFour r) (var 3)) (var 2)) (var 1)) (var 1) (var 0)) :
-    Γ ⊢[PRAAx] tableRowsHaveColour S r := by
-  unfold tableRowsHaveColour cellRowsHaveColour wordRowsHaveColour columnRowsHaveColour
-  refine .allI (.impI (.allI (.impI (.allI (.impI (.allI (.impI ?_)))))))
-  simp only [List.map_cons, Fm.shift, Syn.shift, subst_lt, subst_entry, subst_length,
-    subst_familyAt, subst_tableSize, subst_columns, subst_tableRowHeight, Syn.subst_var]
-  exact prove
-
 private theorem seed_rows_have_colour (S : PTm n) : Γ ⊢[PRAAx] tableRowsHaveColour S zero := by
-  refine table_rows_have_colour_intro S zero ?_
-  have live : colourSite Γ S zero ⊢[PRAAx] lt (var 2) (length (familyAt (shiftFour S) zero (var 3))) := by
-    simpa only [colourSite, shiftFour, Syn.shift, subst_zero] using
-      (Prf.hyp0.wk.wk : colourSite Γ S zero ⊢[PRAAx]
-        lt (var 2) (length (familyAt (shiftFour S) (shiftFour zero) (var 3))))
-  have read := seed_rows_have_colour_at (Γ := colourSite Γ S zero)
-    (shiftFour S) (var 3) (var 2) (var 1) (var 0) Prf.hyp0.wk.wk.wk live Prf.hyp0.wk Prf.hyp0
-  simpa only [colourSite, shiftFour, Syn.shift, subst_zero] using read
+  ipra_enter [hc, ht, hj, ha] using [subst_familyAt]
+  exact seed_rows_have_colour_at _ _ _ _ _ hc ht hj ha
 
 private theorem next_rows_have_colour (S r : PTm n) (prev : Γ ⊢[PRAAx] tableRowsHaveColour S r) :
     Γ ⊢[PRAAx] tableRowsHaveColour S (succ r) := by
-  refine table_rows_have_colour_intro S (succ r) ?_
-  have prev' : colourSite Γ S (succ r) ⊢[PRAAx] tableRowsHaveColour (shiftFour S) (shiftFour r) := by
-    have h : colourSite Γ S (succ r) ⊢[PRAAx] (tableRowsHaveColour S r).shift.shift.shift.shift :=
-      prev.shift.shift.shift.shift.wk.wk.wk.wk
-    simpa only [colourSite, shiftFour, Fm.shift, Syn.shift, subst_tableRowsHaveColour] using h
-  have live : colourSite Γ S (succ r) ⊢[PRAAx]
-      lt (var 2) (length (familyAt (shiftFour S) (succ (shiftFour r)) (var 3))) := by
-    simpa only [colourSite, shiftFour, Syn.shift, subst_succ] using
-      (Prf.hyp0.wk.wk : colourSite Γ S (succ r) ⊢[PRAAx]
-        lt (var 2) (length (familyAt (shiftFour S) (shiftFour (succ r)) (var 3))))
-  have read := next_rows_have_colour_at (shiftFour S) (shiftFour r) (var 3) (var 2) (var 1) (var 0) prev'
-    Prf.hyp0.wk.wk.wk live Prf.hyp0.wk Prf.hyp0
-  simpa only [shiftFour, Syn.shift, subst_succ] using read
+  ipra_enter [hc, ht, hj, ha] with [prev] using [subst_familyAt]
+  exact next_rows_have_colour_at _ _ _ _ _ _ prev hc ht hj ha
 
 /-- Uniform object-theory colour preservation for the actual table. -/
 theorem table_rows_have_colour (S r : PTm n) : Γ ⊢[PRAAx] tableRowsHaveColour S r := by
@@ -224,6 +180,6 @@ theorem table_rows_have_colour (S r : PTm n) : Γ ⊢[PRAAx] tableRowsHaveColour
       next_rows_have_colour (Syn.shift S) (var 0) (show P :: Γ.map Fm.shift ⊢[PRAAx] P from Prf.hyp0)
   have all := induction_of_formula _ (colour_formula (Syn.shift S) (var 0)) h0 hs
   rw [colour_formula] at all
-  simpa only [subst_tableRowsHaveColour, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE r
+  ipra_elim all at r
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceFamilyRowColours
