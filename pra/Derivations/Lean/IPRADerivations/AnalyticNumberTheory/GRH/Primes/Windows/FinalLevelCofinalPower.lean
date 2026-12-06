@@ -12,6 +12,7 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FinalLevelCofinalPower
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH (blog le_of_pw_two_lt_succ lt_blog_all)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open FinalLevelCofinalLog (cofinal_weight_guards)
 open FinalLevelPlaceCount (fullCount)
@@ -19,10 +20,13 @@ open FinalLevelPowerWindow (final_level_for_power upper)
 open FinalLevelRationalCutoff (roundUp)
 open FinalLevelScaledArgument (cofinal_argument_bounds)
 open FinalLevelTargetPower (levelPower scaledExponent targetPowerNumerator targetPowerDenominator target_power_bounds)
+open PrimeRemainderAdmissibleConductor (conductor)
+open PrimeRemainderAdmissibleMultiple (baseExponent cutoffExponent weightBase weight_base_window)
 open PrimeRemainderAdmissibleRanks (nearRank)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPlaces (fixedPlaces)
-open PrimeRemainderCofinalPrincipalLevel (cofinalBase cutoffWithPrincipal farCutoff windowWidth)
+open PrimeRemainderCofinalNearScale (atNear)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixedPlaces)
+open PrimeRemainderCofinalPrincipalLevel (cofinalBase cofinal_cutoff_bounds cutoffWithPrincipal farCutoff windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderPlaceWeights (offWeight)
 open PrincipalLevelComputedNorm (normData principalProduct)
@@ -30,7 +34,43 @@ open PrincipalLevelModulus (progressionModulus)
 open PrincipalLevelPrimeWindowScan (intervalAvailable intervalRow selectInterval)
 open PrincipalLevelSplitRoot (betaReal betaImag)
 
+private theorem width_reserve {n : ℕ} {Θ : List (Fm PTm n)} (W q N : PTm n)
+    (hW : Θ ⊢[PRAAx] le two W) (hq : Θ ⊢[PRAAx] le one q)
+    (qLe : Θ ⊢[PRAAx] le q N) (far : Θ ⊢[PRAAx] le (pw two W) N) :
+    Θ ⊢[PRAAx] le (pw two (pw (W+two) two)) (weightBase q N) := by
+  let j := cutoffExponent N
+  have Wle : Θ ⊢[PRAAx] le W j :=
+    le_trans (le_of_pw_two_lt_succ (lt_of_le_of_lt far (lt_blog_all N))) (le_succ_self (blog N))
+  have double : Θ ⊢[PRAAx] le (W+two) (two*W) :=
+    le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left W hW)
+  have square : Θ ⊢[PRAAx] le (pw (W+two) two) (num 4*pw W two) :=
+    le_congr (.eqRefl _) ((pw_mul_bases _ _ _).eqTrans (congrMul (pw_numeral 2 2) (.eqRefl _)))
+      (pw_le_pw two double)
+  have twoLeSix : Θ ⊢[PRAAx] le two (num 6) := le_of_eq_add (d := num 4) (by ipra_ring)
+  have power : Θ ⊢[PRAAx] le (pw W two) (pw j (num 6)) :=
+    le_trans (pw_le_pw two Wle) (pw_le_pw_exp (Common.one_le_succ (blog N)) twoLeSix)
+  have room : Θ ⊢[PRAAx] le (pw (W+two) two) (baseExponent N) :=
+    le_trans square (mul_le_mul_left (num 4) power)
+  exact le_trans (pw_le_pw_exp Common.one_le_two room)
+    (weight_base_window q N hq (le_trans hq qLe) qLe).andE₂.andE₁
+
 variable {Γ : List (Fm PTm 1)}
+
+/-- The original cofinal weight base pays the square of the window
+width with two extra binary steps for rounding. -/
+theorem cofinal_width_reserve (s : Inputs) (x t : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :
+    Γ ⊢[PRAAx] le (pw two (pw (windowWidth s x t+two) two)) (cofinalBase s x t) := by
+  let a := (atNear s x t).geometry.scale
+  have cuts := cofinal_cutoff_bounds s x t srcF srcG large
+  have aTwo : Γ ⊢[PRAAx] le two a :=
+    le_trans (le_of_eq_add (d := num 62499) (by ipra_ring)) cuts.andE₁
+  have width : Γ ⊢[PRAAx] le two (windowWidth s x t) :=
+    le_trans aTwo (le_base_pw Common.one_le_two)
+  exact width_reserve (windowWidth s x t) (conductor s.leftModulus x) (farCutoff s x t)
+    width cuts.andE₂.andE₁ cuts.andE₂.andE₂.andE₁ cuts.andE₂.andE₂.andE₂.andE₁
 
 def numerator (s : Inputs) (x t R T : PTm 1) : PTm 1 :=
   let b := cofinalBase s x t

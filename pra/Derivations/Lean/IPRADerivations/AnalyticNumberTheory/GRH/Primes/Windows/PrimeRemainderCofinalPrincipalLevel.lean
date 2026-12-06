@@ -17,7 +17,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' dvd_trans')
 open LeanProofs.IPRA.Foundations.DyadicGain (amplitude_absorb)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open PrimeRemainderAdmissibleConductor (conductor selected_conductor)
-open PrimeRemainderAdmissibleMultiple (weightBase weight_base_window)
+open PrimeRemainderAdmissibleMultiple (baseExponent cutoffExponent weightBase weight_base_window)
 open PrimeRemainderAdmissibleRanks (place_ratio_payment)
 open PrimeRemainderCofinalNearScale (atNear cofinal_guards cutoffFloor nearExponent)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixedPlaces fixed_place_ratio totalPlaceCount radix_room)
@@ -75,6 +75,32 @@ theorem cofinal_modulus_bound (s : Inputs) (x t : PTm 1)
   have hj := le_of_pw_two_le (le_congr (pw_one two).eqSymm (.eqRefl _) aTwo)
   exact modulus_within_window_power s.leftModulus s.twist x k j hj (le_of_lt guard.andE₁.andE₂)
 
+/-- Both physical far-cutoff endpoints on the original computed
+place list, together with the conductor payment. -/
+theorem cofinal_cutoff_bounds (s : Inputs) (x t : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :
+    let a := (atNear s x t).geometry.scale
+    let N := farCutoff s x t
+    let q := conductor s.leftModulus x
+    Γ ⊢[PRAAx] le (num 62501) a ⋏ le one q ⋏ le q N ⋏
+      le (pw two (pw a two)) N ⋏ le N (pw (num 9) (pw a (num 4))) := by
+  let config := atNear s x t
+  let a := config.geometry.scale
+  let u := length (fixedPlaces s x t)
+  let c := totalPlaceCount x
+  let N := selectedCutoff config u c
+  let q := conductor s.leftModulus x
+  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
+  have guards := cofinal_guards s x t baseLarge
+  have aLarge := guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  have ratio := fixed_place_ratio s x t baseLarge (radix_room s x t large)
+  have place := place_ratio_payment a a u c s.leftModulus (le_refl a) ratio.andE₂ guards.andE₂.andE₂.andE₂.andE₁
+  have far := (paired_integer_window config u c srcF srcG guards.andE₂.andE₁ ratio.andE₁ place).andE₁
+  have qSize := selected_conductor s x t u c a srcF srcG baseLarge ratio.andE₁ (le_refl a) ratio.andE₂
+  exact .andI aLarge (.andI qSize.andE₁ (.andI qSize.andE₂ far))
+
 private theorem base_guards (s : Inputs) (x t : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
@@ -89,30 +115,24 @@ private theorem base_guards (s : Inputs) (x t : PTm 1)
     Γ ⊢[PRAAx] le (num 62501) a ⋏ le one q ⋏ le one N ⋏ le q N ⋏
       le N (pw (num 9) (pw a (num 4))) ⋏
       le (pw two ((two*classCount s.twist Q b W+two)*W)) b := by
-  let config := atNear s x t
-  let a := config.geometry.scale
-  let u := length (fixedPlaces s x t)
-  let c := totalPlaceCount x
-  let N := selectedCutoff config u c
+  let a := (atNear s x t).geometry.scale
+  let N := farCutoff s x t
   let q := conductor s.leftModulus x
   let d := s.twist
   let Q := progressionModulus s.leftModulus d x
   let b := cofinalBase s x t
   let W := windowWidth s x t
-  have placesLarge : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x := le_trans (le_add_right _ _) large
-  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) placesLarge
-  have guards := cofinal_guards s x t baseLarge
-  have aLarge := guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have ha : Γ ⊢[PRAAx] le one a := le_trans (Common.one_le_succ (num 62500)) aLarge
-  have ratio := fixed_place_ratio s x t baseLarge (radix_room s x t placesLarge)
-  have place := place_ratio_payment a a u c s.leftModulus (le_refl a) ratio.andE₂ guards.andE₂.andE₂.andE₂.andE₁
-  have far := (paired_integer_window config u c srcF srcG guards.andE₂.andE₁ ratio.andE₁ place).andE₁
+  have cuts := cofinal_cutoff_bounds s x t srcF srcG (le_trans (le_add_right _ _) large)
+  have aLarge := cuts.andE₁
+  have ha := le_trans (Common.one_le_succ (num 62500)) aLarge
+  have hq := cuts.andE₂.andE₁
+  have qLe := cuts.andE₂.andE₂.andE₁
+  have far := cuts.andE₂.andE₂.andE₂
   have hN := le_trans (pw_one_le Common.one_le_two _) far.andE₁
-  have qSize := selected_conductor s x t u c a srcF srcG baseLarge ratio.andE₁ (le_refl a) ratio.andE₂
   have count := le_congr (class_count_eq d Q b W dCong).eqSymm (.eqRefl a) (field_count_fits s x t large)
   have countMax := le_trans count (le_base_pw (Γ := Γ) (Common.one_le_succ (num 9)) (a := a))
-  have room := selected_window_room a (classCount d Q b W) q N ha countMax qSize.andE₁ hN qSize.andE₂ far.andE₁
-  exact .andI aLarge (.andI qSize.andE₁ (.andI hN (.andI qSize.andE₂ (.andI far.andE₂ room))))
+  have room := selected_window_room a (classCount d Q b W) q N ha countMax hq hN qLe far.andE₁
+  exact .andI aLarge (.andI hq (.andI hN (.andI qLe (.andI far.andE₂ room))))
 
 /-- All arithmetic guards of principal level selection at the
 cofinal base. The sole prime-distribution input is the supplied
