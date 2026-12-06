@@ -3,6 +3,8 @@ import IPRADerivations.Analysis.Inequalities.Weighted.WeightedAMGM
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 import IPRADerivations.DiophantineNumberTheory.SuperellipticFamily
 import IPRADerivations.Geometry.HypercubeSplit
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Finite Hölder and Lyapunov inequalities with rational exponents
@@ -101,15 +103,11 @@ theorem young (u v : PTm n) :
 theorem young_pt (u v α β ω : PTm n) :
     Γ ⊢[PRAAx] le (eK a b * (pw β (eI a) * pw α (eJ b)) * (ω * (pw u (eI a) * pw v (eJ b))))
       (eI a * pw β (eK a b) * (ω * pw u (eK a b)) + eJ b * pw α (eK a b) * (ω * pw v (eK a b))) := by
-  have y := le_mul_mono (le_refl ω) (young (Γ := Γ) a b (u * β) (v * α))
-  have e1 := pw_mul_base (Γ := Γ) u β (eI a)
-  have e2 := pw_mul_base (Γ := Γ) v α (eJ b)
-  have e3 := pw_mul_base (Γ := Γ) u β (eK a b)
-  have e4 := pw_mul_base (Γ := Γ) v α (eK a b)
-  refine le_congr ((congrMul (.eqRefl ω) (congrMul (.eqRefl _) (congrMul e1 e2))).eqTrans ?_)
-    ((congrMul (.eqRefl ω) (congrAdd (congrMul (.eqRefl _) e3) (congrMul (.eqRefl _) e4))).eqTrans ?_) y
-  · ipra_ring
-  · ipra_ring
+  have y := young (Γ := Γ) a b (u * β) (v * α)
+  have e1 := natEq (pw_mul_base (Γ := Γ) u β (eI a)); have e2 := natEq (pw_mul_base (Γ := Γ) v α (eJ b))
+  have e3 := natEq (pw_mul_base (Γ := Γ) u β (eK a b)); have e4 := natEq (pw_mul_base (Γ := Γ) v α (eK a b))
+  ipra_le 𝔞 ω * sl y with 𝔞 ω * (𝔞 (eK a b) * (𝔞 (pw (v * α) (eJ b)) * e1 +
+    (𝔞 (pw u (eI a)) * 𝔞 (pw β (eI a))) * e2) - (𝔞 (eI a) * e3 + 𝔞 (eJ b) * e4))
 
 end Young
 
@@ -127,26 +125,22 @@ theorem holder {α β N x : PTm n} (hα : Γ ⊢[PRAAx] α ≐ succ (pred α)) (
   -- the weighted Young inequality summed over the outcomes
   have L : Γ ⊢[PRAAx] LinF (w * (pw X (eI a) * pw Y (eJ b))) (w * pw X (eK a b)) (w * pw Y (eK a b))
       (eK a b * (pw β (eI a) * pw α (eJ b))) (eI a * pw β (eK a b)) (eJ b * pw α (eK a b)) N x := by
-    refine lin3_le (.allI (.impI ?_))
-    have p := young_pt (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) a b (inst2 X (var 0) (Syn.shift x))
+    refine lin3_le ?_
+    ipra_enter [hi]
+    simpa [Syn.shift, inst2] using young_pt a b (inst2 X (var 0) (Syn.shift x))
       (inst2 Y (var 0) (Syn.shift x)) (Syn.shift α) (Syn.shift β) (inst2 w (var 0) (Syn.shift x))
-    simpa [Syn.shift, inst2] using p
   -- the moment bounds
-  have R : Γ ⊢[PRAAx] le (eI a * pw β (eK a b) * Ew w (pw X (eK a b)) N x + eJ b * pw α (eK a b) * Ew w (pw Y (eK a b)) N x)
-      (eI a * pw β (eK a b) * (pw α (eK a b) * Wt w N x) + eJ b * pw α (eK a b) * (pw β (eK a b) * Wt w N x)) :=
-    add_le_add (le_mul_mono (le_refl _) hX) (le_mul_mono (le_refl _) hY)
-  -- `α^k β^k = (β^i α^j)(α^i β^j)` and `k = i + j`
   have ek : Γ ⊢[PRAAx] (eK a b : PTm n) ≐ eI a + eJ b := by ipra_ring
-  have qa : Γ ⊢[PRAAx] pw α (eK a b) ≐ pw α (eI a) * pw α (eJ b) :=
-    (congrAp2 powF ek (.eqRefl α)).eqTrans (pw_add α (eI a) (eJ b))
-  have qb : Γ ⊢[PRAAx] pw β (eK a b) ≐ pw β (eI a) * pw β (eJ b) :=
-    (congrAp2 powF ek (.eqRefl β)).eqTrans (pw_add β (eI a) (eJ b))
-  have T := le_trans L R
+  -- `α^k β^k = (β^i α^j)(α^i β^j)` and `k = i + j`
+  have qa := natEq ((congrAp2 powF ek (.eqRefl α)).eqTrans (pw_add α (eI a) (eJ b)))
+  have qb := natEq ((congrAp2 powF ek (.eqRefl β)).eqTrans (pw_add β (eI a) (eJ b)))
   have hc : Γ ⊢[PRAAx] eK a b * (pw β (eI a) * pw α (eJ b)) ≐ succ (pred (eK a b * (pw β (eI a) * pw α (eJ b)))) :=
     pos_mul' (AnalyticNumberTheory.Primes.eq_succ_pred (.eqRefl _)) (pos_mul' (pw_pos' hβ _) (pw_pos' hα _))
-  refine le_cancel_pos hc (le_congr (.eqRefl _) ((congrAdd (congrMul (congrMul (.eqRefl _) qb) (congrMul qa (.eqRefl _)))
-    (congrMul (congrMul (.eqRefl _) qa) (congrMul qb (.eqRefl _)))).eqTrans ?_) T)
-  ipra_ring
+  refine le_cancel_pos hc ?_
+  ipra_le sl L + (𝔞 (eI a) * 𝔞 (pw β (eK a b))) * sl hX + (𝔞 (eJ b) * 𝔞 (pw α (eK a b))) * sl hY with
+    𝔞 (Wt w N x) * ((𝔞 (pw β (eI a) * pw α (eJ b)) * 𝔞 (pw α (eI a) * pw β (eJ b))) * natEq ek -
+      𝔞 (eI a) * (𝔞 (pw α (eK a b)) * qb + 𝔞 (pw β (eI a)) * 𝔞 (pw β (eJ b)) * qa) -
+      𝔞 (eJ b) * (𝔞 (pw β (eK a b)) * qa + 𝔞 (pw α (eI a)) * 𝔞 (pw α (eJ b)) * qb))
 
 /-- `cor:lyapunov`: `Ew(X^k) ≤ α^k W` (`α > 0`) gives `Ew(X^i) ≤ α^i W` for `i ≤ k`. -/
 theorem lyapunov {α N x : PTm n} (hα : Γ ⊢[PRAAx] α ≐ succ (pred α))
@@ -157,20 +151,17 @@ theorem lyapunov {α N x : PTm n} (hα : Γ ⊢[PRAAx] α ≐ succ (pred α))
   have p1 : ∀ e : PTm n, Γ ⊢[PRAAx] pw one e ≐ one := fun e => DiophantineNumberTheory.SuperellipticFamily.one_pw e
   have hY : Γ ⊢[PRAAx] le (Ew w (pw (one : PTm 2) (eK a b)) N x) (pw one (eK a b) * Wt w N x) := by
     have s : Γ ⊢[PRAAx] Ew w (pw (one : PTm 2) (eK a b)) N x ≐ Wt w N x := by
-      refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-      have q : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-          inst2 w (var 0) (Syn.shift x) * pw one (eK a b) ≐ inst2 w (var 0) (Syn.shift x) :=
-        (congrMul (.eqRefl _) (DiophantineNumberTheory.SuperellipticFamily.one_pw _)).eqTrans (Expectation.mul_one' _)
-      simpa [inst2] using q
+      refine sum_congr_bounded _ _ _ _ _ ?_
+      ipra_enter [hi]
+      simpa [Syn.shift, inst2, one] using (congrMul (.eqRefl (inst2 w (var 0) (Syn.shift x)))
+        (DiophantineNumberTheory.SuperellipticFamily.one_pw _)).eqTrans (Expectation.mul_one' _)
     exact le_congr s.eqSymm ((congrMul (p1 _) (.eqRefl _)).eqTrans (one_mul _)).eqSymm (le_refl _)
   have h := holder a b w X (one : PTm 2) hα one_pos hX hY
   have s : Γ ⊢[PRAAx] Ew w (pw X (eI a) * pw (one : PTm 2) (eJ b)) N x ≐ Ew w (pw X (eI a)) N x := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    have q : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-        inst2 w (var 0) (Syn.shift x) * (pw (inst2 X (var 0) (Syn.shift x)) (eI a) * pw one (eJ b)) ≐
-          inst2 w (var 0) (Syn.shift x) * pw (inst2 X (var 0) (Syn.shift x)) (eI a) :=
-      congrMul (.eqRefl _) ((congrMul (.eqRefl _) (DiophantineNumberTheory.SuperellipticFamily.one_pw _)).eqTrans (Expectation.mul_one' _))
-    simpa [inst2] using q
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi]
+    simpa [Syn.shift, inst2, one] using congrMul (.eqRefl (inst2 w (var 0) (Syn.shift x)))
+      ((congrMul (.eqRefl _) (DiophantineNumberTheory.SuperellipticFamily.one_pw _)).eqTrans (Expectation.mul_one' _))
   exact le_congr s ((congrMul (congrMul (.eqRefl _) (p1 _)) (.eqRefl _)).eqTrans
     (congrMul (Expectation.mul_one' _) (.eqRefl _))) h
 

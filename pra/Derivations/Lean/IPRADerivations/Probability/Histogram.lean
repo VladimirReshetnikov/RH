@@ -1,6 +1,9 @@
 import IPRADerivations.Probability.Lotus
 import IPRADerivations.Probability.ExpectationCorollaries
 import IPRADerivations.Foundations.BoundedReflection
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.Reindex
 
 /-!
 # The histogram normal form
@@ -60,12 +63,8 @@ variable (X : PTm 2)
 abbrev fH : PTm 2 := ad (Syn.subst ![var 0, sndT (var 1)] X) (Syn.subst ![fstT (var 1), sndT (var 1)] X)
 
 theorem fH_at (k i x : PTm n) : Γ ⊢[PRAAx] inst2 (fH X) k (pairT i x) ≐ ad (inst2 X k x) (inst2 X i x) := by
-  have e : inst2 (fH X) k (pairT i x) =
-      ad (inst2 X k (sndT (pairT i x))) (inst2 X (fstT (pairT i x)) (sndT (pairT i x))) := by
-    simp only [inst2, fH, ad, PTm.subst_add, PTm.subst_monus, Syn.subst_subst]
-    congr 2 <;> (try congr 1) <;> funext j <;> fin_cases j <;> simp
-  rw [e]
-  exact congrAd (congrInst2 X (.eqRefl _) (snd_pair _ _)) (congrInst2 X (fst_pair _ _) (snd_pair _ _))
+  ipra_congr (ad (inst2 X (var 0) (var 2)) (inst2 X (var 1) (var 2)) : PTm 3)
+    with [.eqRefl k, fst_pair i x, snd_pair i x] using [inst2, fH, ad, subst_reindex2]
 
 /-- `rep(i, x) = μ k < i + 1. [X_k = X_i]`. -/
 abbrev rep (i x : PTm n) : PTm n := Search.mu (fH X) (succ i) (pairT i x)
@@ -83,17 +82,15 @@ theorem rep_spec (i x : PTm n) : Γ ⊢[PRAAx] le (rep X i x) i ⋏ (inst2 X (re
 
 theorem rep_min {i k x : PTm n} (hk : Γ ⊢[PRAAx] lt k (rep X i x)) :
     Γ ⊢[PRAAx] neg (inst2 X k x ≐ inst2 X i x) := by
-  refine .impI (.impE (Search.search_minimal (f := fH X) hk).wk ?_)
-  exact (fH_at X k i x).eqTrans ((congrAd Prf.hyp0 (.eqRefl _)).eqTrans (ad_self _))
+  ipra_enter [he] with [hk]
+  exact .impE (Search.search_minimal (f := fH X) hk) ((fH_at X k i x).eqTrans ((congrAd he (.eqRefl _)).eqTrans (ad_self _)))
 
 /-- A slot that receives an outcome is a first occurrence: `rep(i) = j → rep(j) = j`. -/
 theorem hist_support {i j x : PTm n} (h : Γ ⊢[PRAAx] rep X i x ≐ j) : Γ ⊢[PRAAx] rep X j x ≐ j := by
   refine le_antisymm (Prf.andE₁ (rep_spec X j x)) (.orE (lt_or_le (rep X j x) j) ?_ Prf.hyp0)
-  let C := lt (rep X j x) j :: Γ
-  have hl : C ⊢[PRAAx] lt (rep X j x) (rep X i x) := lt_congr (.eqRefl _) h.wk.eqSymm Prf.hyp0
-  have xe : C ⊢[PRAAx] inst2 X (rep X j x) x ≐ inst2 X i x :=
-    (Prf.andE₂ (rep_spec X j x)).eqTrans ((congrInst2 X h.wk.eqSymm (.eqRefl _)).eqTrans (Prf.andE₂ (rep_spec X i x)))
-  exact .botE _ (.impE (rep_min X hl) xe)
+  ipra_branch hl with [h]
+  have xe := (Prf.andE₂ (rep_spec X j x)).eqTrans ((congrInst2 X h.eqSymm (.eqRefl _)).eqTrans (Prf.andE₂ (rep_spec X i x)))
+  exact .botE _ (.impE (rep_min X (lt_congr (.eqRefl _) h.eqSymm hl)) xe)
 
 /-- First occurrences carry distinct values. -/
 theorem hist_distinct {j k x : PTm n} (hk : Γ ⊢[PRAAx] rep X k x ≐ k) (hjk : Γ ⊢[PRAAx] lt j k) :
@@ -104,28 +101,24 @@ theorem hist_distinct {j k x : PTm n} (hk : Γ ⊢[PRAAx] rep X k x ≐ k) (hjk 
 theorem rep_fiber {j x : PTm n} (hj : Γ ⊢[PRAAx] rep X j x ≐ j) (i : PTm n) :
     Γ ⊢[PRAAx] eqb (rep X i x) j ≐ eqb (inst2 X i x) (inst2 X j x) := by
   refine .orE (eqb_cases (inst2 X i x) (inst2 X j x)) ?_ ?_
-  · let C := (eqb (inst2 X i x) (inst2 X j x) ≐ zero) :: Γ
-    refine .orE (eqb_cases (rep X i x) j) (Prf.hyp0.eqTrans Prf.hyp1.eqSymm) ?_
-    let D := (eqb (rep X i x) j ≐ one) :: C
-    have e : D ⊢[PRAAx] rep X i x ≐ j := eq_of_eqb Prf.hyp0
-    have xe : D ⊢[PRAAx] inst2 X i x ≐ inst2 X j x :=
-      (Prf.andE₂ (rep_spec X i x)).eqSymm.eqTrans (congrInst2 X e (.eqRefl _))
-    exact .botE _ (succ_ne_zero ((eqb_of_eq xe).eqSymm.eqTrans Prf.hyp1))
-  · let C := (eqb (inst2 X i x) (inst2 X j x) ≐ one) :: Γ
-    have xe : C ⊢[PRAAx] inst2 X i x ≐ inst2 X j x := eq_of_eqb Prf.hyp0
-    have hji : C ⊢[PRAAx] le j i := by
+  · ipra_branch h0
+    refine .orE (eqb_cases (rep X i x) j) (Prf.hyp0.eqTrans h0.wk.eqSymm) ?_
+    ipra_branch h1 with [h0]
+    have xe := (Prf.andE₂ (rep_spec X i x)).eqSymm.eqTrans (congrInst2 X (eq_of_eqb h1) (.eqRefl _))
+    exact .botE _ (succ_ne_zero ((eqb_of_eq xe).eqSymm.eqTrans h0))
+  · ipra_branch h1 with [hj]
+    have xe := eq_of_eqb h1
+    have hji : ((eqb (inst2 X i x) (inst2 X j x) ≐ one) :: Γ) ⊢[PRAAx] le j i := by
       refine .orE (lt_or_le i j) ?_ Prf.hyp0
-      exact .botE _ (.impE (rep_min X (lt_congr (.eqRefl _) hj.wk.wk.eqSymm Prf.hyp0)) xe.wk)
-    have f0 : C ⊢[PRAAx] inst2 (fH X) j (pairT i x) ≐ zero :=
-      (fH_at X j i x).eqTrans ((congrAd xe.eqSymm (.eqRefl _)).eqTrans (ad_self _))
-    have hs : C ⊢[PRAAx] lt j (succ i) := (succ_monus_succ _ _).eqTrans hji
-    have up : C ⊢[PRAAx] le (rep X i x) j := Prf.andE₂ (Prf.andE₂ (Search.search_found (f := fH X) f0 hs))
-    have dn : C ⊢[PRAAx] le j (rep X i x) := by
+      ipra_branch hij with [hj, xe]
+      exact .botE _ (.impE (rep_min X (lt_congr (.eqRefl _) hj.eqSymm hij)) xe)
+    have f0 := (fH_at X j i x).eqTrans ((congrAd xe.eqSymm (.eqRefl _)).eqTrans (ad_self _))
+    have up := Prf.andE₂ (Prf.andE₂ (Search.search_found (f := fH X) f0 ((succ_monus_succ _ _).eqTrans hji)))
+    have dn : ((eqb (inst2 X i x) (inst2 X j x) ≐ one) :: Γ) ⊢[PRAAx] le j (rep X i x) := by
       refine .orE (lt_or_le (rep X i x) j) ?_ Prf.hyp0
-      have hl : (lt (rep X i x) j :: C) ⊢[PRAAx] lt (rep X i x) (rep X j x) :=
-        lt_congr (.eqRefl _) hj.wk.wk.eqSymm Prf.hyp0
-      exact .botE _ (.impE (rep_min X hl) ((Prf.andE₂ (rep_spec X i x)).eqTrans xe.wk))
-    exact (eqb_of_eq (le_antisymm up dn)).eqTrans Prf.hyp0.eqSymm
+      ipra_branch hl with [hj, xe]
+      exact .botE _ (.impE (rep_min X (lt_congr (.eqRefl _) hj.eqSymm hl)) ((Prf.andE₂ (rep_spec X i x)).eqTrans xe))
+    exact (eqb_of_eq (le_antisymm up dn)).eqTrans h1.eqSymm
 
 end Rep
 
@@ -140,11 +133,11 @@ theorem histogram (M x : PTm n) :
     Γ ⊢[PRAAx] Ew w X M x ≐ ap2 (sumF (rB w (repB X) X)) M (pairT M x) := by
   have hr : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶
       lt (inst2 (repB X) (var 0) (Syn.shift x)) (Syn.shift M)) := by
-    refine .allI (.impI ?_)
-    rw [inst2_repB]
-    exact lt_of_le_of_lt (Prf.andE₁ (rep_spec X _ _)) Prf.hyp0
+    ipra_enter [hi]; rw [inst2_repB]
+    exact lt_of_le_of_lt (Prf.andE₁ (rep_spec X _ _)) hi
   refine .eqTrans ?_ (lotus_bounded w (repB X) X hr)
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  refine sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hi]
   rw [inst2_mul', inst2_mul', inst2_gσ, inst2_repB]
   exact congrMul (.eqRefl _) (Prf.andE₂ (rep_spec X _ _)).eqSymm
 
@@ -152,15 +145,14 @@ theorem histogram (M x : PTm n) :
 `∑_{i<M} w_i [rep(i) = j] = ∑_{i<M} w_i [X_i = X_j]`. -/
 theorem hist_weight {j x : PTm n} (hj : Γ ⊢[PRAAx] rep X j x ≐ j) (M : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (vB w (repB X))) M (pairT j x) ≐ ap2 (sumF (vB w X)) M (pairT (inst2 X j x) x) := by
-  have hj' : Γ.map Fm.shift ⊢[PRAAx] rep X (Syn.shift j) (Syn.shift x) ≐ Syn.shift j := by
-    simpa [Fm.shift, Syn.shift] using hj.shift
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  rw [shift_pairT, shift_pairT, Independence.shift_inst2, inst2_vB, inst2_vB, inst2_repB]
+  refine sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hi] with [hj] using [shift_pairT, Independence.shift_inst2]
+  rw [inst2_vB, inst2_vB, inst2_repB]
   refine (congrMul (congrInst2 w (.eqRefl _) (snd_pair _ _))
     (congrEqb (congrAp2 _ (congrSucc (.eqRefl _)) (congrPairT (.eqRefl _) (snd_pair _ _))) (fst_pair _ _))).eqTrans ?_
   refine .eqTrans ?_ (congrMul (congrInst2 w (.eqRefl _) (snd_pair _ _))
     (congrEqb (congrInst2 X (.eqRefl _) (snd_pair _ _)) (fst_pair _ _))).eqSymm
-  exact congrMul (.eqRefl _) (rep_fiber X hj'.wk (var 0))
+  exact congrMul (.eqRefl _) (rep_fiber X hj (var 0))
 
 end Hist
 
