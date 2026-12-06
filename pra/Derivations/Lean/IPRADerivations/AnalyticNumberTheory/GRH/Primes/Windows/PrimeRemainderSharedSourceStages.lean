@@ -70,7 +70,7 @@ private theorem subst_shared_ratio (σ : Fin n → PTm m) (A W D demand : PTm n)
   simp only [sharedRatio,sharedTarget,chartPrimePrecision,chargeTarget,subst_horizonRatio,subst_binaryLength,
     PTm.subst_num,PTm.subst_add,PTm.subst_mul,PTm.subst_succ]
 
-private theorem subst_shared_floor (σ : Fin n → PTm m) (A Q K W demand : PTm n) :
+theorem subst_shared_floor (σ : Fin n → PTm m) (A Q K W demand : PTm n) :
     Syn.subst σ (sharedCoarseFloor A Q K W demand) =
       sharedCoarseFloor (Syn.subst σ A) (Syn.subst σ Q) (Syn.subst σ K) (Syn.subst σ W) (Syn.subst σ demand) := by
   unfold sharedCoarseFloor

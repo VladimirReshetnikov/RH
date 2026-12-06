@@ -45,13 +45,13 @@ private theorem subst_common (σ : Fin n → PTm m) (data : Data) (x : PTm n) :
     fact (scalarAt K (Syn.subst σ x))*pw (scalarAt a (Syn.subst σ x)) (scalarAt data.horizon (Syn.subst σ x))
   simp only [PTm.subst_mul,fact,pw,subst_ap2,PTm.subst_zero,subst_scalarAt]
 
-private theorem subst_scaled_prime (σ : Fin n → PTm m) (data : Data) (x z : PTm n) :
+theorem subst_scaledPrime (σ : Fin n → PTm m) (data : Data) (x z : PTm n) :
     Syn.subst σ (scaledPrime data x z) = scaledPrime data (Syn.subst σ x) (Syn.subst σ z) := by
   simp only [scaledPrime,physicalScale,primeComponent,powerSeries,subst_qmul,subst_radiusPoint,subst_sum,
     subst_scalarAt,subst_common,subst_pairT,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,PTm.subst_num,
     fact,pw,subst_ap2]
 
-private theorem scaled_at_snd (data : Data) (y z : PTm n) :
+theorem lifted_scaled_prime (data : Data) (y z : PTm n) :
     Γ ⊢[PRAAx] scaledPrime (liftSource data) y z ≐ scaledPrime data (sndT y) z := by
   let g := liftSource data
   let x := sndT y
@@ -75,8 +75,8 @@ theorem packed_scaled_prime_at (data : Data) (j x z : PTm n) :
     Γ ⊢[PRAAx] scaledPrime (liftSource data) (pairT j x) z ≐ scaledPrime data x z := by
   have e : Γ ⊢[PRAAx] scaledPrime data (sndT (pairT j x)) z ≐ scaledPrime data x z := by
     ipra_congr (scaledPrime data (var 0) (var 1) : PTm 2) with [snd_pair j x,.eqRefl z]
-      using [subst_scaled_prime]
-  exact (scaled_at_snd data (pairT j x) z).eqTrans e
+      using [subst_scaledPrime]
+  exact (lifted_scaled_prime data (pairT j x) z).eqTrans e
 
 /-- The packed numerator and denominator give the original scaled
 prime component at exactly the original computed physical node. -/
@@ -92,7 +92,7 @@ theorem packed_computed_prime_at (data : Data) (Q l L r : PTm 1) (j x : PTm n) :
     radius_congr (packed_numerator_at data.grid Q l L r j x)
       (packed_denominator_at data.grid Q l L r j x)
   have e : Γ ⊢[PRAAx] scaledPrime data x (radiusPoint u v) ≐ scaledPrime data x (radiusPoint U V) := by
-    ipra_congr (scaledPrime data (var 0) (var 1) : PTm 2) with [.eqRefl x,z] using [subst_scaled_prime]
+    ipra_congr (scaledPrime data (var 0) (var 1) : PTm 2) with [.eqRefl x,z] using [subst_scaledPrime]
   exact (packed_scaled_prime_at data j x (radiusPoint u v)).eqTrans e
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalPackedPrimeReadback
