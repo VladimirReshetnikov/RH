@@ -122,6 +122,27 @@ theorem multiplication_matrix_entry (F G m r j : PTm n)
 theorem norm_embedding (F G m : PTm n) : Γ ⊢[PRAAx] embed (norm F G m) ≐ scalarDet (embeddedMatrix F G m) m :=
   determinant_embedding (multiplicationMatrix F G m) m
 
+/-- The two literal multiplication matrices have the same scalar entries. -/
+theorem embedded_matrix_matches_polynomial (F G m : PTm n)
+    (h : Γ ⊢[PRAAx] GaussianPolynomialMonicNorm.input F G m zero zero) : Γ ⊢[PRAAx]
+    let F' := RationalRowSpanGaussianEmbedding.matrix F m one
+    let G' := RationalRowSpanGaussianEmbedding.matrix G m one
+    scalarCellsEqual (embeddedMatrix F G m)
+      (evaluatedTable (GaussianPolynomialMonicNorm.matrix F' G' m zero zero) m (embed scalarZero)) m := by
+  let F' := RationalRowSpanGaussianEmbedding.matrix F m one
+  let G' := RationalRowSpanGaussianEmbedding.matrix G m one
+  let M := RationalPolynomialMultiplicationMatrixGaussianEmbedding.matrix F G m zero zero
+  let P := GaussianPolynomialMonicNorm.matrix F' G' m zero zero
+  let L := GaussianPolynomialMonicNorm.width m zero zero
+  have hE : Γ ⊢[PRAAx] RationalPolynomialDeterminantTransport.matrixEmbedded M P m L :=
+    RationalPolynomialMonicNorm.matrix_embedded F G m zero zero h
+  have hM : Γ ⊢[PRAAx] tableShape M m L :=
+    RationalPolynomialMultiplicationMatrixGaussianEmbedding.matrix_shape F G m zero zero h
+  have hP : Γ ⊢[PRAAx] tableShape P m L :=
+    GaussianPolynomialMonicNorm.multiplication_table_shape _ _ _ _ _ h.andE₁
+      (RationalPolynomialMonicNorm.gaussian_input F G m zero zero h).andE₂.andE₂
+  exact scalar_table_embedding M P m L scalarZero hM hP hE
+
 theorem norm_matches_polynomial (F G m : PTm n)
     (h : Γ ⊢[PRAAx] GaussianPolynomialMonicNorm.input F G m zero zero) : Γ ⊢[PRAAx]
     rationalEq (norm F G m) (evaluate (RationalPolynomialMonicNorm.norm F G m zero zero) scalarZero) := by
@@ -132,14 +153,12 @@ theorem norm_matches_polynomial (F G m : PTm n)
   let L := GaussianPolynomialMonicNorm.width m zero zero
   have hE : Γ ⊢[PRAAx] RationalPolynomialDeterminantTransport.matrixEmbedded M P m L :=
     RationalPolynomialMonicNorm.matrix_embedded F G m zero zero h
-  have hM : Γ ⊢[PRAAx] tableShape M m L :=
-    RationalPolynomialMultiplicationMatrixGaussianEmbedding.matrix_shape F G m zero zero h
   have hP : Γ ⊢[PRAAx] tableShape P m L :=
     GaussianPolynomialMonicNorm.multiplication_table_shape _ _ _ _ _ h.andE₁
       (RationalPolynomialMonicNorm.gaussian_input F G m zero zero h).andE₂.andE₂
   have special := GaussianScalarDeterminant.determinant_evaluation_specialization P m L (embed scalarZero) hP
   exact (embed_eq_iff _ _).iffMp ((norm_embedding F G m).eqTrans
-    ((scalar_det_congr _ _ _ (scalar_table_embedding M P m L scalarZero hM hP hE)).eqTrans
+    ((scalar_det_congr _ _ _ (embedded_matrix_matches_polynomial F G m h)).eqTrans
       (special.eqSymm.eqTrans (RationalPolynomialDeterminantTransport.evaluation_transport M P m L scalarZero hE).eqSymm)))
 
 /-- A finite test of all entries after canonical scalar recoding. -/
