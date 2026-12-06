@@ -78,7 +78,7 @@ def shiftedBody (weight argument : PTm 2) : PTm 2 :=
 def shiftedPrefix (weight argument : PTm 2) (N J x : PTm n) : PTm n :=
   sum (shiftedBody weight argument) N (pairT J x)
 
-private theorem shifted_entry (weight argument : PTm 2) (i J x : PTm n) :
+theorem shifted_entry (weight argument : PTm 2) (i J x : PTm n) :
     Γ ⊢[PRAAx] inst2 (shiftedBody weight argument) i (pairT J x) ≐
       qmul (inst2 weight i x) (sum scalarBody J (inst2 argument i x)) := by
   change Γ ⊢[PRAAx] Syn.subst ![i,pairT J x] (shiftedBody weight argument) ≐ _
