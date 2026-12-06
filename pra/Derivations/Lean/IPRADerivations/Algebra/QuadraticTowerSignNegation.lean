@@ -118,12 +118,18 @@ theorem dispatch_negative_opposite (s t u : PTm n) (hs : Γ ⊢[PRAAx] lt s (suc
 theorem dispatch_negative (s t u : PTm n) (hs : Γ ⊢[PRAAx] lt s (succ two)) (ht : Γ ⊢[PRAAx] lt t (succ two))
     (hu : Γ ⊢[PRAAx] lt u (succ two)) : Γ ⊢[PRAAx] dispatch (opposite s) (opposite t) u ≐ opposite (dispatch s t u) := by
   refine .orE (equality_cases s zero) ?_ ?_
-  · exact dispatch_negative_zero s t u ht.wk hu.wk Prf.hyp0
-  · refine .orE (equality_cases t zero) ?_ ?_
-    · exact dispatch_negative_bzero s t u hs.wk.wk Prf.hyp1 Prf.hyp0
-    · refine .orE (equality_cases s t) ?_ ?_
-      · exact dispatch_negative_same s t u hs.wk.wk.wk ht.wk.wk.wk (.hyp (by simp)) (.hyp (by simp)) Prf.hyp0
-      · exact dispatch_negative_opposite s t u hs.wk.wk.wk ht.wk.wk.wk hu.wk.wk.wk (.hyp (by simp)) (.hyp (by simp)) Prf.hyp0
+  · ipra_branch hsz with [ht, hu]
+    exact dispatch_negative_zero s t u ht hu hsz
+  · ipra_branch hsn with [hs, ht, hu]
+    refine .orE (equality_cases t zero) ?_ ?_
+    · ipra_branch htz with [hs, hsn]
+      exact dispatch_negative_bzero s t u hs hsn htz
+    · ipra_branch htn with [hs, ht, hu, hsn]
+      refine .orE (equality_cases s t) ?_ ?_
+      · ipra_branch hst with [hs, ht, hsn, htn]
+        exact dispatch_negative_same s t u hs ht hsn htn hst
+      · ipra_branch hne with [hs, ht, hu, hsn, htn]
+        exact dispatch_negative_opposite s t u hs ht hu hsn htn hne
 
 
 theorem ground_negative (q : PTm n) : Γ ⊢[PRAAx]
@@ -176,10 +182,9 @@ theorem local_at (h B D S b u : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D S)
     (hb : Γ ⊢[PRAAx] le b B) (hu : Γ ⊢[PRAAx] lt u (horizon h b))
     (hD : Γ ⊢[PRAAx] radicandsHeight D h b) (ha : Γ ⊢[PRAAx] arrayHeight h (word h b u) b) : Γ ⊢[PRAAx]
     read h B S (negated h (word h b u)) ≐ opposite (read h B S (word h b u)) := by
-  have bg : Γ ⊢[PRAAx] lt b (succ B) ⟶ atHeight h B D S b := by simpa [localLaw] using hL.allE b
-  have heightRule := Prf.impE bg (Order.lt_succ_of_le hb)
-  have ug : Γ ⊢[PRAAx] lt u (horizon h b) ⟶ rowLaw h B D S b u := by simpa [atHeight] using heightRule.allE u
-  exact .impE (.impE (.impE ug hu) hD) ha
+  have heightRule : Γ ⊢[PRAAx] atHeight h B D S b := by
+    ipra_elim hL at b with [Order.lt_succ_of_le hb] using [localLaw]
+  ipra_elim heightRule at u with [hu, hD, ha] using [atHeight, rowLaw]
 
 theorem read_negative (h B D S b A : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D S)
     (hb : Γ ⊢[PRAAx] le b B) (hD : Γ ⊢[PRAAx] radicandsHeight D h b) (ha : Γ ⊢[PRAAx] arrayHeight h A b) : Γ ⊢[PRAAx]
@@ -206,17 +211,16 @@ theorem third_input_negative (h B D S A b : PTm n) (hb : Γ ⊢[PRAAx] le b B)
       opposite (QuadraticTowerSignRecipe.firstTag h B D S A)) : Γ ⊢[PRAAx]
     QuadraticTowerSignRecipe.thirdInput h B D S (negated (succ h) A) ≐ QuadraticTowerSignRecipe.thirdInput h B D S A := by
   refine .orE (equality_cases (QuadraticTowerSignRecipe.firstTag h B D S A) zero) ?_ ?_
-  · have nz := first.wk.eqTrans ((opposite_congr Prf.hyp0).eqTrans opposite_zero)
-    exact (QuadraticTowerSignRecipe.third_when_a_zero h B D S _ nz).eqTrans
-      (QuadraticTowerSignRecipe.third_when_a_zero h B D S A Prf.hyp0).eqSymm
-  · have nz : neg (QuadraticTowerSignRecipe.firstTag h B D S A ≐ zero) :: Γ ⊢[PRAAx]
-        neg (QuadraticTowerSignRecipe.firstTag h B D S (negated (succ h) A) ≐ zero) := by
-      refine .impI (.impE Prf.hyp1 ?_)
-      exact opposite_zero_reflect _ (QuadraticTowerSignRecipe.read_bound _ _ _ _)
-        (first.wk.wk.eqSymm.eqTrans Prf.hyp0)
-    exact (QuadraticTowerSignRecipe.third_when_a_nonzero h B D S _ nz).eqTrans
-      ((QuadraticTowerMultiplicationNegative.norm_negative h B D A b hb.wk hD.wk ha.wk).eqTrans
-        (QuadraticTowerSignRecipe.third_when_a_nonzero h B D S A Prf.hyp0).eqSymm)
+  · ipra_branch hz with [first]
+    exact (QuadraticTowerSignRecipe.third_when_a_zero h B D S _
+        (first.eqTrans ((opposite_congr hz).eqTrans opposite_zero))).eqTrans
+      (QuadraticTowerSignRecipe.third_when_a_zero h B D S A hz).eqSymm
+  · ipra_branch hnz with [hb, hD, ha, first]
+    refine (QuadraticTowerSignRecipe.third_when_a_nonzero h B D S _ ?_).eqTrans
+      ((QuadraticTowerMultiplicationNegative.norm_negative h B D A b hb hD ha).eqTrans
+        (QuadraticTowerSignRecipe.third_when_a_nonzero h B D S A hnz).eqSymm)
+    ipra_enter [hz] with [hnz, first]
+    exact .impE hnz (opposite_zero_reflect _ (QuadraticTowerSignRecipe.read_bound _ _ _ _) (first.eqSymm.eqTrans hz))
 
 /-- The finite lower predicate is used only for the two actual negative
 halves. The actual third input is literally unchanged. -/
@@ -259,46 +263,17 @@ theorem step_negative_at (h B D S b A : PTm n) (hL : Γ ⊢[PRAAx] localLaw h (b
 
 theorem local_step (h B D S : PTm n) (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) D S) : Γ ⊢[PRAAx]
     localLaw (succ h) B D (QuadraticTowerSignTable.step h B S D) := by
-  have ls := hL.shift.shift
-  simp only [Fm.shift, subst_localLaw, QuadraticTowerMultiplicationTable.subst_budget] at ls
-  refine .allI (.impI (.allI (.impI (.impI (.impI ?_)))))
-  let h' := Syn.shift (Syn.shift h)
-  let B' := Syn.shift (Syn.shift B)
-  let D' := Syn.shift (Syn.shift D)
-  let S' := Syn.shift (Syn.shift S)
-  let b := (var 1 : PTm (n+2))
-  let u := (var 0 : PTm (n+2))
-  let R := horizon (succ h') b
-  let Δ := arrayHeight (succ h') (word (succ h') b u) b :: radicandsHeight D' (succ h') b ::
-    lt u R :: lt b (succ B') :: (Γ.map Fm.shift).map Fm.shift
-  have ha : Δ ⊢[PRAAx] arrayHeight (succ h') (word (succ h') b u) b := Prf.hyp0
-  have hd : Δ ⊢[PRAAx] radicandsHeight D' (succ h') b := .hyp (by simp [Δ])
-  have hb : Δ ⊢[PRAAx] le b B' := Order.le_of_lt_succ (.hyp (by simp [Δ]))
-  have lower : Δ ⊢[PRAAx] localLaw h' (budget h' B' D') D' S' :=
-    ls.weaken (by intro φ hφ; simp only [Δ, List.mem_cons, hφ, or_true])
-  simpa [Δ,h',B',D',S',b,u,R,Fm.shift,Syn.shift] using
-    step_negative_at (Γ := Δ) h' B' D' S' b (word (succ h') b u) lower hb hd ha
-
+  ipra_enter [hb, _hu, hd, ha] with [hL] using [QuadraticTowerMultiplicationTable.subst_budget]
+  exact step_negative_at _ _ _ _ _ (word (succ _) (var 1) (var 0)) hL (Order.le_of_lt_succ hb) hd ha
 
 theorem local_base (B D : PTm n) : Γ ⊢[PRAAx] localLaw zero B D (QuadraticTowerSignTable.base B) := by
-  refine .allI (.impI (.allI (.impI (.impI (.impI ?_)))))
-  let B' := Syn.shift (Syn.shift B)
-  let D' := Syn.shift (Syn.shift D)
-  let b := (var 1 : PTm (n+2))
-  let u := (var 0 : PTm (n+2))
-  let R := horizon zero b
-  let Δ := arrayHeight zero (word zero b u) b :: radicandsHeight D' zero b ::
-    lt u R :: lt b (succ B') :: (Γ.map Fm.shift).map Fm.shift
-  have hb : Δ ⊢[PRAAx] le b B' := Order.le_of_lt_succ (.hyp (by simp [Δ]))
-  have ha : Δ ⊢[PRAAx] arrayHeight zero (word zero b u) b := Prf.hyp0
-  simpa [Δ,B',D',b,u,R,Fm.shift,Syn.shift] using base_negative (Γ := Δ) B' (word zero b u)
-    (QuadraticTowerMultiplicationHeight.array_mono _ _ _ _ ha hb)
+  ipra_enter [hb, _hu, _hd, ha]
+  exact base_negative _ (word zero (var 1) (var 0))
+    (QuadraticTowerMultiplicationHeight.array_mono _ _ _ _ ha (Order.le_of_lt_succ hb))
 
 theorem local_congr {h h' B B' D D' S S' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h') (hb : Γ ⊢[PRAAx] B ≐ B')
     (hd : Γ ⊢[PRAAx] D ≐ D') (hs : Γ ⊢[PRAAx] S ≐ S') (p : Γ ⊢[PRAAx] localLaw h B D S) : Γ ⊢[PRAAx] localLaw h' B' D' S' := by
-  have proof := Prf.eqSubst (Γ := Γ) (localLaw (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
-    ![h,B,D,S] ![h',B',D',S'] (fun i => by fin_cases i; exact hh; exact hb; exact hd; exact hs) (by simpa using p)
-  simpa using proof
+  ipra_eqSubsts localLaw (var 0) (var 1) (var 2) (var 3) with [hh, hb, hd, hs] from p
 
 open QuadraticTowerMultiplicationHeight (cap)
 open QuadraticTowerSignCoherence (state state_zero state_succ)
@@ -312,15 +287,11 @@ theorem forward_formula (H B D t : PTm n) : formula (forwardSyntax H B D t) = fo
 theorem forward_zero (H B D : PTm n) : Γ ⊢[PRAAx] forwardLaw H B D zero :=
   .impI (local_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (state_zero H B D).wk.eqSymm (local_base _ D))
 theorem forward_step (H B D t : PTm n) (ih : Γ ⊢[PRAAx] forwardLaw H B D t) : Γ ⊢[PRAAx] forwardLaw H B D (succ t) := by
-  refine .impI ?_
-  let Δ := le (succ t) H :: Γ
-  have ht : Δ ⊢[PRAAx] lt t H := Prf.hyp0
-  have previous : Δ ⊢[PRAAx] localLaw t (cap H B t D) D (state H B t D) :=
-    .impE ih.wk (le_of_lt ht)
-  have adjusted : Δ ⊢[PRAAx] localLaw t (budget t (cap H B (succ t) D) D) D (state H B t D) :=
-    local_congr (.eqRefl _) (QuadraticTowerMultiplicationHeight.cap_link H B t D ht) (.eqRefl _) (.eqRefl _) previous
-  have next := local_step t (cap H B (succ t) D) D (state H B t D) adjusted
-  exact local_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (state_succ H B t D).eqSymm next
+  ipra_enter [ht] with [ih]
+  have adjusted := local_congr (.eqRefl _) (QuadraticTowerMultiplicationHeight.cap_link H B t D ht)
+    (.eqRefl _) (.eqRefl _) (.impE ih (le_of_lt ht))
+  exact local_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (state_succ H B t D).eqSymm
+    (local_step t (cap H B (succ t) D) D (state H B t D) adjusted)
 
 theorem forward_all (H B D : PTm n) : Γ ⊢[PRAAx] .all
     (formula (forwardSyntax (Syn.shift H) (Syn.shift B) (Syn.shift D) (var 0))) := by
@@ -330,11 +301,11 @@ theorem forward_all (H B D : PTm n) : Γ ⊢[PRAAx] .all
       forward_step (Syn.shift H) (Syn.shift B) (Syn.shift D) (var 0) (Prf.hyp0 (Γ := Γ.map Fm.shift))
 
 theorem table_negation (h B D : PTm n) : Γ ⊢[PRAAx] localLaw h B D (QuadraticTowerSignTable.table h B D) := by
-  have gate : Γ ⊢[PRAAx] forwardLaw h B D h := by
-    simpa only [forward_formula,subst_forwardLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using (forward_all (Γ := Γ) h B D).allE h
-  have terminal : Γ ⊢[PRAAx] localLaw h (cap h B h D) D (state h B h D) := .impE gate (le_refl h)
-  exact local_congr (.eqRefl _) (Foundations.BackwardDemand.horizon_final QuadraticTowerMultiplicationTable.demandF h B D)
-    (.eqRefl _) (.eqRefl _) terminal
+  refine local_congr (.eqRefl _)
+    (Foundations.BackwardDemand.horizon_final QuadraticTowerMultiplicationTable.demandF h B D)
+    (.eqRefl _) (.eqRefl _) ?_
+  ipra_elim (forward_all (Γ := Γ) h B D) at h with [le_refl h]
+    using [forward_formula, subst_forwardLaw, forwardLaw, cap, state, QuadraticTowerSignTable.table, Foundations.DemandRecursion.X]
 
 /-- Uniform sign negation for the SAME actual returned query. -/
 theorem query_negative (h B D A b : PTm n) (hb : Γ ⊢[PRAAx] le b B)
@@ -392,13 +363,15 @@ theorem returned_equal (h B D A b : PTm n) (p : Γ ⊢[PRAAx] source h B D A b) 
   (returned_negative _ _ _ _).eqTrans ((query_negative h B D A b p.andE₁ p.andE₂.andE₁ p.andE₂.andE₂).eqTrans (returned_opposite _ _ _ _).eqSymm)
 theorem returned_zero_iff (h B D A b : PTm n) (p : Γ ⊢[PRAAx] source h B D A b) : Γ ⊢[PRAAx]
     Fm.iff (fstT (sndT (run h B D A)) ≐ zero) (fstT (sndT (sndT (run h B D A))) ≐ zero) := by
-  refine .andI (.impI ?_) (.impI ?_)
-  · exact (returned_original _ _ _ _).eqTrans
-      (.impE (query_zero_iff h B D A b p.andE₁.wk p.andE₂.andE₁.wk p.andE₂.andE₂.wk).andE₁
-        ((returned_negative _ _ _ _).eqSymm.eqTrans Prf.hyp0))
-  · exact (returned_negative _ _ _ _).eqTrans
-      (.impE (query_zero_iff h B D A b p.andE₁.wk p.andE₂.andE₁.wk p.andE₂.andE₂.wk).andE₂
-        ((returned_original _ _ _ _).eqSymm.eqTrans Prf.hyp0))
+  refine .andI ?_ ?_
+  · ipra_enter [hz] with [p]
+    exact (returned_original _ _ _ _).eqTrans
+      (.impE (query_zero_iff h B D A b p.andE₁ p.andE₂.andE₁ p.andE₂.andE₂).andE₁
+        ((returned_negative _ _ _ _).eqSymm.eqTrans hz))
+  · ipra_enter [hz] with [p]
+    exact (returned_negative _ _ _ _).eqTrans
+      (.impE (query_zero_iff h B D A b p.andE₁ p.andE₂.andE₁ p.andE₂.andE₂).andE₂
+        ((returned_original _ _ _ _).eqSymm.eqTrans hz))
 
 theorem actual_three_tag_dispatch_negation_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
     (lt (var 0) (succ two) ⟶ lt (var 1) (succ two) ⟶ lt (var 2) (succ two) ⟶
