@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounde
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RetainedCharacterSubgroupReturn (member productClosed quotientClosed product_at quotient_at)
 open RetainedCharacterEnlargedSubgroup (unitSupported unit_supported_at)
-open RetainedCharacterEnlargementClosure (subgroup subst_subgroup)
+open RetainedCharacterEnlargementClosure (subgroup)
 open RetainedCharacterSubgroupScan (tableBody table_member_range)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

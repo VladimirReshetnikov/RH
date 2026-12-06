@@ -15,7 +15,6 @@ open RetainedLowOrdinateMargin (radiusDenominator radius_positive targetClock sc
 open RetainedReportVertexMinimum (minimumAt)
 open RetainedAxisReportCollar (axisSelected)
 open GaussianRootSchedule (binaryLength)
-open GaussianRationalHorner (positive_product)
 open CountedGridResolutionTerm (resolutionT)
 open OneSidedReportScaleTerms (reportJT reportLT)
 open PrincipalTaylorPrescribedBudget (prescribedStage)

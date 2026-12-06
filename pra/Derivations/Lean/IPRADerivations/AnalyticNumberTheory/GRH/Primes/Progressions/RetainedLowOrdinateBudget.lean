@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLowOrdinateBudget
 open_ipra
 open LeanProofs.IPRA.Analysis
 open PrincipalReportCostBound (Fits product sum raise digit dyadic base power)
-open RetainedEulerCenterReadback (lipschitz squareCap stepDenFor)
+open RetainedEulerCenterReadback (lipschitz squareCap)
 open RetainedOffAxisReportCollar (doubledChart)
 open RetainedLowOrdinateMargin (rate nonrealDen realDen denominator radiusDenominator)
 open PrincipalCanonicalCostBound (commonBase compact_bound)
@@ -21,7 +21,6 @@ open RetainedAxisReportPrecision (size report_caps anchor_bounds)
 open RetainedLocalAxisBudget (fixed_chart_caps precision_of_bound)
 open GaussianCoefficientNameBounds (unit)
 open OneSidedReportScaleTerms (reportJT reportLT)
-open QuarticTaylorCoefficientProgram (anchor)
 open LeanProofs.IPRA.Foundations.DemandClosure (maximum_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

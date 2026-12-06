@@ -26,7 +26,7 @@ open RetainedRectangleResidueSampling (residueFold)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binary_length_correct)
 open OneSidedReportScaleTerms (reportHT reportLT)
-open QuarticTaylorBudgets (strictBinaryLength strictBinaryLength_positive)
+open QuarticTaylorBudgets (strictBinaryLength_positive)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -17,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (canonical positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalL1 (rawDen)
 open GaussianRationalSyntheticDivision (canonicalCoefficients canonical_coefficient_at)
 open GaussianTaylorSplitCore (returned_status returned_roots_canonical)

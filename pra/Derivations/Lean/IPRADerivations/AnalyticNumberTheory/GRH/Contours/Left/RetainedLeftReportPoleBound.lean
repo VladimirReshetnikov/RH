@@ -32,7 +32,6 @@ open RetainedLeftPowerAmplitude (ceilingNumerator)
 open RetainedLeftSignedKernelWeight (actual_left_signed_weight_bounds)
 open RetainedLeftWeightedScore (binCaps weightedChargeMass reportBudget
   reportScoreBody reportScoreData find_weighted_mark_of_bin_caps)
-open RetainedRectangleMeshCap (sizeBase)
 open RetainedRectangleRootSelection (meshDenominator leftNumerator heightNumerator)
 open RetainedRightContourRootSum (perRootFold)
 open RetainedSelectedMeshSchedule (reportHeightDivisions reportLeftDivisions)

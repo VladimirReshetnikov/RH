@@ -17,10 +17,10 @@ open LeanProofs.IPRA.BlockSum (blkB blk_at block_sum)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowGrouping (reorderedBody reordered_body_at)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationPacking
   (grid subst_grid column minorRank unpackRank subst_unpackRank column_bound minor_rank_bound)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count words_nonempty digit digit_bound)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count words_nonempty digit digit_bound)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (divide_spec)
 open HeckeColengthResidueDeterminant
   (productTerm product_term_zero_at residueDeterminant signedResidueTerm subst_signedResidueTerm residue_determinant_as_signed_sum_at)

@@ -16,7 +16,6 @@ open HeckeColengthEdgewiseBlock (edgeOf subst_edgeOf weightOf edgewiseBlock subs
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
-open HeckeColengthPivotMatrix (zeroVector)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
 open HeckeColengthResidueMatrixProduct (residueMatrixProduct residue_matrix_product_at)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)

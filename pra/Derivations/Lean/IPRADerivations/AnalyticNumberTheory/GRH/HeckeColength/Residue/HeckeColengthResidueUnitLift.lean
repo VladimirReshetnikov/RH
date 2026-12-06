@@ -13,24 +13,23 @@ power vanishes in the actual Hecke residue basis.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueUnitLift
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthMonicResidueRepack (monic_raw_residue_tensor_assoc)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
+open HeckeColengthMonicTensor (monicProductWord)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
 open HeckeColengthPackedMinor (modulus width unitWord)
-open HeckeColengthPackedProducts (productTable subst_productTable)
+open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
 open HeckeColengthResidueAdd (sumVector subst_sumVector sum_vector_at sum_congr product_vector_add_left product_vector_add_right)
 open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at product_congr packed_vectors_eq_of_entries)
-open HeckeColengthResidueNilpotence (positivePower subst_positivePower positive_power_zero positive_power_succ
+open HeckeColengthResidueNilpotence (positivePower positive_power_zero positive_power_succ
   monic_residue_prime_multiple_nilpotent)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthResidueSums (scalarVector scalar_vector_at)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthResidueUnitLaws (certified_left_unit_at)
 open HeckeColengthSelectedDeterminant (residueWordVector)
-open TerminalJetResidueProducts (productCoordinate zeroCoordinates subst_zeroCoordinates zero_coordinates_at)
+open TerminalJetResidueProducts (zeroCoordinates zero_coordinates_at)
 open TerminalRowMultiplicity (subst_digitRows)
 
 set_option autoImplicit false

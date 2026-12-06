@@ -18,8 +18,8 @@ open TerminalRowRejectedMask
 open TerminalRowSupportMinimum
   (maskedRows subst_maskedRows retained_cases masked_row_retained masked_row_omitted zero_row_at
     eligible masked_rows_shape omega subst_omega omittedBody omitted_body_at omittedWeight omega_le_omitted)
-open TerminalRowMinor (rowSelectionTable subst_rowSelectionTable)
-open TerminalRowMultiplicity (digitRows subst_digitRows)
+open TerminalRowMinor (rowSelectionTable)
+open TerminalRowMultiplicity (digitRows)
 open TerminalRowSpanWeight (validityData)
 open TerminalRowSpanMass (extensionRowMass row_sum_le_extension_mass rowMassLower extension_bounds_of_row_mass_lower)
 open TerminalRowRankInduction (path_extension_product_bound)
@@ -29,16 +29,16 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde
   (table table_lookup table_row table_length table_row_length subst_table row subst_row)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape subst_shape)
-open LeanProofs.IPRA.Analysis.GaussianRationalRowSpan (membership subst_membership membership_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape)
+open LeanProofs.IPRA.Analysis.GaussianRationalRowSpan (subst_membership membership_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalSpanRankBound (rowsInSpan)
 open LeanProofs.IPRA.Analysis.GaussianRationalPrefixSpanRankBound (rank_le_prefix_span)
 open LeanProofs.IPRA.Analysis.GaussianRationalValueEquality
   (recode_equal_of_equal_values equal_values_of_recode_equal)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode_congr)
-open LeanProofs.IPRA.Analysis.GaussianSuperellipticSubspaceFromSpan (hasCoefficients subst_hasCoefficients)
+open LeanProofs.IPRA.Analysis.GaussianSuperellipticSubspaceFromSpan (hasCoefficients)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (subst_length entry_congr)
 
 set_option autoImplicit false
 

@@ -8,19 +8,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiveCharacterFixedBand
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalLowerBounds (lower lower_congr)
-open GaussianRootSchedule (binaryLength)
+open GaussianRationalLowerBounds (lower)
 open PrincipalPoleOrdinateFloor (height)
 open PrincipalRightGridFormula (denominatorT firstT)
 open OneSidedReportScaleTerms (reportJT reportLT)
-open CountedGridResolutionTerm (resolutionT precisionExponentT)
+open CountedGridResolutionTerm (resolutionT)
 open RetainedReportVertexMinimum (minimumAt)
 open RetainedNearRealAxisReport (scaledWidth)
-open RetainedAxisReportCollar (axisSelected)
 open RetainedTaylorEvaluationName (clock scheduled)
-open PrincipalTaylorPrescribedBudget (prescribedStage)
 open QuadraticRightBoxGrid (centeredVertex)
-open GeneratedVertexNormSamples (values_succ)
 open GeneratedExponentTables (count)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

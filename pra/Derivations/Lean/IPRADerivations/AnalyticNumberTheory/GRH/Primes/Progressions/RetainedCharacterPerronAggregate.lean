@@ -17,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open GaussianScalarExponentialProductTail (sum_bound termsBounded)
+open GaussianScalarExponentialProductTail (sum_bound)
 open CountedDiskPrincipalGridCertificate (leftCertificateBit)
 open CountedGridResolutionTerm (majorantT)
 open NonprincipalReportGridAcceptance (nonprincipalAt)
@@ -35,7 +35,7 @@ open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianRationalFiniteSum (sum subst_sum)
-open GaussianRationalFubini (columnSumBody columnFirst)
+open GaussianRationalFubini (columnSumBody)
 open GaussianNameArithmetic (sum_difference_cancel_right)
 open GaussianReconstructionRoots (distance_triangle distance_zero_iff)
 open GaussianDominantPairAlgebra (radiusPoint)
@@ -59,7 +59,7 @@ open RetainedComparatorHarmonicCutoff (rowErrorNumerator rowErrorDenominator sub
 open RetainedRightPerronSmoothedAverage (sampledAverage)
 open RetainedPrimePowerEulerName (clock subst_clock charClock subst_charClock)
 open RetainedPrimePowerCoefficients (coefficientData subst_coefficientData coefficientBody indicator)
-open RetainedPrimeAverageUnsmoothing (smoothed cutoff windowData subst_windowData)
+open RetainedPrimeAverageUnsmoothing (smoothed cutoff subst_windowData)
 open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

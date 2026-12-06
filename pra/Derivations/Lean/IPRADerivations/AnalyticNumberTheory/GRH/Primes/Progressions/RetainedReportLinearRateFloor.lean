@@ -14,7 +14,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianDyadicPrefixBounds (capLinear)
-open GaussianRationalHorner (positive_product)
 open PrincipalTaylorPrescribedBudget (prescribedStage)
 open CountedGridResolutionTerm (resolutionT precisionExponentT)
 open RetainedReportVertexMinimum (minimumAt)

@@ -138,7 +138,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
 open CorrectedCharacterScheduledTail (tableData body_at)
 open CorrectedCharacterWeightedTail (body)
 open ComplexQuarticVariation (weightedPhase)
-open GaussianRationalFiniteSum (sum sum_congr_bounded termsEqual)
+open GaussianRationalFiniteSum (sum sum_congr_bounded)
 open RawCharacterPrunedSampling (shortPrefix)
 
 private theorem subst_sel {k : ℕ} (σ : Fin n → PTm k) (u v w : PTm n) :

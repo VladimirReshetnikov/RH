@@ -26,11 +26,10 @@ open RetainedAxisGridDistance (withinAxis distance_to_axis)
 open RetainedCenterVertexCollar (stored_collar vertex_source)
 open GeneratedExponentTables (count)
 open GeneratedVertexNormSamples (samples values)
-open CountedGridResolutionTerm (resolutionT precisionExponentT majorantT)
+open CountedGridResolutionTerm (resolutionT precisionExponentT)
 open PrincipalRightGridFormula (samplingPrecisionT)
 open PrincipalTaylorPrescribedBudget (prescribedStage)
 open RetainedReportVertexMinimum (minimumAt slotScore)
-open RetainedReportVertexLogFloor (selectedValue)
 open RetainedReportRateFloor (counted_budget_at_radius minimum_of_selected_floor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

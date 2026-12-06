@@ -18,7 +18,7 @@ open RetainedLeftWeightedScore (weightedChargeMass weightedChargeBody weighted_c
 open RetainedReportChargeOrder (rounded_charge_mono)
 open RetainedReportWeightedHead (weightBody weight_body_at head_weight_before_le report_head_clock)
 open RetainedReportTailWeights (tailWeight dyadic_tail_weight)
-open RetainedReportDyadicLevel (level charge_by_level)
+open RetainedReportDyadicLevel (charge_by_level)
 open RetainedReportDyadicSuffixFubini (grid grid_paid row_covers)
 open OneSidedReportScaleTerms (reportHT reportLT)
 open RetainedCrossedRootReportScale (report_dyadic_guards report_width_squared)

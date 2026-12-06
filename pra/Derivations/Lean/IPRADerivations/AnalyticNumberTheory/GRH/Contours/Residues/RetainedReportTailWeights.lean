@@ -11,7 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportTailWeights
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_cases lt_bit_one_iff)
-open LeanProofs.IPRA.Signum (sg)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open RetainedLeftBinWeights (weightNumerator weightDenominator subst_weightDenominator)
 open RetainedReportWeightedHead (weightBody weight_body_at)

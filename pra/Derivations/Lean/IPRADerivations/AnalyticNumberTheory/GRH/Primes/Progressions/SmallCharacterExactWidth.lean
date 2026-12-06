@@ -11,7 +11,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open RetainedNearRealAxisReport (width)
 open QuarticTaylorCoefficientProgram (anchor)
-open RetainedTaylorDegreeBudget (magnitude blockSize outerNumerator innerNumerator)
+open RetainedTaylorDegreeBudget (magnitude blockSize outerNumerator)
 open RetainedTaylorValueLipschitz (cap)
 open GaussianCoefficientNameBounds (unit)
 open TwoResidueCharacterAxis (periodLaw)

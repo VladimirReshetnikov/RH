@@ -10,7 +10,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalReportNor
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open CharacterMachinFullTurnName (fullTurnName)
 open CharacterMachinPhaseAlgebra (full_turn_phase_literal)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianCoefficientNameBounds (unit unit_positive)

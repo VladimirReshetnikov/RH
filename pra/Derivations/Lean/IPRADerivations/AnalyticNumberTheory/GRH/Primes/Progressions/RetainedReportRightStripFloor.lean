@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportRightStripFloor
 open_ipra
 open LeanProofs.IPRA.Analysis
 open CountedGridResolutionTerm (resolutionT precisionExponentT)
-open PrincipalTaylorPrescribedBudget (prescribedStage majorantBits)
+open PrincipalTaylorPrescribedBudget (prescribedStage)
 open GeneratedExponentTables (count)
 open GaussianRationalLowerBounds (lower norm_positive lower_to_cleared)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
@@ -23,12 +23,6 @@ open CountedDiskMercatorLogStep (normNum normDen norm_den_positive)
 open RetainedReportVertexLogFloor (selectedValue observation)
 open RetainedReportVertexMinimum (minimumAt)
 open GeneratedVertexNormSamples (samples)
-open GaussianRationalMetric (squaredTolerance)
-open PrincipalRightGridFormula (denominatorT firstT samplingPrecisionT)
-open RightGridVertexMargin (activeVertexContext liftGrid)
-open OneSidedReportScaleTerms (reportJT reportLT)
-open RationalArgmin (rationalLE)
-open CountedDiskDyadicLog (scaled logTwo)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

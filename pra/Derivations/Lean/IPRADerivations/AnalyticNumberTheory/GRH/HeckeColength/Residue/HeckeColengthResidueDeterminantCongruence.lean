@@ -6,7 +6,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueDetermina
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthResidueDeterminant
   (residueDeterminant signedResidueTerm subst_signedResidueTerm residue_determinant_as_signed_sum_at)

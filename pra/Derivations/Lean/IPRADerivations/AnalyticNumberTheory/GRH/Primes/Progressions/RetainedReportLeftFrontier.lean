@@ -11,11 +11,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportLeftFrontier
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
-open RetainedAxisReportPrecision (size)
 open PrincipalCanonicalCostBound (retainedRate)
-open RetainedEulerCenterReadback (stepDen stepDenFor step_positive lipschitz)
+open RetainedEulerCenterReadback (stepDen stepDenFor step_positive)
 open RetainedOffAxisReportCollar (doubledChart)
 open OneSidedReportScaleTerms (reportJT reportLT)
 open RetainedReportVertexMinimum (minimumAt)

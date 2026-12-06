@@ -28,7 +28,6 @@ open RetainedReportRateFloor (counted_budget_at_radius minimum_of_selected_floor
 open PrincipalTaylorPrescribedBudget (prescribedStage)
 open CountedGridResolutionTerm (resolutionT)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalLowerBounds (lower)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianCoefficientNameBounds (unit)
 open QuadraticRightBoxGrid (centeredVertex)

@@ -16,9 +16,8 @@ open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianRationalHorner (positive_product)
 open RationalHarmonicIntervalVariation (harmonic_increment)
 open RetainedHorizontalReportCharge (chargeArgument upperNumerator denominator)
-open RetainedLeftCommonCharge (chargeNumerator chargeDenominator)
+open RetainedLeftCommonCharge (chargeNumerator)
 open OneSidedReportScaleTerms (reportHT reportLT)
-open RetainedCrossedRootReportScale (report_dyadic_guards)
 open Products (fact)
 open scoped Fm
 

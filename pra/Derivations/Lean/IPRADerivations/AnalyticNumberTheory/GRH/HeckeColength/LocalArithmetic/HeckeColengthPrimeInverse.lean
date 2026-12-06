@@ -13,10 +13,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPrimeInverse
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open HeckeColengthMonicResidueRepack (packResidueVector subst_packResidueVector pack_residue_vector_lt pack_residue_vector_at)
-open HeckeColengthPackedMinor (modulus width unitWord)
+open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)

@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedOffAxisBandDecision
 open_ipra
 open LeanProofs.IPRA.Analysis
 open PrincipalPoleOrdinateFloor (height height_positive)
-open RetainedOffAxisReportCollar (shift precisionPays minimum)
+open RetainedOffAxisReportCollar (shift minimum)
 open CountedGridResolutionTerm (precisionExponentT resolutionT)
 open GaussianRootSchedule (binaryLength)
 open RetainedReportVertexMinimum (minimumAt)

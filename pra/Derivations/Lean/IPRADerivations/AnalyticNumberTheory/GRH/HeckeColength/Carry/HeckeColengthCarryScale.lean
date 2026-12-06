@@ -11,7 +11,7 @@ pivot entry supplies the last scalar. The nonpivot rows stay cleared.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthCarryScale
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
   (count subst_count digit digit_bound checker_reflection retained_bound retained_valid)
-open LeanProofs.IPRA.Foundations.RuntimePermutationInverse (preimage subst_preimage preimage_spec digit_injective)
+open LeanProofs.IPRA.Foundations.RuntimePermutationInverse (preimage preimage_spec digit_injective)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
@@ -31,8 +31,8 @@ open HeckeColengthCarryPrefix
 open HeckeColengthCarryPrefixCells (carry_shear_pivot_cell_at carry_shear_nonpivot_cell_at)
 open HeckeColengthResidueAdd (sum_vector_at)
 open HeckeColengthCarryClearance (monic_carry_shear_source_column_zero)
-open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
-open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
+open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_certified)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)
 open HeckeColengthPivotUnitReading (scaled_unit_times_vector_at)

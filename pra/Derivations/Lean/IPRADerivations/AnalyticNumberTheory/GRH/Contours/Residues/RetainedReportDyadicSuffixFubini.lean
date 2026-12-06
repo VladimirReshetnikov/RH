@@ -16,7 +16,7 @@ open GaussianCoefficientNameBounds (unit subst_unit)
 open RetainedLeftBinWeights (weightNumerator weightDenominator subst_weightNumerator)
 open RetainedReportWeightedHead (weightBody weight_body_at)
 open RetainedReportTailWeights (tailWeight)
-open RetainedReportDyadicTailMass (suffixWeight suffixBody suffix_body_at suffix_mass)
+open RetainedReportDyadicTailMass (suffixWeight suffix_body_at suffix_mass)
 open RetainedReportDyadicLevel (level level_within start_by_bin)
 open scoped Fm
 

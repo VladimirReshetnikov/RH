@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowIncreasing
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct subst_distinct)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct)
 open LeanProofs.IPRA.Foundations.BoundedReflection (allB all_cases all_reflect one_ne_zero)
 open TerminalRowRanks (belowB below_at rank rankVector rank_vector_at selectedRowB)
 open TerminalRowOrdering (byRank entry_at_rank)

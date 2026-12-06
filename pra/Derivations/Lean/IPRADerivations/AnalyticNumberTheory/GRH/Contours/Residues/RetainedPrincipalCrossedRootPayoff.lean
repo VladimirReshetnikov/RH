@@ -15,18 +15,17 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianRationalMetric (bounded)
-open RetainedCrossedRootBin (binIndex realCut)
+open RetainedCrossedRootBin (realCut)
 open RetainedCrossedRootFoldBudget (residue_fold_paid_of_counts)
 open RetainedPrincipalCrossedRootCharge (weightedCounts principal_weighted_count_paid)
 open RetainedCrossedRootWeightCap
   (weightedScale weightedScaleAt commonRounding commonDenominator subst_weightedScaleAt subst_commonRounding subst_commonDenominator
     common_denominator_positive crossed_root_weight_cap_at_amplitude)
 open RetainedInteriorRootSquare (strictInterior)
-open RetainedLeftBinWeights (weightNumerator)
 open RetainedLeftCommonCharge (chargeDenominator chargeBody)
 open RetainedLeftWeightedScore (weightedChargeMass)
 open RetainedRectangleRootSelection (crossingBit)
-open RetainedRectangleResidueSampling (rootKernel residueFold)
+open RetainedRectangleResidueSampling (residueFold)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

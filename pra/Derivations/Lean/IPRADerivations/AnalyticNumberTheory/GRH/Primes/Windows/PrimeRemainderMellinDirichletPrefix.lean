@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radius_bounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (distanceBounded)

@@ -10,11 +10,10 @@ open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (eqb_symmetric)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel)
 open HeckeColengthCarryCoefficientSupport (carryDotTerm subst_carryDotTerm fixed_pivot_coefficient_dot_support_on carry_dot_term_two_indices)
-open HeckeColengthCarryPrefix (subst_carryColumn)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
-open HeckeColengthPivotMatrix (sourceColumn subst_sourceColumn pivotMatrix subst_pivotMatrix)
-open HeckeColengthPivotSelection (choosePivot subst_choosePivot carryColumn)
+open HeckeColengthPivotMatrix (sourceColumn pivotMatrix subst_pivotMatrix)
+open HeckeColengthPivotSelection (choosePivot carryColumn)
 open HeckeColengthResidueAlgebra (productVector subst_productVector)
 
 set_option autoImplicit false

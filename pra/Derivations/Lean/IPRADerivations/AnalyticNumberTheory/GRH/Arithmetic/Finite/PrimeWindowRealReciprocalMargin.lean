@@ -12,8 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowRealReciprocalMarg
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open ChangedLevelUnitProducts (unit_project)
-open GeneratedExponentTables (count subst_count)
-open GeneratedRealCharacterDigits (squarePrincipal subst_squarePrincipal)
+open GeneratedExponentTables (count)
+open GeneratedRealCharacterDigits (squarePrincipal)
 open GeneratedRealCharacterMargin (exactNumerator)
 open GeneratedRealCharacterTable
   (positiveBody negativeBody signed_disjoint signed_identity signed_multiplicative signed_negative_unit)

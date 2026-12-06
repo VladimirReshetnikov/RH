@@ -9,7 +9,6 @@ literal diagonal matrices in the monic residue basis. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPairingDiagonalMatrix
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (prime_shift)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup subst_table)
@@ -31,7 +30,7 @@ open HeckeColengthPairingDiagonalProvider (pairingPower subst_pairingPower retai
 open HeckeColengthPairingMultinomial (pairingDenominator subst_pairingDenominator)
 open HeckeColengthPivotMatrix (unitVector zeroVector)
 open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields raw_packet_modulus_positive raw_packet_tensor_unit_certified)
-open HeckeColengthResidueAlgebra (productVector subst_productVector)
+open HeckeColengthResidueAlgebra (productVector)
 open HeckeColengthResidueScalar (product_vector_scale_left monic_product_vector_scale_right scalar_vector_multiply)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)

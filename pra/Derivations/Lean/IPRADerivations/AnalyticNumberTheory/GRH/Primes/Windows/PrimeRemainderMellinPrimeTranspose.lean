@@ -31,7 +31,7 @@ open GaussianReciprocalHorner (qmul_associative)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen)
 open PrimeRemainderDyadicCutoffBound (rightCutoff)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient)
-open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
+open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderMellinHinge (hingePanel)
 open PrimeRemainderMellinHingeFold (hingeBody hingeFold hinge_body_at)
 open PrimeRemainderMellinPrimeRows

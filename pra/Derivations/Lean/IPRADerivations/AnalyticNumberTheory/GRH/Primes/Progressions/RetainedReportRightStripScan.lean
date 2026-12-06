@@ -11,24 +11,12 @@ open RetainedReportLinearRateFloor (rate subst_rate right_minimum)
 open_ipra
 open LeanProofs.IPRA.Analysis
 open CountedGridResolutionTerm (resolutionT precisionExponentT)
-open PrincipalTaylorPrescribedBudget (prescribedStage majorantBits)
-open GeneratedExponentTables (count)
-open GaussianRationalLowerBounds (lower norm_positive lower_to_cleared)
-open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianEuclideanDistanceName (fraction)
-open CountedDiskMercatorLogStep (normNum normDen norm_den_positive)
-open RetainedReportVertexLogFloor (selectedValue observation)
 open RetainedReportVertexMinimum (minimumAt)
-open GeneratedVertexNormSamples (samples)
-open GaussianRationalMetric (squaredTolerance)
-open PrincipalRightGridFormula (denominatorT firstT samplingPrecisionT)
+open PrincipalRightGridFormula (denominatorT firstT)
 open RightGridVertexMargin (activeVertexContext liftGrid)
 open OneSidedReportScaleTerms (reportJT reportLT)
 open PrincipalPoleOrdinateFloor (height)
-open RationalArgmin (rationalLE)
-open CountedDiskDyadicLog (scaled logTwo)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

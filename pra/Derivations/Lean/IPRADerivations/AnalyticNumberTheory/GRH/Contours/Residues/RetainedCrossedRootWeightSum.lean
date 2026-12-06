@@ -16,7 +16,7 @@ open RetainedCrossedRootBinMask (mask data subst_data mask_at assigned_bit_iff s
 open RetainedInteriorRootSquare (strictInterior)
 open RetainedLeftBinDiskCount (binCount)
 open RetainedLeftBinWeights (weightNumerator subst_weightNumerator)
-open RetainedLeftWeightedScore (weightedChargeBody weightedChargeMass weighted_charge_at)
+open RetainedLeftWeightedScore (weightedChargeBody weighted_charge_at)
 open RetainedPrincipalCrossedRootCharge (countBody countData subst_countData count_body_at weightedCounts)
 open RetainedRectangleRootSelection (crossingBit crossing_bit_cases subst_crossingBit)
 open scoped Fm

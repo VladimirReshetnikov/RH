@@ -21,7 +21,7 @@ open RetainedCharacterPerronAggregate (retainedRowBudget nonprincipalReportObser
 open RetainedCharacterPerronAnalyticPayment (reportScale report_log_le)
 open RetainedCharacterPerronLogPayment (retained_log_mesh_payment)
 open RetainedCharacterPerronReportArithmetic (report_unsmoothing_scale nonprincipal_report_log_mesh)
-open RetainedComparatorHarmonicCutoff (rowErrorNumerator rowErrorDenominator)
+open RetainedComparatorHarmonicCutoff (rowErrorDenominator)
 open RetainedComparatorHarmonicRetiming (comparator_harmonic_geometry)
 open RetainedPrimePowerEulerName (clock)
 

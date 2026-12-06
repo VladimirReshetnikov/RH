@@ -16,11 +16,10 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (rem_of_lt)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open HeckeColengthMonicUnitReading (power_digit)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowProduct (minorTable subst_minorTable)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count parity digit)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count subst_count digit)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
 open HeckeColengthResidueDeterminant
@@ -35,7 +34,8 @@ open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord monicPowe
 open HeckeColengthResidueUnitDeterminant (rawPacketFromTensor subst_rawPacketFromTensor)
 open HeckeColengthRawPivotUnitReading (raw_packet_modulus_positive raw_packet_tensor_unit_fields)
 open HeckeColengthPackedMinor (modulus width)
-open HeckeColengthPackedProducts (productTable subst_productTable product_table_dimensions product_table_coordinate_at packedProductDigit)
+open HeckeColengthPackedProducts (productTable subst_productTable product_table_dimensions
+  product_table_coordinate_at)
 open TerminalJetResidueProducts (product_coordinate_width_one rem_sum_factor)
 open HeckeColengthResidueAlgebra (productVector subst_productVector product_vector_at)
 

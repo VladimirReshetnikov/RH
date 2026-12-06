@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootFoldBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
@@ -21,14 +21,14 @@ open GaussianRationalPowerDifference (bounded_sum_same distance_refl_zero)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianReconstructionRoots (distance_zero_iff)
 open RetainedCrossedRootBin (binIndex)
-open RetainedCrossedRootBinMask (subst_binIndex)
-open RetainedCrossedRootWeightSum (dataWithWeights subst_dataWithWeights occurrenceBody occurrenceWeight occurrence_at occurrence_weight_sum_le)
+open RetainedCrossedRootWeightSum (dataWithWeights subst_dataWithWeights occurrenceBody occurrence_at
+  occurrence_weight_sum_le)
 open RetainedInteriorRootSquare (strictInterior)
-open RetainedLeftBinWeights (weightNumerator subst_weightNumerator)
+open RetainedLeftBinWeights (weightNumerator)
 open RetainedLeftCommonCharge (chargeDenominator chargeBody)
 open RetainedLeftWeightedScore (weightedChargeMass)
 open RetainedPrincipalCrossedRootCharge (weightedCounts principal_weighted_count_paid)
-open RetainedRectangleRootSelection (crossingBit crossing_bit_cases subst_crossingBit)
+open RetainedRectangleRootSelection (crossingBit crossing_bit_cases)
 open RetainedRectangleResidueSampling (rootKernel residueRow residue_row_selected residue_row_rejected residueFold
   foldBody foldData fold_body_at subst_foldData)
 open scoped Fm

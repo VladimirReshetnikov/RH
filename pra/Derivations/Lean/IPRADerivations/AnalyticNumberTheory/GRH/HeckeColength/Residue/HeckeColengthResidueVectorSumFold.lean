@@ -6,7 +6,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColen
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueVectorSumFold
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthResidueAdd (sumVector subst_sumVector product_vector_add_right)
 open HeckeColengthResidueAlgebra (productVector subst_productVector packed_vectors_eq_of_entries)
 open HeckeColengthResidueZeroFold (packed_zero_coordinates product_vector_zero)

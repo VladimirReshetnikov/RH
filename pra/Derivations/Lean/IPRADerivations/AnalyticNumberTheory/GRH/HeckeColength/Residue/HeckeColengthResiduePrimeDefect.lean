@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResiduePrimeDefe
 open_ipra exports
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_of_balanced_add)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (divide_spec remainder_small)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthMonicTensor (monicProductWord)

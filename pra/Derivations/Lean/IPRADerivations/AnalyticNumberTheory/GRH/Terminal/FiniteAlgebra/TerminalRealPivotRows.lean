@@ -14,22 +14,21 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalConjugation (point subst_point point_congr point_mul point_sub point_one point_canonical)
-open GaussianRationalEliminationLoop (matrix subst_matrix history matrix_zero matrix_succ matrix_shape)
+open GaussianRationalEliminationLoop (matrix subst_matrix matrix_zero matrix_succ matrix_shape)
 open GaussianRationalHorner (qmul canonical_congr)
 open GaussianRationalPivotSearch
   (next flag flag_cases selected selected_input next_failure next_success)
-open GaussianRationalRankNullityCriterion (rank subst_rank finalMatrix finalHistory)
-open GaussianRationalPivotRowBasis (pivotRows subst_pivotRows row_index_bound pivot_rows_lookup)
+open GaussianRationalRankNullityCriterion (rank finalMatrix)
+open GaussianRationalPivotRowBasis (pivotRows row_index_bound pivot_rows_lookup)
 open GaussianRationalReciprocal (qone reciprocal_canonical)
 open GaussianRationalRowElimination
   (shape eliminate output_lookup pivot inverse normalizedPivot pivot_inverse other_row same_row)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
-open GaussianRationalMetric (qsub)
 open GaussianTranslatedNonconstant (recode_eq)
 open GaussianReciprocalHorner (qmul_one_right qmul_associative)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 set_option autoImplicit false
