@@ -1,5 +1,7 @@
 import IPRADerivations.Foundations.BoundedReflection
 import IPRADerivations.Foundations.AuxiliaryEnvelope
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Finite avoidance by counting (`platonic_solids_ipra`, `lem:height`)
@@ -74,25 +76,21 @@ abbrev rowCount (P t x : PTm n) : PTm n := ap2 (sumF (rowB (aB bad))) P (pairT t
 /-- If no candidate is good, every candidate contributes at least one violation. -/
 theorem rows_ge {T P x : PTm n} (hz : Γ ⊢[PRAAx] exB (gB bad) T (pairT P x) ≐ zero) :
     Γ ⊢[PRAAx] le T (ap2 (sumF (oB (aB bad))) T (pairT P x)) := by
-  refine le_sum_of_one_le (oB (aB bad)) (.allI (.impI ?_))
-  rw [shift_pair]
-  have hz' : (Γ.map Fm.shift) ⊢[PRAAx]
-      exB (gB bad) (Syn.shift T) (pairT (Syn.shift P) (Syn.shift x)) ≐ zero := by
-    simpa [Fm.shift, Syn.shift] using hz.shift
-  have z := ex_none (gB bad) (hz'.wk (ψ := lt (var 0) (Syn.shift T)))
-    (Prf.hyp0 (Γ := Γ.map Fm.shift) (φ := lt (var 0) (Syn.shift T)))
-  rw [inst2_gB] at z
-  exact z
+  refine le_sum_of_one_le (oB (aB bad)) ?_
+  ipra_enter [hlt] with [hz]
+  have z := ex_none (gB bad) hz hlt
+  rw [inst2_gB] at z; exact z
 
 /-- The violations counted by constraints. -/
 theorem cols_le {T P L x : PTm n}
     (hcol : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift P) ⟶
       le (colCount bad (Syn.shift T) (var 0) (Syn.shift x)) (Syn.shift L))) :
     Γ ⊢[PRAAx] le (ap2 (sumF (pB (aB bad))) P (pairT T x)) (P * L) := by
-  refine sum_le_uniform_bound (pB (aB bad)) (.allI (.impI ?_))
-  rw [shift_pair, inst2_pB]
+  refine sum_le_uniform_bound (pB (aB bad)) ?_
+  ipra_enter [hlt]
+  rw [inst2_pB]
   exact le_congr (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqSymm
-    (.eqRefl _) (.impE hcol.allOpen.wk Prf.hyp0)
+    (.eqRefl _) (.impE hcol.allOpen.wk hlt)
 
 /-- If every constraint is violated by at most `L` candidates and `P · L < T`, some candidate
 violates no constraint. -/
@@ -102,8 +100,10 @@ theorem exists_good {T P L x : PTm n}
     (hsmall : Γ ⊢[PRAAx] lt (P * L) T) :
     Γ ⊢[PRAAx] exB (gB bad) T (pairT P x) ≐ one := by
   refine .orE (ex_cases (gB bad) T (pairT P x)) ?_ Prf.hyp0
-  exact not_succ_le_self _ _ (le_trans hsmall.wk (le_trans (rows_ge bad Prf.hyp0)
-    (le_congr (fubini (aB bad) T P x).eqSymm (.eqRefl _) (cols_le bad hcol.wk))))
+  ipra_branch hz with [hcol, hsmall]
+  exact .botE _ (not_succ_le_self zero _ (by
+    ipra_le sl hsmall + sl (rows_ge bad hz) + sl (cols_le bad hcol) with
+      natEq (fubini (Γ := (exB (gB bad) T (pairT P x) ≐ zero) :: Γ) (aB bad) T P x)))
 
 /-! ## The first good candidate -/
 
@@ -126,8 +126,7 @@ theorem good_at {T P x c : PTm n} (h : Γ ⊢[PRAAx] exB (gB bad) T (pairT P x) 
     (hc : Γ ⊢[PRAAx] lt c P) : Γ ⊢[PRAAx] inst3 bad (good bad T P x) c x ≐ zero := by
   have z := sum_zero_elim (rowB (aB bad)) (good_row bad h) hc
   rw [inst2_rowB] at z
-  have z' : Γ ⊢[PRAAx] inst3 (aB bad) (good bad T P x) c x ≐ zero :=
-    (congrInst3 (aB bad) (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqSymm.eqTrans z
+  have z' := (congrInst3 (aB bad) (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqSymm.eqTrans z
   rw [inst3_aB] at z'
   exact zero_of_sg z'
 

@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Gamma.BohrMollerup.BohrMollerupUniqueness
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The global Euler approximants and their convergence from below
@@ -68,17 +69,14 @@ theorem defect_step {N K x : PTm n} (hg : Γ ⊢[PRAAx] inst2 g K x ≐ N + inst
     (ih₂ : Γ ⊢[PRAAx] le (N * Qp g K x) (pw N (succ K) + Sc c K x * Qp g K x)) :
     Γ ⊢[PRAAx] le (pw N (succ K)) (Qp g (succ K) x) ⋏
       le (N * Qp g (succ K) x) (pw N (succ (succ K)) + Sc c (succ K) x * Qp g (succ K) x) := by
-  have q := natEq (prod_succ' (Γ := Γ) g K x)
-  have s := natEq (sum_succ' (Γ := Γ) c K x)
-  have p₁ := natEq (pw_succ (Γ := Γ) N K)
-  have p₂ := natEq (pw_succ (Γ := Γ) N (succ K))
-  have e := natEq hg
+  have q := natEq (prod_succ' (Γ := Γ) g K x); have s := natEq (sum_succ' (Γ := Γ) c K x)
+  have p₁ := natEq (pw_succ (Γ := Γ) N K); have p₂ := natEq (pw_succ (Γ := Γ) N (succ K))
   refine .andI ?_ ?_
   · ipra_le sl ih₁ * (𝔟 N + 𝔟 (inst2 c K x)) + 𝔟 (pw N K) * 𝔟 (inst2 c K x) using
-      rw [q, p₁, e]; ring
+      rw [q, p₁, natEq hg]; ipra_simps; ring
   · ipra_le sl ih₂ * (𝔟 N + 𝔟 (inst2 c K x)) +
         𝔟 (inst2 c K x) * (sl ih₁ * (𝔟 N + 𝔟 (inst2 c K x)) + 𝔟 (pw N K) * 𝔟 (inst2 c K x)) using
-      rw [q, s, p₂, p₁, e]; ring
+      rw [q, s, p₂, p₁, natEq hg]; ipra_simps; ring
 
 /-- `1 − ∏ (1 − d_s) ≤ ∑ d_s` for `1 − d_s = N/(N + c_s)`: with `g_s = N + c_s` for `s < m`,
 `N^m ≤ ∏_{s<m} g_s` and `N ∏_{s<m} g_s ≤ N^{m+1} + (∑_{s<m} c_s) ∏_{s<m} g_s`. -/
@@ -86,32 +84,17 @@ theorem product_defect (N m x : PTm n)
     (hg : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶
       (inst2 g (var 0) (Syn.shift x) ≐ Syn.shift N + inst2 c (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] le (pw N m) (Qp g m x) ⋏ le (N * Qp g m x) (pw N (succ m) + Sc c m x * Qp g m x) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift m) ⟶
-      (le (pw (Syn.shift N) (var 0)) (Qp g (var 0) (Syn.shift x)) ⋏
-        le (Syn.shift N * Qp g (var 0) (Syn.shift x))
-          (pw (Syn.shift N) (succ (var 0)) + Sc c (var 0) (Syn.shift x) * Qp g (var 0) (Syn.shift x)))) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-    · refine .impI ?_
-      have q := natEq (prod_zero (Γ := le zero m :: Γ) g x)
-      have s := natEq (sum_zero (Γ := le zero m :: Γ) c x)
-      have p₀ := natEq (pw_zero (Γ := le zero m :: Γ) N)
-      have p₁ := natEq (pw_succ (Γ := le zero m :: Γ) N zero)
-      refine .andI ?_ ?_
-      · ipra_le 0 using rw [q, p₀]; ring
-      · ipra_le 0 using rw [q, s, p₁, p₀]; ring
-    · refine .impI ?_
-      have hk : (le (succ (var 0)) (Syn.shift m) ::
-          (le (var 0) (Syn.shift m) ⟶
-            (le (pw (Syn.shift N) (var 0)) (Qp g (var 0) (Syn.shift x)) ⋏
-              le (Syn.shift N * Qp g (var 0) (Syn.shift x))
-                (pw (Syn.shift N) (succ (var 0)) + Sc c (var 0) (Syn.shift x) * Qp g (var 0) (Syn.shift x)))) ::
-          Γ.map Fm.shift) ⊢[PRAAx] le (succ (var 0)) (Syn.shift m) := Prf.hyp0
-      have ih := Prf.impE Prf.hyp1 (le_trans (le_succ_self _) hk)
-      exact defect_step g c (Prf.impE hg.allOpen.wk.wk hk) (Prf.andE₁ ih) (Prf.andE₂ ih)
-  have h2 := Prf.allE m hall
-  simp only [Fm.subst_imp, Fm.subst_and, subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h2
-  exact .impE h2 (le_refl m)
+  let P : Fm PTm (n + 1) :=
+    le (pw (Syn.shift N) (var 0)) (Qp g (var 0) (Syn.shift x)) ⋏
+      le (Syn.shift N * Qp g (var 0) (Syn.shift x))
+        (pw (Syn.shift N) (succ (var 0)) + Sc c (var 0) (Syn.shift x) * Qp g (var 0) (Syn.shift x))
+  ipra_qfind_upto m with P (⟨le_QF _ _, le_QF _ _⟩) [P, subst_le, subst_ap2]
+  · have q := natEq (prod_zero (Γ := Γ) g x); have p₀ := natEq (pw_zero (Γ := Γ) N)
+    exact .andI (by ipra_le 0 using rw [q, p₀]; ring)
+      (by ipra_le 0 using rw [q, natEq (sum_zero (Γ := Γ) c x), natEq (pw_succ (Γ := Γ) N zero)]; ipra_simps; rw [p₀]; ring)
+  · let Δ := lt (var 0) (Syn.shift m) :: P :: Γ.map Fm.shift
+    have ih : Δ ⊢[PRAAx] P := Prf.hyp1
+    exact defect_step g c (Prf.impE hg.allOpen.wk.wk (Prf.hyp0 : Δ ⊢[PRAAx] _)) (Prf.andE₁ ih) (Prf.andE₂ ih)
 
 end Defect
 

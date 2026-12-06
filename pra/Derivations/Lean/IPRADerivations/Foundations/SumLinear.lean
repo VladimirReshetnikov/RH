@@ -1,6 +1,7 @@
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.SumReflect
 import IPRADerivations.Core.Header
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Summing a pointwise linear relation (`ipra_coherent_methods_2026-11-15`, `prop:weighted-dimension`)
@@ -44,24 +45,21 @@ theorem sum_linear (A B E F : PTm 2) {N lam al kap be x : PTm k}
           inst2 F (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] ap2 (sumF A) N x + N * lam + al * ap2 (sumF B) N x ≐
       N * kap + be * ap2 (sumF E) N x + ap2 (sumF F) N x := by
-  have hall : Γ ⊢[PRAAx] Fm.all (linF A B E F N lam al kap be x) := by
-    ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_le, subst_ap2]
-    · refine .impI ?_
-      ipra_lc natEq (sum_zero A x) + 𝔞 al * natEq (sum_zero B x) - 𝔞 be * natEq (sum_zero E x) - natEq (sum_zero F x)
-    · refine .impI ?_
-      have hm : (le (succ (var 0)) (Syn.shift N) :: linF A B E F N lam al kap be x ::
-          Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift N) :=
-        le_trans (le_succ_self _) Prf.hyp0
-      ipra_lc natEq (sum_succ' (Γ := le (succ (var 0)) (Syn.shift N) :: linF A B E F N lam al kap be x :: Γ.map Fm.shift) A (var 0) (Syn.shift x)) +
-        𝔞 (Syn.shift al) * natEq (sum_succ' (Γ := le (succ (var 0)) (Syn.shift N) :: linF A B E F N lam al kap be x :: Γ.map Fm.shift) B (var 0) (Syn.shift x)) -
-        𝔞 (Syn.shift be) * natEq (sum_succ' (Γ := le (succ (var 0)) (Syn.shift N) :: linF A B E F N lam al kap be x :: Γ.map Fm.shift) E (var 0) (Syn.shift x)) -
-        natEq (sum_succ' (Γ := le (succ (var 0)) (Syn.shift N) :: linF A B E F N lam al kap be x :: Γ.map Fm.shift) F (var 0) (Syn.shift x)) +
-        natEq (Prf.impE Prf.hyp1 hm) +
-        natEq (Prf.impE h.allOpen.wk.wk (Prf.hyp0 (Γ := linF A B E F N lam al kap be x :: Γ.map Fm.shift) (φ := le (succ (var 0)) (Syn.shift N))))
-  have h2 := Prf.allE N hall
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at h2
-  exact .impE h2 (le_refl N)
+  let P : Fm PTm (k + 1) :=
+    ap2 (sumF A) (var 0) (Syn.shift x) + var 0 * Syn.shift lam +
+        Syn.shift al * ap2 (sumF B) (var 0) (Syn.shift x) ≐
+      var 0 * Syn.shift kap + Syn.shift be * ap2 (sumF E) (var 0) (Syn.shift x) +
+        ap2 (sumF F) (var 0) (Syn.shift x)
+  ipra_qfind_upto N with P (trivial) [P, subst_ap2]
+  · ipra_lc natEq (sum_zero (Γ := Γ) A x) + 𝔞 al * natEq (sum_zero (Γ := Γ) B x) -
+      𝔞 be * natEq (sum_zero (Γ := Γ) E x) - natEq (sum_zero (Γ := Γ) F x)
+  · let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
+    ipra_lc natEq (sum_succ' (Γ := Δ) A (var 0) (Syn.shift x)) +
+      𝔞 (Syn.shift al) * natEq (sum_succ' (Γ := Δ) B (var 0) (Syn.shift x)) -
+      𝔞 (Syn.shift be) * natEq (sum_succ' (Γ := Δ) E (var 0) (Syn.shift x)) -
+      natEq (sum_succ' (Γ := Δ) F (var 0) (Syn.shift x)) +
+      natEq (Prf.hyp1 : Δ ⊢[PRAAx] P) +
+      natEq (Prf.impE h.allOpen.wk.wk (Prf.hyp0 : Δ ⊢[PRAAx] _))
 
 /-! ## The triangular sum -/
 
@@ -75,21 +73,16 @@ private abbrev triF : Fm PTm 2 :=
   ap2 (sumF idB) (var 0) (var 1) + ap2 (sumF idB) (var 0) (var 1) + var 0 ≐ var 0 * var 0
 
 private theorem tri₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] triF := by
-  refine ind _ trivial ?_ ?_
-  · ipra_lc [Fm.subst_eq, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var, Syn.inst_zero, Syn.inst_one, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] 2 * natEq (sum_zero (Γ := ([] : List (Fm PTm 1))) idB (var 0))
-  · ipra_ind_simp [subst_ap2]
-    have ih : [triF] ⊢[PRAAx]
-        ap2 (sumF idB) (var 0) (var 1) + ap2 (sumF idB) (var 0) (var 1) + var 0 ≐
-          var 0 * var 0 := Prf.hyp0
-    have s₀ := sum_succ' (Γ := [triF]) idB (var 0) (var 1)
+  ipra_ind [subst_ap2]
+  · ipra_lc 2 * natEq (sum_zero (Γ := ([] : List (Fm PTm 1))) idB (var 0))
+  · have s₀ := sum_succ' (Γ := [triF]) idB (var 0) (var 1)
     rw [inst2_idB] at s₀
-    ipra_lc 2 * natEq s₀ + natEq ih
+    ipra_lc 2 * natEq s₀ + natEq (Prf.hyp0 : [triF] ⊢[PRAAx] triF)
 
 /-- `2 ∑_{j<N} j + N = N²`. -/
 theorem tri (N x : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF idB) N x + ap2 (sumF idB) N x + N ≐ N * N := by
-  have i := inst (Γ := Γ) tri₀ (![N, x] : Fin 2 → PTm k)
-  simpa using i
+  simpa using inst (Γ := Γ) tri₀ (![N, x] : Fin 2 → PTm k)
 
 /-! ## Bodies with three packed parameters -/
 

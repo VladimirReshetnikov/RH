@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.EulerDomination
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Finite witnesses for `liminf φ(n)/n = 0`
@@ -31,15 +32,15 @@ open LeanProofs.IPRA.AnalyticNumberTheory.EulerDomination (euler_domination Dn_p
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
+
 /-! ## A prime is coprime to the product of the smaller primes -/
 
 theorem cop_prime_case {p M : PTm n} (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] le (succ M) p)
     (hI : Γ ⊢[PRAAx] isP M ≐ one) : Γ ⊢[PRAAx] gcd p (pBt M) ≐ one := by
-  have hq := prime_of_isP hI
-  have hne : Γ ⊢[PRAAx] neg (M ≐ p) :=
-    .impI (lt_irrefl p _ (lt_congr Prf.hyp0 (.eqRefl _) h.wk))
+  have hne : Γ ⊢[PRAAx] neg (M ≐ p) := .impI (lt_irrefl p _ (lt_congr Prf.hyp0 (.eqRefl _) h.wk))
   exact (congrGcd (.eqRefl _) (pBt_one hI)).eqTrans
-    (gcd_comm_one (prime_eq_succ_pred hp) (gcd_distinct_primes hq hp hne))
+    (gcd_comm_one (prime_eq_succ_pred hp) (gcd_distinct_primes (prime_of_isP hI) hp hne))
 
 theorem cop_pBt {p M : PTm n} (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] le (succ M) p) :
     Γ ⊢[PRAAx] gcd p (pBt M) ≐ one :=
@@ -59,9 +60,9 @@ theorem cop_A {p M : PTm n} (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] le M
     ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_le, subst_ap2, subst_ex2]
     · exact .impI (gcd_eq_one_of_dvd (gcd_pos (prime_eq_succ_pred hp).wk) (.orI₂ (prod_zero pB zero)))
     · exact .impI (cop_step (prime_shift hp).wk.wk Prf.hyp1 Prf.hyp0)
-  have h2 := Prf.allE M hall
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2, subst_ex2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h2
+  have h2 : Γ ⊢[PRAAx] le M p ⟶ (gcd p (A M) ≐ one) := by
+    ipra_simpa_inst [Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2, subst_ex2,
+      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using Prf.allE M hall
   exact .impE h2 h
 
 /-! ## `φ` of the primorial -/
@@ -75,11 +76,10 @@ theorem phiA_step0 {N : PTm n} (ih : Γ ⊢[PRAAx] phi (A N) ≐ Dn N) (h0 : Γ 
 
 theorem phiA_step1 {N : PTm n} (ih : Γ ⊢[PRAAx] phi (A N) ≐ Dn N) (h1 : Γ ⊢[PRAAx] isP N ≐ one) :
     Γ ⊢[PRAAx] phi (A (succ N)) ≐ Dn (succ N) := by
-  have hp := prime_of_isP h1
-  have ppos := prime_eq_succ_pred hp
-  have g := gcd_comm_one (A_pos N) (cop_A hp (le_refl N))
+  have hp := prime_of_isP h1; have ppos := prime_eq_succ_pred hp
   have e₁ : Γ ⊢[PRAAx] phi (A (succ N)) ≐ phi (A N) * phi N :=
-    (congrPhi ((A_succ N).eqTrans (congrMul (.eqRefl _) (pBt_one h1)))).eqTrans (phi_mul_at (A_pos N) ppos g)
+    (congrPhi ((A_succ N).eqTrans (congrMul (.eqRefl _) (pBt_one h1)))).eqTrans
+      (phi_mul_at (A_pos N) ppos (gcd_comm_one (A_pos N) (cop_A hp (le_refl N))))
   have e₂ : Γ ⊢[PRAAx] phi N ≐ pred N :=
     (phi_prime hp).eqTrans ((congrMonus ppos (.eqRefl _)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _)))
   exact e₁.eqTrans ((congrMul ih e₂).eqTrans
@@ -92,14 +92,12 @@ private abbrev phiAF : Fm PTm 1 := phi (A (var 0)) ≐ Dn (var 0)
 
 private theorem phiA₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] phiAF := by
   ipra_ind [subst_ap2]
-  · have eA : ([] : List (Fm PTm 0)) ⊢[PRAAx] A (zero : PTm 0) ≐ one := prod_zero _ _
-    exact (congrPhi eA).eqTrans ((AnalyticNumberTheory.EulerProduct.phi_one).eqTrans (prod_zero _ _).eqSymm)
+  · exact (congrPhi (prod_zero _ _)).eqTrans ((AnalyticNumberTheory.EulerProduct.phi_one).eqTrans (prod_zero _ _).eqSymm)
   · exact phiA_step Prf.hyp0
 
 /-- `φ(A(N)) = D(N)`. -/
 theorem phi_A (N : PTm n) : Γ ⊢[PRAAx] phi (A N) ≐ Dn N := by
-  have h := inst (Γ := Γ) phiA₀ (![N] : Fin 1 → PTm n)
-  simpa using h
+  simpa using inst (Γ := Γ) phiA₀ (![N] : Fin 1 → PTm n)
 
 /-! ## The witnesses -/
 
@@ -108,15 +106,11 @@ theorem liminf_at (K : PTm n) :
     Γ ⊢[PRAAx] lt (K * phi (ProdP (pw two (two * K)))) (ProdP (pw two (two * K))) := by
   have ed := euler_domination (Γ := Γ) (pw two (two * K)) (fact (pw two (two * K)))
   have hd := Harmonic.harmonic_dyadic (Γ := Γ) K
-  have hF := fact_pos (Γ := Γ) (pw two (two * K))
-  have hD := Dn_pos (Γ := Γ) (succ (pw two (two * K)))
-  have c : Γ ⊢[PRAAx] le (fact (pw two (two * K)) * ((one + K) * DenE (pw two (two * K))))
-      (fact (pw two (two * K)) * ProdP (pw two (two * K))) := by
-    refine le_congr ?_ (.eqRefl _) (le_trans (le_mul_mono hd (le_refl (DenE (pw two (two * K))))) ed)
-    ipra_ring
-  have c' := mul_le_cancel_at hF c
-  refine le_trans (le_of_eq_add (d := pred (DenE (pw two (two * K)))) ?_) c'
-  ipra_lc -Groth.ι (IPRA.Q.mk Γ K) * natEq (phi_A (succ (pw two (two * K)))) + natEq hD
+  have c' : Γ ⊢[PRAAx] le ((one + K) * DenE (pw two (two * K))) (ProdP (pw two (two * K))) :=
+    mul_le_cancel_at (fact_pos (Γ := Γ) (pw two (two * K)))
+      (by ipra_le 𝔞 (DenE (pw two (two * K))) * sl hd + sl ed)
+  ipra_le sl c' + 𝔞 (pred (DenE (pw two (two * K)))) with
+    -𝔞 K * natEq (phi_A (succ (pw two (two * K)))) + natEq (Dn_pos (Γ := Γ) (succ (pw two (two * K))))
 
 /-- `thm:liminf-phi`, variable `0 = K`. -/
 abbrev liminfFormula : Fm PTm 1 :=
