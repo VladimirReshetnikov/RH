@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open SignedGammaWindowSelection (Grid)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open PrimeRemainderGeometricHinge (primeHinge crossing crossing_at crossing_le)
 open GeometricMomentBoundary
   (Geometry exponentAt primeGeometry column pointwiseProduct indexPower weightBody prime_column_suffix)
@@ -32,10 +32,6 @@ def offsetBody (g : Geometry) : PTm 2 :=
   let L := monus (scalarAt g.horizon x) j
   pw (j+i) (scalarAt g.order x)*pw (scalarAt g.numeratorBase x) i*
     pw (scalarAt g.denominatorBase x) (monus L i)
-
-private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (p : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt p x) = scalarAt p (Syn.subst σ x) := by
-  simp only [scalarAt,Syn.subst_subst]
 
 private theorem offset_at (g : Geometry) (i x : PTm n) :
     let j := scalarAt g.start x
