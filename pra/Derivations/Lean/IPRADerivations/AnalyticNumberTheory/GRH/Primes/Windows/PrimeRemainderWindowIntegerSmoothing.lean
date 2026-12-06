@@ -39,7 +39,8 @@ private theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (f : PTm 1) (x :
     Syn.subst σ (scalarAt f x) = scalarAt f (Syn.subst σ x) := by
   simp only [scalarAt, Syn.subst_subst]
 
-private theorem at_input (f : PTm 1) (k x : PTm n) :
+/-- The other fields of the ordinary prime program keep the original input. -/
+theorem at_cutoff_field (f : PTm 1) (k x : PTm n) :
     Γ ⊢[PRAAx] scalarAt (scalarAt f (sndT (var 0))) (pairT k x) ≐ scalarAt f x := by
   have read : scalarAt (scalarAt f (sndT (var 0))) (pairT k x) = scalarAt f (sndT (pairT k x)) := by
     simp only [scalarAt, Syn.subst_subst, subst_sndT, Syn.subst_var]
@@ -68,10 +69,10 @@ private theorem smoothed_body_at_cutoff (data : SmoothingData) (k j x : PTm n) :
   let m := scalarAt (atCutoff data).mesh y
   let t := fact (scalarAt (atCutoff data).horizon y)
   let N := scalarAt (atCutoff data).cutoff y
-  have dk : Γ ⊢[PRAAx] d ≐ scalarAt data.twist x := at_input data.twist k x
-  have qk : Γ ⊢[PRAAx] q ≐ scalarAt data.modulus x := at_input data.modulus k x
-  have mk : Γ ⊢[PRAAx] m ≐ scalarAt data.mesh x := at_input data.mesh k x
-  have tk : Γ ⊢[PRAAx] t ≐ F := congrAp2 factF (at_input data.horizon k x) (.eqRefl zero)
+  have dk : Γ ⊢[PRAAx] d ≐ scalarAt data.twist x := at_cutoff_field data.twist k x
+  have qk : Γ ⊢[PRAAx] q ≐ scalarAt data.modulus x := at_cutoff_field data.modulus k x
+  have mk : Γ ⊢[PRAAx] m ≐ scalarAt data.mesh x := at_cutoff_field data.mesh k x
+  have tk : Γ ⊢[PRAAx] t ≐ F := congrAp2 factF (at_cutoff_field data.horizon k x) (.eqRefl zero)
   have nk : Γ ⊢[PRAAx] N ≐ k := at_cutoff_value data k x
   have residue : Γ ⊢[PRAAx] twistedResidue d q j ≐
       twistedResidue (scalarAt data.twist x) (scalarAt data.modulus x) j := by
