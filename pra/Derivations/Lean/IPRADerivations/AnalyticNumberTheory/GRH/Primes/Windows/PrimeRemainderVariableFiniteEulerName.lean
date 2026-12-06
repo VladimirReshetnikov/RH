@@ -460,25 +460,30 @@ theorem uniformPrecisionAtGap_le_dyadic (r q b g : PTm n) :
     exact .botE _ ((binary_length_minimal A (p+(k+k)) .hyp0).impE hPay.wk)
   exact add_le_add_left r hLen
 
-/-- The same uniform precision pays the original quotient's raw margin. -/
-theorem uniform_quotient_paid (r q b g s : PTm n)
-    (hs : Γ ⊢[PRAAx] le (uniformPrecisionAtGap r q b g) s) :
-    Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s) := by
+/-- The uniform column cost includes the original raw quotient margin. -/
+theorem raw_margin_le_uniform_column_cost (b g : PTm n) :
+    Γ ⊢[PRAAx] le (two*denominatorLinear b) (uniformColumnCost b g) := by
   let B := two*denominatorLinear b
-  let D := succ (count q)
-  let A := uniformColumnCost b g
   let F := succ zero*factorError g zero+two
   have hF : Γ ⊢[PRAAx] le one F := le_trans Common.one_le_two (le_add_left _ _)
   have row : Γ ⊢[PRAAx] le B (uniformRowCost b g) :=
     le_trans (le_congr (Common.mul_one_right B) (.eqRefl _) (mul_le_mul_left B hF))
       (le_add_right _ _)
-  have col : Γ ⊢[PRAAx] le (uniformRowCost b g) A :=
+  have col : Γ ⊢[PRAAx] le (uniformRowCost b g) (uniformColumnCost b g) :=
     le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ Common.one_le_two)) (le_add_left _ _)
+  exact le_trans row col
+
+/-- The same uniform precision pays the original quotient's raw margin. -/
+theorem uniform_quotient_paid (r q b g s : PTm n)
+    (hs : Γ ⊢[PRAAx] le (uniformPrecisionAtGap r q b g) s) :
+    Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s) := by
+  let D := succ (count q)
+  let A := uniformColumnCost b g
   have arity : Γ ⊢[PRAAx] le A (D*A) :=
     le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right A (Common.one_le_succ (count q)))
   have hUnit : Γ ⊢[PRAAx] le (D*A) (unit s) :=
     le_trans (binary_length_correct _).andE₁ (unit_monotone (le_trans (le_add_left _ _) hs))
-  exact le_trans row (le_trans col (le_trans arity hUnit))
+  exact le_trans (raw_margin_le_uniform_column_cost b g) (le_trans arity hUnit)
 
 /-- The actual finite prefix reaches the original named mean at a precision
 depending on the denominator and gap alone. -/
