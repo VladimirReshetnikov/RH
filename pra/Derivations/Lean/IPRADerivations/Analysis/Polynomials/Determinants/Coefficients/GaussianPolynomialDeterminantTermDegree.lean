@@ -4,6 +4,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.GaussianRation
 import IPRADerivations.Analysis.RationalArithmetic.Fibers.GaussianRationalCurveFibers
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarColumnSelection
 import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Computed degree and leading values of the actual determinant stages
@@ -115,9 +116,7 @@ theorem stage_zero_success (M m L w : PTm n) : Γ ⊢[PRAAx] flag (stage M m L w
 
 theorem factors_at (M m L w j i : PTm n) (h : Γ ⊢[PRAAx] factorFlags M m L w j)
     (hi : Γ ⊢[PRAAx] lt i j) : Γ ⊢[PRAAx] flag (factor M m w i) L ≐ one := by
-  have rule : Γ ⊢[PRAAx] lt i j ⟶ flag (factor M m w i) L ≐ one := by
-    simpa [factorFlags] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [factorFlags]
 
 theorem factors_empty (M m L w : PTm n) : Γ ⊢[PRAAx] factorFlags M m L w zero := by
   simp only [factorFlags,Syn.shift,ConciseIPRA.PTm.subst_zero]
@@ -126,25 +125,18 @@ theorem factors_empty (M m L w : PTm n) : Γ ⊢[PRAAx] factorFlags M m L w zero
 
 theorem factors_prefix (M m L w j : PTm n) (h : Γ ⊢[PRAAx] factorFlags M m L w (succ j)) :
     Γ ⊢[PRAAx] factorFlags M m L w j := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] factorFlags (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (succ (Syn.shift j)) := by
-    simpa only [Fm.shift,subst_factorFlags,ConciseIPRA.PTm.subst_succ,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  exact factors_at _ _ _ _ _ _ hs.wk (le_trans Prf.hyp0 (le_succ_self _))
+  ipra_enter [hi] with [h]
+  exact factors_at _ _ _ _ _ _ h (le_trans hi (le_succ_self _))
 theorem factors_last (M m L w j : PTm n) (h : Γ ⊢[PRAAx] factorFlags M m L w (succ j)) :
     Γ ⊢[PRAAx] flag (factor M m w j) L ≐ one := factors_at _ _ _ _ _ _ h (le_refl _)
 theorem factors_append (M m L w j : PTm n) (h : Γ ⊢[PRAAx] factorFlags M m L w j)
     (hj : Γ ⊢[PRAAx] flag (factor M m w j) L ≐ one) : Γ ⊢[PRAAx] factorFlags M m L w (succ j) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] factorFlags (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (Syn.shift j) := by
-    simpa only [Fm.shift,subst_factorFlags,Syn.shift] using h.shift
-  have js : Γ.map Fm.shift ⊢[PRAAx] flag (factor (Syn.shift M) (Syn.shift m) (Syn.shift w) (Syn.shift j)) (Syn.shift L) ≐ one := by
-    simpa only [Fm.shift,Fm.subst_eq,GaussianRationalPolynomialDegree.subst_flag,
-      GaussianPolynomialDeterminantTerms.subst_factor,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hj.shift
-  refine .allI (.impI ?_)
-  have bound : lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift ⊢[PRAAx] le (var 0) (Syn.shift j) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  refine .orE (lt_or_eq_of_le bound) ?_ ?_
-  · exact factors_at _ _ _ _ _ _ hs.wk.wk Prf.hyp0
-  · exact (flag_congr (GaussianPolynomialDeterminantTerms.factor_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) Prf.hyp0) (.eqRefl _)).eqTrans js.wk.wk
+  ipra_enter [hi] with [h, hj]
+  refine .orE (lt_or_eq_of_le ((succ_monus_succ _ _).eqSymm.eqTrans hi)) ?_ ?_
+  · ipra_branch hlt with [h]
+    exact factors_at _ _ _ _ _ _ h hlt
+  · ipra_branch heq with [hj]
+    exact (flag_congr (GaussianPolynomialDeterminantTerms.factor_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) heq) (.eqRefl _)).eqTrans hj
 
 
 theorem successor_width (j L : PTm n) : Γ ⊢[PRAAx] succ j*L ≐ j*L+L := by ipra_ring
@@ -247,21 +239,10 @@ ipra_subst prefixLaw
 guarded conjunction of scalar equalities is the QF induction formula. -/
 theorem stage_certificate (M m L w N : PTm n) (h : Γ ⊢[PRAAx] factorFlags M m L w N) :
     Γ ⊢[PRAAx] stageCertificate M m L w N := by
-  have source : Γ.map Fm.shift ⊢[PRAAx] factorFlags (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (Syn.shift N) := by
-    simpa only [Fm.shift,subst_factorFlags,Syn.shift] using h.shift
-  have all : Γ ⊢[PRAAx] .all (prefixLaw (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (Syn.shift N) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _,by trivial⟩) [subst_prefixLaw]
-    · exact .impI (stage_certificate_zero _ _ _ _).wk
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) (Syn.shift N) ::
-        prefixLaw (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (Syn.shift N) (var 0) :: Γ.map Fm.shift
-      have bound : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-      have previous : Δ ⊢[PRAAx] prefixLaw (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (Syn.shift N) (var 0) := Prf.hyp1
-      exact stage_certificate_step _ _ _ _ _ (.impE previous (le_of_lt bound))
-        (factors_at _ _ _ _ _ _ source.wk.wk bound)
-  have reached : Γ ⊢[PRAAx] prefixLaw M m L w N N := by
-    simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE N
-  exact .impE reached (le_refl N)
+  ipra_qfind_upto N with (stageCertificate (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift w) (var 0))
+  · exact stage_certificate_zero _ _ _ _
+  · ipra_step [ih, hlt] with [h]
+    exact stage_certificate_step _ _ _ _ _ ih (factors_at _ _ _ _ _ _ h hlt)
 
 theorem stage_first (M m L w j : PTm n) (h : Γ ⊢[PRAAx] factorFlags M m L w j) : Γ ⊢[PRAAx]
     first (stage M m L w j) (j*L) ≐ firstSum M m L w j := .andE₁ (.andE₂ (stage_certificate M m L w j h))
@@ -284,33 +265,19 @@ theorem scaled_entry_recode (C s N i : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ s
 theorem scaled_zero_prefix (C s N e : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (he : Γ ⊢[PRAAx] le e N) (hZero : Γ ⊢[PRAAx] zeroPrefix C e) : Γ ⊢[PRAAx]
     zeroPrefix (GaussianRationalCoefficientScaling.scaled C s) e := by
-  have cs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hC.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift N) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using he.shift
-  have zs : Γ.map Fm.shift ⊢[PRAAx] zeroPrefix (Syn.shift C) (Syn.shift e) := by
-    simpa only [Fm.shift,GaussianTranslatedNonconstant.subst_zeroPrefix,Syn.shift] using hZero.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift e) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift N) := le_trans (le_of_lt Prf.hyp0) es.wk
-  simpa only [Syn.shift,GaussianRationalCoefficientScaling.subst_scaled] using
-    (scaled_entry_recode (Syn.shift C) (Syn.shift s) (Syn.shift N) (var 0) cs.wk bound).eqTrans
-      ((qmul_congr (.eqRefl _) (zero_prefix_at _ _ _ zs.wk Prf.hyp0)).eqTrans
-        (GaussianRationalSyntheticDivision.qmul_zero_right _))
+  ipra_enter [hi] with [hC, he, hZero] using [GaussianRationalCoefficientScaling.subst_scaled,
+    GaussianTranslatedNonconstant.subst_zeroPrefix]
+  exact (scaled_entry_recode _ _ _ _ hC (le_trans (le_of_lt hi) he)).eqTrans
+    ((qmul_congr (.eqRefl _) (zero_prefix_at _ _ _ hZero hi)).eqTrans
+      (GaussianRationalSyntheticDivision.qmul_zero_right _))
 
 theorem scaled_all_zero (C s N : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (hZero : Γ ⊢[PRAAx] allZero C N) : Γ ⊢[PRAAx] allZero (GaussianRationalCoefficientScaling.scaled C s) N := by
-  have cs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hC.shift
-  have zs : Γ.map Fm.shift ⊢[PRAAx] allZero (Syn.shift C) (Syn.shift N) := by
-    simpa only [Fm.shift,GaussianRationalPolynomialDegree.subst_allZero,Syn.shift] using hZero.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift N) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  simpa only [Syn.shift,ConciseIPRA.PTm.subst_succ,GaussianRationalCoefficientScaling.subst_scaled] using
-    (scaled_entry_recode (Syn.shift C) (Syn.shift s) (Syn.shift N) (var 0) cs.wk bound).eqTrans
-      ((qmul_congr (.eqRefl _) (zero_prefix_at _ _ _ zs.wk Prf.hyp0)).eqTrans
-        (GaussianRationalSyntheticDivision.qmul_zero_right _))
+  ipra_enter [hi] with [hC, hZero] using [GaussianRationalCoefficientScaling.subst_scaled,
+    GaussianRationalPolynomialDegree.subst_allZero]
+  exact (scaled_entry_recode _ _ _ _ hC ((succ_monus_succ _ _).eqSymm.eqTrans hi)).eqTrans
+    ((qmul_congr (.eqRefl _) (zero_prefix_at _ _ _ hZero hi)).eqTrans
+      (GaussianRationalSyntheticDivision.qmul_zero_right _))
 
 theorem scaled_failure (C s N : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (hZero : Γ ⊢[PRAAx] flag C N ≐ zero) : Γ ⊢[PRAAx]

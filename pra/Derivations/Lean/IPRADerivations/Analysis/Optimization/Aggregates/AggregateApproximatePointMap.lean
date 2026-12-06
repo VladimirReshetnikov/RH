@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Optimization.Aggregates.AggregateApproximateImage
 import IPRADerivations.Analysis.Names.Aggregation.AggregateDistanceName
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The prescribed action of an approximate map on point names
@@ -55,21 +56,11 @@ theorem point_regular (U : PR 2) (f : PR 3) (d e A B c x : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[PRAAx] le (A+B) (B*unit c))
     (hU : Γ ⊢[PRAAx] pointRegular U d x) (hmap : Γ ⊢[PRAAx] mapContract f d e A B x) :
     Γ ⊢[PRAAx] pointRegular (pointF U f) e (data c x) := by
-  refine .allI (.allI ?_)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
-  let D := Syn.shift (Syn.shift d)
-  let E := Syn.shift (Syn.shift e)
-  let a := Syn.shift (Syn.shift A)
-  let b := Syn.shift (Syn.shift B)
-  let c' := Syn.shift (Syn.shift c)
-  let y := Syn.shift (Syn.shift x)
-  have b' : Δ ⊢[PRAAx] le one b := by simpa [Δ,b,Fm.shift,Syn.shift,one] using hB.shift.shift
-  have clock : Δ ⊢[PRAAx] le (a+b) (b*unit c') := by simpa [Δ,a,b,c',Fm.shift,Syn.shift] using hc.shift.shift
-  have reg : Δ ⊢[PRAAx] pointRegular U D y := by simpa [Δ,D,y,Fm.shift,Syn.shift] using hU.shift.shift
-  have law : Δ ⊢[PRAAx] mapContract f D E a b y := by simpa [Δ,D,E,a,b,y,Fm.shift,Syn.shift] using hmap.shift.shift
-  simpa [Δ,D,E,a,b,c',y,Syn.shift] using AggregateChain.point_congr (point_at U f (var 1) c' y).eqSymm
-    (point_at U f (var 0) c' y).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (point_regular_pair U f D E a b c' y (var 1) (var 0) b' clock reg law)
+  ipra_enter [hi] with [hB, hc, hU, hmap]
+  have pair := point_regular_pair U f _ _ _ _ _ _ (var 2) (var 1) hB hc hU hmap
+  have h := AggregateChain.point_congr (point_at U f (var 2) _ _).eqSymm (point_at U f (var 1) _ _).eqSymm
+    (.eqRefl _) (.eqRefl _) (.eqRefl _) pair
+  ipra_elim h at (var 0) with [hi] using [pointRadius]
 
 theorem point_equivalent_pair (U V : PR 2) (f : PR 3) (d e A B c x k : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[PRAAx] le (A+B) (B*unit c))
@@ -87,21 +78,11 @@ theorem point_equivalent (U V : PR 2) (f : PR 3) (d e A B c x : PTm n)
     (hUV : Γ ⊢[PRAAx] AggregateDistanceName.pointEquivalent U V d x)
     (hmap : Γ ⊢[PRAAx] mapContract f d e A B x) :
     Γ ⊢[PRAAx] AggregateDistanceName.pointEquivalent (pointF U f) (pointF V f) e (data c x) := by
-  refine .allI ?_
-  let Δ := Γ.map Fm.shift
-  let D := Syn.shift d
-  let E := Syn.shift e
-  let a := Syn.shift A
-  let b := Syn.shift B
-  let c' := Syn.shift c
-  let y := Syn.shift x
-  have b' : Δ ⊢[PRAAx] le one b := by simpa [Δ,b,Fm.shift,Syn.shift,one] using hB.shift
-  have clock : Δ ⊢[PRAAx] le (a+b) (b*unit c') := by simpa [Δ,a,b,c',Fm.shift,Syn.shift] using hc.shift
-  have eqv : Δ ⊢[PRAAx] AggregateDistanceName.pointEquivalent U V D y := by simpa [Δ,D,y,Fm.shift,Syn.shift] using hUV.shift
-  have law : Δ ⊢[PRAAx] mapContract f D E a b y := by simpa [Δ,D,E,a,b,y,Fm.shift,Syn.shift] using hmap.shift
-  simpa [Δ,D,E,a,b,c',y,Syn.shift,two,one] using AggregateChain.point_congr (point_at U f (var 0) c' y).eqSymm
-    (point_at V f (var 0) c' y).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (point_equivalent_pair U V f D E a b c' y (var 0) b' clock eqv law)
+  ipra_enter [hi] with [hB, hc, hUV, hmap]
+  have pair := point_equivalent_pair U V f _ _ _ _ _ _ (var 1) hB hc hUV hmap
+  have h := AggregateChain.point_congr (point_at U f (var 1) _ _).eqSymm (point_at V f (var 1) _ _).eqSymm
+    (.eqRefl _) (.eqRefl _) (.eqRefl _) pair
+  ipra_elim h at (var 0) with [hi] using [pointRadius]
 
 theorem support_budget (A B c k : PTm n) (hc : Γ ⊢[PRAAx] le (A+B) (B*unit c)) : Γ ⊢[PRAAx] le
     (errorNumerator A B (unit (succ k+c)+unit (succ k+c)) (unit (succ k+c)*unit (succ k+c)) (succ k+c) (succ k+c)*unit k)
@@ -169,22 +150,8 @@ theorem support_preserved (U S : PR 2) (f : PR 3) (d e A B c x : PTm n)
     (hU : Γ ⊢[PRAAx] pointRegular U d x) (hs : Γ ⊢[PRAAx] supportZero U S d x)
     (hmap : Γ ⊢[PRAAx] mapContract f d e A B x) : Γ ⊢[PRAAx]
     supportZero (pointF U f) (AggregateApproximateImage.nameF S f) e (data c x) := by
-  refine .allI ?_
-  let Δ := Γ.map Fm.shift
-  let D := Syn.shift d
-  let E := Syn.shift e
-  let a := Syn.shift A
-  let b := Syn.shift B
-  let c' := Syn.shift c
-  let y := Syn.shift x
-  have b' : Δ ⊢[PRAAx] le one b := by simpa [Δ,b,Fm.shift,Syn.shift,one] using hB.shift
-  have clock : Δ ⊢[PRAAx] le (a+b) (b*unit c') := by simpa [Δ,a,b,c',Fm.shift,Syn.shift] using hc.shift
-  have ne : Δ ⊢[PRAAx] nonempty S y := by simpa [Δ,y,Fm.shift,Syn.shift] using hS.shift
-  have reg : Δ ⊢[PRAAx] regular S D y := by simpa [Δ,D,y,Fm.shift,Syn.shift] using hR.shift
-  have point : Δ ⊢[PRAAx] pointRegular U D y := by simpa [Δ,D,y,Fm.shift,Syn.shift] using hU.shift
-  have supp : Δ ⊢[PRAAx] supportZero U S D y := by simpa [Δ,D,y,Fm.shift,Syn.shift] using hs.shift
-  have law : Δ ⊢[PRAAx] mapContract f D E a b y := by simpa [Δ,D,E,a,b,y,Fm.shift,Syn.shift] using hmap.shift
-  simpa [Δ,D,E,a,b,c',y,Syn.shift] using support_bound U S f D E a b c' y (var 0) b' clock ne reg point supp law
+  ipra_enter with [hB, hc, hS, hR, hU, hs, hmap]
+  exact support_bound U S f _ _ _ _ _ _ (var 0) hB hc hS hR hU hs hmap
 
 /-- All output-name and membership properties are conclusions of original contracts. -/
 theorem computed_certificate (U S : PR 2) (f : PR 3) (d e A B x : PTm n)

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowMultiplicity
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Group terminal row weights by their increasing representatives
@@ -75,16 +76,18 @@ theorem grouped_weight_total (c w : PTm 2) (y : PTm n) (hb : Γ ⊢[PRAAx] le on
     Γ ⊢[PRAAx] ap2 (sumF (maskedRowWeightB c w)) (choiceBound y) y ≐
       ap2 (sumF (groupedWeightB c w)) (choiceBound y) (pairT (choiceBound y) y) := by
   refine (sum_congr_bounded (maskedRowWeightB c w) (oB (splitB c w)) y
-    (pairT (choiceBound y) y) (choiceBound y) (.allI (.impI ?_))).eqTrans
+    (pairT (choiceBound y) y) (choiceBound y) ?_).eqTrans
       (fubini (splitB c w) (choiceBound y) (choiceBound y) y)
-  have base' : Γ.map Fm.shift ⊢[PRAAx] le one (rowBase (Syn.shift y)) := by
-    simpa only [Syn.shift, subst_fstT] using Order.shift_one_le hb
-  simpa only [Syn.shift, subst_pairT, subst_ap2, subst_fstT, subst_sndT] using
-    (split_row c w (Syn.shift y) (var 0) base'.wk).eqSymm
+  ipra_enter [_hi] with [hb]
+  exact (split_row c w _ (var 0) hb).eqSymm
 
 
 private def sliceData (y j : PTm n) : PTm n :=
   pairT (rowBase y) (pairT (rowLength y) (pairT y j))
+
+private theorem subst_sliceData {m : ℕ} (σ : Fin n → PTm m) (y j : PTm n) :
+    Syn.subst σ (sliceData y j) = sliceData (Syn.subst σ y) (Syn.subst σ j) := by
+  simp [sliceData]
 
 private def sliceBody (c : PTm 2) : PTm 2 :=
   let p := sndT (sndT (var 1))
@@ -139,15 +142,7 @@ theorem distinct_choices_at (c : PTm 2) {y i : PTm n}
     (h : Γ ⊢[PRAAx] distinctChoices c y) (hi : Γ ⊢[PRAAx] lt i (choiceBound y))
     (active : Γ ⊢[PRAAx] neg (inst2 c i y ≐ zero)) :
     Γ ⊢[PRAAx] distinct (choiceRows y i) (rowLength y) := by
-  have all := Prf.allE i (show Γ ⊢[PRAAx] Fm.all _ from h)
-  simp only [Fm.subst_imp, Fm.subst_bot, Fm.subst_eq, subst_lt, subst_ap2, subst_inst2, subst_fstT,
-    subst_sndT, subst_distinct, TerminalRowMultiplicity.subst_digitRows, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] at all
-  exact .impE (.impE all hi) active
-
-private theorem shift_distinct_choices (c : PTm 2) {y : PTm n} (h : Γ ⊢[PRAAx] distinctChoices c y) :
-    Γ.map Fm.shift ⊢[PRAAx] distinctChoices c (Syn.shift y) := by
-  simpa only [Fm.shift, Syn.shift, subst_distinctChoices] using h.shift
+  ipra_elim h at i with [hi, active] using [distinctChoices, choiceBound, choiceRows, rowLength, neg]
 
 private theorem key_rows {y i j : PTm n} (hb : Γ ⊢[PRAAx] le one (rowBase y))
     (hd : Γ ⊢[PRAAx] distinct (choiceRows y i) (rowLength y)) (hj : Γ ⊢[PRAAx] key y i ≐ j) :
@@ -159,43 +154,27 @@ private theorem key_rows {y i j : PTm n} (hb : Γ ⊢[PRAAx] le one (rowBase y))
 private theorem slice_choice (c : PTm 2) {y j : PTm n}
     (hb : Γ ⊢[PRAAx] le one (rowBase y)) (h : Γ ⊢[PRAAx] distinctChoices c y) :
     Γ ⊢[PRAAx] compatible (sliceBody c) (sliceData y j) (choiceRows y j) := by
-  refine .allI (.impI (.impI ?_))
-  let y' := Syn.shift y
-  let j' := Syn.shift j
-  let i : PTm (n + 1) := var 0
-  let z := sliceData y' j'
-  have zShift : Syn.shift (sliceData y j) = z := by
-    simp only [z, y', j', Syn.shift, sliceData, subst_pairT, subst_fstT, subst_sndT]
-  have qShift : Syn.shift (choiceRows y j) = choiceRows y' j' := by
-    simp only [y', j', Syn.shift, TerminalRowMultiplicity.subst_digitRows, subst_fstT, subst_sndT]
-  rw [zShift, qShift]
-  let Δ := neg (inst2 (sliceBody c) i z ≐ zero) :: lt i (choiceBound z) :: Γ.map Fm.shift
-  change Δ ⊢[PRAAx] distinct (choiceRows z i) (rowLength z) ⋏
-    (byRank (choiceRows z i) (rowLength z) ≐ choiceRows y' j')
-  have on : Δ ⊢[PRAAx] neg (inst2 (sliceBody c) i z ≐ zero) := Prf.hyp0
-  have range : Δ ⊢[PRAAx] lt i (choiceBound z) := Prf.hyp1
+  ipra_enter [range, on] with [hb, h] using [subst_sliceData]
   have parts := slice_parts c on
-  have originalRange := lt_congr (.eqRefl _) (slice_bound y' j') range
-  have hd := distinct_choices_at c (shift_distinct_choices c h).wk.wk originalRange parts.andE₁
-  have hb' : Γ.map Fm.shift ⊢[PRAAx] le one (rowBase y') := by
-    simpa only [y', Syn.shift, subst_fstT] using Order.shift_one_le hb
-  have bEq := slice_base (Γ := Δ) y' j'
-  have nEq := slice_length (Γ := Δ) y' j'
-  have decoded : Δ ⊢[PRAAx] choiceRows z i ≐ choiceRows y' i := by
+  have hd := distinct_choices_at c h (lt_congr (.eqRefl _) (slice_bound _ _) range) parts.andE₁
+  have decoded : ∀ {Γ'}, Γ' ⊢[PRAAx] choiceRows (sliceData (Syn.shift y) (Syn.shift j)) (var 0) ≐
+      choiceRows (Syn.shift y) (var 0) := by
+    intro Γ'
     ipra_congr (TerminalRowMultiplicity.digitRows (var 0) (var 1) (var 2) : PTm 3)
-      with [bEq, nEq, .eqRefl i] using [TerminalRowMultiplicity.subst_digitRows]
-  have hdSubst : Δ ⊢[PRAAx]
-      (distinct (var 0) (var 1) : Fm PTm 2).subst ![choiceRows y' i, rowLength y'] := by
-    simpa only [subst_distinct, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using hd
-  have mapped := Prf.eqSubst (distinct (var 0) (var 1) : Fm PTm 2)
-    ![choiceRows y' i, rowLength y'] ![choiceRows z i, rowLength z]
-    (fun index => by fin_cases index; exact decoded.eqSymm; exact nEq.eqSymm) hdSubst
-  have byRankEq : Δ ⊢[PRAAx] byRank (choiceRows z i) (rowLength z) ≐
-      byRank (choiceRows y' i) (rowLength y') := by
-    ipra_congr (byRank (var 0) (var 1) : PTm 2) with [decoded, nEq] using [subst_byRank]
-  have ordered := key_rows hb'.wk.wk hd parts.andE₂
-  exact .andI (by simpa only [subst_distinct, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-        using mapped) (byRankEq.eqTrans ordered)
+      with [slice_base _ _, slice_length _ _, .eqRefl (var 0)] using [TerminalRowMultiplicity.subst_digitRows]
+  have byRankEq : ∀ {Γ'}, Γ' ⊢[PRAAx] byRank (choiceRows (sliceData (Syn.shift y) (Syn.shift j)) (var 0))
+      (rowLength (sliceData (Syn.shift y) (Syn.shift j))) ≐
+      byRank (choiceRows (Syn.shift y) (var 0)) (rowLength (Syn.shift y)) := by
+    intro Γ'
+    ipra_congr (byRank (var 0) (var 1) : PTm 2) with [decoded, slice_length _ _] using [subst_byRank]
+  refine .andI ?_ (byRankEq.eqTrans (key_rows hb hd parts.andE₂))
+  simpa only [Syn.shift, subst_distinct, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
+    Prf.eqSubst (distinct (var 0) (var 1) : Fm PTm 2)
+      ![choiceRows (Syn.shift y) (var 0), rowLength (Syn.shift y)]
+      ![choiceRows (sliceData (Syn.shift y) (Syn.shift j)) (var 0),
+        rowLength (sliceData (Syn.shift y) (Syn.shift j))]
+      (fun index => by fin_cases index; exact decoded.eqSymm; exact (slice_length _ _).eqSymm)
+      (by simpa only [Syn.shift, subst_distinct, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using hd)
 
 private theorem signed_indicator (A k j : PTm n) :
     Γ ⊢[PRAAx] sg (A * eqb k j) ≐ sg A * eqb k j := by
@@ -247,14 +226,9 @@ private theorem grouped_weight_value (c w : PTm 2) (y j : PTm n)
     (hb : Γ ⊢[PRAAx] le one (rowBase y)) (h : Γ ⊢[PRAAx] distinctChoices c y) :
     Γ ⊢[PRAAx] groupedWeight c w y j ≐ canonicalWeight w y j *
       ap2 (sumF (Foundations.InjectionCount.sgB (sliceBody c))) (choiceBound y) (sliceData y j) := by
-  refine sum_scale_bounded _ _ _ _ _ _ (.allI (.impI ?_))
-  have base' : Γ.map Fm.shift ⊢[PRAAx] le one (rowBase (Syn.shift y)) := by
-    simpa only [Syn.shift, subst_fstT] using Order.shift_one_le hb
-  have hi : (lt (var 0) (choiceBound (Syn.shift y)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (choiceBound (Syn.shift y)) := Prf.hyp0
-  simpa only [Syn.shift, subst_ap2, subst_pairT, subst_fstT, subst_sndT, sliceData, rowProduct,
-    TerminalRowMultiplicity.subst_digitRows] using
-      column_value c w (j := Syn.shift j) base'.wk (shift_distinct_choices c h).wk hi
+  refine sum_scale_bounded _ _ _ _ _ _ ?_
+  ipra_enter [hi] with [hb, h] using [subst_sliceData]
+  simpa only [Syn.shift, sliceData, rowProduct] using column_value c w (j := Syn.shift j) hb h hi
 
 private theorem slice_count (c : PTm 2) (y j : PTm n)
     (hb : Γ ⊢[PRAAx] le one (rowBase y)) (h : Γ ⊢[PRAAx] distinctChoices c y) :
@@ -329,14 +303,10 @@ private theorem empty_slice_count (c : PTm 2) {y j : PTm n}
     (off : Γ ⊢[PRAAx] represented c y j ≐ zero) :
     Γ ⊢[PRAAx] ap2 (sumF (Foundations.InjectionCount.sgB (sliceBody c))) (choiceBound y)
       (sliceData y j) ≐ zero := by
-  refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
+  refine sum_zero_of_bounded _ _ _ ?_
+  ipra_enter [hi] with [off] using [subst_sliceData]
   rw [Foundations.InjectionCount.inst2_sgB]
-  have off' : Γ.map Fm.shift ⊢[PRAAx] represented c (Syn.shift y) (Syn.shift j) ≐ zero := by
-    simpa only [Fm.shift, Syn.shift, Fm.subst_eq, subst_represented, ConciseIPRA.PTm.subst_zero] using off.shift
-  have hi : (lt (var 0) (choiceBound (Syn.shift y)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (choiceBound (Syn.shift y)) := Prf.hyp0
-  simpa only [Syn.shift, subst_ap2, subst_pairT, subst_fstT, subst_sndT, sliceData] using
-    (Common.congrSg (ex_none (sliceBody c) off'.wk hi)).eqTrans sg_zero
+  simpa only [sliceData] using (Common.congrSg (ex_none (sliceBody c) off hi)).eqTrans sg_zero
 
 private theorem grouped_weight_le_representative (c w : PTm 2) (y j : PTm n)
     (hb : Γ ⊢[PRAAx] le one (rowBase y)) (h : Γ ⊢[PRAAx] distinctChoices c y) :
@@ -369,22 +339,18 @@ theorem ordered_weight_le_representatives (c w : PTm 2) (y : PTm n)
     (hb : Γ ⊢[PRAAx] le one (rowBase y)) (h : Γ ⊢[PRAAx] distinctChoices c y) :
     Γ ⊢[PRAAx] le (ap2 (sumF (maskedRowWeightB c w)) (choiceBound y) y)
       (factorial (rowLength y) * ap2 (sumF (representativeWeightB c w)) (choiceBound y) y) := by
-  let B := choiceBound y
-  have base' : Γ.map Fm.shift ⊢[PRAAx] le one (rowBase (Syn.shift y)) := by
-    simpa only [Syn.shift, subst_fstT] using Order.shift_one_le hb
-  have scaled : Γ ⊢[PRAAx] ap2 (sumF (scaledRepresentativeB c w)) B y ≐
-      factorial (rowLength y) * ap2 (sumF (representativeWeightB c w)) B y := by
-    refine sum_scale_bounded _ _ _ _ _ _ (.allI (.impI ?_))
+  have scaled : Γ ⊢[PRAAx] ap2 (sumF (scaledRepresentativeB c w)) (choiceBound y) y ≐
+      factorial (rowLength y) * ap2 (sumF (representativeWeightB c w)) (choiceBound y) y := by
+    refine sum_scale_bounded _ _ _ _ _ _ ?_
+    ipra_enter [_hi]
     rw [scaled_at]
-    simp only [Syn.shift, subst_factorial, subst_fstT, subst_sndT]
     exact .eqRefl _
-  have bounded := sum_le_params (groupedWeightB c w) (scaledRepresentativeB c w) (pairT B y) y B
-    (Γ := Γ) (.allI (.impI (by
-      rw [scaled_at, shift_pairT]
-      simpa only [B, Syn.shift, subst_ap2, subst_fstT, subst_sndT] using
-        le_congr (pB_at (splitB c w) _ (choiceBound (Syn.shift y)) (Syn.shift y)).eqSymm (.eqRefl _)
-          (grouped_weight_le_representative c w (Syn.shift y) (var 0)
-            base'.wk (shift_distinct_choices c h).wk))))
+  have bounded := sum_le_params (groupedWeightB c w) (scaledRepresentativeB c w) (pairT (choiceBound y) y) y (choiceBound y)
+    (Γ := Γ) (by
+      ipra_enter [_hi] with [hb, h]
+      rw [scaled_at]
+      exact le_congr (pB_at (splitB c w) _ (choiceBound (Syn.shift y)) (Syn.shift y)).eqSymm (.eqRefl _)
+        (grouped_weight_le_representative c w (Syn.shift y) (var 0) hb h))
   exact le_congr (grouped_weight_total c w y hb).eqSymm scaled bounded
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGrouping

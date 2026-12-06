@@ -1,6 +1,7 @@
 import IPRADerivations.Foundations.RuntimeWordAppend
 import IPRADerivations.Foundations.FiniteFiberGrouping
 import IPRADerivations.Foundations.GuardedTotalization
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # A cyclic permutation and its wrap bit
@@ -112,40 +113,18 @@ theorem rotation_lookup (m k i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
   exact congrAp2 remF (congrAdd (.eqRefl _) (snd_pair _ _)) (fst_pair _ _)
 
 theorem rotation_table_range (m k : PTm n) : Γ ⊢[PRAAx] RuntimePermutationWords.range (rotationTable m k) m := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
-  have hm : Δ ⊢[PRAAx] le one (Syn.shift m) := lt_of_le_of_lt (zero_le _) hi
-  have h := lt_congr (rotation_lookup _ (Syn.shift k) _ hi).eqSymm (.eqRefl _)
-    (Prf.andE₂ (rotation_spec _ (Syn.shift k) _ hm))
-  simpa only [Δ,Syn.shift,subst_rotationTable] using h
+  ipra_enter [hi]
+  exact lt_congr (rotation_lookup _ (Syn.shift k) _ hi).eqSymm (.eqRefl _)
+    (Prf.andE₂ (rotation_spec _ (Syn.shift k) _ (lt_of_le_of_lt (zero_le _) hi)))
 
 theorem rotation_distinct (m k : PTm n) (hk : Γ ⊢[PRAAx] lt k m) :
     Γ ⊢[PRAAx] RuntimePermutationWords.distinct (rotationTable m k) m := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let Δ := lt (var 0) (var 1) :: (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift).map Fm.shift
-  let m₂ := Syn.shift (Syn.shift m)
-  let k₂ := Syn.shift (Syn.shift k)
-  have hi : Δ ⊢[PRAAx] lt (var 1) m₂ := by
-    simpa only [Δ,m₂,List.map_cons,Fm.shift,subst_lt,Syn.subst_var,Syn.shift,Fin.succ_zero_eq_one] using
-      (Prf.hyp1 : Δ ⊢[PRAAx] Fm.shift (lt (var 0) (Syn.shift m)))
-  have hj : Δ ⊢[PRAAx] lt (var 0) (var 1) := Prf.hyp0
-  have hks : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] lt k₂ m₂ := by
-    simpa only [k₂,m₂,Fm.shift,subst_lt,Syn.shift] using hk.shift.shift
-  have hk₂ : Δ ⊢[PRAAx] lt k₂ m₂ := by
-    simp only [Δ,List.map_cons]
-    exact hks.wk.wk
+  ipra_enter [hi] with [hk]
+  ipra_enter [hj, heq] with [hk, hi]
   have hjm := lt_of_lt_of_le hj (le_of_lt hi)
-  have ei := rotation_lookup m₂ k₂ (var 1) hi
-  have ej := rotation_lookup m₂ k₂ (var 0) hjm
-  have h : Δ ⊢[PRAAx] neg
-      (entry (rotationTable m₂ k₂) (var 1) ≐ entry (rotationTable m₂ k₂) (var 0)) := by
-    refine .impI ?_
-    have e := rotation_injective m₂ k₂ (var 1) (var 0) hk₂.wk hi.wk hjm.wk
-      (ei.wk.eqSymm.eqTrans (Prf.hyp0.eqTrans ej.wk))
-    exact lt_irrefl (var 0) _ (lt_congr (.eqRefl _) e hj.wk)
-  simpa only [Δ,m₂,k₂,Syn.shift,subst_rotationTable,List.map_cons,Fm.shift,subst_lt,
-    Syn.subst_var,Fin.succ_zero_eq_one] using h
+  have e := rotation_injective _ _ (var 1) (var 0) hk hi hjm
+    ((rotation_lookup _ _ (var 1) hi).eqSymm.eqTrans (heq.eqTrans (rotation_lookup _ _ (var 0) hjm)))
+  exact lt_irrefl (var 0) _ (lt_congr (.eqRefl _) e hj)
 
 theorem rotation_tuple (m k : PTm n) (hk : Γ ⊢[PRAAx] lt k m) :
     Γ ⊢[PRAAx] RuntimePermutationWords.tuple (rotationTable m k) m :=
@@ -209,36 +188,20 @@ theorem wrap_offset_at (m k c i : PTm n) :
 /-- The actual wrap fold has as many ones as the amount of rotation. -/
 theorem wrap_count (m k : PTm n) (hk : Γ ⊢[PRAAx] lt k m) :
     Γ ⊢[PRAAx] wrapCount m k ≐ k := by
-  let c := cutoff m k
-  let x := pairT m k
-  have left : Γ ⊢[PRAAx] ap2 (sumF wrapBody) c x ≐ zero := by
+  have left : Γ ⊢[PRAAx] ap2 (sumF wrapBody) (cutoff m k) (pairT m k) ≐ zero := by
     apply sum_zero_of_bounded
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (cutoff (Syn.shift m) (Syn.shift k)) :: Γ.map Fm.shift
-    have hks : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift k) (Syn.shift m) := by
-      simpa only [Fm.shift,subst_lt,Syn.shift] using hk.shift
-    have e : Δ ⊢[PRAAx] inst2 wrapBody (var 0) (pairT (Syn.shift m) (Syn.shift k)) ≐ zero :=
-      (wrap_body_at _ _ _).eqTrans (before_cutoff _ _ _ hks.wk Prf.hyp0)
-    simpa only [Δ,x,c,Syn.shift,subst_pairT,subst_cutoff] using e
-  have right : Γ ⊢[PRAAx] ap2 (sumF (offB wrapBody)) k (pairT c x) ≐ k := by
-    refine (sum_congr_bounded _ (one : PTm 2) _ x k ?_).eqTrans
+    ipra_enter [hi] with [hk]
+    exact (wrap_body_at _ _ _).eqTrans (before_cutoff _ _ _ hk hi)
+  have right : Γ ⊢[PRAAx] ap2 (sumF (offB wrapBody)) k (pairT (cutoff m k) (pairT m k)) ≐ k := by
+    refine (sum_congr_bounded _ (one : PTm 2) _ (pairT m k) k ?_).eqTrans
       (FiniteFiberGrouping.sum_units _ _)
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift k) :: Γ.map Fm.shift
-    have hks : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift k) (Syn.shift m) := by
-      simpa only [Fm.shift,subst_lt,Syn.shift] using hk.shift
-    have e : Δ ⊢[PRAAx] inst2 (offB wrapBody) (var 0)
-      (pairT (cutoff (Syn.shift m) (Syn.shift k)) (pairT (Syn.shift m) (Syn.shift k))) ≐ one :=
-      (wrap_offset_at _ _ _ _).eqTrans (after_cutoff _ _ _ hks.wk Prf.hyp0)
-    have hOne : inst2 (one : PTm 2) (var 0 : PTm (n + 1)) (pairT (Syn.shift m) (Syn.shift k)) = one := by
-      simp [inst2]
-    have v : Δ ⊢[PRAAx] inst2 (one : PTm 2) (var 0) (pairT (Syn.shift m) (Syn.shift k)) ≐ one := by
-      rw [hOne]
-      exact .eqRefl _
-    simpa only [Δ,c,x,Syn.shift,subst_pairT,subst_cutoff] using e.eqTrans v.eqSymm
+    ipra_enter [hi] with [hk]
+    refine ((wrap_offset_at _ _ _ _).eqTrans (after_cutoff _ _ _ hk hi)).eqTrans ?_
+    simp [inst2]
+    exact .eqRefl _
   unfold wrapCount
   refine (congrAp2 (sumF wrapBody) (cutoff_span m k (le_of_lt hk)) (.eqRefl _)).eqTrans ?_
-  exact (sum_split wrapBody c k x).eqTrans ((congrAdd left right).eqTrans (zero_add k))
+  exact (sum_split wrapBody (cutoff m k) k (pairT m k)).eqTrans ((congrAdd left right).eqTrans (zero_add k))
 
 ipra_subst rotationCode
 
@@ -260,30 +223,17 @@ ipra_subst matchesRotation [Syn.subst_shift, Syn.shift_subst]
 theorem matches_at (m k w i : PTm n) (h : Γ ⊢[PRAAx] matchesRotation m k w)
     (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] RuntimePermutationWords.digit m w i ≐ rotation m k i := by
-  have rule : Γ ⊢[PRAAx] lt i m ⟶ RuntimePermutationWords.digit m w i ≐ rotation m k i := by
-    ipra_simpa_inst [matchesRotation,Fm.subst_imp,Fm.subst_eq,subst_lt,RuntimePermutationWords.subst_digit,
-      subst_rotation] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [matchesRotation]
 
 theorem rotation_unique (m k w : PTm n)
     (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m))
     (h : Γ ⊢[PRAAx] matchesRotation m k w) :
     Γ ⊢[PRAAx] w ≐ rotationCode m k := by
   apply RuntimePermutationWords.word_unique _ _ _ hw (rotation_code_bound m k)
-  refine .allI (.impI ?_)
-  let m' := Syn.shift m
-  let k' := Syn.shift k
-  let w' := Syn.shift w
-  let i : PTm (n + 1) := var 0
-  let Δ := lt i m' :: Γ.map Fm.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] matchesRotation m' k' w' := by
-    simpa only [Fm.shift,m',k',w',Syn.shift,subst_matchesRotation] using h.shift
-  have hi : Δ ⊢[PRAAx] lt i m' := Prf.hyp0
-  have e := (RuntimePermutationWords.word_lookup m' w' i hi).eqTrans
-    ((matches_at m' k' w' i hs.wk hi).eqTrans
-      ((RuntimePermutationWords.word_lookup m' (rotationCode m' k') i hi).eqTrans
-        (rotation_digit _ _ _ hi)).eqSymm)
-  simpa only [Δ,i,m',k',w',Syn.shift,RuntimePermutationWords.subst_word,subst_rotationCode] using e
+  ipra_enter [hi] with [h]
+  exact (RuntimePermutationWords.word_lookup _ _ _ hi).eqTrans
+    ((matches_at _ _ _ _ h hi).eqTrans
+      ((RuntimePermutationWords.word_lookup _ _ _ hi).eqTrans (rotation_digit _ _ _ hi)).eqSymm)
 
 theorem actual_rotation_spec_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
     (le one (var 0) ⟶

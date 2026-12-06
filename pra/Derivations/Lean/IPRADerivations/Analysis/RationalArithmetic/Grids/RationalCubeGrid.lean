@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalValueBoun
 import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalPointDistance
 import IPRADerivations.Analysis.RationalArithmetic.Intervals.RationalHausdorffConcat
 import IPRADerivations.Foundations.RuntimeWordAppend
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual dyadic cube grids in numerical dimension
@@ -105,8 +106,8 @@ ipra_subst encode
 ipra_subst roundIndex
 
 theorem cube_at (x d i : PTm k) (h : Γ ⊢[PRAAx] cube x d) (hi : Γ ⊢[PRAAx] lt i d) : Γ ⊢[PRAAx] interval (entry x i) := by
-  have rule : Γ ⊢[PRAAx] lt i d ⟶ interval (entry x i) := by simpa [cube] using (Prf.andE₂ h).allE i
-  exact .impE rule hi
+  have h2 := h.andE₂
+  ipra_elim h2 at i with [hi]
 theorem positive_part_bound (q : PTm k) (h : Γ ⊢[PRAAx] interval q) : Γ ⊢[PRAAx] le (positivePart (numeratorOf q)) (denominatorOf q) := by
   apply le_of_eq_add (d := monus ((numeratorOf q).neg+denominatorOf q) (numeratorOf q).pos)
   ipra_lc [positivePart] natEq (eq_add_of_le (.andE₂ h))+natEq (eq_add_of_le (.andE₁ h))
@@ -125,19 +126,15 @@ def digitsBelow (P d b : PTm k) : Fm PTm k := .all (lt (var 0) (Syn.shift d) ⟶
 ipra_subst digitsBelow [Syn.subst_shift, Syn.shift_subst]
 theorem digits_below_at (P d b i : PTm k) (h : Γ ⊢[PRAAx] digitsBelow P d b) (hi : Γ ⊢[PRAAx] lt i d) :
     Γ ⊢[PRAAx] lt (entry P i) b := by
-  have rule : Γ ⊢[PRAAx] lt i d ⟶ lt (entry P i) b := by simpa [digitsBelow] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [digitsBelow]
 
 theorem encode_bound (P d b : PTm k) (h : Γ ⊢[PRAAx] digitsBelow P d b) : Γ ⊢[PRAAx] lt (encode P d b) (pw b d) := by
   have all : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift d) ⟶
       lt (inst2 Foundations.RuntimePermutationWords.vectorBody (var 0) (Syn.shift (Foundations.RuntimePermutationWords.data b P)))
         (inst2 Foundations.RuntimePermutationWords.radixBody (var 0) (Syn.shift (Foundations.RuntimePermutationWords.data b P)))) := by
-    refine .allI (.impI ?_)
-    have hs : Γ.map Fm.shift ⊢[PRAAx] digitsBelow (Syn.shift P) (Syn.shift d) (Syn.shift b) := by
-      simpa only [Fm.shift,subst_digitsBelow,Syn.shift] using h.shift
-    simpa only [Syn.shift,Foundations.RuntimePermutationWords.subst_data] using
-      lt_congr (Foundations.RuntimePermutationWords.vector_at _ _ _).eqSymm (Foundations.RuntimePermutationWords.radix_at _ _ _).eqSymm
-        (digits_below_at _ _ _ _ hs.wk Prf.hyp0)
+    ipra_enter [hi] with [h] using [Foundations.RuntimePermutationWords.subst_data]
+    exact lt_congr (Foundations.RuntimePermutationWords.vector_at _ _ _).eqSymm
+      (Foundations.RuntimePermutationWords.radix_at _ _ _).eqSymm (digits_below_at _ _ _ _ h hi)
   exact lt_congr (.eqRefl _) (Foundations.RuntimePermutationWords.places b P d) (Foundations.MixedRadix.code_lt _ _ _ _ all)
 
 theorem encode_digit (P d b i : PTm k) (h : Γ ⊢[PRAAx] digitsBelow P d b) (hi : Γ ⊢[PRAAx] lt i d) :
@@ -147,14 +144,10 @@ theorem encode_digit (P d b i : PTm k) (h : Γ ⊢[PRAAx] digitsBelow P d b) (hi
   have all : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (succ i+t)) ⟶
       lt (inst2 Foundations.RuntimePermutationWords.vectorBody (var 0) (Syn.shift (Foundations.RuntimePermutationWords.data b P)))
         (inst2 Foundations.RuntimePermutationWords.radixBody (var 0) (Syn.shift (Foundations.RuntimePermutationWords.data b P)))) := by
-    refine .allI (.impI ?_)
-    have hs : Γ.map Fm.shift ⊢[PRAAx] digitsBelow (Syn.shift P) (Syn.shift d) (Syn.shift b) := by
-      simpa only [Fm.shift,subst_digitsBelow,Syn.shift] using h.shift
-    have ss : Γ.map Fm.shift ⊢[PRAAx] Syn.shift (succ i+t) ≐ Syn.shift d := by
-      simpa only [Fm.shift,Fm.subst_eq,Syn.shift,t] using span.shift
-    simpa only [Syn.shift,Foundations.RuntimePermutationWords.subst_data] using
-      lt_congr (Foundations.RuntimePermutationWords.vector_at _ _ _).eqSymm (Foundations.RuntimePermutationWords.radix_at _ _ _).eqSymm
-        (digits_below_at _ _ _ _ hs.wk (lt_congr (.eqRefl _) ss.wk Prf.hyp0))
+    ipra_enter [hj] with [h, span] using [Foundations.RuntimePermutationWords.subst_data]
+    exact lt_congr (Foundations.RuntimePermutationWords.vector_at _ _ _).eqSymm
+      (Foundations.RuntimePermutationWords.radix_at _ _ _).eqSymm
+      (digits_below_at _ _ _ _ h (lt_congr (.eqRefl _) span hj))
   have codeEq : Γ ⊢[PRAAx] Foundations.MixedRadix.Cd Foundations.RuntimePermutationWords.radixBody
       Foundations.RuntimePermutationWords.vectorBody (succ i+t) (Foundations.RuntimePermutationWords.data b P) ≐ encode P d b :=
     congrAp2 (sumF (Foundations.MixedRadix.dP Foundations.RuntimePermutationWords.radixBody Foundations.RuntimePermutationWords.vectorBody)) span (.eqRefl _)
@@ -173,15 +166,10 @@ theorem rounded_digits_lookup (x d t i : PTm k) (hi : Γ ⊢[PRAAx] lt i d) : Γ
     entry (roundedDigits x d t) i ≐ roundedDigit (entry x (reflected d i)) t :=
   (sequence_decode roundedBody hi).eqTrans (rounded_body_at _ _ _ _)
 theorem rounded_digits_below (x d t : PTm k) (h : Γ ⊢[PRAAx] cube x d) : Γ ⊢[PRAAx] digitsBelow (roundedDigits x d t) d (radix t) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] cube (Syn.shift x) (Syn.shift d) := by simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift d) := Prf.hyp0
-  have valid := cube_at (Syn.shift x) (Syn.shift d) (reflected (Syn.shift d) (var 0)) hs.wk (reflected_bound _ _ hi)
-  have top : Δ ⊢[PRAAx] lt (roundedDigit (entry (Syn.shift x) (reflected (Syn.shift d) (var 0))) (Syn.shift t)) (radix (Syn.shift t)) :=
-    lt_of_le_of_lt (rounded_digit_bound _ _ valid) (le_refl _)
-  simpa only [Δ,Syn.shift,subst_roundedDigits,subst_radix] using
-    lt_congr (rounded_digits_lookup _ _ _ _ hi).eqSymm (.eqRefl _) top
+  ipra_enter [hi] with [h]
+  have valid := cube_at _ _ (reflected _ (var 0)) h (reflected_bound _ _ hi)
+  exact lt_congr (rounded_digits_lookup _ _ _ _ hi).eqSymm (.eqRefl _)
+    (lt_of_le_of_lt (rounded_digit_bound _ _ valid) (le_refl _))
 
 theorem round_index_bound (x d t : PTm k) (h : Γ ⊢[PRAAx] cube x d) : Γ ⊢[PRAAx] lt (roundIndex x d t) (count d t) :=
   encode_bound _ _ _ (rounded_digits_below x d t h)
@@ -221,18 +209,15 @@ theorem fraction_interval (j t : PTm k) (hj : Γ ⊢[PRAAx] le j (scale t)) : Γ
     (le_congr (.eqRefl _) ((congrAdd hn (.eqRefl _)).eqTrans (zero_add _)).eqSymm upper)
 
 theorem interval_congr {q q' : PTm k} (e : Γ ⊢[PRAAx] q ≐ q') (h : Γ ⊢[PRAAx] interval q) : Γ ⊢[PRAAx] interval q' := by
-  have proof := Prf.eqSubst (interval (var 0) : Fm PTm 1) ![q] ![q'] (fun i => by fin_cases i; exact e)
-    (by simpa using h)
-  simpa using proof
+  ipra_eqSubst (interval (var 0)) using e, h
 
 theorem grid_digit_bound (t w i : PTm k) : Γ ⊢[PRAAx] le (digit (radix t) w i) (scale t) :=
   (succ_monus_succ (digit (radix t) w i) (scale t)).eqSymm.eqTrans (.andE₂ (divide_spec (radix t) (quo w (pw (radix t) i)) (zero_lt_succ _)))
 theorem point_cube (d t w : PTm k) : Γ ⊢[PRAAx] cube (point d t w) d := by
-  refine .andI (point_length _ _ _) (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift d) := Prf.hyp0
-  simpa only [Δ,Syn.shift,subst_point] using interval_congr (point_lookup (Syn.shift d) (Syn.shift t) (Syn.shift w) (var 0) hi).eqSymm
-    (fraction_interval _ _ (grid_digit_bound (Syn.shift t) (Syn.shift w) (reflected (Syn.shift d) (var 0))))
+  refine .andI (point_length _ _ _) ?_
+  ipra_enter [hi]
+  exact interval_congr (point_lookup _ _ _ _ hi).eqSymm
+    (fraction_interval _ _ (grid_digit_bound _ _ (reflected _ (var 0))))
 
 private theorem abs_scale (c : PTm k) (u : ZT k) : Γ ⊢[PRAAx] zabs (ZT.ofNat c*u) ≐ c*zabs u :=
   Foundations.GapDecision.zabs_scale c u
@@ -293,10 +278,8 @@ theorem rounded_coordinate_radius (x d t i : PTm k) (h : Γ ⊢[PRAAx] cube x d)
   exact le_congr (.eqRefl _) (mul_assoc _ _ _) bound
 theorem rounded_point_radius (x d t : PTm k) (h : Γ ⊢[PRAAx] cube x d) : Γ ⊢[PRAAx]
     RationalHausdorff.pointRadius x (point d t (roundIndex x d t)) d one (scale t) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] cube (Syn.shift x) (Syn.shift d) := by simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_point,subst_roundIndex,subst_scale,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    rounded_coordinate_radius (Syn.shift x) (Syn.shift d) (Syn.shift t) (var 0) hs.wk Prf.hyp0
+  ipra_enter [hi] with [h]
+  exact rounded_coordinate_radius _ _ _ _ h hi
 
 theorem rounded_grid_radius (x d t : PTm k) (h : Γ ⊢[PRAAx] cube x d) : Γ ⊢[PRAAx]
     RationalHausdorff.pointRadius x (entry (grid d t) (roundIndex x d t)) d one (scale t) :=
