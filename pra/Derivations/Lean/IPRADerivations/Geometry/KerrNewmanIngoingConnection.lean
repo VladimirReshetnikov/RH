@@ -83,6 +83,26 @@ theorem δx_2 : δx 2 = 0 := rfl
 theorem δx_3 : δx 3 = 0 := rfl
 theorem δx_4 : δx 4 = 0 := rfl
 
+/-- Normalize a rational identity using the ingoing-chart derivations `δr`, `δx`
+and close the cleared polynomial equality by `ring`. -/
+syntax "kn_ingoing_poly" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+macro_rules
+  | `(tactic| kn_ingoing_poly $[[$ls,*]]?) => do
+    let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+      | some ls => ls.getElems
+      | none => #[]
+    `(tactic| (frac_poly R ρ h [
+        LeanProofs.IPRA.Geometry.KerrNewmanIngoingConnection.δr_0,
+        LeanProofs.IPRA.Geometry.KerrNewmanIngoingConnection.δr_1,
+        LeanProofs.IPRA.Geometry.KerrNewmanIngoingConnection.δr_2,
+        LeanProofs.IPRA.Geometry.KerrNewmanIngoingConnection.δr_3,
+        LeanProofs.IPRA.Geometry.KerrNewmanIngoingConnection.δr_4,
+        LeanProofs.IPRA.Geometry.KerrNewmanIngoingConnection.δx_0,
+        LeanProofs.IPRA.Geometry.KerrNewmanIngoingConnection.δx_1,
+        LeanProofs.IPRA.Geometry.KerrNewmanIngoingConnection.δx_2,
+        LeanProofs.IPRA.Geometry.KerrNewmanIngoingConnection.δx_3,
+        LeanProofs.IPRA.Geometry.KerrNewmanIngoingConnection.δx_4, $extra,*]; all_goals ring))
+
 /-- `Σ = r² + a² x²`. -/
 def Sg : ZExp 5 := r ^ 2 + a ^ 2 * x ^ 2
 /-- `s = 1 − x²`. -/
@@ -131,90 +151,70 @@ theorem inverse_vv :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gvv * ivv + gvr * ivr + gvp * ivp) (Frac.ofZ 1))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl])
 
 /-- `(g g⁻¹)_v^r = 0`. -/
 theorem inverse_vr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gvv * ivr + gvr * irr + gvp * irp) (Frac.ofZ 0))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl])
 
 /-- `(g g⁻¹)_v^p = 0`. -/
 theorem inverse_vp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gvv * ivp + gvr * irp + gvp * ipp) (Frac.ofZ 0))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl])
 
 /-- `(g g⁻¹)_r^v = 0`. -/
 theorem inverse_rv :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gvr * ivv + grp * ivp) (Frac.ofZ 0))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl])
 
 /-- `(g g⁻¹)_r^r = 1`. -/
 theorem inverse_rr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gvr * ivr + grp * irp) (Frac.ofZ 1))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl])
 
 /-- `(g g⁻¹)_r^p = 0`. -/
 theorem inverse_rp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gvr * ivp + grp * ipp) (Frac.ofZ 0))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl])
 
 /-- `(g g⁻¹)_x^x = 1`. -/
 theorem inverse_xx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gxx * ixx) (Frac.ofZ 1))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl])
 
 /-- `(g g⁻¹)_p^v = 0`. -/
 theorem inverse_pv :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gvp * ivv + grp * ivr + gpp * ivp) (Frac.ofZ 0))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl])
 
 /-- `(g g⁻¹)_p^r = 0`. -/
 theorem inverse_pr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gvp * ivr + grp * irr + gpp * irp) (Frac.ofZ 0))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl])
 
 /-- `(g g⁻¹)_p^p = 1`. -/
 theorem inverse_pp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gvp * ivp + grp * irp + gpp * ipp) (Frac.ofZ 1))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl])
 
 /-! ## The connection coefficients `eq:gamma` -/
 
@@ -234,18 +234,14 @@ theorem Gv_vv_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr gvv)) (⟨Gv_vv_n1, Gv_vv_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_vv_n1, Gv_vv_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_vv_n1,
+      Gv_vv_cd])
 
 /-- `Γ^v_{vv}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_v_vv :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gv_vv_n1, Gv_vv_cd⟩) (Gv_vv))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gv_vv_n1, Gv_vv_cd, Gv_vv, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gv_vv_n1, Gv_vv_cd, Gv_vv])
 
 /-! ### `Γ^v_{vr}` -/
 
@@ -262,9 +258,8 @@ theorem Gv_vr_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivv * Frac.d δr gvv)) (⟨Gv_vr_n1, Gv_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_vr_n1, Gv_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_vr_n1,
+      Gv_vr_cd])
 
 /-- The numerator of `½ g^{vr} ∂_r g_{rv}` over the common denominator. -/
 def Gv_vr_n2 : ZExp 5 := 0
@@ -273,9 +268,8 @@ theorem Gv_vr_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr gvr)) (⟨Gv_vr_n2, Gv_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_vr_n2, Gv_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_vr_n2,
+      Gv_vr_cd])
 
 /-- The numerator of `½ g^{vr} ∂_r g_{vr}` over the common denominator. -/
 def Gv_vr_n3 : ZExp 5 := 0
@@ -284,9 +278,8 @@ theorem Gv_vr_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr gvr)) (⟨Gv_vr_n3, Gv_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_vr_n3, Gv_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_vr_n3,
+      Gv_vr_cd])
 
 /-- The numerator of `½ g^{vp} ∂_r g_{pv}` over the common denominator. -/
 def Gv_vr_n4 : ZExp 5 := a ^ 2 * (x - 1) * (x + 1) * (a ^ 2 * m * x ^ 2 - m * r ^ 2 + q ^ 2 * r)
@@ -295,18 +288,14 @@ theorem Gv_vr_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δr gvp)) (⟨Gv_vr_n4, Gv_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_vr_n4, Gv_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_vr_n4,
+      Gv_vr_cd])
 
 /-- `Γ^v_{vr}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_v_vr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gv_vr_n1 + Gv_vr_n2 - Gv_vr_n3 + Gv_vr_n4, Gv_vr_cd⟩) (Gv_vr))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gv_vr_n1, Gv_vr_n2, Gv_vr_n3, Gv_vr_n4, Gv_vr_cd, Gv_vr, δr_0, δr_1, δr_2,
-        δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gv_vr_n1, Gv_vr_n2, Gv_vr_n3, Gv_vr_n4, Gv_vr_cd, Gv_vr])
 
 /-! ### `Γ^v_{vx}` -/
 
@@ -323,9 +312,8 @@ theorem Gv_vx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivv * Frac.d δx gvv)) (⟨Gv_vx_n1, Gv_vx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_vx_n1, Gv_vx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_vx_n1,
+      Gv_vx_cd])
 
 /-- The numerator of `½ g^{vr} ∂_x g_{rv}` over the common denominator. -/
 def Gv_vx_n2 : ZExp 5 := 0
@@ -334,9 +322,8 @@ theorem Gv_vx_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δx gvr)) (⟨Gv_vx_n2, Gv_vx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_vx_n2, Gv_vx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_vx_n2,
+      Gv_vx_cd])
 
 /-- The numerator of `½ g^{vp} ∂_x g_{pv}` over the common denominator. -/
 def Gv_vx_n3 : ZExp 5 := -a ^ 2 * x * (a ^ 2 + r ^ 2) * (-2 * m * r + q ^ 2)
@@ -345,18 +332,14 @@ theorem Gv_vx_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δx gvp)) (⟨Gv_vx_n3, Gv_vx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_vx_n3, Gv_vx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_vx_n3,
+      Gv_vx_cd])
 
 /-- `Γ^v_{vx}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_v_vx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gv_vx_n1 + Gv_vx_n2 + Gv_vx_n3, Gv_vx_cd⟩) (Gv_vx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gv_vx_n1, Gv_vx_n2, Gv_vx_n3, Gv_vx_cd, Gv_vx, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gv_vx_n1, Gv_vx_n2, Gv_vx_n3, Gv_vx_cd, Gv_vx])
 
 /-! ### `Γ^v_{vp}` -/
 
@@ -375,18 +358,14 @@ theorem Gv_vp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr gvp)) (⟨Gv_vp_n1, Gv_vp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_vp_n1, Gv_vp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_vp_n1,
+      Gv_vp_cd])
 
 /-- `Γ^v_{vp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_v_vp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gv_vp_n1, Gv_vp_cd⟩) (Gv_vp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gv_vp_n1, Gv_vp_cd, Gv_vp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gv_vp_n1, Gv_vp_cd, Gv_vp])
 
 /-! ### `Γ^v_{rr}` -/
 
@@ -403,9 +382,8 @@ theorem Gv_rr_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivv * Frac.d δr gvr)) (⟨Gv_rr_n1, Gv_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_rr_n1, Gv_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_rr_n1,
+      Gv_rr_cd])
 
 /-- The numerator of `½ g^{vv} ∂_r g_{vr}` over the common denominator. -/
 def Gv_rr_n2 : ZExp 5 := 0
@@ -414,9 +392,8 @@ theorem Gv_rr_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivv * Frac.d δr gvr)) (⟨Gv_rr_n2, Gv_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_rr_n2, Gv_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_rr_n2,
+      Gv_rr_cd])
 
 /-- The numerator of `½ g^{vp} ∂_r g_{pr}` over the common denominator. -/
 def Gv_rr_n3 : ZExp 5 := 0
@@ -425,9 +402,8 @@ theorem Gv_rr_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δr grp)) (⟨Gv_rr_n3, Gv_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_rr_n3, Gv_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_rr_n3,
+      Gv_rr_cd])
 
 /-- The numerator of `½ g^{vp} ∂_r g_{pr}` over the common denominator. -/
 def Gv_rr_n4 : ZExp 5 := 0
@@ -436,18 +412,14 @@ theorem Gv_rr_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δr grp)) (⟨Gv_rr_n4, Gv_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_rr_n4, Gv_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_rr_n4,
+      Gv_rr_cd])
 
 /-- `Γ^v_{rr}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_v_rr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gv_rr_n1 + Gv_rr_n2 + Gv_rr_n3 + Gv_rr_n4, Gv_rr_cd⟩) (Gv_rr))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gv_rr_n1, Gv_rr_n2, Gv_rr_n3, Gv_rr_n4, Gv_rr_cd, Gv_rr, δr_0, δr_1, δr_2,
-        δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gv_rr_n1, Gv_rr_n2, Gv_rr_n3, Gv_rr_n4, Gv_rr_cd, Gv_rr])
 
 /-! ### `Γ^v_{rx}` -/
 
@@ -464,9 +436,8 @@ theorem Gv_rx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivv * Frac.d δx gvr)) (⟨Gv_rx_n1, Gv_rx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_rx_n1, Gv_rx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_rx_n1,
+      Gv_rx_cd])
 
 /-- The numerator of `½ g^{vp} ∂_x g_{pr}` over the common denominator. -/
 def Gv_rx_n2 : ZExp 5 := a ^ 2 * x
@@ -475,18 +446,14 @@ theorem Gv_rx_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δx grp)) (⟨Gv_rx_n2, Gv_rx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_rx_n2, Gv_rx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_rx_n2,
+      Gv_rx_cd])
 
 /-- `Γ^v_{rx}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_v_rx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gv_rx_n1 + Gv_rx_n2, Gv_rx_cd⟩) (Gv_rx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gv_rx_n1, Gv_rx_n2, Gv_rx_cd, Gv_rx, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1,
-        δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gv_rx_n1, Gv_rx_n2, Gv_rx_cd, Gv_rx])
 
 /-! ### `Γ^v_{rp}` -/
 
@@ -504,9 +471,8 @@ theorem Gv_rp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivv * Frac.d δr gvp)) (⟨Gv_rp_n1, Gv_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_rp_n1, Gv_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_rp_n1,
+      Gv_rp_cd])
 
 /-- The numerator of `½ g^{vr} ∂_r g_{rp}` over the common denominator. -/
 def Gv_rp_n2 : ZExp 5 := 0
@@ -515,9 +481,8 @@ theorem Gv_rp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr grp)) (⟨Gv_rp_n2, Gv_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_rp_n2, Gv_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_rp_n2,
+      Gv_rp_cd])
 
 /-- The numerator of `½ g^{vr} ∂_r g_{rp}` over the common denominator. -/
 def Gv_rp_n3 : ZExp 5 := 0
@@ -526,9 +491,8 @@ theorem Gv_rp_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr grp)) (⟨Gv_rp_n3, Gv_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_rp_n3, Gv_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_rp_n3,
+      Gv_rp_cd])
 
 /-- The numerator of `½ g^{vp} ∂_r g_{pp}` over the common denominator. -/
 def Gv_rp_n4 : ZExp 5 := -a * (x - 1) * (x + 1) * (-a ^ 4 * m * x ^ 4 + a ^ 4 * m * x ^ 2 + a ^ 4 *
@@ -539,18 +503,14 @@ theorem Gv_rp_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δr gpp)) (⟨Gv_rp_n4, Gv_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_rp_n4, Gv_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_rp_n4,
+      Gv_rp_cd])
 
 /-- `Γ^v_{rp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_v_rp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gv_rp_n1 + Gv_rp_n2 - Gv_rp_n3 + Gv_rp_n4, Gv_rp_cd⟩) (Gv_rp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gv_rp_n1, Gv_rp_n2, Gv_rp_n3, Gv_rp_n4, Gv_rp_cd, Gv_rp, δr_0, δr_1, δr_2,
-        δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gv_rp_n1, Gv_rp_n2, Gv_rp_n3, Gv_rp_n4, Gv_rp_cd, Gv_rp])
 
 /-! ### `Γ^v_{xx}` -/
 
@@ -567,18 +527,14 @@ theorem Gv_xx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr gxx)) (⟨Gv_xx_n1, Gv_xx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_xx_n1, Gv_xx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_xx_n1,
+      Gv_xx_cd])
 
 /-- `Γ^v_{xx}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_v_xx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gv_xx_n1, Gv_xx_cd⟩) (Gv_xx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gv_xx_n1, Gv_xx_cd, Gv_xx, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gv_xx_n1, Gv_xx_cd, Gv_xx])
 
 /-! ### `Γ^v_{xp}` -/
 
@@ -596,9 +552,8 @@ theorem Gv_xp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivv * Frac.d δx gvp)) (⟨Gv_xp_n1, Gv_xp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_xp_n1, Gv_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_xp_n1,
+      Gv_xp_cd])
 
 /-- The numerator of `½ g^{vr} ∂_x g_{rp}` over the common denominator. -/
 def Gv_xp_n2 : ZExp 5 := a * x * (a ^ 2 + r ^ 2) * (a ^ 2 * x ^ 2 + r ^ 2) ^ 2
@@ -607,9 +562,8 @@ theorem Gv_xp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δx grp)) (⟨Gv_xp_n2, Gv_xp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_xp_n2, Gv_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_xp_n2,
+      Gv_xp_cd])
 
 /-- The numerator of `½ g^{vp} ∂_x g_{pp}` over the common denominator. -/
 def Gv_xp_n3 : ZExp 5 := -a * x * (a ^ 6 * x ^ 4 - 2 * a ^ 4 * m * r * x ^ 4 + 2 * a ^ 4 * m * r +
@@ -621,18 +575,14 @@ theorem Gv_xp_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δx gpp)) (⟨Gv_xp_n3, Gv_xp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_xp_n3, Gv_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_xp_n3,
+      Gv_xp_cd])
 
 /-- `Γ^v_{xp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_v_xp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gv_xp_n1 + Gv_xp_n2 + Gv_xp_n3, Gv_xp_cd⟩) (Gv_xp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gv_xp_n1, Gv_xp_n2, Gv_xp_n3, Gv_xp_cd, Gv_xp, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gv_xp_n1, Gv_xp_n2, Gv_xp_n3, Gv_xp_cd, Gv_xp])
 
 /-! ### `Γ^v_{pp}` -/
 
@@ -653,18 +603,14 @@ theorem Gv_pp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr gpp)) (⟨Gv_pp_n1, Gv_pp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gv_pp_n1, Gv_pp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gv_pp_n1,
+      Gv_pp_cd])
 
 /-- `Γ^v_{pp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_v_pp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gv_pp_n1, Gv_pp_cd⟩) (Gv_pp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gv_pp_n1, Gv_pp_cd, Gv_pp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gv_pp_n1, Gv_pp_cd, Gv_pp])
 
 /-! ### `Γ^r_{vv}` -/
 
@@ -683,18 +629,14 @@ theorem Gr_vv_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irr * Frac.d δr gvv)) (⟨Gr_vv_n1, Gr_vv_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_vv_n1, Gr_vv_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_vv_n1,
+      Gr_vv_cd])
 
 /-- `Γ^r_{vv}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_r_vv :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gr_vv_n1, Gr_vv_cd⟩) (Gr_vv))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gr_vv_n1, Gr_vv_cd, Gr_vv, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gr_vv_n1, Gr_vv_cd, Gr_vv])
 
 /-! ### `Γ^r_{vr}` -/
 
@@ -711,9 +653,8 @@ theorem Gr_vr_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr gvv)) (⟨Gr_vr_n1, Gr_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_vr_n1, Gr_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_vr_n1,
+      Gr_vr_cd])
 
 /-- The numerator of `½ g^{rr} ∂_r g_{rv}` over the common denominator. -/
 def Gr_vr_n2 : ZExp 5 := 0
@@ -722,9 +663,8 @@ theorem Gr_vr_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irr * Frac.d δr gvr)) (⟨Gr_vr_n2, Gr_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_vr_n2, Gr_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_vr_n2,
+      Gr_vr_cd])
 
 /-- The numerator of `½ g^{rr} ∂_r g_{vr}` over the common denominator. -/
 def Gr_vr_n3 : ZExp 5 := 0
@@ -733,9 +673,8 @@ theorem Gr_vr_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irr * Frac.d δr gvr)) (⟨Gr_vr_n3, Gr_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_vr_n3, Gr_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_vr_n3,
+      Gr_vr_cd])
 
 /-- The numerator of `½ g^{rp} ∂_r g_{pv}` over the common denominator. -/
 def Gr_vr_n4 : ZExp 5 := a ^ 2 * (x - 1) * (x + 1) * (a ^ 2 * m * x ^ 2 - m * r ^ 2 + q ^ 2 * r)
@@ -744,18 +683,14 @@ theorem Gr_vr_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr gvp)) (⟨Gr_vr_n4, Gr_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_vr_n4, Gr_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_vr_n4,
+      Gr_vr_cd])
 
 /-- `Γ^r_{vr}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_r_vr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gr_vr_n1 + Gr_vr_n2 - Gr_vr_n3 + Gr_vr_n4, Gr_vr_cd⟩) (Gr_vr))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gr_vr_n1, Gr_vr_n2, Gr_vr_n3, Gr_vr_n4, Gr_vr_cd, Gr_vr, δr_0, δr_1, δr_2,
-        δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gr_vr_n1, Gr_vr_n2, Gr_vr_n3, Gr_vr_n4, Gr_vr_cd, Gr_vr])
 
 /-! ### `Γ^r_{vx}` -/
 
@@ -772,9 +707,8 @@ theorem Gr_vx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δx gvv)) (⟨Gr_vx_n1, Gr_vx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_vx_n1, Gr_vx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_vx_n1,
+      Gr_vx_cd])
 
 /-- The numerator of `½ g^{rr} ∂_x g_{rv}` over the common denominator. -/
 def Gr_vx_n2 : ZExp 5 := 0
@@ -783,9 +717,8 @@ theorem Gr_vx_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irr * Frac.d δx gvr)) (⟨Gr_vx_n2, Gr_vx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_vx_n2, Gr_vx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_vx_n2,
+      Gr_vx_cd])
 
 /-- The numerator of `½ g^{rp} ∂_x g_{pv}` over the common denominator. -/
 def Gr_vx_n3 : ZExp 5 := -a ^ 2 * x * (a ^ 2 + r ^ 2) * (-2 * m * r + q ^ 2)
@@ -794,18 +727,14 @@ theorem Gr_vx_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δx gvp)) (⟨Gr_vx_n3, Gr_vx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_vx_n3, Gr_vx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_vx_n3,
+      Gr_vx_cd])
 
 /-- `Γ^r_{vx}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_r_vx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gr_vx_n1 + Gr_vx_n2 + Gr_vx_n3, Gr_vx_cd⟩) (Gr_vx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gr_vx_n1, Gr_vx_n2, Gr_vx_n3, Gr_vx_cd, Gr_vx, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gr_vx_n1, Gr_vx_n2, Gr_vx_n3, Gr_vx_cd, Gr_vx])
 
 /-! ### `Γ^r_{vp}` -/
 
@@ -824,18 +753,14 @@ theorem Gr_vp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irr * Frac.d δr gvp)) (⟨Gr_vp_n1, Gr_vp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_vp_n1, Gr_vp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_vp_n1,
+      Gr_vp_cd])
 
 /-- `Γ^r_{vp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_r_vp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gr_vp_n1, Gr_vp_cd⟩) (Gr_vp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gr_vp_n1, Gr_vp_cd, Gr_vp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gr_vp_n1, Gr_vp_cd, Gr_vp])
 
 /-! ### `Γ^r_{rr}` -/
 
@@ -852,9 +777,8 @@ theorem Gr_rr_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr gvr)) (⟨Gr_rr_n1, Gr_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_rr_n1, Gr_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_rr_n1,
+      Gr_rr_cd])
 
 /-- The numerator of `½ g^{rv} ∂_r g_{vr}` over the common denominator. -/
 def Gr_rr_n2 : ZExp 5 := 0
@@ -863,9 +787,8 @@ theorem Gr_rr_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr gvr)) (⟨Gr_rr_n2, Gr_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_rr_n2, Gr_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_rr_n2,
+      Gr_rr_cd])
 
 /-- The numerator of `½ g^{rp} ∂_r g_{pr}` over the common denominator. -/
 def Gr_rr_n3 : ZExp 5 := 0
@@ -874,9 +797,8 @@ theorem Gr_rr_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr grp)) (⟨Gr_rr_n3, Gr_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_rr_n3, Gr_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_rr_n3,
+      Gr_rr_cd])
 
 /-- The numerator of `½ g^{rp} ∂_r g_{pr}` over the common denominator. -/
 def Gr_rr_n4 : ZExp 5 := 0
@@ -885,18 +807,14 @@ theorem Gr_rr_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr grp)) (⟨Gr_rr_n4, Gr_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_rr_n4, Gr_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_rr_n4,
+      Gr_rr_cd])
 
 /-- `Γ^r_{rr}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_r_rr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gr_rr_n1 + Gr_rr_n2 + Gr_rr_n3 + Gr_rr_n4, Gr_rr_cd⟩) (Gr_rr))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gr_rr_n1, Gr_rr_n2, Gr_rr_n3, Gr_rr_n4, Gr_rr_cd, Gr_rr, δr_0, δr_1, δr_2,
-        δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gr_rr_n1, Gr_rr_n2, Gr_rr_n3, Gr_rr_n4, Gr_rr_cd, Gr_rr])
 
 /-! ### `Γ^r_{rx}` -/
 
@@ -913,9 +831,8 @@ theorem Gr_rx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δx gvr)) (⟨Gr_rx_n1, Gr_rx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_rx_n1, Gr_rx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_rx_n1,
+      Gr_rx_cd])
 
 /-- The numerator of `½ g^{rp} ∂_x g_{pr}` over the common denominator. -/
 def Gr_rx_n2 : ZExp 5 := a ^ 2 * x
@@ -924,18 +841,14 @@ theorem Gr_rx_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δx grp)) (⟨Gr_rx_n2, Gr_rx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_rx_n2, Gr_rx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_rx_n2,
+      Gr_rx_cd])
 
 /-- `Γ^r_{rx}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_r_rx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gr_rx_n1 + Gr_rx_n2, Gr_rx_cd⟩) (Gr_rx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gr_rx_n1, Gr_rx_n2, Gr_rx_cd, Gr_rx, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1,
-        δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gr_rx_n1, Gr_rx_n2, Gr_rx_cd, Gr_rx])
 
 /-! ### `Γ^r_{rp}` -/
 
@@ -954,9 +867,8 @@ theorem Gr_rp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δr gvp)) (⟨Gr_rp_n1, Gr_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_rp_n1, Gr_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_rp_n1,
+      Gr_rp_cd])
 
 /-- The numerator of `½ g^{rr} ∂_r g_{rp}` over the common denominator. -/
 def Gr_rp_n2 : ZExp 5 := 0
@@ -965,9 +877,8 @@ theorem Gr_rp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irr * Frac.d δr grp)) (⟨Gr_rp_n2, Gr_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_rp_n2, Gr_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_rp_n2,
+      Gr_rp_cd])
 
 /-- The numerator of `½ g^{rr} ∂_r g_{rp}` over the common denominator. -/
 def Gr_rp_n3 : ZExp 5 := 0
@@ -976,9 +887,8 @@ theorem Gr_rp_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irr * Frac.d δr grp)) (⟨Gr_rp_n3, Gr_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_rp_n3, Gr_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_rp_n3,
+      Gr_rp_cd])
 
 /-- The numerator of `½ g^{rp} ∂_r g_{pp}` over the common denominator. -/
 def Gr_rp_n4 : ZExp 5 := -a * (x - 1) * (x + 1) * (-a ^ 4 * m * x ^ 4 + a ^ 4 * m * x ^ 2 + a ^ 4 *
@@ -989,18 +899,14 @@ theorem Gr_rp_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr gpp)) (⟨Gr_rp_n4, Gr_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_rp_n4, Gr_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_rp_n4,
+      Gr_rp_cd])
 
 /-- `Γ^r_{rp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_r_rp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gr_rp_n1 + Gr_rp_n2 - Gr_rp_n3 + Gr_rp_n4, Gr_rp_cd⟩) (Gr_rp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gr_rp_n1, Gr_rp_n2, Gr_rp_n3, Gr_rp_n4, Gr_rp_cd, Gr_rp, δr_0, δr_1, δr_2,
-        δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gr_rp_n1, Gr_rp_n2, Gr_rp_n3, Gr_rp_n4, Gr_rp_cd, Gr_rp])
 
 /-! ### `Γ^r_{xx}` -/
 
@@ -1018,18 +924,14 @@ theorem Gr_xx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irr * Frac.d δr gxx)) (⟨Gr_xx_n1, Gr_xx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_xx_n1, Gr_xx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_xx_n1,
+      Gr_xx_cd])
 
 /-- `Γ^r_{xx}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_r_xx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gr_xx_n1, Gr_xx_cd⟩) (Gr_xx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gr_xx_n1, Gr_xx_cd, Gr_xx, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gr_xx_n1, Gr_xx_cd, Gr_xx])
 
 /-! ### `Γ^r_{xp}` -/
 
@@ -1046,9 +948,8 @@ theorem Gr_xp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivr * Frac.d δx gvp)) (⟨Gr_xp_n1, Gr_xp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_xp_n1, Gr_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_xp_n1,
+      Gr_xp_cd])
 
 /-- The numerator of `½ g^{rr} ∂_x g_{rp}` over the common denominator. -/
 def Gr_xp_n2 : ZExp 5 := a * x * (a ^ 2 * x ^ 2 + r ^ 2) ^ 2 * (a ^ 2 - 2 * m * r + q ^ 2 + r ^ 2)
@@ -1057,9 +958,8 @@ theorem Gr_xp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irr * Frac.d δx grp)) (⟨Gr_xp_n2, Gr_xp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_xp_n2, Gr_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_xp_n2,
+      Gr_xp_cd])
 
 /-- The numerator of `½ g^{rp} ∂_x g_{pp}` over the common denominator. -/
 def Gr_xp_n3 : ZExp 5 := -a * x * (a ^ 6 * x ^ 4 - 2 * a ^ 4 * m * r * x ^ 4 + 2 * a ^ 4 * m * r +
@@ -1071,18 +971,14 @@ theorem Gr_xp_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δx gpp)) (⟨Gr_xp_n3, Gr_xp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_xp_n3, Gr_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_xp_n3,
+      Gr_xp_cd])
 
 /-- `Γ^r_{xp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_r_xp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gr_xp_n1 + Gr_xp_n2 + Gr_xp_n3, Gr_xp_cd⟩) (Gr_xp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gr_xp_n1, Gr_xp_n2, Gr_xp_n3, Gr_xp_cd, Gr_xp, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gr_xp_n1, Gr_xp_n2, Gr_xp_n3, Gr_xp_cd, Gr_xp])
 
 /-! ### `Γ^r_{pp}` -/
 
@@ -1104,18 +1000,14 @@ theorem Gr_pp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irr * Frac.d δr gpp)) (⟨Gr_pp_n1, Gr_pp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gr_pp_n1, Gr_pp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gr_pp_n1,
+      Gr_pp_cd])
 
 /-- `Γ^r_{pp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_r_pp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gr_pp_n1, Gr_pp_cd⟩) (Gr_pp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gr_pp_n1, Gr_pp_cd, Gr_pp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gr_pp_n1, Gr_pp_cd, Gr_pp])
 
 /-! ### `Γ^x_{vv}` -/
 
@@ -1133,18 +1025,14 @@ theorem Gx_vv_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ixx * Frac.d δx gvv)) (⟨Gx_vv_n1, Gx_vv_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gx_vv_n1, Gx_vv_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gx_vv_n1,
+      Gx_vv_cd])
 
 /-- `Γ^x_{vv}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_x_vv :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gx_vv_n1, Gx_vv_cd⟩) (Gx_vv))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gx_vv_n1, Gx_vv_cd, Gx_vv, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gx_vv_n1, Gx_vv_cd, Gx_vv])
 
 /-! ### `Γ^x_{vr}` -/
 
@@ -1161,18 +1049,14 @@ theorem Gx_vr_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ixx * Frac.d δx gvr)) (⟨Gx_vr_n1, Gx_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gx_vr_n1, Gx_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gx_vr_n1,
+      Gx_vr_cd])
 
 /-- `Γ^x_{vr}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_x_vr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gx_vr_n1, Gx_vr_cd⟩) (Gx_vr))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gx_vr_n1, Gx_vr_cd, Gx_vr, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gx_vr_n1, Gx_vr_cd, Gx_vr])
 
 /-! ### `Γ^x_{vp}` -/
 
@@ -1190,18 +1074,14 @@ theorem Gx_vp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ixx * Frac.d δx gvp)) (⟨Gx_vp_n1, Gx_vp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gx_vp_n1, Gx_vp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gx_vp_n1,
+      Gx_vp_cd])
 
 /-- `Γ^x_{vp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_x_vp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gx_vp_n1, Gx_vp_cd⟩) (Gx_vp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gx_vp_n1, Gx_vp_cd, Gx_vp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gx_vp_n1, Gx_vp_cd, Gx_vp])
 
 /-! ### `Γ^x_{rx}` -/
 
@@ -1218,17 +1098,14 @@ theorem Gx_rx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ixx * Frac.d δr gxx)) (⟨Gx_rx_n1, Gx_rx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gx_rx_n1, Gx_rx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gx_rx_n1,
+      Gx_rx_cd])
 
 /-- `Γ^x_{rx}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_x_rx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gx_rx_n1, Gx_rx_cd⟩) (Gx_rx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gx_rx_n1, Gx_rx_cd, Gx_rx, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4])
+  derive_imp _ _ (by kn_ingoing_poly [Gx_rx_n1, Gx_rx_cd, Gx_rx])
 
 /-! ### `Γ^x_{rp}` -/
 
@@ -1245,18 +1122,14 @@ theorem Gx_rp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ixx * Frac.d δx grp)) (⟨Gx_rp_n1, Gx_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gx_rp_n1, Gx_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gx_rp_n1,
+      Gx_rp_cd])
 
 /-- `Γ^x_{rp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_x_rp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gx_rp_n1, Gx_rp_cd⟩) (Gx_rp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gx_rp_n1, Gx_rp_cd, Gx_rp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gx_rp_n1, Gx_rp_cd, Gx_rp])
 
 /-! ### `Γ^x_{xx}` -/
 
@@ -1273,9 +1146,8 @@ theorem Gx_xx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ixx * Frac.d δx gxx)) (⟨Gx_xx_n1, Gx_xx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gx_xx_n1, Gx_xx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gx_xx_n1,
+      Gx_xx_cd])
 
 /-- The numerator of `½ g^{xx} ∂_x g_{xx}` over the common denominator. -/
 def Gx_xx_n2 : ZExp 5 := -x * (a ^ 2 + r ^ 2)
@@ -1284,9 +1156,8 @@ theorem Gx_xx_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ixx * Frac.d δx gxx)) (⟨Gx_xx_n2, Gx_xx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gx_xx_n2, Gx_xx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gx_xx_n2,
+      Gx_xx_cd])
 
 /-- The numerator of `½ g^{xx} ∂_x g_{xx}` over the common denominator. -/
 def Gx_xx_n3 : ZExp 5 := -x * (a ^ 2 + r ^ 2)
@@ -1295,18 +1166,14 @@ theorem Gx_xx_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ixx * Frac.d δx gxx)) (⟨Gx_xx_n3, Gx_xx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gx_xx_n3, Gx_xx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gx_xx_n3,
+      Gx_xx_cd])
 
 /-- `Γ^x_{xx}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_x_xx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gx_xx_n1 + Gx_xx_n2 - Gx_xx_n3, Gx_xx_cd⟩) (Gx_xx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gx_xx_n1, Gx_xx_n2, Gx_xx_n3, Gx_xx_cd, Gx_xx, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gx_xx_n1, Gx_xx_n2, Gx_xx_n3, Gx_xx_cd, Gx_xx])
 
 /-! ### `Γ^x_{pp}` -/
 
@@ -1330,18 +1197,14 @@ theorem Gx_pp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ixx * Frac.d δx gpp)) (⟨Gx_pp_n1, Gx_pp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gx_pp_n1, Gx_pp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gx_pp_n1,
+      Gx_pp_cd])
 
 /-- `Γ^x_{pp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_x_pp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gx_pp_n1, Gx_pp_cd⟩) (Gx_pp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gx_pp_n1, Gx_pp_cd, Gx_pp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gx_pp_n1, Gx_pp_cd, Gx_pp])
 
 /-! ### `Γ^p_{vv}` -/
 
@@ -1359,18 +1222,14 @@ theorem Gp_vv_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr gvv)) (⟨Gp_vv_n1, Gp_vv_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_vv_n1, Gp_vv_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_vv_n1,
+      Gp_vv_cd])
 
 /-- `Γ^p_{vv}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_p_vv :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gp_vv_n1, Gp_vv_cd⟩) (Gp_vv))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gp_vv_n1, Gp_vv_cd, Gp_vv, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gp_vv_n1, Gp_vv_cd, Gp_vv])
 
 /-! ### `Γ^p_{vr}` -/
 
@@ -1387,9 +1246,8 @@ theorem Gp_vr_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δr gvv)) (⟨Gp_vr_n1, Gp_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_vr_n1, Gp_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_vr_n1,
+      Gp_vr_cd])
 
 /-- The numerator of `½ g^{pr} ∂_r g_{rv}` over the common denominator. -/
 def Gp_vr_n2 : ZExp 5 := 0
@@ -1398,9 +1256,8 @@ theorem Gp_vr_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr gvr)) (⟨Gp_vr_n2, Gp_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_vr_n2, Gp_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_vr_n2,
+      Gp_vr_cd])
 
 /-- The numerator of `½ g^{pr} ∂_r g_{vr}` over the common denominator. -/
 def Gp_vr_n3 : ZExp 5 := 0
@@ -1409,9 +1266,8 @@ theorem Gp_vr_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr gvr)) (⟨Gp_vr_n3, Gp_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_vr_n3, Gp_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_vr_n3,
+      Gp_vr_cd])
 
 /-- The numerator of `½ g^{pp} ∂_r g_{pv}` over the common denominator. -/
 def Gp_vr_n4 : ZExp 5 := -a * (a ^ 2 * m * x ^ 2 - m * r ^ 2 + q ^ 2 * r)
@@ -1420,18 +1276,14 @@ theorem Gp_vr_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ipp * Frac.d δr gvp)) (⟨Gp_vr_n4, Gp_vr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_vr_n4, Gp_vr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_vr_n4,
+      Gp_vr_cd])
 
 /-- `Γ^p_{vr}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_p_vr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gp_vr_n1 + Gp_vr_n2 - Gp_vr_n3 + Gp_vr_n4, Gp_vr_cd⟩) (Gp_vr))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gp_vr_n1, Gp_vr_n2, Gp_vr_n3, Gp_vr_n4, Gp_vr_cd, Gp_vr, δr_0, δr_1, δr_2,
-        δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gp_vr_n1, Gp_vr_n2, Gp_vr_n3, Gp_vr_n4, Gp_vr_cd, Gp_vr])
 
 /-! ### `Γ^p_{vx}` -/
 
@@ -1449,9 +1301,8 @@ theorem Gp_vx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δx gvv)) (⟨Gp_vx_n1, Gp_vx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_vx_n1, Gp_vx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_vx_n1,
+      Gp_vx_cd])
 
 /-- The numerator of `½ g^{pr} ∂_x g_{rv}` over the common denominator. -/
 def Gp_vx_n2 : ZExp 5 := 0
@@ -1460,9 +1311,8 @@ theorem Gp_vx_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δx gvr)) (⟨Gp_vx_n2, Gp_vx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_vx_n2, Gp_vx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_vx_n2,
+      Gp_vx_cd])
 
 /-- The numerator of `½ g^{pp} ∂_x g_{pv}` over the common denominator. -/
 def Gp_vx_n3 : ZExp 5 := a * x * (a ^ 2 + r ^ 2) * (-2 * m * r + q ^ 2)
@@ -1471,18 +1321,14 @@ theorem Gp_vx_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ipp * Frac.d δx gvp)) (⟨Gp_vx_n3, Gp_vx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_vx_n3, Gp_vx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_vx_n3,
+      Gp_vx_cd])
 
 /-- `Γ^p_{vx}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_p_vx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gp_vx_n1 + Gp_vx_n2 + Gp_vx_n3, Gp_vx_cd⟩) (Gp_vx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gp_vx_n1, Gp_vx_n2, Gp_vx_n3, Gp_vx_cd, Gp_vx, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gp_vx_n1, Gp_vx_n2, Gp_vx_n3, Gp_vx_cd, Gp_vx])
 
 /-! ### `Γ^p_{vp}` -/
 
@@ -1500,18 +1346,14 @@ theorem Gp_vp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr gvp)) (⟨Gp_vp_n1, Gp_vp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_vp_n1, Gp_vp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_vp_n1,
+      Gp_vp_cd])
 
 /-- `Γ^p_{vp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_p_vp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gp_vp_n1, Gp_vp_cd⟩) (Gp_vp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gp_vp_n1, Gp_vp_cd, Gp_vp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gp_vp_n1, Gp_vp_cd, Gp_vp])
 
 /-! ### `Γ^p_{rr}` -/
 
@@ -1528,9 +1370,8 @@ theorem Gp_rr_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δr gvr)) (⟨Gp_rr_n1, Gp_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_rr_n1, Gp_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_rr_n1,
+      Gp_rr_cd])
 
 /-- The numerator of `½ g^{pv} ∂_r g_{vr}` over the common denominator. -/
 def Gp_rr_n2 : ZExp 5 := 0
@@ -1539,9 +1380,8 @@ theorem Gp_rr_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δr gvr)) (⟨Gp_rr_n2, Gp_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_rr_n2, Gp_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_rr_n2,
+      Gp_rr_cd])
 
 /-- The numerator of `½ g^{pp} ∂_r g_{pr}` over the common denominator. -/
 def Gp_rr_n3 : ZExp 5 := 0
@@ -1550,9 +1390,8 @@ theorem Gp_rr_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ipp * Frac.d δr grp)) (⟨Gp_rr_n3, Gp_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_rr_n3, Gp_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_rr_n3,
+      Gp_rr_cd])
 
 /-- The numerator of `½ g^{pp} ∂_r g_{pr}` over the common denominator. -/
 def Gp_rr_n4 : ZExp 5 := 0
@@ -1561,18 +1400,14 @@ theorem Gp_rr_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ipp * Frac.d δr grp)) (⟨Gp_rr_n4, Gp_rr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_rr_n4, Gp_rr_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_rr_n4,
+      Gp_rr_cd])
 
 /-- `Γ^p_{rr}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_p_rr :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gp_rr_n1 + Gp_rr_n2 + Gp_rr_n3 + Gp_rr_n4, Gp_rr_cd⟩) (Gp_rr))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gp_rr_n1, Gp_rr_n2, Gp_rr_n3, Gp_rr_n4, Gp_rr_cd, Gp_rr, δr_0, δr_1, δr_2,
-        δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gp_rr_n1, Gp_rr_n2, Gp_rr_n3, Gp_rr_n4, Gp_rr_cd, Gp_rr])
 
 /-! ### `Γ^p_{rx}` -/
 
@@ -1589,9 +1424,8 @@ theorem Gp_rx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δx gvr)) (⟨Gp_rx_n1, Gp_rx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_rx_n1, Gp_rx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_rx_n1,
+      Gp_rx_cd])
 
 /-- The numerator of `½ g^{pp} ∂_x g_{pr}` over the common denominator. -/
 def Gp_rx_n2 : ZExp 5 := -a * x
@@ -1600,18 +1434,14 @@ theorem Gp_rx_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ipp * Frac.d δx grp)) (⟨Gp_rx_n2, Gp_rx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_rx_n2, Gp_rx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_rx_n2,
+      Gp_rx_cd])
 
 /-- `Γ^p_{rx}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_p_rx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gp_rx_n1 + Gp_rx_n2, Gp_rx_cd⟩) (Gp_rx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gp_rx_n1, Gp_rx_n2, Gp_rx_cd, Gp_rx, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1,
-        δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gp_rx_n1, Gp_rx_n2, Gp_rx_cd, Gp_rx])
 
 /-! ### `Γ^p_{rp}` -/
 
@@ -1628,9 +1458,8 @@ theorem Gp_rp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δr gvp)) (⟨Gp_rp_n1, Gp_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_rp_n1, Gp_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_rp_n1,
+      Gp_rp_cd])
 
 /-- The numerator of `½ g^{pr} ∂_r g_{rp}` over the common denominator. -/
 def Gp_rp_n2 : ZExp 5 := 0
@@ -1639,9 +1468,8 @@ theorem Gp_rp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr grp)) (⟨Gp_rp_n2, Gp_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_rp_n2, Gp_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_rp_n2,
+      Gp_rp_cd])
 
 /-- The numerator of `½ g^{pr} ∂_r g_{rp}` over the common denominator. -/
 def Gp_rp_n3 : ZExp 5 := 0
@@ -1650,9 +1478,8 @@ theorem Gp_rp_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr grp)) (⟨Gp_rp_n3, Gp_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_rp_n3, Gp_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_rp_n3,
+      Gp_rp_cd])
 
 /-- The numerator of `½ g^{pp} ∂_r g_{pp}` over the common denominator. -/
 def Gp_rp_n4 : ZExp 5 := -a ^ 4 * m * x ^ 4 + a ^ 4 * m * x ^ 2 + a ^ 4 * r * x ^ 4 + a ^ 2 * m * r
@@ -1663,18 +1490,14 @@ theorem Gp_rp_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ipp * Frac.d δr gpp)) (⟨Gp_rp_n4, Gp_rp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_rp_n4, Gp_rp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_rp_n4,
+      Gp_rp_cd])
 
 /-- `Γ^p_{rp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_p_rp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gp_rp_n1 + Gp_rp_n2 - Gp_rp_n3 + Gp_rp_n4, Gp_rp_cd⟩) (Gp_rp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gp_rp_n1, Gp_rp_n2, Gp_rp_n3, Gp_rp_n4, Gp_rp_cd, Gp_rp, δr_0, δr_1, δr_2,
-        δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gp_rp_n1, Gp_rp_n2, Gp_rp_n3, Gp_rp_n4, Gp_rp_cd, Gp_rp])
 
 /-! ### `Γ^p_{xx}` -/
 
@@ -1691,18 +1514,14 @@ theorem Gp_xx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr gxx)) (⟨Gp_xx_n1, Gp_xx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_xx_n1, Gp_xx_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_xx_n1,
+      Gp_xx_cd])
 
 /-- `Γ^p_{xx}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_p_xx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gp_xx_n1, Gp_xx_cd⟩) (Gp_xx))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gp_xx_n1, Gp_xx_cd, Gp_xx, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gp_xx_n1, Gp_xx_cd, Gp_xx])
 
 /-! ### `Γ^p_{xp}` -/
 
@@ -1721,9 +1540,8 @@ theorem Gp_xp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ivp * Frac.d δx gvp)) (⟨Gp_xp_n1, Gp_xp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_xp_n1, Gp_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_xp_n1,
+      Gp_xp_cd])
 
 /-- The numerator of `½ g^{pr} ∂_x g_{rp}` over the common denominator. -/
 def Gp_xp_n2 : ZExp 5 := a ^ 2 * x * (x - 1) * (x + 1) * (a ^ 2 * x ^ 2 + r ^ 2) ^ 2
@@ -1732,9 +1550,8 @@ theorem Gp_xp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δx grp)) (⟨Gp_xp_n2, Gp_xp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_xp_n2, Gp_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_xp_n2,
+      Gp_xp_cd])
 
 /-- The numerator of `½ g^{pp} ∂_x g_{pp}` over the common denominator. -/
 def Gp_xp_n3 : ZExp 5 := x * (a ^ 6 * x ^ 4 - 2 * a ^ 4 * m * r * x ^ 4 + 2 * a ^ 4 * m * r + a ^ 4
@@ -1746,18 +1563,14 @@ theorem Gp_xp_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (ipp * Frac.d δx gpp)) (⟨Gp_xp_n3, Gp_xp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_xp_n3, Gp_xp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_xp_n3,
+      Gp_xp_cd])
 
 /-- `Γ^p_{xp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_p_xp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Gp_xp_n1 + Gp_xp_n2 + Gp_xp_n3, Gp_xp_cd⟩) (Gp_xp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gp_xp_n1, Gp_xp_n2, Gp_xp_n3, Gp_xp_cd, Gp_xp, δr_0, δr_1, δr_2, δr_3, δr_4,
-        δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gp_xp_n1, Gp_xp_n2, Gp_xp_n3, Gp_xp_cd, Gp_xp])
 
 /-! ### `Γ^p_{pp}` -/
 
@@ -1778,17 +1591,13 @@ theorem Gp_pp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.half (irp * Frac.d δr gpp)) (⟨Gp_pp_n1, Gp_pp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp,
-        Dl, Gp_pp_n1, Gp_pp_cd, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_ingoing_poly [gvv, gvr, gvp, grp, gpp, gxx, ivv, ivr, ivp, irr, irp, ixx, ipp, Sg, sx, Pp, Dl, Gp_pp_n1,
+      Gp_pp_cd])
 
 /-- `Γ^p_{pp}`: the signed sum of its terms is the reduced fraction. -/
 theorem christoffel_p_pp :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨0 - Gp_pp_n1, Gp_pp_cd⟩) (Gp_pp))) :=
-  derive_imp _ _ (by
-    frac_poly R ρ h [Gp_pp_n1, Gp_pp_cd, Gp_pp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2,
-        δx_3, δx_4]
-    ring)
+  derive_imp _ _ (by kn_ingoing_poly [Gp_pp_n1, Gp_pp_cd, Gp_pp])
 
 end LeanProofs.IPRA.Geometry.KerrNewmanIngoingConnection

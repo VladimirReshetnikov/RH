@@ -78,6 +78,26 @@ theorem δx_2 : δx 2 = 0 := rfl
 theorem δx_3 : δx 3 = 0 := rfl
 theorem δx_4 : δx 4 = 0 := rfl
 
+/-- Normalize a rational identity using the Maxwell-chart derivations `δr`, `δx`
+and close the cleared polynomial equality by `ring`. -/
+syntax "kn_maxwell_poly" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+macro_rules
+  | `(tactic| kn_maxwell_poly $[[$ls,*]]?) => do
+    let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+      | some ls => ls.getElems
+      | none => #[]
+    `(tactic| (frac_poly R ρ h [
+        LeanProofs.IPRA.Geometry.KerrNewmanMaxwell.δr_0,
+        LeanProofs.IPRA.Geometry.KerrNewmanMaxwell.δr_1,
+        LeanProofs.IPRA.Geometry.KerrNewmanMaxwell.δr_2,
+        LeanProofs.IPRA.Geometry.KerrNewmanMaxwell.δr_3,
+        LeanProofs.IPRA.Geometry.KerrNewmanMaxwell.δr_4,
+        LeanProofs.IPRA.Geometry.KerrNewmanMaxwell.δx_0,
+        LeanProofs.IPRA.Geometry.KerrNewmanMaxwell.δx_1,
+        LeanProofs.IPRA.Geometry.KerrNewmanMaxwell.δx_2,
+        LeanProofs.IPRA.Geometry.KerrNewmanMaxwell.δx_3,
+        LeanProofs.IPRA.Geometry.KerrNewmanMaxwell.δx_4, $extra,*]; all_goals ring))
+
 /-- `Σ = r² + a² x²`. -/
 def Sg : ZExp 5 := r ^ 2 + a ^ 2 * x ^ 2
 /-- `s = 1 − x²`. -/
@@ -143,9 +163,8 @@ def EB2 : Frac 5 := Ef * Ef + Bf * Bf
 
 /-- Certificates of the hand-written statements of this module. -/
 macro "mx_poly" : tactic =>
-  `(tactic| (frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx,
-      itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, EB2, En, Bn, Sg, sx, Pp,
-      δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]; ring))
+  `(tactic| kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx,
+      itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, EB2, En, Bn, Sg, sx, Pp])
 
 /-- `F_rt = ∂_r A_t = E`. -/
 theorem field_rt :
@@ -254,10 +273,8 @@ theorem Ttt_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Frt * irr * Frt)) (⟨Ttt_n1, Ttt_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttt_n1, Ttt_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttt_n1, Ttt_cd])
 
 /-- The numerator of `2 F_{tx} g^{xx} F_{tx}` over the common denominator. -/
 def Ttt_n2 : ZExp 5 := -8 * a ^ 4 * q ^ 2 * r ^ 2 * x ^ 2 * (x - 1) * (x + 1)
@@ -266,10 +283,8 @@ theorem Ttt_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Fxt * ixx * Fxt)) (⟨Ttt_n2, Ttt_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttt_n2, Ttt_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttt_n2, Ttt_cd])
 
 /-- The numerator of `½ g_{tt} F_{αβ} F^{αβ} = g_{tt} (𝓑² − E²)` over the common denominator. -/
 def Ttt_n3 : ZExp 5 := q ^ 2 * (a ^ 2 * x ^ 2 - a ^ 2 + d) * (a ^ 2 * x ^ 2 - 2 * a * r * x - r ^
@@ -279,10 +294,8 @@ theorem Ttt_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gtt * (Bf * Bf - Ef * Ef)) (⟨Ttt_n3, Ttt_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttt_n3, Ttt_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttt_n3, Ttt_cd])
 
 /-- `T_{tt}` (`eq:stress` in coordinates): the signed sum of its terms is `EB2 * (⟨d, Sg⟩ + ⟨sx * a
 ^ 2, Sg⟩)`. -/
@@ -291,10 +304,8 @@ theorem stress_tt :
       (imp [] (Frac.eqn (⟨Ttt_n1 + Ttt_n2 - Ttt_n3, Ttt_cd⟩) (EB2 * (⟨d, Sg⟩ + ⟨sx * a ^ 2, Sg⟩))))
           :=
   derive_imp _ _ (by
-    frac_poly R ρ h [Ttt_n1, Ttt_n2, Ttt_n3, Ttt_cd, EB2, At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt,
-        gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, δr_0,
-        δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [Ttt_n1, Ttt_n2, Ttt_n3, Ttt_cd, EB2, At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr,
+      gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp])
 
 /-! ## The entry `T_{tp}` -/
 
@@ -308,10 +319,8 @@ theorem Ttp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Frt * irr * Frp)) (⟨Ttp_n1, Ttp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttp_n1, Ttp_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttp_n1, Ttp_cd])
 
 /-- The numerator of `2 F_{tx} g^{xx} F_{px}` over the common denominator. -/
 def Ttp_n2 : ZExp 5 := 8 * a ^ 3 * q ^ 2 * r ^ 2 * x ^ 2 * (a ^ 2 + r ^ 2) * (x - 1) * (x + 1)
@@ -320,10 +329,8 @@ theorem Ttp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Fxt * ixx * Fxp)) (⟨Ttp_n2, Ttp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttp_n2, Ttp_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttp_n2, Ttp_cd])
 
 /-- The numerator of `½ g_{tp} F_{αβ} F^{αβ} = g_{tp} (𝓑² − E²)` over the common denominator. -/
 def Ttp_n3 : ZExp 5 := -a * q ^ 2 * (x - 1) * (x + 1) * (a ^ 2 - d + r ^ 2) * (a ^ 2 * x ^ 2 - 2 *
@@ -333,10 +340,8 @@ theorem Ttp_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gtp * (Bf * Bf - Ef * Ef)) (⟨Ttp_n3, Ttp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttp_n3, Ttp_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Ttp_n3, Ttp_cd])
 
 /-- `T_{tp}` (`eq:stress` in coordinates): the signed sum of its terms is `-(EB2 * (⟨d * a * sx,
 Sg⟩ + ⟨sx * a * Pp, Sg⟩))`. -/
@@ -345,10 +350,8 @@ theorem stress_tp :
       (imp [] (Frac.eqn (⟨Ttp_n1 + Ttp_n2 - Ttp_n3, Ttp_cd⟩) (-(EB2 * (⟨d * a * sx, Sg⟩ + ⟨sx * a *
           Pp, Sg⟩))))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [Ttp_n1, Ttp_n2, Ttp_n3, Ttp_cd, EB2, At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt,
-        gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, δr_0,
-        δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [Ttp_n1, Ttp_n2, Ttp_n3, Ttp_cd, EB2, At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr,
+      gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp])
 
 /-! ## The entry `T_{rr}` -/
 
@@ -363,10 +366,8 @@ theorem Trr_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Frt * itt * Frt)) (⟨Trr_n1, Trr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trr_n1, Trr_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trr_n1, Trr_cd])
 
 /-- The numerator of `2 F_{rt} g^{tp} F_{rp}` over the common denominator. -/
 def Trr_n2 : ZExp 5 := -2 * a ^ 2 * q ^ 2 * (x - 1) * (x + 1) * (a * x - r) ^ 2 * (a * x + r) ^ 2 *
@@ -376,10 +377,8 @@ theorem Trr_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Frt * itp * Frp)) (⟨Trr_n2, Trr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trr_n2, Trr_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trr_n2, Trr_cd])
 
 /-- The numerator of `2 F_{rp} g^{pt} F_{rt}` over the common denominator. -/
 def Trr_n3 : ZExp 5 := -2 * a ^ 2 * q ^ 2 * (x - 1) * (x + 1) * (a * x - r) ^ 2 * (a * x + r) ^ 2 *
@@ -389,10 +388,8 @@ theorem Trr_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Frp * itp * Frt)) (⟨Trr_n3, Trr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trr_n3, Trr_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trr_n3, Trr_cd])
 
 /-- The numerator of `2 F_{rp} g^{pp} F_{rp}` over the common denominator. -/
 def Trr_n4 : ZExp 5 := -2 * a ^ 2 * q ^ 2 * (x - 1) * (x + 1) * (a * x - r) ^ 2 * (a * x + r) ^ 2 *
@@ -402,10 +399,8 @@ theorem Trr_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Frp * ipp * Frp)) (⟨Trr_n4, Trr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trr_n4, Trr_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trr_n4, Trr_cd])
 
 /-- The numerator of `½ g_{rr} F_{αβ} F^{αβ} = g_{rr} (𝓑² − E²)` over the common denominator. -/
 def Trr_n5 : ZExp 5 := -q ^ 2 * (a ^ 2 * x ^ 2 + r ^ 2) ^ 2 * (a ^ 2 * x ^ 2 - 2 * a * r * x - r ^
@@ -415,10 +410,8 @@ theorem Trr_t5 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (grr * (Bf * Bf - Ef * Ef)) (⟨Trr_n5, Trr_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trr_n5, Trr_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trr_n5, Trr_cd])
 
 /-- `T_{rr}` (`eq:stress` in coordinates): the signed sum of its terms is `-(EB2 * ⟨Sg, d⟩)`. -/
 theorem stress_rr :
@@ -426,10 +419,8 @@ theorem stress_rr :
       (imp [] (Frac.eqn (⟨Trr_n1 + Trr_n2 + Trr_n3 + Trr_n4 - Trr_n5, Trr_cd⟩) (-(EB2 * ⟨Sg, d⟩))))
           :=
   derive_imp _ _ (by
-    frac_poly R ρ h [Trr_n1, Trr_n2, Trr_n3, Trr_n4, Trr_n5, Trr_cd, EB2, At, Ap, Ef, Bf, Frt, Frp,
-        Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg,
-        sx, Pp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [Trr_n1, Trr_n2, Trr_n3, Trr_n4, Trr_n5, Trr_cd, EB2, At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt,
+      gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp])
 
 /-! ## The entry `T_{rx}` -/
 
@@ -444,10 +435,8 @@ theorem Trx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Frt * itt * Fxt)) (⟨Trx_n1, Trx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trx_n1, Trx_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trx_n1, Trx_cd])
 
 /-- The numerator of `2 F_{rt} g^{tp} F_{xp}` over the common denominator. -/
 def Trx_n2 : ZExp 5 := -4 * a ^ 2 * q ^ 2 * r * x * (a ^ 2 + r ^ 2) * (a * x - r) * (a * x + r) *
@@ -457,10 +446,8 @@ theorem Trx_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Frt * itp * Fxp)) (⟨Trx_n2, Trx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trx_n2, Trx_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trx_n2, Trx_cd])
 
 /-- The numerator of `2 F_{rp} g^{pt} F_{xt}` over the common denominator. -/
 def Trx_n3 : ZExp 5 := 4 * a ^ 4 * q ^ 2 * r * x * (x - 1) * (x + 1) * (a * x - r) * (a * x + r) *
@@ -470,10 +457,8 @@ theorem Trx_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Frp * itp * Fxt)) (⟨Trx_n3, Trx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trx_n3, Trx_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trx_n3, Trx_cd])
 
 /-- The numerator of `2 F_{rp} g^{pp} F_{xp}` over the common denominator. -/
 def Trx_n4 : ZExp 5 := -4 * a ^ 2 * q ^ 2 * r * x * (a ^ 2 + r ^ 2) * (a * x - r) * (a * x + r) *
@@ -483,20 +468,16 @@ theorem Trx_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Frp * ipp * Fxp)) (⟨Trx_n4, Trx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trx_n4, Trx_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Trx_n4, Trx_cd])
 
 /-- `T_{rx}` (`eq:stress` in coordinates): the signed sum of its terms is `Frac.ofZ 0`. -/
 theorem stress_rx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Trx_n1 + Trx_n2 + Trx_n3 + Trx_n4, Trx_cd⟩) (Frac.ofZ 0))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [Trx_n1, Trx_n2, Trx_n3, Trx_n4, Trx_cd, EB2, At, Ap, Ef, Bf, Frt, Frp, Fxt,
-        Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx,
-        Pp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [Trx_n1, Trx_n2, Trx_n3, Trx_n4, Trx_cd, EB2, At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp,
+      gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp])
 
 /-! ## The entry `T_{xx}` -/
 
@@ -511,10 +492,8 @@ theorem Txx_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Fxt * itt * Fxt)) (⟨Txx_n1, Txx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Txx_n1, Txx_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Txx_n1, Txx_cd])
 
 /-- The numerator of `2 F_{xt} g^{tp} F_{xp}` over the common denominator. -/
 def Txx_n2 : ZExp 5 := 8 * a ^ 4 * q ^ 2 * r ^ 2 * x ^ 2 * (a ^ 2 + r ^ 2) * (x - 1) * (x + 1) * (a
@@ -524,10 +503,8 @@ theorem Txx_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Fxt * itp * Fxp)) (⟨Txx_n2, Txx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Txx_n2, Txx_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Txx_n2, Txx_cd])
 
 /-- The numerator of `2 F_{xp} g^{pt} F_{xt}` over the common denominator. -/
 def Txx_n3 : ZExp 5 := 8 * a ^ 4 * q ^ 2 * r ^ 2 * x ^ 2 * (a ^ 2 + r ^ 2) * (x - 1) * (x + 1) * (a
@@ -537,10 +514,8 @@ theorem Txx_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Fxp * itp * Fxt)) (⟨Txx_n3, Txx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Txx_n3, Txx_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Txx_n3, Txx_cd])
 
 /-- The numerator of `2 F_{xp} g^{pp} F_{xp}` over the common denominator. -/
 def Txx_n4 : ZExp 5 := -8 * a ^ 2 * q ^ 2 * r ^ 2 * x ^ 2 * (a ^ 2 + r ^ 2) ^ 2 * (a ^ 2 * x ^ 2 -
@@ -550,10 +525,8 @@ theorem Txx_t4 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Fxp * ipp * Fxp)) (⟨Txx_n4, Txx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Txx_n4, Txx_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Txx_n4, Txx_cd])
 
 /-- The numerator of `½ g_{xx} F_{αβ} F^{αβ} = g_{xx} (𝓑² − E²)` over the common denominator. -/
 def Txx_n5 : ZExp 5 := d * q ^ 2 * (a ^ 2 * x ^ 2 + r ^ 2) ^ 2 * (a ^ 2 * x ^ 2 - 2 * a * r * x - r
@@ -563,20 +536,16 @@ theorem Txx_t5 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gxx * (Bf * Bf - Ef * Ef)) (⟨Txx_n5, Txx_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Txx_n5, Txx_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Txx_n5, Txx_cd])
 
 /-- `T_{xx}` (`eq:stress` in coordinates): the signed sum of its terms is `EB2 * ⟨Sg, sx⟩`. -/
 theorem stress_xx :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (⟨Txx_n1 + Txx_n2 + Txx_n3 + Txx_n4 - Txx_n5, Txx_cd⟩) (EB2 * ⟨Sg, sx⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [Txx_n1, Txx_n2, Txx_n3, Txx_n4, Txx_n5, Txx_cd, EB2, At, Ap, Ef, Bf, Frt, Frp,
-        Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg,
-        sx, Pp, δr_0, δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [Txx_n1, Txx_n2, Txx_n3, Txx_n4, Txx_n5, Txx_cd, EB2, At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt,
+      gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp])
 
 /-! ## The entry `T_{pp}` -/
 
@@ -591,10 +560,8 @@ theorem Tpp_t1 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Frp * irr * Frp)) (⟨Tpp_n1, Tpp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Tpp_n1, Tpp_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Tpp_n1, Tpp_cd])
 
 /-- The numerator of `2 F_{px} g^{xx} F_{px}` over the common denominator. -/
 def Tpp_n2 : ZExp 5 := -8 * a ^ 2 * q ^ 2 * r ^ 2 * x ^ 2 * (a ^ 2 + r ^ 2) ^ 2 * (x - 1) * (x + 1)
@@ -603,10 +570,8 @@ theorem Tpp_t2 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (Frac.ofZ 2 * (Fxp * ixx * Fxp)) (⟨Tpp_n2, Tpp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Tpp_n2, Tpp_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Tpp_n2, Tpp_cd])
 
 /-- The numerator of `½ g_{pp} F_{αβ} F^{αβ} = g_{pp} (𝓑² − E²)` over the common denominator. -/
 def Tpp_n3 : ZExp 5 := q ^ 2 * (x - 1) * (x + 1) * (a ^ 2 * x ^ 2 - 2 * a * r * x - r ^ 2) * (a ^ 2
@@ -617,10 +582,8 @@ theorem Tpp_t3 :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ (2 * 5)
       (imp [] (Frac.eqn (gpp * (Bf * Bf - Ef * Ef)) (⟨Tpp_n3, Tpp_cd⟩))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp,
-        irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Tpp_n3, Tpp_cd, δr_0, δr_1, δr_2, δr_3,
-        δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt,
+      Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, Tpp_n3, Tpp_cd])
 
 /-- `T_{pp}` (`eq:stress` in coordinates): the signed sum of its terms is `EB2 * (⟨d * a ^ 2 * sx ^
 2, Sg⟩ + ⟨sx * Pp ^ 2, Sg⟩)`. -/
@@ -629,10 +592,8 @@ theorem stress_pp :
       (imp [] (Frac.eqn (⟨Tpp_n1 + Tpp_n2 - Tpp_n3, Tpp_cd⟩) (EB2 * (⟨d * a ^ 2 * sx ^ 2, Sg⟩ + ⟨sx
           * Pp ^ 2, Sg⟩)))) :=
   derive_imp _ _ (by
-    frac_poly R ρ h [Tpp_n1, Tpp_n2, Tpp_n3, Tpp_cd, EB2, At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt,
-        gtp, gpp, grr, gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp, δr_0,
-        δr_1, δr_2, δr_3, δr_4, δx_0, δx_1, δx_2, δx_3, δx_4]
-    ring)
+      kn_maxwell_poly [Tpp_n1, Tpp_n2, Tpp_n3, Tpp_cd, EB2, At, Ap, Ef, Bf, Frt, Frp, Fxt, Fxp, gtt, gtp, gpp, grr,
+      gxx, itt, itp, ipp, irr, ixx, Urt, Urp, Uxt, Uxp, En, Bn, Sg, sx, Pp])
 
 
 end LeanProofs.IPRA.Geometry.KerrNewmanMaxwell
