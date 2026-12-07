@@ -22,14 +22,12 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianImaginaryNameConjugation (imaginarySamples)
-open GaussianNameArithmetic (addF addData add_equivalent add_fast multiplyF multiplyData)
+open GaussianNameArithmetic (addF addData add_equivalent multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_to_diagonal)
 open GaussianNameRingLaws (negativeF negativeData)
-open GaussianRadiusExponentialName (input)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents
-  canonical_unique represents_congr)
-open GaussianRightHalfPlaneArgument (smallF smallData small_input small_regular small_bound
-  half_bounded largeF largeData radius)
+open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents canonical_unique represents_congr)
+open GaussianRightHalfPlaneArgument (smallF smallData small_input small_regular half_bounded largeF largeData
+  radius)
 open GaussianRightHalfPlaneArgumentAxis (small_axis)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

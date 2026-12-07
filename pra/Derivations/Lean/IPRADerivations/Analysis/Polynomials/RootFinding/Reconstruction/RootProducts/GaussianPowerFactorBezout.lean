@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianPowerFactorBezout
 open_ipra
 open GaussianExactMonicSampleSeparation (bezoutIdentity)
 open GaussianGammaHarmonicIncrement (reciprocalPoint)
-open GaussianRationalHorner (evaluate horner_canonical qadd qmul qadd_canonical)
+open GaussianRationalHorner (evaluate qadd qmul qadd_canonical)
 open GaussianRationalHornerDerivative (prefixF)
 open GaussianRationalNaturalScale (natScale natScale_as_product subst_natScale)
 open GaussianRationalEulerDerivative (eulerCoefficients euler_length euler_evaluation)
@@ -21,7 +21,7 @@ open GaussianRationalCoefficientScaling (scaled scaled_length evaluation_lineari
 open GaussianRationalMetric (qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
+open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalPolynomialProduct (product product_evaluation)
 open GaussianRationalPolynomialProductDerivative (product_derivative)
 open GaussianCoefficientL1 (subCoefficients)

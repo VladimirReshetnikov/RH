@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaDeflatedPrefixTaylor
 open_ipra
 open GaussianGammaHigherCoefficientName (sample)
 open GaussianGammaCanonicalPrefixTaylor (canonicalTerm canonicalPrefix taylor)
-open GaussianRationalHorner (qmul qadd qzero qmul_canonical)
+open GaussianRationalHorner (qmul qadd qzero)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qzero_add qmul_zero_left qmul_zero_right)
 open GaussianRationalReciprocal (power power_zero power_succ)
 

@@ -20,8 +20,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaCanonicalRecurrenceName
 open_ipra
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalNaturalScale (natScale)
-open GaussianGammaHigherCoefficientName (sample)
 open GaussianGammaRecurrenceSourceObservations (denominator_positive)
 open GaussianGammaCanonicalRecurrenceTerms (canonicalSum queryFactor)
 open GaussianGammaCanonicalRecurrenceObservations (numerator original_canonical_coefficient_recurrence_error)

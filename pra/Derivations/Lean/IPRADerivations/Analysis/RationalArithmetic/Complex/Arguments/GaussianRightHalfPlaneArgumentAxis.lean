@@ -19,16 +19,15 @@ open GaussianArctangentExponentialPrefix (prefixValue prefix_zero at_pi_observat
 open GaussianArctangentExtensionAxis (prefix_axis_at)
 open GaussianArctangentPartialQuadrature (mesh clearing)
 open GaussianArctangentQuarterExponential (quarterF)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianImaginaryNameConjugation (imaginarySamples)
-open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm)
+open GaussianNameEquivalence (crossEquivalent cross_trans)
 open GaussianNameRingLaws (negativeF negativeData)
-open GaussianRationalHorner (qadd qmul qzero)
-open GaussianRationalMetric (qnegative qsub)
+open GaussianRationalHorner (qadd qzero)
+open GaussianRationalMetric (qnegative)
 open GaussianRightHalfPlaneArgument
 open RationalArithmetic (add multiply negative)
 open RationalAlgebra (add_congr multiply_congr negative_congr)
-open RationalGaussianEmbedding (embed scalarZero scalar_zero_represents)
+open RationalGaussianEmbedding (scalarZero scalar_zero_represents)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

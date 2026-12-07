@@ -25,7 +25,6 @@ open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianVandermondeNewtonPolynomials
   (differenceBody differenceData differenceProduct difference_body_at difference_succ subst_differenceData)
 open GaussianReconstructedRootCofactorBound (suffix_value_bound)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "entry" => Foundations.MasterCertificate.entry

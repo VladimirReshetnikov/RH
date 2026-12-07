@@ -23,7 +23,7 @@ open LeanProofs.IPRA.Analysis.GaussianGeneralPolynomialSamples (sourceInput subs
 open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (pointCN)
 open LeanProofs.IPRA.Analysis.GaussianRootApproximationWitness (pointBounds)
 open LeanProofs.IPRA.Analysis.GaussianNameEquivalence (crossEquivalent)
-open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded distanceBounded)
+open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded)
 open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit unit_positive)
 open LeanProofs.IPRA.Analysis.GaussianGeneralPolynomialValueName (programZero)
 

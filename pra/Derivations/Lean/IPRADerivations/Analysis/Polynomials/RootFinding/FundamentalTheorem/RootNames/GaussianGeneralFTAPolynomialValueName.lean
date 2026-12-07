@@ -18,8 +18,8 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianGeneralFTAPolynomialValueName
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianGeneralFTAConstants (R K H L)
-open LeanProofs.IPRA.Analysis.GaussianGeneralFTATrajectory (alpha M J)
+open LeanProofs.IPRA.Analysis.GaussianGeneralFTAConstants (R)
+open LeanProofs.IPRA.Analysis.GaussianGeneralFTATrajectory (alpha M)
 open LeanProofs.IPRA.Analysis.GaussianGeneralFTARootName (beta)
 open LeanProofs.IPRA.Analysis.GaussianGeneralPolynomialSamples (sourceInput sample)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (evaluate canonical positive_product)

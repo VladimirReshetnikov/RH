@@ -21,8 +21,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaFixedCoefficientRecurrence
 open_ipra
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalCoefficientRecursion (priorTerm priorBody)
-open GaussianRationalLowCoefficientConvolution (data)
+open GaussianRationalCoefficientRecursion (priorTerm)
 open GaussianRationalNaturalScale (natScale natScale_congr)
 open GaussianGammaReciprocalDegreeCells (degree)
 open GaussianGammaFiniteCoefficientStability (fixedCoefficient)

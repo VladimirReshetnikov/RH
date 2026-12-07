@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.Analysis.RationalMonicEmbeddingSlackStage
 
 open_ipra
 open GaussianCharacteristicRootSlackProduct (product_budget productSlack)
-open GaussianCharacteristicSensitivity (sensitivity)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit subst_unit unit_positive)
 open GaussianPolynomialMonicNorm (input)
 open GaussianRationalDistanceOrder (distance_radius_mono norm_from_distance_same)

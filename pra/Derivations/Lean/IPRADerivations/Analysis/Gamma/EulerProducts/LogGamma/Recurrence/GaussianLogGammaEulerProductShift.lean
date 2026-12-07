@@ -18,13 +18,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianLogGammaEulerProductShift
 
 open_ipra
 open ComplexLogarithmRemainder (code scale oneCode eval_re_code eval_im_code)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianLogGammaEulerHead (argument productF productData)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (oneF one_fast right_distributive multiply_one_left)
+open GaussianNameRingLaws (right_distributive)
 open GaussianNamedDifferenceQuotientProperness (difference_proper)
 open GaussianPositiveRationalLogarithm (logF)
 open GaussianRationalHorner (qadd canonical_unique ofGaussian_canonical ofGaussian_represents

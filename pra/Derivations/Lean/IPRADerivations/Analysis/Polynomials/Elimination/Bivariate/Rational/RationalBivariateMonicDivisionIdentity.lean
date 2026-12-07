@@ -19,7 +19,8 @@ namespace LeanProofs.IPRA.Analysis.RationalBivariateMonicDivisionIdentity
 open_ipra
 open RationalPolynomialMonicHornerReductionGaussianEmbedding
   (width input remainder remainder_length remainder_computed_shape row_shape_congr)
-open RationalPolynomialMonicHornerQuotientGaussianEmbedding (finalQuotient quotient_length quotient_computed_shape reconstruction)
+open RationalPolynomialMonicHornerQuotientGaussianEmbedding (finalQuotient quotient_computed_shape
+  reconstruction)
 open RationalBivariatePolynomialBuffersGaussianEmbedding (pad pad_shape add_shape)
 open RationalBivariatePolynomialProductGaussianEmbedding (product product_shape bivariate_congr)
 open RationalBivariateMonicFactorGaussianEmbedding (table table_shape)

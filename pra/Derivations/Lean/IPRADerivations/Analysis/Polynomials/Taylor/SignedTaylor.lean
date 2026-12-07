@@ -26,7 +26,7 @@ namespace LeanProofs.IPRA.Analysis.SignedTaylor
 
 open_ipra
 open LeanProofs.IPRA.Analysis.PolynomialLipschitz (polyB lipB)
-open LeanProofs.IPRA.Analysis.PolynomialTaylor (d2B LowInv UpInv taylor_lower taylor_upper)
+open LeanProofs.IPRA.Analysis.PolynomialTaylor (d2B taylor_lower taylor_upper)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

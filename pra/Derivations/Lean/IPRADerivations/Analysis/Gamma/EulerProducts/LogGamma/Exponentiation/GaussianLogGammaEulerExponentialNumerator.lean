@@ -27,8 +27,8 @@ open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans cross_to_di
 open GaussianNameRingLaws (negativeF negativeData negative_fast negative_sample_error negative_equivalent multiply_sample_error three)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
-open GaussianRationalHorner (qmul qzero)
-open GaussianRationalMetric (qnegative qnegative_canonical qsub distanceBounded)
+open GaussianRationalHorner (qmul)
+open GaussianRationalMetric (qnegative qnegative_canonical distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr qzero_add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

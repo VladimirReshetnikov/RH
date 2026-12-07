@@ -21,7 +21,7 @@ open GaussianLogGammaEulerResidualDomain (native source)
 open GaussianRationalHorner (ofGaussian_represents)
 open GaussianRationalMetric (bounded_of_cleared)
 open GaussianRightHalfPlaneLogarithmOffset (signedImag)
-open RationalArithmetic (select select_zero select_one)
+open RationalArithmetic (select_zero select_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

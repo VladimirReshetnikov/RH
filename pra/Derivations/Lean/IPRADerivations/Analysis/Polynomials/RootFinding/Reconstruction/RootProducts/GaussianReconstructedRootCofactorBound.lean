@@ -10,7 +10,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianReconstructedRootCofactorBound
 
 open_ipra
-open GaussianCoefficientNameBounds (bounded_radius_mono_one)
 open GaussianRationalDeflation (remaining)
 open GaussianRationalFiniteProduct (qprod product_zero product_succ)
 open GaussianRationalFiniteUpperProduct (factorsBounded uniform_product_bound)

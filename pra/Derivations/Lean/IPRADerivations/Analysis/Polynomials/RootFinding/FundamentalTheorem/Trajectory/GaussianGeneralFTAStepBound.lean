@@ -25,7 +25,6 @@ open LeanProofs.IPRA.Analysis.GaussianGeneralPolynomialSamples (sample sourceInp
 open LeanProofs.IPRA.Analysis.GaussianGeneralCoefficientNames (lambdaDenominator referencePrecision)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (evaluate)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded)
-open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (fraction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

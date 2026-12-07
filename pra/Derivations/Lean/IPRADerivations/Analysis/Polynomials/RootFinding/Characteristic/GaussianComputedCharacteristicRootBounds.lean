@@ -21,7 +21,7 @@ open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product qo
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianCharacteristicDeterminantProduct (entryF rootProduct rootProductBounds)
-open GaussianRationalReconstruction (factors subst_factors factors_zero factors_succ)
+open GaussianRationalReconstruction (factors factors_zero factors_succ)
 
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false

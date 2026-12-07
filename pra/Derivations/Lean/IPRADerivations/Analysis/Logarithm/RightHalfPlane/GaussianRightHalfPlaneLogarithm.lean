@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRightHalfPlaneLogarithm
 open_ipra
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameArithmetic (addF addData add_fast)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans)
+open GaussianNameEquivalence (crossEquivalent cross_trans)
 open GaussianNameRingLaws (zeroF zero_fast add_associative)
 open GaussianNamedGammaHalfShift (add_cross)
 open GaussianPositiveRationalLogarithm (logF)

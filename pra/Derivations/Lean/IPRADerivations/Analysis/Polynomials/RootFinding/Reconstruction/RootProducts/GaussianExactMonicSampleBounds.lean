@@ -10,11 +10,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianExactMonicSampleBounds
 
 open_ipra
-open GaussianMonicApplications (rootList subst_rootList)
+open GaussianMonicApplications (rootList)
 open GaussianRationalAllCoefficientPerturbation (coefficientErrors coefficient_error_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric norm_from_distance_same)
-open GaussianRationalHorner (evaluate qzero)
-open GaussianRationalMetric (bounded distanceBounded subst_bounded subst_distanceBounded)
+open GaussianRationalHorner (evaluate)
+open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReconstruction (reconstruct reconstruct_length subst_reconstruct)
 open GaussianRationalStability (pointsBounded)
 open GaussianRationalSyntheticDivision (qone subst_qone)

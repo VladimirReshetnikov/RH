@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.RationalSubspaceCoverSearch
 open_ipra
 open RationalSubspaceCoverCandidates (candidate bound encode encode_bound reconstructed_certificate)
 open RationalFiniteSpanCover (family covered coveredAt)
-open RationalRowSpanGaussianEmbedding (matrix hasCoefficients)
+open RationalRowSpanGaussianEmbedding (matrix)
 open GaussianRationalRankNullityCriterion (rank)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)

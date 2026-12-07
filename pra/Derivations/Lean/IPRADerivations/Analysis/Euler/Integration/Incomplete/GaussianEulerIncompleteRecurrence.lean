@@ -25,7 +25,7 @@ open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus addF addData
 open GaussianNameEquivalence (crossEquivalent cross_at)
 open GaussianEulerIntegrandName (sample)
 open GaussianRationalHorner (ofGaussian qadd qmul)
-open GaussianRationalMetric (bounded distanceBounded qsub qnegative)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same distance_two_errors_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)

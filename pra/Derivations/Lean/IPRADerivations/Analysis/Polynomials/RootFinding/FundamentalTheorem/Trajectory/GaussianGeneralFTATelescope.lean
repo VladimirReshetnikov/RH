@@ -23,9 +23,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianGeneralFTATelescope
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianGeneralFTAConstants (R C K rhoNum)
 open LeanProofs.IPRA.Analysis.GaussianGeneralFTATrajectory (trajectory delta)
-open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded distanceBounded qsub qnormSq)
+open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded distanceBounded)
 open LeanProofs.IPRA.Analysis.GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open LeanProofs.IPRA.Analysis.GaussianDescentClockArithmetic (positive_product)
 open LeanProofs.IPRA.Algebra.PowerDifference (gd gd_zero gd_succ power_diff)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

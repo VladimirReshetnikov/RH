@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGeneralFTARootName
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianGeneralFTAConstants (B R C K H L QNum QDen rhoNum)
-open LeanProofs.IPRA.Analysis.GaussianGeneralFTATrajectory (trajectory polynomial J M alpha nameF nameData)
+open LeanProofs.IPRA.Analysis.GaussianGeneralFTATrajectory (trajectory J M alpha nameF nameData)
 open LeanProofs.IPRA.Analysis.GaussianGeneralPolynomialSamples (sourceInput sample)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded distanceBounded)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (evaluate)

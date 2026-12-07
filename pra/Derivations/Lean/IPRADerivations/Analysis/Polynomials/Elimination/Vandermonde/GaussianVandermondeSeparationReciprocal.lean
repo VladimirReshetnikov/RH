@@ -18,7 +18,7 @@ open_ipra
 open GaussianApproximateDeterminantConjugation (reciprocalBound)
 open GaussianCompletedVandermondeProduct (determinant_product)
 open GaussianRationalFiberVandermonde (W)
-open GaussianRationalFiniteLowerProduct (factorsLower subst_factorsLower uniform_product_lower)
+open GaussianRationalFiniteLowerProduct (factorsLower uniform_product_lower)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianRationalSeparatedDeflation (separation subst_separation)

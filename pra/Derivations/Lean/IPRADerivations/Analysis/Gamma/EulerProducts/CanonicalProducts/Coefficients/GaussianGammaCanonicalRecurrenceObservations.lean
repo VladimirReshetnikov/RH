@@ -23,7 +23,7 @@ open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalNaturalScale (natScale)
 open GaussianGammaHigherCoefficientName (sample)
-open GaussianGammaRecurrenceSourceObservations (cap denominator_positive sourceSum)
+open GaussianGammaRecurrenceSourceObservations (cap denominator_positive)
 open GaussianGammaCanonicalRecurrenceTerms (canonicalSum queryFactor sourceFactor termNumerator)
 open GaussianCoefficientNameBounds (unit unit_positive)
 

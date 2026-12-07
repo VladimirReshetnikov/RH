@@ -18,8 +18,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianLogGammaEulerResidualDomain
 open_ipra
 open ComplexLogarithmRemainder (code scale mul oneCode eval_re_code eval_im_code)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents
-  qmul qmul_canonical qmul_represents canonical_unique represents_congr positive_product)
+open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents qmul qmul_canonical
+  qmul_represents represents_congr positive_product)
 open GaussianRationalMetric (bounded bounded_of_cleared)
 open GaussianRightHalfPlaneLogarithmOffset (signedImag offset)
 open GaussianRootAlgebra (equal equal_of_values normSq_equal re_mul im_mul re_scale im_scale re_one im_one)

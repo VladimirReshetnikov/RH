@@ -32,7 +32,7 @@ open GaussianRationalReciprocal (power)
 open GaussianRationalSyntheticCoefficientValues (qmul_recode_right)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qone qone_canonical)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianTranslatedNonconstant (recode recode_canonical)
+open GaussianTranslatedNonconstant (recode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

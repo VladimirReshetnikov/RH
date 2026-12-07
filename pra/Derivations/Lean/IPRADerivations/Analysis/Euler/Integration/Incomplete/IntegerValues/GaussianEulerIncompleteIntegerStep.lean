@@ -19,7 +19,7 @@ open GaussianEulerIncompleteIntegerDomain (source data data_succ original_source
 open GaussianEulerIncompleteName (upperF original_regular_names)
 open GaussianGammaFactorialValues (argument radius scalarArgument)
 open GaussianGammaEulerHeadShift (shifted)
-open GaussianEulerIncompleteRecurrence (upperRhsF upperRhsData productF productData productCost split_regular)
+open GaussianEulerIncompleteRecurrence (productF productData productCost split_regular)
 open GaussianEulerIncompleteBoundary (endpointData)
 open GaussianEulerIntegrandName (decayF decayData)
 open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)

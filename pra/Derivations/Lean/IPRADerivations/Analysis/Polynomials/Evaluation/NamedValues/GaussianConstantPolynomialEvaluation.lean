@@ -26,12 +26,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis.GaussianConstantCoefficientNames (coefficientF data apartPrecision)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (horner hornerF evaluate)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded)
-open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit subst_unit)
+open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (pointCN)
 open LeanProofs.IPRA.Analysis.GaussianRootApproximationWitness (pointBounds)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

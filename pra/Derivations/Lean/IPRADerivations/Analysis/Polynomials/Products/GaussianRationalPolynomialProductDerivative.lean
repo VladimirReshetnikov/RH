@@ -15,7 +15,7 @@ open GaussianRationalHornerDerivative (derivativePrefix prefixF prefix_zero pref
 open GaussianRationalPolynomialBuffers (zeros zeros_length appendZero leftPad added added_length distribute_right)
 open GaussianRationalPolynomialProduct (stage product stage_length stage_zero_entries stage_step_buffers stage_evaluation)
 open GaussianRationalCoefficientScaling (scaled)
-open GaussianRationalSumAlgebra (qadd_associative shuffle_four)
+open GaussianRationalSumAlgebra (shuffle_four)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_add qzero_canonical qmul_zero_left)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

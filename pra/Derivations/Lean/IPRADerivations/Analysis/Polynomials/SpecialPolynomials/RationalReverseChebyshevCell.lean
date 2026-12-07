@@ -19,7 +19,7 @@ open GaussianRationalL1 (nonnegative_of_lower)
 open GaussianRationalSyntheticBounds (add_monotone)
 open RationalAlgebra (add_congr add_associative add_commutative multiply_congr multiply_commutative multiply_add)
 open RationalArgmin (rationalLE rationalLE_congr reflexive)
-open RationalArithmetic (add multiply negative add_guard)
+open RationalArithmetic (add multiply negative)
 open RationalHalfNinthProductLower (add_negative_cancel)
 open RationalNormalForm (wellFormed)
 

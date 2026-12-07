@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.RationalCoverPadding
 open_ipra
 open RationalFiniteSpanCover (family covered coveredAt)
 open RationalSuperellipticSubspace (properSpan)
-open RationalRowSpanGaussianEmbedding (hasCoefficients matrix)
+open RationalRowSpanGaussianEmbedding (matrix)
 open RationalSubspaceCoverSearch (coverBit chosen selected)
 open GaussianRationalRankNullityCriterion (finalHistory)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)

@@ -20,11 +20,11 @@ set_option linter.unnecessarySeqFocus false
 namespace LeanProofs.IPRA.Analysis.GaussianOffDominantMagnitudeSum
 
 open_ipra
-open GaussianRootAlgebra (equal equal_of_code equal_refl equal_trans add_equal normSq_equal)
-open ComplexLogarithmRemainder (normSq add zeroCode)
+open GaussianRootAlgebra (equal equal_of_code equal_trans add_equal normSq_equal)
+open ComplexLogarithmRemainder (normSq add)
 open GaussianDominantPairAlgebra (radiusNumerator)
 open GaussianRationalCover (Side original)
-open GaussianRelativeNormTriangle (gaussianSum gaussianSumF)
+open GaussianRelativeNormTriangle (gaussianSum)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 

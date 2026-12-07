@@ -18,9 +18,8 @@ open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius
 open GaussianComputedCharacteristicRootBounds (rootsBounded subst_rootsBounded product_of_root_bounds)
 open GaussianPolynomialPerturbation (weighted_power)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded)
 open GaussianRationalSlackRemoval (slack)
-open RationalIntervalArithmeticPrecision (natural_power_perturbation perturbation)
+open RationalIntervalArithmeticPrecision (natural_power_perturbation)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

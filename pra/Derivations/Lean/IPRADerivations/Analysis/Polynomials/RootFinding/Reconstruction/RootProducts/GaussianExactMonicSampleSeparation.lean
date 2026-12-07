@@ -10,13 +10,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianExactMonicSampleSeparation
 
 open_ipra
 open GaussianEuclideanResidualRadius (coefficientBounds)
-open GaussianExactMonicSampleBounds (samples samples_length subst_samples radius radius_positive subst_radius)
+open GaussianExactMonicSampleBounds (samples samples_length subst_samples radius radius_positive)
 open GaussianInitialCoefficientBound (initialBound subst_initialBound)
 open GaussianRationalHorner (evaluate qmul qadd subst_evaluate subst_qmul subst_qadd)
-open GaussianRationalHornerLipschitz (geometric subst_geometric size_prefix)
+open GaussianRationalHornerLipschitz (geometric size_prefix)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReconstruction (reconstruct subst_reconstruct)
-open GaussianRationalStability (pointsBounded point_bound_at subst_pointsBounded)
+open GaussianRationalStability (pointsBounded point_bound_at)
 open GaussianRationalSyntheticDivision (qone subst_qone)
 open GaussianReconstructedRootSeparation (derivativeFloors gapDenominator)
 open GaussianSampledRootBezoutFloor (polynomialError derivativeError)

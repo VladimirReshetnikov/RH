@@ -20,7 +20,7 @@ open GaussianCharacteristicAggregate (stageF sample_length sample_entry sample_n
 open GaussianModulusAggregateMap (point vector)
 open AggregateEquality (sample unit unit_positive)
 open AggregateOptimization (pointRegular supportZero)
-open GaussianEuclideanDistanceName (pointCN distanceLE)
+open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalMetric (distanceBounded qsub qsub_represents)
 open GaussianRationalHorner (positive_product represents canonical_unique)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)

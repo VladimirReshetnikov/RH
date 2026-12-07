@@ -20,7 +20,7 @@ open GaussianRationalMetric (qsub)
 open GaussianRationalReconstruction
   (factors factorsF reconstruction_evaluation reconstruct suffix suffix_step suffix_canonical suffix_length suffix_zero)
 open GaussianRationalRootLogDerivative (derivative_congr)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qmul_zero_left qzero_add)
+open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qmul_zero_left qzero_add)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_zero_right)
 open GaussianVandermondeNewtonPolynomials (differenceProduct difference_zero difference_succ)
 

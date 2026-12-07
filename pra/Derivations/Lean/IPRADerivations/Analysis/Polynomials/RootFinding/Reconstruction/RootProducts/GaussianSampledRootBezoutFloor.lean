@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianSampledRootBezoutFloor
 open_ipra
 open GaussianRationalAllCoefficientPerturbation (coefficientErrors evaluation_bound)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (evaluate qzero qadd qmul horner_canonical)
+open GaussianRationalHorner (evaluate qadd qmul horner_canonical)
 open GaussianRationalHornerLipschitz (weighted)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded)

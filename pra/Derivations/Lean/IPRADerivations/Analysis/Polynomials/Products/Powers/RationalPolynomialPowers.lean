@@ -21,11 +21,9 @@ open RationalPolynomialDeterminantTermsGaussianEmbedding (stage stage_zero stage
 open RationalPolynomialProductGaussianEmbedding (product product_evaluation)
 open GaussianRationalPolynomialPowers (table factor_original)
 open RationalGaussianEmbedding (embed scalarOne embed_one embed_zero embed_add embed_multiply)
-open GaussianRationalHorner (qzero qmul qadd)
 open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qmul_zero_left qzero_add)
 open GaussianRationalMonicReduction (singleton singleton_length singleton_lookup)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

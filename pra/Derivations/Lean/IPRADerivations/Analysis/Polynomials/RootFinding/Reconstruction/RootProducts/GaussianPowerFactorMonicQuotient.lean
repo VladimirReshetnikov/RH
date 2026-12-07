@@ -14,7 +14,7 @@ open GaussianPowerFactorBezout (bezout_of_euler_product eulerIdentity leftWitnes
 open GaussianRationalDerivativeBuffers (derivative_ext pad_derivative)
 open GaussianRationalFiniteGridIdentity (gridPoint)
 open GaussianRationalGridCoefficientEquality (gridEqual coefficient_equal subst_gridEqual)
-open GaussianRationalHorner (evaluate hornerF horner_canonical qmul canonical_congr subst_evaluate)
+open GaussianRationalHorner (evaluate hornerF canonical_congr)
 open GaussianRationalLinearProduct (horner_ext)
 open GaussianRationalMonicReduction
   (reducedQuotient reducedRemainder subst_reducedQuotient subst_reducedRemainder reduction_evaluation)
