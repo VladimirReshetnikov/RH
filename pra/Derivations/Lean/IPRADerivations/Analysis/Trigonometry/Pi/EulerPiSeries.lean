@@ -1,3 +1,5 @@
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Analysis.Integration.Moments.Even.EvenPowerIntegrals
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 
@@ -39,8 +41,7 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
-local notation "𝔟" t:max => Groth.ι (IPRA.Q.mk _ t)
+local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## The remainder sums -/
 
@@ -80,79 +81,38 @@ theorem inst_SRb (i N M L : PTm n) :
 theorem geo_step {N M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L) :
     Γ ⊢[PRAAx] Rs (succ N) (succ M₀) L + fact L * Ps N (succ M₀) (succ M₀) ≐
       two * (succ M₀ * succ M₀) * Rs N (succ M₀) L := by
-  have hLs := (LeanProofs.IPRA.Analysis.BaselAverages.shift_le hL).wk (ψ := lt (var 0) (Syn.shift (succ M₀)))
-  have es2 : Syn.shift (two * (succ M₀ * succ M₀)) = two * (succ (Syn.shift M₀) * succ (Syn.shift M₀)) := by
-    simp [Syn.shift]
-  have es1 : Syn.shift (succ M₀) = succ (Syn.shift M₀) := by simp [Syn.shift]
-  have esN : Syn.shift (succ N) = succ (Syn.shift N) := by simp [Syn.shift]
-  have esF : Syn.shift (fact L) = fact (Syn.shift L) := by simp [Syn.shift]
-  rw [es2, es1] at hLs
   have a := sum_lin (Γ := Γ) Rb Pb KRb (succ M₀) (pairT (succ N) (pairT (succ M₀) L)) (pairT N (succ M₀))
-    (pairT N (pairT (succ M₀) L)) (fact L) (.allI (.impI (by
-      simp only [shift_pairT, es1, esN, esF]
-      have hj : (lt (var 0) (succ (Syn.shift M₀)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (succ (Syn.shift M₀)) :=
-        le_trans (le_succ_self _) Prf.hyp0
-      have ue := natEq (u_eq_le hj hLs)
+    (pairT N (pairT (succ M₀) L)) (fact L) (by
+      ipra_enter [hi] with [hL] using [shift_pairT]
+      have hj := le_trans (le_succ_self _) hi
       have hm := natEq (eq_add_of_le (le_mul_mono hj hj))
-      have i1 := natEq (inst_Rb (Γ := lt (var 0) (succ (Syn.shift M₀)) :: Γ.map Fm.shift) (var 0)
-        (succ (Syn.shift N)) (succ (Syn.shift M₀)) (Syn.shift L))
-      have i2 := natEq (inst_Pb (Γ := lt (var 0) (succ (Syn.shift M₀)) :: Γ.map Fm.shift) (var 0)
-        (Syn.shift N) (succ (Syn.shift M₀)))
-      have i3 := natEq (inst_KRb (Γ := lt (var 0) (succ (Syn.shift M₀)) :: Γ.map Fm.shift) (var 0)
-        (Syn.shift N) (succ (Syn.shift M₀)) (Syn.shift L))
-      have px := natEq (pw_succ (Γ := lt (var 0) (succ (Syn.shift M₀)) :: Γ.map Fm.shift)
-        (xs (var 0) (succ (Syn.shift M₀))) (Syn.shift N))
-      apply deriveNat; ipra_simps
-      rw [i1, i2, i3]
-      linear_combination 𝔟 (uq (var 0) (succ (Syn.shift M₀)) (Syn.shift L)) * px +
-        𝔟 (pw (xs (var 0) (succ (Syn.shift M₀))) (Syn.shift N)) * ue -
-        (𝔟 (pw (xs (var 0) (succ (Syn.shift M₀))) (Syn.shift N)) *
-          𝔟 (uq (var 0) (succ (Syn.shift M₀)) (Syn.shift L))) * hm)))
+      ipra_rw [inst_Rb _ _ _ _, inst_Pb _ _ _, inst_KRb _ _ _ _, pw_succ _ _]
+      let P := pw (xs (var 0) (succ (Syn.subst (fun i => Syn.var i.succ) M₀))) (Syn.subst (fun i => Syn.var i.succ) N)
+      let U := uq (var 0) (succ (Syn.subst (fun i => Syn.var i.succ) M₀)) (Syn.subst (fun i => Syn.var i.succ) L)
+      ipra_lc 𝔞 P * natEq (u_eq_le hj hL) - (𝔞 P * 𝔞 U) * hm)
   have b := sum_scale (Γ := Γ) KRb Rb (succ M₀) (two * (succ M₀ * succ M₀)) (pairT N (pairT (succ M₀) L))
-    (pairT N (pairT (succ M₀) L)) (.allI (.impI (by
-      simp only [shift_pairT, es1]
-      have e : Syn.shift (two * (succ M₀ * succ M₀)) = two * (succ (Syn.shift M₀) * succ (Syn.shift M₀)) := by
-        simp [Syn.shift]
-      rw [e]
-      exact (inst_KRb _ _ _ _).eqTrans (congrMul (.eqRefl _) (inst_Rb _ _ _ _).eqSymm))))
+    (pairT N (pairT (succ M₀) L)) (by
+      ipra_enter [_hi] using [shift_pairT]
+      ipra_rw [inst_KRb _ _ _ _, ← inst_Rb _ _ _ _])
   exact a.eqTrans b
 
 /-- `R_N ≤ M^{2N} R_0`. -/
 theorem R_le (N M L : PTm n) : Γ ⊢[PRAAx] le (Rs N M L) (pw (M * M) N * Rs zero M L) := by
-  have h1 := sum_le_params (Γ := Γ) Rb SRb (pairT N (pairT M L)) (pairT N (pairT M L)) M (.allI (.impI (by
-      simp only [shift_pairT]
-      have hj : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift M) :=
-        le_trans (le_succ_self _) Prf.hyp0
-      exact le_congr (inst_Rb _ _ _ _).eqSymm (inst_SRb _ _ _ _).eqSymm
-        (le_mul_mono (pw_le_pw (Syn.shift N) (x_le_sq hj)) (le_refl _)))))
-  have h2 := sum_scale (Γ := Γ) SRb Rb M (pw (M * M) N) (pairT zero (pairT M L)) (pairT N (pairT M L))
-    (.allI (.impI (by
-      simp only [shift_pairT]
-      have e0 : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
-      have e : Syn.shift (pw (M * M) N) = pw (Syn.shift M * Syn.shift M) (Syn.shift N) := by simp [Syn.shift]
-      rw [e0, e]
-      have a := natEq (inst_SRb (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) (var 0) (Syn.shift N)
-        (Syn.shift M) (Syn.shift L))
-      have b := natEq (inst_Rb (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) (var 0) zero
-        (Syn.shift M) (Syn.shift L))
-      have c := natEq (pw_zero (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) (xs (var 0) (Syn.shift M)))
-      apply deriveNat; ipra_simps
-      rw [a, b, c]; ring)))
+  have h1 := sum_le_params (Γ := Γ) Rb SRb (pairT N (pairT M L)) (pairT N (pairT M L)) M (by
+    ipra_enter [hi] using [shift_pairT]
+    exact le_congr (inst_Rb _ _ _ _).eqSymm (inst_SRb _ _ _ _).eqSymm
+      (le_mul_mono (pw_le_pw (Syn.shift N) (x_le_sq (le_trans (le_succ_self _) hi))) (le_refl _)))
+  have h2 := sum_scale (Γ := Γ) SRb Rb M (pw (M * M) N) (pairT zero (pairT M L)) (pairT N (pairT M L)) (by
+    ipra_enter [_hi] using [shift_pairT]
+    ipra_rw! [inst_SRb _ _ _ _, inst_Rb _ _ _ _, pw_zero _])
   exact le_congr (.eqRefl _) h2 h1
 
 /-- `Q(M) = M R_0`. -/
 theorem Q_eq (M L : PTm n) :
     Γ ⊢[PRAAx] LeanProofs.IPRA.Analysis.BaselQuadrature.Q M L ≐ M * Rs zero M L := by
-  refine sum_scale Qb Rb M M (pairT zero (pairT M L)) (pairT M L) (.allI (.impI ?_))
-  simp only [shift_pairT]
-  have e0 : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
-  rw [e0]
-  have a := natEq (inst_Qb (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) (var 0) (Syn.shift M) (Syn.shift L))
-  have b := natEq (inst_Rb (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) (var 0) zero
-    (Syn.shift M) (Syn.shift L))
-  have c := natEq (pw_zero (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) (xs (var 0) (Syn.shift M)))
-  apply deriveNat; ipra_simps
-  rw [a, b, c]; ring
+  refine sum_scale Qb Rb M M (pairT zero (pairT M L)) (pairT M L) ?_
+  ipra_enter [_hi] using [shift_pairT]
+  ipra_rw! [inst_Qb _ _ _, inst_Rb _ _ _ _, pw_zero _]
 
 /-! ## The Horner sum -/
 
@@ -164,47 +124,31 @@ abbrev thF : PR 2 := rec2 zero thStep
 abbrev Th (N M : PTm n) : PTm n := ap2 thF N M
 
 theorem Th_zero (M : PTm n) : Γ ⊢[PRAAx] Th zero M ≐ zero := by
-  have h := rec2_zero (Γ := Γ) zero thStep M
-  simpa using h
+  simpa using rec2_zero (Γ := Γ) zero thStep M
 
 theorem Th_succ (N M : PTm n) : Γ ⊢[PRAAx] Th (succ N) M ≐ two * (M * M) * Th N M + Ps N M M := by
-  have h := rec2_succ (Γ := Γ) zero thStep N M
-  simpa using h
+  simpa using rec2_succ (Γ := Γ) zero thStep N M
 
 /-- `(2M²)^N R_0 = F · Th N + R_N`. -/
 abbrev Horner (N M₀ L : PTm n) : Fm PTm n :=
   pw (two * (succ M₀ * succ M₀)) N * Rs zero (succ M₀) L ≐ fact L * Th N (succ M₀) + Rs N (succ M₀) L
 
 theorem horner_base (M₀ L : PTm n) : Γ ⊢[PRAAx] Horner zero M₀ L := by
-  have p0 := natEq (pw_zero (Γ := Γ) (two * (succ M₀ * succ M₀)))
-  have t0 := natEq (Th_zero (Γ := Γ) (succ M₀))
-  apply deriveNat; ipra_simps
-  rw [p0, t0]; ring
+  dsimp only [Horner]
+  ipra_rw! [pw_zero (two * (succ M₀ * succ M₀)), Th_zero (succ M₀)]
 
 theorem horner_step {N M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L)
     (ih : Γ ⊢[PRAAx] Horner N M₀ L) : Γ ⊢[PRAAx] Horner (succ N) M₀ L := by
-  have e := natEq ih
-  have g := natEq (geo_step (N := N) hL)
-  have ps := natEq (pw_succ (Γ := Γ) (two * (succ M₀ * succ M₀)) N)
-  have t := natEq (Th_succ (Γ := Γ) N (succ M₀))
-  apply deriveNat; ipra_simps
-  rw [ps, t]
-  linear_combination (2 * ((𝔞 M₀ + 1) * (𝔞 M₀ + 1))) * e - g
-
-/-- Variables: `0 = N` (induction), `1 = M₀`, `2 = L`. -/
-private abbrev hoF : Fm PTm 3 :=
-  le (two * (succ (var 1) * succ (var 1))) (var 2) ⟶ Horner (var 0) (var 1) (var 2)
-
-private theorem ho₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] hoF := by
-  ipra_ind (⟨le_QF _ _, trivial⟩) [subst_le, subst_ap2, subst_pairT]
-  · exact .impI (horner_base _ _)
-  · exact .impI (horner_step Prf.hyp0 (Prf.impE Prf.hyp1 Prf.hyp0))
+  ipra_lc 2 * ((𝔞 M₀ + 1) * (𝔞 M₀ + 1)) * natEq ih - natEq (geo_step (N := N) hL) +
+    𝔞 (Rs zero (succ M₀) L) * natEq (pw_succ (Γ := Γ) (two * (succ M₀ * succ M₀)) N) -
+    𝔞 (fact L) * natEq (Th_succ (Γ := Γ) N (succ M₀))
 
 theorem horner {M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L) (N : PTm n) :
     Γ ⊢[PRAAx] Horner N M₀ L := by
-  have h := inst (Γ := Γ) ho₀ (![N, M₀, L] : Fin 3 → PTm n)
-  simp at h
-  exact Prf.impE h hL
+  ipra_induct N using [subst_le, subst_ap2, subst_pairT]
+  · exact horner_base M₀ L
+  · ipra_step [ih] with [hL]
+    exact horner_step hL ih
 
 /-! ## Euler's numerators -/
 
@@ -217,12 +161,10 @@ abbrev euF : PR 2 := rec2 zero euStep
 abbrev Eu (N : PTm n) : PTm n := ap2 euF N zero
 
 theorem Eu_zero : Γ ⊢[PRAAx] Eu (zero : PTm n) ≐ zero := by
-  have h := rec2_zero (Γ := Γ) zero euStep (zero : PTm n)
-  simpa using h
+  simpa using rec2_zero (Γ := Γ) zero euStep (zero : PTm n)
 
 theorem Eu_succ (N : PTm n) : Γ ⊢[PRAAx] Eu (succ N) ≐ two * succ (two * N) * Eu N + db N := by
-  have h := rec2_succ (Γ := Γ) zero euStep N (zero : PTm n)
-  simpa using h
+  simpa using rec2_succ (Γ := Γ) zero euStep N (zero : PTm n)
 
 /-- `|M² · da N · Th N − M^{2N+1} · Eu N| ≤ (3 · 2^N − (2N+3)) · da N · M^{2N}`. -/
 abbrev EInv (N M : PTm n) : Fm PTm n :=
@@ -254,18 +196,11 @@ theorem eu_step {N M : PTm n} (ih : Γ ⊢[PRAAx] EInv N M) : Γ ⊢[PRAAx] EInv
         𝔞 (da (succ N)) * 𝔞 (pw (M * M) (succ N)) using
       rw [t, eu, a1, pS, p2]; ring
 
-/-- Variables: `0 = N` (induction), `1 = M`. -/
-private abbrev euFm : Fm PTm 2 := EInv (var 0) (var 1)
-
-private theorem eu₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] euFm := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT]
-  · exact eu_base _
-  · exact eu_step Prf.hyp0
-
 theorem eu_all (N M : PTm n) : Γ ⊢[PRAAx] EInv N M := by
-  have h := inst (Γ := Γ) eu₀ (![N, M] : Fin 2 → PTm n)
-  simp at h
-  exact h
+  ipra_induct N using [subst_le, subst_ap2, subst_pairT]
+  · exact eu_base M
+  · ipra_step [ih]
+    exact eu_step ih
 
 /-! ## Euler's series against the Riemann-sum code (`eq:pibound`) -/
 

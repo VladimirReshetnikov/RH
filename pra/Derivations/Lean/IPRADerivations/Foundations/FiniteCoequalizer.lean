@@ -1,3 +1,5 @@
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Foundations.FiniteSetCategory
 import IPRADerivations.Foundations.FiniteQuotient
 
@@ -71,11 +73,13 @@ abbrev rho (i N Λ l : PTm k) : PTm k :=
 
 theorem rho_eq {i N Λ l : PTm k} (h : Γ ⊢[PRAAx] eqb l (gv g i N Λ) ≐ one) :
     Γ ⊢[PRAAx] rho f g i N Λ l ≐ fv f i N Λ := by
-  ipra_lc 𝔞 (fv f i N Λ) * natEq h + 𝔞 l * natEq ((congrMonus (.eqRefl (one : PTm k)) h).eqTrans (le_refl one))
+  dsimp only [rho]
+  ipra_rw! [h, monus_self one]
 
 theorem rho_ne {i N Λ l : PTm k} (h : Γ ⊢[PRAAx] eqb l (gv g i N Λ) ≐ zero) :
     Γ ⊢[PRAAx] rho f g i N Λ l ≐ l := by
-  ipra_lc 𝔞 (fv f i N Λ) * natEq h + 𝔞 l * natEq ((congrMonus (.eqRefl (one : PTm k)) h).eqTrans (monus_zero _))
+  dsimp only [rho]
+  ipra_rw! [h, monus_zero one]
 
 theorem rho_congr {i N Λ l l' : PTm k} (h : Γ ⊢[PRAAx] l ≐ l') :
     Γ ⊢[PRAAx] rho f g i N Λ l ≐ rho f g i N Λ l' :=
@@ -83,10 +87,10 @@ theorem rho_congr {i N Λ l l' : PTm k} (h : Γ ⊢[PRAAx] l ≐ l') :
     (congrMul (congrMonus (.eqRefl _) (eqb_congr' h (.eqRefl _))) h)
 
 theorem rho_lt {i N Λ l : PTm k} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
-    (hl : Γ ⊢[PRAAx] lt l N) : Γ ⊢[PRAAx] lt (rho f g i N Λ l) N :=
-  .orE (eqb_cases l (gv g i N Λ))
-    (lt_congr (rho_ne f g Prf.hyp0).eqSymm (.eqRefl _) hl.wk)
-    (lt_congr (rho_eq f g Prf.hyp0).eqSymm (.eqRefl _) (dg_lt hN.wk _ _))
+    (hl : Γ ⊢[PRAAx] lt l N) : Γ ⊢[PRAAx] lt (rho f g i N Λ l) N := by
+  ipra_cases (eqb_cases l (gv g i N Λ)) as h with [hN, hl]
+  · exact lt_congr (rho_ne f g h).eqSymm (.eqRefl _) hl
+  · exact lt_congr (rho_eq f g h).eqSymm (.eqRefl _) (dg_lt hN _ _)
 
 /-- The relabelled entry as a term in `0 = u`, `1 = i`, `2 = N`, `3 = Λ`. -/
 def relG : PTm 4 :=
@@ -125,20 +129,18 @@ abbrev lab (i N u : PTm k) : PTm k := dg N u (lam f g i N)
 
 theorem lam_zero (N : PTm k) : Γ ⊢[PRAAx] lam f g zero N ≐ code idT N N zero := by
   have h := rec2_zero (Γ := Γ) lamBase (lamStep f g) N
-  have e : Syn.subst ![N] lamBase = code idT N N zero := by simp [lamBase]
-  rw [e] at h
+  rw [show Syn.subst ![N] lamBase = code idT N N zero by simp [lamBase]] at h
   exact h
 
 theorem lam_succ (i N : PTm k) :
     Γ ⊢[PRAAx] lam f g (succ i) N ≐
       code (relT f g) N N (pairT i (pairT N (lam f g i N))) := by
   have h := rec2_succ (Γ := Γ) lamBase (lamStep f g) i N
-  have e : Syn.subst ![i, ap2 (rec2 lamBase (lamStep f g)) i N, N] (lamStep f g) =
-      code (relT f g) N N (pairT i (pairT N (lam f g i N))) := by
-    show Syn.subst ![i, ap2 (rec2 lamBase (lamStep f g)) i N, N]
-      (code (relT f g) (var 2) (var 2) (pairT (var 0) (pairT (var 2) (var 1)))) = _
-    simp
-  rw [e] at h
+  rw [show Syn.subst ![i, ap2 (rec2 lamBase (lamStep f g)) i N, N] (lamStep f g) =
+    code (relT f g) N N (pairT i (pairT N (lam f g i N))) by
+      show Syn.subst ![i, ap2 (rec2 lamBase (lamStep f g)) i N, N]
+        (code (relT f g) (var 2) (var 2) (pairT (var 0) (pairT (var 2) (var 1)))) = _
+      simp] at h
   exact h
 
 /-- Labels are elements of `[N]`. -/
@@ -167,45 +169,31 @@ theorem merge_step {i j N : PTm k} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
       (lab f g i N (rem (inst1 f j) N) ≐ lab f g i N (rem (inst1 g j) N))) :
     Γ ⊢[PRAAx] lab f g (succ i) N (rem (inst1 f j) N) ≐
       lab f g (succ i) N (rem (inst1 g j) N) := by
-  have hle : Γ ⊢[PRAAx] le j i := Order.le_of_lt_succ hj
   have sF := lab_succ f g (i := i) hN (rem_lt'' hN (inst1 f j))
   have sG := lab_succ f g (i := i) hN (rem_lt'' hN (inst1 g j))
-  refine .orE (lt_or_eq_of_le hle) ?_ ?_
-  · exact sF.wk.eqTrans ((rho_congr f g (.impE ih.wk Prf.hyp0)).eqTrans sG.wk.eqSymm)
-  · have hji : ((j ≐ i) :: Γ) ⊢[PRAAx] j ≐ i := Prf.hyp0
-    have eF : ((j ≐ i) :: Γ) ⊢[PRAAx] lab f g i N (rem (inst1 f j) N) ≐
-        fv f i N (lam f g i N) :=
+  ipra_cases (lt_or_eq_of_le (Order.le_of_lt_succ hj)) as [hlt, hji] with [ih, sF, sG]
+  · exact sF.eqTrans ((rho_congr f g (.impE ih hlt)).eqTrans sG.eqSymm)
+  · have eF : ((j ≐ i) :: Γ) ⊢[PRAAx] lab f g i N (rem (inst1 f j) N) ≐ fv f i N (lam f g i N) :=
       dg_idx (congrAp2 remF (congrInst1 f hji) (.eqRefl _))
-    have eG : ((j ≐ i) :: Γ) ⊢[PRAAx] lab f g i N (rem (inst1 g j) N) ≐
-        gv g i N (lam f g i N) :=
+    have eG : ((j ≐ i) :: Γ) ⊢[PRAAx] lab f g i N (rem (inst1 g j) N) ≐ gv g i N (lam f g i N) :=
       dg_idx (congrAp2 remF (congrInst1 g hji) (.eqRefl _))
     have rF : ((j ≐ i) :: Γ) ⊢[PRAAx]
         rho f g i N (lam f g i N) (fv f i N (lam f g i N)) ≐ fv f i N (lam f g i N) :=
       .orE (eqb_cases (fv f i N (lam f g i N)) (gv g i N (lam f g i N)))
         (rho_ne f g Prf.hyp0) (rho_eq f g Prf.hyp0)
-    have rG : ((j ≐ i) :: Γ) ⊢[PRAAx]
-        rho f g i N (lam f g i N) (gv g i N (lam f g i N)) ≐ fv f i N (lam f g i N) :=
-      rho_eq f g (eqb_of_eq (.eqRefl _))
-    exact sF.wk.eqTrans (((rho_congr f g eF).eqTrans rF).eqTrans
-      (sG.wk.eqTrans ((rho_congr f g eG).eqTrans rG)).eqSymm)
-
-/-- Variables: `0 = i`, `1 = j`, `2 = N`. -/
-private abbrev mergeF : Fm PTm 3 :=
-  (var 2 ≐ succ (pred (var 2))) ⟶ lt (var 1) (var 0) ⟶
-    (lab f g (var 0) (var 2) (rem (inst1 f (var 1)) (var 2)) ≐
-      lab f g (var 0) (var 2) (rem (inst1 g (var 1)) (var 2)))
-
-private theorem merge₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] mergeF f g := by
-  ipra_ind (⟨trivial, trivial, trivial⟩) [subst_lt, subst_ap2, subst_inst1]
-  · exact .impI (.impI (lt_zero_absurd _ Prf.hyp0))
-  · exact .impI (.impI (merge_step f g Prf.hyp1 Prf.hyp0 (.impE hyp2 Prf.hyp1)))
+    exact sF.eqTrans (((rho_congr f g eF).eqTrans rF).eqTrans
+      (sG.eqTrans ((rho_congr f g eG).eqTrans (rho_eq f g (eqb_of_eq (.eqRefl _))))).eqSymm)
 
 /-- After `i` steps the first `i` generating edges are merged. -/
 theorem merged {i j N : PTm k} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hj : Γ ⊢[PRAAx] lt j i) :
     Γ ⊢[PRAAx] lab f g i N (rem (inst1 f j) N) ≐ lab f g i N (rem (inst1 g j) N) := by
-  have h := inst (Γ := Γ) (merge₀ f g) (![i, j, N] : Fin 3 → PTm k)
-  simp at h
-  exact .impE (.impE h hN) hj
+  refine Prf.impE (?_ : Γ ⊢[PRAAx] lt j i ⟶
+    (lab f g i N (rem (inst1 f j) N) ≐ lab f g i N (rem (inst1 g j) N))) hj
+  ipra_induct i using [subst_lt, subst_ap2, subst_inst1]
+  · exact .impI (lt_zero_absurd _ Prf.hyp0)
+  · ipra_step [ih] with [hN]
+    ipra_enter [hlt] with [hN, ih]
+    exact merge_step f g hN hlt ih
 
 /-! ## Cocones factor through the quotient map -/
 
@@ -280,11 +268,9 @@ theorem inv_intro {i N : PTm k}
 /-- The invariant holds for the identity table. -/
 theorem inv_zero {N : PTm k} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
     Γ ⊢[PRAAx] Inv f g t zero N := by
-  refine inv_intro f g t (.allI (.impI ?_))
-  rw [shift_zero']
-  have hN' := hN.shift
-  rw [shift_pos] at hN'
-  exact congrInst1 t (lab_zero f g hN'.wk Prf.hyp0)
+  refine inv_intro f g t ?_
+  ipra_enter [hu] with [hN]
+  exact congrInst1 t (lab_zero f g hN hu)
 
 theorem step_pt {i N u : PTm k} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
     (hK : Γ ⊢[PRAAx] Inv f g t i N)
@@ -295,66 +281,31 @@ theorem step_pt {i N u : PTm k} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
   have kF := inv_elim f g t hK (rem_lt'' hN (inst1 f i))
   have kG' := inv_elim f g t hK (rem_lt'' hN (inst1 g i))
   refine (congrInst1 t (lab_succ f g hN hu)).eqTrans ?_
-  refine .orE (eqb_cases (lab f g i N u) (gv g i N (lam f g i N))) ?_ ?_
-  · exact (congrInst1 t (rho_ne f g Prf.hyp0)).eqTrans ku.wk
-  · have el : ((eqb (lab f g i N u) (gv g i N (lam f g i N)) ≐ one) :: Γ) ⊢[PRAAx]
-        lab f g i N u ≐ gv g i N (lam f g i N) := eq_of_eqb Prf.hyp0
-    exact (congrInst1 t (rho_eq f g Prf.hyp0)).eqTrans
-      (kF.wk.eqTrans (hC.wk.eqTrans (kG'.wk.eqSymm.eqTrans
-        ((congrInst1 t el).eqSymm.eqTrans ku.wk))))
+  ipra_cases (eqb_cases (lab f g i N u) (gv g i N (lam f g i N))) as h with [ku, kF, kG', hC]
+  · exact (congrInst1 t (rho_ne f g h)).eqTrans ku
+  · exact (congrInst1 t (rho_eq f g h)).eqTrans
+      (kF.eqTrans (hC.eqTrans (kG'.eqSymm.eqTrans ((congrInst1 t (eq_of_eqb h)).eqSymm.eqTrans ku))))
 
 /-- One merging step along a generating edge of the cocone preserves the invariant. -/
 theorem inv_step {i N : PTm k} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
     (hK : Γ ⊢[PRAAx] Inv f g t i N)
     (hC : Γ ⊢[PRAAx] inst1 t (rem (inst1 f i) N) ≐ inst1 t (rem (inst1 g i) N)) :
     Γ ⊢[PRAAx] Inv f g t (succ i) N := by
-  refine inv_intro f g t (.allI (.impI ?_))
-  rw [shift_succ']
-  have hN' := hN.shift
-  rw [shift_pos] at hN'
-  have hK' := hK.shift
-  have eK : Fm.shift (Inv f g t i N) = Inv f g t (Syn.shift i) (Syn.shift N) := by
-    simp [Fm.shift, Syn.shift]
-  rw [eK] at hK'
-  have hC' := hC.shift
-  have eC : Fm.shift (inst1 t (rem (inst1 f i) N) ≐ inst1 t (rem (inst1 g i) N)) =
-      (inst1 t (rem (inst1 f (Syn.shift i)) (Syn.shift N)) ≐
-        inst1 t (rem (inst1 g (Syn.shift i)) (Syn.shift N))) := by
-    simp [Fm.shift, Syn.shift]
-  rw [eC] at hC'
-  exact step_pt f g t hN'.wk hK'.wk hC'.wk Prf.hyp0
-
-/-- Variables: `0 = i`, `1 = a`, `2 = N`. -/
-private abbrev invF : Fm PTm 3 :=
-  (var 2 ≐ succ (pred (var 2))) ⟶ Coc f g t (var 1) (var 2) ⟶ le (var 0) (var 1) ⟶
-    Inv f g t (var 0) (var 2)
-
-private theorem inv₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] invF f g t := by
-  ipra_ind (⟨trivial, trivial, trivial, trivial⟩) [subst_le, subst_ap2, subst_pairT]
-  · exact .impI (.impI (.impI (inv_zero f g t hyp2)))
-  · refine .impI (.impI (.impI ?_))
-    have hN : [le (succ (var 0 : PTm 3)) (var 1), Coc f g t (var 1 : PTm 3) (var 2),
-        (var 2 : PTm 3) ≐ succ (pred (var 2)), invF f g t] ⊢[PRAAx]
-        (var 2 : PTm 3) ≐ succ (pred (var 2)) := hyp2
-    have hC : [le (succ (var 0 : PTm 3)) (var 1), Coc f g t (var 1 : PTm 3) (var 2),
-        (var 2 : PTm 3) ≐ succ (pred (var 2)), invF f g t] ⊢[PRAAx]
-        Coc f g t (var 1 : PTm 3) (var 2) := Prf.hyp1
-    have hi : [le (succ (var 0 : PTm 3)) (var 1), Coc f g t (var 1 : PTm 3) (var 2),
-        (var 2 : PTm 3) ≐ succ (pred (var 2)), invF f g t] ⊢[PRAAx]
-        le (succ (var 0 : PTm 3)) (var 1) := Prf.hyp0
-    have IH : [le (succ (var 0 : PTm 3)) (var 1), Coc f g t (var 1 : PTm 3) (var 2),
-        (var 2 : PTm 3) ≐ succ (pred (var 2)), invF f g t] ⊢[PRAAx] invF f g t :=
-      Prf.hyp (by simp)
-    have ih := Prf.impE (Prf.impE (Prf.impE IH hN) hC) (le_trans (le_succ_self _) hi)
-    exact inv_step f g t hN ih (coc_elim f g t hC hi)
+  refine inv_intro f g t ?_
+  ipra_enter [hu] with [hN, hK, hC]
+  exact step_pt f g t hN hK hC hu
 
 /-- The invariant after any number `i ≤ a` of merging steps. -/
 theorem inv_all {a N i : PTm k} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
     (hC : Γ ⊢[PRAAx] Coc f g t a N) (hi : Γ ⊢[PRAAx] le i a) :
     Γ ⊢[PRAAx] Inv f g t i N := by
-  have h := inst (Γ := Γ) (inv₀ f g t) (![i, a, N] : Fin 3 → PTm k)
-  simp at h
-  exact .impE (.impE (.impE h hN) hC) hi
+  refine Prf.impE (?_ : Γ ⊢[PRAAx] le i a ⟶ Inv f g t i N) hi
+  ipra_induct i using [subst_le, subst_ap2, subst_pairT]
+  · ipra_enter [_hle] with [hN]
+    exact inv_zero f g t hN
+  · ipra_step [ih] with [hN, hC]
+    ipra_enter [hle] with [ih, hN, hC]
+    exact inv_step f g t hN (Prf.impE ih (le_trans (le_succ_self _) hle)) (coc_elim f g t hC hle)
 
 /-! ## The universal property -/
 

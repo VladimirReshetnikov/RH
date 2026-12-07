@@ -1,3 +1,5 @@
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Foundations.AbelianCodes
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 
@@ -123,16 +125,13 @@ theorem step_active {j P : PTm n} (h : Γ ⊢[PRAAx] lt (num T) (ap1 H (Qs (st G
           (smul G e (pw (num m) (ks (st G e T m H D I R j P))) (ap1 R (ap1 I (Qs (st G e T m H D I R j P))))))) := by
   have s := st_succ (Γ := Γ) (G := G) (e := e) (T := T) (m := m) (H := H) (D := D) (I := I) (R := R) j P
   have a1 : Γ ⊢[PRAAx] act T H (Qs (st G e T m H D I R j P)) ≐ one := sg_lt h
-  have u0 : Γ ⊢[PRAAx] monus one (act T H (Qs (st G e T m H D I R j P))) ≐ zero :=
-    (congrMonus (.eqRefl _) a1).eqTrans (monus_self _)
-  have ea := natEq a1; have eu := natEq u0
   refine .andI ?_ (.andI ?_ ?_)
-  · ipra_lc natEq (Prf.fstE s) + 𝔞 (ap1 D (Qs (st G e T m H D I R j P))) * ea +
-      𝔞 (Qs (st G e T m H D I R j P)) * eu
-  · ipra_lc natEq ((congrFst (congrSnd s)).eqTrans (Prf.fstE (snd_pair _ _))) + ea
-  · ipra_lc natEq ((congrSnd (congrSnd s)).eqTrans (Prf.sndE (snd_pair _ _))) +
-      𝔞 (op G (As (st G e T m H D I R j P)) (smul G e (pw (num m) (ks (st G e T m H D I R j P))) (ap1 R (ap1 I (Qs (st G e T m H D I R j P)))))) * ea +
-      𝔞 (As (st G e T m H D I R j P)) * eu
+  · change Γ ⊢[PRAAx] fstT (st G e T m H D I R (succ j) P) ≐ _
+    ipra_rw! [s, fst_pair _ _, a1, monus_self one]
+  · change Γ ⊢[PRAAx] fstT (sndT (st G e T m H D I R (succ j) P)) ≐ _
+    ipra_rw! [s, snd_pair _ _, fst_pair _ _, a1]
+  · change Γ ⊢[PRAAx] sndT (sndT (st G e T m H D I R (succ j) P)) ≐ _
+    ipra_rw! [s, snd_pair _ _, snd_pair _ _, a1, monus_self one]
 
 /-- A stopped step leaves the state unchanged. -/
 theorem step_stopped {j P : PTm n} (h : Γ ⊢[PRAAx] le (ap1 H (Qs (st G e T m H D I R j P))) (num T)) :
@@ -141,62 +140,46 @@ theorem step_stopped {j P : PTm n} (h : Γ ⊢[PRAAx] le (ap1 H (Qs (st G e T m 
         (As (st G e T m H D I R (succ j) P) ≐ As (st G e T m H D I R j P))) := by
   have s := st_succ (Γ := Γ) (G := G) (e := e) (T := T) (m := m) (H := H) (D := D) (I := I) (R := R) j P
   have a0 : Γ ⊢[PRAAx] act T H (Qs (st G e T m H D I R j P)) ≐ zero := sg_le h
-  have u1 : Γ ⊢[PRAAx] monus one (act T H (Qs (st G e T m H D I R j P))) ≐ one :=
-    (congrMonus (.eqRefl _) a0).eqTrans (monus_zero _)
-  have ea := natEq a0; have eu := natEq u1
   refine .andI ?_ (.andI ?_ ?_)
-  · ipra_lc natEq (Prf.fstE s) + 𝔞 (ap1 D (Qs (st G e T m H D I R j P))) * ea +
-      𝔞 (Qs (st G e T m H D I R j P)) * eu
-  · ipra_lc natEq ((congrFst (congrSnd s)).eqTrans (Prf.fstE (snd_pair _ _))) + ea
-  · ipra_lc natEq ((congrSnd (congrSnd s)).eqTrans (Prf.sndE (snd_pair _ _))) +
-      𝔞 (op G (As (st G e T m H D I R j P)) (smul G e (pw (num m) (ks (st G e T m H D I R j P))) (ap1 R (ap1 I (Qs (st G e T m H D I R j P)))))) * ea +
-      𝔞 (As (st G e T m H D I R j P)) * eu
+  · change Γ ⊢[PRAAx] fstT (st G e T m H D I R (succ j) P) ≐ _
+    ipra_rw! [s, fst_pair _ _, a0, monus_zero one]
+  · change Γ ⊢[PRAAx] fstT (sndT (st G e T m H D I R (succ j) P)) ≐ _
+    ipra_rw! [s, snd_pair _ _, fst_pair _ _, a0]
+  · change Γ ⊢[PRAAx] sndT (sndT (st G e T m H D I R (succ j) P)) ≐ _
+    ipra_rw! [s, snd_pair _ _, snd_pair _ _, a0, monus_zero one]
 
 include hA hC hI hDesc in
 /-- The invariant is preserved by a step. -/
 theorem inv_step {j P : PTm n} (ih : Γ ⊢[PRAAx] invF G e T m H D I R j P) :
     Γ ⊢[PRAAx] invF G e T m H D I R (succ j) P := by
-  refine .orE (lt_or_le (num T) (ap1 H (Qs (st G e T m H D I R j P)))) ?_ ?_
-  · have hl : (lt (num T) (ap1 H (Qs (st G e T m H D I R j P))) :: Γ) ⊢[PRAAx]
-        lt (num T) (ap1 H (Qs (st G e T m H D I R j P))) := Prf.hyp0
-    have sa := step_active hl
+  let Q := Qs (st G e T m H D I R j P)
+  let k := ks (st G e T m H D I R j P)
+  ipra_cases (lt_or_le (num T) (ap1 H Q)) as [hl, hle] with [ih]
+  · have sa := step_active hl
     have dq := hDesc _ hl
-    -- `m^k Q = m^{k+1} D(Q) + m^k r`
-    have t1 : (lt (num T) (ap1 H (Qs (st G e T m H D I R j P))) :: Γ) ⊢[PRAAx]
-        smul G e (pw (num m) (ks (st G e T m H D I R j P))) (Qs (st G e T m H D I R j P)) ≐
-          op G (smul G e (pw (num m) (succ (ks (st G e T m H D I R j P)))) (ap1 D (Qs (st G e T m H D I R j P))))
-            (smul G e (pw (num m) (ks (st G e T m H D I R j P))) (ap1 R (ap1 I (Qs (st G e T m H D I R j P))))) := by
-      refine (congrSmul (.eqRefl _) dq).eqTrans ((smul_op hA hC hI _ _ _).eqTrans (congrOp G ?_ (.eqRefl _)))
-      refine (smul_mul hA hC hI _ _ _).eqSymm.eqTrans (congrSmul ?_ (.eqRefl _))
-      exact (mul_comm _ _).eqTrans (pw_succ _ _).eqSymm
-    have i2 := ih.wk.eqTrans ((congrOp G t1 (.eqRefl _)).eqTrans ((hA _ _ _).eqTrans
-      (congrOp G (.eqRefl _) (hC _ _))))
-    exact i2.eqTrans (congrOp G (congrSmul (congrPw (.eqRefl _) (Prf.andE₁ (Prf.andE₂ sa)).eqSymm)
-      (Prf.andE₁ sa).eqSymm) (Prf.andE₂ (Prf.andE₂ sa)).eqSymm)
-  · have ss := step_stopped (Prf.hyp0 : (le (ap1 H (Qs (st G e T m H D I R j P))) (num T) :: Γ) ⊢[PRAAx] _)
-    exact ih.wk.eqTrans (congrOp G (congrSmul (congrPw (.eqRefl _) (Prf.andE₁ (Prf.andE₂ ss)).eqSymm)
-      (Prf.andE₁ ss).eqSymm) (Prf.andE₂ (Prf.andE₂ ss)).eqSymm)
+    have t1 := (congrSmul (.eqRefl (pw (num m) k)) dq).eqTrans ((smul_op hA hC hI _ _ _).eqTrans
+      (congrOp G ((smul_mul hA hC hI _ _ _).eqSymm.eqTrans
+        (congrSmul ((mul_comm _ _).eqTrans (pw_succ _ _).eqSymm) (.eqRefl _))) (.eqRefl _)))
+    have i2 := ih.eqTrans ((congrOp G t1 (.eqRefl _)).eqTrans ((hA _ _ _).eqTrans (congrOp G (.eqRefl _) (hC _ _))))
+    exact i2.eqTrans (congrOp G (congrSmul (congrPw (.eqRefl _) sa.andE₂.andE₁.eqSymm) sa.andE₁.eqSymm)
+      sa.andE₂.andE₂.eqSymm)
+  · have ss := step_stopped hle
+    exact ih.eqTrans (congrOp G (congrSmul (congrPw (.eqRefl _) ss.andE₂.andE₁.eqSymm) ss.andE₁.eqSymm)
+      ss.andE₂.andE₂.eqSymm)
 
 include hDec in
 /-- The height alternative is preserved by a step. -/
 theorem hgt_step {j P : PTm n} (ih : Γ ⊢[PRAAx] hgtF G e T m H D I R j P) :
     Γ ⊢[PRAAx] hgtF G e T m H D I R (succ j) P := by
-  refine .orE (lt_or_le (num T) (ap1 H (Qs (st G e T m H D I R j P)))) ?_ ?_
-  · have hl : (lt (num T) (ap1 H (Qs (st G e T m H D I R j P))) :: Γ) ⊢[PRAAx]
-        lt (num T) (ap1 H (Qs (st G e T m H D I R j P))) := Prf.hyp0
-    have sa := step_active hl
+  ipra_cases (lt_or_le (num T) (ap1 H (Qs (st G e T m H D I R j P)))) as [hl, hle] with [ih]
+  · have sa := step_active hl
     have dd := hDec _ hl
-    have eq1 := congrAp1 H (Prf.andE₁ sa)
-    refine .orE ih.wk ?_ ?_
-    · exact not_succ_le_self (num T) _ (le_trans Prf.hyp1 Prf.hyp0)
-    · refine .orI₂ ?_
-      have b := (Prf.hyp0 : (le (ap1 H (Qs (st G e T m H D I R j P)) + j) (ap1 H P) ::
-        lt (num T) (ap1 H (Qs (st G e T m H D I R j P))) :: Γ) ⊢[PRAAx] _)
-      have dd' := dd.wk (ψ := le (ap1 H (Qs (st G e T m H D I R j P)) + j) (ap1 H P))
-      have e1 := natEq (eq1.wk (ψ := le (ap1 H (Qs (st G e T m H D I R j P)) + j) (ap1 H P)))
-      ipra_le sl b + sl dd' using linear_combination -e1
-  · have ss := step_stopped (Prf.hyp0 : (le (ap1 H (Qs (st G e T m H D I R j P))) (num T) :: Γ) ⊢[PRAAx] _)
-    exact .orI₁ (le_congr (congrAp1 H (Prf.andE₁ ss)).eqSymm (.eqRefl _) Prf.hyp0)
+    ipra_cases ih as [hle0, hb] with [hl, sa, dd]
+    · exact not_succ_le_self (num T) _ (le_trans hl hle0)
+    · refine .orI₂ (le_congr (congrAdd (congrAp1 H sa.andE₁).eqSymm (.eqRefl _)) (.eqRefl _) ?_)
+      ipra_le sl hb + sl dd
+  · have ss := step_stopped hle
+    exact .orI₁ (le_congr (congrAp1 H ss.andE₁).eqSymm (.eqRefl _) hle)
 
 include hA hC hI hDesc hDec in
 /-- `thm:generation`: after `h(P)` stages, `P = m^k Q + A` with `h(Q) ≤ T`, where `A` is the accumulated sum of
@@ -204,39 +187,28 @@ the generator multiples `m^{k_j} r_{i(Q_j)}` of the active stages. -/
 theorem generation (P : PTm n) :
     Γ ⊢[PRAAx] invF G e T m H D I R (ap1 H P) P ⋏
       le (ap1 H (Qs (st G e T m H D I R (ap1 H P) P))) (num T) := by
-  have hinv : Γ ⊢[PRAAx] Fm.all (invF G e T m H D I R (var 0) (Syn.shift P)) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · rw [subst_invF]; simp only [Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      have s0 := st_zero (Γ := Γ) (G := G) (e := e) (T := T) (m := m) (H := H) (D := D) (I := I) (R := R) P
-      have q0 := Prf.fstE s0
-      have k0 := (congrFst (congrSnd s0)).eqTrans (Prf.fstE (snd_pair _ _))
-      have a0 := (congrSnd (congrSnd s0)).eqTrans (Prf.sndE (snd_pair _ _))
+  have i2 : Γ ⊢[PRAAx] invF G e T m H D I R (ap1 H P) P := by
+    ipra_qfind_at (ap1 H P) with (invF G e T m H D I R (var 0) (Syn.shift P)) [subst_invF]
+    · have s0 := st_zero (Γ := Γ) (G := G) (e := e) (T := T) (m := m) (H := H) (D := D) (I := I) (R := R) P
       have one1 : Γ ⊢[PRAAx] smul G e (pw (num m) zero) P ≐ P :=
-        (congrSmul (pw_zero _) (.eqRefl _)).eqTrans ((LeanProofs.IPRA.Foundations.AbelianCodes.smul_succ _ _).eqTrans
-          ((congrOp G (LeanProofs.IPRA.Foundations.AbelianCodes.smul_zero _) (.eqRefl _)).eqTrans (hI _)))
-      refine .eqSymm ?_
-      refine (congrOp G (congrSmul (congrPw (.eqRefl _) k0) q0) a0).eqTrans ?_
-      exact (congrOp G one1 (.eqRefl _)).eqTrans ((hC _ _).eqTrans (hI _))
-    · rw [subst_invF]
-      simp only [Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      exact inv_step hA hC hI hDesc Prf.hyp0
-  have hhgt : Γ ⊢[PRAAx] Fm.all (hgtF G e T m H D I R (var 0) (Syn.shift P)) := by
-    refine PRA.qfInd _ ⟨le_QF _ _, le_QF _ _⟩ ?_ ?_
-    · rw [subst_hgtF]; simp only [Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      have s0 := st_zero (Γ := Γ) (G := G) (e := e) (T := T) (m := m) (H := H) (D := D) (I := I) (R := R) P
-      have q0 := Prf.fstE s0
+        (congrSmul (pw_zero _) (.eqRefl _)).eqTrans ((AbelianCodes.smul_succ _ _).eqTrans
+          ((congrOp G (AbelianCodes.smul_zero _) (.eqRefl _)).eqTrans (hI _)))
+      exact ((congrOp G (congrSmul (congrPw (.eqRefl _) ((congrFst (congrSnd s0)).eqTrans (Prf.fstE (snd_pair _ _))))
+        (Prf.fstE s0)) ((congrSnd (congrSnd s0)).eqTrans (Prf.sndE (snd_pair _ _)))).eqTrans
+        ((congrOp G one1 (.eqRefl _)).eqTrans ((hC _ _).eqTrans (hI _)))).eqSymm
+    · ipra_step [ih] using [subst_invF]
+      exact inv_step hA hC hI hDesc ih
+  have h2 : Γ ⊢[PRAAx] hgtF G e T m H D I R (ap1 H P) P := by
+    ipra_qfind_at (ap1 H P) with (hgtF G e T m H D I R (var 0) (Syn.shift P)) (by exact ⟨le_QF _ _, le_QF _ _⟩) [subst_hgtF]
+    · have q0 := Prf.fstE (st_zero (Γ := Γ) (G := G) (e := e) (T := T) (m := m) (H := H) (D := D) (I := I) (R := R) P)
       exact .orI₂ (le_congr (congrAdd (congrAp1 H q0).eqSymm (.eqRefl _)) (.eqRefl _)
         (le_congr (add_zero _).eqSymm (.eqRefl _) (le_refl _)))
-    · rw [subst_hgtF]
-      simp only [Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      exact hgt_step hDec Prf.hyp0
-  have i2 := Prf.allE (ap1 H P) hinv
-  rw [subst_invF] at i2; simp only [Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at i2
-  have h2 := Prf.allE (ap1 H P) hhgt
-  rw [subst_hgtF] at h2; simp only [Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
-  refine .andI i2 (.orE h2 Prf.hyp0 ?_)
-  have b := (Prf.hyp0 : (le (ap1 H (Qs (st G e T m H D I R (ap1 H P) P)) + ap1 H P) (ap1 H P) :: Γ) ⊢[PRAAx] _)
-  exact le_trans (by ipra_le sl b) (zero_le _)
+    · ipra_step [ih] using [subst_hgtF]
+      exact hgt_step hDec ih
+  refine .andI i2 ?_
+  ipra_cases h2 as [hlo, hb]
+  · exact hlo
+  · exact le_trans (by ipra_le sl hb) (zero_le _)
 
 end Main
 

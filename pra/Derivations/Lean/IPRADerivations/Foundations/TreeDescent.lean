@@ -1,3 +1,5 @@
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Analysis.Names.Rates.ErrorBudgets
 import IPRADerivations.Foundations.TraceInvariant
 
@@ -31,8 +33,6 @@ open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Analysis.ErrorBudgets (ad_tri congrAd')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-local notation "𝔟" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 section Tree
 
@@ -76,14 +76,10 @@ theorem descent_step {v j y : PTm n}
       (Γ ⊢[PRAAx] inst2 dep (anc par v (succ j) y) y + succ j ≐ inst2 dep v y) := by
   have i := natEq ih
   have one_le : Γ ⊢[PRAAx] le one (inst2 dep (anc par v j y) y) := by
-    have k : Γ ⊢[PRAAx] le (succ j) (inst2 dep v y) := hk
-    ipra_le sl k using linear_combination i
+    ipra_le sl hk using linear_combination i
   refine ⟨one_le, ?_⟩
-  have d := natEq (Prf.impE hD one_le)
-  have a := natEq (congrInst2 dep (anc_succ (Γ := Γ) par v j y) (.eqRefl y))
-  apply deriveNat; ipra_simps
-  rw [a]
-  linear_combination d + i
+  ipra_rw [congrInst2 dep (anc_succ (Γ := Γ) par v j y) (.eqRefl y)]
+  ipra_lc natEq (Prf.impE hD one_le) + i
 
 /-- The tree hypotheses: `dep(par u) + 1 = dep u`, `o u = o(par u)` for `dep u ≥ 1`. -/
 abbrev DepEdge (y : PTm n) : Fm PTm (n + 1) :=
@@ -106,51 +102,44 @@ abbrev DepInv (v y : PTm n) : Fm PTm (n + 1) :=
 theorem exact_descent {y r : PTm n} (hD : Γ ⊢[PRAAx] Fm.all (DepEdge par dep y))
     (hE : Γ ⊢[PRAAx] Fm.all (ObsEdge par dep o y)) (hR : Γ ⊢[PRAAx] Fm.all (RootObs dep o y r))
     (v : PTm n) : Γ ⊢[PRAAx] inst2 o v y ≐ inst2 o r y := by
-  have hall : Γ ⊢[PRAAx] Fm.all (DepInv par dep o v y) := by
-    ipra_qfind (⟨le_QF _ _, trivial, trivial⟩) [DepInv, subst_le, subst_inst2, subst_ap2, subst_pairT]
-    · refine .impI (.andI ?_ ?_)
+  have cc : Γ ⊢[PRAAx]
+      (inst2 o (anc par v (inst2 dep v y) y) y ≐ inst2 o v y) ⋏
+      (inst2 dep (anc par v (inst2 dep v y) y) y + inst2 dep v y ≐ inst2 dep v y) := by
+    ipra_qfind_upto (inst2 dep v y) with
+      ((inst2 o (anc par (Syn.shift v) (var 0) (Syn.shift y)) (Syn.shift y) ≐ inst2 o (Syn.shift v) (Syn.shift y)) ⋏
+        (inst2 dep (anc par (Syn.shift v) (var 0) (Syn.shift y)) (Syn.shift y) + var 0 ≐
+          inst2 dep (Syn.shift v) (Syn.shift y)))
+      (by exact ⟨trivial, trivial⟩) [subst_inst2, subst_ap2, subst_pairT, PTm.subst_add]
+    · refine .andI ?_ ?_
       · exact congrInst2 o (anc_zero par v y) (.eqRefl y)
-      · have a := natEq (congrInst2 (Γ := le zero (inst2 dep v y) :: Γ) dep (anc_zero par v y) (.eqRefl y))
-        apply deriveNat; ipra_simps; rw [a]; ring
-    · refine .impI ?_
-      have hk : (le (succ (var 0)) (inst2 dep (Syn.shift v) (Syn.shift y)) ::
-          DepInv par dep o v y :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (var 0)) (inst2 dep (Syn.shift v) (Syn.shift y)) :=
-        Prf.hyp0
-      have ih := Prf.impE Prf.hyp1 (le_trans (le_succ_self _) hk)
-      have hDu : (le (succ (var 0)) (inst2 dep (Syn.shift v) (Syn.shift y)) ::
-          DepInv par dep o v y :: Γ.map Fm.shift) ⊢[PRAAx] (DepEdge par dep y).subst
-            (fun i => Syn.subst (Syn.inst (anc par (Syn.shift v) (var 0) (Syn.shift y)))
-              (Syn.up (fun i => Syn.var i.succ) i)) := (inst_shifted hD _).wk.wk
-      have hEu : (le (succ (var 0)) (inst2 dep (Syn.shift v) (Syn.shift y)) ::
-          DepInv par dep o v y :: Γ.map Fm.shift) ⊢[PRAAx] (ObsEdge par dep o y).subst
-            (fun i => Syn.subst (Syn.inst (anc par (Syn.shift v) (var 0) (Syn.shift y)))
-              (Syn.up (fun i => Syn.var i.succ) i)) := (inst_shifted hE _).wk.wk
-      simp only [DepEdge, ObsEdge, Fm.subst_imp, Fm.subst_eq, subst_le, subst_inst2, sub_shift, Syn.subst_var,
-        Syn.up_zero, Syn.inst_zero, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at hDu hEu
-      have st := descent_step par dep hDu hk (Prf.andE₂ ih)
-      have eo := (congrInst2 o (anc_succ par (Syn.shift v) (var 0) (Syn.shift y)) (.eqRefl _)).eqTrans
-        ((Prf.impE hEu st.1).eqSymm.eqTrans (Prf.andE₁ ih))
+      · exact (congrAdd (congrInst2 dep (anc_zero par v y) (.eqRefl y)) (.eqRefl _)).eqTrans (add_zero _)
+    · ipra_step [ih, hlt] with [hD, hE] using [DepEdge, ObsEdge]
+      let v' := Syn.subst (fun i => Syn.var i.succ) v
+      let y' := Syn.subst (fun i => Syn.var i.succ) y
+      have st := descent_step par dep (v := v') (j := var 0) (y := y')
+        (by ipra_elim hD at (anc par v' (var 0) y') using
+          [DepEdge, Syn.shift, LeanProofs.IPRA.one, Syn.subst_subst, Syn.up_succ, Syn.subst_inst_shift])
+        hlt ih.andE₂
+      have eo := (congrInst2 o (anc_succ par v' (var 0) y') (.eqRefl _)).eqTrans
+        ((Prf.impE (by ipra_elim hE at (anc par v' (var 0) y') using
+          [ObsEdge, Syn.shift, LeanProofs.IPRA.one, subst_le, subst_inst2,
+            Syn.subst_subst, Syn.up_succ, Syn.subst_inst_shift]) st.1).eqSymm.eqTrans
+          ih.andE₁)
       exact .andI eo st.2
-  have h2 := Prf.allE (inst2 dep v y) hall
-  simp only [DepInv, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_le, subst_inst2, subst_ap2, subst_pairT,
-    PTm.subst_add, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
-  have c := Prf.impE h2 (le_refl _)
-  have z : Γ ⊢[PRAAx] inst2 dep (anc par v (inst2 dep v y) y) y ≐ zero := by
-    ipra_lc natEq (Prf.andE₂ c)
-  have r := Prf.allE (anc par v (inst2 dep v y) y) hR
-  simp only [RootObs, Fm.subst_imp, Fm.subst_eq, subst_inst2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_zero] at r
-  exact (Prf.andE₁ c).eqSymm.eqTrans (Prf.impE r z)
+  have z : Γ ⊢[PRAAx] inst2 dep (anc par v (inst2 dep v y) y) y ≐ zero := by ipra_lc natEq cc.andE₂
+  have r' : Γ ⊢[PRAAx] inst2 o (anc par v (inst2 dep v y) y) y ≐ inst2 o r y := by
+    ipra_elim hR at (anc par v (inst2 dep v y) y) with [z] using [RootObs]
+  exact cc.andE₁.eqSymm.eqTrans r'
 
 /-- The edge error `ε(anc(v, i))`, over `(i, ⟨v, y⟩)`. -/
 def epsA : PTm 2 := Syn.subst ![ap2 (ancF par) (var 0) (var 1), sndT (var 1)] eps
 
 theorem epsA_at (i v y : PTm n) :
     Γ ⊢[PRAAx] inst2 (epsA par eps) i (pairT v y) ≐ inst2 eps (anc par v i y) y := by
-  have e : inst2 (epsA par eps) i (pairT v y) = inst2 eps (anc par v i y) (sndT (pairT v y)) := by
+  rw [show inst2 (epsA par eps) i (pairT v y) = inst2 eps (anc par v i y) (sndT (pairT v y)) by
     simp only [inst2, epsA, Syn.subst_subst]
-    congr 1; funext k; fin_cases k <;> simp
-  rw [e]; exact congrInst2 eps (.eqRefl _) (snd_pair _ _)
+    congr 1; funext k; fin_cases k <;> simp]
+  exact congrInst2 eps (.eqRefl _) (snd_pair _ _)
 
 /-- The metric edge hypothesis: `|o u − o(par u)| ≤ ε(u)` for `dep u ≥ 1`. -/
 abbrev MetEdge (y : PTm n) : Fm PTm (n + 1) :=
@@ -171,61 +160,42 @@ theorem metric_descent {y r : PTm n} (hD : Γ ⊢[PRAAx] Fm.all (DepEdge par dep
     (hM : Γ ⊢[PRAAx] Fm.all (MetEdge par dep o eps y)) (hR : Γ ⊢[PRAAx] Fm.all (RootObs dep o y r))
     (v : PTm n) :
     Γ ⊢[PRAAx] le (ad (inst2 o r y) (inst2 o v y)) (ap2 (sumF (epsA par eps)) (inst2 dep v y) (pairT v y)) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (MetInv par dep o eps v y) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _, trivial⟩) [MetInv, subst_le, subst_inst2, subst_ap2, subst_pairT]
-    · refine .impI (.andI ?_ ?_)
-      · have c := natEq (congrAd' (Γ := le zero (inst2 dep v y) :: Γ)
-          (congrInst2 o (anc_zero par v y) (.eqRefl y)) (.eqRefl (inst2 o v y)))
-        have z := natEq (sum_zero (Γ := le zero (inst2 dep v y) :: Γ) (epsA par eps) (pairT v y))
-        have m := natEq (monus_self (Γ := le zero (inst2 dep v y) :: Γ) (inst2 o v y))
-        ipra_le 0 using linear_combination z - c - 2 * m
-      · have a := natEq (congrInst2 (Γ := le zero (inst2 dep v y) :: Γ) dep (anc_zero par v y) (.eqRefl y))
-        apply deriveNat; ipra_simps; rw [a]; ring
-    · refine .impI ?_
-      have hk : (le (succ (var 0)) (inst2 dep (Syn.shift v) (Syn.shift y)) ::
-          MetInv par dep o eps v y :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (var 0)) (inst2 dep (Syn.shift v) (Syn.shift y)) :=
-        Prf.hyp0
-      have ih := Prf.impE Prf.hyp1 (le_trans (le_succ_self _) hk)
-      have hDu : (le (succ (var 0)) (inst2 dep (Syn.shift v) (Syn.shift y)) ::
-          MetInv par dep o eps v y :: Γ.map Fm.shift) ⊢[PRAAx] (DepEdge par dep y).subst
-            (fun i => Syn.subst (Syn.inst (anc par (Syn.shift v) (var 0) (Syn.shift y)))
-              (Syn.up (fun i => Syn.var i.succ) i)) := (inst_shifted hD _).wk.wk
-      have hMu : (le (succ (var 0)) (inst2 dep (Syn.shift v) (Syn.shift y)) ::
-          MetInv par dep o eps v y :: Γ.map Fm.shift) ⊢[PRAAx] (MetEdge par dep o eps y).subst
-            (fun i => Syn.subst (Syn.inst (anc par (Syn.shift v) (var 0) (Syn.shift y)))
-              (Syn.up (fun i => Syn.var i.succ) i)) := (inst_shifted hM _).wk.wk
-      simp only [DepEdge, MetEdge, Fm.subst_imp, Fm.subst_eq, subst_le, subst_inst2, PTm.subst_add, PTm.subst_monus,
-        sub_shift, Syn.subst_var, Syn.up_zero, Syn.inst_zero, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] at hDu hMu
-      have st := descent_step par dep hDu hk (Prf.andE₂ ih)
+  have cc : Γ ⊢[PRAAx]
+      le (ad (inst2 o (anc par v (inst2 dep v y) y) y) (inst2 o v y))
+        (ap2 (sumF (epsA par eps)) (inst2 dep v y) (pairT v y)) ⋏
+      (inst2 dep (anc par v (inst2 dep v y) y) y + inst2 dep v y ≐ inst2 dep v y) := by
+    ipra_qfind_upto (inst2 dep v y) with
+      (le (ad (inst2 o (anc par (Syn.shift v) (var 0) (Syn.shift y)) (Syn.shift y)) (inst2 o (Syn.shift v) (Syn.shift y)))
+          (ap2 (sumF (epsA par eps)) (var 0) (pairT (Syn.shift v) (Syn.shift y))) ⋏
+        (inst2 dep (anc par (Syn.shift v) (var 0) (Syn.shift y)) (Syn.shift y) + var 0 ≐
+          inst2 dep (Syn.shift v) (Syn.shift y)))
+      (by exact ⟨le_QF _ _, trivial⟩) [subst_le, subst_inst2, subst_ap2, subst_pairT, PTm.subst_add, PTm.subst_monus]
+    · refine .andI ?_ ?_
+      · have c := natEq (congrAd' (congrInst2 (Γ := Γ) o (anc_zero par v y) (.eqRefl y)) (.eqRefl (inst2 o v y)))
+        ipra_le 0 with (natEq (sum_zero (Γ := Γ) (epsA par eps) (pairT v y)) - c - 2 * natEq (monus_self (Γ := Γ) (inst2 o v y)))
+      · exact (congrAdd (congrInst2 dep (anc_zero par v y) (.eqRefl y)) (.eqRefl _)).eqTrans (add_zero _)
+    · ipra_step [ih, hlt] with [hD, hM] using [DepEdge, MetEdge]
+      let v' := Syn.subst (fun i => Syn.var i.succ) v
+      let y' := Syn.subst (fun i => Syn.var i.succ) y
+      have st := descent_step par dep (v := v') (j := var 0) (y := y')
+        (by ipra_elim hD at (anc par v' (var 0) y') using
+          [DepEdge, Syn.shift, LeanProofs.IPRA.one, Syn.subst_subst, Syn.up_succ, Syn.subst_inst_shift])
+        hlt ih.andE₂
       refine .andI ?_ st.2
-      have edge := Prf.impE hMu st.1
-      have t := ad_tri (Γ := le (succ (var 0)) (inst2 dep (Syn.shift v) (Syn.shift y)) ::
-          MetInv par dep o eps v y :: Γ.map Fm.shift)
-        (inst2 o (anc par (Syn.shift v) (succ (var 0)) (Syn.shift y)) (Syn.shift y))
-        (inst2 o (anc par (Syn.shift v) (var 0) (Syn.shift y)) (Syn.shift y))
-        (inst2 o (Syn.shift v) (Syn.shift y))
-      have c := natEq (congrAd' (Γ := le (succ (var 0)) (inst2 dep (Syn.shift v) (Syn.shift y)) ::
-          MetInv par dep o eps v y :: Γ.map Fm.shift)
-        (congrInst2 o (anc_succ par (Syn.shift v) (var 0) (Syn.shift y)) (.eqRefl (Syn.shift y)))
-        (.eqRefl (inst2 o (anc par (Syn.shift v) (var 0) (Syn.shift y)) (Syn.shift y))))
-      have s' := sum_succ' (Γ := le (succ (var 0)) (inst2 dep (Syn.shift v) (Syn.shift y)) ::
-          MetInv par dep o eps v y :: Γ.map Fm.shift) (epsA par eps) (var 0) (pairT (Syn.shift v) (Syn.shift y))
-      have s := natEq (s'.eqTrans (congrAdd (.eqRefl _) (epsA_at par eps _ _ _)))
-      have i₁ := Prf.andE₁ ih
-      ipra_le sl t + sl edge + sl i₁ using
-        rw [s]
-        linear_combination -c
-  have h2 := Prf.allE (inst2 dep v y) hall
-  simp only [MetInv, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_le, subst_inst2, subst_ap2, subst_pairT,
-    PTm.subst_add, PTm.subst_monus, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
-  have cc := Prf.impE h2 (le_refl _)
-  have z : Γ ⊢[PRAAx] inst2 dep (anc par v (inst2 dep v y) y) y ≐ zero := by
-    ipra_lc natEq (Prf.andE₂ cc)
-  have r' := Prf.allE (anc par v (inst2 dep v y) y) hR
-  simp only [RootObs, Fm.subst_imp, Fm.subst_eq, subst_inst2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_zero] at r'
-  exact le_congr (congrAd' (Prf.impE r' z) (.eqRefl _)) (.eqRefl _) (Prf.andE₁ cc)
+      have edge := Prf.impE
+        (by ipra_elim hM at (anc par v' (var 0) y') using
+          [MetEdge, Syn.shift, LeanProofs.IPRA.one, subst_le, subst_inst2, PTm.subst_add, PTm.subst_monus,
+            Syn.subst_subst, Syn.up_succ, Syn.subst_inst_shift])
+        st.1
+      refine le_trans (ad_tri _ (inst2 o (anc par v' (var 0) y') y') _)
+        (le_congr
+          (congrAdd (congrAd' (congrInst2 o (anc_succ par v' (var 0) y') (.eqRefl y')) (.eqRefl _)).eqSymm (.eqRefl _))
+          ((sum_succ' (epsA par eps) (var 0) (pairT v' y')).eqTrans (congrAdd (.eqRefl _) (epsA_at par eps _ _ _))).eqSymm ?_)
+      ipra_le sl edge + sl ih.andE₁
+  have z : Γ ⊢[PRAAx] inst2 dep (anc par v (inst2 dep v y) y) y ≐ zero := by ipra_lc natEq cc.andE₂
+  have r' : Γ ⊢[PRAAx] inst2 o (anc par v (inst2 dep v y) y) y ≐ inst2 o r y := by
+    ipra_elim hR at (anc par v (inst2 dep v y) y) with [z] using [RootObs]
+  exact le_congr (congrAd' r' (.eqRefl _)) (.eqRefl _) cc.andE₁
 
 end Tree
 
