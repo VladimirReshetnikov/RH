@@ -176,7 +176,7 @@ def outsidePrimeBand (q J z : PTm n) : Fm PTm n :=
   let D := CountedDiskPrincipalFixedPrimePowerBand.widthDenominator q
   lt q two ⋎ (lt (two*a) b ⋎ (le b a ⋎ lt b (D*height (imaginaryPositive z) (imaginaryNegative z))))
 
-private def smallFixedCenter (q J L z : PTm n) : Fm PTm n :=
+def smallFixedCenter (q J L z : PTm n) : Fm PTm n :=
   let b := rawDen z
   let a := realNumerator (anchor J) z
   let v := rawSample q zero L a b zero (b*zero) b
@@ -318,13 +318,13 @@ theorem fixed_prime_power_two_cutoff_certificates (d e N : PTm n) (hp : Γ ⊢[P
   stronger_two_cutoff_certificates _ N (pw_one_le (le_trans Common.one_le_two hp.andE₁) _) hN
     (.andI (stronger_of_fixedPrime d e N N hp hN test.andE₁) (stronger_of_fixedPrime d e N (two*N) hp hN test.andE₂))
 
-private def outsideActiveFixed (q J z : PTm n) : Fm PTm n :=
+def outsideActiveFixed (q J z : PTm n) : Fm PTm n :=
   let b := rawDen z
   let a := realNumerator (anchor J) z
   let D := CountedDiskPrincipalAllModuliRealBand.widthDenominator q zero
   le b a ⋎ lt b (D*height (imaginaryPositive z) (imaginaryNegative z))
 
-private def outsideActivePrimeGeometry (q J z : PTm n) : Fm PTm n :=
+def outsideActivePrimeGeometry (q J z : PTm n) : Fm PTm n :=
   let b := rawDen z
   let a := realNumerator (anchor J) z
   let D := CountedDiskPrincipalFixedPrimePowerBand.widthDenominator q
@@ -383,11 +383,11 @@ theorem stronger_active_two_cutoff_certificates (q N : PTm n) (hq : Γ ⊢[PRAAx
   stronger_two_cutoff_certificates q N hq hN
     (.andI (stronger_of_active q N N hq hN test.andE₁) (stronger_of_active q N (two*N) hq hN test.andE₂))
 
-private def outsideComputedPower (q J L z : PTm n) : Fm PTm n :=
+def outsideComputedPower (q J L z : PTm n) : Fm PTm n :=
   outsideActivePrimeGeometry q J z ⋎
     (neg (CountedDiskPrincipalComputedPowerCenter.candidate q ≐ q) ⋏ smallFixedCenter q J L z)
 
-private def computedPowerNode (q J L S H j u : PTm n) : Fm PTm n :=
+def computedPowerNode (q J L S H j u : PTm n) : Fm PTm n :=
   let z := chartPoint (vertexCenter J S H j) u
   outsideComputedPower q J L z ⟶ outsideActiveFixed q J z ⟶ CountedDiskPrincipalNearRealReport.remainingNode q J L S H j u
 
