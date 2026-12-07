@@ -1,4 +1,7 @@
 import IPRADerivations.Foundations.RealizerBlockLoop
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Finite-candidate state-adaptive interface calls
@@ -84,14 +87,9 @@ theorem candidate_body_at (D : Code) (i t q p : PTm n) : Γ ⊢[PRAAx]
     inst2 (candidateBody D) t (candidateData i q p) ≐ candidate D i t q p := by
   simp only [candidateBody,inst2,subst_candidate,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]
+  simp only [candidate,ap4,candidateData]
   have e := snd_pair (Γ := Γ) i (pairT q p)
-  apply congrApp D.candidate
-  intro j
-  fin_cases j
-  · exact fst_pair _ _
-  · exact .eqRefl t
-  · exact Prf.fstE e
-  · exact Prf.sndE e
+  ipra_congr! with [fst_pair i (pairT q p), e.fstE, e.sndE]
 theorem candidate_length (D : Code) (i q p : PTm n) : Γ ⊢[PRAAx]
     length (candidateBlock D i q p) ≐ ap3 D.cap i q p := MasterCertificate.sequence_length _ _ _
 theorem candidate_lookup (D : Code) (i t q p : PTm n)
@@ -103,33 +101,15 @@ theorem blocks_at (D : Code) (i q p : PTm n) : Γ ⊢[PRAAx]
   simpa [blocksF,ap3] using toPR_eq (Γ := Γ) (candidateBlock D (var 0) (var 1) (var 2)) ![i,q,p]
 theorem adapter_at (D : Code) (i s C q p : PTm n) : Γ ⊢[PRAAx]
     RealizerBlockLoop.stepAt (blockCode D) i s C q p ≐ adaptiveStep D i s C q p := by
-  have start := toPR_eq (Γ := Γ) (adapterBody D) ![i,s,pairT C (pairT q p)]
-  have eqs : Γ ⊢[PRAAx]
-      adaptiveStep D i s (fstT (pairT C (pairT q p)))
-        (fstT (sndT (pairT C (pairT q p)))) (sndT (sndT (pairT C (pairT q p)))) ≐
-      adaptiveStep D i s C q p := by
-    have hc := fst_pair (Γ := Γ) C (pairT q p)
-    have e := snd_pair (Γ := Γ) C (pairT q p)
-    have hq := Prf.fstE e
-    have hp := Prf.sndE e
-    have hs : Γ ⊢[PRAAx] selectedSlot D i s (fstT (sndT (pairT C (pairT q p))))
-        (sndT (sndT (pairT C (pairT q p)))) ≐ selectedSlot D i s q p := by
-      apply congrApp D.slot
-      intro j
-      fin_cases j; exact .eqRefl _; exact .eqRefl _; exact hq; exact hp
-    apply congrApp D.step
-    intro j
-    fin_cases j
-    · exact .eqRefl i
-    · exact .eqRefl s
-    · exact entry_congr hc hs
-    · exact hq
-    · exact hp
-  have e : Γ ⊢[PRAAx] RealizerBlockLoop.stepAt (blockCode D) i s C q p ≐
+  have start : Γ ⊢[PRAAx] RealizerBlockLoop.stepAt (blockCode D) i s C q p ≐
       adaptiveStep D i s (fstT (pairT C (pairT q p)))
         (fstT (sndT (pairT C (pairT q p)))) (sndT (sndT (pairT C (pairT q p)))) := by
-    simpa [RealizerBlockLoop.stepAt,RealizerLoop.stepAt,RealizerBlockLoop.loopCode,blockCode,adapterF,adapterBody,ap3] using start
-  exact e.eqTrans eqs
+    simpa [RealizerBlockLoop.stepAt, RealizerLoop.stepAt, RealizerBlockLoop.loopCode, blockCode,
+      adapterF, adapterBody, ap3] using toPR_eq (Γ := Γ) (adapterBody D) ![i, s, pairT C (pairT q p)]
+  have e := snd_pair (Γ := Γ) C (pairT q p)
+  refine start.eqTrans ?_
+  simp only [adaptiveStep, localStep, selectedSlot, ap4]
+  ipra_congr! with [fst_pair C (pairT q p), e.fstE, e.sndE]
 
 /-- Only source-local contracts; no actual run or global output premise. -/
 structure Laws (X Y : Interface) (D : Code) : Prop where
@@ -240,41 +220,31 @@ theorem block_laws {X Y : Interface} {D : Code} (h : Laws X Y D) :
   qf := h.qf
   relQf := h.relQf
   base := by
-    simp only [block_invAt]
-    dsimp only [blockCode]
-    refine .impI (.impI ?_)
-    exact h.base _ _ (by simpa only [queryAt_variables] using (Prf.hyp (Ax := PRAAx) (Γ := [allOf D.residuals,D.guard]) (φ := D.guard) (by simp))) (by simpa only [queryAt_variables] using (Prf.hyp0 (Ax := PRAAx) (Γ := [D.guard]) (φ := allOf D.residuals)))
+    simp only [block_invAt]; dsimp only [blockCode]
+    ipra_enter [hg, hr]
+    exact h.base _ _ (by simpa only [queryAt_variables] using hg)
+      (by simpa only [queryAt_variables] using hr)
   step := by
-    simp only [block_invAt]
-    dsimp only [blockCode]
-    refine .impI (.impI (.impI (.impI (.impI (.impI ?_)))))
-    exact block_step h _ _ _ _ _ (.hyp (by simp)) (.hyp (by simp))
-      (.hyp (by simp [stageAt])) (.hyp (by simp))
-      (.hyp (by simp)) (.hyp (by simp))
+    simp only [block_invAt]; dsimp only [blockCode]
+    ipra_enter [hg, hr, hp, hi, hI, hC]
+    exact block_step h _ _ _ _ _ hg hr hp hi hI hC
   final := by
-    simp only [block_invAt]
-    dsimp only [blockCode]
-    refine .impI (.impI (.impI ?_))
-    exact h.final _ _ _ (.hyp (by simp)) (.hyp (by simp)) (.hyp (by simp))
+    simp only [block_invAt]; dsimp only [blockCode]
+    ipra_enter [hg, hr, hI]
+    exact h.final _ _ _ hg hr hI
   relBase := by
-    simp only [block_relAt]
-    dsimp only [blockCode]
-    refine .impI (.impI ?_)
-    exact h.relBase _ _ (by simpa only [queryAt_variables] using (Prf.hyp (Ax := PRAAx) (Γ := [allOf D.residuals,D.guard]) (φ := D.guard) (by simp))) (by simpa only [queryAt_variables] using (Prf.hyp0 (Ax := PRAAx) (Γ := [D.guard]) (φ := allOf D.residuals)))
+    simp only [block_relAt]; dsimp only [blockCode]
+    ipra_enter [hg, hr]
+    exact h.relBase _ _ (by simpa only [queryAt_variables] using hg)
+      (by simpa only [queryAt_variables] using hr)
   relStep := by
-    simp only [block_invAt,block_relAt]
-    dsimp only [blockCode]
-    refine .impI (.impI (.impI (.impI (.impI (.impI (.impI (.impI (.impI (.impI ?_)))))))))
-    exact block_rel_step h _ _ _ _ _ _ _ (.hyp (by simp)) (.hyp (by simp))
-      (.hyp (by simp [stageAt])) (.hyp (by simp))
-      (.hyp (by simp)) (.hyp (by simp)) (.hyp (by simp))
-      (.hyp (by simp)) (.hyp (by simp)) (.hyp (by simp))
+    simp only [block_invAt,block_relAt]; dsimp only [blockCode]
+    ipra_enter [hg, hr, hp, hi, hI, hI', hR, hC, hC', hrel]
+    exact block_rel_step h _ _ _ _ _ _ _ hg hr hp hi hI hI' hR hC hC' hrel
   relFinal := by
-    simp only [block_invAt,block_relAt]
-    dsimp only [blockCode]
-    refine .impI (.impI (.impI (.impI (.impI ?_))))
-    exact h.relFinal _ _ _ _ (.hyp (by simp)) (.hyp (by simp))
-      (.hyp (by simp)) (.hyp (by simp)) (.hyp (by simp))
+    simp only [block_invAt,block_relAt]; dsimp only [blockCode]
+    ipra_enter [hg, hr, hI, hI', hR]
+    exact h.relFinal _ _ _ _ hg hr hI hI' hR
 
 def realizer {X Y : Interface} {D : Code} (h : Laws X Y D) : Realizer X Y := RealizerBlockLoop.realizer (block_laws h)
 def code (D : Code) : RealizerGraph.Code := RealizerBlockLoop.code (blockCode D)
@@ -372,8 +342,7 @@ theorem parity_step_at (i s c q p : PTm n) : Γ ⊢[PRAAx]
     simp only [subst_pairT,LeanProofs.IPRA.PTm.subst_add,subst_fstT,subst_ap1,Syn.subst_var,
       Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
   have start := toPR_eq (Γ := Γ) (pairT (fstT (var 1)+var 2) (par (var 2)) : PTm 5) ![i,s,c,q,p]
-  rw [es] at start
-  exact start
+  rw [es] at start; exact start
 
 theorem parity_input_bound (r p : PTm n) : Γ ⊢[PRAAx] ap2 parityInput.bound r p ≐ succ p := by
   simpa [parityInput,ap2] using toPR_eq (Γ := Γ) (succ (var 1) : PTm 2) ![r,p]
@@ -399,9 +368,7 @@ theorem parity_pair_state (i a b p : PTm n) (ha : Γ ⊢[PRAAx] le a (i*p)) (hb 
     (.andI (le_congr (fst_pair a b).eqSymm (.eqRefl _) ha) (le_congr (snd_pair a b).eqSymm (.eqRefl _) hb))
 theorem parity_state_congr {i s t p : PTm n} (e : Γ ⊢[PRAAx] s ≐ t)
     (h : Γ ⊢[PRAAx] parityState i s p) : Γ ⊢[PRAAx] parityState i t p := by
-  have out := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (parityState (var 0) (var 1) (var 2)) ![i,s,p] ![i,t,p]
-    (fun j => by fin_cases j; exact .eqRefl _; exact e; exact .eqRefl _) (by simpa [parityState] using h)
-  simpa [parityState] using out
+  ipra_transport h with [e] using [parityState]
 
 theorem parity_output_valid (s N p : PTm n) (h : Γ ⊢[PRAAx] parityState N s p) :
     Γ ⊢[PRAAx] valid parityOutput s N p := by
@@ -440,22 +407,16 @@ theorem parity_step (i s c q p : PTm n) (hI : Γ ⊢[PRAAx] invAt parityCode i s
     (hc : Γ ⊢[PRAAx] valid parityInput c (queryAtState parityCode i s q p) p) :
     Γ ⊢[PRAAx] invAt parityCode (succ i) (localStep parityCode i s c q p) q p := by
   have h : Γ ⊢[PRAAx] parityState i s p := by simpa only [parity_inv_at] using hI
-  have cBound := parity_certificate_bound c _ p hc
-  have old := Prf.andE₁ (Prf.andE₂ h)
   have sumBound : Γ ⊢[PRAAx] le (fstT s+c) (succ i*p) := by
-    have a := add_le_add_right c old
-    have b := le_congr (add_comm c (i*p)) (add_comm p (i*p)) (add_le_add_right (i*p) cBound)
-    have e : Γ ⊢[PRAAx] succ i*p ≐ i*p+p :=
-      (mul_comm (succ i) p).eqTrans ((mul_succ p i).eqTrans (congrAdd (mul_comm p i) (.eqRefl _)))
-    exact le_congr (.eqRefl _) e.eqSymm (le_trans a b)
+    ipra_le sl (Prf.andE₁ (Prf.andE₂ h)) + sl (parity_certificate_bound c _ p hc)
   rw [parity_inv_at]
   exact parity_state_congr (parity_step_at i s c q p).eqSymm
     (parity_pair_state (succ i) (fstT s+c) (par c) p sumBound (parity_bit_bound c))
 theorem parity_final (s N p : PTm n) (hI : Γ ⊢[PRAAx] invAt parityCode (ap2 parityCode.fuel N p) s N p) :
-    Γ ⊢[PRAAx] valid parityOutput s N p := by
-  have h : Γ ⊢[PRAAx] parityState (ap2 parityCode.fuel N p) s p := by simpa only [parity_inv_at] using hI
-  exact parity_output_valid s N p (.andI (.andE₁ h) (.andI
-    (le_congr (.eqRefl _) (congrMul (parity_fuel_at N p) (.eqRefl _)) (.andE₁ (.andE₂ h))) (.andE₂ (.andE₂ h))))
+    Γ ⊢[PRAAx] valid parityOutput s N p :=
+  parity_output_valid s N p (by
+    ipra_transport (show Γ ⊢[PRAAx] parityState (ap2 parityCode.fuel N p) s p by
+      simpa only [parity_inv_at] using hI) with [parity_fuel_at N p] using [parityState])
 theorem parity_rel_base (q p : PTm n) : Γ ⊢[PRAAx]
     relAt parityCode zero (ap2 parityCode.initial q p) (ap2 parityCode.initial q p) q p := by
   rw [parity_rel_at]
@@ -470,12 +431,8 @@ theorem parity_rel_step (i s s' c c' q p : PTm n) (hR : Γ ⊢[PRAAx] relAt pari
   have e := parity_input_equal c c' _ p hc
   have r : Γ ⊢[PRAAx] parityRelation s s' := by simpa only [parity_rel_at] using hR
   rw [parity_rel_at]
-  have leftF := Prf.fstE (parity_step_at (Γ := Γ) i s c q p)
-  have rightF := Prf.fstE (parity_step_at (Γ := Γ) i s' c' q p)
-  have leftS := Prf.sndE (parity_step_at (Γ := Γ) i s c q p)
-  have rightS := Prf.sndE (parity_step_at (Γ := Γ) i s' c' q p)
-  exact .andI (leftF.eqTrans ((congrAdd (.andE₁ r) e).eqTrans rightF.eqSymm))
-    (leftS.eqTrans ((congrAp1 parF e).eqTrans rightS.eqSymm))
+  exact .andI ((parity_step_at i s c q p).fstE.eqTrans ((congrAdd r.andE₁ e).eqTrans (parity_step_at i s' c' q p).fstE.eqSymm))
+    ((parity_step_at i s c q p).sndE.eqTrans ((congrAp1 parF e).eqTrans (parity_step_at i s' c' q p).sndE.eqSymm))
 
 /-- Every local source contract of this adaptive example is discharged. -/
 theorem parity_laws : Laws parityInput parityOutput parityCode where
@@ -616,7 +573,7 @@ theorem parity_adaptive_stability_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] uni
         masterRelated parityInput (demands parityCode (var 2) (var 3)) (var 0) (var 1) (var 3) ⟶
           related parityOutput (ap3 (transformF parityCode) (var 0) (var 2) (var 3))
             (ap3 (transformF parityCode) (var 1) (var 2) (var 3)) (var 2) (var 3)) :=
-  closeUniv 4 (.impI (.impI (.impI (parity_accumulator_stable _ _ _ _ (.hyp (by simp)) Prf.hyp1 Prf.hyp0))))
+  closeUniv 4 (.impI (.impI (.impI (parity_accumulator_stable _ _ _ _ Prf.hyp2 Prf.hyp1 Prf.hyp0))))
 
 theorem demand_length (D : Code) (q p : PTm n) : Γ ⊢[PRAAx]
     length (demands D q p) ≐ offset D (ap2 D.fuel q p) q p :=

@@ -1,5 +1,8 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Characteristic.GaussianCharacteristicAggregateDecoding
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianSpectralRadius
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Original Gaussian roots witnessing approximate spectral maxima
@@ -31,6 +34,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
+
 def data (N k x : PTm n) : PTm n := pairT k (GaussianCharacteristicRootSupport.data N x)
 def sourceBody (a : PR 4) : PTm 2 := sample (stageF a) (var 0) (sndT (var 1))
 def sourceF (a : PR 4) : PR 2 := PTm.toPR (sourceBody a)
@@ -48,23 +53,21 @@ theorem source_at (a : PR 4) (N k t x : PTm n) : Γ ⊢[PRAAx]
     sample (sourceF a) t (data N k x) ≐ sample (stageF a) t (GaussianCharacteristicRootSupport.data N x) := by
   have h : Γ ⊢[PRAAx] sample (sourceF a) t (data N k x) ≐
       sample (stageF a) t (sndT (data N k x)) := by
-    let body := sourceBody a
-    change Γ ⊢[PRAAx] PTm.app (PTm.toPR body) ![t,data N k x] ≐
-      sample (stageF a) t (sndT (data N k x))
-    simpa [body,sourceBody] using toPR_eq (Γ := Γ) body ![t,data N k x]
+    change Γ ⊢[PRAAx] PTm.app (PTm.toPR (sourceBody a)) ![t, data N k x] ≐ _
+    simpa [sourceBody] using toPR_eq (Γ := Γ) (sourceBody a) ![t, data N k x]
   exact h.eqTrans (congrAp2 (stageF a) (.eqRefl _) (snd_pair _ _))
 
 theorem vector_at (a : PR 4) (N k t x : PTm n) : Γ ⊢[PRAAx]
     sample (vectorF a) t (data N k x) ≐
       witnessName (stageF a) (negateEvaluator evaluatorF) k t witnessShift two (GaussianCharacteristicRootSupport.data N x) := by
-  have h := toPR_eq (Γ := Γ) (vectorBody a) ![t,data N k x]
-  have h' : Γ ⊢[PRAAx] sample (vectorF a) t (data N k x) ≐ RationalHausdorff.apply5
+  have h : Γ ⊢[PRAAx] sample (vectorF a) t (data N k x) ≐ RationalHausdorff.apply5
       (AggregateOptimization.witnessNameF (stageF a) (negateEvaluator evaluatorF))
       (fstT (data N k x)) t witnessShift two (sndT (data N k x)) := by
-    simpa [vectorBody,vectorF,sample,ap2,GaussianSpectralRadius.witnessShift] using h
-  exact h'.eqTrans ((congrApp (AggregateOptimization.witnessNameF (stageF a) (negateEvaluator evaluatorF))
-    (fun i => by fin_cases i; exact fst_pair _ _; exact .eqRefl _; exact .eqRefl _; exact .eqRefl _; exact snd_pair _ _)).eqTrans
-      (AggregateOptimization.witness_program_at _ _ _ _ _ _ _))
+    simpa [vectorBody,vectorF,sample,ap2,GaussianSpectralRadius.witnessShift] using
+      toPR_eq (Γ := Γ) (vectorBody a) ![t,data N k x]
+  refine h.eqTrans (.eqTrans ?_ (AggregateOptimization.witness_program_at _ _ _ _ _ _ _))
+  simp only [RationalHausdorff.apply5]
+  ipra_congr! with [fst_pair k _, snd_pair k _]
 
 theorem point_code_congr {v w : PTm n} (h : Γ ⊢[PRAAx] v ≐ w) : Γ ⊢[PRAAx] point v ≐ point w :=
   congrPairT (Foundations.SequenceComposition.entry_congr h (.eqRefl _))
@@ -89,13 +92,12 @@ theorem vector_regular (a : PR 4) (N k x : PTm n)
     (hn : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] GaussianMatrixNames.CN a N x) :
     Γ ⊢[PRAAx] pointRegular (vectorF a) two (data N k x) := by
   refine .allI (.allI ?_)
-  let M := Syn.shift (Syn.shift N)
-  let K := Syn.shift (Syn.shift k)
-  let y := Syn.shift (Syn.shift x)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
-  have n' : Δ ⊢[PRAAx] le one M := by simpa [Δ,M,Fm.shift,Syn.shift,one] using hn.shift.shift
-  have c' : Δ ⊢[PRAAx] GaussianMatrixNames.CN a M y := by simpa [Δ,M,y,Fm.shift,Syn.shift] using hc.shift.shift
-  simpa [Δ,M,K,y,Syn.shift,one,two] using vector_regular_pair a M K y (var 1) (var 0) n' c'
+  have n' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift N)) := by
+    simpa [Fm.shift, Syn.shift, one] using hn.shift.shift
+  have c' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
+      GaussianMatrixNames.CN a (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift x)) := by
+    simpa [Fm.shift, Syn.shift] using hc.shift.shift
+  simpa [Syn.shift, one, two] using vector_regular_pair a _ (Syn.shift (Syn.shift k)) _ (var 1) (var 0) n' c'
 
 theorem root_point_cn (a : PR 4) (N k x : PTm n)
     (hn : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] GaussianMatrixNames.CN a N x) :
@@ -130,37 +132,17 @@ theorem vector_support_bound (a : PR 4) (N k x t : PTm n)
       (RationalPointDistance.denominator (sample (vectorF a) (succ t) (data N k x))
         (sample (sourceF a) (succ t) (data N k x)) two) := by
   have original := RationalPointDistance.bound_of_point_hit _ _ _ _ _ (vector_hit a N k x t hn hc)
-  have hB : Γ ⊢[PRAAx] le one (num 8*unit t) :=
-    positive_product _ _ (le_of_eq_add (d := num 7) (by ipra_ring)) (unit_positive t)
-  have relaxed : Γ ⊢[PRAAx] le
-      (unit t*RationalPointDistance.numerator (sample (vectorF a) (succ t) (data N k x))
-        (sample (stageF a) (succ t) (GaussianCharacteristicRootSupport.data N x)) two)
-      (one*RationalPointDistance.denominator (sample (vectorF a) (succ t) (data N k x))
-        (sample (stageF a) (succ t) (GaussianCharacteristicRootSupport.data N x)) two) :=
-    AggregateChain.fraction_mono hB original
-      (le_of_eq_add (d := num 3*unit t) (by ipra_ring))
-  let formula : Fm PTm 3 := le (unit (var 2)*RationalPointDistance.numerator (var 0) (var 1) two)
-    (one*RationalPointDistance.denominator (var 0) (var 1) two)
-  have before : Γ ⊢[PRAAx] formula.subst
-      ![sample (vectorF a) (succ t) (data N k x),sample (stageF a) (succ t) (GaussianCharacteristicRootSupport.data N x),t] := by
-    simpa [formula] using relaxed
-  have after := Prf.eqSubst formula
-    ![sample (vectorF a) (succ t) (data N k x),sample (stageF a) (succ t) (GaussianCharacteristicRootSupport.data N x),t]
-    ![sample (vectorF a) (succ t) (data N k x),sample (sourceF a) (succ t) (data N k x),t]
-    (fun i => by fin_cases i; exact .eqRefl _; exact (source_at a N k (succ t) x).eqSymm; exact .eqRefl _) before
-  exact le_congr (.eqRefl _) (one_mul _) (by simpa [formula] using after)
+  have hB : Γ ⊢[PRAAx] le one (num 8*unit t) := by ipra_le 7 + 8 * sl (unit_positive t)
+  have relaxed := le_congr (.eqRefl _) (one_mul _)
+    (AggregateChain.fraction_mono hB original (by ipra_le 3 * 𝔞 (unit t)))
+  ipra_transport relaxed with [(source_at a N k (succ t) x).eqSymm]
 
 theorem vector_support (a : PR 4) (N k x : PTm n)
     (hn : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] GaussianMatrixNames.CN a N x) :
     Γ ⊢[PRAAx] supportZero (vectorF a) (sourceF a) two (data N k x) := by
-  refine .allI ?_
-  let M := Syn.shift N
-  let K := Syn.shift k
-  let y := Syn.shift x
-  let Δ := Γ.map Fm.shift
-  have n' : Δ ⊢[PRAAx] le one M := by simpa [Δ,M,Fm.shift,Syn.shift,one] using hn.shift
-  have c' : Δ ⊢[PRAAx] GaussianMatrixNames.CN a M y := by simpa [Δ,M,y,Fm.shift,Syn.shift] using hc.shift
-  simpa [Δ,M,K,y,Syn.shift,one,two] using vector_support_bound a M K y (var 0) n' c'
+  unfold supportZero
+  ipra_enter with [hn, hc] using [one, two]
+  exact vector_support_bound a _ _ _ (var 0) hn hc
 
 def stageAt (a : PR 4) (p : PR 2) (N x y r t : PTm n) : Fm PTm n :=
   le r t ⋏ distanceLE p (roots a N t x) y one (unit r)
@@ -188,8 +170,7 @@ theorem root_distance_at (a : PR 4) (N k x t j : PTm n) (hj : Γ ⊢[PRAAx] lt j
       (entry (sample (stageF a) (succ t) (GaussianCharacteristicRootSupport.data N x)) j) two (num 5) (num 8*unit t)) :
     Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded (observation a N k t x)
       (entry (roots a N (succ t) x) j) (num 10) (num 8*unit t) := by
-  have hb : Γ ⊢[PRAAx] le one (num 8*unit t) :=
-    positive_product _ _ (le_of_eq_add (d := num 7) (by ipra_ring)) (unit_positive t)
+  have hb : Γ ⊢[PRAAx] le one (num 8*unit t) := by ipra_le 7 + 8 * sl (unit_positive t)
   have stored : Γ ⊢[PRAAx] RationalHausdorff.pointRadius (sample (vectorF a) (succ t) (data N k x))
       (vector (entry (roots a N (succ t) x) j)) two (num 5) (num 8*unit t) :=
     GaussianAggregateCoverTransport.point_radius_congr _ _ (.eqRefl _) (sample_entry a N (succ t) x j hj) hd
@@ -206,22 +187,19 @@ theorem root_hit (a : PR 4) (N k x t : PTm n)
     (hn : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] GaussianMatrixNames.CN a N x) : Γ ⊢[PRAAx]
     GaussianRationalCover.hit (observation a N k t x) (roots a N (succ t) x) (num 10) (num 8*unit t) := by
   refine .exE (vector_hit a N k x t hn hc) ?_
-  let E : Fm PTm (n+1) := lt (var 0) (length (sample (stageF a) (succ (Syn.shift t))
-      (GaussianCharacteristicRootSupport.data (Syn.shift N) (Syn.shift x)))) ⋏
-    RationalHausdorff.pointRadius (sample (vectorF a) (succ (Syn.shift t)) (data (Syn.shift N) (Syn.shift k) (Syn.shift x)))
-      (entry (sample (stageF a) (succ (Syn.shift t)) (GaussianCharacteristicRootSupport.data (Syn.shift N) (Syn.shift x))) (var 0))
-      two (num 5) (num 8*unit (Syn.shift t))
-  let Δ := E :: Γ.map Fm.shift
-  have found : Δ ⊢[PRAAx] E := Prf.hyp0
-  have j : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
+  have found : _ ⊢[PRAAx] _ := Prf.hyp0 (Ax := PRAAx)
+    (Γ := Γ.map Fm.shift)
+    (φ := lt (var 0) (length (sample (stageF a) (succ (Syn.shift t))
+        (GaussianCharacteristicRootSupport.data (Syn.shift N) (Syn.shift x)))) ⋏
+      RationalHausdorff.pointRadius (sample (vectorF a) (succ (Syn.shift t)) (data (Syn.shift N) (Syn.shift k) (Syn.shift x)))
+        (entry (sample (stageF a) (succ (Syn.shift t)) (GaussianCharacteristicRootSupport.data (Syn.shift N) (Syn.shift x))) (var 0))
+        two (num 5) (num 8*unit (Syn.shift t)))
+  have j : _ ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
     lt_congr (.eqRefl _) (sample_length a (Syn.shift N) (succ (Syn.shift t)) (Syn.shift x)) (.andE₁ found)
   have bound := root_distance_at a (Syn.shift N) (Syn.shift k) (Syn.shift x) (Syn.shift t) (var 0) j (.andE₂ found)
-  have hit : Δ ⊢[PRAAx] GaussianRationalCover.hit
-      (observation a (Syn.shift N) (Syn.shift k) (Syn.shift t) (Syn.shift x))
-      (roots a (Syn.shift N) (succ (Syn.shift t)) (Syn.shift x)) (num 10) (num 8*unit (Syn.shift t)) :=
+  simpa [Fm.shift,Syn.shift,one,two] using
     GaussianRationalCover.hit_intro _ _ _ _ (var 0)
       (lt_congr (.eqRefl _) (roots_length a (Syn.shift N) (succ (Syn.shift t)) (Syn.shift x)).eqSymm j) bound
-  simpa [Δ,E,Fm.shift,Syn.shift,one,two] using hit
 
 def memberPrecision (r : PTm n) : PTm n := GaussianCharacteristicAggregateDecoding.memberStage r
 ipra_subst memberPrecision
@@ -229,20 +207,17 @@ ipra_subst memberPrecision
 theorem root_cut_budget (r : PTm n) : Γ ⊢[PRAAx] le
     ((num 10*unit (memberPrecision r)+num 8*unit (memberPrecision r))*unit r)
     (one*((num 8*unit (memberPrecision r))*unit (memberPrecision r))) := by
-  have h := natEq (GaussianCharacteristicAggregateDecoding.member_stage_value (Γ := Γ) r)
-  apply le_of_eq_add (d := num 14*unit (memberPrecision r)*unit r)
-  apply deriveNat
+  have h' := natEq (GaussianCharacteristicAggregateDecoding.member_stage_value (Γ := Γ) r)
+  simp only [two, Q.mk_mul, Q.mk_succ, Q.mk_zero, map_mul, map_add, map_one, map_zero] at h'
   simp only [memberPrecision]
-  ipra_simps
-  rw [h]
-  ring
+  ipra_le 14 * 𝔞 (unit (GaussianCharacteristicAggregateDecoding.memberStage r)) * 𝔞 (unit r) with
+    8 * 𝔞 (unit (GaussianCharacteristicAggregateDecoding.memberStage r)) * h'
 
 theorem root_stage (a : PR 4) (N k x r : PTm n)
     (hn : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] GaussianMatrixNames.CN a N x) : Γ ⊢[PRAAx]
     stageAt a (rootF a) N x (data N k x) r (succ (memberPrecision r)) := by
   refine .andI (le_trans (le_add_right r two) (le_succ_self _)) ?_
-  have hb : Γ ⊢[PRAAx] le one (num 8*unit (memberPrecision r)) :=
-    positive_product _ _ (le_of_eq_add (d := num 7) (by ipra_ring)) (unit_positive _)
+  have hb : Γ ⊢[PRAAx] le one (num 8*unit (memberPrecision r)) := by ipra_le 7 + 8 * sl (unit_positive (memberPrecision r))
   exact GaussianEuclideanDistanceName.finite_hit_to_cut (rootF a) (roots a N (succ (memberPrecision r)) x)
     (data N k x) (memberPrecision r) (num 10) (num 8*unit (memberPrecision r)) one (unit r)
     (root_point_cn a N k x hn hc) hb (unit_positive r) (root_hit a N k x (memberPrecision r) hn hc) (root_cut_budget r)
@@ -250,19 +225,10 @@ theorem root_stage (a : PR 4) (N k x r : PTm n)
 theorem root_member (a : PR 4) (N k x : PTm n)
     (hn : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] GaussianMatrixNames.CN a N x) :
     Γ ⊢[PRAAx] memberAt a (rootF a) N x (data N k x) := by
-  refine .allI ?_
-  let M := Syn.shift N
-  let K := Syn.shift k
-  let y := Syn.shift x
-  let Δ := Γ.map Fm.shift
-  have n' : Δ ⊢[PRAAx] le one M := by simpa [Δ,M,Fm.shift,Syn.shift,one] using hn.shift
-  have c' : Δ ⊢[PRAAx] GaussianMatrixNames.CN a M y := by simpa [Δ,M,y,Fm.shift,Syn.shift] using hc.shift
-  have stage : Δ ⊢[PRAAx] stageAt a (rootF a) M y (data M K y) (var 0) (succ (memberPrecision (var 0))) :=
-    root_stage a M K y (var 0) n' c'
-  have precise : Δ ⊢[PRAAx] precisionAt a (rootF a) M y (data M K y) (var 0) := by
-    refine .exI (succ (memberPrecision (var 0))) ?_
-    simpa [precisionAt] using stage
-  simpa [Δ,M,K,y,Syn.shift] using precise
+  unfold memberAt
+  ipra_enter with [hn, hc] using [one]
+  refine .exI (succ (memberPrecision (var 0))) ?_
+  simpa [precisionAt] using root_stage a _ _ _ (var 0) hn hc
 
 def value (a : PR 4) (N k t x : PTm n) : PTm n :=
   GaussianRationalModulus.lower (observation a N k (t+one) x) (t+two)
