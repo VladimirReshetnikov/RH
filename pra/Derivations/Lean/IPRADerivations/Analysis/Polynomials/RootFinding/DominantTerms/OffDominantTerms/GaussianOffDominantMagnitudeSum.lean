@@ -3,6 +3,8 @@ import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionS
 import IPRADerivations.Foundations.FiniteFiberGrouping
 import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DominantBounds.GaussianTranslatedDominantPlateau
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.GaussianTranslatedNonconstant
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Finite lower cuts for the sum of individual off-dominant magnitudes
@@ -38,7 +40,7 @@ ipra_subst naturalSum
 ipra_subst positiveSum
 
 theorem natural_point_congr {A B : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx] radiusNumerator A ≐ radiusNumerator B := by
-  ipra_congr (radiusNumerator (var 0) : PTm 1) with [h]
+  ipra_congr! with [h]
 theorem natural_point_add (A B : PTm n) : Γ ⊢[PRAAx]
     equal (add (radiusNumerator A) (radiusNumerator B)) (radiusNumerator (A+B)) := by
   apply GaussianRootAlgebra.equal_of_values <;>
@@ -108,11 +110,7 @@ theorem lower_candidate_at (s : Side) (N k S T ref H A B i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (GaussianGeometricSumBound.count s N k)) : Γ ⊢[PRAAx]
     le (entry (original s A B) i*entry (original s A B) i)
       (H*H*normSq (ap2 (GaussianGeometricSumBound.f s) i (GaussianGeometricSumBound.data N k S T ref))) := by
-  have rule : Γ ⊢[PRAAx] lt i (GaussianGeometricSumBound.count s N k) ⟶
-      le (entry (original s A B) i*entry (original s A B) i)
-        (H*H*normSq (ap2 (GaussianGeometricSumBound.f s) i (GaussianGeometricSumBound.data N k S T ref))) := by
-    simpa [lowerCandidates] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [lowerCandidates]
 
 theorem candidate_point_bound (s : Side) (N k S T ref H A B i : PTm n)
     (hkN : Γ ⊢[PRAAx] le k N)
@@ -148,19 +146,9 @@ theorem candidate_term_bounds (s : Side) (N k S T ref H A B : PTm n)
     (hApprox : Γ ⊢[PRAAx] lowerCandidates s N k S T ref H A B) : Γ ⊢[PRAAx]
     GaussianRelativeNormTriangle.termBounds (positiveF (candidateBody s)) (GaussianGeometricSumBound.g s)
       (GaussianGeometricSumBound.count s N k) (H*H*normSq (GaussianRationalNormalization.queryNumerator S T ref)) (candidateData N k A B) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift (GaussianGeometricSumBound.count s N k)) :: Γ.map Fm.shift
-  have kn : Δ ⊢[PRAAx] le (Syn.shift k) (Syn.shift N) := by simpa [Δ,Fm.shift,Syn.shift] using hkN.shift.wk
-  have len : Δ ⊢[PRAAx] length (original s (Syn.shift S) (Syn.shift T)) ≐ GaussianGeometricSumBound.count s (Syn.shift N) (Syn.shift k) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hLen.shift.wk
-  have geo : Δ ⊢[PRAAx] GaussianGeometricSumBound.entryBounds s (Syn.shift N) (Syn.shift k) (Syn.shift S) (Syn.shift T) (Syn.shift ref) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hGeometric.shift.wk
-  have approx : Δ ⊢[PRAAx] lowerCandidates s (Syn.shift N) (Syn.shift k) (Syn.shift S) (Syn.shift T) (Syn.shift ref)
-      (Syn.shift H) (Syn.shift A) (Syn.shift B) := by simpa [Δ,Fm.shift,Syn.shift] using hApprox.shift.wk
-  have actual := candidate_point_bound (Γ := Δ) s (Syn.shift N) (Syn.shift k) (Syn.shift S) (Syn.shift T) (Syn.shift ref)
-    (Syn.shift H) (Syn.shift A) (Syn.shift B) (var 0) kn len (by simpa [Δ,Syn.shift] using Prf.hyp0) geo approx
-  simpa only [Δ,Syn.shift,GaussianGeometricSumBound.subst_count,PTm.subst_mul,ComplexLogarithmRemainder.subst_normSq,
-    GaussianRationalNormalization.subst_queryNumerator,subst_candidateData] using actual
+  unfold GaussianRelativeNormTriangle.termBounds
+  ipra_enter [hi] with [hkN, hLen, hGeometric, hApprox] using [subst_candidateData]
+  exact candidate_point_bound s _ _ _ _ _ _ _ _ (var 0) hkN hLen hi hGeometric hApprox
 
 theorem candidate_side_bound (s : Side) (N k S T ref H A B : PTm n)
     (hk : Γ ⊢[PRAAx] le one k) (hkN : Γ ⊢[PRAAx] le k N)
@@ -243,18 +231,10 @@ theorem root_list_lookup (s : Side) (N k S T ref H i : PTm n) (hi : Γ ⊢[PRAAx
 
 theorem sampler_lower_candidates (s : Side) (N k S T ref H : PTm n) : Γ ⊢[PRAAx]
     lowerCandidates s N k S T ref H (rootList .source N k S T ref H) (rootList .target N k S T ref H) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift (GaussianGeometricSumBound.count s N k)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (GaussianGeometricSumBound.count s (Syn.shift N) (Syn.shift k)) := by simpa [Δ,Syn.shift] using Prf.hyp0
-  have value : Δ ⊢[PRAAx] entry (original s (rootList .source (Syn.shift N) (Syn.shift k) (Syn.shift S) (Syn.shift T) (Syn.shift ref) (Syn.shift H))
-      (rootList .target (Syn.shift N) (Syn.shift k) (Syn.shift S) (Syn.shift T) (Syn.shift ref) (Syn.shift H))) (var 0) ≐
-      rootTerm s (Syn.shift N) (Syn.shift k) (Syn.shift S) (Syn.shift T) (Syn.shift ref) (Syn.shift H) (var 0) := by
-    cases s <;> exact root_list_lookup _ _ _ _ _ _ _ _ hi
-  have actual := le_congr (congrMul value value).eqSymm (.eqRefl _)
-    (root_lower s (Syn.shift N) (Syn.shift k) (Syn.shift S) (Syn.shift T) (Syn.shift ref) (Syn.shift H) (var 0))
-  simpa only [Δ,Syn.shift,GaussianGeometricSumBound.subst_count,GaussianRationalCover.subst_original,
-    Foundations.MasterCertificate.subst_entry,PTm.subst_mul,ComplexLogarithmRemainder.subst_normSq,
-    GaussianGeometricSumBound.subst_data,subst_rootList] using actual
+  unfold lowerCandidates
+  ipra_enter [hi] using [subst_rootList]
+  refine le_congr (congrMul ?_ ?_).eqSymm (.eqRefl _) (root_lower s _ _ _ _ _ _ (var 0)) <;>
+    (cases s <;> exact root_list_lookup _ _ _ _ _ _ _ _ hi)
 
 theorem sampled_magnitude_bound (N k S T ref H : PTm n)
     (hk : Γ ⊢[PRAAx] le one k) (hkN : Γ ⊢[PRAAx] le k N)
@@ -296,26 +276,9 @@ theorem geometric_magnitude_cut (N k S T ref : PTm n)
     (hLower : Γ ⊢[PRAAx] GaussianGeometricSumBound.entryBounds .source N k S T ref)
     (hUpper : Γ ⊢[PRAAx] GaussianGeometricSumBound.entryBounds .target N k S T ref) : Γ ⊢[PRAAx]
     magnitudeCut N k S T ref := by
-  refine .allI (.allI (.allI (.impI (.impI ?_))))
-  let N' := Syn.shift (Syn.shift (Syn.shift N))
-  let k' := Syn.shift (Syn.shift (Syn.shift k))
-  let S' := Syn.shift (Syn.shift (Syn.shift S))
-  let T' := Syn.shift (Syn.shift (Syn.shift T))
-  let r' := Syn.shift (Syn.shift (Syn.shift ref))
-  let Δ := lowerCandidates .target N' k' S' T' r' (var 2) (var 1) (var 0) ::
-    lowerCandidates .source N' k' S' T' r' (var 2) (var 1) (var 0) ::
-      ((Γ.map Fm.shift).map Fm.shift).map Fm.shift
-  have kk : Δ ⊢[PRAAx] le one k' := by simpa [Δ,k',Fm.shift,Syn.shift,one] using hk.shift.shift.shift.wk.wk
-  have kn : Δ ⊢[PRAAx] le k' N' := by simpa [Δ,k',N',Fm.shift,Syn.shift] using hkN.shift.shift.shift.wk.wk
-  have sl : Δ ⊢[PRAAx] length S' ≐ GaussianGeometricSumBound.count .source N' k' := by
-    simpa [Δ,k',N',S',Fm.shift,Syn.shift] using hSL.shift.shift.shift.wk.wk
-  have tl : Δ ⊢[PRAAx] length T' ≐ GaussianGeometricSumBound.count .target N' k' := by
-    simpa [Δ,k',N',T',Fm.shift,Syn.shift] using hTL.shift.shift.shift.wk.wk
-  have lo : Δ ⊢[PRAAx] GaussianGeometricSumBound.entryBounds .source N' k' S' T' r' := by
-    simpa [Δ,k',N',S',T',r',Fm.shift,Syn.shift] using hLower.shift.shift.shift.wk.wk
-  have up : Δ ⊢[PRAAx] GaussianGeometricSumBound.entryBounds .target N' k' S' T' r' := by
-    simpa [Δ,k',N',S',T',r',Fm.shift,Syn.shift] using hUpper.shift.shift.shift.wk.wk
-  exact lower_list_bound N' k' S' T' r' (var 2) (var 1) (var 0) kk kn sl tl lo up Prf.hyp1 Prf.hyp0
+  unfold magnitudeCut
+  ipra_enter [hA, hB] with [hk, hkN, hSL, hTL, hLower, hUpper] using [one]
+  exact lower_list_bound _ _ _ _ _ (var 2) (var 1) (var 0) hk hkN hSL hTL hLower hUpper hA hB
 
 /-- The actual selected positive real radius; no displacement is supplied. -/
 def radialPoint (C N : PTm n) : PTm n := GaussianDominantPairAlgebra.radiusPoint
@@ -515,14 +478,10 @@ theorem total_bracket_width (N k S T ref H : PTm n) (hH : Γ ⊢[PRAAx] le one H
 theorem precision_positive (N k m : PTm n) : Γ ⊢[PRAAx] le one (precision N k m) :=
   GaussianRationalHorner.positive_product _ _ (zero_lt_succ _) (GaussianEuclideanPointDistance.unit_positive m)
 
-theorem sample_den_ge (N S T ref H : PTm n) : Γ ⊢[PRAAx] le H (sampleDen N S T ref H) := by
-  have c := mul_le_mul_right H (GaussianOffDominantWeights.C_positive (Γ := Γ) N)
-  have d := mul_le_mul_right (GaussianOffDominantWeights.C N*H)
-    (GaussianRationalNormalization.commonD_positive (Γ := Γ) S T ref)
-  have first : Γ ⊢[PRAAx] le H (GaussianOffDominantWeights.C N*H) := le_congr (one_mul H) (.eqRefl _) c
-  have second : Γ ⊢[PRAAx] le (GaussianOffDominantWeights.C N*H) (sampleDen N S T ref H) :=
-    le_congr (one_mul _) (mul_comm _ _) d
-  exact le_trans first second
+theorem sample_den_ge (N S T ref H : PTm n) : Γ ⊢[PRAAx] le H (sampleDen N S T ref H) :=
+  le_trans (le_congr (one_mul H) (.eqRefl _) (mul_le_mul_right H (GaussianOffDominantWeights.C_positive N)))
+    (le_congr (one_mul _) (mul_comm _ _)
+      (mul_le_mul_right (GaussianOffDominantWeights.C N * H) (GaussianRationalNormalization.commonD_positive S T ref)))
 
 theorem cofinal_width (N k S T ref m : PTm n) : Γ ⊢[PRAAx]
     RationalArgmin.rationalLE
@@ -605,40 +564,22 @@ theorem returned_lower_roots (C N m : PTm n) : Γ ⊢[PRAAx]
   (program_at C N m).fstE
 theorem returned_upper_roots (C N m : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (run C N m)) ≐ sourceRoot .target C N (sourcePrecision C N m) :=
-  (congrFst (congrSnd (program_at C N m))).eqTrans (snd_pair _ _).fstE
+  (program_at (Γ := Γ) C N m).sndE.fstE
 theorem returned_lower (C N m : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (sndT (run C N m))) ≐ sourceLower C N (sourcePrecision C N m) :=
-  (congrFst (congrSnd (congrSnd (program_at C N m)))).eqTrans
-    ((congrFst (congrSnd (snd_pair _ _))).eqTrans (snd_pair _ _).fstE)
+  (program_at (Γ := Γ) C N m).sndE.sndE.fstE
 theorem returned_upper (C N m : PTm n) : Γ ⊢[PRAAx]
-    fstT (sndT (sndT (sndT (run C N m)))) ≐ sourceUpper C N (sourcePrecision C N m) := by
-  exact (congrFst (congrSnd (congrSnd (congrSnd (program_at C N m))))).eqTrans
-    ((congrFst (congrSnd (congrSnd (snd_pair _ _)))).eqTrans
-      ((congrFst (congrSnd (snd_pair _ _))).eqTrans (snd_pair _ _).fstE))
+    fstT (sndT (sndT (sndT (run C N m)))) ≐ sourceUpper C N (sourcePrecision C N m) :=
+  (program_at (Γ := Γ) C N m).sndE.sndE.sndE.fstE
 theorem returned_point (C N m : PTm n) : Γ ⊢[PRAAx]
-    fstT (sndT (sndT (sndT (sndT (run C N m))))) ≐ sourcePoint C N (sourcePrecision C N m) := by
-  have t1 := (program_at (Γ := Γ) C N m).sndE
-  have t2 := t1.sndE
-  have t3 := t2.sndE
-  have t4 := t3.sndE
-  exact t4.fstE
-
+    fstT (sndT (sndT (sndT (sndT (run C N m))))) ≐ sourcePoint C N (sourcePrecision C N m) :=
+  (program_at (Γ := Γ) C N m).sndE.sndE.sndE.sndE.fstE
 theorem returned_denominator (C N m : PTm n) : Γ ⊢[PRAAx]
-    fstT (sndT (sndT (sndT (sndT (sndT (run C N m)))))) ≐ sourceDen C N (sourcePrecision C N m) := by
-  have t1 := (program_at (Γ := Γ) C N m).sndE
-  have t2 := t1.sndE
-  have t3 := t2.sndE
-  have t4 := t3.sndE
-  have t5 := t4.sndE
-  exact t5.fstE
+    fstT (sndT (sndT (sndT (sndT (sndT (run C N m)))))) ≐ sourceDen C N (sourcePrecision C N m) :=
+  (program_at (Γ := Γ) C N m).sndE.sndE.sndE.sndE.sndE.fstE
 theorem returned_reference (C N m : PTm n) : Γ ⊢[PRAAx]
-    sndT (sndT (sndT (sndT (sndT (sndT (run C N m)))))) ≐ GaussianOffDominantTerms.selectedReference C N := by
-  have t1 := (program_at (Γ := Γ) C N m).sndE
-  have t2 := t1.sndE
-  have t3 := t2.sndE
-  have t4 := t3.sndE
-  have t5 := t4.sndE
-  exact t5.sndE
+    sndT (sndT (sndT (sndT (sndT (sndT (run C N m)))))) ≐ GaussianOffDominantTerms.selectedReference C N :=
+  (program_at (Γ := Γ) C N m).sndE.sndE.sndE.sndE.sndE.sndE
 
 theorem returned_bound (C N m : PTm n) (hInput : Γ ⊢[PRAAx] GaussianBalancedRadiusSyntax.input C N) : Γ ⊢[PRAAx]
     RationalArgmin.rationalLE

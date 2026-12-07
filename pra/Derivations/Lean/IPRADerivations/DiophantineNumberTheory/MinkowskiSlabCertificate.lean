@@ -1,5 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.MinkowskiSlabLinearity
 import IPRADerivations.DiophantineNumberTheory.MinkowskiCertificate
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # A numerical rational slab certificate for the actual Minkowski extractor
@@ -49,14 +51,12 @@ theorem multiply_double_balance (a b : PTm n) : Γ ⊢[PRAAx]
 theorem dot_double_balance (N c q : PTm n) : Γ ⊢[PRAAx]
     dot N (doubleVector N c) q ≐ dot N c (doubleVector N q) := by
   apply sum_ext
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have left := (product_at (Γ := Δ) (doubleVector (Syn.shift N) (Syn.shift c)) (Syn.shift q) (var 0)).eqTrans
-    (multiply_congr (double_lookup _ _ _ Prf.hyp0) (.eqRefl _))
-  have right := (product_at (Γ := Δ) (Syn.shift c) (doubleVector (Syn.shift N) (Syn.shift q)) (var 0)).eqTrans
-    (multiply_congr (.eqRefl _) (double_lookup _ _ _ Prf.hyp0))
-  simpa only [Δ,Syn.shift,subst_pairT,subst_doubleVector] using
-    MinkowskiSlabLinearity.value_equal_of_code (left.eqTrans ((multiply_double_balance _ _).eqTrans right.eqSymm))
+  ipra_enter [hi] using [subst_pairT, subst_doubleVector]
+  have left := (product_at (doubleVector (Syn.shift N) (Syn.shift c)) (Syn.shift q) (var 0)).eqTrans
+    (multiply_congr (double_lookup _ _ _ hi) (.eqRefl _))
+  have right := (product_at (Syn.shift c) (doubleVector (Syn.shift N) (Syn.shift q)) (var 0)).eqTrans
+    (multiply_congr (.eqRefl _) (double_lookup _ _ _ hi))
+  exact MinkowskiSlabLinearity.value_equal_of_code (left.eqTrans ((multiply_double_balance _ _).eqTrans right.eqSymm))
 
 def doubledFacetBody : PTm 2 := pairT
   (doubleVector (fstT (var 1)) (fstT (entry (sndT (var 1)) (var 0))))
@@ -79,27 +79,22 @@ theorem doubled_facet_at (N F j : PTm n) (hj : Γ ⊢[PRAAx] lt j (length F)) : 
 
 theorem doubled_containment (N F q : PTm n) (h : Γ ⊢[PRAAx] facetsMember N (doubledFacets N F) q) :
     Γ ⊢[PRAAx] facetsMember N F (doubleVector N q) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hj] with [h] using [subst_facetsMember, subst_doubledFacets, subst_doubleVector]
   let Δ := lt (var 0) (length (Syn.shift F)) :: Γ.map Fm.shift
-  have original : Δ ⊢[PRAAx] facetsMember (Syn.shift N) (doubledFacets (Syn.shift N) (Syn.shift F)) (Syn.shift q) := by
-    simpa only [Δ,Fm.shift,subst_facetsMember,subst_doubledFacets,Syn.shift] using h.shift.wk
   have jrange : Δ ⊢[PRAAx] lt (var 0) (length (doubledFacets (Syn.shift N) (Syn.shift F))) :=
-    lt_congr (.eqRefl _) (doubled_facets_length _ _).eqSymm Prf.hyp0
-  have row := MinkowskiSlabLinearity.member_at _ _ _ (var 0) original jrange
-  have read := doubled_facet_at (Γ := Δ) (Syn.shift N) (Syn.shift F) (var 0) Prf.hyp0
+    lt_congr (.eqRefl _) (doubled_facets_length _ _).eqSymm hj
+  have row := MinkowskiSlabLinearity.member_at _ _ _ (var 0) h jrange
+  have read := doubled_facet_at (Γ := Δ) (Syn.shift N) (Syn.shift F) (var 0) hj
   have c := Prf.fstE read
   have b := Prf.sndE read
   have rowDot : Δ ⊢[PRAAx] dot (Syn.shift N)
       (fstT (entry (doubledFacets (Syn.shift N) (Syn.shift F)) (var 0))) (Syn.shift q) ≐
-        dot (Syn.shift N) (doubleVector (Syn.shift N) (fstT (entry (Syn.shift F) (var 0)))) (Syn.shift q) :=
-    (MinkowskiSlabInterval.dot_program _ _ _).eqSymm.eqTrans
-      ((congrAp3 MinkowskiSlabInterval.dotF (.eqRefl _) c (.eqRefl _)).eqTrans
-        (MinkowskiSlabInterval.dot_program _ _ _))
+        dot (Syn.shift N) (doubleVector (Syn.shift N) (fstT (entry (Syn.shift F) (var 0)))) (Syn.shift q) := by
+    ipra_rw! [c]
   have dotEq := rowDot.eqTrans (dot_double_balance (Γ := Δ) (Syn.shift N)
     (fstT (entry (Syn.shift F) (var 0))) (Syn.shift q))
-  simpa only [Δ,Syn.shift,subst_doubleVector,rowMember] using Prf.andI
-    (RationalArgmin.rationalLE_congr (RationalAlgebra.negative_congr b) dotEq (Prf.andE₁ row))
-    (RationalArgmin.rationalLE_congr dotEq b (Prf.andE₂ row))
+  unfold rowMember at row ⊢
+  ipra_transport row with [b, dotEq]
 
 def slabFormula : Fm PTm 2 := facetsMember (fstT (var 1)) (sndT (var 1)) (var 0)
 
@@ -111,43 +106,23 @@ theorem holds_formula (q x : PTm n) :
 theorem holds_to_member (N F q : PTm n) (h : Γ ⊢[PRAAx] holdsAt slabFormula q (pairT N F)) :
     Γ ⊢[PRAAx] facetsMember N F q := by
   rw [holds_formula] at h
-  have e := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (facetsMember (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![fstT (pairT N F),sndT (pairT N F),q] ![N,F,q]
-    (fun i => by fin_cases i; exact fst_pair _ _; exact snd_pair _ _; exact .eqRefl _) (by simpa using h)
-  simpa using e
+  ipra_transport h with [fst_pair N F, snd_pair N F] using [subst_facetsMember]
 
 theorem member_to_holds (N F q : PTm n) (h : Γ ⊢[PRAAx] facetsMember N F q) :
     Γ ⊢[PRAAx] holdsAt slabFormula q (pairT N F) := by
   rw [holds_formula]
-  have e := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (facetsMember (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![N,F,q] ![fstT (pairT N F),sndT (pairT N F),q]
-    (fun i => by fin_cases i; exact (fst_pair _ _).eqSymm; exact (snd_pair _ _).eqSymm; exact .eqRefl _) (by simpa using h)
-  simpa using e
+  ipra_transport h with [fst_pair N F, snd_pair N F] using [subst_facetsMember]
 
 theorem slab_symmetric (N F : PTm n) : Γ ⊢[PRAAx] symmetricGuarded slabFormula N (pairT N F) := by
-  refine .allI (.impI (.impI ?_))
-  let Δ := holdsAt slabFormula (var 0) (Syn.shift (pairT N F)) ::
-    vectorGuard (Syn.shift N) (var 0) :: Γ.map Fm.shift
-  have original : Δ ⊢[PRAAx] holdsAt slabFormula (var 0) (Syn.shift (pairT N F)) := Prf.hyp0
-  have member : Δ ⊢[PRAAx] facetsMember (Syn.shift N) (Syn.shift F) (var 0) :=
-    holds_to_member _ _ _ (by simpa only [Syn.shift,subst_pairT] using original)
-  simpa only [Δ,Syn.shift,subst_pairT] using
-    member_to_holds _ _ _ (MinkowskiSlabLinearity.facets_opposite _ _ _ member)
+  unfold symmetricGuarded
+  ipra_enter [hg, original] using [subst_pairT]
+  exact member_to_holds _ _ _ (MinkowskiSlabLinearity.facets_opposite _ _ _ (holds_to_member _ _ _ original))
 
 theorem slab_midpoint (N F : PTm n) : Γ ⊢[PRAAx] midpointGuarded slabFormula N (pairT N F) := by
-  refine .allI (.allI (.impI (.impI (.impI (.impI ?_)))))
-  let Δ := holdsAt slabFormula (var 0) (Syn.shift (Syn.shift (pairT N F))) ::
-    holdsAt slabFormula (var 1) (Syn.shift (Syn.shift (pairT N F))) ::
-    vectorGuard (Syn.shift (Syn.shift N)) (var 0) ::
-    vectorGuard (Syn.shift (Syn.shift N)) (var 1) :: (Γ.map Fm.shift).map Fm.shift
-  have oq : Δ ⊢[PRAAx] holdsAt slabFormula (var 1) (Syn.shift (Syn.shift (pairT N F))) := Prf.hyp1
-  have or : Δ ⊢[PRAAx] holdsAt slabFormula (var 0) (Syn.shift (Syn.shift (pairT N F))) := Prf.hyp0
-  have first : Δ ⊢[PRAAx] facetsMember (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift F)) (var 1) :=
-    holds_to_member _ _ _ (by simpa only [Syn.shift,subst_pairT] using oq)
-  have second : Δ ⊢[PRAAx] facetsMember (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift F)) (var 0) :=
-    holds_to_member _ _ _ (by simpa only [Syn.shift,subst_pairT] using or)
-  simpa only [Δ,Syn.shift,subst_pairT] using
-    member_to_holds _ _ _ (MinkowskiSlabLinearity.facets_midpoint _ _ _ _ first second)
+  unfold midpointGuarded
+  ipra_enter [hg1, hg2, oq, or] using [subst_pairT]
+  exact member_to_holds _ _ _
+    (MinkowskiSlabLinearity.facets_midpoint _ _ _ _ (holds_to_member _ _ _ oq) (holds_to_member _ _ _ or))
 
 def boxTests (N B F : PTm n) : Fm PTm n :=
   .all (lt (var 0) (length (Syn.shift B)) ⟶
@@ -165,35 +140,21 @@ theorem box_test_at (N B F j : PTm n) (h : Γ ⊢[PRAAx] boxTests N B F)
     (hj : Γ ⊢[PRAAx] lt j (length B)) : Γ ⊢[PRAAx]
     MinkowskiSlabInterval.check N (doubledFacets N F) (MinkowskiRationalBoxes.lowerRow B j)
       (MinkowskiRationalBoxes.upperRow B j) ≐ one := by
-  have rule : Γ ⊢[PRAAx] lt j (length B) ⟶
-      (MinkowskiSlabInterval.check N (doubledFacets N F) (MinkowskiRationalBoxes.lowerRow B j)
-        (MinkowskiRationalBoxes.upperRow B j) ≐ one) := by
-    ipra_simpa_inst [Fm.subst_imp,Fm.subst_eq,subst_lt,subst_length,MinkowskiSlabInterval.subst_check,
-      subst_doubledFacets,MinkowskiRationalBoxes.subst_lowerRow,MinkowskiRationalBoxes.subst_upperRow,
-      ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using h.allE j
-  exact .impE rule hj
+  ipra_elim h at j with [hj] using [boxTests, subst_lt, subst_length, MinkowskiSlabInterval.subst_check,
+    subst_doubledFacets, MinkowskiRationalBoxes.subst_lowerRow, MinkowskiRationalBoxes.subst_upperRow,
+    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
 
 /-- Each genuine interval test derives the original doubled-coordinate
 Inside assertion. Canonical query guards are retained from the source. -/
 theorem inside_from_tests (N B F : PTm n) (h : Γ ⊢[PRAAx] boxTests N B F) :
     Γ ⊢[PRAAx] insideGuarded slabFormula N B (pairT N F) := by
-  refine .allI (.impI (.allI (.impI (.impI ?_))))
-  let NN := Syn.shift (Syn.shift N)
-  let BB := Syn.shift (Syn.shift B)
-  let FF := Syn.shift (Syn.shift F)
-  let Δ := boxContains NN BB (var 1) (var 0) :: vectorGuard NN (var 0) ::
-    lt (var 1) (length BB) :: (Γ.map Fm.shift).map Fm.shift
-  have tests : Δ ⊢[PRAAx] boxTests NN BB FF := by
-    simpa only [Δ,NN,BB,FF,Fm.shift,subst_boxTests,Syn.shift] using h.shift.shift.wk.wk.wk
-  have accepted := box_test_at NN BB FF (var 1) tests hyp2
-  have original : Δ ⊢[PRAAx] boxContains NN BB (var 1) (var 0) := Prf.hyp0
-  have point : Δ ⊢[PRAAx] coordinateBox NN (MinkowskiRationalBoxes.lowerRow BB (var 1))
-      (MinkowskiRationalBoxes.upperRow BB (var 1)) (var 0) := by
-    simpa only [coordinateBox,boxContains,Syn.shift,MinkowskiRationalBoxes.subst_lowerRow,
-      MinkowskiRationalBoxes.subst_upperRow] using original
-  have body := doubled_containment NN FF (var 0) (MinkowskiSlabInterval.accepted_containment _ _ _ _ _ accepted point)
-  simpa only [Δ,NN,BB,FF,List.map_cons,Fm.shift,subst_lt,subst_length,Syn.subst_var,Fin.succ_zero_eq_one,
-    Syn.shift,subst_pairT] using member_to_holds NN FF _ body
+  unfold insideGuarded
+  ipra_enter [hj, hg, original] with [h] using [subst_boxTests, subst_pairT]
+  exact member_to_holds _ _ _
+    (doubled_containment _ _ (var 0)
+      (MinkowskiSlabInterval.accepted_containment _ _ _ _ _ (box_test_at _ _ _ (var 1) h hj)
+        (by simpa only [coordinateBox, boxContains, Syn.shift, MinkowskiRationalBoxes.subst_lowerRow,
+              MinkowskiRationalBoxes.subst_upperRow] using original)))
 
 open LeanProofs.IPRA.Foundations
 

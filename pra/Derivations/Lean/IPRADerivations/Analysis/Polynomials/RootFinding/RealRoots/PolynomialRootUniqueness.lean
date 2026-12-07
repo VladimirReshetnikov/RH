@@ -1,4 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialRootName
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Quantitative uniqueness from an actual polynomial factor guard
@@ -68,11 +71,7 @@ private theorem residual_power_algebra (d : ℕ) (C M da db : PTm n) :
     M * ((naturalPower da d * da) * (C * (naturalPower db d * db)) +
       (naturalPower db d * db) * (C * (naturalPower da d * da))) ≐
       (C * naturalPower (da * db) d) * (two * M * da * db)
-  have product := natEq (naturalPower_product (Γ := Γ) da db d)
-  apply deriveNat
-  ipra_simps
-  rw [product]
-  ring
+  ipra_rw! [naturalPower_product da db d] using [two]
 
 /-- Approximate polynomial zeros are quantitatively close under the actual
 factor lower bound. The shared rational error is `1/T`.
@@ -130,11 +129,10 @@ def approximateFormula (d : ℕ) : Fm PTm 11 :=
 
 theorem approximate_zero_closed (d : ℕ) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 11 (approximateFormula d) := by
-  refine closeUniv 11 (.impI (.impI (.impI (.impI (.impI (.impI (.impI (.impI (.impI ?_)))))))))
-  exact approximate_zero_distance d (var 0) (var 1) (var 2) (var 3) (var 4)
-    ⟨var 5, var 6⟩ (var 7) ⟨var 8, var 9⟩ (var 10)
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
+  refine closeUniv 11 ?_
+  unfold approximateFormula
+  ipra_enter [hC, hm, hM, ht, hda, hdb, hGuard, ha, hb]
+  exact approximate_zero_distance d _ _ _ _ _ _ _ _ _ hC hda hdb hGuard ha hb
 
 #print axioms factor_error_bound
 #print axioms approximate_zero_distance
@@ -294,12 +292,10 @@ def uniformGuard (d : ℕ) (code C initial m M : PTm n) : Fm PTm n :=
 theorem uniformGuard_at (d : ℕ) (code C initial m M s t : PTm n)
     (h : Γ ⊢[PRAAx] uniformGuard d code C initial m M)
     (hs : Γ ⊢[PRAAx] pointDomain initial s) (ht : Γ ⊢[PRAAx] pointDomain initial t) :
-    Γ ⊢[PRAAx] factorLower d code C m M (left s) (denominator s) (left t) (denominator t) := by
-  have inst := Prf.allE t (Prf.allE s h)
-  have body : Γ ⊢[PRAAx] pointDomain initial s ⟶ pointDomain initial t ⟶
-      factorLower d code C m M (left s) (denominator s) (left t) (denominator t) := by
-    simpa [uniformGuard, Syn.subst_shift, Syn.up_succ, ← Syn.shift_subst, Syn.subst_subst] using inst
-  exact Prf.impE (Prf.impE body hs) ht
+    Γ ⊢[PRAAx] factorLower d code C m M (left s) (denominator s) (left t) (denominator t) :=
+  Prf.impE (Prf.impE (by
+    simpa [uniformGuard, Syn.subst_shift, Syn.up_succ, ← Syn.shift_subst, Syn.subst_subst] using
+      Prf.allE t (Prf.allE s h)) hs) ht
 
 def difference (s t : PTm n) : ZT n := cross (left s) (left t) (denominator s) (denominator t)
 
@@ -320,7 +316,7 @@ def covered (A : PR 2) (initial x : PTm n) : Fm PTm n :=
 
 theorem covered_at (A : PR 2) (initial x k : PTm n) (h : Γ ⊢[PRAAx] covered A initial x) :
     Γ ⊢[PRAAx] pointDomain initial (ap2 A k x) := by
-  ipra_simpa_inst [covered, subst_pointDomain, subst_ap2] using Prf.allE k h
+  ipra_elim h at k using [covered]
 
 /-- Regularity of one input name, separate from agreement of the two names. -/
 def regularAt (A : PR 2) (x N K : PTm n) : Fm PTm n :=
@@ -338,11 +334,10 @@ def regularContract (A : PR 2) (x : PTm n) : Fm PTm n :=
 theorem regular_at (A : PR 2) (x N K : PTm n) (h : Γ ⊢[PRAAx] regularContract A x)
     (order : Γ ⊢[PRAAx] le N K) :
     Γ ⊢[PRAAx] le (pw two N * zabs (difference (ap2 A N x) (ap2 A K x)))
-      (denominator (ap2 A N x) * denominator (ap2 A K x)) := by
-  have inst := Prf.allE K (Prf.allE N h)
-  have body : Γ ⊢[PRAAx] regularAt A x N K := by
-    simpa [regularContract, Syn.subst_shift, Syn.up_succ, ← Syn.shift_subst, Syn.subst_subst] using inst
-  exact Prf.impE body order
+      (denominator (ap2 A N x) * denominator (ap2 A K x)) :=
+  Prf.impE (show Γ ⊢[PRAAx] regularAt A x N K by
+    simpa [regularContract, Syn.subst_shift, Syn.up_succ, ← Syn.shift_subst, Syn.subst_subst] using
+      Prf.allE K (Prf.allE N h)) order
 
 def pointResidual (degree : ℕ) (code C T s : PTm n) : Fm PTm n :=
   residual degree code C T (left s) (denominator s)
@@ -362,8 +357,7 @@ theorem vanishing_at (degree : ℕ) (A μ : PR 2) (code C x K : PTm n)
     (h : Γ ⊢[PRAAx] vanishing degree A μ code C x) :
     Γ ⊢[PRAAx] le K (ap2 μ K x) ⋏
       pointResidual degree code C (pw two K) (ap2 A (ap2 μ K x) x) := by
-  ipra_simpa_inst [vanishing, Fm.subst_and, subst_le, subst_pointResidual, subst_ap2,
-    subst_two] using Prf.allE K h
+  ipra_elim h at K using [vanishing]
 
 /-- Finite-query equivalence of the two names, with the explicit two-bit shift. -/
 def agreement (A B : PR 2) (N x : PTm n) : Fm PTm n :=
@@ -417,12 +411,10 @@ def namesFormula (d : ℕ) (A B μ ν : PR 2) : Fm PTm 7 :=
 
 theorem names_unique (d : ℕ) (A B μ ν : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7 (namesFormula d A B μ ν) := by
-  refine closeUniv 7 (.impI (.impI (.impI (.impI (.impI (.impI
-    (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))))))))
-  exact name_agreement_at d A B μ ν (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
-    (Prf.hyp (by simp)) (Prf.hyp (by simp))
+  refine closeUniv 7 ?_
+  unfold namesFormula
+  ipra_enter [hd, hlr, hC, hm, hM, hGuard, hInA, hInB, hRegA, hRegB, hResA, hResB]
+  exact name_agreement_at d A B μ ν _ _ _ _ _ _ _ hC hm hM hGuard hInA hInB hRegA hRegB hResA hResB
 
 #print axioms uniformGuard_at
 #print axioms name_agreement_at
@@ -438,21 +430,12 @@ theorem difference_congr {s s' t t' : PTm n}
 theorem pointDomain_congr (initial : PTm n) {s t : PTm n}
     (hst : Γ ⊢[PRAAx] s ≐ t) (h : Γ ⊢[PRAAx] pointDomain initial s) :
     Γ ⊢[PRAAx] pointDomain initial t := by
-  have source : Γ ⊢[PRAAx] (pointDomain (Syn.shift initial) (var 0)).subst (Syn.inst s) := by
-    simpa only [subst_pointDomain, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h
-  have target := Prf.eqSubst (pointDomain (Syn.shift initial) (var 0)) (Syn.inst s) (Syn.inst t)
-    (fun i => Fin.cases hst (fun _ => .eqRefl _) i) source
-  simpa only [subst_pointDomain, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using target
+  ipra_transport h with [hst]
 
 theorem pointResidual_congr (degree : ℕ) (code C T : PTm n) {s t : PTm n}
     (hst : Γ ⊢[PRAAx] s ≐ t) (h : Γ ⊢[PRAAx] pointResidual degree code C T s) :
     Γ ⊢[PRAAx] pointResidual degree code C T t := by
-  have source : Γ ⊢[PRAAx]
-      (pointResidual degree (Syn.shift code) (Syn.shift C) (Syn.shift T) (var 0)).subst (Syn.inst s) := by
-    simpa only [subst_pointResidual, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h
-  have target := Prf.eqSubst (pointResidual degree (Syn.shift code) (Syn.shift C) (Syn.shift T) (var 0))
-    (Syn.inst s) (Syn.inst t) (fun i => Fin.cases hst (fun _ => .eqRefl _) i) source
-  simpa only [subst_pointResidual, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using target
+  ipra_transport h with [hst]
 
 /-- Explicit PR program returning the entire actual reindexed bisection state. -/
 def bisectionPointF (degree : ℕ) : PR 2 :=
@@ -500,31 +483,26 @@ theorem actual_sample_domain (degree : ℕ) (k x : PTm n)
 theorem bisection_covered (degree : ℕ) (x : PTm n)
     (h : Γ ⊢[PRAAx] PolynomialRootName.admissible degree x) :
     Γ ⊢[PRAAx] covered (bisectionPointF degree) (PolynomialRootName.initialState x) x := by
-  apply Prf.allI
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] PolynomialRootName.admissible degree (Syn.shift x) := by
-    simpa only [Fm.shift, PolynomialRootName.subst_admissible, Syn.shift] using h.shift
-  have actual := actual_sample_domain degree (var 0) (Syn.shift x) shifted
-  have result := pointDomain_congr _ (bisectionPoint_at degree (var 0) (Syn.shift x)).eqSymm actual
-  simpa only [Syn.shift, PolynomialRootName.subst_initialState] using result
+  unfold covered
+  ipra_enter with [h] using [PolynomialRootName.subst_admissible, PolynomialRootName.subst_initialState]
+  exact pointDomain_congr _ (bisectionPoint_at degree (var 0) (Syn.shift x)).eqSymm
+    (actual_sample_domain degree (var 0) (Syn.shift x) h)
 
 theorem bisection_regular_at (degree : ℕ) (x N K : PTm n)
     (h : Γ ⊢[PRAAx] PolynomialRootName.admissible degree x) (order : Γ ⊢[PRAAx] le N K) :
     Γ ⊢[PRAAx] le (pw two N * zabs (difference (ap2 (bisectionPointF degree) N x) (ap2 (bisectionPointF degree) K x)))
-      (denominator (ap2 (bisectionPointF degree) N x) * denominator (ap2 (bisectionPointF degree) K x)) := by
-  have first := bisectionPoint_at (Γ := Γ) degree N x
-  have second := bisectionPoint_at (Γ := Γ) degree K x
-  have actual := PolynomialRootName.regular_between degree x h order
-  exact le_congr (congrMul (.eqRefl _) (difference_congr first second).eqSymm)
-    (congrMul (denominator_congr first).eqSymm (denominator_congr second).eqSymm) actual
+      (denominator (ap2 (bisectionPointF degree) N x) * denominator (ap2 (bisectionPointF degree) K x)) :=
+  le_congr
+    (congrMul (.eqRefl _) (difference_congr (bisectionPoint_at degree N x) (bisectionPoint_at degree K x)).eqSymm)
+    (congrMul (denominator_congr (bisectionPoint_at degree N x)).eqSymm (denominator_congr (bisectionPoint_at degree K x)).eqSymm)
+    (PolynomialRootName.regular_between degree x h order)
 
 theorem bisection_regular (degree : ℕ) (x : PTm n)
     (h : Γ ⊢[PRAAx] PolynomialRootName.admissible degree x) :
     Γ ⊢[PRAAx] regularContract (bisectionPointF degree) x := by
-  refine .allI (.allI (.impI ?_))
-  have shifted : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      PolynomialRootName.admissible degree (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift, PolynomialRootName.subst_admissible, Syn.shift] using h.shift.shift
-  exact bisection_regular_at degree (Syn.shift (Syn.shift x)) (var 1) (var 0) shifted.wk Prf.hyp0
+  unfold regularContract regularAt
+  ipra_enter [order] with [h] using [PolynomialRootName.subst_admissible]
+  exact bisection_regular_at degree (Syn.shift (Syn.shift x)) (var 1) (var 0) h order
 
 /-- Both regularity and residual convergence of the canonical input are proved
 from its initial sign bracket and coefficient-denominator positivity. -/
@@ -533,22 +511,19 @@ theorem bisection_vanishing (degree : ℕ) (x : PTm n)
     (hC : Γ ⊢[PRAAx] le one (PolynomialRootName.coefficientDenominator x)) :
     Γ ⊢[PRAAx] vanishing degree (bisectionPointF degree) (PolynomialRootName.residualScheduleF degree)
       (PolynomialRootName.coefficientCode x) (PolynomialRootName.coefficientDenominator x) x := by
-  apply Prf.allI
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] PolynomialRootName.admissible degree (Syn.shift x) := by
-    simpa only [Fm.shift, PolynomialRootName.subst_admissible, Syn.shift] using h.shift
-  have positive : Γ.map Fm.shift ⊢[PRAAx] le one (PolynomialRootName.coefficientDenominator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, subst_one, PolynomialRootName.subst_coefficientDenominator, Syn.shift] using hC.shift
+  unfold vanishing
+  ipra_enter with [h, hC] using
+    [PolynomialRootName.subst_admissible, PolynomialRootName.subst_coefficientCode,
+     PolynomialRootName.subst_coefficientDenominator, subst_one]
   let μ := ap2 (PolynomialRootName.residualScheduleF degree) (var 0) (Syn.shift x)
-  have actual : Γ.map Fm.shift ⊢[PRAAx] pointResidual degree
-      (PolynomialRootName.coefficientCode (Syn.shift x)) (PolynomialRootName.coefficientDenominator (Syn.shift x))
-      (pw two (var 0)) (PolynomialRootName.sampleState degree μ (Syn.shift x)) := by
-    simpa only [pointResidual, residual, PolynomialRootName.residualAt,
-      PolynomialRootName.sampleNumerator, PolynomialRootName.sampleDenominator, evaluationDenominator] using
-      PolynomialRootName.residual_program_at degree (var 0) (Syn.shift x) shifted positive
-  have output := pointResidual_congr degree _ _ _ (bisectionPoint_at degree μ (Syn.shift x)).eqSymm actual
-  have result := Prf.andI (PolynomialRootName.residualProgram_ge (Γ := Γ.map Fm.shift) degree (var 0) (Syn.shift x)) output
-  simpa only [μ, Syn.shift, PolynomialRootName.subst_coefficientCode,
-    PolynomialRootName.subst_coefficientDenominator] using result
+  have actual : _ := PolynomialRootName.residual_program_at degree (var 0) (Syn.shift x) h hC
+  simp only [PolynomialRootName.residualAt, PolynomialRootName.sampleNumerator,
+    PolynomialRootName.sampleDenominator, evaluationDenominator] at actual
+  change Γ.map Fm.shift ⊢[PRAAx] pointResidual degree (PolynomialRootName.coefficientCode (Syn.shift x))
+    (PolynomialRootName.coefficientDenominator (Syn.shift x)) (pw two (var 0))
+    (PolynomialRootName.sampleState degree μ (Syn.shift x)) at actual
+  exact Prf.andI (PolynomialRootName.residualProgram_ge degree (var 0) (Syn.shift x))
+    (pointResidual_congr degree _ _ _ (bisectionPoint_at degree μ (Syn.shift x)).eqSymm actual)
 
 /-- The actual bisection root name agrees with any other compatible regular
 root name under the source's uniform factor margin. -/
@@ -581,10 +556,10 @@ def bisectionFormula (d : ℕ) (B ν : PR 2) : Fm PTm 4 :=
 
 theorem bisection_root_unique (d : ℕ) (B ν : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 (bisectionFormula d B ν) := by
-  refine closeUniv 4 (.impI (.impI (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))))
-  exact bisection_agreement_at d B ν (var 0) (var 1) (var 2) (var 3)
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
+  refine closeUniv 4 ?_
+  unfold bisectionFormula
+  ipra_enter [h, hC, hm, hM, hGuard, hInB, hRegB, hResB]
+  exact bisection_agreement_at d B ν _ _ _ _ h hC hm hM hGuard hInB hRegB hResB
 
 #print axioms actual_sample_domain
 #print axioms bisection_covered
@@ -618,12 +593,10 @@ def uniformPolynomialGuard (degree : ℕ) (code C initial m M : PTm n) : Fm PTm 
 theorem uniformPolynomialGuard_at (degree : ℕ) (code C initial m M s t : PTm n)
     (h : Γ ⊢[PRAAx] uniformPolynomialGuard degree code C initial m M)
     (hs : Γ ⊢[PRAAx] pointDomain initial s) (ht : Γ ⊢[PRAAx] pointDomain initial t) :
-    Γ ⊢[PRAAx] coefficientGuard degree code C m M (left s) (denominator s) (left t) (denominator t) := by
-  have inst := Prf.allE t (Prf.allE s h)
-  have body : Γ ⊢[PRAAx] pointDomain initial s ⟶ pointDomain initial t ⟶
-      coefficientGuard degree code C m M (left s) (denominator s) (left t) (denominator t) := by
-    simpa [uniformPolynomialGuard, Syn.subst_shift, Syn.up_succ, ← Syn.shift_subst, Syn.subst_subst] using inst
-  exact Prf.impE (Prf.impE body hs) ht
+    Γ ⊢[PRAAx] coefficientGuard degree code C m M (left s) (denominator s) (left t) (denominator t) :=
+  Prf.impE (Prf.impE (by
+    simpa [uniformPolynomialGuard, Syn.subst_shift, Syn.up_succ, ← Syn.shift_subst, Syn.subst_subst] using
+      Prf.allE t (Prf.allE s h)) hs) ht
 
 /-- A constant polynomial has zero canonical divided difference, so a strictly
 positive canonical margin is inconsistent on any supplied interval point. -/
@@ -675,12 +648,10 @@ def allNamesFormula (degree : ℕ) (A B μ ν : PR 2) : Fm PTm 7 :=
 
 theorem polynomial_names_unique (degree : ℕ) (A B μ ν : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7 (allNamesFormula degree A B μ ν) := by
-  refine closeUniv 7 (.impI (.impI (.impI (.impI (.impI (.impI
-    (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))))))))
-  exact polynomial_names_agree_at degree A B μ ν (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
-    (Prf.hyp (by simp)) (Prf.hyp (by simp))
+  refine closeUniv 7 ?_
+  unfold allNamesFormula
+  ipra_enter [hd, hlr, hC, hm, hM, hGuard, hInA, hInB, hRegA, hRegB, hResA, hResB]
+  exact polynomial_names_agree_at degree A B μ ν _ _ _ _ _ _ _ hC hm hM hGuard hInA hInB hRegA hRegB hResA hResB
 
 def allBisectionFormula (degree : ℕ) (B ν : PR 2) : Fm PTm 4 :=
   PolynomialRootName.admissible degree (var 1) ⟶
@@ -695,24 +666,12 @@ def allBisectionFormula (degree : ℕ) (B ν : PR 2) : Fm PTm 4 :=
 the computed uniform factor guard, as a closed finite-query object sentence. -/
 theorem bisection_root_unique_all_degrees (degree : ℕ) (B ν : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 (allBisectionFormula degree B ν) := by
-  refine closeUniv 4 (.impI (.impI (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))))
-  let Δ : List (Fm PTm 4) :=
-    [vanishing degree B ν (PolynomialRootName.coefficientCode (var 1))
-      (PolynomialRootName.coefficientDenominator (var 1)) (var 1),
-     regularContract B (var 1), covered B (PolynomialRootName.initialState (var 1)) (var 1),
-     uniformPolynomialGuard degree (PolynomialRootName.coefficientCode (var 1))
-      (PolynomialRootName.coefficientDenominator (var 1)) (PolynomialRootName.initialState (var 1)) (var 2) (var 3),
-     le one (var 3), le one (var 2), le one (PolynomialRootName.coefficientDenominator (var 1)),
-     PolynomialRootName.admissible degree (var 1)]
-  have h : Δ ⊢[PRAAx] PolynomialRootName.admissible degree (var 1) := Prf.hyp (by simp [Δ])
-  have hC : Δ ⊢[PRAAx] le one (PolynomialRootName.coefficientDenominator (var 1)) := Prf.hyp (by simp [Δ])
+  refine closeUniv 4 ?_
+  unfold allBisectionFormula
+  ipra_enter [h, hC, hm, hM, hGuard, hInB, hRegB, hResB]
   exact polynomial_names_agree_at degree (bisectionPointF degree) B (PolynomialRootName.residualScheduleF degree) ν
-    (var 0) (var 1) (PolynomialRootName.coefficientCode (var 1)) (PolynomialRootName.coefficientDenominator (var 1))
-    (PolynomialRootName.initialState (var 1)) (var 2) (var 3) hC
-    (Prf.hyp (by simp [Δ])) (Prf.hyp (by simp [Δ])) (Prf.hyp (by simp [Δ]))
-    (bisection_covered degree (var 1) h) (Prf.hyp (by simp [Δ]))
-    (bisection_regular degree (var 1) h) (Prf.hyp (by simp [Δ]))
-    (bisection_vanishing degree (var 1) h hC) (Prf.hyp (by simp [Δ]))
+    _ _ _ _ _ _ _ hC hm hM hGuard (bisection_covered degree _ h) hInB
+    (bisection_regular degree _ h) hRegB (bisection_vanishing degree _ h hC) hResB
 
 #print axioms constant_guard_impossible
 #print axioms polynomial_names_unique
