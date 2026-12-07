@@ -48,7 +48,7 @@ abbrev logAgg : PR 2 :=
 abbrev blog (x : PTm k) : PTm k := ap1 logCode x
 
 theorem aggAt_log (j x : PTm k) : aggAt .maximum logBody j ![x] = ap2 logAgg j x := by
-  unfold ap2; rw [vec2_cases] <;> rfl
+  unfold ap2; rw [vec2_cases]; rfl
 
 theorem readLog (x : PTm k) : Γ ⊢[PRAAx] blog x ≐ ap2 logAgg (succ x) x := by
   have hB : Reads (Γ := Γ) (ctx := ["x"]) (v "x" + 1) ![x] (x + num 1) :=
@@ -124,7 +124,7 @@ theorem blog_spec (x' : PTm k) :
   have h := inst (Γ := Γ) logInv₀ ![succ x', x']
   simp only [logInv, logM, logX, pw, Fm.subst_and, Fm.subst_or, subst_le, subst_lt, subst_ap2,
     PTm.subst_num, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.head_cons] at h
+    Matrix.cons_val_one] at h
   -- `M` is `logAgg (x + 1) x`, which is `blog x`.
   have e := (readLog (Γ := Γ) (succ x')).eqSymm
   have ha : Γ ⊢[PRAAx] le (pw (num 2) (ap2 logAgg (succ (succ x')) (succ x'))) (succ x') := .andE₁ h

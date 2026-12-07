@@ -178,7 +178,7 @@ def cfB : PTm 2 := coef (fstT (var 1)) (sndT (var 1)) (var 0)
 
 theorem cfB_at (i p u : PTm k) : Γ ⊢[PRAAx] inst2 cfB i (pairT p u) ≐ coef p u i := by
   simp only [inst2, cfB, coef, rem, quo, pw, subst_ap2, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    Matrix.cons_val_zero, Matrix.cons_val_one]
   exact coef_congr (fst_pair _ _) (snd_pair _ _) (.eqRefl _)
 
 /-- Term `i` of `u · F` at `s + e` is `[s = i] u_i`, when `u` has no coefficient at `i > s`. -/

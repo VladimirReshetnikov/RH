@@ -32,7 +32,7 @@ private theorem exists_log_on_ball (f : ℂ → ℂ) {R : ℝ} (hR : 0 < R)
       ((hf.differentiableAt (isOpen_ball.mem_nhds hz)).hasDerivAt)
     have he : Complex.exp (-G z) * -(deriv f z/f z) * f z +
         Complex.exp (-G z) * deriv f z = 0 := by
-      field_simp [hnz z hz] <;> ring
+      field_simp [hnz z hz]; ring
     change HasDerivAt W (Complex.exp (-G z) * -(deriv f z/f z) * f z +
       Complex.exp (-G z) * deriv f z) z at hd
     rwa [he] at hd

@@ -75,7 +75,7 @@ theorem subB_term (p d K D A j t : PTm k) :
   simp only [inst2, subB, g6p, g6d, g6K, g6D, g6A, g6j, subst_remAt, coef, rem, quo, pw, leBit,
     PTm.subst_mul, PTm.subst_add, PTm.subst_monus, subst_ap2, subst_fstT, subst_sndT, subst_four,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    Matrix.cons_val_zero, Matrix.cons_val_one]
   -- Unpack the six parameters.
   have hp := pack6_p (Γ := Γ) p d K D A j
   have hd := pack6_d (Γ := Γ) p d K D A j
@@ -129,7 +129,7 @@ theorem div_congr (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) {u j
   have hpp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp
   have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
     simp only [P, sh, subst_remAt, subAt, coef, rem, quo, pw, Fm.subst_eq, PTm.subst_add, subst_ap2,
-      subst_pairT, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+      subst_pairT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     have hR := remAt_zero (Γ := Γ) p d K D A
     refine (congrAp2 remF (congrAdd (coef_congr (.eqRefl _) hR (.eqRefl _)) (sum_zero _ _))
       (.eqRefl _)).eqTrans ?_
@@ -138,7 +138,7 @@ theorem div_congr (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) {u j
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift K) ⟶ P.subst (Syn.repl (succ (var 0))) := by
     simp only [P, sh, subst_remAt, subAt, coef, rem, quo, pw, Fm.subst_eq, PTm.subst_add, subst_ap2,
-      subst_pairT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero,
+      subst_pairT, Syn.subst_var, Syn.repl_zero,
       subst_repl_shift]
     refine .impI ?_
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift K) :: P :: Γ.map Fm.shift
@@ -173,7 +173,7 @@ theorem div_congr (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) {u j
     exact (congrAp2 remF (congrAdd eR eS) (.eqRefl _)).eqTrans ((step_congr hpΔ hYZ).eqTrans ih)
   have h := qfIndAtMost (P := P) hu trivial base step
   simp only [P, sh, subst_remAt, subAt, coef, rem, quo, pw, Fm.subst_eq, PTm.subst_add, subst_ap2,
-    subst_pairT, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
+    subst_pairT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
   exact h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

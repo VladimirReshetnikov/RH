@@ -52,7 +52,7 @@ theorem subst_vec3 {m : Nat} (σ : Fin k → PTm m) (f : PR 3) (a b c : PTm k) :
   fin_cases i <;> rfl
 
 theorem aggAt_quo (j a b : PTm k) : aggAt .maximum quoBody j ![a, b] = app quoAgg ![j, a, b] := by
-  rw [vec3_cases] <;> rfl
+  rw [vec3_cases]; rfl
 
 theorem quoAgg_zero (a b : PTm k) : Γ ⊢[PRAAx] app quoAgg ![zero, a, b] ≐ zero := by
   have h := agg_zero_maximum (Γ := Γ) quoBody ![a, b]

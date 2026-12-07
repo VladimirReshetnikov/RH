@@ -48,7 +48,7 @@ theorem topB_at (p w N i : PTm k) :
     Γ ⊢[PRAAx] inst2 topB i (pairT (pairT p w) N) ≐ eqb (coef p w (monus N (succ i))) zero := by
   simp only [inst2, topB, coef, rem, quo, pw, subst_eqb, PTm.subst_monus, subst_ap2, subst_fstT,
     subst_sndT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    Matrix.cons_val_zero, Matrix.cons_val_one]
   have hp : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT p w) N)) ≐ p := (congrFstT (fst_pair _ _)).eqTrans (fst_pair _ _)
   have hw : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT p w) N)) ≐ w := (congrSndT (fst_pair _ _)).eqTrans (snd_pair _ _)
   have hN : Γ ⊢[PRAAx] sndT (pairT (pairT p w) N) ≐ N := snd_pair _ _

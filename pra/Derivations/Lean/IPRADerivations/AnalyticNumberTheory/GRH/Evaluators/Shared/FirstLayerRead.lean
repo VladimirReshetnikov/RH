@@ -121,7 +121,7 @@ theorem inst2_linB (i y : PTm k) :
     inst2 linB i y =
       app PacketPolynomial.divides (five (fstT y) (succ zero) i (fstT (sndT y)) (sndT (sndT y))) := by
   simp only [inst2, linB, subst_app5, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
 
 /-- The term `a` of the sum, read off the packed parameter. -/
 theorem lin_term (p d w i : PTm k) :
