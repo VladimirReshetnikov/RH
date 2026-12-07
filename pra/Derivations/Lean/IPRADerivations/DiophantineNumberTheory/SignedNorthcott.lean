@@ -1,4 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.SignedDigit
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Bounded-height enumeration with signed coordinates
@@ -56,20 +59,13 @@ theorem congrMag {B B' d d' : PTm k} (hB : Γ ⊢[PRAAx] B ≐ B') (hd : Γ ⊢[
 
 theorem dg_eq (j B e : PTm k) : Γ ⊢[PRAAx] rem (quo (sndT (pairT B e)) (pw (succ (two * fstT (pairT B e))) j))
     (succ (two * fstT (pairT B e))) ≐ dig B e j := by
-  have hb : Γ ⊢[PRAAx] succ (two * fstT (pairT B e)) ≐ bse B := congrSucc (congrMul (.eqRefl _) (fst_pair _ _))
-  exact congrAp2 remF (congrAp2 quoF (snd_pair _ _) (congrPw hb (.eqRefl _))) hb
+  dsimp only [dig, bse]; ipra_congr! with [fst_pair B e, snd_pair B e]
 
 theorem sg_at (j B e : PTm k) : Γ ⊢[PRAAx] inst2 sgB j (pairT B e) ≐ sgnOf B (dig B e j) := by
-  have h : inst2 sgB j (pairT B e) = sgnOf (fstT (pairT B e))
-      (rem (quo (sndT (pairT B e)) (pw (succ (two * fstT (pairT B e))) j)) (succ (two * fstT (pairT B e)))) := by
-    rw [show inst2 sgB j (pairT B e) = Syn.subst ![j, pairT B e] sgB from rfl]; simp
-  rw [h]; exact congrSgn (fst_pair _ _) (dg_eq j B e)
+  simpa [inst2] using congrSgn (fst_pair B e) (dg_eq j B e)
 
 theorem mg_at (j B e : PTm k) : Γ ⊢[PRAAx] inst2 mgB j (pairT B e) ≐ magOf B (dig B e j) := by
-  have h : inst2 mgB j (pairT B e) = magOf (fstT (pairT B e))
-      (rem (quo (sndT (pairT B e)) (pw (succ (two * fstT (pairT B e))) j)) (succ (two * fstT (pairT B e)))) := by
-    rw [show inst2 mgB j (pairT B e) = Syn.subst ![j, pairT B e] mgB from rfl]; simp
-  rw [h]; exact congrMag (fst_pair _ _) (dg_eq j B e)
+  simpa [inst2] using congrMag (fst_pair B e) (dg_eq j B e)
 
 /-- The sign test at `i`, over `1 = ⟨B, e⟩`: the sign is at most the gcd of the preceding magnitudes. -/
 abbrev tS : PTm 2 := eqb (monus (inst2 sgB (var 0) (var 1)) (gv mgB (var 0) (var 1))) zero
@@ -80,20 +76,11 @@ abbrev kS : PTm 2 :=
 
 theorem kS_at (e B N : PTm k) :
     Γ ⊢[PRAAx] inst2 kS e (pairT B N) ≐ eqb (gv mgB N (pairT B e)) one * allB tS N (pairT B e) := by
-  have h : inst2 kS e (pairT B N) =
-      eqb (gv mgB (sndT (pairT B N)) (pairT (fstT (pairT B N)) e)) one *
-        allB tS (sndT (pairT B N)) (pairT (fstT (pairT B N)) e) := by
-    rw [show inst2 kS e (pairT B N) = Syn.subst ![e, pairT B N] kS from rfl]; simp
-  rw [h]
-  have eN : Γ ⊢[PRAAx] sndT (pairT B N) ≐ N := snd_pair _ _
-  have eP : Γ ⊢[PRAAx] pairT (fstT (pairT B N)) e ≐ pairT B e := congrPairT (fst_pair _ _) (.eqRefl _)
-  exact congrMul (congrEqb (congrAp2 _ eN eP) (.eqRefl _)) (congrAp2 _ eN eP)
+  dsimp only [gv, allB, kS]; simp [inst2]; ipra_congr! with [fst_pair B N, snd_pair B N]
 
 theorem tS_at (i y : PTm k) :
     Γ ⊢[PRAAx] inst2 tS i y ≐ eqb (monus (inst2 sgB i y) (gv mgB i y)) zero := by
-  have h : inst2 tS i y = eqb (monus (inst2 sgB i y) (gv mgB i y)) zero := by
-    rw [show inst2 tS i y = Syn.subst ![i, y] tS from rfl]; simp
-  rw [h]; exact .eqRefl _
+  simpa [inst2] using (Prf.eqRefl _ : Γ ⊢[PRAAx] eqb (monus (inst2 sgB i y) (gv mgB i y)) zero ≐ _)
 
 /-- Every listed code `e < (2B + 1)^N` decodes to a vector with primitive magnitudes whose signs obey the
 first-nonzero convention. -/
@@ -103,21 +90,18 @@ theorem signed_sound {B N r : PTm k} (hr : Γ ⊢[PRAAx] lt r (rank kS (pw (bse 
         Fm.all (lt (var 0) (Syn.shift N) ⟶
           neg (inst2 tS (var 0) (Syn.shift (pairT B (sel kS r (pw (bse B) N) (pairT B N)))) ≐ zero))) := by
   have s := sel_spec kS hr
-  have k := Prf.andE₁ (Prf.andE₂ s)
-  have kk := kS_at (Γ := Γ) (sel kS r (pw (bse B) N) (pairT B N)) B N
-  have factors := Order.factors_ne_zero (Order.ne_zero_congr kk k)
-  have f1 := factors.andE₁
+  have factors := Order.factors_ne_zero (Order.ne_zero_congr (kS_at _ B N) s.andE₂.andE₁)
   have f2 : Γ ⊢[PRAAx] allB tS N (pairT B (sel kS r (pw (bse B) N) (pairT B N))) ≐ one :=
     .orE (all_cases tS N _) (.botE _ (.impE factors.andE₂.wk Prf.hyp0)) Prf.hyp0
-  exact .andI (Prf.andE₁ s) (.andI (eq_of_eqb_ne f1) (all_reflect tS f2))
+  exact .andI s.andE₁ (.andI (eq_of_eqb_ne factors.andE₁) (all_reflect tS f2))
 
 /-- The list is duplicate-free. -/
 theorem signed_inj {B N r r' : PTm k} (hr : Γ ⊢[PRAAx] lt r (rank kS (pw (bse B) N) (pairT B N)))
     (hr' : Γ ⊢[PRAAx] lt r' (rank kS (pw (bse B) N) (pairT B N)))
     (h : Γ ⊢[PRAAx] sel kS r (pw (bse B) N) (pairT B N) ≐ sel kS r' (pw (bse B) N) (pairT B N)) :
     Γ ⊢[PRAAx] r ≐ r' :=
-  (Prf.andE₂ (Prf.andE₂ (sel_spec kS hr))).eqSymm.eqTrans
-    ((congrAp2 _ h (.eqRefl _)).eqTrans (Prf.andE₂ (Prf.andE₂ (sel_spec kS hr'))))
+  (sel_spec kS hr).andE₂.andE₂.eqSymm.eqTrans
+    ((congrAp2 _ h (.eqRefl _)).eqTrans (sel_spec kS hr').andE₂.andE₂)
 
 /-! ## Completeness -/
 
@@ -126,10 +110,7 @@ abbrev vS (S M : PTm 2) : PTm 2 := inst2 S (var 0) (sndT (var 1)) * fstT (var 1)
 
 theorem vS_at (S M : PTm 2) (i B x : PTm k) :
     Γ ⊢[PRAAx] inst2 (vS S M) i (pairT B x) ≐ inst2 S i x * B + inst2 M i x := by
-  have h : inst2 (vS S M) i (pairT B x) =
-      inst2 S i (sndT (pairT B x)) * fstT (pairT B x) + inst2 M i (sndT (pairT B x)) := by
-    rw [show inst2 (vS S M) i (pairT B x) = Syn.subst ![i, pairT B x] (vS S M) from rfl]; simp
-  rw [h]
+  rw [show inst2 (vS S M) i (pairT B x) = Syn.subst ![i, pairT B x] (vS S M) from rfl]; simp
   exact congrAdd (congrMul (congrInst2 S (.eqRefl _) (snd_pair _ _)) (fst_pair _ _))
     (congrInst2 M (.eqRefl _) (snd_pair _ _))
 
@@ -158,54 +139,46 @@ theorem signed_complete (S M : PTm 2) {B N x : PTm k}
           (Syn.shift N))) ≐ inst2 M (var 0) (Syn.shift x))) := by
   -- the digits are below the base
   have hV : Γ ⊢[PRAAx] entriesLt (vS S M) (bse B) (pairT B x) N := by
-    refine .allI (.impI ?_)
-    rw [shP, shBse]
+    unfold entriesLt
+    ipra_enter [hi] using [shP, shBse]
     exact lt_congr (vS_at S M _ _ _).eqSymm (.eqRefl _)
-      (enc_lt (Prf.impE bS.allOpen.wk Prf.hyp0) (Prf.impE mB.allOpen.wk Prf.hyp0))
+      (enc_lt (Prf.impE bS.allOpen.wk hi) (Prf.impE mB.allOpen.wk hi))
   have hVs : Γ.map Fm.shift ⊢[PRAAx] entriesLt (vS S M) (bse (Syn.shift B)) (pairT (Syn.shift B) (Syn.shift x)) (Syn.shift N) := by
-    have e := hV.shift
-    simpa [Fm.shift, Syn.shift, entriesLt, Syn.subst_subst, Syn.up_succ, Syn.up_zero, Syn.shift_var] using e
+    simpa [Fm.shift, Syn.shift, entriesLt, Syn.subst_subst, Syn.up_succ, Syn.up_zero, Syn.shift_var] using hV.shift
   -- decoding, entry by entry
   have dec : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 sgB (var 0) (pairT (Syn.shift B) (code (vS S M) (bse (Syn.shift B)) (pairT (Syn.shift B) (Syn.shift x))
         (Syn.shift N))) ≐ inst2 S (var 0) (Syn.shift x)) ⋏
       (inst2 mgB (var 0) (pairT (Syn.shift B) (code (vS S M) (bse (Syn.shift B)) (pairT (Syn.shift B) (Syn.shift x))
         (Syn.shift N))) ≐ inst2 M (var 0) (Syn.shift x))) := by
-    refine .allI (.impI ?_)
-    have cd := code_digit (bse_pos _) hVs.wk (Prf.hyp0 : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] _)
-    have dv := cd.eqTrans (vS_at S M (var 0) (Syn.shift B) (Syn.shift x))
-    have ed := enc_dec (Prf.impE bS.allOpen.wk Prf.hyp0) (Prf.impE zS.allOpen.wk Prf.hyp0) (Prf.impE mB.allOpen.wk Prf.hyp0)
-    exact .andI ((sg_at _ _ _).eqTrans ((congrSgn (.eqRefl _) dv).eqTrans (Prf.andE₁ ed)))
-      ((mg_at _ _ _).eqTrans ((congrMag (.eqRefl _) dv).eqTrans (Prf.andE₂ ed)))
+    ipra_enter [hi]
+    have dv := (code_digit (bse_pos _) hVs.wk hi).eqTrans (vS_at S M (var 0) (Syn.shift B) (Syn.shift x))
+    have ed := enc_dec (Prf.impE bS.allOpen.wk hi) (Prf.impE zS.allOpen.wk hi) (Prf.impE mB.allOpen.wk hi)
+    exact .andI ((sg_at _ _ _).eqTrans ((congrSgn (.eqRefl _) dv).eqTrans ed.andE₁))
+      ((mg_at _ _ _).eqTrans ((congrMag (.eqRefl _) dv).eqTrans ed.andE₂))
   have eS : Syn.shift (pairT B (code (vS S M) (bse B) (pairT B x) N)) =
       pairT (Syn.shift B) (code (vS S M) (bse (Syn.shift B)) (pairT (Syn.shift B) (Syn.shift x)) (Syn.shift N)) := by
     simp [Syn.shift]
   -- the magnitudes agree, so do their gcds and prefix gcds
   have mags : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       inst2 mgB (var 0) (Syn.shift (pairT B (code (vS S M) (bse B) (pairT B x) N))) ≐ inst2 M (var 0) (Syn.shift x)) := by
-    rw [eS]; exact .allI (.impI (Prf.andE₂ (Prf.impE dec.allOpen.wk Prf.hyp0)))
+    rw [eS]; exact .allI (.impI (Prf.impE dec.allOpen.wk Prf.hyp0).andE₂)
   have g1 := (gv_congr mgB M mags).eqTrans hg
   have pre := gv_congr_all mgB M mags
   -- the sign test passes at every index
   have tst : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       neg (inst2 tS (var 0) (Syn.shift (pairT B (code (vS S M) (bse B) (pairT B x) N))) ≐ zero)) := by
     refine .allI (.impI ?_)
-    have hi : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-    have sgi : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-        inst2 sgB (var 0) (Syn.shift (pairT B (code (vS S M) (bse B) (pairT B x) N))) ≐ inst2 S (var 0) (Syn.shift x) := by
-      rw [eS]; exact Prf.andE₁ (Prf.impE dec.allOpen.wk hi)
-    have gi := Prf.impE pre.allOpen.wk (le_of_lt hi)
-    have fi := Prf.impE fS.allOpen.wk hi
-    have m0 : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-        monus (inst2 sgB (var 0) (Syn.shift (pairT B (code (vS S M) (bse B) (pairT B x) N))))
-          (gv mgB (var 0) (Syn.shift (pairT B (code (vS S M) (bse B) (pairT B x) N)))) ≐ zero :=
-      (congrMonus sgi gi).eqTrans fi
+    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+    have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+    have sgi : Δ ⊢[PRAAx] inst2 sgB (var 0) (Syn.shift (pairT B (code (vS S M) (bse B) (pairT B x) N))) ≐
+        inst2 S (var 0) (Syn.shift x) := by rw [eS]; exact (Prf.impE dec.allOpen.wk hi).andE₁
+    have m0 := (congrMonus sgi (Prf.impE pre.allOpen.wk (le_of_lt hi))).eqTrans (Prf.impE fS.allOpen.wk hi)
     have t1 := (tS_at (var 0) _).eqTrans (eqb_of_eq m0)
     exact .impI (succ_ne_zero' _ (t1.wk.eqSymm.eqTrans Prf.hyp0))
   have kept : Γ ⊢[PRAAx] neg (inst2 kS (code (vS S M) (bse B) (pairT B x) N) (pairT B N) ≐ zero) := by
-    have v : Γ ⊢[PRAAx] inst2 kS (code (vS S M) (bse B) (pairT B x) N) (pairT B N) ≐ one :=
-      (kS_at _ B N).eqTrans ((congrMul (eqb_of_eq g1) (all_intro tS tst)).eqTrans
-        (by ipra_ring))
+    have v : Γ ⊢[PRAAx] inst2 kS (code (vS S M) (bse B) (pairT B x) N) (pairT B N) ≐ one := by
+      ipra_rw! [kS_at _ B N, eqb_of_eq g1, all_intro tS tst]
     exact .impI (succ_ne_zero' _ (v.wk.eqSymm.eqTrans Prf.hyp0))
   have hlt := code_lt hV (le_refl N)
   exact .andI (.andI (rank_lt_size kS hlt kept) (sel_rank kS hlt kept)) dec

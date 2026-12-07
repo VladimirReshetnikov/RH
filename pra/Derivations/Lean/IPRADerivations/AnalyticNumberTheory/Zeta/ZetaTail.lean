@@ -2,6 +2,9 @@ import IPRADerivations.DiophantineNumberTheory.AperyZetaTail
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.SquareReciprocal
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.Mobius
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # The rational tail estimate for `∑ 1/n^s`, every `s ≥ 2`
@@ -41,26 +44,23 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem key_base (m : PTm n) :
     Γ ⊢[PRAAx] le (pw m one * succ (succ m)) (pw (succ m) (succ one)) := by
-  refine le_of_eq_add (d := one) ?_
-  ipra_lc natEq (pw_succ (succ m) one) + (𝔞 m + 1) * natEq (pw_one (succ m)) - (𝔞 m + 2) * natEq (pw_one m)
+  ipra_rw [pw_succ (succ m) one, pw_one (succ m), pw_one m]
+  ipra_le!
 
 /-- `m^t (m + 2) ≤ (m + 1)^{t+1}` for `t = u + 1 ≥ 1`. -/
 theorem key (m u : PTm n) :
     Γ ⊢[PRAAx] le (pw m (succ u) * succ (succ m)) (pw (succ m) (succ (succ u))) := by
-  have scaled := le_mul_mono (key_base (Γ := Γ) m) (pw_le_pw u (le_succ_self m))
-  have shift : Γ ⊢[PRAAx] one + u ≐ succ u := (succ_add _ _).eqTrans (congrSucc (zero_add _))
-  have left := (pw_add m one u).eqSymm.eqTrans (congrPw (.eqRefl _) shift)
+  have left := (pw_add m one u).eqSymm.eqTrans (congrPw (.eqRefl _) (by ipra_lc : Γ ⊢[PRAAx] one + u ≐ succ u))
   have right := (pw_add (succ m) (succ one) u).eqSymm.eqTrans
-    (congrPw (.eqRefl _) ((succ_add _ _).eqTrans (congrSucc shift)))
-  refine le_congr (.eqTrans ?_ (congrMul left (.eqRefl _))) right scaled
-  ipra_ring
+    (congrPw (.eqRefl _) (by ipra_lc : Γ ⊢[PRAAx] succ one + u ≐ succ (succ u)))
+  ipra_rw [← left, ← right]
+  ipra_le! with [le_mul_mono (key_base (Γ := Γ) m) (pw_le_pw u (le_succ_self m))]
 
 theorem key_step {m u : PTm n}
     (ih : Γ ⊢[PRAAx] le (pw m (succ u) * succ (succ m)) (pw (succ m) (succ (succ u)))) :
     Γ ⊢[PRAAx] le (pw m (succ (succ u)) * succ (succ m)) (pw (succ m) (succ (succ (succ u)))) := by
-  have e1 := natEq (pw_succ (Γ := Γ) m (succ u))
-  have e2 := natEq (pw_succ (Γ := Γ) (succ m) (succ (succ u)))
-  ipra_le 𝔞 m * sl ih + 𝔞 (pw (succ m) (succ (succ u))) with e2 - (𝔞 m + 2) * e1
+  ipra_rw [pw_succ m (succ u), pw_succ (succ m) (succ (succ u))]
+  ipra_le! with [ih]
 
 /-- Variables: `0 = u`, `1 = m`. -/
 abbrev keyF : Fm PTm 2 :=
@@ -76,18 +76,14 @@ theorem core_mul {m u F Q : PTm n}
     (h1 : Γ ⊢[PRAAx] le (pw (succ m) (succ (succ u)) * Q) F) :
     Γ ⊢[PRAAx] le (succ m * (pw (succ m) (succ u) * pw m (succ u) * Q + pw m (succ u) * F))
       (succ m * (pw (succ m) (succ u) * F)) := by
-  have k := key (Γ := Γ) m u
-  have eP := natEq (pw_succ (Γ := Γ) (succ m) (succ u))
-  ipra_le 𝔞 F * sl k + 𝔞 (pw m (succ u)) * sl h1 with
-    (𝔞 F - 𝔞 (pw m (succ u)) * 𝔞 Q) * eP
+  have hk := key (Γ := Γ) m u
+  ipra_rw [pw_succ (succ m) (succ u)] at hk
+  ipra_rw [pw_succ (succ m) (succ u)] at h1
+  ipra_le! with [hk, h1]
 
 theorem conv_alg {X Y Q Gn Gm F : PTm n} (e1 : Γ ⊢[PRAAx] F ≐ X * Gn) (e2 : Γ ⊢[PRAAx] F ≐ Y * Gm) :
-    (Γ ⊢[PRAAx] X * Y * Q + Y * F ≐ (X * Y) * (Q + Gn)) ∧ (Γ ⊢[PRAAx] X * F ≐ (X * Y) * Gm) := by
-  have left : Γ ⊢[PRAAx] Y * F ≐ (X * Y) * Gn :=
-    (congrMul (.eqRefl _) e1).eqTrans
-      ((mul_assoc _ _ _).eqSymm.eqTrans (congrMul (mul_comm _ _) (.eqRefl _)))
-  exact ⟨(congrAdd (.eqRefl _) left).eqTrans (LeanProofs.IPRA.mul_add _ _ _).eqSymm,
-    (congrMul (.eqRefl _) e2).eqTrans (mul_assoc _ _ _).eqSymm⟩
+    (Γ ⊢[PRAAx] X * Y * Q + Y * F ≐ (X * Y) * (Q + Gn)) ∧ (Γ ⊢[PRAAx] X * F ≐ (X * Y) * Gm) :=
+  ⟨by ipra_rw! [e1], by ipra_rw! [e2]⟩
 
 /-- **The pointwise inequality**: for `m ≥ 1`, `n = m + 1`, `t = u + 1`, `n^t ∣ F` and `m^t ∣ F`,
 `⌊F/n^{t+1}⌋ + F/n^t ≤ F/m^t`. -/
@@ -112,8 +108,7 @@ theorem inst2_v (i y : PTm n) : inst2 vB i y = sg (rem (fstT y) (pw (succ i) (su
 
 theorem v_at (i F u : PTm n) :
     Γ ⊢[PRAAx] inst2 vB i (pairT F u) ≐ sg (rem F (pw (succ i) (succ u))) := by
-  rw [inst2_v]
-  exact congrSg (congrAp2 remF (fst_pair _ _) (congrPw (.eqRefl _) (congrSucc (snd_pair _ _))))
+  rw [inst2_v]; ipra_congr! with [fst_pair F u, snd_pair F u]
 
 /-- `Ex(M) = ∑_{i < M} [F mod (i + 1)^t ≠ 0]`: zero when `n^t ∣ F` for `1 ≤ n ≤ M`. -/
 abbrev Ex (F u M : PTm n) : PTm n := ap2 (sumF vB) M (pairT F u)
@@ -141,9 +136,7 @@ abbrev P3 (N F u : PTm n) : PTm n := pairT N (pairT F u)
 theorem z_at (k N F u : PTm n) :
     Γ ⊢[PRAAx] inst2 zB k (P3 N F u) ≐ quo F (pw (succ (N + k)) (succ (succ u))) := by
   rw [inst2_z]
-  exact congrAp2 quoF (Prf.fstE (snd_pair _ _))
-    (congrPw (congrSucc (congrAdd (fst_pair _ _) (.eqRefl _)))
-      (congrSucc (congrSucc (Prf.sndE (snd_pair _ _)))))
+  ipra_congr! with [(snd_pair N (pairT F u)).fstE, fst_pair N (pairT F u), (snd_pair N (pairT F u)).sndE]
 
 /-- `S(K) = ∑_{k < K} ⌊F/(N + k + 1)^{t+1}⌋ = ∑_{n=N+1}^{N+K} ⌊F/n^s⌋`. -/
 abbrev S (N F u K : PTm n) : PTm n := ap2 (sumF zB) K (P3 N F u)
@@ -157,10 +150,8 @@ private abbrev gB : PTm 2 :=
 
 private theorem g_at (k N F u : PTm n) :
     Γ ⊢[PRAAx] inst2 gB k (P3 N F u) ≐ G F u (N + k) := by
-  simp [gB, inst2]
-  exact congrAp2 quoF (Prf.fstE (snd_pair _ _))
-    (congrPw (congrAdd (fst_pair _ _) (.eqRefl _))
-      (congrSucc (Prf.sndE (snd_pair _ _))))
+  dsimp only [gB, G, quo, pw]; simp [inst2]
+  ipra_congr! with [(snd_pair N (pairT F u)).fstE, fst_pair N (pairT F u), (snd_pair N (pairT F u)).sndE]
 
 /-- **`an:zetatail`, cleared**: for `N ≥ 1`, `t = u + 1`, `s = t + 1` and `n^t ∣ F` for `1 ≤ n ≤ N + K`,
 `∑_{n=N+1}^{N+K} ⌊F/n^s⌋ + F/(N+K)^t ≤ F/N^t`. -/
@@ -168,28 +159,22 @@ theorem zeta_tail {N F u : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (K : 
     (hE : Γ ⊢[PRAAx] Ex F u (N + K) ≐ zero) :
     Γ ⊢[PRAAx] le (S N F u K + G F u (N + K)) (G F u N) := by
   apply le_congr (congrAdd (.eqRefl _) (g_at K N F u))
-    ((g_at zero N F u).eqTrans (congrAp2 quoF (.eqRefl _) (congrPw (add_zero N) (.eqRefl _))))
-  refine DiophantineNumberTheory.AperyZetaTail.telescope zB gB (.allI (.impI ?_))
-  let j : PTm (n + 1) := var 0
-  let N' := Syn.shift N
-  let F' := Syn.shift F
-  let u' := Syn.shift u
-  let Δ := lt j (Syn.shift K) :: Γ.map Fm.shift
-  have readback : Syn.shift (P3 N F u) = P3 N' F' u' := by simp [P3, Syn.shift, N', F', u']
-  rw [readback]
-  have hE' : Δ ⊢[PRAAx] Ex F' u' (N' + Syn.shift K) ≐ zero := by
-    simpa [Fm.shift, Syn.shift, F', u', N'] using hE.shift.wk
-  have hN' : Δ ⊢[PRAAx] N' ≐ succ (pred N') := by
-    simpa [Fm.shift, Syn.shift, N'] using hN.shift.wk
-  have hm := Common.pos_of_one_le (le_trans (Common.one_le_of_pos hN') (le_add_right N' j))
-  have hj : Δ ⊢[PRAAx] lt j (Syn.shift K) := Prf.hyp0
-  have hi : Δ ⊢[PRAAx] lt (N' + j) (N' + Syn.shift K) := by ipra_le sl hj
-  have hpred := lt_of_le_of_lt (le_of_lt (Common.pred_lt hm)) hi
-  have hk := (congrAp2 remF (.eqRefl _) (congrPw hm (.eqRefl _))).eqTrans (exact_at hE' hpred)
-  have eG := (g_at (Γ := Δ) (succ j) N' F' u').eqTrans
-    (congrAp2 quoF (.eqRefl _) (congrPw (add_succ N' j) (.eqRefl _)))
-  exact le_congr (congrAdd (z_at j N' F' u') eG).eqSymm (g_at j N' F' u').eqSymm
-    (pt hm (exact_at hE' hi) hk)
+    ((g_at zero N F u).eqTrans (by ipra_congr! with [add_zero N]))
+  refine DiophantineNumberTheory.AperyZetaTail.telescope zB gB ?_
+  ipra_enter [hj] with [hE, hN]
+  let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
+  have hm : Δ ⊢[PRAAx] Syn.shift N + var 0 ≐ succ (pred (Syn.shift N + var 0)) := by
+    ipra_pos [hN] using [Syn.shift]
+  have hi : Δ ⊢[PRAAx] lt (Syn.shift N + var 0) (Syn.shift N + Syn.shift K) := by
+    have hj' : Δ ⊢[PRAAx] lt (var 0) (Syn.shift K) := hj; ipra_le sl hj'
+  have hpred : Δ ⊢[PRAAx] lt (pred (Syn.shift N + var 0)) (Syn.shift N + Syn.shift K) := by
+    ipra_le! with [hm, hi]
+  have hk : Δ ⊢[PRAAx] rem (Syn.shift F) (pw (Syn.shift N + var 0) (succ (Syn.shift u))) ≐ zero := by
+    ipra_rw [hm]; exact exact_at hE hpred
+  have eG : Δ ⊢[PRAAx] inst2 gB (succ (var 0)) (P3 (Syn.shift N) (Syn.shift F) (Syn.shift u)) ≐
+      G (Syn.shift F) (Syn.shift u) (succ (Syn.shift N + var 0)) :=
+    (g_at (succ (var 0)) _ _ _).eqTrans (by ipra_congr! with [add_succ (Syn.shift N) (var 0)])
+  exact le_congr (congrAdd (z_at _ _ _ _) eG).eqSymm (g_at _ _ _ _).eqSymm (pt hm (exact_at hE hi) hk)
 
 /-! ## The exact numerator `F = (M!)^s` -/
 
@@ -200,14 +185,8 @@ theorem dvd_fact_pw {i M e e' : PTm n} (hi : Γ ⊢[PRAAx] lt i M) (he : Γ ⊢[
 
 /-- For `F = (M!)^{t+1}`: `n^t ∣ F` for `1 ≤ n ≤ M`. -/
 theorem exact_t (M u : PTm n) : Γ ⊢[PRAAx] Ex (pw (fact M) (succ (succ u))) u M ≐ zero := by
-  refine sum_zero_of_bounded vB (pairT (pw (fact M) (succ (succ u))) u) M (.allI (.impI ?_))
-  have sY : Syn.shift (pairT (pw (fact M) (succ (succ u))) u) =
-      pairT (pw (fact (Syn.shift M)) (succ (succ (Syn.shift u)))) (Syn.shift u) := by simp [Syn.shift]
-  rw [sY]
-  have d := dvd_fact_pw (e := succ (Syn.shift u)) (e' := succ (succ (Syn.shift u)))
-    (Prf.hyp0 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift M))
-    (le_succ_self _)
-  exact (v_at _ _ _).eqTrans ((congrSg d).eqTrans sg_zero)
+  ipra_sum_zero [hi]
+  exact (v_at (var 0) _ _).eqTrans ((congrSg (dvd_fact_pw hi (le_succ_self _))).eqTrans (sg_zero (Γ := _)))
 
 /-- For `F = (M!)^{t+1}` the quotients `⌊F/n^{t+1}⌋`, `1 ≤ n ≤ M`, are exact. -/
 theorem exact_s {M u i : PTm n} (hi : Γ ⊢[PRAAx] lt i M) :

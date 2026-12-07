@@ -2,6 +2,9 @@ import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Topology.CollisionScales
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.SquareReciprocal
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Optimality of `1/√5` for the golden ratio (`hurwitz_khinchin_ipra`)
@@ -72,27 +75,22 @@ theorem both_even {P Q : PTm n} (h : Γ ⊢[PRAAx] P * P ≐ P * Q + Q * Q) :
     refine .orE (par_cases Q) ?_ ?_
     · ipra_branch hQ0 with [eP]
       exact .andI eP ((half_par Q).eqTrans ((congrAdd (.eqRefl _) hQ0).eqTrans (add_zero _)))
-    · -- `P` even, `Q` odd
-      ipra_branch hQ1 with [h, eP]
+    · ipra_branch hQ1 with [h, eP]
       have eQ := (half_par Q).eqTrans (congrAdd (.eqRefl _) hQ1)
-      refine even_ne_odd (k := two * half P * half P)
-        (m := two * half P * half Q + half P + two * half Q * half Q + two * half Q) _ ?_
-      ipra_lc natEq (sq_of_eq h eP eQ)
+      exact even_ne_odd (k := two * half P * half P)
+        (m := two * half P * half Q + half P + two * half Q * half Q + two * half Q) _
+        (by ipra_lc natEq (sq_of_eq h eP eQ))
   · ipra_branch hP1 with [h]
     have eP := (half_par P).eqTrans (congrAdd (.eqRefl _) hP1)
     refine .orE (par_cases Q) ?_ ?_
-    · -- `P` odd, `Q` even
-      ipra_branch hQ0 with [h, eP]
+    · ipra_branch hQ0 with [h, eP]
       have eQ := (half_par Q).eqTrans ((congrAdd (.eqRefl _) hQ0).eqTrans (add_zero _))
-      refine even_ne_odd (k := (two * half P + one) * half Q + two * half Q * half Q)
-        (m := two * half P * half P + two * half P) _ ?_
-      ipra_lc -natEq (sq_of_eq h eP eQ)
-    · -- both odd
-      ipra_branch hQ1 with [h, eP]
+      exact even_ne_odd (k := (two * half P + one) * half Q + two * half Q * half Q)
+        (m := two * half P * half P + two * half P) _ (by ipra_lc -natEq (sq_of_eq h eP eQ))
+    · ipra_branch hQ1 with [h, eP]
       have eQ := (half_par Q).eqTrans (congrAdd (.eqRefl _) hQ1)
-      refine even_ne_odd (k := two * half P * half Q + half P + num 3 * half Q + two * half Q * half Q + one)
-        (m := two * half P * half P + two * half P) _ ?_
-      ipra_lc -natEq (sq_of_eq h eP eQ)
+      exact even_ne_odd (k := two * half P * half Q + half P + num 3 * half Q + two * half Q * half Q + one)
+        (m := two * half P * half P + two * half P) _ (by ipra_lc -natEq (sq_of_eq h eP eQ))
 
 /-- The descent invariant: `p² = pq + q²` gives `2^j ∣ p` and `2^j ∣ q`. -/
 def nInv (j p q : PTm n) : Fm PTm n :=
@@ -108,27 +106,18 @@ alias pw_two_pos := LeanProofs.IPRA.AnalyticNumberTheory.Harmonic.pw2_pos
 /-- The induction step. -/
 theorem descent_step {j p q : PTm n} (ih : Γ ⊢[PRAAx] nInv j p q) : Γ ⊢[PRAAx] nInv (succ j) p q := by
   ipra_enter [hE] with [ih]
+  let Δ := (p * p ≐ p * q + q * q) :: Γ
   have d := Prf.impE ih hE
-  have dp := Prf.andE₁ d
-  have dq := Prf.andE₂ d
-  -- the quotients satisfy the same equation
-  have hA := pw_two_pos (Γ := (p * p ≐ p * q + q * q) :: Γ) j
-  have hN : ((p * p ≐ p * q + q * q) :: Γ) ⊢[PRAAx] pw two j * pw two j ≐ succ (pred (pw two j * pw two j)) := by
-    refine pos_of_eq (e := pred (pw two j) * succ (pred (pw two j)) + pred (pw two j)) ?_
-    refine (congrMul hA hA).eqTrans ?_
-    ipra_ring
-  have hPQ : ((p * p ≐ p * q + q * q) :: Γ) ⊢[PRAAx] quo p (pw two j) * quo p (pw two j) ≐
-      quo p (pw two j) * quo q (pw two j) + quo q (pw two j) * quo q (pw two j) := by
-    refine cancel_eq hN ?_
-    ipra_lc natEq (sq_of_eq hE dp dq)
+  have hPQ : Δ ⊢[PRAAx] quo p (pw two j) * quo p (pw two j) ≐
+      quo p (pw two j) * quo q (pw two j) + quo q (pw two j) * quo q (pw two j) :=
+    cancel_eq (c := pw two j * pw two j) (by ipra_pos) (by ipra_lc natEq (sq_of_eq hE d.andE₁ d.andE₂))
   have ev := both_even hPQ
-  have hB := pw_two_pos (Γ := (p * p ≐ p * q + q * q) :: Γ) (succ j)
-  have es := pw_succ (Γ := (p * p ≐ p * q + q * q) :: Γ) two j
-  -- `p = 2^{j+1} ⌊P/2⌋`
-  have xp : ((p * p ≐ p * q + q * q) :: Γ) ⊢[PRAAx] p ≐ pw two (succ j) * half (quo p (pw two j)) := by
-    ipra_lc natEq dp + 𝔞 (pw two j) * natEq (Prf.andE₁ ev) - 𝔞 (half (quo p (pw two j))) * natEq es
-  have xq : ((p * p ≐ p * q + q * q) :: Γ) ⊢[PRAAx] q ≐ pw two (succ j) * half (quo q (pw two j)) := by
-    ipra_lc natEq dq + 𝔞 (pw two j) * natEq (Prf.andE₂ ev) - 𝔞 (half (quo q (pw two j))) * natEq es
+  have hB := pw_two_pos (Γ := Δ) (succ j)
+  have es := pw_succ (Γ := Δ) two j
+  have xp : Δ ⊢[PRAAx] p ≐ pw two (succ j) * half (quo p (pw two j)) := by
+    ipra_lc natEq d.andE₁ + 𝔞 (pw two j) * natEq ev.andE₁ - 𝔞 (half (quo p (pw two j))) * natEq es
+  have xq : Δ ⊢[PRAAx] q ≐ pw two (succ j) * half (quo q (pw two j)) := by
+    ipra_lc natEq d.andE₂ + 𝔞 (pw two j) * natEq ev.andE₂ - 𝔞 (half (quo q (pw two j))) * natEq es
   exact .andI (xp.eqTrans (congrMul (.eqRefl _) (quo_mul hB xp).eqSymm))
     (xq.eqTrans (congrMul (.eqRefl _) (quo_mul hB xq).eqSymm))
 
@@ -154,11 +143,9 @@ theorem golden_norm {p q : PTm n} (φ : Fm PTm n) (hq : Γ ⊢[PRAAx] le one q)
   have hlt := lt_pw_two (Γ := Γ) q
   refine .orE (zero_or_succ (quo q (pw two q))) ?_ ?_
   · ipra_branch h0 with [hq, d]
-    refine absurd_one_zero _ ?_
-    ipra_le sl hq with natEq d + 𝔞 (pw two q) * natEq h0
+    exact absurd_one_zero _ (by ipra_le! with [hq, d, h0])
   · ipra_branch h1 with [hlt, d]
-    refine absurd_one_zero _ ?_
-    ipra_le sl hlt + 𝔞 (pw two q) * 𝔞 (pred (quo q (pw two q))) with natEq d + 𝔞 (pw two q) * natEq h1
+    exact absurd_one_zero _ (by ipra_le! with [hlt, d, h1])
 
 /-! ## The optimality bound -/
 
@@ -172,22 +159,18 @@ theorem pos_case {p q a b : PTm n} (ha : Γ ⊢[PRAAx] le one a) (hN : Γ ⊢[PR
     (H1 : Γ ⊢[PRAAx] lt (p * p * (b * b * (q * q)) + a * a + a * b * q * q)
       ((p * q + q * q) * (b * b * (q * q)) + two * (a * b * q) * p)) :
     Γ ⊢[PRAAx] lt (b * b * (q * q)) (num 5 * (a * a) * (q * q) + two * (a * a)) := by
-  have hle : Γ ⊢[PRAAx] le (p * q + q * q) (p * p) := le_trans (le_succ_self _) hN
-  have eN := natEq (eq_add_of_le hle)
-  have hn : Γ ⊢[PRAAx] le one (monus (p * p) (p * q + q * q)) := by ipra_le sl hN with eN
-  -- `NK + a² + sq < 2sp`
-  have F1 : Γ ⊢[PRAAx] lt (monus (p * p) (p * q + q * q) * (b * b * (q * q)) + a * a + a * b * q * q)
-      (two * (a * b * q) * p) := by
-    ipra_le sl H1 with 𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q) * eN
-  have F2 := sq_gap (X := monus (p * p) (p * q + q * q) * (b * b * (q * q)) + a * a) (c := a * b * q * q)
-    (d := two * (a * b * q) * p) F1
+  let N := monus (p * p) (p * q + q * q)
+  have he : Γ ⊢[PRAAx] p * p ≐ p * q + q * q + N := eq_add_of_le (le_trans (le_succ_self _) hN)
+  have hn : Γ ⊢[PRAAx] le one N := by ipra_le! with [hN, he]
+  have F1 : Γ ⊢[PRAAx] lt (N * (b * b * (q * q)) + a * a + a * b * q * q) (two * (a * b * q) * p) := by
+    ipra_le sl H1 with 𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q) * natEq he
+  have F2 := sq_gap (X := N * (b * b * (q * q)) + a * a) (c := a * b * q * q) (d := two * (a * b * q) * p) F1
   refine .orE (lt_or_le (b * b * (q * q)) (num 5 * (a * a) * (q * q) + two * (a * a))) Prf.hyp0 ?_
-  ipra_branch hR with [F2, hn, ha, he := eq_add_of_le hle]
+  ipra_branch hR with [F2, hn, ha, he]
   refine absurd_one_zero _ ?_
-  -- `K ≥ a² + 1` follows from `K ≥ 5a²q² + 2a²`
   have hK : (le (num 5 * (a * a) * (q * q) + two * (a * a)) (b * b * (q * q)) :: Γ) ⊢[PRAAx]
       le (succ (a * a)) (b * b * (q * q)) := by
-    ipra_le sl hR + 5 * 𝔞 a * 𝔞 a * 𝔞 q * 𝔞 q + sl ha * (𝔞 a + 1)
+    ipra_le! with [hR, ha]
   ipra_le sl F2 + sl hR * 𝔞 (b * b * (q * q)) + 𝔞 a * 𝔞 a * 𝔞 a * 𝔞 a +
       sl hn * 𝔞 (b * b * (q * q)) * (sl hn * 𝔞 (b * b * (q * q)) + 2 * sl hK + 2)
     with (4 * (𝔞 a * 𝔞 b * 𝔞 q) * (𝔞 a * 𝔞 b * 𝔞 q)) * natEq he
@@ -200,42 +183,37 @@ theorem neg_case {p q a b : PTm n} (φ : Fm PTm n)
     (H2 : Γ ⊢[PRAAx] lt ((p * q + q * q) * (b * b * (q * q)) + a * b * q * q)
       (p * p * (b * b * (q * q)) + a * a + two * (a * b * q) * p)) :
     Γ ⊢[PRAAx] φ := by
-  have hle : Γ ⊢[PRAAx] le (p * p) (p * q + q * q) := le_trans (le_succ_self _) hN
-  have eM := natEq (eq_add_of_le hle)
-  have hm : Γ ⊢[PRAAx] le one (monus (p * q + q * q) (p * p)) := by ipra_le sl hN with eM
-  refine .orE (lt_or_le (monus (p * q + q * q) (p * p) * (b * b * (q * q))) (a * a)) ?_ ?_
-  · -- `mK < a²`: `(a² − mK) + sq < 2sp` from `H1`
-    ipra_branch hy with [H1, hm, hab, he := eq_add_of_le hle]
-    have eY := natEq (eq_add_of_le (le_trans (le_succ_self _) hy))
-    have eM' := natEq he
-    have G : (lt (monus (p * q + q * q) (p * p) * (b * b * (q * q))) (a * a) :: Γ) ⊢[PRAAx]
-        lt (monus (a * a) (monus (p * q + q * q) (p * p) * (b * b * (q * q))) + a * b * q * q)
-          (two * (a * b * q) * p) := by
-      ipra_le sl H1 with eY - 𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q) * eM'
+  let M := monus (p * q + q * q) (p * p)
+  have he : Γ ⊢[PRAAx] p * q + q * q ≐ p * p + M := eq_add_of_le (le_trans (le_succ_self _) hN)
+  have hm : Γ ⊢[PRAAx] le one M := by ipra_le! with [hN, he]
+  have contra {Δ : List (Fm PTm n)} {X : PTm n}
+      (hm' : Δ ⊢[PRAAx] le one M) (hab' : Δ ⊢[PRAAx] lt (num 5 * (a * a)) (b * b))
+      (he' : Δ ⊢[PRAAx] p * q + q * q ≐ p * p + M)
+      (G : Δ ⊢[PRAAx] lt (X + a * b * q * q) (two * (a * b * q) * p))
+      (hXsq : Δ ⊢[PRAAx] X * X + two * (M * (b * b * (q * q))) * (a * a) ≐
+        M * (b * b * (q * q)) * (M * (b * b * (q * q))) + a * a * (a * a)) :
+      Δ ⊢[PRAAx] φ := by
     have S := sq_gap G
     refine absurd_one_zero _ ?_
-    ipra_le sl S + 𝔞 q * 𝔞 q * (sl hab + 1) * 𝔞 (b * b * (q * q)) +
-        sl hm * (sl hm + 2) * 𝔞 (b * b * (q * q)) * 𝔞 (b * b * (q * q)) +
-        2 * (sl hm + 1) * 𝔞 (b * b * (q * q)) * (𝔞 a * 𝔞 a) + 𝔞 a * 𝔞 a * 𝔞 a * 𝔞 a
-      with (4 * (𝔞 a * 𝔞 a) * (𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q))) * eM' -
-        (𝔞 (monus (a * a) (monus (p * q + q * q) (p * p) * (b * b * (q * q)))) + 𝔞 a * 𝔞 a -
-          𝔞 (monus (p * q + q * q) (p * p)) * (𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q))) * eY
-  · -- `mK ≥ a²`: `(mK − a²) + sq < 2sp` from `H2`
-    ipra_branch hy with [H2, hm, hab, he := eq_add_of_le hle]
-    have eY := natEq (eq_add_of_le hy)
-    have eM' := natEq he
-    have G : (le (a * a) (monus (p * q + q * q) (p * p) * (b * b * (q * q))) :: Γ) ⊢[PRAAx]
-        lt (monus (monus (p * q + q * q) (p * p) * (b * b * (q * q))) (a * a) + a * b * q * q)
-          (two * (a * b * q) * p) := by
-      ipra_le sl H2 with eY + 𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q) * eM'
-    have S := sq_gap G
-    refine absurd_one_zero _ ?_
-    ipra_le sl S + 𝔞 q * 𝔞 q * (sl hab + 1) * 𝔞 (b * b * (q * q)) +
-        sl hm * (sl hm + 2) * 𝔞 (b * b * (q * q)) * 𝔞 (b * b * (q * q)) +
-        2 * (sl hm + 1) * 𝔞 (b * b * (q * q)) * (𝔞 a * 𝔞 a) + 𝔞 a * 𝔞 a * 𝔞 a * 𝔞 a
-      with (4 * (𝔞 a * 𝔞 a) * (𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q))) * eM' -
-        (𝔞 (monus (monus (p * q + q * q) (p * p) * (b * b * (q * q))) (a * a)) +
-          𝔞 (monus (p * q + q * q) (p * p)) * (𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q)) - 𝔞 a * 𝔞 a) * eY
+    ipra_le sl S + 𝔞 q * 𝔞 q * (sl hab' + 1) * 𝔞 (b * b * (q * q)) +
+        sl hm' * (sl hm' + 2) * 𝔞 (b * b * (q * q)) * 𝔞 (b * b * (q * q)) +
+        2 * (sl hm' + 1) * 𝔞 (b * b * (q * q)) * (𝔞 a * 𝔞 a) + 𝔞 a * 𝔞 a * 𝔞 a * 𝔞 a
+      with (4 * (𝔞 a * 𝔞 a) * (𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q))) * natEq he' + natEq hXsq
+  refine .orE (lt_or_le (M * (b * b * (q * q))) (a * a)) ?_ ?_
+  · ipra_branch hy with [H1, hm, hab, he]
+    let Δ := lt (M * (b * b * (q * q))) (a * a) :: Γ
+    have eY := eq_add_of_le (le_trans (le_succ_self _) hy)
+    have G : Δ ⊢[PRAAx] lt (monus (a * a) (M * (b * b * (q * q))) + a * b * q * q) (two * (a * b * q) * p) := by
+      ipra_le sl H1 with natEq eY - 𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q) * natEq he
+    exact contra hm hab he G
+      (by ipra_lc -(𝔞 (monus (a * a) (M * (b * b * (q * q)))) + 𝔞 a * 𝔞 a - 𝔞 M * (𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q))) * natEq eY)
+  · ipra_branch hy with [H2, hm, hab, he]
+    let Δ := le (a * a) (M * (b * b * (q * q))) :: Γ
+    have eY := eq_add_of_le hy
+    have G : Δ ⊢[PRAAx] lt (monus (M * (b * b * (q * q))) (a * a) + a * b * q * q) (two * (a * b * q) * p) := by
+      ipra_le sl H2 with natEq eY + 𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q) * natEq he
+    exact contra hm hab he G
+      (by ipra_lc -(𝔞 (monus (M * (b * b * (q * q))) (a * a)) + 𝔞 M * (𝔞 b * 𝔞 b * (𝔞 q * 𝔞 q)) - 𝔞 a * 𝔞 a) * natEq eY)
 
 /-- (hw-optimal-bound): for `c = a/b > 0` with `5c² < 1`, `q ≥ 1`, and `p/q` with `|φ − p/q| < c/q²`
 (the hypotheses `H1`, `H2`: `f(p/q ∓ c/q²) ≶ 0` cleared of denominators), `b²q² < 5a²q² + 2a²`,

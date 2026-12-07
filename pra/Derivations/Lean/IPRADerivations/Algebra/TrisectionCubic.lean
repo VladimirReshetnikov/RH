@@ -1,5 +1,8 @@
 import IPRADerivations.Algebra.CubeRootTwo
 import IPRADerivations.Core.Descent
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # `X³ − 3X − 1` has no rational root (`three_impossibilities_ipra`)
@@ -20,8 +23,6 @@ parity case except `a, b` both even is impossible, and halving both gives a
 smaller solution. The bounds `a ≤ 3b` and `c ≤ 2b` hold for all solutions.
 -/
 
-set_option linter.unusedSimpArgs false
-
 namespace LeanProofs.IPRA.Algebra.TrisectionCubic
 
 open_ipra
@@ -33,26 +34,23 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem chi01 (L R b : PTm n) :
     Γ ⊢[PRAAx] (eqb L R * sg b ≐ zero) ⋎ (eqb L R * sg b ≐ one) := by
-  refine .orE (eq_or_ne L R) ?_ ?_
-  · refine .orE (zero_or_succ b) ?_ ?_
-    · refine .orI₁ ((congrMul (.eqRefl _) ?_).eqTrans (mul_zero _))
-      exact (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans sg_zero
-    · refine .orI₂ ((congrMul (eqb_of_eq Prf.hyp1) ?_).eqTrans (one_mul _))
-      exact (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans (sg_succ _)
-  · exact .orI₁ ((congrMul (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _))
+  ipra_cases (eq_or_ne L R) as hEq
+  · ipra_cases (zero_or_succ b) as hb with [hEq]
+    · exact .orI₁ (by ipra_rw! [hb, sg_zero (Γ := _) (n := n)] using [sg])
+    · exact .orI₂ (by ipra_rw! [eqb_of_eq hEq, hb, sg_succ (Γ := _) (pred b)] using [sg])
+  · exact .orI₁ (by ipra_rw! [eqb_of_ne hEq])
 
 theorem eq_of_chi {L R b : PTm n} (h : Γ ⊢[PRAAx] eqb L R * sg b ≐ one) : Γ ⊢[PRAAx] L ≐ R := by
-  refine .orE (eq_or_ne L R) Prf.hyp0 ?_
-  refine .botE _ (succ_ne_zero (a := zero) ?_)
-  exact h.wk.eqSymm.eqTrans ((congrMul (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _))
+  ipra_cases (eq_or_ne L R) as hEq with [h]
+  · exact hEq
+  · exact .botE _ (succ_ne_zero (a := zero) (by ipra_rw! [← h, eqb_of_ne hEq]))
 
 theorem chi_of {L R b c : PTm n} (h : Γ ⊢[PRAAx] L ≐ R) (hb : Γ ⊢[PRAAx] b ≐ succ c) :
-    Γ ⊢[PRAAx] eqb L R * sg b ≐ one :=
-  (congrMul (eqb_of_eq h) ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hb)).eqTrans
-    (sg_succ _))).eqTrans (one_mul _)
+    Γ ⊢[PRAAx] eqb L R * sg b ≐ one := by
+  ipra_rw! [eqb_of_eq h, hb, sg_succ c] using [sg]
 
-theorem chi_zero (L R : PTm n) : Γ ⊢[PRAAx] eqb L R * sg zero ≐ zero :=
-  (congrMul (.eqRefl _) sg_zero).eqTrans (mul_zero _)
+theorem chi_zero (L R : PTm n) : Γ ⊢[PRAAx] eqb L R * sg zero ≐ zero := by
+  ipra_rw! [sg_zero (Γ := Γ) (n := n)] using [sg]
 
 /-! ## Parity contradictions -/
 
@@ -84,17 +82,27 @@ abbrev G : PTm 2 := half (var 1)
 /-- If `b = 2g` with `b ≠ 0`, then `g ≠ 0` and `g < b`. -/
 theorem half_lt {Δ : List (Fm PTm 2)} (hb : Δ ⊢[PRAAx] B ≐ succ (pred B))
     (h2 : Δ ⊢[PRAAx] B ≐ two * G) : Δ ⊢[PRAAx] (G ≐ succ (pred G)) ⋏ lt G B := by
-  refine .orE (zero_or_succ G) ?_ ?_
-  · refine .botE _ (succ_ne_zero (a := pred B) ?_)
-    exact hb.wk.eqSymm.eqTrans (h2.wk.eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)))
-  refine .andI Prf.hyp0 (le_of_eq_add (d := pred G) ?_)
-  refine withEq Prf.hyp0 fun e₁ => withEq h2.wk fun e₂ => ?_
-  ipra_lc e₂ + e₁
+  ipra_cases (zero_or_succ G) as hG with [hb, h2]
+  · exact .botE _ (succ_ne_zero (a := pred B) (by ipra_rw! [← hb, h2, hG]))
+  · exact .andI hG (by ipra_le! with [hG, h2])
+
+private theorem root_of_descent {L R : PTm 2} {β : PTm 1}
+    (hyps : Descent.Hyps (eqb L R * sg (var 1)) β H G)
+    (hinst : inst2 (eqb L R * sg (var 1)) A B = eqb L R * sg B) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 ((L ≐ R) ⟶ (B ≐ zero)) := by
+  refine closeUniv 2 (.impI ?_)
+  ipra_cases (zero_or_succ B) as hB with [hE := (Prf.hyp0 : [L ≐ R] ⊢[PRAAx] L ≐ R)]
+  · exact hB
+  · have h := Descent.descent hyps
+    rw [hinst] at h
+    exact .botE _ (h.trans fun _ hψ => by
+      simp only [List.mem_singleton] at hψ; subst hψ; exact chi_of hE hB)
 
 /-! ## The case `a ≥ 0`: `a³ = 3ab² + b³` -/
 
 section Nonneg
 
+set_option linter.unusedVariables false in
 abbrev L₁ (a b : PTm n) : PTm n := a * a * a
 abbrev R₁ (a b : PTm n) : PTm n := num 3 * a * (b * b) + b * b * b
 
@@ -121,47 +129,43 @@ theorem hyps₁ : Descent.Hyps χ₁ β₁ H G where
       Matrix.cons_val_zero]
     have e := eq_of_chi (Prf.hyp0 :
       ([eqb (L₁ A B) (R₁ A B) * sg B ≐ one] : List (Fm PTm 2)) ⊢[PRAAx] _)
-    refine .orE (lt_or_le (num 3 * B) A) ?_ (lt_succ_of_le Prf.hyp0)
-    refine .botE _ (succ_ne_zero (a := num 17 * (B * B * B) + num 24 * (B * B) * D₁
-      + num 24 * (B * B) + num 9 * B * (D₁ * D₁) + num 18 * B * D₁ + num 9 * B
-      + D₁ * D₁ * D₁ + num 3 * (D₁ * D₁) + num 3 * D₁) ?_)
-    refine withEq e.wk fun e₁ => withEq (eq_add_of_le Prf.hyp0) fun e₂ => ?_
-    apply deriveNat; ipra_simps; rw [e₂] at e₁; linear_combination e₁
+    ipra_cases (lt_or_le (num 3 * B) A) as hA with [e]
+    · have e' : (lt (num 3 * B) A :: [eqb (L₁ A B) (R₁ A B) * sg B ≐ one]) ⊢[PRAAx]
+          L₁ (succ (num 3 * B) + D₁) B ≐ R₁ (succ (num 3 * B) + D₁) B := by
+        refine withEq e fun e₁ => withEq (eq_add_of_le hA) fun e₂ => ?_
+        apply deriveNat; ipra_simps; rw [e₂] at e₁; linear_combination e₁
+      have bad : (lt (num 3 * B) A :: [eqb (L₁ A B) (R₁ A B) * sg B ≐ one]) ⊢[PRAAx] le one zero := by
+        ipra_le! with [e']
+      exact lt_zero_absurd _ bad
+    · exact lt_succ_of_le hA
   hstep := by
     rw [inst2_χ₁, inst2_χ₁]
     have e : Θ₁ ⊢[PRAAx] L₁ A B ≐ R₁ A B := eq_of_chi Prf.hyp1
     have hb : Θ₁ ⊢[PRAAx] B ≐ succ (pred B) := Prf.hyp0
-    refine .orE (even_or_odd B) ?_ ?_
-    · refine .orE (even_or_odd A) ?_ ?_
+    ipra_cases (even_or_odd B) as hB with [e, hb]
+    · ipra_cases (even_or_odd A) as hA with [e, hb, hB]
       · -- a, b even: the halves form a smaller solution.
-        have hg := half_lt (Δ := (A ≐ two * H) :: (B ≐ two * G) :: Θ₁) hb.wk.wk Prf.hyp1
+        have hg := half_lt hb hB
         have e' : ((A ≐ two * H) :: (B ≐ two * G) :: Θ₁) ⊢[PRAAx] L₁ H G ≐ R₁ H G := by
           refine double_cancel (double_cancel (double_cancel ?_))
-          refine withEq e.wk.wk fun e₀ => withEq Prf.hyp0 fun e₁ => withEq Prf.hyp1 fun e₂ => ?_
+          refine withEq e fun e₀ => withEq hA fun e₁ => withEq hB fun e₂ => ?_
           apply deriveNat; ipra_simps; rw [e₁, e₂] at e₀; linear_combination e₀
-        exact .andI (chi_of e' (Prf.andE₁ hg)) (Prf.andE₂ hg)
+        exact .andI (chi_of e' hg.andE₁) hg.andE₂
       · exact odd_even_absurd _ (num 4 * (H * H * H) + num 6 * (H * H) + num 3 * H)
-          (num 4 * (G * G * G) + num 12 * (G * G) * H + num 6 * (G * G)) e.wk.wk
-          (by par_ring) (by par_ring)
-    · refine .orE (even_or_odd A) ?_ ?_
+          (num 4 * (G * G * G) + num 12 * (G * G) * H + num 6 * (G * G)) e (by par_ring) (by par_ring)
+    · ipra_cases (even_or_odd A) as hA with [e, hb, hB]
       · exact even_odd_absurd _ (num 4 * (H * H * H))
           (num 4 * (G * G * G) + num 12 * (G * G) * H + num 6 * (G * G) + num 12 * G * H
-            + num 3 * G + num 3 * H) e.wk.wk (by par_ring) (by par_ring)
+            + num 3 * G + num 3 * H) e (by par_ring) (by par_ring)
       · exact odd_even_absurd _ (num 4 * (H * H * H) + num 6 * (H * H) + num 3 * H)
           (num 4 * (G * G * G) + num 12 * (G * G) * H + num 12 * (G * G) + num 12 * G * H
-            + num 9 * G + num 3 * H + num 2) e.wk.wk (by par_ring) (by par_ring)
+            + num 9 * G + num 3 * H + num 2) e (by par_ring) (by par_ring)
 
 /-- `a³ = 3ab² + b³ → b = 0`. -/
 abbrev nonnegFormula : Fm PTm 2 := (L₁ A B ≐ R₁ A B) ⟶ (B ≐ zero)
 
-theorem nonneg_root : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 nonnegFormula := by
-  refine closeUniv 2 (.impI ?_)
-  refine .orE (zero_or_succ B) Prf.hyp0 ?_
-  have h := Descent.descent hyps₁
-  rw [inst2_χ₁] at h
-  exact .botE _ (h.trans (by
-    intro ψ hψ; simp only [List.mem_singleton] at hψ; subst hψ
-    exact chi_of Prf.hyp1 Prf.hyp0))
+theorem nonneg_root : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 nonnegFormula :=
+  root_of_descent hyps₁ (inst2_χ₁ A B)
 
 end Nonneg
 
@@ -193,47 +197,44 @@ theorem hyps₂ : Descent.Hyps χ₂ β₂ H G where
       Matrix.cons_val_zero, ConciseIPRA.PTm.subst_zero]
     have e := eq_of_chi (Prf.hyp0 :
       ([eqb (L₂ A B) (R₂ A B) * sg B ≐ one] : List (Fm PTm 2)) ⊢[PRAAx] _)
-    refine .orE (lt_or_le (two * B) A) ?_ (lt_succ_of_le Prf.hyp0)
-    refine .botE _ (succ_ne_zero (a := num 3 * (B * B * B) + num 9 * (B * B) * D₂
-      + num 9 * (B * B) + num 6 * B * (D₂ * D₂) + num 12 * B * D₂ + num 6 * B
-      + D₂ * D₂ * D₂ + num 3 * (D₂ * D₂) + num 3 * D₂) ?_)
-    refine withEq e.wk fun e₁ => withEq (eq_add_of_le Prf.hyp0) fun e₂ => ?_
-    apply deriveNat; ipra_simps; rw [e₂] at e₁; linear_combination -e₁
+    ipra_cases (lt_or_le (two * B) A) as hA with [e]
+    · have e' : (lt (two * B) A :: [eqb (L₂ A B) (R₂ A B) * sg B ≐ one]) ⊢[PRAAx]
+          L₂ (succ (two * B) + D₂) B ≐ R₂ (succ (two * B) + D₂) B := by
+        refine withEq e fun e₁ => withEq (eq_add_of_le hA) fun e₂ => ?_
+        apply deriveNat; ipra_simps; rw [e₂] at e₁; linear_combination e₁
+      have bad : (lt (two * B) A :: [eqb (L₂ A B) (R₂ A B) * sg B ≐ one]) ⊢[PRAAx] le one zero := by
+        ipra_le! with [e']
+      exact lt_zero_absurd _ bad
+    · exact lt_succ_of_le hA
   hstep := by
     rw [inst2_χ₂, inst2_χ₂]
     have e : Θ₂ ⊢[PRAAx] L₂ A B ≐ R₂ A B := eq_of_chi Prf.hyp1
     have hb : Θ₂ ⊢[PRAAx] B ≐ succ (pred B) := Prf.hyp0
-    refine .orE (even_or_odd B) ?_ ?_
-    · refine .orE (even_or_odd A) ?_ ?_
-      · have hg := half_lt (Δ := (A ≐ two * H) :: (B ≐ two * G) :: Θ₂) hb.wk.wk Prf.hyp1
+    ipra_cases (even_or_odd B) as hB with [e, hb]
+    · ipra_cases (even_or_odd A) as hA with [e, hb, hB]
+      · have hg := half_lt hb hB
         have e' : ((A ≐ two * H) :: (B ≐ two * G) :: Θ₂) ⊢[PRAAx] L₂ H G ≐ R₂ H G := by
           refine double_cancel (double_cancel (double_cancel ?_))
-          refine withEq e.wk.wk fun e₀ => withEq Prf.hyp0 fun e₁ => withEq Prf.hyp1 fun e₂ => ?_
+          refine withEq e fun e₀ => withEq hA fun e₁ => withEq hB fun e₂ => ?_
           apply deriveNat; ipra_simps; rw [e₁, e₂] at e₀; linear_combination e₀
-        exact .andI (chi_of e' (Prf.andE₁ hg)) (Prf.andE₂ hg)
+        exact .andI (chi_of e' hg.andE₁) hg.andE₂
       · exact even_odd_absurd _ (num 12 * (G * G) * H + num 6 * (G * G))
-          (num 4 * (G * G * G) + num 4 * (H * H * H) + num 6 * (H * H) + num 3 * H) e.wk.wk
+          (num 4 * (G * G * G) + num 4 * (H * H * H) + num 6 * (H * H) + num 3 * H) e
           (by par_ring) (by par_ring)
-    · refine .orE (even_or_odd A) ?_ ?_
+    · ipra_cases (even_or_odd A) as hA with [e, hb, hB]
       · exact even_odd_absurd _ (num 12 * (G * G) * H + num 12 * G * H + num 3 * H)
-          (num 4 * (G * G * G) + num 6 * (G * G) + num 3 * G + num 4 * (H * H * H)) e.wk.wk
+          (num 4 * (G * G * G) + num 6 * (G * G) + num 3 * G + num 4 * (H * H * H)) e
           (by par_ring) (by par_ring)
       · exact odd_even_absurd _ (num 12 * (G * G) * H + num 6 * (G * G) + num 12 * G * H
             + num 6 * G + num 3 * H + num 1)
           (num 4 * (G * G * G) + num 6 * (G * G) + num 3 * G + num 4 * (H * H * H)
-            + num 6 * (H * H) + num 3 * H + num 1) e.wk.wk (by par_ring) (by par_ring)
+            + num 6 * (H * H) + num 3 * H + num 1) e (by par_ring) (by par_ring)
 
 /-- `3cb² = c³ + b³ → b = 0`. -/
 abbrev nonposFormula : Fm PTm 2 := (L₂ A B ≐ R₂ A B) ⟶ (B ≐ zero)
 
-theorem nonpos_root : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 nonposFormula := by
-  refine closeUniv 2 (.impI ?_)
-  refine .orE (zero_or_succ B) Prf.hyp0 ?_
-  have h := Descent.descent hyps₂
-  rw [inst2_χ₂] at h
-  exact .botE _ (h.trans (by
-    intro ψ hψ; simp only [List.mem_singleton] at hψ; subst hψ
-    exact chi_of Prf.hyp1 Prf.hyp0))
+theorem nonpos_root : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 nonposFormula :=
+  root_of_descent hyps₂ (inst2_χ₂ A B)
 
 end Nonpos
 
