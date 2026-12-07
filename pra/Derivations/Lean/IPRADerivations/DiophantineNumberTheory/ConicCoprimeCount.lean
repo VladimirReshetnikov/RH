@@ -1,5 +1,10 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.SummatoryPhi
 import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
 
 /-!
 # Many coprime pairs in a square
@@ -37,10 +42,9 @@ theorem mul_quo_le (N d' : PTm k) : Γ ⊢[PRAAx] le (succ d' * quo N (succ d'))
 theorem term_bound (N M : PTm k) :
     Γ ⊢[PRAAx] le (succ (succ M) * succ M * (quo N (succ (succ M)) * quo N (succ (succ M)))) (N * N) := by
   have a := mul_quo_le (Γ := Γ) N (succ M)
-  have b : Γ ⊢[PRAAx] le (succ M * quo N (succ (succ M))) N := by
-    ipra_le sl a + 𝔞 (quo N (succ (succ M)))
+  have b : Γ ⊢[PRAAx] le (succ M * quo N (succ (succ M))) N := by ipra_le!
   have c := le_mul_mono a b
-  ipra_le sl c
+  ipra_le!
 
 /-- The body `⌊N/(i+2)⌋²`, with `N` the parameter. -/
 abbrev qB : PTm 2 := quo (var 1) (succ (succ (var 0))) * quo (var 1) (succ (succ (var 0)))
@@ -54,12 +58,12 @@ abbrev QInv (N L : PTm k) : Fm PTm k :=
     (num 3 * (N * N) * succ (succ L))
 
 theorem qinv_base (N : PTm k) : Γ ⊢[PRAAx] QInv N zero := by
-  have s1 := natEq (sum_succ' (Γ := Γ) qB zero N)
-  have z := natEq (sum_zero (Γ := Γ) qB N)
+  have s1 := sum_succ' (Γ := Γ) qB zero N
+  have z := sum_zero (Γ := Γ) qB N
   have a := mul_quo_le (Γ := Γ) N one
   have c := le_mul_mono a a
   rw [inst2_q] at s1
-  ipra_le 2 * sl c using rw [s1, z]; ring
+  ipra_le!
 
 theorem qinv_step {N L : PTm k} (ih : Γ ⊢[PRAAx] QInv N L) : Γ ⊢[PRAAx] QInv N (succ L) := by
   have tb := term_bound (Γ := Γ) N (succ L)
@@ -69,26 +73,19 @@ theorem qinv_step {N L : PTm k} (ih : Γ ⊢[PRAAx] QInv N L) : Γ ⊢[PRAAx] QI
   ipra_le (𝔞 L + 3) * sl ih + 4 * sl tb using rw [s]; ring
 
 theorem qinv (N L : PTm k) : Γ ⊢[PRAAx] QInv N L := by
-  have hall : Γ ⊢[PRAAx] Fm.all (QInv (Syn.shift N) (Syn.var 0)) := by
-    ipra_qfind (le_QF _ _) [subst_le, subst_ap2]
-    · exact qinv_base N
-    · exact qinv_step Prf.hyp0
-  have h2 := Prf.allE L hall
-  simpa only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, PTm.subst_num, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ] using h2
+  ipra_induct L
+  · exact qinv_base N
+  · exact qinv_step Prf.hyp0
 
 /-- The shifted terms of `D⁻`: `[d ≥ 1] μ⁻(d) ⌊N/d⌋² ≤ ⌊N/d⌋²` at `d = i + 2`. -/
 theorem shifted_le {m : ℕ} {Δ : List (Fm PTm m)} (v x : PTm m) :
     Δ ⊢[PRAAx] le (inst2 (shiftBody (shiftBody DNB)) v x) (inst2 qB v x) := by
   rw [inst2_shiftBody, inst2_shiftBody, inst2_DN, inst2_q]
-  have es := natEq (sg_succ (Γ := Δ) (succ v))
   have h1 := eqb_le_one (Γ := Δ) (AnalyticNumberTheory.Mobius.sq (succ (succ (succ v))) (succ (succ v))) zero
   have h2 := eqb_le_one (Γ := Δ) (rem (AnalyticNumberTheory.Mobius.om (succ (succ (succ v))) (succ (succ v))) two) one
-  have hm := le_mul_mono h1 h2
-  ipra_le 𝔞 (quo x (succ (succ v))) * 𝔞 (quo x (succ (succ v))) * sl hm using
-    linear_combination (-(𝔞 (quo x (succ (succ v))) * 𝔞 (quo x (succ (succ v))) *
-      (𝔞 (eqb (AnalyticNumberTheory.Mobius.sq (succ (succ (succ v))) (succ (succ v))) zero) *
-        𝔞 (eqb (rem (AnalyticNumberTheory.Mobius.om (succ (succ (succ v))) (succ (succ v))) two) one)))) * es
+  ipra_rw [sg_succ (Γ := Δ) (succ v)]
+  have hm := le_mul_mono (le_mul_mono h1 h2) (le_refl (quo x (succ (succ v)) * quo x (succ (succ v))))
+  ipra_le!
 
 /-- `lem:conic-coprime-count`: for `N = N₁ + 1`, `N² ≤ 4 G(N)`, with `G(N)` the count of coprime pairs
 `1 ≤ s, t ≤ N` (`CoprimePairs`, `SquareLayers.Sq gB3`). -/
@@ -97,57 +94,49 @@ theorem coprime_count (N₁ : PTm k) :
   have hN : Γ ⊢[PRAAx] succ N₁ ≐ succ (pred (succ N₁)) := congrSucc (pred_succ N₁).eqSymm
   have sp := Prf.andE₂ (summatory_phi hN)
   -- Möbius values at `1`
-  have s0 : Γ ⊢[PRAAx] eqb (AnalyticNumberTheory.Mobius.sq (succ one) (one : PTm k)) zero ≐ one :=
-    (congrEqb' sq_two_one (.eqRefl _)).eqTrans (eqb_of_eq (.eqRefl _))
-  have o0 : Γ ⊢[PRAAx] rem (AnalyticNumberTheory.Mobius.om (succ one) (one : PTm k)) two ≐ zero :=
-    (congrAp2 remF om_two_one (.eqRefl _)).eqTrans (rem_zero _)
-  have mp : Γ ⊢[PRAAx] muP (succ one) (one : PTm k) ≐ one :=
-    (congrMul s0 ((congrEqb' o0 (.eqRefl _)).eqTrans (eqb_of_eq (.eqRefl _)))).eqTrans
-      (by ipra_ring)
-  have mn : Γ ⊢[PRAAx] muN (succ one) (one : PTm k) ≐ zero :=
-    (congrMul s0 ((congrEqb' o0 (.eqRefl _)).eqTrans (eqb_of_ne zero_ne_one'))).eqTrans
-      (by ipra_ring)
+  have mp : Γ ⊢[PRAAx] muP (succ one) (one : PTm k) ≐ one := by
+    dsimp only [muP]
+    ipra_rw [sq_two_one, om_two_one, rem_zero, eqb_of_eq (.eqRefl zero)]
+    ipra_alg
+  have mn : Γ ⊢[PRAAx] muN (succ one) (one : PTm k) ≐ zero := by
+    dsimp only [muN]
+    ipra_rw [sq_two_one, om_two_one, rem_zero, eqb_of_eq (.eqRefl zero), eqb_of_ne zero_ne_one']
+    ipra_alg
   -- `D⁺ ≥ N²` from the term `d = 1`
   have q1 := Division.quo_eq_mul (Γ := Γ) (.eqRefl one) (one_mul (succ N₁)).eqSymm
-  have t := term_le_sum (Γ := Γ) DPB (i := one) (M := succ (succ N₁)) (x := succ N₁)
-    (by show Γ ⊢[PRAAx] le (succ one) (succ (succ N₁)); ipra_le 𝔞 N₁)
+  have t := term_le_sum (Γ := Γ) DPB (i := one) (M := succ (succ N₁)) (x := succ N₁) (by ipra_le!)
   rw [inst2_DP] at t
   have ev : Γ ⊢[PRAAx] (sg one * muP (succ one) one) * (quo (succ N₁) one * quo (succ N₁) one) ≐
       succ N₁ * succ N₁ := by
-    ipra_lc (𝔞 (eqb (AnalyticNumberTheory.Mobius.sq (succ one) (one : PTm k)) zero) * 𝔞 (eqb (rem (AnalyticNumberTheory.Mobius.om (succ one) (one : PTm k)) two) zero) * 𝔞 (quo (succ N₁) one) * 𝔞 (quo (succ N₁) one)) * natEq (sg_succ (zero : PTm k)) +
-      (𝔞 (quo (succ N₁) one) * 𝔞 (quo (succ N₁) one)) * natEq mp + (𝔞 (quo (succ N₁) one) + 𝔞 N₁ + 1) * natEq q1
+    ipra_rw [sg_succ (zero : PTm k), mp, q1]
+    ipra_alg
   have tP := le_congr ev (.eqRefl _) t
   -- `D⁻ = 0 + 0 + ∑_{i<N₁} DNB(i+2)`
-  have e1 := natEq (sum_shift (Γ := Γ) DNB (succ N₁) (succ N₁))
+  have e1 := sum_shift (Γ := Γ) DNB (succ N₁) (succ N₁)
   have e2' := sum_shift (Γ := Γ) (shiftBody DNB) N₁ (succ N₁)
   rw [inst2_shiftBody] at e2'
-  have e2 := natEq e2'
   have z0 : Γ ⊢[PRAAx] inst2 DNB zero (succ N₁) ≐ zero := by
     rw [inst2_DN]
-    ipra_lc (𝔞 (eqb (AnalyticNumberTheory.Mobius.sq (succ zero) zero) zero) * 𝔞 (eqb (rem (AnalyticNumberTheory.Mobius.om (succ zero) zero) two) one) * 𝔞 (quo (succ N₁) zero) * 𝔞 (quo (succ N₁) zero)) * natEq (sg_zero (n := k))
+    ipra_rw [sg_zero]
+    ipra_alg
   have z1 : Γ ⊢[PRAAx] inst2 DNB (succ zero) (succ N₁) ≐ zero := by
     rw [inst2_DN]
-    ipra_lc (𝔞 (sg (succ zero)) * 𝔞 (quo (succ N₁) (succ zero)) * 𝔞 (quo (succ N₁) (succ zero))) * natEq mn
-  have ez0 := natEq z0
-  have ez1 := natEq z1
+    ipra_rw [mn]
+    ipra_alg
   have tS := sum_le_params (Γ := Γ) (shiftBody (shiftBody DNB)) qB (succ N₁) (succ N₁) N₁
     (.allI (.impI (shifted_le _ _)))
   -- `4 Q(N₁) ≤ 3 N²`
   have tQ : Γ ⊢[PRAAx] le (num 4 * ap2 (sumF qB) N₁ (succ N₁)) (num 3 * (succ N₁ * succ N₁)) := by
-    refine .orE (zero_or_succ N₁) ?_ ?_
-    · have h0 : ((N₁ ≐ zero) :: Γ) ⊢[PRAAx] N₁ ≐ zero := Prf.hyp0
-      have ez := natEq ((congrAp2 (sumF qB) h0 (.eqRefl _)).eqTrans (sum_zero (Γ := (N₁ ≐ zero) :: Γ) qB (succ N₁)))
-      ipra_le 3 * (𝔞 N₁ + 1) * (𝔞 N₁ + 1) using linear_combination -4 * ez
-    · have hL : ((N₁ ≐ succ (pred N₁)) :: Γ) ⊢[PRAAx] N₁ ≐ succ (pred N₁) := Prf.hyp0
-      have I := qinv (Γ := (N₁ ≐ succ (pred N₁)) :: Γ) (succ N₁) (pred N₁)
+    ipra_rcases zero_or_succ N₁ as h0 | hL
+    · ipra_rw [h0, sum_zero]
+      ipra_le!
+    · have I := qinv (Γ := (N₁ ≐ succ (pred N₁)) :: Γ) (succ N₁) (pred N₁)
       have eL := natEq hL
       have eQ := natEq (congrAp2 (sumF qB) hL (.eqRefl (succ N₁)))
       refine mul_le_cancel (d' := N₁) ?_
       ipra_le sl I + 4 * (𝔞 N₁ + 1) * (𝔞 N₁ + 1) using
         linear_combination (3 * (𝔞 N₁ + 1) * (𝔞 N₁ + 1) - 4 * 𝔞 (ap2 (sumF qB) (succ (pred N₁)) (succ N₁))) * eL -
           4 * (𝔞 N₁ + 1) * eQ
-  have eDP := natEq sp
-  ipra_le 4 * sl tP + 4 * sl tS + sl tQ using
-    linear_combination -4 * eDP - 4 * e1 - 4 * e2 - 4 * ez0 - 4 * ez1
+  ipra_le!
 
 end LeanProofs.IPRA.DiophantineNumberTheory.ConicCoprimeCount

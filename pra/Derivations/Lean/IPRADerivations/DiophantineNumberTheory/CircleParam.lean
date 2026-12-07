@@ -1,4 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.ConicNonzero
+import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # The unit circle `X² + Y² = Z²`
@@ -29,26 +31,15 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `X² + Y² = Z²` and `Z + X = 0` give `Y = 0`. -/
 theorem circle_exceptional {X Y Z : ZT n} (h : Γ ⊢[PRAAx] ZT.eq (X * X + Y * Y) (Z * Z))
-    (hz : Γ ⊢[PRAAx] ZT.eq (Z + X) (ZT.natLit 0)) : Γ ⊢[PRAAx] ZT.eq Y (ZT.natLit 0) := by
-  refine zt_sq_zero (ZT.derive ?_)
-  have eh := ZT.toZ_eq h
-  have ez := ZT.toZ_eq hz
-  simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_natLit] at eh ez ⊢
-  try push_cast at eh ez ⊢
-  linear_combination eh + (ZT.toZ Γ Z - ZT.toZ Γ X) * ez
+    (hz : Γ ⊢[PRAAx] ZT.eq (Z + X) (ZT.natLit 0)) : Γ ⊢[PRAAx] ZT.eq Y (ZT.natLit 0) :=
+  zt_sq_zero (by ipra_alg)
 
 /-- With `s = Z + X`, `t = Y` on `X² + Y² = Z²`: `(s² − t², 2st, s² + t²) = 2s (X, Y, Z)`. -/
 theorem circle_recover {X Y Z : ZT n} (h : Γ ⊢[PRAAx] ZT.eq (X * X + Y * Y) (Z * Z)) :
     (Γ ⊢[PRAAx] ZT.eq ((Z + X) * (Z + X) - Y * Y) (ZT.natLit 2 * (Z + X) * X)) ∧
     (Γ ⊢[PRAAx] ZT.eq (ZT.natLit 2 * (Z + X) * Y) (ZT.natLit 2 * (Z + X) * Y)) ∧
     (Γ ⊢[PRAAx] ZT.eq ((Z + X) * (Z + X) + Y * Y) (ZT.natLit 2 * (Z + X) * Z)) := by
-  have eh := ZT.toZ_eq h
-  simp only [ZT.toZ_add, ZT.toZ_mul] at eh
-  refine ⟨ZT.derive ?_, ZT.derive rfl, ZT.derive ?_⟩
-  · simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_natLit]
-    linear_combination -eh
-  · simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_natLit]
-    linear_combination eh
+  ipra_alg
 
 /-! ## The common divisor `ε` -/
 
@@ -57,65 +48,35 @@ theorem two_pos : Γ ⊢[PRAAx] num 2 ≐ succ (pred (num 2)) := congrSucc (pred
 /-- A common divisor of `s² − t²` and `s² + t²` divides `2`, when `gcd(s, t) = 1` (here `D = s² − t²`). -/
 theorem circle_gcd_two {g s t D : PTm n} (hg : Γ ⊢[PRAAx] g ≐ succ (pred g)) (hs : Γ ⊢[PRAAx] s ≐ succ (pred s))
     (ht : Γ ⊢[PRAAx] t ≐ succ (pred t)) (hst : Γ ⊢[PRAAx] gcd s t ≐ one) (hD : Γ ⊢[PRAAx] D + t * t ≐ s * s)
-    (h1 : Γ ⊢[PRAAx] dvd g D) (h3 : Γ ⊢[PRAAx] dvd g (s * s + t * t)) : Γ ⊢[PRAAx] dvd g (num 2) := by
-  have a : Γ ⊢[PRAAx] dvd g (num 2 * (s * s)) := by
-    refine dvd_congr ?_ (dvd_add' hg h3 h1)
-    ipra_lc natEq hD
-  have b : Γ ⊢[PRAAx] dvd g (num 2 * (t * t)) := by
-    refine dvd_sub' hg (dvd_congr ?_ h3) h1
-    ipra_lc -natEq hD
-  exact dvd_of_coprime_pair hg a b (coprime_squares hs ht hst)
+    (h1 : Γ ⊢[PRAAx] dvd g D) (h3 : Γ ⊢[PRAAx] dvd g (s * s + t * t)) : Γ ⊢[PRAAx] dvd g (num 2) :=
+  dvd_of_coprime_pair hg (dvd_congr (by ipra_alg) (dvd_add' hg h3 h1))
+    (dvd_sub' hg (dvd_congr (by ipra_alg) h3) h1) (coprime_squares hs ht hst)
 
 /-- Both inputs odd: all three coordinates are even. -/
 theorem circle_both_odd {s t a b D : PTm n} (hs : Γ ⊢[PRAAx] s ≐ num 2 * a + one)
     (ht : Γ ⊢[PRAAx] t ≐ num 2 * b + one) (hD : Γ ⊢[PRAAx] D + t * t ≐ s * s) :
-    Γ ⊢[PRAAx] dvd (num 2) D ⋏ (dvd (num 2) (num 2 * s * t) ⋏ dvd (num 2) (s * s + t * t)) := by
-  have es := natEq hs
-  have et := natEq ht
-  have e := natEq hD
-  have hsum : Γ ⊢[PRAAx] dvd (succ (num 1)) (D + num 4 * (b * b + b)) := by
-    refine dvd_of_eq (w := num 2 * (a * a + a)) ?_
-    apply deriveNat; ipra_simps
-    rw [es, et] at e
-    linear_combination e
-  have h4 : Γ ⊢[PRAAx] dvd (succ (num 1)) (num 4 * (b * b + b)) := by
-    refine dvd_of_eq (w := num 2 * (b * b + b)) ?_
-    ipra_ring
-  have h2 : Γ ⊢[PRAAx] dvd (succ (num 1)) (num 2 * s * t) := by
-    refine dvd_of_eq (w := s * t) ?_
-    ipra_ring
-  have h3 : Γ ⊢[PRAAx] dvd (succ (num 1)) (s * s + t * t) := by
-    refine dvd_of_eq (w := num 2 * (a * a + a + b * b + b) + one) ?_
-    apply deriveNat; ipra_simps
-    rw [es, et]; ring
-  exact .andI (dvd_sub hsum h4) (.andI h2 h3)
+    Γ ⊢[PRAAx] dvd (num 2) D ⋏ (dvd (num 2) (num 2 * s * t) ⋏ dvd (num 2) (s * s + t * t)) :=
+  have hsum : Γ ⊢[PRAAx] dvd (succ (num 1)) (D + num 4 * (b * b + b)) := dvd_of_eq (w := num 2 * (a * a + a)) (by ipra_alg)
+  .andI (dvd_sub hsum (dvd_of_eq (w := num 2 * (b * b + b)) (by ipra_alg)))
+    (.andI (dvd_of_eq (w := s * t) (by ipra_alg))
+      (dvd_of_eq (w := num 2 * (a * a + a + b * b + b) + one) (by ipra_alg)))
 
 /-- Inputs of opposite parity: `s² + t²` is odd. -/
 theorem circle_mixed_parity {s t a b : PTm n} (hs : Γ ⊢[PRAAx] s ≐ num 2 * a)
     (ht : Γ ⊢[PRAAx] t ≐ num 2 * b + one) : Γ ⊢[PRAAx] neg (dvd (num 2) (s * s + t * t)) := by
-  have es := natEq hs
-  have et := natEq ht
-  have lt12 : Γ ⊢[PRAAx] lt one (succ (num 1)) := (le_refl _ : Γ ⊢[PRAAx] le (succ one) (succ (num 1)))
-  have r : Γ ⊢[PRAAx] rem (s * s + t * t) (succ (num 1)) ≐ one := by
-    refine Prf.andE₂ (div_mod_unique (q := num 2 * (a * a + b * b + b)) ?_ lt12)
-    apply deriveNat; ipra_simps
-    rw [es, et]; ring
-  refine .impI ?_
-  exact succ_ne_zero (r.wk.eqSymm.eqTrans (Prf.hyp0 : (dvd (num 2) (s * s + t * t) :: Γ) ⊢[PRAAx] _))
+  have r : Γ ⊢[PRAAx] rem (s * s + t * t) (succ (num 1)) ≐ one :=
+    (div_mod_unique (q := num 2 * (a * a + b * b + b)) (by ipra_alg) (by ipra_le!)).andE₂
+  exact .impI (succ_ne_zero (r.wk.eqSymm.eqTrans (Prf.hyp0 : (dvd (num 2) (s * s + t * t) :: Γ) ⊢[PRAAx] _)))
 
 /-! ## The height -/
 
 /-- `s² − t² ≤ s² + t²`. -/
 theorem circle_le_D {s t D : PTm n} (hD : Γ ⊢[PRAAx] D + t * t ≐ s * s) : Γ ⊢[PRAAx] le D (s * s + t * t) := by
-  refine le_of_eq_add (d := t * t + t * t) ?_
-  ipra_lc -natEq hD
+  ipra_le!
 
 /-- `2st ≤ s² + t²` (for `s = t + u`). -/
 theorem circle_le_2st {s t u : PTm n} (hu : Γ ⊢[PRAAx] s ≐ t + u) :
-    Γ ⊢[PRAAx] le (num 2 * s * t) (s * s + t * t) := by
-  refine le_of_eq_add (d := u * u) ?_
-  have e := natEq hu
-  apply deriveNat; ipra_simps
-  rw [e]; ring
+    Γ ⊢[PRAAx] le (num 2 * s * t) (s * s + t * t) :=
+  le_of_eq_add (d := u * u) (by ipra_alg)
 
 end LeanProofs.IPRA.DiophantineNumberTheory.CircleParam

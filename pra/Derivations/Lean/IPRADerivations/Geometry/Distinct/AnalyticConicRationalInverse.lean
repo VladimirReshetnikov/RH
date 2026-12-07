@@ -1,5 +1,9 @@
 import IPRADerivations.Geometry.Distinct.AnalyticConicRationalAffine
 import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.EvalTactics
 
 /-!
 # Actual rational inverse of an affine conic substitution
@@ -56,16 +60,10 @@ ipra_subst canonicalPoint
 /-- Derive a positive integer pivot from the explicit nonzero signed
 value, rather than requiring an additional apartness certificate. -/
 theorem absolute_positive (d : ZT n) (hd : Γ ⊢[PRAAx] neg (ZT.eq d (ZT.natLit 0))) : Γ ⊢[PRAAx] le one (zabs d) := by
-  refine .orE (zero_or_succ (zabs d)) ?_ ?_
-  · have equal : ((zabs d ≐ zero) :: Γ) ⊢[PRAAx] d.pos ≐ d.neg :=
-      le_antisymm (add_eq_zero_left Prf.hyp0) (add_eq_zero_left ((add_comm _ _).eqTrans Prf.hyp0))
-    have bad : ((zabs d ≐ zero) :: Γ) ⊢[PRAAx] ZT.eq d (ZT.natLit 0) := by
-      apply ZT.derive
-      simp only [ZT.toZ,ZT.natLit,ZT.ofNat]
-      ipra_simps
-      linear_combination natEq equal
-    exact .botE _ (.impE hd.wk bad)
-  · exact Order.zero_lt_of_eq_succ Prf.hyp0
+  ipra_rcases zero_or_succ (zabs d) as h0 | h1 with [hd]
+  · have equal := le_antisymm (add_eq_zero_left h0) (add_eq_zero_left ((add_comm _ _).eqTrans h0))
+    exact .botE _ (.impE hd (by ipra_alg))
+  · exact Order.zero_lt_of_eq_succ h1
 
 theorem pivot_positive (m : PTm n) (h : Γ ⊢[PRAAx] source m) : Γ ⊢[PRAAx] le one (pivot m) :=
   Analysis.RationalAlgebra.positive_product (absolute_positive _ h.andE₂) (absolute_positive _ h.andE₂)
@@ -86,16 +84,16 @@ theorem native_roundtrips (m p : PTm n) : Γ ⊢[PRAAx]
     (ZT.eq (read 1 (numerators (image (inverse m) (image m p)))) (ZT.ofNat (multiplier m)*read 1 (numerators p)) ⋏
     (ZT.eq (read 0 (numerators (image m (image (inverse m) p)))) (ZT.ofNat (multiplier m)*read 0 (numerators p)) ⋏
       ZT.eq (read 1 (numerators (image m (image (inverse m) p)))) (ZT.ofNat (multiplier m)*read 1 (numerators p)))) := by
-  refine .andI ?_ (.andI ?_ (.andI ?_ ?_))
+  have sq := zabs_sq (Γ := Γ) (nativeDeterminant m)
+  change 𝔞(pivot m) = _ at sq
+  simp only [nativeDeterminant,AnalyticConicAffine.determinant,ZT.toZ_sub,ZT.toZ_mul] at sq
+  ipra_split!
   all_goals
     apply ZT.derive
-    have sq := zabs_sq (Γ := Γ) (nativeDeterminant m)
-    change 𝔞(pivot m) = _ at sq
-    simp only [nativeDeterminant,AnalyticConicAffine.determinant,ZT.toZ_sub,ZT.toZ_mul] at sq
     simp only [image_x_value,image_y_value,imageX,imageY,ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat,
-      image_denominator_value,inverse_denominator_value,inverse_read_value]
-    simp only [inverseNumerators,read_pack6_0,read_pack6_1,read_pack6_2,read_pack6_3,read_pack6_4,read_pack6_5,
-      ZT.toZ_mul,ZT.toZ_sub,ZT.toZ_neg,ZT.toZ_ofNat,nativeDeterminant,AnalyticConicAffine.determinant,multiplier]
+      image_denominator_value,inverse_denominator_value,inverse_read_value,
+      inverseNumerators,read_pack6_0,read_pack6_1,read_pack6_2,read_pack6_3,read_pack6_4,read_pack6_5,
+      ZT.toZ_sub,ZT.toZ_neg,nativeDeterminant,AnalyticConicAffine.determinant,multiplier]
     ipra_simps
     rw [sq]
     ring
@@ -103,21 +101,14 @@ theorem native_roundtrips (m p : PTm n) : Γ ⊢[PRAAx]
 theorem roundtrip_denominators (m p : PTm n) : Γ ⊢[PRAAx]
     (denominator (image (inverse m) (image m p)) ≐ multiplier m*denominator p) ⋏
       (denominator (image m (image (inverse m) p)) ≐ multiplier m*denominator p) := by
-  refine .andI ?_ ?_
-  all_goals
-    ipra_lc [image_denominator_value, inverse_denominator_value, multiplier]
+  ipra_alg using [image_denominator_value, inverse_denominator_value, multiplier]
 
 private theorem coordinate_rescaling (k : ℕ) (p q L : PTm n) (hp : Γ ⊢[PRAAx] valid p) (hq : Γ ⊢[PRAAx] valid q)
     (hn : Γ ⊢[PRAAx] ZT.eq (read k (numerators q)) (ZT.ofNat L*read k (numerators p)))
     (hd : Γ ⊢[PRAAx] denominator q ≐ L*denominator p) : Γ ⊢[PRAAx] coefficient k q ≐ coefficient k p := by
   apply Analysis.RationalFiniteSum.canonical_equal _ _ _ _ _ _ (normalize_well_formed _ _ hq) (normalize_well_formed _ _ hp)
     (AnalyticConicRationalAffine.coefficient_value k q hq) (AnalyticConicRationalAffine.coefficient_value k p hp) hq hp
-  apply ZT.derive
-  have num := ZT.toZ_eq hn
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat] at num ⊢
-  rw [num,natEq hd]
-  ipra_simps
-  ring
+  ipra_alg
 
 private alias pair_congr := Common.congrPairT
 
@@ -125,10 +116,8 @@ theorem canonical_roundtrips (m p : PTm n) (hm : Γ ⊢[PRAAx] source m) (hp : �
     (canonicalPoint (image (inverse m) (image m p)) ≐ canonicalPoint p) ⋏
       (canonicalPoint (image m (image (inverse m) p)) ≐ canonicalPoint p) := by
   have hi := inverse_valid m hm
-  have hp1 := image_valid m p hm.andE₁ hp
-  have hp2 := image_valid (inverse m) p hi hp
-  have hq1 := image_valid (inverse m) (image m p) hi hp1
-  have hq2 := image_valid m (image (inverse m) p) hm.andE₁ hp2
+  have hq1 := image_valid (inverse m) (image m p) hi (image_valid m p hm.andE₁ hp)
+  have hq2 := image_valid m (image (inverse m) p) hm.andE₁ (image_valid (inverse m) p hi hp)
   have native := native_roundtrips (Γ := Γ) m p
   have den := roundtrip_denominators (Γ := Γ) m p
   exact .andI
@@ -148,17 +137,8 @@ private theorem evaluate_rescaling (c p q L : PTm n) (hc : Γ ⊢[PRAAx] valid c
     (AnalyticConicRationalAffine.evaluate_value c q hc hq) (AnalyticConicRationalAffine.evaluate_value c p hc hp)
     (AnalyticConicRationalAffine.evaluation_denominator_positive c q hc hq)
     (AnalyticConicRationalAffine.evaluation_denominator_positive c p hc hp)
-  apply ZT.derive
-  have x := ZT.toZ_eq hx
-  have y := ZT.toZ_eq hy
-  have d := natEq hd
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat] at x y
-  simp only [AnalyticConicRationalAffine.evaluationNumerator,AnalyticConicRationalAffine.evaluationDenominator,
-    AnalyticConicRationalAffine.homogeneous,ZT.toZ_mul,ZT.toZ_add,ZT.toZ_ofNat]
-  rw [x,y]
-  ipra_simps
-  rw [d]
-  ring
+  ipra_alg using [AnalyticConicRationalAffine.evaluationNumerator, AnalyticConicRationalAffine.evaluationDenominator,
+    AnalyticConicRationalAffine.homogeneous]
 
 theorem evaluation_roundtrips (c m p : PTm n) (hc : Γ ⊢[PRAAx] valid c)
     (hm : Γ ⊢[PRAAx] source m) (hp : Γ ⊢[PRAAx] valid p) : Γ ⊢[PRAAx]
@@ -189,11 +169,9 @@ theorem inverse_pullback_evaluation (c m p : PTm n) (hc : Γ ⊢[PRAAx] valid c)
 def inverseF : PR 1 := PTm.toPR (inverse (var 0))
 def pointF : PR 1 := PTm.toPR (canonicalPoint (var 0))
 theorem inverse_at (m : PTm n) : Γ ⊢[PRAAx] ap1 inverseF m ≐ inverse m := by
-  simpa only [ap1,inverseF,subst_inverse,Syn.subst_var,Matrix.cons_val_zero,Matrix.head_cons] using
-    toPR_eq (Γ := Γ) (inverse (var 0) : PTm 1) ![m]
+  ipra_eval [inverseF]
 theorem point_at (p : PTm n) : Γ ⊢[PRAAx] ap1 pointF p ≐ canonicalPoint p := by
-  simpa only [ap1,pointF,subst_canonicalPoint,Syn.subst_var,Matrix.cons_val_zero,Matrix.head_cons] using
-    toPR_eq (Γ := Γ) (canonicalPoint (var 0) : PTm 1) ![p]
+  ipra_eval [pointF]
 
 theorem actual_inverse_guard (m : PTm n) (h : Γ ⊢[PRAAx] source m) : Γ ⊢[PRAAx] valid (ap1 inverseF m) :=
   le_congr (.eqRefl _) (congrSnd (inverse_at m)).eqSymm (inverse_valid m h)
@@ -201,36 +179,28 @@ theorem actual_inverse_guard (m : PTm n) (h : Γ ⊢[PRAAx] source m) : Γ ⊢[P
 theorem actual_coordinate_roundtrips (m p : PTm n) (hm : Γ ⊢[PRAAx] source m) (hp : Γ ⊢[PRAAx] valid p) : Γ ⊢[PRAAx]
     (ap1 pointF (ap2 AnalyticConicRationalAffine.imageF (ap1 inverseF m) (ap2 AnalyticConicRationalAffine.imageF m p)) ≐ ap1 pointF p) ⋏
       (ap1 pointF (ap2 AnalyticConicRationalAffine.imageF m (ap2 AnalyticConicRationalAffine.imageF (ap1 inverseF m) p)) ≐ ap1 pointF p) := by
-  have first : Γ ⊢[PRAAx] ap2 AnalyticConicRationalAffine.imageF (ap1 inverseF m) (ap2 AnalyticConicRationalAffine.imageF m p) ≐
-      image (inverse m) (image m p) :=
-    (congrAp2 AnalyticConicRationalAffine.imageF (inverse_at m) (AnalyticConicRationalAffine.image_at m p)).eqTrans
-      (AnalyticConicRationalAffine.image_at _ _)
-  have second : Γ ⊢[PRAAx] ap2 AnalyticConicRationalAffine.imageF m (ap2 AnalyticConicRationalAffine.imageF (ap1 inverseF m) p) ≐
-      image m (image (inverse m) p) :=
-    (congrAp2 AnalyticConicRationalAffine.imageF (.eqRefl m)
-      ((congrAp2 AnalyticConicRationalAffine.imageF (inverse_at m) (.eqRefl p)).eqTrans (AnalyticConicRationalAffine.image_at _ _))).eqTrans
-      (AnalyticConicRationalAffine.image_at _ _)
   have round := canonical_roundtrips m p hm hp
-  exact .andI ((congrAp1 pointF first).eqTrans ((point_at _).eqTrans (round.andE₁.eqTrans (point_at p).eqSymm)))
-    ((congrAp1 pointF second).eqTrans ((point_at _).eqTrans (round.andE₂.eqTrans (point_at p).eqSymm)))
+  ipra_split
+  · ipra_rw [inverse_at m, AnalyticConicRationalAffine.image_at m p, AnalyticConicRationalAffine.image_at (inverse m) (image m p),
+      point_at (image (inverse m) (image m p)), point_at p, round.andE₁]
+  · ipra_rw [inverse_at m, AnalyticConicRationalAffine.image_at (inverse m) p, AnalyticConicRationalAffine.image_at m (image (inverse m) p),
+      point_at (image m (image (inverse m) p)), point_at p, round.andE₂]
 
 theorem actual_inverse_evaluation (c m p : PTm n) (hc : Γ ⊢[PRAAx] valid c)
     (hm : Γ ⊢[PRAAx] source m) (hp : Γ ⊢[PRAAx] valid p) : Γ ⊢[PRAAx]
     ap2 AnalyticConicRationalAffine.evaluateF (ap2 AnalyticConicRationalAffine.pullbackF c m)
       (ap2 AnalyticConicRationalAffine.imageF (ap1 inverseF m) p) ≐ ap2 AnalyticConicRationalAffine.evaluateF c p := by
-  have arg : Γ ⊢[PRAAx] ap2 AnalyticConicRationalAffine.imageF (ap1 inverseF m) p ≐ image (inverse m) p :=
-    (congrAp2 AnalyticConicRationalAffine.imageF (inverse_at m) (.eqRefl p)).eqTrans (AnalyticConicRationalAffine.image_at _ _)
-  exact (congrAp2 AnalyticConicRationalAffine.evaluateF (AnalyticConicRationalAffine.pullback_at c m) arg).eqTrans
-    ((AnalyticConicRationalAffine.evaluate_at _ _).eqTrans
-      ((inverse_evaluation c m p hc hm hp).eqTrans (AnalyticConicRationalAffine.evaluate_at c p).eqSymm))
+  ipra_rw [inverse_at m, AnalyticConicRationalAffine.image_at (inverse m) p, AnalyticConicRationalAffine.pullback_at c m,
+    AnalyticConicRationalAffine.evaluate_at (AnalyticConicRationalAffine.pullback c m) (image (inverse m) p),
+    AnalyticConicRationalAffine.evaluate_at c p, inverse_evaluation c m p hc hm hp]
 
 theorem actual_inverse_zero_locus (c m p a : PTm n) (hc : Γ ⊢[PRAAx] valid c)
     (hm : Γ ⊢[PRAAx] source m) (hp : Γ ⊢[PRAAx] valid p) : Γ ⊢[PRAAx]
     Fm.iff (ap2 AnalyticConicRationalAffine.evaluateF (ap2 AnalyticConicRationalAffine.pullbackF c m)
       (ap2 AnalyticConicRationalAffine.imageF (ap1 inverseF m) p) ≐ a)
       (ap2 AnalyticConicRationalAffine.evaluateF c p ≐ a) := by
-  have eq := actual_inverse_evaluation c m p hc hm hp
-  exact .iffI (.impI (eq.wk.eqSymm.eqTrans Prf.hyp0)) (.impI (eq.wk.eqTrans Prf.hyp0))
+  ipra_rw [actual_inverse_evaluation c m p hc hm hp]
+  exact .iffI (.impI Prf.hyp0) (.impI Prf.hyp0)
 
 theorem actual_rational_affine_inverse_guard_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1
     (source (var 0) ⟶ valid (ap1 inverseF (var 0))) := closeUniv 1 (.impI (actual_inverse_guard _ Prf.hyp0))

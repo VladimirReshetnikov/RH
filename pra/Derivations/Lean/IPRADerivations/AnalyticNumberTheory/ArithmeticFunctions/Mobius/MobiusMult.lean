@@ -1,6 +1,9 @@
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.FactorialLambda
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
 
@@ -42,18 +45,14 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- For `x = 0`: `sg(x + y) = sg x + sg y` and `sg(x + y ∸ 1) = sg(x ∸ 1) + sg(y ∸ 1)`. -/
 theorem sg_add_l {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ zero) :
     Γ ⊢[PRAAx] (sg (x + y) ≐ sg x + sg y) ⋏ (sg (monus (x + y) one) ≐ sg (monus x one) + sg (monus y one)) := by
-  have e : Γ ⊢[PRAAx] x + y ≐ y := by ipra_lc natEq h
-  have s0 : Γ ⊢[PRAAx] sg x ≐ zero := (congrSg h).eqTrans sg_zero
-  have m0 : Γ ⊢[PRAAx] sg (monus x one) ≐ zero := (congrSg ((congrMonus h (.eqRefl _)).eqTrans (zero_monus _))).eqTrans sg_zero
-  exact .andI (by ipra_lc natEq (congrSg e) - natEq s0) (by ipra_lc natEq (congrSg (congrMonus e (.eqRefl _))) - natEq m0)
+  ipra_rw* [h, zero_add, zero_monus, sg_zero]
+  ipra_alg
 
 /-- For `y = 0`, the same. -/
 theorem sg_add_r {x y : PTm n} (h : Γ ⊢[PRAAx] y ≐ zero) :
     Γ ⊢[PRAAx] (sg (x + y) ≐ sg x + sg y) ⋏ (sg (monus (x + y) one) ≐ sg (monus x one) + sg (monus y one)) := by
-  have e := add_comm (Γ := Γ) x y
-  have h' := sg_add_l (y := x) h
-  exact .andI ((congrSg e).eqTrans (h'.andE₁.eqTrans (add_comm _ _)))
-    ((congrSg (congrMonus e (.eqRefl _))).eqTrans (h'.andE₂.eqTrans (add_comm _ _)))
+  ipra_rw* [h, add_zero, zero_monus, sg_zero]
+  ipra_alg
 
 /-- Coprime numbers share no prime: `v_q(a) = 0` or `v_q(b) = 0`. -/
 theorem cop_val {q a b : PTm n} (hq : Γ ⊢[PRAAx] prime q) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
@@ -68,22 +67,15 @@ private theorem counts_pt_cop {q a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pr
     Γ ⊢[PRAAx] (inst2 omB q (a * b) ≐ inst2 omB q a + inst2 omB q b) ⋏
       (inst2 sqB q (a * b) ≐ inst2 sqB q a + inst2 sqB q b) := by
   simp only [inst2_om, inst2_sq]
-  refine .orE (isP_01 q) ?_ ?_
-  · ipra_branch h0
-    have masked (x y z : PTm n) : ((isP q ≐ zero) :: Γ) ⊢[PRAAx] isP q * x ≐ isP q * y + isP q * z := by
-      ipra_lc (𝔞 x - 𝔞 y - 𝔞 z) * natEq h0
-    exact .andI (masked _ _ _) (masked _ _ _)
-  · ipra_branch h1 with [ha, hb, hab]
-    have hq : ((isP q ≐ one) :: Γ) ⊢[PRAAx] prime q := prime_of_isP h1
-    have hv := val_mul hq ha hb
-    have s : ((isP q ≐ one) :: Γ) ⊢[PRAAx] (sg (val q a + val q b) ≐ sg (val q a) + sg (val q b)) ⋏
-        (sg (monus (val q a + val q b) one) ≐ sg (monus (val q a) one) + sg (monus (val q b) one)) :=
-      .orE (cop_val hq ha hab) (sg_add_l Prf.hyp0) (sg_add_r Prf.hyp0)
-    have masked {x y z : PTm n} (e : ((isP q ≐ one) :: Γ) ⊢[PRAAx] x ≐ y + z) :
-        ((isP q ≐ one) :: Γ) ⊢[PRAAx] isP q * x ≐ isP q * y + isP q * z := by
-      ipra_lc 𝔞 (isP q) * natEq e
-    exact .andI (masked ((congrSg hv).eqTrans s.andE₁))
-      (masked ((congrSg (congrMonus hv (.eqRefl _))).eqTrans s.andE₂))
+  ipra_rcases isP_01 q as h0 | h1 with [ha, hb, hab]
+  · ipra_alg
+  · have hq := prime_of_isP h1
+    ipra_rw [val_mul hq ha hb]
+    ipra_rcases cop_val hq ha hab as h | h
+    · have := sg_add_l (y := val q b) h
+      ipra_alg
+    · have := sg_add_r (x := val q a) h
+      ipra_alg
 
 theorem om_pt_cop {q a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (hab : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] inst2 omB q (a * b) ≐ inst2 omB q a + inst2 omB q b :=
@@ -135,16 +127,14 @@ abbrev od (x : PTm n) : PTm n := eqb (rem x two) one
 
 theorem par_base_alg {E O Ex Ox E0 O0 : PTm n} (h : Γ ⊢[PRAAx] E ≐ Ex) (h' : Γ ⊢[PRAAx] O ≐ Ox)
     (e0 : Γ ⊢[PRAAx] E0 ≐ one) (o0 : Γ ⊢[PRAAx] O0 ≐ zero) :
-    Γ ⊢[PRAAx] (E ≐ Ex * E0 + Ox * O0) ⋏ (O ≐ Ex * O0 + Ox * E0) :=
-  .andI (by ipra_lc natEq h - 𝔞 Ex * natEq e0 - 𝔞 Ox * natEq o0)
-    (by ipra_lc natEq h' - 𝔞 Ex * natEq o0 - 𝔞 Ox * natEq e0)
+    Γ ⊢[PRAAx] (E ≐ Ex * E0 + Ox * O0) ⋏ (O ≐ Ex * O0 + Ox * E0) := by
+  ipra_alg
 
 theorem par_step_alg {E O Ex Ox Ey Oy E1 O1 Ey1 Oy1 : PTm n} (pe : Γ ⊢[PRAAx] E1 ≐ O) (po : Γ ⊢[PRAAx] O1 ≐ E)
     (ihE : Γ ⊢[PRAAx] E ≐ Ex * Ey + Ox * Oy) (ihO : Γ ⊢[PRAAx] O ≐ Ex * Oy + Ox * Ey)
     (se : Γ ⊢[PRAAx] Ey1 ≐ Oy) (so : Γ ⊢[PRAAx] Oy1 ≐ Ey) :
-    Γ ⊢[PRAAx] (E1 ≐ Ex * Ey1 + Ox * Oy1) ⋏ (O1 ≐ Ex * Oy1 + Ox * Ey1) :=
-  .andI (by ipra_lc natEq pe + natEq ihO - 𝔞 Ex * natEq se - 𝔞 Ox * natEq so)
-    (by ipra_lc natEq po + natEq ihE - 𝔞 Ex * natEq so - 𝔞 Ox * natEq se)
+    Γ ⊢[PRAAx] (E1 ≐ Ex * Ey1 + Ox * Oy1) ⋏ (O1 ≐ Ex * Oy1 + Ox * Ey1) := by
+  ipra_alg
 
 theorem rem_zero_two : Γ ⊢[PRAAx] rem (zero : PTm n) two ≐ zero :=
   (Division.div_mod_of_lt two_pos' (zero_lt' two_pos')).andE₂
@@ -154,44 +144,36 @@ abbrev ParF (x y : PTm n) : Fm PTm n :=
   (ev (x + y) ≐ ev x * ev y + od x * od y) ⋏ (od (x + y) ≐ ev x * od y + od x * ev y)
 
 theorem par_add (x y : PTm n) : Γ ⊢[PRAAx] ParF x y := by
-  have split : Γ ⊢[PRAAx] x + y ≐ (x + par y) + two * half y :=
-    (congrAdd (.eqRefl _) ((half_par y).eqTrans (add_comm _ _))).eqTrans (add_assoc _ _ _).eqSymm
+  have split : Γ ⊢[PRAAx] x + y ≐ (x + par y) + two * half y := by
+    have := half_par (Γ := Γ) y
+    ipra_alg
   have reduce := (congrAp2 remF split (.eqRefl two)).eqTrans (Division.div_mod_add_mul (.eqRefl two)).andE₂
   have read := Mobius.rem_par (Γ := Γ) y
-  refine .orE (par_cases y) ?_ ?_
-  · ipra_branch h with [reduce, read]
-    have er := reduce.eqTrans (congrAp2 remF (by ipra_lc natEq h) (.eqRefl two))
-    have ry := read.eqTrans h
-    exact par_base_alg (congrEqb' er (.eqRefl zero)) (congrEqb' er (.eqRefl one))
-      (eqb_of_eq ry) ((congrEqb' ry (.eqRefl one)).eqTrans (eqb_of_ne zero_ne_one'))
-  · ipra_branch h with [reduce, read]
-    have er := reduce.eqTrans (congrAp2 remF (by ipra_lc natEq h : ((par y ≐ one) :: Γ) ⊢[PRAAx] x + par y ≐ succ x) (.eqRefl two))
-    have ry := read.eqTrans h
+  dsimp only [ParF, ev, od]
+  ipra_rcases par_cases y as h | h with [reduce, read]
+  · ipra_rw [reduce, read, h, add_zero, eqb_of_eq (.eqRefl zero), eqb_of_ne zero_ne_one']
+    ipra_alg
+  · have hsucc : ((par y ≐ one) :: Γ) ⊢[PRAAx] x + par y ≐ succ x := by ipra_alg
     have swap := Mobius.par_succ (Γ := ((par y ≐ one) :: Γ)) x
-    have bits := par_base_alg ((congrEqb' er (.eqRefl one)).eqTrans swap.andE₂)
-      ((congrEqb' er (.eqRefl zero)).eqTrans swap.andE₁)
-      (eqb_of_eq ry) ((congrEqb' ry (.eqRefl zero)).eqTrans (eqb_of_ne one_ne_zero'))
-    exact .andI bits.andE₂ bits.andE₁
+    ipra_rw [reduce, hsucc, read, h, eqb_of_eq (.eqRefl one), eqb_of_ne one_ne_zero']
+    ipra_alg
 
 /-- `[x + y = 0] = [x = 0][y = 0]`. -/
 theorem eqb_add_zero (x y : PTm n) : Γ ⊢[PRAAx] eqb (x + y) zero ≐ eqb x zero * eqb y zero := by
-  refine .orE (eq_or_ne x zero) ?_ ?_
-  · ipra_branch h0
-    have e : ((x ≐ zero) :: Γ) ⊢[PRAAx] x + y ≐ y := by ipra_lc natEq h0
-    ipra_lc natEq (congrEqb' e (.eqRefl _)) - 𝔞 (eqb y zero) * natEq (eqb_of_eq h0)
-  · ipra_branch hn
-    have ne : (neg (x ≐ zero) :: Γ) ⊢[PRAAx] neg (x + y ≐ zero) :=
+  ipra_rcases eq_or_ne x zero as h0 | hn
+  · have e : ((x ≐ zero) :: Γ) ⊢[PRAAx] x + y ≐ y := by ipra_alg
+    ipra_rw [e, eqb_of_eq h0]
+    ipra_alg
+  · have ne : (neg (x ≐ zero) :: Γ) ⊢[PRAAx] neg (x + y ≐ zero) :=
       .impI (.impE hn.wk (Common.add_eq_zero_left Prf.hyp0))
-    exact (eqb_of_ne ne).eqTrans (zero_mul_l (eqb_of_ne hn) _).eqSymm
+    ipra_rw [eqb_of_ne ne, eqb_of_ne hn]
+    ipra_alg
 
 theorem mu_alg {S Sa Sb E O Ea Oa Eb Ob : PTm n} (hs : Γ ⊢[PRAAx] S ≐ Sa * Sb)
     (he : Γ ⊢[PRAAx] E ≐ Ea * Eb + Oa * Ob) (ho : Γ ⊢[PRAAx] O ≐ Ea * Ob + Oa * Eb) :
     Γ ⊢[PRAAx] (S * E ≐ Sa * Ea * (Sb * Eb) + Sa * Oa * (Sb * Ob)) ⋏
       (S * O ≐ Sa * Ea * (Sb * Ob) + Sa * Oa * (Sb * Eb)) := by
-  have x := natEq hs; have y := natEq he; have z := natEq ho
-  refine .andI ?_ ?_
-  · ipra_lc 𝔞 E * x + 𝔞 Sa * 𝔞 Sb * y
-  · ipra_lc 𝔞 O * x + 𝔞 Sa * 𝔞 Sb * z
+  ipra_alg
 
 /-- **`el:mobiuscancel`, multiplicativity**: for coprime `a, b ≥ 1` and every bound `N`,
 `μ⁺(ab) = μ⁺(a)μ⁺(b) + μ⁻(a)μ⁻(b)` and `μ⁻(ab) = μ⁺(a)μ⁻(b) + μ⁻(a)μ⁺(b)`, i.e. `μ(ab) = μ(a)μ(b)`. -/
@@ -199,13 +181,11 @@ theorem mu_mul {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ �
     (hab : Γ ⊢[PRAAx] gcd a b ≐ one) (N : PTm n) :
     Γ ⊢[PRAAx] (muP N (a * b) ≐ muP N a * muP N b + muN N a * muN N b) ⋏
       (muN N (a * b) ≐ muP N a * muN N b + muN N a * muP N b) := by
-  have s := (congrEqb' (sq_cop ha hb hab N) (.eqRefl zero)).eqTrans (eqb_add_zero _ _)
+  have s := sq_cop ha hb hab N
   have o := om_cop ha hb hab N
   have pa := par_add (Γ := Γ) (om N a) (om N b)
-  have he : Γ ⊢[PRAAx] ev (om N (a * b)) ≐ ev (om N a) * ev (om N b) + od (om N a) * od (om N b) :=
-    (congrEqb' (congrAp2 remF o (.eqRefl _)) (.eqRefl _)).eqTrans (Prf.andE₁ pa)
-  have ho : Γ ⊢[PRAAx] od (om N (a * b)) ≐ ev (om N a) * od (om N b) + od (om N a) * ev (om N b) :=
-    (congrEqb' (congrAp2 remF o (.eqRefl _)) (.eqRefl _)).eqTrans (Prf.andE₂ pa)
-  exact mu_alg s he ho
+  dsimp only [muP, muN]
+  ipra_rw [s, eqb_add_zero _ _, o]
+  ipra_alg
 
 end LeanProofs.IPRA.AnalyticNumberTheory.MobiusMult

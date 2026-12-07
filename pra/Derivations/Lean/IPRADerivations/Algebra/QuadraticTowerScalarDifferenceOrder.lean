@@ -1,5 +1,9 @@
 import IPRADerivations.Algebra.QuadraticTowerDifferenceIdentities
 import IPRADerivations.Algebra.QuadraticRationalSignDispatch
+import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.EvalTactics
 
 /-!
 # Actual rational difference signs and order at every numerical tower depth
@@ -37,12 +41,12 @@ theorem scalar_difference_recoded (q r : PTm n) : Γ ⊢[PRAAx]
 
 theorem cell_difference (i q r : PTm n) : Γ ⊢[PRAAx]
     scalarDifference (cell i q) (cell i r) ≐ cell i (scalarDifference q r) := by
-  refine .orE (eqb_cases i zero) ?_ ?_
-  · exact ((QuadraticTowerDifferenceIdentities.scalar_difference_congr (sel_zero Prf.hyp0) (sel_zero Prf.hyp0)).eqTrans
-      (QuadraticTowerDifferenceIdentities.scalar_cancel _)).eqTrans (sel_zero Prf.hyp0).eqSymm
-  · exact ((QuadraticTowerDifferenceIdentities.scalar_difference_congr (sel_one Prf.hyp0) (sel_one Prf.hyp0)).eqTrans
+  ipra_rcases eqb_cases i zero as h0 | h1
+  · exact ((QuadraticTowerDifferenceIdentities.scalar_difference_congr (sel_zero h0) (sel_zero h0)).eqTrans
+      (QuadraticTowerDifferenceIdentities.scalar_cancel _)).eqTrans (sel_zero h0).eqSymm
+  · exact ((QuadraticTowerDifferenceIdentities.scalar_difference_congr (sel_one h1) (sel_one h1)).eqTrans
       (scalar_difference_recoded q r)).eqTrans
-        ((RationalNormalForm.normalize_fixed_point _ (RationalArithmetic.add_guard _ _)).eqSymm.eqTrans (sel_one Prf.hyp0).eqSymm)
+        ((RationalNormalForm.normalize_fixed_point _ (RationalArithmetic.add_guard _ _)).eqSymm.eqTrans (sel_one h1).eqSymm)
 
 /-- Both sides are actual fixed-syntax sequence constructors. Original raw
 scalar coefficients need no canonicality or size premise for this identity. -/
@@ -92,34 +96,25 @@ theorem scalar_difference_tag (q r : PTm n) : Γ ⊢[PRAAx]
 
 theorem cross_value (q r : PTm n) : ZT.toZ Γ (QuadraticRationalEmbedding.crossNumerator q r) =
     𝔞(RationalArgmin.left q r)-𝔞(RationalArgmin.left r q) := by
-  simp only [QuadraticRationalEmbedding.crossNumerator]
-  rw [ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_mul,ZT.toZ_ofNat,ZT.toZ_ofNat]
+  simp only [QuadraticRationalEmbedding.crossNumerator,ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat]
   simp only [RationalArgmin.left,ZT.toZ]
   ipra_simps
   ring
 theorem cross_zero_of_equal (q r : PTm n) (h : Γ ⊢[PRAAx] RationalArgmin.rationalEq q r) : Γ ⊢[PRAAx]
     ZT.eq (QuadraticRationalEmbedding.crossNumerator q r) (ZT.ofNat zero) := by
-  apply ZT.derive
-  rw [cross_value,natEq h,ZT.toZ_ofNat]
-  ipra_simps
-  ring
+  dsimp only [RationalArgmin.rationalEq] at h
+  ipra_alg using [cross_value]
 theorem equal_of_cross_zero (q r : PTm n) (h : Γ ⊢[PRAAx] ZT.eq (QuadraticRationalEmbedding.crossNumerator q r) (ZT.ofNat zero)) :
     Γ ⊢[PRAAx] RationalArgmin.rationalEq q r := by
-  have hz := ZT.toZ_eq h
-  rw [cross_value,ZT.toZ_ofNat] at hz
-  ipra_lc hz
+  dsimp only [RationalArgmin.rationalEq]
+  ipra_alg using [cross_value]
 
 theorem positive_cross_of_less (q r : PTm n) (h : Γ ⊢[PRAAx] rationalLess q r) : Γ ⊢[PRAAx]
     zle (ZT.ofNat one) (QuadraticRationalEmbedding.crossNumerator r q) :=
   zle_of_comb (sl h) (by rw [cross_value,ZT.toZ_ofNat]; simp only [sl_def]; ipra_simps; ring) (nn_sl h)
 theorem less_of_positive_cross (q r : PTm n)
-    (h : Γ ⊢[PRAAx] zle (ZT.ofNat one) (QuadraticRationalEmbedding.crossNumerator r q)) : Γ ⊢[PRAAx] rationalLess q r := by
-  have hz := nn_zsl h
-  rw [zsl_def,cross_value,ZT.toZ_ofNat] at hz
-  apply le_of_nonneg
-  convert hz using 1
-  ipra_simps
-  ring
+    (h : Γ ⊢[PRAAx] zle (ZT.ofNat one) (QuadraticRationalEmbedding.crossNumerator r q)) : Γ ⊢[PRAAx] rationalLess q r :=
+  le_of_nonneg (by have hz := nn_zsl h; rw [zsl_def,cross_value,ZT.toZ_ofNat] at hz; convert hz using 1; ipra_simps; ring)
 
 theorem scalar_zero_reflect (q r : PTm n)
     (h : Γ ⊢[PRAAx] QuadraticRationalSignDispatch.scalarTag (scalarDifference q r) ≐ zero) : Γ ⊢[PRAAx] RationalArgmin.rationalEq q r :=
@@ -154,13 +149,18 @@ theorem scalar_nonstrict_iff (h B D q r b : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hq : Γ ⊢[PRAAx] height q b) (hr : Γ ⊢[PRAAx] height r b) (hb : Γ ⊢[PRAAx] le (amp b) B) : Γ ⊢[PRAAx]
     Fm.iff (QuadraticTowerDifferenceIdentities.equivalent h B D (scalarArray h q) (scalarArray h r) ⋎
       QuadraticTowerDifferenceIdentities.less h B D (scalarArray h q) (scalarArray h r)) (RationalArgmin.rationalLE q r) := by
-  refine .andI (.impI ?_) (.impI ?_)
-  · refine .orE Prf.hyp0 ?_ ?_
-    · exact RationalArgmin.eq_le (.impE (.andE₁ (scalar_equality_iff h B D q r b hB.wk.wk hq.wk.wk hr.wk.wk hb.wk.wk)) Prf.hyp0)
-    · exact le_of_lt (.impE (.andE₁ (scalar_order_iff h B D q r b hB.wk.wk hq.wk.wk hr.wk.wk hb.wk.wk)) Prf.hyp0)
-  · refine .orE (lt_or_eq_of_le Prf.hyp0) ?_ ?_
-    · exact .orI₂ (.impE (.andE₂ (scalar_order_iff h B D q r b hB.wk.wk hq.wk.wk hr.wk.wk hb.wk.wk)) Prf.hyp0)
-    · exact .orI₁ (.impE (.andE₂ (scalar_equality_iff h B D q r b hB.wk.wk hq.wk.wk hr.wk.wk hb.wk.wk)) Prf.hyp0)
+  have heq := scalar_equality_iff h B D q r b hB hq hr hb
+  have hlt := scalar_order_iff h B D q r b hB hq hr hb
+  dsimp only [Fm.iff]
+  ipra_split
+  · ipra_enter [hp] with [heq, hlt]
+    ipra_rcases hp as h0 | h1 with [heq, hlt]
+    · exact RationalArgmin.eq_le (.impE heq.andE₁ h0)
+    · exact le_of_lt (.impE hlt.andE₁ h1)
+  · ipra_enter [hp] with [heq, hlt]
+    ipra_rcases lt_or_eq_of_le hp as h0 | h1 with [heq, hlt]
+    · exact .orI₂ (.impE hlt.andE₂ h0)
+    · exact .orI₁ (.impE heq.andE₂ h1)
 
 def output (h B D q r : PTm n) : PTm n := pairT (difference h (scalarArray h q) (scalarArray h r))
   (pairT (signDifference h B D (scalarArray h q) (scalarArray h r))
@@ -170,7 +170,7 @@ def run (h B D q r : PTm n) : PTm n := PTm.app outputF ![h,B,D,q,r]
 ipra_subst output
 ipra_subst run
 theorem program_at (h B D q r : PTm n) : Γ ⊢[PRAAx] run h B D q r ≐ output h B D q r := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) ![h,B,D,q,r]
+  ipra_eval [run, outputF]
 theorem returned_array (h B D q r : PTm n) : Γ ⊢[PRAAx] fstT (run h B D q r) ≐ difference h (scalarArray h q) (scalarArray h r) :=
   (program_at h B D q r).fstE
 theorem returned_tail (h B D q r : PTm n) : Γ ⊢[PRAAx] sndT (run h B D q r) ≐
@@ -189,18 +189,14 @@ theorem returned_differences (h B D q r : PTm n) : Γ ⊢[PRAAx] sndT (sndT (snd
 
 theorem returned_equality_iff (h B D q r b : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hq : Γ ⊢[PRAAx] height q b) (hr : Γ ⊢[PRAAx] height r b) (hb : Γ ⊢[PRAAx] le (amp b) B) : Γ ⊢[PRAAx]
-    Fm.iff (fstT (sndT (run h B D q r)) ≐ zero) (RationalArgmin.rationalEq q r) :=
-  .andI (.impI (.impE (.andE₁ (scalar_equality_iff h B D q r b hB.wk hq.wk hr.wk hb.wk))
-    ((returned_forward h B D q r).eqSymm.eqTrans Prf.hyp0)))
-    (.impI ((returned_forward h B D q r).eqTrans
-      (.impE (.andE₂ (scalar_equality_iff h B D q r b hB.wk hq.wk hr.wk hb.wk)) Prf.hyp0)))
+    Fm.iff (fstT (sndT (run h B D q r)) ≐ zero) (RationalArgmin.rationalEq q r) := by
+  ipra_rw [returned_forward h B D q r]
+  exact scalar_equality_iff h B D q r b hB hq hr hb
 theorem returned_order_iff (h B D q r b : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hq : Γ ⊢[PRAAx] height q b) (hr : Γ ⊢[PRAAx] height r b) (hb : Γ ⊢[PRAAx] le (amp b) B) : Γ ⊢[PRAAx]
-    Fm.iff (fstT (sndT (sndT (run h B D q r))) ≐ one) (rationalLess q r) :=
-  .andI (.impI (.impE (.andE₁ (scalar_order_iff h B D q r b hB.wk hq.wk hr.wk hb.wk))
-    ((returned_reverse h B D q r).eqSymm.eqTrans Prf.hyp0)))
-    (.impI ((returned_reverse h B D q r).eqTrans
-      (.impE (.andE₂ (scalar_order_iff h B D q r b hB.wk hq.wk hr.wk hb.wk)) Prf.hyp0)))
+    Fm.iff (fstT (sndT (sndT (run h B D q r))) ≐ one) (rationalLess q r) := by
+  ipra_rw [returned_reverse h B D q r]
+  exact scalar_order_iff h B D q r b hB hq hr hb
 
 theorem actual_scalar_array_difference_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
     (difference (var 0) (scalarArray (var 0) (var 1)) (scalarArray (var 0) (var 2)) ≐ scalarArray (var 0) (scalarDifference (var 1) (var 2))) :=
