@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Optimization.Aggregates.AggregateApproximatePointMap
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual optimization on a produced approximate image
@@ -43,17 +44,12 @@ theorem lifted_at (g : PR 3) (q p c x : PTm n) : Γ ⊢[PRAAx]
 theorem lifted_contract (g : PR 3) (e C D c x : PTm n)
     (h : Γ ⊢[PRAAx] AggregateOptimization.mapContract g e C D x) : Γ ⊢[PRAAx]
     AggregateOptimization.mapContract (liftObjective g) e C D (data c x) := by
-  refine .allI (.impI ?_)
-  let Δ := (RationalHausdorff.pointRadius (AggregateOptimization.argument 0 (var 0))
-    (AggregateOptimization.argument 1 (var 0)) (Syn.shift e) (AggregateOptimization.argument 4 (var 0))
-    (AggregateOptimization.argument 5 (var 0))) :: Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] AggregateOptimization.mapContract g (Syn.shift e) (Syn.shift C) (Syn.shift D) (Syn.shift x) := by
-    simpa [Δ,Fm.shift,Syn.shift] using h.shift.wk
+  ipra_enter [hpt] with [h]
   have actual := AggregateOptimization.mapContract_at g (Syn.shift e) (Syn.shift C) (Syn.shift D) (Syn.shift x)
     (AggregateOptimization.argument 0 (var 0)) (AggregateOptimization.argument 1 (var 0))
     (AggregateOptimization.argument 2 (var 0)) (AggregateOptimization.argument 3 (var 0))
-    (AggregateOptimization.argument 4 (var 0)) (AggregateOptimization.argument 5 (var 0)) h' Prf.hyp0
-  simpa [Δ,Syn.shift] using RationalValueBounds.radius_congr
+    (AggregateOptimization.argument 4 (var 0)) (AggregateOptimization.argument 5 (var 0)) h hpt
+  simpa [Syn.shift] using RationalValueBounds.radius_congr
     (lifted_at g _ _ (Syn.shift c) (Syn.shift x)).eqSymm
     (lifted_at g _ _ (Syn.shift c) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _) actual
 
@@ -65,9 +61,7 @@ ipra_subst valuesAgree [Syn.subst_shift, Syn.shift_subst]
 
 theorem agree_at (v w : PR 2) (K x y i : PTm n) (h : Γ ⊢[PRAAx] valuesAgree v w K x y)
     (hi : Γ ⊢[PRAAx] le i K) : Γ ⊢[PRAAx] RationalArgmin.value v i x ≐ RationalArgmin.value w i y := by
-  have a : Γ ⊢[PRAAx] le i K ⟶ RationalArgmin.value v i x ≐ RationalArgmin.value w i y := by
-    simpa [valuesAgree] using h.allE i
-  exact .impE a hi
+  ipra_elim h at i with [hi] using [valuesAgree]
 
 theorem selected_transport (v w : PR 2) (K x y : PTm n) (h : Γ ⊢[PRAAx] valuesAgree v w K x y) :
     Γ ⊢[PRAAx] RationalArgmin.selected v K x ≐ RationalArgmin.selected w K y := by
@@ -130,19 +124,14 @@ theorem image_minimum_index (S : PR 2) (f g : PR 3) (s c x : PTm n)
   let K := pred (length (sample S (s+c) x))
   have agree : Γ ⊢[PRAAx] valuesAgree (AggregateOptimization.stageValues (nameF S f) (liftObjective g))
       (pullbackF S f g) K (pairT s (data c x)) (pullbackData s c x) := by
-    refine .allI (.impI ?_)
-    let Δ := le (var 0) (Syn.shift K) :: Γ.map Fm.shift
-    have len : Δ ⊢[PRAAx] length (sample S (Syn.shift s+Syn.shift c) (Syn.shift x)) ≐
-        succ (pred (length (sample S (Syn.shift s+Syn.shift c) (Syn.shift x)))) :=
-      AnalyticNumberTheory.Primes.eq_succ_pred ((eq_add_of_le
-        (AggregateEquality.nonempty_at S (Syn.shift s+Syn.shift c) (Syn.shift x)
-          (by simpa [Δ,Fm.shift,Syn.shift] using hS.shift.wk))).eqTrans (by ipra_ring))
-    have hk : Δ ⊢[PRAAx] le (var 0) (pred (length (sample S (Syn.shift s+Syn.shift c) (Syn.shift x)))) := by
-      simpa only [Δ,K,Syn.shift,PTm.subst_pred,Foundations.SequenceComposition.subst_length,AggregateEquality.subst_sample,PTm.subst_add] using (Prf.hyp0 : Δ ⊢[PRAAx] le (var 0) (Syn.shift K))
-    have hi : Δ ⊢[PRAAx] lt (var 0) (length (sample S (Syn.shift s+Syn.shift c) (Syn.shift x))) :=
-      le_congr (.eqRefl _) len.eqSymm
-        ((succ_monus_succ (var 0) (pred (length (sample S (Syn.shift s+Syn.shift c) (Syn.shift x))))).eqTrans hk)
-    simpa [Δ,K,Syn.shift] using (image_stage_value S f g (Syn.shift s) (Syn.shift c) (Syn.shift x) (var 0) hi).eqTrans
+    ipra_enter [hk] with [hS]
+    have len := AnalyticNumberTheory.Primes.eq_succ_pred ((eq_add_of_le
+      (AggregateEquality.nonempty_at S (Syn.shift s+Syn.shift c) (Syn.shift x) hS)).eqTrans (by ipra_ring))
+    have hk' : le (var 0) (Syn.shift K) :: Γ.map Fm.shift ⊢[PRAAx]
+        le (var 0) (pred (length (sample S (Syn.shift s+Syn.shift c) (Syn.shift x)))) := by
+      simpa only [K,Syn.shift,PTm.subst_pred,Foundations.SequenceComposition.subst_length,AggregateEquality.subst_sample,PTm.subst_add] using hk
+    have hi := le_congr (.eqRefl _) len.eqSymm ((succ_monus_succ _ _).eqTrans hk')
+    simpa [K,Syn.shift] using (image_stage_value S f g (Syn.shift s) (Syn.shift c) (Syn.shift x) (var 0) hi).eqTrans
       (pullback_at S f g (var 0) (Syn.shift s) (Syn.shift c) (Syn.shift x)).eqSymm
   have horizon := congrPred (image_length (Γ := Γ) S f s c x)
   exact (congrAp2 (RationalArgmin.selectedF (AggregateOptimization.stageValues (nameF S f) (liftObjective g))) horizon (.eqRefl _)).eqTrans

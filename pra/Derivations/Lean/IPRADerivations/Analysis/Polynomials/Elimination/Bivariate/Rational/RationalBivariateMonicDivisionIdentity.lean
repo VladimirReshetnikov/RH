@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Rational.Ratio
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Rational.RationalBivariatePolynomialProductGaussianEmbedding
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalPolynomialMonicHornerQuotientGaussianEmbedding
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Rational.RationalBivariateGridCoefficients
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The actual stored original rational monic-division identity
@@ -103,22 +104,11 @@ theorem reconstructed_coefficient_well_formed (F H m a c N r s : PTm n)
 
 theorem rectangle (F H m a c N : PTm n) (h : Γ ⊢[PRAAx] input F H m a c N) : Γ ⊢[PRAAx]
     RationalBivariateGridCoefficients.rectangleEqual (original H m a c N) (reconstructed F H m a c N) (xBound a c N) (yBound m N) := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let F' := Syn.shift (Syn.shift F)
-  let H' := Syn.shift (Syn.shift H)
-  let m' := Syn.shift (Syn.shift m)
-  let a' := Syn.shift (Syn.shift a)
-  let c' := Syn.shift (Syn.shift c)
-  let N' := Syn.shift (Syn.shift N)
-  let Δ := le (var 0) (yBound m' N') :: le (var 1) (xBound a' c' N') :: (Γ.map Fm.shift).map Fm.shift
-  have source : Δ ⊢[PRAAx] input F' H' m' a' c' N' := by
-    simpa [Δ,F',H',m',a',c',N',Fm.shift,Syn.shift] using h.shift.shift.wk.wk
+  ipra_enter [_hx, _hy] with [h]
   have actual := RationalGaussianEmbedding.rational_equal_of_embed _ _
-    (embed_congr (equality_at F' H' m' a' c' N' (RationalBivariateGridCoefficients.gridPoint (var 1))
-      (RationalBivariateGridCoefficients.gridPoint (var 0)) source))
-  simpa only [Δ,F',H',m',a',c',N',List.map_cons,Fm.shift,subst_le,Syn.shift,subst_xBound,subst_yBound,
-    subst_original,subst_reconstructed,RationalBivariateGridCoefficients.observation,
-    Syn.subst_var,Syn.shift_var,Fin.succ_zero_eq_one] using actual
+    (embed_congr (equality_at _ _ _ _ _ _ (RationalBivariateGridCoefficients.gridPoint (var 1))
+      (RationalBivariateGridCoefficients.gridPoint (var 0)) h))
+  simpa only [RationalBivariateGridCoefficients.observation] using actual
 
 theorem coefficient_identity (F H m a c N r s : PTm n) (h : Γ ⊢[PRAAx] input F H m a c N)
     (hr : Γ ⊢[PRAAx] le r (yBound m N)) (hs : Γ ⊢[PRAAx] le s (xBound a c N)) : Γ ⊢[PRAAx]
@@ -135,18 +125,8 @@ theorem coefficient_field_identity (F H m a c N r s : PTm n) (h : Γ ⊢[PRAAx] 
 
 theorem literal_coefficients (F H m a c N : PTm n) (h : Γ ⊢[PRAAx] input F H m a c N) : Γ ⊢[PRAAx]
     RationalBivariateGridCoefficients.literalCoefficientsEqual (original H m a c N) (reconstructed F H m a c N) (xBound a c N) (yBound m N) := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let F' := Syn.shift (Syn.shift F)
-  let H' := Syn.shift (Syn.shift H)
-  let m' := Syn.shift (Syn.shift m)
-  let a' := Syn.shift (Syn.shift a)
-  let c' := Syn.shift (Syn.shift c)
-  let N' := Syn.shift (Syn.shift N)
-  let Δ := le (var 0) (xBound a' c' N') :: le (var 1) (yBound m' N') :: (Γ.map Fm.shift).map Fm.shift
-  have source : Δ ⊢[PRAAx] input F' H' m' a' c' N' := by simpa [Δ,F',H',m',a',c',N',Fm.shift,Syn.shift] using h.shift.shift.wk.wk
-  simpa only [Δ,F',H',m',a',c',N',List.map_cons,Fm.shift,subst_le,Syn.shift,subst_xBound,subst_yBound,
-    subst_original,subst_reconstructed,Syn.subst_var,Syn.shift_var,Fin.succ_zero_eq_one] using
-    coefficient_identity F' H' m' a' c' N' (var 1) (var 0) source Prf.hyp1 Prf.hyp0
+  ipra_enter [hy, hx] with [h]
+  exact coefficient_identity _ _ _ _ _ _ (var 1) (var 0) h hy hx
 
 
 theorem original_length (H m a c N : PTm n) : Γ ⊢[PRAAx] length (original H m a c N) ≐ succ (yBound m N) :=

@@ -4,6 +4,7 @@ import IPRADerivations.Analysis.Gamma.EulerProducts.LogGamma.NamedValues.Gaussia
 import IPRADerivations.Analysis.Gamma.Digamma.GaussianGammaDigammaSeries
 import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaProductPascal
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.GaussianNamedAddRate
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The two digamma series on the positive rational axis
@@ -101,12 +102,9 @@ theorem row_agrees (A D k : PTm n) (h : Γ ⊢[PRAAx] realSource A D) :
 theorem reciprocal_sum_agrees (A D N : PTm n) (h : Γ ⊢[PRAAx] realSource A D) :
     Γ ⊢[PRAAx] reciprocalSum A zero D zero N ≐ realSum A D N := by
   apply GaussianRationalFiniteSum.sum_congr_bounded rowBody realBody N (argument A zero D zero) (pairT A D)
-  refine .allI (.impI ?_)
-  let s (x : PTm n) := Syn.shift x
-  have hs : Γ.map Fm.shift ⊢[PRAAx] realSource (s A) (s D) := by
-    simpa [s,Fm.shift,Syn.shift,GaussianStirlingGammaLogarithm.source] using h.shift
-  simpa only [termsEqual,s,Syn.shift,subst_argument,subst_pairT,ConciseIPRA.PTm.subst_zero] using
-    row_agrees (s A) (s D) (var 0) hs.wk
+  ipra_enter [_hi] with [h]
+  simpa only [termsEqual,subst_argument,subst_pairT,ConciseIPRA.PTm.subst_zero] using
+    row_agrees _ _ (var 0) h
 
 theorem correction_endpoint (A D N : PTm n) (h : Γ ⊢[PRAAx] realSource A D) :
     Γ ⊢[PRAAx] complexPart A zero D zero N ≐
@@ -187,14 +185,10 @@ private theorem slope_observations (A D p q : PTm n) (h : Γ ⊢[PRAAx] realSour
 theorem original_gamma_derivative_over_gamma (A D : PTm n) (h : Γ ⊢[PRAAx] realSource A D) :
     Γ ⊢[PRAAx] crossEquivalent complexF realF (complexData A zero D zero) (realData A D) := by
   have direct : Γ ⊢[PRAAx] crossEquivalent slopeF realF (slopeData A zero D zero) (realData A D) := by
-    refine .allI (.allI ?_)
-    let Δ := (Γ.map Fm.shift).map Fm.shift
-    let s (v : PTm n) := Syn.shift (Syn.shift v)
-    have hs : Δ ⊢[PRAAx] realSource (s A) (s D) := by
-      simpa [Δ,s,Fm.shift,Syn.shift,GaussianStirlingGammaLogarithm.source] using h.shift.shift
-    simpa only [crossEquivalent,Δ,s,Syn.shift,GaussianLogGammaEulerReciprocalSlopeCofinal.canonicalData,
+    ipra_enter [] with [h]
+    simpa only [crossEquivalent,GaussianLogGammaEulerReciprocalSlopeCofinal.canonicalData,
       GaussianLogGammaEulerReciprocalSlopeCofinal.subst_data,GaussianLogGammaEulerResidualRadius.subst_radius,
-      GaussianGammaDigammaNative.subst_data,ConciseIPRA.PTm.subst_zero] using slope_observations (s A) (s D) (var 1) (var 0) hs
+      GaussianGammaDigammaNative.subst_data,ConciseIPRA.PTm.subst_zero] using slope_observations _ _ (var 1) (var 0) h
   have literal := GaussianLogGammaEulerDigammaFractionsCofinal.cofinal_equivalent A zero D zero (half_plane A D h)
   exact cross_trans complexF slopeF realF _ _ _ (cross_symm slopeF complexF _ _ literal) direct
 

@@ -2,6 +2,8 @@ import IPRADerivations.Analysis.Trigonometry.Arctangent.Extension.GaussianArctan
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Inverse.Correctness.GaussianArctangentInverseForward
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Comparisons.GaussianArctangentSlope
 import IPRADerivations.Analysis.Names.Rates.Order.GaussianNamedRealOrderTransport
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # The range of the actual named arctangent extension
@@ -80,9 +82,8 @@ private theorem total_monotone_to_end (j M L : PTm n)
   have h := (GaussianArctangentSlope.finite_slope j k M L hsrc (le_congr e.eqSymm (.eqRefl _) (le_refl M))).andE₁
   have te : Γ ⊢[PRAAx] total (j+k) M L ≐ total M M L :=
     congrAp2 (sumF BaselQuadrature.Qb) e (.eqRefl _)
-  have order : Γ ⊢[PRAAx] le (two*M*total j M L) (two*M*total M M L) :=
-    le_congr (.eqRefl _) (congrMul (.eqRefl _) te)
-      (le_trans (le_add_left (two*M*total j M L) (k*fact L)) h)
+  have order : Γ ⊢[PRAAx] le (two*M*total j M L) (two*M*total M M L) := by
+    ipra_le sl h + 𝔞 k * 𝔞 (fact L) using simp only [natEq te]; ring
   exact positive_cancel (positive_product _ _ (le_succ_self one) hsrc.andE₁) order
 
 private theorem unit_observation_at_mesh (M : PTm n) :
@@ -108,9 +109,8 @@ private theorem partial_unit_upper (p A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   have hL : Γ ⊢[PRAAx] source M L := .andI hM (le_refl _)
   have hF := GaussianRationalPolynomialExponential.factorial_positive (Γ := Γ) L
   have hj : Γ ⊢[PRAAx] le j M := le_mul_mono hA (le_refl N)
-  have hc : Γ ⊢[PRAAx] le (fact L*(two*total j M L)) ((two*total M M L)*fact L) :=
-    le_congr (.eqRefl _) (mul_comm _ _)
-      (le_mul_mono (le_refl (fact L)) (le_mul_mono (le_refl two) (total_monotone_to_end j M L hL hj)))
+  have hc : Γ ⊢[PRAAx] le (fact L*(two*total j M L)) ((two*total M M L)*fact L) := by
+    ipra_le 2 * 𝔞 (fact L) * sl (total_monotone_to_end j M L hL hj)
   have order : Γ ⊢[PRAAx] rationalLE a b :=
     comparison_of_cleared _ _ _ _ _ _ hF hF (prefix_represents j M L) (prefix_represents M M L) hc
   have refined := finite_refinement one one N B (le_refl one) (le_refl one) hN hB
@@ -177,11 +177,9 @@ theorem upper_at (f : PR 2) (p q x z : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) :
 
 theorem inverse_input (f : PR 2) (x z : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) :
     Γ ⊢[PRAAx] input (nameF f) x z := by
-  refine .andI (name_regular f x hf) (.andI (.allI (.allI ?_)) (.allI (.allI ?_)))
-  · exact lower_at f (var 1) (var 0) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift z))
-  · have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift (Syn.shift x)) := by
-      simpa [Fm.shift, Syn.shift] using hf.shift.shift
-    exact upper_at f (var 1) (var 0) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift z)) hs
+  refine .andI (name_regular f x hf) (.andI (.allI (.allI (lower_at f (var 1) (var 0) _ _))) ?_)
+  ipra_enter [] with [hf]
+  exact upper_at f (var 1) (var 0) _ _ hf
 
 theorem actual_arctangent_extension_inverse_input_closed (f : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2

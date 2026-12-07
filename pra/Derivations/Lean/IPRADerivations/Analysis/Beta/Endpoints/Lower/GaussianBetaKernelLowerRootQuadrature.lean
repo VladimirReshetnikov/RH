@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Polynomials.RootFinding.GaussianLowerRootQuadrat
 import IPRADerivations.Analysis.Beta.Endpoints.Lower.GaussianBetaKernelLowerTransformedPower
 import IPRADerivations.Analysis.Beta.CompactKernels.Regularity.GaussianBetaKernelCompactModulus
 import IPRADerivations.Analysis.Euler.PositiveAxis.LowerBounds.Tails.GaussianEulerLowerTailFiniteBudget
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Original finite beta quadrature on the unchanged lower-root partition
@@ -149,33 +150,25 @@ theorem original_panel_rows (i s z R B H p q k N : PTm n) (hi : Γ ⊢[PRAAx] lt
       (GaussianEulerLowerBlockWeight.rowNumerator (rootDenominator H q (succ k) R) (pw (rootDenominator H q (succ k) R) k)
         (pw (rootNumerator (succ i) H p q) k) (stepScale p q k) (lipschitz q k R) (unit s))
       (GaussianEulerLowerBlockWeight.rowDenominator (rootDenominator H q (succ k) R) (pw (rootNumerator (succ i) H p q) k) (unit s)) := by
-  refine .allI (.impI ?_)
-  have hi' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift i) (Syn.shift H) := by simpa [Fm.shift,Syn.shift] using hi.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift H) (Syn.shift p) (Syn.shift q) (Syn.shift k) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using h.shift
-  have hH := hs.andE₂.andE₁
-  have hpq := hs.andE₂.andE₂.andE₁
-  have hN := hs.andE₂.andE₂.andE₂
+  ipra_enter [hj] with [hi, h]
+  have hH := h.andE₂.andE₁
+  have hpq := h.andE₂.andE₂.andE₁
+  have hN := h.andE₂.andE₂.andE₂
   have hW := width_positive (Syn.shift H) (Syn.shift p) (Syn.shift q) (Syn.shift k) hH hpq
-  let Δ := lt (var 0) (Syn.shift (panelWidth i H p q (succ k))) :: Γ.map Fm.shift
-  have widthEq : Syn.shift (panelWidth i H p q (succ k)) = panelWidth (Syn.shift i) (Syn.shift H) (Syn.shift p) (Syn.shift q) (succ (Syn.shift k)) := by simp [Syn.shift,panelWidth]
-  have hj : Δ ⊢[PRAAx] lt (var 0) (panelWidth (Syn.shift i) (Syn.shift H) (Syn.shift p) (Syn.shift q) (succ (Syn.shift k))) := by
-    rw [← widthEq]
-    exact Prf.hyp0
-  have rowBound := actual_row_norm_bound (Γ := Δ) (Syn.shift i) (var 0) (Syn.shift s) (Syn.shift H) (Syn.shift p) (Syn.shift q) (Syn.shift k)
-    (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hH.wk (le_of_lt hpq).wk hi'.wk
-    hj hW.wk hs.andE₁.wk hN.wk
-  have actual := GaussianLowerRootQuadratureBound.literal_panel_row (Γ := Δ) evaluatorF (Syn.shift i) (var 0) (Syn.shift s) (Syn.shift H)
-    (Syn.shift p) (Syn.shift q) (Syn.shift k) (Syn.shift R) (sampleDataBeta (Syn.shift z) (Syn.shift B) (Syn.shift N))
-  simpa [Δ,GaussianUniformFiniteSumBound.summandsBounded,panelWidth,stepScale,Syn.shift] using
-    bound_congr actual.eqSymm (.eqRefl _) (.eqRefl _) rowBound
+  have rowBound := actual_row_norm_bound (Syn.shift i) (var 0) (Syn.shift s) (Syn.shift H) (Syn.shift p) (Syn.shift q) (Syn.shift k)
+    (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hH (le_of_lt hpq) hi
+    (by simpa [Syn.shift,panelWidth] using hj) hW h.andE₁ hN
+  simpa [GaussianUniformFiniteSumBound.summandsBounded,panelWidth,stepScale,Syn.shift] using
+    bound_congr (GaussianLowerRootQuadratureBound.literal_panel_row evaluatorF (Syn.shift i) (var 0) (Syn.shift s) (Syn.shift H)
+      (Syn.shift p) (Syn.shift q) (Syn.shift k) (Syn.shift R) (sampleDataBeta (Syn.shift z) (Syn.shift B) (Syn.shift N))).eqSymm
+      (.eqRefl _) (.eqRefl _) rowBound
 
 theorem generic_source (s z R B H p q k N : PTm n) (h : Γ ⊢[PRAAx] source z R B H p q k N) : Γ ⊢[PRAAx]
     GaussianLowerRootQuadratureBound.source evaluatorF s H p q k R (lipschitz q k R) (sampleDataBeta z B N) := by
   have rows : Γ ⊢[PRAAx] GaussianLowerRootQuadratureBound.panelRows evaluatorF s H p q k R (lipschitz q k R) (sampleDataBeta z B N) := by
-    refine .allI (.impI ?_)
-    have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift H) (Syn.shift p) (Syn.shift q) (Syn.shift k) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using h.shift
+    ipra_enter [hi] with [h]
     simpa [GaussianLowerRootQuadratureBound.panelRows,Syn.shift] using
-      original_panel_rows (var 0) (Syn.shift s) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift H) (Syn.shift p) (Syn.shift q) (Syn.shift k) (Syn.shift N) Prf.hyp0 hs.wk
+      original_panel_rows (var 0) (Syn.shift s) _ _ _ _ _ _ _ _ hi h
   exact .andI h.andE₂.andE₁ (.andI (le_of_lt h.andE₂.andE₂.andE₁)
     (.andI (width_positive H p q k h.andE₂.andE₁ h.andE₂.andE₂.andE₁) rows))
 
