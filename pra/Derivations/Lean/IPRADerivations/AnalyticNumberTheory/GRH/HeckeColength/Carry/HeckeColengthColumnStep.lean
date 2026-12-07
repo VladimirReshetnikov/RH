@@ -67,7 +67,6 @@ theorem monic_prescribed_column_step_at (p D S A n c e H i l : PTm k)
       rem (entry (cell (scaledCarryTable P C A a n c) i c) l) a ≐ zero) := by
   intro q F C P a Z reduced hl
   let Q := modulus P
-  let d := width P
   let r := choosePivot P C Z n
   let B := scaledCarryTable P C A a n c
   have hp : Γ ⊢[PRAAx] le two p := (prime_of_test hpc).andE₁

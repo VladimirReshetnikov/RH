@@ -170,7 +170,6 @@ theorem report_contour (m J L rightHeight D s : PTm n) (e : Fin n → ℕ) (H Y 
   let ids := Finset.range (termValue (length R) e)
   let α := fun i => readGaussian (entry R (num i)) e
   let leadingValue := readGaussian (leading m J k) e
-  let q := 4*termValue m e+1
   let jMax := termValue J e
   let N := meshDivisions ids.card jMax Y
   let M := horizontalDivisions ids.card

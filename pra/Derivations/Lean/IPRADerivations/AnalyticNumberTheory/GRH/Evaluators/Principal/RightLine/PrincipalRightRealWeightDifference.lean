@@ -131,7 +131,6 @@ theorem real_weight_forward (K p N S D B : PTm n)
   let DD := D*D
   let U := unit p
   let e := correctionClock p N D
-  let E := weightSample e N one D
   have hP : Γ ⊢[PRAAx] le one P := pw_one_le hN two
   have hDD := positive_product D D hD hD
   have hA : Γ ⊢[PRAAx] le one A := positive_product _ _ hDD hP

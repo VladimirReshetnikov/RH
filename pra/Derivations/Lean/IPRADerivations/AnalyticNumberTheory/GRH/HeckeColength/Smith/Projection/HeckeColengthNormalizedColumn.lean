@@ -135,7 +135,6 @@ theorem normalized_source_coordinate_nonzero (p a D Z n i l : PTm k)
     (divides : Γ ⊢[PRAAx] rem (entry (entry Z i) l) a ≐ zero)
     (next : Γ ⊢[PRAAx] neg (rem (entry (entry Z i) l) (p*a) ≐ zero)) :
     Γ ⊢[PRAAx] neg (rem (entry (entry (normalizedSourceColumn a D Z n) i) l) p ≐ zero) := by
-  let M := entry (entry (normalizedSourceColumn a D Z n) i) l
   let X := entry (entry Z i) l
   ipra_enter [proof] with [hp, ha, hi, hl, divides, next]
   have read := (entry_congr (normalized_source_column_row a D Z n i hi) (.eqRefl l)).eqTrans

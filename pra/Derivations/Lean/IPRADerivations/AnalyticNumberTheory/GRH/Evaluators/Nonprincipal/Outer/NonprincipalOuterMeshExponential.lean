@@ -57,7 +57,6 @@ private theorem mesh_budget_at (f : ℕ) (N Q a : PTm n) (hN : Γ ⊢[PRAAx] le 
       fraction (pw (Q+k) a*(Q+k)*gainNumeratorAt f Q k) (pw Q a*Q*gainDenominatorAt f Q k) ≐
       fraction (pw N (succ a)*gainNumeratorAt f Q k) (gainDenominatorAt f Q k) := by
   let k := meshLength N Q
-  let P := gainNumeratorAt f Q k
   let D := gainDenominatorAt f Q k
   have hd := gain_den_positive_at (Γ := Γ) f Q k
   have hDen : Γ ⊢[PRAAx] le one (pw Q a*Q*D) :=

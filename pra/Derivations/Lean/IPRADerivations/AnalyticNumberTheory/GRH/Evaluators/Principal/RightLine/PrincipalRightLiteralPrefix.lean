@@ -122,7 +122,6 @@ theorem literal_mixed_adjacent_against_normalized (q J L S H j X K p T : PTm n)
       (T*(two*C+(X*num 18)*Q)) (Q*U) := by
   intro U Q C
   let i := two*T
-  let den := Q*U
   have hQ := positive_product (Γ := Γ) _ _ (Common.one_le_succ (num 63)) hX
   have hU := unit_positive (Γ := Γ) (sourcePhaseClock q J L)
   have hden := positive_product _ _ hQ hU

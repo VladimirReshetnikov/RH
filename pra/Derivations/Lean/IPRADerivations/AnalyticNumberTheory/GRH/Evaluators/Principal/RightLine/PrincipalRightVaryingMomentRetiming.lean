@@ -105,7 +105,6 @@ theorem weighted_euler_row_later (q l l' K K' p p' a b u v den N B k s : PTm n)
       (qmul (power (logSample l' N) k) (qmul (logWeight l' N) (unitDirichletRow q K' p' N a b u v den)))
       (qmul (power (logSample l N) k) (qmul (logWeight l N) (unitDirichletRow q K p N a b u v den)))
       (rowBudget B k) (unit s) := by
-  let A := unitDirichletRow q K p N a b u v den
   let A' := unitDirichletRow q K' p' N a b u v den
   have hS := unit_positive (Γ := Γ) s
   have near := dirichlet_later q K K' p p' a b u v den N s hN hb hden

@@ -45,8 +45,6 @@ theorem right_strip_split_transfer (q J L S H i j : PTm n)
     Γ ⊢[PRAAx] distanceBounded (principalRow q J L z) (scheduledPrincipalRow q J L z)
       (splitTransferCost q J) (unit (succ t)) := by
   intro t z
-  let C := source q J (succ t)
-  let P := splitBuffer q J t
   let D := unit (succ t)
   let B : PTm n := num 8
   let r := reciprocal (qsub z (pole J))

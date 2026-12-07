@@ -135,7 +135,6 @@ theorem center_lower (q J H S j R k : PTm n)
   let F := regularizingFactor A z
   let U := rawCorrected X q K p a T u v T A z
   let P := qmul W F
-  let V := boundaryValue q X (weightedPhase K p a T u v T X)
   have hE : Γ ⊢[PRAAx] le one E := Common.one_le_succ _
   have hT := positive_product _ _ hS hE
   have sup : Γ ⊢[PRAAx] le S T := le_congr (Common.mul_one_right S) (.eqRefl _) (mul_le_mul_left S hE)

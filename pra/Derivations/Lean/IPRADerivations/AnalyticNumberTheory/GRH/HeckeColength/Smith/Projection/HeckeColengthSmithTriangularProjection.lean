@@ -178,7 +178,6 @@ theorem monic_smith_paid_emitted_diagonal_at (p D S A n U H W t l : PTm k)
   let cols := smithColumnPrefix P C p cap A n U t
   let orig := residueMatrixProductRect P C B A n n
   let L := smithRowMatrix P C M r c w
-  let V := residueMatrixProductRect P C L B w n
   let Y := residueMatrixProductRect P C L orig w n
   have hq : Γ ⊢[PRAAx] le two q := le_trans (prime_of_test hpc).andE₁ (le_base_pw (Order.lt_succ_of_le (zero_le H)))
   have fit := lift_monic_word_lt p q D (firstMonicIrreducibleWord p D) (le_trans le_one_two hq)

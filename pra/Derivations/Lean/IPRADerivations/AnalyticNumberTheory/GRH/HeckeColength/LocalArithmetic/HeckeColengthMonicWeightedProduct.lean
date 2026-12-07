@@ -123,7 +123,6 @@ theorem monic_raw_product_weighted (w f v g : PTm 2) (q D F S A N x y : PTm k)
       let S' := Syn.shift S
       let a := inst2 w i x'
       let V := inst2 f i x'
-      let Y := inst2 g i y'
       have pos : Γ ⊢[PRAAx] le one q₀ := raw_packet_modulus_positive q D C S hq
       have pos' : Δ ⊢[PRAAx] le one q₀' := (Order.shift_one_le pos).wk.wk
       have known := values.allOpen.wk.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt i (Syn.shift N))

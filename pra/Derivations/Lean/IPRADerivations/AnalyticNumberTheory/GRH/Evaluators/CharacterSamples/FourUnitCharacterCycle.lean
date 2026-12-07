@@ -62,7 +62,6 @@ theorem fold_at (m : ℕ) (hm : 2 ≤ m) (o c : PTm n) (ho : Γ ⊢[PRAAx] lt o 
       unitFold m (sample q o c) k := by
   intro q T
   let V := valueTable (sndT T) q (fstT T) c
-  let z := sample q o c
   have p : Γ ⊢[PRAAx] q ≐ succ (pred q) := num_pos (by omega : 1 ≤ m)
   have row (r : ℕ) (hr : r < m) := row_at (Γ := Γ) q o c (num r) p (Foundations.NumeralPrimes.num_lt hr)
   induction k with

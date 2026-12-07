@@ -55,7 +55,6 @@ theorem prescribed (q J L a b : PTm n) (hq : Γ ⊢[PRAAx] le one q) (ha : Γ �
     Γ ⊢[PRAAx] le (num 512*pw q (num 3)*(N*N)) (unit K) ⋏
       le (num 128*pw q (num 4)*rootWeight K a b F) (unit K) := by
   intro k s t F N B P K
-  let m := meshExponent q J L
   let v := majorantBits q J
   let x := binaryLength N
   let C := binaryLength (PrincipalTaylorOuterAgreement.comparisonCost q (anchor J))

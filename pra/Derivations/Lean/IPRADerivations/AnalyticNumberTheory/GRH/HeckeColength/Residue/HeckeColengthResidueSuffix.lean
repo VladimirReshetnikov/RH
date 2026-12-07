@@ -47,7 +47,6 @@ theorem residue_square_suffix_deleted_at (A o m i j : PTm k)
     Γ ⊢[PRAAx] cell (orderedResidueMinor (residueSquareSuffix A o (succ m)) m zero zero) i j ≐
       cell (residueSquareSuffix A (succ o) m) i j := by
   let B := residueSquareSuffix A o (succ m)
-  let C := residueSquareSuffix A (succ o) m
   let s := slot zero i
   let t := slot zero j
   have si := slot_after (Γ := Γ) zero i (zero_le i)

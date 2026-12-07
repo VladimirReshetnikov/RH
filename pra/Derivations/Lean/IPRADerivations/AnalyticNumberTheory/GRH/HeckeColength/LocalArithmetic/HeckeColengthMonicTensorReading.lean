@@ -48,7 +48,6 @@ theorem read_full_monic_coefficient (q d F : PTm k) (e : Fin k → ℕ)
     (hq : 1 < termValue q e) (hF : termValue F e < termValue (pw q d) e) (j : ℕ) :
     (termValue (coef q (fullWord q d F) (num j)) e : ZMod (termValue q e)) =
       (residueMonicPolynomial (termValue q e) (termValue d e) (termValue F e)).coeff j := by
-  let qv := termValue q e
   let dv := termValue d e
   have hPos : naturalTerms.Holds (le one q) e := eval_one_le q e (by omega)
   have hTwo : naturalTerms.Holds (le (num 2) q) e := (holds_le _ _ e).2 (by

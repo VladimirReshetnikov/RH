@@ -158,7 +158,6 @@ theorem monic_fixed_carry_matrix_action_at (q D F S A R a n c i j l : PTm k)
   let X := cell R i j
   let Y := cell R p j
   let V := productVector Q (productTable P C) d (cell M i p) Y
-  let B := scaleResidueRow P C H (scaledUnit P a) n p
   have qPos := raw_packet_modulus_positive q D C S (le_trans le_one_two hq)
   have cert := raw_packet_tensor_unit_certified q D C S (monic_tensor_unit_search_succeeds q D F hq hD hF)
   refine .orE (eq_or_ne i p) ?_ ?_

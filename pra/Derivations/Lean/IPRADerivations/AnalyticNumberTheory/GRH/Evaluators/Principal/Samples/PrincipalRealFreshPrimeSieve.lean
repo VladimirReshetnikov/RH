@@ -70,7 +70,6 @@ private theorem same_mask (q d i : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hp : Γ
 private theorem advance (q K a b d H : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hq : Γ ⊢[PRAAx] le one q)
     (hp : Γ ⊢[PRAAx] prime d) (fresh : Γ ⊢[PRAAx] gcd d q ≐ one)
     (prev : Γ ⊢[PRAAx] comparison q K a b d H) : Γ ⊢[PRAAx] comparison q K a b d (succ H) := by
-  let D := unit K
   let L := quo H d
   let N := succ H
   have hd := le_trans Common.one_le_two hp.andE₁

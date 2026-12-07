@@ -99,7 +99,6 @@ theorem approximation (q o a b u v den s₀ T : PTm n)
   let D := lowerDen b
   let E := accuracy b T
   let Q := quotientCost b D
-  let B := denominatorLinear b
   have hq := h.andE₁
   have ho := h.andE₂.andE₁
   have hb := h.andE₂.andE₂.andE₁

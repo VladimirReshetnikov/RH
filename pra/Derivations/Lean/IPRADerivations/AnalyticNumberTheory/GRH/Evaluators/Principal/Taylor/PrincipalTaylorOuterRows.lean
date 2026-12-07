@@ -58,7 +58,6 @@ theorem rows_with_guards (q J k H B P a b tpos tneg den : PTm n)
   let j := commonClock q J k
   let M := termCountFor q J k
   let d := pred M
-  let z := centeredQuery J a b tpos tneg den
   have one_d : Γ ⊢[PRAAx] le one d :=
     le_trans (le_trans (le_add_left one P) (le_add_right (P+one) _)) hd
   have hdm : Γ ⊢[PRAAx] le d M :=

@@ -88,7 +88,6 @@ theorem report_contour (q J L rightHeight D s : PTm n) (e : Fin n → ℕ) (H Y 
     omega
   obtain ⟨a,ha,b,hb,hcleft,hT,hleft,hhoriz,hleft_cost,hhoriz_cost⟩ :=
     select_report_lines q J k e H Y hq hq₂ hJ hk
-  let c := abscissa N a
   let T := height jMax M b
   have hlead : leadingValue ≠ 0 := leading_ne_zero_of_eval_ne_zero (s := ids) (α := α) (z := ⟨2,0⟩) <|
     eval_ne_zero_of_lower (P := reportPolynomial q J k e) hD

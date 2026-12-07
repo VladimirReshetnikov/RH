@@ -60,8 +60,6 @@ theorem uniform_quotients_at_report (q J r S H j L L' : PTm n)
   let i := two*S
   let k := succ (reportSplitStage q J L)
   let l := succ (reportSplitStage q J L')
-  let C := source q J k
-  let D := source q J l
   let K := retimingCost q J
   let p := r+binaryLength K
   let U := unit p

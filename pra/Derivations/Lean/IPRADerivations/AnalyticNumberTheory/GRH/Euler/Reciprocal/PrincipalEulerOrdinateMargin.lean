@@ -89,7 +89,6 @@ private theorem lower_with (compact : Bool) (X p K q J H S j R L z : PTm n)
   let r := (num 14 : PTm n)
   let u := j*E
   let v := T*H
-  let Q := modulus q M
   let p₀ := PrincipalFactorialEulerProduct.phaseFloor M E
   let p₂ := doublePhase M q J H S j E
   let U := target q M K p₀ (T+S) T zero zero T

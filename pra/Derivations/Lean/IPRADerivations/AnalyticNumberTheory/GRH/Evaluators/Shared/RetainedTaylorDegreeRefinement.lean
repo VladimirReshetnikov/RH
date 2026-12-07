@@ -118,7 +118,6 @@ theorem normalized_query (J z : PTm n)
     (hz : Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 128)) :
     Γ ⊢[PRAAx] bounded (ratio (outerNumerator J) (num 128) z)
       (innerNumerator J) (outerNumerator J) := by
-  let p := innerNumerator J
   let B := outerNumerator J
   let V : PTm n := num 128
   have hV : Γ ⊢[PRAAx] le one V := Common.one_le_succ (num 127)

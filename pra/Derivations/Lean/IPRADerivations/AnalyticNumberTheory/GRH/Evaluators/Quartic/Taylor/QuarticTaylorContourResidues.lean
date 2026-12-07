@@ -85,7 +85,6 @@ theorem split_report_signed_residues {ι : Type*} (ids : Finset ι) (α : ι →
     let K := smoothingKernel y Y h
     rectIntegral (fun z => phi ids α lead 0 z*K z) σ 2 (-T) T =
       -((2 : ℂ)*Real.pi*I)*(∑ i ∈ crossed ids α σ 2 (-T) T, K (α i)) := by
-  let K := smoothingKernel y Y h
   have hbox : region σ 2 (-T) T ⊆ {z : ℂ | 0 < z.re} := by
     intro z hz
     have hz₁ : σ ≤ z.re := ((mem_reProdIm.1 hz).1).1

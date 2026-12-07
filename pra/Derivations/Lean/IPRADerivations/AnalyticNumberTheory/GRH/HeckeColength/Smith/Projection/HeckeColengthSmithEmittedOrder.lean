@@ -49,7 +49,6 @@ theorem smith_emitted_exponent_le_next (P C p H A n U i : PTm k)
   let c := rem a w'
   let X := smithCrossClear P C M r c w'
   let R := orderedResidueMinor X m r c
-  let next := smithAdvance P C p H M m e V
   let actual := smithElimination P C p H A n U (succ i)
   have currentLive : Γ ⊢[PRAAx] lt i n := lt_of_lt_of_le (Order.lt_succ_of_le (le_refl i)) (le_of_lt nextLive)
   have expand := smith_elimination_width_succ P C p H A n U i currentLive

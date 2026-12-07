@@ -92,7 +92,6 @@ private theorem cutoff_to_schedule (q J k H z C s : PTm n)
   let d := pred (termCountFor q J k)
   let N := cutoff J (coefficientPrecisionFor q J k)
   let L := monus N H
-  let U := unit s
   have hU := unit_positive (Γ := Γ) s
   have length : Γ ⊢[PRAAx] N ≐ H+L := eq_add_of_le hcut
   have eval_eq : Γ ⊢[PRAAx] evaluate (table q (H+L) j A d) z ≐ evaluate (table q N j A d) z := by
@@ -125,7 +124,6 @@ theorem against_paid_window (q J s k H B r a b tpos tneg den : PTm n)
   let d := pred M
   let N := cutoff J (coefficientPrecisionFor q J k)
   let L := monus N H
-  let U := unit s
   have hU := unit_positive (Γ := Γ) s
   have hzA := report_integral_radius J z hz
   have hc : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z := GaussianRationalMetric.qsub_canonical _ _
@@ -164,7 +162,6 @@ theorem against_active_window (q J s k H B r a b tpos tneg den : PTm n)
   let d := pred M
   let N := cutoff J (coefficientPrecisionFor q J k)
   let L := monus N H
-  let U := unit s
   have hU := unit_positive (Γ := Γ) s
   have hzA := report_integral_radius_at 3 J z hz
   have hc : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z := GaussianRationalMetric.qsub_canonical _ _

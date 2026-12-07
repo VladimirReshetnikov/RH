@@ -32,7 +32,6 @@ private theorem bit_length_bound (N S : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     let j := quo (pred B) S
     Γ ⊢[PRAAx] le (cutoff S j) N ⋏ le B (S*succ j) := by
   let B := binaryLength N
-  let j := quo (pred B) S
   have hPos := Common.pos_of_one_le hS
   have lower := unit_monotone (Division.quo_mul_le (x := pred B) hPos)
   have upper := Division.lt_mul_succ_quo (x := pred B) hPos

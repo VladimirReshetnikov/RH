@@ -69,7 +69,6 @@ theorem coefficient_gain_at (f : ℕ) (p a z N j : PTm n)
   let Q := GammaEulerConstantName.mesh p
   let O := outerScaleAt (num f) a
   let W := weight p (succ a) j N
-  let X := qmul (power z j) W
   let G := numeratorAt f Q N
   let D := denominatorAt f Q N
   have hd : Γ ⊢[PRAAx] le one D := denominator_positive_at f Q N

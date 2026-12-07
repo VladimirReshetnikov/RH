@@ -84,7 +84,6 @@ theorem literal_scaled_weight_drop_distance (p N a j : PTm n) (hN : Γ ⊢[PRAAx
     Γ ⊢[PRAAx] distanceBounded
       (qmul (power z j) (weight p (succ a) j N)) (qmul (power z j) (weight p (succ a) j (succ N)))
       (num 514*succ a*dropNumerator Q N) (dropDenominator Q N) := by
-  let Q := GammaEulerConstantName.mesh p
   have factor : Γ ⊢[PRAAx] two*blockWidth 127 ≐ (num 514 : PTm n) := by
     change Γ ⊢[PRAAx] two*succ (two*succ (num 127)) ≐ num 514
     ipra_ring
@@ -97,7 +96,6 @@ theorem report_scaled_weight_drop_distance (p N J j : PTm n) (hN : Γ ⊢[PRAAx]
     Γ ⊢[PRAAx] distanceBounded
       (qmul (power z j) (weight p (anchor J) j N)) (qmul (power z j) (weight p (anchor J) j (succ N)))
       (num 514*anchor J*dropNumerator Q N) (dropDenominator Q N) := by
-  let Q := GammaEulerConstantName.mesh p
   have factor : Γ ⊢[PRAAx] two*blockWidth 127 ≐ (num 514 : PTm n) := by
     change Γ ⊢[PRAAx] two*succ (two*succ (num 127)) ≐ num 514
     ipra_ring

@@ -75,7 +75,6 @@ private theorem degree_positive (q J k : PTm n) :
     Γ ⊢[PRAAx] le one (pred (termCountFor q J k)) := by
   let A := anchor J
   let M := termCountFor q J k
-  let d := pred M
   let L := k+QuarticTaylorBudgets.strictBinaryLength
     (two*(pw two (num 11)*succ q*pw (succ A) two)*(pw two (num 7)*A))
   have hB : Γ ⊢[PRAAx] le two (pw two (num 7)*A) :=
