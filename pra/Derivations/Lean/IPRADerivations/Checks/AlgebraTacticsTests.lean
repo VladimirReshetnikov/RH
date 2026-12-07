@@ -204,4 +204,119 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (r x y : ZT n)
   fail_if_success (have _ : Γ ⊢[PRAAx] a ≐ a := by ipra_cancel r)
   exact ok
 
+/-! ## v1.1 regression checks (`AlgebraTactics` upgrades) -/
+
+section V11Fixtures
+
+private def myTwoLit {n : ℕ} : ZT n := ZT.natLit 2
+
+private def absNz {n : ℕ} (u : ZT n) : Fm PTm n :=
+  le one (monus u.pos u.neg + monus u.neg u.pos)
+
+private def sumVec {ι : Type*} {n : ℕ} (Γ : List (Fm PTm n))
+    (s : Finset ι) (f : ι → ZT n) : Groth (Q Γ) :=
+  ∑ i ∈ s, ZT.toZ Γ (f i)
+
+end V11Fixtures
+
+-- Sequent hypothesis harvesting (`Prf.hyp0` / `Prf.wk`) in `ipra_alg`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (ψ : Fm PTm n) (a b : PTm n) (x y z : ZT n) :
+    (ψ :: (a ≐ b) :: ZT.eq x y :: Γ) ⊢[PRAAx] ZT.eq (x + z + ZT.ofNat a) (y + z + ZT.ofNat b) := by
+  ipra_alg
+
+-- Empty context weakening (`Prf.weaken`), `Fm.shift` weakening (`Order.shift_eq`), and `Q Γ` equality
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n) (d : PTm (n + 1)) (u v w : ZT (n + 1))
+    (hEmpty : [] ⊢[PRAAx] ZT.eq u v) (hBase : Γ ⊢[PRAAx] a ≐ b)
+    (hSum : Γ ⊢[PRAAx] a + b ≐ c) :
+    (Γ.map Fm.shift ⊢[PRAAx] (Syn.shift a + d ≐ Syn.shift b + d) ⋏
+      (((Syn.shift a + Syn.shift b) + d ≐ Syn.shift c + d) ⋏ ZT.eq (u + w) (v + w))) ∧
+      (Q.mk (Γ.map Fm.shift) (Syn.shift a + d) = Q.mk (Γ.map Fm.shift) (Syn.shift b + d)) := by
+  have _ := hEmpty; have _ := hBase; have _ := hSum
+  ipra_alg
+
+-- `with [*, h₁]` and `with [*]` merge explicit hints and ambient context
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c d : PTm n)
+    (h1 : Γ ⊢[PRAAx] a ≐ b) (hAmb : Γ ⊢[PRAAx] c ≐ d) :
+    (Γ ⊢[PRAAx] a + c ≐ b + d) ∧ (Γ ⊢[PRAAx] a + c ≐ b + d) := by
+  have _ := hAmb
+  refine ⟨?_, ?_⟩
+  · ipra_alg with [*, h1]
+  · ipra_alg with [*]
+
+-- Dual `le` lifting: both `monus u.neg u.pos = 0` (`natEq h`) and `u.pos = u.neg + monus ...` (`eq_add_of_le`)
+private example {n : ℕ} {Γ : List (Fm PTm n)} (u : ZT n)
+    (h : Γ ⊢[PRAAx] le u.neg u.pos) :
+    Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (monus u.pos u.neg + monus u.neg u.pos)) u := by
+  have _ := h
+  ipra_alg
+
+-- Stage-1.5 `Finset.sum` linearity without manual `using [...]` + `ZT.toZ_signPow`
+private example {ι : Type*} {n : ℕ} {Γ : List (Fm PTm n)} (s : Finset ι)
+    (a b c : Groth (Q Γ)) (f g : ι → ZT n) (j : ℕ) (x : ZT n) :
+    ∑ i ∈ s, ((a * ZT.toZ Γ (f i) - b * ZT.toZ Γ (g i)) * c) + ZT.toZ Γ (ZT.signPow j x) =
+      a * sumVec Γ s f * c - b * c * sumVec Γ s g + (-1) ^ j * ZT.toZ Γ x := by
+  ipra_alg using [sumVec]
+
+-- Explicit/ambient/unpacked nonzero certificates in `ipra_cancel`: `0 ≠ r`, `Y ≠ X`, `-r`, `(-r)*s`,
+-- `|r| ≥ 1`, `2 ≤ r`, `s ≤ -2`, `ZT.mk one zero ≤ r`, `[]`/conjunction unpacking, `def`-lit, sequent `d`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (ψ : Fm PTm n) (d : PTm n) (r s x y X Y : ZT n)
+    (hConjNat : [] ⊢[PRAAx] le one d ⋏ (ψ ⋎ neg ψ))
+    (h0r : Γ ⊢[PRAAx] neg (ZT.eq (ZT.mk zero zero) r))
+    (hConjZt : ([] ⊢[PRAAx] neg (ZT.eq s (ZT.ofNat (LeanProofs.IPRA.PTm.num 0)))) ∧ (Γ ⊢[PRAAx] d ≐ d))
+    (hYX : Γ ⊢[PRAAx] neg (ZT.eq Y X))
+    (hAbs : Γ ⊢[PRAAx] absNz r)
+    (hGe2 : Γ ⊢[PRAAx] zle (ZT.natLit 2) r)
+    (hLeNeg2 : Γ ⊢[PRAAx] zle s (-ZT.natLit 2))
+    (hOneMk : Γ ⊢[PRAAx] zle (ZT.mk one zero) r)
+    (hEq0r : Γ ⊢[PRAAx] ZT.eq (r * x) (r * y))
+    (hEqNegR : Γ ⊢[PRAAx] ZT.eq ((-r) * x) ((-r) * y))
+    (hEqS : Γ ⊢[PRAAx] ZT.eq (s * x) (s * y))
+    (hEqYX : Γ ⊢[PRAAx] ZT.eq ((X - Y) * x) ((X - Y) * y))
+    (hEqNegMul : Γ ⊢[PRAAx] ZT.eq (((-r) * s) * x) (((-r) * s) * y))
+    (hEqTwo : Γ ⊢[PRAAx] ZT.eq (myTwoLit * x) (myTwoLit * y))
+    (hLeOne : Γ ⊢[PRAAx] zle (r * x) (r * y)) :
+    (ψ :: ZT.eq (ZT.ofNat d * ZT.ofNat d) (ZT.ofNat d * ZT.natLit 1) :: Γ) ⊢[PRAAx]
+      ZT.eq x y ⋏ (ZT.eq x y ⋏ (ZT.eq x y ⋏ (ZT.eq x y ⋏ (ZT.eq x y ⋏ (ZT.eq x y ⋏
+        (ZT.eq x y ⋏ (ZT.eq x y ⋏ (ZT.eq x y ⋏ (zle x y ⋏ ZT.eq (ZT.ofNat d) (ZT.natLit 1)))))))))) := by
+  have _ := hConjNat; have _ := h0r; have _ := hConjZt; have _ := hYX
+  have _ := hAbs; have _ := hGe2; have _ := hLeNeg2; have _ := hOneMk
+  have _ := hEq0r; have _ := hEqNegR; have _ := hEqS; have _ := hEqYX
+  have _ := hEqNegMul; have _ := hEqTwo; have _ := hLeOne
+  refine .andI ?_ (.andI ?_ (.andI ?_ (.andI ?_ (.andI ?_ (.andI ?_ (.andI ?_ (.andI ?_ (.andI ?_ (.andI ?_ ?_)))))))))
+  · ipra_cancel r with [h0r, hEq0r]
+  · ipra_cancel (-r) with [h0r, hEqNegR]
+  · ipra_cancel (X - Y) with [hYX, hEqYX]
+  · ipra_cancel ((-r) * s) with [h0r, hConjZt, hEqNegMul]
+  · ipra_cancel r with [hAbs, hEq0r]
+  · ipra_cancel r with [hGe2, hEq0r]
+  · ipra_cancel s with [hLeNeg2, hEqS]
+  · ipra_cancel s with [hConjZt, hEqS]
+  · ipra_cancel myTwoLit with [hEqTwo] using [myTwoLit]
+  · ipra_cancel r with [hOneMk, hLeOne]
+  · ipra_cancel d
+
+-- Sequent-harvested `ipra_cancel` (`Prf.hyp0` / `Prf.wk` + `⋏` unpacking + `[]` weakening + `Prf.shift`)
+private example {n : ℕ} {Γ : List (Fm PTm n)} (d : PTm n) (r x y : ZT n)
+    (hShiftPos : Γ ⊢[PRAAx] neg (ZT.eq r (ZT.natLit 0))) :
+    (((neg (ZT.eq r (ZT.natLit 0)) ⋏ le one d) :: ZT.eq (r * x) (r * y) :: Γ) ⊢[PRAAx] ZT.eq x y) ∧
+      ((Γ.map Fm.shift) ⊢[PRAAx] (neg (ZT.eq r (ZT.natLit 0))).shift) := by
+  refine ⟨?_, hShiftPos.shift⟩
+  ipra_cancel r
+
+-- `Prf.shift` cancellation + v1.1 negative checks (`fail_if_success`)
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c d : PTm n) (r s x y : ZT n)
+    (h1 : Γ ⊢[PRAAx] a ≐ b) (hAmb : Γ ⊢[PRAAx] c ≐ d)
+    (hPos : Γ ⊢[PRAAx] le one a)
+    (hz0 : Γ ⊢[PRAAx] zle (ZT.natLit 0) s)
+    (hEqShift : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift a * Syn.shift c ≐ Syn.shift a * Syn.shift d)
+    (ok : Γ ⊢[PRAAx] a ≐ a) : Γ ⊢[PRAAx] a ≐ a := by
+  have _ := h1; have _ := hAmb; have _ := hPos; have _ := hz0; have _ := hEqShift
+  have _ := b; have _ := r; have _ := x; have _ := y
+  fail_if_success (have _ : Γ ⊢[PRAAx] a + c ≐ b + d := by ipra_alg with [h1])
+  fail_if_success (have _ : Γ ⊢[PRAAx] ZT.eq x y := by ipra_cancel (-r))
+  fail_if_success (have _ : Γ ⊢[PRAAx] ZT.eq x y := by ipra_cancel s)
+  have _ : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift c ≐ Syn.shift d := by ipra_cancel (Syn.shift a)
+  exact ok
+
 end LeanProofs.IPRA.Checks.AlgebraTacticsTests
+

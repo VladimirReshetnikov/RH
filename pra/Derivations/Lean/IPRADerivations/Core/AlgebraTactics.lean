@@ -10,18 +10,19 @@ two high-leverage automation tactics for equality derivations and multiplicative
 * `instNoNatZeroDivisorsGroth`: equips `Groth (Q Γ)` with `Lean.Grind.NoNatZeroDivisors`
   in every context `Γ` (without assuming consistency), allowing Lean's built-in Gröbner-basis
   ring solver in `grind` to cancel nonzero natural constant factors automatically;
-* `ipra_alg (with [h₁, …])? (using [d₁, …])?`:
+* `ipra_alg (with [h₁, …] | with [*, h₁, …])? (using [d₁, …])?`:
   automatically derives `s ≐ t`, `ZT.eq u v`, nested object/meta conjunctions of equations
-  (such as `φ₁ ⋏ φ₂` and `P₁ ∧ P₂`), and direct `Groth (Q Γ)` or `[CommRing R]` equalities
-  by harvesting equations from the context (with automatic context weakening) and `[h₁, …]`
-  (including `eq_add_of_le` for `monus` goals), normalizing via `ipra_norm` / `push_cast` /
-  `toZ_def`, and closing via Gröbner-basis normalization in `grind`;
-* `ipra_cancel c (with [h₁, …])? (using [d₁, …])?`:
+  (such as `φ₁ ⋏ φ₂` and `P₁ ∧ P₂`), and direct `Groth (Q Γ)` / `Q Γ` / `[CommRing R]`
+  equalities by harvesting equations from sequent hypotheses (`Prf.hyp0`/`Prf.wk`), local
+  context (with suffix, `[]`, and `Fm.shift` auto-weakening), and `[h₁, …]` (with dual
+  `natEq`/`eq_add_of_le` lifting for `monus` goals), normalizing via `ipra_norm` / guarded
+  `Finset.sum` linearity / `push_cast` / `toZ_def`, and closing via Gröbner-basis `grind`;
+* `ipra_cancel c (with [h₁, …] | with [*, h₁, …])? (using [d₁, …])?`:
   cancels a positive natural factor `c : PTm n` or nonzero/positive integer factor `c : ZT n`
   from `a ≐ b`, `le a b`, `lt a b`, `ZT.eq x y`, or `zle x y`, automatically discharging the
-  positivity/nonzeroness side obligation (`ipra_pos` and signed integer rules) and trying to
-  close the scaled goal cleanly (`ipra_alg`, `ipra_le!`, or `ipra_zle!`), leaving the scaled
-  goal open if further proof steps are needed.
+  positivity/nonzeroness side obligation (`ipra_pos`, signed/neg/mul/abs-value integer rules,
+  sequent/conjunction unpacking, `using` definition unfolding, and `ipra_zle!` fallbacks)
+  and trying to close the scaled goal cleanly (`ipra_alg`, `ipra_le!`, or `ipra_zle!`).
 -/
 
 set_option autoImplicit false
@@ -105,6 +106,51 @@ theorem zt_ne_zero_sub_of_ne {X Y : ZT n} (hXY : Γ ⊢[PRAAx] neg (ZT.eq X Y)) 
     Γ ⊢[PRAAx] neg (ZT.eq (X - Y) (ZT.natLit 0)) := by
   refine .impI (.impE hXY.wk ?_)
   ipra_lc ZT.toZ_eq (Prf.hyp0 : (ZT.eq (X - Y) (ZT.natLit 0) :: Γ) ⊢[PRAAx] _)
+
+/-- `0 ≠ r` implies `r ≠ 0`. -/
+theorem zt_ne_zero_symm {r : ZT n} (hr : Γ ⊢[PRAAx] neg (ZT.eq (ZT.natLit 0) r)) :
+    Γ ⊢[PRAAx] neg (ZT.eq r (ZT.natLit 0)) := by
+  refine .impI (.impE hr.wk ?_)
+  ipra_lc -ZT.toZ_eq (Prf.hyp0 : (ZT.eq r (ZT.natLit 0) :: Γ) ⊢[PRAAx] _)
+
+/-- `Y ≠ X` implies `X - Y ≠ 0`. -/
+theorem zt_ne_zero_sub_of_ne_symm {X Y : ZT n} (hYX : Γ ⊢[PRAAx] neg (ZT.eq Y X)) :
+    Γ ⊢[PRAAx] neg (ZT.eq (X - Y) (ZT.natLit 0)) := by
+  refine .impI (.impE hYX.wk ?_)
+  ipra_lc -ZT.toZ_eq (Prf.hyp0 : (ZT.eq (X - Y) (ZT.natLit 0) :: Γ) ⊢[PRAAx] _)
+
+/-- `r ≠ 0` implies `-r ≠ 0`. -/
+theorem zt_ne_zero_neg {r : ZT n} (hr : Γ ⊢[PRAAx] neg (ZT.eq r (ZT.natLit 0))) :
+    Γ ⊢[PRAAx] neg (ZT.eq (-r) (ZT.natLit 0)) := by
+  refine .impI (.impE hr.wk ?_)
+  ipra_lc -ZT.toZ_eq (Prf.hyp0 : (ZT.eq (-r) (ZT.natLit 0) :: Γ) ⊢[PRAAx] _)
+
+/-- `r ≠ 0` and `s ≠ 0` imply `r * s ≠ 0`. -/
+theorem zt_ne_zero_mul {r s : ZT n}
+    (hr : Γ ⊢[PRAAx] neg (ZT.eq r (ZT.natLit 0)))
+    (hs : Γ ⊢[PRAAx] neg (ZT.eq s (ZT.natLit 0))) :
+    Γ ⊢[PRAAx] neg (ZT.eq (r * s) (ZT.natLit 0)) :=
+  .impI (.impE hs.wk (zt_mul_cancel_left hr.wk Prf.hyp0))
+
+/-- `1 ≤ |r|` (expressed via `monus`) implies `r ≠ 0`. -/
+theorem zt_ne_zero_of_abs_ge_one {r : ZT n}
+    (hr : Γ ⊢[PRAAx] le one (monus r.pos r.neg + monus r.neg r.pos)) :
+    Γ ⊢[PRAAx] neg (ZT.eq r (ZT.natLit 0)) := by
+  refine .impI ?_
+  have hpn : (ZT.eq r (ZT.natLit 0) :: Γ) ⊢[PRAAx] r.pos ≐ r.neg := by
+    have e := ZT.toZ_eq (Prf.hyp0 : (ZT.eq r (ZT.natLit 0) :: Γ) ⊢[PRAAx] _)
+    apply deriveNat
+    rw [toZ_def, ZT.toZ_natLit, Nat.cast_zero] at e
+    linear_combination e
+  have h1 : (ZT.eq r (ZT.natLit 0) :: Γ) ⊢[PRAAx] monus r.pos r.neg ≐ zero :=
+    le_congr (.eqRefl _) hpn (le_refl r.pos)
+  have h2 : (ZT.eq r (ZT.natLit 0) :: Γ) ⊢[PRAAx] monus r.neg r.pos ≐ zero :=
+    le_congr (.eqRefl _) hpn.eqSymm (le_refl r.neg)
+  refine false_of_comb (sl hr.wk) ?_ (nn_sl _) _
+  have e1 := natEq h1; have e2 := natEq h2
+  simp only [Q.mk_zero, map_zero] at e1 e2
+  simp only [sl_def, Q.mk_add, Q.mk_one, map_add, map_one]
+  linear_combination e1 + e2
 
 /-- Cancel a positive natural factor in an integer inequality `zle`. -/
 theorem zt_mul_le_cancel_nat_left {d : PTm n} {x y : ZT n} (hd : Γ ⊢[PRAAx] le one d)
@@ -221,6 +267,16 @@ private def matchZTNatLit? (e : Expr) : Option Nat :=
   else
     none
 
+private def matchZTMul? (e : Expr) : Option (Expr × Expr) :=
+  if e.isAppOfArity ``HMul.hMul 6 then
+    let a := e.getAppArgs
+    some (a[4]!, a[5]!)
+  else if e.isAppOfArity ``Mul.mul 4 then
+    let a := e.getAppArgs
+    some (a[2]!, a[3]!)
+  else
+    none
+
 private def matchZTNeg? (e : Expr) : Option Expr :=
   if e.isAppOfArity ``Neg.neg 3 then
     some e.getAppArgs[2]!
@@ -267,10 +323,58 @@ private def peelListCons? (Γ : Expr) : MetaM (Option (Expr × Expr)) := do
     return some (a[1]!, a[2]!)
   return none
 
+/-- Harvest leading hypotheses `(pfᵢ : Γ ⊢[PRAAx] ψᵢ, whnfR ψᵢ)` from a concrete sequent
+context `Γ = ψ₀ :: ψ₁ :: ...` using `Prf.hyp0` and `Prf.wk`. -/
+private def harvestSeqHyps (n Γ : Expr) (maxDepth : Nat := 8) :
+    MetaM (Array (Expr × Expr)) := do
+  let mut out : Array (Expr × Expr) := #[]
+  let mut curΓ := Γ
+  let mut wrappers : Array Expr := #[]
+  for _ in [:maxDepth] do
+    let some (psi, tail) ← peelListCons? curΓ | break
+    let mut pf ← mkAppOptM ``LeanProofs.ConciseIPRA.Prf.hyp0
+      #[none, none, some (mkConst ``LeanProofs.ConciseIPRA.PRAAx), some n, some tail, some psi]
+    for w in wrappers.reverse do
+      pf ← mkAppOptM ``LeanProofs.ConciseIPRA.Prf.wk
+        #[none, none, none, none, none, none, some w, some pf]
+    out := out.push (pf, ← instantiateMVars (← whnfR psi))
+    wrappers := wrappers.push psi
+    curΓ := tail
+  return out
+
+private def extractFormulaFromPrf (prfH : Expr) : MetaM Expr := do
+  let prfTy ← instantiateMVars (← whnfR (← inferType prfH))
+  let φS := prfTy.getAppArgs[5]!
+  let φSW ← instantiateMVars (← whnfR φS)
+  if φSW.getAppFn.constName? == some ``LeanProofs.ConciseIPRA.Fm.shift then
+    if let some u ← Meta.unfoldDefinition? φSW then
+      return ← instantiateMVars (← whnfR u)
+  return φSW
+
+private def shiftPrfClean (h φ : Expr) : MetaM Expr := do
+  let φW ← instantiateMVars (← whnfR φ)
+  if (matchFmEq? φW).isSome then
+    return ← mkAppM ``LeanProofs.IPRA.Order.shift_eq #[h]
+  if let some (a, _) := matchLe? φW then
+    let aW ← instantiateMVars (← whnfR a)
+    let isSuccZero :=
+      aW.isAppOfArity ``LeanProofs.IPRA.one 1 ||
+      (aW.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.succ 2 &&
+       aW.getAppArgs[1]!.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1)
+    if isSuccZero then
+      try return ← mkAppM ``LeanProofs.IPRA.Order.shift_one_le #[h]
+      catch _ => pure ()
+    return ← mkAppM ``LeanProofs.IPRA.Order.shift_le #[h]
+  if (matchLt? φW).isSome then
+    return ← mkAppM ``LeanProofs.IPRA.Order.shift_lt #[h]
+  mkAppM ``LeanProofs.ConciseIPRA.Prf.shift #[h]
+
 /-- Try matching `h : Prf PRAAx n' Γ' φ` to `(nTarget, ΓTarget)` via `0..maxDepth` prefix
-weakening steps (`Prf.wk`), returning `(weakenedH, whnfR φ)` on match. -/
+weakening steps (`Prf.wk`), `[]` subset weakening (`Prf.weaken`), or single `Fm.shift` mapping
+(`Prf.shift`), returning `(weakenedH, whnfR φ)` on match. -/
 private def weakenPrfTo? (h nTarget ΓTarget : Expr) (allowAssign : Bool := false)
-    (maxDepth : Nat := 8) : MetaM (Option (Expr × Expr)) := do
+    (maxDepth : Nat := 8) (allowNilAndShift : Bool := true) :
+    MetaM (Option (Expr × Expr)) := do
   let ty ← instantiateMVars (← whnfR (← inferType h))
   let some (ax', n', Γ', φ) := (match ty.getAppFn.constName?, ty.getAppArgs with
     | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax', n', Γ', φ] => some (ax', n', Γ', φ)
@@ -283,24 +387,74 @@ private def weakenPrfTo? (h nTarget ΓTarget : Expr) (allowAssign : Bool := fals
       return false
     else
       withNewMCtxDepth (isDefEq a b)
-  unless ← checkEq ax' (mkConst ``LeanProofs.ConciseIPRA.PRAAx) do return none
-  unless ← checkEq n' nTarget do return none
-  let mut curΓ := ΓTarget
-  let mut psis? : Option (Array Expr) := none
-  let mut peeled : Array Expr := #[]
-  for _ in [:maxDepth + 1] do
-    if ← checkEq Γ' curΓ then
-      psis? := some peeled
-      break
-    let some (psi, tail) ← peelListCons? curΓ | break
-    peeled := peeled.push psi
-    curΓ := tail
-  let some psis := psis? | return none
-  let mut curH := h
-  for psi in psis.reverse do
-    curH ← mkAppOptM ``LeanProofs.ConciseIPRA.Prf.wk
-      #[none, none, none, none, none, none, some psi, some curH]
-  return some (curH, ← instantiateMVars (← whnfR φ))
+  let mctxSame ← getMCtx
+  try
+    if (← checkEq ax' (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) && (← checkEq n' nTarget) then
+      let mut curΓ := ΓTarget
+      let mut psis? : Option (Array Expr) := none
+      let mut peeled : Array Expr := #[]
+      for _ in [:maxDepth + 1] do
+        if ← checkEq Γ' curΓ then
+          psis? := some peeled
+          break
+        let some (psi, tail) ← peelListCons? curΓ | break
+        peeled := peeled.push psi
+        curΓ := tail
+      if let some psis := psis? then
+        let mut curH := h
+        for psi in psis.reverse do
+          curH ← mkAppOptM ``LeanProofs.ConciseIPRA.Prf.wk
+            #[none, none, none, none, none, none, some psi, some curH]
+        return some (curH, ← instantiateMVars (← whnfR φ))
+      if allowNilAndShift then
+        let Γ'W ← instantiateMVars (← whnfR Γ')
+        if Γ'W.isAppOfArity ``List.nil 1 then
+          let sub ← mkAppM ``List.nil_subset #[ΓTarget]
+          let curH ← mkAppM ``LeanProofs.ConciseIPRA.Prf.weaken #[h, sub]
+          return some (curH, ← instantiateMVars (← whnfR φ))
+  catch _ => pure ()
+  setMCtx mctxSame
+  if allowNilAndShift then
+    let mctxShift ← getMCtx
+    try
+      let nSucc ← mkAppM ``Nat.succ #[n']
+      if (← checkEq ax' (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) && (← checkEq nSucc nTarget) then
+        let peelShiftMap? (e : Expr) : MetaM (Option Expr) := do
+          let eInst ← instantiateMVars e
+          let eMap ← if eInst.isAppOfArity ``List.map 4 then pure eInst else whnfR eInst
+          if eMap.isAppOfArity ``List.map 4 then
+            let args := eMap.getAppArgs
+            let shiftFn ← mkAppOptM ``LeanProofs.ConciseIPRA.Fm.shift
+              #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some n']
+            if ← withNewMCtxDepth (isDefEq args[2]! shiftFn) then
+              return some args[3]!
+          return none
+        let mut curΓ := ΓTarget
+        let mut psis? : Option (Array Expr) := none
+        let mut peeled : Array Expr := #[]
+        for _ in [:maxDepth + 1] do
+          if let some ΓBase ← peelShiftMap? curΓ then
+            if ← checkEq Γ' ΓBase then
+              psis? := some peeled
+              break
+          let some (psi, tail) ← peelListCons? curΓ | break
+          peeled := peeled.push psi
+          curΓ := tail
+        if let some psis := psis? then
+          let mut curH ← shiftPrfClean h φ
+          for psi in psis.reverse do
+            curH ← mkAppOptM ``LeanProofs.ConciseIPRA.Prf.wk
+              #[none, none, none, none, none, none, some psi, some curH]
+          return some (curH, ← extractFormulaFromPrf curH)
+        let Γ'W ← instantiateMVars (← whnfR Γ')
+        if Γ'W.isAppOfArity ``List.nil 1 then
+          let hShift ← shiftPrfClean h φ
+          let sub ← mkAppM ``List.nil_subset #[ΓTarget]
+          let curH ← mkAppM ``LeanProofs.ConciseIPRA.Prf.weaken #[hShift, sub]
+          return some (curH, ← extractFormulaFromPrf curH)
+    catch _ => pure ()
+    setMCtx mctxShift
+  return none
 
 private def isProtectedAlgHead (fn : Name) : Bool :=
   fn == ``LeanProofs.IPRA.ZT.eq ||
@@ -395,7 +549,9 @@ private partial def unpackCandidateEqs (ringTy : Expr) (grothCtx? : Option (Expr
       (← mkAppM ``LeanProofs.ConciseIPRA.Prf.andE₂ #[hW]) (depth - 1)
     return e1 ++ e2
   if (explicit || goalMentionsMonus) && (matchLe? φ).isSome then
-    return #[← mkAppM ``LeanProofs.IPRA.natEq #[← mkAppM ``LeanProofs.IPRA.eq_add_of_le #[hW]]]
+    let eqZero ← mkAppM ``LeanProofs.IPRA.natEq #[hW]
+    let eqAdd ← mkAppM ``LeanProofs.IPRA.natEq #[← mkAppM ``LeanProofs.IPRA.eq_add_of_le #[hW]]
+    return #[eqZero, eqAdd]
   if (explicit || goalMentionsMonus) && (matchLt? φ).isSome then
     let eq1 ← mkAppM ``LeanProofs.IPRA.natEq #[← mkAppM ``LeanProofs.IPRA.eq_add_of_le #[hW]]
     let leW ← mkAppM ``LeanProofs.IPRA.le_of_lt #[hW]
@@ -405,7 +561,7 @@ private partial def unpackCandidateEqs (ringTy : Expr) (grothCtx? : Option (Expr
 
 private def harvestAlgEqs (ringTy : Expr) (grothCtx? : Option (Expr × Expr))
     (goalMentionsMonus : Bool) (withTerms? : Option (Array Term))
-    (strictWith : Bool := true) : TacticM (Array Expr) := do
+    (strictWith : Bool := true) (includeCtx : Bool := true) : TacticM (Array Expr) := do
   let mut out : Array Expr := #[]
   if let some terms := withTerms? then
     for tStx in terms do
@@ -415,8 +571,13 @@ private def harvestAlgEqs (ringTy : Expr) (grothCtx? : Option (Expr × Expr))
         throwError "ipra_alg: hypothesis `{tStx}` is not an equality or object-language equation derivation in `{ringTy}`"
       for eq in eqs do
         out := out.push eq
-    if strictWith then
+    if !includeCtx && strictWith then
       return out
+  if let some (n, Γ) := grothCtx? then
+    for (seqH, _) in ← harvestSeqHyps n Γ do
+      let eqs ← unpackCandidateEqs ringTy grothCtx? false goalMentionsMonus seqH
+      for eq in eqs do
+        out := out.push eq
   let lctx ← getLCtx
   for ldecl in lctx do
     if !ldecl.isImplementationDetail && !ldecl.binderInfo.isInstImplicit then
@@ -455,10 +616,49 @@ private def eqIdentsOf (eqNames : Array Name) : TacticM (Array Ident) := do
         idents := idents.push (mkIdent nm)
     return idents
 
+private def normShiftIfPresent (eqNames : Array Name) : TacticM Unit := do
+  if (← getGoals).isEmpty then return
+  let g ← getMainGoal
+  let anyShift ← g.withContext do
+    let tgt ← instantiateMVars (← g.getType)
+    if exprMentionsConst tgt ``LeanProofs.ConciseIPRA.Syn.shift ||
+       exprMentionsConst tgt ``LeanProofs.ConciseIPRA.Fm.shift then
+      return true
+    let lctx ← getLCtx
+    for nm in eqNames do
+      if let some decl := lctx.findFromUserName? nm then
+        let dt ← instantiateMVars decl.type
+        if exprMentionsConst dt ``LeanProofs.ConciseIPRA.Syn.shift ||
+           exprMentionsConst dt ``LeanProofs.ConciseIPRA.Fm.shift then
+          return true
+    return false
+  unless anyShift do return
+  let eqIds ← eqIdentsOf eqNames
+  withOptions (fun o => o.setBool `linter.unusedSimpArgs false) do
+    if eqIds.isEmpty then
+      try
+        evalTactic (← `(tactic| simp only [
+          LeanProofs.ConciseIPRA.Syn.shift, LeanProofs.ConciseIPRA.Fm.shift,
+          LeanProofs.IPRA.PTm.subst_add, LeanProofs.IPRA.PTm.subst_mul,
+          LeanProofs.IPRA.PTm.subst_num, LeanProofs.IPRA.PTm.subst_monus,
+          LeanProofs.IPRA.PTm.subst_pred, LeanProofs.ConciseIPRA.PTm.subst_succ,
+          LeanProofs.ConciseIPRA.PTm.subst_zero]))
+      catch _ => pure ()
+    else
+      try
+        evalTactic (← `(tactic| simp only [
+          LeanProofs.ConciseIPRA.Syn.shift, LeanProofs.ConciseIPRA.Fm.shift,
+          LeanProofs.IPRA.PTm.subst_add, LeanProofs.IPRA.PTm.subst_mul,
+          LeanProofs.IPRA.PTm.subst_num, LeanProofs.IPRA.PTm.subst_monus,
+          LeanProofs.IPRA.PTm.subst_pred, LeanProofs.ConciseIPRA.PTm.subst_succ,
+          LeanProofs.ConciseIPRA.PTm.subst_zero] at $eqIds* ⊢))
+      catch _ => pure ()
+
 private def normAlgGoalAndEqs (isGroth : Bool) (eqNames : Array Name)
     (extraLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) (doPushCast : Bool) :
     TacticM Unit := do
   if (← getGoals).isEmpty then return
+  normShiftIfPresent eqNames
   let eqIds ← eqIdentsOf eqNames
   withOptions (fun o => o.setBool `linter.unusedSimpArgs false) do
     if isGroth then
@@ -473,6 +673,7 @@ private def normAlgGoalAndEqs (isGroth : Bool) (eqNames : Array Name)
             LeanProofs.IPRA.ZT.toZ_add, LeanProofs.IPRA.ZT.toZ_mul, LeanProofs.IPRA.ZT.toZ_neg,
             LeanProofs.IPRA.ZT.toZ_sub, LeanProofs.IPRA.ZT.toZ_sq, LeanProofs.IPRA.ZT.toZ_ofNat,
             LeanProofs.IPRA.ZT.toZ_natLit, LeanProofs.IPRA.ZT.toZ_var2, LeanProofs.IPRA.ZT.toZ_sumFin,
+            LeanProofs.IPRA.ZT.toZ_signPow,
             Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one,
             $extraLs,*]))
         catch _ => pure ()
@@ -487,6 +688,7 @@ private def normAlgGoalAndEqs (isGroth : Bool) (eqNames : Array Name)
             LeanProofs.IPRA.ZT.toZ_add, LeanProofs.IPRA.ZT.toZ_mul, LeanProofs.IPRA.ZT.toZ_neg,
             LeanProofs.IPRA.ZT.toZ_sub, LeanProofs.IPRA.ZT.toZ_sq, LeanProofs.IPRA.ZT.toZ_ofNat,
             LeanProofs.IPRA.ZT.toZ_natLit, LeanProofs.IPRA.ZT.toZ_var2, LeanProofs.IPRA.ZT.toZ_sumFin,
+            LeanProofs.IPRA.ZT.toZ_signPow,
             Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one,
             $extraLs,*] at $eqIds* ⊢))
         catch _ => pure ()
@@ -502,6 +704,42 @@ private def normAlgGoalAndEqs (isGroth : Bool) (eqNames : Array Name)
         try evalTactic (← `(tactic| push_cast)) catch _ => pure ()
       else
         try evalTactic (← `(tactic| push_cast at $eqIds'* ⊢)) catch _ => pure ()
+
+private def normSumLinearity (eqNames : Array Name) : TacticM Bool := do
+  if (← getGoals).isEmpty then return false
+  let g ← getMainGoal
+  let anySum ← g.withContext do
+    let tgt ← instantiateMVars (← g.getType)
+    if exprMentionsConst tgt ``Finset.sum then
+      return true
+    let lctx ← getLCtx
+    for nm in eqNames do
+      if let some decl := lctx.findFromUserName? nm then
+        if exprMentionsConst (← instantiateMVars decl.type) ``Finset.sum then
+          return true
+    return false
+  unless anySum do return false
+  let eqIds ← eqIdentsOf eqNames
+  withOptions (fun o => o.setBool `linter.unusedSimpArgs false) do
+    if eqIds.isEmpty then
+      try
+        evalTactic (← `(tactic| simp only [
+          mul_add, add_mul, mul_sub, sub_mul,
+          Finset.sum_add_distrib, Finset.sum_sub_distrib,
+          Finset.sum_neg_distrib, Finset.sum_const_zero,
+          _root_.mul_assoc, mul_left_comm, _root_.mul_comm,
+          ← Finset.mul_sum, ← Finset.sum_mul]))
+      catch _ => pure ()
+    else
+      try
+        evalTactic (← `(tactic| simp only [
+          mul_add, add_mul, mul_sub, sub_mul,
+          Finset.sum_add_distrib, Finset.sum_sub_distrib,
+          Finset.sum_neg_distrib, Finset.sum_const_zero,
+          _root_.mul_assoc, mul_left_comm, _root_.mul_comm,
+          ← Finset.mul_sum, ← Finset.sum_mul] at $eqIds* ⊢))
+      catch _ => pure ()
+  return true
 
 private def normToZDefAt (eqNames : Array Name) : TacticM Bool := do
   if (← getGoals).isEmpty then return true
@@ -576,7 +814,8 @@ private def tryCloseCleanGrind (eqNames : Array Name) : TacticM Bool := do
   return false
 
 private def solveRingEqGoal (withTerms? : Option (Array Term))
-    (simpLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) (strictWith : Bool := true) :
+    (simpLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma))
+    (strictWith : Bool := true) (includeCtx : Bool := true) :
     TacticM Unit := do
   let stInit ← saveState
   let g0 ← getMainGoal
@@ -587,13 +826,18 @@ private def solveRingEqGoal (withTerms? : Option (Array Term))
     let rTy := ty.getAppArgs[0]!
     let gCtx? ← parseGrothTy? rTy
     return (rTy, gCtx?, exprMentionsConst ty ``LeanProofs.IPRA.PTm.monus)
-  let eqExprs ← g0.withContext (harvestAlgEqs ringTy grothCtx? mentionsMonus withTerms? strictWith)
+  let eqExprs ← g0.withContext
+    (harvestAlgEqs ringTy grothCtx? mentionsMonus withTerms? strictWith includeCtx)
   let eqNames ← assertFreshAlgEqs eqExprs
   let isGroth := grothCtx?.isSome
   -- Stage 1: ipra_norm + extra simp lemmas + rfl / ring1 / Gröbner grind
   normAlgGoalAndEqs isGroth eqNames simpLs false
   if ← tryCloseCleanGrind eqNames then
     return
+  -- Stage 1.5: guarded Finset.sum linearity normalization
+  if ← normSumLinearity eqNames then
+    if ← tryCloseCleanGrind eqNames then
+      return
   -- Stage 2: push_cast fallback
   normAlgGoalAndEqs false eqNames #[] true
   if ← tryCloseCleanGrind eqNames then
@@ -608,7 +852,7 @@ private def solveRingEqGoal (withTerms? : Option (Array Term))
 
 private partial def runAlgGoal (withTerms? : Option (Array Term))
     (simpLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) (depth : Nat := 6)
-    (strictWith : Bool := true) : TacticM Unit := do
+    (strictWith : Bool := true) (includeCtx : Bool := true) : TacticM Unit := do
   if depth == 0 then
     throwError "ipra_alg: conjunction splitting depth exceeded"
   let goal ← getMainGoal
@@ -619,10 +863,10 @@ private partial def runAlgGoal (withTerms? : Option (Array Term))
     | [g1, g2] =>
       let rest ← getGoals
       setGoals [g1]
-      runAlgGoal withTerms? simpLs (depth - 1) strictWith
+      runAlgGoal withTerms? simpLs (depth - 1) strictWith includeCtx
       let rem1 ← getGoals
       setGoals [g2]
-      runAlgGoal withTerms? simpLs (depth - 1) strictWith
+      runAlgGoal withTerms? simpLs (depth - 1) strictWith includeCtx
       let rem2 ← getGoals
       setGoals (rem1 ++ rem2 ++ (rest.drop 1))
     | _ =>
@@ -630,9 +874,23 @@ private partial def runAlgGoal (withTerms? : Option (Array Term))
       throwError "ipra_alg: unexpected subgoals splitting `∧`"
     return
   if ty.isAppOfArity ``Eq 3 then
+    let rTy ← goal.withContext do instantiateMVars (← whnfR ty.getAppArgs[0]!)
+    if rTy.isAppOfArity ``LeanProofs.IPRA.Q 2 then
+      let stQ ← saveState
+      try
+        let gs ← goal.apply (← mkConstWithFreshMVarLevels ``LeanProofs.IPRA.Groth.ι_injective)
+        match gs with
+        | [gGroth] =>
+          let rest ← getGoals
+          setGoals [gGroth]
+          solveRingEqGoal withTerms? simpLs strictWith includeCtx
+          setGoals (rest.drop 1)
+          return
+        | _ => restoreState stQ
+      catch _ => restoreState stQ
     let rest ← getGoals
     setGoals [goal]
-    solveRingEqGoal withTerms? simpLs strictWith
+    solveRingEqGoal withTerms? simpLs strictWith includeCtx
     setGoals (rest.drop 1)
     return
   -- Check `Prf PRAAx` goal
@@ -650,7 +908,7 @@ private partial def runAlgGoal (withTerms? : Option (Array Term))
       | [gRing] =>
         let rest ← getGoals
         setGoals [gRing]
-        solveRingEqGoal withTerms? simpLs strictWith
+        solveRingEqGoal withTerms? simpLs strictWith includeCtx
         setGoals (rest.drop 1)
       | _ => throwError "ipra_alg: unexpected subgoals applying `{thmName}`"
     let splitFmAnd : TacticM Unit := do
@@ -659,10 +917,10 @@ private partial def runAlgGoal (withTerms? : Option (Array Term))
       | [g1, g2] =>
         let rest ← getGoals
         setGoals [g1]
-        runAlgGoal withTerms? simpLs (depth - 1) strictWith
+        runAlgGoal withTerms? simpLs (depth - 1) strictWith includeCtx
         let rem1 ← getGoals
         setGoals [g2]
-        runAlgGoal withTerms? simpLs (depth - 1) strictWith
+        runAlgGoal withTerms? simpLs (depth - 1) strictWith includeCtx
         let rem2 ← getGoals
         setGoals (rem1 ++ rem2 ++ (rest.drop 1))
       | _ => throwError "ipra_alg: unexpected subgoals splitting `⋏`"
@@ -693,7 +951,7 @@ private partial def runAlgGoal (withTerms? : Option (Array Term))
           withOptions (fun o => o.setBool `linter.unusedSimpArgs false) do
             try evalTactic (← `(tactic| dsimp only [$defs,*] at *))
             catch _ => evalTactic (← `(tactic| dsimp only [$defs,*]))
-          runAlgGoal withTerms? simpLs (depth - 1) strictWith
+          runAlgGoal withTerms? simpLs (depth - 1) strictWith includeCtx
           return
         catch e =>
           restoreState stBeforeDsimp
@@ -707,30 +965,101 @@ private inductive CancelFacKind where
   | zt
   deriving BEq
 
-/-- Temporarily assert any weakened `Prf PRAAx n Γ _` hints (both from `withTerms?` and
-strict-suffix local context decls) so `ipra_pos` / `ipra_le!` / `ipra_zle!` see them seamlessly. -/
-private def assertWeakenedHints (n Γ : Expr) (withTerms? : Option (Array Term)) : TacticM Unit := do
-  let g ← getMainGoal
-  let hints ← g.withContext do
-    let mut out : Array Expr := #[]
-    if let some terms := withTerms? then
-      for tStx in terms do
-        let h ← elabTerm tStx none
-        if let some (hW, _) ← weakenPrfTo? h n Γ true then
-          out := out.push hW
+private partial def unfoldToCancelHead? (φ : Expr) (fuel : Nat := 2) : MetaM (Option Expr) := do
+  let mut cur ← instantiateMVars (← whnfR φ)
+  let isCancelHead (e : Expr) : Bool :=
+    (matchNeg? e).isSome || (matchZle? e).isSome || (matchLe? e).isSome ||
+    (matchFmAnd? e).isSome || (matchZtEq? e).isSome || (matchFmEq? e).isSome
+  if isCancelHead cur then return some cur
+  for _ in [:fuel] do
+    let some fn := cur.getAppFn.constName? | return none
+    if isProtectedAlgHead fn || fn == ``LeanProofs.ConciseIPRA.Fm.bot then
+      return none
+    let some nxt ← Meta.unfoldDefinition? cur | return none
+    cur ← instantiateMVars (← whnfR nxt)
+    if isCancelHead cur then return some cur
+  return none
+
+private partial def unpackCancelCands (n Γ : Expr) (explicit : Bool) (h : Expr)
+    (depth : Nat := 4) : MetaM (Array (Expr × Expr)) := do
+  if depth == 0 then return #[]
+  let ty ← instantiateMVars (← whnfR (← inferType h))
+  if ty.isAppOfArity ``And 2 then
+    let c1 ← unpackCancelCands n Γ explicit (← mkAppM ``And.left #[h]) (depth - 1)
+    let c2 ← unpackCancelCands n Γ explicit (← mkAppM ``And.right #[h]) (depth - 1)
+    return c1 ++ c2
+  let some (hW, φ0) ← weakenPrfTo? h n Γ explicit | return #[]
+  let mut φ := φ0
+  if (matchFmAnd? φ).isNone && (matchNeg? φ).isNone && (matchZle? φ).isNone &&
+     (matchLe? φ).isNone then
+    if let some φ' ← unfoldToCancelHead? φ (if explicit then 4 else 2) then
+      φ := φ'
+  if (matchFmAnd? φ).isSome then
+    let c1 ← unpackCancelCands n Γ explicit
+      (← mkAppM ``LeanProofs.ConciseIPRA.Prf.andE₁ #[hW]) (depth - 1)
+    let c2 ← unpackCancelCands n Γ explicit
+      (← mkAppM ``LeanProofs.ConciseIPRA.Prf.andE₂ #[hW]) (depth - 1)
+    return #[(hW, φ)] ++ c1 ++ c2
+  return #[(hW, φ)]
+
+private def collectCancelCands (g : MVarId) (n Γ : Expr)
+    (withTerms? : Option (Array Term)) : TacticM (Array (Expr × Expr)) := do
+  let mut out : Array (Expr × Expr) := #[]
+  if let some terms := withTerms? then
+    for tStx in terms do
+      let h ← g.withContext (elabTerm tStx none)
+      out := out ++ (← g.withContext (unpackCancelCands n Γ true h))
+  out := out ++ (← g.withContext do
+    let mut cands : Array (Expr × Expr) := #[]
+    for (seqH, seqφ) in ← harvestSeqHyps n Γ do
+      if (matchFmAnd? seqφ).isSome then
+        cands := cands ++ (← unpackCancelCands n Γ false seqH)
+      else
+        cands := cands.push (seqH, seqφ)
     let lctx ← getLCtx
     for ldecl in lctx do
       if !ldecl.isImplementationDetail && !ldecl.binderInfo.isInstImplicit then
-        -- Add only strict-suffix weakenings (k ≥ 1) since k = 0 is already in `lctx`
-        if (← peelListCons? Γ).isSome then
-          if let some _ ← weakenPrfTo? ldecl.toExpr n Γ false 0 then
-            pure ()
-          else if let some (hW, _) ← weakenPrfTo? ldecl.toExpr n Γ false 8 then
+        cands := cands ++ (← unpackCancelCands n Γ false ldecl.toExpr)
+    return cands)
+  return out
+
+/-- Temporarily assert any weakened `Prf PRAAx n Γ _` hints (both from `withTerms?`,
+leading sequent hypotheses, conjunction projections, and strict-suffix local context decls)
+so `ipra_pos` / `ipra_le!` / `ipra_zle!` see them seamlessly. -/
+private def assertWeakenedHints (n Γ : Expr) (withTerms? : Option (Array Term)) : TacticM Unit := do
+  let g ← getMainGoal
+  let mut termHints : Array Expr := #[]
+  if let some terms := withTerms? then
+    for tStx in terms do
+      let h ← g.withContext (elabTerm tStx none)
+      for (hW, _) in ← g.withContext (unpackCancelCands n Γ true h) do
+        termHints := termHints.push hW
+  let ctxHints ← g.withContext do
+    let mut out : Array Expr := termHints
+    for (seqH, seqφ) in ← harvestSeqHyps n Γ do
+      if (matchFmAnd? seqφ).isSome then
+        for (hW, _) in ← unpackCancelCands n Γ false seqH do
+          out := out.push hW
+      else
+        out := out.push seqH
+    let lctx ← getLCtx
+    for ldecl in lctx do
+      if !ldecl.isImplementationDetail && !ldecl.binderInfo.isInstImplicit then
+        let lTy ← instantiateMVars (← whnfR ldecl.type)
+        if lTy.isAppOfArity ``And 2 then
+          for (hW, _) in ← unpackCancelCands n Γ false ldecl.toExpr do
+            out := out.push hW
+        else if let some (h0, φ0) ← weakenPrfTo? ldecl.toExpr n Γ false 0 false then
+          if (matchFmAnd? φ0).isSome then
+            for (hW, _) in ← unpackCancelCands n Γ false h0 do
+              out := out.push hW
+        else
+          for (hW, _) in ← unpackCancelCands n Γ false ldecl.toExpr do
             out := out.push hW
     return out
   let mut gCur := g
   let mut idx := 0
-  for h in hints do
+  for h in ctxHints do
     let ty ← gCur.withContext (inferType h)
     let g1 ← gCur.assert (Name.mkSimple s!"_cancel_wk_{idx}") ty h
     let (_, g2) ← g1.intro1P
@@ -763,20 +1092,40 @@ private def dischargePositivity (n Γ : Expr) (withTerms? : Option (Array Term))
   restoreState st2
   throwError "ipra_cancel: could not prove positivity for cancellation factor `{← (← getMainGoal).getType}`"
 
+private def isPTmZeroTerm (t : Expr) : MetaM Bool := do
+  let t ← instantiateMVars t
+  if t.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then return true
+  if t.isAppOfArity ``LeanProofs.IPRA.PTm.num 2 then
+    return natLitOf? t.getAppArgs[1]! == some 0
+  return false
+
+private def isPTmOneTerm (t : Expr) : MetaM Bool := do
+  let t ← instantiateMVars t
+  if t.isAppOfArity ``LeanProofs.IPRA.one 1 then return true
+  if t.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.succ 2 then
+    return ← isPTmZeroTerm t.getAppArgs[1]!
+  if t.isAppOfArity ``LeanProofs.IPRA.PTm.num 2 then
+    return natLitOf? t.getAppArgs[1]! == some 1
+  return false
+
 private def isZTZeroTerm (e : Expr) : MetaM Bool := do
   let e ← instantiateMVars e
   if matchZTNatLit? e == some 0 then return true
   if let some t := matchZTOfNat? e then
-    if t.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then return true
+    if ← isPTmZeroTerm t then return true
+  if e.isAppOfArity ``LeanProofs.IPRA.ZT.mk 3 then
+    let a := e.getAppArgs
+    if (← isPTmZeroTerm a[1]!) && (← isPTmZeroTerm a[2]!) then return true
   return false
 
 private def isZTOneTerm (e : Expr) : MetaM Bool := do
   let e ← instantiateMVars e
   if matchZTNatLit? e == some 1 then return true
   if let some t := matchZTOfNat? e then
-    if t.isAppOfArity ``LeanProofs.IPRA.one 1 then return true
-    if t.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.succ 2 then
-      if t.getAppArgs[1]!.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then return true
+    if ← isPTmOneTerm t then return true
+  if e.isAppOfArity ``LeanProofs.IPRA.ZT.mk 3 then
+    let a := e.getAppArgs
+    if (← isPTmOneTerm a[1]!) && (← isPTmZeroTerm a[2]!) then return true
   return false
 
 private def deriveZTNonzeroFromFact (fac n Γ pf φ : Expr) : MetaM (Option Expr) := do
@@ -786,9 +1135,13 @@ private def deriveZTNonzeroFromFact (fac n Γ pf φ : Expr) : MetaM (Option Expr
     if let some (a, b) := matchZtEq? inner then
       if (← isZTZeroTerm b) && (← ztEqDef a fac) then
         return some pf
+      if (← isZTZeroTerm a) && (← ztEqDef b fac) then
+        return some (← mkAppOptM ``zt_ne_zero_symm #[some n, some Γ, some fac, some pf])
       if let some (x, y) := matchZTSub? fac then
         if (← ztEqDef a x) && (← ztEqDef b y) then
           return some (← mkAppOptM ``zt_ne_zero_sub_of_ne #[some n, some Γ, some x, some y, some pf])
+        if (← ztEqDef a y) && (← ztEqDef b x) then
+          return some (← mkAppOptM ``zt_ne_zero_sub_of_ne_symm #[some n, some Γ, some x, some y, some pf])
   if let some (a, b) := matchZle? φ then
     if (← isZTOneTerm a) && (← ztEqDef b fac) then
       return some (← mkAppOptM ``zt_ne_zero_of_one_le #[some n, some Γ, some fac, some pf])
@@ -796,47 +1149,109 @@ private def deriveZTNonzeroFromFact (fac n Γ pf φ : Expr) : MetaM (Option Expr
       if let some inner := matchZTNeg? b then
         if ← isZTOneTerm inner then
           return some (← mkAppOptM ``zt_ne_zero_of_le_neg_one #[some n, some Γ, some fac, some pf])
+  if let some (a, b) := matchLe? φ then
+    if (← isPTmOneTerm a) && exprMentionsConst b ``LeanProofs.IPRA.PTm.monus then
+      let facPos ← mkAppOptM ``LeanProofs.IPRA.ZT.pos #[some n, some fac]
+      let facNeg ← mkAppOptM ``LeanProofs.IPRA.ZT.neg #[some n, some fac]
+      let m1 ← mkAppOptM ``LeanProofs.IPRA.PTm.monus #[some n, some facPos, some facNeg]
+      let m2 ← mkAppOptM ``LeanProofs.IPRA.PTm.monus #[some n, some facNeg, some facPos]
+      let absFac ← mkAppM ``HAdd.hAdd #[m1, m2]
+      if ← withNewMCtxDepth (isDefEq b absFac) then
+        return some (← mkAppOptM ``zt_ne_zero_of_abs_ge_one #[some n, some Γ, some fac, some pf])
   return none
+
+private partial def deriveZTNonzeroRec? (fac n Γ : Expr)
+    (candidates : Array (Expr × Expr)) (fuel : Nat := 8) : MetaM (Option Expr) := do
+  let fac ← instantiateMVars (← whnfR fac)
+  if fuel == 0 then return none
+  for (pf, φ) in candidates do
+    if let some res ← deriveZTNonzeroFromFact fac n Γ pf φ then
+      return some res
+  if let some k := matchZTNatLit? fac then
+    if k ≥ 1 then
+      return some (← mkAppOptM ``zt_ne_zero_of_natLit
+        #[some n, some Γ, some (mkNatLit k), some (← mkNatLe1 k)])
+  if let some d := matchZTOfNat? fac then
+    if ← isPTmOneTerm d then
+      let oneExpr ← mkAppOptM ``LeanProofs.IPRA.one #[some n]
+      if ← withNewMCtxDepth (isDefEq d oneExpr) then
+        return some (← mkAppOptM ``LeanProofs.IPRA.zt_ofNat_nonzero
+          #[some n, some Γ, some d, some (← mkAppOptM ``LeanProofs.IPRA.le_refl #[some n, some Γ, some oneExpr])])
+    for (pf, φ) in candidates do
+      if let some (a, b) := matchLe? φ then
+        if (← isPTmOneTerm a) &&
+           (← withTransparency .reducible (withNewMCtxDepth (isDefEq b d))) then
+          return some (← mkAppOptM ``LeanProofs.IPRA.zt_ofNat_nonzero
+            #[some n, some Γ, some d, some pf])
+  if let some inner := matchZTNeg? fac then
+    if let some pfInner ← deriveZTNonzeroRec? inner n Γ candidates (fuel - 1) then
+      return some (← mkAppOptM ``zt_ne_zero_neg #[some n, some Γ, some inner, some pfInner])
+  if let some (r, s) := matchZTMul? fac then
+    if let some pfR ← deriveZTNonzeroRec? r n Γ candidates (fuel - 1) then
+      if let some pfS ← deriveZTNonzeroRec? s n Γ candidates (fuel - 1) then
+        return some (← mkAppOptM ``zt_ne_zero_mul #[some n, some Γ, some r, some s, some pfR, some pfS])
+  return none
+
+private def tryDsimpDefs (defs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
+  withOptions (fun o => o.setBool `linter.unusedSimpArgs false) do
+    try evalTactic (← `(tactic| dsimp only [$defs,*] at *))
+    catch _ => evalTactic (← `(tactic| dsimp only [$defs,*]))
 
 private def dischargeZTNonzero (fac n Γ : Expr) (withTerms? : Option (Array Term))
     (simpLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
-  let g ← getMainGoal
-  let direct? ← g.withContext do
-    let mut candidates : Array (Expr × Expr) := #[]
-    if let some terms := withTerms? then
-      for tStx in terms do
-        let h ← elabTerm tStx none
-        if let some (hW, φ) ← weakenPrfTo? h n Γ true then
-          candidates := candidates.push (hW, φ)
-    let lctx ← getLCtx
-    for ldecl in lctx do
-      if !ldecl.isImplementationDetail && !ldecl.binderInfo.isInstImplicit then
-        if let some (hW, φ) ← weakenPrfTo? ldecl.toExpr n Γ false 8 then
-          candidates := candidates.push (hW, φ)
-    for (pf, φ) in candidates do
-      if let some res ← deriveZTNonzeroFromFact fac n Γ pf φ then
-        return some res
-    if let some k := matchZTNatLit? fac then
-      if k ≥ 1 then
-        return some (← mkAppOptM ``zt_ne_zero_of_natLit
-          #[some n, some Γ, some (mkNatLit k), some (← mkNatLe1 k)])
-    return none
-  if let some pf := direct? then
-    g.assign pf
-    replaceMainGoal []
+  let tryDirectOn (gCur : MVarId) (facCur : Expr) : TacticM Bool := do
+    let cands ← collectCancelCands gCur n Γ withTerms?
+    let direct? ← gCur.withContext (deriveZTNonzeroRec? facCur n Γ cands)
+    if let some pf := direct? then
+      gCur.assign pf
+      replaceMainGoal []
+      return true
+    return false
+  let g0 ← getMainGoal
+  if ← tryDirectOn g0 fac then
     return
-  if let some d := matchZTOfNat? fac then
+  -- Unfold explicit `using [d, ...]` defs if present, then retry direct / `zt_ofNat_nonzero` / `ipra_zle!`
+  if !simpLs.isEmpty then
+    let defs ← g0.withContext (splitDefSimpLemmas simpLs)
+    if !defs.isEmpty then
+      try tryDsimpDefs defs
+      catch _ => pure ()
+  let g ← getMainGoal
+  let facCur ← do
+    let (_, _, φCur) ← parsePrfGoal g
+    if let some inner := matchNeg? φCur then
+      if let some (a, _) := matchZtEq? inner then pure a else pure fac
+    else pure fac
+  if ← tryDirectOn g facCur then
+    return
+  if let some _ := matchZTOfNat? facCur then
     let st ← saveState
     try
       let gs ← g.apply (mkConst ``LeanProofs.IPRA.zt_ofNat_nonzero)
       match gs with
       | [gPos] =>
-        let _ := d
         setGoals [gPos]
         dischargePositivity n Γ withTerms? simpLs
         return
       | _ => restoreState st
     catch _ => restoreState st
+  -- `ipra_zle!` fallbacks for `1 ≤ fac` (e.g. `2 ≤ r`) and `fac ≤ -1` (e.g. `r ≤ -2`)
+  for thmName in #[``zt_ne_zero_of_one_le, ``zt_ne_zero_of_le_neg_one] do
+    let stZle ← saveState
+    try
+      let gs ← g.apply (mkConst thmName)
+      match gs with
+      | [gZle] =>
+        setGoals [gZle]
+        assertWeakenedHints n Γ withTerms?
+        if simpLs.isEmpty then
+          evalTactic (← `(tactic| ipra_zle!))
+        else
+          evalTactic (← `(tactic| ipra_zle! using [$simpLs,*]))
+        if (← getGoals).isEmpty then return
+        restoreState stZle
+      | _ => restoreState stZle
+    catch _ => restoreState stZle
   -- Last fallback: try `dischargePositivity` directly (e.g. defeq `ZT.ofNat`)
   let stFinal ← saveState
   try
@@ -850,7 +1265,7 @@ private def tryCloseScaledAlg (withTerms? : Option (Array Term))
     (simpLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
   let st ← saveState
   try
-    runAlgGoal withTerms? simpLs 6 false
+    runAlgGoal withTerms? simpLs 6 false true
   catch _ =>
     restoreState st
 
@@ -948,16 +1363,8 @@ private def runCancelTactic (facStx : Term) (withTerms? : Option (Array Term))
         (do
           let st ← saveState
           let gSide ← getMainGoal
+          let cands ← collectCancelCands gSide n Γ withTerms?
           let direct? ← gSide.withContext do
-            let mut cands : Array (Expr × Expr) := #[]
-            if let some terms := withTerms? then
-              for tStx in terms do
-                let h ← elabTerm tStx none
-                if let some p ← weakenPrfTo? h n Γ true then cands := cands.push p
-            let lctx ← getLCtx
-            for ldecl in lctx do
-              if !ldecl.isImplementationDetail && !ldecl.binderInfo.isInstImplicit then
-                if let some p ← weakenPrfTo? ldecl.toExpr n Γ false 8 then cands := cands.push p
             for (pf, pfφ) in cands do
               if let some (a, b) := matchZle? pfφ then
                 if (← isZTOneTerm a) &&
@@ -1002,27 +1409,43 @@ private def runCancelTactic (facStx : Term) (withTerms? : Option (Array Term))
 
 /-! ## User-Facing Tactic Frontend -/
 
-/-- `ipra_alg (with [h₁, …])? (using [d₁, …])?`:
-derive `s ≐ t`, `ZT.eq u v`, nested conjunctions of equations (`φ₁ ⋏ φ₂`, `P₁ ∧ P₂`), or
-`Groth (Q Γ)` / `CommRing` equalities from context or `[h₁, …]` using `ipra_norm` and Lean's
-Gröbner-basis ring solver. -/
-syntax "ipra_alg" (" with " "[" term,* "]")?
+declare_syntax_cat ipraWithClause
+syntax "with " "[" "*" "]" : ipraWithClause
+syntax "with " "[" "*" "," term,+ "]" : ipraWithClause
+syntax "with " "[" term,* "]" : ipraWithClause
+
+private def parseIpraWithClause (w? : Option (TSyntax `ipraWithClause)) :
+    Option (Array Term) × Bool :=
+  match w? with
+  | none => (none, true)
+  | some w =>
+    match w with
+    | `(ipraWithClause| with [*]) => (none, true)
+    | `(ipraWithClause| with [*, $hs,*]) => (some hs.getElems, true)
+    | `(ipraWithClause| with [$hs,*]) => (some hs.getElems, false)
+    | _ => (none, true)
+
+/-- `ipra_alg (with [h₁, …] | with [*, h₁, …])? (using [d₁, …])?`:
+derive `s ≐ t`, `ZT.eq u v`, nested object/meta conjunctions of equations (`φ₁ ⋏ φ₂`, `P₁ ∧ P₂`),
+or `Groth (Q Γ)` / `Q Γ` / `CommRing` equalities from context or `[h₁, …]` (or both via
+`with [*, …]`) using `ipra_norm` and Lean's Gröbner-basis ring solver. -/
+syntax "ipra_alg" (ipraWithClause)?
   (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
-/-- `ipra_cancel c (with [h₁, …])? (using [d₁, …])?`:
+/-- `ipra_cancel c (with [h₁, …] | with [*, h₁, …])? (using [d₁, …])?`:
 cancel a positive natural factor `c : PTm n` or nonzero/positive integer factor `c : ZT n` from
-`a ≐ b`, `le a b`, `lt a b`, `ZT.eq u v`, or `zle u v`. Discharges the positivity/nonzeroness
+`a ≐ b`, `le a b`, `lt a b`, `ZT.eq x y`, or `zle x y`. Discharges the positivity/nonzeroness
 obligation automatically and attempts to close the scaled goal via `ipra_alg` / `ipra_le!` / `ipra_zle!`. -/
-syntax "ipra_cancel " term:max (" with " "[" term,* "]")?
+syntax "ipra_cancel " term:max (ipraWithClause)?
   (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 elab_rules : tactic
-  | `(tactic| ipra_alg $[with [$hs,*]]? $[using [$ls,*]]?) => do
-    let w := hs.map (·.getElems)
+  | `(tactic| ipra_alg $[$w?:ipraWithClause]? $[using [$ls,*]]?) => do
+    let (w, includeCtx) := parseIpraWithClause w?
     let simpLs := match ls with | some ls => ls.getElems | none => #[]
-    runAlgGoal w simpLs
-  | `(tactic| ipra_cancel $c $[with [$hs,*]]? $[using [$ls,*]]?) => do
-    let w := hs.map (·.getElems)
+    runAlgGoal w simpLs 6 true includeCtx
+  | `(tactic| ipra_cancel $c $[$w?:ipraWithClause]? $[using [$ls,*]]?) => do
+    let (w, _) := parseIpraWithClause w?
     let simpLs := match ls with | some ls => ls.getElems | none => #[]
     runCancelTactic c w simpLs
 
