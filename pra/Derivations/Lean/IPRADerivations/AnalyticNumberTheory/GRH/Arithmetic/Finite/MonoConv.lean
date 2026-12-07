@@ -41,7 +41,7 @@ def monoG : PTm 2 :=
 theorem monoG_term (c p D j i : PTm k) :
     Γ ⊢[PRAAx] inst2 monoG i (packM c p D j) ≐ c * coef p D (monus j i) := by
   simp only [inst2, monoG, coef, rem, quo, pw, PTm.subst_mul, PTm.subst_monus, subst_ap2, subst_fstT,
-    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact congrMul (packM_c _ _ _ _) (coef_congr (packM_p _ _ _ _) (packM_D _ _ _ _)
     (congrMonus (packM_j _ _ _ _) (.eqRefl i)))
 

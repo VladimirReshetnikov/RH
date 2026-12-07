@@ -260,7 +260,9 @@ private theorem signed_cofactor_prefix (R U A n : PTm k)
       rem (monus q one * borderCramerWeightedSum R U A n) q := by
   intro q T D
   refine residue_cofactor_prefix_scale weightedCramerBody q T D U A n zero n (monus q one)
-    (weightedCramerData R U A n) (le_trans le_one_two hq) (.allI (.impI ?_))
+    (weightedCramerData R U A n) (le_trans le_one_two hq) ?_
+  ipra_enter [j'] with [d1 := hD] using [Fm.subst_eq, width, subst_fstT, subst_sndT,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let n' := Syn.shift n
   let R' := Syn.shift R
   let U' := Syn.shift U
@@ -268,13 +270,9 @@ private theorem signed_cofactor_prefix (R U A n : PTm k)
   let q' := modulus R'
   let j : PTm (k+1) := var 0
   let Δ := lt j n' :: Γ.map Fm.shift
-  have j' : Δ ⊢[PRAAx] lt j n' := Prf.hyp0
   have shiftQ : Γ.map Fm.shift ⊢[PRAAx] le two (Syn.shift (modulus R)) := shift_two_le hq
   have q2 : Δ ⊢[PRAAx] le two q' := by
     simpa only [Δ, q', R', Syn.shift, modulus, subst_fstT] using shiftQ.wk
-  have d1 : Δ ⊢[PRAAx] width R' ≐ one := by
-    simpa only [Δ, R', Fm.shift, Fm.subst_eq, width, Syn.shift, subst_fstT, subst_sndT,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hD.shift.wk
   have body := weighted_cramer_body_at (Γ := Δ) R' U' A' n' j
   have read := (bordered_cofactor_cramer R' U' A' n' j q2 d1 j').eqTrans
     (congrAp2 remF (congrMul (.eqRefl (monus q' one)) body.eqSymm) (.eqRefl q'))

@@ -117,7 +117,7 @@ theorem qdB_at (p d K D A j s : PTm k) :
     Γ ⊢[PRAAx] inst2 qdB s (pack6 p d K D A j) ≐ coef p (remAt p d K D A (monus K (succ s))) (s + d) := by
   simp only [inst2, qdB, g6p, g6d, g6K, g6D, g6A, subst_remAt, coef, rem, quo, pw, PTm.subst_add,
     PTm.subst_monus, subst_ap2, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    Matrix.cons_val_zero, Matrix.cons_val_one]
   have hp := pack6_p (Γ := Γ) p d K D A j
   have hd := pack6_d (Γ := Γ) p d K D A j
   have hK := pack6_K (Γ := Γ) p d K D A j
@@ -158,7 +158,7 @@ theorem cutB_term (p a b j i : PTm k) :
     Γ ⊢[PRAAx] inst2 cutB i (pack4 p a b j) ≐ coef p a i * leBit i j * coef p b (monus j i) := by
   simp only [inst2, cutB, leBit, coef, rem, quo, pw, PTm.subst_mul, PTm.subst_monus, subst_ap2, subst_fstT,
     subst_sndT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    Matrix.cons_val_zero, Matrix.cons_val_one]
   have hp := pack4_p (Γ := Γ) p a b j
   have ha := pack4_a (Γ := Γ) p a b j
   have hb := pack4_b (Γ := Γ) p a b j

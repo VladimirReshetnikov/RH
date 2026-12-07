@@ -274,7 +274,7 @@ theorem mixed_window_against_sampled_ramp (K s y h q S H U T p Z A D E F : PTm n
     positive_product _ _ (weight_denominator_positive h S hh hs) (unit_positive (clock s))
   have hFG := positive_product F G hF hG
   have range : Γ ⊢[PRAAx] rowsBounded (shiftBody t) one L (B*A) D (B*Y) (F*G) x := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [rows' := rows] using [subst_scalarMixedRowErrors]
     let sh (u : PTm n) := Syn.shift u
     let i : PTm (n+1) := var 0
     let N := succ (succ i)
@@ -288,9 +288,6 @@ theorem mixed_window_against_sampled_ramp (K s y h q S H U T p Z A D E F : PTm n
       simpa only [Δ,sh,Syn.shift,PTm.subst_mul] using (Order.shift_le hu).wk
     have hp' : Δ ⊢[PRAAx] le (clock (sh s)) (sh p) := by
       simpa only [Δ,sh,Syn.shift,subst_clock] using (Order.shift_le hp).wk
-    have rows' : Δ ⊢[PRAAx] scalarMixedRowErrors (sh K) (sh s) (sh y) (sh h) (sh S) (sh H) (sh U)
-        (sh Z) (sh A) (sh D) (sh E) (sh F) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_scalarMixedRowErrors] using rows.shift.wk
     have err := principal_ramp_row_error
       (sh K) (sh s) (sh y) (sh h) (sh q) (sh S) (sh H) (sh U) (sh T) (sh p) (sh Z)
       (sh A) (sh D) (sh E) (sh F) (succ i)

@@ -149,7 +149,7 @@ private theorem negative_imaginary_represents :
   have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.neg imaginaryCode)
       (code (ZT.ofNat zero) (-ZT.ofNat one)) := by
     apply equal_of_values <;>
-      simp only [re_neg, im_neg, imaginaryCode, eval_re_code, eval_im_code, ZT.toZ_neg, ZT.toZ_ofNat] <;>
+      simp only [re_neg, im_neg, imaginaryCode, eval_re_code, eval_im_code, ZT.toZ_neg, ZT.toZ_ofNat]; 
       try (ipra_simps; ring)
   exact represents_congr (.eqRefl _) e (.eqRefl _)
     (qnegative_represents _ _ _ (ofGaussian_represents imaginaryCode one (le_refl one)))

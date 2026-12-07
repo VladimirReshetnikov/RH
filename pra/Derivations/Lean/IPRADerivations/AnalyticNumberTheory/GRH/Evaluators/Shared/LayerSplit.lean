@@ -60,7 +60,7 @@ abbrev layerOneVal' (p m : PTm k) : PTm k :=
 theorem inst_layerOneB' (p m : PTm k) : inst2 layerOneB' p m = layerOneVal' p m := by
   simp only [inst2, layerOneB', layerOneVal', sg, pw, gcd, PTm.subst_add, PTm.subst_mul, PTm.subst_monus,
     subst_ap1, subst_ap2, subst_ex2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    Matrix.cons_val_zero, Matrix.cons_val_one]
 
 /-- The factor at `j` of the higher layers: the factor of `p^{j+1}` for `j ≥ 1`, and `1` at `j = 0`. -/
 abbrev innerHi : E ["j", "p", "d", "H", "u", "v", "x"] := iteE (v "j") innerBody 1

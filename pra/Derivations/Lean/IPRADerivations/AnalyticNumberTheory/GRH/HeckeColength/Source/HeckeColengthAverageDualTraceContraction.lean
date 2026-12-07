@@ -78,7 +78,9 @@ theorem supported_trace_inner_sum (R K d a r t p h f m n w b : PTm k)
   let wr := orbitCramerWeightedData R U G K d n w b c
   refine (congrAp2 remF (pB_at traceProductBody b n tr) (.eqRefl q)).eqTrans
     (rem_sum_factor (colB traceProductBody) orbitCramerWeightedBody n q η (pairT b tr) wr
-      (le_trans le_one_two hq) (.allI (.impI ?_)))
+      (le_trans le_one_two hq) ?_)
+  ipra_enter [hv] with [hq' := hq, hD' := hD] using [subst_le, modulus, subst_fstT, two, one,
+    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, Fm.subst_eq, width, subst_sndT]
   let sh := fun (z : PTm k) => Syn.shift z
   let v : PTm (k+1) := var 0
   let Δ := lt v (sh n) :: Γ.map Fm.shift
@@ -95,13 +97,6 @@ theorem supported_trace_inner_sum (R K d a r t p h f m n w b : PTm k)
   let j' := entry (orbitMinorColumns (sh K) (sh d) (sh n) (sh w)) v
   let tr' := traceProductData (sh R) U' E' G' (sh K) (sh d) (sh n) (sh w) u'
   let A' := residueWordVector (succ (succ (sh d))) (sh K * sh K) (entry (exponentWords P') (sh m))
-  have hv : Δ ⊢[PRAAx] lt v (sh n) := Prf.hyp0
-  have hq' : Δ ⊢[PRAAx] le two q' := by
-    simpa only [Δ, q', sh, Fm.shift, subst_le, Syn.shift, modulus, subst_fstT, two, one,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hq.shift.wk
-  have hD' : Δ ⊢[PRAAx] width (sh R) ≐ one := by
-    simpa only [Δ, sh, Fm.shift, Fm.subst_eq, Syn.shift, width, subst_fstT, subst_sndT, one,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hD.shift.wk
   have hK' : Δ ⊢[PRAAx] le one (sh K) := (Order.shift_one_le hK).wk
   have ha' : Δ ⊢[PRAAx] lt (sh a) (sh K) := (Order.shift_lt ha).wk
   have hr' : Δ ⊢[PRAAx] lt (sh r) (sh K) := (Order.shift_lt hr).wk
@@ -193,7 +188,8 @@ theorem computed_average_trace_numerator_diagonal (p K d a r t f m c : PTm k)
       rem (ap2 (sumF (pB traceProductBody)) s (pairT n tr)) q :=
     orbit_trace_product_numerator_transposed R U E G K d n w u q1 live hs colsLive
   refine transposed.eqTrans
-    (rem_sum_factor (pB traceProductBody) scalarDiagonalBody s q D (pairT n tr) E q1 (.allI (.impI ?_)))
+    (rem_sum_factor (pB traceProductBody) scalarDiagonalBody s q D (pairT n tr) E q1 ?_)
+  ipra_enter [hin] with [hp' := hp] using [AnalyticNumberTheory.Fermat.subst_prime]
   let sh := fun (z : PTm k) => Syn.shift z
   let b : PTm (k+1) := var 0
   let Δ := lt b (sh s) :: Γ.map Fm.shift
@@ -207,8 +203,6 @@ theorem computed_average_trace_numerator_diagonal (p K d a r t f m c : PTm k)
   let D' := orbitMinorCandidateDet R' one (sh K) (sh d) (sh a) (sh r) (sh t) n' w'
   let P' := momentProfile (sh K) (sh d)
   let A' := residueWordVector (succ (succ (sh d))) (sh K * sh K) (entry (exponentWords P') (sh m))
-  have hp' : Δ ⊢[PRAAx] prime (sh p) := by
-    simpa only [Δ, sh, Fm.shift, AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using hp.shift.wk
   have hq' : Δ ⊢[PRAAx] le two q' := orbit_trace_scalar_modulus_nontrivial (sh p) (sh K) (sh d) (sh c) hp'
   have hD' : Δ ⊢[PRAAx] width R' ≐ one :=
     (orbit_trace_scalar_packet_fields (sh p) (sh K) (sh d) (sh c)).andE₂.andE₁

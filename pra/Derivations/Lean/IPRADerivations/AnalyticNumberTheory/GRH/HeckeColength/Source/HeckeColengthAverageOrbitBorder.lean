@@ -334,7 +334,9 @@ theorem orbit_minor_det_zero_above_rows (R T K d a r t n w : PTm k)
       (((row_label_body_at s word i).eqSymm.eqTrans same.andE₂.andE₂).eqTrans
         ((row_label_body_at s word j).eqTrans (residue_word_vector_at s n word j hj).eqSymm))
   refine residue_determinant_zero_of_equal_rows (modulus R) (productTable R T) (width R)
-    (unitVector R) A n i j zero hq hD hi hj (Common.ne_of_lt same.andE₁) (.allI (.impI ?_))
+    (unitVector R) A n i j zero hq hD hi hj (Common.ne_of_lt same.andE₁) ?_
+  ipra_enter [hin] with [sameRows := rowAddress] using [Fm.subst_eq,
+    LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry]
   let c : PTm (k+1) := var 0
   let n' := Syn.shift n
   let Δ := lt c n' :: Γ.map Fm.shift
@@ -345,9 +347,6 @@ theorem orbit_minor_det_zero_above_rows (R T K d a r t n w : PTm k)
   let G' := Syn.shift G
   have hi' : Δ ⊢[PRAAx] lt i' n' := (Order.shift_lt hi).wk
   have hj' : Δ ⊢[PRAAx] lt j' n' := (Order.shift_lt hj).wk
-  have sameRows : Δ ⊢[PRAAx] entry rows' i' ≐ entry rows' j' := by
-    simpa only [Δ, i', j', rows', Fm.shift, Fm.subst_eq, Syn.shift,
-      LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry] using rowAddress.shift.wk
   have readI := select_orbit_minor_at G' rows' cols' n' i' c hi' Prf.hyp0
   have readJ := select_orbit_minor_at G' rows' cols' n' j' c hj' Prf.hyp0
   have value := readI.eqTrans ((entry_congr (entry_congr (.eqRefl G') sameRows) (.eqRefl (entry cols' c))).eqTrans readJ.eqSymm)

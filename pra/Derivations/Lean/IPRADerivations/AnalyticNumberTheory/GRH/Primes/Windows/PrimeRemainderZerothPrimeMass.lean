@@ -75,7 +75,7 @@ private theorem coefficient_at_zero (data : SmoothingData) (x : PTm n) :
   let F := fact (scalarAt data.horizon x)
   have L : Γ ⊢[PRAAx] Lam wt zero (pairT M F) ≐ zero := lam_zero wt _
   unfold arithmeticCoefficient inst2
-  simp only [scalarAt,PTm.subst_mul,subst_ap2,subst_pairT,subst_inst2,Syn.subst_subst,Syn.subst_var,
+  simp only [scalarAt,PTm.subst_mul,subst_ap2,subst_pairT,Syn.subst_subst,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,PTm.subst_zero]
   exact mul_eq_zero_of_left (mul_eq_zero_of_right L)
 
