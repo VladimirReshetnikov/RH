@@ -62,16 +62,13 @@ theorem paired_prefix_at (E R m r c : PTm n) (h : Γ ⊢[PRAAx] pairedPrefix E R
 private theorem column_layout (E R m W : PTm n) (h : Γ ⊢[PRAAx] pairedPrefix E R m) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
       sndT (entry (Syn.shift (selectedLabelWord E m W m)) (var 0)) ≐ var 0) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hc] with [hs := h] using [subst_pairedPrefix]
   let E' := Syn.shift E
   let R' := Syn.shift R
   let m' := Syn.shift m
   let W' := Syn.shift W
   let c : PTm (n+1) := var 0
   let Δ := lt c m' :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] pairedPrefix E' R' m' := by
-    simpa only [Δ, E', R', m', Fm.shift, Syn.shift, subst_pairedPrefix] using h.shift.wk
-  have hc : Δ ⊢[PRAAx] lt c m' := Prf.hyp0
   have label := selected_label_at E' m' W' m' c hc
   have pair := paired_prefix_at E' R' m' (digit m' W' c) c hs (digit_bound m' W' c hc) hc
   simpa only [Δ, E', m', W', c, Syn.shift, subst_selectedLabelWord] using

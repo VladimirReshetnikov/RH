@@ -101,14 +101,13 @@ private theorem tracked_zero (w : PTm 2) (A b N x i C : PTm n)
 private theorem tracked_succ (w : PTm 2) (A b N x i C j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i N) (previous : Γ ⊢[PRAAx] tracked w A b N x i C j) :
     Γ ⊢[PRAAx] tracked w A b N x i C (succ j) := by
-  refine .impI ?_
+  ipra_enter [head]
   let Δ := le (succ j) i :: Γ
   let T := table w A b N x j
   let S := factor w A b N x j
   let d := diagonalValue w T b x zero
   let k := monus N (succ j)
   let l := monus i (succ j)
-  have head : Δ ⊢[PRAAx] le (succ j) i := Prf.hyp0
   have split := eq_add_of_le head
   have splitN := eq_add_of_le (le_trans head (le_of_lt hi.wk))
   have live : Δ ⊢[PRAAx] lt l k := by

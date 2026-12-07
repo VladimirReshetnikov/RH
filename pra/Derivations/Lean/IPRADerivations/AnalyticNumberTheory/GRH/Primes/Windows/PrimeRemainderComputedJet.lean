@@ -132,12 +132,11 @@ private theorem prior_unchanged (Q C dQ u j i : PTm n) (hC : Γ ⊢[PRAAx] lengt
     (hi : Γ ⊢[PRAAx] le i j) :
     Γ ⊢[PRAAx] priorSum Q dQ (append (single u) C) j i ≐ priorSum Q dQ C (pred j) i := by
   refine GaussianRationalFiniteSum.sum_congr_bounded priorBody priorBody i
-    (data Q (append (single u) C) dQ j i) (data Q C dQ (pred j) i) (.allI (.impI ?_))
+    (data Q (append (single u) C) dQ j i) (data Q C dQ (pred j) i) ?_
+  ipra_enter [hin] with [hl := hC] using [Fm.subst_eq, subst_length]
   let sh (t : PTm n) := Syn.shift t
   let k : PTm (n+1) := var 0
   let Δ := lt k (sh i) :: Γ.map Fm.shift
-  have hl : Δ ⊢[PRAAx] length (sh C) ≐ sh j := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length] using hC.shift.wk
   have before : Δ ⊢[PRAAx] lt k (sh j) := lt_of_lt_of_le Prf.hyp0 (Order.shift_le hi).wk
   have core := earlier_coefficient (sh C) (sh u) (sh j) k hl before
   have l := prior_at (Γ := Δ) (sh Q) (sh dQ) (append (single (sh u)) (sh C)) (sh j) (sh i) k

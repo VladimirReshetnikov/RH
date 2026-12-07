@@ -85,7 +85,8 @@ theorem pivot_transpose_dot (A m V l j : PTm n) (hA : Γ ⊢[PRAAx] shape A m V)
   let J := pivotColumn A m V j
   have hd : Γ ⊢[PRAAx] rowDot T k l J ≐ deltaSum reader k j l := by
     unfold rowDot deltaSum
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [shape' := hA] using [subst_shape]
     let A' := Syn.shift A
     let m' := Syn.shift m
     let V' := Syn.shift V
@@ -101,8 +102,6 @@ theorem pivot_transpose_dot (A m V l j : PTm n) (hA : Γ ⊢[PRAAx] shape A m V)
     have hj' : Δ ⊢[PRAAx] lt j' k' := by
       simpa only [Δ, k, k', A', m', V', j', Syn.shift, subst_rank] using
         (Order.shift_lt hj).wk (ψ := lt (var 0) (Syn.shift k))
-    have shape' : Δ ⊢[PRAAx] shape A' m' V' := by
-      simpa only [Δ, A', m', V', Fm.shift, Syn.shift, subst_shape] using hA.shift.wk
     have read := transpose_lookup (pivotRows A' m' V') k' V' J' (var 0)
       (pivot_column_live A' m' V' j' hj') hi
     have low := (dot_body_at (Γ := Δ) T' l' J' (var 0)).eqTrans

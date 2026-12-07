@@ -126,8 +126,7 @@ theorem computed_cutoff_rows (k s p y h G J M S₀ H T z : PTm n) (upper : Bool)
     cases upper
     · exact le_trans (le_add_right y h) hY
     · exact hY
-  refine .allI (.impI ?_)
-  have hi : Δ ⊢[PRAAx] lt i X := Prf.hyp0
+  ipra_enter [hi]
   have hng : Δ ⊢[PRAAx] le N (unit (sh G)) :=
     le_trans hi (by simpa only [sh,X,Syn.shift,subst_shell,subst_dyadic,subst_unit] using
       (Order.shift_le hX).wk (ψ := I))
@@ -225,8 +224,7 @@ theorem computed_cutoff_rows_at_height_with_clocks (k s p y h G J M S₀ U H Mh 
     cases upper
     · exact le_trans (le_add_right y h) hY
     · exact hY
-  refine .allI (.impI ?_)
-  have hi : Δ ⊢[PRAAx] lt i X := Prf.hyp0
+  ipra_enter [hi]
   have hng : Δ ⊢[PRAAx] le N (unit (sh G)) :=
     le_trans hi (by simpa only [sh,X,Syn.shift,subst_shell,subst_dyadic,subst_unit] using
       (Order.shift_le hX).wk (ψ := I))

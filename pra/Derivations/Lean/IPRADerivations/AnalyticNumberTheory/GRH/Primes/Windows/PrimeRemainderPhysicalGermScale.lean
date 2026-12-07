@@ -100,17 +100,12 @@ theorem linear_factor_coefficients (C d α M : PTm n)
     (hL : Γ ⊢[PRAAx] length C ≐ succ d) (hC : Γ ⊢[PRAAx] coefficientBounds C M)
     (hα : Γ ⊢[PRAAx] bounded α one one) :
     Γ ⊢[PRAAx] coefficientBounds (linearFactor C d α) (M+M) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := hL, cs := hC, as := hα] using [Fm.subst_eq, subst_length, PTm.subst_succ,
+    subst_coefficientBounds, subst_bounded, PTm.subst_zero]
   let sh (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
   let L := linearFactor (sh C) (sh d) (sh α)
   let Δ := lt i (length L) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] length (sh C) ≐ succ (sh d) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using hL.shift.wk
-  have cs : Δ ⊢[PRAAx] coefficientBounds (sh C) (sh M) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using hC.shift.wk
-  have as : Δ ⊢[PRAAx] bounded (sh α) one one := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bounded,PTm.subst_succ,PTm.subst_zero] using hα.shift.wk
   have live : Δ ⊢[PRAAx] lt i (succ (succ (sh d))) :=
     lt_congr (.eqRefl _) (linear_factor_length _ _ _) Prf.hyp0
   have localIdx : Δ ⊢[PRAAx] lt i (succ (length (sh C))) :=

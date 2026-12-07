@@ -145,10 +145,9 @@ theorem dot_agreement (A B U N L i j : PTm n) (h : Γ ⊢[PRAAx] coefficientAgre
     (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] scalarDot A U L i j ≐ scalarDot B U L i j := by
   unfold scalarDot
-  refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hin] with [hs := h] using [subst_coefficientAgreement]
   let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] coefficientAgreement (Syn.shift A) (Syn.shift B) (Syn.shift N) (Syn.shift L) := by
-    simpa only [Δ,Fm.shift,Syn.shift,subst_coefficientAgreement] using h.shift.wk
   have e := agreement_at (Γ := Δ) (Syn.shift A) (Syn.shift B) (Syn.shift N) (Syn.shift L) (Syn.shift i)
     (var 0) hs (Order.shift_lt hi).wk Prf.hyp0
   have a := scalar_body_at (Γ := Δ) (Syn.shift A) (Syn.shift U) (Syn.shift i) (Syn.shift j) (var 0)

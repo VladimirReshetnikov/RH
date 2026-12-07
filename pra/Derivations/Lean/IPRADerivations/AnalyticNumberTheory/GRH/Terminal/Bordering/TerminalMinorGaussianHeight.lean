@@ -58,16 +58,13 @@ private theorem signed_bounds_of_charge_bounds (q T C S : PTm n)
     (hc : Γ ⊢[PRAAx] canonical q) (hn : Γ ⊢[PRAAx] neg (q ≐ qzero))
     (h : Γ ⊢[PRAAx] chargeBounds q T C S) :
     Γ ⊢[PRAAx] signedBounds T C (qnormSq q) S two := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, hin1] with [hc' := hc, hn' := hn] using [GaussianRationalHorner.subst_canonical,
+    subst_neg, Fm.subst_eq, GaussianRationalHorner.subst_qzero]
   let p : PTm (n+1) := var 0
   let q' := Syn.shift q
   let T' := Syn.shift T
   let S' := Syn.shift S
   let Δ := prime p :: lt p (Syn.shift C) :: Γ.map Fm.shift
-  have hc' : Δ ⊢[PRAAx] canonical q' := by
-    simpa only [Δ,q',Fm.shift,Syn.shift,GaussianRationalHorner.subst_canonical] using hc.shift.wk.wk
-  have hn' : Δ ⊢[PRAAx] neg (q' ≐ qzero) := by
-    simpa only [Δ,q',Fm.shift,Syn.shift,subst_neg,Fm.subst_eq,GaussianRationalHorner.subst_qzero] using hn.shift.wk.wk
   have he := ZT.toZ_eq (squared_norm_valuation p q' (Prf.hyp0 : Δ ⊢[PRAAx] prime p) hc' hn').andE₂
   let a := -(ZT.ofNat S' * computedValuation p q')
   let b := ZT.ofNat two * signedCap T' p

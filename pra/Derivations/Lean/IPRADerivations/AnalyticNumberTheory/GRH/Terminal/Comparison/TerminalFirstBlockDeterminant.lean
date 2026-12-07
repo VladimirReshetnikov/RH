@@ -73,14 +73,12 @@ private theorem first_of_last_row (A m : PTm n) (h : Γ ⊢[PRAAx] zeroAfterFirs
   let t := expansionBody
   let s := summand A m zero
   have suffix : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (shiftBody t) m x ≐ qzero := by
-    refine sum_zero_of_terms _ _ _ (.allI (.impI ?_))
+    refine sum_zero_of_terms _ _ _ ?_
+    ipra_enter [hj] with [h' := h] using [subst_zeroAfterFirstColumn]
     let A' := Syn.shift A
     let m' := Syn.shift m
     let j : PTm (n+1) := var 0
     let Δ := lt j m' :: Γ.map Fm.shift
-    have hj : Δ ⊢[PRAAx] lt j m' := Prf.hyp0
-    have h' : Δ ⊢[PRAAx] zeroAfterFirstColumn A' m' m' := by
-      simpa only [Δ, A', m', Fm.shift, Syn.shift, subst_zeroAfterFirstColumn] using h.shift.wk
     have zeroCell := zero_after_first_at A' m' m' j h' hj
     have term : Δ ⊢[PRAAx] inst2 t (succ j) (pairT A' m') ≐ qzero :=
       (expansion_body_at A' m' (succ j)).eqTrans
@@ -140,10 +138,9 @@ private theorem selector_minor_det (m : PTm n) :
 
 private theorem selector_det (m : PTm n) : Γ ⊢[PRAAx] scalarDet (selector m) (succ m) ≐ unitSign (m+zero) := by
   have zeros : Γ ⊢[PRAAx] zeroAfterFirstColumn (selector m) m m := by
-    refine .allI (.impI ?_)
+    ipra_enter [h]
     let m' := Syn.shift m
     let Δ := lt (var 0) m' :: Γ.map Fm.shift
-    have h : Δ ⊢[PRAAx] lt (var 0) m' := Prf.hyp0
     have e := (selector_last m' (succ (var 0)) (succ_live h)).eqTrans
       (delta_unequal zero _ (Common.ne_of_lt (zero_lt_succ _)))
     simpa only [Δ, m', Syn.shift, subst_selector] using e
@@ -201,13 +198,10 @@ theorem scalar_det_first_block (A m : PTm n) (h : Γ ⊢[PRAAx] zeroAfterFirstCo
   let x := scalarDet A (succ m)
   let y := qmul (cell A zero zero) (scalarDet (tailTable A m) m)
   have zeros : Γ ⊢[PRAAx] zeroAfterFirstColumn M m m := by
-    refine .allI (.impI ?_)
+    ipra_enter [hj] with [h' := h] using [subst_zeroAfterFirstColumn, ConciseIPRA.PTm.subst_zero]
     let A' := Syn.shift A
     let m' := Syn.shift m
     let Δ := lt (var 0) m' :: Γ.map Fm.shift
-    have hj : Δ ⊢[PRAAx] lt (var 0) m' := Prf.hyp0
-    have h' : Δ ⊢[PRAAx] zeroAfterFirstColumn A' m' zero := by
-      simpa only [Δ, A', m', Syn.shift, Fm.shift, subst_zeroAfterFirstColumn, ConciseIPRA.PTm.subst_zero] using h.shift.wk
     have e := (moved_last_lookup A' m' zero (succ (var 0)) (zero_lt_succ _) (succ_live hj)).eqTrans
       ((recode_congr (zero_after_first_at A' m' zero (var 0) h' hj)).eqTrans (recode_eq _ qzero_canonical))
     simpa only [Δ, A', m', M, Syn.shift, GaussianScalarDeterminantLastRowTransport.subst_moveToLast, ConciseIPRA.PTm.subst_zero] using e

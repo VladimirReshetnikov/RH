@@ -143,15 +143,13 @@ theorem signed_sum_at_top (E b m e : PTm n) (h : Γ ⊢[PRAAx] lowerGroupsZero E
   let y := pairT (count m) (pairT m x)
   let B := blockBody (reorderedBody signedBody)
   have old : Γ ⊢[PRAAx] zeroTerms B m y := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h] using [List.map_cons, subst_lowerGroupsZero]
     let E' := Syn.shift E
     let b' := Syn.shift b
     let m' := Syn.shift m
     let e' := Syn.shift e
     let p : PTm (n+1) := var 0
     let Δ := lt p m' :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] lowerGroupsZero E' b' m' e' := by
-      simpa only [Δ, List.map_cons, E', b', m', e', Fm.shift, Syn.shift, subst_lowerGroupsZero] using h.shift.wk
     simpa only [B, y, x, Δ, E', b', m', e', p, Syn.shift, subst_pairT, subst_signedData, subst_parentDegree,
       subst_count, ConciseIPRA.PTm.subst_succ] using
         early_block_zero E' b' m' e' p (lower_group_at E' b' m' e' p hs Prf.hyp0)

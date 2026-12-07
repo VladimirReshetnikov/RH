@@ -118,16 +118,14 @@ theorem reportOrdinalsAccepted_of_minimum (N y q : PTm n)
           let H := J+num 8
           Γ ⊢[PRAAx] gridMinimum q J L H (resolutionT q L H)) :
     Γ ⊢[PRAAx] reportOrdinalsAccepted N y q := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [grid := hg] using [subst_gridMinimum, OneSidedReportScaleTerms.subst_reportJT,
+    OneSidedReportScaleTerms.subst_reportLT, PrincipalTaylorPrescribedAcceptance.subst_resolutionT,
+    PTm.subst_add, PTm.subst_num]
   let q' := Syn.shift q
   let Δ := lt (var 0) (count q') :: Γ.map Fm.shift
   let J := reportJT q' (Syn.shift y)
   let L := reportLT (Syn.shift N)
   let H := J+num 8
-  have grid : Δ ⊢[PRAAx] gridMinimum q' J L H (resolutionT q' L H) := by
-    simpa only [q',J,L,H,Fm.shift,Syn.shift,subst_gridMinimum,
-      OneSidedReportScaleTerms.subst_reportJT,OneSidedReportScaleTerms.subst_reportLT,
-      PrincipalTaylorPrescribedAcceptance.subst_resolutionT,PTm.subst_add,PTm.subst_num] using hg.shift.wk
   exact packet_accepts_of_minimum q' J L H _ (var 0) Prf.hyp0 grid
 
 /-- On the original modulus no change of level or change of sample is
@@ -145,11 +143,10 @@ theorem minimumAt_of_product (q J D S H i j A B P T : PTm n)
   let R := samples q J k w
   let r := RationalArgmin.selected slotScore (pred (count q)) R
   let Δ := lt zero (count q) :: Γ
-  refine .impI ?_
+  ipra_enter [hin] with [input := hprod]
   have hr : Δ ⊢[PRAAx] lt r (count q) :=
     Foundations.FiniteHausdorff.index_lt Prf.hyp0 (RationalArgmin.selected_spec _ _ _)
   have hs := GeneratedVertexRatioMargin.vertex_packet_live q J k S H i j r hr
-  have input : Δ ⊢[PRAAx] ChangedLevelStoredMargin.productInputAt q J k w A B P T := hprod.wk
   have hB := input.andE₁.andE₂.andE₁
   have hP := input.andE₁.andE₂.andE₂.andE₁
   have hm := GeneratedVertexRatioMargin.selected_stored_margin q J k w (succ r) (two*A) B P T

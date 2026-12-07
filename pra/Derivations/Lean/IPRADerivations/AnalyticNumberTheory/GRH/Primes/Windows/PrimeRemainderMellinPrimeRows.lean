@@ -69,7 +69,7 @@ theorem pad_numerator (f : PTm 2) (k X a b x : PTm n)
     (hK : Γ ⊢[PRAAx] le k X) (ha : Γ ⊢[PRAAx] le a (b*k)) :
     Γ ⊢[PRAAx] numerator f (succ X) a b x ≐ numerator f (succ k) a b x := by
   apply sum_cut_at (body f) (le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right one hK))
-  refine .allI ?_
+  ipra_enter with [shiftA := ha] using [subst_le, PTm.subst_mul]
   let i : PTm (n+1) := var 0
   let K := Syn.shift k
   let A := Syn.shift a
@@ -77,8 +77,6 @@ theorem pad_numerator (f : PTm 2) (k X a b x : PTm n)
   let y := Syn.shift x
   let j := succ K+i
   let Δ := Γ.map Fm.shift
-  have shiftA : Δ ⊢[PRAAx] le A (B*K) := by
-    simpa only [Δ,A,B,K,Fm.shift,Syn.shift,subst_le,PTm.subst_mul] using ha.shift
   have cut : Δ ⊢[PRAAx] le A (B*j) := le_trans shiftA (mul_le_mul_left B (le_trans (le_succ_self K) (le_add_right _ _)))
   have eq := (body_at (Γ := Δ) f j one A B y).eqTrans
     ((congrMul (.eqRefl _) (mul_eq_zero_of_right cut)).eqTrans (mul_zero one))

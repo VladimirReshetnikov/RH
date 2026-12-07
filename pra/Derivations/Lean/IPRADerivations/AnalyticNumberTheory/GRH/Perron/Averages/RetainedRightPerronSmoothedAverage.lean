@@ -315,7 +315,8 @@ theorem prime_power_perron_average_mixed_error (p s y h q o S H U Z A D E F : PT
   have hD' : Γ ⊢[PRAAx] le one D' := positive_product _ _ h64 hD
   have hF' : Γ ⊢[PRAAx] le one F' := positive_product _ _ h64 hF
   have range : Γ ⊢[PRAAx] rowsBounded (shiftBody t) one L (B*A) D' (B*E) F' x := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [ho' := ho, rows' := rows] using [subst_lt, subst_count,
+      subst_scalarMixedRowErrors]
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let N := succ (succ i)
@@ -325,11 +326,6 @@ theorem prime_power_perron_average_mixed_error (p s y h q o S H U Z A D E F : PT
         using Xeq.shift.wk
     have hi : Δ ⊢[PRAAx] lt (succ i) (dyadic (shell (sh s))) :=
       lt_congr (.eqRefl _) len.eqSymm (Order.succ_le_succ Prf.hyp0)
-    have ho' : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,subst_count] using ho.shift.wk
-    have rows' : Δ ⊢[PRAAx] scalarMixedRowErrors (sh p) (sh s) (sh y) (sh h) (sh S) (sh H) (sh U)
-        (sh Z) (sh A) (sh D) (sh E) (sh F) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_scalarMixedRowErrors] using rows.shift.wk
     have err := prime_power_successor_error
       (sh p) (sh s) (sh y) (sh h) (sh q) (sh o) (sh S) (sh H) (sh U) (sh Z)
       (sh A) (sh D) (sh E) (sh F) (succ i) (Order.shift_one_le hq).wk ho'

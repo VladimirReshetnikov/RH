@@ -82,18 +82,11 @@ private theorem product_coefficient_bound (P Q dP dQ k M U : PTm n)
   let x := GaussianRationalPolynomialProduct.data P Q dQ k
   have sum := GaussianScalarExponentialProductTail.sum_bound (Γ := Γ) contributionBody (succ dP) x (M*U) one (le_refl _)
     (by
-      refine .allI (.impI ?_)
+      ipra_enter [hin] with [ls := lp, rs := lq, ps := hp, qs := hq] using [Fm.subst_eq, subst_length,
+        PTm.subst_succ, subst_coefficientBounds]
       let sh (t : PTm n) := Syn.shift t
       let i : PTm (n+1) := var 0
       let Δ := lt i (succ (sh dP)) :: Γ.map Fm.shift
-      have ls : Δ ⊢[PRAAx] length (sh P) ≐ succ (sh dP) := by
-        simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using lp.shift.wk
-      have rs : Δ ⊢[PRAAx] length (sh Q) ≐ succ (sh dQ) := by
-        simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using lq.shift.wk
-      have ps : Δ ⊢[PRAAx] coefficientBounds (sh P) (sh M) := by
-        simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using hp.shift.wk
-      have qs : Δ ⊢[PRAAx] coefficientBounds (sh Q) (sh U) := by
-        simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using hq.shift.wk
       have b := product_contribution_bound (sh P) (sh Q) (sh dP) (sh dQ) i (sh k) (sh M) (sh U)
         ps qs ls rs (Prf.hyp0 : Δ ⊢[PRAAx] lt i (succ (sh dP)))
       have r := contribution_body_at (Γ := Δ) (sh P) (sh Q) (sh dQ) (sh k) i
@@ -105,18 +98,11 @@ private theorem product_bounds (P Q dP dQ M U : PTm n)
     (lp : Γ ⊢[PRAAx] length P ≐ succ dP) (lq : Γ ⊢[PRAAx] length Q ≐ succ dQ)
     (hp : Γ ⊢[PRAAx] coefficientBounds P M) (hq : Γ ⊢[PRAAx] coefficientBounds Q U) :
     Γ ⊢[PRAAx] coefficientBounds (product P Q dP dQ) (succ dP*(M*U)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ls := lp, rs := lq, ps := hp, qs := hq] using [Fm.subst_eq, subst_length,
+    PTm.subst_succ, subst_coefficientBounds]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (product (sh P) (sh Q) (sh dP) (sh dQ))) :: Γ.map Fm.shift
-  have ls : Δ ⊢[PRAAx] length (sh P) ≐ succ (sh dP) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using lp.shift.wk
-  have rs : Δ ⊢[PRAAx] length (sh Q) ≐ succ (sh dQ) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using lq.shift.wk
-  have ps : Δ ⊢[PRAAx] coefficientBounds (sh P) (sh M) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using hp.shift.wk
-  have qs : Δ ⊢[PRAAx] coefficientBounds (sh Q) (sh U) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using hq.shift.wk
   have hi : Δ ⊢[PRAAx] le i (sh dP+sh dQ) := Order.le_of_lt_succ
     (lt_congr (.eqRefl _) (product_length _ _ _ _) Prf.hyp0)
   simpa only [Δ,sh,i,Syn.shift,subst_product,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero] using
@@ -125,14 +111,11 @@ private theorem product_bounds (P Q dP dQ M U : PTm n)
 private theorem source_jet_bounds (P d M K : PTm n)
     (hL : Γ ⊢[PRAAx] length P ≐ succ d) (hp : Γ ⊢[PRAAx] coefficientBounds P M)
     (hk : Γ ⊢[PRAAx] le K d) : Γ ⊢[PRAAx] PrimeRemainderQuotientJetBound.coefficientBounds P d M K := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ls := hL, ps := hp] using [Fm.subst_eq, subst_length, PTm.subst_succ,
+    subst_coefficientBounds]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (succ (sh K)) :: Γ.map Fm.shift
-  have ls : Δ ⊢[PRAAx] length (sh P) ≐ succ (sh d) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using hL.shift.wk
-  have ps : Δ ⊢[PRAAx] coefficientBounds (sh P) (sh M) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using hp.shift.wk
   have ei : Δ ⊢[PRAAx] le i (sh d) := le_trans (Order.le_of_lt_succ Prf.hyp0) (Order.shift_le hk).wk
   have orig : Δ ⊢[PRAAx] lt (monus (sh d) i) (length (sh P)) :=
     lt_congr (.eqRefl _) ls.eqSymm (Common.lt_succ_of_le (Common.monus_le_self _ _))
@@ -172,17 +155,12 @@ private theorem computed_table_bounds (P Q dP dQ M D K : PTm n)
     let H := table P Q dP dQ V (succ K)
     Γ ⊢[PRAAx] coefficientBounds H (tableCap M D K) := by
   intro V H
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ps := hP, qs := hQ,
+    floor := h₀] using [PrimeRemainderQuotientJetBound.subst_coefficientBounds,
+    GaussianRationalLowerBounds.subst_lower, subst_exponentCoefficient, PTm.subst_succ, PTm.subst_zero]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (sh H)) :: Γ.map Fm.shift
-  have ps : Δ ⊢[PRAAx] PrimeRemainderQuotientJetBound.coefficientBounds (sh P) (sh dP) (sh M) (sh K) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,PrimeRemainderQuotientJetBound.subst_coefficientBounds] using hP.shift.wk
-  have qs : Δ ⊢[PRAAx] PrimeRemainderQuotientJetBound.coefficientBounds (sh Q) (sh dQ) (sh M) (sh K) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,PrimeRemainderQuotientJetBound.subst_coefficientBounds] using hQ.shift.wk
-  have floor : Δ ⊢[PRAAx] lower (exponentCoefficient (sh Q) (sh dQ) zero) one (sh D) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,GaussianRationalLowerBounds.subst_lower,subst_exponentCoefficient,
-      PTm.subst_succ,PTm.subst_zero] using h₀.shift.wk
   have ls : Δ ⊢[PRAAx] length (sh H) ≐ succ (sh K) := by
     have raw : Γ ⊢[PRAAx] length H ≐ succ K := table_length P Q dP dQ V (succ K)
     simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using raw.shift.wk

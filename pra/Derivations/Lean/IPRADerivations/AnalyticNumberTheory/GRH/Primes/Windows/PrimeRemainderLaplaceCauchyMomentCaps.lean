@@ -89,12 +89,8 @@ theorem cauchy_caps_from_coefficients (weight argument : PTm 2) (N J x C d B p :
     (hw : Γ ⊢[PRAAx] positiveTerms weight N x) (ha : Γ ⊢[PRAAx] positiveTerms argument N x)
     (h : Γ ⊢[PRAAx] estimates weight argument N J x C d B p) :
     Γ ⊢[PRAAx] cauchyCaps weight argument N J x B p := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ws := hw, as := ha] using [subst_positiveTerms]
   let Δ := lt (var 0) (Syn.shift J) :: Γ.map Fm.shift
-  have ws : Δ ⊢[PRAAx] positiveTerms weight (Syn.shift N) (Syn.shift x) := by
-    simpa only [Δ,Fm.shift,subst_positiveTerms,Syn.shift] using hw.shift.wk
-  have as : Δ ⊢[PRAAx] positiveTerms argument (Syn.shift N) (Syn.shift x) := by
-    simpa only [Δ,Fm.shift,subst_positiveTerms,Syn.shift] using ha.shift.wk
   exact one_moment_cap weight argument (var 0) (Syn.shift N) (Syn.shift x) (Syn.shift C)
     (Syn.shift d) (Syn.shift B) (Syn.shift p) ws as (h.allOpen.wk.impE Prf.hyp0)
 

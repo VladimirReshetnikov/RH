@@ -51,14 +51,12 @@ private theorem conjugate_dot (W k V l j : PTm n) (real : Γ ⊢[PRAAx] realMatr
     (hj : Γ ⊢[PRAAx] lt j V) :
     Γ ⊢[PRAAx] point (rowDot (transpose W k V) k l j) ≐ combinationAt W k (conjVector l k) j := by
   unfold rowDot combinationAt
-  refine (point_sum _ _ _).eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
+  refine (point_sum _ _ _).eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
+  ipra_enter [hi] with [real' := real] using [subst_realMatrix]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh k) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (sh k) := Prf.hyp0
   have hj' : Δ ⊢[PRAAx] lt (sh j) (sh V) := (Order.shift_lt hj).wk
-  have real' : Δ ⊢[PRAAx] realMatrix (sh W) (sh k) (sh V) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_realMatrix] using real.shift.wk
   have input := dot_body_at (Γ := Δ) (transpose (sh W) (sh k) (sh V)) (sh l) (sh j) i
   have matrix := transpose_lookup (sh W) (sh k) (sh V) (sh j) i hj' hi
   have fixed := real_matrix_at (sh W) (sh k) (sh V) i (sh j) real' hi hj'
@@ -84,7 +82,8 @@ private theorem norm_sum_eq_dot (W k V l : PTm n) (real : Γ ⊢[PRAAx] realMatr
     Γ ⊢[PRAAx] squaredNormSum U V ≐ vectorDot V (rowCombination W k V C) U := by
   intro U C
   unfold squaredNormSum vectorDot rowDot
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hin] with [real' := real] using [subst_realMatrix]
   let W' := Syn.shift W
   let k' := Syn.shift k
   let V' := Syn.shift V
@@ -92,8 +91,6 @@ private theorem norm_sum_eq_dot (W k V l : PTm n) (real : Γ ⊢[PRAAx] realMatr
   let U' := pullback (transpose W' k' V') V' k' l'
   let j : PTm (n+1) := var 0
   let Δ := lt j V' :: Γ.map Fm.shift
-  have real' : Δ ⊢[PRAAx] realMatrix W' k' V' := by
-    simpa only [Δ, W', k', V', Fm.shift, Syn.shift, subst_realMatrix] using real.shift.wk
   have right := vector_dot_term (Γ := Δ) (rowCombination W' k' V' (conjVector l' k')) U' j
   have e := conjugate_pullback_at W' k' V' l' j real' (Prf.hyp0 : Δ ⊢[PRAAx] lt j V')
   have out : Δ ⊢[PRAAx] value (entry U' j) ≐ _ :=

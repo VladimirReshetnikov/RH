@@ -46,14 +46,13 @@ private theorem factorial_weight_bound (N M L : PTm n)
       exact le_congr (lw_fact_zero wt (pairT M F)).eqSymm (.eqRefl _) (zero_le _)
     · simp only [P, subst_le, subst_ap2, PTm.subst_succ, PTm.subst_zero, subst_pairT, PTm.subst_mul, Syn.subst_var,
         Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
+      ipra_enter [hm]
       let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
       let m := succ (var (0 : Fin (n+1)))
       let M' := Syn.shift M
       let L' := Syn.shift L
       let N' := Syn.shift N
       let z := pairT M' (Syn.shift F)
-      have hm : Δ ⊢[PRAAx] le m N' := Prf.hyp0
       have shiftedL : Δ ⊢[PRAAx] le (M'*N') L' := by
         simpa only [M',N',L',Syn.shift,PTm.subst_mul] using (Order.shift_le hL).wk.wk
       have mh := mul_le_mul_left M' hm

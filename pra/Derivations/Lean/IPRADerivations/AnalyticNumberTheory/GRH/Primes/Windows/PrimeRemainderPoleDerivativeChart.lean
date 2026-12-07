@@ -49,11 +49,10 @@ private theorem derivative_row (C d i : PTm n) (hi : Γ ⊢[PRAAx] lt i d) :
 private theorem same_euler_prefix (C d : PTm n) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift d) ⟶
       entry (Syn.shift (derivativeRows C d)) (var 0) ≐ entry (Syn.shift (euler C d)) (var 0)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [live]
   let sh (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh d) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt i (sh d) := Prf.hyp0
   have same := (derivative_row (sh C) (sh d) i live).eqTrans (euler_lookup (sh C) (sh d) i (le_of_lt live)).eqSymm
   simpa only [Δ,sh,i,Syn.shift,subst_derivativeRows,GaussianRationalEulerCoefficients.subst_euler] using same
 
@@ -135,14 +134,11 @@ private theorem value_row (C d M i : PTm n)
 theorem value_coefficients (C d M : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ d)
     (h : Γ ⊢[PRAAx] coefficientBounds C M) :
     Γ ⊢[PRAAx] coefficientBounds (valueChart C d) M := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ls := hC, cs := h] using [Fm.subst_eq, subst_length, PTm.subst_succ,
+    subst_coefficientBounds]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (valueChart (sh C) (sh d))) :: Γ.map Fm.shift
-  have ls : Δ ⊢[PRAAx] length (sh C) ≐ succ (sh d) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using hC.shift.wk
-  have cs : Δ ⊢[PRAAx] coefficientBounds (sh C) (sh M) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using h.shift.wk
   have live : Δ ⊢[PRAAx] le i (sh d) := Order.le_of_lt_succ (lt_congr (.eqRefl _) (value_length _ _) Prf.hyp0)
   simpa only [Δ,i,sh,Syn.shift,subst_valueChart] using value_row (sh C) (sh d) (sh M) i ls cs live
 
@@ -180,14 +176,11 @@ private theorem slope_row (C d B M i : PTm n)
 theorem slope_coefficients (C d B M : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ d)
     (h : Γ ⊢[PRAAx] coefficientBounds C M) (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] coefficientBounds (slopeChart C d B) (B*M) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ls := hC, cs := h] using [Fm.subst_eq, subst_length, PTm.subst_succ,
+    subst_coefficientBounds]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (slopeChart (sh C) (sh d) (sh B))) :: Γ.map Fm.shift
-  have ls : Δ ⊢[PRAAx] length (sh C) ≐ succ (sh d) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using hC.shift.wk
-  have cs : Δ ⊢[PRAAx] coefficientBounds (sh C) (sh M) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using h.shift.wk
   have ds : Δ ⊢[PRAAx] le one (sh d) := (Order.shift_one_le hd).wk
   have live : Δ ⊢[PRAAx] le i (pred (sh d)) := Order.le_of_lt_succ (lt_congr (.eqRefl _) (slope_length _ _ _) Prf.hyp0)
   simpa only [Δ,i,sh,Syn.shift,subst_slopeChart,PTm.subst_mul] using slope_row (sh C) (sh d) (sh B) (sh M) i ls cs ds live

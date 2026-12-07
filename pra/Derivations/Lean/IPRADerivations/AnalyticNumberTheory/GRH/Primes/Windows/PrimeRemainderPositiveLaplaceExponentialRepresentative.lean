@@ -64,8 +64,7 @@ private theorem exponent_fixed (a b j w : PTm n) (ha : Γ ⊢[PRAAx] le one a) (
       (exponentData a b j w) (exponentData a b j w) := by
   have h := exponent_regular a b j w ha hb
   apply equal_samples_cross _ _ _ _ (GaussianNameConjugation.regular _ _ h) h
-  refine .allI ?_
-  have s : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift w) := by simpa [Fm.shift,Syn.shift] using hw.shift
+  ipra_enter with [s := hw]
   simpa only [pointwiseEqual,Syn.shift,PrimeRemainderPositiveLaplaceRationalExponential.subst_exponentData] using
     exponent_fixed_at (Syn.shift a) (Syn.shift b) (Syn.shift j) (Syn.shift w) (var 0) s
 

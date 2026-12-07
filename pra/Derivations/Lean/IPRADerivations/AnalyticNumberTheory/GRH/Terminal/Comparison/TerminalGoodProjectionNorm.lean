@@ -101,7 +101,8 @@ private theorem scaled_column_bound (A C b q t : PTm n)
   let w := natCode (q*q)
   have amp := sum_homogeneous (Γ := Γ) S b w data
   refine rationalLE_congr (column_square groupEntry t b (pairT A C)).eqSymm amp ?_
-  refine RationalFiniteSum.sum_monotone F (scaledBody S) b (pairT t (pairT A C)) (pairT w data) (.allI (.impI ?_))
+  refine RationalFiniteSum.sum_monotone F (scaledBody S) b (pairT t (pairT A C)) (pairT w data) ?_
+  ipra_enter [hin] with [hb' := hb] using [subst_entriesBounded, PTm.subst_succ, PTm.subst_zero]
   let r : PTm (n+1) := var 0
   let Δ := lt r (Syn.shift b) :: Γ.map Fm.shift
   let A' := Syn.shift A
@@ -110,8 +111,6 @@ private theorem scaled_column_bound (A C b q t : PTm n)
   let q' := Syn.shift q
   let w' := natCode (q'*q')
   let d := pairT A' (pairT zero (pairT t' t'))
-  have hb' : Δ ⊢[PRAAx] entriesBounded C' q' one q' := by
-    simpa only [Δ, C', q', Fm.shift, Syn.shift, subst_entriesBounded, PTm.subst_succ, PTm.subst_zero] using hb.shift.wk
   have hc := entry_bound_at C' q' one q' t' zero hb' (Order.shift_lt ht).wk (le_refl one)
   have left := qnormSq_congr ((column_entry (Γ := Δ) groupEntry r t' (pairT A' C')).eqTrans
     (group_entry_at A' C' r t'))
@@ -147,7 +146,9 @@ theorem good_projection_norm_bound (A C b q L : PTm n)
     Γ ⊢[PRAAx] rationalLE (diagonalValue unitWeight (rightMap A C b q one) b zero zero)
       (scale ((q*q)*(q*q)) L) := by
   refine rationalLE_congr (row_energy_read A C b q) (.eqRefl _) ?_
-  refine row_energy_group_order_bound groupEntry b q (pairT A C) L (.allI (.impI ?_))
+  refine row_energy_group_order_bound groupEntry b q (pairT A C) L ?_
+  ipra_enter [ht] with [coeff' := coeff, chain' := chain] using [subst_entriesBounded, PTm.subst_succ,
+    PTm.subst_zero, subst_columnCaps]
   let t : PTm (n+1) := var 0
   let Δ := lt t (Syn.shift q) :: Γ.map Fm.shift
   let A' := Syn.shift A
@@ -155,11 +156,6 @@ theorem good_projection_norm_bound (A C b q L : PTm n)
   let b' := Syn.shift b
   let q' := Syn.shift q
   let L' := Syn.shift L
-  have ht : Δ ⊢[PRAAx] lt t q' := Prf.hyp0
-  have coeff' : Δ ⊢[PRAAx] entriesBounded C' q' one q' := by
-    simpa only [Δ, C', q', Fm.shift, Syn.shift, subst_entriesBounded, PTm.subst_succ, PTm.subst_zero] using coeff.shift.wk
-  have chain' : Δ ⊢[PRAAx] columnCaps unitWeight A' b' q' zero L' := by
-    simpa only [Δ, A', b', q', L', Fm.shift, Syn.shift, subst_columnCaps, PTm.subst_zero] using chain.shift.wk
   have energy := column_caps_at unitWeight A' b' q' zero L' t chain' ht
   have monotone := RationalArithmetic.multiply_monotone (natCode (q'*q')) _ _ (natCode_nonnegative _) energy
   simpa only [Δ, t, A', C', b', q', L', Syn.shift, subst_pairT, scale, RationalArithmetic.subst_multiply,

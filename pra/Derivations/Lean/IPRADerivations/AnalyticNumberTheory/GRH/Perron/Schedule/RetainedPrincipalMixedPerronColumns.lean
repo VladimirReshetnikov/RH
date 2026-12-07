@@ -133,7 +133,7 @@ theorem mixed_window_eq_columns (K y h q S H U T X p : PTm n)
   let B := data q S H T X p a W
   refine Prf.eqTrans ?_ (LeanProofs.IPRA.Analysis.GaussianRationalFubini.fubini cell M X B)
   apply LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hUs := hU] using [subst_le, PTm.subst_mul]
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (two*s U) :: Γ.map Fm.shift
@@ -142,9 +142,6 @@ theorem mixed_window_eq_columns (K y h q S H U T X p : PTm n)
   let E := mixedRows (s q) (s S) (s H) (s T) (s X) (s p)
   let A' := segment E a' (two*s U)
   let B' := data (s q) (s S) (s H) (s T) (s X) (s p) a' W'
-  have hUs : Δ ⊢[PRAAx] le (s U) (s S*s H) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul] using hU.shift.wk
-  have hi : Δ ⊢[PRAAx] lt i (two*s U) := Prf.hyp0
   have hj := window_index (s S) (s H) (s U) i hUs hi
   have ea := (segment_lookup E a' (two*s U) i hi).eqTrans
     (mixed_row_at (s q) (s S) (s H) (s T) (s X) (s p) (a'+i) hj)
@@ -157,7 +154,7 @@ theorem mixed_window_eq_columns (K y h q S H U T X p : PTm n)
   have e := (product_at W' A' i).eqTrans ((qmul_congr (.eqRefl _) ea).eqTrans swap)
   have f := (row_sum_at (Γ := Δ) cell i (s X) B').eqTrans
     (row_factor (s q) (s S) (s H) (s T) (s X) (s p) a' W' i)
-  simpa only [termsEqual,B,W,A,a,M,Δ,i,s,Syn.shift,B',W',A',a',E,
+  simpa [termsEqual,B,W,A,a,M,Δ,i,s,Syn.shift,B',W',A',a',E,
     subst_data,subst_pairT,subst_segment,subst_weightRows,subst_mixedRows,
     PTm.subst_monus,PTm.subst_mul,two,one,PTm.subst_succ,PTm.subst_zero] using e.eqTrans f.eqSymm
 

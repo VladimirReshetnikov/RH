@@ -105,13 +105,12 @@ theorem sample_regularity (a b j w p q : PTm n) (ha : Γ ⊢[PRAAx] le b a) :
 
 theorem name_regular (a b j w : PTm n) (ha : Γ ⊢[PRAAx] le b a) :
     Γ ⊢[PRAAx] pointCN nameF (data a b j w) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [order := ha]
   let A := Syn.shift (Syn.shift a)
   let B := Syn.shift (Syn.shift b)
   let J := Syn.shift (Syn.shift j)
   let W := Syn.shift (Syn.shift w)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have order : Δ ⊢[PRAAx] le B A := by simpa [A,B,Δ,Fm.shift,Syn.shift] using ha.shift.shift
   have h := sample_regularity A B J W (var 1) (var 0) order
   simpa only [pointCN,subst_data,Syn.shift,A,B,J,W,Δ,GaussianEuclideanPointDistance.unit,
     GaussianCoefficientNameBounds.unit] using distance_congr (name_at (var 1) A B J W).eqSymm

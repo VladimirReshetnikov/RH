@@ -94,21 +94,15 @@ theorem right_phase_window_against_numerator (p kB kN B N h S H U G V : PTm n)
   have hDen := positive_product _ _ (weight_denominator_positive h S hh hS)
     (positive_product _ _ (power_positive N two hN) (unit_positive p))
   apply distance_congr (sum_multiply phaseBody W (two*U) X) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-  refine sum_distance (multiplyBody phaseBody) windowBody (two*U) (pairT W X) Y _ _ hDen (.allI (.impI ?_))
+  refine sum_distance (multiplyBody phaseBody) windowBody (two*U) (pairT W X) Y _ _ hDen ?_
+  ipra_enter [hin] with [hU' := hU, hBG' := hBG, hNG' := hNG, hV' := hV] using [subst_le, PTm.subst_mul,
+    subst_unit, PTm.subst_add, two, one, PTm.subst_succ, PTm.subst_zero]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (two*sh U) :: Γ.map Fm.shift
   let a := monus (sh S*sh H) (sh U)
   let j := a+i
   let c := numeratorBuffer (mesh (sh p) (sh G) (sh V)) (degreeCount (sh p) (sh G) (sh V)) (sh B) (sh N)
-  have hU' : Δ ⊢[PRAAx] le (sh U) (sh S*sh H) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_mul] using hU.shift.wk
-  have hBG' : Δ ⊢[PRAAx] le (sh B) (unit (sh G)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_unit] using hBG.shift.wk
-  have hNG' : Δ ⊢[PRAAx] le (sh N) (unit (sh G)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,subst_unit] using hNG.shift.wk
-  have hV' : Δ ⊢[PRAAx] le (sh H+two) (sh V) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_add,two,one,PTm.subst_succ,PTm.subst_zero] using hV.shift.wk
   have error := right_phase_cell_against_numerator_at_radius (sh p) (sh kB) (sh kN) (sh B) (sh N) (sh h)
     (sh S) (sh H) j (sh G) (sh V) (Order.shift_one_le hB).wk (Order.shift_one_le hN).wk
     (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk

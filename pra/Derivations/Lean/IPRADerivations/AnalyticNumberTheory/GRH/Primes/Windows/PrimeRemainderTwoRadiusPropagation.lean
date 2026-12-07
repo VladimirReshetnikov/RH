@@ -77,7 +77,7 @@ private theorem prefix_bound (C d z L M p : PTm n) (hL : Γ ⊢[PRAAx] le L (suc
     (hz : Γ ⊢[PRAAx] bounded z one one) (h : Γ ⊢[PRAAx] coefficientCaps C d M p) :
     Γ ⊢[PRAAx] bounded (sum termBody L (GaussianRationalPowerExpansion.data C d z)) (unit L) (unit p) := by
   apply growing_sum
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hL' := hL, hZ := hz, caps := h] using [subst_coefficientCaps]
   let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
   let D := Syn.shift d
@@ -85,10 +85,6 @@ private theorem prefix_bound (C d z L M p : PTm n) (hL : Γ ⊢[PRAAx] le L (suc
   let Z := Syn.shift z
   let P := Syn.shift p
   let A := Syn.shift M
-  have hL' : Δ ⊢[PRAAx] le (Syn.shift L) (succ D) := by simpa [Δ,D,Fm.shift,Syn.shift] using hL.shift.wk
-  have hZ : Δ ⊢[PRAAx] bounded Z one one := by simpa [Δ,Z,Fm.shift,Syn.shift] using hz.shift.wk
-  have caps : Δ ⊢[PRAAx] coefficientCaps X D A P := by
-    simpa only [Δ,X,D,A,P,Fm.shift,Syn.shift,subst_coefficientCaps] using h.shift.wk
   have c := (coefficient_caps_at X D A P i caps (lt_of_lt_of_le Prf.hyp0 hL')).andE₁
   simpa only [Δ,i,D,X,Z,P,Syn.shift,GaussianRationalPowerExpansion.subst_data] using
     term_bound X D Z i (unit i) (unit P) hZ (unit_positive P) c
@@ -97,7 +93,7 @@ private theorem suffix_bound (C d z L K M p : PTm n) (hK : Γ ⊢[PRAAx] le (L+K
     (hz : Γ ⊢[PRAAx] bounded z one one) (h : Γ ⊢[PRAAx] coefficientCaps C d M p) :
     Γ ⊢[PRAAx] bounded (sum (offB termBody) K (pairT L (GaussianRationalPowerExpansion.data C d z))) (two*M) (unit L) := by
   apply decaying_sum _ _ _ _ _ (unit_positive L)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hK' := hK, hZ := hz, caps := h] using [subst_coefficientCaps]
   let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
   let D := Syn.shift d
@@ -106,10 +102,6 @@ private theorem suffix_bound (C d z L K M p : PTm n) (hK : Γ ⊢[PRAAx] le (L+K
   let P := Syn.shift p
   let A := Syn.shift M
   let S := Syn.shift L
-  have hK' : Δ ⊢[PRAAx] le (S+Syn.shift K) (succ D) := by simpa [Δ,D,S,Fm.shift,Syn.shift] using hK.shift.wk
-  have hZ : Δ ⊢[PRAAx] bounded Z one one := by simpa [Δ,Z,Fm.shift,Syn.shift] using hz.shift.wk
-  have caps : Δ ⊢[PRAAx] coefficientCaps X D A P := by
-    simpa only [Δ,X,D,A,P,Fm.shift,Syn.shift,subst_coefficientCaps] using h.shift.wk
   have step : Δ ⊢[PRAAx] lt (S+i) (S+Syn.shift K) :=
     le_congr (add_succ S i) (.eqRefl _) (add_le_add_left S Prf.hyp0)
   have live : Δ ⊢[PRAAx] lt (S+i) (succ D) := lt_of_lt_of_le step hK'

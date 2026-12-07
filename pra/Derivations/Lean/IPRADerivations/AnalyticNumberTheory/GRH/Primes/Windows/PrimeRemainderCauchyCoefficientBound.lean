@@ -48,7 +48,7 @@ theorem mean_bound (C a T e A D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
   let Y := evaluationData C S e
   let f := kernel.evaluationBody
   have rows : Γ ⊢[PRAAx] summandsBounded f m Y A D := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hB := hD]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let a' := Syn.shift a
     let t' := Syn.shift T
@@ -59,7 +59,6 @@ theorem mean_bound (C a T e A D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     let ξ := entry (samples a' t') (var 0)
     have index : Δ ⊢[PRAAx] lt (var 0) (sampleCount a') := by
       simpa only [Δ,m,a',Syn.shift,subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
-    have hB : Δ ⊢[PRAAx] le one B := by simpa [Δ,B,Fm.shift,Syn.shift] using hD.shift.wk
     have u : Δ ⊢[PRAAx] qnormSq ξ ≐ GaussianEuclideanDistanceName.fraction one one :=
       (orbit_entry_unit (rotation a' t') (sampleCount a') (var 0) index (rotation_unit a' t')).andE₂
     have bw : Δ ⊢[PRAAx] bounded (coefficientWeight ξ E) one one :=

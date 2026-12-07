@@ -191,15 +191,9 @@ theorem weighted_gram_named_covolume (f : PR 2) (w : PTm 2) (A b N x R y : PTm n
     (hf : Γ ⊢[PRAAx] input f R y) (hr : Γ ⊢[PRAAx] realSamples (expF f) (singleData N R y))
     (hc : Γ ⊢[PRAAx] namedColumnCaps f w A b N x R y) :
     Γ ⊢[PRAAx] realOrder constantF (expF f) (scalarDet (weightedGram w A b N x) N) (volumeData N R y) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [f' := hf, r' := hr, c' := hc] using [subst_singleData, subst_namedColumnCaps]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have f' : Δ ⊢[PRAAx] input f (sh R) (sh y) := by
-    simpa [Δ, sh, Fm.shift, Syn.shift] using hf.shift.shift
-  have r' : Δ ⊢[PRAAx] realSamples (expF f) (singleData (sh N) (sh R) (sh y)) := by
-    simpa [Δ, sh, Fm.shift, Syn.shift, subst_singleData] using hr.shift.shift
-  have c' : Δ ⊢[PRAAx] namedColumnCaps f w (sh A) (sh b) (sh N) (sh x) (sh R) (sh y) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_namedColumnCaps] using hc.shift.shift
   simpa only [Δ, sh, Syn.shift, subst_scalarDet, subst_weightedGram, subst_volumeData] using
     covolume_at f w (var 1) (var 0) (sh A) (sh b) (sh N) (sh x) (sh R) (sh y) f' r' c'
 

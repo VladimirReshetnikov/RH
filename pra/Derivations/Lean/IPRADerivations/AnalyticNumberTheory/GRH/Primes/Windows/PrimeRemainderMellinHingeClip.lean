@@ -35,15 +35,13 @@ theorem hinge_fold_before_activation (p z B m a b N : PTm n) (hm : Γ ⊢[PRAAx]
     (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) (cut : Γ ⊢[PRAAx] le (a+N) (b*m)) :
     Γ ⊢[PRAAx] hingeFold p z B m a b N ≐ qzero := by
   apply sum_zero_of_terms
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [shiftedCut := cut] using [subst_le, PTm.subst_add, PTm.subst_mul]
   let i : PTm (n+1) := var 0
   let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
   let A := Syn.shift a
   let D := Syn.shift b
   let M := Syn.shift m
   have hi : Δ ⊢[PRAAx] le (A+i) (A+Syn.shift N) := add_le_add_left A (le_of_lt Prf.hyp0)
-  have shiftedCut : Δ ⊢[PRAAx] le (A+Syn.shift N) (D*M) := by
-    simpa only [Δ,A,D,M,Fm.shift,Syn.shift,subst_le,PTm.subst_add,PTm.subst_mul] using cut.shift.wk
   have hA : Δ ⊢[PRAAx] le one (A+i) := le_trans (Order.shift_one_le ha).wk (le_add_right _ _)
   simpa only [Δ,i,A,D,M,Syn.shift,subst_data,subst_pairT] using
     (hinge_body_at (Γ := Δ) (Syn.shift p) (Syn.shift z) (Syn.shift B) M A D i).eqTrans

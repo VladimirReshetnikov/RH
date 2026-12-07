@@ -64,11 +64,10 @@ theorem retained_prefix_step (q o c K p a b u v den D B N : PTm n)
   let E := D*U
   have hE : Γ ⊢[PRAAx] le one E := positive_product D U hD (unit_positive p)
   have rows : Γ ⊢[PRAAx] PrimeRemainderHarmonicDistance.liveRows F G N (pairT k (pairT L R)) x A C E := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi]
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh N) :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i (sh N) := Prf.hyp0
     have hq' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
     have ho' : Δ ⊢[PRAAx] lt (sh o) (count (sh q)) := by
       simpa only [sh,Syn.shift,subst_count] using (Order.shift_lt ho).wk

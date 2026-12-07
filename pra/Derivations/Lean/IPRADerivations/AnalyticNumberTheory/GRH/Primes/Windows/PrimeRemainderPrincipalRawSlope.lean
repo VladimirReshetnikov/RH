@@ -66,11 +66,10 @@ theorem log_head_bound (N q K p a b tp tn den B : PTm n)
   let x := logData q K p a b tp tn den
   let f := PrimeRemainderPrincipalPrefixStep.logBody
   have rows : Γ ⊢[PRAAx] PrimeRemainderHarmonicDistance.liveRows f constantBody N x qzero zero (two*B) one := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi]
     let sh (z : PTm n) := Syn.shift z
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh N) :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i (sh N) := Prf.hyp0
     have hp' : Δ ⊢[PRAAx] le (num 7) (sh p) := by
       simpa only [sh,Syn.shift,PTm.subst_num] using (Order.shift_le hp).wk
     have hB' : Δ ⊢[PRAAx] le (sh N) (unit (sh B)) := by

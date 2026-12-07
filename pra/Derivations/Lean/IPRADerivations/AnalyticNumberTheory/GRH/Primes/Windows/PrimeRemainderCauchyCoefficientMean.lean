@@ -161,7 +161,7 @@ theorem paid_coefficient_mean (C d e k : PTm n)
   let y := pairT e (coefficient C d e)
   let B := initialBound C (succ d)
   have rows : Γ ⊢[PRAAx] termsDistance kernel.degreeBody slotBody (succ d) x y B (unit r) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [he' := he, can := hc]
     let Δ := lt (var 0) (Syn.shift (succ d)) :: Γ.map Fm.shift
     let F := Syn.shift C
     let D := Syn.shift d
@@ -171,8 +171,6 @@ theorem paid_coefficient_mean (C d e k : PTm n)
     let j : PTm (n+1) := var 0
     have hi : Δ ⊢[PRAAx] lt j (succ D) := by
       simpa only [Δ,D,j,Syn.shift,PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt j (Syn.shift (succ d)))
-    have he' : Δ ⊢[PRAAx] lt E (succ D) := by simpa [Δ,D,E,Fm.shift,Syn.shift] using he.shift.wk
-    have can : Δ ⊢[PRAAx] canonical (coefficient F D E) := by simpa [Δ,F,D,E,Fm.shift,Syn.shift] using hc.shift.wk
     have base := degree_moment D R j E hi he'
     have pow : Δ ⊢[PRAAx] bounded (coefficient F D j) U one :=
       GaussianMonicResidualRadius.bounded_of_l1 _ _

@@ -192,19 +192,15 @@ theorem observed_against_named_mean_at_gap (q d b m g X floor p s t A : PTm n)
   let Z := qadd (retainedRows s q d b m) (qsub E (finalTwist s q d b m))
   have hU := unit_positive (Γ := Γ) s
   have first : Γ ⊢[PRAAx] termsDistance (columnSumBody f) rowBody N (pairT X x) y A U := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hf' := hf, hFixedGap := hgap] using [subst_floorsAtGap, subst_gap, PTm.subst_add]
     let sh (z : PTm n) := Syn.shift z
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh N)::Γ.map Fm.shift
     have hs' : Δ ⊢[PRAAx] source (sh q) (sh d) := .andI (Order.shift_one_le hs.andE₁).wk
       (.andI (AnalyticNumberTheory.Fermat.prime_shift hs.andE₂.andE₁).wk
         (.andI (qc_shift_odd hs.andE₂.andE₂.andE₁).wk (Gcd.shift_coprime hs.andE₂.andE₂.andE₂).wk))
-    have hf' : Δ ⊢[PRAAx] floorsAtGap (sh b) (sh m) (sh g) (sh X) (sh floor) (sh p) (sh s) (sh t) := by
-      simpa only [sh,Syn.shift,Fm.shift,subst_floorsAtGap] using hf.shift.wk
     have hGap : Δ ⊢[PRAAx] lt (sh b) (sh b+sh m) := by
       simpa only [sh,Syn.shift,PTm.subst_add] using (Order.shift_lt hbm).wk
-    have hFixedGap : Δ ⊢[PRAAx] gap (sh g) (sh b+sh m) (sh b) := by
-      simpa only [sh,Syn.shift,Fm.shift,subst_gap,PTm.subst_add] using hgap.shift.wk
     have rawIndex : Δ ⊢[PRAAx] lt i (sh N) := Prf.hyp0
     have hi : Δ ⊢[PRAAx] lt i (count (sh q)) := by
       simpa only [sh,N,Syn.shift,subst_count] using rawIndex
@@ -220,7 +216,7 @@ theorem observed_against_named_mean_at_gap (q d b m g X floor p s t A : PTm n)
       (qsub_congr (base_retained (sh s) zero (sh q) i zero (sh b) (sh m) hi) (.eqRefl _))
     have point := distance_congr (column_sum_at (Γ := Δ) f i (sh X) x').eqSymm read.eqSymm (.eqRefl _) (.eqRefl _)
       (distance_radius_mono_same (unit_positive (sh s)) budget near)
-    simpa only [i,sh,Δ,Syn.shift,c,x,x',y,U,K,K',subst_pairT,subst_parameters,subst_weightData,subst_realRootClock,
+    simpa [i,sh,Δ,Syn.shift,c,x,x',y,U,K,K',subst_pairT,subst_parameters,subst_weightData,subst_realRootClock,
       PrimeRemainderRealMeanRows.subst_parameters,subst_unit,PTm.subst_num,PTm.subst_add,PTm.subst_zero,one] using point
   have main : Γ ⊢[PRAAx] distanceBounded (columnFirst f X N x) (retainedRows s q d b m) (N*A) U :=
     GaussianRationalRiemannRefinement.sum_distance _ _ N _ _ A U hU first
