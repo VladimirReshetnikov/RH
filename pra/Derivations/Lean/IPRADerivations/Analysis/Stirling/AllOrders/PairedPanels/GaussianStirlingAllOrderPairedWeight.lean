@@ -16,8 +16,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderPairedWeight
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.LocalFactor (pw_mul_base)
-open GaussianEuclideanDistanceName (fraction fraction_represents fraction_order)
-open GaussianRationalHorner (positive_product scalar_cancel scalar_congr)
+open GaussianEuclideanDistanceName (fraction fraction_represents)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (comparison_of_cleared)
 open GaussianStirlingAllOrderPowerGap (low base gap cleared_weight_gap)
 open RationalArgmin (rationalLE rationalLE_congr)

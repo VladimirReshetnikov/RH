@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderPowerIntegral
 
 open_ipra
-open GaussianEuclideanDistanceName (fraction fraction_represents fraction_order)
+open GaussianEuclideanDistanceName (fraction fraction_represents)
 open RationalReciprocalPowerTail (reciprocalPower potential tail tail_zero tail_succ
   potential_congr reciprocal_congr exponent_form potential_denominator_positive add_zero_right)
 open RationalNonnegativePowers (fraction_congr)

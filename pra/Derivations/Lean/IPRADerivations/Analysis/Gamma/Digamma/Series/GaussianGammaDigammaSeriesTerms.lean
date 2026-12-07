@@ -17,10 +17,9 @@ open GaussianGammaDigammaFiniteSum (index reciprocalBody reciprocalSum reciproca
 open GaussianGammaDigammaSeries (partialValue)
 open GaussianGammaHarmonicIncrement (reciprocalPoint harmonic_point_increment)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qadd qadd_represents canonical_unique represents_congr)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents)
-open GaussianRationalMetric (qsub qsub_represents qsub_canonical)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr rescale_to remainingDen remaining_den_positive)
+open GaussianRationalHorner (qadd)
+open GaussianRationalMetric (qsub)
+open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

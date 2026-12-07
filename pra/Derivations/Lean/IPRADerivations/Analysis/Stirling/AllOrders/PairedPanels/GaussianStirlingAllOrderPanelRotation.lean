@@ -16,13 +16,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderPanelRotation
 
 open_ipra
 open GaussianStirlingAllOrderCenteredBernoulli (endpoint_samples_zero)
-open GaussianStirlingAllOrderKernel (row multiply_zero_right)
+open GaussianStirlingAllOrderKernel (multiply_zero_right)
 open GaussianStirlingAllOrderPanelTail (panelBody panelData panel_row_at)
 open GaussianEuclideanDistanceName (fraction)
 open RationalAlgebra (add_congr add_associative add_commutative multiply_congr multiply_commutative)
-open RationalArithmetic (add multiply)
+open RationalArithmetic (add)
 open RationalFiniteSum (term sum_well_formed)
-open RationalReciprocalPowerTail (zero_fraction add_zero_right)
+open RationalReciprocalPowerTail (add_zero_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "rsum" => RationalFiniteSum.sum

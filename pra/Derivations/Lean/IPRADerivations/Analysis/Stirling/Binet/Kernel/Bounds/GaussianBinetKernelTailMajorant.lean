@@ -20,7 +20,7 @@ open RationalAlgebra (multiply_congr)
 open RationalArithmetic (multiply_monotone)
 open RationalArgmin (rationalLE rationalLE_congr)
 open RationalNonnegativePowers (fraction_congr fraction_multiply)
-open RationalReciprocalPowerTail (potential potential_two)
+open RationalReciprocalPowerTail (potential_two)
 open RationalSumLinearity (scaledBody scaled_term sum_homogeneous)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

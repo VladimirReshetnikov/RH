@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaMinimumLogProperness
 open_ipra
 open GaussianCoefficientNameBounds (bounded_radius_mono_one)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
-open GaussianNamedPositiveLogarithm (admissible admissible_at)
+open GaussianNamedPositiveLogarithm (admissible_at)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianStirlingGammaLogarithm
   (source arg euler_real_source logGammaF logGammaData gammaLogMargin gammaRetimedF gammaRetimedData

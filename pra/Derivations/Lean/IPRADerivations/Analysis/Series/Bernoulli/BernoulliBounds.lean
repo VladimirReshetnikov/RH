@@ -25,7 +25,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.BernoulliBounds
 
 open_ipra
-open LeanProofs.IPRA.Analysis.BernoulliCoefficients (bc nrm nrm_le_two bc_zero_of_gt)
+open LeanProofs.IPRA.Analysis.BernoulliCoefficients (bc nrm nrm_le_two)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

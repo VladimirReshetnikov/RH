@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaReal
 
 open_ipra
-open ComplexLogarithmRemainder (oneCode scale re im)
+open ComplexLogarithmRemainder (oneCode re im)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaDigammaNative (derivativeData derivative_regular reciprocalData reciprocal_regular minimumDenominator)
@@ -23,11 +23,11 @@ open GaussianGammaDigammaStep (neighborData neighborNumerator neighborDenominato
 open GaussianGammaRealValues (axisF projection axis_sample_at axis_regular)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_at cross_symm)
+open GaussianNameEquivalence (crossEquivalent cross_at)
 open GaussianNamedDifference (difference_distance)
 open GaussianNamedDifferenceQuotient (inverse scale_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_two_errors_same distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (qmul positive_product canonical)
+open GaussianRationalHorner (qmul canonical)
 open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianSignedNameExponentialOrder (realSamples)

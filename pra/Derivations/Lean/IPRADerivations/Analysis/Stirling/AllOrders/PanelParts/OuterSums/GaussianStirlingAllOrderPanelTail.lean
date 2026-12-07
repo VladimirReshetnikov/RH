@@ -16,16 +16,16 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderPanelTail
 
 open_ipra
-open GaussianEuclideanDistanceName (fraction fraction_represents subst_fraction)
+open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianStirlingAllOrderKernel (row row_envelope multiply_zero_right subst_row)
 open GaussianStirlingAllOrderBernoulliEnvelope (cap)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalL1 (nonnegative_of_representation nonnegative_of_lower)
-open RationalAlgebra (multiply_commutative multiply_associative multiply_congr add_congr)
-open RationalArithmetic (add multiply)
+open RationalAlgebra (multiply_commutative multiply_associative multiply_congr)
+open RationalArithmetic (multiply)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
-open RationalFiniteSum (sum term termwiseLE sum_monotone)
-open RationalNonnegativePowers (fraction_multiply fraction_congr)
+open RationalFiniteSum (sum term sum_monotone)
+open RationalNonnegativePowers (fraction_multiply)
 open RationalReciprocalPowerTail (reciprocalPower potential)
 open RationalSumConstants (constantBody term_constant multiply_one_right sum_constant)
 

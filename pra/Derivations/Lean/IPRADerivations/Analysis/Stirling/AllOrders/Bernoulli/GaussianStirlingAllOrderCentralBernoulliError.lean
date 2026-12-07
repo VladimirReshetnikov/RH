@@ -20,7 +20,7 @@ open_ipra
 open GaussianStirlingAllOrderCenteredBernoulli
   (factor sample numerator denominator sample_value denominator_positive)
 open GaussianStirlingAllOrderPanelDerivative (secondSample secondNumerator)
-open GaussianStirlingAllOrderDiscreteParts (sub secondDifference)
+open GaussianStirlingAllOrderDiscreteParts (secondDifference)
 open GaussianStirlingAllOrderCentralTaylorBound (radiusCoefficient curvatureNumerator)
 open GaussianStirlingAllOrderCentralDerivativeBinding (actual_curvature_numerator)
 open GaussianEuclideanDistanceName (fraction fraction_represents)

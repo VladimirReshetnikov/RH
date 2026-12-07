@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.RationalDeterminantPrimeConjugation
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
-open RationalNormalForm (absolute_scale_right denominator_positive)
+open RationalNormalForm (absolute_scale_right)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalArithmetic (multiply multiply_value product_denominator_positive)
 open RationalPrimeValuation (value nonzero value_multiply congr_value)

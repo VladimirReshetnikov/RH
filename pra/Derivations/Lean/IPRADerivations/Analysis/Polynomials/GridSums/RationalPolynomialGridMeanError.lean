@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.RationalPolynomialGridMeanError
 open_ipra
 open BernoulliBounds (qsplit zint toZ_zint natAbs_cast_of_nonneg natAbs_cast_of_neg)
 open RationalPowerMoments (naturalSum)
-open RationalPolynomialGridSum (prefixNumerator rowDen)
+open RationalPolynomialGridSum (prefixNumerator)
 
 variable {n d : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" x:max => Groth.ι (Q.mk Γ x)

@@ -15,14 +15,14 @@ set_option maxHeartbeats 1500000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderFullGridMeanRate
 
 open_ipra
-open GaussianEuclideanDistanceName (fraction fraction_represents)
+open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalSyntheticBounds (add_monotone)
 open BernoulliBounds (bden bden_pos)
 open GaussianStirlingAllOrderBernoulliGridMean (body body_at coefficients)
 open GaussianStirlingAllOrderBernoulliGridRate (average mean_error)
 open GaussianStirlingAllOrderBoxProductGap (sampleAt)
-open GaussianStirlingAllOrderCrossedCells (bernoulliBody bernoulli_at segmentData subst_sampleAt subst_segmentData)
+open GaussianStirlingAllOrderCrossedCells (bernoulliBody bernoulli_at segmentData subst_sampleAt)
 open GaussianStirlingAllOrderFullGridCovariance
   (fullMean doubledWeight midpointCorrection full_grid_covariance doubled_weight_nonnegative)
 open GaussianStirlingAllOrderHalfGridMean (margin)
@@ -30,13 +30,10 @@ open GaussianStirlingAllOrderPanelDerivative (signedMean)
 open GaussianStirlingAllOrderPanelTail (panel)
 open RationalAlgebra (multiply_congr multiply_commutative)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
-open RationalArithmetic (add multiply multiply_monotone order_of_representations)
-open RationalFiniteSum (term termwiseEq sum_ext)
+open RationalArithmetic (add multiply multiply_monotone)
+open RationalFiniteSum (termwiseEq sum_ext)
 open RationalPolynomialGridMeanError (radius)
-open RationalRepresentedUpper (left right to_signed)
-open RationalRepresentations (represents_add represents_self)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalValueBounds (upper upper_congr)
+open RationalValueBounds (upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

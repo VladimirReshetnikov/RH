@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaUnitInverseSamples
 
 open_ipra
-open GaussianGammaUnitEulerDifference (minimumDenominator original_source denominator_positive)
+open GaussianGammaUnitEulerDifference (minimumDenominator original_source)
 open GaussianGammaUnitReciprocalShift (neighbor large)
 open GaussianGammaReciprocalInverse
   (gammaF gammaData gamma_regular gamma_product lambda_positive lambdaNumerator lambdaDenominator actual_gamma_observation_bound)

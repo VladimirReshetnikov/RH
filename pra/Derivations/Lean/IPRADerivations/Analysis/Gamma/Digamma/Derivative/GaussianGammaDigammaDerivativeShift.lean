@@ -13,7 +13,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaDerivativeShift
 
 open_ipra
-open ComplexLogarithmRemainder (oneCode)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)

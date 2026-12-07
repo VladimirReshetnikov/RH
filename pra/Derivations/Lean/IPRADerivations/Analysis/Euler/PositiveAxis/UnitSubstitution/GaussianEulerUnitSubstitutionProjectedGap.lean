@@ -30,7 +30,7 @@ open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric dist
 open GaussianRationalHorner (positive_product)
 open GaussianNamedInverseRate (rateNumerator rateDenominator denominator_positive)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open RationalValueBounds (upper upper_triangle upper_of_radius upper_mono)
+open RationalValueBounds (upper upper_of_radius upper_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

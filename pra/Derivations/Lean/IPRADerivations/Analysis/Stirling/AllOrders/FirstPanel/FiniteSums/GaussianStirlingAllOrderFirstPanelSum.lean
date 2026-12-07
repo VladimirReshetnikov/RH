@@ -24,8 +24,7 @@ open GaussianStirlingAllOrderKernel (multiply_zero_right)
 open GaussianRationalHorner (positive_product)
 open RationalReciprocalPowerTail (tail tail_zero tail_succ reciprocalPower add_zero_right)
 open RationalArithmetic (add multiply negative)
-open RationalAlgebra (add_congr add_associative add_commutative multiply_congr multiply_add
-  negative_congr negative_minus_multiply)
+open RationalAlgebra (add_congr multiply_congr multiply_add negative_congr negative_minus_multiply)
 open RationalAlgebra (negative_add)
 open RationalAlgebra renaming add_shuffle → interleave
 

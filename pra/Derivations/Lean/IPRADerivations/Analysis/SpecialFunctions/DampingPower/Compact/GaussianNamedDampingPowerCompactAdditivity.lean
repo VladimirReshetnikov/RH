@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedDampingPowerCompactAdditivity
 
 open_ipra
-open GaussianNamedDampingPowerCompact (source evaluatorF fixedData lipschitz nameF data compact_input sampled_modulus)
+open GaussianNamedDampingPowerCompact (source evaluatorF fixedData lipschitz nameF data compact_input)
 open GaussianNameEquivalence (crossEquivalent cross_at)
 open GaussianNameArithmetic (addF addData)
 open GaussianRationalMetric (distanceBounded)

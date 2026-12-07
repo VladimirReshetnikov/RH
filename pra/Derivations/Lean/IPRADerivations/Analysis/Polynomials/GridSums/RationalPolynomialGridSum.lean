@@ -17,10 +17,9 @@ namespace LeanProofs.IPRA.Analysis.RationalPolynomialGridSum
 
 open_ipra
 open BernoulliBounds (pv zint toZ_zint)
-open GaussianEuclideanDistanceName (fraction fraction_represents)
+open GaussianEuclideanDistanceName (fraction_represents)
 open GaussianRationalHorner (positive_product)
 open RationalAlgebra (add_congr)
-open RationalArithmetic (multiply)
 open RationalFiniteSum (sum term canonical_equal)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
 open RationalNormalForm (normalize_well_formed)

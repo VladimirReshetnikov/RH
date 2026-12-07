@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaConvexChords
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianGammaDigammaStep (neighborNumerator neighborDenominator neighbor_source)
 open GaussianGammaEulerRationalHeadConvexity (weight barycenter)
 open GaussianNameArithmetic (addF addData)

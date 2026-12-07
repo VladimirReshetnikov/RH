@@ -21,7 +21,8 @@ open GaussianGammaDigammaNative (derivativeData derivative_regular reciprocalDat
 open GaussianGammaReciprocalInverse (gammaF gamma_product constant_inverse)
 open GaussianNameArithmetic (addF addData add_fast add_equivalent multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_to_diagonal cross_symm cross_trans)
-open GaussianNameRingLaws (oneF one_fast multiply_associative multiply_commutative multiply_one multiply_one_left right_distributive)
+open GaussianNameRingLaws (oneF one_fast multiply_associative multiply_commutative multiply_one
+  multiply_one_left)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (qmul positive_product canonical_unique ofGaussian_canonical ofGaussian_represents)
 open GaussianRationalSyntheticDivision (qone qone_canonical)

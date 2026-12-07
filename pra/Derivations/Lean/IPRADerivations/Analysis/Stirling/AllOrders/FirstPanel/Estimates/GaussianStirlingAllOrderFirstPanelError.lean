@@ -22,8 +22,8 @@ open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianRationalHorner (positive_product)
 open RationalNonnegativePowers (fraction_multiply fraction_congr)
 open RationalArithmetic (add multiply negative)
-open RationalAlgebra (add_congr add_associative add_commutative multiply_congr multiply_associative multiply_add
-  multiply_negative negative_congr negative_minus_multiply negative_antitone)
+open RationalAlgebra (add_congr add_associative add_commutative multiply_congr multiply_associative
+  multiply_add multiply_negative negative_congr negative_antitone)
 open RationalArgmin (rationalLE rationalLE_congr reflexive)
 open GaussianRationalSyntheticBounds (add_monotone)
 open RationalHalfNinthProductLower (add_negative_cancel)

@@ -26,7 +26,7 @@ open GaussianBarnesCanonicalTailExponentialMargin
 open GaussianBarnesCanonicalLogSchedule (initial)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
+open GaussianNameArithmetic (addF addData multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNamedInverseRate (independentRate)
 open GaussianRationalHorner (ofGaussian positive_product)

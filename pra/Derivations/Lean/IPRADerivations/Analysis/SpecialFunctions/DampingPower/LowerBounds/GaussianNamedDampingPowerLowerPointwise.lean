@@ -22,7 +22,7 @@ open GaussianNameArithmetic (multiplyModulus)
 open GaussianRationalMetric (bounded)
 open GaussianRationalHorner (qmul qmul_canonical positive_product)
 open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalSlackRemoval (slack slack_removal_at)
+open GaussianRationalSlackRemoval (slack_removal_at)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

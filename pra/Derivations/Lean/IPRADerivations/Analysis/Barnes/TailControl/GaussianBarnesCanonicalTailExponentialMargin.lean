@@ -19,7 +19,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalTailExponentialMargin
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open ComplexLogarithmRemainder (add normSq)
 open GaussianBarnesCanonicalDerivativeTailBinding
   (incrementF incrementData scaledDerivativeF scaledDerivativeData leadingDenominator base_source shifted_source)
 open GaussianBarnesCanonicalLogSchedule (initial initial_positive)
@@ -31,7 +30,7 @@ open GaussianNameArithmetic (multiply_at multiplyModulus)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product qmul_canonical)
-open GaussianRationalMetric (bounded bounded_of_cleared)
+open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

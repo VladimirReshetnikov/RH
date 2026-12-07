@@ -15,11 +15,10 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderPanelDerivative
 
 open_ipra
-open GaussianStirlingAllOrderBernoulliCoefficients (normalized normalized_derivative coefficient)
-open GaussianStirlingAllOrderBernoulliMesh (toZ_value lower_endpoint_value odd_endpoints_zero)
+open GaussianStirlingAllOrderBernoulliCoefficients (normalized normalized_derivative)
+open GaussianStirlingAllOrderBernoulliMesh (lower_endpoint_value odd_endpoints_zero)
 open GaussianStirlingAllOrderCenteredBernoulli
   (factor numerator denominator sample sample_canonical sample_value denominator_positive)
-open GaussianStirlingAllOrderBernoulliEnvelope (subst_sample)
 open BernoulliCoefficients (bc)
 open BernoulliBounds (bden bden_pos bint pv zint toZ_zint)
 open GaussianRationalHorner (positive_product)

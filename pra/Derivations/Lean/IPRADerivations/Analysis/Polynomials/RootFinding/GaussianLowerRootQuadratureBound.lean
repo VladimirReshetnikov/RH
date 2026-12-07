@@ -17,19 +17,18 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianLowerRootQuadratureBound
 
 open_ipra
-open GaussianEulerLowerTailRootGrid (rootDenominator rootNumerator timeNumerator timeDenominator)
-open GaussianEulerLowerTailPartition (cutF cutData offset offset_at panelWidth totalWidth root_right_guard uniform_panel_width grouped_original_quadrature)
-open GaussianEulerLowerTailRowBound (stepScale right_width)
-open GaussianCompactRiemannName (sampleBody sampleData quadrature sample_body_at)
-open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)
-open GaussianRationalFiniteSum (sum sum_index_congr multiplyBody multiply_body_at)
-open GaussianPartitionedFiniteSum (block blockBody block_at)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianEulerLowerTailRootGrid (rootDenominator rootNumerator)
+open GaussianEulerLowerTailPartition (cutF cutData offset panelWidth totalWidth)
+open GaussianEulerLowerTailRowBound (stepScale)
+open GaussianCompactRiemannName (sampleBody quadrature)
+open GaussianUniformFiniteSumBound (summandsBounded)
+open GaussianRationalFiniteSum (sum)
+open GaussianPartitionedFiniteSum (block)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianEulerCompactLowerTail (subst_rootDenominator subst_rootNumerator subst_timeDenominator subst_timeNumerator)
-open GaussianEulerLowerTailPartition (subst_panelWidth)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

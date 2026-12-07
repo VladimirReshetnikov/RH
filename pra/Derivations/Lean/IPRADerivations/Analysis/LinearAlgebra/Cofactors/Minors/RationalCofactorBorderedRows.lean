@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalCofactorBorderedRows
 
 open_ipra
-open RationalMaximalMinors (bestRow bestColumn rank rowSize columnSize clearedValue)
+open RationalMaximalMinors (bestRow rank rowSize)
 open RationalSelectedMinors (count index normalized fromInteger from_integer_congr normalized_lookup selected_listed)
 open RationalMinorAugmentation (extendedRow extendedColumn extended_row_size extended_column_size extended_row_position extended_minor_zero)
 open RationalMinorOrderTransport (original_row_slot)
@@ -31,9 +31,9 @@ open GaussianScalarDeterminantLastRowTransport
 open GaussianRationalFiberVandermonde (table table_lookup table_length table_row_length)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianScalarColumnSelection (cell_congr)
-open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
+open GaussianTranslatedNonconstant (recode_congr recode_eq)
 open GaussianRationalHorner (qzero)
-open GaussianRationalValueEquality (valueEqual value_equal_of_code)
+open GaussianRationalValueEquality (value_equal_of_code)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)

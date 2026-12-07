@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicLowerQuadrature
 
 open_ipra
-open GaussianEulerLogarithmicLowerRootRows (source panelExponent panelDegree intervalDen lipschitz fixedData)
+open GaussianEulerLogarithmicLowerRootRows (source panelExponent panelDegree lipschitz fixedData)
 open GaussianEulerLogarithmicLowerPointwise (coefficient)
 open GaussianEulerLogarithmicCompactName (evaluatorF)
 open GaussianEulerLowerTailRootGrid (rootDenominator rootNumerator)

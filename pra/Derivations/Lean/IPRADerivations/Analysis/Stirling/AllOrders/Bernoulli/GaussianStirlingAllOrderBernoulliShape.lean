@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderBernoulliShape
 
 open Polynomial Finset
 open GaussianStirlingAllOrderBernoulliCoefficients (normalized normalized_derivative)
-open GaussianStirlingAllOrderBernoulliGreen (atom lift green alpha beta alpha_positive green_nonnegative solve)
+open GaussianStirlingAllOrderBernoulliGreen (atom lift green beta alpha_positive green_nonnegative solve)
 open GaussianStirlingAllOrderBernoulliPositive (halfCoordinate oddProfile coefficients coefficients_nonnegative odd_profile_value)
 
 local notation "𝕏" => (Polynomial.X : Polynomial ℚ)

@@ -32,7 +32,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianStirlingGammaLogarithm (gammaMargin gammaLogMargin gammaRealF gammaRetimedF gammaRetimedData
   gammaData gamma_regular logGammaF logGammaData log_input)
 open GaussianStirlingMultiplicativeBoundsOrder (fraction_real_part)
-open RationalValueBounds (upper_congr upper_mono)
+open RationalValueBounds (upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

@@ -18,18 +18,18 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderKernel
 
 open_ipra
 open GaussianStirlingAllOrderCenteredBernoulli (sample reflected_sample)
-open GaussianStirlingAllOrderBernoulliEnvelope (cap sample_envelope subst_sample)
+open GaussianStirlingAllOrderBernoulliEnvelope (cap sample_envelope)
 open GaussianStirlingAllOrderPairedWeight (weight pairWeight)
 open GaussianEuclideanDistanceName (fraction fraction_represents fraction_order)
 open GaussianRationalHorner (positive_product)
 open GaussianFactorBudget (power_positive)
 open GaussianRationalL1 (nonnegative_of_representation nonnegative_of_lower)
-open RationalArithmetic (add multiply represents)
+open RationalArithmetic (add multiply)
 open RationalAlgebra (multiply_congr multiply_commutative multiply_add add_congr)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalSupMetric (numeratorOf)
 open RationalNonnegativePowerOrder (power_order_preserve)
-open RationalNonnegativePowers (fraction_congr fraction_multiply)
+open RationalNonnegativePowers (fraction_congr)
 open RationalReciprocalPowerTail (reciprocalPower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

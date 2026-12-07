@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderDiscretePartsTransfer
 
 open_ipra
 open GaussianStirlingAllOrderDiscreteParts (sub defect crossValue body defect_at finite_parts)
-open RationalArithmetic (add multiply negative)
+open RationalArithmetic (multiply)
 open RationalAlgebra (add_congr multiply_congr)
 open RationalHalfNinthProductLower (add_negative_cancel)
 open RationalGaussianEmbedding (embed)

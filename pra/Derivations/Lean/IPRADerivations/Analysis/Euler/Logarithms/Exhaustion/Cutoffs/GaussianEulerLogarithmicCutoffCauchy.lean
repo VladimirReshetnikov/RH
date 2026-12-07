@@ -20,10 +20,9 @@ open GaussianEulerLogarithmicCutoffSplit (fullData lowerData upperData)
 open GaussianEulerLogarithmicCommonCutoff (cutoff)
 open GaussianEulerCutoffCauchyComparison (clock clock_unit)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (canonical positive_product qzero qadd)
+open GaussianRationalHorner (canonical positive_product qadd)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianNameEquivalence (point_at)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

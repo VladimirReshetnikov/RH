@@ -23,13 +23,11 @@ open ComplexLogarithmRemainder (oneCode)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNameRingLaws (multiply_associative multiply_commutative multiply_one_left oneF one_fast)
 open GaussianNamedInverseRate (independentRate)
-open GaussianRationalSyntheticDivision (qone)
 open GaussianStirlingGammaLogarithm (source arg gammaData gamma_source gamma_regular euler_real_source)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

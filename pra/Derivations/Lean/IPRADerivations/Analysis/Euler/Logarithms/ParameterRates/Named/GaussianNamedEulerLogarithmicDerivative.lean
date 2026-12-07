@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedEulerLogarithmicDerivative
 open_ipra
 open GaussianNamedRightHalfPlane (radius)
 open GaussianNamedGammaIncrementInput (incrementF incrementData)
-open GaussianNamedEulerLogarithmicIncrementBinding (baseClock baseNumerator baseDenominator shiftedNumerator shiftedDatum
+open GaussianNamedEulerLogarithmicIncrementBinding (baseClock baseNumerator baseDenominator shiftedDatum
   base_certificate frozen_base_rate frozen_shifted_rate frozen_slope_rate)
 open GaussianNamedEulerLogarithmicFrozenRate (frozenData)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)

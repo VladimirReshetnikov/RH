@@ -17,14 +17,14 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerDerivativeEndpointBinding
 
 open_ipra
-open GaussianEulerDerivativeCommonInterval (compactData improperData)
+open GaussianEulerDerivativeCommonInterval (compactData)
 open GaussianEulerDerivativeParameterPath (point numerator denominator)
 open GaussianEulerParameterExponentialIncrement (shifted)
 open GaussianRationalHorner (ofGaussian positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianNamedInverseRate (independentRate rate_at rateNumerator rateDenominator denominator_positive)
+open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator denominator_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "I" => GaussianEulerLogarithmicImproperName.nameF

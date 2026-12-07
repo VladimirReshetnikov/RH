@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaUnitRawSlope
 
 open_ipra
 open GaussianGammaUnitEulerDifference (minimumDenominator denominator_positive)
-open GaussianGammaUnitReciprocalShift (step large neighbor)
+open GaussianGammaUnitReciprocalShift (step large)
 open GaussianGammaUnitShiftedTaylorBound (cubic cubic_positive original_times_neighbor_cubic)
 open GaussianGammaUnitInverseSamples (shiftedSample normBudget residualBudget actual_step_separated)
 open GaussianGammaFiniteQuadraticExpansion (gammaPoint)
@@ -28,7 +28,7 @@ open GaussianRationalInverseQuadraticAlgebra
 open GaussianRationalHorner (qadd qmul qzero)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalReciprocal (bounded_product bound_congr)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianNamedDifferenceQuotient (inverse actual_inverse inverse_bound scale_distance)

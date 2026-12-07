@@ -17,14 +17,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicNamedLowerBound
 
 open_ipra
-open GaussianEulerLogarithmicLowerRootRows (panelExponent panelDegree intervalDen lipschitz fixedData)
+open GaussianEulerLogarithmicLowerRootRows (panelDegree intervalDen lipschitz fixedData)
 open GaussianEulerLogarithmicCompactName (evaluatorF nameF)
 open GaussianEulerLowerCofinalQuadrature (rootMesh transformed)
-open GaussianEulerLowerTailPartition (totalWidth)
-open GaussianEulerLowerTailRootGrid (timeNumerator timeDenominator)
 open GaussianGammaCompactCutoffGeometry (lowerWidth)
 open GaussianGammaIntegralCutoffs (height)
-open GaussianCompactRiemannName (quadrature quadrature_congr precision)
+open GaussianCompactRiemannName (quadrature_congr precision)
 open GaussianRationalMetric (bounded)
 open GaussianRationalHorner (positive_product qzero)
 open GaussianRationalReciprocal (bound_congr)

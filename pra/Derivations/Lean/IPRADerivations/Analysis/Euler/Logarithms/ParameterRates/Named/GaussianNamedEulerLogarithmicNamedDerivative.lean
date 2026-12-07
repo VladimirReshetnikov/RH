@@ -23,7 +23,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedEulerLogarithmicNamedDerivative
 
 open_ipra
-open GaussianNamedRightHalfPlane (numerator denominator radius)
+open GaussianNamedRightHalfPlane (numerator denominator)
 open GaussianNamedGammaSmallIncrementInput (sumData)
 open GaussianNamedGammaIncrementInput (incrementF incrementData)
 open GaussianNameReciprocal (anchor R)
@@ -31,7 +31,7 @@ open GaussianNamedInverseRate (independentRate)
 open GaussianExponentialSmallPerturbation (smallSamples small_samples_at)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (ofGaussian positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalMetric (bounded)
 open GaussianEuclideanDistanceName (pointCN)

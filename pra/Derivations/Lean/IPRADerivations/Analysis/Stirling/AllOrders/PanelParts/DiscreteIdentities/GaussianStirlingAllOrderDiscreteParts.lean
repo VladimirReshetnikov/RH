@@ -20,8 +20,8 @@ open_ipra
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianRationalHorner (positive_product)
 open RationalArithmetic (add multiply negative)
-open RationalAlgebra (add_congr add_commutative multiply_congr multiply_add
-  multiply_commutative multiply_negative negative_congr negative_minus_multiply negative_involution)
+open RationalAlgebra (add_congr add_commutative multiply_add multiply_commutative multiply_negative
+  negative_congr negative_involution)
 open RationalReciprocalPowerTail (add_zero_right zero_fraction)
 open RationalHalfNinthProductLower (add_negative_cancel)
 open RationalNormalForm (wellFormed)

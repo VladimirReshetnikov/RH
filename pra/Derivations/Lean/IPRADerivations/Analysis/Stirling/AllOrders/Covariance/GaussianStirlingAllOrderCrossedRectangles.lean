@@ -15,7 +15,7 @@ open_ipra
 open GaussianEuclideanDistanceName (fraction)
 open GaussianStirlingAllOrderBoxProductGap (sampleAt weightAt boxMargin)
 open GaussianStirlingAllOrderCrossedCells (segmentData bernoulliBody reflectedBody bernoulli_at reflected_at
-  weak_cell strong_cell subst_segmentData)
+  weak_cell strong_cell)
 open RationalAlgebra (add_congr multiply_congr)
 open RationalArgmin (rationalLE rationalLE_congr)
 open RationalArithmetic (add multiply)

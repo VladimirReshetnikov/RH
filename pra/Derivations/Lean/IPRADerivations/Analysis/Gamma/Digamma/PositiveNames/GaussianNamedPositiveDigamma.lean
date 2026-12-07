@@ -20,14 +20,11 @@ open GaussianBoundedInverseApartness (ones_equivalent)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (multiply_associative multiply_commutative multiply_one_left
-  oneF one_fast zeroF zero_fast zero_at)
+open GaussianNameRingLaws (multiply_associative multiply_one_left oneF one_fast zeroF zero_fast)
 open GaussianNamedGammaFirstCrossing (inverseClock positive_gamma_apart)
 open GaussianNamedInverseRate (independentRate)
-open GaussianRationalHorner (qzero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

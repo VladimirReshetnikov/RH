@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitSubstitutionLatticeRows
 open_ipra
 open GaussianEulerUnitSubstitutionLatticeGeometry (source disk start cuts_source denominator_positive)
 open GaussianEulerUnitSubstitutionFloorCuts (cut cutF data)
-open GaussianEulerUnitDecayInput (clock compactDenominator)
+open GaussianEulerUnitDecayInput (clock)
 open GaussianEulerUnitSubstitutionTiltedNodes (reverseNode)
 open GaussianEulerUnitSubstitutionImageGrid (meshNumerator meshDenominator)
 open GaussianEulerUnitSubstitutionReversedDensity (leftIndex coarsePowerBody)

@@ -21,7 +21,7 @@ open GaussianNamedDampingPowerCompactFrozen (rationalFixedData quadrature_distan
 open GaussianNamedDampingPowerFrozen (budget actual_rational_source)
 open GaussianNamedPositiveLogarithm (numerator denominator)
 open GaussianCompactRiemannName (grid grid_inside mesh precision sample quadrature)
-open GaussianNamedInverseRate (rateNumerator rateDenominator denominator_positive)
+open GaussianNamedInverseRate (denominator_positive)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same distance_symmetric)

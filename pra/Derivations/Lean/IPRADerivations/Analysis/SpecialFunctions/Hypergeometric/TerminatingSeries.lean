@@ -25,10 +25,10 @@ namespace LeanProofs.IPRA.Analysis.TerminatingSeries
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Analysis.Chebyshev (ps₂)
-open LeanProofs.IPRA.Combinatorics.Binomial (binom bden)
+open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq mul_cancel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (fact_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (par_succ one_ne_zero' zero_ne_one' congrEqb')
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (par_succ zero_ne_one' congrEqb')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

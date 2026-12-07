@@ -23,7 +23,7 @@ open GaussianEulerUnitKernelNestedObservations (original_observations projected_
 open GaussianEulerUnitKernelCompactPositiveRadius (positiveRadius original_boundBy)
 open GaussianEulerVerticalNativeProjection (argument)
 open GaussianRationalPanelTailDistance (threeSum)
-open GaussianRationalSignedPanelTailDistance (original_signed_companion_split_distance tailNumerator tailDenominator)
+open GaussianRationalSignedPanelTailDistance (original_signed_companion_split_distance tailNumerator)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianCoefficientNameBounds (unit unit_positive)

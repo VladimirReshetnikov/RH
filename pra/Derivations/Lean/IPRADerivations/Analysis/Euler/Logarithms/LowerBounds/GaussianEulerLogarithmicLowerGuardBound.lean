@@ -21,7 +21,6 @@ open GaussianEulerLogarithmicIntervalName (nameF)
 open GaussianGammaCompactCutoffGeometry (lowerWidth ratio lower_endpoint)
 open GaussianGammaIntegralCutoffs (height eta_den_positive)
 open GaussianRationalMetric (bounded)
-open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalHorner (positive_product)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 

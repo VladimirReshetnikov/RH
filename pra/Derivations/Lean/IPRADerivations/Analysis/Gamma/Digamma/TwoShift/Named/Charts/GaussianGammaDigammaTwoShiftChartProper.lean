@@ -13,7 +13,6 @@ set_option maxHeartbeats 1100000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaTwoShiftChartProper
 
 open_ipra
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaDigammaTwoShiftBinding
 open GaussianNameEquivalence (crossEquivalent cross_to_diagonal cross_symm cross_trans)

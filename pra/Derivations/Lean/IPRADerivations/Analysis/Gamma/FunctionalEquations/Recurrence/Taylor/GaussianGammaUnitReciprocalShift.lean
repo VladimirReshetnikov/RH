@@ -17,16 +17,15 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaUnitReciprocalShift
 
 open_ipra
-open GaussianGammaC7Name (sample nameF data)
-open GaussianGammaRepeatedShift (stage C7_data_congr stage_zero stepCost)
+open GaussianGammaC7Name (sample nameF)
+open GaussianGammaRepeatedShift (C7_data_congr stage_zero stepCost)
 open GaussianGammaShiftTrajectory (point point_source point_zero point_linear point_native)
 open ComplexLogarithmRemainder (oneCode normSq_one)
-open GaussianGammaC7Name (sample_canonical)
 open GaussianRootAlgebra (equal equal_of_values equal_of_code re_add im_add re_scale im_scale re_one im_one)
 open GaussianRationalHorner (ofGaussian qmul positive_product)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -20,18 +20,19 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (negativeF negativeData negative_fast add_associative add_commutative add_negative zeroF zero_fast zero_at add_zero_left)
+open GaussianNameRingLaws (negativeF negativeData negative_fast add_associative add_commutative add_negative
+  zeroF zero_fast add_zero_left)
 open GaussianNamedGammaHalfShift (add_cross)
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at)
 open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
-open GaussianRationalHorner (positive_product qzero qadd)
+open GaussianRationalHorner (positive_product qzero)
 open GaussianStirlingGlobalBounds (remainderF remainderData remainder_regular first_order_bounds finalUpper translatedRate)
 open GaussianStirlingNames (source nameData name_regular)
 open GaussianStirlingRationalTelescopers (firstTerm upperValue upperMargin upper_den_positive square_positive small_numeral_positive)
 open GaussianStirlingTailComparison (point_add_order point_order_refl)
 open GaussianStirlingTelescope (shifted shifted_source)
 open RationalArgmin (rationalLE rationalLE_congr)
-open RationalValueBounds (upper upper_congr upper_order_left upper_order_right upper_mono)
+open RationalValueBounds (upper_congr upper_order_left upper_order_right upper_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "A" => GaussianStirlingNames.nameF

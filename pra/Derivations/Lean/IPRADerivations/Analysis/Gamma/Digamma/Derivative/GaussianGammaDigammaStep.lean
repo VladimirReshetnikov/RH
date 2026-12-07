@@ -17,15 +17,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaStep
 open_ipra
 open ComplexLogarithmRemainder (oneCode scale)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaDigammaNative (minimumDenominator step_source derivativeData derivative_regular original_derivative_rate)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNamedInverseRate (independentRate)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qadd positive_product ofGaussian)
-open GaussianRationalMetric (bounded qsub distanceBounded)
+open GaussianRationalMetric (bounded qsub)
 open GaussianStirlingGammaLogarithm (source arg gammaData gamma_source gamma_regular)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

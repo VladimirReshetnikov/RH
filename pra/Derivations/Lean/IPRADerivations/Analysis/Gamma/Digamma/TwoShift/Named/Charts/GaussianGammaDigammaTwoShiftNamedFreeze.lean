@@ -21,11 +21,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaTwoShiftNamedFreeze
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaMinimumFreezeRational (numerator denominator frozen_rational_domain fraction_at)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
+open GaussianNameEquivalence (cross_refl cross_symm cross_trans)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedRightHalfPlane (radius threshold)
 open GaussianNamedPositiveLateLogSource (retimedF retimedData)
-open GaussianPositiveRationalLogarithm (logF fraction)
+open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (positive_product)
 open GaussianStirlingGammaLogarithm (logGammaF logGammaData gammaLogMargin)
 

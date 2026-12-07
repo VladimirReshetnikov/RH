@@ -16,7 +16,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaPositiveNamedRationalFreeze
 
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaMinimumFreezeRational (numerator denominator fraction_at frozen_rational_domain frozen_gamma_cross)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm)

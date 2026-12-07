@@ -28,8 +28,8 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bounded_reflection)
 open RationalDeterminantPrimeIntegral (integral integral_add integral_multiply integral_negative)
-open RationalScalarDeterminantGaussianEmbedding (determinant product product_zero product_succ
-  signedTerm signedBody signed_body_at rawProduct sign sign_even sign_odd)
+open RationalScalarDeterminantGaussianEmbedding (determinant product product_zero product_succ signedBody
+  signed_body_at rawProduct sign sign_even sign_odd)
 open GaussianScalarDeterminant (factorBody factorData factor_body_at)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count digit_bound parity_cases)

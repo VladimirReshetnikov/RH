@@ -19,9 +19,9 @@ open_ipra
 open GaussianEulerUnitSubstitutionCompactName (source rowQuery)
 open GaussianEulerUnitSubstitutionLatticeGeometry (disk)
 open GaussianEulerUnitSubstitutionLatticeRate (meshCoefficient latticeCoefficient queryCoefficient)
-open GaussianEulerUnitSubstitutionLatticeSchedule (minimumCount minimumChart minimumLattice)
+open GaussianEulerUnitSubstitutionLatticeSchedule (minimumChart minimumLattice)
 open GaussianEulerUnitDecayInput (clock)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalMetric (distanceBounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

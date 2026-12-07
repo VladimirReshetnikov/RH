@@ -15,10 +15,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicCommonCutoff
 
 open_ipra
 open GaussianGammaIntegralCutoffs (height etaDen tailCoefficient top)
-open GaussianGammaCompactCutoffGeometry (delta ratio lowerWidth)
+open GaussianGammaCompactCutoffGeometry (delta lowerWidth)
 open GaussianEulerLogarithmicLowerCutoffBudget (clock)
 open GaussianExponentialReference (unit_monotone)
-open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

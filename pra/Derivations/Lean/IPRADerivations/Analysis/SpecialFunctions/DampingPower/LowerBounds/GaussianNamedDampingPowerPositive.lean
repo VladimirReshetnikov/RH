@@ -24,7 +24,6 @@ open GaussianRationalHorner (qmul qmul_canonical)
 open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalL1 (nonnegative_of_lower nonnegative_of_representation)
-open RationalValueBounds (upper)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

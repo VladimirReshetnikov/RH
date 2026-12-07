@@ -16,9 +16,9 @@ namespace LeanProofs.IPRA.Analysis.RationalMinorMaskReconstruction
 open_ipra
 open RationalSubtupleSpan (bit)
 open RationalMinorMaskExtension (insert insert_bound new_bit old_bit)
-open RationalMinorMaskDeletion (erase erased_bit other_bit)
+open RationalMinorMaskDeletion (erase other_bit)
 open RationalFiniteSpanCover (places)
-open LeanProofs.IPRA.Foundations.MixedRadix (Cd dP Pl inst2_dP)
+open LeanProofs.IPRA.Foundations.MixedRadix (Cd Pl inst2_dP)
 open LeanProofs.IPRA.Foundations.MixedRadixExpansion (dgB inst2_dgB reencode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -15,13 +15,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderPairedReadback
 
 open_ipra
 open GaussianRationalHorner (positive_product)
-open GaussianStirlingAllOrderBoxProductGap (sampleAt weightAt)
+open GaussianStirlingAllOrderBoxProductGap (weightAt)
 open GaussianStirlingAllOrderCrossedCells (segmentData bernoulliBody reflectedBody bernoulli_at reflected_at)
 open GaussianStirlingAllOrderKernel (row offset reflected_rows)
 open GaussianStirlingAllOrderPairedRefinement (mesh start)
 open GaussianStirlingAllOrderPairedWeight (pairWeight subst_pairWeight)
 open RationalAlgebra (multiply_congr)
-open RationalArithmetic (add multiply)
+open RationalArithmetic (add)
 open RationalCrossedProductSums (productBody product_at)
 open RationalFiniteSum (term)
 

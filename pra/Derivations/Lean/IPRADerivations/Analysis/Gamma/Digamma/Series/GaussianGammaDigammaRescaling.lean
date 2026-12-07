@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaRescaling
 open_ipra
 open ComplexLogarithmRemainder (scale)
 open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianGammaDigammaNative (nameF data derivativeData reciprocalData derivative_regular reciprocal_regular)
+open GaussianGammaDigammaNative (nameF data reciprocalData derivative_regular reciprocal_regular)
 open GaussianGammaEncodingRescaling (fraction_rescale original_C7_rescale rescaled_source)
 open GaussianGammaFiniteValueProperness (fraction_equal source_equal)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)

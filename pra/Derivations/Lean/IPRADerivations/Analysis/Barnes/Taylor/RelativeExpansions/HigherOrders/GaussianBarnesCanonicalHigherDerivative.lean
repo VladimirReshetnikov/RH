@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalHigherDerivative
 
 open_ipra
 open GaussianBarnesCanonicalHigherRows (degree derivative factorial_binding)
-open GaussianBarnesCanonicalHigherCofinal (length sample)
+open GaussianBarnesCanonicalHigherCofinal (length)
 open GaussianBarnesCanonicalLogCofinal (source)
 open GaussianBarnesCanonicalLogSchedule (initial)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)

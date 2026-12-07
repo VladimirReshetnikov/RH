@@ -33,8 +33,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalHorner (positive_product qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open Products (fact)
-open RationalGaussianEmbedding (embed embed_at embedF)
+open RationalGaussianEmbedding (embed_at embedF)
 open RationalReciprocalPowerTail (tail)
 open RationalValueBounds (radius radius_of_upper upper_of_order)
 

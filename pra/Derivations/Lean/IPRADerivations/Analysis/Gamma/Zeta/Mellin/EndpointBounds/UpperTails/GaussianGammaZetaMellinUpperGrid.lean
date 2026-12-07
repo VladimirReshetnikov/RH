@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaZetaMellinUpperGrid
 
 open_ipra
 open GaussianCompactRiemannName (quadrature sampleBody sampleData sample_body_at grid)
-open GaussianEulerUpperPowerCoefficients (source subst_source)
+open GaussianEulerUpperPowerCoefficients (source)
 open GaussianGammaZetaMellinGrid (evaluatorF fixedData sample_at subst_fixedData)
 open GaussianGammaZetaMellinUpperPoint (coefficientBound degree upper_observation_bound)
 open GaussianNamedDampingPowerReciprocalTail (body gridData subst_gridData affine_grid_majorant quadrature_bound_of_majorized)

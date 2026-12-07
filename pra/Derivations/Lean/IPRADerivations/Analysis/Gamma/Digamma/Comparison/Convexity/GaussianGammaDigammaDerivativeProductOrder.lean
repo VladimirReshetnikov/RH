@@ -23,7 +23,7 @@ open GaussianGammaDigammaGammaComparison (productF innerProductData outerProduct
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_fast)
 open GaussianNameBounds (U sample_bound)
-open GaussianNameRingLaws (multiply_sample_error through_identity)
+open GaussianNameRingLaws (multiply_sample_error)
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at)
 open GaussianNamedDifferenceQuotient (scale_distance inverse)
 open GaussianPositiveRationalLogarithm (fraction)

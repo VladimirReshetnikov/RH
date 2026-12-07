@@ -26,7 +26,6 @@ open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianRationalHorner (positive_product)
 open BernoulliBounds (bden bden_pos zint toZ_zint)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
-open RationalNormalForm (normalize_well_formed)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

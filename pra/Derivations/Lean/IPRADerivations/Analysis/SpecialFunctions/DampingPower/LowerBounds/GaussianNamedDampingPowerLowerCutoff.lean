@@ -21,7 +21,6 @@ open GaussianNamedDampingPowerLowerCutoffSource (source compact_source rescaled_
 open GaussianNamedDampingPowerCompact (evaluatorF fixedData nameF data lipschitz compact_input)
 open GaussianGammaIntegralCutoffs (height etaDen top)
 open GaussianGammaCompactCutoffGeometry (lowerWidth)
-open GaussianEulerLowerTailRootGrid (timeNumerator timeDenominator)
 open GaussianEulerLowerTailPartition (totalWidth)
 open GaussianEulerLowerCofinalQuadrature (rootMesh transformed)
 open GaussianCompactRiemannName (precision)

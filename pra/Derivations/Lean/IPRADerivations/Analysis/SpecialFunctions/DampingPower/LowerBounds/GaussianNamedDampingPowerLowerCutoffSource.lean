@@ -23,10 +23,9 @@ open GaussianEulerLowerTailRootGrid (rootNumerator rootDenominator timeNumerator
 open GaussianEulerLowerTailLocalComparison (rightTime)
 open GaussianEulerLowerTailPartition (totalWidth root_right_guard)
 open GaussianCompactRiemannName (sampledModulus sampled_modulus_congr)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

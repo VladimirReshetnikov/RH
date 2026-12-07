@@ -22,17 +22,17 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEulerNamedShiftInput (shiftF shiftData)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaEulerHeadShift (shifted)
-open GaussianGammaReciprocalInverse (gammaF gammaData)
-open GaussianGammaZetaNamedChart (gammaMap gammaDataF gamma_data_at)
+open GaussianGammaReciprocalInverse (gammaF)
+open GaussianGammaZetaNamedChart (gammaMap gamma_data_at)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_refl cross_symm cross_trans)
 open GaussianNamedInverseRate (independentRate rate_at rateNumerator rateDenominator denominator_positive)
 open GaussianNamedRightHalfPlaneLift (source data)
 open GaussianNamedRightHalfPlaneSigned (certificate native_value)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_two_errors_same distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (ofGaussian canonical_unique ofGaussian_canonical ofGaussian_represents represents_congr positive_product)
+open GaussianRationalHorner (ofGaussian canonical_unique ofGaussian_canonical ofGaussian_represents
+  represents_congr)
 open GaussianRationalL1 (rawGaussian rawDen)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRootAlgebra (equal_refl)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

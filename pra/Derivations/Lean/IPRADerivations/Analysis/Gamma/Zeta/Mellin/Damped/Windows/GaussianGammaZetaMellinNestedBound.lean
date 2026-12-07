@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaZetaMellinNestedBound
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianCompactRiemannName (data)
-open GaussianGammaCompactQuadratureBoundary (width exact_right_endpoint)
+open GaussianGammaCompactQuadratureBoundary (width)
 open GaussianGammaCompactCutoffGeometry
   (lowerWidth middleWidth upperWidth lower_endpoint middle_endpoint widths_total top_monotone
     lower_positive middle_positive upper_positive three_endpoint)

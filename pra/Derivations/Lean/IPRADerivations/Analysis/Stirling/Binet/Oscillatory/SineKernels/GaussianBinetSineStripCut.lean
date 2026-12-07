@@ -13,7 +13,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianBinetSineStripCut
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianCompactRiemannName (positive_as_successor)
 open GaussianRationalHorner (positive_product)
 

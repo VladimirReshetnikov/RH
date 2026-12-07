@@ -14,13 +14,11 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderReciprocalGridError
 
 open_ipra
-open GaussianStirlingAllOrderKernel (rowWeight offset)
+open GaussianStirlingAllOrderKernel (rowWeight)
 open GaussianStirlingAllOrderReciprocalWeightError
   (power weight coefficient scaledSecond derivative commonDen errorNumerator common_positive curvature_error)
-open GaussianStirlingAllOrderReciprocalTaylorBound (width size integerBound)
-open GaussianStirlingAllOrderDiscreteParts (secondDifference)
+open GaussianStirlingAllOrderReciprocalTaylorBound (width size)
 open GaussianEuclideanDistanceName (fraction)
-open GaussianRationalHorner (positive_product)
 open RationalValueBounds (radius radius_mono)
 open RationalArithmetic (multiply)
 open RationalNonnegativePowers (fraction_congr fraction_multiply)
