@@ -89,11 +89,10 @@ theorem common_horizon_kernel_error (p k i I A B G U T N : PTm n)
     let E := error p (num 10*I) U one T T
     Γ ⊢[PRAAx] distanceBounded (GaussianBinetFixedHorizonFrozenRows.value p k i A B U T N) (GaussianBinetKernelRows.value k i A B)
       (two*(T*(B*num 28))*H+(two*(G*(E+E)))*Q) (Q*H) := by
+  intro H Q
   let X := realNumerator k i
   let D := realDenominator k
   let R := num 10*I
-  let H := unit p*unit T
-  let Q := unit (p+N)
   let E := error p R U one T T
   let m : PTm n := fraction two one
   let a := reciprocal (polynomial X zero D zero A B)

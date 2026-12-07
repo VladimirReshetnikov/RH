@@ -148,8 +148,7 @@ private theorem relative_steps (b : ZB) (x N E : PTm n)
     let a := (difference b).val zero x
     let d := ZT.ofNat (N*E)
     Γ ⊢[PRAAx] lowerSteps b x N (a-d) ⋏ upperSteps b x N (a+d) := by
-  let a := (difference b).val zero x
-  let d := ZT.ofNat (N*E)
+  intro a d
   let S := Γ.map Fm.shift
   let X := Syn.shift x
   let K := Syn.shift N

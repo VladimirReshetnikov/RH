@@ -141,11 +141,10 @@ private theorem finite_rows (p z h R B N H r : PTm n) (hz : Γ ⊢[PRAAx] source
     let rdata := pairT p (parameters z R B N)
     Γ ⊢[PRAAx] distanceBounded (qsub (sum body r l) (sum body r rdata)) (scaledValue z h B N r)
       ((errorNumerator R H*unit p+num 8*errorDenominator B N r)*r) (errorDenominator B N r*unit p) := by
-  let body := GaussianNamedFiniteSumFamily.body L GaussianBarnesCanonicalFiniteLogRows.body
+  intro body l
   let db := differenceBody body body
   let tb := GaussianBarnesCanonicalDerivativeTail.body
   let mb := multiplyBody tb
-  let l := pairT p (parameters (add z h) R B N)
   let d := pairT p (parameters z R B N)
   let x := pairT l d
   let y := pairT (ofGaussian h B) (GaussianBarnesCanonicalDerivativeTail.data z B N)

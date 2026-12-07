@@ -109,11 +109,7 @@ private theorem cell_error (i j p M X Y D sign A B R U L N : PTm n)
     let e := damping p X Y D sign T j N R
     Γ ⊢[PRAAx] distanceBounded (inst2 (columnBody matrix) i (pairT j d))
       (inst2 (multiplyBody mF) i (pairT e (dM a b))) (num 10) (unit (p+N)) := by
-  let T := D*L
-  let d := data p M X Y D sign A B R U L N
-  let a := imaginaryData true p M A B T j N U
-  let b := imaginaryData false p M A B T j N U
-  let e := damping p X Y D sign T j N R
+  intro T d a b e
   have actual := GaussianBinetOscillatoryMatrixCell.factor_error i j p M X Y D sign A B R U L N hz hB hM hN hA hi hj
   have qa := imaginary_cell true i j p M A B T N U hB hM hN
   have qb := imaginary_cell false i j p M A B T N U hB hM hN

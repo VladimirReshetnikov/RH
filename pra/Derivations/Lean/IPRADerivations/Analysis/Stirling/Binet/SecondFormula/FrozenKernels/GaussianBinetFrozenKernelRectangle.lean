@@ -102,8 +102,7 @@ theorem cell_at (i j p k N S cut X Y D sign R : PTm n) :
       dsimp only [g]
       rw [subst_row]
       rfl
-    rw [left,right] at proof
-    exact proof
+    rwa [left,right] at proof
   exact bind.eqTrans (qmul_congr endpoint (.eqRefl _))
 
 theorem column_at (j p k I N S cut X Y D sign R : PTm n) :

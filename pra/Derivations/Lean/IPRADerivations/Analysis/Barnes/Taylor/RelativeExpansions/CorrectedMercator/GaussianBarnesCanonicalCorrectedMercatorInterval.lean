@@ -118,8 +118,7 @@ private theorem row_distance (p m z h R B N H i : PTm n) (hs : Γ ⊢[PRAAx] inp
     let d := GaussianBarnesCanonicalCorrectedMercator.denominator m B k
     Γ ⊢[PRAAx] distanceBounded (qsub (ap2 L p (ld (add z h) R B k)) (ap2 L p (ld z R B k)))
       (polynomial m z h B k) (numerator m H*unit p+num 8*d) (d*unit p) := by
-  let k := succ (N+i)
-  let d := GaussianBarnesCanonicalCorrectedMercator.denominator m B k
+  intro k d
   let a := ld (add z h) R B k
   let b := ld z R B k
   have hrow := relative_input m z h R B N H i hs
@@ -141,10 +140,8 @@ private theorem finite_rows (p m z h R B N H r : PTm n) (hs : Γ ⊢[PRAAx] inpu
     let y := pairT p (parameters z R B N)
     Γ ⊢[PRAAx] distanceBounded (qsub (sum b r x) (sum b r y)) (value m z h B N r)
       ((numerator m H*unit p+num 8*errorDenominator m B N r)*r) (errorDenominator m B N r*unit p) := by
-  let b := GaussianNamedFiniteSumFamily.body L rowBody
+  intro b x y
   let db := differenceBody b b
-  let x := pairT p (parameters (add z h) R B N)
-  let y := pairT p (parameters z R B N)
   let w := polynomialData m z h B N
   have each : Γ ⊢[PRAAx] GaussianReciprocalSquareSumDistance.rows db polynomialBody N (numerator m H)
       (scaleDenominator m B) (num 8) (unit p) (pairT x y) w := by

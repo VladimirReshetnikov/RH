@@ -86,8 +86,7 @@ private theorem inner_estimate (e α β : ℕ) (x h : PTm n) (hαβ : α+β=2)
     let T := innerFourth e (𝔞 x) (𝔞 h)
     let R := (𝔞 x)^(width e)
     Nonneg Γ ((mass e : Groth (IPRA.Q Γ))*R-X*T) ∧ Nonneg Γ ((mass e : Groth (IPRA.Q Γ))*R+X*T) := by
-  let X := (𝔞 x)^α*(𝔞 h)^β
-  let R := (𝔞 x)^(width e)
+  intro X T R
   let term (k : ℕ) : Groth (IPRA.Q Γ) :=
     if 2≤k then (e.choose k : Groth (IPRA.Q Γ))*((𝔞 x)*(𝔞 x))^(e-k)*(-1)^k*((𝔞 h)*(𝔞 h))^(k-2) else 0
   have nn (k : ℕ) :

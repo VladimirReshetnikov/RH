@@ -252,7 +252,6 @@ theorem chu_vandermonde (m b d : PTm n) : Γ ⊢[PRAAx] TE m b d ≐ TO m b d + 
       rw [inst3_LT, inst3_RT, inst3_LT, inst3_RT, inst3_LT, inst3_RT]
       exact .impI (.impI (cv_step Prf.hyp1 Prf.hyp0)))
     m b d
-  rw [inst3_LT, inst3_RT] at h
-  exact h
+  rwa [inst3_LT, inst3_RT] at h
 
 end LeanProofs.IPRA.Analysis.ChuVandermonde

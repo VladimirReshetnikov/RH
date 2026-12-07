@@ -61,8 +61,7 @@ private theorem kernel_data_congr (F G : PR 2) {z z' B B' x x' y y' a b : PTm n}
   have right : Syn.subst ![z',B',x',y',a,b] term = kernelData F G z' B' x' y' a b := by
     simp only [term,GaussianNamedDampingPowerIntegrand.subst_data,Syn.subst_var]
     rfl
-  rw [left,right] at eq
-  exact eq
+  rwa [left,right] at eq
 
 theorem evaluator_at (F G : PR 2) (p t z B x y : PTm n) :
     Γ ⊢[PRAAx] ap3 (evaluatorF F G) p t (fixedData z B x y) ≐ ap2 (kernelF F G) p (kernelData F G z B x y (fstT t) (sndT t)) := by

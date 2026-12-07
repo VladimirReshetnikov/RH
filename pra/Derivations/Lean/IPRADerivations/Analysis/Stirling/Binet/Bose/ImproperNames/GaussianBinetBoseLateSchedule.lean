@@ -130,11 +130,9 @@ theorem mesh_bounds (s D T L N k minimum : PTm n) (ht : Γ ⊢[PRAAx] le one T) 
     let M := fullMesh T (cutoff L) B
     Γ ⊢[PRAAx] (le one B ⋏ le one R) ⋏ ((width T L*B ≐ R*baseMesh s D T L) ⋏
       (le (mesh T (succ N) k) M ⋏ (le minimum M ⋏ le minimum B))) := by
+  intro B R M
   let A := baseMesh s D T L
   let V := meshMultiplier T N k minimum
-  let B := meshBase s D T L N k minimum
-  let R := meshRefinement T L N k minimum
-  let M := fullMesh T (cutoff L) B
   have hA : Γ ⊢[PRAAx] le one A := mesh_positive s (GaussianBinetBoseCompact.gain D (cutoff L) T) T
   have hMesh : Γ ⊢[PRAAx] le one (mesh T (succ N) k) := zero_lt_succ _
   have hPlus : Γ ⊢[PRAAx] le (mesh T (succ N) k) V := le_add_right _ _
@@ -188,15 +186,10 @@ theorem observation (h p T I L kMinimum meshMinimum qMinimum K X Y D sign : PTm 
     Γ ⊢[PRAAx] distanceBounded
       (ap2 GaussianBinetBoseImproperName.nameF p (GaussianBinetBoseImproperName.data X Y D sign K))
       (GaussianBinetBoseFrozenMatrix.value q k I M X Y D sign zero T one) (num 9) (unit h) := by
-  let s := compactClock h D T L
+  intro s N u k B M q
   let r := extraRows s L
   let N := I+r
-  let u := literalClock h s K T L N
-  let k := piClock u N T kMinimum
-  let B := meshBase s D T L N k meshMinimum
   let R := meshRefinement T L N k meshMinimum
-  let M := fullMesh T (cutoff L) B
-  let q := frozenClock h u T L N k M qMinimum
   have compact := compact_bounds (Γ := Γ) h D T L
   have literal := literal_bounds (Γ := Γ) h s K T L N
   have pi := pi_bounds (Γ := Γ) u N T kMinimum

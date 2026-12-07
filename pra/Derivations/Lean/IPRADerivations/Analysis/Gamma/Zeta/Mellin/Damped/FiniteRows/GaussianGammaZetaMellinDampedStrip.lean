@@ -86,8 +86,7 @@ theorem damped_index_at (j q z D M N A C E : PTm n) :
     dsimp only [code]
     rw [subst_dampedRow]
     rfl
-  rw [left,right] at read
-  exact read
+  rwa [left,right] at read
 
 theorem grid_cell_error (j i p q z R D M N A C E H T : PTm n)
     (hz : Γ ⊢[PRAAx] parameterSource z R D H) (hw : Γ ⊢[PRAAx] window A C E H T)
@@ -152,8 +151,7 @@ theorem scheduled_error (h z R D M N A C E H T : PTm n)
     let p := GaussianGammaZetaMellinStrip.clock q M N A C E
     Γ ⊢[PRAAx] distanceBounded (mellinValue p z D M N A C E) (dampedValue q z D M N A C E)
       (totalNumerator h H N R T C) (E*errorDenominator h H N) := by
-  let q := exponent N h
-  let p := GaussianGammaZetaMellinStrip.clock q M N A C E
+  intro q p
   let P := majorant R H T
   let K := cost R H T
   let V := E*errorDenominator h H N

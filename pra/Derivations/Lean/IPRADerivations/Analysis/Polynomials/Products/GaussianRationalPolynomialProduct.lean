@@ -228,9 +228,7 @@ theorem stage_step_buffers (P Q M t : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ su
     let L := M+succ t
     Γ ⊢[PRAAx] (length A ≐ L) ⋏ ((length B ≐ L) ⋏ .all (lt (var 0) (Syn.shift L) ⟶
       entry (Syn.shift (stage P Q M (succ t))) (var 0) ≐ entry (Syn.shift (added A B L)) (var 0))) := by
-  let A := appendZero (stage P Q M t)
-  let B := leftPad (GaussianRationalCoefficientScaling.scaled Q (entry P t)) t
-  let L := M+succ t
+  intro A B L
   have hA : Γ ⊢[PRAAx] length A ≐ L := (append_length _).eqTrans
     ((congrSucc (stage_length P Q M t)).eqTrans (by unfold L; ipra_ring))
   have hB : Γ ⊢[PRAAx] length B ≐ L := (pad_length _ _).eqTrans

@@ -77,10 +77,8 @@ private theorem prefactor_expansion (q z h B : PTm n) (hB : Γ ⊢[PRAAx] le one
     let g := ap2 quadraticCoefficientF q quadraticCoefficientData
     Γ ⊢[PRAAx] qadd (qmul a s) (qmul negativeHalf (qadd a (qmul (squareStep z h B) g))) ≐
       qadd (qmul (prefactorLinear q z B) a) (qmul (prefactorQuadratic q) (power a two)) := by
-  let a := ofGaussian h B
+  intro a s g
   let b := power a two
-  let s := ap2 GaussianStirlingConstant.nameF q (GaussianStirlingConstant.nameData zero)
-  let g := ap2 quadraticCoefficientF q quadraticCoefficientData
   let t := twicePoint z B
   let v : PTm n := negativeHalf
   let w := qadd qone (qmul t g)

@@ -135,8 +135,7 @@ theorem component_clearing_at (s : Component) (P j z : PTm n)
   simp only [ZT.toZ_mul,ZT.toZ_ofNat] at value ⊢
   simp only [numeratorOf,ZT.toZ] at value ⊢
   change 𝔞(denominatorOf (scalar s (entry P j))) = 𝔞(denominatorOf (scalar s z)) at d
-  rw [d,natEq (congrFst (congrFst component)),natEq (congrSnd (congrFst component))] at value
-  exact value
+  rwa [d,natEq (congrFst (congrFst component)),natEq (congrSnd (congrFst component))] at value
 
 /-- Arbitrary runtime slice of the actual normalized point pool. -/
 def numeratorBody : PTm 2 := clearPoint (fstT (var 1)) (sndT (var 1)+var 0)

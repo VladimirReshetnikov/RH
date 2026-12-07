@@ -139,11 +139,10 @@ theorem middle_alignment (z R B A p q : PTm n) (hz : Γ ⊢[PRAAx] S z R B A)
     let T := top q A R
     Γ ⊢[PRAAx] crossEquivalent nameF nameF (datum z R B A p)
       (data (one+lowerWidth p q A) (middleWidth p q A R) E (gain (R+one) E T) T (fixedData (shifted z B) B)) := by
+  intro E T
   let E₀ := etaDen p A R
   let T₀ := top p A R
   let W := width p A R
-  let E := etaDen q A R
-  let T := top q A R
   let L := gain (R+one) E T
   let L₀ := gain (R+one) E₀ T₀
   let K := ratio p q A

@@ -117,9 +117,7 @@ theorem actual_sum_at (F K : PR 2) (p x y : PTm n) :
     let r := ap2 K j y
     Γ ⊢[PRAAx] ofGaussian (add (baseNumerator q r) (stepNumerator q r)) (denominator q r) ≐
       ap2 (addF F K) p (addData x y) := by
-  let j := exponent two p
-  let q := ap2 F j x
-  let r := ap2 K j y
+  intro j q r
   have eq : Γ ⊢[PRAAx] ap2 (addF F K) p (addData x y) ≐ qadd q r :=
     (GaussianNameArithmetic.add_at F K x y p).eqTrans
       (GaussianExponentialReference.recode_fixed _ (qadd_canonical q r))

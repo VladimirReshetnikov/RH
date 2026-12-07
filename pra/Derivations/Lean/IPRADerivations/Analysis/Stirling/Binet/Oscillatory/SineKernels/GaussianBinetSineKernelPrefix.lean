@@ -84,10 +84,7 @@ theorem prefix_error (q k I M T X Y D sign R K E : PTm n)
     let c := cutoff N S E
     Γ ⊢[PRAAx] distanceBounded (Prefix q k I M T X Y D sign R K c)
       (Rectangle s k I N S c X Y D sign R) (I*(S*errorNumerator s I E S T)) (unit s*unit T) := by
-  let s := clock q D R T K
-  let N := count q D R T K
-  let S := D*L q T K
-  let c := cutoff N S E
+  intro s N S c
   let x := XData q k M T X Y D sign R K c
   let y := kernelData s k N S c X Y D sign R
   let A := S*errorNumerator s I E S T

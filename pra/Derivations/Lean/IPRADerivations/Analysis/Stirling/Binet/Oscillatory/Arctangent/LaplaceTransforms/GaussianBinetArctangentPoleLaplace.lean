@@ -88,12 +88,11 @@ theorem pole_integral_error (s : Bool) (p X Y D sign A B R U K L N : PTm n)
     let w := pole s X Y D sign A B
     Γ ⊢[PRAAx] distanceBounded (LV (p+N) (qnegative w) ((R+U)*T) T N) (reciprocal w)
       (K*uniformCost (R+U) T*unit L+K*num 5*unit p) (unit p*unit L) := by
-  let T := D*L
+  intro T w
   let X' := X*B
   let Y' := imagNumerator s X Y D sign A B
   let D' := D*B
   let s' := branch s X Y D sign A B
-  let w := pole s X Y D sign A B
   let v := LV (p+N) (qnegative w) ((R+U)*T) T N
   let k := reciprocal w
   let q := qnegative k

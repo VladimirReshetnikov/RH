@@ -121,8 +121,7 @@ private theorem cost_formula (z h R B v : PTm n) :
     Γ ⊢[PRAAx] FCost z h R B v ≐
       num 12+U C a+U S (sd zero)+U C negativeHalf+U polynomialF (polynomialOf a b)+
         U C negativeHalf*(num 4+U C b+U Q qd) := by
-  let a := ofGaussian h B
-  let b := squareStep z h B
+  intro a b
   let u := U C a
   let s : PTm n := U S (sd zero)
   let v' := U C b

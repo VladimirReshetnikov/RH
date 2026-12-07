@@ -92,8 +92,7 @@ theorem base_at (f : PR 2) (p x M : PTm n) (hs : Γ ⊢[PRAAx] source f x M) :
 theorem sample_at (f : PR 2) (p x M : PTm n) :
     Γ ⊢[PRAAx] ap2 (nameF f) p (data x M) ≐ gridValue f p x M := by
   have read := toPR_pair_eq (Γ := Γ) (gridValue f (var 0) (var 1) (var 2)) p x M
-  rw [subst_gridValue, subst_gridValue] at read
-  exact read
+  rwa [subst_gridValue, subst_gridValue] at read
 
 theorem frozen_grid_error (f : PR 2) (p s k x M w N : PTm n)
     (hs : Γ ⊢[PRAAx] source f x M) (hk : Γ ⊢[PRAAx] le (freezeClock f p x M) k)

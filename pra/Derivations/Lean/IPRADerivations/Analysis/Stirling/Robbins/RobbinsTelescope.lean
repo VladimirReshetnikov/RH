@@ -102,8 +102,7 @@ theorem As_succ (t x : PTm n) :
   have e : Syn.subst ![t, ap2 aF t x, x] aStep =
       As t x * inst2 Wb t x + inst2 Tb t x * Bs t x := by
     simp [subst_inst2]
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-! ## The invariants -/
 

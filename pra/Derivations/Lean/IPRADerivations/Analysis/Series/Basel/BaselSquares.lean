@@ -60,13 +60,11 @@ theorem inst2_o (i L : PTm n) : inst2 oB i L = qq (succ (two * i)) L := by simp 
 
 theorem S_succ (M L : PTm n) : Γ ⊢[PRAAx] S (succ M) L ≐ S M L + qq (succ M) L := by
   have h := sum_succ' (Γ := Γ) sB M L
-  rw [inst2_s] at h
-  exact h
+  rwa [inst2_s] at h
 
 theorem O_succ (N L : PTm n) : Γ ⊢[PRAAx] O (succ N) L ≐ O N L + qq (succ (two * N)) L := by
   have h := sum_succ' (Γ := Γ) oB N L
-  rw [inst2_o] at h
-  exact h
+  rwa [inst2_o] at h
 
 /-- `L! = j q_j` for `1 ≤ j = a + 1 ≤ L`. -/
 theorem fact_eq {a L : PTm n} (h : Γ ⊢[PRAAx] le (succ a) L) :

@@ -48,10 +48,8 @@ theorem fields (N p M payload : PTm n) :
     Γ ⊢[PRAAx] width x ≐ widthFor N p M ⋏ (divisor x ≐ D ⋏
       (latticeScale x ≐ unit q*padding D ⋏
       (translation x ≐ farTranslation N p ⋏ observationClock x ≐ clock D (precision q)))) := by
-  let x := config N p M payload
+  intro x D q
   let W := widthFor N p M
-  let D := divisorFor N p M
-  let q := analytic N p
   let S := unit q*padding D
   let T := farTranslation N p
   let r := clock D (precision q)
@@ -73,10 +71,9 @@ theorem bounds (N p M payload : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] le one (width x) ⋏ (divisor x ≐ N*width x ⋏
       (latticeScale x ≐ GaussianDiscretePeriodicDerivativeSchedule.denominator x N p ⋏
       (le M (divisor x) ⋏ scheduled x q))) := by
-  let x := config N p M payload
+  intro x q
   let W := widthFor N p M
   let D := divisorFor N p M
-  let q := analytic N p
   let T := farTranslation N p
   let R := T+num 6
   let L := budget (precision q) R one

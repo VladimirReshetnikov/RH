@@ -51,8 +51,7 @@ abbrev b (d N L : PTm n) : PTm n := quo (fact L) d * C d N L
 
 theorem H_succ (M L : PTm n) : Γ ⊢[PRAAx] H (succ M) L ≐ H M L + g M L := by
   have h := sum_succ' (Γ := Γ) tB M (fact L)
-  rw [inst2_t] at h
-  exact h
+  rwa [inst2_t] at h
 
 theorem H_le (P d L : PTm n) : Γ ⊢[PRAAx] le (H P L) (H (P + d) L) :=
   le_congr (.eqRefl _) (sum_split tB P d (fact L)).eqSymm (le_add_right _ _)
@@ -155,8 +154,7 @@ theorem inc_w {m L : PTm n} (hL : Γ ⊢[PRAAx] le (succ (succ m)) L) :
   have h0 : (lt (succ (var 0)) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx]
       le (succ (succ (var 0))) (succ (Syn.shift m)) := by
     have h := (Prf.hyp0 : (lt (succ (var 0)) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx] _)
-    rw [es1] at h
-    exact h
+    rwa [es1] at h
   have hN : (lt (succ (var 0)) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx]
       le (succ (succ (var 0))) (succ (succ (Syn.shift m))) := le_trans h0 (le_succ_self _)
   have hLs := (shift_le hL).wk (ψ := lt (succ (var 0)) (Syn.shift (succ m)))

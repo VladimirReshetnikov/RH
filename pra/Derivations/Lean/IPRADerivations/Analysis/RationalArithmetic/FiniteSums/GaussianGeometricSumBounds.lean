@@ -96,9 +96,8 @@ theorem partial_sum_bound (f : PTm 2) (N x D : PTm n) (hD : Γ ⊢[PRAAx] le one
   have h' : Γ.map Fm.shift ⊢[PRAAx] .all
       (decay f (var 0) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift D))) := by
     have shifted := h.shift
-    rw [Fm.shift, Fm.subst_all, subst_decay, Syn.subst_var, Syn.up_zero,
+    rwa [Fm.shift, Fm.subst_all, subst_decay, Syn.subst_var, Syn.up_zero,
       subst_up_shift', subst_up_shift'] at shifted
-    exact shifted
   have law : Γ ⊢[PRAAx] .all (prefixBound f (var 0) (Syn.shift x) (Syn.shift D)) := by
     ipra_qfind (le_QF _ _) [subst_prefixBound]
     · exact prefix_zero f x D hD

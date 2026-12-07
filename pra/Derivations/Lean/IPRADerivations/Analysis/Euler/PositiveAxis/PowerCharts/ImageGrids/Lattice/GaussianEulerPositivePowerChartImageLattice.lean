@@ -158,8 +158,7 @@ theorem cut_at (P D : PTm 2) (i N x J : PTm n) : Γ ⊢[PRAAx]
     have decode : Syn.subst (![i,cutData N x J] : Fin 2 → PTm n)
         (monus (ap2 (absoluteF P D) (var 0) (var 1)) (ap2 (absoluteF P D) zero (var 1))) =
         monus (ap2 (absoluteF P D) i (cutData N x J)) (ap2 (absoluteF P D) zero (cutData N x J)) := by simp
-    rw [decode] at h
-    exact h
+    rwa [decode] at h
   exact compiled.eqTrans (congrMonus (absolute_at P D i N x J) (absolute_at P D zero N x J))
 
 theorem cut_zero (P D : PTm 2) (N x J : PTm n) : Γ ⊢[PRAAx] ap2 (cutF P D) zero (cutData N x J) ≐ zero :=

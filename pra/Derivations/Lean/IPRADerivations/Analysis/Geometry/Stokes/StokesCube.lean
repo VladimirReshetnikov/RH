@@ -126,7 +126,6 @@ theorem finite_stokes {P : ListFacts} (d : ℕ) (hP : Steps P 0 d) (Fp Fn Dp Dn 
   have hP' : Steps P 0 (c.val + (d - 1 - c.val + 1)) := by rw [hd]; exact hP
   have h := stokes_coordinate (P := P) c.val (d - 1 - c.val) hP'
     (fun m' Δ' y hy => H c m' Δ' y (by rw [hd] at hy; exact hy)) Δ x hx
-  rw [hd] at h
-  exact h
+  rwa [hd] at h
 
 end LeanProofs.IPRA.Analysis.StokesCube

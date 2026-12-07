@@ -84,8 +84,7 @@ theorem cell_at (j i p z D M N A C E : PTm n) :
     dsimp only [code]
     rw [subst_cell]
     rfl
-  rw [left,right] at read
-  exact read
+  rwa [left,right] at read
 
 private theorem column_at (i p z D M N A C E : PTm n) :
     Γ ⊢[PRAAx] column matrix i N (data p z D M N A C E) ≐ weightedValue p z D (A*M+C*i) (E*M) N := by

@@ -77,8 +77,7 @@ theorem hd_zero (B : PTm n) : Γ ⊢[PRAAx] hd B zero ≐ one := by
 theorem hd_succ (B k : PTm n) : Γ ⊢[PRAAx] hd B (succ k) ≐ hd B k * ((B + k) * succ k) := by
   have h := rec2_succ (Γ := Γ) one hdStep k B
   have e : Syn.subst ![k, ap2 hdF k B, B] hdStep = hd B k * ((B + k) * succ k) := by simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-! ## The rising-factorial form -/
 

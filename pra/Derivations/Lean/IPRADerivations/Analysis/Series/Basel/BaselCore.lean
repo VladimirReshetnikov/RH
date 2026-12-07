@@ -106,13 +106,11 @@ abbrev Am (M L : PTm n) : PTm n := Od tB M (fact L)
 
 theorem Ap_succ (M L : PTm n) : Γ ⊢[PRAAx] Ap (succ M) L ≐ Ap M L + monus one (par M) * g M L := by
   have h := Ev_succ (Γ := Γ) tB M (fact L)
-  rw [inst2_t] at h
-  exact h
+  rwa [inst2_t] at h
 
 theorem Am_succ (M L : PTm n) : Γ ⊢[PRAAx] Am (succ M) L ≐ Am M L + par M * g M L := by
   have h := Od_succ (Γ := Γ) tB M (fact L)
-  rw [inst2_t] at h
-  exact h
+  rwa [inst2_t] at h
 
 /-- `g_{K+i}` over `0 = i`, `1 = K`, `2 = L`. -/
 abbrev wSK : PTm 3 := quo (fact (var 2)) (succ (two * (var 1 + var 0)))

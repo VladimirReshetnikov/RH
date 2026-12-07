@@ -52,10 +52,8 @@ private theorem grid_orders (e f d h Q S H C V N : PTm n)
     let D := timeDenominator N E
     Γ ⊢[PRAAx] realOrder nameF constantF (data e f d h S (timeNumerator zero N one W) D) (fraction d (h*(S*V))) ⋏
       realOrder constantF nameF (fraction (d*(C*V)) h) (data e f d h S (timeNumerator N N one W) D) := by
-  let E := lowerDenominator S V H
+  intro E W D
   let T := upperNumerator C V H
-  let W := width H C S V
-  let D := timeDenominator N E
   let a := timeNumerator zero N one W
   let b := timeNumerator N N one W
   let L := fraction d (h*(S*V))

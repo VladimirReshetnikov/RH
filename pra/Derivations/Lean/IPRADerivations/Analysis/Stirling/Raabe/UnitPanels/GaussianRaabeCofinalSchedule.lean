@@ -83,8 +83,7 @@ private theorem clock_allowances (h N A D : PTm n) :
     Γ ⊢[PRAAx] (le (num 8*J*J) U ⋏ le (two*J*R*N*J) U) ⋏
       ((le ((num 4*R+one)*J) U ⋏ le ((num 18+two*((R+D)*N))*J) U) ⋏
         (le (two*A*J) U ⋏ le (GaussianRaabeRightSide.cost A*J) U)) := by
-  let J := unit h
-  let R := farStart h A D
+  intro J R
   let C := num 18+two*((R+D)*N)
   let S := GaussianRaabeRightSide.cost A
   let P := clockCost J N R A D
@@ -115,9 +114,8 @@ theorem shift_budget_for (h N A D : PTm n) (hn : Γ ⊢[PRAAx] le (count h A D) 
     let p := clockFor h N A D
     Γ ⊢[PRAAx] le ((J*GaussianRaabeUnitGridShift.numerator p N A D J)*unit h)
       (num 3*GaussianRaabeUnitGridShift.denominator p N A D) := by
-  let J := unit h
+  intro J p
   let R := farStart h A D
-  let p := clockFor h N A D
   let U := unit p
   have budgets := clock_allowances (Γ := Γ) h N A D
   have hm := mesh_allowances h N A D hn
@@ -136,9 +134,8 @@ theorem elementary_budget_for (h N A D : PTm n) (hn : Γ ⊢[PRAAx] le (count h 
     let p := clockFor h N A D
     Γ ⊢[PRAAx] le (GaussianRaabeStirlingMesh.errorNumerator p N R D*unit h)
       (num 6*GaussianRaabeStirlingMesh.errorDenominator p N R D) := by
+  intro R p
   let J := unit h
-  let R := farStart h A D
-  let p := clockFor h N A D
   let U := unit p
   let B := biasCost R
   let X := two*N

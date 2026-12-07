@@ -130,8 +130,7 @@ theorem grid_coordinate (s : Side) (S T d i k : PTm n)
   rw [ZT.toZ_mul, ZT.toZ_ofNat, coordinate_value_congr (grid_lookup s S T d i hi) k,
     ZT.toZ_mul, ZT.toZ_ofNat]
   simp only [ZT.toZ_mul, ZT.toZ_ofNat] at actual
-  rw [natEq (rationalDenominator_congr member k), rationalNumerator_value_congr member k] at actual
-  exact actual
+  rwa [natEq (rationalDenominator_congr member k), rationalNumerator_value_congr member k] at actual
 
 def crossNumerator (x y k : PTm n) : ZT n :=
   rationalNumerator x k * ZT.ofNat (rationalDenominator y k) -
@@ -157,9 +156,8 @@ theorem grid_difference (s t : Side) (S T d i j k : PTm n)
     Q.mk_mul, map_mul]
   rw [coordinate_value_congr (grid_lookup s S T d i hi) k, coordinate_value_congr (grid_lookup t S T d j hj) k]
   simp only [coordinateDifference, ZT.toZ_mul, ZT.toZ_sub, ZT.toZ_ofNat, Q.mk_mul, map_mul] at actual
-  rw [natEq (rationalDenominator_congr memberI k), natEq (rationalDenominator_congr memberJ k),
+  rwa [natEq (rationalDenominator_congr memberI k), natEq (rationalDenominator_congr memberJ k),
     rationalNumerator_value_congr memberI k, rationalNumerator_value_congr memberJ k] at actual
-  exact actual
 
 private theorem abs_scale (c : PTm n) (u : ZT n) : Γ ⊢[PRAAx] zabs (ZT.ofNat c * u) ≐ c * zabs u :=
   Foundations.GapDecision.zabs_scale c u

@@ -52,8 +52,7 @@ theorem sample_at (p z B a b : PTm n) : Γ ⊢[PRAAx] sample p z B a b ≐ ap2 n
   have right : Syn.subst w body = ap2 nameF p (data z B a b) := by
     simp only [body,subst_ap2,subst_data,Syn.subst_var]
     rfl
-  rw [left,right] at e
-  exact e
+  rwa [left,right] at e
 
 theorem strip_grid_agreement (p z B M N a C E : PTm n) :
     Γ ⊢[PRAAx] GaussianGammaZetaMellinStrip.mellinValue p z B M N a C E ≐

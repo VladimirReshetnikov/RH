@@ -87,8 +87,7 @@ theorem column_at (j q k M T X Y D sign R K : PTm n) :
     dsimp only [f]
     rw [subst_columnTerm]
     rfl
-  rw [left,right] at raw
-  exact raw
+  rwa [left,right] at raw
 
 private theorem original_column (j q k M T X Y D sign : PTm n) :
     Γ ⊢[PRAAx] inst2 frozenBody j (frozenData q M T k zero X Y D sign) ≐

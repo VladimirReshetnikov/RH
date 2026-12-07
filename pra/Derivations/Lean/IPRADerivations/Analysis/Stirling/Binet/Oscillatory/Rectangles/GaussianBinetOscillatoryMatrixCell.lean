@@ -101,8 +101,7 @@ theorem factor_error (i j p M X Y D sign A B R U L N : PTm n)
       (qmul (row (p+N) (qnegative (argument X Y D sign)) (R*T) (T*j) N)
         (mean (row (p+N) (coefficient (tagNumerator t) (sndT t) (polarity false)) (U*T) (T*j) N)
           (row (p+N) (coefficient (tagNumerator t) (sndT t) (polarity true)) (U*T) (T*j) N))) (num 10) (unit (p+N)) := by
-  let T := D*L
-  let t := grid i M (B+zero) A B
+  intro T t
   have inside := grid_inside i M (B+zero) A B (le_trans hB (le_add_right _ _)) hB hM hi
   have tag := tag_inside t zero A B U hB (le_congr (by ipra_ring) (.eqRefl _) hA) inside
   exact distance_congr (original_cell i j p M X Y D sign A B R U L N).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)

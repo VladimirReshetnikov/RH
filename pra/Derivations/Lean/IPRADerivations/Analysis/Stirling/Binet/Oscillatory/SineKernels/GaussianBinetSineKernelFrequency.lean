@@ -50,8 +50,7 @@ theorem frequency_error (j p s k i I X Y D sign R S N T M E : PTm n)
     Γ ⊢[PRAAx] distanceBounded (qmul d (value (s+N) k i (S*j) N S T M))
       (qmul d (GaussianBinetKernelRows.value k i (S*j) N))
       (two*(cost I N G S T*unit T+num 40*G*unit p)) (unit p*unit T) := by
-  let G := two*E
-  let d := damping s X Y D sign S j N R
+  intro d G
   have cut := remaining_margin j N S E hS hE hmin hj
   have freq := positive_product _ _ hS cut.andE₁
   have hi' : Γ ⊢[PRAAx] le N (G*(S*j)) := le_congr (.eqRefl _) (mul_comm _ _) cut.andE₂
@@ -84,7 +83,6 @@ theorem scheduled_frequency_error (j s k i I X Y D sign R S N T M E : PTm n)
   let r := s+N
   let W := unit s
   let P := unit r
-  let V := unit T
   let C := GaussianBinetExponentialIntegral.uniformCost (num 10*I+S) T
   have hN' : Γ ⊢[PRAAx] le N (unit N) :=
     le_trans (le_succ_self N) (RationalClosure.succ_le_two_pow N)

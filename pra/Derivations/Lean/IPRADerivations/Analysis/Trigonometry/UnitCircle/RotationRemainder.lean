@@ -106,15 +106,13 @@ theorem rot_re_succ (a b k : PTm n) :
     ZT.toZ Γ (rotRe a b (succ k)) =
       (𝔟 a * 𝔟 a - 𝔟 b * 𝔟 b) * ZT.toZ Γ (rotRe a b k) - (𝔟 a * 𝔟 b + 𝔟 a * 𝔟 b) * ZT.toZ Γ (rotIm a b k) := by
   have h := cRe_succ (Γ := Γ) (rRe a b) (rIm a b) k
-  rw [toZ_rRe, toZ_rIm] at h
-  exact h
+  rwa [toZ_rRe, toZ_rIm] at h
 
 theorem rot_im_succ (a b k : PTm n) :
     ZT.toZ Γ (rotIm a b (succ k)) =
       (𝔟 a * 𝔟 b + 𝔟 a * 𝔟 b) * ZT.toZ Γ (rotRe a b k) + (𝔟 a * 𝔟 a - 𝔟 b * 𝔟 b) * ZT.toZ Γ (rotIm a b k) := by
   have h := cIm_succ (Γ := Γ) (rRe a b) (rIm a b) k
-  rw [toZ_rRe, toZ_rIm] at h
-  exact h
+  rwa [toZ_rRe, toZ_rIm] at h
 
 /-! ## The differences `a (g^{2k} − N^k)` and the second differences -/
 

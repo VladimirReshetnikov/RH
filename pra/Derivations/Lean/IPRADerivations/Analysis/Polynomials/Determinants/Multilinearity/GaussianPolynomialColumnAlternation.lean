@@ -22,10 +22,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianPolynomialColumnAlternation
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell tableShape rowCells)
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical evaluate)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd evaluate)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative)
 
@@ -238,8 +238,7 @@ theorem mapped_terms_negative (M m L j z : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j
       (pack M m L j z) (pack M m L j z) := by
   ipra_enter [ht] with [hj] using [GaussianRationalFiniteSum.termsEqual]
   have e := mapped_value_negative (Syn.shift M) (Syn.shift m) (Syn.shift L) (Syn.shift j) (Syn.shift z) (var 0) ht hj
-  rw [GaussianRationalPermutationSum.inst2_mappedBody, GaussianRationalMatrixFiniteSums.negative_body_at] at e
-  exact e
+  rwa [GaussianRationalPermutationSum.inst2_mappedBody, GaussianRationalMatrixFiniteSums.negative_body_at] at e
 theorem old_sum (M m L j z k : PTm n) : Γ ⊢[PRAAx]
     GaussianRationalFiniteSum.sum oldBody k (pack M m L j z) ≐ GaussianPolynomialDeterminant.valueSum M m L k z := by
   apply GaussianRationalFiniteSum.sum_congr_bounded

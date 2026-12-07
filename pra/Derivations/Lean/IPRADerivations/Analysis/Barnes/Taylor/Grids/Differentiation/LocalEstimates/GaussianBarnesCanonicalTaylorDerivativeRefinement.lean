@@ -52,11 +52,9 @@ theorem certified (p z R B J e : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     let C := A*B
     Γ ⊢[PRAAx] (ofGaussian w C ≐ ofGaussian z B) ⋏ le (unit p) C ⋏
       independentRate Q F (qd w oneCode (R+one) C J e) (fd z ((R+one)+one) B (pred e) (succ e)) one (unit p) := by
+  intro A w C
   let S := R+one
   let T := S+one
-  let A := refinement p R e
-  let w := scale A z
-  let C := A*B
   have hA := unit_positive (Γ := Γ) (stepClock p S e)
   have hC : Γ ⊢[PRAAx] le one C := positive_product A B hA hz.andE₁
   have fit : Γ ⊢[PRAAx] le A C :=

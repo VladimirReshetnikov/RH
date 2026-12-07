@@ -44,8 +44,7 @@ theorem poch_zero (x : PTm n) : Γ ⊢[PRAAx] poch x zero ≐ one := prod_zero _
 theorem poch_succ (x m : PTm n) : Γ ⊢[PRAAx] poch x (succ m) ≐ poch x m * (x + m) := by
   have h := prod_succ (Γ := Γ) (var 1 + var 0 : PTm 2) m x
   have e : Syn.subst ![m, x] (var 1 + var 0 : PTm 2) = x + m := by simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-! ## Splitting -/
 

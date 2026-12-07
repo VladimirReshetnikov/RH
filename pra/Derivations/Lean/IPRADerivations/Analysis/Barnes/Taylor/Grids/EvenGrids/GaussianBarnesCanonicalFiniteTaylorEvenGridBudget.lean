@@ -139,15 +139,10 @@ private theorem radius_comparison (q t z h R B H r M e : PTm n)
     Γ ⊢[PRAAx] le
       ((pw (two*B) e*(pw two e*(X+Y)))*denominator q t B)
       (numerator q t z h R B H r M e*(pw H e*rowDenominator q t B M)) := by
+  intro K₁ K₂ A C X Y
   let j := succ (previous M)
   let U := unit q
   let T := unit t
-  let K₁ := rowCost q z h R B H r M e
-  let K₂ := rowCost q z (ComplexLogarithmRemainder.neg h) R B H r M e
-  let A := analyticGain R M
-  let C := clockGain R
-  let X := rowNumeratorWithGains q t B H M K₁ A C
-  let Y := rowNumeratorWithGains q t B H M K₂ A C
   let W := amplification B e
   let D := denominator q t B
   let hpow := pw H e

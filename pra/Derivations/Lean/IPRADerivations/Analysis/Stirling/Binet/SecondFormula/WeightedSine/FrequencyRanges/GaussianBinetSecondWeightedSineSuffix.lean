@@ -52,9 +52,7 @@ private theorem cell_error (j q M T H J X Y D sign R K cut E : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (inst2 GaussianBinetSecondWeightedSineGrid.body j (GaussianBinetSecondWeightedSineGrid.data q M T H J X Y D sign R K))
       (inst2 suffixBody j (suffixData p M T H J X Y D sign R L N cut)) (cost T) E := by
-  let p := clock q D R T K
-  let L := cutoff q T K
-  let N := count q D R T K
+  intro p L N
   let a := T*j
   let x := Sine p X Y D sign a M R T L N
   let y := Suffix p X Y D sign a M R T L N cut
@@ -93,9 +91,7 @@ theorem grid_error (q M T H J X Y D sign R K cut E : PTm n)
     let N := count q D R T K
     Γ ⊢[PRAAx] distanceBounded (SineGrid q M T H J X Y D sign R K)
       (suffixValue p M T H J X Y D sign R L N cut) (T*cost T) E := by
-  let p := clock q D R T K
-  let L := cutoff q T K
-  let N := count q D R T K
+  intro p L N
   let f := GaussianBinetSecondWeightedSineGrid.body
   let x := GaussianBinetSecondWeightedSineGrid.data q M T H J X Y D sign R K
   let y := suffixData p M T H J X Y D sign R L N cut

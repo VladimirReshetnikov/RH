@@ -104,11 +104,10 @@ private theorem frozen_linear_near (p j X D H Q T A B : PTm n)
     Γ ⊢[PRAAx] distanceBounded (qmul z (decay (H*A) (Q*B) p))
       (qsub z (qmul (radiusPoint H Q) (frozen p (succ j) X D A B)))
       (leadingNumerator p j X D H A B*unit p+(num 8*pw T j)*E) (E*unit p) := by
-  let z := frozen p j X D A B
+  intro z E
   let N := realNumerator z
   let F := realDenominator z
   let d := Q*B
-  let E := leadingDenominator p j X D Q A B
   let P := unit p
   let w := qadd qone (decayPoint (H*A) d)
   let v := decay (H*A) d p
@@ -152,7 +151,6 @@ theorem observation_taylor (p j X D R S T H Q A B : PTm n)
       (leadingNumerator p j X D H A B*unit p+allowance j T*E) (E*unit p) := by
   let E := leadingDenominator p j X D Q A B
   let F := realDenominator (frozen p j X D A B)
-  let d := Q*B
   let c := radiusPoint H Q
   let old := observation p j X D R T A B
   let old' := observation p (succ j) X D R T A B

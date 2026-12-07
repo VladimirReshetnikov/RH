@@ -57,8 +57,7 @@ theorem base_chart_source (F K : PR 2) (k x y R : PTm n) (hf : Γ ⊢[PRAAx] sou
     let q := observation F k x
     let r := observation K k y
     Γ ⊢[PRAAx] disk (baseNumerator q r) (R+one) (denominator q r) := by
-  let q := observation F k x
-  let r := observation K k y
+  intro q r
   let D := denominator q r
   have base := GaussianNamedIncrementChart.base_source F (nativeClock k) x r R hf.andE₂
   exact .andI base.andE₁ (bounded_mono base.andE₂ (mul_le_mul_right D (le_add_right R one)))
@@ -68,8 +67,7 @@ theorem shifted_chart_source (F K : PR 2) (k x y R : PTm n)
     let q := observation F k x
     let r := observation K k y
     Γ ⊢[PRAAx] disk (add (baseNumerator q r) (stepNumerator q r)) (R+one) (denominator q r) := by
-  let q := observation F k x
-  let r := observation K k y
+  intro q r
   exact .andI (denominator_positive q r) (GaussianNamedIncrementChart.sum_disk q r R one
     (point_at F R x (nativeClock k) hf.andE₂) (point_at K one y (nativeClock k) hs.andE₂))
 
@@ -87,8 +85,7 @@ theorem native_quotient_data_equal (F K L M : PR 2) (k x y u v : PTm n) :
     let r := observation K k y
     Γ ⊢[PRAAx] GaussianNamedIncrementQuotientFrozenRate.nativeData L M K u v y (nativeClock k) ≐
       GaussianNamedDifferenceQuotient.data L M u v (stepNumerator q r) (denominator q r) := by
-  let q := observation F k x
-  let r := observation K k y
+  intro q r
   let d := GaussianNamedDifference.data u v
   let constant := GaussianBoundedConstantProductName.constantF
   let diff := GaussianNamedDifference.nameF L M

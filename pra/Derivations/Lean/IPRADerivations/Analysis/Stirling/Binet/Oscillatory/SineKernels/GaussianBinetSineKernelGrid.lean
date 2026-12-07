@@ -62,8 +62,7 @@ private theorem step_error (j i s k I N E L M T X Y D sign R : PTm n)
       (inst2 transposedBody j (transposedData s M T (frozenPiNumerator (succ i) k) (piDenominator k) X Y D sign R L N c))
       (inst2 (rowBody matrix) j (pairT i (kernelData s k N S c X Y D sign R)))
       (errorNumerator s I E S T) (unit s*unit T) := by
-  let S := D*L
-  let c := cutoff N S E
+  intro S c
   have cut := prefix_admission N S E hS hE
   have last : Γ ⊢[PRAAx] le (c+j) N :=
     le_congr (.eqRefl _) (eq_add_of_le cut.andE₁).eqSymm (add_le_add₂ (le_refl c) (le_of_lt hj))
@@ -86,8 +85,7 @@ theorem row_error (i s k I N E L M T X Y D sign R : PTm n)
     Γ ⊢[PRAAx] distanceBounded (transposedValue s M T (frozenPiNumerator (succ i) k) (piDenominator k)
       X Y D sign R L N c) (kernelRow i s k N S c X Y D sign R)
       (S*errorNumerator s I E S T) (unit s*unit T) := by
-  let S := D*L
-  let c := cutoff N S E
+  intro S c
   let m := monus N c
   let H := unit s*unit T
   let F := errorNumerator s I E S T

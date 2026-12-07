@@ -234,8 +234,7 @@ private theorem cut_congr {i k N a C E T M i' k' N' a' C' E' T' M' : PTm n}
       (cut (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)) = cut i' k' N' a' C' E' T' M' := by
     simp only [subst_cut,Syn.subst_var]
     rfl
-  rw [leftDecode,rightDecode] at fieldEquality
-  exact fieldEquality
+  rwa [leftDecode,rightDecode] at fieldEquality
 
 theorem original_absolute_at (i k N a C E T M : PTm n) : Γ ⊢[PRAAx]
     ap2 absoluteF i (data k N a C E T M) ≐ cut i k N a C E T M := by

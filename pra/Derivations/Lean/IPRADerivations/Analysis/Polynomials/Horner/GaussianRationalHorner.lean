@@ -76,8 +76,7 @@ theorem scalar_congr {c d : PTm n} {a b : ZT n} {A B : PTm n}
     rw [natEq (congrFst (congrFst hcd)),natEq (congrSnd (congrFst hcd))]
   have den : 𝔞(denominatorOf c) = 𝔞(denominatorOf d) := natEq (congrSucc (congrSnd hcd))
   simp only [RationalArithmetic.represents,ZT.toZ_mul,ZT.toZ_ofNat] at e ⊢
-  rw [ZT.toZ_eq hab,num,den,natEq hAB] at e
-  exact e
+  rwa [ZT.toZ_eq hab,num,den,natEq hAB] at e
 
 theorem scalar_rescale (c : PTm n) (a : ZT n) (A t : PTm n)
     (h : Γ ⊢[PRAAx] RationalArithmetic.represents c a A) :

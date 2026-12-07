@@ -69,8 +69,7 @@ theorem shift_eq' (hd : Γ ⊢[PRAAx] B ≐ A + d) :
   have h := hd.shift
   have e : Fm.shift (B ≐ A + d) = (Syn.shift B ≐ Syn.shift A + Syn.shift d) := by
     simp [Fm.shift, Syn.shift]
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem gap_all (hd : Γ ⊢[PRAAx] B ≐ A + d) (hU : Γ ⊢[PRAAx] le B U) :
     Γ ⊢[PRAAx] Fm.all (le (pw (Syn.shift B) (succ (var 0)))

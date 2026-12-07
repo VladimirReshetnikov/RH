@@ -82,8 +82,7 @@ private theorem at_pair (F G : PR 2) (s z B x y a b : PTm n) :
     have right : Syn.subst ![z,B,x,y,a,b] body = e z B x y a b := by
       simp only [body,e,GaussianNamedDampingPowerIntegrand.subst_data,Syn.subst_var]
       rfl
-    rw [left,right] at eq
-    exact eq
+    rwa [left,right] at eq
   exact (GaussianNamedDampingPowerCompact.evaluator_at F G s t z B x y).eqTrans (congrAp2 _ (.eqRefl _) transport)
 
 theorem right_bound (F G : PR 2) (i s N p q k z Rz B x y C₀ C R₀ R : PTm n)

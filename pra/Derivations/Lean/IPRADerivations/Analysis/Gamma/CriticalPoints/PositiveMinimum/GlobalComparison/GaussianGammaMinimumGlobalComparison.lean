@@ -88,8 +88,7 @@ theorem comparison_domain (f : PR 2) (p x y A : PTm n) (hs : Γ ⊢[PRAAx] sourc
     let d := denominator f k y
     Γ ⊢[PRAAx] (le one c ⋏ le one d) ⋏
       (le two (comparisonRadius f y) ⋏ le c (comparisonRadius f y*d)) := by
-  let k := lateClock f p x y A
-  let d := denominator f k y
+  intro k c d
   have hk := (late_clock_bounds (Γ := Γ) f p x y A).andE₂.andE₂
   have ht : Γ ⊢[PRAAx] le (threshold A) k := le_trans (le_add_right _ _) hk
   have h := frozen_rational_domain f k y A hs ht

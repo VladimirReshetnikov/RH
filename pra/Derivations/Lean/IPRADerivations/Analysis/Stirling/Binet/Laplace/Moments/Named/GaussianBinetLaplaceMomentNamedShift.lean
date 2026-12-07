@@ -118,9 +118,7 @@ theorem shifted_charts (f : PR 2) (k x M j H Q : PTm n) (hs : Γ ⊢[PRAAx] sour
     let b := ap2 (incrementF f) k (incrementData x (negativeStep H) Q)
     Γ ⊢[PRAAx] crossEquivalent nameF nameF (pointData j a) (data j (X*Q+H*D) (D*Q) (upperRadius X D H Q)) ⋏
       crossEquivalent nameF nameF (pointData j b) (lowerData j X D H Q) := by
-  let q := ap2 f (shiftClock k) x
-  let X := realNumerator q
-  let D := denominator q
+  intro q X D
   let R := radius X zero
   let A := X*Q+H*D
   let Y := lowerNumerator X D H Q

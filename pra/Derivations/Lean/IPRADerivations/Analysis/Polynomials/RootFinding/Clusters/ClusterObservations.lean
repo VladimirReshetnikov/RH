@@ -125,8 +125,7 @@ theorem esym_bound {N : ℕ} {a b : Fin N → PTm n} (ha : ∀ j, Γ ⊢[PRAAx] 
       | j :: L, hl =>
         have hL : L.length = k := by simpa using hl
         have p := prod_ad ha hb hd j L
-        rw [hL] at p
-        exact p
+        rwa [hL] at p
   rw [List.length_sublistsLen, List.length_finRange] at hc
   exact le_trans h hc
 

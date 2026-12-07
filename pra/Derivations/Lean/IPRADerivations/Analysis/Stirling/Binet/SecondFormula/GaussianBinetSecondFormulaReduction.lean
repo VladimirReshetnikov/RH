@@ -63,8 +63,7 @@ theorem window_observation (p q X Y D sign K T L : PTm n)
       (ap2 nameF p (data X Y D sign K))
       (natScale two (ap2 Compact q (cutData X Y D sign T L)))
       (two*rateNumerator ((two*K)*C+D*T) (T*C) s q) (rateDenominator (T*C) s q) := by
-  let C := cutoff L*(num 4*X)
-  let s := clock p X Y D sign K
+  intro C s
   let A := (two*K)*C+D*T
   let B := T*C
   let x := ap2 Bose s (boseData X Y D sign K)

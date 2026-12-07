@@ -69,8 +69,7 @@ private theorem sum_symmetric (m : ℕ) (q A B S : PTm n) (hS : Γ ⊢[PRAAx] le
     let d := segmentData q A B S zero
     Γ ⊢[PRAAx] sum (mirrorBody f) (S*num 4) (mirrorData (S*num 4) d) ≐
       add (sum f (S*num 4) d) (sum f (S*num 4) d) := by
-  let f := bernoulliBody m
-  let d := segmentData q A B S zero
+  intro f d
   let N := S*num 4
   have bridge : Γ ⊢[PRAAx] sum (mirrorBody f) N (mirrorData N d) ≐ sum (addedBody f f) N (pairT d d) := by
     apply sum_ext

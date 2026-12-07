@@ -83,9 +83,7 @@ theorem row_at (j q k M T X Y D sign R K cut : PTm n) :
     let N := count q D R T K
     Γ ⊢[PRAAx] inst2 body j (data q k M T X Y D sign R K cut) ≐
       transposedValue p M T (frozenPiNumerator (succ j) k) (piDenominator k) X Y D sign R L N cut := by
-  let p := clock q D R T K
-  let L := cutoff q T K
-  let N := count q D R T K
+  intro p L N
   let H := frozenPiNumerator (succ j) k
   let J := piDenominator k
   let C := monus N cut

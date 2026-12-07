@@ -65,8 +65,7 @@ theorem sum_mul_param (c : PTm 1) (g : PTm 2) (N x : PTm n) :
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at h
   have e : (fun i => Syn.subst ![N, x] (![var 1] i) : Fin 1 → PTm n) = ![x] := by
     funext i; fin_cases i; rfl
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-- Telescoping: `∑_{i<M} f(i+1) + f(0) = ∑_{i<M} f(i) + f(M)`. -/
 theorem telescope' (f : PTm 2) (M x : PTm n) :

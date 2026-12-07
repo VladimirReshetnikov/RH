@@ -57,14 +57,11 @@ theorem rate (t s u p q z h R B H r M L D : PTm n) (hz : Γ ⊢[PRAAx] source z 
     let B₂ := rateDenominator (unit p) u s
     Γ ⊢[PRAAx] distanceBounded (value t z h R B r M) (ap2 F u (fd z (R+one) B r M (previous M)))
       (A*B₂+J*B₁) (B₁*B₂) := by
+  intro A B₁ J B₂
   let e := previous M
   let w := ofGaussian h B
   let a := ap2 finiteNameF s (finiteData z (R+one) B r)
   let P := scaledPolynomial s q z R B H r M e
-  let A := gridNumerator t s q z h R B H r M D
-  let B₁ := gridDenominator t s q R B M L
-  let J := observationNumerator u s p q z R B H r M
-  let B₂ := rateDenominator (unit p) u s
   let x := value t z h R B r M
   let y := GaussianRationalHorner.qmul a (GaussianBarnesCanonicalFiniteTaylorGridLeading.coefficient q z R B H r M)
   let v := ap2 F u (fd z (R+one) B r M e)

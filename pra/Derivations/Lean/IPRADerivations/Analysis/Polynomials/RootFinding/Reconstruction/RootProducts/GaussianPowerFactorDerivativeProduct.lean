@@ -70,9 +70,7 @@ theorem derivative_product_evaluation (F m k z : PTm n)
     let N := succ k
     Γ ⊢[PRAAx] evaluate (product (eulerCoefficients F m) H m M) z ≐
       qadd (qmul (evaluate F z) (evaluate (derivativeProductQuotient H M N) z)) (naturalPoint N) := by
-  let H := cofactor F m k
-  let M := succ (succ k)
-  let N := succ k
+  intro H M N
   let Fv := evaluate F z
   let Hv := evaluate H z
   let Df := derivative F z

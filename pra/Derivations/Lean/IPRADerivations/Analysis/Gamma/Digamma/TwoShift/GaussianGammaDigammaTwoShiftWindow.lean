@@ -101,8 +101,7 @@ theorem boundary_sample_gaps (p a b c d L : PTm n)
     Γ ⊢[PRAAx] source u b ⋏ (le one r ⋏
       (distanceBounded (sample p u b) (sample p a b) k a ⋏
        distanceBounded (sample p (u+b+r) b) (sample p a b) k a)) := by
-  let u := low b d
-  let r := width c d
+  intro u r
   let k := L+b
   have b_le_d : Γ ⊢[PRAAx] le b d := by ipra_le sl hbase + sl hd.andE₁ + 𝔞 L
   have ed : Γ ⊢[PRAAx] u+b ≐ d := (add_comm _ _).eqTrans (eq_add_of_le b_le_d).eqSymm

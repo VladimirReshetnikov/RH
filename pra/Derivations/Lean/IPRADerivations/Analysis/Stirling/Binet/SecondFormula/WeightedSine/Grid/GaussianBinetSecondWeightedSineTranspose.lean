@@ -109,10 +109,7 @@ private theorem column_weighted_at (r p k i M T X Y D sign R L N cut : PTm n)
     Γ ⊢[PRAAx] qmul (weight T one M) (column matrix r M (data p M T H J X Y D sign R L N cut)) ≐
       qmul (damping p X Y D sign S j N R)
         (GaussianBinetSineDampedQuadrature.value (p+N) (realNumerator k i) (realDenominator k) (S*j) N S T M) := by
-  let j := cut+r
-  let S := D*L
-  let H := frozenPiNumerator i k
-  let J := piDenominator k
+  intro j S H J
   let w := weight T one M
   let d := data p M T H J X Y D sign R L N cut
   let e := damping p X Y D sign S j N R

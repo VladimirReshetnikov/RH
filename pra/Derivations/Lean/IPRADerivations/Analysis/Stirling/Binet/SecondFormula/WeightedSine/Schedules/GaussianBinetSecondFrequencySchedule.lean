@@ -62,10 +62,8 @@ theorem count_budgets (p q I E X Y D sign R T K : PTm n)
     let N := count q D A T K
     Γ ⊢[PRAAx] source X Y D sign A ⋏ (le (meshBudget p R D L) N ⋏
       (le (kernelClock p (D*L)) (clock q D A T K+N) ⋏ le T (clock q D A T K+N))) := by
-  let L := cutoff q T K
+  intro L A N
   let S := D*L
-  let A := radius p q I E D R T K
-  let N := count q D A T K
   let s := clock q D A T K
   let H := extraRadius p q I E D R T K
   have grow := angular_count_at_least q X Y D sign R T K H h
@@ -84,9 +82,8 @@ theorem angular_rounding_budget (p q I E D R T K : PTm n)
     let S := D*cutoff q T K
     let A := radius p q I E D R T K
     Γ ⊢[PRAAx] le (((I*S)*angularCost I E S T)*unit p) (unit (clock q D A T K)) := by
-  let S := D*cutoff q T K
+  intro S A
   let C := (I*S)*angularCost I E S T
-  let A := radius p q I E D R T K
   let J := (A+T)*S
   have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ hD (cutoff_positive q T K)
   have cA : Γ ⊢[PRAAx] le C A := le_trans (le_add_left _ _) (le_add_left _ _)

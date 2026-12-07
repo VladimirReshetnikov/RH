@@ -106,11 +106,9 @@ theorem frozen_kernel_error (p k i A B R U K T L N : PTm n)
     let E := error p R U K T L
     Γ ⊢[PRAAx] distanceBounded (value p k i A B U T N) (GaussianBinetKernelRows.value k i A B)
       (two*(T*(B*num 28))*H+(two*(B*(E+E)))*Q) (Q*H) := by
+  intro H Q E
   let X := realNumerator k i
   let D := realDenominator k
-  let H := unit p*unit L
-  let Q := unit (p+N)
-  let E := error p R U K T L
   let m : PTm n := fraction two one
   let c := reciprocal (GaussianBinetArctangentResolvent.polynomial X zero D zero A B)
   let d := reciprocal (GaussianBinetKernelRows.denominator A B i (GaussianBinetKernelPi.sample k))

@@ -162,8 +162,7 @@ private theorem strip_product (p D K : PTm n) :
     let T := timeHorizon p D K
     let I := kernelCutoff p D K
     Γ ⊢[PRAAx] ((I*T)*(T*T))*T ≐ stripDenominator p D K := by
-  let T := timeHorizon p D K
-  let I := kernelCutoff p D K
+  intro T I
   exact (by ipra_ring : Γ ⊢[PRAAx] ((I*T)*(T*T))*T ≐ I*((T*T)*(T*T))).eqTrans
     ((congrMul (.eqRefl I) (kernel_read p D K).eqSymm).eqTrans (strip_read p D K).eqSymm)
 

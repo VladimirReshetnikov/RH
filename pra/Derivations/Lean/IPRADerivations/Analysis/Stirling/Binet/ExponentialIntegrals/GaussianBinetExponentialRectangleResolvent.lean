@@ -46,8 +46,7 @@ theorem inverse_bounds (X Y D sign R K M j : PTm n) (hz : Γ ⊢[PRAAx] source X
     let A := realNumerator X D M j
     let w := argument A (M*Y) (M*D) sign
     Γ ⊢[PRAAx] bounded (reciprocal w) K one ⋏ (qmul (reciprocal w) w ≐ qone) := by
-  let A := realNumerator X D M j
-  let w := argument A (M*Y) (M*D) sign
+  intro A w
   have h := (shifted_source X Y D sign R M j hz hM hj).andE₁
   have hA := h.andE₁.andE₁
   have hD := h.andE₂
@@ -118,15 +117,13 @@ theorem column_resolvent (j p X Y D sign R K L N M : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (qmul (fraction T N) (column matrix j N (data (p+N) (qnegative (argument X Y D sign)) (R*T) T N M)))
       (qmul (tagWeight j M) (reciprocal w)) (numerator p R K T L) (unit p*unit L) := by
+  intro T w
   let r := p+N
-  let T := D*L
-  let w := argument (realNumerator X D M j) (M*Y) (M*D) sign
   let k := reciprocal w
   let v := LV r (qnegative w) ((R+one)*T) T N
   let c := tagWeight j M
   let P := unit p
   let U := unit L
-  let W := unit r
   let A := num 20*T
   have pPos := unit_positive (Γ := Γ) p
   have lPos := unit_positive (Γ := Γ) L

@@ -72,13 +72,12 @@ theorem original_sample_error (p q refinement X Y D sign A B R U K L N : PTm n)
     Γ ⊢[PRAAx] distanceBounded (ap2 nameF q (data X Y D sign A B))
       (Sine p X Y D sign A B R U L N)
       (refinementNumerator q A B D*V+combinedNumerator p M D A B R U K L N*W) (W*V) := by
+  intro M V W
   let m := mesh q (D*D) A
   let M := refinement*m
   let s := precision q A
   let x := fixedData X Y D sign
   let E := B*m
-  let V := combinedDenominator p B M L N
-  let W := refinementDenominator q A B D
   let u := ap2 nameF q (data X Y D sign A B)
   let v := quadrature evaluatorF s M (B+zero) A B x
   have h₀ := mesh_positive (Γ := Γ) q (D*D) A

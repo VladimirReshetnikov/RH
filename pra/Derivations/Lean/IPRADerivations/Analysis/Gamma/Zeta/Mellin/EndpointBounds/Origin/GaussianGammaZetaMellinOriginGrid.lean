@@ -65,8 +65,7 @@ theorem cell_at (i p z D k b : PTm n) :
     dsimp only [code]
     rw [subst_value,ConciseIPRA.PTm.subst_succ]
     rfl
-  rw [left,right] at read
-  exact read
+  rwa [left,right] at read
 
 theorem grid_bound (p z R D k b N : PTm n)
     (h : Γ ⊢[PRAAx] GaussianEulerLowerPowerCoefficients.source z R D (succ k))

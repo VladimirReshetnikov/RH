@@ -68,8 +68,7 @@ private theorem telescope_step (z m : PTm n) (ih : Γ ⊢[PRAAx] telescopeLaw z 
       (qsub_congr (power_succ z m).eqSymm (qmul_one_right p (power_canonical _ _)))
   have step : Γ ⊢[PRAAx] powerSum z (succ m) ≐ qadd (powerSum z m) p := by
     have step := GaussianRationalFiniteSum.sum_succ (Γ := Γ) powerBody m z
-    rw [body_at] at step
-    exact step
+    rwa [body_at] at step
   have join : Γ ⊢[PRAAx] qadd (qsub p qone) (qsub (power z (succ m)) p) ≐ qsub (power z (succ m)) qone :=
     (qadd_swap_tail p (qnegative qone) (qsub (power z (succ m)) p)).eqTrans
       (qadd_congr (add_sub_right p _ (power_canonical _ _)) (.eqRefl _))

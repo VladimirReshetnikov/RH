@@ -44,8 +44,7 @@ theorem endpoint_at (p a C E : PTm n) : Γ ⊢[PRAAx]
       GaussianEulerDecayMesh.subst_observation, PTm.subst_add, Syn.subst_var,
       one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   have read := toPR_pairVector_eq (Γ := Γ) (k := 2) body p ![a, C, E]
-  rw [decode, decode] at read
-  exact read
+  rwa [decode, decode] at read
 
 private theorem precision_boost (p : PTm n) : Γ ⊢[PRAAx] le (num 6*unit p) (unit (p+num 6)) := by
   have h : Γ ⊢[PRAAx] le (num 6 : PTm n) (unit (num 6)) :=

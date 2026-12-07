@@ -120,9 +120,8 @@ private theorem reorganize (f g : PR 2) (s x a b t : PTm n)
       (multiplyF C₀ (addF f (addF C₀ g))) (addF (addF P (addF C₀ C₀)) Q)
       (multiplyData C₀ (addF f (addF C₀ g)) s (addData x (addData (qadd a b) t)))
       (addData (addData p (addData (qmul s a) (qmul s b))) q) := by
+  intro P Q
   let S := addF C₀ g
-  let P := multiplyF C₀ f
-  let Q := multiplyF C₀ g
   let P₀ := multiplyF C₀ C₀
   let x₀ := qadd a b
   let u := multiplyData C₀ f s x

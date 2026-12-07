@@ -64,8 +64,7 @@ private theorem retiming_budget (p q j R T M Q : PTm n) :
     Γ ⊢[PRAAx] le
       ((rateNumerator (meshGain R T*M) Q r s*pw T j+budget T M j*(unit r*unit s))*rateDenominator Q p q)
       (rateNumerator (gain j R T*M) Q p q*rateDenominator Q r s) := by
-  let r := clock p j T
-  let s := clock q j T
+  intro r s
   have pr : Γ ⊢[PRAAx] le (pw T j*unit p) (unit r) := GaussianFastValueCut.query_budget (pw T j) p
   have qs : Γ ⊢[PRAAx] le (pw T j*unit q) (unit s) := GaussianFastValueCut.query_budget (pw T j) q
   change Γ ⊢[PRAAx] le

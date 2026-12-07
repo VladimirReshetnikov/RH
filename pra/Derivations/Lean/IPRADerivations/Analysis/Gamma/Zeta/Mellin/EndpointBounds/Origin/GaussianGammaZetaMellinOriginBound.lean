@@ -74,10 +74,7 @@ private theorem comparison_bound (p z R D A a b : PTm n)
     let V := pw a (pred A)
     Γ ⊢[PRAAx] bounded (ap2 comparisonF p (comparisonData z D a' b'))
       (W*unit p+V) (V*unit p) := by
-  let a' := pw a A
-  let b' := pw b A
-  let W := pw b (pred A)
-  let V := pw a (pred A)
+  intro a' b' W V
   let x := powerData z D a' b'
   let t := fraction a' b'
   let d := powerProductData z D a' b'

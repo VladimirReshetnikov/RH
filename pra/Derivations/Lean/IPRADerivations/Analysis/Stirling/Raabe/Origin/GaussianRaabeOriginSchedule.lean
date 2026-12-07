@@ -74,8 +74,7 @@ theorem mesh_floors (k C : PTm n) :
       (le (GaussianRaabeCofinalSchedule.count k E E) (mesh k C) ⋏
       (le (GaussianRaabeCofinalSchedule.count k E E) (fullMesh k C) ⋏
         le (two*width h*unit k) (mesh k C))) := by
-  let h := cutoff k C
-  let E := unit h
+  intro h E
   let K := mesh k C
   let Q := GaussianRaabeCofinalSchedule.count k E E
   let V := two*width h*unit k
@@ -122,9 +121,7 @@ theorem log_budget (k C : PTm n) :
     let p := clock k C
     Γ ⊢[PRAAx] le (GaussianRaabeOriginLogStrip.numerator p h K*unit k)
       (num 3*GaussianRaabeOriginLogStrip.denominator p h K) := by
-  let h := cutoff k C
-  let K := mesh k C
-  let p := clock k C
+  intro h K p
   let E := unit h
   let S := width h
   let N := GaussianRaabeOriginStripAlignment.mesh h K

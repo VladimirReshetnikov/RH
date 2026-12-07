@@ -57,16 +57,14 @@ theorem barnes_zero : Γ ⊢[PRAAx] barnes (zero : PTm n) ≐ one := prod_zero _
 theorem barnes_succ (m : PTm n) : Γ ⊢[PRAAx] barnes (succ m) ≐ barnes m * fact m := by
   have h := prod_succ (Γ := Γ) facB m zero
   have e : Syn.subst ![m, zero] facB = fact m := by simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem hyp_zero : Γ ⊢[PRAAx] hyp (zero : PTm n) ≐ one := prod_zero _ _
 
 theorem hyp_succ (m : PTm n) : Γ ⊢[PRAAx] hyp (succ m) ≐ hyp m * pw (succ m) (succ m) := by
   have h := prod_succ (Γ := Γ) hypB m zero
   have e : Syn.subst ![m, zero] hypB = pw (succ m) (succ m) := by simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-! ## The first values -/
 

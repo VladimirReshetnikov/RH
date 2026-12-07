@@ -50,8 +50,7 @@ private theorem low_sum (q z h R B r M : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     let x := powerData (buffer q z R B r M) (previous M) d
     Γ ⊢[PRAAx] sum termBody (num 3) x ≐
       qadd (qmul (linearCoefficient q z R B r) d) (qmul (quadraticCoefficient q z R B r) (power d two)) := by
-  let d := ofGaussian h B
-  let x := powerData (buffer q z R B r M) (previous M) d
+  intro d x
   have hm : Γ ⊢[PRAAx] le two (previous M) :=
     LeanProofs.IPRA.Common.succ_le_succ (zero_lt_succ M)
   have hOne := le_trans (le_succ_self one) hm
@@ -76,8 +75,7 @@ private theorem high_sum (q z h R B r M : PTm n) :
     let d := ofGaussian h B
     let x := powerData (buffer q z R B r M) (previous M) d
     Γ ⊢[PRAAx] sum (off termBody) M (pairT (num 3) x) ≐ polynomial z h B (initial R) r M := by
-  let d := ofGaussian h B
-  let x := powerData (buffer q z R B r M) (previous M) d
+  intro d x
   let y := pairT r (data z h B (initial R))
   refine GaussianRationalFiniteSum.sum_congr_bounded (off termBody) degreeBody M (pairT (num 3) x) y (.allI (.impI ?_))
   let s (a : PTm n) := Syn.shift a

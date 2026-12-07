@@ -83,12 +83,10 @@ theorem inst2_oB (i x : PTm n) : inst2 (oB w) i x = par i * inst2 w i x := by
 
 theorem Ev_succ (k x : PTm n) : Γ ⊢[PRAAx] Ev w (succ k) x ≐ Ev w k x + monus one (par k) * inst2 w k x := by
   have h := sum_succ' (Γ := Γ) (eB w) k x
-  rw [inst2_eB] at h
-  exact h
+  rwa [inst2_eB] at h
 theorem Od_succ (k x : PTm n) : Γ ⊢[PRAAx] Od w (succ k) x ≐ Od w k x + par k * inst2 w k x := by
   have h := sum_succ' (Γ := Γ) (oB w) k x
-  rw [inst2_oB] at h
-  exact h
+  rwa [inst2_oB] at h
 
 theorem Ev_one (x : PTm n) : Γ ⊢[PRAAx] Ev w (succ zero) x ≐ inst2 w zero x := by
   ipra_lc natEq (Ev_succ (Γ := Γ) w zero x) + natEq (sum_zero (Γ := Γ) (eB w) x) +

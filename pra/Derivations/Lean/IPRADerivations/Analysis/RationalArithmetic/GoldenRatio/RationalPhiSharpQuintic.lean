@@ -91,8 +91,7 @@ theorem literal_length (cs : List ℤ) : Γ ⊢[PRAAx] length (literal cs) ≐ n
   simpa [literal] using buffer_length (Γ := Γ) (cs.map integer)
 theorem literal_lookup (cs : List ℤ) (j : ℕ) (hj : j < cs.length) : Γ ⊢[PRAAx] entry (literal cs) (num j) ≐ integer cs[j] := by
   have h := buffer_lookup (Γ := Γ) (cs.map (integer (n := n))) j (by simpa using hj)
-  rw [List.getElem_map] at h
-  exact h
+  rwa [List.getElem_map] at h
 theorem literal_evaluation_represents (cs : List ℤ) (x : PTm n) : Γ ⊢[PRAAx]
     represents (evaluate (literal cs) (GaussianRationalSyntheticBounds.natCode x)) (model cs (ZT.ofNat x) cs.length) one := by
   have actual : Γ ⊢[PRAAx] represents (horner (literal cs) (GaussianRationalSyntheticBounds.natCode x) (num cs.length)) (model cs (ZT.ofNat x) cs.length) one :=

@@ -75,10 +75,8 @@ private theorem cross_endpoints (m e : ℕ) (U B M : PTm n) (hM : Γ ⊢[PRAAx] 
     let x := parameters U B M
     (Γ ⊢[PRAAx] crossValue f g M x zero ≐ multiply (sample (m+1) one M) (weightAt e U B M zero)) ∧
       (Γ ⊢[PRAAx] crossValue f g M x N ≐ negative (multiply (sample (m+1) N M) (weightAt e U B M M))) := by
+  intro f g N
   let y := parameters U B M
-  let f := profileBody m
-  let g := weightBody e
-  let N := interior M
   let z : PTm n := fraction zero one
   have hs : Γ ⊢[PRAAx] succ N ≐ M :=
     (succ_eq_add_one N).eqTrans ((add_comm _ _).eqTrans (eq_add_of_le hM).eqSymm)

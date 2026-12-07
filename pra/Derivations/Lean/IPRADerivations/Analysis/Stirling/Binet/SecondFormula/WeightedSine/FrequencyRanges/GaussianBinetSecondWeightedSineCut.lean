@@ -42,7 +42,6 @@ theorem margin_clock_budget (k E : PTm n) : Γ ⊢[PRAAx] le (two*E) (unit (marg
 theorem count_width_budget (q D R T K : PTm n) :
     Γ ⊢[PRAAx] le ((D*cutoff q T K)*unit q) (count q D R T K) := by
   let S := D*cutoff q T K
-  let C := T*S
   let G := angularScale q D T S
   let W := roundingCost q D R T K S
   have factor : Γ ⊢[PRAAx] le one (cellFactor q S T) :=
@@ -62,8 +61,7 @@ theorem certificates (q D R T K E : PTm n)
     let c := cut q D R T K E
     Γ ⊢[PRAAx] le one c ⋏
       (lt c N ⋏ (window q D R T K c E ⋏ le N ((two*E)*(S*c)))) := by
-  let S := D*cutoff q T K
-  let N := count q D R T K
+  intro S N
   let B := S*E
   let c := cut q D R T K E
   let r := rem N B

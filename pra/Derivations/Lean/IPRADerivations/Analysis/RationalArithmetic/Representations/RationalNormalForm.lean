@@ -178,8 +178,7 @@ theorem well_formed_unique (c d : PTm n)
     apply ZT.derive
     have v := ZT.toZ_eq h
     simp only [ZT.toZ_mul,ZT.toZ_ofNat] at v ⊢
-    rw [natEq den] at v
-    exact v
+    rwa [natEq den] at v
   have num := positive_integer_cancel _ _ _ (denominator_positive d) cross
   have pc := unmixed_parts (numeratorOf c) (Prf.andE₁ (Prf.andE₂ hc))
   have pd := unmixed_parts (numeratorOf d) (Prf.andE₁ (Prf.andE₂ hd))
