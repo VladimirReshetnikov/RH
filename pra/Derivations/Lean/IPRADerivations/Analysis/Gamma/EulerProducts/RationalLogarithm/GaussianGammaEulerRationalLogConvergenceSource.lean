@@ -57,9 +57,8 @@ ipra_subst nativeInputData [margin]
 
 private theorem real_axis (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] realSamples f x) :
     Γ ⊢[PRAAx] axisSamples f x := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let X := Syn.shift x
-  have hs : Γ.map Fm.shift ⊢[PRAAx] realSamples f X := by simpa [Fm.shift,Syn.shift,X] using h.shift
   simpa only [axisSamples,Syn.shift,X] using (real_sample_at f X (var 0) hs).andE₂
 
 private theorem real_conjugation (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] pointCN f x)

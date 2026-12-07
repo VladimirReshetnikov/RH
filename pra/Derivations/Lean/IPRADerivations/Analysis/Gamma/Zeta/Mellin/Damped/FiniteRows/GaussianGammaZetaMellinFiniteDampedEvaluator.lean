@@ -115,14 +115,9 @@ theorem original_raw_error (p q z R B a b H T N : PTm n)
   let f := multiplyBody GaussianGammaZetaMellinDecayPrefix.body
   let y := pairT (powerSample p z B a b) (GaussianGammaZetaMellinDecayPrefix.parameters (factorClock p z B a b) a b)
   have rows : Γ ⊢[PRAAx] termsDistance rawBody f N x y (cost R H T) (unit q) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hz' := hz, ht' := ht, hq' := hq]
     let s (u : PTm n) := Syn.shift u
     let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
-    have hz' : Δ ⊢[PRAAx] GaussianEulerExponentCompactBounds.source (s z) (s R) (s B) (s H) := by
-      simpa [s,Δ,Fm.shift,Syn.shift] using hz.shift.wk
-    have ht' : Δ ⊢[PRAAx] GaussianCompactLogarithmBounds.domain (s a) (s b) (s H) (s T) := by
-      simpa [s,Δ,Fm.shift,Syn.shift] using ht.shift.wk
-    have hq' : Δ ⊢[PRAAx] le (s q) (s p) := by simpa [s,Δ,Fm.shift,Syn.shift] using hq.shift.wk
     have e := point_error (var 0) (s p) (s q) (s z) (s R) (s B) (s a) (s b) (s H) (s T) hz' ht' hq'
     have a' := raw_native_term_at (Γ := Δ) (var 0) (s q) (s z) (s B) (s a) (s b)
     have b' := weighted_term_at (Γ := Δ) (var 0) (s p) (s z) (s B) (s a) (s b)

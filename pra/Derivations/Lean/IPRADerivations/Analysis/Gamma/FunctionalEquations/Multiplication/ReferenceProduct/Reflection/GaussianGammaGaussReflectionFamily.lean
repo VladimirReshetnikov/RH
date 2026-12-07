@@ -148,12 +148,11 @@ theorem left_rows (N x : PTm n) :
 
 theorem right_rows (N x : PTm n) :
     Γ ⊢[PRAAx] regularRows gammaF rightBody N (data N x) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let K := Syn.shift N
   let y := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i K :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i K := Prf.hyp0
   simpa [regularRows,Δ,K,y,i,Syn.shift] using
     point_congr gammaF _ _ (right_ascending_at K y i hi).eqSymm (reference_regular _ _ (zero_lt_succ i) (le_trans hi (le_succ_self K)))
 

@@ -92,19 +92,18 @@ private theorem product_word_expansion (A B b m w : PTm n) : Γ ⊢[PRAAx]
     GaussianScalarDeterminant.rawProduct (rectangularProduct A B b m) m w ≐ GaussianRationalTupleExpansion.tupleSum dotEntry b m (GaussianRationalMatrixFiniteSums.scalarData A B m w) := by
   have h : Γ ⊢[PRAAx] termsEqual GaussianScalarDeterminant.factorBody (GaussianRationalFubini.rowSumBody dotEntry) m
       (GaussianScalarDeterminant.factorData (rectangularProduct A B b m) m w) (pairT b (GaussianRationalMatrixFiniteSums.scalarData A B m w)) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hj]
     let A' := Syn.shift A
     let B' := Syn.shift B
     let b' := Syn.shift b
     let m' := Syn.shift m
     let w' := Syn.shift w
-    have hj : lt (var 0) m' :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) m' := Prf.hyp0
     have hr := Foundations.RuntimePermutationWords.digit_bound m' w' (var 0) hj
     have e := (GaussianScalarDeterminant.factor_body_at (rectangularProduct A' B' b' m') m' w' (var 0)).eqTrans
       ((rectangular_product_lookup A' B' b' m' (wordDigit m' w' (var 0)) (var 0) hr hj).eqTrans
         ((row_at A' B' b' m' w' (var 0)).eqSymm.eqTrans
           (GaussianRationalFubini.row_sum_at dotEntry (var 0) b' (GaussianRationalMatrixFiniteSums.scalarData A' B' m' w')).eqSymm))
-    simpa only [A',B',b',m',w',Syn.shift,GaussianScalarDeterminant.subst_factorData,subst_rectangularProduct,GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using e
+    simpa [A',B',b',m',w',Syn.shift,GaussianScalarDeterminant.subst_factorData,subst_rectangularProduct,GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using e
   exact (GaussianRationalFiniteProduct.product_congr_bounded _ _ _ _ _ h).eqTrans (GaussianRationalTupleExpansion.expansion_total dotEntry b m _)
 
 /-- The retained-rank sign times the contribution of one arbitrary choice word. -/
@@ -191,7 +190,7 @@ private theorem determinant_choice_sum (A B b m : PTm n) : Γ ⊢[PRAAx]
 private theorem left_choice (A B b m w u : PTm n) : Γ ⊢[PRAAx]
     choiceProduct leftEntry b m u (scalarData A B m w) ≐ rawProduct (selectedColumns A b m u) m w := by
   apply GaussianRationalFiniteProduct.product_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [hj]
   let A' := Syn.shift A
   let B' := Syn.shift B
   let b' := Syn.shift b
@@ -200,14 +199,13 @@ private theorem left_choice (A B b m w u : PTm n) : Γ ⊢[PRAAx]
   let u' := Syn.shift u
   let j : PTm (n + 1) := var 0
   let Δ := lt j m' :: Γ.map Fm.shift
-  have hj : Δ ⊢[PRAAx] lt j m' := Prf.hyp0
   have hr := Foundations.RuntimePermutationWords.digit_bound m' w' j hj
   have first := choice_body_at (Γ := Δ) leftEntry b' u' (scalarData A' B' m' w') j
   have second := left_entry_at (Γ := Δ) A' B' m' w' j (wordDigit b' u' j)
   have selectedFactor := factor_body_at (Γ := Δ) (selectedColumns A' b' m' u') m' w' j
   have originalCell := selected_columns_lookup (Γ := Δ) A' b' m' u' (Foundations.RuntimePermutationWords.digit m' w' j) j hr hj
   have e := first.eqTrans (second.eqTrans ((selectedFactor.eqTrans originalCell).eqSymm))
-  simpa only [Δ,j,A',B',b',m',w',u',Syn.shift,subst_choiceData,subst_scalarData,subst_factorData,subst_selectedColumns] using e
+  simpa [Δ,j,A',B',b',m',w',u',Syn.shift,subst_choiceData,subst_scalarData,subst_factorData,subst_selectedColumns] using e
 
 private theorem right_choice (A B b m w u : PTm n) : Γ ⊢[PRAAx]
     choiceProduct rightEntry b m u (scalarData A B m w) ≐ rightProduct B b m u := by

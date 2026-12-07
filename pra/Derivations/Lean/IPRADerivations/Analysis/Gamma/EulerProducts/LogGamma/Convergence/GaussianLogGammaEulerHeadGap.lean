@@ -96,23 +96,11 @@ private theorem gap_from_window (f : PR 2) (x y p q A B D neg R N r : PTm n)
     Γ ⊢[PRAAx] distanceBounded (ap2 f p x) (ap2 f q y)
       ((R*R+R)*unit p*unit q+N*(unit p+unit q)) (N*unit p*unit q) := by
   apply GaussianNamedLipschitzRate.independent_at f f x y (R*R+R) N (num 14+num 8*R+num 3) p q hN hx hy
-  refine .allI ?_
+  ipra_enter with [hs := h, hn := hN, hl := hlarge, hrx := hx, hry := hy, hes := he] using [subst_source,
+    subst_pointCN, subst_crossEquivalent, GaussianNamedDifference.subst_data,
+    GaussianLogGammaEulerNormalizedDifference.subst_windowData]
   let Δ := Γ.map Fm.shift
   let s (a : PTm n) := Syn.shift a
-  have hs : Δ ⊢[PRAAx] source (s A) (s B) (s D) (s neg) (s R) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_source] using h.shift
-  have hn : Δ ⊢[PRAAx] le one (s N) := by
-    simpa [Δ,s,Fm.shift,Syn.shift] using hN.shift
-  have hl : Δ ⊢[PRAAx] le (two*s R) (s N) := by
-    simpa [Δ,s,Fm.shift,Syn.shift] using hlarge.shift
-  have hrx : Δ ⊢[PRAAx] pointCN f (s x) := by
-    simpa only [Δ,s,Fm.shift,subst_pointCN,Syn.shift] using hx.shift
-  have hry : Δ ⊢[PRAAx] pointCN f (s y) := by
-    simpa only [Δ,s,Fm.shift,subst_pointCN,Syn.shift] using hy.shift
-  have hes : Δ ⊢[PRAAx] crossEquivalent (F f f) windowF (X (s x) (s y))
-      (windowData (s A) (s B) (s D) (s neg) (s N) (s r)) := by
-    simpa only [Δ,s,Fm.shift,subst_crossEquivalent,GaussianNamedDifference.subst_data,
-      GaussianLogGammaEulerNormalizedDifference.subst_windowData,Syn.shift] using he.shift
   simpa only [GaussianNamedLipschitzRate.diagonalNumerator,GaussianNamedLipschitzRate.diagonalDenominator,
     Syn.shift,PTm.subst_add,PTm.subst_mul,LeanProofs.IPRA.PTm.subst_num,s,Δ] using
     diagonal_gap_from_window f (s x) (s y) (var 0) (s A) (s B) (s D) (s neg) (s R) (s N) (s r) hs hn hl hrx hry hes

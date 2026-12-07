@@ -54,12 +54,8 @@ theorem cleared_from_finite_agreement (z R B m a d C : PTm n)
     Γ ⊢[PRAAx] crossEquivalent leftF rightF (leftData z R B m d) (rightData z R B m d) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (diagonalBudget z R B m d C)
     (left_regular z R B m a d hs) (right_regular z R B m a d hs)
-  refine .allI ?_
+  ipra_enter with [hs' := hs, hm' := hm]
   let sh (u : PTm n) := Syn.shift u
-  have hs' : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) := by
-    simpa [Fm.shift,Syn.shift,sh] using hs.shift
-  have hm' : Γ.map Fm.shift ⊢[PRAAx] finiteAgreement (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) (sh C) := by
-    simpa [Fm.shift,Syn.shift,sh] using hm.shift
   simpa [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,sh,unit] using
     cofinal_error (var 0) (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) (sh C) hs'
       (finite_at (var 0) _ _ _ _ _ _ _ hm')

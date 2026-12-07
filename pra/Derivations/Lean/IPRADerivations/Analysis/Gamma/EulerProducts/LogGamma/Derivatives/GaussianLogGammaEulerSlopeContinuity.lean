@@ -166,17 +166,10 @@ private theorem positive_sum (A B D neg a b d sign H E N : PTm n)
   let v := sum (shiftBody difference) N (pairT z w)
   let m := RationalFiniteSum.sum budgetBody N (budgetData H E)
   have rows : Γ ⊢[PRAAx] termsMajorized (shiftBody difference) budgetBody N (pairT z w) (budgetData H E) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hz' := hz, hw' := hw, he := hE, hdist := close] using [source,
+      GaussianRightHalfPlaneArgument.source, GaussianRationalMetric.subst_distanceBounded, subst_argument]
     let s (t : PTm n) := Syn.shift t
     let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
-    have hz' : Δ ⊢[PRAAx] source (s A) (s D) (s neg) := by
-      simpa [Δ, s, Fm.shift, Syn.shift, source, GaussianRightHalfPlaneArgument.source] using hz.shift.wk
-    have hw' : Δ ⊢[PRAAx] source (s a) (s d) (s sign) := by
-      simpa [Δ, s, Fm.shift, Syn.shift, source, GaussianRightHalfPlaneArgument.source] using hw.shift.wk
-    have he : Δ ⊢[PRAAx] le one (s E) := by simpa [Δ, s, Fm.shift, Syn.shift] using hE.shift.wk
-    have hdist : Δ ⊢[PRAAx] distanceBounded (argument (s A) (s B) (s D) (s neg)) (argument (s a) (s b) (s d) (s sign))
-        (s H) (s E) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, GaussianRationalMetric.subst_distanceBounded, subst_argument] using close.shift.wk
     simpa only [Δ, s, z, w, Syn.shift, subst_pairT, subst_argument, budgetData, GaussianEuclideanDistanceName.subst_fraction,
       RationalReciprocalPowerTail.subst_data, two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
       positive_majorized (s A) (s B) (s D) (s neg) (s a) (s b) (s d) (s sign) (s H) (s E) (var 0) hz' hw' he hdist

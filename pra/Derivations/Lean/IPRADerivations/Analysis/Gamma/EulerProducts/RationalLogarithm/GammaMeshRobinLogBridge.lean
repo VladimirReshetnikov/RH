@@ -390,17 +390,13 @@ theorem robin_samples_regularity (s t N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
 
 theorem mesh_name_regular (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] RationalCubeInfimumName.regular meshLogF N := by
-  refine .allI (.allI ?_)
-  have h : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift N)) := by
-    simpa [Fm.shift,Syn.shift] using hN.shift.shift
+  ipra_enter with [h := hN]
   simpa only [RationalCubeInfimumName.regular,RationalCubeGrid.scale,unit,meshLogSample,Syn.shift] using
     mesh_samples_regularity (var 1) (var 0) (Syn.shift (Syn.shift N)) h
 
 theorem robin_name_regular (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] RationalCubeInfimumName.regular robinLogF N := by
-  refine .allI (.allI ?_)
-  have h : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift N)) := by
-    simpa [Fm.shift,Syn.shift] using hN.shift.shift
+  ipra_enter with [h := hN]
   simpa only [RationalCubeInfimumName.regular,RationalCubeGrid.scale,unit,robinLogSample,Syn.shift] using
     robin_samples_regularity (var 1) (var 0) (Syn.shift (Syn.shift N)) h
 

@@ -34,8 +34,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem code_data_cross (f : PR 2) (x y : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN f y)
     (e : Γ ⊢[PRAAx] x ≐ y) : Γ ⊢[PRAAx] crossEquivalent f f x y := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _ hf hg
-  refine .allI ?_
-  have es : Γ.map Fm.shift ⊢[PRAAx] Syn.shift x ≐ Syn.shift y := by simpa [Fm.shift,Syn.shift] using e.shift
+  ipra_enter with [es := e]
   simpa only [GaussianNameConjugation.pointwiseEqual,Syn.shift] using congrAp2 f (.eqRefl (var 0)) es
 
 theorem raw_sample_equal (p z w R B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h : Γ ⊢[PRAAx] equal z w) : Γ ⊢[PRAAx]
@@ -52,9 +51,7 @@ theorem finite_name_proper (z w R B N : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
   have diag : Γ ⊢[PRAAx] GaussianValueNormalizerExtensionality.rawDiagonal GaussianGammaWeierstrassFiniteName.rawF
       GaussianGammaWeierstrassFiniteName.rawF (GaussianGammaWeierstrassFiniteName.data z R B N)
       (GaussianGammaWeierstrassFiniteName.data w R B N) zero := by
-    refine .allI ?_
-    have bs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using hz.andE₂.andE₁.shift
-    have es : Γ.map Fm.shift ⊢[PRAAx] equal (Syn.shift z) (Syn.shift w) := by simpa [Fm.shift,Syn.shift] using h.shift
+    ipra_enter with [bs := hz.andE₂.andE₁, es := h]
     have e := raw_sample_equal (var 0) (Syn.shift z) (Syn.shift w) (Syn.shift R) (Syn.shift B) (Syn.shift N) bs es
     have d := GaussianNameConjugation.equal_distance _ _ (unit (var 0)) (unit_positive _) e
     simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,GaussianGammaWeierstrassFiniteName.subst_data,
@@ -106,9 +103,7 @@ theorem cofinal_proper (z w R B : PTm n) (hz : Γ ⊢[PRAAx] source z R B) (h : 
       (GaussianGammaWeierstrassConvergence.data z R B) (GaussianGammaWeierstrassConvergence.data w R B) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ one (GaussianGammaWeierstrassLimit.limit_regular z R B hz)
     (GaussianGammaWeierstrassLimit.limit_regular w R B (source_equal z w R B hz h))
-  refine .allI ?_
-  have zs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using hz.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] equal (Syn.shift z) (Syn.shift w) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [zs := hz, es := h]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,GaussianGammaWeierstrassLimit.sample,Syn.shift,
     GaussianGammaWeierstrassConvergence.subst_data,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     cofinal_proper_at (var 0) (Syn.shift z) (Syn.shift w) (Syn.shift R) (Syn.shift B) zs es

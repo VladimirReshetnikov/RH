@@ -107,12 +107,10 @@ theorem cofinal_observation_rate (p q z R B : PTm n) (h : Γ ⊢[PRAAx] Gaussian
 
 theorem limit_equivalence (z R B : PTm n) (h : Γ ⊢[PRAAx] GaussianGammaCanonicalExponent.source z R B) :
     Γ ⊢[PRAAx] crossEquivalent nameF GaussianGammaC7Name.nameF (data z R B) (GaussianGammaC7Name.data z R B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h]
   let z' := Syn.shift (Syn.shift z)
   let R' := Syn.shift (Syn.shift R)
   let B' := Syn.shift (Syn.shift B)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] GaussianGammaCanonicalExponent.source z' R' B' := by
-    simpa [Fm.shift,Syn.shift,z',R',B'] using h.shift.shift
   simpa only [crossEquivalent,sample,GaussianGammaC7Name.sample,Syn.shift,GaussianGammaWeierstrassConvergence.subst_data,
     GaussianGammaC7Name.subst_data,unit,GaussianEuclideanPointDistance.unit,z',R',B'] using
     cofinal_observation_rate (var 1) (var 0) z' R' B' hs

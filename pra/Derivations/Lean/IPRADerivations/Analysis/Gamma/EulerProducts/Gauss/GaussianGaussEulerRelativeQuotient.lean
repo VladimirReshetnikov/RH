@@ -73,9 +73,7 @@ def quotientData (z R B m d N : PTm n) : PTm n :=
 
 private theorem bounded_samples (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) :
     Γ ⊢[PRAAx] smallSamples f x (U f x) one := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using h.shift
+  ipra_enter with [hs := h] using [subst_pointCN]
   simpa only [smallSamples,Syn.shift,GaussianNameBounds.subst_U,one,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using sample_bound f (Syn.shift x) (var 0) hs
 

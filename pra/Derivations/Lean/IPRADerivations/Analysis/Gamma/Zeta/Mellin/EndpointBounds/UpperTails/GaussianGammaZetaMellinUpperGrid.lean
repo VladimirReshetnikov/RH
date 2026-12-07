@@ -60,16 +60,10 @@ theorem upper_grid_bound (p N z R B a C E : PTm n)
   let Y := gridData (coefficientBound R) a E N
   have ha' := le_trans hE ha
   have rows : Γ ⊢[PRAAx] termsMajorized f body M X Y := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hz := h, e := hE, a' := ha, c := hC, ns := hN, p' := hp] using [one]
     let s (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (s C*s N)::Γ.map Fm.shift
-    have hz : Δ ⊢[PRAAx] source (s z) (s R) (s B) := by simpa [Δ,s,Fm.shift,Syn.shift] using h.shift.wk
-    have e : Δ ⊢[PRAAx] le one (s E) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hE.shift.wk
-    have a' : Δ ⊢[PRAAx] le (s E) (s a) := by simpa [Δ,s,Fm.shift,Syn.shift] using ha.shift.wk
-    have c : Δ ⊢[PRAAx] le one (s C) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hC.shift.wk
-    have ns : Δ ⊢[PRAAx] le one (s N) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hN.shift.wk
-    have p' : Δ ⊢[PRAAx] le (degree (s R)) (s p) := by simpa [Δ,s,Fm.shift,Syn.shift] using hp.shift.wk
     simpa only [f,X,Y,M,Δ,i,s,Syn.shift,GaussianCompactRiemannName.subst_sampleData,subst_fixedData,
       subst_gridData,GaussianGammaZetaMellinUpperPoint.subst_coefficientBound,PTm.subst_mul] using
       cell_majorant (var 0) (s p) (s N) (s z) (s R) (s B) (s a) (s C) (s E) hz e a' c ns p'

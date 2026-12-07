@@ -163,11 +163,7 @@ theorem log_independent_distance_at (m N p q : PTm n) (hm : Γ ⊢[PRAAx] le one
 theorem log_independent_rate (m N : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     independentRate logF logF (top m N) (m*N) one N := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift m)) := by
-    simpa [Fm.shift,Syn.shift] using hm.shift.shift
-  have ht : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift N)) := by
-    simpa [Fm.shift,Syn.shift] using hN.shift.shift
+  ipra_enter with [hs := hm, ht := hN]
   simpa [independentRate,Syn.shift] using
     log_independent_distance_at (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift N)) (var 1) (var 0) hs ht
 

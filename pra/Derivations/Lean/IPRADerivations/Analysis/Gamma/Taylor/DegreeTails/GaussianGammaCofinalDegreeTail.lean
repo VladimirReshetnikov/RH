@@ -93,9 +93,7 @@ theorem original_C18_observation_error (p q z R B N L : PTm n) (h : Γ ⊢[PRAAx
       (rateNumerator (R*R) (rateDen N L) p q) (rateDenominator (rateDen N L) p q) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ (two*two)
     (denominator_positive _ p q (rate_den_positive N L h.andE₂.andE₁))
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianRationalSlackRemoval.allSlack,GaussianRationalMetric.subst_qsub,GaussianGammaCanonicalTailName.subst_point,
     GaussianGammaFixedDegreeHorizon.subst_observation,GaussianNamedInverseRate.subst_rateNumerator,
     GaussianNamedInverseRate.subst_rateDenominator,subst_rateDen,PTm.subst_mul,Syn.shift,
@@ -112,9 +110,7 @@ theorem original_C18_name_rate (z R B N L : PTm n) (h : Γ ⊢[PRAAx] source z R
     independentRate GaussianGammaCanonicalTailName.pointF GaussianGammaFixedDegreeHorizon.nameF
       (GaussianGammaCanonicalTailName.data z R B N) (GaussianGammaFixedDegreeHorizon.data z R B N L)
       (R*R) (rateDen N L) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R))
-      (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift N)) := by simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   simpa only [independentRate,GaussianGammaCanonicalTailName.point,GaussianGammaFixedDegreeHorizon.sample,
     GaussianGammaCanonicalTailName.subst_data,GaussianGammaFixedDegreeHorizon.subst_data,PTm.subst_mul,subst_rateDen,Syn.shift] using
     actual_C18_observation_error (var 1) (var 0) (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R))

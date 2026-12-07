@@ -74,9 +74,7 @@ theorem negative_tail_point_bound (p z R B N : PTm n) (h : Γ ⊢[PRAAx] source 
 
 theorem negative_tail_envelope (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) : Γ ⊢[PRAAx]
     GaussianFastValueCut.rawEnvelope negativeTailF (negativeTailData z R B N) (R*R) N one := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianFastValueCut.rawEnvelope,Syn.shift,subst_negativeTailData,PTm.subst_mul,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     negative_tail_point_bound (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hs
@@ -157,12 +155,10 @@ theorem sample_at (p z R B : PTm n) : Γ ⊢[PRAAx] sample p z R B ≐ observati
 
 theorem named_equivalence (z R B : PTm n) (h : Γ ⊢[PRAAx] GaussianGammaCanonicalExponent.source z R B) :
     Γ ⊢[PRAAx] crossEquivalent nameF GaussianGammaC7Name.nameF (data z R B) (GaussianGammaC7Name.data z R B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h] using [GaussianGammaCanonicalExponent.subst_source]
   let z' := Syn.shift (Syn.shift z)
   let R' := Syn.shift (Syn.shift R)
   let B' := Syn.shift (Syn.shift B)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] GaussianGammaCanonicalExponent.source z' R' B' := by
-    simpa only [Fm.shift,Syn.shift,GaussianGammaCanonicalExponent.subst_source,z',R',B'] using h.shift.shift
   have bound := GaussianRationalDistanceOrder.distance_congr (sample_at (var 1) z' R' B').eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (cofinal_observation_error (var 1) (var 0) z' R' B' hs)
   simpa only [crossEquivalent,sample,GaussianGammaC7Name.sample,Syn.shift,subst_data,

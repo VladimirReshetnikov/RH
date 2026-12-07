@@ -187,14 +187,12 @@ theorem matrix_bound_at (A m B i j : PTm n) (h : Γ ⊢[PRAAx] matrixBounds A m 
 theorem raw_product_content (A m w B : PTm n) (h : Γ ⊢[PRAAx] matrixBounds A m B) :
     Γ ⊢[PRAAx] content (rawProduct A m w) (pw B m) := by
   refine product_content GaussianScalarDeterminant.factorBody m (GaussianScalarDeterminant.factorData A m w) B ?_
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hx := h]
   let a := Syn.shift A
   let k := Syn.shift m
   let b := Syn.shift B
   let u := Syn.shift w
   let Δ := lt (var 0) k :: Γ.map Fm.shift
-  have hx : Δ ⊢[PRAAx] matrixBounds a k b := by simpa [Δ,a,k,b,Fm.shift,Syn.shift] using h.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 0) k := Prf.hyp0
   have cellB := matrix_bound_at a k b (digit k u (var 0)) (var 0) hx (digit_bound k u _ hi) hi
   have actual := content_congr (GaussianScalarDeterminant.factor_body_at a k u (var 0)).eqSymm (.eqRefl _) cellB
   simpa [Δ,a,k,b,u,Syn.shift] using actual
@@ -213,12 +211,11 @@ theorem signed_term_content (A m t B : PTm n) (h : Γ ⊢[PRAAx] matrixBounds A 
 theorem determinant_content (A m B : PTm n) (h : Γ ⊢[PRAAx] matrixBounds A m B) :
     Γ ⊢[PRAAx] content (determinant A m) (factorial m*pw B m) := by
   have terms : Γ ⊢[PRAAx] termBounds signedBody (count m) (pairT A m) (pw B m) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hx := h]
     let a := Syn.shift A
     let k := Syn.shift m
     let b := Syn.shift B
     let Δ := lt (var 0) (count k) :: Γ.map Fm.shift
-    have hx : Δ ⊢[PRAAx] matrixBounds a k b := by simpa [Δ,a,k,b,Fm.shift,Syn.shift] using h.shift.wk
     have e := RationalScalarDeterminantGaussianEmbedding.signed_body_at (Γ := Δ) a k (var 0)
     simpa [Δ,a,k,b,Syn.shift,RationalFiniteSum.term] using
       content_congr e.eqSymm (.eqRefl _) (signed_term_content a k (var 0) b hx)

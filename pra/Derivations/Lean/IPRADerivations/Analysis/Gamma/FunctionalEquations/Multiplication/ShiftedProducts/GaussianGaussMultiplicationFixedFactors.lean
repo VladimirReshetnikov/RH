@@ -58,12 +58,8 @@ theorem euler_bound_at (s p z R B a d N : PTm n) (h : Γ ⊢[PRAAx] GaussianGamm
 theorem euler_bounds (s z R B a d N : PTm n) (h : Γ ⊢[PRAAx] GaussianGammaReciprocalInverse.source z R B a d)
     (hn : Γ ⊢[PRAAx] le (needed s R a d) N) :
     Γ ⊢[PRAAx] pointBounds eulerF (eulerBound z R B d) (eulerData z R B d N) := by
-  refine .allI ?_
+  ipra_enter with [hs := h, ns := hn]
   let sh (u : PTm n) := Syn.shift u
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianGammaReciprocalInverse.source (sh z) (sh R) (sh B) (sh a) (sh d) := by
-    simpa [Fm.shift,Syn.shift,sh] using h.shift
-  have ns : Γ.map Fm.shift ⊢[PRAAx] le (needed (sh s) (sh R) (sh a) (sh d)) (sh N) := by
-    simpa [Fm.shift,Syn.shift,sh] using hn.shift
   simpa [pointBounds,Syn.shift,sh] using euler_bound_at (sh s) (var 0) (sh z) (sh R) (sh B) (sh a) (sh d) (sh N) hs ns
 
 private theorem power_input (z R B m a d N : PTm n) (h : Γ ⊢[PRAAx] source z R B m a d)
@@ -86,11 +82,8 @@ theorem power_bound_at (p z R B m a d N : PTm n) (h : Γ ⊢[PRAAx] source z R B
 
 theorem power_bounds (z R B m a d N : PTm n) (h : Γ ⊢[PRAAx] source z R B m a d)
     (hn : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx] pointBounds powerF (powerBound R m) (rowData z R B m N) := by
-  refine .allI ?_
+  ipra_enter with [hs := h, ns := hn]
   let sh (u : PTm n) := Syn.shift u
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) := by
-    simpa [Fm.shift,Syn.shift,sh] using h.shift
-  have ns : Γ.map Fm.shift ⊢[PRAAx] le one (sh N) := by simpa [Fm.shift,Syn.shift,sh] using hn.shift
   simpa [pointBounds,Syn.shift,sh] using power_bound_at (var 0) (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) (sh N) hs ns
 
 end LeanProofs.IPRA.Analysis.GaussianGaussMultiplicationFixedFactors

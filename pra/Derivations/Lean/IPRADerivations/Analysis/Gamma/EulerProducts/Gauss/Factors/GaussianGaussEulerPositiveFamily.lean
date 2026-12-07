@@ -82,27 +82,23 @@ private theorem offset_at (r z B m N : PTm n) : Γ ⊢[PRAAx]
 private theorem exact_name_input (f : PR 2) (x y : PTm n) (h : Γ ⊢[PRAAx] pointCN f x)
     (eq : Γ ⊢[PRAAx] x ≐ y) : Γ ⊢[PRAAx] crossEquivalent f f x y := by
   apply GaussianNameConjugation.equal_samples_cross f f x y h (point_data_congr f x y eq h)
-  refine .allI ?_
-  have e : Γ.map Fm.shift ⊢[PRAAx] Syn.shift x ≐ Syn.shift y := by simpa [Fm.shift,Syn.shift] using eq.shift
+  ipra_enter with [e := eq]
   exact congrAp2 f (.eqRefl _) e
 
 private theorem reference_on_shifted_regular (z B m N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] regularRows negExpF referenceOnShifted m (shiftedData z B m N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h := hN] using [one]
   let sh (a : PTm n) := Syn.shift a
   let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hN.shift.wk
   simpa [Δ,sh,Syn.shift] using point_data_congr negExpF _ _
     (reference_on_shifted_at (Γ := Δ) (var 0) (sh z) (sh B) (sh m) (sh N)).eqSymm
     (negative_exponential_regular (argument (var 0)) (sh m) (sh N) h)
 
 private theorem offset_row_regular (z B m N : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] regularRows offsetStageF offsetBody m (shiftedData z B m N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hms := hm, hNs := hN] using [one]
   let sh (a : PTm n) := Syn.shift a
   let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
-  have hms : Δ ⊢[PRAAx] le one (sh m) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hm.shift.wk
-  have hNs : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hN.shift.wk
   simpa [Δ,sh,Syn.shift] using point_data_congr offsetStageF _ _
     (offset_at (Γ := Δ) (var 0) (sh z) (sh B) (sh m) (sh N)).eqSymm
     (offset_stage_regular (sh z) (sh B) (sh m) (sh N) hms hNs)
@@ -135,14 +131,11 @@ private theorem exact_rows_split (z B m N : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] equalRows negExpF (multiplyF negExpF offsetStageF) shiftedExpBody
       (multiplyBody negExpF offsetStageF referenceOnShifted offsetBody) m (shiftedData z B m N) (shiftedData z B m N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hb := hB, hm' := hm, hn := hN] using [one]
   let sh (a : PTm n) := Syn.shift a
   let r : PTm (n+1) := var 0
   let Δ := lt r (sh m) :: Γ.map Fm.shift
   let X := shiftedData (sh z) (sh B) (sh m) (sh N)
-  have hb : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hB.shift.wk
-  have hm' : Δ ⊢[PRAAx] le one (sh m) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hm.shift.wk
-  have hn : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hN.shift.wk
   have l := shifted_exp_at (Γ := Δ) r (sh z) (sh B) (sh m) (sh N)
   have eq : Δ ⊢[PRAAx] inst2 (multiplyBody negExpF offsetStageF referenceOnShifted offsetBody) r X ≐
       multiplyData negExpF offsetStageF (negExpData (argument r) (sh m) (sh N)) (offsetStageData (sh z) (sh B) (sh m) (sh N)) := by
@@ -159,11 +152,10 @@ private theorem reference_family (z B m N : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     Γ ⊢[PRAAx] crossEquivalent (GaussianNamedFiniteProductName.nameF (rowF negExpF referenceOnShifted)) referenceF
       (productData negExpF referenceOnShifted m (shiftedData z B m N)) (referenceExpData m N) := by
   apply family_product_cross _ _ _ _ _ _ _ (reference_on_shifted_regular z B m N hN) (reference_exp_regular m N hN)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hn := hN] using [one]
   let sh (a : PTm n) := Syn.shift a
   let r : PTm (n+1) := var 0
   let Δ := lt r (sh m) :: Γ.map Fm.shift
-  have hn : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hN.shift.wk
   let X := negExpData (argument r) (sh m) (sh N)
   have l := reference_on_shifted_at (Γ := Δ) r (sh z) (sh B) (sh m) (sh N)
   have e := reference_exp_at (Γ := Δ) r (sh m) (sh N)
@@ -204,12 +196,10 @@ private theorem offset_family (z B m N : PTm n) (hm : Γ ⊢[PRAAx] le one m) (h
   let x := offsetStageData z B m N
   have h := offset_stage_regular z B m N hm hN
   have eq : Γ ⊢[PRAAx] equalRows offsetStageF offsetStageF offsetBody (var 1) m (shiftedData z B m N) x := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hms := hm, hNs := hN] using [one]
     let sh (a : PTm n) := Syn.shift a
     let r : PTm (n+1) := var 0
     let Δ := lt r (sh m) :: Γ.map Fm.shift
-    have hms : Δ ⊢[PRAAx] le one (sh m) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hm.shift.wk
-    have hNs : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hN.shift.wk
     have val := offset_at (Γ := Δ) r (sh z) (sh B) (sh m) (sh N)
     have rg := offset_stage_regular (sh z) (sh B) (sh m) (sh N) hms hNs
     simpa [equalRows,Δ,sh,r,x,Syn.shift,inst2] using

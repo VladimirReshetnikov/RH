@@ -111,14 +111,10 @@ theorem sharp_interval_sample_error (p A B D neg R N r : PTm n)
   let S := GaussianRationalFiniteSum.sum diff r (pairT x y)
   have rows : Γ ⊢[PRAAx] termsMajorized diff budgetBody r (pairT x y)
       (budgetData (R * R) (num 3) (unit p) N) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h, hL := hlarge] using [subst_source, subst_le, PTm.subst_mul, two, one,
+      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
     let s (t : PTm n) := Syn.shift t
     let Δ := lt (var 0) (s r) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] source (s A) (s B) (s D) (s neg) (s R) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_source] using h.shift.wk
-    have hL : Δ ⊢[PRAAx] le (two * s R) (s N) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, PTm.subst_mul, two, one, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] using hlarge.shift.wk
     simpa only [Δ, diff, s, x, y, Syn.shift, subst_pairT, subst_intervalData, subst_rowData, subst_linearRows,
       subst_budgetData, PTm.subst_mul, subst_unit, PTm.subst_num] using row_majorized
       (s p) (s A) (s B) (s D) (s neg) (s R) (s N) (var 0) hs hL

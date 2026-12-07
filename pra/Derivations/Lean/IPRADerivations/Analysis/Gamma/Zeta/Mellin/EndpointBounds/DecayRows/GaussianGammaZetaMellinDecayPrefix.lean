@@ -91,11 +91,9 @@ theorem prefix_error (p N a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   let U := unit (clock p b)
   have hu := unit_positive (Γ := Γ) (clock p b)
   have rows : Γ ⊢[PRAAx] termsDistance body G N X Y P U := by
-    refine .allI (.impI ?_)
+    ipra_enter [j] with [bs := hb]
     let s (u : PTm n) := Syn.shift u
     let Δ := lt (var 0) (s N)::Γ.map Fm.shift
-    have bs : Δ ⊢[PRAAx] le one (s b) := by simpa [Δ,s,Fm.shift,Syn.shift] using hb.shift.wk
-    have j : Δ ⊢[PRAAx] lt (var 0) (s N) := Prf.hyp0
     have z := prefix_row_error (s p) (s N) (var 0) (s a) (s b) bs j (le_trans (zero_lt_succ _) j)
     have uz := unit_positive (Γ := Δ) (clock (s p) (s b))
     have lo := mul_le_mul_right (unit (clock (s p) (s b))) (row_budget (var 0) (s N) (s a) (s b) j)

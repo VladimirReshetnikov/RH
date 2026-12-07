@@ -182,9 +182,7 @@ theorem original_Euler_integral_is_Gamma (z R B A : PTm n) (h : Γ ⊢[PRAAx] so
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 7)
     (GaussianEulerImproperName.name_regular z R B A (improper_source z R B A h))
     (original_gamma_regular z R B A h)
-  refine .allI ?_
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A) := by
-    simpa only [Fm.shift, Syn.shift, subst_source] using h.shift
+  ipra_enter with [shifted := h] using [subst_source]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal, Syn.shift,
     GaussianEulerImproperName.subst_data, GaussianGammaEulerInverseApproximationName.subst_gammaData,
     LeanProofs.IPRA.PTm.subst_num] using

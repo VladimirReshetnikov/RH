@@ -155,11 +155,7 @@ theorem whole_at (p q N c d : PTm n) (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[
 
 theorem original_literal_whole (N c d : PTm n) (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx]
     crossEquivalent nameF doubledF (data N c d) (doubledData N c d) := by
-  refine .allI (.allI ?_)
-  have hc' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift c)) := by
-    simpa [Fm.shift,Syn.shift,one] using hc.shift.shift
-  have hd' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift d)) := by
-    simpa [Fm.shift,Syn.shift,one] using hd.shift.shift
+  ipra_enter with [hc' := hc, hd' := hd] using [one]
   simpa only [crossEquivalent,Syn.shift,subst_data,subst_doubledData] using
     whole_at (var 1) (var 0) (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift c)) (Syn.shift (Syn.shift d)) hc' hd'
 

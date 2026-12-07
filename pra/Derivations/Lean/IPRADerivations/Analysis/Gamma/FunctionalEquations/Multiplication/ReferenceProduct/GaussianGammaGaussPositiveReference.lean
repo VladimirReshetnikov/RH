@@ -58,12 +58,11 @@ theorem body_at (N x i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
 
 theorem rows_cross (N x : PTm n) :
     Γ ⊢[PRAAx] equalRows gammaF G rightBody body N (data N x) (data N x) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let K := Syn.shift N
   let y := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i K :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i K := Prf.hyp0
   have h := GaussianGammaGaussPositiveReferenceRows.original_cross (succ i) (succ K)
     (zero_lt_succ i) (le_trans hi (le_succ_self K))
   have d := GaussianGammaRealValues.cross_right_data (body_at K y i hi).eqSymm h
@@ -72,12 +71,11 @@ theorem rows_cross (N x : PTm n) :
   simpa [equalRows,Syn.shift,Δ,K,y,i] using cross_symm _ _ _ _ e
 
 theorem regular_rows (N x : PTm n) : Γ ⊢[PRAAx] regularRows G body N (data N x) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let K := Syn.shift N
   let y := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i K :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i K := Prf.hyp0
   have c := equal_at gammaF G rightBody body K (data K y) (data K y) i (rows_cross K y) hi
   have reg : Δ ⊢[PRAAx] pointCN G (inst2 body i (data K y)) :=
     cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ c) c
@@ -99,12 +97,11 @@ private theorem row_at (p N x i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
     (congrAp2 G (.eqRefl _) (body_at N x i hi))
 
 private theorem nonnegative_rows (p N x : PTm n) : Γ ⊢[PRAAx] nonnegativeRows (rowF G body) p N (data N x) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let K := Syn.shift N
   let y := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i K :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i K := Prf.hyp0
   simpa [nonnegativeRows,Syn.shift,Δ,K,y,i] using
     GaussianRationalNonnegativeProducts.congr (row_at (Syn.shift p) K y i hi).eqSymm
       (GaussianGammaGaussPositiveReferenceRows.sample_nonnegative (Syn.shift p) (succ i) (succ K)
@@ -117,14 +114,13 @@ theorem nonnegative_at (p N x : PTm n) : Γ ⊢[PRAAx] nonnegative (ap2 nameF p 
     (GaussianRationalNonnegativeProducts.sample_nonnegative (rowF G body) t N (data N x) (nonnegative_rows t N x))
 
 private theorem lower_rows (N x : PTm n) : Γ ⊢[PRAAx] rowLower (rowF G body) N lowerDen (data N x) := by
-  refine .allI (.allI (.impI ?_))
+  ipra_enter [hi]
   let sh := fun t : PTm n => Syn.shift (Syn.shift t)
   let K := sh N
   let y := sh x
   let p : PTm (n+2) := var 1
   let i : PTm (n+2) := var 0
   let Δ := lt i K :: (Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i K := Prf.hyp0
   simpa [rowLower,rowLowerAt,Syn.shift,sh,Δ,K,y,i,p,lowerDen,two] using
     lower_congr (row_at p K y i hi).eqSymm (.eqRefl _)
       (GaussianGammaGaussPositiveReferenceRows.sample_lower p (succ i) (succ K) (zero_lt_succ i)

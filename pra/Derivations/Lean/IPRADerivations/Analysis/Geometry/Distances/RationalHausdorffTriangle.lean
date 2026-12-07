@@ -76,12 +76,8 @@ theorem coordinateRadius_triangle (x y z k A B C D : PTm n)
 theorem pointRadius_triangle (x y z d A B C D : PTm n)
     (hxy : Γ ⊢[PRAAx] pointRadius x y d A B) (hyz : Γ ⊢[PRAAx] pointRadius y z d C D) :
     Γ ⊢[PRAAx] pointRadius x z d (A * D + C * B) (B * D) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [first := hxy, second := hyz] using [subst_pointRadius]
   let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have first : Δ ⊢[PRAAx] pointRadius (Syn.shift x) (Syn.shift y) (Syn.shift d) (Syn.shift A) (Syn.shift B) := by
-    simpa only [Fm.shift, subst_pointRadius, Syn.shift] using hxy.shift.wk
-  have second : Δ ⊢[PRAAx] pointRadius (Syn.shift y) (Syn.shift z) (Syn.shift d) (Syn.shift C) (Syn.shift D) := by
-    simpa only [Fm.shift, subst_pointRadius, Syn.shift] using hyz.shift.wk
   have result := coordinateRadius_triangle (Syn.shift x) (Syn.shift y) (Syn.shift z) (var 0)
     (Syn.shift A) (Syn.shift B) (Syn.shift C) (Syn.shift D)
     (pointRadius_at _ _ _ _ _ _ first Prf.hyp0) (pointRadius_at _ _ _ _ _ _ second Prf.hyp0)
@@ -124,12 +120,8 @@ theorem originalCover_triangle (S T U d A B C D : PTm n)
     (hST : Γ ⊢[PRAAx] originalCover .left .right S T d A B)
     (hTU : Γ ⊢[PRAAx] originalCover .left .right T U d C D) :
     Γ ⊢[PRAAx] originalCover .left .right S U d (A * D + C * B) (B * D) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [first := hST, second := hTU] using [subst_originalCover]
   let Δ := lt (var 0) (length (Syn.shift S)) :: Γ.map Fm.shift
-  have first : Δ ⊢[PRAAx] originalCover .left .right (Syn.shift S) (Syn.shift T) (Syn.shift d) (Syn.shift A) (Syn.shift B) := by
-    simpa only [Fm.shift, subst_originalCover, Syn.shift] using hST.shift.wk
-  have second : Δ ⊢[PRAAx] originalCover .left .right (Syn.shift T) (Syn.shift U) (Syn.shift d) (Syn.shift C) (Syn.shift D) := by
-    simpa only [Fm.shift, subst_originalCover, Syn.shift] using hTU.shift.wk
   have result := hit_triangle (Syn.shift S) (Syn.shift T) (Syn.shift U) (Syn.shift d)
     (Syn.shift A) (Syn.shift B) (Syn.shift C) (Syn.shift D) (var 0)
     (originalCover_at .left .right _ _ _ _ _ _ first Prf.hyp0) second

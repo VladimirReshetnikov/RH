@@ -119,9 +119,7 @@ theorem ratio_log_diagonal (m N p : PTm n) (hm : Γ ⊢[PRAAx] le one m)
 theorem ratio_log_envelope (m N : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     diagonalEnvelope logF logF (data N (top m N)) (data one m) one N (num 18) := by
-  refine .allI ?_
-  have hm' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hm.shift
-  have hN' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hN.shift
+  ipra_enter with [hm' := hm, hN' := hN]
   simpa [diagonalEnvelope,sample,Syn.shift] using
     ratio_log_diagonal (Syn.shift m) (Syn.shift N) (var 0) hm' hN'
 

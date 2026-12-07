@@ -37,14 +37,12 @@ local notation "cd" => GaussianGammaZetaDirichletCofinal.data
 private theorem same_rows (N z R S B A J : PTm n) (hb : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] equalRows inverseF inverseF dirichletBody dirichletBody N
       (parameters (shifted z B) (R+one) B A) (parameters (shifted z B) (S+one) B J) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hd := hb] using [one]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
   let w := shifted (sh z) (sh B)
   let j : PTm (n+1) := succ (var 0)
   let d := inverseData w (sh B) j one
-  have hd : Δ ⊢[PRAAx] le one (sh B) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ,one] using hb.shift.wk
   have same := cross_refl inverseF d (inverse_regular w (sh B) j one (.andI hd (.andI (zero_lt_succ _) (le_refl one))))
   have e := cross_data_congr inverseF inverseF d
     (inst2 dirichletBody (var 0) (parameters w (sh R+one) (sh B) (sh A))) d

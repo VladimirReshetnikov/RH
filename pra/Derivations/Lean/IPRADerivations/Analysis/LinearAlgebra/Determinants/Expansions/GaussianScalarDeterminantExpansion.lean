@@ -83,18 +83,17 @@ theorem product_word_expansion (A B m w : PTm n) : Γ ⊢[PRAAx]
     GaussianScalarDeterminant.rawProduct (GaussianRationalMatrixFiniteSums.matrixProduct A B m) m w ≐ GaussianRationalTupleExpansion.tupleSum dotEntry m m (GaussianRationalMatrixFiniteSums.scalarData A B m w) := by
   have h : Γ ⊢[PRAAx] termsEqual GaussianScalarDeterminant.factorBody (GaussianRationalFubini.rowSumBody dotEntry) m
       (GaussianScalarDeterminant.factorData (GaussianRationalMatrixFiniteSums.matrixProduct A B m) m w) (pairT m (GaussianRationalMatrixFiniteSums.scalarData A B m w)) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hj]
     let A' := Syn.shift A
     let B' := Syn.shift B
     let m' := Syn.shift m
     let w' := Syn.shift w
-    have hj : lt (var 0) m' :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) m' := Prf.hyp0
     have hr := Foundations.RuntimePermutationWords.digit_bound m' w' (var 0) hj
     have e := (GaussianScalarDeterminant.factor_body_at (GaussianRationalMatrixFiniteSums.matrixProduct A' B' m') m' w' (var 0)).eqTrans
       ((GaussianRationalMatrixFiniteSums.product_lookup A' B' m' (Foundations.RuntimePermutationWords.digit m' w' (var 0)) (var 0) hr hj).eqTrans
         ((row_at A' B' m' w' (var 0)).eqSymm.eqTrans
           (GaussianRationalFubini.row_sum_at dotEntry (var 0) m' (GaussianRationalMatrixFiniteSums.scalarData A' B' m' w')).eqSymm))
-    simpa only [A',B',m',w',Syn.shift,GaussianScalarDeterminant.subst_factorData,GaussianRationalMatrixFiniteSums.subst_matrixProduct,GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using e
+    simpa [A',B',m',w',Syn.shift,GaussianScalarDeterminant.subst_factorData,GaussianRationalMatrixFiniteSums.subst_matrixProduct,GaussianRationalMatrixFiniteSums.subst_scalarData,subst_pairT] using e
   exact (GaussianRationalFiniteProduct.product_congr_bounded _ _ _ _ _ h).eqTrans (GaussianRationalTupleExpansion.full_expansion dotEntry m _)
 
 theorem product_word_expansion_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4

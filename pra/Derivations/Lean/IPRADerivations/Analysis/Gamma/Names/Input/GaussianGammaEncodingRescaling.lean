@@ -116,9 +116,7 @@ theorem cofinal_rescale (z R B E : PTm n) (h : Γ ⊢[PRAAx] source z R B) (hE :
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (GaussianGammaEulerApproximationName.name_regular _ _ _ (rescaled_source z R B E h hE))
     (GaussianGammaEulerApproximationName.name_regular z R B h)
-  refine .allI ?_
-  have bs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using h.andE₂.andE₁.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift E) := by simpa [Fm.shift,Syn.shift] using hE.shift
+  ipra_enter with [bs := h.andE₂.andE₁, es := hE]
   simpa only [GaussianNameConjugation.pointwiseEqual,Syn.shift,GaussianGammaEulerApproximationName.sample,
     GaussianGammaEulerApproximationName.subst_data,ComplexLogarithmRemainder.subst_scale,PTm.subst_mul] using
     cofinal_sample_rescale (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift E) bs es

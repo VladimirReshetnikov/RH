@@ -211,15 +211,10 @@ private theorem positive_error (t : PTm 2) (x A D N S C U : PTm n)
   let L := two * S * U + C * N * (D * D)
   let Q := D * D * U
   have rows : Γ ⊢[PRAAx] termsMajorized (shiftBody t) positiveBody N x q := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h, ha := hA, hd := hD, hu := hU] using [subst_rowBounds]
     let s (v : PTm n) := Syn.shift v
     let i : PTm (n + 1) := var 0
     let Δ := lt i (s N) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] rowBounds t (s x) (s A) (s D) (s N) (s S) (s C) (s U) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_rowBounds] using h.shift.wk
-    have ha : Δ ⊢[PRAAx] le one (s A) := by simpa [Δ, s, Fm.shift, Syn.shift] using hA.shift.wk
-    have hd : Δ ⊢[PRAAx] le one (s D) := by simpa [Δ, s, Fm.shift, Syn.shift] using hD.shift.wk
-    have hu : Δ ⊢[PRAAx] le one (s U) := by simpa [Δ, s, Fm.shift, Syn.shift] using hU.shift.wk
     have hi : Δ ⊢[PRAAx] lt (succ i) (succ (s N)) :=
       le_congr (succ_eq_add_one (succ i)).eqSymm (succ_eq_add_one (s N)).eqSymm (add_le_add_right one Prf.hyp0)
     have row := positive_row t (s x) (s A) (s D) (s S) (s C) (s U) i ha hd hu

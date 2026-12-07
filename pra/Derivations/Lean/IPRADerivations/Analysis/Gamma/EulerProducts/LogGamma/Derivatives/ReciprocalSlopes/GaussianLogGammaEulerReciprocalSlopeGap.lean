@@ -95,11 +95,9 @@ theorem interval_error (A B D neg R N r : PTm n) (h : Γ ⊢[PRAAx] source A B D
   let t := differenceBody (offB rowBody) reciprocalBody
   let m := budgetSum R zero one N r
   have hs : Γ ⊢[PRAAx] termsMajorized t budgetBody r (pairT x y) (budgetData R zero one N) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hh := h] using [subst_source]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s r) :: Γ.map Fm.shift
-    have hh : Δ ⊢[PRAAx] source (s A) (s B) (s D) (s neg) (s R) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_source] using h.shift.wk
     simpa only [Δ, s, Syn.shift, t, x, y, subst_pairT, subst_argument, subst_budgetData,
       ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, one] using
       row_majorized (s A) (s B) (s D) (s neg) (s R) (s N) (var 0) hh

@@ -157,12 +157,11 @@ theorem half_nonnegative_samples (m : PTm n) : Γ ⊢[PRAAx] .all
     (half_sample_positive (Γ := Γ.map Fm.shift) (Syn.shift m) (var 0))
 
 theorem exponent_real (c m : PTm n) (hc : Γ ⊢[PRAAx] axis c) : Γ ⊢[PRAAx] realSamples exponentF (exponentData c m) := by
-  refine .allI ?_
+  ipra_enter with [h := hc]
   let Δ := Γ.map Fm.shift
   let x := limitLogData (Syn.shift m)
   let p : PTm (n+1) := var 0
   let q := GaussianNamedBoundedProductObservation.clock constantF logF p (Syn.shift c) x
-  have h : Δ ⊢[PRAAx] axis (Syn.shift c) := by simpa [Δ,Fm.shift,Syn.shift] using hc.shift
   have eq := (GaussianNamedBoundedProductObservation.name_at (Γ := Δ) constantF logF p (Syn.shift c) x).eqTrans
     (qmul_congr (constant_at q (Syn.shift c)) (.eqRefl _))
   have a := RationalGaussianEmbedding.axis_multiply _ _ h

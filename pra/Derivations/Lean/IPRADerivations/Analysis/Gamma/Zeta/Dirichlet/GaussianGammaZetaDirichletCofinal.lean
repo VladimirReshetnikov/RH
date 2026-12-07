@@ -124,10 +124,9 @@ theorem observations (p q z R B A : PTm n) (hz : Γ ⊢[PRAAx] S z R B A) :
       (distance_symmetric _ _ _ _ (positive_product _ _ (unit_positive q) (unit_positive p)) rev)
 
 theorem regular (z R B A : PTm n) (hz : Γ ⊢[PRAAx] S z R B A) : Γ ⊢[PRAAx] pointCN nameF (data z R B A) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := hz]
   let sh (x : PTm n) := Syn.shift (Syn.shift x)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] S (sh z) (sh R) (sh B) (sh A) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hz.shift.shift
   simpa only [pointCN,GaussianEuclideanPointDistance.unit,unit,Δ,sh,Syn.shift, data,
     GaussianGammaZetaMellinDampedImproper.subst_parameters] using
     observations (var 1) (var 0) (sh z) (sh R) (sh B) (sh A) hs
@@ -166,11 +165,9 @@ theorem cutoff_rate (N z R B A h : PTm n) (hz : Γ ⊢[PRAAx] S z R B A)
   apply GaussianNamedLipschitzRate.independent_rate _ _ _ _ _ _ two (unit_positive h)
     (GaussianGammaZetaMellinDampedImproper.dirichlet_regular _ _ _ _ _
       (GaussianGammaZetaDirichletPowerOrder.shifted_source z R B A hz)) (regular z R B A hz)
-  refine .allI ?_
+  ipra_enter with [hs := hz, hc := hN]
   let sh (x : PTm n) := Syn.shift x
   let Δ := Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] S (sh z) (sh R) (sh B) (sh A) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hz.shift
-  have hc : Δ ⊢[PRAAx] le (block (sh A) (sh h)) (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hN.shift
   simpa [diagonalEnvelope,Syn.shift,sh,Δ,two,one,data,prefixData] using
     cutoff_diagonal (var 0) (sh N) (sh z) (sh R) (sh B) (sh A) (sh h) hs hc
 

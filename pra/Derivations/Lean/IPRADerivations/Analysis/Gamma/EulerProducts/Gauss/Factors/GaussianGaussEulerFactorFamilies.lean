@@ -74,20 +74,18 @@ theorem reference_exp_at (r m N : PTm n) : Γ ⊢[PRAAx]
 
 theorem shifted_exp_regular (z B m N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] regularRows negExpF shiftedExpBody m (shiftedData z B m N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h := hN] using [one]
   let sh (a : PTm n) := Syn.shift a
   let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ, sh, Fm.shift, Syn.shift, one] using hN.shift.wk
   simpa [Δ, sh, Syn.shift] using GaussianGammaCompactCutoffSplit.point_data_congr negExpF _ _
     (shifted_exp_at (Γ := Δ) (var 0) (sh z) (sh B) (sh m) (sh N)).eqSymm
     (negative_exponential_regular (shiftedNumerator (sh z) (sh B) (sh m) (var 0)) (sh B*sh m) (sh N) h)
 
 theorem reference_exp_regular (m N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] regularRows negExpF referenceExpBody m (pairT m N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h := hN] using [one]
   let sh (a : PTm n) := Syn.shift a
   let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ, sh, Fm.shift, Syn.shift, one] using hN.shift.wk
   simpa [Δ, sh, Syn.shift] using GaussianGammaCompactCutoffSplit.point_data_congr negExpF _ _
     (reference_exp_at (Γ := Δ) (var 0) (sh m) (sh N)).eqSymm
     (negative_exponential_regular (argument (var 0)) (sh m) (sh N) h)

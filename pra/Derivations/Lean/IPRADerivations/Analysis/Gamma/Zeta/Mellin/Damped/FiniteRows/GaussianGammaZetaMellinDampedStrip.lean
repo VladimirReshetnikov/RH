@@ -111,15 +111,9 @@ theorem decay_index_error (j p q z R D M N A C E H T : PTm n)
   let x := pairT j (stripData p z D M N A C E)
   let y := sampleData q M A C E (fixedData z D (succ j) one)
   have cells : Γ ⊢[PRAAx] termsDistance f g M x y (cost R H T) (unit q) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [zs := hz, ws := hw, ms := hM, qs := hq]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s M)::Γ.map Fm.shift
-    have zs : Δ ⊢[PRAAx] parameterSource (s z) (s R) (s D) (s H) := by
-      simpa [Δ,s,Fm.shift,Syn.shift] using hz.shift.wk
-    have ws : Δ ⊢[PRAAx] window (s A) (s C) (s E) (s H) (s T) := by
-      simpa [Δ,s,Fm.shift,Syn.shift] using hw.shift.wk
-    have ms : Δ ⊢[PRAAx] le one (s M) := by simpa [Δ,s,Fm.shift,Syn.shift] using hM.shift.wk
-    have qs : Δ ⊢[PRAAx] le (s q) (s p) := by simpa [Δ,s,Fm.shift,Syn.shift] using hq.shift.wk
     simpa only [Δ,s,x,y,f,g,Syn.shift,subst_pairT,GaussianGammaZetaMellinStrip.subst_data,
       GaussianCompactRiemannName.subst_sampleData,GaussianEulerPositiveScalingIntegrand.subst_fixedData,
       GaussianGammaZetaMellinDampedPoint.subst_cost,GaussianCoefficientNameBounds.subst_unit,
@@ -138,15 +132,9 @@ theorem quadrature_error (p q z R D M N A C E H T : PTm n)
   let x := transposedData p z D M N A C E
   let y := stripData q z D M N A C E
   have rows : Γ ⊢[PRAAx] termsDistance transposedBody dampedBody N x y (C*cost R H T) (E*unit q) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [zs := hz, ws := hw, ms := hM, qs := hq]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s N)::Γ.map Fm.shift
-    have zs : Δ ⊢[PRAAx] parameterSource (s z) (s R) (s D) (s H) := by
-      simpa [Δ,s,Fm.shift,Syn.shift] using hz.shift.wk
-    have ws : Δ ⊢[PRAAx] window (s A) (s C) (s E) (s H) (s T) := by
-      simpa [Δ,s,Fm.shift,Syn.shift] using hw.shift.wk
-    have ms : Δ ⊢[PRAAx] le one (s M) := by simpa [Δ,s,Fm.shift,Syn.shift] using hM.shift.wk
-    have qs : Δ ⊢[PRAAx] le (s q) (s p) := by simpa [Δ,s,Fm.shift,Syn.shift] using hq.shift.wk
     have left := decay_index_error (var 0) (s p) (s q) (s z) (s R) (s D) (s M) (s N) (s A) (s C) (s E)
       (s H) (s T) zs ws ms qs
     have right := damped_index_at (Γ := Δ) (var 0) (s q) (s z) (s D) (s M) (s N) (s A) (s C) (s E)

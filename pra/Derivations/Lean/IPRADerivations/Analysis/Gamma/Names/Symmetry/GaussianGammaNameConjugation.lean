@@ -40,8 +40,7 @@ theorem raw_sample_covariance (p z R B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) 
 theorem raw_covariance (z R B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     GaussianNameConjugation.covariance GaussianGammaWeierstrassFiniteName.rawF GaussianGammaWeierstrassFiniteName.rawF
       (GaussianGammaWeierstrassFiniteName.data z R B N) (GaussianGammaWeierstrassFiniteName.data (conjugate z) R B N) := by
-  refine .allI ?_
-  have bs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using hB.shift
+  ipra_enter with [bs := hB]
   simpa only [GaussianNameConjugation.covariance,Syn.shift,GaussianGammaWeierstrassFiniteName.subst_data,
     GaussianRationalReciprocal.subst_conjugate] using
     raw_sample_covariance (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) bs
@@ -63,9 +62,7 @@ theorem constant_name_conjugate (q r : PTm n) (e : Γ ⊢[PRAAx] point q ≐ r) 
     crossEquivalent (GaussianNameConjugation.nameF constantF) constantF q r := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (GaussianNameConjugation.regular _ _ (constant_regular q)) (constant_regular r)
-  refine .allI ?_
-  have es : Γ.map Fm.shift ⊢[PRAAx] point (Syn.shift q) ≐ Syn.shift r := by
-    simpa [Fm.shift,Syn.shift] using e.shift
+  ipra_enter with [es := e]
   simpa only [GaussianNameConjugation.pointwiseEqual,Syn.shift] using
     constant_sample_conjugate (var 0) (Syn.shift q) (Syn.shift r) es
 
@@ -153,8 +150,7 @@ theorem cofinal_conjugate (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ 
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ one
     (GaussianNameConjugation.regular _ _ (GaussianGammaWeierstrassLimit.limit_regular z R B h))
     (GaussianGammaWeierstrassLimit.limit_regular (conjugate z) R B (GaussianGammaFiniteConjugation.source_conjugate z R B h))
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,GaussianGammaWeierstrassLimit.sample,
     GaussianGammaWeierstrassConvergence.subst_data,GaussianRationalReciprocal.subst_conjugate,
     one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using

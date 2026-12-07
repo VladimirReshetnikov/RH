@@ -49,9 +49,7 @@ theorem reference_source (r m : PTm n) (hr : Γ ⊢[PRAAx] le one r) (hm : Γ �
   have radius : Γ ⊢[PRAAx] bounded (scale r oneCode) (one*m) :=
     le_congr (scaled_one_norm r).eqSymm (by ipra_ring) (le_mul_mono hm hm)
   refine .andI (.andI (le_refl one) (.andI hM radius)) (.andI (le_refl one) (.andI hM ?_))
-  refine .allI (.impI ?_)
-  have hr' : le (var 0) (two*one) :: Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift r) := by
-    simpa [Fm.shift,Syn.shift,one] using hr.shift.wk
+  ipra_enter [hin] with [hr' := hr] using [one]
   simpa [poleGuard,Syn.shift,one,two] using reference_pole_at (Syn.shift r) (Syn.shift m) (var 0) hr'
 
 theorem shifted_reference_source (r m : PTm n) (hr : Γ ⊢[PRAAx] lt r m) :

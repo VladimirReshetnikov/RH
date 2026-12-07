@@ -67,17 +67,12 @@ theorem last_row_product (A m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) : 
   have small : Γ ⊢[PRAAx] p+q ≐ m := (eq_add_of_le ((succ_monus_succ p m).eqSymm.eqTrans hp)).eqSymm
   have full : Γ ⊢[PRAAx] succ p+q ≐ succ m := (succ_add p q).eqTrans (congrSucc small)
   have retained : Γ ⊢[PRAAx] retainedValues factorBody factorBody (p+q) p x y := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi] with [hp' := hp, s := small] using [subst_lt, ConciseIPRA.PTm.subst_succ, Fm.subst_eq]
     let A' := Syn.shift A
     let m' := Syn.shift m
     let p' := Syn.shift p
     let d' := Syn.shift d
     let Δ := lt (var 0) (Syn.shift (p+q)) :: Γ.map Fm.shift
-    have hp' : Δ ⊢[PRAAx] lt p' (succ m') := by
-      simpa only [Δ,p',m',Fm.shift,Syn.shift,subst_lt,ConciseIPRA.PTm.subst_succ] using hp.shift.wk
-    have s : Δ ⊢[PRAAx] Syn.shift (p+q) ≐ m' := by
-      simpa only [Δ,m',Fm.shift,Syn.shift,Fm.subst_eq] using small.shift.wk
-    have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (p+q)) := Prf.hyp0
     simpa only [Δ,A',m',p',d',x,y,Syn.shift,GaussianScalarDeterminant.subst_factorData,subst_minorTable,
       LeanProofs.IPRA.Foundations.RuntimePermutationInsertion.subst_insertedWord,ConciseIPRA.PTm.subst_succ] using
       retained_factor A' m' p' d' (var 0) hp' (lt_congr (.eqRefl _) s hi)

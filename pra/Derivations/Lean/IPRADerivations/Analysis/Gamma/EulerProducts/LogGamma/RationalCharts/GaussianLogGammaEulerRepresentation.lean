@@ -240,16 +240,10 @@ theorem residual_rows_cross (A B D neg a b d sign N : PTm n)
     (h : Γ ⊢[PRAAx] source A D neg) (k : Γ ⊢[PRAAx] source a d sign)
     (e : Γ ⊢[PRAAx] sameValue A B D neg a b d sign) :
     Γ ⊢[PRAAx] equalRows G G residualBody residualBody N (rowData A B D neg) (rowData a b d sign) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h, ks := k, es := e] using [subst_source, subst_sameValue]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
   let j : PTm (n+1) := succ (var 0)
-  have hs : Δ ⊢[PRAAx] source (sh A) (sh D) (sh neg) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_source] using h.shift.wk
-  have ks : Δ ⊢[PRAAx] source (sh a) (sh d) (sh sign) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_source] using k.shift.wk
-  have es : Δ ⊢[PRAAx] sameValue (sh A) (sh B) (sh D) (sh neg) (sh a) (sh b) (sh d) (sh sign) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_sameValue] using e.shift.wk
   have hj : Δ ⊢[PRAAx] le one j := le_of_eq_add (d := var 0) (by dsimp only [j]; ipra_ring)
   have agree := logarithm_cross (sh A+j*sh D) (sh B) (sh D*j) (sh neg) (sh a+j*sh d) (sh b) (sh d*j) (sh sign)
     (shifted_source _ _ _ _ hs hj) (shifted_source _ _ _ _ ks hj) (shifted_coordinates _ _ _ _ _ _ _ _ j es)

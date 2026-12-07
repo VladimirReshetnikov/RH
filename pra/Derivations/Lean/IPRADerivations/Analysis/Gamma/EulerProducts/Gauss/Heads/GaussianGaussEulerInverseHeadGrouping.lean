@@ -72,12 +72,9 @@ theorem shifted_inverse_unit (z R B m a d N : PTm n) (h : Γ ⊢[PRAAx] source z
     Γ ⊢[PRAAx] qmul (shiftedHeads z B m N) (shiftedInverses z B m N) ≐ qone := by
   let x := shiftedData z B m N
   have rows : Γ ⊢[PRAAx] oneTerms (multiplyBody shiftedHeadBody shiftedInverseBody) m x := by
-    refine .allI (.impI ?_)
+    ipra_enter [hr] with [hs := h]
     let sh (u : PTm n) := Syn.shift u
     let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift] using h.shift.wk
-    have hr : Δ ⊢[PRAAx] lt (var 0) (sh m) := Prf.hyp0
     have hc := GaussianGammaGaussShiftedProduct.row_source (sh z) (sh R) (sh B) (sh m) (var 0) (sh a) (sh d) hs hr
     have eq := qmul_congr (shifted_head_at (Γ := Δ) (var 0) (sh z) (sh B) (sh m) (sh N))
       (shifted_inverse_at (var 0) (sh z) (sh B) (sh m) (sh N))
@@ -90,11 +87,10 @@ theorem reference_inverse_unit (m N : PTm n) :
     Γ ⊢[PRAAx] qmul (referenceHeads m N) (referenceInverses m N) ≐ qone := by
   let x := pairT m N
   have rows : Γ ⊢[PRAAx] oneTerms (multiplyBody referenceHeadBody referenceInverseBody) m x := by
-    refine .allI (.impI ?_)
+    ipra_enter [hr]
     let M := Syn.shift m
     let K := Syn.shift N
     let Δ := lt (var 0) M :: Γ.map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt (var 0) M := Prf.hyp0
     have hc := GaussianGammaGaussReferenceProduct.row_source (var 0) M hr
     have eq := qmul_congr (reference_head_at (Γ := Δ) (var 0) M K) (reference_inverse_at (var 0) M K)
     have step := eq.eqTrans (head_inverse_unit _ _ _ _ _ K hc)

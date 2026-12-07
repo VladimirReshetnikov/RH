@@ -124,19 +124,11 @@ theorem original_rate (f g K : PR 2) (p x y z E N : PTm n)
   apply GaussianNamedLipschitzRate.independent_rate _ _ _ _ _ _ (num 6) (unit_positive p)
     (GaussianGammaNegativeIntervalNamedInverseFactor.name_regular f x E N hf)
     (GaussianGammaNegativeIntervalNamedInverseFactor.name_regular g y E N hg)
-  refine .allI ?_
+  ipra_enter with [hF := hf, hG := hg, hE := he, hS := hs] using [GaussianNamedEulerUnitTime.subst_source,
+    GaussianNameEquivalence.subst_crossEquivalent, GaussianNamedDifference.subst_data,
+    GaussianExponentialSmallPerturbation.subst_smallSamples, GaussianCoefficientNameBounds.subst_unit, one,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let sh (t : PTm n) := Syn.shift t
-  have hF : Γ.map Fm.shift ⊢[PRAAx] source f (sh x) (sh E) := by
-    simpa only [Fm.shift,GaussianNamedEulerUnitTime.subst_source,Syn.shift,sh] using hf.shift
-  have hG : Γ.map Fm.shift ⊢[PRAAx] source g (sh y) (sh E) := by
-    simpa only [Fm.shift,GaussianNamedEulerUnitTime.subst_source,Syn.shift,sh] using hg.shift
-  have hE : Γ.map Fm.shift ⊢[PRAAx]
-      crossEquivalent (GaussianNamedDifference.nameF g f) K (GaussianNamedDifference.data (sh y) (sh x)) (sh z) := by
-    simpa only [Fm.shift,GaussianNameEquivalence.subst_crossEquivalent,GaussianNamedDifference.subst_data,Syn.shift,sh] using he.shift
-  have hS : Γ.map Fm.shift ⊢[PRAAx] smallSamples K (sh z) one (unit (sh p)) := by
-    simpa only [Fm.shift,GaussianExponentialSmallPerturbation.subst_smallSamples,
-      GaussianCoefficientNameBounds.subst_unit,one,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero,Syn.shift,sh] using hs.shift
   simpa only [diagonalEnvelope,Syn.shift,sh,GaussianNamedUnitIntervalRationalLift.subst_data,
     GaussianCoefficientNameBounds.subst_unit,subst_gain,PTm.subst_num] using
     original_diagonal f g K (sh p) (var 0) (sh x) (sh y) (sh z) (sh E) (sh N) hF hG hE hS

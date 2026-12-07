@@ -192,11 +192,8 @@ theorem original_cutoff_rate (A B D neg R N : PTm n) (h : Γ ⊢[PRAAx] source A
   apply independent_rate nameF slopeF (data A B D neg R) (slopeData A B D neg N) (R + one) N (num 8)
     hN (regular A B D neg R h)
     (GaussianLogGammaEulerReciprocalSlope.regular A B D neg N hN)
-  refine .allI ?_
+  ipra_enter with [hs := h, hNs := hN] using [subst_source]
   let s (a : PTm n) := Syn.shift a
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (s A) (s B) (s D) (s neg) (s R) := by
-    simpa only [s, Fm.shift, Syn.shift, subst_source] using h.shift
-  have hNs : Γ.map Fm.shift ⊢[PRAAx] le one (s N) := by simpa [Fm.shift, s, Syn.shift] using hN.shift
   simpa only [diagonalEnvelope, subst_data, Syn.shift, s, PTm.subst_add, one,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, PTm.subst_num,
     GaussianNamedDifference.subst_data, GaussianPositiveRationalLogarithm.subst_data,

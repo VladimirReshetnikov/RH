@@ -73,9 +73,8 @@ theorem vector_embedding (m d L x y : PTm n) : Γ ⊢[PRAAx]
   let G := GaussianWeightedMonomialBasis.evaluationBody
   let W := GaussianWeightedMonomialBasis.evaluationData m d L (embed x) (embed y)
   apply sequence_equal coefficientBody G (count m d L) (vector m d L x y) W
-  refine .allI (.impI ?_)
+  ipra_enter [hr]
   let Δ := lt (var 0) (count (Syn.shift m) (Syn.shift d) (Syn.shift L)) :: Γ.map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt (var 0) (count (Syn.shift m) (Syn.shift d) (Syn.shift L)) := Prf.hyp0
   have actual := embedded_lookup (Syn.shift m) (Syn.shift d) (Syn.shift L) (Syn.shift x) (Syn.shift y) (var 0) hr
   have left := sequence_decode coefficientBody (x := vector (Syn.shift m) (Syn.shift d) (Syn.shift L) (Syn.shift x) (Syn.shift y)) hr
   have right := sequence_decode G (x := GaussianWeightedMonomialBasis.evaluationData (Syn.shift m) (Syn.shift d)

@@ -77,14 +77,10 @@ theorem grid_bound (p z R D k b N : PTm n)
   let B := b*unit p
   have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ hb (unit_positive p)
   have cells : Γ ⊢[PRAAx] termsDistance body constantBody N x qzero V B := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [coeff := h, bpos := hb, Nbound := hN] using [one]
     let s (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (s N)::Γ.map Fm.shift
-    have coeff : Δ ⊢[PRAAx] GaussianEulerLowerPowerCoefficients.source (s z) (s R) (s D) (succ (s k)) := by
-      simpa [Δ,s,Fm.shift,Syn.shift] using h.shift.wk
-    have bpos : Δ ⊢[PRAAx] le one (s b) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hb.shift.wk
-    have Nbound : Δ ⊢[PRAAx] le (s N) (s b) := by simpa [Δ,s,Fm.shift,Syn.shift] using hN.shift.wk
     have right : Δ ⊢[PRAAx] le (succ i) (s b) := le_trans Prf.hyp0 Nbound
     have admit : Δ ⊢[PRAAx] GaussianEulerLowerPowerOrder.source (s z) (s R) (s D) (succ (s k)) (succ i) (s b) :=
       .andI coeff (.andI (.andI (zero_lt_succ i) bpos) right)

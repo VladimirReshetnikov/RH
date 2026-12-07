@@ -52,9 +52,7 @@ private theorem no_pole_at (z B k : PTm n) (h : Γ ⊢[PRAAx] poleFree z B) :
 
 theorem shifted_pole_free (z B : PTm n) (h : Γ ⊢[PRAAx] poleFree z B) :
     Γ ⊢[PRAAx] poleFree (shifted z B) B := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] poleFree (Syn.shift z) (Syn.shift B) := by
-    simpa only [Fm.shift,subst_poleFree,Syn.shift] using h.shift
+  ipra_enter with [hs := h] using [subst_poleFree]
   have h' : Γ.map Fm.shift ⊢[PRAAx]
       equal (translated (shifted (Syn.shift z) (Syn.shift B)) (Syn.shift B) (var 0)) zeroCode ⟶ .bot := by
     refine .impI (.impE (no_pole_at (Syn.shift z) (Syn.shift B) (succ (var 0)) hs).wk ?_)
@@ -111,12 +109,10 @@ private theorem shifted_constant (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
       (ofGaussian (shifted z B) B) (shiftData (ofGaussian z B)) := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _ (constant_regular _)
     (GaussianEulerNamedShiftInput.regular constantF _ (constant_regular _))
-  refine .allI ?_
+  ipra_enter with [hD := hB] using [subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let p : PTm (n+1) := var 0
   let u := Syn.shift z
   let D := Syn.shift B
-  have hD : Γ.map Fm.shift ⊢[PRAAx] le one D := by
-    simpa only [Fm.shift,subst_le,Syn.shift,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,D] using hB.shift
   have right := (GaussianEulerNamedShiftInput.sample_at (Γ := Γ.map Fm.shift) constantF p (ofGaussian u D)).eqTrans
     ((qadd_congr (constant_at _ _) (.eqRefl _)).eqTrans (rational_successor u D hD))
   simpa only [GaussianNameConjugation.pointwiseEqual,Syn.shift,GaussianRationalHorner.subst_ofGaussian,

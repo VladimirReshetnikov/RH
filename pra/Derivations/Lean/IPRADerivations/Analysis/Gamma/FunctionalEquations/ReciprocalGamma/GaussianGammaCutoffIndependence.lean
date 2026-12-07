@@ -65,9 +65,7 @@ theorem prefix_distance (p z R B N D : PTm n) (h : Γ ⊢[PRAAx] source z R B N)
 
 theorem cutoff_envelope (z R B N D : PTm n) (h : Γ ⊢[PRAAx] source z R B N) : Γ ⊢[PRAAx]
     GaussianValueNormalizerExtensionality.rawDiagonal nameF nameF (data z R B N) (data z R B (N+D)) (two*D) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,prefixLaw,sample,Syn.shift,
     GaussianGammaCutoffName.subst_data,PTm.subst_add,PTm.subst_mul,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     prefix_distance (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) (Syn.shift D) hs
@@ -82,12 +80,7 @@ theorem offset_equivalence (z R B N D : PTm n) (h : Γ ⊢[PRAAx] source z R B N
 
 theorem ordered_equivalence (z R B N M : PTm n) (h : Γ ⊢[PRAAx] source z R B N)
     (hNM : Γ ⊢[PRAAx] le N M) : Γ ⊢[PRAAx] crossEquivalent nameF nameF (data z R B N) (data z R B M) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source
-      (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift N)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
-  have hm : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift M)) := by
-    simpa [Fm.shift,Syn.shift] using hNM.shift.shift
+  ipra_enter with [hs := h, hm := hNM]
   have bound := GaussianNameEquivalence.cross_at nameF nameF _ _ (var 1) (var 0)
     (offset_equivalence _ _ _ _ (monus (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift N))) hs)
   simpa only [crossEquivalent,Syn.shift,GaussianGammaCutoffName.subst_data] using

@@ -45,13 +45,9 @@ theorem positive_margin_at (f : PR 2) (p x E N h : PTm n)
 theorem positive_margin_available (f : PR 2) (x E N h : PTm n)
     (hs : Γ ⊢[PRAAx] source f x E) (ha : Γ ⊢[PRAAx] apart f h N x) :
     Γ ⊢[PRAAx] marginAvailable f x E N (h+num 6) (fraction one (marginDenominator h)) := by
-  refine .allI ?_
+  ipra_enter with [hs' := hs, ha' := ha] using [GaussianNamedEulerUnitTime.subst_source]
   let Δ := Γ.map Fm.shift
   let sh (z : PTm n) := Syn.shift z
-  have hs' : Δ ⊢[PRAAx] source f (sh x) (sh E) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,GaussianNamedEulerUnitTime.subst_source] using hs.shift
-  have ha' : Δ ⊢[PRAAx] apart f (sh h) (sh N) (sh x) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using ha.shift
   simpa only [marginAvailable,Syn.shift,sh,PTm.subst_add,PTm.subst_num,
     GaussianPositiveRationalLogarithm.subst_fraction,GaussianGammaNegativeIntervalNamedApartness.subst_marginDenominator,
     one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using

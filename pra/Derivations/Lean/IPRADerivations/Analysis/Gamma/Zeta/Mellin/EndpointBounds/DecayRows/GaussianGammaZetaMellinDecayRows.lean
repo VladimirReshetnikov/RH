@@ -68,9 +68,8 @@ private theorem scaled_cross (E i a b : PTm n)
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (GaussianNamedNaturalScale.name_regular constantF E i (baseRadius a b) (radiusPoint a b) (base_input a b) hi)
     (constant_regular (radiusPoint (i*a) b))
-  refine .allI ?_
+  ipra_enter with [bs := hb]
   let s (x : PTm n) := Syn.shift x
-  have bs : Γ.map Fm.shift ⊢[PRAAx] le one (s b) := by simpa [Fm.shift,Syn.shift,s] using hb.shift
   simpa only [GaussianNameConjugation.pointwiseEqual,Syn.shift,s,scaledF,stageData,
     GaussianNamedNaturalScale.subst_data,GaussianDominantPairAlgebra.subst_radiusPoint,
     PTm.subst_mul] using (scaled_at (var 0) (s E) (s i) (s a) (s b) bs).eqTrans

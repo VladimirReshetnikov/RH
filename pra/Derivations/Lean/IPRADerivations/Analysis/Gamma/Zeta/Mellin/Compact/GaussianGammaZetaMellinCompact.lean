@@ -61,11 +61,9 @@ ipra_subst data
 private theorem power_samples (z R B a b H T : PTm n)
     (hz : Γ ⊢[PRAAx] C z R B H) (ha : Γ ⊢[PRAAx] domain a b H T) :
     Γ ⊢[PRAAx] sampleBound powerF (powerData z B a b) (majorant R H T) := by
-  refine .allI ?_
+  ipra_enter with [zs := hz, as' := ha]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have zs : Δ ⊢[PRAAx] C (s z) (s R) (s B) (s H) := by simpa [Δ,s,Fm.shift,Syn.shift] using hz.shift
-  have as' : Δ ⊢[PRAAx] domain (s a) (s b) (s H) (s T) := by simpa [Δ,s,Fm.shift,Syn.shift] using ha.shift
   simpa only [sampleBound,Syn.shift,s,GaussianEulerIntegrandName.subst_powerData,
     subst_majorant] using
     original_power_observation (var 0) (s z) (s R) (s B) (s H) (s T) (s a) (s b) zs as'

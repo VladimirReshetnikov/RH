@@ -237,9 +237,7 @@ theorem observation_identity (p q z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B
       (unit p+unit q) (unit p*unit q) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ (slackConstant R)
     (positive_product _ _ (unit_positive p) (unit_positive q))
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using h.shift
-  have inv : Γ.map Fm.shift ⊢[PRAAx] allLogInverse := by simpa [allLogInverse,Fm.shift,Syn.shift] using hi.shift
+  ipra_enter with [hs := h, inv := hi] using [allLogInverse]
   simpa only [GaussianRationalSlackRemoval.allSlack,GaussianRationalMetric.subst_qsub,subst_ap2,subst_leftLimitData,
     GaussianGammaC7Name.subst_sample,GaussianCoefficientNameBounds.subst_unit,subst_slackConstant,PTm.subst_add,PTm.subst_mul,Syn.shift] using
     observation_slack (Syn.shift p) (Syn.shift q) (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) hs inv
@@ -247,11 +245,7 @@ theorem observation_identity (p q z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B
 theorem original_C20_shift (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B)
     (hi : Γ ⊢[PRAAx] allLogInverse) : Γ ⊢[PRAAx]
     crossEquivalent leftLimitF nameF (leftLimitData z R B) (data z R B) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
-  have inv : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] allLogInverse := by
-    simpa [allLogInverse,Fm.shift,Syn.shift] using hi.shift.shift
+  ipra_enter with [hs := h, inv := hi] using [allLogInverse]
   simpa only [crossEquivalent,sample,subst_leftLimitData,GaussianGammaC7Name.subst_data,Syn.shift,unit,GaussianEuclideanPointDistance.unit] using
     observation_identity (var 1) (var 0) (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) hs inv
 

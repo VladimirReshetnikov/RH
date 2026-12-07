@@ -81,12 +81,9 @@ theorem row_lower_at (p r z R B m a d : PTm n) (h : Γ ⊢[PRAAx] source z R B m
 
 theorem row_lower (z R B m a d : PTm n) (h : Γ ⊢[PRAAx] source z R B m a d) :
     Γ ⊢[PRAAx] rowLower rowF m (rowDenominator R) (rowData z R B m d) := by
-  refine .allI (.allI (.impI ?_))
+  ipra_enter [hr] with [hs := h]
   let lift (t : PTm n) := Syn.shift (Syn.shift t)
   let Δ := lt (var 0) (lift m) :: (Γ.map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (lift z) (lift R) (lift B) (lift m) (lift a) (lift d) := by
-    simpa [Δ,lift,Fm.shift,Syn.shift] using h.shift.shift.wk
-  have hr : Δ ⊢[PRAAx] lt (var 0) (lift m) := Prf.hyp0
   simpa [Δ,lift,rowLower,rowLowerAt,Syn.shift] using
     row_lower_at (var 1) (var 0) (lift z) (lift R) (lift B) (lift m) (lift a) (lift d) hs hr
 

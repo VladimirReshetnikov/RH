@@ -75,13 +75,9 @@ private theorem sum_rescale (A B D neg k d N : PTm n) (h : Γ ⊢[PRAAx] source 
     (hk : Γ ⊢[PRAAx] le one k) (hd : Γ ⊢[PRAAx] k*D ≐ d) : Γ ⊢[PRAAx]
     crossEquivalent headSumF headSumF (headSumData (k*A) (k*B) d neg N) (headSumData A B D neg N) := by
   apply family_sum_cross rowF rowF rowBody rowBody (succ N) (rowData (k*A) (k*B) d neg) (rowData A B D neg)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h, hks := hk, hds := hd] using [source, GaussianRightHalfPlaneArgument.source]
   let s (v : PTm n) := Syn.shift v
   let Δ := lt (var 0) (s (succ N)) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (s A) (s D) (s neg) := by
-    simpa [Δ,s,Fm.shift,Syn.shift,source,GaussianRightHalfPlaneArgument.source] using h.shift.wk
-  have hks : Δ ⊢[PRAAx] le one (s k) := by simpa [Δ,s,Fm.shift,Syn.shift] using hk.shift.wk
-  have hds : Δ ⊢[PRAAx] (s k)*(s D) ≐ s d := by simpa [Δ,s,Fm.shift,Syn.shift] using hd.shift.wk
   simpa only [Δ,s,Syn.shift,GaussianLogGammaEulerHead.subst_rowData,PTm.subst_mul] using
     rescaled_row (s A) (s B) (s D) (s neg) (s k) (s d) (var 0) hs hks hds
 
@@ -149,15 +145,10 @@ theorem canonical_rescale (A B D neg k d : PTm n) (h : Γ ⊢[PRAAx] source A D 
     crossEquivalent cofinalF cofinalF (canonicalData (k*A) (k*B) d neg) (canonicalData A B D neg) := by
   apply equivalent_of_envelope _ _ _ _ (num 6)
     (canonical_regular _ _ _ _ (rescaled_source A D neg k d h hk hd)) (canonical_regular _ _ _ _ h)
-  refine .allI ?_
+  ipra_enter with [hs := h, ks := hk, ds := hd, ps := hpoint] using [source,
+    GaussianRightHalfPlaneArgument.source, argument, ZT.subst, ZT.ofNat]
   let Δ := Γ.map Fm.shift
   let s (v : PTm n) := Syn.shift v
-  have hs : Δ ⊢[PRAAx] source (s A) (s D) (s neg) := by
-    simpa [Δ,s,Fm.shift,Syn.shift,source,GaussianRightHalfPlaneArgument.source] using h.shift
-  have ks : Δ ⊢[PRAAx] le one (s k) := by simpa [Δ,s,Fm.shift,Syn.shift] using hk.shift
-  have ds : Δ ⊢[PRAAx] (s k)*(s D) ≐ s d := by simpa [Δ,s,Fm.shift,Syn.shift] using hd.shift
-  have ps : Δ ⊢[PRAAx] argument ((s k)*(s A)) ((s k)*(s B)) (s d) (s neg) ≐ argument (s A) (s B) (s D) (s neg) := by
-    simpa [Δ,s,Fm.shift,Syn.shift,argument,ZT.subst,ZT.ofNat] using hpoint.shift
   simpa only [Δ,s,Syn.shift,canonicalData,GaussianLogGammaEulerCofinal.subst_data,
     GaussianLogGammaEulerResidualRadius.subst_radius,PTm.subst_mul,PTm.subst_num] using
     cofinal_diagonal (var 0) (s A) (s B) (s D) (s neg) (s k) (s d) hs ks ds ps

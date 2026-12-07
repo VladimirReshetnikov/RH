@@ -152,10 +152,8 @@ theorem recurrence (A B D neg : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
   apply equivalent_of_envelope _ _ _ _ (num 41)
     (name_regular C C _ _ (canonical_regular _ _ _ _ (shift_source A D neg h)) (canonical_regular A B D neg h))
     (GaussianRightHalfPlaneLogarithm.regular A B D neg h)
-  refine .allI ?_
+  ipra_enter with [hs := h] using [source, GaussianRightHalfPlaneArgument.source]
   let s (a : PTm n) := Syn.shift a
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (s A) (s D) (s neg) := by
-    simpa [Fm.shift,Syn.shift,s,source,GaussianRightHalfPlaneArgument.source] using h.shift
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,s,PTm.subst_add,
     GaussianNamedDifference.subst_data,GaussianLogGammaEulerCofinal.subst_canonicalData,
     GaussianRightHalfPlaneLogarithm.subst_data,LeanProofs.IPRA.PTm.subst_num] using

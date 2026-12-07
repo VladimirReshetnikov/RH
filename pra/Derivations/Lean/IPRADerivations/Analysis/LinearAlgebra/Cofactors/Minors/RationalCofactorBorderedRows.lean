@@ -171,13 +171,11 @@ theorem retained_repeated_cell (P d i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (lengt
 theorem retained_repeated (P d i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length P))
     (hb : Γ ⊢[PRAAx] neg (bit (bestRow P d) i ≐ ConciseIPRA.PTm.zero)) : Γ ⊢[PRAAx]
     repeatedLastRow (bordered P d i) (rank P d) (insertionPosition P d i) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ih := hi, bh := hb]
   let a := Syn.shift P
   let b := Syn.shift d
   let c := Syn.shift i
   let Δ := lt (var 0) (succ (rank a b)) :: Γ.map Fm.shift
-  have ih : Δ ⊢[PRAAx] lt c (length a) := by simpa [Δ,a,c,Fm.shift,Syn.shift] using hi.shift.wk
-  have bh : Δ ⊢[PRAAx] neg (bit (bestRow a b) c ≐ ConciseIPRA.PTm.zero) := by simpa [Δ,a,b,c,Fm.shift,Syn.shift] using hb.shift.wk
   simpa [Δ,a,b,c,Fm.shift,Syn.shift] using value_equal_of_code (retained_repeated_cell a b c (var 0) ih bh Prf.hyp0)
 
 theorem retained_determinant_zero (P d i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length P))

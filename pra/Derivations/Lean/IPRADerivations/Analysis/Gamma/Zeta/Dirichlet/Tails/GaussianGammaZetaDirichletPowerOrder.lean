@@ -122,10 +122,8 @@ theorem original_square_order (z R B A a b : PTm n) (h : Γ ⊢[PRAAx] S z R B A
     (GaussianEulerLowerPowerCoefficients.real_multiplier_bound _ _ _ _ left.andE₁)
   have iy := product_input W (fraction two A) a b (.andI hl ht) bound
   have input_order : Γ ⊢[PRAAx] sampleOrder inputF inputF X Y := by
-    refine .allI ?_
+    ipra_enter with [hs := h, tt := ht]
     let sh (t : PTm n) := Syn.shift t
-    have hs : Γ.map Fm.shift ⊢[PRAAx] S (sh z) (sh R) (sh B) (sh A) := by simpa [Fm.shift,sh,Syn.shift] using h.shift
-    have tt : Γ.map Fm.shift ⊢[PRAAx] le (sh a) (sh b) := by simpa [Fm.shift,sh,Syn.shift] using ht.shift
     simpa [sampleOrder,X,Y,rightData,sh,Syn.shift,one,two] using
       sample_order_at (var 0) (sh z) (sh R) (sh B) (sh A) (sh a) (sh b) hs tt
   have order := GaussianSignedNameExponentialOrder.original_signed_name_order inputF inputF E X Y ix iy

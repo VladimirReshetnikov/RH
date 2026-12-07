@@ -72,15 +72,13 @@ theorem grouped_normalization (z B m N : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h
     Γ ⊢[PRAAx] grouped z B m (succ N) ≐ qmul (power (naturalPoint (fact N)) m) (shiftedHeads z B m N) := by
   have same : Γ ⊢[PRAAx] termsEqual shiftedBody (scaledBody shiftedHeadBody) m
       (shiftedData z B m (succ N)) (pairT (naturalPoint (fact N)) (shiftedData z B m N)) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hb := hB, hM := hm] using [one]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let a := Syn.shift z
     let b := Syn.shift B
     let M := Syn.shift m
     let L := Syn.shift N
     let w := shiftedNumerator a b M (var 0)
-    have hb : Δ ⊢[PRAAx] le one b := by simpa [Δ,b,Fm.shift,Syn.shift,one] using hB.shift.wk
-    have hM : Δ ⊢[PRAAx] le one M := by simpa [Δ,M,Fm.shift,Syn.shift,one] using hm.shift.wk
     have e := (shifted_at (Γ := Δ) (var 0) a b M (succ L)).eqTrans
       (denominator_normalization w (b*M) L (positive_product _ _ hb hM))
     have f := (scaled_at (Γ := Δ) shiftedHeadBody (var 0) (naturalPoint (fact L)) (shiftedData a b M L)).eqTrans

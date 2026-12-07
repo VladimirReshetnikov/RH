@@ -59,21 +59,11 @@ theorem original_modulus_at (z R B N Q a C E T p q t u A D : PTm n)
   let V := rateDenominator D s v
   have hV := GaussianNamedInverseRate.denominator_positive D s v hD
   have rows : Γ ⊢[PRAAx] termsDistance rawBody rawBody N x y K V := by
-    refine .allI (.impI ?_)
+    ipra_enter [hc] with [hs := h, hDs := hD, ht' := ht, hu' := hu, hd' := hd] using [one]
     let sh (j : PTm n) := Syn.shift j
     let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
     let i : PTm (n+1) := var 0
     let c := succ i
-    have hs : Δ ⊢[PRAAx] intervalSource (sh z) (sh R) (sh B) (sh a) (sh C) (sh E) (sh T) := by
-      simpa [Fm.shift,Syn.shift,Δ,sh] using h.shift.wk
-    have hDs : Δ ⊢[PRAAx] le one (sh D) := by simpa [Fm.shift,Syn.shift,Δ,sh,one] using hD.shift.wk
-    have ht' : Δ ⊢[PRAAx] inside (sh a) (sh C) (sh E) (sh t) := by
-      simpa [Fm.shift,Syn.shift,Δ,sh] using ht.shift.wk
-    have hu' : Δ ⊢[PRAAx] inside (sh a) (sh C) (sh E) (sh u) := by
-      simpa [Fm.shift,Syn.shift,Δ,sh] using hu.shift.wk
-    have hd' : Δ ⊢[PRAAx] distanceBounded (value (sh t)) (value (sh u)) (sh A) (sh D) := by
-      simpa [Fm.shift,Syn.shift,Δ,sh] using hd.shift.wk
-    have hc : Δ ⊢[PRAAx] le c (sh N) := Prf.hyp0
     have source : Δ ⊢[PRAAx] GaussianEulerDampedCompactName.source (sh z) (sh R) (sh B) c one
         (sh a) (sh C) (sh E) (sh T) :=
       .andI hs (.andI (zero_lt_succ i) (le_refl one))
@@ -119,17 +109,9 @@ private theorem local_rate (z R B N Q a C E T t u A D : PTm n)
     (hd : Γ ⊢[PRAAx] distanceBounded (value t) (value u) A D) : Γ ⊢[PRAAx]
     independentRate (evaluatorName evaluatorF) (evaluatorName evaluatorF)
       (nameData t (data z B N Q)) (nameData u (data z B N Q)) (lipschitz N R E T*A) D := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h' := h, hQ' := hQ, hD' := hD, ht' := ht, hu' := hu, hd' := hd] using [one]
   let sh (j : PTm n) := Syn.shift (Syn.shift j)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have h' : Δ ⊢[PRAAx] intervalSource (sh z) (sh R) (sh B) (sh a) (sh C) (sh E) (sh T) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using h.shift.shift
-  have hQ' : Δ ⊢[PRAAx] le (sh N) (sh Q) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hQ.shift.shift
-  have hD' : Δ ⊢[PRAAx] le one (sh D) := by simpa [Fm.shift,Syn.shift,Δ,sh,one] using hD.shift.shift
-  have ht' : Δ ⊢[PRAAx] inside (sh a) (sh C) (sh E) (sh t) := by simpa [Fm.shift,Syn.shift,Δ,sh] using ht.shift.shift
-  have hu' : Δ ⊢[PRAAx] inside (sh a) (sh C) (sh E) (sh u) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hu.shift.shift
-  have hd' : Δ ⊢[PRAAx] distanceBounded (value (sh t)) (value (sh u)) (sh A) (sh D) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using hd.shift.shift
   have raw := original_modulus_at (sh z) (sh R) (sh B) (sh N) (sh Q) (sh a) (sh C) (sh E) (sh T) (var 1) (var 0)
     (sh t) (sh u) (sh A) (sh D) h' hQ' hD' ht' hu' hd'
   simpa only [independentRate,Δ,sh,Syn.shift,GaussianCompactRiemannName.subst_nameData,subst_data,subst_lipschitz,PTm.subst_mul] using

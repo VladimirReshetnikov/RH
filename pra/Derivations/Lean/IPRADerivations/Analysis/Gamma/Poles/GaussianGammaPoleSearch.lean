@@ -115,15 +115,12 @@ theorem zero_returns_pole (z R B : PTm n) (hs : Γ ⊢[PRAAx] source z R B)
 
 theorem returned_pole_gives_zero (z R B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h : Γ ⊢[PRAAx] hit z B (two*R)) :
     Γ ⊢[PRAAx] programZero GaussianGammaC7Name.nameF (GaussianGammaC7Name.data z R B) := by
-  refine .allI ?_
+  ipra_enter with [pos := hB, found := h] using [hit]
   let z' := Syn.shift z
   let r := Syn.shift R
   let b := Syn.shift B
   let C := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
-  have pos : C ⊢[PRAAx] le one b := by simpa [Fm.shift,Syn.shift,b] using hB.shift
-  have found : C ⊢[PRAAx] hit z' b (two*r) := by
-    simpa [Fm.shift,Syn.shift,hit,z',r,b] using h.shift
   have eq := GaussianGammaPoleZeros.C7_sample_zero_at_pole p z' r b (search z' b (two*r)) pos found.andE₁ found.andE₂
   have zbd : C ⊢[PRAAx] bounded qzero one (unit p) := by
     apply (GaussianRationalMetric.bounded_iff _ zeroCode one one _ (le_refl _) (unit_positive p)

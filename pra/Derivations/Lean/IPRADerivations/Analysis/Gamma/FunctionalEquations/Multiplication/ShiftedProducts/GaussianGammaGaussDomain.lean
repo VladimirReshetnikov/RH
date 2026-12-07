@@ -61,12 +61,9 @@ theorem shifted_pole_at (z R B m r a d j : PTm n)
 theorem shifted_pole_guard (z R B m r a d : PTm n) (hr : Γ ⊢[PRAAx] le r m)
     (h : Γ ⊢[PRAAx] poleGuard (scale m z) B a d (two*scaledRadius R m)) :
     Γ ⊢[PRAAx] poleGuard (shiftedNumerator z B m r) (B*m) a (d*m) (two*(R+one)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hr' := hr, hs := h] using [two, one]
   let sh (t : PTm n) := Syn.shift t
   let Δ := le (var 0) (two*(sh R+one)) :: Γ.map Fm.shift
-  have hr' : Δ ⊢[PRAAx] le (sh r) (sh m) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hr.shift.wk
-  have hs : Δ ⊢[PRAAx] poleGuard (scale (sh m) (sh z)) (sh B) (sh a) (sh d)
-      (two*scaledRadius (sh R) (sh m)) := by simpa [Δ,sh,Fm.shift,Syn.shift,two,one] using h.shift.wk
   have r := shifted_pole_at (sh z) (sh R) (sh B) (sh m) (sh r) (sh a) (sh d) (var 0)
     hr' (Prf.hyp0 : Δ ⊢[PRAAx] le (var 0) (two*(sh R+one))) hs
   simpa [poleGuard,Syn.shift,shiftedNumerator,sh,Δ,two,one] using r

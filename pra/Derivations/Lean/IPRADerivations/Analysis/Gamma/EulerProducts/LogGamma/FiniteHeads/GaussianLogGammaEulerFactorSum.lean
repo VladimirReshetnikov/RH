@@ -97,11 +97,9 @@ theorem integer_rows (N x : PTm n) : Γ ⊢[PRAAx] regularRows logF integerBody 
 
 theorem residual_rows (A B D neg N : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
     Γ ⊢[PRAAx] regularRows G residualBody N (rowData A B D neg) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [source, GaussianRightHalfPlaneArgument.source]
   let sh (a : PTm n) := Syn.shift a
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh A) (sh D) (sh neg) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ,source,GaussianRightHalfPlaneArgument.source] using h.shift.wk
   have r := GaussianRightHalfPlaneLogarithm.regular (sh A+succ (var 0)*sh D) (sh B) (sh D*succ (var 0))
     (sh neg) (residual_source (var 0) (sh A) (sh D) (sh neg) hs)
   simpa only [regularRows,Syn.shift,GaussianLogGammaEulerHead.subst_rowData,sh,Δ] using
@@ -110,13 +108,11 @@ theorem residual_rows (A B D neg N : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
 theorem factor_rows (A B D neg N : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
     Γ ⊢[PRAAx] equalRows G (addF logF G) (shiftBody rowBody) (mixedBody integerBody residualBody)
       N (rowData A B D neg) (rowData A B D neg) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [source, GaussianRightHalfPlaneArgument.source]
   let sh (a : PTm n) := Syn.shift a
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
   let x := rowData (sh A) (sh B) (sh D) (sh neg)
   let k : PTm (n+1) := succ (var 0)
-  have hs : Δ ⊢[PRAAx] source (sh A) (sh D) (sh neg) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ,source,GaussianRightHalfPlaneArgument.source] using h.shift.wk
   have factor := GaussianRightHalfPlaneLogarithmRescale.split_shift (sh A) (sh B) (sh D) (sh neg)
     k hs (zero_lt_succ _)
   have left : Δ ⊢[PRAAx] inst2 (shiftBody rowBody) (var 0) x ≐ P (sh A+k*sh D) (sh B) (sh D) (sh neg) := by
@@ -133,7 +129,7 @@ theorem factor_rows (A B D neg N : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
     have proof := Prf.eqCongr (Γ := Δ) (Ax := PRAAx) (addData (var 0) (var 1) : PTm 2)
       (σ := ![L k one,u]) (σ' := ![L k one,v]) (fun j => by fin_cases j; exact .eqRefl _; exact field)
     simpa only [GaussianNameArithmetic.subst_addData,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using proof
-  simpa only [equalRows,Syn.shift,GaussianLogGammaEulerHead.subst_rowData,sh,Δ,x] using
+  simpa [equalRows,Syn.shift,GaussianLogGammaEulerHead.subst_rowData,sh,Δ,x] using
     move_inputs G (addF logF G) left.eqSymm right.eqSymm factor
 
 theorem denominator_split (A B D neg N : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :

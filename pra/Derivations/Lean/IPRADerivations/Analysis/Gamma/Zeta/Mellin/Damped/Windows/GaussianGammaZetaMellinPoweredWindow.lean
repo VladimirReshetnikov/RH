@@ -113,15 +113,11 @@ theorem shared_source (p i N z R B A J S M : PTm n)
     (Γ ⊢[PRAAx] le (mesh p N R E T) M) → (Γ ⊢[PRAAx] source N p z R B A one
       (GaussianGammaCompactQuadratureBoundary.width q J S) E T G M) := by
   intro G k q E T hm
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hγ := hz, hJ' := hJ] using [GaussianEulerIntegralGammaIdentification.subst_source,
+    subst_le, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
   let j : PTm (n+1) := var 0
-  have hi : Δ ⊢[PRAAx] lt j (sh N) := Prf.hyp0
-  have hγ : Δ ⊢[PRAAx] GaussianEulerIntegralGammaIdentification.source (sh z) (sh R) (sh B) (sh A) := by
-    simpa only [Fm.shift,GaussianEulerIntegralGammaIdentification.subst_source,Syn.shift,sh,Δ] using hz.shift.wk
-  have hJ' : Δ ⊢[PRAAx] le one (sh J) := by
-    simpa only [Fm.shift,subst_le,Syn.shift,sh,Δ,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hJ.shift.wk
   let g := gainBudget (sh N) (sh z) (sh R) (sh B) (sh A)
   let t := cutoff (sh p) (sh N) g
   let e := denominator (sh i) (sh N) t (sh A) (sh R) (sh J) (sh S)

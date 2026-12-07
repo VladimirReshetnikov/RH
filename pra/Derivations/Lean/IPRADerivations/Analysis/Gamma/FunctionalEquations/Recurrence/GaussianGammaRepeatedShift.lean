@@ -221,8 +221,7 @@ theorem final_diagonal_error (p z R B E : PTm n) (h : Γ ⊢[PRAAx] source z R B
 theorem final_envelope (z R B E : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     GaussianValueNormalizerExtensionality.rawDiagonal GaussianGammaC7Name.nameF resultF
       (GaussianGammaC7Name.data z R B) (resultData z R B E) (finalError R E) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,GaussianGammaC7Name.sample,GaussianGammaC7Name.subst_data,
     subst_resultData,subst_finalError,Syn.shift] using final_diagonal_error (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift E) hs
 

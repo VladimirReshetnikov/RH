@@ -50,13 +50,12 @@ theorem forward_product (p N x : PTm n) :
   let t := bodyFor (rowF gammaF rightBody)
   let u := bodyFor G
   have hEq : Γ ⊢[PRAAx] termsEqual t u N (pairT p (data N x)) (pairT p (succ N)) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi]
     let P := Syn.shift p
     let K := Syn.shift N
     let y := Syn.shift x
     let i : PTm (n+1) := var 0
     let Δ := lt i K :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i K := Prf.hyp0
     have a := (body_at (Γ := Δ) (rowF gammaF rightBody) P i (data K y)).eqTrans (row_at gammaF rightBody P i (data K y))
     have b := (body_at (Γ := Δ) G P i (succ K)).eqTrans (GaussianGammaGaussReferenceProduct.row_at P i (succ K))
     have read := a.eqTrans (congrAp2 gammaF (.eqRefl _) (right_ascending_at K y i hi))

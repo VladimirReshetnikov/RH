@@ -104,10 +104,8 @@ private theorem difference_frozen_rate (f g : PR 2) (x y s k : PTm n)
 
 private theorem constant_sample_bound (a R : PTm n) (h : Γ ⊢[PRAAx] bounded a R one) :
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound constantF a R := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift a) (Syn.shift R) one := by
-    simpa only [Fm.shift, GaussianRationalMetric.subst_bounded, Syn.shift, one,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using h.shift
+  ipra_enter with [hs := h] using [GaussianRationalMetric.subst_bounded, one, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero]
   exact GaussianRationalReciprocal.bound_congr (constant_at (var 0) (Syn.shift a)).eqSymm (.eqRefl _) (.eqRefl _) hs
 
 private theorem sampled_step_bound (f g : PR 2) (x y M R k : PTm n)

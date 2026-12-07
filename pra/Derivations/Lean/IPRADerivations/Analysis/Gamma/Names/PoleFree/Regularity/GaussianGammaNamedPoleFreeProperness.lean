@@ -54,13 +54,10 @@ theorem enlarge_native (z R S B E D : PTm n) (h : Γ ⊢[PRAAx] nativeSource z R
   have disk : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (S*B) :=
     le_trans h.andE₁.andE₂.andE₂ (le_mul_mono (mul_le_mul_right B hRS) (mul_le_mul_right B hRS))
   refine .andI (.andI (le_trans h.andE₁.andE₁ hRS) (.andI h.andE₁.andE₂.andE₁ disk))
-    (.andI (le_refl one) (.andI (le_trans h.andE₂.andE₂.andE₁ hED) (.allI (.impI ?_))))
+    (.andI (le_refl one) (.andI (le_trans h.andE₂.andE₂.andE₁ hED) ?_))
+  ipra_enter [hin] with [hs := h, he := hED] using [one]
   let sh (t : PTm n) := Syn.shift t
   let Δ := le (var 0) (Syn.shift (two*S)) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] nativeSource (sh z) (sh R) (sh B) one (sh E) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift,one] using h.shift.wk
-  have he : Δ ⊢[PRAAx] le (sh E) (sh D) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hED.shift.wk
   simpa only [Δ,sh,Syn.shift,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     weaken_pole_at (sh z) (sh B) (sh E) (sh D) (var 0) he
       (every_pole_at (sh z) (sh R) (sh B) (sh E) (var 0) hs)

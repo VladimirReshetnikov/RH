@@ -115,10 +115,8 @@ theorem logarithm_real_samples (A D neg : PTm n) (h : Γ ⊢[PRAAx] source A D n
   have radial : Γ ⊢[PRAAx] realSamples RF (RD A zero D) :=
     GaussianNamedHalf.real logF (L X Y) (positive_log_samples X Y)
   have phase : Γ ⊢[PRAAx] realSamples AF (AD A zero neg) := by
-    refine .allI ?_
+    ipra_enter with [hg := h] using [subst_source]
     let Δ := Γ.map Fm.shift
-    have hg : Δ ⊢[PRAAx] source (Syn.shift A) (Syn.shift D) (Syn.shift neg) := by
-      simpa only [Δ,Fm.shift,Syn.shift,subst_source] using h.shift
     have e := phase_sample_zero (Γ := Δ) (var 0) (Syn.shift A) (Syn.shift neg) hg.andE₁.andE₂
     simpa only [Δ,realSamples,Syn.shift,GaussianRightHalfPlaneArgument.subst_data,ConciseIPRA.PTm.subst_zero] using
       (Prf.andI (canonical_congr e qzero_canonical) (axis_congr e.eqSymm axis_zero))
@@ -171,14 +169,12 @@ private theorem finite_residual_axis (k A D neg N : PTm n) (h : Γ ⊢[PRAAx] so
 
 theorem residual_real_samples (A D neg N : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
     Γ ⊢[PRAAx] realSamples residualF (sumData N (rowData A zero D neg)) := by
-  refine .allI ?_
+  ipra_enter with [hs := h] using [subst_source]
   let sh (a : PTm n) := Syn.shift a
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
   let x := rowData (sh A) zero (sh D) (sh neg)
   let k := GaussianFastValueCut.exponent (sh N) p
-  have hs : Δ ⊢[PRAAx] source (sh A) (sh D) (sh neg) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_source] using h.shift
   have e := GaussianNamedFiniteSumFamily.sample_at (Γ := Δ) G residualBody p (sh N) x
   have can := GaussianRationalFiniteSum.sum_canonical (Γ := Δ) (GaussianNamedFiniteSumFamily.body G residualBody) (sh N) (pairT k x)
   have ax := finite_residual_axis k (sh A) (sh D) (sh neg) (sh N) hs
@@ -233,14 +229,12 @@ theorem normalized_head_real_samples (A D neg N : PTm n) (h : Γ ⊢[PRAAx] sour
 
 theorem cofinal_real_samples (A D neg : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
     Γ ⊢[PRAAx] realSamples F (cofinalData A zero D neg) := by
-  refine .allI ?_
+  ipra_enter with [hs := h] using [subst_source]
   let sh (a : PTm n) := Syn.shift a
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
   let R := radius (sh A) zero
   let N := GaussianLogGammaEulerCofinal.cutoff R p
-  have hs : Δ ⊢[PRAAx] source (sh A) (sh D) (sh neg) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_source] using h.shift
   have raw := real_sample_at H (headData (sh A) zero (sh D) (sh neg) N) (succ p)
     (normalized_head_real_samples (sh A) (sh D) (sh neg) N hs)
   have e : Δ ⊢[PRAAx] ap2 F p (cofinalData (sh A) zero (sh D) (sh neg)) ≐
@@ -253,9 +247,7 @@ theorem cofinal_real_samples (A D neg : PTm n) (h : Γ ⊢[PRAAx] source A D neg
 theorem cofinal_axis_samples (A D neg : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
     Γ ⊢[PRAAx] axisSamples F (cofinalData A zero D neg) := by
   have hr := cofinal_real_samples A D neg h
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] realSamples F (Syn.shift (cofinalData A zero D neg)) := by
-    simpa only [Fm.shift,Syn.shift,GaussianSignedNameExponentialOrder.subst_realSamples] using hr.shift
+  ipra_enter with [hs := hr] using [GaussianSignedNameExponentialOrder.subst_realSamples]
   exact (real_sample_at F _ (var 0) hs).andE₂
 
 private theorem gamma_radius_congr (z D R S : PTm n) (e : Γ ⊢[PRAAx] R ≐ S) :

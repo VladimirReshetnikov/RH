@@ -187,8 +187,7 @@ theorem original_P_one (hi : Γ ⊢[PRAAx] allLogInverse) : Γ ⊢[PRAAx]
       (GaussianGammaC7Name.data (oneCode : PTm n) one one) zero := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (one+two+two)
     (GaussianGammaC7Name.name_regular oneCode one one unit_source) (GaussianNameRingLaws.one_fast zero)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] allLogInverse := by simpa [allLogInverse,Fm.shift,Syn.shift] using hi.shift
+  ipra_enter with [hs := hi] using [allLogInverse]
   have same := GaussianRationalDistanceOrder.distance_congr (.eqRefl _)
     (GaussianNameRingLaws.one_at (var 0) zero).eqSymm (.eqRefl _) (.eqRefl _) (normalization_at (var 0) hs)
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,GaussianGammaC7Name.sample,Syn.shift,

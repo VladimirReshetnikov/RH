@@ -166,9 +166,7 @@ theorem inverse_sample_bound (p z R B a d : PTm n) (h : Γ ⊢[PRAAx] source z R
 
 theorem inverse_disk (z R B a d : PTm n) (h : Γ ⊢[PRAAx] source z R B a d) :
     Γ ⊢[PRAAx] smallSamples inverseF (inverseData z R B) (lambdaDenominator R d) (lambdaNumerator R a) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a) (Syn.shift d) := by
-    simpa only [Fm.shift,Syn.shift,subst_source] using h.shift
+  ipra_enter with [hs := h] using [subst_source]
   simpa only [smallSamples,Syn.shift,subst_inverseData,subst_lambdaNumerator,subst_lambdaDenominator] using
     inverse_sample_bound (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a) (Syn.shift d) hs
 

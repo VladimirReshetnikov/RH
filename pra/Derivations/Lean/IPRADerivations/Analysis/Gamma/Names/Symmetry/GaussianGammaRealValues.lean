@@ -118,9 +118,7 @@ theorem real_sample_regular (f : PR 2) (x p q : PTm n) (h : Γ ⊢[PRAAx] pointC
 
 theorem real_regular (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx]
     RationalCubeInfimumName.regular (realF f) x := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   simpa only [RationalCubeInfimumName.regular,RationalCubeGrid.scale,unit,Syn.shift] using
     real_sample_regular f (Syn.shift (Syn.shift x)) (var 1) (var 0) hs
 
@@ -145,9 +143,7 @@ theorem axis_cross (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x)
     (he : Γ ⊢[PRAAx] crossEquivalent (GaussianNameConjugation.nameF f) f x x) : Γ ⊢[PRAAx]
     crossEquivalent f (axisF f) x x := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ two hf (axis_regular f x hf)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] crossEquivalent (GaussianNameConjugation.nameF f) f (Syn.shift x) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using he.shift
+  ipra_enter with [hs := he]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,two,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using axis_gap_at f (Syn.shift x) (var 0) hs
 

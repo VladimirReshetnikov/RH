@@ -74,9 +74,8 @@ theorem zero_product_at (f : PR 2) (p c x : PTm n) (hc : Γ ⊢[PRAAx] c ≐ qze
 theorem fractional_zero (b a d x : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hs : Γ ⊢[PRAAx] source a d) : Γ ⊢[PRAAx] crossEquivalent L zeroF (fractionalData zero b a d) x := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _ (fractional_regular _ _ _ _ hs) (zero_fast _)
-  refine .allI ?_
+  ipra_enter with [hB := hb]
   let Δ := Γ.map Fm.shift
-  have hB : Δ ⊢[PRAAx] le one (Syn.shift b) := by simpa [Δ,Fm.shift,Syn.shift] using hb.shift
   have read := zero_product_at H (var 0) (fraction zero (Syn.shift b)) (hd (Syn.shift a) (Syn.shift d))
     (fraction_zero (Syn.shift b) hB)
   simpa [fractionalData,GaussianGammaRationalFractionalChord.harmonicF,GaussianNaturalScaleProductName.productF,Syn.shift,Δ] using read.eqTrans (zero_at (var 0) (Syn.shift x)).eqSymm
@@ -97,12 +96,11 @@ theorem harmonic_one (a x : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] crossEquivalent H zeroF (hd a a) x := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (GaussianHarmonicLogarithmName.name_regular a a (.andI ha ha)) (zero_fast _)
-  refine .allI ?_
+  ipra_enter with [hA := ha]
   let Δ := Γ.map Fm.shift
   let A := Syn.shift a
   let t : PTm (n+1) := var 0
   let Q := GammaEulerConstantName.mesh (GaussianHarmonicLogarithmName.clock t)
-  have hA : Δ ⊢[PRAAx] le one A := by simpa [Δ,Fm.shift,Syn.shift,A] using ha.shift
   have raw := GaussianPositiveRationalLogarithmProperness.original_finite_difference A A Q hA hA
   have z := GaussianCoefficientNormOrder.qsub_self (Γ := Δ) (RationalGaussianEmbedding.embed (GammaMeshRobinLogBridge.harmonicLog A Q))
   have result := (GaussianHarmonicLogarithmName.sample_at t A A).eqTrans

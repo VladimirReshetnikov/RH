@@ -152,11 +152,9 @@ theorem original_compact_product_observations (p r v i N z R B A J S : PTm n)
 theorem original_compact_product_rate (p i N z R B A J S : PTm n)
     (hz : Γ ⊢[PRAAx] GammaSource z R B A) (hJ : Γ ⊢[PRAAx] le one J) : Γ ⊢[PRAAx]
     independentRate nameF productF (data p i N z R B A J S) (productData N z R B A) (num 10) (unit p) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hz' := hz, hJ' := hJ] using [one]
   let sh (u : PTm n) := Syn.shift (Syn.shift u)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hz' : Δ ⊢[PRAAx] GammaSource (sh z) (sh R) (sh B) (sh A) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hz.shift.shift
-  have hJ' : Δ ⊢[PRAAx] le one (sh J) := by simpa [Fm.shift,Syn.shift,Δ,sh,one] using hJ.shift.shift
   simpa only [independentRate,Δ,sh,Syn.shift,subst_data,GaussianCoefficientNameBounds.subst_unit,
     GaussianGammaZetaMellinDampedImproper.subst_gammaProductData,LeanProofs.IPRA.PTm.subst_num] using
     original_compact_product_observations (sh p) (var 1) (var 0) (sh i) (sh N) (sh z) (sh R) (sh B) (sh A) (sh J) (sh S)

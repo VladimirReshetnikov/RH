@@ -106,9 +106,7 @@ theorem minus_regular (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) :
 
 theorem minus_real (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] realSamples f x) :
     Γ ⊢[PRAAx] realSamples (minusF f) (minusData x) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] realSamples f (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   have observation : Γ.map Fm.shift ⊢[PRAAx]
       (canonical (ap2 (minusF f) (var 0) (minusData (Syn.shift x))) ⋏
         axis (ap2 (minusF f) (var 0) (minusData (Syn.shift x)))) :=
@@ -131,9 +129,8 @@ theorem constant_sum (a b c : PTm n) (he : Γ ⊢[PRAAx] qadd a b ≐ c) :
     Γ ⊢[PRAAx] crossEquivalent (addF constantF constantF) constantF (addData a b) c := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _ (add_fast _ _ _ _ (constant_regular _) (constant_regular _))
     (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [hs := he]
   let sh (v : PTm n) := Syn.shift v
-  have hs : Γ.map Fm.shift ⊢[PRAAx] qadd (sh a) (sh b) ≐ sh c := by simpa [Fm.shift,Syn.shift,sh] using he.shift
   simpa only [GaussianNameConjugation.pointwiseEqual,Syn.shift,GaussianNameArithmetic.subst_addData,sh] using
     (add_constant_at constantF (sh a) (sh b) (var 0)).eqTrans
       ((qadd_congr (constant_at _ _) (.eqRefl _)).eqTrans (hs.eqTrans (constant_at _ _).eqSymm))

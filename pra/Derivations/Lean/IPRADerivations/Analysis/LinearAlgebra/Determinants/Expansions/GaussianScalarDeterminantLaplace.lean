@@ -135,16 +135,11 @@ theorem block_expansion (A m p : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (h : 
   let y := pairT (minorTable A m p) m
   let a := rowWeight A m p
   have terms : Γ ⊢[PRAAx] termsEqual (offB t) (multiplyBody signedBody) (count m) (pairT (count m*p) x) (pairT a y) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hr] with [hp' := hp, h' := h] using [subst_lt, ConciseIPRA.PTm.subst_succ, subst_signTerms]
     let A' := Syn.shift A
     let m' := Syn.shift m
     let p' := Syn.shift p
     let Δ := lt (var 0) (count m') :: Γ.map Fm.shift
-    have hp' : Δ ⊢[PRAAx] lt p' (succ m') := by
-      simpa only [Δ,p',m',Fm.shift,Syn.shift,subst_lt,ConciseIPRA.PTm.subst_succ] using hp.shift.wk
-    have h' : Δ ⊢[PRAAx] signTerms m' p' := by
-      simpa only [Δ,p',m',Fm.shift,Syn.shift,subst_signTerms] using h.shift.wk
-    have hr : Δ ⊢[PRAAx] lt (var 0) (count m') := Prf.hyp0
     have cellEq := term_factored A' m' p' (var 0) hp' hr (sign_term_at m' p' (var 0) h' hr)
     have left := GaussianRationalFiniteProduct.offset_at (Γ := Δ) t (count m'*p') (var 0) (pairT m' (pairT A' (succ m')))
     have right := (multiply_body_at (Γ := Δ) signedBody (rowWeight A' m' p') (var 0) (pairT (minorTable A' m' p') m')).eqTrans
@@ -157,12 +152,10 @@ theorem block_expansion (A m p : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) (h : 
 
 theorem expansion_from_signs (A m : PTm n) (h : Γ ⊢[PRAAx] allSigns m) : Γ ⊢[PRAAx] scalarDet A (succ m) ≐ expansion A m := by
   refine (determinant_grouped A m).eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
-  refine .allI (.impI ?_)
+  ipra_enter [hp] with [sign := h] using [subst_allSigns]
   let m' := Syn.shift m
   let A' := Syn.shift A
   let Δ := lt (var 0) (succ m') :: Γ.map Fm.shift
-  have hp : Δ ⊢[PRAAx] lt (var 0) (succ m') := Prf.hyp0
-  have sign : Δ ⊢[PRAAx] allSigns m' := by simpa only [Δ,m',Fm.shift,Syn.shift,subst_allSigns] using h.shift.wk
   have block := block_expansion A' m' (var 0) hp (sign_block_at m' (var 0) sign hp)
   simpa only [Δ,A',m',Syn.shift,subst_pairT,LeanProofs.IPRA.Foundations.RuntimePermutationWords.subst_count,ConciseIPRA.PTm.subst_succ] using
     block.eqTrans (expansion_body_at A' m' (var 0)).eqSymm

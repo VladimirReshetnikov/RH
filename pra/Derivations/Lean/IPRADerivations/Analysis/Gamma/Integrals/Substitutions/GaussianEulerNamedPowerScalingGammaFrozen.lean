@@ -116,19 +116,9 @@ private theorem common_independent_rate (s z w R B D A : PTm n)
     (hw : Γ ⊢[PRAAx] GaussianGammaHalfPlaneInputContinuity.source w R D A)
     (hd : Γ ⊢[PRAAx] distanceBounded (ofGaussian z B) (ofGaussian w D) one (unit (modulus s R A))) :
     Γ ⊢[PRAAx] independentRate gammaF gammaF (gammaData z R B A) (gammaData w R D A) one (unit s) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [zl := hz, wl := hw, dl := hd] using [GaussianGammaHalfPlaneInputContinuity.source,
+    GaussianEulerLowerPowerCoefficients.source, GaussianEulerUpperPowerCoefficients.source]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  have zl : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      GaussianGammaHalfPlaneInputContinuity.source (sh z) (sh R) (sh B) (sh A) := by
-    simpa [Fm.shift,Syn.shift,sh,GaussianGammaHalfPlaneInputContinuity.source,
-      GaussianEulerLowerPowerCoefficients.source, GaussianEulerUpperPowerCoefficients.source] using hz.shift.shift
-  have wl : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      GaussianGammaHalfPlaneInputContinuity.source (sh w) (sh R) (sh D) (sh A) := by
-    simpa [Fm.shift,Syn.shift,sh,GaussianGammaHalfPlaneInputContinuity.source,
-      GaussianEulerLowerPowerCoefficients.source, GaussianEulerUpperPowerCoefficients.source] using hw.shift.shift
-  have dl : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      distanceBounded (ofGaussian (sh z) (sh B)) (ofGaussian (sh w) (sh D)) one
-        (unit (modulus (sh s) (sh R) (sh A))) := by simpa [Fm.shift,Syn.shift,sh] using hd.shift.shift
   simpa only [independentRate,sh,Syn.shift,subst_gammaData,GaussianCoefficientNameBounds.subst_unit,
     PTm.subst_succ,PTm.subst_zero] using
     GaussianGammaHalfPlaneInputContinuity.original_gamma_observations (var 1) (var 0) (sh s)

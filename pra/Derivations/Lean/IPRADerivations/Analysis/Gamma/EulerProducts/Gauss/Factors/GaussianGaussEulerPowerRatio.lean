@@ -70,8 +70,7 @@ private theorem same_input (f : PR 2) (x y : PTm n)
     (hy : Γ ⊢[PRAAx] GaussianEuclideanDistanceName.pointCN f y) (h : Γ ⊢[PRAAx] x ≐ y) :
     Γ ⊢[PRAAx] crossEquivalent f f x y := by
   apply GaussianNameConjugation.equal_samples_cross f f x y hx hy
-  refine .allI ?_
-  have hh : Γ.map Fm.shift ⊢[PRAAx] Syn.shift x ≐ Syn.shift y := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hh := h]
   exact congrAp2 f (.eqRefl _) hh
 
 theorem ratio_power_restore (z R B m N : PTm n) (hm : Γ ⊢[PRAAx] le one m)

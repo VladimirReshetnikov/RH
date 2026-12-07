@@ -70,10 +70,9 @@ private theorem weighted_product (f : PTm 2) (A B m x w : PTm n) (h : Γ ⊢[PRA
   let right := rightBody factorBody
   have split : Γ ⊢[PRAAx] rawProduct B m w ≐
       qprod (GaussianRationalProductAlgebra.multiplyBody left right) m data := by
-    refine product_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine product_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [hs := h] using [subst_weightedColumns]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] weightedColumns f (Syn.shift A) (Syn.shift B) (Syn.shift m) (Syn.shift x) := by
-      simpa only [Fm.shift, Syn.shift, subst_weightedColumns] using h.shift.wk
     have read := factor_body_at (Γ := Δ) (Syn.shift B) (Syn.shift m) (Syn.shift w) (var 0)
     have scale := weighted_at f (Syn.shift A) (Syn.shift B) (Syn.shift m) (Syn.shift x)
       (Foundations.RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (var 0)) (var 0) hs

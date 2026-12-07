@@ -63,11 +63,10 @@ theorem unit_head (m N : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
 theorem reference_heads (m N : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] shiftedHeads oneCode m m N ≐ referenceHeads m N := by
   have same : Γ ⊢[PRAAx] termsEqual shiftedHeadBody referenceHeadBody m (shiftedData oneCode m m N) (pairT m N) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hM := hm] using [one]
     let M := Syn.shift m
     let K := Syn.shift N
     let Δ := lt (var 0) M :: Γ.map Fm.shift
-    have hM : Δ ⊢[PRAAx] le one M := by simpa [Δ,M,Fm.shift,Syn.shift,one] using hm.shift.wk
     have e := shifted_head_at (Γ := Δ) (var 0) oneCode M M K
     have f := reference_head_at (Γ := Δ) (var 0) M K
     simpa [termsEqual,Δ,M,K,Syn.shift] using e.eqTrans ((shifted_reference_head (var 0) M K hM).eqTrans f.eqSymm)

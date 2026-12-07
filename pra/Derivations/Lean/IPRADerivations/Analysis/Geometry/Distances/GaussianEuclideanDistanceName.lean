@@ -261,18 +261,10 @@ theorem finite_hit_to_cut (point : PR 2) (T x s a b A B : PTm n)
     (hCN : Γ ⊢[PRAAx] pointCN point x) (hb : Γ ⊢[PRAAx] le one b) (hB : Γ ⊢[PRAAx] le one B)
     (hHit : Γ ⊢[PRAAx] hit (ap2 point s x) T a b)
     (hBudget : Γ ⊢[PRAAx] le ((a*unit s+b)*B) (A*(b*unit s))) : Γ ⊢[PRAAx] distanceLE point T x A B := by
-  refine .allI ?_
+  ipra_enter with [bpos := hb, Bpos := hB, actual := hHit, budget := hBudget] using [subst_le,
+    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, subst_hit, subst_ap2, PTm.subst_add,
+    PTm.subst_mul, subst_unit]
   have cn := shift_pointCN hCN
-  have bpos : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.shift] using hb.shift
-  have Bpos : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.shift] using hB.shift
-  have actual : Γ.map Fm.shift ⊢[PRAAx] hit (ap2 point (Syn.shift s) (Syn.shift x)) (Syn.shift T) (Syn.shift a) (Syn.shift b) := by
-    simpa only [Fm.shift,subst_hit,subst_ap2,Syn.shift] using hHit.shift
-  have budget : Γ.map Fm.shift ⊢[PRAAx] le
-      ((Syn.shift a*unit (Syn.shift s)+Syn.shift b)*Syn.shift B)
-      (Syn.shift A*(Syn.shift b*unit (Syn.shift s))) := by
-    simpa only [Fm.shift,subst_le,PTm.subst_add,PTm.subst_mul,subst_unit,Syn.shift] using hBudget.shift
   exact finite_hit_sample_bound point (Syn.shift T) (Syn.shift x) (Syn.shift s) (Syn.shift a) (Syn.shift b)
     (Syn.shift A) (Syn.shift B) (var 0) cn bpos Bpos actual budget
 

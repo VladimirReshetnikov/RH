@@ -81,15 +81,13 @@ theorem tail_cross (A B D neg N : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
     Γ ⊢[PRAAx] crossEquivalent (sf G (shiftBody rowBody)) EulerSum
       (fd N (rowData A B D neg)) (prefixData A B D neg N) := by
   apply family_sum_cross G G (shiftBody rowBody) rowBody N
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [source, GaussianRightHalfPlaneArgument.source]
   let s (v : PTm n) := Syn.shift v
   let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
   let i : PTm (n + 1) := var 0
   let x := inst2 (shiftBody rowBody) i (rowData (s A) (s B) (s D) (s neg))
   let y := inst2 rowBody i (rowData (s A + s D) (s B) (s D) (s neg))
   let z := P (s A + succ i * s D) (s B) (s D) (s neg)
-  have hs : Δ ⊢[PRAAx] source (s A) (s D) (s neg) := by
-    simpa [Δ, s, Fm.shift, Syn.shift, source, GaussianRightHalfPlaneArgument.source] using h.shift.wk
   have reg : Δ ⊢[PRAAx] pointCN G z :=
     GaussianRightHalfPlaneLogarithm.regular (s A + succ i * s D) (s B) (s D) (s neg)
       (shifted_source (succ i) (s A) (s D) (s neg) hs)

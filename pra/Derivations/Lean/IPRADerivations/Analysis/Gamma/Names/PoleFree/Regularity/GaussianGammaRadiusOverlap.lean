@@ -64,11 +64,7 @@ theorem original_P_observation_overlap (p q z R S B : PTm n)
     distanceBounded (GaussianGammaC7Name.sample p z R B) (GaussianGammaC7Name.sample q z S B)
       (unit p+unit q) (unit p*unit q) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ two (positive_product _ _ (unit_positive p) (unit_positive q))
-  refine .allI ?_
-  have r : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using hR.shift
-  have s : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift S) (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using hS.shift
+  ipra_enter with [r := hR, s := hS]
   simpa only [GaussianRationalSlackRemoval.allSlack,GaussianRationalMetric.subst_qsub,GaussianGammaC7Name.subst_sample,
     GaussianCoefficientNameBounds.subst_unit,PTm.subst_add,PTm.subst_mul,Syn.shift,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
@@ -76,11 +72,7 @@ theorem original_P_observation_overlap (p q z R S B : PTm n)
 
 theorem original_P_overlap (z R S B : PTm n) (hR : Γ ⊢[PRAAx] source z R B) (hS : Γ ⊢[PRAAx] source z S B) : Γ ⊢[PRAAx]
     crossEquivalent GaussianGammaC7Name.nameF GaussianGammaC7Name.nameF (GaussianGammaC7Name.data z R B) (GaussianGammaC7Name.data z S B) := by
-  refine .allI (.allI ?_)
-  have r : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) := by
-    simpa [Fm.shift,Syn.shift] using hR.shift.shift
-  have s : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift S)) (Syn.shift (Syn.shift B)) := by
-    simpa [Fm.shift,Syn.shift] using hS.shift.shift
+  ipra_enter with [r := hR, s := hS]
   simpa only [crossEquivalent,GaussianGammaC7Name.sample,GaussianGammaC7Name.subst_data,Syn.shift,unit,
     GaussianEuclideanPointDistance.unit] using original_P_observation_overlap (var 1) (var 0)
     (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift S)) (Syn.shift (Syn.shift B)) r s

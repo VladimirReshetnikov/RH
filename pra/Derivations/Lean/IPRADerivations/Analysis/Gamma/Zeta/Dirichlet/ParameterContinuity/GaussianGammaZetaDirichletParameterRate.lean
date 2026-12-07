@@ -70,20 +70,12 @@ private theorem original_rows (N z w R B D A H E : PTm n)
     Γ ⊢[PRAAx] GaussianNamedFiniteSumFamilyRate.rows inverseF inverseF dirichletBody dirichletBody N
       (parameters (shifted z B) (R+one) B A) (parameters (shifted w D) (R+one) D A)
       (gain (R+one+one) N one*H) E := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [za := hz, wa := hw, hn := hN, he := hE, hdist := hd] using [one]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
   let j : PTm (n+1) := succ (var 0)
   let zs := shifted (sh z) (sh B)
   let ws := shifted (sh w) (sh D)
-  have za : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh A) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hz.shift.wk
-  have wa : Δ ⊢[PRAAx] source (sh w) (sh R) (sh D) (sh A) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hw.shift.wk
-  have hn : Δ ⊢[PRAAx] le one (sh N) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hN.shift.wk
-  have he : Δ ⊢[PRAAx] le one (sh E) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hE.shift.wk
-  have hdist : Δ ⊢[PRAAx] distanceBounded (ofGaussian (sh z) (sh B)) (ofGaussian (sh w) (sh D)) (sh H) (sh E) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hd.shift.wk
   have lr := GaussianGammaZetaDirichletPowerOrder.shifted_source (sh z) (sh R) (sh B) (sh A) za
   have rr := GaussianGammaZetaDirichletPowerOrder.shifted_source (sh w) (sh R) (sh D) (sh A) wa
   have hb := lr.andE₁.andE₂.andE₁.andE₁

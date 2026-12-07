@@ -73,11 +73,9 @@ original numerical Euler factor, with fully independent precisions. -/
 theorem factor_rows (A B D neg N : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
     Γ ⊢[PRAAx] equalRows rowExpF constantF rowExpBody GaussianGammaEulerHead.factorBody N
       (rowData A B D neg) (GaussianGammaEulerHead.data (native A B neg) D) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [source, GaussianRightHalfPlaneArgument.source]
   let s (a : PTm n) := Syn.shift a
   let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (s A) (s D) (s neg) := by
-    simpa [Fm.shift,Syn.shift,s,Δ,source,GaussianRightHalfPlaneArgument.source] using h.shift.wk
   have e := row_recovery (Γ := Δ) (var 0) (s A) (s B) (s D) (s neg) hs
   have point := GaussianGammaEulerHead.factor_at (Γ := Δ) (var 0) (native (s A) (s B) (s neg)) (s D)
   simpa only [equalRows,Syn.shift,GaussianLogGammaEulerHead.subst_rowData,GaussianGammaEulerHead.subst_data,

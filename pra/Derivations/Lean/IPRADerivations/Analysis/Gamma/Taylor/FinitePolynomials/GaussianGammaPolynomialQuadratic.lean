@@ -102,16 +102,12 @@ theorem coefficient_regularity (p q R : PTm n) (hR : Γ ⊢[PRAAx] le one R) : �
       (GaussianGammaSynchronousExponentName.gamma_later_distance _ _ _ _ (coefficient_clock_later p R) (coefficient_clock_later q R))
 
 theorem name_regular (R : PTm n) (hR : Γ ⊢[PRAAx] le one R) : Γ ⊢[PRAAx] pointCN nameF R := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift R)) := by
-    simpa [Fm.shift,Syn.shift] using hR.shift.shift
+  ipra_enter with [hs := hR]
   simpa only [pointCN,Syn.shift,unit,GaussianEuclideanPointDistance.unit] using coefficient_regularity (var 1) (var 0) _ hs
 
 theorem original_gamma_identity (R : PTm n) (hR : Γ ⊢[PRAAx] le one R) : Γ ⊢[PRAAx]
     crossEquivalent nameF GaussianGammaCanonicalExponent.gammaF R zero := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift R)) := by
-    simpa [Fm.shift,Syn.shift] using hR.shift.shift
+  ipra_enter with [hs := hR]
   simpa only [crossEquivalent,Syn.shift,PTm.subst_zero] using independent_coefficient_error (var 1) (var 0) _ hs
 
 theorem original_finite_Gamma_quadratic_coefficient_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4

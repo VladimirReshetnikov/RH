@@ -71,10 +71,7 @@ theorem terminal_input_distance (h B j C E : PTm n)
 private theorem exact_inverse_bound (z B : PTm n)
     (hs : Γ ⊢[PRAAx] GaussianGammaReciprocalInverse.source z two B one two) :
     Γ ⊢[PRAAx] smallSamples inverseF (inverseData z two B) (inverseBound : PTm n) one := by
-  refine .allI ?_
-  have hs' : Γ.map Fm.shift ⊢[PRAAx]
-      GaussianGammaReciprocalInverse.source (Syn.shift z) two (Syn.shift B) one two := by
-    simpa [Fm.shift, Syn.shift, one, two] using hs.shift
+  ipra_enter with [hs' := hs] using [one, two]
   have b := bound_congr (.eqRefl _) (.eqRefl _)
     (GaussianPolynomialPerturbation.one_power _) (GaussianGammaReciprocalInverse.inverse_sample_bound
       (var 0) (Syn.shift z) two (Syn.shift B) one two hs')

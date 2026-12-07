@@ -235,11 +235,9 @@ private theorem shifted_back_observations (f : PR 2) (p q x E : PTm n)
 theorem shifted_back_cross (f : PR 2) (x E : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hr : Γ ⊢[PRAAx] realSamples f x) :
     Γ ⊢[PRAAx] crossEquivalent (shiftF (offsetF f)) f (shiftData (offsetData f x E) (chartIndex f x E)) x := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h := hf, r := hr]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  have h : Δ ⊢[PRAAx] pointCN f (sh x) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift.shift
-  have r : Δ ⊢[PRAAx] realSamples f (sh x) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hr.shift.shift
   simpa only [crossEquivalent,GaussianGammaNegativeIntervalNamedGammaNativeDomain.subst_shiftData,
     subst_offsetData,subst_chartIndex,sh,Syn.shift] using
     shifted_back_observations f (var 1) (var 0) (sh x) (sh E) h r

@@ -106,9 +106,7 @@ theorem opposite_constant_product (f : PR 2) (x a : PTm n)
   apply equivalent_of_envelope _ _ _ _ (oppositeBudget f x a)
     (multiply_fast _ _ _ _ hf (constant_regular _))
     (GaussianNameRingLaws.negative_fast _ _ (multiply_fast _ _ _ _ hf (constant_regular _)))
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hf.shift
+  ipra_enter with [hs := hf] using [subst_pointCN]
   simpa only [oppositeBudget,GaussianRationalMetric.subst_qnegative,GaussianNameArithmetic.subst_multiplyData,
     GaussianNameArithmetic.subst_multiplyModulus,GaussianNameRingLaws.subst_negativeData,PTm.subst_add,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,GaussianNameRingLaws.three,Syn.shift] using

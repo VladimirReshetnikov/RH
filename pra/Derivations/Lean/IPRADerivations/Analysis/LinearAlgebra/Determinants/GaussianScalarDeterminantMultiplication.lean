@@ -51,7 +51,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem left_choice (A B m w u : PTm n) : Γ ⊢[PRAAx]
     choiceProduct leftEntry m m u (scalarData A B m w) ≐ rawProduct (columns A m u) m w := by
   apply GaussianRationalFiniteProduct.product_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [hj]
   let A' := Syn.shift A
   let B' := Syn.shift B
   let m' := Syn.shift m
@@ -59,14 +59,13 @@ theorem left_choice (A B m w u : PTm n) : Γ ⊢[PRAAx]
   let u' := Syn.shift u
   let j : PTm (n + 1) := var 0
   let Δ := lt j m' :: Γ.map Fm.shift
-  have hj : Δ ⊢[PRAAx] lt j m' := Prf.hyp0
   have hr := Foundations.RuntimePermutationWords.digit_bound m' w' j hj
   have first := choice_body_at (Γ := Δ) leftEntry m' u' (scalarData A' B' m' w') j
   have second := left_entry_at (Γ := Δ) A' B' m' w' j (Foundations.RuntimePermutationWords.digit m' u' j)
   have selectedFactor := factor_body_at (Γ := Δ) (columns A' m' u') m' w' j
   have originalCell := columns_lookup (Γ := Δ) A' m' u' (Foundations.RuntimePermutationWords.digit m' w' j) j hr hj
   have e := first.eqTrans (second.eqTrans ((selectedFactor.eqTrans originalCell).eqSymm))
-  simpa only [Δ,j,A',B',m',w',u',Syn.shift,subst_choiceData,subst_scalarData,subst_factorData,subst_columns] using e
+  simpa [Δ,j,A',B',m',w',u',Syn.shift,subst_choiceData,subst_scalarData,subst_factorData,subst_columns] using e
 
 /-- The right factors use the choice word in the same column order. -/
 theorem right_choice (A B m w u : PTm n) : Γ ⊢[PRAAx]
@@ -194,17 +193,16 @@ theorem scalar_det_multiply (A B m : PTm n) : Γ ⊢[PRAAx]
   let mask := maskBody wordFilter wordBody
   have terms : Γ ⊢[PRAAx] termsEqual (columnSumBody signedChoiceEntry) (multiplyBody mask)
       (wordLimit m) (pairT N (scalarData A B m m)) (pairT (scalarDet A m) (pairT m (pairT B m))) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hu]
     let A' := Syn.shift A
     let B' := Syn.shift B
     let m' := Syn.shift m
     let N' := retainedCount m'
     let u : PTm (n + 1) := var 0
     let Δ := lt u (wordLimit m') :: Γ.map Fm.shift
-    have hu : Δ ⊢[PRAAx] lt u (wordLimit m') := Prf.hyp0
     have e := (column_sum_at (Γ := Δ) signedChoiceEntry u N' (scalarData A' B' m' m')).eqTrans
       (choice_column_mask A' B' m' u hu)
-    simpa only [Δ,u,N',A',B',m',N,Syn.shift,subst_pairT,Foundations.RuntimePermutationWords.subst_horizon,subst_scalarData,
+    simpa [Δ,u,N',A',B',m',N,Syn.shift,subst_pairT,Foundations.RuntimePermutationWords.subst_horizon,subst_scalarData,
       GaussianScalarDeterminant.subst_scalarDet,Foundations.RuntimePermutationWords.subst_count] using e
   have expanded := GaussianScalarDeterminantExpansion.determinant_choice_sum (Γ := Γ) A B m
   have byColumn := GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms

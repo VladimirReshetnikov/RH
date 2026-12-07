@@ -95,26 +95,18 @@ theorem row_bound_at (p r z R B m a d N : PTm n) (h : Γ ⊢[PRAAx] source z R B
 theorem row_bounds (p z R B m a d N : PTm n) (h : Γ ⊢[PRAAx] source z R B m a d)
     (hN : Γ ⊢[PRAAx] le (threshold p R m a d) N) :
     Γ ⊢[PRAAx] rowBoundsAt rowF p m (rowRadius R m d) (rowData z R B m d N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hr] with [hs := h, hsN := hN]
   let sh (t : PTm n) := Syn.shift t
   let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using h.shift.wk
-  have hsN : Δ ⊢[PRAAx] le (threshold (sh p) (sh R) (sh m) (sh a) (sh d)) (sh N) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hN.shift.wk
-  have hr : Δ ⊢[PRAAx] lt (var 0) (sh m) := Prf.hyp0
   simpa [rowBoundsAt,Δ,sh,Syn.shift] using
     row_bound_at (sh p) (var 0) (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) (sh N) hs hr hsN
 
 private theorem gamma_row_bounds (q z R B m a d : PTm n) (h : Γ ⊢[PRAAx] source z R B m a d) :
     Γ ⊢[PRAAx] rowBoundsAt GaussianGammaGaussShiftedProduct.rowF q m (rowRadius R m d)
       (GaussianGammaGaussShiftedProduct.rowData z R B m d) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hr] with [hs := h]
   let sh (t : PTm n) := Syn.shift t
   let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using h.shift.wk
-  have hr : Δ ⊢[PRAAx] lt (var 0) (sh m) := Prf.hyp0
   let P := GaussianGammaGaussShiftedProduct.rowRadius (sh R) (sh m) (sh d)
   have widen : Δ ⊢[PRAAx] le (P*one) ((P+two)*one) :=
     le_congr (by ipra_ring) (by ipra_ring) (le_add_right P two)
@@ -126,14 +118,9 @@ theorem row_errors (p q z R B m a d N : PTm n) (h : Γ ⊢[PRAAx] source z R B m
     (hN : Γ ⊢[PRAAx] le (threshold p R m a d) N) :
     Γ ⊢[PRAAx] rowDistance rowF GaussianGammaGaussShiftedProduct.rowF p q m (unit p+unit q) (unit p*unit q)
       (rowData z R B m d N) (GaussianGammaGaussShiftedProduct.rowData z R B m d) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hr] with [hs := h, hsN := hN]
   let sh (t : PTm n) := Syn.shift t
   let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using h.shift.wk
-  have hsN : Δ ⊢[PRAAx] le (threshold (sh p) (sh R) (sh m) (sh a) (sh d)) (sh N) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hN.shift.wk
-  have hr : Δ ⊢[PRAAx] lt (var 0) (sh m) := Prf.hyp0
   simpa [rowDistance,Δ,sh,Syn.shift] using
     row_error_at (sh p) (sh q) (var 0) (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) (sh N) hs hr hsN
 

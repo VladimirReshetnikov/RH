@@ -281,12 +281,8 @@ theorem limit_bound_at (z R B m p : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hB : Γ ⊢[PRAAx] le one B) (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
     Γ ⊢[PRAAx] bounded (ap2 limitF p (limitData z R B m)) (height R m) one := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ two (le_refl one)
-  refine .allI ?_
+  ipra_enter with [ms := hm, bs := hB, zs := hz]
   let sh (u : PTm n) := Syn.shift u
-  have ms : Γ.map Fm.shift ⊢[PRAAx] le one (sh m) := by simpa [Fm.shift,Syn.shift,sh] using hm.shift
-  have bs : Γ.map Fm.shift ⊢[PRAAx] le one (sh B) := by simpa [Fm.shift,Syn.shift,sh] using hB.shift
-  have zs : Γ.map Fm.shift ⊢[PRAAx] ComplexLogarithmRemainder.bounded (sh z) (sh R*sh B) := by
-    simpa [Fm.shift,Syn.shift,sh] using hz.shift
   simpa [GaussianRationalSlackRemoval.allSlack,Syn.shift,sh] using
     limit_bound_slack (sh z) (sh R) (sh B) (sh m) (sh p) (var 0) ms bs zs
 

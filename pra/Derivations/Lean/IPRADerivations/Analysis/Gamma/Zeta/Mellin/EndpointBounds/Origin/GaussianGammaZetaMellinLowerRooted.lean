@@ -60,13 +60,9 @@ theorem right_sample_bound (i s N p q k z R B : PTm n) (hN : Γ ⊢[PRAAx] le on
 theorem right_bounds (s N p q k z R B : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hpq : Γ ⊢[PRAAx] le p q) (h : Γ ⊢[PRAAx] source z R B (succ k)) :
     Γ ⊢[PRAAx] rightBounds evaluatorF (fixedData (shifted z B) B) s N p q k R one := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hN' := hN, hpq' := hpq, hs := h] using [one]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have hN' : Δ ⊢[PRAAx] le one (sh N) := by simpa [Fm.shift,Syn.shift,Δ,sh,one] using hN.shift.wk
-  have hpq' : Δ ⊢[PRAAx] le (sh p) (sh q) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hpq.shift.wk
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (succ (sh k)) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using h.shift.wk
   have raw := right_sample_bound (var 0) (sh s) (sh N) (sh p) (sh q) (sh k) (sh z) (sh R) (sh B)
     hN' hpq' Prf.hyp0 hs
   simpa only [Δ,sh,Syn.shift,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,fixedData,

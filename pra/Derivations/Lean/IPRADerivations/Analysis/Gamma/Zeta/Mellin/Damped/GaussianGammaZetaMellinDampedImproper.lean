@@ -101,11 +101,9 @@ theorem row_source (i z R B A : PTm n) (h : Γ ⊢[PRAAx] source z R B A) :
 
 theorem rows_cross (N z R B A : PTm n) (h : Γ ⊢[PRAAx] source z R B A) :
     Γ ⊢[PRAAx] equalRows Damped Product dampedBody productBody N (parameters z R B A) (parameters z R B A) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [GaussianEulerIntegralGammaIdentification.subst_source]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh A) := by
-    simpa only [Fm.shift,GaussianEulerIntegralGammaIdentification.subst_source,Syn.shift,sh,Δ] using h.shift.wk
   have e := GaussianEulerPositiveScalingGamma.original_scaling_is_Gamma
     (sh z) (sh R) (sh B) (sh A) (succ (var 0)) one (row_source (var 0) _ _ _ _ hs)
   simpa only [Syn.shift,sh,Δ,subst_parameters] using
@@ -130,11 +128,9 @@ theorem gamma_at (z R B A : PTm n) :
 theorem damped_regular (N z R B A : PTm n) (h : Γ ⊢[PRAAx] source z R B A) :
     Γ ⊢[PRAAx] pointCN nameF (data N z R B A) := by
   apply GaussianNamedFiniteSumFamily.regular Damped dampedBody
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [GaussianEulerIntegralGammaIdentification.subst_source]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh A) := by
-    simpa only [Fm.shift,GaussianEulerIntegralGammaIdentification.subst_source,Syn.shift,sh,Δ] using h.shift.wk
   let j : PTm (n+1) := var 0
   have hi := GaussianEulerPositiveScalingGamma.improper_source (sh z) (sh R) (sh B) (sh A) (succ j) one
     (row_source j _ _ _ _ hs)
@@ -144,11 +140,9 @@ theorem damped_regular (N z R B A : PTm n) (h : Γ ⊢[PRAAx] source z R B A) :
 
 theorem dirichlet_rows_regular (N z R B A : PTm n) (h : Γ ⊢[PRAAx] source z R B A) :
     Γ ⊢[PRAAx] regularRows inverseF dirichletBody N (parameters z R B A) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [GaussianEulerIntegralGammaIdentification.subst_source]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh A) := by
-    simpa only [Fm.shift,GaussianEulerIntegralGammaIdentification.subst_source,Syn.shift,sh,Δ] using h.shift.wk
   let j : PTm (n+1) := var 0
   have hc := GaussianEulerPositiveScalingGamma.constant_source (sh z) (sh R) (sh B) (sh A) (succ j) one
     (row_source j _ _ _ _ hs)

@@ -55,43 +55,39 @@ theorem reordered_body_at (t : PTm 2) (m x i : PTm n) : Γ ⊢[PRAAx]
   exact (congrInst2 (originalBody t) (unpack_body_at m x i) (.eqRefl _)).eqTrans (original_body_at t m x _)
 
 theorem pack_range (m x : PTm n) : Γ ⊢[PRAAx] boundedRange packBody (grid m) (pairT m x) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let a := Syn.shift m
   let b := Syn.shift x
   let Δ := lt (var 0) (grid a) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (grid a) := Prf.hyp0
   have actual := packing_bound a (var 0) (lt_congr (.eqRefl _) (successor_count a).eqSymm hi)
   simpa only [Δ,a,b,Syn.shift,subst_pairT,grid,LeanProofs.IPRA.Foundations.RuntimePermutationPacking.subst_grid,
     LeanProofs.IPRA.Foundations.RuntimePermutationWords.subst_count,PTm.subst_mul,ConciseIPRA.PTm.subst_succ] using
     lt_congr (pack_body_at a b (var 0)).eqSymm (.eqRefl _) actual
 
 theorem unpack_range (m x : PTm n) : Γ ⊢[PRAAx] boundedRange unpackBody (grid m) (pairT m x) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let a := Syn.shift m
   let b := Syn.shift x
   let Δ := lt (var 0) (grid a) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (grid a) := Prf.hyp0
   have actual := (unpack_spec a (var 0) hi).andE₁
   simpa only [Δ,a,b,Syn.shift,subst_pairT,LeanProofs.IPRA.Foundations.RuntimePermutationPacking.subst_grid] using
     lt_congr (unpack_body_at a b (var 0)).eqSymm (successor_count a) actual
 
 theorem after_unpack (m x : PTm n) : Γ ⊢[PRAAx] inverseLaw unpackBody packBody (grid m) (pairT m x) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let a := Syn.shift m
   let b := Syn.shift x
   let Δ := lt (var 0) (grid a) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (grid a) := Prf.hyp0
   have atUnpack := unpack_body_at (Γ := Δ) a b (var 0)
   have e := (congrInst2 packBody atUnpack (.eqRefl _)).eqTrans
     ((pack_body_at a b (unpackRank a (var 0))).eqTrans (pack_unpack a (var 0) hi))
   simpa only [Δ,a,b,Syn.shift,subst_pairT,LeanProofs.IPRA.Foundations.RuntimePermutationPacking.subst_grid] using e
 
 theorem after_pack (m x : PTm n) : Γ ⊢[PRAAx] inverseLaw packBody unpackBody (grid m) (pairT m x) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let a := Syn.shift m
   let b := Syn.shift x
   let Δ := lt (var 0) (grid a) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (grid a) := Prf.hyp0
   have exactBound := lt_congr (.eqRefl _) (successor_count a).eqSymm hi
   have e := (congrInst2 unpackBody (pack_body_at a b (var 0)) (.eqRefl _)).eqTrans
     ((unpack_body_at a b (ap2 packingF (var 0) a)).eqTrans (unpack_pack a (var 0) exactBound))

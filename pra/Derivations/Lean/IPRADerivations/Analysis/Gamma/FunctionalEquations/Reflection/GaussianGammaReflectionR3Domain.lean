@@ -28,18 +28,10 @@ private theorem guard_from_old (z R B a d : PTm n)
     (hz : Γ ⊢[PRAAx] bounded z (R*B)) (ha : Γ ⊢[PRAAx] le one a) (hd : Γ ⊢[PRAAx] le one d)
     (h : Γ ⊢[PRAAx] poleGuard z B a d (two*R)) :
     Γ ⊢[PRAAx] poleGuard z B one d (guardCutoff R) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hb := hz, ha' := ha, hd' := hd, hp := h] using [one, two]
   let i : PTm (n+1) := var 0
   let sh (t : PTm n) := Syn.shift t
   let Δ := le i (sh (guardCutoff R)) :: Γ.map Fm.shift
-  have hb : Δ ⊢[PRAAx] bounded (sh z) (sh R*sh B) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using hz.shift.wk
-  have ha' : Δ ⊢[PRAAx] le one (sh a) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh,one] using ha.shift.wk
-  have hd' : Δ ⊢[PRAAx] le one (sh d) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh,one] using hd.shift.wk
-  have hp : Δ ⊢[PRAAx] poleGuard (sh z) (sh B) (sh a) (sh d) (two*sh R) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh,two,one] using h.shift.wk
   have safe : Δ ⊢[PRAAx] le (succ (sh R)) (succ (two*sh R)) :=
     le_of_eq_add (d := sh R) (by ipra_ring)
   have result : Δ ⊢[PRAAx] poleAt (sh z) (sh B) one (sh d) i := by

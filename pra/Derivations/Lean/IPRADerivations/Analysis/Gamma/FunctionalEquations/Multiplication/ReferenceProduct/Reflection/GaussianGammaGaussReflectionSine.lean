@@ -144,11 +144,10 @@ theorem angle_cross (r m x : PTm n) (hs : Γ ⊢[PRAAx] source r m) :
     Γ ⊢[PRAAx] crossEquivalent angleF (imaginaryF argumentF) (angleData r (two*m) x) (argumentData (argument r) m x) := by
   apply cross_of_diagonal_rate _ _ _ _ (budget r m x)
     (angle_input r (two*m) x (half_source r m hs)).andE₁ (reflection_input r m x).andE₁
-  refine .allI ?_
+  ipra_enter with [hs' := hs] using [one]
   let R := Syn.shift r
   let M := Syn.shift m
   let X := Syn.shift x
-  have hs' : Γ.map Fm.shift ⊢[PRAAx] source R M := by simpa [Fm.shift,Syn.shift,R,M,one] using hs.shift
   simpa [diagonalRate,argumentData,Syn.shift,R,M,X,two,one] using phase_diagonal (var 0) R M X hs'
 
 theorem sine_cross (r m x : PTm n) (hs : Γ ⊢[PRAAx] source r m) :

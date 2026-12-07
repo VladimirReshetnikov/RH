@@ -31,12 +31,8 @@ theorem sharp_rate (z R B m N : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hN : Γ �
       (GaussianGaussMultiplicationPowerPerturbation.limitData z R B m) (coefficient R m) N := by
   open GaussianGaussMultiplicationLimitMajorant in
   have bound : Γ ⊢[PRAAx] sampleBound limitF (limitData z R B m) (height R m) := by
-    refine .allI ?_
+    ipra_enter with [ms := hm, bs := hB, zs := hz]
     let sh (u : PTm n) := Syn.shift u
-    have ms : Γ.map Fm.shift ⊢[PRAAx] le one (sh m) := by simpa [Fm.shift,Syn.shift,sh] using hm.shift
-    have bs : Γ.map Fm.shift ⊢[PRAAx] le one (sh B) := by simpa [Fm.shift,Syn.shift,sh] using hB.shift
-    have zs : Γ.map Fm.shift ⊢[PRAAx] ComplexLogarithmRemainder.bounded (sh z) (sh R*sh B) := by
-      simpa [Fm.shift,Syn.shift,sh] using hz.shift
     simpa [sampleBound,Syn.shift,sh] using limit_bound_at (sh z) (sh R) (sh B) (sh m) (var 0) ms bs zs
   open GaussianGaussMultiplicationLimitMajorant in
   exact GaussianGaussMultiplicationPowerPerturbation.weighted_power_rate_via limitF (limitData z R B m) z R B m N

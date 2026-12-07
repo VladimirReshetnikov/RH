@@ -119,9 +119,7 @@ theorem original_native_lower (f : PR 2) (k x A a : PTm n) (hs : Γ ⊢[PRAAx] s
 
 private theorem constant_bound (w M : PTm n) (hw : Γ ⊢[PRAAx] bounded w M one) :
     Γ ⊢[PRAAx] sampleBound constantF w M := by
-  refine .allI ?_
-  have h : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift w) (Syn.shift M) one := by
-    simpa [Fm.shift,Syn.shift] using hw.shift
+  ipra_enter with [h := hw]
   simpa only [sampleBound,Syn.shift] using
     bound_congr (constant_at (var 0) (Syn.shift w)).eqSymm (.eqRefl _) (.eqRefl _) h
 

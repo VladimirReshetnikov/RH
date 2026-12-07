@@ -142,9 +142,7 @@ theorem reference_regular (s m N : PTm n) (hn : Γ ⊢[PRAAx] le (RGuard s m) N)
 
 theorem normalized_bounds (f : PR 3) (m R L x : PTm n) (h : Γ ⊢[PRAAx] rowBounds f m R x) :
     Γ ⊢[PRAAx] pointBounds (GaussianNamedFiniteProductName.nameF f) (radius R m) (GaussianNamedFiniteProductName.data m R L x) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] rowBounds f (Syn.shift m) (Syn.shift R) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa [pointBounds,Syn.shift] using
     GaussianNamedFiniteProductName.name_bound f (var 0) (Syn.shift m) (Syn.shift R) (Syn.shift L) (Syn.shift x) hs
 

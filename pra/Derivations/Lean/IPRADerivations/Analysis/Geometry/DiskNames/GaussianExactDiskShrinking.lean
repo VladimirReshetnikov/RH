@@ -202,11 +202,7 @@ theorem sample_cross (f : PR 2) (s t x A B C : PTm n) (hB : Γ ⊢[PRAAx] le one
 theorem name_regular (f : PR 2) (x A B C : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hc : Γ ⊢[PRAAx] pointCN f x) (he : Γ ⊢[PRAAx] rawEnvelope f x A B C) :
     Γ ⊢[PRAAx] pointCN (nameF f) (data x A B C) := by
-  refine .allI (.allI ?_)
-  have bs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift B)) := by simpa [Fm.shift,Syn.shift] using hB.shift.shift
-  have cs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift (Syn.shift x)) := by simpa [Fm.shift,Syn.shift] using hc.shift.shift
-  have es : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] rawEnvelope f (Syn.shift (Syn.shift x))
-      (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift C)) := by simpa [Fm.shift,Syn.shift] using he.shift.shift
+  ipra_enter with [bs := hB, cs := hc, es := he]
   simpa only [pointCN,GaussianEuclideanPointDistance.unit,unit,sample,subst_data,Syn.shift] using
     sample_regularity f (var 1) (var 0) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift A))
       (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift C)) bs cs es
@@ -214,11 +210,7 @@ theorem name_regular (f : PR 2) (x A B C : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 theorem cross_equivalent (f : PR 2) (x A B C : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hc : Γ ⊢[PRAAx] pointCN f x) (he : Γ ⊢[PRAAx] rawEnvelope f x A B C) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) f (data x A B C) x := by
-  refine .allI (.allI ?_)
-  have bs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift B)) := by simpa [Fm.shift,Syn.shift] using hB.shift.shift
-  have cs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift (Syn.shift x)) := by simpa [Fm.shift,Syn.shift] using hc.shift.shift
-  have es : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] rawEnvelope f (Syn.shift (Syn.shift x))
-      (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift C)) := by simpa [Fm.shift,Syn.shift] using he.shift.shift
+  ipra_enter with [bs := hB, cs := hc, es := he]
   simpa only [crossEquivalent,GaussianEuclideanPointDistance.unit,unit,sample,subst_data,Syn.shift] using
     sample_cross f (var 1) (var 0) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift A))
       (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift C)) bs cs es
@@ -226,10 +218,7 @@ theorem cross_equivalent (f : PR 2) (x A B C : PTm n) (hB : Γ ⊢[PRAAx] le one
 theorem exact_disk_samples (f : PR 2) (x A B C : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (he : Γ ⊢[PRAAx] rawEnvelope f x A B C) : Γ ⊢[PRAAx]
     GaussianExponentialSmallPerturbation.smallSamples (nameF f) (data x A B C) A B := by
-  refine .allI ?_
-  have bs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using hB.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] rawEnvelope f (Syn.shift x) (Syn.shift A) (Syn.shift B) (Syn.shift C) := by
-    simpa [Fm.shift,Syn.shift] using he.shift
+  ipra_enter with [bs := hB, es := he]
   simpa only [GaussianExponentialSmallPerturbation.smallSamples,sample,subst_data,Syn.shift] using
     sample_bound f (var 0) (Syn.shift x) (Syn.shift A) (Syn.shift B) (Syn.shift C) bs es
 

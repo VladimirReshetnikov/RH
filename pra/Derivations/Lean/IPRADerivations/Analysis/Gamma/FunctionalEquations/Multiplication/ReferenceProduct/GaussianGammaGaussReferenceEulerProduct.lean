@@ -72,11 +72,9 @@ theorem row_bound_at (p r m N : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hN : Γ ⊢[
 
 theorem row_bounds (p m N : PTm n) (hN : Γ ⊢[PRAAx] le (threshold p m) N) :
     Γ ⊢[PRAAx] rowBoundsAt rowF p m (rowRadius m) (rowData m N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [later := hN]
   let M := Syn.shift m
   let Δ := lt (var 0) M :: Γ.map Fm.shift
-  have later : Δ ⊢[PRAAx] le (threshold (Syn.shift p) M) (Syn.shift N) := by
-    simpa [Δ,M,Fm.shift,Syn.shift] using hN.shift.wk
   simpa [rowBoundsAt,Δ,M,Syn.shift] using
     row_bound_at (Syn.shift p) (var 0) M (Syn.shift N) (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) M) later
 
@@ -95,11 +93,9 @@ private theorem gamma_row_bounds (q m : PTm n) :
 theorem row_errors (p q m N : PTm n) (hN : Γ ⊢[PRAAx] le (threshold p m) N) :
     Γ ⊢[PRAAx] rowDistance rowF GaussianGammaGaussReferenceProduct.rowF p q m (unit p+unit q) (unit p*unit q)
       (rowData m N) m := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [later := hN]
   let M := Syn.shift m
   let Δ := lt (var 0) M :: Γ.map Fm.shift
-  have later : Δ ⊢[PRAAx] le (threshold (Syn.shift p) M) (Syn.shift N) := by
-    simpa [Δ,M,Fm.shift,Syn.shift] using hN.shift.wk
   simpa [rowDistance,Δ,M,Syn.shift] using
     row_error_at (Syn.shift p) (Syn.shift q) (var 0) M (Syn.shift N) (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) M) later
 

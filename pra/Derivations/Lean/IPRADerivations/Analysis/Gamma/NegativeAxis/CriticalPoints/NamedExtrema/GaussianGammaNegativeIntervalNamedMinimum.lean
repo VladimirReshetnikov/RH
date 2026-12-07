@@ -133,13 +133,9 @@ theorem order_with_margin (f : PR 2) (x E N T m : PTm n) (hs : Γ ⊢[PRAAx] sou
   apply order_from_envelope _ _ _ _ (comparisonCost N two+num 11)
     (GaussianNameArithmetic.add_fast _ _ _ _ (GaussianGammaCanonicalExponent.constant_regular m) reg)
     (name_regular f x E N hs)
-  refine .allI ?_
+  ipra_enter with [h₁ := hs, h₂ := hm] using [GaussianNamedEulerUnitTime.subst_source, subst_marginAvailable]
   let Δ := Γ.map Fm.shift
   let sh (z : PTm n) := Syn.shift z
-  have h₁ : Δ ⊢[PRAAx] source f (sh x) (sh E) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,GaussianNamedEulerUnitTime.subst_source] using hs.shift
-  have h₂ : Δ ⊢[PRAAx] marginAvailable f (sh x) (sh E) (sh N) (sh T) (sh m) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_marginAvailable] using hm.shift
   simpa only [envelope,Syn.shift,sh,GaussianNameArithmetic.subst_addData,
     GaussianGammaNegativeIntervalNamedLog.subst_data,GaussianGammaNegativeCriticalEndpoints.subst_mesh,
     GaussianGammaNegativeIntervalStationaryBudget.comparisonCost,
@@ -172,9 +168,7 @@ theorem zero_margin_at (f : PR 2) (p x E N T : PTm n) (hs : Γ ⊢[PRAAx] source
 theorem log_minimum (f : PR 2) (x E N : PTm n) (hs : Γ ⊢[PRAAx] source f x E) :
     Γ ⊢[PRAAx] realOrder (nameF fractionLocationF) (nameF f) (data N (mesh N) N) (data x E N) := by
   have usable : Γ ⊢[PRAAx] marginAvailable f x E N zero qzero := by
-    refine .allI ?_
-    have hh : Γ.map Fm.shift ⊢[PRAAx] source f (Syn.shift x) (Syn.shift E) := by
-      simpa only [Fm.shift,Syn.shift,GaussianNamedEulerUnitTime.subst_source] using hs.shift
+    ipra_enter with [hh := hs] using [GaussianNamedEulerUnitTime.subst_source]
     simpa only [marginAvailable,Syn.shift,ConciseIPRA.PTm.subst_zero,GaussianRationalHorner.subst_qzero]
       using zero_margin_at f (var 0) (Syn.shift x) (Syn.shift E) (Syn.shift N) zero hh
   exact GaussianGammaNegativeIntervalNamedComparisonTransfer.order_from_zero _ _ _ _

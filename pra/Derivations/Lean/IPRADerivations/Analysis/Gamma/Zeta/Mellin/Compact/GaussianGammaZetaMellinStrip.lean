@@ -142,16 +142,9 @@ theorem quadrature_error (p h z R D M N A C E H T : PTm n)
   let K := errorNumerator h H N (majorant R H T)
   have hU := positive_product _ _ (le_trans hz.andE₂.andE₁ (le_add_right H N)) (unit_positive h)
   have rows : Γ ⊢[PRAAx] termsDistance decayBody mellinBody M d d K U := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [zs := hz, ws := hw, ms := hM, cs := hc]
     let s (x : PTm n) := Syn.shift x
     let Δ := lt (var 0) (s M)::Γ.map Fm.shift
-    have zs : Δ ⊢[PRAAx] parameterSource (s z) (s R) (s D) (s H) := by
-      simpa [Δ,s,Fm.shift,Syn.shift] using hz.shift.wk
-    have ws : Δ ⊢[PRAAx] window (s A) (s C) (s E) (s H) (s T) := by
-      simpa [Δ,s,Fm.shift,Syn.shift] using hw.shift.wk
-    have ms : Δ ⊢[PRAAx] le one (s M) := by simpa [Δ,s,Fm.shift,Syn.shift] using hM.shift.wk
-    have cs : Δ ⊢[PRAAx] le (gridBudget (s M) (s N) (s A) (s C) (s E)*unit (s h)) (unit (s p)) := by
-      simpa [Δ,s,Fm.shift,Syn.shift] using hc.shift.wk
     simpa only [Δ,s,d,K,U,Syn.shift,subst_data,GaussianGammaZetaMellinDecayPrefix.subst_errorNumerator,
       GaussianGammaZetaMellinDecayPrefix.subst_errorDenominator,majorant,GaussianEulerCompactPowerMajorant.exponentRadius,
       subst_ap2,PTm.subst_num,PTm.subst_add,PTm.subst_mul,GaussianCompactLogarithmBounds.subst_radius,

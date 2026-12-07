@@ -83,7 +83,7 @@ theorem rising_product_rescale (z w b D j : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     Γ ⊢[PRAAx] risingProduct w (D*b) j ≐ risingProduct z b j := by
   apply GaussianRationalFiniteProduct.product_congr_bounded linearBody linearBody j
     (GaussianGammaShiftTrajectory.data w (D*b)) (GaussianGammaShiftTrajectory.data z b)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [bs := hb, ds := hD, es := he]
   let a := Syn.shift z
   let c := Syn.shift w
   let B := Syn.shift b
@@ -91,10 +91,6 @@ theorem rising_product_rescale (z w b D j : PTm n) (hb : Γ ⊢[PRAAx] le one b)
   let J := Syn.shift j
   let i : PTm (n+1) := var 0
   let Δ := lt i J :: Γ.map Fm.shift
-  have bs : Δ ⊢[PRAAx] le one B := by simpa [Fm.shift, Syn.shift, Δ, B] using hb.shift.wk
-  have ds : Δ ⊢[PRAAx] le one E := by simpa [Fm.shift, Syn.shift, Δ, E] using hD.shift.wk
-  have es : Δ ⊢[PRAAx] equal (scale E a) c := by
-    simpa [Fm.shift, Syn.shift, Δ, E, a, c] using he.shift.wk
   have move := (linear_at c (E*B) i).eqTrans ((linear_rescale a c B E i bs ds es).eqTrans (linear_at a B i).eqSymm)
   simpa only [GaussianRationalFiniteSum.termsEqual, GaussianGammaShiftTrajectory.subst_data,
     PTm.subst_mul, Syn.shift, a, c, B, E, J, i, Δ] using move

@@ -46,18 +46,16 @@ theorem raw_product_transpose (A m w : PTm n)
     rawProduct (transpose A m m) m w ≐ rawProduct A m (inverse m w) := by
   have factors : Γ ⊢[PRAAx] termsEqual factorBody (reader factorBody) m
       (factorData (transpose A m m) m w) (Foundations.RuntimePermutationSums.data m w (factorData A m (inverse m w))) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hj] with [ps := hp] using [Fm.subst_eq,
+      Foundations.RuntimePermutationWords.subst_permutationBit, ConciseIPRA.PTm.subst_succ,
+      ConciseIPRA.PTm.subst_zero]
     let A' := Syn.shift A
     let m' := Syn.shift m
     let w' := Syn.shift w
     let j : PTm (n + 1) := var 0
     let Δ := lt j m' :: Γ.map Fm.shift
-    have hj : Δ ⊢[PRAAx] lt j m' := Prf.hyp0
     have ws : Δ ⊢[PRAAx] lt w' (wordBound m') := by
       simpa only [Δ,j,m',w',Syn.shift,Foundations.RuntimePermutationWords.subst_horizon] using (Order.shift_lt hw).wk
-    have ps : Δ ⊢[PRAAx] wordBit m' w' ≐ one := by
-      simpa only [Δ,j,m',w',Fm.shift,Fm.subst_eq,Foundations.RuntimePermutationWords.subst_permutationBit,
-        Syn.shift,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hp.shift.wk
     have hRow := Foundations.RuntimePermutationWords.digit_bound m' w' j hj
     have left := (factor_body_at (Γ := Δ) (transpose A' m' m') m' w' j).eqTrans
       (transpose_lookup A' m' m' (wordDigit m' w' j) j hRow hj)
@@ -93,18 +91,16 @@ private theorem rank_body_at (A m t : PTm n) : Γ ⊢[PRAAx]
   ipra_congr (inverseRank (var 0) (var 1) : PTm 2) with [snd_pair A m, Prf.eqRefl t] using [inverseRankBody,inst2]
 
 private theorem rank_range (A m : PTm n) : Γ ⊢[PRAAx] boundedRange inverseRankBody (retainedCount m) (pairT A m) := by
-  refine .allI (.impI ?_)
+  ipra_enter [ht]
   let Δ := lt (var 0) (retainedCount (Syn.shift m)) :: Γ.map Fm.shift
-  have ht : Δ ⊢[PRAAx] lt (var 0) (retainedCount (Syn.shift m)) := Prf.hyp0
   have e := lt_congr (rank_body_at (Syn.shift A) (Syn.shift m) (var 0)).eqSymm (.eqRefl _)
     (rank_transport _ _ ht).andE₁
   simpa only [Δ,Syn.shift,subst_pairT,Foundations.RuntimePermutationWords.subst_count] using e
 
 private theorem rank_inverse (A m : PTm n) : Γ ⊢[PRAAx]
     inverseLaw inverseRankBody inverseRankBody (retainedCount m) (pairT A m) := by
-  refine .allI (.impI ?_)
+  ipra_enter [ht]
   let Δ := lt (var 0) (retainedCount (Syn.shift m)) :: Γ.map Fm.shift
-  have ht : Δ ⊢[PRAAx] lt (var 0) (retainedCount (Syn.shift m)) := Prf.hyp0
   have e := (congrInst2 (Γ := Δ) inverseRankBody (rank_body_at (Syn.shift A) (Syn.shift m) (var 0)) (.eqRefl _)).eqTrans
     ((rank_body_at (Syn.shift A) (Syn.shift m) (inverseRank (Syn.shift m) (var 0))).eqTrans (rank_involution _ _ ht))
   simpa only [Δ,Syn.shift,subst_pairT,Foundations.RuntimePermutationWords.subst_count] using e
@@ -114,19 +110,18 @@ theorem scalar_det_transpose (A m : PTm n) : Γ ⊢[PRAAx]
     scalarDet (transpose A m m) m ≐ scalarDet A m := by
   have terms : Γ ⊢[PRAAx] termsEqual signedBody (mappedBody signedBody inverseRankBody) (retainedCount m)
       (pairT (transpose A m m) m) (pairT A m) := by
-    refine .allI (.impI ?_)
+    ipra_enter [ht]
     let A' := Syn.shift A
     let m' := Syn.shift m
     let t : PTm (n + 1) := var 0
     let Δ := lt t (retainedCount m') :: Γ.map Fm.shift
-    have ht : Δ ⊢[PRAAx] lt t (retainedCount m') := Prf.hyp0
     have r : Δ ⊢[PRAAx] inst2 (mappedBody signedBody inverseRankBody) t (pairT A' m') ≐
         signedTerm A' m' (inverseRank m' t) := by
       rw [inst2_mappedBody]
       exact (congrInst2 signedBody (rank_body_at A' m' t) (.eqRefl _)).eqTrans (signed_body_at _ _ _)
     have e := (signed_body_at (Γ := Δ) (transpose A' m' m') m' t).eqTrans
       ((signed_transpose A' m' t ht).eqTrans r.eqSymm)
-    simpa only [Δ,A',m',t,Syn.shift,subst_pairT,subst_transpose,Foundations.RuntimePermutationWords.subst_count] using e
+    simpa [Δ,A',m',t,Syn.shift,subst_pairT,subst_transpose,Foundations.RuntimePermutationWords.subst_count] using e
   exact (scalar_leibniz (transpose A m m) m).eqTrans
     ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
       ((GaussianRationalPermutationSum.permutation_sum signedBody inverseRankBody inverseRankBody (retainedCount m)

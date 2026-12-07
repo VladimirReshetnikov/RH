@@ -109,14 +109,9 @@ theorem right_bounds (s M p q k z R₀ R B T N : PTm n)
     (hz : Γ ⊢[PRAAx] source z R₀ B (succ k)) (hT : Γ ⊢[PRAAx] le one T)
     (hr : Γ ⊢[PRAAx] GaussianEulerExponentCompactBounds.source (shifted z B) R B (etaDen q (succ k) R₀)) :
     Γ ⊢[PRAAx] rightBounds evaluatorF (data (shifted z B) B N (budget R (etaDen q (succ k) R₀) T N)) s M p q k R₀ (num 3) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hM' := hM, hpq' := hpq, hz' := hz, hT' := hT] using [one]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh M) :: Γ.map Fm.shift
-  have hM' : Δ ⊢[PRAAx] le one (sh M) := by simpa [Fm.shift,Syn.shift,Δ,sh,one] using hM.shift.wk
-  have hpq' : Δ ⊢[PRAAx] le (sh p) (sh q) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hpq.shift.wk
-  have hz' : Δ ⊢[PRAAx] source (sh z) (sh R₀) (sh B) (succ (sh k)) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using hz.shift.wk
-  have hT' : Δ ⊢[PRAAx] le one (sh T) := by simpa [Fm.shift,Syn.shift,Δ,sh,one] using hT.shift.wk
   have hr' : Δ ⊢[PRAAx]
       GaussianEulerExponentCompactBounds.source (shifted (sh z) (sh B)) (sh R) (sh B) (etaDen (sh q) (succ (sh k)) (sh R₀)) := by
     simpa [Fm.shift,Syn.shift,Δ,sh,etaDen,GaussianGammaIntegralCutoffs.height,GaussianGammaIntegralCutoffs.tailCoefficient]

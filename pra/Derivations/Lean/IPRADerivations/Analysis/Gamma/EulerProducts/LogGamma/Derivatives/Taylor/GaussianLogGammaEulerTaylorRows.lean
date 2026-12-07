@@ -98,11 +98,9 @@ theorem raw_sum_error (p A B neg a b sign D H J M K N : PTm n)
   let y := linearData A B neg a b sign D
   let t := differenceBody observedBody linearBody
   have rows : Γ ⊢[PRAAx] rowBounds t (pairT x y) A D N (num 4 * H * H) (num 3) (unit p) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h] using [subst_input]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (succ (s N)) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] input (s A) (s B) (s neg) (s a) (s b) (s sign) (s D) (s H) (s J) (s M) := by
-      simpa only [Δ, s, Fm.shift, Syn.shift, subst_input] using h.shift.wk
     simpa only [Δ, s, Syn.shift, t, x, y, observedData, subst_pairT, subst_rowData,
       GaussianLogGammaEulerLinearSlope.subst_rowData, PTm.subst_mul, PTm.subst_num, subst_unit] using
       row_bound (s p) (var 0) (s A) (s B) (s neg) (s a) (s b) (s sign) (s D) (s H) (s J) (s M) hs

@@ -162,12 +162,8 @@ theorem m2_error (p z R B m a d : PTm n) (hs : Γ ⊢[PRAAx] source z R B m a d)
 theorem finite_agreement_from_m2 (z R B m a d : PTm n) (hs : Γ ⊢[PRAAx] source z R B m a d)
     (hm : Γ ⊢[PRAAx] cofinalM2 z R B m a d) : Γ ⊢[PRAAx]
     GaussianGaussMultiplicationLimit.finiteAgreement z R B m a d (m2Budget z R B m d) := by
-  refine .allI ?_
+  ipra_enter with [hs' := hs, hm' := hm]
   let sh (u : PTm n) := Syn.shift u
-  have hs' : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) := by
-    simpa [Fm.shift,Syn.shift,sh] using hs.shift
-  have hm' : Γ.map Fm.shift ⊢[PRAAx] cofinalM2 (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) := by
-    simpa [Fm.shift,Syn.shift,sh] using hm.shift
   simpa [GaussianGaussMultiplicationLimit.finiteAgreement,Syn.shift,sh] using
     m2_error (var 0) (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) hs'
       (cofinal_at (var 0) (sh z) (sh R) (sh B) (sh m) (sh a) (sh d) hm')

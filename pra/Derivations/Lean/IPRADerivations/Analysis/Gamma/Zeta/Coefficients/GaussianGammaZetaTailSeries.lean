@@ -97,9 +97,7 @@ theorem sample_bound (p z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) : Γ
 theorem original_C16_name_identity (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) : Γ ⊢[PRAAx]
     GaussianNameEquivalence.crossEquivalent nameF GaussianGammaCanonicalTailName.pointF (data z R B N)
       (GaussianGammaCanonicalTailName.data z R B N) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R))
-      (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift N)) := by simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   have bound := distance_congr
     (sample_at (var 1) (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift N))).eqSymm
     (.eqRefl _) (.eqRefl _) (.eqRefl _)

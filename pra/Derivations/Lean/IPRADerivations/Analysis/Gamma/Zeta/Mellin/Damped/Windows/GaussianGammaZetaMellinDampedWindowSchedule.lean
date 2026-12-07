@@ -179,15 +179,11 @@ theorem shared_source (p N z R B A E₀ T₀ : PTm n)
     let T := N*H
     Γ ⊢[PRAAx] source N p z R B A one (width E H) E T G (mesh p N R E T) := by
   intro G k E H T
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hγ := hz, hE := hE₀] using [GaussianEulerIntegralGammaIdentification.subst_source,
+    subst_le, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
   let j : PTm (n+1) := var 0
-  have hi : Δ ⊢[PRAAx] lt j (sh N) := Prf.hyp0
-  have hγ : Δ ⊢[PRAAx] GaussianEulerIntegralGammaIdentification.source (sh z) (sh R) (sh B) (sh A) := by
-    simpa only [Fm.shift,GaussianEulerIntegralGammaIdentification.subst_source,Syn.shift,sh,Δ] using hz.shift.wk
-  have hE : Δ ⊢[PRAAx] le one (sh E₀) := by
-    simpa only [Fm.shift,subst_le,Syn.shift,sh,Δ,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hE₀.shift.wk
   let g := gainBudget (sh N) (sh z) (sh R) (sh B) (sh A)
   let s := cutoff (sh p) (sh N) g
   let e := leftDen (sh N) s (sh A) (sh R) (sh E₀)

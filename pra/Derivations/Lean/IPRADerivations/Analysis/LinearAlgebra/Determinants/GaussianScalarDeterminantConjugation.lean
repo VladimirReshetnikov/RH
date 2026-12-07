@@ -62,10 +62,9 @@ private theorem conjugate_sign (m w : PTm n) :
 private theorem conjugate_product (A B m w : PTm n) (h : Γ ⊢[PRAAx] conjugateCells A B m) :
     Γ ⊢[PRAAx] point (rawProduct A m w) ≐ rawProduct B m w := by
   refine (point_product factorBody m (factorData A m w)).eqTrans
-    (product_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
+    (product_congr_bounded _ _ _ _ _ ?_)
+  ipra_enter [hin] with [shifted := h] using [subst_conjugateCells]
   let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have shifted : Δ ⊢[PRAAx] conjugateCells (Syn.shift A) (Syn.shift B) (Syn.shift m) := by
-    simpa only [Fm.shift, Syn.shift, subst_conjugateCells] using h.shift.wk
   have e := (point_congr (factor_body_at (Γ := Δ) (Syn.shift A) (Syn.shift m) (Syn.shift w) (var 0))).eqTrans
     ((conjugate_cell_at _ _ _ _ _ shifted (Foundations.RuntimePermutationWords.digit_bound _ _ _ Prf.hyp0) Prf.hyp0).eqSymm.eqTrans
       (factor_body_at _ _ _ _).eqSymm)

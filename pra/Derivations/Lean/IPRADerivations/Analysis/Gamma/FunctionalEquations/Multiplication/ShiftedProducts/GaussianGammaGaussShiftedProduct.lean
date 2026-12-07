@@ -108,23 +108,17 @@ theorem row_distance_at (p q r z R B m a d : PTm n) (h : Γ ⊢[PRAAx] source z 
 
 theorem row_bounds (z R B m a d : PTm n) (h : Γ ⊢[PRAAx] source z R B m a d) :
     Γ ⊢[PRAAx] rowBounds rowF m (rowRadius R m d) (rowData z R B m d) := by
-  refine .allI (.allI (.impI ?_))
+  ipra_enter [hr] with [hs := h]
   let lift (t : PTm n) := Syn.shift (Syn.shift t)
   let Δ := lt (var 0) (lift m) :: (Γ.map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (lift z) (lift R) (lift B) (lift m) (lift a) (lift d) := by
-    simpa [Δ,lift,Fm.shift,Syn.shift] using h.shift.shift.wk
-  have hr : Δ ⊢[PRAAx] lt (var 0) (lift m) := Prf.hyp0
   simpa [Δ,lift,rowBounds,rowBoundsAt,Syn.shift] using
     row_bound_at (var 1) (var 0) (lift z) (lift R) (lift B) (lift m) (lift a) (lift d) hs hr
 
 theorem row_regular (z R B m a d : PTm n) (h : Γ ⊢[PRAAx] source z R B m a d) :
     Γ ⊢[PRAAx] rowRegular rowF m one (rowData z R B m d) := by
-  refine .allI (.allI (.allI (.impI ?_)))
+  ipra_enter [hr] with [hs := h]
   let lift (t : PTm n) := Syn.shift (Syn.shift (Syn.shift t))
   let Δ := lt (var 0) (lift m) :: ((Γ.map Fm.shift).map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (lift z) (lift R) (lift B) (lift m) (lift a) (lift d) := by
-    simpa [Δ,lift,Fm.shift,Syn.shift] using h.shift.shift.shift.wk
-  have hr : Δ ⊢[PRAAx] lt (var 0) (lift m) := Prf.hyp0
   simpa [Δ,lift,rowRegular,rowDistance,Syn.shift,one] using
     row_distance_at (var 2) (var 1) (var 0) (lift z) (lift R) (lift B) (lift m) (lift a) (lift d) hs hr
 

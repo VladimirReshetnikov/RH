@@ -161,13 +161,8 @@ ipra_subst fastScalar [Syn.subst_shift, Syn.shift_subst]
 theorem fast_scalar (point : PR 2) (T x M A B : PTm n)
     (hCN : Γ ⊢[PRAAx] pointCN point x) (hT : Γ ⊢[PRAAx] le one (length T)) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     fastScalar point T x M A B := by
-  refine .allI (.allI ?_)
-  have cn : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN point (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianEuclideanDistanceName.subst_pointCN,Syn.shift] using hCN.shift.shift
-  have ne : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (length (Syn.shift (Syn.shift T))) := by
-    simpa only [Fm.shift,subst_le,subst_length,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.shift] using hT.shift.shift
-  have bp : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift B)) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.shift] using hB.shift.shift
+  ipra_enter with [cn := hCN, ne := hT, bp := hB] using [GaussianEuclideanDistanceName.subst_pointCN,
+    subst_le, subst_length, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
   exact sample_radius point _ _ _ _ _ (var 1) (var 0) cn ne bp
 
 def nameData (T x M A B : PTm n) : PTm n := pairT T (pairT x (pairT M (pairT A B)))
@@ -211,13 +206,8 @@ ipra_subst scalarCN [Syn.subst_shift, Syn.shift_subst]
 theorem name_fast (point : PR 2) (T x M A B : PTm n)
     (hCN : Γ ⊢[PRAAx] pointCN point x) (hT : Γ ⊢[PRAAx] le one (length T)) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     scalarCN (nameF point) (nameData T x M A B) := by
-  refine .allI (.allI ?_)
-  have cn : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN point (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianEuclideanDistanceName.subst_pointCN,Syn.shift] using hCN.shift.shift
-  have ne : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (length (Syn.shift (Syn.shift T))) := by
-    simpa only [Fm.shift,subst_le,subst_length,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.shift] using hT.shift.shift
-  have bp : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift B)) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.shift] using hB.shift.shift
+  ipra_enter with [cn := hCN, ne := hT, bp := hB] using [GaussianEuclideanDistanceName.subst_pointCN,
+    subst_le, subst_length, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
   simpa only [Syn.shift,subst_nameData] using
     RationalValueBounds.radius_congr (name_at point (Syn.shift (Syn.shift T)) (Syn.shift (Syn.shift x))
       (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift B)) (var 1)).eqSymm
