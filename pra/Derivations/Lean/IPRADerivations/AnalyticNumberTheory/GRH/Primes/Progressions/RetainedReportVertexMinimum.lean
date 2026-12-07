@@ -122,7 +122,6 @@ theorem reportOrdinalsAccepted_of_minimum (N y q : PTm n)
     OneSidedReportScaleTerms.subst_reportLT, PrincipalTaylorPrescribedAcceptance.subst_resolutionT,
     PTm.subst_add, PTm.subst_num]
   let q' := Syn.shift q
-  let Δ := lt (var 0) (count q') :: Γ.map Fm.shift
   let J := reportJT q' (Syn.shift y)
   let L := reportLT (Syn.shift N)
   let H := J+num 8

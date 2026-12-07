@@ -102,7 +102,6 @@ theorem orbit_minor_search_nonzero (R T K d a r t n : PTm k)
     · exact .orI₁ (read.wk.eqTrans (sel_one Prf.hyp0))
   have oneBit := first_found searchBody bit found
   ipra_enter [eq]
-  let Δ := (D ≐ zero) :: Γ
   exact succ_ne_zero (oneBit.wk.eqSymm.eqTrans (read.wk.eqTrans (sel_one (eqb_of_eq eq))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitMinorSearch

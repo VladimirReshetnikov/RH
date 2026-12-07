@@ -261,7 +261,6 @@ private theorem endpoint_cap_at (f : ℕ) (p a z N j s : PTm n)
   let A := succ (succ a)
   let m := succ a
   let Q := mesh p
-  let G := numeratorAt f Q N
   let D := denominatorAt f Q N
   have hD : Γ ⊢[PRAAx] le one D := denominator_positive_at f Q N
   have hU := unit_positive (Γ := Γ) s

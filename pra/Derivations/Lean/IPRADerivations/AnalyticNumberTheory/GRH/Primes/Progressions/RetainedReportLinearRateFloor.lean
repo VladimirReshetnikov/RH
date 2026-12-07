@@ -45,7 +45,6 @@ theorem minimum_at_rate (q J L S i j R s : PTm n)
     (hj : Γ ⊢[PRAAx] le j (two*(S*(J+num 8)))) :
     Γ ⊢[PRAAx] minimumAt q J (resolutionT q L (J+num 8)) S (J+num 8) i j := by
   let H := J+num 8
-  let D := resolutionT q L H
   let k := prescribedStage q J L
   let B := denominatorLinear R
   have pos := positive_denominator (Γ := Γ) R

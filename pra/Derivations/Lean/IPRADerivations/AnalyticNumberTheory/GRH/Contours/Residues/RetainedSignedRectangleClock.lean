@@ -46,7 +46,6 @@ private theorem height_guard_mono (R S a b A B B' : PTm n)
   ipra_enter [hin] with [g := h] using [subst_heightGuard]
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
-  let Δ := lt i (length (s R)) :: Γ.map Fm.shift
   exact le_trans (height_guard_at _ _ _ _ _ _ i g Prf.hyp0)
     (mul_le_mul_right _ (Order.shift_le hB).wk)
 
@@ -56,7 +55,6 @@ private theorem real_guard_mono (R J L S A B B' : PTm n)
   ipra_enter [hin] with [g := h] using [subst_realGuard]
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
-  let Δ := lt i (length (s R)) :: Γ.map Fm.shift
   exact le_trans (real_guard_at _ _ _ _ _ _ i g Prf.hyp0)
     (mul_le_mul_right _ (Order.shift_le hB).wk)
 

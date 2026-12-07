@@ -75,7 +75,6 @@ theorem exponent_interval (p N M tpos tneg den R T : PTm n)
       (ap2 exponentF p (exponentData N tpos tneg den))
       (R*(monus M N*unit p+two*N)) (T*(N*unit p)) := by
   let s := logClock p M tpos tneg den
-  let t := logClock p N tpos tneg den
   let c := coefficient tpos tneg den
   let D := N*unit p
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hN (unit_positive p)

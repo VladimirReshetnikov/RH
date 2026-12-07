@@ -55,13 +55,11 @@ private theorem agreement_from_equality (q p N A B : PTm k)
     (hp : Γ ⊢[PRAAx] le one p) (eq : Γ ⊢[PRAAx] lowerWord q p N A ≐ B) :
     Γ ⊢[PRAAx] primeWordAgreement q p N A B := by
   ipra_enter [live] with [words := eq] using [Fm.subst_eq, subst_lowerWord]
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let l : PTm (k+1) := var 0
   let q' := Syn.shift q
   let p' := Syn.shift p
   let N' := Syn.shift N
   let A' := Syn.shift A
-  let B' := Syn.shift B
   exact (lower_word_at q' p' N' A' l (Order.shift_one_le hp).wk live).eqSymm.eqTrans
     (digit_congr (.eqRefl p') words (.eqRefl l))
 

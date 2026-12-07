@@ -180,7 +180,6 @@ theorem cutoff_distance_succ_at (f : ℕ) (q H L p J a z j s : PTm n)
   let A := succ (succ a)
   let m := succ a
   let M := mean q
-  let Z := power z (succ j)
   let D := unit s
   let C := two*(q*two)*(dropFactor f*A)+two*(q*two)
   let B (N : PTm n) := centerTerm q N p a z j
@@ -283,7 +282,6 @@ private theorem degree_zero_distance_at (f : ℕ) (q H L p J z s : PTm n)
       (qmul Z (commonCoefficient q H p A zero)) (cutoffCostAt f q A) (unit s) := by
   let A := anchor J
   let B := reducedAnchor J
-  let U := unit s
   have ha := QuarticTaylorBudgets.anchor_positive (Γ := Γ) J
   have hB := reduced_positive (Γ := Γ) J
   have he := anchor_decomposition (Γ := Γ) J
@@ -382,7 +380,6 @@ private theorem evaluation_terms (q N p A d z : PTm n) :
     Γ ⊢[PRAAx] evaluate (table q N p A d) z ≐
       GaussianRationalFiniteSum.sum entryBody (succ d) (terms (table q N p A d) d z) := by
   let T := table q N p A d
-  let E := terms T d z
   exact (power_expansion T d z (table_length q N p A d)).eqTrans
     ((congrAp3 hornerF (terms_length T d z) (.eqRefl _) (.eqRefl _)).eqTrans (horner_sum _ _))
 

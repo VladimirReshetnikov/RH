@@ -205,7 +205,6 @@ theorem finite_weight_distance (p A V R d L z N : PTm n)
   let x := natScale R l
   let w := qmul (negativeLog p N) z
   let D := succ d
-  let q := reciprocal A N
   have cap := bounded_product_one_left hR (bounded_negative z V one (le_refl _) hz) (radius_bounded one R hR)
   have hu : Γ ⊢[PRAAx] bounded u V R :=
     bound_congr (qmul_commutative _ _) (Common.mul_one_right V) (.eqRefl _) cap

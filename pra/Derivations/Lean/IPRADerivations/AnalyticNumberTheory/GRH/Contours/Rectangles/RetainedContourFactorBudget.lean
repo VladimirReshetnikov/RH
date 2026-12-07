@@ -97,7 +97,6 @@ theorem factor_bounds_of_budget (R V M B A : PTm n)
   ipra_enter [hin] with [hp' := hp] using [subst_le, PTm.subst_mul, subst_factorBudget]
   let s (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
-  let Δ := lt i (length (s R)) :: Γ.map Fm.shift
   exact column_bounds (s R) (s V) (s M) i (s B) (s A) (Order.shift_one_le hA).wk hp' Prf.hyp0
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedContourFactorBudget

@@ -79,7 +79,6 @@ private theorem crossed_clearance_of_real_guard (R J S L U T E : PTm n)
   let s (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let r := entry (s R) i
-  let Δ := (crossingBit (s J) (s S) (s L) (s U) r ≐ one) :: lt i (length (s R)) :: Γ.map Fm.shift
   exact real_guard_at (s R) (s J) (two*s T) (s T) one (s E) i hg .hyp1
 
 /-- Apply the contour estimate to every live occurrence at a paid mesh

@@ -166,7 +166,6 @@ private theorem packed_row_distance (data : Observation) (y : PTm n) (h : Γ ⊢
     Γ ⊢[PRAAx] distanceBounded (mask t j H (sampled data y)) (mask t j H (geometric data y))
       (allowance data y H) (errorDenominator data y) := by
   intro j H t
-  let s := S data y
   let P := parameter data.tolerance y
   let l := parameter data.logarithmClock y
   have hD : Γ ⊢[PRAAx] le one (errorDenominator data y) := positive_product _ _ h.andE₂.andE₂.andE₁
@@ -386,7 +385,6 @@ private theorem negative_row_error (data : Observation) (y : PTm n) (h : Γ ⊢[
       (negativeAllowance data (sndT y)) (negativeDenominator data (sndT y)) := by
   let t := fstT y
   let j := crossing (packet data) y
-  let H := N data y
   let s := S data y
   let e := E data y
   let l := parameter data.logarithmClock y

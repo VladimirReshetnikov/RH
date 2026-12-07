@@ -42,7 +42,6 @@ private theorem log_row_bounded (q K p a b tp tn den N B : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le b a)
     (hden : Γ ⊢[PRAAx] le one den) (hB : Γ ⊢[PRAAx] le N (unit B)) :
     Γ ⊢[PRAAx] bounded (qmul (unitDirichletRow q K p N a b tp tn den) (logSample p N)) (two*B) N := by
-  let D := N*num 64
   have hD := positive_product N (num 64) hN (Common.one_le_succ (num 63))
   have pw := power_weight one K a b N hb (le_congr (one_mul _).eqSymm (.eqRefl _) ha) hN
   have hw := le_congr (congrMul (pw_one N) (.eqRefl _)) (.eqRefl _) pw

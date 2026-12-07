@@ -92,7 +92,6 @@ private theorem inverse_quotient_at (P C A r c n i : PTm k)
     (hi : Γ ⊢[PRAAx] lt i n) (hr : Γ ⊢[PRAAx] lt r n) (hne : Γ ⊢[PRAAx] neg (i ≐ r)) :
     Γ ⊢[PRAAx] cell (smithRowInverseMatrix P C A r c n) i r ≐
       residueWordVector (modulus P) (width P) (findQuotient P C (cell A r c) (cell A i c)) := by
-  let Z := sourceColumn A n c
   have select := (inverse_cell_at P C A r c n i r hi hr).eqTrans
     ((sel_one (eqb_of_eq (.eqRefl r))).eqTrans (sel_zero (eqb_of_ne hne)))
   refine select.eqTrans ?_

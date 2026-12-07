@@ -121,7 +121,6 @@ ipra_subst degreeCost
 private theorem evaluation_terms (q N p a d z : PTm n) :
     Γ ⊢[PRAAx] evaluate (table q N p a d) z ≐ sum entryBody (succ d) (terms (table q N p a d) d z) := by
   let T := table q N p a d
-  let E := terms T d z
   exact (power_expansion T d z (table_length q N p a d)).eqTrans
     ((congrAp3 hornerF (terms_length T d z) (.eqRefl _) (.eqRefl _)).eqTrans (horner_sum _ _))
 

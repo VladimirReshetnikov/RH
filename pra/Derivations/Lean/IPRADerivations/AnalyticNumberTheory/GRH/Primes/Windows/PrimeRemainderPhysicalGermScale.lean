@@ -351,7 +351,6 @@ theorem scaled_value_sample_factor (P Q dP dQ B a g U V D : PTm n)
       qsub (quotient (evaluate P u) (PrimeRemainderCenteredQuotient.shiftedDenominator t (evaluate Q u)))
         (quotient (evaluate P qzero) (evaluate Q qzero)) := by
   intro u t
-  let L := pw a (num 3)
   let t' := qmul (radiusPoint one B) u
   have hL := pw_one_le ha (num 3)
   have hu : Γ ⊢[PRAAx] canonical u := GaussianRationalHorner.ofGaussian_canonical _ _ hL

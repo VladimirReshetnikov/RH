@@ -68,7 +68,6 @@ theorem weighted_charge_le (q J H r : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     Γ ⊢[PRAAx] le (weightedChargeMass chargeBody J H q)
       (weightDenominator J*((num 15+two*r)*chargeNumerator q H+num 320)) := by
   let M := succ J
-  let D := weightDenominator J
   let x := pairT J H
   let f := weightedChargeBody chargeBody
   let C := chargeNumerator q H

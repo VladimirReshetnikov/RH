@@ -41,7 +41,6 @@ theorem split_euler_distance_of_returned (r q o J k S H : PTm n)
   let sh (x : PTm n) := Syn.shift x
   let j : PTm (n+1) := var 0
   let Δ := lt j (rowCount (sh S) (sh H)) :: Γ.map Fm.shift
-  let T := entry (block (sh q)) (sh o)
   have hsrc : Δ ⊢[PRAAx] source (sh q) (sh o) (sh J) (sh S) (sh H) j :=
     .andI (.andI (Order.shift_one_le hq).wk hos)
       (.andI (Order.shift_one_le hS).wk (.andI Prf.hyp0 hHs))

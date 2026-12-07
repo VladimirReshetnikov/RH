@@ -229,7 +229,6 @@ private theorem monic_pairing_diagonal_at_row (P p h f D F S i j l : PTm k)
   let r := modulus R
   let d := width R
   let T := productTable R C
-  let U := unitVector R
   have iRead := scaled_pairing_identity_at R P p f i j hi hj
   refine .orE (eq_or_ne i j) ?_ ?_
   · let Δ := (i ≐ j) :: Γ

@@ -30,7 +30,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem near_prefix (g : Grid) (M N x : PTm n) (hMN : Γ ⊢[PRAAx] le M N)
     (h : Γ ⊢[PRAAx] nearRows g N x) : Γ ⊢[PRAAx] nearRows g M x := by
   ipra_enter [hin] with [leN := hMN] using [subst_le]
-  let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
   exact h.allOpen.wk.impE (lt_of_lt_of_le Prf.hyp0 leN)
 
 /-- For the exact original grid, the germ cap on the large circle and
