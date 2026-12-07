@@ -22,7 +22,7 @@ open GaussianEulerPowerChartCofinalEndpoints (lowerDenominator upperNumerator wi
 open GaussianEulerPowerChartCofinalSchedule (cutoffSize samplingIndex cutoff_guards)
 open GaussianEulerPowerScalingGridSchedule (count precision imagePrecision)
 open GaussianEulerPowerScalingCofinalObservation (Grid correctedObservation ordinaryImageObservation source_clock_later)
-open GaussianEulerPowerScalingCell (scaleBound scaleSample)
+open GaussianEulerPowerScalingCell (scaleBound)
 open GaussianEulerCompactExhaustionScaled (referenceF referenceData clock)
 open GaussianEulerCompactExhaustionNormalization (referenceClock)
 open GaussianEulerPositivePowerChartImageSchedule (target)

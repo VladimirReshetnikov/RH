@@ -16,7 +16,7 @@ set_option maxHeartbeats 1100000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalHeadPolynomialDerivative
 
 open_ipra
-open ComplexLogarithmRemainder (add normSq)
+open ComplexLogarithmRemainder (add)
 open GaussianBarnesCanonicalBaseProductShift (powerProduct)
 open GaussianBarnesCanonicalHeadPolynomial (degree polynomial polynomial_length original_evaluation)
 open GaussianRationalFirstOrderPolynomial (slope remainder)

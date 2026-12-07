@@ -23,7 +23,7 @@ open_ipra
 open ComplexLogarithmRemainder (scale oneCode)
 open GaussianGammaLocalPoleGuards (center)
 open GaussianGammaNegativeCriticalCorrection (bottomDen correction guard positiveSum row row_den_positive)
-open GaussianGammaNegativeProductDerivative (difference_product_zero dividedDifference firstCoefficient prefixDifference rising_product)
+open GaussianGammaNegativeProductDerivative (firstCoefficient prefixDifference rising_product)
 open GaussianGammaPoleFiniteFactors (difference differenceBody differenceProduct difference_succ)
 open GaussianGammaRepeatedShift (risingProduct)
 open GaussianPositiveRationalLogarithm (fraction)

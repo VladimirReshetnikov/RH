@@ -30,7 +30,6 @@ open GaussianSignedNameExponentialOrder (realSamples real_sample_at)
 open GaussianStirlingMultiplicativeBoundsOrder (fraction_real_part)
 open GaussianUnitIntervalInputDecoding (lowerPoint upperPoint)
 open RationalCompactObservationTightening (lower_guard upper_guard)
-open RationalGaussianEmbedding (axis_congr)
 open RationalValueBounds (upper upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

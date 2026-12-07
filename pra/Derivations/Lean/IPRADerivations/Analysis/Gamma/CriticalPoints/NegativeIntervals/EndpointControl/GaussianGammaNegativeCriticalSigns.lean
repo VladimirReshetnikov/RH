@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeCriticalSigns
 
 open_ipra
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianGammaDigammaCriticalSigns (quarter negativeQuarter)
 open GaussianGammaDigammaDyadicMesh (clock grid grid_threshold)
 open GaussianGammaDigammaGridSign (negative_from_upper nonnegative_from_upper)

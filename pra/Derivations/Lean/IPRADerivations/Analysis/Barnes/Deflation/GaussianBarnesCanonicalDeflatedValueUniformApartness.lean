@@ -19,8 +19,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalDeflatedValueUniformAp
 open_ipra
 open GaussianBarnesCanonicalFactor (source)
 open GaussianBarnesCanonicalDeflatedHead (neighborhood)
-open GaussianBarnesCanonicalDeflatedValue (nameF data factorizedF factorizedData regular original_factorization
-  headCoefficientF headCoefficientData outerF outerData head_coefficient_regular remainingLength)
+open GaussianBarnesCanonicalDeflatedValue (nameF data factorizedF factorizedData regular
+  original_factorization headCoefficientF outerF head_coefficient_regular remainingLength)
 open GaussianNameArithmetic (multiply_fast)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNameReciprocal (apart anchor lower)

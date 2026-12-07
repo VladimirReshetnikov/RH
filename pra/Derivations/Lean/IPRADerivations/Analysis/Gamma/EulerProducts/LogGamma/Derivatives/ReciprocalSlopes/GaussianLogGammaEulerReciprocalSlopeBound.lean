@@ -28,7 +28,7 @@ open GaussianLogGammaEulerReciprocalSlopeGap (gapDenominator gapNumerator observ
 open GaussianLogGammaEulerResidualDomain (native source)
 open GaussianLogGammaEulerResidualRadius (native_norm radius)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono norm_from_distance_same)
-open GaussianRationalHorner (ofGaussian_represents positive_product qadd qzero)
+open GaussianRationalHorner (ofGaussian_represents positive_product qadd)
 open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical)
 open GaussianRationalReciprocal
   (bound_congr bounded_negative bounded_sum inverse_bound reciprocal reciprocal_canonical)

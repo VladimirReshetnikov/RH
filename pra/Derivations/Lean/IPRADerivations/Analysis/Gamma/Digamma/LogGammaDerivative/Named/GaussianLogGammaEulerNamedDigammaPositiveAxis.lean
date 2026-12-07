@@ -28,7 +28,7 @@ open GaussianLogGammaEulerNamedDigamma (rationalMap rationalData name_regular)
 open GaussianLogGammaEulerResidualDomain (native)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNamedRightHalfPlane (radius subst_radius)
-open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator denominator_positive)
+open GaussianNamedInverseRate (rateNumerator rateDenominator denominator_positive)
 open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalMetric (distanceBounded)
 

@@ -19,7 +19,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeIntervalCriticalRational
 
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianGammaCompactCutoffSplit (add_data_congr)
 open GaussianGammaInputProperness (code_data_cross)
 open GaussianGammaMinimumChord (absDelta)
 open GaussianGammaNegativeCriticalCorrection (guard)

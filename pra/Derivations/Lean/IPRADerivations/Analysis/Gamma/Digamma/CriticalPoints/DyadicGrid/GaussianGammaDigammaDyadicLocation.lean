@@ -28,7 +28,7 @@ open GaussianGammaDigammaGridSign (zero_le_of_sign le_zero_of_negative near_zero
 open GaussianGammaDigammaSlopeLowerRational (domain quarterGap lower_slope_rational_at)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianPositiveRealArithmetic (sign)
-open GaussianRationalHorner (qadd qzero positive_product ofGaussian_canonical)
+open GaussianRationalHorner (qzero positive_product ofGaussian_canonical)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalSyntheticDivision (qzero_add)
 open RationalGaussianEmbedding (scalarZero scalar_zero_represents)

@@ -26,7 +26,7 @@ open GaussianBarnesCanonicalPrefactor (negativeHalf quadraticCoefficientF quadra
 open GaussianBarnesCanonicalHeadCorrectionDerivative (slope)
 open GaussianGammaCanonicalExponent (harmonicPoint)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianRationalHorner (ofGaussian qadd qmul qzero canonical qadd_canonical qmul_canonical canonical_congr)
+open GaussianRationalHorner (qadd qmul qzero canonical qadd_canonical canonical_congr)
 open GaussianRationalSyntheticDivision (qzero_canonical canonicalCoefficients)
 open RationalArithmetic (select select_zero select_one)
 

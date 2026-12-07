@@ -26,12 +26,11 @@ open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameRingLaws (add_sample_error sum_left_error)
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at scalar_coordinate_distance)
 open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (qadd positive_product)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
+open GaussianRationalHorner (qadd)
 open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianStirlingGammaLogarithm (source)
-open RationalValueBounds (upper upper_of_radius upper_order_right upper_triangle upper_mono)
+open RationalValueBounds (upper upper_of_radius upper_order_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "DF" => GaussianGammaDigammaNative.nameF

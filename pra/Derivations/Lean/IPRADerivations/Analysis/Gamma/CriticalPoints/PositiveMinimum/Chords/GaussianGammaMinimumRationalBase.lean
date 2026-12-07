@@ -20,7 +20,7 @@ open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaDigammaDyadicLocation (lower)
 open GaussianGammaDigammaDyadicMesh (grid grid_positive)
-open GaussianGammaDigammaLocationInput (lower_bound upper_bound rational_source)
+open GaussianGammaDigammaLocationInput (upper_bound rational_source)
 open GaussianGammaDigammaLocationProduct (derivativeBudget native_derivative_residual_at)
 open GaussianGammaDigammaNative (derivativeData)
 open GaussianGammaMinimumCenterRate (rateCost)
@@ -32,7 +32,7 @@ open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianStirlingGammaLogarithm (arg euler_real_source)
+open GaussianStirlingGammaLogarithm (euler_real_source)
 open GaussianStirlingRationalTelescopers (fraction_same)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalHeadRelativeRealAxis
 
 open_ipra
 open ComplexLogarithmRemainder (im)
-open GaussianBarnesCanonicalBaseProductShift (powerBody powerProduct power_at)
+open GaussianBarnesCanonicalBaseProductShift (powerProduct power_at)
 open GaussianBarnesCanonicalHeadRelativeLog (data nameF numerator radius denominator relative)
 open GaussianBarnesCanonicalLogarithmRealPrefix (fraction_axis)
 open GaussianBarnesCanonicalLogarithmRealTail (local_real)

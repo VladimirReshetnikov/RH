@@ -20,7 +20,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeIntervalNamedStationary
 open_ipra
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaNegativeCriticalEndpoints (mesh)
 open GaussianGammaNegativeCriticalLocation (fractionLocationF)
 open GaussianGammaNegativeIntervalNamedGamma (actualF actualData actual_regular)
@@ -28,8 +27,7 @@ open GaussianGammaNegativeIntervalNamedGammaInverse (inverseF inverseData invers
 open GaussianGammaNegativeIntervalNamedInput (root_source)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (multiply_commutative multiply_associative
-  multiply_one_left oneF one_fast zeroF zero_at zero_fast)
+open GaussianNameRingLaws (multiply_associative multiply_one_left oneF one_fast zeroF zero_fast)
 open GaussianNamedEulerUnitTime (source)
 open GaussianRationalHorner (qzero)
 

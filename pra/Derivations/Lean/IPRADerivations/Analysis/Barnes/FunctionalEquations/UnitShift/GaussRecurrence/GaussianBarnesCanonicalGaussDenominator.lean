@@ -15,9 +15,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalGaussDenominator
 
 open_ipra
 open GaussianBarnesCanonicalDeflatedFactor (translatedValue)
-open GaussianBarnesCanonicalPolynomialShift (plain rowF row_at)
+open GaussianBarnesCanonicalPolynomialShift (plain row_at)
 open GaussianBarnesWeightedProductShift (unweighted)
-open GaussianGammaEulerDenominator (denominator linearBody linear_at denominator_normalization)
+open GaussianGammaEulerDenominator (denominator linear_at denominator_normalization)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianRationalFiniteProduct (product_congr_bounded)
 open GaussianRationalHorner (canonical_unique ofGaussian_canonical ofGaussian_represents represents_congr qmul)

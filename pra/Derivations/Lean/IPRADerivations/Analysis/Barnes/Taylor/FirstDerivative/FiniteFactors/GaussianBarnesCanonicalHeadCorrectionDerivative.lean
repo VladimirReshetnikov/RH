@@ -27,18 +27,18 @@ open GaussianRationalFiniteSum (sum_multiply multiplyBody multiply_body_at terms
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
 open GaussianRationalRiemannRefinement (constantBody constant_entry constant_sum)
 open GaussianRationalNaturalScale (naturalPoint natScale_as_product)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents positive_product
-  qmul qadd qzero qmul_canonical qadd_canonical qmul_represents qadd_represents canonical_unique
-  represents represents_congr represents_rescale)
+open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents positive_product qmul qadd
+  qmul_canonical qadd_canonical qmul_represents qadd_represents canonical_unique represents represents_congr
+  represents_rescale)
 open GaussianRationalMetric (qsub qnegative qsub_canonical qsub_represents distanceBounded bounded)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr qmul_zero_left qzero_add qadd_sub_cancel)
+open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr qadd_sub_cancel)
 open GaussianRationalReciprocal (bounded_product bound_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalSumAlgebra (qadd_swap_tail)
 open GaussianRationalPowerDifference (product_difference)
-open GaussianNameArithmetic (sum_difference)
-open GaussianRootAlgebra (sub equal equal_of_values equal_refl re_add im_add re_mul im_mul re_sub im_sub re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal equal_of_values equal_refl re_add im_add re_mul im_mul re_sub im_sub re_scale
+  im_scale re_one im_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

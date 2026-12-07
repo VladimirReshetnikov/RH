@@ -22,13 +22,13 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianGammaNegativeCriticalCorrection
   (row body bottomDen positiveSum correction den_expand row_den_positive row_at prefix_succ)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qzero positive_product)
+open GaussianRationalHorner (qzero)
 open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianStirlingMultiplicativeBoundsLog (fractions_order)
 open GaussianStirlingTailComparison (point_order_refl point_add_order)
 open RationalArgmin (rationalLE rationalLE_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalRiemannRefinement (termsDistance sum_distance)
+open GaussianRationalRiemannRefinement (sum_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

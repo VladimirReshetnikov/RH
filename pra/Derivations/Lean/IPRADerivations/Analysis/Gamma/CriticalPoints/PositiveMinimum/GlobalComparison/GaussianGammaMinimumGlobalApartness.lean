@@ -33,7 +33,7 @@ open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalLowerBounds (lower_from_representation lower_to_cleared)
 open GaussianRationalMetric (distanceBounded qsub qsub_represents bounded_difference_iff)
 open GaussianRationalSyntheticDivision (qsub_congr rescale_to)
-open GaussianRootAlgebra (sub equal_refl)
+open GaussianRootAlgebra (sub)
 open RationalHarmonicIntervalVariation (gap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

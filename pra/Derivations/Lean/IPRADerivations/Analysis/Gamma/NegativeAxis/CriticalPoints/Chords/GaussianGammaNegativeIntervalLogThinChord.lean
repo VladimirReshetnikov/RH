@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeIntervalLogThinChord
 
 open_ipra
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaCompactCutoffSplit (add_data_congr)
 open GaussianGammaEulerRationalHeadConvexity (weight barycenter)
 open GaussianGammaEulerRationalLogOrder (add_order order_refl)
@@ -30,7 +30,7 @@ open GaussianHarmonicWeightedQuadratic (gapNumerator squareDen)
 open GaussianHarmonicWeightedQuadraticValue (gapCode comparison_denominator_positive)
 open GaussianNameArithmetic (addF addData add_fast multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans)
-open GaussianNameRingLaws (oneF one_at one_fast multiply_one_left add_commutative)
+open GaussianNameRingLaws (oneF one_fast multiply_one_left add_commutative)
 open GaussianNamedGammaHalfShift (add_cross)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianNaturalScaleProductName (productData)

@@ -21,7 +21,7 @@ open_ipra
 open ComplexLogarithmRemainder (im eval_im_code)
 open GaussianBarnesCanonicalPositiveLogarithm (source nameF data expData default_source regular exponential_value)
 open GaussianBarnesCanonicalThirdLogarithmRows (center)
-open GaussianGammaFiniteApproximantName (exponential_input exponentialInputData)
+open GaussianGammaFiniteApproximantName (exponential_input)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm)
 open GaussianRealNameExponentialInjectivity (axisSamples independent_radii_injective)

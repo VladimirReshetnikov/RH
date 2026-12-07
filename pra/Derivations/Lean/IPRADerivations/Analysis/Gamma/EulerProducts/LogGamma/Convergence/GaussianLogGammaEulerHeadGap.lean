@@ -17,10 +17,10 @@ set_option maxHeartbeats 1200000
 namespace LeanProofs.IPRA.Analysis.GaussianLogGammaEulerHeadGap
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN subst_pointCN)
 open GaussianLogGammaEulerNormalizedDifference (weightedLogF weightedLogData rangeF rangeData windowF windowData)
-open GaussianNameEquivalence (crossEquivalent cross_at subst_crossEquivalent)
+open GaussianNameEquivalence (crossEquivalent subst_crossEquivalent)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (positive_product qzero)
 open GaussianRationalMetric (distanceBounded qsub)

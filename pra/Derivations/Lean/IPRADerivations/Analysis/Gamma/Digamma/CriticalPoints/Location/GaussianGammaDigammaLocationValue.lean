@@ -25,12 +25,10 @@ open GaussianGammaDigammaPositiveStationary (original_integral_zero)
 open GaussianGammaCanonicalExponent (constantF)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianStirlingMultiplicativeBoundsStrictOrder (strictOrder)
-open GaussianNameArithmetic (multiplyData multiplyF multiply_fast multiply_at recode_congr)
+open GaussianNameArithmetic (multiplyData multiplyF multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans)
-open GaussianNameRingLaws (zeroF zero_at zero_fast)
+open GaussianNameRingLaws (zeroF zero_fast)
 open GaussianNamedGammaFirstCrossing (inverseClock positive_gamma_apart)
-open GaussianRationalHorner (qzero)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qzero_canonical)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "GF" => GaussianNamedGamma.nameF locationF

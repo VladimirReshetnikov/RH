@@ -31,7 +31,6 @@ open GaussianLogGammaEulerResidualDomain (native source)
 open GaussianNameEquivalence (cross_at)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalSyntheticDivision (qmul_congr)
 

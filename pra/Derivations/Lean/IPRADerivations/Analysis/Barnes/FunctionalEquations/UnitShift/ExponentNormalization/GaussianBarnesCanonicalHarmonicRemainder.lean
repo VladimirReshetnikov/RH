@@ -22,7 +22,7 @@ open GaussianNameArithmetic (addF addData add_fast)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (qadd qzero positive_product)
 open GaussianRationalMetric (qsub distanceBounded)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qadd_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -17,20 +17,20 @@ set_option maxHeartbeats 900000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalCorrectionShift
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode zeroCode mul)
+open ComplexLogarithmRemainder (scale oneCode mul)
 open GaussianBarnesCanonicalFactor (correction)
 open GaussianGammaCanonicalExponent (harmonicPoint)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianGammaHarmonicIncrement (reciprocalPoint harmonic_point_increment)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at)
-open GaussianRationalHorner (ofGaussian qmul qadd qzero represents represents_congr represents_rescale
-  canonical_unique ofGaussian_canonical ofGaussian_represents qmul_represents qadd_canonical positive_product)
+open GaussianRationalHorner (ofGaussian qmul qzero represents represents_congr represents_rescale
+  canonical_unique ofGaussian_represents qmul_represents positive_product)
 open GaussianRationalMetric (qsub qsub_canonical qsub_represents)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qone_canonical)
-open GaussianRootAlgebra (sub equal_refl equal_of_values re_add im_add re_mul im_mul re_scale im_scale re_sub im_sub
-  re_one im_one re_zero im_zero)
+open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr)
+open GaussianRootAlgebra (sub equal_refl equal_of_values re_add im_add re_mul im_mul re_scale im_scale re_sub
+  im_sub re_one im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

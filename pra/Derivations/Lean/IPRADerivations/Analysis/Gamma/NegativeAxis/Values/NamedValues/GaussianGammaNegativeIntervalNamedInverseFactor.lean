@@ -18,7 +18,7 @@ open_ipra
 open GaussianCoefficientNameBounds (unit)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF)
-open GaussianGammaNegativeIntervalInverseRecurrence (inverse subst_inverse)
+open GaussianGammaNegativeIntervalInverseRecurrence (inverse)
 open GaussianGammaNegativeIntervalNamedInput (sampleNumerator sampleDenominator)
 open GaussianGammaNegativeProductDerivativeInverseRate (inverseGapCost)
 open GaussianNamedEulerUnitTime (source)

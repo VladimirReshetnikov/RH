@@ -13,11 +13,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalHyperfactorialExponent
 open_ipra
 open GaussianBarnesCanonicalHyperfactorial
   (center specialLogData exponentF exponentData exponent_regular logarithm_source)
-open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (add_associative add_commutative multiply_one_left oneF
-  one_at one_fast distributive right_distributive)
+open GaussianNameRingLaws (add_associative add_commutative multiply_one_left oneF one_fast distributive
+  right_distributive)
 open GaussianNamedGammaHalfShift (add_cross constant_sum)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianEuclideanDistanceName (pointCN)

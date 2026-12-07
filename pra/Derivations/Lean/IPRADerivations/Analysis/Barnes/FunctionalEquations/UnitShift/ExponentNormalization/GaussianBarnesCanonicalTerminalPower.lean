@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalTerminalPower
 
 open_ipra
 open GaussianBarnesCanonicalTerminalRemainder (source local_source scaledF scaledData scaled_regular)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
+open GaussianGammaCanonicalExponent (constantF)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianGammaFiniteApproximantName (exponentialInputData exponential_input)
 open GaussianNameBounds (U)
@@ -27,7 +27,7 @@ open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonic
   represents_congr positive_product qmul)
 open GaussianRationalNaturalScale (natScale_represents natScale_as_product natScale_canonical naturalPoint)
 open GaussianRationalPowerAlgebra (power_product)
-open GaussianRationalReciprocal (power powerF qone qone_bounded bound_congr bounded_sum)
+open GaussianRationalReciprocal (power powerF qone_bounded bound_congr)
 open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

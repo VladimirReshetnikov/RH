@@ -20,18 +20,16 @@ namespace LeanProofs.IPRA.Analysis.GaussianLogGammaEulerExponentialLimit
 
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaFiniteApproximantName (qF qData exponential_input)
+open GaussianGammaFiniteApproximantName (exponential_input)
 open GaussianLogGammaEulerCofinal (late_cutoff_distance)
 open GaussianLogGammaEulerResidualDomain (native source)
 open GaussianLogGammaEulerResidualRadius (radius)
-open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_refl cross_at)
-open GaussianNameRingLaws (negativeF negativeData oneF)
+open GaussianNameRingLaws (negativeF negativeData)
 open GaussianRadiusExponentialName (input boundedSamples inputPrecision index)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same distance_radius_mono_den)
-open GaussianRationalHorner (qzero positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (qsub qnegative qnegative_canonical distanceBounded bounded)
 open GaussianRationalSyntheticDivision (qzero_add)
 

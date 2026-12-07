@@ -28,14 +28,14 @@ open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same reversed_difference)
-open GaussianRationalHorner (qadd qmul qzero positive_product scalar_congr ofGaussian_canonical)
+open GaussianRationalHorner (qmul qzero positive_product scalar_congr ofGaussian_canonical)
 open GaussianRationalMetric (qsub qnegative distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_sub_cancel qmul_zero_left)
 open GaussianStirlingGammaLogarithm (source logGammaF logGammaData log_gamma_regular)
 open GaussianStirlingGammaFractionalIncrementObservations (scalar_upper)
 open RationalRepresentedUpper (left right to_signed from_signed)
-open RationalValueBounds (upper upper_congr upper_mono upper_triangle upper_of_order)
+open RationalValueBounds (upper upper_congr upper_mono upper_of_order)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "harmonicData" => GaussianHarmonicLogarithmName.data

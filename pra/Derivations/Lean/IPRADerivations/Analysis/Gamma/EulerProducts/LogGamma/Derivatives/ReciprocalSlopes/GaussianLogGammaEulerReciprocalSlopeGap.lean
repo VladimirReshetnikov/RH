@@ -38,7 +38,7 @@ open GaussianRationalMetric (distanceBounded qsub qsub_canonical comparison_to_c
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSumMajorant (majorized from_representation termsMajorized sum_majorized majorized_congr)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qadd_sub_cancel)
+open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qadd_commutative)
 open RationalSupMetric (denominatorOf)
 

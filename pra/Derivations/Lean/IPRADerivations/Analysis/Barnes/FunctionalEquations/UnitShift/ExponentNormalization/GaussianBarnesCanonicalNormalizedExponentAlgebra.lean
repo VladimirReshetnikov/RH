@@ -15,7 +15,7 @@ set_option maxHeartbeats 1500000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalNormalizedExponentAlgebra
 
 open_ipra
-open ComplexLogarithmRemainder (add mul neg scale oneCode)
+open ComplexLogarithmRemainder (scale)
 open GaussianRationalHorner (qadd qmul qadd_represents qmul_represents represents represents_rescale
   represents_congr canonical_unique positive_product)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)

@@ -25,7 +25,7 @@ open GaussianNamedPositiveExponentialOrder (realOrder scalar_coordinate_distance
 open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRadiusExponentialName (sample data)
-open GaussianRationalHorner (canonical ofGaussian_canonical qadd scalar_congr)
+open GaussianRationalHorner (ofGaussian_canonical qadd scalar_congr)
 open GaussianRationalMetric (bounded qnegative qsub)
 open GaussianRationalReciprocal (bound_congr bounded_negative qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qone)

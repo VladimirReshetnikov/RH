@@ -14,7 +14,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerPositivePowerChartImageBudget
 
 open_ipra
-open GaussianEulerPositivePowerChartImageCuts (data count)
 open GaussianEulerPositivePowerChartImageComparison (ordinary)
 open GaussianEulerPositivePowerChartImageName (panelTop panelModulus latticeFactor observation)
 open GaussianEulerPositivePowerChartImageRows (cost errorDenominator)

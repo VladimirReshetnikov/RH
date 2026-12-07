@@ -26,16 +26,15 @@ open GaussianBarnesCanonicalHeadCorrectionDerivative (slope linear total_formula
 open GaussianBarnesCanonicalHeadExponentialFactors (exponentData)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_regular constant_at harmonicPoint)
+open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
 open GaussianGammaFiniteApproximantName (exponential_input)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_refl)
 open GaussianNamedInverseRate (independentRate)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical qmul positive_product canonical_congr)
+open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product canonical_congr)
 open GaussianRationalMetric (bounded qsub qsub_canonical)
 open GaussianRationalReciprocal (bounded_product bounded_difference_one bound_congr bounded_product_one)
-open GaussianRationalNaturalScale (naturalPoint)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

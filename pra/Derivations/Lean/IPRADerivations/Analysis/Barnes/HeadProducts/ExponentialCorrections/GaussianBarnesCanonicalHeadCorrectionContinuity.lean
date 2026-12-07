@@ -28,7 +28,6 @@ open GaussianRationalHorner (ofGaussian qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRadiusExponentialLipschitzRate (factor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

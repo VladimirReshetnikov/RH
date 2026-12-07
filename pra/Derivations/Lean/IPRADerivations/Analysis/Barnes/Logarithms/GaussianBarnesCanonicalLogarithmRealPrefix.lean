@@ -21,13 +21,13 @@ open GaussianBarnesCanonicalPrefactor (quadraticCoefficientF quadraticCoefficien
 open GaussianBarnesCanonicalPrefactorExponentDerivative (exponentOf)
 open GaussianGammaCanonicalExponent (constantF gammaF gamma_sample_at)
 open GaussianNameRingLaws (oneF one_at)
-open GaussianRationalFiniteSumAxis (rowAxes sum_axis)
+open GaussianRationalFiniteSumAxis (sum_axis)
 open GaussianRationalHorner (canonical canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents
   positive_product qmul qmul_canonical represents_congr)
 open GaussianRootAlgebra (equal_of_values)
 open GaussianSignedNameExponentialOrder (realSamples)
 open GaussianStirlingNames (constant_real multiply_real add_real)
-open RationalGaussianEmbedding (axis axis_congr axis_multiply axis_negative axis_add embed native embed_axis)
+open RationalGaussianEmbedding (axis axis_congr axis_multiply axis_negative axis_add native embed_axis)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -21,7 +21,7 @@ open GaussianGammaDigammaFiniteSum (index row_source)
 open GaussianGammaDigammaHarmonicCells (cell chain halfReciprocal half_pair cell_zero)
 open GaussianGammaDigammaHarmonicPrefix (index_succ)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (canonical ofGaussian_canonical qadd qzero positive_product)
+open GaussianRationalHorner (canonical ofGaussian_canonical qadd positive_product)
 open GaussianRationalMetric (qsub qnegative)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qadd_sub_cancel)
@@ -29,7 +29,7 @@ open GaussianReciprocalHorner (qadd_commutative)
 open GaussianStirlingGammaLogarithm (source)
 open RationalGaussianEmbedding (embed embed_add embed_canonical)
 open RationalGaussianRealPart (embed_congr)
-open RationalHarmonicInterval (interval at_common common horizon)
+open RationalHarmonicInterval (interval at_common horizon)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

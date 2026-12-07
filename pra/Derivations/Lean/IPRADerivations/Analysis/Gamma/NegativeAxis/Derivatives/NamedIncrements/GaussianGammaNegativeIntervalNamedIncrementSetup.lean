@@ -18,11 +18,7 @@ open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianExponentialSmallPerturbation (smallSamples small_samples_at)
 open GaussianGammaNegativeIntervalNamedTerminalDerivative (source modulus derivativeModulus)
-open GaussianNameArithmetic (addF addData add_fast)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans)
-open GaussianNameRingLaws (negativeF negativeData negative_fast zeroF zero_at zero_fast
-  add_associative add_commutative add_negative)
-open GaussianNamedGammaHalfShift (add_cross)
+open GaussianNameEquivalence (crossEquivalent)
 open GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

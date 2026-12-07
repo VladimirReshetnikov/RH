@@ -33,8 +33,8 @@ open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedLipschitzRate (diagonalEnvelope diagonalNumerator diagonalDenominator)
 open GaussianRationalDistanceOrder (distance_congr distance_from_model_comparison distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents qmul positive_product)
-open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qsub)
+open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

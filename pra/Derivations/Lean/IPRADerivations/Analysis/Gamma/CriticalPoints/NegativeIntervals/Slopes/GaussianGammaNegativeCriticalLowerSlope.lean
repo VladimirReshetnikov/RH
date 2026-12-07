@@ -19,7 +19,7 @@ open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianGammaEulerRationalLogOrder (add_order)
-open GaussianGammaNegativeCriticalCorrection (correction guard)
+open GaussianGammaNegativeCriticalCorrection (correction)
 open GaussianGammaNegativeCriticalCorrectionSlope (ordered correction_monotone denominator_positive)
 open GaussianGammaNegativeCriticalEndpoints (nameF nameData name_regular shifted_source)
 open GaussianGammaNegativeCriticalSlope (left_guard right_guard)

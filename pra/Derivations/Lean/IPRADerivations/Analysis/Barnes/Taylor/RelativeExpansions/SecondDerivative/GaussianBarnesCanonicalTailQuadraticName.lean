@@ -17,8 +17,7 @@ set_option maxHeartbeats 550000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalTailQuadraticName
 
 open_ipra
-open GaussianBarnesCanonicalLogCofinal (source)
-open GaussianBarnesCanonicalLogSchedule (initial initial_positive)
+open GaussianBarnesCanonicalLogSchedule (initial)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianEuclideanDistanceName (pointCN)
@@ -27,7 +26,7 @@ open GaussianNameArithmetic (addF addData add_fast sum_distance)
 open GaussianNamedInverseRate (independentRate diagonal_rate)
 open GaussianNamedLipschitzRate (diagonalEnvelope diagonalNumerator diagonalDenominator)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale distance_triangle_same)
-open GaussianRationalHorner (qadd qmul ofGaussian positive_product qadd_canonical qmul_canonical)
+open GaussianRationalHorner (qadd qmul ofGaussian positive_product qadd_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (power bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_add)

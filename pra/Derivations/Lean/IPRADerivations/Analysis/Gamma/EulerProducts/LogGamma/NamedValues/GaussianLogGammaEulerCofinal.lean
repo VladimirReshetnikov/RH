@@ -25,7 +25,8 @@ open GaussianNameEquivalence (crossEquivalent cross_at cross_symm)
 open GaussianNameRingLaws (equivalent_of_envelope)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalDistanceOrder (distance_at_earlier_precisions distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_at_earlier_precisions distance_congr distance_radius_mono
+  distance_symmetric)
 open GaussianRationalSlackRemoval (precision slack_removal_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

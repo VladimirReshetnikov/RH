@@ -23,7 +23,7 @@ open GaussianEulerDampedTimeRate (fraction_product)
 open GaussianFactorBudget (power_positive)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaNegativeCriticalCorrection (guard)
-open GaussianGammaNegativeIntervalProductSign (signUnit signedProduct magnitude fraction_readback uniform_separation)
+open GaussianGammaNegativeIntervalProductSign (signUnit magnitude fraction_readback uniform_separation)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianGammaWeierstrassApproximant (constant_data_cross constant_product_cross)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
@@ -39,7 +39,7 @@ open GaussianStirlingGammaLogarithm (gammaData gammaMargin gammaRealF gamma_regu
 open GaussianStirlingMultiplicativeBoundsLog (constant_order fractions_order)
 open GaussianStirlingMultiplicativeBoundsOrder (fraction_real_part)
 open GaussianStirlingMultiplicativeBoundsStrictOrder (strictOrder strict_transport)
-open RationalArgmin (rationalLE rationalLE_congr)
+open RationalArgmin (rationalLE_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "C" => constantF

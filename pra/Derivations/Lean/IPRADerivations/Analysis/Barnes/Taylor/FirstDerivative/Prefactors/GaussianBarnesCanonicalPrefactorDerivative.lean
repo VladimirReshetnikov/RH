@@ -25,7 +25,7 @@ open GaussianBarnesCanonicalPrefactorExponentEstimate (quadraticErrorGain increm
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans)
+open GaussianNameEquivalence (crossEquivalent cross_trans)
 open GaussianNamedInverseRate (independentRate)
 open GaussianRationalHorner (ofGaussian positive_product)
 open GaussianRationalMetric (bounded)

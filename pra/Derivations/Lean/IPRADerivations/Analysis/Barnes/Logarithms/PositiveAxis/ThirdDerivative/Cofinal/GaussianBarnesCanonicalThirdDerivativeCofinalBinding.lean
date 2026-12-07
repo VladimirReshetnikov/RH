@@ -26,13 +26,13 @@ open GaussianBarnesCanonicalLogSchedule (initial initial_positive)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constant_at constantF constant_regular)
-open GaussianNameArithmetic (multiplyF multiplyData multiply_fast multiplyModulus sum_difference)
+open GaussianNameArithmetic (multiplyF multiplyData multiply_fast multiplyModulus)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedLipschitzRate (diagonalNumerator diagonalDenominator diagonalEnvelope)
 open GaussianRationalDistanceOrder (distance_congr distance_from_model_comparison distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product qadd qmul)
-open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qsub qsub_canonical)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qzero_add)
+open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product qadd)
+open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalSyntheticDivision (qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

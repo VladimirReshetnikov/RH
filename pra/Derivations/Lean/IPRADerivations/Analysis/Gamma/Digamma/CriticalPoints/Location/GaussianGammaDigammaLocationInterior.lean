@@ -29,7 +29,7 @@ open GaussianNamedInverseRate (rateNumerator rateDenominator denominator_positiv
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at)
 open GaussianNamedStrictOrderDifference (trans_weak weak_trans)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (positive_product scalar_congr)
+open GaussianRationalHorner (scalar_congr)
 open GaussianRationalMetric (qnegative qnegative_canonical)
 open GaussianRationalSyntheticDivision (qzero_add)
 open GaussianStirlingMultiplicativeBoundsCaps (strict_fractions)
@@ -39,7 +39,7 @@ open RationalArithmetic (represents)
 open RationalArgmin (rationalLE_congr)
 open RationalGaussianEmbedding (scalarZero scalar_zero_represents)
 open RationalUpperRepresentation (upper_from_representations)
-open RationalValueBounds (upper upper_congr upper_mono upper_of_order upper_order_left upper_order_right upper_triangle)
+open RationalValueBounds (upper upper_congr upper_mono upper_of_order upper_order_left upper_order_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

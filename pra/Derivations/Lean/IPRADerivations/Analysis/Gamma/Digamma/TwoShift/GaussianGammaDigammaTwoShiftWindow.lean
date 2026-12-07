@@ -18,7 +18,7 @@ open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianGammaDigammaTwoShiftFiniteRate (raw raw_rate leftError rightError log_gap_at)
-open GaussianHarmonicLogarithmName (sample data nameF)
+open GaussianHarmonicLogarithmName (sample nameF)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (qzero positive_product)
 open GaussianRationalMetric (distanceBounded)

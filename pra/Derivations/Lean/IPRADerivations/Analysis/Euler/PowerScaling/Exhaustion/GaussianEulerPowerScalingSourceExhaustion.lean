@@ -15,11 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerPowerScalingSourceExhaustion
 open_ipra
 open GaussianEulerPowerScalingCofinalObservation (grid)
 open GaussianEulerPowerChartCofinalSchedule (source cutoffSize)
-open GaussianEulerPowerChartCofinalEndpoints (lowerDenominator upperNumerator)
 open GaussianGammaIntegralCutoffs (height top tailCoefficient)
-open GaussianEulerCompactExhaustionScaled (cutoff)
-open GaussianFastValueCut (exponent)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

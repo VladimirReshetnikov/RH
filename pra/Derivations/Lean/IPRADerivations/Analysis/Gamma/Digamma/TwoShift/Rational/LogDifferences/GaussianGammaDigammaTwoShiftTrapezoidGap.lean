@@ -24,7 +24,7 @@ open GaussianRationalHorner (positive_product qadd)
 open GaussianRationalMetric (distanceBounded)
 open RationalArgmin (rationalLE rationalLE_congr)
 open RationalGaussianEmbedding (embed scalarZero scalar_zero_represents)
-open RationalHarmonicInterval (interval common common_canonical horizon left_horizon)
+open RationalHarmonicInterval (interval common_canonical horizon left_horizon)
 open RationalRepresentedUpper (left right from_signed)
 open RationalValueBounds (upper upper_of_order upper_order_left radius_of_upper)
 

@@ -31,7 +31,7 @@ open GaussianLogGammaEulerReciprocalSlope (shiftedPoint rowBody reciprocalSum ro
 open GaussianLogGammaEulerResidualDomain (native)
 open GaussianLogGammaEulerResidualRadius (radius)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
-open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator rate_at denominator_positive)
+open GaussianNamedInverseRate (rateNumerator rateDenominator rate_at denominator_positive)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalFiniteSum (termsEqual)

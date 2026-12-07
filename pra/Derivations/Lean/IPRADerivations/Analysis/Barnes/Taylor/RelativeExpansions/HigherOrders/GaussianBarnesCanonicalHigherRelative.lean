@@ -36,7 +36,7 @@ open GaussianRationalParityPower (negative_power parity_succ)
 open GaussianRationalPowerAlgebra (qmul_commutative power_product commute_nested)
 open GaussianRationalReciprocal (power powerF reciprocal)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
+open GaussianReciprocalHorner (qmul_associative)
 open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_scale im_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

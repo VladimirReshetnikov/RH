@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalHeadUniformMass
 open_ipra
 open GaussianBarnesCanonicalCenteredHead (linear factor polynomial polynomial_length polynomial_zero polynomial_succ factor_length)
 open GaussianBarnesCanonicalFactor (base base_bound)
-open GaussianBarnesCanonicalHeadPolynomial (degree degree_zero degree_succ subst_degree)
+open GaussianBarnesCanonicalHeadPolynomial (degree degree_zero degree_succ)
 open GaussianBarnesCanonicalLogCofinal (source)
 open GaussianBarnesCanonicalLogSchedule (initial subst_initial)
 open GaussianCoefficientL1 (coefficientNorm prefix_monotone qL1_congr subst_coefficientNorm)

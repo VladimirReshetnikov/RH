@@ -28,7 +28,7 @@ open GaussianStirlingMultiplicativeBoundsStrictOrder (strictOrder)
 open RationalArithmetic (add)
 open RationalRepresentedUpper (left right to_signed)
 open RationalSupMetric (numeratorOf denominatorOf)
-open RationalValueBounds (upper upper_of_order upper_of_radius radius_symmetric upper_triangle upper_mono)
+open RationalValueBounds (upper upper_of_order upper_of_radius radius_symmetric upper_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

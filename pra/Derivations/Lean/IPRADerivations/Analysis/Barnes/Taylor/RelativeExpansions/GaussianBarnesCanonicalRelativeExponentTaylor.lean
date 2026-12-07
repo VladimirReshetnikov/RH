@@ -14,16 +14,17 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalRelativeExponentTaylor
 
 open_ipra
 open ComplexLogarithmRemainder (add)
-open GaussianBarnesCanonicalPrefactorExponentDerivative (exponentOf square squareStep twicePoint linearSquare incrementData)
+open GaussianBarnesCanonicalPrefactorExponentDerivative (exponentOf square squareStep linearSquare
+  incrementData)
 open GaussianBarnesCanonicalRelativeLogIncrement (exponentData prefactorF prefactorData correctionF correctionData)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
+open GaussianGammaCanonicalExponent (constantF)
 open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNameRingLaws (negativeF negativeData negative_fast add_commutative)
-open GaussianRationalHorner (ofGaussian qadd qmul)
+open GaussianRationalHorner (ofGaussian qadd)
 open GaussianRationalMetric (qsub)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

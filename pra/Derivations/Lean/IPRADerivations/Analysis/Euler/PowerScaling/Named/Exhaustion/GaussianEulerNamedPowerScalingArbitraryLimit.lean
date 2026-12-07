@@ -15,10 +15,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerNamedPowerScalingArbitraryLimit
 
 open_ipra
 open GaussianEulerNamedPowerScalingArbitraryPanel (panelSource contains)
-open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator rate_at)
+open GaussianNamedInverseRate (independentRate)
 open GaussianNamedDampingPowerCompact (nameF data name_regular)
 open GaussianNameEquivalence (cross_refl)
-open GaussianRationalMetric (distanceBounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

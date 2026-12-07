@@ -16,7 +16,6 @@ set_option maxHeartbeats 2200000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeProductDerivativeQuotient
 
 open_ipra
-open ComplexLogarithmRemainder (normSq)
 open GaussianGammaLocalPoleGuards (center)
 open GaussianGammaMinimumSignedStep (increment separated_norm)
 open GaussianGammaNegativeCriticalCorrection (correction guard)
@@ -26,12 +25,11 @@ open GaussianGammaNegativeProductDerivativeRate (derivativeCost derivative_error
 open GaussianGammaRepeatedShift (risingProduct)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (ofGaussian_represents positive_product qadd_canonical qmul represents_congr)
+open GaussianRationalHorner (ofGaussian_represents qadd_canonical qmul represents_congr)
 open GaussianRationalMetric (distanceBounded qnegative qsub qsub_represents)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (normNumerator reciprocal reciprocal_identity bounded_product bound_congr)
 open GaussianRationalSyntheticDivision (qmul_congr qone)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianStirlingGammaLogarithm (arg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

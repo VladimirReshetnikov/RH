@@ -21,8 +21,8 @@ open GaussianGammaDigammaDyadicMesh (grid grid_positive)
 open GaussianGammaMinimumFreeze (nameF data)
 open GaussianGammaMinimumFreezeRational (numerator denominator)
 open GaussianGammaMinimumGlobalApartness (apart separationDenominator separation_denominator_positive frozen_gap)
-open GaussianGammaMinimumGlobalComparison (lateClock comparisonRadius rootObservation comparisonObservation
-  nativeComparison nativeAt late_clock_bounds comparison_domain log_order_of_native weak_minimum_of_native)
+open GaussianGammaMinimumGlobalComparison (lateClock comparisonRadius rootObservation nativeComparison
+  nativeAt late_clock_bounds comparison_domain log_order_of_native weak_minimum_of_native)
 open GaussianGammaMinimumGlobalStrictComparison (nativeMarginAt strict_minimum_at)
 open GaussianGammaMinimumRational (rootMargin root_order_at root_margin_at)
 open GaussianGammaMinimumRationalBase (minimumCost baseNumerator targetNumerator)
@@ -34,7 +34,7 @@ open GaussianStirlingGammaLogarithm (logGammaF logGammaData)
 open GaussianStirlingMultiplicativeBoundsStrictOrder (strictOrder)
 open RationalArgmin (rationalLE rationalLE_congr)
 open RationalHarmonicIntervalVariation (gap)
-open RationalValueBounds (upper upper_congr upper_order_left)
+open RationalValueBounds (upper_congr upper_order_left)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "G" => GaussianNamedGamma.nameF

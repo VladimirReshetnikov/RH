@@ -25,17 +25,15 @@ open GaussianBarnesCanonicalPrefactorInverse (exponentF)
 open GaussianBarnesCanonicalPrefactorExponentDerivative
   (linearOf quadraticOf polynomialOf correctionOf exponentOf square squareStep twicePoint linearSquare incrementData linearData derivativeData)
 open GaussianBarnesCanonicalPrefactorLipschitz (linearGain quadraticGain halfGain exponentGain)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameBounds (U all_samples_bounded)
 open GaussianNamedDifferenceRate (rate_parameters_congr self_rate)
 open GaussianNamedInverseRate (independentRate)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical qadd qmul qmul_canonical qadd_canonical positive_product)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bounded_product bound_congr qone qone_bounded)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr qadd_sub_cancel)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

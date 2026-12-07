@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalFirstLogarithmDigammaS
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open GaussianBarnesCanonicalFirstLogarithmDigammaPrefix (coordinate original_prefix)
-open GaussianBarnesCanonicalPositiveFirstLogarithm (seriesF seriesData series_regular prefixValue series_prefix_error)
+open GaussianBarnesCanonicalPositiveFirstLogarithm (seriesF seriesData series_regular series_prefix_error)
 open GaussianBarnesCanonicalThirdLogarithmRows (center)
 open GaussianBarnesCanonicalLogSchedule (initial)
 open GaussianCoefficientNameBounds (unit unit_positive)

@@ -22,7 +22,7 @@ open GaussianRationalHorner (qadd qmul ofGaussian qmul_canonical)
 open GaussianRationalMetric (qsub qsub_canonical)
 open GaussianRationalReciprocal (reciprocal normNumerator reciprocal_identity)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qone qadd_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open ComplexLogarithmRemainder (add)
 

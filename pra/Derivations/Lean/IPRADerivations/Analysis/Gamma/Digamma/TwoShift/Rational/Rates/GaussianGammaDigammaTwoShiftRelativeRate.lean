@@ -27,7 +27,7 @@ open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (ofGaussian_canonical)
 open GaussianRationalMetric (qnegative qsub_canonical qnegative_canonical)
 open GaussianSignedNameExponentialOrder (realSamples)
-open GaussianStirlingGammaLogarithm (source logGammaF logGammaData)
+open GaussianStirlingGammaLogarithm (logGammaF logGammaData)
 open GaussianStirlingNames (constant_real multiply_real add_real fraction_axis log_gamma_real log_x_real)
 open RationalGaussianEmbedding (axis_add axis_negative)
 

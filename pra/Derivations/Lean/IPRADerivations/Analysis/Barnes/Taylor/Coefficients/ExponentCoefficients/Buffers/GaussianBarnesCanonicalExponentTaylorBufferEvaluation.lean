@@ -26,7 +26,7 @@ open GaussianBarnesCanonicalHigherMercatorTranspose (degreeValue degreeBody poly
 open GaussianRationalHorner (ofGaussian evaluate qadd qmul qzero qmul_canonical ofGaussian_canonical)
 open GaussianRationalReciprocal (power)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_add qmul_zero_left)
-open GaussianRationalFiniteSum (sum sum_succ sum_zero sum_index_congr sum_congr_bounded)
+open GaussianRationalFiniteSum (sum sum_succ sum_index_congr sum_congr_bounded)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

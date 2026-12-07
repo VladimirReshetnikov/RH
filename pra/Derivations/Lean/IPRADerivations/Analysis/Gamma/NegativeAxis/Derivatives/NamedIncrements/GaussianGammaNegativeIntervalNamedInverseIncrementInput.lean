@@ -24,7 +24,6 @@ open GaussianNameEquivalence (crossEquivalent cross_at cross_symm)
 open GaussianNamedEulerUnitTime (source source_at)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_two_errors distance_symmetric distance_triangle_same norm_from_distance_same)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianUnitIntervalInputDecoding (fraction_recode)
 

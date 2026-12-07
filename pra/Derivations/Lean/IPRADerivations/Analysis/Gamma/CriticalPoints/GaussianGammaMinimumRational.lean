@@ -30,7 +30,7 @@ open GaussianGammaMinimumRationalBase
   (baseNumerator targetNumerator denominator minimumCost residualCost chord_domain
     rescaled_fraction target_fraction rescaled_derivative_residual)
 open GaussianGammaMinimumSignedStep (weight weight_lower)
-open GaussianNameEquivalence (crossEquivalent cross_at cross_symm)
+open GaussianNameEquivalence (cross_at cross_symm)
 open GaussianNamedInverseRate (rateNumerator rateDenominator)
 open GaussianNamedRealOrderTransport (upperSlack precision remove_upper_slack)
 open GaussianRationalDistanceOrder (distance_congr)

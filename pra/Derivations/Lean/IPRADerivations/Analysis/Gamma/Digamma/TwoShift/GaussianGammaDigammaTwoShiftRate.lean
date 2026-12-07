@@ -21,7 +21,6 @@ open GaussianGammaDigammaTwoShiftCofinalRate
   (rawSample finiteRate logRate cofinal_rate raw_positive_coefficient raw_data_congr raw_bounds_from_ordered)
 open GaussianGammaDigammaTwoShiftWindow (input coefficient low width cost low_split high_split forward_raw positive_endpoint)
 open GaussianRationalHorner (qzero)
-open GaussianStirlingGammaLogarithm (source)
 open RationalValueBounds (upper upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

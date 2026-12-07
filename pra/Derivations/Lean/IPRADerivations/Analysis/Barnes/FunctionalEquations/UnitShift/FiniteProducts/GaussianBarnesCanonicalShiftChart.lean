@@ -20,10 +20,11 @@ open GaussianBarnesCanonicalCorrectionShift (halfShift)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (qadd qmul positive_product ofGaussian ofGaussian_canonical ofGaussian_represents
-  qadd_canonical qmul_canonical qadd_represents qmul_represents canonical_unique represents_rescale represents_congr)
+  qadd_canonical qmul_canonical qadd_represents qmul_represents canonical_unique represents_congr)
 open GaussianRationalMetric (qsub qnegative qnegative_represents qnegative_canonical)
 open GaussianRationalReciprocal (qone qone_represents_scaled)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_mul im_mul re_neg im_neg re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal_of_values re_add im_add re_mul im_mul re_neg im_neg re_scale im_scale re_one
+  im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

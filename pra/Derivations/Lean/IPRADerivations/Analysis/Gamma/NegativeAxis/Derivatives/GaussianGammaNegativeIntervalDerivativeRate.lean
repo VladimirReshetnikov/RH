@@ -16,7 +16,6 @@ set_option maxHeartbeats 1800000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeIntervalDerivativeRate
 
 open_ipra
-open ComplexLogarithmRemainder (oneCode)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
@@ -34,7 +33,7 @@ open GaussianNamedInverseRate (independentRate rate_at rateNumerator rateDenomin
 open GaussianNamedMultiplyRate (sampleBound)
 open GaussianNameEquivalence (cross_symm)
 open GaussianNameRingLaws (three)
-open GaussianRationalDistanceOrder (distance_radius_mono distance_congr)
+open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)

@@ -28,7 +28,7 @@ open GaussianGammaFiniteApproximantName (exponentialInputData exponential_input)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans)
-open GaussianNamedFiniteProductFamily (rowF regularRows productData family_product_regular)
+open GaussianNamedFiniteProductFamily (rowF productData family_product_regular)
 open GaussianNamedFiniteProductFamilyAlgebra (multiplyBody)
 open GaussianNamedFiniteProductFamilyCongruence (equalRows family_product_cross)
 

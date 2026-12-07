@@ -20,7 +20,6 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaDigammaTwoShiftNamedFreeze (source clock chartDenominator baseNumerator leftNumerator rightNumerator)
 open GaussianGammaDigammaTwoShiftNamedBinding (quotientF quotientData quotientLogF quotientLogData budget)
 open GaussianNamedInverseRate (independentRate)
-open GaussianNamedRightHalfPlane (threshold)
 open GaussianRadiusExponentialLipschitzRate (factor)
 open GaussianRadiusExponentialName (data)
 

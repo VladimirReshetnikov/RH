@@ -26,12 +26,12 @@ open GaussianNameArithmetic (sum_difference)
 open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents qadd qmul qzero
   qmul_canonical positive_product qmul_represents canonical_unique represents_congr)
 open GaussianRationalInverseQuadraticAlgebra (subtract_sum subtract_zero_difference)
-open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qsub qsub_canonical qnegative qnegative_canonical)
+open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical qnegative qnegative_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (qone reciprocal bounded_product bound_congr)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_congr qmul_congr qzero_add)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_commutative qadd_zero_right qsub_add_cancel)
+open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_commutative qsub_add_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "rowSource" => GaussianBarnesCanonicalLogRow.source

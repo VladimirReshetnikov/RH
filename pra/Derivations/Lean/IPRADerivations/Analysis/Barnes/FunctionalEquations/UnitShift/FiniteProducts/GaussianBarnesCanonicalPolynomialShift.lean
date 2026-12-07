@@ -19,7 +19,6 @@ open GaussianBarnesWeightedProductShift (weighted shifted unweighted shift_produ
 open GaussianBarnesCanonicalDeflatedFactor (translatedValue)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianRationalFiniteProduct (qprod product_congr_bounded)
-open GaussianRationalFiniteSum (termsEqual)
 open GaussianRationalHorner (qmul ofGaussian_canonical ofGaussian_represents canonical_unique represents_congr)
 open GaussianRationalReciprocal (power powerF)
 open GaussianRationalSyntheticDivision (qmul_congr)

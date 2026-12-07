@@ -27,7 +27,7 @@ open GaussianEulerCompactExhaustionScaled (referenceF referenceData cutoff clock
 open GaussianEulerPositivePowerChartImageSchedule (target)
 open GaussianFastValueCut (exponent query_budget)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
 open GaussianCoefficientNameBounds (unit unit_positive)

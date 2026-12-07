@@ -23,7 +23,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaTwoShiftNamedBinding
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaDigammaTwoShiftNamedFreeze (source baseLogF baseLogData baseNumerator leftNumerator rightNumerator
   chartDenominator clock freeze_operands baseLog_regular)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
@@ -31,10 +31,8 @@ open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedRightHalfPlane (threshold)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (qsub)
-open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianSignedNameExponentialOrder (realSamples)
 open GaussianStirlingGammaLogarithm (logGammaF logGammaData gammaLogMargin log_gamma_regular)
 

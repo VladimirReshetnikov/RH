@@ -20,7 +20,7 @@ open GaussianBarnesCanonicalHigherRows (coefficient degree)
 open GaussianBarnesCanonicalHigherMercatorSum (data)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalFubini (row column rowBody columnBody columnSumBody column_entry row_entry column_sum_at
-  rowFirst columnFirst)
+  rowFirst)
 open GaussianRationalHorner (qmul ofGaussian)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (power)

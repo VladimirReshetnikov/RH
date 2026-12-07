@@ -16,7 +16,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerPowerScalingTailGeometry
 open_ipra
 open GaussianEulerPowerChartCofinalEndpoints (lowerDenominator upperNumerator)
 open GaussianEulerPowerChartCofinalSchedule (cutoffSize cutoff_guards)
-open GaussianRationalHorner (positive_product)
 open GaussianEulerPowerChartCofinalEndpoints renaming powered_bounds → power_from_base
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

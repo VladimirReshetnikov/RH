@@ -15,7 +15,6 @@ set_option maxHeartbeats 2000000
 namespace LeanProofs.IPRA.Analysis.GaussianEulerPowerChartUniformSchedule
 
 open_ipra
-open GaussianEulerPowerChartUniformEndpoints (uniform_physical_panel)
 open GaussianEulerPowerChartUniformRounded (uniform_mesh_source original_uniform_rounded_panel)
 open GaussianEulerPowerChartCofinalEndpoints (lowerDenominator upperNumerator width)
 open GaussianEulerPowerChartCofinalSchedule (cutoffSize samplingIndex cutoff_guards chart_clock_budget count_positive)
@@ -26,7 +25,7 @@ open GaussianEulerPositivePowerChartImage (query reciprocalMargin)
 open GaussianEulerPowerScalingParameter (scaled)
 open GaussianEulerPowerScalingCell (scaleBound)
 open GaussianEulerCompactExhaustionNormalization (referenceClock)
-open GaussianEulerCompactExhaustionScaled (cutoff cutoffGain)
+open GaussianEulerCompactExhaustionScaled (cutoff)
 open GaussianFastValueCut (exponent normalizer)
 open GaussianGammaIntegralCutoffs (etaDen top)
 open GaussianCoefficientNameBounds (unit)

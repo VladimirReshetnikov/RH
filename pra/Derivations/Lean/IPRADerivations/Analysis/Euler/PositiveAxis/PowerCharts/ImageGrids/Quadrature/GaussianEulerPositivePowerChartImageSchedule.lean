@@ -18,7 +18,7 @@ open_ipra
 open GaussianEulerPowerScalingGridSchedule (count precision imagePrecision meshFactor mesh_factor_le_count)
 open GaussianEulerPositivePowerChartImageBudget (meshBudget tiltBudget observationBudget rowBudget)
 open GaussianEulerPositivePowerChartImageName (panelTop observation)
-open GaussianEulerPositivePowerChartImage (query query_later)
+open GaussianEulerPositivePowerChartImage (query_later)
 open GaussianEulerPowerScalingCorrectedQuadrature (correctedSum)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (distanceBounded)

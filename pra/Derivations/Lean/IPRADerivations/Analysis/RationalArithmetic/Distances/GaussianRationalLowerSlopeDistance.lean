@@ -23,7 +23,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_r
 open GaussianRationalHorner (positive_product qadd)
 open GaussianRationalMetric (distanceBounded)
 open RationalGaussianEmbedding (scalarZero scalar_zero_represents)
-open RationalValueBounds (upper upper_congr upper_mono upper_of_radius upper_triangle)
+open RationalValueBounds (upper upper_congr upper_of_radius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

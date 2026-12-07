@@ -22,8 +22,8 @@ open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaFiniteApproximantName (exponentialInputData)
 open GaussianGammaNegativeCriticalCorrection (guard)
-open GaussianGammaNegativeIntervalGammaSign (productNumerator productDenominator lowerDenominator
-  signedF signedData inversePoint terminalData signed_gamma_identity signed_gamma_source)
+open GaussianGammaNegativeIntervalGammaSign (productNumerator productDenominator signedF signedData
+  inversePoint terminalData signed_gamma_identity signed_gamma_source)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)

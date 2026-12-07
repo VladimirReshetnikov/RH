@@ -19,7 +19,7 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalValueDerivativeJoin
 
 open_ipra
-open ComplexLogarithmRemainder (add normSq)
+open ComplexLogarithmRemainder (add)
 open GaussianBarnesCanonicalDerivativeTailBinding (base_source shifted_source)
 open GaussianBarnesCanonicalDiskBound (prefixBound prefix_sample_bound)
 open GaussianBarnesCanonicalHeadCorrectionDerivative (point_increment)
@@ -31,7 +31,7 @@ open GaussianL1 (norm1 normSq_le_norm1_square)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedMultiplyRate (sampleBound)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
-open GaussianRationalMetric (distanceBounded bounded_of_cleared)
+open GaussianRationalMetric (distanceBounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "I" => GaussianBarnesCanonicalValue.prefixF

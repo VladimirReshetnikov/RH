@@ -17,11 +17,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeCriticalRescale
 
 open_ipra
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianGammaNegativeCriticalCorrection (guard row body bottomDen correction positiveSum row_at row_den_positive)
+open GaussianGammaNegativeCriticalCorrection (guard row bottomDen correction positiveSum row_at
+  row_den_positive)
 open GaussianGammaNegativeCriticalEndpoints (nameF nameData shifted_source)
 open GaussianNameArithmetic (add_equivalent)
 open GaussianNameEquivalence (crossEquivalent cross_to_diagonal)
-open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianStirlingRationalTelescopers (fraction_same)

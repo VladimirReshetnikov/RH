@@ -16,10 +16,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaTwoShiftLogGap
 
 open_ipra
 open GaussianGammaDigammaHarmonicCells (cell chain)
-open GaussianGammaFiniteApproximantName (logF log_sample_at)
+open GaussianGammaFiniteApproximantName (log_sample_at)
 open GaussianHarmonicLogarithmName (sample sample_at clock)
 open GaussianHarmonicLogarithmProduct (mesh)
-open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalHorner (qadd)
 open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)

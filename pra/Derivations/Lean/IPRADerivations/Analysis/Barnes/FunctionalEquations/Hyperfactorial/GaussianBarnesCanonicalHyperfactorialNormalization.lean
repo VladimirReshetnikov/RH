@@ -12,8 +12,7 @@ open_ipra
 open GaussianBarnesCanonicalHyperfactorial
   (center radius barnesData exponentF exponentData specialLogData powerF powerData powerRadius
     nameF data productF productData barnes_regular power_regular regular cleared_relation)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianNameArithmetic (multiplyF multiplyData)
+open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNameRingLaws (oneF one_at one_fast multiply_one)
 open GaussianRationalHorner (ofGaussian qzero zero_represents)

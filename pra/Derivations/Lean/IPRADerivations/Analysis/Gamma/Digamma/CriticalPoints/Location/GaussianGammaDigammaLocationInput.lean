@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaLocationInput
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianGammaDigammaDyadicLocation (index location locationF location_at location_regular lower selected_cell)
+open GaussianGammaDigammaDyadicLocation (location locationF location_at location_regular lower selected_cell)
 open GaussianGammaDigammaDyadicMesh (grid grid_positive)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm)
 open GaussianNamedInverseRate (independentRate)

@@ -31,7 +31,7 @@ open GaussianNamedDifference (difference_distance sample_error)
 open GaussianNamedPositiveExponentialOrder (realOrder scalar_coordinate_distance)
 open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (qadd qzero positive_product ofGaussian_canonical scalar_congr)
 open GaussianRationalInverseQuadraticAlgebra (subtract_sum)
 open GaussianRationalMetric (qsub qnegative distanceBounded)
@@ -42,7 +42,7 @@ open GaussianStirlingTailComparison (point_add_order)
 open RationalArgmin (rationalLE rationalLE_congr)
 open RationalGaussianEmbedding (scalar_zero_represents)
 open RationalHarmonicInterval (horizon left_horizon)
-open RationalValueBounds (upper upper_of_radius upper_order_right upper_triangle upper_mono)
+open RationalValueBounds (upper upper_of_radius upper_order_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "DF" => GaussianGammaDigammaNative.nameF

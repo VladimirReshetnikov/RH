@@ -19,13 +19,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeIntervalNamedInverseDeri
 
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianExponentialSmallPerturbation (smallSamples)
 open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianGammaNegativeIntervalCorrectionVariation (correctionCap factor_bound)
 open GaussianGammaNegativeIntervalInverseRationalEnvelope (finiteCoefficient exact_difference window_envelope)
 open GaussianGammaNegativeIntervalInverseRecurrence (inverse correctionFactor)
-open GaussianGammaNegativeIntervalNamedInput (sampleNumerator sampleDenominator frozen_guard)
+open GaussianGammaNegativeIntervalNamedInput (sampleNumerator sampleDenominator)
 open GaussianGammaNegativeIntervalNamedInverseIncrementInput (approx_increment frozen_step_small increment)
 open GaussianGammaNegativeProductDerivativeInverseRate (inverseRateCost)
 open GaussianNameEquivalence (crossEquivalent)

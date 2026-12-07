@@ -21,11 +21,13 @@ open GaussianBarnesCanonicalDerivativeRow (offset offset_bound base_lower invers
 open GaussianBarnesCanonicalFactor (base)
 open GaussianBarnesCanonicalLogRow (source)
 open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents qadd qmul qmul_canonical positive_product)
+open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents qadd qmul qmul_canonical
+  positive_product)
 open GaussianRationalMetric (bounded bounded_of_cleared qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
 open GaussianRationalPowerDifference (bounded_sum_same product_difference)
-open GaussianRationalReciprocal (qone qone_bounded reciprocal reciprocal_identity reciprocal_canonical bounded_product bounded_product_one bound_congr)
+open GaussianRationalReciprocal (qone qone_bounded reciprocal reciprocal_identity bounded_product
+  bounded_product_one bound_congr)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalSyntheticDivision (qone_canonical qadd_congr qsub_congr qmul_congr qadd_sub_cancel)

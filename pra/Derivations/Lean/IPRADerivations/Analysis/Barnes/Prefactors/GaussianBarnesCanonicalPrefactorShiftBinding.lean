@@ -27,7 +27,7 @@ open GaussianNameEquivalence (crossEquivalent)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianRationalHorner (qadd qmul ofGaussian)
 open GaussianRationalMetric (bounded distanceBounded qsub qnegative)
-open GaussianRationalReciprocal (bound_congr bounded_sum bounded_difference_one bounded_product_one)
+open GaussianRationalReciprocal (bound_congr bounded_difference_one bounded_product_one)
 open GaussianBarnesCanonicalCorrectionShift (halfShift)
 open GaussianGammaEulerHeadLower (translated)
 

@@ -27,7 +27,7 @@ open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
 open GaussianStirlingGammaLogarithm (source)
-open RationalGaussianEmbedding (embed embed_canonical)
+open RationalGaussianEmbedding (embed_canonical)
 open RationalHarmonicInterval (interval)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

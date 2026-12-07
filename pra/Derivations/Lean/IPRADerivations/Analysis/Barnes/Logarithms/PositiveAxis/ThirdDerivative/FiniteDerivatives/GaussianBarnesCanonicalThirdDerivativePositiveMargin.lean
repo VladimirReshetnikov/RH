@@ -17,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Common (add_le_add mul_le_mul)
 open ComplexLogarithmRemainder (add code)
 open GaussianBarnesCanonicalFactor (base)
-open GaussianBarnesCanonicalThirdDerivativeStep (errorNumerator errorDenominator increment linear)
+open GaussianBarnesCanonicalThirdDerivativeStep (errorNumerator errorDenominator increment)
 open GaussianBarnesCanonicalThirdLogarithmRows (base_at center derivative_at row shiftedNumerator)
 open GaussianDominantPairAlgebra (radiusPoint radius_represents radius_numerator_norm)
 open GaussianRationalHorner (canonical_unique positive_product qadd_canonical represents_congr ofGaussian qmul)
