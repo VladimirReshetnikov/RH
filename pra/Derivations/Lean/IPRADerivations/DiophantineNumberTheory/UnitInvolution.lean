@@ -50,8 +50,7 @@ theorem inst3_res3 (D q b : PTm n) : inst3 res3 D q b = res D q b := by
 theorem congrRes {D D' q q' b b' : PTm n} (h₁ : Γ ⊢[PRAAx] D ≐ D') (h₂ : Γ ⊢[PRAAx] q ≐ q')
     (h₃ : Γ ⊢[PRAAx] b ≐ b') : Γ ⊢[PRAAx] res D q b ≐ res D' q' b' := by
   have e := congrInst3 res3 h₁ h₂ h₃
-  rw [inst3_res3 D q b, inst3_res3 D' q' b'] at e
-  exact e
+  rwa [inst3_res3 D q b, inst3_res3 D' q' b'] at e
 
 /-! ## Units below a prime -/
 

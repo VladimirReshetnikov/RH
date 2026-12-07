@@ -144,8 +144,7 @@ theorem A1_val {M i j k m n' x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
   have eP := P_val w (i := i) (x := x) hM hn hj
   have eC : Γ ⊢[PRAAx] inst2 (Cv (a * a)) (i * pw M k + j) (pairT n' (pairT M x)) ≐ inst2 a M x * inst2 a M x := by
     have c := Cv_at (Γ := Γ) (a * a) (i * pw M k + j) n' M x
-    rw [inst2_mul'] at c
-    exact c
+    rwa [inst2_mul'] at c
   have ew := wP_at (Γ := Γ) w X (Cv a) j k m M x
   have ea := (aP_at (Γ := Γ) (Cv a) j k m M x).eqTrans (Cv_at a k j M x)
   refine (congrMul eI (congrMul eP eC)).eqTrans (.eqTrans ?_ (congrMul (.eqRefl _) (congrMul ew (congrMul ea ea))).eqSymm)

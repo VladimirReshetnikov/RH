@@ -130,8 +130,7 @@ theorem legendre_sieve (x P : PTm n) :
 theorem sieve_term (f : PTm 2) (d x P : PTm n) :
     Γ ⊢[PRAAx] inst2 (RB (wB f) one) d (pairT x P) ≐ (sg d * (inst2 f d P * eqb (rem P d) zero)) * quo x d := by
   have h := floor_term (Γ := Γ) (wB f) d x P
-  rw [inst2_wB] at h
-  exact h
+  rwa [inst2_wB] at h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.LegendreSieve
 

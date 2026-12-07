@@ -45,8 +45,7 @@ abbrev T (x : PTm n) : PTm n := ap2 (sumF (cvF one one)) (succ x) zero
 
 theorem T_succ (x : PTm n) : Γ ⊢[PRAAx] T (succ x) ≐ T x + tau (succ x) := by
   have h := sum_succ' (Γ := Γ) (cvF one one) (succ x) zero
-  rw [inst2_cvF] at h
-  exact h
+  rwa [inst2_cvF] at h
 
 theorem one_alg (X : PTm n) : Γ ⊢[PRAAx] ((one : PTm n) * one) * X ≐ X := by
   ipra_ring

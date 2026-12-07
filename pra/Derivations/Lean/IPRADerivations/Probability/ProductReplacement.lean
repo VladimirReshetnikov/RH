@@ -64,8 +64,7 @@ theorem Hp_succ (a g : PTm 2) (N x : PTm n) :
       Hp a g N x * inst2 g N x + ap2 (prodF a) N x * inst2 a N x := by
     simp only [PTm.subst_add, PTm.subst_mul, sub3, subst_ap2, Syn.subst_var]
     simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem Hm_succ (a g : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] Hm a g (succ N) x ≐ Hm a g N x * inst2 g N x + ap2 (prodF a) N x * inst2 g N x := by
@@ -74,8 +73,7 @@ theorem Hm_succ (a g : PTm 2) (N x : PTm n) :
       Hm a g N x * inst2 g N x + ap2 (prodF a) N x * inst2 g N x := by
     simp only [PTm.subst_add, PTm.subst_mul, sub3, subst_ap2, Syn.subst_var]
     simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-! ## The identity -/
 

@@ -62,8 +62,7 @@ theorem crossing (N x : PTm n) (hN : Γ ⊢[PRAAx] le (inst2 g N x) N) :
 theorem crossing_below {N x j : PTm n} (hj : Γ ⊢[PRAAx] lt j (W g N x)) :
     Γ ⊢[PRAAx] lt j (inst2 g j x) := by
   have z := ex_least (cross g) hj
-  rw [inst2_cross] at z
-  exact z
+  rwa [inst2_cross] at z
 
 /-- With the oscillation bound `g(i) ≤ g(i + 1) + E` on every cell, `W ≤ g(W) + E`. -/
 theorem brouwer_interval (N x E : PTm n) (hN : Γ ⊢[PRAAx] le (inst2 g N x) N)

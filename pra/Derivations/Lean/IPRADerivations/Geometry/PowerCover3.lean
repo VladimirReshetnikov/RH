@@ -120,8 +120,7 @@ theorem st_succ (k x : PTm n) :
         (pairT (pairT (NX1 (st k x) x k).pos (NX1 (st k x) x k).neg)
           (pairT (NX2 (st k x) x k).pos (NX2 (st k x) x k).neg)) := by
   have h := rec2_succ (Γ := Γ) (fstT (var 0)) stepT k x
-  rw [stepT_subst] at h
-  exact h
+  rwa [stepT_subst] at h
 
 /-! ## Evaluations of the state -/
 

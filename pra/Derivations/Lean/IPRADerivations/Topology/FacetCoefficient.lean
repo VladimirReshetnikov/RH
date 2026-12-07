@@ -142,8 +142,7 @@ theorem coefFn_swap (τ : ℕ → Vtx (n + 1)) (j : ℕ) (hj : j + 1 < n + 1) :
     constructor
     · intro h m
       have hm := h (Equiv.swap (⟨j, by omega⟩ : Fin (n + 1)) ⟨j + 1, hj⟩ m)
-      rw [hsw, Equiv.swap_apply_self] at hm
-      exact hm
+      rwa [hsw, Equiv.swap_apply_self] at hm
     · intro h m
       show (swapAt j τ m.val).1 = true
       rw [hsw m]

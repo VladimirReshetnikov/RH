@@ -152,8 +152,7 @@ theorem lcmu_upper (x : PTm n) : Γ ⊢[PRAAx] le (lcmu x) (pw two (two * (two *
   have h := Probability.MedianOfMedians.strong_ind (Γ := Γ) QB zero (.allI (.impI (by
     rw [inst2_QB]
     exact upper_step Prf.hyp0))) x
-  rw [inst2_QB] at h
-  exact h
+  rwa [inst2_QB] at h
 
 /-! ## The lower bounds -/
 

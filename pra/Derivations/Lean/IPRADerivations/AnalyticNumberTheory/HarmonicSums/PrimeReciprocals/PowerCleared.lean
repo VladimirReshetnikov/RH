@@ -76,18 +76,15 @@ abbrev E (N M : PTm n) : PTm n := ap2 (sumF eB) N M
 
 theorem A_succ (N : PTm n) : Γ ⊢[PRAAx] A (succ N) ≐ A N * pBt N := by
   have h := prod_succ (Γ := Γ) pB N zero
-  rw [subst_pB] at h
-  exact h
+  rwa [subst_pB] at h
 
 theorem Dn_succ (N : PTm n) : Γ ⊢[PRAAx] Dn (succ N) ≐ Dn N * dBt N := by
   have h := prod_succ (Γ := Γ) dB N zero
-  rw [subst_dB] at h
-  exact h
+  rwa [subst_dB] at h
 
 theorem E_succ (N M : PTm n) : Γ ⊢[PRAAx] E (succ N) M ≐ E N M + isP N * quo M N := by
   have h := sum_succ' (Γ := Γ) eB N M
-  rw [inst2_eB] at h
-  exact h
+  rwa [inst2_eB] at h
 
 theorem pBt_zero {N : PTm n} (h : Γ ⊢[PRAAx] isP N ≐ zero) : Γ ⊢[PRAAx] pBt N ≐ one :=
   (congrAdd (mul_eq_zero_of_left h) ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _))).eqTrans

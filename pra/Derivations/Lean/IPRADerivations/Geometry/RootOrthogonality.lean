@@ -52,8 +52,7 @@ theorem allE_under {φ : Fm PTm (n + 1)} (H : Γ ⊢[PRAAx] Fm.all φ) (t : PTm 
     show (Fm.shift ψ).subst (Syn.repl t) = Fm.shift ψ
     rw [Fm.subst_shift]
     simp [Fm.shift, Syn.repl_succ]
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem subst_up_shift (t : PTm n) :
     Syn.subst (Syn.up fun i : Fin n => (Syn.var i.succ : PTm (n + 1))) (Syn.shift t) =

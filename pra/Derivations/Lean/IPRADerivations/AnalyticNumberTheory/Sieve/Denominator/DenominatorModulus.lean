@@ -65,8 +65,7 @@ theorem val_Aq_at_prime {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (y q : PTm n) :
 theorem Aq_succ (y q : PTm n) :
     Γ ⊢[PRAAx] Aq (succ y) q ≐ Aq y q * pw (succ y) (isP (succ y) * eqb (gcd (succ y) q) one) := by
   have e := prod_succ' (Γ := Γ) (PE totBody) (succ y) q
-  rw [fac_at] at e
-  exact e
+  rwa [fac_at] at e
 
 /-- A growing prefix step records the new prime and its gcd certificate. -/
 abbrev AqAppendsPrime (y q : PTm n) : Fm PTm n :=

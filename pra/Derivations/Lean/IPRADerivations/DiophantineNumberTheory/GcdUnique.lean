@@ -42,8 +42,7 @@ theorem shift_zero' : Syn.shift (zero : PTm k) = zero := by simp [Syn.shift]
 theorem sh_pos {V : PTm 2} {j x : PTm k} (h : Γ ⊢[PRAAx] inst2 V j x ≐ succ (pred (inst2 V j x))) :
     Γ.map Fm.shift ⊢[PRAAx] inst2 V (Syn.shift j) (Syn.shift x) ≐ succ (pred (inst2 V (Syn.shift j) (Syn.shift x))) := by
   have e := sh h
-  rw [shift_succ', shift_pred', sh_inst] at e
-  exact e
+  rwa [shift_succ', shift_pred', sh_inst] at e
 
 /-- If `w_j ≥ 1` and `v_j = 0`, every `v_i` vanishes. -/
 theorem all_zero_of {V W : PTm 2} {j N x : PTm k} (hp : Γ ⊢[PRAAx] propJ V W j N x)

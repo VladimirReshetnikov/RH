@@ -612,9 +612,8 @@ theorem step {m : ℕ} (Δ : List (Fm PTm m)) (b : PTm m) (h : Hyps (d + 1) L Δ
         (two * Signum.sg (fsum (d + 1 + 1) (fun t => doorT (d + 1) L π t (Syn.var 0)))))) =
         2 * S Δ b (d + 1) (Signum.sg (fsum (d + 1 + 1) (fun t => doorT (d + 1) L π t (Syn.var 0)))) :=
       fun π => mk_gs_two _ _ _ _ _
-    rw [Finset.sum_congr rfl (fun π _ => e₁ π), Finset.sum_congr rfl (fun π _ => e₂ π),
+    rwa [Finset.sum_congr rfl (fun π _ => e₁ π), Finset.sum_congr rfl (fun π _ => e₂ π),
       Finset.sum_add_distrib, Finset.sum_comm, ← Finset.mul_sum] at e
-    exact e
   -- interior facets cancel in pairs
   have hint : ∀ i : Fin d, ∃ X, Dt d L Δ b (Fin.castSucc i).succ = X + X := by
     intro i
@@ -719,10 +718,9 @@ theorem step {m : ℕ} (Δ : List (Fm PTm m)) (b : PTm m) (h : Hyps (d + 1) L Δ
   have hends : Dt d L Δ b 0 + Q.mk Δ (count d (restrict L) b) = Dt d L Δ b (Fin.last (d + 1)) := by
     rw [hfirst, ← hlast, ← hY]
     have e := Finset.sum_congr rfl (fun c (_ : c ∈ (Finset.univ : Finset (Fin (d + 1)))) => htel c)
-    rw [Finset.sum_add_distrib, Finset.sum_add_distrib,
+    rwa [Finset.sum_add_distrib, Finset.sum_add_distrib,
       Finset.sum_eq_single (0 : Fin (d + 1)) (fun c _ hc => h0 c hc) (by simp),
       Finset.sum_eq_zero (fun c _ => hN c), _root_.zero_add] at e
-    exact e
   choose X hX using hint
   have hsplit : ∑ t, Dt d L Δ b t = Dt d L Δ b 0 + Dt d L Δ b (Fin.last (d + 1)) + ∑ i : Fin d, (X i + X i) := by
     rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc]

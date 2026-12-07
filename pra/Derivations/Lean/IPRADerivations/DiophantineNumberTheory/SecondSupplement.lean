@@ -46,8 +46,7 @@ theorem inst3_eV3 (i p a : PTm n) : inst3 eV3 i p a = eV i p a := by simp [inst3
 theorem congrE {i i' p p' a a' : PTm n} (h₁ : Γ ⊢[PRAAx] i ≐ i') (h₂ : Γ ⊢[PRAAx] p ≐ p')
     (h₃ : Γ ⊢[PRAAx] a ≐ a') : Γ ⊢[PRAAx] eV i p a ≐ eV i' p' a' := by
   have e := congrInst3 eV3 h₁ h₂ h₃
-  rw [inst3_eV3 i p a, inst3_eV3 i' p' a'] at e
-  exact e
+  rwa [inst3_eV3 i p a, inst3_eV3 i' p' a'] at e
 
 /-- `2 (i + 1) < p` for `i < h`, `p = 2h + 1`. -/
 theorem two_lt {p h i : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * h + one) (hi : Γ ⊢[PRAAx] lt i h) :

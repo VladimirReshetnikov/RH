@@ -88,8 +88,7 @@ theorem rank_incidence (hloop : ∀ i, src i ≠ tgt i) :
     (incidence src tgt).rank + Fintype.card (graph src tgt).ConnectedComponent = v := by
   rw [← Matrix.rank_transpose, ← finrank_ker src tgt hloop, Matrix.rank]
   have := LinearMap.finrank_range_add_finrank_ker (incidence src tgt)ᵀ.mulVecLin
-  rw [Module.finrank_fin_fun] at this
-  exact this
+  rwa [Module.finrank_fin_fun] at this
 
 open scoped Classical in
 /-- A07: `b_0 = c`, `b_1 + v = e + c` (that is, `b_1 = e − v + c`), and `χ = b_0 − b_1 = v − e`. -/

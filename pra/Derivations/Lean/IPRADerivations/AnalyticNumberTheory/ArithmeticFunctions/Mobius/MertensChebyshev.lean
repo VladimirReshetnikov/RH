@@ -94,8 +94,7 @@ theorem chebyshev_mertens (x y : PTm n) :
 theorem mertens_term (b : PTm 2) (a x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (RB (LwB w) b) a (pairT x y) ≐ (sg a * Lw w a y) * Bs b (quo x a) y := by
   have h := RB_at (Γ := Γ) (LwB w) b a x y
-  rw [inst2_LwB] at h
-  exact h
+  rwa [inst2_LwB] at h
 
 end Weight
 

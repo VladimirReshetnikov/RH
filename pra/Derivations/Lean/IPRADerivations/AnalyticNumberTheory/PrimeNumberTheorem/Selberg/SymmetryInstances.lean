@@ -87,8 +87,7 @@ theorem cv_eps_at (F : PTm 2) (d N y : PTm n) :
     Γ ⊢[PRAAx] inst2 (cvB epsB F) d (pairT N y) ≐
       (sg d * eqb (rem N d) zero) * (eqb d one * inst2 F (quo N d) y) := by
   have h := cv_at (Γ := Γ) epsB F d N y
-  rw [inst2_eps] at h
-  exact h
+  rwa [inst2_eps] at h
 
 /-- Only the term at one survives in the convolution with the left unit. -/
 theorem eps_left_unit (F : PTm 2) {N : PTm n} (hN : Γ ⊢[PRAAx] le one N) (y : PTm n) :

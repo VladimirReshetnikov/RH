@@ -51,8 +51,7 @@ abbrev hv (r P : PTm n) : PTm n := inst2 YP r P + inst2 YN r P
 theorem Ab_h (r D P : PTm n) :
     Γ ⊢[PRAAx] inst2 (Ab habs) r (pairT D P) ≐ (sg r * eqb (rem r D) zero) * hv r P := by
   have h := Ab_at (Γ := Γ) habs r D P
-  rw [inst2_addBody] at h
-  exact h
+  rwa [inst2_addBody] at h
 
 /-! ## Certificates over opaque terms -/
 

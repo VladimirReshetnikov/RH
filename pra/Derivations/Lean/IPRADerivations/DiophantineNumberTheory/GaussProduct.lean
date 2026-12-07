@@ -76,8 +76,7 @@ theorem inst3_cV3 (i p a : PTm n) : inst3 cV3 i p a = cV i p a := by simp [inst3
 theorem congrC {i i' p p' a a' : PTm n} (h₁ : Γ ⊢[PRAAx] i ≐ i') (h₂ : Γ ⊢[PRAAx] p ≐ p')
     (h₃ : Γ ⊢[PRAAx] a ≐ a') : Γ ⊢[PRAAx] cV i p a ≐ cV i' p' a' := by
   have e := congrInst3 cV3 h₁ h₂ h₃
-  rw [inst3_cV3 i p a, inst3_cV3 i' p' a'] at e
-  exact e
+  rwa [inst3_cV3 i p a, inst3_cV3 i' p' a'] at e
 
 /-- `(p − 1)^{e_i} r_i ≡ b_i (mod p)` for `i < h`, `p = 2h + 1`, `gcd(p, a) = 1`. -/
 theorem c_pt {p a i : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * half p + one) (hc : Γ ⊢[PRAAx] gcd p a ≐ one)

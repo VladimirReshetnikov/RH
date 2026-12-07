@@ -130,8 +130,7 @@ theorem G_at (X Y q : PTm n) :
     Γ ⊢[PRAAx] ap3 (GF F) X Y q ≐ quo (ap3 F X Y (sndT q)) (fstT q) := by
   have h := toPR_eq (Γ := Γ) (g3 F) ![X, Y, q]
   have e : Syn.subst ![X, Y, q] (g3 F) = quo (ap3 F X Y (sndT q)) (fstT q) := by simp [g3]
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem G_eq (X Y M p : PTm n) :
     Γ ⊢[PRAAx] ap3 (GF F) X Y (pairT M p) ≐ quo (ap3 F X Y p) M :=

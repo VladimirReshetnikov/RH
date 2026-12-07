@@ -35,8 +35,7 @@ theorem ceilRoot_majorizes (s : PTm n) :
     rw [body_zero_iff]; exact upper_witness s
   have h := Search.search_found hf (le_refl (succ (succ s)))
   have e := Prf.andE₁ (Prf.andE₂ h)
-  rw [body_zero_iff] at e
-  exact e
+  rwa [body_zero_iff] at e
 
 /-- Every strictly smaller integer has square strictly below the input. -/
 theorem ceilRoot_minimal (s i : PTm n) (h : Γ ⊢[PRAAx] lt i (ceilRoot s)) :

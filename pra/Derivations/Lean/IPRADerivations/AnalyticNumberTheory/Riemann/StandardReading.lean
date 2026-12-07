@@ -102,12 +102,10 @@ theorem naturalTerms_valid {n : Nat} {A : Fm PTm n} (h : PRAAx n A) (e : Fin n â
     intro base step y
     induction y with
     | zero =>
-      rw [naturalTerms.holds_subst, eval_inst] at base
-      exact base
+      rwa [naturalTerms.holds_subst, eval_inst] at base
     | succ y ih =>
       have next := (naturalTerms.holds_subst _ _ _).mp (step y ih)
-      rw [eval_repl] at next
-      exact next
+      rwa [eval_repl] at next
 
 /-- Soundness at the standard natural numbers for arbitrary finite contexts. -/
 theorem naturalTerms_sound {n : Nat} {Î“ : List (Fm PTm n)} {A : Fm PTm n}

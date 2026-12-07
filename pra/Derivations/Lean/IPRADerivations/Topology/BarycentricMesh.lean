@@ -71,8 +71,7 @@ theorem mesh_halving (δ : ℕ → PTm n) {N : ℕ} (hN : 1 ≤ N) (s : ℕ)
   have hp := mesh_pow δ N hstep (N * s)
   have hb : 2 ^ s * N ^ (N * s) ≤ (N + 1) ^ (N * s) := by
     have h := Nat.pow_le_pow_left (bernoulli hN) s
-    rw [Nat.mul_pow, ← pow_mul, ← pow_mul] at h
-    exact h
+    rwa [Nat.mul_pow, ← pow_mul, ← pow_mul] at h
   obtain ⟨c, hc⟩ : ∃ c, (N + 1) ^ (N * s) = 2 ^ s * N ^ (N * s) + c := ⟨_, (Nat.add_sub_cancel' hb).symm⟩
   rw [hc] at hp
   refine mul_cancel_le (num_pos (Nat.one_le_pow _ _ hN)) (c := num (N ^ (N * s))) ?_

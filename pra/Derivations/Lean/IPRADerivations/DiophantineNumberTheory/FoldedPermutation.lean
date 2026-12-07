@@ -47,8 +47,7 @@ theorem inst3_bF3 (i p a : PTm n) : inst3 bF3 i p a = bF i p a := by simp [inst3
 theorem congrBF {i i' p p' a a' : PTm n} (h₁ : Γ ⊢[PRAAx] i ≐ i') (h₂ : Γ ⊢[PRAAx] p ≐ p')
     (h₃ : Γ ⊢[PRAAx] a ≐ a') : Γ ⊢[PRAAx] bF i p a ≐ bF i' p' a' := by
   have e := congrInst3 bF3 h₁ h₂ h₃
-  rw [inst3_bF3 i p a, inst3_bF3 i' p' a'] at e
-  exact e
+  rwa [inst3_bF3 i p a, inst3_bF3 i' p' a'] at e
 
 /-- `fold p r` over `0 = r`, `1 = p`. -/
 abbrev fold2 : PTm 2 := fold (var 1) (var 0)
@@ -57,8 +56,7 @@ theorem inst2_fold2 (r p : PTm n) : inst2 fold2 r p = fold p r := by simp [inst2
 
 theorem congrFold {p r r' : PTm n} (h : Γ ⊢[PRAAx] r ≐ r') : Γ ⊢[PRAAx] fold p r ≐ fold p r' := by
   have e := congrInst2 fold2 h (.eqRefl p)
-  rw [inst2_fold2 r p, inst2_fold2 r' p] at e
-  exact e
+  rwa [inst2_fold2 r p, inst2_fold2 r' p] at e
 
 /-- `σ(i) = b_{i+1}(a) − 1` over `0 = i`, `1 = ⟨p, ⟨a, a'⟩⟩`. -/
 abbrev sB : PTm 2 :=

@@ -113,8 +113,7 @@ theorem select_of_found {x : PTm k} (h : Γ ⊢[PRAAx] found x ≐ one) :
 theorem zero_of_failed {x i : PTm k} (h : Γ ⊢[PRAAx] found x ≐ zero)
     (hi : Γ ⊢[PRAAx] lt i (limit x)) : Γ ⊢[PRAAx] monus i x * isP i ≐ zero := by
   have t := ex_none body h hi
-  rw [inst_body] at t
-  exact t
+  rwa [inst_body] at t
 
 /-- In the failed branch, a prime in the strict interval is contradictory. -/
 theorem exclude_interval_prime {x i : PTm k} (h : Γ ⊢[PRAAx] found x ≐ zero)
@@ -129,8 +128,7 @@ theorem exclude_interval_prime {x i : PTm k} (h : Γ ⊢[PRAAx] found x ≐ zero
 theorem before_witness {x i : PTm k} (hi : Γ ⊢[PRAAx] lt i (witness x)) :
     Γ ⊢[PRAAx] monus i x * isP i ≐ zero := by
   have t := ex_least body hi
-  rw [inst_body] at t
-  exact t
+  rwa [inst_body] at t
 
 abbrev goalBody : Fm PTm 1 := le (two + two) (var 0) ⟶ spec (var 0)
 abbrev sentence : Fm PTm 0 := univ 1 goalBody

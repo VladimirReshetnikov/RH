@@ -103,8 +103,7 @@ theorem pi_pt' (m Z P : PTm n) :
   have b := prime_pt' (m := m) (Z := Z) hc
   have l2 : Γ ⊢[PRAAx] inst2 lowZP m (pairT Z (pairT Z P)) ≐ sg m * sg (monus Z m) := by
     have h := lowZP_at (Γ := Γ) m Z P
-    rw [inst2_lowP] at h
-    exact h
+    rwa [inst2_lowP] at h
   exact le_congr (piB_at m Z P).eqSymm (congrAdd (S0_at m Z P).eqSymm l2.eqSymm) b
 
 /-- `π(X; q, a) ≤ S + (Z − 1)`. -/

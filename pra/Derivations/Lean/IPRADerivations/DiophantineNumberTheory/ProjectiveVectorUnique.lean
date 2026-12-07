@@ -171,9 +171,8 @@ theorem vector_unique (C C' D D' V W : PTm 2) {N x : PTm k}
   have t1 := one_of_mul ts
   have t1s : Γ.map Fm.shift ⊢[PRAAx] tT C C' W (Syn.shift N) (Syn.shift x) ≐ one := by
     have h0 := t1.shift
-    rw [show Fm.shift (tT C C' W N x ≐ one) = (Syn.shift (tT C C' W N x) ≐ Syn.shift one) from rfl,
+    rwa [show Fm.shift (tT C C' W N x ≐ one) = (Syn.shift (tT C C' W N x) ≐ Syn.shift one) from rfl,
       shift_tT, show Syn.shift (one : PTm k) = one by simp [Syn.shift]] at h0
-    exact h0
   refine .allI (.impI ?_)
   exact (Prf.impE sW.allOpen.wk Prf.hyp0).eqTrans ((congrMul (.eqRefl _) t1s.wk).eqTrans
     (by ipra_ring))

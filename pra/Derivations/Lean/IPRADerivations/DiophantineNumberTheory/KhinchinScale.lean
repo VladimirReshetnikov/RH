@@ -190,8 +190,7 @@ theorem act_at (a M Q' T α γ β : PTm n) :
   have h : Syn.subst (![a, M, Q', T, α, γ, β] : Fin 7 → PTm n) actC = actE Q' M α γ β a := by
     ipra_ind_simp [actC, qC, actE, qE, actv, KhinchinBad.inJT, Signum.sg, gcd, subst_ex2, subst_ap2, subst_eqb]
     try rfl
-  rw [h] at e
-  exact e
+  rwa [h] at e
 
 /-! ## The measure of the scale -/
 

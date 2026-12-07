@@ -321,7 +321,6 @@ theorem monomial_increment (a b : ℚ) (ha : 0 ≤ a) (hab : a ≤ b) (k : Nat) 
   rw [abs_of_nonneg (sub_nonneg.mpr (pow_le_pow_left₀ ha hab _)),
     abs_of_nonneg (sub_nonneg.mpr hab), abs_of_nonneg (ha.trans hab), abs_of_nonneg ha,
     max_eq_left hab, Nat.add_sub_cancel, Nat.cast_succ] at h
-  rw [_root_.mul_assoc, _root_.mul_comm (b - a)] at h
-  exact h
+  rwa [_root_.mul_assoc, _root_.mul_comm (b - a)] at h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA.HardyToeplitz

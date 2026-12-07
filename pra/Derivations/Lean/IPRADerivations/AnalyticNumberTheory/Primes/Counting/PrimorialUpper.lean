@@ -62,8 +62,7 @@ theorem congrPri {r r' : PTm n} (h : Γ ⊢[PRAAx] r ≐ r') : Γ ⊢[PRAAx] pri
 
 theorem pri_succ (r : PTm n) : Γ ⊢[PRAAx] pri (succ r) ≐ pri r * pw (succ r) (isP (succ r) * one) := by
   have e := prod_succ' (Γ := Γ) (PE one) (succ r) zero
-  rw [fac_at] at e
-  exact e
+  rwa [fac_at] at e
 
 theorem pri_zero : Γ ⊢[PRAAx] pri (zero : PTm n) ≐ one := by
   have e := prod_succ' (Γ := Γ) (PE one) zero zero
@@ -211,8 +210,7 @@ theorem inst2_violB (N x : PTm n) : inst2 violB N x = monus (pri N) (pw two (two
 theorem ih_at {N x m : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero) (hm : Γ ⊢[PRAAx] lt m N) :
     Γ ⊢[PRAAx] le (pri m) (pw two (two * m)) := by
   have h := sum_zero_elim violB hS hm
-  rw [inst2_violB] at h
-  exact h
+  rwa [inst2_violB] at h
 
 /-- For `N ≥ 3`, use the induction hypothesis at `m = ⌊(N + 1)/2⌋`. -/
 private theorem step_large {N x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero)
@@ -269,8 +267,7 @@ theorem step {N x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF violB) N x ≐ zero) :
 /-- The estimate (6): `∏_{p ≤ r} p ≤ 4^r`. -/
 theorem pri_le (r : PTm n) : Γ ⊢[PRAAx] le (pri r) (pw two (two * r)) := by
   have h := strong_ind (Γ := Γ) violB (fun N x hS => by rw [inst2_violB]; exact step hS) r zero
-  rw [inst2_violB] at h
-  exact h
+  rwa [inst2_violB] at h
 
 /-! ## The primorial of `PrimorialLower` -/
 

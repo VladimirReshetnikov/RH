@@ -94,8 +94,7 @@ theorem w_form (y a : PTm 2) (d r p : PTm n) :
     Γ ⊢[PRAAx] inst3 (wB y a) d r (pairT one p) ≐
       ((sg d * eqb (rem r d) zero) * (eqb (rem d one) zero * inst2 a (quo r d) one)) * (sg r * inst2 y r p) := by
   have h := (wB_at (Γ := Γ) y a d r one p).eqTrans (congrMul (cv_at hS a d r one) (.eqRefl _))
-  rw [inst2_hS] at h
-  exact h
+  rwa [inst2_hS] at h
 
 theorem row_form (y a : PTm 2) (d r p : PTm n) :
     Γ ⊢[PRAAx] inst2 (rowB (wB y a)) r (pairT d (pairT one p)) ≐

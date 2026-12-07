@@ -55,14 +55,12 @@ theorem edf_zero : Γ ⊢[PRAAx] edf (zero : PTm n) ≐ one := prod_zero _ _
 theorem df_succ (r : PTm n) : Γ ⊢[PRAAx] df (succ r) ≐ df r * succ (two * r) := by
   have h := prod_succ (Γ := Γ) oddB r zero
   have e : Syn.subst ![r, zero] oddB = succ (two * r) := by simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem edf_succ (r : PTm n) : Γ ⊢[PRAAx] edf (succ r) ≐ edf r * (two * succ r) := by
   have h := prod_succ (Γ := Γ) evenB r zero
   have e : Syn.subst ![r, zero] evenB = two * succ r := by simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-! ## `(2r − 1)!! · 2^r r! = (2r)!` -/
 

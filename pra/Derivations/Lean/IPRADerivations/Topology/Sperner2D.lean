@@ -514,8 +514,7 @@ theorem left_bits (hl : Γ ⊢[PRAAx] ballZ (leftB f) N N p) (ht : Γ ⊢[PRAAx]
 theorem right_bit (hr : Γ ⊢[PRAAx] ballZ (rightB f) N N p) (ht : Γ ⊢[PRAAx] le t N) :
     Γ ⊢[PRAAx] b0 f N t p ≐ zero := by
   have a := ballZ_elim hr ht
-  rw [inst3_rightB] at a
-  exact a
+  rwa [inst3_rightB] at a
 
 theorem bottom_bits (hb : Γ ⊢[PRAAx] ballZ (bottomB f) N N p) (ht : Γ ⊢[PRAAx] le t N) :
     Γ ⊢[PRAAx] b0 f t zero p + b1 f t zero p ≐ one := by
@@ -526,8 +525,7 @@ theorem bottom_bits (hb : Γ ⊢[PRAAx] ballZ (bottomB f) N N p) (ht : Γ ⊢[PR
 theorem top_bit (hT : Γ ⊢[PRAAx] ballZ (topB f) N N p) (ht : Γ ⊢[PRAAx] le t N) :
     Γ ⊢[PRAAx] b1 f t N p ≐ zero := by
   have a := ballZ_elim hT ht
-  rw [inst3_topB] at a
-  exact a
+  rwa [inst3_topB] at a
 
 /-- No door on the side `x = 0`. -/
 theorem left_zero (hl : Γ ⊢[PRAAx] ballZ (leftB f) N N p) : Γ ⊢[PRAAx] left f N p ≐ zero := by

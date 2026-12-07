@@ -73,8 +73,7 @@ theorem shifted_entry_bounds (i m y : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     let b := inst2 bB i y
     let H := hP bB m y
     Γ ⊢[PRAAx] (le a b ⟶ le (a + monus H b) H) ⋏ (lt b a ⟶ lt H (a + monus H b)) := by
-  let b := inst2 bB i y
-  let H := hP bB m y
+  intro a b H
   let padding := monus H b
   have shape : Γ ⊢[PRAAx] H ≐ b + padding := eq_add_of_le (le_trans (term_le_sum bB hi) (le_succ_self _))
   refine .andI (.impI ?_) (.impI ?_)

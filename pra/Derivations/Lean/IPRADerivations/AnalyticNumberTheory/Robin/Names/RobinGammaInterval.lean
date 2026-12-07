@@ -152,16 +152,14 @@ theorem An_zero (K : PTm n) : Γ ⊢[PRAAx] An zero K ≐ zero :=
 
 theorem An_succ (t K : PTm n) : Γ ⊢[PRAAx] An (succ t) K ≐ An t K * dU (succ t) K + nU (succ t) K * Ad t K := by
   have h := RobinGamma.fraction_succ (Γ := Γ) nUB dUB t K
-  rw [inst2_nUB, inst2_dUB] at h
-  exact h
+  rwa [inst2_nUB, inst2_dUB] at h
 
 theorem Ad_zero (K : PTm n) : Γ ⊢[PRAAx] Ad zero K ≐ one := prod_zero _ _
 
 theorem Ad_succ (t K : PTm n) : Γ ⊢[PRAAx] Ad (succ t) K ≐ Ad t K * dU (succ t) K := by
   have h := prod_succ (Γ := Γ) dUB t K
   have e : Syn.subst ![t, K] dUB = dU (succ t) K := inst2_dUB t K
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem Ad_pos (t K : PTm n) : Γ ⊢[PRAAx] Ad t K ≐ succ (pred (Ad t K)) := by
   refine prod_pos_bounded dUB K t (.allI (.impI ?_))

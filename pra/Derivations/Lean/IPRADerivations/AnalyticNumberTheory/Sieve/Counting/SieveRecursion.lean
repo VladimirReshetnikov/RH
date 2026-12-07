@@ -113,8 +113,7 @@ theorem shift_isP_eq {p : PTm n} (h : Γ ⊢[PRAAx] isP p ≐ one) :
     Γ.map Fm.shift ⊢[PRAAx] isP (Syn.shift p) ≐ one := by
   have e := h.shift
   simp only [Fm.shift, Fm.subst_eq, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at e
-  rw [subst_isP] at e
-  exact e
+  rwa [subst_isP] at e
 
 /-- `Φ(x; P) = #{1 ≤ m ≤ x : gcd(m, P) = 1}`. -/
 abbrev Phi (x P : PTm n) : PTm n := ap2 (sumF coB) (succ x) P

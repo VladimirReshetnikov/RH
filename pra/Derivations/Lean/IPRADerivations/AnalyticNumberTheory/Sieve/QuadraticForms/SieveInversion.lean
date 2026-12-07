@@ -111,8 +111,7 @@ theorem coef {r s : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) (hs : Γ ⊢
     exact cong_pt a (shift_pos hr).wk (shift_pos hs).wk
   have p : Γ ⊢[PRAAx] conv aPB (cvF dlt one) r s ≐ sg r * eqb r s + conv aNB (cvF dlt one) r s := by
     have p := pt_n (Γ := Γ) dlt r s
-    rw [inst2_cvF, inst2_cvF, inst2_gS, inst2_dlt] at p
-    exact p
+    rwa [inst2_cvF, inst2_cvF, inst2_gS, inst2_dlt] at p
   have p' : Γ ⊢[PRAAx] conv aPB (cvF dlt one) r s ≐ eqb r s + conv aNB (cvF dlt one) r s :=
     p.eqTrans (congrAdd ((congrMul (sg_pos hr) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _))
   exact (c aPB).eqTrans (p'.eqTrans (congrAdd (.eqRefl _) (c aNB).eqSymm))

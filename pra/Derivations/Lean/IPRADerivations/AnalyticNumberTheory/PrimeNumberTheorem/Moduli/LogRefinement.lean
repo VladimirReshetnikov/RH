@@ -108,9 +108,8 @@ theorem block_lower {K c F u : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (
   rw [show Syn.shift (pairT (K * c) F) = pairT (Syn.shift K * Syn.shift c) (Syn.shift F) by simp [Syn.shift]]
   refine blk_point_lower Prf.hyp0 ?_
   have s := shift_eq (N := K) hu
-  rw [show Syn.shift (quo F (K * succ c)) = quo (Syn.shift F) (Syn.shift K * succ (Syn.shift c)) by
+  rwa [show Syn.shift (quo F (K * succ c)) = quo (Syn.shift F) (Syn.shift K * succ (Syn.shift c)) by
     simp [Syn.shift]] at s
-  exact s
 
 /-- The lower block estimate with the common factorial denominator. -/
 theorem block_lower_fact {K c L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K))

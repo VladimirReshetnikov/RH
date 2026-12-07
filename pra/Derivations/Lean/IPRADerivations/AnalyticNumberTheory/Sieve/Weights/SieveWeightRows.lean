@@ -71,8 +71,7 @@ theorem wB_read (y a : PTm 2) (d r s p : PTm n) :
     Γ ⊢[PRAAx] inst3 (wB y a) d r (pairT s p) ≐
       ((sg d * eqb (rem r d) zero) * (eqb (rem d s) zero * inst2 a (quo r d) s)) * (sg r * inst2 y r p) := by
   have h := (wB_at (Γ := Γ) y a d r s p).eqTrans (congrMul (cv_at hS a d r s) (.eqRefl _))
-  rw [inst2_hS] at h
-  exact h
+  rwa [inst2_hS] at h
 
 section Rows
 

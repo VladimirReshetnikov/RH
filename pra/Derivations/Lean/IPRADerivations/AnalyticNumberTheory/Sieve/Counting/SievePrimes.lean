@@ -147,8 +147,7 @@ theorem pi_pt (m Z P : PTm n) :
   have b := prime_pt (m := m) (Z := Z) hc
   have l2 : Γ ⊢[PRAAx] inst2 lowZ m (pairT Z (pairT Z P)) ≐ sg (monus Z m) := by
     have h := lowZ_at (Γ := Γ) m Z P
-    rw [inst2_lowB] at h
-    exact h
+    rwa [inst2_lowB] at h
   exact le_congr (piB_at m Z P).eqSymm (congrAdd (S0_at m Z P).eqSymm l2.eqSymm) b
 
 /-- Sum the pointwise sieve comparison and insert the bound for the small numbers. -/

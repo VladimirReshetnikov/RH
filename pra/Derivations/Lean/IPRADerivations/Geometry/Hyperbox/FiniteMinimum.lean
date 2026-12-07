@@ -64,8 +64,7 @@ private theorem minimum_found {f : PTm 2} {i C N x : PTm n}
   have ho := Search.Finite.search_found hw hp
   refine .andI (.andE₁ ho) (.andI ?_ (.andE₂ (.andE₂ ho)))
   have e := Prf.andE₁ (Prf.andE₂ ho)
-  rw [budget_body] at e
-  exact e
+  rwa [budget_body] at e
 
 /-- Any competitor of cost < C implies an attaining code and a value no larger
     than that competitor's. This is a derivation in the syntax of iPRA. -/

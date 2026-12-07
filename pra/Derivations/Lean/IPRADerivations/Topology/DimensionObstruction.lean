@@ -214,16 +214,14 @@ theorem no_full (hdm : m < d' + 1) {k : ℕ} {Δ : List (Fm PTm k)} {y : PTm k}
       have h1 : Δ' ⊢[PRAAx] eqb (Syn.subst (bits (u g)) (LeadingBits.lamPat (d' + 1))) (num g.val) ≐ one := by
         refine eqb_of_eq ?_
         have := hcol (sOf g.castSucc)
-        rw [hsOf g.castSucc, col_lamT, Fin.val_castSucc] at this
-        exact this
+        rwa [hsOf g.castSucc, col_lamT, Fin.val_castSucc] at this
       exact (one_mul _).eqSymm.eqTrans ((congrMul h1.eqSymm (.eqRefl _)).eqTrans e)
     have hw1 : ∀ g : Fin (d' + 1), Δ' ⊢[PRAAx] bit d' m F g.val w ≐ one := fun g => by
       have e := LeadingBits.top_bit (Γ := Δ') (bits w) (fun g' => bit_le d' m F g'.val _) g
       have h1 : Δ' ⊢[PRAAx] eqb (Syn.subst (bits w) (LeadingBits.lamPat (d' + 1))) (num (d' + 1)) ≐ one := by
         refine eqb_of_eq ?_
         have := hcol (sOf (Fin.last (d' + 1)))
-        rw [hsOf (Fin.last (d' + 1)), col_lamT, Fin.val_last] at this
-        exact this
+        rwa [hsOf (Fin.last (d' + 1)), col_lamT, Fin.val_last] at this
       have h2 : Δ' ⊢[PRAAx] le one (bit d' m F g.val w) :=
         (one_mul _).eqSymm.eqTrans ((congrMul h1.eqSymm (.eqRefl _)).eqTrans e)
       exact le_antisymm (bit_le d' m F g.val w) h2

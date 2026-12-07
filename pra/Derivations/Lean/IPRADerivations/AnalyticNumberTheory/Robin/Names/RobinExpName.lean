@@ -44,8 +44,7 @@ theorem F_succ (K : PTm n) : Γ ⊢[PRAAx] Fv (succ K) ≐ succ K * Fv K := by
   have h : Γ ⊢[PRAAx] ap2 Ff (succ K) zero ≐ Syn.subst ![K, ap2 Ff K zero, zero] (succ (var 0) * var 1) :=
     rec2_succ (Γ := Γ) (succ zero) (succ (var 0) * var 1) K zero
   have e : Syn.subst ![K, ap2 Ff K zero, zero] (succ (var 0) * var 1) = succ K * ap2 Ff K zero := by simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-- The exponential denominator uses the canonical factorial. -/
 theorem Fv_eq_fact (K : PTm n) : Γ ⊢[PRAAx] Fv K ≐ fact K := by

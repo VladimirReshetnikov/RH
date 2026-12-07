@@ -60,8 +60,7 @@ theorem L_succ (K s : PTm n) : Γ ⊢[PRAAx] Lv (succ K) s ≐ succ (two * K) * 
   have h : Γ ⊢[PRAAx] ap2 Lf (succ K) s ≐ Syn.subst ![K, ap2 Lf K s, s] (succ (two * var 0) * var 1) :=
     rec2_succ (Γ := Γ) (succ zero) (succ (two * var 0) * var 1) K s
   have e : Syn.subst ![K, ap2 Lf K s, s] (succ (two * var 0) * var 1) = succ (two * K) * ap2 Lf K s := by simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem N_zero (s : PTm n) : Γ ⊢[PRAAx] Nv zero s ≐ zero := by
   have h := rec2_zero (Γ := Γ) zero
@@ -78,8 +77,7 @@ theorem N_succ (K s : PTm n) :
   have e : Syn.subst ![K, ap2 Nf K s, s]
       (var 1 * succ (two * var 0) * (var 2 * var 2) + two * ap2 Lf (var 0) (var 2) * (var 2 * var 2)) =
       ap2 Nf K s * succ (two * K) * (s * s) + two * ap2 Lf K s * (s * s) := by simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem P_succ (K s : PTm n) : Γ ⊢[PRAAx] Pv (succ K) s ≐ Pv K s * s * s := by
   have ex : Γ ⊢[PRAAx] succ (two * succ K) ≐ succ (succ (succ (two * K))) := by

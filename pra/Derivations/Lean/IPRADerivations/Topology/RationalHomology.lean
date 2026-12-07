@@ -192,14 +192,11 @@ theorem polygon_betti {m : ℕ} (v : Fin m → K) :
     finrank K (Hom (LinearMap.toSpanSingleton K _ v) (0 : (Fin 0 → K) →ₗ[K] K)) + finrank K (K ∙ v) = 1 := by
   refine ⟨?_, ?_, ?_⟩
   · have := betti (d₁ := (0 : K →ₗ[K] (Fin 0 → K))) (d₂ := (0 : (Fin m → K) →ₗ[K] K)) (by simp)
-    rw [frz, frz, add_zero, add_zero, Module.finrank_self] at this
-    exact this
+    rwa [frz, frz, add_zero, add_zero, Module.finrank_self] at this
   · have := betti (d₁ := (0 : (Fin m → K) →ₗ[K] K)) (d₂ := LinearMap.toSpanSingleton K _ v) (by simp)
-    rw [frz, add_zero, frs, Module.finrank_fin_fun] at this
-    exact this
+    rwa [frz, add_zero, frs, Module.finrank_fin_fun] at this
   · have := betti (d₁ := LinearMap.toSpanSingleton K _ v) (d₂ := (0 : (Fin 0 → K) →ₗ[K] K)) (by simp)
-    rw [frz, add_zero, frs, Module.finrank_self] at this
-    exact this
+    rwa [frz, add_zero, frs, Module.finrank_self] at this
 
 /-- A08, orientable: `(b_0, b_1, b_2) = (1, 2g, 1)`, `χ = 2 − 2g`. -/
 theorem orientable_betti (g : ℕ) :

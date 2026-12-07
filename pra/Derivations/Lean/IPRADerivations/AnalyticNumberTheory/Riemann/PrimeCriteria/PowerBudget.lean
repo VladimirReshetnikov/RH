@@ -63,8 +63,7 @@ theorem block_tail {z X : PTm n} (hv : Γ ⊢[PRAAx] Budget v z X) (M : PTm n) :
   refine le_congr c (.eqRefl _) (sum_le_const (cmB (offB v)) (.allI (.impI ?_)))
   have hv' : (Γ.map Fm.shift) ⊢[PRAAx] Budget v (Syn.shift z) (Syn.shift X) := by
     have a := hv.shift
-    rw [budget_shift] at a
-    exact a
+    rwa [budget_shift] at a
   rw [show Syn.shift (pairT M (pairT M z)) = pairT (Syn.shift M) (pairT (Syn.shift M) (Syn.shift z)) by
     simp [Syn.shift], inst2_cmB, inst2_offB]
   let Θ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift

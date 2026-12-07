@@ -39,14 +39,12 @@ def isMin (q : Fin m → PTm n) (j : Fin m) : Fm PTm n :=
 theorem exists_max (q : Fin m → PTm n) {b : Fin m} {L : List (Fin m)} (hL : List.finRange m = b :: L) :
     Γ ⊢[PRAAx] ldisj (List.finRange m) (isMax q) := by
   have h := max_exists (Γ := Γ) q (fun _ => one) (fun _ => le_refl _) b L
-  rw [← hL] at h
-  exact h
+  rwa [← hL] at h
 
 theorem exists_min (q : Fin m → PTm n) {b : Fin m} {L : List (Fin m)} (hL : List.finRange m = b :: L) :
     Γ ⊢[PRAAx] ldisj (List.finRange m) (isMin q) := by
   have h := max_exists (Γ := Γ) (fun _ => one) (fun k => succ (q k)) (fun k => by ipra_le 𝔟 (q k)) b L
-  rw [← hL] at h
-  exact h
+  rwa [← hL] at h
 
 theorem max_le (q : Fin m → PTm n) (j i : Fin m) : (isMax q j :: Γ) ⊢[PRAAx] le (q i) (q j) := by
   have h : (isMax q j :: Γ) ⊢[PRAAx] le (q i * one) (q j * one) :=

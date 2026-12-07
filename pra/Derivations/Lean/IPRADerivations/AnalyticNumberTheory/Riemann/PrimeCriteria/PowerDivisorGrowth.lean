@@ -96,8 +96,7 @@ theorem allE_shift {φ : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] Fm.all φ) (t : PTm 
     congr 1
     funext i
     refine Fin.cases ?_ (fun j => ?_) i <;> simp
-  rw [e] at b
-  exact b
+  rwa [e] at b
 
 /-- The prefix `A(M, y)` as a body. -/
 def AB (a : PTm 2) : PTm 2 := ap2 (sumF (shiftBody a)) (var 0) (var 1)

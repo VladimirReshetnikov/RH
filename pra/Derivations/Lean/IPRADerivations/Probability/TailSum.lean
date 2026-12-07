@@ -41,8 +41,7 @@ abbrev tS (B x : PTm n) : PTm n := ap2 (sumF gtB) B x
 
 theorem tS_succ (B x : PTm n) : Γ ⊢[PRAAx] tS (succ B) x ≐ tS B x + geI (succ B) x := by
   have e := sum_succ' (Γ := Γ) gtB B x
-  rw [inst2_gtB] at e
-  exact e
+  rwa [inst2_gtB] at e
 
 section TailStep
 
