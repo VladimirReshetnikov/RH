@@ -1,5 +1,8 @@
 import IPRADerivations.DiophantineNumberTheory.ThreeSquares
 import IPRADerivations.DiophantineNumberTheory.FourSquares
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # The three-square obstruction for `4^a (8b + 7)`
@@ -24,7 +27,6 @@ equation between terms: `R3 n` is the bit of the bounded search for a triple `x,
 namespace LeanProofs.IPRA.DiophantineNumberTheory.ThreeSquaresPowers
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb')
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (dmu)
 open LeanProofs.IPRA.DiophantineNumberTheory.FermatTwoSquares (four_pos)
@@ -70,13 +72,9 @@ theorem r3_intro {n a b c : PTm k} (e : Γ ⊢[PRAAx] a * a + b * b + c * c ≐ 
   have la := lt_succ_of_le (le_sq_part (rearr1 e)); have lb := lt_succ_of_le (le_sq_part (rearr2 e))
   have lc := lt_succ_of_le (le_sq_part (rearr3 e))
   have lz : Γ ⊢[PRAAx] lt (zero : PTm k) (succ n) := lt_succ_of_le (zero_le n)
-  have dg := digs (d := zero) hB la lb lc
-  have d0 := Prf.andE₁ dg; have d1 := Prf.andE₁ (Prf.andE₂ dg)
-  have d2 := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ dg))
+  ipra_obtain ⟨d0, d1, d2, _⟩ := digs (d := zero) hB la lb lc
   have val : Γ ⊢[PRAAx] inst2 r3B (code4 (succ n) a b c zero) n ≐ one := by
-    rw [inst2_r3B]
-    exact (congrEqb' (congrAdd (congrAdd (congrMul d0 d0) (congrMul d1 d1)) (congrMul d2 d2))
-      (.eqRefl n)).eqTrans (eqb_of_eq e)
+    rw [inst2_r3B]; ipra_rw [d0, d1, d2]; exact eqb_of_eq e
   exact ex_intro r3B (.impI (one_ne_zero _ (val.wk.eqSymm.eqTrans Prf.hyp0))) (code_lt la lb lc lz)
 
 /-- The three witnesses. -/
@@ -87,11 +85,11 @@ abbrev Z3 (n : PTm k) : PTm k := D2 (wit r3B (bd n) n) (succ n)
 /-- The bit `1` gives the witnesses. -/
 theorem r3_elim {n : PTm k} (h : Γ ⊢[PRAAx] R3 n ≐ one) :
     Γ ⊢[PRAAx] X3 n * X3 n + Y3 n * Y3 n + Z3 n * Z3 n ≐ n := by
-  have ne := Prf.andE₂ (ex_elim r3B h)
+  have ne := (ex_elim r3B h).andE₂
   rw [inst2_r3B] at ne
-  refine .orE (eqb_cases (X3 n * X3 n + Y3 n * Y3 n + Z3 n * Z3 n) n) ?_ ?_
-  · exact .botE _ (.impE ne.wk Prf.hyp0)
-  · exact eq_of_eqb Prf.hyp0
+  ipra_cases (eqb_cases (X3 n * X3 n + Y3 n * Y3 n + Z3 n * Z3 n) n) as hc with [ne]
+  · exact .botE _ (.impE ne hc)
+  · exact eq_of_eqb hc
 
 /-! ## Halving -/
 
@@ -110,11 +108,10 @@ theorem sq_par (x : PTm k) :
 /-- `4m = 4U + s` with `1 ≤ s < 4` is impossible. -/
 theorem four_absurd {m U s : PTm k} (e : Γ ⊢[PRAAx] (two * two) * m ≐ (two * two) * U + s)
     (h1 : Γ ⊢[PRAAx] le one s) (h3 : Γ ⊢[PRAAx] lt s (two * two)) : Γ ⊢[PRAAx] Fm.bot := by
-  have r := Prf.andE₂ (dmu four_pos e h3)
-  have z : Γ ⊢[PRAAx] rem ((two * two) * m) (two * two) ≐ zero :=
-    (congrAp2 remF (add_zero _).eqSymm (.eqRefl _)).eqTrans ((rem_add_mul four_pos m zero).eqTrans (rem_zero _))
-  have s0 := natEq (r.eqSymm.eqTrans z)
-  have bad : Γ ⊢[PRAAx] le one zero := by ipra_le sl h1 with s0
+  have z : Γ ⊢[PRAAx] rem ((two * two) * m) (two * two) ≐ zero := by
+    ipra_rw [← add_zero ((two * two) * m), rem_add_mul four_pos m zero, rem_zero (two * two)]
+  have bad : Γ ⊢[PRAAx] le one zero := by
+    ipra_le! with [h1, (dmu four_pos e h3).andE₂.eqSymm.eqTrans z]
   exact lt_zero_absurd _ bad
 
 /-- Three bits with given values: all zero, or the sum is between `1` and `3`. -/
@@ -122,11 +119,9 @@ theorem leaf {rx ry rz : PTm k} (i j l : ℕ) (hi : i ≤ 1) (hj : j ≤ 1) (hl 
     (ex : Γ ⊢[PRAAx] rx ≐ num i) (ey : Γ ⊢[PRAAx] ry ≐ num j) (ez : Γ ⊢[PRAAx] rz ≐ num l) :
     Γ ⊢[PRAAx] ((rx ≐ zero) ⋏ ((ry ≐ zero) ⋏ (rz ≐ zero))) ⋎
       (le one (rx + ry + rz) ⋏ lt (rx + ry + rz) (two * two)) := by
+  have _ := hi; have _ := hj; have _ := hl
   by_cases h0 : i + j + l = 0
-  · have i0 : i = 0 := by omega
-    have j0 : j = 0 := by omega
-    have l0 : l = 0 := by omega
-    subst i0; subst j0; subst l0
+  · obtain ⟨rfl, rfl, rfl⟩ : i = 0 ∧ j = 0 ∧ l = 0 := ⟨by omega, by omega, by omega⟩
     exact .orI₁ (.andI ex (.andI ey ez))
   · obtain ⟨c, hc⟩ : ∃ c, i + j + l = 1 + c := ⟨i + j + l - 1, by omega⟩
     obtain ⟨d, hd⟩ : ∃ d, i + j + l + 1 + d = 4 := ⟨3 - (i + j + l), by omega⟩
@@ -144,21 +139,15 @@ theorem leaf {rx ry rz : PTm k} (i j l : ℕ) (hi : i ≤ 1) (hj : j ≤ 1) (hl 
 theorem bits_sum (x y z : PTm k) :
     Γ ⊢[PRAAx] ((par x ≐ zero) ⋏ ((par y ≐ zero) ⋏ (par z ≐ zero))) ⋎
       (le one (par x + par y + par z) ⋏ lt (par x + par y + par z) (two * two)) := by
-  refine .orE (par_cases x) ?_ ?_
-  · refine .orE (par_cases y) ?_ ?_
-    · refine .orE (par_cases z) ?_ ?_
-      · exact leaf 0 0 0 (by norm_num) (by norm_num) (by norm_num) hyp2 Prf.hyp1 Prf.hyp0
-      · exact leaf 0 0 1 (by norm_num) (by norm_num) (by norm_num) hyp2 Prf.hyp1 Prf.hyp0
-    · refine .orE (par_cases z) ?_ ?_
-      · exact leaf 0 1 0 (by norm_num) (by norm_num) (by norm_num) hyp2 Prf.hyp1 Prf.hyp0
-      · exact leaf 0 1 1 (by norm_num) (by norm_num) (by norm_num) hyp2 Prf.hyp1 Prf.hyp0
-  · refine .orE (par_cases y) ?_ ?_
-    · refine .orE (par_cases z) ?_ ?_
-      · exact leaf 1 0 0 (by norm_num) (by norm_num) (by norm_num) hyp2 Prf.hyp1 Prf.hyp0
-      · exact leaf 1 0 1 (by norm_num) (by norm_num) (by norm_num) hyp2 Prf.hyp1 Prf.hyp0
-    · refine .orE (par_cases z) ?_ ?_
-      · exact leaf 1 1 0 (by norm_num) (by norm_num) (by norm_num) hyp2 Prf.hyp1 Prf.hyp0
-      · exact leaf 1 1 1 (by norm_num) (by norm_num) (by norm_num) hyp2 Prf.hyp1 Prf.hyp0
+  ipra_cases (par_cases x) as hx
+  · ipra_cases (par_cases y) as hy with [hx]
+    · ipra_cases (par_cases z) as hz with [hx, hy]
+      · exact .orI₁ (.andI hx (.andI hy hz))
+      · ipra_rw [hx, hy, hz]; exact .orI₂ (.andI (by ipra_le!) (by ipra_le!))
+    · ipra_cases (par_cases z) as hz with [hx, hy]
+      all_goals ipra_rw [hx, hy, hz]; exact .orI₂ (.andI (by ipra_le!) (by ipra_le!))
+  · ipra_cases (par_cases y) as hy with [hx] <;> ipra_cases (par_cases z) as hz with [hx, hy]
+    all_goals ipra_rw [hx, hy, hz]; exact .orI₂ (.andI (by ipra_le!) (by ipra_le!))
 
 theorem sum_alg {x y z m ux uy uz rx ry rz : PTm k} (e : Γ ⊢[PRAAx] x * x + y * y + z * z ≐ (two * two) * m)
     (sx : Γ ⊢[PRAAx] x * x ≐ (two * two) * ux + rx) (sy : Γ ⊢[PRAAx] y * y ≐ (two * two) * uy + ry)
@@ -176,15 +165,13 @@ theorem half_alg {x y z m hx hy hz : PTm k} (e : Γ ⊢[PRAAx] x * x + y * y + z
 theorem halve {x y z m : PTm k} (e : Γ ⊢[PRAAx] x * x + y * y + z * z ≐ (two * two) * m) :
     Γ ⊢[PRAAx] half x * half x + half y * half y + half z * half z ≐ m := by
   have se := sum_alg e (sq_par x) (sq_par y) (sq_par z)
-  refine .orE (bits_sum x y z) ?_ ?_
-  · have hx : (((par x ≐ zero) ⋏ ((par y ≐ zero) ⋏ (par z ≐ zero))) :: Γ) ⊢[PRAAx] _ := Prf.hyp0
-    have ex := (half_par x).eqTrans (congrAdd (.eqRefl _) (Prf.andE₁ hx))
-    have ey := (half_par y).eqTrans (congrAdd (.eqRefl _) (Prf.andE₁ (Prf.andE₂ hx)))
-    have ez := (half_par z).eqTrans (congrAdd (.eqRefl _) (Prf.andE₂ (Prf.andE₂ hx)))
-    exact mul_cancel four_pos (half_alg e.wk ex ey ez)
-  · have hs : ((le one (par x + par y + par z) ⋏ lt (par x + par y + par z) (two * two)) :: Γ) ⊢[PRAAx] _ :=
-      Prf.hyp0
-    exact .botE _ (four_absurd se.wk (Prf.andE₁ hs) (Prf.andE₂ hs))
+  ipra_cases (bits_sum x y z) as h with [e, se]
+  · ipra_obtain ⟨hx, hy, hz⟩ := h
+    exact mul_cancel four_pos (half_alg e
+      (by ipra_rw [← hx]; exact half_par x) (by ipra_rw [← hy]; exact half_par y)
+      (by ipra_rw [← hz]; exact half_par z))
+  · ipra_obtain ⟨h1, h3⟩ := h
+    exact .botE _ (four_absurd se h1 h3)
 
 /-! ## The induction -/
 
@@ -193,12 +180,11 @@ theorem base_alg (b : PTm k) :
   (congrMul (pw_zero _) (.eqRefl _)).eqTrans (one_mul _)
 
 theorem r3_base (b : PTm k) : Γ ⊢[PRAAx] R3 (pw (two * two) zero * (num 8 * b + num 7)) ≐ zero := by
-  refine .orE (ex_cases r3B (bd (pw (two * two) zero * (num 8 * b + num 7)))
-    (pw (two * two) zero * (num 8 * b + num 7))) Prf.hyp0 ?_
-  have e := r3_elim (Prf.hyp0 (Γ := Γ) (φ := R3 (pw (two * two) zero * (num 8 * b + num 7)) ≐ one))
-  have h7 := Prf.andE₂ (dmu (Γ := (R3 (pw (two * two) zero * (num 8 * b + num 7)) ≐ one) :: Γ)
-    (num_pos (by norm_num)) (base_alg b) (num_lt (by norm_num : 7 < 8)))
-  exact .botE _ (three_squares_open e h7)
+  let n0 := pw (two * two) zero * (num 8 * b + num 7)
+  ipra_cases (ex_cases r3B (bd n0) n0) as h
+  · exact h
+  · exact .botE _ (three_squares_open (r3_elim h)
+      (dmu (num_pos (by norm_num)) (base_alg b) (num_lt (by norm_num : 7 < 8))).andE₂)
 
 theorem step_alg (a c : PTm k) :
     Γ ⊢[PRAAx] pw (two * two) (succ a) * c ≐ (two * two) * (pw (two * two) a * c) := by
@@ -206,22 +192,17 @@ theorem step_alg (a c : PTm k) :
 
 theorem r3_step {a c : PTm k} (ih : Γ ⊢[PRAAx] R3 (pw (two * two) a * c) ≐ zero) :
     Γ ⊢[PRAAx] R3 (pw (two * two) (succ a) * c) ≐ zero := by
-  refine .orE (ex_cases r3B (bd (pw (two * two) (succ a) * c)) (pw (two * two) (succ a) * c)) Prf.hyp0 ?_
-  have e := r3_elim (Prf.hyp0 (Γ := Γ) (φ := R3 (pw (two * two) (succ a) * c) ≐ one))
-  have r := r3_intro (halve (e.eqTrans (step_alg a c)))
-  exact one_ne_zero _ (r.eqSymm.eqTrans ih.wk)
-
-/-- Variables: `0 = a` (induction), `1 = b`. -/
-private abbrev obsF : Fm PTm 2 := R3 (pw (two * two) (var 0) * (num 8 * var 1 + num 7)) ≐ zero
-
-private theorem obs₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] obsF := by
-  ipra_ind [subst_ap2, Syn.inst_succ, subst_num, Syn.repl_succ]
-  · exact r3_base _
-  · exact r3_step (Prf.hyp0 : [obsF] ⊢[PRAAx] _)
+  let nc := pw (two * two) (succ a) * c
+  ipra_cases (ex_cases r3B (bd nc) nc) as h with [ih]
+  · exact h
+  · exact one_ne_zero _ ((r3_intro (halve ((r3_elim h).eqTrans (step_alg a c)))).eqSymm.eqTrans ih)
 
 /-- `R3 (4^a (8b + 7)) = 0`. -/
 theorem r3_zero (a b : PTm k) : Γ ⊢[PRAAx] R3 (pw (two * two) a * (num 8 * b + num 7)) ≐ zero := by
-  simpa [subst_num] using inst (Γ := Γ) obs₀ (![a, b] : Fin 2 → PTm k)
+  ipra_induct a using [subst_ap2, subst_num]
+  · exact r3_base b
+  · ipra_step [ih]
+    exact r3_step ih
 
 /-- `qr:three-obstruction`: no `4^a (8b + 7)` is a sum of three squares. -/
 theorem obstruction_open {a b x y z : PTm k}

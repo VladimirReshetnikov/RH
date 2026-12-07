@@ -1,6 +1,7 @@
 import IPRADerivations.Foundations.CodedViableChain
-import IPRADerivations.Core.BinderTactics
-import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Coded viable suffixes at an arbitrary numerical level
@@ -16,7 +17,7 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.BackwardViability
 open LeanProofs.IPRA.Foundations.BackwardViability.Instance
 open LeanProofs.IPRA.Foundations.ViableChain
-open LeanProofs.IPRA.Foundations.CodedViableChain (g_values t_values nonzero_of_eq pair_mono)
+open LeanProofs.IPRA.Foundations.CodedViableChain (pair_mono)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry stack stack_succ stack_zero)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -92,8 +93,7 @@ theorem absolute_le (I : Instance) {i p t : PTm n}
 theorem absolute_lt (I : Instance) {i p t : PTm n}
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (ht : Γ ⊢[PRAAx] lt t (remaining I i p)) :
     Γ ⊢[PRAAx] lt (i+t) (I.h p) := by
-  have h := absolute_le I hi ht
-  exact le_congr (by ipra_ring : Γ ⊢[PRAAx] i+succ t ≐ succ (i+t)) (.eqRefl _) h
+  ipra_le! with [absolute_le I hi ht]
 
 theorem absolute_reverse (I : Instance) {i p j : PTm n}
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (hj : Γ ⊢[PRAAx] le j (remaining I i p)) :
@@ -103,7 +103,7 @@ theorem absolute_reverse (I : Instance) {i p j : PTm n}
 
 theorem nxt_index_congr (I : Instance) {j k a p : PTm n} (h : Γ ⊢[PRAAx] j ≐ k) :
     Γ ⊢[PRAAx] I.nxt j a p ≐ I.nxt k a p := by
-  ipra_congr (I.nxt (var 0) (var 1) (var 2) : PTm 3) with [h, .eqRefl a, .eqRefl p]
+  ipra_congr! with [h]
 
 /-- Unfold the original viability table at an arbitrary absolute level. -/
 theorem viable_step (I : Instance) {l c p : PTm n} (hl : Γ ⊢[PRAAx] lt l (I.h p))
@@ -116,26 +116,19 @@ theorem viable_step (I : Instance) {l c p : PTm n} (hl : Γ ⊢[PRAAx] lt l (I.h
   have a1 := monus_succ_sub hl
   have a2 := monus_sub hl
   have a3 := succ_monus hl
-  have u := V_unfold I (lt_congr (.eqRefl _) (bd_congr I a1.eqSymm) hb)
-    ((V_congr I a3 (.eqRefl _)).eqTrans hv)
-  exact .andI (nonzero_of_eq (g_congr I a1.eqSymm) (Prf.andE₁ u))
-    (.andI (lt_congr (.eqRefl _) (bd_congr I a2) (Prf.andE₁ (Prf.andE₂ u)))
-      (.andI (nonzero_of_eq (t_congr I a1.eqSymm) (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ u))))
-        (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ u)))))
+  have u := V_unfold I (lt_congr (.eqRefl _) (bd_congr I a1.eqSymm) hb) ((V_congr I a3 (.eqRefl _)).eqTrans hv)
+  ipra_transport u with [a1, a2]
 
 theorem viable_local (I : Instance) {l c p : PTm n} (hl : Γ ⊢[PRAAx] le l (I.h p))
     (hb : Γ ⊢[PRAAx] lt c (I.bd l p))
     (hv : Γ ⊢[PRAAx] I.V (monus (I.h p) l) c p ≐ one) : Γ ⊢[PRAAx]
     neg (I.g l c p ≐ zero) := by
-  refine .orE (lt_or_eq_of_le hl) ?_ ?_
-  · ipra_branch hlt with [hb, hv]
-    exact Prf.andE₁ (viable_step I hlt hb hv)
-  · ipra_branch eq with [hb, hv]
-    have z := (congrMonus (.eqRefl (I.h p)) eq).eqTrans (monus_self _)
-    have hbh := lt_congr (.eqRefl _) (bd_congr I eq) hb
-    have v0 := (V_zero I hbh).eqSymm.eqTrans ((V_congr I z.eqSymm (.eqRefl _)).eqTrans hv)
-    refine .impI (BoundedReflection.one_ne_zero _ (v0.wk.eqSymm.eqTrans (BoundedFormulas.sg_of_zero ?_)))
-    exact (g_congr I eq.wk.eqSymm).eqTrans Prf.hyp0
+  ipra_cases (lt_or_eq_of_le hl) as h with [hb, hv]
+  · exact (viable_step I h hb hv).andE₁
+  · ipra_rw [h] at hb
+    ipra_rw [h, monus_self (I.h p), V_zero I hb] at hv
+    ipra_rw [h]
+    exact .impI (BoundedReflection.one_ne_zero _ (hv.wk.eqSymm.eqTrans (BoundedFormulas.sg_of_zero Prf.hyp0)))
 
 theorem suffix_step (I : Instance) {t i a p : PTm n}
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (ht : Γ ⊢[PRAAx] lt t (remaining I i p))
@@ -145,13 +138,13 @@ theorem suffix_step (I : Instance) {t i a p : PTm n}
       (neg (I.t (i+t) (suffixChain I t i a p) (suffixChain I (succ t) i a p) p ≐ zero) ⋏
         (lt (suffixChain I (succ t) i a p) (I.bd (i+succ t) p) ⋏
           I.V (monus (I.h p) (i+succ t)) (suffixChain I (succ t) i a p) p ≐ one)) := by
-  have e : Γ ⊢[PRAAx] i+succ t ≐ succ (i+t) := by ipra_ring
-  have cs := (suffix_succ I t i a p).eqTrans (nxt_index_congr I (congrMonus (.eqRefl _) e))
-  have u := viable_step I (absolute_lt I hi ht) hb hv
-  exact .andI (Prf.andE₁ u)
-    (.andI (nonzero_of_eq (t_values I _ _ _ _ _ _ (.eqRefl _) cs) (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ u))))
-      (.andI (lt_congr cs.eqSymm (bd_congr I e.eqSymm) (Prf.andE₁ (Prf.andE₂ u)))
-        ((V_congr I (congrMonus (.eqRefl _) e) cs).eqTrans (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ u))))))
+  have e : Γ ⊢[PRAAx] i + succ t ≐ succ (i + t) := by ipra_ring
+  have cs : Γ ⊢[PRAAx] suffixChain I (succ t) i a p ≐
+      I.nxt (monus (I.h p) (succ (i + t))) (suffixChain I t i a p) p := by
+    ipra_rw [suffix_succ I t i a p, e]
+  ipra_obtain ⟨hg, hbd, ht', hv'⟩ := viable_step I (absolute_lt I hi ht) hb hv
+  ipra_rw [cs, e]
+  exact .andI hg (.andI ht' (.andI hbd hv'))
 
 def invariant (I : Instance) (i a p t : PTm n) : Fm PTm n :=
   le t (remaining I i p) ⟶ (lt (suffixChain I t i a p) (I.bd (i+t) p) ⋏
@@ -163,21 +156,15 @@ theorem suffix_invariant (I : Instance) (i a p t : PTm n)
     (ht : Γ ⊢[PRAAx] le t (remaining I i p)) : Γ ⊢[PRAAx]
     lt (suffixChain I t i a p) (I.bd (i+t) p) ⋏
       I.V (monus (I.h p) (i+t)) (suffixChain I t i a p) p ≐ one := by
-  let j : PTm (n + 1) := var 0
-  let P := lt (suffixChain I j (Syn.shift i) (Syn.shift a) (Syn.shift p))
-      (I.bd (Syn.shift i + j) (Syn.shift p)) ⋏
-    I.V (monus (I.h (Syn.shift p)) (Syn.shift i + j))
-      (suffixChain I j (Syn.shift i) (Syn.shift a) (Syn.shift p)) (Syn.shift p) ≐ one
-  have result : Γ ⊢[PRAAx] P.subst (Syn.inst t) := by
-    refine qfIndAtMost ht ⟨lt_QF _ _, trivial⟩ ?_ ?_
-    · simp [P, j]
-      exact .andI (lt_congr (suffix_zero I i a p).eqSymm (bd_congr I (add_zero i).eqSymm) (Prf.andE₁ h))
-        ((V_congr I (congrMonus (.eqRefl _) (add_zero i)) (suffix_zero I i a p)).eqTrans (Prf.andE₂ h))
-    · simp [P, j, subst_repl_shift, Syn.repl_zero]
-      ipra_step [ih] with [hi, h]
-      ipra_enter [hlt] with [ih, hi, h]
-      exact Prf.andE₂ (Prf.andE₂ (suffix_step I hi hlt (Prf.andE₁ ih) (Prf.andE₂ ih)))
-  simpa [P, j] using result
+  refine .impE (?_ : Γ ⊢[PRAAx] le t (remaining I i p) ⟶ _) ht
+  ipra_induct t
+  · ipra_enter [hle] with [h]
+    ipra_rw [suffix_zero I i a p, add_zero i]
+    exact h
+  · ipra_step [ih] with [hi]
+    ipra_enter [hlt] with [ih, hi]
+    ipra_obtain ⟨hb, hv⟩ := ih.impE (le_of_lt hlt)
+    exact (suffix_step I hi hlt hb hv).andE₂.andE₂
 
 theorem suffix_local (I : Instance) (i a p t : PTm n)
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (h : Γ ⊢[PRAAx] viableSuffixStart I i a p)
@@ -197,8 +184,7 @@ theorem body_at (I : Instance) (t i a p : PTm n) : Γ ⊢[PRAAx]
   simp only [suffixBody,inst2,subst_suffixChain,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]
   dsimp only [data]
-  ipra_congr (suffixChain I (var 0) (var 1) (var 2) (var 3) : PTm 4) with
-    [.eqRefl _, fst_pair _ _, Prf.fstE (snd_pair _ _), Prf.sndE (snd_pair _ _)]
+  ipra_congr! with [fst_pair _ _, (snd_pair _ _).fstE, (snd_pair _ _).sndE]
 theorem suffix_length (I : Instance) (i a p : PTm n) : Γ ⊢[PRAAx]
     length (suffixCode I i a p) ≐ succ (remaining I i p) := MasterCertificate.sequence_length _ _ _
 theorem suffix_lookup (I : Instance) (i a p t : PTm n)
@@ -226,39 +212,36 @@ theorem produced_admissible (I : Instance) (i a p : PTm n)
   refine .andI (suffix_length I i a p) (.andI ?_ ?_)
   · unfold localSuffix; ipra_enter [ht] with [hi, h]
     have r := suffix_invariant I _ _ _ (var 0) hi h ht
-    exact .andI (lt_congr (suffix_lookup I _ _ _ _ ht).eqSymm (.eqRefl _) (Prf.andE₁ r))
-      (nonzero_of_eq (g_values I _ _ _ _ (suffix_lookup I _ _ _ _ ht)) (suffix_local I _ _ _ _ hi h ht))
+    ipra_rw [suffix_lookup I _ _ _ _ ht]
+    exact .andI r.andE₁ (suffix_local I _ _ _ _ hi h ht)
   · unfold edgeSuffix; ipra_enter [ht] with [hi, h]
-    exact nonzero_of_eq (t_values I _ _ _ _ _ _
-      (suffix_lookup I _ _ _ _ (le_of_lt ht)) (suffix_lookup I _ _ _ _ ht))
-      (suffix_edge I _ _ _ _ hi h ht)
+    ipra_rw [suffix_lookup I _ _ _ _ (le_of_lt ht), suffix_lookup I _ _ _ _ ht]
+    exact suffix_edge I _ _ _ _ hi h ht
 
 theorem coded_viable_zero (I : Instance) (S i p : PTm n)
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (h : Γ ⊢[PRAAx] admissibleSuffix I S i p) : Γ ⊢[PRAAx]
     I.V zero (entry S (monus (remaining I i p) zero)) p ≐ one := by
-  have terminal := local_at I S i p (remaining I i p) h (le_refl _)
-  have e := (eq_add_of_le hi).eqSymm
-  have hb := lt_congr (.eqRefl _) (bd_congr I e) (Prf.andE₁ terminal)
-  have hg := nonzero_of_eq (g_congr I e.eqSymm) (Prf.andE₂ terminal)
-  exact (V_congr I (.eqRefl _) (entry_congr (.eqRefl _) (monus_zero _))).eqTrans
-    ((V_zero I hb).eqTrans (FiniteGluing.sg_of_ne hg))
+  ipra_obtain ⟨hb, hg⟩ := local_at I S i p (remaining I i p) h (le_refl _)
+  have e : Γ ⊢[PRAAx] i + remaining I i p ≐ I.h p := (eq_add_of_le hi).eqSymm
+  ipra_rw [e] at hb
+  ipra_rw [e] at hg
+  ipra_rw [monus_zero (remaining I i p), V_zero I hb]
+  exact FiniteGluing.sg_of_ne hg
 
 theorem coded_viable_step (I : Instance) (S i p j : PTm n)
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (h : Γ ⊢[PRAAx] admissibleSuffix I S i p)
     (hj : Γ ⊢[PRAAx] lt j (remaining I i p))
     (ih : Γ ⊢[PRAAx] I.V j (entry S (monus (remaining I i p) j)) p ≐ one) : Γ ⊢[PRAAx]
     I.V (succ j) (entry S (monus (remaining I i p) (succ j))) p ≐ one := by
-  have now := local_at I S i p (monus (remaining I i p) (succ j)) h (ChainViability.monus_le _ _)
-  have next := local_at I S i p (monus (remaining I i p) j) h (ChainViability.monus_le _ _)
-  have edge := edge_at I S i p _ h (ChainViability.monus_succ_lt hj)
-  have current := absolute_reverse I hi hj
-  have following := absolute_reverse I hi (le_of_lt hj)
-  have positions := entry_congr (Γ := Γ) (.eqRefl S) (succ_monus hj)
-  have correct := nonzero_of_eq
-    ((t_congr I current.eqSymm).eqTrans (t_values I _ _ _ _ _ _ (.eqRefl _) positions.eqSymm)) edge
-  exact V_fold I (lt_congr (.eqRefl _) (bd_congr I current) (Prf.andE₁ now))
-    (nonzero_of_eq (g_congr I current.eqSymm) (Prf.andE₂ now))
-    (lt_congr (.eqRefl _) (bd_congr I following) (Prf.andE₁ next)) correct ih
+  ipra_obtain ⟨hnowB, hnowG⟩ := local_at I S i p (monus (remaining I i p) (succ j)) h (ChainViability.monus_le _ _)
+  have hnext := (local_at I S i p (monus (remaining I i p) j) h (ChainViability.monus_le _ _)).andE₁
+  have hedge := edge_at I S i p _ h (ChainViability.monus_succ_lt hj)
+  have cur := absolute_reverse I hi hj
+  ipra_rw [cur] at hnowB
+  ipra_rw [cur] at hnowG
+  ipra_rw [absolute_reverse I hi (le_of_lt hj)] at hnext
+  ipra_rw [cur, succ_monus hj] at hedge
+  exact V_fold I hnowB hnowG hnext hedge ih
 
 def reverseLaw (I : Instance) (S i p j : PTm n) : Fm PTm n :=
   le j (remaining I i p) ⟶ I.V j (entry S (monus (remaining I i p) j)) p ≐ one
@@ -268,24 +251,22 @@ theorem coded_viable (I : Instance) (S i p j : PTm n)
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (h : Γ ⊢[PRAAx] admissibleSuffix I S i p)
     (hj : Γ ⊢[PRAAx] le j (remaining I i p)) : Γ ⊢[PRAAx]
     I.V j (entry S (monus (remaining I i p) j)) p ≐ one := by
-  let P := I.V (var 0)
-      (entry (Syn.shift S) (monus (remaining I (Syn.shift i) (Syn.shift p)) (var 0))) (Syn.shift p) ≐ one
-  have result : Γ ⊢[PRAAx] P.subst (Syn.inst j) := by
-    refine qfIndAtMost hj trivial ?_ ?_
-    · simpa [P] using coded_viable_zero I S i p hi h
-    · simp [P, subst_repl_shift, Syn.repl_zero]
-      ipra_step [ih] with [hi, h]
-      ipra_enter [hlt] with [ih, hi, h]
-      exact coded_viable_step I _ _ _ _ hi h hlt ih
-  simpa [P] using result
+  refine .impE (?_ : Γ ⊢[PRAAx] le j (remaining I i p) ⟶ _) hj
+  ipra_induct j
+  · ipra_enter [hle] with [hi, h]
+    exact coded_viable_zero I S i p hi h
+  · ipra_step [ih] with [hi, h]
+    ipra_enter [hlt] with [ih, hi, h]
+    exact coded_viable_step I _ _ _ _ hi h hlt (ih.impE (le_of_lt hlt))
 
 theorem coded_start_viable (I : Instance) (S i p : PTm n)
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (h : Γ ⊢[PRAAx] admissibleSuffix I S i p) : Γ ⊢[PRAAx]
     viableSuffixStart I i (entry S zero) p := by
-  have loc := local_at I S i p zero h (zero_le _)
-  exact .andI (lt_congr (.eqRefl _) (bd_congr I (add_zero i)) (Prf.andE₁ loc))
-    ((V_congr I (.eqRefl _) (entry_congr (.eqRefl _) (monus_self _))).eqSymm.eqTrans
-      (coded_viable I S i p (remaining I i p) hi h (le_refl _)))
+  have hloc := (local_at I S i p zero h (zero_le _)).andE₁
+  have hv := coded_viable I S i p (remaining I i p) hi h (le_refl _)
+  ipra_rw [add_zero i] at hloc
+  ipra_rw [monus_self (remaining I i p)] at hv
+  exact .andI hloc hv
 
 theorem boundStack_zero (I : Instance) (i p : PTm n) : Γ ⊢[PRAAx]
     boundStack I zero i p ≐ zero := by
@@ -306,21 +287,17 @@ theorem stack_bound_step (I : Instance) (i a p r : PTm n)
     (hr : Γ ⊢[PRAAx] le r (remaining I i p))
     (ih : Γ ⊢[PRAAx] le (stack (suffixBody I) r (data i a p)) (boundStack I r i p)) : Γ ⊢[PRAAx]
     le (stack (suffixBody I) (succ r) (data i a p)) (boundStack I (succ r) i p) := by
-  have bound := le_of_lt (Prf.andE₁ (suffix_invariant I i a p r hi h hr))
-  have actual := (stack_succ (Γ := Γ) (suffixBody I) r (data i a p)).eqTrans
-    (congrPairT (body_at I r i a p) (.eqRefl _))
-  exact le_congr actual.eqSymm (boundStack_succ I r i p).eqSymm (pair_mono bound ih)
+  ipra_rw [stack_succ (suffixBody I) r (data i a p), body_at I r i a p, boundStack_succ I r i p]
+  exact pair_mono (le_of_lt (suffix_invariant I i a p r hi h hr).andE₁) ih
 
 theorem produced_size_bound (I : Instance) (i a p : PTm n)
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (h : Γ ⊢[PRAAx] viableSuffixStart I i a p) : Γ ⊢[PRAAx]
     lt (suffixCode I i a p) (codeBound I i p) := by
   refine Order.succ_le_succ (pair_mono (le_refl _) ?_)
-  let P : Fm PTm (n + 1) := le (stack (suffixBody I) (var 0) (data (Syn.shift i) (Syn.shift a) (Syn.shift p)))
-    (boundStack I (var 0) (Syn.shift i) (Syn.shift p))
-  ipra_qfind_upto (succ (remaining I i p)) with P (le_QF _ _) [P]
-  · exact le_congr (stack_zero (Γ := Γ) (suffixBody I) _).eqSymm
-      (boundStack_zero I i p).eqSymm (le_refl zero)
-  · ipra_step [ih, hlt] with [hi, h] using [P]
+  ipra_induct_upto (succ (remaining I i p))
+  · ipra_rw [stack_zero (suffixBody I) _, boundStack_zero I i p]
+    exact le_refl zero
+  · ipra_step [ih, hlt] with [hi, h]
     exact stack_bound_step I _ _ _ _ hi h (Order.le_of_lt_succ hlt) ih
 
 theorem suffix_exists (I : Instance) (i a p : PTm n)
@@ -333,18 +310,11 @@ theorem suffix_exists (I : Instance) (i a p : PTm n)
 theorem exists_start_viable (I : Instance) (i a p : PTm n)
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (h : Γ ⊢[PRAAx] hasSuffix I i a p) : Γ ⊢[PRAAx]
     viableSuffixStart I i a p := by
-  refine .exE h ?_
-  let Δ := (lt (var 0) (codeBound I (Syn.shift i) (Syn.shift p)) ⋏
-    (admissibleSuffix I (var 0) (Syn.shift i) (Syn.shift p) ⋏ entry (var 0) zero ≐ Syn.shift a)) :: Γ.map Fm.shift
-  have his : Δ ⊢[PRAAx] le (Syn.shift i) (I.h (Syn.shift p)) := by
-    simpa only [Fm.shift,subst_le,Instance.subst_h,Syn.shift] using hi.shift.wk
-  have correct := coded_start_viable (Γ := Δ) I (var 0) (Syn.shift i) (Syn.shift p) his
-    (Prf.andE₁ (Prf.andE₂ Prf.hyp0))
-  have initial : Δ ⊢[PRAAx] entry (var 0) zero ≐ Syn.shift a := Prf.andE₂ (Prf.andE₂ Prf.hyp0)
-  have moved : Δ ⊢[PRAAx] viableSuffixStart I (Syn.shift i) (Syn.shift a) (Syn.shift p) :=
-    .andI (lt_congr initial (.eqRefl _) (Prf.andE₁ correct))
-      ((V_congr I (.eqRefl _) initial.eqSymm).eqTrans (Prf.andE₂ correct))
-  simpa only [Δ,Fm.shift,subst_viableSuffixStart,Syn.shift] using moved
+  unfold hasSuffix at h
+  ipra_obtain ⟨_, hadm, hinit⟩ := h with [hi]
+  have hstart := coded_start_viable I (var 0) _ _ hi hadm
+  ipra_rw [hinit] at hstart
+  simpa [Syn.shift] using hstart
 
 theorem coded_suffix_iff (I : Instance) (i a p : PTm n) (hi : Γ ⊢[PRAAx] le i (I.h p)) : Γ ⊢[PRAAx]
     Fm.iff (viableSuffixStart I i a p) (hasSuffix I i a p) :=
@@ -385,9 +355,8 @@ theorem returned_bound (I : Instance) (i a p : PTm n)
 theorem returned_admissible (I : Instance) (i a p : PTm n)
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (h : Γ ⊢[PRAAx] viableSuffixStart I i a p) : Γ ⊢[PRAAx]
     admissibleSuffix I (run I i a p) i p := by
-  have e := (output_at (Γ := Γ) I i a p).eqSymm
-  have ha := produced_admissible I i a p hi h
-  ipra_eqSubst (admissibleSuffix I (var 0) (Syn.shift i) (Syn.shift p)) using e, ha
+  ipra_rw [output_at I i a p]
+  exact produced_admissible I i a p hi h
 
 theorem actual_suffix_recursion_closed (I : Instance) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (suffixChain I zero (var 2) (var 1) (var 0) ≐ var 1 ⋏

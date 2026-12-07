@@ -1,4 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.PellCFStep
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
 
 /-!
 # The continued fraction of `√D` and its integer invariants
@@ -53,13 +55,9 @@ abbrev St (k D a : PTm n) : PTm n := ap2 (rec2 initB stepB) k (pairT D a)
 theorem mk6_parts (m d p p' q q' : PTm n) :
     Γ ⊢[PRAAx] (sm (mk6 m d p p' q q') ≐ m) ⋏ ((sd (mk6 m d p p' q q') ≐ d) ⋏ ((sp (mk6 m d p p' q q') ≐ p) ⋏
       ((sp' (mk6 m d p p' q q') ≐ p') ⋏ ((sq (mk6 m d p p' q q') ≐ q) ⋏ (sq' (mk6 m d p p' q q') ≐ q'))))) := by
-  have s1 : Γ ⊢[PRAAx] sndT (mk6 m d p p' q q') ≐ pairT d (pairT p (pairT p' (pairT q q'))) := snd_pair _ _
-  have s2 := (congrSnd s1).eqTrans (snd_pair (Γ := Γ) d (pairT p (pairT p' (pairT q q'))))
-  have s3 := (congrSnd s2).eqTrans (snd_pair (Γ := Γ) p (pairT p' (pairT q q')))
-  have s4 := (congrSnd s3).eqTrans (snd_pair (Γ := Γ) p' (pairT q q'))
-  exact .andI (fst_pair _ _) (.andI (Prf.fstE s1) (.andI (Prf.fstE s2)
-    (.andI (Prf.fstE s3) (.andI (Prf.fstE s4)
-      (Prf.sndE s4)))))
+  have s1 := snd_pair (Γ := Γ) m (pairT d (pairT p (pairT p' (pairT q q'))))
+  have s2 := s1.sndE; have s3 := s2.sndE; have s4 := s3.sndE
+  exact .andI (fst_pair _ _) (.andI s1.fstE (.andI s2.fstE (.andI s3.fstE (.andI s4.fstE s4.sndE))))
 
 theorem St_zero (D a : PTm n) : Γ ⊢[PRAAx] St zero D a ≐ mk6 zero one one zero zero one := by
   simpa using rec2_zero (Γ := Γ) initB stepB (pairT D a)
@@ -67,7 +65,7 @@ theorem St_zero (D a : PTm n) : Γ ⊢[PRAAx] St zero D a ≐ mk6 zero one one z
 /-- Congruence of the step in its parameters. -/
 theorem stepOf_congr {S D D' a a' : PTm n} (hD : Γ ⊢[PRAAx] D ≐ D') (ha : Γ ⊢[PRAAx] a ≐ a') :
     Γ ⊢[PRAAx] stepOf S D a ≐ stepOf S D' a' := by
-  ipra_congr (stepOf (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl S, hD, ha]
+  ipra_congr! with [hD, ha]
 
 theorem St_succ (k D a : PTm n) : Γ ⊢[PRAAx] St (succ k) D a ≐ stepOf (St k D a) D a := by
   refine (rec2_succ initB stepB k (pairT D a)).eqTrans ?_
@@ -85,10 +83,7 @@ abbrev C (k D a : PTm n) : PTm n := cD a (M k D a) (Dd k D a)
 
 private theorem parts_of_eq {S m d p p' q q' : PTm n} (s : Γ ⊢[PRAAx] S ≐ mk6 m d p p' q q') :
     Γ ⊢[PRAAx] (sm S ≐ m) ⋏ ((sd S ≐ d) ⋏ ((sp S ≐ p) ⋏ ((sp' S ≐ p') ⋏ ((sq S ≐ q) ⋏ (sq' S ≐ q'))))) := by
-  ipra_eqSubsts ((sm (var 0) ≐ var 1) ⋏ ((sd (var 0) ≐ var 2) ⋏ ((sp (var 0) ≐ var 3) ⋏
-      ((sp' (var 0) ≐ var 4) ⋏ ((sq (var 0) ≐ var 5) ⋏ (sq' (var 0) ≐ var 6))))))
-    with [s.eqSymm, .eqRefl m, .eqRefl d, .eqRefl p, .eqRefl p', .eqRefl q, .eqRefl q']
-    from mk6_parts m d p p' q q'
+  ipra_transport mk6_parts m d p p' q q' with [s.eqSymm]
 
 theorem succ_parts (k D a : PTm n) :
     Γ ⊢[PRAAx] (M (succ k) D a ≐ mS a (M k D a) (Dd k D a)) ⋏ ((Dd (succ k) D a ≐ PellCFStep.dS D a (M k D a) (Dd k D a)) ⋏
@@ -117,22 +112,19 @@ variable {D a : PTm n} (hA : Γ ⊢[PRAAx] lt (a * a) D) (hB : Γ ⊢[PRAAx] lt 
 include hA hB
 
 theorem red_one : Γ ⊢[PRAAx] Red D a (M (succ zero) D a) (Dd (succ zero) D a) := by
-  have z := zero_parts (Γ := Γ) D a
-  have sp := succ_parts (Γ := Γ) zero D a
-  exact Red_congr (sp.andE₁.eqTrans (mS_congr z.andE₁ z.andE₂.andE₁)).eqSymm
-    (sp.andE₂.andE₁.eqTrans (dS_congr z.andE₁ z.andE₂.andE₁)).eqSymm (start_reduced hA hB).andE₁
+  ipra_obtain ⟨zm, zd, _⟩ := zero_parts (Γ := Γ) D a
+  ipra_obtain ⟨sm1, sd1, _⟩ := succ_parts (Γ := Γ) zero D a
+  exact Red_congr (sm1.eqTrans (mS_congr zm zd)).eqSymm (sd1.eqTrans (dS_congr zm zd)).eqSymm
+    (start_reduced hA hB).andE₁
 
 theorem red_step {k : PTm n} (h : Γ ⊢[PRAAx] Red D a (M (succ k) D a) (Dd (succ k) D a)) :
     Γ ⊢[PRAAx] Red D a (M (succ (succ k)) D a) (Dd (succ (succ k)) D a) := by
-  have sp := succ_parts (Γ := Γ) (succ k) D a
-  exact Red_congr sp.andE₁.eqSymm sp.andE₂.andE₁.eqSymm (step_closure hA hB h).andE₁
+  ipra_obtain ⟨sm1, sd1, _⟩ := succ_parts (Γ := Γ) (succ k) D a
+  exact Red_congr sm1.eqSymm sd1.eqSymm (step_closure hA hB h).andE₁
 
 /-- Every state from index `1` on is reduced. -/
 theorem red_succ (k : PTm n) : Γ ⊢[PRAAx] Red D a (M (succ k) D a) (Dd (succ k) D a) := by
-  ipra_qfind_at k with
-    (Red (Syn.shift D) (Syn.shift a) (M (succ (var 0)) (Syn.shift D) (Syn.shift a))
-      (Dd (succ (var 0)) (Syn.shift D) (Syn.shift a)))
-    (⟨trivial, trivial, trivial, trivial, trivial, trivial, trivial⟩)
+  ipra_induct k (⟨trivial, trivial, trivial, trivial, trivial, trivial, trivial⟩) using
     [Red, subst_le, subst_lt, subst_ap2, subst_pairT, subst_fstT, subst_sndT]
   · exact red_one hA hB
   · ipra_step [ih] with [hA, hB]
@@ -140,43 +132,28 @@ theorem red_succ (k : PTm n) : Γ ⊢[PRAAx] Red D a (M (succ k) D a) (Dd (succ 
 
 /-- `d_k ≥ 1`. -/
 theorem dpos (k : PTm n) : Γ ⊢[PRAAx] Dd k D a ≐ succ (pred (Dd k D a)) := by
-  refine .orE (zero_or_succ k) ?_ ?_
-  · ipra_branch hk
-    have e := (congrFst (congrSnd (congrAp2 _ hk (.eqRefl _)))).eqTrans (zero_parts D a).andE₂.andE₁
-    exact e.eqTrans (congrSucc ((pred_succ _).eqSymm.eqTrans (congrPred e.eqSymm)))
-  · ipra_branch hk with [hA, hB]
-    exact AnalyticNumberTheory.Primes.eq_succ_pred
-      ((congrFst (congrSnd (congrAp2 _ hk (.eqRefl _)))).eqTrans
-        (pos_of_le_one (red_succ hA hB (pred k)).andE₂.andE₁))
+  ipra_cases (zero_or_succ k) as hk with [hA, hB]
+  · have e : (k ≐ zero) :: Γ ⊢[PRAAx] Dd k D a ≐ one := by
+      ipra_rw [hk]; exact (zero_parts D a).andE₂.andE₁
+    ipra_rw [e, pred_succ zero]
+  · have h := pos_of_le_one (red_succ hA hB (pred k)).andE₂.andE₁
+    ipra_rw [← hk] at h
+    exact AnalyticNumberTheory.Primes.eq_succ_pred h
 
 /-- The step is exact at every index: `d_k c_k = m_{k+1} + m_k`, `D = m_{k+1}² + d_k d_{k+1}`. -/
 theorem exact_step (k : PTm n) :
     Γ ⊢[PRAAx] (Dd k D a * C k D a ≐ M (succ k) D a + M k D a) ⋏
       (D ≐ M (succ k) D a * M (succ k) D a + Dd k D a * Dd (succ k) D a) := by
-  have close {Δ : List (Fm PTm n)} {m d : PTm n}
-      (em : Δ ⊢[PRAAx] M (succ k) D a ≐ mS a (M k D a) (Dd k D a))
-      (ed : Δ ⊢[PRAAx] Dd (succ k) D a ≐ PellCFStep.dS D a (M k D a) (Dd k D a))
-      (hm : Δ ⊢[PRAAx] M k D a ≐ m) (hd : Δ ⊢[PRAAx] Dd k D a ≐ d)
-      (hex : Δ ⊢[PRAAx] (d * cD a m d ≐ mS a m d + m) ⋏
-        (D ≐ mS a m d * mS a m d + d * PellCFStep.dS D a m d)) :
-      Δ ⊢[PRAAx] (Dd k D a * C k D a ≐ M (succ k) D a + M k D a) ⋏
-        (D ≐ M (succ k) D a * M (succ k) D a + Dd k D a * Dd (succ k) D a) :=
-    have m1 := em.eqTrans (mS_congr hm hd)
-    have d1 := ed.eqTrans (dS_congr hm hd)
-    .andI ((congrMul hd (cD_congr hm hd)).eqTrans (hex.andE₁.eqTrans (congrAdd m1.eqSymm hm.eqSymm)))
-      (hex.andE₂.eqTrans (congrAdd (congrMul m1.eqSymm m1.eqSymm) (congrMul hd.eqSymm d1.eqSymm)))
-  have sp := succ_parts (Γ := Γ) k D a
-  have em := sp.andE₁
-  have ed := sp.andE₂.andE₁
-  refine .orE (zero_or_succ k) ?_ ?_
-  · ipra_branch hk with [hA, hB, em, ed]
-    exact close em ed ((congrFst (congrAp2 _ hk (.eqRefl _))).eqTrans (zero_parts D a).andE₁)
-      ((congrFst (congrSnd (congrAp2 _ hk (.eqRefl _)))).eqTrans (zero_parts D a).andE₂.andE₁)
-      (start_reduced hA hB).andE₂
-  · ipra_branch hk with [hA, hB, em, ed]
-    exact close em ed (congrFst (congrAp2 _ hk (.eqRefl _)))
-      (congrFst (congrSnd (congrAp2 _ hk (.eqRefl _))))
-      (step_closure hA hB (red_succ hA hB (pred k))).andE₂
+  ipra_obtain ⟨em, ed, _⟩ := succ_parts (Γ := Γ) k D a
+  ipra_cases (zero_or_succ k) as hk with [hA, hB, em, ed]
+  · ipra_obtain ⟨zm, zd, _⟩ := zero_parts (Γ := (k ≐ zero) :: Γ) D a
+    have hm : (k ≐ zero) :: Γ ⊢[PRAAx] M k D a ≐ zero := by ipra_rw [hk]; exact zm
+    have hd : (k ≐ zero) :: Γ ⊢[PRAAx] Dd k D a ≐ one := by ipra_rw [hk]; exact zd
+    unfold C
+    ipra_rw [em, ed, hm, hd]
+    exact (start_reduced hA hB).andE₂
+  · ipra_rw [em, ed, hk]
+    exact (step_closure hA hB (red_succ hA hB (pred k))).andE₂
 
 /-- The invariants at index `k`. -/
 abbrev InvF (k D a : PTm n) : Fm PTm n :=
@@ -186,56 +163,38 @@ abbrev InvF (k D a : PTm n) : Fm PTm n :=
 
 omit hA hB in
 theorem par_flip (k : PTm n) : Γ ⊢[PRAAx] monus one (par (succ k)) ≐ par k := by
-  refine (congrMonus (.eqRefl _) (par_succ k)).eqTrans (.orE (par_cases k) ?_ ?_)
-  · ipra_branch h
-    exact (congrMonus (.eqRefl _) ((congrMonus (.eqRefl _) h).eqTrans monus_one_zero)).eqTrans
-      (monus_one_one.eqTrans h.eqSymm)
-  · ipra_branch h
-    exact (congrMonus (.eqRefl _) ((congrMonus (.eqRefl _) h).eqTrans monus_one_one)).eqTrans
-      (monus_one_zero.eqTrans h.eqSymm)
+  ipra_cases (par_cases k) as h
+  · ipra_rw [par_succ k, h, monus_one_zero, monus_one_one]
+  · ipra_rw [par_succ k, h, monus_one_one, monus_one_zero]
 
 omit hA hB in
 theorem inv_zero : Γ ⊢[PRAAx] InvF zero D a := by
-  have z := zero_parts (Γ := Γ) D a
-  have m0 := natEq z.andE₁; have d0 := natEq z.andE₂.andE₁
-  have p0 := natEq z.andE₂.andE₂.andE₁
-  have p0' := natEq z.andE₂.andE₂.andE₂.andE₁
-  have q0 := natEq z.andE₂.andE₂.andE₂.andE₂.andE₁
-  have q0' := natEq z.andE₂.andE₂.andE₂.andE₂.andE₂
-  have pz := natEq (par_zero (Γ := Γ) (n := n))
-  have mz := natEq ((congrMonus (.eqRefl _) (par_zero (Γ := Γ) (n := n))).eqTrans monus_one_zero)
-  refine .andI ?_ (.andI ?_ ?_)
-  · ipra_lc p0 - 𝔞 (Q zero D a) * m0 - 𝔞 (Q' zero D a) * d0 - q0'
-  · ipra_lc 𝔞 D * q0 - 𝔞 (P zero D a) * m0 - 𝔞 (P' zero D a) * d0 - p0'
-  · ipra_lc 𝔞 (Q' zero D a) * p0 + q0' + pz - 𝔞 (Q zero D a) * p0' - mz
+  ipra_obtain ⟨m0, d0, p0, p0', q0, q0'⟩ := zero_parts (Γ := Γ) D a
+  unfold InvF
+  ipra_rw [m0, d0, p0, p0', q0, q0', par_zero (Γ := Γ), monus_one_zero]
+  exact .andI (by ipra_ring) (.andI (by ipra_ring) (by ipra_ring))
 
 theorem inv_step {k : PTm n} (h : Γ ⊢[PRAAx] InvF k D a) : Γ ⊢[PRAAx] InvF (succ k) D a := by
-  have sp := succ_parts (Γ := Γ) k D a
-  have ex := exact_step hA hB (Γ := Γ) k
+  ipra_obtain ⟨_, _, sP, sP', sQ, sQ'⟩ := succ_parts (Γ := Γ) k D a
+  ipra_obtain ⟨e1, e2⟩ := exact_step hA hB (Γ := Γ) k
+  ipra_obtain ⟨i1, i2, dt⟩ := h
   have hd := dpos hA hB (Γ := Γ) k
-  have sP := natEq sp.andE₂.andE₂.andE₁
-  have sP' := natEq sp.andE₂.andE₂.andE₂.andE₁
-  have sQ := natEq sp.andE₂.andE₂.andE₂.andE₂.andE₁
-  have sQ' := natEq sp.andE₂.andE₂.andE₂.andE₂.andE₂
-  have e1 := natEq ex.andE₁; have e2 := natEq ex.andE₂
-  have i1 := natEq h.andE₁; have i2 := natEq h.andE₂.andE₁; have dt := natEq h.andE₂.andE₂
   refine .andI ?_ (.andI ?_ ?_)
   · refine Combinatorics.BinomialIdentities.mul_cancel hd ?_
-    ipra_lc 𝔞 (Dd k D a) * sP - 𝔞 (Dd k D a) * 𝔞 (M (succ k) D a) * sQ +
-      (𝔞 (P k D a) - 𝔞 (M (succ k) D a) * 𝔞 (Q k D a)) * e1 - i2 + 𝔞 (M (succ k) D a) * i1 + 𝔞 (Q k D a) * e2 -
-      𝔞 (Dd k D a) * 𝔞 (Dd (succ k) D a) * sQ'
+    ipra_lc 𝔞 (Dd k D a) * natEq sP - 𝔞 (Dd k D a) * 𝔞 (M (succ k) D a) * natEq sQ +
+      (𝔞 (P k D a) - 𝔞 (M (succ k) D a) * 𝔞 (Q k D a)) * natEq e1 - natEq i2 +
+      𝔞 (M (succ k) D a) * natEq i1 + 𝔞 (Q k D a) * natEq e2 - 𝔞 (Dd k D a) * 𝔞 (Dd (succ k) D a) * natEq sQ'
   · refine Combinatorics.BinomialIdentities.mul_cancel hd ?_
-    ipra_lc 𝔞 D * 𝔞 (Dd k D a) * sQ - 𝔞 (Dd k D a) * 𝔞 (M (succ k) D a) * sP +
-      (𝔞 D * 𝔞 (Q k D a) - 𝔞 (M (succ k) D a) * 𝔞 (P k D a)) * e1 - 𝔞 D * i1 + 𝔞 (M (succ k) D a) * i2 +
-      𝔞 (P k D a) * e2 - 𝔞 (Dd k D a) * 𝔞 (Dd (succ k) D a) * sP'
-  · ipra_lc 𝔞 (P (succ k) D a) * sQ' + 𝔞 (Q k D a) * sP - 𝔞 (P' (succ k) D a) * sQ -
-      (𝔞 (C k D a) * 𝔞 (Q k D a) + 𝔞 (Q' k D a)) * sP' + natEq (par_succ k) - natEq (par_flip k) - dt
+    ipra_lc 𝔞 D * 𝔞 (Dd k D a) * natEq sQ - 𝔞 (Dd k D a) * 𝔞 (M (succ k) D a) * natEq sP +
+      (𝔞 D * 𝔞 (Q k D a) - 𝔞 (M (succ k) D a) * 𝔞 (P k D a)) * natEq e1 - 𝔞 D * natEq i1 +
+      𝔞 (M (succ k) D a) * natEq i2 + 𝔞 (P k D a) * natEq e2 - 𝔞 (Dd k D a) * 𝔞 (Dd (succ k) D a) * natEq sP'
+  · ipra_lc 𝔞 (P (succ k) D a) * natEq sQ' + 𝔞 (Q k D a) * natEq sP - 𝔞 (P' (succ k) D a) * natEq sQ -
+      (𝔞 (C k D a) * 𝔞 (Q k D a) + 𝔞 (Q' k D a)) * natEq sP' + natEq (par_succ k) - natEq (par_flip k) - natEq dt
 
 /-- `lem:cfinvariants`: `p_{k−1} = m_k q_{k−1} + d_k q_{k−2}`, `D q_{k−1} = m_k p_{k−1} + d_k p_{k−2}`, and
 `p_{k−1} q_{k−2} − p_{k−2} q_{k−1} = (−1)^k`, for every `k`. -/
 theorem cf_invariants (k : PTm n) : Γ ⊢[PRAAx] InvF k D a := by
-  ipra_qfind_at k with (InvF (var 0) (Syn.shift D) (Syn.shift a))
-    (⟨trivial, trivial, trivial⟩) [InvF, subst_ap1, subst_ap2, subst_pairT, subst_fstT, subst_sndT]
+  ipra_induct k (⟨trivial, trivial, trivial⟩) using [InvF, subst_ap1, subst_ap2, subst_pairT, subst_fstT, subst_sndT]
   · exact inv_zero
   · ipra_step [ih] with [hA, hB]
     exact inv_step hA hB ih
@@ -243,8 +202,8 @@ theorem cf_invariants (k : PTm n) : Γ ⊢[PRAAx] InvF k D a := by
 /-- `eq:cfnorm`: `p_{k−1}² − D q_{k−1}² = (−1)^k d_k`, as `p² + [k odd] d = D q² + [k even] d`. -/
 theorem cf_norm (k : PTm n) :
     Γ ⊢[PRAAx] P k D a * P k D a + par k * Dd k D a ≐ D * (Q k D a * Q k D a) + monus one (par k) * Dd k D a := by
-  have h := cf_invariants hA hB (Γ := Γ) k
-  ipra_lc 𝔞 (P k D a) * natEq h.andE₁ - 𝔞 (Q k D a) * natEq h.andE₂.andE₁ + 𝔞 (Dd k D a) * natEq h.andE₂.andE₂
+  ipra_obtain ⟨i1, i2, dt⟩ := cf_invariants hA hB (Γ := Γ) k
+  ipra_lc 𝔞 (P k D a) * natEq i1 - 𝔞 (Q k D a) * natEq i2 + 𝔞 (Dd k D a) * natEq dt
 
 end Seq
 
