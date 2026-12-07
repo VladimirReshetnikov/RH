@@ -4,6 +4,9 @@ import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Foundations.BoundedReflection
 import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # The super-Catalan numbers are integers (`catalan_numbers_ipra_2026-11-16`, (7.14))
@@ -34,8 +37,6 @@ which needs no prime factorization. With `Nu m k = (2m)!(2k)!` and `De m k = m! 
 Not derived: the derivation through Legendre's formula, and a combinatorial interpretation
 (the packet lists it as an open problem).
 -/
-
-set_option linter.unusedSimpArgs false
 
 namespace LeanProofs.IPRA.Combinatorics.SuperCatalanIntegral
 
@@ -86,26 +87,26 @@ theorem shift_Nu (m k : PTm n) : Syn.shift (Nu m k) = Nu (Syn.shift m) (Syn.shif
 
 /-! ## Gessel's recurrence -/
 
+private theorem fact_eq_succ {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ succ b) :
+    Γ ⊢[PRAAx] fact a ≐ fact b * succ b :=
+  (congrFact h).eqTrans (fact_succ b zero)
+
+private theorem fact_eq_succ2 (a : PTm n) :
+    Γ ⊢[PRAAx] fact (succ a + succ a) ≐ fact (a + a) * succ (a + a) * succ (succ (a + a)) :=
+  (fact_eq_succ (by ipra_ring : Γ ⊢[PRAAx] succ a + succ a ≐ succ (succ (a + a)))).eqTrans
+    (congrMul (fact_succ (a + a) zero) (.eqRefl _))
+
 /-- `S(m, k+1) + S(m+1, k) = 4 S(m, k)`, cleared of denominators. -/
 theorem gessel (m k : PTm n) :
     Γ ⊢[PRAAx] Nu m (succ k) * (De m k * De (succ m) k) +
         De m (succ k) * (Nu (succ m) k * De m k) ≐
       num 4 * (De m (succ k) * (Nu m k * De (succ m) k)) := by
-  have Ec : Γ ⊢[PRAAx] fact (succ m + k) ≐ fact (m + k) * succ (m + k) :=
-    (congrFact (by ipra_ring : Γ ⊢[PRAAx] succ m + k ≐ succ (m + k))).eqTrans (fact_succ (m + k) zero)
-  have Ed : Γ ⊢[PRAAx] fact (m + succ k) ≐ fact (m + k) * succ (m + k) :=
-    (congrFact (by ipra_ring : Γ ⊢[PRAAx] m + succ k ≐ succ (m + k))).eqTrans (fact_succ (m + k) zero)
-  have Ee : Γ ⊢[PRAAx] fact (succ m + succ m) ≐
-      fact (m + m) * succ (m + m) * succ (succ (m + m)) :=
-    (congrFact (by ipra_ring : Γ ⊢[PRAAx] succ m + succ m ≐ succ (succ (m + m)))).eqTrans
-      ((fact_succ (succ (m + m)) zero).eqTrans (congrMul (fact_succ (m + m) zero) (.eqRefl _)))
-  have Ef : Γ ⊢[PRAAx] fact (succ k + succ k) ≐
-      fact (k + k) * succ (k + k) * succ (succ (k + k)) :=
-    (congrFact (by ipra_ring : Γ ⊢[PRAAx] succ k + succ k ≐ succ (succ (k + k)))).eqTrans
-      ((fact_succ (succ (k + k)) zero).eqTrans (congrMul (fact_succ (k + k) zero) (.eqRefl _)))
   unfold Nu De
   apply deriveNat; ipra_simps
-  rw [natEq (fact_succ (Γ := Γ) m zero), natEq (fact_succ (Γ := Γ) k zero), natEq Ec, natEq Ed, natEq Ee, natEq Ef]
+  rw [natEq (fact_succ (Γ := Γ) m zero), natEq (fact_succ (Γ := Γ) k zero),
+    natEq (fact_eq_succ (Γ := Γ) (by ipra_ring : Γ ⊢[PRAAx] succ m + k ≐ succ (m + k))),
+    natEq (fact_eq_succ (Γ := Γ) (by ipra_ring : Γ ⊢[PRAAx] m + succ k ≐ succ (m + k))),
+    natEq (fact_eq_succ2 (Γ := Γ) m), natEq (fact_eq_succ2 (Γ := Γ) k)]
   ipra_simps; ring
 
 /-! ## The base and the step of the divisibility -/
@@ -149,19 +150,11 @@ def vB : PTm 2 :=
 
 theorem v_at (m k T : PTm n) :
     Γ ⊢[PRAAx] inst2 vB m (lvP k T) ≐ monus (m + k) T + eqb (rem (Nu m k) (De m k)) zero := by
-  have h : inst2 vB m (lvP k T) = monus (m + fstT (lvP k T)) (sndT (lvP k T)) +
-      eqb (rem (Nu m (fstT (lvP k T))) (De m (fstT (lvP k T)))) zero := by
-    simp [inst2, vB, Nu, De]
-  rw [h]
-  exact congrAdd (congrMonus (congrAdd (.eqRefl m) (fst_pair _ _)) (snd_pair _ _))
-    (congrEqb (congrAp2 remF (congrNu (.eqRefl m) (fst_pair _ _))
-      (congrDe (.eqRefl m) (fst_pair _ _))) (.eqRefl _))
+  ipra_eval [vB, Nu, De]
 
 theorem level_at {m k T : PTm n} (hQ : Γ ⊢[PRAAx] allB vB (succ T) (lvP k T) ≐ one)
-    (hm : Γ ⊢[PRAAx] le (m + k) T) : Γ ⊢[PRAAx] dvd (De m k) (Nu m k) := by
-  have hlt : Γ ⊢[PRAAx] lt m (succ T) :=
-    (succ_monus_succ m T).eqTrans (le_trans (le_add_right m _) hm)
-  exact guarded_eqb_read (v_at m k T) hm (all_elim vB hQ hlt)
+    (hm : Γ ⊢[PRAAx] le (m + k) T) : Γ ⊢[PRAAx] dvd (De m k) (Nu m k) :=
+  guarded_eqb_read (v_at m k T) hm (all_elim vB hQ (by ipra_le! with [hm]))
 
 theorem lv_ne_gt {m k T : PTm n} (h : Γ ⊢[PRAAx] lt T (m + k))
     (hz : Γ ⊢[PRAAx] inst2 vB m (lvP k T) ≐ zero) : Γ ⊢[PRAAx] Fm.bot :=
@@ -194,8 +187,7 @@ theorem level_succ {k T : PTm n} (hQ : Γ ⊢[PRAAx] allB vB (succ T) (lvP k T) 
   ipra_enter [_hi] with [hQ] using [shift_lvP_succ]
   refine lv_ne ?_
   ipra_enter [hm] with [hQ]
-  exact dvd_step (level_at hQ (le_trans (le_of_eq_add (d := one) (by ipra_ring)) hm))
-    (level_at hQ (le_congr (by ipra_ring) (.eqRefl _) hm))
+  exact dvd_step (level_at hQ (by ipra_le! with [hm])) (level_at hQ (by ipra_le! with [hm]))
 
 /-- The induction formula on `k`: the level bit below `T`. -/
 abbrev powF (T : PTm n) : Fm PTm (n + 1) :=

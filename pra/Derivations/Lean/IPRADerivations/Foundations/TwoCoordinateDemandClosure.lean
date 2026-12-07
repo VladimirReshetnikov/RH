@@ -1,5 +1,7 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Foundations.DemandClosure
 import IPRADerivations.Foundations.ChainViability
 import IPRADerivations.Foundations.SequenceComposition
@@ -43,9 +45,8 @@ ipra_subst update
 theorem clip_le (B x : PTm n) : Γ ⊢[PRAAx] le (clip B x) B := ChainViability.monus_le _ _
 theorem clip_of_above (B x : PTm n) (h : Γ ⊢[PRAAx] le B x) : Γ ⊢[PRAAx] clip B x ≐ B :=
   (congrMonus (.eqRefl _) h).eqTrans (monus_zero _)
-theorem clip_of_below (B x : PTm n) (h : Γ ⊢[PRAAx] le x B) : Γ ⊢[PRAAx] clip B x ≐ x := by
-  have e := (eq_add_of_le h).eqTrans (add_comm _ _)
-  exact (congrMonus e (.eqRefl _)).eqTrans (add_monus' _ _)
+theorem clip_of_below (B x : PTm n) (h : Γ ⊢[PRAAx] le x B) : Γ ⊢[PRAAx] clip B x ≐ x :=
+  (congrMonus ((eq_add_of_le h).eqTrans (add_comm _ _)) (.eqRefl _)).eqTrans (add_monus' _ _)
 theorem clip_mono (B x y : PTm n) (h : Γ ⊢[PRAAx] le x y) : Γ ⊢[PRAAx] le (clip B x) (clip B y) := by
   refine .orE (le_total B y) ?_ ?_
   · exact le_congr (.eqRefl _) (clip_of_above B y Prf.hyp0).eqSymm (clip_le B x)
@@ -60,22 +61,14 @@ theorem update_congr {B C v B' C' v' : PTm n}
     Γ ⊢[PRAAx] update B C v ≐ update B' C' v' := by
   ipra_congr (update (var 0) (var 1) (var 2)) with [hB, hC, hv] using [subst_update]
 theorem value_at (a b i : PTm n) : Γ ⊢[PRAAx] inst2 vectorBody i (pairT a b) ≐ value a b i := by
-  simp only [vectorBody,inst2,subst_value,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact congrAdd (congrMul (fst_pair _ _) (.eqRefl _)) (congrMul (snd_pair _ _) (.eqRefl _))
+  ipra_eval [vectorBody]
 theorem vector_lookup (a b i : PTm n) (hi : Γ ⊢[PRAAx] lt i two) :
     Γ ⊢[PRAAx] entry (vector a b) i ≐ value a b i :=
   (MasterCertificate.sequence_decode vectorBody hi).eqTrans (value_at a b i)
 theorem vector_zero (a b : PTm n) : Γ ⊢[PRAAx] entry (vector a b) zero ≐ a := by
-  refine (vector_lookup a b zero (zero_lt_succ one)).eqTrans ?_
-  exact (congrAdd (congrMul (.eqRefl _) (monus_zero one))
-    (congrMul (.eqRefl _) ((congrMonus (.eqRefl _) (monus_zero one)).eqTrans (monus_self one)))).eqTrans
-      (by ipra_ring)
+  ipra_rw [vector_lookup a b zero (zero_lt_succ one)]; unfold value; ipra_rw [monus_zero, monus_self]; ipra_ring
 theorem vector_one (a b : PTm n) : Γ ⊢[PRAAx] entry (vector a b) one ≐ b := by
-  refine (vector_lookup a b one (le_refl two)).eqTrans ?_
-  exact (congrAdd (congrMul (.eqRefl _) (monus_self one))
-    (congrMul (.eqRefl _) ((congrMonus (.eqRefl _) (monus_self one)).eqTrans (monus_zero one)))).eqTrans
-      (by ipra_ring)
+  ipra_rw [vector_lookup a b one (le_refl two)]; unfold value; ipra_rw [monus_self, monus_zero]; ipra_ring
 theorem vector_length (a b : PTm n) : Γ ⊢[PRAAx] length (vector a b) ≐ two :=
   MasterCertificate.sequence_length _ _ _
 theorem ordered_vector {a b c d : PTm n} (ha : Γ ⊢[PRAAx] le a c) (hb : Γ ⊢[PRAAx] le b d) :
@@ -85,9 +78,7 @@ theorem ordered_vector {a b c d : PTm n} (ha : Γ ⊢[PRAAx] le a c) (hb : Γ �
   exact le_congr (vector_lookup _ _ (var 0) hi).eqSymm (vector_lookup _ _ (var 0) hi).eqSymm
     (add_le_add₂ (mul_le_mul_right _ ha) (mul_le_mul_right _ hb))
 theorem operator_at (B C v : PTm n) : Γ ⊢[PRAAx] inst2 operator v (pairT B C) ≐ update B C v := by
-  simp only [operator,inst2,subst_update,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact update_congr (fst_pair _ _) (snd_pair _ _) (.eqRefl _)
+  ipra_eval [operator]
 theorem update_bounded (B C v : PTm n) : Γ ⊢[PRAAx] ordered two (update B C v) (vector B C) :=
   ordered_vector (clip_le _ _) (clip_le _ _)
 alias succ_mono := Common.succ_le_succ
@@ -101,12 +92,10 @@ private theorem ordered_congr {r r' a a' b b' : PTm n}
   ipra_eqSubsts (ordered (var 0) (var 1) (var 2) : Fm PTm 3) with [hr, ha, hb] from h
 
 theorem maps (B C : PTm n) : Γ ⊢[PRAAx] mapsInto operator two (vector B C) (pairT B C) := by
-  unfold mapsInto
-  ipra_enter [_hv]
+  unfold mapsInto; ipra_enter [_hv]
   exact ordered_congr (.eqRefl _) (operator_at _ _ (var 0)).eqSymm (.eqRefl _) (update_bounded _ _ (var 0))
 theorem monotone (B C : PTm n) : Γ ⊢[PRAAx] monotoneOn operator two (vector B C) (pairT B C) := by
-  unfold monotoneOn
-  ipra_enter [_hv, _hw, hle]
+  unfold monotoneOn; ipra_enter [_hv, _hw, hle]
   exact ordered_congr (.eqRefl _) (operator_at _ _ (var 1)).eqSymm (operator_at _ _ (var 0)).eqSymm
     (update_mono _ _ _ _ hle)
 

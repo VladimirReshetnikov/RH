@@ -1,3 +1,7 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Foundations.ViableChainSelection
 
 /-!
@@ -74,52 +78,34 @@ theorem nonzero_of_sg_le {a b : PTm n} (hab : Γ ⊢[PRAAx] le (sg a) (sg b))
 theorem local_evidence_at (I : Instance) (G : PTm 3) (p i a : PTm n)
     (h : Γ ⊢[PRAAx] localEvidence I G p) (hi : Γ ⊢[PRAAx] le i (I.h p))
     (ha : Γ ⊢[PRAAx] lt a (I.bd i p)) : Γ ⊢[PRAAx] localComparison I G i a p := by
-  have level : Γ ⊢[PRAAx] le i (I.h p) ⟶ .all
-      (lt (var 0) (I.bd (Syn.shift i) (Syn.shift p)) ⟶ localComparison I G (Syn.shift i) (var 0) (Syn.shift p)) := by
-    simpa [localEvidence] using h.allE i
-  have candidate : Γ ⊢[PRAAx] lt a (I.bd i p) ⟶ localComparison I G i a p := by
-    simpa using (Prf.impE level hi).allE a
-  exact .impE candidate ha
+  have h1 := h.allE i; simp at h1
+  have h2 := (Prf.impE h1 hi).allE a; simp at h2
+  exact .impE h2 ha
 
 theorem edge_evidence_at (I : Instance) (T : PTm 4) (p i a b : PTm n)
     (h : Γ ⊢[PRAAx] edgeEvidence I T p) (hi : Γ ⊢[PRAAx] lt i (I.h p))
     (ha : Γ ⊢[PRAAx] lt a (I.bd i p)) (hb : Γ ⊢[PRAAx] lt b (I.bd (succ i) p)) :
     Γ ⊢[PRAAx] edgeComparison I T i a b p := by
-  have level : Γ ⊢[PRAAx] lt i (I.h p) ⟶ .all
-      (lt (var 0) (I.bd (Syn.shift i) (Syn.shift p)) ⟶ .all
-        (lt (var 0) (I.bd (succ (Syn.shift (Syn.shift i))) (Syn.shift (Syn.shift p))) ⟶
-          edgeComparison I T (Syn.shift (Syn.shift i)) (var 1) (var 0) (Syn.shift (Syn.shift p)))) := by
-    simpa [edgeEvidence] using h.allE i
-  have first : Γ ⊢[PRAAx] lt a (I.bd i p) ⟶ .all
-      (lt (var 0) (I.bd (succ (Syn.shift i)) (Syn.shift p)) ⟶
-        edgeComparison I T (Syn.shift i) (Syn.shift a) (var 0) (Syn.shift p)) := by
-    simpa using (Prf.impE level hi).allE a
-  have second : Γ ⊢[PRAAx] lt b (I.bd (succ i) p) ⟶ edgeComparison I T i a b p := by
-    simpa using (Prf.impE first ha).allE b
-  exact .impE second hb
+  have h1 := h.allE i; simp at h1
+  have h2 := (Prf.impE h1 hi).allE a; simp at h2
+  have h3 := (Prf.impE h2 ha).allE b; simp at h3
+  exact .impE h3 hb
 
 /-- The SAME arbitrary numerical code passes all weaker checks. -/
 theorem refine_code (I : Instance) (G : PTm 3) (T : PTm 4) (S p : PTm n)
     (hEvidence : Γ ⊢[PRAAx] evidence I G T p)
     (hCode : Γ ⊢[PRAAx] admissibleCode (strong I G T) S p) : Γ ⊢[PRAAx] admissibleCode I S p := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] evidence I G T (Syn.shift p) := by
-    simpa only [Fm.shift,subst_evidence,Syn.shift] using hEvidence.shift
-  have hc : Γ.map Fm.shift ⊢[PRAAx] admissibleCode (strong I G T) (Syn.shift S) (Syn.shift p) := by
-    simpa only [Fm.shift,CodedViableChain.subst_admissibleCode,Syn.shift] using hCode.shift
   refine .andI (Prf.andE₁ hCode) (.andI ?_ ?_)
-  · refine .allI (.impI ?_)
-    have node := CodedViableChain.local_at (Γ := le (var 0) (I.h (Syn.shift p)) :: Γ.map Fm.shift)
-      (strong I G T) (Syn.shift S) (Syn.shift p) (var 0) hc.wk Prf.hyp0
+  · ipra_enter [hi] with [hEvidence, hCode] using [subst_evidence, CodedViableChain.subst_admissibleCode]
+    have node := CodedViableChain.local_at (strong I G T) _ _ (var 0) hCode hi
     exact .andI (Prf.andE₁ node) (nonzero_of_sg_le
-      (local_evidence_at I G _ _ _ (Prf.andE₁ hs).wk Prf.hyp0 (Prf.andE₁ node)) (Prf.andE₂ node))
-  · refine .allI (.impI ?_)
-    have current := CodedViableChain.local_at (Γ := lt (var 0) (I.h (Syn.shift p)) :: Γ.map Fm.shift)
-      (strong I G T) (Syn.shift S) (Syn.shift p) (var 0) hc.wk (le_of_lt Prf.hyp0)
-    have next := CodedViableChain.local_at (Γ := lt (var 0) (I.h (Syn.shift p)) :: Γ.map Fm.shift)
-      (strong I G T) (Syn.shift S) (Syn.shift p) (succ (var 0)) hc.wk Prf.hyp0
+      (local_evidence_at I G _ _ _ (Prf.andE₁ hEvidence) hi (Prf.andE₁ node)) (Prf.andE₂ node))
+  · ipra_enter [hi] with [hEvidence, hCode] using [subst_evidence, CodedViableChain.subst_admissibleCode]
+    have current := CodedViableChain.local_at (strong I G T) _ _ (var 0) hCode (le_of_lt hi)
+    have next := CodedViableChain.local_at (strong I G T) _ _ (succ (var 0)) hCode hi
     exact nonzero_of_sg_le
-      (edge_evidence_at I T _ _ _ _ (Prf.andE₂ hs).wk Prf.hyp0 (Prf.andE₁ current) (Prf.andE₁ next))
-      (CodedViableChain.edge_at (strong I G T) _ _ _ hc.wk Prf.hyp0)
+      (edge_evidence_at I T _ _ _ _ (Prf.andE₂ hEvidence) hi (Prf.andE₁ current) (Prf.andE₁ next))
+      (CodedViableChain.edge_at (strong I G T) _ _ _ hCode hi)
 
 theorem codeBound_same (I : Instance) (G : PTm 3) (T : PTm 4) (p : PTm n) :
     codeBound (strong I G T) p = codeBound I p := rfl
@@ -140,16 +126,11 @@ theorem existence_refinement (I : Instance) (G : PTm 3) (T : PTm 4) (p : PTm n)
     (hEvidence : Γ ⊢[PRAAx] evidence I G T p)
     (hExists : Γ ⊢[PRAAx] ViableChainSelection.hasChain (strong I G T) p) :
     Γ ⊢[PRAAx] ViableChainSelection.hasChain I p := by
-  refine .exE hExists ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] evidence I G T (Syn.shift p) := by
-    simpa only [Fm.shift,subst_evidence,Syn.shift] using hEvidence.shift
-  let Δ := (lt (var 0) (codeBound (strong I G T) (Syn.shift p)) ⋏
-    admissibleCode (strong I G T) (var 0) (Syn.shift p)) :: Γ.map Fm.shift
-  have output : Δ ⊢[PRAAx] ViableChainSelection.hasChain I (Syn.shift p) := by
-    apply Prf.exI (t := var 0)
-    simpa [ViableChainSelection.hasChain,codeBound_same] using .andI (Prf.andE₁ (Prf.hyp0 (Γ := Γ.map Fm.shift)))
-      (refine_code I G T (var 0) (Syn.shift p) hs.wk (Prf.andE₂ (Prf.hyp0 (Γ := Γ.map Fm.shift))))
-  simpa only [Δ,Fm.shift,ViableChainSelection.subst_hasChain,Syn.shift] using output
+  dsimp only [ViableChainSelection.hasChain] at hExists
+  ipra_obtain ⟨hLt, hAdm⟩ := hExists with [hEvidence]
+  exact Prf.exI (t := var 0) (by
+    simpa [ViableChainSelection.hasChain, codeBound_same] using
+      .andI hLt (refine_code I G T (var 0) _ hEvidence hAdm))
 
 theorem success_refinement (I : Instance) (G : PTm 3) (T : PTm 4) (p : PTm n)
     (hEvidence : Γ ⊢[PRAAx] evidence I G T p)
@@ -235,20 +216,10 @@ theorem edge_requirement_congr (T : PTm 5) {j j' i i' a a' b b' p p' : PTm n}
 
 theorem local_requirement_at (G : PTm 4) (j i a p : PTm n) : Γ ⊢[PRAAx]
     inst2 (localRequirementBody G) j (pairT i (pairT a p)) ≐ localRequirement G j i a p := by
-  have tail := snd_pair (Γ := Γ) i (pairT a p)
-  simpa only [localRequirementBody,inst2,subst_localRequirement,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-    local_requirement_congr G (.eqRefl j) (fst_pair i (pairT a p))
-      (Prf.fstE tail) (Prf.sndE tail)
+  ipra_eval [localRequirementBody]
 theorem edge_requirement_at (T : PTm 5) (j i a b p : PTm n) : Γ ⊢[PRAAx]
     inst2 (edgeRequirementBody T) j (pairT i (pairT a (pairT b p))) ≐ edgeRequirement T j i a b p := by
-  have tail := snd_pair (Γ := Γ) i (pairT a (pairT b p))
-  have last := Prf.sndE tail
-  simpa only [edgeRequirementBody,inst2,subst_edgeRequirement,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-    edge_requirement_congr T (.eqRefl j) (fst_pair i (pairT a (pairT b p)))
-      (Prf.fstE tail)
-      (Prf.fstE last) (Prf.sndE last)
+  ipra_eval [edgeRequirementBody]
 
 theorem conjoined_g (I : Instance) (G : PTm 4) (T : PTm 5) (r : PTm 1) (i a p : PTm n) :
     (conjoined I G T r).g i a p = localFold G r i a p := by simp [conjoined,strong,Instance.g]
@@ -272,29 +243,23 @@ theorem edge_fold_at (T : PTm 5) (r : PTm 1) (p i a b j : PTm n)
     (BoundedReflection.all_elim _ (FiniteGluing.one_of_ne (edge_fold_bit T r i a b p) h) hj)
 
 theorem local_fold_empty (G : PTm 4) (r : PTm 1) (i a p : PTm n) (hr : Γ ⊢[PRAAx] inst1 r p ≐ zero) :
-    Γ ⊢[PRAAx] localFold G r i a p ≐ one :=
-  (congrAp2 (prodF (BoundedReflection.sgB (localRequirementBody G))) hr (.eqRefl _)).eqTrans
-    (BoundedReflection.allB_zero _ _)
+    Γ ⊢[PRAAx] localFold G r i a p ≐ one := by
+  unfold localFold; ipra_rw [hr]; exact BoundedReflection.allB_zero _ _
 theorem edge_fold_empty (T : PTm 5) (r : PTm 1) (i a b p : PTm n) (hr : Γ ⊢[PRAAx] inst1 r p ≐ zero) :
-    Γ ⊢[PRAAx] edgeFold T r i a b p ≐ one :=
-  (congrAp2 (prodF (BoundedReflection.sgB (edgeRequirementBody T))) hr (.eqRefl _)).eqTrans
-    (BoundedReflection.allB_zero _ _)
+    Γ ⊢[PRAAx] edgeFold T r i a b p ≐ one := by
+  unfold edgeFold; ipra_rw [hr]; exact BoundedReflection.allB_zero _ _
 
 theorem conjoined_code_local (I : Instance) (G : PTm 4) (T : PTm 5) (r : PTm 1) (S p i j : PTm n)
     (h : Γ ⊢[PRAAx] admissibleCode (conjoined I G T r) S p)
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (hj : Γ ⊢[PRAAx] lt j (inst1 r p)) : Γ ⊢[PRAAx]
     lt (entry S i) (I.bd i p) ⋏ neg (localRequirement G j i (entry S i) p ≐ zero) := by
   have node := CodedViableChain.local_at (conjoined I G T r) S p i h hi
-  have passes : Γ ⊢[PRAAx] neg (localFold G r i (entry S i) p ≐ zero) := by
-    simpa only [conjoined_g] using Prf.andE₂ node
-  exact .andI (Prf.andE₁ node) (local_fold_at G r p i _ j passes hj)
+  exact .andI (Prf.andE₁ node) (local_fold_at G r p i _ j (by simpa only [conjoined_g] using Prf.andE₂ node) hj)
 theorem conjoined_code_edge (I : Instance) (G : PTm 4) (T : PTm 5) (r : PTm 1) (S p i j : PTm n)
     (h : Γ ⊢[PRAAx] admissibleCode (conjoined I G T r) S p)
     (hi : Γ ⊢[PRAAx] lt i (I.h p)) (hj : Γ ⊢[PRAAx] lt j (inst1 r p)) : Γ ⊢[PRAAx]
-    neg (edgeRequirement T j i (entry S i) (entry S (succ i)) p ≐ zero) := by
-  have passes : Γ ⊢[PRAAx] neg (edgeFold T r i (entry S i) (entry S (succ i)) p ≐ zero) := by
-    simpa only [conjoined_t] using CodedViableChain.edge_at (conjoined I G T r) S p i h hi
-  exact edge_fold_at T r p i _ _ j passes hj
+    neg (edgeRequirement T j i (entry S i) (entry S (succ i)) p ≐ zero) :=
+  edge_fold_at T r p i _ _ j (by simpa only [conjoined_t] using CodedViableChain.edge_at (conjoined I G T r) S p i h hi) hj
 
 def localFoldF (G : PTm 4) (r : PTm 1) : PR 3 := PTm.toPR (localFold G r (var 0) (var 1) (var 2))
 def edgeFoldF (T : PTm 5) (r : PTm 1) : PR 4 := PTm.toPR (edgeFold T r (var 0) (var 1) (var 2) (var 3))
