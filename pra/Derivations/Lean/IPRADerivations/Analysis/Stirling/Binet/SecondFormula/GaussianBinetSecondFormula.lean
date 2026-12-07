@@ -179,9 +179,7 @@ theorem observation_error (p X Y D sign K : PTm n)
 theorem improper_comparison (X Y D sign K : PTm n)
     (h : Γ ⊢[PRAAx] source X Y D sign K) :
     Γ ⊢[PRAAx] rawDiagonal First Second (laplaceData X Y D sign) (secondData X Y D sign K) (num 35) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift X) (Syn.shift Y) (Syn.shift D) (Syn.shift sign) (Syn.shift K) := by
-    simpa only [Fm.shift,Syn.shift,GaussianBinetBoseImproperName.subst_source] using h.shift
+  ipra_enter with [hs := h] using [GaussianBinetBoseImproperName.subst_source]
   simpa only [Syn.shift,subst_laplaceData,GaussianBinetSecondFormulaReduction.subst_data,PTm.subst_num] using
     observation_error (var 0) (Syn.shift X) (Syn.shift Y) (Syn.shift D) (Syn.shift sign) (Syn.shift K) hs
 

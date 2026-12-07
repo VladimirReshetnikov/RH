@@ -77,19 +77,9 @@ theorem suffix_error (s p q k I N X Y D sign Ra R L J : PTm n)
   let f := columnSumBody matrix
   let g := offB cofinalBody
   have rows : Γ ⊢[PRAAx] termsDistance f g M x y A H := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [angles := hAngle, rs := hR, ns := hN, is := hI, ks := hk, ps := hp, js := hJ]
     let t (z : PTm n) := Syn.shift z
     let Δ := lt (var 0) (t M) :: Γ.map Fm.shift
-    have angles : Δ ⊢[PRAAx] source (t X) (t Y) (t D) (t sign) (t Ra) := by
-      simpa [Δ,t,Fm.shift,Syn.shift] using hAngle.shift.wk
-    have rs : Δ ⊢[PRAAx] source (t X) (t Y) (t D) (t sign) (t R) := by
-      simpa [Δ,t,Fm.shift,Syn.shift] using hR.shift.wk
-    have ns : Δ ⊢[PRAAx] le one (t N) := by simpa [Δ,t,Fm.shift,Syn.shift] using hN.shift.wk
-    have is : Δ ⊢[PRAAx] le one (t I) := by simpa [Δ,t,Fm.shift,Syn.shift] using hI.shift.wk
-    have ks : Δ ⊢[PRAAx] le (t I*unit (t p)) (unit (t k)) := by
-      simpa [Δ,t,Fm.shift,Syn.shift] using hk.shift.wk
-    have ps : Δ ⊢[PRAAx] le (t p) (t s+t N) := by simpa [Δ,t,Fm.shift,Syn.shift] using hp.shift.wk
-    have js : Δ ⊢[PRAAx] le (t J) (t N) := by simpa [Δ,t,Fm.shift,Syn.shift] using hJ.shift.wk
     have jlt : Δ ⊢[PRAAx] lt (var 0) (monus (t N) (t J)) := by
       simpa [Δ,t,M,Syn.shift] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (t M))
     have jnd : Δ ⊢[PRAAx] le (t J+var 0) (t N) :=

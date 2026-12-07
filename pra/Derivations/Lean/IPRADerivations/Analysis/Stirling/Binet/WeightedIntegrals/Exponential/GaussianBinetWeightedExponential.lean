@@ -164,10 +164,8 @@ private theorem raw_observations (p q a b : PTm n) (h : Γ ⊢[PRAAx] source a b
 
 theorem raw_regular (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] GaussianFastValueCut.regular rawF (budget a b+one) (pairT a b) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h] using [source, one]
   let s (v : PTm n) := Syn.shift (Syn.shift v)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (s a) (s b) := by
-    simpa [Fm.shift,Syn.shift,s,source,one] using h.shift.shift
   simpa only [GaussianFastValueCut.regular,Syn.shift,s,subst_budget,subst_pairT,PTm.subst_add,
     one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     raw_observations (var 1) (var 0) (s a) (s b) hs

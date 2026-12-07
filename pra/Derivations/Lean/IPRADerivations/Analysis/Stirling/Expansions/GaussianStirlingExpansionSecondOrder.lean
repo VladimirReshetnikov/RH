@@ -77,10 +77,8 @@ theorem second_log_rate_at (p q a b x : PTm n) (hs : Γ ⊢[PRAAx] source a b) :
     (cubic_rate_at p q a b x hs)
 
 theorem second_log_rate (a b x : PTm n) (hs : Γ ⊢[PRAAx] source a b) : Γ ⊢[PRAAx] logRate 2 a b x one := by
-  refine .allI (.allI ?_)
+  ipra_enter with [positive := hs]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  have positive : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (sh a) (sh b) := by
-    simpa [Fm.shift,Syn.shift,sh] using hs.shift.shift
   simpa [logRate,independentRate,logPolynomial,query,Syn.shift,sh,num,one,two,pw] using
     second_log_rate_at (var 1) (var 0) (sh a) (sh b) (sh x) positive
 

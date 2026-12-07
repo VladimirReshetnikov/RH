@@ -202,10 +202,8 @@ private theorem raw_observations (p q A B D sign : PTm n) (h : Γ ⊢[PRAAx] sou
 
 theorem raw_regular (A B D sign : PTm n) (h : Γ ⊢[PRAAx] source A D sign) :
     Γ ⊢[PRAAx] GaussianFastValueCut.regular rawF (budget A B D sign+one) (rowData A B D sign) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h] using [source, GaussianRightHalfPlaneArgument.source]
   let s (v : PTm n) := Syn.shift (Syn.shift v)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (s A) (s D) (s sign) := by
-    simpa [Fm.shift,Syn.shift,s,source,GaussianRightHalfPlaneArgument.source] using h.shift.shift
   simpa only [GaussianFastValueCut.regular,Syn.shift,s,subst_budget,subst_rowData,PTm.subst_add,
     one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     raw_observations (var 1) (var 0) (s A) (s B) (s D) (s sign) hs

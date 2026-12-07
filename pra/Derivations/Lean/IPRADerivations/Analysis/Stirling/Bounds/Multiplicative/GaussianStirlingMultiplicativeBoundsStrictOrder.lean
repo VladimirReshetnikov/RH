@@ -36,9 +36,7 @@ def strictOrder (f g : PR 2) (x y : PTm n) : Fm PTm n :=
 
 private theorem real_axis (f : PR 2) (x : PTm n) (hr : Γ ⊢[PRAAx] realSamples f x) :
     Γ ⊢[PRAAx] axisSamples f x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] realSamples f (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using hr.shift
+  ipra_enter with [hs := hr]
   exact (real_sample_at f (Syn.shift x) (var 0) hs).andE₂
 
 private theorem antisymmetry_at (f g : PR 2) (x y p q : PTm n)
@@ -61,13 +59,9 @@ theorem real_antisymmetry (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] realSamples f x) (hg : Γ ⊢[PRAAx] realSamples g y)
     (hfg : Γ ⊢[PRAAx] realOrder f g x y) (hgf : Γ ⊢[PRAAx] realOrder g f y x) :
     Γ ⊢[PRAAx] crossEquivalent f g x y := by
-  refine .allI (.allI ?_)
+  ipra_enter with [fs := hf, gs := hg, fg := hfg, gf := hgf]
   let sh (s : PTm n) := Syn.shift (Syn.shift s)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have fs : Δ ⊢[PRAAx] realSamples f (sh x) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hf.shift.shift
-  have gs : Δ ⊢[PRAAx] realSamples g (sh y) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hg.shift.shift
-  have fg : Δ ⊢[PRAAx] realOrder f g (sh x) (sh y) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hfg.shift.shift
-  have gf : Δ ⊢[PRAAx] realOrder g f (sh y) (sh x) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hgf.shift.shift
   exact antisymmetry_at f g (sh x) (sh y) (var 1) (var 0) fs gs fg gf
 
 theorem strict_exponential_order (f g : PR 2) (x y : PTm n)

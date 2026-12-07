@@ -82,14 +82,12 @@ theorem name_bound (p X Y D sign R T N A C E : PTm n) (h : Γ ⊢[PRAAx] source 
 
 private theorem width_samples (X Y D sign R T N A C E : PTm n) (h : Γ ⊢[PRAAx] source X Y D sign R T A C E) :
     Γ ⊢[PRAAx] tailSamples LaplaceName (panelData X Y D sign R T N A C E) C (E*two) := by
-  refine .allI ?_
+  ipra_enter with [hs := h] using [subst_source]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
   let P := s E*two
   let q := ap2 LaplaceName p (panelData (s X) (s Y) (s D) (s sign) (s R) (s T) (s N) (s A) (s C) (s E))
-  have hs : Δ ⊢[PRAAx] source (s X) (s Y) (s D) (s sign) (s R) (s T) (s A) (s C) (s E) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_source] using h.shift
   have hp : Δ ⊢[PRAAx] le one P := positive_product _ _ hs.andE₂.andE₁ (le_succ_self one)
   have canon : Δ ⊢[PRAAx] GaussianRationalHorner.canonical q :=
     GaussianCompactRiemannName.name_canonical LaplaceEvaluator p (s E+s A) (s C) (s E) (meshGain (s R) (s T)) (s T)

@@ -196,12 +196,8 @@ theorem log_error_at (p q a b x : PTm n) (hs : Γ ⊢[PRAAx] source a b) (hba : 
 
 theorem first_log_rate (a b x : PTm n) (hs : Γ ⊢[PRAAx] source a b) (hba : Γ ⊢[PRAAx] le b a) :
     Γ ⊢[PRAAx] logRate 1 a b x one := by
-  refine .allI (.allI ?_)
+  ipra_enter with [p := hs, h := hba]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  have p : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (sh a) (sh b) := by
-    simpa [Fm.shift,Syn.shift,sh] using hs.shift.shift
-  have h : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le (sh b) (sh a) := by
-    simpa [Fm.shift,Syn.shift,sh] using hba.shift.shift
   simpa [logRate,independentRate,logPolynomial,query,Syn.shift,sh,two,one,num] using
     log_error_at (var 1) (var 0) (sh a) (sh b) (sh x) p h
 

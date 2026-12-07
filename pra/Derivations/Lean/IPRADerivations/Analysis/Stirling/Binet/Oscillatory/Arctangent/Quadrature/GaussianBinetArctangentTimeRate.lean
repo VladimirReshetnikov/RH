@@ -207,15 +207,11 @@ theorem independent_rate (X Y D sign A B C E T H Q : PTm n)
   apply GaussianNamedLipschitzRate.independent_rate _ _ _ _ _ _ two hQ
     (GaussianBinetArctangentQuadrature.regular X Y D sign A B hz hB)
     (GaussianBinetArctangentQuadrature.regular X Y D sign C E hz hE)
-  refine .allI ?_
+  ipra_enter with [bs := hB, es := hE, cs := hc, qs := hQ] using [one]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   have zs : Δ ⊢[PRAAx] source (s X) (s D) (s sign) :=
     by simpa [Δ,s,Fm.shift,Syn.shift,source,GaussianRightHalfPlaneArgument.source] using hz.shift
-  have bs : Δ ⊢[PRAAx] le one (s B) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hB.shift
-  have es : Δ ⊢[PRAAx] le one (s E) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hE.shift
-  have cs : Δ ⊢[PRAAx] le (s C) (s T*s E) := by simpa [Δ,s,Fm.shift,Syn.shift] using hc.shift
-  have qs : Δ ⊢[PRAAx] le one (s Q) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hQ.shift
   have near : Δ ⊢[PRAAx] distanceBounded (fraction (s A) (s B)) (fraction (s C) (s E)) (s H) (s Q) :=
     by simpa [Δ,s,Fm.shift,Syn.shift] using h.shift
   simpa only [diagonalEnvelope,Δ,s,Syn.shift,GaussianBinetArctangentQuadrature.subst_data,subst_gain,PTm.subst_mul,two,one,

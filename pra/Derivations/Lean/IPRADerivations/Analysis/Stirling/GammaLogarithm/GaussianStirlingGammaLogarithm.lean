@@ -71,11 +71,10 @@ theorem gamma_source_at_radius (a b R : PTm n) (h : Γ ⊢[PRAAx] source a b)
     le_congr (GaussianGammaGaussReference.scaled_one_norm a).eqSymm (.eqRefl _)
       (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono hDisk hDisk)
   refine .andI (.andI hR (.andI h.andE₂ boundedDisk)) (.andI (le_refl one) (.andI h.andE₂ ?_))
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hA := h.andE₁] using [one]
   let A := Syn.shift a
   let B := Syn.shift b
   let Δ := le (var 0) (two*Syn.shift R) :: Γ.map Fm.shift
-  have hA : Δ ⊢[PRAAx] le one A := by simpa [A,Syn.shift,Fm.shift,one] using h.andE₁.shift.wk
   simpa [GaussianGammaEulerHeadLower.poleGuard,arg,Syn.shift,A,B,Δ,two,one] using
     GaussianGammaGaussReference.reference_pole_at A B (var 0) hA
 
@@ -168,11 +167,10 @@ private theorem real_lower_at (p q a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
 theorem gamma_real_positive (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] GaussianNamedRightHalfPlane.source gammaRealF (gammaData a b) gammaMargin := by
   refine .andI (GaussianGammaRealValues.axis_regular gammaF _ (gamma_regular a b h)) (.andI margin_positive ?_)
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h]
   let A := Syn.shift (Syn.shift a)
   let B := Syn.shift (Syn.shift b)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] source A B := by simpa [Fm.shift,Syn.shift,A,B,Δ] using h.shift.shift
   simpa [GaussianNamedRightHalfPlane.certificate,GaussianNamedPositiveExponentialOrder.realOrder,
       GaussianNamedRightHalfPlane.marginPoint,gammaMargin,one,Syn.shift,A,B,Δ] using
     real_lower_at (var 1) (var 0) A B hs

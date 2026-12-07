@@ -93,7 +93,7 @@ theorem prefix_error (q k I M T X Y D sign R K E : PTm n)
   let A := S*errorNumerator s I E S T
   let B := unit s*unit T
   have terms : Γ ⊢[PRAAx] termsDistance XBody kernelBody I x y A B := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [ss := hS, ns := hN, es := hE, cs := hc, ts := hT] using [one]
     let t (v : PTm n) := Syn.shift v
     let j : PTm (n+1) := var 0
     let Δ := lt j (t I)::Γ.map Fm.shift
@@ -104,13 +104,8 @@ theorem prefix_error (q k I M T X Y D sign R K E : PTm n)
     let c' := cutoff N' S' (t E)
     have zs : Δ ⊢[PRAAx] source (t X) (t Y) (t D) (t sign) (t R) :=
       by simpa [Δ,t,Fm.shift,Syn.shift] using hz.shift.wk
-    have ss : Δ ⊢[PRAAx] le one S' := by simpa [Δ,t,S',L',Fm.shift,Syn.shift,one] using hS.shift.wk
-    have ns : Δ ⊢[PRAAx] le one N' := by simpa [Δ,t,N',Fm.shift,Syn.shift,one] using hN.shift.wk
-    have es : Δ ⊢[PRAAx] le one (t E) := by simpa [Δ,t,Fm.shift,Syn.shift,one] using hE.shift.wk
     have mins : Δ ⊢[PRAAx] le (two*(S'*t E)) N' :=
       by simpa [Δ,t,S',L',N',Fm.shift,Syn.shift,two] using hmin.shift.wk
-    have cs : Δ ⊢[PRAAx] le one c' := by simpa [Δ,t,c',S',L',N',Fm.shift,Syn.shift,one] using hc.shift.wk
-    have ts : Δ ⊢[PRAAx] le (t T) (s'+N') := by simpa [Δ,t,s',N',Fm.shift,Syn.shift] using hT.shift.wk
     have ms : Δ ⊢[PRAAx] le ((num 10*t I+S')*t T) (t M) :=
       by simpa [Δ,t,S',L',Fm.shift,Syn.shift] using hM.shift.wk
     have ps : Δ ⊢[PRAAx] le (unit (s'+N')) (t M) :=

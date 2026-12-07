@@ -41,12 +41,10 @@ def value (p N S L T H J X Y D sign : PTm n) : PTm n :=
 private theorem masked_majorants (f g : PTm 2) (S N x y : PTm n)
     (h : Γ ⊢[PRAAx] termsMajorized f g N x y) : Γ ⊢[PRAAx]
     termsMajorized (GaussianRationalSuffixMask.body f) g N (pairT S x) y := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [GaussianRationalSumMajorant.subst_termsMajorized]
   let s (v : PTm n) := Syn.shift v
   let i : PTm (n+1) := var 0
   let Δ := lt i (s N)::Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] termsMajorized f g (s N) (s x) (s y) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,GaussianRationalSumMajorant.subst_termsMajorized] using h.shift.wk
   have original := term_majorized_at f g (s N) (s x) (s y) i hs Prf.hyp0
   have mask : Δ ⊢[PRAAx] majorized (inst2 (GaussianRationalSuffixMask.body f) i (pairT (s S) (s x))) (inst2 g i (s y)) := by
     refine .orE (lt_or_le i (s S)) ?_ ?_
@@ -54,7 +52,7 @@ private theorem masked_majorants (f g : PTm 2) (S N x y : PTm n)
       exact majorized_congr (omitted f (s S) i (s x) Prf.hyp0).eqSymm (.eqRefl _)
         (.andI original.wk.andE₁ (GaussianEulerNamedUpperTail.zero_bound _ _ pos))
     · exact majorized_congr (retained f (s S) i (s x) Prf.hyp0).eqSymm (.eqRefl _) original.wk
-  simpa only [termsMajorized,s,i,Δ,Syn.shift,subst_pairT] using mask
+  simpa [termsMajorized,s,i,Δ,Syn.shift,subst_pairT] using mask
 
 theorem window_bound (p N S L T H J m K X Y D sign : PTm n)
     (hz : Γ ⊢[PRAAx] source X D sign) (hN : Γ ⊢[PRAAx] le one N) (hT : Γ ⊢[PRAAx] le one T)

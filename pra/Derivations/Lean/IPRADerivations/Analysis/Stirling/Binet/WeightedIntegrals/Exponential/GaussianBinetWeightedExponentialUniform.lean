@@ -53,14 +53,12 @@ theorem refinement_error (p q R N a b T : PTm n)
   let A := numerator p q T one N
   let D := rateDenominator N p q
   have cells : Γ ⊢[PRAAx] cellDistances f f N R x y A D := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi] with [hsT := hT]
     let s (z : PTm n) := Syn.shift z
     let Δ := lt (var 0) (s R*s N)::Γ.map Fm.shift
     have hsR : Δ ⊢[PRAAx] le one (s R) := (Order.shift_one_le hR).wk
     have hsN : Δ ⊢[PRAAx] le one (s N) := (Order.shift_one_le hN).wk
     have hsB : Δ ⊢[PRAAx] le one (s b) := (Order.shift_one_le hb).wk
-    have hsT : Δ ⊢[PRAAx] le (s a) (s T*s b) := by simpa [Δ,s,Fm.shift,Syn.shift] using hT.shift.wk
-    have hi : Δ ⊢[PRAAx] lt (var 0) (s R*s N) := Prf.hyp0
     have near := tag_distance (var 0) (s R) (s N) hsR hsN
     have row := row_error (s p) (s q) (s a) (s b) (var 0) (s R*s N) (quo (var 0) (s R)) (s N)
       (s T) one (s N) hsB hsT (positive_product _ _ hsR hsN) (le_of_lt hi) hsN

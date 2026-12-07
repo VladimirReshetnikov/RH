@@ -86,14 +86,12 @@ theorem unit_panel_order_with_cap (j X D R S : PTm n) (h : Γ ⊢[PRAAx] realSou
     Γ ⊢[PRAAx] realOrder constantF F (marginPoint S) (unitPanelData j X D R) := by
   apply order_from_envelope constantF F (marginPoint S) (unitPanelData j X D R) (num 8)
     (constant_regular _) (GaussianBinetLaplaceMomentCompact.unit_panel_regular j X D R h)
-  refine .allI ?_
+  ipra_enter with [cap := hCap] using [subst_le, PTm.subst_mul]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   have hs : Δ ⊢[PRAAx] realSource (s X) zero (s D) zero (s R) :=
     by simpa only [Δ,s,Fm.shift,Syn.shift,GaussianLogGammaEulerResidualDomain.subst_source,
       ConciseIPRA.PTm.subst_zero] using h.shift
-  have cap : Δ ⊢[PRAAx] le (s X) (s S*s D) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul] using hCap.shift
   have eq := (congrFst (constant_at (Γ := Δ) (var 0) (marginPoint (s S)))).eqTrans (margin_scalar (s S))
   simpa only [envelope,Δ,s,Syn.shift,subst_marginPoint,GaussianBinetLaplaceMomentFloor.subst_unitPanelData,
     LeanProofs.IPRA.PTm.subst_num] using
@@ -187,7 +185,7 @@ theorem improper_order_with_cap (j X D R S : PTm n) (h : Γ ⊢[PRAAx] realSourc
     Γ ⊢[PRAAx] realOrder constantF J (marginPoint S) (JData j X D R) := by
   apply order_from_envelope constantF J (marginPoint S) (JData j X D R) two
     (constant_regular _) (GaussianBinetLaplaceMomentImproper.regular j X D R h)
-  refine .allI ?_
+  ipra_enter with [cap := hCap] using [subst_le, PTm.subst_mul]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
@@ -197,8 +195,6 @@ theorem improper_order_with_cap (j X D R S : PTm n) (h : Γ ⊢[PRAAx] realSourc
   have hs : Δ ⊢[PRAAx] realSource (s X) zero (s D) zero (s R) :=
     by simpa only [Δ,s,Fm.shift,Syn.shift,GaussianLogGammaEulerResidualDomain.subst_source,
       ConciseIPRA.PTm.subst_zero] using h.shift
-  have cap : Δ ⊢[PRAAx] le (s X) (s S*s D) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul] using hCap.shift
   have positive := prefix_order_with_cap (s j) (s X) (s D) (s R) L (s S) hs (cutoff_contains_panel p (s j) (s D)) cap
   have raw := real_order_at constantF F m (prefixData (s j) (s X) (s D) (s R) L) (succ p) (succ p) positive
   have c := (constant_at (Γ := Δ) (succ p) m).eqTrans (constant_at p m).eqSymm

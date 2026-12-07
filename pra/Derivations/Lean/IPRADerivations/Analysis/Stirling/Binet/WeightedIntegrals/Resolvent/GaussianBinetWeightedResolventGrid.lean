@@ -158,11 +158,9 @@ theorem finite_identity (A B D sign M : PTm n) (h : Γ ⊢[PRAAx] source A D sig
   let w := weight M
   let v : PTm n := qnegative qone
   have rows_eq : Γ ⊢[PRAAx] termsEqual rowBody affineBody M (gridData A B D sign M) (pairT c x) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h] using [source, GaussianRightHalfPlaneArgument.source]
     let s (z : PTm n) := Syn.shift z
     let Δ := lt (var 0) (s M) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] source (s A) (s D) (s sign) := by
-      simpa [Δ,s,Fm.shift,Syn.shift,source,GaussianRightHalfPlaneArgument.source] using h.shift.wk
     have hm : Δ ⊢[PRAAx] le one (s M) := (Order.shift_one_le hM).wk
     have right := (affine_at (Γ := Δ) (var 0) (coefficient (s A) (s B) (s D) (s sign))
       (reciprocalData (s A) (s B) (s D) (s sign) zero (s M))).eqTrans

@@ -98,12 +98,9 @@ theorem laplace_equivalent (f : PR 2) (x A R : PTm n) (h : Γ ⊢[PRAAx] source 
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 4)
     (GaussianBinetLaplaceMomentNamed.name_regular f x A zero h.andE₁)
     (GaussianBinetLaplaceNamed.name_regular f x A R (.andI h.andE₁ hR))
-  refine .allI ?_
+  ipra_enter with [hs := h, hr := hR] using [GaussianNamedGammaPositiveLower.subst_source, subst_le,
+    GaussianNamedRightHalfPlane.subst_radius]
   let s (t : PTm n) := Syn.shift t
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source f (s x) (s A) := by
-    simpa only [s,Fm.shift,Syn.shift,GaussianNamedGammaPositiveLower.subst_source] using h.shift
-  have hr : Γ.map Fm.shift ⊢[PRAAx] le (radius f (s x)) (s R) := by
-    simpa only [s,Fm.shift,Syn.shift,subst_le,GaussianNamedRightHalfPlane.subst_radius] using hR.shift
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,s,GaussianBinetLaplaceMomentNamed.subst_data,
     GaussianNamedRightHalfPlaneLift.subst_data,LeanProofs.IPRA.PTm.subst_num,ConciseIPRA.PTm.subst_zero] using
     observations f (var 0) (s x) (s A) (s R) hs hr

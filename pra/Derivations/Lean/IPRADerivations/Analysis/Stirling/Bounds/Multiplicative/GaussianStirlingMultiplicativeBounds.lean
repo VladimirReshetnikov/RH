@@ -54,9 +54,7 @@ private theorem frac_canonical (p q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
 
 private theorem axis_of_real (f : PR 2) (x : PTm n) (hr : Γ ⊢[PRAAx] realSamples f x) :
     Γ ⊢[PRAAx] GaussianRealNameExponentialInjectivity.axisSamples f x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] realSamples f (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using hr.shift
+  ipra_enter with [hs := hr]
   exact (GaussianSignedNameExponentialOrder.real_sample_at f (Syn.shift x) (var 0) hs).andE₂
 
 theorem remainder_real (a b x : PTm n) (hs : Γ ⊢[PRAAx] source a b) :

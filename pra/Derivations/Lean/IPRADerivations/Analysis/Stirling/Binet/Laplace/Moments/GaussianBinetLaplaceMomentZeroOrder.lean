@@ -101,10 +101,8 @@ private theorem agreement (X D R T A C E : PTm n) (h : Γ ⊢[PRAAx] source X ze
   let Δ := Γ.map Fm.shift
   have hs : Δ ⊢[PRAAx] source (s X) zero (s D) zero (s R) (s T) (s A) (s C) (s E) := by
     simpa only [Δ,s,Fm.shift,Syn.shift,GaussianBinetLaplaceStrip.subst_source,ConciseIPRA.PTm.subst_zero] using h.shift
-  refine .allI (.impI ?_)
+  ipra_enter [ht]
   let t : PTm (n+1) := var 0
-  have ht : (GaussianCompactRiemannName.inside (s E+s A) (s C) (s E) t)::Δ ⊢[PRAAx]
-      GaussianCompactRiemannName.inside (s E+s A) (s C) (s E) t := Prf.hyp0
   have ih := (tag_inside t (s A) (s C) (s E) (s T) hs.andE₂.andE₁.wk hs.andE₂.andE₂.wk ht).andE₂
   simpa only [GaussianCompactClientIndependence.localAgreement,GaussianCompactClientIndependence.agreementBody,
     GaussianBinetLaplaceMomentFloor.subst_fixedData,GaussianCompactRiemannName.subst_sampleData,
@@ -154,12 +152,10 @@ theorem improper_equivalent (X D R : PTm n) (h : Γ ⊢[PRAAx] realSource X zero
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 6)
     (GaussianBinetLaplaceMomentImproper.regular zero X D R h)
     (GaussianBinetLaplaceImproperName.regular X zero D zero R h)
-  refine .allI ?_
+  ipra_enter with [hs := h] using [GaussianLogGammaEulerResidualDomain.subst_source,
+    ConciseIPRA.PTm.subst_zero]
   let s (z : PTm n) := Syn.shift z
   let Δ := Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] realSource (s X) zero (s D) zero (s R) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,GaussianLogGammaEulerResidualDomain.subst_source,
-      ConciseIPRA.PTm.subst_zero] using h.shift
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Δ,s,Syn.shift,
     GaussianBinetLaplaceMomentImproper.subst_data,GaussianBinetLaplaceImproperName.subst_data,
     ConciseIPRA.PTm.subst_zero,LeanProofs.IPRA.PTm.subst_num] using

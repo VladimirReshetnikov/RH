@@ -93,14 +93,11 @@ theorem grid_distance (p q M T H J X Y D sign R K : PTm n)
   let x := rowData q M T H J X Y D sign
   let y := rowData p M T H J X Y D sign
   have rows : Γ ⊢[PRAAx] termsDistance rowBody rowBody M x y (cost K T) (unit p) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [zs := hz, ks := hK, cs := hpq]
     let s (z : PTm n) := Syn.shift z
     let Δ := lt (var 0) (s M) :: Γ.map Fm.shift
-    have zs : Δ ⊢[PRAAx] source (s X) (s Y) (s D) (s sign) (s R) := by simpa [Δ,s,Fm.shift,Syn.shift] using hz.shift.wk
     have ms : Δ ⊢[PRAAx] le one (s M) := (Order.shift_one_le hM).wk
     have js : Δ ⊢[PRAAx] le one (s J) := (Order.shift_one_le hJ).wk
-    have ks : Δ ⊢[PRAAx] le (s D) (s K*s X) := by simpa [Δ,s,Fm.shift,Syn.shift] using hK.shift.wk
-    have cs : Δ ⊢[PRAAx] le (s p) (s q) := by simpa [Δ,s,Fm.shift,Syn.shift] using hpq.shift.wk
     simpa only [Δ,s,x,y,Syn.shift,subst_rowData,subst_cost,GaussianCoefficientNameBounds.subst_unit] using
       grid_cell (var 0) (s p) (s q) (s M) (s T) (s H) (s J) (s X) (s Y) (s D) (s sign) (s R) (s K)
         zs ms (le_of_lt Prf.hyp0) js ks cs
@@ -117,16 +114,13 @@ theorem prefix_distance (p q k I M T X Y D sign R K : PTm n)
   let x := frozenData q M T k zero X Y D sign
   let y := frozenData p M T k zero X Y D sign
   have rows : Γ ⊢[PRAAx] termsDistance f f I x y (T*cost K T) (unit p) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [zs := hz, ks := hK, cs := hpq]
     let s (z : PTm n) := Syn.shift z
     let j : PTm (n+1) := var 0
     let Δ := lt j (s I) :: Γ.map Fm.shift
     let H := frozenPiNumerator (succ (zero+j)) (s k)
     let J := piDenominator (s k)
-    have zs : Δ ⊢[PRAAx] source (s X) (s Y) (s D) (s sign) (s R) := by simpa [Δ,s,Fm.shift,Syn.shift] using hz.shift.wk
     have ms : Δ ⊢[PRAAx] le one (s M) := (Order.shift_one_le hM).wk
-    have ks : Δ ⊢[PRAAx] le (s D) (s K*s X) := by simpa [Δ,s,Fm.shift,Syn.shift] using hK.shift.wk
-    have cs : Δ ⊢[PRAAx] le (s p) (s q) := by simpa [Δ,s,Fm.shift,Syn.shift] using hpq.shift.wk
     have rowRate := grid_distance (s p) (s q) (s M) (s T) H J (s X) (s Y) (s D) (s sign) (s R) (s K)
       zs ms (GaussianBinetKernelPi.denominator_positive (s k)) ks cs
     simpa only [Δ,s,j,f,x,y,Syn.shift,GaussianBinetSecondDecaySharedTail.subst_data,subst_cost,

@@ -94,24 +94,13 @@ theorem row_error (i s k I N E L M T X Y D sign R : PTm n)
   let x := transposedData s M T (frozenPiNumerator (succ i) k) (piDenominator k) X Y D sign R L N c
   let y := pairT i (kernelData s k N S c X Y D sign R)
   have rows : Γ ⊢[PRAAx] termsDistance transposedBody (rowBody matrix) m x y F H := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [zs := hz, is := hI, ss := hS, ns := hN, es := hE, ls := hmin, cs := hc, ts := hT,
+      ms := hM, ps := hP] using [S, one, two]
     let t (z : PTm n) := Syn.shift z
     let Δ := lt (var 0) (t m)::Γ.map Fm.shift
-    have zs : Δ ⊢[PRAAx] source (t X) (t Y) (t D) (t sign) (t R) := by simpa [Δ,t,Fm.shift,Syn.shift] using hz.shift.wk
-    have is : Δ ⊢[PRAAx] le (succ (t i)) (t I) := by simpa [Δ,t,Fm.shift,Syn.shift] using hI.shift.wk
-    have ss : Δ ⊢[PRAAx] le one (t D*t L) := by simpa [Δ,t,S,Fm.shift,Syn.shift,one] using hS.shift.wk
-    have ns : Δ ⊢[PRAAx] le one (t N) := by simpa [Δ,t,Fm.shift,Syn.shift,one] using hN.shift.wk
-    have es : Δ ⊢[PRAAx] le one (t E) := by simpa [Δ,t,Fm.shift,Syn.shift,one] using hE.shift.wk
-    have ls : Δ ⊢[PRAAx] le (two*((t D*t L)*t E)) (t N) := by simpa [Δ,t,Fm.shift,Syn.shift,two] using hmin.shift.wk
-    have cs : Δ ⊢[PRAAx] le one (cutoff (t N) (t D*t L) (t E)) := by
-      simpa [Δ,t,Fm.shift,Syn.shift,one] using hc.shift.wk
     have js : Δ ⊢[PRAAx] lt (var 0) (monus (t N) (cutoff (t N) (t D*t L) (t E))) := by
       simpa [Δ,t,m,c,S,Syn.shift] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (t m))
-    have ts : Δ ⊢[PRAAx] le (t T) (t s+t N) := by simpa [Δ,t,Fm.shift,Syn.shift] using hT.shift.wk
-    have ms : Δ ⊢[PRAAx] le ((num 10*t I+t D*t L)*t T) (t M) := by
-      simpa [Δ,t,Fm.shift,Syn.shift] using hM.shift.wk
-    have ps : Δ ⊢[PRAAx] le (unit (t s+t N)) (t M) := by simpa [Δ,t,Fm.shift,Syn.shift] using hP.shift.wk
-    simpa only [Δ,t,x,y,F,H,S,c,Syn.shift,GaussianBinetSecondWeightedSineTranspose.subst_transposedData,
+    simpa [Δ,t,x,y,F,H,S,c,Syn.shift,GaussianBinetSecondWeightedSineTranspose.subst_transposedData,
       GaussianBinetFrozenKernelRectangle.subst_data,GaussianBinetSineStripCut.subst_cutoff,
       subst_pairT,subst_frozenPiNumerator,subst_piDenominator,ConciseIPRA.PTm.subst_succ,
       PTm.subst_mul,subst_errorNumerator,GaussianCoefficientNameBounds.subst_unit] using

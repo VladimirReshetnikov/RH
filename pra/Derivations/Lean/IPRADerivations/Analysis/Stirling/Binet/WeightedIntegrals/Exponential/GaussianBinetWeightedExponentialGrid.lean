@@ -238,13 +238,12 @@ theorem finite_error (p N a b : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ �
   let W := rowDen p N
   have hW : Γ ⊢[PRAAx] le one W := positive_product _ _ (positive_product _ _ hN hN) (unit_positive p)
   have rows : Γ ⊢[PRAAx] localRows primitiveBody f N x y c E W := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [an := haN]
     let s (z : PTm n) := Syn.shift z
     let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
     have as' : Δ ⊢[PRAAx] le one (s a) := (Order.shift_one_le ha).wk
     have bs : Δ ⊢[PRAAx] le one (s b) := (Order.shift_one_le hb).wk
     have ns : Δ ⊢[PRAAx] le one (s N) := (Order.shift_one_le hN).wk
-    have an : Δ ⊢[PRAAx] le (s a) (s N) := by simpa [Δ,s,Fm.shift,Syn.shift] using haN.shift.wk
     have next := qsub_congr (primitive_at (Γ := Δ) (succ (var 0)) (s p) (s a) (s b) (s N))
       (primitive_at (var 0) (s p) (s a) (s b) (s N))
     have rr := (GaussianRationalFiniteSum.multiply_body_at (Γ := Δ) f (panelScale (s a) (s b) (s N)) (var 0)

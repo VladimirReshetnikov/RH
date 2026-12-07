@@ -132,15 +132,10 @@ theorem independent_rate (A B D sign H K C W x : PTm n)
   apply GaussianNamedLipschitzRate.independent_rate nameF nameF _ _ _ _ (observationCost A B D sign H W+two*H)
     hN (GaussianBinetStirlingRemainder.regular A (B+H) D sign x h)
     (GaussianBinetStirlingRemainder.regular A B D sign x h)
-  refine .allI ?_
+  ipra_enter with [h' := h, hk' := hK, hm' := hm, hc' := hsize, hs' := hs, hd' := hHD] using [source,
+    GaussianRightHalfPlaneArgument.source, one]
   let s (y : PTm n) := Syn.shift y
   let Δ := Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] source (s A) (s D) (s sign) := by simpa [s,Δ,Fm.shift,Syn.shift,source,GaussianRightHalfPlaneArgument.source] using h.shift
-  have hk' : Δ ⊢[PRAAx] le one (s K) := by simpa [s,Δ,Fm.shift,Syn.shift,one] using hK.shift
-  have hm' : Δ ⊢[PRAAx] le (s D) (s K*s A) := by simpa [s,Δ,Fm.shift,Syn.shift] using hm.shift
-  have hc' : Δ ⊢[PRAAx] le (s A+s B+s A+(s B+s H)) (s C*s D) := by simpa [s,Δ,Fm.shift,Syn.shift] using hsize.shift
-  have hs' : Δ ⊢[PRAAx] smallStep (s H) (s K) (s C) (s D) := by simpa [s,Δ,Fm.shift,Syn.shift] using hs.shift
-  have hd' : Δ ⊢[PRAAx] le (s H) (s D) := by simpa [s,Δ,Fm.shift,Syn.shift] using hHD.shift
   have hw' : Δ ⊢[PRAAx] bounded (offset (s A) (s B) (s D) (s sign)) (s W) one :=
     by simpa [s,Δ,Fm.shift,Syn.shift,one] using hw.shift
   simpa [s,Δ,diagonalEnvelope,Syn.shift,leadingNumerator,leadingDenominator,observationCost,quadraticCost,

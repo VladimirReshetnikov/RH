@@ -75,13 +75,10 @@ private theorem integer_observation (X D L E p : PTm n)
 theorem integer_cutoff_envelope (X D L E : PTm n)
     (hX : Γ ⊢[PRAAx] le one X) (hD : Γ ⊢[PRAAx] le one D) (hE : Γ ⊢[PRAAx] le one E) :
     Γ ⊢[PRAAx] envelope (X*(D*L*E)) (D*E) one (unit L) two := by
-  refine .allI ?_
+  ipra_enter with [dx := hD, ex := hE, xx := hX] using [one]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
-  have dx : Δ ⊢[PRAAx] le one (s D) := by simpa [Fm.shift,Syn.shift,s,Δ,one] using hD.shift
-  have ex : Δ ⊢[PRAAx] le one (s E) := by simpa [Fm.shift,Syn.shift,s,Δ,one] using hE.shift
-  have xx : Δ ⊢[PRAAx] le one (s X) := by simpa [Fm.shift,Syn.shift,s,Δ,one] using hX.shift
   have hp := unit_positive (Γ := Δ) p
   have hl := unit_positive (Γ := Δ) (s L)
   have hx := unit_positive (Γ := Δ) (s X*s L)

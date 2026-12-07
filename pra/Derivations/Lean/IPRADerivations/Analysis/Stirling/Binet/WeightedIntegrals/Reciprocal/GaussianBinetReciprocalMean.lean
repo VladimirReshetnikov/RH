@@ -76,14 +76,12 @@ theorem finite_mean_distance (A B D neg k M : PTm n) (h : Γ ⊢[PRAAx] source A
   have hE : Γ ⊢[PRAAx] le one E := positive_product _ _
     (le_trans h.andE₁.andE₁ (le_add_right _ _)) (le_trans h.andE₁.andE₁ (le_add_right _ _))
   apply mean_error rowBody M (data A B D neg k M) _ (D*D) E hM hE
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hm := hM, he := hE] using [E, one]
   let sh (v : PTm n) := Syn.shift v
   let Δ := lt (var 0) (sh M) :: Γ.map Fm.shift
   have hs : Δ ⊢[PRAAx] source (sh A) (sh D) (sh neg) :=
     by simpa [Δ,sh,Fm.shift,Syn.shift,source,GaussianRightHalfPlaneArgument.source] using h.shift.wk
-  have hm : Δ ⊢[PRAAx] le one (sh M) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hM.shift.wk
   let e := (sh A+sh k*sh D)*(sh A+(sh k+one)*sh D)
-  have he : Δ ⊢[PRAAx] le one e := by simpa [e,E,Δ,sh,Fm.shift,Syn.shift,one] using hE.shift.wk
   have near := tag_distance (sh A) (sh B) (sh D) (sh neg) (sh k) (sh M) (var 0) hs hm (le_of_lt Prf.hyp0)
   have rev := GaussianRationalDistanceOrder.distance_symmetric _ _ (sh D*sh D) e he near
   simpa only [slopeRows, GaussianRationalRiemannRefinement.constant_entry, sh, Δ, E, e, Syn.shift,

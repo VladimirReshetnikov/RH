@@ -111,7 +111,7 @@ theorem prefix_error (q k N M T X Y D sign R K : PTm n)
   let x := frozenData q M T k zero X Y D sign
   let y := data q k M T X Y D sign R K
   have rows : Γ ⊢[PRAAx] termsDistance frozenBody body N x y (T*cost K T) (unit q) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [ks := hk]
     let s (v : PTm n) := Syn.shift v
     let j : PTm (n+1) := var 0
     let Δ := lt j (s N)::Γ.map Fm.shift
@@ -120,7 +120,6 @@ theorem prefix_error (q k N M T X Y D sign R K : PTm n)
     have hs : Δ ⊢[PRAAx] source (s X) (s Y) (s D) (s sign) (s R) :=
       by simpa [Δ,s,Fm.shift,Syn.shift] using hz.shift.wk
     have ms : Δ ⊢[PRAAx] le one (s M) := (Order.shift_one_le hm).wk
-    have ks : Δ ⊢[PRAAx] le (s D) (s K*s X) := by simpa [Δ,s,Fm.shift,Syn.shift] using hk.shift.wk
     have js : Δ ⊢[PRAAx] le one J := GaussianBinetKernelPi.denominator_positive (s k)
     have row := GaussianBinetSecondWeightedSineGrid.grid_error (s q) (s M) (s T) H J
       (s X) (s Y) (s D) (s sign) (s R) (s K) hs ms js ks

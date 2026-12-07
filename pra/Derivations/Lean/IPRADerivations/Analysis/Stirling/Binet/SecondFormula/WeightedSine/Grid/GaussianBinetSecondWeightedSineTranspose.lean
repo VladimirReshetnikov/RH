@@ -120,12 +120,10 @@ private theorem column_weighted_at (r p k i M T X Y D sign R L N cut : PTm n)
   let x := GaussianBinetSineDampedQuadrature.data (p+N) (realNumerator k i) (realDenominator k) (S*j) N S T M
   have pos : Γ ⊢[PRAAx] le one j := le_trans hcut (le_add_right cut r)
   have terms : Γ ⊢[PRAAx] termsEqual (columnBody matrix) (multiplyBody f) M (pairT r d) (pairT e x) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hp := pos] using [j, one]
     let s (v : PTm n) := Syn.shift v
     let a : PTm (n+1) := var 0
     let Δ := lt a (s M)::Γ.map Fm.shift
-    have hp : Δ ⊢[PRAAx] le one (s cut+s r) := by
-      simpa [Δ,s,j,Fm.shift,Syn.shift,one] using pos.shift.wk
     let d' := data (s p) (s M) (s T) (frozenPiNumerator (s i) (s k)) (piDenominator (s k))
       (s X) (s Y) (s D) (s sign) (s R) (s L) (s N) (s cut)
     let S' := s D*s L
@@ -140,7 +138,7 @@ private theorem column_weighted_at (r p k i M T X Y D sign R L N cut : PTm n)
       (s sign) (s T*a) (s M) (s R) (s T) (s L) (s N) hp
     have row := GaussianBinetSineDampedQuadrature.row_at (Γ := Δ) a (s p+s N) X' D' A' (s N) S' (s T) (s M)
     have rhs := (multiply_body_at (Γ := Δ) f e' a x').eqTrans (qmul_congr (.eqRefl _) row)
-    simpa only [termsEqual,s,a,Δ,d,d',H,J,S,e,e',x,x',j,A',X',D',S',Syn.shift,subst_pairT,subst_data,subst_damping,
+    simpa [termsEqual,s,a,Δ,d,d',H,J,S,e,e',x,x',j,A',X',D',S',Syn.shift,subst_pairT,subst_data,subst_damping,
       GaussianBinetBoseFrozenMatrix.subst_frozenPiNumerator,GaussianBinetBoseFrozenMatrix.subst_piDenominator,
       subst_realNumerator,subst_realDenominator,
       GaussianBinetSineDampedQuadrature.subst_data,PTm.subst_mul,PTm.subst_add] using

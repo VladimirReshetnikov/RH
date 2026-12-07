@@ -112,14 +112,11 @@ theorem proper (f g : PR 2) (x y M j : PTm n)
     (hf : Γ ⊢[PRAAx] source f x M) (hg : Γ ⊢[PRAAx] source g y M)
     (he : Γ ⊢[PRAAx] crossEquivalent f g x y) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) (nameF g) (data x M j) (data y M j) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := hf, ht := hg, hei := he]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
-  have hs : Δ ⊢[PRAAx] source f (sh x) (sh M) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift.shift
-  have ht : Δ ⊢[PRAAx] source g (sh y) (sh M) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hg.shift.shift
-  have hei : Δ ⊢[PRAAx] crossEquivalent f g (sh x) (sh y) := by simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.shift
   have h := late_observations f g p q (clock p (sh M) (sh j)) (clock q (sh M) (sh j))
     (sh x) (sh y) (sh M) (sh j) hs ht hei (le_refl _) (le_refl _)
   simpa only [crossEquivalent,subst_data,Syn.shift,sh,p,q,Δ] using
@@ -152,12 +149,9 @@ theorem frozen_observations (f : PR 2) (p q s k x M j : PTm n)
 theorem frozen_rate (f : PR 2) (s k x M j : PTm n)
     (h : Γ ⊢[PRAAx] source f x M) (hk : Γ ⊢[PRAAx] le (clock s M j) k) :
     Γ ⊢[PRAAx] independentRate (nameF f) J (data x M j) (frozenData f k x j) one (unit s) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h, hks := hk]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  have hs : Δ ⊢[PRAAx] source f (sh x) (sh M) := by simpa [Δ,sh,Fm.shift,Syn.shift] using h.shift.shift
-  have hks : Δ ⊢[PRAAx] le (clock (sh s) (sh M) (sh j)) (sh k) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hk.shift.shift
   simpa only [independentRate,subst_data,subst_frozenData,GaussianCoefficientNameBounds.subst_unit,one,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift,sh,Δ] using
     frozen_observations f (var 1) (var 0) (sh s) (sh k) (sh x) (sh M) (sh j) hs hks

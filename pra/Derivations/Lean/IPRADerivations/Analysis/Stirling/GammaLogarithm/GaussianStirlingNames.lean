@@ -83,7 +83,7 @@ theorem constant_real (x : PTm n) (hc : Γ ⊢[PRAAx] canonical x) (hr : Γ ⊢[
 theorem multiply_real (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] realSamples f x) (hg : Γ ⊢[PRAAx] realSamples g y) :
     Γ ⊢[PRAAx] realSamples (multiplyF f g) (multiplyData f g x y) := by
-  refine .allI ?_
+  ipra_enter with [hF := hf, hG := hg]
   let X := Syn.shift x
   let Y := Syn.shift y
   let Δ := Γ.map Fm.shift
@@ -91,8 +91,6 @@ theorem multiply_real (f g : PR 2) (x y : PTm n)
   let s := GaussianFastValueCut.exponent (multiplyModulus f g X Y) p
   let a := ap2 f s X
   let b := ap2 g s Y
-  have hF : Δ ⊢[PRAAx] realSamples f X := by simpa [Fm.shift,Syn.shift,Δ,X] using hf.shift
-  have hG : Δ ⊢[PRAAx] realSamples g Y := by simpa [Fm.shift,Syn.shift,Δ,Y] using hg.shift
   have read : Δ ⊢[PRAAx] ap2 (multiplyF f g) p (multiplyData f g X Y) ≐ qmul a b :=
     (multiply_at f g X Y p).eqTrans (GaussianExponentialReference.recode_fixed _ (qmul_canonical _ _))
   have real := axis_congr read.eqSymm (axis_multiply a b
@@ -102,12 +100,10 @@ theorem multiply_real (f g : PR 2) (x y : PTm n)
 theorem add_real (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] realSamples f x) (hg : Γ ⊢[PRAAx] realSamples g y) :
     Γ ⊢[PRAAx] realSamples (addF f g) (addData x y) := by
-  refine .allI ?_
+  ipra_enter with [hF := hf, hG := hg]
   let X := Syn.shift x
   let Y := Syn.shift y
   let Δ := Γ.map Fm.shift
-  have hF : Δ ⊢[PRAAx] realSamples f X := by simpa [Fm.shift,Syn.shift,Δ,X] using hf.shift
-  have hG : Δ ⊢[PRAAx] realSamples g Y := by simpa [Fm.shift,Syn.shift,Δ,Y] using hg.shift
   simpa [realSamples,Syn.shift,Δ,X,Y] using
     GaussianRealExponentialPositiveIncrement.sum_real_at f g (var 0) X Y hF hG
 

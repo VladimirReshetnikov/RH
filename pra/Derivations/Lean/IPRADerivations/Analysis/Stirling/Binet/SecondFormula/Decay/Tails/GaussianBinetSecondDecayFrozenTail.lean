@@ -181,22 +181,15 @@ theorem tail_bound_at (q N T k C r K X Y D sign : PTm n)
     (hq : Γ ⊢[PRAAx] le (clockFloor N T (succ (C+r)) k) (unit q)) :
     Γ ⊢[PRAAx] bounded (GaussianRationalFiniteSum.sum body r (data_at q N T k C X Y D sign)) (num 11*K) C := by
   have rows : Γ ⊢[PRAAx] rowBounds body (data_at q N T k C X Y D sign) (num 11*K) C r := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [sz := hz, sk := hK, sn := hn, sq := hq] using [source,
+      GaussianRightHalfPlaneArgument.source, subst_le, subst_mesh, ConciseIPRA.PTm.subst_succ, PTm.subst_add,
+      subst_clockFloor, GaussianCoefficientNameBounds.subst_unit]
     let s (z : PTm n) := Syn.shift z
     let i : PTm (n+1) := var 0
     let Δ := lt i (s r) :: Γ.map Fm.shift
     let m := succ (s C+i)
     let M := succ (s C+s r)
-    have sz : Δ ⊢[PRAAx] source (s X) (s D) (s sign) := by
-      simpa [Δ,s,Fm.shift,Syn.shift,source,GaussianRightHalfPlaneArgument.source] using hz.shift.wk
     have st : Δ ⊢[PRAAx] le one (s T) := (Order.shift_one_le hT).wk
-    have sk : Δ ⊢[PRAAx] le (s D) (s K*s X) := by simpa [Δ,s,Fm.shift,Syn.shift] using hK.shift.wk
-    have sn : Δ ⊢[PRAAx] le (mesh (s T) M (s k)) (s N) := by
-      simpa only [Δ,M,s,Fm.shift,Syn.shift,subst_le,subst_mesh,
-        ConciseIPRA.PTm.subst_succ,PTm.subst_add] using hn.shift.wk
-    have sq : Δ ⊢[PRAAx] le (clockFloor (s N) (s T) M (s k)) (unit (s q)) := by
-      simpa only [Δ,M,s,Fm.shift,Syn.shift,subst_le,subst_clockFloor,
-        ConciseIPRA.PTm.subst_succ,PTm.subst_add,GaussianCoefficientNameBounds.subst_unit] using hq.shift.wk
     have hi : Δ ⊢[PRAAx] le i (s r) := le_of_lt Prf.hyp0
     have order : Δ ⊢[PRAAx] le m M :=
       le_congr (succ_eq_add_one _).eqSymm (succ_eq_add_one _).eqSymm

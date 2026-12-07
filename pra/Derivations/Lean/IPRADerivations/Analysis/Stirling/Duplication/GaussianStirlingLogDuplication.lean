@@ -82,10 +82,8 @@ theorem power_axis (a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) :
   have hc : Γ ⊢[PRAAx] RationalGaussianEmbedding.axis c := RationalGaussianEmbedding.axis_add _ _ axis
     (RationalGaussianEmbedding.axis_negative _ RationalGaussianEmbedding.axis_one)
   have all := GaussianGaussMultiplicationHalfPower.exponent_real c two hc
-  refine .allI ?_
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] GaussianSignedNameExponentialOrder.realSamples powerExponentF
-      (Syn.shift (powerExponentData a b)) := by
-    simpa only [Fm.shift,Syn.shift,GaussianSignedNameExponentialOrder.subst_realSamples,c,powerExponentF,powerExponentData] using all.shift
+  ipra_enter with [shifted := all] using [GaussianSignedNameExponentialOrder.subst_realSamples, c,
+    powerExponentF, powerExponentData]
   exact (GaussianSignedNameExponentialOrder.real_sample_at powerExponentF _ (var 0) shifted).andE₂
 
 set_option maxHeartbeats 1800000 in

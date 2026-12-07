@@ -142,7 +142,7 @@ theorem translated_rate (a b x : PTm n) (hs : Γ ⊢[PRAAx] source a b)
       (Δ ⊢[PRAAx] le one b) → (Δ ⊢[PRAAx] le one r) → (Δ ⊢[PRAAx] le r b) →
       (Δ ⊢[PRAAx] incrementRate i r b)) :
     Γ ⊢[PRAAx] translatedRate a b x (num 30) := by
-  refine .allI ?_
+  ipra_enter with [h := hs]
   let Δ := Γ.map Fm.shift
   let t : PTm (n+1) := var 0
   let a' := Syn.shift a
@@ -150,7 +150,6 @@ theorem translated_rate (a b x : PTm n) (hs : Γ ⊢[PRAAx] source a b)
   let x' := Syn.shift x
   let i := integerAnchor a' b' t
   let r := fractionNumerator a' b'
-  have h : Δ ⊢[PRAAx] source a' b' := by simpa [Δ,a',b',Fm.shift,Syn.shift] using hs.shift
   have pk := GaussianStirlingIntegerLimit.index_positive (Γ := Δ) t
   have twoSteps : Δ ⊢[PRAAx] le two (GaussianStirlingGlobalBounds.steps t) := by
     dsimp [GaussianStirlingGlobalBounds.steps]

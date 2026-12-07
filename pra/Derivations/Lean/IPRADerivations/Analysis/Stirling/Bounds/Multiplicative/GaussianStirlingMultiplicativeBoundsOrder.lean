@@ -138,17 +138,7 @@ theorem exponential_order (f g : PR 2) (x y : PTm n)
   have gR := GaussianExponentialRadiusIndependence.input_widen g V R y gV (le_add_right _ _)
   have support : Γ ⊢[PRAAx] GaussianNamedRealOrderEnvelope.envelope (nameF f) (nameF g)
       (data R x) (data R y) (two+two*factor R) := by
-    refine .allI ?_
-    have fs : Γ.map Fm.shift ⊢[PRAAx] RInput f (Syn.shift V) (Syn.shift x) := by
-      simpa [Fm.shift,Syn.shift] using fV.shift
-    have gs : Γ.map Fm.shift ⊢[PRAAx] RInput g (Syn.shift V) (Syn.shift y) := by
-      simpa [Fm.shift,Syn.shift] using gV.shift
-    have fsReal : Γ.map Fm.shift ⊢[PRAAx] realSamples f (Syn.shift x) := by
-      simpa [Fm.shift,Syn.shift] using fr.shift
-    have gsReal : Γ.map Fm.shift ⊢[PRAAx] realSamples g (Syn.shift y) := by
-      simpa [Fm.shift,Syn.shift] using gr.shift
-    have order : Γ.map Fm.shift ⊢[PRAAx] realOrder f g (Syn.shift x) (Syn.shift y) := by
-      simpa [Fm.shift,Syn.shift] using ho.shift
+    ipra_enter with [fs := fV, gs := gV, fsReal := fr, gsReal := gr, order := ho]
     simpa [GaussianNamedRealOrderEnvelope.envelope,sample,R,Syn.shift,two] using
       observation f g (Syn.shift V) (Syn.shift x) (Syn.shift y) (var 0) fs gs fsReal gsReal order
   have result := GaussianNamedRealOrderEnvelope.order_from_envelope _ _ _ _ _

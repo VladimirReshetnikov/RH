@@ -93,9 +93,8 @@ theorem sum_centered (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   let f := GaussianRationalParameterTelescope.forward polyBody
   have replace : Γ ⊢[PRAAx] sum body N N ≐ sum f N N := by
     apply GaussianRationalFiniteSum.sum_congr_bounded
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hn := hN] using [one]
     let Δ := lt (var 0) (Syn.shift N)::Γ.map Fm.shift
-    have hn : Δ ⊢[PRAAx] le one (Syn.shift N) := by simpa [Δ,Fm.shift,Syn.shift,one] using hN.shift.wk
     simpa only [Δ,f,Syn.shift,centered_at,GaussianRationalParameterTelescope.forward_at,poly_at] using
       (row (var 0) (Syn.shift N) hn).eqSymm
   have e : Γ ⊢[PRAAx] sum f N N ≐ qsub (poly N N) (poly zero N) := by

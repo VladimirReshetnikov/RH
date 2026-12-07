@@ -82,11 +82,9 @@ theorem named_floor (f : PR 2) (x M j : PTm n) (h : Γ ⊢[PRAAx] source f x M) 
     Γ ⊢[PRAAx] realOrder constantF (nameF f) (marginPoint (radius f x)) (data x M j) := by
   apply order_from_envelope constantF (nameF f) (marginPoint (radius f x)) (data x M j) two
     (constant_regular _) (name_regular f x M j h)
-  refine .allI ?_
+  ipra_enter with [hs := h] using [GaussianNamedRightHalfPlane.subst_source]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source f (s x) (s M) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,GaussianNamedRightHalfPlane.subst_source] using h.shift
   simpa only [envelope,Syn.shift,Δ,s,GaussianBinetLaplaceMomentPositive.subst_marginPoint,
     GaussianNamedRightHalfPlane.subst_radius,GaussianBinetLaplaceMomentNamed.subst_data,
     two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
