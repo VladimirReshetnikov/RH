@@ -151,13 +151,10 @@ private theorem finite_rows (p z h R B N H r : PTm n) (hz : Γ ⊢[PRAAx] source
   let y := pairT (ofGaussian h B) (GaussianBarnesCanonicalDerivativeTail.data z B N)
   have each : Γ ⊢[PRAAx] GaussianReciprocalSquareSumDistance.rows db mb N (errorNumerator R H)
       (B*B) (num 8) (unit p) x y := by
-    refine .allI ?_
+    ipra_enter with [hz' := hz, hw' := hw, hr' := hr]
     let sh (a : PTm n) := Syn.shift a
     let Δ := Γ.map Fm.shift
     let i : PTm (n+1) := var 0
-    have hz' : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh N) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hz.shift
-    have hw' : Δ ⊢[PRAAx] source (add (sh z) (sh h)) (sh R) (sh B) (sh N) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hw.shift
-    have hr' : Δ ⊢[PRAAx] rowRates (sh z) (sh h) (sh R) (sh B) (sh N) (sh H) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hr.shift
     have bound := row_distance (sh p) (sh z) (sh h) (sh R) (sh B) (sh N) (sh H) i hz' hw'
       (row_rate_at _ _ _ _ _ _ _ hr')
     have readA := (GaussianNamedFiniteSumFamily.term_at (Γ := Δ) L GaussianBarnesCanonicalFiniteLogRows.body i (sh p) _).eqTrans
@@ -230,12 +227,9 @@ theorem rate_of_rows (z h R B N H r : PTm n) (hz : Γ ⊢[PRAAx] source z R B N)
   have hF₂ := GaussianBarnesCanonicalFiniteLog.regular z R B N r hz
   have env : Γ ⊢[PRAAx] diagonalEnvelope (Diff S S) constantF (diffData x y) c (errorNumerator R H*r)
       (errorDenominator B N r) (num 14) := by
-    refine .allI ?_
+    ipra_enter with [hz' := hz, hw' := hw, hr' := hr]
     let sh (v : PTm n) := Syn.shift v
     let Δ := Γ.map Fm.shift
-    have hz' : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh N) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hz.shift
-    have hw' : Δ ⊢[PRAAx] source (add (sh z) (sh h)) (sh R) (sh B) (sh N) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hw.shift
-    have hr' : Δ ⊢[PRAAx] rowRates (sh z) (sh h) (sh R) (sh B) (sh N) (sh H) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hr.shift
     simpa only [diagonalEnvelope,Syn.shift,sh,Δ,x,y,c,GaussianNamedDifference.subst_data,
       GaussianBarnesCanonicalFiniteLogRows.subst_data,ComplexLogarithmRemainder.subst_add,subst_scaledValue,
       subst_errorNumerator,subst_errorDenominator,PTm.subst_mul,PTm.subst_num] using

@@ -160,10 +160,8 @@ theorem rate (z h R B H : PTm n) (hs : Γ ⊢[PRAAx] input z h R B H) :
       (GaussianBarnesCanonicalSecondDerivativeCofinal.regular _ _ _ hz)
   have env : Γ ⊢[PRAAx] diagonalEnvelope incrementF linearF (incrementData z h R B) (linearData z h R B)
       (errorNumerator H) (denominator R B) (observationCost R H) := by
-    refine .allI ?_
+    ipra_enter with [hh := hs]
     let sh (v : PTm n) := Syn.shift v
-    have hh : Γ.map Fm.shift ⊢[PRAAx] input (sh z) (sh h) (sh R) (sh B) (sh H) := by
-      simpa [Fm.shift,Syn.shift,sh] using hs.shift
     simpa only [diagonalEnvelope,Syn.shift,sh,subst_incrementData,subst_linearData,
       GaussianNamedLipschitzRate.subst_diagonalNumerator,GaussianNamedLipschitzRate.subst_diagonalDenominator,
       GaussianBarnesCanonicalSecondDerivativeStep.subst_errorNumerator,subst_denominator,subst_observationCost] using

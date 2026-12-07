@@ -153,12 +153,10 @@ theorem mass (q z R B r M : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
   let N := succ (previous M)
   let E := two*coefficientCap R M
   have entries : Γ ⊢[PRAAx] GaussianCoefficientUniformNorm.entryBounds C N (natCode E) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [source_shift := h] using [GaussianBarnesCanonicalLogCofinal.subst_source]
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh N) :: Γ.map Fm.shift
-    have source_shift : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by
-      simpa only [Δ, Fm.shift, Syn.shift, sh, GaussianBarnesCanonicalLogCofinal.subst_source] using h.shift.wk
     have idx : Δ ⊢[PRAAx] le i (previous (sh M)) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
     let e := monus (previous (sh M)) i
     have em : Δ ⊢[PRAAx] le e (previous (sh M)) := GaussianRationalMonicReconstruction.monus_le_left _ _

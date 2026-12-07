@@ -70,11 +70,9 @@ theorem row_regular (A B i : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[P
 
 theorem rows_regular (A B N : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] regularRows F body N (parameters A B) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [a := hA, b := hB] using [one]
   let sh (t : PTm n) := Syn.shift t
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have a : Δ ⊢[PRAAx] le one (sh A) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hA.shift.wk
-  have b : Δ ⊢[PRAAx] le one (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hB.shift.wk
   simpa only [Syn.shift,sh,Δ,subst_parameters] using
     GaussianGammaCompactCutoffSplit.point_data_congr F _ _ (row_at (sh A) (sh B) (var 0)).eqSymm
       (row_regular (sh A) (sh B) (var 0) a b)
@@ -103,15 +101,13 @@ private theorem exponential_row_at (A B i : PTm n) :
 private theorem equal_exponential_rows (A B N : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] equalRows (E F) constantF (exponentialBody F body) powerBody N
       (parameters A B) (GaussianBarnesCanonicalPolynomialShift.data (center A B) B) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [a := hA, b := hB] using [one]
   let sh (t : PTm n) := Syn.shift t
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have a : Δ ⊢[PRAAx] le one (sh A) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hA.shift.wk
-  have b : Δ ⊢[PRAAx] le one (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hB.shift.wk
   have e := row_exponential (sh A) (sh B) (var 0) a b
   have l := exponential_row_at (Γ := Δ) (sh A) (sh B) (var 0)
   have r := power_at (Γ := Δ) (var 0) (center (sh A) (sh B)) (sh B)
-  simpa only [Syn.shift,sh,Δ,subst_parameters,GaussianBarnesCanonicalThirdLogarithmRows.subst_center,
+  simpa [Syn.shift,sh,Δ,subst_parameters,GaussianBarnesCanonicalThirdLogarithmRows.subst_center,
     GaussianBarnesCanonicalPolynomialShift.subst_data] using
     GaussianGammaCompactCutoffAlignment.cross_data_congr (E F) constantF _ _ _ _ l.eqSymm r.eqSymm e
 

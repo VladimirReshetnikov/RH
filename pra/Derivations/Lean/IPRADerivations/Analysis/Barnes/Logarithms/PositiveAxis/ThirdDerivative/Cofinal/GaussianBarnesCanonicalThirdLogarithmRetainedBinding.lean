@@ -114,14 +114,11 @@ theorem binding (A B R : PTm n) (hA : Γ ⊢[PRAAx] le one A)
   have reg : Γ ⊢[PRAAx] pointCN nameF (data A B R) := add_fast _ _ _ _
     (constant_regular _) (GaussianBarnesCanonicalHigherDerivative.regular _ _ _ _ h)
   apply cross_of_diagonal_rate _ _ _ _ (num 4) (GaussianBarnesCanonicalThirdLogarithmCofinal.regular _ _ (.andI hA h.andE₁)) reg
-  refine .allI ?_
+  ipra_enter with [ha := hA, hd := h] using [one, GaussianBarnesCanonicalLogCofinal.subst_source,
+    GaussianBarnesCanonicalThirdLogarithmRows.subst_center]
   let a := Syn.shift A
   let b := Syn.shift B
   let r := Syn.shift R
-  have ha : Γ.map Fm.shift ⊢[PRAAx] le one a := by simpa [Fm.shift,Syn.shift,a,one] using hA.shift
-  have hd : Γ.map Fm.shift ⊢[PRAAx] disk (center a b) r b := by
-    simpa only [Fm.shift,Syn.shift,a,b,r,GaussianBarnesCanonicalLogCofinal.subst_source,
-      GaussianBarnesCanonicalThirdLogarithmRows.subst_center] using h.shift
   simpa only [diagonalRate,Syn.shift,a,b,r,subst_data,GaussianBarnesCanonicalThirdLogarithmCofinal.subst_data,
     LeanProofs.IPRA.PTm.subst_num] using diagonal_at (var 0) a b r ha hd
 

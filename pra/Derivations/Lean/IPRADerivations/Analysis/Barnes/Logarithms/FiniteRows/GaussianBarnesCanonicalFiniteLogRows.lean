@@ -70,10 +70,9 @@ theorem body_at (i z R B N : PTm n) : Γ ⊢[PRAAx]
 
 theorem rows_regular (z R B N r : PTm n) (h : Γ ⊢[PRAAx] source z R B N) :
     Γ ⊢[PRAAx] regularRows rowF body r (parameters z R B N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh N) := by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
   have rr := GaussianBarnesCanonicalLogFactor.regular (sh z) (sh R) (sh B) (succ (sh N+var 0))
     (row_source (sh z) (sh R) (sh B) (sh N) (var 0) hs)
   simpa only [Syn.shift,sh,Δ,subst_parameters] using
@@ -122,10 +121,9 @@ theorem observations (p z R B N r : PTm n) (h : Γ ⊢[PRAAx] source z R B N) :
   let U := unit s
   have hU : Γ ⊢[PRAAx] le one U := unit_positive s
   have rows : Γ ⊢[PRAAx] termsDistance b GaussianBarnesCanonicalLogRoundedTail.body r (pairT s x) y one U := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h]
     let sh (a : PTm n) := Syn.shift a
     let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh N) := by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
     have hv : Δ ⊢[PRAAx] le (scaleClock (sh s) (sh N+sh r)) (sh v) := by
       simpa only [Syn.shift,sh,v,PTm.subst_add,GaussianNamedNaturalScale.subst_clock] using
         (le_add_left (Γ := Δ) (scaleClock (sh s) (sh N+sh r)) (sh c))
@@ -150,10 +148,8 @@ theorem finite_cross (z R B N r : PTm n) (h : Γ ⊢[PRAAx] source z R B N) :
   apply GaussianNameRingLaws.equivalent_of_envelope nameF finiteF (data z R B N r) (finiteData z R B N r) two
     (GaussianNamedFiniteSumFamily.regular rowF body r _ (rows_regular z R B N r h))
     (GaussianBarnesCanonicalFiniteLog.regular z R B N r h)
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let sh (a : PTm n) := Syn.shift a
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh N) := by
-    simpa [Fm.shift,Syn.shift,sh] using h.shift
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,sh,subst_data,
     GaussianBarnesCanonicalFiniteLog.subst_data,two,one,PTm.subst_succ,PTm.subst_zero] using
       observations (var 0) (sh z) (sh R) (sh B) (sh N) (sh r) hs

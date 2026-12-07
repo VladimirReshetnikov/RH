@@ -61,14 +61,12 @@ theorem row_bound (A B i : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hi : Γ ⊢[PRA
 
 private theorem rows_bounded (A B N : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] rowsBounded body N gain (GaussianBarnesCanonicalHigherTail.data (center A B) B (succ N) zero) := by
-  refine .allI ?_
+  ipra_enter with [aPos := hA, bPos := hB] using [one]
   let a := Syn.shift A
   let b := Syn.shift B
   let m := Syn.shift N
   let i : PTm (n+1) := var 0
   let Δ := Γ.map Fm.shift
-  have aPos : Δ ⊢[PRAAx] le one a := by simpa [Δ,Fm.shift,Syn.shift,a,one] using hA.shift
-  have bPos : Δ ⊢[PRAAx] le one b := by simpa [Δ,Fm.shift,Syn.shift,b,one] using hB.shift
   have eq : Δ ⊢[PRAAx] succ m+i ≐ succ (m+i) := by ipra_ring
   have idx : Δ ⊢[PRAAx] le one (succ m+i) := le_trans (zero_lt_succ m) (le_add_right _ _)
   have e := (body_at (Γ := Δ) (center a b) b (succ m) zero i).eqTrans

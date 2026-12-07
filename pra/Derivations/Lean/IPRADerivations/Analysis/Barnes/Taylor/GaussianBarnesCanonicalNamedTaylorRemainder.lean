@@ -122,12 +122,10 @@ theorem remainder_cross (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B
     Γ ⊢[PRAAx] crossEquivalent remainderF nameF (remainderData z h R B k) (data z h B k H) := by
   apply GaussianNameRingLaws.equivalent_of_envelope remainderF nameF (remainderData z h R B k) (data z h B k H)
     (sampleCost k+k) (remainder_regular z h R B k H hs) (regular z h R B k H hs)
-  refine .allI ?_
+  ipra_enter with [h' := hs]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
-  have h' : Δ ⊢[PRAAx] source (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift
   have near := remainder_finite_error p (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) h'
   have other := analytic_finite_error p (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) h'
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,sh,p,subst_data,subst_sampleCost,
@@ -155,7 +153,7 @@ private theorem remainder_slack (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source
     (hH : Γ ⊢[PRAAx] le H B) :
     Γ ⊢[PRAAx] GaussianNamedConstantRateFromSlack.sampleSlack remainderF (remainderData z h R B k) qzero
       (boundNumerator R H) (boundDenominator B k) (sampleCost k) := by
-  refine .allI ?_
+  ipra_enter with [h' := hs, hH' := hH]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
@@ -163,9 +161,6 @@ private theorem remainder_slack (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source
   let finite := finiteRemainder p (sh z) (sh h) (sh B) (sh k)
   let A := boundNumerator (sh R) (sh H)
   let D := boundDenominator (sh B) (sh k)
-  have h' : Δ ⊢[PRAAx] source (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift
-  have hH' : Δ ⊢[PRAAx] le (sh H) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hH.shift
   have first := remainder_finite_error p (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) h'
   have second : Δ ⊢[PRAAx] distanceBounded finite qzero A D :=
     bound_congr (GaussianRationalReconstruction.qsub_zero_right finite (qadd_canonical _ _)).eqSymm (.eqRefl _) (.eqRefl _)

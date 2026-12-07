@@ -79,10 +79,8 @@ theorem regular (z B N : PTm n) : Γ ⊢[PRAAx] pointCN derivativeF (derivativeD
 
 theorem head_samples_bound (z R B N : PTm n) (hz : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] sampleBound Head (headData z R B N) (GaussianBarnesCanonicalHead.cap R zero N) := by
-  refine .allI ?_
+  ipra_enter with [hs := hz]
   let sh (x : PTm n) := Syn.shift x
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) := by
-    simpa [Fm.shift,Syn.shift,sh] using hz.shift
   simpa only [sampleBound,Syn.shift,sh,GaussianBarnesCanonicalHead.headData,
     GaussianBarnesCanonicalHead.subst_data,GaussianBarnesCanonicalHead.subst_cap,
     ConciseIPRA.PTm.subst_zero] using

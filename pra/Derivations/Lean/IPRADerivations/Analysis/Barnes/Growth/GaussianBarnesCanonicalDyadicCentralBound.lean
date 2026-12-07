@@ -95,18 +95,15 @@ theorem tail_samples (z R B : PTm n) (hz : Γ ⊢[PRAAx] source z R B) :
 
 private theorem constant_samples (x A : PTm n) (h : Γ ⊢[PRAAx] bounded x A one) :
     Γ ⊢[PRAAx] sampleBound constantF x A := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift x) (Syn.shift A) one := by
-    simpa [Fm.shift,Syn.shift,one] using h.shift
+  ipra_enter with [hs := h] using [one]
   simpa only [sampleBound,Syn.shift] using bound_congr (constant_at (var 0) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _) hs
 
 private theorem widen_samples (f : PR 2) (x A C : PTm n)
     (hA : Γ ⊢[PRAAx] le A C) (h : Γ ⊢[PRAAx] sampleBound f x A) : Γ ⊢[PRAAx] sampleBound f x C := by
-  refine .allI ?_
+  ipra_enter with [hAs := hA]
   let sh (v : PTm n) := Syn.shift v
   have hs : Γ.map Fm.shift ⊢[PRAAx] sampleBound f (sh x) (sh A) :=
     by simpa [Fm.shift,sh,Syn.shift] using h.shift
-  have hAs : Γ.map Fm.shift ⊢[PRAAx] le (sh A) (sh C) := by simpa [Fm.shift,sh,Syn.shift] using hA.shift
   simpa only [sampleBound,sh,Syn.shift] using
     bounded_radius_mono_one hAs (sample_bound_at f (sh x) (sh A) (var 0) hs)
 

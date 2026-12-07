@@ -78,10 +78,8 @@ theorem regular (DP : PR 2) (z R B d : PTm n) (hs : Γ ⊢[PRAAx] source z R B)
 
 theorem prefactor_samples_bound (z R B : PTm n) (hs : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] sampleBound P (pd z B) (Pcap R) := by
-  refine .allI ?_
+  ipra_enter with [hh := hs]
   let sh (x : PTm n) := Syn.shift x
-  have hh : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) := by
-    simpa [Fm.shift,Syn.shift,sh] using hs.shift
   simpa only [sampleBound,Syn.shift,sh,GaussianBarnesCanonicalPrefactor.subst_data,
     GaussianBarnesCanonicalDiskBound.subst_prefactorBound] using
     GaussianBarnesCanonicalDiskBound.prefactor_sample_bound (var 0) (sh z) (sh R) (sh B) hh

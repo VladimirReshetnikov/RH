@@ -47,14 +47,10 @@ theorem finite_equal (z w B D N m : PTm n)
     Γ ⊢[PRAAx] value z B N m ≐ value w D N m := by
   apply GaussianRationalFiniteSum.sum_congr_bounded body body m
     (GaussianBarnesCanonicalDerivativeTail.data z B N) (GaussianBarnesCanonicalDerivativeTail.data w D N)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hb := hB, hd := hD, eq := he]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
-  have hb : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hB.shift.wk
-  have hd : Δ ⊢[PRAAx] le one (sh D) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hD.shift.wk
-  have eq : Δ ⊢[PRAAx] ofGaussian (sh z) (sh B) ≐ ofGaussian (sh w) (sh D) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.wk
   have rows := row_equal (sh z) (sh w) (sh B) (sh D) (succ (sh N+i)) hb hd (zero_lt_succ _) eq
   simpa only [termsEqual,GaussianBarnesCanonicalDerivativeTail.subst_data,Syn.shift,sh,Δ,i] using
     (body_at (sh z) (sh B) (sh N) i).eqTrans (rows.eqTrans (body_at (sh w) (sh D) (sh N) i).eqSymm)
@@ -71,12 +67,8 @@ theorem proper (z w R B D : PTm n) (hz : Γ ⊢[PRAAx] source z R B) (hw : Γ �
     Γ ⊢[PRAAx] crossEquivalent nameF nameF (data z R B) (data w R D) := by
   apply equal_samples_cross nameF nameF _ _
     (GaussianBarnesCanonicalDerivativeCofinal.regular z R B hz) (GaussianBarnesCanonicalDerivativeCofinal.regular w R D hw)
-  refine .allI ?_
+  ipra_enter with [hb := hz.andE₁, hd := hw.andE₁, eq := he]
   let sh (u : PTm n) := Syn.shift u
-  have hb : Γ.map Fm.shift ⊢[PRAAx] le one (sh B) := by simpa [sh,Fm.shift,Syn.shift] using hz.andE₁.shift
-  have hd : Γ.map Fm.shift ⊢[PRAAx] le one (sh D) := by simpa [sh,Fm.shift,Syn.shift] using hw.andE₁.shift
-  have eq : Γ.map Fm.shift ⊢[PRAAx] ofGaussian (sh z) (sh B) ≐ ofGaussian (sh w) (sh D) := by
-    simpa [sh,Fm.shift,Syn.shift] using he.shift
   simpa only [pointwiseEqual,Syn.shift,sh,GaussianBarnesCanonicalLogCofinal.subst_data] using
     same_precision (var 0) (sh z) (sh w) (sh R) (sh B) (sh D) hb hd eq
 

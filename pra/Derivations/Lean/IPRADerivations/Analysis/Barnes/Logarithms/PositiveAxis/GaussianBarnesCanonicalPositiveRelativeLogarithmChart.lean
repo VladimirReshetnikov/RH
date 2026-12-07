@@ -57,11 +57,10 @@ private theorem prefix_zero (A B K N : PTm n) : Γ ⊢[PRAAx] prefixLaw A B K N 
 private theorem prefix_succ (A B K N i : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hK : Γ ⊢[PRAAx] le one K) (hA : Γ ⊢[PRAAx] le B (K*A))
     (previous : Γ ⊢[PRAAx] prefixLaw A B K N i) : Γ ⊢[PRAAx] prefixLaw A B K N (succ i) := by
-  refine .impI ?_
+  ipra_enter [hi]
   let z := center A B
   let D := pw K N
   let Δ := le (succ i) N :: Γ
-  have hi : Δ ⊢[PRAAx] lt i N := Prf.hyp0
   have hD := power_positive (Γ := Δ) K N hK.wk
   have prev := Prf.impE previous.wk (le_of_lt hi)
   let b := GaussianBarnesCanonicalFactor.base z B (succ i)

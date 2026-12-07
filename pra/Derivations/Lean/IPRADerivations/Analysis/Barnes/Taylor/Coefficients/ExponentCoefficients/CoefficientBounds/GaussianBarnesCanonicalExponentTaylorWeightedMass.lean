@@ -213,9 +213,7 @@ theorem mass (q z R B r M : PTm n) (hs : Γ ⊢[PRAAx] source z R B) :
   let W := dilated C D point
   let sh (u : PTm n) := Syn.shift u
   have entries : Γ ⊢[PRAAx] .all (entryLaw (sh W) (sh D) (sh (massCap R)) (var 0)) := by
-    refine .allI ?_
-    have hz : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) := by
-      simpa [Fm.shift,sh,Syn.shift] using hs.shift
+    ipra_enter with [hz := hs] using [sh]
     simpa only [sh,Syn.shift,W,C,D,subst_dilated,GaussianBarnesCanonicalExponentTaylorBuffer.subst_buffer,
       GaussianBarnesCanonicalHigherRows.subst_previous,subst_point,subst_massCap] using
       stored_entry (sh q) (sh z) (sh R) (sh B) (sh r) (sh M) (var 0) hz

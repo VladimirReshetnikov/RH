@@ -135,10 +135,8 @@ private theorem exponential_sample_bound (p z R B k : PTm n) (h : Γ ⊢[PRAAx] 
 
 private theorem exponential_bound (z R B k : PTm n) (h : Γ ⊢[PRAAx] source z R B k) :
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound exponentialF (exponentialData z R B k) (factor (exponentRadius R)) := by
-  refine .allI ?_
+  ipra_enter with [hs := h] using [GaussianBarnesCanonicalFactor.subst_source]
   let sh (v : PTm n) := Syn.shift v
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh k) := by
-    simpa only [Fm.shift,Syn.shift,sh,GaussianBarnesCanonicalFactor.subst_source] using h.shift
   simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,sh,GaussianBarnesCanonicalFactor.subst_exponentialData,
     GaussianRadiusExponentialLipschitzRate.subst_factor,exponentRadius,PTm.subst_add,PTm.subst_mul,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using

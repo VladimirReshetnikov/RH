@@ -37,12 +37,11 @@ theorem finite_rate (z R B j r : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
   have hK : Γ ⊢[PRAAx] le one K := le_trans (initial_positive R) (le_add_right _ _)
   apply GaussianNamedLipschitzRate.independent_rate constantF nameF v (data z R B j) (coefficientGain j) K one
     hK (constant_regular _) (regular z R B j h)
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let sh (t : PTm n) := Syn.shift t
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
   let K' := initial (sh R)+sh r
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift
   have hk : Δ ⊢[PRAAx] le one K' := le_trans (initial_positive (sh R)) (le_add_right _ _)
   have e := distance_symmetric _ _ _ _ (positive_product _ _ hk (unit_positive p))
     (prefix_error p (sh z) (sh R) (sh B) (sh j) (sh r) hs)

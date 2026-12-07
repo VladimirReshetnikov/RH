@@ -98,14 +98,9 @@ theorem fixed_cross (z w R B D r M e : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hw : Γ ⊢[PRAAx] source w R D) (he : Γ ⊢[PRAAx] le e (previous M))
     (hq : Γ ⊢[PRAAx] ofGaussian z B ≐ ofGaussian w D) :
     Γ ⊢[PRAAx] crossEquivalent F F (fd z R B r M e) (fd w R D r M e) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hz' := hz, hw' := hw, he' := he, hq' := hq]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hz' : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hz.shift.shift
-  have hw' : Δ ⊢[PRAAx] source (sh w) (sh R) (sh D) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hw.shift.shift
-  have he' : Δ ⊢[PRAAx] le (sh e) (previous (sh M)) := by simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.shift
-  have hq' : Δ ⊢[PRAAx] ofGaussian (sh z) (sh B) ≐ ofGaussian (sh w) (sh D) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hq.shift.shift
   simpa [Δ,sh,Syn.shift] using fixed_at (var 1) (var 0) (sh z) (sh w) (sh R) (sh B) (sh D) (sh r) (sh M)
     (sh e) hz' hw' he' hq'
 
@@ -113,14 +108,9 @@ theorem cofinal_cross (z w R B D M e : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hw : Γ ⊢[PRAAx] source w R D) (he : Γ ⊢[PRAAx] le e (previous M))
     (hq : Γ ⊢[PRAAx] ofGaussian z B ≐ ofGaussian w D) :
     Γ ⊢[PRAAx] crossEquivalent G G (gd z R B M e) (gd w R D M e) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hz' := hz, hw' := hw, he' := he, hq' := hq]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hz' : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hz.shift.shift
-  have hw' : Δ ⊢[PRAAx] source (sh w) (sh R) (sh D) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hw.shift.shift
-  have he' : Δ ⊢[PRAAx] le (sh e) (previous (sh M)) := by simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.shift
-  have hq' : Δ ⊢[PRAAx] ofGaussian (sh z) (sh B) ≐ ofGaussian (sh w) (sh D) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hq.shift.shift
   simpa [Δ,sh,Syn.shift] using cofinal_at (var 1) (var 0) (sh z) (sh w) (sh R) (sh B) (sh D) (sh M)
     (sh e) hz' hw' he' hq'
 

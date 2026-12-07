@@ -185,12 +185,11 @@ theorem correctionRate (m z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R 
       (numerator m H) (denominator m B k) := by
   apply GaussianNamedConstantRateFromSlack.independent_rate _ _ _ _ _ (sampleCost k)
     (regular z h R B k H hs) (denominator_positive m B k hs.andE₁.andE₁ hs.andE₁.andE₂.andE₁)
-  refine .allI ?_
+  ipra_enter with [hm' := hm] using [two]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   have hs' : Δ ⊢[PRAAx] source (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) :=
     by simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift
-  have hm' : Δ ⊢[PRAAx] le two (sh m) := by simpa [Δ,sh,Fm.shift,Syn.shift,two] using hm.shift
   simpa only [GaussianNamedConstantRateFromSlack.sampleSlack,GaussianRationalSlackRemoval.slack,
     distanceBounded,unit,sh,Syn.shift,GaussianBarnesCanonicalDerivativeBinding.subst_data,
     subst_polynomial,subst_numerator,subst_denominator,subst_sampleCost] using

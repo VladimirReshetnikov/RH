@@ -60,10 +60,9 @@ theorem shifted_row_equal (z B i : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢
 theorem shifted_product (z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     qprod (shifted rowF) N (data z B) ≐ polynomial (translated z B one) B N := by
   apply product_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hb := hB] using [one]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have hb : Δ ⊢[PRAAx] le one (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hB.shift.wk
   have row := shifted_row_equal (Γ := Δ) (sh z) (sh B) (var 0) hb
   simpa [shifted,weighted,inst2,power,Syn.shift,sh,Δ,GaussianGammaEulerHeadLower.translated,one] using
     congrAp2 powerF (.eqRefl (succ (var 0))) row

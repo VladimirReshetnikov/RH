@@ -73,13 +73,11 @@ theorem interval_positive (A B N r : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : 
     Γ ⊢[PRAAx] positive (GaussianBarnesCanonicalHigherDerivative.value (center A B) B N zero r) := by
   let x := GaussianBarnesCanonicalHigherTail.data (center A B) B N zero
   apply positive_sum body r x
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [aPos := hA, bPos := hB] using [one]
   let a := Syn.shift A
   let b := Syn.shift B
   let i : PTm (n+1) := var 0
   let Δ := lt i (Syn.shift r) :: Γ.map Fm.shift
-  have aPos : Δ ⊢[PRAAx] le one a := by simpa [Δ,Fm.shift,Syn.shift,a,one] using hA.shift.wk
-  have bPos : Δ ⊢[PRAAx] le one b := by simpa [Δ,Fm.shift,Syn.shift,b,one] using hB.shift.wk
   have e := (body_at (Γ := Δ) (center a b) b (Syn.shift N) zero i).eqTrans
     (derivative_at a b (Syn.shift N+i) aPos bPos)
   simpa only [positiveTerms,Syn.shift,a,b,i,Δ,x,GaussianBarnesCanonicalThirdLogarithmRows.subst_center,

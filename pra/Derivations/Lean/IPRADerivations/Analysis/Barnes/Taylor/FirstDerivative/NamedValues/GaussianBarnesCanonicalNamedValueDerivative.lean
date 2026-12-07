@@ -92,11 +92,9 @@ theorem independent_radii (f : PR 2) (x R S : PTm n) (hr : Γ ⊢[PRAAx] source 
     (hs : Γ ⊢[PRAAx] source f x S) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) (nameF f) (data x R) (data x S) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 4) (regular f x R hr) (regular f x S hs)
-  refine .allI ?_
+  ipra_enter with [r := hr, s := hs]
   let sh (u : PTm n) := Syn.shift u
   let Δ := Γ.map Fm.shift
-  have r : Δ ⊢[PRAAx] source f (sh x) (sh R) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hr.shift
-  have s : Δ ⊢[PRAAx] source f (sh x) (sh S) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,subst_data,PTm.subst_num,Syn.shift,sh,Δ] using
     radius_observations f (var 0) (sh x) (sh R) (sh S) r s
 

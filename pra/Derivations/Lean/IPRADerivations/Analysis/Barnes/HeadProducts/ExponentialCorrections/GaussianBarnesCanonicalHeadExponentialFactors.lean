@@ -100,10 +100,9 @@ theorem head_cross (z R B N : PTm n) (hs : Γ ⊢[PRAAx] source z R B) : Γ ⊢[
   have ce := GaussianNamedFiniteExponentialFold.exponential_rows C c N Y cc
   have cf := GaussianNamedFiniteProductFamilyAlgebra.multiply_regular C E powerBody eBody N Y cp ce
   have equality : Γ ⊢[PRAAx] equalRows F nameF GaussianBarnesCanonicalHead.body t N X Y := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [h := hs]
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     let sh (x : PTm n) := Syn.shift x
-    have h : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hs.shift.wk
     simpa only [Syn.shift,GaussianBarnesCanonicalHead.subst_parameters,GaussianBarnesCanonicalCorrectionShift.subst_parameters,
       ConciseIPRA.PTm.subst_zero,Δ,sh,X,Y,t] using row_cross (sh z) (sh R) (sh B) (var 0) h
   have rearrange := family_product_cross F nameF GaussianBarnesCanonicalHead.body t N X Y

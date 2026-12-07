@@ -86,12 +86,10 @@ theorem finite_error (p A C B H K N : PTm n) (h : Γ ⊢[PRAAx] source A C B H K
   let D := (B*B)*unit p
   have hD := positive_product (B*B) (unit p) (positive_product _ _ h.andE₁ h.andE₁) (unit_positive p)
   have each : Γ ⊢[PRAAx] termsDistance (differenceBody S S) (multiplyBody U) N (pairT x y) (pairT s z) M D := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hh := h]
     let sh (v : PTm n) := Syn.shift v
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh N) :: Γ.map Fm.shift
-    have hh : Δ ⊢[PRAAx] source (sh A) (sh C) (sh B) (sh H) (sh K) := by
-      simpa [Δ,Fm.shift,Syn.shift,sh] using h.shift.wk
     have e := GaussianBarnesCanonicalPositiveHeadLogarithmRowDerivative.observation
       (sh p) (sh A) (sh C) (sh B) (sh H) (sh K) (sh N) i hh Prf.hyp0
     simpa only [termsDistance,Δ,sh,i,Syn.shift,x,y,s,z,M,D,subst_pairT,
@@ -145,10 +143,8 @@ theorem rate (A C B H K N : PTm n) (h : Γ ⊢[PRAAx] source A C B H K) :
   apply GaussianNamedLipschitzRate.independent_rate nameF constantF (data A C B N) (linear A C B N)
     (N*numerator K H) (B*B) (observationCost N)
     (positive_product _ _ h.andE₁ h.andE₁) (GaussianNamedDifference.name_regular _ _ _ _ rc ra) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [hh := h]
   let sh (v : PTm n) := Syn.shift v
-  have hh : Γ.map Fm.shift ⊢[PRAAx] source (sh A) (sh C) (sh B) (sh H) (sh K) := by
-    simpa [Fm.shift,Syn.shift,sh] using h.shift
   simpa only [diagonalEnvelope,sh,Syn.shift,subst_data,subst_linear,PTm.subst_mul,
     subst_numerator,subst_observationCost,GaussianNamedLipschitzRate.subst_diagonalNumerator,
     GaussianNamedLipschitzRate.subst_diagonalDenominator] using

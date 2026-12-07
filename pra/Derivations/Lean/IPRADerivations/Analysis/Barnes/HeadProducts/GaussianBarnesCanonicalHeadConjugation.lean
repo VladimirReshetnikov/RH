@@ -34,13 +34,11 @@ theorem conjugate_source (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
 
 theorem rows_cross (z R B N r : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     equalRows (Conj F) F body body r (parameters z R B N) (parameters (conjugate z) R B N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
   let k := succ (sh N+i)
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
   have e := GaussianBarnesCanonicalFactorConjugation.factor_cross (sh z) (sh R) (sh B) k
     (.andI hs.andE₁ (.andI (zero_lt_succ _) hs.andE₂))
   have left := GaussianBarnesCanonicalHead.body_at (Γ := Δ) i (sh z) (sh R) (sh B) (sh N)

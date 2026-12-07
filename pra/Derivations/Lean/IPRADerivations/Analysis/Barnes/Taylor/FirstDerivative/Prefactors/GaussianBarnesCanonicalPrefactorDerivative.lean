@@ -96,9 +96,8 @@ theorem derivative_regular (z B : PTm n) : Γ ⊢[PRAAx] pointCN derivativeF (de
 
 theorem prefactor_samples (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound P (pd z B) (prefactorBound R) := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let sh (t : PTm n) := Syn.shift t
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [sh,Fm.shift,Syn.shift] using h.shift
   simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,sh,GaussianBarnesCanonicalPrefactor.subst_data,
     GaussianBarnesCanonicalDiskBound.subst_prefactorBound] using prefactor_sample_bound (var 0) (sh z) (sh R) (sh B) hs
 

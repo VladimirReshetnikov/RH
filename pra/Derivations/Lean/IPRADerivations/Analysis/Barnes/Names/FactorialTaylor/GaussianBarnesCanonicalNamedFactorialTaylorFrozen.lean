@@ -52,12 +52,9 @@ theorem frozen_observations (f : PR 2) (p q s k x R e : PTm n)
 theorem frozen_rate (f : PR 2) (s k x R e : PTm n)
     (hf : Γ ⊢[PRAAx] source f x R) (hk : Γ ⊢[PRAAx] le (clock s R e) k) :
     Γ ⊢[PRAAx] independentRate (nameF f) F (data x R e) (frozenData f k x R e) one (unit s) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h := hf, later := hk]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  have h : Δ ⊢[PRAAx] source f (sh x) (sh R) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift.shift
-  have later : Δ ⊢[PRAAx] le (clock (sh s) (sh R) (sh e)) (sh k) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hk.shift.shift
   simpa only [independentRate,GaussianBarnesCanonicalNamedFactorialTaylor.subst_data,GaussianBarnesCanonicalNamedFactorialTaylor.subst_frozenData,
     GaussianCoefficientNameBounds.subst_unit,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift,sh,Δ] using
       frozen_observations f (var 1) (var 0) (sh s) (sh k) (sh x) (sh R) (sh e) h later

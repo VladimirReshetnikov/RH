@@ -212,10 +212,8 @@ theorem rate (z h R B H : PTm n) (hs : Γ ⊢[PRAAx] input z h R B H) : Γ ⊢[P
     (errorNumerator H) (errorDenominator R B) (num 5)
     (GaussianBarnesCanonicalCorrectedMercatorCofinal.analytic_denominator_positive two R B hz.andE₁)
     (GaussianBarnesCanonicalCorrectedMercatorCofinal.regular z h R B hz hw) (regular z h R B H hs)
-  refine .allI ?_
+  ipra_enter with [hy := hs]
   let sh (u : PTm n) := Syn.shift u
-  have hy : Γ.map Fm.shift ⊢[PRAAx] input (sh z) (sh h) (sh R) (sh B) (sh H) := by
-    simpa [Fm.shift,sh,Syn.shift] using hs.shift
   simpa only [diagonalEnvelope,sh,Syn.shift,GaussianBarnesCanonicalCorrectedMercatorCofinal.subst_data,
     subst_data,subst_errorNumerator,subst_errorDenominator,PTm.subst_num] using
     observation (var 0) (sh z) (sh h) (sh R) (sh B) (sh H) hy

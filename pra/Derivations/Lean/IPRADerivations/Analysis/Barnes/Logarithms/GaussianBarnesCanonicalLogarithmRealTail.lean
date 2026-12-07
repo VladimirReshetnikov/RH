@@ -107,11 +107,9 @@ theorem local_value_axis (p z R N : PTm n) (hz : Γ ⊢[PRAAx] ZT.eq (im z) (ZT.
 
 theorem local_real (z R N : PTm n) (hz : Γ ⊢[PRAAx] ZT.eq (im z) (ZT.ofNat zero)) : Γ ⊢[PRAAx]
     realSamples GaussianLocalLogarithmName.pointF (GaussianLocalLogarithmName.data z R N) := by
-  refine .allI ?_
+  ipra_enter with [zr := hz]
   let Δ := Γ.map Fm.shift
   let sh (x : PTm n) := Syn.shift x
-  have zr : Δ ⊢[PRAAx] ZT.eq (im (sh z)) (ZT.ofNat zero) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hz.shift
   have p := GaussianLocalLogarithmName.point_canonical (Γ := Δ) (var 0) (sh z) (sh R) (sh N)
   have eq := GaussianLocalLogarithmName.point_at (Γ := Δ) (var 0) (sh z) (sh R) (sh N)
   simpa only [sh,Syn.shift,GaussianLocalLogarithmName.subst_data,GaussianLocalLogarithmName.point] using
@@ -138,12 +136,10 @@ theorem interval_axis (p z R B N r : PTm n) (hz : Γ ⊢[PRAAx] ZT.eq (im z) (ZT
 
 theorem cofinal_real (z R B : PTm n) (hz : Γ ⊢[PRAAx] ZT.eq (im z) (ZT.ofNat zero)) : Γ ⊢[PRAAx]
     realSamples GaussianBarnesCanonicalLogCofinal.nameF (GaussianBarnesCanonicalLogCofinal.data z R B) := by
-  refine .allI ?_
+  ipra_enter with [zr := hz]
   let sh (x : PTm n) := Syn.shift x
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
-  have zr : Δ ⊢[PRAAx] ZT.eq (im (sh z)) (ZT.ofNat zero) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hz.shift
   have e := GaussianBarnesCanonicalLogCofinal.sample_at (Γ := Δ) p (sh z) (sh R) (sh B)
   have canon := GaussianRationalFiniteSum.sum_canonical (Γ := Δ) GaussianBarnesCanonicalLogRoundedTail.body
     (GaussianBarnesCanonicalLogSchedule.length p (sh R))

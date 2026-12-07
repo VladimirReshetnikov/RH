@@ -113,15 +113,9 @@ theorem original_apart (z R B N r : PTm n) (h : Γ ⊢[PRAAx] source z R B)
   have hs : Γ ⊢[PRAAx] le (minimumClock R) s :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) (le_add_right _ _))
   have low : Γ ⊢[PRAAx] rowLowerAt rows s r D x := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [h' := h, hz' := hz, hs' := hs] using [subst_allNonzero]
     let sh (a : PTm n) := Syn.shift a
     let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
-    have h' : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by
-      simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
-    have hz' : Δ ⊢[PRAAx] allNonzero (sh z) (sh B) (sh N) (sh r) := by
-      simpa only [Fm.shift,sh,Δ,Syn.shift,subst_allNonzero] using hz.shift.wk
-    have hs' : Δ ⊢[PRAAx] le (minimumClock (sh R)) (sh s) := by
-      simpa [Fm.shift,Syn.shift,sh,Δ] using hs.shift.wk
     simpa only [Syn.shift,sh,Δ,x,D,subst_rowDenominator,GaussianBarnesCanonicalHead.subst_parameters] using
       row_lower (sh s) (sh z) (sh R) (sh B) (sh N) (sh r) (var 0) h' Prf.hyp0
         (nonzero_at _ _ _ _ _ hz' Prf.hyp0) hs'
@@ -145,12 +139,10 @@ private theorem returned_hit (z B N r : PTm n) (h : Γ ⊢[PRAAx] lt (search z B
 
 private theorem failed_nonzero (z B N r : PTm n) (h : Γ ⊢[PRAAx] search z B N r ≐ r) :
     Γ ⊢[PRAAx] allNonzero z B N r := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h' := h] using [Fm.subst_eq, subst_search]
   let sh (a : PTm n) := Syn.shift a
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
-  have h' : Δ ⊢[PRAAx] search (sh z) (sh B) (sh N) (sh r) ≐ sh r := by
-    simpa only [Fm.shift,Syn.shift,sh,Δ,Fm.subst_eq,subst_search] using h.shift.wk
   have hi : Δ ⊢[PRAAx] lt i (search (sh z) (sh B) (sh N) (sh r)) := lt_congr (.eqRefl _) h'.eqSymm Prf.hyp0
   have w := Prf.impE (Search.Finite.search_spec (Γ := Δ) testBody (sh r) i ![sh z,sh B,sh N]).andE₂.andE₂ hi
   rw [test_at] at w
@@ -158,12 +150,9 @@ private theorem failed_nonzero (z B N r : PTm n) (h : Γ ⊢[PRAAx] search z B N
 
 theorem original_zero (z R B N r : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h : Γ ⊢[PRAAx] hit z B N r) :
     Γ ⊢[PRAAx] allZero z R B N r := by
-  refine .allI ?_
+  ipra_enter with [h' := h, hB' := hB] using [hit, one]
   let sh (a : PTm n) := Syn.shift a
   let Δ := Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] hit (sh z) (sh B) (sh N) (sh r) := by
-    simpa [hit,Fm.shift,Syn.shift,sh,Δ] using h.shift
-  have hB' : Δ ⊢[PRAAx] le one (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hB.shift
   exact GaussianBarnesCanonicalHeadSplit.zero_at_factor (var 0) (sh z) (sh R) (sh B) (sh N) (sh r)
     (search (sh z) (sh B) (sh N) (sh r)) h'.andE₁ (base_zero _ _ _ hB' (zero_lt_succ _) h'.andE₂)
 

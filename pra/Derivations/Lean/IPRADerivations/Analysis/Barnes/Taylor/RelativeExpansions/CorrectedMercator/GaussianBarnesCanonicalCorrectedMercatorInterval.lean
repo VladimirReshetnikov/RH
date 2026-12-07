@@ -148,12 +148,10 @@ private theorem finite_rows (p m z h R B N H r : PTm n) (hs : Γ ⊢[PRAAx] inpu
   let w := polynomialData m z h B N
   have each : Γ ⊢[PRAAx] GaussianReciprocalSquareSumDistance.rows db polynomialBody N (numerator m H)
       (scaleDenominator m B) (num 8) (unit p) (pairT x y) w := by
-    refine .allI ?_
+    ipra_enter with [hs' := hs]
     let sh (a : PTm n) := Syn.shift a
     let Δ := Γ.map Fm.shift
     let i : PTm (n+1) := var 0
-    have hs' : Δ ⊢[PRAAx] input (sh m) (sh z) (sh h) (sh R) (sh B) (sh N) (sh H) := by
-      simpa [Fm.shift,Syn.shift,sh,Δ] using hs.shift
     have left := (GaussianNamedFiniteSumFamily.term_at (Γ := Δ) L rowBody i (sh p) _).eqTrans
       (congrAp2 L (.eqRefl _) (GaussianBarnesCanonicalFiniteLogRows.body_at i (add (sh z) (sh h)) (sh R) (sh B) (sh N)))
     have right := (GaussianNamedFiniteSumFamily.term_at (Γ := Δ) L rowBody i (sh p) _).eqTrans
@@ -218,11 +216,9 @@ theorem rate (m z h R B N H r : PTm n) (hs : Γ ⊢[PRAAx] input m z h R B N H) 
   have hF₂ := GaussianBarnesCanonicalFiniteLog.regular z R B N r hz
   have env : Γ ⊢[PRAAx] GaussianNamedConstantRateFromSlack.sampleSlack (Diff S S) (dd x y) c (numerator m H*r)
       (errorDenominator m B N r) (num 14) := by
-    refine .allI ?_
+    ipra_enter with [hs' := hs]
     let sh (v : PTm n) := Syn.shift v
     let Δ := Γ.map Fm.shift
-    have hs' : Δ ⊢[PRAAx] input (sh m) (sh z) (sh h) (sh R) (sh B) (sh N) (sh H) := by
-      simpa [Fm.shift,Syn.shift,sh,Δ] using hs.shift
     simpa only [GaussianNamedConstantRateFromSlack.sampleSlack,GaussianRationalSlackRemoval.slack,distanceBounded,
       unit,Syn.shift,sh,Δ,x,y,c,GaussianNamedDifference.subst_data,GaussianBarnesCanonicalFiniteLogRows.subst_data,
       ComplexLogarithmRemainder.subst_add,subst_value,GaussianBarnesCanonicalCorrectedMercator.subst_numerator,

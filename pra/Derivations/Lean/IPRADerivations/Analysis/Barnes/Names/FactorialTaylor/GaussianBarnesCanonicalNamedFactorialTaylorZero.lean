@@ -69,10 +69,9 @@ theorem value_cross (f : PR 2) (x R : PTm n) (hf : Γ ⊢[PRAAx] source f x R) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) (VF f) (data x R zero) (vd x R) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 4)
     (regular f x R zero hf) (GaussianBarnesCanonicalNamed.name_regular f x R hf)
-  refine .allI ?_
+  ipra_enter with [h := hf]
   let sh (u : PTm n) := Syn.shift u
   let Δ := Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] source f (sh x) (sh R) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,subst_data,
     GaussianBarnesCanonicalNamedDemand.subst_data,PTm.subst_num,ConciseIPRA.PTm.subst_zero,Syn.shift,sh,Δ] using
       observations f (var 0) (sh x) (sh R) h

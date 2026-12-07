@@ -162,10 +162,8 @@ theorem corrected_cross (z R B k : PTm n) (h : Γ ⊢[PRAAx] source z R B k) :
   apply GaussianNameRingLaws.equivalent_of_envelope correctedF nameF (correctedData z R B k) (data z R B k) (num 3)
     (add_fast fullF constantF _ _ (full_regular z R B k h) (constant_regular _))
     (regular z R B k h)
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let sh (a : PTm n) := Syn.shift a
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh k) := by
-    simpa [Fm.shift,Syn.shift,sh] using h.shift
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal, Syn.shift, sh,
     subst_correctedData, subst_data, PTm.subst_num] using corrected_observation (var 0) (sh z) (sh R) (sh B) (sh k) hs
 

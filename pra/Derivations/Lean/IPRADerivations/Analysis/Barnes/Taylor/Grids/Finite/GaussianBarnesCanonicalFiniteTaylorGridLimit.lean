@@ -85,14 +85,9 @@ theorem row_weaken (V W L A B C D : PTm n)
     (hb : Γ ⊢[PRAAx] le one B) (hd : Γ ⊢[PRAAx] le one D)
     (hfit : Γ ⊢[PRAAx] le (A*D) (C*B)) (hr : Γ ⊢[PRAAx] rowBound V W L A B) :
     Γ ⊢[PRAAx] rowBound V W L C D := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hb' := hb, hd' := hd, hf' := hfit, hr' := hr] using [one]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh L) :: Γ.map Fm.shift
-  have hb' : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hb.shift.wk
-  have hd' : Δ ⊢[PRAAx] le one (sh D) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hd.shift.wk
-  have hf' : Δ ⊢[PRAAx] le (sh A*sh D) (sh C*sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hfit.shift.wk
-  have hr' : Δ ⊢[PRAAx] rowBound (sh V) (sh W) (sh L) (sh A) (sh B) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hr.shift.wk
   exact distance_radius_mono _ _ _ _ _ _ hb' hd' hf' (row_at _ _ _ _ _ (var 0) hr' Prf.hyp0)
 
 private theorem normalized_rows (t q z h R B H r M : PTm n) (hz : Γ ⊢[PRAAx] source z R B)

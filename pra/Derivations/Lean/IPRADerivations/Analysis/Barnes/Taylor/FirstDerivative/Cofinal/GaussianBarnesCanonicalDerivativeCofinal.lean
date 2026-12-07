@@ -51,10 +51,8 @@ theorem sample_at (p z R B : PTm n) : Γ ⊢[PRAAx] ap2 nameF p (data z R B) ≐
 private theorem finite_gaps (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] GaussianReciprocalSquareCofinal.finiteGaps GaussianBarnesCanonicalDerivativeTail.body
       (GaussianBarnesCanonicalDerivativeTail.data z B (initial R)) (initial R) (boundNumerator R) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h' := h]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  have h' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) := by
-    simpa [Fm.shift,Syn.shift,sh] using h.shift.shift
   simpa only [Syn.shift, sh, GaussianBarnesCanonicalDerivativeTail.value,
     GaussianBarnesCanonicalDerivativeTail.subst_data, GaussianBarnesCanonicalLogSchedule.subst_initial,
     GaussianBarnesCanonicalDerivativeRow.subst_boundNumerator] using
@@ -75,10 +73,8 @@ theorem observations (p q z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
   GaussianReciprocalSquareCofinal.observations _ _ _ _ _ _ (initial_positive R) (finite_gaps z R B h)
 
 theorem regular (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx] pointCN nameF (data z R B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h' := h]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  have h' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) := by
-    simpa [Fm.shift,Syn.shift,sh] using h.shift.shift
   simpa only [pointCN,Syn.shift,sh,subst_data,GaussianEuclideanPointDistance.unit,GaussianCoefficientNameBounds.unit] using
     distance_congr (sample_at (var 1) (sh z) (sh R) (sh B)).eqSymm
       (sample_at (var 0) (sh z) (sh R) (sh B)).eqSymm (.eqRefl _) (.eqRefl _)

@@ -51,12 +51,9 @@ theorem frozen_observations (f : PR 2) (p q s k x R : PTm n)
 theorem frozen_rate (f : PR 2) (s k x R : PTm n)
     (hf : Γ ⊢[PRAAx] source f x R) (hk : Γ ⊢[PRAAx] le (clock s R) k) :
     Γ ⊢[PRAAx] independentRate (nameF f) V (data x R) (frozenData f k x R) one (unit s) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h := hf, later := hk]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  have h : Δ ⊢[PRAAx] source f (sh x) (sh R) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift.shift
-  have later : Δ ⊢[PRAAx] le (clock (sh s) (sh R)) (sh k) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hk.shift.shift
   simpa only [independentRate,GaussianBarnesCanonicalNamedDemand.subst_data,GaussianBarnesCanonicalNamedDemand.subst_frozenData,
     GaussianCoefficientNameBounds.subst_unit,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift,sh,Δ] using
       frozen_observations f (var 1) (var 0) (sh s) (sh k) (sh x) (sh R) h later
@@ -91,11 +88,9 @@ theorem independent_radii (f : PR 2) (x R S : PTm n)
     Γ ⊢[PRAAx] crossEquivalent (nameF f) (nameF f) (data x R) (data x S) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 4)
     (GaussianBarnesCanonicalNamed.name_regular f x R hr) (GaussianBarnesCanonicalNamed.name_regular f x S hs)
-  refine .allI ?_
+  ipra_enter with [r := hr, s := hs]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have r : Δ ⊢[PRAAx] source f (sh x) (sh R) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hr.shift
-  have s : Δ ⊢[PRAAx] source f (sh x) (sh S) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,GaussianBarnesCanonicalNamedDemand.subst_data,
     PTm.subst_num,Syn.shift,sh,Δ] using radius_observations f (var 0) (sh x) (sh R) (sh S) r s
 

@@ -146,11 +146,9 @@ theorem comparison_at (t u z R S B M : PTm n) (hR : Γ ⊢[PRAAx] source z R B)
 theorem leading_cross (z R S B M : PTm n) (hR : Γ ⊢[PRAAx] source z R B)
     (hS : Γ ⊢[PRAAx] source z S B) :
     Γ ⊢[PRAAx] crossEquivalent F F (fd z (R+one) B M (previous M)) (fd z (S+one) B M (previous M)) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hR' := hR, hS' := hS]
   let sh (x : PTm n) := Syn.shift (Syn.shift x)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hR' : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hR.shift.shift
-  have hS' : Δ ⊢[PRAAx] source (sh z) (sh S) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hS.shift.shift
   simpa [Δ,sh,Syn.shift,one,GaussianBarnesCanonicalTaylorProductDerivativeName.data,
     GaussianBarnesCanonicalTaylorProductDerivativeName.coefficientData] using
     comparison_at (var 1) (var 0) (sh z) (sh R) (sh S) (sh B) (sh M) hR' hS'

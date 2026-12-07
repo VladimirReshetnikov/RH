@@ -89,10 +89,9 @@ theorem factor_at (p i z R B N : PTm n) : Γ ⊢[PRAAx]
 
 theorem rows_regular (z R B N r : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] regularRows F body r (parameters z R B N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
   have rr := GaussianBarnesCanonicalFactor.regular (sh z) (sh R) (sh B) (succ (sh N+var 0))
     (.andI hs.andE₁ (.andI (zero_lt_succ _) hs.andE₂))
   simpa only [Syn.shift,sh,Δ,subst_parameters] using
@@ -114,11 +113,10 @@ theorem sample_bound (p z R B N r : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
   let s := GaussianNamedFiniteProductName.clock r (GaussianNamedFiniteProductFamily.radius F body r (parameters z R B N)) one p
   let A := GaussianBarnesCanonicalFactor.cap R (N+r)
   have rows : Γ ⊢[PRAAx] GaussianNamedFiniteProduct.rowBoundsAt (rowF F body) s r A (parameters z R B N) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h]
     let sh (x : PTm n) := Syn.shift x
     let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
     let m := succ (sh N+var 0)
-    have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
     have hi : Δ ⊢[PRAAx] le m (sh N+sh r) :=
       le_congr ((add_comm (succ (var 0)) (sh N)).eqTrans (add_succ (sh N) (var 0)))
         (add_comm (sh r) (sh N)) (add_le_add_right (sh N) Prf.hyp0)

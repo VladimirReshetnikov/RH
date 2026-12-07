@@ -57,13 +57,9 @@ theorem total_proper (z w B D N : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hD : Γ ⊢[PRAAx] le one D) (he : Γ ⊢[PRAAx] ofGaussian z B ≐ ofGaussian w D) :
     Γ ⊢[PRAAx] total z B N ≐ total w D N := by
   apply GaussianRationalFiniteSum.sum_congr_bounded body body N (parameters z B) (parameters w D)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hB' := hB, hD' := hD, he' := he] using [one]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let j : PTm (n+1) := var 0
-  have hB' : Δ ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift,Δ,one] using hB.shift.wk
-  have hD' : Δ ⊢[PRAAx] le one (Syn.shift D) := by simpa [Fm.shift,Syn.shift,Δ,one] using hD.shift.wk
-  have he' : Δ ⊢[PRAAx] ofGaussian (Syn.shift z) (Syn.shift B) ≐ ofGaussian (Syn.shift w) (Syn.shift D) := by
-    simpa [Fm.shift,Syn.shift,Δ] using he.shift.wk
   have left := body_at (Γ := Δ) j (Syn.shift z) (Syn.shift B)
   have right := body_at (Γ := Δ) j (Syn.shift w) (Syn.shift D)
   have rows := row_proper (Syn.shift z) (Syn.shift w) (Syn.shift B) (Syn.shift D) (succ j)

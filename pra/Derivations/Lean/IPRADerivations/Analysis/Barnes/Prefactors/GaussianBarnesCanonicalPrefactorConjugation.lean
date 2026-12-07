@@ -47,11 +47,10 @@ private theorem real_name_fixed (f : PR 2) (x : PTm n)
     (h : Γ ⊢[PRAAx] pointCN f x) (hr : Γ ⊢[PRAAx] realSamples f x) :
     Γ ⊢[PRAAx] crossEquivalent (Conj f) f x x := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _ (GaussianNameConjugation.regular _ _ h) h
-  refine .allI ?_
+  ipra_enter with [rs := hr]
   let X := Syn.shift x
   let p : PTm (n+1) := var 0
   let Δ := Γ.map Fm.shift
-  have rs : Δ ⊢[PRAAx] realSamples f X := by simpa [Fm.shift,Syn.shift,Δ,X] using hr.shift
   have s := real_sample_at f X p rs
   exact (GaussianNameConjugation.sample_at f p X).eqTrans (real_point_fixed _ s.andE₁ s.andE₂)
 

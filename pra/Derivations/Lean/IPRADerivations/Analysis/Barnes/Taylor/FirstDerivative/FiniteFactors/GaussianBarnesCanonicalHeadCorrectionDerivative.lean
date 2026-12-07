@@ -107,13 +107,12 @@ theorem total_formula (z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
   let b := ofGaussian z B
   let x := pairT a zero
   have rows : Γ ⊢[PRAAx] termsEqual body weightedBody N (parameters z B) (pairT x b) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [h' := hB] using [one]
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     let s (t : PTm n) := Syn.shift t
     let j : PTm (n+1) := var 0
     let A := halfSquare (s z) (s B)
     let C := ofGaussian (s z) (s B)
-    have h' : Δ ⊢[PRAAx] le one (s B) := by simpa [Fm.shift,Syn.shift,s,Δ,one] using hB.shift.wk
     have left := (body_at (Γ := Δ) j (s z) (s B)).eqTrans (row_formula (s z) (s B) j h')
     have right := difference_body_at (Γ := Δ) (multiplyBody reciprocalBody) constantBody j (pairT A zero) C
     have term := multiply_body_at (Γ := Δ) reciprocalBody A j zero

@@ -161,10 +161,8 @@ theorem observations (p q z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
       (ordered_observations q p z R B h.wk Prf.hyp0)
 
 theorem regular (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx] pointCN nameF (data z R B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h' := h]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  have h' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) := by
-    simpa [Fm.shift,Syn.shift,sh] using h.shift.shift
   simpa only [pointCN, Syn.shift, sh, subst_data, GaussianEuclideanPointDistance.unit, GaussianCoefficientNameBounds.unit] using
     distance_congr (sample_at (var 1) (sh z) (sh R) (sh B)).eqSymm
       (sample_at (var 0) (sh z) (sh R) (sh B)).eqSymm (.eqRefl _) (.eqRefl _)

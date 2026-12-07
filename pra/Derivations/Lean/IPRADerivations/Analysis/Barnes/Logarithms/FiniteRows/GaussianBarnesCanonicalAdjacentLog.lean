@@ -83,9 +83,8 @@ theorem rate (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
   have r : Γ ⊢[PRAAx] independentRate T constantF t qzero one N := by
     apply GaussianNamedLipschitzRate.independent_rate _ _ _ _ _ _ (num 6) hN
       (GaussianNamedDifference.name_regular _ _ _ _ a b) (constant_regular _)
-    refine .allI ?_
+    ipra_enter with [hs := hN] using [one]
     let Δ := Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] le one (Syn.shift N) := by simpa [Fm.shift,Syn.shift,Δ,one] using hN.shift
     have e := harmonic_observation (var 0) (Syn.shift N) hs
     have budget : Δ ⊢[PRAAx] (unit (var 0)+num 6*Syn.shift N) ≐ (one*unit (var 0)+num 6*Syn.shift N) := by
       ipra_ring

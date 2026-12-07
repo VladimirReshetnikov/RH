@@ -112,15 +112,10 @@ theorem row_bound (t s p z h R B H r e : PTm n) (hz : Γ ⊢[PRAAx] source z R B
     (hh : Γ ⊢[PRAAx] bounded h H) (hs : Γ ⊢[PRAAx] le (e*H) B) (hr : Γ ⊢[PRAAx] le (tailCutoff p R) r) :
     Γ ⊢[PRAAx] rowBound (cofinalGrid t z h R B e) (literalGrid s z h R B r e) (succ e)
       (rateNumerator one (unit p) t s) (rateDenominator (unit p) t s) := by
-  refine .allI (.impI ?_)
+  ipra_enter [inside] with [hzs := hz, hhs := hh, hss := hs, hrs := hr]
   let a (v : PTm n) := Syn.shift v
   let Δ := lt (var 0) (succ (a e)) :: Γ.map Fm.shift
   let j : PTm (n+1) := var 0
-  have hzs : Δ ⊢[PRAAx] source (a z) (a R) (a B) := by simpa [Δ,a,Fm.shift,Syn.shift] using hz.shift.wk
-  have hhs : Δ ⊢[PRAAx] bounded (a h) (a H) := by simpa [Δ,a,Fm.shift,Syn.shift] using hh.shift.wk
-  have hss : Δ ⊢[PRAAx] le (a e*a H) (a B) := by simpa [Δ,a,Fm.shift,Syn.shift] using hs.shift.wk
-  have hrs : Δ ⊢[PRAAx] le (tailCutoff (a p) (a R)) (a r) := by simpa [Δ,a,Fm.shift,Syn.shift] using hr.shift.wk
-  have inside : Δ ⊢[PRAAx] lt j (succ (a e)) := Prf.hyp0
   have before : Δ ⊢[PRAAx] le j (a e) := (succ_monus_succ _ _).eqSymm.eqTrans inside
   have near := rate_at G V (cofinalData (a z) (a h) (a R) (a B) j) (literalData (a z) (a h) (a R) (a B) (a r) j)
     one (unit (a p)) (a t) (a s) (node_rate (a p) (a z) (a h) (a R) (a B) (a H) (a r) (a e) j hzs hhs hss before hrs)

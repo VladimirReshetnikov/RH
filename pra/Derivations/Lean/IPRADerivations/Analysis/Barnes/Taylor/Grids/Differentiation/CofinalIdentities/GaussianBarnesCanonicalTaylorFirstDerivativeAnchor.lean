@@ -270,7 +270,7 @@ theorem comparison_slack (p q m z R B J : PTm n) (hz : Γ ⊢[PRAAx] source z R 
 
 theorem cross (z R B J : PTm n) (hz : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] crossEquivalent L D (ld z (R+one) B J one) (dd z (R+one) B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h := hz]
   let sh (a : PTm n) := Syn.shift (Syn.shift a)
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let p : PTm (n+2) := var 1
@@ -281,7 +281,6 @@ theorem cross (z R B J : PTm n) (hz : Γ ⊢[PRAAx] source z R B) :
   let A := unit p+unit q
   let E := unit p*unit q
   let m := GaussianRationalSlackRemoval.precision (qsub x y) A E (num 17)
-  have h : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [sh,Δ,Fm.shift,Syn.shift] using hz.shift.shift
   have exactBound := slack_removal_at (qsub x y) A E (num 17) (positive_product _ _ (unit_positive p) (unit_positive q))
     (comparison_slack p q m (sh z) (sh R) (sh B) (sh J) h)
   simpa [crossEquivalent,sh,Δ,p,q,r,x,y,A,E,Syn.shift,one,GaussianBarnesCanonicalTaylorProductDerivativeName.data,

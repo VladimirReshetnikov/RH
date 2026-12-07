@@ -150,11 +150,9 @@ theorem increment_observation_bound (p z h R B H : PTm n)
 
 theorem increment_envelope (z h R B H : PTm n) (hs : Γ ⊢[PRAAx] GaussianBarnesCanonicalDerivativeTailBinding.input z h R B H) :
     Γ ⊢[PRAAx] rawEnvelope incrementF (incrementData z h R B) (incrementNumerator R H) B two := by
-  refine .allI ?_
+  ipra_enter with [h' := hs]
   let sh (t : PTm n) := Syn.shift t
   let Δ := Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] GaussianBarnesCanonicalDerivativeTailBinding.input (sh z) (sh h) (sh R) (sh B) (sh H) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift
   simpa only [rawEnvelope,Syn.shift,sh,GaussianBarnesCanonicalDerivativeTailBinding.subst_incrementData,
     subst_incrementNumerator,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,two] using
     increment_observation_bound (var 0) (sh z) (sh h) (sh R) (sh B) (sh H) h'
@@ -196,10 +194,8 @@ theorem exponential_sample_bound (p z R B : PTm n) (hs : Γ ⊢[PRAAx] GaussianB
 
 theorem exponential_samples_bound (z R B : PTm n) (hs : Γ ⊢[PRAAx] GaussianBarnesCanonicalLogCofinal.source z R B) :
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound T (td z R B) (exponentialBound R) := by
-  refine .allI ?_
+  ipra_enter with [h' := hs]
   let sh (t : PTm n) := Syn.shift t
-  have h' : Γ.map Fm.shift ⊢[PRAAx] GaussianBarnesCanonicalLogCofinal.source (sh z) (sh R) (sh B) := by
-    simpa [Fm.shift,Syn.shift,sh] using hs.shift
   simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,sh,GaussianBarnesCanonicalTailExponential.subst_data,
     subst_exponentialBound] using exponential_sample_bound (var 0) (sh z) (sh R) (sh B) h'
 

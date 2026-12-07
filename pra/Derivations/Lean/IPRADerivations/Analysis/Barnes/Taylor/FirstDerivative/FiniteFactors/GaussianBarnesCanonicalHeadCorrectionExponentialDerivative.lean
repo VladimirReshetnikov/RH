@@ -142,10 +142,9 @@ theorem exponential_sample_bound (p z B N R : PTm n) (hB : Γ ⊢[PRAAx] le one 
 theorem exponential_samples (z B N R : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound exponentialF (exponentData z B N) (exponentialBound R N) := by
-  refine .allI ?_
+  ipra_enter with [b := hB] using [one]
   let sh (t : PTm n) := Syn.shift t
   let Δ := Γ.map Fm.shift
-  have b : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hB.shift
   have h : Δ ⊢[PRAAx] ComplexLogarithmRemainder.bounded (sh z) (sh R*sh B) :=
     by simpa [Δ,sh,Fm.shift,Syn.shift] using hz.shift
   simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,sh,

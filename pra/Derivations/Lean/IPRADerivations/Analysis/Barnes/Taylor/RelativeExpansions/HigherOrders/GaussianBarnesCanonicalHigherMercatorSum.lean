@@ -92,11 +92,10 @@ theorem weighted_split (z h R B k H N : PTm n) (hs : Γ ⊢[PRAAx] source z h R 
     (GaussianRationalMatrixFiniteSums.sum_split sourceTerm two N v)
   have tail : Γ ⊢[PRAAx] sum (multiplyBody t) N (pairT a x) ≐ value z h B k N := by
     refine GaussianRationalFiniteSum.sum_congr_bounded
-      (multiplyBody t) body N (pairT a x) (data z h B k) (.allI (.impI ?_))
+      (multiplyBody t) body N (pairT a x) (data z h B k) ?_
+    ipra_enter [hin] with [sr := hs]
     let sh (u : PTm n) := Syn.shift u
     let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-    have sr : Δ ⊢[PRAAx] source (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) := by
-      simpa [Δ,Fm.shift,sh,Syn.shift] using hs.shift.wk
     simpa only [Δ,sh,t,a,x,v,Syn.shift,subst_data,GaussianDominantPairAlgebra.subst_radiusPoint,
       GaussianBarnesCanonicalRelativeStep.subst_relative,subst_pairT,one,two,
       ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using

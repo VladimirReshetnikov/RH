@@ -109,16 +109,11 @@ theorem third_lower (f : PTm 2) (g : PR 2) (t : PTm 2) (J : LowerJet)
     (x y A B N q E : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢[PRAAx] le one N)
     (h : Γ ⊢[PRAAx] source f g t J x y A B N q E) :
     Γ ⊢[PRAAx] cyclicThirdLower f x (scale N q) N (slack E) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hb := hB, hn := hN] using [subst_le, one, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero]
   let sh (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh N) :: Γ.map Fm.shift
-  have hb : Δ ⊢[PRAAx] le one (sh B) := by
-    simpa only [Δ,sh,Syn.shift,Fm.shift,subst_le,one,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hB.shift.wk
-  have hn : Δ ⊢[PRAAx] le one (sh N) := by
-    simpa only [Δ,sh,Syn.shift,Fm.shift,subst_le,one,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hN.shift.wk
   have ht : Δ ⊢[PRAAx] row f g t J (sh x) (sh y) (sh A) (sh B) (sh N) (sh q) (sh E) i :=
     .impE h.allOpen.wk Prf.hyp0
   simpa only [Δ,i,sh,slack,error,SignedCubicTaylorGrid.error,scale,forceBudget,

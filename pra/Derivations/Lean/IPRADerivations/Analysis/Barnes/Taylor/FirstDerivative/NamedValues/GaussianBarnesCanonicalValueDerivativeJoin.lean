@@ -67,10 +67,8 @@ def derivativeData (D : PR 2) (z R B d : PTm n) : PTm n :=
 
 theorem prefix_samples_bound (z R B : PTm n) (hs : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] sampleBound I (id z R B) (prefixBound R) := by
-  refine .allI ?_
+  ipra_enter with [hh := hs]
   let sh (x : PTm n) := Syn.shift x
-  have hh : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) := by
-    simpa [Fm.shift,Syn.shift,sh] using hs.shift
   simpa only [sampleBound,Syn.shift,sh,GaussianBarnesCanonicalValue.subst_prefixData,
     GaussianBarnesCanonicalDiskBound.prefixBound, GaussianBarnesCanonicalDiskBound.subst_prefactorBound,
     GaussianBarnesCanonicalHead.subst_cap,GaussianBarnesCanonicalLogSchedule.subst_initial,
@@ -79,10 +77,8 @@ theorem prefix_samples_bound (z R B : PTm n) (hs : Γ ⊢[PRAAx] source z R B) :
 theorem tail_derivative_samples_bound (z R B : PTm n) (hs : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] sampleBound DG (dg z R B) (tailDerivativeBound R) := by
   have hb : Γ ⊢[PRAAx] sampleBound L (ld z R B) (GaussianBarnesCanonicalDerivativeRow.boundNumerator R) := by
-    refine .allI ?_
+    ipra_enter with [hh := hs]
     let sh (x : PTm n) := Syn.shift x
-    have hh : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) := by
-      simpa [Fm.shift,Syn.shift,sh] using hs.shift
     simpa only [sampleBound,Syn.shift,sh,GaussianBarnesCanonicalLogCofinal.subst_data,
       GaussianBarnesCanonicalDerivativeRow.subst_boundNumerator] using
       derivative_sample_bound (var 0) (sh z) (sh R) (sh B) hh

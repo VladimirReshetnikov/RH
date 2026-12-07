@@ -77,13 +77,10 @@ theorem return_window_rows (t u z h R B H e : PTm n) (hz : Γ ⊢[PRAAx] source 
     (hh : Γ ⊢[PRAAx] bounded h H) (hs : Γ ⊢[PRAAx] le (e*H) B) :
     Γ ⊢[PRAAx] rowBound (slice (cofinalGrid t (add z h) (gneg h) R B (succ e)) one (succ e))
       (cofinalGrid u z (gneg h) R B e) (succ e) (unit t+unit u) (unit t*unit u) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hz' := hz, hh' := hh, hs' := hs]
   let s (a : PTm n) := Syn.shift a
   let j : PTm (n+1) := var 0
   let Δ := lt j (succ (s e)) :: Γ.map Fm.shift
-  have hz' : Δ ⊢[PRAAx] source (s z) (s R) (s B) := by simpa [Δ,s,Fm.shift,Syn.shift] using hz.shift.wk
-  have hh' : Δ ⊢[PRAAx] bounded (s h) (s H) := by simpa [Δ,s,Fm.shift,Syn.shift] using hh.shift.wk
-  have hs' : Δ ⊢[PRAAx] le (s e*s H) (s B) := by simpa [Δ,s,Fm.shift,Syn.shift] using hs.shift.wk
   simpa [rowBound,Δ,s,j,Syn.shift,one] using
     return_window_at (s t) (s u) (s z) (s h) (s R) (s B) (s H) (s e) j hz' hh' hs' (Prf.hyp0 : Δ ⊢[PRAAx] _)
 

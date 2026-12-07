@@ -144,14 +144,13 @@ theorem total_shift (z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx
   let lhs := differenceBody body body
   let rhs := differenceBody u unitBody
   have rows : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual lhs rhs N (pairT x y) (pairT X zero) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hb := hB] using [one]
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     let Z := Syn.shift z
     let B' := Syn.shift B
     let j : PTm (n+1) := var 0
     let W := translated Z B' one
     let A := halfShift Z B'
-    have hb : Δ ⊢[PRAAx] le one B' := by simpa [Fm.shift,Syn.shift,Δ,B',one] using hB.shift.wk
     have left := (difference_body_at (Γ := Δ) body body j (parameters W B') (parameters Z B')).eqTrans
       (qsub_congr (body_at j W B') (body_at j Z B'))
     have right := difference_body_at (Γ := Δ) u unitBody j (pairT A zero) zero

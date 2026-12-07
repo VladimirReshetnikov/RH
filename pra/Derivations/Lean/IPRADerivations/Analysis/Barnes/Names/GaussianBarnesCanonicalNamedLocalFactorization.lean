@@ -68,10 +68,8 @@ def cost (f : PR 2) (x R m : PTm n) : PTm n :=
 
 private theorem prefactor_bound (z R B : PTm n) (h : Γ ⊢[PRAAx] GaussianBarnesCanonicalLogCofinal.source z R B) :
     Γ ⊢[PRAAx] sampleBound GaussianBarnesCanonicalPrefactor.nameF (GaussianBarnesCanonicalPrefactor.data z B) (Pcap R) := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let s (a : PTm n) := Syn.shift a
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianBarnesCanonicalLogCofinal.source (s z) (s R) (s B) := by
-    simpa [Fm.shift,Syn.shift,s] using h.shift
   simpa only [sampleBound,Syn.shift,s,GaussianBarnesCanonicalPrefactor.subst_data,
     GaussianBarnesCanonicalDiskBound.subst_prefactorBound] using
     GaussianBarnesCanonicalDiskBound.prefactor_sample_bound (var 0) (s z) (s R) (s B) hs
@@ -177,11 +175,9 @@ theorem original_factorization (f : PR 2) (x R m : PTm n) (h : Γ ⊢[PRAAx] sou
     Γ ⊢[PRAAx] crossEquivalent (F f) (nameF f) (Fd x R) (data f x R m) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (cost f x R m)
     (GaussianBarnesCanonicalNamed.name_regular f x R h.andE₁) (regular f x R m h hn)
-  refine .allI ?_
+  ipra_enter with [h' := h, hn' := hn]
   let s (a : PTm n) := Syn.shift a
   let Δ := Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] source f (s x) (s R) (s m) := by simpa [Fm.shift,Syn.shift,s,Δ] using h.shift
-  have hn' : Δ ⊢[PRAAx] neighborhood f (s x) (s m) := by simpa [Fm.shift,Syn.shift,s,Δ] using hn.shift
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,GaussianBarnesCanonicalNamedDemand.subst_data,
     subst_data,subst_cost,Syn.shift,s,Δ] using observation f (var 0) (s x) (s R) (s m) h' hn'
 

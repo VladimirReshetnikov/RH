@@ -147,11 +147,10 @@ theorem finite_tail_rate (z R B r : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     (tail_denominator_positive (initial R+r) (le_trans (initial_positive R) (le_add_right _ _)))
     (GaussianBarnesCanonicalFiniteLog.regular _ _ _ _ _ (initial_source z R B h))
     (GaussianBarnesCanonicalLogCofinal.regular z R B h)
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   let a := initial (s R)
-  have hs : Δ ⊢[PRAAx] source (s z) (s R) (s B) := by simpa [Δ,s,Fm.shift,Syn.shift] using h.shift
   simpa only [diagonalEnvelope,GaussianBarnesCanonicalFiniteLog.subst_data,GaussianBarnesCanonicalLogCofinal.subst_data,
     GaussianBarnesCanonicalLogSchedule.subst_initial,GaussianBarnesCanonicalLogRow.subst_boundNumerator,
     GaussianBarnesCanonicalLogTail.subst_tailDenominator,PTm.subst_add,Syn.shift,s,a,PTm.subst_num] using

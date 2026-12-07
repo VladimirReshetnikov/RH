@@ -79,10 +79,8 @@ theorem observations (p q A B : PTm n) (h : Γ ⊢[PRAAx] source A B) :
       (late_prefix_error q A B (cutoff p) h.wk fit)
 
 theorem regular (A B : PTm n) (h : Γ ⊢[PRAAx] source A B) : Γ ⊢[PRAAx] pointCN nameF (data A B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h' := h] using [subst_source]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  have h' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (sh A) (sh B) := by
-    simpa only [Fm.shift,Syn.shift,sh,subst_source] using h.shift.shift
   simpa only [pointCN,Syn.shift,sh,subst_data,GaussianEuclideanPointDistance.unit,GaussianCoefficientNameBounds.unit] using
     observations (var 1) (var 0) (sh A) (sh B) h'
 

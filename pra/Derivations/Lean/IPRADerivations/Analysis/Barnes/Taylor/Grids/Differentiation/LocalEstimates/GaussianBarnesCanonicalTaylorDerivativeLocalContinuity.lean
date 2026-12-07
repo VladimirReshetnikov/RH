@@ -77,14 +77,12 @@ private theorem quotient_bound (f g D : PR 2) (x y h B w C : PTm n)
     (hb : Γ ⊢[PRAAx] sampleBound D w C) :
     Γ ⊢[PRAAx] sampleBound (GaussianNamedDifferenceQuotient.nameF f g)
       (GaussianNamedDifferenceQuotient.data f g x y h B) (C+num 3) := by
-  refine .allI ?_
+  ipra_enter with [rr := hr, bb := hb] using [one]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   let t : PTm (n+1) := var 0
   let J := GaussianNamedDifferenceQuotient.nameF f g
   let a := GaussianNamedDifferenceQuotient.data f g (sh x) (sh y) (sh h) (sh B)
-  have rr : Δ ⊢[PRAAx] independentRate J D a (sh w) one one := by simpa [Δ,a,J,sh,Fm.shift,Syn.shift,one] using hr.shift
-  have bb : Δ ⊢[PRAAx] sampleBound D (sh w) (sh C) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hb.shift
   have ht : Δ ⊢[PRAAx] le one (unit t) := unit_positive t
   have hfit : Δ ⊢[PRAAx] le (rateNumerator one one t t*one) (num 3*rateDenominator one t t) := by
     dsimp only [rateNumerator,rateDenominator]
@@ -164,14 +162,9 @@ private theorem multiply_back (f g : PR 2) (x y h B C : PTm n)
     Γ ⊢[PRAAx] independentRate f g x y (norm1 h*C) B := by
   apply GaussianNamedLipschitzRate.independent_rate f g x y (norm1 h*C) B (norm1 h*(one+two*B))
     hi.andE₂.andE₂.andE₁ hi.andE₁ hi.andE₂.andE₁
-  refine .allI ?_
+  ipra_enter with [inp := hi, cap' := hc]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have inp : Δ ⊢[PRAAx] GaussianNamedDifferenceQuotient.input f g (sh x) (sh y) (sh h) (sh B) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hi.shift
-  have cap' : Δ ⊢[PRAAx] sampleBound (GaussianNamedDifferenceQuotient.nameF f g)
-      (GaussianNamedDifferenceQuotient.data f g (sh x) (sh y) (sh h) (sh B)) (sh C) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hc.shift
   simpa [GaussianNamedLipschitzRate.diagonalNumerator,GaussianNamedLipschitzRate.diagonalDenominator,sh,Syn.shift,one,two] using
     multiply_back_at f g (sh x) (sh y) (sh h) (sh B) (sh C) (var 0) inp cap'
 

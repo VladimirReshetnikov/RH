@@ -60,12 +60,11 @@ private theorem factor_source (z R B k : PTm n)
 
 theorem row_bounds (p z R B N r : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] rowBoundsAt Rrows p r (factorCap R (N+r)) (parameters z R B N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh r) :: Γ.map Fm.shift
   let k := succ (sh N+i)
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
   have hi : Δ ⊢[PRAAx] le k (sh N+sh r) := index_bound (sh N) i (sh r) Prf.hyp0
   have fact := GaussianBarnesCanonicalFactor.sample_bound (sh p) (sh z) (sh R) (sh B) k
     (factor_source _ _ _ _ hs (zero_lt_succ _))
@@ -82,7 +81,7 @@ theorem rows_distance (p s t z w R B D N r A K : PTm n)
     Γ ⊢[PRAAx] rowDistance Rrows Rrows s t r
       (diagonalNumerator (factorGain R (N+r)*A) K two p) (diagonalDenominator K p)
       (parameters z R B N) (parameters w R D N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hz' := hz, hw' := hw, hK' := hK, hp' := hp, hq' := hq] using [one]
   let sh (v : PTm n) := Syn.shift v
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh r) :: Γ.map Fm.shift
@@ -91,11 +90,6 @@ theorem rows_distance (p s t z w R B D N r A K : PTm n)
   let U := unit (sh p)
   let X := unit (sh s)
   let Y := unit (sh t)
-  have hz' : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hz.shift.wk
-  have hw' : Δ ⊢[PRAAx] source (sh w) (sh R) (sh D) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hw.shift.wk
-  have hK' : Δ ⊢[PRAAx] le one (sh K) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hK.shift.wk
-  have hp' : Δ ⊢[PRAAx] le (sh p) (sh s) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hp.shift.wk
-  have hq' : Δ ⊢[PRAAx] le (sh p) (sh t) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hq.shift.wk
   have dist : Δ ⊢[PRAAx] distanceBounded (ofGaussian (sh z) (sh B)) (ofGaussian (sh w) (sh D)) (sh A) (sh K) :=
     by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
   have hi : Δ ⊢[PRAAx] le k (sh N+sh r) := index_bound (sh N) i (sh r) Prf.hyp0
@@ -150,12 +144,9 @@ theorem independent_rate (z w R B D N r A K : PTm n)
     Γ ⊢[PRAAx] independentRate nameF nameF (data z R B N r) (data w R D N r) (gain R N r*A) K := by
   apply GaussianNamedLipschitzRate.independent_rate nameF nameF _ _ _ _ (observationCost R N r) hK
     (regular z R B N r hz) (regular w R D N r hw)
-  refine .allI ?_
+  ipra_enter with [hs := hz, ht := hw, hk := hK] using [one]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hz.shift
-  have ht : Δ ⊢[PRAAx] source (sh w) (sh R) (sh D) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hw.shift
-  have hk : Δ ⊢[PRAAx] le one (sh K) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hK.shift
   have hd : Δ ⊢[PRAAx] distanceBounded (ofGaussian (sh z) (sh B)) (ofGaussian (sh w) (sh D)) (sh A) (sh K) :=
     by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift
   simpa only [diagonalEnvelope,Syn.shift,sh,Δ,GaussianBarnesCanonicalHead.subst_data,subst_diagonalNumerator,

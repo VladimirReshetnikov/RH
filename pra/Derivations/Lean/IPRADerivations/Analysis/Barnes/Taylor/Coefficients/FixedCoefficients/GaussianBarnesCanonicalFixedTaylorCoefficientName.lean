@@ -98,13 +98,11 @@ private theorem sample_gap (p q z R B r M e : PTm n) (hz : Γ ⊢[PRAAx] source 
 
 theorem regular (z R B r M e : PTm n) (hz : Γ ⊢[PRAAx] source z R B) (he : Γ ⊢[PRAAx] le e (previous M)) :
     Γ ⊢[PRAAx] pointCN nameF (data z R B r M e) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hz' := hz, he' := he]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
-  have hz' : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hz.shift.shift
-  have he' : Δ ⊢[PRAAx] le (sh e) (previous (sh M)) := by simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.shift
   simpa [pointCN,Δ,sh,p,q,Syn.shift,unit,GaussianEuclideanPointDistance.unit] using
     distance_congr (sample_at p (sh z) (sh R) (sh B) (sh r) (sh M) (sh e)).eqSymm
       (sample_at q (sh z) (sh R) (sh B) (sh r) (sh M) (sh e)).eqSymm (.eqRefl _) (.eqRefl _)

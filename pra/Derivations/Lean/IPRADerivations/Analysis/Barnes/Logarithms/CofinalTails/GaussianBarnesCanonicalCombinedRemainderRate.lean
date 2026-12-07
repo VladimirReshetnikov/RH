@@ -47,11 +47,9 @@ theorem logarithm_rate (c M w R B K : PTm n) (h : Γ ⊢[PRAAx] source w R B K) 
     Γ ⊢[PRAAx] independentRate nameF constantF (data c w R B K) qzero (coefficient R M) K := by
   apply GaussianNamedLipschitzRate.independent_rate _ _ _ _ _ _ (observationCost M) h.andE₂.andE₁
     (regular c w R B K h) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [hs := h, cs := hc] using [one]
   let Δ := Γ.map Fm.shift
   let sh (t : PTm n) := Syn.shift t
-  have hs : Δ ⊢[PRAAx] source (sh w) (sh R) (sh B) (sh K) := by simpa [Fm.shift,Syn.shift,Δ,sh] using h.shift
-  have cs : Δ ⊢[PRAAx] bounded (sh c) (sh M) one := by simpa [Fm.shift,Syn.shift,Δ,sh,one] using hc.shift
   have obs := sample_error (var 0) (sh c) (sh M) (sh w) (sh R) (sh B) (sh K) hs cs
   simpa only [GaussianNamedLipschitzRate.diagonalEnvelope,GaussianNamedLipschitzRate.diagonalNumerator,
     GaussianNamedLipschitzRate.diagonalDenominator,subst_coefficient,subst_observationCost,

@@ -103,15 +103,12 @@ theorem finite_rate (z w R B D N r A M : PTm n)
   let y := rowData w D N
   have hN := hz.andE₂.andE₁
   have rows : Γ ⊢[PRAAx] GaussianReciprocalSquareSumDistance.rows body body N C M zero one x y := by
-    refine .allI ?_
+    ipra_enter with [hz' := hz, hw' := hw, hm' := hM] using [one]
     let sh (t : PTm n) := Syn.shift t
     let Δ := Γ.map Fm.shift
     let i : PTm (n+1) := var 0
     let k := succ (sh N+i)
     let E := sh M*(k*k)
-    have hz' : Δ ⊢[PRAAx] rowSource (sh z) (sh R) (sh B) (sh N) := by simpa [Δ,Fm.shift,Syn.shift,sh] using hz.shift
-    have hw' : Δ ⊢[PRAAx] rowSource (sh w) (sh R) (sh D) (sh N) := by simpa [Δ,Fm.shift,Syn.shift,sh] using hw.shift
-    have hm' : Δ ⊢[PRAAx] le one (sh M) := by simpa [Δ,Fm.shift,Syn.shift,sh,one] using hM.shift
     have h' : Δ ⊢[PRAAx] distanceBounded (ofGaussian (sh z) (sh B)) (ofGaussian (sh w) (sh D)) (sh A) (sh M) :=
       by simpa [Δ,Fm.shift,Syn.shift,sh] using h.shift
     have d := row_rate (sh z) (sh w) (sh R) (sh B) (sh D) k (sh A) (sh M)
@@ -174,9 +171,8 @@ theorem sample_bound (p z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
 
 theorem samples (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound nameF (data z R B) (boundNumerator R) := by
-  refine .allI ?_
+  ipra_enter with [h' := h]
   let sh (t : PTm n) := Syn.shift t
-  have h' : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,sh] using h.shift
   simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,sh,GaussianBarnesCanonicalLogCofinal.subst_data,
     GaussianBarnesCanonicalDerivativeRow.subst_boundNumerator] using sample_bound (var 0) (sh z) (sh R) (sh B) h'
 

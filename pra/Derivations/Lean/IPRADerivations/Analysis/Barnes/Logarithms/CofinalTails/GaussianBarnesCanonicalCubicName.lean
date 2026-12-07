@@ -139,10 +139,8 @@ theorem split_cross (z R N : PTm n) (h : Γ ⊢[PRAAx] source z R N) :
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ one
     (add_fast nameF constantF _ _ (regular z R N h) (constant_regular _))
     (GaussianLocalLogarithmName.name_regular z R N h)
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let sh (v : PTm n) := Syn.shift v
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh N) := by
-    simpa [Fm.shift,Syn.shift,sh] using h.shift
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal, Syn.shift, sh, GaussianNameArithmetic.subst_addData,
     GaussianLocalLogarithmName.subst_data, subst_base, one, PTm.subst_succ, PTm.subst_zero] using
     split_observation (var 0) (sh z) (sh R) (sh N) hs

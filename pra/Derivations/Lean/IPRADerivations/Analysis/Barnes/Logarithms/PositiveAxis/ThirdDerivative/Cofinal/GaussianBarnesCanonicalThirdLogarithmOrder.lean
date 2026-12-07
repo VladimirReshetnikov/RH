@@ -44,11 +44,9 @@ private theorem floor_at (p A B : PTm n) (h : Γ ⊢[PRAAx] source A B) :
 theorem named_floor (A B : PTm n) (h : Γ ⊢[PRAAx] source A B) :
     Γ ⊢[PRAAx] realOrder constantF nameF (row A B zero) (data A B) := by
   apply order_from_envelope constantF nameF (row A B zero) (data A B) zero (constant_regular _) (regular A B h)
-  refine .allI ?_
+  ipra_enter with [hs := h] using [GaussianBarnesCanonicalThirdLogarithmCofinal.subst_source]
   let a := Syn.shift A
   let b := Syn.shift B
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source a b := by
-    simpa only [a,b,Fm.shift,Syn.shift,GaussianBarnesCanonicalThirdLogarithmCofinal.subst_source] using h.shift
   simpa only [envelope,a,b,Syn.shift,GaussianBarnesCanonicalThirdLogarithmRows.subst_row,
     GaussianBarnesCanonicalThirdLogarithmCofinal.subst_data,ConciseIPRA.PTm.subst_zero] using floor_at (var 0) a b hs
 

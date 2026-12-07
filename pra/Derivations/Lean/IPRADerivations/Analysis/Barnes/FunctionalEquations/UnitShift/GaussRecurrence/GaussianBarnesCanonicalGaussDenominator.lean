@@ -35,7 +35,7 @@ private theorem translated_index (z B i : PTm n) : Γ ⊢[PRAAx]
 theorem denominator_cross (z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     plain z B N ≐ denominator (translated z B one) B N := by
   apply product_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hb := hB] using [one]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let Z := Syn.shift z
   let B' := Syn.shift B
@@ -43,7 +43,6 @@ theorem denominator_cross (z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢
   let i : PTm (n+1) := var 0
   let a := translated Z B' (succ i)
   let b := translated w B' i
-  have hb : Δ ⊢[PRAAx] le one B' := by simpa [Fm.shift,Syn.shift,one,Δ,B'] using hB.shift.wk
   have e : Δ ⊢[PRAAx] translatedValue Z B' (succ i) ≐ GaussianGammaEulerHeadShift.linear w B' i :=
     canonical_unique _ _ b B' (ofGaussian_canonical a B' hb) (ofGaussian_canonical b B' hb) hb
       (represents_congr (.eqRefl _) (translated_index Z B' i) (.eqRefl _) (ofGaussian_represents a B' hb))

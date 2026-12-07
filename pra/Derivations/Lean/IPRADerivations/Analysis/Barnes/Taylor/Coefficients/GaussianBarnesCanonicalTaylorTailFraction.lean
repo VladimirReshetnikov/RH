@@ -56,14 +56,10 @@ theorem second_tail_equal (z w B D N r : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h
   let body := GaussianBarnesCanonicalSecondDerivativeTail.body
   apply GaussianRationalFiniteSum.sum_congr_bounded body body r
     (GaussianBarnesCanonicalSecondDerivativeTail.data z B N) (GaussianBarnesCanonicalSecondDerivativeTail.data w D N)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hb := hB, hd := hD, eq := he]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
-  have hb : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hB.shift.wk
-  have hd : Δ ⊢[PRAAx] le one (sh D) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hD.shift.wk
-  have eq : Δ ⊢[PRAAx] ofGaussian (sh z) (sh B) ≐ ofGaussian (sh w) (sh D) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.wk
   have same := second_row_equal (sh z) (sh w) (sh B) (sh D) (succ (sh N+i)) hb hd (zero_lt_succ _) eq
   simpa only [termsEqual,body,GaussianBarnesCanonicalSecondDerivativeTail.subst_data,Syn.shift,sh,Δ,i] using
     (GaussianBarnesCanonicalSecondDerivativeTail.body_at (sh z) (sh B) (sh N) i).eqTrans
@@ -76,14 +72,10 @@ theorem higher_tail_equal (z w B D N j r : PTm n) (hB : Γ ⊢[PRAAx] le one B) 
   let body := GaussianBarnesCanonicalHigherTail.body
   apply GaussianRationalFiniteSum.sum_congr_bounded body body r
     (GaussianBarnesCanonicalHigherTail.data z B N j) (GaussianBarnesCanonicalHigherTail.data w D N j)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hb := hB, hd := hD, eq := he]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
-  have hb : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hB.shift.wk
-  have hd : Δ ⊢[PRAAx] le one (sh D) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hD.shift.wk
-  have eq : Δ ⊢[PRAAx] ofGaussian (sh z) (sh B) ≐ ofGaussian (sh w) (sh D) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.wk
   have same := higher_row_equal (sh z) (sh w) (sh B) (sh D) (succ (sh N+i)) (sh j) hb hd (zero_lt_succ _) eq
   simpa only [termsEqual,body,GaussianBarnesCanonicalHigherTail.subst_data,Syn.shift,sh,Δ,i] using
     (GaussianBarnesCanonicalHigherTail.body_at (sh z) (sh B) (sh N) (sh j) i).eqTrans

@@ -65,11 +65,10 @@ theorem direct_product_cross (z R B N r : PTm n) (hs : Γ ⊢[PRAAx] source z R 
   refine family_product_cross (Exp Row) Factor (exponentialBody Row b) h r x x
     (GaussianNamedFiniteExponentialFold.exponential_rows Row b r x rows)
     (GaussianBarnesCanonicalHead.rows_regular z R B N r (.andI hs.andE₁ hs.andE₂.andE₂.andE₁)) ?_
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [src := hs]
   let sh (v : PTm n) := Syn.shift v
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
-  have src : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh N) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hs.shift.wk
-  simpa only [Syn.shift,sh,Δ,x,subst_parameters] using row_identity (sh z) (sh R) (sh B) (sh N) (var 0) src
+  simpa [Syn.shift,sh,Δ,x,subst_parameters] using row_identity (sh z) (sh R) (sh B) (sh N) (var 0) src
 
 theorem exponential_product_cross (z R B N r : PTm n) (hs : Γ ⊢[PRAAx] source z R B N) :
     Γ ⊢[PRAAx] crossEquivalent (Exp Finite) Head (expData z R B N r) (GaussianBarnesCanonicalHead.data z R B N r) := by

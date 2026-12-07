@@ -257,17 +257,10 @@ theorem row_bound (t s p z h R B H r M e : PTm n) (hz : Γ ⊢[PRAAx] source z R
     (hh : Γ ⊢[PRAAx] bounded h H) (hsmall : Γ ⊢[PRAAx] le ((e*stepDivisor R)*H) B) :
     Γ ⊢[PRAAx] rowBound (literalGrid t z h R B r e) (polynomialGrid s p z h R B H r M e) (succ e)
       (numerator t s p z h R B H r M e) (denominator t s p R B M) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [z' := hz, h' := hh, small' := hsmall]
   let a (v : PTm n) := Syn.shift v
   let j : PTm (n+1) := var 0
   let Δ := lt j (succ (a e)) :: Γ.map Fm.shift
-  have z' : Δ ⊢[PRAAx] source (a z) (a R) (a B) := by
-    simpa [Δ,a,j,Fm.shift,Syn.shift] using hz.shift.wk
-  have h' : Δ ⊢[PRAAx] bounded (a h) (a H) := by
-    simpa [Δ,a,j,Fm.shift,Syn.shift] using hh.shift.wk
-  have small' : Δ ⊢[PRAAx] le ((a e*stepDivisor (a R))*a H) (a B) := by
-    simpa [Δ,a,j,Fm.shift,Syn.shift] using hsmall.shift.wk
-  have hi : Δ ⊢[PRAAx] lt j (succ (a e)) := Prf.hyp0
   simpa [a,j,Δ,Syn.shift] using row_error (a t) (a s) (a p) (a z) (a h) (a R) (a B) (a H)
     (a r) (a M) (a e) j z' h' small' hi
 

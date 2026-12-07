@@ -74,16 +74,11 @@ theorem forward_rows (t q z h R B H r M : PTm n) (hz : Γ ⊢[PRAAx] source z R 
     Γ ⊢[PRAAx] rowBound (literalGrid t z h R B r (previous M))
       (polynomialGrid t q z R B (two*H) r M qzero (ofGaussian h B)) (succ (previous M))
       (rowNumerator t q z R B (two*H) r M qzero (ofGaussian h B)) (rowDenominator q t B M) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hj] with [z' := hz, h' := hh, s' := hs] using [two]
   let a (v : PTm n) := Syn.shift v
   let j : PTm (n+1) := var 0
   let N := previous (a M)
   let Δ := lt j (succ N) :: Γ.map Fm.shift
-  have z' : Δ ⊢[PRAAx] source (a z) (a R) (a B) := by simpa [Δ,a,Fm.shift,Syn.shift] using hz.shift.wk
-  have h' : Δ ⊢[PRAAx] bounded (a h) (a H) := by simpa [Δ,a,Fm.shift,Syn.shift] using hh.shift.wk
-  have s' : Δ ⊢[PRAAx] le (stepDivisor (a R)*(N*(two*a H))) (a B) := by
-    simpa [Δ,a,N,Fm.shift,Syn.shift,two] using hs.shift.wk
-  have hj : Δ ⊢[PRAAx] lt j (succ N) := Prf.hyp0
   have row := node_error (a t) (a q) (a z) (scale j (a h)) (a R) (a B) (two*a H) (a r) (a M) qzero
     (ofGaussian (a h) (a B)) j z' (forward_bound _ _ _ _ h' (Common.le_of_lt_succ hj))
     s' hj (forward_point _ _ _ z'.andE₁)
@@ -96,17 +91,12 @@ theorem backward_rows (t q z h R B H r M : PTm n) (hz : Γ ⊢[PRAAx] source z R
     Γ ⊢[PRAAx] rowBound (literalGrid t (add z h) (gneg h) R B r (previous M))
       (polynomialGrid t q z R B (two*H) r M (ofGaussian h B) (qnegative (ofGaussian h B))) (succ (previous M))
       (rowNumerator t q z R B (two*H) r M (ofGaussian h B) (qnegative (ofGaussian h B))) (rowDenominator q t B M) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hj] with [z' := hz, h' := hh, s' := hs] using [two]
   let a (v : PTm n) := Syn.shift v
   let j : PTm (n+1) := var 0
   let N := previous (a M)
   let Δ := lt j (succ N) :: Γ.map Fm.shift
   let w := ofGaussian (a h) (a B)
-  have z' : Δ ⊢[PRAAx] source (a z) (a R) (a B) := by simpa [Δ,a,Fm.shift,Syn.shift] using hz.shift.wk
-  have h' : Δ ⊢[PRAAx] bounded (a h) (a H) := by simpa [Δ,a,Fm.shift,Syn.shift] using hh.shift.wk
-  have s' : Δ ⊢[PRAAx] le (stepDivisor (a R)*(N*(two*a H))) (a B) := by
-    simpa [Δ,a,N,Fm.shift,Syn.shift,two] using hs.shift.wk
-  have hj : Δ ⊢[PRAAx] lt j (succ N) := Prf.hyp0
   have hN : Δ ⊢[PRAAx] le one N := zero_lt_succ _
   have row := node_error (a t) (a q) (a z) (backwardDisplacement (a h) j) (a R) (a B)
     (two*a H) (a r) (a M) w (qnegative w) j z'

@@ -155,13 +155,12 @@ theorem coefficient_prefix (z h R B N H r M : PTm n) (hs : Γ ⊢[PRAAx] input (
   let U := rowSumBody matrix
   have rows : Γ ⊢[PRAAx] V (previous M) z h B N r ≐ sum (gaussAdd L U) r d := by
     refine GaussianRationalFiniteSum.sum_congr_bounded polynomialBody (gaussAdd L U)
-      r (polynomialData (previous M) z h B N) d (.allI (.impI ?_))
+      r (polynomialData (previous M) z h B N) d ?_
+    ipra_enter [hin] with [hi := hs]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s r) :: Γ.map Fm.shift
     let i : PTm (n+1) := var 0
     let k := succ (s N+i)
-    have hi : Δ ⊢[PRAAx] input (previous (s M)) (s z) (s h) (s R) (s B) (s N) (s H) := by
-      simpa [Fm.shift,Syn.shift,s,Δ] using hs.shift.wk
     have lhs := (polynomial_body_at (Γ := Δ) (previous (s M)) (s z) (s h) (s B) (s N) i).eqTrans
       (GaussianBarnesCanonicalCorrectedMercatorCoefficients.coefficient_split (s z) (s h) (s R) (s B) k (s H) (s M)
         (relative_input (previous (s M)) (s z) (s h) (s R) (s B) (s N) (s H) i hi))

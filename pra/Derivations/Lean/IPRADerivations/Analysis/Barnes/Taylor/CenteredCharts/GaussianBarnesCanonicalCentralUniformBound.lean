@@ -63,18 +63,14 @@ theorem correction_total_bound (z R B N : PTm n) (hz : Γ ⊢[PRAAx] source z R 
 
 private theorem constant_samples (x A : PTm n) (h : Γ ⊢[PRAAx] bounded x A one) :
     Γ ⊢[PRAAx] sampleBound constantF x A := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift x) (Syn.shift A) one := by
-    simpa [Fm.shift,Syn.shift,one] using h.shift
+  ipra_enter with [hs := h] using [one]
   simpa only [sampleBound,Syn.shift] using bound_congr (constant_at (var 0) (Syn.shift x)).eqSymm
     (.eqRefl _) (.eqRefl _) hs
 
 private theorem widen_samples (f : PR 2) (x A C : PTm n) (hA : Γ ⊢[PRAAx] le A C)
     (h : Γ ⊢[PRAAx] sampleBound f x A) : Γ ⊢[PRAAx] sampleBound f x C := by
-  refine .allI ?_
+  ipra_enter with [hs := h, hAs := hA]
   let a (v : PTm n) := Syn.shift v
-  have hs : Γ.map Fm.shift ⊢[PRAAx] sampleBound f (a x) (a A) := by simpa [Fm.shift,a,Syn.shift] using h.shift
-  have hAs : Γ.map Fm.shift ⊢[PRAAx] le (a A) (a C) := by simpa [Fm.shift,a,Syn.shift] using hA.shift
   simpa only [sampleBound,a,Syn.shift] using
     bounded_radius_mono_one hAs (sample_bound_at f (a x) (a A) (var 0) hs)
 
@@ -112,14 +108,11 @@ private theorem U_from_zero (f : PR 2) (x C : PTm n) (h : Γ ⊢[PRAAx] bounded 
 private theorem exponential_samples (f : PR 2) (x C : PTm n)
     (h : Γ ⊢[PRAAx] GaussianEuclideanDistanceName.pointCN f x) (hC : Γ ⊢[PRAAx] sampleBound f x C) :
     Γ ⊢[PRAAx] sampleBound (E f) (exponentialInputData f x) (factor (two*C+two)) := by
-  refine .allI ?_
+  ipra_enter with [hp := h, hc := hC]
   let a (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   let u := U f (a x)
   let c := two*a C+two
-  have hp : Δ ⊢[PRAAx] GaussianEuclideanDistanceName.pointCN f (a x) := by
-    simpa [Δ,a,Fm.shift,Syn.shift] using h.shift
-  have hc : Δ ⊢[PRAAx] sampleBound f (a x) (a C) := by simpa [Δ,a,Fm.shift,Syn.shift] using hC.shift
   have hU := U_from_zero f (a x) (a C) (sample_bound_at f (a x) (a C) zero hc)
   have b := GaussianPositiveExponentialMajorant.disk_bound (GaussianRadiusExponentialName.query f u (var 0) (a x)) u
     (GaussianRadiusExponentialName.index u (var 0))

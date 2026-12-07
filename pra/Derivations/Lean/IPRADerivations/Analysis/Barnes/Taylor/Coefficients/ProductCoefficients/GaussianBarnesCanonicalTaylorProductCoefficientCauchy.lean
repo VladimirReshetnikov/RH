@@ -173,7 +173,7 @@ theorem product_gap_of_exponential_bounds (q t z R B r s M e H E : PTm n)
   let y := cd P (exponentPrefix t z R B s M) K N e
   let error := multiply (natCode H) E
   have rows : Γ ⊢[PRAAx] termsError termBody termBody (succ e) x y error := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [he' := he]
     let sh (u : PTm n) := Syn.shift u
     let i : PTm (n+1) := var 0
     let Δ := lt i (succ (sh e)) :: Γ.map Fm.shift
@@ -186,7 +186,6 @@ theorem product_gap_of_exponential_bounds (q t z R B r s M e H E : PTm n)
     let a := entry HP (monus D i)
     let b := entry C (monus L j)
     let c := entry F (monus L j)
-    have he' : Δ ⊢[PRAAx] le (sh e) L := by simpa [Δ,sh,i,L,Fm.shift,Syn.shift] using he.shift.wk
     have hj := le_trans (Common.monus_le_self (sh e) i) he'
     have row := bounds j hj
     have read := qsub_congr (prefix_reader (sh q) (sh z) (sh R) (sh B) (sh r) (sh M) j hj)

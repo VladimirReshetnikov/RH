@@ -103,14 +103,11 @@ theorem proper (f g : PR 2) (x y R e : PTm n)
     (hf : Γ ⊢[PRAAx] source f x R) (hg : Γ ⊢[PRAAx] source g y R)
     (he : Γ ⊢[PRAAx] crossEquivalent f g x y) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) (nameF g) (data x R e) (data y R e) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [left := hf, right := hg, same := he]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (u : PTm n) := Syn.shift (Syn.shift u)
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
-  have left : Δ ⊢[PRAAx] source f (sh x) (sh R) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift.shift
-  have right : Δ ⊢[PRAAx] source g (sh y) (sh R) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hg.shift.shift
-  have same : Δ ⊢[PRAAx] crossEquivalent f g (sh x) (sh y) := by simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.shift
   have obs := observations f g p q (sh x) (sh y) (sh R) (sh e) left right same
   simpa only [crossEquivalent,subst_data,Syn.shift,sh,p,q,Δ] using
     distance_congr (sample_at f p (sh x) (sh R) (sh e)).eqSymm

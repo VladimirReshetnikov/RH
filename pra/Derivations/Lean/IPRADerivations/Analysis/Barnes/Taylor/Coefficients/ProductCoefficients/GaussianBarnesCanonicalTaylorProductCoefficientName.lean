@@ -168,13 +168,11 @@ theorem finite_observation (p P z R B M e q r : PTm n)
 
 theorem regular (z R B M e : PTm n) (hz : Γ ⊢[PRAAx] source z R B) (he : Γ ⊢[PRAAx] le e (previous M)) :
     Γ ⊢[PRAAx] pointCN nameF (data z R B M e) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hz' := hz, he' := he]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let p : PTm (n+2) := var 1
   let P : PTm (n+2) := var 0
-  have hz' : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hz.shift.shift
-  have he' : Δ ⊢[PRAAx] le (sh e) (previous (sh M)) := by simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.shift
   have h := finite_observation p P (sh z) (sh R) (sh B) (sh M) (sh e) _ _ hz' he'
     (sample_ready P (sh z) (sh R) (sh B) (sh M) (sh e))
   simpa [pointCN,Δ,sh,p,P,Syn.shift,unit,GaussianEuclideanPointDistance.unit] using

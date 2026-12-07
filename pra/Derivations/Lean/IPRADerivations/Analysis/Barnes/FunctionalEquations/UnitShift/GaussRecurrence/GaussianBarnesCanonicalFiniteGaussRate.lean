@@ -88,12 +88,9 @@ private theorem cap_at (f g : PR 2) (x y A' K p : PTm n) (hK : Γ ⊢[PRAAx] le 
 
 private theorem cap (f g : PR 2) (x y A' K : PTm n) (hK : Γ ⊢[PRAAx] le one K) (hg : Γ ⊢[PRAAx] pointCN g y)
     (h : Γ ⊢[PRAAx] independentRate f g x y A' K) : Γ ⊢[PRAAx] sampleBound f x (U g y+A'+two) := by
-  refine .allI ?_
+  ipra_enter with [k := hK, r := hg, e := h] using [one]
   let Δ := Γ.map Fm.shift
   let sh (t : PTm n) := Syn.shift t
-  have k : Δ ⊢[PRAAx] le one (sh K) := by simpa [Fm.shift,Syn.shift,Δ,sh,one] using hK.shift
-  have r : Δ ⊢[PRAAx] pointCN g (sh y) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hg.shift
-  have e : Δ ⊢[PRAAx] independentRate f g (sh x) (sh y) (sh A') (sh K) := by simpa [Fm.shift,Syn.shift,Δ,sh] using h.shift
   simpa [sampleBound,Syn.shift,Δ,sh,one,two] using cap_at f g (sh x) (sh y) (sh A') (sh K) (var 0) k r e
 
 private theorem budget_product (F G H J : PR 2) (x y v w A' C' M R d : PTm n) (hd : Γ ⊢[PRAAx] le one d)

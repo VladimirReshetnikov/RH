@@ -75,11 +75,9 @@ theorem raw_bound (q z R B r M e : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
 
 theorem cofinal_samples (z R B M e : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (he : Γ ⊢[PRAAx] le e (previous M)) : Γ ⊢[PRAAx] sampleBound nameF (data z R B M e) (cap R M) := by
-  refine .allI ?_
+  ipra_enter with [hzs := hz, hes := he]
   let a (u : PTm n) := Syn.shift u
   let t := clock (var 0) (a z) (a R) (a B) (a M) (a e)
-  have hzs : Γ.map Fm.shift ⊢[PRAAx] source (a z) (a R) (a B) := by simpa [Fm.shift,Syn.shift,a] using hz.shift
-  have hes : Γ.map Fm.shift ⊢[PRAAx] le (a e) (previous (a M)) := by simpa [Fm.shift,Syn.shift,a] using he.shift
   simpa only [sampleBound,a,Syn.shift,subst_cap,GaussianBarnesCanonicalTaylorProductCoefficientName.subst_data] using
     bound_congr (sample_at (var 0) (a z) (a R) (a B) (a M) (a e)).eqSymm (.eqRefl _) (.eqRefl _)
       (raw_bound (precision t (a R)) (a z) (a R) (a B) (cutoff t (a R) (a M)) (a M) (a e) hzs hes)

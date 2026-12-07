@@ -34,15 +34,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem row_bound (t z h R S B H e : PTm n) (hR : Γ ⊢[PRAAx] source z R B)
     (hS : Γ ⊢[PRAAx] source z S B) (hh : Γ ⊢[PRAAx] bounded h H) (hs : Γ ⊢[PRAAx] le (e*H) B) :
     Γ ⊢[PRAAx] rowBound (cofinalGrid t z h R B e) (cofinalGrid t z h S B e) (succ e) two (unit t) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hj] with [hr := hR, hk := hS, hd := hh, hm := hs]
   let sh (x : PTm n) := Syn.shift x
   let j : PTm (n+1) := var 0
   let Δ := lt j (succ (sh e)) :: Γ.map Fm.shift
-  have hr : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hR.shift.wk
-  have hk : Δ ⊢[PRAAx] source (sh z) (sh S) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hS.shift.wk
-  have hd : Δ ⊢[PRAAx] bounded (sh h) (sh H) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hh.shift.wk
-  have hm : Δ ⊢[PRAAx] le (sh e*sh H) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift.wk
-  have hj : Δ ⊢[PRAAx] lt j (succ (sh e)) := Prf.hyp0
   have hj' := Common.le_of_lt_succ hj
   let w := add (sh z) (scale j (sh h))
   have rp := node_source (sh z) (sh h) (sh R) (sh B) (sh H) (sh e) j hr hd hm hj'

@@ -131,9 +131,7 @@ theorem continuity (z h R B H N : PTm n) (hs : Γ ⊢[PRAAx] input z h R B H)
 
 private theorem constant_sample_bound (x M : PTm n) (hx : Γ ⊢[PRAAx] bounded x M one) :
     Γ ⊢[PRAAx] sampleBound constantF x M := by
-  refine .allI ?_
-  have hx' : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift x) (Syn.shift M) one := by
-    simpa [Fm.shift,Syn.shift,one] using hx.shift
+  ipra_enter with [hx' := hx] using [one]
   exact bound_congr (constant_at _ _).eqSymm (.eqRefl _) (.eqRefl _) hx'
 
 theorem value_sample_bound (z R B N : PTm n) (hB : Γ ⊢[PRAAx] le one B)

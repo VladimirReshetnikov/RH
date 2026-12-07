@@ -124,11 +124,10 @@ theorem coefficient_cross (z R B M : PTm n) (hz : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] crossEquivalent K C (kd z R B M zero) (powerProduct z B (initial R)) := by
   apply equal_samples_cross K C _ _
     (GaussianBarnesCanonicalTaylorProductCoefficientName.regular z R B M zero hz (zero_le _)) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [hB := hz.andE₁]
   let sh (x : PTm n) := Syn.shift x
   let p : PTm (n+1) := var 0
   let k := GaussianBarnesCanonicalTaylorProductCoefficientName.clock p (sh z) (sh R) (sh B) (sh M) zero
-  have hB : Γ.map Fm.shift ⊢[PRAAx] le one (sh B) := by simpa [sh,Fm.shift,Syn.shift] using hz.andE₁.shift
   have atZero := (GaussianBarnesCanonicalTaylorProductCoefficientName.sample_at p (sh z) (sh R) (sh B) (sh M) zero).eqTrans
     (coefficient_at_zero (precision k (sh R)) (sh z) (sh R) (sh B) (cutoff k (sh R) (sh M)) (sh M) hB)
   simpa only [sh,p,Syn.shift,GaussianBarnesCanonicalTaylorProductCoefficientName.subst_data,

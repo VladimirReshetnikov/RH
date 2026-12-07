@@ -250,12 +250,9 @@ theorem sample_slack (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B k 
     (hH : Γ ⊢[PRAAx] le H B) :
     Γ ⊢[PRAAx] GaussianNamedConstantRateFromSlack.sampleSlack nameF (data z h R B k) (linearTerm z h B k)
       (boundNumerator R H) (boundDenominator B k) (sampleCost k) := by
-  refine .allI ?_
+  ipra_enter with [h' := hs, hH' := hH]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] source (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift
-  have hH' : Δ ⊢[PRAAx] le (sh H) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hH.shift
   simpa only [GaussianNamedConstantRateFromSlack.sampleSlack,GaussianRationalSlackRemoval.slack,
     distanceBounded,unit,sh,Syn.shift,subst_data,GaussianBarnesCanonicalDerivativeAlgebra.subst_linearTerm,
     subst_boundNumerator,subst_boundDenominator,subst_sampleCost] using

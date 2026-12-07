@@ -90,12 +90,11 @@ theorem rounding_error (p z R B N r : PTm n) (h : Γ ⊢[PRAAx] source z R B N) 
   let x := data p z R B N
   let y := GaussianBarnesCanonicalLogTail.data z B N (precision p)
   have hU := GaussianLocalLogarithmName.unit_positive (Γ := Γ) p
-  refine sum_distance body GaussianBarnesCanonicalLogTail.body r x y (two*(N+r)) (unit p) hU (.allI (.impI ?_))
+  refine sum_distance body GaussianBarnesCanonicalLogTail.body r x y (two*(N+r)) (unit p) hU ?_
+  ipra_enter [hin] with [hs := h]
   let sh (a : PTm n) := Syn.shift a
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh N) := by
-    simpa [Δ,Fm.shift,Syn.shift,sh] using h.shift.wk
   have le := row_at_most (sh N) i (sh r) (Prf.hyp0 : Δ ⊢[PRAAx] _)
   have err := GaussianBarnesCanonicalLogRow.rounded_error (sh p) (sh z) (sh R) (sh B) (succ (sh N+i))
     (row_source (sh z) (sh R) (sh B) (sh N) i hs)
@@ -113,13 +112,11 @@ theorem ordered_distance (p q z R B N r : PTm n) (h : Γ ⊢[PRAAx] source z R B
   let x := data q z R B N
   let y := data p z R B N
   have hU := GaussianLocalLogarithmName.unit_positive (Γ := Γ) p
-  refine sum_distance body body r x y (num 5*(N+r)) (unit p) hU (.allI (.impI ?_))
+  refine sum_distance body body r x y (num 5*(N+r)) (unit p) hU ?_
+  ipra_enter [hin] with [hs := h, hp := hpq]
   let sh (a : PTm n) := Syn.shift a
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh N) := by
-    simpa [Δ,Fm.shift,Syn.shift,sh] using h.shift.wk
-  have hp : Δ ⊢[PRAAx] le (sh p) (sh q) := by simpa [Δ,Fm.shift,Syn.shift,sh] using hpq.shift.wk
   have le := row_at_most (sh N) i (sh r) (Prf.hyp0 : Δ ⊢[PRAAx] _)
   have err := GaussianBarnesCanonicalLogObservation.ordered_distance (sh p) (sh q) (sh z) (sh R) (sh B) (succ (sh N+i))
     (row_source (sh z) (sh R) (sh B) (sh N) i hs) hp

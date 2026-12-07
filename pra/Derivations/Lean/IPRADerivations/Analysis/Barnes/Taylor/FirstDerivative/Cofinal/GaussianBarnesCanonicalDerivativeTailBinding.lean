@@ -224,11 +224,9 @@ theorem rate (z h R B H : PTm n) (hs : Γ ⊢[PRAAx] input z h R B H) : Γ ⊢[P
   have hprod := Prf.andI (GaussianBarnesCanonicalDerivativeCofinal.regular z R B hz) (input_bound z h R B H hs)
   have hy := GaussianBoundedConstantProductName.name_regular D one a (ld z R B) hprod
   have env : Γ ⊢[PRAAx] diagonalEnvelope incrementF (Prod D) x y M K (num 3) := by
-    refine .allI ?_
+    ipra_enter with [hh := hs]
     let sh (u : PTm n) := Syn.shift u
     let Δ := Γ.map Fm.shift
-    have hh : Δ ⊢[PRAAx] input (sh z) (sh h) (sh R) (sh B) (sh H) := by
-      simpa [Fm.shift,Syn.shift,sh,Δ] using hs.shift
     simpa only [diagonalEnvelope,Syn.shift,sh,Δ,x,a,y,M,K,subst_incrementData,
       GaussianBoundedConstantProductName.subst_data,GaussianRationalHorner.subst_ofGaussian,
       GaussianBarnesCanonicalLogCofinal.subst_data,subst_leadingDenominator,

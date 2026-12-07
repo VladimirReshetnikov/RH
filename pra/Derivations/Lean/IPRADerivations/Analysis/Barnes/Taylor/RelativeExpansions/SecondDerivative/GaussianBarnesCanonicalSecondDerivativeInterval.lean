@@ -82,13 +82,11 @@ theorem exact_sum (z h B N r : PTm n) :
 
 theorem rows_bounded (z h R B N H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B N H) :
     Γ ⊢[PRAAx] GaussianScaledReciprocalSquareInterval.rows errorBody N (errorNumerator H) (B*B) (errorData z h B N) := by
-  refine .allI ?_
+  ipra_enter with [hh := hs]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   let i : PTm (n+1) := var 0
   let k := succ (sh N+i)
-  have hh : Δ ⊢[PRAAx] source (sh z) (sh h) (sh R) (sh B) (sh N) (sh H) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using hs.shift
   have row : Δ ⊢[PRAAx] GaussianBarnesCanonicalSecondDerivativeStep.source (sh z) (sh h) (sh R) (sh B) k (sh H) :=
     .andI (row_source (sh z) (sh R) (sh B) (sh N) i hh.andE₁)
       (.andI (row_source (add (sh z) (sh h)) (sh R) (sh B) (sh N) i hh.andE₂.andE₁) hh.andE₂.andE₂)

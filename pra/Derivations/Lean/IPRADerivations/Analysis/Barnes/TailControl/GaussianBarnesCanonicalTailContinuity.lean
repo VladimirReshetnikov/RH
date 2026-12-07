@@ -55,10 +55,9 @@ def inputClock (R p : PTm n) : PTm n :=
 
 theorem sample_bound (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] sampleBound nameF (data z R B) (factor (radius R)) := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let sh (a : PTm n) := Syn.shift a
   let Δ := Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift
   have native := GaussianCyclicExponentialSamples.exponential_bound GaussianBarnesCanonicalLogCofinal.nameF
     (radius (sh R)) (GaussianBarnesCanonicalLogCofinal.data (sh z) (sh R) (sh B)) (var 0)
     (GaussianBarnesCanonicalTailExponential.log_input (sh z) (sh R) (sh B) hs)

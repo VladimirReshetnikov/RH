@@ -107,21 +107,18 @@ private theorem frozen_distance (f : PR 2) (p q x m : PTm n)
 theorem regular (f : PR 2) (x m : PTm n) (h : Γ ⊢[PRAAx] pointCN f x)
     (hn : Γ ⊢[PRAAx] neighborhood f x m) : Γ ⊢[PRAAx] pointCN (nameF f) (data x m) := by
   apply GaussianFastValueCut.name_fast
-  refine .allI (.allI ?_)
+  ipra_enter with [H := h, N := hn]
   let sh (a : PTm n) := Syn.shift (Syn.shift a)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have H : Δ ⊢[PRAAx] pointCN f (sh x) := by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.shift
-  have N : Δ ⊢[PRAAx] neighborhood f (sh x) (sh m) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hn.shift.shift
   simpa only [GaussianFastValueCut.regular,subst_pairT,Syn.shift,sh,Δ] using
     distance_congr (raw_at f (var 1) (sh x) (sh m)).eqSymm (raw_at f (var 0) (sh x) (sh m)).eqSymm
       (.eqRefl _) (.eqRefl _) (frozen_distance f (var 1) (var 0) (sh x) (sh m) H N)
 
 theorem name_bound (f : PR 2) (x m : PTm n) (hn : Γ ⊢[PRAAx] neighborhood f x m) :
     Γ ⊢[PRAAx] sampleBound (nameF f) (data x m) one := by
-  refine .allI ?_
+  ipra_enter with [N := hn]
   let sh (a : PTm n) := Syn.shift a
   let Δ := Γ.map Fm.shift
-  have N : Δ ⊢[PRAAx] neighborhood f (sh x) (sh m) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hn.shift
   simpa only [sampleBound,subst_data,Syn.shift,sh,Δ,one,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using
     bound_congr (sample_at f (var 0) (sh x) (sh m)).eqSymm (.eqRefl _) (.eqRefl _)
       (frozen_bound f (exponent (sh m) (var 0)) (sh x) (sh m) N)

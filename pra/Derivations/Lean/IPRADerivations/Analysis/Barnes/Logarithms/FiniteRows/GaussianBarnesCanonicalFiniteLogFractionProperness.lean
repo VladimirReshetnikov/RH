@@ -33,14 +33,10 @@ theorem unrounded_tail_equal (z w B D N r L : PTm n)
       GaussianBarnesCanonicalLogTail.value w D N r L := by
   apply GaussianRationalFiniteSum.sum_congr_bounded body body r
     (GaussianBarnesCanonicalLogTail.data z B N L) (GaussianBarnesCanonicalLogTail.data w D N L)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hb := hB, hd := hD, eq := he]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
-  have hb : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hB.shift.wk
-  have hd : Δ ⊢[PRAAx] le one (sh D) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hD.shift.wk
-  have eq : Δ ⊢[PRAAx] ofGaussian (sh z) (sh B) ≐ ofGaussian (sh w) (sh D) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.wk
   have rows := GaussianBarnesCanonicalLogRowFractionProperness.finite_row_equal
     (sh z) (sh w) (sh B) (sh D) (succ (sh N+i)) (sh L) hb hd (zero_lt_succ _) eq
   simpa only [termsEqual,GaussianBarnesCanonicalLogTail.subst_data,Syn.shift,sh,Δ,i] using
@@ -76,14 +72,8 @@ theorem proper (z w R S B D N r : PTm n)
     (he : Γ ⊢[PRAAx] ofGaussian z B ≐ ofGaussian w D) :
     Γ ⊢[PRAAx] crossEquivalent nameF nameF (data z R B N r) (data w S D N r) := by
   apply diagonal_to_cross nameF nameF _ _ (regular z R B N r hz) (regular w S D N r hw)
-  refine .allI ?_
+  ipra_enter with [hzs := hz, hws := hw, hes := he]
   let sh (u : PTm n) := Syn.shift u
-  have hzs : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh N) := by
-    simpa [sh,Fm.shift,Syn.shift] using hz.shift
-  have hws : Γ.map Fm.shift ⊢[PRAAx] source (sh w) (sh S) (sh D) (sh N) := by
-    simpa [sh,Fm.shift,Syn.shift] using hw.shift
-  have hes : Γ.map Fm.shift ⊢[PRAAx] ofGaussian (sh z) (sh B) ≐ ofGaussian (sh w) (sh D) := by
-    simpa [sh,Fm.shift,Syn.shift] using he.shift
   simpa only [diagonalEquivalent,GaussianBarnesCanonicalFiniteLog.subst_data,Syn.shift,sh] using
     diagonal_observation (var 0) (sh z) (sh w) (sh R) (sh S) (sh B) (sh D) (sh N) (sh r) hzs hws hes
 

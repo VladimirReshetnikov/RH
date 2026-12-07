@@ -62,12 +62,9 @@ theorem correction_derivative_samples (z R B N : PTm n) (hB : Γ ⊢[PRAAx] le o
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) : Γ ⊢[PRAAx]
     sampleBound D (dd z B N) (correctionDerivativeCap R N) := by
   have hb : Γ ⊢[PRAAx] sampleBound constantF (Slope z B N) (N*(R+one)) := by
-    refine .allI ?_
+    ipra_enter with [b := hB, h := hz] using [one]
     let sh (x : PTm n) := Syn.shift x
     let Δ := Γ.map Fm.shift
-    have b : Δ ⊢[PRAAx] le one (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ,one] using hB.shift
-    have h : Δ ⊢[PRAAx] ComplexLogarithmRemainder.bounded (sh z) (sh R*sh B) := by
-      simpa [Fm.shift,Syn.shift,sh,Δ] using hz.shift
     have core := GaussianBarnesCanonicalHeadCorrectionExponentialDerivative.slope_bound (sh z) (sh B) (sh N) (sh R) b h
     have sample : Δ ⊢[PRAAx] bounded (ap2 constantF (var 0) (Slope (sh z) (sh B) (sh N))) (sh N*(sh R+one)) one :=
       GaussianRationalReciprocal.bound_congr (constant_at _ _).eqSymm (.eqRefl _) (.eqRefl _) core

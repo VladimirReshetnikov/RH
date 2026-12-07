@@ -142,10 +142,8 @@ theorem rate (A C B R H K : PTm n) (h : Γ ⊢[PRAAx] source A C B R H K) :
     (GaussianBarnesCanonicalPositiveSecondLogarithm.series_regular A B R h.andE₂.andE₁)
   have env : Γ ⊢[PRAAx] diagonalEnvelope incrementF linearF (incrementData A C B R) (linearData A C B R)
       (numerator H K) (B*B) (observationCost A C B R H) := by
-    refine .allI ?_
+    ipra_enter with [hh := h]
     let sh (v : PTm n) := Syn.shift v
-    have hh : Γ.map Fm.shift ⊢[PRAAx] source (sh A) (sh C) (sh B) (sh R) (sh H) (sh K) := by
-      simpa [Fm.shift,Syn.shift,sh] using h.shift
     simpa only [diagonalEnvelope,Syn.shift,sh,subst_incrementData,subst_linearData,
       GaussianNamedLipschitzRate.subst_diagonalNumerator,GaussianNamedLipschitzRate.subst_diagonalDenominator,
       subst_numerator,subst_observationCost,PTm.subst_mul] using
