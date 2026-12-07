@@ -88,7 +88,6 @@ private theorem ap_factor_le_sieve_count {p r x z : PTm k}
     (Common.mul_le_mul (Common.sg_le_one _) (Common.eqb_le_one _ _))
   rw [inst2_apB]
   refine le_congr (congrAdd (.eqRefl _) (congrMul mask (.eqRefl _))) (.eqRefl _) ?_
-  change Γ ⊢[PRAAx] le (succ zero + bit * monus p (succ zero)) (pw cap bit)
   refine .orE (bit_cases bit_le) ?_ ?_
   · have h : ((bit ≐ zero) :: Γ) ⊢[PRAAx] bit ≐ zero := Prf.hyp0
     exact le_congr ((congrAdd (.eqRefl _) (mul_eq_zero_of_left h)).eqTrans (add_zero _)).eqSymm

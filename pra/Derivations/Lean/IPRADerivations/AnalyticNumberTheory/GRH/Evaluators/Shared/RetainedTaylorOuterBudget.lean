@@ -97,7 +97,6 @@ theorem term_add_stage_le_precision (q J k : PTm n) :
   ipra_le sl h + sl (le_succ_self k)
 
 private theorem totient_le (q : PTm n) : Γ ⊢[PRAAx] le (totientT q) q := by
-  change Γ ⊢[PRAAx] le (LeanProofs.IPRA.AnalyticNumberTheory.Totient.phi q) q
   refine le_congr (.eqRefl _) (Common.mul_one_right q)
     (sum_le_uniform_bound (L := one) LeanProofs.IPRA.AnalyticNumberTheory.Totient.totBody (.allI (.impI ?_)))
   rw [LeanProofs.IPRA.AnalyticNumberTheory.Totient.inst2_tot, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]

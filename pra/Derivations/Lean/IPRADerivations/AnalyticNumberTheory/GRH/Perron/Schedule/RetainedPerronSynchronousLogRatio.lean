@@ -111,9 +111,6 @@ theorem coefficient_cross (B N : PTm n)
   have cost : Δ ⊢[PRAAx] (two+one)+num 6 ≐ num 9 := by ipra_ring
   have error : Δ ⊢[PRAAx] distanceBounded (ap2 coefficientF p (coefficientData b v))
       (ap2 (GaussianNamedDifference.nameF logF logF) p (GaussianNamedDifference.data b v)) (num 9) (unit p) := by
-    change Δ ⊢[PRAAx] distanceBounded
-      (ap2 (GaussianFastValueCut.nameF rawF) p (GaussianFastValueCut.nameData two (pairT b v)))
-      (ap2 (GaussianNamedDifference.nameF logF logF) p (GaussianNamedDifference.data b v)) (num 9) (unit p)
     exact distance_congr (.eqRefl _) (.eqRefl _) cost (.eqRefl _)
       (distance_triangle_same _ _ _ _ _ _ (unit_positive p) left right)
   simpa only [Δ,b,v,p,diagonalRate,Syn.shift,subst_coefficientData,GaussianNamedDifference.subst_data,

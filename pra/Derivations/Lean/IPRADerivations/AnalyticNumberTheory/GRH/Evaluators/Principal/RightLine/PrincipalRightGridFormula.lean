@@ -156,7 +156,6 @@ private theorem holds_vertex_margin (q J L H D : PTm n) (e : Fin n → ℕ)
   let k := samplingPrecisionT D
   let G := vertexGuard (up q) (up J) (up k) (up D) (up S) (up H) (var 1) (var 0)
   let v : ℕ → ℕ → Fin (n+2) → ℕ := fun i j => Fin.cases j (Fin.cases i e)
-  change naturalTerms.Holds (allActive q L H D G) e ↔ _
   refine (holds_allActive q L H D G e).trans ?_
   have hg (i j : ℕ) : naturalTerms.Holds G (v i j) ↔
       1/(termValue D e : ℝ) ≤ ‖(computedApproximant (termValue q e) (termValue J e)

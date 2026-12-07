@@ -115,8 +115,6 @@ theorem returned_root_outside (q J L H D s : PTm n) (e : Fin n → ℕ)
     rw [reportPolynomial,eval_splitPolynomial]
     have hp : (∏ j ∈ Finset.range (termValue (length R) e), (α i-α j)) = 0 :=
       Finset.prod_eq_zero (Finset.mem_range.2 hi) (_root_.sub_self _)
-    change readGaussian (leading q J K) e *
-      (∏ j ∈ Finset.range (termValue (length R) e), (α i-α j)) = 0
     rw [hp,MulZeroClass.mul_zero]
   change 1/(4*(termValue D e : ℝ)) ≤ ‖(reportPolynomial q J K e).eval (α i)‖ at hlo
   rw [he,norm_zero] at hlo

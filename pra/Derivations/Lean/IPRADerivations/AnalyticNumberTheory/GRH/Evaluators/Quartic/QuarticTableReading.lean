@@ -118,7 +118,6 @@ theorem sample_eq_roundedPrefix (s m a b : PTm k) (e : Fin k → Nat)
     readGaussian (ap2 nameF s (data (qchP m) m a b)) e =
       RootWeightReading.roundedPrefix (fun n => character (termValue m e) hp n)
         (2^(termValue b e*t)) (termValue b e*t+t) (termValue a e) (termValue b e) := by
-  change readGaussian (ap2 nameF s (data (qchP m) m a b)) e = _
   rw [readGaussian, readGaussian_congr e (sample_at s (qchP m) m a b)]
   unfold sample
   change readGaussian _ e = _

@@ -130,7 +130,6 @@ theorem raw_short_shell (start L q ordinal u K p a b tpos tneg den R d t : PTm n
       (distance_symmetric _ _ _ _ hC diff)
   have corrected := corrected_short_shell start L q ordinal u K p a b tpos tneg den R d t
     hq ho hu hb hab hd hR hRs ht hL hP
-  change Γ ⊢[PRAAx] bounded Y ((quo q two*num 33)*(num 3*R+num 5)+num 32) E
   exact bound_congr (.eqRefl _) (add_comm _ _) (.eqRefl _)
     (GaussianRationalDistanceOrder.norm_from_distance_same hE close corrected)
 

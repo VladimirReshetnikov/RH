@@ -112,7 +112,6 @@ theorem moment_monomial_equiv_reads (K d : PTm k) (e : Fin k → ℕ)
     (momentMonomialEquiv K d e i).val z =
       (termValue (entry (exponentWords (momentProfile K d)) (num i.val)) e /
         (termValue d e+2)^(finProdFinEquiv z).val) % (termValue d e+2) := by
-  change (compiledMomentMonomial K d e i).val z = _
   exact digit_read K d e i z
 
 /-- The computed denominator is the multinomial of the actual retained

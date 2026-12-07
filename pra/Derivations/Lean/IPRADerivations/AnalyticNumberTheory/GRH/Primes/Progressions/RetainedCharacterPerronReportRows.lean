@@ -99,7 +99,6 @@ theorem report_retained_row_payment (N v q y H X D : PTm n)
   have geom := comparator_harmonic_geometry two X D Common.one_le_two hX hD
   have fac : Γ ⊢[PRAAx] le F (two*U) := (harmonic_dyadic_unit_bounds geom.andE₁ geom.andE₂).andE₁
   have row : Γ ⊢[PRAAx] le A (E*(num 9*S)) := report_retained_row_allowance N v q y H X D hy hyN hN hH hcount
-  change Γ ⊢[PRAAx] le ((count q*A)*F) (E*(succ (count q)*((num 18*S)*U)))
   exact le_congr (.eqRefl _) (by ipra_ring) (Common.mul_le_mul
     (Common.mul_le_mul (le_succ_self (count q)) row) fac)
 

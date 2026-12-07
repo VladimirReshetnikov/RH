@@ -88,8 +88,6 @@ theorem unit_certificate_dimensions (P Q C W : PTm k)
     (h : Γ ⊢[PRAAx] unitBit P C W ≐ one) :
     Γ ⊢[PRAAx] unitBit Q C W ≐ one := by
   refine (unit_bit_reflect Q C W).iffMpr ?_
-  change Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (width Q)) ⟶
-    unitCheck (Syn.shift Q) (Syn.shift C) (Syn.shift W) (var 0) ≐ one)
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (Syn.shift (width Q)) :: Γ.map Fm.shift
   let P' := Syn.shift P

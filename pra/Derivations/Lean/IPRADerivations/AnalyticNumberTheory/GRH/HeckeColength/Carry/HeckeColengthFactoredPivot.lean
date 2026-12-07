@@ -114,7 +114,6 @@ theorem quotient_of_factored_pair (q D F S a X Y V W J : PTm k)
     ((product_vector_scale_left_of_coordinates Q T d a V X vec positive hx).eqTrans
       (scaled.eqTrans (scalar_unit_left P C a W positive cert)))
   refine find_quotient_of_witness P C X Y word (pack_residue_vector_lt Q d vec positive) ?_
-  change Γ ⊢[PRAAx] HeckeColengthQuotientWitness.vectorAgreementBit (quotientProduct P C X word) Y d ≐ one
   refine (vector_agreement_reflect (quotientProduct P C X word) Y d).iffMpr (.allI (.impI ?_))
   let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
   let W' := Syn.shift W

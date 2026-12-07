@@ -93,8 +93,6 @@ theorem rw_exponent_drift (K a b n r : PTm k) (hb : Γ ⊢[PRAAx] le one b) (hn 
         ipra_congr (rootWeight (var 0) (var 1) (var 2) (var 3) : PTm 4)
           with [.eqRefl _, (add_succ _ _).eqSymm, .eqRefl _, .eqRefl _]
       have ih : Δ ⊢[PRAAx] expDrift Ks as bs ns j := Prf.hyp0
-      change Δ ⊢[PRAAx] le (bs*rootWeight Ks as bs ns)
-        (bs*rootWeight Ks (as+succ j) bs ns+succ j*(pw two Ks*ns+bs))
       exact le_trans ih (le_congr (.eqRefl _)
         ((congrAdd (congrAdd (congrMul (.eqRefl _) next) (.eqRefl _)) (.eqRefl _)).eqTrans (by ipra_ring))
         (add_le_add_right (j*(pw two Ks*ns+bs)) step))

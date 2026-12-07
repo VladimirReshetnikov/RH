@@ -58,7 +58,6 @@ private theorem term_change (f : Nat → ℂ) (n : Nat) (hn : 0 < n) (hf : ‖f 
   have alg : Complex.exp u - Complex.exp v = Complex.exp v * (Complex.exp (u-v) - 1) := by
     rw [mul_sub, ← Complex.exp_add, mul_one, show v+(u-v)=u by ring]
   rw [term_eq_exp f n hn, term_eq_exp f n hn, ← mul_sub]
-  change ‖f n*(Complex.exp u - Complex.exp v)‖ ≤ _
   rw [alg, norm_mul, norm_mul]
   calc
     ‖f n‖ * (‖Complex.exp v‖ * ‖Complex.exp (u-v)-1‖) ≤ ‖Complex.exp (u-v)-1‖ :=

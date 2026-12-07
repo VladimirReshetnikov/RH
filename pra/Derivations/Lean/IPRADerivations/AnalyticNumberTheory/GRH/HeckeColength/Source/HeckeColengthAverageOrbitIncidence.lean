@@ -346,7 +346,6 @@ private theorem orbit_marginal_column_at (K I J r l : PTm k)
         eqb (entry J' l') r' * eqb (entry I' l') s := by
       rw [inst2_dB]
       have w' : Δ ⊢[PRAAx] inst2 C s (sndT (pairT (entry I' l') (eqb (entry J' l') r'))) ≐ eqb (entry J' l') r' := by
-        change Δ ⊢[PRAAx] sndT (pairT (entry I' l') (eqb (entry J' l') r')) ≐ _
         exact snd_pair _ _
       exact (congrMul (Common.congrEqb (fst_pair _ _) (.eqRefl s)) w').eqTrans (mul_comm _ _)
     simpa only [Δ, s, c, w, K', l', I', J', r', x, Syn.shift, subst_pairT, subst_marginalData, subst_entry,

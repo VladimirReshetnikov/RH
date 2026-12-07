@@ -59,8 +59,6 @@ private theorem core_represents (N Q L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     have hu := natEq (S_denom (le_refl V) hL)
     have hv := natEq (S_denom hV hL)
     apply ZT.derive
-    change ZT.toZ Γ (harmonicNumerator N Q * ZT.ofNat F) =
-      ZT.toZ Γ ((⟨S V F,S Q F⟩ : ZT n) * ZT.ofNat (fact V))
     rw [ZT.toZ_mul,ZT.toZ_mul]
     simp only [ZT.toZ_ofNat]
     simp only [harmonicNumerator,ZT.toZ]

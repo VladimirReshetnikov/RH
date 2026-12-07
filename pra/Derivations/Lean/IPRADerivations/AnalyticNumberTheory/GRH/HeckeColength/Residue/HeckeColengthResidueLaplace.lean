@@ -316,7 +316,6 @@ private theorem scalar_product_word (q : PTm k) (hq : Γ ⊢[PRAAx] le two q) :
   have quotient : Γ ⊢[PRAAx] quo C one ≐ C :=
     Division.quo_eq_mul (.eqRefl one) (one_mul C).eqSymm
   have digitC : Γ ⊢[PRAAx] digit q C zero ≐ C := by
-    change Γ ⊢[PRAAx] rem (quo C (pw q zero)) q ≐ C
     exact (congrAp2 remF ((congrAp2 quoF (.eqRefl C) (pw_zero q)).eqTrans quotient) (.eqRefl q)).eqTrans
       (rem_of_lt (Common.pos_of_one_le positive) CBound)
   have digitOne : Γ ⊢[PRAAx] digit q one zero ≐ one :=

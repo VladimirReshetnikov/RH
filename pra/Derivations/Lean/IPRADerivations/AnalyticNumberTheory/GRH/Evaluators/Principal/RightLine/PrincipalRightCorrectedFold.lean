@@ -132,7 +132,6 @@ theorem per_root_fold_append (R P V W M : PTm n) :
   let d := pairT M (foldData Q V W)
   let e := pairT M (foldData R V W)
   have hprefix : Γ ⊢[PRAAx] sum (columnSumBody rootCell) (length R) d ≐ perRootFold R V W M := by
-    change Γ ⊢[PRAAx] sum (columnSumBody rootCell) (length R) d ≐ sum (columnSumBody rootCell) (length R) e
     refine GaussianRationalFiniteSum.sum_congr_bounded (columnSumBody rootCell) (columnSumBody rootCell) (length R) d e (.allI (.impI ?_))
     let s (x : PTm n) := Syn.shift x
     let i : PTm (n+1) := var 0

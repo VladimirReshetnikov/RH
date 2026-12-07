@@ -236,7 +236,6 @@ theorem computed_average_trace_zero_of_selected_action (p K d a r t f m c : PTm 
   have zeroNumerator : Γ ⊢[PRAAx] Y ≐ zero := orbit_trace_numerator_zero_of_action (modulus R) (productTable R one)
     (width R) (unitVector R) A C n zero live vanish
   have divide := (congrAp2 quoF zeroNumerator (.eqRefl v)).eqTrans (quo_zero v)
-  change Γ ⊢[PRAAx] rem (quo Y v * inv) q ≐ zero
   exact (congrAp2 remF ((congrMul divide (.eqRefl inv)).eqTrans (zero_mul inv)) (.eqRefl q)).eqTrans (rem_zero q)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageComputedTrace

@@ -32,7 +32,6 @@ variable {k : ℕ}
 
 private theorem eval_coef (q A j : PTm k) (e : Fin k → ℕ) (hq : 0 < termValue q e) :
     termValue (coef q A j) e = (termValue A e / (termValue q e)^termValue j e) % termValue q e := by
-  change termValue (digit q A j) e = _
   exact read_digit _ _ _ e hq
 
 private theorem eval_one_le (q : PTm k) (e : Fin k → ℕ) (hq : 0 < termValue q e) :
@@ -152,9 +151,6 @@ theorem monic_power_word_decomposition (q d F : PTm k) (e : Fin k → ℕ)
     exact naturalTerms_sound
       (long_division (Γ := Δ) q d d F A Prf.hyp0.wk.wk Prf.hyp0.wk Prf.hyp0) e
       (by simp [Δ, hTwo, hnA, (holds_lt _ _ e).2 hF'])
-  change residueWordPolynomial qv dv (termValue R e) +
-      residueWordPolynomial qv dv (termValue Q e) * residueMonicPolynomial qv dv (termValue F e) =
-      Polynomial.X^(i.val+j.val)
   rw [← readA]
   ext n
   rw [coeff_add]

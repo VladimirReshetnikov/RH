@@ -196,7 +196,6 @@ theorem holds_harmonicGap_of_logarithmic_bound (D y r C : PTm k) (e : Fin k → 
       (termValue B e : ℝ)/termValue F e+(termValue C e : ℝ)*((termValue U e : ℝ)/termValue F e) := sides.2
   rw [← _root_.mul_div_assoc, ← _root_.mul_div_assoc, ← add_div] at hforward
   rw [← _root_.mul_div_assoc, ← _root_.mul_div_assoc, ← add_div] at hbackward
-  change naturalTerms.Holds (le B (num 2*A+C*U)) e ∧ naturalTerms.Holds (le (num 2*A) (B+C*U)) e
   refine ⟨(holds_le _ _ e).2 ?_, (holds_le _ _ e).2 ?_⟩
   · simp only [eval_add, eval_mul, eval_numeral]
     exact_mod_cast (div_le_div_iff_of_pos_right hF).mp hforward

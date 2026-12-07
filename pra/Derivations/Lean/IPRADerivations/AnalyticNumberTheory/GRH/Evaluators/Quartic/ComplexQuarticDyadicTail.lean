@@ -264,9 +264,6 @@ theorem aligned_finite_tail (M t s K p m a b tpos tneg den R : PTm k)
       rw [show Syn.shift (pairT q (pairT M x)) = pairT (Syn.shift q) (pairT (Syn.shift M) (Syn.shift x)) from by
         simp only [Syn.shift, subst_pairT], qch_shift_P m, ComplexQuarticEvaluator.shift_data]
     have cShift : Syn.shift C = cost (sh m) (sh R) := by simp only [C,sh,Syn.shift,subst_cost]
-    change Δj ⊢[PRAAx] distanceBounded
-      (inst2 clippedAtBody (sh t+succ j) (Syn.shift (pairT q (pairT M x))))
-      (inst2 clippedAtBody (sh t+j) (Syn.shift (pairT q (pairT M x)))) (Syn.shift C) (unit (sh t+j))
     rw [yShift, cShift]
     exact distance_congr (next.eqTrans (clipped_at_body (qchP (sh m)) (sh M) sx (sh t+succ j)).eqSymm)
       (clipped_at_body (qchP (sh m)) (sh M) sx (sh t+j)).eqSymm (.eqRefl _) (.eqRefl _) step

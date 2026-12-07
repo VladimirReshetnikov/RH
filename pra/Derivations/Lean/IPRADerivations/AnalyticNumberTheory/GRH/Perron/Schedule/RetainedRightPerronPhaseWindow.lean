@@ -79,7 +79,6 @@ private theorem cutoff_cell_weight (p s B h S H j N : PTm n) :
   let w := ComplexQuarticVariation.weight (clock s) two one N
   let K := numeratorWeight p B h S H j
   let v := ComplexPhase.sample (clock s) N j (S*H) S
-  change Γ ⊢[PRAAx] qmul K (qmul w v) ≐ qmul w (qmul K v)
   exact (qmul_associative K w v).eqSymm.eqTrans
     ((qmul_congr (qmul_commutative K w) (.eqRefl v)).eqTrans (qmul_associative w K v))
 

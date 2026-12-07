@@ -44,8 +44,6 @@ private theorem read_scalar_vector {Q : PTm k}
   have live := (holds_lt i d e).2 (by simpa only [i, eval_numeral] using l.isLt)
   have raw := naturalTerms_sound (scalar_vector_at (Γ := Δ) Q d b V i Prf.hyp0) e (by simp [Δ, live])
   change termValue (entry (scalarVector Q d b V) i) e = termValue (rem (b * entry V i) Q) e at raw
-  change φ (termValue (entry (scalarVector Q d b V) i) e) * basis l =
-    φ (termValue b e) * (φ (termValue (entry V i) e) * basis l)
   rw [raw, eval_rem _ _ e positive, eval_mul, ZMod.natCast_mod, Nat.cast_mul, map_mul, _root_.mul_assoc]
 
 /-- Given the original quotient readbacks for the matrix word and the

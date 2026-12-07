@@ -216,7 +216,6 @@ private theorem phase_budget_at_sample_clock (C y h E H V J R S : PTm n)
   let N := (num 4*(H+one))*RetainedInteriorRegularRows.cost y h E*(two*V)
   have hq : Γ ⊢[PRAAx] le q p := le_add_right _ _
   have hp : Γ ⊢[PRAAx] le p (sampleClock C p B H J y h V R S) := by
-    change Γ ⊢[PRAAx] le p (sampleClockAt C p B H J y h V R S F)
     exact le_trans (show Γ ⊢[PRAAx] le p (requiredClock p B (H+two) ((F*commonDenominator R)*S)) from
       le_add_right _ _) (le_add_right _ _)
   have cap : Γ ⊢[PRAAx] le N (unit p) :=

@@ -47,7 +47,6 @@ theorem mask_one_succ (V : Fin 4 → PTm k) (t : PTm k) (h1 : Γ ⊢[PRAAx] V 1 
   have hy : Γ ⊢[PRAAx] lt (succ zero) (succ t + num 1) :=
     le_congr (.eqRefl _) (succ_eq_add_one (succ t)) (Order.succ_le_succ (Order.succ_le_succ (zero_le t)))
   have hr := (pmod_congr h1 (.eqRefl (succ t + num 1))).eqTrans (pmod_of_lt (le_of_lt hy) hy)
-  show Γ ⊢[PRAAx] zbit (pmod (V 1) (succ t + num 1)) ≐ zero
   exact zbit_of_one hr
 
 /-- At `t = 0` the mask `[1 mod 1 = 0]` is `1`. -/
@@ -56,7 +55,6 @@ theorem mask_one_zero (V : Fin 4 → PTm k) (h1 : Γ ⊢[PRAAx] V 1 ≐ succ zer
   have hz1 : Γ ⊢[PRAAx] (zero + num 1 : PTm k) ≐ succ zero := zero_add _
   have hr : Γ ⊢[PRAAx] pmod (V 1) (zero + num 1) ≐ num 0 :=
     (pmod_congr h1 hz1).eqTrans (pmod_self (le_refl _))
-  show Γ ⊢[PRAAx] zbit (pmod (V 1) (zero + num 1)) ≐ succ zero
   exact eqBit_of_eq hr
 
 /-- The rows `t ≥ 1` of `factorSum(p, 1, d, w)` vanish. -/

@@ -142,7 +142,6 @@ private theorem clock_row_budget (q J L : PTm n) :
       𝔞 N*sl (zero_le (PrincipalTaylorCommonClock.retimingCost A))+
       11*𝔞 N*sl (zero_le (monus A one)) + 11*𝔞 N*sl (zero_le A)+12*sl (zero_le N)
   have p : Γ ⊢[PRAAx] unit (oldPhase q J L) ≐ unit c*unit b := by
-    change Γ ⊢[PRAAx] unit ((zero+c)+b) ≐ unit c*unit b
     exact (congrAp2 powF (congrAdd (zero_add c) (.eqRefl b)) (.eqRefl _)).eqTrans (pw_add two c b)
   exact le_trans row (le_congr (.eqRefl _) p.eqSymm (Common.mul_le_mul hC hN))
 

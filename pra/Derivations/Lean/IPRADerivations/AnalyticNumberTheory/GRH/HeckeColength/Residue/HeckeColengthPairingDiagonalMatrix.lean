@@ -348,7 +348,6 @@ theorem monic_pairing_diagonal_product_at (P p h f D F S i j l : PTm k)
     have oneTerm := monic_pairing_diagonal_summand (sh P) (sh p) (sh h) (sh f) (sh D) (sh F) (sh S) (sh i) (sh j)
       s (sh l) prime' hh' hD' hF' rank' hi' hj' hs' degree' hl'
     have weight : Δ ⊢[PRAAx] inst2 g s (pairT (sh i) z') ≐ eqb (sh i) s*z' := by
-      change Δ ⊢[PRAAx] inst2 (dB (var 1 : PTm 2)) s (pairT (sh i) z') ≐ eqb (sh i) s*z'
       rw [inst2_dB]
       exact congrMul (Common.congrEqb (fst_pair _ _) (.eqRefl s)) (snd_pair _ _)
     simpa only [Δ, s, sh, z, z', C, R, X, Y, I, C', R', I', Syn.shift, subst_pairT, subst_entry, subst_cell,

@@ -119,7 +119,6 @@ theorem scheduled_coefficient_error (C q J s j : PTm k) (e : Fin k → ℕ)
   have htail := nonprincipal_coefficient_error_dyadic χ hχ J' (s'+1) j'
   rw [← hN,norm_sub_rev] at htail
   rw [read_scheduled C q J s j e hq]
-  change ‖finiteHarmonic f N p (anchor J') j'-_‖ ≤ _
   refine (norm_sub_le_norm_sub_add_norm_sub _ (finiteHarmonic g N p (anchor J') j') _).trans ?_
   refine (_root_.add_le_add hval ((norm_sub_le_norm_sub_add_norm_sub _ (prefixCoefficient g (anchor J') N j') _).trans
     (_root_.add_le_add hlog htail))).trans_eq ?_

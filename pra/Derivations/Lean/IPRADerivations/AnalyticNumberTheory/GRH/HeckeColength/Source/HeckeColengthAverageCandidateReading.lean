@@ -57,7 +57,6 @@ theorem average_orbit_candidate_det_reads (p K d a r t c n w : PTm k) (e : Fin k
     (termValue (entry (cell A (num i.val) (num j.val)) zero) e : F)
   have det := average_scalar_determinant_reads p K d c A n e hq
   change (termValue (entry (residueDeterminant q (productTable R one) D U A n) zero) e : F) = M'.det at det
-  change (termValue (entry (residueDeterminant q (productTable R one) D U A n) zero) e : F) = M.det
   refine det.trans (congrArg Matrix.det ?_)
   ext i j
   let I : PTm k := num i.val

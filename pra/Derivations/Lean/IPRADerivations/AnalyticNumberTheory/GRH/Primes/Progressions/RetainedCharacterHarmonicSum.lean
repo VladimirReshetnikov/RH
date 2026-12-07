@@ -200,9 +200,6 @@ theorem weighted_against_progression_relative (q p y M L s X : PTm n) (hq : Γ �
   have fields := cutoff_fields y' i hi
   have e := weighted_row_error_relative q' p' b z M' L' s' X' hq' fields.andE₂.andE₁
     (le_trans fields.andE₁.andE₂ hyX') hp'
-  change Δ ⊢[PRAAx] distanceBounded (weightedEntry q' p' M' L' b z)
-    (qmul (sharedHarmonicPoint b M' L') (progressionValue q' z))
-    (Syn.shift (succ (blog X)*succ (count q))) (pw two s')
   rw [show Syn.shift (succ (blog X)*succ (count q)) = succ (blog X')*succ (count q') by
     simp only [X',q',Syn.shift,blog,subst_ap1,PTm.subst_mul,PTm.subst_succ,subst_count]]
   exact e

@@ -103,7 +103,6 @@ theorem exists_resolution_of_zero_free (L H : ℕ) (hL : 0 < L) (F : ℂ → ℂ
     exact isCompact_Icc.reProdIm isCompact_Icc
   have hne : U.Nonempty := by
     refine ⟨(2 : ℂ), ?_⟩
-    change InBox L H (2 : ℂ)
     refine ⟨(cutoff_lt_two L hL).le,by norm_num,?_⟩
     simp [Nat.cast_nonneg]
   obtain ⟨z,hz,hm⟩ := hU.exists_isMinOn hne

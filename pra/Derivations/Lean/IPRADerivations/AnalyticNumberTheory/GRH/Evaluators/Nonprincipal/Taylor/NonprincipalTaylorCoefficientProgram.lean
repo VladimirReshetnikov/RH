@@ -137,7 +137,6 @@ theorem read_coefficient (C N p q a j : PTm k) (e : Fin k → ℕ) (hq : 0 < ter
   have obj : [x ≐ y] ⊢[PRAAx] entry C x ≐ entry C y := entry_congr (.eqRefl C) Prf.hyp0
   have hentry : readGaussian (entry C x) e = readGaussian (entry C y) e :=
     StandardGaussianFiniteFolds.read_eq_of_value_eq e (eval_eq_single (A := x ≐ y) e hidx obj)
-  change (readGaussian (entry C x) e/_)*_ = (readGaussian (entry C y) e/_)*_
   rw [hentry]
 
 /-- Exact reading of the scheduled rational fold before a character row error is supplied. -/

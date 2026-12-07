@@ -77,7 +77,6 @@ theorem approximant_error_of_entire_coefficients (q J k : ℕ) {F : ℂ → ℂ}
   have hzB : ‖z-(anchor J : ℂ)‖ ≤ B := hz.trans (by unfold innerRadius B; linarith only)
   have hcoef : ‖(shifted f (anchor J : ℂ) N).eval z-P.eval z‖ ≤ (1/2 : ℝ)^k/2 := by
     refine LE.le.trans ?_ (coefficient_payment q J k)
-    change ‖(shifted f (anchor J : ℂ) N).eval z-P.eval z‖ ≤ _
     rw [eval_shifted,show P = shifted co (anchor J : ℂ) N from rfl,eval_shifted,← Finset.sum_sub_distrib]
     refine (norm_sum_le _ _).trans ?_
     calc

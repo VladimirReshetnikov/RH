@@ -68,10 +68,8 @@ theorem select_lines_from_disk_inputs {ι : Type*} [DecidableEq ι]
     (fun v _ => weight_nonneg H v.1) (by simp [center]) (by simp [center])
     (fun v hv => (hleftInputs v hv).1) (fun v hv => (hleftInputs v hv).2)
   have htopHeight : |top.im| ≤ (J : ℝ)+1/2 := by
-    change |(J : ℝ)+1/2| ≤ (J : ℝ)+1/2
     rw [abs_of_nonneg (by positivity)]
   have hbotHeight : |bot.im| ≤ (J : ℝ)+1/2 := by
-    change |-((J : ℝ)+1/2)| ≤ (J : ℝ)+1/2
     rw [abs_neg,abs_of_nonneg (by positivity)]
   have htop := hInputs J le_rfl top rfl htopHeight
   have hbot := hInputs J le_rfl bot rfl hbotHeight

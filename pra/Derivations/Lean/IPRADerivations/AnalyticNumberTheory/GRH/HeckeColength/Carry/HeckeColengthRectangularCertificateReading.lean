@@ -126,7 +126,6 @@ theorem read_rectangular_coefficient_certificate (p D S A E n r H : PTm k)
     have result : termValue (rem (entry (cell after i' j') (num l.val)) b) e = termValue zero e :=
       naturalTerms_sound prf e (by simpa [Δ, dimension l, inCol, inRow] using hΓ)
     have bPos : 0 < termValue b e := by
-      change 0 < termValue (pw p (entry E j')) e
       rw [eval_pw]
       exact pow_pos primePos _
     rwa [eval_rem _ _ e bPos, eval_zero] at result

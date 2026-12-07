@@ -131,7 +131,6 @@ theorem closure_edge_orientation (C M S₀ U A : PTm n) (left : Bool) :
     let b := qsub (segment h L zero d W) (segment h L (zero+X) d W)
     let a := segment f zero (L+W) d X
     let c := qnegative (segment f zero L d X)
-    change Γ ⊢[PRAAx] qadd (qadd b a) c ≐ qadd (qadd b c) a
     exact (qadd_associative b a c).eqTrans
       ((qadd_congr (.eqRefl b) (qadd_commutative a c)).eqTrans (qadd_associative b c a).eqSymm)
 

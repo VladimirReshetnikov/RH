@@ -134,7 +134,6 @@ theorem approximant_error (q J k : ℕ) [NeZero q] {z : ℂ}
   have hF := partial_outer_error q J k hz'
   have h₁ := norm_sub_le_norm_sub_add_norm_sub (P.eval z) (F z) (LFunctionTrivChar₁ q z)
   have h₂ := norm_sub_le_norm_sub_add_norm_sub (Q.eval z) (P.eval z) (LFunctionTrivChar₁ q z)
-  change ‖Q.eval z-LFunctionTrivChar₁ q z‖ ≤ _
   rw [pow_succ] at hP hQ
   linarith only [hP,hQ,hF,h₁,h₂,show 0 ≤ (1/2 : ℝ)^k by positivity]
 

@@ -46,7 +46,6 @@ theorem read_name_query (s m a b tpos tneg den R : PTm k) (e : Fin k → Nat) :
     simp only [f, subst_ap2, ComplexQuarticCauchyName.subst_data, Syn.subst_var, σ]
     rfl
   unfold standardSample
-  change readGaussian (ap2 nameF s (data m a b tpos tneg den R)) e = readGaussian f _
   rw [← sf, readGaussian_subst]
   congr 1
   funext j

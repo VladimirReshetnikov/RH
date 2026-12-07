@@ -80,7 +80,6 @@ private theorem kernel_reciprocal_scale (h P H i : PTm n)
   let a := naturalPoint h
   have e1 : Γ ⊢[PRAAx] naturalPoint one ≐ (qone : PTm n) := natural_point_one
   have d (m : PTm n) : Γ ⊢[PRAAx] kernelDenominator m P H i ≐ qmul (naturalPoint m) D := by
-    change Γ ⊢[PRAAx] qmul (qmul (naturalPoint m) w) (qadd w (naturalPoint one)) ≐ _
     exact (qmul_congr (.eqRefl _) (qadd_congr (.eqRefl _) e1)).eqTrans (qmul_associative _ _ _)
   have db : Γ ⊢[PRAAx] lower D (num 6) one :=
     lower_congr ((d one).eqTrans ((qmul_congr e1 (.eqRefl D)).eqTrans

@@ -138,8 +138,6 @@ private theorem scheduled_window_against_rows (K y h q J L S H U rows E D : PTm 
   let N := weightNumerator y h
   let F := weightDenominator h S
   have hF := weight_denominator_positive h S hh hS
-  change Γ ⊢[PRAAx] distanceBounded (sum principalFoldBody M (foldWithPoleData C R P V W))
-    (sum productBody M (pairT W A)) (M*(N*E)) (F*D)
   refine sum_distance principalFoldBody productBody M (foldWithPoleData C R P V W) (pairT W A)
     (N*E) (F*D) (positive_product _ _ hF hD) (.allI (.impI ?_))
   let s (v : PTm n) := Syn.shift v

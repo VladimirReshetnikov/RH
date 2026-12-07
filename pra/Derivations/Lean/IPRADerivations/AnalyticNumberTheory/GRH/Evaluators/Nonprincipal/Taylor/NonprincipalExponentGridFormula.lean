@@ -60,7 +60,6 @@ theorem holds_gridFormula_iff (C q h J L H D : PTm n) (e : Fin n → ℕ)
     simp only [v,up,eval_shift,first_index,second_index] at hu
     simp only [eval_numeral] at ho
     exact hu.trans ho.symm
-  change naturalTerms.Holds (allActive q L H D B) e ↔ _
   refine (holds_allActive q L H D B e).trans ?_
   let S₀ := denominator (termValue q e) (termValue L e) (termValue H e) (termValue D e)
   change (∀ i j : ℕ, i < 4*S₀+1 → j < 2*termValue H e*S₀+1 →

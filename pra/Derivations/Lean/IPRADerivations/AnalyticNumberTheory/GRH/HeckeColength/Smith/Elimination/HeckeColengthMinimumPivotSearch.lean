@@ -73,7 +73,6 @@ private theorem quotient_of_zero_row (P C X Y : PTm k)
   have zero' : Γ ⊢[PRAAx] zeroCoordinates M D :=
     product_vector_zero q T D X (residueWordVector q D zero) (.orI₂ (packed_zero_coordinates q D))
   refine find_quotient_of_witness P C X Y zero (pw_one_le pos D) ?_
-  change Γ ⊢[PRAAx] HeckeColengthQuotientWitness.vectorAgreementBit M Y D ≐ one
   refine (vector_agreement_reflect M Y D).iffMpr ?_
   ipra_enter [hl] with [zero', hY] using [D, width]
   exact (zero_coordinates_at _ _ _ zero' hl).eqTrans (zero_coordinates_at _ _ _ hY hl).eqSymm

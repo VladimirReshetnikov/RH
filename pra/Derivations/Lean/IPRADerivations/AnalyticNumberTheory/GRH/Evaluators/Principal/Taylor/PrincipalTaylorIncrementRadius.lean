@@ -87,7 +87,6 @@ theorem coefficient_two (h H D R S j : PTm n)
     bound_congr original.eqSymm (one_mul A) align factor
   have small : Γ ⊢[PRAAx] bounded (coefficient h (two+j)) A B :=
     bounded_radius_mono_den hB (by
-      change Γ ⊢[PRAAx] le (D*D*(K*F)) (D*D*(Q*F))
       exact mul_le_mul_left (D*D) (mul_le_mul_right F iter)) large
   have read : Γ ⊢[PRAAx] qmul (radiusPoint (H*H) (D*D)) (coefficient (radiusPoint R S) j) ≐ radiusPoint A B :=
     (qmul_congr (.eqRefl _) (term_fraction R S j hS)).eqTrans

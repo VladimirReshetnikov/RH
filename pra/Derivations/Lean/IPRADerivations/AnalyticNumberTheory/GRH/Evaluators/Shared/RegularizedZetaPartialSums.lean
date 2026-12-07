@@ -101,7 +101,6 @@ private theorem cpow_bin_error_le {z : ℂ} (hz : 0 < z.re) {x : ℝ} (hx : 1 �
   have hrepr : f x-(∫ u : ℝ in x..(x+1), f u) = ∫ u : ℝ in x..(x+1), (f x-f u) := by
     rw [intervalIntegral.integral_sub intervalIntegrable_const hint,intervalIntegral.integral_const]
     simp
-  change ‖f x-(∫ u in x..(x+1), f u)‖ ≤ C
   rw [hrepr]
   have hh := intervalIntegral.norm_integral_le_of_norm_le_const
     (f := fun u => f x-f u) (a := x) (b := x+1) (C := C) (fun u hu => by

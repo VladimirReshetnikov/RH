@@ -59,7 +59,6 @@ theorem buffer_error (S bound t : PTm n) (e : Fin n → ℕ)
         constant_evaluation S bound t z hlen.wk.wk Prf.hyp0.wk Prf.hyp0
       have hv := naturalTerms_sound heq e (holds_two _ _ e hd' h)
       exact read_eq_of_value_eq e hv
-    change ‖(bufferPolynomial D e).eval x-(bufferPolynomial S e).eval x‖ ≤ _
     rw [he,sub_self,norm_zero]
     exact hε
   · have hg : naturalTerms.Holds (le one d) e := (holds_le _ _ e).2 (by change 1 ≤ termValue d e; omega)
@@ -137,7 +136,6 @@ theorem split_schedule_payment_of_cost (cost stage : PTm n) (e : Fin n → ℕ)
     simpa only [Nat.cast_mul,Nat.cast_add,Nat.cast_one,Nat.cast_pow,Nat.cast_ofNat,M,r,N,l] using ht
   have pr : 0 ≤ r^N := pow_nonneg (add_nonneg (Nat.cast_nonneg _) zero_le_one) N
   have hproduct : ℓ*r^N ≤ 2^l := (_root_.mul_le_mul_of_nonneg_right hℓ pr).trans hc
-  change ℓ / (2 : ℝ)^termValue stage e * r^N ≤ _
   rw [div_mul_eq_mul_div,hstage,pow_add]
   have he : (1/2 : ℝ)^(kVal+1) = 1/(2 : ℝ)^(kVal+1) := by simp only [_root_.one_div,inv_pow]
   rw [he]

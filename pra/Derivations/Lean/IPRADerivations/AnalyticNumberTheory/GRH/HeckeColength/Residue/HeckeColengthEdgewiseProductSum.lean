@@ -133,7 +133,6 @@ theorem monic_edgewise_product_same_edge_at (q D F S U V A B H E W i j l : PTm k
     let Δ := lt s (Syn.shift n) :: Γ.map Fm.shift
     let sh (u : PTm k) := Syn.shift u
     have hq' : Δ ⊢[PRAAx] le two (sh q) := by
-      change Δ ⊢[PRAAx] le (num 2) (sh q)
       exact (shift_two_le hq).wk
     have hD' : Δ ⊢[PRAAx] le one (sh D) := (Order.shift_one_le hD).wk
     have hF' : Δ ⊢[PRAAx] lt (sh F) (pw (sh q) (sh D)) := by

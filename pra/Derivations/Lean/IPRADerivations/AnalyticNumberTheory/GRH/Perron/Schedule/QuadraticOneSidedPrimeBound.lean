@@ -85,7 +85,6 @@ theorem report_primePower_bound
   have hselected := report_smoothed_average_bound q J L rightHeight D Y e y H (by omega) hH₁ hY
     hq hq₂ hL₀ hD hJ₁ hRT hR.le hheight hc
   have hk : 3 ≤ termValue k e := by
-    change 3 ≤ termValue (precision q J D s) e
     rw [read_precision, QuarticSplitLogDerivative.comparisonPrecision]
     omega
   exact nonprincipal_primePower_bound_of_selected (character (termValue q e) hq) ids α lead

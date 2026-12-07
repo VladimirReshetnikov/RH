@@ -71,7 +71,6 @@ ipra_subst refinedBudgetDenominator
 
 private theorem positive_refinement (J M S₀ U F : PTm n) (hF : Γ ⊢[PRAAx] le one F) :
     Γ ⊢[PRAAx] le one (commonClosureRefinement J M S₀ U F) := by
-  change Γ ⊢[PRAAx] le one (F*poleDenominatorProduct J M S₀ U)
   exact positive_product _ _ hF
     (positive_product _ _
       (positive_product _ _ (raw_den_positive _) (raw_den_positive _))

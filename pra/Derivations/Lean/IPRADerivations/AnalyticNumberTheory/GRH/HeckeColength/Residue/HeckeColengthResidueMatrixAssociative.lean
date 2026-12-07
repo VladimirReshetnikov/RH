@@ -80,7 +80,6 @@ private theorem dims_col_sum_at (q D F S A B E rows n m i j t l : PTm k)
   let W' := cell E' t' j'
   let mul := productVector Q' T' d'
   have hq' : Δ ⊢[PRAAx] le two q' := by
-    change Δ ⊢[PRAAx] le (num 2) q'
     exact (shift_two_le hq).wk
   have hD' : Δ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk
   have hF' : Δ ⊢[PRAAx] lt F' (pw q' D') := by
@@ -135,7 +134,6 @@ private theorem dims_left_nested_at (q D F S A B E rows outputRows n m r i j l :
   let X' := residueMatrixProductDims P' C' A' B' rows' n' m'
   let x' := matrixTripleData P' C' A' B' E' i' j' l'
   have hq' : Δ ⊢[PRAAx] le two q' := by
-    change Δ ⊢[PRAAx] le (num 2) q'
     exact (shift_two_le hq).wk
   have hD' : Δ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk
   have hF' : Δ ⊢[PRAAx] lt F' (pw q' D') := by

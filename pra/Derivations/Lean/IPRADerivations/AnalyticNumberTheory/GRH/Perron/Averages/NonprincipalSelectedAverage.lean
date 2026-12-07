@@ -123,7 +123,6 @@ theorem selected_average
     have heuler : eulerPoint t = ⟨2,t⟩ := Complex.ext (eulerPoint_re t) (eulerPoint_im t)
     have hφ : phi s α lead 0 (eulerPoint t) = -(P.derivative.eval (eulerPoint t)/P.eval (eulerPoint t)) := by
       rw [phi,zero_div,AddZeroClass.add_zero,logDeriv_apply]
-      change -(deriv (fun z => P.eval z) (eulerPoint t)/P.eval (eulerPoint t)) = _
       rw [Polynomial.deriv]
     rw [hφ,neg_add_eq_sub,norm_sub_rev,heuler]
     exact (hcmp (inBox_two hL (ht.trans hheight'))).2

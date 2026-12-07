@@ -49,7 +49,6 @@ private theorem size_growth_step (C R k : PTm n) (hR : Γ ⊢[PRAAx] le one R)
       exact (by ipra_ring : Γ ⊢[PRAAx] R*(pw R k*size C one k) ≐ (pw R k*R)*size C one k).eqTrans
         (congrMul (pw_succ R k).eqSymm (.eqRefl _)))
       (le_mul_mono (le_refl R) ih)
-  change Γ ⊢[PRAAx] le (size C R (succ k)) (pw R (succ k)*size C one (succ k))
   exact le_congr (size_succ C R k).eqSymm
     ((by ipra_ring : Γ ⊢[PRAAx] pw R (succ k)*size C one k+pw R (succ k)*a ≐
       pw R (succ k)*(size C one k+a)).eqTrans

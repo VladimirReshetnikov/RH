@@ -69,8 +69,6 @@ theorem finite_head_error_of_norm_le_one (f : ℕ → ℂ) (hf : ∀ i, ‖f i�
     unfold A
     rw [← div_div,div_mul_eq_mul_div,div_mul_eq_mul_div]
     ring
-  change ‖(∑ i ∈ Finset.range N, A i*(-(logObservation p (i+1) : ℂ))^j)-
-    prefixCoefficient f (a) N j‖ ≤ _
   rw [hsum,← Finset.sum_sub_distrib]
   refine (norm_sum_le _ _).trans ?_
   calc

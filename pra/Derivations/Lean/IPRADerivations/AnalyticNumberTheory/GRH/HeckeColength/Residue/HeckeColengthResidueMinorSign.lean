@@ -157,7 +157,6 @@ theorem monic_residue_minor_signed_term (q D F S U A m p r l : PTm k)
       (residue_sign_add_bits q₀ b h positive (parity_cases m (wordCode m r)) (par_cases (m+p)))
   have product := monic_residue_last_row_product q D F S U A m p r hq hD hF hp hr
   have value := congrAp2 remF (entry_congr product (.eqRefl l)) (.eqRefl q₀)
-  change Γ ⊢[PRAAx] rem (s * entry (productTerm q₀ T D₀ U A (succ m) t) l) q₀ ≐ _
   exact (rem_mul_congr (Common.pos_of_one_le positive) signEq value).eqTrans
     (congrAp2 remF (congrMul (mul_comm _ _) (.eqRefl _)) (.eqRefl q₀))
 

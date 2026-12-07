@@ -72,8 +72,6 @@ theorem inst2_rwG (n w : PTm d) :
 theorem etl_rw_congr {K K' a a' b b' n n' : PTm d} (hK : Γ ⊢[PRAAx] K ≐ K') (ha : Γ ⊢[PRAAx] a ≐ a')
     (hb : Γ ⊢[PRAAx] b ≐ b') (hn : Γ ⊢[PRAAx] n ≐ n') :
     Γ ⊢[PRAAx] rootWeight K a b n ≐ rootWeight K' a' b' n' := by
-  show Γ ⊢[PRAAx] ap2 (sumF rwB) (pw two K) (rwPack b (pw n a) (pw two (K * b))) ≐
-    ap2 (sumF rwB) (pw two K') (rwPack b' (pw n' a') (pw two (K' * b')))
   exact congrAp2 (sumF rwB) (congrAp2 powF hK (.eqRefl two))
     (Common.congrPairT hb (Common.congrPairT (congrAp2 powF ha hn)
       (congrAp2 powF (congrMul hK hb) (.eqRefl two))))

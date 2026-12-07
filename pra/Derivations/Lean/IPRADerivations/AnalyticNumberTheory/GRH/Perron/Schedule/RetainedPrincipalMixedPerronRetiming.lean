@@ -65,8 +65,6 @@ theorem mixed_scalar_against_retained (K s y h q S H U T X p N : PTm n)
   let C := weightNumerator y h
   let D := weightDenominator h S
   have hD := weight_denominator_positive h S hh hS
-  change Γ ⊢[PRAAx] distanceBounded (sum scalarBody M A) (sum RetainedRightPerronSeparation.scalarBody M B)
-    (M*(C*num 4)) (D*unit (clock s))
   refine sum_distance scalarBody RetainedRightPerronSeparation.scalarBody M A B (C*num 4) (D*unit (clock s))
     (positive_product _ _ hD (unit_positive (clock s))) (.allI (.impI ?_))
   let t (v : PTm n) := Syn.shift v

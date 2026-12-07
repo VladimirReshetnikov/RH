@@ -118,7 +118,6 @@ theorem normalized_harmonic_numerator_bounds (M p L : PTm n) (e : Fin n → ℕ)
     rw [harmonicLogNumerator, eval_monus, Nat.cast_sub hs, h₁, h₀, eval_mul, ← mul_sub,
       show ((termValue L e).factorial : ℝ) = termValue F e by rw [eval_factF L zero e]]
     field_simp
-  change 0 ≤ X ∧ X ≤ Real.log (termValue p e) ∧ Real.log (termValue p e) ≤ X + 1/(termValue M e : ℝ)
   rw [hX]
   have h := harmonic_gap_log_bounds (termValue p e) (termValue M e) hp hM
   exact ⟨h.1, h.2.1, by linarith only [h.2.2]⟩
@@ -168,7 +167,6 @@ theorem normalized_harmonic_progression_bounds (M L y r : PTm n) (e : Fin n → 
   have hhi : (∑ pk ∈ S, a pk) ≤ ∑ pk ∈ S, (w pk + 1/(termValue M e : ℝ)) :=
     Finset.sum_le_sum (fun pk hpk => (hpoint pk hpk).2)
   rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one_div] at hhi
-  change X ≤ P ∧ P ≤ X + (S.card : ℝ)/termValue M e
   rw [hX]
   exact ⟨hlo, hhi⟩
 

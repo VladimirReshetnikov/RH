@@ -142,8 +142,6 @@ theorem sampled_dual_cramer_coefficient (R K d a r t p h f m n w j v : PTm k)
   let q := modulus R
   let col := N * j + m
   let rows := orbitMinorRows K d n w
-  change Γ ⊢[PRAAx] orbitCramerCoefficientFrom R U G E K d n w j v ≐
-    rem (η * orbitCramerCoefficient R U G K d n w col v) q
   refine scalar_residue_determinant_column_scale R U
     (orbitCramerReplacementFrom G E K d n w j v) (orbitCramerReplacementFrom G G K d n w col v)
     n v η hq hD hv (.allI (.impI ?_))

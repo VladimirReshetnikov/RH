@@ -76,7 +76,6 @@ theorem read_product (R N y : PTm n) (e : Fin n → ℕ) :
     rw [eval_ap2,eval_ap2,eval_numeral]
   rw [read_eq_of_value_eq e he,read_factors_prefix]
   let f (i : ℕ) := readGaussian y e-readGaussian (entry R (num i)) e
-  change (∏ i ∈ Finset.range m, f (m-(i+1))) = ∏ i ∈ Finset.range m, f i
   simpa only [show ∀ i : ℕ, m-1-i = m-(i+1) by omega] using Finset.prod_range_reflect f m
 
 theorem read_translated_entry (R a : PTm n) (i : ℕ) (e : Fin n → ℕ)

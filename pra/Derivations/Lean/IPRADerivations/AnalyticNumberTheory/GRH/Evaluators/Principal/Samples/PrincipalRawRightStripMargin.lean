@@ -213,7 +213,6 @@ theorem corrected_lower_sharp (N q K p a b tpos tneg den A z : PTm n)
     (qmul_commutative _ _).eqTrans ((qmul_add _ _ _).eqTrans
       (GaussianRationalSyntheticDivision.qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
   have read : Γ ⊢[PRAAx] qsub T P ≐ B := by
-    change Γ ⊢[PRAAx] qsub (qadd (qadd (qmul u W) (qmul z W)) B) P ≐ B
     exact (qsub_congr (.eqRefl _) distrib).eqTrans (qadd_sub_cancel _ _ (qmul_canonical _ _))
   have close : Γ ⊢[PRAAx] distanceBounded T P one (num 16) :=
     bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) (boundary_bound N q K p a b tpos tneg den hq hN hp hb ha hd)

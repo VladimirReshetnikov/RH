@@ -117,7 +117,6 @@ private theorem read_finiteValue (N K p m a b tpos tneg den : PTm k) (e : Fin k 
     funext j
     fin_cases j <;> rfl
   unfold standardPrefix
-  change readGaussian (ComplexQuarticEvaluator.finiteValue N K p m a b tpos tneg den) e = _
   rw [← he, readGaussian_subst, hE]
   exact (readGaussian_congr E (ComplexQuarticEvaluator.prefix_at _ _ _ _ _ _ _ _ _)).symm
 

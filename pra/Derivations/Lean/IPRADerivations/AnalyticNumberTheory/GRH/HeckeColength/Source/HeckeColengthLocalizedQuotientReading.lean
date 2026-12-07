@@ -61,8 +61,6 @@ theorem localized_equation_bit_iff {K : Type*} [CommRing K] {P : PTm k} {e : Fin
     have eq : left = right := independent h
     intro l
     have hL : termValue (entry L (num l.val)) e < q := by
-      change termValue (entry (productVector (modulus P) (productTable P C) (width P)
-        (wordVector P D) (wordVector P W)) (num l.val)) e < q
       rw [eval_eq_single e ((holds_lt _ _ e).2 (by simpa only [eval_numeral] using l.isLt))
         (product_vector_at _ _ _ _ _ (num l.val) Prf.hyp0),
         eval_product_coordinate _ _ _ _ _ _ e hq]

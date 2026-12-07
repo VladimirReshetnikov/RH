@@ -138,7 +138,6 @@ private theorem principal_square {q J J' H R : PTm n} {a e : ℕ}
   have up := PrincipalReportCostBound.compact _ _ _ _ input.positive input.modulus
     input.ambient input.coefficient input.box input.anchor
   have result := product k (product (sum input.positive k up) hr)
-  change Fits Γ V (two*((two+PrincipalNonzeroOrdinateUpper.compactCap q J' (two*H))*R)) _ _
   rw [show max 1 66+1 = 67 by decide, show max 0 4 = 4 by decide] at result
   have e₂ : Γ ⊢[PRAAx] num 2 ≐ two := by ipra_ring
   exact le_congr (congrMul e₂ (congrMul (congrAdd e₂ (.eqRefl _)) (.eqRefl R))) (.eqRefl _)

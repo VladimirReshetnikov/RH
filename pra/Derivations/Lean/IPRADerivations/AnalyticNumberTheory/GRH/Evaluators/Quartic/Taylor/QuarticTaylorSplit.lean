@@ -82,7 +82,6 @@ theorem exists_split_approximation (m J k : ℕ) (hm : Nat.Prime (4*m+1)) (hk : 
     rw [heq]
     dsimp only [Q,P,E,splitDenominator,approximant]
     exact hsplit z hza
-  change ‖Q.eval z-(character m hm).LFunction z‖ ≤ _
   refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add h₂ h₁).trans_eq ?_)
   rw [pow_succ]
   ring

@@ -210,7 +210,6 @@ theorem bordered_cofactor_cramer (R U A n j : PTm k)
   have ordered := ordered_minor_cramer_sign R U A n j hq hD hj
   have removeRem : Γ ⊢[PRAAx] rem (sign * rem (a*minor) q) q ≐ rem (sign * (a*minor)) q :=
     rem_mul_congr pos (.eqRefl _) (rem_rem' (a*minor) pos)
-  change Γ ⊢[PRAAx] rem (sign * entry (productVector q T D (cell A n j) B) zero) q ≐ _
   exact (congrAp2 remF (congrMul (.eqRefl sign) read) (.eqRefl q)).eqTrans (removeRem.eqTrans
     ((congrAp2 remF (by ipra_ring : Γ ⊢[PRAAx] sign * (a*minor) ≐ (sign*minor)*a) (.eqRefl q)).eqTrans
       ((rem_mul_congr pos ordered (.eqRefl (rem a q))).eqTrans

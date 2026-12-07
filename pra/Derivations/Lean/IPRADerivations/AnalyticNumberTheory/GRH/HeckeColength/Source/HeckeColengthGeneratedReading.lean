@@ -64,8 +64,6 @@ theorem read_generated_original_cell {K : Type*} [CommRing K] {P : PTm k} {e : F
   have h := naturalTerms_sound proof e (by simp [Δ, hx, hy, hz, hQ, hD, hM])
   change termValue (originalCoordinate (generatedPacket P C H) x y z) e =
     termValue (rem (entry (sourceCell P C H x y) z) (modulus P)) e at h
-  change φ (termValue (originalCoordinate (generatedPacket P C H) x y z) e) * basis l =
-    φ (termValue (entry (sourceCell P C H x y) z) e) * basis l
   rw [h, eval_rem _ _ e hq, ZMod.natCast_mod]
 
 private theorem cell_congr {X Y i j : PTm k} (h : Γ ⊢[PRAAx] X ≐ Y) :

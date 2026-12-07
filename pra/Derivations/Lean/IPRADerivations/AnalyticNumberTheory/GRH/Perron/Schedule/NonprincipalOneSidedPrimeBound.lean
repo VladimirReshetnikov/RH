@@ -79,7 +79,6 @@ theorem report_primePower_bound
   have hselected := selected_average ids α lead C q h J L rightHeight D Y e y H χ hχ hh hrows
     (by omega) hH₁ hY hL₀ hD hJ₁ hRT hR.le hheight hc hApprox
   have hk : 3 ≤ termValue k e := by
-    change 3 ≤ termValue (precision q J D s) e
     rw [read_precision, QuarticSplitLogDerivative.comparisonPrecision]
     omega
   have hsmallDisk : (1/2 : ℝ)^(termValue k e) ≤ 1/8 :=

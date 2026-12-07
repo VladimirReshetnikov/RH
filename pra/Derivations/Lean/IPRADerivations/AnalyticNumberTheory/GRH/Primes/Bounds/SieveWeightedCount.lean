@@ -105,7 +105,6 @@ private theorem cutoff_pow_six {x : PTm k} (hx : Γ ⊢[PRAAx] le (num 16) x) :
   let z := sieveDyadicCutoff x
   have h8 := cutoff_pow_eight (le_trans (by ipra_le 15) hx)
   have h1 := cutoff_positive (Γ := Γ) x
-  change Γ ⊢[PRAAx] le (num 4 * pw z (num 6)) x
   refine .orE (lt_or_le z (num 2)) ?_ ?_
   · have h : (lt z (num 2) :: Γ) ⊢[PRAAx] lt z (num 2) := Prf.hyp0
     have ez := le_antisymm (Order.le_of_lt_succ h) h1.wk

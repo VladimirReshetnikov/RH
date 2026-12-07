@@ -70,7 +70,6 @@ theorem read_row (T q K p a b tpos tneg den : PTm n) (i : ℕ) (e : Fin n → �
     read_eq_of_value_eq e (eval_eq_single (A := x ≐ y) e hi he)
   rw [readGaussian_congr e (body_at T q K p a b tpos tneg den (num i)), read_qmul, weightedPhase,
     read_qmul, read_weight, readPhase_terms, eval_succ, eval_numeral]
-  change readGaussian (entry T x) e * (_ * _) = readGaussian (entry T y) e * _ * _
   rw [eT, _root_.mul_assoc]
 
 /-- Exact finite sum for the untouched raw evaluator, including its

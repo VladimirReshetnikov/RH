@@ -128,7 +128,6 @@ theorem model_window_against_bare (K y h q J L S H U X p : PTm n)
   let F := weightDenominator h S
   have hD := cancellation_denominator_positive q J L S X hS hX
   have hF := weight_denominator_positive h S hh hS
-  change Γ ⊢[PRAAx] distanceBounded (sum productBody M (pairT W A)) (sum productBody M (pairT W B)) (M*(R*E)) (F*D)
   refine sum_distance productBody productBody M (pairT W A) (pairT W B)
     (R*E) (F*D) (positive_product _ _ hF hD) (.allI (.impI ?_))
   let s (v : PTm n) := Syn.shift v

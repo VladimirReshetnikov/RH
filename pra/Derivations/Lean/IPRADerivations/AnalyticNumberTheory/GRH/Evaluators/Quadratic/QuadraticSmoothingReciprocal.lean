@@ -182,8 +182,6 @@ private theorem reciprocal_row_split (χ : PTm 2) (X Y z : PTm k) :
       have hn₂ : Syn.shift (two : PTm k) = two := by simp [Syn.shift, two]
       have hn₆ : Syn.shift (num 6 : PTm k) = num 6 := by simp [Syn.shift]
       rw [hf, hn₂, hn₆]
-      change C ⊢[PRAAx] inst2 (scaledBody tr) i (pairT D' (pairT Y' z')) ≐
-        inst2 (scaledBody kr) i (pairT F' (smoothingParam X' Y' z')) + inst2 er i (smoothingParam X' Y' z')
       apply deriveNat
       rw [ht, Q.mk_add, map_add, hk, hr]
       have hsZ := natEq hs

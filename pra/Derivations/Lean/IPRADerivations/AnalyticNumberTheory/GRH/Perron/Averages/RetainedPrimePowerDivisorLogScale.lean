@@ -88,7 +88,6 @@ theorem divisor_log_row_at_scale (l m d : PTm n) (hm : Γ ⊢[PRAAx] le one m)
   have log := log_at_common_scale l b J hb hbJ
   have row := (weighted_body_at (Γ := Γ) weightBody m (weightData Q J) d).eqTrans
     (congrMul (.eqRefl a) (congrMul (.eqRefl σ) (weight_body_at Q J b)))
-  change Γ ⊢[PRAAx] qmul (naturalPoint a) (qmul (naturalPoint σ) (logSample l b)) ≐ _
   exact (qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) log).eqTrans (scale_left σ w F hF))).eqTrans
     ((scale_left a (σ*w) F hF).eqTrans (radius_congr row.eqSymm (.eqRefl _)))
 

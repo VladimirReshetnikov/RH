@@ -68,7 +68,6 @@ theorem read_unit_check_iff_mul {K : Type*} [CommRing K] {P : PTm k} {e : Fin k 
     rw [show L = unitProduct P C W (num i.val) from rfl, unitProduct,
       product_vector_reads_mul φ _ _ _ _ (by omega) basis hTable, read_basis_vector φ basis i]
   have readR : readResidueVector φ R (width P) basis = basis i := read_basis_vector φ basis i
-  change termValue (unitCheck P C W (num i.val)) e = 1 ↔ _
   rw [← readL, ← readR]
   change termValue (HeckeColengthQuotientWitness.vectorAgreementBit L R (width P)) e = 1 ↔ _
   rw [read_vector_agreement L R (width P) e]
@@ -89,7 +88,6 @@ theorem read_unit_check_iff_mul {K : Type*} [CommRing K] {P : PTm k} {e : Fin k 
         eval_product_coordinate _ _ _ _ _ _ e (by omega)]
       exact Nat.mod_lt _ (by omega)
     have hR : termValue (entry R (num l.val)) e < q := by
-      change termValue (entry (coordinateVector (width P) (num i.val)) (num l.val)) e < q
       rw [read_coordinate_vector (width P) e i l]
       split_ifs <;> omega
     have values := congrArg ZMod.val (congrFun coefficients l)

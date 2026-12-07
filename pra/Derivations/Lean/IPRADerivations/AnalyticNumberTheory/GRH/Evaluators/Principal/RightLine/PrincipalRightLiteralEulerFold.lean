@@ -64,8 +64,6 @@ private theorem window_comparison (K y h q J C R a S H U X p E D : PTm n)
   let N := weightNumerator y h
   let B := weightDenominator h S
   have hB := weight_denominator_positive h S hh hS
-  change Γ ⊢[PRAAx] distanceBounded (sum principalFoldBody M (foldWithPoleData C R a V W))
-    (sum productBody M (pairT W A)) (M*(N*E)) (B*D)
   refine sum_distance principalFoldBody productBody M (foldWithPoleData C R a V W) (pairT W A)
     (N*E) (B*D) (positive_product _ _ hB hD) (.allI (.impI ?_))
   let s (v : PTm n) := Syn.shift v

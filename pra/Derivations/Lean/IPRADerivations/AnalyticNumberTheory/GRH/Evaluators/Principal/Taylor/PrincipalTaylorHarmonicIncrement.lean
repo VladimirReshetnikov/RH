@@ -172,7 +172,6 @@ theorem literal_quadratic_bound_at (f : ℕ) (p z N a j : PTm n)
   have order := (bounded_iff_scalar_le target M F (qmul_canonical _ _) actual.andE₁ hF).iffMp bound
   have result := GaussianPositiveRadiusFiniteSum.enlarge_radius _ _ _ M F zero one actual hF (le_refl one)
     (RationalCubeMidpoint.fraction_represents M F hF) (RationalValueBounds.upper_of_order _ _ zero one order)
-  change Γ ⊢[PRAAx] bounded H M F
   exact bound_congr (.eqRefl _) (by ipra_ring : Γ ⊢[PRAAx] M*one+zero*F ≐ M) (Common.mul_one_right F) result
 
 /-- After restoring the original reciprocal anchor power and boundary

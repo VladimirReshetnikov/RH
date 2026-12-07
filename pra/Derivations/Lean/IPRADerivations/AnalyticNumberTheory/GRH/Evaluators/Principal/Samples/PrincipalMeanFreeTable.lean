@@ -57,7 +57,6 @@ ipra_subst countLaw
 private theorem count_step (q i : PTm n) (hi : Γ ⊢[PRAAx] lt i q) (ih : Γ ⊢[PRAAx] countLaw q i) :
     Γ ⊢[PRAAx] countLaw q (succ i) := by
   have bit : Γ ⊢[PRAAx] bitCount q (succ i) ≐ bitCount q i+eqb (gcd i q) one := by
-    change Γ ⊢[PRAAx] ap2 (sumF totBody) (succ i) q ≐ ap2 (sumF totBody) i q+eqb (gcd i q) one
     rw [← inst2_tot i q]
     exact LeanProofs.IPRA.sum_succ totBody i q
   have row : Γ ⊢[PRAAx] inst2 rowBody i (unitTable q) ≐ unitSample q i := by

@@ -88,7 +88,6 @@ theorem shifted_cauchy_error (f : ℂ → ℂ) (c : ℂ) {r R M : ℝ} (hr : 0 �
   have hρ₁ : ρ < 1 := (div_lt_one hR).2 hrR
   have hM₀ : 0 ≤ M := (norm_nonneg _).trans (hM _ (circleMap_mem_sphere c hR.le 0))
   have hg := (hasSum_geometric_of_lt_one hρ hρ₁).mul_left (M*ρ^N)
-  change _ ≤ M*ρ^N/(1-ρ)
   rw [div_eq_mul_inv]
   refine htail.norm_le_of_bounded hg fun n => ?_
   rw [norm_mul,norm_pow]
