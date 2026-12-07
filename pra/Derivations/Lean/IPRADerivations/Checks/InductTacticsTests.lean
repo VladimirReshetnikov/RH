@@ -181,4 +181,32 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (t₁ t₂ : PTm n)
   fail_if_success ipra_elims h at [t₁, t₂]
   exact .eqRefl t₁
 
+/-! ## `ipra_sum_le`, Pattern A `ipra_elims`, and `refine .andI` checks -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (x y N extra : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y))))
+    (heq : Γ ⊢[PRAAx] extra ≐ extra) :
+    Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (ap2 (sumF g) N y) := by
+  ipra_sum_le [hi] with [h, heq]
+  have _ := heq
+  ipra_elims h at [var 0] with [hi]
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N a b : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (Fm.all (le (var 1) (var 0) ⟶
+      (inst2 (var 0 + zero : PTm 2) (var 1) (Syn.shift (Syn.shift b)) ≐ var 1))))
+    (hle : Γ ⊢[PRAAx] le a N) :
+    Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 (var 0 + zero : PTm 2) (Syn.shift a) (Syn.shift b) ≐ Syn.shift a)) := by
+  ipra_enter [hi] with [h, hle]
+  ipra_elims h at [Syn.shift a, Syn.shift N] with [hle] using [Syn.shift]
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] (zero * N ≐ zero) ⋏ (N + zero ≐ N) := by
+  refine .andI ?_ ?_
+  · ipra_induct N
+    · exact mul_zero _
+    · exact (mul_succ _ _).eqTrans ((congrAdd Prf.hyp0 (.eqRefl zero)).eqTrans (add_zero zero))
+  · exact add_zero N
+
 end LeanProofs.IPRA.Checks.InductTacticsTests

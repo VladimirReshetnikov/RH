@@ -320,4 +320,30 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
   fail_if_success ipra_congr!
   exact hAppMismatch
 
+/-! ## Regression tests: `ipra_rw` / `ipra_rw!` inside `refine` branches (`instantiateMVars` in `parsePrfGoal`) -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (d : Γ ⊢[PRAAx] (a ≐ b) ⋎ (a ≐ c)) :
+    Γ ⊢[PRAAx] (a + a ≐ b + b) ⋎ (a ≐ c) := by
+  refine .orE d (.orI₁ ?_) (.orI₂ Prf.hyp0)
+  have h : ((a ≐ b) :: Γ) ⊢[PRAAx] a ≐ b := Prf.hyp0
+  ipra_rw [h]
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (h1 : Γ ⊢[PRAAx] a ≐ b) (h2 : Γ ⊢[PRAAx] le b c) :
+    Γ ⊢[PRAAx] (a + zero ≐ b) ⋏ le a c := by
+  refine .andI ?_ ?_
+  · ipra_rw! [h1]
+  · ipra_rw [h1]
+    exact h2
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (k : PTm n) :
+    Γ ⊢[PRAAx] (k + zero ≐ zero) ⋎ (k + zero ≐ PTm.succ (PTm.pred k)) := by
+  refine .orE (zero_or_succ k) (.orI₁ ?_) (.orI₂ ?_)
+  · have h0 : ((k ≐ PTm.zero) :: Γ) ⊢[PRAAx] k ≐ PTm.zero := Prf.hyp0
+    ipra_rw! [h0]
+  · have hs : ((k ≐ PTm.succ (PTm.pred k)) :: Γ) ⊢[PRAAx]
+        k ≐ PTm.succ (PTm.pred k) := Prf.hyp0
+    ipra_rw! [hs, pred_succ _]
+
 end LeanProofs.IPRA.Checks.RewriteTacticsTests

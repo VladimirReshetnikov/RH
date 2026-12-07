@@ -1,5 +1,6 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.SumLemmas
+import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.ProdLemmas
 
 /-!
@@ -118,7 +119,7 @@ private inductive ArityKind where
 
 private def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr) :=
   goal.withContext do
-    let ty ← whnfR (← goal.getType)
+    let ty ← instantiateMVars (← whnfR (← goal.getType))
     match ty.getAppFn.constName?, ty.getAppArgs with
     | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax, n, Γ, φ] =>
       unless ← withNewMCtxDepth (isDefEq ax (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) do
@@ -570,6 +571,17 @@ macro_rules
     `(tactic| (refine LeanProofs.IPRA.prod_congr_bounded _ _ _ _ _ ?_
                ipra_enter [$hId] $[with [$cs,*]]? $[using [$ls,*]]?))
 
+/-- `ipra_sum_le ([hi])? (with [c₁, …])? (using [l₁, …])?`: apply `sum_le_params`
+and enter the bounded pointwise inequality goal with `ipra_enter`. -/
+syntax "ipra_sum_le" (" [" ident "]")? (" with " "[" ipraCarry,* "]")?
+  (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| ipra_sum_le $[[$h]]? $[with [$cs,*]]? $[using [$ls,*]]?) =>
+    let hId := h.getD (Lean.mkIdent `_i)
+    `(tactic| (refine LeanProofs.IPRA.sum_le_params _ _ _ _ _ ?_
+               ipra_enter [$hId] $[with [$cs,*]]? $[using [$ls,*]]?))
+
 /-- `ipra_cases disj as [h₁, h₂] (with [c₁, …])? (using [l₁, …])?`: split a disjunction
 via `Prf.orE` and enter both branches via `ipra_branch`. -/
 syntax "ipra_cases " term " as " "[" ident ", " ident "]" (" with " "[" ipraCarry,* "]")?
@@ -618,6 +630,9 @@ elab_rules : tactic
           LeanProofs.ConciseIPRA.Syn.subst_subst,
           LeanProofs.ConciseIPRA.Fm.subst_shift,
           LeanProofs.ConciseIPRA.Syn.subst_shift,
+          LeanProofs.ConciseIPRA.Syn.up_succ,
+          LeanProofs.ConciseIPRA.Syn.inst_zero,
+          LeanProofs.ConciseIPRA.Syn.subst_inst_shift,
           $extra,*] using $allTm))
     match ps with
     | none => runSimpa

@@ -220,7 +220,7 @@ private partial def materialize (k : Nat) (t : Tmpl) (depth : Nat := 0) : MetaM 
 
 private def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr × Expr) :=
   goal.withContext do
-    let ty ← whnfR (← goal.getType)
+    let ty ← instantiateMVars (← whnfR (← goal.getType))
     match ty.getAppFn.constName?, ty.getAppArgs with
     | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax, n, Γ, φ] =>
       unless ← withNewMCtxDepth (isDefEq ax (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) do
@@ -230,7 +230,7 @@ private def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr × Expr) 
       throwError "expected a `Prf` goal, got `{ty}`"
 
 private def checkPrfExpr (label : MessageData) (e n Γ : Expr) : MetaM Expr := do
-  let ty ← whnfR (← inferType e)
+  let ty ← instantiateMVars (← whnfR (← inferType e))
   match ty.getAppFn.constName?, ty.getAppArgs with
   | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax', n', Γ', φ] =>
     unless ← isDefEq ax' (mkConst ``LeanProofs.ConciseIPRA.PRAAx) do
