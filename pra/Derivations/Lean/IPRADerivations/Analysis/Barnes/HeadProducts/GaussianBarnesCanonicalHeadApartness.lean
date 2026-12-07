@@ -152,7 +152,6 @@ theorem original_zero (z R B N r : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h : Γ 
     Γ ⊢[PRAAx] allZero z R B N r := by
   ipra_enter with [h' := h, hB' := hB] using [hit, one]
   let sh (a : PTm n) := Syn.shift a
-  let Δ := Γ.map Fm.shift
   exact GaussianBarnesCanonicalHeadSplit.zero_at_factor (var 0) (sh z) (sh R) (sh B) (sh N) (sh r)
     (search (sh z) (sh B) (sh N) (sh r)) h'.andE₁ (base_zero _ _ _ hB' (zero_lt_succ _) h'.andE₂)
 

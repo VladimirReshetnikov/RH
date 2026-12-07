@@ -89,7 +89,6 @@ theorem prefix_rate (z h R B : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hw : Γ ⊢[PRAAx] source (add z h) R B) :
     Γ ⊢[PRAAx] independentRate I I (id (add z h) R B) (id z R B) (prefixGain R*norm1 h) (denominator R B) := by
   let H := norm1 h
-  let E := denominator R B
   have hB := hz.andE₁
   have hE := positive_product _ _ hB (initial_positive R)
   have hb := GaussianRationalMetric.bounded_of_same_denominator hB (ofGaussian_represents h B hB) (normSq_le_norm1_square h)

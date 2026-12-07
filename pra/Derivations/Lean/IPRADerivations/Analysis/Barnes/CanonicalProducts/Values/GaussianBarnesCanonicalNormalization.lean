@@ -175,7 +175,6 @@ theorem literal_cross (z R B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hz : Γ �
   apply GaussianNameConjugation.equal_samples_cross prefixF constantF (literalData z R B N) qone
     (GaussianBarnesCanonicalProduct.literal_regular z R B N (source_at_zero z R B hB hz)) (constant_regular _)
   ipra_enter with [hB' := hB, hz' := hz] using [one]
-  let Δ := Γ.map Fm.shift
   simpa only [GaussianNameConjugation.pointwiseEqual,Syn.shift,GaussianBarnesCanonicalProduct.subst_literalData,
     GaussianRationalReciprocal.subst_qone] using
     (literal_sample (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hB' hz').eqTrans

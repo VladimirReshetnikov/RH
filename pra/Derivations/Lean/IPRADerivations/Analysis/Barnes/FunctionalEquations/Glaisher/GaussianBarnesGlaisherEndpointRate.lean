@@ -29,7 +29,6 @@ theorem ordered_slack (p q t N r : PTm n) (hN : Γ ⊢[PRAAx] le two N) :
     Γ ⊢[PRAAx] distanceBounded (sample p (N+r)) (sample q N)
       (rateNumerator two (square N) p q*unit t + (two*r+two)*rateDenominator (square N) p q)
       (rateDenominator (square N) p q*unit t) := by
-  let D := square N
   have h1 := le_trans (le_succ_self one) hN
   have hD := square_positive N h1
   have hp := unit_positive (Γ := Γ) p

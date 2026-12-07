@@ -152,7 +152,6 @@ theorem increment_envelope (z h R B H : PTm n) (hs : Γ ⊢[PRAAx] GaussianBarne
     Γ ⊢[PRAAx] rawEnvelope incrementF (incrementData z h R B) (incrementNumerator R H) B two := by
   ipra_enter with [h' := hs]
   let sh (t : PTm n) := Syn.shift t
-  let Δ := Γ.map Fm.shift
   simpa only [rawEnvelope,Syn.shift,sh,GaussianBarnesCanonicalDerivativeTailBinding.subst_incrementData,
     subst_incrementNumerator,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,two] using
     increment_observation_bound (var 0) (sh z) (sh h) (sh R) (sh B) (sh H) h'

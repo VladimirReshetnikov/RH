@@ -123,7 +123,6 @@ theorem increment_sample_bound (p z h R B H : PTm n) (hB : Γ ⊢[PRAAx] le one 
 theorem derivative_sample_bound (p z R B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
     Γ ⊢[PRAAx] bounded (ap2 exponentF p (derivativeData z B)) (exponentGain R) one := by
-  let a := ofGaussian z B
   have b := GaussianGammaEulerHead.fraction_disk z R B hB hz
   have twoB : Γ ⊢[PRAAx] bounded (twicePoint z B) (two*R) one := bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (bounded_sum_one b b)

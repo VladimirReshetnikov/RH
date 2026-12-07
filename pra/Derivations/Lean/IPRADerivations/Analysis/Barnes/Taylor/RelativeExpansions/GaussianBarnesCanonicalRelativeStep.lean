@@ -109,7 +109,6 @@ private theorem numerator_norm (z h B k H : PTm n) (hh : Γ ⊢[PRAAx] nativeBou
 
 theorem relative_bound (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B k H) :
     Γ ⊢[PRAAx] bounded (relative z h B k) (two*H) (B*k) := by
-  let d := B*k
   let E := denominator z B k
   let a := numerator z h B k
   have hd := positive_product B k hs.andE₁.andE₁ hs.andE₁.andE₂.andE₁

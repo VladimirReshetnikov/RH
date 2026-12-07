@@ -119,7 +119,6 @@ private theorem coefficient_bound (q z R B r e : PTm n) (hs : Γ ⊢[PRAAx] sour
 
 private theorem majorant_step (C e : PTm n) : Γ ⊢[PRAAx]
     RationalArithmetic.add (majorant C (succ e)) (majorant C (succ e)) ≐ majorant C e := by
-  let P := pw two e
   let Q := pw two (succ e)
   have hP := dyadic_positive (Γ := Γ) e
   have hQ := dyadic_positive (Γ := Γ) (succ e)

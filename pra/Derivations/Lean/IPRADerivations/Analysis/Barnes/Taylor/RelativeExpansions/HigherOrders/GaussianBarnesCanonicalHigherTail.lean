@@ -52,7 +52,6 @@ theorem rows_bounded (z R B N j : PTm n) (h : Γ ⊢[PRAAx] source z R B N) :
     Γ ⊢[PRAAx] rowsBounded body N (coefficientGain j) (data z B N j) := by
   ipra_enter with [hs := h]
   let sh (u : PTm n) := Syn.shift u
-  let Δ := Γ.map Fm.shift
   let i : PTm (n+1) := var 0
   have b := coefficient_square_bound (sh z) (sh R) (sh B) (succ (sh N+i)) (sh j)
     (row_source (sh z) (sh R) (sh B) (sh N) i hs)

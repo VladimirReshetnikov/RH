@@ -164,7 +164,6 @@ private theorem multiply_back (f g : PR 2) (x y h B C : PTm n)
     hi.andE₂.andE₂.andE₁ hi.andE₁ hi.andE₂.andE₁
   ipra_enter with [inp := hi, cap' := hc]
   let sh (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
   simpa [GaussianNamedLipschitzRate.diagonalNumerator,GaussianNamedLipschitzRate.diagonalDenominator,sh,Syn.shift,one,two] using
     multiply_back_at f g (sh x) (sh y) (sh h) (sh B) (sh C) (var 0) inp cap'
 

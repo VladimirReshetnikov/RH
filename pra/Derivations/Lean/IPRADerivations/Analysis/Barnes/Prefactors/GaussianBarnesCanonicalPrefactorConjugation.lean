@@ -50,7 +50,6 @@ private theorem real_name_fixed (f : PR 2) (x : PTm n)
   ipra_enter with [rs := hr]
   let X := Syn.shift x
   let p : PTm (n+1) := var 0
-  let Δ := Γ.map Fm.shift
   have s := real_sample_at f X p rs
   exact (GaussianNameConjugation.sample_at f p X).eqTrans (real_point_fixed _ s.andE₁ s.andE₂)
 

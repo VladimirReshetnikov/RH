@@ -87,7 +87,6 @@ theorem row_weaken (V W L A B C D : PTm n)
     Γ ⊢[PRAAx] rowBound V W L C D := by
   ipra_enter [hin] with [hb' := hb, hd' := hd, hf' := hfit, hr' := hr] using [one]
   let sh (x : PTm n) := Syn.shift x
-  let Δ := lt (var 0) (sh L) :: Γ.map Fm.shift
   exact distance_radius_mono _ _ _ _ _ _ hb' hd' hf' (row_at _ _ _ _ _ (var 0) hr' Prf.hyp0)
 
 private theorem normalized_rows (t q z h R B H r M : PTm n) (hz : Γ ⊢[PRAAx] source z R B)

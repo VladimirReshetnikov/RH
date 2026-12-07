@@ -147,12 +147,10 @@ theorem original_cross (A B R : PTm n) (hs : Γ ⊢[PRAAx] GaussianStirlingGamma
   let c := coordinate A B
   let b : PTm n := baseData
   let F := multiplyF C K
-  let G := multiplyF C (addF K unscaledF)
   let P := multiplyF C slopeF
   let x := multiplyData C K c coefficientData
   let y := scaledData A B
   let z := addData coefficientData (unscaledData A B)
-  let w := multiplyData C (addF K unscaledF) c z
   let s := slopeData A B
   let u := multiplyData C slopeF c s
   have hc := constant_regular (Γ := Γ) c

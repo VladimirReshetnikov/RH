@@ -49,7 +49,6 @@ def radius (R N j : PTm n) : PTm n := R*R*(one+j)+N*R
 theorem correction_bound (z R B N j : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hN : Γ ⊢[PRAAx] le N (pw two j)) : Γ ⊢[PRAAx] bounded (total z B N) (radius R N j) one := by
   let x := ofGaussian z B
-  let y := ofGaussian z (two*B)
   let H := harmonicPoint N
   let L := one+j
   have onePos : Γ ⊢[PRAAx] le one one := le_refl one

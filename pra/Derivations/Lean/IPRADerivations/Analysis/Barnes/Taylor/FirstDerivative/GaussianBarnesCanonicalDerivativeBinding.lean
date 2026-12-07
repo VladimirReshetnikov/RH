@@ -237,7 +237,6 @@ theorem sample_error (p z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B 
       (boundNumerator R H*unit p+sampleCost k*boundDenominator B k) (boundDenominator B k*unit p) := by
   let a := linearTerm z h B k
   let b := finiteRemainder p z h B k
-  let U := unit p
   let D := boundDenominator B k
   have second : Γ ⊢[PRAAx] distanceBounded (qadd a b) a (boundNumerator R H) D :=
     bound_congr (qadd_sub_cancel a b (qadd_canonical _ _)).eqSymm (.eqRefl _) (.eqRefl _)
@@ -252,7 +251,6 @@ theorem sample_slack (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B k 
       (boundNumerator R H) (boundDenominator B k) (sampleCost k) := by
   ipra_enter with [h' := hs, hH' := hH]
   let sh (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
   simpa only [GaussianNamedConstantRateFromSlack.sampleSlack,GaussianRationalSlackRemoval.slack,
     distanceBounded,unit,sh,Syn.shift,subst_data,GaussianBarnesCanonicalDerivativeAlgebra.subst_linearTerm,
     subst_boundNumerator,subst_boundDenominator,subst_sampleCost] using

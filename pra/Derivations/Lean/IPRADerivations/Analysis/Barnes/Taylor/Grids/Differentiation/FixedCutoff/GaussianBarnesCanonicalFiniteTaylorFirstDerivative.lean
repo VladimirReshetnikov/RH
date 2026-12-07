@@ -154,7 +154,6 @@ private theorem literal_readback (p t z h R B r : PTm n) (hz : Γ ⊢[PRAAx] sou
   let W := literalGrid t z h R B r two
   let T := unit t
   let P := unit p
-  let H := norm1 h
   have hb := hz.andE₁
   have hT := unit_positive (Γ := Γ) t
   have hH := GaussianNativeDerivativeQuotientRate.norm1_positive h hn

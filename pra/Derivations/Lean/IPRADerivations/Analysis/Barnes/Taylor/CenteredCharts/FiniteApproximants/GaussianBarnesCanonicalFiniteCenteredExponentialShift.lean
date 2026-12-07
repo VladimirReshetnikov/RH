@@ -78,7 +78,6 @@ theorem exponential_shift (z h R B r : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
   let d := id z h R B r
   let v := incrementExpData z h R B r
   let a := exponentialInputData exponentF x
-  let b := exponentialInputData exponentF y
   have hx := exponent_regular z R B r hz
   have hy := exponent_regular w R B r hw
   have hd := GaussianNamedDifference.name_regular exponentF exponentF y x hy hx

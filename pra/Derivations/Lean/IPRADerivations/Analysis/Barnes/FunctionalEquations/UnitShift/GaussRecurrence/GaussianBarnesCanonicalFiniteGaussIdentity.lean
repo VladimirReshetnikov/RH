@@ -267,8 +267,6 @@ theorem original_finite_recurrence (z R S B N : PTm n) (hz : Γ ⊢[PRAAx] sourc
   let g := gaussData z B K
   let a := GaussianBarnesCanonicalPrefixShift.leftData z S B K
   let b := GaussianBarnesCanonicalPrefixShift.rightData z R B K
-  let x := literalData z R B K
-  let y := literalData w S B K
   let m := md z B K
   let F := multiplyF P C
   let G := multiplyF P M

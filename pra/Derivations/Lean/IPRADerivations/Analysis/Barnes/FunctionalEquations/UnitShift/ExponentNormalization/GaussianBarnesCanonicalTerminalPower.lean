@@ -42,7 +42,6 @@ def data (w R B K : PTm n) : PTm n := exponentialInputData scaledF (scaledData w
 
 theorem exponentiated_scaled (w R B K : PTm n) (h : Γ ⊢[PRAAx] source w R B K) : Γ ⊢[PRAAx]
     crossEquivalent (E scaledF) constantF (data w R B K) (normalizedPower w B K) := by
-  let a := ofGaussian w (B*K)
   let c := GaussianBarnesCanonicalFactor.base w B K
   let x := ld w (R*B) (B*K)
   let d := scaledData w R B K

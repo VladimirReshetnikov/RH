@@ -114,7 +114,6 @@ private theorem offset_unit_bound (z R B k : PTm n) (h : Γ ⊢[PRAAx] source z 
 theorem row_bound (z R B k : PTm n) (h : Γ ⊢[PRAAx] source z R B k) :
     Γ ⊢[PRAAx] bounded (value z B k) (boundNumerator R) (boundDenominator k) := by
   let w := offset z B k
-  let i := reciprocal (base z B k)
   let u := qadd (qadd qone qone) w
   let j := inverseSquare z B k
   let v := qmul w u

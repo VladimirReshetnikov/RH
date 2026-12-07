@@ -82,7 +82,6 @@ theorem step_difference (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B
     Γ ⊢[PRAAx] qsub (step h B k) (relative z h B k) ≐ qmul (offset z B k) (relative z h B k) := by
   let w := offset z B k
   let v := relative z h B k
-  let d := step h B k
   have hv : Γ ⊢[PRAAx] GaussianRationalHorner.canonical v := ofGaussian_canonical _ _ (denominator_positive z R B k hs.andE₁)
   have a : Γ ⊢[PRAAx] qmul (base z B k) v ≐ qadd v (qmul w v) :=
     (qmul_commutative _ v).eqTrans ((qmul_add v qone w).eqTrans

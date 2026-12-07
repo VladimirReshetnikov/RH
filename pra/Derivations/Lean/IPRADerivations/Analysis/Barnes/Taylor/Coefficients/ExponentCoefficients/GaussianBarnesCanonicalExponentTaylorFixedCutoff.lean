@@ -66,7 +66,6 @@ private theorem linear_gap (q t z R B : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
   let D := clockDenominator q t
   let A := unit q+unit t
   let c := twicePoint z B
-  let x := ofGaussian z B
   have dpos := clock_denominator_positive (Γ := Γ) q t
   have hx := GaussianGammaEulerHead.fraction_disk z R B hz.andE₁ hz.andE₂
   have hc : Γ ⊢[PRAAx] bounded c (R+R) one :=

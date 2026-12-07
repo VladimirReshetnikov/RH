@@ -84,7 +84,6 @@ theorem relative_real (z h B N : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     Γ ⊢[PRAAx] realSamples nameF (data z h B N) := by
   let w := ComplexLogarithmRemainder.add z h
   let a := powerProduct z B N
-  let b := powerProduct w B N
   have hw : Γ ⊢[PRAAx] ZT.eq (im w) (ZT.ofNat zero) := by
     apply ZT.derive
     dsimp only [w]

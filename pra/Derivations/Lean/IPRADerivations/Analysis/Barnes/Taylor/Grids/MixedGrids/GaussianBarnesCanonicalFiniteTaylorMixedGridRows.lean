@@ -58,7 +58,6 @@ theorem node_error (t q z δ R B H r M x k j : PTm n)
       (rowNumerator t q z R B H r M x k) (rowDenominator q t B M) := by
   let J := pw B (succ (previous M))
   let D := GaussianBarnesCanonicalFiniteTaylorGridBudget.denominator q B M
-  let E := rowDenominator q t B M
   have hE := row_denominator_positive q t B M hz.andE₁
   have fit : Γ ⊢[PRAAx] le
       (rowNumeratorWithGains q t B H M (two+productCap q z R B H r M x k) (analyticGain R M) (clockGain R))

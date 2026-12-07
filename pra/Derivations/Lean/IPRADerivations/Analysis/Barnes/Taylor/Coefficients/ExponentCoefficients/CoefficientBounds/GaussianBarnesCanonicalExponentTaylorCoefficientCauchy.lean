@@ -142,7 +142,6 @@ private theorem prefactor_linear_gap (q t z R B : PTm n) (h : Γ ⊢[PRAAx] sour
       (clockNumerator q t (linearGain R)) (clockDenominator q t) := by
   let D := clockDenominator q t
   let A := unit q+unit t
-  let zq := ofGaussian z B
   let c := twicePoint z B
   have dpos : Γ ⊢[PRAAx] le one D := positive_product _ _ (unit_positive q) (unit_positive t)
   have hz := GaussianGammaEulerHead.fraction_disk z R B h.andE₁ h.andE₂

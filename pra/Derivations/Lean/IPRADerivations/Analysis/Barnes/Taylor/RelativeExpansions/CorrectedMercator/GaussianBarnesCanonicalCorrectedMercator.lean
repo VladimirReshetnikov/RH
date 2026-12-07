@@ -100,7 +100,6 @@ private theorem ordinary_raw (p m z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] sourc
       (GaussianBarnesCanonicalRelativeMercatorRemainder.powerDenominator m B k*unit p) := by
   let D := GaussianBarnesCanonicalRelativeMercatorRemainder.powerDenominator m B k
   let C := numerator m H
-  let U := unit p
   let x := ld (add z h) (R*B) (B*k)
   let y := ld z (R*B) (B*k)
   have hX := GaussianLocalLogarithmName.name_regular _ _ _ (GaussianBarnesCanonicalLogRow.local_source (add z h) R B k hs.andE₂.andE₁)
@@ -146,7 +145,6 @@ theorem sample_error (p m z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R 
   let t := logClock p k
   let D := GaussianBarnesCanonicalRelativeMercatorRemainder.powerDenominator m B k
   let S := denominator m B k
-  let C := numerator m H
   let e := correctionDelta z h B k
   let U := unit p
   let V := unit t

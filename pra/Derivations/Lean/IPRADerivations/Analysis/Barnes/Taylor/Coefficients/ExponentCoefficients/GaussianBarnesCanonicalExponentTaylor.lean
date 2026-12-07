@@ -197,7 +197,6 @@ theorem coefficient_rate_of_cutoff (p z h R B H r M : PTm n)
       (scheduledNumerator p m R B H) (scheduledDenominator p m R B) := by
   let N := initial R
   let m := GaussianBarnesCanonicalHigherRows.previous M
-  let v := GaussianBarnesCanonicalCorrectedMercatorPrefix.polynomial z h B N r M
   let K := scheduledNumerator p m R B H
   let D := scheduledDenominator p m R B
   have read := GaussianBarnesCanonicalCorrectedMercatorPrefix.coefficient_prefix z h R B N H r M

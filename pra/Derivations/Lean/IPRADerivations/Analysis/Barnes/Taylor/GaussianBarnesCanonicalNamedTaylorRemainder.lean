@@ -124,7 +124,6 @@ theorem remainder_cross (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B
     (sampleCost k+k) (remainder_regular z h R B k H hs) (regular z h R B k H hs)
   ipra_enter with [h' := hs]
   let sh (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
   have near := remainder_finite_error p (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) h'
   have other := analytic_finite_error p (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) h'

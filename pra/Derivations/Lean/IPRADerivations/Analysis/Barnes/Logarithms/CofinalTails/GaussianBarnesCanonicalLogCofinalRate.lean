@@ -119,9 +119,7 @@ theorem diagonal_observation (p z R B r : PTm n) (h : Γ ⊢[PRAAx] source z R B
   let W := tailDenominator (a+r)
   let U := unit p
   let D := boundNumerator R
-  let x := Fs p z R B a r
   let y := Gs p z R B
-  let P := value v z R B a r
   let Q := value v z R B a b
   have h0 := initial_source z R B h
   have hW := tail_denominator_positive (Γ := Γ) (a+r) (le_trans (initial_positive R) (le_add_right _ _))
@@ -149,7 +147,6 @@ theorem finite_tail_rate (z R B r : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     (GaussianBarnesCanonicalLogCofinal.regular z R B h)
   ipra_enter with [hs := h]
   let s (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
   let a := initial (s R)
   simpa only [diagonalEnvelope,GaussianBarnesCanonicalFiniteLog.subst_data,GaussianBarnesCanonicalLogCofinal.subst_data,
     GaussianBarnesCanonicalLogSchedule.subst_initial,GaussianBarnesCanonicalLogRow.subst_boundNumerator,

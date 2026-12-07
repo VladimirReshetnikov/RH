@@ -33,7 +33,6 @@ theorem admission (z h R B H M : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     Γ ⊢[PRAAx] input z h (R+one) B H M := by
   let S := R+one
   let L := massCap S M
-  let W := divisor R M
   have h16 : Γ ⊢[PRAAx] le (num 16*H) B :=
     le_trans (mul_le_mul_right H (le_add_right (num 16) (two*L))) hsmall
   have hFour : Γ ⊢[PRAAx] le (num 4*H) B :=

@@ -51,7 +51,6 @@ theorem rows_bounded (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) :
     Γ ⊢[PRAAx] rowsBounded body N (C R) (data z B N) := by
   ipra_enter with [hs := h]
   let sh (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
   let i : PTm (n+1) := var 0
   have b := GaussianBarnesCanonicalDerivativeRow.row_bound (sh z) (sh R) (sh B) (succ (sh N+i))
     (row_source (sh z) (sh R) (sh B) (sh N) i hs)
