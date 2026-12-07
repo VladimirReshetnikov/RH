@@ -120,7 +120,6 @@ theorem reference_center_lower (q J L j : PTm n)
   let k := prescribedStage q J L
   let t := reportSplitStage q J L
   let P := reference q J t z
-  let V := chartTable q J k z
   let raw := sample q J L i S j (S*H) S z
   let stored := principalValue q J k z
   have hL1 := le_trans (Common.one_le_succ (num 7)) hL

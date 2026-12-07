@@ -71,7 +71,6 @@ theorem cutoff_length (q J L k s : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hs : Γ ⊢[PRAAx] le (meshExponent q J L) s) :
     Γ ⊢[PRAAx] le (num 10*anchor J) (shortCutoff q (activeShell q J s k)) := by
   let E := meshExponent q J L
-  let A := anchor J
   let m := majorantBits q J
   let g := binaryLength (num 128*L)
   let t := suffixPrecision q J s k

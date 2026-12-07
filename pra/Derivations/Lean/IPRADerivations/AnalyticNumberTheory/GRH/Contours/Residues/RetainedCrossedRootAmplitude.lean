@@ -34,7 +34,6 @@ private theorem amplitude_power_encloses (p a d N : PTm n) (hd : Γ ⊢[PRAAx] l
     Γ ⊢[PRAAx] le (pw A d) (pw (unit p) d*pw N c) ⋏
       le (pw (unit p) d*pw N c) (pw (A+pw N (num 3)) d) := by
   intro c A
-  let U := unit p
   let w := rootWeight p a d N
   have gap : Γ ⊢[PRAAx] a+c ≐ num 3*d := (eq_add_of_le ha).eqSymm
   have cube : Γ ⊢[PRAAx] pw (pw N (num 3)) d ≐ pw N a*pw N c :=

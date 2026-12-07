@@ -95,7 +95,6 @@ theorem chart_query_radius (J S H j w : PTm n)
   let A := anchor J
   let X := monus A two
   let R := monus (num 16*A) one
-  let c := vertexCenter J S H j
   have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
   have h8 : Γ ⊢[PRAAx] le one (num 8) := Common.one_le_succ (num 7)
   let cw := GaussianRationalHorner.qmul circleRadius w

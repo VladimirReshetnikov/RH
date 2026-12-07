@@ -72,8 +72,6 @@ theorem stored_with_floor (q J L a b u v R C : PTm n) (hq : Γ ⊢[PRAAx] le one
   let localZ := centeredQuery zero a b u v b
   let reportZ := centeredQuery J a b u v b
   let W := centeredVertex zero b zero a zero
-  let k := succ (reportSplitStage q zero L)
-  let k' := succ (reportSplitStage q J L)
   have hc := le_trans (Common.one_le_succ (num 7)) c8
   have dd : Γ ⊢[PRAAx] le C D := le_congr (Common.mul_one_right _) (.eqRefl _)
     (mul_le_mul_left C (Common.one_le_succ _))

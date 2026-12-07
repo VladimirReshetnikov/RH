@@ -209,7 +209,6 @@ theorem root_kernel_against_center (p y h J : PTm n)
   let a := imagPositive P
   let b := imagNegative P
   let V := qsub (powerSample p (y+h) S S a b) (powerSample p y S S a b)
-  let W := qsub (radiusPoint ((y+h)*(y+h)) one) (radiusPoint (y*y) one)
   let R := radiusPoint one (two*h)
   have hS := raw_den_positive (Γ := Γ) P
   have hab := pole_raw_imag (Γ := Γ) J

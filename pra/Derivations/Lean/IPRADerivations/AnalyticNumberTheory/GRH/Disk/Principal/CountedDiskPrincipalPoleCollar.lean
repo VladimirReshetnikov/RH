@@ -116,7 +116,6 @@ theorem stored_lower_in_collar (q J L z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) z)
       (num 3) (unit (meshExponent q J L+two)) := by
   let K := succ (reportSplitStage q J L)
-  let C := source q J K
   let A := lip q J K
   let G := num 8*q
   let R := collarDenominator q J L

@@ -99,7 +99,6 @@ theorem near_one_norm (u : PTm n) : Γ ⊢[PRAAx]
       (add (multiply (fraction two one) (fstT u)) (qnormSq u)) := by
   let a := rawGaussian u
   let E := rawDen u
-  let D := E*E
   have hE := raw_den_positive (Γ := Γ) u
   have hD := positive_product E E hE hE
   have oneP : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl _

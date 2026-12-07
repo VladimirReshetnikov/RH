@@ -27,7 +27,6 @@ theorem refined_coordinates (H V J N M a b : PTm n) :
       (meshDenominator (F*N) M ≐ F*meshDenominator N M) ⋏
       (leftNumerator (F*N) M (F*a) ≐ F*leftNumerator N M a) ⋏
       (heightNumerator J (F*N) M b ≐ F*heightNumerator J N M b) := by
-  let F := refinement H V
   change Γ ⊢[PRAAx] _ ⋏ _ ⋏ _
   refine .andI ?_ (.andI ?_ ?_)
   · unfold meshDenominator

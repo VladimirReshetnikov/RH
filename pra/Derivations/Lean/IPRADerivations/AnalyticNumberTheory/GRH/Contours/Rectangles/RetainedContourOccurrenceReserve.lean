@@ -82,7 +82,6 @@ theorem entry_paid (p B H C Q J y h V R i : PTm n) (live : Γ ⊢[PRAAx] lt i (l
     let A := reserve p B H C Q J y h V R
     Γ ⊢[PRAAx] le (regularMeshFloor p B H y h J r V) A ⋏
       (le (meshReserve p B H C Q J r y h V) A ⋏ le (requiredClock p B (H+two) (rawDen r)) A) := by
-  let r := entry R i
   have full := le_congr (body_at p B H C Q J y h V R i) (.eqRefl _)
     (term_le_sum body (x := data p B H C Q J y h V R) live)
   exact .andI (le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) full)

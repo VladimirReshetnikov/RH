@@ -89,7 +89,6 @@ theorem cofinal_rate_covers (q y N H : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hN 
   let V := commonBase q J
   let v := binaryLength U
   let g := binaryLength (num 128*L)
-  let D := stripDenominator q J H
   let k := num 810+num 70*v
   have w := strip_size q y H hq hh
   have scaled : Γ ⊢[PRAAx] le V (unit (num 5+v)) :=

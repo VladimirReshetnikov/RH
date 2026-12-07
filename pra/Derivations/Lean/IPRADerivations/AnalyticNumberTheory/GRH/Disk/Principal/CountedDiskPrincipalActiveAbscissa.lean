@@ -91,7 +91,6 @@ theorem active_abscissa (q J L H D i j u : PTm n)
     (Γ ⊢[PRAAx] le ((num 512*L+num 33)*rawDen z) ((num 1024*L)*realNumerator (anchor J) z)) := by
   intro S M B z near
   let b := rawDen z
-  let a := realNumerator (anchor J) z
   have hS := PrincipalRightGridFormula.denominator_positive q L H D hq hL hD
   have meshNear := eligible_query q J L S H i j u hq hL hS hH hj hu near
   have Dpos := Common.one_le_mul _ _ (Common.one_le_succ (Γ := Γ) (num 1023)) hL

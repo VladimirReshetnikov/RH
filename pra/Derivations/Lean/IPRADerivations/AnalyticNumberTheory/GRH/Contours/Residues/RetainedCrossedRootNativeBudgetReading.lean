@@ -72,7 +72,6 @@ theorem harmonic_budget_standard_holds (q J n₀ y : PTm n) (e : Fin n → ℕ)
   let H := reportH (termValue y e)
   let T := reportL (termValue n₀ e)
   let h := reportHT y
-  let ell := reportLT n₀
   let W := (termValue (weightDenominator J) e : ℝ)
   let M := (termValue (weightedChargeMass chargeBody J h q) e : ℝ)
   have clocks := report_scale_guards (termValue n₀ e) (termValue q e) (termValue y e) hn hq hqBound hy
