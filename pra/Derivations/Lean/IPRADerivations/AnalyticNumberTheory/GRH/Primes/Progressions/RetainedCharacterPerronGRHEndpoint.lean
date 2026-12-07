@@ -25,8 +25,8 @@ open RetainedCharacterPerronReportEndpoint (harmonic_gap_of_accepted_retained_re
 
 variable {Γ : List (Fm PTm 3)}
 
-private abbrev reportCutoff : PTm 3 := Syn.shift (cutoffTm (var 0 : PTm 2))
-private abbrev reportModulus : PTm 3 := Syn.shift (degreeTm (var 1 : PTm 2))
+abbrev reportCutoff : PTm 3 := Syn.shift (cutoffTm (var 0 : PTm 2))
+abbrev reportModulus : PTm 3 := Syn.shift (degreeTm (var 1 : PTm 2))
 private abbrev reportPrecision : PTm 3 := Syn.shift comparatorWeightPrecision
 
 /-- The receiver's existing precision pays at least one unit for every
@@ -56,7 +56,7 @@ private theorem shifted_report_precision :
 
 /-- A small divisor in the receiver's context is a valid modulus for the
 two literal reports. -/
-private theorem shifted_report_modulus
+theorem shifted_report_modulus
     (hd : Γ ⊢[PRAAx] dvd (var 0) reportModulus)
     (hr : Γ ⊢[PRAAx] le (var 0) (isqrt reportCutoff)) :
     Γ ⊢[PRAAx] le (num 100) reportCutoff ⋏ (le one (var 0) ⋏ le (var 0) reportCutoff) := by
