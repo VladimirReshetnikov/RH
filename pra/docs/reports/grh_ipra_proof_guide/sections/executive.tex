@@ -1,0 +1,38 @@
+\section*{Executive overview}
+\addcontentsline{toc}{section}{Executive overview}
+
+\textbf{The existing GRH development is a collection of explicit arithmetic constructions joined by proved interfaces.} Its central technique is to replace the finite content of an analytic or algebraic argument by primitive-recursive terms, express its required correctness as formulas of an embedded intuitionistic arithmetic, and construct derivations of those formulas. The resulting library includes exact target reductions, arithmetic on finite representations of analytic quantities, certificate generation and checking, quantitative contour arguments, local determinant and Smith calculations, and substantial constructions tied to the source proof's original data.
+
+The most useful high-level division has four parts.
+\begin{enumerate}
+\item \textbf{The proof calculus and reusable arithmetic.} \code{ConciseIPRA} defines primitive-recursive syntax, formulas, arithmetic axioms, natural deduction, and semantics. \code{IPRADerivations/Core} and related foundations turn those rules into arithmetic, bounded iteration, search, sums, products, proof-producing algebraic automation, and quantitative representations.
+\item \textbf{The arithmetic target and its reduction chain.} The literal target is a universal prime-product inequality with fixed constants and offsets. Existing derivations transform it through signed inequalities, dyadic product windows, finite-field root counts, progression products, small-divisor estimates, and harmonic comparators.
+\item \textbf{The finite analytic machinery and report receiver.} Generated character packets, rational and Gaussian-rational evaluators, Taylor arrays, norm-square tests, disk margins, contour decompositions, and finite Perron estimates feed explicit reports. The final receiver turns a uniform proof of its residual reports into the closed arithmetic GRH judgment.
+\item \textbf{The source-construction and terminal-comparison branch.} Finite source spaces, original coordinate words, local residue calculations, carrying matrices, determinant comparisons, common-cutoff signed selections, and explicit cofinal scale choices reconstruct substantial ingredients of the separate analytic proof. Their output interfaces retain the quantitative hypotheses needed by the next stage.
+\end{enumerate}
+
+This organization explains both the size of the project and the characteristic shape of its proofs. The current GRH subtree contains \textbf{2,615 Lean files and 418,868 physical lines}. A mathematical step often has separate modules for its term definition, substitution law, object derivation, standard-model reading, clock estimate, and application to the original source. The split is meaningful: it allows a proved fact about one concrete program to be transported without losing its representation, precision, or source identity. The counts measure source organization, not a percentage of GRH completed.
+
+\subsection*{The principal implemented chains}
+
+The document follows several chains in enough detail to show how their intermediate results are used. The arithmetic chain begins with the exact \code{RiemannIPRA.GRH} sentence and explains the internal equivalence with the restricted exact sieve window. The report chain follows the actual generated characters and stored evaluator samples through finite acceptance predicates to
+\code{grh_of_reports_with_computed_principal}. The latter already performs the downstream arithmetic transport and universal closure after receiving its stated uniform input.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/SieveWindowEndpoint.lean}{22}{51}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{479}{495}
+
+The local-algebra chain follows a bounded Smith computation on the original packed matrix. Its proved invariants preserve the determinant product, bound the emitted exponent sum by the paid determinant cost, and reconstruct a factorization in the prescribed residue algebra. The source/terminal chain explains why the same source family, selected rank, signed cutoff, and determinant must remain identifiable across local and global estimates. These examples expose the actual methods, rather than merely listing theorem names.
+
+\subsection*{How to read a result in this development}
+
+Four kinds of results recur. An \emph{object derivation} has a type such as \code{Prf PRAAx Gamma A}. A \emph{conditional constructor} accepts specified derivations and returns another one. A \emph{fixed-input constructor} turns appropriate data about closed terms into an empty-context proof for those inputs. A \emph{semantic theorem} identifies a term's natural-number value, a finite matrix, or an analytic function with its intended meaning. All four are useful completed work, but they have different roles.
+
+The report consistently states which role is present. In particular, the final report receiver is an existing conditional constructor; its conclusion does not remove its input argument. Likewise, \code{grh_reading} identifies the arithmetic sentence's standard interpretation, and the separate analytic project states Dirichlet-$L$ zero assertions. The source does not make those two meanings identical merely by naming both of them GRH.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/StandardReading.lean}{9}{10}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/StandardReading.lean}{56}{64}
+\src{grh/Lean/grh/src/Statements.lean}{6}{16}
+
+\subsection*{Relation to the completion plan}
+
+The completion plan asks how to supply the remaining inputs and finish the interpretation. This companion explains the implementations to which those inputs must attach. It gives a module atlas, worked proof traces, an account of the main reusable methods, and a crosswalk from the plan's frontier to its existing consumers and supporting constructions. It does not reclassify proposed bridges as already implemented.
+
+The archive contains the complete editable LaTeX, compiled PDF, source census, declaration and import indexes, a searchable HTML atlas, a source-citation manifest, diagrams, and scripts for reproducing the document audit. The evidence appendix records the exact scope of the review and the distinction between a source audit and a fresh Lean build.

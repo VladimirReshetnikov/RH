@@ -1,0 +1,41 @@
+\section{Editorial comparison and source edition}\label{sec:editorial}
+
+This proof guide is the retrospective companion to the \href{https://github.com/VladimirReshetnikov/RH/tree/271d0b9af80783ab251706afd6f1cf5042346819/pra/docs/reports/grh_ipra_proof_plan}{GRH completion plan}. The plan asks how to finish the proof; this guide explains the mechanisms that are already implemented and the interfaces at which those mechanisms meet. Six independently prepared manuscripts and their artifacts have been compared. The guide preserves one continuous explanatory spine rather than appending six overlapping descriptions.
+
+\subsection{Selection of the primary manuscript}
+We used four criteria: fidelity to exact object theorem types, depth of worked proof readings, coverage and organization of the two proof assemblies, and reproducible source navigation. Page count alone is not a quality metric. The draft identifiers below correspond to the archives listed in the editorial manifest. Page counts are for the supplied PDFs, before consolidation.
+
+\begin{longtable}{P{.07\linewidth}P{.08\linewidth}P{.36\linewidth}P{.37\linewidth}}
+\toprule Draft & Pages & Principal strengths & Decision and use in the guide \\
+\midrule\endhead
+D1 & 81 & Worked traces through the embedded proof engine, exact arithmetic, finite certificate composition, source constructions and Smith state; full searchable source atlas, citation hashes and import graph. & \textbf{Primary.} Retain the conceptual and source-navigation architecture, including the backward tour from the final receiver. Its citations are consistently pinned. \\
+D2 & 64 & Actual contour construction, signed normalization, selected root list, average-to-residue comparison; endpoint and source-excerpt files. & Incorporate the contour derivation and retained prime-power comparator. Keep endpoint atlas, closure index and selected source copies as supplementary evidence. \\
+D3 & 44 & Compact reader-oriented anatomy, exact counted-disk exponent, explicit separation of arithmetic and analytic semantics. & Integrate the quantitative disk margin, norm versus squared norm example, and fixed-input/semantic bridge discussion. Retain representative endpoints and blob IDs. \\
+D4 & 89 & Broad extended source-level treatment; finite-field scan invariants, moment and clock arguments, terminal matrix certificates, source-entry and determinant readback. & Incorporate technically complementary proofs where the primary gives a shorter account. Keep its selected-interface index. Not chosen wholesale because the primary's worked traces and searchable atlas form a better continuous guide. \\
+D5 & 47 & Dependency-ordered principal sample clocks, computed diagram-marking search and numeral-versus-uniform boundary. & Integrate these examples in the grid and source-family chapters. Preserve its catalog and check aid. \\
+D6 & 47 & Fine-grained directory atlas, explicit changed-level algebra and stored-sample alignment, concise plan crosswalk. & Incorporate the changed-level discussion; use the crosswalk to check the distinction between available interfaces and residual producers. Keep its census and anchors. \\
+\bottomrule
+\end{longtable}
+
+The selected passages are placed beside the relevant mathematical mechanism rather than as separate competing chapters. Exact source anchors have been normalized to the primary citation style. The file \code{artifacts/merge_map.json} records each substantive imported passage. The original draft evidence and supplemental indexes remain explicitly marked as such.
+
+\subsection{Reconciling measurements and status terminology}
+The draft inventories agree on 2,615 GRH Lean modules, 418,868 physical lines, and 7,777 files in the larger derivation library. D2 and D6 report 23,653,137 GRH source bytes. D1 and D4 count 25,718 lexical declarations, while D2 counts 25,717. The difference is the inclusion of one instance in the declaration-start inventory (D4 explicitly records the instance). We retain D1's convention and do not treat this as a mathematical discrepancy. The report receiver's transitive import closure agrees between D1, D2 and D4: 2,792 local modules, of which 1,358 lie within the GRH subtree. These measurements are of source and import syntax, not proof complexity or completeness.
+
+An unconditional object derivation means the conclusion is derivable with no residual mathematical premise other than its stated object hypotheses or range guards. A conditional constructor transforms its input derivation into a new derivation. A host theorem is a theorem of Lean about ordinary mathematical or coded objects. A closed-instance proof generator is a host procedure producing an object proof at specified numerals. None of the latter three, by its mere existence, supplies a uniform empty-context derivation of the literal GRH sentence. The receiver's remaining input is explicit throughout. The interpretation of that sentence as conventional Dirichlet GRH is likewise not inferred from the name of a declaration.
+
+\subsection{Revision policy and a live endpoint check}
+All six manuscripts use \code{271d0b9af80783ab251706afd6f1cf5042346819}, 6 December 2026 at 19:09:30 Pacific time. Their companion completion plan uses the earlier baseline \code{bb340eabd4a6273da7729533fa1e95d1bfc8a0c9}. During consolidation, GitHub reported main at \code{5a7be7d1a7beb5a374c07a88cd94a973852e11e3}, six commits ahead (6 December 2026, 19:50:26 Pacific time). All twelve GRH family tree identifiers had changed. The comparison showed many small proof-text modifications. This is not a complete inventory of main; the pinned edition is preserved to avoid mixing line ranges from different versions.
+
+We fetched the following five key files at both revisions and compared their returned blob identifiers. Each pair was identical. The first row's actual theorem type was inspected directly, including its arity-two premise and arity-zero conclusion.
+\begin{longtable}{P{.53\linewidth}P{.35\linewidth}}
+\toprule File (under the GRH subtree) & Blob identifier (both revisions) \\
+\midrule\endhead
+\code{Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean} & \code{dd7a569de2e7b8a4df331f68ba391a3c1f823dac} \\
+\code{Primes/Bounds/SieveWindowEndpoint.lean} & \code{13142beba71ddfbcafe984d9dd6238c73b7403bd} \\
+\code{Certificates/Reports/LiteralCharacterNumeralEndpoint.lean} & \code{704002d557e01ba7e120f9549a03cb3546da78c0} \\
+\code{Primes/Windows/PrimeRemainderPairedIntegerWindow.lean} & \code{a2cda8e87007ad678f6df30d5f95eb129bb902d7} \\
+\code{Terminal/Comparison/TerminalNamedCovolumeComparison.lean} & \code{60f590eb342f96a177d125b42bae72664875df19} \\
+\bottomrule
+\end{longtable}
+The check confirms continuity of these particular interfaces, not identity of their entire import closures. A fresh Lean build and axiom-closure check were not performed. The census, citations and supporting indexes continue to refer to the shared draft pin. The guide is a source-based explanation, not a new proof of GRH or a claim that all remaining obligations have been discharged.

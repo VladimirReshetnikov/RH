@@ -1,0 +1,383 @@
+\section{The executable arithmetic beneath the analytic interfaces}
+\label{sec:certificate-computation}
+
+The GRH development repeatedly presents the same mathematical construction in three forms. There is an arithmetic program whose inputs and outputs are natural-number codes; there are object formulas and derivations about that program; and there is a standard-model interpretation identifying its output with a familiar finite mathematical object. Understanding these three forms is essential to reading the certificate infrastructure. For example, a term that stores a Taylor coefficient is a primitive-recursive arithmetic object, its canonicality is proved by an iPRA derivation, and its approximation to a complex analytic coefficient is a theorem about its standard interpretation. Each statement has a different role, even when the declarations occupy adjacent lines. The scheduled principal table provides a particularly clear instance: it has an object-level program equation, length and lookup theorems, a canonicality derivation, an exact complex readback, and a separate error bound.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorScheduledTable.lean}{34}{96}
+
+\subsection{A small language that compiles bounded mathematical expressions}
+
+The source language in \code{Riemann/PacketLanguage.lean} makes finite arithmetic expressions readable while preserving an explicit target in the repository's \code{PR} syntax. An expression \code{E ctx} is indexed by its finite list of variable names. Its constructors are a scoped variable, a numeral, application of an already supplied primitive-recursive symbol, and a bounded aggregate. The five aggregates are sum, product, maximum, an existential-style bit, and a universal-style bit. Their names are \code{total}, \code{product}, \code{maximum}, \code{someBit}, and \code{everyBit}. The name list is a front-end convenience: variables ultimately become bounded indices, and the output of \code{program} is an actual term of type \code{PR ctx.length}.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/PacketLanguage.lean}{14}{84}
+
+The compiler's treatment of a loop explains a substantial portion of the apparently mechanical substitution code elsewhere. A loop body sees the new counter followed by the old parameters. Primitive recursion additionally needs an accumulator. The compilation therefore inserts the accumulator at position one and shifts every old parameter by two positions; the body itself never receives the accumulator as an extra user variable. This is what makes nested expressions such as a sum over residue classes containing a sum over positive integers faithful to their intended scopes. A wrong shift here would silently change the mathematical function, so the development proves the correspondence instead of relying on notation alone.
+
+\code{CompilerSemantics.value_program} identifies the compiled primitive-recursive program with an independently defined interpreter \code{denote}. The interpreter folds over the range \(0,\ldots,n-1\), using the appropriate initial value and update operation. The product and universal-bit aggregates start at one; the other three start at zero. Thus empty products and empty universal checks have the expected value. The proof proceeds by structural induction on the expression, with a separate recursion lemma establishing the meaning of an aggregate step.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/CompilerSemantics.lean}{12}{39}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/CompilerSemantics.lean}{127}{186}
+
+This interpreter is explicitly a Lean metatheoretic function on a fixed well-founded syntax tree. It is not claimed to be a primitive-recursive universal evaluator for arbitrary primitive-recursive programs. The distinction matters: the object language supplies each fixed compiled program, while Lean proves facts about the compilation process. The infrastructure does not obtain additional object-theory strength merely by writing an interpreter in the ambient proof assistant.
+
+Even familiar arithmetic operations are made concrete. The quotient program searches the bounded range of candidates \(i\leq a\) for the largest \(i\) satisfying \(ib\leq a\), with a separate zero-divisor branch. A digit is obtained by quotient and remainder; binary logarithm is a bounded maximum; primality is a bounded conjunction of divisibility tests. Consequently later appearances of logarithmic precision, packed character digits, or finite search do not stand for unspecified executable oracles. Their computational ingredients have definitions in the arithmetic language. These definitions establish primitive recursiveness; they do not assert that the resulting brute-force algorithm is fast.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/PacketLanguage.lean}{84}{98}
+
+\subsection{Representation replaces higher-type input}
+
+A typical finite body has type \code{PTm 2}: its first variable is the current index and its second is one natural-number parameter code. Several parameters are packed with \code{pairT}. For instance, the evaluator table uses
+\[
+  \operatorname{tabPar}(N,q,y)=\langle N,\langle q,y\rangle\rangle.
+\]
+The corresponding body computes the residue-table entry
+\[
+ A(c)=\sum_{0\leq n<N}
+ [\gcd(n+1,q)=1]\,[(n+1)\bmod q=c]\,W(n+1,y).
+\]
+The packed parameter is an object term, and the weight \(W\) is a fixed syntactic body supplied to the construction. There is no arbitrary function-valued oracle hidden inside the first-order formula. The modular residue, coprimality test, finite sum, and packed projections are all arithmetic operations.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/EvaluatorTable.lean}{68}{109}
+
+The table example also illustrates a recurring proof method. A double finite sum is exchanged using an already derived Fubini identity. The equality indicator selects the unique residue of \(n+1\), collapsing the residue sum. This yields \code{tab_eval_pos} and \code{tab_eval_neg}, which identify character evaluation of the table with the corresponding truncated character series. A separate calculation proves that the table vanishes off the units. These identities are independent of the later analytic estimates on the weights. The regularized table then uses the principal and mean-zero character cases differently, with all denominators cleared into signed natural coefficients.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/EvaluatorTable.lean}{20}{51}
+
+The same design is used for coefficient arrays, exponent vectors, and samples. A \code{sequence} constructor creates a coded finite sequence from a fixed body and a bound; \code{entry} and \code{length} are arithmetic operations on that code. At a live index, theorems such as \code{sequence_decode} are invoked inside object derivations. The code then proves a specialized equation identifying that decoded entry with the intended application of the body. These lookup equalities are substantive parts of the formalization: they ensure that a later checker is inspecting the value actually produced by the earlier program.
+
+\subsection{Signed integers, rational numbers, and Gaussian values}
+
+The analytic notation does not alter the object domain. A signed integer is represented by two natural terms, with standard value \(u^+-u^-\). A rational code supplies a signed numerator and a positive natural denominator; a Gaussian rational is a pair of rational codes. In \code{StandardGaussian}, the three reading functions are explicitly
+\[
+\begin{aligned}
+ \operatorname{readInteger}(u,e)&=\operatorname{value}(u^+,e)-\operatorname{value}(u^-,e),\\
+ \operatorname{readRational}(r,e)&=
+ \frac{\operatorname{readInteger}(\operatorname{numeratorOf}(r),e)}
+ {\operatorname{value}(\operatorname{denominatorOf}(r),e)},\\
+ \operatorname{readGaussian}(z,e)&=
+ \operatorname{readRational}(\operatorname{fst}(z),e)
+ +i\operatorname{readRational}(\operatorname{snd}(z),e).
+\end{aligned}
+\]
+The real and complex numbers in these equations belong to the standard-model interpretation, not to the object language.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/StandardGaussian.lean}{27}{59}
+
+There are two complementary kinds of representation lemma. Congruence results transport object equalities through the readback. Representation results say that a code satisfying the appropriate cross-multiplication formula really denotes the proposed quotient. The decoded denominator is positive by construction. When a code is compared with a separately specified numerator and denominator, the latter denominator's positivity is supplied explicitly. Canonicality and well-formedness additionally control the representation used by comparison and cancellation. \code{readGaussian_represented_model}, for example, accepts the semantic interpretation of a representation formula, while \code{readGaussian_represented} obtains it by soundness from an empty-context object derivation of the representation formula, evaluated at the supplied valuation. That formula may still have free object variables.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/StandardGaussian.lean}{61}{84}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/StandardGaussian.lean}{100}{128}
+
+An earlier, particularly transparent special case uses four naturals \((z_0,z_1,z_2,z_3)\) to represent
+\(z_0-z_2+i(z_1-z_3)\). Its arithmetic norm is
+\[
+ |z|_1=|z_0-z_2|+|z_1-z_3|.
+\]
+The \code{GaussianEval} module proves submultiplicativity and character-evaluation identities for quartic characters whose values lie in \(\{0,\pm1,\pm i\}\). The file expressly limits that representation theorem to the quartic case. The later exponent-table machinery addresses arbitrary nonprincipal characters by storing exact exponents and computing Gaussian-rational approximations to the required roots of unity. Thus the development contains specialized exact representations and a more general approximation representation; they serve related purposes, but their hypotheses should not be interchanged.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/GaussianEval.lean}{6}{47}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/GaussianEval.lean}{64}{71}
+
+\section{Producing and checking the character family}
+\label{sec:certificate-characters}
+
+\subsection{Exact exponents precede numerical samples}
+
+For a positive modulus \(q\), the generated family takes the root order to be \(h=\varphi(q)\). A character value is stored as a digit: zero means zero, and a positive digit \(d\leq h\) means the \((d-1)\)-st power of the canonical \(h\)-th root of unity. The representation deliberately reserves zero for the values on nonunits. It therefore encodes support and multiplicativity using ordinary arithmetic before any rational approximation of a complex number is requested. The semantic interface \code{TableMatches} gives the exact condition at every residue below the modulus.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Taylor/NonprincipalExponentCoefficient.lean}{91}{98}
+
+\code{RawExponentTableProgram.rawDigit} extracts
+\[
+ d_i=\left\lfloor\frac{\mathrm{raw}}{(h+1)^i}\right\rfloor\bmod(h+1).
+\]
+\code{rawTable} packs the first \(q\) such digits into the sequence format consumed by the evaluator. Every possible vector of \(q\) digits occurs below the explicit bound \((h+1)^q\). The program \code{totientT} computes \(h\) by summing coprimality bits over the residue representatives. Object theorems prove the sequence length and decoding equations; standard-model reading theorems identify the digits and the totient with their ordinary mathematical definitions. These facts specify both the finite search space and the exact payload of a retained packet.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/RawExponentTableProgram.lean}{27}{40}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/RawExponentTableProgram.lean}{54}{99}
+
+For orientation, the nonprincipal real character modulo three has digits \((0,1,2)\) at root order two. The corresponding radix-three natural code is \(0+1\cdot3+2\cdot3^2=21<27\). Digit two denotes the first power of the second root of unity, hence the value \(-1\); it does not denote the complex integer two. This is an illustrative reading of the definitions, not a reported execution of the Lean program. The same representation works without choosing a separate bespoke encoding for every modulus.
+
+\subsection{The four finite validity tests}
+
+The predicate \code{CharacterExponentValidity.Valid} has four fields. First, the digit at the identity residue is one. Second, a digit is positive exactly on the units. Third, multiplication of residues agrees with addition of root exponents modulo \(h\). Fourth, there is a digit greater than one, witnessing nonprincipality. Multiplication of digits is totalized as
+\[
+ d\mathbin{\star_h}e=
+ \begin{cases}
+ 0,&d=0\text{ or }e=0,\\
+ 1+((d-1)+(e-1))\bmod h,&d,e>0.
+ \end{cases}
+\]
+The arithmetic range of the raw digits supplies the additional bound needed to distinguish the roots. A valid bounded vector is interpreted as a genuine Dirichlet character of the original modulus, with a proof that it is nonprincipal. Conversely, the exponent vector of a nonprincipal character satisfies the four rules.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Arithmetic/CharacterExponentValidity.lean}{18}{28}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Arithmetic/CharacterExponentValidity.lean}{82}{125}
+
+The checker is not merely the semantic predicate renamed. \code{RawCharacterVerifier} builds a bounded formula \code{validitySyntax} from identity, support, multiplication, and nonprincipal-witness subformulas. The multiplication test has two bounded residue variables. The recognition program \code{validityBit} is compiled from that syntax. Its object theorem \code{validity_verify} proves the equivalence between acceptance and the object formula, at arbitrary object inputs. Its distinct semantic theorem \code{read_validityBit} identifies acceptance under a natural valuation with \code{Valid}. The proof exposes all four parts of the bounded formula and checks their arithmetic readings.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/CharacterSamples/RawCharacterVerifier.lean}{30}{98}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/CharacterSamples/RawCharacterVerifier.lean}{170}{199}
+
+This separation prevents two errors in reading the development. A proof that the checker computes the stated test does not establish that every candidate passes; invalid vectors must be discarded. Conversely, a proof that some abstract character exists does not yet provide the correct packet index in the actual generated list. The next layer addresses that indexing and coverage problem explicitly.
+
+\subsection{Rank, selection, and packed output}
+
+\code{GeneratedExponentTables} uses the general filtered-enumeration backend. It traverses the bounded raw-code range, retains the codes whose validity bit is nonzero, and provides both a count and indexed selection. Its public objects include \code{count q}, \code{rawAt q i}, \code{block q}, and \code{tables U}. A block contains the packets for a single modulus; each packet is the pair of its computed order and its packed exponent table. \code{tables U} produces blocks through modulus \(U\). That upper production limit is independent of the modulus whose divisors a later report scan chooses.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/GeneratedExponentTables.lean}{35}{57}
+
+The important object results describe the output exactly. \code{tables_packet} decodes a live two-dimensional index into
+\[
+ \left\langle\operatorname{totientT}(q),
+   \operatorname{rawTable}(\operatorname{rawAt}(q,i),q,\operatorname{totientT}(q))\right\rangle.
+\]
+\code{retained_validity} proves that every live retained index satisfies the same literal character formula used by the filter. \code{indexOfRaw_rawAt} recovers the index by ranking its stored raw code, and \code{indexOfRaw_lookup} shows that a bounded valid raw code occurs at its computed rank. These are useful stronger results than an assertion that the list contains enough elements: they preserve the identity and order of the stored representation.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/GeneratedExponentTables.lean}{78}{95}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/GeneratedExponentTables.lean}{119}{169}
+
+The semantic bridge then proves that every actual nonprincipal Dirichlet character has a matching retained table. This is \code{exists_retained_matching}. In the other direction, the producer's live packets have matching characters.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/GeneratedExponentTables.lean}{267}{292} The result is an explicit finite family that is tied to the mathematical family of characters, with a careful distinction between object-level sequence facts and semantic character coverage. The search bound can be extremely large: the implementation here establishes bounded production and exact coverage, not a polynomial-time enumeration theorem.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/GeneratedExponentTables.lean}{192}{236}
+
+\subsection{From generated packets to the report scan}
+
+The report checker first exists in a supplied-packet form. \code{NonprincipalReportGridAcceptance.packetSyntax} extracts the order \(h\) and table \(C\) from a selected packet, checks \(h\geq1\), and requires the two actual nonprincipal grid bits at cutoffs \(N\) and \(2N\) to equal one. The outer scan selects positive divisors \(q\mid m\), with an optional independent cutoff \(q\leq U\); the inner scan traverses the supplied block at that divisor. Bounded reflection proves that this executable scan is equivalent to precisely that finite packet specification.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Bounds/NonprincipalReportGridAcceptance.lean}{60}{114}
+
+The generated version substitutes \code{tables U} for the supplied array. Its \code{generated_verify_upTo} theorem inherits the same object specification, rather than replacing it with a new convenient predicate. Theorems about the generated packets then show that acceptance covers every actual nonprincipal character, at both report cutoffs, with the exact exponent table used by the coefficient evaluator. In the converse direction, wider-box zero exclusion for every character in the scanned divisor family implies acceptance of the generated family. That latter implication is a standard-model theorem with an explicit analytic premise. It is not an unconditional theorem that the generated bit always returns one.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedNonprincipalReportGrids.lean}{39}{53}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedNonprincipalReportGrids.lean}{89}{151}
+
+This is the first complete representative flow of the implementation: raw radix code, arithmetic validity test, ordered retained list, packed exact character table, numerical coefficient table, two cutoff grids, and a report-family acceptance bit. Every transition has an equation, derivation, or semantic matching theorem associated with it. The workflow therefore does more than restate the abstract existence of all characters in a finite group; it controls the particular data that the checker consumes.
+
+\section{Finite analytic evaluators and explicit precision}
+\label{sec:certificate-evaluators}
+
+\subsection{The coefficient program has a concrete finite head}
+
+The principal Taylor evaluator does not take a table of analytic coefficients as an unexplained input. \code{PrincipalTaylorCoefficientProgram.classCode} computes the coprimality indicator at each positive integer. The summand combines that Gaussian integer with the denominator \(n^a j!\) and a rational approximation to \((-\log n)^j\). Its exact standard reading is
+\[
+ \frac{\chi_0(n)}{n^a j!}\bigl(-\ell_p(n)\bigr)^j,
+\]
+where \(\chi_0\) is the principal character modulo \(q\) and \(\ell_p\) is the repository's finite logarithm observation at precision stage \(p\). \code{coefficient} sums this expression over \(n=1,\ldots,N\). The theorem \code{read_coefficient} proves this finite-sum interpretation for the actual packed arithmetic fold.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorCoefficientProgram.lean}{42}{106}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorCoefficientProgram.lean}{142}{174}
+
+The principal regularization is visible in the code. If \(a\) is the anchor, the scheduled coefficient combines \((a-1)\) times the head at index \(j\) with the preceding head at index \(j-1\), omitting the latter at \(j=0\). This is the coefficient-level effect of multiplying the principal \(L\)-function by \(s-1\). The conditional is implemented with arithmetic zero tests and truncated subtraction, not by an analytic branch inside the object language. The program chooses a finite cutoff
+\[
+ N=(a+2)2^{s+1}
+\]
+for a requested coefficient accuracy indexed by \(s\), and increases the head precision by the binary length of the anchor before selecting the logarithm stage. The associated program equation and canonicality theorem are object derivations; the identification with the regularized coefficient is an exact semantic reading.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorCoefficientProgram.lean}{89}{106}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorCoefficientProgram.lean}{129}{140}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorCoefficientProgram.lean}{176}{187}
+
+For a nonprincipal character, the exact exponent table is converted into the rational observations needed at the chosen stage. \code{valueRow} reads a digit from the table, multiplies a root-of-unity sample by a zero/nonzero mask, and \code{valueTable} packs the resulting observations. The stage is \code{valuePrecision q J s j}, so the observations are regenerated at the precision required for that coefficient. \code{read_valueTable_error} proves the pointwise \(2^{-p}\) error from \code{TableMatches} and the root-sampling theorem. \code{scheduledExponentCoefficient_error} then bounds the actual compiled coefficient's error by \(2^{-s}\), using the same table throughout. This prevents a frequent informal shortcut in which character values are treated as exact complex constants while their machine representation is left unspecified.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Taylor/NonprincipalExponentCoefficient.lean}{38}{54}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Taylor/NonprincipalExponentCoefficient.lean}{100}{139}
+
+\subsection{Root observations are built from finite rational sums}
+
+The general-character evaluator's use of roots of unity is supported by another concrete computation. \code{CharacterPiObservation.piSample} uses the Machin combination
+\[
+ 16\sum_{j<p+5}\frac{(-1)^j}{(2j+1)5^{2j+1}}
+ -4\sum_{j<p+5}\frac{(-1)^j}{(2j+1)239^{2j+1}}.
+\]
+Every summand has a signed unit numerator, a natural denominator, and zero imaginary coordinate. The program returns a canonical Gaussian-rational code. The surrounding arithmetic proves bounds retaining the exact denominator, then a simpler geometric bound adequate for the finite-sum estimates. The analytic theorem identifies the finite sum as an approximation to \(\pi\) with its stated dyadic error.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Phases/CharacterPiObservation.lean}{31}{46}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Phases/CharacterPiObservation.lean}{64}{69}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Phases/CharacterPiObservation.lean}{99}{134}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Phases/CharacterPiObservation.lean}{249}{265}
+
+\code{CharacterRootObservation.phaseInput} multiplies that rational observation, at stage \(p+3\), by the imaginary rational \(2r/h\). \code{rootSample} then evaluates the finite exponential Taylor sum through degree \(21+p\), hence with \(22+p\) terms. For a positive order and \(r<h\), the proof bounds \(2r/h\) by two, bounds the approximate phase by eight, pays the phase perturbation with the additional three bits, and applies the finite exponential remainder estimate. The final theorem is
+\[
+ \left|\operatorname{readGaussian}(\operatorname{rootSample}(p,h,r))
+       -\exp(2\pi i r/h)\right|\leq2^{-p}.
+\]
+The bound is uniform in the entire admissible exponent range. Increasing the root order changes the rational phase denominator, but does not require a different unproved transcendental evaluation method.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Phases/CharacterRootObservation.lean}{33}{47}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Phases/CharacterRootObservation.lean}{65}{111}
+
+This calculation clarifies what ``exact exponent table'' means. The exponent identity is exact, while the complex numerical observation is a rational approximation with an explicit error theorem. Exactness is attached to the symbolic table and the arithmetic computation; the approximation is attached to its comparison with a complex root. The coverage theorem that every unit character value has an exponent modulo \(\varphi(q)\) is then used to connect these two statements.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Phases/CharacterRootObservation.lean}{113}{128}
+
+\subsection{A coefficient error is paid in separate parts}
+
+The principal coefficient proof makes its error accounting unusually explicit. First, the finite logarithmic observations approximate a finite Dirichlet head. A budget inequality of the form
+\(2^b(NjN^j)\leq2^p\) pays for replacing the powers of the logarithm in the first \(N\) summands. Second, multiplication by the anchor in the principal regularization would amplify that error, so the stage \(b\) is increased until \(2^s a\leq2^b\). This ensures that the combined finite-head error is at most \(2^{-(s+1)}\). Third, the chosen cutoff \(N=(a+2)2^{s+1}\) makes the analytic tail error exactly fit the other half-budget. Adding the two errors proves the requested \(2^{-s}\) coefficient bound.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorCoefficientError.lean}{33}{56}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorCoefficientError.lean}{62}{92}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorCoefficientError.lean}{106}{144}
+
+The nonprincipal program has a different finite-head organization. Its cutoff is a whole-period multiple
+\(N=q(a+1)2^{s+1}\), and its rational character-table accuracy is increased to
+\(s+2+\lceil\log_2(NN^j)\rceil\). The head reads the row indexed by \(n\bmod q\), multiplies it by the same harmonic Taylor weight, and sums over positive indices through the chosen cutoff. The exact reading theorem records that periodic indexing, while the later coefficient-error theorem combines the observation and tail bounds. These choices are mathematical adaptations to the principal and nonprincipal branches; the code does not force both through an identical formula and hide the difference in an opaque correctness assumption.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Taylor/NonprincipalTaylorCoefficientProgram.lean}{47}{75}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Taylor/NonprincipalTaylorCoefficientProgram.lean}{113}{141}
+
+\subsection{The Taylor tail has an integer degree budget}
+
+The shared Cauchy estimate separates a geometric tail from coefficient approximation. \code{CauchyDegreeBudget} uses an integer \(\nu\) with
+\(1/\nu\leq1-\rho\), where \(\rho\) is the inner-to-outer radius ratio. Its elementary block estimate is
+\(\rho^\nu\leq1/2\). It then chooses
+\[
+ T(M,\nu,k)=\nu\bigl(k+\lfloor\log_2(2M\nu)\rfloor+1\bigr)
+\]
+and proves
+\[
+ \frac{M\rho^{T(M,\nu,k)}}{1-\rho}\leq\frac{2^{-k}}2.
+\]
+The proof groups the powers into blocks of length \(\nu\), uses the half-factor per block, and pays the remaining factor \(M\nu\) by the binary logarithm. This is an explicit finite bound; no search for an unknown analytic modulus is used to compute the degree. The theorem establishing the estimate is a real-analysis theorem in Lean, while the budget itself is integer arithmetic.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/CauchyDegreeBudget.lean}{15}{64}
+
+The actual object budgets used by the principal and general nonprincipal tables are defined in \code{QuarticTaylorBudgets}; the historical name does not restrict their later callers to quartic characters. Write
+\[
+ a=1024(J+12)^2,\qquad M=2^{11}(q+1)(a+1)^2,
+ \qquad \nu=2^7a.
+\]
+With \(\operatorname{sbl}(x)=\lfloor\log_2x\rfloor+1\), including the specified totalization at zero, the terms are
+\[
+ \begin{aligned}
+ T&=\nu\bigl(k+\operatorname{sbl}(2M\nu)\bigr),\\
+ s&=k+1+\operatorname{sbl}\bigl((T+1)(a+1)^T\bigr).
+ \end{aligned}
+\]
+The first selects the number of retained Taylor coefficients; the second is one common precision for every coefficient. The growth of \((a+1)^T\) compensates for evaluating the coefficient errors away from the center. The file defines the corresponding object terms \code{termCountFor} and \code{coefficientPrecisionFor}, proves positivity of the scheduled length, and proves exact reading theorems identifying them with the analytic budgets.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quartic/Taylor/QuarticTaylorBudgets.lean}{28}{42}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quartic/Taylor/QuarticTaylorBudgets.lean}{69}{94}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quartic/Taylor/QuarticTaylorBudgets.lean}{117}{157}
+
+The distinction between ceiling and strict binary length is checked explicitly. \code{read_binaryLength} identifies a bounded search with \(\lceil\log_2x\rceil\), while \code{read_strictBinaryLength} identifies the adjusted input with \(\lfloor\log_2x\rfloor+1\). These are not interchangeable at powers of two. By naming and proving both readings, the implementation avoids hiding an off-by-one precision assumption in an asymptotic estimate.
+
+\subsection{A descending coefficient buffer and centered Horner evaluation}
+
+The arithmetic table stores coefficients in descending order, as required by the Horner evaluator. A live index \(i<T\) therefore decodes to coefficient \(T-(i+1)\), represented with natural truncated subtraction. \code{scheduled_lookup} states that identity in the object calculus. \code{scheduled_canonical} proves that the entire stored buffer consists of canonical Gaussian-rational coefficients. These theorems concern the actual sequence produced by the fixed primitive-recursive coefficient symbol, not a separately chosen polynomial with the same intended approximation property.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorScheduledTable.lean}{34}{66}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Taylor/NonprincipalExponentTaylorTable.lean}{39}{84}
+
+The shifted coordinate must also match. The stored Taylor polynomial is centered at the real anchor \(a\); the contour report uses the original complex coordinate \(z\). The query submitted to Horner is the rational code for \(z-a\). The exact readback says that evaluating the stored table at a coded \(x\) agrees with evaluating the semantic polynomial at \(\operatorname{readGaussian}(x)+a\). This equality is the point where a concrete coded computation is connected to the analytic polynomial. It would be insufficient to prove separately that some polynomial approximates the function and that some arithmetic evaluator returns a polynomial value.
+
+For the principal branch, \code{read_scheduled_error} gives a \(2^{-k}\) error on the prescribed inner disk. For an arbitrary represented nonprincipal character, \code{NonprincipalExponentTaylorTable.computedApproximant_error} gives the same target error, assuming a positive root order and \code{TableMatches}. The result includes composite moduli. The semantic polynomial is marked \code{noncomputable} because it lives in Mathlib's complex polynomial language; its coefficients nevertheless come from the concrete arithmetic program whose readback has just been proved. The annotation does not make the stored finite coefficient program nonexecutable.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorScheduledTable.lean}{68}{96}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Taylor/NonprincipalExponentTaylorTable.lean}{111}{135}
+
+The second representative flow is therefore explicit: requested error index, integer degree and coefficient budgets, finite logarithmic and character observations, canonical descending sequence, centered Horner evaluation, exact readback, and a disk error bound. The work already present includes the data identity as well as the estimate. What remains conditional in a particular use is determined by the displayed hypotheses, such as character matching or a later lower-margin certificate, rather than by an unspecified evaluator implementation.
+
+\clearpage
+\section{The rational grid verifier and its analytic meaning}
+\label{sec:certificate-grid}
+
+\subsection{The exact exponent in an internal theorem}
+\code{CountedDiskMarginArithmetic.original_exponent} is one of the clearest examples of the translation. It takes a bounded chart point $z$ (radius $4/5$), a \code{rootGuard} for a coded root list at denominator $2^\delta$, a count bound $N_r\le11\beta$, a remainder lower bound $2^{-13\beta}$, and the exact product identity $f=g\cdot\mathsf{rootProduct}(R,N_r,z)$. It returns the lower predicate
+\[
+ \Gamma\obj \mathsf{lower}\left(f,1,2^{\beta(13+11(\delta+1))}\right).
+\]
+The denominator is the literal one in the object formula. The intuition is that if each root factor costs at most $2^{\delta+1}$ and at most $11\beta$ occur, the root loss exponent is at most $11\beta(\delta+1)$; the remainder costs $13\beta$ more. The theorem \code{original_polynomial_margin} specializes this to a polynomial coefficient buffer and an explicit linear-product factorization. The prerequisites include a root-radius predicate, clearance, count and remainder lower bound. None of them is created by merely invoking the theorem.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Certificates/CountedDiskMarginArithmetic.lean}{27}{71}
+
+
+\subsection{The principal evaluator's dependency-ordered clocks}
+The chart sample in the local formula is not an arbitrary approximation. The \code{CountedDiskPrincipalMeshComparator} chooses the stages in the following order (notation shortened):
+\begin{align*}
+ p&=\mathsf{meshExponent}(q,J,L)+3,&
+ k&=\mathsf{prescribedStage}(q,J,L),\\
+ s&=\mathsf{workingPrecision}(q,J,p),&t&=\mathsf{activeShell}(q,J,s,k),\\
+ X&=\mathsf{shortCutoff}(q,t),&B&=\mathsf{binaryLength}(q)+2t,\\
+ P&=\mathsf{inputPrecision}(s,X),&K&=\mathsf{samplingClock}(q,J,k,B,P,b).
+\end{align*}
+It evaluates \code{rawCorrected} at the original physical numerators, denominators and centered query, using cutoff $X$, clock $K$, precision $P$. The denominator $b$ of the particular sample enters the last clock. The finite comparator proves the prescribed raw observation is within $2/2^p$ of the source polynomial at the designated report split stage. An existing transport derives the actual stored source-polynomial magnitude floor $3/\mathsf{clearanceDenominator}$ from the eligible-node lower estimate.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalMeshComparator.lean}{55}{116}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalMeshComparator.lean}{247}{269}
+
+This is a concrete example of backward precision compilation. A consumer asks for a lower margin at a known observation. The error tolerances fix the outer precision and the Taylor stage. Those fix the shell and head cutoff. The physical input denominator then fixes the appropriate sampling clock. Each preceding value is determined before its successor, and each step has an accompanying payment theorem. Changing any one term can invalidate the argument even when the alternative sampler approximates the same mathematical function.
+
+
+\subsection{A small worked example of an error payment}
+Suppose the intended value has $|f(z)|\ge 2^{-E}$ and the stored sample has error at most $2^{-E-1}$. Then the triangle inequality gives $|\tilde f(z)|\ge2^{-E-1}$. The stored squared norm would be at least $2^{-2E-2}$, not $2^{-E-1}$. This simple example explains why the principal and retained thresholds cannot be identified by an informal ``same precision'' convention. The exact report source must determine whether a given denominator belongs to a norm, squared norm, coordinate scale or sampling unit. The code implements these conversions using cleared rational arithmetic and dedicated lower-margin lemmas.
+
+
+\subsection{The finite test contains the actual scheduled polynomial}
+
+The principal right-hand certificate is an exact rational squared-norm comparison at mesh vertices. The test requires
+\[
+ \frac1{D^2}\leq\left|P_{q,J,k}(z_{i,j})\right|^2,
+\]
+where \(P_{q,J,k}\) is the polynomial obtained from the scheduled coefficient program, and
+\[
+ z_{i,j}=\frac{i}{S}+i_{\!\C}\left(\frac{j}{S}-H\right).
+\]
+Here \(i_{\!\C}\) denotes the imaginary unit, to distinguish it from the horizontal index. The arithmetic evaluator receives the centered rational coordinate, and \code{normSquare} computes an exact rational number. The comparison therefore uses integer operations on rational codes and does not require the object program to calculate a real square root or decide an inequality between arbitrary real numbers.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/RightLine/PrincipalRightRationalGrid.lean}{49}{68}
+
+For the principal mesh, with \(C=\operatorname{derivativeCap}(q,H)\), the definitions are
+\[
+ B=8DC,\qquad S=B(16L),\qquad I_0=B(8L+1).
+\]
+The two indices range through \(0\leq i\leq4S\) and \(0\leq j\leq2HS\), and only columns satisfying \(I_0\leq i\) are active. The left edge is
+\[
+ \frac{I_0}{S}=\frac12+\frac1{16L},
+\]
+so it occurs exactly on the rational mesh. The finite grid covers the right-hand rectangle from that edge to real part four, between imaginary heights \(-H\) and \(H\). This exact alignment is useful: there is no separate argument that rounding a point near the left edge remains in the certified region.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/RightLine/PrincipalRightBoxGrid.lean}{22}{35}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/RightLine/PrincipalRightBoxGrid.lean}{55}{107}
+
+\code{RightGridAcceptance.gridSyntax} expresses those bounds and the active-column implication using the bounded-formula language. The principal body inserts the literal principal scheduled table; the nonprincipal body inserts the literal table from the supplied exponents. \code{principalBit} and \code{nonprincipalBit} are the compiled bounded checks. Their central verification theorems prove, inside the object theory, that each acceptance equation is equivalent to the corresponding original certificate formula. Thus the checker and the logical specification are not maintained as two unrelated implementations.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/RightGridAcceptance.lean}{27}{58}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/RightGridAcceptance.lean}{79}{106}
+
+The bounded-reflection step also explains a small but significant proof transformation in that file. The natural bounded syntax nests bounds with their binders, whereas the existing grid formula exposes two universal quantifiers followed by the index conditions. \code{move_first_bound} proves the required rearrangement in the object calculus. The verification theorem invokes bounded reflection and this logical equivalence. It does not appeal to the truth of the grid in the standard model to assert an arbitrary object implication.
+
+\subsection{How a finite vertex check covers every point of the box}
+
+The sampling precision is
+\[
+ k(D)=2+\lfloor\log_2D\rfloor+1.
+\]
+For positive \(D\), the scheduled approximation error satisfies
+\(2^{-k(D)}\leq1/(4D)\). Assume also \(q\ne0\), \(L>0\), and \(H\le J+8\), so that the rectangle lies in the disk covered by the approximation theorem. Given a point in the box, the proof rounds both scaled coordinates down and finds a tested vertex within distance \(2/S\). A derivative bound on the convex rectangle controls the change of the actual analytic function by \(C\cdot2/S\), which is at most another \(1/(4D)\). Starting with the checked polynomial magnitude \(1/D\) at the vertex leaves the lower bound
+\[
+ |f(z)|\geq\frac1D-\frac1{4D}-\frac1{4D}=\frac1{2D}.
+\]
+The two quarter-margin losses have different causes: one pays for numerical approximation at the vertex, and the other pays for movement across a grid cell. Their separate proofs let the same geometric transfer be reused with different evaluators.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/RightLine/PrincipalRightRationalGrid.lean}{33}{47}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/RightLine/PrincipalRightRationalGrid.lean}{70}{86}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/RightLine/PrincipalRightBoxGrid.lean}{164}{195}
+
+This is the third representative proof flow: arithmetic guard, exact polynomial readback, vertex margin, nearby-vertex selection, analytic error and derivative variation, and a uniform lower bound on the box. The theorem belongs to standard complex analysis in Lean and has a finite certificate premise. The existence of this theorem is already a substantial part of the analytic bridge; supplying a successful certificate family uniformly is a further obligation.
+
+Under the same positive-parameter and height conditions, the lower margin also supports logarithmic-derivative comparison. One existing principal theorem takes any polynomial approximating the actual regularized principal function on the disk with error \(\varepsilon\leq1/(4D)\), uses the certified box to bound its denominator away from zero, and obtains
+\[
+ \left|\frac{P'(z)}{P(z)}-\frac{f'(z)}{f(z)}\right|
+ \leq\bigl(1024D+8D^2\operatorname{derivativeCap}(q,J)\bigr)\varepsilon.
+\]
+The dependence on a lower margin is explicit. A small absolute approximation error alone would not control a logarithmic derivative near a zero. This theorem is the reason the finite grid is relevant to the contour and prime-sum pipeline, rather than being an isolated numerical test.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/RightLine/PrincipalRightRationalGrid.lean}{88}{98}
+
+\subsection{Computing a sufficient resolution from a wider zero-free box}
+
+The development supplies a semantic completeness direction for the finite test. Its wider rectangle has left boundary \(1/2+1/(32L)\), right boundary \(7/2\), and height \(H+2\). Its common magnitude majorant is
+\[
+ M(q,H)=256(q+1)(H+8)^2.
+\]
+The basic Harnack route assumes qualitative zero exclusion on that wider box and obtains a dyadic margin with exponent
+\(96L\lceil\log_2(2M)\rceil\). The hypotheses include differentiability, the magnitude majorant, and a lower bound on the line of real part two. Those facts are separately supplied for the principal regularization and the nonprincipal character functions.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxMargin.lean}{20}{37}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxMargin.lean}{63}{70}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxGridPrecision.lean}{39}{52}
+
+A sharper implemented route first counts nearby zeros with multiplicity and factors them off using a finite Blaschke product. It pays a Harnack loss for the remaining zero-free factor and a clearance loss for each nearby zero. The resulting exponent is
+\[
+ E(q,L,H)=\left\lceil\log_2(2M(q,H))\right\rceil
+ \left(13+11\left\lceil\log_2(128L)\right\rceil\right),
+\]
+and the chosen resolution is \(D=2^{E+1}\). The constants have structural roles: the zero-free remainder contributes the factor thirteen, while the zero-count and clearance estimate contribute eleven times the second binary precision. \code{resolution_lt_harnack} proves a strict improvement over the earlier Harnack resolution for positive \(L\). These are existing estimates in the repository, not a proposed optimization of the completion plan.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxCountedMargin.lean}{24}{34}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxCountedMargin.lean}{94}{146}
+
+The factor of two in \(D=2^{E+1}\) is purposeful. A true-function margin \(2^{-E}=2/D\), together with the scheduled approximation error, is more than enough to establish the checked polynomial margin \(1/D\). On the part of the box with real part at least two, a separate Euler-region lower bound provides the margin; the more delicate dyadic estimate is only needed to its left. \code{WiderBoxCountedGridPrecision} applies the sharper exponent to the same literal principal and nonprincipal grid formulas. It does not invent a new checker for the analytic estimate.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxGridPrecision.lean}{62}{107}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxCountedGridPrecision.lean}{35}{71}
+
+Finally, \code{CountedGridResolutionTerm} turns this resolution into an object term. It uses two bounded binary-length searches, arithmetic multiplication, and a power of two. The theorems \code{read_precisionExponentT} and \code{read_resolutionT} prove exact agreement at every valuation. This matters because a semantic proof that a suitable integer exists would not determine the inputs of the finite verifier. Here the actual integer that the verifier uses is specified by a primitive-recursive expression and identified with the proven analytic budget.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Certificates/CountedGridResolutionTerm.lean}{26}{48}
+
+\subsection{Scanning all relevant grids}
+
+\code{ReportGridAcceptance.principalAt} computes the report height, offset, and Jensen resolution from \((q,N,y)\), where the cutoff \(y\) is either \(N\) or \(2N\). The family syntax scans the positive divisors of \(m\), optionally only through an independent bound \(U\), and checks both cutoffs. Its verification theorem is uniform in the object inputs. The standard readback identifies acceptance with the expected finite family of \code{GridCertified} statements. The nonprincipal family has the analogous structure with an additional packet index and the exact character table.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ReportGridAcceptance.lean}{35}{101}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ReportGridAcceptance.lean}{148}{199}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Bounds/NonprincipalReportGridAcceptance.lean}{30}{58}
+
+The word ``acceptance'' therefore has a precise, finite meaning: it is an equality to one for a fixed nested bounded computation. The formalization proves what that computation checks and how its successful result is used. An analytic premise implying that every such check accepts remains a premise until it is supplied; the finite implementation and its verification do not erase that dependency.
+
+\section{Stored samples and object-level certificate composition}
+\label{sec:certificate-composition}
+
+The standard-model route from zero exclusion to a successful grid is only one of the interfaces already present. The code also contains direct object derivations that assemble grid acceptance from finite algebraic margins and approximation certificates. These results are particularly relevant to a future uniform object proof, but their mathematical content and their data interfaces already exist. They should be documented as implemented conditional proof transformers.
+
+\subsection{Two arrays with a proved entrywise identity}
+
+\code{GeneratedVertexNormSamples} constructs two arrays for one modulus, stage, and rational vertex. The first stores Gaussian-rational Horner values, beginning with the principal value and then the values of the retained nonprincipal packets in their actual order. The second stores their rational squared norms in precisely the same order. The definitions use the same generated packet block, the same coordinate, and the same precision parameters. Both arrays have length \(1+\operatorname{count}(q)\).\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedVertexNormSamples.lean}{36}{86}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedVertexNormSamples.lean}{163}{200}
+
+The central fact \code{samples_qnormSq} is an object equality at every live index:
+\[
+ \Gamma\vdash_{\IPRA}
+ \operatorname{qnormSq}(\operatorname{entry}(\mathrm{values},r))
+ =\operatorname{entry}(\mathrm{samples},r).
+\]
+The proof splits the index into zero and a successor. The zero case uses the principal lookup equations. The successor case converts the live-index bound into a bound on the predecessor and uses the two nonprincipal lookup equations. \code{samples_succ_raw} further identifies that sample with the exact raw exponent-table code selected by the generated family. There is no later freedom to replace it with a nearby sample or a differently ordered character family.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedVertexNormSamples.lean}{202}{248}
+
+Well-formedness is also established for every live rational sample. Standard readback theorems then identify the first stored number with the squared norm of the principal computed approximant at the original vertex, and each later number with the corresponding nonprincipal computed approximant. The identity between two stored arrays is proved first in the arithmetic theory; its complex interpretation is obtained afterward. This order is useful because subsequent arithmetic product arguments can operate on the original codes, with exact control of their denominators and indices.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedVertexNormSamples.lean}{258}{304}
+
+\subsection{From a product margin to the selected factor}
+
+The ratio-product argument is naturally expressed over squared norms. Suppose the stored Gaussian values are \(z_0,\ldots,z_{r-1}\), each satisfies \(|z_j|^2\leq P/Q\), and the product satisfies
+\[
+ \left|\prod_{j<r}z_j\right|^2\geq (A/B)^2.
+\]
+Then for any live index \(i<r\),
+\[
+ |z_i|^2\geq \frac{A^2Q^{r-1}}{B^2P^{r-1}}.
+\]
+The implementation proves a cleared arithmetic version of this implication and returns it to the original rational representation. \code{GaussianSampleMarginComparison.selectedMargin} is exactly the normalized rational code for the right-hand side. Its comparison lemmas use each sample's own decoded numerator and denominator. They do not assume a common denominator for the entire array.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/GaussianSampleMarginComparison.lean}{27}{40}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/GaussianSampleMarginComparison.lean}{60}{88}
+
+\code{GaussianRatioProductMargin.selected_sample_margin} accepts object derivations of the live-index condition, positive denominator and cap parameters, a bounded family of rational cap comparisons, and the product comparison. It turns the cap formulas into natural-number cross-product inequalities, obtains positivity of the actual decoded norm denominators, invokes the general selected-ratio-product theorem, and converts the resulting cleared inequality back to a rational comparison. This is a proof in the object calculus assembled from arithmetic lemmas; the complex product formula above explains its mathematical meaning.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/GaussianRatioProductMargin.lean}{29}{56}
+
+\code{GeneratedVertexRatioMargin.selected_stored_margin} specializes that argument to the actual generated arrays. The cap hypothesis refers to the stored rational squared norms, while the product hypothesis refers to the stored Gaussian values. The entrywise identity \code{samples_qnormSq} is the bridge that lets the two hypotheses be combined. The theorem preserves the original stored sample as its conclusion. Its vertex version uses the same rational vertex as the report guard. This is stronger as an interface guarantee than a theorem about some abstract family of equal cardinality.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedVertexRatioMargin.lean}{32}{50}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedVertexRatioMargin.lean}{65}{119}
+
+The hypotheses retain their force. The theorem does not manufacture the product lower bound or the cap family; those are its inputs. Moreover, its displayed assumptions require positivity of \(B,P,Q\), while a useful strictly positive lower margin additionally needs a positive numerator \(A\). With \(A=0\), the derived lower bound is valid but does not certify nonvanishing. This is an example of why reading the exact theorem type is more informative than interpreting the word ``margin'' as an unconditional zero-exclusion statement.
+
+\subsection{From a reference sample to the literal vertex guard}
+
+The next object transformer pays for approximation at the point where the numerical value is actually used. \code{RightGridVertexMargin.sampling_precision_payment} proves the arithmetic inequality
+\[
+ 4D\leq 2^{k(D)}
+\]
+for the exact object sampling exponent. For \(D\ge1\), a reference value \(r\) with squared magnitude at least \(4/D^2\), together with the exact scheduled error certificate \(|r-t|\le2^{-k(D)}\), yields the required \(1/D^2\) lower bound for the scheduled Horner value \(t\). The object error premise is \code{distanceBounded r t one (pw two (samplingPrecisionT D))}. The proof uses a squared reverse-triangle estimate and monotonicity of the permitted error radius. It keeps the argument within rational comparisons and natural products.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/RightGridVertexMargin.lean}{29}{62}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/RightGridVertexMargin.lean}{75}{87}
+
+For the intermediate budget lemma, abbreviate the sample's squared-norm numerator and denominator by $n_r$ and $d_r$. The premises are
+\[
+ U\ge1,\qquad U d_r\le V n_r,\qquad 4V\le D^2U.
+\]
+Multiplying and cancelling the positive factor $U$ gives $4d_r\le D^2n_r$. Under the subsequent vertex theorem's $D\ge1$ hypothesis, this is the required squared threshold $4/D^2$. This exposes the precise numerical obligation needed to pass from a product-derived selected margin to the grid's chosen resolution. There is no appeal to a qualitative phrase such as ``choose the approximation sufficiently accurate'' at this interface: the relevant comparison is itself a formula for which an object derivation must be supplied.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/RightGridVertexMargin.lean}{64}{73}
+
+The specialized results \code{principal_vertex_of_margin_error} and \code{nonprincipal_vertex_of_margin_error} instantiate the generic lemma with the two actual scheduled tables and the centered coordinate. Their conclusions are the pre-existing vertex guards used by the verifier. Thus the direct arithmetic route and the semantic analytic route converge on the same certificate object. This convergence is architecturally significant: one can change how the guard is established without changing what the report checker means.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/RightGridVertexMargin.lean}{89}{114}
+
+\subsection{Uniform active-cell derivations already assemble a grid proof}
+
+To pass from one vertex to the whole grid, the code defines \code{activeVertexContext}. It extends the original context by two bound variables and the three index hypotheses: the column upper bound, row upper bound, and active-column lower bound. All report parameters are shifted into that context. A reference sample may depend on those bound variables, so one uniform arithmetic argument can serve every active cell.
+
+\code{principal_accepts_of_margin_errors} takes an object derivation of the reference margin and an object derivation of the distance bound in that context. It introduces the two universal quantifiers and three implications, applies the vertex theorem, and uses the reverse direction of \code{principal_verify} to conclude
+\[
+ \Gamma\vdash_{\IPRA}
+ \operatorname{principalBit}(q,J,L,H,D)=1.
+\]
+This is an existing uniform object-level proof constructor. It does not proceed by enumerating standard natural vertices outside the object theory and then appealing to soundness in reverse. The nonprincipal variant is organized in the same way with its supplied exact table and root order.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/RightGridVertexMargin.lean}{116}{176}
+
+This is the fourth representative flow: stored product and cap derivations, selected stored-factor margin, a cleared resolution budget, reference-to-Horner error, literal vertex guard, and full bounded-grid acceptance. Several of these transformations are already uniform in the object parameters. The unresolved mathematical content of a particular application lies in the derivations passed to them, not in a missing final syntactic step that turns a uniform family of vertex guards into a grid formula.
+
+\subsection{A smaller residual certificate shows the same method}
+
+The earlier group-algebra certificate provides a compact worked example of the same arithmetic discipline. Its abstract numerical core is
+\[
+ c\leq UV+R,\qquad 1\leq V,\qquad DR+VE\leq Dc
+ \quad\Longrightarrow\quad E\leq DU.
+\]
+Multiply the first inequality by \(D\), combine it with the third, cancel the common residual term \(DR\), and cancel the positive factor \(V\). \code{CertificateTest.cert_test} implements exactly these steps as an object derivation. The positivity assumption on \(V\) is retained explicitly so that the final cancellation is justified constructively.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/CertificateTest.lean}{58}{66}
+
+The group-algebra instantiation takes \(U\) to be the absolute value of a character evaluation, \(V\) to be an \(\ell^1\) norm of an approximate inverse, and \(R\) to be the \(\ell^1\) norm of its residual from a scaled identity. \code{ga_certificate_scaled} supplies the first inequality using evaluation of a convolution, evaluation of the identity, and the bound of evaluation by the coefficient norm. \code{ga_cert_test} then reduces the lower-bound conclusion to the finite residual test. The real-character hypotheses are spelled out as multiplicativity, bounded coefficient magnitude, and the value at the identity. The Gaussian quartic module extends the same idea with the submultiplicative \(\ell^1\) norm on Gaussian integers. These modules are useful foundational certificate mechanisms, but their stated real or quartic scope should not be read as the later arbitrary-character exponent-table theorem.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/CertificateTest.lean}{132}{178}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/GaussianEval.lean}{31}{47}
+
+\subsection{What is already established at this interface}
+
+The computational and certificate layers already establish exact arithmetic representations, concrete bounded character production, actual coefficient and Horner programs, precise clocks, verifier/specification equivalences, and several uniform arithmetic proof transformers. Their semantic theorems also establish that the concrete outputs have the expected analytic interpretations under the stated hypotheses. The completed portions therefore include much more than a collection of definitions: they identify the same data across production, storage, checking, and mathematical use.
+
+Three dependencies nevertheless remain visibly distinct in the source. A theorem of the form ``zero exclusion on the wider box implies acceptance'' is an implication in the standard mathematical model. A theorem taking derivations of margins and errors and returning a derivation of acceptance is an object proof transformer. A theorem returning a proof at fixed input numerals has those numerals fixed before its invocation. These are all meaningful existing results, but none permits the hypotheses or the order of quantifiers to be silently dropped. The surrounding endpoint chapters explain how the report acceptance results are consumed; the present chapters identify the finite computations and proof objects at those interfaces.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/InflatedGeneratedGridAcceptance.lean}{27}{35}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/RightGridVertexMargin.lean}{130}{152}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/LiteralCharacterNumeralEndpoint.lean}{24}{52}

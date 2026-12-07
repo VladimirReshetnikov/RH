@@ -1,0 +1,94 @@
+\section{How the implemented proof methods fit together}
+\label{sec:synthesis}
+
+\subsection{The recurring unit of work is a program with a proved interface}
+
+Across the preceding chapters, the development repeatedly turns a mathematical construction into a small family of compatible artifacts. First it specifies a primitive-recursive term or a fixed program body. It proves the equations that describe the term's behavior, including substitution and lookup. It states a formula expressing the useful property and derives it with the embedded inference rules. When needed, it proves a reading theorem connecting the same program to an ordinary mathematical object. Finally an application module combines that result with the next consumer.
+
+For an elementary example, the least-zero search has a bounded recurrence, a precise failure value, a quantifier-free invariant, and a least-witness theorem. For a more elaborate example, the generated character family has raw digits, a finite validity test, rank and selection, exact packet decoding, semantic coverage, and a report-scan interface. The Smith family has an actual state transition, determinant and exponent invariants, emitted-word readback, and a realized matrix factorization. The sophistication increases, but the organizational pattern remains recognizable.
+
+This pattern explains why the code can use rich Lean mathematics while returning a theorem of a weak object calculus. A proof in the quotient by derivable equality returns to object equality through a proved interface. A semantic reading of a fixed numeral can return to a closed equation through numeral completeness. A mathematical theorem about arbitrary complex values, on the other hand, has no automatic passage through either interface. The direction and scope of each bridge are explicit.
+
+\subsection{Five methods that account for much of the existing work}
+
+\paragraph{Finite invariants replace unbounded mathematical narratives.}
+A residual polynomial scan keeps the degree already charged plus the degree remaining equal to the original degree. A Smith computation keeps the accumulated pivot product times the residual determinant fixed. A bounded search keeps a compact statement about the chosen index, its value, and an arbitrary comparison index. These invariants are useful because they are both mathematically sufficient and expressible using the permitted quantifier-free induction. The scan length and data sizes are object terms, so the proofs do not depend on expanding a separate Lean proof for every input size.
+
+\paragraph{Finite tests expose bounded quantification.}
+Canonicality, divisibility of every vector coordinate, character validity, and grid acceptance are represented by primitive-recursive tests with proved equivalences to their intended formulas. A Boolean equality can serve as a quantifier-free invariant while its specification provides bounded universal facts at the point of use. This is not an appeal to a computational oracle: the equivalence between the test and the formula is itself part of the development. The Smith exponent invariant and \code{RightGridVerifier} give two quite different examples of the same method.
+
+\paragraph{Algebraic reflection uses provability as its equivalence relation.}
+The quotient \code{Q Gamma} is built from object-provable equality. Its ring completion provides a place to check polynomial identities and combinations of inequality slacks. The reflected conclusion therefore concerns the same context and terms. This is especially effective for cleared rational estimates and signed terminal comparisons, where a mathematically short cancellation could otherwise require many individual congruence and associativity steps. The method reduces proof-script complexity while retaining a precise derivability conclusion.
+
+\paragraph{Precision is numerical data with its own correctness theorem.}
+The evaluator and contour families do not merely assert convergence. They define a Taylor length, coefficient precision, sampling exponent, grid resolution, or cofinal cutoff and prove that it pays the required error. Several quantities can be called a precision, but they have different units: a dyadic exponent, a denominator, a grid resolution, a count of retained rows, and a physical cutoff are not interchangeable. Their conversion equations are mathematical interfaces. The two quarter-margin payments, the counted-disk exponent, and the $45500$ harmonic allowance illustrate how local budgets become a final usable bound.
+
+\paragraph{A common object is maintained across estimates.}
+The upper and lower covolume bounds concern one represented scalar. The paired signed windows use one selected far cutoff. The stored product bound and selected-factor bound use the actual generated Gaussian array and its proved squared-norm array. The Smith determinant, payment, and divisibility constraints use the same packet and matrix. These identifications are essential mathematical content: two existence theorems with similar conclusions need not concern compatible witnesses. The project spends many modules proving that the witnesses are compatible.
+
+\subsection{Uniformity is visible in three different places}
+
+The first distinction is between fixed syntax and variable numerical data. A construction can take a fixed \code{PR 2} program as a Lean parameter and derive a theorem uniform in an object input or precision. This is a reusable first-order schema indexed by a program. It is not object quantification over all functions. The code uses this arrangement for finite sums, observations, and many named analytic quantities.
+
+The second distinction is between open derivations and numerical instances. The final report receiver needs a proof with two free object variables, followed by an internal universal quantifier for the divisor. Its body closes the original variables with actual natural-deduction rules. A Lean theorem that returns a closed derivation for every external pair of naturals has a different form. No rule in the displayed calculus turns that family of numerical instances into a universal object proof merely because every instance can be described externally.
+
+The third distinction is between a closed implication and a supplied antecedent. The change-of-level family includes a theorem with eleven universal binders, but its numerical and grid-input conditions remain inside the closed formula. Such a theorem is a genuine closed iPRA result. An application still has to prove its antecedent at the chosen parameters. The same distinction appears in a Lean proof constructor whose object conclusion has empty context but whose Lean declaration accepts an additional proof argument.
+
+Together these distinctions give a precise reading discipline:
+\begin{enumerate}
+\item Identify the object-variable arity and the object context.
+\item List the ordinary Lean parameters and all proof-valued arguments.
+\item Determine whether the conclusion is an object derivation, a semantic statement, or a fixed-input constructor.
+\item Follow the actual producer of each premise; do not infer its existence from the consumer's name.
+\end{enumerate}
+Applied to the existing source, this discipline gives credit to completed transport and construction theorems without treating their remaining inputs as already discharged.
+
+\section{Crosswalk from the completion plan to the existing implementation}
+\label{sec:crosswalk}
+
+The completion plan is most useful alongside this companion when each requested future producer is paired with the implementation that already consumes it. The following table gives that retrospective crosswalk. Its last column records the existing interface's scope; it is not a replacement schedule or a new list of proposed theorem names.
+
+\begin{longtable}{P{0.19\textwidth}P{0.42\textwidth}P{0.31\textwidth}}
+\toprule
+Plan subject & Existing implementation explained here & Scope of the implemented result \\
+\midrule\endfirsthead
+\toprule Plan subject & Existing implementation explained here & Scope of the implemented result \\\midrule\endhead
+Literal target & Exact compiled prime-product excess, natural-model reading, and RH/GRH/ERH specializations; Section~\ref{sec:arithmetic-spine}. & A specified arithmetic sentence and its exact numerical meaning. \\
+Final arithmetic receiver & \code{grh_of_reports_with_computed_principal}, including modulus/precision guards and universal closure; Section~\ref{sec:finite-analytic-spine}. & A uniform residual-report derivation is the input. \\
+Alternative arithmetic specification & Exact half-open product window and \code{exact_sieve_window_equiv}; Section~\ref{sec:arithmetic-spine}. & A closed internal equivalence, including restoration of elementary ranges. \\
+Polynomial and prime-power algebra & Factor-degree budget, exact first-layer gcd, totient-weighted progression product, higher-layer reserve; Section~\ref{sec:arithmetic-spine}. & Proved guarded formulas for the literal finite programs. \\
+Character production & Raw exponent codes, four validity tests, rank/select enumeration, exact packet lookup, and character coverage; Section~\ref{sec:certificate-characters}. & Object sequence facts and a separate semantic matching theorem. \\
+Prescribed analytic observations & Concrete coefficient lengths, clocks, Horner arrays, Gaussian readbacks and error estimates; Sections~\ref{sec:certificate-evaluators} and~\ref{sec:certificate-grid}. & Error bounds retain their explicit domain, table-matching, and parameter hypotheses. \\
+Pointwise report margins & Stored sample/norm identities, selected-factor margin, reference-budget cancellation, and vertex guard transfer; Section~\ref{sec:certificate-composition}. & Uniform object transformations from supplied cap, product, and error proofs. \\
+Whole-grid acceptance & Bounded verification and active-cell-to-grid object constructors; Section~\ref{sec:certificate-composition}. & The finite logical assembly is implemented; the required margin proofs are inputs. \\
+Perron-to-prime transport & Literal contour reports, harmonic comparisons, explicit payments, and the small-divisor comparator; Section~\ref{sec:finite-analytic-spine}. & Accepted reports already imply the required arithmetic estimate. \\
+Common signed cutoff & Actual paired integer-window selector, projected-row derivation, physical/fine clock separation; Section~\ref{sec:paired-terminal-existing}. & A common computed cutoff under concrete source and scale conditions. \\
+Finite source algebra & Recursive source independence, Borel coefficient reduction, and compiled-family span equality; Section~\ref{sec:geometry-status-existing}. & Existing ordinary Lean source-family theorems, with \code{ProfileValid} and their declared coefficient assumptions. \\
+Local index and carrying data & Paid Smith elimination, exponent and determinant invariants, reconstructed matrix factorization, rectangular carriers; Section~\ref{sec:hecke}. & Object arithmetic and semantic readings preserve the original finite data and payment conditions. \\
+Terminal comparison & Exact signed cancellation, rank/error budget, same-name covolume adapter, staged short bound; Section~\ref{sec:paired-terminal-existing}. & The matching source rank and upper/lower estimates remain arguments where their types state them. \\
+Cofinal estimate & Explicit near exponent, cutoff floor, fixed-place data and conditional power-bound receiver; Section~\ref{sec:paired-terminal-existing}. & The surrounding scale and arithmetic work is implemented; the terminal comparison is supplied. \\
+Analytic interpretation & Natural-term soundness, exact arithmetic readings, fixed-input bridges, and conventional statements in the sibling analytic project. & These establish different semantic directions; \code{grh_reading} alone does not identify the arithmetic sentence with the complex-zero assertion. \\
+\bottomrule
+\end{longtable}
+
+\subsection{What can already be reused without redesigning the proof}
+
+The existing exact-window theorem can serve as an arithmetic specification independently of the chosen analytic route. The current report receiver can consume any proof of its literal input, regardless of whether the proof is organized through products, source geometry, a direct finite estimate, or another method compatible with the same formula. The active-cell grid constructors can likewise accept new reference margins while keeping the original evaluator and checker. The terminal comparison can consume upper and lower estimates proved by different local methods, provided they concern its same named covolume and satisfy the exact rank and error budgets.
+
+These interfaces are useful because they separate a mathematical improvement from already completed transport work. They do not claim that changing a clock, cutoff, or source object is free. If an improved estimate concerns a different observation, the corresponding comparison theorem is needed. If the source proof changes the selected rank, the terminal input must be instantiated with that rank. The existing code makes those obligations visible rather than concealing them in informal identifications.
+
+\subsection{Reading the historical ledgers alongside the current source}
+
+\code{GRH-CLAIMS.md} is valuable as a history of module responsibilities and of which source obligations motivated them. Its opening reduction still describes progression-product estimates as the leading frontier. The current endpoint is narrower: it reconstructs the required arithmetic bounds from four residual report conditions. Both accounts describe genuine stages of the development, but the latter theorem signature is the authoritative specification of that particular receiver.
+\src{pra/Derivations/GRH-CLAIMS.md}{28}{49}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{479}{495}
+
+For a retrospective account, a useful procedure is to start with a current exported theorem, read every premise, and identify the body or imported theorem that supplies the next link. If a more specialized theorem supplies a premise of a generic one, record that as completed work. The higher Perron report theorem's internally constructed payments and the paired-window theorem's internally derived projected rows are two examples. Conversely, if a premise survives in the final exported type, keep it in the description even if a historical heading calls the surrounding topic checked.
+
+The same source-first procedure gives proper credit to more recent semantic progress. The generic recursive-family spanning theorem is parameterized by a coefficient-reduction structure, but the current Borel source file actually instantiates that structure and proves span equality for the compiled family. An account that mentions only the generic premise would miss implemented source-specific mathematics. An account that turns the semantic span theorem into an arbitrary open-variable iPRA derivation would overstate its type. The detailed source trace in Section~\ref{sec:geometry-status-existing} avoids both errors.
+
+\subsection{The character of the work already accomplished}
+
+The development's central achievement is an extensive set of finite interfaces whose outputs can be followed back to their defining programs. The target's constants, polynomial exponents, retained character ordinals, literal sample arrays, shared harmonic denominator, selected far cutoff, source matrix coordinates, determinant factors, and same-name volume comparisons all have explicit representations and proved connections. This is the material that makes the completion plan concrete: it specifies not only which mathematical statement is needed, but which existing arithmetic object must satisfy it and which implemented theorem will use it.
+
+The present account therefore ends at the source's actual interfaces. It establishes the organization and methods of the existing work through named definitions, complete theorem signatures, and representative proofs. The remaining completion problem can be discussed on top of that foundation without repeating completed constructions or confusing semantic information, numerical instances, and uniform object derivability.

@@ -1,0 +1,198 @@
+\section{Finite local algebra: the Hecke-colength and Smith pipeline}
+\label{sec:hecke}
+
+The report-checking route is only one large assembly in the existing development. A second assembly constructs exact finite algebraic objects used by the source argument. The \code{HeckeColength} directory is especially instructive: its 311 modules include local residue arithmetic, source-coordinate compilation, determinant identities, a bounded Smith-style elimination, the reconstruction of the corresponding basis transformations, and carrying matrices with controlled determinant and column divisibility. These are substantial implemented mathematical components. Their organization also gives a particularly clear example of how an algorithm with variable-size data is proved correct inside iPRA.
+
+The crucial invariant throughout this family is the identity of the data being manipulated. A source matrix, its packed residue representation, its chosen pivot, its ordered list of surviving columns, and its eventual determinant must remain connected by explicit equations. An existential assertion that some matrix has a desired property would be too weak for the next consumer. This chapter follows the concrete programs and the proofs attached to them.
+
+\subsection{The finite algebra is part of the input specification}
+
+The local computation uses a prime parameter $p$, a degree parameter $D$, and a finite precision. In the paid elimination the coefficient modulus is
+\[
+ q=p^{H+1}.
+\]
+The extra unit in the exponent is essential: the determinant is paid at exponent $H$, while arithmetic takes place at the strictly larger modulus $p^{H+1}$. The code forms a prescribed monic word, its multiplication tensor \code{monicProductWord}, and the associated residue packet \code{rawPacketFromTensor}. The packet fixes the coefficient modulus, the width of the residue basis, its product table, and its distinguished unit vector. The computation therefore proceeds in a specific finite algebra, with a specific coefficient representation.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationDeterminant.lean}{97}{107}
+
+One recurring hypothesis is
+\[
+ \code{firstMonicIrreducibleWord}(p,D)<p^D.
+\]
+It is the success condition of the bounded search for the monic word. The parameter $D\geq 1$ and the positive packet prime-test condition are also explicit proof arguments. Theorems in this family should be read with those arguments attached. A calculation in an abstract field does not silently replace the bounded word search, and a proof for fixed numerals does not silently supply a uniform proof of search success for every object variable.
+
+The representation is flexible about its eventual mathematical realization. The final reading theorem is stated for an arbitrary commutative ring $K$, a ring homomorphism from the residue coefficient ring, and an element satisfying the prescribed monic relation. It does not require that every ambient ring used in the proof is a field. This is useful because exact finite calculations, their standard-model meanings, and their eventual application to source coefficient spaces can be organized separately while retaining the same multiplication tensor.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Projection/HeckeColengthSmithPaidQuotientFactorization.lean}{50}{78}
+
+\subsection{An explicit four-register elimination state}
+
+The program \code{smithState A n e V} is a packed tuple with four fields:
+\begin{center}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Field & Meaning \\
+\midrule
+$A$ & The current packed square residue matrix. \\
+$n$ & Its live width. \\
+$e$ & The accumulated sum of the extracted pivot valuations. \\
+$V$ & The signed product of the original, unnormalized pivot cells. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Field-reading and field-congruence theorems are object derivations, so later proofs can substitute equal states and read their components inside the arithmetic calculus.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithElimination.lean}{26}{44}
+
+For a live width $n=m+1$, \code{smithAdvance} performs the following concrete computation. It flattens the matrix, selects a position of minimum capped valuation, recovers the row and column by quotient and remainder, applies the prescribed two-sided clearing operation, and deletes that row and column in the original order. It increments the exponent register by the selected minimum. It multiplies the pivot-product register by the original pivot cell, with the cofactor sign determined by the parity of the pivot row plus pivot column. The next width is $m$.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithElimination.lean}{55}{78}
+
+In explanatory notation, the update has the form
+\[
+ (A,m+1,e,V)\longmapsto
+ \bigl(A',m,e+\nu,\ V\cdot(-1)^{r+c}A_{r,c}\bigr),
+\]
+where every operation on the right is the specified residue program. This is a mathematical description of the stored terms; it should not be read as an invitation to substitute another pivot strategy or an arbitrary smaller matrix. The proof later depends on this exact choice, including the original column addresses and the sign.
+
+The outer iteration \code{smithElimination} is built with the library's primitive-recursion constructor \code{rec2}. Its zero equation supplies the initial matrix, original width, zero exponent, and supplied initial unit. Its successor equation is precisely the application of \code{smithAdvance} to the previously computed state. These two equations are proved in \code{Prf PRAAx}; they are the induction interface for all subsequent invariants.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithElimination.lean}{80}{122}
+
+\subsection{Why the determinant invariant includes the remaining matrix}
+
+The central term is \code{smithStateDeterminant}. It multiplies the current pivot-product register by the determinant of the current live matrix, using the same residue multiplication table and unit:
+\[
+ I_s=V_s\det(A_s).
+\]
+Keeping this product, rather than only a determinant or only the pivot product, makes the one-step Laplace identity fit the bounded recurrence. Initially it represents the supplied unit times the original determinant. At the last live stage the remaining matrix has width zero; its determinant is the unit, leaving the accumulated signed pivot product.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationDeterminant.lean}{41}{51}
+
+There are two useful forms of the determinant theorem. The first consumes a live-prefix condition: every selected minimum before the chosen stage is strictly below the precision cap. The second consumes a payment equation for the original determinant. The payment itself supplies the strictness needed at every pivot. Both forms preserve the same invariant at each stage $N\leq n$.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationDeterminant.lean}{63}{86}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationDeterminant.lean}{160}{188}
+
+The payment predicate \code{smithDeterminantPaid P C p H det W} is the residue equation
+\[
+ \mathrm{det}\cdot W=p^H\,1
+ \quad\text{in the specified algebra modulo }p^{H+1}.
+\]
+The right side is a literal scalar multiple of the constant-basis unit. It is not an unspecified nonzero element and not a real-valued lower bound. This particular equation is strong enough to rule out a pivot whose valuation is capped at the larger precision. In the proof of the induction step, the old invariant first transports the original payment to the current determinant product. The paid-pivot lemma then proves that the selected minimum is strict. Only then is the exact one-step determinant identity applied.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationDeterminant.lean}{128}{158}
+
+This is an instructive proof design. The algorithm is total as a primitive-recursive term, including degenerate inputs. Its useful mathematical behavior is proved under explicit canonical-input and payment hypotheses. The proof does not make termination depend on an informal assertion that a good pivot will eventually be found. Its iteration bound is supplied in advance, while the payment controls the validity of each live step.
+
+\subsection{The quantifier-free invariant behind the exponent budget}
+
+The exponent proof strengthens its induction hypothesis. It maintains both
+\[
+ e_s\leq H
+ \qquad\text{and}\qquad
+ \forall l<d:\quad (V_s)_l<Q\ \text{ and }\ p^{e_s}\mid(V_s)_l.
+\]
+The second clause includes both canonical coordinate bounds and divisibility. It is represented by the equality of \code{residueFactorBit} to one. Consequently the whole state invariant is a quantifier-free formula, even though its intended reading refers to all coordinates in a finite vector. The reflection theorem for the bit gives access to individual coordinate divisibility when the proof needs it. This is a concrete use of finite testing to fit the induction restriction of iPRA.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationExponent.lean}{40}{75}
+
+The successor proof combines the current determinant payment, the coordinate factor already extracted from the previous pivot product, and the exact selected pivot. The resulting bound concerns the program's actual register. A separate theorem identifies the literal sum of the emitted exponent word with that register. The exported \code{monic_smith_paid_exponent_word_sum} then derives
+\[
+ \sum_{i<n} e_i\leq H
+\]
+for the entire computed elimination, under the prime, positive-degree, search-success, canonical-input, and determinant-payment hypotheses.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationExponent.lean}{83}{101}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationExponent.lean}{129}{171}
+
+Several logically different achievements meet here: a primitive-recursive exponent generator; a uniform arithmetic invariant for that generator; a readback identity between its output word and its accumulated register; and a numerical budget controlled by the supplied determinant payment. Counting all four as one generic ``Smith normal form lemma'' would hide most of the work that makes the result usable downstream.
+
+\subsection{Finishing the determinant readback at the original coordinates}
+
+The theorem \code{monic_smith_final_product_reads_determinant_at} is an endpoint with a particularly transparent proof. At exactly $n$ steps, the width theorem gives $n\monus n=0$. The determinant of the empty matrix is the unit. The preserved state determinant therefore equates the final pivot product times the unit with the original determinant times the unit. The proof then removes these unit factors using the actual residue-coordinate bounds and the verified unit laws.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithFinalDeterminant.lean}{43}{98}
+
+The conclusion is stated at each live coordinate $l$ of the same residue basis:
+\[
+ \operatorname{entry}(V_n,l)
+ =\operatorname{entry}(\det(A_0),l).
+\]
+This coordinate form is deliberate. Packed words and residue vectors can have different syntactic presentations; the exact coordinate equation is the appropriate interface for later readings. The proof includes the canonical-remainder facts needed to turn equality in the arithmetic of residues into equality of the stored digits.
+
+The method can be read as a four-stage derivation trace:
+\begin{enumerate}
+\item The recurrence computes the same state used by the induction theorem.
+\item The width invariant identifies the terminal residual matrix as empty.
+\item The determinant invariant identifies the full product before any interpretation in another ring.
+\item Coordinate reduction and unit identities yield the exact output digits.
+\end{enumerate}
+Every stage is already an object-level theorem. The remaining caller responsibilities are the explicit assumptions of the endpoint, especially the original determinant payment and the prescribed-word search condition.
+
+\subsection{Reconstructing the factorization of the original matrix}
+
+The elimination is accompanied by substantial reconstruction machinery. The \code{Projection} subdirectory tracks the original column addresses through deletion, proves that deleted addresses do not reappear, constructs their emitted order as a permutation, and relates the evolving matrix to a left transformation of the original source. The \code{Inverse} subdirectory runs a backward reconstruction with the corresponding inverse shears. These are the ingredients that allow the final certificate to describe the original matrix, rather than merely a sequence of reduced matrices.
+
+The most compact statement of the outcome is the standard-model theorem
+\code{read_paid_smith_factorization_in_prescribed_quotient}. In one realization of the prescribed monic quotient, it produces a column permutation $\sigma$, a realized emitted basis matrix $G$, and a realized normalized matrix $B$ such that
+\[
+ (GA)_{\mathrm{id},\sigma}
+ =\operatorname{diag}(p^{e_0},\ldots,p^{e_{n-1}})B.
+\]
+Both $\det G$ and $\det B$ are units. The permutation is identified with the original emitted-column program. The exponents are read from the same emitted exponent word, and all matrices use the same specified power family. This is an exact factorization with provenance for every factor.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Projection/HeckeColengthSmithPaidQuotientFactorization.lean}{54}{78}
+
+The direction of the semantic bridge matters. This theorem takes object proofs of primality, degree, search success, canonical form, and payment, together with a valuation satisfying the object context. It applies \code{naturalTerms_sound} and the proved reading lemmas to obtain a matrix theorem in $K$. The body verifies that the prescribed multiplication tensor really is multiplication in the chosen power family, identifies the unit, and then invokes the three established reading results for the permutation, determinants, and normalized projection.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Projection/HeckeColengthSmithPaidQuotientFactorization.lean}{79}{144}
+
+Here the power family $1,a,\ldots,a^{d-1}$ need not be linearly independent in the chosen ring $K$. The reading theorem only assumes its monic relation and the specified coefficient homomorphism. A genuine module basis enters the closed-input bridge below, where recovering coordinate equality from a semantic equality needs that stronger information.
+
+Thus the algebraic interpretation is already organized around the actual arithmetic computation. It is not simply an invocation of an unrelated abstract Smith theorem followed by a claim that the program must behave similarly. Conversely, the conclusion of this particular theorem is a Lean matrix theorem; it should not be relabeled as a new universally quantified object derivation. Its role is to certify the meaning of the previously constructed arithmetic objects.
+
+\subsection{A complete fixed-input bridge back into iPRA}
+
+The module \code{HeckeColengthMarkedSmithNumerals} combines the preceding components for closed terms. Its theorem \code{prove_marked_smith_at_numerals} takes the concrete source matrix and payment word, a basis for a realization of the finite algebra, and equations identifying the packed entries with that source. From the semantic source equality
+\[
+ \det(\text{source})\cdot\text{multiplier}=p^H
+\]
+in that realization, it produces two object-level conclusions: the computed exponent-word sum is at most $H$, and each final pivot-product coordinate equals the corresponding original determinant coordinate.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthMarkedSmithNumerals.lean}{50}{80}
+
+The proof first establishes positivity of the coefficient modulus from the supplied prime proof. It then calls the numeral payment theorem, which uses the exact closed representation to obtain the arithmetic payment. The initial-state payment lemma and the automatically proved canonical form of the packed source matrix supply the remaining computational invariants. Finally the generic exponent and determinant theorems are instantiated on those same closed inputs.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthMarkedSmithNumerals.lean}{81}{93}
+
+This is real integration across the representation boundary: the conclusion contains empty-context iPRA proofs, not just truth of a residue equation. Its exact scope is also visible in the type. All arithmetic arguments here are \code{PTm 0}; the result is a constructor for fixed closed inputs. A theorem returning such a proof for every externally supplied source matrix is not thereby a single iPRA proof universally quantifying over arbitrary encoded source matrices. Both forms are valuable, and the existing module states which one it provides.
+
+\subsection{Carrying a rectangular family with the same determinant}
+
+The \code{Carry} family addresses a related but different task. A computed coefficient matrix must impose prescribed prime-power restrictions on a rectangular source family while controlling its own determinant. The theorem
+\code{monic_rectangular_coefficient_certificate_at} concerns the literal matrix \code{rectangularCoefficientPrefix}, not a separately selected witness.
+
+If the prescribed exponent sum is at most $H$, it proves, at a live residue coordinate, both that the determinant of the carrying matrix is the scalar $p^{\sum e_j}$ and that column $j$ of its product with the original source matrix is divisible by $p^{e_j}$. Again the coefficient arithmetic uses precision $p^{H+1}$. The theorem combines the already established determinant calculation and column-restriction theorem, with the same input matrix, product table, and exponent word.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Carry/HeckeColengthRectangularCertificate.lean}{32}{56}
+
+This pairing of conclusions is important for the global argument. Divisibility constraints alone would not control the cost of imposing them. A determinant estimate alone would not ensure that the chosen matrix carries the required family. The implemented certificate keeps the restrictions and determinant on one constructed object. The source/terminal branch can therefore use the local arithmetic without inventing an identification between independently chosen witnesses.
+
+\subsection{An explicit inverse for the normalized projection determinant}
+
+The projection layer also proves an invertibility result with a concrete inverse term. \code{monic_smith_paid_normalized_suffix_inverse} treats the trailing square determined by a backward suffix length. Its inductive step uses the proved clearing of that suffix and the unit property of its normalized diagonal entry. The base case is the empty determinant. At full length, \code{monic_smith_paid_normalized_determinant_inverse} identifies the suffix determinant with the full residue determinant and obtains
+\[
+                   \det(N)\cdot\mathrm{inverse}(N)=\mathbf1
+\]
+in the packet's residue algebra.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Projection/HeckeColengthSmithNormalizedDeterminant.lean}{43}{82}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Projection/HeckeColengthSmithNormalizedDeterminant.lean}{82}{112}
+
+The same canonical-input, paid-determinant and monic-field conditions remain in the theorem. Its value is the explicit connection among the emitted basis, the normalized projection, the original row and column addresses, and the finite inverse program. An approximate numerical determinant estimate would not supply this residue inverse identity. The local arithmetic here is exact even though other branches of the GRH development work with approximating Gaussian names.
+
+
+\subsection{Retained exponent words identify the original source entries}
+
+The \code{Source} modules are largely concerned with readback: showing that a packed local matrix computes the intended source expression. The exponent enumeration provides a clean example. An exponent array has one block for each Frobenius letter and one coordinate for each variable in that block. Its lower-level encoding uses radix $n+2$ for total degree $n$ and letter-major address $b+Ks$. The acceptance formula requires each block's digit sum to be exactly the specified degree. A filtered enumeration retains precisely those valid words, in increasing numerical order, and proves length, live-entry bounds and validity.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthExponentWords.lean}{5}{11}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthExponentWords.lean}{36}{68}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthExponentWords.lean}{122}{190}
+
+The semantic reading identifies this retained order with the finite type of homogeneous exponent arrays. The original depth weight is then computed from the same digits, the parity of the letter, an initial parity bit, and a prescribed cut. In \code{read_generated_retained_source_entry}, both left and right letter slices use the same equivalence between retained words and exponent arrays. The conclusion reads the packed entry as an exact nested sum over the original edges and exponent arrays, with the factor $p^{\mathrm{depth}}$ on each term.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthRetainedSourceReadback.lean}{36}{87}
+
+The theorem retains source-specific hypotheses for the coefficient-basis multiplication table, edge enumeration, class labels, transitions, and both letter slices. It eliminates separate exponent-word and depth-readback hypotheses by deriving them from the actual retained enumeration. This is a useful way of measuring existing progress: a generic readback theorem requires many identifications, and a more specialized theorem discharges a particular set of them while keeping the others visible. The result is an ordinary Lean equality in a supplied commutative ring; its statement should not be relabeled as a universal iPRA source-realization theorem.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthSourceReadback.lean}{34}{91}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthRetainedSourceReadback.lean}{80}{90}
+
+
+\subsection{What this family contributes to the existing proof}
+
+The Hecke-colength development provides a concrete local-algebra toolkit with three layers of outputs. Its first layer is executable arithmetic: bounded searches, monic tensors, residue words, pivot selection, ordered deletion, iteration, emitted exponents, and carrying matrices. Its second layer is uniform object derivations for these programs, including determinant preservation, exponent budgets, canonical coordinates, and divisibility. Its third layer reads the same programs as finite algebra and matrix constructions, and in selected closed-input situations transfers semantic source equations back into object proofs.
+
+The value of the family lies in these explicit connections. It supplies precisely the kind of finite, source-preserving algebra that a reconstruction of the analytic proof needs. Its statements retain the source hypotheses needed by each construction, and the later terminal/volume chapters explain where those local outputs are assembled. The appropriate unit of progress is a completed constructor together with its proved equations and reading theorem; neither the directory's size nor a theorem's use of the word ``Smith'' captures that structure.

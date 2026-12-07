@@ -1,0 +1,52 @@
+\section{Evidence, reproducibility, and the limits of this review}
+\label{sec:evidence}
+
+\subsection{What was inspected and what was reproduced}
+
+The six independent drafts all identify the same source edition, \code{271d0b9af80783ab251706afd6f1cf5042346819}. The primary draft reports a sparse checkout, direct source inspection, source hashes, import parsing, and anchor checks. These are inherited snapshot artifacts, not a new full-checkout audit by the consolidating editor. This edition read the six manuscripts and their supporting evidence, retrieved the repository directory and two companion report sources using GitHub, compared the pinned revision with the subsequently observed main branch, and fetched five key endpoint files at both revisions. The recorded blob identifiers agree for those five files. See Section~\ref{sec:editorial} and the revision manifest.
+
+No usable Lean or Lake executable was available for this consolidation. Consequently neither this edition nor the inherited evidence constitutes a fresh elaboration, kernel replay, or new \code{#print axioms} audit. The term ``existing theorem'' refers to the declaration as documented at the source pin, with the stated hypotheses. The lexical audit is a navigation and reproducibility aid, not a substitute for Lean checking.
+
+\subsection{The repository's own axiom-audit mechanism}
+
+The source contains an explicit audit in \code{IPRADerivations/Checks/Axioms.lean}. It imports the derivation library, finds constants by their declaring modules, and runs Lean's \code{collectAxioms} on each. The permitted host axioms are \code{propext}, \code{Quot.sound}, and \code{Classical.choice}; a declaration depending on anything outside that list causes the command to fail. The mechanism is module-based rather than a manually maintained list of selected theorem names.
+\src{pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean}{1}{42}
+
+This has a precise purpose. It controls the axioms used in Lean's metatheory to establish the declarations. The object theory remains the axiom family named in the conclusion, such as \code{PRAAx}. The presence of the audit implementation is not a record that it was run during this review. A new repository validation should execute that target in the pinned root environment and preserve its output.
+
+\subsection{The lexical scan and its interpretation}
+
+The primary draft's audit script erases nested block comments, line comments, string literals, and quoted identifiers while preserving line positions. It then records occurrences of \code{sorry}, \code{sorryAx}, \code{admit}, \code{native_decide}, and \code{axiom} in the audited source scopes. It found no occurrences of the first, second, fourth, or fifth tokens. The five occurrences of \code{admit} in the wider derivation library are ordinary local proof-variable names in two analysis files; their defining proof expressions and later uses were inspected. There are no such occurrences in the GRH subtree.
+
+This is a source observation. A scan for words cannot prove that an elaborated declaration has the intended type, discover every external dependency, or establish a mathematical interpretation theorem. In particular, the lexical declaration count is not a count of kernel constants: generated declarations, anonymous instances, and elaborator behavior are outside its scope. The declaration CSV is a navigation index whose file and line columns lead back to the source.
+
+\subsection{Imports are not theorem dependencies}
+
+The import graph is exact for the parsed module-import statements in the inspected source. A transitive local closure includes every reachable local module, whether or not a particular theorem uses all its declarations. It stops at external module names whose source is not included in the inspected build roots. The root workspace and the standalone analytic workspace are kept separate so that their different toolchains and module roots are not silently combined.
+
+The two closure counts in Section~\ref{sec:scope} therefore describe source organization. They do not establish a minimal theorem-dependency graph, proof-term size, or proof complexity. The heatmap similarly counts direct import statements, not numbers of mathematical lemmas or percentages of completed work.
+
+\subsection{Source anchors and citations}
+
+Every explicit source footnote links to the pinned GitHub blob and line range. The text abbreviates long prefixes: \code{GRH/} denotes the requested GRH subtree, \code{IPRADerivations/} denotes the broader derivation library, \code{kernel/} denotes \code{pra/ConciseIPRA/Lean/}, and \code{analytic/} denotes \code{grh/Lean/grh/src/}. The full path is retained in the link and in \code{artifacts/source_citations.csv}. This edition regenerates the citation list from the final text, cross-checking available line counts and original anchor manifests; excerpt hashes are inherited where available or calculated from bundled source copies. A full revalidation against a fresh pinned checkout is a separate operation.
+
+When run against the actual pinned checkout, the citation script checks that each referenced file exists, that the line range is valid, and records a SHA-256 hash of the cited excerpt. This verifies reproducibility of the anchor. Whether the excerpt supports the accompanying interpretation was assessed from the draft accounts and selected direct source checks, rather than inferred from a hash. File-wide hashes for the audited Lean sources are included separately.
+
+\subsection{Reproducing the document and the inventory}
+
+The archive can be unpacked independently of the repository. The figures and inventory used by the PDF are included. To rebuild only the PDF with a locally provisioned TeX installation, run \code{bash build.sh}. The supplied builder uses XeLaTeX without shell escape. The document requires the listed standard LaTeX packages and DejaVu fonts. No Lean command is run by the document builder.
+
+With a checkout of the pinned repository, the source audit can be repeated with:
+\begin{codeblock}
+python3 scripts/audit_sources.py --repo /path/to/RH --output artifacts
+python3 scripts/check_source_anchors.py --repo /path/to/RH
+python3 scripts/build_figures.py
+bash build.sh /path/to/RH
+\end{codeblock}
+The census and anchor checks use Python's standard library. Figure regeneration additionally uses Matplotlib, NumPy, and Graphviz. The source atlas is self-contained HTML and can be filtered by family, module name, or description. Its descriptions are extracted source comments; the report supplies the independent analysis of their logical roles.
+
+The separate \code{verification/README.md} distinguishes the checks performed for this edition from the primary draft's historical verification record and gives the relevant Lean build commands for a suitably provisioned environment. Such a future run would add evidence beyond this review. The PDF build, source-anchor check, and arithmetic illustrations included here are not represented as that run.
+
+\subsection{Reproducible arithmetic illustrations}
+
+The small script \code{scripts/check_illustrations.py} checks explanatory calculations that can be validated independently of Lean: the modulus-three character code, the quarter-margin balance, the terminal constant-eleven cancellation at representative boundary values, and the exact floor-log window equivalence over a bounded set of small integers. These are checks of the report's illustrations. They neither execute the compiled GRH programs nor prove their uniform theorems; those claims are attributed to the source declarations analyzed in the main text.

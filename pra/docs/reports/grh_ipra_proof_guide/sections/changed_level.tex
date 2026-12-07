@@ -1,0 +1,19 @@
+\section{Changing levels and transferring nonvanishing margins}\label{sec:level}
+\subsection{The mathematical identity}
+If $q\mid Q$ and a character modulo $q$ is inflated to $Q$, the usual relation is
+\[
+ L(s,\chi_Q)=L(s,\chi_q)
+       \prod_{p\mid Q,\,p\nmid q}(1-\chi_q(p)p^{-s}).
+\]
+There is no new factor when a prime already dividing the modulus is repeated. To exploit this in iPRA, the development must read the literal finite character and prime tables, and show that the inflation acts on units and residues exactly as intended. The \code{ChangedLevel/Characters} modules give the unit-lift and table correspondence; the Euler modules compare the actual extra-prime factors and their finite products. The reports family compares the actual stored samples under different level schedules. The ledger references in this section describe the recorded implementation history rather than supplying a fresh kernel check.\src{pra/Derivations/GRH-CLAIMS.md}{1372}{1381}
+
+\subsection{Alignment is the main technical task}
+A finite identity for exact character values is not an identity between two independently rounded samples. The two levels may have different cutoffs, coefficient precisions and phase clocks. The \code{ChangedLevelRawSampleChain} results use common-clock comparisons to align prefixes and bound the difference from the product with the extra factors. The prime chains separate new primes from repeated ones, preserving the exact prefix identity. Lower bounds for reciprocal factors use explicit positivity and denominator conditions, rather than division by a possibly vanishing sample.\src{pra/Derivations/GRH-CLAIMS.md}{230}{247}\src{pra/Derivations/GRH-CLAIMS.md}{924}{937}
+
+\subsection{Uniform resolution and stored threshold}
+\code{ChangedLevelCommonResolution} defines an explicit resolution cost from the actual parameters. Its subsequent theorems use the cost bound to pay the stage comparisons, and the closed conditional \code{stored_threshold} form relates the lower threshold at the stored level to the required hypothesis. It is a genuine symbolic proof under its antecedents, not just a comparison of particular numerical levels.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/ChangedLevel/Reports/ChangedLevelCommonResolution.lean}{37}{40}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/ChangedLevel/Reports/ChangedLevelCommonResolution.lean}{113}{180}
+
+The \code{GeneratedChangedLevelMargin} receiver also makes use of a product margin of the inflated retained family. If every other factor has a known upper cap and the full product has a sufficiently strong lower bound, it transfers that lower margin to the desired stored slot. The upper caps, errors and exact normalization determine the reserve. The existing proof gives the transfer, not the missing lower bound for the inflated product. The principal correction bounds and factorial/cofinal Euler products are additional ways to pay the extra factors when they have explicit prime-power structure.
+
+\subsection{Why this family matters to the source translation}
+The source GRH argument changes the modulus and selects a twist. The finite implementation cannot simply replace the original $q$ by a multiple in the target: the target's progression and character tables are literally generated at $q$. The level-transfer modules allow bounds at an enlarged conductor to be moved back, once the actual enlarged-level lower margins have been produced. They therefore support the eventual connection between the determinant-based source argument and the remaining report producer. They are also useful independently as a library of exact finite inflation identities and certified sample comparisons.

@@ -1,0 +1,24 @@
+digraph assemblies {
+ graph [rankdir=TB, bgcolor="white", nodesep="0.42", ranksep="0.42", pad="0.2", fontname="DejaVu Sans", fontsize=13];
+ node [shape=box, style="rounded,filled", fillcolor="#eef4f5", color="#497685", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.13", penwidth=1.1];
+ edge [color="#497685", arrowsize=0.7, fontname="DejaVu Sans", fontsize=9];
+ subgraph cluster_reports {
+  label="Report-to-GRH assembly";color="#c7d9df";style="rounded";margin=18;
+  r0 [label="Supplied uniform residual reports\nprincipal and retained; N and 2N", style="rounded,dashed,filled", fillcolor="#ffffff"];
+  r1 [label="Reconstruct original acceptance\nincluding regions already covered"];
+  r2 [label="Finite contour / Perron comparisons\nand harmonic error payments"];
+  r3 [label="Small-divisor harmonic gaps\nrounding, aggregation, range restoration"];
+  r4 [label="Closed arithmetic GRH judgment\nPrf PRAAx [] RiemannIPRA.GRH",fillcolor="#dceef0",penwidth=1.7];
+  r0 -> r1 -> r2 -> r3 -> r4;
+ }
+ subgraph cluster_cofinal {
+  label="Paired-window / cofinal assembly";color="#c7d9df";style="rounded";margin=18;
+  c0 [label="Supplied terminal comparisons\nrank, same volume, and error reserve",style="rounded,dashed,filled",fillcolor="#ffffff"];
+  c1 [label="Canonical scale and explicit cutoff\nfixed source / place guards"];
+  c2 [label="One computed far cutoff\nfor both signed sources"];
+  c3 [label="Terminal cancellation and\nnear / far remainder transport"];
+  c4 [label="Conditional arithmetic power bound\nn^t E^(2t) <= D^(2t) n",fillcolor="#dceef0",penwidth=1.7];
+  c0 -> c1 -> c2 -> c3 -> c4;
+ }
+ {rank=same; r0;c0;} {rank=same;r1;c1;} {rank=same;r2;c2;} {rank=same;r3;c3;} {rank=same;r4;c4;}
+}
