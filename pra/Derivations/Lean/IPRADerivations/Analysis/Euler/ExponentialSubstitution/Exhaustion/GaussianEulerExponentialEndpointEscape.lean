@@ -52,14 +52,14 @@ theorem finite_numerator_lower (t x Q : PTm n) (hx : Γ ⊢[PRAAx] le (largePoin
   let F := Products.fact (horizon x one Q)
   let V := unit (exponent t)
   let δ := monus (S (Q*x) F) (S (Q*one) F)
-  have hV := unit_positive (Γ := Γ) (exponent t)
-  have vx : Γ ⊢[PRAAx] le V x := le_trans (le_of_eq_add (d := V) (by dsimp only [V,largePoint]; ipra_ring)) hx
-  have scaled : Γ ⊢[PRAAx] le (two*(Q*V)) (Q*x) := le_congr (by dsimp only [largePoint,V]; ipra_ring) (by ipra_ring) (mul_le_mul_right Q hx)
+  have scaled : Γ ⊢[PRAAx] le (two*(Q*V)) (Q*x) := by
+    dsimp only [V]; ipra_le 𝔞 Q * sl hx using unfold largePoint; ipra_simps; ring
   have budget : Γ ⊢[PRAAx] le (two*(Q*V)) F :=
     le_trans scaled (le_trans (RationalHarmonicInterval.left_horizon x one Q) (AnalyticNumberTheory.PsiModulus.le_fact _))
-  have up : Γ ⊢[PRAAx] le (Q*V) (Q*x) := le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right Q vx)
+  have up : Γ ⊢[PRAAx] le (Q*V) (Q*x) := by
+    dsimp only [V]; ipra_le 𝔞 Q * (sl hx + 𝔞 (unit (exponent t))) using unfold largePoint; ipra_simps; ring
   have order : Γ ⊢[PRAAx] le (S (Q*one) F) (S (Q*x) F) :=
-    S_mono F (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right Q (point_positive t x hx)))
+    S_mono F (by ipra_le 𝔞 Q * sl (point_positive t x hx))
   have step := AnalyticNumberTheory.Doubling.S_pow2_lower F (exponent t) hQ
   have mono := S_mono F up
   have qone := natEq (congrAp2 (sumF hB) (by ipra_ring : Γ ⊢[PRAAx] Q*one ≐ Q) (.eqRefl F))
@@ -74,9 +74,8 @@ theorem interval_lower (t x Q : PTm n) (hx : Γ ⊢[PRAAx] le (largePoint t) x) 
   let F := Products.fact L
   let δ := monus (S (Q*x) F) (S (Q*one) F)
   have bound := natEq (eq_add_of_le (finite_numerator_lower t x Q hx hQ))
-  have increasing : Γ ⊢[PRAAx] le (Q*one) (Q*x) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right Q (point_positive t x hx))
-  have order := natEq (eq_add_of_le (S_mono F increasing))
+  have order := natEq (eq_add_of_le (S_mono F
+    (by ipra_le 𝔞 Q * sl (point_positive t x hx) : Γ ⊢[PRAAx] le (Q * one) (Q * x))))
   apply RationalArithmetic.order_of_representations _ _ (ZT.ofNat t) (numerator x one Q L) one F
     (natCode_represents t) (common_value x one Q L) (le_refl one) (GammaEulerMesh.factorial_positive L)
   apply zle_of_toZ (monus δ (t*F))
@@ -97,9 +96,8 @@ theorem reciprocal_interval_upper (t x Q : PTm n) (hx : Γ ⊢[PRAAx] le (largeP
   have low : Γ ⊢[PRAAx] le (t*F) δ := le_congr (congrMul (.eqRefl _) sf)
     (congrMonus (congrAp2 (sumF hB) (.eqRefl _) sf) (congrAp2 (sumF hB) (.eqRefl _) sf)) lower
   have bound := natEq (eq_add_of_le low)
-  have increasing : Γ ⊢[PRAAx] le (Q*one) (Q*x) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right Q (point_positive t x hx))
-  have order := natEq (eq_add_of_le (S_mono F increasing))
+  have order := natEq (eq_add_of_le (S_mono F
+    (by ipra_le 𝔞 Q * sl (point_positive t x hx) : Γ ⊢[PRAAx] le (Q * one) (Q * x))))
   apply RationalArithmetic.order_of_representations _ _ (numerator one x Q L) (-ZT.ofNat t) F one
     (common_value one x Q L) (RationalRepresentations.represents_negative _ _ _ (natCode_represents t))
     (GammaEulerMesh.factorial_positive L) (le_refl one)
@@ -154,18 +152,16 @@ theorem original_reciprocal_log_upper (p t x : PTm n) (hx : Γ ⊢[PRAAx] le (la
     (upper_budget p (GaussianNamedRealOrderTransport.precision (fstT (sample p one x)) (negativeInteger t) (unit p) (num 9)) t x hx)
 
 theorem top_escape (t k A R : PTm n) (hk : Γ ⊢[PRAAx] le (minimumCutoff t) k) : Γ ⊢[PRAAx] le (largePoint t) (top k A R) := by
-  have later : Γ ⊢[PRAAx] le k (height k A R) := le_of_eq_add (d := A+GaussianGammaIntegralCutoffs.tailCoefficient R+num 10) (by unfold height; ipra_ring)
-  exact le_congr (by unfold minimumCutoff largePoint; ipra_ring) (by unfold top; ipra_ring) (mul_le_mul_right two (le_trans hk later))
+  unfold largePoint top height
+  unfold minimumCutoff at hk
+  ipra_le 2 * sl hk + 2 * (𝔞 A + 𝔞 (GaussianGammaIntegralCutoffs.tailCoefficient R) + 10)
 
 theorem eta_escape (t k A R : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hk : Γ ⊢[PRAAx] le (minimumCutoff t) k) : Γ ⊢[PRAAx] le (largePoint t) (etaDen k A R) := by
-  have small : Γ ⊢[PRAAx] le (exponent t) k := le_trans (AnalyticNumberTheory.ZetaFiniteContract.le_pow_self (exponent t)) hk
-  have heightStep : Γ ⊢[PRAAx] le (k+one) (height k A R) :=
-    le_of_eq_add (d := A+GaussianGammaIntegralCutoffs.tailCoefficient R+num 9) (by unfold height; ipra_ring)
-  have before : Γ ⊢[PRAAx] le (succ (exponent t)) (height k A R) :=
-    le_congr (succ_eq_add_one (exponent t)).eqSymm (.eqRefl _) (le_trans (add_le_add_right one small) heightStep)
-  have amplify : Γ ⊢[PRAAx] le (height k A R) (A*height k A R) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (height k A R) hA)
-  have next := le_trans before amplify
+  have small := le_trans (AnalyticNumberTheory.ZetaFiniteContract.le_pow_self (exponent t)) hk
+  have next : Γ ⊢[PRAAx] le (succ (exponent t)) (A * height k A R) := by
+    unfold height
+    ipra_le sl hA * (𝔞 k + 𝔞 A + 𝔞 (GaussianGammaIntegralCutoffs.tailCoefficient R) + 10) +
+      sl small + 𝔞 A + 𝔞 (GaussianGammaIntegralCutoffs.tailCoefficient R) + 9
   exact le_congr ((pw_succ two (exponent t)).eqTrans (mul_comm _ _)) (.eqRefl _) (GaussianExponentialReference.unit_monotone next)
 
 theorem original_right_endpoint (p t k A R : PTm n) (hk : Γ ⊢[PRAAx] le (minimumCutoff t) k) : Γ ⊢[PRAAx]

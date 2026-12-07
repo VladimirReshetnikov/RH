@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Evaluation.NamedValues.GaussianGeneralPolynomialValueName
 import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianValueNormalizerExtensionality
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Extensionality of actual general polynomial value names
@@ -52,19 +53,20 @@ ipra_subst input
 theorem coefficient_at (a b : PR 3) (N x w i m : PTm n)
     (h : Γ ⊢[PRAAx] coefficientEquivalent a b N x w) (hi : Γ ⊢[PRAAx] le i N) : Γ ⊢[PRAAx]
     distanceBounded (ap3 a i m x) (ap3 b i m w) two (unit m) := by
-  have rule : Γ ⊢[PRAAx] le i N ⟶ coefficientDiagonal a b i x w := by
-    simpa [coefficientEquivalent] using h.allE i
-  simpa [coefficientDiagonal] using (Prf.impE rule hi).allE m
+  have rule : Γ ⊢[PRAAx] coefficientDiagonal a b i x w := by
+    ipra_elim h at i with [hi] using [coefficientEquivalent]
+  ipra_elim rule at m using [coefficientDiagonal]
 
 theorem coefficient_reflexive (a : PR 3) (N x : PTm n) : Γ ⊢[PRAAx]
     coefficientEquivalent a a N x x := by
-  refine .allI (.impI (.allI ?_))
-  have h := GaussianRationalReciprocal.bound_congr
-    (Γ := ((le (var 0) (Syn.shift N) :: Γ.map Fm.shift).map Fm.shift))
-    (GaussianCoefficientNormOrder.qsub_self
-      (ap3 a (var 1) (var 0) (Syn.shift (Syn.shift x)))).eqSymm (.eqRefl _) (.eqRefl _)
+  unfold coefficientEquivalent
+  ipra_enter [_hi]
+  unfold coefficientDiagonal
+  ipra_enter []
+  unfold distanceBounded
+  exact GaussianRationalReciprocal.bound_congr
+    (GaussianCoefficientNormOrder.qsub_self (ap3 a (var 1) (var 0) _)).eqSymm (.eqRefl _) (.eqRefl _)
     (GaussianMonicResidualRadius.zero_bounded two (unit (var 0)) (unit_positive _))
-  simpa [coefficientEquivalent,coefficientDiagonal,GaussianRationalMetric.distanceBounded,Syn.shift] using h
 
 theorem disk_left (U V : PTm n) : Γ ⊢[PRAAx] le U (disk U V) :=
   le_congr (.eqRefl _) (by unfold disk; ipra_ring) (le_add_right U (V+one))
@@ -84,19 +86,11 @@ theorem sample_errors (a b : PR 3) (N x w m : PTm n)
     GaussianRationalAllCoefficientPerturbation.coefficientErrors
       (GaussianGeneralPolynomialSamples.sample a N m x)
       (GaussianGeneralPolynomialSamples.sample b N m w) N two (unit m) := by
-  refine .allI (.impI ?_)
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      coefficientEquivalent a b (Syn.shift N) (Syn.shift x) (Syn.shift w) := by
-    simpa only [Fm.shift,subst_coefficientEquivalent,Syn.shift] using h.shift
-  have e := coefficient_at (Γ := le (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-    a b (Syn.shift N) (Syn.shift x) (Syn.shift w)
-    (PTm.monus (Syn.shift N) (var 0)) (Syn.shift m) hs.wk
-    (GaussianMonicResidualRadius.monus_le_left _ _)
-  simpa only [Syn.shift,GaussianGeneralPolynomialSamples.subst_sample,subst_unit,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using distance_congr
-    (GaussianGeneralPolynomialSamples.sample_lookup a (Syn.shift N) (Syn.shift m) (Syn.shift x) (var 0) Prf.hyp0).eqSymm
-    (GaussianGeneralPolynomialSamples.sample_lookup b (Syn.shift N) (Syn.shift m) (Syn.shift w) (var 0) Prf.hyp0).eqSymm
-    (.eqRefl _) (.eqRefl _) e
+  ipra_enter [hi] with [h]
+  exact distance_congr
+    (GaussianGeneralPolynomialSamples.sample_lookup a _ _ _ (var 0) hi).eqSymm
+    (GaussianGeneralPolynomialSamples.sample_lookup b _ _ _ (var 0) hi).eqSymm (.eqRefl _) (.eqRefl _)
+    (coefficient_at a b _ _ _ (PTm.monus _ (var 0)) _ h (GaussianMonicResidualRadius.monus_le_left _ _))
 
 /-- Both variations are bounded on a proof disk. The programs keep their own U and V. -/
 theorem observation_diagonal_at (a b : PR 3) (f g : PR 2) (N U V x w y z m : PTm n)
@@ -131,17 +125,11 @@ theorem raw_diagonal (a b : PR 3) (f g : PR 2) (N U V x w y z : PTm n)
     (h : Γ ⊢[PRAAx] input a b f g N U V x w y z) : Γ ⊢[PRAAx]
     GaussianValueNormalizerExtensionality.rawDiagonal (observationF a f) (observationF b g)
       (observationData N x y) (observationData N w z) (envelope b N U V w) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input a b f g (Syn.shift N) (Syn.shift U) (Syn.shift V)
-      (Syn.shift x) (Syn.shift w) (Syn.shift y) (Syn.shift z) := by
-    simpa only [Fm.shift,subst_input,Syn.shift] using h.shift
-  simpa only [Syn.shift,GaussianGeneralPolynomialEvaluation.subst_observationData,subst_envelope] using
-    distance_congr
-      (GaussianGeneralPolynomialEvaluation.observation_at a f (Syn.shift N) (Syn.shift x) (Syn.shift y) (var 0)).eqSymm
-      (GaussianGeneralPolynomialEvaluation.observation_at b g (Syn.shift N) (Syn.shift w) (Syn.shift z) (var 0)).eqSymm
-      (.eqRefl _) (.eqRefl _)
-      (observation_diagonal_at a b f g (Syn.shift N) (Syn.shift U) (Syn.shift V)
-        (Syn.shift x) (Syn.shift w) (Syn.shift y) (Syn.shift z) (var 0) hs)
+  ipra_enter [] with [h]
+  exact distance_congr
+    (GaussianGeneralPolynomialEvaluation.observation_at a f _ _ _ (var 0)).eqSymm
+    (GaussianGeneralPolynomialEvaluation.observation_at b g _ _ _ (var 0)).eqSymm
+    (.eqRefl _) (.eqRefl _) (observation_diagonal_at a b f g _ _ _ _ _ _ _ (var 0) h)
 
 theorem names_equivalent (a b : PR 3) (f g : PR 2) (N U V x w y z : PTm n)
     (h : Γ ⊢[PRAAx] input a b f g N U V x w y z) : Γ ⊢[PRAAx]

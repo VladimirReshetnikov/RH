@@ -1,6 +1,8 @@
 import IPRADerivations.Core.MultiSums
 import IPRADerivations.Core.Gcd
 import IPRADerivations.Core.Header
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Nested rational balls and their regular center name
@@ -65,11 +67,7 @@ def nesting (B : BallCodes) (x : PTm n) : Fm PTm n :=
 theorem nesting_at (B : BallCodes) (k z x : PTm n)
     (h : Γ ⊢[PRAAx] nesting B x) :
     Γ ⊢[PRAAx] ball B (succ k) z x ⟶ ball B k z x := by
-  have result := Prf.allE z (Prf.allE k h)
-  simpa only [nesting, Fm.subst_all, Fm.subst_imp, subst_ball, Syn.subst_var,
-    Syn.up_zero, Syn.up_succ, Syn.up_one, Syn.inst_zero, Syn.inst_one, Syn.inst_succ,
-    Syn.subst_shift, Syn.subst_inst_shift, Syn.subst_subst, Syn.subst_id,
-    ConciseIPRA.PTm.subst_succ] using result
+  simpa [nesting, Syn.subst_subst, Syn.subst_shift] using Prf.allE z (Prf.allE k h)
 
 /-- Change the ball index by an object-theory equality. -/
 theorem ball_congr_index (B : BallCodes) {k l z x : PTm n}
@@ -86,18 +84,14 @@ theorem ball_congr_index (B : BallCodes) {k l z x : PTm n}
 theorem nested_interval (B : BallCodes) (N r z x : PTm n)
     (h : Γ ⊢[PRAAx] nesting B x) :
     Γ ⊢[PRAAx] ball B (N + r) z x ⟶ ball B N z x := by
-  have all : Γ ⊢[PRAAx] .all
-      (ball B (Syn.shift N + var 0) (Syn.shift z) (Syn.shift x) ⟶
-        ball B (Syn.shift N) (Syn.shift z) (Syn.shift x)) := by
-    ipra_qfind (⟨ball_QF _ _ _ _, ball_QF _ _ _ _⟩) [subst_ball]
-    · exact .impI (ball_congr_index B (add_zero N) Prf.hyp0)
-    · apply Prf.impI
-      have shifted : Γ.map Fm.shift ⊢[PRAAx] nesting B (Syn.shift x) := by
-        simpa only [Fm.shift, subst_nesting, Syn.shift] using h.shift
-      exact .impE Prf.hyp1 (.impE
-        (nesting_at B (Syn.shift N + var 0) (Syn.shift z) (Syn.shift x) shifted.wk.wk)
-        (ball_congr_index B (add_succ (Syn.shift N) (var 0)) Prf.hyp0))
-  ipra_simpa_inst [Fm.subst_imp, subst_ball, PTm.subst_add] using Prf.allE r all
+  ipra_qfind_at r with
+    (ball B (Syn.shift N + var 0) (Syn.shift z) (Syn.shift x) ⟶
+      ball B (Syn.shift N) (Syn.shift z) (Syn.shift x))
+    (by exact ⟨ball_QF _ _ _ _, ball_QF _ _ _ _⟩)
+  · exact .impI (ball_congr_index B (add_zero N) Prf.hyp0)
+  · refine step1_of_all ?_
+    ipra_enter [ih, hb] with [h]
+    exact ih.impE ((nesting_at B _ _ _ h).impE (ball_congr_index B (add_succ _ (var 0)) hb))
 
 /-- The source endpoint form of transitive ball inclusion. -/
 theorem nested_between (B : BallCodes) {N M z x : PTm n}
@@ -129,31 +123,21 @@ theorem center_valid_at (B : BallCodes) (k x : PTm n)
     (h : Γ ⊢[PRAAx] centersValid B x) :
     Γ ⊢[PRAAx] (ap2 B.domain (center B k x) x ≐ one) ⋏
       (dn B (center B k x) (center B k x) x ≐ zero) := by
-  simpa only [centersValid, Fm.subst_and, Fm.subst_eq, subst_ap2, subst_ap3,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using Prf.allE k h
+  ipra_elim h at k using [centersValid]
 
 theorem distance_positive_at (B : BallCodes) (u v x : PTm n)
     (h : Γ ⊢[PRAAx] distancesPositive B x)
     (hu : Γ ⊢[PRAAx] ap2 B.domain u x ≐ one)
     (hv : Γ ⊢[PRAAx] ap2 B.domain v x ≐ one) :
     Γ ⊢[PRAAx] lt zero (dd B u v x) := by
-  have result := Prf.allE v (Prf.allE u h)
   apply Prf.impE ?_ (.andI hu hv)
-  simpa only [distancesPositive, Fm.subst_all, Fm.subst_imp, Fm.subst_and,
-    Fm.subst_eq, subst_lt, subst_ap2, subst_ap3, Syn.subst_var,
-    Syn.up_zero, Syn.up_one, Syn.up_succ, Syn.inst_zero, Syn.inst_one,
-    Syn.inst_succ, Syn.subst_shift, Syn.subst_inst_shift, Syn.subst_subst,
-    Syn.subst_id, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using result
+  simpa [distancesPositive, Syn.subst_subst, Syn.subst_shift] using Prf.allE v (Prf.allE u h)
 
 theorem radius_at (B : BallCodes) (k s x : PTm n)
     (h : Γ ⊢[PRAAx] radiiDecay B s x) :
     Γ ⊢[PRAAx] lt zero (ap2 B.radiusDen k x) ⋏
       le (pw two (k + s) * ap2 B.radiusNum k x) (ap2 B.radiusDen k x) := by
-  simpa only [radiiDecay, Fm.subst_and, subst_lt, subst_le, PTm.subst_mul,
-    PTm.subst_add, subst_ap2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using Prf.allE k h
+  ipra_elim h at k using [radiiDecay]
 
 /-- Reflexivity of distance and a valid center put that center in its own ball. -/
 theorem center_member (B : BallCodes) (k x : PTm n)
@@ -168,14 +152,11 @@ theorem scaled_rational_bound {a b c d P : PTm n}
     (positive : Γ ⊢[PRAAx] lt zero d)
     (distance : Γ ⊢[PRAAx] le (a * d) (b * c))
     (radius : Γ ⊢[PRAAx] le (P * b) d) : Γ ⊢[PRAAx] le (P * a) c := by
-  have h₁ := mul_le_mul_right P distance
-  have h₂ := mul_le_mul_right c radius
-  have multiplied : Γ ⊢[PRAAx] le (d * (P * a)) (d * c) :=
-    le_trans (le_congr (by ipra_ring) (by ipra_ring) h₁) h₂
   have canonical : Γ ⊢[PRAAx] d ≐ succ (pred d) :=
     .orE (zero_or_succ d)
       (lt_irrefl zero _ (lt_congr (.eqRefl _) Prf.hyp0 positive.wk)) Prf.hyp0
-  exact mul_le_cancel_at canonical multiplied
+  exact mul_le_cancel_at canonical
+    (by ipra_le 𝔞 P * sl distance + 𝔞 c * sl radius)
 
 /-- The exact rational center discrepancy after clearing its positive denominator. -/
 def regularBound (B : BallCodes) (N M s x : PTm n) : Fm PTm n :=
@@ -209,8 +190,7 @@ theorem compatible_agreement (B : BallCodes) (N y s x : PTm n)
     (member : Γ ⊢[PRAAx] compatible B y x) :
     Γ ⊢[PRAAx] lt zero (dd B y (center B N x) x) ⋏
       le (pw two (N + s) * dn B y (center B N x) x) (dd B y (center B N x) x) := by
-  have atN : Γ ⊢[PRAAx] ball B N y x := by
-    ipra_simpa_inst [compatible, subst_ball] using Prf.allE N member
+  have atN : Γ ⊢[PRAAx] ball B N y x := by ipra_elim member at N using [compatible]
   have radius := radius_at B N s x radii
   exact .andI
     (distance_positive_at B y (center B N x) x positive (.andE₁ atN)
@@ -226,9 +206,8 @@ abbrev nestedNameFormula (B : BallCodes) : Fm PTm 4 :=
 theorem nested_name (B : BallCodes) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 (nestedNameFormula B) := by
   apply closeUniv 4
-  refine .impI (.impI (.impI (.impI (.impI ?_))))
-  exact center_cauchy B _ _ _ _ Prf.hyp1.wk.wk.wk Prf.hyp1.wk.wk
-    Prf.hyp1.wk Prf.hyp1 Prf.hyp0
+  ipra_enter [hv, hp, hr, hn, ho]
+  exact center_cauchy B _ _ _ _ hv hp hr hn ho
 
 /-- Variables are the index, the compatible solution, the shift and the input parameter. -/
 abbrev compatibleNameFormula (B : BallCodes) : Fm PTm 4 :=
@@ -241,8 +220,8 @@ abbrev compatibleNameFormula (B : BallCodes) : Fm PTm 4 :=
 theorem compatible_name (B : BallCodes) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 (compatibleNameFormula B) := by
   apply closeUniv 4
-  refine .impI (.impI (.impI (.impI ?_)))
-  exact compatible_agreement B _ _ _ _ Prf.hyp1.wk.wk Prf.hyp1.wk Prf.hyp1 Prf.hyp0
+  ipra_enter [hv, hp, hr, hc]
+  exact compatible_agreement B _ _ _ _ hv hp hr hc
 
 #print axioms nested_name
 #print axioms compatible_name

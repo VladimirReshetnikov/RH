@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Inverse.GaussianArctangentNamedInverse
 import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianValueNormalizerExtensionality
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Uniqueness of rational inverse arctangent approximants
@@ -92,34 +93,23 @@ ipra_subst forwardDiagonal [Syn.subst_shift, Syn.shift_subst]
 
 theorem selected_at (f a b : PR 2) (p x : PTm n) (h : Γ ⊢[PRAAx] selected f a b x) :
     Γ ⊢[PRAAx] selectedAt f a b p x := by
-  ipra_simpa_inst [selected,subst_selectedAt] using h.allE p
+  ipra_elim h at p using [selected]
 
 theorem forward_diagonal_at (a b c d : PR 2) (p x y H : PTm n)
     (h : Γ ⊢[PRAAx] forwardDiagonal a b c d x y H) :
     Γ ⊢[PRAAx] radius (forwardAt a b p x) (forwardAt c d p y) H (unit p) := by
-  ipra_simpa_inst [forwardDiagonal,RationalValueBounds.subst_radius,subst_forwardAt,GaussianCoefficientNameBounds.subst_unit] using h.allE p
+  ipra_elim h at p using [forwardDiagonal]
 
 theorem parameter_diagonal (f g a b c d : PR 2) (x y H : PTm n)
     (hf : Γ ⊢[PRAAx] selected f a b x) (hg : Γ ⊢[PRAAx] selected g c d y)
     (h : Γ ⊢[PRAAx] forwardDiagonal a b c d x y H) :
     Γ ⊢[PRAAx] rawDiagonal f g x y (H+two) := by
-  refine .allI ?_
-  let X := Syn.shift x
-  let Y := Syn.shift y
-  let K := Syn.shift H
-  let p : PTm (n+1) := var 0
-  have hs : Γ.map Fm.shift ⊢[PRAAx] selected f a b X := by
-    simpa only [Fm.shift,subst_selected,Syn.shift,X] using hf.shift
-  have ht : Γ.map Fm.shift ⊢[PRAAx] selected g c d Y := by
-    simpa only [Fm.shift,subst_selected,Syn.shift,Y] using hg.shift
-  have hr : Γ.map Fm.shift ⊢[PRAAx] forwardDiagonal a b c d X Y K := by
-    simpa only [Fm.shift,subst_forwardDiagonal,Syn.shift,X,Y,K] using h.shift
-  have sp := selected_at f a b p X hs
-  have tp := selected_at g c d p Y ht
-  have d := same_stage_parameter_distance p (ap2 a p X) (ap2 b p X) (ap2 c p Y) (ap2 d p Y) K
-    sp.andE₁ tp.andE₁ sp.andE₂.andE₁ tp.andE₂.andE₁ (forward_diagonal_at a b c d p X Y K hr)
-  simpa only [rawDiagonal,Syn.shift,PTm.subst_add,PTm.subst_succ,PTm.subst_zero,p,X,Y,K] using
-    distance_congr sp.andE₂.andE₂.eqSymm tp.andE₂.andE₂.eqSymm (.eqRefl _) (.eqRefl _) d
+  ipra_enter [] with [hf, hg, h]
+  have sp := selected_at f a b (var 0) _ hf
+  have tp := selected_at g c d (var 0) _ hg
+  have d := same_stage_parameter_distance (var 0) _ _ _ _ _
+    sp.andE₁ tp.andE₁ sp.andE₂.andE₁ tp.andE₂.andE₁ (forward_diagonal_at a b c d (var 0) _ _ _ h)
+  exact distance_congr sp.andE₂.andE₂.eqSymm tp.andE₂.andE₂.eqSymm (.eqRefl _) (.eqRefl _) d
 
 theorem inverse_of_forward_equivalence (f g a b c d : PR 2) (L M x y H : PTm n)
     (hf : Γ ⊢[PRAAx] regular f L x) (hg : Γ ⊢[PRAAx] regular g M y)
@@ -151,23 +141,11 @@ private theorem original_forward_pair_error (f g : PR 2) (p x y z w : PTm n)
 theorem original_raw_inverse_diagonal (f g : PR 2) (x y z w : PTm n)
     (hf : Γ ⊢[PRAAx] input f x z) (hg : Γ ⊢[PRAAx] input g y w)
     (he : Γ ⊢[PRAAx] crossEquivalent f g x y) : Γ ⊢[PRAAx] rawDiagonal (rawF f) (rawF g) x y (num 20) := by
-  refine .allI ?_
-  let X := Syn.shift x
-  let Y := Syn.shift y
-  let Z := Syn.shift z
-  let W := Syn.shift w
-  let p : PTm (n+1) := var 0
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input f X Z := by
-    simpa only [Fm.shift,GaussianArctangentInverseForward.subst_input,Syn.shift,X,Z] using hf.shift
-  have ht : Γ.map Fm.shift ⊢[PRAAx] input g Y W := by
-    simpa only [Fm.shift,GaussianArctangentInverseForward.subst_input,Syn.shift,Y,W] using hg.shift
-  have hr : Γ.map Fm.shift ⊢[PRAAx] crossEquivalent f g X Y := by
-    simpa [Fm.shift,Syn.shift,X,Y] using he.shift
-  have d := same_stage_parameter_distance p (index f p X) (mesh p) (index g p Y) (mesh p) (num 18)
-    (mesh_positive _) (mesh_positive _) (index_le _ _ _) (index_le _ _ _)
-    (original_forward_pair_error f g p X Y Z W hs ht hr)
-  simpa only [rawDiagonal,Syn.shift,PTm.subst_num,p,X,Y] using
-    distance_congr (raw_at f p X).eqSymm (raw_at g p Y).eqSymm (by ipra_ring) (.eqRefl _) d
+  ipra_enter [] with [hf, hg, he]
+  have d := same_stage_parameter_distance (var 0) (index f (var 0) _) (mesh (var 0))
+    (index g (var 0) _) (mesh (var 0)) (num 18) (mesh_positive _) (mesh_positive _)
+    (index_le _ _ _) (index_le _ _ _) (original_forward_pair_error f g (var 0) _ _ _ _ hf hg he)
+  exact distance_congr (raw_at f (var 0) _).eqSymm (raw_at g (var 0) _).eqSymm (by ipra_ring) (.eqRefl _) d
 
 theorem original_inverse_unique (f g : PR 2) (x y z w : PTm n)
     (hf : Γ ⊢[PRAAx] input f x z) (hg : Γ ⊢[PRAAx] input g y w)

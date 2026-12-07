@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Rational.RationalBivariatePolynomialBuffersGaussianEmbedding
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariateMonicFactor
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The actual original rational full monic factor
@@ -68,32 +69,22 @@ theorem table_row_length (F m c i : PTm n) (hF : Γ ⊢[PRAAx] rowShape F m c)
   refine .orE (zero_or_succ i) ?_ ?_
   · exact (congrFst ((entry_congr (.eqRefl (table F m c)) Prf.hyp0).eqTrans (table_head _ _ _))).eqTrans
       (monic_row_length c)
-  · let Δ := (i ≐ succ (pred i)) :: Γ
-    have below : Δ ⊢[PRAAx] lt (succ (pred i)) (succ m) :=
-      lt_congr (Prf.hyp0 : Δ ⊢[PRAAx] i ≐ succ (pred i)) (.eqRefl _) hi.wk
-    have bound : Δ ⊢[PRAAx] lt (pred i) m :=
-      (succ_monus_succ (succ (pred i)) m).eqSymm.eqTrans below
-    exact (congrFst ((entry_congr (.eqRefl (table F m c)) Prf.hyp0).eqTrans (table_tail F m c (pred i) bound))).eqTrans
-      (row_shape_at F m c (pred i) hF.wk bound)
+  · ipra_branch hpos with [hF, hi]
+    have bound := (succ_monus_succ (succ (pred i)) m).eqSymm.eqTrans (lt_congr hpos (.eqRefl _) hi)
+    exact (congrFst ((entry_congr (.eqRefl (table F m c)) hpos).eqTrans (table_tail F m c (pred i) bound))).eqTrans
+      (row_shape_at F m c (pred i) hF bound)
 
 theorem table_shape (F m c : PTm n) (hF : Γ ⊢[PRAAx] rowShape F m c) :
     Γ ⊢[PRAAx] rowShape (table F m c) (succ m) c := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-    simpa [Fm.shift, Syn.shift] using hF.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift, subst_table, ConciseIPRA.PTm.subst_succ] using
-    table_row_length (Syn.shift F) (Syn.shift m) (Syn.shift c) (var 0) hs.wk Prf.hyp0
+  ipra_enter [hi] with [hF]
+  exact table_row_length _ _ _ (var 0) hF hi
 
 theorem singleton_one_entries : Γ ⊢[PRAAx] embeddedEntries (singleton (scalarOne : PTm n)) (singleton GaussianRationalReciprocal.qone) one := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) one :: Γ.map Fm.shift
-  have index : Δ ⊢[PRAAx] var 0 ≐ zero :=
-    le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (succ zero))) (zero_le _)
-  simpa only [Δ,Syn.shift,GaussianRationalMonicReduction.subst_singleton,RationalGaussianEmbedding.subst_scalarOne,
-    GaussianRationalReciprocal.subst_qone,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    (embed_congr ((entry_congr (.eqRefl _) index).eqTrans (singleton_lookup scalarOne))).eqTrans
-      (RationalGaussianEmbedding.embed_one.eqTrans
-        ((singleton_lookup GaussianRationalReciprocal.qone).eqSymm.eqTrans (entry_congr (.eqRefl _) index).eqSymm))
+  ipra_enter [hi]
+  have index := le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hi) (zero_le _)
+  exact (embed_congr ((entry_congr (.eqRefl _) index).eqTrans (singleton_lookup scalarOne))).eqTrans
+    (RationalGaussianEmbedding.embed_one.eqTrans
+      ((singleton_lookup GaussianRationalReciprocal.qone).eqSymm.eqTrans (entry_congr (.eqRefl _) index).eqSymm))
 
 theorem target_monic_row (c : PTm n) : Γ ⊢[PRAAx] GaussianPolynomialMonicCompanion.monicRow c ≐
     GaussianRationalPolynomialBuffers.leftPad (singleton GaussianRationalReciprocal.qone) c := by
@@ -116,31 +107,22 @@ theorem table_entry_transport (F F' m c r s : PTm n) (he : Γ ⊢[PRAAx] rowsEmb
   · exact (embed_congr (entry_congr ((entry_congr (.eqRefl _) Prf.hyp0).eqTrans (table_head _ _ _)) (.eqRefl _))).eqTrans
       ((monic_row_embedding _ _ hs.wk).eqTrans
         (entry_congr ((entry_congr (.eqRefl _) Prf.hyp0).eqTrans (GaussianBivariateMonicFactor.table_head _ _ _)) (.eqRefl _)).eqSymm)
-  · let Δ := (r ≐ succ (pred r)) :: Γ
-    have bound : Δ ⊢[PRAAx] lt (pred r) m := (succ_monus_succ _ _).eqSymm.eqTrans
-      (lt_congr (Prf.hyp0 : Δ ⊢[PRAAx] r ≐ succ (pred r)) (.eqRefl _) hr.wk)
-    exact (embed_congr (entry_congr ((entry_congr (.eqRefl _) Prf.hyp0).eqTrans (table_tail _ _ _ _ bound)) (.eqRefl _))).eqTrans
-      ((embedded_at _ _ _ _ (row_embedded_at _ _ _ _ _ he.wk bound) ((succ_monus_succ _ _).eqTrans hs.wk)).eqTrans
-        (entry_congr ((entry_congr (.eqRefl _) Prf.hyp0).eqTrans (GaussianBivariateMonicFactor.table_tail _ _ _ _ bound)) (.eqRefl _)).eqSymm)
+  · ipra_branch hpos with [he, hr, hs]
+    have bound := (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr hpos (.eqRefl _) hr)
+    exact (embed_congr (entry_congr ((entry_congr (.eqRefl _) hpos).eqTrans (table_tail _ _ _ _ bound)) (.eqRefl _))).eqTrans
+      ((embedded_at _ _ _ _ (row_embedded_at _ _ _ _ _ he bound) ((succ_monus_succ _ _).eqTrans hs)).eqTrans
+        (entry_congr ((entry_congr (.eqRefl _) hpos).eqTrans (GaussianBivariateMonicFactor.table_tail _ _ _ _ bound)) (.eqRefl _)).eqSymm)
 
 theorem table_row_entries (F F' m c r : PTm n) (he : Γ ⊢[PRAAx] rowsEmbedded F F' m c)
     (hr : Γ ⊢[PRAAx] lt r (succ m)) : Γ ⊢[PRAAx]
     embeddedEntries (entry (table F m c) r) (entry (GaussianBivariateMonicFactor.table F' m c) r) (succ c) := by
-  have es : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift F) (Syn.shift F') (Syn.shift m) (Syn.shift c) := by simpa [Fm.shift,Syn.shift] using he.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift r) (succ (Syn.shift m)) := by simpa [Fm.shift,Syn.shift] using hr.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift c)) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift c) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift c)))
-  simpa only [Δ,Syn.shift,subst_table,GaussianBivariateMonicFactor.subst_table,subst_entry,ConciseIPRA.PTm.subst_succ] using
-    table_entry_transport (Syn.shift F) (Syn.shift F') (Syn.shift m) (Syn.shift c) (Syn.shift r) (var 0) es.wk rs.wk bound
+  ipra_enter [hs] with [he, hr]
+  exact table_entry_transport _ _ _ _ _ (var 0) he hr ((succ_monus_succ _ _).eqSymm.eqTrans hs)
 
 theorem table_rows_embedded (F F' m c : PTm n) (he : Γ ⊢[PRAAx] rowsEmbedded F F' m c) : Γ ⊢[PRAAx]
     rowsEmbedded (table F m c) (GaussianBivariateMonicFactor.table F' m c) (succ m) c := by
-  have es : Γ.map Fm.shift ⊢[PRAAx] rowsEmbedded (Syn.shift F) (Syn.shift F') (Syn.shift m) (Syn.shift c) := by simpa [Fm.shift,Syn.shift] using he.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_table,GaussianBivariateMonicFactor.subst_table,ConciseIPRA.PTm.subst_succ] using
-    table_row_entries (Syn.shift F) (Syn.shift F') (Syn.shift m) (Syn.shift c) (var 0) es.wk Prf.hyp0
+  ipra_enter [hr] with [he]
+  exact table_row_entries _ _ _ _ (var 0) he hr
 
 theorem table_evaluation (F m c x y : PTm n) (hF : Γ ⊢[PRAAx] rowShape F m c) : Γ ⊢[PRAAx]
     RationalBivariateGaussianEmbedding.bivariate (table F m c) (succ m) x y ≐ RationalBivariateGaussianEmbedding.monic F m x y := by
