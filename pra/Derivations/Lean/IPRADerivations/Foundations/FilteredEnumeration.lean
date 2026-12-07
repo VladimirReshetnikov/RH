@@ -58,8 +58,7 @@ theorem rank_zero (p : PTm k) : Γ ⊢[PRAAx] rank K zero p ≐ zero := sum_zero
 theorem rank_succ (x p : PTm k) :
     Γ ⊢[PRAAx] rank K (succ x) p ≐ rank K x p + sg (inst2 K x p) := by
   have h := sum_succ' (Γ := Γ) (sgB K) x p
-  rw [inst2_sgB] at h
-  exact h
+  rwa [inst2_sgB] at h
 
 /-- Variables: `0 = d`, `1 = x`, `2 = p`. -/
 private def monoF (K : PTm 2) : Fm PTm 3 :=

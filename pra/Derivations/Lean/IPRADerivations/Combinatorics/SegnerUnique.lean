@@ -107,7 +107,6 @@ theorem segner_unique {y : PTm 2}
       step := fun n x => by rw [inst2_convT]; exact hy n x
       step' := fun n x => by rw [inst2_catB, inst2_convT]; exact (conv_cat n x).eqSymm
       tri := fun h => by rw [inst2_convT, inst2_convT]; exact conv_congr y y catB catB h h } n x
-  rw [inst2_catB] at u
-  exact u
+  rwa [inst2_catB] at u
 
 end LeanProofs.IPRA.Combinatorics.SegnerUnique

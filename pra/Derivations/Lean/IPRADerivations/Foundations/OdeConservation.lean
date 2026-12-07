@@ -71,8 +71,7 @@ theorem drift_sum (x N : PTm n) :
       (inst2 Hv (Syn.var 0) (Syn.shift x)) (inst2 Hv zero (Syn.shift x))
     ipra_le sl t
   have d := telescope h0 hstep N
-  rw [inst2_driftB] at d
-  exact d
+  rwa [inst2_driftB] at d
 
 /-- If every step changes `H` by at most `E`, the drift after `N` steps is at most `N E`. -/
 theorem drift_const {x N E : PTm n}

@@ -90,15 +90,13 @@ theorem rep_le (N x : PTm k) : Γ ⊢[PRAAx] le (rep e l N x) N :=
 theorem rep_hit {N x : PTm k} (h : Γ ⊢[PRAAx] lt (rep e l N x) N) :
     Γ ⊢[PRAAx] E e (inst1 l (rep e l N x)) x := by
   have s := Prf.impE (Prf.andE₁ (Prf.andE₂ (search_spec (Γ := Γ) (f := fB e l) N zero x))) h
-  rw [inst2_fB] at s
-  exact s
+  rwa [inst2_fB] at s
 
 /-- Entries before the scan result are inequivalent to `x`. -/
 theorem rep_min {N i x : PTm k} (h : Γ ⊢[PRAAx] lt i (rep e l N x)) :
     Γ ⊢[PRAAx] neg (E e (inst1 l i) x) := by
   have m := search_minimal (f := fB e l) h
-  rw [inst2_fB] at m
-  exact m
+  rwa [inst2_fB] at m
 
 /-- An equivalent entry below `N` makes the scan succeed, at or before it. -/
 theorem rep_found {N j x : PTm k} (hj : Γ ⊢[PRAAx] lt j N)

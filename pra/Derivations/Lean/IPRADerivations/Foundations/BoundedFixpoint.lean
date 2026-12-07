@@ -163,7 +163,6 @@ theorem saturate_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1
   refine closeUniv 1 ?_
   have t := fixpoint (Γ := ([] : List (Fm PTm 1))) saturate (s₀ := var 0)
     (by rw [app1_trueT]; exact .eqRefl _)
-  rw [app1_trueT, app1_sgT] at t
-  exact t
+  rwa [app1_trueT, app1_sgT] at t
 
 end LeanProofs.IPRA.Foundations.BoundedFixpoint

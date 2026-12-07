@@ -221,8 +221,7 @@ theorem iter_ge_start
       rw [rel_RG] at hr ⊢
       exact le_trans hr (hinfl s))
     (x := x) (y := x) (by rw [rel_RG]; exact le_refl x) t
-  rw [rel_RG] at h
-  exact h
+  rwa [rel_RG] at h
 
 /-- Below a prefixed point: `x ≤ y` and `f(y) ≤ y` give `x^t ≤ y`. -/
 theorem iter_le_prefixed

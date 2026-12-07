@@ -64,8 +64,7 @@ theorem countdown (u0 : PTm 1) (x : PTm k) :
       refine .orE (zero_or_succ u) (.botE _ (.impE ha.wk Prf.hyp0)) ?_
       exact le_congr Prf.hyp0 (.eqRefl _) (le_refl u))
     x
-  rw [act_at] at h
-  exact h
+  rwa [act_at] at h
 
 /-- The countdown from `x`, as a closed sentence. -/
 theorem countdown_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1

@@ -109,8 +109,7 @@ theorem allB_zero (x : PTm n) : Γ ⊢[PRAAx] allB f zero x ≐ one := prod_zero
 theorem allB_succ (N x : PTm n) : Γ ⊢[PRAAx] allB f (succ N) x ≐ allB f N x * sg (inst2 f N x) := by
   have h := prod_succ (Γ := Γ) (sgB f) N x
   have e : Syn.subst ![N, x] (sgB f) = sg (inst2 f N x) := inst2_sgB f N x
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem all_step_lt {N x : PTm n} (ih : Γ ⊢[PRAAx] allB f N x ≐ eqb (mu f N x) N)
     (h : Γ ⊢[PRAAx] lt (mu f N x) N) : Γ ⊢[PRAAx] allB f (succ N) x ≐ eqb (mu f (succ N) x) (succ N) := by

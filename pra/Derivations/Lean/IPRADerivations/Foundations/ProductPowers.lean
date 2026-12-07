@@ -73,8 +73,7 @@ theorem prod_delta (F : PTm 2) {N c x : PTm n} (hc : Γ ⊢[PRAAx] lt c N) :
   have one_i : inst2 (one : PTm 2) c x = one := by simp [inst2]
   have s : Γ ⊢[PRAAx] ap2 (sumF (dB (one : PTm 2))) N (pairT c x) ≐ one := by
     have h := sum_delta (Γ := Γ) (one : PTm 2) (x := x) hc
-    rw [one_i] at h
-    exact h
+    rwa [one_i] at h
   refine (prod_pw_of (pdB F) (dB (one : PTm 2)) (c := inst2 F c x) (y := pairT c x) (.allI (.impI ?_))).eqTrans
     ((congrPw (.eqRefl _) s).eqTrans (pw_one _))
   have sc : Syn.shift (inst2 F c x) = inst2 F (Syn.shift c) (Syn.shift x) := by

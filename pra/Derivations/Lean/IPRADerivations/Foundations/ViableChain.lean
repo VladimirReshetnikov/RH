@@ -140,8 +140,7 @@ theorem chain_succ (t p : PTm k) :
       I.nxt (monus (I.h p) (succ t)) (chain I s t p) p := by
     ipra_ind_simp [chainStep, subst_nxt, Instance.subst_h]
     rfl
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-- One step of the chain at time `t < h`: from `c(t) < B(t)` and `V(h ∸ t, c(t)) = 1`, the
 local test at `t`, the edge test, and the invariant at `t + 1`. -/

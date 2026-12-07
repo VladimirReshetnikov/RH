@@ -99,8 +99,7 @@ theorem trace_invariant_all {s₀ x : PTm n} (h₀ : Γ ⊢[PRAAx] inst2 inv s�
   · exact (congrInst2 inv (run_zero step s₀ x) (.eqRefl _)).eqTrans h₀
   · have hsh : Γ.map Fm.shift ⊢[PRAAx] presF step inv (Syn.shift x) := by
       have h := hs.shift
-      rw [shift_presF] at h
-      exact h
+      rwa [shift_presF] at h
     exact (congrInst2 inv (run_succ step (var 0) (Syn.shift s₀) (Syn.shift x)) (.eqRefl _)).eqTrans
       (Prf.impE (pres_at step inv hsh.wk _) Prf.hyp0)
 

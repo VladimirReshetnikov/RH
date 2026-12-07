@@ -51,8 +51,7 @@ theorem exists_excess (N x : PTm n) (h : Γ ⊢[PRAAx] lt (ap2 (sumF b) N x) (ap
       simp [Fm.shift, Syn.shift]
     rw [e] at h0s
     have z := ex_none (exc c b) h0s Prf.hyp0
-    rw [inst2_exc] at z
-    exact z
+    rwa [inst2_exc] at z
   exact not_succ_le_self _ _ (le_trans h.wk hle)
 
 /-- Finite thinning with its witness: the first class whose count exceeds its threshold. -/
@@ -70,7 +69,6 @@ theorem thinning (N x : PTm n) (h : Γ ⊢[PRAAx] lt (ap2 (sumF b) N x) (ap2 (su
 theorem thinning_least {N j x : PTm n} (hj : Γ ⊢[PRAAx] lt j (wit (exc c b) N x)) :
     Γ ⊢[PRAAx] le (inst2 c j x) (inst2 b j x) := by
   have z := ex_least (exc c b) hj
-  rw [inst2_exc] at z
-  exact z
+  rwa [inst2_exc] at z
 
 end LeanProofs.IPRA.Combinatorics.UniformThinning

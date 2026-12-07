@@ -323,8 +323,7 @@ theorem residuals_left {X Y Z : Interface} (R : Realizer X Y) (S : Realizer X Z)
   intro A hA
   have member : leftTemplate A ∈ fanoutResiduals R S := List.mem_append_left _ (List.mem_map.mpr ⟨A, hA, rfl⟩)
   have selected := allOf_at_elim (fanoutResiduals R S) ![q, p] h member
-  rw [leftTemplate_at] at selected
-  exact selected
+  rwa [leftTemplate_at] at selected
 
 theorem residuals_right {X Y Z : Interface} (R : Realizer X Y) (S : Realizer X Z) (q p : PTm n)
     (h : Γ ⊢[PRAAx] queryAt (allOf (fanoutResiduals R S)) q p) :
@@ -333,8 +332,7 @@ theorem residuals_right {X Y Z : Interface} (R : Realizer X Y) (S : Realizer X Z
   intro A hA
   have member : rightTemplate A ∈ fanoutResiduals R S := List.mem_append_right _ (List.mem_map.mpr ⟨A, hA, rfl⟩)
   have selected := allOf_at_elim (fanoutResiduals R S) ![q, p] h member
-  rw [rightTemplate_at] at selected
-  exact selected
+  rwa [rightTemplate_at] at selected
 
 #print axioms append_master_left_valid
 #print axioms append_master_right_valid

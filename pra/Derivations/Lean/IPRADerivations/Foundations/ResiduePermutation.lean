@@ -133,8 +133,7 @@ theorem shift_bez {m' d u v : PTm k} (hBz : Γ ⊢[PRAAx] u * d ≐ v * succ m' 
   have e : Fm.shift (u * d ≐ v * succ m' + one) =
       (Syn.shift u * Syn.shift d ≐ Syn.shift v * succ (Syn.shift m') + one) := by
     simp [Fm.shift, Syn.shift]
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-- The sum of the residues is `0 + 1 + ⋯ + (m - 1)`. -/
 theorem residue_sum {L m' d u v : PTm k} (hBz : Γ ⊢[PRAAx] u * d ≐ v * succ m' + one) :

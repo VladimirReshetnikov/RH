@@ -58,8 +58,7 @@ theorem build_succ (m x : PTm n) :
   have e' : Syn.subst ![m, build e m x, x] (buildStep e) = pairT (inst2 e m x) (build e m x) := by
     simp only [buildStep, subst_pairT, subst_e02, Syn.subst_var]
     rfl
-  rw [e'] at h
-  exact h
+  rwa [e'] at h
 
 /-- `e(fst y − j, snd y)`. -/
 abbrev mB : PTm 2 := Syn.subst ![monus (fstT (var 1)) (var 0), sndT (var 1)] e

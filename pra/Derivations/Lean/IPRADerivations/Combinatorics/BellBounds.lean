@@ -138,8 +138,7 @@ theorem bell_upper (N : PTm n) : Γ ⊢[PRAAx] le (bell N) (pw N N) := by
   simp only [Fm.subst_eq, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, ConciseIPRA.PTm.subst_succ,
     ConciseIPRA.PTm.subst_zero] at v
   have z := sum_zero_elim uB v (le_refl (succ N))
-  rw [inst2_u] at z
-  exact z
+  rwa [inst2_u] at z
 
 /-- `prop:stirling` bounds: variable `0 = n − 1`; `B_n ≥ 1`, `2^{n−1} ≤ B_n ≤ n^n`. -/
 abbrev bellBoundsFormula : Fm PTm 1 :=

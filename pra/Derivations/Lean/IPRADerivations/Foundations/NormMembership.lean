@@ -95,8 +95,7 @@ theorem norm_membership_unit {M : Mat k n} {b h : Vec k n} {F G : ZT n}
   have e₁ := ZT.toZ_eq e₀
   have e₂ := ZT.toZ_eq hi
   refine ZT.derive ?_
-  rw [ZT.toZ_mul, e₂, ZT.toZ_natLit, Nat.cast_one, _root_.mul_one] at e₁
-  exact e₁
+  rwa [ZT.toZ_mul, e₂, ZT.toZ_natLit, Nat.cast_one, _root_.mul_one] at e₁
 
 /-- The boundary column of the multiplication by `Y` in `prop:norm-to-module`. -/
 theorem boundary_column {b f r s : Vec k n} {x q yTop : ZT n}

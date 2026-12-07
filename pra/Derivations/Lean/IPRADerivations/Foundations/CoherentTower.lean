@@ -175,8 +175,7 @@ theorem pt_succ (n a₀ : PTm k) : Γ ⊢[PRAAx] W.pt (succ n) a₀ ≐ W.sel n 
   have h := rec2_succ (Γ := Γ) (var 0) W.stepT n a₀
   have e : Syn.subst ![n, ap2 (rec2 (var 0) W.stepT) n a₀, a₀] W.stepT = W.sel n (W.pt n a₀) := by
     simp [Tower.stepT, Tower.pt]
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-- Membership respects equality of the element. -/
 theorem mem_congr {n a a' : PTm k} (h : Γ ⊢[PRAAx] a ≐ a') (hm : Γ ⊢[PRAAx] W.mem n a) :
@@ -263,8 +262,7 @@ theorem binary_lifting : binary.Lifting := by
   refine Lifting.of_conj binary (fun {k Γ n a} hm => ?_)
   have ha : Γ ⊢[PRAAx] lt a (pw two n) := by
     have h := Prf.andE₁ hm
-    rw [binary_bd] at h
-    exact h
+    rwa [binary_bd] at h
   refine .exI a ?_
   ipra_ind_simp [subst_lt, subst_neg, subst_inst2, Syn.subst_inst_shift]
   rw [binary_bd, binary_V, binary_p]

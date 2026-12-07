@@ -71,8 +71,7 @@ theorem rd_succ (j x : PTm n) :
   have h := rec2_succ (Γ := Γ) (rdInit term) (rdStep term d) j x
   have e : Syn.subst ![j, ap2 (rec2 (rdInit term) (rdStep term d)) j x, x] (rdStep term d) =
       mx (inst2 term (succ j) x) (dAt d j (rd term d j x) x) := by simp
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-- The terminal inequality: `term(j + 1) ≤ rd (j + 1)`. -/
 theorem sound_term (j x : PTm n) : Γ ⊢[PRAAx] le (inst2 term (succ j) x) (rd term d (succ j) x) :=

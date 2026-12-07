@@ -389,7 +389,6 @@ theorem rec_all (k M : PTm n) : Γ ⊢[PRAAx] allB (eqB rL rR) M k ≐ one := by
 theorem T_rec (k m : PTm n) :
     Γ ⊢[PRAAx] T (succ k) (succ m) ≐ T k (succ m) + T (succ (succ k)) m := by
   have h := allEq_elim rL rR (rec_all (Γ := Γ) k (succ m)) (le_refl (succ m))
-  rw [inst2_rL, inst2_rR] at h
-  exact h
+  rwa [inst2_rL, inst2_rR] at h
 
 end LeanProofs.IPRA.Combinatorics.CatalanPowers

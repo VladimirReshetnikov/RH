@@ -99,8 +99,7 @@ theorem ev_id {a y : PTm k} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hy : Γ �
     Γ ⊢[PRAAx] dg a y (idc a) ≐ y := by
   have e : inst2 idT y (zero : PTm k) = y := by simp [inst2, idT]
   have r := ev_curry_of_lt idT (p := (zero : PTm k)) ha hy (by rw [e]; exact hy)
-  rw [e] at r
-  exact r
+  rwa [e] at r
 
 /-- `ev(g ∘ f, j) = ev(g, ev(f, j))` for `j < a`. -/
 theorem ev_comp {a b d g f j : PTm k} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))

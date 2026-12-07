@@ -109,8 +109,7 @@ theorem sum_perm_id {N x : PTm n} (hr : Γ ⊢[PRAAx] rangeAll S N x)
     (hinv : Γ ⊢[PRAAx] invAll S τ N x) (hret : Γ ⊢[PRAAx] retAll S τ N x) :
     Γ ⊢[PRAAx] ap2 (sumF S) N x ≐ ap2 (sumF (var 0 : PTm 2)) N x := by
   have h := sum_perm (F := (var 0 : PTm 2)) hr hinv hret
-  rw [FS_id] at h
-  exact h
+  rwa [FS_id] at h
 
 end Perm
 

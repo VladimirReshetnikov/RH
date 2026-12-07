@@ -265,8 +265,7 @@ theorem crt_coprime {K y : PTm n} (hH : Γ ⊢[PRAAx] H mB K y ≐ zero) :
 theorem crt_coprime_at {K y i : PTm n} (hH : Γ ⊢[PRAAx] H mB K y ≐ zero) (hi : Γ ⊢[PRAAx] lt i K) :
     Γ ⊢[PRAAx] rem (X mB aB K y) (succ (inst2 mB i y)) ≐ rem (inst2 aB i y) (succ (inst2 mB i y)) := by
   have h := solution_at mB aB (crt_coprime mB aB hH).andE₁ hi
-  rw [mS_at] at h
-  exact h
+  rwa [mS_at] at h
 
 end Step
 

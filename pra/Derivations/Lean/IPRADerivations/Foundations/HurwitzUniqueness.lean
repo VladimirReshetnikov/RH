@@ -75,8 +75,7 @@ theorem square_unique {y : PTm 2}
       step := fun n x => by rw [inst2_hwB]; exact hy n x
       step' := fun n x => by rw [inst2_factB, inst2_hwB]; exact (hw_fact n x).eqSymm
       tri := fun h => by rw [inst2_hwB, inst2_hwB]; exact hw_congr₂ y y factB factB h h } n x
-  rw [inst2_factB] at u
-  exact u
+  rwa [inst2_factB] at u
 
 /-! ## `Y' = A ⋆ Y` with `A_j = 1` -/
 
@@ -89,7 +88,6 @@ theorem bell_unique {y : PTm 2}
   have u := hurwitz_linear_unique (Γ := Γ) (A := oneB) (y := y) (y' := bellB)
     (fun x => by rw [inst2_bellB]; exact (h₀ x).eqTrans bell_zero.eqSymm) hy
     (fun n x => by rw [inst2_bellB]; exact (hw_one_bell n x).eqSymm) n x
-  rw [inst2_bellB] at u
-  exact u
+  rwa [inst2_bellB] at u
 
 end LeanProofs.IPRA.Foundations.HurwitzUniqueness

@@ -72,15 +72,13 @@ theorem local_yoneda_rep (L : C.Laws) {B x f : PTm n}
     Γ ⊢[PRAAx] C.eqv x B (al α B A x f)
       (C.comp x A B (al α B A A (C.id1 A)) f) := by
   have h := local_yoneda L (rep_laws L) N hA hf
-  rw [rep_sim, rep_ac] at h
-  exact h
+  rwa [rep_sim, rep_ac] at h
 
 theorem local_yoneda_rep_arrow (L : C.Laws) {B : PTm n}
     (N : AtLaws C (rep C) α Γ B A)
     (hA : Γ ⊢[PRAAx] C.obj A) :
     Γ ⊢[PRAAx] C.hom A B (al α B A A (C.id1 A)) := by
   have h := local_yoneda_element L N hA
-  rw [rep_car] at h
-  exact h
+  rwa [rep_car] at h
 
 end LeanProofs.IPRA.Foundations.Category.LocalYoneda

@@ -175,8 +175,7 @@ theorem col_step {M N y x : PTm n} (hK : Γ ⊢[PRAAx] coll c g N x ≐ zero) (i
       -- the collisions of `M` vanish
       have hrow : Δ' ⊢[PRAAx] ap2 (sumF (clB c g)) M (pairT M x) ≐ zero := by
         have t := term_zero (rowCB c g) (hM.wk.wk : Δ' ⊢[PRAAx] lt M N) hK.wk.wk.wk
-        rw [inst2_rowCB] at t
-        exact t
+        rwa [inst2_rowCB] at t
       -- so the earlier part of the column vanishes
       have hz : Δ' ⊢[PRAAx] ap2 (sumF (colB (eB c g))) M (pairT y x) ≐ zero := by
         refine (sum_congr_bounded _ (zero : PTm 2) _ (pairT y x) M (.allI (.impI ?_))).eqTrans (sum_zeroB _ _)

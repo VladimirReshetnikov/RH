@@ -87,8 +87,7 @@ theorem hi2 {m : ℕ} {Θ : List (Fm PTm m)} (a t x : PTm m) (h : Θ ⊢[PRAAx] 
 theorem midLo {m : ℕ} {Θ : List (Fm PTm m)} (a t x : PTm m) (h : Θ ⊢[PRAAx] cAt cc a t x ≐ zero) :
     Θ ⊢[PRAAx] I3 CLo a (succ t) x := by
   rw [I3_CLo]
-  rw [cAt_cc] at h
-  exact h
+  rwa [cAt_cc] at h
 
 theorem midHi {m : ℕ} {Θ : List (Fm PTm m)} (a t x d : PTm m) (h : Θ ⊢[PRAAx] cAt cc a t x ≐ succ d) :
     Θ ⊢[PRAAx] I3 CHi a (succ t) x := by

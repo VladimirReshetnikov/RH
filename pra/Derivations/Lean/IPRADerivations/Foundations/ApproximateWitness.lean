@@ -55,8 +55,7 @@ theorem attaining_succ (score : PTm 2) (K x : PTm n) :
         monus (succ K) (attaining score K x) := by
     ipra_ind_simp [attainingStep, step_score, subst_ap2, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 private abbrev attainingFormula (score : PTm 2) : Fm PTm 2 :=
   le (attaining score (var 0) (var 1)) (var 0) ⋏

@@ -180,8 +180,7 @@ theorem row_zero (p : PTm k) :
   have h := rec2_zero (Γ := Γ) I.base I.step p
   have e : Syn.subst ![p] I.base = code I.t0 (I.bd (I.h p) p) two p := by
     simp [Instance.base]
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem row_succ (j p : PTm k) :
     Γ ⊢[PRAAx] I.row (succ j) p ≐
@@ -190,8 +189,7 @@ theorem row_succ (j p : PTm k) :
   have e : Syn.subst ![j, ap2 (rec2 I.base I.step) j p, p] I.step =
       code I.tb (I.bd (monus (I.h p) (succ j)) p) two (pairT j (pairT (I.row j p) p)) := by
     simp [Instance.step, Instance.row]
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 theorem t0_at (a p : PTm k) : inst2 I.t0 a p = sg (I.g (I.h p) a p) := by
   show Syn.subst ![a, p] I.t0 = _

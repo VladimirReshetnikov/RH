@@ -121,8 +121,7 @@ def vrec (S : Step m k) (i : Fin m) (y : PTm n) (init : Fin m → PTm n) (xs : F
 
 theorem code_zero (S : Step m k) (c : PTm n) (xs : Fin k → PTm n) : Γ ⊢[PRAAx] code S zero c xs ≐ c := by
   have h := rec_zero (Γ := Γ) (var 0 : PTm (k + 1)) (stepTm S) (Fin.cases c xs : Fin (k + 1) → PTm n)
-  rw [Syn.subst_var] at h
-  exact h
+  rwa [Syn.subst_var] at h
 
 theorem code_succ (S : Step m k) (y c : PTm n) (xs : Fin k → PTm n) :
     Γ ⊢[PRAAx] code S (succ y) c xs ≐ tup fun i => S.fn y (fun l => prj l (code S y c xs)) xs i := by

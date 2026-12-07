@@ -194,16 +194,14 @@ theorem yoneda_rep (L : C.Laws) {α : PTm 4} (N : NatLaws C (rep C) α) {B A x f
     (hA : Γ ⊢[PRAAx] C.obj A) (hf : Γ ⊢[PRAAx] C.hom x A f) :
     Γ ⊢[PRAAx] C.eqv x B (al α B A x f) (C.comp x A B (al α B A A (C.id1 A)) f) := by
   have y := yoneda (Γ := Γ) L (rep_laws L) N (p := B) hA hf
-  rw [rep_sim, rep_ac] at y
-  exact y
+  rwa [rep_sim, rep_ac] at y
 
 /-- The inducing arrow `α(A, 1_A) : A → B`. -/
 theorem yoneda_rep_arrow (L : C.Laws) {α : PTm 4} (N : NatLaws C (rep C) α) {B A : PTm n}
     (hB : Γ ⊢[PRAAx] C.obj B) (hA : Γ ⊢[PRAAx] C.obj A) :
     Γ ⊢[PRAAx] C.hom A B (al α B A A (C.id1 A)) := by
   have h := yoneda_element (Γ := Γ) (F := rep C) L N (p := B) (by rw [rep_par]; exact hB) hA
-  rw [rep_car] at h
-  exact h
+  rwa [rep_car] at h
 
 end Rep
 

@@ -79,8 +79,7 @@ private theorem stack_step_at (values : PTm 2) (N previous x : PTm n) :
 theorem stack_succ (values : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] stack values (succ N) x ≐ pairT (inst2 values N x) (stack values N x) := by
   have h := rec2_succ (Γ := Γ) zero (stackStep values) N x
-  rw [stack_step_at] at h
-  exact h
+  rwa [stack_step_at] at h
 
 /-- A length and a reverse list constitute the sequence code. -/
 def sequence (values : PTm 2) (N x : PTm n) : PTm n := pairT N (stack values N x)

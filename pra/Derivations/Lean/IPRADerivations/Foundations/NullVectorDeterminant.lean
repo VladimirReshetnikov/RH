@@ -98,7 +98,6 @@ theorem norm_vanish_unit {k : ℕ} {M : Mat k n} {v : Vec k n}
   have e₁ := ZT.toZ_eq hi
   refine ZT.derive ?_
   simp only [ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_zero, Nat.cast_one] at e e₁ ⊢
-  rw [e₁, _root_.one_mul] at e
-  exact e
+  rwa [e₁, _root_.one_mul] at e
 
 end LeanProofs.IPRA.Foundations.NullVectorDeterminant

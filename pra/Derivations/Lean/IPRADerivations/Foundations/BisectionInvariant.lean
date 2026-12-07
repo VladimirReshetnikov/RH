@@ -228,8 +228,7 @@ theorem bisection_at (hLoQF : Lo.QF) (hHiQF : Hi.QF)
   have e : (BInv Lo Hi (Run init (bStep c) (var 0) (Syn.shift x)) (var 0) (Syn.shift x)
       (Syn.shift W)).subst (Syn.inst t) = BInv Lo Hi (Run init (bStep c) t x) t x W := by
     simp [subst_I3]
-  rw [e] at a
-  exact a
+  rwa [e] at a
 
 end Invariant
 

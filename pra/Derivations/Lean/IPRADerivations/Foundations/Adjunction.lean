@@ -585,8 +585,7 @@ theorem galois_phi {x y : PTm n} (h : Γ ⊢[PRAAx] le (two * x) y) :
   have r := phi_hom natLe_laws hlf_laws galois_laws hx hf
   rw [natLe_hom] at r
   have e : galois.R.o y = half y := hlf_o y
-  rw [e] at r
-  exact r
+  rwa [e] at r
 
 /-- `x ≤ ⌊y / 2⌋ → 2x ≤ y`: the typing of `Ψ` for this adjunction. -/
 theorem galois_psi {x y : PTm n} (h : Γ ⊢[PRAAx] le x (half y)) :
@@ -599,8 +598,7 @@ theorem galois_psi {x y : PTm n} (h : Γ ⊢[PRAAx] le x (half y)) :
   have r := psi_hom natLe_laws dbl_laws galois_laws hy hg
   rw [natLe_hom] at r
   have e : galois.L.o x = two * x := dbl_o x
-  rw [e] at r
-  exact r
+  rwa [e] at r
 
 /-- The Galois connection as one closed sentence of iPRA: for all `x`, `y`,
 `(2x ≤ y → x ≤ ⌊y / 2⌋) ∧ (x ≤ ⌊y / 2⌋ → 2x ≤ y)`. Variables: `0 = x`, `1 = y`. -/

@@ -51,8 +51,7 @@ theorem sh_at (K m c : PTm n) :
       cyc m (succ K) * bell (c + succ K) := by
   rw [inst2_shiftBody]
   have a := act_at (Γ := Γ) bellB (succ K) m c zero
-  rw [inst2_bellB] at a
-  exact a
+  rwa [inst2_bellB] at a
 
 /-- The middle terms at `t + (N − m)` and at `N − m` are congruent. -/
 theorem mid_pt {t m N K : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
