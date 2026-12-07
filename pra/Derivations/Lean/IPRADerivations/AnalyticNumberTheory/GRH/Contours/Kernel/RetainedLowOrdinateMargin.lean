@@ -61,7 +61,6 @@ private theorem real_near (q o S j t : PTm n) (hq : Γ ⊢[PRAAx] le one q) (ho 
     (ht : Γ ⊢[PRAAx] le (RetainedRealAxisCenter.centerClock q) t) :
     Γ ⊢[PRAAx] lower (center t q o zero S (num 8) j) one (num 8*q) := by
   let D := num 4*q
-  let L := lipschitz q zero
   let R := rate q
   let a : PTm n := centeredVertex zero one zero one zero
   let b := centeredVertex zero S (num 8) S j

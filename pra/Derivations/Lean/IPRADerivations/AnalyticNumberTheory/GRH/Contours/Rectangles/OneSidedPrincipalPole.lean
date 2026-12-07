@@ -133,7 +133,6 @@ theorem split_principal_smoothing_residues {ι : Type*} (s : Finset ι) (α : ι
     let K := smoothingKernel y (y+h) h
     rectIntegral (fun z => phi s α lead 1 z*K z) σ 2 (-T) T =
       ((2 : ℂ)*Real.pi*I)*((y+h/2 : ℝ)-∑ i ∈ crossed s α σ 2 (-T) T, K (α i)) := by
-  let K := smoothingKernel y (y+h) h
   have hbox : region σ 2 (-T) T ⊆ {z : ℂ | 0 < z.re} := by
     intro z hz
     have hs := (mem_reProdIm.1 hz).1.1

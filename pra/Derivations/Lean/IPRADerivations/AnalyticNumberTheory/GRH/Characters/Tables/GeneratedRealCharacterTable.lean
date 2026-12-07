@@ -146,7 +146,6 @@ private theorem unit_carry_at (q o r : PTm n) (ho : Γ ⊢[PRAAx] lt o (count q)
     let u := inst2 gaUnitB r q
     Γ ⊢[PRAAx] (inst2 positiveBody r t ≐ u*inst2 positiveBody r t) ⋏
       (inst2 negativeBody r t ≐ u*inst2 negativeBody r t) := by
-  let t := pairT q o
   let u := inst2 gaUnitB r q
   refine .orE (eq_or_ne (gcd r q) one) ?_ ?_
   · let Δ := (gcd r q ≐ one) :: Γ

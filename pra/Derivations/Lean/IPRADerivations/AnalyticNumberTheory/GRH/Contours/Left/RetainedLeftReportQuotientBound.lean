@@ -52,7 +52,6 @@ theorem prescribed_stage_lower_bound (q J L : PTm n)
     Γ ⊢[PRAAx] le (num 1624) (prescribedStage q J L) := by
   let B := majorantBits q J
   let G := binaryLength (num 128*L)
-  let K := prescribedStage q J L
   have powL : Γ ⊢[PRAAx] le (pw two (num 7)) (num 128*L) :=
     le_congr ((Common.mul_one_right (num 128)).eqTrans (pw_numeral 2 7).eqSymm) (.eqRefl _)
       (mul_le_mul_left (num 128) hL)

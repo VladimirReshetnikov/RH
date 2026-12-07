@@ -85,7 +85,6 @@ theorem trace_divides (m i : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
 
 theorem level_decomposition (q m i : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] q*m ≐ trT i m*level q m i := by
-  let r := trT i m
   have hr := Common.pos_of_one_le (trace_positive m i hm)
   have h := trace_divides m i hm
   exact eq_of_dvd' hr (dvd_congr (mul_comm m q) (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_mul' hr q h))

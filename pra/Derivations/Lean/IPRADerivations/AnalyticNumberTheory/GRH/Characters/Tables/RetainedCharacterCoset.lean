@@ -87,7 +87,6 @@ private theorem no_two_indices (f : PTm 2) (q u H x i j : PTm n)
     (hij : Γ ⊢[PRAAx] lt i j) (hj : Γ ⊢[PRAAx] lt j (firstReturn f q u H))
     (hai : Γ ⊢[PRAAx] member f H (representative q u x i))
     (haj : Γ ⊢[PRAAx] member f H (representative q u x j)) : Γ ⊢[PRAAx] Fm.bot := by
-  let k := firstReturn f q u H
   let r := monus j i
   have e := representative_difference q u x i j hq (le_of_lt hij)
     (le_trans (le_of_lt hj) (k_le_totient f q u H hq hu hid hp hc))

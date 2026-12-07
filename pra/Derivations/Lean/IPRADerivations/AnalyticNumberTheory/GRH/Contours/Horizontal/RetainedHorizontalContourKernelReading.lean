@@ -236,7 +236,6 @@ theorem row_weight_error (p y h x S a b : PTm n) (e : Fin n → ℕ)
   let s := termValue S e
   let t := imaginaryArgument (termValue a e) (termValue b e) s
   let z := horizontalPoint (termValue x e) s (termValue a e) (termValue b e)
-  let Y := termValue y e+termValue h e
   let D := (termValue h e : ℂ)*z*(z+1)
   let d := (termValue h e : ℝ)*t^2
   have ht₀ : t ≠ 0 := div_ne_zero

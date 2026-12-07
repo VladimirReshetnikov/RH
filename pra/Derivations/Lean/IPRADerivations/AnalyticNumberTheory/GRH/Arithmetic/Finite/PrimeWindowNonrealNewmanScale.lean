@@ -25,7 +25,6 @@ theorem threshold_power_bound (q A : PTm n)
     (hA : Γ ⊢[PRAAx] le (num 512) A)
     (hG : Γ ⊢[PRAAx] le (growthRadius q one) A) :
     Γ ⊢[PRAAx] le (threshold q) (pw A (num 21)) := by
-  let g := growthRadius q one
   let R := inverseRadius q
   let H := derivativeCap q
   let L := comparisonCap q

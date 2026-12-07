@@ -80,7 +80,6 @@ theorem scheduled_bound (M k o J f S H i r : PTm n)
       (derivativeCap M) one := by
   let P := pw M k
   let Q := M*M
-  let R := outerNumerator J
   let B := curvature P J
   let C := tableAt P o J f (coefficientPrecisionFor P J f)
   let m := succ B

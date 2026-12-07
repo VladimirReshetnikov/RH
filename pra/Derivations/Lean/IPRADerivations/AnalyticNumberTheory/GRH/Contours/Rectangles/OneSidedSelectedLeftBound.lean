@@ -101,7 +101,6 @@ theorem select_weighted_phi_bound {ι β : Type*} [DecidableEq ι]
           2800*(∑ b ∈ bins, weight b*Real.log (1600*(q : ℝ)*(index b+8)^2)) := by
   dsimp only
   let N := meshDivisions s.card J Y
-  let η := safetyRadius s.card
   let d := fun b => Real.log (1600*(q : ℝ)*(index b+8)^2)
   have hd (b : β) (_ : b ∈ bins) : 1 ≤ d b := by
     have q1 : (1 : ℝ) ≤ q := by exact_mod_cast hq

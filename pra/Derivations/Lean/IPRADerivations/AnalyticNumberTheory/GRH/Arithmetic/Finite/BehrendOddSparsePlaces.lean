@@ -43,7 +43,6 @@ theorem odd_prime_sparse (ℓ L i j N H q0 d s r t v : PTm n)
     le_congr (.eqRefl _) (mul_comm _ _)
       (Common.mul_le_mul (add_le_add₂ ellBound (le_refl one)) (le_trans eBound double))
   ipra_enter [hh]
-  let both := signedRatio ℓ i (entry P r) (entry P t) D ⋏ signedRatio ℓ j (entry P r) (entry P v) D
   have pow := odd_prime_power_one ℓ i j N H q0 d s r t v ℓLarge.wk odd.wk
     qPos.wk fourDiv.wk hH.wk hi.wk hij.wk hj.wk room.wk hr.wk ht.wk hv.wk hh.andE₁ hh.andE₂
   exact le_lt_absurd _ (le_trans (short_even_power_bound ℓ i s ℓLarge.wk odd.wk hi.wk pow) upper.wk) size.wk

@@ -213,7 +213,6 @@ theorem physical_factor_bound (c R p i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length
   let A := radiusNumerator R a
   let B := radiusDenominator R
   let u := radiusPoint B A
-  let s := entry (slopesAt c R) i
   let z := normalizedQueryAt c R p
   let d : PTm n := num 20
   have hA := radius_numerator_positive (Γ := Γ) R a

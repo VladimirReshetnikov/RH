@@ -51,7 +51,6 @@ private theorem factor_read (M i : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   let x := abscissa M i
   let a := realCode i
   let m2 := M*M
-  let d := denominator M i
   have hm2 := positive_product M M hM hM
   have hx := ofGaussian_represents (Γ := Γ) a M hM
   have hneg := qnegative_represents (qmul x x) (ComplexLogarithmRemainder.mul a a) m2

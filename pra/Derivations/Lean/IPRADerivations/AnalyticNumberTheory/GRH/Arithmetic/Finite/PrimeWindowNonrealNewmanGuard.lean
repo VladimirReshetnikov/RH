@@ -127,7 +127,6 @@ theorem uniform_guard (q o r J k z X : PTm n)
   let w := shiftedPoint J E
   let F := scheduled q o J k z
   let W := scheduled q o J k w
-  let D := GaussianRationalHornerDerivative.evaluate (scheduledBuffer q o J k) z
   have hE : Γ ⊢[PRAAx] le one E := Common.one_le_succ _
   have hL : Γ ⊢[PRAAx] le one L := le_add_right _ _
   have hR : Γ ⊢[PRAAx] le one R :=
