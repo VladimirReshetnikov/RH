@@ -1,5 +1,6 @@
 import IPRADerivations.Foundations.BoundedSyntax
 import IPRADerivations.Foundations.BoundedSelection
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The least even natural number in a bounded interval
@@ -119,10 +120,7 @@ def noEven (a b : PTm n) : Fm PTm n :=
 theorem noEven_at {a b i : PTm n} (h : Γ ⊢[PRAAx] noEven a b)
     (hi : Γ ⊢[PRAAx] lt i b) (ha : Γ ⊢[PRAAx] le a i) :
     Γ ⊢[PRAAx] neg (par i ≐ zero) := by
-  have e := Prf.allE i h
-  have r : Γ ⊢[PRAAx] lt i b ⟶ le a i ⟶ neg (par i ≐ zero) := by
-    simpa [noEven] using e
-  exact .impE (.impE r hi) ha
+  ipra_elim h at i with [hi, ha] using [noEven]
 
 theorem failure_of_no_even {a b : PTm n} (h : Γ ⊢[PRAAx] noEven a b) :
     Γ ⊢[PRAAx] least a b ≐ b := by
@@ -132,13 +130,9 @@ theorem failure_of_no_even {a b : PTm n} (h : Γ ⊢[PRAAx] noEven a b) :
 
 theorem no_even_of_failure {a b : PTm n} (h : Γ ⊢[PRAAx] least a b ≐ b) :
     Γ ⊢[PRAAx] noEven a b := by
-  refine .allI (.impI (.impI ?_))
-  have hs := h.shift
-  simp only [Fm.shift, Fm.subst_eq, subst_least] at hs
-  have hi : (le (Syn.shift a) (var 0) :: lt (var 0) (Syn.shift b) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (least (Syn.shift a) (Syn.shift b)) :=
-    lt_congr (.eqRefl _) hs.wk.wk.eqSymm Prf.hyp1
-  exact no_earlier_even hi Prf.hyp0
+  unfold noEven
+  ipra_enter [hi, ha] with [h]
+  exact no_earlier_even (lt_congr (.eqRefl _) h.eqSymm hi) ha
 
 theorem failure_iff (a b : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (least a b ≐ b) (noEven a b) :=
@@ -147,10 +141,9 @@ theorem failure_iff (a b : PTm n) :
 theorem empty_interval {a b : PTm n} (h : Γ ⊢[PRAAx] le b a) :
     Γ ⊢[PRAAx] least a b ≐ b := by
   apply failure_of_no_even
-  refine .allI (.impI (.impI ?_))
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift b) (Syn.shift a) :=
-    Order.shift_le h
-  exact le_lt_absurd _ (le_trans shifted.wk.wk Prf.hyp0) Prf.hyp1
+  unfold noEven
+  ipra_enter [hi, ha] with [h]
+  exact le_lt_absurd _ (le_trans h ha) hi
 
 /-- Full concrete interval specification, including the failure convention. -/
 def specification (a b : PTm n) : Fm PTm n :=
@@ -162,13 +155,8 @@ def specification (a b : PTm n) : Fm PTm n :=
 
 theorem least_even (a b : PTm n) : Γ ⊢[PRAAx] specification a b := by
   refine .andI (least_bound a b) (.andI (.impI (least_found Prf.hyp0)) (.andI ?_ (failure_iff a b)))
-  refine .allI (.impI (.impI ?_))
-  have hi : (le (Syn.shift a) (var 0) :: lt (var 0) (Syn.shift (least a b)) :: Γ.map Fm.shift)
-      ⊢[PRAAx] lt (var 0) (least (Syn.shift a) (Syn.shift b)) := by
-    simpa only [Syn.shift, subst_least] using
-      (Prf.hyp1 (Ax := PRAAx) (Γ := Γ.map Fm.shift)
-        (φ := lt (var 0) (Syn.shift (least a b))) (ψ := le (Syn.shift a) (var 0)))
-  exact earlier_odd hi Prf.hyp0
+  ipra_enter [hi, ha]
+  exact earlier_odd hi ha
 
 theorem least_even_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 (specification (var 0) (var 1)) :=
