@@ -2,7 +2,10 @@ import IPRADerivations.Foundations.FiniteAMGM
 import IPRADerivations.Combinatorics.CoefficientLogConcave
 import IPRADerivations.Probability.Variance
 import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.RewriteTactics
 
 /-!
@@ -34,8 +37,6 @@ where `L_i = ∏_{j ≠ i} (a_j + b_j)` is the leave-one-out product:
   `m^m ∏ b · P^m ≤ y^m P` and `x + y = m P`, by the decidable comparison of `x Q` with `E y` (no
   roots): in the first case `x (E + Q) ≤ E m P`, in the second `y (E + Q) ≤ Q m P`.
 -/
-
-set_option linter.unusedSimpArgs false
 
 namespace LeanProofs.IPRA.Geometry.BoxProduct
 
@@ -78,15 +79,6 @@ theorem prod_mul (f g : PTm 2) (N x : PTm n) :
 
 /-! ## The leave-one-out product -/
 
-private theorem inst2_v0 (a b : PTm n) : inst2 (var 0) a b = a := by simp [inst2]
-private theorem inst2_fst1 (a b : PTm n) : inst2 (fstT (var 1)) a b = fstT b := by simp [inst2]
-private theorem inst2_snd1 (a b : PTm n) : inst2 (sndT (var 1)) a b = sndT b := by simp [inst2]
-private theorem inst2_one (a b : PTm n) : inst2 one a b = one := by simp [inst2]
-private theorem inst2_eqb (p q : PTm 2) (a b : PTm n) :
-    inst2 (eqb p q) a b = eqb (inst2 p a b) (inst2 q a b) := by simp [inst2]
-private theorem inst2_pair (p q : PTm 2) (a b : PTm n) :
-    inst2 (pairT p q) a b = pairT (inst2 p a b) (inst2 q a b) := by simp [inst2]
-
 section LeaveOneOut
 
 variable (c : PTm 2)
@@ -97,24 +89,21 @@ def lB : PTm 2 :=
 
 theorem l_at (j i x : PTm n) :
     Γ ⊢[PRAAx] inst2 (lB c) j (pairT i x) ≐ pw (inst2 c j x) (monus one (eqb i j)) := by
-  simp only [lB, pw, inst2_ap2, inst2_monus, inst2_one, inst2_eqb, inst2_sub2,
-    inst2_fst1, inst2_snd1, inst2_v0]
-  ipra_congr! with [fst_pair i x, snd_pair i x]
+  ipra_eval [lB, pw, inst2_sub2]
+  exact congrPw (congrInst2 c (.eqRefl _) (snd_pair i x)) (.eqRefl _)
 
 /-- The leave-one-out product `∏_{j<N, j≠i} c_j`. -/
 abbrev LO (N i x : PTm n) : PTm n := ap2 (prodF (lB c)) N (pairT i x)
 
 /-- A factor different from the omitted one. -/
 theorem l_keep {j i x : PTm n} (h : Γ ⊢[PRAAx] eqb i j ≐ zero) :
-    Γ ⊢[PRAAx] inst2 (lB c) j (pairT i x) ≐ inst2 c j x :=
-  (l_at c j i x).eqTrans ((congrPw (.eqRefl _)
-    ((congrMonus (.eqRefl _) h).eqTrans (monus_zero one))).eqTrans (pw_one _))
+    Γ ⊢[PRAAx] inst2 (lB c) j (pairT i x) ≐ inst2 c j x := by
+  ipra_rw [l_at, h, monus_zero, pw_one]
 
 /-- The omitted factor. -/
 theorem l_drop {j i x : PTm n} (h : Γ ⊢[PRAAx] i ≐ j) :
-    Γ ⊢[PRAAx] inst2 (lB c) j (pairT i x) ≐ one :=
-  (l_at c j i x).eqTrans ((congrPw (.eqRefl _)
-    ((congrMonus (.eqRefl _) (eqb_of_eq h)).eqTrans (monus_self one))).eqTrans (pw_zero _))
+    Γ ⊢[PRAAx] inst2 (lB c) j (pairT i x) ≐ one := by
+  ipra_rw [l_at, eqb_of_eq h, monus_self, pw_zero]
 
 /-- The step of `lo_all`, in any context. -/
 theorem lo_step {N i x : PTm n}
@@ -122,19 +111,16 @@ theorem lo_step {N i x : PTm n}
     (ihB : Γ ⊢[PRAAx] lt i N ⟶ (LO c N i x * inst2 c i x ≐ ap2 (prodF c) N x)) :
     Γ ⊢[PRAAx] (le (succ N) i ⟶ (LO c (succ N) i x ≐ ap2 (prodF c) (succ N) x)) ⋏
       (lt i (succ N) ⟶ (LO c (succ N) i x * inst2 c i x ≐ ap2 (prodF c) (succ N) x)) := by
-  refine .andI (.impI ?_) (.impI ?_)
-  · have hlt : (le (succ N) i :: Γ) ⊢[PRAAx] lt N i := Prf.hyp0
+  refine .andI ?_ ?_
+  · ipra_enter [hlt] with [ihA]
     ipra_rw! [prod_succ'' (lB c) N (pairT i x), l_keep c (eqb_zero_of_gt hlt),
-      prod_succ'' c N x, Prf.impE ihA.wk (le_trans (le_succ_self N) hlt)]
-  · have hle : (lt i (succ N) :: Γ) ⊢[PRAAx] le i N := le_of_lt_succ Prf.hyp0
-    refine .orE (lt_or_eq_of_le hle) ?_ ?_
-    · have hlt : (lt i N :: lt i (succ N) :: Γ) ⊢[PRAAx] lt i N := Prf.hyp0
-      ipra_rw [prod_succ'' (lB c) N (pairT i x), l_keep c (eqb_zero_of_lt hlt), prod_succ'' c N x]
-      ipra_lc natEq (Prf.impE ihB.wk.wk hlt) * 𝔞 (inst2 c N x)
-    · have hi : ((i ≐ N) :: lt i (succ N) :: Γ) ⊢[PRAAx] i ≐ N := Prf.hyp0
-      ipra_rw! [prod_succ'' (lB c) N (pairT i x), l_drop c hi, prod_succ'' c N x,
-        Prf.impE ihA.wk.wk (le_congr (.eqRefl _) hi.eqSymm (le_refl N)),
-        congrInst2 c hi (.eqRefl x)]
+      prod_succ'' c N x, Prf.impE ihA (le_trans (le_succ_self N) hlt)]
+  · ipra_enter [hle] with [ihA, ihB]
+    ipra_cases (lt_or_eq_of_le (le_of_lt_succ hle)) as [hlt, hi] with [ihA, ihB]
+    · ipra_rw [prod_succ'' (lB c) N (pairT i x), l_keep c (eqb_zero_of_lt hlt), prod_succ'' c N x]
+      ipra_lc natEq (Prf.impE ihB hlt) * 𝔞 (inst2 c N x)
+    · ipra_rw! [prod_succ'' (lB c) N (pairT i x), l_drop c hi, prod_succ'' c N x,
+        Prf.impE ihA (le_congr (.eqRefl _) hi.eqSymm (le_refl N)), congrInst2 c hi (.eqRefl x)]
 
 /-- The induction formula of `lo_all`; variable `0` is the upper limit. -/
 abbrev loF (i x : PTm n) : Fm PTm (n + 1) :=
@@ -147,25 +133,10 @@ abbrev loF (i x : PTm n) : Fm PTm (n + 1) :=
 theorem lo_all (N i x : PTm n) :
     Γ ⊢[PRAAx] (le N i ⟶ (LO c N i x ≐ ap2 (prodF c) N x)) ⋏
       (lt i N ⟶ (LO c N i x * inst2 c i x ≐ ap2 (prodF c) N x)) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (loF c i x) := by
-    refine PRA.qfInd _ ⟨⟨le_QF _ _, trivial⟩, ⟨lt_QF _ _, trivial⟩⟩ ?_ ?_
-    · have b : Γ ⊢[PRAAx] (le zero i ⟶ (LO c zero i x ≐ ap2 (prodF c) zero x)) ⋏
-          (lt i zero ⟶ (LO c zero i x * inst2 c i x ≐ ap2 (prodF c) zero x)) :=
-        .andI (.impI ((prod_zero _ _).eqTrans (prod_zero _ _).eqSymm))
-          (.impI (lt_zero_absurd _ Prf.hyp0))
-      simpa [subst_inst2] using b
-    · have st : (loF c i x :: Γ.map Fm.shift) ⊢[PRAAx]
-          (le (succ (var 0)) (Syn.shift i) ⟶
-              (LO c (succ (var 0)) (Syn.shift i) (Syn.shift x) ≐
-                ap2 (prodF c) (succ (var 0)) (Syn.shift x))) ⋏
-            (lt (Syn.shift i) (succ (var 0)) ⟶
-              (LO c (succ (var 0)) (Syn.shift i) (Syn.shift x) *
-                  inst2 c (Syn.shift i) (Syn.shift x) ≐
-                ap2 (prodF c) (succ (var 0)) (Syn.shift x))) :=
-        lo_step c (Prf.andE₁ Prf.hyp0) (Prf.andE₂ Prf.hyp0)
-      simpa [subst_repl_shift, Syn.repl_zero, subst_inst2] using st
-  have h2 := Prf.allE N hall
-  simpa [Syn.subst_inst_shift, Syn.inst_zero, subst_inst2] using h2
+  ipra_induct N (⟨⟨le_QF _ _, trivial⟩, ⟨lt_QF _ _, trivial⟩⟩) using [subst_inst2, shift_pair]
+  · exact .andI (.impI (by ipra_rw [prod_zero, prod_zero])) (.impI (lt_zero_absurd _ Prf.hyp0))
+  · rw [show Syn.shift (inst2 c i x) = inst2 c (Syn.shift i) (Syn.shift x) by simp [Syn.shift, subst_inst2]]
+    exact lo_step c (Prf.andE₁ Prf.hyp0) (Prf.andE₂ Prf.hyp0)
 
 /-- `L_i c_i = ∏_{j<N} c_j` for `i < N`. -/
 theorem lo_mul {N i x : PTm n} (h : Γ ⊢[PRAAx] lt i N) :
@@ -193,18 +164,16 @@ def PB : PTm 2 := ap2 (prodF c) (fstT (var 1)) (sndT (var 1))
 
 theorem fam_at (i m x : PTm n) :
     Γ ⊢[PRAAx] inst2 (fam c g) i (pairT m x) ≐ inst2 g i x * LO c m i x := by
-  simp only [fam, LO, inst2_mul, inst2_sub2, inst2_ap2, inst2_pair,
-    inst2_fst1, inst2_snd1, inst2_v0]
-  ipra_congr! with [fst_pair m x, snd_pair m x]
+  ipra_eval [fam, LO, inst2_sub2]
+  exact congrMul (congrInst2 g (.eqRefl _) (snd_pair m x)) (.eqRefl _)
 
 theorem gP_at (i m x : PTm n) : Γ ⊢[PRAAx] inst2 (gP g) i (pairT m x) ≐ inst2 g i x := by
-  simp only [gP, inst2_sub2, inst2_v0, inst2_snd1]
-  ipra_congr! with [snd_pair m x]
+  ipra_eval [gP, inst2_sub2]
+  exact congrInst2 g (.eqRefl _) (snd_pair m x)
 
 theorem PB_at (i m x : PTm n) :
     Γ ⊢[PRAAx] inst2 (PB c) i (pairT m x) ≐ ap2 (prodF c) m x := by
-  simp only [PB, inst2_ap2, inst2_fst1, inst2_snd1]
-  ipra_congr! with [fst_pair m x, snd_pair m x]
+  ipra_eval [PB]
 
 theorem shift_prod (f : PTm 2) (m x : PTm n) :
     Syn.shift (ap2 (prodF f) m x) = ap2 (prodF f) (Syn.shift m) (Syn.shift x) := by
@@ -215,22 +184,16 @@ theorem prod_fam (m x : PTm n) :
     Γ ⊢[PRAAx] ap2 (prodF (fam c g)) m (pairT m x) * ap2 (prodF c) m x ≐
       ap2 (prodF g) m x * pw (ap2 (prodF c) m x) m := by
   have E₂ : Γ ⊢[PRAAx] ap2 (prodF (gP c)) m (pairT m x) ≐ ap2 (prodF c) m x := by
-    refine prod_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hg] using [shift_pair]
-    exact gP_at c _ _ _
+    ipra_prod_congr; exact gP_at c _ _ _
   have E₃ : Γ ⊢[PRAAx] ap2 (prodF (fam c g * gP c)) m (pairT m x) ≐
       ap2 (prodF (gP g * PB c)) m (pairT m x) := by
-    refine prod_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hi] using [shift_pair, inst2_mul]
-    ipra_rw [fam_at c g (var 0 : PTm (n + 1)) _ _, gP_at c (var 0 : PTm (n + 1)) _ _,
-      gP_at g (var 0 : PTm (n + 1)) _ _, PB_at c (var 0 : PTm (n + 1)) _ _]
+    ipra_prod_congr [hi] using [inst2_mul]
+    ipra_rw [fam_at c g, gP_at c, gP_at g, PB_at c]
     have l := lo_mul c hi (x := Syn.shift x)
     simp only [Syn.shift] at l
     ipra_lc 𝔞 (inst2 g (var 0) (subst (fun i => var i.succ) x)) * natEq l
   have E₅ : Γ ⊢[PRAAx] ap2 (prodF (gP g)) m (pairT m x) ≐ ap2 (prodF g) m x := by
-    refine prod_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hg] using [shift_pair]
-    exact gP_at g _ _ _
+    ipra_prod_congr; exact gP_at g _ _ _
   have E₆ : Γ ⊢[PRAAx] ap2 (prodF (PB c)) m (pairT m x) ≐ pw (ap2 (prodF c) m x) m := by
     refine prod_const_of _ _ _ _ ?_
     ipra_enter [hg] using [shift_pair, shift_prod]
@@ -269,8 +232,8 @@ variable {n₀ x y P Pa Pb E Q : PTm n}
 local notation "𝔪" => succ n₀
 
 theorem k_pos (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) :
-    Γ ⊢[PRAAx] pw 𝔪 𝔪 * pw P 𝔪 ≐ succ (pred (pw 𝔪 𝔪 * pw P 𝔪)) :=
-  pos_mul' (pw_pos' (congrSucc (pred_succ n₀).eqSymm) 𝔪) (pw_pos' hP 𝔪)
+    Γ ⊢[PRAAx] pw 𝔪 𝔪 * pw P 𝔪 ≐ succ (pred (pw 𝔪 𝔪 * pw P 𝔪)) := by
+  ipra_pos [hP]
 
 /-- The case `x Q ≤ E y`. -/
 theorem box_case₁ (hxy : Γ ⊢[PRAAx] x + y ≐ 𝔪 * P)
@@ -280,10 +243,9 @@ theorem box_case₁ (hxy : Γ ⊢[PRAAx] x + y ≐ 𝔪 * P)
   have k₁ : Γ ⊢[PRAAx] le (x * (E + Q)) (E * (𝔪 * P)) := by
     refine le_of_eq_add (d := monus (E * y) (x * Q)) ?_
     ipra_lc natEq (eq_add_of_le c₁) - 𝔞 E * natEq hxy
-  have k₃ : Γ ⊢[PRAAx] le (pw x 𝔪 * pw (E + Q) 𝔪) (pw E 𝔪 * (pw 𝔪 𝔪 * pw P 𝔪)) :=
-    le_congr (pw_mul_base x (E + Q) 𝔪)
-      ((pw_mul_base E (𝔪 * P) 𝔪).eqTrans (congrMul (.eqRefl _) (pw_mul_base 𝔪 P 𝔪)))
-      (pw_le_pw 𝔪 k₁)
+  have k₃ : Γ ⊢[PRAAx] le (pw x 𝔪 * pw (E + Q) 𝔪) (pw E 𝔪 * (pw 𝔪 𝔪 * pw P 𝔪)) := by
+    ipra_rw [← pw_mul_base x (E + Q) 𝔪, ← pw_mul_base 𝔪 P 𝔪, ← pw_mul_base E (𝔪 * P) 𝔪]
+    exact pw_le_pw 𝔪 k₁
   have tot : Γ ⊢[PRAAx] le (pw 𝔪 𝔪 * (Pa * pw P 𝔪) * pw (E + Q) 𝔪)
       (pw E 𝔪 * (pw 𝔪 𝔪 * pw P 𝔪) * P) :=
     le_trans (mul_le_mul_right (pw (E + Q) 𝔪) sA)
@@ -304,10 +266,9 @@ theorem box_case₂ (hxy : Γ ⊢[PRAAx] x + y ≐ 𝔪 * P)
   have k₁ : Γ ⊢[PRAAx] le (y * (E + Q)) (Q * (𝔪 * P)) := by
     refine le_of_eq_add (d := monus (x * Q) (E * y)) ?_
     ipra_lc natEq (eq_add_of_le c₂) - 𝔞 Q * natEq hxy
-  have k₃ : Γ ⊢[PRAAx] le (pw y 𝔪 * pw (E + Q) 𝔪) (pw Q 𝔪 * (pw 𝔪 𝔪 * pw P 𝔪)) :=
-    le_congr (pw_mul_base y (E + Q) 𝔪)
-      ((pw_mul_base Q (𝔪 * P) 𝔪).eqTrans (congrMul (.eqRefl _) (pw_mul_base 𝔪 P 𝔪)))
-      (pw_le_pw 𝔪 k₁)
+  have k₃ : Γ ⊢[PRAAx] le (pw y 𝔪 * pw (E + Q) 𝔪) (pw Q 𝔪 * (pw 𝔪 𝔪 * pw P 𝔪)) := by
+    ipra_rw [← pw_mul_base y (E + Q) 𝔪, ← pw_mul_base 𝔪 P 𝔪, ← pw_mul_base Q (𝔪 * P) 𝔪]
+    exact pw_le_pw 𝔪 k₁
   have tot : Γ ⊢[PRAAx] le (pw Q 𝔪 * Pa * (pw 𝔪 𝔪 * pw P 𝔪 * pw (E + Q) 𝔪))
       (pw Q 𝔪 * (pw 𝔪 𝔪 * pw P 𝔪) * (pw E 𝔪 * P)) :=
     le_trans (mul_le_mul_right (pw 𝔪 𝔪 * pw P 𝔪 * pw (E + Q) 𝔪) H)
@@ -329,13 +290,11 @@ theorem box_alg (hxy : Γ ⊢[PRAAx] x + y ≐ 𝔪 * P)
     (hP : Γ ⊢[PRAAx] P ≐ succ (pred P))
     (H : Γ ⊢[PRAAx] le (pw Q 𝔪 * Pa) (pw E 𝔪 * Pb)) :
     Γ ⊢[PRAAx] le (Pa * pw (E + Q) 𝔪) (pw E 𝔪 * P) := by
-  refine .orE (zero_or_succ Q) ?_ ?_
-  · refine box_case₁ hxy.wk sA.wk hP.wk ?_
-    exact le_congr ((congrMul (.eqRefl x) Prf.hyp0).eqTrans (mul_zero x)).eqSymm (.eqRefl _)
-      (zero_le _)
-  · refine .orE (le_total (x * Q) (E * y)) ?_ ?_
-    · exact box_case₁ hxy.wk.wk sA.wk.wk hP.wk.wk Prf.hyp0
-    · exact box_case₂ hxy.wk.wk sB.wk.wk hP.wk.wk Prf.hyp1 H.wk.wk Prf.hyp0
+  ipra_cases (zero_or_succ Q) as [h0, hQ] with [hxy, sA, sB, hP, H]
+  · exact box_case₁ hxy sA hP (by ipra_rw [h0, mul_zero]; exact zero_le _)
+  · ipra_cases (le_total (x * Q) (E * y)) as [c₁, c₂] with [hxy, sA, sB, hP, hQ, H]
+    · exact box_case₁ hxy sA hP c₁
+    · exact box_case₂ hxy sB hP hQ H c₂
 
 end Algebra
 
@@ -378,17 +337,16 @@ def dB : PTm 2 := fstT (var 1)
 def tB : PTm 2 := sub2 t (var 0) (sndT (var 1))
 
 theorem d_at (i D x : PTm n) : Γ ⊢[PRAAx] inst2 dB i (pairT D x) ≐ D := by
-  simp [inst2, dB]; exact fst_pair _ _
+  ipra_eval [dB]
 
 theorem t_at (i D x : PTm n) : Γ ⊢[PRAAx] inst2 (tB t) i (pairT D x) ≐ inst2 t i x := by
-  simp only [tB, inst2_sub2, inst2_v0, inst2_snd1]
-  ipra_congr! with [snd_pair D x]
+  ipra_eval [tB, inst2_sub2]
+  exact congrInst2 t (.eqRefl _) (snd_pair D x)
 
 /-- The term `D + t_i`. -/
 theorem dt_at (i D x : PTm n) :
     Γ ⊢[PRAAx] inst2 (addBody dB (tB t)) i (pairT D x) ≐ D + inst2 t i x := by
-  rw [inst2_addBody]
-  exact congrAdd (d_at i D x) (t_at t i D x)
+  rw [inst2_addBody]; ipra_rw [d_at, t_at]
 
 /-- `lem:box-product`, for the rationals `t_i/D` and `Q/D` (`D ≥ 1`) and `m = N + 1` factors:
 `Q^m ≤ ∏ t_i` gives `(D + Q)^m ≤ ∏ (D + t_i)`. -/
@@ -401,27 +359,19 @@ theorem box_product {N x D Q : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D))
     ipra_enter [hg] using [shift_pair]
     exact d_at _ _ _
   have pb : Γ ⊢[PRAAx] ap2 (prodF (tB t)) (succ N) (pairT D x) ≐ ap2 (prodF t) (succ N) x := by
-    refine prod_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hg] using [shift_pair]
-    exact t_at t _ _ _
+    ipra_prod_congr; exact t_at t _ _ _
   have hc : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (succ N)) ⟶
       (inst2 (addBody dB (tB t)) (var 0) (Syn.shift (pairT D x)) ≐
         succ (pred (inst2 (addBody dB (tB t)) (var 0) (Syn.shift (pairT D x)))))) := by
-    ipra_enter [hg] with [hD] using [shift_pair]
-    refine eq_succ_pred (y := pred (Syn.shift D) + inst2 t (var 0) (Syn.shift x)) ?_
-    have hdt : (lt (var 0) (subst (fun i => var i.succ) N).succ :: Γ.map Fm.shift) ⊢[PRAAx] _ :=
-      dt_at t (var 0) (Syn.shift D) (Syn.shift x)
-    simp only [Syn.shift] at hdt ⊢
-    ipra_lc natEq hdt + natEq hD
+    ipra_enter [_hg] with [hD] using [shift_pair]
+    ipra_rw [dt_at]; ipra_pos [hD]
   have H : Γ ⊢[PRAAx] le (pw Q (succ N) * ap2 (prodF dB) (succ N) (pairT D x))
-      (pw D (succ N) * ap2 (prodF (tB t)) (succ N) (pairT D x)) :=
-    le_congr (congrMul (.eqRefl _) pa.eqSymm)
-      ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) pb.eqSymm))
-      (mul_le_mul_right (pw D (succ N)) hq)
+      (pw D (succ N) * ap2 (prodF (tB t)) (succ N) (pairT D x)) := by
+    ipra_rw [pa, pb, mul_comm (pw D (succ N))]
+    exact mul_le_mul_right (pw D (succ N)) hq
   have bb := box_base dB (tB t) hc H
-  have hpos := pw_pos' hD (succ N)
-  exact mul_le_cancel (le_congr (congrMul (pa.eqTrans hpos) (.eqRefl _))
-    (congrMul hpos (.eqRefl _)) bb)
+  ipra_rw [pa, pw_pos' hD (succ N)] at bb
+  exact mul_le_cancel bb
 
 end Product
 

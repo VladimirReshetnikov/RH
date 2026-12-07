@@ -1,3 +1,7 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Core.SumSplit
 import IPRADerivations.Foundations.RationalRootConstant
 import IPRADerivations.Foundations.EigenvalueBound
@@ -62,12 +66,8 @@ def shC : PTm 2 := Syn.subst ![fstT (var 1) + var 0, sndT (var 1)] a
 
 theorem shC_at (j e x : PTm k) :
     Γ ⊢[PRAAx] inst2 (shC a) j (pairT e x) ≐ inst2 a (e + j) x := by
-  have h : inst2 (shC a) j (pairT e x) =
-      inst2 a (fstT (pairT e x) + j) (sndT (pairT e x)) := by
-    simp only [inst2, shC, Syn.subst_subst]
-    congr 1; funext l; fin_cases l <;> simp
-  rw [h]
-  exact congrInst2 a (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)
+  ipra_eval [shC]
+  exact congrInst2 a (congrAdd (fst_pair e x) (.eqRefl j)) (snd_pair e x)
 
 /-- A summand above the factor: `a_{e+j} p^{e+j} q^{(e+m) ∸ (e+j)} = p^e · a_{e+j} p^j q^{m ∸ j}`. -/
 theorem high_pt (j p q e m x : PTm k) :
@@ -76,17 +76,8 @@ theorem high_pt (j p q e m x : PTm k) :
         inst2 (mB (tB (shC a))) j
           (pairT (pw p e) (pairT p (pairT q (pairT m (pairT e x))))) := by
   rw [inst2_offB]
-  have l₀ : Γ ⊢[PRAAx]
-      inst2 (tB a) (fstT (pairT e (pairT p (pairT q (pairT (e + m) x)))) + j)
-          (sndT (pairT e (pairT p (pairT q (pairT (e + m) x))))) ≐
-        inst2 (tB a) (e + j) (pairT p (pairT q (pairT (e + m) x))) :=
-    congrInst2 (tB a) (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)
-  ipra_lc natEq (l₀.eqTrans (tB_at a (e + j) p q (e + m) x)) -
-    natEq (mB_at (tB (shC a)) j (pw p e) (pairT p (pairT q (pairT m (pairT e x))))) +
-    𝔞 (inst2 a (e + j) x) * 𝔞 (pw q (monus (e + m) (e + j))) * natEq (pw_add p e j) +
-    𝔞 (inst2 a (e + j) x) * 𝔞 (pw p e) * 𝔞 (pw p j) * natEq (congrPw (.eqRefl q) ((congrMonus (add_comm e m) (add_comm e j)).eqTrans (monus_add_add m j e))) -
-    𝔞 (pw p e) * natEq (tB_at (shC a) j p q m (pairT e x)) -
-    𝔞 (pw p e) * 𝔞 (pw p j) * 𝔞 (pw q (monus m j)) * natEq (shC_at a j e x)
+  ipra_rw! [fst_pair, snd_pair, tB_at, mB_at, tB_at, shC_at, pw_add,
+    (congrMonus (add_comm e m) (add_comm e j)).eqTrans (monus_add_add m j e)]
 
 variable (b : PTm 2)
 
@@ -94,27 +85,18 @@ variable (b : PTm 2)
 theorem low_pt {i p q d x : PTm k} (h : Γ ⊢[PRAAx] inst2 a i x ≐ inst2 b i x) :
     Γ ⊢[PRAAx] inst2 (tB a) i (pairT p (pairT q (pairT d x))) ≐
       inst2 (tB b) i (pairT p (pairT q (pairT d x))) := by
-  ipra_lc natEq (tB_at a i p q d x) - natEq (tB_at b i p q d x) + 𝔞 (pw p i) * 𝔞 (pw q (monus d i)) * natEq h
+  ipra_rw [tB_at, tB_at, h]
 
 /-- The homogeneous sum, split at the factor `T^e`. -/
 theorem decompose (p q e m x : PTm k) :
     Γ ⊢[PRAAx] P a (succ (e + m)) p q (e + m) x ≐
       ap2 (sumF (tB a)) e (pairT p (pairT q (pairT (e + m) x))) +
         pw p e * P (shC a) (succ m) p q m (pairT e x) := by
-  have s₁ : Γ ⊢[PRAAx] P a (succ (e + m)) p q (e + m) x ≐
-      ap2 (sumF (tB a)) (e + succ m) (pairT p (pairT q (pairT (e + m) x))) :=
-    congrAp2 (sumF (tB a)) (add_succ e m).eqSymm (.eqRefl _)
-  have s₂ := sum_split (Γ := Γ) (tB a) e (succ m) (pairT p (pairT q (pairT (e + m) x)))
-  have s₃ : Γ ⊢[PRAAx]
-      ap2 (sumF (offB (tB a))) (succ m) (pairT e (pairT p (pairT q (pairT (e + m) x)))) ≐
-        ap2 (sumF (mB (tB (shC a)))) (succ m)
-          (pairT (pw p e) (pairT p (pairT q (pairT m (pairT e x))))) := by
-    refine sum_congr_bounded _ _ _ _ (succ m) (.allI (.impI ?_))
-    simp only [shift_pairT₁, shift_pw₁, shift_add₁]
-    exact high_pt a _ _ _ _ _ _
-  have s₄ := sum_scale (Γ := Γ) (tB (shC a)) (succ m) (pw p e)
-    (pairT p (pairT q (pairT m (pairT e x))))
-  exact s₁.eqTrans (s₂.eqTrans (congrAdd (.eqRefl _) (s₃.eqTrans s₄)))
+  dsimp only [P]
+  ipra_rw [← add_succ e m, sum_split, ← sum_scale]
+  refine congrAdd (.eqRefl _) ?_
+  ipra_sum_congr [_hi] using [shift_pw₁, shift_add₁]
+  exact high_pt a _ _ _ _ _ _
 
 /-- `lem:norm-rational-roots`, cancelling `(p/q)^e`: the cleared equation of the cofactor of
 `T^e`. -/
@@ -128,9 +110,8 @@ theorem factor_out {p' q e m x : PTm k}
   have hl : Γ ⊢[PRAAx]
       ap2 (sumF (tB a)) e (pairT (succ p') (pairT q (pairT (e + m) x))) ≐
         ap2 (sumF (tB b)) e (pairT (succ p') (pairT q (pairT (e + m) x))) := by
-    refine sum_congr_bounded _ _ _ _ e (.allI (.impI ?_))
-    simp only [shift_pairT₁, shift_add₁, shift_succ₁]
-    exact low_pt a b (.impE hlow.allOpen.wk Prf.hyp0)
+    ipra_sum_congr [hi] using [shift_add₁, shift_succ₁]
+    exact low_pt a b (.impE hlow.allOpen.wk hi)
   refine mul_cancel (D := pw (succ p') e) (pw_pos p' e) ?_
   ipra_lc natEq hE - natEq (decompose a (succ p') q e m x) + natEq (decompose b (succ p') q e m x) - natEq hl
 

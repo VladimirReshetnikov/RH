@@ -1,3 +1,6 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Foundations.WeightedDimension
 
 /-!
@@ -64,16 +67,12 @@ def UG : PTm 5 := rem (var 4 * (var 1 + monus (var 2) (var 0))) (var 2)
 
 theorem S_at (j L m d u : PTm k) :
     Γ ⊢[PRAAx] inst2 (bd4 SG) j (pairT L (pairT m (pairT d u))) ≐ rem (T j L m d) m := by
-  have e : Syn.subst ![j, L, m, d, u] SG = rem (T j L m d) m := by simp [SG]
-  rw [← e]
-  exact bd4_at SG j L m d u
+  simpa [SG] using bd4_at SG j L m d u
 
 theorem U_at (r L m d u : PTm k) :
     Γ ⊢[PRAAx] inst2 (bd4 UG) r (pairT L (pairT m (pairT d u))) ≐
       rem (u * (L + monus m r)) m := by
-  have e : Syn.subst ![r, L, m, d, u] UG = rem (u * (L + monus m r)) m := by simp [UG]
-  rw [← e]
-  exact bd4_at UG r L m d u
+  simpa [UG] using bd4_at UG r L m d u
 
 /-! ## The two inverse laws -/
 
@@ -114,62 +113,45 @@ theorem inv_pt {r L m' d u v : PTm k} (hBz : Γ ⊢[PRAAx] u * d ≐ v * succ m'
     Γ ⊢[PRAAx] lt (inst2 (bd4 UG) r (pairT L (pairT (succ m') (pairT d u)))) (succ m') ⋏
       (inst2 (bd4 SG) (inst2 (bd4 UG) r (pairT L (pairT (succ m') (pairT d u))))
         (pairT L (pairT (succ m') (pairT d u))) ≐ r) := by
-  have hm : Γ ⊢[PRAAx] succ m' ≐ succ (pred (succ m')) := pos_of_eq_succ (c := m') (.eqRefl _)
-  refine .andI (lt_congr (U_at r L (succ m') d u).eqSymm (.eqRefl _) (rem_lt'' hm _)) ?_
-  exact (congrInst2 (bd4 SG) (U_at r L (succ m') d u) (.eqRefl _)).eqTrans
-    ((S_at _ L (succ m') d u).eqTrans (sig_tau hBz hr))
+  ipra_rw* [U_at, S_at]
+  exact .andI (rem_lt'' (pos_of_eq_succ (c := m') (.eqRefl _)) _) (sig_tau hBz hr)
 
 theorem ret_pt {j L m' d u v : PTm k} (hBz : Γ ⊢[PRAAx] u * d ≐ v * succ m' + one)
     (hj : Γ ⊢[PRAAx] lt j (succ m')) :
     Γ ⊢[PRAAx] inst2 (bd4 UG) (inst2 (bd4 SG) j (pairT L (pairT (succ m') (pairT d u))))
-      (pairT L (pairT (succ m') (pairT d u))) ≐ j :=
-  (congrInst2 (bd4 UG) (S_at j L (succ m') d u) (.eqRefl _)).eqTrans
-    ((U_at _ L (succ m') d u).eqTrans (tau_sig hBz hj))
+      (pairT L (pairT (succ m') (pairT d u))) ≐ j := by
+  ipra_rw [S_at, U_at]; exact tau_sig hBz hj
 
 theorem shift_bez {m' d u v : PTm k} (hBz : Γ ⊢[PRAAx] u * d ≐ v * succ m' + one) :
     Γ.map Fm.shift ⊢[PRAAx]
       Syn.shift u * Syn.shift d ≐ Syn.shift v * succ (Syn.shift m') + one := by
-  have h := hBz.shift
-  have e : Fm.shift (u * d ≐ v * succ m' + one) =
-      (Syn.shift u * Syn.shift d ≐ Syn.shift v * succ (Syn.shift m') + one) := by
-    simp [Fm.shift, Syn.shift]
-  rwa [e] at h
+  simpa [Fm.shift, Syn.shift] using hBz.shift
 
 /-- The sum of the residues is `0 + 1 + ⋯ + (m - 1)`. -/
 theorem residue_sum {L m' d u v : PTm k} (hBz : Γ ⊢[PRAAx] u * d ≐ v * succ m' + one) :
     Γ ⊢[PRAAx] ap2 (sumF (bd RG)) (succ m') (pairT L (pairT (succ m') d)) ≐
       ap2 (sumF idB) (succ m') (pairT L (pairT (succ m') d)) := by
-  have hB' := shift_bez hBz
   have hr : Γ ⊢[PRAAx] Permutation.rangeAll (bd4 SG) (succ m')
       (pairT L (pairT (succ m') (pairT d u))) := by
-    refine .allI ?_
-    simp only [shift_pairT, sh_succ]
-    exact lt_congr (S_at _ _ _ _ _).eqSymm (.eqRefl _)
-      (rem_lt'' (pos_of_eq_succ (c := Syn.shift m') (.eqRefl _)) _)
+    dsimp only [Permutation.rangeAll]; ipra_enter using [sh_succ]
+    ipra_rw [S_at]; exact rem_lt'' (pos_of_eq_succ (c := Syn.shift m') (.eqRefl _)) _
   have hinv : Γ ⊢[PRAAx] Permutation.invAll (bd4 SG) (bd4 UG) (succ m')
       (pairT L (pairT (succ m') (pairT d u))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT, sh_succ]
-    exact inv_pt hB'.wk Prf.hyp0
+    dsimp only [Permutation.invAll]; ipra_enter [hr'] with [hBz] using [sh_succ]
+    exact inv_pt hBz hr'
   have hret : Γ ⊢[PRAAx] Permutation.retAll (bd4 SG) (bd4 UG) (succ m')
       (pairT L (pairT (succ m') (pairT d u))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT, sh_succ]
-    exact ret_pt hB'.wk Prf.hyp0
+    dsimp only [Permutation.retAll]; ipra_enter [hj] with [hBz] using [sh_succ]
+    exact ret_pt hBz hj
   have p := sum_perm (f := idB) hr hinv hret
-  have eF : Permutation.FS idB (bd4 SG) = bd4 SG := by simp [Permutation.FS, idB]
-  rw [eF] at p
+  rw [show Permutation.FS idB (bd4 SG) = bd4 SG by simp [Permutation.FS, idB]] at p
   have c₁ : Γ ⊢[PRAAx] ap2 (sumF (bd RG)) (succ m') (pairT L (pairT (succ m') d)) ≐
       ap2 (sumF (bd4 SG)) (succ m') (pairT L (pairT (succ m') (pairT d u))) := by
-    refine sum_congr_bounded (bd RG) (bd4 SG) _ _ (succ m') (.allI (.impI ?_))
-    simp only [shift_pairT, sh_succ]
-    exact (R_at _ _ _ _).eqTrans (S_at _ _ _ _ _).eqSymm
+    ipra_sum_congr using [sh_succ]; ipra_rw [R_at, S_at]
   have c₂ : Γ ⊢[PRAAx] ap2 (sumF idB) (succ m') (pairT L (pairT (succ m') (pairT d u))) ≐
       ap2 (sumF idB) (succ m') (pairT L (pairT (succ m') d)) := by
-    refine sum_congr_bounded idB idB _ _ (succ m') (.allI (.impI ?_))
-    rw [inst2_idB, inst2_idB]
-    exact .eqRefl _
-  exact c₁.eqTrans (p.eqTrans c₂)
+    ipra_sum_congr; simp only [inst2_idB]; exact .eqRefl _
+  ipra_rw [c₁, p, c₂]
 
 /-- `prop:weighted-dimension`: for coprime `m = m' + 1` and `d = d' + 1` (Bezout relation
 `u d = v m + 1`) and `d (m - 1) ≤ L + m`, `2 n(L) + (m - 1)(d - 1) = 2 (L + 1)`. -/
