@@ -88,15 +88,13 @@ theorem root_product_slack_at (A m U V K t : PTm n) (hV : Γ ⊢[PRAAx] le one V
 theorem cofinal_root_product_slack (A m U V K : PTm n) (hV : Γ ⊢[PRAAx] le one V)
     (h : Γ ⊢[PRAAx] selectedRootsWithSlack A m U V K) :
     Γ ⊢[PRAAx] rootProductBounds A m (pw U m) (pw V m) (productSlack U V K m) := by
-  refine .allI ?_
+  ipra_enter with [guard := h] using [subst_selectedRootsWithSlack]
   let Δ := Γ.map Fm.shift
   let A₁ := Syn.shift A
   let m₁ := Syn.shift m
   let U₁ := Syn.shift U
   let V₁ := Syn.shift V
   let K₁ := Syn.shift K
-  have guard : Δ ⊢[PRAAx] selectedRootsWithSlack A₁ m₁ U₁ V₁ K₁ := by
-    simpa only [Δ,A₁,m₁,U₁,V₁,K₁,Fm.shift,Syn.shift,subst_selectedRootsWithSlack] using h.shift
   simpa only [Δ,A₁,m₁,U₁,V₁,K₁,Syn.shift,subst_ap2,subst_productSlack] using
     root_product_slack_at A₁ m₁ U₁ V₁ K₁ (var 0) (Order.shift_one_le hV) (selected_roots_at A₁ m₁ U₁ V₁ K₁ (var 0) guard)
 

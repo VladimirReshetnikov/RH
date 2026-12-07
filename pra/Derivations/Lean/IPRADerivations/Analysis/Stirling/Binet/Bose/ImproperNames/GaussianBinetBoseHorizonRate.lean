@@ -45,7 +45,7 @@ theorem tail_samples (X Y D sign U A C E K : PTm n)
     (h : Γ ⊢[PRAAx] GaussianBinetBoseCompact.source X D sign U A C E)
     (hC : Γ ⊢[PRAAx] le one C) (hK : Γ ⊢[PRAAx] le D (K*X)) : Γ ⊢[PRAAx]
     tailSamples F (panel X Y D sign U A C E) (two*K*E) A := by
-  refine .allI ?_
+  ipra_enter with [cs := hC, ks := hK] using [one]
   let s (t : PTm n) := Syn.shift t
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
@@ -55,8 +55,6 @@ theorem tail_samples (X Y D sign U A C E K : PTm n)
   let b := two*s K*s E
   have hs : Δ ⊢[PRAAx] GaussianBinetBoseCompact.source (s X) (s D) (s sign) (s U) a (s C) (s E) :=
     by simpa only [Δ,s,a,Fm.shift,Syn.shift,GaussianBinetBoseCompact.subst_source] using h.shift
-  have cs : Δ ⊢[PRAAx] le one (s C) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hC.shift
-  have ks : Δ ⊢[PRAAx] le (s D) (s K*s X) := by simpa [Δ,s,Fm.shift,Syn.shift] using hK.shift
   let q := ap2 F p (panel (s X) (s Y) (s D) (s sign) (s U) a (s C) (s E))
   have canon : Δ ⊢[PRAAx] GaussianRationalHorner.canonical q :=
     GaussianCompactRiemannName.name_canonical evaluatorF p (s E+a) (s C) (s E) (gain (s D) (s E) (s U))
@@ -172,14 +170,10 @@ theorem observations (p q X Y D sign K T U : PTm n)
     Γ ⊢[PRAAx] distanceBounded (ap2 P p (origin X Y D sign T)) (ap2 P q (origin X Y D sign U))
       (rateNumerator (two*K) T p q) (rateDenominator T p q) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ (two*two) (denominator_positive T p q ht)
-  refine .allI ?_
+  ipra_enter with [zs := hz, ks := hk, ts := ht, us := hu] using [GaussianRightHalfPlaneLogarithm.source,
+    GaussianRightHalfPlaneArgument.source, one]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have zs : Δ ⊢[PRAAx] GaussianRightHalfPlaneLogarithm.source (s X) (s D) (s sign) := by
-    simpa [Δ,s,Fm.shift,Syn.shift,GaussianRightHalfPlaneLogarithm.source,GaussianRightHalfPlaneArgument.source] using hz.shift
-  have ks : Δ ⊢[PRAAx] le (s D) (s K*s X) := by simpa [Δ,s,Fm.shift,Syn.shift] using hk.shift
-  have ts : Δ ⊢[PRAAx] le one (s T) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using ht.shift
-  have us : Δ ⊢[PRAAx] le (s T) (s U) := by simpa [Δ,s,Fm.shift,Syn.shift] using hu.shift
   simpa only [GaussianRationalSlackRemoval.allSlack,GaussianRationalMetric.subst_qsub,subst_ap2,
     GaussianNamedInverseRate.subst_rateNumerator,GaussianNamedInverseRate.subst_rateDenominator,
     GaussianBinetBoseOriginName.subst_data,PTm.subst_mul,Δ,s,Syn.shift,ConciseIPRA.PTm.subst_succ,
@@ -190,14 +184,10 @@ theorem ordered_rate (X Y D sign K T U : PTm n)
     (hz : Γ ⊢[PRAAx] GaussianRightHalfPlaneLogarithm.source X D sign)
     (hk : Γ ⊢[PRAAx] le D (K*X)) (ht : Γ ⊢[PRAAx] le one T) (hu : Γ ⊢[PRAAx] le T U) :
     Γ ⊢[PRAAx] independentRate P P (origin X Y D sign T) (origin X Y D sign U) (two*K) T := by
-  refine .allI (.allI ?_)
+  ipra_enter with [zs := hz, ks := hk, ts := ht, us := hu] using [GaussianRightHalfPlaneLogarithm.source,
+    GaussianRightHalfPlaneArgument.source, one]
   let s (v : PTm n) := Syn.shift (Syn.shift v)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have zs : Δ ⊢[PRAAx] GaussianRightHalfPlaneLogarithm.source (s X) (s D) (s sign) := by
-    simpa [Δ,s,Fm.shift,Syn.shift,GaussianRightHalfPlaneLogarithm.source,GaussianRightHalfPlaneArgument.source] using hz.shift.shift
-  have ks : Δ ⊢[PRAAx] le (s D) (s K*s X) := by simpa [Δ,s,Fm.shift,Syn.shift] using hk.shift.shift
-  have ts : Δ ⊢[PRAAx] le one (s T) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using ht.shift.shift
-  have us : Δ ⊢[PRAAx] le (s T) (s U) := by simpa [Δ,s,Fm.shift,Syn.shift] using hu.shift.shift
   simpa only [independentRate,Δ,s,Syn.shift,GaussianBinetBoseOriginName.subst_data,PTm.subst_mul,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     observations (var 1) (var 0) (s X) (s Y) (s D) (s sign) (s K) (s T) (s U) zs ks ts us

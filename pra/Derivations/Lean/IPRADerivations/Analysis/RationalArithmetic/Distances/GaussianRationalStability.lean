@@ -70,14 +70,10 @@ theorem points_transport (s : GaussianRationalCover.Side) (S T N u v : PTm n)
     (h : Γ ⊢[PRAAx] pointsBounded (GaussianRationalCover.original s S T) u v) :
     Γ ⊢[PRAAx] GaussianProductStability.pointsBounded
       (GaussianRationalCover.numerators s S T (radiusQuery u v)) N (rawRadius S T u v) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [vpos := hv, shape := hlen, points := h] using [subst_le, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, Fm.subst_eq, subst_length, GaussianRationalCover.subst_original,
+    subst_pointsBounded]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have vpos : Δ ⊢[PRAAx] le one (Syn.shift v) := by
-    simpa only [Δ,Fm.shift,subst_le,Syn.shift,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hv.shift.wk
-  have shape : Δ ⊢[PRAAx] length (GaussianRationalCover.original s (Syn.shift S) (Syn.shift T)) ≐ Syn.shift N := by
-    simpa only [Δ,Fm.shift,Fm.subst_eq,subst_length,GaussianRationalCover.subst_original,Syn.shift] using hlen.shift.wk
-  have points : Δ ⊢[PRAAx] pointsBounded (GaussianRationalCover.original s (Syn.shift S) (Syn.shift T)) (Syn.shift u) (Syn.shift v) := by
-    simpa only [Δ,Fm.shift,subst_pointsBounded,GaussianRationalCover.subst_original,Syn.shift] using h.shift.wk
   have index : Δ ⊢[PRAAx] lt (var 0) (length (GaussianRationalCover.original s (Syn.shift S) (Syn.shift T))) :=
     lt_congr (.eqRefl _) shape.eqSymm Prf.hyp0
   have rep := GaussianRationalCover.entry_represents s (Syn.shift S) (Syn.shift T)

@@ -142,9 +142,7 @@ theorem phase_axis (p A B neg : PTm n) (h : Γ ⊢[PRAAx] neg ≐ zero ⋎ neg �
 
 theorem imaginary_samples (A B neg : PTm n) (h : Γ ⊢[PRAAx] source A neg) :
     Γ ⊢[PRAAx] imaginarySamples nameF (data A B neg) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift A) (Syn.shift neg) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [imaginarySamples, subst_data,Syn.shift] using
     phase_axis (var 0) (Syn.shift A) (Syn.shift B) (Syn.shift neg) hs.andE₂
 

@@ -111,9 +111,7 @@ theorem fold_identity (m e : ℕ) (hm : 0<m) (he : 2≤e) (U B M : PTm n)
   let b := Syn.shift B
   let c := Syn.shift M
   have t : Γ ⊢[PRAAx] termwiseEq (densityBody m e) (recurrenceBody m e) N (parameters U B M) (recurrenceInput m e U B M) := by
-    refine .allI (.impI ?_)
-    have hu : Δ ⊢[PRAAx] le one a := by simpa [Δ,a,Syn.shift,Fm.shift] using hU.shift.wk
-    have hc : Δ ⊢[PRAAx] le one c := by simpa [Δ,c,Syn.shift,Fm.shift] using hM.shift.wk
+    ipra_enter [hin] with [hu := hU, hc := hM] using [a, c]
     have q := target_at m e hm he a b c (var 0) hu hc
     simpa [recurrenceInput,lowerInput,meanInput,weightInput,prevInput,nextInput,lowScalar,highScalar,GaussianStirlingAllOrderReciprocalWeightError.coefficient,
       signedMean,GaussianStirlingAllOrderPanelDerivative.meanNumerator,BernoulliBounds.zint,Syn.shift,N,Δ,a,b,c] using

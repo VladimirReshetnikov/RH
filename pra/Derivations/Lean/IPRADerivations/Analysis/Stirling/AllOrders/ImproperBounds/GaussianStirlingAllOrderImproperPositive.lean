@@ -92,12 +92,11 @@ theorem approximate_lower (m : ℕ) (p A B x : PTm n) (hs : Γ ⊢[PRAAx] source
 theorem named_lower (m : ℕ) (A B x : PTm n) (hs : Γ ⊢[PRAAx] source A B) :
     Γ ⊢[PRAAx] realOrder constantF (nameF m) (floorPoint m A B) (nameData m A B x) := by
   apply order_from_envelope _ _ _ _ (radius m B) (constant_regular _) (name_regular m A B x hs)
-  refine .allI ?_
+  ipra_enter with [h := hs]
   let a := Syn.shift A
   let b := Syn.shift B
   let c := Syn.shift x
   let Δ := Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] source a b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using hs.shift
   simpa [envelope,a,b,c,Δ,Syn.shift] using approximate_lower m (var 0) a b c h
 
 theorem original_improper_lower (m : ℕ) (A B x : PTm n) (hs : Γ ⊢[PRAAx] source A B) :
@@ -115,11 +114,10 @@ private theorem floor_strict (m : ℕ) (A B : PTm n) (hA : Γ ⊢[PRAAx] le one 
     ipra_le 0
   refine .andI ?_ (strict_fractions zero one one D (le_refl one) hD h)
   apply order_from_envelope _ _ _ _ zero (constant_regular _) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [ha := hA]
   let a := Syn.shift A
   let b := Syn.shift B
   let Δ := Γ.map Fm.shift
-  have ha : Δ ⊢[PRAAx] le one a := by simpa [Δ,a,Fm.shift,Syn.shift] using hA.shift
   let E := num 8*boundDenominator m (num (2*m+1)) a b
   have hh := panel_floor_den_positive m (num (2*m+1)) a b ha
   have e : Δ ⊢[PRAAx] rationalLE (fstT (fraction zero one)) (fstT (floorPoint m a b)) :=

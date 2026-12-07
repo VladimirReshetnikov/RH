@@ -39,9 +39,8 @@ theorem stage_entries_succ (P Q M t : PTm n) (hQ : Γ ⊢[PRAAx] length Q ≐ su
       (added (appendZero (stage P Q M t)) (leftPad (scaled Q (entry P t)) t) (M + succ t)) (M + succ t) := by
   have hs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift Q) ≐ succ (Syn.shift M) := by
     simpa [Fm.shift, Syn.shift] using hQ.shift
-  refine .allI (.impI ?_)
+  ipra_enter [range]
   let Δ := lt (var 0) (Syn.shift M + succ (Syn.shift t)) :: Γ.map Fm.shift
-  have range : Δ ⊢[PRAAx] lt (var 0) (Syn.shift M + succ (Syn.shift t)) := Prf.hyp0
   have hi : Δ ⊢[PRAAx] le (var 0) (Syn.shift M + Syn.shift t) :=
     (succ_monus_succ _ _).eqSymm.eqTrans
       (lt_congr (.eqRefl _) (by ipra_ring : Δ ⊢[PRAAx] Syn.shift M + succ (Syn.shift t) ≐ succ (Syn.shift M + Syn.shift t)) range)

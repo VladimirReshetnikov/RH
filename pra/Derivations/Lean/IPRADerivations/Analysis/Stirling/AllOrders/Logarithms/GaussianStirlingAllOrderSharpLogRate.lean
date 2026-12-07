@@ -44,12 +44,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem same_data (f : PR 2) (x y : PTm n) (e : Γ ⊢[PRAAx] x ≐ y)
     (h : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx] crossEquivalent f f x y := by
-  refine .allI (.allI ?_)
+  ipra_enter with [es := e, hs := h]
   let a := Syn.shift (Syn.shift x)
   let b := Syn.shift (Syn.shift y)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have es : Δ ⊢[PRAAx] a ≐ b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using e.shift.shift
-  have hs : Δ ⊢[PRAAx] pointCN f a := by simpa [Δ,a,Fm.shift,Syn.shift] using h.shift.shift
   simpa [crossEquivalent,a,b,Δ,Syn.shift] using
     GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (congrAp2 f (.eqRefl _) es) (.eqRefl _) (.eqRefl _)
       (GaussianNameEquivalence.point_at f a (var 1) (var 0) hs)

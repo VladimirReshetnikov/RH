@@ -99,15 +99,10 @@ theorem finite_error (p q R T N : PTm n) (hb : Γ ⊢[PRAAx] bounded q R one)
   let W := rowDen p N
   have hW : Γ ⊢[PRAAx] le one W := positive_product _ _ (unit_positive p) (positive_product _ _ hN hN)
   have rows : Γ ⊢[PRAAx] localRows f f N d d c E W := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [bs := hb, ss := hS, rs := hr, cs := hc] using [one]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
-    have bs : Δ ⊢[PRAAx] bounded (s q) (s R) one := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hb.shift.wk
     have ns : Δ ⊢[PRAAx] le one (s N) := (Order.shift_one_le hN).wk
-    have ss : Δ ⊢[PRAAx] le (s R*s T) (s N) := by simpa [Δ,s,Fm.shift,Syn.shift] using hS.shift.wk
-    have rs : Δ ⊢[PRAAx] nonpositiveRows (s q) (s T) (s N) := by simpa [Δ,s,Fm.shift,Syn.shift] using hr.shift.wk
-    have cs : Δ ⊢[PRAAx] nonpositive (exponent (s q) (s T) (s N)) := by
-      simpa [Δ,s,Fm.shift,Syn.shift] using hc.shift.wk
     have read (j : PTm (n+1)) := cell_at (Γ := Δ) j (s p) (s q) (s R*s T) (s T) (s N)
     have ll := qsub_congr (read (succ (var 0))) (read (var 0))
     have rr := (GaussianRationalFiniteSum.multiply_body_at (Γ := Δ) f (exponent (s q) (s T) (s N)) (var 0)

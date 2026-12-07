@@ -37,11 +37,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem fixed_scalar_order (a b : PTm n) (h : Γ ⊢[PRAAx] rationalLE (fstT a) (fstT b)) :
     Γ ⊢[PRAAx] realOrder constantF constantF a b := by
-  refine .allI (.allI ?_)
+  ipra_enter with [r := h]
   let u := Syn.shift (Syn.shift a)
   let v := Syn.shift (Syn.shift b)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have r : Δ ⊢[PRAAx] rationalLE (fstT u) (fstT v) := by simpa [Δ,u,v,Fm.shift,Syn.shift] using h.shift.shift
   have w := upper_of_order (fstT u) (fstT v) (unit (var 1)+unit (var 0)) (unit (var 1)*unit (var 0)) r
   simpa [realOrder,Δ,u,v,Syn.shift,GaussianCoefficientNameBounds.unit,GaussianEuclideanPointDistance.unit] using
     upper_congr (congrFst (constant_at (var 1) u)).eqSymm (congrFst (constant_at (var 0) v)).eqSymm

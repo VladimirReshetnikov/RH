@@ -48,12 +48,10 @@ theorem tail_bound (t : PTm 2) (N r C D x : PTm n) (hN : Γ ⊢[PRAAx] le one N)
 theorem full_prefix_bound (t : PTm 2) (r C D x : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] rows t zero C D x) : Γ ⊢[PRAAx] bounded (sum t (succ r) x) (two*C) D := by
   have shifted : Γ ⊢[PRAAx] rows (shiftBody t) one C D x := by
-    refine .allI ?_
+    ipra_enter with [hs := h] using [subst_rows, ConciseIPRA.PTm.subst_zero]
     let sh (v : PTm n) := Syn.shift v
     let Δ := Γ.map Fm.shift
     let i : PTm (n+1) := var 0
-    have hs : Δ ⊢[PRAAx] rows t zero (sh C) (sh D) (sh x) := by
-      simpa only [Δ,Fm.shift,subst_rows,Syn.shift,sh,ConciseIPRA.PTm.subst_zero] using h.shift
     have idx : Δ ⊢[PRAAx] succ (zero+succ i) ≐ succ (one+i) := by ipra_ring
     have b := row_at t zero (sh C) (sh D) (sh x) (succ i) hs
     simpa only [rows,inst2_shiftBody,Syn.shift,sh,Δ,i,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]

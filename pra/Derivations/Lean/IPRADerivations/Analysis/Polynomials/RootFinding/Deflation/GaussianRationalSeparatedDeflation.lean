@@ -114,16 +114,8 @@ private theorem later_after_division (C R i N E K D : PTm n)
     (hc : Γ ⊢[PRAAx] length C ≐ succ N) (hk : Γ ⊢[PRAAx] le one K) (hd : Γ ⊢[PRAAx] le one D)
     (hr : Γ ⊢[PRAAx] laterResiduals C R i E K) (hs : Γ ⊢[PRAAx] separation R D) :
     Γ ⊢[PRAAx] laterResiduals (quotient C (entry R i) N) R (succ i) (E*(two*D)) K := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, hin1] with [hc' := hc, hk' := hk, hd' := hd, hr' := hr, hs' := hs] using [one]
   let Δ := le (succ (Syn.shift i)) (var 0) :: lt (var 0) (length (Syn.shift R)) :: Γ.map Fm.shift
-  have hc' : Δ ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hc.shift.wk.wk
-  have hk' : Δ ⊢[PRAAx] le one (Syn.shift K) := by simpa [Δ,Fm.shift,Syn.shift,one] using hk.shift.wk.wk
-  have hd' : Δ ⊢[PRAAx] le one (Syn.shift D) := by simpa [Δ,Fm.shift,Syn.shift,one] using hd.shift.wk.wk
-  have hr' : Δ ⊢[PRAAx] laterResiduals (Syn.shift C) (Syn.shift R) (Syn.shift i) (Syn.shift E) (Syn.shift K) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hr.shift.wk.wk
-  have hs' : Δ ⊢[PRAAx] separation (Syn.shift R) (Syn.shift D) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hs.shift.wk.wk
   have hi : Δ ⊢[PRAAx] lt (Syn.shift i) (length (Syn.shift R)) := lt_of_lt_of_le Prf.hyp0 (le_of_lt Prf.hyp1)
   have residualI := later_at _ _ _ _ _ _ hr' hi (le_refl _)
   have residualJ := later_at _ _ _ _ _ _ hr' Prf.hyp1 (le_of_lt Prf.hyp0)

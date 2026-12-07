@@ -57,14 +57,11 @@ theorem suffix_value_bound (L m z k R : PTm n)
     Γ ⊢[PRAAx] bounded (evaluate (suffix L m k) z) (pw (R+R) (remaining m k)) one := by
   let N := remaining m k
   have caps : Γ ⊢[PRAAx] factorsBounded factorBody N (factorData L m z) (R+R) one := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [len := hm, points := hL] using [Fm.subst_eq,
+      Foundations.SequenceComposition.subst_length, subst_pointsBounded, PTm.subst_succ, PTm.subst_zero]
     let sh (u : PTm n) := Syn.shift u
     let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
     let j := monus (sh m) (succ (var 0))
-    have len : Δ ⊢[PRAAx] length (sh L) ≐ sh m := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, Fm.subst_eq, Foundations.SequenceComposition.subst_length] using hm.shift.wk
-    have points : Δ ⊢[PRAAx] pointsBounded (sh L) (sh R) one := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_pointsBounded, PTm.subst_succ, PTm.subst_zero] using hL.shift.wk
     have bound : Δ ⊢[PRAAx] lt (var 0) (sh m) :=
       lt_of_lt_of_le Prf.hyp0 (by
         have prior : Γ ⊢[PRAAx] le N m := Common.monus_le_self _ _

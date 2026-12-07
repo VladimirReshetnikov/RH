@@ -43,9 +43,7 @@ private theorem decay_zero (B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] crossEquivalent decayF constantF (decayData zero B) qone := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (GaussianEulerDecayQuadraturePrecision.observation_regular zero B) (constant_regular _)
-  refine .allI ?_
-  have hb : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift,one] using hB.shift
+  ipra_enter with [hb := hB] using [one]
   have hz := GaussianEulerDecayQuadratureAtZero.zero_observation (Syn.shift B) (var 0) hb
   have e : Γ.map Fm.shift ⊢[PRAAx] observation zero (Syn.shift B) (var 0) ≐ ap2 constantF (var 0) qone :=
     hz.eqTrans (constant_at _ _).eqSymm

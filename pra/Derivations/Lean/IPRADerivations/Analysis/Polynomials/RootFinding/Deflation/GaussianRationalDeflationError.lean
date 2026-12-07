@@ -297,12 +297,10 @@ theorem error_norm_triangle (P F z N : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ s
   have terms : Γ ⊢[PRAAx] RationalFiniteSum.termwiseLE GaussianCoefficientL1.normBody
       (RationalSumAdditivity.addedBody GaussianCoefficientL1.normBody GaussianCoefficientL1.normBody)
       (succ N) (inputError P F z N) (pairT A R) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [shape := hP] using [Fm.subst_eq, subst_length, ConciseIPRA.PTm.subst_succ]
     let Δ := lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift
     have hi : Δ ⊢[PRAAx] le (var 0) (Syn.shift N) :=
       (succ_monus_succ _ _).eqSymm.eqTrans (by simpa only [Δ,lt,le,Syn.shift,ConciseIPRA.PTm.subst_succ] using Prf.hyp0)
-    have shape : Δ ⊢[PRAAx] length (Syn.shift P) ≐ succ (Syn.shift N) := by
-      simpa only [Fm.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hP.shift.wk
     have e := qL1_congr (error_coefficient (Syn.shift P) (Syn.shift F) (Syn.shift z) (Syn.shift N) (var 0) shape hi)
     have r := RationalSumAdditivity.added_term (Γ := Δ) GaussianCoefficientL1.normBody GaussianCoefficientL1.normBody
       (var 0) (linear (quotientError (Syn.shift P) (Syn.shift F) (Syn.shift z) (Syn.shift N)) (Syn.shift z) (Syn.shift N))

@@ -120,10 +120,8 @@ theorem cofinal_bound (p X Y D sign R T A B : PTm n) (h : Γ ⊢[PRAAx] input X 
 private theorem exp_sample_bound (X Y D sign R T A B : PTm n)
     (h : Γ ⊢[PRAAx] input X Y D sign R T A B) :
     Γ ⊢[PRAAx] sampleBound ExpF (expData X Y D sign R T A B) two := by
-  refine .allI ?_
+  ipra_enter with [hs := h] using [subst_input]
   let s (v : PTm n) := Syn.shift v
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (s X) (s Y) (s D) (s sign) (s R) (s T) (s A) (s B) := by
-    simpa only [Fm.shift, Syn.shift, s, subst_input] using h.shift
   simpa only [sampleBound,Syn.shift,s,GaussianBinetLaplaceExponential.subst_data,
     two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     exp_bound_two (var 0) (s X) (s Y) (s D) (s sign) (s R) (s T) (s A) (s B) hs
@@ -134,16 +132,14 @@ private theorem kernel_weaken {v : PTm n} (h : Γ ⊢[PRAAx] bounded v one (num 
 
 private theorem finite_kernel_sample_bound (N A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] sampleBound FiniteK (finiteKData N A B) one := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift,one] using hB.shift
+  ipra_enter with [hs := hB] using [one]
   simpa only [sampleBound,Syn.shift,GaussianNamedFiniteSumFamily.subst_data,GaussianBinetKernelRows.subst_inputData,
     one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     kernel_weaken (GaussianBinetKernelCoarseBound.named_finite_at (var 0) (Syn.shift N) (Syn.shift A) (Syn.shift B) hs)
 
 private theorem cofinal_kernel_sample_bound (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] sampleBound CofinalK (inputData A B) one := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift,one] using hB.shift
+  ipra_enter with [hs := hB] using [one]
   simpa only [sampleBound,Syn.shift,GaussianBinetKernelRows.subst_inputData,
     one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     kernel_weaken (GaussianBinetKernelCoarseBound.cofinal_at (var 0) (Syn.shift A) (Syn.shift B) hs)

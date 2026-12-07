@@ -143,12 +143,11 @@ theorem original_logarithmic_truncation (m : ℕ) (A B x : PTm n) (hs : Γ ⊢[P
     crossEquivalent (signedF m) errorF (signedData m A B) (errorData m A B x) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (cost m)
     (signed_regular m A B x hs) (error_regular m A B x hs)
-  refine .allI ?_
+  ipra_enter with [h := hs]
   let a := Syn.shift A
   let b := Syn.shift B
   let c := Syn.shift x
   let Δ := Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] source a b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using hs.shift
   simpa [rawDiagonal,a,b,c,Δ,Syn.shift,GaussianCoefficientNameBounds.unit,GaussianEuclideanPointDistance.unit] using
     diagonal_error m a b (var 0) c h
 

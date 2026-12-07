@@ -211,10 +211,9 @@ theorem row_regular (i A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx
 
 theorem regular_rows (N A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] regularRows rowF rowBody N (inputData A B) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hh := hB] using [one]
   let sh (z : PTm n) := Syn.shift z
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have hh : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ, sh, Fm.shift, Syn.shift, one] using hB.shift.wk
   have bound := GaussianGammaCompactCutoffSplit.point_data_congr rowF _ _
     (row_at (Γ := Δ) (var 0) (sh A) (sh B)).eqSymm (row_regular (var 0) (sh A) (sh B) hh)
   simpa only [regularRows, Syn.shift, sh, subst_inputData, Δ] using bound

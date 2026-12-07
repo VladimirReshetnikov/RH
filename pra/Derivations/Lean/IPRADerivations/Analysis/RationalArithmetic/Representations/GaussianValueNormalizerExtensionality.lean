@@ -79,13 +79,8 @@ theorem raw_cross_bound (f g : PR 2) (L M x y K r s : PTm n)
     distanceBounded (ap2 f r x) (ap2 g s y) (L*unit s+M*unit r) (unit r*unit s) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ (L+M+K)
     (positive_product _ _ (unit_positive r) (unit_positive s))
-  refine .allI ?_
-  have hf : Γ.map Fm.shift ⊢[PRAAx] regular f (Syn.shift L) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianFastValueCut.subst_regular,Syn.shift] using hF.shift
-  have hg : Γ.map Fm.shift ⊢[PRAAx] regular g (Syn.shift M) (Syn.shift y) := by
-    simpa only [Fm.shift,GaussianFastValueCut.subst_regular,Syn.shift] using hG.shift
-  have hd : Γ.map Fm.shift ⊢[PRAAx] rawDiagonal f g (Syn.shift x) (Syn.shift y) (Syn.shift K) := by
-    simpa only [Fm.shift,subst_rawDiagonal,Syn.shift] using hDiag.shift
+  ipra_enter with [hf := hF, hg := hG, hd := hDiag] using [GaussianFastValueCut.subst_regular,
+    subst_rawDiagonal]
   simpa only [Syn.shift,subst_ap2,GaussianRationalMetric.subst_qsub,subst_unit,
     PTm.subst_add,PTm.subst_mul] using
     raw_cross_slack f g (Syn.shift L) (Syn.shift M) (Syn.shift x) (Syn.shift y) (Syn.shift K)
@@ -133,16 +128,8 @@ theorem normalized_names_equivalent (f g : PR 2) (L M x y K : PTm n)
     (hDiag : Γ ⊢[PRAAx] rawDiagonal f g x y K) : Γ ⊢[PRAAx]
     GaussianNameEquivalence.crossEquivalent (GaussianFastValueCut.nameF f) (GaussianFastValueCut.nameF g)
       (GaussianFastValueCut.nameData L x) (GaussianFastValueCut.nameData M y) := by
-  refine .allI (.allI ?_)
-  have hf : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      regular f (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianFastValueCut.subst_regular,Syn.shift] using hF.shift.shift
-  have hg : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      regular g (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift y)) := by
-    simpa only [Fm.shift,GaussianFastValueCut.subst_regular,Syn.shift] using hG.shift.shift
-  have hd : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      rawDiagonal f g (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift y)) (Syn.shift (Syn.shift K)) := by
-    simpa only [Fm.shift,subst_rawDiagonal,Syn.shift] using hDiag.shift.shift
+  ipra_enter with [hf := hF, hg := hG, hd := hDiag] using [GaussianFastValueCut.subst_regular,
+    subst_rawDiagonal]
   simpa only [Syn.shift,GaussianFastValueCut.subst_nameData] using
     normalized_program_bound f g (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift M))
       (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift y)) (Syn.shift (Syn.shift K)) (var 1) (var 0) hf hg hd

@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRootProduct
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Runtime Horner perturbation from actual coefficient errors
@@ -266,14 +267,9 @@ theorem clear_errors (F G N D δ : PTm n)
     (hF : Γ ⊢[PRAAx] le (succ N) (length F)) (hG : Γ ⊢[PRAAx] le (succ N) (length G))
     (hErrors : Γ ⊢[PRAAx] coefficientErrors F G N δ) :
     Γ ⊢[PRAAx] weightedErrors (clear F D) (clear G D) N D δ := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [fshape := hF, gshape := hG, errors := hErrors] using [subst_le, subst_length,
+    ConciseIPRA.PTm.subst_succ, subst_coefficientErrors]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have fshape : Δ ⊢[PRAAx] le (succ (Syn.shift N)) (length (Syn.shift F)) := by
-    simpa only [Δ,Fm.shift,subst_le,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hF.shift.wk
-  have gshape : Δ ⊢[PRAAx] le (succ (Syn.shift N)) (length (Syn.shift G)) := by
-    simpa only [Δ,Fm.shift,subst_le,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hG.shift.wk
-  have errors : Δ ⊢[PRAAx] coefficientErrors (Syn.shift F) (Syn.shift G) (Syn.shift N) (Syn.shift δ) := by
-    simpa only [Δ,Fm.shift,subst_coefficientErrors,Syn.shift] using hErrors.shift.wk
   have frange : Δ ⊢[PRAAx] lt (succ (var 0)) (length (Syn.shift F)) :=
     lt_of_lt_of_le ((succ_monus_succ (succ (var 0)) (Syn.shift N)).eqTrans Prf.hyp0) fshape
   have grange : Δ ⊢[PRAAx] lt (succ (var 0)) (length (Syn.shift G)) :=
@@ -315,10 +311,8 @@ theorem one_power (k : PTm n) : Γ ⊢[PRAAx] pw one k ≐ one := by
 
 theorem unit_weighted_errors (F G N δ : PTm n) (h : Γ ⊢[PRAAx] coefficientErrors F G N δ) :
     Γ ⊢[PRAAx] weightedErrors F G N one δ := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [errors := h] using [subst_coefficientErrors]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have errors : Δ ⊢[PRAAx] coefficientErrors (Syn.shift F) (Syn.shift G) (Syn.shift N) (Syn.shift δ) := by
-    simpa only [Δ,Fm.shift,subst_coefficientErrors,Syn.shift] using h.shift.wk
   have term := coefficient_error_at _ _ _ _ (var 0) errors Prf.hyp0
   have radius : Δ ⊢[PRAAx] pw one (succ (var 0))*Syn.shift δ ≐ Syn.shift δ :=
     (congrMul (one_power _) (.eqRefl _)).eqTrans (one_mul _)

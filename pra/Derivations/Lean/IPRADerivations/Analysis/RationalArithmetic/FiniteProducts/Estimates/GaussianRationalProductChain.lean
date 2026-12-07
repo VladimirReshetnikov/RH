@@ -122,10 +122,9 @@ theorem product_chain (X E A R : PTm 2) (N x y z D : PTm n)
   · simpa only [P,sh,subst_comparison,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero] using
       comparison_zero X E A R x y z D hd hx
   · simp only [P,sh,subst_comparison,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-    refine .impI ?_
+    ipra_enter [hin] with [hs := lifted.wk]
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh N) :: P :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] edges X E A R (sh N) (sh x) (sh y) (sh z) (sh D) := lifted.wk.wk
     have e := edge_at X E A R (sh N) (sh x) (sh y) (sh z) (sh D) i hs (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh N))
     exact comparison_step X E A R i (sh x) (sh y) (sh z) (sh D) hds.wk.wk e Prf.hyp1
 

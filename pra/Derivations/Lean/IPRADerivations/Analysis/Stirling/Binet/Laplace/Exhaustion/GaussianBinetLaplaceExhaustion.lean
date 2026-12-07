@@ -47,15 +47,13 @@ private theorem tail_samples (X Y D sign R T N L C E : PTm n)
     (hL : Γ ⊢[PRAAx] le one L) (hC : Γ ⊢[PRAAx] le one C) :
     Γ ⊢[PRAAx] tailSamples (nameF .cofinal) (data X Y D sign R T N (D*L*E) C E)
       D (num 12*X*unit L) := by
-  refine .allI ?_
+  ipra_enter with [hl := hL, hc := hC] using [one]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   let a := s D*s L*s E
   let p : PTm (n+1) := var 0
   have ht : Δ ⊢[PRAAx] source (s X) (s Y) (s D) (s sign) (s R) (s T) a (s C) (s E) :=
     by simpa only [Δ,s,a,Fm.shift,Syn.shift,subst_source,PTm.subst_mul] using h.shift
-  have hl : Δ ⊢[PRAAx] le one (s L) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hL.shift
-  have hc : Δ ⊢[PRAAx] le one (s C) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hC.shift
   have tail := GaussianBinetLaplaceStripTailEnvelope.integer_cutoff_bound p (s X) (s Y) (s D) (s sign)
     (s R) (s T) (s N) (s L) (s C) (s E) ht hl hc
   have canon : Δ ⊢[PRAAx] GaussianRationalHorner.canonical

@@ -114,10 +114,9 @@ theorem point_lookup (d y z i : PTm n) (hi : Γ ⊢[PRAAx] lt i d) : Γ ⊢[PRAA
     (Foundations.SequenceComposition.entry_congr (snd_pair _ _) (.eqRefl _))
 
 theorem point_cube (d y z : PTm n) (hy : Γ ⊢[PRAAx] cube y d) (hz : Γ ⊢[PRAAx] cube z d) : Γ ⊢[PRAAx] cube (point d y z) d := by
-  refine .andI (point_length d y z) (.allI (.impI ?_))
+  refine .andI (point_length d y z) ?_
+  ipra_enter [hin] with [a := hy, b := hz] using [RationalCubeGrid.subst_cube]
   let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have a : Δ ⊢[PRAAx] cube (Syn.shift y) (Syn.shift d) := by simpa only [Fm.shift,RationalCubeGrid.subst_cube,Syn.shift] using hy.shift.wk
-  have b : Δ ⊢[PRAAx] cube (Syn.shift z) (Syn.shift d) := by simpa only [Fm.shift,RationalCubeGrid.subst_cube,Syn.shift] using hz.shift.wk
   simpa only [Δ,Syn.shift,subst_point] using RationalCubeGrid.interval_congr
     (point_lookup (Syn.shift d) (Syn.shift y) (Syn.shift z) (var 0) Prf.hyp0).eqSymm
     (coordinate_interval _ _ (RationalCubeGrid.cube_at _ _ _ a Prf.hyp0) (RationalCubeGrid.cube_at _ _ _ b Prf.hyp0))

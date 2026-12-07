@@ -163,15 +163,13 @@ cofinal root-product cap at all characteristic clocks. -/
 theorem cofinal_rational_bound (A m U V : PTm n) (hv : Γ ⊢[PRAAx] le one V)
     (h : Γ ⊢[PRAAx] selectedRootsBounded A m U V) :
     Γ ⊢[PRAAx] rootProductBounds A m (pw U m) (pw V m) zero := by
-  refine .allI ?_
+  ipra_enter with [cap := h] using [subst_selectedRootsBounded]
   let Δ := Γ.map Fm.shift
   let A₁ := Syn.shift A
   let m₁ := Syn.shift m
   let U₁ := Syn.shift U
   let V₁ := Syn.shift V
   let D := unit (var 0 : PTm (n+1))
-  have cap : Δ ⊢[PRAAx] selectedRootsBounded A₁ m₁ U₁ V₁ := by
-    simpa only [Δ,A₁,m₁,U₁,V₁,Fm.shift,Syn.shift,subst_selectedRootsBounded] using h.shift
   have den : Δ ⊢[PRAAx] le one V₁ := Order.shift_one_le hv
   have b := product_of_root_bounds A₁ m₁ (var 0) U₁ V₁ den (selected_roots_at A₁ m₁ U₁ V₁ (var 0) cap)
   have d := pw_one_le den m₁

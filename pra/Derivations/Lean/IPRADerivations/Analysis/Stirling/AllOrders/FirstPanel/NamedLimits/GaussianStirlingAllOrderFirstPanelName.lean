@@ -71,12 +71,10 @@ theorem point_cross (A B k p q : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ �
 
 theorem name_cross (A B k : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] crossEquivalent nameF dF (data A B k) (dData (A+B*k) B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [ha := hA, hb := hB]
   let sa := Syn.shift (Syn.shift A)
   let sb := Syn.shift (Syn.shift B)
   let sk := Syn.shift (Syn.shift k)
-  have ha : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one sa := by simpa [sa,Fm.shift,Syn.shift] using hA.shift.shift
-  have hb : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one sb := by simpa [sb,Fm.shift,Syn.shift] using hB.shift.shift
   simpa [crossEquivalent,sa,sb,sk,Syn.shift,GaussianCoefficientNameBounds.unit,GaussianEuclideanPointDistance.unit] using
     point_cross sa sb sk (var 1) (var 0) ha hb
 
@@ -106,12 +104,10 @@ theorem point_regular (A B k p q : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ
 
 theorem name_regular (A B k : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] pointCN nameF (data A B k) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [ha := hA, hb := hB]
   let sa := Syn.shift (Syn.shift A)
   let sb := Syn.shift (Syn.shift B)
   let sk := Syn.shift (Syn.shift k)
-  have ha : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one sa := by simpa [sa,Fm.shift,Syn.shift] using hA.shift.shift
-  have hb : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one sb := by simpa [sb,Fm.shift,Syn.shift] using hB.shift.shift
   simpa [pointCN,sa,sb,sk,Syn.shift,GaussianCoefficientNameBounds.unit,GaussianEuclideanPointDistance.unit] using
     point_regular sa sb sk (var 1) (var 0) ha hb
 

@@ -188,15 +188,9 @@ theorem original_coefficient_cross (S T N D A B : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] coefficientBounds S T N D A B) : Γ ⊢[PRAAx]
     crossErrors (scaledCoefficients S N D) (scaledCoefficients T N D) N A B (pw D N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [d := hD, b := hB, bounds := h] using [subst_le, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, subst_coefficientBounds]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have d : Δ ⊢[PRAAx] le one (Syn.shift D) := by
-    simpa only [Δ,Fm.shift,subst_le,Syn.shift,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hD.shift.wk
-  have b : Δ ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa only [Δ,Fm.shift,subst_le,Syn.shift,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hB.shift.wk
-  have bounds : Δ ⊢[PRAAx] coefficientBounds (Syn.shift S) (Syn.shift T) (Syn.shift N)
-      (Syn.shift D) (Syn.shift A) (Syn.shift B) := by
-    simpa only [Δ,Fm.shift,subst_coefficientBounds,Syn.shift] using h.shift.wk
   have index : Δ ⊢[PRAAx] lt (succ (var 0)) (succ (Syn.shift N)) :=
     (succ_monus_succ (succ (var 0)) (Syn.shift N)).eqTrans Prf.hyp0
   have sr := GaussianRationalHorner.coefficient_representation_at _ _ _ (succ (var 0))
@@ -213,11 +207,8 @@ theorem original_coefficient_cross (S T N D A B : PTm n)
 
 theorem cross_errors_reverse (F G N A B E : PTm n) (h : Γ ⊢[PRAAx] crossErrors F G N A B E) :
     Γ ⊢[PRAAx] crossErrors G F N A B E := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [errors := h] using [GaussianPolynomialScaling.subst_crossErrors]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have errors : Δ ⊢[PRAAx] crossErrors (Syn.shift F) (Syn.shift G) (Syn.shift N)
-      (Syn.shift A) (Syn.shift B) (Syn.shift E) := by
-    simpa only [Δ,Fm.shift,GaussianPolynomialScaling.subst_crossErrors,Syn.shift] using h.shift.wk
   exact le_congr (congrMul (.eqRefl _) (GaussianProductStability.difference_norm_symmetric _ _))
     (.eqRefl _) (GaussianPolynomialScaling.cross_error_at _ _ _ _ _ _ (var 0) errors Prf.hyp0)
 
@@ -269,18 +260,10 @@ theorem directed_cover (S T N D R A B P Q : PTm n)
     (hPoints : Γ ⊢[PRAAx] GaussianProductStability.pointsBounded S N R)
     (hErrors : Γ ⊢[PRAAx] crossErrors (scaledCoefficients S N D) (scaledCoefficients T N D) N A B (pw D N)) :
     Γ ⊢[PRAAx] clearedCover S T D P Q := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [input := h, points := hPoints, errors := hErrors] using [subst_basicInput,
+    GaussianProductStability.subst_pointsBounded, GaussianPolynomialScaling.subst_crossErrors,
+    GaussianRationalHorner.subst_scaledCoefficients, subst_ap2]
   let Δ := lt (var 0) (length (Syn.shift S)) :: Γ.map Fm.shift
-  have input : Δ ⊢[PRAAx] basicInput (Syn.shift S) (Syn.shift T) (Syn.shift N) (Syn.shift D)
-      (Syn.shift R) (Syn.shift A) (Syn.shift B) (Syn.shift P) (Syn.shift Q) := by
-    simpa only [Δ,Fm.shift,subst_basicInput,Syn.shift] using h.shift.wk
-  have points : Δ ⊢[PRAAx] GaussianProductStability.pointsBounded (Syn.shift S) (Syn.shift N) (Syn.shift R) := by
-    simpa only [Δ,Fm.shift,GaussianProductStability.subst_pointsBounded,Syn.shift] using hPoints.shift.wk
-  have errors : Δ ⊢[PRAAx] crossErrors (scaledCoefficients (Syn.shift S) (Syn.shift N) (Syn.shift D))
-      (scaledCoefficients (Syn.shift T) (Syn.shift N) (Syn.shift D)) (Syn.shift N) (Syn.shift A) (Syn.shift B)
-        (pw (Syn.shift D) (Syn.shift N)) := by
-    simpa only [Δ,Fm.shift,GaussianPolynomialScaling.subst_crossErrors,GaussianRationalHorner.subst_scaledCoefficients,
-      subst_ap2,Syn.shift] using hErrors.shift.wk
   have hit := directed_hit _ _ _ _ _ _ _ _ _ (var 0) input points errors Prf.hyp0
   simpa only [Δ,Foundations.FiniteHausdorff.hit,Syn.shift,subst_entry,PTm.subst_mul,
     Syn.subst_var,Syn.shift_var,Fin.succ_zero_eq_one] using hit

@@ -36,10 +36,9 @@ private theorem entry_at (p i A B : PTm n) :
 private theorem positive_tail (p M A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] positive (GaussianRationalFiniteSum.sum (shiftBody observedBody) M (pairT p (inputData A B))) := by
   apply positive_sum
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hh := hB] using [one]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh M) :: Γ.map Fm.shift
-  have hh : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ, sh, Fm.shift, Syn.shift, one] using hB.shift.wk
   have term := positive_congr (entry_at (Γ := Δ) (sh p) (succ (var 0)) (sh A) (sh B)).eqSymm
     (row_positive (sh p) (succ (var 0)) (sh A) (sh B) hh)
   simpa only [positiveTerms, Syn.shift, sh, subst_pairT, GaussianBinetKernelRows.subst_inputData,

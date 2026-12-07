@@ -143,14 +143,9 @@ theorem square_root_cross (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (nf : Γ ⊢[PRAAx] observations f x) (ng : Γ ⊢[PRAAx] observations g y)
     (sq : Γ ⊢[PRAAx] crossEquivalent (multiplyF f f) g (multiplyData f f x x) y) :
     Γ ⊢[PRAAx] crossEquivalent f (sqrtF g) x y := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h := hf, af := nf, ag := ng, s := sq]
   let sh := fun t : PTm n => Syn.shift (Syn.shift t)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have h : Δ ⊢[PRAAx] pointCN f (sh x) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hf.shift.shift
-  have af : Δ ⊢[PRAAx] observations f (sh x) := by simpa [Fm.shift,Syn.shift,sh,Δ] using nf.shift.shift
-  have ag : Δ ⊢[PRAAx] observations g (sh y) := by simpa [Fm.shift,Syn.shift,sh,Δ] using ng.shift.shift
-  have s : Δ ⊢[PRAAx] crossEquivalent (multiplyF f f) g (multiplyData f f (sh x) (sh x)) (sh y) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using sq.shift.shift
   exact square_root_at f g (var 1) (var 0) (sh x) (sh y) h af ag s
 
 theorem square_root_unique (f h g : PR 2) (x z y : PTm n)

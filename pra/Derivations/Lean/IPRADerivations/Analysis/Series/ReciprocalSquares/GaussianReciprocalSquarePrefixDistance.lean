@@ -85,12 +85,10 @@ theorem prefix_distance (f g : PTm 2) (r C D x y : PTm n) (hD : Γ ⊢[PRAAx] le
         mask_live f g (s R) (s x) (s y) (var 0) Prf.hyp0
     exact fold.eqTrans (finite_sum_difference f g R x y)
   have bounds : Γ ⊢[PRAAx] rows (masked f g) zero C D (maskData R x y) := by
-    refine .allI ?_
+    ipra_enter with [hs := h] using [s, subst_liveRows]
     let i : PTm (n+1) := var 0
     let Δ := Γ.map Fm.shift
     let P := s D*(succ i*succ i)
-    have hs : Δ ⊢[PRAAx] liveRows f g (s R) (s C) (s D) (s x) (s y) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_liveRows] using h.shift
     have hd := Order.shift_one_le hD
     have hp : Δ ⊢[PRAAx] le one P :=
       positive_product _ _ hd (positive_product _ _ (Common.one_le_succ _) (Common.one_le_succ _))

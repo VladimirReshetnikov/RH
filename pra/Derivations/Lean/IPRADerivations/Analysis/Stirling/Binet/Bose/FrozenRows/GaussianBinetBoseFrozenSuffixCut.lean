@@ -91,7 +91,11 @@ theorem tail_gap (q k I r T E B C K X Y D sign : PTm n)
   let b := suffixValue q k I T E B C X Y D sign
   let tail := sum (offB f) r y
   have rows : Γ ⊢[PRAAx] rowBounds (offB f) y (num 11*K) I r := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [sh := h, sz := hz, sk := hK, sm := hm,
+      sq := hq] using [GaussianBinetBoseFrozenSuffix.subst_geometry, source,
+      GaussianRightHalfPlaneArgument.source, subst_le, GaussianBinetSecondDecayFrozenTail.subst_mesh,
+      GaussianBinetBoseFrozenSuffix.subst_fullMesh, PTm.subst_add, ConciseIPRA.PTm.subst_succ,
+      GaussianBinetSecondDecaySharedTail.subst_clockFloor, GaussianCoefficientNameBounds.subst_unit]
     let s (z : PTm n) := Syn.shift z
     let i : PTm (n+1) := var 0
     let Δ := lt i (s r)::Γ.map Fm.shift
@@ -101,18 +105,6 @@ theorem tail_gap (q k I r T E B C K X Y D sign : PTm n)
     let v := fullData (s q) (s k) (s T) (s E) (s B) (s X) (s Y) (s D) (s sign)
     let w' := weight one (s E) (s B)
     let d' := pairT w' (segmentData (s C*s B) (s B) v)
-    have sh : Δ ⊢[PRAAx] geometry (s T) (s E) (s B) (s C) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,GaussianBinetBoseFrozenSuffix.subst_geometry] using h.shift.wk
-    have sz : Δ ⊢[PRAAx] source (s X) (s D) (s sign) := by
-      simpa [Δ,s,Fm.shift,Syn.shift,source,GaussianRightHalfPlaneArgument.source] using hz.shift.wk
-    have sk : Δ ⊢[PRAAx] le (s D) (s K*s X) := by simpa [Δ,s,Fm.shift,Syn.shift] using hK.shift.wk
-    have sm : Δ ⊢[PRAAx] le (mesh (s T) M (s k)) u := by
-      simpa only [Δ,M,u,s,Fm.shift,Syn.shift,subst_le,GaussianBinetSecondDecayFrozenTail.subst_mesh,
-        GaussianBinetBoseFrozenSuffix.subst_fullMesh,PTm.subst_add,ConciseIPRA.PTm.subst_succ] using hm.shift.wk
-    have sq : Δ ⊢[PRAAx] le (clockFloor u (s T) M (s k)) (unit (s q)) := by
-      simpa only [Δ,M,u,s,Fm.shift,Syn.shift,subst_le,GaussianBinetSecondDecaySharedTail.subst_clockFloor,
-        GaussianBinetBoseFrozenSuffix.subst_fullMesh,GaussianCoefficientNameBounds.subst_unit,PTm.subst_add,
-        ConciseIPRA.PTm.subst_succ] using hq.shift.wk
     have leJ : Δ ⊢[PRAAx] le j (s I+s r) := le_congr (add_comm i (s I)) (add_comm (s r) (s I))
       (add_le_add_right (s I) (le_of_lt Prf.hyp0))
     have above : Δ ⊢[PRAAx] le (succ j) M := le_congr (succ_eq_add_one _).eqSymm (succ_eq_add_one _).eqSymm

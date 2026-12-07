@@ -94,16 +94,8 @@ theorem word_errors (A C N B P Q : PTm n) (ha : Γ ⊢[PRAAx] entryBounds A N B)
     (hc : Γ ⊢[PRAAx] entryBounds C N B) (hq : Γ ⊢[PRAAx] le one Q)
     (hd : Γ ⊢[PRAAx] entryDistances A C N P Q) : Γ ⊢[PRAAx] GaussianPolynomialDeterminantError.summandBounds
       (characteristicTable A N) (characteristicTable C N) N one (wordRadius N B P Q) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ha' := ha, hc' := hc, hq' := hq, hd' := hd] using [one]
   let Δ := lt (var 0) (Foundations.RuntimePermutationWords.count (Syn.shift N)) :: Γ.map Fm.shift
-  have ha' : Δ ⊢[PRAAx] entryBounds (Syn.shift A) (Syn.shift N) (Syn.shift B) := by
-    simpa [Δ,Fm.shift,Syn.shift] using ha.shift.wk
-  have hc' : Δ ⊢[PRAAx] entryBounds (Syn.shift C) (Syn.shift N) (Syn.shift B) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hc.shift.wk
-  have hq' : Δ ⊢[PRAAx] le one (Syn.shift Q) := by
-    simpa [Δ,Fm.shift,Syn.shift,one] using hq.shift.wk
-  have hd' : Δ ⊢[PRAAx] entryDistances (Syn.shift A) (Syn.shift C) (Syn.shift N) (Syn.shift P) (Syn.shift Q) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hd.shift.wk
   have value := word_error _ _ _ _ _ _ (wordCode (Syn.shift N) (var 0)) ha' hc' hq' hd'
   simpa [Δ,GaussianPolynomialDeterminantError.termDifference, GaussianPolynomialDeterminant.summand,
     GaussianPolynomialDeterminant.width,Syn.shift,one] using value

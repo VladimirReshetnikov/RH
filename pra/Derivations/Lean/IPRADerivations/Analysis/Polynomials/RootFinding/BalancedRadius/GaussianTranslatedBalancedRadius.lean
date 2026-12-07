@@ -74,10 +74,8 @@ ipra_subst translationLaw [Syn.subst_shift, Syn.shift_subst]
 
 theorem translation_law (C N z : PTm n) (hLen : Γ ⊢[PRAAx] length C ≐ succ N) : Γ ⊢[PRAAx]
     translationLaw C N z := by
-  refine .allI ?_
-  have shape : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by
-    simpa only [Fm.shift,Fm.subst_eq,Foundations.SequenceComposition.subst_length,
-      ConciseIPRA.PTm.subst_succ,Syn.shift] using hLen.shift
+  ipra_enter with [shape := hLen] using [Fm.subst_eq, Foundations.SequenceComposition.subst_length,
+    ConciseIPRA.PTm.subst_succ]
   exact GaussianRationalTranslation.translation_evaluation _ _ _ (var 0) shape
 
 def certificate (C N z : PTm n) : Fm PTm n :=

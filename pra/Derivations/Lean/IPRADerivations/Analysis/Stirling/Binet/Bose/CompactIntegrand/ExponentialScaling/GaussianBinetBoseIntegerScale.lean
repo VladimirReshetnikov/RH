@@ -97,10 +97,8 @@ theorem scale_equivalent (s : Bool) (E i A B : PTm n) (hB : Γ ⊢[PRAAx] le one
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (comparisonCost i A)
     (GaussianNamedNaturalScale.name_regular scaleF E i _ _ h hi)
     (exp_input s (i*A) B hB).andE₁
-  refine .allI ?_
+  ipra_enter with [sb := hB]
   let sh (v : PTm n) := Syn.shift v
-  have sb : Γ.map Fm.shift ⊢[PRAAx] le one (sh B) := by
-    simpa [sh,Fm.shift,Syn.shift] using hB.shift
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal, sh, Syn.shift,
     GaussianNamedNaturalScale.subst_data, GaussianBinetBoseExponential.subst_scaleData,
     PTm.subst_mul, subst_comparisonCost] using

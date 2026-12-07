@@ -48,14 +48,12 @@ root-product height comparison at the original characteristic clocks. -/
 theorem root_product_bounds_of_determinant (A m U V : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hv : Γ ⊢[PRAAx] le one V) (hb : Γ ⊢[PRAAx] bounded (scalarDet A m) U V) :
     Γ ⊢[PRAAx] rootProductBounds A m U V one := by
-  refine .allI ?_
+  ipra_enter with [b := hb] using [GaussianRationalMetric.subst_bounded, subst_scalarDet]
   let Δ := Γ.map Fm.shift
   let A₁ := Syn.shift A
   let m₁ := Syn.shift m
   let U₁ := Syn.shift U
   let V₁ := Syn.shift V
-  have b : Δ ⊢[PRAAx] bounded (scalarDet A₁ m₁) U₁ V₁ := by
-    simpa only [Δ, A₁, m₁, U₁, V₁, Fm.shift, Syn.shift, GaussianRationalMetric.subst_bounded, subst_scalarDet] using hb.shift
   simpa only [Δ, A₁, m₁, U₁, V₁, Syn.shift, PTm.subst_succ, PTm.subst_zero] using
     root_product_with_slack A₁ m₁ U₁ V₁ (var 0) (Order.shift_one_le hm) (Order.shift_one_le hv) b
 

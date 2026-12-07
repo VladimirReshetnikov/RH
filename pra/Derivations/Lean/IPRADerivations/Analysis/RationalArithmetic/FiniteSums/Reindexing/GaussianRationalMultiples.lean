@@ -81,12 +81,10 @@ private theorem leading_zero (f : PTm 2) (d j x i : PTm n)
 private theorem leading_sum_zero (f : PTm 2) (d j x : PTm n) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
     Γ ⊢[PRAAx] sum (offB (multipleBody f)) (pred d) (pairT (d*j) (pairT d x)) ≐ qzero := by
   apply sum_zero_of_terms
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hds := hd] using [Fm.subst_eq, PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
   let sh (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
   let Δ := lt i (pred (sh d)) :: Γ.map Fm.shift
-  have hds : Δ ⊢[PRAAx] sh d ≐ succ (pred (sh d)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hd.shift.wk
   simpa only [Δ,sh,i,Syn.shift,subst_pairT,PTm.subst_mul,PTm.subst_pred] using
     leading_zero f (sh d) (sh j) (sh x) i hds (Prf.hyp0 : Δ ⊢[PRAAx] lt i (pred (sh d)))
 
@@ -115,12 +113,11 @@ theorem sum_multiples (f : PTm 2) (d L x : PTm n) (hd : Γ ⊢[PRAAx] d ≐ succ
     Γ ⊢[PRAAx] sum (multipleBody f) (d*L) (pairT d x) ≐ sum (strideBody f) L (pairT d x) := by
   refine (sum_blocks (multipleBody f) d L (pairT d x)).eqTrans ?_
   refine GaussianRationalFiniteSum.sum_congr_bounded (blockBody (multipleBody f)) (strideBody f) L (pairT d (pairT d x))
-    (pairT d x) (.allI (.impI ?_))
+    (pairT d x) ?_
+  ipra_enter [hin] with [hds := hd] using [Fm.subst_eq, PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
   let sh (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh L) :: Γ.map Fm.shift
-  have hds : Δ ⊢[PRAAx] sh d ≐ succ (pred (sh d)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hd.shift.wk
   simpa only [Δ,sh,i,Syn.shift,subst_pairT] using block_at f (sh d) i (sh x) hds
 
 end LeanProofs.IPRA.Analysis.GaussianRationalMultiples

@@ -138,11 +138,10 @@ private theorem scalar_negative_order (R D : PTm n) (hD : Γ ⊢[PRAAx] le one D
 theorem negative_radius_order (R D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] realOrder constantF constantF (lowerPoint R D) qzero := by
   apply order_from_envelope _ _ _ _ zero (constant_regular _) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [hd := hD]
   let r := Syn.shift R
   let d := Syn.shift D
   let Δ := Γ.map Fm.shift
-  have hd : Δ ⊢[PRAAx] le one d := by simpa [d,Δ,Fm.shift,Syn.shift] using hD.shift
   have e := scalar_negative_order r d hd
   have u := upper_of_order _ _ zero (unit (var 0)) e
   simpa [envelope,r,d,Δ,Syn.shift] using upper_congr (congrFst (constant_at _ _)).eqSymm

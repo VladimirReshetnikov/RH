@@ -82,13 +82,12 @@ private theorem derivative_prefix_zero (L m i : PTm n) : Γ ⊢[PRAAx] derivativ
 private theorem derivative_prefix_step (L m i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i m) (ih : Γ ⊢[PRAAx] derivativePrefixLaw L m i j) :
     Γ ⊢[PRAAx] derivativePrefixLaw L m i (succ j) := by
-  refine .impI ?_
+  ipra_enter [bound]
   let Δ := le (succ j) i :: Γ
   let y := entry L i
   let Q := derivative (suffix L m (succ j)) y
   let f := qsub y (entry L j)
   let P := differenceProduct L y j
-  have bound : Δ ⊢[PRAAx] lt j i := Prf.hyp0
   have prev : Δ ⊢[PRAAx] qmul P (derivative (suffix L m j) y) ≐ derivative (suffix L m zero) y :=
     ih.wk.impE (le_of_lt bound)
   have zero := suffix_value_zero L m i (succ j) hi.wk (Prf.hyp0 : Δ ⊢[PRAAx] le (succ j) i)

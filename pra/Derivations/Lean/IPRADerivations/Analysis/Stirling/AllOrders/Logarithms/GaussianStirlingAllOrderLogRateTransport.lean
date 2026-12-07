@@ -146,17 +146,13 @@ theorem original_rate (d : ℕ) (A B x R D : PTm n) (hs : Γ ⊢[PRAAx] source A
     GaussianNamedInverseRate.independentRate remainderF constantF (remainderData A B x) (logPolynomial d A B) R D := by
   apply GaussianNamedLipschitzRate.independent_rate _ _ _ _ _ _ (num 8) hD
     (remainder_regular A B x hs) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [ss := hs, sd := hD, hh := h] using [errorOrders]
   let a := Syn.shift A
   let b := Syn.shift B
   let z := Syn.shift x
   let r := Syn.shift R
   let e := Syn.shift D
   let Δ := Γ.map Fm.shift
-  have ss : Δ ⊢[PRAAx] source a b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using hs.shift
-  have sd : Δ ⊢[PRAAx] le one e := by simpa [Δ,e,Fm.shift,Syn.shift] using hD.shift
-  have hh : Δ ⊢[PRAAx] errorOrders d a b z r e := by
-    simpa [Δ,a,b,z,r,e,errorOrders,Fm.shift,Syn.shift] using h.shift
   simpa [diagonalEnvelope,a,b,z,r,e,Δ,Syn.shift,logPolynomial,GaussianStirlingExpansionFiniteError.query] using
     distance_to_original d a b z r e (var 0) ss sd hh
 

@@ -116,16 +116,14 @@ theorem previous_sum (N M c : PTm n) : Γ ⊢[PRAAx] ap2 (sumF previousBody) N (
 theorem prefix_count_after (N M c t : PTm n) (ht : Γ ⊢[PRAAx] le t N) (hi : Γ ⊢[PRAAx] lt c t)
     (hc : Γ ⊢[PRAAx] bit M c ≐ zero) : Γ ⊢[PRAAx] count t (insert N M c) ≐ succ (count t M) := by
   have combine : Γ ⊢[PRAAx] count t (insert N M c) ≐ ap2 (sumF (addBody previousBody deltaBody)) t (pairT c M) := by
-    refine sum_congr_bounded (sgB bitBody) (addBody previousBody deltaBody) (insert N M c) (pairT c M) t (.allI (.impI ?_))
+    refine sum_congr_bounded (sgB bitBody) (addBody previousBody deltaBody) (insert N M c) (pairT c M) t ?_
+    ipra_enter [hin] with [limit := ht, zeroBit := hc] using [subst_le, Fm.subst_eq,
+      RationalSubtupleSpan.subst_bit, ConciseIPRA.PTm.subst_zero]
     let N' := Syn.shift N
     let M' := Syn.shift M
     let c' := Syn.shift c
     let t' := Syn.shift t
     let Δ := lt (var 0) t' :: Γ.map Fm.shift
-    have limit : Δ ⊢[PRAAx] le t' N' := by
-      simpa only [Δ,t',N',Fm.shift,subst_le,Syn.shift] using ht.shift.wk
-    have zeroBit : Δ ⊢[PRAAx] bit M' c' ≐ zero := by
-      simpa only [Δ,M',c',Fm.shift,Fm.subst_eq,RationalSubtupleSpan.subst_bit,ConciseIPRA.PTm.subst_zero,Syn.shift] using hc.shift.wk
     have e := indicator_changes N' M' c' (var 0) (lt_of_lt_of_le Prf.hyp0 limit) zeroBit
     rw [inst2_sgB,bit_body_at,inst2_addBody]
     simpa only [Δ,N',M',c',t',Syn.shift,subst_pairT,subst_insert] using
@@ -141,17 +139,13 @@ theorem insert_count (N M c : PTm n) (hi : Γ ⊢[PRAAx] lt c N) (hc : Γ ⊢[PR
 
 theorem prefix_count_before (N M c t : PTm n) (ht : Γ ⊢[PRAAx] le t N) (hc : Γ ⊢[PRAAx] le t c) :
     Γ ⊢[PRAAx] count t (insert N M c) ≐ count t M := by
-  refine sum_congr_bounded (sgB bitBody) (sgB bitBody) (insert N M c) M t (.allI (.impI ?_))
+  refine sum_congr_bounded (sgB bitBody) (sgB bitBody) (insert N M c) M t ?_
+  ipra_enter [hq] with [hN := ht, hc' := hc] using [subst_le]
   let t' := Syn.shift t
   let N' := Syn.shift N
   let M' := Syn.shift M
   let c' := Syn.shift c
   let Δ := lt (var 0) t' :: Γ.map Fm.shift
-  have hq : Δ ⊢[PRAAx] lt (var 0) t' := Prf.hyp0
-  have hN : Δ ⊢[PRAAx] le t' N' := by
-    simpa only [Δ,t',N',Fm.shift,subst_le,Syn.shift] using ht.shift.wk
-  have hc' : Δ ⊢[PRAAx] le t' c' := by
-    simpa only [Δ,t',c',Fm.shift,subst_le,Syn.shift] using hc.shift.wk
   have before := lt_of_lt_of_le hq hc'
   have different : Δ ⊢[PRAAx] neg (var 0 ≐ c') :=
     .impI (lt_irrefl c' _ (lt_congr Prf.hyp0 (.eqRefl _) before.wk))

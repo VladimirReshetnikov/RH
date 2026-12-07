@@ -78,10 +78,9 @@ theorem observations (p q A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PR
       (distance_symmetric _ _ _ _ (positive_product _ _ (unit_positive q) (unit_positive p)) rev)
 
 theorem regular (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx] pointCN nameF (inputData A B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hb := hB]
   let s (v : PTm n) := Syn.shift (Syn.shift v)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hb : Δ ⊢[PRAAx] le one (s B) := by simpa [Δ,s,Fm.shift,Syn.shift] using hB.shift.shift
   simpa only [GaussianEuclideanDistanceName.pointCN, GaussianEuclideanPointDistance.unit,
     GaussianCoefficientNameBounds.unit, Δ, s, Syn.shift, subst_inputData] using
     observations (var 1) (var 0) (s A) (s B) hb
@@ -115,11 +114,9 @@ theorem cutoff_rate (N A B : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[P
   apply GaussianNamedLipschitzRate.independent_rate nameF finiteF _ _ one (eight*N) two
     (positive_product _ _ eight_positive hN) (regular A B hB)
     (GaussianNamedFiniteSumFamily.regular rowF rowBody N (inputData A B) (regular_rows N A B hB))
-  refine .allI ?_
+  ipra_enter with [hn := hN, hb := hB]
   let Δ := Γ.map Fm.shift
   let s (v : PTm n) := Syn.shift v
-  have hn : Δ ⊢[PRAAx] le one (s N) := by simpa [Δ,s,Fm.shift,Syn.shift] using hN.shift
-  have hb : Δ ⊢[PRAAx] le one (s B) := by simpa [Δ,s,Fm.shift,Syn.shift] using hB.shift
   simpa only [diagonalEnvelope,Syn.shift,s,finiteData,GaussianNamedFiniteSumFamily.subst_data,subst_inputData,
     PTm.subst_mul,PTm.subst_num,two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     cutoff_diagonal (var 0) (s N) (s A) (s B) hn hb

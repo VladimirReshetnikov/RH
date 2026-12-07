@@ -63,8 +63,7 @@ theorem sample_entry (a : PR 4) (N t x i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) : 
 
 theorem sample_nonempty (a : PR 4) (N x : PTm n) (hn : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] nonempty (stageF a) (data N x) := by
-  refine .allI ?_
-  have pos : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by simpa [Fm.shift,Syn.shift,one] using hn.shift
+  ipra_enter with [pos := hn] using [one]
   simpa [Syn.shift,one] using le_congr (.eqRefl _) (sample_length a (Syn.shift N) (var 0) (Syn.shift x)).eqSymm pos
 
 theorem sample_shaped (a : PR 4) (N x : PTm n) : Γ ⊢[PRAAx] AggregateChain.shaped (stageF a) two (data N x) := by
@@ -116,12 +115,10 @@ theorem regular_pair (a : PR 4) (N s t x : PTm n)
 theorem stage_regular (a : PR 4) (N x : PTm n)
     (hn : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] GaussianMatrixNames.CN a N x) :
     Γ ⊢[PRAAx] regular (stageF a) two (data N x) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [n' := hn, c' := hc] using [one]
   let M := Syn.shift (Syn.shift N)
   let y := Syn.shift (Syn.shift x)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have n' : Δ ⊢[PRAAx] le one M := by simpa [Δ,M,Fm.shift,Syn.shift,one] using hn.shift.shift
-  have c' : Δ ⊢[PRAAx] GaussianMatrixNames.CN a M y := by simpa [Δ,M,y,Fm.shift,Syn.shift] using hc.shift.shift
   simpa [Δ,M,y,Syn.shift,two,one] using regular_pair a M (var 1) (var 0) y n' c'
 
 theorem vector_point_regular (point : PR 2) (d : PTm n) (hp : Γ ⊢[PRAAx] pointCN point d) :
@@ -173,15 +170,10 @@ theorem member_support (a : PR 4) (point : PR 2) (N x : PTm n)
     (hp : Γ ⊢[PRAAx] pointCN point (data N x))
     (hm : Γ ⊢[PRAAx] GaussianMonicRootAdequacy.member (GaussianCharacteristicNames.coefficientF a) point N (data N x)) :
     Γ ⊢[PRAAx] supportZero (pointF point) (stageF a) two (data N x) := by
-  refine .allI ?_
+  ipra_enter with [n' := hn, c' := hc, p' := hp, m' := hm] using [one]
   let M := Syn.shift N
   let y := Syn.shift x
   let Δ := Γ.map Fm.shift
-  have n' : Δ ⊢[PRAAx] le one M := by simpa [Δ,M,Fm.shift,Syn.shift,one] using hn.shift
-  have c' : Δ ⊢[PRAAx] GaussianMatrixNames.CN a M y := by simpa [Δ,M,y,Fm.shift,Syn.shift] using hc.shift
-  have p' : Δ ⊢[PRAAx] pointCN point (data M y) := by simpa [Δ,M,y,Fm.shift,Syn.shift] using hp.shift
-  have m' : Δ ⊢[PRAAx] GaussianMonicRootAdequacy.member (GaussianCharacteristicNames.coefficientF a) point M (data M y) := by
-    simpa [Δ,M,y,Fm.shift,Syn.shift] using hm.shift
   simpa [Δ,M,y,Syn.shift,one,two] using member_support_bound a point M (var 0) y n' c' p' m'
 
 theorem actual_characteristic_aggregate_closed (a : PR 4) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2

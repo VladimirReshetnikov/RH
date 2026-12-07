@@ -103,11 +103,10 @@ private theorem reflected_fold (q A B S : PTm n) :
     Γ ⊢[PRAAx] sum (mirrorBody weightBody) (S*num 4) (mirrorData (S*num 4) (weightData q A B S)) ≐
       reflectedSum q A B S zero (S*num 4) := by
   apply sum_ext
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh S*num 4) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (sh S*num 4) := Prf.hyp0
   have eq := exact_mirror_at i (sh q) (sh A) (sh B) (sh S) (le_of_lt hi)
   simpa only [Δ,termwiseEq,sh,i,Syn.shift,subst_weightData,subst_mirrorData,subst_segmentData,
     PTm.subst_mul,subst_num,ConciseIPRA.PTm.subst_zero] using

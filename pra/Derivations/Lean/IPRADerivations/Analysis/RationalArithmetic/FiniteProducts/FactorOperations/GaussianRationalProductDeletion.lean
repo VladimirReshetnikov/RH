@@ -37,30 +37,24 @@ theorem retained_at (t u : PTm 2) (N p x y i : PTm n)
 theorem product_before (t u : PTm 2) (p q x y : PTm n) (h : Γ ⊢[PRAAx] retainedValues t u (p+q) p x y) :
     Γ ⊢[PRAAx] qprod t p x ≐ qprod u p y := by
   apply product_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [old := h] using [subst_retainedValues, PTm.subst_add]
   let a := Syn.shift p
   let b := Syn.shift q
   let v := Syn.shift x
   let w := Syn.shift y
   let Δ := lt (var 0) a :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) a := Prf.hyp0
-  have old : Δ ⊢[PRAAx] retainedValues t u (a+b) a v w := by
-    simpa only [Δ,a,b,v,w,Fm.shift,Syn.shift,subst_retainedValues,PTm.subst_add] using h.shift.wk
   have term := retained_at t u (a+b) a v w (var 0) old (lt_of_lt_of_le hi (le_add_right a b))
   exact (term.eqTrans (congrInst2 t (slot_before a (var 0) hi) (.eqRefl v))).eqSymm
 
 theorem product_after (t u : PTm 2) (p q x y : PTm n) (h : Γ ⊢[PRAAx] retainedValues t u (p+q) p x y) :
     Γ ⊢[PRAAx] qprod (offB t) q (pairT (succ p) x) ≐ qprod (offB u) q (pairT p y) := by
   apply product_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [old := h] using [subst_retainedValues, PTm.subst_add]
   let a := Syn.shift p
   let b := Syn.shift q
   let v := Syn.shift x
   let w := Syn.shift y
   let Δ := lt (var 0) b :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) b := Prf.hyp0
-  have old : Δ ⊢[PRAAx] retainedValues t u (a+b) a v w := by
-    simpa only [Δ,a,b,v,w,Fm.shift,Syn.shift,subst_retainedValues,PTm.subst_add] using h.shift.wk
   have fromOld := retained_at t u (a+b) a v w (a+var 0) old (add_lt_left a hi)
   have skip := (slot_after a (a+var 0) (le_add_right (Γ := Δ) a (var 0))).eqTrans (succ_add a (var 0)).eqSymm
   have e := (offset_at u a (var 0) w).eqTrans

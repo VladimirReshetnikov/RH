@@ -66,9 +66,7 @@ theorem program_coefficient_regular (a : PR 4) (N k s t x : PTm n) (h : Γ ⊢[P
 
 theorem coefficient_regular (a : PR 4) (N k x : PTm n) (h : Γ ⊢[PRAAx] GaussianMatrixNames.CN a N x) :
     Γ ⊢[PRAAx] regularCoefficient (coefficientF a) k (pairT N x) := by
-  refine .allI (.allI ?_)
-  have h' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] GaussianMatrixNames.CN a (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [h' := h]
   simpa [regularCoefficient,Syn.shift] using
     program_coefficient_regular a (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift k)) (var 1) (var 0)
       (Syn.shift (Syn.shift x)) h'

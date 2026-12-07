@@ -66,11 +66,7 @@ theorem named_coherence (a : PR 3) (N k h x t u : PTm n)
 theorem name_fast (a : PR 3) (N k h x : PTm n)
     (hSource : Γ ⊢[PRAAx] sourceInput a N k h x) : Γ ⊢[PRAAx]
     pointCN (nameF a) (nameData N h x) := by
-  refine .allI (.allI ?_)
-  have input : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      sourceInput a (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift k))
-        (Syn.shift (Syn.shift h)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianGeneralPolynomialSamples.subst_sourceInput,Syn.shift] using hSource.shift.shift
+  ipra_enter with [input := hSource] using [GaussianGeneralPolynomialSamples.subst_sourceInput]
   simpa only [Syn.shift,GaussianGeneralFTATrajectory.subst_nameData,
     GaussianEuclideanPointDistance.unit,GaussianCoefficientNameBounds.unit] using
     named_coherence a (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift k))
@@ -85,9 +81,7 @@ theorem named_disk (a : PR 3) (N k h x t : PTm n)
 theorem name_bounds (a : PR 3) (N k h x : PTm n)
     (hSource : Γ ⊢[PRAAx] sourceInput a N k h x) : Γ ⊢[PRAAx]
     GaussianRootApproximationWitness.pointBounds (nameF a) (R a N h x) (nameData N h x) := by
-  refine .allI ?_
-  have input : Γ.map Fm.shift ⊢[PRAAx] sourceInput a (Syn.shift N) (Syn.shift k) (Syn.shift h) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianGeneralPolynomialSamples.subst_sourceInput,Syn.shift] using hSource.shift
+  ipra_enter with [input := hSource] using [GaussianGeneralPolynomialSamples.subst_sourceInput]
   simpa only [Syn.shift,GaussianGeneralFTATrajectory.subst_nameData,GaussianGeneralFTAConstants.subst_R,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     named_disk a (Syn.shift N) (Syn.shift k) (Syn.shift h) (Syn.shift x) (var 0) input

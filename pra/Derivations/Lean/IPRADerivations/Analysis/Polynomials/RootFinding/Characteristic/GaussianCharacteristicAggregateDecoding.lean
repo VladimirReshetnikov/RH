@@ -100,11 +100,9 @@ theorem decoded_pair (U : PR 2) (d s t : PTm n)
 
 theorem decoded_point_cn (U : PR 2) (d : PTm n)
     (h : Γ ⊢[PRAAx] pointRegular U two d) : Γ ⊢[PRAAx] pointCN (decodedF U) d := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h' := h] using [two, one]
   let x := Syn.shift (Syn.shift d)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have h' : Δ ⊢[PRAAx] pointRegular U two x := by
-    simpa [Δ,x,Fm.shift,Syn.shift,two,one] using h.shift.shift
   simpa [Δ,x,Syn.shift,one,two,GaussianEuclideanPointDistance.unit,unit] using
     decoded_pair U x (var 1) (var 0) h'
 
@@ -183,14 +181,10 @@ theorem support_decoded_member (a : PR 4) (U : PR 2) (N x : PTm n)
     (hU : Γ ⊢[PRAAx] pointRegular U two (data N x))
     (hs : Γ ⊢[PRAAx] supportZero U (stageF a) two (data N x)) : Γ ⊢[PRAAx]
     GaussianMonicRootAdequacy.member (GaussianCharacteristicNames.coefficientF a) (decodedF U) N (data N x) := by
-  refine .allI ?_
+  ipra_enter with [n' := hn, c' := hc, u' := hU, s' := hs] using [one, two]
   let M := Syn.shift N
   let y := Syn.shift x
   let Δ := Γ.map Fm.shift
-  have n' : Δ ⊢[PRAAx] le one M := by simpa [Δ,M,Fm.shift,Syn.shift,one] using hn.shift
-  have c' : Δ ⊢[PRAAx] GaussianMatrixNames.CN a M y := by simpa [Δ,M,y,Fm.shift,Syn.shift] using hc.shift
-  have u' : Δ ⊢[PRAAx] pointRegular U two (data M y) := by simpa [Δ,M,y,Fm.shift,Syn.shift,one,two] using hU.shift
-  have s' : Δ ⊢[PRAAx] supportZero U (stageF a) two (data M y) := by simpa [Δ,M,y,Fm.shift,Syn.shift,one,two] using hs.shift
   have stage : Δ ⊢[PRAAx] GaussianRootMembership.stageCondition GaussianMonicRD.step
       (GaussianCharacteristicNames.coefficientF a) (decodedF U) M (data M y) (var 0) (memberStage (var 0)) :=
     support_to_stage a U M y (var 0) n' c' u' s'

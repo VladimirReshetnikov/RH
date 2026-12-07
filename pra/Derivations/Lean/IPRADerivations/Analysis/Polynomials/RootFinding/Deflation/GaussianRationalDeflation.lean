@@ -217,13 +217,11 @@ theorem constant_quotient (C z : PTm n) (hm : Γ ⊢[PRAAx] entry C zero ≐ qon
     Γ ⊢[PRAAx] quotient C z one ≐ singleton qone := by
   have agree : Γ ⊢[PRAAx] Foundations.SequenceEquality.agree
       GaussianRationalSyntheticDivision.quotientBody (var 1 : PTm 2) one (pairT C z) qone := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [monic := hm] using [Fm.subst_eq, subst_entry,
+      GaussianRationalSyntheticDivision.subst_qone, ConciseIPRA.PTm.subst_zero]
     let Δ := lt (var 0) one :: Γ.map Fm.shift
     have index : Δ ⊢[PRAAx] var 0 ≐ zero := le_antisymm
       ((succ_monus_succ (var 0) zero).eqSymm.eqTrans Prf.hyp0) (zero_le _)
-    have monic : Δ ⊢[PRAAx] entry (Syn.shift C) zero ≐ qone := by
-      simpa only [Δ,Fm.shift,Fm.subst_eq,subst_entry,GaussianRationalSyntheticDivision.subst_qone,
-        ConciseIPRA.PTm.subst_zero,Syn.shift] using hm.shift.wk
     have leading := Prf.andE₂ (GaussianRationalSyntheticDivision.quotient_monic (Syn.shift C) (Syn.shift z) one (le_refl one) monic)
     have first : Δ ⊢[PRAAx] GaussianRationalHorner.horner (Syn.shift C) (Syn.shift z) (succ zero) ≐ qone :=
       (GaussianRationalSyntheticDivision.quotient_lookup _ _ _ zero (le_refl one)).eqSymm.eqTrans leading

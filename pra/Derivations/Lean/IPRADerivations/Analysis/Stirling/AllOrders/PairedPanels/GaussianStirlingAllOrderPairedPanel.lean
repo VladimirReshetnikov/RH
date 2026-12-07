@@ -64,13 +64,10 @@ private theorem sum_readback (m : ℕ) (q A B S k : PTm n) (hS : Γ ⊢[PRAAx] l
     Γ ⊢[PRAAx] sum (mirrorBody (panelBody m)) (S*num 4) (mirrorData (S*num 4) (panelData q A B (S*num 8) k)) ≐
       pairedSum m q (A+B*k) B S zero (S*num 4) := by
   apply sum_ext
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hs := hS] using [one]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh S*num 4) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (sh S*num 4) := Prf.hyp0
-  have hs : Δ ⊢[PRAAx] le one (sh S) := by
-    simpa [Δ,Fm.shift,sh,Syn.shift,one] using hS.shift.wk
   have eq := reflected_readback m (sh q) (sh A) (sh B) (sh S) (sh k) i hs (le_of_lt hi)
   simpa only [Δ,termwiseEq,sh,i,Syn.shift,subst_panelData,subst_mirrorData,subst_segmentData,
     PTm.subst_mul,PTm.subst_add,subst_num,ConciseIPRA.PTm.subst_zero] using

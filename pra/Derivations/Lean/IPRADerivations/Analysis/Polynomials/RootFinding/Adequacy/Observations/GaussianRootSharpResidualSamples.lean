@@ -247,23 +247,11 @@ theorem residual_envelope (step a : PR 3) (point : PR 2) (N Z t x r b : PTm n)
     (hCut : Γ ⊢[PRAAx] distanceLE point (roots step a N t x) x r b) : Γ ⊢[PRAAx]
     GaussianFastValueCut.rawEnvelope (observationF a point) (data N x)
       (baseNumerator a N Z t x r b) (baseDenominator a N t x b) (cutCost a N Z x r) := by
-  refine .allI ?_
-  have rd : Γ.map Fm.shift ⊢[PRAAx] monicRD step := by
-    simpa only [Fm.shift,GaussianFactorParameters.subst_monicRD] using hRD.shift
-  have cn : Γ.map Fm.shift ⊢[PRAAx] CN a (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianCoefficientNameBounds.subst_CN,Syn.shift] using hCN.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hN.shift
-  have rz : Γ.map Fm.shift ⊢[PRAAx] le (R a (Syn.shift N) (Syn.shift x)) (Syn.shift Z) := by
-    simpa only [Fm.shift,subst_le,GaussianCoefficientNameBounds.subst_R,Syn.shift] using hRZ.shift
-  have pc : Γ.map Fm.shift ⊢[PRAAx] pointCN point (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianEuclideanDistanceName.subst_pointCN,Syn.shift] using hPoint.shift
-  have norm : Γ.map Fm.shift ⊢[PRAAx] normLE point (Syn.shift Z) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRepresentedPointBounds.subst_normLE,Syn.shift] using hNorm.shift
-  have bpos : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hb.shift
-  have cut : Γ.map Fm.shift ⊢[PRAAx] distanceLE point (roots step a (Syn.shift N) (Syn.shift t) (Syn.shift x)) (Syn.shift x) (Syn.shift r) (Syn.shift b) := by
-    simpa only [Fm.shift,GaussianEuclideanDistanceName.subst_distanceLE,GaussianRootRadius.subst_roots,Syn.shift] using hCut.shift
+  ipra_enter with [rd := hRD, cn := hCN, hn := hN, rz := hRZ, pc := hPoint, norm := hNorm, bpos := hb,
+    cut := hCut] using [GaussianFactorParameters.subst_monicRD, GaussianCoefficientNameBounds.subst_CN,
+    subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, GaussianCoefficientNameBounds.subst_R,
+    GaussianEuclideanDistanceName.subst_pointCN, GaussianRepresentedPointBounds.subst_normLE,
+    GaussianEuclideanDistanceName.subst_distanceLE, GaussianRootRadius.subst_roots]
   simpa only [Syn.shift,subst_data,subst_baseNumerator,subst_baseDenominator,subst_cutCost] using
     GaussianRationalReciprocal.bound_congr (observation_at a point (Syn.shift N) (Syn.shift x) (var 0)).eqSymm
       (.eqRefl _) (.eqRefl _)

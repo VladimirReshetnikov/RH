@@ -83,15 +83,13 @@ theorem finite_outer_recurrence (m e : ℕ) (hm : 0<m) (he : 2≤e) (A B M L : P
   let f := body m e
   let x := data A B M
   have rows : Γ ⊢[PRAAx] summandsBounded (embedBody f) L x (errorCoefficient m e (A+B*L) B) M := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [ha := hA, hz := hM]
     let a := Syn.shift A
     let b := Syn.shift B
     let z := Syn.shift M
     let l := Syn.shift L
     let j : PTm (n+1) := var 0
     let Δ := lt j l :: Γ.map Fm.shift
-    have ha : Δ ⊢[PRAAx] le one a := by simpa [a,Δ,Fm.shift,Syn.shift] using hA.shift.wk
-    have hz : Δ ⊢[PRAAx] le one z := by simpa [z,Δ,Fm.shift,Syn.shift] using hM.shift.wk
     have hj : Δ ⊢[PRAAx] lt j l := Prf.hyp0
     have hU := le_trans ha (le_add_right a (b*j))
     have hj' := le_trans (le_succ_self j) hj

@@ -92,13 +92,11 @@ theorem arctangent_bound (p X Y D sign a b T : PTm n) (hz : Γ ⊢[PRAAx] Gaussi
 theorem arctangent_samples (X Y D sign a b T : PTm n) (hz : Γ ⊢[PRAAx] GaussianRightHalfPlaneLogarithm.source X D sign)
     (hb : Γ ⊢[PRAAx] le one b) (hi : Γ ⊢[PRAAx] le a (T*b)) :
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound Atan (atanData X Y D sign a b) (T*D) := by
-  refine .allI ?_
+  ipra_enter with [bs := hb, us := hi] using [one]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   have zs : Δ ⊢[PRAAx] GaussianRightHalfPlaneLogarithm.source (s X) (s D) (s sign) :=
     by simpa [Δ,s,Fm.shift,Syn.shift,GaussianRightHalfPlaneLogarithm.source,GaussianRightHalfPlaneArgument.source] using hz.shift
-  have bs : Δ ⊢[PRAAx] le one (s b) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hb.shift
-  have us : Δ ⊢[PRAAx] le (s a) (s T*s b) := by simpa [Δ,s,Fm.shift,Syn.shift] using hi.shift
   simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,s,GaussianBinetArctangentQuadrature.subst_data,PTm.subst_mul] using
     arctangent_bound (var 0) (s X) (s Y) (s D) (s sign) (s a) (s b) (s T) zs bs us
 

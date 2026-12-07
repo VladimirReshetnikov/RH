@@ -124,8 +124,7 @@ theorem invariant_step (step : PR 3) (C N e f j y : PTm n)
   let Z := qsub y (rootAt step C N e f j)
   let V := evaluate (polynomial step C N e f (succ j)) y
   let E := residual step C N e f j
-  refine .impI ?_
-  have hj : lt j N :: Γ ⊢[PRAAx] lt j N := Prf.hyp0
+  ipra_enter [hj]
   have split := stage_division step C N e f j y hC.wk hM.wk hj
   have fac : lt j N :: Γ ⊢[PRAAx] differenceProduct S y (succ j) ≐ qmul B Z :=
     (difference_succ S y j).eqTrans (qmul_congr (.eqRefl _) (qsub_congr (.eqRefl _) (roots_lookup step C N e f N j hj)))

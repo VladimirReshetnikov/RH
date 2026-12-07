@@ -80,16 +80,12 @@ theorem restored_bit (N M c i : PTm n) (hc : Γ ⊢[PRAAx] lt c N) (hi : Γ ⊢[
 theorem restore_erased (N M c : PTm n) (hm : Γ ⊢[PRAAx] lt M (pw two N)) (hc : Γ ⊢[PRAAx] lt c N)
     (hs : Γ ⊢[PRAAx] bit M c ≐ one) : Γ ⊢[PRAAx] insert N (erase N M c) c ≐ M := by
   apply binary_extensional N _ M (insert_bound N _ _) hm
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hq := hc, good := hs] using [subst_lt, Fm.subst_eq, RationalSubtupleSpan.subst_bit,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let a := Syn.shift N
   let b := Syn.shift M
   let j := Syn.shift c
   let Δ := lt (var 0) a :: Γ.map Fm.shift
-  have hq : Δ ⊢[PRAAx] lt j a := by simpa only [Δ,a,j,Fm.shift,subst_lt,Syn.shift] using hc.shift.wk
-  have good : Δ ⊢[PRAAx] bit b j ≐ one := by
-    simpa only [Δ,b,j,Fm.shift,Fm.subst_eq,RationalSubtupleSpan.subst_bit,Syn.shift,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hs.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 0) a := Prf.hyp0
   simpa only [Δ,a,b,j,Syn.shift,RationalMinorMaskExtension.subst_insert,RationalMinorMaskDeletion.subst_erase] using
     restored_bit a b j (var 0) hq hi good
 

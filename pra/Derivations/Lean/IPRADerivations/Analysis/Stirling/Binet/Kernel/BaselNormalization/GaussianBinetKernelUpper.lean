@@ -112,10 +112,9 @@ theorem sample_upper (p A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAA
 
 theorem upper_order (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     realOrder F constantF (inputData A B) endpoint := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h := hB]
   let s (x : PTm n) := Syn.shift (Syn.shift x)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have h : Δ ⊢[PRAAx] le one (s B) := by simpa [Δ,s,Fm.shift,Syn.shift] using hB.shift.shift
   simpa only [realOrder,Δ,s,Syn.shift,subst_inputData,endpoint,GaussianPositiveRationalLogarithm.subst_fraction,
     LeanProofs.IPRA.PTm.subst_num,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     upper_observations (var 1) (var 0) (s A) (s B) h

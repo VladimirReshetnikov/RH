@@ -1,6 +1,7 @@
 import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Core.Search
 import IPRADerivations.Core.LinearCombination
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # An actual small rational factor from a finite product bound
@@ -153,10 +154,8 @@ theorem selected_minimal (P Q : PTm 2) (N A B x i : PTm n)
 
 theorem all_large_of_no_success (P Q : PTm 2) (N A B x : PTm n)
     (h : Γ ⊢[PRAAx] le N (selected P Q N A B x)) : Γ ⊢[PRAAx] allLarge P Q N A B x := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [bound := h] using [subst_le, subst_selected]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (Syn.shift N) (selected P Q (Syn.shift N) (Syn.shift A) (Syn.shift B) (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_le,subst_selected,Syn.shift] using h.shift.wk
   exact selected_minimal P Q _ _ _ _ _ (lt_of_lt_of_le Prf.hyp0 bound)
 
 /-- The genuine finite product bound forces success of the actual search.
@@ -201,10 +200,8 @@ theorem denominator_product_positive (Q : PTm 2) (N x : PTm n)
     (h : Γ ⊢[PRAAx] denominatorGuard Q N x) : Γ ⊢[PRAAx] le one (product Q N x) := by
   have p : Γ ⊢[PRAAx] product Q N x ≐ succ (pred (product Q N x)) := by
     apply prod_pos_bounded
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [guard := h] using [subst_denominatorGuard]
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have guard : Δ ⊢[PRAAx] denominatorGuard Q (Syn.shift N) (Syn.shift x) := by
-      simpa only [Fm.shift,subst_denominatorGuard,Syn.shift] using h.shift.wk
     have positive := denominator_at Q _ _ _ guard Prf.hyp0
     exact pos_of_eq_succ ((eq_add_of_le positive).eqTrans (by ipra_ring))
   exact le_of_eq_add (d := pred (product Q N x)) (p.eqTrans (by ipra_ring))

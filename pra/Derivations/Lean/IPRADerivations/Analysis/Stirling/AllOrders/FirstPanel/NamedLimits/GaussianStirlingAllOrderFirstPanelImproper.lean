@@ -72,12 +72,11 @@ private theorem raw_observations (p q A B x : PTm n) (h : Γ ⊢[PRAAx] source A
 
 theorem raw_regular (A B x : PTm n) (h : Γ ⊢[PRAAx] source A B) :
     Γ ⊢[PRAAx] GaussianFastValueCut.regular rawF (num 47) (rawData A B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let a := Syn.shift (Syn.shift A)
   let b := Syn.shift (Syn.shift B)
   let c := Syn.shift (Syn.shift x)
-  have hs : Δ ⊢[PRAAx] source a b := by simpa [a,b,Δ,Fm.shift,Syn.shift] using h.shift.shift
   simpa [GaussianFastValueCut.regular,a,b,c,Δ,Syn.shift,GaussianCoefficientNameBounds.unit,GaussianEuclideanPointDistance.unit] using
     distance_congr (raw_at (var 1) a b).eqSymm (raw_at (var 0) a b).eqSymm (.eqRefl _) (.eqRefl _)
       (raw_observations (var 1) (var 0) a b c hs)
@@ -97,12 +96,11 @@ theorem original_improper_cross (A B x : PTm n) (h : Γ ⊢[PRAAx] source A B) :
     Γ ⊢[PRAAx] crossEquivalent nameF remainderF (data A B) (remainderData A B x) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 94)
     (name_regular A B x h) (remainder_regular A B x h)
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let Δ := Γ.map Fm.shift
   let a := Syn.shift A
   let b := Syn.shift B
   let c := Syn.shift x
-  have hs : Δ ⊢[PRAAx] source a b := by simpa [a,b,Δ,Fm.shift,Syn.shift] using h.shift
   simpa [rawDiagonal,a,b,c,Δ,Syn.shift,GaussianCoefficientNameBounds.unit,GaussianEuclideanPointDistance.unit] using
     normalized_error (var 0) a b c hs
 

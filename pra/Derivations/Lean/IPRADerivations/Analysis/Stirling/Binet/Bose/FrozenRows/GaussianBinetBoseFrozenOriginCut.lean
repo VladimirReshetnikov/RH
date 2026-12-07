@@ -80,21 +80,17 @@ private theorem column_bound (j q k T E B C X Y D sign K : PTm n)
     bounded (column matrix j B (fullData q k T E B X Y D sign)) (B*(two*K)) E := by
   let x := fullData q k T E B X Y D sign
   have rows : Γ ⊢[PRAAx] termsDistance (columnBody matrix) constantBody B (pairT j x) qzero (two*K) E := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h, zs := hz, ks := hK] using [subst_geometry, source,
+      GaussianRightHalfPlaneArgument.source]
     let s (z : PTm n) := Syn.shift z
     let i : PTm (n+1) := var 0
     let Δ := lt i (s B)::Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] geometry (s T) (s E) (s B) (s C) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_geometry] using h.shift.wk
-    have zs : Δ ⊢[PRAAx] source (s X) (s D) (s sign) := by
-      simpa [Δ,s,Fm.shift,Syn.shift,source,GaussianRightHalfPlaneArgument.source] using hz.shift.wk
-    have ks : Δ ⊢[PRAAx] le (s D) (s K*s X) := by simpa [Δ,s,Fm.shift,Syn.shift] using hK.shift.wk
     let d := fullData (s q) (s k) (s T) (s E) (s B) (s X) (s Y) (s D) (s sign)
     have raw := cell_bound i (s j) (s q) (s k) (s T) (s E) (s B) (s C) (s X) (s Y) (s D) (s sign) (s K)
       hs zs (le_of_lt Prf.hyp0) ks
     have carried := bound_congr (column_entry matrix i (s j) d).eqSymm (.eqRefl _) (.eqRefl _) raw
     have eq := (GaussianReconstructionRoots.distance_zero_iff _ _ _ hs.andE₁.andE₂).iffMpr carried
-    simpa only [termsDistance,s,i,Δ,x,d,Syn.shift,subst_pairT,GaussianBinetBoseFrozenSuffix.subst_fullData,
+    simpa [termsDistance,s,i,Δ,x,d,Syn.shift,subst_pairT,GaussianBinetBoseFrozenSuffix.subst_fullData,
       GaussianRationalHorner.subst_qzero,constant_entry,PTm.subst_mul,two,one,ConciseIPRA.PTm.subst_zero,
       ConciseIPRA.PTm.subst_succ] using eq
   exact norm_of_terms _ _ _ _ _ h.andE₁.andE₂ rows
@@ -106,15 +102,11 @@ theorem prefix_bound (q k I T E B C K X Y D sign : PTm n) (h : Γ ⊢[PRAAx] geo
   let x := fullData q k T E B X Y D sign
   let w := weight one E B
   have cols : Γ ⊢[PRAAx] termsDistance f constantBody I (pairT B x) qzero (B*(two*K)) E := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h, zs := hz, ks := hK] using [subst_geometry, source,
+      GaussianRightHalfPlaneArgument.source]
     let s (z : PTm n) := Syn.shift z
     let j : PTm (n+1) := var 0
     let Δ := lt j (s I)::Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] geometry (s T) (s E) (s B) (s C) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_geometry] using h.shift.wk
-    have zs : Δ ⊢[PRAAx] source (s X) (s D) (s sign) := by
-      simpa [Δ,s,Fm.shift,Syn.shift,source,GaussianRightHalfPlaneArgument.source] using hz.shift.wk
-    have ks : Δ ⊢[PRAAx] le (s D) (s K*s X) := by simpa [Δ,s,Fm.shift,Syn.shift] using hK.shift.wk
     let d := fullData (s q) (s k) (s T) (s E) (s B) (s X) (s Y) (s D) (s sign)
     have raw := column_bound j (s q) (s k) (s T) (s E) (s B) (s C) (s X) (s Y) (s D) (s sign) (s K) hs zs ks
     have carried := bound_congr (column_sum_at matrix j (s B) d).eqSymm (.eqRefl _) (.eqRefl _) raw

@@ -98,15 +98,9 @@ private theorem scale_rate (a b c d T H Q : PTm n)
     Γ ⊢[PRAAx] independentRate scaleF scaleF (scaleData false a b) (scaleData false c d) (num 10*H) Q := by
   apply GaussianNamedLipschitzRate.independent_rate _ _ _ _ _ _ (num 4*T) hQ
     (exp_input false a b hb).andE₁ (exp_input false c d hd).andE₁
-  refine .allI ?_
+  ipra_enter with [b' := hb, d' := hd, c' := hc, Q' := hQ, ds := h] using [one]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have b' : Δ ⊢[PRAAx] le one (s b) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hb.shift
-  have d' : Δ ⊢[PRAAx] le one (s d) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hd.shift
-  have c' : Δ ⊢[PRAAx] le (s c) (s T*s d) := by simpa [Δ,s,Fm.shift,Syn.shift] using hc.shift
-  have Q' : Δ ⊢[PRAAx] le one (s Q) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hQ.shift
-  have ds : Δ ⊢[PRAAx] distanceBounded (fraction (s a) (s b)) (fraction (s c) (s d)) (s H) (s Q) := by
-    simpa [Δ,s,Fm.shift,Syn.shift] using h.shift
   simpa only [diagonalEnvelope,Syn.shift,s,GaussianBinetBoseExponential.subst_scaleData,PTm.subst_mul,PTm.subst_num] using
     scale_diagonal (var 0) (s a) (s b) (s c) (s d) (s T) (s H) (s Q) b' d' c' Q' ds
 
@@ -144,12 +138,9 @@ theorem inverse_bound_at (p a b E : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : �
 theorem inverse_samples_bound (a b E : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
     (lower : Γ ⊢[PRAAx] le b (E*a)) :
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound reciprocalF (reciprocalData a b) E := by
-  refine .allI ?_
+  ipra_enter with [a' := ha, b' := hb, lo := lower] using [one]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have a' : Δ ⊢[PRAAx] le one (s a) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using ha.shift
-  have b' : Δ ⊢[PRAAx] le one (s b) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hb.shift
-  have lo : Δ ⊢[PRAAx] le (s b) (s E*s a) := by simpa [Δ,s,Fm.shift,Syn.shift] using lower.shift
   simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,s,GaussianBinetBoseDenominator.subst_reciprocalData] using
     inverse_bound_at (var 0) (s a) (s b) (s E) a' b' lo
 

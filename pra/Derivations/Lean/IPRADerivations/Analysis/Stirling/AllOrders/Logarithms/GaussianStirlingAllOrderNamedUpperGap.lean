@@ -220,12 +220,11 @@ ipra_subst gapRadius [power, pw, one]
 theorem named_gap_lower (m : ℕ) (A B x : PTm n) (hs : Γ ⊢[PRAAx] source A B) :
     Γ ⊢[PRAAx] realOrder constantF (gapF m) (floorPoint m A B) (gapData m A B x) := by
   apply order_from_envelope _ _ _ _ (gapRadius m B) (constant_regular _) (gap_regular m A B x hs)
-  refine .allI ?_
+  ipra_enter with [h := hs]
   let a := Syn.shift A
   let b := Syn.shift B
   let c := Syn.shift x
   let Δ := Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] source a b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using hs.shift
   simpa [envelope,a,b,c,Δ,Syn.shift] using approximate_lower m (var 0) a b c h
 
 end LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderNamedUpperGap

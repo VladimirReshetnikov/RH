@@ -96,14 +96,11 @@ theorem column_error (j p X Y D sign R T N M : PTm n)
   let V := unit p
   have hv := unit_positive (Γ := Γ) p
   have rows : Γ ⊢[PRAAx] termsDistance (columnBody matrix) (multiplyBody f) N (pairT j d) (pairT w x) (num 20) V := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := hz, hj' := hj]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] source (s X) (s Y) (s D) (s sign) (s R) := by
-      simpa [Δ,s,Fm.shift,Syn.shift] using hz.shift.wk
     have hn : Δ ⊢[PRAAx] le one (s N) := (Order.shift_one_le hN).wk
     have hm : Δ ⊢[PRAAx] le one (s M) := (Order.shift_one_le hM).wk
-    have hj' : Δ ⊢[PRAAx] le (s j) (s M) := by simpa [Δ,s,Fm.shift,Syn.shift] using hj.shift.wk
     let zs := qnegative (argument (s X) (s Y) (s D) (s sign))
     let As := realNumerator (s X) (s D) (s M) (s j)
     let qs := qnegative (argument As (s M*s Y) (s M*s D) (s sign))
@@ -119,7 +116,7 @@ theorem column_error (j p X Y D sign R T N M : PTm n)
     have read : Δ ⊢[PRAAx] distanceBounded (inst2 (columnBody matrix) (var 0) (pairT (s j) ds))
         (inst2 (multiplyBody f) (var 0) (pairT ws xs)) (num 20) (unit (s p)) :=
       distance_congr l.eqSymm r.eqSymm (.eqRefl _) (.eqRefl _) est
-    simpa only [termsDistance,Syn.shift,s,Δ,d,z,A,Y',D',q,S,w,x,f,V,
+    simpa [termsDistance,Syn.shift,s,Δ,d,z,A,Y',D',q,S,w,x,f,V,
       ds,zs,xs,qs,As,Ss,ws,GaussianBinetExponentialRectangle.subst_data,
       GaussianCompactRiemannName.subst_sampleData,subst_pairT,GaussianBinetExponentialRectangleShift.realNumerator,
       GaussianBinetWeightedExponentialAlgebra.subst_tagWeight,GaussianLogGammaEulerRepresentation.subst_argument,

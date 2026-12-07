@@ -63,15 +63,12 @@ private theorem difference_window_bound (L z R p k : PTm n)
     (range : Γ ⊢[PRAAx] le (p+k) (length L)) :
     Γ ⊢[PRAAx] bounded (qprod (offB differenceBody) k (pairT p (differenceData L z))) (pw (R+R) k) one := by
   have caps : Γ ⊢[PRAAx] factorsBounded (offB differenceBody) k (pairT p (differenceData L z)) (R+R) one := by
-    refine .allI (.impI ?_)
+    ipra_enter [here] with [ps := points] using [subst_pointsBounded, PTm.subst_succ, PTm.subst_zero]
     let sh (u : PTm n) := Syn.shift u
     let Δ := lt (var 0) (sh k) :: Γ.map Fm.shift
     have rs : Δ ⊢[PRAAx] le (sh p+sh k) (length (sh L)) := by
       simpa only [Δ, sh, Fm.shift, Syn.shift, subst_le, PTm.subst_add, Foundations.SequenceComposition.subst_length]
         using range.shift.wk
-    have ps : Δ ⊢[PRAAx] pointsBounded (sh L) (sh R) one := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_pointsBounded, PTm.subst_succ, PTm.subst_zero] using points.shift.wk
-    have here : Δ ⊢[PRAAx] le (succ (var 0)) (sh k) := Prf.hyp0
     have step : Δ ⊢[PRAAx] lt (sh p+var 0) (sh p+sh k) :=
       le_congr (add_succ _ _) (.eqRefl _) (add_le_add_left (sh p) here)
     have index := lt_of_lt_of_le step rs

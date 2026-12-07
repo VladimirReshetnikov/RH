@@ -44,12 +44,10 @@ private theorem suffix_nonnegative (m q : ℕ) (A B M N : PTm n)
   let x := pairT one (data A B M)
   let z : PTm n := fraction zero one
   have hrows : Γ ⊢[PRAAx] termwiseLE constantBody (offB f) N z x := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [ha := hA, hm := hM]
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh N) :: Γ.map Fm.shift
-    have ha : Δ ⊢[PRAAx] le one (sh A) := by simpa [Δ,Fm.shift,sh,Syn.shift] using hA.shift.wk
-    have hm : Δ ⊢[PRAAx] le one (sh M) := by simpa [Δ,Fm.shift,sh,Syn.shift] using hM.shift.wk
     have hk : Δ ⊢[PRAAx] le one (one+i) := le_add_right _ _
     have nonneg := (panel_envelope m (num q) (sh A) (sh B) (sh M) (one+i) ha hm hk).andE₁
     have read := (offset_at (Γ := Δ) f one i (data (sh A) (sh B) (sh M))).eqTrans

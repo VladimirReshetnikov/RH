@@ -51,13 +51,12 @@ private theorem prefix_zero (t : PTm 2) (N x : PTm n) : Γ ⊢[PRAAx] prefixLaw 
 
 private theorem prefix_succ (t : PTm 2) (N x k : PTm n) (h : Γ ⊢[PRAAx] prefixLaw t N x k) :
     Γ ⊢[PRAAx] prefixLaw t N x (succ k) := by
-  refine .impI ?_
+  ipra_enter [step]
   let Δ := le (succ k) N :: Γ
   let r := monus N (succ k)
   let a := reversed t N x k
   let b := qprod t r x
   let v := inst2 t r x
-  have step : Δ ⊢[PRAAx] lt k N := Prf.hyp0
   have rev : Δ ⊢[PRAAx] reversed t N x (succ k) ≐ qmul a v :=
     (product_succ (reverseBody t) k (pairT N x)).eqTrans (qmul_congr (.eqRefl _) (reverse_at t N x k))
   have rest : Δ ⊢[PRAAx] qprod t (monus N k) x ≐ qmul b v :=

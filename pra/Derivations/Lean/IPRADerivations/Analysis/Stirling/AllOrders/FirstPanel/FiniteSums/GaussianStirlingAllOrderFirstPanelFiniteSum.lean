@@ -69,14 +69,13 @@ theorem raw_at (p N A B : PTm n) : Γ ⊢[PRAAx] ap2 rawF p (rawData N A B) ≐ 
 
 private theorem rows (p q N A B : PTm n) (h : Γ ⊢[PRAAx] source A B) :
     Γ ⊢[PRAAx] termsDistance rowBody dBody N (sampleData p A B) (sampleData q A B) (unit p+unit q) (unit p*unit q) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h]
   let a := Syn.shift A
   let b := Syn.shift B
   let s := Syn.shift p
   let t := Syn.shift q
   let i : PTm (n+1) := var 0
   let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source a b := by simpa [a,b,Fm.shift,Syn.shift,Δ] using h.shift.wk
   have r := GaussianStirlingAllOrderFirstPanelName.point_cross a b i s t hs.andE₁ hs.andE₂
   simpa [termsDistance,Syn.shift,Δ,a,b,s,t,i,GaussianStirlingTelescope.shifted] using
     distance_congr (row_at s a b i).eqSymm (d_at t a b i).eqSymm (.eqRefl _) (.eqRefl _) r
@@ -88,14 +87,13 @@ theorem distance_to_telescope (p q N A B : PTm n) (h : Γ ⊢[PRAAx] source A B)
 
 private theorem own_rows (p q N A B : PTm n) (h : Γ ⊢[PRAAx] source A B) :
     Γ ⊢[PRAAx] termsDistance rowBody rowBody N (sampleData p A B) (sampleData q A B) (unit p+unit q) (unit p*unit q) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h]
   let a := Syn.shift A
   let b := Syn.shift B
   let s := Syn.shift p
   let t := Syn.shift q
   let i : PTm (n+1) := var 0
   let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source a b := by simpa [a,b,Fm.shift,Syn.shift,Δ] using h.shift.wk
   have r := GaussianStirlingAllOrderFirstPanelName.point_regular a b i s t hs.andE₁ hs.andE₂
   simpa [termsDistance,Syn.shift,Δ,a,b,s,t,i] using
     distance_congr (row_at s a b i).eqSymm (row_at t a b i).eqSymm (.eqRefl _) (.eqRefl _) r
@@ -125,12 +123,11 @@ theorem telescope_cross (N A B : PTm n) (h : Γ ⊢[PRAAx] source A B) :
   have hr := raw_regular N A B h
   have hg := GaussianStirlingTelescopeName.raw_regular N A B h
   have hd : Γ ⊢[PRAAx] rawDiagonal rawF g w w (two*N) := by
-    refine .allI ?_
+    ipra_enter with [hs := h]
     let a := Syn.shift A
     let b := Syn.shift B
     let j := Syn.shift N
     let Δ := Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] source a b := by simpa [a,b,Fm.shift,Syn.shift,Δ] using h.shift
     have e := distance_to_telescope (var 0) (var 0) j a b hs
     have k := distance_congr (raw_at (var 0) j a b).eqSymm
       (GaussianStirlingTelescopeName.raw_at (var 0) j a b).eqSymm (.eqRefl _) (.eqRefl _) e

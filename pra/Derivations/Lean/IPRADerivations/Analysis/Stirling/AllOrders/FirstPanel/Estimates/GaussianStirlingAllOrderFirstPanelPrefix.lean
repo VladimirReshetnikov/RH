@@ -80,7 +80,7 @@ theorem finite_prefix_distance (A B Q L t : PTm n) (hs : Γ ⊢[PRAAx] source A 
     distanceBounded (halfPrefix A B Q L) (rawSum t L A B) (L*rowCap A B L) (unit t) := by
   have rows : Γ ⊢[PRAAx] termsDistance gaussianBody dBody L (gaussianData A B Q) (sampleData t A B)
       (rowCap A B L) (unit t) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [ss := hs, qq := hQ]
     let a := Syn.shift A
     let b := Syn.shift B
     let q := Syn.shift Q
@@ -88,8 +88,6 @@ theorem finite_prefix_distance (A B Q L t : PTm n) (hs : Γ ⊢[PRAAx] source A 
     let s := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i j :: Γ.map Fm.shift
-    have ss : Δ ⊢[PRAAx] source a b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using hs.shift.wk
-    have qq : Δ ⊢[PRAAx] le (unit s) q := by simpa [Δ,s,q,Fm.shift,Syn.shift] using hQ.shift.wk
     have ii : Δ ⊢[PRAAx] lt i j := Prf.hyp0
     have jj := le_trans (le_succ_self i) ii
     have h := original_difference_at a b q i s ss.andE₁ ss.andE₂ qq

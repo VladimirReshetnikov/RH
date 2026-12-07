@@ -61,12 +61,11 @@ theorem raw_observations (m : ℕ) (p q A B x : PTm n) (hs : Γ ⊢[PRAAx] sourc
 
 theorem raw_regular (m : ℕ) (A B x : PTm n) (hs : Γ ⊢[PRAAx] source A B) :
     Γ ⊢[PRAAx] regular (rawF m) (rate m B) (rawData A B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h := hs]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let a := Syn.shift (Syn.shift A)
   let b := Syn.shift (Syn.shift B)
   let c := Syn.shift (Syn.shift x)
-  have h : Δ ⊢[PRAAx] source a b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using hs.shift.shift
   have r := raw_observations m (var 1) (var 0) a b c h
   simpa [regular,a,b,c,Δ,Syn.shift,GaussianCoefficientNameBounds.unit,GaussianEuclideanPointDistance.unit] using
     distance_congr (raw_at m (var 1) a b).eqSymm (raw_at m (var 0) a b).eqSymm (.eqRefl _) (.eqRefl _) r
@@ -86,12 +85,11 @@ theorem original_improper_cross (m : ℕ) (A B x : PTm n) (hs : Γ ⊢[PRAAx] so
     Γ ⊢[PRAAx] crossEquivalent (nameF m) (T m) (data m A B) (TData m A B x) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (rate m B+one+radius m B)
     (name_regular m A B x hs) (GaussianStirlingAllOrderPanelPartsNames.name_regular m A B x hs)
-  refine .allI ?_
+  ipra_enter with [h := hs]
   let a := Syn.shift A
   let b := Syn.shift B
   let c := Syn.shift x
   let Δ := Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] source a b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using hs.shift
   simpa [rawDiagonal,a,b,c,Δ,Syn.shift,GaussianCoefficientNameBounds.unit,GaussianEuclideanPointDistance.unit] using
     normalized_error m (var 0) a b c h
 

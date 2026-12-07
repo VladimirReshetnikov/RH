@@ -109,16 +109,13 @@ theorem late_damped_error (r p q k I X Y D sign R T A B : PTm n)
   have regExp := GaussianBinetLaplaceExponential.regular X Y D sign R T A B h.andE₁ hB h.andE₂.andE₂
   have regKernel := GaussianBinetKernelCofinal.regular A B hB
   have expBounds : Γ ⊢[PRAAx] pointBounds Exp two x := by
-    refine .allI ?_
+    ipra_enter with [hs := h] using [GaussianBinetLaplaceIntegrand.subst_input]
     let s (z : PTm n) := Syn.shift z
-    have hs : Γ.map Fm.shift ⊢[PRAAx] input (s X) (s Y) (s D) (s sign) (s R) (s T) (s A) (s B) := by
-      simpa only [Fm.shift,Syn.shift,s,GaussianBinetLaplaceIntegrand.subst_input] using h.shift
     simpa only [pointBounds,x,Syn.shift,s,GaussianBinetLaplaceExponential.subst_data,two,one,
       ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using exp_bound (var 0) _ _ _ _ _ _ _ _ hs
   have kernelBounds : Γ ⊢[PRAAx] pointBounds K one y := by
-    refine .allI ?_
+    ipra_enter with [hb := hB]
     let s (z : PTm n) := Syn.shift z
-    have hb : Γ.map Fm.shift ⊢[PRAAx] le one (s B) := by simpa [Fm.shift,Syn.shift,s] using hB.shift
     simpa only [pointBounds,y,Syn.shift,s,GaussianBinetKernelRows.subst_inputData,one,
       ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using kernel_bound (var 0) (s A) (s B) hb
   have frozen := GaussianApproximateInverseDistance.multiply_distance (ap2 Exp r x) _ _ two

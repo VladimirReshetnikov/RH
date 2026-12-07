@@ -159,7 +159,7 @@ private theorem minus_one_swap (f g : PR 2) (x y : PTm n)
   apply equivalent_of_envelope _ _ _ _ C
     (multiply_fast _ _ _ _ (constant_regular c) (GaussianNamedDifference.name_regular _ _ _ _ hf hg))
     (GaussianNamedDifference.name_regular _ _ _ _ hg hf)
-  refine .allI ?_
+  ipra_enter with [fx := hf, gy := hg]
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
   let X := Syn.shift x
@@ -168,8 +168,6 @@ private theorem minus_one_swap (f g : PR 2) (x y : PTm n)
   let R := dd X Y
   let F := ap2 f p X
   let G := ap2 g p Y
-  have fx : Δ ⊢[PRAAx] pointCN f X := by simpa [Δ,X,Fm.shift,Syn.shift] using hf.shift
-  have gy : Δ ⊢[PRAAx] pointCN g Y := by simpa [Δ,Y,Fm.shift,Syn.shift] using hg.shift
   have hD := GaussianNamedDifference.name_regular _ _ _ _ fx gy
   have hQ := constant_regular (Γ := Δ) q
   have hU := unit_positive (Γ := Δ) p

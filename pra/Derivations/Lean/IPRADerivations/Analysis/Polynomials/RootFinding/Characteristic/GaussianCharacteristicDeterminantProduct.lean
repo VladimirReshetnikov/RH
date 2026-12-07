@@ -162,7 +162,7 @@ bound the original determinant, with the approximation error removed. -/
 theorem determinant_bound (A m U V K : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hv : Γ ⊢[PRAAx] le one V)
     (h : Γ ⊢[PRAAx] rootProductBounds A m U V K) : Γ ⊢[PRAAx] bounded (scalarDet A m) U V := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ (succ K) hv
-  refine .allI ?_
+  ipra_enter with [hs := h] using [subst_rootProductBounds]
   let E := Γ.map Fm.shift
   let A₁ := Syn.shift A
   let m₁ := Syn.shift m
@@ -171,8 +171,6 @@ theorem determinant_bound (A m U V K : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hv 
   let K₁ := Syn.shift K
   have mm : E ⊢[PRAAx] le one m₁ := Order.shift_one_le hm
   have vv : E ⊢[PRAAx] le one V₁ := Order.shift_one_le hv
-  have hs : E ⊢[PRAAx] rootProductBounds A₁ m₁ U₁ V₁ K₁ := by
-    simpa only [E,A₁,m₁,U₁,V₁,K₁,Fm.shift,Syn.shift,subst_rootProductBounds] using h.shift
   simpa only [E,A₁,m₁,U₁,V₁,K₁,GaussianRationalSlackRemoval.allSlack,Syn.shift,subst_scalarDet,
     ConciseIPRA.PTm.subst_succ] using
     determinant_with_slack A₁ m₁ U₁ V₁ K₁ (var 0) mm vv (root_product_bound_at A₁ m₁ U₁ V₁ K₁ (var 0) hs)

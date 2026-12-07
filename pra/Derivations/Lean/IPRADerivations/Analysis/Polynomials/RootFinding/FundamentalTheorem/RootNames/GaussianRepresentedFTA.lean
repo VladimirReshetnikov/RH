@@ -142,9 +142,7 @@ theorem value_equivalent_zero (a : PR 3) (N k h x : PTm n) (hSource : Γ ⊢[PRA
     crossEquivalent (prefixF a) GaussianNameRingLaws.zeroF (valueData a N h x) zero := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ one
     (value_fast a N k h x hSource) (GaussianNameRingLaws.zero_fast zero)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] sourceInput a (Syn.shift N) (Syn.shift k) (Syn.shift h) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_sourceInput,Syn.shift] using hSource.shift
+  ipra_enter with [hs := hSource] using [subst_sourceInput]
   have small := (GaussianReconstructionRoots.distance_zero_iff _ one (unit (var 0)) (unit_positive _)).iffMpr
     (value_bound a (Syn.shift N) (Syn.shift k) (Syn.shift h) (Syn.shift x) (var 0) hs)
   simpa only [Syn.shift,subst_valueData,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using

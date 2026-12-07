@@ -49,10 +49,8 @@ theorem coordinate_radius_symmetric (x y k A B : PTm n)
 
 theorem point_radius_symmetric (x y d A B : PTm n)
     (h : Γ ⊢[PRAAx] pointRadius x y d A B) : Γ ⊢[PRAAx] pointRadius y x d A B := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [RationalHausdorff.subst_pointRadius]
   let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] pointRadius (Syn.shift x) (Syn.shift y) (Syn.shift d) (Syn.shift A) (Syn.shift B) := by
-    simpa only [Fm.shift,RationalHausdorff.subst_pointRadius,Syn.shift] using h.shift.wk
   exact coordinate_radius_symmetric _ _ _ _ _ (RationalHausdorff.pointRadius_at _ _ _ _ _ _ hs Prf.hyp0)
 
 theorem singleton_entry (w i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length (RationalPointDistance.singleton w))) :

@@ -259,15 +259,9 @@ theorem point_radius_to_metric (s t : Side) (S T d i j A B : PTm n)
     Γ ⊢[PRAAx] le (B * distance metricF (entry (grid s S T d) i) (entry (grid t S T d) j) (parameter S T d))
       (A * denominator S T d) := by
   apply metric_bound_of_coordinates
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [indexI := hi, indexJ := hj, radius := h] using [subst_lt,
+    SequenceComposition.subst_length, subst_source, subst_pointRadius, MasterCertificate.subst_entry]
   let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have indexI : Δ ⊢[PRAAx] lt (Syn.shift i) (length (source s (Syn.shift S) (Syn.shift T))) := by
-    simpa only [Fm.shift, subst_lt, SequenceComposition.subst_length, subst_source, Syn.shift] using hi.shift.wk
-  have indexJ : Δ ⊢[PRAAx] lt (Syn.shift j) (length (source t (Syn.shift S) (Syn.shift T))) := by
-    simpa only [Fm.shift, subst_lt, SequenceComposition.subst_length, subst_source, Syn.shift] using hj.shift.wk
-  have radius : Δ ⊢[PRAAx] pointRadius (entry (source s (Syn.shift S) (Syn.shift T)) (Syn.shift i))
-      (entry (source t (Syn.shift S) (Syn.shift T)) (Syn.shift j)) (Syn.shift d) (Syn.shift A) (Syn.shift B) := by
-    simpa only [Fm.shift, subst_pointRadius, MasterCertificate.subst_entry, subst_source, Syn.shift] using h.shift.wk
   have result := source_coordinate_bound s t (Syn.shift S) (Syn.shift T) (Syn.shift d) (Syn.shift i) (Syn.shift j)
     (var 0) (Syn.shift A) (Syn.shift B) indexI indexJ Prf.hyp0 (pointRadius_at _ _ _ _ _ _ radius Prf.hyp0)
   simpa only [Δ, Syn.shift, PTm.subst_mul, subst_denominator, MasterCertificate.subst_entry, subst_grid] using result
@@ -277,18 +271,10 @@ theorem metric_to_point_radius (s t : Side) (S T d i j A B : PTm n)
     (h : Γ ⊢[PRAAx] le (B * distance metricF (entry (grid s S T d) i) (entry (grid t S T d) j) (parameter S T d))
       (A * denominator S T d)) :
     Γ ⊢[PRAAx] pointRadius (entry (source s S T) i) (entry (source t S T) j) d A B := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [indexI := hi, indexJ := hj, bound := h] using [subst_lt,
+    SequenceComposition.subst_length, subst_source, subst_le, PTm.subst_mul, subst_distance,
+    MasterCertificate.subst_entry, subst_grid, subst_parameter, subst_denominator]
   let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have indexI : Δ ⊢[PRAAx] lt (Syn.shift i) (length (source s (Syn.shift S) (Syn.shift T))) := by
-    simpa only [Fm.shift, subst_lt, SequenceComposition.subst_length, subst_source, Syn.shift] using hi.shift.wk
-  have indexJ : Δ ⊢[PRAAx] lt (Syn.shift j) (length (source t (Syn.shift S) (Syn.shift T))) := by
-    simpa only [Fm.shift, subst_lt, SequenceComposition.subst_length, subst_source, Syn.shift] using hj.shift.wk
-  have bound : Δ ⊢[PRAAx] le (Syn.shift B * distance metricF
-      (entry (grid s (Syn.shift S) (Syn.shift T) (Syn.shift d)) (Syn.shift i))
-      (entry (grid t (Syn.shift S) (Syn.shift T) (Syn.shift d)) (Syn.shift j))
-      (parameter (Syn.shift S) (Syn.shift T) (Syn.shift d))) (Syn.shift A * denominator (Syn.shift S) (Syn.shift T) (Syn.shift d)) := by
-    simpa only [Fm.shift, subst_le, PTm.subst_mul, subst_distance, MasterCertificate.subst_entry,
-      subst_grid, subst_parameter, subst_denominator, Syn.shift] using h.shift.wk
   have result := grid_coordinate_bound s t (Syn.shift S) (Syn.shift T) (Syn.shift d) (Syn.shift i) (Syn.shift j)
     (var 0) (Syn.shift A) (Syn.shift B) indexI indexJ Prf.hyp0
     (coordinate_bound_of_metric _ _ _ _ _ _ _ Prf.hyp0 bound)
@@ -379,7 +365,8 @@ theorem original_of_directed_bound (s t : Side) (S T d A B : PTm n)
     (hT : Γ ⊢[PRAAx] le one (length (source t S T)))
     (h : Γ ⊢[PRAAx] le (B * directed metricF (grid s S T d) (grid t S T d) (parameter S T d))
       (A * denominator S T d)) : Γ ⊢[PRAAx] originalCover s t S T d A B := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [bound := h] using [subst_le, PTm.subst_mul, subst_directed, subst_grid,
+    subst_parameter, subst_denominator]
   let Δ := lt (var 0) (length (source s (Syn.shift S) (Syn.shift T))) :: Γ.map Fm.shift
   let u := entry (grid s (Syn.shift S) (Syn.shift T) (Syn.shift d)) (var 0)
   let target := grid t (Syn.shift S) (Syn.shift T) (Syn.shift d)
@@ -395,11 +382,6 @@ theorem original_of_directed_bound (s t : Side) (S T d A B : PTm n)
   have gridJ : Δ ⊢[PRAAx] lt j (length target) := Prf.andE₁ (nearest_spec metricF u target p targetPositive)
   have sourceJ : Δ ⊢[PRAAx] lt j (length (source t (Syn.shift S) (Syn.shift T))) :=
     lt_congr (.eqRefl _) (grid_length t _ _ _) gridJ
-  have bound : Δ ⊢[PRAAx] le (Syn.shift B * directed metricF
-      (grid s (Syn.shift S) (Syn.shift T) (Syn.shift d)) target p)
-      (Syn.shift A * denominator (Syn.shift S) (Syn.shift T) (Syn.shift d)) := by
-    simpa only [Fm.shift, subst_le, PTm.subst_mul, subst_directed, subst_grid,
-      subst_parameter, subst_denominator, Syn.shift, target, p] using h.shift.wk
   have point := le_trans (le_mul_mono (le_refl (Syn.shift B))
     (nearest_error metricF (grid s (Syn.shift S) (Syn.shift T) (Syn.shift d)) target p (var 0) targetPositive gridI)) bound
   have radius := metric_to_point_radius s t (Syn.shift S) (Syn.shift T) (Syn.shift d) (var 0) j
