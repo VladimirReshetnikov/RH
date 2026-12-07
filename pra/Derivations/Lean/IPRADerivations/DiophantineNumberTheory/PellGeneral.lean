@@ -1,3 +1,6 @@
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.DiophantineNumberTheory.PellAll
 import IPRADerivations.DiophantineNumberTheory.PellGenDescent
 import IPRADerivations.DiophantineNumberTheory.PellCFStep
@@ -129,13 +132,10 @@ end Equations
 /-- `D T² + K ≤ (D T + K)²` for `D, K ≥ 1`. -/
 theorem seed_square {D T K : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D)) (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) :
     Γ ⊢[PRAAx] le (D * (T * T) + K) ((D * T + K) * (D * T + K)) := by
-  have dd : Γ ⊢[PRAAx] le (D * (T * T)) (D * D * (T * T)) := mul_le_mul_right _ (le_congr (mul_one' _) (.eqRefl _)
-    (le_mul_mono (le_refl D) (one_le_of_pos hD)))
-  have kk : Γ ⊢[PRAAx] le K (K * K) := le_congr (mul_one' _) (.eqRefl _) (le_mul_mono (le_refl K) (one_le_of_pos hK))
-  refine le_trans (le_add_mono dd kk) (le_of_eq_add (d := two * (D * T * K)) ?_)
-  ipra_ring
-where
-  mul_one' (a : PTm n) : Γ ⊢[PRAAx] a * one ≐ a := by ipra_ring
+  have eD := natEq hD
+  have eK := natEq hK
+  ipra_le 𝔞 D * 𝔞 (pred D) * 𝔞 T * 𝔞 T + 𝔞 K * 𝔞 (pred K) + 2 * 𝔞 D * 𝔞 T * 𝔞 K
+    with 𝔞 D * 𝔞 T * 𝔞 T * eD + 𝔞 K * eK
 
 /-! ## The two signs of the norm -/
 
@@ -172,18 +172,8 @@ theorem subst_Inv {m : ℕ} (σ : Fin n → PTm m) (s : Bool) (ps : Fin 6 → PT
 theorem invAt_congr {s : Bool} {ps : Fin 6 → PTm n} {r r' t t' c c' k : PTm n} (hr : Γ ⊢[PRAAx] r ≐ r')
     (ht : Γ ⊢[PRAAx] t ≐ t') (hc : Γ ⊢[PRAAx] c ≐ c') (h : Γ ⊢[PRAAx] InvAt s ps r t c k) :
     Γ ⊢[PRAAx] InvAt s ps r' t' c' k := by
-  have hX := congrX ps hc
-  have hY := congrY ps hc
-  refine .andI ?_ (.andI ?_ (.andI ?_ (.andI ?_ ?_)))
-  · exact (Prf.andE₁ h).eqTrans (congrAdd (congrMul hX hr) (congrMul (.eqRefl _) (congrMul hY ht)))
-  · exact (Prf.andE₁ (Prf.andE₂ h)).eqTrans (congrAdd (congrMul hY hr) (congrMul hX ht))
-  · cases s
-    · exact (congrAdd (congrMul hr hr) (.eqRefl _)).eqSymm.eqTrans ((Prf.andE₁ (Prf.andE₂ (Prf.andE₂ h))).eqTrans (congrMul (.eqRefl _) (congrMul ht ht)))
-    · exact (congrMul hr hr).eqSymm.eqTrans ((Prf.andE₁ (Prf.andE₂ (Prf.andE₂ h))).eqTrans (congrAdd (congrMul (.eqRefl _) (congrMul ht ht)) (.eqRefl _)))
-  · refine .orE (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h)))) ?_ ?_
-    · exact .orI₁ (le_congr ht.wk (.eqRefl _) Prf.hyp0)
-    · exact .orI₂ (le_congr (congrAdd ht.wk (.eqRefl _)) (.eqRefl _) Prf.hyp0)
-  · exact le_congr hc (.eqRefl _) (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h))))
+  cases s <;>
+    (dsimp only [InvAt, Nm] at h ⊢; ipra_transport h with [hr, ht, hc, congrX ps hc, congrY ps hc])
 
 /-- One stage preserves the invariant. -/
 theorem inv_step {s : Bool} {ps : Fin 6 → PTm n} {k : PTm n} (hA : Γ ⊢[PRAAx] ps 0 * ps 0 ≐ one + ps 2 * (ps 1 * ps 1))
@@ -192,37 +182,24 @@ theorem inv_step {s : Bool} {ps : Fin 6 → PTm n} {k : PTm n} (hA : Γ ⊢[PRAA
   have rs := R_succ (Γ := Γ) ps k
   have ts := T_succ (Γ := Γ) ps k
   have cs := C_succ (Γ := Γ) ps k
-  refine .orE (guard_cases ps k) ?_ ?_
-  · -- `t ≤ A K`: nothing changes.
-    let Δ := ((monus (T k ps) (ps 0 * ps 5) ≐ zero) ⋏ le (T k ps) (ps 0 * ps 5)) :: Γ
-    have hz : Δ ⊢[PRAAx] monus (T k ps) (ps 0 * ps 5) ≐ zero := Prf.andE₁ Prf.hyp0
-    have hs := (Common.congrSg hz).eqTrans sg_zero
-    refine invAt_congr (r := R k ps) (t := T k ps) (c := C k ps) (rs.wk.eqTrans (Bezout.guard_zero hz)).eqSymm
-      (ts.wk.eqTrans (Bezout.guard_zero hz)).eqSymm ((cs.wk.eqTrans ((congrAdd (.eqRefl _) hs).eqTrans (add_zero _))).eqSymm) ?_
-    have i := (ih.wk : Δ ⊢[PRAAx] _)
-    refine .andI (Prf.andE₁ i) (.andI (Prf.andE₁ (Prf.andE₂ i)) (.andI (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ i)))
-      (.andI (.orI₁ (Prf.andE₂ Prf.hyp0)) ?_)))
-    exact le_trans (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ i)))) (le_succ_self _)
-  · -- `t > A K`: one uniform descent.
-    let Δ := ((monus (T k ps) (ps 0 * ps 5) ≐ succ (pred (monus (T k ps) (ps 0 * ps 5)))) ⋏ lt (ps 0 * ps 5) (T k ps)) :: Γ
-    have hg : Δ ⊢[PRAAx] monus (T k ps) (ps 0 * ps 5) ≐ succ (pred (monus (T k ps) (ps 0 * ps 5))) := Prf.andE₁ Prf.hyp0
-    have hlt : Δ ⊢[PRAAx] lt (ps 0 * ps 5) (T k ps) := Prf.andE₂ Prf.hyp0
-    have i := (ih.wk : Δ ⊢[PRAAx] _)
-    have e₃ := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ i))
-    have d := gen_descent hA.wk hB.wk hD.wk hK.wk e₃ hlt
-    have hs := (Common.congrSg hg).eqTrans (sg_succ _)
-    refine invAt_congr (rs.wk.eqTrans (Bezout.guard_succ hg)).eqSymm (ts.wk.eqTrans (Bezout.guard_succ hg)).eqSymm
-      ((cs.wk.eqTrans (congrAdd (.eqRefl _) hs))).eqSymm ?_
-    have hR := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ d))))
-    have hT' := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ d))))
-    have xy := reconstruct_succ (p3 ps) i.andE₁ i.andE₂.andE₁ hR hT'
-    refine .andI xy.andE₁ (.andI xy.andE₂ (.andI (Prf.andE₁ d) (.andI ?_ ?_)))
-    · -- `t' + k + 1 ≤ t + k ≤ y` (the first disjunct contradicts `A K < t`).
-      refine .orE (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ i)))) ?_ ?_
-      · exact le_lt_absurd _ Prf.hyp0 hlt.wk
-      · exact .orI₂ (le_trans (descent_index k d.andE₂.andE₂.andE₂.andE₁.wk) Prf.hyp0)
-    · have l := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ i)))
-      exact (succ_monus_succ _ _).eqTrans l |> fun h => le_congr (succ_eq_add_one _) (.eqRefl _) h
+  ipra_cases (guard_cases ps k) as hg with [ih, hA, hB, hD, hK, rs, ts, cs]
+  · have hs := (Common.congrSg hg.andE₁).eqTrans sg_zero
+    refine invAt_congr (r := R k ps) (t := T k ps) (c := C k ps) (rs.eqTrans (Bezout.guard_zero hg.andE₁)).eqSymm
+      (ts.eqTrans (Bezout.guard_zero hg.andE₁)).eqSymm
+      ((cs.eqTrans ((congrAdd (.eqRefl _) hs).eqTrans (add_zero _))).eqSymm) ?_
+    exact .andI ih.andE₁ (.andI ih.andE₂.andE₁ (.andI ih.andE₂.andE₂.andE₁
+      (.andI (.orI₁ hg.andE₂) (le_trans ih.andE₂.andE₂.andE₂.andE₂ (le_succ_self _)))))
+  · have d := gen_descent hA hB hD hK ih.andE₂.andE₂.andE₁ hg.andE₂
+    have hs := (Common.congrSg hg.andE₁).eqTrans (sg_succ _)
+    refine invAt_congr (rs.eqTrans (Bezout.guard_succ hg.andE₁)).eqSymm (ts.eqTrans (Bezout.guard_succ hg.andE₁)).eqSymm
+      ((cs.eqTrans (congrAdd (.eqRefl _) hs))).eqSymm ?_
+    have d5 := d.andE₂.andE₂.andE₂.andE₂
+    have xy := reconstruct_succ (p3 ps) ih.andE₁ ih.andE₂.andE₁ d5.andE₁ d5.andE₂
+    refine .andI xy.andE₁ (.andI xy.andE₂ (.andI d.andE₁ (.andI ?_ ?_)))
+    · ipra_cases ih.andE₂.andE₂.andE₂.andE₁ as [hle, hsum] with [hlt := hg.andE₂, d3 := d.andE₂.andE₂.andE₂.andE₁]
+      · exact le_lt_absurd _ hle hlt
+      · exact .orI₂ (le_trans (descent_index k d3) hsum)
+    · exact le_congr (succ_eq_add_one _) (.eqRefl _) ((succ_monus_succ _ _).eqTrans ih.andE₂.andE₂.andE₂.andE₂)
 
 /-- `thm:general` for either sign of `N`: `(x, y) = (r, t) uᶜ`, `c ≤ y`, with a seed of norm `N` in the box `t ≤ A K`,
 `r ≤ D A K + K`. -/
@@ -241,27 +218,21 @@ theorem general {s : Bool} {ps : Fin 6 → PTm n} (hA : Γ ⊢[PRAAx] ps 0 * ps 
       exact .andI xy.andE₁ (.andI xy.andE₂ (.andI hx
         (.andI (.orI₂ (le_congr (add_zero _).eqSymm (.eqRefl _) (le_refl _))) (le_refl _))))
     · simp only [subst_Inv, subst_repl_shift, Syn.subst_var, Syn.repl_zero]
-      have hA' := hA.shift
-      have hB' := hB.shift
-      have hD' := hD.shift
-      have hK' := hK.shift
-      simp only [Fm.shift, Fm.subst_eq, PTm.subst_mul, PTm.subst_add, PTm.subst_pred,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at hA' hB' hD' hK'
-      exact inv_step (ps := fun i => Syn.shift (ps i)) hA'.wk hB'.wk hD'.wk hK'.wk Prf.hyp0
-  have h := Prf.allE (ps 4) hall
-  simp only [subst_Inv, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] at h
-  -- The residual is in the box `t ≤ A K`.
+      ipra_step [ih] with [hA, hB, hD, hK]
+      exact inv_step (ps := fun i => Syn.subst (fun j => var j.succ) (ps i)) hA hB hD hK ih
+  have h : Γ ⊢[PRAAx] Inv s ps (ps 4) := by
+    simpa only [subst_Inv, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] using Prf.allE (ps 4) hall
   have ht : Γ ⊢[PRAAx] le (T (ps 4) ps) (ps 0 * ps 5) := by
-    refine .orE (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h)))) Prf.hyp0 ?_
-    exact le_congr (terminal_residual_zero Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
-  have hn := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ h))
+    ipra_cases h.andE₂.andE₂.andE₂.andE₁ as [ht0, hterm]
+    · exact ht0
+    · exact le_congr (terminal_residual_zero hterm).eqSymm (.eqRefl _) (zero_le _)
+  have hn := h.andE₂.andE₂.andE₁
   have hr : Γ ⊢[PRAAx] le (R (ps 4) ps) (ps 2 * (ps 0 * ps 5) + ps 5) := by
     refine le_of_sq_le (le_trans ?_ (seed_square hD hK))
     cases s
     · exact le_trans (le_add_right _ _) (le_congr hn.eqSymm (.eqRefl _) (le_trans (le_mul_mono (le_refl _) (le_mul_mono ht ht)) (le_add_right _ _)))
     · exact le_congr hn.eqSymm (.eqRefl _) (add_le_add_right _ (le_mul_mono (le_refl _) (le_mul_mono ht ht)))
-  exact .andI (Prf.andE₁ h) (.andI (Prf.andE₁ (Prf.andE₂ h)) (.andI hn (.andI ht (.andI hr
-    (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h))))))))
+  exact .andI h.andE₁ (.andI h.andE₂.andE₁ (.andI hn (.andI ht (.andI hr h.andE₂.andE₂.andE₂.andE₂))))
 
 /-- `thm:general` (N > 0): `(x, y) = (r, t) uᶜ`, `c ≤ y`, with a seed of norm `N` in the box `t ≤ A K`,
 `r ≤ D A K + K`. -/

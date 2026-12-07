@@ -1,4 +1,6 @@
 import IPRADerivations.Combinatorics.CatalanTouchard
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # The alternating binomial transform of `C(k, ⌊k/2⌋)`
@@ -47,27 +49,24 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 theorem r1 (N i W : PTm n) :
     Γ ⊢[PRAAx] monus (succ N) i * (gb (succ N) i * pw two (monus (succ N) i) * W) ≐
       two * succ N * (gb N i * pw two (monus N i) * W) := by
-  have L := gl (Γ := Γ) N i
-  refine .orE (lt_or_le N i) ?_ ?_
-  · exact t1aux0 L.wk (gb_above Prf.hyp0)
-  · have hl : (le i N :: Γ) ⊢[PRAAx] le i N := Prf.hyp0
-    exact t1aux L.wk
-      ((congrAp2 powF (Common.monus_succ_of_le hl) (.eqRefl two)).eqTrans (pw_succ two _))
+  ipra_cases (lt_or_le N i) as [hlt, hle] with [L := gl N i]
+  · exact t1aux0 L (gb_above hlt)
+  · exact t1aux L ((congrAp2 powF (Common.monus_succ_of_le hle) (.eqRefl two)).eqTrans (pw_succ two _))
 
 /-- `2^{N − i} = 2^{N − (i + 2)} · 2 · 2` for `i + 2 ≤ N`. -/
 theorem pw_two_step {N i : PTm n} (h : Γ ⊢[PRAAx] le (succ (succ i)) N) :
     Γ ⊢[PRAAx] pw two (monus N i) ≐ pw two (monus N (succ (succ i))) * two * two := by
   have e := (Common.monus_succ_of_lt (lt_of_le_of_lt (le_succ_self i) h)).eqTrans
     (congrSucc (Common.monus_succ_of_lt h))
-  exact (congrAp2 powF e (.eqRefl two)).eqTrans ((pw_succ two _).eqTrans (congrMul (pw_succ two _) (.eqRefl _)))
+  ipra_rw! [e, pw_succ two (succ (monus N (succ (succ i)))), pw_succ two (monus N (succ (succ i)))]
 
 /-! ## The even terms `e(N, j) = C(N, 2j) 2^{N − 2j} C(2j, j)` -/
 
 abbrev et {n : ℕ} (N k : PTm n) : PTm n := gb N (k + k) * pw two (monus N (k + k)) * cb k
 
-theorem et_zero {N k : PTm n} (h : Γ ⊢[PRAAx] le (succ N) (k + k)) : Γ ⊢[PRAAx] et N k ≐ zero :=
-  (congrMul (congrMul (gb_above h) (.eqRefl _)) (.eqRefl _)).eqTrans
-    ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _))
+theorem et_zero {N k : PTm n} (h : Γ ⊢[PRAAx] le (succ N) (k + k)) : Γ ⊢[PRAAx] et N k ≐ zero := by
+  dsimp only [et]
+  ipra_rw! [gb_above h]
 
 theorem e2aux {G0 Ga Gb Gb' Pb P0 C Cs K U V : PTm n} (E : Γ ⊢[PRAAx] Gb' ≐ Gb)
     (r₁ : Γ ⊢[PRAAx] succ (K + K) * Ga ≐ U * G0) (r₂ : Γ ⊢[PRAAx] succ (succ (K + K)) * Gb ≐ V * Ga)
@@ -84,14 +83,12 @@ theorem r2e (N k : PTm n) :
   have hi : Γ ⊢[PRAAx] (succ k + succ k) ≐ (succ (succ (k + k))) := by ipra_ring
   have E := congrGb (.eqRefl N) hi
   have Ep := congrAp2 powF (congrMonus (.eqRefl N) hi) (.eqRefl two)
-  refine .orE (lt_or_le (succ (k + k)) N) ?_ ?_
-  · have hp := (pw_two_step (Prf.hyp0 (Ax := PRAAx) (Γ := Γ) (φ := lt (succ (k + k)) N))).eqTrans
-      (congrMul (congrMul Ep.wk.eqSymm (.eqRefl _)) (.eqRefl _))
-    exact e2aux E.wk (gr N (k + k)) (gr N (succ (k + k))) (cb_rec k) hp
-  · have hl : (le N (succ (k + k)) :: Γ) ⊢[PRAAx] le N (succ (k + k)) := Prf.hyp0
-    have tz := et_zero (le_congr (.eqRefl _) hi.wk.eqSymm (Common.succ_le_succ hl))
-    exact ((congrMul (.eqRefl _) tz).eqTrans (mul_zero _)).eqTrans
-      ((congrMul ((congrMul (.eqRefl _) hl).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+  ipra_cases (lt_or_le (succ (k + k)) N) as [hlt, hl] with [hi, E, Ep]
+  · have hp := (pw_two_step hlt).eqTrans (congrMul (congrMul Ep.eqSymm (.eqRefl _)) (.eqRefl _))
+    exact e2aux E (gr N (k + k)) (gr N (succ (k + k))) (cb_rec k) hp
+  · have tz := et_zero (le_congr (.eqRefl _) hi.eqSymm (Common.succ_le_succ hl))
+    have hm : _ ⊢[PRAAx] monus N (succ (k + k)) ≐ zero := hl
+    ipra_rw! [tz, hm]
 
 theorem eaux {N K T tp t0 u v : PTm n} (hR1 : Γ ⊢[PRAAx] u * T ≐ two * succ N * t0)
     (hR2 : Γ ⊢[PRAAx] num 4 * (succ K * succ K) * tp ≐ u * v * T)
@@ -117,18 +114,18 @@ theorem ept (N k : PTm n) :
       two * succ N * (two * N + one) * et N k + num 4 * (k * k) * et (succ N) k := by
   have hR1 := r1 (Γ := Γ) N (k + k) (cb k)
   have hR2 := (r2e (Γ := Γ) (succ N) k).eqTrans (congrMul (congrMul (.eqRefl _) (succ_monus_succ _ _)) (.eqRefl _))
-  refine .orE (lt_or_le (succ N) (k + k)) ?_ ?_
-  · exact eaux0 hR1.wk hR2.wk (et_zero Prf.hyp0)
-  · exact eaux hR1.wk hR2.wk (eq_add_of_le Prf.hyp0) (uv N (k + k))
+  ipra_cases (lt_or_le (succ N) (k + k)) as [hlt, hle] with [hR1, hR2]
+  · exact eaux0 hR1 hR2 (et_zero hlt)
+  · exact eaux hR1 hR2 (eq_add_of_le hle) (uv N (k + k))
 
 /-! ## The odd terms `o(N, j) = C(N, 2j + 1) 2^{N − 2j − 1} (2j + 1) Cat_j` -/
 
 abbrev ot {n : ℕ} (N k : PTm n) : PTm n :=
   gb N (succ (k + k)) * pw two (monus N (succ (k + k))) * (succ (two * k) * cat k)
 
-theorem ot_zero {N k : PTm n} (h : Γ ⊢[PRAAx] le (succ N) (succ (k + k))) : Γ ⊢[PRAAx] ot N k ≐ zero :=
-  (congrMul (congrMul (gb_above h) (.eqRefl _)) (.eqRefl _)).eqTrans
-    ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _))
+theorem ot_zero {N k : PTm n} (h : Γ ⊢[PRAAx] le (succ N) (succ (k + k))) : Γ ⊢[PRAAx] ot N k ≐ zero := by
+  dsimp only [ot]
+  ipra_rw! [gb_above h]
 
 theorem o2aux {G0 Ga Gb Gb' Pb P0 C Cs K U V : PTm n} (E : Γ ⊢[PRAAx] Gb' ≐ Gb)
     (r₁ : Γ ⊢[PRAAx] succ (succ (K + K)) * Ga ≐ U * G0)
@@ -150,14 +147,12 @@ theorem r2o (N k : PTm n) :
   have hi : Γ ⊢[PRAAx] (succ (succ k + succ k)) ≐ (succ (succ (succ (k + k)))) := by ipra_ring
   have E := congrGb (.eqRefl N) hi
   have Ep := congrAp2 powF (congrMonus (.eqRefl N) hi) (.eqRefl two)
-  refine .orE (lt_or_le (succ (succ (k + k))) N) ?_ ?_
-  · have hp := (pw_two_step (Prf.hyp0 (Ax := PRAAx) (Γ := Γ) (φ := lt (succ (succ (k + k))) N))).eqTrans
-      (congrMul (congrMul Ep.wk.eqSymm (.eqRefl _)) (.eqRefl _))
-    exact o2aux E.wk (gr N (succ (k + k))) (gr N (succ (succ (k + k)))) (cat_rec k) hp
-  · have hl : (le N (succ (succ (k + k))) :: Γ) ⊢[PRAAx] le N (succ (succ (k + k))) := Prf.hyp0
-    have tz := ot_zero (le_congr (.eqRefl _) hi.wk.eqSymm (Common.succ_le_succ hl))
-    exact ((congrMul (.eqRefl _) tz).eqTrans (mul_zero _)).eqTrans
-      ((congrMul ((congrMul (.eqRefl _) hl).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+  ipra_cases (lt_or_le (succ (succ (k + k))) N) as [hlt, hl] with [hi, E, Ep]
+  · have hp := (pw_two_step hlt).eqTrans (congrMul (congrMul Ep.eqSymm (.eqRefl _)) (.eqRefl _))
+    exact o2aux E (gr N (succ (k + k))) (gr N (succ (succ (k + k)))) (cat_rec k) hp
+  · have tz := ot_zero (le_congr (.eqRefl _) hi.eqSymm (Common.succ_le_succ hl))
+    have hm : _ ⊢[PRAAx] monus N (succ (succ (k + k))) ≐ zero := hl
+    ipra_rw! [tz, hm]
 
 theorem oaux {N K T tp t0 u v : PTm n} (hR1 : Γ ⊢[PRAAx] u * T ≐ two * succ N * t0)
     (hR2 : Γ ⊢[PRAAx] num 4 * (succ K * succ (succ K)) * tp ≐ u * v * T)
@@ -183,9 +178,9 @@ theorem opt (N k : PTm n) :
       two * succ N * (two * N + one) * ot N k + num 4 * (k * succ k) * ot (succ N) k := by
   have hR1 := r1 (Γ := Γ) N (succ (k + k)) (succ (two * k) * cat k)
   have hR2 := (r2o (Γ := Γ) (succ N) k).eqTrans (congrMul (congrMul (.eqRefl _) (succ_monus_succ _ _)) (.eqRefl _))
-  refine .orE (lt_or_le (succ N) (succ (k + k))) ?_ ?_
-  · exact oaux0 hR1.wk hR2.wk (ot_zero Prf.hyp0)
-  · exact oaux hR1.wk hR2.wk (eq_add_of_le Prf.hyp0) (uv N (succ (k + k)))
+  ipra_cases (lt_or_le (succ N) (succ (k + k))) as [hlt, hle] with [hR1, hR2]
+  · exact oaux0 hR1 hR2 (ot_zero hlt)
+  · exact oaux hR1 hR2 (eq_add_of_le hle) (uv N (succ (k + k)))
 
 /-! ## Telescoping -/
 
@@ -223,27 +218,17 @@ theorem phio_step {N K : PTm n} (ih : Γ ⊢[PRAAx] phiLo N K ≐ phiRo N K) :
   rw [inst2_o] at s₁ s₂
   ipra_lc natEq ih + 𝔞 N * (𝔞 N + 2) * natEq s₁ - 2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * natEq s₂ + natEq (opt (Γ := Γ) N K)
 
-/-- Variables: `0 = K`, `1 = N`. -/
-private abbrev phieF : Fm PTm 2 := phiLe (var 1) (var 0) ≐ phiRe (var 1) (var 0)
-private abbrev phioF : Fm PTm 2 := phiLo (var 1) (var 0) ≐ phiRo (var 1) (var 0)
-
-private theorem phie₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] phieF := by
-  ipra_ind [subst_ap2]
-  · exact phie_base _
-  · exact phie_step Prf.hyp0
-
-private theorem phio₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] phioF := by
-  ipra_ind [subst_ap2]
-  · exact phio_base _
-  · exact phio_step Prf.hyp0
-
 theorem phie (N K : PTm n) : Γ ⊢[PRAAx] phiLe N K ≐ phiRe N K := by
-  have h := inst (Γ := Γ) phie₀ (![K, N] : Fin 2 → PTm n)
-  simpa using h
+  ipra_induct K
+  · exact phie_base N
+  · ipra_step [ih]
+    exact phie_step ih
 
 theorem phio (N K : PTm n) : Γ ⊢[PRAAx] phiLo N K ≐ phiRo N K := by
-  have h := inst (Γ := Γ) phio₀ (![K, N] : Fin 2 → PTm n)
-  simpa using h
+  ipra_induct K
+  · exact phio_base N
+  · ipra_step [ih]
+    exact phio_step ih
 
 /-! ## The even sum -/
 
@@ -255,56 +240,42 @@ abbrev Os {n : ℕ} (N : PTm n) : PTm n := ap2 (sumF oB) (succ N) N
 /-- `(n + 1) E(n + 1) = 2(2n + 1) E(n)`. -/
 theorem even_rec (N : PTm n) : Γ ⊢[PRAAx] succ N * Es (succ N) ≐ two * succ (two * N) * Es N := by
   refine mul_cancel (succ_pos N) ?_
-  have h := natEq (phie (Γ := Γ) N (succ (succ N)))
-  have z := natEq (et_zero (Γ := Γ) (le_add_right (succ (succ N)) (succ (succ N))))
   have s := sum_succ' (Γ := Γ) eB (succ N) N
   rw [inst2_e] at s
-  have s' := natEq s
-  have z' := natEq (et_zero (Γ := Γ) (le_add_right (succ N) (succ N)))
-  apply deriveNat; ipra_simps
-  linear_combination h - 4 * (𝔞 N + 2) ^ 2 * z + 2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * s' +
-    2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * z'
+  ipra_lc natEq (phie (Γ := Γ) N (succ (succ N))) -
+    4 * (𝔞 N + 2) ^ 2 * natEq (et_zero (Γ := Γ) (le_add_right (succ (succ N)) (succ (succ N)))) +
+    2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * natEq s +
+    2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * natEq (et_zero (Γ := Γ) (le_add_right (succ N) (succ N)))
 
 theorem Es_zero : Γ ⊢[PRAAx] Es (zero : PTm n) ≐ cb zero := by
-  have g : Γ ⊢[PRAAx] gb (zero : PTm n) (zero + zero) ≐ one := (congrGb (.eqRefl _) (add_zero _)).eqTrans (gb_zero _)
-  have p : Γ ⊢[PRAAx] pw two (monus (zero : PTm n) (zero + zero)) ≐ one :=
-    (congrAp2 powF (zero_monus _) (.eqRefl two)).eqTrans (pw_zero two)
-  have t : Γ ⊢[PRAAx] et (zero : PTm n) zero ≐ one :=
-    (congrMul (congrMul g p) cb_zero).eqTrans ((congrMul (one_mul _) (.eqRefl _)).eqTrans (one_mul _))
+  have g : Γ ⊢[PRAAx] _ := (congrGb (.eqRefl (zero : PTm n)) (add_zero zero)).eqTrans (gb_zero zero)
+  have p : Γ ⊢[PRAAx] _ := (congrAp2 powF (zero_monus (zero + zero)) (.eqRefl two)).eqTrans (pw_zero two)
   refine (sum_singleton eB zero).eqTrans ?_
   rw [inst2_e]
-  exact t.eqTrans cb_zero.eqSymm
+  dsimp only [et]
+  ipra_rw! [g, p, cb_zero]
 
 theorem Es_step {N : PTm n} (ih : Γ ⊢[PRAAx] Es N ≐ cb N) : Γ ⊢[PRAAx] Es (succ N) ≐ cb (succ N) := by
   refine mul_cancel (succ_pos N) ?_
   ipra_lc natEq (even_rec (Γ := Γ) N) - natEq (cb_rec (Γ := Γ) N) + 2 * (2 * 𝔞 N + 1) * natEq ih
 
-private abbrev evenF : Fm PTm 1 := Es (var 0) ≐ cb (var 0)
-
-private theorem even₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] evenF := by
-  ipra_ind [subst_ap2]
-  · exact Es_zero
-  · exact Es_step Prf.hyp0
-
 /-- `∑_j C(n, 2j) 2^{n − 2j} C(2j, j) = C(2n, n)`. -/
 theorem even_sum (N : PTm n) : Γ ⊢[PRAAx] Es N ≐ cb N := by
-  have h := inst (Γ := Γ) even₀ (![N] : Fin 1 → PTm n)
-  simpa using h
+  ipra_induct N
+  · exact Es_zero
+  · ipra_step [ih]
+    exact Es_step ih
 
 /-! ## The odd sum -/
 
 /-- `n(n + 2) O(n + 1) = 2(n + 1)(2n + 1) O(n)`. -/
 theorem odd_rec (N : PTm n) : Γ ⊢[PRAAx] N * (N + two) * Os (succ N) ≐ two * succ N * (two * N + one) * Os N := by
-  have h := natEq (phio (Γ := Γ) N (succ (succ N)))
-  have z := natEq (ot_zero (Γ := Γ)
-    (le_trans (le_add_right (succ (succ N)) (succ (succ N))) (le_succ_self _)))
+  have z := natEq (ot_zero (Γ := Γ) (le_trans (le_add_right (succ (succ N)) (succ (succ N))) (le_succ_self _)))
   have s := sum_succ' (Γ := Γ) oB (succ N) N
   rw [inst2_o] at s
-  have s' := natEq s
   have z' := natEq (ot_zero (Γ := Γ) (le_trans (le_add_right (succ N) (succ N)) (le_succ_self _)))
-  apply deriveNat; ipra_simps
-  linear_combination h - 4 * (𝔞 N + 2) * (𝔞 N + 3) * z + 2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * s' +
-    2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * z'
+  ipra_lc natEq (phio (Γ := Γ) N (succ (succ N))) - 4 * (𝔞 N + 2) * (𝔞 N + 3) * z +
+    2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * natEq s + 2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * z'
 
 theorem ot_00 : Γ ⊢[PRAAx] ot (zero : PTm n) zero ≐ zero :=
   ot_zero (le_congr (.eqRefl _) (congrSucc (add_zero _)).eqSymm (le_refl _))
@@ -312,7 +283,7 @@ theorem ot_00 : Γ ⊢[PRAAx] ot (zero : PTm n) zero ≐ zero :=
 theorem Os_zero : Γ ⊢[PRAAx] Os (zero : PTm n) ≐ zero := by
   have s := sum_succ' (Γ := Γ) oB zero (zero : PTm n)
   rw [inst2_o] at s
-  exact s.eqTrans ((congrAdd (sum_zero _ _) ot_00).eqTrans (add_zero _))
+  ipra_rw! [s, sum_zero oB zero, ot_00]
 
 theorem Os_one : Γ ⊢[PRAAx] Os (succ (zero : PTm n)) ≐ succ zero * cat (succ zero) := by
   have s₁ := sum_succ' (Γ := Γ) oB (succ zero) (succ (zero : PTm n))
@@ -320,11 +291,8 @@ theorem Os_one : Γ ⊢[PRAAx] Os (succ (zero : PTm n)) ≐ succ zero * cat (suc
   rw [inst2_o] at s₁ s₀
   have z₁ : Γ ⊢[PRAAx] ot (succ (zero : PTm n)) (succ zero) ≐ zero :=
     ot_zero (le_congr (.eqRefl _) (by ipra_ring) (le_add_right (succ (succ (zero : PTm n))) one))
-  have g : Γ ⊢[PRAAx] gb (succ (zero : PTm n)) (succ (zero + zero)) ≐ one :=
-    (congrGb (.eqRefl _) (congrSucc (add_zero _))).eqTrans (gb_self _)
-  have p : Γ ⊢[PRAAx] pw two (monus (succ (zero : PTm n)) (succ (zero + zero))) ≐ one :=
-    (congrAp2 powF ((congrMonus (.eqRefl _) (congrSucc (add_zero _))).eqTrans (monus_self _)) (.eqRefl two)).eqTrans
-      (pw_zero two)
+  have g : Γ ⊢[PRAAx] _ := (congrGb (.eqRefl (succ (zero : PTm n))) (congrSucc (add_zero zero))).eqTrans (gb_self one)
+  have p : Γ ⊢[PRAAx] _ := (congrAp2 powF ((congrMonus (.eqRefl (succ (zero : PTm n))) (congrSucc (add_zero zero))).eqTrans (monus_self _)) (.eqRefl two)).eqTrans (pw_zero two)
   ipra_lc natEq s₁ + natEq s₀ + natEq (sum_zero (Γ := Γ) oB (succ (zero : PTm n))) + natEq z₁ +
     𝔞 (pw two (monus (succ (zero : PTm n)) (succ (zero + zero)))) * 𝔞 (cat (zero : PTm n)) * natEq g +
     𝔞 (cat (zero : PTm n)) * natEq p + natEq (cat_zero (Γ := Γ)) - natEq (cat_one (Γ := Γ))
@@ -334,20 +302,14 @@ theorem Os_step {N : PTm n} (ih : Γ ⊢[PRAAx] Os (succ N) ≐ succ N * cat (su
   have hD : Γ ⊢[PRAAx] succ N * (succ N + two) ≐ succ (pred (succ N * (succ N + two))) :=
     pos_mul' (succ_pos N) (pos_of_eq_succ (c := succ (succ N)) (by ipra_ring))
   refine mul_cancel hD ?_
-  have r := natEq (odd_rec (Γ := Γ) (succ N)); have c := natEq (cat_rec (Γ := Γ) (succ N)); have i := natEq ih
-  apply deriveNat; ipra_simps
-  linear_combination r + 2 * (𝔞 N + 2) * (2 * 𝔞 N + 3) * i - (𝔞 N + 1) * (𝔞 N + 2) * c
-
-private abbrev oddF : Fm PTm 1 := Os (succ (var 0)) ≐ succ (var 0) * cat (succ (var 0))
-
-private theorem odd₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] oddF := by
-  ipra_ind [subst_ap2]
-  · exact Os_one
-  · exact Os_step Prf.hyp0
+  ipra_lc natEq (odd_rec (Γ := Γ) (succ N)) + 2 * (𝔞 N + 2) * (2 * 𝔞 N + 3) * natEq ih -
+    (𝔞 N + 1) * (𝔞 N + 2) * natEq (cat_rec (Γ := Γ) (succ N))
 
 theorem odd_succ (N : PTm n) : Γ ⊢[PRAAx] Os (succ N) ≐ succ N * cat (succ N) := by
-  have h := inst (Γ := Γ) odd₀ (![N] : Fin 1 → PTm n)
-  simpa using h
+  ipra_induct N
+  · exact Os_one
+  · ipra_step [ih]
+    exact Os_step ih
 
 /-- `O(n)`, as a body over `0 = n`. -/
 abbrev oddB : PTm 2 := Os (var 0)
@@ -356,18 +318,11 @@ abbrev ncB : PTm 2 := var 0 * cat (var 0)
 
 /-- `∑_j C(n, 2j + 1) 2^{n − 2j − 1} (2j + 1) Cat_j = n Cat_n`. -/
 theorem odd_sum (N : PTm n) : Γ ⊢[PRAAx] Os N ≐ N * cat N := by
-  refine .orE (zero_or_succ N) ?_ ?_
-  · have h : ((N ≐ zero) :: Γ) ⊢[PRAAx] N ≐ zero := Prf.hyp0
-    exact (cO' h).eqTrans (Os_zero.eqTrans ((zero_mul _).eqSymm.eqTrans (cN' h).eqSymm))
-  · have h : ((N ≐ succ (pred N)) :: Γ) ⊢[PRAAx] N ≐ succ (pred N) := Prf.hyp0
-    exact (cO' h).eqTrans ((odd_succ _).eqTrans (cN' h).eqSymm)
-where
-  cO' {Δ : List (Fm PTm n)} {a b : PTm n} (h : Δ ⊢[PRAAx] a ≐ b) : Δ ⊢[PRAAx] Os a ≐ Os b := by
-    have := congrInst2 (Γ := Δ) oddB h (.eqRefl zero)
-    simpa [inst2] using this
-  cN' {Δ : List (Fm PTm n)} {a b : PTm n} (h : Δ ⊢[PRAAx] a ≐ b) : Δ ⊢[PRAAx] a * cat a ≐ b * cat b := by
-    have := congrInst2 (Γ := Δ) ncB h (.eqRefl zero)
-    simpa [inst2] using this
+  ipra_cases (zero_or_succ N) as h
+  · exact ((congrAp2 (sumF oB) (congrSucc h) h).eqTrans Os_zero).eqTrans
+      ((congrMul h (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+  · exact ((congrAp2 (sumF oB) (congrSucc h) h).eqTrans (odd_succ (pred N))).eqTrans
+      (congrMul h.eqSymm (by dsimp only [cat, cb, binom, Binomial.bden]; ipra_rw [h.eqSymm]))
 
 /-! ## (2.17) -/
 
@@ -377,11 +332,11 @@ abbrev obB : PTm 2 :=
     binom (succ (two * var 0)) (var 0)
 
 theorem odd_binom (N : PTm n) : Γ ⊢[PRAAx] ap2 (sumF oB) (succ N) N ≐ ap2 (sumF obB) (succ N) N := by
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  simp only [inst2_o]
-  have e : inst2 obB (var 0) (Syn.shift N) = gb (Syn.shift N) (succ (var 0 + var 0)) *
-      pw two (monus (Syn.shift N) (succ (var 0 + var 0))) * binom (succ (two * var 0)) (var 0) := by simp [inst2]
-  rw [e]
+  ipra_sum_congr
+  rw [inst2_o, show inst2 obB (var 0) (Syn.subst (fun i => var i.succ) N) =
+    gb (Syn.subst (fun i => var i.succ) N) (succ (var 0 + var 0)) *
+      pw two (monus (Syn.subst (fun i => var i.succ) N) (succ (var 0 + var 0))) *
+      binom (succ (two * var 0)) (var 0) by simp [inst2]]
   exact congrMul (.eqRefl _) (cat_odd_binom _)
 
 /-- (2.17), even and odd `k` separated: with `a_k = C(k, ⌊k/2⌋)`,

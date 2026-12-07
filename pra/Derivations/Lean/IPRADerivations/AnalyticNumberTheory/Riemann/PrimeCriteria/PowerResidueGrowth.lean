@@ -1,3 +1,5 @@
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidueBackward
 
 /-!
@@ -84,7 +86,8 @@ theorem toInR {y k c q : PTm n} (hq : Γ ⊢[PRAAx] le two q)
   have b := allE_shift H (pairT (Syn.shift q) (var 0))
   simp only [subst_OkI, Fm.subst_all, subst_Mat, subst_pairT, Syn.subst_var, Fin.cases_zero, subst_cons_shift,
     subst_up_shift_pal] at b
-  refine .allI (.impI (.impI ?_))
+  dsimp only [InR]
+  ipra_enter [hlt, hgcd]
   let Δ : List (Fm PTm (n + 1)) := (gcd (var 0) (Syn.shift q) ≐ one) :: lt (var 0) (Syn.shift q) :: Γ.map Fm.shift
   have e0 : Δ ⊢[PRAAx] pairT (Syn.shift q) (var 0) ≐
       pairT (fstT (pairT (Syn.shift q) (var 0))) (sndT (pairT (Syn.shift q) (var 0))) :=
@@ -92,9 +95,9 @@ theorem toInR {y k c q : PTm n} (hq : Γ ⊢[PRAAx] le two q)
   have e1 : Δ ⊢[PRAAx] le two (fstT (pairT (Syn.shift q) (var 0))) :=
     le_congr (.eqRefl _) (fst_pair _ _).eqSymm hq'.wk.wk
   have e2 : Δ ⊢[PRAAx] lt (sndT (pairT (Syn.shift q) (var 0))) (fstT (pairT (Syn.shift q) (var 0))) :=
-    lt_congr (snd_pair _ _).eqSymm (fst_pair _ _).eqSymm Prf.hyp1
+    lt_congr (snd_pair _ _).eqSymm (fst_pair _ _).eqSymm hlt
   have e3 : Δ ⊢[PRAAx] gcd (sndT (pairT (Syn.shift q) (var 0))) (fstT (pairT (Syn.shift q) (var 0))) ≐ one :=
-    (congrGcd (snd_pair _ _) (fst_pair _ _)).eqTrans Prf.hyp0
+    (congrGcd (snd_pair _ _) (fst_pair _ _)).eqTrans hgcd
   have bN := Prf.impE (Prf.impE (Prf.impE (Prf.impE (b.wk.wk : Δ ⊢[PRAAx] _) e0) e1) e2) e3
   have m := mat_inA (mask aP) (mask aN) (Γ := Δ) (y := pairT (pairT (Syn.shift q) (var 0)) (Syn.shift y))
     (k := Syn.shift k) (c := Syn.shift c)
@@ -103,7 +106,6 @@ theorem toInR {y k c q : PTm n} (hq : Γ ⊢[PRAAx] le two q)
           pairT (Syn.shift (pairT (Syn.shift q) (var 0))) (Syn.shift (Syn.shift y)) from shift_pairT _ _,
         show Syn.shift (succ (two * Syn.shift k)) = Syn.shift (Syn.shift (succ (two * k))) by simp [Syn.shift]]
       exact bN)
-  rw [show Syn.shift (succ k) = succ (Syn.shift k) by simp [Syn.shift]]
   exact m
 
 /-! ## The matrices of the two directions -/
@@ -114,12 +116,8 @@ theorem fwd_mat {y h k c p : PTm n} (hh : Γ ⊢[PRAAx] le two h) (hR : Γ ⊢[P
     (h2 : Γ ⊢[PRAAx] lt (sndT p) (fstT p)) (h3 : Γ ⊢[PRAAx] gcd (sndT p) (fstT p) ≐ one) (N : PTm n) :
     Γ ⊢[PRAAx] PowerDivisorGrowth.Mat (AB (mask (bvB aP))) (AB (mask (bvB aN))) (pairT p (pairT h y)) k (Cout k c) N := by
   have core := forward_res_core aP aN h1 h2 h3 hh (by ipra_le 𝔞 k : Γ ⊢[PRAAx] le one (succ k)) y hR N
-  simp only [PowerDivisorGrowth.Mat, inst2_AB]
-  have eP : Γ ⊢[PRAAx] MB aP N (fstT p) (sndT p) h y ≐ Apre (mask (bvB aP)) N (pairT p (pairT h y)) :=
-    congrAp2 _ (.eqRefl _) (congrPairT h0.eqSymm (.eqRefl _))
-  have eN : Γ ⊢[PRAAx] MB aN N (fstT p) (sndT p) h y ≐ Apre (mask (bvB aN)) N (pairT p (pairT h y)) :=
-    congrAp2 _ (.eqRefl _) (congrPairT h0.eqSymm (.eqRefl _))
-  exact le_congr (congrPw (congrAdd (congrMonus eP eN) (congrMonus eN eP)) (.eqRefl _)) (.eqRefl _) core
+  simp only [PowerDivisorGrowth.Mat, inst2_AB, MB, Xp] at core ⊢
+  ipra_transport core with [h0.eqSymm]
 
 /-- Backward, one `N`: the residue-uniform `B` bound gives the `A` row at the residue code `p`. -/
 theorem bwd_mat {y h k c p : PTm n} (hh : Γ ⊢[PRAAx] le two h)
@@ -128,12 +126,8 @@ theorem bwd_mat {y h k c p : PTm n} (hh : Γ ⊢[PRAAx] le two h)
     (h2 : Γ ⊢[PRAAx] lt (sndT p) (fstT p)) (h3 : Γ ⊢[PRAAx] gcd (sndT p) (fstT p) ≐ one) (N : PTm n) :
     Γ ⊢[PRAAx] PowerDivisorGrowth.Mat (AB (mask aP)) (AB (mask aN)) (pairT p y) k (Cout k c) N := by
   have core := backward_res_core aP aN h1 h2 h3 hh (by ipra_le 𝔞 k : Γ ⊢[PRAAx] le one (succ k)) y hR N
-  simp only [PowerDivisorGrowth.Mat, inst2_AB]
-  have eP : Γ ⊢[PRAAx] Apre (mask aP) N (pairT (pairT (fstT p) (sndT p)) y) ≐ Apre (mask aP) N (pairT p y) :=
-    congrAp2 _ (.eqRefl _) (congrPairT h0.eqSymm (.eqRefl _))
-  have eN : Γ ⊢[PRAAx] Apre (mask aN) N (pairT (pairT (fstT p) (sndT p)) y) ≐ Apre (mask aN) N (pairT p y) :=
-    congrAp2 _ (.eqRefl _) (congrPairT h0.eqSymm (.eqRefl _))
-  exact le_congr (congrPw (congrAdd (congrMonus eP eN) (congrMonus eN eP)) (.eqRefl _)) (.eqRefl _) core
+  simp only [PowerDivisorGrowth.Mat, inst2_AB] at core ⊢
+  ipra_transport core with [h0.eqSymm]
 
 /-! ## The matrices under `∀p` and `∀N` -/
 
@@ -143,22 +137,12 @@ theorem ok_shift {Θ : List (Fm PTm (n + 1))}
     (h2 : Θ ⊢[PRAAx] lt (sndT (var 0)) (fstT (var 0))) (h3 : Θ ⊢[PRAAx] gcd (sndT (var 0)) (fstT (var 0)) ≐ one) :
     (Θ.map Fm.shift ⊢[PRAAx] var 1 ≐ pairT (fstT (var 1)) (sndT (var 1))) ∧
       (Θ.map Fm.shift ⊢[PRAAx] le two (fstT (var 1))) ∧ (Θ.map Fm.shift ⊢[PRAAx] lt (sndT (var 1)) (fstT (var 1))) ∧
-      (Θ.map Fm.shift ⊢[PRAAx] gcd (sndT (var 1)) (fstT (var 1)) ≐ one) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · have e := h0.shift
-    simp only [Fm.shift, Fm.subst_eq, subst_pairT, subst_fstT, subst_sndT, Syn.subst_var] at e
-    exact e
-  · have e := h1.shift
-    simp only [Fm.shift, subst_le, subst_fstT, Syn.subst_var, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] at e
-    exact e
-  · have e := h2.shift
-    simp only [Fm.shift, lt, subst_le, subst_fstT, subst_sndT, Syn.subst_var, ConciseIPRA.PTm.subst_succ] at e
-    exact e
-  · have e := h3.shift
-    simp only [Fm.shift, Fm.subst_eq, subst_ex2, subst_fstT, subst_sndT, Syn.subst_var, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] at e
-    exact e
+      (Θ.map Fm.shift ⊢[PRAAx] gcd (sndT (var 1)) (fstT (var 1)) ≐ one) :=
+  ⟨by simpa [Fm.shift] using h0.shift,
+   by simpa [Fm.shift] using h1.shift,
+   by simpa [Fm.shift, lt] using h2.shift,
+   by have e := h3.shift; simp only [Fm.shift, Fm.subst_eq, subst_ex2, subst_fstT, subst_sndT, Syn.subst_var,
+     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at e; exact e⟩
 
 theorem subst_InR {m : ℕ} (σ : Fin n → PTm m) (q y r c : PTm n) :
     (InR aP aN q y r c).subst σ = InR aP aN (Syn.subst σ q) (Syn.subst σ y) (Syn.subst σ r) (Syn.subst σ c) := by
@@ -182,21 +166,14 @@ private theorem transfer_AF (bP bN sP sN : PTm 2) {x z h k c : PTm n}
       (Δ ⊢[PRAAx] PowerDivisorGrowth.Mat sP sN (pairT (var 1) (Syn.shift (Syn.shift z)))
         (Syn.shift (Syn.shift k)) (Cout (Syn.shift (Syn.shift k)) (Syn.shift (Syn.shift c))) (var 0))) :
     Γ ⊢[PRAAx] AF sP sN z k (Cout k c) := by
-  refine .allI (.impI (.impI (.impI (.impI ?_))))
-  let Θ : List (Fm PTm (n + 1)) := (gcd (sndT (var 0)) (fstT (var 0)) ≐ one) :: lt (sndT (var 0)) (fstT (var 0)) ::
-    le two (fstT (var 0)) :: (var 0 ≐ pairT (fstT (var 0)) (sndT (var 0))) :: Γ.map Fm.shift
-  have H1 : Θ ⊢[PRAAx] AF (AB (mask bP)) (AB (mask bN)) (Syn.shift x) (succ (two * Syn.shift k)) (Syn.shift c) := by
-    have b := H.shift
-    rw [shift_AF, show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
-    exact b.wk.wk.wk.wk
-  have hR := (toInR bP bN (Prf.hyp1.wk : Θ ⊢[PRAAx] le two (fstT (var 0))) H1).shift
-  simp only [Fm.shift, subst_InR, subst_fstT, Syn.subst_var, ConciseIPRA.PTm.subst_succ, subst_sh] at hR
-  obtain ⟨o0, o1, o2, o3⟩ := ok_shift (Θ := Θ) Prf.hyp1.wk.wk Prf.hyp1.wk Prf.hyp1 Prf.hyp0
-  have hh2 : Θ.map Fm.shift ⊢[PRAAx] le two (Syn.shift (Syn.shift h)) :=
-    (two_le_shift (two_le_shift hh)).wk.wk.wk.wk
-  apply Prf.allI
-  rw [show Syn.shift (Syn.shift (Cout k c)) = Cout (Syn.shift (Syn.shift k)) (Syn.shift (Syn.shift c)) by simp [Syn.shift]]
-  exact step hh2 hR o0 o1 o2 o3
+  dsimp only [AF, OkI]
+  ipra_enter [h0, h1, h2, h3] with [hh, H] using [shift_AF, subst_AF]
+  have hR := toInR bP bN h1 H
+  refine .allI ?_
+  rcases ok_shift h0 h1 h2 h3 with ⟨s0, s1, s2, s3⟩
+  have hR' := hR.shift
+  simp only [Fm.shift, subst_InR, subst_fstT, Syn.subst_var, ConciseIPRA.PTm.subst_succ, subst_sh] at hR'
+  exact step (two_le_shift hh) hR' s0 s1 s2 s3
 
 /-- Forward: the `A` matrix at `2k + 1` gives the `B` matrix at `k` with the witness `C_r(c)`. -/
 theorem fwd_AF {y h k c : PTm n} (hh : Γ ⊢[PRAAx] le two h)

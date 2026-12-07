@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MertensRecursion
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # The floor recurrence determines the Mertens function
@@ -40,6 +42,8 @@ open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
+
 /-! ## Rows of a table -/
 
 /-- `[a ≥ 1] g(⌊s/a⌋, y)`, over `0 = a`, `1 = ⟨s, y⟩`. -/
@@ -55,7 +59,7 @@ theorem inst2_rowB (g : PTm 2) (a z : PTm n) :
 theorem row_at (g : PTm 2) (a s y : PTm n) :
     Γ ⊢[PRAAx] inst2 (rowB g) a (pairT s y) ≐ sg a * inst2 g (quo s a) y := by
   rw [inst2_rowB]
-  exact congrMul (.eqRefl _) (congrInst2 g (congrAp2 quoF (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))
+  ipra_congr! with [fst_pair s y, snd_pair s y]
 
 /-- `∑_{a ≤ s} [a ≥ 1] g(⌊s/a⌋, y)`. -/
 abbrev Sg (g : PTm 2) (s y : PTm n) : PTm n := ap2 (sumF (rowB g)) (succ s) (pairT s y)
@@ -91,11 +95,10 @@ theorem sum_cross (f1 f2 f3 f4 : PTm 2) {N x1 x2 x3 x4 : PTm n}
       (inst2 f1 (var 0) (Syn.shift x1) + inst2 f2 (var 0) (Syn.shift x2) ≐
         inst2 f3 (var 0) (Syn.shift x3) + inst2 f4 (var 0) (Syn.shift x4)))) :
     Γ ⊢[PRAAx] ap2 (sumF f1) N x1 + ap2 (sumF f2) N x2 ≐ ap2 (sumF f3) N x3 + ap2 (sumF f4) N x4 := by
-  refine (sum_mix f1 f2 N x1 x2).eqSymm.eqTrans
-    ((sum_congr_bounded (mixB f1 f2) (mixB f3 f4) _ _ N (.allI (.impI ?_))).eqTrans
-      (sum_mix f3 f4 N x3 x4))
-  simp only [shift_pairT]
-  exact (mix_at _ _ _ _ _).eqTrans ((Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans (mix_at _ _ _ _ _).eqSymm)
+  refine (sum_mix f1 f2 N x1 x2).eqSymm.eqTrans (Prf.eqTrans ?_ (sum_mix f3 f4 N x3 x4))
+  ipra_sum_congr [hlt] with [hp]
+  refine (mix_at _ _ _ _ _).eqTrans (Prf.eqTrans ?_ (mix_at _ _ _ _ _).eqSymm)
+  ipra_elim hp at (var 0) with [hlt] using [Syn.subst_subst, Syn.up_succ, Syn.subst_inst_shift]
 
 /-! ## The hypothesis and the count of disagreements -/
 
@@ -125,10 +128,7 @@ theorem v_at (gP gN : PTm 2) (s X y : PTm n) :
     Γ ⊢[PRAAx] inst2 (vB gP gN) s (pairT X y) ≐
       sg s * (gle s X * monus one (eqb (inst2 gP s y + MN s) (inst2 gN s y + MP s))) := by
   rw [inst2_v]
-  exact congrMul (.eqRefl _) (congrMul (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (fst_pair _ _)))
-    (congrMonus (.eqRefl _) (AnalyticNumberTheory.Euler.congrEqb
-      (congrAdd (congrInst2 gP (.eqRefl _) (snd_pair _ _)) (.eqRefl _))
-      (congrAdd (congrInst2 gN (.eqRefl _) (snd_pair _ _)) (.eqRefl _)))))
+  ipra_congr! with [fst_pair X y, snd_pair X y]
 
 /-! ## The quotients `⌊t/a⌋` for `2 ≤ a ≤ t` -/
 
@@ -148,11 +148,11 @@ alias mul_one_r := Common.mul_one_right
 
 theorem bits0 {s b V : PTm n} (hs : Γ ⊢[PRAAx] s ≐ one) (hb : Γ ⊢[PRAAx] b ≐ one)
     (h : Γ ⊢[PRAAx] s * (b * V) ≐ zero) : Γ ⊢[PRAAx] V ≐ zero := by
-  exact ((congrMul hs ((congrMul hb (.eqRefl _)).eqTrans (one_mul _))).eqTrans (one_mul _)).eqSymm.eqTrans h
+  ipra_lc natEq h - 𝔞 (b * V) * natEq hs - 𝔞 V * natEq hb
 
 theorem scale_eq {s A B C D : PTm n} (h : Γ ⊢[PRAAx] A + B ≐ C + D) :
     Γ ⊢[PRAAx] s * A + s * B ≐ s * C + s * D := by
-  exact ((mul_add s A B).eqSymm.eqTrans (congrMul (.eqRefl s) h)).eqTrans (mul_add s C D)
+  ipra_lc 𝔞 s * natEq h
 
 /-- `[u ≥ 1] = 1` for `u ≥ 1`. -/
 alias sg_of_one_le := Common.sg_of_one_le
@@ -178,19 +178,13 @@ theorem tail_pt (gP gN : PTm 2) {X y t k : PTm n}
     (htX : Γ ⊢[PRAAx] le t X) (hk : Γ ⊢[PRAAx] lt k (pred t)) :
     Γ ⊢[PRAAx] inst2 (offB (rowB gP)) k (pairT two (pairT t y)) + inst2 (offB GNB) k (pairT two t) ≐
       inst2 (offB (rowB gN)) k (pairT two (pairT t y)) + inst2 (offB GPB) k (pairT two t) := by
-  have eP : Γ ⊢[PRAAx] inst2 (offB (rowB gP)) k (pairT two (pairT t y)) ≐
-      sg (two + k) * inst2 gP (quo t (two + k)) y := (off_two _ _ _).eqTrans (row_at gP _ _ _)
-  have eN : Γ ⊢[PRAAx] inst2 (offB (rowB gN)) k (pairT two (pairT t y)) ≐
-      sg (two + k) * inst2 gN (quo t (two + k)) y := (off_two _ _ _).eqTrans (row_at gN _ _ _)
+  have eP := (off_two (Γ := Γ) (rowB gP) k (pairT t y)).eqTrans (row_at gP _ _ _)
+  have eN := (off_two (Γ := Γ) (rowB gN) k (pairT t y)).eqTrans (row_at gN _ _ _)
   have eMP : Γ ⊢[PRAAx] inst2 (offB GPB) k (pairT two t) ≐ sg (two + k) * MP (quo t (two + k)) := by
-    have h := off_two (Γ := Γ) GPB k t
-    rw [inst2_GPB] at h
-    exact h
+    simpa [inst2_GPB] using off_two (Γ := Γ) GPB k t
   have eMN : Γ ⊢[PRAAx] inst2 (offB GNB) k (pairT two t) ≐ sg (two + k) * MN (quo t (two + k)) := by
-    have h := off_two (Γ := Γ) GNB k t
-    rw [inst2_GNB] at h
-    exact h
-  exact (congrAdd eP eMN).eqTrans ((scale_eq (agree_quo gP gN hW ht htX hk)).eqTrans (congrAdd eN eMP).eqSymm)
+    simpa [inst2_GNB] using off_two (Γ := Γ) GNB k t
+  ipra_rw! [eP, eN, eMP, eMN, scale_eq (agree_quo gP gN hW ht htX hk)]
 
 /-! ## The step -/
 
@@ -204,17 +198,13 @@ theorem fin_alg {SgP SgN SMP SMN TgP TgN TMP TMN gp gn mp mn s : PTm n}
     (e3 : Γ ⊢[PRAAx] SMP ≐ zero + mp + TMP) (e4 : Γ ⊢[PRAAx] SMN ≐ zero + mn + TMN)
     (eR : Γ ⊢[PRAAx] SgP ≐ s + SgN) (eM : Γ ⊢[PRAAx] SMP ≐ s + SMN)
     (eT : Γ ⊢[PRAAx] TgP + TMN ≐ TgN + TMP) : Γ ⊢[PRAAx] gp + mn ≐ gn + mp := by
-  have omit_zero {S a t : PTm n} (h : Γ ⊢[PRAAx] S ≐ zero + a + t) : Γ ⊢[PRAAx] S ≐ a + t :=
-    h.eqTrans (congrAdd (zero_add _) (.eqRefl _))
-  exact cancel_recurrence_tails ((omit_zero e1).eqSymm.eqTrans (eR.eqTrans (congrAdd (.eqRefl _) (omit_zero e2))))
-    ((omit_zero e3).eqSymm.eqTrans (eM.eqTrans (congrAdd (.eqRefl _) (omit_zero e4)))) eT
+  ipra_lc natEq eR - natEq eM - natEq eT - natEq e1 + natEq e2 + natEq e3 - natEq e4
 
 theorem row_zero (g : PTm 2) (s y : PTm n) : Γ ⊢[PRAAx] inst2 (rowB g) zero (pairT s y) ≐ zero :=
   (row_at g zero s y).eqTrans (zero_mul_l sg_zero _)
 
-theorem row_one (g : PTm 2) (s y : PTm n) : Γ ⊢[PRAAx] inst2 (rowB g) one (pairT s y) ≐ inst2 g s y :=
-  (row_at g one s y).eqTrans ((congrMul (sg_succ zero)
-    (congrInst2 g (AnalyticNumberTheory.RSA.quo_one s) (.eqRefl _))).eqTrans (one_mul _))
+theorem row_one (g : PTm 2) (s y : PTm n) : Γ ⊢[PRAAx] inst2 (rowB g) one (pairT s y) ≐ inst2 g s y := by
+  ipra_rw! [row_at g one s y, sg_succ zero, AnalyticNumberTheory.RSA.quo_one s]
 
 theorem G_zero (t : PTm n) : Γ ⊢[PRAAx] inst2 GPB zero t ≐ zero ⋏ (inst2 GNB zero t ≐ zero) :=
   .andI (gP_zero t) (gN_zero t)
@@ -225,8 +215,8 @@ theorem G_one (t : PTm n) : Γ ⊢[PRAAx] inst2 GPB one t ≐ MP t ⋏ (inst2 GN
 private theorem split_two_at (f : PTm 2) {t x f₁ : PTm n} (ht : Γ ⊢[PRAAx] t ≐ succ (pred t))
     (h₀ : Γ ⊢[PRAAx] inst2 f zero x ≐ zero) (h₁ : Γ ⊢[PRAAx] inst2 f one x ≐ f₁) :
     Γ ⊢[PRAAx] ap2 (sumF f) (succ t) x ≐
-      f₁ + ap2 (sumF (offB f)) (pred t) (pairT two x) :=
-  (split_two f ht).eqTrans (congrAdd ((congrAdd h₀ h₁).eqTrans (zero_add _)) (.eqRefl _))
+      f₁ + ap2 (sumF (offB f)) (pred t) (pairT two x) := by
+  ipra_rw! [split_two f ht, h₀, h₁]
 
 /-- If the tables agree below `t`, they agree at `t`, for `1 ≤ t ≤ X`. -/
 theorem point (gP gN : PTm 2) {X y t : PTm n}
@@ -244,19 +234,9 @@ theorem point (gP gN : PTm 2) {X y t : PTm n}
         ap2 (sumF (offB GNB)) (pred t) (pairT two t) ≐
       ap2 (sumF (offB (rowB gN))) (pred t) (pairT two (pairT t y)) +
         ap2 (sumF (offB GPB)) (pred t) (pairT two t) := by
-    refine sum_cross (offB (rowB gP)) (offB GNB) (offB (rowB gN)) (offB GPB) (.allI (.impI ?_))
-    have hW' : Γ.map Fm.shift ⊢[PRAAx]
-        ap2 (sumF (vB gP gN)) (Syn.shift t) (pairT (Syn.shift X) (Syn.shift y)) ≐ zero := by
-      simpa [Fm.shift, Syn.shift] using hW.shift
-    have ht' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift t ≐ succ (pred (Syn.shift t)) := by
-      simpa [Fm.shift, Syn.shift] using ht.shift
-    have htX' := LeanProofs.IPRA.Order.shift_le htX
-    have s1 : Syn.shift (pairT two (pairT t y)) = pairT two (pairT (Syn.shift t) (Syn.shift y)) := by
-      simp [Syn.shift]
-    have s2 : Syn.shift (pairT two t) = pairT two (Syn.shift t) := by simp [Syn.shift]
-    have s3 : Syn.shift (pred t) = pred (Syn.shift t) := by simp [Syn.shift]
-    rw [s1, s2, s3]
-    exact tail_pt gP gN hW'.wk ht'.wk htX'.wk Prf.hyp0
+    refine sum_cross (offB (rowB gP)) (offB GNB) (offB (rowB gN)) (offB GPB) ?_
+    ipra_enter [hk] with [hW, ht, htX]
+    exact tail_pt gP gN hW ht htX hk
   exact cancel_recurrence_tails recurrence (mertens_recursion ht) eT
 
 /-- The disagreement at `t` vanishes when all disagreements below `t` do. -/
@@ -265,14 +245,11 @@ theorem v_step (gP gN : PTm 2) {X y t : PTm n}
     (hW : Γ ⊢[PRAAx] ap2 (sumF (vB gP gN)) t (pairT X y) ≐ zero) :
     Γ ⊢[PRAAx] inst2 (vB gP gN) t (pairT X y) ≐ zero := by
   refine (v_at gP gN t X y).eqTrans ?_
-  refine .orE (zero_or_succ t) ?_ ?_
-  · exact zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _
-  · refine .orE (lt_or_le X t) ?_ ?_
-    · have g0 : (lt X t :: (t ≐ succ (pred t)) :: Γ) ⊢[PRAAx] gle t X ≐ zero := gle_above Prf.hyp0
-      exact mul_eq_zero_of_right (zero_mul_l g0 _)
-    · have p := point gP gN hE.wk.wk hW.wk.wk
-        (Prf.hyp1 : (le t X :: (t ≐ succ (pred t)) :: Γ) ⊢[PRAAx] t ≐ succ (pred t)) Prf.hyp0
-      exact mul_eq_zero_of_right (mul_eq_zero_of_right (viol_of_eq p))
+  ipra_cases (zero_or_succ t) as [ht0, hts] with [hE, hW]
+  · exact zero_mul_l ((congrSg ht0).eqTrans sg_zero) _
+  · ipra_cases (lt_or_le X t) as [hlt, hle] with [hE, hW, hts]
+    · exact mul_eq_zero_of_right (zero_mul_l (gle_above hlt) _)
+    · exact mul_eq_zero_of_right (mul_eq_zero_of_right (viol_of_eq (point gP gN hE hW hts hle)))
 
 /-! ## The induction -/
 
@@ -280,18 +257,10 @@ theorem v_step (gP gN : PTm 2) {X y t : PTm n}
 theorem W_zero (gP gN : PTm 2) {X y : PTm n}
     (hE : Γ ⊢[PRAAx] ap2 (sumF (errB gP gN)) (succ X) y ≐ zero) (t : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (vB gP gN)) t (pairT X y) ≐ zero := by
-  have sY : Syn.shift (pairT X y) = pairT (Syn.shift X) (Syn.shift y) := by simp [Syn.shift]
-  have hE' : Γ.map Fm.shift ⊢[PRAAx]
-      ap2 (sumF (errB gP gN)) (succ (Syn.shift X)) (Syn.shift y) ≐ zero := by
-    simpa [Fm.shift, Syn.shift] using hE.shift
-  have hall : Γ ⊢[PRAAx] Fm.all (ap2 (sumF (vB gP gN)) (var 0) (pairT (Syn.shift X) (Syn.shift y)) ≐ zero) := by
-    ipra_qfind (trivial) [subst_ap2, subst_pairT]
-    · exact sum_zero _ _
-    · exact (sum_succ' _ _ _).eqTrans ((congrAdd Prf.hyp0 (v_step gP gN hE'.wk Prf.hyp0)).eqTrans (add_zero _))
-  have h2 := Prf.allE t hall
-  simp only [Fm.subst_eq, subst_ap2, subst_pairT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_zero] at h2
-  exact h2
+  ipra_induct t
+  · exact sum_zero _ _
+  · ipra_step [ih] with [hE]
+    exact (sum_succ' _ _ _).eqTrans ((congrAdd ih (v_step gP gN hE ih)).eqTrans (add_zero _))
 
 /-- **`thm:floor-recurrence`, uniqueness**: a table `g = g⁺ − g⁻` that satisfies the floor recurrence for all
 `s ≤ X` agrees with the Mertens function on `1 ≤ t ≤ X`: `g⁺(t) + M⁻(t) = g⁻(t) + M⁺(t)`. -/
@@ -304,9 +273,9 @@ theorem mertens_unique (gP gN : PTm 2) {X y t : PTm n}
 
 private theorem Sg_m (b : PTm 2) (s y : PTm n) :
     Γ ⊢[PRAAx] Sg (mB b) s y ≐ ap2 (sumF (GB b)) (succ s) s := by
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  rw [shift_pairT, inst2_GB]
-  simpa [inst2, mB] using row_at (mB b) (var 0) (Syn.shift s) (Syn.shift y)
+  ipra_sum_congr
+  rw [inst2_GB]
+  simpa [inst2, mB] using row_at (mB b) (var 0) _ _
 
 theorem Sg_mP (s y : PTm n) : Γ ⊢[PRAAx] Sg mPB s y ≐ ap2 (sumF GPB) (succ s) s :=
   Sg_m aPB s y
@@ -316,7 +285,7 @@ theorem Sg_mN (s y : PTm n) : Γ ⊢[PRAAx] Sg mNB s y ≐ ap2 (sumF GNB) (succ 
 
 /-- The Mertens function satisfies the floor recurrence at every `s ≤ X`. -/
 theorem mertens_err (X y : PTm n) : Γ ⊢[PRAAx] ap2 (sumF (errB mPB mNB)) (succ X) y ≐ zero := by
-  refine sum_zero_of_bounded (errB mPB mNB) y (succ X) (.allI (.impI ?_))
+  ipra_sum_zero
   rw [inst2_err]
   exact viol_of_eq ((Sg_mP _ _).eqTrans ((mertens_floor _).eqTrans (congrAdd (.eqRefl _) (Sg_mN _ _).eqSymm)))
 
