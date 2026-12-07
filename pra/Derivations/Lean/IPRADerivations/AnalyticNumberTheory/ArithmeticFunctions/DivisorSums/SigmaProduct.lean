@@ -99,7 +99,6 @@ theorem pw_split (q : PTm n) :
       exact ((congrAp2 powF e0 (.eqRefl _)).eqTrans (pw_zero _)).eqTrans
         ((congrAp2 powF e0 (.eqRefl _)).eqTrans (pw_zero _)).eqSymm
     · -- `q ≠ p`: `v_q(n) = v_q(m)`
-      let C' : List (Fm PTm n) := neg (q ≐ p) :: C
       have v := val_off hp.wk.wk hm.wk.wk hq.wk Prf.hyp0 (a := a)
       rw [inst2_G, inst2_G]
       exact congrAp2 powF (.eqRefl _) (congrMonus (congrAp2 powF (congrSucc v) (.eqRefl _)) (.eqRefl _))
