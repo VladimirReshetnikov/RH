@@ -15,7 +15,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaPoleMultiplier
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianGammaLocalPoleGuards (center localMargin translated_pole_left)
 open GaussianGammaPoleFiniteFactors
   (factor factorBody factor_at factorProduct signedFactorial centered_rising_factorization)

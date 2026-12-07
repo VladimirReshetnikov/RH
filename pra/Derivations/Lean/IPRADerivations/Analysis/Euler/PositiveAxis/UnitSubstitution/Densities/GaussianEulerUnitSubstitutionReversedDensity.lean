@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitSubstitutionReversedDensity
 open_ipra
 open GaussianEulerUnitSubstitutionDensity (source powerEvaluatorF)
 open GaussianEulerUnitSubstitutionImageGrid (node)
-open GaussianEulerIntegrandName (fixedData powerF powerData decayF decayData)
+open GaussianEulerIntegrandName (fixedData)
 open GaussianEulerPowerIncrement (point)
 open GaussianCompactRiemannName (sampleBody sampleData)
 open GaussianRationalFiniteSum (sum)

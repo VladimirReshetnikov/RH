@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerExponentialNamedLogGrid
 
 open_ipra
-open GaussianCompactRiemannName (sampleData field0 field1 field2 field3 field4 field5 quadrature)
+open GaussianCompactRiemannName (field0 field1 field2 field3 field4 field5 quadrature)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianPositiveRationalLogarithmIncrement (increment)

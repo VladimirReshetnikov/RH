@@ -19,12 +19,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaPolynomialQuadratic
 
 open_ipra
-open GaussianRationalHorner (qzero qmul qadd canonical)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr)
+open GaussianRationalHorner (canonical)
+open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open GaussianGammaPolynomialConstantLinear (input_constant input_linear exponential_constant head_low)
 open GaussianGammaReciprocalDegreeCells (degree)
 open GaussianGammaLinearCoefficient (coefficient)
-open GaussianGammaCanonicalExponent (harmonicPoint)
 open GaussianGammaFiniteCoefficientPolynomial (polynomial totalDegree)
 open GaussianGammaCofinalCoefficientName (coefficientPrecision degreeCutoff exponentialCutoff)
 open GaussianRationalDistanceOrder (distance_congr)

@@ -18,7 +18,7 @@ open_ipra
 open GaussianSignedObservationGrid (rounded clearedError rounding_band)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive)
 open GaussianRationalHorner (positive_product)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (denominatorOf)
 open RationalValueBounds (upper cross crossLeft)
 open ComplexLogarithmRemainder (re eval_re_code)
 open SignedGridStepBounds (neg_order)

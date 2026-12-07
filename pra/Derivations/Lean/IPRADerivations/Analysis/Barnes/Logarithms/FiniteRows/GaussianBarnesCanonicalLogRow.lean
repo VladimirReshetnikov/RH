@@ -20,7 +20,7 @@ open_ipra
 open ComplexLogarithmRemainder (normSq scale series)
 open DyadicComplexLogarithm (observation observationError precision unit)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents qmul represents_congr positive_product)
+open GaussianRationalHorner (ofGaussian ofGaussian_represents qmul positive_product)
 open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qsub)
 open GaussianRationalReciprocal (bounded_product)
 open GaussianRationalSyntheticDivision (rescale_to)

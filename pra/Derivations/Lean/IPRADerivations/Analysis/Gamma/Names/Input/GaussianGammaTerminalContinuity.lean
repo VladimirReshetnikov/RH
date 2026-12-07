@@ -20,16 +20,14 @@ open GaussianGammaLocalPoleGuards (terminal terminal_native terminal_Gamma_domai
 open GaussianGammaPoleInverseContinuity (halfDisk)
 open GaussianGammaReciprocalInverse
   (gammaF gammaData inverseF inverseData lambdaNumerator lambdaDenominator)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianNamedInverseRate (independentRate)
 open GaussianExponentialSmallPerturbation (smallSamples)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr qone_bounded)
-open GaussianRationalSyntheticDivision (qone)
 open GaussianNameRingLaws (oneF one_at one_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl)
-open ComplexLogarithmRemainder (scale oneCode normSq normSq_scale)
+open ComplexLogarithmRemainder (scale oneCode normSq_scale)
 open GaussianRootAlgebra (equal equal_of_values normSq_equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

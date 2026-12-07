@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaPolygammaTailRows
 
 open_ipra
 open ComplexLogarithmRemainder (scale oneCode normSq)
-open GaussianDominantPairAlgebra (radiusPoint radius_power radius_bounded radius_multiply radius_one radius_congr)
+open GaussianDominantPairAlgebra (radiusPoint radius_power radius_bounded radius_multiply radius_congr)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product qmul)
 open GaussianRationalLowerBounds (lower lower_from_representation inverse_bound)

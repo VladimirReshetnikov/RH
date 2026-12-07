@@ -20,7 +20,6 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.LocalFactor (pw_mul_base)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.RSA (pw_mul)
-open GaussianCompactRiemannName (fraction_congr)
 open GaussianDominantPairAlgebra (radius_power)
 open GaussianEulerDampedTimeRate (fraction_product)
 open GaussianEulerDecayFactorBounds (fraction_is_radius_point)

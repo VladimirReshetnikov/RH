@@ -22,9 +22,8 @@ open GaussianBetaAllDegreeEulerInverse (endpointF endpointData nameF data)
 open GaussianBetaUniformEndpointBound (endpointBound)
 open GaussianGammaFiniteApproximantName (qF qData q_regular)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
-open GaussianNameEquivalence (crossEquivalent)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalHorner (positive_product ofGaussian)
+open GaussianRationalHorner (ofGaussian)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

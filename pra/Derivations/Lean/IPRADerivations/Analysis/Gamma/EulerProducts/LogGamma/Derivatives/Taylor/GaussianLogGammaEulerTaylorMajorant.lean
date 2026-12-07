@@ -23,7 +23,7 @@ open GaussianLogGammaEulerResidualIntervalMajorant
   (budgetBody budgetData budgetSum budget_term exact_scalar_sum subst_budgetData)
 open GaussianRationalFiniteSum (sum_shift_first)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded comparison_to_cleared subst_bounded)
+open GaussianRationalMetric (bounded comparison_to_cleared)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSumMajorant (majorized majorized_congr from_representation termsMajorized sum_majorized)
 open GaussianRationalSyntheticBounds (add_monotone)

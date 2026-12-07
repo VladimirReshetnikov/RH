@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicParameterTaylor
 open_ipra
 open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianEulerParameterExponentialIncrement (shifted)
-open GaussianEulerLogarithmicParameterIncrement (source curvature)
+open GaussianEulerLogarithmicParameterIncrement (source)
 open GaussianEulerLogarithmicParameterRemainder (actualLinear numerator denominator)
 open GaussianRationalHorner (qadd ofGaussian represents positive_product)
 open GaussianRationalMetric (bounded distanceBounded)

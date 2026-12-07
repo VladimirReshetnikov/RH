@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaZetaMellinIntegrand
 
 open_ipra
 open GaussianCoefficientNameBounds (unit)
-open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianFastValueCut (exponent)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)

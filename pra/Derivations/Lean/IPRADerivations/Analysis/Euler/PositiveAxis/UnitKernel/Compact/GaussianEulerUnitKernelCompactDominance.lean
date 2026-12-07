@@ -24,7 +24,7 @@ open GaussianPositiveRadiusFiniteSum (boundBy bound_congr rowBounds)
 open GaussianPositiveRadiusQuadrature (correctedBody)
 open GaussianRationalHorner (qadd)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalMetric (bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

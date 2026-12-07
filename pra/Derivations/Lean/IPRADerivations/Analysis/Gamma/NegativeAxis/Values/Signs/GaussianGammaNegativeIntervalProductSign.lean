@@ -19,7 +19,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeIntervalProductSign
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open ComplexLogarithmRemainder (scale oneCode)
 open GaussianEulerDampedTimeRate (fraction_product)
 open GaussianFactorBudget (power_positive)
 open GaussianGammaLocalPoleGuards (center)
@@ -27,15 +26,15 @@ open GaussianGammaPoleFiniteFactors (difference differenceBody differenceProduct
 open GaussianGammaRepeatedShift (risingProduct)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalFiniteProduct (product_zero)
-open GaussianRationalHorner (qmul ofGaussian_canonical ofGaussian_represents canonical_unique represents_congr
-  positive_product qmul_canonical)
+open GaussianRationalHorner (qmul ofGaussian_canonical ofGaussian_represents canonical_unique
+  represents_congr positive_product)
 open GaussianRationalMatrixFiniteSums (minusOne negative_as_minusOne)
-open GaussianRationalMetric (qnegative qnegative_canonical qnegative_represents)
+open GaussianRationalMetric (qnegative_canonical qnegative_represents)
 open GaussianRationalNonnegativeFractions (fraction_nonnegative)
 open GaussianRationalNonnegativeProducts (nonnegative)
 open GaussianRationalPowerAlgebra (qmul_shuffle)
 open GaussianRationalReciprocal (power power_zero power_succ)
-open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
+open GaussianRationalSyntheticDivision (qone_canonical qmul_congr)
 open GaussianReciprocalHorner (qmul_one_right qmul_associative)
 open GaussianRootAlgebra (equal_of_values re_add im_add re_neg im_neg re_scale im_scale re_one im_one)
 open GaussianStirlingGammaLogarithm (arg)

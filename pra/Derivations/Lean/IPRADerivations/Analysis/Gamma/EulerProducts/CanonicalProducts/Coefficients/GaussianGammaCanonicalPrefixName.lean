@@ -16,7 +16,7 @@ open_ipra
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (power)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalL1 (qL1)
 open GaussianCoefficientL1 (qL1_congr)
 open GaussianCoefficientNameBounds (unit)

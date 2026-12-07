@@ -14,11 +14,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianLocalLogarithmQuadraticRate
 open_ipra
 open ComplexLogarithmRemainder (code)
 open GaussianFiniteLogarithmPolynomial (coefficient sourceTerm value source_term_at)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
+open GaussianGammaCanonicalExponent (constantF)
 open GaussianLocalLogarithmName (source pointF data)
 open GaussianNameEquivalence (cross_refl)
 open GaussianNamedInverseRate (independentRate)
-open GaussianRationalHorner (qadd qmul ofGaussian canonical qmul_canonical)
+open GaussianRationalHorner (qadd qmul ofGaussian canonical)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (power qone)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)

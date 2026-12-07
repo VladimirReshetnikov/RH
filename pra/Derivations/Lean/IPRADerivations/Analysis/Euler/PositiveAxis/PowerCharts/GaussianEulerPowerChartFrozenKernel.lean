@@ -17,9 +17,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerPowerChartFrozenKernel
 open_ipra
 open GaussianEulerPositivePowerChart (source majorant)
 open GaussianEulerPositivePowerChartImage (reciprocalMargin numerator denominator)
-open GaussianEulerPowerChartNamedLogarithm (lateF lateData late_at logF logData kernelF kernelData)
+open GaussianEulerPowerChartNamedLogarithm (lateF lateData late_at logF logData)
 open GaussianEulerPowerScalingParameter (scaled)
-open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm)
+open GaussianNameEquivalence (cross_trans cross_symm)
 open GaussianNamedInverseRate (independentRate)
 open GaussianCompactLogarithmBounds (radius)
 open GaussianCoefficientNameBounds (unit unit_positive)

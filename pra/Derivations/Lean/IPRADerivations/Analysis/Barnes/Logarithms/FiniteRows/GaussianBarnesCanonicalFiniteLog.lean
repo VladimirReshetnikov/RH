@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalFiniteLog
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianBarnesCanonicalLogRow (boundNumerator)
-open GaussianBarnesCanonicalLogTail (source tailDenominator tail_denominator_positive tail_bound)
+open GaussianBarnesCanonicalLogTail (source tail_denominator_positive tail_bound)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_den)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianExponentialReference (unit_monotone)

@@ -15,10 +15,10 @@ open_ipra
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalFiberVandermonde (delta table table_lookup)
 open GaussianRationalHorner (canonical qmul qzero qmul_canonical)
-open GaussianRationalMatrixFiniteSums (matrixProduct product_lookup scalarDot)
+open GaussianRationalMatrixFiniteSums (matrixProduct product_lookup)
 open GaussianRationalMetric (bounded)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
-open GaussianScalarTriangularDeterminant (triangular belowZeros belowRow diagonalProduct diagonalBody)
+open GaussianScalarTriangularDeterminant (triangular diagonalProduct diagonalBody)
 open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

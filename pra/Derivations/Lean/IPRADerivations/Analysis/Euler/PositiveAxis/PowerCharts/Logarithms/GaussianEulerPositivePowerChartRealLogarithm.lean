@@ -23,7 +23,7 @@ open GaussianPositiveRationalLogarithm (logF fraction)
 open GaussianRationalHorner (qadd qmul qadd_canonical)
 open GaussianRationalMetric (bounded)
 open RationalGaussianEmbedding (axis axis_congr axis_add axis_multiply)
-open GaussianRationalReciprocal (bound_congr bounded_sum bounded_product)
+open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRadiusExponentialName (input boundedSamples)
 open GaussianRealNameExponentialInjectivity (axisSamples)
 

@@ -18,10 +18,10 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaFiniteInputContinuity
 
 open_ipra
-open GaussianGammaFiniteApproximantName (qF qData q_regular logExponentF logExponentData)
+open GaussianGammaFiniteApproximantName (qF qData q_regular logExponentData)
 open GaussianGammaEulerContinuityReference (reference query cutoff headBound head_bound finiteBound original_sample_reference)
 open GaussianGammaLogExponentContinuity (logRadius exponentRadius exponent_bound exponent_distance distanceBudget)
-open GaussianRationalHorner (ofGaussian positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_from_model_comparison)
 open GaussianCoefficientNameBounds (unit unit_positive)

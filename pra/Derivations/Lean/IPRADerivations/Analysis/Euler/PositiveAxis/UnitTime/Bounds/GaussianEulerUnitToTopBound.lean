@@ -23,7 +23,7 @@ open GaussianCompactRiemannName (quadrature)
 open GaussianGammaIntegralCutoffs (tailCoefficient)
 open GaussianPositiveRationalExponentialDecay (expF inverseData)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 

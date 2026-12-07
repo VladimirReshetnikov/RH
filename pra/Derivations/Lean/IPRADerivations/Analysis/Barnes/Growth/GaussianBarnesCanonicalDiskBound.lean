@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalDiskBound
 
 open_ipra
 open GaussianRationalPowerDifference (bounded_sum_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianBarnesCanonicalLogCofinal (source)
 open GaussianBarnesCanonicalLogSchedule (initial)
 open GaussianBarnesCanonicalPrefactor
@@ -28,7 +27,7 @@ open GaussianRationalHorner (ofGaussian ofGaussian_represents qmul)
 open GaussianRationalMetric (bounded bounded_of_cleared comparison_to_cleared qnegative_represents)
 open RationalIntegerNormalization (positivePart)
 open RationalSupMetric (numeratorOf denominatorOf)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one bounded_sum)
+open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one)
 open GaussianRadiusExponentialLipschitzRate (factor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

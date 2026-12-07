@@ -17,7 +17,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaPoleLimits
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianGammaPoleLimitModulus (clock half_clock pole_observations_at_clock)
 open GaussianGammaInputContinuity (modulus original_C7_independent_rate)
 open GaussianGammaLocalPoleGuards (terminal terminal_Gamma_domain)

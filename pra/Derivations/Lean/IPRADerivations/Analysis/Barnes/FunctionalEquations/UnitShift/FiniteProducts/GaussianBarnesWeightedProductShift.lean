@@ -18,7 +18,7 @@ open GaussianRationalFiniteProduct (qprod product_zero product_succ)
 open GaussianRationalHorner (qmul)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (power power_succ power_zero)
-open GaussianRationalSyntheticDivision (qmul_congr qone)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

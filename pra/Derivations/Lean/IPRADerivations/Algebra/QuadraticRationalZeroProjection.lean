@@ -18,9 +18,9 @@ namespace LeanProofs.IPRA.Algebra.QuadraticRationalZeroProjection
 
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
-open LeanProofs.IPRA.Analysis.RationalArgmin (rationalEq left)
-open QuadraticSignCertificates (first second equal negative_first negative_second)
-open QuadraticConeOrder (equal_of_values equal_first equal_symm add_first add_second)
+open LeanProofs.IPRA.Analysis.RationalArgmin (rationalEq)
+open QuadraticSignCertificates (first equal negative_first)
+open QuadraticConeOrder (equal_of_values equal_first equal_symm add_first)
 open QuadraticRationalClearing (clear denominator represents clear_represents denominator_positive)
 open QuadraticPositiveScaling (scale scale_first scale_second)
 open QuadraticRationalPairArithmetic (add negative multiply)

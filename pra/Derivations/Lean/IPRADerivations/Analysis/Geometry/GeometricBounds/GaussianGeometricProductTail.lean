@@ -17,7 +17,6 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianGeometricProductTail
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

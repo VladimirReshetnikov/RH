@@ -23,10 +23,8 @@ open GaussianNamedDifference (nameF data name_regular sample_error difference_di
 open GaussianNamedNaturalScaleOrder (cost regular)
 open GaussianNaturalScaleProductName (productF productData)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (qadd qmul)
-open GaussianRationalMetric (qsub qnegative distanceBounded)
-open GaussianRationalNaturalScale (natScale natScale_sub)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
+open GaussianRationalMetric (qsub distanceBounded)
+open GaussianRationalNaturalScale (natScale_sub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

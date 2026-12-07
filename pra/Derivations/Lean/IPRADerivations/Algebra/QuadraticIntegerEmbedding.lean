@@ -21,8 +21,7 @@ open_ipra
 open QuadraticSignCertificates (encode first second equal cone add negative multiply zeroCode
   first_value second_value zero_first_value zero_second_value multiply_first multiply_second
   negative_first negative_second positivePart negativePart parts_value parts_disjoint parts_zero_value)
-open QuadraticConeOrder (equal_of_values equal_symm equal_trans equal_first equal_second
-  add_first add_second)
+open QuadraticConeOrder (equal_of_values equal_symm add_first add_second)
 open QuadraticIntegerOrder (positive isZero isNegative difference equivalent less
   cone_positive positive_value_congr zero_value_congr zero_isZero zero_negative
   positive_negative negative_positive positive_zero_absurd one_two_absurd)

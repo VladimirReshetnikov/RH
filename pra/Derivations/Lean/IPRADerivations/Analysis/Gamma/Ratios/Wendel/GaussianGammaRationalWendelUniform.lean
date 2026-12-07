@@ -14,7 +14,7 @@ set_option maxHeartbeats 1650000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaRationalWendelUniform
 
 open_ipra
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaEulerRationalLogOrder (add_order order_refl)
 open GaussianGammaFiniteApproximantName (exponentialInputData)
 open GaussianGammaRationalLogGautschi (ratioExponentData)
@@ -22,9 +22,9 @@ open GaussianGammaRationalLogWendel (relativeExponentF relativeExponentData rela
 open GaussianGammaRationalWendelGautschi (relativeF relativeData)
 open GaussianGammaRationalWendelBoundary (weak_order)
 open GaussianGammaRationalWendelUniformLog (error negativeError log_estimate quarter_error)
-open GaussianNameArithmetic (addF addData add_fast)
+open GaussianNameArithmetic (addF addData)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (negativeF negativeData negative_fast add_negative oneF one_at one_fast zeroF zero_at zero_fast)
+open GaussianNameRingLaws (negativeF negativeData negative_fast add_negative oneF zeroF)
 open GaussianNamedDifference (nameF data name_regular)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianPositiveRationalLogarithm (fraction)

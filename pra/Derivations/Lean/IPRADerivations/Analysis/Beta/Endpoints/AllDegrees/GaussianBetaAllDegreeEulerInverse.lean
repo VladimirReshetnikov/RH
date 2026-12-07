@@ -22,7 +22,6 @@ open GaussianGammaFiniteApproximantName (qF qData q_regular)
 open GaussianBetaUpperEndpointName (name_regular)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianRationalMetric (bounded)
 open GaussianExponentialSmallPerturbation (smallSamples)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

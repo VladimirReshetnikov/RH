@@ -33,7 +33,7 @@ open GaussianRationalL1 (rawDen rawGaussian raw_represents)
 open GaussianRationalMetric (distanceBounded comparison_of_cleared)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRootAlgebra (equal equal_refl re_one re_scale)
-open RationalIntegerNormalization (normalize normalize_integer normalize_unit_denominator)
+open RationalIntegerNormalization (normalize_unit_denominator)
 open RationalSupMetric (denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

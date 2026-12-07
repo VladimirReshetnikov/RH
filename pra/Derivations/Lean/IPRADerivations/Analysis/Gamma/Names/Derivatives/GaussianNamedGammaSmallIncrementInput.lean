@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedGammaSmallIncrementInput
 
 open_ipra
-open GaussianNameArithmetic (addF addData add_at add_fast recode_congr)
+open GaussianNameArithmetic (addF addData add_at add_fast)
 open GaussianNamedGammaIncrementInput (clock)
 open GaussianNamedRightHalfPlane (numerator denominator radius marginPoint certificate)
 open GaussianExponentialSmallPerturbation (smallSamples small_samples_at)

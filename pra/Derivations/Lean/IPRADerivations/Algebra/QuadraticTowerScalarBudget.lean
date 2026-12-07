@@ -21,8 +21,8 @@ namespace LeanProofs.IPRA.Algebra.QuadraticTowerScalarBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalSupMetric (numeratorOf denominatorOf rationalCode)
-open RationalIntegerNormalization (normalize divisor reducedDenominator)
+open RationalSupMetric (numeratorOf denominatorOf)
+open RationalIntegerNormalization (normalize)
 open RationalNormalForm (wellFormed)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)

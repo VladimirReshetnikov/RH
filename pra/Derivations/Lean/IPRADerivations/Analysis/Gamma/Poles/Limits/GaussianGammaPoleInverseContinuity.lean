@@ -16,14 +16,13 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaPoleInverseContinuity
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianGammaPoleFactorContinuity (input pole_factor_code factor_unit_error original_product_error)
 open GaussianGammaPoleFiniteFactors (factor factorProduct)
 open GaussianGammaPoleMultiplier
   (inverseFactorBody inverseFactorProduct inverseFactorProduct_succ signedInverseFactorial)
 open GaussianRationalHorner (ofGaussian qmul qmul_canonical positive_product)
-open GaussianRationalSyntheticDivision (qone qone_canonical)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal qone_bounded bound_congr bounded_product_one)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)

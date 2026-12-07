@@ -24,7 +24,7 @@ open QuadraticRationalRadicand (isPositive integerRadicand changeBasis sign equi
 open QuadraticRationalRadicandOrder (positive same_coefficients_equivalent)
 open QuadraticRationalEmbedding (embed root)
 open QuadraticRationalClearing (represents sameCoefficients)
-open QuadraticSignCertificates (first second equal first_value second_value)
+open QuadraticSignCertificates (equal first_value second_value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

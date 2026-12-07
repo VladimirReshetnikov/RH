@@ -19,7 +19,7 @@ open GaussianPositiveRationalLogarithm (fraction)
 open GaussianStirlingMultiplicativeBoundsLog (fractions_order)
 open GaussianStirlingMultiplicativeBoundsOrder (fraction_real_part)
 open GaussianUnitIntervalInputDecoding (lowerPoint upperPoint)
-open RationalValueBounds (upper upper_congr upper_of_order upper_triangle)
+open RationalValueBounds (upper upper_congr upper_of_order)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

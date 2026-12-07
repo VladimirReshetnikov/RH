@@ -18,13 +18,12 @@ open GaussianEulerIntegrandName (powerF powerData decayF decayData)
 open GaussianEulerSquareKernel (doubled kernelF)
 open GaussianEulerIntegerMomentIntegrand (monomial)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
+open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_at)
-open GaussianEuclideanDistanceName (pointCN)
-open GaussianRationalHorner (ofGaussian canonical_unique ofGaussian_represents represents_congr qmul)
+open GaussianRationalHorner (canonical_unique ofGaussian_represents represents_congr)
 open GaussianRationalMetric (distanceBounded)
 open GaussianCoefficientNameBounds (unit)
-open ComplexLogarithmRemainder (oneCode scale re im)
+open ComplexLogarithmRemainder (oneCode re im)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

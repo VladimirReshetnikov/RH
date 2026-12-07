@@ -18,12 +18,11 @@ open_ipra
 open GaussianGammaC7Named (nameF clock sample_at source data frozenData clock_demand late_rate)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaC7Name (sample)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
+open GaussianNameEquivalence (crossEquivalent cross_refl)
 open GaussianNamedRateRadius (frozen_observation_of_rates)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator rate_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (positive_product ofGaussian)
-open GaussianRationalL1 (rawGaussian rawDen)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalSlackRemoval (precision slack_removal_at)
 

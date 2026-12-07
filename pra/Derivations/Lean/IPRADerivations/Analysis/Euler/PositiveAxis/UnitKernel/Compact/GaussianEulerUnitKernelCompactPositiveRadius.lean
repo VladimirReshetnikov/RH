@@ -17,7 +17,7 @@ open_ipra
 open GaussianEulerUnitKernelCompactName (source nameF data)
 open GaussianEulerVerticalNativeProjection (argument)
 open GaussianGammaRealValues (projection projection_represents)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
+open GaussianRationalL1 (rawGaussian rawDen raw_represents)
 open GaussianEulerVerticalRealRadius (gap denominator gap_identity)
 open GaussianDominantPairAlgebra (radiusPoint radius_represents)
 open GaussianRationalHorner (qadd positive_product scalar_congr)

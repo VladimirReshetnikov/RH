@@ -23,8 +23,6 @@ open GaussianRationalHorner (qzero)
 open GaussianRationalFiniteSum (sum_index_congr)
 open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianCompactRiemannName (quadrature sampleBody sampleData)
-open GaussianRationalRiemannRefinement (weight)
-open GaussianRationalHorner (qmul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

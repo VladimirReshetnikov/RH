@@ -27,7 +27,7 @@ open GaussianGammaEulerHeadLower (translated)
 open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents positive_product
   canonical_unique qadd qadd_canonical qadd_represents qmul qmul_canonical qmul_represents
   represents represents_congr represents_rescale)
-open GaussianRationalMetric (qsub qsub_canonical qsub_represents)
+open GaussianRationalMetric (qsub qsub_represents)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (reciprocal reciprocal_identity qone qone_represents_scaled
   conjugate scaled_conjugate_product re_conjugate im_conjugate)

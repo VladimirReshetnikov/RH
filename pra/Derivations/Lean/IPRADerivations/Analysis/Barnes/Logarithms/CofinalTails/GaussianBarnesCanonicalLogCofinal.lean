@@ -25,7 +25,6 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalHorner (positive_product qadd)
 open GaussianRationalMetric (distanceBounded bounded)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianReconstructionRoots (distance_zero_iff)
 open DyadicComplexLogarithm (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

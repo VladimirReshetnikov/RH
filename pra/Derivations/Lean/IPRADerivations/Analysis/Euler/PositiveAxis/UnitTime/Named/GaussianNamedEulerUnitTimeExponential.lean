@@ -25,7 +25,7 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open GaussianRadiusExponentialName (input inputPrecision query value sample)
+open GaussianRadiusExponentialName (input inputPrecision query sample)
 open GaussianRadiusExponentialLipschitzRate (factor)
 open GaussianGammaCanonicalExponent (constantF constant_at)
 

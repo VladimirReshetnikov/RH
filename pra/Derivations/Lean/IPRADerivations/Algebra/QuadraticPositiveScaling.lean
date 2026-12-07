@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Algebra.QuadraticPositiveScaling
 open_ipra
 open QuadraticSignCertificates (first second encode equal add negative multiply sign
   first_value second_value multiply_first multiply_second negative_first negative_second)
-open QuadraticConeOrder (equal_of_values equal_symm add_first add_second sign_congr negative_product_right)
+open QuadraticConeOrder (equal_of_values add_first add_second sign_congr negative_product_right)
 open QuadraticIntegerOrder (positive isZero isNegative positive_multiply positive_value_congr
   negative_positive positive_negative zero_multiply zero_value_congr)
 open QuadraticIntegerEmbedding (integer integer_first integer_second negative_value_congr)

@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Algebra.QuadraticRationalNonnegativeRadicand
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (numeratorOf)
 open RationalArgmin (rationalEq rationalEq_congr left left_congr)
 open QuadraticRationalRadicand (isPositive positiveNumerator multiply)
 open QuadraticRationalEmbedding (embed root)

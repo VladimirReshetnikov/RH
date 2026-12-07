@@ -30,7 +30,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Algebra.PolynomialFiniteRoots
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (drop drop_zero drop_push subst_drop)
+open LeanProofs.IPRA.Foundations.MasterCertificate (drop drop_zero drop_push)
 open LeanProofs.IPRA.Analysis.PolynomialBisection
   (naturalPower subst_naturalPower naturalPower_positive pack unpack subst_pack subst_unpack)
 

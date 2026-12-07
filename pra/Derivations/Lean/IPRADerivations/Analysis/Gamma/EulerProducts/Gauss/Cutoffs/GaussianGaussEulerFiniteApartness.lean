@@ -16,8 +16,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGaussEulerFiniteApartness
 
 open_ipra
-open ComplexLogarithmRemainder (oneCode normSq_one)
-open GaussianCoefficientNameBounds (unit)
 open GaussianGammaEulerInverseConvergence (subst_directData)
 open GaussianGammaEulerReciprocalInverse (eulerF eulerData eulerHeight original_euler_inverse)
 open GaussianGammaFiniteApproximantName (qF qData)
@@ -27,10 +25,8 @@ open GaussianNameBounds (U U_positive sample_bound)
 open GaussianNameReciprocal (apart input lower anchor nameF nameData)
 open GaussianNamedFiniteProductApartness (rowLower rowLowerAt weaken_margin)
 open GaussianNamedFiniteProductFamily (radius family_radius_at)
-open GaussianRationalHorner (ofGaussian_represents)
-open GaussianRationalLowerBounds (lower_from_representation)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (qone reciprocal_canonical)
+open GaussianRationalReciprocal (reciprocal_canonical)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianNamedFiniteProductApartness renaming unit_margin → unit_lower
 

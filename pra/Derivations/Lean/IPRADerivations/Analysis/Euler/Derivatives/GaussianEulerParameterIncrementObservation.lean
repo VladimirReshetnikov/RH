@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerParameterIncrementObservation
 open_ipra
 open GaussianEulerLogarithmicParameterIncrement (source increment)
 open GaussianEulerParameterExponentialIncrement (shifted incrementF incrementData)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianRationalHorner (ofGaussian)
 open GaussianRationalMetric (bounded distanceBounded)

@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerVerticalShiftedRadius
 open_ipra
 open GaussianEulerVerticalRealRadius (gap gap_identity denominator denominator_positive)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
+open GaussianRationalL1 (rawGaussian rawDen raw_represents)
 open GaussianRationalHorner (positive_product scalar_congr)
 open RationalGaussianEmbedding (embed scalarZero scalar_zero_represents)
 open RationalSupMetric (numeratorOf denominatorOf)

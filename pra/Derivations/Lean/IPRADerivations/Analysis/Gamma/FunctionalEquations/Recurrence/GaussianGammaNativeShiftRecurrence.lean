@@ -17,7 +17,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNativeShiftRecurrence
 
 open_ipra
 open GaussianBoundedInverseApartness (ones_equivalent reciprocal_matches_inverse)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaEulerHeadLower (pole_at translated_zero)
 open GaussianGammaEulerHeadShift (shifted)
@@ -25,7 +24,6 @@ open GaussianGammaReciprocalInverse (source gammaF gammaData gammaHeight gamma_r
   original_gamma_inverse constant_inverse inverse_pairs)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (oneF)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents)
 open GaussianRationalReciprocal (reciprocal reciprocal_identity normNumerator)
 open GaussianRootAlgebra (equal normSq_equal)

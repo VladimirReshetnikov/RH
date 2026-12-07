@@ -17,7 +17,7 @@ set_option maxHeartbeats 1150000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalLogRowFractionProperness
 
 open_ipra
-open ComplexLogarithmRemainder (add oneCode zeroCode scale series)
+open ComplexLogarithmRemainder (oneCode zeroCode scale series)
 open GaussianBarnesCanonicalLogRow (cubic finiteValue)
 open GaussianRationalHorner
   (canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents positive_product qadd qadd_canonical

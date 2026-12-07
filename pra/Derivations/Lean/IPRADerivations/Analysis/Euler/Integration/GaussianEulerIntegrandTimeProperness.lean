@@ -20,7 +20,8 @@ open GaussianEulerIntegrandName (nameF data sample evaluatorF fixedData timeData
   exponentF exponentData radius decayPoint decayF decayData)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianPositiveRationalLogarithm (source fraction)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical represents_congr canonical_unique positive_product)
+open GaussianRationalHorner (ofGaussian_represents ofGaussian_canonical represents_congr canonical_unique
+  positive_product)
 open GaussianRationalSyntheticDivision (rescale_to)
 open ComplexLogarithmRemainder (scale oneCode)
 open GaussianNameEquivalence (crossEquivalent cross_to_diagonal cross_at)

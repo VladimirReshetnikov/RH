@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicLowerPointwise
 
 open_ipra
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bounded_product bound_congr)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)

@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerDerivativeSubdivisionBudget
 open_ipra
 open GaussianRationalHorner (ofGaussian qmul positive_product)
 open GaussianRationalMetric (bounded)
-open GaussianRationalReciprocal (reciprocal bound_congr bounded_product)
+open GaussianRationalReciprocal (reciprocal bounded_product)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianNameReciprocal (lower)
 

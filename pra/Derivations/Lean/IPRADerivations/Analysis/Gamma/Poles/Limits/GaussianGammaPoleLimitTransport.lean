@@ -17,13 +17,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaPoleLimitTransport
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianGammaLocalPoleGuards (terminal)
 open GaussianGammaPoleFiniteFactors (signedFactorial factorProduct)
 open GaussianGammaPoleFactorContinuity (input original_product_error signed_factorial_bound)
 open GaussianGammaPoleInverseContinuity
   (halfDisk inverse_product_bound signed_inverse_factorial_bound original_regular_multiplier_error)
-open GaussianGammaPoleMultiplier (signedInverseFactorial inverseFactorProduct)
+open GaussianGammaPoleMultiplier (signedInverseFactorial)
 open GaussianGammaTerminalContinuity (terminal_gamma_rate inverseBound)
 open GaussianGammaPoleProductRate (numerator denominator actual_pole_product_observation)
 open GaussianGammaPoleReciprocalFactor (quotientF quotientData)

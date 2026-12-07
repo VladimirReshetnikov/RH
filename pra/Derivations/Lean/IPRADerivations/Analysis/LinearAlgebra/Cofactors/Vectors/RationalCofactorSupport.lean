@@ -24,7 +24,6 @@ open RationalMaximalMinors (rank bestColumn)
 open RationalCofactorVector (positionParity)
 open GaussianScalarDeterminantLaplace (unitSign sign_bit_congr unit_sign_add)
 open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

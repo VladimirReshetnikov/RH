@@ -29,7 +29,7 @@ open GaussianNameEquivalence (crossEquivalent cross_symm)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
-open RationalValueBounds (upper upper_of_radius upper_triangle upper_congr upper_mono)
+open RationalValueBounds (upper upper_of_radius upper_congr upper_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus (pos_of_one_le)
 open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
 

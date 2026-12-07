@@ -19,11 +19,11 @@ namespace LeanProofs.IPRA.Algebra.QuadraticRationalEmbedding
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open LeanProofs.IPRA.Analysis.RationalArgmin (rationalEq left)
-open QuadraticSignCertificates (first second equal negative_first negative_second)
+open QuadraticSignCertificates (equal negative_first negative_second)
 open QuadraticConeOrder (equal_of_values equal_symm add_first add_second)
 open QuadraticIntegerEmbedding (integer integer_first integer_second)
 open QuadraticRationalClearing (represents)
-open QuadraticRationalPairArithmetic (positive isZero multiply)
+open QuadraticRationalPairArithmetic (positive multiply)
 open QuadraticRationalEqualityOrder (difference equivalent less cross)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

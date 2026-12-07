@@ -24,7 +24,7 @@ open GaussianNamedInverseRate (independentRate diagonal_rate)
 open GaussianRadiusExponentialLipschitzRate (factor)
 open GaussianRationalDistanceOrder (distance_radius_mono norm_from_distance_same)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

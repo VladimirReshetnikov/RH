@@ -19,15 +19,13 @@ open_ipra
 open GaussianEulerIntegralGammaIdentification (source)
 open GaussianGammaRepeatedShift (risingProduct prefix_zero prefix_succ)
 open GaussianGammaEulerHeadShift (linear)
-open GaussianRationalHorner (qmul qadd ofGaussian canonical)
-open GaussianRationalMetric (qsub distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr)
+open GaussianRationalHorner (qmul qadd ofGaussian)
+open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_congr qadd_sub_cancel qone)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_trans cross_at)
+open GaussianNameEquivalence (crossEquivalent cross_trans)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "M" => GaussianGammaDensityMomentName.nameF

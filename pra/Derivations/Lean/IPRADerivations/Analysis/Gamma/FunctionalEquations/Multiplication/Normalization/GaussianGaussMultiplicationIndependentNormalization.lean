@@ -22,7 +22,7 @@ open GaussianGaussMultiplicationCofinalProducts (leftF leftData rightF rightData
 open GaussianGammaGaussShiftedProduct (source)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
+open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianEuclideanDistanceName (pointCN)
 

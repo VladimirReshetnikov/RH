@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitNormalization
 
 open_ipra
 open ComplexLogarithmRemainder (oneCode)
-open GaussianEulerIntegrandName (evaluatorF fixedData decayF decayData)
+open GaussianEulerIntegrandName (decayF decayData)
 open GaussianGammaIntegralCutoffs (height etaDen top)
 open GaussianGammaCompactQuadratureBoundary (width)
 open GaussianEulerCompactModulus (lipschitz)

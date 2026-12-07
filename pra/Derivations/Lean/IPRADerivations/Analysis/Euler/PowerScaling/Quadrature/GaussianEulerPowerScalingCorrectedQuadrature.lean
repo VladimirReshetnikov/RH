@@ -27,7 +27,7 @@ open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalRiemannRefinement (termsDistance sum_distance)
+open GaussianRationalRiemannRefinement (sum_distance)
 open GaussianCoefficientNameBounds (unit unit_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

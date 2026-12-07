@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitKernelPanelAdditivity
 
 open_ipra
 open GaussianEulerUnitKernelCompactName (source nameF data evaluatorF fixedData lipschitz compact_input name_regular)
-open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_refl cross_to_diagonal)
+open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_to_diagonal)
 open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameRingLaws (zeroF zero_fast)
 

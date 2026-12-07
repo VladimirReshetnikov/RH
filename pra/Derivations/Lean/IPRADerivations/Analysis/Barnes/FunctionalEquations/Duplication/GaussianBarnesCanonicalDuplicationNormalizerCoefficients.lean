@@ -17,9 +17,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalDuplicationNormalizerC
 open_ipra
 open ComplexLogarithmRemainder (add scale oneCode)
 open GaussianRootAlgebra (sub equal equal_of_values re_add im_add re_sub im_sub re_scale im_scale re_neg im_neg re_one im_one)
-open GaussianRationalHorner (ofGaussian qadd qadd_represents qadd_canonical ofGaussian_represents ofGaussian_canonical
-  positive_product represents represents_congr canonical_unique)
-open GaussianRationalMetric (qsub qsub_represents)
+open GaussianRationalHorner (ofGaussian qadd qadd_represents qadd_canonical ofGaussian_represents
+  positive_product represents represents_congr)
+open GaussianRationalMetric (qsub_represents)
 open GaussianRationalReciprocal (qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qone rescale_to)
 open GaussianGaussMultiplicationPowerRate (multiplier)

@@ -16,9 +16,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerEtaToOneRowBound
 
 open_ipra
 open GaussianEulerEtaToOneRootGrid (root rootDen time timeDen totalWidth rightTime right_guard)
-open GaussianEulerLowerTailPartition (offset panelWidth root_step_exact exact_panel_width)
+open GaussianEulerLowerTailPartition (panelWidth root_step_exact exact_panel_width)
 open GaussianEulerLowerTailLocalComparison (index index_in_panel panel_gap native_gap native_inside uniform_value)
-open GaussianCompactRiemannName (grid sampledModulus value)
+open GaussianCompactRiemannName (grid sampledModulus)
 open GaussianEulerIntegrandName (evaluatorF fixedData)
 open GaussianNamedInverseRate (rateNumerator rateDenominator)
 open GaussianRationalMetric (distanceBounded bounded)

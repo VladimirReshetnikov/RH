@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitSubstitutionNearbyKernel
 open_ipra
 open GaussianEulerIntegrandName (powerF powerData decayF decayData decayPoint)
 open GaussianEulerUnitDecayInput (compactDenominator clock)
-open GaussianNamedEulerUnitKernelAtDecay (frozenKernelData original_frozen_image_observations)
+open GaussianNamedEulerUnitKernelAtDecay (original_frozen_image_observations)
 open GaussianEulerUnitKernelCompactRate (lipschitz)
 open GaussianUnitIntervalInputDecoding (numerator denominator)
 open GaussianRationalHorner (positive_product)

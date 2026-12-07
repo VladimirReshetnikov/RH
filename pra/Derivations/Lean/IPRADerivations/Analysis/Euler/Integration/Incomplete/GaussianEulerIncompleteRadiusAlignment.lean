@@ -24,8 +24,7 @@ open GaussianEulerCompactAdditivity (intervalSource nameF data compact_input)
 open GaussianEulerIntegrandName (evaluatorF fixedData)
 open GaussianNameEquivalence (crossEquivalent cross_at)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalHorner (positive_product)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

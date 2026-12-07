@@ -21,7 +21,7 @@ open_ipra
 open GaussianGammaPoleMultiplier (inverseFactorProduct inverseFactorBody signedInverseFactorial)
 open GaussianGammaLocalPoleFormula (regularMultiplier regularData resultF)
 open GaussianGammaLocalPoleGuards (terminal)
-open GaussianRationalHorner (ofGaussian qmul positive_product)
+open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRootAlgebra (equal equal_of_values equal_trans)

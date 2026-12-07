@@ -25,7 +25,6 @@ open GaussianRationalFiniteProduct (product_split product_index_congr product_co
 open GaussianRationalFiniteSum (termsEqual)
 open GaussianRationalHorner (qmul qzero)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

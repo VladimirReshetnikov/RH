@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerDerivativeParameterPath
 
 open_ipra
-open ComplexLogarithmRemainder (scale add neg normSq re im)
+open ComplexLogarithmRemainder (scale add neg re)
 open GaussianRationalHorner (ofGaussian qadd positive_product canonical_unique represents_congr)
 open GaussianRationalMetric (bounded bounded_to_cleared bounded_of_cleared)
 open GaussianRationalReciprocal (bound_congr)

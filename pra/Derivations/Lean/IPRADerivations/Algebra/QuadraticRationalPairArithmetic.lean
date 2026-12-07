@@ -17,8 +17,6 @@ set_option linter.unnecessarySeqFocus false
 namespace LeanProofs.IPRA.Algebra.QuadraticRationalPairArithmetic
 
 open_ipra
-open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
-open QuadraticSignCertificates (first second equal)
 open QuadraticRationalClearing (clear denominator represents clear_represents denominator_positive)
 open QuadraticPositiveScaling (scale scale_first scale_second sign_scale)
 

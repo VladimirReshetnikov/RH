@@ -27,11 +27,10 @@ open GaussianEulerIntegrandName (evaluatorF fixedData)
 open GaussianEulerWeightedHalfDecay (majorant)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNamedInverseRate (independentRate)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm)
+open GaussianNameEquivalence (crossEquivalent cross_refl)
 open GaussianNameArithmetic (addF addData)
 open GaussianGammaCompactCutoffAlignment (cross_data_congr)
 open GaussianGammaCompactCutoffSplit (euler_data_congr add_data_congr)
-open GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

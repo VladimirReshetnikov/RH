@@ -25,7 +25,7 @@ open GaussianLocalLogarithmName (source point pointF point_at)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono distance_triangle_same)
-open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

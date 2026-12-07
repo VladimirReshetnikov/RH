@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicUpperPointwise
 open_ipra
 open GaussianEulerIntegrandName (powerF powerData decayF decayData)
 open GaussianEulerWeightedHalfDecay (majorant halfSample)
-open GaussianEulerLogarithmicHalfDecay (powerAndLog powerAllowance halfAllowance weightedSample)
+open GaussianEulerLogarithmicHalfDecay (powerAllowance halfAllowance weightedSample)
 open GaussianEulerUpperTailPointwise (referenceTop referenceBottom majorantTop majorantBottom
   reference_bottom_positive majorant_bottom_positive reference_observation_slack)
 open GaussianEulerLogarithmicMultiplier (logarithmicPower)
@@ -30,7 +30,6 @@ open GaussianRationalReciprocal (bounded_product_one)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReconstructionRoots (norm_from_distance)

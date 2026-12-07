@@ -16,7 +16,7 @@ set_option linter.unnecessarySeqFocus false
 namespace LeanProofs.IPRA.Algebra.QuadraticRootUniqueness
 
 open_ipra
-open QuadraticSignCertificates (first second equal add negative multiply)
+open QuadraticSignCertificates (equal add negative multiply)
 open QuadraticSignCertificates (multiply_first multiply_second negative_first negative_second)
 open QuadraticConeOrder (equal_of_values equal_symm add_first add_second)
 open QuadraticIntegerOrder (positive isZero equivalent difference root natural

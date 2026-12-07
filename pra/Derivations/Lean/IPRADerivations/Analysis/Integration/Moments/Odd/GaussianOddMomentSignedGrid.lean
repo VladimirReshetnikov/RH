@@ -23,7 +23,7 @@ open GaussianRationalHorner (qadd qzero)
 open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianCompactRiemannName (evaluatorName nameData inside grid sampleBody sampleData quadrature)
+open GaussianCompactRiemannName (evaluatorName nameData grid sampleBody sampleData quadrature)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianCoefficientNameBounds (unit)
 

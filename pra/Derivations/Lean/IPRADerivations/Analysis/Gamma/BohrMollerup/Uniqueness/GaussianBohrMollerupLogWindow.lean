@@ -16,13 +16,10 @@ set_option maxHeartbeats 1550000
 namespace LeanProofs.IPRA.Analysis.GaussianBohrMollerupLogWindow
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaEulerRationalLogOrder (add_order order_refl)
-open GaussianGammaWeierstrassApproximant (constant_data_cross)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
+open GaussianNameArithmetic (addF addData add_fast multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNamedGammaHalfShift (constant_sum)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianNamedRealOrderTransport (transport)
 open GaussianNaturalScaleProductName (productF productData)

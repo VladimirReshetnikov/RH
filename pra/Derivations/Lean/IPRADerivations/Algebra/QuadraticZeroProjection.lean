@@ -17,11 +17,10 @@ set_option linter.unnecessarySeqFocus false
 namespace LeanProofs.IPRA.Algebra.QuadraticZeroProjection
 
 open_ipra
-open QuadraticSignCertificates (first second code tag add negative multiply zeroCode oneCode
-  negative_first multiply_first zero_first_value)
-open QuadraticConeOrder (equal_of_values equal_symm equal_first add_first)
+open QuadraticSignCertificates (first second code tag add negative multiply negative_first multiply_first)
+open QuadraticConeOrder (equal_of_values equal_symm add_first)
 open QuadraticIntegerEmbedding (integer integer_first integer_second integer_sign integer_positive
-  integer_positive_reflect integer_isZero integer_zero_reflect integer_equivalent integer_equivalent_reflect)
+  integer_positive_reflect integer_isZero integer_zero_reflect)
 open QuadraticIntegerOrder (difference root natural)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

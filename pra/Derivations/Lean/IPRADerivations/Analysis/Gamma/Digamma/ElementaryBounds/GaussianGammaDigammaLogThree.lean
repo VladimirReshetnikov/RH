@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaLogThree
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv Pv L_zero L_succ P_zero P_succ)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Un Ud Nz_zero Nz_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Un Ud Nz_zero Nz_succ)
 open GaussianCoefficientNameBounds (unit)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNamedPositiveExponentialOrder (realOrder)

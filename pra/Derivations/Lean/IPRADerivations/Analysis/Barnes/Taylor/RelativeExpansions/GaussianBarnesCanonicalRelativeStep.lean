@@ -22,9 +22,8 @@ open GaussianBarnesCanonicalFactor (base)
 open GaussianBarnesCanonicalLogRow (local_source)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianNameEquivalence (crossEquivalent)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical positive_product
-  canonical_unique qadd qadd_canonical qadd_represents qmul qmul_canonical qmul_represents
-  represents_congr represents_rescale)
+open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product canonical_unique qadd
+  qadd_canonical qadd_represents qmul qmul_canonical qmul_represents represents_congr represents_rescale)
 open GaussianRationalMetric (bounded bounded_of_cleared)
 open GaussianRationalReciprocal (conjugate norm_conjugate qone qone_represents_scaled re_conjugate im_conjugate)
 open GaussianRootAlgebra (equal equal_of_values re_add im_add re_mul im_mul re_scale im_scale re_one im_one)

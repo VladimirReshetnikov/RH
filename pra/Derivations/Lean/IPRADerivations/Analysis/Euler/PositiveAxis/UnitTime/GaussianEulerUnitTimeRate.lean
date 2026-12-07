@@ -20,11 +20,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitTimeRate
 open_ipra
 open GaussianEulerUnitLogarithmicMargin (timeF timeData)
 open GaussianPositiveRationalLogarithm (fraction logF)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

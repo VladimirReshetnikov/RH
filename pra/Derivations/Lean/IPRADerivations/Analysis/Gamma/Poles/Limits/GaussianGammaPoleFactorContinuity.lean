@@ -18,7 +18,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaPoleFactorContinuity
 
 open_ipra
-open ComplexLogarithmRemainder (neg scale normSq)
+open ComplexLogarithmRemainder (neg scale)
 open GaussianGammaEulerHead (factor product product_step)
 open GaussianRationalHorner (ofGaussian qmul positive_product)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)

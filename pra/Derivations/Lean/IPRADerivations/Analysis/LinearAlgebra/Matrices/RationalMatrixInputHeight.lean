@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RationalSupMetric (rationalNumerator rationalDenominator)
-open RationalMatrixClearingBounds (inputMatrix inputRow subst_inputRow)
+open RationalMatrixClearingBounds (inputMatrix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

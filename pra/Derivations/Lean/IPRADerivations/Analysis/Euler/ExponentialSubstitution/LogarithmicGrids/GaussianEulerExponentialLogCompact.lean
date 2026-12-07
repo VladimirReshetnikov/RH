@@ -20,7 +20,7 @@ open_ipra
 open GaussianEulerCompactAdditivity (intervalSource)
 open GaussianEulerExponentialNamedLogGrid (imageSum observationCost rowNumerator)
 open GaussianEulerExponentialSubstitutionCompactBound (majorant)
-open GaussianCompactRiemannName (mesh precision quadrature quadrature_index_congr)
+open GaussianCompactRiemannName (mesh precision quadrature_index_congr)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)

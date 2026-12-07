@@ -21,7 +21,7 @@ open GaussianNamedRightHalfPlane (certificate marginPoint numerator denominator 
 open GaussianNameArithmetic (addF addData add_fast add_at recode_congr)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianEulerParameterExponentialIncrement (shifted)
-open GaussianRationalHorner (qadd ofGaussian represents represents_congr positive_product)
+open GaussianRationalHorner (qadd ofGaussian represents positive_product)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalMetric (bounded bounded_to_cleared distanceBounded)
@@ -29,7 +29,7 @@ open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNamedPositiveExponentialOrder (realOrder)
-open RationalValueBounds (upper upper_congr upper_mono)
+open RationalValueBounds (upper upper_congr)
 open ComplexLogarithmRemainder (scale re oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

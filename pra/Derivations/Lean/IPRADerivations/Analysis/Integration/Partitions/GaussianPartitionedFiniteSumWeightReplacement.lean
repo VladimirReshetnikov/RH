@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianPartitionedFiniteSumWeightReplacement
 open_ipra
 open GaussianPartitionedFiniteSumDistance (blockLength coarseBody coarse_at)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalHorner (qmul subst_qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalNaturalScale (natScale)
 open GaussianPositiveRationalLogarithm (fraction)

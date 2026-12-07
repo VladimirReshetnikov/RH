@@ -24,9 +24,8 @@ open GaussianNamedInverseRate (independentRate rate_at)
 open GaussianNamedRateRadius (distance_at_later_clocks distance_at_succ_clocks)
 open GaussianRationalDistanceOrder (distance_congr distance_of_ordered_observations)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
-open GaussianRationalMetric (distanceBounded bounded_iff)
-open GaussianRootApproximationWitness (pointBounds)
+open GaussianRationalL1 (rawGaussian rawDen)
+open GaussianRationalMetric (distanceBounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "V" => GaussianGammaC7Name.nameF

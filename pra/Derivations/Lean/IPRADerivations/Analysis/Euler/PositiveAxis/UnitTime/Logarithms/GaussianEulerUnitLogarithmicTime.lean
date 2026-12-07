@@ -20,10 +20,10 @@ open GaussianEulerUnitLogarithmicMargin (source timeF timeData time_regular)
 open GaussianNameRingLaws (negativeF negativeData negative_fast)
 open GaussianHarmonicLogarithmName (sample)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
-open GaussianRationalMetric (distanceBounded qnegative qnegative_canonical qsub)
+open GaussianRationalMetric (qnegative_canonical qsub)
 open GaussianRationalHorner (qzero)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -16,12 +16,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeProductDerivativeInverse
 
 open_ipra
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
-open GaussianRationalHorner (canonical canonical_unique positive_product qmul represents_congr)
-open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
-open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qnegative_represents qsub qsub_canonical qsub_represents)
+open GaussianRationalHorner (canonical qmul)
+open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product bounded_product_one)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qone rescale_to reverse_difference)
+open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qone reverse_difference)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

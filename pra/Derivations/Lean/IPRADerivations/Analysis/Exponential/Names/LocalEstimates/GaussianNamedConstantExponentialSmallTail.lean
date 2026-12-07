@@ -20,7 +20,6 @@ open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianRadiusExponentialName (sample sample_at sample_regularity index)
 open GaussianRationalDistanceOrder (distance_congr distance_two_errors)
 open GaussianRationalExponentialTail (scalarPrefix prefix_difference)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded bounded)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody)
 

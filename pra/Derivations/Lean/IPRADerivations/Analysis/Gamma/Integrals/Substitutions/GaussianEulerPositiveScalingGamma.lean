@@ -20,7 +20,6 @@ open GaussianEulerPositiveScalingConstant (inverseF inverseData scaleF scaleData
 open GaussianGammaReciprocalInverse (gammaF gammaData)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans cross_at)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalMetric (distanceBounded)
 open GaussianCoefficientNameBounds (unit)
 

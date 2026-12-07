@@ -18,12 +18,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicParameterRemainder
 
 open_ipra
 open GaussianEulerParameterExponentialIncrement (shifted)
-open GaussianEulerParameterIncrementObservation (unitF unitData unitProductF unitProductData productCost modelCost)
+open GaussianEulerParameterIncrementObservation (unitF unitData productCost modelCost)
 open GaussianEulerLogarithmicParameterIncrement (increment linearModel curvature)
-open GaussianEulerLogarithmicMultiplier (majorant logRadius observationCost)
+open GaussianEulerLogarithmicMultiplier (logRadius observationCost)
 open GaussianRationalHorner (qadd qmul ofGaussian positive_product)
 open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalReciprocal (bound_congr bounded_product)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same distance_symmetric)
 open GaussianCoefficientNameBounds (unit unit_positive)
 

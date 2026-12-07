@@ -16,8 +16,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerPowerScalingCompactName
 open_ipra
 open GaussianEulerPowerScalingCompactRate (lipschitz)
 open GaussianCompactRiemannName (inside sampledModulus localBody value evaluatorName nameData)
-open GaussianCompactLogarithmBounds (domain)
-open GaussianPositiveRationalLogarithm (fraction)
 open GaussianNamedInverseRate (independentRate)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)

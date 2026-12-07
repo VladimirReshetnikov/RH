@@ -23,10 +23,8 @@ open_ipra
 open GaussianEulerUnitSubstitutionKernel (nameF data exponentF exponentData)
 open GaussianEulerIntegrandName (coefficient)
 open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
-open GaussianNameEquivalence (crossEquivalent cross_refl)
-open GaussianRationalHorner (positive_product)
+open GaussianNameEquivalence (cross_refl)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

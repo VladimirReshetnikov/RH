@@ -21,7 +21,6 @@ open GaussianEulerExponentialSubstitutionIntegrand (exponentF exponentData expon
 open GaussianEulerExponentCompactBounds (source)
 open GaussianCompactLogarithmBounds (domain)
 open GaussianGammaEulerHeadShift (shifted)
-open GaussianRationalHorner (ofGaussian)
 open GaussianRationalMetric (bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

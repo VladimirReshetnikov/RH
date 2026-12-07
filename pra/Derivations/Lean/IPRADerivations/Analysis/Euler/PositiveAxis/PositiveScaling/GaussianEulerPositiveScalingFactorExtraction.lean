@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerPositiveScalingFactorExtraction
 open_ipra
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand (finiteMaximum finiteMaximum_at)
 open GaussianEulerIntegrandName (powerF powerData)
-open GaussianEulerPositiveScalingIntegrand (dampedF dampedData productF productData fixedData)
+open GaussianEulerPositiveScalingIntegrand (dampedF dampedData fixedData)
 open GaussianEulerPositiveScalingQuadrature (source)
 open GaussianCompactRiemannName (quadrature sampleBody sampleData sample_body_at)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance weight weight_bound)

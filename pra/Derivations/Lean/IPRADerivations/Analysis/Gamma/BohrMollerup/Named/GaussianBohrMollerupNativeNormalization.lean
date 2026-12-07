@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBohrMollerupNativeNormalization
 open_ipra
 open ComplexLogarithmRemainder (oneCode)
 open GaussianBohrMollerupPresentation (native normalization laws)
-open GaussianGammaFiniteApproximantName (exponential_input exponentialInputData)
+open GaussianGammaFiniteApproximantName (exponential_input)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (cross_trans cross_symm)
 open GaussianNameRingLaws (zeroF)

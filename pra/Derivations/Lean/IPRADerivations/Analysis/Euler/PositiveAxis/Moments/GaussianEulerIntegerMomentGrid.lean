@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerIntegerMomentGrid
 
 open_ipra
-open GaussianCompactRiemannName (evaluatorName nameData inside grid sampleBody sampleData quadrature)
+open GaussianCompactRiemannName (evaluatorName nameData grid sampleBody sampleData quadrature)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalMetric (distanceBounded)

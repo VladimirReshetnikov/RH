@@ -16,8 +16,8 @@ set_option linter.unnecessarySeqFocus false
 namespace LeanProofs.IPRA.Algebra.QuadraticConeOrder
 
 open_ipra
-open QuadraticSignCertificates (first second equal cone add negative multiply zeroCode oneCode
-  product multiplier sign classification tag certificate actual_certificate)
+open QuadraticSignCertificates (first second equal cone add negative multiply zeroCode product multiplier
+  sign actual_certificate)
 open QuadraticSignCertificates (first_value second_value multiply_first multiply_second negative_first negative_second
   zero_first_value zero_second_value)
 

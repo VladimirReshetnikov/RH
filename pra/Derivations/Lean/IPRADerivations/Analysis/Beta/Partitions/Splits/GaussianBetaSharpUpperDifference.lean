@@ -16,8 +16,9 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianBetaSharpUpperDifference
 
 open_ipra
-open GaussianEulerSharpDegreeSchedule (degree height degree_positive degree_is_four_height height_positive)
-open GaussianBetaSharpPartition (halfPoint supportTailWidth halfDen even_denominator half_boundary_order half_point_decay_sample)
+open GaussianEulerSharpDegreeSchedule (degree degree_positive degree_is_four_height height_positive)
+open GaussianBetaSharpPartition (halfPoint supportTailWidth even_denominator half_boundary_order
+  half_point_decay_sample)
 open GaussianGammaIntegralCutoffs (etaDen eta_den_positive)
 open GaussianEulerWeightedHalfDecay (majorant)
 open GaussianWeightedHalfDecayEndpoint (coefficient meshNumerator meshDenominator)

@@ -25,7 +25,7 @@ open GaussianEulerDecayMesh (observation observation_numerator_congr adjacent_st
   consecutiveDifference stepError errorDen)
 open GaussianEulerDecayQuadrature (evaluatorF cell_distance_of_adjacent quadrature_of_adjacent)
 open GaussianEulerDecayQuadraturePrecision (endpointDifference)
-open GaussianEulerIntegrandName (decayF decayData decayPoint)
+open GaussianEulerIntegrandName (decayPoint)
 open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)

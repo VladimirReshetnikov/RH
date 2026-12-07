@@ -23,7 +23,6 @@ open RationalArgmin (rationalLE denominator_positive)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianRationalSyntheticBounds (natCode natCode_represents)
 open GaussianRationalMetric (comparison_to_cleared comparison_of_cleared)
-open GaussianRationalHorner (positive_product)
 open RationalValueBounds (upper radius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

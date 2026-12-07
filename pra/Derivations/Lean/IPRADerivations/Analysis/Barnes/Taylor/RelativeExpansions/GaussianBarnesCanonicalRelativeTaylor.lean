@@ -31,7 +31,7 @@ open GaussianRationalMetric (bounded bounded_of_cleared qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (product_difference bounded_sum_same)
 open GaussianRationalReciprocal (qone bounded_product bound_congr re_conjugate im_conjugate)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_sub_cancel)
+open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_scale im_scale)
 

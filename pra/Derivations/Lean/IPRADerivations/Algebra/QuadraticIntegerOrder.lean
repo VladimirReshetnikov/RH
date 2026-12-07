@@ -16,14 +16,14 @@ set_option linter.unnecessarySeqFocus false
 namespace LeanProofs.IPRA.Algebra.QuadraticIntegerOrder
 
 open_ipra
-open QuadraticSignCertificates (first second equal cone add negative multiply zeroCode oneCode
-  product multiplier sign certificate actual_certificate)
+open QuadraticSignCertificates (first second equal cone add negative multiply zeroCode oneCode product
+  multiplier sign actual_certificate)
 open QuadraticSignCertificates (multiply_first multiply_second negative_first negative_second
   zero_first_value zero_second_value first_value second_value)
-open QuadraticConeOrder (equal_of_values equal_refl equal_symm equal_trans equal_first equal_second
-  multiply_congr add_congr negative_congr cone_congr cone_add cone_multiply add_first add_second
-  multiply_zero_right nested_commute negative_product_right add_negative_self negative_zero negative_negative
-  sign_unique_positive sign_unique_negative sign_unique_zero sign_congr)
+open QuadraticConeOrder (equal_of_values equal_refl equal_symm equal_trans multiply_congr add_congr
+  negative_congr cone_congr cone_add cone_multiply add_first add_second multiply_zero_right
+  negative_product_right add_negative_self negative_zero negative_negative sign_unique_positive
+  sign_unique_negative sign_unique_zero sign_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

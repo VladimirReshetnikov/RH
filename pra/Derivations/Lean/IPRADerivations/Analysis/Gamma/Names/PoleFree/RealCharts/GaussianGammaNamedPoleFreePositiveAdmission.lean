@@ -29,7 +29,7 @@ open GaussianRationalHorner (positive_product ofGaussian_represents)
 open GaussianRationalL1 (raw_den_positive raw_represents)
 open GaussianL1 (abs_ofNat)
 open GaussianSignedNameExponentialOrder (realSamples)
-open RationalValueBounds (upper upper_of_radius upper_mono upper_congr)
+open RationalValueBounds (upper upper_of_radius upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

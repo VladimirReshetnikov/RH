@@ -17,7 +17,7 @@ set_option linter.unnecessarySeqFocus false
 namespace LeanProofs.IPRA.Algebra.QuadraticRationalEqualityOrder
 
 open_ipra
-open QuadraticSignCertificates (first second equal negative_first negative_second)
+open QuadraticSignCertificates (equal negative_first negative_second)
 open QuadraticConeOrder (equal_of_values equal_symm equal_first equal_second add_first add_second)
 open QuadraticRationalClearing (clear denominator represents clear_represents denominator_positive)
 open QuadraticPositiveScaling (scale scale_first scale_second sign_scale)

@@ -20,8 +20,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaFiniteQuadraticExpansion
 open_ipra
 open GaussianGammaFiniteCoefficientPolynomial (polynomial totalDegree polynomial_length)
 open GaussianGammaUnitCoefficientMass (budget)
-open GaussianRationalHorner (qadd qmul qzero qadd_canonical qmul_canonical canonical evaluate positive_product)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
+open GaussianRationalHorner (qadd qmul qzero canonical evaluate positive_product)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalReciprocal (power)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)

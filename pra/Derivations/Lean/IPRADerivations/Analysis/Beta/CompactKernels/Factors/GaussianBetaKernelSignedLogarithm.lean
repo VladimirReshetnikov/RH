@@ -17,10 +17,10 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianBetaKernelSignedLogarithm
 
 open_ipra
-open GaussianBetaKernelLogarithm (negativeNumerator target source localData observation)
-open ComplexLogarithmRemainder (re im scale oneCode series)
+open GaussianBetaKernelLogarithm (negativeNumerator target source observation)
+open ComplexLogarithmRemainder (re scale oneCode series)
 open GaussianRootAlgebra (equal equal_of_values equal_re equal_im values_of_code re_scale im_scale re_one im_one re_zero im_zero re_neg im_neg re_mul im_mul re_add im_add)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
+open GaussianRationalHorner (ofGaussian_represents positive_product)
 open GaussianRationalNaturalScale (natScale)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (bounded distanceBounded)

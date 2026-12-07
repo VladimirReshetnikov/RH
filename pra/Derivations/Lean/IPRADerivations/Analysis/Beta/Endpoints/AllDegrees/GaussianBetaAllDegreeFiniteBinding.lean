@@ -23,7 +23,7 @@ open GaussianBetaSharpFiniteBinding (fullBeta)
 open GaussianGammaIntegralCutoffs (etaDen eta_den_positive top)
 open GaussianGammaCompactQuadratureBoundary (width width_bound)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 

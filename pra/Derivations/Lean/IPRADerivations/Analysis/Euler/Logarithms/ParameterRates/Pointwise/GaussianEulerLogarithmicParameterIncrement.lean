@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicParameterIncrement
 open_ipra
 open GaussianEulerLogarithmicMultiplier (sample majorant logRadius)
 open GaussianPositiveRationalLogarithm (sample)
-open GaussianRationalHorner (qadd qmul ofGaussian canonical positive_product)
+open GaussianRationalHorner (qadd qmul ofGaussian positive_product)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
 open GaussianRationalReciprocal (power bound_congr bounded_product)
 open GaussianRationalMetric (distanceBounded bounded)

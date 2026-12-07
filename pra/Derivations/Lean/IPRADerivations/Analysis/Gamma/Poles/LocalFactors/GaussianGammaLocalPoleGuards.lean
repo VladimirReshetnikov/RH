@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaLocalPoleGuards
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Probability.Variance (ad)
-open ComplexLogarithmRemainder (normSq normSq_eval normSq_scale normSq_neg scale oneCode re im bounded)
+open ComplexLogarithmRemainder (normSq normSq_eval normSq_scale normSq_neg scale re im bounded)
 open GaussianRootAlgebra
   (equal equal_of_values equal_trans normSq_equal re_add im_add re_scale im_scale re_neg im_neg re_one im_one)
 open GaussianGammaEulerHeadLower (translated poleAt poleGuard)

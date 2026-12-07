@@ -20,7 +20,7 @@ open GaussianCompactRiemannName (quadrature sampledModulus sampleBody sampleData
 open GaussianEulerCompactLowerTail (literal_weight weightedPoint)
 open GaussianEulerLowerTailLocalComparison (original_row_distance rowTime rightTime)
 open GaussianEulerLowerTailPartition (offset panelWidth totalWidth cutData cutF offset_at root_right_guard uniform_panel_width grouped_original_quadrature)
-open GaussianEulerLowerTailRootGrid (rootNumerator rootDenominator timeNumerator timeDenominator rootRatio)
+open GaussianEulerLowerTailRootGrid (rootNumerator rootDenominator timeNumerator timeDenominator)
 open GaussianEulerLowerTailRowBound (stepScale right_width scale_local_budget)
 open GaussianRationalHorner (positive_product qmul)
 open GaussianRationalMetric (bounded)

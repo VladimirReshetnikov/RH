@@ -17,7 +17,7 @@ set_option maxHeartbeats 1600000
 namespace LeanProofs.IPRA.Analysis.GaussianDiscreteDerivativeRounding
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open GaussianSignedObservationGrid (rounded subst_rounded clearedError rounding_band band_of_absolute scaled_real_absolute)
+open GaussianSignedObservationGrid (rounded clearedError rounding_band band_of_absolute scaled_real_absolute)
 open GaussianRationalNaturalScale (natScale natScale_represents)
 open GaussianRationalHorner (represents represents_rescale represents_congr positive_product)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)

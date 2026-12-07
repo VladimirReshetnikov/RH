@@ -21,7 +21,7 @@ open_ipra
 open GaussianEulerIncompleteFactorialPolynomial (value value_zero value_succ)
 open GaussianGammaFactorialValues (argument)
 open GaussianRationalHorner (qadd qmul ofGaussian canonical canonical_unique)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalNaturalScale (natScale naturalPoint)
 open GaussianRationalReciprocal (power)
 open GaussianPositiveRationalLogarithm (fraction)

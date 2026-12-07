@@ -22,7 +22,7 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (qzero ofGaussian ofGaussian_canonical ofGaussian_represents positive_product
-  canonical_unique represents_congr represents_rescale)
+  canonical_unique represents_rescale)
 open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalNaturalScale (natScale natScale_canonical natScale_represents)
 open GaussianRationalSyntheticDivision (qsub_congr)

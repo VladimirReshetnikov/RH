@@ -20,9 +20,9 @@ open GaussianEulerCompactAdditivity (intervalSource)
 open GaussianEulerIntegrationByPartsCompactNames
 open GaussianEulerIntegrationByPartsCompactNameObservations (rawLeft left_readback boundary_readback boundary_query_error grid_to_compact)
 open GaussianGammaEulerHeadShift (shifted)
-open GaussianRationalHorner (ofGaussian qmul qzero positive_product)
-open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
+open GaussianRationalHorner (ofGaussian qmul qzero)
+open GaussianRationalMetric (distanceBounded)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameEquivalence (crossEquivalent cross_at)
 

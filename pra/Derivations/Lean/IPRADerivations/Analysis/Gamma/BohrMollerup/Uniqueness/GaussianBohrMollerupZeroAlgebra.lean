@@ -13,17 +13,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianBohrMollerupZeroAlgebra
 open_ipra
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaEulerRationalLogOrder (add_order order_refl)
-open GaussianGammaRationalWendelBoundary (zero_product_at)
-open GaussianNameArithmetic (addF addData add_fast)
+open GaussianNameArithmetic (addF addData)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (zeroF zero_at zero_fast negativeF negativeData negative_fast
-  add_associative add_commutative add_negative add_zero add_zero_left)
-open GaussianNamedDifference (nameF data name_regular)
+open GaussianNameRingLaws (zeroF zero_at zero_fast negativeF negativeData negative_fast add_zero add_zero_left)
+open GaussianNamedDifference (nameF data)
 open GaussianNamedGammaHalfShift (add_cross)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianNaturalScaleProductName (productF productData)
 open GaussianRationalHorner (qzero)
-open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qsub_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

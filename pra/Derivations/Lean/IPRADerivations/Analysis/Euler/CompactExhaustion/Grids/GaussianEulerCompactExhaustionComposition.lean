@@ -20,7 +20,7 @@ open GaussianEulerCompactExhaustionScaled (source referenceF referenceData cutof
 open GaussianEulerPositivePowerChartImageCompactModulus (nameF data)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_radius_mono distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

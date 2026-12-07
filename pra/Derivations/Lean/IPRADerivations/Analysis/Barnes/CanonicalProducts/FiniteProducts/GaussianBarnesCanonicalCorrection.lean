@@ -21,7 +21,7 @@ open GaussianBarnesCanonicalCubicName (base)
 open GaussianBarnesCanonicalFactor (correction)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents qmul qadd qzero represents represents_congr positive_product)
 open GaussianRationalNaturalScale (natScale natScale_as_product natScale_represents natScale_canonical)
-open GaussianRationalMetric (qnegative qnegative_represents qnegative_canonical qsub qsub_canonical qsub_represents)
+open GaussianRationalMetric (qnegative qnegative_represents qnegative_canonical qsub_canonical qsub_represents)
 open GaussianRationalSyntheticDivision (rescale_to qadd_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

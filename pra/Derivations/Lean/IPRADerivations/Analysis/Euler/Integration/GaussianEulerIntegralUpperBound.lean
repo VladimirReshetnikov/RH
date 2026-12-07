@@ -19,7 +19,7 @@ open_ipra
 open GaussianEulerCompactAdditivity (intervalSource data nameF)
 open GaussianEulerIntegralUpperTransfer (compactObservation compactUpper paperConstant)
 open GaussianEulerEtaToOneBound (width)
-open GaussianGammaIntegralCutoffs (height etaDen top tailCoefficient)
+open GaussianGammaIntegralCutoffs (etaDen top)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)

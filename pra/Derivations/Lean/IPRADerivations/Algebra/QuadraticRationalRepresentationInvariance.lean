@@ -24,7 +24,7 @@ open RationalArgmin (rationalEq denominator_positive rationalEq_congr)
 open RationalAlgebra (positive_product)
 open QuadraticRationalClearing (sameCoefficients)
 open QuadraticRationalRadicand (multiply isPositive)
-open QuadraticRationalNonnegativeRadicand (nonnegative radicandZero sign positive isZero equivalent less)
+open QuadraticRationalNonnegativeRadicand (nonnegative radicandZero sign positive equivalent less)
 open QuadraticRationalPairArithmetic (add negative)
 open QuadraticRationalEqualityOrder (difference)
 

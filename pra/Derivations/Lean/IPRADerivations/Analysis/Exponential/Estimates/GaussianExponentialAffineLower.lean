@@ -16,20 +16,19 @@ set_option maxHeartbeats 450000
 namespace LeanProofs.IPRA.Analysis.GaussianExponentialAffineLower
 
 open_ipra
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_numerator_norm)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_numerator_norm)
 open GaussianPositiveExponentialProduct (scalar_le_add)
 open GaussianPositiveExponentialTermBound (positive_suffix)
 open GaussianPositiveRealArithmetic (positive positive_add positive_congr natural_representation numerator)
-open GaussianRationalExponentialTail (scalarPrefix tail tail_canonical prefix_split)
+open GaussianRationalExponentialTail (scalarPrefix tail prefix_split)
 open GaussianRationalFiniteSum (sum_index_congr)
-open GaussianRationalHorner (canonical qadd qmul positive_product represents_congr scalar_congr)
+open GaussianRationalHorner (canonical qadd represents_congr)
 open GaussianRationalLowerBounds (lower lower_from_representation)
 open GaussianRationalMetric (qsub qsub_canonical)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody inverseFactorial scalar_sum_zero scalar_sum_succ)
-open GaussianRationalReciprocal (power power_succ power_zero)
+open GaussianRationalReciprocal (power_succ power_zero)
 open GaussianRationalSumAlgebra (qadd_associative)
-open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qadd_congr qsub_congr qadd_sub_cancel)
-open GaussianReciprocalHorner (qadd_commutative)
+open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr qadd_sub_cancel)
 open RationalArgmin (rationalLE rationalLE_congr transitive denominator_positive)
 open RationalSupMetric (denominatorOf)
 

@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaShiftedDeflatedIdentification
 
 open_ipra
-open GaussianGammaCanonicalExponent (source constantF constant_at)
+open GaussianGammaCanonicalExponent (source constant_at)
 open GaussianGammaShiftedDeflatedName (nameF nameData)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_symm cross_trans)
 open GaussianEuclideanDistanceName (pointCN)

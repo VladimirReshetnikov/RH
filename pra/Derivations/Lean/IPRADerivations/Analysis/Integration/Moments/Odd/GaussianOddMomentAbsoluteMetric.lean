@@ -18,7 +18,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_neg zabs_sq zabs_tri)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_le_of)
 open RationalGaussianEmbedding (embed native)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (denominatorOf)
 open GaussianRationalL1 (scalarAbs scalar_abs_represents rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalHorner (represents canonical canonical_unique positive_product represents_congr)
 open GaussianPositiveRealArithmetic (positive)

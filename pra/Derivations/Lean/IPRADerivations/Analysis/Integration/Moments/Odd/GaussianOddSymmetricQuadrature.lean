@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianOddSymmetricQuadrature
 open_ipra
 open GaussianMomentReflection (row)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qadd qmul qzero)
+open GaussianRationalHorner (qadd qzero)
 open GaussianRationalMetric (qnegative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalFiniteSum (sum)

@@ -15,9 +15,9 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.Analysis.GaussianLocalLogarithmQuarterBound
 
 open_ipra
-open GaussianLocalLogarithmName (source point pointF data)
+open GaussianLocalLogarithmName (source point)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianRationalHorner (qzero ofGaussian positive_product)
+open GaussianRationalHorner (ofGaussian positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_triangle_same)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)

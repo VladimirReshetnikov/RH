@@ -29,7 +29,7 @@ open GaussianGammaFiniteApproximantName (exponential_input)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNameRingLaws (oneF zeroF one_fast zero_fast zero_at multiply_one multiply_one_left multiply_associative multiply_commutative)
-open GaussianRationalHorner (qzero qmul)
+open GaussianRationalHorner (qzero)
 open GaussianRationalReciprocal (qone)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

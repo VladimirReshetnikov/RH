@@ -18,8 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitIntegrand
 open_ipra
 open ComplexLogarithmRemainder (oneCode scale)
 open GaussianGammaCanonicalExponent (constantF constant_at)
-open GaussianEulerIntegrandName (coefficient exponentF exponentData decayPoint decayF decayData
-  fixedData sample evaluatorF)
+open GaussianEulerIntegrandName (coefficient exponentF exponentData decayPoint fixedData sample evaluatorF)
 open GaussianRationalHorner (qzero ofGaussian)
 open GaussianRationalSyntheticDivision (qone qsub_congr qadd_congr qmul_congr qmul_zero_left qzero_add)
 open GaussianRationalMetric (qnegative_canonical)

@@ -17,14 +17,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNamedPoleFreeEncoding
 open_ipra
 open ComplexLogarithmRemainder (scale oneCode)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianGammaEulerHeadLower (translated poleAt poleGuard pole_at)
+open GaussianGammaEulerHeadLower (translated poleAt pole_at)
 open GaussianGammaHalfPlaneInputContinuity (modulus)
 open GaussianGammaReciprocalInverse (source gammaF gammaData gamma_regular)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNamedInverseRate (rate_at rateNumerator rateDenominator denominator_positive)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same)
-open GaussianRationalHorner (qadd represents represents_congr represents_rescale positive_product
-  ofGaussian ofGaussian_represents ofGaussian_canonical qadd_represents)
+open GaussianRationalDistanceOrder (distance_radius_mono distance_radius_mono_same)
+open GaussianRationalHorner (qadd represents represents_congr represents_rescale ofGaussian
+  ofGaussian_represents ofGaussian_canonical qadd_represents)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open GaussianRationalMetric (bounded distanceBounded bounded_iff)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)

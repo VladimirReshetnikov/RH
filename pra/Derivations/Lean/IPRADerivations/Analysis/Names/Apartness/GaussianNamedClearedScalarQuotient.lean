@@ -18,15 +18,14 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.Analysis.GaussianNamedClearedScalarQuotient
 
 open_ipra
-open GaussianBoundedConstantProductName (constantF constant_at constant_regular)
+open GaussianBoundedConstantProductName (constantF constant_regular)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaWeierstrassApproximant (constant_product_cross)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (add_associative add_commutative add_negative distributive
-  multiply_associative multiply_commutative multiply_one multiply_one_left negativeF negativeData negative_fast
-  oneF one_at one_fast zeroF zero_at zero_fast)
+open GaussianNameRingLaws (distributive multiply_associative multiply_commutative multiply_one
+  multiply_one_left oneF one_fast)
 open GaussianNamedDifferenceQuotientProperness (difference_proper)
 open GaussianNamedGammaHalfShift (add_cross)
 open GaussianRationalHorner (qmul)

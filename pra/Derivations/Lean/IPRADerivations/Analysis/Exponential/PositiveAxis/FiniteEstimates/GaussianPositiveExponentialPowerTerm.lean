@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianPositiveExponentialPowerTerm
 
 open_ipra
 open GaussianPositiveRealArithmetic (positive positive_power positive_natural)
-open GaussianRationalHorner (qmul canonical)
+open GaussianRationalHorner (canonical)
 open GaussianRationalReciprocal (power bounded_product bound_congr)
 open GaussianRationalNaturalScale (naturalPoint natScale natScale_as_product natScale_canonical)
 open GaussianRationalPolynomialExponential (scalarSum)

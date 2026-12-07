@@ -16,7 +16,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedRadiusExponentialFreeze
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameBounds (U)

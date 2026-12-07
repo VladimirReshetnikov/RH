@@ -18,9 +18,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerDecayCompactUpper
 
 open_ipra
 open GaussianEulerIntegrandName (decayF decayData decayPoint)
-open GaussianRationalHorner (qadd positive_product represents represents_congr)
+open GaussianRationalHorner (qadd positive_product represents)
 open GaussianRationalSyntheticDivision (qone)
-open GaussianRationalMetric (qnegative)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open RationalValueBounds (upper)
