@@ -1,6 +1,8 @@
 import IPRADerivations.Analysis.Stirling.Binet.Bose.CompactIntegrand.DenominatorBounds.GaussianBinetBoseLinearApproximation
 import IPRADerivations.Analysis.Stirling.Binet.Bose.CompactIntegrand.Endpoint.GaussianBinetBoseIntegrandBound
 import IPRADerivations.Analysis.Stirling.Binet.Oscillatory.Arctangent.Quadrature.GaussianBinetArctangentLinearApproximation
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # The continuous endpoint of the original second Binet integrand
@@ -28,9 +30,9 @@ open GaussianLogGammaEulerHead (argument)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyRaw multiplyModulus)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (qmul qmul_canonical positive_product)
-open GaussianRationalLowerBounds (name_lower inverse_bound lower_congr)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalHorner (qmul qmul_canonical)
+open GaussianRationalLowerBounds (name_lower inverse_bound)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (reciprocal reciprocal_canonical bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -38,7 +40,6 @@ open GaussianReciprocalHorner (qmul_associative)
 open GaussianRightHalfPlaneLogarithm (source)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
 local notation "Atan" => GaussianBinetArctangentQuadrature.nameF
 local notation "atanData" => GaussianBinetArctangentQuadrature.data
 local notation "Den" => GaussianBinetBoseDenominator.nameF
@@ -108,35 +109,30 @@ private theorem rational_time_bound (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) 
 theorem factor_bound (X Y D sign K : PTm n) (hz : Γ ⊢[PRAAx] source X D sign) (margin : Γ ⊢[PRAAx] le D (K*X)) :
     Γ ⊢[PRAAx] bounded (factor X Y D sign) K one := by
   have hX := hz.andE₁.andE₁
-  have hD := hz.andE₂
-  have decom := inverse_bound _ X D hX hD (GaussianBinetReciprocalRows.real_part_lower X Y D sign hz)
-  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hX (le_refl one)
-    (le_congr (by ipra_ring : Γ ⊢[PRAAx] D ≐ D*one) (.eqRefl _) margin) decom
+  have decom := inverse_bound _ X D hX hz.andE₂ (GaussianBinetReciprocalRows.real_part_lower X Y D sign hz)
+  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hX (le_refl one) (by ipra_le! with [margin]) decom
 
 private theorem denominator_inverse_bound (p A B : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] bounded (reciprocal (ap2 Den p (denData A B))) B A := by
-  have h4 : Γ ⊢[PRAAx] le one (num 4*A) := positive_product _ _ (by ipra_le 3) hA
+  have h4 : Γ ⊢[PRAAx] le one (num 4*A) := by ipra_pos
   have old := inverse_bound (ap2 Den p (denData A B)) (num 4*A) B h4 hB (GaussianBinetBoseDenominator.observation_lower p A B hB)
-  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ h4 hA (by ipra_le 3*𝔞(B*A)) old
+  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ h4 hA (by ipra_le!) old
 
 private theorem inverse_error (p A B : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B)
     (small : Γ ⊢[PRAAx] le (num 10*A) B) :
     Γ ⊢[PRAAx] distanceBounded (reciprocal (ap2 Den p (denData A B))) (reciprocal (query p A B)) (num 100) one := by
   let u := ap2 Den p (denData A B)
   let v := query p A B
-  have ha : Γ ⊢[PRAAx] le one (num 4*A) := positive_product _ _ (by ipra_le 3) hA
-  have uP := GaussianRationalLowerBounds.norm_positive u (num 4*A) B ha hB
+  have uP := GaussianRationalLowerBounds.norm_positive u (num 4*A) B (by ipra_pos) hB
     (GaussianBinetBoseDenominator.observation_lower p A B hB)
   have vP := GaussianRationalLowerBounds.norm_positive v A B hA hB (query_lower p A B hB)
   have d := GaussianBinetBoseLinearApproximation.denominator_error p A B hB small
-  have hE := positive_product _ _ hB hB
-  have uB := denominator_inverse_bound p A B hA hB
-  have vB := inverse_bound v A B hA hB (query_lower p A B hB)
-  have prod := bounded_product _ _ _ _ _ _ (positive_product _ _ hA hE) hA
-    (bounded_product _ _ _ _ _ _ hA hE uB (distance_symmetric _ _ _ _ hE d)) vB
+  have prod := bounded_product _ _ _ _ _ _ (by ipra_pos) hA
+    (bounded_product _ _ _ _ _ _ hA (by ipra_pos) (denominator_inverse_bound p A B hA hB)
+      (distance_symmetric _ _ _ _ (by ipra_pos) d))
+    (inverse_bound v A B hA hB (query_lower p A B hB))
   have raw := bound_congr (GaussianNameReciprocal.inverse_difference u v uP vP).eqSymm (.eqRefl _) (.eqRefl _) prod
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ (positive_product _ _ hA hE) hA) (le_refl one)
-    (le_of_eq_add (d := zero) (by ipra_ring)) raw
+  exact distance_radius_mono _ _ _ _ _ _ (by ipra_pos) (le_refl one) (by ipra_le!) raw
 
 private theorem cancelled_time (p X Y D sign A B : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] qmul (linear X Y D sign A B) (reciprocal (query p A B)) ≐
@@ -166,15 +162,14 @@ private theorem frozen_error (p q X Y D sign A B K : PTm n) (hz : Γ ⊢[PRAAx] 
   let l := linear X Y D sign A B
   let T := cube (B*X)
   have hX := hz.andE₁.andE₁
-  have hBX := positive_product _ _ hB hX
-  have hT : Γ ⊢[PRAAx] le one T := positive_product _ _ (positive_product _ _ hBX hBX) hBX
-  have A_le : Γ ⊢[PRAAx] le A B := le_trans (by ipra_le 9*𝔞(A)) small
+  have hT : Γ ⊢[PRAAx] le one T := by dsimp only [T]; unfold cube; ipra_pos [hB, hX]
+  have A_le : Γ ⊢[PRAAx] le A B := by ipra_le! with [small]
   have Dcube : Γ ⊢[PRAAx] le (cube D) (cube K*cube X) :=
     le_congr (.eqRefl _) (by unfold cube; ipra_ring) (le_mul_mono (le_mul_mono margin margin) margin)
   have first := scaled_distance w u l B A (cube (A*D)) T hA hT (denominator_inverse_bound q A B hA hB)
     (GaussianBinetArctangentLinearApproximation.name_error p X Y D sign A B hz hB)
   have e1 : Γ ⊢[PRAAx] distanceBounded (qmul u w) (qmul l w) (A*cube K) B := by
-    apply distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hA hT) hB ?_
+    apply distance_radius_mono _ _ _ _ _ _ (by ipra_pos [hA, hT]) hB ?_
       (distance_congr (qmul_commutative w u) (qmul_commutative w l) (.eqRefl _) (.eqRefl _) first)
     exact le_congr (by dsimp only [T,cube]; ipra_ring) (by dsimp only [T,cube]; ipra_ring)
       (mul_le_mul_right (A*A*B*B) (le_mul_mono A_le Dcube))
@@ -194,15 +189,14 @@ private theorem coefficients_error (r s X Y D sign K : PTm n)
       (qmul (factor X Y D sign) (reciprocal (coefficient r)))
       (qmul (factor X Y D sign) (reciprocal (coefficient s))) (two*K*(unit r+unit s)) (unit r*unit s) := by
   let Q := unit r*unit s
-  have hQ := positive_product _ _ (unit_positive (Γ := Γ) r) (unit_positive s)
+  have hQ : Γ ⊢[PRAAx] le one Q := by ipra_pos [unit_positive (Γ := Γ) r, unit_positive s]
   let x := coefficient r
   let y := coefficient s
-  have h1 := le_refl (Γ := Γ) (one : PTm n)
-  have lr := name_lower x one one h1 h1 (GaussianBinetBoseLinearApproximation.coefficient_lower r)
-  have ls := name_lower y one one h1 h1 (GaussianBinetBoseLinearApproximation.coefficient_lower s)
-  have e := GaussianNameReciprocal.inverse_distance x y one _ Q h1 hQ lr ls
+  have lr := name_lower (Γ := Γ) x one one (le_refl one) (le_refl one) (GaussianBinetBoseLinearApproximation.coefficient_lower r)
+  have ls := name_lower (Γ := Γ) y one one (le_refl one) (le_refl one) (GaussianBinetBoseLinearApproximation.coefficient_lower s)
+  have e := GaussianNameReciprocal.inverse_distance x y one _ Q (le_refl one) hQ lr ls
     (GaussianBinetBoseLinearApproximation.coefficient_distance r s)
-  have d := scaled_distance _ _ _ K one _ Q h1 hQ (factor_bound X Y D sign K hz margin) e
+  have d := scaled_distance _ _ _ K one _ Q (le_refl one) hQ (factor_bound X Y D sign K hz margin) e
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (one_mul Q) d
 
 def numerator (p q A B K : PTm n) : PTm n := A*slopeBound K*unit p*unit q+B*two*K*(unit p+unit q)
@@ -225,13 +219,12 @@ theorem observations (p q X Y D sign A B K : PTm n) (hz : Γ ⊢[PRAAx] source X
   let E := B*P*Q
   have hP := unit_positive (Γ := Γ) p
   have hQ := unit_positive (Γ := Γ) q
-  have hHI := positive_product _ _ (unit_positive (Γ := Γ) v) (unit_positive w)
-  have hE := positive_product _ _ (positive_product _ _ hB hP) hQ
+  have hHI : Γ ⊢[PRAAx] le one (H*I) := by ipra_pos [unit_positive (Γ := Γ) v, unit_positive w]
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos [hB, hP, hQ]
   have later : Γ ⊢[PRAAx] le p v := by
     have pr : Γ ⊢[PRAAx] le p r := le_add_right _ _
-    have ru : Γ ⊢[PRAAx] le r u := le_trans (le_add_right _ _) (le_add_right _ _)
-    have uv := GaussianBinetBoseLinearApproximation.coefficient_clock_later (Γ := Γ) u A
-    exact le_trans pr (le_trans ru uv)
+    have ru : Γ ⊢[PRAAx] le r u := by dsimp only [u]; unfold exponent; ipra_le!
+    exact le_trans pr (le_trans ru (GaussianBinetBoseLinearApproximation.coefficient_clock_later (Γ := Γ) u A))
   have PH : Γ ⊢[PRAAx] le P H := GaussianExponentialReference.unit_monotone later
   have QI : Γ ⊢[PRAAx] le Q I := GaussianExponentialReference.unit_monotone (endpoint_clock_later q X Y D sign)
   have inv := (GaussianNameReciprocal.name_at (Γ := Γ) Den B (denData A B) r).eqTrans
@@ -241,11 +234,8 @@ theorem observations (p q X Y D sign A B K : PTm n) (hz : Γ ⊢[PRAAx] source X
       (qmul_congr (.eqRefl _) inv))
   have first := frozen_error r u X Y D sign A B K hz hA hB small margin
   have second := coefficients_error v w X Y D sign K hz margin
-  have mid := distance_radius_mono _ _ _ _ (A*slopeBound K*P*Q) E hB hE
-    (le_of_eq_add (d := zero) (by dsimp only [E]; ipra_ring)) first
-  have last := distance_radius_mono _ _ _ _ (B*two*K*(P+Q)) E hHI hE (by
-    dsimp only [E]
-    ipra_le 2*𝔞(B*K*H*P)*sl QI+2*𝔞(B*K*I*Q)*sl PH) second
+  have mid := distance_radius_mono _ _ _ _ (A*slopeBound K*P*Q) E hB hE (by dsimp only [E]; ipra_le!) first
+  have last := distance_radius_mono _ _ _ _ (B*two*K*(P+Q)) E hHI hE (by dsimp only [E]; ipra_le! with [PH, QI]) second
   exact distance_congr read.eqSymm (endpoint_at q X Y D sign).eqSymm (.eqRefl _) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ hE mid last)
 
