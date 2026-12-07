@@ -1,5 +1,8 @@
 import IPRADerivations.Foundations.FiniteSetCategory
 import IPRADerivations.Foundations.FiniteGluing
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Binary coproducts in the table category of finite sets (`ipra_categorical_methods`, Section 4)
@@ -38,8 +41,8 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 /-- `n + m ≥ 1` for `n ≥ 1`. -/
 theorem add_pos {n m : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n)) :
-    Γ ⊢[PRAAx] n + m ≐ succ (pred (n + m)) := by
-  exact pos_of_eq_succ (c := pred n + m) (by ipra_lc natEq hn)
+    Γ ⊢[PRAAx] n + m ≐ succ (pred (n + m)) :=
+  pos_of_eq_succ (c := pred n + m) (by ipra_lc natEq hn)
 
 /-- `x < n` gives `x < n + m`. -/
 theorem lt_add_right {x n m : PTm k} (h : Γ ⊢[PRAAx] lt x n) : Γ ⊢[PRAAx] lt x (n + m) :=
@@ -47,7 +50,7 @@ theorem lt_add_right {x n m : PTm k} (h : Γ ⊢[PRAAx] lt x n) : Γ ⊢[PRAAx] 
 
 /-- `x < m` gives `n + x < n + m`. -/
 theorem add_lt_add {x n m : PTm k} (h : Γ ⊢[PRAAx] lt x m) : Γ ⊢[PRAAx] lt (n + x) (n + m) := by
-  exact le_of_eq_add (d := monus m (succ x)) (by ipra_lc natEq (eq_add_of_le h))
+  ipra_le! with [h]
 
 /-- `(n + t) ∸ n = t`. -/
 theorem add_monus_left (n t : PTm k) : Γ ⊢[PRAAx] monus (n + t) n ≐ t := by
@@ -60,10 +63,7 @@ theorem add_monus_of_le {n x : PTm k} (h : Γ ⊢[PRAAx] le n x) : Γ ⊢[PRAAx]
 /-- `x ∸ n < m` for `n ≤ x < n + m`. -/
 theorem monus_lt {n m x : PTm k} (h : Γ ⊢[PRAAx] le n x) (hx : Γ ⊢[PRAAx] lt x (n + m)) :
     Γ ⊢[PRAAx] lt (monus x n) m := by
-  have e₁ := natEq (eq_add_of_le h)
-  have e₂ := natEq (eq_add_of_le hx)
-  exact le_of_eq_add (d := monus (n + m) (succ x))
-    (by ipra_lc e₂ + e₁)
+  ipra_le! with [eq_add_of_le h, hx]
 
 /-! ## The tables -/
 
@@ -89,31 +89,23 @@ abbrev copairc (n m c f g : PTm k) : PTm k :=
 theorem cpT_at (x n c f g : PTm k) :
     Γ ⊢[PRAAx] inst2 cpT x (pairT n (pairT c (pairT f g))) ≐
       sg (monus n x) * dg c x f + monus one (sg (monus n x)) * dg c (monus x n) g := by
-  let body : PTm 5 := (sg (monus (var 1 : PTm 5) (var 0)) * dg (var 2) (var 0) (var 3) +
-      monus one (sg (monus (var 1) (var 0))) * dg (var 2) (monus (var 0) (var 1)) (var 4))
-  have packed : cpT =
-      Syn.subst (Matrix.vecCons (var 0) (pairVectorField 3 (var 1))) body := by
-    simp [body, cpT, pairVectorField, sg]
-  have value : sg (monus n x) * dg c x f + monus one (sg (monus n x)) * dg c (monus x n) g = Syn.subst ![x, n, c, f, g] body := by
-    simp [body, sg]
-  rw [inst2, packed, value]
-  exact subst_pairVector_eq body x ![n, c, f, g]
+  simp [inst2, cpT]
+  ipra_rw [fst_pair _ _, snd_pair _ _, fst_pair _ _, snd_pair _ _, fst_pair _ _, snd_pair _ _]
 
 /-- The concatenated entry on the left half. -/
 theorem cp_entry_lt {x n c f g : PTm k} (hx : Γ ⊢[PRAAx] lt x n) :
     Γ ⊢[PRAAx] inst2 cpT x (pairT n (pairT c (pairT f g))) ≐ dg c x f := by
-  have hne : Γ ⊢[PRAAx] neg (monus n x ≐ zero) :=
-    .impI (le_lt_absurd _ (Prf.hyp0 (Γ := Γ) (φ := monus n x ≐ zero)) hx.wk)
-  refine (cpT_at x n c f g).eqTrans ?_
-  ipra_lc 𝔞 (dg c x f) * natEq (sg_of_ne hne) +
-    𝔞 (dg c (monus x n) g) * natEq ((congrMonus (.eqRefl (one : PTm k)) (sg_of_ne hne)).eqTrans (le_refl one))
+  have hne : Γ ⊢[PRAAx] neg (monus n x ≐ zero) := by
+    ipra_enter [hz] with [hx]
+    exact le_lt_absurd _ hz hx
+  ipra_rw [cpT_at _ _ _ _ _, sg_of_ne hne, monus_self _]
+  ipra_ring
 
 /-- The concatenated entry on the right half. -/
 theorem cp_entry_ge {x n c f g : PTm k} (hx : Γ ⊢[PRAAx] le n x) :
     Γ ⊢[PRAAx] inst2 cpT x (pairT n (pairT c (pairT f g))) ≐ dg c (monus x n) g := by
-  refine (cpT_at x n c f g).eqTrans ?_
-  ipra_lc 𝔞 (dg c x f) * natEq (sg_of_zero hx) +
-    𝔞 (dg c (monus x n) g) * natEq ((congrMonus (.eqRefl (one : PTm k)) (sg_of_zero hx)).eqTrans (monus_zero _))
+  ipra_rw [cpT_at _ _ _ _ _, sg_of_zero hx, monus_zero _]
+  ipra_ring
 
 theorem shift_add' (a b : PTm k) : Syn.shift (a + b) = Syn.shift a + Syn.shift b := by
   simp [Syn.shift]
@@ -135,64 +127,62 @@ theorem shift_copairc (n m c f g : PTm k) :
 theorem inl_ev {n m x : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n)) (hx : Γ ⊢[PRAAx] lt x n) :
     Γ ⊢[PRAAx] dg (n + m) x (inlc n m) ≐ x := by
   have e : inst2 idT x (zero : PTm k) = x := by simp [inst2, idT]
-  have r := ev_curry_of_lt idT (p := (zero : PTm k)) (add_pos (m := m) hn) hx
+  simpa [e] using ev_curry_of_lt idT (p := (zero : PTm k)) (add_pos (m := m) hn) hx
     (by rw [e]; exact lt_add_right hx)
-  rw [e] at r
-  exact r
 
 /-- `ev(inr, x) = n + x` for `x < m`. -/
 theorem inr_ev {n m x : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n)) (hx : Γ ⊢[PRAAx] lt x m) :
     Γ ⊢[PRAAx] dg (n + m) x (inrc n m) ≐ n + x := by
   have e : inst2 inrT x n = n + x := by simp [inst2, inrT]
-  have r := ev_curry_of_lt inrT (p := n) (add_pos (m := m) hn) hx
+  simpa [e] using ev_curry_of_lt inrT (p := n) (add_pos (m := m) hn) hx
     (by rw [e]; exact add_lt_add hx)
-  rw [e] at r
-  exact r
 
 /-- `ev([f, g], x) = ev(f, x)` for `x < n`. -/
 theorem cp_ev_lt {n m c f g x : PTm k} (hc : Γ ⊢[PRAAx] c ≐ succ (pred c))
-    (hx : Γ ⊢[PRAAx] lt x n) : Γ ⊢[PRAAx] dg c x (copairc n m c f g) ≐ dg c x f :=
-  (ev_curry cpT hc (lt_add_right hx) (pairT n (pairT c (pairT f g)))).eqTrans
-    ((congrAp2 remF (cp_entry_lt hx) (.eqRefl _)).eqTrans (rem_of_lt hc (dg_lt hc _ _)))
+    (hx : Γ ⊢[PRAAx] lt x n) : Γ ⊢[PRAAx] dg c x (copairc n m c f g) ≐ dg c x f := by
+  ipra_rw [ev_curry cpT hc (lt_add_right hx) (pairT n (pairT c (pairT f g))), cp_entry_lt hx,
+    rem_of_lt hc (dg_lt hc _ _)]
 
 /-- `ev([f, g], x) = ev(g, x ∸ n)` for `n ≤ x < n + m`. -/
 theorem cp_ev_ge {n m c f g x : PTm k} (hc : Γ ⊢[PRAAx] c ≐ succ (pred c))
     (hx : Γ ⊢[PRAAx] le n x) (hx' : Γ ⊢[PRAAx] lt x (n + m)) :
-    Γ ⊢[PRAAx] dg c x (copairc n m c f g) ≐ dg c (monus x n) g :=
-  (ev_curry cpT hc hx' (pairT n (pairT c (pairT f g)))).eqTrans
-    ((congrAp2 remF (cp_entry_ge hx) (.eqRefl _)).eqTrans (rem_of_lt hc (dg_lt hc _ _)))
+    Γ ⊢[PRAAx] dg c x (copairc n m c f g) ≐ dg c (monus x n) g := by
+  ipra_rw [ev_curry cpT hc hx' (pairT n (pairT c (pairT f g))), cp_entry_ge hx,
+    rem_of_lt hc (dg_lt hc _ _)]
 
 theorem inl_pt {t n m c f g : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
     (hc : Γ ⊢[PRAAx] c ≐ succ (pred c)) (ht : Γ ⊢[PRAAx] lt t n) :
     Γ ⊢[PRAAx] inst2 cmT t (pairT (n + m) (pairT c (pairT (copairc n m c f g) (inlc n m)))) ≐
-      inst2 evT t (pairT c f) :=
-  (cmT_at t (n + m) c (copairc n m c f g) (inlc n m)).eqTrans
-    ((dg_idx (inl_ev hn ht)).eqTrans ((cp_ev_lt hc ht).eqTrans (evT_at t c f).eqSymm))
+      inst2 evT t (pairT c f) := by
+  ipra_rw [cmT_at _ _ _ _ _, inl_ev hn ht, cp_ev_lt hc ht, evT_at _ _ _]
 
 theorem inr_pt {t n m c f g : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
     (hc : Γ ⊢[PRAAx] c ≐ succ (pred c)) (ht : Γ ⊢[PRAAx] lt t m) :
     Γ ⊢[PRAAx] inst2 cmT t (pairT (n + m) (pairT c (pairT (copairc n m c f g) (inrc n m)))) ≐
-      inst2 evT t (pairT c g) :=
-  (cmT_at t (n + m) c (copairc n m c f g) (inrc n m)).eqTrans
-    ((dg_idx (inr_ev hn ht)).eqTrans
-      ((cp_ev_ge hc (le_add_right n t) (add_lt_add ht)).eqTrans
-        ((dg_idx (add_monus_left n t)).eqTrans (evT_at t c g).eqSymm)))
+      inst2 evT t (pairT c g) := by
+  ipra_rw [cmT_at _ _ _ _ _, inr_ev hn ht, cp_ev_ge hc (le_add_right n t) (add_lt_add ht),
+    add_monus_left _ _, evT_at _ _ _]
 
 theorem uniq_pt {x n m c h : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
     (hc : Γ ⊢[PRAAx] c ≐ succ (pred c)) (hx : Γ ⊢[PRAAx] lt x (n + m)) :
     Γ ⊢[PRAAx] inst2 cpT x (pairT n (pairT c (pairT (cmpc n (n + m) c h (inlc n m))
         (cmpc m (n + m) c h (inrc n m))))) ≐
       inst2 evT x (pairT c h) := by
-  refine .orE (lt_or_le x n) ?_ ?_
-  · have hl : (lt x n :: Γ) ⊢[PRAAx] lt x n := Prf.hyp0
-    exact (cp_entry_lt hl).eqTrans ((ev_comp hc.wk hl).eqTrans
-      ((dg_idx (inl_ev hn.wk hl)).eqTrans (evT_at x c h).eqSymm))
-  · have hg : (le n x :: Γ) ⊢[PRAAx] le n x := Prf.hyp0
-    have hm := monus_lt hg hx.wk
-    exact (cp_entry_ge hg).eqTrans ((ev_comp hc.wk hm).eqTrans
-      ((dg_idx ((inr_ev hn.wk hm).eqTrans (add_monus_of_le hg))).eqTrans (evT_at x c h).eqSymm))
+  ipra_cases lt_or_le x n as [hl, hg] with [hn, hc, hx]
+  · ipra_rw [cp_entry_lt hl, ev_comp hc hl, inl_ev hn hl, evT_at _ _ _]
+  · have hm := monus_lt hg hx
+    ipra_rw [cp_entry_ge hg, ev_comp hc hm, inr_ev hn hm, add_monus_of_le hg, evT_at _ _ _]
 
 /-! ## The arrows and the universal property -/
+
+private theorem code_eq_of_entry (t : PTm 2) {N m q u : PTm k}
+    (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hu : Γ ⊢[PRAAx] lt u (pw m N))
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 t (var 0) (Syn.shift q) ≐ inst2 evT (var 0) (Syn.shift (pairT m u))))) :
+    Γ ⊢[PRAAx] code t N m q ≐ u :=
+  (code_congr t evT (q' := pairT m u)
+    (.allI (.impI (congrAp2 remF (.impE h.allOpen.wk Prf.hyp0) (.eqRefl _))))).eqTrans
+    (curry_ev hm hu)
 
 /-- `inl : [n] → [n + m]`. -/
 theorem inl_hom {n m : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n)) :
@@ -210,38 +200,27 @@ theorem inr_hom {n m : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
 theorem copair_hom {n m c f g : PTm k} (hf : Γ ⊢[PRAAx] finSet.hom n c f) :
     Γ ⊢[PRAAx] finSet.hom (n + m) c (copairc n m c f g) := by
   rw [fs_hom] at hf ⊢
-  have hc := Prf.andE₁ (Prf.andE₂ hf)
-  exact .andI (add_pos (Prf.andE₁ hf)) (.andI hc (code_lt cpT hc (n + m) _))
+  ipra_obtain ⟨hn, hc, _⟩ := hf
+  exact .andI (add_pos hn) (.andI hc (code_lt cpT hc (n + m) _))
 
 /-- `[f, g] ∘ inl = f`. -/
 theorem copair_inl {n m c f g : PTm k} (hf : Γ ⊢[PRAAx] finSet.hom n c f) :
     Γ ⊢[PRAAx] cmpc n (n + m) c (copairc n m c f g) (inlc n m) ≐ f := by
   rw [fs_hom] at hf
-  have hn := Prf.andE₁ hf
-  have hc := Prf.andE₁ (Prf.andE₂ hf)
-  refine .eqTrans (code_congr cmT evT (q' := pairT c f) (.allI (.impI ?_)))
-    (curry_ev hc (Prf.andE₂ (Prf.andE₂ hf)))
-  simp only [shift_pairT, shift_add', shift_inlc, shift_copairc]
-  have hn' := hn.shift
-  rw [shift_pos] at hn'
-  have hc' := hc.shift
-  rw [shift_pos] at hc'
-  exact congrAp2 remF (inl_pt hn'.wk hc'.wk Prf.hyp0) (.eqRefl _)
+  ipra_obtain ⟨hn, hc, hlt⟩ := hf
+  refine code_eq_of_entry cmT hc hlt ?_
+  ipra_enter [ht] with [hn, hc] using [shift_pos]
+  exact inl_pt hn hc ht
 
 /-- `[f, g] ∘ inr = g`. -/
 theorem copair_inr {n m c f g : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
     (hg : Γ ⊢[PRAAx] finSet.hom m c g) :
     Γ ⊢[PRAAx] cmpc m (n + m) c (copairc n m c f g) (inrc n m) ≐ g := by
   rw [fs_hom] at hg
-  have hc := Prf.andE₁ (Prf.andE₂ hg)
-  refine .eqTrans (code_congr cmT evT (q' := pairT c g) (.allI (.impI ?_)))
-    (curry_ev hc (Prf.andE₂ (Prf.andE₂ hg)))
-  simp only [shift_pairT, shift_add', shift_inrc, shift_copairc]
-  have hn' := hn.shift
-  rw [shift_pos] at hn'
-  have hc' := hc.shift
-  rw [shift_pos] at hc'
-  exact congrAp2 remF (inr_pt hn'.wk hc'.wk Prf.hyp0) (.eqRefl _)
+  ipra_obtain ⟨_, hc, hlt⟩ := hg
+  refine code_eq_of_entry cmT hc hlt ?_
+  ipra_enter [ht] with [hn, hc] using [shift_pos]
+  exact inr_pt hn hc ht
 
 /-- Uniqueness of the copairing: `[h ∘ inl, h ∘ inr] = h` for `h : [n + m] → [c]`. -/
 theorem copair_unique {n m c h : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
@@ -249,14 +228,9 @@ theorem copair_unique {n m c h : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
     Γ ⊢[PRAAx] copairc n m c (cmpc n (n + m) c h (inlc n m)) (cmpc m (n + m) c h (inrc n m)) ≐
       h := by
   rw [fs_hom] at hh
-  have hc := Prf.andE₁ (Prf.andE₂ hh)
-  refine .eqTrans (code_congr cpT evT (q' := pairT c h) (.allI (.impI ?_)))
-    (curry_ev hc (Prf.andE₂ (Prf.andE₂ hh)))
-  simp only [shift_pairT, shift_add', shift_inlc, shift_inrc, shift_cmpc]
-  have hn' := hn.shift
-  rw [shift_pos] at hn'
-  have hc' := hc.shift
-  rw [shift_pos] at hc'
-  exact congrAp2 remF (uniq_pt hn'.wk hc'.wk Prf.hyp0) (.eqRefl _)
+  ipra_obtain ⟨_, hc, hlt⟩ := hh
+  refine code_eq_of_entry cpT hc hlt ?_
+  ipra_enter [hx] with [hn, hc] using [shift_pos]
+  exact uniq_pt hn hc hx
 
 end LeanProofs.IPRA.Foundations.FiniteSetCoproducts

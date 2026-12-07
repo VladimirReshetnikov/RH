@@ -1,3 +1,6 @@
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Foundations.FiniteAvoidance
 import IPRADerivations.Foundations.FilteredEnumeration
 import IPRADerivations.Foundations.VandermondeDeterminant
@@ -24,8 +27,6 @@ candidates per pair, for points with natural coordinates:
   most two.
 -/
 
-set_option linter.unusedSimpArgs false
-
 namespace LeanProofs.IPRA.Geometry.GenericHeight
 
 open_ipra
@@ -33,20 +34,18 @@ open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank sel sel_spec)
 open LeanProofs.IPRA.Foundations.VandermondeDeterminant (root_bound)
 open LeanProofs.IPRA.Foundations.EliminationRoot (vpow toZ_vpow)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (eq_of_eqb_ne)
-open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## More than two members give three distinct members -/
 
 theorem zero_ne_succ (a : PTm n) : Γ ⊢[PRAAx] neg ((zero : PTm n) ≐ succ a) :=
   .impI (succ_ne_zero' _ (Prf.eqSymm Prf.hyp0))
 
-theorem one_ne_two : Γ ⊢[PRAAx] neg ((one : PTm n) ≐ two) :=
-  .impI (succ_ne_zero' _ (a := zero)
-    ((pred_succ _).eqSymm.eqTrans ((congrPred (Prf.eqSymm Prf.hyp0)).eqTrans (pred_succ _))))
+theorem one_ne_two : Γ ⊢[PRAAx] neg ((one : PTm n) ≐ two) := by
+  ipra_enter [h]
+  have hle : ((one : PTm n) ≐ two) :: Γ ⊢[PRAAx] le two one := by ipra_le! with [h]
+  exact not_succ_le_self _ _ hle
 
 section Count
 
@@ -54,9 +53,9 @@ variable (K : PTm 2)
 
 theorem sel_distinct {P r r' p : PTm n} (hr : Γ ⊢[PRAAx] lt r (rank K P p))
     (hr' : Γ ⊢[PRAAx] lt r' (rank K P p)) (hne : Γ ⊢[PRAAx] neg (r ≐ r')) :
-    Γ ⊢[PRAAx] neg (sel K r P p ≐ sel K r' P p) :=
-  .impI (.impE hne.wk ((Prf.andE₂ (Prf.andE₂ (sel_spec K hr))).wk.eqSymm.eqTrans
-    ((congrAp2 _ Prf.hyp0 (.eqRefl _)).eqTrans (Prf.andE₂ (Prf.andE₂ (sel_spec K hr'))).wk)))
+    Γ ⊢[PRAAx] neg (sel K r P p ≐ sel K r' P p) := by
+  ipra_enter [heq] with [hne, er := (sel_spec K hr).andE₂.andE₂, er' := (sel_spec K hr').andE₂.andE₂]
+  exact .impE hne (by ipra_rw [← er, heq, er'])
 
 /-- If more than two elements below `T` are retained, the first three are retained and
 pairwise distinct. -/
@@ -68,8 +67,8 @@ theorem three_kept {T p : PTm n} (h : Γ ⊢[PRAAx] lt two (rank K T p)) :
   have h1 : Γ ⊢[PRAAx] lt one (rank K T p) := le_trans (le_succ_self _) h
   have h0 : Γ ⊢[PRAAx] lt zero (rank K T p) := le_trans (le_succ_self _) h1
   exact .andI
-    (.andI (Prf.andE₁ (Prf.andE₂ (sel_spec K h0)))
-      (.andI (Prf.andE₁ (Prf.andE₂ (sel_spec K h1))) (Prf.andE₁ (Prf.andE₂ (sel_spec K h)))))
+    (.andI (sel_spec K h0).andE₂.andE₁
+      (.andI (sel_spec K h1).andE₂.andE₁ (sel_spec K h).andE₂.andE₁))
     (.andI (sel_distinct K h0 h1 (zero_ne_succ _))
       (.andI (sel_distinct K h0 h (zero_ne_succ _)) (sel_distinct K h1 h one_ne_two)))
 
@@ -82,9 +81,9 @@ abbrev hgt (t x y z : PTm n) : PTm n := x + t * y + t * t * z
 
 theorem nat_ne {a b : PTm n} (h : Γ ⊢[PRAAx] neg (a ≐ b)) :
     Γ ⊢[PRAAx] neg (ZT.eq (ZT.ofNat b - ZT.ofNat a) (ZT.natLit 0)) := by
-  refine .impI (.impE h.wk (deriveNat ?_))
-  have e := ZT.toZ_eq (Prf.hyp0 (Γ := Γ)
-    (φ := ZT.eq (ZT.ofNat b - ZT.ofNat a) (ZT.natLit 0)))
+  ipra_enter [hz] with [h]
+  refine .impE h (deriveNat ?_)
+  have e := ZT.toZ_eq hz
   simp only [ZT.toZ_sub, ZT.toZ_ofNat, ZT.toZ_natLit, Nat.cast_zero] at e
   linear_combination -e
 
@@ -122,11 +121,7 @@ theorem three_roots_nat {x y z x' y' z' t₀ t₁ t₂ : PTm n}
       vpow ((![ZT.ofNat t₀, ZT.ofNat t₁, ZT.ofNat t₂] : Vec 3 n) i) l *
         (![ZT.ofNat x - ZT.ofNat x', ZT.ofNat y - ZT.ofNat y', ZT.ofNat z - ZT.ofNat z'] :
           Vec 3 n) l) (ZT.natLit 0) := by
-    intro i
-    fin_cases i
-    · exact root_eq h₀
-    · exact root_eq h₁
-    · exact root_eq h₂
+    intro i; fin_cases i; exacts [root_eq h₀, root_eq h₁, root_eq h₂]
   have c0 := ZT.toZ_eq (root_bound hv hz 0)
   have c1 := ZT.toZ_eq (root_bound hv hz 1)
   have c2 := ZT.toZ_eq (root_bound hv hz 2)
@@ -153,21 +148,9 @@ theorem congrHgt {t x x₁ y y₁ z z₁ : PTm n} (hx : Γ ⊢[PRAAx] x ≐ x₁
 
 theorem k_at (t x y z x' y' z' : PTm n) :
     Γ ⊢[PRAAx] inst2 kB t (pd x y z x' y' z') ≐ eqb (hgt t x y z) (hgt t x' y' z') := by
-  have h : inst2 kB t (pd x y z x' y' z') =
-      eqb (hgt t (fstT (fstT (pd x y z x' y' z'))) (fstT (sndT (fstT (pd x y z x' y' z'))))
-          (sndT (sndT (fstT (pd x y z x' y' z')))))
-        (hgt t (fstT (sndT (pd x y z x' y' z'))) (fstT (sndT (sndT (pd x y z x' y' z'))))
-          (sndT (sndT (sndT (pd x y z x' y' z'))))) := by simp [inst2]
-  rw [h]
-  have a : Γ ⊢[PRAAx] fstT (pd x y z x' y' z') ≐ pairT x (pairT y z) := fst_pair _ _
-  have b : Γ ⊢[PRAAx] sndT (pd x y z x' y' z') ≐ pairT x' (pairT y' z') := snd_pair _ _
-  exact congrEqb
-    (congrHgt a.fstE
-      a.sndE.fstE
-      a.sndE.sndE)
-    (congrHgt b.fstE
-      b.sndE.fstE
-      b.sndE.sndE)
+  simp [inst2]
+  ipra_rw [fst_pair _ _, snd_pair _ _, fst_pair _ _, snd_pair _ _, fst_pair _ _, snd_pair _ _,
+    fst_pair _ _, snd_pair _ _, fst_pair _ _, snd_pair _ _]
 
 theorem k_root {t x y z x' y' z' : PTm n}
     (h : Γ ⊢[PRAAx] neg (inst2 kB t (pd x y z x' y' z') ≐ zero)) :
@@ -178,15 +161,10 @@ theorem k_root {t x y z x' y' z' : PTm n}
 theorem pair_count {T x y z x' y' z' : PTm n}
     (hne : Γ ⊢[PRAAx] neg ((x ≐ x') ⋏ ((y ≐ y') ⋏ (z ≐ z')))) :
     Γ ⊢[PRAAx] le (rank kB T (pd x y z x' y' z')) two := by
-  refine .orE (lt_or_le two (rank kB T (pd x y z x' y' z'))) ?_ Prf.hyp0
-  have tk := three_kept kB (Prf.hyp0 (Γ := Γ)
-    (φ := lt two (rank kB T (pd x y z x' y' z'))))
-  exact .botE _ (.impE hne.wk (three_roots_nat
-    (k_root (Prf.andE₁ (Prf.andE₁ tk)))
-    (k_root (Prf.andE₁ (Prf.andE₂ (Prf.andE₁ tk))))
-    (k_root (Prf.andE₂ (Prf.andE₂ (Prf.andE₁ tk))))
-    (Prf.andE₁ (Prf.andE₂ tk)) (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ tk)))
-    (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ tk)))))
+  ipra_cases lt_or_le two (rank kB T (pd x y z x' y' z')) as [hgt, hle] with [hne]
+  · ipra_obtain ⟨⟨h0, h1, h2⟩, d01, d02, d12⟩ := three_kept kB hgt
+    exact .botE _ (.impE hne (three_roots_nat (k_root h0) (k_root h1) (k_root h2) d01 d02 d12))
+  · exact hle
 
 /-! ## The generic height -/
 
@@ -195,7 +173,6 @@ section Height
 open LeanProofs.IPRA.Foundations.FiniteAvoidance (aB inst3_aB gB colCount good good_lt good_at
   height_candidate)
 open LeanProofs.IPRA.Foundations.BoundedReflection (exB inst2_sgB)
-open LeanProofs.IPRA.Signum (sg)
 
 -- The coordinates of the two points of the pair `c`: bodies over `0 = c`, `1 = x`.
 variable (X Y Z X' Y' Z' : PTm 2)
@@ -212,39 +189,16 @@ def bad : PTm 3 := Syn.subst ![var 0, Syn.subst ![var 1, var 2] (pdB X Y Z X' Y'
 
 theorem inst3_bad (t c x : PTm n) : inst3 (bad X Y Z X' Y' Z') t c x =
     inst2 kB t (inst2 (pdB X Y Z X' Y' Z') c x) := by
-  have h : Syn.subst ![t, c, x] (Syn.subst ![var 1, var 2] (pdB X Y Z X' Y' Z')) =
-      inst2 (pdB X Y Z X' Y' Z') c x := by
-    simp only [inst2, Syn.subst_subst]
-    congr 1
-    funext j
-    fin_cases j <;> simp
-  simp only [inst3, bad, Syn.subst_subst]
-  rw [show inst2 kB t (inst2 (pdB X Y Z X' Y' Z') c x) =
-    Syn.subst ![t, inst2 (pdB X Y Z X' Y' Z') c x] kB from rfl]
-  congr 1
-  funext i
-  fin_cases i
-  · simp
-  · simpa using h
+  simp only [inst3, bad, inst2, Syn.subst_subst]
+  congr 1; funext i; fin_cases i <;> simp [Syn.subst_subst]
+  congr 1; funext j; fin_cases j <;> simp
 
 theorem col_eq (T c x : PTm n) :
     Γ ⊢[PRAAx] colCount (bad X Y Z X' Y' Z') T c x ≐
       rank kB T (inst2 (pdB X Y Z X' Y' Z') c x) := by
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  rw [Foundations.FiniteAvoidance.shift_pair, inst2_colB, inst2_sgB]
-  have e : Γ.map Fm.shift ⊢[PRAAx]
-      inst3 (aB (bad X Y Z X' Y' Z')) (var 0) (fstT (pairT (Syn.shift c) (Syn.shift x)))
-        (sndT (pairT (Syn.shift c) (Syn.shift x))) ≐
-      inst3 (aB (bad X Y Z X' Y' Z')) (var 0) (Syn.shift c) (Syn.shift x) :=
-    congrInst3 _ (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
-  have r : inst3 (aB (bad X Y Z X' Y' Z')) (var 0 : PTm (n + 1)) (Syn.shift c) (Syn.shift x) =
-      sg (inst2 kB (var 0) (inst2 (pdB X Y Z X' Y' Z') (Syn.shift c) (Syn.shift x))) := by
-    rw [inst3_aB, inst3_bad]
-  rw [r] at e
-  have s : Syn.shift (inst2 (pdB X Y Z X' Y' Z') c x) =
-      inst2 (pdB X Y Z X' Y' Z') (Syn.shift c) (Syn.shift x) := by simp [Syn.shift]
-  rw [s]
-  exact e.wk
+  ipra_sum_congr [_ht]
+  rw [inst2_colB, inst2_sgB, inst3_aB, inst3_bad]
+  ipra_rw [fst_pair _ _, snd_pair _ _]
 
 theorem col_le {T c x : PTm n}
     (hne : Γ ⊢[PRAAx] neg ((inst2 X c x ≐ inst2 X' c x) ⋏
@@ -286,8 +240,9 @@ theorem height_separates {P x c : PTm n} (hd : Γ ⊢[PRAAx] distinctAll X Y Z X
       hgt (tH X Y Z X' Y' Z' P x) (inst2 X' c x) (inst2 Y' c x) (inst2 Z' c x)) := by
   have z := good_at _ (height_exists X Y Z X' Y' Z' hd) hc
   rw [inst3_bad, pd_at] at z
-  refine .impI (Foundations.BoundedReflection.one_ne_zero _ ?_)
-  exact ((k_at _ _ _ _ _ _ _).eqTrans (eqb_of_eq Prf.hyp0)).eqSymm.eqTrans z.wk
+  ipra_enter [heq] with [z]
+  exact Foundations.BoundedReflection.one_ne_zero _
+    (by ipra_rw [← eqb_of_eq heq, ← k_at _ _ _ _ _ _ _, z])
 
 end Height
 

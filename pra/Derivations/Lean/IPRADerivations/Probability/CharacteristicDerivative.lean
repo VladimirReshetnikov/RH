@@ -1,3 +1,4 @@
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Analysis.Trigonometry.UnitCircle.RotationRemainder
 import IPRADerivations.Probability.Expectation
 
@@ -31,8 +32,6 @@ The statement for the limit `φ_X(h)` of the stages, and the passage to infinite
 derived here.
 -/
 
-set_option linter.unusedSimpArgs false
-
 namespace LeanProofs.IPRA.Probability.CharacteristicDerivative
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
@@ -57,30 +56,28 @@ abbrev zinst (t : ZT 2) (i x : PTm n) : ZT n := ⟨inst2 t.pos i x, inst2 t.neg 
 
 @[simp] theorem subst_zsumw {m : ℕ} (σ : Fin n → PTm m) (w : PTm 2) (t : ZT 2) (N x : PTm n) :
     (zsumw w t N x).subst σ = zsumw w t (Syn.subst σ N) (Syn.subst σ x) := by
-  show (⟨Syn.subst σ (Ew w t.pos N x), Syn.subst σ (Ew w t.neg N x)⟩ : ZT m) = _
-  simp only [subst_ap2]
-  rfl
+  simp [zsumw, Ew, ZT.subst]
+
+private theorem ew_zero (w t : PTm 2) (x : PTm n) :
+    (𝔟 (Ew w t zero x) : Groth (Q Γ)) = 0 := by
+  simpa using natEq (sum_zero (Γ := Γ) (w * t) x)
+
+private theorem ew_succ (w t : PTm 2) (J x : PTm n) :
+    (𝔟 (Ew w t (succ J) x) : Groth (Q Γ)) = 𝔟 (Ew w t J x) + 𝔟 (inst2 w J x) * 𝔟 (inst2 t J x) := by
+  have s := sum_succ' (Γ := Γ) (w * t) J x
+  rw [inst2_mul'] at s
+  simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq s
 
 theorem zsumw_zero (w : PTm 2) (t : ZT 2) (x : PTm n) : ZT.toZ Γ (zsumw w t zero x) = 0 := by
-  have e₁ := natEq (sum_zero (Γ := Γ) (w * t.pos) x)
-  have e₂ := natEq (sum_zero (Γ := Γ) (w * t.neg) x)
   show (𝔟 (Ew w t.pos zero x) - 𝔟 (Ew w t.neg zero x) : Groth (Q Γ)) = 0
-  linear_combination e₁ - e₂
+  rw [ew_zero, ew_zero]; ring
 
 theorem zsumw_succ (w : PTm 2) (t : ZT 2) (J x : PTm n) :
     ZT.toZ Γ (zsumw w t (succ J) x) =
       ZT.toZ Γ (zsumw w t J x) + 𝔟 (inst2 w J x) * ZT.toZ Γ (zinst t J x) := by
-  have s₁ := sum_succ' (Γ := Γ) (w * t.pos) J x
-  rw [inst2_mul'] at s₁
-  have s₂ := sum_succ' (Γ := Γ) (w * t.neg) J x
-  rw [inst2_mul'] at s₂
-  have e₁ := natEq s₁
-  have e₂ := natEq s₂
-  simp only [Q.mk_add, Q.mk_mul, map_add, map_mul] at e₁ e₂
-  show (𝔟 (Ew w t.pos (succ J) x) - 𝔟 (Ew w t.neg (succ J) x) : Groth (Q Γ)) =
-    (𝔟 (Ew w t.pos J x) - 𝔟 (Ew w t.neg J x)) +
-      𝔟 (inst2 w J x) * (𝔟 (inst2 t.pos J x) - 𝔟 (inst2 t.neg J x))
-  linear_combination e₁ - e₂
+  show (𝔟 (Ew w t.pos (succ J) x) - 𝔟 (Ew w t.neg (succ J) x) : Groth (Q Γ)) = _
+  rw [ew_succ, ew_succ]
+  dsimp [ZT.toZ, zsumw]; ring
 
 /-! ## The triangle inequality for expectations of complex-integer values -/
 
@@ -92,26 +89,17 @@ variable (w : PTm 2) (tx ty : ZT 2) (r : PTm 2)
 abbrev CInv (J x : PTm n) : Fm PTm n := nle (zsumw w tx J x) (zsumw w ty J x) (Ew w r J x)
 
 theorem ctri_base (x : PTm n) : Γ ⊢[PRAAx] CInv w tx ty r zero x := by
-  have z := natEq (sum_zero (Γ := Γ) (w * r) x)
-  simp only [Q.mk_zero, map_zero] at z
   refine nle_of_comb 0 ?_ nn_zero
-  rw [zsumw_zero, zsumw_zero, z]
-  ring
+  rw [zsumw_zero, zsumw_zero, ew_zero]; ring
 
 theorem ctri_step {J x : PTm n} (hpt : Γ ⊢[PRAAx] nle (zinst tx J x) (zinst ty J x) (inst2 r J x))
     (ih : Γ ⊢[PRAAx] CInv w tx ty r J x) : Γ ⊢[PRAAx] CInv w tx ty r (succ J) x := by
-  have s₀ := sum_succ' (Γ := Γ) (w * r) J x
-  rw [inst2_mul'] at s₀
-  have s := natEq s₀
-  simp only [Q.mk_add, Q.mk_mul, map_add, map_mul] at s
   refine nle_of (nle_add ih (nle_scale (inst2 w J x) hpt)) ?_ ?_ ?_
-  · rw [zsumw_succ]
-    simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat]
-  · rw [zsumw_succ]
-    simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat]
+  · rw [zsumw_succ]; simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat]
+  · rw [zsumw_succ]; simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat]
   · refine le_of_comb 0 ?_ nn_zero
     simp only [Q.mk_add, Q.mk_mul, map_add, map_mul]
-    linear_combination s
+    rw [ew_succ]; ring
 
 theorem ctri_all {N x : PTm n}
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
@@ -128,12 +116,7 @@ theorem complex_triangle {N x : PTm n}
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       nle (zinst tx (var 0) (Syn.shift x)) (zinst ty (var 0) (Syn.shift x)) (inst2 r (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] CInv w tx ty r N x := by
-  have hh := Prf.allE N (ctri_all w tx ty r h)
-  have e : (le (var 0) (Syn.shift N) ⟶ CInv w tx ty r (var 0) (Syn.shift x)).subst (Syn.inst N) =
-      (le N N ⟶ CInv w tx ty r N x) := by
-    simp
-  rw [e] at hh
-  exact Prf.impE hh (le_refl N)
+  ipra_elim (ctri_all w tx ty r h) at N with [le_refl N]
 
 end Triangle
 
@@ -159,41 +142,35 @@ abbrev DInv (q p D J x : PTm n) : Fm PTm n :=
 
 theorem dinv_base (q p D x : PTm n) : Γ ⊢[PRAAx] DInv w X cof cs sn q p D zero x := by
   have zW := natEq (sum_zero (Γ := Γ) w x)
-  have zX := natEq (sum_zero (Γ := Γ) (w * X) x)
-  have zXX := natEq (sum_zero (Γ := Γ) (w * (X * X)) x)
-  simp only [Q.mk_zero, map_zero] at zW zX zXX
+  simp only [Q.mk_zero, map_zero] at zW
   refine nle_of_comb 0 ?_ nn_zero
   simp only [ZT.toZ_mul, ZT.toZ_sub, ZT.toZ_ofNat, Q.mk_mul, map_mul, zsumw_zero]
-  rw [zW, zX, zXX]
-  ring
+  rw [zW, ew_zero, ew_zero]; ring
 
 theorem dinv_step {q p D J x : PTm n} (hD : Γ ⊢[PRAAx] inst2 cof J x * inst2 dn J x ≐ D)
     (hR : Γ ⊢[PRAAx] remF q p (zinst cs J x) (zinst sn J x) (inst2 dn J x) (inst2 X J x))
     (ih : Γ ⊢[PRAAx] DInv w X cof cs sn q p D J x) :
     Γ ⊢[PRAAx] DInv w X cof cs sn q p D (succ J) x := by
-  have eD := natEq hD
-  have sW := natEq (sum_succ' (Γ := Γ) w J x)
-  have sX₀ := sum_succ' (Γ := Γ) (w * X) J x
-  rw [inst2_mul'] at sX₀
-  have sX := natEq sX₀
-  have sXX₀ := sum_succ' (Γ := Γ) (w * (X * X)) J x
-  rw [inst2_mul', inst2_mul'] at sXX₀
-  have sXX := natEq sXX₀
+  have eD : (𝔟 (inst2 cof J x) * 𝔟 (inst2 dn J x) : Groth (Q Γ)) = 𝔟 D := by
+    simpa only [Q.mk_mul, map_mul] using natEq hD
+  have sW : (𝔟 (Wt w (succ J) x) : Groth (Q Γ)) = 𝔟 (Wt w J x) + 𝔟 (inst2 w J x) := by
+    simpa only [Q.mk_add, map_add] using natEq (sum_succ' (Γ := Γ) w J x)
+  have sX := ew_succ (Γ := Γ) w X J x
+  have sXX : (𝔟 (Ew w (X * X) (succ J) x) : Groth (Q Γ)) =
+      𝔟 (Ew w (X * X) J x) + 𝔟 (inst2 w J x) * (𝔟 (inst2 X J x) * 𝔟 (inst2 X J x)) := by
+    rw [ew_succ]; simp only [inst2_mul', Q.mk_mul, map_mul]
   have sC := zsumw_succ (Γ := Γ) (w * cof) cs J x
   have sS := zsumw_succ (Γ := Γ) (w * cof) sn J x
   rw [inst2_mul'] at sC sS
-  simp only [Q.mk_add, Q.mk_mul, map_add, map_mul] at eD sW sX sXX sC sS
+  simp only [Q.mk_mul, map_mul] at sC sS
   refine nle_of (nle_add ih (nle_scale (inst2 w J x * inst2 cof J x) hR)) ?_ ?_ ?_
   · simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_sub, ZT.toZ_ofNat, Q.mk_add, Q.mk_mul, map_add, map_mul]
-    linear_combination (𝔟 q * 𝔟 q + 𝔟 q * 𝔟 q) * sC - (𝔟 q * 𝔟 q + 𝔟 q * 𝔟 q) * 𝔟 D * sW +
-      (𝔟 q * 𝔟 q + 𝔟 q * 𝔟 q) * 𝔟 (inst2 w J x) * eD
+    rw [sC, sW, ← eD]; ring
   · simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_sub, ZT.toZ_ofNat, Q.mk_add, Q.mk_mul, map_add, map_mul]
-    linear_combination (𝔟 q + 𝔟 q) * 𝔟 q * sS - (𝔟 q + 𝔟 q) * 𝔟 p * 𝔟 D * sX +
-      (𝔟 q + 𝔟 q) * 𝔟 p * 𝔟 (inst2 w J x) * 𝔟 (inst2 X J x) * eD
+    rw [sS, sX, ← eD]; ring
   · refine le_of_comb 0 ?_ nn_zero
     simp only [Q.mk_add, Q.mk_mul, map_add, map_mul]
-    linear_combination 𝔟 p * 𝔟 p * 𝔟 D * sXX -
-      𝔟 p * 𝔟 p * 𝔟 (inst2 w J x) * 𝔟 (inst2 X J x) * 𝔟 (inst2 X J x) * eD
+    rw [sXX, ← eD]; ring
 
 theorem dinv_all {q p D N x : PTm n}
     (hD : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
@@ -219,13 +196,7 @@ theorem char_derivative_of {q p D N x : PTm n}
       remF (Syn.shift q) (Syn.shift p) (zinst cs (var 0) (Syn.shift x)) (zinst sn (var 0) (Syn.shift x))
         (inst2 dn (var 0) (Syn.shift x)) (inst2 X (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] DInv w X cof cs sn q p D N x := by
-  have h := Prf.allE N (dinv_all w X cof cs sn dn hD hR)
-  have e : (le (var 0) (Syn.shift N) ⟶
-        DInv w X cof cs sn (Syn.shift q) (Syn.shift p) (Syn.shift D) (var 0) (Syn.shift x)).subst
-        (Syn.inst N) = (le N N ⟶ DInv w X cof cs sn q p D N x) := by
-    simp
-  rw [e] at h
-  exact Prf.impE h (le_refl N)
+  ipra_elim (dinv_all w X cof cs sn dn hD hR) at N with [le_refl N]
 
 /-- `thm:char-derivative` for the unit-circle names at the stage `n = k + 1`: if on the outcomes `i < N` the
 bodies `cs`, `sn`, `dn` are the numerators and the denominator of `cos_n (p X_i/q)`, `sin_n (p X_i/q)` and
@@ -251,14 +222,10 @@ theorem char_derivative {q p k D N x : PTm n}
   have r := cayley_remainder (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (Syn.shift q)
     (Syn.shift p * inst2 X (var 0) (Syn.shift x)) (Syn.shift k)
   refine nle_of r ?_ ?_ ?_
-  · simp only [ZT.toZ_mul, ZT.toZ_sub, ZT.toZ_ofNat]
-    rw [c, d]
-  · simp only [ZT.toZ_mul, ZT.toZ_sub, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-    rw [s, d]
+  · simp only [ZT.toZ_mul, ZT.toZ_sub, ZT.toZ_ofNat, c, d]
+  · simp only [ZT.toZ_mul, ZT.toZ_sub, ZT.toZ_ofNat, Q.mk_mul, map_mul, s, d]
   · refine le_of_comb 0 ?_ nn_zero
-    simp only [Q.mk_mul, map_mul]
-    rw [d]
-    ring
+    simp only [Q.mk_mul, map_mul, d]; ring
 
 end Remainder
 
