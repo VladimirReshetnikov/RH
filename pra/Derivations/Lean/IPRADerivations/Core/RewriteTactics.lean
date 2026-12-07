@@ -176,7 +176,7 @@ private def mkAddN (e : Expr) : Nat → MetaM Expr
 private def mkBVarFin (nBase : Expr) (depth j : Nat) : MetaM Expr := do
   let effN ← mkAddN nBase depth
   let finTy := mkApp (mkConst ``Fin) effN
-  mkAppOptM ``OfNat.ofNat #[some finTy, some (mkNatLit j), none]
+  mkAppOptM ``OfNat.ofNat #[some finTy, some (mkRawNatLit j), none]
 
 private partial def materialize (k : Nat) (t : Tmpl) (depth : Nat := 0) : MetaM Expr := do
   let effK ← mkAddN (mkNatLit k) depth
@@ -186,7 +186,7 @@ private partial def materialize (k : Nat) (t : Tmpl) (depth : Nat := 0) : MetaM 
   match t with
   | .slot idx =>
     let finTy := mkApp (mkConst ``Fin) effK
-    let jFin ← mkAppOptM ``OfNat.ofNat #[some finTy, some (mkNatLit idx), none]
+    let jFin ← mkAppOptM ``OfNat.ofNat #[some finTy, some (mkRawNatLit idx), none]
     mkAppOptM ``LeanProofs.ConciseIPRA.Syn.var
       #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some effK, some jFin]
   | .bvar idx =>

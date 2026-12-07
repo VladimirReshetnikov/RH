@@ -228,6 +228,11 @@ theorem rw_app_vec_and_zt {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n) (z : 
   ipra_rw [h] at raw
   exact raw
 
+theorem rw_five_slots {n : ℕ} {Γ : List (Fm PTm n)} (a b c d e : PTm n)
+    (h : Γ ⊢[PRAAx] a ≐ e) :
+    Γ ⊢[PRAAx] (a + b + c + d) ≐ (e + b + c + d) := by
+  ipra_rw [h]
+
 /-! ## `ipra_congr!`: positive tests -/
 
 theorem congr_bang_with_eqs {n : ℕ} {Γ : List (Fm PTm n)} (a a' b b' c : PTm n)
