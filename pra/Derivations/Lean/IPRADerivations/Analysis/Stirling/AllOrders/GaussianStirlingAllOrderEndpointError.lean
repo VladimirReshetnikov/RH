@@ -87,7 +87,6 @@ theorem numerator_factor (m : ℕ) (hm : 0<m) (p M : PTm n) :
 
 theorem endpoint_upper (m : ℕ) (hm : 0<m) (p M : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hp : Γ ⊢[PRAAx] le p M) :
     Γ ⊢[PRAAx] rationalLE (sample (m+1) p M) (fraction (num (endpointCoefficient m)*(p*p)) (radiusDenominator m M)) := by
-  let A := num (endpointCoefficient m)*(p*p)
   let D := denominator (m+1) M
   let E := radiusDenominator m M
   let W := pw M (num (2*m))

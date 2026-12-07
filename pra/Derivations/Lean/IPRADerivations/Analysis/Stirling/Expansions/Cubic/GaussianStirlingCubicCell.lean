@@ -66,7 +66,6 @@ private theorem raise (a : PTm n) : Γ ⊢[PRAAx] pw a (num 4) ≐ fourth a := b
 private theorem partial_two (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] partialSum a b two ≐ qadd (firstTerm a b) (secondTerm a b) := by
   let t := two*a+b
-  let w := denominatorSquare a b
   have hw := square_positive a b hb
   have e0 : Γ ⊢[PRAAx] term a b zero ≐ firstTerm a b := by
     unfold term firstTerm

@@ -70,7 +70,6 @@ theorem rate_at (a b x K p : PTm n) (h : Γ ⊢[PRAAx] translatedRate a b x K) :
 theorem integer_rate_at (i x p : PTm n) : Γ ⊢[PRAAx]
     distanceBounded (translatedPoint i one p) (ap2 I p x) two (unit p) := by
   let j := shifted i one (steps p)
-  let W := unit p
   have late : Γ ⊢[PRAAx] le (GaussianStirlingIntegerLimit.index p) j := by
     dsimp [j,shifted,steps]
     ipra_le 𝔞 i+1
@@ -154,7 +153,6 @@ private theorem observations (a b x K p : PTm n) (hs : Γ ⊢[PRAAx] source a b)
         (fstT (ap2 constantF p (finalUpper a b))) (K+num 14) (unit p) := by
   let N := GaussianStirlingIntegerLimit.index p
   let X := GaussianStirlingTelescopeName.endpointData (steps p) a b
-  let Y := limitRemainderData a b x
   let L := firstTerm a b
   let U := upperCap N a b
   let F := finalUpper a b

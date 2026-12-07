@@ -110,7 +110,6 @@ theorem sample_distance (p q : PTm n) (h : Γ ⊢[PRAAx] integerTailContract) :
 theorem name_regular (x : PTm n) (h : Γ ⊢[PRAAx] integerTailContract) : Γ ⊢[PRAAx] pointCN nameF x := by
   ipra_enter with [hs := h]
   let X := Syn.shift (Syn.shift x)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   exact distance_congr (name_at (var 1) X).eqSymm (name_at (var 0) X).eqSymm (.eqRefl _) (.eqRefl _)
     (sample_distance (var 1) (var 0) hs)
 

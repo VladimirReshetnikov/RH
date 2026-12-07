@@ -46,7 +46,6 @@ theorem shifted_source (X Y D sign R M j : PTm n) (h : Γ ⊢[PRAAx] source X Y 
   let A := realNumerator X D M j
   let B := M*Y
   let E := M*D
-  let z := argument X Y D sign
   let w := argument A B E sign
   have he : Γ ⊢[PRAAx] le one E := positive_product _ _ hM h.andE₁.andE₂
   have hx := le_trans h.andE₁.andE₁.andE₁ (le_add_right X (zero*D))

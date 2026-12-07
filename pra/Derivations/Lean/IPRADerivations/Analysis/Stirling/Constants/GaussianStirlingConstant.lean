@@ -118,7 +118,6 @@ theorem doubled_lower (p x : PTm n) :
   let t := inputClock p x
   let A := piNumerator t
   let B := piDenominator t
-  let q := ap2 doubledPiF p (doubledPiData x)
   have hp := doubled_fraction_denominator (Γ := Γ) p x
   have order : Γ ⊢[PRAAx] le (B*one) (A*two) := by ipra_le sl (pi_fraction_lower t x) + 𝔞 A
   have hq := GaussianRationalHorner.scalar_congr (congrFst (doubled_read p x)).eqSymm (.eqRefl _) (.eqRefl _)

@@ -171,7 +171,6 @@ theorem synthetic_prefix (C z y N k : PTm n) (hk : Γ ⊢[PRAAx] le k N) : Γ �
     · exact .impI (prefix_zero C z y N)
     · refine .impI ?_
       let I := prefixLaw (Syn.shift C) (Syn.shift z) (Syn.shift y) (Syn.shift N) (var 0)
-      let Δ := le (succ (var 0)) (Syn.shift N) :: I :: Γ.map Fm.shift
       exact prefix_step _ _ _ _ _ (Prf.hyp0 (Ax := PRAAx) (Γ := I :: Γ.map Fm.shift))
         (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
   have rule : Γ ⊢[PRAAx] prefixLaw C z y N k := by

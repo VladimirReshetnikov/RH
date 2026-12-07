@@ -50,7 +50,6 @@ theorem imaginary_cross_at (f g : PR 2) (x y p q : PTm n) (h : Γ ⊢[PRAAx] cro
 theorem imaginary_cross (f g : PR 2) (x y : PTm n) (h : Γ ⊢[PRAAx] crossEquivalent f g x y) :
     Γ ⊢[PRAAx] crossEquivalent (imaginaryF f) (imaginaryF g) x y := by
   ipra_enter with [h' := h] using [GaussianNameEquivalence.subst_crossEquivalent]
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   let a := Syn.shift (Syn.shift x)
   let b := Syn.shift (Syn.shift y)
   exact imaginary_cross_at f g a b (var 1) (var 0) h'
@@ -68,10 +67,6 @@ def sineCost (f g : PR 2) (R S x y : PTm n) : PTm n := sineBudget f R x+two+sine
 private theorem sine_value_error (f g : PR 2) (R S x y p : PTm n)
     (hf : Γ ⊢[PRAAx] input f R x) (hg : Γ ⊢[PRAAx] input g S y) (h : Γ ⊢[PRAAx] crossEquivalent f g x y) :
     Γ ⊢[PRAAx] distanceBounded (sineValue f R x p) (sineValue g S y p) (sineCost f g R S x y) (unit (clock p)) := by
-  let F := sineF (imaginaryF f)
-  let G := sineF (imaginaryF g)
-  let a := sineData (imaginaryF f) R x
-  let b := sineData (imaginaryF g) S y
   let t := clock p
   have hp := unit_positive (Γ := Γ) t
   have e := sine_proper (imaginaryF f) (imaginaryF g) R S x y

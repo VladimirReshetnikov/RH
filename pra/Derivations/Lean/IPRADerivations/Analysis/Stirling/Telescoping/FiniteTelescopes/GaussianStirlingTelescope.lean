@@ -62,7 +62,6 @@ theorem rows_from_recurrence (N a b : PTm n) (h : Γ ⊢[PRAAx] source a b)
   ipra_enter [hin] with [hs := h]
   let X := Syn.shift a
   let Y := Syn.shift b
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   exact recurrence _ _ (shifted_source X Y (var 0) hs)
 
 def sampleData (p a b : PTm n) : PTm n := pairT p (pairT a b)

@@ -129,7 +129,6 @@ theorem all_coefficients (step : PR 3) (C N p q j : PTm n)
           simp only [invariant_formula,subst_invariant,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
           refine .impI ?_
           let I := invariant step (Syn.shift C) (Syn.shift N) (Syn.shift p) (Syn.shift q) (var 0)
-          let Δ := le (succ (var 0)) (Syn.shift N) :: I :: Γ.map Fm.shift
           exact coefficient_step _ _ _ _ _ _ hRD'.wk.wk hC'.wk.wk hm'.wk.wk hN'.wk.wk hp'.wk.wk hpq'.wk.wk
             Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))))
   have rule : Γ ⊢[PRAAx] invariant step C N p q j := by

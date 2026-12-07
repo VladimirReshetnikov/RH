@@ -30,7 +30,6 @@ theorem quarter_at (p z R D : PTm n)
     (hs : Γ ⊢[PRAAx] le (num 8*R) D) (hp : Γ ⊢[PRAAx] le (num 4) p) :
     Γ ⊢[PRAAx] bounded (point p z R D) one (num 4) := by
   let U := unit p
-  let V := D*D*U
   let W := ofGaussian z D
   have hu := unit_positive (Γ := Γ) p
   have hd := h.andE₁

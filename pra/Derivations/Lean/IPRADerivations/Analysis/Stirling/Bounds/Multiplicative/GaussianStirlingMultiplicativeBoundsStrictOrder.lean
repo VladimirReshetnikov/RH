@@ -61,7 +61,6 @@ theorem real_antisymmetry (f g : PR 2) (x y : PTm n)
     Γ ⊢[PRAAx] crossEquivalent f g x y := by
   ipra_enter with [fs := hf, gs := hg, fg := hfg, gf := hgf]
   let sh (s : PTm n) := Syn.shift (Syn.shift s)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   exact antisymmetry_at f g (sh x) (sh y) (var 1) (var 0) fs gs fg gf
 
 theorem strict_exponential_order (f g : PR 2) (x y : PTm n)

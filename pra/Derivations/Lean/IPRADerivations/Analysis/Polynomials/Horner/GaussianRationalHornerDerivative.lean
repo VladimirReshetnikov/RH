@@ -99,7 +99,6 @@ private theorem room_step (C R k : PTm n) (ih : Γ ⊢[PRAAx] room C R k) :
     Γ ⊢[PRAAx] room C R (succ k) := by
   let S := size C R k
   let V := variation C R k
-  let T := size C (succ R) k
   let a := GaussianRationalVariableHornerBudget.coefficient C k
   have gain : Γ ⊢[PRAAx] le S (S+V) := le_add_right S V
   have raw : Γ ⊢[PRAAx] le (R*(S+V)+S+a) (R*(S+V)+(S+V)+a) :=

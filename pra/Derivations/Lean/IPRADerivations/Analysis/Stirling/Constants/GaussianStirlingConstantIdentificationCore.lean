@@ -72,7 +72,6 @@ private theorem base_six (p : PTm n) : Γ ⊢[PRAAx] le (num 6) (base p) := by
 private theorem cofinal_integer (p i y : PTm n)
     (hi : Γ ⊢[PRAAx] le (GaussianStirlingIntegerLimit.index p) i) :
     Γ ⊢[PRAAx] distanceBounded (ap2 AF p (nameData i one)) (ap2 LF p y) two (unit p) := by
-  let U := unit p
   have hu := unit_positive (Γ := Γ) p
   have h := GaussianStirlingIntegerLimit.later_integer_distance p p i hi integer_tail_contract
   apply distance_symmetric _ _ _ _ hu

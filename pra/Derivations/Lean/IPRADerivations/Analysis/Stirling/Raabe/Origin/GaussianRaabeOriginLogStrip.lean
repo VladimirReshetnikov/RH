@@ -76,8 +76,6 @@ def lowerCost (h : PTm n) : PTm n := GaussianRaabeDyadicPrimitive.cost h+two
 private theorem lower_primitive (p h N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] bounded (primitive p (one*N) (unit h*N)) (lowerCost h) (unit h) := by
   let D := unit h
-  let U := unit p
-  let K := GaussianRaabeDyadicPrimitive.cost h
   have hd := unit_positive (Γ := Γ) h
   have hu := unit_positive (Γ := Γ) p
   have hdu := positive_product _ _ hd hu

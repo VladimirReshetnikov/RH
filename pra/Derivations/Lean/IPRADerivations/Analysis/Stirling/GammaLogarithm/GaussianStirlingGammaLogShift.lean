@@ -63,7 +63,6 @@ theorem log_gamma_increment (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] crossEquivalent logGammaF (addF H logGammaF) (logGammaData (a+b) b)
       (addData (hd a b) (logGammaData a b)) := by
   let x := gammaData a b
-  let v := gammaData (a+b) b
   let c := fraction a b
   let y := gammaRetimedData a b
   let w := gammaRetimedData (a+b) b

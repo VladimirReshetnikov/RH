@@ -73,7 +73,6 @@ private theorem constants_cancel (N : PTm n) : Γ ⊢[PRAAx] crossEquivalent (mu
 private theorem constants_cancel_reverse (N : PTm n) : Γ ⊢[PRAAx] crossEquivalent (multiplyF C C) C
     (multiplyData C C (reciprocalModulus N) (M N)) (qone : PTm n) := by
   let a := M N
-  let b := I N
   let c := reciprocalModulus N
   have e := (GaussianRationalPowerAlgebra.qmul_commutative (Γ := Γ) c a).eqTrans
     ((GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) (reciprocal_fraction N).eqSymm).eqTrans (reciprocal_unit N))

@@ -80,10 +80,6 @@ theorem raw_root_error_at (p k J z : PTm n) (hk : Γ ⊢[PRAAx] le k J) :
     Γ ⊢[PRAAx] distanceBounded
       (ap2 (sineF GaussianArctangentDivisionAngles.nameF) p (exactSineData k (modulus J) z))
       (sineSample p k J z) (num 7) (unit p) := by
-  let f := sineF GaussianArctangentDivisionAngles.nameF
-  let g := sineProjectionF inverseF
-  let x := exactSineData k (modulus J) z
-  let y := GaussianArctangentNamedCayley.data (inverseData k J z)
   have eq := original_sine_projection_cross k J z hk
   have same := cross_diagonal_at p eq
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)

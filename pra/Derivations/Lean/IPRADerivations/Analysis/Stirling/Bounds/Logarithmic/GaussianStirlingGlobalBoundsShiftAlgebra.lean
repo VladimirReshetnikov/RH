@@ -143,7 +143,6 @@ private theorem original_error (i r b p : PTm n) (hi : Γ ⊢[PRAAx] le one i) (
   let h := ap2 logGammaF p (logGammaData i one)
   let l := ap2 logXF p (logXData i one)
   let t := ap2 logF p (ratioData i r b)
-  let U := unit p
   have hp := unit_positive (Γ := Γ) p
   have sj : Γ ⊢[PRAAx] source j b := .andI (shifted_positive _ _ _ hi hb) hb
   have si : Γ ⊢[PRAAx] source i one := .andI hi (le_refl one)
@@ -164,8 +163,6 @@ private theorem split_error (i r b p : PTm n) (hi : Γ ⊢[PRAAx] le one i) (hb 
   let j := shiftedNumerator i r b
   let c := positiveFraction r b
   let k := offset j b
-  let l := ap2 logXF p (logXData i one)
-  let t := ap2 logF p (ratioData i r b)
   let U := unit p
   have hp := unit_positive (Γ := Γ) p
   have hi' : Γ ⊢[PRAAx] source i one := .andI hi (le_refl one)

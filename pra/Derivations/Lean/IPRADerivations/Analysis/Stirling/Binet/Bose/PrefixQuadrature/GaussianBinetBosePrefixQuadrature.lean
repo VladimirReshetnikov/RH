@@ -55,7 +55,6 @@ theorem point_error_late (s p N X Y D sign A B T E : PTm n)
       (cost D T E) (unit s) := by
   let x := atanData X Y D sign A B
   let y := reciprocalData A B
-  let u := ap2 Atan p x
   let v := ap2 reciprocalF p y
   let w := Literal (clock p N A B) N A B
   have hp := unit_positive (Γ := Γ) s

@@ -43,7 +43,6 @@ local notation "D" => GaussianArctangentDivisionAngles.nameF
 private theorem divided_sine_at (p r m x : PTm n) (h : Γ ⊢[PRAAx] source r m) :
     Γ ⊢[PRAAx] upper (fstT (coefficient r m)) (fstT (sineSample p r m x)) two (unit p) := by
   let a := coefficient r m
-  let U := unit p
   let d := exactSineData r m x
   have hp := unit_positive (Γ := Γ) p
   have raw := upper_congr (congrFst (constant_at p a)) (.eqRefl _) (.eqRefl _) (.eqRefl _)

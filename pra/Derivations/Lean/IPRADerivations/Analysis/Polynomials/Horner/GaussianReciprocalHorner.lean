@@ -249,7 +249,6 @@ theorem prefix_identity (C z w N k : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ suc
     · exact .impI (prefix_zero C z w N hC.wk)
     · refine .impI ?_
       let I := prefixLaw (Syn.shift C) (Syn.shift z) (Syn.shift w) (Syn.shift N) (var 0)
-      let Δ := le (succ (var 0)) (Syn.shift N) :: I :: Γ.map Fm.shift
       exact prefix_step _ _ _ _ _ Prf.hyp0 invShift.wk.wk (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
   have rule : Γ ⊢[PRAAx] prefixLaw C z w N k := by
     simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE k all

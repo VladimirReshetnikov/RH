@@ -58,7 +58,6 @@ theorem prefactor_small (f : PR 2) (N x p R K : PTm n)
     (h : Γ ⊢[PRAAx] observationBound f x (num 4*R) (multiple R K)) :
     Γ ⊢[PRAAx] distanceBounded (ap2 (nameF f) p (data f N x)) qone (num 8*(R*R)) (squareDenominator R K) := by
   let M := multiple R K
-  let D := squareDenominator R K
   have hM := multiple_positive (Γ := Γ) R K
   have hD := denominator_positive (Γ := Γ) R K
   have h2D := positive_product _ _ (le_succ_self one) hD

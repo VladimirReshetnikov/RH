@@ -54,7 +54,6 @@ theorem equal_ratio (p q A B C D : PTm n) (hA : Γ ⊢[PRAAx] source A B)
 theorem scaled_to_original (p N A D : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (h : Γ ⊢[PRAAx] source A D) :
     Γ ⊢[PRAAx] distanceBounded (primitive p (A*N) (D*N)) (primitive p A D) (two*A) (D*unit p) := by
-  let U := unit p
   have hu := unit_positive (Γ := Γ) p
   have ha := positive_product A N h.andE₁ hN
   have hd := positive_product D N h.andE₂ hN

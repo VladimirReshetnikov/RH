@@ -52,7 +52,6 @@ theorem group_distinct_at (test : PTm 3) (P M data g i j : PTm n) (h : Γ ⊢[PR
     (hj : Γ ⊢[PRAAx] lt j (length (group test P M data g))) (hij : Γ ⊢[PRAAx] lt i j) :
     Γ ⊢[PRAAx] neg (valueEqual (abscissa (group test P M data g) j) (abscissa (group test P M data g) i) ⋏
       valueEqual (ordinate (group test P M data g) j) (ordinate (group test P M data g) i)) := by
-  let G := group test P M data g
   let I := indices test P M data g
   have size := group_length (Γ := Γ) test P M data g
   have bi := lt_congr (.eqRefl i) size hi

@@ -96,7 +96,6 @@ theorem tag_inside (t A C E T : PTm n) (hE : Γ ⊢[PRAAx] le one E) (hT : Γ �
 theorem translated_value (t : PTm n) (hB : Γ ⊢[PRAAx] le one (sndT t))
     (h : Γ ⊢[PRAAx] le (sndT t) (fstT t)) :
     Γ ⊢[PRAAx] qsub (value t) (fraction one one) ≐ fraction (tagNumerator t) (sndT t) := by
-  let a := fstT t
   let b := sndT t
   let u := tagNumerator t
   let c : PTm n := fraction one one

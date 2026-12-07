@@ -67,7 +67,6 @@ theorem sine_recode (u : PTm n) :
 theorem sine_bound (u A : PTm n) (hu : Γ ⊢[PRAAx] bounded u A one) :
     Γ ⊢[PRAAx] bounded (sine u) A one := by
   let a := rawGaussian u
-  let E := rawDen u
   let hE := raw_den_positive (Γ := Γ) u
   have m : Γ ⊢[PRAAx] le (normSq (native (im a))) (normSq a) := by
     refine le_of_eq_add (d := normSq (native (re a))) ?_

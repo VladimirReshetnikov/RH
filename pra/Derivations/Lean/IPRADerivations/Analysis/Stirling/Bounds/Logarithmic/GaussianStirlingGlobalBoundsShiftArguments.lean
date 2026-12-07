@@ -92,7 +92,6 @@ theorem shifted_log (i r b : PTm n) (hi : Γ ⊢[PRAAx] le one i) (hb : Γ ⊢[P
   let d := ratioData i r b
   let v := logXData i one
   let h := GaussianPositiveRationalLogarithm.data i one
-  let o := GaussianPositiveRationalLogarithm.data (i*z) (one*(b*i))
   have hz : Γ ⊢[PRAAx] source z b := .andI (shifted_positive _ _ _ hi hb) hb
   have hx : Γ ⊢[PRAAx] source i one := .andI hi (le_refl one)
   have hd : Γ ⊢[PRAAx] source z (b*i) := .andI hz.andE₁ (positive_product _ _ hb hi)

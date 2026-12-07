@@ -42,7 +42,6 @@ local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
 theorem endpoint_bound (p C E : PTm n) (hE : Γ ⊢[PRAAx] le one E) :
     Γ ⊢[PRAAx] bounded (endpointDifference zero C E p) (num 3) one := by
   let b := observation C E p
-  let U := unit p
   have hu := unit_positive (Γ := Γ) p
   have conc : Γ ⊢[PRAAx] bounded b two one :=
     bounded_radius_mono _ _ _ _ _ hu (le_refl one) (by ipra_le sl hu)

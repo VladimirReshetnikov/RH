@@ -137,7 +137,6 @@ theorem inverse_gap_of_samples (i j m N p A B e f : PTm n)
     Γ ⊢[PRAAx] le (mesh p) ((num 4*m)*monus j i) := by
   let M := mesh p
   let a := sndT (nativeValue i M)
-  let b := sndT (nativeValue j M)
   let K := fraction N m
   let D := monus j i
   let C := num 4*(e+f)

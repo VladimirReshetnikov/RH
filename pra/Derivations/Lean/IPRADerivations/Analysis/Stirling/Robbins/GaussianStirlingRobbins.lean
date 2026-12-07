@@ -100,7 +100,6 @@ private theorem observed_lower (a b x K p : PTm n) (hs : Γ ⊢[PRAAx] source a 
   let F := finalLower a b
   let M := lowerCap N a b
   let X := GaussianStirlingTelescopeName.endpointData (steps p) a b
-  let Y := limitRemainderData a b x
   let P := unit p
   have hp := unit_positive (Γ := Γ) p
   have den := positive_product _ _ hp hp

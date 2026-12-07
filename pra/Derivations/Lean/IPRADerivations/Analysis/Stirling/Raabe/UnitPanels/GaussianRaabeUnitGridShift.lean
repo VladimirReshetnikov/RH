@@ -66,7 +66,6 @@ private theorem shift_at (j p N A D : PTm n) :
     Γ ⊢[PRAAx] inst2 shiftBody j (shiftData p N A D) ≐ deviation p N (A+j*D) D := by
   let x := shiftData p N A D
   let y := pairT N (pairT A D)
-  let z := sndT (sndT x)
   have e : Γ ⊢[PRAAx] sndT x ≐ y := snd_pair p y
   have f := (congrSnd e).eqTrans (snd_pair N (pairT A D))
   have ea := (congrFst f).eqTrans (fst_pair A D)

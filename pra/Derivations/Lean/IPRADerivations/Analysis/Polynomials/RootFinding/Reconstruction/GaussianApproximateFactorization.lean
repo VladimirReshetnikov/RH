@@ -103,7 +103,6 @@ theorem backward_error_bound (step : PR 3) (C N p q k : PTm n)
     · exact .impI (errorBound_congr step C N p q (monus_zero N).eqSymm
         (terminal_error_bound step C N p q hC hm hN (le_trans hp hpq))).wk
     · refine .impI ?_
-      let I := backwardInvariant step (Syn.shift C) (Syn.shift N) (Syn.shift p) (Syn.shift q) (var 0)
       exact backward_error_step _ _ _ _ _ _ hRD'.wk.wk hC'.wk.wk hm'.wk.wk hN'.wk.wk hp'.wk.wk hpq'.wk.wk
         Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
   have rule : Γ ⊢[PRAAx] backwardInvariant step C N p q k := by

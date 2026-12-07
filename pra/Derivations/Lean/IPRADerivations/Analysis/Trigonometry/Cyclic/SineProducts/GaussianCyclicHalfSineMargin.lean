@@ -41,7 +41,6 @@ ipra_subst sineSample [exactSineData, two, one]
 
 private theorem chord_at (p d m x : PTm n) (h : Γ ⊢[PRAAx] source d m) :
     Γ ⊢[PRAAx] upper (fstT (coefficient d m)) (fstT (sineSample p d m x)) two (unit p) := by
-  let U := unit p
   let a := coefficient d m
   let d' := exactSineData d m x
   have hp := unit_positive (Γ := Γ) p

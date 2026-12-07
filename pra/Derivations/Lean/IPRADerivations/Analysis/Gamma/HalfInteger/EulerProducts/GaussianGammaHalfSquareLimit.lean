@@ -143,7 +143,6 @@ theorem scheduled_gamma_square (s : PTm n) :
   let D := coefficientDenominator one one N
   let U := unit s
   let V := unit t
-  let K : PTm n := squareConstant
   let P := leadingNumerator rateConstant D rateConstant D eulerBound gammaBound
   let Q := leadingDenominator D D
   let X := ap2 (squareF eulerF) t (squareData eulerF (eulerHalf N))

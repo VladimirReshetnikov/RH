@@ -131,7 +131,6 @@ theorem positive_scaling (A B D c d : PTm n) (hA : Γ ⊢[PRAAx] le one A)
   let v := normDen (d*D)
   let x := L (c*c) (d*d)
   let y := L a b
-  let z := L (c*c*a) (d*d*b)
   have h := log_source A B D hA hD
   have h' := log_source (c*A) (c*B) (d*D) (positive_product c A hc.andE₁ hA)
     (positive_product d D hc.andE₂ hD)

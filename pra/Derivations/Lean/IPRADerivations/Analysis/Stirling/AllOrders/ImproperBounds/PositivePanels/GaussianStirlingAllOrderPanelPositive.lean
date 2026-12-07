@@ -129,7 +129,6 @@ theorem first_panel_positive_lower (m : ℕ) (q A B S : PTm n)
     (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] rationalLE (panelFloor m q A B) (panel m q A B (S*num 8) zero) := by
   let M := S*num 8
-  let D := boundDenominator m q A B
   let c := fraction one M
   let w := rowFloor m q A B
   have h8 : Γ ⊢[PRAAx] le one (num 8 : PTm n) := by ipra_le 7

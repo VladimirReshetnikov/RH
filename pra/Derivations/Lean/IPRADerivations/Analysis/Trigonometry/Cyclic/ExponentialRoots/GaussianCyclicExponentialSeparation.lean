@@ -117,7 +117,6 @@ private theorem perturbed_chord (p r s d m x : PTm n) (hs : Γ ⊢[PRAAx] source
   let a := sample p s m x
   let b := sample p d m x
   let q := qsub (sample p r m x) a
-  let d₀ := GaussianCyclicRootChord.denominator m
   let U := unit p
   let H : PTm n := sampleRadius
   have hU := unit_positive (Γ := Γ) p

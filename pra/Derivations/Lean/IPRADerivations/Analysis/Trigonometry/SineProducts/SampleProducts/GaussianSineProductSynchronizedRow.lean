@@ -115,8 +115,6 @@ theorem sine_factor_error (d p : PTm n) (h : Γ ⊢[PRAAx] input nameF one d) :
       (qmul (ap2 nameF p d) (sincValue p d)) (FactorBudget d) (unit p) := by
   let g := GaussianNamedSinc.nameF nameF
   let y := GaussianNamedSinc.data nameF one d
-  let f := angleSineF
-  let x := sineData (imaginaryF nameF) one d
   have c := GaussianNamedSineSincFactorization.original_sine_factors nameF one d h
   have first := cross_diagonal_at p c
   have next := multiply_sample_error nameF g d y p h.andE₁ (GaussianNamedSinc.name_regular nameF one d h)

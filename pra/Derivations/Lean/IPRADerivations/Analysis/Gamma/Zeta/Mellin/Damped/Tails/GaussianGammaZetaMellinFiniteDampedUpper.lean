@@ -79,7 +79,6 @@ private theorem cell_majorant (i p M N z R B a C E H T : PTm n)
   let A := a*count+C*i
   let B₀ := E*count
   let x := data z B N (budget R H T N)
-  let t := grid i count a C E
   let K := coefficient R
   have hB := positive_product E count hE (positive_product C M hC hM)
   have ht : Γ ⊢[PRAAx] le B₀ A := le_trans (mul_le_mul_right count ha) (le_add_right _ _)

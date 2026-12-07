@@ -124,7 +124,6 @@ theorem tail_estimate (f : PTm 2) (x R K J : PTm n)
     (hJ : Γ ⊢[PRAAx] le K J) (hf : Γ ⊢[PRAAx] factorBounds f x (factorSize R) zero) :
     Γ ⊢[PRAAx] distanceBounded (qprod f J x) (qprod f K x) (unit (num 68*(R*R))*(num 32*(R*R))) K := by
   let G := unit (two*factorSize R)
-  let W := unit (num 68*(R*R))
   let C := factorSize R
   refine .orE (le_total (two*C) K) (tail_large f x R K J hK.wk Prf.hyp0 hJ.wk hf.wk) ?_
   have small : le K (two*C) :: Γ ⊢[PRAAx] le K (two*C) := Prf.hyp0

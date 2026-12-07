@@ -201,7 +201,6 @@ theorem power_residual (p r m x : PTm n) (h : Γ ⊢[PRAAx] source r m) :
   let F := GaussianBoundedIntegerExponentialStages.expF angleF
   let d := angleData r m x
   let c := sample p r m x
-  let d₁ := GaussianBoundedIntegerExponentialStages.expData m one fullTurnRadius d
   let dₘ := GaussianBoundedIntegerExponentialStages.expData m m fullTurnRadius d
   have hp := unit_positive (Γ := Γ) p
   have hi := angle_input r m x h

@@ -139,7 +139,6 @@ private theorem upper_slack_at (f : PR 2) (p q t x z : PTm n) (hf : Γ ⊢[PRAAx
   let P := unit p
   let Q := unit q
   let T := unit t
-  let V := unit (clock t)
   let a := ordinate (nameF f) p x
   let b := ordinate (nameF f) t x
   let c := GaussianArctangentNamedSlope.ordinate (clock t) one one

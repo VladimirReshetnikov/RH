@@ -75,7 +75,6 @@ theorem multiply_denominator (r x : PTm n) : Γ ⊢[PRAAx]
   let u := halfSquareData r
   let v := inverseIntegerDivisor r
   let z := naturalPoint (integerDivisor r)
-  let a := halfData r
   let b := integerData r
   have ha := half_regular (Γ := Γ) r
   have hb : Γ ⊢[PRAAx] pointCN G b := GaussianStirlingGammaLogarithm.gamma_regular _ _ (.andI (zero_lt_succ r) (le_refl one))

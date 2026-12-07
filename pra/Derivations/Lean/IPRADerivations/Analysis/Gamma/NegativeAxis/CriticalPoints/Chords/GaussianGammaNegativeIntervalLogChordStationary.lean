@@ -115,7 +115,6 @@ private theorem observation_slack (p q t a c b N W K E : PTm n) (ha : Γ ⊢[PRA
     Γ ⊢[PRAAx] upperSlack (fstT (qadd (margin a c b) (ap2 G p (lg a b N)))) (fstT (ap2 G q (lg c b N)))
       (rateNumerator K E p q) (rateDenominator E p q) (observationCost a c b N W+two) t := by
   let P := unit p
-  let Q := unit q
   let U := unit t
   let g := margin a c b
   let x := lg a b N

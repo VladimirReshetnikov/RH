@@ -147,7 +147,6 @@ theorem normalized_increment (V e h : PTm n) :
   let P := inversePower h e
   let X := value (slice V one (succ e)) e
   let Y := value (slice V zero (succ e)) e
-  let Z := value V (succ e)
   let s := reciprocal h
   have step : Γ ⊢[PRAAx] qmul s P ≐ inversePower h (succ e) :=
     (GaussianRationalPowerAlgebra.qmul_commutative s P).eqTrans (power_succ s e).eqSymm

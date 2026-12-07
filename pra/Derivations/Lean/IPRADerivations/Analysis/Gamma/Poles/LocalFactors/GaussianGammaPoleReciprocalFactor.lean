@@ -50,7 +50,6 @@ theorem original_P_linear_factor (h B j : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   let w := terminal h B j
   let R := succ j
   let P := GaussianGammaC7Name.nameF
-  let x := GaussianGammaC7Name.data z R B
   let y := GaussianGammaC7Name.data w two B
   let Y := GaussianGammaC7Name.data w (R+succ j) B
   let k := risingProduct z B (succ j)

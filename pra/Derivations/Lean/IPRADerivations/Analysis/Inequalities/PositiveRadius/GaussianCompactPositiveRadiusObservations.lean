@@ -105,9 +105,7 @@ private theorem original_slack (F G : PR 3) (p q t a C E L T x y : PTm n)
     (h : Γ ⊢[PRAAx] source F G a C E L T x y) : Γ ⊢[PRAAx]
     GaussianRationalSlackRemoval.slack (point F p a C E L T x) (radiusNumerator G p q a C E L T y)
       (radiusDenominator G p q a C E L T y) (num 3) t := by
-  let z := point F p a C E L T x
   let v := point G q a C E L T y
-  let D := GaussianEulerVerticalRealRadius.denominator v (unit q)
   have margin := companion_lower F G q a C E L T x y h
   have rows := GaussianCompactPositiveRadiusDominance.original_compact_bound F G t a C E L T x y h
   have comp := GaussianEulerVerticalShiftedRadius.enlarged_norm_after_shift _ _ v (unit q) two (unit t)

@@ -150,11 +150,9 @@ theorem normalize_residual (m e : ℕ) (U B M : PTm n) :
     Γ ⊢[PRAAx] multiply (fraction one M) (rawResidual m e U B M) ≐ residual m e U B M := by
   let s := fraction one M
   let a := rsum (panelBody (m-1)) M (prevInput e U B M)
-  let b := rsum (panelBody m) M (nextInput e U B M)
   let w := fullMass e U B M
   let c := signedMean (n := n) m
   let L := lowScalar (n := n) m
-  let K := highScalar (n := n) e
   have h : Γ ⊢[PRAAx] multiply s (multiply L (sub (multiply c w) a)) ≐
       multiply L (sub (multiply c (multiply s w)) (multiply s a)) :=
     (commute_scale _ _ _).eqTrans (multiply_congr (.eqRefl _) ((multiply_sub _ _ _).eqTrans
