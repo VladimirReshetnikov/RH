@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetWeightedExponentialRowRate
 open_ipra
 open GaussianBinetWeightedExponentialAlgebra (tagWeight)
 open GaussianBinetWeightedExponentialGrid (rowValue zero_observation)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianEulerDecayMesh (observation observation_numerator_congr)
 open GaussianEulerIntegrandName (decayF decayData decayPoint)
 open GaussianGammaCanonicalExponent (constantF constant_regular)

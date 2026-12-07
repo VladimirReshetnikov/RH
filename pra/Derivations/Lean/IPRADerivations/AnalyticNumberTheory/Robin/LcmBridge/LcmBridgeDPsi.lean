@@ -29,7 +29,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipSum (one_le_mul one_le_of_pos'
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipBound (lo_pow)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval
   (eb eb_spec exp_le c3 loN loD hiN hiD lo_mono lo_le_hi_any loD_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos (rr K1 pw_lit)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos (rr K1)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinUpperEnd (C1 D1)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval (k2)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialLower (prim prim_pos lcm_primorial)

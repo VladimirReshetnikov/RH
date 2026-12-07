@@ -29,7 +29,7 @@ open GaussianEuclideanDistanceName (fraction fraction_order fraction_represents)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalHorner (qzero positive_product)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open RationalArithmetic (add multiply negative)
 open RationalAlgebra (add_congr multiply_congr negative_congr multiply_commutative multiply_associative

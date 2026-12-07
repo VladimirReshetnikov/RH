@@ -20,7 +20,7 @@ open GaussianPositiveRationalLogarithm (data fraction logF sample source)
 open GaussianRaabeLogPrimitiveCell (fraction_bound primitive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (positive_product qmul)
-open GaussianRationalMetric (distanceBounded qsub)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

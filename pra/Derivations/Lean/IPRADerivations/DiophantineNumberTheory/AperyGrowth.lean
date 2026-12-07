@@ -26,7 +26,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.AperyGrowth
 open_ipra exports
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb congrGb)
 open LeanProofs.IPRA.DiophantineNumberTheory.AperyNumbers (apery apery_pos)
-open LeanProofs.IPRA.DiophantineNumberTheory.AperyRecurrence (gl cf bb bbB inst2_bb apery_bb apery_rec cube Pn)
+open LeanProofs.IPRA.DiophantineNumberTheory.AperyRecurrence (gl cf bb bbB inst2_bb apery_bb apery_rec cube)
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}

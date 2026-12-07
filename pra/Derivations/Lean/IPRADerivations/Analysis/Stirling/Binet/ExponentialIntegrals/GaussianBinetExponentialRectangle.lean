@@ -24,9 +24,7 @@ open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalFubini (row rowBody rowFirst rowSumBody columnFirst row_entry row_sum_at)
 open GaussianRationalHorner (qmul)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

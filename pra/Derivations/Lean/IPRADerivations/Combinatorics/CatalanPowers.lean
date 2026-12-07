@@ -38,7 +38,7 @@ open_ipra
 open LeanProofs.IPRA.Combinatorics.Bell (nth monus_monus monus_le')
 open LeanProofs.IPRA.Combinatorics.Stirling (build nth_build congrNth gle_above)
 open LeanProofs.IPRA.Combinatorics.Catalan (cat cat_zero)
-open LeanProofs.IPRA.Combinatorics.CatalanConvolution (convB inst2_conv segner)
+open LeanProofs.IPRA.Combinatorics.CatalanConvolution (inst2_conv segner)
 open LeanProofs.IPRA.Combinatorics.BellTouchardPower (pair_congr succ_monus_of_le le_of_lt_succ)
 open LeanProofs.IPRA.Combinatorics.LinearFactorTable (sum_lin)
 open LeanProofs.IPRA.Foundations.BoundedReflection (allB all_elim all_intro one_ne_zero)

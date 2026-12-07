@@ -20,7 +20,7 @@ open GaussianEulerPositivePowerChartImageCuts (data numeratorBody denominatorBod
 open GaussianEulerPositivePowerChartImageLattice (cutData)
 open GaussianEulerPositivePowerChartImageWeights (original_lattice_geometry original_block_width)
 open GaussianEulerPositivePowerChartImageRows (coarseBody coarseData fineData cost errorDenominator)
-open GaussianEulerPositivePowerChartImage (query reciprocalMargin)
+open GaussianEulerPositivePowerChartImage (reciprocalMargin)
 open GaussianEulerPositivePowerChart (majorant)
 open GaussianEulerPowerScalingCorrectedQuadrature (source correctedSum correctedCell correctedBody corrected_body_at)
 open GaussianEulerPowerScalingParameter (scaled)

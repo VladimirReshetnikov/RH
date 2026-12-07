@@ -44,7 +44,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Combinatorics.BellLogConcave
 
 open_ipra
-open LeanProofs.IPRA.Combinatorics.Binomial (binom bden)
+open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel binom_eq binom_zero' binom_self'
   pascal_at)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrBinom)
@@ -54,7 +54,7 @@ open LeanProofs.IPRA.Combinatorics.BellTriangle (binom_symm)
 open LeanProofs.IPRA.Combinatorics.CatalanBallot (binom_ratio)
 open LeanProofs.IPRA.Combinatorics.BellTouchardPower (le_of_lt_succ)
 open LeanProofs.IPRA.Combinatorics.CatalanPowers (shift_pair shift_succ monus_le_left)
-open LeanProofs.IPRA.Combinatorics.CoefficientLogConcave (Hyp bd rec_at coefficient_logconcave)
+open LeanProofs.IPRA.Combinatorics.CoefficientLogConcave (Hyp rec_at coefficient_logconcave)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (fact_pos eq_succ_pred)
 open LeanProofs.IPRA.Analysis.Products (fact)

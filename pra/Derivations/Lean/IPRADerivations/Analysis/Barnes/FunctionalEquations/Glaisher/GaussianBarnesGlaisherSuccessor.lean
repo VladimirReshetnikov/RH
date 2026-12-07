@@ -29,7 +29,7 @@ open GaussianNamedRateComposition (leadingNumerator leadingDenominator)
 open GaussianNameRingLaws (zeroF zero_fast negativeF negativeData negative_fast
   add_associative add_commutative multiply_commutative distributive add_negative)
 open GaussianNamedGammaHalfShift (add_cross constant_sum)
-open GaussianRationalHorner (qadd qzero positive_product)
+open GaussianRationalHorner (qzero positive_product)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianPositiveRationalLogarithm (baseF logF)
 

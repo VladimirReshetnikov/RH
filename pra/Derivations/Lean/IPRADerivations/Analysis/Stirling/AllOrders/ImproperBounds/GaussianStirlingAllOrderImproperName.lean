@@ -24,7 +24,7 @@ open GaussianRationalDistanceOrder
 open GaussianFastValueCut (regular)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent point_at)
-open GaussianValueNormalizerExtensionality (rawDiagonal normalized_names_equivalent)
+open GaussianValueNormalizerExtensionality (rawDiagonal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "T" => GaussianStirlingAllOrderPanelPartsNames.nameF

@@ -24,7 +24,7 @@ open GaussianNameRingLaws (oneF one_fast multiply_one multiply_associative multi
 open GaussianNamedGammaHalfShift (add_cross)
 open GaussianSineProductImaginaryCofinalDerivative (sineData)
 open GaussianSineProductImaginaryCoshIdentity (coshF coshData cosh_regular)
-open GaussianSineProductImaginaryHyperbolic (expF expData sinhF sinhData)
+open GaussianSineProductImaginaryHyperbolic (sinhF sinhData)
 open GaussianSineProductImaginaryLogDerivative (rationalReal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

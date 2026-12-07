@@ -14,12 +14,11 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaZetaMellinPoweredWindow
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianGammaIntegralCutoffs (etaDen eta_den_positive height top)
 open GaussianGammaZetaMellinDampedWindow (cutoff source rowSource clock)
 open GaussianGammaZetaMellinDampedWindowSchedule (gainBudget mesh mesh_positive
   gain_le_budget grid_le_mesh)
-open GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

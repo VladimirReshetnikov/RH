@@ -16,10 +16,10 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesGlaisherLogarithm
 
 open_ipra
-open ComplexLogarithmRemainder (normSq normSq_one oneCode)
+open ComplexLogarithmRemainder (normSq_one oneCode)
 open GaussianFiniteLogarithmTaylorRemainder (numerator denominator denominator_positive)
 open GaussianGammaCanonicalExponent (constantF)
-open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_refl)
+open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm)
 open GaussianNamedInverseRate (independentRate)
 open GaussianRightHalfPlaneLogarithmOffset (offset signedImag)
 open GaussianPositiveRationalLogarithm (logF data)

@@ -14,11 +14,11 @@ set_option maxHeartbeats 900000
 namespace LeanProofs.IPRA.Analysis.GaussianDigammaFirstBernoulliPanelSum
 
 open_ipra
-open GaussianDigammaFirstBernoulliPanel (reciprocalPart squarePart cubePart decomposed literal_row)
+open GaussianDigammaFirstBernoulliPanel (reciprocalPart squarePart cubePart literal_row)
 open GaussianStirlingAllOrderFirstPanel (base)
 open GaussianStirlingAllOrderKernel (offset offset_positive)
 open GaussianStirlingAllOrderPanelPartsFinite (weightBody weightAt weight_at parameters)
-open GaussianStirlingAllOrderPanelPartsRecurrence (fullMass panelMass)
+open GaussianStirlingAllOrderPanelPartsRecurrence (panelMass)
 open GaussianStirlingAllOrderPanelTail (panel panelData panelBody panel_row_at)
 open GaussianStirlingAllOrderReciprocalGridError (gridDen)
 open GaussianStirlingAllOrderDiscreteParts (sub)
@@ -26,7 +26,7 @@ open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianRationalHorner (positive_product)
 open RationalAlgebra (add_congr add_commutative multiply_congr multiply_add multiply_associative
   multiply_commutative multiply_negative negative_congr)
-open RationalArithmetic (add multiply negative)
+open RationalArithmetic (multiply)
 open RationalFiniteSum (sum term termwiseEq sum_ext canonical_equal)
 open RationalNonnegativePowers (fraction_congr fraction_multiply)
 open RationalNormalForm (normalize_well_formed)

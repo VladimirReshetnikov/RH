@@ -20,7 +20,7 @@ open GaussianDigammaBernoulliRecurrence
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
-open GaussianRationalMetric (distanceBounded qsub)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianStirlingNames (source)

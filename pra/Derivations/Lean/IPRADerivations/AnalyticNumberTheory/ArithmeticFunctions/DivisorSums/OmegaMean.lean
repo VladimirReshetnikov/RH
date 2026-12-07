@@ -24,7 +24,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.OmegaMean
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (RB)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (piB inst2_piB)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

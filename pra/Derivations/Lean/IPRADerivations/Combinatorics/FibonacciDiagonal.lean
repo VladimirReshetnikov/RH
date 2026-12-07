@@ -24,7 +24,7 @@ namespace LeanProofs.IPRA.Combinatorics.FibonacciDiagonal
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb congrGb gb_zero gb_pascal gb_above)
-open LeanProofs.IPRA.Combinatorics.Fibonacci (fib fibS fibS_zero fib_zero fibS_succ fib_succ subst_fibS)
+open LeanProofs.IPRA.Combinatorics.Fibonacci (fibS fibS_zero fib_zero fibS_succ fib_succ subst_fibS)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

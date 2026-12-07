@@ -18,17 +18,15 @@ open_ipra
 open GaussianCoefficientNameBounds (unit)
 open GaussianEulerPositivePowerChartCorrectedImage (fraction_sum)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (canonical ofGaussian_canonical qadd qadd_canonical qzero positive_product)
-open GaussianRationalMetric (qsub qsub_canonical)
+open GaussianRationalHorner (ofGaussian_canonical qadd positive_product)
+open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qzero_add)
 open GaussianStirlingDifferenceBrackets (observation_brackets)
 open GaussianStirlingNames (source)
-open GaussianStirlingOddSeries (partialSum partial_zero partial_succ term degree baseDenominator)
+open GaussianStirlingOddSeries (partialSum partial_zero partial_succ term degree)
 open GaussianStirlingRationalTelescopers (firstTerm geometricMain gap denominatorSquare numeratorSquare
-  fraction_same square_split gap_positive square_positive small_numeral_positive upperValue upper_den_positive)
-open GaussianStirlingTailComparison (point_add_order point_order_refl)
-open RationalArgmin (rationalLE rationalLE_congr)
-open RationalValueBounds (upper upper_congr upper_order_left)
+  fraction_same square_split gap_positive square_positive small_numeral_positive)
+open RationalValueBounds (upper upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

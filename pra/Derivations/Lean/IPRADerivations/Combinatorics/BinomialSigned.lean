@@ -27,10 +27,10 @@ namespace LeanProofs.IPRA.Combinatorics.BinomialSigned
 open_ipra
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_zero')
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrBinom congrPw)
+open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrBinom)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.Analysis.Chebyshev (ps₂)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (zero_ne_one' one_ne_zero' congrEqb')
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (zero_ne_one' congrEqb')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

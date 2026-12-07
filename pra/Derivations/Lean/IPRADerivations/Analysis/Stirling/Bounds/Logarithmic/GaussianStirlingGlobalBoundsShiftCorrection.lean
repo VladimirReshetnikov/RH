@@ -27,10 +27,10 @@ open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_r
 open GaussianRationalHorner (qzero qmul positive_product ofGaussian_represents represents represents_congr represents_rescale
   canonical_unique qmul_canonical qmul_represents)
 open GaussianRationalMetric (bounded distanceBounded qsub qsub_represents qsub_canonical)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_sum bounded_negative)
+open GaussianRationalReciprocal (bound_congr bounded_product bounded_negative)
 open GaussianRationalSyntheticDivision (qmul_congr rescale_to)
 open GaussianRationalPowerDifference (distance_refl_zero bounded_sum_one)
-open GaussianRootAlgebra (equal equal_of_values sub re_sub im_sub re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal_of_values sub re_sub im_sub re_mul im_mul re_scale im_scale re_one im_one)
 open GaussianStirlingGlobalBoundsShiftArguments (shiftedNumerator positiveFraction ratioData shifted_positive log_ratio_regular)
 open GaussianStirlingNames (offset point)
 open GaussianPositiveRationalLogarithm (fraction logF)

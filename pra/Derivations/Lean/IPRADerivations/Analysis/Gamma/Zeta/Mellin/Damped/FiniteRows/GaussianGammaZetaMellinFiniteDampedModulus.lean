@@ -15,14 +15,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaZetaMellinFiniteDampedModulus
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianCompactRiemannName (inside value sampledModulus evaluatorName nameData)
 open GaussianEulerCompactAdditivity (intervalSource)
 open GaussianFastValueCut (exponent query_budget)
 open GaussianGammaZetaMellinFiniteDampedEvaluator (rawBody rawData evaluatorF data evaluator_at raw_term_at subst_rawData subst_data)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 

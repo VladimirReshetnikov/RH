@@ -18,7 +18,6 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaZetaMellinFiniteDampedLower
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianEulerLowerPowerCoefficients (source)
 open GaussianEulerLowerTailLocalComparison (rightTime)

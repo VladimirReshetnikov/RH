@@ -20,7 +20,7 @@ open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianNameEquivalence (point_at)
 open GaussianNamedInverseRate (rate_at rateNumerator rateDenominator denominator_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRootApproximationWitness (pointBounds)
 

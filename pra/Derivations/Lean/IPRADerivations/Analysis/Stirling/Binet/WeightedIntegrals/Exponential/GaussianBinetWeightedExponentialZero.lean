@@ -24,7 +24,7 @@ open GaussianRationalFiniteSum (sum sum_congr_bounded termsEqual)
 open GaussianRationalHorner
   (represents qmul ofGaussian_represents ofGaussian_canonical canonical_unique represents_congr positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub qsub_represents qsub_canonical)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr rescale_to)
+open GaussianRationalSyntheticDivision (qmul_congr rescale_to)
 open GaussianRootAlgebra
   (sub equal_refl equal_of_values re_sub im_sub re_scale im_scale re_one im_one)
 

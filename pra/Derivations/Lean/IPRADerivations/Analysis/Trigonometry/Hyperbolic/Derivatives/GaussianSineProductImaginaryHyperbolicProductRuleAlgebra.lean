@@ -17,10 +17,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianSineProductImaginaryHyperbolicProduct
 
 open_ipra
 open GaussianPiRationalScale (point point_add point_bound)
-open GaussianNameArithmetic (sum_difference)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qadd qmul positive_product qmul_canonical)
-open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (product_difference bounded_sum_same)
 open GaussianRationalReciprocal (bounded_product bound_congr)

@@ -35,7 +35,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversion (aP aN inst3_aP inst3_aN mobius_inversion)
 open LeanProofs.IPRA.AnalyticNumberTheory.MangoldtMobius (lamF QLP QLN inst2_lamF row_lam_mob lambda_mobius)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam Lw)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

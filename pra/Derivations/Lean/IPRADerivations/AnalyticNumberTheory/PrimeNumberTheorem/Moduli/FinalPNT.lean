@@ -23,7 +23,7 @@ change of mesh `K → n` (`MeshChange.mesh_change`, error `π(n)⌊F/n⌋ ≤ 2F
 namespace LeanProofs.IPRA.AnalyticNumberTheory.FinalPNT
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB quo_anti)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S quo_anti)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U S_le_scaled)
 open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell clog_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (clog_ge two_le_of_pow_bound)

@@ -32,7 +32,7 @@ bound for every `R`.
 namespace LeanProofs.IPRA.DiophantineNumberTheory.KhinchinConvergence
 
 open_ipra exports
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.Foundations.IntervalCover
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
 

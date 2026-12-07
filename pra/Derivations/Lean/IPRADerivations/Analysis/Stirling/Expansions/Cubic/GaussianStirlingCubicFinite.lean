@@ -25,11 +25,11 @@ open GaussianStirlingCubicCell (cube cubicValue cubic_den_positive cellCorrectio
 open GaussianStirlingDifferenceBrackets (observation_brackets)
 open GaussianStirlingGlobalBoundsFinite (swap_suffix raw_first raw_step)
 open GaussianStirlingNames (source)
-open GaussianStirlingRationalTelescopers (geometricMain upperValue upperDifference upper_telescope upper_cell
+open GaussianStirlingRationalTelescopers (geometricMain upperDifference upper_telescope upper_cell
   upper_den_positive fraction_same small_numeral_positive)
 open GaussianStirlingTailComparison (point_add_order point_add_upper_same point_order_refl)
 open GaussianStirlingTelescope (shifted shifted_source rawSum)
-open RationalArgmin (rationalLE rationalLE_congr)
+open RationalArgmin (rationalLE_congr)
 open RationalValueBounds (upper upper_congr upper_of_order upper_order_left)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

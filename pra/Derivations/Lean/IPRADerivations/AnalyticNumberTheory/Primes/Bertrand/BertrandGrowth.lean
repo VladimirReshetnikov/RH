@@ -30,7 +30,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (one_le_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
 open LeanProofs.IPRA.DiophantineNumberTheory.ResidueFacts (pw_two)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (subst_num num_le)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (subst_num)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

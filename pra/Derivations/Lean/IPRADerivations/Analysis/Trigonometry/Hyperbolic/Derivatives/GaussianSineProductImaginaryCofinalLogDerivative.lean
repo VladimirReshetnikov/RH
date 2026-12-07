@@ -21,7 +21,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianSineProductImaginaryCofinalLogDerivat
 open_ipra
 open GaussianBoundedConstantProductName (constant_regular)
 open GaussianNameArithmetic (add_fast multiply_fast)
-open GaussianCoefficientNameBounds (unit)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianNameRingLaws (multiply_commutative)

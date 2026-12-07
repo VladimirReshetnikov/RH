@@ -21,7 +21,7 @@ by cases on `t`, using `2^j < m` where `j < t` (`clog_least`):
 namespace LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeSide
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeTheta (theta_lower two_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeTheta (theta_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval (k2)
 open LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract (clog clog_spec clog_least)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)

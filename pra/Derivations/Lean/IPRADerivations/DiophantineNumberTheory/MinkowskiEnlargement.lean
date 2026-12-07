@@ -36,7 +36,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiEnlargement
 open_ipra exports
 open LeanProofs.IPRA.Foundations
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand
   (finiteMaximum finiteMaximum_at finiteMaximum_zero finiteMaximum_succ subst_finiteMaximum)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)

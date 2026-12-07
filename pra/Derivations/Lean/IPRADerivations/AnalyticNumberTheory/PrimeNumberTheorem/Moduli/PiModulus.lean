@@ -24,7 +24,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.OneStepDecrement (u_pow u_shift u_low monus_le_of)
 open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell muP clog_bracket mu_le_ell mu_le_complement)
 open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (p4_mono two_le_of_pow_bound)
-open LeanProofs.IPRA.AnalyticNumberTheory.StageInduction (Aj Amin Jst sT one_le_sT)
+open LeanProofs.IPRA.AnalyticNumberTheory.StageInduction (Aj Jst sT one_le_sT)
 open LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus (Kx Lx le_fact aJ_le psi_modulus
   mesh_one_le mesh_power_cutoff mesh_doubled_cutoff)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (Pi Theta theta_le_psi theta_le_pi pi_upper pi_cheb)

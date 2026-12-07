@@ -28,14 +28,14 @@ With `M = M⁺ − M⁻` (`MobiusFloor.MP`, `MN`) and `P^±(N) = ∏_{a=1}^{N} a
 namespace LeanProofs.IPRA.AnalyticNumberTheory.MertensLcm
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP prime_of_isP pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val prime_of_isP pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (Bs bS inst2_bS RB)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusSummatory (gS inst2_gS)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw Lam ellB lamB)
 open LeanProofs.IPRA.AnalyticNumberTheory.MuLambda (lw_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.MertensChebyshev (LwB chebyshev_mertens mertens_term)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationExt (val_ext dW lw_delta lw_pow)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

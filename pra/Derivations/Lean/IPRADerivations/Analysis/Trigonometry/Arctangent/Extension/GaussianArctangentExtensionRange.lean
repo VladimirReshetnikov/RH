@@ -23,7 +23,7 @@ open_ipra
 open ComplexLogarithmRemainder (zeroCode eval_im_code)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentExponentialPrefix (prefixValue source total)
-open GaussianArctangentInverseForward (imaginaryOrder input)
+open GaussianArctangentInverseForward (input)
 open GaussianArctangentInverseSampler (ordinate)
 open GaussianArctangentNamedChord (imaginary_coordinate_radius)
 open GaussianArctangentNamedExtension (nameF clock numerator denominator sample_at denominator_positive

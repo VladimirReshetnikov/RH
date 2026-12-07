@@ -18,8 +18,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiRationalScaling
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
-open LeanProofs.IPRA.Analysis.RationalArgmin (left rationalLE denominator_positive subst_left)
+open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
+open LeanProofs.IPRA.Analysis.RationalArgmin (left rationalLE subst_left)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

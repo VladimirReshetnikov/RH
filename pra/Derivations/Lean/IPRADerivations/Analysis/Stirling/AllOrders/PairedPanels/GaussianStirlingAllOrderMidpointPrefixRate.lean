@@ -30,7 +30,7 @@ open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalArithmetic (add multiply multiply_monotone multiply_guard)
 open RationalFiniteSum (sum sum_zero term termwiseLE sum_monotone)
 open RationalNonnegativePowers (fraction_congr)
-open RationalReciprocalPowerTail (zero_fraction add_zero_right reciprocalPower potential tail reciprocal_congr sharp_tail)
+open RationalReciprocalPowerTail (zero_fraction add_zero_right potential tail reciprocal_congr sharp_tail)
 open RationalSumLinearity (scaledBody scaled_term sum_homogeneous)
 open RationalSumSegments (sum_congr)
 

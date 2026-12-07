@@ -26,13 +26,13 @@ open GaussianArctangentNamedInverse (forward_sample_error)
 open GaussianArctangentNamedSlope (ordinate)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianExponentialReference (unit_monotone dyadic_weaken)
-open GaussianNameEquivalence (crossEquivalent cross_at point_at)
+open GaussianExponentialReference (dyadic_weaken)
+open GaussianNameEquivalence (crossEquivalent cross_at)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open RationalValueBounds (radius radius_mono radius_symmetric radius_triangle)
+open RationalValueBounds (radius radius_mono radius_symmetric)
 open GaussianRobinMeshLogDecomposition renaming later_sample → observation_retime
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

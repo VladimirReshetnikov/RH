@@ -22,7 +22,7 @@ use `t_d = 0` at an excluded residue."
 namespace LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueForward
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerTwistPrefix (tBt tbtB tbtB_at)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerTwistPrefix (tbtB tbtB_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueRows
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth (InA transfer_quotient allE_shift subst_cons_shift)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (Zp)

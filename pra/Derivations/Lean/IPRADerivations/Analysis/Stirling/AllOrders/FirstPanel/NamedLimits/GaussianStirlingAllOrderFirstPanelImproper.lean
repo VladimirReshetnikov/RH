@@ -19,8 +19,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderFirstPanelImproper
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianStirlingNames (source)
-open GaussianStirlingGlobalBounds (steps translatedPoint endpoint_close remainder_regular remainder_cross remainderF remainderData
-  limitRemainderF limitRemainderData rate_at)
+open GaussianStirlingGlobalBounds (steps endpoint_close remainder_regular remainder_cross remainderF
+  remainderData rate_at)
 open GaussianStirlingGlobalBoundsTranslatedRate (translated_rate)
 open GaussianStirlingGammaFractionalIncrement (increment_rate)
 open GaussianRationalMetric (distanceBounded)

@@ -41,7 +41,7 @@ namespace LeanProofs.IPRA.Combinatorics.SuperCatalanIntegral
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul bden binom)
+open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq mul_cancel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (fact_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)

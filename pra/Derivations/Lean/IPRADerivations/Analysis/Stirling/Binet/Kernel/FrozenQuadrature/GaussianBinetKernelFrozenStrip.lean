@@ -17,8 +17,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetKernelFrozenStrip
 open_ipra
 open GaussianBinetKernelFrozenPrefix (dampedValue damped_error)
 open GaussianBinetLaplaceStrip (source subst_source tagNumerator tag_inside)
-open GaussianCompactRiemannName (grid grid_inside quadrature sampleBody sampleData sample_body_at
-  field0 field1 field2 field3 field4 field5 field0_at field1_at field2_at field3_at field4_at field5_at)
+open GaussianCompactRiemannName (grid grid_inside quadrature sampleBody sampleData sample_body_at field0
+  field1 field2 field3 field4 field5)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (positive_product)

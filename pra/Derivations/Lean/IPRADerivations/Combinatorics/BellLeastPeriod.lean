@@ -46,7 +46,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (prime_shift)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (eq_of_eqb_ne)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
-open LeanProofs.IPRA.Signum (sg sg_succ)
+open LeanProofs.IPRA.Signum (sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

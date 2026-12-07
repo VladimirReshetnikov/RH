@@ -17,10 +17,9 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianSineProductImaginaryExponentialShift
 
 open_ipra
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameArithmetic (addF addData multiplyF multiplyData)
 open GaussianNameBounds (U U_positive)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
+open GaussianNameEquivalence (cross_refl cross_trans)
 open GaussianNamedDifferenceQuotientProperness (difference_proper)
 open GaussianNamedExponentialShiftDerivative (coefficient)
 open GaussianNamedGammaHalfShift (add_cross)

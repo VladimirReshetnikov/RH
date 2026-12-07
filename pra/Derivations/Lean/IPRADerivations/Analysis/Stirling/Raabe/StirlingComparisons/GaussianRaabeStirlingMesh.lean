@@ -27,7 +27,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (canonical qadd qmul positive_product qzero)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
-open GaussianRationalRiemannRefinement (leftSum termsDistance)
+open GaussianRationalRiemannRefinement (termsDistance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

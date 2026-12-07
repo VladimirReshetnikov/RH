@@ -19,7 +19,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
-open GaussianHarmonicLogarithmName (clock observation sample sample_at)
+open GaussianHarmonicLogarithmName (clock sample_at)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalMetric (distanceBounded)
 open GaussianStirlingGammaFractionalIncrementConvexity (pred_positive)

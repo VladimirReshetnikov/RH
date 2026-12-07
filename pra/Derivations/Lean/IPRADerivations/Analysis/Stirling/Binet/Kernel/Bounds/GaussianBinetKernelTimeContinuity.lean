@@ -19,12 +19,12 @@ open GaussianBinetKernelRows
   (inputData rowData rowF rowBody row_at row_sample regular_rows
     denominator denominatorLower denominator_lower weight value subst_inputData)
 open GaussianBinetKernelTail (finiteF finiteData)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedLipschitzRate (diagonalEnvelope diagonalNumerator diagonalDenominator)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
-open GaussianRationalHorner (qzero qadd qmul positive_product)
+open GaussianRationalHorner (qzero qmul positive_product)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalReciprocal (reciprocal norm_positive inverse_bound bound_congr bounded_product)
 

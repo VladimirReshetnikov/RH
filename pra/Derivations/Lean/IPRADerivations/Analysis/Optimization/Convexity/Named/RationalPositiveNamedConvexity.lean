@@ -17,12 +17,11 @@ namespace LeanProofs.IPRA.Analysis.RationalPositiveNamedConvexity
 
 open_ipra
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiRationalScaling (rationalLT)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open RationalArgmin (rationalLE rationalLE_congr denominator_positive left transitive)
 open RationalSupMetric (denominatorOf)
-open RationalConvexSecants (scale nonnegative naturalNumerator nonnegative_representation rescaled_representation
+open RationalConvexSecants (scale naturalNumerator nonnegative_representation rescaled_representation
   multiply_natural_representation add_natural_representation)
-open RationalMultiplicativeConvexity (weighted ordinary multiplicative_to_ordinary)
+open RationalMultiplicativeConvexity (weighted multiplicative_to_ordinary)
 open RationalNamedLocalModulus (barycentric)
 open RationalConvexArguments (positive_natural_representative)
 open RationalConvexSourceRLC (rule instance_at positive_of_natural_representation schedule)

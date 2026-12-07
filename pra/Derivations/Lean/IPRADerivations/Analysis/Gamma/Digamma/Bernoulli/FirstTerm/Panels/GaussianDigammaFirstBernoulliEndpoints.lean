@@ -23,7 +23,6 @@ open GaussianRationalHorner (positive_product)
 open RationalAlgebra (add_congr multiply_congr negative_congr)
 open RationalArithmetic (add add_guard multiply)
 open RationalNonnegativePowers (fraction_congr)
-open RationalNormalForm (normalize_well_formed)
 open RationalRepresentations (represents_add represents_multiply represents_negative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

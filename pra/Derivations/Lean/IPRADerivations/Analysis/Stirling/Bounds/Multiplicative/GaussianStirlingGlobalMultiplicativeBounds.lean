@@ -17,7 +17,6 @@ open_ipra
 open GaussianEulerPowerChartTimeOrder (order_trans)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameEquivalence (cross_refl cross_symm)
-open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (positive_product)
 open GaussianStirlingFactorialRobbinsExponential (capF capData lower_log_strict upper_log_strict rational_exponential_bounds)

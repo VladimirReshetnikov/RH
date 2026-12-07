@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianArctangentInverseUniqueness
 
 open_ipra
 open GaussianArctangentInverseForward (input)
-open GaussianArctangentInverseSampler (index mesh mesh_positive index_le raw rawF raw_at)
+open GaussianArctangentInverseSampler (index mesh mesh_positive index_le rawF raw_at)
 open GaussianArctangentNamedChord (imaginary_coordinate_radius)
 open GaussianArctangentNamedInverse (modulus forwardSample forward_sample_error raw_regular)
 open GaussianArctangentNamedSlope (ordinate)

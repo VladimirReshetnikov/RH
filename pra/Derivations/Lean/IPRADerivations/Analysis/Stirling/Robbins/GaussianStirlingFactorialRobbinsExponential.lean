@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingFactorialRobbinsExponential
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianEulerPowerChartTimeOrder (order_trans)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianGammaFiniteApproximantName (exponential_input exponentialInputData)
@@ -39,7 +39,7 @@ open GaussianStirlingRationalTelescopers (firstTerm upperValue lowerValue denomi
   square_positive small_numeral_positive upper_den_positive lower_den_positive lower_margin_numerator_positive)
 open GaussianStirlingTailComparison (point_add_order point_order_refl)
 open RationalArgmin (rationalLE rationalLE_congr)
-open RationalValueBounds (upper_mono upper_congr)
+open RationalValueBounds (upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

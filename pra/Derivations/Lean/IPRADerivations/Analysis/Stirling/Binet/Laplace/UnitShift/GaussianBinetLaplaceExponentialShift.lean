@@ -17,10 +17,9 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceExponentialShift
 
 open_ipra
-open ComplexLogarithmRemainder (code neg mul scale oneCode eval_re_code eval_im_code normSq)
+open ComplexLogarithmRemainder (neg scale oneCode eval_re_code eval_im_code)
 open GaussianBinetLaplaceExponential (exponent nameF data exponent_bound)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianEulerIntegrandName (decayF decayData decayPoint)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
@@ -30,9 +29,9 @@ open GaussianLogGammaEulerResidualRadius (native_norm)
 open GaussianNameArithmetic (addF addData multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (ofGaussian_represents positive_product qadd qmul qadd_canonical qmul_canonical
+open GaussianRationalHorner (ofGaussian_represents positive_product qadd qadd_canonical qmul_canonical
   qadd_represents qmul_represents canonical_unique represents_congr)
-open GaussianRationalMetric (qnegative qnegative_represents bounded)
+open GaussianRationalMetric (qnegative qnegative_represents)
 open GaussianRationalSyntheticDivision (rescale_to)
 open GaussianRootAlgebra (equal_of_values re_add im_add re_neg im_neg re_mul im_mul re_scale im_scale re_one im_one)
 open GaussianSignedNameExponentialOrder (constant_input)

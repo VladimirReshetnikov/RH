@@ -16,13 +16,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderPanelPartsFinite
 
 open_ipra
 open GaussianStirlingAllOrderCenteredBernoulli (sample)
-open GaussianStirlingAllOrderBernoulliEnvelope (subst_sample)
 open GaussianStirlingAllOrderPanelDerivative (secondSample secondNumerator)
 open GaussianStirlingAllOrderReciprocalWeightError (weight power derivative coefficient)
 open GaussianStirlingAllOrderReciprocalGridError (gridDen gridCoefficient)
 open GaussianStirlingAllOrderPanelPartsRows (approxRow targetRow rowRadius row_error profileCap)
 open GaussianStirlingAllOrderCentralBernoulliError (radiusNumerator)
-open GaussianStirlingAllOrderDiscreteParts (defect secondDifference sub)
+open GaussianStirlingAllOrderDiscreteParts (defect)
 open GaussianStirlingAllOrderDiscretePartsTransfer (rawBody rawData boundary raw_row finite_error)
 open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalHorner (positive_product)

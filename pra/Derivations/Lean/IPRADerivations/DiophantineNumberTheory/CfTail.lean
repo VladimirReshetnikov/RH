@@ -18,8 +18,8 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.CfTail
 
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.HurwitzLoop (sP sQ st)
-open LeanProofs.IPRA.DiophantineNumberTheory.CfReal (nx proj_matrix proj_nx co cv uv cv_zero cv_succ uv_zero uv_succ lin_origin Lin4
-  subst_cv subst_uv)
+open LeanProofs.IPRA.DiophantineNumberTheory.CfReal (proj_matrix proj_nx co cv uv cv_zero uv_zero uv_succ
+  lin_origin Lin4)
 open LeanProofs.IPRA.DiophantineNumberTheory.CfValue (Pre Av congrSg' tail_step_data monus_one)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 

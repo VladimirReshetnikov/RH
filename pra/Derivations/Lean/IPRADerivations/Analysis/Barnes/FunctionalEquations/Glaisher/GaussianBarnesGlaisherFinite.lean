@@ -24,7 +24,7 @@ open GaussianPositiveRationalLogarithm (baseF)
 open GaussianBarnesGlaisherQuartic (negativeWeight weightNumerator correction)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical represents
-  represents_congr represents_rescale positive_product qadd qadd_represents qadd_canonical canonical_unique)
+  represents_congr represents_rescale qadd qadd_represents qadd_canonical canonical_unique)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "neg" => ComplexLogarithmRemainder.neg

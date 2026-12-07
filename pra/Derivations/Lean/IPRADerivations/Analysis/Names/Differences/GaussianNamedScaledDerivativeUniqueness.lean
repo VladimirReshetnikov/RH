@@ -19,14 +19,13 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.Analysis.GaussianNamedScaledDerivativeUniqueness
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open ComplexLogarithmRemainder (mul scale oneCode eval_re_code eval_im_code)
-open GaussianBoundedConstantProductName (constantF constant_at constant_regular)
+open GaussianBoundedConstantProductName (constantF constant_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
-open GaussianNameRingLaws (oneF one_at one_fast)
+open GaussianNameRingLaws (oneF)
 open GaussianNamedInverseRate (independentRate rate_at rateNumerator rateDenominator)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qmul ofGaussian_represents ofGaussian_canonical qmul_represents

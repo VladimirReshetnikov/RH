@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderPowerIntegralPrefix
 
 open_ipra
-open GaussianEuclideanDistanceName (fraction fraction_order fraction_represents)
+open GaussianEuclideanDistanceName (fraction fraction_order)
 open GaussianFactorBudget (power_positive)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalSyntheticBounds (add_monotone)

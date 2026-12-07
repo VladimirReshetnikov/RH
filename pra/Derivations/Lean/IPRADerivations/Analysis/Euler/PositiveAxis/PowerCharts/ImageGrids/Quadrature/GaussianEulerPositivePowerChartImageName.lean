@@ -14,19 +14,18 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerPositivePowerChartImageName
 
 open_ipra
-open GaussianEulerPositivePowerChartImageCuts (data numeratorBody denominatorBody cutF start count denominator)
-open GaussianEulerPositivePowerChartImageLattice (cutData absolute)
-open GaussianEulerPositivePowerChartImageRows (cost errorDenominator)
+open GaussianEulerPositivePowerChartImageCuts (data numeratorBody denominatorBody start count denominator)
+open GaussianEulerPositivePowerChartImageLattice (absolute)
 open GaussianEulerPositivePowerChartImageComparison (ordinary lattice_compact_source)
-open GaussianEulerPositivePowerChartImage (query reciprocalMargin)
+open GaussianEulerPositivePowerChartImage (reciprocalMargin)
 open GaussianEulerPositivePowerChart (majorant)
-open GaussianEulerPowerScalingCorrectedQuadrature (source correctedSum)
+open GaussianEulerPowerScalingCorrectedQuadrature (source)
 open GaussianEulerPowerScalingParameter (scaled)
 open GaussianEulerIntegrandName (evaluatorF fixedData)
 open GaussianCompactRiemannName (quadrature precision mesh name_at)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
-open GaussianRationalHorner (qzero positive_product)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
+open GaussianRationalHorner (qzero)
 open GaussianCoefficientNameBounds (unit unit_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

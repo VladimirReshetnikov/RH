@@ -18,11 +18,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetExponentialPanel
 
 open_ipra
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_at multiplyModulus product_distance)
 open GaussianNameEquivalence (cross_at point_at)
-open GaussianRadiusExponentialName (input data name_regular sample_at)
+open GaussianRadiusExponentialName (input data name_regular)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (canonical positive_product qadd qmul qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded qsub)

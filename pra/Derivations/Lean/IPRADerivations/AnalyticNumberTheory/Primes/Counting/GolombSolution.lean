@@ -27,7 +27,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (piB)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_zero pc_succ pc_mono isP_small congrPc)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevCorollaries (pi_density)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
-open LeanProofs.IPRA.Foundations.BoundedReflection (exB wit ex_intro ex_elim ex_least)
+open LeanProofs.IPRA.Foundations.BoundedReflection (wit ex_intro ex_elim ex_least)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

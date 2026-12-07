@@ -17,7 +17,7 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.Analysis.GaussianRightHalfPlaneExponentialSmall
 
 open_ipra
-open GaussianArctangentCayleyValues (numerator denominator value)
+open GaussianArctangentCayleyValues (numerator value)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaCanonicalExponent (constantF constant_regular)

@@ -17,10 +17,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinLipBound
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Lv Pv)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Lz Un Ud low_up Dz_pos Ud_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Ud low_up Ud_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogDiff (up_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipName (Rv)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipSum (lo_val lo_sub_up le_shift one_le_mul one_le_of_pos' G_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipSum (lo_val lo_sub_up le_shift one_le_of_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval
   (eb eb_spec eb_eq Bt dt st Wt c3 c8 c3_sq c3_pos c8_pos st_sq st_pos Wt_pos a_eq loN loD loD_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)

@@ -26,8 +26,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueRows
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorPrefix (Apre cB bval cB_at)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerTwistPrefix (tBt tBpre tbval tcB tbpB tcB_at tbpB_at twist_prefix)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (res inv ind_transport)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerTwistPrefix (tBt tbval tcB tcB_at tbpB_at twist_prefix)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (res ind_transport)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (rem_small)
 open LeanProofs.IPRA.Combinatorics.Binomial (eq_of_rem_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow (pw_pos1)

@@ -36,12 +36,11 @@ open GaussianNameRingLaws
   (oneF one_fast one_at zeroF zero_fast zero_at negativeF negativeData add_negative multiply_one add_zero
     equivalent_of_envelope through_identity product_right_error multiply_sample_error)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
-open GaussianRationalHorner (positive_product qadd qmul qzero canonical_unique represents_congr)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalMetric (qsub qnegative qsub_represents qnegative_represents qsub_canonical qnegative_canonical)
-open GaussianRationalSyntheticDivision (qone qadd_congr qsub_congr qmul_congr rescale_to)
-open GaussianRootAlgebra (equal_of_values re_neg im_neg re_sub im_sub)
+open GaussianRationalDistanceOrder (distance_triangle_same)
+open GaussianRationalHorner (positive_product qadd qmul canonical_unique represents_congr)
+open GaussianRationalMetric (qsub qnegative qsub_canonical)
+open GaussianRationalSyntheticDivision (qone qmul_congr)
+open GaussianRootAlgebra (equal_of_values)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "Diff" => GaussianNamedDifference.nameF

@@ -16,7 +16,7 @@ The analytic equivalences and endpoint convergence proofs are in the report. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA.RobinNicolas
 open LeanProofs.ConciseIPRA PacketLanguage Discrete
 open scoped Fm
-open SplitPrimes (readEq readIte readLe readLog)
+open SplitPrimes (readEq readIte readLog)
 open SplitPrimes renaming read1 → readUnary
 
 /-- Pair of numerator and denominator expressions in one finite scope. -/

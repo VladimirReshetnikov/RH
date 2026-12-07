@@ -17,10 +17,10 @@ open_ipra
 open GaussianCompactRiemannName (grid quadrature sampleBody sampleData sample_body_at field0 field1 field2 field3 field4 field5
   field0_at field1_at field2_at field3_at field4_at field5_at)
 open GaussianFastValueCut (exponent)
-open GaussianGammaZetaMellinDampedStrip (dampedBody dampedValue damped_index_at)
+open GaussianGammaZetaMellinDampedStrip (dampedValue damped_index_at)
 open GaussianGammaZetaMellinFiniteDampedEvaluator (raw evaluatorF rawBody rawData evaluator_at raw_term_at)
-open GaussianRationalFiniteSum (sum termsEqual multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalFubini (columnBody columnSumBody rowBody rowSumBody column_entry column_sum_at row_entry row_sum_at)
+open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
+open GaussianRationalFubini (rowSumBody column_entry column_sum_at row_entry row_sum_at)
 open GaussianRationalRiemannRefinement (weight)
 open GaussianRationalSyntheticDivision (qmul_congr)
 

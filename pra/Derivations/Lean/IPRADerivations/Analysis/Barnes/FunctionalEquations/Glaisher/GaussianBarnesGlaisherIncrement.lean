@@ -24,13 +24,14 @@ open GaussianFiniteLogarithmTaylorRemainder (numerator denominator)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianLocalLogarithmTaylorRemainder (polynomial)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_refl)
+open GaussianNameEquivalence (cross_trans cross_symm cross_refl)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedRateComposition (leadingNumerator leadingDenominator)
 open GaussianPositiveRationalLogarithm (logF)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical represents positive_product
-  qadd qmul qzero canonical_unique)
-open GaussianRationalMetric (qsub qnegative qnegative_represents qnegative_canonical bounded_of_cleared bounded distanceBounded)
+open GaussianRationalHorner (ofGaussian_represents ofGaussian_canonical represents positive_product qadd qmul
+  qzero canonical_unique)
+open GaussianRationalMetric (qnegative qnegative_represents qnegative_canonical bounded_of_cleared bounded
+  distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open GaussianEuclideanDistanceName (pointCN)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)

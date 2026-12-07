@@ -28,9 +28,8 @@ open GaussianStirlingFactorialRobbinsDenominator (denominatorCoreF denominatorCo
   conventionalDenominatorF conventionalDenominatorData conventional_denominator_inverse)
 open GaussianStirlingFactorialRobbinsQuotient (factorialRatioF factorialRatioData factorialReciprocalF factorialReciprocalData)
 open GaussianStirlingLogDuplication (exponential_regular)
-open GaussianStirlingMultiplicative (reciprocalF decayF decayData)
+open GaussianStirlingMultiplicative (decayF decayData)
 open GaussianStirlingMultiplicativeAlgebra (normalizationF normalizationData normalization_regular)
-open GaussianStirlingNames (source)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "E" => GaussianRadiusExponentialName.nameF

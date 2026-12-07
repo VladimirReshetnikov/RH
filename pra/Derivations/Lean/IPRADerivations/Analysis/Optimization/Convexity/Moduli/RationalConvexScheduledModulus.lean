@@ -28,7 +28,6 @@ open RationalOriginalConvexModulus (sourceLeft sourceRight source_queries source
 open RationalIntervalPowerComparison (centerOrder positive_witness_refine)
 open RationalIntervalArithmeticPrecision (offset offset_after_cutoff)
 open RationalCofinalPowerOrder (widthsAt widths witnessInput transport)
-open RationalConvexSecants (nonnegative)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArithmetic (recode)
 open RationalValueBounds (radius)

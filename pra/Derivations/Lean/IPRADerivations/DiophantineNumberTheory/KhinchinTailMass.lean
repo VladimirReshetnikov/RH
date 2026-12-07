@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.KhinchinTailMass
 
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.KhinchinDyadic (dyB dyadic)
-open LeanProofs.IPRA.DiophantineNumberTheory.KhinchinAmplify (mn MB min_sum mn_right)
+open LeanProofs.IPRA.DiophantineNumberTheory.KhinchinAmplify (MB min_sum mn_right)
 
 set_option autoImplicit false
 

@@ -22,7 +22,7 @@ open RationalNestedConvexModulus (presented witnessIndex witnessExponent pointIn
 open RationalNamedLocalModulus (named_center_modulus powerComparisons)
 open RationalIntervalPowerComparison (centerOrder subst_centerOrder)
 open RationalConvexSecants (nonnegative)
-open RationalNestedIntervals (center centerF subst_center)
+open RationalNestedIntervals (center centerF)
 open RationalArithmetic (recode add multiply)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalValueBounds (radius)

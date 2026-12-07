@@ -16,10 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerPositivePowerChartImageCuts
 open_ipra
 open GaussianEulerPositivePowerChartCorrectedImage (input imageNumerator imageDenominator imageFraction)
 open GaussianEulerPositivePowerChartCorrectedPanel (native_order)
-open GaussianEulerPositivePowerChartImage (reciprocalMargin)
-open GaussianEulerPositivePowerChart (majorant)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (positive_product)
 open GaussianPartitionedFiniteSum (increasing)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

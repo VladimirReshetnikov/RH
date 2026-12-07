@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetKernelZero
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianBinetBaselBinding (literalSum subst_literalSum)
+open GaussianBinetBaselBinding (literalSum)
 open GaussianBinetBaselName (minimumCutoff finite_vs_named_pi)
 open GaussianBinetKernelPi (sample_fraction sample_margins denominator_positive)
 open GaussianBinetKernelRows (inputData rowF rowBody rowData row_at row_sample nativeNum nativeDen weight value value_fraction)
@@ -30,13 +30,13 @@ open GaussianNameRingLaws (equivalent_of_envelope)
 open GaussianNamedFiniteSumFamily (finite)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same distance_radius_mono_den)
-open GaussianRationalHorner (qzero qmul qadd positive_product)
+open GaussianRationalHorner (qmul qadd positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qmul_zero_right)
 open GaussianStirlingConstant (piNumerator piDenominator)
 open GaussianStirlingOddCoefficients (fraction_embed fraction_equal fraction_product)
 open RationalGaussianEmbedding (embed embedF embed_at embed_add)
-open RationalReciprocalPowerTail (reciprocalPower tail tail_succ tail_zero)
+open RationalReciprocalPowerTail (reciprocalPower tail_succ tail_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "P" => GaussianBinetKernelPi.sample

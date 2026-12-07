@@ -14,7 +14,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaZetaMellinDampedWindowSchedule
 
 open_ipra
-open GaussianGammaIntegralCutoffs (etaDen top eta_den_positive top_positive)
+open GaussianGammaIntegralCutoffs (etaDen top top_positive)
 open GaussianGammaZetaMellinDampedExhaustion (gain gridCount)
 open GaussianGammaZetaMellinDampedWindow (cutoff rowClock clock rowSource source)
 open GaussianRationalHorner (positive_product)

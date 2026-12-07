@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.AperySparse
 
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.AperyMultibound (Aval cube_lt mul_pw)
-open LeanProofs.IPRA.DiophantineNumberTheory.AperyMultinomial (Mm multibound)
+open LeanProofs.IPRA.DiophantineNumberTheory.AperyMultinomial (multibound)
 open LeanProofs.IPRA.DiophantineNumberTheory.AperyLcmCount (lcm_div Mm_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu lcmuF lcmu_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (lcmu_one)

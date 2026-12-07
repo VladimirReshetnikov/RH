@@ -33,7 +33,7 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (fact_pos dvd_fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (pw_dvd_base_exp)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg sg_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -22,7 +22,7 @@ The alternating rule modulo `b + 1` is not derived here.
 namespace LeanProofs.IPRA.DiophantineNumberTheory.DigitRules
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm qB' legendre_digits)
+open LeanProofs.IPRA.Combinatorics.LegendreDigits (qB' legendre_digits)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 

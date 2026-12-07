@@ -19,7 +19,7 @@ open_ipra
 open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalSyntheticBounds (add_monotone)
 open GaussianStirlingAllOrderKernel (multiply_zero_right)
-open GaussianStirlingAllOrderPanelPartsFinite (weightAt weightBody parameters weight_at)
+open GaussianStirlingAllOrderPanelPartsFinite (weightBody parameters weight_at)
 open GaussianStirlingAllOrderPanelPartsRecurrence (panelMass)
 open GaussianStirlingAllOrderPowerIntegralMeshCells (endpoint primitive cellSample endpointSample
   endpoint_canonical endpoint_at_multiple cell_at_multiple cell_endpoint_corrections)

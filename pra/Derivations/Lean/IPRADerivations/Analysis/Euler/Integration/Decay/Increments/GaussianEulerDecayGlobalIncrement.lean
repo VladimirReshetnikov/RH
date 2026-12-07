@@ -28,7 +28,6 @@ open GaussianNameEquivalence (cross_at point_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_two_errors_same distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (qmul positive_product qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bound_congr)
 open GaussianRealExponentialPositiveRepresentative (positiveF positiveData)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

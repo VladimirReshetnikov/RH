@@ -23,7 +23,7 @@ open GaussianRaabeLogPrimitiveCell (primitive fraction_bound)
 open GaussianRationalDistanceOrder (distance_symmetric distance_congr distance_two_errors norm_from_distance_same)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalNaturalScale (natScale naturalPoint)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_negative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -19,15 +19,15 @@ set_option maxHeartbeats 1200000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetExponentialIntegralGrid
 
 open_ipra
-open GaussianBinetExponentialPanel (sample nonpositive)
+open GaussianBinetExponentialPanel (sample)
 open GaussianBinetLaplaceStrip (tagNumerator)
 open GaussianCompactRiemannName (sampleBody sampleData quadrature grid sample_body_at)
 open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalHorner (qmul qmul_canonical qzero positive_product)
-open GaussianRationalMetric (bounded qnegative)
-open GaussianRationalReciprocal (bounded_product bound_congr bounded_product_one)
+open GaussianRationalHorner (qmul qzero)
+open GaussianRationalMetric (bounded)
+open GaussianRationalReciprocal (bound_congr bounded_product_one)
 open GaussianRationalSyntheticDivision (qmul_congr qone qmul_zero_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

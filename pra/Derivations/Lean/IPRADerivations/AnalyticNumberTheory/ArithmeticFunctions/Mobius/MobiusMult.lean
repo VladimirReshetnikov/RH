@@ -28,12 +28,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.MobiusMult
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_mul val_one)
+open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (val_coprime_cases)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (om sq muP muN omB sqB inst2_om inst2_sq zero_mul_l congrSg
-  congrEqb' congrVal shift_mul' one_ne_zero' zero_ne_one')
+  congrEqb' shift_mul' one_ne_zero' zero_ne_one')
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiDouble (two_pos')
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg sg_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

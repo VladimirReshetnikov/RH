@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianSineProductImaginaryLogDerivativeTail
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open ComplexLogarithmRemainder (normSq normSq_code)
-open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_from_later_observations norm_from_distance_same)
 open GaussianRationalHorner (ofGaussian_represents ofGaussian_canonical positive_product qzero qadd)

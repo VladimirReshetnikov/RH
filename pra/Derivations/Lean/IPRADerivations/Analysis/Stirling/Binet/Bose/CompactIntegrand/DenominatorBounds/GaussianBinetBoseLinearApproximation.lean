@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetBoseLinearApproximation
 
 open_ipra
 open GaussianBinetBoseDenominator (nameF data sampleClock)
-open GaussianBinetBoseExponential (expF expRadius expData piClock scaleF scaleData scale_readback scale_positive)
+open GaussianBinetBoseExponential (expRadius piClock scaleF scaleData scale_readback scale_positive)
 open GaussianBinetKernelPi (sample sample_fraction sample_margins sample_distance denominator_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_bounded radius_multiply radiusNumerator radius_represents radius_numerator_norm)
 open GaussianStirlingConstant (piNumerator piDenominator)
@@ -26,7 +26,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (positive_product qmul)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation)
 open GaussianRationalMetric (bounded distanceBounded qnegative)
-open GaussianRationalReciprocal (bound_congr bounded_product)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qone qadd_sub_cancel qmul_congr qsub_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

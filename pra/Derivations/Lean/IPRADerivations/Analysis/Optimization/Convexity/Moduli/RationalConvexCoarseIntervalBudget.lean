@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.RationalConvexCoarseIntervalBudget
 open_ipra
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters (midpoint)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
-open RationalValueBounds (upper upper_mono upper_order_right)
+open RationalValueBounds (upper upper_order_right)
 open RationalConvexEndpointBudget (coarseCeiling coarseBudget original_observation_bound order_of_upper M sample)
 open RationalConvexSecantWeights (leftPoint rightPoint)
 open RationalNestedIntervals (regular read center centerF center_at step_at nesting)

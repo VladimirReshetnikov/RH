@@ -22,7 +22,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.MertensRecursion
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusFloor (MP MN GB GPB GNB inst2_GB mertens_floor)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (Bs)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -38,8 +38,8 @@ open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open LeanProofs.IPRA.Probability.Variance (ad)
 open Syn
 open scoped Fm
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (monus)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

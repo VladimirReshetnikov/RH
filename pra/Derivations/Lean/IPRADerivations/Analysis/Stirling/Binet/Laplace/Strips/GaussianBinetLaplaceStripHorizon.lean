@@ -15,7 +15,7 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceStripHorizon
 
 open_ipra
-open GaussianBinetLaplaceIntegrand (input subst_input meshGain)
+open GaussianBinetLaplaceIntegrand (input meshGain)
 open GaussianBinetLaplaceStrip
   (Kernel integrandF integrandData evaluatorF fixedData tagNumerator tag_inside wrapped_at compact_input source subst_source)
 open GaussianCompactRiemannName (inside evaluatorName nameData)

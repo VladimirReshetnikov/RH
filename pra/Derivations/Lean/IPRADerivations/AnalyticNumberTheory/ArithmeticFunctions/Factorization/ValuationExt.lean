@@ -24,7 +24,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (factor_injective)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw ellB)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (ell_at lw_ext lw_mul congrLw)
 open LeanProofs.IPRA.AnalyticNumberTheory.MuLambda (lw_one)
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

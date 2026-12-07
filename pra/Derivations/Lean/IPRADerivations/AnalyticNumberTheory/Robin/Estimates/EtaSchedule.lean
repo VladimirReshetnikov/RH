@@ -33,7 +33,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.EtaSchedule
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Analysis.ExponentialSeries (fact_succ' fact_zero')
+open LeanProofs.IPRA.Analysis.ExponentialSeries (fact_succ')
 export LeanProofs.IPRA.Common (two_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

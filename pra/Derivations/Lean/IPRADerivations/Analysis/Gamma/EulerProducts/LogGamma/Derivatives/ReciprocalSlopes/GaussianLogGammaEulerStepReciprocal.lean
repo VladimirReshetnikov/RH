@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianLogGammaEulerStepReciprocal
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.BertrandPostulate (le_isqrt)
-open ComplexLogarithmRemainder (normSq normSq_scale scale)
+open ComplexLogarithmRemainder (normSq normSq_scale)
 open GaussianDominantPairAlgebra (represents_cross)
 open GaussianLogGammaEulerArgumentIncrement (step step_represents)
 open GaussianLogGammaEulerResidualDomain (native)

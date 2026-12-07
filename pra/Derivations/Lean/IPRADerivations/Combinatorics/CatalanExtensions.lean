@@ -36,7 +36,7 @@ namespace LeanProofs.IPRA.Combinatorics.CatalanExtensions
 open_ipra
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_zero' mul_cancel pascal_at)
-open LeanProofs.IPRA.Combinatorics.Catalan (cb cat cat_spec cat_zero succ_pos)
+open LeanProofs.IPRA.Combinatorics.Catalan (cat cat_spec cat_zero succ_pos)
 open LeanProofs.IPRA.Combinatorics.CatalanBallot (binom_ratio)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

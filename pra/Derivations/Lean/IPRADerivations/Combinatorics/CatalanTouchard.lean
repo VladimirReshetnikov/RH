@@ -30,10 +30,9 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Combinatorics.CatalanTouchard
 
 open_ipra
-open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb congrGb gb_zero gb_above)
-open LeanProofs.IPRA.Combinatorics.Catalan (cb cat cat_rec cat_zero succ_pos)
+open LeanProofs.IPRA.Combinatorics.Catalan (cat cat_rec cat_zero succ_pos)
 open LeanProofs.IPRA.Combinatorics.CatalanConvolution (cat_one)
 open LeanProofs.IPRA.DiophantineNumberTheory.AperyRecurrence (gr gl uv)
 

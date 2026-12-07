@@ -34,10 +34,10 @@ namespace LeanProofs.IPRA.Combinatorics.BellTouchardPower
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.Binomial
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_zero' binom_self' pascal_at)
+open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_zero' binom_self')
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrBinom congrPw)
 open LeanProofs.IPRA.Combinatorics.BinomialTransform (bgB inst2_bg inst2_bgs pascal_sum)
-open LeanProofs.IPRA.Combinatorics.Bell (bell bell_zero)
+open LeanProofs.IPRA.Combinatorics.Bell (bell)
 open LeanProofs.IPRA.Combinatorics.BellPascalInversion (congrBell)
 open LeanProofs.IPRA.Combinatorics.BellTouchard (touchard divmod_p)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)

@@ -27,7 +27,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_r
 open GaussianRationalHorner (qzero positive_product)
 open GaussianRationalMetric (distanceBounded qsub qsub_canonical)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianStirlingGlobalBounds (translatedRate translatedPoint limitRemainderF limitRemainderData firstOrderBounds)
+open GaussianStirlingGlobalBounds (translatedRate translatedPoint firstOrderBounds)
 open GaussianStirlingGlobalBoundsShiftArguments
   (shiftedNumerator fractionNumerator integerAnchor deltaF deltaData slopeF slopeData delta_regular slope_regular
     fractional_guard anchor_later anchor_pred_later argument_readback shifted_positive)

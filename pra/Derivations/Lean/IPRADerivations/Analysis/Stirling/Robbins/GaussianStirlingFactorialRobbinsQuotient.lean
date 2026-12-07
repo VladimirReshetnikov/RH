@@ -26,8 +26,8 @@ open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNameRingLaws (oneF one_fast multiply_one_left negative_fast)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianStirlingLogDuplication (exponential_regular)
-open GaussianStirlingMultiplicative (quotientF quotientData expRemainderF expRemainderData reciprocalF reciprocalData
-  denominatorF denominatorData sqrtF sqrtData sqrt_regular powerF powerData decayF decayData factor_inverse multiplicative_formula)
+open GaussianStirlingMultiplicative (quotientF quotientData expRemainderF expRemainderData reciprocalF
+  reciprocalData denominatorF denominatorData sqrt_regular factor_inverse multiplicative_formula)
 open GaussianStirlingMultiplicativeAlgebra (normalizationF normalizationData normalization_regular)
 open GaussianStirlingNames (source gammaData gamma_regular)
 

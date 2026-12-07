@@ -23,7 +23,7 @@ open GaussianRationalFiniteProduct (product_zero)
 open GaussianRationalHorner
   (canonical_unique ofGaussian_canonical ofGaussian_represents positive_product
     qadd qadd_canonical qadd_represents qmul qmul_canonical qmul_represents qzero represents_congr)
-open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
+open GaussianRationalPowerAlgebra (qmul_shuffle)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qone qone_canonical rescale_to)
 open GaussianReciprocalHorner (qadd_zero_right qmul_associative)

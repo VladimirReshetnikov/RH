@@ -23,7 +23,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.AperyLcmCount
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.AperyLcmTerms (terms_le terms_lt)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg sg_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrSg prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val lt_pw)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu Inv lcm_valuation)

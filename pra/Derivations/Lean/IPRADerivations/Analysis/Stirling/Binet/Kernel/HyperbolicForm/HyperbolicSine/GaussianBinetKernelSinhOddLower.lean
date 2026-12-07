@@ -16,19 +16,15 @@ set_option maxHeartbeats 750000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetKernelSinhOddLower
 
 open_ipra
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_numerator_norm)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPositiveExponentialProduct (positive_coefficient scalar_le_add)
-open GaussianPositiveRealArithmetic (positive positive_sum positiveTerms natural_representation)
-open GaussianRationalHorner (qadd qmul qzero canonical canonical_unique represents_congr
-  ofGaussian_represents positive_product scalar_congr)
-open GaussianRationalLowerBounds (lower lower_from_representation)
-open GaussianRationalMetric (qnegative qsub)
-open GaussianRationalPolynomialExponential (scalarSum scalarBody inverseFactorial)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qzero_add)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_neg im_neg re_scale im_scale)
-open GaussianScalarExponentialOddTaylor (oddSum oddBody odd_sum_succ scalarTerm)
+open GaussianPositiveRealArithmetic (positive positive_sum positiveTerms)
+open GaussianRationalHorner (qzero canonical)
+open GaussianRationalLowerBounds (lower)
+open GaussianRationalPolynomialExponential (scalarBody inverseFactorial)
+open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qzero_add)
+open GaussianScalarExponentialOddTaylor (oddSum odd_sum_succ scalarTerm)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
-open RationalSupMetric (denominatorOf)
 open GaussianPositiveExponentialTermBound renaming as_lower_bound → positive_real_lower
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

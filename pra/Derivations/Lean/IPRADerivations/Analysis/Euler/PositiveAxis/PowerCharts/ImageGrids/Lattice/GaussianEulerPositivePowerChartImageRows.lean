@@ -16,11 +16,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerPositivePowerChartImageRows
 
 open_ipra
-open GaussianEulerPositivePowerChartCorrectedImage (input imageNumerator imageDenominator imageFraction)
+open GaussianEulerPositivePowerChartCorrectedImage (input imageNumerator imageDenominator)
 open GaussianEulerPositivePowerChartImageCuts (data numeratorBody denominatorBody cutF start count denominator)
 open GaussianEulerPositivePowerChartImageLattice (cutData)
 open GaussianEulerPositivePowerChartImageWeights (original_lattice_geometry original_cut_order original_block_width fraction_bound_mono fraction_difference)
-open GaussianEulerPositivePowerChartImage (reciprocalMargin query)
+open GaussianEulerPositivePowerChartImage (reciprocalMargin)
 open GaussianEulerPositivePowerChart (majorant)
 open GaussianEulerPositivePowerChartMesh (widthNumerator cellDenominator)
 open GaussianPartitionedFiniteSumDistance (blockLength blockAgreement)
@@ -31,7 +31,7 @@ open GaussianNamedInverseRate (rateNumerator rateDenominator rate_at)
 open GaussianRationalRiemannRefinement (termsDistance constantBody)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianCoefficientNameBounds (unit_positive)
 

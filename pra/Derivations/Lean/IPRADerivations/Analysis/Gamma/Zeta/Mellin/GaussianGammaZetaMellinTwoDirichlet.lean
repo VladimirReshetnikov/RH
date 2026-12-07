@@ -21,10 +21,10 @@ open_ipra
 open ComplexLogarithmRemainder (oneCode)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianGammaFactorialValues (argument factorialValue integer_source natural_congr natural_one)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianNameEquivalence (crossEquivalent cross_to_diagonal cross_symm cross_trans diagonal_refl)
-open GaussianNameRingLaws (oneF one_at one_fast multiply_one)
+open GaussianNameRingLaws (oneF one_fast multiply_one)
 open GaussianNameArithmetic (multiply_equivalent)
 open GaussianRationalSyntheticDivision (qone)
 

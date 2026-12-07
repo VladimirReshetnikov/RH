@@ -37,8 +37,8 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.AperyRecurrence
 
 open_ipra exports
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq mul_cancel)
-open LeanProofs.IPRA.Combinatorics.Stirling (gle gle_of_le)
+open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
+open LeanProofs.IPRA.Combinatorics.Stirling (gle_of_le)
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb congrGb gb_zero gb_above zB zsum inst2_z)
 open LeanProofs.IPRA.Combinatorics.CatalanBallot (binom_ratio)
 open LeanProofs.IPRA.Combinatorics.Catalan (succ_pos)

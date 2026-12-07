@@ -19,7 +19,7 @@ open GaussianRationalHorner (qzero)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (bounded_radius_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "finite" => GaussianNamedFiniteSumFamily.finite rowF rowBody

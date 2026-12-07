@@ -22,10 +22,10 @@ For signed bodies `a⁺, a⁻`, `q ≥ 2`, a reduced residue `b < q` and `h ≥ 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueBackward
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerAbstractInversion (rBg RSg inst2_rBg)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerAbstractInversion (rBg RSg)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueInversion (Rt Rt_at inversion_res)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueForward (InR gated_power_bound gated_inR_at)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueRows (mask bvB Xp MB hyps_shift)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueRows (mask bvB Xp MB)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (Zp wP wN)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth (transfer_quotient mobiusMix mobius_row_at
   mobius_row_sum weighted_row_shift weighted_row_succ inversion_absd mu_mix mu_sum_le)

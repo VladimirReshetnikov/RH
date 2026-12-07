@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaPoleFreeSineInterpolation
 open_ipra
 open ComplexLogarithmRemainder (normSq zeroCode)
 open GaussianArctangentExponentialPeriod (fullTurnF fullTurnData original_full_turn_input)
-open GaussianArctangentNamedPhase (angleF angleData)
+open GaussianArctangentNamedPhase (angleF)
 open GaussianEulerNamedShiftInput (shiftF shiftData)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)

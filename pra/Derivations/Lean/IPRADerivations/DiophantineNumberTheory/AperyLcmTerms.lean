@@ -17,7 +17,7 @@ Packet: `diophantine-number-theory/apery_ipra`, Lemma `lem:lcm-div` ("The divisi
 namespace LeanProofs.IPRA.DiophantineNumberTheory.AperyLcmTerms
 
 open_ipra exports
-open LeanProofs.IPRA.DiophantineNumberTheory.AperyFloor (floors floor_sum_le floor_sum_lt)
+open LeanProofs.IPRA.DiophantineNumberTheory.AperyFloor (floor_sum_le floor_sum_lt)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 

@@ -30,13 +30,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevPi
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime pw_pos')
-open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (f_zero f_one one_le_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_all_val_le PE XE val_PE inst2_XE inst2_PE PE_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (f_zero)
+open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_all_val_le PE val_PE inst2_XE inst2_PE PE_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (prime_le_of_val_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialLower (vB inst2_vB Sm factor_le two_pow_lcm)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_zero pc_succ congrPc)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
-open LeanProofs.IPRA.Combinatorics.Catalan (cb cat cb_zero cat_spec cat_telescope)
+open LeanProofs.IPRA.Combinatorics.Catalan (cb cb_zero cat_spec cat_telescope)
 open LeanProofs.IPRA.Combinatorics.CentralBinomial (central_pos)
 open LeanProofs.IPRA.Signum (sg)
 

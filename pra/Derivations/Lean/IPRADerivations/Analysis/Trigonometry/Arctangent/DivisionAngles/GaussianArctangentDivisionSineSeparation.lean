@@ -34,7 +34,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open RationalCubeMidpoint (fraction)
 open RationalArithmetic (add)
 open RationalValueBounds (upper radius radius_mono radius_triangle radius_symmetric upper_of_radius
-  upper_of_order upper_order_right upper_triangle upper_mono upper_congr crossLeft)
+  upper_order_right upper_triangle upper_mono crossLeft)
 open RationalSupMetric (denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

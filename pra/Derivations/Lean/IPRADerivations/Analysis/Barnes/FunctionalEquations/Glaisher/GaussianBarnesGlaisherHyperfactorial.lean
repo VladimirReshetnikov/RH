@@ -20,16 +20,16 @@ open_ipra
 open BarnesInteger (hyp hyp_zero hyp_succ hyp_pos)
 open GaussianBarnesGlaisherFinite (sumData regular_rows sum_regular weightedF weighted_regular weightedData)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
+open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianNameArithmetic (sum_distance)
 open GaussianNameRingLaws
   (equivalent_of_envelope add_sample_error product_right_error)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianPositiveRationalLogarithm (baseF)
-open GaussianRationalHorner (qadd qmul qzero canonical positive_product)
+open GaussianRationalHorner (qzero canonical positive_product)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono distance_triangle_same)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalNaturalScale (natScale naturalPoint natScale_as_product)
+open GaussianRationalNaturalScale (naturalPoint natScale_as_product)
 open GaussianRationalSyntheticDivision (qsub_congr qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

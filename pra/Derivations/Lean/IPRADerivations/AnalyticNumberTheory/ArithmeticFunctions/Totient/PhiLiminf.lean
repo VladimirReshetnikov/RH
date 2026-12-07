@@ -20,13 +20,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PhiLiminf
 
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime fact_pos)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (gcd_eq_one_of_dvd)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Radical (phi_prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerCleared (A Dn pB pBt dBt A_succ Dn_succ A_pos pBt_zero pBt_one
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerCleared (A Dn pB pBt A_succ Dn_succ A_pos pBt_zero pBt_one
   dBt_zero dBt_one ProdP DenE)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerDomination (euler_domination Dn_pos mul_one')
 

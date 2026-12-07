@@ -18,11 +18,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinLogWidth
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Pv)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Un Ud Lz uniform_tail Dz_pos Ud_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogName (Nz Dz Un Ud Lz uniform_tail)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval
   (eb loN loD hiN hiD Kp dt st Wt c3 c8 c3_sq c3_pos c8_pos st_sq st_pos Wt_pos z_third loD_pos hiD_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos (one_le_of_pos)
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 
 set_option autoImplicit false

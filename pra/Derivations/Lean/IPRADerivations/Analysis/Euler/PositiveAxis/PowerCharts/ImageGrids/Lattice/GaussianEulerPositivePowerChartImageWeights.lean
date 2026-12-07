@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerPositivePowerChartImageWeights
 
 open_ipra
-open GaussianEulerPositivePowerChartCorrectedImage (input imageNumerator imageDenominator imageFraction)
+open GaussianEulerPositivePowerChartCorrectedImage (input imageNumerator imageDenominator)
 open GaussianEulerPositivePowerChartImageCuts (data numeratorBody denominatorBody cutF start count denominator)
 open GaussianEulerPositivePowerChartImageLattice (cutData multiplier absolute_below absolute_as_relative)
 open GaussianEulerPositivePowerChartImage (reciprocalMargin)
@@ -20,7 +20,7 @@ open GaussianEulerPositivePowerChartMeshJacobian (width)
 open GaussianPartitionedFiniteSumDistance (blockLength)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalMetric (bounded qsub)
 open ComplexLogarithmRemainder (scale oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

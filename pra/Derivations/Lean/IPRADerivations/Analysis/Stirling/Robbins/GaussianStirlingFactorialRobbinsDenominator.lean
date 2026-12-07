@@ -22,15 +22,15 @@ open GaussianGaussTriplicationPi (doubledPiF doubledPiData doubled_pi_regular)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (multiply_associative multiply_commutative negative_fast negativeF oneF)
+open GaussianNameRingLaws (multiply_associative multiply_commutative negative_fast oneF)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianStirlingFactorialRobbinsPower (naturalPower halfLogData half_log_regular half_log_real
   sqrtIntegerF sqrtIntegerData sqrt_integer_regular sqrt_integer_square scaled_power_split)
 open GaussianStirlingFactorialRobbinsQuotient (factorialDenominatorF factorialDenominatorData
   factorialReciprocalF factorialReciprocalData factorial_denominator_inverse)
 open GaussianStirlingLogDuplication (exponential_sum exponential_regular)
-open GaussianStirlingMultiplicative (sqrtF sqrtData sqrt_regular sqrt_square powerF powerData firstFactorsF firstFactorsData
-  denominatorF denominatorData decayF decayData)
+open GaussianStirlingMultiplicative (sqrtF sqrtData sqrt_regular sqrt_square powerF powerData firstFactorsF
+  firstFactorsData denominatorF decayF decayData)
 open GaussianStirlingMultiplicativeAlgebra (normalizationData normalizationF normalization_regular)
 open GaussianStirlingNames (source productF product_regular)
 

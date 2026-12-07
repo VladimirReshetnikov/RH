@@ -36,8 +36,7 @@ namespace LeanProofs.IPRA.Combinatorics.DobinskiTruncation
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.Stirling (stir)
-open LeanProofs.IPRA.Combinatorics.StirlingPowers (ff ff_zero_above congrFF congrStir tB tB_at Am
-  stirling_powers)
+open LeanProofs.IPRA.Combinatorics.StirlingPowers (ff ff_zero_above congrFF congrStir tB tB_at stirling_powers)
 open LeanProofs.IPRA.Combinatorics.FallingFactorial (ff_add)
 open LeanProofs.IPRA.Combinatorics.Bell (monus_monus)
 open LeanProofs.IPRA.Combinatorics.BellDobinski (row_at col_at)

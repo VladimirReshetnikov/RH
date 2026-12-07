@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetWeightedExponentialUniform
 
 open_ipra
 open GaussianBinetWeightedExponentialGrid (evaluatorF value cell_at)
-open GaussianBinetWeightedExponentialRowRate (gain numerator row_error subst_gain subst_numerator)
+open GaussianBinetWeightedExponentialRowRate (gain numerator row_error subst_numerator)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianCompactRiemannName (grid sampleBody sampleData subst_sampleData)
 open GaussianNamedInverseRate (rateDenominator subst_rateDenominator)

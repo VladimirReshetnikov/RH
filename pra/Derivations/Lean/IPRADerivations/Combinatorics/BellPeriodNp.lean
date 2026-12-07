@@ -38,11 +38,11 @@ open LeanProofs.IPRA.Combinatorics.BellPascalInversion (congrBell)
 open LeanProofs.IPRA.Combinatorics.BellSpivey (gB G g_at G_succ G_zero)
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb gb_self)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open LeanProofs.IPRA.Combinatorics.BellTouchardPower (touchard_power cong_add cong_mul cong_of_eq
-  monus_of_lt shift_pair shift_succ shift_add shift_mul shift_monus shift_pw)
+open LeanProofs.IPRA.Combinatorics.BellTouchardPower (touchard_power cong_of_eq monus_of_lt shift_pair
+  shift_succ shift_add shift_monus shift_pw)
 open LeanProofs.IPRA.Combinatorics.BellPrimePeriod (cong_drop shift_pp)
-open LeanProofs.IPRA.Combinatorics.LinearFactorTable (cyc actB par Act act_at act_zero act_cong
-  congrAct pair_congr)
+open LeanProofs.IPRA.Combinatorics.LinearFactorTable (actB par Act act_at act_zero act_cong congrAct
+  pair_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (dvd_sum prime_shift)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd')

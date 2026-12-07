@@ -20,8 +20,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PowerTwistPrefix
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorPrefix (Apre step_pt)
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (quo_small)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb')
 
 set_option autoImplicit false

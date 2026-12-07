@@ -28,8 +28,8 @@ open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans cross_to_diagonal)
 open GaussianNameRingLaws (multiply_associative multiply_commutative negativeF negativeData negative_fast negative_equivalent)
 open GaussianNamedSineTaylor (imaginaryF imaginary_input)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical qmul qmul_canonical qmul_represents
-  canonical_unique represents_congr)
+open GaussianRationalHorner (ofGaussian ofGaussian_represents qmul qmul_canonical qmul_represents
+  represents_congr)
 open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_neg im_neg)
 open GaussianSineProductImaginaryLogDerivative (axisNumerator realNumerator)
 open GaussianSineProductImaginaryCofinalDerivative (sineData)

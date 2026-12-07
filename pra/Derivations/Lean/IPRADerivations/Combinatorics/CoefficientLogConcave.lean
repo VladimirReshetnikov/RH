@@ -62,12 +62,11 @@ namespace LeanProofs.IPRA.Combinatorics.CoefficientLogConcave
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.Stirling (gle gle_of_le gle_above)
-open LeanProofs.IPRA.Combinatorics.BellTouchardPower (pair_congr succ_monus_of_le le_of_lt_succ)
+open LeanProofs.IPRA.Combinatorics.BellTouchardPower (pair_congr le_of_lt_succ)
 open LeanProofs.IPRA.Combinatorics.BellLeastPeriod (allB_extend ne_of_one)
-open LeanProofs.IPRA.Combinatorics.CatalanPowers (shift_pair shift_succ shift_zero monus_le_left
-  lt_succ_of_le)
+open LeanProofs.IPRA.Combinatorics.CatalanPowers (monus_le_left lt_succ_of_le)
 open LeanProofs.IPRA.Foundations.BoundedReflection (allB allB_zero all_elim all_intro all_cases
-  zero_of_compl_ne one_ne_zero sgB)
+  zero_of_compl_ne sgB)
 open LeanProofs.IPRA.Foundations.ProductSumDomination (sum_trunc dom_step)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

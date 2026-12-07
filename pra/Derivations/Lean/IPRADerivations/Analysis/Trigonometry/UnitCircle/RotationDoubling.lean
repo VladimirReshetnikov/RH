@@ -41,8 +41,7 @@ open LeanProofs.IPRA.Analysis.ComplexPowers
 open LeanProofs.IPRA.Analysis.Rotation
 open Syn
 open scoped Fm
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

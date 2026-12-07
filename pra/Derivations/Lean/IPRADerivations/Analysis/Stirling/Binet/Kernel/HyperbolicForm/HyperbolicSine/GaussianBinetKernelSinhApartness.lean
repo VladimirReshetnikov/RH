@@ -32,11 +32,10 @@ open GaussianRationalHorner (qadd qmul canonical canonical_unique represents_con
   qmul_canonical qadd_represents qmul_represents positive_product)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalLowerBounds (lower lower_congr)
-open GaussianRationalMetric (bounded distanceBounded qsub qnegative qsub_represents qnegative_represents
-  qnegative_canonical qsub_canonical)
+open GaussianRationalMetric (distanceBounded qsub qnegative)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr rescale_to)
-open GaussianRootAlgebra (equal_of_values re_mul im_mul re_add im_add re_sub im_sub re_neg im_neg re_scale im_scale)
+open GaussianRootAlgebra (equal_of_values re_mul im_mul re_add im_add re_scale im_scale)
 open GaussianScalarExponentialOddTaylor (oddSum)
 open GaussianSineProductImaginaryLogDerivative (realNumerator)
 

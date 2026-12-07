@@ -17,16 +17,15 @@ set_option maxHeartbeats 550000
 namespace LeanProofs.IPRA.Analysis.GaussianSineProductImaginaryLogDerivative
 
 open_ipra
-open ComplexLogarithmRemainder (code eval_im_code eval_re_code im mul re scale)
+open ComplexLogarithmRemainder (code eval_im_code eval_re_code)
 open GaussianGammaEulerReflectionHead (sineProduct squareFactor)
-open GaussianRationalFiniteProduct (product_zero)
 open GaussianRationalHorner
   (canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents positive_product
     qadd qmul qmul_canonical qmul_represents qzero represents_congr)
 open GaussianRationalMetric (qsub_canonical qsub_represents)
-open GaussianRationalReciprocal (qone qone_represents_scaled)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qmul_zero_left qzero_canonical rescale_to)
-open GaussianReciprocalHorner (qadd_zero_right qmul_associative)
+open GaussianRationalReciprocal (qone_represents_scaled)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right rescale_to)
+open GaussianReciprocalHorner (qmul_associative)
 open GaussianRootAlgebra (equal_of_values im_mul im_scale im_sub re_mul re_scale re_sub)
 open GaussianSineProductName (sine_product_succ)
 

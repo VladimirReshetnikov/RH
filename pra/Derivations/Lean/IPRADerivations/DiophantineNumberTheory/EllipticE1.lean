@@ -25,7 +25,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.EllipticE1
 open_ipra exports
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.Pythagoras (two_pos)
-open LeanProofs.IPRA.DiophantineNumberTheory.SquareArea (tri mk_tri chiF chi_of_tri hyps)
+open LeanProofs.IPRA.DiophantineNumberTheory.SquareArea (tri mk_tri chi_of_tri hyps)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -18,8 +18,8 @@ open ComplexLogarithmRemainder (code oneCode zeroCode scale)
 open GaussianRootAlgebra (equal equal_of_values equal_re equal_im equal_refl equal_of_code
   re_add im_add re_mul im_mul re_scale im_scale re_neg im_neg re_sub im_sub re_one im_one)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical represents
-  represents_congr represents_rescale positive_product qzero qadd qmul qadd_represents qmul_represents
-  canonical_unique zero_represents)
+  represents_congr represents_rescale positive_product qmul qadd_represents qmul_represents canonical_unique
+  zero_represents)
 open GaussianRationalMetric (qsub qsub_represents qsub_canonical)
 open GaussianLocalLogarithmTaylorRemainder (polynomial)
 open GaussianFiniteLogarithmPolynomial (coefficient signNumerator sourceTerm value)

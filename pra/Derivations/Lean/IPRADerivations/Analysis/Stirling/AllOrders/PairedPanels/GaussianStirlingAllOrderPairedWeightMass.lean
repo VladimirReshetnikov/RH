@@ -20,7 +20,7 @@ open GaussianStirlingAllOrderPairedRefinement (mesh start)
 open GaussianStirlingAllOrderPairedWeight (weight)
 open GaussianStirlingAllOrderPairedWeightFold
   (singleWeight weightData weightBody weight_row_at weightAverage subst_weightData)
-open GaussianStirlingAllOrderPanelPartsFinite (weightAt parameters weight_at subst_parameters)
+open GaussianStirlingAllOrderPanelPartsFinite (weightAt weight_at subst_parameters)
 open GaussianStirlingAllOrderPanelPartsRecurrence (panelMass)
 open GaussianStirlingAllOrderReciprocalGridError (gridDen)
 open RationalAlgebra (multiply_congr)

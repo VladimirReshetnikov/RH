@@ -21,16 +21,14 @@ open GaussianRationalSyntheticBounds (add_monotone)
 open GaussianStirlingAllOrderBernoulliMeshMargin (coarseDen)
 open GaussianStirlingAllOrderBoxProductGap (weightDenominator)
 open GaussianStirlingAllOrderHalfGridMean (normalized_margin_positive)
-open GaussianStirlingAllOrderOuterCovariance (firstMargin)
 open GaussianStirlingAllOrderOuterCovarianceRate (gap meshBudget uniform_gap)
-open RationalAlgebra (add_congr)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
-open RationalArithmetic (add multiply negative order_of_representations)
+open RationalArithmetic (add multiply negative)
 open RationalFiniteSum (canonical_equal)
 open RationalHalfNinthProductLower (add_negative_cancel)
 open RationalNonnegativePowers (fraction_multiply)
 open RationalNormalForm (normalize_well_formed)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (numeratorOf)
 open GaussianStirlingAllOrderPanelPartsRows renaming natural_cap → integer_cap
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

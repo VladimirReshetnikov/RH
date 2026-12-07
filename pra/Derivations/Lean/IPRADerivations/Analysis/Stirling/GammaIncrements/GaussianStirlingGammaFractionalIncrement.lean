@@ -24,14 +24,14 @@ open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
 open GaussianNamedRealOrderTransport (upperSlack precision remove_upper_slack)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (positive_product qmul qzero)
+open GaussianRationalHorner (positive_product qzero)
 open GaussianRationalMetric (distanceBounded)
 open GaussianSignedNameExponentialOrder (realSamples real_sample_at)
 open GaussianStirlingGammaFractionalIncrementConvexity (pred_positive)
 open GaussianStirlingGammaFractionalIncrementLogGap (log_gap)
 open GaussianStirlingGammaFractionalIncrementObservations
   (upperCost lowerCost slopeCost scalar_upper slope_raw_error fraction_contracts upper_observation lower_observation)
-open GaussianStirlingGammaLogarithm (source logGammaF logGammaData)
+open GaussianStirlingGammaLogarithm (source)
 open GaussianStirlingGlobalBoundsShiftArguments
   (deltaF deltaData slopeF slopeData shiftedNumerator delta_regular slope_regular)
 open GaussianStirlingGlobalBoundsTranslatedRate

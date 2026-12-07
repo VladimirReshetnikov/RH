@@ -22,7 +22,7 @@ open GaussianRationalMetric (qsub qnegative)
 open GaussianRationalRiemannRefinement (constantBody leftSum weight)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qone qone_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
+open GaussianReciprocalHorner (qmul_one_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

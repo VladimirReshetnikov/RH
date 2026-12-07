@@ -18,7 +18,6 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetKernelRationalTimeCleared
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianBinetKernelFrozenHyperbolic
   (fixedSinhF fixedSinhData fixedCoshF fixedCoshData fixed_sinh_regular fixed_cosh_regular scaleBudget hyperbolicBudget)
 open GaussianBinetKernelImaginaryRatioCofinal
@@ -34,7 +33,7 @@ open GaussianNameRingLaws (one_fast)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedUniformRateClosure (productBudget same_denominator_product)
 open GaussianSineProductImaginaryCoshIdentity (coshF coshData cosh_regular)
-open GaussianSineProductImaginaryHyperbolic (sinhF sinhData expF expData)
+open GaussianSineProductImaginaryHyperbolic (sinhF sinhData)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "Scale" => GaussianPiRationalScale.nameF

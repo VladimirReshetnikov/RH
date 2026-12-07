@@ -19,19 +19,20 @@ open ComplexLogarithmRemainder (oneCode scale)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiplyModulus)
+open GaussianNameArithmetic (addF addData add_fast multiplyModulus)
 open GaussianNameEquivalence (crossEquivalent cross_diagonal_at)
 open GaussianNameRingLaws (add_sample_error multiply_sample_error through_identity)
 open GaussianNamedDifference (difference_distance)
 open GaussianPositiveRationalLogarithm (logF)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
-open GaussianRationalHorner (qadd qmul positive_product ofGaussian_represents represents represents_congr
-  represents_rescale canonical_unique qadd_canonical qadd_represents qmul_represents)
+open GaussianRationalHorner (qadd qmul positive_product represents represents_congr represents_rescale
+  canonical_unique qadd_canonical qadd_represents qmul_represents)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (qsub qsub_represents qsub_canonical distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalSyntheticDivision (qmul_congr rescale_to)
-open GaussianRootAlgebra (equal equal_of_values sub re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal_of_values sub re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale
+  re_one im_one)
 open GaussianStirlingDifferenceAlgebra (rawA)
 open GaussianStirlingGlobalBoundsShiftArguments
   (shiftedNumerator shifted_positive positiveFraction ratioData log_ratio_regular
