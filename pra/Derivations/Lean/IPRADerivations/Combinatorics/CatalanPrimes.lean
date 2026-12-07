@@ -88,9 +88,7 @@ theorem prime_dvd_cat_lt {p N : PTm n} (hN : Γ ⊢[PRAAx] le two N)
 /-- `Cat_n` is not prime for `n = m + 4 ≥ 4`. -/
 theorem cat_not_prime (m : PTm n) :
     Γ ⊢[PRAAx] neg (prime (cat (succ (succ (succ (succ m)))))) := by
-  refine .impI ?_
-  have hp : (prime (cat (succ (succ (succ (succ m))))) :: Γ) ⊢[PRAAx]
-      prime (cat (succ (succ (succ (succ m))))) := Prf.hyp0
+  ipra_enter [hp]
   have hN : (prime (cat (succ (succ (succ (succ m))))) :: Γ) ⊢[PRAAx]
       le two (succ (succ (succ (succ m)))) :=
     le_of_eq_add (d := succ (succ m)) (by ipra_ring)

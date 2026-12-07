@@ -1,6 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.KhinchinSeparated
 import IPRADerivations.Foundations.PackingPointwise
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.DivisorSums.DivisorHyperbola
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The measure of one Khinchin scale (`hurwitz_khinchin_ipra`, (K8))
@@ -101,15 +102,13 @@ theorem sep_or {M Q Q' R G w α γ β a b : PTm n} (hM : Γ ⊢[PRAAx] M ≐ suc
   have ha : Γ ⊢[PRAAx] lt a (monus Q Q' * M) := le_trans hab (le_of_lt hb)
   -- the flattening is injective
   have hne : Γ ⊢[PRAAx] neg ((qE Q' M a ≐ qE Q' M b) ⋏ (rem a M ≐ rem b M)) := by
-    refine .impI ?_
+    ipra_enter [hc] with [hab' := hab]
     let Θ : List (Fm PTm n) := ((qE Q' M a ≐ qE Q' M b) ⋏ (rem a M ≐ rem b M)) :: Γ
-    have hc : Θ ⊢[PRAAx] (qE Q' M a ≐ qE Q' M b) ⋏ (rem a M ≐ rem b M) := Prf.hyp0
     have eab : Θ ⊢[PRAAx] a ≐ b := by
       ipra_lc natEq ((Prf.andE₁ (div_mod_at (Γ := Γ) (x := a) hM)).wk : Θ ⊢[PRAAx] a ≐ M * quo a M + rem a M) -
         natEq ((Prf.andE₁ (div_mod_at (Γ := Γ) (x := b) hM)).wk : Θ ⊢[PRAAx] b ≐ M * quo b M + rem b M) +
         𝔞 M * natEq (Prf.andE₁ hc) + natEq (Prf.andE₂ hc)
     have e := natEq eab
-    have hab' : Θ ⊢[PRAAx] lt a b := hab.wk
     have hz : Θ ⊢[PRAAx] le one zero := by ipra_le sl hab' with e
     exact absurd_one_zero' ((monus_zero _).eqSymm.eqTrans hz)
   have hqa : Γ ⊢[PRAAx] qE Q' M a ≐ succ (pred (qE Q' M a)) := Common.succ_pos _

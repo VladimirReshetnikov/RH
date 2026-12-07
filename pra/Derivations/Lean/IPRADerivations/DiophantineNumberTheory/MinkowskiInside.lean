@@ -248,12 +248,10 @@ theorem half_box_coordinate (N B j a k : PTm n) (hj : Γ ⊢[PRAAx] lt j (length
 theorem half_box_contains (N B j a : PTm n) (hj : Γ ⊢[PRAAx] lt j (length B))
     (hi : Γ ⊢[PRAAx] cellInside N B j a) :
     Γ ⊢[PRAAx] boxContains N B j (halfVector N (MinkowskiRationalBoxes.mesh N B) a) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [member := hi] using [subst_cellInside]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   have jbound : Δ ⊢[PRAAx] lt (Syn.shift j) (length (Syn.shift B)) := by
     simpa only [Foundations.SequenceComposition.subst_length, Syn.shift] using (Order.shift_lt hj).wk
-  have member : Δ ⊢[PRAAx] cellInside (Syn.shift N) (Syn.shift B) (Syn.shift j) (Syn.shift a) := by
-    simpa only [Fm.shift,subst_cellInside,Syn.shift] using hi.shift.wk
   have r := half_box_coordinate (Syn.shift N) (Syn.shift B) (Syn.shift j) (Syn.shift a) (var 0) jbound Prf.hyp0 member
   simpa only [Δ,Syn.shift,subst_halfVector,MinkowskiRationalBoxes.subst_mesh] using r
 

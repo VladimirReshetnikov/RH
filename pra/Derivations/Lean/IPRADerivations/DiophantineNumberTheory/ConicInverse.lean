@@ -1,4 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.ConicNonzero
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The inverse of the conic parametrization
@@ -37,8 +38,7 @@ theorem inverse_L_ne_zero (Q : Form n) {p0 p1 p2 u v w : ZT n}
     (hu : Γ ⊢[PRAAx] ZT.eq (u * Q.L p0 p1 p2 v w + Q.R v w) (ZT.natLit 0))
     (hvw : Γ ⊢[PRAAx] neg (ZT.eq v (ZT.natLit 0) ⋏ ZT.eq w (ZT.natLit 0))) :
     Γ ⊢[PRAAx] neg (ZT.eq (Q.L p0 p1 p2 v w) (ZT.natLit 0)) := by
-  refine .impI ?_
-  have h0 : (ZT.eq (Q.L p0 p1 p2 v w) (ZT.natLit 0) :: Γ) ⊢[PRAAx] ZT.eq (Q.L p0 p1 p2 v w) (ZT.natLit 0) := Prf.hyp0
+  ipra_enter [h0]
   have hR : (ZT.eq (Q.L p0 p1 p2 v w) (ZT.natLit 0) :: Γ) ⊢[PRAAx] ZT.eq (Q.R v w) (ZT.natLit 0) := by
     have eu := ZT.toZ_eq (hu.wk : (ZT.eq (Q.L p0 p1 p2 v w) (ZT.natLit 0) :: Γ) ⊢[PRAAx] _)
     have e0 := ZT.toZ_eq h0
@@ -81,8 +81,7 @@ theorem tangent_t_ne_zero (Q : Form n) {p0 p1 p2 s t : ZT n}
     (hL : Γ ⊢[PRAAx] ZT.eq (Q.L p0 p1 p2 s t) (ZT.natLit 0))
     (hst : Γ ⊢[PRAAx] neg (ZT.eq s (ZT.natLit 0) ⋏ ZT.eq t (ZT.natLit 0))) :
     Γ ⊢[PRAAx] neg (ZT.eq t (ZT.natLit 0)) := by
-  refine .impI ?_
-  have ht : (ZT.eq t (ZT.natLit 0) :: Γ) ⊢[PRAAx] ZT.eq t (ZT.natLit 0) := Prf.hyp0
+  ipra_enter [ht]
   have hs : (ZT.eq t (ZT.natLit 0) :: Γ) ⊢[PRAAx] ZT.eq s (ZT.natLit 0) := by
     refine zt_no_zero_div hl.wk ?_
     have e := ZT.toZ_eq (hL.wk : (ZT.eq t (ZT.natLit 0) :: Γ) ⊢[PRAAx] _)

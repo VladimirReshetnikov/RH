@@ -1,5 +1,6 @@
 import IPRADerivations.Foundations.BooleanBits
 import IPRADerivations.Foundations.IterationFusion
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Guarded totalization
@@ -55,15 +56,13 @@ end Selector
 /-- `thm:totalization`: under the guard, the total program inherits the output contract of the value. -/
 theorem totalization (V : Fm PTm 2) (g a d x : PTm n) :
     Γ ⊢[PRAAx] (g ≐ one) ⟶ (rel V a x ⟶ rel V (sel g a d) x) := by
-  refine .impI (.impI ?_)
-  have hg : (rel V a x :: (g ≐ one) :: Γ) ⊢[PRAAx] g ≐ one := Prf.hyp1
+  ipra_enter [hg, hin1]
   exact rel_congr V (sel_one hg).eqSymm (.eqRefl x) Prf.hyp0
 
 /-- If the partial program is correct under the guard, so is the total one. -/
 theorem totalization_guarded {V : Fm PTm 2} {g a d x : PTm n}
     (h : Γ ⊢[PRAAx] (g ≐ one) ⟶ rel V a x) : Γ ⊢[PRAAx] (g ≐ one) ⟶ rel V (sel g a d) x := by
-  refine .impI ?_
-  have hg : ((g ≐ one) :: Γ) ⊢[PRAAx] g ≐ one := Prf.hyp0
+  ipra_enter [hg]
   exact Prf.impE (Prf.impE (totalization V g a d x) hg) (Prf.impE h.wk hg)
 
 end LeanProofs.IPRA.Foundations.GuardedTotalization

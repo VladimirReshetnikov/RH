@@ -1,4 +1,5 @@
 import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Backward induction for the actual arity-indexed bounded syntax
@@ -106,10 +107,9 @@ theorem reverse_induction (A : BFm (n+1)) (N : PTm n)
   · ipra_ind_simp [reverse_formula, subst_le, Syn.subst_inst_shift, repl_inst]
     exact .impI (inst_congr (formula A) (monus_zero N).eqSymm hTerminal.wk)
   · ipra_ind_simp [reverse_formula, subst_le, subst_repl_shift, repl_repl]
-    refine .impI ?_
+    ipra_enter [range]
     let Δ := le (succ (var 0)) (Syn.shift N) ::
       (le (var 0) (Syn.shift N) ⟶ (formula A).subst (repl (monus (Syn.shift N) (var 0)))) :: Γ.map Fm.shift
-    have range : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
     have previousGuard : Δ ⊢[PRAAx]
         le (var 0) (Syn.shift N) ⟶ (formula A).subst (repl (monus (Syn.shift N) (var 0))) := by
       exact Prf.hyp1
@@ -129,9 +129,7 @@ theorem backward_induction (A : BFm (n+1)) (N : PTm n)
     (hStep : Γ ⊢[PRAAx] localStep A N) : Γ ⊢[PRAAx]
     .all (le (var 0) (Syn.shift N) ⟶ formula A) := by
   have reversed := reverse_induction A N hTerminal hStep
-  refine .allI (.impI ?_)
-  let Δ := le (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have range : Δ ⊢[PRAAx] le (var 0) (Syn.shift N) := Prf.hyp0
+  ipra_enter [range]
   have atReverse : Γ.map Fm.shift ⊢[PRAAx]
       le (monus (Syn.shift N) (var 0)) (Syn.shift N) ⟶
         (formula A).subst (repl (monus (Syn.shift N) (monus (Syn.shift N) (var 0)))) := by

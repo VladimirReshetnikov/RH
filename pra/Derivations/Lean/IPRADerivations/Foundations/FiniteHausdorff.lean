@@ -1,6 +1,7 @@
 import IPRADerivations.Foundations.ApproximateWitness
 import IPRADerivations.Foundations.FiniteQueryDemand
 import IPRADerivations.Foundations.SequenceComposition
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual finite nearest-neighbor and Hausdorff scans
@@ -330,20 +331,13 @@ theorem directed_triangle (d : PR 3) (S T U p : PTm n)
     (ht : Γ ⊢[PRAAx] triangleLaw d p) :
     Γ ⊢[PRAAx] le (directed d S U p) (directed d S T p + directed d T U p) := by
   apply directed_bound
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hpT := hT, hpU := hU, tri := ht] using [subst_le, SequenceComposition.subst_length,
+    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, subst_triangleLaw]
   let Δ := lt (var 0) (length (Syn.shift S)) :: Γ.map Fm.shift
   let x := entry (Syn.shift S) (var 0)
   let j := nearest d x (Syn.shift T) (Syn.shift p)
   let y := entry (Syn.shift T) j
   let k := nearest d y (Syn.shift U) (Syn.shift p)
-  have hpT : Δ ⊢[PRAAx] le one (length (Syn.shift T)) := by
-    simpa only [Fm.shift, subst_le, SequenceComposition.subst_length, Syn.shift,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hT.shift.wk
-  have hpU : Δ ⊢[PRAAx] le one (length (Syn.shift U)) := by
-    simpa only [Fm.shift, subst_le, SequenceComposition.subst_length, Syn.shift,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using hU.shift.wk
-  have tri : Δ ⊢[PRAAx] triangleLaw d (Syn.shift p) := by
-    simpa only [Fm.shift, subst_triangleLaw, Syn.shift] using ht.shift.wk
   have rangeJ : Δ ⊢[PRAAx] lt j (length (Syn.shift T)) := .andE₁ (nearest_spec d _ _ _ hpT)
   have rangeK : Δ ⊢[PRAAx] lt k (length (Syn.shift U)) := .andE₁ (nearest_spec d _ _ _ hpU)
   have e1 := nearest_error d (Syn.shift S) (Syn.shift T) (Syn.shift p) (var 0) hpT

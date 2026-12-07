@@ -106,9 +106,8 @@ theorem forward_zero (H B D q : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hq : Γ �
 
 theorem forward_step (H B D q t : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hq : Γ ⊢[PRAAx] height q B)
     (ih : Γ ⊢[PRAAx] forwardLaw H B D q t) : Γ ⊢[PRAAx] forwardLaw H B D q (succ t) := by
-  refine .impI ?_
+  ipra_enter [ht]
   let Δ := le (succ t) H :: Γ
-  have ht : Δ ⊢[PRAAx] lt t H := Prf.hyp0
   have previous := Prf.impE ih.wk (le_trans (le_succ_self t) ht)
   let K := cap H B (succ t) D
   let S := state H B t D

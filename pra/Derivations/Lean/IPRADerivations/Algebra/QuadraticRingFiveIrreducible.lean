@@ -148,8 +148,7 @@ theorem norms_distinct :
 
 /-- **`2` is not prime**: `2a ≠ 1`, so `2` divides neither `1 + θ` nor `1 − θ`. -/
 theorem two_not_dvd (a : PTm n) : Γ ⊢[PRAAx] neg (two * a ≐ one) := by
-  refine .impI ?_
-  have e : ((two * a ≐ one) :: Γ) ⊢[PRAAx] two * a ≐ one := Prf.hyp0
+  ipra_enter [e]
   refine .orE (zero_or_succ a) ?_ ?_
   · refine succ_ne_zero' _ (a := zero) ?_
     ipra_lc -natEq (e.wk (ψ := a ≐ zero)) + 2 * natEq (Prf.hyp0 (Γ := (two * a ≐ one) :: Γ) (φ := a ≐ zero))

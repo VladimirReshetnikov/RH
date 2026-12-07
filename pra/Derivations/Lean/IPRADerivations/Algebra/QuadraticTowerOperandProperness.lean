@@ -54,9 +54,8 @@ theorem query_operands_proper (h B D A A' C C' : PTm n)
   lookup_proper h B (table h B D) A A' C C' hA hC
 
 theorem normalized_values (h A : PTm n) : Γ ⊢[PRAAx] equalValues h (normalized h A) A := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let Δ := lt (var 0) (width (Syn.shift h)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width (Syn.shift h)) := Prf.hyp0
   have value := RationalArgmin.rationalEq_congr
     (QuadraticTowerArrayCodec.normalized_lookup (Γ := Δ) (Syn.shift h) (Syn.shift A) (var 0) hi).eqSymm
       (.eqRefl _) (RationalArithmetic.recode_equal _)

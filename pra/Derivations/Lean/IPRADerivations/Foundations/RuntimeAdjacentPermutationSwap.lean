@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -284,9 +284,8 @@ theorem tau_order_iff (j i l : PTm n)
   refine .iffI (.impI (tau_order_forward _ _ _ Prf.hyp0 hf.wk)) (.impI ?_)
   have no : lt (tau j i) (tau j l) :: Γ ⊢[PRAAx]
       neg (pairT (tau j i) (tau j l) ≐ pairT j (succ j)) := by
-    refine .impI ?_
+    ipra_enter [ep]
     let Δ := (pairT (tau j i) (tau j l) ≐ pairT j (succ j)) :: lt (tau j i) (tau j l) :: Γ
-    have ep : Δ ⊢[PRAAx] pairT (tau j i) (tau j l) ≐ pairT j (succ j) := Prf.hyp0
     have ei : Δ ⊢[PRAAx] i ≐ succ j := (tau_involution j i).eqSymm.eqTrans ((tau_congr (.eqRefl _) (pair_first ep)).eqTrans (tau_left _))
     have el : Δ ⊢[PRAAx] l ≐ j := (tau_involution j l).eqSymm.eqTrans ((tau_congr (.eqRefl _) (pair_second ep)).eqTrans (tau_right _))
     exact .impE hr.wk.wk (congrPairT ei el)

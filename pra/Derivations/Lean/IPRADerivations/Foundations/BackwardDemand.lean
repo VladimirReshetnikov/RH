@@ -1,5 +1,6 @@
 import IPRADerivations.Foundations.MasterCertificate
 import IPRADerivations.Core.BoundedSums
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Backward schedules for nonmonotone finite observations
@@ -167,9 +168,8 @@ theorem transfer (A : BF) (D : PR 3) (N K x : PTm n)
     · ipra_ind_simp [P, subst_observationBit, subst_horizon, subst_one, Syn.subst_inst_shift]
       exact bit_of_observation A _ _ _ hbase
     · ipra_ind_simp [P, subst_observationBit, subst_horizon, subst_one, subst_repl_shift]
-      refine .impI ?_
+      ipra_enter [range]
       let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have range : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
       have previous := observation_of_bit A _ _ _ (Prf.hyp1 : Δ ⊢[PRAAx] P)
       have scheduled := observation_demand_congr A _ _ (horizon_step D _ _ _ _ range) previous
       have shifted : Γ.map Fm.shift ⊢[PRAAx] localStep A D (Syn.shift N) (Syn.shift x) := by
@@ -223,11 +223,7 @@ transfer, never used as the induction predicate. -/
 theorem observational_induction (A : BF) (D : PR 3) (x : PTm n)
     (hbase : Γ ⊢[PRAAx] allBase A x) (hstep : Γ ⊢[PRAAx] globalStep A D x) :
     Γ ⊢[PRAAx] .all (.all (observation A (var 1) (var 0) (Syn.shift (Syn.shift x)))) := by
-  refine .allI (.allI ?_)
-  have bases : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] allBase A (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_allBase, Syn.shift] using hbase.shift.shift
-  have steps : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] globalStep A D (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_globalStep, Syn.shift] using hstep.shift.shift
+  ipra_enter with [bases := hbase, steps := hstep] using [subst_allBase, subst_globalStep]
   exact transfer A D (var 1) (var 0) (Syn.shift (Syn.shift x))
     (allBase_at A bases (horizon D (var 1) (var 0) zero (Syn.shift (Syn.shift x))))
     (localStep_of_global A D (var 1) (Syn.shift (Syn.shift x)) steps)

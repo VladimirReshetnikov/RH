@@ -1,5 +1,6 @@
 import IPRADerivations.Foundations.IterationFusion
 import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Fixed points of filtered contractions
@@ -75,9 +76,7 @@ private theorem agr₀ (H : Filtered T c ν) : ([] : List (Fm PTm 2)) ⊢[PRAAx]
   · exact .impI (zero_le _)
   · have ih : [agrF T c ν] ⊢[PRAAx] le (var 0) (succ (app1 c (var 1))) ⟶
         le (var 0) (inst2 ν (iter T (var 0) (var 1)) (iter T (succ (var 0)) (var 1))) := Prf.hyp0
-    refine .impI ?_
-    have hk : (le (succ (var 0)) (succ (app1 c (var 1))) :: [agrF T c ν]) ⊢[PRAAx]
-        le (succ (var 0)) (succ (app1 c (var 1))) := Prf.hyp0
+    ipra_enter [hk]
     have a := Prf.impE ih.wk (le_trans (le_succ_self _) hk)
     have sz := size_at (Γ := le (succ (var 0)) (succ (app1 c (var 1))) :: [agrF T c ν]) H (var 0) (var 1)
     have hc : (le (succ (var 0)) (succ (app1 c (var 1))) :: [agrF T c ν]) ⊢[PRAAx]

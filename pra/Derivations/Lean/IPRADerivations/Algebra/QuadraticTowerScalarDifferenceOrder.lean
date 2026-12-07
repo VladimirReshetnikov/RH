@@ -50,12 +50,11 @@ theorem actual_scalar_difference (h q r : PTm n) : Γ ⊢[PRAAx]
     difference h (scalarArray h q) (scalarArray h r) ≐ scalarArray h (scalarDifference q r) := by
   apply sequence_equal QuadraticTowerCoefficientArithmetic.addBody QuadraticTowerScalarArrays.scalarBody (width h)
     (pairT (scalarArray h q) (QuadraticTowerCoefficientArithmetic.negated h (scalarArray h r))) (scalarDifference q r)
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let h' := Syn.shift h
   let a := Syn.shift q
   let b := Syn.shift r
   let Δ := lt (var 0) (width h') :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (width h') := Prf.hyp0
   have value := (QuadraticTowerDifferenceIdentities.difference_body_at h' (scalarArray h' a) (scalarArray h' b) (var 0) hi).eqTrans
     ((QuadraticTowerDifferenceIdentities.scalar_difference_congr (QuadraticTowerScalarArrays.scalar_lookup _ _ _ hi)
       (QuadraticTowerScalarArrays.scalar_lookup _ _ _ hi)).eqTrans (cell_difference (var 0) a b))

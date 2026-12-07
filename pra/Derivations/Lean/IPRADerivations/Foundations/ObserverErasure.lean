@@ -1,6 +1,7 @@
 import IPRADerivations.Foundations.LeastBoundedWitness
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Foundations.IterationFusion
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Erasing the choice of a certificate behind a stable observer
@@ -103,9 +104,7 @@ theorem exact_erasure (hex : Γ ⊢[PRAAx] ExW f N x) (hst : Γ ⊢[PRAAx] Stabl
 theorem exact_erasure_imp {H : Fm PTm n} (htot : Γ ⊢[PRAAx] H ⟶ ExW f N x)
     (hst : Γ ⊢[PRAAx] H ⟶ Stable f O x) (a : PTm n) :
     Γ ⊢[PRAAx] H ⟶ ((inst2 f a x ≐ zero) ⟶ (inst2 O (mu f N x) x ≐ inst2 O a x)) := by
-  refine .impI (.impI ?_)
-  have hH : ((inst2 f a x ≐ zero) :: H :: Γ) ⊢[PRAAx] H := Prf.hyp1
-  have ha : ((inst2 f a x ≐ zero) :: H :: Γ) ⊢[PRAAx] inst2 f a x ≐ zero := Prf.hyp0
+  ipra_enter [hH, ha]
   exact exact_erasure (Prf.impE htot.wk.wk hH) (Prf.impE hst.wk.wk hH) ha
 
 /-- "Approximate choice erasure": every accepted observation is within `δ` of the observation of the least
@@ -119,8 +118,7 @@ theorem metric_erasure {δ : PTm n} (hex : Γ ⊢[PRAAx] ExW f N x) (hd : Γ ⊢
 theorem sealed_consumer {C : Fm PTm n}
     (h : Γ ⊢[PRAAx] lt (mu f N x) N ⟶ ((inst2 f (mu f N x) x ≐ zero) ⟶ C)) :
     Γ ⊢[PRAAx] ExW f N x ⟶ C := by
-  refine .impI ?_
-  have hex : (ExW f N x :: Γ) ⊢[PRAAx] ExW f N x := Prf.hyp0
+  ipra_enter [hex]
   have v := lt_of_exists hex
   exact Prf.impE (Prf.impE h.wk (Prf.andE₁ v)) (Prf.andE₂ v)
 

@@ -44,10 +44,8 @@ theorem negative_nonpositive (a : ZT n) (h : Γ ⊢[PRAAx] zle (ZT.ofNat one) (-
   have hn := nn_zle0 (strict_nonnegative (-a) h)
   exact zle_of_comb _ (by simp only [ZT.toZ_neg,ZT.toZ_ofNat,Q.mk_zero,map_zero]; ring) hn
 theorem strict_negative (a : ZT n) (h : Γ ⊢[PRAAx] zle (ZT.ofNat one) a) : Γ ⊢[PRAAx] neg (ZT.eq a (ZT.ofNat zero)) := by
-  refine .impI ?_
+  ipra_enter [hz] with [hs := h]
   let Δ := ZT.eq a (ZT.ofNat zero) :: Γ
-  have hs : Δ ⊢[PRAAx] zle (ZT.ofNat one) a := h.wk
-  have hz : Δ ⊢[PRAAx] ZT.eq a (ZT.ofNat zero) := Prf.hyp0
   have hn := nn_zsl hs
   have bad : Nonneg Δ (-1) := by
     have ev : zsl hs = -1 := by rw [zsl_def,ZT.toZ_eq hz,ZT.toZ_ofNat,ZT.toZ_ofNat]; ipra_simps; ring

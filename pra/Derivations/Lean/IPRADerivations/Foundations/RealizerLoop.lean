@@ -299,9 +299,7 @@ theorem checked_source_loop {X Y : Interface} {D : Code} (h : Laws X Y D) :
       (sourceGuard X D) (sourceOutput Y) where
   qf := subst_QF' h.qf _
   base := by
-    refine .impI ?_
-    have ext : [sourceGuard X D] ⊢[PRAAx]
-        external X D (masterOf (var 0)) (queryOf (var 0)) (parameterOf (var 0)) := Prf.hyp0
+    ipra_enter [ext]
     have first := h.base_at (queryOf (var 0)) (parameterOf (var 0))
       (Prf.andE₁ ext) (global_residuals_at D _ _ (Prf.andE₁ (Prf.andE₂ ext)))
     simpa [sourceInvariant_at, initTerm, queryOf, parameterOf] using first
@@ -320,11 +318,7 @@ theorem checked_source_loop {X Y : Interface} {D : Code} (h : Laws X Y D) :
     exact next
   final := by
     rw [sourceGuard_at, sourceInvariant_at, sourceFuel_at, sourceOutput_at]
-    refine .impI (.impI ?_)
-    have ext : [invAt D (ap2 D.fuel (queryOf (var 1 : PTm 2)) (parameterOf (var 1)))
-        (var 0) (queryOf (var 1)) (parameterOf (var 1)),
-        external X D (masterOf (var 1)) (queryOf (var 1)) (parameterOf (var 1))] ⊢[PRAAx]
-        external X D (masterOf (var 1)) (queryOf (var 1)) (parameterOf (var 1)) := Prf.hyp1
+    ipra_enter [ext, hin1]
     exact h.final_at (var 0) (queryOf (var 1)) (parameterOf (var 1)) (Prf.andE₁ ext)
       (global_residuals_at D _ _ (Prf.andE₁ (Prf.andE₂ ext))) Prf.hyp0
 

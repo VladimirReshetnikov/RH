@@ -2,6 +2,7 @@ import IPRADerivations.Foundations.MasterCertificate
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.CongruenceTactic
 import IPRADerivations.Core.BoundedSums
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Finite capped coordinate demands
@@ -299,11 +300,7 @@ theorem join_rank_flat {r a b : PTm n}
     (hrank : Γ ⊢[PRAAx] rank r a ≐ rank r (join r a b)) :
     Γ ⊢[PRAAx] ordered r b a := by
   apply ordered_intro
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift r) :: Γ.map Fm.shift
-  have hrs : Δ ⊢[PRAAx] rank (Syn.shift r) (Syn.shift a) ≐
-      rank (Syn.shift r) (join (Syn.shift r) (Syn.shift a) (Syn.shift b)) := by
-    simpa only [Δ, Fm.shift, Fm.subst_eq, subst_rank, subst_join, Syn.shift] using hrank.shift.wk
+  ipra_enter [hin] with [hrs := hrank] using [Fm.subst_eq, subst_rank, subst_join]
   exact le_congr (.eqRefl _) (rank_flat_at (join_left _ _ _) hrs Prf.hyp0).eqSymm
     (ordered_at (join_right _ _ _) Prf.hyp0)
 
@@ -644,13 +641,9 @@ theorem demand_closure {F : PTm 2} {r caps x : PTm n}
     Γ ⊢[PRAAx] closureConclusion F r caps x := by
   refine .andI (iterate_bounded_at hMaps _) (.andI (closure_stable hMaps hMono)
     (.andI (closure_prefixed hMaps hMono) ?_))
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, hin1] with [hm := hMaps, hn := hMono] using [subst_mapsInto, subst_monotoneOn]
   let Δ := prefixed F (Syn.shift r) (var 0) (Syn.shift x) ::
     ordered (Syn.shift r) (var 0) (Syn.shift caps) :: Γ.map Fm.shift
-  have hm : Δ ⊢[PRAAx] mapsInto F (Syn.shift r) (Syn.shift caps) (Syn.shift x) := by
-    simpa only [Δ, Fm.shift, subst_mapsInto, Syn.shift] using hMaps.shift.wk.wk
-  have hn : Δ ⊢[PRAAx] monotoneOn F (Syn.shift r) (Syn.shift caps) (Syn.shift x) := by
-    simpa only [Δ, Fm.shift, subst_monotoneOn, Syn.shift] using hMono.shift.wk.wk
   exact iterate_le_prefixed_at hm hn Prf.hyp1 Prf.hyp0 _
 
 /-- Closed source sentence for `thm:demand-closure`, with variables `r`, caps, data. -/

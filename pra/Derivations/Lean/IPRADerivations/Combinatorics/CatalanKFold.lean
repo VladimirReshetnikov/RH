@@ -107,8 +107,7 @@ abbrev Pk (k m : PTm n) : Fm PTm n :=
   pairT (A k m) (A (succ k) m) ≐ pairT (B k m) (B (succ k) m)
 
 theorem kfold_imp (k m : PTm n) : Γ ⊢[PRAAx] Pk k m ⟶ (Pk k (succ m) ⟶ Pk (succ k) m) := by
-  refine .impI (.impI ?_)
-  have h2 : (Pk k (succ m) :: Pk k m :: Γ) ⊢[PRAAx] Pk k (succ m) := Prf.hyp0
+  ipra_enter [hin, h2]
   have h1 : (Pk k (succ m) :: Pk k m :: Γ) ⊢[PRAAx] Pk k m :=
     (Prf.hyp0 (Γ := Γ) (φ := Pk k m)).wk
   exact pair_congr (pair_snd h1) (kfold_step (pair_fst h2) (pair_snd h2))
@@ -135,8 +134,7 @@ theorem kfold_pair (k m : PTm n) : Γ ⊢[PRAAx] Pk k m := by
     simp only [inst3_kL, inst3_kR]
     exact kfold_imp (var 0) (var 1)
   have h := shifted_induction (Γ := Γ) (L := kL) (R := kR) hb hs k m zero
-  rw [inst3_kL, inst3_kR] at h
-  exact h
+  rwa [inst3_kL, inst3_kR] at h
 
 /-- (7.3): `(2m + k) · Σ_{i_1 + ⋯ + i_k = m} Cat_{i_1} ⋯ Cat_{i_k} = k C(2m + k, m)`. -/
 theorem kfold (k m : PTm n) : Γ ⊢[PRAAx] (two * m + k) * T k m ≐ k * binom (two * m + k) m :=

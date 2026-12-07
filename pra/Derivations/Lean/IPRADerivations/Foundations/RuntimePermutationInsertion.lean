@@ -130,13 +130,11 @@ theorem inserted_lookup (m p d k : PTm n) (hk : Γ ⊢[PRAAx] lt k (succ m)) :
   (sequence_decode body hk).eqTrans (body_at m p d k)
 
 theorem inserted_range (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) : Γ ⊢[PRAAx] range (inserted m p d) (succ m) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hs := hp] using [subst_lt, ConciseIPRA.PTm.subst_succ]
   let m' := Syn.shift m
   let p' := Syn.shift p
   let d' := Syn.shift d
   let Δ := lt (var 0) (succ m') :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] lt p' (succ m') := by simpa only [Δ,m',p',Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hp.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 0) (succ m') := Prf.hyp0
   simpa only [Δ,m',p',d',Syn.shift,subst_inserted,ConciseIPRA.PTm.subst_succ] using
     lt_congr (inserted_lookup m' p' d' (var 0) hi).eqSymm (.eqRefl _) (recovered_range m' p' d' (var 0) hs hi)
 
@@ -208,16 +206,12 @@ theorem deleted_inserted_word (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m))
   let w := insertedWord m p d
   apply RuntimePermutationWords.word_unique m (deletedWord m w) d
     (deleted_word_bound m w (inserted_word_bound m p d hp) (inserted_word_valid m p d hp hd)) hb
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hp' := hp, hd' := hd] using [subst_lt, ConciseIPRA.PTm.subst_succ, Fm.subst_eq,
+    RuntimePermutationWords.subst_permutationBit, ConciseIPRA.PTm.subst_zero]
   let m' := Syn.shift m
   let p' := Syn.shift p
   let d' := Syn.shift d
   let Δ := lt (var 0) m' :: Γ.map Fm.shift
-  have hp' : Δ ⊢[PRAAx] lt p' (succ m') := by simpa only [Δ,m',p',Fm.shift,subst_lt,Syn.shift,ConciseIPRA.PTm.subst_succ] using hp.shift.wk
-  have hd' : Δ ⊢[PRAAx] permutationBit m' d' ≐ one := by
-    simpa only [Δ,m',d',Fm.shift,Fm.subst_eq,Syn.shift,RuntimePermutationWords.subst_permutationBit,ConciseIPRA.PTm.subst_zero,
-      ConciseIPRA.PTm.subst_succ] using hd.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 0) m' := Prf.hyp0
   simpa only [Δ,m',p',d',w,Syn.shift,RuntimePermutationWords.subst_word,RuntimePermutationDeletion.subst_deletedWord,subst_insertedWord] using
     (RuntimePermutationWords.word_lookup _ _ _ hi).eqTrans
       ((deleted_inserted_digit m' p' d' (var 0) hp' hd' hi).eqTrans (RuntimePermutationWords.word_lookup _ _ _ hi).eqSymm)

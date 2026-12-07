@@ -33,11 +33,10 @@ theorem swap_total (m w j : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m) :
   refine (sum_congr_bounded digitBody (RuntimeAdjacentPermutationSwap.sumSwapBody digitBody)
     (data m (RuntimeAdjacentPermutationSwap.swapWord m w j)) (pairT j (data m w)) m ?_).eqTrans
     (RuntimeAdjacentPermutationSwap.adjacent_sum _ _ _ _ hj)
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
   have hjs : Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := by
     simpa only [Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hj.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
   have lo := digit_body_at (Γ := Δ) (Syn.shift m)
     (RuntimeAdjacentPermutationSwap.swapWord (Syn.shift m) (Syn.shift w) (Syn.shift j)) (var 0)
   have swap := RuntimeAdjacentPermutationSwap.swapped_digit (Syn.shift m) (Syn.shift w) (Syn.shift j) (var 0) hjs.wk hi
@@ -70,9 +69,8 @@ theorem sorting_total (m w t : PTm n) :
 theorem identity_total (m : PTm n) :
     Γ ⊢[PRAAx] digitTotal m (RuntimeWordSorting.identityCode m) ≐ positionTotal m := by
   apply sum_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
   have lo := digit_body_at (Γ := Δ) (Syn.shift m) (RuntimeWordSorting.identityCode (Syn.shift m)) (var 0)
   simpa only [Δ,Syn.shift,subst_data,RuntimeWordSorting.subst_identityCode,inst2,Syn.subst_var,
     Matrix.cons_val_zero,ConciseIPRA.PTm.subst_zero] using

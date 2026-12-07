@@ -70,9 +70,8 @@ theorem appended_row (m d i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx]
     rowPrefix (succ m) (insertedWord m m d) i (succ m) ≐ rowPrefix m d i m := by
   have sumBridge : Γ ⊢[PRAAx] rowPrefix (succ m) (insertedWord m m d) i m ≐ rowPrefix m d i m := by
     apply sum_congr_bounded
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hi' := hi] using [subst_lt]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have hi' : Δ ⊢[PRAAx] lt (Syn.shift i) (Syn.shift m) := by simpa only [Δ,Fm.shift,subst_lt,Syn.shift] using hi.shift.wk
     have out : Δ ⊢[PRAAx]
         inst2 RuntimePermutationWords.inversionColumn (var 0) (pairT (Syn.shift i)
           (RuntimePermutationWords.data (succ (Syn.shift m)) (insertedWord (Syn.shift m) (Syn.shift m) (Syn.shift d)))) ≐
@@ -159,9 +158,8 @@ theorem moving_word (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p m) : Γ ⊢[PRAAx]
   have nextP : Γ ⊢[PRAAx] lt (succ p) (succ m) := Order.lt_succ_of_le hp
   apply RuntimePermutationWords.word_unique (succ m) _ _ (RuntimeAdjacentPermutationSwap.swapped_bound _ _ _ nextP)
     (RuntimePermutationInsertion.inserted_word_bound _ _ _ nextP)
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ps := hp] using [subst_lt]
   let Δ := lt (var 0) (succ (Syn.shift m)) :: Γ.map Fm.shift
-  have ps : Δ ⊢[PRAAx] lt (Syn.shift p) (Syn.shift m) := by simpa only [Δ,Fm.shift,subst_lt,Syn.shift] using hp.shift.wk
   have out := (RuntimePermutationWords.word_lookup (Γ := Δ) _ _ _ Prf.hyp0).eqTrans
     ((moving_digit (Syn.shift m) (Syn.shift p) (Syn.shift d) (var 0) ps Prf.hyp0).eqTrans
       (RuntimePermutationWords.word_lookup _ _ _ Prf.hyp0).eqSymm)

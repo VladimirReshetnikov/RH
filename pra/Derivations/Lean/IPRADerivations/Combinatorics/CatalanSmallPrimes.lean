@@ -57,15 +57,12 @@ theorem cat_three : Γ ⊢[PRAAx] cat (succ (succ (succ (zero : PTm n)))) ≐ fi
 
 /-- `Cat_0 = 1` is not prime. -/
 theorem cat_zero_not_prime : Γ ⊢[PRAAx] neg (prime (cat (zero : PTm n))) := by
-  refine .impI ?_
-  have hp : (prime (cat (zero : PTm n)) :: Γ) ⊢[PRAAx] prime (cat (zero : PTm n)) := Prf.hyp0
+  ipra_enter [hp]
   exact not_succ_le_self one _ (le_congr (.eqRefl _) cat_zero (Prf.andE₁ hp))
 
 /-- `Cat_1 = 1` is not prime. -/
 theorem cat_one_not_prime : Γ ⊢[PRAAx] neg (prime (cat (succ (zero : PTm n)))) := by
-  refine .impI ?_
-  have hp : (prime (cat (succ (zero : PTm n))) :: Γ) ⊢[PRAAx]
-      prime (cat (succ (zero : PTm n))) := Prf.hyp0
+  ipra_enter [hp]
   exact not_succ_le_self one _ (le_congr (.eqRefl _) cat_one (Prf.andE₁ hp))
 
 /-! ## The primes `2` and `5` -/

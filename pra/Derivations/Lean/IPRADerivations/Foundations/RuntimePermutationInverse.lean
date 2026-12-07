@@ -162,17 +162,15 @@ theorem inverse_involution (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one) : Γ ⊢[PRAAx] inverse m (inverse m w) ≐ w := by
   have hb := inverse_bound m w hw hp
   have hq := inverse_valid m w hw hp
-  refine RuntimePermutationWords.word_unique _ _ _ (inverse_bound _ _ hb hq) hw (.allI (.impI ?_))
+  refine RuntimePermutationWords.word_unique _ _ _ (inverse_bound _ _ hb hq) hw ?_
+  ipra_enter [hj] with [ps := hp] using [Fm.subst_eq, RuntimePermutationWords.subst_permutationBit,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let m' := Syn.shift m
   let w' := Syn.shift w
   let j : PTm (n + 1) := var 0
   let Δ := lt j m' :: Γ.map Fm.shift
-  have hj : Δ ⊢[PRAAx] lt j m' := Prf.hyp0
   have ws : Δ ⊢[PRAAx] lt w' (horizon m') := by
     simpa only [m',w',Syn.shift,RuntimePermutationWords.subst_horizon] using (Order.shift_lt hw).wk
-  have ps : Δ ⊢[PRAAx] permutationBit m' w' ≐ one := by
-    simpa only [m',w',Fm.shift,Fm.subst_eq,RuntimePermutationWords.subst_permutationBit,Syn.shift,
-      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hp.shift.wk
   have eq := digit_inverse_left m' (inverse m' w') (digit m' w' j)
     (inverse_bound _ _ ws ps) (inverse_valid _ _ ws ps) (RuntimePermutationWords.digit_bound _ _ _ hj)
   have digitEq := (digit_congr (.eqRefl _) (.eqRefl _) (digit_inverse_left m' w' j ws ps hj)).eqSymm.eqTrans eq

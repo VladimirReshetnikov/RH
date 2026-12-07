@@ -1,5 +1,6 @@
 import IPRADerivations.Core.Pigeonhole
 import IPRADerivations.Foundations.MasterCertificate
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Bounded color collision with only a finite prefix range contract
@@ -56,9 +57,7 @@ theorem totalBody_at (f : PR 2) (i H x : PTm n) :
 /-- Global range follows from totalization itself, without a range hypothesis on `f`. -/
 theorem total_range (f : PR 2) (H x : PTm n) (hH : Γ ⊢[PRAAx] le one H) :
     Γ ⊢[PRAAx] Permutation.rangeAll (totalBody f) H (pairT H x) := by
-  refine .allI ?_
-  have positive : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift H) := by
-    simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.shift] using hH.shift
+  ipra_enter with [positive := hH] using [subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   have ranged := rem_lt' (positive_successor positive) (ap2 f (var 0) (Syn.shift x))
   simpa only [Syn.shift, subst_pairT] using
     lt_congr (totalBody_at f (var 0) (Syn.shift H) (Syn.shift x)).eqSymm (.eqRefl _) ranged

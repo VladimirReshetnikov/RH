@@ -1,6 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.KhinchinScaleCount
 import IPRADerivations.Foundations.IntervalOverlap
 import IPRADerivations.Foundations.SeparatedCount
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The overlap of two Khinchin scales (`hurwitz_khinchin_ipra`, (K9))
@@ -181,11 +182,9 @@ theorem pair_pt {lo hi wk wl M Ql Q'l R G α γ β s i j : PTm n} (hhi : Γ ⊢[
               (inst2 A2 j (Wt lo hi wl (tup M Q'l (fact R * G) α γ β))) ⋎
             le (inst2 A2 j (Wt lo hi wl (tup M Q'l (fact R * G) α γ β)) + s)
               (inst2 A2 i (Wt lo hi wl (tup M Q'l (fact R * G) α γ β)))))) := by
-  refine .impI (.impI ?_)
+  ipra_enter [hi1, hj1]
   let y := tup M Q'l (fact R * G) α γ β
   let Θ : List (Fm PTm n) := (sg (inst2 c2 j (Wt lo hi wl y)) ≐ one) :: (sg (inst2 c2 i (Wt lo hi wl y)) ≐ one) :: Γ
-  have hi1 : Θ ⊢[PRAAx] sg (inst2 c2 i (Wt lo hi wl y)) ≐ one := Prf.hyp1
-  have hj1 : Θ ⊢[PRAAx] sg (inst2 c2 j (Wt lo hi wl y)) ≐ one := Prf.hyp0
   have wi := Prf.impE (win_pt (i := i) (wl := wl) (y := y) hhi.wk.wk) hi1
   have wj := Prf.impE (win_pt (i := j) (wl := wl) (y := y) hhi.wk.wk) hj1
   have ti : Θ ⊢[PRAAx] sg (inst2 actK i y) ≐ one :=

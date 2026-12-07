@@ -1,4 +1,5 @@
 import ConciseIPRA.PR
+import IPRADerivations.Core.BinderTactics
 
 /-! Imported from the packet `foundations/ipra_finite_observations_2026-11-20`, `topologica/NervePolarity.lean`: the namespace is placed under `LeanProofs.IPRA.Foundations.ObservationCut` and any `#print axioms` lines are dropped. -/
 
@@ -35,10 +36,7 @@ def unitFormula (A : Fm PTm 1) (R : Fm PTm 2) : Fm PTm 0 :=
 
 theorem prove_unit (A : Fm PTm 1) (R : Fm PTm 2) :
     [] ⊢[PRAAx] unitFormula A R := by
-  refine .allI (.allI (.impI ?_))
-  have hyp : (memAt A (var (1 : Fin 2)) ⋏ Fm.all (memAt A (var 0) ⟶ incAt R (var 0) (var 1))) ::
-      [] ⊢[PRAAx] (memAt A (var 1) ⋏ Fm.all (memAt A (var 0) ⟶ incAt R (var 0) (var 1))) :=
-    Prf.hyp0
+  ipra_enter [hyp]
   have hi := Prf.allE (var (1 : Fin 2)) (Prf.andE₂ hyp)
   simp only [Fm.subst_imp, subst_mem, subst_inc, Syn.subst_var, Syn.inst_zero] at hi
   exact .impE hi (.andE₁ hyp)
