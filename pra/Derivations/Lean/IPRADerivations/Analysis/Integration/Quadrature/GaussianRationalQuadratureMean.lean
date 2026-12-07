@@ -19,10 +19,8 @@ open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum sum_multiply)
 open GaussianRationalHorner (qmul)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRiemannRefinement (leftSum weight)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

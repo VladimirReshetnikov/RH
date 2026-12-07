@@ -29,15 +29,13 @@ open GaussianLogGammaEulerResidualDomain (source)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalFiniteSum (sum sum_multiply)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalLowerBounds (inverse_bound)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalQuadratureDifference (differenceBody weighted_difference)
 open GaussianRationalReciprocal (bound_congr reciprocal subst_reciprocal bounded_product_one)
 open GaussianRationalRiemannRefinement (weight)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "F" => GaussianBinetExponentialIntegralGrid.evaluatorF

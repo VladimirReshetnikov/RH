@@ -30,7 +30,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.DominatedConvergence
 
 open_ipra
-open LeanProofs.IPRA.Probability.TruncationEstimate (TInv truncation)
+open LeanProofs.IPRA.Probability.TruncationEstimate (truncation)
 open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

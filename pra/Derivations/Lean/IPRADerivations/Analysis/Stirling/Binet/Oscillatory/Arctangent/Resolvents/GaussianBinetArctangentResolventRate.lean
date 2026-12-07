@@ -17,17 +17,18 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetArctangentResolventRate
 
 open_ipra
 open ComplexLogarithmRemainder (eval_re_code eval_im_code normSq normSq_neg normSq_scale normSq_one)
-open GaussianBinetArctangentResolvent (pole signedTimeNumerator value average pole_as_sum pole_lower reciprocal_average)
+open GaussianBinetArctangentResolvent (pole signedTimeNumerator value pole_as_sum pole_lower
+  reciprocal_average)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianLogGammaEulerHead (argument)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical positive_product
-  qadd qmul qmul_canonical qmul_represents canonical_unique represents_congr)
+open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical positive_product qmul
+  qmul_canonical qmul_represents canonical_unique represents_congr)
 open GaussianRationalLowerBounds (inverse_bound)
-open GaussianRationalMetric (bounded bounded_iff distanceBounded qsub qsub_canonical)
+open GaussianRationalMetric (bounded bounded_iff distanceBounded qsub)
 open GaussianRationalReciprocal (reciprocal bound_congr bounded_sum bounded_product)
-open GaussianRationalSyntheticDivision (qsub_congr qadd_congr qzero_add)
+open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRightHalfPlaneLogarithm (source)
 open GaussianRootAlgebra (equal_of_values re_mul im_mul re_neg im_neg re_scale im_scale re_one im_one)
 open GaussianSineProductImaginaryLogDerivative (axisNumerator)

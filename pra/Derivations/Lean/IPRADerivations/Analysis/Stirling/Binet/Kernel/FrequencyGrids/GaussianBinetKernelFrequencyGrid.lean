@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetKernelFrequencyGrid
 
 open_ipra
 open GaussianBinetKernelFrozenIndependent (dampedNumerator errorDenominator)
-open GaussianBinetLaplaceIntegrand (cofinalData cofinalF subst_cofinalData)
+open GaussianBinetLaplaceIntegrand (cofinalData cofinalF)
 open GaussianBinetLaplaceStrip (evaluatorF evaluator_at fixedData tagNumerator)
 open GaussianBinetOscillatoryColumns (damping)
 open GaussianCoefficientNameBounds (unit)
@@ -26,7 +26,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteProduct (offset_at)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalHorner (qmul)
-open GaussianRationalRiemannRefinement (weight subst_weight)
+open GaussianRationalRiemannRefinement (weight)
 open GaussianRationalSyntheticDivision (qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

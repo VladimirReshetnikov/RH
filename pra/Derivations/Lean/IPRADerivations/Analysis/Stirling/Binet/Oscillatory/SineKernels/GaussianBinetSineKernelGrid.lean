@@ -16,7 +16,7 @@ set_option maxHeartbeats 780000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetSineKernelGrid
 
 open_ipra
-open GaussianBinetSineKernelFrequency (angularCost scheduled_frequency_error subst_angularCost)
+open GaussianBinetSineKernelFrequency (angularCost scheduled_frequency_error)
 open GaussianBinetSineStripCut (cutoff prefix_admission)
 open GaussianBinetBoseFrozenMatrix (subst_frozenPiNumerator subst_piDenominator)
 open GaussianBinetSecondDecayPointwise (frozenPiNumerator)

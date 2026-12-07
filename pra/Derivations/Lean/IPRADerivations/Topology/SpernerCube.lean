@@ -42,8 +42,8 @@ namespace LeanProofs.IPRA.Topology.SpernerCube
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open Syn
 open scoped Fm BigOperators
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (num monus)
 open LeanProofs.IPRA.Foundations.GridSums
 open LeanProofs.IPRA.Foundations.GridSumsContext
 open LeanProofs.IPRA.Foundations.TermSums

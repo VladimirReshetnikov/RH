@@ -29,12 +29,10 @@ open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalFiniteSum (sum sum_multiply)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalQuadratureDifference (differenceBody weighted_difference)
 open GaussianRationalReciprocal (reciprocal subst_reciprocal)
 open GaussianRationalRiemannRefinement (weight)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 open GaussianStirlingConstant (piNumerator piDenominator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

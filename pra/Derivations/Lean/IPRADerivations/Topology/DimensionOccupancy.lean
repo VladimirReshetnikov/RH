@@ -28,8 +28,8 @@ namespace LeanProofs.IPRA.Topology.DimensionOccupancy
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open Syn
 open scoped Fm BigOperators
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (num monus)
 open LeanProofs.IPRA.Foundations.GridSums
 open LeanProofs.IPRA.Foundations.GridSumsContext
 open LeanProofs.IPRA.Foundations.GridSumsPoints
@@ -37,7 +37,7 @@ open LeanProofs.IPRA.Foundations.TermSums
 open LeanProofs.IPRA.Topology.KuhnSimplices
 open LeanProofs.IPRA.Topology.SpernerCube
 open LeanProofs.IPRA.Topology.StaggeredGrids
-open LeanProofs.IPRA.Topology.StaggeredCells (near dist)
+open LeanProofs.IPRA.Topology.StaggeredCells (dist)
 
 set_option autoImplicit false
 

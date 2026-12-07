@@ -17,7 +17,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetSineQuotientMajorant
 
 open_ipra
 open GaussianRationalPowerDifference (bounded_sum_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open ComplexLogarithmRemainder (normSq)
 open GaussianBinetExponentialIntegralGrid (exponent row)
 open GaussianBinetExponentialPanel (sample unit_bound)
@@ -33,10 +32,11 @@ open GaussianNameEquivalence (cross_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_two_errors_same distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (positive_product qadd qmul ofGaussian_represents)
 open GaussianRationalLowerBounds (inverse_bound)
-open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qsub qnegative qnegative_canonical qnegative_represents)
-open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product bounded_sum reciprocal)
-open GaussianRationalSyntheticDivision (qone qadd_sub_cancel qmul_congr qsub_congr)
-open GaussianReciprocalHorner (qadd_commutative qmul_one_right qmul_associative)
+open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qsub qnegative_canonical
+  qnegative_represents)
+open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product)
+open GaussianRationalSyntheticDivision (qone qadd_sub_cancel qmul_congr)
+open GaussianReciprocalHorner (qmul_one_right qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk _ t)

@@ -23,7 +23,7 @@ open GaussianCompactRiemannName
     field0_at field1_at field2_at field3_at field4_at field5_at)
 open GaussianLogGammaEulerHead (argument)
 open GaussianRationalFiniteSum (sum termsEqual sum_congr_bounded)
-open GaussianRationalFubini (columnBody column_entry columnSumBody column_sum_at)
+open GaussianRationalFubini (columnBody column_entry)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (qnegative)
 open GaussianRationalRiemannRefinement (weight)

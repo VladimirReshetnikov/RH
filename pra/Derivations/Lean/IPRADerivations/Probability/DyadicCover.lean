@@ -21,7 +21,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.DyadicCover
 
 open_ipra
-open LeanProofs.IPRA.Probability.FirstCrossing (ge ge_of_le ge_of_lt)
+open LeanProofs.IPRA.Probability.FirstCrossing (ge ge_of_lt)
 open LeanProofs.IPRA.Probability.KolmogorovIid (DB IB)
 open LeanProofs.IPRA.Probability.KolmogorovIidGlue (Cv Cv_at)
 open LeanProofs.IPRA.Probability.DyadicBlock (Cc crossing_witness)

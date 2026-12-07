@@ -22,7 +22,7 @@ is `Topology/BrouwerInterval`.
 namespace LeanProofs.IPRA.Topology.SpernerWitness
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BoundedReflection (exB wit ex_intro ex_elim ex_least)
+open LeanProofs.IPRA.Foundations.BoundedReflection (wit ex_intro ex_elim ex_least)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

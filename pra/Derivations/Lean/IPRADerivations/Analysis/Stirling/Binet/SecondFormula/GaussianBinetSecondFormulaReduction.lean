@@ -20,7 +20,6 @@ open_ipra
 open GaussianBinetBoseOriginExhaustion (cutData cutoff cutoff_positive)
 open GaussianBinetFirstFormulaDecay (laplaceData laplace_regular)
 open GaussianBinetBoseImproperName (source)
-open GaussianCoefficientNameBounds (unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent cross_trans)
 open GaussianNamedInverseRate (rate_at rateDenominator rateNumerator denominator_positive)

@@ -29,10 +29,9 @@ namespace LeanProofs.IPRA.Probability.Wald
 
 open_ipra
 open LeanProofs.IPRA.BlockSum (qr_block)
-open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
-open LeanProofs.IPRA.Probability.ProductPower (dg dB_at dg_low dg_top rem_shift TB TB_at Pr pr_peel peel_sum lin3
-  shift_inst2' one_bound)
+open LeanProofs.IPRA.Probability.ProductPower (dg dB_at dg_low dg_top rem_shift TB TB_at Pr pr_peel peel_sum
+  lin3 one_bound)
 open LeanProofs.IPRA.Probability.Expectation (inst2_mul')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

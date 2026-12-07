@@ -41,7 +41,7 @@ namespace LeanProofs.IPRA.Probability.SampleMedian
 open_ipra
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_zero' binom_self' pascal_at)
-open LeanProofs.IPRA.Probability.ProductPower (TB SB Pr Sr TB_at SB_at pr_peel sr_peel peel_sum lin3 shift_mul'' shift_zero'
+open LeanProofs.IPRA.Probability.ProductPower (TB SB Pr Sr TB_at SB_at pr_peel sr_peel peel_sum lin3
   shift_inst2' one_bound tb_zero)
 open LeanProofs.IPRA.Probability.Lotus (vB inst2_vB)
 open LeanProofs.IPRA.Probability.Expectation (inst2_mul')

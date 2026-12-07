@@ -30,7 +30,7 @@ open LeanProofs.IPRA.Probability.KolmogorovIid (IB rp Yp)
 open LeanProofs.IPRA.Probability.KolmogorovIidGlue (Cv Cv_at)
 open LeanProofs.IPRA.Probability.ProductMarginal (ρn hr rpn_at hr_at)
 open LeanProofs.IPRA.Probability.KolmogorovBlock (hB block_kolmogorov hB_low)
-open LeanProofs.IPRA.Probability.FirstCrossing (Ib nbB ge inst2_nbB ge_of_le cover)
+open LeanProofs.IPRA.Probability.FirstCrossing (Ib nbB inst2_nbB ge_of_le cover)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

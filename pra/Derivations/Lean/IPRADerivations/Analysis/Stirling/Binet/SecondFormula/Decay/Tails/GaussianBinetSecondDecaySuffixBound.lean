@@ -17,13 +17,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetSecondDecaySuffixBound
 
 open_ipra
 open GaussianBinetSecondDecayFinite (terms_majorized dominated_bound)
-open GaussianBinetSecondDecayGrid (rowData rowBody envelopeData envelopeBody)
+open GaussianBinetSecondDecayGrid (rowData rowBody)
 open GaussianBinetSecondDecayFrozenTail (mesh mesh_bounds clock_bounds)
 open GaussianBinetSecondDecaySharedTail (clockFloor)
 open GaussianBinetSecondDecayPointwise (frozenPiNumerator frozen_pi_rate)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalFiniteSum (sum sum_index_congr)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRiemannRefinement (leftSum weight)

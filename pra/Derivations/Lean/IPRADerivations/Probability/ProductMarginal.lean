@@ -21,11 +21,11 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.ProductMarginal
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul' inst2_add')
+open LeanProofs.IPRA.Probability.Expectation (inst2_mul')
 open LeanProofs.IPRA.Probability.Independence (sum_scale shift_sum)
-open LeanProofs.IPRA.Probability.ProductPower (Pr TB TB_at Tt wdB)
+open LeanProofs.IPRA.Probability.ProductPower (Pr TB TB_at Tt)
 open LeanProofs.IPRA.Probability.ProductSplit (pr_split)
-open LeanProofs.IPRA.Probability.KolmogorovIid (rp inst2_rp ρk Yp rpk_at)
+open LeanProofs.IPRA.Probability.KolmogorovIid (rp inst2_rp ρk Yp)
 open LeanProofs.IPRA.Probability.KolmogorovIidGlue (shift_pw shift_mulpw shift_Pr)
 open LeanProofs.IPRA.BlockSum (blk_at block_sum blkB qr_block)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')

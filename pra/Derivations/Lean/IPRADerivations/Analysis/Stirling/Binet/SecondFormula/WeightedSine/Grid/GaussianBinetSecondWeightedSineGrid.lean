@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetSecondWeightedSineGrid
 
 open_ipra
 open GaussianBinetArctangentQuadrature (fixedData)
-open GaussianBinetSecondWeightedSinePoint (point subst_point cost subst_cost)
+open GaussianBinetSecondWeightedSinePoint (point cost subst_cost)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianCompactRiemannName
   (sampleData field0 field1 field2 field3 field4 field5

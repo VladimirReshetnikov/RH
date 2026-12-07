@@ -22,12 +22,12 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.KolmogorovVariance
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul' inst2_add')
-open LeanProofs.IPRA.Probability.Independence (dsum sum_scale shift_sum)
-open LeanProofs.IPRA.Probability.Variance (ad ad_sq)
-open LeanProofs.IPRA.Probability.ProductPower (Pr Sr TB SB TB_at SB_at AB BB At Bt Tt sample_moments total_pow wdB xdB)
+open LeanProofs.IPRA.Probability.Expectation (Ew inst2_mul' inst2_add')
+open LeanProofs.IPRA.Probability.Independence (dsum sum_scale)
+open LeanProofs.IPRA.Probability.Variance (ad_sq)
+open LeanProofs.IPRA.Probability.ProductPower (Pr Sr TB SB TB_at SB_at AB BB At Bt Tt sample_moments total_pow)
 open LeanProofs.IPRA.Probability.KolmogorovIid (Cs Cs_at rv rv_at kB kB_at DB DB_at)
-open LeanProofs.IPRA.Probability.KolmogorovIidGlue (A1 Cv kolmogorov_iid shift_pw)
+open LeanProofs.IPRA.Probability.KolmogorovIidGlue (A1 kolmogorov_iid)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 

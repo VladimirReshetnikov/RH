@@ -22,7 +22,6 @@ open GaussianLogGammaEulerResidualDomain (native)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (positive_product canonical_unique qmul_canonical qmul_represents ofGaussian_represents represents_congr)
 open GaussianRationalMetric (qnegative qnegative_canonical qnegative_represents)
-open GaussianRightHalfPlaneLogarithmOffset (signedImag)
 open GaussianRootAlgebra (equal_of_values re_mul im_mul re_neg im_neg re_scale im_scale re_one im_one)
 open RationalArithmetic (select select_zero select_one)
 

@@ -26,7 +26,7 @@ open GaussianNameEquivalence (crossEquivalent cross_refl)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator subst_independentRate)
 open GaussianNamedRightHalfPlaneSigned (certificate denominator imagNumerator point realNumerator sign)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
+open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnegative)
 

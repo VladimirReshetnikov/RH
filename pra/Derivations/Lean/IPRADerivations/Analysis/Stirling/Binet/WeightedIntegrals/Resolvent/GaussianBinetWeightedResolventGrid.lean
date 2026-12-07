@@ -19,7 +19,6 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetWeightedResolventGrid
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode)
 open GaussianBinetReciprocalRows (tagPoint)
 open GaussianBinetStirlingUnitDifferenceAlgebra (coefficient)
 open GaussianLogGammaEulerHead (argument)
@@ -34,7 +33,6 @@ open GaussianRationalNormalizedTelescope (weight weight_sum_one)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalSyntheticDivision (qone qsub_congr qadd_congr qmul_congr)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRightHalfPlaneLogarithm (source)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

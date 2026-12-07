@@ -24,7 +24,7 @@ open GaussianBinetExponentialPanel (unit_bound)
 open GaussianBinetImaginaryExponentialIntegral (coefficient)
 open GaussianBinetImaginaryExponentialScale (exponent_scale coefficient_congr)
 open GaussianBinetOscillatoryPanelFactor (polarity)
-open GaussianBinetOscillatoryColumns (damping columnTarget column_error)
+open GaussianBinetOscillatoryColumns (damping columnTarget)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianLogGammaEulerHead (argument)
 open GaussianLogGammaEulerResidualDomain (native source)
@@ -36,7 +36,7 @@ open GaussianRationalMetric (bounded distanceBounded qnegative_represents)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
+open GaussianReciprocalHorner (qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -18,7 +18,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetBoseFrozenTimeRescale
 open_ipra
 open GaussianBinetSecondDecayPointwise (angle row fullDecay subst_row)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianCompactRiemannName (fraction_congr)
 open GaussianEulerDecayMesh (observation subst_observation observation_rescale)
 open GaussianNamedInverseRate (rate_at rateNumerator rateDenominator denominator_positive)
 open GaussianPositiveRationalLogarithm (fraction)

@@ -34,7 +34,6 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum sum_multiply)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (distanceBounded qnegative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at weighted_difference)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance leftSum weight weight_bound)

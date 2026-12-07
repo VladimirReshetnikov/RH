@@ -39,14 +39,14 @@ namespace LeanProofs.IPRA.Topology.DimensionSchema
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open Syn
 open scoped Fm BigOperators
-open ConciseIPRA.PTm (app zero succ)
+open ConciseIPRA.PTm (zero succ)
 open LeanProofs.IPRA.PTm (num monus pred)
 open LeanProofs.IPRA.Foundations.GridSums
 open LeanProofs.IPRA.Foundations.TermSums
 open LeanProofs.IPRA.Foundations.RationalFloors
 open LeanProofs.IPRA.Topology.KuhnSimplices
 open LeanProofs.IPRA.Topology.SpernerCube
-open LeanProofs.IPRA.Topology.StaggeredCells (near dist)
+open LeanProofs.IPRA.Topology.StaggeredCells (dist)
 open LeanProofs.IPRA.Topology.StaggeredGrids (bit_product_zero)
 open LeanProofs.IPRA.Topology.DimensionUnits (dist_of_add dist_comm)
 open LeanProofs.IPRA.Topology.DimensionOccupancy

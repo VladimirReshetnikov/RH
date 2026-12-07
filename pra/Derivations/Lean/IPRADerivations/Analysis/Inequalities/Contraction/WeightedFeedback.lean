@@ -27,9 +27,9 @@ quantitative contracts from finite weighted certificates", for a fixed dimension
 namespace LeanProofs.IPRA.Analysis.WeightedFeedback
 
 open_ipra
-open LeanProofs.IPRA.Probability.EventAlgebraMetric (wsum wsum_le)
-open LeanProofs.IPRA.Probability.BayesEvents (wsum_mul wsum_zero)
-open LeanProofs.IPRA.Analysis.WeightedRowContraction (row_domination half_contract_row)
+open LeanProofs.IPRA.Probability.EventAlgebraMetric (wsum)
+open LeanProofs.IPRA.Probability.BayesEvents (wsum_mul)
+open LeanProofs.IPRA.Analysis.WeightedRowContraction (half_contract_row)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Probability.ClipLaws (ad_triangle)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_le_of)

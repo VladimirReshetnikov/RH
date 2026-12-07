@@ -19,10 +19,9 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.KolmogorovIidGlue
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul' inst2_add')
-open LeanProofs.IPRA.Probability.Variance (ad)
-open LeanProofs.IPRA.Probability.ProductPower (Pr Sr TB SB TB_at SB_at Tt dg wdB xdB low_congr)
-open LeanProofs.IPRA.Probability.FirstCrossing (Ib nbB inst2_Ib inst2_nbB disjoint)
+open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul')
+open LeanProofs.IPRA.Probability.ProductPower (Pr Sr TB TB_at Tt wdB xdB low_congr)
+open LeanProofs.IPRA.Probability.FirstCrossing (inst2_Ib inst2_nbB disjoint)
 open LeanProofs.IPRA.Probability.KolmogorovIid (congrAd DB DB_at IB)
 open LeanProofs.IPRA.Probability.KolmogorovIid (kB kB_at wP vF Pp Np Pf Nf aP Yp wP_at vF_at Pp_at Np_at Pf_at Nf_at
   aP_at past_hyp future_mean)

@@ -28,7 +28,7 @@ namespace LeanProofs.IPRA.Probability.WeakLaw
 
 open_ipra
 open LeanProofs.IPRA.Probability.ProductPower
-open LeanProofs.IPRA.Probability.Expectation (Ew inst2_mul' geB inst2_geB chebyshev)
+open LeanProofs.IPRA.Probability.Expectation (Ew inst2_mul' geB chebyshev)
 open LeanProofs.IPRA.Probability.Variance (ad ad_sq)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)

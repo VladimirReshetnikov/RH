@@ -15,7 +15,6 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetSecondWeightedSinePrefix
 
 open_ipra
-open GaussianBinetBoseFrozenMatrix (subst_frozenPiNumerator subst_piDenominator)
 open GaussianBinetSecondDecayPointwise (frozenPiNumerator)
 open GaussianBinetSecondWeightedSineGrid (parameters)
 open GaussianBinetSecondWeightedSinePoint (cost subst_cost)

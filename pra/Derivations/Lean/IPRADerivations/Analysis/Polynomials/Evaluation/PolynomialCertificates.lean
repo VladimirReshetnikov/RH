@@ -26,7 +26,7 @@ for constant defects (`budget_const`).
 namespace LeanProofs.IPRA.Analysis.PolynomialCertificates
 
 open_ipra
-open LeanProofs.IPRA.Analysis.WeightedFeedback (Cert contract_scaled orbit orbit_dom)
+open LeanProofs.IPRA.Analysis.WeightedFeedback (Cert orbit orbit_dom)
 open LeanProofs.IPRA.Analysis.FeedbackInexact (budget inexact_budget)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Probability.ClipLaws (ad_triangle)

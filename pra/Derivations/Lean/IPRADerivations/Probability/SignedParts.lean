@@ -25,7 +25,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.SignedParts
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (Ew inst2_mul' inst2_add' geI geI_true geI_false exp_add exp_mono)
+open LeanProofs.IPRA.Probability.Expectation (Ew inst2_mul' inst2_add' geI geI_false exp_add exp_mono)
 open LeanProofs.IPRA.Probability.Independence (shift_inst2 row_pt col_pt sum_scale dsum dsum_rows)
 open LeanProofs.IPRA.Probability.TailSum (tlA tail_sum)
 open LeanProofs.IPRA.Probability.Variance (ad)

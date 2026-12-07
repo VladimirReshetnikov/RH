@@ -22,9 +22,9 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.DyadicSLLN
 
 open_ipra
-open LeanProofs.IPRA.Probability.ProductPower (TB Tt Pr Sr TB_at dB_at dg wdB xdB)
+open LeanProofs.IPRA.Probability.ProductPower (TB Tt Pr Sr TB_at dB_at)
 open LeanProofs.IPRA.Probability.KolmogorovIid (DB DB_at)
-open LeanProofs.IPRA.Probability.DyadicBlock (pcB Pc Cc block_cross crossing_witness)
+open LeanProofs.IPRA.Probability.DyadicBlock (Pc block_cross)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
 

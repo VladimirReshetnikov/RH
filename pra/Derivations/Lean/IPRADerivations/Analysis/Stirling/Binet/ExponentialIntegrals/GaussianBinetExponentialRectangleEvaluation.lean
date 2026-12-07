@@ -18,8 +18,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetExponentialRectangleEvaluation
 open_ipra
 open GaussianBinetExponentialRectangle (data matrix outerBody swap_weighted_grid)
 open GaussianBinetExponentialRectangleResolvent (numerator column_resolvent)
-open GaussianBinetExponentialRectangleShift (realNumerator)
-open GaussianBinetWeightedExponentialAlgebra (tagWeight)
 open GaussianBinetWeightedResolventGrid (gridData rowBody subst_gridData)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianLogGammaEulerHead (argument)
@@ -30,13 +28,10 @@ open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalFubini (column columnFirst columnSumBody column_sum_at)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnegative subst_qnegative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (reciprocal bound_congr bounded_product)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
-open ComplexLogarithmRemainder (scale oneCode)
 open GaussianRootAlgebra (equal_of_values re_scale im_scale re_one im_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk _ t)

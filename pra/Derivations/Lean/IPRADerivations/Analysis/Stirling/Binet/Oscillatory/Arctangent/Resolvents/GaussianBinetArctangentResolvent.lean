@@ -17,7 +17,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetArctangentResolvent
 
 open_ipra
-open ComplexLogarithmRemainder (code scale oneCode normSq normSq_code eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code scale oneCode normSq eval_re_code eval_im_code)
 open GaussianLogGammaEulerHead (argument)
 open GaussianLogGammaEulerResidualDomain (native)
 open GaussianPositiveRationalLogarithm (fraction)
@@ -30,7 +30,6 @@ open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr rescale_to)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_commutative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRightHalfPlaneLogarithm (source)
-open GaussianRightHalfPlaneLogarithmOffset (signedImag)
 open GaussianRootAlgebra (equal_of_values re_add im_add re_mul im_mul re_neg im_neg re_scale im_scale re_one im_one)
 open GaussianSineProductImaginaryLogDerivative (axisNumerator)
 

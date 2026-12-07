@@ -33,7 +33,7 @@ open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonic
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (reciprocal reciprocal_canonical bounded_negative)
 open GaussianRationalSyntheticDivision (qone qmul_congr qzero_add)
-open GaussianReciprocalHorner (qmul_one_right qmul_associative)
+open GaussianReciprocalHorner (qmul_one_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk _ t)

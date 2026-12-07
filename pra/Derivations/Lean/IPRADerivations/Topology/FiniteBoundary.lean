@@ -18,7 +18,7 @@ here are families of iPRA formulas with derivable decisions `A y ∨ ¬A y`.
 namespace LeanProofs.IPRA.Topology.FiniteBoundary
 
 open_ipra
-open LeanProofs.IPRA.Foundations.IntersectionEnumeration (disjFin disjFin_intro disjFin_imp)
+open LeanProofs.IPRA.Foundations.IntersectionEnumeration (disjFin disjFin_imp)
 open LeanProofs.IPRA.Topology.FiniteInteriorClosure
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -16,15 +16,15 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetOscillatoryMatrixCell
 
 open_ipra
-open GaussianBinetArctangentResolvent (pole subst_pole)
+open GaussianBinetArctangentResolvent (pole)
 open GaussianBinetArctangentCosineLaplace (mean)
 open GaussianBinetExponentialIntegralGrid (row)
 open GaussianBinetImaginaryExponentialIntegral (coefficient)
 open GaussianBinetLaplaceStrip (tagNumerator tag_inside)
-open GaussianBinetOscillatoryRectangleTranspose (matrix data matrix_at matrixTerm outerTag panelData panels_at horizon_at)
+open GaussianBinetOscillatoryRectangleTranspose (matrix data matrix_at outerTag panelData panels_at horizon_at)
 open GaussianBinetOscillatoryPanelFactor (polarity cosine_factor_sample)
 open GaussianCoefficientNameBounds (unit)
-open GaussianCompactRiemannName (field0 field1 field2 field3 field4 field5 grid grid_congr grid_inside sampleBody sampleData)
+open GaussianCompactRiemannName (field0 field5 grid grid_congr grid_inside sampleBody sampleData)
 open GaussianInverseBinomialRows (negative_congr)
 open GaussianLogGammaEulerHead (argument)
 open GaussianLogGammaEulerResidualDomain (source)

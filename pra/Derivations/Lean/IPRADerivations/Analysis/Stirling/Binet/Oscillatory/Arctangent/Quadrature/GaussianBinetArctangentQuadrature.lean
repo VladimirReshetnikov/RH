@@ -19,7 +19,7 @@ open_ipra
 open GaussianBinetArctangentResolvent (value)
 open GaussianBinetLaplaceStrip (tagNumerator)
 open GaussianCompactRiemannName (inside nameData evaluatorName localBody sampledModulus)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator denominator_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)

@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetSecondRowCell
 open_ipra
 open GaussianBinetOscillatoryColumns (damping)
 open GaussianBinetOscillatorySineQuotient (quotient)
-open GaussianBinetOscillatorySineRows (value_at_positive value_at_zero subst_endpoint)
+open GaussianBinetOscillatorySineRows (value_at_positive value_at_zero)
 open GaussianBinetSecondDecayPointwise (fullDecay frozenPiNumerator)
 open GaussianBinetSineFrozenPiTerm (realNumerator realDenominator)
 open GaussianEulerDecayMesh (observation subst_observation)

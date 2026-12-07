@@ -29,11 +29,11 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.KolmogorovIid
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul' inst2_add')
+open LeanProofs.IPRA.Probability.Expectation (Ew inst2_mul')
 open LeanProofs.IPRA.Probability.Independence (sum_scale shift_sum)
 open LeanProofs.IPRA.Probability.Variance (ad)
-open LeanProofs.IPRA.Probability.ProductPower (Pr Sr TB SB TB_at SB_at AB At Tt sample_moments wdB xdB)
-open LeanProofs.IPRA.Probability.FirstCrossing (Ib inst2_Ib crossing_bound)
+open LeanProofs.IPRA.Probability.ProductPower (Pr Sr TB SB TB_at SB_at AB At sample_moments xdB)
+open LeanProofs.IPRA.Probability.FirstCrossing (Ib crossing_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

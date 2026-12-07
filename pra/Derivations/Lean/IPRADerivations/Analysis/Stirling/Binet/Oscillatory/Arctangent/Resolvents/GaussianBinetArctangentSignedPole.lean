@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetArctangentSignedPole
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
-open ComplexLogarithmRemainder (code re im eval_re_code eval_im_code normSq scale bounded normSq_neg)
+open ComplexLogarithmRemainder (im eval_re_code eval_im_code normSq bounded normSq_neg)
 open GaussianBinetArctangentResolvent (pole poleNumerator signedTimeNumerator)
 open GaussianLogGammaEulerHead (argument)
 open GaussianLogGammaEulerResidualDomain (native source)

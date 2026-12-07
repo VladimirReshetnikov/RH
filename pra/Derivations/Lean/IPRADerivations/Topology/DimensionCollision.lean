@@ -33,15 +33,15 @@ namespace LeanProofs.IPRA.Topology.DimensionCollision
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open Syn
 open scoped Fm BigOperators
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Search (mu)
 open LeanProofs.IPRA.Foundations.GridSums
 open LeanProofs.IPRA.Foundations.TermSums
 open LeanProofs.IPRA.Foundations.DigitCodes
 open LeanProofs.IPRA.Topology.KuhnSimplices
 open LeanProofs.IPRA.Topology.SpernerCube
-open LeanProofs.IPRA.Topology.StaggeredCells (near dist)
+open LeanProofs.IPRA.Topology.StaggeredCells (dist)
 open LeanProofs.IPRA.Topology.DimensionOccupancy
 open LeanProofs.IPRA.Topology.DimensionRational
 open LeanProofs.IPRA.Topology.DimensionSchema

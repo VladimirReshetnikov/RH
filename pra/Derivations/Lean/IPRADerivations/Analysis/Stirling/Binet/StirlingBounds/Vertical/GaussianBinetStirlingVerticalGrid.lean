@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetStirlingVerticalGrid
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open ComplexLogarithmRemainder (normSq)
 open GaussianBinetStirlingRemainder (nameF data subst_data offset)
 open GaussianBinetStirlingVerticalRate (leadingNumerator leadingDenominator)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)

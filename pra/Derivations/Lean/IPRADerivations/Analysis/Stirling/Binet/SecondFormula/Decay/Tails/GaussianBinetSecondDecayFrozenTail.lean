@@ -20,12 +20,11 @@ open GaussianBinetSecondDecayFinite (finite_bound)
 open GaussianBinetSecondDecayGrid (value rowBody)
 open GaussianBinetSecondDecayPointwise (frozenPiNumerator frozen_pi_rate)
 open GaussianBinetSecondDecayTail (rowBounds finite_tail)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianCompactRiemannName (sampleData field0 field1 field2 field3 field4 field5
   field0_at field1_at field2_at field3_at field4_at field5_at
   subst_field0 subst_field1 subst_field2 subst_field3 subst_field4 subst_field5)
 open GaussianStirlingConstant (piDenominator)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRiemannRefinement (leftSum)

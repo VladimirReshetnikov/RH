@@ -15,15 +15,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceRectangleJoin
 
 open_ipra
 open GaussianBinetFirstFormulaPinning (laplaceStepData)
-open GaussianBinetLaplaceDifferenceGrid (gridCount gridValue at_common_grid)
+open GaussianBinetLaplaceDifferenceGrid (gridValue at_common_grid)
 open GaussianBinetLaplaceDifferencePrefix (shifted_source)
-open GaussianBinetLaplaceOrderedPrefixes (width)
 open GaussianBinetLaplaceRectangleRowBudget (clockCost dyadic_error)
 open GaussianBinetLaplaceRectangleSchedule (cutoff horizon clock unitMesh extra timeMesh
   cutoff_bounds clock_bounds unit_mesh_bounds time_mesh_bounds horizon_eq reciprocal_margin)
 open GaussianBinetExponentialRectangleEvaluation (rectangle original_resolvent_rate)
 open GaussianBinetExponentialRectangle (outerBody data)
-open GaussianBinetLogCellGrid (requiredMesh)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianCompactRiemannName (precision)
 open GaussianLogGammaEulerHead (argument)

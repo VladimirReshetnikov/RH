@@ -36,8 +36,8 @@ namespace LeanProofs.IPRA.Topology.DimensionAlternative
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open Syn
 open scoped Fm BigOperators
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (num monus)
 open LeanProofs.IPRA.Search (mu search_minimal)
 open LeanProofs.IPRA.Foundations.LeastBoundedWitness (mu_le accepted_of_lt)
 open LeanProofs.IPRA.Foundations.GridSums
@@ -47,7 +47,7 @@ open LeanProofs.IPRA.Topology.StaggeredGrids (bit_product_zero)
 open LeanProofs.IPRA.Foundations.DigitCodes
 open LeanProofs.IPRA.Topology.KuhnSimplices
 open LeanProofs.IPRA.Topology.SpernerCube
-open LeanProofs.IPRA.Topology.StaggeredCells (near dist)
+open LeanProofs.IPRA.Topology.StaggeredCells (dist)
 open LeanProofs.IPRA.Topology.DimensionOccupancy
 open LeanProofs.IPRA.Topology.DimensionObstruction
 open LeanProofs.IPRA.Topology.DimensionRational

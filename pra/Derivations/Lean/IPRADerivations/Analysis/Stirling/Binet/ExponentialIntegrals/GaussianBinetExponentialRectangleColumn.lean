@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetExponentialRectangleColumn
 
 open_ipra
 open GaussianBinetExponentialRectangle (data matrix entry_at)
-open GaussianBinetExponentialRectangleShift (realNumerator shifted_source original_product)
+open GaussianBinetExponentialRectangleShift (realNumerator original_product)
 open GaussianBinetWeightedExponentialAlgebra (tagWeight)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianCompactRiemannName (sampleBody sampleData)
@@ -28,11 +28,9 @@ open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalFubini (column columnBody column_entry)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnegative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (bounded_product bound_congr bounded_negative)
+open GaussianRationalReciprocal (bound_congr bounded_negative)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

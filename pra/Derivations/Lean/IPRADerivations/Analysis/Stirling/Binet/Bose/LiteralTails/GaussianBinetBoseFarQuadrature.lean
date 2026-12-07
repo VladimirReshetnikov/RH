@@ -22,7 +22,7 @@ open GaussianBinetLaplaceStripCutoff (grid_tag_numerator_positive reciprocal_squ
 open GaussianBinetArctangentQuadrature (fixedData subst_fixedData)
 open GaussianBinetBoseCompact (evaluatorF evaluator_at gain)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
+open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianBinetLaplaceStrip (tagNumerator)
 open GaussianCompactRiemannName (grid grid_inside inside quadrature sampleBody sampleData sample_body_at)
 open GaussianNamedDampingPowerReciprocalTail (body gridData subst_gridData quadrature_bound_of_majorized)

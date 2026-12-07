@@ -16,13 +16,13 @@ open GaussianEulerNamedShiftInput (shiftF shiftData)
 open GaussianLogGammaEulerNamed (source)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (add_associative add_commutative zeroF zero_fast zero_at
-  multiply_one_left oneF one_fast one_at distributive right_distributive)
+open GaussianNameRingLaws (add_associative add_commutative zeroF zero_fast multiply_one_left oneF one_fast
+  distributive right_distributive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNamedGammaHalfShift (add_cross constant_sum)
 open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianRationalHorner (qadd qzero ofGaussian)
+open GaussianRationalHorner (qadd qzero)
 open GaussianRationalSyntheticDivision (qone)
 open ComplexLogarithmRemainder (oneCode zeroCode scale)
 

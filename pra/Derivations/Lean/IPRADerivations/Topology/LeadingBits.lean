@@ -27,8 +27,8 @@ namespace LeanProofs.IPRA.Topology.LeadingBits
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open Syn
 open scoped Fm BigOperators
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero)
+open LeanProofs.IPRA.PTm (num monus)
 open LeanProofs.IPRA.Foundations.TermSums
 
 set_option autoImplicit false

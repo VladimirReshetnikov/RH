@@ -19,9 +19,9 @@ namespace LeanProofs.IPRA.Probability.DyadicAssembly
 
 open_ipra
 open LeanProofs.IPRA.Probability.ProductPower (Tt)
-open LeanProofs.IPRA.Probability.DyadicBlock (pcB Pc)
+open LeanProofs.IPRA.Probability.DyadicBlock (pcB)
 open LeanProofs.IPRA.Probability.DyadicSLLN (lw aB Nm Pblk block_hyp)
-open LeanProofs.IPRA.Probability.DyadicUnion (UF dyadic_union)
+open LeanProofs.IPRA.Probability.DyadicUnion (dyadic_union)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

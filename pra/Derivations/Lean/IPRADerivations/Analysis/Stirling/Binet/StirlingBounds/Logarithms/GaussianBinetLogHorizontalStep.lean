@@ -31,7 +31,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRightHalfPlaneLogarithm (source nameF data)
 open GaussianRightHalfPlaneLogarithmIncrementMargin (admitted smallStep)
 open GaussianRightHalfPlaneLogarithmRelativeStep (relative relative_binding)
-open GaussianRootAlgebra (equal_symm normSq_equal sub)
+open GaussianRootAlgebra (normSq_equal sub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

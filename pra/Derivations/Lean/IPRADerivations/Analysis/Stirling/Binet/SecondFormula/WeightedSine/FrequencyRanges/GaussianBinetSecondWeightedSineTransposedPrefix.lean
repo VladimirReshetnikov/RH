@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetSecondWeightedSineTransposedPref
 
 open_ipra
 open GaussianBinetArctangentSineUniform (clock cutoff count)
-open GaussianBinetBoseFrozenMatrix (subst_frozenPiNumerator subst_piDenominator)
+open GaussianBinetBoseFrozenMatrix (subst_frozenPiNumerator)
 open GaussianBinetSecondDecayPointwise (frozenPiNumerator)
 open GaussianBinetSecondWeightedSineSuffix (window scaled_grid_error)
 open GaussianBinetSecondWeightedSineTranspose (transposedBody transposedData transposedValue)

@@ -27,13 +27,13 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.KolmogorovBlock
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul' inst2_add')
-open LeanProofs.IPRA.Probability.Independence (dsum sum_scale shift_sum)
-open LeanProofs.IPRA.Probability.ProductPower (Pr Sr TB TB_at Tt dg wdB xdB div_eq' rem_lt'')
-open LeanProofs.IPRA.Probability.FirstCrossing (Ib nbB inst2_Ib inst2_nbB)
-open LeanProofs.IPRA.Probability.KolmogorovIid (IB DB Yp rp)
+open LeanProofs.IPRA.Probability.Expectation (inst2_mul')
+open LeanProofs.IPRA.Probability.Independence (dsum)
+open LeanProofs.IPRA.Probability.ProductPower (TB Tt div_eq')
+open LeanProofs.IPRA.Probability.FirstCrossing (inst2_Ib inst2_nbB)
+open LeanProofs.IPRA.Probability.KolmogorovIid (IB Yp rp)
 open LeanProofs.IPRA.Probability.KolmogorovIidGlue (Cv Cv_at c_any D_low I3 inst3_I3 A1 shift_code)
-open LeanProofs.IPRA.Probability.KolmogorovAssembly (lift inst3_lift col_scale)
+open LeanProofs.IPRA.Probability.KolmogorovAssembly (col_scale)
 open LeanProofs.IPRA.Probability.KolmogorovVariance (kolmogorov_variance)
 open LeanProofs.IPRA.Probability.ProductMarginal (ρn hr marginal)
 open LeanProofs.IPRA.Foundations.MixedRadix (shift_le')

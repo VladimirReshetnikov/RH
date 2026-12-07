@@ -15,11 +15,11 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetBoseFrozenSuffix
 
 open_ipra
-open GaussianBinetBoseFrozenMatrix (matrix matrix_at cell_at subst_frozenPiNumerator subst_piDenominator)
+open GaussianBinetBoseFrozenMatrix (matrix matrix_at cell_at)
 open GaussianBinetBosePrefixTranspose (data)
 open GaussianBinetBoseFrozenTimeRescale (coordinates rescale_error)
 open GaussianBinetLaplaceStrip (tagNumerator)
-open GaussianBinetSecondDecayPointwise (row frozenPiNumerator)
+open GaussianBinetSecondDecayPointwise (frozenPiNumerator)
 open GaussianCompactRiemannName (grid fraction_congr)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)

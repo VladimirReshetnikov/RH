@@ -29,8 +29,8 @@ namespace LeanProofs.IPRA.Topology.DimensionIdentity
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open Syn
 open scoped Fm BigOperators
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (monus pred)
 open LeanProofs.IPRA.Foundations.GridSums
 open LeanProofs.IPRA.Foundations.TermSums
 open LeanProofs.IPRA.Foundations.RationalFloors

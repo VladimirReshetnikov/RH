@@ -26,8 +26,8 @@ namespace LeanProofs.IPRA.Probability.DyadicTheorem
 
 open_ipra
 open LeanProofs.IPRA.Probability.ProductPower (Pr Tt wdB)
-open LeanProofs.IPRA.Probability.DyadicBlock (pcB Cc inst2_pcB)
-open LeanProofs.IPRA.Probability.DyadicSLLN (lw inst2_lw Nm Pblk pr_lift)
+open LeanProofs.IPRA.Probability.DyadicBlock (pcB inst2_pcB)
+open LeanProofs.IPRA.Probability.DyadicSLLN (lw inst2_lw Nm pr_lift)
 open LeanProofs.IPRA.Probability.DyadicAssembly (pjB Yb inst2_pjB union_bound)
 open LeanProofs.IPRA.Probability.DyadicCover (bdB Zc Yc cjB inst2_cj Jb cover_pt)
 open LeanProofs.IPRA.Analysis.PowerSums (mulParam inst2_mulParam sum_mul_param sum_le)

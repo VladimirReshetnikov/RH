@@ -18,9 +18,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceWeightedGridReadback
 open_ipra
 open GaussianBinetLaplaceIntegrand (input cofinalF cofinalData cofinal_regular)
 open GaussianBinetLaplaceIntegrandShift (differenceF differenceDataWithRadius)
-open GaussianBinetLaplaceStrip (evaluatorF evaluator_at fixedData tagNumerator tag_inside)
+open GaussianBinetLaplaceStrip (evaluatorF evaluator_at fixedData tagNumerator)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianCompactRiemannName (grid grid_inside sampleBody sampleData sample_body_at)
+open GaussianCompactRiemannName (grid sampleBody sampleData sample_body_at)
 open GaussianNameEquivalence (cross_to_diagonal diagonal_at)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
 open GaussianRationalMetric (distanceBounded qsub)

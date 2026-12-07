@@ -19,7 +19,6 @@ set_option maxHeartbeats 700000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetStirlingVerticalBound
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianBinetStirlingRemainder (nameF data subst_data regular)
 open GaussianBinetStirlingVerticalGrid
   (sample rowNumerator rowDenominator grid_distance mesh_positive row_denominator_positive requiredMesh offsetRadius)

@@ -27,7 +27,6 @@ open LeanProofs.IPRA.Analysis.WeightedFeedback (Cert contract_scaled)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Probability.ClipLaws (ad_triangle)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_le_of)
-open LeanProofs.IPRA.Probability.EventAlgebraMetric (wsum)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
 

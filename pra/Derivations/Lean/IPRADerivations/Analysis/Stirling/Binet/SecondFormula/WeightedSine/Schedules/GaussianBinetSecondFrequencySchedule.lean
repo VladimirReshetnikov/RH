@@ -25,7 +25,7 @@ open GaussianBinetLaplaceOrderedPrefixes (width)
 open GaussianBinetSecondEarlySchedule
   (angularAccuracy angular_count_at_least index seed seed_bounds stripDenominator timeHorizon)
 open GaussianBinetSineKernelFrequency (angularCost)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianFastValueCut (exponent query_budget)
 open GaussianLogGammaEulerResidualDomain (source)
 open GaussianRationalHorner (positive_product)

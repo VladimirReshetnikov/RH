@@ -16,7 +16,7 @@ set_option maxHeartbeats 750000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceNamed
 
 open_ipra
-open GaussianBinetFirstFormulaDecay (laplaceData subst_laplaceData)
+open GaussianBinetFirstFormulaDecay (laplaceData)
 open GaussianBinetStirlingRemainderRate (subst_gain)
 open GaussianCoefficientNameBounds (unit)
 open GaussianEuclideanDistanceName (pointCN)
