@@ -145,11 +145,7 @@ theorem diagram_integral_witness_equations (D P d count : PTm k) (e : Fin k → 
       (∀ i (j : Fin (termValue (succ H) e)),
         ∑ x, (Z i x : ℂ) * readGaussian (cell W (num x.val) (num j.val)) e =
           readGaussian (cell M (num i.val) (num j.val)) e) := by
-  let F := increasingPolynomials D d
-  let B := diagramPolynomials D P d count
-  let r := retainedFillingCount D d
-  let b := diagramRadix D d
-  let H := commonHorizon F B b d r count
+  intro F B r b H
   obtain ⟨U, inverse⟩ := diagram_integer_right_inverse D P d count e independent
   obtain ⟨Z, expansion⟩ := integer_expansion F B b d r count H e
     (increasing_labels_in D d e) (diagram_labels_in D P d count e) span

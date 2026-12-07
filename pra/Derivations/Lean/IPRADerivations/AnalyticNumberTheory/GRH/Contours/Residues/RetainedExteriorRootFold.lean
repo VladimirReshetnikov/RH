@@ -72,10 +72,7 @@ theorem exterior_box_tolerance (H Q N J S L U Rheight r K c B D T : PTm n)
     let u := K*(U*d)
     Γ ⊢[PRAAx] distanceBounded (rectangle horizontalF verticalF l zero (data J s u r c) (rowCount s l) (two*u))
       qzero one T := by
-  let d := rawDen r
-  let s := K*(S*d)
-  let l := K*(L*d)
-  let u := K*(U*d)
+  intro d s l u
   let W := rowCount s l
   let V := two*u
   let result := distanceBounded (rectangle horizontalF verticalF l zero (data J s u r c) W V) qzero one T

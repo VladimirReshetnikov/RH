@@ -79,8 +79,7 @@ theorem coordinate_bounds (J S L U H r : PTm n)
     let x := rootAbscissa J r
     Γ ⊢[PRAAx] le d (num 4*x) ⋏
       (le x (two*d) ⋏ le (ad (imagNegative r) (imagPositive r)) (H*d)) := by
-  let d := rawDen r
-  let x := rootAbscissa J r
+  intro d x
   let a := realPositive J r
   let b := realNegative r
   let A := imagPositive r

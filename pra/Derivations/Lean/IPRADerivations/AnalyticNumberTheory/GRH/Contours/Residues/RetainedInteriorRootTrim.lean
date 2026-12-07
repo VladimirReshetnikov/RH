@@ -88,20 +88,7 @@ theorem trim_selected (f g : PR 3) (u J S L U r K : PTm n)
           (qadd (rectangle f g A zero u w yb)
             (qadd (rectangle f g A B u w w) (rectangle f g A (squareUpper K y) u w yt)))
           (rectangle f g (squareUpper K x) zero u xr H)) := by
-  let D := rawDen r
-  let Sd := S*D
-  let Ld := L*D
-  let Ud := U*D
-  let x := centerX J S r
-  let y := centerY S U r
-  let A := squareLower K x
-  let B := squareLower K y
-  let w := two*K
-  let xl := before K Ld x
-  let xr := after K x (two*Sd)
-  let yb := before K zero y
-  let yt := after K y (two*Ud)
-  let H := two*(K*Ud)
+  intro D Sd Ld Ud x y A B w xl xr yb yt H
   have h := center_bounds J S L U r hS hi
   have hx := axis_fill K Ld x (two*Sd) h.andE₁ h.andE₂.andE₁
   have hy := axis_fill K zero y (two*Ud) h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂

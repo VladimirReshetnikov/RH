@@ -71,8 +71,7 @@ theorem scheduled_returned_root_average (v y h q o S₀ k z : PTm n)
       (perRootFold (roots (sndT C) q (fstT C) H k) (segment (queryRows H S H) a M)
         (segment (weightRows p y h S H) a M) M)
       (qmul (qnegative Z) (sampledAverage s y h q o)) one (unit v) := by
-  let v' := succ v
-  let b := pw (y+h) (num 3)+pw y (num 3)
+  intro v' b
   let s := returnedObservation b y h v'
   let H := closingHeight b s v'
   let T := closingWindingIndex s v'

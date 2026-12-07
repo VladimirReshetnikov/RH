@@ -145,8 +145,7 @@ theorem original_product_at_cutoff_clock (q l floor p tpos tneg den X Y : PTm n)
       (cutoffDerivative q l K p tpos tneg den X)
       ((num 867*B)*(unit p*unit l)+(X*rowBudget X B l p)*(num 256*Y))
       ((num 256*Y)*(unit p*unit l)) := by
-  let K := cutoffClock X floor p tpos tneg den
-  let B := binaryLength X
+  intro K B
   have hB := (binary_length_correct (Γ := Γ) X).andE₁
   have hU := positive_product _ _ (unit_positive (Γ := Γ) p) (unit_positive l)
   have hV := positive_product _ _ (Common.one_le_succ (num 255)) hY

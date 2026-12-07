@@ -54,13 +54,7 @@ theorem scheduled_perron_average (s y h q o J S₀ H v z : PTm n)
     let Z := turnSample s p y h G J M S₀ H T z
     Γ ⊢[PRAAx] distanceBounded (signedEulerWindow p s y h q o (A*S₀) H (A*(S₀*M)))
       (qmul (qnegative Z) (sampledAverage s y h q o)) one (unit v) := by
-  let b := pw (y+h) (num 3)+pw y (num 3)
-  let M := closingHeight b s v
-  let T := closingWindingIndex s v
-  let p := closingPrecision b s v H
-  let G := two*shell s
-  let A := refinement s p y h G J M S₀ H T
-  let Z := turnSample s p y h G J M S₀ H T z
+  intro b M T p G A Z
   have hX := observation_covers_cutoff b y h v s hs
   have shape := closing_geometry_guards (Γ := Γ) b s v
   have clocks := closing_precision_guards (Γ := Γ) b s v H

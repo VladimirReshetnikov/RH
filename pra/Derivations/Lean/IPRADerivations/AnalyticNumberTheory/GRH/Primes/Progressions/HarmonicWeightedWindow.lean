@@ -133,13 +133,7 @@ private theorem harmonic_point_bounds (p D m y X : PTm k) (hp : Γ ⊢[PRAAx] le
     let h := bodyAt harmonicPrimeWeight p (harmonicEnv M F w)
     let E := m * blog y
     Γ ⊢[PRAAx] le (U * l) (D * h + U * E) ⋏ le (D * h) (U * l + num 2 * U * E) := by
-  let M := harmonicDyadicMesh X D
-  let F := fact (harmonicDyadicHorizon X D)
-  let U := harmonicLogNumerator M (num 2) F
-  let w := five m zero zero (succ zero) y
-  let l := bodyAt lowerPrimeWeight p (Fin.cases D w)
-  let h := bodyAt harmonicPrimeWeight p (harmonicEnv M F w)
-  let E := m * blog y
+  intro M F U w l h E
   let e := bodyAt outerWeightExponent p w
   let b := blog (pw p D)
   let n := harmonicLogNumerator M p F
@@ -197,10 +191,7 @@ theorem harmonic_dyadic_weight_sums (D m y X : PTm k) (hy : Γ ⊢[PRAAx] le y X
     let h := primeWeightHarmonic M F w
     let E := weightRoundingCost m y
     Γ ⊢[PRAAx] le (U * l) (D * h + U * E) ⋏ le (D * h) (U * l + num 2 * U * E) := by
-  let M := harmonicDyadicMesh X D
-  let F := fact (harmonicDyadicHorizon X D)
-  let U := harmonicLogNumerator M (num 2) F
-  let w := five m zero zero (succ zero) y
+  intro M F U w
   let N := y + num 1
   let C := m * blog y
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift

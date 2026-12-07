@@ -88,8 +88,7 @@ theorem split_continuous_margin (q ordinal J k H : PTm n) (e : Fin n → ℕ)
     let P := bufferPolynomial (buffer q ordinal J k) e
     let a := QuarticTaylorApproximation.anchor (termValue J e)
     ∀ t ∈ Icc (-(termValue H e : ℝ)) (termValue H e), (1/8 : ℝ) ≤ ‖P.eval (eulerPoint t-a)‖ := by
-  let P := bufferPolynomial (buffer q ordinal J k) e
-  let a := QuarticTaylorApproximation.anchor (termValue J e)
+  intro P a
   let f := fun t => ‖P.eval (eulerPoint t-a)‖
   have heuler : Continuous eulerPoint := by
     change Continuous (fun t : ℝ => (2 : ℂ)+(t : ℂ)*Complex.I)
@@ -146,8 +145,7 @@ theorem split_buffer_factors (q ordinal J k : PTm n) (e : Fin n → ℕ)
     bufferPolynomial (buffer q ordinal J k) e =
       splitPolynomial (Finset.range (termValue (length R) e))
         (fun i => readGaussian (entry R (num i)) e) (readGaussian (leading (sndT T) q (fstT T) J k) e) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
+  intro T R
   let A := leading (sndT T) q (fstT T) J k
   apply polynomial_eq_of_nat_evaluation
   intro j
@@ -275,14 +273,7 @@ theorem split_root_quadrature (p y h q ordinal J k S H U : PTm n) (e : Fin n →
       (2*(u : ℝ))*(L/(s : ℝ)^2+
         B*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
           (6*(termValue h e : ℝ)*s*(2 : ℝ)^(termValue p e))) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
-  let ids := Finset.range (termValue (length R) e)
-  let a := QuarticTaylorApproximation.anchor (termValue J e)
-  let α := fun i => readGaussian (entry R (num i)) e+(a : ℂ)
-  let b := readGaussian (leading (sndT T) q (fstT T) J k) e
-  let M : ℝ := 1+‖b‖+(2+termValue H e)+(∑ i ∈ ids, ‖α i‖)
-  let η := 1/(8*M^(ids.card+1))
+  intro T R ids a α b M η
   have hM : 0 < M := by
     have hsum : 0 ≤ ∑ j ∈ ids, ‖α j‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
     dsimp only [M]

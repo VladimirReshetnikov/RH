@@ -47,8 +47,7 @@ theorem scheduled_dirichlet_prefix_against_name (s q ordinal S H j L : PTm n)
     let K := cutoffClock X (inputPrecision (stage L) M) p J (D*H) D
     Γ ⊢[PRAAx] distanceBounded (dirichletHead q ordinal c K p J (D*H) D X)
       (rawVertex s q ordinal S H j) two (unit s) := by
-  let M := cutoff q L
-  let X := succ (pred M)
+  intro M X
   let m := refinement L
   let D := mesh S L
   let J := j*m

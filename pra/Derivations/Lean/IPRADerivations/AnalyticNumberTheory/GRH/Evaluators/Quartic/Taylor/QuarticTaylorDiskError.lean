@@ -155,9 +155,7 @@ theorem report_weighted_left_line {β : Type*} (m J k : PTm n) (e : Fin n → �
       (∑ b ∈ bins, weight b*(∫ t in bottom b..(bottom b+1),
         ‖phi s α leadingValue 0 ⟨abscissa N i,t⟩‖)) ≤
         2800*(∑ b ∈ bins, weight b*Real.log (1600*((4*termValue m e+1 : ℕ) : ℝ)*(index b+8)^2)) := by
-  let s := Finset.range (termValue (length (reportRoots m J k)) e)
-  let α := fun i => readGaussian (entry (reportRoots m J k) (num i)) e
-  let leadingValue := readGaussian (leading m J k) e
+  intro s α leadingValue
   have hApprox : ∀ b ∈ bins, ∀ z ∈ closedBall (center b) (63/32),
       ‖(splitPolynomial s α leadingValue).eval z-(character (termValue m e) hm).LFunction z‖ ≤ 1/8 := by
     intro b hb z hz

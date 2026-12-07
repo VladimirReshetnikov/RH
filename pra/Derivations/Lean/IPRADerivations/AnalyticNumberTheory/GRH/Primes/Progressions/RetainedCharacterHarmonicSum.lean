@@ -86,8 +86,7 @@ private theorem reference_body_at (q M L R i : PTm n) :
     let z := pairT (pairT M F) (pairT R q)
     Γ ⊢[PRAAx] inst2 (radiusBody harmonicBody) i (radiusData (succ (count q)) F z) ≐
       qmul (sharedHarmonicPoint (fstT (entry R i)) M L) (progressionValue q (sndT (entry R i))) := by
-  let F := fact L
-  let z := pairT (pairT M F) (pairT R q)
+  intro F z
   let b := fstT (entry R i)
   let u := sndT (entry R i)
   let a := succ (count q)

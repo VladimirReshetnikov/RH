@@ -191,12 +191,7 @@ theorem read_retained_perRootFold (p y h q ordinal J k S H U : PTm n) (e : Fin n
     let W := segment (weightRows p y h S H) a N
     readGaussian (perRootFold R V W N) e =
       sampledWindow p y h S H U e (retainedPoleSum q ordinal J k e) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
-  let a := monus (S*H) U
-  let N := two*U
-  let V := segment (queryRows J S H) a N
-  let W := segment (weightRows p y h S H) a N
+  intro T R a N V W
   let ids := Finset.range (termValue (length R) e)
   let anchor := QuarticTaylorApproximation.anchor (termValue J e)
   let α := fun i => readGaussian (entry R (num i)) e+(anchor : ℂ)

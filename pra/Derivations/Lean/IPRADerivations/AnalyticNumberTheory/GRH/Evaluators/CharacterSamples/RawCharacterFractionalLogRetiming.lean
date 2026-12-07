@@ -138,8 +138,7 @@ theorem two_cutoff_at_refined_clocks_at_gap (M N r q ordinal c c' K K' p p' l l'
       (sum body M (data q ordinal c' K' p' l' a b u v den k))
       (sum body N (data q ordinal c K p l a b u v den k))
       ((num 4*strideBudget k g)*unit s+(A*rowBudget B k)*unit r) (unit r*unit s) := by
-  let A := stage r k g
-  let B := r*stride k g
+  intro A B
   let U := unit r
   let V := unit s
   let C := two*strideBudget k g

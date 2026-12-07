@@ -86,13 +86,7 @@ theorem original_selected_mesh_bound (y h q ordinal J k H a b : PTm n) (e : Fin 
       1/(2500*((termValue J e : ℝ)+2)*termValue M e)+
       9*(termValue (sizeBase y h) e : ℝ)/(2500*termValue M e)+
       (termValue (rightNumerator y h q ordinal J k H R) e : ℝ)/termValue S e := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
-  let N := reportLeftDivisions R J y h
-  let M := reportHeightDivisions R
-  let S := meshDenominator N M
-  let L := leftNumerator N M a
-  let U := heightNumerator J N M b
+  intro T R N M S L U
   let G := safetyDenominator R
   let d := termValue (length R) e
   let j := termValue J e
@@ -195,12 +189,7 @@ theorem refined_selected_mesh_paid (v y h q ordinal J k H N M a b A B D : PTm n)
     let U := heightNumerator J (F*N) M b
     let t := OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e)
     (errorBudgets y h q ordinal J k H S L U A B e t η).1 ≤ 1/(2 : ℝ)^(termValue v e) := by
-  let C := meshNumerator y h q ordinal J k H B D
-  let F := meshFactor v C
-  let S := meshDenominator (F*N) M
-  let L := leftNumerator (F*N) M (F*a)
-  let U := heightNumerator J (F*N) M b
-  let t := OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e)
+  intro C F S L U t
   have hF := read_positive_factor v C e
   have hFN : 0 < termValue (F*N) e := by rw [eval_mul]; exact Nat.mul_pos hF hN
   obtain ⟨hS,_,height⟩ := read_selected_mesh J (F*N) M (F*a) b e hFN hM

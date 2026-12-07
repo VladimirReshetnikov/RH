@@ -475,8 +475,7 @@ theorem numerator_window_against_ramp_at_height (p B N X h G J M S₀ U H F t z 
     Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U))
       (qmul (ap2 fullTurnName t z) (radiusPoint (monus B N) h))
       (num 8*K*L+E*R) (R*L) := by
-  let V := outerSideRadius M H
-  let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+  intro V C
   let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
   let A := commonClosureRefinement J M S₀ U F
   let K := two*pw B (num 3)

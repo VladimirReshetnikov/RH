@@ -241,8 +241,7 @@ theorem comparator_block_cell (m y p j : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ y
     Γ ⊢[PRAAx] inst2 (offB comparatorScanBody) j
       (pairT (p*succ y) (pairT y (pairT y m))) ≐
         s*gcdFactor p (pw p j) m + monus one s := by
-  let a := p*succ y+j
-  let s := sg (inst2 keepBody a y)
+  intro a s
   have hy : Γ ⊢[PRAAx] succ y ≐ succ (pred (succ y)) :=
     congrSucc (pred_succ y).eqSymm
   have hp : Γ ⊢[PRAAx] baseAt y a ≐ p := FiniteSetExponential.pair_fst hy hj

@@ -102,8 +102,7 @@ theorem normalized_harmonic_numerator_bounds (M p L : PTm n) (e : Fin n → ℕ)
     let F := fact L
     let X := (termValue (harmonicLogNumerator M p F) e : ℝ) / termValue F e
     0 ≤ X ∧ X ≤ Real.log (termValue p e) ∧ Real.log (termValue p e) ≤ X + 1/(termValue M e : ℝ) := by
-  let F := fact L
-  let X := (termValue (harmonicLogNumerator M p F) e : ℝ) / termValue F e
+  intro F X
   have hMP : termValue M e ≤ termValue M e*termValue p e := by
     simpa only [Nat.mul_one] using Nat.mul_le_mul_left (termValue M e) (Nat.succ_le_of_lt hp)
   have hs : termValue (S M F) e ≤ termValue (S (M*p) F) e := by
@@ -138,9 +137,7 @@ theorem normalized_harmonic_progression_bounds (M L y r : PTm n) (e : Fin n → 
     let X := (termValue (harmonicWeight M F y r) e : ℝ) / termValue F e
     let P := logarithmicProgression (termValue y e) (termValue r e)
     X ≤ P ∧ P ≤ X + ((primePowerIndices (termValue y e)).card : ℝ) / termValue M e := by
-  let F := fact L
-  let X := (termValue (harmonicWeight M F y r) e : ℝ) / termValue F e
-  let P := logarithmicProgression (termValue y e) (termValue r e)
+  intro F X P
   let S := primePowerIndices (termValue y e)
   let w (pk : ℕ × ℕ) : ℝ := if (pk.1^pk.2-1) % termValue r e = 0 then
     (harmonicNumerator (termValue M e) pk.1 (termValue F e) : ℝ) / termValue F e else 0

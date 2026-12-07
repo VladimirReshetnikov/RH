@@ -99,11 +99,7 @@ theorem horizontal_kernel_lower (J M S₀ U A x : PTm n) (left top : Bool)
     let j := if top then zero+two*V else zero
     let z := physicalArgument M (point x Q j V) left
     Γ ⊢[PRAAx] lower (qmul z (qadd z qone)) (V*V) (P*P) := by
-  let Q := A*chartDenominator M S₀ left
-  let P := A*S₀
-  let V := A*U
-  let j := if top then zero+two*V else zero
-  let z := physicalArgument M (point x Q j V) left
+  intro Q P V j z
   have hp := positive_product _ _ hA hS₀
   exact product_lower z (qadd z qone) V P V P hp hp
     (horizontal_pole_lower J M S₀ U A x left top true hM hS₀ hA)
@@ -180,8 +176,7 @@ theorem vertical_kernel_lower (J M S₀ U A j : PTm n) (left : Bool)
     let Q := A*chartDenominator M S₀ left
     let z := physicalArgument M (point (farVertex M S₀ A left) Q j (A*U)) left
     Γ ⊢[PRAAx] lower (qmul z (qadd z qone)) (M*farAbscissa M left false) one := by
-  let Q := A*chartDenominator M S₀ left
-  let z := physicalArgument M (point (farVertex M S₀ A left) Q j (A*U)) left
+  intro Q z
   exact lower_congr (.eqRefl _) (.eqRefl _) (one_mul one)
     (product_lower z (qadd z qone) M one (farAbscissa M left false) one (le_refl one) (le_refl one)
       (vertical_pole_lower J M S₀ U A j left true hM hS₀ hA)

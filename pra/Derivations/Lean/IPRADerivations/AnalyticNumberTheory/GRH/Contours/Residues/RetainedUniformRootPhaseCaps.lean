@@ -109,8 +109,7 @@ theorem uniform_caps (K y h J S U R i : PTm n)
     let C := capOfRoots y h J S U R
     let r := entry R i
     Γ ⊢[PRAAx] le (cap J S U r) C ⋏ (le (S*rawDen r) C ⋏ bounded (rootKernel K y h J r) C one) := by
-  let C := capOfRoots y h J S U R
-  let r := entry R i
+  intro C r
   let D := kernelCap y h J r
   let A := sharedCap zero y h J S U R
   let X := ap2 (sumF body) (length R) (data y h J R)

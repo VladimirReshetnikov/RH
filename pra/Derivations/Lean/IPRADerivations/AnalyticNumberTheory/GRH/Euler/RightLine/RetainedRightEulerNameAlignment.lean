@@ -63,8 +63,7 @@ theorem scheduled_euler_prefix_against_name (s q ordinal S H j L : PTm n)
     Γ ⊢[PRAAx] distanceBounded (prefixSample X q ordinal c p K p J (D*H) D)
       (ap2 RetainedPrimePowerEulerName.nameF s (RetainedPrimePowerEulerName.data q ordinal j (S*H) S))
       one (unit s) := by
-  let M := cutoff q L
-  let X := succ (pred M)
+  intro M X
   let m := refinement L
   let D := mesh S L
   let J := j*m

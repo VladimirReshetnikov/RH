@@ -235,8 +235,7 @@ theorem original_constant_pole (p y h J S L U H R i : PTm n)
     let c := rootKernel p y h J r
     Γ ⊢[PRAAx] rectangle horizontalF verticalF L zero (data J S U r c) (rowCount S L) (two*U) ≐
       originalPole p y h J S L U H R i := by
-  let r := entry R i
-  let c := rootKernel p y h J r
+  intro r c
   have b := bottom_segment (Γ := Γ) J S L U R i c
   have t := (segment_congr (Γ := Γ) horizontalF (.eqRefl L) (zero_add (two*U)) (.eqRefl _) (.eqRefl _)).eqTrans
     (top_segment J S L U R i c hS)

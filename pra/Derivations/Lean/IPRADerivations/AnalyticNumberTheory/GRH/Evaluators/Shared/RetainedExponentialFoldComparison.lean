@@ -77,8 +77,7 @@ private theorem character_row_radius (q ordinal c i : PTm n)
     let T := entry (block q) ordinal
     let V := valueTable (sndT T) q (fstT T) c
     Γ ⊢[PRAAx] bounded (entry V (rem (succ i) q)) (pw (num 3) (num 8)) one := by
-  let T := entry (block q) ordinal
-  let V := valueTable (sndT T) q (fstT T) c
+  intro T V
   have cap := retained_original_radius q ordinal c (Common.one_le_of_pos hq) hb
   simpa only [row_body_at] using
     row_radius_at rowBody q V (pw (num 3) (num 8)) one (rem (succ i) q) cap (rem_lt' hq (succ i))
@@ -105,8 +104,7 @@ theorem raw_prefix_against_taylor_fold (H q ordinal c K p a b tpos tneg den A j 
       (RawCharacterPrunedSampling.shortPrefix H q ordinal c K p a b tpos tneg den)
       (sum (rowSumBody cell) H (pairT (succ d) (RetainedTaylorFiniteExponential.data V j q A z)))
       (H*(pw (num 3) (num 8)*E)) D := by
-  let T := entry (block q) ordinal
-  let V := valueTable (sndT T) q (fstT T) c
+  intro T V
   let x := tableData V q K p a b tpos tneg den
   let y := pairT (succ d) (RetainedTaylorFiniteExponential.data V j q A z)
   exact sum_distance CorrectedCharacterWeightedTail.body (rowSumBody cell) H x y _ _ hD

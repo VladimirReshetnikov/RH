@@ -56,8 +56,7 @@ theorem inverse_unit (q X floor p a b u v den tolerance : PTm n)
     let x := data q K p a b u v den
     Γ ⊢[PRAAx] distanceBounded (hyperbola true row x (succ X) X)
       (qadd (hyperbola false row x (succ X) X) qone) one tolerance := by
-  let K := rootClock X floor p a b u v den
-  let x := data q K p a b u v den
+  intro K x
   have near := GaussianMobiusCutoffInverse.cutoff_inverse row x (succ X) X (num 316) (unit p)
     hX (le_refl _) (unit_positive p) (all_paid q X floor p a b u v den hq hb hd)
   have e := AnalyticNumberTheory.PowerResidue.gcd_one_left (Γ := Γ) q

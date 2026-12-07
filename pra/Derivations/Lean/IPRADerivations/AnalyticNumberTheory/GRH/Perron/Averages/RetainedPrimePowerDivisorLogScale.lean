@@ -77,9 +77,7 @@ theorem divisor_log_row_at_scale (l m d : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     let F := fact (Q*J)
     let x := pairT m (weightData Q J)
     Γ ⊢[PRAAx] divisorLog l m d ≐ radiusPoint (inst2 (weightedBody weightBody) d x) F := by
-  let Q := mesh l
-  let J := succ m
-  let F := fact (Q*J)
+  intro Q J F
   let b := base d
   let w := commonLogNumerator Q J b
   let a := divisorBit m d

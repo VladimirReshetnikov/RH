@@ -55,9 +55,7 @@ private theorem label_data_at (D P d k : PTm n) (hk : Γ ⊢[PRAAx] lt k d) :
     let a := scalarFields (fstT c) 0
     let q := scalarFields (fstT c) 3
     Γ ⊢[PRAAx] fstT (entry (rowLabels D P d) k) ≐ scalarData a zero (entry P k) q := by
-  let c := entry D k
-  let a := scalarFields (fstT c) 0
-  let q := scalarFields (fstT c) 3
+  intro c a q
   exact (congrFst (labels_at D P d k hk)).eqTrans
     (fst_pair (scalarData a zero (entry P k) q) (pairT (dimension c) (height c)))
 

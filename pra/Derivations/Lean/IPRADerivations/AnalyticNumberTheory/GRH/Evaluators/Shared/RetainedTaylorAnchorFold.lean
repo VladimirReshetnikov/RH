@@ -100,9 +100,7 @@ theorem scheduled_at_center (C q h J k : PTm n) :
     let N := cutoff q J s
     let V := valueTable C q h (valuePrecision q J s zero)
     Γ ⊢[PRAAx] evaluate (scheduledTable C q h J k) qzero ≐ fold V N q (anchor J) := by
-  let s := coefficientPrecisionFor q J k
-  let N := cutoff q J s
-  let V := valueTable C q h (valuePrecision q J s zero)
+  intro s N V
   let M := termCountFor q J k
   let j := pred M
   let T := scheduledTable C q h J k
@@ -132,8 +130,7 @@ theorem retained_cutoff_distance (q b N L t J : PTm n)
     let V := valueTable (sndT T) q (fstT T) t
     Γ ⊢[PRAAx] distanceBounded (fold V (N+L) q (anchor J)) (fold V N q (anchor J))
       (pw (num 3) (num 8)) N := by
-  let T := entry (block q) b
-  let V := valueTable (sndT T) q (fstT T) t
+  intro T V
   exact distance_congr (coefficient_zero V (N+L) zero q (anchor J))
     (coefficient_zero V N zero q (anchor J)) (.eqRefl _) (.eqRefl _)
     (NonprincipalTaylorCutoffTail.retained_cutoff_distance q b N L t zero J zero hq hb hN)
@@ -146,8 +143,7 @@ theorem retained_root_clock_distance (q b N p t u J : PTm n)
     let V (c : PTm n) := valueTable (sndT T) q (fstT T) c
     Γ ⊢[PRAAx] distanceBounded (fold (V t) N q (anchor J)) (fold (V p) N q (anchor J))
       (N*productBudget) (unit u) := by
-  let T := entry (block q) b
-  let V (c : PTm n) := valueTable (sndT T) q (fstT T) c
+  intro T V
   have rows := RetainedCharacterTablePrecision.retained_table_distance q b p t u hq hb hp hpt
   have d := NonprincipalTaylorMeanCorrection.coefficient_distance (V t) (V p)
     N zero q (anchor J) zero productBudget (unit u) hq (unit_positive u) rows
@@ -172,8 +168,7 @@ theorem retained_joint_distance (q b N M p t v J : PTm n)
     let R : PTm n := pw (num 3) (num 8)
     Γ ⊢[PRAAx] distanceBounded (fold (V p) N q (anchor J)) (fold (V t) M q (anchor J))
       (productBudget+(R+(R+productBudget))) (unit v) := by
-  let T := entry (block q) b
-  let V (c : PTm n) := valueTable (sndT T) q (fstT T) c
+  intro T V
   let c := p+t
   let R : PTm n := pw (num 3) (num 8)
   let vN := GaussianRootSchedule.binaryLength N+v

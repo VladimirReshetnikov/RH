@@ -47,11 +47,7 @@ private theorem actual_row_clearance (J M S₀ U A m : PTm n) (left horizontal h
     let b := if horizontal then (if high then zero+two*H else zero) else (if high then L+rowCount S L else L)
     Γ ⊢[PRAAx] rowClearance J S H (chartPole J M S₀ U left true) (chartPole J M S₀ U left false)
       S a b m horizontal := by
-  let S := A*chartDenominator M S₀ left
-  let L := A*chartLeft M S₀
-  let H := A*U
-  let a := if horizontal then L else zero
-  let b := if horizontal then (if high then zero+two*H else zero) else (if high then L+rowCount S L else L)
+  intro S L H a b
   refine .allI (.impI ?_)
   let s (v : PTm n) := Syn.shift v
   let i : PTm (n+1) := var 0
@@ -104,9 +100,7 @@ theorem closure_fold_split_at_selected_height (C d J M S₀ U A : PTm n) (left :
       qadd (RetainedPolynomialContourFold.fold (chartRegularBuffer C d M left) S L H)
         (qadd (poleRectangle J S L H (chartPole J M S₀ U left true) (evaluate C qzero))
           (poleRectangle J S L H (chartPole J M S₀ U left false) (qnegative (evaluate C (qnegative qone))))) := by
-  let S := A*chartDenominator M S₀ left
-  let L := A*chartLeft M S₀
-  let H := A*U
+  intro S L H
   let W := rowCount S L
   exact closure_fold_split C d J M S₀ U A S left hd hC hM hS₀ hA
     (positive_product _ _ hA (positive_product _ _ hS₀ (chart_dilation_positive M left hM)))

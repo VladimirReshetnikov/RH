@@ -126,9 +126,7 @@ theorem scheduled_scaled_correction (q b J s j : PTm k)
       (qmul (scale J j) (coefficient (correctedTable (sndT T) q (fstT T) t)
         N (logStage N j s) q (anchor J) j))
       (qmul (scale J j) (scheduledExponentCoefficient (sndT T) q (fstT T) J s j)) one one := by
-  let T := entry (block q) b
-  let t := valuePrecision q J s j
-  let N := cutoff q J s
+  intro T t N
   let W := N*pw N j
   let u := GaussianRootSchedule.binaryLength W
   let D := pw two u

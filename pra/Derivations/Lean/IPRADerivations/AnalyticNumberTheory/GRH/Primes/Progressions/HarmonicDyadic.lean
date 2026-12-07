@@ -109,8 +109,7 @@ private theorem harmonic_log_numerator_pow_step {M x j L : PTm k}
     let b := harmonicLogNumerator M x F
     let g := harmonicLogNumerator M (pw x (succ j)) F
     Γ ⊢[PRAAx] le (succ j * b) g ⋏ le g (succ j * (b + quo F M)) := by
-  let F := fact L
-  let b := harmonicLogNumerator M x F
+  intro F b
   let g := harmonicLogNumerator M (pw x j) F
   let next := harmonicLogNumerator M (pw x j * x) F
   have atPower := congrMul (Prf.eqRefl (Γ := Γ) M) (pw_succ x j)

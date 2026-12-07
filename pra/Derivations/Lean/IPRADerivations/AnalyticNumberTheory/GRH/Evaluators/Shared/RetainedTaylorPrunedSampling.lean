@@ -131,8 +131,7 @@ private theorem double_aligned_index (q J k v : PTm n) :
     let u := v+binaryLength (termCountFor q J k)
     let t := alignedIndex q J k v
     Γ ⊢[PRAAx] le u (two*t) ⋏ le (two*t) (succ u) := by
-  let u := v+binaryLength (termCountFor q J k)
-  let t := alignedIndex q J k v
+  intro u t
   let r := rem (succ u) two
   have e : Γ ⊢[PRAAx] succ u ≐ two*t+r ⋏ lt r two := LeanProofs.IPRA.div_mod (succ u) one
   have hr : Γ ⊢[PRAAx] le r one := Common.le_of_lt_succ e.andE₂

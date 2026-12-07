@@ -42,8 +42,7 @@ theorem density_slope_split (p a z H L j : PTm n) :
     Γ ⊢[PRAAx] suffix p a z (succ H) L j ≐
       qadd (qmul m (qsub (q (H+L) (succ j)) (q H (succ j))))
         (qmul z (qsub (q (H+L) j) (q H j))) := by
-  let A := succ (succ a)
-  let m := radiusPoint (succ a) one
+  intro A m
   let r := multiplyBody (offB plainBody)
   let X := pairT m (pairT H (plainData p A z (succ j)))
   let Y := pairT z (pairT H (plainData p A z j))

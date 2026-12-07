@@ -217,8 +217,7 @@ theorem exists_split_for_certified_box (m J L H D k : ℕ)
         1/(4*(D : ℝ)) ≤ ‖P.eval z‖ ∧
           ‖P.derivative.eval z/P.eval z-deriv (character m hm).LFunction z/
             (character m hm).LFunction z‖ ≤ (1/2 : ℝ)^k := by
-  let q := 4*m+1
-  let e := comparisonPrecision q J D k
+  intro q e
   have h₃ : 3 ≤ e := by unfold e comparisonPrecision; omega
   obtain ⟨n,u,v,u₀,v₀,hn,hroots,hleadRe,hleadIm,herr⟩ :=
     exists_split_approximation m J e hm (by omega)

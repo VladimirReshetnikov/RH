@@ -191,9 +191,7 @@ theorem family_at_succ_lift (S r c b i : PTm n)
     let X := restoreRows S r
     Γ ⊢[PRAAx] entry (familyAt S (succ r) c) (branchStart p X (childTable T p) b + i) ≐
       borderFilling p (entry (interlacingWords p) b) X (entry (childAt T p b) i) := by
-  let p := profile S r c
-  let T := familyTable S r
-  let X := restoreRows S r
+  intro p T X
   have child := child_table_at T p b hb
   have child_bound := lt_congr (.eqRefl _) (congrFst child).eqSymm hi
   refine (entry_congr (family_at_succ S r c hc) (.eqRefl _)).eqTrans

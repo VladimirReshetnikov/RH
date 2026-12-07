@@ -196,15 +196,7 @@ theorem selected_signed_fold_error (p y h q ordinal J k H N M a b A B : PTm n) (
       ((2 : ℂ)*Real.pi*I)*sampleResidue‖ ≤
       horizontalBudget p y h S L A B R e (-t)+horizontalBudget p y h S L A B R e t+
       (2*t)*(C.1/(termValue S e : ℝ)+C.2/(2 : ℝ)^(termValue p e))+2*Real.pi*rerr := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
-  let ids := Finset.range (termValue (length R) e)
-  let α := fun i => physicalRoot (entry R (num i)) J e
-  let c := OneSidedLeftMesh.abscissa (termValue N e) (termValue a e)
-  let t := OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e)
-  let S := meshDenominator N M
-  let L := leftNumerator N M a
-  let U := heightNumerator J N M b
+  intro T R ids α c t S L U
   let η := (termValue A e : ℝ)/termValue B e
   let Y := termValue y e+termValue h e
   let K := smoothingKernel (termValue y e) Y (termValue h e)

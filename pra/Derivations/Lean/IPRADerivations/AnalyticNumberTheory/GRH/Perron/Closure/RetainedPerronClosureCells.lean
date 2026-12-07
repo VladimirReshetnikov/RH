@@ -150,9 +150,7 @@ theorem closure_cell_split (C d J M S₀ U A x j step V : PTm n) (left : Bool)
       qadd (qmul step (evaluate (chartRegularBuffer C d M left) w))
         (qadd (weightedPole step (evaluate C qzero) (chartPole J M S₀ U left true) q)
           (weightedPole step (qnegative (evaluate C (qnegative qone))) (chartPole J M S₀ U left false) q)) := by
-  let S := A*chartDenominator M S₀ left
-  let w := point x S j (A*U)
-  let q := centered J x S j (A*U)
+  intro S w q
   let z := physicalArgument M w left
   let y := qadd z qone
   let K := chartDilation M left

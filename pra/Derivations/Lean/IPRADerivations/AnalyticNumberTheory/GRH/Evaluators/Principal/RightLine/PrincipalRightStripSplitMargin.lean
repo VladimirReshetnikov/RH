@@ -57,8 +57,7 @@ theorem strip_evaluator_data (q J L S H i j : PTm n)
     let b := evaluate (splitBuffer q J t) z
     Γ ⊢[PRAAx] distanceBounded r a (num 7) (num 16*D) ⋏ bounded z (anchor J) one ⋏
       lower a one (num 8) ⋏ lower b one (num 8) := by
-  let D := resolutionT q L (J+num 8)
-  let t := reportSplitStage q J L
+  intro D t
   let z := centeredQuery J i S j (S*H) S
   let w := centeredVertex J S H i j
   let u := radiusPoint (monus (anchor J) one) one

@@ -104,10 +104,7 @@ private theorem increment_representation (N Q : PTm n) :
     let F := fact U
     let C := monus (S U F) (S V F)
     Γ ⊢[PRAAx] represents (increment N Q) (native (ZT.ofNat C)) F := by
-  let U := Q*succ N
-  let V := Q*N
-  let F := fact U
-  let C := monus (S U F) (S V F)
+  intro U V F C
   have e := natEq (eq_add_of_le (S_mono (Γ := Γ) F (mul_le_mul_left Q (le_succ_self N))))
   refine embed_from_representation _ _ _ (scalar_congr (.eqRefl _) ?_ (.eqRefl _)
     (common_value (succ N) N Q U))
@@ -122,10 +119,7 @@ private theorem increment_cleared_bound (N Q : PTm n) (hQ : Γ ⊢[PRAAx] le one
     let F := fact U
     let C := monus (S U F) (S V F)
     Γ ⊢[PRAAx] le (N*C) F := by
-  let U := Q*succ N
-  let V := Q*N
-  let F := fact U
-  let C := monus (S U F) (S V F)
+  intro U V F C
   have hVU : Γ ⊢[PRAAx] le V U := mul_le_mul_left Q (le_succ_self N)
   have he : Γ ⊢[PRAAx] U ≐ V+Q := by dsimp only [U,V]; ipra_ring
   have hd : Γ ⊢[PRAAx] monus U V ≐ Q :=
@@ -144,10 +138,7 @@ private theorem increment_cleared_lower (N Q : PTm n) (hQ : Γ ⊢[PRAAx] le one
     let F := fact U
     let C := monus (S U F) (S V F)
     Γ ⊢[PRAAx] le F (succ N*C) := by
-  let U := Q*succ N
-  let V := Q*N
-  let F := fact U
-  let C := monus (S U F) (S V F)
+  intro U V F C
   have hU : Γ ⊢[PRAAx] le one U := positive_product _ _ hQ (Common.one_le_succ N)
   have hVU : Γ ⊢[PRAAx] le V U := mul_le_mul_left Q (le_succ_self N)
   have he : Γ ⊢[PRAAx] U ≐ V+Q := by dsimp only [U,V]; ipra_ring

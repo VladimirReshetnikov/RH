@@ -351,8 +351,7 @@ private theorem exchange_rules_at (q T D U A m j l s : PTm k)
     let r := inst2 exchangedRankBody s x
     Γ ⊢[PRAAx] (lt r (count m) ⋏ (inst2 exchangedRankBody r x ≐ s)) ⋏
       (rem (inst2 exchangedTermBody s x + inst2 originalTermBody r x) q ≐ zero) := by
-  let x := exchangeData q T D U A m j l
-  let r := inst2 exchangedRankBody s x
+  intro x r
   let t := rowSwapRank m j s
   have hRank : Γ ⊢[PRAAx] r ≐ t := exchanged_rank_at q T D U A m j l s
   have live := lt_congr hRank.eqSymm (.eqRefl _) (row_swap_rank_bound m j s hs hj)

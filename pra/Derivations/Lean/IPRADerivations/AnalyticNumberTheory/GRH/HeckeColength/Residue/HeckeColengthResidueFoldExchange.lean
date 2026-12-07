@@ -133,11 +133,7 @@ theorem monic_raw_product_fold_adjacent (f : PTm 2) (q D F S U N j x : PTm k)
     let T := productTable P tensor
     let D' := width P
     Γ ⊢[PRAAx] productFold f q' T D' U N x ≐ productFold (sumSwapBody f) q' T D' U N (pairT j x) := by
-  let tensor := monicProductWord q D F
-  let P := rawPacketFromTensor q D tensor S
-  let q' := modulus P
-  let T := productTable P tensor
-  let D' := width P
+  intro tensor P q' T D'
   let A := productFold f q' T D' U j x
   let B := inst2 f j x
   let C := inst2 f (succ j) x

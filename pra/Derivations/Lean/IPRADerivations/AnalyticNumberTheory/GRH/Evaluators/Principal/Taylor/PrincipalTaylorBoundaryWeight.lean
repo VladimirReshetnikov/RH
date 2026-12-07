@@ -34,8 +34,7 @@ private theorem second_numerator (N i : PTm n) :
     let Y := succ N
     let m := succ i
     Γ ⊢[PRAAx] pw N (succ m)+m*pw Y m ≐ N*pw Y m+(N*kd N Y i+m*pw Y i) := by
-  let Y := succ N
-  let m := succ i
+  intro Y m
   let K := kd N Y i
   have raw : Γ ⊢[PRAAx] pw N m+m*pw Y i ≐ pw Y m+K := by
     have e := natEq (power_second (Γ := Γ) N Y i)

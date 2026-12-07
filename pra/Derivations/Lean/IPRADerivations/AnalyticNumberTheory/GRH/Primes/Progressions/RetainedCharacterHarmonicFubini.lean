@@ -68,9 +68,7 @@ private theorem row_total (q p M L R i : PTm n) :
     let b := fstT (entry R i)
     let z := sndT (entry R i)
     Γ ⊢[PRAAx] inst2 (rowSumBody matrixBody) i (pairT (succ (count q)) x) ≐ weightedEntry q p M L b z := by
-  let x := weightedData q p M L R
-  let b := fstT (entry R i)
-  let z := sndT (entry R i)
+  intro x b z
   let N := succ (count q)
   let w := sharedHarmonicPoint b M L
   let d := data q p z zero

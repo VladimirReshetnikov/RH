@@ -106,8 +106,7 @@ theorem monic_raw_product_vector_comm (q D F S A B : PTm k)
     let T := productTable P C
     Γ ⊢[PRAAx] productVector (modulus P) T (width P) A B ≐
       productVector (modulus P) T (width P) B A := by
-  let C := monicProductWord q D F
-  let P := rawPacketFromTensor q D C S
+  intro C P
   have fields := raw_packet_tensor_unit_fields (Γ := Γ) q D C S
   have tensor : Γ ⊢[PRAAx] monicProductWord (modulus P) (width P) F ≐ C := by
     ipra_congr (monicProductWord (var 0) (var 1) (var 2) : PTm 3)

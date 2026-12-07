@@ -131,9 +131,7 @@ theorem quotient_window_row (p y h q ordinal J k S H U i : PTm n)
       (segment (queryRows J S H) a M) (segment (weightRows p y h S H) a M)) ≐
       qmul (rowWeight p y h S H j)
         (logarithmicDerivative (returnedBuffer q ordinal J k) (centeredVertex J S H (two*S) j)) := by
-  let a := monus (S*H) U
-  let M := two*U
-  let j := a+i
+  intro a M j
   let V := segment (queryRows J S H) a M
   let W := segment (weightRows p y h S H) a M
   have hj := window_index S H U i hU hi

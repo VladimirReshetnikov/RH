@@ -166,8 +166,7 @@ theorem pointwise_cap (R U B z : PTm n)
     let p := logStage N D k
     Γ ⊢[PRAAx] rationalLE
       (fstT (seriesSum (slopes R U) N (logDegree N D k) z)) (circularCap p B) := by
-  let N := length R+length U
-  let D := denominator U
+  intro N D
   let S := slopes R U
   have hD : Γ ⊢[PRAAx] le two D :=
     le_trans (show Γ ⊢[PRAAx] le two (num 225) by ipra_le 223) (le_add_right _ _)

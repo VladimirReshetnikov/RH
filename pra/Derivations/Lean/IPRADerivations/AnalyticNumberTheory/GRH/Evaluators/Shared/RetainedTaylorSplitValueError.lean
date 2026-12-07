@@ -47,8 +47,7 @@ private theorem coefficient_head_bound (q b t p J j : PTm n)
     let T := entry (block q) b
     let C := valueTable (sndT T) q (fstT T) t
     Γ ⊢[PRAAx] bounded (coefficient C one p q (anchor J) j) (pw (num 3) (num 8)) one := by
-  let T := entry (block q) b
-  let C := valueTable (sndT T) q (fstT T) t
+  intro T C
   let A : PTm n := pw (num 3) (num 8)
   let x := data C p q (anchor J) j
   let w := NonprincipalTaylorWeightBounds.weight p (anchor J) j one
@@ -119,8 +118,7 @@ private theorem leading_bound (q b J k : PTm n)
     let S := source (sndT T) q (fstT T) J k
     Γ ⊢[PRAAx] rationalLE (qL1 (GaussianTaylorSplitCore.lead S (horizon q J k)))
       (fraction (two*magnitude q J) one) := by
-  let T := entry (block q) b
-  let S := source (sndT T) q (fstT T) J k
+  intro T S
   let B := horizon q J k
   let i := GaussianRationalPolynomialDegree.first S B
   let N := termCountFor q J k
@@ -148,9 +146,7 @@ theorem scheduled_budget (q b J k : PTm n)
     let B := horizon q J (succ k)
     Γ ⊢[PRAAx] le (errorNumerator S B (succ (anchor J))*unit (succ k))
       (one*errorDenominator S B (splitStage q J k)) := by
-  let T := entry (block q) b
-  let S := source (sndT T) q (fstT T) J (succ k)
-  let B := horizon q J (succ k)
+  intro T S B
   let R := succ (anchor J)
   let t := splitStage q J k
   let d := GaussianTaylorSplitCore.degree S B
@@ -201,9 +197,7 @@ theorem scheduled_error (q b J k z : PTm n)
     let B := horizon q J (succ k)
     Γ ⊢[PRAAx] distanceBounded (evaluate S z)
       (evaluate (GaussianTaylorSplitCore.returnedPolynomial S B (splitStage q J k)) z) one (unit (succ k)) := by
-  let T := entry (block q) b
-  let S := source (sndT T) q (fstT T) J (succ k)
-  let B := horizon q J (succ k)
+  intro T S B
   let R := succ (anchor J)
   let t := splitStage q J k
   have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S B ≐ one :=

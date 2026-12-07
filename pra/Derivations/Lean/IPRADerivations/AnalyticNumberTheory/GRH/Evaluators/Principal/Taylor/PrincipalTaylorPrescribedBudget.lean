@@ -288,9 +288,7 @@ private theorem prescribed_caps (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     let k := prescribedStage q J L
     Γ ⊢[PRAAx] le (num 10) B ⋏ le (num 10) v ⋏ le (binaryLength (termCountFor q J k)) (two*B+v+num 13) ⋏
       le (binaryLength q) B := by
-  let B := majorantBits q J
-  let v := binaryLength (num 128*L)
-  let k := prescribedStage q J L
+  intro B v k
   let w := offset q J
   let E := B*(num 13+num 11*v)
   have caps := majorant_caps q J hq

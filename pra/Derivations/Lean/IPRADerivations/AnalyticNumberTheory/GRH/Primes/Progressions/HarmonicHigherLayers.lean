@@ -352,9 +352,7 @@ private theorem higher_layers_at_literal_cutoffs (M F d t : PTm k) :
     Γ ⊢[PRAAx]
       le (harmonicHigherLayers M F m x) (higherCutoffUnits d t * F) ⋏
       le (num 2 * harmonicHigherLayers M F m n) (higherCutoffUnits d t * F) := by
-  let n := cutoffTm t
-  let x := num 2 * n
-  let m := degreeTm d
+  intro n x m
   let r := succ (isqrt n)
   have hn : Γ ⊢[PRAAx] le (num 2) n := by
     dsimp only [n]
@@ -395,9 +393,7 @@ theorem harmonic_higher_gap_bounds (d t : PTm k) :
     let B := harmonicHigherGapBudget d t
     Γ ⊢[PRAAx] le (harmonicHigherLayers M F m X) (B * U) ⋏
       le (num 2 * harmonicHigherLayers M F m n) (B * U) := by
-  let D := windowWeightPrecision d t
-  let n := cutoffTm t
-  let X := num 2 * n
+  intro D n X
   let B := succ (blog (pw X D))
   let M := harmonicDyadicMesh X D
   let L := harmonicDyadicHorizon X D

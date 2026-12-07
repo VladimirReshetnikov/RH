@@ -117,9 +117,7 @@ theorem prove_comparator_raw_at_numerals (m n₀ : ℕ) (hm : 0 < m) (hn : 100 �
     let Y : PTm 0 := compiledComparator (num m) (num n₀)
     let B : PTm 0 := num (dyadicBudget m n₀+2)
     ([] : List (Fm PTm 0)) ⊢[PRAAx] le (two*X) (pw Y two*pw two B) ⋏ le (pw Y two) (X*pw two B) := by
-  let X : PTm 0 := compiledComparator (num m) (num (2*n₀))
-  let Y : PTm 0 := compiledComparator (num m) (num n₀)
-  let B : PTm 0 := num (dyadicBudget m n₀+2)
+  intro X Y B
   have hX : termValue X Fin.elim0 = comparator m (2*n₀) := by
     simpa only [X, compiledComparator, eval_numeral] using read_cutoff_comparator (num m) (num (2*n₀)) Fin.elim0
   have hY : termValue Y Fin.elim0 = comparator m n₀ := by

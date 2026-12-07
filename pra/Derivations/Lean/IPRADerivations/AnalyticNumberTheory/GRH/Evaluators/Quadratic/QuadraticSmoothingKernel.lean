@@ -88,8 +88,7 @@ theorem quadratic_remainder_expansion {b X : PTm k} (hb : Γ ⊢[PRAAx] b ≐ su
     let r := rem X b
     Γ ⊢[PRAAx] two * cube X ≐ num 6 * b * quadraticSmoothingKernel b X z +
       (cube b * h * (two * h + pred h) + num 6 * square b * h * r + two * cube r) := by
-  let h := quo X b
-  let r := rem X b
+  intro h r
   let s := b * h + r
   have e := natEq (div_mod_at (x := X) hb).andE₁
   have p := natEq (predecessor_product (Γ := Γ) h)

@@ -74,9 +74,7 @@ private theorem monic_basis_product_at (P N F i j l : PTm k)
     Γ ⊢[PRAAx] entry (productVector q T D (residueWordVector q D (pw q i))
       (residueWordVector q D (pw q j))) l ≐
       entry (residueWordVector q D (reducedWordProduct q N D F (pw q i) (pw q j))) l := by
-  let q := modulus P
-  let D := width P
-  let T := productTable P (monicProductWord q D F)
+  intro q D T
   let A := residueWordVector q D (pw q i)
   let B := residueWordVector q D (pw q j)
   let R := reducedWordProduct q N D F (pw q i) (pw q j)
@@ -461,10 +459,7 @@ theorem monic_residue_product_assoc (P N F A B C : PTm k)
     let V := residueWordVector q D
     Γ ⊢[PRAAx] productVector q T D (productVector q T D (V A) (V B)) (V C) ≐
       productVector q T D (V A) (productVector q T D (V B) (V C)) := by
-  let q := modulus P
-  let D := width P
-  let T := productTable P (monicProductWord q D F)
-  let V := residueWordVector q D
+  intro q D T V
   let AB := reducedWordProduct q N D F A B
   let BC := reducedWordProduct q N D F B C
   have hDD : Γ ⊢[PRAAx] le (D+D) N := le_trans (le_add_right (D+D) D) hN
@@ -493,10 +488,7 @@ theorem monic_raw_residue_product_assoc (q D F S A B C : PTm k)
     let V := residueWordVector q' D'
     Γ ⊢[PRAAx] productVector q' T D' (productVector q' T D' (V A) (V B)) (V C) ≐
       productVector q' T D' (V A) (productVector q' T D' (V B) (V C)) := by
-  let tensor := monicProductWord q D F
-  let P := rawPacketFromTensor q D tensor S
-  let q' := modulus P
-  let D' := width P
+  intro tensor P q' D'
   let N := D'+D'+D'
   let T := productTable P tensor
   let T₀ := productTable P (monicProductWord q' D' F)

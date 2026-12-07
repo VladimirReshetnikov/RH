@@ -81,8 +81,7 @@ theorem left_cell (o : Rotation) (p K B H C Q y h J t R i L U j : PTm n)
     let W := RetainedLeftContourFold.weightRows K y h S L U
     Γ ⊢[PRAAx] distanceBounded (inst2 (columnBody rootCell) j (columnData R V W i))
       (ap3 verticalF j L (data (buffer o p B H C Q J r y h) S U)) (cost Q y h) (S*unit p) := by
-  let r := entry R i
-  let S := t*rawDen r
+  intro r S
   let δ := contourStep S
   let P := buffer o p B H C Q J r y h
   let V := RetainedLeftContourFold.queryRows J S L U
@@ -113,8 +112,7 @@ theorem horizontal_cell (o : Rotation) (p K B H C Q y h J t R i L U a b v j : PT
     let W := RetainedHorizontalContourFold.weightRows K y h S L a b
     Γ ⊢[PRAAx] distanceBounded (inst2 (columnBody rootCell) j (columnData R V W i))
       (ap3 horizontalF (L+j) v (data (buffer o p B H C Q J r y h) S U)) (cost Q y h) (S*unit p) := by
-  let r := entry R i
-  let S := t*rawDen r
+  intro r S
   let x := L+j
   let δ := horizontalStep S
   let P := buffer o p B H C Q J r y h
@@ -143,8 +141,7 @@ theorem right_cell (o : Rotation) (p K B H C Q y h J t R i L U Hg j : PTm n)
     let W := windowWeights K y h S Hg U
     Γ ⊢[PRAAx] distanceBounded (inst2 (columnBody rootCell) j (columnData R V W i))
       (ap3 verticalF j (two*S) (data (buffer o p B H C Q J r y h) S U)) (cost Q y h) (S*unit p) := by
-  let r := entry R i
-  let S := t*rawDen r
+  intro r S
   let x := two*S
   let δ := contourStep S
   let a := monus (S*Hg) U

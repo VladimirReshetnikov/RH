@@ -123,9 +123,7 @@ theorem scorer_vertex (q J L i j : PTm n)
     let z := centeredVertex J S H i j
     Γ ⊢[PRAAx] distanceBounded (sample q J L i S j (S*H) S z)
       (principalValue q J (samplingPrecisionT D) z) (num 7) (num 16*D) := by
-  let H := J+num 8
-  let D := resolutionT q L H
-  let S := denominatorT q L H D
+  intro H D S
   let w := centeredQuery J i S j (S*H) S
   let z := centeredVertex J S H i j
   have hS := denominator_positive q L H D hq (le_trans (Common.one_le_succ (num 7)) hL) (unit_positive _)

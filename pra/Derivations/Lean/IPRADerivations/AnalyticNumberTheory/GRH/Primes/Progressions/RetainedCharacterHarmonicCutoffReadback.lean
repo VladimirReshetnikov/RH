@@ -76,8 +76,7 @@ private theorem dense_at (q o c X D y k : PTm n) (ho : Γ ⊢[PRAAx] lt o (count
     let L := harmonicDyadicHorizon X D
     Γ ⊢[PRAAx] inst2 (denseBody charBody) k (inputs y (cutoffTable y) (charData q c M L o)) ≐
       harmonicCoefficient q o c X D k := by
-  let M := harmonicDyadicMesh X D
-  let L := harmonicDyadicHorizon X D
+  intro M L
   let z := charData q c M L o
   have raw := dense_body_at (Γ := Γ) charBody y (cutoffTable y) z k
   have bits : Γ ⊢[PRAAx] (indicator k ≐ zero) ⋎ (indicator k ≐ one) := by
@@ -151,9 +150,7 @@ theorem harmonic_cutoff_readback (q o c X D y : PTm n) (ho : Γ ⊢[PRAAx] lt o 
     let R := cutoffTable y
     Γ ⊢[PRAAx] sum harmonicBody (succ y) (harmonicData q o c X D) ≐
       inst2 (columnSumBody matrixBody) o (pairT (retainedCount y) (weightedData q c M L R)) := by
-  let M := harmonicDyadicMesh X D
-  let L := harmonicDyadicHorizon X D
-  let R := cutoffTable y
+  intro M L R
   let x := inputs y R (charData q c M L o)
   have dense : Γ ⊢[PRAAx] sum (denseBody charBody) (succ y) x ≐ sum harmonicBody (succ y) (harmonicData q o c X D) := by
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ (succ y) _ _ (.allI (.impI ?_))
@@ -292,9 +289,7 @@ theorem principal_harmonic_cutoff_readback (q c X D y : PTm n) :
     let R := cutoffTable y
     Γ ⊢[PRAAx] sum principalHarmonicBody (succ y) (principalHarmonicData q M L) ≐
       inst2 (columnSumBody matrixBody) (count q) (pairT (retainedCount y) (weightedData q c M L R)) := by
-  let M := harmonicDyadicMesh X D
-  let L := harmonicDyadicHorizon X D
-  let R := cutoffTable y
+  intro M L R
   let x := inputs y R (charData q c M L (count q))
   have dense : Γ ⊢[PRAAx] sum (denseBody charBody) (succ y) x ≐
       sum principalHarmonicBody (succ y) (principalHarmonicData q M L) := by

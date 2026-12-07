@@ -58,9 +58,7 @@ private theorem gap_bound (K a b N : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hN : 
     let W := rootWeight K a b N
     let A := pw N a
     Γ ⊢[PRAAx] le (monus (pw D b) (pw W b*A)) (b*pw D (pred b)*A) := by
-  let D := unit K
-  let W := rootWeight K a b N
-  let A := pw N a
+  intro D W A
   let G := gd (succ W) W b
   have hD : Γ ⊢[PRAAx] pw D b ≐ pw two (K*b) := pw_pow two K b
   have admissible : Γ ⊢[PRAAx] le (pw W b*A) (pw D b) :=

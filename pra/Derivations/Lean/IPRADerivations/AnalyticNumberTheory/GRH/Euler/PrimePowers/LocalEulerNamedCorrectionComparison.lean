@@ -110,9 +110,7 @@ theorem scheduled_correction_factor (q m Q ordinal p K S H i j F N : PTm n)
     let W := retainedTable q ordinal s Q S H i j
     Γ ⊢[PRAAx] distanceBounded
       (factor Q N (entry Z N)) (factor Q N (entry (unitSamples Q W) N)) rowCost (unit p) := by
-  let s := tableClock p Q S H i j F
-  let Z := table p q m ordinal i S j (S*H) S
-  let W := retainedTable q ordinal s Q S H i j
+  intro s Z W
   have hD := unit_positive (Γ := Γ) p
   refine .orE (mask_cases Q N) ?_ ?_
   · let Δ := (inst2 eB N Q ≐ zero) :: Γ

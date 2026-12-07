@@ -82,8 +82,7 @@ theorem computed_caps (p y h J S U R i : PTm n) (live : Γ ⊢[PRAAx] lt i (leng
     let C := sharedCap p y h J S U R
     let r := entry R i
     Γ ⊢[PRAAx] le (cap J S U r) C ⋏ (le (S*rawDen r) C ⋏ bounded (rootKernel p y h J r) C one) := by
-  let C := sharedCap p y h J S U R
-  let r := entry R i
+  intro C r
   let B := integerCap (rootKernel p y h J r)
   have all : Γ ⊢[PRAAx] le (rowCost p y h J S U r) C :=
     le_congr (row_at p y h J S U R i) (.eqRefl _)

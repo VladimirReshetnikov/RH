@@ -77,13 +77,7 @@ theorem report_smoothed_average_bound
       ‖(∫ v : ℝ in (y : ℝ)..(termValue Y e : ℝ), finitePrimePowerStep χ (termValue Y e) v)/(H : ℂ)‖ ≤
         (∑ i ∈ crossed ids α c 2 (-T) T, ‖K (α i)‖)+
           (‖∫ t in -T..T, phi ids α lead 0 ⟨c,t⟩*K ⟨c,t⟩‖+2)/(2*Real.pi) := by
-  let s := rightErrorStage J Y
-  let k := precision m J D s
-  let R := reportRoots m J k
-  let ids := Finset.range (termValue (length R) e)
-  let α := fun i => readGaussian (entry R (num i)) e
-  let lead := readGaussian (leading m J k) e
-  let χ := character (termValue m e) hm
+  intro s k R ids α lead χ
   let jMax := termValue J e
   let M := horizontalDivisions ids.card
   letI : NeZero (4*termValue m e+1) := ⟨hm.ne_zero⟩

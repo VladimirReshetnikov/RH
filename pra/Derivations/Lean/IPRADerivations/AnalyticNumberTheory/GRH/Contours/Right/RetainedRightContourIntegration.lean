@@ -131,8 +131,7 @@ theorem quotient_refinement_error (v y h q ordinal J k S H U : PTm n) (e : Fin n
     ‖rightIntegral y h q ordinal J k e height -
         readGaussian (quotientSample v y h q ordinal J k (D*S) H (D*U)) e‖ ≤
       ((2*height)*(C.1/s+C.2))/(2 : ℝ)^(termValue v e) := by
-  let D := pw two v
-  let s := termValue S e
+  intro D s
   let u := termValue U e
   let C := errorNumerators y h q ordinal J k H e
   let scale := (2 : ℝ)^(termValue v e)

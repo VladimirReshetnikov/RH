@@ -124,9 +124,7 @@ theorem two_pole_quotient (C d z A B E F : PTm n)
     let b := evaluate C (qnegative qone)
     Γ ⊢[PRAAx] qmul (evaluate C z) (reciprocal (qmul z w)) ≐
       qadd (evaluate (regularBuffer C d) z) (qsub (qmul a (reciprocal z)) (qmul b (reciprocal w))) := by
-  let w := qadd z qone
-  let a := evaluate C qzero
-  let b := evaluate C (qnegative qone)
+  intro w a b
   let c := evaluate (regularBuffer C d) z
   let k := qsub a b
   let r := reciprocal (qmul z w)

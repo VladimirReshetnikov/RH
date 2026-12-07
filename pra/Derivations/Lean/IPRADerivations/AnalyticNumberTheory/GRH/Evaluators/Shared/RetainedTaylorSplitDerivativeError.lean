@@ -100,9 +100,7 @@ theorem scheduled_derivative_error (q b J k z : PTm n)
     let B := horizon q J (succ k)
     Γ ⊢[PRAAx] distanceBounded (evaluate S z)
       (evaluate (returnedPolynomial S B (splitStage q J k)) z) one (unit (succ k)) := by
-  let T := entry (block q) b
-  let S := source (sndT T) q (fstT T) J (succ k)
-  let B := horizon q J (succ k)
+  intro T S B
   let t := splitStage q J k
   have htag : Γ ⊢[PRAAx] status S B ≐ one := (returned_status S B t).eqSymm.eqTrans hs
   have cap : Γ ⊢[PRAAx] le (innerNumerator J*one) (anchor J*num 128) :=

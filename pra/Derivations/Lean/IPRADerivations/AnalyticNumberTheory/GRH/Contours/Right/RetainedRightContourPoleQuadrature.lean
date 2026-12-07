@@ -197,8 +197,7 @@ theorem weighted_pole_sum_change {ι : Type*} (roots : Finset ι) (α : ι → �
     let L := (3*((Y : ℝ)^4+(y : ℝ)^4)/(h : ℝ))*((roots.card : ℝ)/η) +
       (Y : ℝ)^2*((roots.card : ℝ)/η^2)
     ‖F t-F u‖ ≤ L*|t-u| := by
-  let Y := y+h
-  let K := fun v => smoothingKernel y Y h (eulerPoint v)
+  intro Y K
   let g := poleSum roots α
   let L := 3*((Y : ℝ)^4+(y : ℝ)^4)/(h : ℝ)
   let B := (roots.card : ℝ)/η

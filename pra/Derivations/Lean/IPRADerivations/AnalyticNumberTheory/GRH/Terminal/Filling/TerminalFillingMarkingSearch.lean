@@ -108,9 +108,7 @@ theorem marking_search_certificate (D d A C : PTm n)
     let w := diagramSearchWithComputedBounds D P d count
     Γ ⊢[PRAAx] lt P A ⋏ (lt count C ⋏ (markedRowsValid D P d count ⋏
       diagramCertificateBit D P (diagramRadix D d) d count (fstT w) (sndT w) ≐ one)) := by
-  let p := markingSearch D d A C
-  let P := fstT p
-  let count := sndT p
+  intro p P count
   have chosen := BoundedPairSearch.search_accepted candidateTest A C (pairT D d) hs
   have passed := (marking_reflect D P d count).iffMp
     ((candidate_at D P d count).eqSymm.eqTrans chosen.andE₂.andE₂)

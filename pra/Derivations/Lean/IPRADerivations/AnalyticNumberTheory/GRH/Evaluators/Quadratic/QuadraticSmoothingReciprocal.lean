@@ -76,8 +76,7 @@ private theorem kernel_sum_cut (χ : PTm 2) {X Y : PTm k} (z : PTm k) (hXY : Γ 
     let f := AbelParts.agB (smoothingCharacterIndex χ) kernelWeight
     let w := smoothingParam X Y z
     Γ ⊢[PRAAx] ap2 (sumF f) Y w ≐ ap2 (sumF f) X w := by
-  let f := AbelParts.agB (smoothingCharacterIndex χ) kernelWeight
-  let w := smoothingParam X Y z
+  intro f w
   refine (congrAp2 (sumF f) (eq_add_of_le hXY) (.eqRefl w)).eqTrans
     (sum_cut_add f X (monus Y X) w (.allI ?_))
   simp only [f, w, smoothingParam, shift_pairT, AbelParts.inst2_agB]
@@ -95,8 +94,7 @@ private theorem kernel_character_sum (χp χm : PTm 2) (X Y q t : PTm k) :
     let v := pairT X (pairT X y)
     Γ ⊢[PRAAx] ZT.eq ((smoothedCharacterBody χp χm).sum (succ X) v)
       ((characterWeighted χp χm kernelWeight).sum X (smoothingParam X Y y)) := by
-  let y := pairT q t
-  let v := pairT X (pairT X y)
+  intro y v
   let b := smoothedCharacterBody χp χm
   let b' : ZB := ⟨shiftBody b.pos, shiftBody b.neg⟩
   let f := characterWeighted χp χm kernelWeight
@@ -154,8 +152,7 @@ private theorem reciprocal_row_split (χ : PTm 2) (X Y z : PTm k) :
     Γ ⊢[PRAAx] (two * cube X) * ap2 (sumF (reciprocalCharacterBody χ)) Y (pairT Y z) ≐
       (num 6 * fact Y) * ap2 (sumF (AbelParts.agB a kernelWeight)) Y w +
         ap2 (sumF (AbelParts.agB a smoothingErrorWeight)) Y w := by
-  let w := smoothingParam X Y z
-  let a := smoothingCharacterIndex χ
+  intro w a
   let kr := AbelParts.agB a kernelWeight
   let er := AbelParts.agB a smoothingErrorWeight
   let tr := reciprocalCharacterBody χ

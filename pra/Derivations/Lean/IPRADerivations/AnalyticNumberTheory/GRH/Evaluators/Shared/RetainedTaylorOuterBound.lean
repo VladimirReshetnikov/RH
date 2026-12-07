@@ -98,9 +98,7 @@ private theorem dilated_table_row (q b J k s i : PTm n)
     let j := monus (pred N) i
     Γ ⊢[PRAAx] entry (dilated (tableAt q b J k s) (pred N) (radius (outerNumerator J) (num 128))) i ≐
       qmul (scale J j) (scheduledExponentCoefficient (sndT T) q (fstT T) J s j) := by
-  let T := entry (block q) b
-  let N := termCountFor q J k
-  let j := monus (pred N) i
+  intro T N j
   let z := radius (outerNumerator J) (num 128)
   let C := tableAt q b J k s
   have hN := Common.pos_of_one_le (termCountFor_positive (Γ := Γ) q J k)

@@ -31,8 +31,7 @@ theorem report_scale_guards (n q y : ℕ) (hn : 100 ≤ n) (hq₀ : 0 < q) (hq :
       (H : ℝ) ≤ (11/10)*Real.sqrt y ∧ (y : ℝ) ≤ (2 : ℝ)^L ∧
       Real.log (1600*(q : ℝ)*((H : ℝ)+8)^2) ≤ 3*(L : ℝ) ∧
       Real.log (H : ℝ) ≤ (L : ℝ)/2 ∧ Real.log (y+H : ℕ) ≤ (L : ℝ) := by
-  let H := reportH y
-  let L := reportL n
+  intro H L
   have hy₁ : 100 ≤ y := by rcases hy with rfl | rfl <;> omega
   have hy₂ : y ≤ 2*n := by rcases hy with rfl | rfl <;> omega
   have hyR : (100 : ℝ) ≤ y := by exact_mod_cast hy₁

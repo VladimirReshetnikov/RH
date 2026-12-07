@@ -33,8 +33,7 @@ private theorem real_vertex_coordinates (J S U x : PTm n) (hS : Γ ⊢[PRAAx] le
     let D := rawDen r
     Γ ⊢[PRAAx] (S*realPositive J r ≐ x*D+S*realNegative r) ⋏
       (S*imagPositive r ≐ S*imagNegative r) := by
-  let r := centered J x S U U
-  let D := rawDen r
+  intro r D
   let A := code (⟨x,S*anchor J⟩ : ZT n) (⟨U,U⟩ : ZT n)
   have hD : Γ ⊢[PRAAx] le one D := raw_den_positive r
   have eq := represents_cross r (rawGaussian r) A D S (raw_represents r) (ofGaussian_represents A S hS)

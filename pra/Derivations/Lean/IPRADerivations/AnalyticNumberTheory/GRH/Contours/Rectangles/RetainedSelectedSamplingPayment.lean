@@ -47,8 +47,7 @@ theorem right_phase_le_cap (y h q ordinal J k H : PTm n) (e : Fin n → ℕ) (hh
     let Z := (termValue (sizeBase y h) e : ℝ)
     let K := (termValue (rightReciprocalCap q ordinal J k H) e : ℝ)
     (errorNumerators y h q ordinal J k H e).2 ≤ 2*Z^3*(termValue (length R) e : ℝ)*K := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
+  intro T R
   let d := termValue (length R) e
   let y₀ := termValue y e
   let h₀ := termValue h e

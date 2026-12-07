@@ -50,8 +50,7 @@ theorem compact_row_roundtrip (y i : PTm n) (hi : Γ ⊢[PRAAx] lt i (retainedCo
     let k := sndT row
     Γ ⊢[PRAAx] le k y ⋏ (indicator k ≐ one) ⋏
       (densePosition y k ≐ i) ⋏ (base k ≐ fstT row) := by
-  let row := entry (cutoffTable y) i
-  let k := sndT row
+  intro row k
   let j := entry (retainedIndices y) i
   let b := baseAt y j
   let e := exponentAt y j

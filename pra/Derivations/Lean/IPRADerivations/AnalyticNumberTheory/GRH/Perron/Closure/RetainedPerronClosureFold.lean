@@ -170,13 +170,7 @@ private theorem row_split (C d J M S₀ U A V a b m : PTm n) (left horizontal : 
       qadd (segment (regularF horizontal) a b (RetainedPolynomialContourCells.data R S H) m)
         (qadd (segment (poleF horizontal) a b (RetainedInteriorWeightedPole.data J S H p₀ c₀) m)
           (segment (poleF horizontal) a b (RetainedInteriorWeightedPole.data J S H p₁ c₁) m)) := by
-  let S := A*chartDenominator M S₀ left
-  let H := A*U
-  let R := chartRegularBuffer C d M left
-  let c₀ := evaluate C qzero
-  let c₁ := qnegative (evaluate C (qnegative qone))
-  let p₀ := chartPole J M S₀ U left true
-  let p₁ := chartPole J M S₀ U left false
+  intro S H R c₀ c₁ p₀ p₁
   let f := rowF left horizontal
   let g := regularF horizontal
   let k := poleF horizontal
@@ -270,9 +264,7 @@ theorem closure_fold_split (C d J M S₀ U A V : PTm n) (left : Bool)
       qadd (RetainedPolynomialContourFold.fold (chartRegularBuffer C d M left) S L H)
         (qadd (poleRectangle J S L H (chartPole J M S₀ U left true) (evaluate C qzero))
           (poleRectangle J S L H (chartPole J M S₀ U left false) (qnegative (evaluate C (qnegative qone))))) := by
-  let S := A*chartDenominator M S₀ left
-  let L := A*chartLeft M S₀
-  let H := A*U
+  intro S L H
   let W := rowCount S L
   have bot := row_split C d J M S₀ U A V L zero W left true hd hC hM hS₀ hA hV guards.andE₁
   have top := row_split C d J M S₀ U A V L (zero+two*H) W left true hd hC hM hS₀ hA hV guards.andE₂.andE₁

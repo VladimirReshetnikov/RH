@@ -93,8 +93,7 @@ theorem read_right_cap (q ordinal J k H : PTm n) (e : Fin n → ℕ) :
     let M : ℝ := 1+‖b‖+(2+termValue H e)+(∑ i ∈ Finset.range (termValue (length R) e), ‖α i‖)
     let K := (termValue (rightReciprocalCap q ordinal J k H) e : ℝ)
     1 ≤ M ∧ 8*M^(termValue (length R) e+1) ≤ K := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
+  intro T R
   let ids := Finset.range (termValue (length R) e)
   let a := QuarticTaylorApproximation.anchor (termValue J e)
   let α := fun i => physicalRoot (entry R (num i)) J e
@@ -134,8 +133,7 @@ theorem right_slope_le_cap (y h q ordinal J k H : PTm n) (e : Fin n → ℕ) (hh
     let Z := (termValue (sizeBase y h) e : ℝ)
     let K := (termValue (rightReciprocalCap q ordinal J k H) e : ℝ)
     (errorNumerators y h q ordinal J k H e).1 ≤ 7*Z^4*(termValue (length R) e : ℝ)*K^2 := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
+  intro T R
   let d := termValue (length R) e
   let y₀ := termValue y e
   let h₀ := termValue h e

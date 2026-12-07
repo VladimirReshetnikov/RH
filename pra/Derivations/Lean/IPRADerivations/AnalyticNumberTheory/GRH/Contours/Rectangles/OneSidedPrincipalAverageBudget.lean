@@ -74,8 +74,7 @@ theorem principal_centered_average_bound
         ((y : ℝ)+(H : ℝ)/2 : ℝ)‖ ≤
       (∑ i ∈ crossed s α c 2 (-T) T, ‖K (α i)‖)+
         (‖∫ t in -T..T, phi s α lead 1 ⟨c,t⟩*K ⟨c,t⟩‖+2)/(2*Real.pi) := by
-  let Y := y+H
-  let K := smoothingKernel y Y H
+  intro Y K
   let P := splitPolynomial s α lead
   let F := LFunctionTrivChar q
   let R := LFunctionTrivChar₁ q

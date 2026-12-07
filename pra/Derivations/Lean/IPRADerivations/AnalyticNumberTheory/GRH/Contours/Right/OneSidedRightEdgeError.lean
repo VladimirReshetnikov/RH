@@ -135,12 +135,7 @@ theorem report_right_error
     let K := smoothingKernel y (termValue Y e) h
     ‖∫ t in -T..T, (phi ids α lead 0 (eulerPoint t)+deriv F (eulerPoint t)/F (eulerPoint t)) *
       K (eulerPoint t)‖ < 1 := by
-  let s := rightErrorStage J Y
-  let k := precision m J D s
-  let R := reportRoots m J k
-  let ids := Finset.range (termValue (length R) e)
-  let α := fun i => readGaussian (entry R (num i)) e
-  let lead := readGaussian (leading m J k) e
+  intro s k R ids α lead
   let P := reportPolynomial m J k e
   let F := (character (termValue m e) hm).LFunction
   apply right_error_of_pointwise J Y e hy hh hY hT hTJ

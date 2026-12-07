@@ -119,8 +119,7 @@ theorem real_char_smoothing_error_budget (χp χm : PTm 2) {q t X Y : PTm k}
       (absd (ap2 (sumF (AbelParts.agB (smoothingCharacterIndex χp) smoothingErrorWeight)) Y z)
         (ap2 (sumF (AbelParts.agB (smoothingCharacterIndex χm) smoothingErrorWeight)) Y z))
       (num 3 * B * fact Y * (X * X)) := by
-  let B := ap2 (sumF χm) q t
-  let z := smoothingParam X Y (pairT q t)
+  intro B z
   let ap := smoothingCharacterIndex χp
   let am := smoothingCharacterIndex χm
   let g := smoothingErrorWeight

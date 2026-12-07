@@ -90,8 +90,7 @@ theorem two_cutoff_distance_of_comparisons (y q D A B P E₁ E₂ small large : 
     Γ ⊢[PRAAx] distanceBounded (radiusPoint (C*harmonicWeight M F X q) F)
       (radiusPoint (C*(two*harmonicWeight M F y q)) F)
       ((E₂+two*E₁)*B+A*P) (P*B) := by
-  let X := two*y
-  let M := harmonicDyadicMesh X D
+  intro X M
   let L := harmonicDyadicHorizon X D
   let F := fact L
   let C := succ (count q)

@@ -61,8 +61,7 @@ theorem pole_sum_eq_quotient (q ordinal J k : PTm n) (e : Fin n → ℕ) (t : �
     let T := entry (block q) ordinal
     let P := reportPolynomial (sndT T) q (fstT T) J k e
     retainedPoleSum q ordinal J k e t = P.derivative.eval (eulerPoint t)/P.eval (eulerPoint t) := by
-  let T := entry (block q) ordinal
-  let P := reportPolynomial (sndT T) q (fstT T) J k e
+  intro T P
   let R := roots (sndT T) q (fstT T) J k
   let ids := Finset.range (termValue (length R) e)
   let a := QuarticTaylorApproximation.anchor (termValue J e)
@@ -99,8 +98,7 @@ theorem pole_sum_error (q ordinal J k H : PTm n) (e : Fin n → ℕ)
       ‖retainedPoleSum q ordinal J k e t-
         deriv χ.LFunction (eulerPoint t)/χ.LFunction (eulerPoint t)‖ ≤
       (1024+8*(derivativeCap (termValue q e) (termValue J e) : ℝ))*(1/2 : ℝ)^(termValue k e) := by
-  let T := entry (block q) ordinal
-  let P := reportPolynomial (sndT T) q (fstT T) J k e
+  intro T P
   let ε := (1/2 : ℝ)^(termValue k e)
   have heps : ε ≤ (1/2 : ℝ)/2 :=
     (pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1/2) (by norm_num) hk).trans_eq (by norm_num)

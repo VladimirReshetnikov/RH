@@ -116,8 +116,7 @@ theorem literal_quadratic_bound_at (f : ℕ) (p z N a j : PTm n)
     let V := succ a
     Γ ⊢[PRAAx] bounded (highPart (jump p z N) (input p z N) (succ j))
       (V*V*(pw (succ N) V*numeratorAt f Q (succ N))) (N*N*denominatorAt f Q (succ N)) := by
-  let Q := mesh p
-  let V := succ a
+  intro Q V
   let R := radiusNumeratorAt f a
   let s := qmul signPoint z
   let u := GaussianRationalTravelScaling.ratio R (succ (num f)) s
@@ -187,8 +186,7 @@ theorem weighted_quadratic_drop_at (f : ℕ) (p z N a j : PTm n)
     Γ ⊢[PRAAx] bounded
       (qmul (radiusPoint (succ N) (pw (succ N) V)) (highPart (jump p z N) (input p z N) (succ j)))
       ((two*blockWidth f)*V*V*dropNumeratorAt f Q N) (dropDenominatorAt f Q N) := by
-  let Q := mesh p
-  let V := succ a
+  intro Q V
   let Y := succ N
   let P := pw Y V
   let G := numeratorAt f Q Y

@@ -217,10 +217,7 @@ theorem perron_edge_displacement (M S₀ H U A j : PTm n) (left atZero : Bool)
     let i := monus (P*H) (A*U)+j
     let v := (if atZero then two else num 3)*P
     Γ ⊢[PRAAx] ofGaussian (poleDisplacementNumerator M S₀ U A x j left atZero) P ≐ point v P i (P*H) := by
-  let P := A*S₀
-  let x := perronEdgeNumerator M S₀ A left
-  let i := monus (P*H) (A*U)+j
-  let v := (if atZero then two else num 3)*P
+  intro P x i v
   let G := poleDisplacementNumerator M S₀ U A x j left atZero
   let F := code (ZT.ofNat v) (⟨i,P*H⟩ : ZT n)
   have hP : Γ ⊢[PRAAx] le one P := positive_product _ _ hA hS₀

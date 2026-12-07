@@ -139,8 +139,7 @@ theorem against_scorer (q J s L H D i j : PTm n)
     let k := samplingPrecisionT D
     Γ ⊢[PRAAx] distanceBounded (rawSample q J s S H i j)
       (principalValue q J k (centeredVertex J S H i j)) one (unit s) := by
-  let S := denominatorT q L H D
-  let k := samplingPrecisionT D
+  intro S k
   have hS := denominator_positive q L H D hq hL hD
   have left : Γ ⊢[PRAAx] le S (num 32*i) :=
     le_trans (denominator_le_of_active q L H D i hl)

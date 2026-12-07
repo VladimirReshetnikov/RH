@@ -225,8 +225,7 @@ theorem centered_cutoff_distance_at (f : ℕ) (q H p J j L s : PTm n) (hq : Γ �
       (qmul Z (coefficient T (H+L) p q (anchor J) j))
       (qmul Z (coefficient T H p q (anchor J) j))
       (two*(q*two)*(dropFactor f*anchor J)+two*(q*two)) (unit s) := by
-  let T := centeredTable q
-  let Z := power (outerScaleAt (num f) (pred (anchor J))) j
+  intro T Z
   have e := read_weighted_window_at (Γ := Γ) f q H p J j L
   have factor := GaussianRationalRoundedPower.multiplication_difference (Γ := Γ) Z
     (coefficient T (H+L) p q (anchor J) j) (coefficient T H p q (anchor J) j)

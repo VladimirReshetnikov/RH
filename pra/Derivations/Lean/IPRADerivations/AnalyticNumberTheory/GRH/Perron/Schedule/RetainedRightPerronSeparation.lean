@@ -103,10 +103,7 @@ private theorem euler_window_columns (p s y h q ordinal S H U : PTm n)
     let W := segment (weightRows p y h S H) a M
     Γ ⊢[PRAAx] signedEulerWindow p s y h q ordinal S H U ≐
       columnFirst cell M X (data s q ordinal S H a W) := by
-  let a := monus (S*H) U
-  let M := two*U
-  let X := dyadic (shell s)
-  let W := segment (weightRows p y h S H) a M
+  intro a M X W
   let A := segment (signedEulerRows s q ordinal S H) a M
   let T := data s q ordinal S H a W
   refine (GaussianRationalFiniteSum.sum_congr_bounded productBody (rowSumBody cell) M (pairT W A) (pairT X T)
@@ -218,9 +215,7 @@ theorem scalar_perron_row_at (p s y h S H U N i : PTm n)
     let W := segment (weightRows p y h S H) a (two*U)
     Γ ⊢[PRAAx] inst2 scalarBody i (pairT N (data s zero zero S H a W)) ≐
       scalarCell s S H j (rowWeight p y h S H j) N := by
-  let a := monus (S*H) U
-  let j := a+i
-  let W := segment (weightRows p y h S H) a (two*U)
+  intro a j W
   have hj := window_index S H U i hU hi
   have w : Γ ⊢[PRAAx] entry W i ≐ rowWeight p y h S H j :=
     (segment_lookup _ _ _ _ hi).eqTrans (weight_lookup p y h S H j hj)

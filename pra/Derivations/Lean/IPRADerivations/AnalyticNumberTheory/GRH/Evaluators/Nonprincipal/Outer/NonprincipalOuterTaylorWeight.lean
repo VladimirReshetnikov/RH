@@ -50,8 +50,7 @@ theorem literal_scaled_weight_bound_at (f : ℕ) (p a j N : PTm n) (hN : Γ ⊢[
     let k := meshLength N Q
     Γ ⊢[PRAAx] bounded (qmul (power (outerScaleAt (num f) a) j) (weight p (succ a) j N))
       (gainNumeratorAt f Q k) (gainDenominatorAt f Q k) := by
-  let Q := GammaEulerConstantName.mesh p
-  let k := meshLength N Q
+  intro Q k
   exact scaled_weight_bounded p (succ a) j N (outerScaleAt (num f) a) _ _ hN (gain_den_positive_at f Q k)
     (radial_weight_bound_at f N Q a j hN (GammaEulerConstantName.mesh_positive p))
 
@@ -97,11 +96,7 @@ theorem retained_scaled_summand_bound (q b p t J j N : PTm n)
     let z := outerScale (pred (anchor J))
     Γ ⊢[PRAAx] bounded (qmul (power z j) (summand C p q (anchor J) j N))
       (pw (num 3) (num 8)*gainNumerator Q k) (gainDenominator Q k) := by
-  let T := entry (block q) b
-  let C := valueTable (sndT T) q (fstT T) t
-  let Q := GammaEulerConstantName.mesh p
-  let k := meshLength N Q
-  let z := outerScale (pred (anchor J))
+  intro T C Q k z
   let S := entry C (rem N q)
   let W := weight p (anchor J) j N
   let P := power z j

@@ -117,8 +117,7 @@ theorem split_budget_at (q J k r p : PTm n)
     let B := horizon q J (succ k)
     Γ ⊢[PRAAx] le (errorNumerator S B r*unit (succ k+p))
       (one*errorDenominator S B (splitStage q J k)) := by
-  let S := source q J (succ k)
-  let B := horizon q J (succ k)
+  intro S B
   let R := succ (anchor J)
   let t := splitStage q J k
   let d := GaussianTaylorSplitCore.degree S B
@@ -182,8 +181,7 @@ theorem scheduled_error (q J k z : PTm n) (hs : Γ ⊢[PRAAx] status q J k ≐ o
     Γ ⊢[PRAAx] distanceBounded (evaluate S z)
       (evaluate (GaussianTaylorSplitCore.returnedPolynomial S B (splitStage q J k)) z)
       one (unit (succ k)) := by
-  let S := source q J (succ k)
-  let B := horizon q J (succ k)
+  intro S B
   let t := splitStage q J k
   have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S B ≐ one :=
     (GaussianTaylorSplitCore.returned_status S B t).eqSymm.eqTrans hs

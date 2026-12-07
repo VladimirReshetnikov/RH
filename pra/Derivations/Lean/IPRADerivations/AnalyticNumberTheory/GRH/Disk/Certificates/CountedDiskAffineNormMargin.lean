@@ -159,10 +159,7 @@ theorem paid_error (N D B : PTm n) :
     let C := circularCap p B
     let t := normExponent B
     Γ ⊢[PRAAx] rationalLE (add (totalError C N k) (inversionError p t)) (fraction one (num 4)) := by
-  let k := observationClock B
-  let p := logStage N D k
-  let C := circularCap p B
-  let t := normExponent B
+  intro k p C t
   let V := unit k
   let J := logPrecision N k
   let W := num 4+two*(t+t)

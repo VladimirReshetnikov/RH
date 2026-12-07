@@ -120,9 +120,7 @@ theorem named_row_near_unit (q o r p N a b den s : PTm n)
     Γ ⊢[PRAAx] bounded Z one one ⋏
       distanceBounded (eulerCombination (principalFactor K N a b) F G)
         Z (localBudget cyclicProductBudget) (unit s) := by
-  let u := GaussianFastValueCut.exponent ChangedLevelEulerFactorName.cost p
-  let K := RawCharacterRealWeightAgreement.rawClock u b
-  let c := phasePrecisionFloor u
+  intro u K c
   have hp' : Γ ⊢[PRAAx] le p u := le_add_right _ _
   have hc : Γ ⊢[PRAAx] le (phaseClock s) c := add_le_add_right _ (le_trans hp hp')
   have row := real_row_near_unit q o r c K u N a b den s hq ho hr hw hDen hc

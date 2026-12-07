@@ -142,9 +142,7 @@ private theorem closure_numerator_caps_at_denominator (p B N G J M H S₀ U A D 
     Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U A K D left false ⋏
       horizontalNumeratorCapWithDenominator C M S₀ U A K D left true ⋏
       verticalNumeratorCapWithDenominator C M S₀ U A K D left := by
-  let V := outerSideRadius M H
-  let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-  let K := two*pw B (num 3)
+  intro V C K
   let S := A*chartDenominator M S₀ left
   let L := A*chartLeft M S₀
   let Q := A*U

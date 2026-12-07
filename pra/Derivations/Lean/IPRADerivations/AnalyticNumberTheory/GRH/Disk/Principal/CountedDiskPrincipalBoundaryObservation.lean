@@ -64,8 +64,7 @@ theorem from_paid_raw (q J L S H j w a b tpos tneg den : PTm n)
     let c := vertexCenter J S H j
     Γ ⊢[PRAAx] distanceBounded (sample q J L zero a b tpos tneg den z)
       (principalValue q J (prescribedStage q J L) (chartPoint c w)) one one := by
-  let z := centeredQuery J a b tpos tneg den
-  let c := vertexCenter J S H j
+  intro z c
   have hz : Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 128) :=
     bound_congr hquery.eqSymm (.eqRefl _) (.eqRefl _) (inner_radius J S H j w hS hH hj hw)
   have eq : Γ ⊢[PRAAx] principalValue q J (prescribedStage q J L) z ≐

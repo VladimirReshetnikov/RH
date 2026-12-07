@@ -83,8 +83,7 @@ theorem inverse_unit (q o c X floor p a b u v den : PTm n)
     let x := data q o c K p a b u v den
     Γ ⊢[PRAAx] distanceBounded (hyperbola true row x (succ X) X)
       (qadd (hyperbola false row x (succ X) X) qone) one (num 8) := by
-  let K := rootClock X floor p a b u v den
-  let x := data q o c K p a b u v den
+  intro K x
   have near := GaussianMobiusCutoffInverse.cutoff_inverse row x (succ X) X sampleCost (unit p)
     hX (le_refl _) (unit_positive p) (all_paid q o c X floor p a b u v den hq ho hc hb hd)
   have first := (row_at (Γ := Γ) q o c K p a b u v den one).eqTrans

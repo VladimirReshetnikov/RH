@@ -84,10 +84,7 @@ theorem selected_phase_later (v r t y h q ordinal J k H N M a b A B : PTm n)
     let U := heightNumerator J N M b
     Γ ⊢[PRAAx] distanceBounded (value r t y h q ordinal J k H S L U)
       (value r p y h q ordinal J k H S L U) one (unit v) := by
-  let p := phaseClock v y h q ordinal J k H N M a b A B
-  let S := meshDenominator N M
-  let L := leftNumerator N M a
-  let U := heightNumerator J N M b
+  intro p S L U
   have hS : Γ ⊢[PRAAx] le one S :=
     positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hN) hM
   have hU := selected_height_window J H N M b hJ hN hM hb hWin

@@ -48,8 +48,7 @@ theorem integrated_euler_defect (y h q ordinal J k H : PTm n) (e : Fin n → ℕ
       Complex.I*smoothingKernel (termValue y e) Y (termValue h e) (eulerPoint t)*
         (retainedPoleSum q ordinal J k e t-deriv χ.LFunction (eulerPoint t)/χ.LFunction (eulerPoint t))‖ ≤
       (2*height)*((Y : ℝ)^2*C) := by
-  let Y := termValue y e+termValue h e
-  let C := (1024+8*(derivativeCap (termValue q e) (termValue J e) : ℝ))*(1/2 : ℝ)^(termValue k e)
+  intro Y C
   let K := fun t => smoothingKernel (termValue y e) Y (termValue h e) (eulerPoint t)
   let F := fun t => retainedPoleSum q ordinal J k e t-deriv χ.LFunction (eulerPoint t)/χ.LFunction (eulerPoint t)
   have hy' : 0 < (termValue y e : ℝ) := by exact_mod_cast hy

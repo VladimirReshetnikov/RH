@@ -62,9 +62,7 @@ theorem exists_split_approximation (m J k : ℕ) (hm : Nat.Prime (4*m+1)) (hk : 
       ∀ z, ‖z-(anchor J : ℂ)‖ ≤ innerRadius J →
         ‖(splitPolynomial Finset.univ (fun i => (anchor J : ℂ)+point E (u i) (v i))
             (point D u₀ v₀)).eval z-(character m hm).LFunction z‖ ≤ (1/2 : ℝ)^k := by
-  let q := 4*m+1
-  let D := coefficientDenominator q J k
-  let E := splitDenominator q J k
+  intro q D E
   let N := rootCountBound q J k
   let a := anchor J
   let co := coefficient (character m hm).LFunction (a : ℂ) (outerRadius J)

@@ -113,12 +113,7 @@ theorem vertex_gap (q J L S i j : PTm n)
     let w := vertexQuery S i
     Γ ⊢[PRAAx] distanceBounded (evaluate (reference q J t c) w) (evaluate (chartTable q J k c) w)
       two (num 16*D) := by
-  let H := J+num 8
-  let D := resolutionT q L H
-  let k := prescribedStage q J L
-  let t := reportSplitStage q J L
-  let c := vertexCenter J S H j
-  let w := vertexQuery S i
+  intro H D k t c w
   let z := centeredVertex J S H i j
   let A := splitBuffer q J t
   let B := source q J (succ t)

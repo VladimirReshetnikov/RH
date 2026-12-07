@@ -138,9 +138,7 @@ theorem rotated_grid_cell (o : Rotation) (H Q N J t U r x X j k : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (qsub (gridPrimitive o H Q N J t U r X k) (gridPrimitive o H Q N J t U r x j))
       (qmul (qsub Z z) (reciprocal (qsub z r))) (cellA H Q N S) (cellD H Q N S) := by
-  let S := t*rawDen r
-  let z := centered J x S j U
-  let Z := centered J X S k U
+  intro S z Z
   let w := positivePoint o J t U r x j
   let W := positivePoint o J t U r X k
   let C := scaleDenominator H Q

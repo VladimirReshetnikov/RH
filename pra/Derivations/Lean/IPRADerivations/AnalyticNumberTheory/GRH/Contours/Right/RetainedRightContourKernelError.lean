@@ -157,8 +157,7 @@ theorem height_window_precision (v t y h S H U : PTm n)
     let M := two*U
     Γ ⊢[PRAAx] distanceBounded (windowWeight t y h S H a M)
       (windowWeight (phaseClock v y h H) y h S H a M) one (unit v) := by
-  let a := monus (S*H) U
-  let M := two*U
+  intro a M
   let A := two*H*phaseBudget y h
   let l := strictBinaryLength A
   let p := phaseClock v y h H

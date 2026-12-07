@@ -42,8 +42,7 @@ theorem query_offset (J S L U r K i j : PTm n)
     let x := squareLower K (centerX J S r)+i
     let y := squareLower K (centerY S U r)+j
     Γ ⊢[PRAAx] qsub (centered J x d y (K*(U*D))) r ≐ ofGaussian (offsetCode K i j) d := by
-  let D := rawDen r
-  let d := K*(S*D)
+  intro D d
   let x₀ := squareLower K (centerX J S r)
   let y₀ := squareLower K (centerY S U r)
   let A := code (⟨x₀+i,d*anchor J⟩ : ZT n) (⟨y₀+j,K*(U*D)⟩ : ZT n)
@@ -175,8 +174,7 @@ theorem scaled_square_cell (J S L U r K i j δ c : PTm n)
     let y := squareLower K (centerY S U r)+j
     Γ ⊢[PRAAx] RetainedInteriorWeightedPole.weightedPole (ofGaussian δ d) c r (centered J x d y (K*(U*D))) ≐
       qmul (qmul (ofGaussian δ one) c) (reciprocal (ofGaussian (offsetCode K i j) one)) := by
-  let D := rawDen r
-  let d := K*(S*D)
+  intro D d
   have hd : Γ ⊢[PRAAx] le one d :=
     positive_product _ _ hK (positive_product _ _ hS (raw_den_positive r))
   have e := query_offset J S L U r K i j hS hK hi
@@ -201,10 +199,7 @@ theorem horizontal_square_at (J S L U r K i j c : PTm n)
     Γ ⊢[PRAAx] ap3 RetainedInteriorWeightedPole.horizontalF x y
       (RetainedInteriorWeightedPole.data J d (K*(U*D)) r c) ≐
       qmul (qmul (ofGaussian oneCode one) c) (reciprocal (ofGaussian (offsetCode K i j) one)) := by
-  let D := rawDen r
-  let d := K*(S*D)
-  let x := squareLower K (centerX J S r)+i
-  let y := squareLower K (centerY S U r)+j
+  intro D d x y
   exact (RetainedInteriorWeightedPole.horizontal_at x y J d (K*(U*D)) r c).eqTrans
     (scaled_square_cell J S L U r K i j oneCode c hS hK hi (.orI₂ he))
 
@@ -222,10 +217,7 @@ theorem vertical_square_at (J S L U r K i j c : PTm n)
       (RetainedInteriorWeightedPole.data J d (K*(U*D)) r c) ≐
       qmul (qmul (ofGaussian (ComplexPhase.numerator one zero) one) c)
         (reciprocal (ofGaussian (offsetCode K i j) one)) := by
-  let D := rawDen r
-  let d := K*(S*D)
-  let x := squareLower K (centerX J S r)+i
-  let y := squareLower K (centerY S U r)+j
+  intro D d x y
   exact (RetainedInteriorWeightedPole.vertical_at x y J d (K*(U*D)) r c).eqTrans
     (scaled_square_cell J S L U r K i j (ComplexPhase.numerator one zero) c hS hK hi (.orI₁ he))
 

@@ -101,11 +101,7 @@ theorem sampled_window_error (p y h S H U : PTm n) (e : Fin n → ℕ) (g : ℝ 
       (2*(u : ℝ))*(L/(s : ℝ)^2+
         B*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
           (6*(termValue h e : ℝ)*s*(2 : ℝ)^(termValue p e))) := by
-  let s := termValue S e
-  let u := termValue U e
-  let T := (u : ℝ)/s
-  let Y := termValue y e+termValue h e
-  let F := fun t => Complex.I*smoothingKernel (termValue y e) Y (termValue h e) (eulerPoint t)*g t
+  intro s u T Y F
   let δ : ℝ := 1/s
   let E : ℝ := ((Y : ℝ)^3+(termValue y e : ℝ)^3)/
     (6*(termValue h e : ℝ)*s*(2 : ℝ)^(termValue p e))

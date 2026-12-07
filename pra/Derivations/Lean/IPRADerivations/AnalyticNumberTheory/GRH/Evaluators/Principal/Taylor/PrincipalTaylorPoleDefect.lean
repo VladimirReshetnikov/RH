@@ -196,8 +196,7 @@ private theorem quadratic_any_at (f : ℕ) (p a z N j : PTm n)
     let V := succ a
     Γ ⊢[PRAAx] bounded (qmul (bareBoundary V (succ N)) (highPart (jump p z N) (input p z N) j))
       ((two*blockWidth f)*V*V*dropNumeratorAt f Q N) (dropDenominatorAt f Q N) := by
-  let Q := mesh p
-  let V := succ a
+  intro Q V
   let h := jump p z N
   let x := input p z N
   let b := bareBoundary V (succ N)
@@ -226,8 +225,7 @@ theorem defect_drop_at (f : ℕ) (p a z N j : PTm n)
     let A := succ (succ a)
     Γ ⊢[PRAAx] bounded (defect p a z N j)
       ((num 4*blockWidth f)*A*A*dropNumeratorAt f Q N) (dropDenominatorAt f Q N) := by
-  let Q := mesh p
-  let A := succ (succ a)
+  intro Q A
   let m := succ a
   let Y := succ N
   let b := bareBoundary A Y
@@ -276,8 +274,7 @@ theorem defect_drop (p a z N j : PTm n)
     let A := succ (succ a)
     Γ ⊢[PRAAx] bounded (defect p a z N j)
       (num 1028*A*A*dropNumerator Q N) (dropDenominator Q N) := by
-  let Q := mesh p
-  let A := succ (succ a)
+  intro Q A
   have factor : Γ ⊢[PRAAx] num 4*blockWidth 127 ≐ (num 1028 : PTm n) := by
     change Γ ⊢[PRAAx] num 4*succ (two*succ (num 127)) ≐ num 1028
     ipra_ring

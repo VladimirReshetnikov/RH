@@ -57,8 +57,7 @@ theorem refined_chart_bounds (M S₀ U A H : PTm n) (left : Bool)
     let S := A*chartDenominator M S₀ left
     let L := A*chartLeft M S₀
     Γ ⊢[PRAAx] le one S ⋏ le L (two*S) ⋏ le S (num 4*L) ⋏ le (A*U) (S*H) := by
-  let S := A*chartDenominator M S₀ left
-  let L := A*chartLeft M S₀
+  intro S L
   have kd := chart_dilation_positive M left hM
   have qs := positive_product _ _ hA (positive_product _ _ hS₀ kd)
   have w : Γ ⊢[PRAAx] le L (two*S) :=
@@ -129,8 +128,7 @@ theorem vertical_pole_clearance (J M S₀ U A j : PTm n) (left right atZero : Bo
     let L := A*chartLeft M S₀
     let x := if right then L+rowCount S L else L
     Γ ⊢[PRAAx] lower (qsub (centered J x S j (A*U)) (chartPole J M S₀ U left atZero)) one S := by
-  let S := A*chartDenominator M S₀ left
-  let L := A*chartLeft M S₀
+  intro S L
   let X := A*chartPoleNumerator M S₀ left atZero
   have w : Γ ⊢[PRAAx] le L (two*S) :=
     le_congr (.eqRefl _) (by dsimp only [S]; ipra_ring) (mul_le_mul_left A (chart_width M S₀ left hM))
