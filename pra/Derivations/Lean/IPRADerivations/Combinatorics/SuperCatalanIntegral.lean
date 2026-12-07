@@ -3,6 +3,7 @@ import IPRADerivations.Combinatorics.BellTouchardPower
 import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Foundations.BoundedReflection
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The super-Catalan numbers are integers (`catalan_numbers_ipra_2026-11-16`, (7.14))
@@ -90,55 +91,36 @@ theorem gessel (m k : PTm n) :
     Γ ⊢[PRAAx] Nu m (succ k) * (De m k * De (succ m) k) +
         De m (succ k) * (Nu (succ m) k * De m k) ≐
       num 4 * (De m (succ k) * (Nu m k * De (succ m) k)) := by
-  have Ea := fact_succ (Γ := Γ) m zero
-  have Eb := fact_succ (Γ := Γ) k zero
   have Ec : Γ ⊢[PRAAx] fact (succ m + k) ≐ fact (m + k) * succ (m + k) :=
-    (congrFact (a := succ m + k) (b := succ (m + k))
-      (by ipra_ring)).eqTrans (fact_succ (m + k) zero)
+    (congrFact (by ipra_ring : Γ ⊢[PRAAx] succ m + k ≐ succ (m + k))).eqTrans (fact_succ (m + k) zero)
   have Ed : Γ ⊢[PRAAx] fact (m + succ k) ≐ fact (m + k) * succ (m + k) :=
-    (congrFact (a := m + succ k) (b := succ (m + k))
-      (by ipra_ring)).eqTrans (fact_succ (m + k) zero)
+    (congrFact (by ipra_ring : Γ ⊢[PRAAx] m + succ k ≐ succ (m + k))).eqTrans (fact_succ (m + k) zero)
   have Ee : Γ ⊢[PRAAx] fact (succ m + succ m) ≐
       fact (m + m) * succ (m + m) * succ (succ (m + m)) :=
-    (congrFact (a := succ m + succ m) (b := succ (succ (m + m)))
-      (by ipra_ring)).eqTrans
+    (congrFact (by ipra_ring : Γ ⊢[PRAAx] succ m + succ m ≐ succ (succ (m + m)))).eqTrans
       ((fact_succ (succ (m + m)) zero).eqTrans (congrMul (fact_succ (m + m) zero) (.eqRefl _)))
   have Ef : Γ ⊢[PRAAx] fact (succ k + succ k) ≐
       fact (k + k) * succ (k + k) * succ (succ (k + k)) :=
-    (congrFact (a := succ k + succ k) (b := succ (succ (k + k)))
-      (by ipra_ring)).eqTrans
+    (congrFact (by ipra_ring : Γ ⊢[PRAAx] succ k + succ k ≐ succ (succ (k + k)))).eqTrans
       ((fact_succ (succ (k + k)) zero).eqTrans (congrMul (fact_succ (k + k) zero) (.eqRefl _)))
   unfold Nu De
-  have ea := natEq Ea
-  have eb := natEq Eb
-  have ec := natEq Ec
-  have ed := natEq Ed
-  have ee := natEq Ee
-  have ef := natEq Ef
   apply deriveNat; ipra_simps
-  rw [ea, eb, ec, ed, ee, ef]
-  ring
+  rw [natEq (fact_succ (Γ := Γ) m zero), natEq (fact_succ (Γ := Γ) k zero), natEq Ec, natEq Ed, natEq Ee, natEq Ef]
+  ipra_simps; ring
 
 /-! ## The base and the step of the divisibility -/
 
 /-- `(m!)² ∣ (2m)!`. -/
 theorem dvd_base (m : PTm n) : Γ ⊢[PRAAx] dvd (De m zero) (Nu m zero) := by
   refine dvd_of_eq' (De_pos m zero) (w := binom (m + m) m) ?_
-  have E1 := binom_eq (Γ := Γ) (k := m) (n := m + m) (le_add_right m m)
-  have E2 : Γ ⊢[PRAAx] fact (monus (m + m) m) ≐ fact m := congrFact (add_monus m m)
-  have E3 : Γ ⊢[PRAAx] fact (zero : PTm n) ≐ one := fact_zero _
-  have E4 : Γ ⊢[PRAAx] fact ((zero : PTm n) + zero) ≐ one :=
-    (congrFact (add_zero zero)).eqTrans (fact_zero _)
-  have E5 : Γ ⊢[PRAAx] fact (m + zero) ≐ fact m := congrFact (add_zero m)
   unfold Nu De
-  have e1 := natEq E1
-  have e2 := natEq E2
-  have e3 := natEq E3
-  have e4 := natEq E4
-  have e5 := natEq E5
   apply deriveNat; ipra_simps
-  rw [e1, e2, e3, e4, e5]
-  ring
+  rw [natEq (binom_eq (Γ := Γ) (k := m) (n := m + m) (le_add_right m m))]
+  ipra_simps
+  rw [natEq (congrFact (Γ := Γ) (add_monus m m)), natEq (fact_zero (Γ := Γ) zero),
+    natEq ((congrFact (Γ := Γ) (add_zero zero)).eqTrans (fact_zero _)),
+    natEq (congrFact (Γ := Γ) (add_zero m))]
+  ipra_simps; ring
 
 /-- From `S(m, k)` and `S(m+1, k)` to `S(m, k+1)`. -/
 theorem dvd_step {m k : PTm n} (h1 : Γ ⊢[PRAAx] dvd (De m k) (Nu m k))
@@ -208,16 +190,12 @@ theorem shift_lvP_zero (T : PTm n) : Syn.shift (lvP zero T) = lvP zero (Syn.shif
 /-- From level `k` to level `k + 1`, below the same bound. -/
 theorem level_succ {k T : PTm n} (hQ : Γ ⊢[PRAAx] allB vB (succ T) (lvP k T) ≐ one) :
     Γ ⊢[PRAAx] allB vB (succ T) (lvP (succ k) T) ≐ one := by
-  refine all_intro vB (.allI (.impI ?_))
-  rw [shift_lvP_succ]
-  have hQ' : (Γ.map Fm.shift) ⊢[PRAAx]
-      allB vB (succ (Syn.shift T)) (lvP (Syn.shift k) (Syn.shift T)) ≐ one := by
-    simpa [Fm.shift, Syn.shift] using hQ.shift
-  refine lv_ne (.impI (dvd_step
-    (level_at hQ'.wk.wk (le_trans (le_of_eq_add (d := one) ?_) Prf.hyp0))
-    (level_at hQ'.wk.wk (le_congr ?_ (.eqRefl _) Prf.hyp0))))
-  · ipra_ring
-  · ipra_ring
+  refine all_intro vB ?_
+  ipra_enter [_hi] with [hQ] using [shift_lvP_succ]
+  refine lv_ne ?_
+  ipra_enter [hm] with [hQ]
+  exact dvd_step (level_at hQ (le_trans (le_of_eq_add (d := one) (by ipra_ring)) hm))
+    (level_at hQ (le_congr (by ipra_ring) (.eqRefl _) hm))
 
 /-- The induction formula on `k`: the level bit below `T`. -/
 abbrev powF (T : PTm n) : Fm PTm (n + 1) :=
@@ -225,8 +203,8 @@ abbrev powF (T : PTm n) : Fm PTm (n + 1) :=
 
 theorem level_all (k T : PTm n) : Γ ⊢[PRAAx] allB vB (succ T) (lvP k T) ≐ one := by
   refine paired_level_induction vB (succ T) T k ?_ ?_
-  · refine all_intro vB (.allI (.impI ?_))
-    rw [shift_lvP_zero]
+  · refine all_intro vB ?_
+    ipra_enter [_hi] using [shift_lvP_zero]
     exact lv_ne (.impI (dvd_base _))
   · simp only [Syn.shift, ConciseIPRA.PTm.subst_succ]
     exact level_succ (k := var 0) (T := Syn.shift T) Prf.hyp0

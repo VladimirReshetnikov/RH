@@ -1,5 +1,6 @@
 import IPRADerivations.Core.SumLemmas
 import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The finite tagged-division estimate of the fundamental theorem
@@ -47,34 +48,30 @@ abbrev LInv (ek ep J x : PTm n) : Fm PTm n :=
     (inst2 G J x + ap2 (sumF Hm) J x + ap2 (sumF Δ) J x * ek + (num 4 * J + ap2 (sumF Δ) J x) * ep)
 
 theorem u_base (ek ep x : PTm n) : Γ ⊢[PRAAx] UInv G Hp Hm Δ ek ep zero x := by
-  have zp := natEq (sum_zero (Γ := Γ) Hp x)
-  have zm := natEq (sum_zero (Γ := Γ) Hm x)
-  have zd := natEq (sum_zero (Γ := Γ) Δ x)
-  ipra_le 0 using linear_combination zp + (𝔟 ek + 𝔟 ep) * zd - zm
+  ipra_le 0 using
+    simp only [natEq (sum_zero (Γ := Γ) Hp x), natEq (sum_zero (Γ := Γ) Hm x),
+      natEq (sum_zero (Γ := Γ) Δ x)]; ipra_simps; ring
 
 theorem l_base (ek ep x : PTm n) : Γ ⊢[PRAAx] LInv G Hp Hm Δ ek ep zero x := by
-  have zp := natEq (sum_zero (Γ := Γ) Hp x)
-  have zm := natEq (sum_zero (Γ := Γ) Hm x)
-  have zd := natEq (sum_zero (Γ := Γ) Δ x)
-  ipra_le 0 using linear_combination zm + (𝔟 ek + 𝔟 ep) * zd - zp
+  ipra_le 0 using
+    simp only [natEq (sum_zero (Γ := Γ) Hp x), natEq (sum_zero (Γ := Γ) Hm x),
+      natEq (sum_zero (Γ := Γ) Δ x)]; ipra_simps; ring
 
 theorem u_step {ek ep J x : PTm n}
     (c : Γ ⊢[PRAAx] le (inst2 G (succ J) x + inst2 Hm J x)
       (inst2 G J x + inst2 Hp J x + inst2 Δ J x * ek + (num 4 + inst2 Δ J x) * ep))
     (ih : Γ ⊢[PRAAx] UInv G Hp Hm Δ ek ep J x) : Γ ⊢[PRAAx] UInv G Hp Hm Δ ek ep (succ J) x := by
-  have ap := natEq (sum_succ' (Γ := Γ) Hp J x)
-  have am := natEq (sum_succ' (Γ := Γ) Hm J x)
-  have ad := natEq (sum_succ' (Γ := Γ) Δ J x)
-  ipra_le sl ih + sl c using linear_combination ap + (𝔟 ek + 𝔟 ep) * ad - am
+  ipra_le sl ih + sl c using
+    simp only [natEq (sum_succ' (Γ := Γ) Hp J x), natEq (sum_succ' (Γ := Γ) Hm J x),
+      natEq (sum_succ' (Γ := Γ) Δ J x)]; ipra_simps; ring
 
 theorem l_step {ek ep J x : PTm n}
     (c : Γ ⊢[PRAAx] le (inst2 G J x + inst2 Hp J x)
       (inst2 G (succ J) x + inst2 Hm J x + inst2 Δ J x * ek + (num 4 + inst2 Δ J x) * ep))
     (ih : Γ ⊢[PRAAx] LInv G Hp Hm Δ ek ep J x) : Γ ⊢[PRAAx] LInv G Hp Hm Δ ek ep (succ J) x := by
-  have ap := natEq (sum_succ' (Γ := Γ) Hp J x)
-  have am := natEq (sum_succ' (Γ := Γ) Hm J x)
-  have ad := natEq (sum_succ' (Γ := Γ) Δ J x)
-  ipra_le sl ih + sl c using linear_combination am + (𝔟 ek + 𝔟 ep) * ad - ap
+  ipra_le sl ih + sl c using
+    simp only [natEq (sum_succ' (Γ := Γ) Hp J x), natEq (sum_succ' (Γ := Γ) Hm J x),
+      natEq (sum_succ' (Γ := Γ) Δ J x)]; ipra_simps; ring
 
 theorem u_guard {ek ep J N x : PTm n} (hJ : Γ ⊢[PRAAx] le (succ J) N)
     (c : Γ ⊢[PRAAx] lt J N ⟶ le (inst2 G (succ J) x + inst2 Hm J x)
@@ -98,13 +95,11 @@ theorem tagged_upper {ek ep N x : PTm n}
           inst2 Δ (var 0) (Syn.shift x) * Syn.shift ek +
           (num 4 + inst2 Δ (var 0) (Syn.shift x)) * Syn.shift ep))) :
     Γ ⊢[PRAAx] UInv G Hp Hm Δ ek ep N x := by
-  let P := UInv G Hp Hm Δ (Syn.shift ek) (Syn.shift ep) (var 0) (Syn.shift x)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P, UInv] using u_base (Γ := Γ) G Hp Hm Δ ek ep x
-    · ipra_ind_simp [P, UInv, subst_le, subst_ap2, subst_inst2, subst_repl_shift]
-      exact .impI (u_step G Hp Hm Δ (.impE c.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
-  simpa [P, UInv] using atBound
+  ipra_qfind_upto N with
+    (UInv G Hp Hm Δ (Syn.shift ek) (Syn.shift ep) (var 0) (Syn.shift x)) (le_QF _ _) [UInv]
+  · simpa only [Syn.subst_inst_shift] using u_base (Γ := Γ) G Hp Hm Δ ek ep x
+  · ipra_step [ih, hk]
+    exact u_step G Hp Hm Δ (by simpa only [Syn.shift] using c.allOpen.wk.wk.impE hk) ih
 
 /-- `eq:taggedfinite`, lower side. -/
 theorem tagged_lower {ek ep N x : PTm n}
@@ -114,13 +109,11 @@ theorem tagged_lower {ek ep N x : PTm n}
           inst2 Δ (var 0) (Syn.shift x) * Syn.shift ek +
           (num 4 + inst2 Δ (var 0) (Syn.shift x)) * Syn.shift ep))) :
     Γ ⊢[PRAAx] LInv G Hp Hm Δ ek ep N x := by
-  let P := LInv G Hp Hm Δ (Syn.shift ek) (Syn.shift ep) (var 0) (Syn.shift x)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P, LInv] using l_base (Γ := Γ) G Hp Hm Δ ek ep x
-    · ipra_ind_simp [P, LInv, subst_le, subst_ap2, subst_inst2, subst_repl_shift]
-      exact .impI (l_step G Hp Hm Δ (.impE c.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
-  simpa [P, LInv] using atBound
+  ipra_qfind_upto N with
+    (LInv G Hp Hm Δ (Syn.shift ek) (Syn.shift ep) (var 0) (Syn.shift x)) (le_QF _ _) [LInv]
+  · simpa only [Syn.subst_inst_shift] using l_base (Γ := Γ) G Hp Hm Δ ek ep x
+  · ipra_step [ih, hk]
+    exact l_step G Hp Hm Δ (by simpa only [Syn.shift] using c.allOpen.wk.wk.impE hk) ih
 
 end Tagged
 

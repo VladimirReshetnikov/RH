@@ -151,7 +151,9 @@ theorem projected_prefix (data : Observation) (smoothing : SmoothingData) (X x p
   let A := projectionCost q d b (scalarAt data.order x)
   let E := pw two s
   have rows : Γ ⊢[PRAAx] termsDistance f (multiplyBody g) X (pairT p x) (pairT D x) A E := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [cap := hX, prod := hQ, pu := hp, pu' := hP] using [subst_le, pw, subst_ap2, two,
+      one, PTm.subst_succ, PTm.subst_zero, subst_scalarAt, PTm.subst_mul, subst_phasePrecisionFloor,
+      subst_relativeColumnPrecision]
     let i : PTm (n+1) := var 0
     let T := succ i
     let y := Syn.shift x
@@ -161,21 +163,10 @@ theorem projected_prefix (data : Observation) (smoothing : SmoothingData) (X x p
     let Q := scalarAt smoothing.modulus y
     let d' := scalarAt smoothing.twist y
     let Δ := lt i (Syn.shift X)::Γ.map Fm.shift
-    have cap : Δ ⊢[PRAAx] le (Syn.shift X) (pw two c) := by
-      simpa only [Δ,c,Fm.shift,Syn.shift,subst_le,pw,subst_ap2,two,one,PTm.subst_succ,PTm.subst_zero] using hX.shift.wk
     have qpos : Δ ⊢[PRAAx] le one Q := by
       simpa only [Δ,Q,y,Syn.shift,subst_scalarAt] using (Order.shift_one_le hq).wk
     have dpos : Δ ⊢[PRAAx] le one d' := by
       simpa only [Δ,d',y,Syn.shift,subst_scalarAt] using (Order.shift_one_le hd).wk
-    have prod : Δ ⊢[PRAAx] le two (Q*d') := by
-      simpa only [Δ,Q,d',y,Fm.shift,Syn.shift,subst_le,subst_scalarAt,PTm.subst_mul,
-        two,one,PTm.subst_succ,PTm.subst_zero] using hQ.shift.wk
-    have pu : Δ ⊢[PRAAx] le (phasePrecisionFloor (relativeColumnPrecision Q v)) u := by
-      simpa only [Δ,Q,y,v,u,Fm.shift,Syn.shift,subst_le,subst_scalarAt,subst_phasePrecisionFloor,
-        subst_relativeColumnPrecision] using hp.shift.wk
-    have pu' : Δ ⊢[PRAAx] le (phasePrecisionFloor (relativeColumnPrecision (Q*d') v)) u := by
-      simpa only [Δ,Q,d',y,v,u,Fm.shift,Syn.shift,subst_le,subst_scalarAt,subst_phasePrecisionFloor,
-        subst_relativeColumnPrecision,PTm.subst_mul] using hP.shift.wk
     have tpos : Δ ⊢[PRAAx] le one T := Common.one_le_succ i
     have tmax : Δ ⊢[PRAAx] le T (pw two c) := le_trans Prf.hyp0 cap
     have compared := distance_mul_left_one (unit_positive v)

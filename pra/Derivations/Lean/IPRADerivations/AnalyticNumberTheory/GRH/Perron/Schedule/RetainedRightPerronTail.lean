@@ -181,7 +181,8 @@ theorem negative_tail_bound (p s B h S H T N r : PTm n)
   let X := GaussianRationalFiniteSumReversal.data r x
   refine bound_congr (sum_reverse cutoffBody r x) (.eqRefl _) (.eqRefl _)
     (scaled_tail_bound_on (reverseBody cutoffBody) T r C D X hT
-      (positive_product _ _ hh (pw_one_le hN _)) (.allI (.impI ?_)))
+      (positive_product _ _ hh (pw_one_le hN _)) ?_)
+  ipra_enter [hin] with [hfit' := hfit] using [subst_le, PTm.subst_add, PTm.subst_mul]
   let sh (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh r) :: Γ.map Fm.shift
@@ -190,8 +191,6 @@ theorem negative_tail_bound (p s B h S H T N r : PTm n)
   let j := start+offset
   let a := ad j (sh S*sh H)
   let k := succ (sh T+i)
-  have hfit' : Δ ⊢[PRAAx] le (sh T+sh r) (sh S*sh H) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,PTm.subst_add,PTm.subst_mul] using hfit.shift.wk
   have e : Δ ⊢[PRAAx] a ≐ k := negative_offset (sh S) (sh H) (sh T) (sh r) i hfit' Prf.hyp0
   have ha : Δ ⊢[PRAAx] le one a := le_congr (.eqRefl _) e.eqSymm (Common.one_le_succ (sh T+i))
   have row := cutoff_cell_height_bound (sh p) (sh s) (sh B) (sh h) (sh S) (sh H) j (sh N)

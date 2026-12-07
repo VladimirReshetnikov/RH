@@ -324,13 +324,11 @@ the upper cutoff. -/
 theorem input_clocks_of_cutoff (data : Observation) (K x : PTm n)
     (h : Γ ⊢[PRAAx] cutoffClocks data K x) :
     Γ ⊢[PRAAx] inputClocks data (succ K) x := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h' := h] using [subst_cutoffClocks]
   let i : PTm (n+1) := var 0
   let X := Syn.shift x
   let y := pairT i X
   let Δ := lt i (Syn.shift (succ K))::Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] cutoffClocks data (Syn.shift K) X := by
-    simpa only [Δ,X,Syn.shift,Fm.shift,subst_cutoffClocks] using h.shift.wk
   have k : Δ ⊢[PRAAx] le i (Syn.shift K) := Order.le_of_lt_succ Prf.hyp0
   have small := cutoff_clocks_mono data (Syn.shift K) i X k h'
   change Δ ⊢[PRAAx] rowClocks data y

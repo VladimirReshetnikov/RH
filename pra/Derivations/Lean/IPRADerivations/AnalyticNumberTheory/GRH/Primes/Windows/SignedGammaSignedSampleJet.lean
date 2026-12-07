@@ -48,13 +48,12 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 of the fine mesh, by summing its original entries through the fixed horizon. -/
 theorem source_bound_from_sum (f : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] sourceBound f N x (ap2 (sumF f) N x) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let i : PTm (n+1) := var 0
   let M := Syn.shift N
   let y := Syn.shift x
   let L := monus M (succ i)
   let Δ := lt i M :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] le (succ i) M := Prf.hyp0
   have split := (congrAp2 (sumF f) (eq_add_of_le hi) (.eqRefl y)).eqTrans
     (sum_split f (succ i) L y)
   have bound := le_trans (le_add_left (Γ := Δ) (inst2 f i y) (ap2 (sumF f) i y))

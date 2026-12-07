@@ -1,6 +1,8 @@
 import IPRADerivations.Foundations.FiniteQueryDemand
 import IPRADerivations.Foundations.GapDecision
 import IPRADerivations.Foundations.SequenceComposition
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Integer-facet enlargement preserves the integer lattice points
@@ -40,6 +42,8 @@ open LeanProofs.IPRA.Foundations.FiniteQueryDemand
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-- Actual signed integer decoded from one finite-list entry. -/
 def integerAt (code i : PTm n) : ZT n := ⟨fstT (entry code i), sndT (entry code i)⟩
@@ -86,21 +90,12 @@ theorem dot_succ (dimension row point : PTm n) :
     Γ ⊢[PRAAx] ZT.eq (dot (succ dimension) row point)
       (dot dimension row point + integerAt row dimension * integerAt point dimension) := by
   apply ZT.derive
+  rw [ZT.toZ_add]
   have hp := natEq (sum_succ (Γ := Γ) dotBody.pos dimension (pairT row point))
   have hn := natEq (sum_succ (Γ := Γ) dotBody.neg dimension (pairT row point))
   have product := ZT.toZ_eq (dotBody_at (Γ := Γ) dimension row point)
-  simp only [Q.mk_add, map_add] at hp hn
-  simp only [ZT.toZ, ZT.subst] at product
-  calc
-    _ = ZT.toZ Γ (dot dimension row point) + ZT.toZ Γ (integerAt row dimension * integerAt point dimension) := by
-      change (Groth.ι (Q.mk Γ (ap2 (sumF dotBody.pos) (succ dimension) (pairT row point))) -
-          Groth.ι (Q.mk Γ (ap2 (sumF dotBody.neg) (succ dimension) (pairT row point)))) =
-        (Groth.ι (Q.mk Γ (ap2 (sumF dotBody.pos) dimension (pairT row point))) -
-          Groth.ι (Q.mk Γ (ap2 (sumF dotBody.neg) dimension (pairT row point)))) +
-        (Groth.ι (Q.mk Γ (integerAt row dimension * integerAt point dimension).pos) -
-          Groth.ι (Q.mk Γ (integerAt row dimension * integerAt point dimension).neg))
-      linear_combination hp - hn + product
-    _ = _ := (ZT.toZ_add (dot dimension row point) (integerAt row dimension * integerAt point dimension)).symm
+  simp only [dot, ZT.toZ, ZT.subst, Q.mk_add, map_add] at product ⊢ hp hn
+  linear_combination hp - hn + product
 
 /-- The dot-product pair itself is one fixed primitive-recursive program. -/
 def dotF : PR 3 := PTm.toPR (pairT (dot (var 0) (var 1) (var 2)).pos (dot (var 0) (var 1) (var 2)).neg)
@@ -142,13 +137,8 @@ theorem bound_le_maximum {facets i : PTm n} (hi : Γ ⊢[PRAAx] lt i (length fac
 theorem integer_rounding {v b M : PTm n} (hb : Γ ⊢[PRAAx] le b M)
     (h : Γ ⊢[PRAAx] le (succ M * v) (succ (succ M) * b)) : Γ ⊢[PRAAx] le v b := by
   refine .orE (lt_or_le b v) ?_ Prf.hyp0
-  have enlarged : (lt b v :: Γ) ⊢[PRAAx] le (succ M * succ b) (succ (succ M) * b) :=
-    le_trans (le_mul_mono (le_refl _) Prf.hyp0) h.wk
-  have impossible : (lt b v :: Γ) ⊢[PRAAx] le (succ M) b :=
-    le_of_add_le_add_right (le_congr
-      (by ipra_ring : (lt b v :: Γ) ⊢[PRAAx] succ M * succ b ≐ succ M + succ M * b)
-      (by ipra_ring : (lt b v :: Γ) ⊢[PRAAx] succ (succ M) * b ≐ b + succ M * b) enlarged)
-  exact le_lt_absurd _ hb.wk impossible
+  ipra_branch hlt with [hb, h]
+  exact not_succ_le_self M _ (by ipra_le sl h + (𝔞 M + 1) * sl hlt + sl hb)
 
 theorem original_to_enlarged (v b M : PTm n) (h : Γ ⊢[PRAAx] le v b) :
     Γ ⊢[PRAAx] le (succ M * v) (succ (succ M) * b) :=
@@ -170,32 +160,25 @@ ipra_subst enlargedMember [Syn.up, Syn.subst_shift, ← Syn.shift_subst]
 theorem member_at {dimension facets point i : PTm n} (h : Γ ⊢[PRAAx] member dimension facets point)
     (hi : Γ ⊢[PRAAx] lt i (length facets)) :
     Γ ⊢[PRAAx] le (absolute dimension facets point i) (bound facets i) := by
-  have e := Prf.allE i h
-  simp at e
-  exact .impE e hi
+  ipra_elim h at i with [hi] using [member]
 
 theorem enlarged_at {dimension facets point i : PTm n} (h : Γ ⊢[PRAAx] enlargedMember dimension facets point)
     (hi : Γ ⊢[PRAAx] lt i (length facets)) :
     Γ ⊢[PRAAx] le (lambdaDenominator facets * absolute dimension facets point i)
       (lambdaNumerator facets * bound facets i) := by
-  have e := Prf.allE i h
-  simp at e
-  exact .impE e hi
+  ipra_elim h at i with [hi] using [enlargedMember]
 
 theorem enlargement_subset (dimension facets point : PTm n)
     (h : Γ ⊢[PRAAx] enlargedMember dimension facets point) : Γ ⊢[PRAAx] member dimension facets point := by
-  refine .allI (.impI ?_)
-  have shifted : Γ.map Fm.shift ⊢[PRAAx]
-      enlargedMember (Syn.shift dimension) (Syn.shift facets) (Syn.shift point) := by
-    simpa only [Fm.shift, subst_enlargedMember, Syn.shift] using h.shift
-  exact integer_rounding (bound_le_maximum Prf.hyp0) (enlarged_at shifted.wk Prf.hyp0)
+  unfold member
+  ipra_enter [hi] with [h]
+  exact integer_rounding (bound_le_maximum hi) (enlarged_at h hi)
 
 theorem original_subset (dimension facets point : PTm n)
     (h : Γ ⊢[PRAAx] member dimension facets point) : Γ ⊢[PRAAx] enlargedMember dimension facets point := by
-  refine .allI (.impI ?_)
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] member (Syn.shift dimension) (Syn.shift facets) (Syn.shift point) := by
-    simpa only [Fm.shift, subst_member, Syn.shift] using h.shift
-  exact original_to_enlarged _ _ _ (member_at shifted.wk Prf.hyp0)
+  unfold enlargedMember
+  ipra_enter [hi] with [h]
+  exact original_to_enlarged _ _ _ (member_at h hi)
 
 /-- `eq:same-lattice`: equality of the two predicates on actual integer codes. -/
 theorem same_lattice (dimension facets point : PTm n) :
@@ -289,8 +272,8 @@ theorem enlargement_strict (facets : PTm n) :
 theorem expanded_bound_gap {facets i : PTm n} (hi : Γ ⊢[PRAAx] lt i (length facets)) :
     Γ ⊢[PRAAx] lt (lambdaNumerator facets * bound facets i)
       (lambdaDenominator facets * succ (bound facets i)) := by
-  apply le_of_eq_add (d := PTm.monus (maximumBound facets) (bound facets i))
-  ipra_lc [lambdaNumerator, lambdaDenominator] natEq (eq_add_of_le (bound_le_maximum hi))
+  unfold lambdaNumerator lambdaDenominator
+  ipra_le sl (bound_le_maximum hi)
 
 /-- Source guards are retained explicitly even though the lattice identity
 itself holds for every finite slab code and for zero right sides. -/

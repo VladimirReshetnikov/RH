@@ -111,14 +111,12 @@ private theorem trailing_zero_bound (C M : PTm n) (h : Γ ⊢[PRAAx] coefficient
 
 private theorem scaled_bounds (C q M B : PTm n) (h : Γ ⊢[PRAAx] coefficientBounds C M)
     (hq : Γ ⊢[PRAAx] bounded q B one) : Γ ⊢[PRAAx] coefficientBounds (scaled C q) (B*M) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [qs := hq] using [subst_bounded, PTm.subst_succ, PTm.subst_zero]
   let sh (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
   let A := lt i (length (scaled (sh C) (sh q)))
   let Δ := A :: Γ.map Fm.shift
   have cs := shifted_rows C M h A
-  have qs : Δ ⊢[PRAAx] bounded (sh q) (sh B) one := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bounded,PTm.subst_succ,PTm.subst_zero] using hq.shift.wk
   have hi : Δ ⊢[PRAAx] lt i (length (sh C)) := lt_congr (.eqRefl _) (scaled_length _ _) Prf.hyp0
   simpa only [Δ,A,i,sh,Syn.shift,PTm.subst_mul,GaussianRationalCoefficientScaling.subst_scaled] using
     bound_congr (scaled_lookup (sh C) (sh q) i hi).eqSymm (.eqRefl _) (.eqRefl _)

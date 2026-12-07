@@ -79,9 +79,7 @@ private theorem pivot_rows_full_rank (B m V : PTm n) (hB : Γ ⊢[PRAAx] shape B
   intro k W
   have shapeW := pivot_rows_shape B m V hB
   have kernel : Γ ⊢[PRAAx] sameKernel W B k m V := by
-    refine .allI ?_
-    have shape' : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift B) (Syn.shift m) (Syn.shift V) := by
-      simpa only [Fm.shift, Syn.shift, subst_shape] using hB.shift
+    ipra_enter with [shape' := hB] using [subst_shape]
     simpa only [W, k, Syn.shift, subst_rank, subst_pivotRows] using
       pivot_rows_null_iff (Syn.shift B) (Syn.shift m) (Syn.shift V) (var 0) shape'
   exact shapeW.andI ((rank_eq_of_same_kernel W B k m V shapeW hB kernel).andI kernel)

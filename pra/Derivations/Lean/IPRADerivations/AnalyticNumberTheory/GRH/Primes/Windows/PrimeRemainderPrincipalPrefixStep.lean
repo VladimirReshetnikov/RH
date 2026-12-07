@@ -131,11 +131,10 @@ theorem principal_prefix_step (q K p a b u v den D B N : PTm n)
   let E := D*U
   have hE : Γ ⊢[PRAAx] le one E := positive_product D U hD (unit_positive p)
   have rows : Γ ⊢[PRAAx] PrimeRemainderHarmonicDistance.liveRows F G N (pairT k (pairT L R)) x A C E := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi]
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh N) :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i (sh N) := Prf.hyp0
     have hq' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
     have hp' : Δ ⊢[PRAAx] le (num 7) (sh p) := by
       simpa only [sh,Syn.shift,PTm.subst_num] using (Order.shift_le hp).wk

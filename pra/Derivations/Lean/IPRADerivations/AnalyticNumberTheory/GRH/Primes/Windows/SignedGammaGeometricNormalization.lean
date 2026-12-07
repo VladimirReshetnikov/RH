@@ -294,7 +294,10 @@ theorem normalized_against_moment (f : PTm 2) (p N K W A B D : PTm n)
   let x := pairT p K
   let E := budget (N+N) (N*(N*A)) K
   have rows : Γ ⊢[PRAAx] termsDistance F G N x x (W*E) B := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi] with [apart := hne, step := hstep,
+      amplitude := hWeight] using [GaussianRationalLowerBounds.subst_lower, subst_qsub, subst_sndT,
+      GaussianRationalReciprocal.subst_qone, one, PTm.subst_succ, PTm.subst_zero, subst_distanceBounded,
+      subst_termsBounded, subst_fstT]
     let i : PTm (n+1) := var 0
     let p' := Syn.shift p
     let N' := Syn.shift N
@@ -305,24 +308,14 @@ theorem normalized_against_moment (f : PTm 2) (p N K W A B D : PTm n)
     let D' := Syn.shift D
     let u := sndT p'
     let Δ := lt i N' :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i N' := Prf.hyp0
     have hB' : Δ ⊢[PRAAx] le one B' := (Order.shift_one_le hB).wk
     have hD' : Δ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk
     have disk : Δ ⊢[PRAAx] bounded u one one := by
       have shape : Δ ⊢[PRAAx] bounded (Syn.shift (sndT p)) (Syn.shift one) one :=
         (GaussianRationalMetric.shift_bounded_one hu).wk
       simpa only [u,p',Syn.shift,subst_sndT,one,PTm.subst_succ,PTm.subst_zero] using shape
-    have apart : Δ ⊢[PRAAx] lower (qsub u qone) one D' := by
-      simpa only [Δ,u,p',D',Fm.shift,Syn.shift,GaussianRationalLowerBounds.subst_lower,subst_qsub,
-        subst_sndT,GaussianRationalReciprocal.subst_qone,one,PTm.subst_succ,PTm.subst_zero] using hne.shift.wk
-    have step : Δ ⊢[PRAAx] distanceBounded u qone A' B' := by
-      simpa only [Δ,u,p',A',B',Fm.shift,Syn.shift,subst_distanceBounded,subst_sndT,
-        GaussianRationalReciprocal.subst_qone] using hstep.shift.wk
     have small : Δ ⊢[PRAAx] le (N'*A') B' := by
       simpa only [N',A',B',Syn.shift,PTm.subst_mul] using (Order.shift_le hsmall).wk
-    have amplitude : Δ ⊢[PRAAx] termsBounded f N' (fstT p') W' one := by
-      simpa only [Δ,p',N',W',Fm.shift,Syn.shift,subst_termsBounded,
-        subst_fstT,one,PTm.subst_succ,PTm.subst_zero] using hWeight.shift.wk
     have kernel := power_error_at_prefix u i N' K' A' B' D' hB' hD' disk apart step (le_of_lt hi) small
     have product := distance_mul_left_one hB' (term_bound_at f N' (fstT p') W' one i amplitude hi) kernel
     have result := distance_congr (kernel_at f p' i K').eqSymm (moment_at f p' i K').eqSymm

@@ -43,7 +43,7 @@ ipra_subst canonicalCoefficients [Syn.shift_subst,Syn.subst_shift]
 private theorem difference_circle (F C d t A B : PTm n) (hF : Γ ⊢[PRAAx] length F ≐ succ d)
     (hC : Γ ⊢[PRAAx] length C ≐ succ d) (h : Γ ⊢[PRAAx] defectCircle F C t A B) :
     Γ ⊢[PRAAx] evaluatedCircle (subCoefficients F C (succ d)) t A B := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [df := hF, dc := hC]
   let z : PTm (n+1) := var 0
   let Δ := unitCircle z :: Γ.map Fm.shift
   let U := Syn.shift F
@@ -52,10 +52,6 @@ private theorem difference_circle (F C d t A B : PTm n) (hF : Γ ⊢[PRAAx] leng
   let w := qmul (Syn.shift t) z
   let A' := Syn.shift A
   let B' := Syn.shift B
-  have df : Δ ⊢[PRAAx] length U ≐ succ D := by
-    simpa [Δ,U,D,Fm.shift,Syn.shift] using hF.shift.wk
-  have dc : Δ ⊢[PRAAx] length V ≐ succ D := by
-    simpa [Δ,V,D,Fm.shift,Syn.shift] using hC.shift.wk
   have hdist : Δ ⊢[PRAAx] distanceBounded (evaluate U w) (evaluate V w) A' B' :=
     h.allOpen.wk.impE Prf.hyp0
   have cap : Δ ⊢[PRAAx] bounded (evaluate (subCoefficients U V (succ D)) w) A' B' :=

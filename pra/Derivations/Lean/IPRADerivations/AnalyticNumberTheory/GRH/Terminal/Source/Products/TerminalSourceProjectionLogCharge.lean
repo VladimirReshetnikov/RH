@@ -154,17 +154,13 @@ private theorem ordered_log_positive (c : PTm n) (hc : Γ ⊢[PRAAx] le one c) :
   let x := GaussianHarmonicLogarithmName.data c one
   have cmp := GaussianHarmonicLogarithmName.above_one_samples (Γ := Γ) c one hc
   have r := GaussianHarmonicLogarithmName.real_samples (Γ := Γ) c one
-  refine .allI ?_
+  ipra_enter with [cmp' := cmp, r' := r] using [H, GaussianNamedPositiveExponentialOrder.subst_sampleOrder,
+    GaussianHarmonicLogarithmName.subst_data, subst_qzero, PTm.subst_succ, PTm.subst_zero,
+    GaussianSignedNameExponentialOrder.subst_realSamples]
   let Δ := Γ.map Fm.shift
   let c' := Syn.shift c
   let x' := GaussianHarmonicLogarithmName.data c' one
   let p : PTm (n+1) := var 0
-  have cmp' : Δ ⊢[PRAAx] sampleOrder constantF H qzero x' := by
-    simpa only [Δ, H, x', c', Fm.shift, Syn.shift, GaussianNamedPositiveExponentialOrder.subst_sampleOrder,
-      GaussianHarmonicLogarithmName.subst_data, subst_qzero, PTm.subst_succ, PTm.subst_zero] using cmp.shift
-  have r' : Δ ⊢[PRAAx] realSamples H x' := by
-    simpa only [Δ, H, x', c', Fm.shift, Syn.shift, GaussianSignedNameExponentialOrder.subst_realSamples,
-      GaussianHarmonicLogarithmName.subst_data, PTm.subst_succ, PTm.subst_zero] using r.shift
   have z := (congrFst (GaussianGammaCanonicalExponent.constant_at (Γ := Δ) p (qzero : PTm (n+1)))).eqTrans
     RationalGaussianRealPart.real_zero
   have nonneg := rationalLE_congr z (.eqRefl _) (order_at constantF H qzero x' p cmp')

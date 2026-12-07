@@ -273,7 +273,7 @@ theorem power_series_distance (f : PTm 2) (N x z w R E Q U : PTm n)
   let F := powerRow f
   let A := U*(N*pw R N*E)
   have rows : Γ ⊢[PRAAx] termsDistance F F N (pairT x z) (pairT x w) A Q := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi]
     let i : PTm (n+1) := var 0
     let x' := Syn.shift x
     let z' := Syn.shift z
@@ -284,7 +284,6 @@ theorem power_series_distance (f : PTm 2) (N x z w R E Q U : PTm n)
     let Q' := Syn.shift Q
     let U' := Syn.shift U
     let Δ := lt i N' :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i N' := Prf.hyp0
     have hR' : Δ ⊢[PRAAx] le one R' := (Order.shift_one_le hR).wk
     have hQ' : Δ ⊢[PRAAx] le one Q' := (Order.shift_one_le hQ).wk
     have source : Γ.map Fm.shift ⊢[PRAAx] sourceBound f N' x' U' := by

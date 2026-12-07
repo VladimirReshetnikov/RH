@@ -1,5 +1,6 @@
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Finite zeta tails
@@ -45,25 +46,14 @@ theorem term_le {s q p p' F : PTm k} (hs : Γ ⊢[PRAAx] le one s)
     have c := le_mul_mono a b
     ipra_le 2 * sl c + 1
   refine .orE (zero_or_succ (two * (succ s * succ s * succ s) * (s * s))) ?_ ?_
-  · have h0 : ((two * (succ s * succ s * succ s) * (s * s) ≐ zero) :: Γ) ⊢[PRAAx]
-        two * (succ s * succ s * succ s) * (s * s) ≐ zero := Prf.hyp0
-    exact not_succ_le_self zero _ (le_congr (.eqRefl _) h0 hW.wk)
-  · have hw : ((two * (succ s * succ s * succ s) * (s * s) ≐
-        succ (pred (two * (succ s * succ s * succ s) * (s * s)))) :: Γ) ⊢[PRAAx]
-        two * (succ s * succ s * succ s) * (s * s) ≐ succ (pred (two * (succ s * succ s * succ s) * (s * s))) :=
-      Prf.hyp0
+  · ipra_branch h0 with [hW]
+    exact not_succ_le_self zero _ (le_congr (.eqRefl _) h0 hW)
+  · ipra_branch hw with [hq, hp, hp']
     refine mul_le_cancel (d' := pred (two * (succ s * succ s * succ s) * (s * s))) ?_
-    refine le_of_eq_add (d := F * (num 3 * s + one)) ?_
-    have ew := natEq hw
-    have eq := natEq (hq.wk : ((two * (succ s * succ s * succ s) * (s * s) ≐
-        succ (pred (two * (succ s * succ s * succ s) * (s * s)))) :: Γ) ⊢[PRAAx] _)
-    have ep := natEq (hp.wk : ((two * (succ s * succ s * succ s) * (s * s) ≐
-        succ (pred (two * (succ s * succ s * succ s) * (s * s)))) :: Γ) ⊢[PRAAx] _)
-    have ep' := natEq (hp'.wk : ((two * (succ s * succ s * succ s) * (s * s) ≐
-        succ (pred (two * (succ s * succ s * succ s) * (s * s)))) :: Γ) ⊢[PRAAx] _)
-    apply deriveNat; ipra_simps
-    linear_combination (𝔟 p - 𝔟 p' + 𝔟 q) * ew - (2 * 𝔟 s * 𝔟 s) * eq - (𝔟 s * 𝔟 s * 𝔟 s + 𝔟 s * 𝔟 s) * ep +
-      ((𝔟 s + 1) * (𝔟 s + 1) * (𝔟 s + 1)) * ep'
+    have ew := natEq hw; have eq := natEq hq; have ep := natEq hp; have ep' := natEq hp'
+    ipra_le 𝔟 F * (3 * 𝔟 s + 1) using
+      linear_combination (𝔟 p - 𝔟 p' + 𝔟 q) * ew - (2 * 𝔟 s * 𝔟 s) * eq -
+        (𝔟 s * 𝔟 s * 𝔟 s + 𝔟 s * 𝔟 s) * ep + ((𝔟 s + 1) * (𝔟 s + 1) * (𝔟 s + 1)) * ep'
 
 /-- Generic telescoping: `u(i) + v(i+1) ≤ v(i)` for `i < r` gives `∑_{i<r} u(i) + v(r) ≤ v(0)`. -/
 theorem telescope (u v : PTm 2) {x r : PTm k}
@@ -71,19 +61,14 @@ theorem telescope (u v : PTm 2) {x r : PTm k}
       le (inst2 u (Syn.var 0) (Syn.shift x) + inst2 v (succ (Syn.var 0)) (Syn.shift x))
         (inst2 v (Syn.var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] le (ap2 (sumF u) r x + inst2 v r x) (inst2 v zero x) := by
-  let invariant := le (ap2 (sumF u) (Syn.var 0) (Syn.shift x) + inst2 v (Syn.var 0) (Syn.shift x))
-    (inst2 v zero (Syn.shift x))
-  suffices result : Γ ⊢[PRAAx] invariant.subst (Syn.inst r) by simpa [invariant] using result
-  refine qfIndUpTo r (le_QF _ _) ?_ ?_
-  · simpa [invariant] using le_congr
-      ((congrAdd (sum_zero (Γ := Γ) u x) (.eqRefl _)).eqTrans (zero_add _)).eqSymm (.eqRefl _) (le_refl (inst2 v zero x))
-  · simp [invariant]
-    refine .impI ?_
-    let Δ := lt (Syn.var 0) (Syn.shift r) :: invariant :: Γ.map Fm.shift
-    have ih : Δ ⊢[PRAAx] invariant := Prf.hyp1
-    have st := Prf.impE h.allOpen.wk.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt (Syn.var 0) (Syn.shift r))
-    have es := natEq (sum_succ' (Γ := Δ) u (Syn.var 0) (Syn.shift x))
-    ipra_le sl ih + sl st using rw [es]; ring
+  ipra_qfind_upto r with
+    (le (ap2 (sumF u) (Syn.var 0) (Syn.shift x) + inst2 v (Syn.var 0) (Syn.shift x))
+      (inst2 v zero (Syn.shift x))) (le_QF _ _)
+  · ipra_le 0 using rw [natEq (sum_zero (Γ := Γ) u x)]; ipra_simps; ring
+  · ipra_step [ih, hlt]
+    have st := h.allOpen.wk.wk.impE hlt
+    simp only [Syn.shift] at st
+    ipra_le sl ih + sl st using rw [natEq (sum_succ' u (Syn.var 0) _)]; ipra_simps; ring
 
 /-- `eq:zeta-tail` with `M = M' + 1`, `T = M + r`: if `(M+1+i)³ u(i) = F` for `i < r` and
 `2 (M+i)² v(i) = F` for `i ≤ r`, then `2M² ∑_{i<r} u(i) ≤ F`, i.e. `Z_T − Z_M ≤ 1/(2M²)`. -/
@@ -98,32 +83,16 @@ theorem zeta_tail (u v : PTm 2) {x r M' F : PTm k}
   have step : Γ ⊢[PRAAx] Fm.all (lt (Syn.var 0) (Syn.shift r) ⟶
       le (inst2 u (Syn.var 0) (Syn.shift x) + inst2 v (succ (Syn.var 0)) (Syn.shift x))
         (inst2 v (Syn.var 0) (Syn.shift x))) := by
-    refine .allI (.impI ?_)
-    let Δ : List (Fm PTm (k + 1)) := lt (Syn.var 0) (Syn.shift r) :: Γ.map Fm.shift
-    have hl : Δ ⊢[PRAAx] lt (Syn.var 0) (Syn.shift r) := Prf.hyp0
-    have hl' : Δ ⊢[PRAAx] le (succ (Syn.var 0)) (Syn.shift r) := hl
-    have hs : Δ ⊢[PRAAx] le one (succ (Syn.shift M') + Syn.var 0) := by
-      ipra_le 𝔟 (Syn.shift M') + 𝔟 (Syn.var 0)
-    have hq := Prf.impE hu.allOpen.wk hl
-    have hp' := Prf.impE hv.allOpen.wk (le_trans (le_succ_self _) hl')
-    have hv1 : Γ.map Fm.shift ⊢[PRAAx] (le (succ (Syn.var 0)) (Syn.shift r) ⟶
-        two * (succ (Syn.shift M') + succ (Syn.var 0)) * (succ (Syn.shift M') + succ (Syn.var 0)) *
-          inst2 v (succ (Syn.var 0)) (Syn.shift x) ≐ Syn.shift F) := by
-      have a := Prf.allE (succ (Syn.var 0)) hv.shift
-      simp [Syn.subst_shift, Syn.up_succ, Syn.subst_subst, subst_le, subst_inst2] at a
-      exact a
-    have hp0 := Prf.impE hv1.wk hl'
-    have e : Δ ⊢[PRAAx] succ (succ (Syn.shift M') + Syn.var 0) ≐ succ (Syn.shift M') + succ (Syn.var 0) :=
-      (add_succ _ _).eqSymm
-    have hp : Δ ⊢[PRAAx] two * succ (succ (Syn.shift M') + Syn.var 0) * succ (succ (Syn.shift M') + Syn.var 0) *
-        inst2 v (succ (Syn.var 0)) (Syn.shift x) ≐ Syn.shift F :=
-      (congrMul (congrMul (congrMul (.eqRefl _) e) e) (.eqRefl _)).eqTrans hp0
-    exact term_le hs hq hp hp'
+    ipra_enter [hl] with [hv]
+    refine term_le ?_ (by simpa only [Syn.shift] using hu.allOpen.wk.impE hl)
+      ((congrMul (congrMul (congrMul (.eqRefl _) (add_succ _ _).eqSymm) (add_succ _ _).eqSymm) (.eqRefl _)).eqTrans ?_) ?_
+    · ipra_le 𝔟 (Syn.subst (fun i => var i.succ) M') + 𝔟 (Syn.var 0)
+    · ipra_elim hv at (succ (Syn.var 0)) with [hl] using [Syn.subst_subst, lt]
+    · ipra_elim hv at (Syn.var 0) with [le_trans (le_succ_self _) hl] using [Syn.subst_subst]
   have t := telescope u v step
-  have h0 := Prf.allE zero hv
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_inst2, PTm.subst_add, PTm.subst_mul, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h0
-  have e0 := natEq (Prf.impE h0 (zero_le r))
+  have h0 : Γ ⊢[PRAAx] two * (succ M' + zero) * (succ M' + zero) * inst2 v zero x ≐ F := by
+    ipra_elim hv at zero with [zero_le r]
+  have e0 := natEq h0
   ipra_le 2 * (𝔞 M' + 1) * (𝔞 M' + 1) * sl t + 2 * (𝔞 M' + 1) * (𝔞 M' + 1) * 𝔞 (inst2 v r x) using
     linear_combination -e0
 

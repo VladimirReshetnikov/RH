@@ -307,13 +307,11 @@ theorem lower_sum_factor (g : Geometry) (L x : PTm n)
       entryNumerator g x*ap2 (sumF (lowerOffsetBody g)) k (pairT L x) := by
   intro k
   apply sum_scale
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h' := h] using [subst_le, subst_scalarAt]
   let i : PTm (n+1) := var 0
   let X := Syn.shift x
   let M := Syn.shift L
   let Δ := lt i (Syn.shift k)::Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] le (scalarAt g.start X) (scalarAt g.horizon X) := by
-    simpa only [Δ,X,Syn.shift,Fm.shift,subst_le,subst_scalarAt] using h.shift.wk
   have eq := (lower_column_factor g M i X h').eqTrans
     (congrMul (.eqRefl _) (lower_offset_at g i M X).eqSymm)
   simpa only [Δ,i,M,X,Syn.shift,subst_pairT,subst_entryNumerator] using eq

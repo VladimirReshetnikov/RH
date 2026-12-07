@@ -170,16 +170,11 @@ theorem normalized_coefficients (C d z M p : PTm n)
     (hl : Γ ⊢[PRAAx] length C ≐ succ d) (hz : Γ ⊢[PRAAx] bounded z p (succ p))
     (hC : Γ ⊢[PRAAx] coefficientBounds C M) :
     Γ ⊢[PRAAx] coefficientBounds (normalized C d z p) (M*succ p) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ls := hl, zs := hz, cs := hC] using [Fm.subst_eq, subst_length, PTm.subst_succ,
+    subst_bounded, subst_coefficientBounds]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (normalized (sh C) (sh d) (sh z) (sh p))) :: Γ.map Fm.shift
-  have ls : Δ ⊢[PRAAx] length (sh C) ≐ succ (sh d) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using hl.shift.wk
-  have zs : Δ ⊢[PRAAx] bounded (sh z) (sh p) (succ (sh p)) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bounded,PTm.subst_succ] using hz.shift.wk
-  have cs : Δ ⊢[PRAAx] coefficientBounds (sh C) (sh M) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using hC.shift.wk
   have live : Δ ⊢[PRAAx] le i (sh d) := Order.le_of_lt_succ (lt_congr (.eqRefl _) (normalized_length _ _ _ _) Prf.hyp0)
   simpa only [Δ,i,sh,Syn.shift,PTm.subst_mul,PTm.subst_succ,subst_normalized] using
     normalized_row (sh C) (sh d) (sh z) (sh M) (sh p) i ls zs cs live

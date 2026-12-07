@@ -1,5 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.HurwitzLoop
 import IPRADerivations.Core.BoundedSums
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Precision independence of the continued-fraction prefix (`hurwitz_khinchin_ipra`)
@@ -59,12 +60,9 @@ theorem dig_agree₁ {s Y W Z V σn σd E C : PTm n} (hR : Γ ⊢[PRAAx] R1 s Y 
     (hs1 : Γ ⊢[PRAAx] le (σn * W)
       (σd * adist ((sP' s + succ (dig s Z V) * sP s) * W) ((sQ' s + succ (dig s Z V) * sQ s) * Y))) :
     Γ ⊢[PRAAx] dig s Y W ≐ dig s Z V := by
-  have hD1 : Γ ⊢[PRAAx] sQ s * Y ≐ sP s * W + Dn s Y W := add_adist (Prf.andE₁ hR)
-  have hA1 : Γ ⊢[PRAAx] sP' s * W ≐ sQ' s * Y + An s Y W := add_adist (Prf.andE₂ hR)
-  have hD1' : Γ ⊢[PRAAx] sQ s * Z ≐ sP s * V + Dn s Z V := add_adist (Prf.andE₁ hR')
-  have hA1' : Γ ⊢[PRAAx] sP' s * V ≐ sQ' s * Z + An s Z V := add_adist (Prf.andE₂ hR')
   exact quo_of_between hDn
-    (digit_from_name hdet hA1 hD1 hA1' hD1' (one_le_of_succ hDn) hDn' hσ hE hc h6 hs0 hs1)
+    (digit_from_name hdet (add_adist hR.andE₂) (add_adist hR.andE₁)
+      (add_adist hR'.andE₂) (add_adist hR'.andE₁) (one_le_of_succ hDn) hDn' hσ hE hc h6 hs0 hs1)
 
 /-- Digit agreement in region 2 (`digit_stable₂` with the name-level certificates). -/
 theorem dig_agree₂ {s Y W Z V σn σd E C : PTm n} (hR : Γ ⊢[PRAAx] R2 s Y W) (hR' : Γ ⊢[PRAAx] R2 s Z V)
@@ -78,12 +76,9 @@ theorem dig_agree₂ {s Y W Z V σn σd E C : PTm n} (hR : Γ ⊢[PRAAx] R2 s Y 
     (hs1 : Γ ⊢[PRAAx] le (σn * Y)
       (σd * adist ((sQ' s + succ (dig s Z V) * sQ s) * Y) ((sP' s + succ (dig s Z V) * sP s) * W))) :
     Γ ⊢[PRAAx] dig s Y W ≐ dig s Z V := by
-  have hD2 : Γ ⊢[PRAAx] sP s * W ≐ sQ s * Y + Dn s Y W := add_adist' (Prf.andE₁ hR)
-  have hA2 : Γ ⊢[PRAAx] sQ' s * Y ≐ sP' s * W + An s Y W := add_adist' (Prf.andE₂ hR)
-  have hD2' : Γ ⊢[PRAAx] sP s * V ≐ sQ s * Z + Dn s Z V := add_adist' (Prf.andE₁ hR')
-  have hA2' : Γ ⊢[PRAAx] sQ' s * Z ≐ sP' s * V + An s Z V := add_adist' (Prf.andE₂ hR')
   exact quo_of_between hDn
-    (digit_stable₂ (Ld := σd * E) hdet hA2 hD2 hA2' hD2' (one_le_of_succ hDn) hDn' hσ
+    (digit_stable₂ (Ld := σd * E) hdet (add_adist' hR.andE₂) (add_adist' hR.andE₁)
+      (add_adist' hR'.andE₂) (add_adist' hR'.andE₁) (one_le_of_succ hDn) hDn' hσ
       (close_from_cauchy hc h6) (sep_transfer hs0 hE) (sep_transfer hs1 hE))
 
 /-- Precision independence: digit agreement at every state `j < N` gives the same state `N` for both
@@ -93,21 +88,12 @@ theorem loop_agree (s0 Y W Z V N : PTm n)
       dig (state (var 0) (Syn.shift s0) (Syn.shift Y) (Syn.shift W)) (Syn.shift Y) (Syn.shift W) ≐
         dig (state (var 0) (Syn.shift s0) (Syn.shift Y) (Syn.shift W)) (Syn.shift Z) (Syn.shift V))) :
     Γ ⊢[PRAAx] state N s0 Y W ≐ state N s0 Z V := by
-  let P : Fm PTm (n + 1) := state (var 0) (Syn.shift s0) (Syn.shift Y) (Syn.shift W) ≐
-    state (var 0) (Syn.shift s0) (Syn.shift Z) (Syn.shift V)
-  have atEnd : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · ipra_ind_simp [P, subst_state, Syn.subst_inst_shift]
-      exact (state_zero _ _ _).eqTrans (state_zero _ _ _).eqSymm
-    · ipra_ind_simp [P, subst_state, subst_repl_shift]
-      refine .impI ?_
-      let Θ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have hd : Θ ⊢[PRAAx]
-          dig (state (var 0) (Syn.shift s0) (Syn.shift Y) (Syn.shift W)) (Syn.shift Y) (Syn.shift W) ≐
-            dig (state (var 0) (Syn.shift s0) (Syn.shift Y) (Syn.shift W)) (Syn.shift Z) (Syn.shift V) :=
-        .impE hdig.allOpen.wk.wk Prf.hyp0
-      exact (state_succ _ _ _ _).eqTrans ((nxt_of_dig hd).eqTrans
-        ((congrNxt Prf.hyp1 (.eqRefl _) (.eqRefl _)).eqTrans (state_succ _ _ _ _).eqSymm))
-  simpa only [P, Fm.subst_eq, subst_state, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atEnd
+  ipra_qfind_upto N with
+    (state (var 0) (Syn.shift s0) (Syn.shift Y) (Syn.shift W) ≐
+      state (var 0) (Syn.shift s0) (Syn.shift Z) (Syn.shift V)) (trivial)
+  · exact (state_zero _ _ _).eqTrans (state_zero _ _ _).eqSymm
+  · ipra_step [ih, hk]
+    exact (state_succ _ _ _ _).eqTrans ((nxt_of_dig (hdig.allOpen.wk.wk.impE hk)).eqTrans
+      ((congrNxt ih (.eqRefl _) (.eqRefl _)).eqTrans (state_succ _ _ _ _).eqSymm))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.HurwitzPrefix

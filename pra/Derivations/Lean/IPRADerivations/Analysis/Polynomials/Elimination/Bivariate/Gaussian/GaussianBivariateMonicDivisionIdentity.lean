@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.Gauss
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePolynomialProduct
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariateGridCoefficients
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.GaussianPolynomialMonicHornerQuotient
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The literal stored coefficient identity for monic division
@@ -111,39 +112,22 @@ theorem equality_at (F H m a c x y : PTm n) (hm : Γ ⊢[PRAAx] le one m)
 theorem specialized_grid (F H m a c x : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hF : Γ ⊢[PRAAx] rowShape F m c) (hH : Γ ⊢[PRAAx] rowShape H (length H) a) :
     Γ ⊢[PRAAx] specializationGrid (original H m a c) (reconstructed F H m a c) (yBound H m) x := by
-  have hms : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift, Syn.shift] using hm.shift
-  have hFs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-    simpa [Fm.shift, Syn.shift] using hF.shift
-  have hHs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift H) (length (Syn.shift H)) (Syn.shift a) := by
-    simpa [Fm.shift, Syn.shift] using hH.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift, subst_original, subst_reconstructed, subst_yBound,
-    GaussianPolynomialMonicCompanion.subst_values, ConciseIPRA.PTm.subst_succ] using
-    equality_at (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c) (Syn.shift x)
-      (gridPoint (var 0)) hms.wk hFs.wk hHs.wk
+  ipra_enter [_hi] with [hm, hF, hH]
+  exact equality_at _ _ _ _ _ _ (gridPoint (var 0)) hm hF hH
 
 theorem rectangle (F H m a c : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hF : Γ ⊢[PRAAx] rowShape F m c) (hH : Γ ⊢[PRAAx] rowShape H (length H) a) :
     Γ ⊢[PRAAx] rectangleEqual (original H m a c) (reconstructed F H m a c) (xBound H a c) (yBound H m) := by
-  have hms : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift, Syn.shift] using hm.shift
-  have hFs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-    simpa [Fm.shift, Syn.shift] using hF.shift
-  have hHs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift H) (length (Syn.shift H)) (Syn.shift a) := by
-    simpa [Fm.shift, Syn.shift] using hH.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift, subst_original, subst_reconstructed, subst_yBound] using
-    specialized_grid (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c) (gridPoint (var 0))
-      hms.wk hFs.wk hHs.wk
+  ipra_enter [_hi] with [hm, hF, hH]
+  exact specialized_grid _ _ _ _ _ (gridPoint (var 0)) hm hF hH
 
 theorem stored_coefficient_at (A m a r s : PTm n) (h : Γ ⊢[PRAAx] stored A m a)
     (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] le s a) :
     Γ ⊢[PRAAx] canonical (entry (entry A r) s) := by
-  have rowRule : Γ ⊢[PRAAx] lt r m ⟶ canonicalCoefficients (entry A r) := by
-    simpa only [Fm.subst_imp, subst_lt, subst_canonicalCoefficients, subst_entry,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using (Prf.andE₂ (Prf.andE₂ h)).allE r
-  have size := row_shape_at A m a r (.andE₁ (.andE₂ h)) hr
-  exact canonical_coefficient_at _ _ (.impE rowRule hr)
-    (lt_congr (.eqRefl _) size.eqSymm ((succ_monus_succ _ _).eqTrans hs))
+  have rowRule : Γ ⊢[PRAAx] canonicalCoefficients (entry A r) := by
+    ipra_elim (Prf.andE₂ (Prf.andE₂ h)) at r with [hr]
+  exact canonical_coefficient_at _ _ rowRule
+    (lt_congr (.eqRefl _) (row_shape_at A m a r (.andE₁ (.andE₂ h)) hr).eqSymm ((succ_monus_succ _ _).eqTrans hs))
 
 theorem coefficient_identity (F H m a c r s : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hF : Γ ⊢[PRAAx] rowShape F m c) (hH : Γ ⊢[PRAAx] rowShape H (length H) a)

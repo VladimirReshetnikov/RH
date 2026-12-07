@@ -71,12 +71,10 @@ theorem translated_derivative (C d z u : PTm n)
   let L := translated (translated C d z) d u
   let R := translated C d (qadd z u)
   have samples : Γ ⊢[PRAAx] gridEqual L R d := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [ls := hC] using [Fm.subst_eq, subst_length, PTm.subst_succ]
     let sh (x : PTm n) := Syn.shift x
     let i : PTm (n+1) := var 0
     let Δ := le i (sh d) :: Γ.map Fm.shift
-    have ls : Δ ⊢[PRAAx] length (sh C) ≐ succ (sh d) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using hC.shift.wk
     simpa only [Δ,i,sh,Syn.shift,L,R,subst_translated,GaussianRationalHorner.subst_qadd] using
       repeated_translation_evaluation (sh C) (sh d) (sh z) (sh u) (gridPoint i) ls
   have e := coefficient_equal L R d (monus d one) (translated_length _ _ _) (translated_length _ _ _)

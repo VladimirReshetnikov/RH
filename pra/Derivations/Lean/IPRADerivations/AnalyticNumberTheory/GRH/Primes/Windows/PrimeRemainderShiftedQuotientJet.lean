@@ -55,13 +55,12 @@ private theorem horner_half_bound (C t M k : PTm n)
       exact bound_congr (horner_zero C t).eqSymm (.eqRefl _) (.eqRefl _) (zero_bounded _ one (le_refl _))
     · ipra_ind_simp [subst_bounded,subst_horner,sh,subst_repl_shift,
         show Syn.shift (length C) = length (Syn.shift C) by simp [Syn.shift]]
-      refine .impI ?_
+      ipra_enter [hin] with [ht' := ts.wk]
       let j : PTm (n+1) := var 0
       let y := horner (sh C) (sh t) j
       let c := entry (sh C) j
       let Δ := lt j (length (sh C)) :: bounded y (sh M*two) one :: Γ.map Fm.shift
       have hc : Δ ⊢[PRAAx] bounded c (sh M) one := coefficient_at _ _ _ cs.wk.wk Prf.hyp0
-      have ht' : Δ ⊢[PRAAx] bounded (sh t) one two := ts.wk.wk
       have htwo : Δ ⊢[PRAAx] le one two := Common.one_le_succ one
       have mul := bound_congr (.eqRefl _) (.eqRefl _) (one_mul two)
         (bounded_product y (sh t) (sh M*two) one one two (le_refl _) htwo Prf.hyp1 ht')
@@ -77,20 +76,12 @@ private theorem quotient_half_bound (C t d M Q B : PTm n)
     (hC : Γ ⊢[PRAAx] coefficientBounds C M) (ht : Γ ⊢[PRAAx] bounded t one two)
     (hQ : Γ ⊢[PRAAx] Q ≐ quotient C t d) (hB : Γ ⊢[PRAAx] M*two ≐ B) :
     Γ ⊢[PRAAx] coefficientBounds Q B := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ls := hl, cs := hC, ts := ht, qs := hQ, bs := hB] using [Fm.subst_eq, subst_length,
+    PTm.subst_succ, subst_coefficientBounds, subst_bounded, PTm.subst_zero,
+    GaussianRationalSyntheticDivision.subst_quotient, PTm.subst_mul]
   let sh (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (length (sh Q)) :: Γ.map Fm.shift
-  have ls : Δ ⊢[PRAAx] length (sh C) ≐ succ (sh d) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using hl.shift.wk
-  have cs : Δ ⊢[PRAAx] coefficientBounds (sh C) (sh M) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using hC.shift.wk
-  have ts : Δ ⊢[PRAAx] bounded (sh t) one two := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bounded,PTm.subst_succ,PTm.subst_zero] using ht.shift.wk
-  have qs : Δ ⊢[PRAAx] sh Q ≐ quotient (sh C) (sh t) (sh d) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,GaussianRationalSyntheticDivision.subst_quotient] using hQ.shift.wk
-  have bs : Δ ⊢[PRAAx] sh M*two ≐ sh B := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero] using hB.shift.wk
   have live : Δ ⊢[PRAAx] lt i (sh d) :=
     lt_congr (.eqRefl _) ((congrFst qs).eqTrans (quotient_length _ _ _)) Prf.hyp0
   have before : Δ ⊢[PRAAx] le (succ i) (length (sh C)) :=
@@ -203,16 +194,11 @@ theorem translated_coefficient_bounds (C d t M K : PTm n)
     (hLen : Γ ⊢[PRAAx] length C ≐ succ d)
     (hC : Γ ⊢[PRAAx] coefficientBounds C M) (ht : Γ ⊢[PRAAx] bounded t one two) :
     Γ ⊢[PRAAx] PrimeRemainderQuotientJetBound.coefficientBounds (translated C d t) d (translatedCap M K) K := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ls := hLen, cs := hC, ts := ht] using [Fm.subst_eq, subst_length, PTm.subst_succ,
+    subst_coefficientBounds, subst_bounded, PTm.subst_zero]
   let sh (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (succ (sh K)) :: Γ.map Fm.shift
-  have ls : Δ ⊢[PRAAx] length (sh C) ≐ succ (sh d) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using hLen.shift.wk
-  have cs : Δ ⊢[PRAAx] coefficientBounds (sh C) (sh M) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using hC.shift.wk
-  have ts : Δ ⊢[PRAAx] bounded (sh t) one two := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bounded,PTm.subst_succ,PTm.subst_zero] using ht.shift.wk
   have hi : Δ ⊢[PRAAx] le i (sh K) := Order.le_of_lt_succ Prf.hyp0
   simpa only [sh,Δ,i,Syn.shift,GaussianRationalTranslation.subst_translated,subst_translatedCap] using
     translated_coefficient_bound (sh C) (sh d) (sh t) (sh M) (sh K) i ls cs ts hi

@@ -101,7 +101,7 @@ private theorem compared_rows (r t k u q d J b g : PTm n)
     (hk : Γ ⊢[PRAAx] le (windowClock r q d J b g) k) :
     Γ ⊢[PRAAx] termsDistance rowBody PrimeRemainderRealMeanRows.rowBody (succ (count q))
       (parameters k u q d J b g) (parameters t u q d J b g) two (unit (reserve r q)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [row]
   let sh (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let G := lt i (sh (succ (count q)))
@@ -109,7 +109,6 @@ private theorem compared_rows (r t k u q d J b g : PTm n)
   let W := windowClock (sh r) (sh q) (sh d) (sh J) (sh b) (sh g)
   let p := reserve (sh r) (sh q)
   let T := entry (table (sh q) (sh d)) i
-  have row : Δ ⊢[PRAAx] G := Prf.hyp0
   have hi : Δ ⊢[PRAAx] lt i (succ (count (sh q))) := by
     simpa only [Δ,G,sh,Syn.shift,PTm.subst_succ,subst_count] using row
   have hq' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
@@ -142,7 +141,7 @@ private theorem compared_rows (r t k u q d J b g : PTm n)
   have right := PrimeRemainderRealMeanRows.row_at (Γ := Δ) (sh t) (sh u) (sh q) (sh d) (sh J) (sh b) (sh g) i
   have diff := difference_distance _ _ _ _ one one (unit p) (unit_positive _) a b'
   have actual := distance_congr left.eqSymm right.eqSymm (by ipra_ring : Δ ⊢[PRAAx] one+one ≐ two) (.eqRefl _) diff
-  simpa only [Δ,G,i,sh,p,Syn.shift,subst_parameters,subst_unit,subst_reserve,PTm.subst_num,PTm.subst_succ,
+  simpa [Δ,G,i,sh,p,Syn.shift,subst_parameters,subst_unit,subst_reserve,PTm.subst_num,PTm.subst_succ,
     PTm.subst_zero,one,two] using actual
 
 private theorem totient_inverse_bound (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :

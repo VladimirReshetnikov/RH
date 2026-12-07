@@ -117,13 +117,11 @@ theorem source_projection_product_order (norm g : PR 2) (F c b N k q j radius x 
   have reg := name_regular g radius z hg
   have scaled := multiply_fast constantF (nameF g) (naturalPoint W) v (constant_regular _) reg
   apply order_from_envelope norm (productF (nameF g)) x (productData (nameF g) W v) K hn scaled
-  refine .allI ?_
+  ipra_enter with [hg' := hg, hr' := hr]
   let Δ := Γ.map Fm.shift
   let sh (v : PTm n) := Syn.shift v
   let p : PTm (n+1) := var 0
   let U := data (sh radius) (sh z)
-  have hg' : Δ ⊢[PRAAx] input g (sh radius) (sh z) := by simpa [Δ, sh, Fm.shift, Syn.shift] using hg.shift
-  have hr' : Δ ⊢[PRAAx] realSamples g (sh z) := by simpa [Δ, sh, Fm.shift, Syn.shift] using hr.shift
   have bound := source_projected_norm_bound (sh F) P (sh c) (sh b) (sh N) (sh k) (sh q) (sh j) _ (Order.shift_lt hj) finite
   have upper := scaled_upper_at (nameF g) p (projectionFactor (sh c) (sh q)) (fstT (ap2 norm p (sh x))) U (sh E)
     (name_regular g (sh radius) (sh z) hg') (GaussianEulerVerticalRealSamples.original_exponential_real_samples _ _ _ hr')

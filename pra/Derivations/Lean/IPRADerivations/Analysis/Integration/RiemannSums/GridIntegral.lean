@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Integration.RiemannSums.RiemannRefinement
 import IPRADerivations.Foundations.AuxiliaryEnvelope
 import IPRADerivations.Core.BlockSum
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The finite-grid integral under a uniform continuity modulus
@@ -63,17 +64,11 @@ theorem subst_CellDn {m : ℕ} (σ : Fin n → PTm m) (F C : PTm 2) (x N R e : P
 /-- The hypothesis at a fine index. -/
 theorem up_at {F C : PTm 2} {x N R e t : PTm n} (h : Γ ⊢[PRAAx] CellUp F C x N R e)
     (ht : Γ ⊢[PRAAx] lt t (N * R)) : Γ ⊢[PRAAx] le (inst2 F t x) (inst2 C (quo t R) x + e) := by
-  have a := Prf.allE t h
-  simp only [CellUp, Fm.subst_imp, subst_lt, subst_le, subst_inst2, subst_ap2, PTm.subst_add, PTm.subst_mul,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at a
-  exact Prf.impE a ht
+  ipra_elim h at t with [ht] using [CellUp]
 
 theorem dn_at {F C : PTm 2} {x N R e t : PTm n} (h : Γ ⊢[PRAAx] CellDn F C x N R e)
     (ht : Γ ⊢[PRAAx] lt t (N * R)) : Γ ⊢[PRAAx] le (inst2 C (quo t R) x) (inst2 F t x + e) := by
-  have a := Prf.allE t h
-  simp only [CellDn, Fm.subst_imp, subst_lt, subst_le, subst_inst2, subst_ap2, PTm.subst_add, PTm.subst_mul,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at a
-  exact Prf.impE a ht
+  ipra_elim h at t with [ht] using [CellDn]
 
 /-- The fine index `c R + j` of a cell lies below `N R`. -/
 theorem fine_lt {c j N R : PTm n} (hc : Γ ⊢[PRAAx] lt c N) (hj : Γ ⊢[PRAAx] lt j R) :
@@ -92,30 +87,11 @@ theorem off_at (F : PTm 2) (c R j x : PTm n) :
 theorem cell_up {F C : PTm 2} {x N R e c : PTm n} (h : Γ ⊢[PRAAx] CellUp F C x N R e)
     (hR : Γ ⊢[PRAAx] R ≐ succ (pred R)) (hc : Γ ⊢[PRAAx] lt c N) :
     Γ ⊢[PRAAx] le (ap2 (sumF (offB F)) R (pairT (c * R) x)) (R * (inst2 C c x + e)) := by
-  refine sum_le_const (offB F) (.allI (.impI ?_))
-  have h' : (lt (var 0) (Syn.shift R) :: Γ.map Fm.shift) ⊢[PRAAx]
-      CellUp F C (Syn.shift x) (Syn.shift N) (Syn.shift R) (Syn.shift e) := by
-    have a := h.shift
-    rw [Fm.shift, subst_CellUp] at a
-    exact a.wk
-  have hj : (lt (var 0) (Syn.shift R) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift R) := Prf.hyp0
-  have hc' : (lt (var 0) (Syn.shift R) :: Γ.map Fm.shift) ⊢[PRAAx] lt (Syn.shift c) (Syn.shift N) := by
-    have a := hc.shift
-    simp only [Fm.shift, subst_lt] at a
-    exact a.wk
-  have hR' : (lt (var 0) (Syn.shift R) :: Γ.map Fm.shift) ⊢[PRAAx]
-      Syn.shift R ≐ succ (pred (Syn.shift R)) := by
-    have a := hR.shift
-    simp only [Fm.shift, Fm.subst_eq] at a
-    simpa [Syn.shift] using a.wk
-  have s := up_at h' (fine_lt hc' hj)
-  have q := Prf.andE₁ (qr_block (i := Syn.shift c) hR' hj)
-  have e1 : Syn.shift (pairT (c * R) x) = pairT (Syn.shift c * Syn.shift R) (Syn.shift x) := by
-    simp [Syn.shift]
-  have e2 : Syn.shift (inst2 C c x + e) = inst2 C (Syn.shift c) (Syn.shift x) + Syn.shift e := by
-    simp only [Syn.shift, PTm.subst_add, subst_inst2]
-  rw [e1, e2]
-  exact le_congr (off_at F _ _ _ _).eqSymm (congrAdd (congrInst2 C q (.eqRefl _)) (.eqRefl _)) s
+  refine sum_le_const (offB F) ?_
+  ipra_enter [hj] with [h, hR, hc] using [subst_CellUp]
+  exact le_congr (off_at F _ _ _ _).eqSymm
+    (congrAdd (congrInst2 C (qr_block (i := Syn.subst (fun i => var i.succ) c) hR hj).andE₁ (.eqRefl _)) (.eqRefl _))
+    (up_at h (fine_lt hc hj))
 
 /-- The lower bound of one cell, `j C(c) ≤ ∑_{i<j} F(c R + i) + j e`, by induction on `j ≤ R`. -/
 abbrev DnInv (F C : PTm 2) (c R x e j : PTm n) : Fm PTm n :=
@@ -125,41 +101,17 @@ abbrev DnInv (F C : PTm 2) (c R x e j : PTm n) : Fm PTm n :=
 theorem cell_dn {F C : PTm 2} {x N R e c : PTm n} (h : Γ ⊢[PRAAx] CellDn F C x N R e)
     (hR : Γ ⊢[PRAAx] R ≐ succ (pred R)) (hc : Γ ⊢[PRAAx] lt c N) :
     Γ ⊢[PRAAx] DnInv F C c R x e R := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift R) ⟶
-      DnInv F C (Syn.shift c) (Syn.shift R) (Syn.shift x) (Syn.shift e) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT, subst_inst2]
-    · refine .impI ?_
-      have z := natEq (sum_zero (Γ := le zero R :: Γ) (offB F) (pairT (c * R) x))
-      ipra_le 0 using rw [z]; ring
-    · refine .impI ?_
-      let Δ : List (Fm PTm (n + 1)) := le (succ (var 0)) (Syn.shift R) ::
-          (le (var 0) (Syn.shift R) ⟶
-            DnInv F C (Syn.shift c) (Syn.shift R) (Syn.shift x) (Syn.shift e) (var 0)) :: Γ.map Fm.shift
-      have hk : Δ ⊢[PRAAx] le (succ (var 0)) (Syn.shift R) := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] DnInv F C (Syn.shift c) (Syn.shift R) (Syn.shift x) (Syn.shift e) (var 0) :=
-        Prf.impE Prf.hyp1 (le_trans (le_succ_self _) hk)
-      have h' : Δ ⊢[PRAAx] CellDn F C (Syn.shift x) (Syn.shift N) (Syn.shift R) (Syn.shift e) := by
-        have a := h.shift
-        rw [Fm.shift, subst_CellDn] at a
-        exact a.wk.wk
-      have hc' : Δ ⊢[PRAAx] lt (Syn.shift c) (Syn.shift N) := by
-        have a := hc.shift
-        simp only [Fm.shift, subst_lt] at a
-        exact a.wk.wk
-      have hR' : Δ ⊢[PRAAx] Syn.shift R ≐ succ (pred (Syn.shift R)) := by
-        have a := hR.shift
-        simp only [Fm.shift, Fm.subst_eq] at a
-        simpa [Syn.shift] using a.wk.wk
-      have hj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift R) := hk
-      have s := dn_at h' (fine_lt hc' hj)
-      have q := natEq (congrInst2 C (Prf.andE₁ (qr_block (i := Syn.shift c) hR' hj)) (.eqRefl (Syn.shift x)))
-      have eS := natEq (sum_succ' (Γ := Δ) (offB F) (var 0) (pairT (Syn.shift c * Syn.shift R) (Syn.shift x)))
-      have eO := natEq (off_at (Γ := Δ) F (Syn.shift c) (Syn.shift R) (var 0) (Syn.shift x))
-      ipra_le sl ih + sl s using rw [eS, eO]; linear_combination q
-  have h2 := Prf.allE R hall
-  simp only [Fm.subst_imp, subst_le, subst_ap2, subst_pairT, subst_inst2, PTm.subst_add, PTm.subst_mul,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
-  exact .impE h2 (le_refl R)
+  ipra_qfind_upto R with
+    (DnInv F C (Syn.shift c) (Syn.shift R) (Syn.shift x) (Syn.shift e) (var 0))
+    (le_QF _ _) [DnInv]
+  · have z := natEq (sum_zero (Γ := Γ) (offB F) (pairT (c * R) x))
+    ipra_le 0 using rw [z]; ring
+  · ipra_step [ih, hj] with [h, hR, hc] using [subst_CellDn]
+    have s := dn_at h (fine_lt hc hj)
+    have q := natEq (congrInst2 C (qr_block (i := Syn.subst (fun i => var i.succ) c) hR hj).andE₁
+      (.eqRefl (Syn.subst (fun i => var i.succ) x)))
+    ipra_le sl ih + sl s using
+      rw [natEq (sum_succ' (offB F) (var 0) _)]; ipra_simps; rw [natEq (off_at F _ _ (var 0) _)]; linear_combination q
 
 /-! ## All cells -/
 
@@ -174,69 +126,25 @@ abbrev LoInv (F C : PTm 2) (x R e k : PTm n) : Fm PTm n :=
 /-- `thm:integral` (`d = 1`), upper half: `∑_{i<NR} F(i) ≤ R ∑_{c<N} C(c) + N R e`. -/
 theorem grid_upper {F C : PTm 2} {x N R e : PTm n} (h : Γ ⊢[PRAAx] CellUp F C x N R e)
     (hR : Γ ⊢[PRAAx] R ≐ succ (pred R)) : Γ ⊢[PRAAx] UpInv F C x R e N := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift N) ⟶
-      UpInv F C (Syn.shift x) (Syn.shift R) (Syn.shift e) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-    · refine .impI ?_
-      have z1 := natEq (fine_zero (Γ := le zero N :: Γ) F R x)
-      have z2 := natEq (sum_zero (Γ := le zero N :: Γ) C x)
-      ipra_le 0 using rw [z1, z2]; ring
-    · refine .impI ?_
-      let Δ : List (Fm PTm (n + 1)) := le (succ (var 0)) (Syn.shift N) ::
-          (le (var 0) (Syn.shift N) ⟶ UpInv F C (Syn.shift x) (Syn.shift R) (Syn.shift e) (var 0)) ::
-          Γ.map Fm.shift
-      have hk : Δ ⊢[PRAAx] le (succ (var 0)) (Syn.shift N) := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] UpInv F C (Syn.shift x) (Syn.shift R) (Syn.shift e) (var 0) :=
-        Prf.impE Prf.hyp1 (le_trans (le_succ_self _) hk)
-      have h' : Δ ⊢[PRAAx] CellUp F C (Syn.shift x) (Syn.shift N) (Syn.shift R) (Syn.shift e) := by
-        have a := h.shift
-        rw [Fm.shift, subst_CellUp] at a
-        exact a.wk.wk
-      have hR' : Δ ⊢[PRAAx] Syn.shift R ≐ succ (pred (Syn.shift R)) := by
-        have a := hR.shift
-        simp only [Fm.shift, Fm.subst_eq] at a
-        simpa [Syn.shift] using a.wk.wk
-      have c := cell_up h' hR' (c := var 0) hk
-      have eS := natEq (fine_succ (Γ := Δ) F (var 0) (Syn.shift R) (Syn.shift x))
-      have eC := natEq (sum_succ' (Γ := Δ) C (var 0) (Syn.shift x))
-      ipra_le sl ih + sl c using rw [eS, eC]; ring
-  have h2 := Prf.allE N hall
-  simp only [Fm.subst_imp, subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] at h2
-  exact .impE h2 (le_refl N)
+  ipra_qfind_upto N with
+    (UpInv F C (Syn.shift x) (Syn.shift R) (Syn.shift e) (var 0)) (le_QF _ _) [UpInv]
+  · have z1 := natEq (fine_zero (Γ := Γ) F R x); have z2 := natEq (sum_zero (Γ := Γ) C x)
+    ipra_le 0 using rw [z1, z2]; ring
+  · ipra_step [ih, hk] with [h, hR] using [subst_CellUp]
+    have c := cell_up h hR (c := var 0) hk
+    ipra_le sl ih + sl c using
+      rw [natEq (fine_succ F (var 0) _ _), natEq (sum_succ' C (var 0) _)]; ipra_simps; ring
 
 /-- `thm:integral` (`d = 1`), lower half: `R ∑_{c<N} C(c) ≤ ∑_{i<NR} F(i) + N R e`. -/
 theorem grid_lower {F C : PTm 2} {x N R e : PTm n} (h : Γ ⊢[PRAAx] CellDn F C x N R e)
     (hR : Γ ⊢[PRAAx] R ≐ succ (pred R)) : Γ ⊢[PRAAx] LoInv F C x R e N := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift N) ⟶
-      LoInv F C (Syn.shift x) (Syn.shift R) (Syn.shift e) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-    · refine .impI ?_
-      have z1 := natEq (fine_zero (Γ := le zero N :: Γ) F R x)
-      have z2 := natEq (sum_zero (Γ := le zero N :: Γ) C x)
-      ipra_le 0 using rw [z1, z2]; ring
-    · refine .impI ?_
-      let Δ : List (Fm PTm (n + 1)) := le (succ (var 0)) (Syn.shift N) ::
-          (le (var 0) (Syn.shift N) ⟶ LoInv F C (Syn.shift x) (Syn.shift R) (Syn.shift e) (var 0)) ::
-          Γ.map Fm.shift
-      have hk : Δ ⊢[PRAAx] le (succ (var 0)) (Syn.shift N) := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] LoInv F C (Syn.shift x) (Syn.shift R) (Syn.shift e) (var 0) :=
-        Prf.impE Prf.hyp1 (le_trans (le_succ_self _) hk)
-      have h' : Δ ⊢[PRAAx] CellDn F C (Syn.shift x) (Syn.shift N) (Syn.shift R) (Syn.shift e) := by
-        have a := h.shift
-        rw [Fm.shift, subst_CellDn] at a
-        exact a.wk.wk
-      have hR' : Δ ⊢[PRAAx] Syn.shift R ≐ succ (pred (Syn.shift R)) := by
-        have a := hR.shift
-        simp only [Fm.shift, Fm.subst_eq] at a
-        simpa [Syn.shift] using a.wk.wk
-      have c := cell_dn h' hR' (c := var 0) hk
-      have eS := natEq (fine_succ (Γ := Δ) F (var 0) (Syn.shift R) (Syn.shift x))
-      have eC := natEq (sum_succ' (Γ := Δ) C (var 0) (Syn.shift x))
-      ipra_le sl ih + sl c using rw [eS, eC]; ring
-  have h2 := Prf.allE N hall
-  simp only [Fm.subst_imp, subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] at h2
-  exact .impE h2 (le_refl N)
+  ipra_qfind_upto N with
+    (LoInv F C (Syn.shift x) (Syn.shift R) (Syn.shift e) (var 0)) (le_QF _ _) [LoInv]
+  · have z1 := natEq (fine_zero (Γ := Γ) F R x); have z2 := natEq (sum_zero (Γ := Γ) C x)
+    ipra_le 0 using rw [z1, z2]; ring
+  · ipra_step [ih, hk] with [h, hR] using [subst_CellDn]
+    have c := cell_dn h hR (c := var 0) hk
+    ipra_le sl ih + sl c using
+      rw [natEq (fine_succ F (var 0) _ _), natEq (sum_succ' C (var 0) _)]; ipra_simps; ring
 
 end LeanProofs.IPRA.Analysis.GridIntegral

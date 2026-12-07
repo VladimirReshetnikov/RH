@@ -127,11 +127,9 @@ private theorem scaled_order_to_natural (f : PR 2) (t z Y : PTm n)
   have hf := GaussianNameArithmetic.multiply_fast constantF f (naturalPoint t) z (constant_regular _) reg
   apply order_from_envelope (productF f) constantF (productData f t z) (naturalPoint (t*Y))
     (scaleCost f t z) hf (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [h' := h] using [subst_realOrder, subst_naturalPoint]
   let Δ := Γ.map Fm.shift
   let sh (x : PTm n) := Syn.shift x
-  have h' : Δ ⊢[PRAAx] realOrder f constantF (sh z) (naturalPoint (sh Y)) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_realOrder, subst_naturalPoint] using h.shift
   simpa only [envelope, Δ, sh, Syn.shift, subst_productData, subst_naturalPoint, subst_scaleCost, PTm.subst_mul] using
     scaled_order_at f (sh t) (sh z) (sh Y) (var 0) (GaussianEuclideanDistanceName.shift_pointCN reg) h'
 

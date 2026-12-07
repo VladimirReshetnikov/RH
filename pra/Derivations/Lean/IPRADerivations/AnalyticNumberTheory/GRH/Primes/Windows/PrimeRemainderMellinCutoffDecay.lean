@@ -43,9 +43,8 @@ private theorem power_exponent_axis_at (j z B a b : PTm n) (h : Γ ⊢[PRAAx] ax
 
 private theorem power_exponent_axis (z B a b : PTm n) (h : Γ ⊢[PRAAx] axis (coefficient z B)) :
     Γ ⊢[PRAAx] realSamples powerExponentF (powerExponentData z B a b) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] axis (coefficient (Syn.shift z) (Syn.shift B)) := by
-    simpa only [Fm.shift,Syn.shift,RationalGaussianEmbedding.subst_axis,GaussianEulerIntegrandName.subst_coefficient] using h.shift
+  ipra_enter with [hs := h] using [RationalGaussianEmbedding.subst_axis,
+    GaussianEulerIntegrandName.subst_coefficient]
   simpa only [realSamples,Syn.shift,GaussianEulerIntegrandName.subst_powerExponentData] using
     power_exponent_axis_at (var 0) (Syn.shift z) (Syn.shift B) (Syn.shift a) (Syn.shift b) hs
 

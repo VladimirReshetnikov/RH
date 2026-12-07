@@ -170,13 +170,12 @@ private theorem inverse_at (P N i : PTm n) :
 
 private theorem forward_matches {P N : PTm n} (h : Γ ⊢[PRAAx] distinct P N) :
     Γ ⊢[PRAAx] rowMatches forwardB (byRank P N) P N (pairT P N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let P' := Syn.shift P
   let N' := Syn.shift N
   let Δ := lt (var 0) N' :: Γ.map Fm.shift
   have distinct' : Γ.map Fm.shift ⊢[PRAAx] distinct P' N' := by
     simpa only [P', N', Fm.shift, Syn.shift, subst_distinct] using h.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
   have e := forward_at (Γ := Δ) P' N' (var 0)
   have ranks := rank_tuple (Γ := Δ) P' N' distinct'.wk
   have bound := range_at (rankVector P' N') N' (var 0) ranks.andE₂.andE₁ hi
@@ -187,13 +186,12 @@ private theorem forward_matches {P N : PTm n} (h : Γ ⊢[PRAAx] distinct P N) :
 
 private theorem inverse_matches {P N : PTm n} (h : Γ ⊢[PRAAx] distinct P N) :
     Γ ⊢[PRAAx] rowMatches inverseB P (byRank P N) N (pairT P N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let P' := Syn.shift P
   let N' := Syn.shift N
   let Δ := lt (var 0) N' :: Γ.map Fm.shift
   have distinct' : Γ.map Fm.shift ⊢[PRAAx] distinct P' N' := by
     simpa only [P', N', Fm.shift, Syn.shift, subst_distinct] using h.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
   have e := inverse_at (Γ := Δ) P' N' (var 0)
   have hit := inverse_rank_at P' distinct'.wk hi
   simpa only [Δ, P', N', Syn.shift, subst_pairT, subst_byRank] using

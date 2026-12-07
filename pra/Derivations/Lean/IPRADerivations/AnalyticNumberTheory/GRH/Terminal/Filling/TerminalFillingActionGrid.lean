@@ -71,7 +71,8 @@ theorem product_dot_of_factors (S V F d R i j : PTm n) (h : Γ ⊢[PRAAx] fillin
   refine (filling_action_mul F d h).eqTrans ?_
   unfold summedFillingAction scalarDot
   refine (GaussianRationalFiniteSum.sum_index_congr actionSummand hr (.eqRefl _)).eqTrans ?_
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hin] with [hs := he] using [subst_entryFactors]
   let S' := Syn.shift S
   let V' := Syn.shift V
   let F' := Syn.shift F
@@ -82,8 +83,6 @@ theorem product_dot_of_factors (S V F d R i j : PTm n) (h : Γ ⊢[PRAAx] fillin
   let K' := fillingRadix F' d'
   let u : PTm (n+1) := var 0
   let Δ := lt u R' :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] entryFactors S' V' F' d' R' i' j' := by
-    simpa only [Δ,S',V',F',d',R',i',j',Fm.shift,Syn.shift,subst_entryFactors] using he.shift.wk
   have factors := factors_at (Γ := Δ) S' V' F' d' R' i' j' u hs Prf.hyp0
   have eq := (separated_read (Γ := Δ) F' d' K' u).eqTrans
     ((qmul_recode_left _ _).eqSymm.eqTrans ((qmul_recode_right _ _).eqSymm.eqTrans

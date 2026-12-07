@@ -67,12 +67,11 @@ private theorem compared_rows (p s t u v q d J b g : PTm n)
     (hv : Γ ⊢[PRAAx] le (quotientClock p q J (b+g) b) v) :
     Γ ⊢[PRAAx] termsDistance rowBody rowBody (succ (count q)) (parameters s u q d J b g)
       (parameters t v q d J b g) (num 8) (unit p) := by
-  refine .allI (.impI ?_)
+  ipra_enter [row]
   let sh (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let H := lt i (sh (succ (count q)))
   let Δ := H :: Γ.map Fm.shift
-  have row : Δ ⊢[PRAAx] H := Prf.hyp0
   have hi : Δ ⊢[PRAAx] lt i (succ (count (sh q))) := by
     simpa only [Δ,H,sh,Syn.shift,PTm.subst_succ,subst_count] using row
   have hq' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
@@ -102,7 +101,7 @@ private theorem compared_rows (p s t u v q d J b g : PTm n)
   have r := distance_congr (row_at (sh s) (sh u) (sh q) (sh d) (sh J) (sh b) (sh g) i).eqSymm
     (row_at (sh t) (sh v) (sh q) (sh d) (sh J) (sh b) (sh g) i).eqSymm
     (by ipra_ring : Δ ⊢[PRAAx] num 4+num 4 ≐ num 8) (.eqRefl _) diff
-  simpa only [Δ,H,i,sh,Syn.shift,subst_parameters,subst_unit,PTm.subst_num,PTm.subst_succ] using r
+  simpa [Δ,H,i,sh,Syn.shift,subst_parameters,subst_unit,PTm.subst_num,PTm.subst_succ] using r
 
 private theorem totient_inverse_bound (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] bounded (reciprocal (naturalPoint (phi q))) one one := by

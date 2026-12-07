@@ -44,10 +44,9 @@ local notation "unitWeight" => (one : PTm 2)
 
 private theorem real_unit_input (f : PR 2) (E y : PTm n) (h : Γ ⊢[PRAAx] realSamples f y) :
     Γ ⊢[PRAAx] realSamples (scaledF f) (stageData E one y) := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
-  have hs : Δ ⊢[PRAAx] realSamples f (Syn.shift y) := by simpa [Δ, Fm.shift, Syn.shift] using h.shift
   have re := real_sample_at f (Syn.shift y) (GaussianNamedNaturalScale.clock p (Syn.shift E)) hs
   have read := (GaussianNamedNaturalScale.sample_one (Γ := Δ) f p (Syn.shift E) (Syn.shift y)).eqTrans
     (GaussianExponentialReference.recode_fixed _ re.andE₁)

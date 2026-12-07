@@ -1,6 +1,7 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Probability.MedianSorted
 import IPRADerivations.Foundations.BoundedReflection
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # The finite-sample replacement breakdown of the median
@@ -145,50 +146,44 @@ theorem dT_at (i t q p : PTm n) :
     (congrInst2 Z (.eqRefl _) (Prf.andE₁ (Prf.andE₂ h))) (congrInst2 X (.eqRefl _) (Prf.andE₂ (Prf.andE₂ h))))
 
 theorem sum_bZ (N t q p : PTm n) : Γ ⊢[PRAAx] ap2 (sumF (bZ Z)) N (pairT t (pairT q p)) ≐ Bc Z N t q := by
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  simp only [shift_pairT]
+  refine sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [_hi]
   exact (bZ_at Z _ _ _ _).eqTrans (below_pt Z _ _ _).eqSymm
 
 theorem sum_aZ (N t q p : PTm n) : Γ ⊢[PRAAx] ap2 (sumF (aZ Z)) N (pairT t (pairT q p)) ≐ Ac Z N t q := by
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  simp only [shift_pairT]
+  refine sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [_hi]
   exact (aZ_at Z _ _ _ _).eqTrans (above_pt Z _ _ _).eqSymm
 
 theorem sum_dT (N t q p : PTm n) : Γ ⊢[PRAAx] ap2 (sumF (dT X Z)) N (pairT t (pairT q p)) ≐ Dc X Z N q p := by
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  simp only [shift_pairT]
+  refine sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [_hi]
   exact (dT_at X Z _ _ _ _).eqTrans (dB_at X Z _ _ _).eqSymm
 
 /-- `B_x(t) ≤ B_z(t) + D`. -/
 theorem below_cmp (N t q p : PTm n) : Γ ⊢[PRAAx] le (Bc X N t p) (Bc Z N t q + Dc X Z N q p) := by
-  have s := sum_le_params (Γ := Γ) (belowB X) (addBody (bZ Z) (dT X Z)) (pairT t p) (pairT t (pairT q p)) N
-    (.allI (.impI (by
-      simp only [shift_pairT]
-      rw [inst2_addBody]
-      exact le_congr (below_pt X _ _ _).eqSymm (congrAdd (bZ_at Z _ _ _ _).eqSymm (dT_at X Z _ _ _ _).eqSymm)
-        (bit_cmp_below _ _ _))))
+  have s : Γ ⊢[PRAAx] le (Bc X N t p) (ap2 (sumF (addBody (bZ Z) (dT X Z))) N (pairT t (pairT q p))) := by
+    refine sum_le_params (belowB X) (addBody (bZ Z) (dT X Z)) (pairT t p) (pairT t (pairT q p)) N ?_
+    ipra_enter [_hi] using [inst2_addBody]
+    exact le_congr (below_pt X _ _ _).eqSymm (congrAdd (bZ_at Z _ _ _ _).eqSymm (dT_at X Z _ _ _ _).eqSymm)
+      (bit_cmp_below _ _ _)
   exact le_congr (.eqRefl _) ((sum_add _ _ _ _).eqTrans (congrAdd (sum_bZ Z _ _ _ _) (sum_dT X Z _ _ _ _))) s
 
 /-- `A_x(t) ≤ A_z(t) + D`. -/
 theorem above_cmp (N t q p : PTm n) : Γ ⊢[PRAAx] le (Ac X N t p) (Ac Z N t q + Dc X Z N q p) := by
-  have s := sum_le_params (Γ := Γ) (aboveB X) (addBody (aZ Z) (dT X Z)) (pairT t p) (pairT t (pairT q p)) N
-    (.allI (.impI (by
-      simp only [shift_pairT]
-      rw [inst2_addBody]
-      exact le_congr (above_pt X _ _ _).eqSymm (congrAdd (aZ_at Z _ _ _ _).eqSymm (dT_at X Z _ _ _ _).eqSymm)
-        (bit_cmp_above _ _ _))))
+  have s : Γ ⊢[PRAAx] le (Ac X N t p) (ap2 (sumF (addBody (aZ Z) (dT X Z))) N (pairT t (pairT q p))) := by
+    refine sum_le_params (aboveB X) (addBody (aZ Z) (dT X Z)) (pairT t p) (pairT t (pairT q p)) N ?_
+    ipra_enter [_hi] using [inst2_addBody]
+    exact le_congr (above_pt X _ _ _).eqSymm (congrAdd (aZ_at Z _ _ _ _).eqSymm (dT_at X Z _ _ _ _).eqSymm)
+      (bit_cmp_above _ _ _)
   exact le_congr (.eqRefl _) ((sum_add _ _ _ _).eqTrans (congrAdd (sum_aZ Z _ _ _ _) (sum_dT X Z _ _ _ _))) s
 
 /-! ## Fewer than half replaced: the median stays bounded -/
 
 /-- The counting contradiction: `N ≤ C_x ≤ C_z + D`, `D ≤ r`, `2 C_z ≤ N` and `2r < N` are inconsistent. -/
 theorem count_contra {N cx cz D r : PTm n} (φ : Fm PTm n) (h1 : Γ ⊢[PRAAx] le N cx) (h2 : Γ ⊢[PRAAx] le cx (cz + D))
-    (h3 : Γ ⊢[PRAAx] le D r) (h4 : Γ ⊢[PRAAx] le (two * cz) N) (h5 : Γ ⊢[PRAAx] lt (two * r) N) : Γ ⊢[PRAAx] φ := by
-  have f1 := natEq (eq_add_of_le h1); have f2 := natEq (eq_add_of_le h2); have f3 := natEq (eq_add_of_le h3)
-  have f4 := natEq (eq_add_of_le h4); have f5 := natEq (eq_add_of_le h5)
-  refine not_succ_le_self N φ (le_of_eq_add (d := two * monus cx N + two * monus (cz + D) cx + two * monus r D +
-    monus N (two * cz) + monus N (succ (two * r))) ?_)
-  ipra_lc 2 * f1 + 2 * f2 + 2 * f3 + f4 + f5
+    (h3 : Γ ⊢[PRAAx] le D r) (h4 : Γ ⊢[PRAAx] le (two * cz) N) (h5 : Γ ⊢[PRAAx] lt (two * r) N) : Γ ⊢[PRAAx] φ :=
+  not_succ_le_self N φ (by ipra_le 2 * sl h1 + 2 * sl h2 + 2 * sl h3 + sl h4 + sl h5)
 
 /-- `thm:breakdown`, bounded half: if at most `r` coordinates of `x` are replaced (`D ≤ r`) and `2r < N`,
 every balance median of the contaminated data lies in `[m, M]` for any bounds `m ≤ x_i ≤ M`. -/
@@ -276,10 +271,7 @@ theorem driven_above {N s H p t : PTm n} (hs : Γ ⊢[PRAAx] le s N) (h2 : Γ �
     refine le_congr (.eqRefl _) (above_pt (zB X) _ _ _).eqSymm (.orE (lt_or_le (var 0) (Syn.shift s)) ?_ (le_zero_of (sg_le Prf.hyp0)))
     ipra_branch hlt with [ht]
     exact le_congr (sg_lt hlt).eqSymm (sg_lt (lt_congr (.eqRefl _) (z_lt X hlt).eqSymm ht)).eqSymm (le_refl _)
-  refine not_succ_le_self N _ (le_of_eq_add (d := monus (two * s) (succ N) +
-    two * monus (Ac (zB X) N t (pairT (pairT s H) p)) s +
-    monus N (two * Ac (zB X) N t (pairT (pairT s H) p))) ?_)
-  ipra_lc 2 * natEq (eq_add_of_le cnt) + natEq (eq_add_of_le hmed.andE₂) + natEq (eq_add_of_le h2)
+  exact not_succ_le_self N _ (by ipra_le 2 * sl cnt + sl hmed.andE₂ + sl h2)
 
 /-- `thm:breakdown`, attained: if at least half the coordinates are replaced by `H` (`N ≤ 2s`) and
 `H` bounds the data, then `H` itself is a balance median of the contaminated data. -/
@@ -300,9 +292,9 @@ theorem driven_med {N s H p : PTm n} (hs : Γ ⊢[PRAAx] le s N) (h2 : Γ ⊢[PR
     · exact le_congr (z_lt X Prf.hyp0).eqSymm (.eqRefl _) (le_refl _)
     · ipra_branch hge with [hi]
       exact le_congr (z_ge X hge).eqSymm (.eqRefl _) (hH.allOpen.wk.wk.impE hi)
-  refine .andI (le_of_eq_add (d := two * monus (ap2 (sumF geB) N s) (Bc (zB X) N H (pairT (pairT s H) p)) +
-    monus (two * s) N) ?_) (le_zero_of ((congrMul (.eqRefl _) hA).eqTrans (mul_zero _)))
-  ipra_lc 2 * natEq (eq_add_of_le sB) - 2 * natEq (count_ge (Γ := Γ) hs) + natEq (eq_add_of_le h2)
+  refine .andI ?_ (le_zero_of ((congrMul (.eqRefl _) hA).eqTrans (mul_zero _)))
+  have ec := natEq (count_ge (Γ := Γ) hs)
+  ipra_le 2 * sl sB + sl h2 using linear_combination -2 * ec
 
 end Driven
 

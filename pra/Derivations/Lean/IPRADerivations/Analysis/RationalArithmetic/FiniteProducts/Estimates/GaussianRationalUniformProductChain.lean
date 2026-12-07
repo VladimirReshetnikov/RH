@@ -1,4 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianRationalProductChain
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Uniform error and radius for a sampled product chain
@@ -42,34 +44,22 @@ private theorem read_radius (A R k : PTm n) :
 private theorem uniform_budget_step (A R k : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (ih : Γ ⊢[PRAAx] le (uniformBudget A R k) (k*A*pw R k)) :
     Γ ⊢[PRAAx] le (uniformBudget A R (succ k)) (succ k*A*pw R (succ k)) := by
-  have step : Γ ⊢[PRAAx] uniformBudget A R (succ k) ≐ A+R*uniformBudget A R k :=
-    (budget_succ errorBody radiusBody k (pairT A R)).eqTrans
-      (congrAdd (read_error A R k) (congrMul (read_radius A R k) (.eqRefl _)))
-  have pay : Γ ⊢[PRAAx] le A (A*pw R (succ k)) :=
-    le_congr (Common.mul_one_right A) (.eqRefl _) (mul_le_mul_left A (pw_one_le hR (succ k)))
-  have same : Γ ⊢[PRAAx] A*pw R (succ k)+R*(k*A*pw R k) ≐ succ k*A*pw R (succ k) := by
-    have p := natEq (pw_succ (Γ := Γ) R k)
-    apply deriveNat
-    ipra_simps
-    rw [p]
-    ring
-  exact le_congr step.eqSymm same (Common.add_le_add pay (mul_le_mul_left R ih))
+  have step := natEq ((budget_succ (Γ := Γ) errorBody radiusBody k (pairT A R)).eqTrans
+    (congrAdd (read_error A R k) (congrMul (read_radius A R k) (.eqRefl _))))
+  have p := natEq (pw_succ (Γ := Γ) R k)
+  have h1 := pw_one_le hR (succ k)
+  ipra_le Groth.ι (Q.mk Γ R) * sl ih + Groth.ι (Q.mk Γ A) * sl h1 using
+    unfold uniformBudget; rw [step, p]; ring
 
 private theorem uniform_budget_le (A R N : PTm n) (hR : Γ ⊢[PRAAx] le one R) :
     Γ ⊢[PRAAx] le (uniformBudget A R N) (N*A*pw R N) := by
-  let As := Syn.shift A
-  let Rs := Syn.shift R
-  let P := le (uniformBudget As Rs (var 0)) (var 0*As*pw Rs (var 0))
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (P := P) (le_QF _ _) ?_ ?_
-    · ipra_ind_simp [P,As,Rs,subst_le,subst_uniformBudget,pw,subst_ap2,Syn.subst_inst_shift]
-      exact le_congr (budget_zero errorBody radiusBody (pairT A R)).eqSymm
-        (by ipra_ring : Γ ⊢[PRAAx] zero ≐ zero*A*pw R zero) (le_refl zero)
-    · ipra_ind_simp [P,As,Rs,subst_le,subst_uniformBudget,pw,subst_ap2,subst_repl_shift]
-      have hRs : Γ.map Fm.shift ⊢[PRAAx] le one Rs := by
-        simpa [Rs,Fm.shift,Syn.shift] using hR.shift
-      exact .impI (uniform_budget_step As Rs (var 0) hRs.wk.wk Prf.hyp1)
-  ipra_simpa_inst [P,As,Rs,subst_le,subst_uniformBudget,PTm.subst_mul,pw,subst_ap2] using atBound
+  ipra_qfind_upto N with
+    (le (uniformBudget (Syn.shift A) (Syn.shift R) (var 0)) (var 0 * Syn.shift A * pw (Syn.shift R) (var 0)))
+    (le_QF _ _) [pw]
+  · ipra_le 0 using
+      unfold uniformBudget; rw [natEq (budget_zero (Γ := Γ) errorBody radiusBody (pairT A R))]; ipra_simps; ring
+  · ipra_step [ih, _hk] with [hR]
+    exact uniform_budget_step _ _ (var 0) hR ih
 
 /-- All sampled edges have error at most A/D and factor radius at most R. -/
 def uniformEdges (X E : PTm 2) (N x y A R D : PTm n) : Fm PTm n := .all
@@ -89,16 +79,12 @@ theorem product_chain_uniform (X E : PTm 2) (N x y A R D : PTm n)
     (h : Γ ⊢[PRAAx] uniformEdges X E N x y A R D) :
     Γ ⊢[PRAAx] distanceBounded (inst2 X N x) (qmul (inst2 X zero x) (qprod E N y)) (N*A*pw R N) D := by
   have chain : Γ ⊢[PRAAx] edges X E errorBody radiusBody N x y (pairT A R) D := by
-    refine .allI (.impI ?_)
-    have opened := Prf.impE h.allOpen.wk Prf.hyp0
-    have err := read_error (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-      (Syn.shift A) (Syn.shift R) (var 0)
-    have cap := read_radius (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-      (Syn.shift A) (Syn.shift R) (var 0)
-    rw [show Syn.shift (pairT A R) = pairT (Syn.shift A) (Syn.shift R) from subst_pairT _ A R]
+    ipra_enter [hk]
+    have opened := h.allOpen.wk.impE hk
+    simp only [Syn.shift] at opened
     exact .andI
-      (distance_congr (.eqRefl _) (.eqRefl _) err.eqSymm (.eqRefl _) opened.andE₁)
-      (bound_congr (.eqRefl _) cap.eqSymm (.eqRefl _) opened.andE₂)
+      (distance_congr (.eqRefl _) (.eqRefl _) (read_error _ _ (var 0)).eqSymm (.eqRefl _) opened.andE₁)
+      (bound_congr (.eqRefl _) (read_radius _ _ (var 0)).eqSymm (.eqRefl _) opened.andE₂)
   exact distance_radius_mono_same hd (uniform_budget_le A R N hR)
     (product_chain X E errorBody radiusBody N x y (pairT A R) D hd hx chain)
 

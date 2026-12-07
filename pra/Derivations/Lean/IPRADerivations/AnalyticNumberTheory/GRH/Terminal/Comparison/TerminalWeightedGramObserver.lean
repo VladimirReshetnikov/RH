@@ -140,18 +140,13 @@ private theorem observed_distance (a : PR 2) (w : PTm 2) (p q b N x R W C z : PT
 theorem name_regular (a : PR 2) (w : PTm 2) (b N x R W C z : PTm n)
     (hb : Γ ⊢[PRAAx] tablesBounded a b N R z) (hc : Γ ⊢[PRAAx] tablesRegular a b N C z)
     (hw : Γ ⊢[PRAAx] weightsBounded w b x W) : Γ ⊢[PRAAx] pointCN (nameF a w) (data b N x (clock b N R W C) z) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hb' := hb, hc' := hc, hw' := hw] using [subst_tablesBounded, subst_tablesRegular,
+    subst_weightsBounded]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (r : PTm n) := Syn.shift (Syn.shift r)
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
   let K := clock (sh b) (sh N) (sh R) (sh W) (sh C)
-  have hb' : Δ ⊢[PRAAx] tablesBounded a (sh b) (sh N) (sh R) (sh z) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_tablesBounded] using hb.shift.shift
-  have hc' : Δ ⊢[PRAAx] tablesRegular a (sh b) (sh N) (sh C) (sh z) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_tablesRegular] using hc.shift.shift
-  have hw' : Δ ⊢[PRAAx] weightsBounded w (sh b) (sh x) (sh W) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_weightsBounded] using hw.shift.shift
   have finite := observed_distance a w p q (sh b) (sh N) (sh x) (sh R) (sh W) (sh C) (sh z) hb' hc' hw'
   simpa only [pointCN, Δ, sh, p, q, K, Syn.shift, subst_data, subst_clock, unit, GaussianEuclideanPointDistance.unit] using
     distance_congr (sample_at a w p (sh b) (sh N) (sh x) K (sh z)).eqSymm

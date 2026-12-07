@@ -98,9 +98,8 @@ theorem ranked_word_digit {b N a i : PTm n} (hb : Γ ⊢[PRAAx] le one b)
     Γ ⊢[PRAAx] coef b (rankedWord b N a) i ≐ entry (byRank (digitRows b N a) N) i := by
   have range : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       lt (entry (Syn.shift (digitRows b N a)) (var 0)) (Syn.shift b)) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi']
     have hb' := Common.pos_of_one_le (Order.shift_one_le hb)
-    have hi' : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
     simpa only [Syn.shift, subst_digitRows] using
       lt_congr (digit_rows_at (Syn.shift b) (Syn.shift a) hi').eqSymm (.eqRefl _)
         (dg_lt hb'.wk (var 0) (Syn.shift a))

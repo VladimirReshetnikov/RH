@@ -66,12 +66,8 @@ private theorem pure_orders_at (p z B w D R a b : PTm n)
 private theorem pure_orders (z B w D R a b : PTm n)
     (h : Γ ⊢[PRAAx] rationalLE (fstT (coefficient z B)) (fstT (coefficient w D))) (ht : Γ ⊢[PRAAx] le b a) :
     Γ ⊢[PRAAx] sampleOrder productF productF (productData z R B a b) (productData w R D a b) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] rationalLE (fstT (coefficient (Syn.shift z) (Syn.shift B)))
-      (fstT (coefficient (Syn.shift w) (Syn.shift D))) := by
-    simpa only [Fm.shift,Syn.shift,RationalArgmin.subst_rationalLE,subst_fstT,GaussianEulerIntegrandName.subst_coefficient] using h.shift
-  have ts : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift b) (Syn.shift a) := by
-    simpa only [Fm.shift,Syn.shift,subst_le] using ht.shift
+  ipra_enter with [hs := h, ts := ht] using [RationalArgmin.subst_rationalLE, subst_fstT,
+    GaussianEulerIntegrandName.subst_coefficient, subst_le]
   simpa only [sampleOrder,Syn.shift,subst_productData] using
     pure_orders_at (var 0) (Syn.shift z) (Syn.shift B) (Syn.shift w) (Syn.shift D)
       (Syn.shift R) (Syn.shift a) (Syn.shift b) hs ts

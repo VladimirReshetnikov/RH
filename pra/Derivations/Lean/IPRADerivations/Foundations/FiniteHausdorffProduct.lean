@@ -1,4 +1,7 @@
 import IPRADerivations.Foundations.FiniteHausdorff
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Actual finite Cartesian products in the sup metric
@@ -30,6 +33,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt' quo_lt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
+
 /-- Quotient/remainder enumerates the literal pair of entries. -/
 def productValue (S S' i : PTm n) : PTm n :=
   pairT (entry S (quo i (length S'))) (entry S' (rem i (length S')))
@@ -54,12 +59,8 @@ theorem product_length (S S' : PTm n) :
 
 theorem product_value_at (S S' i : PTm n) :
     Γ ⊢[PRAAx] inst2 productBody i (pairT S S') ≐ productValue S S' i := by
-  have h := Prf.eqCongr (Γ := Γ) (productValue (var 0) (var 1) (var 2) : PTm 3)
-    (σ := ![fstT (pairT S S'), sndT (pairT S S'), i]) (σ' := ![S,S',i])
-    (fun j => by fin_cases j; exact fst_pair _ _; exact snd_pair _ _; exact .eqRefl _)
-  simpa only [inst2, productBody, subst_productValue, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons] using h
+  ipra_congr (productValue (var 0) (var 1) (var 2) : PTm 3)
+    with [fst_pair S S', snd_pair S S', .eqRefl i] using [inst2, productBody]
 
 /-- Every actual in-range product-list lookup decodes to its component entries. -/
 theorem product_lookup {S S' i : PTm n}
@@ -87,10 +88,9 @@ def pairIndex (T' j l : PTm n) : PTm n := j*length T'+l
 theorem pair_index_range {T T' j l : PTm n}
     (hj : Γ ⊢[PRAAx] lt j (length T)) (hl : Γ ⊢[PRAAx] lt l (length T')) :
     Γ ⊢[PRAAx] lt (pairIndex T' j l) (length (product T T')) := by
-  have first : Γ ⊢[PRAAx] le (succ (j*length T'+l)) (succ j*length T') :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ (le_refl (j*length T')) hl)
-  exact lt_congr (.eqRefl _) (product_length T T').eqSymm
-    (le_trans first (le_mul_mono hj (le_refl (length T'))))
+  unfold pairIndex
+  have e := natEq (product_length (Γ := Γ) T T')
+  ipra_le sl hj * 𝔞 (length T') + sl hl using linear_combination e
 
 /-- Division uniqueness verifies both coordinates of the constructed pair index. -/
 theorem pair_index_decode {T' j l : PTm n} (hT' : Γ ⊢[PRAAx] le one (length T'))
@@ -177,11 +177,7 @@ theorem pair_distance_bound (d e : PR 3) (S S' T T' p a b : PTm n)
 
 theorem distanceTo_congr_point (d : PR 3) {z z' T p : PTm n} (h : Γ ⊢[PRAAx] z ≐ z') :
     Γ ⊢[PRAAx] distanceTo d z T p ≐ distanceTo d z' T p := by
-  have eq := Prf.eqCongr (Γ := Γ) (distanceTo d (var 0) (var 1) (var 2) : PTm 3)
-    (σ := ![z,T,p]) (σ' := ![z',T,p])
-    (fun i => by fin_cases i; exact h; exact .eqRefl _; exact .eqRefl _)
-  simpa only [subst_distanceTo, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using eq
+  ipra_congr (distanceTo d (var 0) (var 1) (var 2) : PTm 3) with [h, .eqRefl T, .eqRefl p]
 
 /-- Every actual product-list point receives its computed pair of neighbors. -/
 theorem product_point_bound (d e : PR 3) (S S' T T' p i : PTm n)
@@ -201,23 +197,8 @@ theorem directed_product (d e : PR 3) (S S' T T' p : PTm n)
     Γ ⊢[PRAAx] le (directed (metric d e) (product S S') (product T T') p)
       (maximum (directed d S T p) (directed e S' T' p)) := by
   apply directed_bound
-  refine .allI (.impI ?_)
-  have s' : Γ.map Fm.shift ⊢[PRAAx] le one (length (Syn.shift S')) := by
-    simpa only [Fm.shift, subst_le, subst_length, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.shift] using hS'.shift
-  have t : Γ.map Fm.shift ⊢[PRAAx] le one (length (Syn.shift T)) := by
-    simpa only [Fm.shift, subst_le, subst_length, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.shift] using hT.shift
-  have t' : Γ.map Fm.shift ⊢[PRAAx] le one (length (Syn.shift T')) := by
-    simpa only [Fm.shift, subst_le, subst_length, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.shift] using hT'.shift
-  have hi : (lt (var 0) (length (Syn.shift (product S S'))) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (length (product (Syn.shift S) (Syn.shift S'))) := by
-    simpa only [Syn.shift, subst_product] using
-      (Prf.hyp0 : (lt (var 0) (length (Syn.shift (product S S'))) :: Γ.map Fm.shift) ⊢[PRAAx] _)
-  have result := product_point_bound d e (Syn.shift S) (Syn.shift S') (Syn.shift T) (Syn.shift T')
-    (Syn.shift p) (var 0) s'.wk t.wk t'.wk hi
-  simpa only [Syn.shift, subst_product, subst_maximum, subst_directed] using result
+  ipra_enter [hi] with [hS', hT, hT']
+  exact product_point_bound d e _ _ _ _ _ (var 0) hS' hT hT' hi
 
 /-- `lem:aggregate-calculus`(3), on the actual Cartesian lists and actual sup metric. -/
 theorem hausdorff_product (d e : PR 3) (S S' T T' p : PTm n)
