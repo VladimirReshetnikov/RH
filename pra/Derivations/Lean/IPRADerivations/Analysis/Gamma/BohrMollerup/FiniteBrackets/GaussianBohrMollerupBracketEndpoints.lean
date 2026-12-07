@@ -58,11 +58,10 @@ theorem row_at (i a b : PTm n) :
 theorem sum_regular (a b N : PTm n) (hs : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] pointCN sumF (sumData a b N) := by
   apply GaussianNamedFiniteSumFamily.regular H rowBody
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h := hs]
   let s (v : PTm n) := Syn.shift v
   let Δ := lt (var 0) (s N)::Γ.map Fm.shift
   let j : PTm (n+1) := var 0
-  have h : Δ ⊢[PRAAx] source (s a) (s b) := by simpa [Δ,s,Fm.shift,Syn.shift] using hs.shift.wk
   have hh := GaussianHarmonicLogarithmName.name_regular (s a+s b*j) (s b)
     (.andI (le_trans h.andE₁ (le_add_right _ _)) h.andE₂)
   have e := row_at (Γ := Δ) j (s a) (s b)

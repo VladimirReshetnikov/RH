@@ -72,9 +72,7 @@ theorem negative_sample_order (q K : PTm n) (hc : Γ ⊢[PRAAx] canonical q) (hb
 
 theorem input_order (f : PR 2) (K x : PTm n) (hi : Γ ⊢[PRAAx] input f K x)
     (hr : Γ ⊢[PRAAx] realSamples f x) : Γ ⊢[PRAAx] sampleOrder constantF f (decayPoint K one) x := by
-  refine .allI ?_
-  have fs : Γ.map Fm.shift ⊢[PRAAx] input f (Syn.shift K) (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using hi.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] realSamples f (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using hr.shift
+  ipra_enter with [fs := hi, rs := hr]
   have order := negative_sample_order (ap2 f (var 0) (Syn.shift x)) (Syn.shift K)
     (real_sample_at f (Syn.shift x) (var 0) rs).andE₁
     (GaussianRadiusExponentialName.bounded_samples_at f (Syn.shift K) (Syn.shift x) (var 0) fs.andE₂)

@@ -152,17 +152,9 @@ theorem exponential_reflects_order (f g : PR 2) (R S x y : PTm n)
     (GaussianNameEquivalence.cross_symm _ _ _ _ (GaussianExponentialRadiusIndependence.same_input_cross f R U x hf fw))
     (GaussianExponentialRadiusIndependence.same_input_cross g S U y hg gw) ord
   apply order_from_envelope _ _ _ _ (num 6) hf.andE₁ hg.andE₁
-  refine .allI ?_
+  ipra_enter with [fw' := fw, gw' := gw, fr' := fr, gr' := gr, fp' := fp, gp' := gp, w := wide]
   let Δ := Γ.map Fm.shift
   let sh (a : PTm n) := Syn.shift a
-  have fw' : Δ ⊢[PRAAx] input f (sh U) (sh x) := by simpa [Δ, sh, Fm.shift, Syn.shift] using fw.shift
-  have gw' : Δ ⊢[PRAAx] input g (sh U) (sh y) := by simpa [Δ, sh, Fm.shift, Syn.shift] using gw.shift
-  have fr' : Δ ⊢[PRAAx] realSamples f (sh x) := by simpa [Δ, sh, Fm.shift, Syn.shift] using fr.shift
-  have gr' : Δ ⊢[PRAAx] realSamples g (sh y) := by simpa [Δ, sh, Fm.shift, Syn.shift] using gr.shift
-  have fp' : Δ ⊢[PRAAx] positiveSamples f (sh x) := by simpa [Δ, sh, Fm.shift, Syn.shift] using fp.shift
-  have gp' : Δ ⊢[PRAAx] positiveSamples g (sh y) := by simpa [Δ, sh, Fm.shift, Syn.shift] using gp.shift
-  have w : Δ ⊢[PRAAx] realOrder (nameF f) (nameF g) (data (sh U) (sh x)) (data (sh U) (sh y)) := by
-    simpa [Δ, sh, Fm.shift, Syn.shift] using wide.shift
   simpa only [GaussianNamedRealOrderEnvelope.envelope, Δ, sh, Syn.shift, GaussianCoefficientNameBounds.subst_unit,
     num, two, one, PTm.subst_succ, PTm.subst_zero] using
     reflect_sample f g (sh U) (sh x) (sh y) (var 0) fw' gw' fr' gr' fp' gp' w

@@ -64,13 +64,11 @@ private theorem margin_at (p : PTm n) :
 theorem gamma_positive (f : PR 2) (x A : PTm n) (h : Γ ⊢[PRAAx] source f x A) :
     Γ ⊢[PRAAx] GaussianNamedRightHalfPlane.source (G f) (gd x A) gammaMargin := by
   refine .andI (GaussianNamedGamma.name_regular f x A h.andE₁) (.andI margin_positive ?_)
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h] using [GaussianNamedGammaPositiveLower.subst_source]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
-  have hs : Δ ⊢[PRAAx] source f (sh x) (sh A) := by
-    simpa only [Fm.shift, Syn.shift, GaussianNamedGammaPositiveLower.subst_source, Δ, sh] using h.shift.shift
   have lower := original_gamma_positive_lower f q (sh x) (sh A) hs
   have widened := RationalValueBounds.upper_one_error (D := unit p) (unit_positive q) (le_refl _) lower
   have result := upper_congr (margin_at p).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) widened
@@ -92,15 +90,11 @@ theorem name_regular (f : PR 2) (x A : PTm n) (h : Γ ⊢[PRAAx] source f x A) :
 private theorem project_rate (f g : PR 2) (x y C D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] independentRate f g x y C D) :
     Γ ⊢[PRAAx] independentRate (axisF f) (axisF g) x y C D := by
-  refine .allI (.allI ?_)
+  ipra_enter with [dh := hD, rh := h] using [one, GaussianNamedInverseRate.subst_independentRate]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
-  have dh : Δ ⊢[PRAAx] le one (sh D) := by
-    simpa [Δ, sh, Fm.shift, Syn.shift, one] using hD.shift.shift
-  have rh : Δ ⊢[PRAAx] independentRate f g (sh x) (sh y) (sh C) (sh D) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, GaussianNamedInverseRate.subst_independentRate] using h.shift.shift
   have raw := rate_at f g (sh x) (sh y) (sh C) (sh D) p q rh
   exact distance_congr (axis_sample_at f p (sh x)).eqSymm (axis_sample_at g q (sh y)).eqSymm
     (.eqRefl _) (.eqRefl _) (projection_distance _ _ _ _ (denominator_positive _ _ _ dh) raw)

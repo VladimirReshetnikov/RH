@@ -53,9 +53,8 @@ def numerator (R A C : PTm n) : PTm n := gain R*(A*A)+sampleBound R*C
 
 theorem exponential_samples (f : PR 2) (R x : PTm n) (hf : Γ ⊢[PRAAx] input f R x) :
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound (nameF f) (data R x) (sampleBound R) := by
-  refine .allI ?_
+  ipra_enter with [h' := hf]
   let sh (t : PTm n) := Syn.shift t
-  have h' : Γ.map Fm.shift ⊢[PRAAx] input f (sh R) (sh x) := by simpa [sh,Fm.shift,Syn.shift] using hf.shift
   simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,sh,GaussianRadiusExponentialName.subst_data,
     GaussianCyclicExponentialSamples.subst_sampleBound] using exponential_bound f (sh R) (sh x) (var 0) h'
 

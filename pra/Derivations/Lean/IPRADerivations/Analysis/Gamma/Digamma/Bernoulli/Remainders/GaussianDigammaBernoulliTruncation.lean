@@ -146,12 +146,11 @@ theorem named_truncation (m : ℕ) (A B : PTm n) (hs : Γ ⊢[PRAAx] source A B)
     Γ ⊢[PRAAx] crossEquivalent (recurrenceF m) orientedF (recurrenceData m A B) (orientedData m A B) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (projectionRadius m+orientedRadius m)
     (recurrence_regular m A B hs) (oriented_regular m A B hs)
-  refine .allI ?_
+  ipra_enter with [h := hs]
   let a := Syn.shift A
   let b := Syn.shift B
   let p : PTm (n+1) := var 0
   let Δ := Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] source a b := by simpa [Δ,a,b,Fm.shift,Syn.shift] using hs.shift
   have hp := unit_positive (Γ := Δ) p
   have e := distance_triangle_same _ _ _ _ _ _ hp (projection_error m p a b h)
     (distance_symmetric _ _ _ _ hp (oriented_error m p a b h))

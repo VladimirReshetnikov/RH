@@ -115,9 +115,7 @@ theorem original_upper_integer_formula (i a b : PTm n) (h : Γ ⊢[PRAAx] source
   apply GaussianNameRingLaws.equivalent_of_envelope upperF formulaF (data i a b) (formulaData i a b) (gain i a b)
     (original_regular_names i a b h).andE₂ (formula_regular i a b)
   unfold GaussianValueNormalizerExtensionality.rawDiagonal
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift a) (Syn.shift b) := by
-    simpa only [Fm.shift, Syn.shift, GaussianEulerIncompleteIntegerDomain.subst_source] using h.shift
+  ipra_enter with [hs := h] using [GaussianEulerIncompleteIntegerDomain.subst_source]
   let j := Syn.shift i
   let x := Syn.shift a
   let y := Syn.shift b

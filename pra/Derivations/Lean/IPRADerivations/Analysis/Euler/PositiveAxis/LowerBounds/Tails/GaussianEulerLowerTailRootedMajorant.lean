@@ -157,22 +157,13 @@ private theorem panel_norm (F : PR 3) (x s N p q k R J L i : PTm n)
   have hs : Γ ⊢[PRAAx] GaussianEulerLowerBlockWeight.source M D U V S P :=
     .andI hD (.andI hU (.andI hV (.andI (unit_positive s) (.andI (right_width i N p q k) hMU))))
   have hRows : Γ ⊢[PRAAx] summandsBounded (offB f) M v ((J+one)*RowNum D U V S L P) (RowDen D V P) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [n' := hN, ord := hpq, ii := hi, w' := hW, m' := hm, r' := hr] using [one,
+      totalWidth, offset, subst_rightBounds]
     let sh (a : PTm n) := Syn.shift a
     let Δ := lt (var 0) (sh M) :: Γ.map Fm.shift
     let j : PTm (n+1) := var 0
-    have n' : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hN.shift.wk
-    have ord : Δ ⊢[PRAAx] le (sh p) (sh q) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hpq.shift.wk
-    have ii : Δ ⊢[PRAAx] lt (sh i) (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hi.shift.wk
     have jj : Δ ⊢[PRAAx] lt j (panelWidth (sh i) (sh N) (sh p) (sh q) (succ (sh k))) := by
       simpa [Δ,j,sh,M,A,panelWidth,offset,Syn.shift] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (sh M))
-    have w' : Δ ⊢[PRAAx] le one (totalWidth (sh N) (sh p) (sh q) (succ (sh k))) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift,totalWidth,offset,one] using hW.shift.wk
-    have m' : Δ ⊢[PRAAx] sampledModulus F (timeNumerator zero (sh N) (sh p) (sh q) (succ (sh k)))
-        (totalWidth (sh N) (sh p) (sh q) (succ (sh k))) (timeDenominator (sh N) (sh q) (succ (sh k)) (sh R)) (sh L) (sh x) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift,totalWidth,offset] using hm.shift.wk
-    have r' : Δ ⊢[PRAAx] rightBounds F (sh x) (sh s) (sh N) (sh p) (sh q) (sh k) (sh R) (sh J) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_rightBounds] using hr.shift.wk
     let u := offset (sh i) (sh N) (sh p) (sh q) (succ (sh k))
     let a := timeNumerator zero (sh N) (sh p) (sh q) (succ (sh k))
     let b := timeDenominator (sh N) (sh q) (succ (sh k)) (sh R)
@@ -209,19 +200,11 @@ theorem original_root_grid_bound (F : PR 3) (x s N p q k R J L : PTm n)
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (unit_positive _) hN
   have hV : Γ ⊢[PRAAx] le one V := positive_product _ _ (positive_product _ _ hD hD) (unit_positive s)
   have rows : Γ ⊢[PRAAx] summandsBounded g N d U V := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [n' := hN, ord := hpq, w' := hW, m' := hm, r' := hr] using [one, totalWidth,
+      offset, subst_rightBounds]
     let sh (a : PTm n) := Syn.shift a
     let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
     let i : PTm (n+1) := var 0
-    have n' : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hN.shift.wk
-    have ord : Δ ⊢[PRAAx] le (sh p) (sh q) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hpq.shift.wk
-    have w' : Δ ⊢[PRAAx] le one (totalWidth (sh N) (sh p) (sh q) (succ (sh k))) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift,totalWidth,offset,one] using hW.shift.wk
-    have m' : Δ ⊢[PRAAx] sampledModulus F (timeNumerator zero (sh N) (sh p) (sh q) (succ (sh k)))
-        (totalWidth (sh N) (sh p) (sh q) (succ (sh k))) (timeDenominator (sh N) (sh q) (succ (sh k)) (sh R)) (sh L) (sh x) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift,totalWidth,offset] using hm.shift.wk
-    have r' : Δ ⊢[PRAAx] rightBounds F (sh x) (sh s) (sh N) (sh p) (sh q) (sh k) (sh R) (sh J) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_rightBounds] using hr.shift.wk
     let e := cutData (sh N) (sh p) (sh q) (succ (sh k))
     let y := gridData (sh s) (sh N) (sh p) (sh q) (sh k) (sh R) (sh x)
     let w := weightedPoint (sh N) (sh p) (sh q) (sh k) (sh R)

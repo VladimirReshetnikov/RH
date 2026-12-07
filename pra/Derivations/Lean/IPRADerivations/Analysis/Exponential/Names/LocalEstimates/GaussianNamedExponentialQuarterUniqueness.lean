@@ -96,10 +96,8 @@ private theorem quarter_at (f : PR 2) (x C p : PTm n) (h : Γ ⊢[PRAAx] lateRad
 
 private theorem late_quarter (f : PR 2) (x C : PTm n) (h : Γ ⊢[PRAAx] lateRadius f x C) :
     Γ ⊢[PRAAx] lateSmall (H (H f)) (hd (H f) (hd f x)) C := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h' := h] using [subst_lateRadius]
   let Δ := le (Syn.shift C) (var 0) :: Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] lateRadius f (Syn.shift x) (Syn.shift C) := by
-    simpa only [Fm.shift,Syn.shift,subst_lateRadius,Δ] using h.shift.wk
   simpa only [lateSmall,Syn.shift,GaussianNamedHalfCore.subst_data,LeanProofs.IPRA.PTm.subst_num,Δ] using
     quarter_at f (Syn.shift x) (Syn.shift C) (var 0) h' Prf.hyp0
 

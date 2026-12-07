@@ -239,11 +239,7 @@ theorem log_comparison (a c b D : PTm n) (ha : Γ ⊢[PRAAx] source a b)
     Γ ⊢[PRAAx] realOrder sumF sumF (innerData a c b D) (outerData a c b D) := by
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  refine .allI (.allI ?_)
-  have ha' : Δ ⊢[PRAAx] source (sh a) (sh b) := by simpa [Δ,sh,Fm.shift,Syn.shift] using ha.shift.shift
-  have hc' : Δ ⊢[PRAAx] source (sh c) (sh b) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hc.shift.shift
-  have ac' : Δ ⊢[PRAAx] le (sh a) (sh c) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hac.shift.shift
-  have d' : Δ ⊢[PRAAx] le one (sh D) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hD.shift.shift
+  ipra_enter with [ha' := ha, hc' := hc, ac' := hac, d' := hD] using [sh]
   simpa only [realOrder,sh,Syn.shift,subst_innerData,subst_outerData] using log_comparison_at (var 1) (var 0) _ _ _ _ ha' hc' ac' d'
 
 end LeanProofs.IPRA.Analysis.GaussianGammaDigammaConvexComparison

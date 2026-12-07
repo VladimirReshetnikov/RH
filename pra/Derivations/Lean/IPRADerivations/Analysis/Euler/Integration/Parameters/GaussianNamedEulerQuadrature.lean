@@ -300,9 +300,7 @@ theorem independent_observations (f : PR 2) (p q x A : PTm n) (h : Γ ⊢[PRAAx]
 theorem original_named_Euler_integral_is_Gamma (f : PR 2) (x A : PTm n) (h : Γ ⊢[PRAAx] source f x A) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) (GaussianNamedGamma.nameF f)
       (GaussianNamedGamma.data x A) (GaussianNamedGamma.data x A) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source f (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift A)) := by
-    simpa only [Fm.shift,Syn.shift,GaussianNamedRightHalfPlane.subst_source] using h.shift.shift
+  ipra_enter with [hs := h] using [GaussianNamedRightHalfPlane.subst_source]
   simpa only [Syn.shift,GaussianNamedGamma.subst_data] using
     independent_observations f (var 1) (var 0) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift A)) hs
 

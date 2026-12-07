@@ -70,13 +70,11 @@ theorem row_third_lower (f : PTm 2) (J : Jet) (x y S N H A E i : PTm n)
 theorem third_lower (f : PTm 2) (J : Jet) (x y S N H A E : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (h : Γ ⊢[PRAAx] source f J x y S N H A E) :
     Γ ⊢[PRAAx] cyclicThirdLower f x S N (error A E) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := hS] using [subst_le, one, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero]
   let sh (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] le one (sh S) := by
-    simpa only [Δ,sh,Syn.shift,Fm.shift,subst_le,one,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hS.shift.wk
   have rowAt : Δ ⊢[PRAAx] row f J (sh x) (sh y) (sh S) (sh N) (sh H) (sh A) (sh E) i :=
     .impE h.allOpen.wk Prf.hyp0
   simpa only [Δ,i,sh,error,SignedCubicTaylorGrid.error,GaussianSignedObservationGrid.data,

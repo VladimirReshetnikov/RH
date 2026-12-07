@@ -43,13 +43,11 @@ theorem returned_rescale (z B t N : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (ht : Γ ⊢[PRAAx] le one t) :
     Γ ⊢[PRAAx] run (scale t z) (B*t) N ≐ run z B N := by
   have rows : Γ ⊢[PRAAx] termsEqual factorBody factorBody N (data (scale t z) (B*t)) (data z B) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hb := hB, hu := ht] using [one]
     let Z := Syn.shift z
     let E := Syn.shift B
     let T := Syn.shift t
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have hb : Δ ⊢[PRAAx] le one E := by simpa [Δ,E,Fm.shift,Syn.shift,one] using hB.shift.wk
-    have hu : Δ ⊢[PRAAx] le one T := by simpa [Δ,T,Fm.shift,Syn.shift,one] using ht.shift.wk
     have step := (factor_at (Γ := Δ) (var 0) (scale T Z) (E*T)).eqTrans
       ((factor_rescale (var 0) Z E T hb hu).eqTrans (factor_at (var 0) Z E).eqSymm)
     simpa [termsEqual,Δ,Z,E,T,Syn.shift] using step

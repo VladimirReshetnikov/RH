@@ -97,13 +97,9 @@ theorem named_lower (initial : PR 2) (demand : PR 3) (m : ℕ) (A B x cost : PTm
     (base : Γ ⊢[PRAAx] agreement initial demand A B x cost) :
     Γ ⊢[PRAAx] realOrder constantF (nameF initial m) (floorPoint m A B) (nameData m A B x) := by
   apply order_from_envelope _ _ _ _ (radius m B cost) (constant_regular _) (name_regular initial m A B x hx)
-  refine .allI ?_
+  ipra_enter with [hS := hs, hX := hx, hB := base]
   let sh (t : PTm n) := Syn.shift t
   let Δ := Γ.map Fm.shift
-  have hS : Δ ⊢[PRAAx] source (sh A) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift
-  have hX : Δ ⊢[PRAAx] pointCN initial (sh x) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hx.shift
-  have hB : Δ ⊢[PRAAx] agreement initial demand (sh A) (sh B) (sh x) (sh cost) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using base.shift
   simpa [envelope,Δ,sh,Syn.shift] using approximate_lower initial demand m (var 0) (sh A) (sh B) (sh x) (sh cost) hS hX hB
 
 theorem floor_strict (m : ℕ) (A B : PTm n) (hA : Γ ⊢[PRAAx] le one A) :

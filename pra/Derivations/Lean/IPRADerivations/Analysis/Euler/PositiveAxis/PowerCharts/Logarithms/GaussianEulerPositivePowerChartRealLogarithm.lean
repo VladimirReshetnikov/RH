@@ -80,9 +80,7 @@ theorem sample_bound (p e f d h Q S E T a b : PTm n)
 
 theorem real_samples (e f d h a b : PTm n) (hf : Γ ⊢[PRAAx] le one f) :
     Γ ⊢[PRAAx] axisSamples logarithmF (logarithmData e f d h a b) := by
-  refine .allI ?_
-  have fs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift f) := by
-    simpa [Fm.shift,Syn.shift,one] using hf.shift
+  ipra_enter with [fs := hf] using [one]
   simpa only [axisSamples,GaussianEulerPositivePowerChartLogarithm.subst_logarithmData,Syn.shift] using
     sample_real (var 0) (Syn.shift e) (Syn.shift f) (Syn.shift d) (Syn.shift h) (Syn.shift a) (Syn.shift b) fs
 

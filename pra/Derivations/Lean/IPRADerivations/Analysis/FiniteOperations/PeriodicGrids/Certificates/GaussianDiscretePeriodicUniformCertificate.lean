@@ -71,7 +71,8 @@ def source (f g h j : PTm 2) (x N U : PTm n) : Fm PTm n :=
 theorem metric_certificate (f g h j : PTm 2) (x N U : PTm n)
     (src : Γ ⊢[PRAAx] source f g h j x N U) :
     Γ ⊢[PRAAx] GaussianDiscretePeriodicMetricCertificate.source f g h j x N U := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [a := src.andE₁, b := src.andE₂.andE₁, c := src.andE₂.andE₂.andE₁,
+    d := src.andE₂.andE₂.andE₂.andE₁] using [subst_derivative, subst_window, subst_third_floor]
   let sh (z : PTm n) := Syn.shift z
   let X := sh x
   let V := sh N
@@ -81,14 +82,6 @@ theorem metric_certificate (f g h j : PTm 2) (x N U : PTm n)
   let K := SignedDiscreteThirdDerivativeEstimate.window X (i*width X)
   let L := window X V
   have fit : Δ ⊢[PRAAx] le K L := local_window_le X V i Prf.hyp0
-  have a : Δ ⊢[PRAAx] derivative f g X L U' := by
-    simpa only [Δ,X,V,U',L,sh,Fm.shift,Syn.shift,subst_derivative,subst_window] using src.andE₁.shift.wk
-  have b : Δ ⊢[PRAAx] derivative g h X L U' := by
-    simpa only [Δ,X,V,U',L,sh,Fm.shift,Syn.shift,subst_derivative,subst_window] using src.andE₂.andE₁.shift.wk
-  have c : Δ ⊢[PRAAx] derivative h j X L U' := by
-    simpa only [Δ,X,V,U',L,sh,Fm.shift,Syn.shift,subst_derivative,subst_window] using src.andE₂.andE₂.andE₁.shift.wk
-  have d : Δ ⊢[PRAAx] GaussianDiscretePeriodicThirdFloor.source j X L U' := by
-    simpa only [Δ,X,V,U',L,sh,Fm.shift,Syn.shift,subst_third_floor,subst_window] using src.andE₂.andE₂.andE₂.andE₁.shift.wk
   have wrap : Δ ⊢[PRAAx] wrapping f X V i U' :=
     .impE src.andE₂.andE₂.andE₂.andE₂.allOpen.wk Prf.hyp0
   exact .andI (derivative_restrict f g X K L U' fit a)

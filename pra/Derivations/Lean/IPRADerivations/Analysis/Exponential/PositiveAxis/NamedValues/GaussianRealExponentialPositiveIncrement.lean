@@ -48,10 +48,8 @@ theorem retimed_at (f : PR 2) (p x : PTm n) (hr : Γ ⊢[PRAAx] realSamples f x)
 
 theorem retimed_cross (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x)
     (hr : Γ ⊢[PRAAx] realSamples f x) : Γ ⊢[PRAAx] crossEquivalent f (retimedF f) x (retimedData x) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [fs := hf, rs := hr]
   let sh (u : PTm n) := Syn.shift (Syn.shift u)
-  have fs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN f (sh x) := by simpa [Fm.shift,Syn.shift,sh] using hf.shift.shift
-  have rs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] realSamples f (sh x) := by simpa [Fm.shift,Syn.shift,sh] using hr.shift.shift
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
   let t := GaussianFastValueCut.exponent two q
@@ -100,21 +98,16 @@ theorem exponential_order (f g : PR 2) (R S x y : PTm n)
   have lwide := GaussianExponentialRadiusIndependence.input_widen F U V X ri (le_add_right U S)
   have rwide := GaussianExponentialRadiusIndependence.input_widen G S V Y si (le_add_left S U)
   have freal : Γ ⊢[PRAAx] realSamples F X := by
-    refine .allI ?_
-    have rs : Γ.map Fm.shift ⊢[PRAAx] realSamples f (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using fr.shift
+    ipra_enter with [rs := fr]
     have read := retimed_at f (var 0) (Syn.shift x) rs
     simpa only [realSamples,Syn.shift,subst_retimedData,X,F] using
       Prf.andI (GaussianRationalHorner.canonical_congr read (real_sample_at f (Syn.shift x) _ rs).andE₁)
         (RationalGaussianEmbedding.axis_congr read.eqSymm (real_sample_at f (Syn.shift x) _ rs).andE₂)
   have greal : Γ ⊢[PRAAx] realSamples G Y := by
-    refine .allI ?_
-    have fs : Γ.map Fm.shift ⊢[PRAAx] realSamples f (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using fr.shift
-    have gs : Γ.map Fm.shift ⊢[PRAAx] realSamples g (Syn.shift y) := by simpa [Fm.shift,Syn.shift] using gr.shift
+    ipra_enter with [fs := fr, gs := gr]
     simpa only [realSamples,Syn.shift,GaussianNameArithmetic.subst_addData,G,Y] using sum_real_at f g (var 0) (Syn.shift x) (Syn.shift y) fs gs
   have ordered : Γ ⊢[PRAAx] sampleOrder F G X Y := by
-    refine .allI ?_
-    have fs : Γ.map Fm.shift ⊢[PRAAx] realSamples f (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using fr.shift
-    have gs : Γ.map Fm.shift ⊢[PRAAx] positiveSamples g (Syn.shift y) := by simpa [Fm.shift,Syn.shift] using gp.shift
+    ipra_enter with [fs := fr, gs := gp]
     simpa only [sampleOrder,Syn.shift,subst_retimedData,GaussianNameArithmetic.subst_addData,F,G,X,Y] using
       input_sample_order f g (var 0) (Syn.shift x) (Syn.shift y) fs gs
   have exactOrder := GaussianSignedNameExponentialOrder.original_signed_name_order F G V X Y lwide rwide freal greal ordered

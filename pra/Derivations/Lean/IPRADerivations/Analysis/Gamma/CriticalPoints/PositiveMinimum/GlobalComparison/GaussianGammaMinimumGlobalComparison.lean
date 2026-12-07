@@ -159,17 +159,14 @@ theorem log_order_of_native (f : PR 2) (x y A C : PTm n)
     Γ ⊢[PRAAx] realOrder (nameF locationF) (nameF f) (data x one) (data y A) := by
   apply order_from_envelope _ _ _ _ (C+num 78)
     (name_regular locationF x one (named_real_source x)) (name_regular f y A hs)
-  refine .allI ?_
+  ipra_enter with [h := hs, nat := hn] using [GaussianNamedGammaPositiveLower.subst_source,
+    subst_nativeComparison]
   let Δ := Γ.map Fm.shift
   let X := Syn.shift x
   let Y := Syn.shift y
   let B := Syn.shift A
   let K := Syn.shift C
   let p : PTm (n+1) := var 0
-  have h : Δ ⊢[PRAAx] source f Y B := by
-    simpa only [Δ, Y, B, Fm.shift, Syn.shift, GaussianNamedGammaPositiveLower.subst_source] using hs.shift
-  have nat : Δ ⊢[PRAAx] nativeComparison f X Y B K := by
-    simpa only [Δ, X, Y, B, K, Fm.shift, Syn.shift, subst_nativeComparison] using hn.shift
   simpa only [envelope, GaussianGammaMinimumFreeze.subst_data, Syn.shift, X, Y, B, K, p,
     PTm.subst_add, PTm.subst_num, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
     observation_bound f p X Y B K h (native_at f p X Y B K nat)

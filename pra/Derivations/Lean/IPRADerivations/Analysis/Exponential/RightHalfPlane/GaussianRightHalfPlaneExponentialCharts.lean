@@ -146,13 +146,12 @@ private theorem constant_conjugate (A B D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     Γ ⊢[PRAAx] crossEquivalent (C constantF) constantF (point A B D) (negativePoint A B D) := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (GaussianNameConjugation.regular _ _ (constant_regular _)) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [hd := hD]
   let Δ := Γ.map Fm.shift
   let a := Syn.shift A
   let b := Syn.shift B
   let d := Syn.shift D
   let p : PTm (n+1) := var 0
-  have hd : Δ ⊢[PRAAx] le one d := by simpa [Fm.shift,Syn.shift,Δ,d] using hD.shift
   have e := (GaussianNameConjugation.sample_at (Γ := Δ) constantF p (point a b d)).eqTrans
     (GaussianRationalConjugation.point_congr (constant_at p (point a b d)))
   simpa [GaussianNameConjugation.pointwiseEqual,Syn.shift,point,negativePoint,Δ,a,b,d,p] using

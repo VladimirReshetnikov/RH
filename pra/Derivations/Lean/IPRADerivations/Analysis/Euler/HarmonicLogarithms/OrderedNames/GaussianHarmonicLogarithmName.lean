@@ -126,8 +126,7 @@ theorem real_samples (a b : PTm n) : Γ ⊢[PRAAx] GaussianSignedNameExponential
 
 theorem below_one_samples (a b : PTm n) (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx]
     GaussianNamedPositiveExponentialOrder.sampleOrder nameF GaussianGammaCanonicalExponent.constantF (data a b) qzero := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift a) (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   have er := (congrFst (GaussianGammaCanonicalExponent.constant_at (Γ := Γ.map Fm.shift) (var 0) (qzero : PTm (n+1)))).eqTrans
     RationalGaussianRealPart.real_zero
   simpa only [GaussianNamedPositiveExponentialOrder.sampleOrder,Syn.shift,subst_data,GaussianRationalHorner.subst_qzero,sample] using
@@ -136,8 +135,7 @@ theorem below_one_samples (a b : PTm n) (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAA
 
 theorem above_one_samples (a b : PTm n) (h : Γ ⊢[PRAAx] le b a) : Γ ⊢[PRAAx]
     GaussianNamedPositiveExponentialOrder.sampleOrder GaussianGammaCanonicalExponent.constantF nameF qzero (data a b) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift b) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   have er := (congrFst (GaussianGammaCanonicalExponent.constant_at (Γ := Γ.map Fm.shift) (var 0) (qzero : PTm (n+1)))).eqTrans
     RationalGaussianRealPart.real_zero
   simpa only [GaussianNamedPositiveExponentialOrder.sampleOrder,Syn.shift,subst_data,GaussianRationalHorner.subst_qzero,sample] using

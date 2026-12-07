@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Taylor.GaussianPolynomialPerturbation
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianProductNorm
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Finite root-product stability for Gaussian integer presentations
@@ -53,10 +54,8 @@ theorem difference_norm_symmetric (a b : PTm n) : Γ ⊢[PRAAx]
 
 theorem coefficient_errors_reverse (F G N δ : PTm n)
     (h : Γ ⊢[PRAAx] coefficientErrors F G N δ) : Γ ⊢[PRAAx] coefficientErrors G F N δ := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [errors := h] using [GaussianPolynomialPerturbation.subst_coefficientErrors]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have errors : Δ ⊢[PRAAx] coefficientErrors (Syn.shift F) (Syn.shift G) (Syn.shift N) (Syn.shift δ) := by
-    simpa only [Δ,Fm.shift,GaussianPolynomialPerturbation.subst_coefficientErrors,Syn.shift] using h.shift.wk
   have point := GaussianPolynomialPerturbation.coefficient_error_at _ _ _ _ (var 0) errors Prf.hyp0
   exact le_congr (difference_norm_symmetric _ _) (.eqRefl _) point
 
@@ -166,11 +165,8 @@ theorem direction_hit (S T N R δ A B i : PTm n)
 
 theorem directed_cover (S T N R δ A B : PTm n)
     (h : Γ ⊢[PRAAx] directionInput S T N R δ A B) : Γ ⊢[PRAAx] cover S T A B := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [input := h] using [subst_directionInput]
   let Δ := lt (var 0) (length (Syn.shift S)) :: Γ.map Fm.shift
-  have input : Δ ⊢[PRAAx] directionInput (Syn.shift S) (Syn.shift T) (Syn.shift N)
-      (Syn.shift R) (Syn.shift δ) (Syn.shift A) (Syn.shift B) := by
-    simpa only [Δ,Fm.shift,subst_directionInput,Syn.shift] using h.shift.wk
   have hit := direction_hit _ _ _ _ _ _ _ (var 0) input Prf.hyp0
   simpa only [Δ,Foundations.FiniteHausdorff.hit,Syn.shift,subst_entry,PTm.subst_mul,
     Syn.subst_var,Syn.shift_var,Fin.succ_zero_eq_one] using hit

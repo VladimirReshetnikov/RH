@@ -49,9 +49,7 @@ theorem original_point_envelope (p z R B N : PTm n) (h : Γ ⊢[PRAAx] source z 
 
 theorem original_raw_envelope (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) : Γ ⊢[PRAAx]
     rawEnvelope pointF (GaussianGammaCanonicalTailName.data z R B N) (R*R) N one := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [rawEnvelope,point,Syn.shift,GaussianGammaCanonicalTailName.subst_data,PTm.subst_mul,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     original_point_envelope (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hs

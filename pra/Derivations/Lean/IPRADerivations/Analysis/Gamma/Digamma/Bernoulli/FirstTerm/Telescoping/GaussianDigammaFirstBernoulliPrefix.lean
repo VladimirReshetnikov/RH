@@ -73,7 +73,7 @@ theorem prefix_error (A B Q L : PTm n) (hs : Γ ⊢[PRAAx] source A B) (hQ : Γ 
   let x := data A B (B*Q)
   let y := data A B Q
   have rows : Γ ⊢[PRAAx] termsDistance f refBody L x y (coefficient (index A B L) B) Q := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [s := hs, hq := hQ]
     let sh (v : PTm n) := Syn.shift v
     let a := sh A
     let b := sh B
@@ -81,8 +81,6 @@ theorem prefix_error (A B Q L : PTm n) (hs : Γ ⊢[PRAAx] source A B) (hQ : Γ 
     let j := sh L
     let i : PTm (n+1) := var 0
     let Δ := lt i j :: Γ.map Fm.shift
-    have s : Δ ⊢[PRAAx] source a b := by simpa [Δ,sh,a,b,Fm.shift,Syn.shift] using hs.shift.wk
-    have hq : Δ ⊢[PRAAx] le one q := by simpa [Δ,sh,q,Fm.shift,Syn.shift] using hQ.shift.wk
     have hi : Δ ⊢[PRAAx] lt i j := Prf.hyp0
     have e : Δ ⊢[PRAAx] inst2 f i (data a b (b*q)) ≐ embed (panel 0 two (index a b i) b (b*q) zero) := by
       have read := embed_congr ((panel_at (Γ := Δ) 0 2 a b (b*q) i).eqTrans (panel_at_base a b (b*q) i))

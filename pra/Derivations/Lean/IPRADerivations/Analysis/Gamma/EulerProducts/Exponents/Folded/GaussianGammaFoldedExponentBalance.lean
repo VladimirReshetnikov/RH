@@ -182,9 +182,7 @@ ipra_subst logExponentData
 theorem balanced_exponents (z B N : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     crossEquivalent sumF logExponentF (sumData z B N) (logExponentData z B N) := by
   apply equivalent_of_envelope _ _ _ _ (sumBudget z B N) (sum_fast z B N hN) (log_exponent_regular z B N hN)
-  refine .allI ?_
-  have h : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by
-    simpa only [Fm.shift, Syn.shift, subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hN.shift
+  ipra_enter with [h := hN] using [subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal, Syn.shift, subst_sumData, subst_logExponentData,
     subst_sumBudget, GaussianCoefficientNameBounds.unit, GaussianEuclideanPointDistance.unit] using
     balance_at (var 0) (Syn.shift z) (Syn.shift B) (Syn.shift N) h

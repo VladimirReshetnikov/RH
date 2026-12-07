@@ -118,14 +118,12 @@ theorem column_group (z B m r K : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ 
   let Q := pairT m (pairT (scale m z) B)
   let W := pairT (shiftedNumerator z B m r) (B*m)
   have same : Γ ⊢[PRAAx] termsEqual (rowBody v) (scaledBody linearBody) K (pairT r Q) (pairT (naturalPoint m) W) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hb := hB, hM := hm] using [one]
     let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
     let a := Syn.shift z
     let b := Syn.shift B
     let M := Syn.shift m
     let j := Syn.shift r
-    have hb : Δ ⊢[PRAAx] le one b := by simpa [Δ,b,Fm.shift,Syn.shift,one] using hB.shift.wk
-    have hM : Δ ⊢[PRAAx] le one M := by simpa [Δ,M,Fm.shift,Syn.shift,one] using hm.shift.wk
     have entry : Δ ⊢[PRAAx] inst3 v j (var 0) (pairT M (pairT (scale M a) b)) ≐
         inst2 linearBody (M*var 0+j) (pairT (scale M a) b) := by
       dsimp only [v]
@@ -145,14 +143,12 @@ theorem denominator_grouping (z B m K : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm
   let c := power (naturalPoint m) K
   have same : Γ ⊢[PRAAx] termsEqual (rectangleBody (swap t)) (scaledBody shiftedBody) m (pairT K Q)
       (pairT c (shiftedData z B m K)) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hb := hB, hM := hm] using [one]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let a := Syn.shift z
     let b := Syn.shift B
     let M := Syn.shift m
     let L := Syn.shift K
-    have hb : Δ ⊢[PRAAx] le one b := by simpa [Δ,b,Fm.shift,Syn.shift,one] using hB.shift.wk
-    have hM : Δ ⊢[PRAAx] le one M := by simpa [Δ,M,Fm.shift,Syn.shift,one] using hm.shift.wk
     have e := (rectangle_at (Γ := Δ) (swap t) (var 0) L (pairT M (pairT (scale M a) b))).eqTrans
       (column_group a b M (var 0) L hb hM)
     have f := (scaled_at (Γ := Δ) shiftedBody (var 0) (power (naturalPoint M) L) (shiftedData a b M L)).eqTrans

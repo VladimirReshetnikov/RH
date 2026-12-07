@@ -62,9 +62,7 @@ theorem sample_disk (f : PR 2) (R p x : PTm n) (h : Γ ⊢[PRAAx] input f R x) :
 
 private theorem sample_disks (f : PR 2) (R x : PTm n) (h : Γ ⊢[PRAAx] input f R x) :
     Γ ⊢[PRAAx] smallSamples (nameF f) (data R x) (disk R) one := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input f (Syn.shift R) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [smallSamples,Syn.shift,GaussianRadiusExponentialName.subst_data,subst_disk,one,
     ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using
     sample_disk f (Syn.shift R) (var 0) (Syn.shift x) hs

@@ -65,9 +65,7 @@ theorem input_real_samples (e f Q a b : PTm n) (hf : Γ ⊢[PRAAx] le one f) : �
 
 theorem input_positive_samples (e f Q a b : PTm n) (hf : Γ ⊢[PRAAx] le one f) (ht : Γ ⊢[PRAAx] le b a) : Γ ⊢[PRAAx]
     positiveSamples inputF (inputData e f Q a b) := by
-  refine .allI ?_
-  have fs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift f) := by simpa [Fm.shift,Syn.shift,one] using hf.shift
-  have ts : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift b) (Syn.shift a) := by simpa [Fm.shift,Syn.shift] using ht.shift
+  ipra_enter with [fs := hf, ts := ht] using [one]
   let p : PTm (n+1) := var 0
   let t := GaussianBoundedConstantProductName.clock p (Syn.shift Q)
   have pos := GaussianPositiveRealArithmetic.positive_multiply (fraction (Syn.shift e) (Syn.shift f))

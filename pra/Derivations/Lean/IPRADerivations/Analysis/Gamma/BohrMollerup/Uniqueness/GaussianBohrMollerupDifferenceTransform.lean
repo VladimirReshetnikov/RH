@@ -53,17 +53,13 @@ theorem exchange (F G H I : PR 2) (x y z w : PTm n)
   apply equivalent_of_envelope _ _ _ _ (num 36)
     (name_regular _ _ _ _ (name_regular _ _ _ _ hx hy) (name_regular _ _ _ _ hz hw))
     (name_regular _ _ _ _ (name_regular _ _ _ _ hx hz) (name_regular _ _ _ _ hy hw))
-  refine .allI ?_
+  ipra_enter with [hX := hx, hY := hy, hZ := hz, hW := hw]
   let Δ := Γ.map Fm.shift
   let X := Syn.shift x
   let Y := Syn.shift y
   let Z := Syn.shift z
   let W := Syn.shift w
   let p : PTm (n+1) := var 0
-  have hX : Δ ⊢[PRAAx] pointCN F X := by simpa [Δ,X,Fm.shift,Syn.shift] using hx.shift
-  have hY : Δ ⊢[PRAAx] pointCN G Y := by simpa [Δ,Y,Fm.shift,Syn.shift] using hy.shift
-  have hZ : Δ ⊢[PRAAx] pointCN H Z := by simpa [Δ,Z,Fm.shift,Syn.shift] using hz.shift
-  have hW : Δ ⊢[PRAAx] pointCN I W := by simpa [Δ,W,Fm.shift,Syn.shift] using hw.shift
   have a := distance_congr (.eqRefl _) (raw_exchange _ _ _ _) (.eqRefl _) (.eqRefl _)
     (double_error F G H I X Y Z W p hX hY hZ hW)
   have b := distance_symmetric _ _ _ _ (unit_positive p) (double_error F H G I X Z Y W p hX hZ hY hW)
@@ -106,12 +102,10 @@ theorem scaled_difference (F G : PR 2) (i x y : PTm n)
       (data (productData F i x) (productData G i y)) (productData (nameF F G) i (data x y)) := by
   apply equivalent_of_envelope _ _ _ _ (scaleBudget F G i x y)
     (name_regular _ _ _ _ (regular _ _ _ hx) (regular _ _ _ hy)) (regular _ _ _ (name_regular _ _ _ _ hx hy))
-  refine .allI ?_
+  ipra_enter with [hX := hx, hY := hy]
   let Δ := Γ.map Fm.shift
   let X := Syn.shift x
   let Y := Syn.shift y
-  have hX : Δ ⊢[PRAAx] pointCN F X := by simpa [Δ,X,Fm.shift,Syn.shift] using hx.shift
-  have hY : Δ ⊢[PRAAx] pointCN G Y := by simpa [Δ,Y,Fm.shift,Syn.shift] using hy.shift
   simpa [GaussianValueNormalizerExtensionality.rawDiagonal,scaleBudget,Syn.shift,Δ,X,Y] using
     scaled_at F G (Syn.shift i) X Y (var 0) hX hY
 

@@ -74,10 +74,7 @@ theorem negative_rate (F G : PR 2) (x y A D : PTm n)
     (hd : Γ ⊢[PRAAx] le one D) (hr : Γ ⊢[PRAAx] independentRate F G x y A D) :
     Γ ⊢[PRAAx] independentRate (negativeF F) (negativeF G) (negativeData x) (negativeData y) A D := by
   apply GaussianNamedLipschitzRate.independent_rate _ _ _ _ _ _ two hd (negative_fast F x hf) (negative_fast G y hg)
-  refine .allI ?_
-  have ds : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift D) := by simpa [Fm.shift,Syn.shift] using hd.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] independentRate F G (Syn.shift x) (Syn.shift y) (Syn.shift A) (Syn.shift D) := by
-    simpa [Fm.shift,Syn.shift] using hr.shift
+  ipra_enter with [ds := hd, rs := hr]
   simpa only [GaussianNamedLipschitzRate.diagonalEnvelope,GaussianNamedLipschitzRate.diagonalNumerator,
     GaussianNamedLipschitzRate.diagonalDenominator,Syn.shift,GaussianNameRingLaws.subst_negativeData,
     PTm.subst_add,PTm.subst_mul,GaussianCoefficientNameBounds.subst_unit,two,ConciseIPRA.PTm.subst_succ,
@@ -100,10 +97,7 @@ theorem original_decay_bound (e f d h Q S E T a b : PTm n)
     (hs : Γ ⊢[PRAAx] GaussianEulerPositivePowerChart.source e f d h Q S E T a b) : Γ ⊢[PRAAx]
     GaussianNamedMultiplyRate.sampleBound (decayF chartF)
       (decayData chartF (GaussianEulerPositivePowerChart.data e f d h S a b)) (decayBound Q S E T) := by
-  refine .allI ?_
-  have ss : Γ.map Fm.shift ⊢[PRAAx] GaussianEulerPositivePowerChart.source (Syn.shift e) (Syn.shift f)
-      (Syn.shift d) (Syn.shift h) (Syn.shift Q) (Syn.shift S) (Syn.shift E) (Syn.shift T) (Syn.shift a) (Syn.shift b) := by
-    simpa only [Fm.shift,Syn.shift,GaussianEulerPositivePowerChart.subst_source] using hs.shift
+  ipra_enter with [ss := hs] using [GaussianEulerPositivePowerChart.subst_source]
   let x := GaussianEulerPositivePowerChart.data (Syn.shift e) (Syn.shift f) (Syn.shift d) (Syn.shift h)
     (Syn.shift S) (Syn.shift a) (Syn.shift b)
   let M := GaussianEulerPositivePowerChart.majorant (Syn.shift Q) (Syn.shift S) (Syn.shift E) (Syn.shift T)

@@ -60,8 +60,7 @@ theorem product_sample_real (p A c a b : PTm n) (hc : Γ ⊢[PRAAx] RationalGaus
 
 theorem product_real_samples (A c a b : PTm n) (hc : Γ ⊢[PRAAx] RationalGaussianEmbedding.axis c) : Γ ⊢[PRAAx]
     realSamples inputF (GaussianBoundedConstantProductName.data A c (GaussianHarmonicLogarithmName.data a b)) := by
-  refine .allI ?_
-  have cs : Γ.map Fm.shift ⊢[PRAAx] RationalGaussianEmbedding.axis (Syn.shift c) := by simpa [Fm.shift,Syn.shift] using hc.shift
+  ipra_enter with [cs := hc]
   simpa only [realSamples,Syn.shift,GaussianBoundedConstantProductName.subst_data,GaussianHarmonicLogarithmName.subst_data,
     GaussianBoundedConstantProductName.sample] using
     product_sample_real (var 0) (Syn.shift A) (Syn.shift c) (Syn.shift a) (Syn.shift b) cs

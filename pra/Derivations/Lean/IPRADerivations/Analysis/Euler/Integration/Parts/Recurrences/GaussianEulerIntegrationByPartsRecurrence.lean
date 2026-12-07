@@ -157,9 +157,7 @@ theorem original_improper_Euler_IBP_recurrence (z R B A : PTm n) (h : Γ ⊢[PRA
     Γ ⊢[PRAAx] crossEquivalent productF GaussianEulerImproperName.nameF
       (productData z (R+one) B A) (GaussianEulerImproperName.data (shifted z B) (R+one) B A) := by
   apply improper_recurrence_from_diagonal z R B A h
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A) := by
-    simpa only [Fm.shift, Syn.shift, subst_source] using h.shift
+  ipra_enter with [hs := h] using [subst_source]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal, diagonalRadius, Syn.shift,
     GaussianEulerIntegrationByPartsDomain.subst_productData, GaussianEulerImproperName.subst_data,
     GaussianGammaEulerHeadShift.subst_shifted, PTm.subst_add, PTm.subst_mul,

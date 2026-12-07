@@ -94,13 +94,9 @@ theorem unit_reflection (f : PR 2) (R x C anchor : PTm n)
     (he : Γ ⊢[PRAAx] crossEquivalent (nameF f) oneF (data R x) anchor) :
     Γ ⊢[PRAAx] crossEquivalent f GaussianNameRingLaws.zeroF x anchor := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 3) hf.andE₁ (GaussianNameRingLaws.zero_fast _)
-  refine .allI ?_
+  ipra_enter with [i := hf, s := hs, e := he]
   let Δ := Γ.map Fm.shift
   let sh (u : PTm n) := Syn.shift u
-  have i : Δ ⊢[PRAAx] input f (sh R) (sh x) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hf.shift
-  have s : Δ ⊢[PRAAx] lateSmall f (sh x) (sh C) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hs.shift
-  have e : Δ ⊢[PRAAx] crossEquivalent (nameF f) oneF (data (sh R) (sh x)) (sh anchor) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using he.shift
   let p : PTm (n+1) := var 0
   have b := sample_zero f (sh R) (sh x) (sh C) (sh anchor) p i s e
   have d := distance_congr (.eqRefl _) (GaussianNameRingLaws.zero_at p (sh anchor)).eqSymm (.eqRefl _) (.eqRefl _)
@@ -131,18 +127,12 @@ theorem local_injective (f g : PR 2) (R S x y C : PTm n)
     (he : Γ ⊢[PRAAx] crossEquivalent (nameF f) (nameF g) (data R x) (data S y)) :
     Γ ⊢[PRAAx] crossEquivalent f g x y := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 9) hf.andE₁ hg.andE₁
-  refine .allI ?_
+  ipra_enter with [i := hf, j := hg, s := hs, e := he]
   let Δ := Γ.map Fm.shift
   let sh (a : PTm n) := Syn.shift a
   let W := sh R+sh S
-  have i : Δ ⊢[PRAAx] input f (sh R) (sh x) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hf.shift
-  have j : Δ ⊢[PRAAx] input g (sh S) (sh y) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hg.shift
   have iw := input_widen f (sh R) W (sh x) i (le_add_right _ _)
   have jw := input_widen g (sh S) W (sh y) j (le_add_left _ _)
-  have s : Δ ⊢[PRAAx] lateSmall (F f g) (X (sh x) (sh y)) (sh C) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using hs.shift
-  have e : Δ ⊢[PRAAx] crossEquivalent (nameF f) (nameF g) (data (sh R) (sh x)) (data (sh S) (sh y)) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using he.shift
   have join := cross_trans _ _ _ _ _ _ (GaussianExponentialRadiusIndependence.same_input_cross f W (sh R) (sh x) iw i)
     (cross_trans _ _ _ _ _ _ e (GaussianExponentialRadiusIndependence.same_input_cross g (sh S) W (sh y) j jw))
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,LeanProofs.IPRA.PTm.subst_num,sh,Δ]

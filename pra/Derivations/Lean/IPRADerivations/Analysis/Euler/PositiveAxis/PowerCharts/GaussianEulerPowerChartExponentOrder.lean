@@ -52,12 +52,9 @@ private theorem product_scalar_at (p e f Q a b : PTm n) : Γ ⊢[PRAAx]
 theorem increasing_samples (e f u v Q a b : PTm n)
     (hs : Γ ⊢[PRAAx] source e f u v Q a b) (ht : Γ ⊢[PRAAx] le b a) :
     Γ ⊢[PRAAx] sampleOrder inputF inputF (inputData e f Q a b) (inputData u v Q a b) := by
-  refine .allI ?_
+  ipra_enter with [h := hs, order := ht] using [subst_source]
   let s (x : PTm n) : PTm (n+1) := Syn.shift x
   let p : PTm (n+1) := var 0
-  have h : Γ.map Fm.shift ⊢[PRAAx] source (s e) (s f) (s u) (s v) (s Q) (s a) (s b) := by
-    simpa only [Fm.shift,Syn.shift,subst_source,s] using hs.shift
-  have order : Γ.map Fm.shift ⊢[PRAAx] le (s b) (s a) := by simpa [Fm.shift,Syn.shift,s] using ht.shift
   let t := GaussianBoundedConstantProductName.clock p (s Q)
   have raw := RationalArithmetic.multiply_monotone (fstT (sample t (s a) (s b))) (fstT (fraction (s e) (s f))) (fstT (fraction (s u) (s v)))
     (GaussianEulerUpperPowerCoefficients.harmonic_sample_nonnegative t _ _ order).andE₂
@@ -69,12 +66,9 @@ theorem increasing_samples (e f u v Q a b : PTm n)
 theorem decreasing_samples (e f u v Q a b : PTm n)
     (hs : Γ ⊢[PRAAx] source e f u v Q a b) (ht : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] sampleOrder inputF inputF (inputData u v Q a b) (inputData e f Q a b) := by
-  refine .allI ?_
+  ipra_enter with [h := hs, order := ht] using [subst_source]
   let s (x : PTm n) : PTm (n+1) := Syn.shift x
   let p : PTm (n+1) := var 0
-  have h : Γ.map Fm.shift ⊢[PRAAx] source (s e) (s f) (s u) (s v) (s Q) (s a) (s b) := by
-    simpa only [Fm.shift,Syn.shift,subst_source,s] using hs.shift
-  have order : Γ.map Fm.shift ⊢[PRAAx] le (s a) (s b) := by simpa [Fm.shift,Syn.shift,s] using ht.shift
   let t := GaussianBoundedConstantProductName.clock p (s Q)
   have raw := RationalArithmetic.multiply_antitone (fstT (sample t (s a) (s b))) (fstT (fraction (s e) (s f))) (fstT (fraction (s u) (s v)))
     (GaussianEulerLowerPowerCoefficients.harmonic_sample_nonpositive t _ _ order)

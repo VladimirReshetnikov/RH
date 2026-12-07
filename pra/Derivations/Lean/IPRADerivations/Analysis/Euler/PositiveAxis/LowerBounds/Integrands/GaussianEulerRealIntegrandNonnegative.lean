@@ -45,9 +45,7 @@ theorem exponent_sample_real (p z B a b : PTm n) (h : Γ ⊢[PRAAx] source z B a
 
 theorem exponent_real_samples (z B a b : PTm n) (h : Γ ⊢[PRAAx] source z B a b) : Γ ⊢[PRAAx]
     GaussianSignedNameExponentialOrder.realSamples exponentF (exponentData z B a b) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift B) (Syn.shift a) (Syn.shift b) := by
-    simpa [source,Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h] using [source]
   simpa only [GaussianSignedNameExponentialOrder.realSamples,Syn.shift,GaussianEulerIntegrandName.subst_exponentData] using
     exponent_sample_real (var 0) (Syn.shift z) (Syn.shift B) (Syn.shift a) (Syn.shift b) hs
 

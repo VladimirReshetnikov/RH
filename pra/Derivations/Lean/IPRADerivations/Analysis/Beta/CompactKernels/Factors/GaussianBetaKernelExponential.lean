@@ -170,9 +170,7 @@ theorem kernel_rate (a b N T : PTm n) (h : Γ ⊢[PRAAx] source a b N) (ht : Γ 
   apply GaussianNamedLipschitzRate.independent_rate _ _ _ _ _ _ (num 6) n (constant_regular _)
     (GaussianRadiusExponentialName.name_regular constantF _ _
       (GaussianGammaFiniteApproximantName.exponential_input constantF _ (constant_regular _)))
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift a) (Syn.shift b) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using h.shift
-  have ts : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift a) (Syn.shift T*Syn.shift b) := by simpa [Fm.shift,Syn.shift] using ht.shift
+  ipra_enter with [hs := h, ts := ht]
   simpa [GaussianNamedLipschitzRate.diagonalEnvelope,GaussianNamedLipschitzRate.diagonalNumerator,
     GaussianNamedLipschitzRate.diagonalDenominator,GaussianEulerIntegrandName.decayF,
     GaussianEulerIntegrandName.decayData,GaussianGammaFiniteApproximantName.exponentialInputData,constantBound,Syn.shift] using

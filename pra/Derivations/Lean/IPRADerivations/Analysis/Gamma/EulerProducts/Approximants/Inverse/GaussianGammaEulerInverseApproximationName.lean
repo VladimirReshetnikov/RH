@@ -122,10 +122,7 @@ theorem sample_canonical (p z R B a d : PTm n) : Γ ⊢[PRAAx]
 
 theorem named_equivalence (z R B a d : PTm n) (h : Γ ⊢[PRAAx] source z R B a d) : Γ ⊢[PRAAx]
     crossEquivalent nameF gammaF (data z R B a d) (gammaData z R B d) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R))
-      (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift a)) (Syn.shift (Syn.shift d)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   have bound := distance_congr
     (sample_at (var 1) (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B))
       (Syn.shift (Syn.shift a)) (Syn.shift (Syn.shift d))).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)

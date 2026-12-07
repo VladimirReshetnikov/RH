@@ -58,15 +58,7 @@ theorem local_regularity (s t z R D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
 theorem local_name_regular (z R D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z R)
     (hHalf : Γ ⊢[PRAAx] le (two*R) D) : Γ ⊢[PRAAx] pointCN localF (localData z R D) := by
-  refine .allI (.allI ?_)
-  have hd : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift D)) := by
-    simpa [Fm.shift,Syn.shift] using hD.shift.shift
-  have hz' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      ComplexLogarithmRemainder.bounded (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) := by
-    simpa [Fm.shift,Syn.shift] using hz.shift.shift
-  have hh : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      le (two*Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift D)) := by
-    simpa [Fm.shift,Syn.shift] using hHalf.shift.shift
+  ipra_enter with [hd := hD, hz' := hz, hh := hHalf]
   simpa only [pointCN,GaussianEuclideanPointDistance.unit,unit,localPoint,Syn.shift,subst_localData] using
     local_regularity (var 1) (var 0) (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift D)) hd hz' hh
 
@@ -130,9 +122,7 @@ theorem shifted_distance (p z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) 
 theorem tail_shift_diagonal (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) :
     Γ ⊢[PRAAx] diagonalEquivalent GaussianGammaCanonicalTailName.pointF shiftF
       (GaussianGammaCanonicalTailName.data z R B N) (shiftData z R B N) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [diagonalEquivalent,GaussianGammaCanonicalTailName.point,shifted,Syn.shift,
     GaussianGammaCanonicalTailName.subst_data,subst_shiftData] using
     shifted_distance (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hs

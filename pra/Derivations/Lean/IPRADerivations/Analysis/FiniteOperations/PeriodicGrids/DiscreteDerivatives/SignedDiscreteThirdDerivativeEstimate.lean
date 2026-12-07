@@ -45,12 +45,10 @@ private theorem shift_window (x K L : PTm n) (h : Γ ⊢[PRAAx] le (K+width x) L
 private theorem defect_window (b g : ZB) (x K L E : PTm n)
     (h : Γ ⊢[PRAAx] source b g x L (divisor x) E) (hKL : Γ ⊢[PRAAx] le (K+width x) L) :
     Γ ⊢[PRAAx] bandOn (defect b g) x K (width x*E) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [subst_source, subst_divisor]
   let sh (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh K) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source b g (sh x) (sh L) (divisor (sh x)) (sh E) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_source,subst_divisor] using h.shift.wk
   have he := le_of_lt (stride_lt (sh x) i (sh K) (sh L) (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh K))
     (shift_window x K L hKL))
   simpa only [Δ,i,sh,Syn.shift,LeanProofs.IPRA.PTm.subst_mul,subst_width] using
@@ -59,12 +57,10 @@ private theorem defect_window (b g : ZB) (x K L E : PTm n)
 private theorem floor_window (b : ZB) (x K L E : PTm n)
     (h : Γ ⊢[PRAAx] floorOn b x L E) (hKL : Γ ⊢[PRAAx] le (K+width x) L) :
     Γ ⊢[PRAAx] floorOn (accumulate b) x K (width x*E) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [subst_floorOn]
   let sh (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh K) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] floorOn b (sh x) (sh L) (sh E) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_floorOn] using h.shift.wk
   have he := le_of_lt (stride_lt (sh x) i (sh K) (sh L) (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh K))
     (shift_window x K L hKL))
   have hb := block_floor b (sh x) (sh L) (sh E) i (width (sh x)) hs he
@@ -74,12 +70,10 @@ private theorem floor_window (b : ZB) (x K L E : PTm n)
 private theorem sum_window (b : ZB) (x K L E : PTm n)
     (h : Γ ⊢[PRAAx] bandOn b x L E) (hKL : Γ ⊢[PRAAx] le (K+width x) L) :
     Γ ⊢[PRAAx] bandOn (accumulate b) x K (width x*E) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [subst_bandOn]
   let sh (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh K) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] bandOn b (sh x) (sh L) (sh E) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bandOn] using h.shift.wk
   have he := le_of_lt (stride_lt (sh x) i (sh K) (sh L) (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh K))
     (shift_window x K L hKL))
   have hb := block_band b (sh x) (sh L) (sh E) i (width (sh x)) hs he
@@ -91,12 +85,10 @@ private theorem sum_window (b : ZB) (x K L E : PTm n)
 private theorem difference_window (b : ZB) (x K L E : PTm n)
     (h : Γ ⊢[PRAAx] bandOn b x L E) (hKL : Γ ⊢[PRAAx] le (K+width x) L) :
     Γ ⊢[PRAAx] bandOn (delta b) x K (divisor x*(two*E)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [subst_bandOn]
   let sh (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh K) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] bandOn b (sh x) (sh L) (sh E) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_bandOn] using h.shift.wk
   have he := stride_lt (sh x) i (sh K) (sh L) (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh K))
     (shift_window x K L hKL)
   simpa only [Δ,i,sh,Syn.shift,LeanProofs.IPRA.PTm.subst_mul,subst_divisor,two,one,

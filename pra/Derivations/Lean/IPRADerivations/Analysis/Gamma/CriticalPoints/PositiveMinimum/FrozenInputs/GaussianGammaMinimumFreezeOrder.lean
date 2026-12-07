@@ -89,12 +89,10 @@ private theorem coordinate_at (f : PR 2) (p x A : PTm n) : Γ ⊢[PRAAx]
 private theorem axis_from_order (f g : PR 2) (x y A B : PTm n)
     (h : Γ ⊢[PRAAx] realOrder (G f) (G g) (gd x A) (gd y B)) :
     Γ ⊢[PRAAx] realOrder (realF f) (realF g) (gd x A) (gd y B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h] using [GaussianNamedPositiveExponentialOrder.subst_realOrder,
+    GaussianNamedGamma.subst_data]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] realOrder (G f) (G g) (gd (sh x) (sh A)) (gd (sh y) (sh B)) := by
-    simpa only [Fm.shift, Syn.shift, GaussianNamedPositiveExponentialOrder.subst_realOrder, GaussianNamedGamma.subst_data,
-      Δ, sh] using h.shift.shift
   have d := real_order_at _ _ _ _ (var 1) (var 0) hs
   have e := upper_congr (coordinate_at f (var 1) (sh x) (sh A)).eqSymm
     (coordinate_at g (var 0) (sh y) (sh B)).eqSymm (.eqRefl _) (.eqRefl _) d
@@ -103,12 +101,10 @@ private theorem axis_from_order (f g : PR 2) (x y A B : PTm n)
 private theorem order_from_axis (f g : PR 2) (x y A B : PTm n)
     (h : Γ ⊢[PRAAx] realOrder (realF f) (realF g) (gd x A) (gd y B)) :
     Γ ⊢[PRAAx] realOrder (G f) (G g) (gd x A) (gd y B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h] using [GaussianNamedPositiveExponentialOrder.subst_realOrder,
+    GaussianNamedGamma.subst_data]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] realOrder (realF f) (realF g) (gd (sh x) (sh A)) (gd (sh y) (sh B)) := by
-    simpa only [Fm.shift, Syn.shift, GaussianNamedPositiveExponentialOrder.subst_realOrder, GaussianNamedGamma.subst_data,
-      Δ, sh] using h.shift.shift
   have d := real_order_at _ _ _ _ (var 1) (var 0) hs
   have e := upper_congr (coordinate_at f (var 1) (sh x) (sh A))
     (coordinate_at g (var 0) (sh y) (sh B)) (.eqRefl _) (.eqRefl _) d

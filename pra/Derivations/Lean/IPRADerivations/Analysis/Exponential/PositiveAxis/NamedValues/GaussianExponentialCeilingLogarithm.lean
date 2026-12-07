@@ -160,9 +160,7 @@ private theorem ceiling_rate (f : PR 2) (R x p : PTm n)
 
 private theorem argument_axis (f : PR 2) (x : PTm n) (fr : Γ ⊢[PRAAx] realSamples f x) :
     Γ ⊢[PRAAx] axisSamples f x := by
-  refine .allI ?_
-  have rs : Γ.map Fm.shift ⊢[PRAAx] realSamples f (Syn.shift x) := by
-    simpa only [Fm.shift, Syn.shift, subst_realSamples] using fr.shift
+  ipra_enter with [rs := fr] using [subst_realSamples]
   exact (real_sample_at f (Syn.shift x) (var 0) rs).andE₂
 
 private theorem delayed_log_argument (f : PR 2) (R x : PTm n)

@@ -93,8 +93,7 @@ private theorem negative_time_axis (a b E T : PTm n) : Γ ⊢[PRAAx]
 
 private theorem negative_rational_axis (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx]
     axisSamples constantF (decayPoint a b) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using hb.shift
+  ipra_enter with [hs := hb]
   have neg := RationalGaussianEmbedding.axis_congr (GaussianEulerDecayOrder.signed_time_embedding (Syn.shift a) (Syn.shift b) hs)
     (RationalGaussianEmbedding.embed_axis (GaussianEulerDecayOrder.signedTime (Syn.shift a) (Syn.shift b)))
   simpa only [axisSamples,GaussianEulerIntegrandName.subst_decayPoint,Syn.shift] using

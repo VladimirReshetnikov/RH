@@ -64,9 +64,7 @@ theorem logarithm_product (a b c d : PTm n) (h : Γ ⊢[PRAAx] source a b c d) :
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 5)
     (name_regular _ _ (product_source a b c d h))
     (GaussianNameArithmetic.add_fast nameF nameF (data a b) (data c d) (name_regular a b h.andE₁) (name_regular c d h.andE₂))
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift a) (Syn.shift b) (Syn.shift c) (Syn.shift d) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,addedF,addedData,sample] using
     diagonal_error (var 0) (Syn.shift a) (Syn.shift b) (Syn.shift c) (Syn.shift d) hs
 

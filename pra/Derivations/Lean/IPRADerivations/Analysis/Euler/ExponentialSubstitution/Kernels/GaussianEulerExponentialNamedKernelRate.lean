@@ -112,10 +112,7 @@ theorem linear_rate (f g : PR 2) (z R B S x y A D : PTm n)
   have hf := h.andE₂.andE₁.andE₁
   have hg := h.andE₂.andE₁.andE₂
   have constantBound : Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound constantF (ofGaussian z B) R := by
-    refine .allI ?_
-    have bs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using h.andE₁.andE₁.shift
-    have zs : Γ.map Fm.shift ⊢[PRAAx] ComplexLogarithmRemainder.bounded (Syn.shift z) (Syn.shift R*Syn.shift B) := by
-      simpa [Fm.shift,Syn.shift] using h.andE₁.andE₂.shift
+    ipra_enter with [bs := h.andE₁.andE₁, zs := h.andE₁.andE₂]
     simpa only [GaussianNamedMultiplyRate.sampleBound,GaussianRationalHorner.subst_ofGaussian,Syn.shift] using
       bound_congr (constant_at (var 0) (ofGaussian (Syn.shift z) (Syn.shift B))).eqSymm (.eqRefl _) (.eqRefl _)
         (GaussianGammaEulerHead.fraction_disk (Syn.shift z) (Syn.shift R) (Syn.shift B) bs zs)

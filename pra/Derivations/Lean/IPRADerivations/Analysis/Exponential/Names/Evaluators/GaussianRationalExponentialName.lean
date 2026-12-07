@@ -91,9 +91,7 @@ theorem sample_regularity (x s t : PTm n) (hx : Γ ⊢[PRAAx] input x) : Γ ⊢[
       (le_of_eq_add (d := unit t*unit t) (by ipra_ring)) (later_comparison x t s hx.wk Prf.hyp0)
 
 theorem name_regular (x : PTm n) (hx : Γ ⊢[PRAAx] input x) : Γ ⊢[PRAAx] pointCN nameF x := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] input (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using hx.shift.shift
+  ipra_enter with [hs := hx]
   simpa only [pointCN,GaussianEuclideanPointDistance.unit,sample,unit,Syn.shift] using
     sample_regularity (Syn.shift (Syn.shift x)) (var 1) (var 0) hs
 

@@ -69,9 +69,7 @@ theorem diagonal_at (t z R B A k : PTm n) (h : Γ ⊢[PRAAx] input z R B A) : Γ
 theorem diagonal_bound (z R B A k : PTm n) (h : Γ ⊢[PRAAx] input z R B A) : Γ ⊢[PRAAx]
     diagonalEnvelope nameF GaussianGammaEulerCompactQuadrature.nameF (data z R B A) (oldData z R B k A)
       (combined A R) (unit (height k A R)) (num 12) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa [diagonalEnvelope,diagonalNumerator,diagonalDenominator,observation,combined,height,
       GaussianGammaIntegralCutoffs.tailCoefficient,Products.fact,GaussianGammaEulerCompactQuadrature.nameF,
       GaussianEulerCompactModulus.nameF,GaussianEulerCompactAdditivity.nameF,Syn.shift] using

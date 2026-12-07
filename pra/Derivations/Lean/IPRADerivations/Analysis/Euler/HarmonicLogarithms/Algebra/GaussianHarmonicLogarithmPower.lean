@@ -80,9 +80,7 @@ theorem harmonic_logarithm_power (a b m : PTm n) (h : Γ ⊢[PRAAx] GaussianPosi
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 4*m)
     (GaussianHarmonicLogarithmName.name_regular _ _ (power_source a b m h))
     (GaussianNamedNaturalScale.name_regular nameF m m (radius a b) (data a b) (original_input a b h) (le_refl m))
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianPositiveRationalLogarithm.source (Syn.shift a) (Syn.shift b) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,scaledF,powerData,scaledData] using
     diagonal_error (var 0) (Syn.shift a) (Syn.shift b) (Syn.shift m) hs
 

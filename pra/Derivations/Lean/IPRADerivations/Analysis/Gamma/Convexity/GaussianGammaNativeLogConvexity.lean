@@ -32,7 +32,7 @@ local notation "G" => productF logGammaF
 theorem family_rate (a b K C : PTm n) (hs : Γ ⊢[PRAAx] source a b)
     (hK : Γ ⊢[PRAAx] le (cutoff a b) K) (hC : Γ ⊢[PRAAx] le (rateCoefficient a b) C) :
     Γ ⊢[PRAAx] familyRate a b K C := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [sa := hs, ka := hK, ca := hC]
   let sh (t : PTm n) := Syn.shift t
   let Δ := le (sh K) (var 0) :: Γ.map Fm.shift
   let a' := sh a
@@ -40,11 +40,6 @@ theorem family_rate (a b K C : PTm n) (hs : Γ ⊢[PRAAx] source a b)
   let N : PTm (n+1) := var 0
   let L := GaussianGammaReciprocalInverse.lambdaNumerator a' one
   let D := coefficientDenominator a' one N
-  have sa : Δ ⊢[PRAAx] source a' b' := by simpa [Δ,Fm.shift,Syn.shift,sh,a',b'] using hs.shift.wk
-  have ka : Δ ⊢[PRAAx] le (cutoff a' b') (sh K) := by
-    simpa [Δ,Fm.shift,Syn.shift,sh,a',b'] using hK.shift.wk
-  have ca : Δ ⊢[PRAAx] le (rateCoefficient a' b') (sh C) := by
-    simpa [Δ,Fm.shift,Syn.shift,sh,a',b'] using hC.shift.wk
   have inp : Δ ⊢[PRAAx] GaussianGammaEulerRationalLogMargin.source N a' b' :=
     .andI sa (le_trans ka Prf.hyp0)
   have hi := cutoff_positive N a' b' inp

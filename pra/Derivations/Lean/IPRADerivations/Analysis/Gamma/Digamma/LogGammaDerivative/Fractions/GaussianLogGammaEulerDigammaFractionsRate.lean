@@ -134,11 +134,8 @@ theorem canonical_fraction_rate (A B D neg N : PTm n) (h : Γ ⊢[PRAAx] source 
   apply independent_rate cofinalF fractionsF _ _ (radius A B + two) N (num 21) hN
     (GaussianLogGammaEulerReciprocalSlopeCofinal.canonical_regular A B D neg h)
     (GaussianLogGammaEulerDigammaFractions.name_regular A B D neg N)
-  refine .allI ?_
+  ipra_enter with [hs := h, hn := hN] using [source, GaussianRightHalfPlaneArgument.source]
   let s (v : PTm n) := Syn.shift v
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (s A) (s D) (s neg) := by
-    simpa [s, Fm.shift, Syn.shift, source, GaussianRightHalfPlaneArgument.source] using h.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] le one (s N) := by simpa [s, Fm.shift, Syn.shift] using hN.shift
   simpa only [diagonalEnvelope, Syn.shift, s, GaussianLogGammaEulerDigammaFractions.subst_data,
     GaussianLogGammaEulerReciprocalSlopeCofinal.canonicalData, GaussianLogGammaEulerReciprocalSlopeCofinal.subst_data,
     subst_radius, PTm.subst_add, two, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, PTm.subst_num] using

@@ -144,15 +144,9 @@ theorem order_from_rates (a d b K A : PTm n) (ha : Γ ⊢[PRAAx] le one a)
   apply GaussianNamedRealOrderEnvelope.order_from_envelope (addF C G) (addF logGammaF logGammaF) _ _ (num 26)
     (add_fast _ _ _ _ cc (GaussianGammaEulerRationalLogConvexity.scaled_regular logGammaF two _ gz))
     (add_fast _ _ _ _ gx gy)
-  refine .allI ?_
+  ipra_enter with [hA := ha, hD := hd, hB := hb, hX := hx, hY := hy, hZ := hz]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have hA : Δ ⊢[PRAAx] le one (sh a) := by simpa [Fm.shift,Syn.shift,sh,Δ] using ha.shift
-  have hD : Δ ⊢[PRAAx] le one (sh d) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hd.shift
-  have hB : Δ ⊢[PRAAx] le one (sh b) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hb.shift
-  have hX : Δ ⊢[PRAAx] familyRate (sh a) (sh b) (sh K) (sh A) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hx.shift
-  have hY : Δ ⊢[PRAAx] familyRate (sh d) (sh b) (sh K) (sh A) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hy.shift
-  have hZ : Δ ⊢[PRAAx] familyRate (sh a+sh d) (two*sh b) (sh K) (sh A) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hz.shift
   simpa [GaussianNamedRealOrderEnvelope.envelope,Syn.shift,sh,Δ,centerData,weightedData] using
     observation (sh a) (sh d) (sh b) (sh K) (sh A) (var 0) hA hD hB hX hY hZ
 

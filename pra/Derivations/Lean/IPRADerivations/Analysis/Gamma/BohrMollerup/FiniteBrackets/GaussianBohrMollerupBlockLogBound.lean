@@ -152,11 +152,9 @@ theorem sum_order (a b N : PTm n) (hs : Γ ⊢[PRAAx] source a b) (hN : Γ ⊢[P
   have r := GaussianHarmonicLogarithmName.name_regular (cap a b N) b (cap_source a b N hs)
   apply GaussianNamedRealOrderEnvelope.order_from_envelope _ _ _ _ (budget a b N) (sum_regular a b N hs)
     (GaussianBohrMollerupChords.scaled_regular H N _ r)
-  refine .allI ?_
+  ipra_enter with [ss := hs, nn := hN] using [one]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have ss : Δ ⊢[PRAAx] source (sh a) (sh b) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift
-  have nn : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hN.shift
   simpa only [GaussianNamedRealOrderEnvelope.envelope,Syn.shift,sh,Δ,
     GaussianBohrMollerupBracketEndpoints.subst_sumData,GaussianNaturalScaleProductName.subst_productData,
     subst_cap,subst_budget,GaussianHarmonicLogarithmName.subst_data] using diagonal_order (var 0) (sh a) (sh b) (sh N) ss nn

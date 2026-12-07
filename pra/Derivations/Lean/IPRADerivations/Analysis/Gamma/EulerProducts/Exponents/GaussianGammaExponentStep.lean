@@ -200,9 +200,7 @@ theorem step_distance (p z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) : �
 theorem step_envelope (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) : Γ ⊢[PRAAx]
     GaussianValueNormalizerExtensionality.rawDiagonal exponentF stepF (exponentData z R B N)
       (stepData z R B N) (stepBudget z R B N) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,exponentPoint,stepPoint,Syn.shift,
     GaussianGammaCutoffName.subst_exponentData,subst_stepData,subst_stepBudget] using
     step_distance (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hs

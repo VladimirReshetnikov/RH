@@ -78,10 +78,7 @@ theorem positive_identity (z R B a C E T : PTm n)
     crossEquivalent leftF boundaryF (leftData z R B a C E T) (boundaryData z B a C E) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (gain z R B a C E T)
     (left_regular z R B a C E T h) (boundary_regular z R B a C E T h)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] intervalSource (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a)
-      (Syn.shift C) (Syn.shift E) (Syn.shift T) := by simpa [Fm.shift,Syn.shift] using h.shift
-  have cs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift C) := by simpa [Fm.shift,Syn.shift] using hC.shift
+  ipra_enter with [hs := h, cs := hC]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,subst_gain,subst_leftData,subst_boundaryData,Syn.shift] using
     positive_diagonal (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a) (Syn.shift C) (Syn.shift E) (Syn.shift T) hs cs
 
@@ -120,9 +117,7 @@ theorem zero_identity (z R B a E T : PTm n) (h : Γ ⊢[PRAAx] intervalSource z 
     crossEquivalent leftF boundaryF (leftData z R B a zero E T) (boundaryData z B a zero E) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (productModulus z R B a zero E T+num 13)
     (left_regular z R B a zero E T h) (boundary_regular z R B a zero E T h)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] intervalSource (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a) zero
-      (Syn.shift E) (Syn.shift T) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,subst_leftData,subst_boundaryData,subst_productModulus,
     PTm.subst_add,ConciseIPRA.PTm.subst_zero,LeanProofs.IPRA.PTm.subst_num,Syn.shift] using
     zero_diagonal (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a) (Syn.shift E) (Syn.shift T) hs

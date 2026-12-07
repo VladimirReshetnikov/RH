@@ -104,12 +104,9 @@ theorem order (P Q : Presentation) (a b B : PTm n) (hp : Γ ⊢[PRAAx] laws P)
   have rx := difference_regular P Q a b hp.andE₂.andE₁ hq.andE₂.andE₁ hs.andE₁
   have small : Γ ⊢[PRAAx] realOrder F zeroF x y := by
     apply order_from_envelope _ _ _ _ (num 3) rx (zero_fast y)
-    refine .allI ?_
+    ipra_enter with [vp := hp, vq := hq, ss := hs]
     let sh (v : PTm n) := Syn.shift v
     let Δ := Γ.map Fm.shift
-    have vp : Δ ⊢[PRAAx] laws P := by simpa [Δ,Fm.shift] using hp.shift
-    have vq : Δ ⊢[PRAAx] laws Q := by simpa [Δ,Fm.shift] using hq.shift
-    have ss : Δ ⊢[PRAAx] source (sh a) (sh b) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift
     simpa only [envelope,F,x,Δ,Syn.shift,sh,GaussianBohrMollerupPeriod.subst_differenceData,PTm.subst_num] using
       same_precision_comparison P Q (sh a) (sh b) (sh B) (var 0) (sh y) vp vq ss
   exact GaussianBohrMollerupZeroAlgebra.order_of_difference_nonpositive _ _ _ _

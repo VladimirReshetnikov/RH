@@ -103,9 +103,7 @@ theorem delta_bound (p z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) :
 
 theorem delta_envelope (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) :
     Γ ⊢[PRAAx] rawEnvelope deltaF (deltaData z R B N) (numerator R) N (slack z R B N) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) := by
-    simpa only [Fm.shift, Syn.shift, GaussianGammaCanonicalTailName.subst_source] using h.shift
+  ipra_enter with [hs := h] using [GaussianGammaCanonicalTailName.subst_source]
   simpa only [rawEnvelope, unit, Syn.shift, subst_deltaData, subst_numerator, subst_slack] using
     delta_bound (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hs
 

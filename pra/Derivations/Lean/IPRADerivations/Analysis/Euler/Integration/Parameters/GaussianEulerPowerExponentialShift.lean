@@ -111,9 +111,7 @@ theorem original_power_product_rate (z R B E T a b c : PTm n) (h : Γ ⊢[PRAAx]
   have ha := h.andE₂.andE₁.andE₁.andE₁
   apply GaussianNamedLipschitzRate.independent_rate _ _ _ _ _ _ (num 6) (positive_product _ _ ha ha) later
     (multiply_fast _ _ _ _ earlier rel)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift E)
-      (Syn.shift T) (Syn.shift a) (Syn.shift b) (Syn.shift c) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa [diagonalEnvelope,Syn.shift,productF,productData,relativeF,relativeData] using original_product_envelope (var 0) (Syn.shift z) (Syn.shift R)
     (Syn.shift B) (Syn.shift E) (Syn.shift T) (Syn.shift a) (Syn.shift b) (Syn.shift c) hs
 

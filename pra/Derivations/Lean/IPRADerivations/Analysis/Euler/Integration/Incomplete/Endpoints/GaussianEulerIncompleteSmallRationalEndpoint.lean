@@ -196,9 +196,7 @@ theorem original_upper_small_rational_rate (z R B A k a b : PTm n) (h : Γ ⊢[P
   apply GaussianNamedLipschitzRate.independent_rate upperF gammaF (data z R B A a b) (gammaData z R B A)
     A (unit (height k A R)) (num 6) (unit_positive _) (original_regular_names z R B A a b h.andE₁).andE₂
     (GaussianEulerIntegralGammaIdentification.original_gamma_regular z R B A h.andE₁.andE₁)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A)
-      (Syn.shift k) (Syn.shift a) (Syn.shift b) := by simpa only [Fm.shift,Syn.shift,subst_source] using h.shift
+  ipra_enter with [hs := h] using [subst_source]
   have lower := original_lower_small_rational_bound (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B)
     (Syn.shift A) (Syn.shift k) (Syn.shift a) (Syn.shift b) hs
   simpa [GaussianNamedLipschitzRate.diagonalEnvelope, Syn.shift, height, GaussianGammaIntegralCutoffs.tailCoefficient] using

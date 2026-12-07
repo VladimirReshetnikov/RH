@@ -115,9 +115,7 @@ theorem sample_regularity (f : PR 2) (x s t : PTm n) (h : Γ ⊢[PRAAx] input f 
   distance_congr (sample_at f s x).eqSymm (sample_at f t x).eqSymm (.eqRefl _) (.eqRefl _) (value_regularity f x s t h)
 
 theorem name_regular (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] input f x) : Γ ⊢[PRAAx] pointCN (nameF f) x := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] input f (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   simpa only [pointCN,GaussianEuclideanPointDistance.unit,sample,unit,Syn.shift] using
     sample_regularity f (Syn.shift (Syn.shift x)) (var 1) (var 0) hs
 
@@ -150,11 +148,7 @@ theorem diagonal_proper (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] input f x) (hg : Γ ⊢[PRAAx] input g y)
     (he : Γ ⊢[PRAAx] crossEquivalent f g x y) : Γ ⊢[PRAAx]
     diagonalEquivalent (nameF f) (nameF g) x y := by
-  refine .allI ?_
-  have fs : Γ.map Fm.shift ⊢[PRAAx] input f (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using hf.shift
-  have gs : Γ.map Fm.shift ⊢[PRAAx] input g (Syn.shift y) := by simpa [Fm.shift,Syn.shift] using hg.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] crossEquivalent f g (Syn.shift x) (Syn.shift y) := by
-    simpa [Fm.shift,Syn.shift] using he.shift
+  ipra_enter with [fs := hf, gs := hg, es := he]
   simpa only [diagonalEquivalent,sample,Syn.shift] using sample_equivalence f g (Syn.shift x) (Syn.shift y) (var 0) fs gs es
 
 theorem cross_proper (f g : PR 2) (x y : PTm n)

@@ -116,9 +116,7 @@ theorem raw_at (p z R B : PTm n) : Γ ⊢[PRAAx] ap2 rawF p (rawData z R B) ≐ 
 
 theorem raw_name_regular (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     GaussianFastValueCut.regular rawF (R+one) (rawData z R B) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   have bound := distance_congr (raw_at (var 1) _ _ _).eqSymm (raw_at (var 0) _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
     (raw_regularity (var 1) (var 0) _ _ _ hs)
   simpa only [GaussianFastValueCut.regular,Syn.shift,subst_rawData,PTm.subst_add,PTm.subst_succ,PTm.subst_zero,unit] using bound

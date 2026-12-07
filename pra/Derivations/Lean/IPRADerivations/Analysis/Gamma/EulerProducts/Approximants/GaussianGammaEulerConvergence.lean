@@ -122,9 +122,7 @@ theorem euler_actual_product (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N
 theorem reciprocal_prefactor (z R B : PTm n) (h : Γ ⊢[PRAAx] GaussianGammaCanonicalExponent.source z R B) :
     Γ ⊢[PRAAx] prefactorSamples GaussianGammaC7Name.nameF (GaussianGammaC7Name.data z R B)
       (GaussianGammaC9Bound.majorant R) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianGammaCanonicalExponent.source (Syn.shift z) (Syn.shift R) (Syn.shift B) := by
-    simpa only [Fm.shift, Syn.shift, GaussianGammaCanonicalExponent.subst_source] using h.shift
+  ipra_enter with [hs := h] using [GaussianGammaCanonicalExponent.subst_source]
   simpa only [prefactorSamples, Syn.shift, GaussianGammaC7Name.subst_data, GaussianGammaC9Bound.subst_majorant,
     GaussianGammaC7Name.sample] using
     Prf.andI (GaussianGammaC7Name.sample_canonical (Γ := Γ.map Fm.shift) (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B))

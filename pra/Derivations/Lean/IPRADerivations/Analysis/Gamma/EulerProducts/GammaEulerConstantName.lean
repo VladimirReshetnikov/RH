@@ -185,9 +185,7 @@ theorem gamma_samples_regularity (s t x : PTm n) : Γ ⊢[PRAAx]
 
 theorem fixed_name_regular (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] RationalCubeInfimumName.regular fixedF N := by
-  refine .allI (.allI ?_)
-  have h : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift N)) := by
-    simpa [Fm.shift,Syn.shift] using hN.shift.shift
+  ipra_enter with [h := hN]
   simpa only [RationalCubeInfimumName.regular,RationalCubeGrid.scale,unit,fixedSample,Syn.shift] using
     fixed_samples_regularity (var 1) (var 0) (Syn.shift (Syn.shift N)) h
 

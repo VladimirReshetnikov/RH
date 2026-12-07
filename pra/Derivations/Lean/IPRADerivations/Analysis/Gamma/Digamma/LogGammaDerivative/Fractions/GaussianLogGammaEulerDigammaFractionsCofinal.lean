@@ -83,11 +83,9 @@ theorem distance_at (p q A B D neg : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
 
 theorem cofinal_equivalent (A B D neg : PTm n) (h : Γ ⊢[PRAAx] source A D neg) :
     Γ ⊢[PRAAx] crossEquivalent cofinalF nameF (cofinalData A B D neg) (data A B D neg) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h] using [source, GaussianRightHalfPlaneArgument.source]
   let s (t : PTm n) := Syn.shift (Syn.shift t)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (s A) (s D) (s neg) := by
-    simpa [Δ, s, Fm.shift, Syn.shift, source, GaussianRightHalfPlaneArgument.source] using h.shift.shift
   simpa only [crossEquivalent, Δ, s, Syn.shift, subst_rowData, GaussianLogGammaEulerReciprocalSlopeCofinal.canonicalData,
     GaussianLogGammaEulerReciprocalSlopeCofinal.subst_data, subst_radius] using
     distance_at (var 1) (var 0) (s A) (s B) (s D) (s neg) hs

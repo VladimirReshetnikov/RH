@@ -102,10 +102,7 @@ theorem uniform (c : Candidate) (x N p M : PTm n)
   let Δ := lt i (sh N) :: Γ.map Fm.shift
   have all := global_rates c x N p M hN hM hD hNeed h hs
   have wrap : Γ ⊢[PRAAx] .all (lt i (sh N) ⟶ wrapping F X (sh N) i (unit P)) := by
-    refine .allI (.impI ?_)
-    have nn : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hN.shift.wk
-    have dd : Δ ⊢[PRAAx] divisor X ≐ sh N*width X := by simpa [Δ,X,sh,Fm.shift,Syn.shift] using hD.shift.wk
-    have sched : Δ ⊢[PRAAx] scheduled X P := by simpa [Δ,X,P,sh,Fm.shift,Syn.shift] using h.shift.wk
+    ipra_enter [hin] with [nn := hN, dd := hD, sched := h] using [sh, one, X, P]
     have orb : Δ ⊢[PRAAx] orbits c.value c.valueData X (sh N) := by
       have shifted : Δ ⊢[PRAAx] (orbits c.value c.valueData x N).subst (fun j => var j.succ) :=
         ho.shift.wk

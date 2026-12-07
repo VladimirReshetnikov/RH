@@ -70,12 +70,10 @@ theorem sample_at (p z R B : PTm n) : Γ ⊢[PRAAx] sample p z R B ≐ observati
 
 theorem named_equivalence (z R B : PTm n) (h : Γ ⊢[PRAAx] GaussianGammaCanonicalExponent.source z R B) :
     Γ ⊢[PRAAx] crossEquivalent nameF GaussianGammaC7Name.nameF (data z R B) (GaussianGammaC7Name.data z R B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h] using [GaussianGammaCanonicalExponent.subst_source]
   let z' := Syn.shift (Syn.shift z)
   let R' := Syn.shift (Syn.shift R)
   let B' := Syn.shift (Syn.shift B)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] GaussianGammaCanonicalExponent.source z' R' B' := by
-    simpa only [Fm.shift,Syn.shift,GaussianGammaCanonicalExponent.subst_source,z',R',B'] using h.shift.shift
   have bound := distance_congr (sample_at (var 1) z' R' B').eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (observation_error (var 1) (var 0) z' R' B' hs)
   simpa only [crossEquivalent, sample, GaussianGammaC7Name.sample, Syn.shift, subst_data,

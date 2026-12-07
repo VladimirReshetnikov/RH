@@ -112,12 +112,8 @@ theorem observation (P : Presentation) (f : PR 2) (p q x A R : PTm n)
 theorem equivalent (P : Presentation) (f : PR 2) (x A R : PTm n)
     (hp : Γ ⊢[PRAAx] laws P) (hs : Γ ⊢[PRAAx] source f x A R) :
     Γ ⊢[PRAAx] crossEquivalent (nameF P f) (nativeF f) (data x A R) (data x A R) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hL := hp, hS := hs]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  have hL : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] laws P := by
-    simpa [Fm.shift, Syn.shift] using hp.shift.shift
-  have hS : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source f (sh x) (sh A) (sh R) := by
-    simpa [Fm.shift, Syn.shift, sh] using hs.shift.shift
   simpa [crossEquivalent, sh, Syn.shift] using observation P f (var 1) (var 0) (sh x) (sh A) (sh R) hL hS
 
 theorem name_regular (P : Presentation) (f : PR 2) (x A R : PTm n)

@@ -76,9 +76,7 @@ theorem name_observations (p q z R B A : PTm n) (h : Γ ⊢[PRAAx] input z R B A
 
 theorem conditional_name_regular (z R B A : PTm n) (h : Γ ⊢[PRAAx] input z R B A) : Γ ⊢[PRAAx]
     pointCN nameF (data z R B A) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] input (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R))
-      (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift A)) := by simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   simpa only [pointCN,GaussianEuclideanPointDistance.unit,unit,Syn.shift,subst_data] using
     name_observations (var 1) (var 0) (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R))
       (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift A)) hs

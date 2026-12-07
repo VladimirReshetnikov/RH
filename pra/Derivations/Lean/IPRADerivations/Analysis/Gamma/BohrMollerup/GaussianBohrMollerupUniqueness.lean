@@ -88,13 +88,10 @@ theorem order (P Q : Presentation) (a b : PTm n) (hp : Γ ⊢[PRAAx] laws P)
   have rX := GaussianNamedNaturalScaleOrder.regular D b x rx
   have small : Γ ⊢[PRAAx] realOrder S zeroF X y := by
     apply order_from_envelope _ _ _ _ (one+two) rX (zero_fast _)
-    refine .allI ?_
+    ipra_enter with [hP := hp, hQ := hq, hS := s]
     let Δ := Γ.map Fm.shift
     let A := Syn.shift a
     let B := Syn.shift b
-    have hP : Δ ⊢[PRAAx] laws P := by simpa [Δ,Fm.shift] using hp.shift
-    have hQ : Δ ⊢[PRAAx] laws Q := by simpa [Δ,Fm.shift] using hq.shift
-    have hS : Δ ⊢[PRAAx] source A B := by simpa [Δ,Fm.shift,Syn.shift,A,B] using s.shift
     simpa [envelope,Syn.shift,Δ,D,S,X,x,A,B] using
       same_precision_comparison P Q A B (var 0) (Syn.shift y) hP hQ hS
   have scale := transport _ _ _ _ _ _ _ _ (GaussianNameEquivalence.cross_refl _ _ rX)

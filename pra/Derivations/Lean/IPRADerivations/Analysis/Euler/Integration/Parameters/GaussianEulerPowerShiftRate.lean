@@ -148,9 +148,7 @@ theorem linear_shift_rate (z R B E T a b c : PTm n) (h : Γ ⊢[PRAAx] source z 
   have ha := h.andE₂.andE₁.andE₁.andE₁
   apply GaussianNamedLipschitzRate.independent_rate _ _ _ _ _ _ (two*(R+one))
     (positive_product _ _ ha ha) (later_input z R B E T a b c h).andE₁ (shifted_input z R B E T a b c h).andE₁
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift E)
-      (Syn.shift T) (Syn.shift a) (Syn.shift b) (Syn.shift c) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa [diagonalEnvelope,Syn.shift] using shifted_diagonal (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B)
     (Syn.shift E) (Syn.shift T) (Syn.shift a) (Syn.shift b) (Syn.shift c) hs
 

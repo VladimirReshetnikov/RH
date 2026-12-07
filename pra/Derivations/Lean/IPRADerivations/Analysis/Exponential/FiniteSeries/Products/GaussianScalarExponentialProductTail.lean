@@ -159,7 +159,7 @@ theorem high_exponent_bound (u v K e H A B : PTm n)
       (GaussianRationalMonicReconstruction.monus_le_left _ _))
   apply bound_congr h.eqSymm (.eqRefl _) (.eqRefl _)
   apply sum_bound f (succ K) x A B hB
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [leE := he, leH := hH, leB := hB, ca := hu, cb := hv, sa := hsu, sb := hsv]
   let Δ := lt (var 0) (succ (Syn.shift K)) :: Γ.map Fm.shift
   let a := Syn.shift u
   let b := Syn.shift v
@@ -168,13 +168,6 @@ theorem high_exponent_bound (u v K e H A B : PTm n)
   let J := Syn.shift H
   let P := Syn.shift A
   let Q := Syn.shift B
-  have leE : Δ ⊢[PRAAx] le E (L+L) := by simpa [Δ,E,L,Fm.shift,Syn.shift] using he.shift.wk
-  have leH : Δ ⊢[PRAAx] le (J+J) E := by simpa [Δ,J,E,Fm.shift,Syn.shift] using hH.shift.wk
-  have leB : Δ ⊢[PRAAx] le one Q := by simpa [Δ,Q,Fm.shift,Syn.shift] using hB.shift.wk
-  have ca : Δ ⊢[PRAAx] coarseCoefficients a P := by simpa [Δ,a,P,Fm.shift,Syn.shift] using hu.shift.wk
-  have cb : Δ ⊢[PRAAx] coarseCoefficients b P := by simpa [Δ,b,P,Fm.shift,Syn.shift] using hv.shift.wk
-  have sa : Δ ⊢[PRAAx] smallCoefficients a J Q := by simpa [Δ,a,J,Q,Fm.shift,Syn.shift] using hsu.shift.wk
-  have sb : Δ ⊢[PRAAx] smallCoefficients b J Q := by simpa [Δ,b,J,Q,Fm.shift,Syn.shift] using hsv.shift.wk
   have hi : Δ ⊢[PRAAx] le (var 0) L := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
   have term := high_contribution_bound a b L E (var 0) J P Q leE leH hi leB ca cb sa sb
   have eq := GaussianRationalPolynomialProduct.contribution_body_at (Γ := Δ) (buffer a L) (buffer b L)
@@ -191,7 +184,7 @@ theorem high_part_bound (u v K H A B : PTm n) (hH : Γ ⊢[PRAAx] le (H+H) (succ
   let f := offB GaussianRationalPowerExpansion.termBody
   let x := pairT (succ K) (evaluationData u v K)
   apply sum_bound f K x (succ K*A) B hB
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hcut := hH, leB := hB, ca := hu, cb := hv, sa := hsu, sb := hsv]
   let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
   let a := Syn.shift u
   let b := Syn.shift v
@@ -200,16 +193,9 @@ theorem high_part_bound (u v K H A B : PTm n) (hH : Γ ⊢[PRAAx] le (H+H) (succ
   let P := Syn.shift A
   let Q := Syn.shift B
   let i : PTm (n+1) := var 0
-  have hi : Δ ⊢[PRAAx] lt i L := Prf.hyp0
-  have hcut : Δ ⊢[PRAAx] le (J+J) (succ L) := by simpa [Δ,J,L,Fm.shift,Syn.shift] using hH.shift.wk
   have leE : Δ ⊢[PRAAx] le (succ L+i) (L+L) :=
     le_congr ((add_comm (succ i) L).eqTrans ((add_succ L i).eqTrans (succ_add L i).eqSymm))
       (.eqRefl _) (add_le_add_right L hi)
-  have leB : Δ ⊢[PRAAx] le one Q := by simpa [Δ,Q,Fm.shift,Syn.shift] using hB.shift.wk
-  have ca : Δ ⊢[PRAAx] coarseCoefficients a P := by simpa [Δ,a,P,Fm.shift,Syn.shift] using hu.shift.wk
-  have cb : Δ ⊢[PRAAx] coarseCoefficients b P := by simpa [Δ,b,P,Fm.shift,Syn.shift] using hv.shift.wk
-  have sa : Δ ⊢[PRAAx] smallCoefficients a J Q := by simpa [Δ,a,J,Q,Fm.shift,Syn.shift] using hsu.shift.wk
-  have sb : Δ ⊢[PRAAx] smallCoefficients b J Q := by simpa [Δ,b,J,Q,Fm.shift,Syn.shift] using hsv.shift.wk
   have r := high_exponent_bound a b L (succ L+i) J P Q leE (le_trans hcut (le_add_right _ _)) leB ca cb sa sb
   simpa only [Δ,x,a,b,L,J,P,Q,i,f,Syn.shift,subst_pairT,subst_evaluationData,PTm.subst_mul,
     ConciseIPRA.PTm.subst_succ] using (bound_congr (high_part_term a b L i hi).eqSymm (.eqRefl _) (.eqRefl _) r)
@@ -261,12 +247,10 @@ ipra_subst smallDen
 
 theorem coarse_coefficients (q R : PTm n) (hR : Γ ⊢[PRAAx] le one R) (hq : Γ ⊢[PRAAx] bounded q R one) :
     Γ ⊢[PRAAx] coarseCoefficients q (coarse R) := by
-  refine .allI ?_
+  ipra_enter with [hR' := hR, hq' := hq]
   let Q := Syn.shift q
   let T := Syn.shift R
   let i : PTm (n+1) := var 0
-  have hR' : Γ.map Fm.shift ⊢[PRAAx] le one T := by simpa [T,Fm.shift,Syn.shift] using hR.shift
-  have hq' : Γ.map Fm.shift ⊢[PRAAx] bounded Q T one := by simpa [Q,T,Fm.shift,Syn.shift] using hq.shift
   have h := GaussianRationalExponentialTail.term_bound Q T i hq'
   have b : Γ.map Fm.shift ⊢[PRAAx] bounded (coefficient Q i) (coarse T) one :=
     GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _
@@ -276,14 +260,12 @@ theorem coarse_coefficients (q R : PTm n) (hR : Γ ⊢[PRAAx] le one R) (hq : Γ
 
 theorem small_coefficients (q R p : PTm n) (hq : Γ ⊢[PRAAx] bounded q R one) :
     Γ ⊢[PRAAx] smallCoefficients q (ExponentialTail.Nt R p) (smallDen p) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hq' := hq]
   let Q := Syn.shift q
   let T := Syn.shift R
   let P := Syn.shift p
   let i : PTm (n+1) := var 0
   let Δ := le (ExponentialTail.Nt T P) i :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] le (ExponentialTail.Nt T P) i := Prf.hyp0
-  have hq' : Δ ⊢[PRAAx] bounded Q T one := by simpa [Δ,Q,T,Fm.shift,Syn.shift] using hq.shift.wk
   have h := GaussianRationalExponentialTail.term_bound Q T i hq'
   have b := GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _
     (GaussianRationalPolynomialExponential.factorial_positive i)

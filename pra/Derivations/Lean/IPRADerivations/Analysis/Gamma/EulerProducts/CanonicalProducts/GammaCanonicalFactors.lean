@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Logarithm.FiniteSeries.Remainders.ComplexLogarithmCauchy
 import IPRADerivations.Analysis.Series.ReciprocalSquares.ReciprocalSquareTail
 import IPRADerivations.Probability.TowerCommonDen
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual finite canonical Gamma factors and their rational tails
@@ -190,11 +191,7 @@ theorem term_radius_bound (R B k L D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 theorem radius_majorant (R B N L D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hN : Γ ⊢[PRAAx] le one N) (hR : Γ ⊢[PRAAx] le (two*R) (B*N)) :
     Γ ⊢[PRAAx] ReciprocalSquareTail.majorant radiusF (B*B) N (R*R*D) (radiusData R B L D) := by
-  refine .allI ?_
-  have b : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift, Syn.shift] using hB.shift
-  have start : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by simpa [Fm.shift, Syn.shift] using hN.shift
-  have radius : Γ.map Fm.shift ⊢[PRAAx] le (two*Syn.shift R) (Syn.shift B*Syn.shift N) := by
-    simpa [Fm.shift, Syn.shift] using hR.shift
+  ipra_enter with [b := hB, start := hN, radius := hR]
   have ge : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift N) (succ (Syn.shift N+var 0)) :=
     le_trans (le_add_right _ _) (le_succ_self _)
   have cap := term_radius_bound (Syn.shift R) (Syn.shift B) (succ (Syn.shift N+var 0))

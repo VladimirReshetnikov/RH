@@ -104,13 +104,11 @@ def source (f g : PTm 2) (x L E : PTm n) : Fm PTm n :=
 theorem signed_source (f g : PTm 2) (x L E : PTm n) (hS : Γ ⊢[PRAAx] le one (latticeScale x))
     (h : Γ ⊢[PRAAx] source f g x L E) :
     Γ ⊢[PRAAx] SignedDiscreteDerivativeBlock.source (body f) (body g) x L (divisor x) (allowance (divisor x) E) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [HS := hS] using [subst_le, subst_latticeScale, one, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero]
   let X := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (Syn.shift L) :: Γ.map Fm.shift
-  have HS : Δ ⊢[PRAAx] le one (latticeScale X) := by
-    simpa only [Δ,i,X,Fm.shift,Syn.shift,subst_le,subst_latticeScale,one,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hS.shift.wk
   have raw : Δ ⊢[PRAAx] distanceBounded
       (natScale (divisor X) (qsub (inst2 f (ConciseIPRA.PTm.succ i) X) (inst2 f i X)))
       (inst2 g i X) (Syn.shift E) (latticeScale X) := .impE h.allOpen.wk Prf.hyp0

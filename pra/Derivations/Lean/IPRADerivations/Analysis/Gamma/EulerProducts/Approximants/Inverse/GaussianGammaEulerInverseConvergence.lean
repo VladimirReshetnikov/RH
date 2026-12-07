@@ -63,10 +63,7 @@ theorem cutoff_positive (z R B a d N : PTm n) (h : Γ ⊢[PRAAx] source z R B a 
 theorem direct_rate (z R B N : PTm n) (h : Γ ⊢[PRAAx] GaussianGammaEulerConvergence.source z R B N) : Γ ⊢[PRAAx]
     independentRate qF GaussianGammaC7Name.nameF (qData z B N) (GaussianGammaC7Name.data z R B)
       (GaussianGammaEulerApproximationName.rate R) N := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] GaussianGammaEulerConvergence.source
-      (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift N)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   simpa only [independentRate,rateNumerator,rateDenominator,GaussianGammaEulerApproximationName.rate,
     GaussianNamedSmallPerturbationTransport.budgetNumerator,GaussianNamedSmallPerturbationTransport.budgetDenominator,
     GaussianGammaC7Name.sample,Syn.shift,subst_directData,

@@ -135,15 +135,9 @@ theorem canonical_slope_lipschitz (A B D neg a b d sign M H E : PTm n)
   apply independent_rate slopeF slopeF _ _ (coefficient M * H) E (samplingCost A B a b) hE
     (GaussianLogGammaEulerReciprocalSlopeCofinal.canonical_regular A B D neg h.andE₁)
     (GaussianLogGammaEulerReciprocalSlopeCofinal.canonical_regular a b d sign h.andE₂.andE₁)
-  refine .allI ?_
+  ipra_enter with [hs := h, he := hE, hd := near] using [subst_input, subst_distanceBounded, subst_argument]
   let s (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] input (s A) (s D) (s neg) (s a) (s d) (s sign) (s M) := by
-    simpa only [Δ, s, Fm.shift, Syn.shift, subst_input] using h.shift
-  have he : Δ ⊢[PRAAx] le one (s E) := by simpa [Δ, s, Fm.shift, Syn.shift] using hE.shift
-  have hd : Δ ⊢[PRAAx] distanceBounded (argument (s A) (s B) (s D) (s neg))
-      (argument (s a) (s b) (s d) (s sign)) (s H) (s E) := by
-    simpa only [Δ, s, Fm.shift, Syn.shift, subst_distanceBounded, subst_argument] using near.shift
   simpa only [Δ, s, Syn.shift, diagonalEnvelope, GaussianLogGammaEulerReciprocalSlopeCofinal.canonicalData,
     GaussianLogGammaEulerReciprocalSlopeCofinal.subst_data, subst_radius, PTm.subst_add, PTm.subst_mul,
     PTm.subst_num, coefficient, samplingCost, two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using

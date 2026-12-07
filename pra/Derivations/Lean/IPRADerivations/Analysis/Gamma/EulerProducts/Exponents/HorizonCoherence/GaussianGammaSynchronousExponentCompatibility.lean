@@ -115,8 +115,7 @@ theorem normalized_error (p z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ
 theorem diagonal_envelope (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     GaussianValueNormalizerExtensionality.rawDiagonal GaussianGammaSynchronousExponentName.nameF exponentF
       (GaussianGammaSynchronousExponentName.data z R B) (exponentData z R B) (cost z R B) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,GaussianGammaSynchronousExponentName.subst_data,
     GaussianGammaCanonicalExponent.subst_exponentData,subst_cost,GaussianGammaSynchronousExponentName.sample,
     exponentPoint,GaussianCoefficientNameBounds.unit] using

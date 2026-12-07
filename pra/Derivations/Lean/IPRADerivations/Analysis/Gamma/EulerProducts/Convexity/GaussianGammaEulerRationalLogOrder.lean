@@ -31,10 +31,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem order_refl (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) :
     Γ ⊢[PRAAx] realOrder f f x x := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h := hf]
   let X := Syn.shift (Syn.shift x)
   let Delta := (Γ.map Fm.shift).map Fm.shift
-  have h : Delta ⊢[PRAAx] pointCN f X := by simpa [Fm.shift,Syn.shift,X,Delta] using hf.shift.shift
   exact upper_of_radius _ _ _ _
     (scalar_coordinate_distance _ _ _ _ (positive_product _ _ (unit_positive _) (unit_positive _))
       (GaussianNameEquivalence.point_at f X (var 1) (var 0) h))
@@ -70,11 +69,9 @@ theorem add_order_at (f g h k : PR 2) (x y u v p q : PTm n)
 theorem add_order (f g h k : PR 2) (x y u v : PTm n)
     (left : Γ ⊢[PRAAx] realOrder f g x y) (right : Γ ⊢[PRAAx] realOrder h k u v) :
     Γ ⊢[PRAAx] realOrder (addF f h) (addF g k) (addData x u) (addData y v) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [ls := left, rs := right]
   let sh (z : PTm n) := Syn.shift (Syn.shift z)
   let Delta := (Γ.map Fm.shift).map Fm.shift
-  have ls : Delta ⊢[PRAAx] realOrder f g (sh x) (sh y) := by simpa [Fm.shift,Syn.shift,sh,Delta] using left.shift.shift
-  have rs : Delta ⊢[PRAAx] realOrder h k (sh u) (sh v) := by simpa [Fm.shift,Syn.shift,sh,Delta] using right.shift.shift
   simpa only [realOrder,Syn.shift,sh,GaussianNameArithmetic.subst_addData] using
     add_order_at f g h k (sh x) (sh y) (sh u) (sh v) (var 1) (var 0) ls rs
 

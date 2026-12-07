@@ -133,13 +133,9 @@ theorem logarithm_concavity (a d B D r s : PTm n) (ha : Γ ⊢[PRAAx] le one a)
   apply GaussianNamedRealOrderEnvelope.order_from_envelope (addF C (addF G G)) G (weightedData a d B D r s) (centerData a d D r s) (observationCost a d B D r s)
     (add_fast _ _ _ _ (constant_regular _) (add_fast _ _ _ _ (scale_regular _ _ _ hX hD) (scale_regular _ _ _ hY hD)))
     (scale_regular _ _ _ hZ hD)
-  refine .allI ?_
+  ipra_enter with [hA := ha, hAD := had, hDB := hdB, hD' := hD]
   let Δ := Γ.map Fm.shift
   let sh (t : PTm n) := Syn.shift t
-  have hA : Δ ⊢[PRAAx] le one (sh a) := by simpa [Δ,sh,Fm.shift,Syn.shift] using ha.shift
-  have hAD : Δ ⊢[PRAAx] le (sh a) (sh d) := by simpa [Δ,sh,Fm.shift,Syn.shift] using had.shift
-  have hDB : Δ ⊢[PRAAx] le (sh d) (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hdB.shift
-  have hD' : Δ ⊢[PRAAx] le one (sh D) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hD.shift
   simpa only [GaussianNamedRealOrderEnvelope.envelope,Syn.shift,sh,Δ,subst_centerData,subst_weightedData,subst_observationCost] using
     observation (sh a) (sh d) (sh B) (sh D) (sh r) (sh s) (var 0) hA hAD hDB hD'
 

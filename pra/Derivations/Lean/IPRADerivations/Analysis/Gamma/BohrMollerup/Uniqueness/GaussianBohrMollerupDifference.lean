@@ -53,14 +53,11 @@ theorem cancel_common (H F G : PR 2) (h x y : PTm n)
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 18)
     (name_regular _ _ _ _ (add_fast _ _ _ _ hh hf) (add_fast _ _ _ _ hh hg))
     (name_regular _ _ _ _ hf hg)
-  refine .allI ?_
+  ipra_enter with [hh' := hh, hf' := hf, hg' := hg]
   let Δ := Γ.map Fm.shift
   let Hh := Syn.shift h
   let X := Syn.shift x
   let Y := Syn.shift y
-  have hh' : Δ ⊢[PRAAx] pointCN H Hh := by simpa [Δ,Hh,Fm.shift,Syn.shift] using hh.shift
-  have hf' : Δ ⊢[PRAAx] pointCN F X := by simpa [Δ,X,Fm.shift,Syn.shift] using hf.shift
-  have hg' : Δ ⊢[PRAAx] pointCN G Y := by simpa [Δ,Y,Fm.shift,Syn.shift] using hg.shift
   simpa [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,Δ,Hh,X,Y] using
     common_at H F G Hh X Y (var 0) hh' hf' hg'
 

@@ -105,9 +105,7 @@ theorem sample_order_at (p z R B a b : PTm n) (h : Γ ⊢[PRAAx] source z R B a 
 
 theorem sample_order (z R B a b : PTm n) (h : Γ ⊢[PRAAx] source z R B a b) : Γ ⊢[PRAAx]
     sampleOrder inputF inputF (referenceData R a b) (coefficientData z R B a b) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a) (Syn.shift b) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [sampleOrder,Syn.shift,subst_referenceData,subst_coefficientData] using
     sample_order_at (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift a) (Syn.shift b) hs
 

@@ -80,9 +80,7 @@ theorem constant_product (a b : PTm n) :
 theorem constant_cross_congr (a b : PTm n) (he : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] crossEquivalent constantF constantF a b := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _ (constant_regular _) (constant_regular _)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] Syn.shift a ≐ Syn.shift b := by
-    simpa only [Fm.shift,Fm.subst_eq,Syn.shift] using he.shift
+  ipra_enter with [hs := he] using [Fm.subst_eq]
   exact (constant_at _ _).eqTrans (hs.eqTrans (constant_at _ _).eqSymm)
 
 theorem double_exponential_constant (f : PR 2) (R z a b : PTm n)

@@ -70,8 +70,7 @@ theorem negative_constant_cross (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
       (negativeData (radiusPoint a b)) (decayPoint a b) := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (negative_fast _ _ (constant_regular _)) (constant_regular _)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by simpa [Fm.shift, Syn.shift] using hb.shift
+  ipra_enter with [hs := hb]
   simpa only [GaussianNameConjugation.pointwiseEqual, Syn.shift, GaussianNameRingLaws.subst_negativeData,
     GaussianDominantPairAlgebra.subst_radiusPoint, GaussianEulerIntegrandName.subst_decayPoint] using
     (negative_constant_at (Syn.shift a) (Syn.shift b) (var 0) hs).eqTrans (constant_at _ _).eqSymm

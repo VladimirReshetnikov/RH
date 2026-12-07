@@ -98,14 +98,9 @@ private theorem common_radius (f g : PR 2) (R x y : PTm n)
     Γ ⊢[PRAAx] realOrder (nameF f) (nameF g) (data R x) (data R y) := by
   apply order_from_envelope _ _ _ _ (allowance R)
     (GaussianRadiusExponentialName.name_regular _ _ _ hf) (GaussianRadiusExponentialName.name_regular _ _ _ hg)
-  refine .allI ?_
+  ipra_enter with [fs := hf, gs := hg, rs := fr, ts := gr, os := ord]
   let Δ := Γ.map Fm.shift
   let sh (z : PTm n) := Syn.shift z
-  have fs : Δ ⊢[PRAAx] input f (sh R) (sh x) := by simpa [Δ, sh, Fm.shift, Syn.shift] using hf.shift
-  have gs : Δ ⊢[PRAAx] input g (sh R) (sh y) := by simpa [Δ, sh, Fm.shift, Syn.shift] using hg.shift
-  have rs : Δ ⊢[PRAAx] realSamples f (sh x) := by simpa [Δ, sh, Fm.shift, Syn.shift] using fr.shift
-  have ts : Δ ⊢[PRAAx] realSamples g (sh y) := by simpa [Δ, sh, Fm.shift, Syn.shift] using gr.shift
-  have os : Δ ⊢[PRAAx] realOrder f g (sh x) (sh y) := by simpa [Δ, sh, Fm.shift, Syn.shift] using ord.shift
   simpa only [envelope, Δ, sh, Syn.shift, GaussianRadiusExponentialName.subst_data, allowance, PTm.subst_add,
     PTm.subst_mul, GaussianRadiusExponentialLipschitzRate.subst_factor, num, two, one, PTm.subst_succ, PTm.subst_zero, sample] using
     comparison_at f g (sh R) (sh x) (sh y) (var 0) fs gs rs ts os

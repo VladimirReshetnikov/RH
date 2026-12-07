@@ -46,9 +46,8 @@ private theorem prefix_zero (A W F : PTm n) : Γ ⊢[PRAAx] prefixLaw A W F zero
 
 private theorem prefix_step (A W F j : PTm n) (ih : Γ ⊢[PRAAx] prefixLaw A W F j) :
     Γ ⊢[PRAAx] prefixLaw A W F (succ j) := by
-  refine .impI ?_
+  ipra_enter [h]
   let Δ := le (succ j) W :: Γ
-  have h : Δ ⊢[PRAAx] le (succ j) W := Prf.hyp0
   have old := Prf.impE ih.wk (le_trans (le_succ_self j) h)
   have loc := chord A W F j h
   have step : Δ ⊢[PRAAx] S (A+succ j) F ≐ S (A+j) F+quo F (succ (A+j)) := by

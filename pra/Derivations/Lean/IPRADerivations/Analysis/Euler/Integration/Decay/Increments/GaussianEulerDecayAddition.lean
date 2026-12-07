@@ -76,9 +76,7 @@ theorem original_decay_add (a b c d : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hd :
       (exponential_input _ _ (constant_regular z))
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
       (add_fast constantF constantF x y (constant_regular x) (constant_regular y)) (constant_regular z)
-  refine .allI ?_
-  have hb' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by simpa [Fm.shift, Syn.shift] using hb.shift
-  have hd' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift d) := by simpa [Fm.shift, Syn.shift] using hd.shift
+  ipra_enter with [hb' := hb, hd' := hd]
   simpa only [x, y, z, GaussianNameConjugation.pointwiseEqual, Syn.shift, GaussianNameArithmetic.subst_addData,
     GaussianEulerIntegrandName.subst_decayPoint, PTm.subst_mul, PTm.subst_add] using
       constant_add_at _ _ _ (var 0) (decay_point_add (Syn.shift a) (Syn.shift b) (Syn.shift c) (Syn.shift d) hb' hd')

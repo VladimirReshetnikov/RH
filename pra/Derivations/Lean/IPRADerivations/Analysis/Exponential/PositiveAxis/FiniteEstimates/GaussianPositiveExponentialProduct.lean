@@ -61,10 +61,8 @@ theorem positive_product_coefficient (u v K k : PTm n) (hu : Γ ⊢[PRAAx] posit
     (hv : Γ ⊢[PRAAx] positive v) : Γ ⊢[PRAAx]
     positive (GaussianRationalPolynomialProduct.coefficient (buffer u K) (buffer v K) K (succ K) k) := by
   apply positive_sum
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [us := hu, vs := hv]
   let Δ := lt (var 0) (succ (Syn.shift K)) :: Γ.map Fm.shift
-  have us : Δ ⊢[PRAAx] positive (Syn.shift u) := by simpa [Δ,Fm.shift,Syn.shift] using hu.shift.wk
-  have vs : Δ ⊢[PRAAx] positive (Syn.shift v) := by simpa [Δ,Fm.shift,Syn.shift] using hv.shift.wk
   have p := positive_contribution (Syn.shift u) (Syn.shift v) (Syn.shift K) (Syn.shift k) (var 0) us vs
     ((succ_monus_succ _ _).eqSymm.eqTrans (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift K))))
   simpa only [Δ,Syn.shift,GaussianRationalPolynomialProduct.subst_data,GaussianScalarExponentialProductLowDegrees.subst_buffer,
@@ -85,11 +83,8 @@ theorem positive_product_exponent (u v K e : PTm n) (hu : Γ ⊢[PRAAx] positive
 theorem positive_high_part (u v K : PTm n) (hu : Γ ⊢[PRAAx] positive u)
     (hv : Γ ⊢[PRAAx] positive v) : Γ ⊢[PRAAx] positive (highPart u v K) := by
   apply positive_sum
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [us := hu, vs := hv]
   let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
-  have us : Δ ⊢[PRAAx] positive (Syn.shift u) := by simpa [Δ,Fm.shift,Syn.shift] using hu.shift.wk
-  have vs : Δ ⊢[PRAAx] positive (Syn.shift v) := by simpa [Δ,Fm.shift,Syn.shift] using hv.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift K) := Prf.hyp0
   have he : Δ ⊢[PRAAx] le (succ (Syn.shift K)+var 0) (Syn.shift K+Syn.shift K) :=
     le_congr (by ipra_ring) (.eqRefl _) (add_le_add_right (Syn.shift K) hi)
   have p := positive_product_exponent (Syn.shift u) (Syn.shift v) (Syn.shift K) _ us vs he

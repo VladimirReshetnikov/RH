@@ -58,12 +58,10 @@ ipra_subst data
 
 theorem extended_guard (z R B a d N : PTm n) (h : Γ ⊢[PRAAx] GaussianGammaReciprocalInverse.source z R B a d) :
     Γ ⊢[PRAAx] poleGuard z B one d N := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h]
   let i : PTm (n+1) := var 0
   let sh (t : PTm n) := Syn.shift t
   let Δ := le i (sh N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] GaussianGammaReciprocalInverse.source (sh z) (sh R) (sh B) (sh a) (sh d) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using h.shift.wk
   have safe : Δ ⊢[PRAAx] le (succ (sh R)) (succ (two*sh R)) :=
     le_of_eq_add (d := sh R) (by ipra_ring)
   have result : Δ ⊢[PRAAx] poleAt (sh z) (sh B) one (sh d) i := by

@@ -130,9 +130,7 @@ theorem original_rate (a b N : PTm n) (hs : Γ ⊢[PRAAx] source a b) (hN : Γ �
     Γ ⊢[PRAAx] independentRate DF nameF (dd a b) (data a b N) a N := by
   apply GaussianNamedLipschitzRate.independent_rate DF nameF _ _ a N (budget a N) hN
     (GaussianGammaDigammaNative.name_regular a b hs) (name_regular a b N)
-  refine .allI ?_
-  have hh : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift a) (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using hs.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hN.shift
+  ipra_enter with [hh := hs, hn := hN]
   simpa only [GaussianNamedLipschitzRate.diagonalEnvelope,Syn.shift,GaussianGammaDigammaNative.subst_data,
     subst_data,subst_budget] using sample_error (var 0) (Syn.shift a) (Syn.shift b) (Syn.shift N) hh hn
 

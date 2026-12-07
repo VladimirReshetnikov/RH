@@ -150,9 +150,7 @@ theorem cofinal_point_regularity (s t z R B : PTm n) (h : Γ ⊢[PRAAx] diskSour
   distance_congr (cofinal_point_at s z R B).eqSymm (cofinal_point_at t z R B).eqSymm (.eqRefl _) (.eqRefl _) (cofinal_value_regularity s t z R B h)
 theorem cofinal_regular (z R B : PTm n) (h : Γ ⊢[PRAAx] diskSource z R B) : Γ ⊢[PRAAx]
     pointCN cofinalF (cofinalData z R B) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] diskSource (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   simpa only [pointCN,GaussianEuclideanPointDistance.unit,unit,cofinalPoint,Syn.shift,subst_cofinalData] using
     cofinal_point_regularity (var 1) (var 0) (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) hs
 
@@ -163,9 +161,7 @@ theorem cofinal_cross_at (s t z R B : PTm n) (h : Γ ⊢[PRAAx] diskSource z R B
       (le_of_eq_add (d := unit s*unit s) (by ipra_ring)) (cofinal_point_distance s z R B h))
 theorem cofinal_cross_one (z R B : PTm n) (h : Γ ⊢[PRAAx] diskSource z R B) : Γ ⊢[PRAAx]
     GaussianNameEquivalence.crossEquivalent cofinalF GaussianNameRingLaws.oneF (cofinalData z R B) zero := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] diskSource (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianNameEquivalence.crossEquivalent,cofinalPoint,unit,Syn.shift,subst_cofinalData,ConciseIPRA.PTm.subst_zero] using
     cofinal_cross_at (var 1) (var 0) (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) hs
 

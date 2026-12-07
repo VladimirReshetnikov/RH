@@ -134,8 +134,7 @@ theorem add_delta_names (c d : PTm n) (h : Γ ⊢[PRAAx] rationalLE c d) : Γ �
       (GaussianNameArithmetic.addData (embed c) (delta c d)) (embed d) := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (GaussianNameArithmetic.add_fast _ _ _ _ (constant_regular _) (constant_regular _)) (constant_regular _)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] rationalLE (Syn.shift c) (Syn.shift d) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   let k := GaussianFastValueCut.exponent two (var 0 : PTm (n+1))
   have e := (GaussianExponentialReference.add_sample constantF constantF (embed (Syn.shift c)) (delta (Syn.shift c) (Syn.shift d)) (var 0)).eqTrans
     ((GaussianRationalSyntheticDivision.qadd_congr (constant_at k _) (constant_at k _)).eqTrans (add_delta _ _ hs))

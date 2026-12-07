@@ -240,12 +240,8 @@ theorem original_cross (F G : PR 2) (z R B A x E T y H J M : PTm n)
     (hr : Γ ⊢[PRAAx] rationalInput F G z R B A x E T y H J M) : Γ ⊢[PRAAx]
     crossEquivalent (nameF F G) (GaussianEulerNamedPowerScalingFormula.nameF F G) (data z R B A x E T y H J M)
       (GaussianEulerNamedPowerScalingFormula.data F G z R B A x E y H J) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs' := hs, hr' := hr]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  have hs' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source F G (sh z) (sh R) (sh B) (sh A) (sh x) (sh E) (sh T)
-      (sh y) (sh H) (sh J) := by simpa [Fm.shift,Syn.shift,sh] using hs.shift.shift
-  have hr' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] rationalInput F G (sh z) (sh R) (sh B) (sh A) (sh x) (sh E) (sh T)
-      (sh y) (sh H) (sh J) (sh M) := by simpa [Fm.shift,Syn.shift,sh] using hr.shift.shift
   simpa only [crossEquivalent,Syn.shift,subst_data,GaussianEulerNamedPowerScalingFormulaFrozen.subst_named_data,sh] using
     original_observations F G (var 1) (var 0) (sh z) (sh R) (sh B) (sh A) (sh x) (sh E) (sh T) (sh y) (sh H) (sh J) (sh M)
       hs' (rational_input_at F G _ _ _ _ _ _ _ _ _ _ _ _ hr')

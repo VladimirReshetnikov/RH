@@ -55,15 +55,7 @@ theorem equal_fraction_cross (z w R B D A : PTm n)
     (hw : Γ ⊢[PRAAx] GaussianGammaHalfPlaneInputContinuity.source w R D A)
     (he : Γ ⊢[PRAAx] ofGaussian z B ≐ ofGaussian w D) : Γ ⊢[PRAAx]
     crossEquivalent gammaF gammaF (gammaData z R B A) (gammaData w R D A) := by
-  refine .allI (.allI ?_)
-  have zs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] GaussianGammaHalfPlaneInputContinuity.source
-      (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift A)) := by
-    simpa [Fm.shift,Syn.shift,GaussianGammaHalfPlaneInputContinuity.source] using hz.shift.shift
-  have ws : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] GaussianGammaHalfPlaneInputContinuity.source
-      (Syn.shift (Syn.shift w)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift D)) (Syn.shift (Syn.shift A)) := by
-    simpa [Fm.shift,Syn.shift,GaussianGammaHalfPlaneInputContinuity.source] using hw.shift.shift
-  have es : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] ofGaussian (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift B)) ≐
-      ofGaussian (Syn.shift (Syn.shift w)) (Syn.shift (Syn.shift D)) := by simpa [Fm.shift,Syn.shift] using he.shift.shift
+  ipra_enter with [zs := hz, ws := hw, es := he] using [GaussianGammaHalfPlaneInputContinuity.source]
   simpa only [crossEquivalent,subst_gammaData,Syn.shift] using equal_fraction_observations (var 1) (var 0)
       (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift w)) (Syn.shift (Syn.shift R))
       (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift D)) (Syn.shift (Syn.shift A)) zs ws es

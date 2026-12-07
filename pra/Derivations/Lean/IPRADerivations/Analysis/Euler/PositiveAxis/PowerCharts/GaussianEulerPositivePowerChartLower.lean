@@ -57,8 +57,7 @@ theorem exponent_input (e f d h Q S E T a b : PTm n) (hs : Γ ⊢[PRAAx] source 
 
 theorem exponent_real_samples (e f a b : PTm n) (hf : Γ ⊢[PRAAx] le one f) : Γ ⊢[PRAAx]
     realSamples powerExponentF (powerExponentData (argument e f) f a b) := by
-  refine .allI ?_
-  have fs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift f) := by simpa [Fm.shift,Syn.shift,one] using hf.shift
+  ipra_enter with [fs := hf] using [one]
   let z := argument (Syn.shift e) (Syn.shift f)
   let B := Syn.shift f
   let A := Syn.shift a

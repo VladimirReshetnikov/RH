@@ -64,9 +64,7 @@ theorem multiply_same_denominator (F G H K : PR 2) (x y u v A C D M R : PTm n)
 
 theorem constant_bound (w M : PTm n) (hw : Γ ⊢[PRAAx] bounded w M one) :
     Γ ⊢[PRAAx] sampleBound constantF w M := by
-  refine .allI ?_
-  have h : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift w) (Syn.shift M) one := by
-    simpa [Fm.shift,Syn.shift] using hw.shift
+  ipra_enter with [h := hw]
   simpa only [sampleBound,Syn.shift] using
     bound_congr (constant_at (var 0) (Syn.shift w)).eqSymm (.eqRefl _) (.eqRefl _) h
 
@@ -90,11 +88,7 @@ private theorem frozen_observation_bound (F G : PR 2) (x y s q : PTm n)
 theorem frozen_sample_bound (F G : PR 2) (x y s : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN F x) (hr : Γ ⊢[PRAAx] independentRate F G x y one (unit s)) :
     Γ ⊢[PRAAx] sampleBound G y (U F x+num 3) := by
-  refine .allI ?_
-  have fs : Γ.map Fm.shift ⊢[PRAAx] pointCN F (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using hf.shift
-  have rs : Γ.map Fm.shift ⊢[PRAAx] independentRate F G (Syn.shift x) (Syn.shift y) one (unit (Syn.shift s)) := by
-    simpa [Fm.shift,Syn.shift] using hr.shift
+  ipra_enter with [fs := hf, rs := hr]
   simpa only [sampleBound,Syn.shift,GaussianNameBounds.subst_U,PTm.subst_add,PTm.subst_num] using
     frozen_observation_bound F G (Syn.shift x) (Syn.shift y) (Syn.shift s) (var 0) fs rs
 

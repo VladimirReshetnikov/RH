@@ -91,8 +91,7 @@ theorem exponent_cross (R a b : PTm n) (h : Γ ⊢[PRAAx] source a b) : Γ ⊢[P
     crossEquivalent inputF targetF (referenceData R a b) (targetData a b) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 4)
     (GaussianEulerLowTimePowerOrder.reference_input R a b h).andE₁ (target_regular a b h)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift a) (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift] using diagonal_error (var 0) (Syn.shift R) (Syn.shift a) (Syn.shift b) hs
 
 theorem exponential_reciprocal_square (R a b : PTm n) (h : Γ ⊢[PRAAx] source a b) : Γ ⊢[PRAAx]

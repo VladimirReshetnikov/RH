@@ -45,8 +45,7 @@ theorem constant_input (q R : PTm n) (h : Γ ⊢[PRAAx] bounded q R one) : Γ �
 
 theorem constant_equal_cross (q r : PTm n) (e : Γ ⊢[PRAAx] q ≐ r) : Γ ⊢[PRAAx] crossEquivalent constantF constantF q r := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _ (constant_regular _) (constant_regular _)
-  refine .allI ?_
-  have es : Γ.map Fm.shift ⊢[PRAAx] Syn.shift q ≐ Syn.shift r := by simpa [Fm.shift,Syn.shift] using e.shift
+  ipra_enter with [es := e]
   simpa only [GaussianNameConjugation.pointwiseEqual,Syn.shift] using
     (constant_at (var 0) (Syn.shift q)).eqTrans (es.eqTrans (constant_at (var 0) (Syn.shift r)).eqSymm)
 

@@ -52,9 +52,7 @@ theorem comparison_at (f : PR 2) (p x y A : PTm n) (hs : Γ ⊢[PRAAx] source f 
 
 theorem native_comparison (f : PR 2) (x y A : PTm n) (hs : Γ ⊢[PRAAx] source f y A) :
     Γ ⊢[PRAAx] nativeComparison f x y A (minimumCost (comparisonRadius f y)) := by
-  refine .allI ?_
-  have h : Γ.map Fm.shift ⊢[PRAAx] source f (Syn.shift y) (Syn.shift A) := by
-    simpa only [Fm.shift, Syn.shift, GaussianNamedGammaPositiveLower.subst_source] using hs.shift
+  ipra_enter with [h := hs] using [GaussianNamedGammaPositiveLower.subst_source]
   simpa only [nativeComparison, Syn.shift, GaussianGammaMinimumRationalBase.subst_minimumCost,
     GaussianGammaMinimumGlobalComparison.subst_comparisonRadius] using
     comparison_at f (var 0) (Syn.shift x) (Syn.shift y) (Syn.shift A) h

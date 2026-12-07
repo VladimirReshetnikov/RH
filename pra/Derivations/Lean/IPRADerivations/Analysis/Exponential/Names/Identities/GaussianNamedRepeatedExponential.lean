@@ -41,12 +41,9 @@ ipra_subst budget [one]
 
 theorem exponential_bounds (f : PR 2) (E R x : PTm n) (hf : Γ ⊢[PRAAx] input f R x)
     (hE : Γ ⊢[PRAAx] le one E) : Γ ⊢[PRAAx] bounds (expF f) (majorant E R) (expData E one R x) := by
-  refine .allI ?_
+  ipra_enter with [hF := hf, he := hE] using [one]
   let Δ := Γ.map Fm.shift
   let sh := fun t : PTm n => Syn.shift t
-  have hF : Δ ⊢[PRAAx] input f (sh R) (sh x) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using hf.shift
-  have he : Δ ⊢[PRAAx] le one (sh E) := by simpa [Fm.shift,Syn.shift,Δ,sh,one] using hE.shift
   simpa [bounds,point,Syn.shift,Δ,sh,one] using point_bound f (var 0) (sh E) one (sh R) (sh x) hF he
 
 theorem repeated_at (f : PR 2) (p N E R x : PTm n) (hf : Γ ⊢[PRAAx] input f R x)
@@ -78,12 +75,9 @@ theorem repeated_exponential (f : PR 2) (N E R x : PTm n) (hf : Γ ⊢[PRAAx] in
   have h1 := name_regular (repeatF (expF f)) N (majorant E R) one (expData E one R x)
     (repeated_row_bounds _ _ _ _ (exponential_bounds f E R x hf hE)) (repeated_row_regular _ _ _ g0)
   apply cross_of_diagonal_rate _ _ _ _ (budget N E R) h0 h1
-  refine .allI ?_
+  ipra_enter with [hf' := hf, hE' := hE, hN' := hN] using [one]
   let Δ := Γ.map Fm.shift
   let sh := fun t : PTm n => Syn.shift t
-  have hf' : Δ ⊢[PRAAx] input f (sh R) (sh x) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hf.shift
-  have hE' : Δ ⊢[PRAAx] le one (sh E) := by simpa [Fm.shift,Syn.shift,Δ,sh,one] using hE.shift
-  have hN' : Δ ⊢[PRAAx] le (sh N) (sh E) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hN.shift
   simpa [diagonalRate,point,expF,expData,repeatedData,Syn.shift,Δ,sh,one] using
     repeated_at f (var 0) (sh N) (sh E) (sh R) (sh x) hf' hE' hN'
 

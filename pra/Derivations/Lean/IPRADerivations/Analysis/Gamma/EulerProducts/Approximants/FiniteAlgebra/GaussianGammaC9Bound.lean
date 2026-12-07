@@ -49,9 +49,7 @@ theorem reciprocal_sample_bound (p z R B : PTm n) (h : Γ ⊢[PRAAx] source z R 
 theorem reciprocal_name_bound (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] GaussianRootApproximationWitness.pointBounds GaussianGammaC7Name.nameF
       (majorant R) (GaussianGammaC7Name.data z R B) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) := by
-    simpa only [Fm.shift, Syn.shift, GaussianGammaCanonicalExponent.subst_source] using h.shift
+  ipra_enter with [hs := h] using [GaussianGammaCanonicalExponent.subst_source]
   simpa only [GaussianRootApproximationWitness.pointBounds, GaussianGammaC7Name.sample,
     GaussianGammaC7Name.subst_data, subst_majorant, Syn.shift] using
     reciprocal_sample_bound (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) hs

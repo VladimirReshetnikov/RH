@@ -67,12 +67,10 @@ theorem original_endpoint_rate (r s j z R B A h D N i w S F V : PTm n)
       (GaussianEulerDerivativeCommonInterval.intervalTop r s j R A) cg
   apply GaussianNamedLipschitzRate.independent_rate I C _ _ two (unit (r+num 6)) (num 4)
     (unit_positive _) (GaussianEulerLogarithmicImproperName.name_regular j w S F V hw) cn
-  refine .allI ?_
+  ipra_enter with [hns := hN, his := hi] using [one]
   let sh (v : PTm n) := Syn.shift v
   have hss : Γ.map Fm.shift ⊢[PRAAx] pathSource (sh z) (sh R) (sh B) (sh A) (sh h) (sh D) :=
     by simpa [Fm.shift,Syn.shift,sh] using hs.shift
-  have hns : Γ.map Fm.shift ⊢[PRAAx] le one (sh N) := by simpa [Fm.shift,Syn.shift,sh,one] using hN.shift
-  have his : Γ.map Fm.shift ⊢[PRAAx] le (sh i) (sh N) := by simpa [Fm.shift,Syn.shift,sh] using hi.shift
   have hws : Γ.map Fm.shift ⊢[PRAAx] ordinary (sh w) (sh S) (sh F) (sh V) :=
     by simpa [Fm.shift,Syn.shift,sh] using hw.shift
   have hes : Γ.map Fm.shift ⊢[PRAAx] ofGaussian (sh w) (sh F) ≐ point (sh z) (sh B) (sh h) (sh D) (sh N) (sh i) :=

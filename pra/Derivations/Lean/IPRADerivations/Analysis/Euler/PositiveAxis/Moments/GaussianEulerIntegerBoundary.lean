@@ -149,8 +149,7 @@ theorem original_integer_boundary (i a b : PTm n) (h : Γ ⊢[PRAAx] source a b)
   apply GaussianNameRingLaws.equivalent_of_envelope nameF productF (integerData i a b) (productData i a b) (envelope i a b)
     (GaussianEulerIntegrandName.name_regular (argument i) one a b (.andI (le_refl one) h)) (product_regular i a b)
   unfold GaussianValueNormalizerExtensionality.rawDiagonal
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift a) (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [subst_integerData,subst_productData,subst_envelope,Syn.shift,GaussianCoefficientNameBounds.unit,
     GaussianEuclideanPointDistance.unit] using
     original_diagonal (var 0) (Syn.shift i) (Syn.shift a) (Syn.shift b) hs

@@ -121,10 +121,8 @@ theorem name_at (f : PR 2) (p j x A : PTm n) : Γ ⊢[PRAAx] ap2 (nameF f) p (da
 
 theorem name_regular (f : PR 2) (j x A : PTm n) (h : Γ ⊢[PRAAx] source f x A) :
     Γ ⊢[PRAAx] pointCN (nameF f) (data j x A) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h' := h] using [GaussianNamedRightHalfPlane.subst_source]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  have h' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source f (sh x) (sh A) := by
-    simpa only [Fm.shift,GaussianNamedRightHalfPlane.subst_source,Syn.shift,sh] using h.shift.shift
   simpa only [Syn.shift,subst_data,sh,GaussianCoefficientNameBounds.unit,GaussianEuclideanPointDistance.unit] using
     distance_congr (name_at f (var 1) (sh j) (sh x) (sh A)).eqSymm (name_at f (var 0) (sh j) (sh x) (sh A)).eqSymm
       (.eqRefl _) (.eqRefl _) (original_observations f (var 1) (var 0) (sh j) (sh x) (sh A) h')

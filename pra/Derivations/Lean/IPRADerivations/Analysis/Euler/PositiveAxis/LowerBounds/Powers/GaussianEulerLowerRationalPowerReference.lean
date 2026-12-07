@@ -118,8 +118,7 @@ theorem exponent_cross (R A a b : PTm n) (h : Γ ⊢[PRAAx] source A a b) : Γ �
     crossEquivalent referenceF targetF (referenceData R A a b) (targetData A a b) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (cost R A)
     (reference_input R A a b h).andE₁ (target_regular A a b h)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift A) (Syn.shift a) (Syn.shift b) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift] using
     diagonal_error (var 0) (Syn.shift R) (Syn.shift A) (Syn.shift a) (Syn.shift b) hs
 

@@ -152,16 +152,13 @@ theorem point_regularity (s t z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N
   distance_congr (point_at s z R B N).eqSymm (point_at t z R B N).eqSymm (.eqRefl _) (.eqRefl _) (value_regularity s t z R B N h)
 
 theorem name_regular (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) : Γ ⊢[PRAAx] pointCN pointF (data z R B N) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift N)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   simpa only [pointCN,GaussianEuclideanPointDistance.unit,GaussianCoefficientNameBounds.unit,point,Syn.shift,subst_data] using
     point_regularity (var 1) (var 0) (Syn.shift (Syn.shift z)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift N)) hs
 
 theorem name_unit_samples (z R B N : PTm n) (h : Γ ⊢[PRAAx] safeSource z R B N) : Γ ⊢[PRAAx]
     GaussianUnitDiskExponentialName.unitSamples pointF (data z R B N) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] safeSource (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianUnitDiskExponentialName.unitSamples,point,Syn.shift,subst_data] using
     point_unit_disk (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hs
 

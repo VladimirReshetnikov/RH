@@ -142,18 +142,9 @@ theorem weighted_convexity_of_family_rates (a d b r s K C : PTm n)
   apply GaussianNamedRealOrderEnvelope.order_from_envelope G (addF G G) _ _
     (num 3*weight r s+two+(num 3+(num 3*succ r+num 3*s)+num 3))
     (scaled_regular _ _ _ GZ) (add_fast _ _ _ _ (scaled_regular _ _ _ GX) (scaled_regular _ _ _ GY))
-  refine .allI ?_
+  ipra_enter with [hA := ha, hD := hd, hB := hb, hX := rateX, hY := rateY, hRateZ := rateZ] using [one,
+    weight, barycenter]
   let sh (t : PTm n) := Syn.shift t
-  have hA : Γ.map Fm.shift ⊢[PRAAx] le one (sh a) := by simpa [Fm.shift,Syn.shift,sh,one] using ha.shift
-  have hD : Γ.map Fm.shift ⊢[PRAAx] le one (sh d) := by simpa [Fm.shift,Syn.shift,sh,one] using hd.shift
-  have hB : Γ.map Fm.shift ⊢[PRAAx] le one (sh b) := by simpa [Fm.shift,Syn.shift,sh,one] using hb.shift
-  have hX : Γ.map Fm.shift ⊢[PRAAx] familyRate (sh a) (sh b) (sh K) (sh C) := by
-    simpa [Fm.shift,Syn.shift,sh] using rateX.shift
-  have hY : Γ.map Fm.shift ⊢[PRAAx] familyRate (sh d) (sh b) (sh K) (sh C) := by
-    simpa [Fm.shift,Syn.shift,sh] using rateY.shift
-  have hRateZ : Γ.map Fm.shift ⊢[PRAAx] familyRate (barycenter (sh a) (sh d) (sh r) (sh s))
-      (weight (sh r) (sh s)*sh b) (sh K) (sh C) := by
-    simpa [Fm.shift,Syn.shift,sh,weight,barycenter] using rateZ.shift
   simpa [GaussianNamedRealOrderEnvelope.envelope,Syn.shift,sh,weight,barycenter,nativeCenterData,nativeWeightedData]
     using observation (sh a) (sh d) (sh b) (sh r) (sh s) (sh K) (sh C) (var 0) hA hD hB hX hY hRateZ
 

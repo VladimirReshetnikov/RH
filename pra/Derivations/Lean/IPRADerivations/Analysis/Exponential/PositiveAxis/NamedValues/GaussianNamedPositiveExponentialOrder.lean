@@ -73,8 +73,7 @@ theorem exponential_samples_positive (f : PR 2) (R x p : PTm n)
 
 theorem exponential_positive (f : PR 2) (R x : PTm n) (hf : Γ ⊢[PRAAx] positiveSamples f x) :
     Γ ⊢[PRAAx] positiveSamples (nameF f) (data R x) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] positiveSamples f (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using hf.shift
+  ipra_enter with [hs := hf]
   simpa only [positiveSamples,Syn.shift,GaussianRadiusExponentialName.subst_data] using
     exponential_samples_positive f (Syn.shift R) (Syn.shift x) (var 0) hs
 
@@ -122,15 +121,12 @@ theorem exponential_order (f g : PR 2) (R S x y : PTm n)
     (var 1) (var 0) fs gs ps qs os
 
 theorem constant_positive (x : PTm n) (h : Γ ⊢[PRAAx] positive x) : Γ ⊢[PRAAx] positiveSamples constantF x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] positive (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [positiveSamples,Syn.shift] using positive_congr (constant_at (var 0) (Syn.shift x)).eqSymm hs
 
 theorem constant_order (x y : PTm n) (h : Γ ⊢[PRAAx] rationalLE (fstT x) (fstT y)) :
     Γ ⊢[PRAAx] sampleOrder constantF constantF x y := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] rationalLE (fstT (Syn.shift x)) (fstT (Syn.shift y)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [sampleOrder,Syn.shift] using RationalArgmin.rationalLE_congr
     (congrFst (constant_at (var 0) (Syn.shift x))).eqSymm (congrFst (constant_at (var 0) (Syn.shift y))).eqSymm hs
 

@@ -154,8 +154,7 @@ theorem difference_positive (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
       (le_congr (by ipra_ring) (e.eqTrans (add_comm _ _)) h.andE₂)
   have hdd := le_trans h.andE₁ (le_congr e.eqSymm (.eqRefl _) (add_le_add_right d ad))
   have nz : Γ ⊢[PRAAx] neg (d ≐ zero) := by
-    refine .impI ?_
-    have z : (d ≐ zero) :: Γ ⊢[PRAAx] d ≐ zero := Prf.hyp0
+    ipra_enter [z]
     have dd : (d ≐ zero) :: Γ ⊢[PRAAx] d+d ≐ zero :=
       (congrAdd z z).eqTrans (by ipra_ring)
     exact succ_ne_zero ((monus_zero one).eqSymm.eqTrans (le_congr (.eqRefl _) dd hdd.wk))

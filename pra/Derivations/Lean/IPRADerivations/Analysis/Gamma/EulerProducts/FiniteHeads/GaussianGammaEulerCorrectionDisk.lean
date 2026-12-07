@@ -89,9 +89,7 @@ theorem correction_bound (p z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) 
 
 theorem correction_envelope (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B N) :
     Γ ⊢[PRAAx] rawEnvelope correctionF (correctionData z B N) R N (slack z R B N) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) := by
-    simpa only [Fm.shift, Syn.shift, subst_source] using h.shift
+  ipra_enter with [hs := h] using [subst_source]
   simpa only [rawEnvelope, unit, Syn.shift, subst_correctionData, subst_slack] using
     correction_bound (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hs
 

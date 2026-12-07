@@ -89,12 +89,11 @@ private theorem ref_readback (A B Q L : PTm n) (hs : Γ ⊢[PRAAx] source A B) :
   let x := data A B Q
   let f := GaussianRationalFiniteSum.addBody recipBody (forward anchorBody)
   have rows : Γ ⊢[PRAAx] termsEqual refBody f L x x := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [h := hs]
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh L) :: Γ.map Fm.shift
     let d := data (sh A) (sh B) (sh Q)
-    have h : Δ ⊢[PRAAx] source (sh A) (sh B) := by simpa [Δ,sh,Syn.shift,Fm.shift] using hs.shift.wk
     have hRec := (recip_at (Γ := Δ) (sh A) (sh B) (sh Q) i).eqTrans (reciprocal_entry _ _ _)
     have fw : Δ ⊢[PRAAx] inst2 (forward anchorBody) i d ≐
         qsub (anchor (sh A) (sh B) (sh Q) (succ i)) (anchor (sh A) (sh B) (sh Q) i) := by

@@ -52,12 +52,10 @@ theorem exponential_nonnegative (f : PR 2) (x : PTm n)
     Γ ⊢[PRAAx] realOrder C (E f) qzero (ed f x) := by
   apply GaussianNamedRealOrderEnvelope.order_from_envelope C (E f) qzero (ed f x) one
     (constant_regular _) (exponential_regular _ _ h)
-  refine .allI ?_
+  ipra_enter with [h' := h, hr' := hr]
   let Δ := Γ.map Fm.shift
   let X := Syn.shift x
   let p : PTm (n+1) := var 0
-  have h' : Δ ⊢[PRAAx] pointCN f X := by simpa [Δ,Fm.shift,Syn.shift,X] using h.shift
-  have hr' : Δ ⊢[PRAAx] realSamples f X := by simpa [Δ,Fm.shift,Syn.shift,X] using hr.shift
   have e : Δ ⊢[PRAAx] fstT (ap2 C p qzero) ≐ RationalGaussianEmbedding.scalarZero :=
     (congrFst (constant_at p qzero)).eqTrans
       ((congrFst (GaussianGammaRationalWendelBoundary.fraction_zero one (le_refl one)).eqSymm).eqTrans
