@@ -210,6 +210,11 @@ private def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr) :=
       return (n, Γ, ← instantiateMVars φ)
     | _, _ => throwError "expected a `Prf` goal, got `{ty}`"
 
+private def mkPrfTy (n Γ φ : Expr) : MetaM Expr :=
+  mkAppOptM ``LeanProofs.ConciseIPRA.Prf
+    #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some (mkConst ``LeanProofs.ConciseIPRA.PRAAx),
+      some n, some Γ, some φ]
+
 private def checkPrfExpr? (e n Γ : Expr) : MetaM (Option Expr) := do
   let ty ← inferType e
   let some (n', Γ', φ) ← parsePrfExpr? ty | return none
@@ -221,11 +226,28 @@ private def checkPrfExprStrict (label : MessageData) (e n Γ : Expr) : MetaM Exp
   let ty ← inferType e
   let some (n', Γ', φ) ← parsePrfExpr? ty
     | throwError "{label} is not a `PRAAx` derivation (`Prf`), got `{ty}`"
-  unless ← isDefEqFast n' n do
+  unless ← withTransparency .reducible (isDefEq n' n) do
     throwError "{label} has variable context `{n'}`, expected `{n}`"
-  unless ← isDefEqFast Γ' Γ do
+  unless ← withTransparency .reducible (isDefEq Γ' Γ) do
     throwError "{label} has sequent context `{Γ'}`, expected `{Γ}`"
-  return φ
+  instantiateMVars φ
+
+private def elabPrfTerm (label : MessageData) (stx : Term) (n Γ : Expr) : TacticM (Expr × Expr) := do
+  let fmTy ← mkAppOptM ``LeanProofs.ConciseIPRA.Fm #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some n]
+  let φM ← mkFreshExprMVar fmTy
+  let expected ← mkPrfTy n Γ φM
+  let st ← saveState
+  let h ← try
+      (Term.withoutErrToSorry do
+        let e ← Term.elabTerm stx (some expected)
+        Term.synthesizeSyntheticMVarsNoPostponing
+        return e : TermElabM Expr)
+    catch _ =>
+      restoreState st
+      elabTerm stx none
+  let h ← instantiateMVars h
+  let hφ ← checkPrfExprStrict label h n Γ
+  return (h, hφ)
 
 private def matchFmEq? (φ : Expr) : Option (Expr × Expr) :=
   if φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.eq 4 then
@@ -289,9 +311,14 @@ private def userLsToSet (ls : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : 
     | _ => pure ()
   return s
 
+private partial def peelLetE : Expr → Expr
+  | .letE _ _ val body _ => peelLetE (body.instantiate1 val)
+  | e => e
+
 private partial def unfoldStepUser? (e : Expr) (userSet : NameSet) : MetaM (Option Expr) := do
   let e ← instantiateMVars e
   match e with
+  | .letE _ _ val body _ => return some (peelLetE (body.instantiate1 val))
   | .fvar fv => return ← fv.getValue?
   | .proj nm idx st =>
     let rw1 ← Meta.whnfCore (.proj nm idx st)
@@ -316,7 +343,7 @@ private partial def unfoldStepUser? (e : Expr) (userSet : NameSet) : MetaM (Opti
         return some (← Meta.whnfCore (mkAppN e.getAppFn (e.getAppArgs.set! 2 s')))
     if let some c := e.getAppFn.constName? then
       if userSet.contains c then
-        return ← Meta.unfoldDefinition? e
+        return (← Meta.unfoldDefinition? e).map peelLetE
     return none
   | _ => return none
 
@@ -393,8 +420,7 @@ private def collectHints (n Γ : Expr) (withTerms? : Option (Array Term)) :
           allHints := allHints.push (ldecl.toExpr, hφ)
     if let some terms := withTerms? then
       for tStx in terms do
-        let h ← elabTerm tStx none
-        let hφ ← checkPrfExprStrict m!"hypothesis `{tStx}`" h n Γ
+        let (h, hφ) ← elabPrfTerm m!"hypothesis `{tStx}`" tStx n Γ
         allHints := allHints.push (h, hφ)
         extras := extras.push h
     return (allHints, extras)
@@ -544,11 +570,6 @@ private def proveMetricPosWithFallback (goal : MVarId) (posHints : PosHints) (ex
     unless ok2 do throwError "positivity fallback failed"
 
 /-! ## Shared MetaM Proof Builders & Context -/
-
-private def mkPrfTy (n Γ φ : Expr) : MetaM Expr :=
-  mkAppOptM ``LeanProofs.ConciseIPRA.Prf
-    #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some (mkConst ``LeanProofs.ConciseIPRA.PRAAx),
-      some n, some Γ, some φ]
 
 private def mkFmEq (n a b : Expr) : MetaM Expr :=
   mkAppOptM ``LeanProofs.ConciseIPRA.Fm.eq #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some n, some a, some b]
@@ -811,35 +832,53 @@ private def solveRadLeGoal (ctx : MetricCtx) (L R : Expr) : TacticM Expr := do
     if let some (a, b) := matchLe? hφ then
       if (← matchTermFast a L) && (← matchTermFast b R) then
         return h
+  let Lz ← zetaReduceFast L
+  let Rz ← zetaReduceFast R
+  let hasLet := (Lz != L) || (Rz != R)
+  let hasUnit := !ctx.userLs.isEmpty ||
+    (Lz.find? (·.isConstOf ``LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds.unit)).isSome ||
+    (Rz.find? (·.isConstOf ``LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds.unit)).isSome
   let unitL : TSyntax ``Lean.Parser.Tactic.simpLemma ←
     `(Lean.Parser.Tactic.simpLemma| LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds.unit)
-  let m ← mkLeMVar ctx.n ctx.Γ L R
-  let st0 ← saveState
-  let okEq ← runSubgoalTactic m.mvarId! do
-    evalTactic (← `(tactic| refine LeanProofs.IPRA.le_congr ?_ (.eqRefl _) (LeanProofs.IPRA.Order.le_refl _)))
-    if ← tryCloseBranch ctx.extras (evalAlg ctx.userLs) then return
-    if ← tryCloseBranch ctx.extras (evalAlg ctx.userLs (some unitL)) then return
-    let okZ ← tryCloseBranch ctx.extras do
-      try
-        let gCur ← getMainGoal
-        let tyZ ← gCur.withContext (zetaReduceFast (← gCur.getType))
-        replaceMainGoal [← gCur.change tyZ]
-      catch _ => pure ()
-      evalAlg ctx.userLs (some unitL)
-    unless okZ do throwError "eq rad failed"
-  if okEq then return m
-  restoreState st0
-
-  let m2 ← mkLeMVar ctx.n ctx.Γ L R
-  let st1 ← saveState
-  let okLe ← runSubgoalTactic m2.mvarId! do
-    if ← tryCloseBranch ctx.extras (evalLeBang ctx.userLs) then return
-    unless ← tryCloseBranch ctx.extras (evalLeBang ctx.userLs (some unitL)) do
+  let zetaMain : TacticM Unit := do
+    try
+      let gCur ← getMainGoal
+      let tyZ ← gCur.withContext (zetaReduceFast (← gCur.getType))
+      replaceMainGoal [← gCur.change tyZ]
+    catch _ => pure ()
+  let tryEq (u? : Option (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM (Option Expr) := do
+    let m ← mkLeMVar ctx.n ctx.Γ L R
+    let st ← saveState
+    let ok ← runSubgoalTactic m.mvarId! do
+      evalTactic (← `(tactic| refine LeanProofs.IPRA.le_congr ?_ (.eqRefl _) (LeanProofs.IPRA.Order.le_refl _)))
+      if ← tryCloseBranch ctx.extras (evalAlg ctx.userLs u?) then return
+      if hasLet then
+        if ← tryCloseBranch ctx.extras (do zetaMain; evalAlg ctx.userLs u?) then return
+      throwError "eq rad failed"
+    if ok then return some m
+    restoreState st
+    return none
+  let tryLe (u? : Option (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM (Option Expr) := do
+    let m ← mkLeMVar ctx.n ctx.Γ L R
+    let st ← saveState
+    let ok ← runSubgoalTactic m.mvarId! do
+      if ← tryCloseBranch ctx.extras (evalLeBang ctx.userLs u?) then return
+      if hasLet then
+        if ← tryCloseBranch ctx.extras (do zetaMain; evalLeBang ctx.userLs u?) then return
       throwError "le! rad failed"
-  if okLe then return m2
-  restoreState st1
-  ctx.subgoals.modify (·.push m2.mvarId!)
-  return m2
+    if ok then return some m
+    restoreState st
+    return none
+  -- Tier 1: fast path without unfolding `unit`
+  if let some m ← tryEq none then return m
+  if let some m ← tryLe none then return m
+  -- Tier 2: retry unfolding `unit` only when `unit` may occur
+  if hasUnit then
+    if let some m ← tryEq (some unitL) then return m
+    if let some m ← tryLe (some unitL) then return m
+  let mFail ← mkLeMVar ctx.n ctx.Γ L R
+  ctx.subgoals.modify (·.push mFail.mvarId!)
+  return mFail
 
 private def mkMetricCtx (goal : MVarId) (n Γ : Expr) (withTerms? : Option (Array Term))
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM MetricCtx := do
@@ -968,8 +1007,7 @@ private inductive ChainLink where
   | norm (pf z A B : Expr)
   | eqv (pf u v : Expr)
 
-private def parseChainLink (e n Γ : Expr) (userSet : NameSet) : TacticM ChainLink := do
-  let ty ← checkPrfExprStrict m!"chain link" e n Γ
+private def parseChainLink (e ty : Expr) (userSet : NameSet) : TacticM ChainLink := do
   let peeled ← peelMetricDef ty userSet
   if let some (z, w, A, B) := matchDistanceBounded? peeled then
     return .dist e z w A B
@@ -1132,7 +1170,8 @@ private def runMetricChain (goal : MVarId) (linkTerms : Array Term)
     if linkTerms.isEmpty then
       return ← runMetricChainEmpty ctx goal goalφ gForm
     let links ← linkTerms.mapM fun stx => do
-      parseChainLink (← elabTerm stx none) n Γ ctx.userSet
+      let (e, ty) ← elabPrfTerm m!"chain link `{stx}`" stx n Γ
+      parseChainLink e ty ctx.userSet
     let goalStart := match gForm with | .dist z _ _ _ => z | .bound z _ _ => z
     let mut leadEq? : Option (Expr × Expr × Expr) := none
     let mut state? : Option MetricForm := none
@@ -1326,7 +1365,8 @@ elab_rules : tactic
     let posHints ← goal.withContext (buildPosHints allHints)
     let ok ← proveMetricPosWithFallback goal posHints extras simpLs userSet
     unless ok do
-      throwError "ipra_metric_pos: could not prove `le one _` for `{← goal.getType}`"
+      goal.withContext do
+        throwError "ipra_metric_pos: could not prove `le one _` for `{← goal.getType}`"
     setGoals rest
 
   | `(tactic| ipra_qcongr $[with [$hs,*]]? $[using [$ls,*]]?) => do
@@ -1344,10 +1384,7 @@ elab_rules : tactic
     let goal :: rest ← getGoals | throwNoGoalsToBeSolved
     let (n, Γ, goalφ) ← parsePrfGoal goal
     let ctx ← mkMetricCtx goal n Γ (hs.map (·.getElems)) simpLs
-    let (srcPf, srcTy) ← goal.withContext do
-      let pf ← elabTerm src none
-      let ty ← checkPrfExprStrict m!"source `{src}`" pf n Γ
-      pure (pf, ty)
+    let (srcPf, srcTy) ← goal.withContext (elabPrfTerm m!"source `{src}`" src n Γ)
     coerceMetricToGoal ctx goal goalφ srcPf srcTy false
     setGoals ((← ctx.subgoals.get).toList ++ rest)
 
@@ -1362,10 +1399,7 @@ elab_rules : tactic
     let goal :: rest ← getGoals | throwNoGoalsToBeSolved
     let (n, Γ, goalφ) ← parsePrfGoal goal
     let ctx ← mkMetricCtx goal n Γ (hs.map (·.getElems)) simpLs
-    let (srcPf, srcTy) ← goal.withContext do
-      let pf ← elabTerm src none
-      let ty ← checkPrfExprStrict m!"source `{src}`" pf n Γ
-      pure (pf, ty)
+    let (srcPf, srcTy) ← goal.withContext (elabPrfTerm m!"source `{src}`" src n Γ)
     coerceMetricToGoal ctx goal goalφ srcPf srcTy true
     setGoals ((← ctx.subgoals.get).toList ++ rest)
 
@@ -1383,14 +1417,14 @@ elab_rules : tactic
     let ctx ← mkMetricCtx goal n Γ (hs.map (·.getElems)) simpLs
     goal.withContext do
       let some gForm ← asMetricForm? goalφ ctx.userSet
-        | throwError "ipra_bound_arith: expected `bounded` goal, got `{goalφ}`"
-      let .bound targetE _ _ := gForm
-        | throwError "ipra_bound_arith: expected `bounded` goal, got `{goalφ}`"
+        | throwError "ipra_bound_arith: expected `bounded` or `distanceBounded` goal, got `{goalφ}`"
+      let (targetE, gC, gD) := match gForm with
+        | .bound e C D => (e, C, D)
+        | .dist z w C D => (mkAppN (mkConst ``LeanProofs.IPRA.Analysis.GaussianRationalMetric.qsub) #[n, z, w], C, D)
       let some synth ← synthesizeBound? ctx targetE
         | throwError "ipra_bound_arith: could not synthesize a bound for `{targetE}`"
-      let synthTy := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.GaussianRationalMetric.bounded)
-        #[n, targetE, synth.A, synth.B]
-      coerceMetricToGoal ctx goal goalφ synth.pf synthTy true
+      let resPf ← coerceFinish ctx (.bound targetE gC gD) true synth.pf (.bound targetE synth.A synth.B) 4
+      goal.assign resPf
     setGoals ((← ctx.subgoals.get).toList ++ rest)
 
 /-! ## Section 4: Self-Tests -/
@@ -1400,7 +1434,7 @@ namespace LeanProofs.IPRA.Analysis.MetricTactics.SelfTests
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul)
-open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawDen)
+open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawDen raw_den_positive)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (qone reciprocal power normLower)
 open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit three)
 open LeanProofs.IPRA.Analysis.RationalSupMetric (denominatorOf)
@@ -1418,6 +1452,7 @@ private theorem test_pos {n : ℕ} {Γ : List (Fm PTm n)} (k v a b₁ b₂ q : P
     Γ ⊢[PRAAx] le one ((k * (a * (unit v * three))) * ((num 64 * (succ q + k)) * (pw k v * (b₁ * (b₂ * (testPair k q).2))))) := by
   let x := b₁
   have _hx : Γ ⊢[PRAAx] le one x := by ipra_metric_pos
+  have _hraw : Γ ⊢[PRAAx] le one (rawDen q) := by ipra_metric_pos with [raw_den_positive q]
   ipra_metric_pos using [testPair]
 
 private theorem test_qcongr {n : ℕ} {Γ : List (Fm PTm n)} (a a' b b' c c' : PTm n)
@@ -1441,6 +1476,8 @@ private theorem test_radius_mono {n : ℕ} {Γ : List (Fm PTm n)} (z w A B V C D
     (h0 : Γ ⊢[PRAAx] distanceBounded qzero z A B)
     (hsl : Γ ⊢[PRAAx] bounded z (A * unit s + C * D) (D * unit s)) :
     Γ ⊢[PRAAx] distanceBounded z w (B * C) B ⋏ (bounded z A B ⋏ testSlack z A D C s) := by
+  let C' := C
+  have _hle : Γ ⊢[PRAAx] distanceBounded z w (B * C') B := by ipra_radius_mono hd
   refine .andI ?_ (.andI ?_ ?_)
   · ipra_radius_mono hd
   · ipra_radius_mono h0
@@ -1473,6 +1510,7 @@ private theorem test_bound_arith {n : ℕ} {Γ : List (Fm PTm n)} (s t u v R A B
     bounded
       (qmul (qadd (qadd s u) qzero) (qsub (qnegative t) (qmul (reciprocal v) (power qone two))))
       ((A + A) * (C * R + D) + B) ((B * D) * R) := by
+  have _hd : Γ ⊢[PRAAx] distanceBounded s t (A * D + C * B) (B * D) := by ipra_bound_arith
   refine .andI ?_ ?_
   · ipra_bound_arith
   · ipra_bound_arith
