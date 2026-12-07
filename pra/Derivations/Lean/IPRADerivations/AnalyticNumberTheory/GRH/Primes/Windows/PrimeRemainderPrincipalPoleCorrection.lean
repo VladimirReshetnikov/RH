@@ -111,7 +111,6 @@ theorem boundary_at_rate (q K p a b u v den R N t : PTm n)
     Γ ⊢[PRAAx] bounded (boundaryValue q N (weightedPhase K p a b u v den N)) two (unit t) := by
   let E := N*unit t
   let H : PTm n := num 64
-  let W := weightedPhase K p a b u v den N
   have hN' := le_trans (unit_positive (Γ := Γ) (t*R)) hN
   have ht := unit_positive (Γ := Γ) t
   have hH : Γ ⊢[PRAAx] le one H := Common.one_le_succ (num 63)

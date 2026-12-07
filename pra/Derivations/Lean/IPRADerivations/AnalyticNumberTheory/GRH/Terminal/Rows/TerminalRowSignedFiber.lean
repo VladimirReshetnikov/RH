@@ -61,7 +61,6 @@ private theorem raw_product_of_permuted_word (B b N s w : PTm n) (hb : Γ ⊢[PR
   let w' := Syn.shift w
   let j : PTm (n + 1) := var 0
   let Δ := lt j N' :: Γ.map Fm.shift
-  let k := digit N' w' j
   let P := digitRows b' N' s'
   let u := permutedWord b' N' s' w'
   have hj : Δ ⊢[PRAAx] lt j N' := Prf.hyp0

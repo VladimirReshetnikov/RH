@@ -54,7 +54,6 @@ theorem observed_row_bound (q d c l K b m i B e : PTm n)
     Γ ⊢[PRAAx] bounded (inst2 observedRows i (observedInput q d c l K b m))
       (B*(twistCost+num 4)) one := by
   let t := succ i
-  let W := entryWeight l K (b+m) b t
   let Z := radiusPoint (twistedResidue d q t) one
   let R := radiusPoint b (b+m)
   have wu := observed_weight_cap l K b m t B ht

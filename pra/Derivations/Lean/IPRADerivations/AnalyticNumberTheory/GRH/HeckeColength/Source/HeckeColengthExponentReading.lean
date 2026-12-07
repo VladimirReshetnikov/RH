@@ -136,7 +136,6 @@ theorem packed_exponent_word_digit {N K n : ℕ} (A : HomogeneousExponents N K n
 private theorem retained_exponents_surjective (P : PTm k) (e : Fin k → ℕ) :
     Function.Surjective (retainedExponents P e) := by
   intro A
-  let N := termValue (letterCount P) e
   let K := termValue (variableCount P) e
   let n := termValue (degree P) e
   let q := n+2

@@ -696,7 +696,6 @@ private theorem rejected_identity_summand (F d m u : PTm n)
     Γ ⊢[PRAAx] inst2 (pairedActionSummand identityFillingTerm rightFillingTerm) u (tupleData m d F) ≐ qzero := by
   let x := choiceData m u F
   let c := mu (choiceBody retainedTerm) d x
-  let digit := Foundations.RuntimePermutationWords.digit m u c
   have off := all_fail (choiceBody retainedTerm) ((word_mask_at F d m u).eqSymm.eqTrans h)
   have bit := (choice_body_at (Γ := Γ) retainedTerm m u F c).eqSymm.eqTrans off.andE₂
   rw [retained_at] at bit
@@ -819,7 +818,6 @@ theorem compact_identity_minor_at (F d i k : PTm n)
       identityMinor (scalarFields (fstT c) 2) (digitRows (dimension c) (height c) u) (height c) := by
   let m := fillingRadix F d
   let w := retainedFillingWord F d i
-  let u := Foundations.RuntimePermutationWords.digit m w k
   have read := choice_body_at (Γ := Γ) identityFillingTerm m w F k
   rw [identity_at] at read
   exact read.eqTrans (select_one _ _ _ (retained_bit_one F d i k hi hk))
@@ -877,7 +875,6 @@ private theorem rank_of_word_shape (F G d m k : PTm n) (h : Γ ⊢[PRAAx] sameCo
 theorem retained_count_of_shape (F G d : PTm n) (h : Γ ⊢[PRAAx] sameColumnShape F G d) :
     Γ ⊢[PRAAx] retainedFillingCount F d ≐ retainedFillingCount G d := by
   let m := fillingRadix F d
-  let m' := fillingRadix G d
   unfold retainedFillingCount
   refine (rank_of_word_shape F G d m (pw m d) h).eqTrans ?_
   ipra_congr (rank wordMask (pw (var 0) (var 1)) (tupleData (var 0) (var 1) (var 2)) : PTm 3)
@@ -889,7 +886,6 @@ theorem retained_word_of_shape (F G d i : PTm n) (h : Γ ⊢[PRAAx] sameColumnSh
     Γ ⊢[PRAAx] retainedFillingWord F d i ≐ retainedFillingWord G d i := by
   let m := fillingRadix F d
   let L := pw m d
-  let x := tupleData m d F
   let y := tupleData m d G
   let w := retainedFillingWord F d i
   have wf := sel_spec wordMask hi

@@ -92,7 +92,6 @@ theorem literal_mesh_prime_against_finite (o : Observation) (U V : PTm 1) (data 
   let U' := scalarAt U x
   let V' := scalarAt V x
   let w := radiusPoint U' V'
-  let z := radiusPoint u v
   have hF := factorial_positive (Γ := Γ) L
   have ratio := node_ratio S Z (fact L) Q K₀ j hS hF hQ
   have strict : Γ ⊢[PRAAx] lt U' V' := lt_congr eU.eqSymm eV.eqSymm ratio.andE₂.andE₁

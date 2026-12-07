@@ -130,7 +130,6 @@ theorem physical_weight_guards (grid : Grid) (f g : Data) (b u c : PTm 1) (x : P
   let P := pw a (succ (scalarAt b x))
   let u0 := scalarAt u x
   let c0 := scalarAt c x
-  let q := scalarAt f.arithmetic.modulus x
   let Zf := sourceDenominator f x
   let Zg := sourceDenominator g x
   let A := pw a (num 12)

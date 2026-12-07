@@ -29,7 +29,6 @@ theorem packet_product_envelope (m y : PTm k)
     Γ ⊢[PRAAx] le F A ⋏ le A (F*pw two R) := by
   let A := app primeProduct (five m zero zero (succ zero) y)
   let F := firstLayer' m y
-  let R := succ (blog y)*m*blog y*succ (isqrt y)
   have e : Γ ⊢[PRAAx] A ≐ F*higherLayers m y := prime_product_split m y hm hy
   have top := le_trans (higher_layers_le m y hm hy) (nested_pw_le_dyadic (le_trans le_one_two hy) m (succ (isqrt y)))
   exact .andI (le_of_eq_mul_one_le e (higher_layers_pos m y))

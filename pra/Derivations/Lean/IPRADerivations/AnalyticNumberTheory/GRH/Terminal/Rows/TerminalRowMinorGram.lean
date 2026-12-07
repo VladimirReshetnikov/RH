@@ -96,7 +96,6 @@ private theorem mixed_minor_term (w : PTm 2) (A B b N x u : PTm n) (hb : Γ ⊢[
       inst2 groupedBody u (orderedData (weightedAdjoint w A b N x) B b N) := by
   intro wgt
   let P := digitRows b N u
-  let left := scalarDet (rowMinor A P N) N
   let right := scalarDet (rowMinor B P N) N
   refine .orE (increasing_rows_bit_cases P N) ?_ ?_
   · have skip := grouped_body_skipped (Γ := (increasingWordBit b N u ≐ zero) :: Γ) (weightedAdjoint w A b N x) B b N u Prf.hyp0

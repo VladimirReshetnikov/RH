@@ -44,7 +44,6 @@ theorem endpoint_norm_from_real_powers (p z R B m a b A C D : PTm n)
   let X := point p (shifted y B) B a b
   let Y := point p y B a b
   let Q := qmul (inverse y B) X
-  let W := qmul (inverse z B) Y
   let r := radiusPoint one m
   have hP : Γ ⊢[PRAAx] le one P := positive_product _ _ hD (unit_positive p)
   have invSmall := bounded_radius_mono_den (le_refl one) hm (radius_bounded one m hm)

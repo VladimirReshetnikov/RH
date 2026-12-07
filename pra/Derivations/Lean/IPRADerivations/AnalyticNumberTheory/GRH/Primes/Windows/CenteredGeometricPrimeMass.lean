@@ -283,8 +283,6 @@ theorem source_pair_cap (data : Data) (i x T P C : PTm n)
       (sourceDenominator data x*(P+C+A*T)) := by
   intro A
   let F := fact (scalarAt data.arithmetic.horizon x)
-  let S := scalarAt data.grid.denominator x
-  let N := scalarAt data.horizon x
   let L := scalarAt data.logSlope x
   let B := common data x
   let Q := phi (scalarAt data.arithmetic.modulus x)

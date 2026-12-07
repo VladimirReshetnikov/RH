@@ -215,7 +215,6 @@ theorem closure_other_sides_bound_with_denominator (C J M S₀ U A B N : PTm n) 
   let D := U*U
   let E := S₀*(M*farAbscissa M left false)
   let H := (M+two)*B*(S₀*S₀)
-  let V := (two*U)*B
   have hd := positive_product _ _ hU hU
   have he := positive_product _ _ hS₀ (positive_product _ _ (le_trans Common.one_le_two hM)
     (far_abscissa_positive M left false hM))

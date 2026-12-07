@@ -121,10 +121,8 @@ theorem selector_projection (q d p s t : PTm n)
   let Y := columnInput t q d p
   let base := qmul (naturalPoint B) (characterColumn q p t)
   let minus := qmul (naturalPoint C) (sum (observedBody false) Q Y)
-  let plus := qmul (naturalPoint C) (sum (observedBody true) Q Y)
   let baseRef := naturalPoint (D*on q t)
   let minusRef := naturalPoint (D*(on q t*inst2 quadM t d))
-  let plusRef := naturalPoint (D*(on q t*inst2 quadP t d))
   let E := pw two s
   have hE : Γ ⊢[PRAAx] le one E := unit_positive s
   have baseBound : Γ ⊢[PRAAx] distanceBounded base baseRef D E :=

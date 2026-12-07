@@ -67,7 +67,6 @@ theorem minimum_of_selected_floor (q J L S i j s B : PTm n)
          Γ ⊢[PRAAx] lt zero (count q) ⟶ lower (selectedValue q J D S H i j) one (two*B)) :
     Γ ⊢[PRAAx] minimumAt q J (resolutionT q L (J+num 8)) S (J+num 8) i j := by
   let H := J+num 8
-  let D := resolutionT q L H
   let t := succ (precisionExponentT q L H)
   apply minimumAt_of_log q J L S H i j (logStage t) (logError t)
   refine .impI ?_
@@ -101,7 +100,6 @@ theorem minimum_at_rate (q J L S i j R : PTm n)
     (hj : Γ ⊢[PRAAx] le j (two*(S*(J+num 8)))) :
     Γ ⊢[PRAAx] minimumAt q J (resolutionT q L (J+num 8)) S (J+num 8) i j := by
   let H := J+num 8
-  let D := resolutionT q L H
   let k := prescribedStage q J L
   let s := R+num 10
   let B := denominator R

@@ -28,7 +28,6 @@ theorem minimum (y N S i j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (Γ ⊢[PRAAx] j ≐ S*H) → (Γ ⊢[PRAAx] minimumAt q J (resolutionT q (reportLT N) H) S H i j) := by
   intro q J H real
   let L := reportLT N
-  let D := resolutionT q L H
   let E := precisionExponentT q L H
   let o := axisSelected q J L S i j
   let k := prescribedStage q J L

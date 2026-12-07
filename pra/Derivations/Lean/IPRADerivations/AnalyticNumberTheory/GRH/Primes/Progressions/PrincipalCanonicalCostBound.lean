@@ -190,7 +190,6 @@ theorem principal_shift_bound (q J H R L : PTm n) (hq : Γ ⊢[PRAAx] le one q) 
   intro F hH hr hl
   have cover := mul_le_mul_left two hH
   let V := commonBase q J
-  let E := shiftFor q (two*H) H R L
   have mid : Γ ⊢[PRAAx] le J (two*(J+num 12)) := by ipra_le sl (zero_le J) + 24*sl (zero_le one)
   have i := inputs q J J (two*H) hq mid cover
   have k := digit (Γ := Γ) V

@@ -87,7 +87,6 @@ theorem missed_fold_row_zero (grid : Grid) (horizon U V : PTm 1) (data : Smoothi
     let mass := radiusPoint (monus v u) v
     Γ ⊢[PRAAx] inst2 (foldBody g) i (foldData mass D N x) ≐ qzero := by
   intro g N u v D mass
-  let h := originalHinge grid horizon data
   let y := pairT i x
   let j := crossing g y
   let H := scalarAt g.horizon y

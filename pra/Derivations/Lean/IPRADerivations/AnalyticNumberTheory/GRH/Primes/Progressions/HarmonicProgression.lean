@@ -365,7 +365,6 @@ theorem harmonic_divisor_progression_gap {Q M F m n : PTm k}
     Γ ⊢[PRAAx] le b (a + a + (Q * m) * U) ⋏ le (a + a) (b + (Q * m) * U) := by
   let X := num 2 * n
   let U := harmonicLogNumerator M (num 2) F
-  let a := harmonicDivisorProgression M F m n
   let b := harmonicDivisorProgression M F m X
   have shX : Syn.shift X = num 2 * Syn.shift n := by
     simp only [X, Syn.shift, PTm.subst_mul, PTm.subst_num]

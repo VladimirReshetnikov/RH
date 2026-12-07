@@ -204,7 +204,6 @@ theorem negative_weight_relative_error (grid : Grid) (horizon p : PTm 1) (x : PT
   let a := pw s j
   let b := pw (succ s) j
   let w := normalizedWeight j s
-  let r := negativeFactor j s e (scalarAt p x)
   have hb : Γ ⊢[PRAAx] le one b := pw_one_le (le_trans hS (le_succ_self s)) j
   have hS' : Γ ⊢[PRAAx] le one (succ s) := Common.one_le_succ s
   have bw : Γ ⊢[PRAAx] bounded w a b :=

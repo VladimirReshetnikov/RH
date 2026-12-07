@@ -107,7 +107,6 @@ theorem prove_bounded_diagram_search_at_numerals (D P d count : PTm k) (e : Fin 
   let count' := Syn.subst σ count
   let A := Syn.subst σ (signedTableSearchBound (num cols) (num marks) (num Ucap.toNat))
   let C := Syn.subst σ (signedTableSearchBound (num rows) (num marks) (num Zcap.toNat))
-  let w := diagramSearch D' P' b' d' count' A C
   obtain ⟨U, Z, inverse, expansion, boundU, boundZ⟩ :=
     diagram_bounded_signed_witnesses D P d count e M positive independent span
       bounded.1 bounded.2

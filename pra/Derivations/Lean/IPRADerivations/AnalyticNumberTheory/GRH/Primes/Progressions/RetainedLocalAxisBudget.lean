@@ -77,8 +77,6 @@ theorem local_fifth_degree (q : PTm n) : Fits Γ (succ q) (denominator q) 600 5 
 theorem spatial_bound (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (num 4*radiusDenominator q J)
       ((unit (num 640)*pw (succ q) (num 5))*pw (size q J) (num 5)) := by
-  let B := denominator q
-  let L := lipschitz q J
   let Q := pw (succ q) (num 5)
   let U := pw (size q J) (num 5)
   have k : Γ ⊢[PRAAx] num 8*(unit (num 600)*unit (num 37)) ≐ unit (num 640) :=

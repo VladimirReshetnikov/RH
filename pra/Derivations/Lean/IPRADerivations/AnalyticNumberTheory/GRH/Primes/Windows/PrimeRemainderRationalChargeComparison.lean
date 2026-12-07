@@ -87,7 +87,6 @@ theorem inverse_mass_bound (A S U V : PTm n)
     Γ ⊢[PRAAx] bounded (inverseMass A S U V) A one := by
   let B := succ S
   let G := monus V U
-  let R := radiusPoint A B
   let W := radiusPoint V G
   have hB : Γ ⊢[PRAAx] le one B := Common.one_le_succ S
   have hG : Γ ⊢[PRAAx] le one G := Common.one_le_monus_of_lt U V huv
@@ -123,7 +122,6 @@ theorem center_terminal_error (A S U V N r C M : PTm n)
       (qmul C (inverseMass A S U V)) (M*A) (unit r) := by
   intro z
   let R := radiusPoint A (succ S)
-  let X := qsub qone z
   let W := inverseMass A S U V
   let H := geometricSum z N
   let D := unit r

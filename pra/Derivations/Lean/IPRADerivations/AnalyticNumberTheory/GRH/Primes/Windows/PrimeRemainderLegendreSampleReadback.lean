@@ -124,7 +124,6 @@ theorem sampled_legendre_sign (d t p s : PTm n) (hd : Γ ⊢[PRAAx] Primes.prime
   let H := totientT d
   let e := quo H two
   let E := pw two s
-  let W := signedQuadraticValue d t
   have dPos := Common.pos_of_two_le (prime_two hd)
   have hH : Γ ⊢[PRAAx] le one H := Common.one_le_of_pos (Order.phi_pos dPos)
   have hE : Γ ⊢[PRAAx] le one E := unit_positive s

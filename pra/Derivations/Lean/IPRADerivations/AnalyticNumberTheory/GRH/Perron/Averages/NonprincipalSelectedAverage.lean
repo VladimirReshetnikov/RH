@@ -92,7 +92,6 @@ theorem selected_average
   obtain ⟨a,ha,b,hb,hc',hT,hls,hhs,hlcost,hhcost⟩ :=
     QuadraticContourInputs.select_lines_from_disk_inputs s α lead 0 (termValue q e) jMax H
       (termValue Y e) hq hJ (by simp) hinputs
-  let c := abscissa N a
   let T := height jMax M b
   have hheight' : T ≤ (termValue rightHeight e : ℝ) := hT.2.trans (by exact_mod_cast hlo)
   have hcmp {z : ℂ} (hz : InBox (termValue L e) (termValue rightHeight e) z) :

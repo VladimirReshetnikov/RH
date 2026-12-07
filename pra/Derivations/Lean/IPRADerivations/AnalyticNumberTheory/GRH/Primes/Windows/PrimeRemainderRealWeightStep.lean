@@ -109,7 +109,6 @@ theorem weight_step (K p N a b D B P : PTm n)
       (num 17*H+((B*B)*U+num 14*(D*D))*U) (U*H) := by
   intro U H
   let W := weight K a b N
-  let L := weightSample (stepClock p N a b D) N one D
   let Q := logStep p N D
   have hU : Γ ⊢[PRAAx] le one U := unit_positive p
   have hDD := positive_product _ _ hD hD

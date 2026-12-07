@@ -90,8 +90,6 @@ theorem cofinal_cutoff_bounds (s : Inputs) (x t : PTm 1)
   let a := config.geometry.scale
   let u := length (fixedPlaces s x t)
   let c := totalPlaceCount x
-  let N := selectedCutoff config u c
-  let q := conductor s.leftModulus x
   have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
   have guards := cofinal_guards s x t baseLarge
   have aLarge := guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁

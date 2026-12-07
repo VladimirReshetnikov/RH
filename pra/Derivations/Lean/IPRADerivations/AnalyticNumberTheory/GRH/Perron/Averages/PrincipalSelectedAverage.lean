@@ -81,7 +81,6 @@ theorem selected_centered_average {ι : Type*} [DecidableEq ι]
   obtain ⟨a,ha,b,hb,hc',hT,hls,hhs,hlcost,hhcost⟩ :=
     select_principal_lines s α lead (termValue q e) jMax H (termValue Y e) hJ
       (fun z hz => (hApprox z hz).trans hsmall)
-  let c := abscissa N a
   let T := height jMax M b
   have hheight' : T ≤ (termValue rightHeight e : ℝ) := hT.2.trans (by exact_mod_cast hlo)
   have hcmp {z : ℂ} (hz : InBox (termValue L e) (termValue rightHeight e) z) :=

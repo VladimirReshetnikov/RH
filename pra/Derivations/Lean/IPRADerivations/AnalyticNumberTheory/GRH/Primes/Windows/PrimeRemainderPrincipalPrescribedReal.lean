@@ -105,7 +105,6 @@ theorem corrected_against_raw_product (q J K p b g R N t : PTm n)
   let D := radiusPoint g b
   let X := cutoff R t
   let U := unit t
-  let A := rawHead N q K p (b+g) b zero zero b
   let B := rawHead X q K p (b+g) b zero zero b
   let E := boundaryValue q N (ComplexQuarticVariation.weightedPhase K p (b+g) b zero zero b N)
   have ht := unit_positive (Γ := Γ) t

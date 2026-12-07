@@ -79,7 +79,6 @@ theorem inverse_difference (z B : PTm n) (s : Γ ⊢[PRAAx] separated z B)
   let Z := ofGaussian z B
   let Y := ofGaussian (shifted z B) B
   let I := inverse z B
-  let J := inverse (shifted z B) B
   have h := GaussianNameReciprocal.lower_norm_positive Z B s.andE₁ (parameter_lower z B s)
   have h' := GaussianNameReciprocal.lower_norm_positive Y B s'.andE₁ (parameter_lower (shifted z B) B s')
   have canon : Γ ⊢[PRAAx] canonical I := GaussianRationalReciprocal.reciprocal_canonical Z

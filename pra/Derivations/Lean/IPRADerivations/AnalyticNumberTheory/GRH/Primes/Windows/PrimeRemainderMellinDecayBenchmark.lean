@@ -39,7 +39,6 @@ ipra_subst reference
 theorem reference_coefficient (W : PTm n) (hW : Γ ⊢[PRAAx] le one W) :
     Γ ⊢[PRAAx] coefficient (reference W) W ≐ qnegative (radiusPoint one W) := by
   let u := sub (reference W) (scale W oneCode)
-  let r := radiusPoint one W
   have eq : Γ ⊢[PRAAx] equal u (ComplexLogarithmRemainder.neg (radiusNumerator one)) := by
     apply equal_of_values <;> simp only [u,reference,radiusNumerator,GaussianRootAlgebra.re_sub,
       GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,

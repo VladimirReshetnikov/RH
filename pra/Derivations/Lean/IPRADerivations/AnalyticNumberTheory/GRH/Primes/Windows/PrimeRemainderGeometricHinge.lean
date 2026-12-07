@@ -906,7 +906,6 @@ private theorem prime_entry_weight_enclosure (grid : Grid) (horizon p : PTm 1) (
       le (w*c*(s*pw (succ s) j)) (D*(succ s*pw s j)) := by
   intro j s e w c D
   let h := primeHinge grid horizon p
-  let a := scalarAt grid.scale x
   let t := scalarAt p x
   let b := succ s
   let u := pw s j

@@ -245,7 +245,6 @@ theorem comparator_floor_gap_of_divisors (D m y C : PTm n) (hm : Γ ⊢[PRAAx] l
     Γ ⊢[PRAAx] le b (a+a+C*m) ⋏ le (a+a) (b+C*m) := by
   let X := num 2*y
   let a := comparatorWeight false D m y
-  let b := comparatorWeight false D m X
   have hx : Syn.shift X = num 2*Syn.shift y := by
     simp only [X,Syn.shift,PTm.subst_mul,PTm.subst_num]
   have h1 : Syn.shift (one : PTm n) = one := by simp [Syn.shift]

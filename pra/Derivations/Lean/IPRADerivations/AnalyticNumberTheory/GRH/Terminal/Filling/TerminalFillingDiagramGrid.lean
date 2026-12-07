@@ -114,7 +114,6 @@ private theorem compact_grid_dot (D P b d count H i j : PTm n)
     let V := fillingGrid (increasingPolynomials D d) b d R H
     Γ ⊢[PRAAx] compactIdentityActionSum A d ≐ scalarDot S V R i j := by
   let A := evaluatedDiagram D (entry P i) b d (gridPoint j)
-  let R := retainedFillingCount D d
   have hD := hv.shift; have hI := hi.shift; have hJ := hj.shift
   unfold compactIdentityActionSum scalarDot
   refine (sum_index_congr compactActionBody

@@ -68,7 +68,6 @@ private theorem terminal_bound (u v P A c t B N r : PTm n)
     (huv : Γ ⊢[PRAAx] le u v) (gap : Γ ⊢[PRAAx] le v (succ B*monus v u))
     (hN : Γ ⊢[PRAAx] le (B*r) N) (inside : Γ ⊢[PRAAx] le (t*pw P N) (pw A N)) :
     Γ ⊢[PRAAx] bounded (qmul (radiusPoint (c*t) one) (power (radiusPoint (u*P) (v*A)) N)) c (unit r) := by
-  let Z := power (radiusPoint u v) N
   let M := t*pw P N
   let D := pw A N
   let hU := unit_positive (Γ := Γ) r
@@ -113,7 +112,6 @@ theorem occupied_terminal_error (grid : Grid) (horizon U V : PTm 1)
   let P := scalarAt h.smallBase y
   let U' := unit r
   let T := fstT y
-  let a := radiusPoint (monus v u*A) (monus (v*A) (u*P))
   have hD := unit_positive (Γ := Γ) r
   have hA := large_base_positive (Γ := Γ) grid horizon data y
   have hPA := small_base_le (Γ := Γ) grid horizon data y

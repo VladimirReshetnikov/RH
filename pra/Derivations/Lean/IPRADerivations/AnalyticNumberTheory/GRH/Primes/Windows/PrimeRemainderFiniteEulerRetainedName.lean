@@ -99,7 +99,6 @@ theorem retained_head_against_quotient_at_gap (s q j a b gapDen floor X p : PTm 
   let z := RawCharacterFractionalLogName.data q j a b zero zero b zero
   let U := ap2 RawCharacterFractionalLogName.nameF s y
   let V := ap2 RawCharacterFractionalLogName.nameF s z
-  let H := sum (shiftBody (weightedBody true eulerBody)) X (orderData p zero zero x)
   let S := sum namedOrderBody zero (pairT X (pairT (RetainedVaryingEulerLogCutoff.cutoffData p zero x)
     (nameData s q j a b zero zero b)))
   have Ucan : Γ ⊢[PRAAx] GaussianRationalHorner.canonical U :=

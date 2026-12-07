@@ -44,7 +44,6 @@ theorem cutoff_fields (y i : PTm n) (hi : Γ ⊢[PRAAx] lt i (retainedCount y)) 
   let j := entry (retainedIndices y) i
   let row := entry (cutoffTable y) i
   let b := baseAt y j
-  let e := exponentAt y j
   let v := powerAt y j
   have L := cutoff_retained y i hi
   have E := cutoff_table_row y i hi
