@@ -13,12 +13,14 @@ tactics built on top of `eqSubstPairs_of_eq`, `eqCongrPairs`, and `ipra_lc`:
   substitution helpers and equality-normalized term congruence;
 * `ipra_transport raw (with [e₁, …])? (using [l₁, …])?`: structurally diffs
   `raw`'s formula against the goal, reuses unchanged slots via `.eqRefl`,
-  matches supplied equations (or their `.eqSymm`), closes algebraic gaps with
-  `ipra_lc`, and leaves any remaining differing `PTm` slots as subgoals;
-* `ipra_rw [rule₁, …] (at h)? (using [l₁, …])?` and `ipra_rw!`: rewrite object
-  equalities (`e` forward, `← e` / `<- e` backward) in the goal or a local
-  derivation `h`, auto-closing reflexive equality goals (`ipra_rw!` also tries
-  `ipra_lc`);
+  matches supplied equations (including quantified rules and `.eqSymm`),
+  closes algebraic gaps with `ipra_lc`, and leaves any remaining differing
+  `PTm` slots as subgoals;
+* `ipra_rw [rule₁, …] (at h)? (using [l₁, …])?`, `ipra_rw!`, `ipra_rw*`, and
+  `ipra_rw!*`: rewrite object equalities (`e` forward, `← e` / `<- e`
+  backward, including universally quantified rules) once or to fixpoint with
+  cycle detection in the goal or a local derivation `h`, auto-closing
+  reflexive equality goals (`ipra_rw!` and `ipra_rw!*` also try `ipra_lc`);
 * `ipra_congr! (with [e₁, …])? (using [l₁, …])?`: template-free term
   congruence that splits matching heads, closes unchanged/supplied/`ipra_lc`
   children, and emits differing children as subgoals.
@@ -72,13 +74,13 @@ namespace LeanProofs.IPRA.RewriteTactics
 
 open Lean Elab Tactic Meta
 
-private inductive ArityKind where
+inductive ArityKind where
   | tm | zt | fm | other
   deriving BEq
 
 mutual
 
-private inductive Tmpl where
+inductive Tmpl where
   | slot (idx : Nat)
   | bvar (idx : Nat)
   | all (body : Tmpl)
@@ -87,7 +89,7 @@ private inductive Tmpl where
   | vecCons (hd tl : Tmpl)
   | vecEmpty
 
-private inductive TmplArg where
+inductive TmplArg where
   | infer
   | arity
   | tyTm
@@ -98,7 +100,7 @@ private inductive TmplArg where
 
 end
 
-private def isClosedPTmConst (e : Expr) : Bool :=
+def isClosedPTmConst (e : Expr) : Bool :=
   match e.getAppFn.constName? with
   | some ``LeanProofs.ConciseIPRA.PTm.zero => true
   | some ``LeanProofs.IPRA.PTm.num => true
@@ -110,13 +112,13 @@ private def isRingOp (fn : Name) : Bool :=
   fn == ``LeanProofs.ConciseIPRA.PTm.succ ||
   fn == `LeanProofs.IPRA.PTm.add || fn == `LeanProofs.IPRA.PTm.mul
 
-private def isOpaqueSyntaxHead (fn : Name) : Bool :=
+def isOpaqueSyntaxHead (fn : Name) : Bool :=
   fn == ``LeanProofs.ConciseIPRA.Fm.all || fn == ``LeanProofs.ConciseIPRA.Fm.ex ||
   fn == ``LeanProofs.ConciseIPRA.Syn.var || fn == ``LeanProofs.ConciseIPRA.Syn.subst ||
   fn == ``LeanProofs.ConciseIPRA.Fm.subst || fn == ``LeanProofs.ConciseIPRA.Syn.shift ||
   fn == ``LeanProofs.ConciseIPRA.Fm.shift || fn == ``LeanProofs.IPRA.ZT.subst
 
-private def exprHasUnsafeNum (e : Expr) : Bool :=
+def exprHasUnsafeNum (e : Expr) : Bool :=
   Option.isSome <| Expr.find? (fun sub =>
     if sub.isAppOfArity ``LeanProofs.IPRA.PTm.num 2 then
       match sub.getAppArgs[1]!.nat? with
@@ -125,7 +127,7 @@ private def exprHasUnsafeNum (e : Expr) : Bool :=
     else
       false) e
 
-private def isDefEqSafe (a b : Expr) : MetaM Bool := do
+def isDefEqSafe (a b : Expr) : MetaM Bool := do
   if a == b then return true
   let a ← if a.hasExprMVar then instantiateMVars a else pure a
   let b ← if b.hasExprMVar then instantiateMVars b else pure b
@@ -135,7 +137,7 @@ private def isDefEqSafe (a b : Expr) : MetaM Bool := do
   else
     isDefEq a b
 
-private def classifyExprType (n ty : Expr) : MetaM ArityKind := do
+def classifyExprType (n ty : Expr) : MetaM ArityKind := do
   let ty ← whnfR ty
   match ty.getAppFn.constName?, ty.getAppArgs with
   | some ``LeanProofs.ConciseIPRA.PTm, #[k] =>
@@ -149,13 +151,13 @@ private def classifyExprType (n ty : Expr) : MetaM ArityKind := do
       return .other
   | _, _ => return .other
 
-private def classifyTypeArg (n arg : Expr) : MetaM (Option ArityKind) := do
+def classifyTypeArg (n arg : Expr) : MetaM (Option ArityKind) := do
   let ty ← whnfR (← inferType arg)
   if !ty.isSort then return none
   let k ← classifyExprType n arg
   if k == .other then return none else return some k
 
-private def isPTmVecLiteral (n e : Expr) : MetaM Bool := do
+def isPTmVecLiteral (n e : Expr) : MetaM Bool := do
   let mut cur := e
   while true do
     if cur.isAppOfArity ``Matrix.vecEmpty 1 then
@@ -170,7 +172,7 @@ private def isPTmVecLiteral (n e : Expr) : MetaM Bool := do
       return false
   return false
 
-private def findArityParam? (params : Array Expr) (body : Expr) : MetaM (Option FVarId) := do
+def findArityParam? (params : Array Expr) (body : Expr) : MetaM (Option FVarId) := do
   let bodyW ← whnfR body
   let candidate? : Option Expr := match bodyW.getAppFn.constName?, bodyW.getAppArgs with
     | some ``LeanProofs.ConciseIPRA.PTm, #[p] => some p
@@ -185,21 +187,21 @@ private def findArityParam? (params : Array Expr) (body : Expr) : MetaM (Option 
       return none
   | none => return none
 
-private def hasAnyFVar (set : FVarIdSet) (e : Expr) : Bool :=
+def hasAnyFVar (set : FVarIdSet) (e : Expr) : Bool :=
   e.hasAnyFVar (set.contains ·)
 
-private def mkAddN (e : Expr) : Nat → MetaM Expr
+def mkAddN (e : Expr) : Nat → MetaM Expr
   | 0 => pure e
   | d + 1 => do
     let inner ← mkAddN e d
     mkAppM ``HAdd.hAdd #[inner, mkNatLit 1]
 
-private def mkBVarFin (nBase : Expr) (depth j : Nat) : MetaM Expr := do
+def mkBVarFin (nBase : Expr) (depth j : Nat) : MetaM Expr := do
   let effN ← mkAddN nBase depth
   let finTy := mkApp (mkConst ``Fin) effN
   mkAppOptM ``OfNat.ofNat #[some finTy, some (mkRawNatLit j), none]
 
-private partial def materialize (k : Nat) (t : Tmpl) (depth : Nat := 0) : MetaM Expr := do
+partial def materialize (k : Nat) (t : Tmpl) (depth : Nat := 0) : MetaM Expr := do
   let effK ← mkAddN (mkNatLit k) depth
   let ptmK := mkApp (mkConst ``LeanProofs.ConciseIPRA.PTm) effK
   let ztK := mkApp (mkConst ``LeanProofs.IPRA.ZT) effK
@@ -239,7 +241,7 @@ private partial def materialize (k : Nat) (t : Tmpl) (depth : Nat := 0) : MetaM 
       | .sub inner => do pure (some (← materialize k inner depth))
     mkAppOptM fn optArgs
 
-private def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr × Expr) :=
+def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr × Expr) :=
   goal.withContext do
     let ty ← instantiateMVars (← whnfR (← goal.getType))
     match ty.getAppFn.constName?, ty.getAppArgs with
@@ -250,7 +252,7 @@ private def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr × Expr) 
     | _, _ =>
       throwError "expected a `Prf` goal, got `{ty}`"
 
-private def checkPrfExpr (label : MessageData) (e n Γ : Expr) : MetaM Expr := do
+def checkPrfExpr (label : MessageData) (e n Γ : Expr) : MetaM Expr := do
   let ty ← instantiateMVars (← whnfR (← inferType e))
   match ty.getAppFn.constName?, ty.getAppArgs with
   | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax', n', Γ', φ] =>
@@ -264,7 +266,7 @@ private def checkPrfExpr (label : MessageData) (e n Γ : Expr) : MetaM Expr := d
   | _, _ =>
     throwError "{label} is not an object-language derivation (`Prf`), got `{ty}`"
 
-private def parseEqFormula (label : MessageData) (φ : Expr) : MetaM (Expr × Expr) := do
+def parseEqFormula (label : MessageData) (φ : Expr) : MetaM (Expr × Expr) := do
   let φW ← whnfR φ
   match φW.getAppFn.constName?, φW.getAppArgs with
   | some ``LeanProofs.ConciseIPRA.Fm.eq, #[_, _, lhs, rhs] =>
@@ -272,7 +274,42 @@ private def parseEqFormula (label : MessageData) (φ : Expr) : MetaM (Expr × Ex
   | _, _ =>
     throwError "{label} is not an object equality `s ≐ t`, got `{φ}`"
 
-private def mkEqPairVec (n Γ : Expr) (pairs : Array (Expr × Expr × Expr)) : MetaM Expr := do
+def instantiatePrfRule (label : MessageData) (e : Expr) (maxBinders : Nat := 32) :
+    MetaM (Expr × Array MVarId) := do
+  let mut cur := e
+  let mut instMVars : Array MVarId := #[]
+  for _ in [:maxBinders] do
+    let ty ← instantiateMVars (← inferType cur)
+    if ty.isAppOfArity ``LeanProofs.ConciseIPRA.Prf 6 then
+      return (cur, instMVars)
+    let tyW ← whnfR ty
+    if tyW.isAppOfArity ``LeanProofs.ConciseIPRA.Prf 6 then
+      return (cur, instMVars)
+    match tyW with
+    | .forallE name dom _ bi =>
+      if bi.isInstImplicit then
+        let m ← mkFreshExprMVar (some dom) .synthetic name
+        instMVars := instMVars.push m.mvarId!
+        cur := mkApp cur m
+      else
+        let domW ← whnfR dom
+        if domW.isAppOfArity ``LeanProofs.ConciseIPRA.Prf 6 then
+          throwError "{label} requires explicit derivation argument `{name} : {← instantiateMVars dom}`"
+        if ← isProp domW then
+          throwError "{label} requires explicit proof argument `{name} : {← instantiateMVars dom}`"
+        let m ← mkFreshExprMVar (some dom) .natural name
+        cur := mkApp cur m
+    | _ => return (cur, instMVars)
+  return (cur, instMVars)
+
+def synthDeferredInsts (instMVars : Array MVarId) : MetaM Unit := do
+  for mv in instMVars do
+    unless ← mv.isAssigned do
+      let ty ← instantiateMVars (← mv.getType)
+      if let some inst ← synthInstance? ty then
+        mv.assign inst
+
+def mkEqPairVec (n Γ : Expr) (pairs : Array (Expr × Expr × Expr)) : MetaM Expr := do
   let eqPairTy := mkAppN (mkConst ``LeanProofs.IPRA.EqPair) #[n, Γ]
   let mut acc ← mkAppOptM ``Matrix.vecEmpty #[some eqPairTy]
   for (lhs, rhs, pf) in pairs.reverse do
@@ -280,7 +317,7 @@ private def mkEqPairVec (n Γ : Expr) (pairs : Array (Expr × Expr × Expr)) : M
     acc ← mkAppM ``Matrix.vecCons #[item, acc]
   return acc
 
-private def mkLhsRhsFns (k : Nat) (vecExpr : Expr) : MetaM (Expr × Expr) := do
+def mkLhsRhsFns (k : Nat) (vecExpr : Expr) : MetaM (Expr × Expr) := do
   let finTy := mkApp (mkConst ``Fin) (mkNatLit k)
   let lhsFn ← withLocalDeclD `i finTy fun i => do
     let vi := mkApp vecExpr i
@@ -292,14 +329,14 @@ private def mkLhsRhsFns (k : Nat) (vecExpr : Expr) : MetaM (Expr × Expr) := do
     mkLambdaFVars #[i] rhsProj
   return (lhsFn, rhsFn)
 
-private def unfoldLocalLetOnce? (e : Expr) : MetaM (Option Expr) := do
+def unfoldLocalLetOnce? (e : Expr) : MetaM (Option Expr) := do
   if e.isFVar then
     if let some ldecl := (← getLCtx).find? e.fvarId! then
       if let some val := ldecl.value? then
         return some val
   return none
 
-private def tryCloseRing (goal : MVarId) (n Γ a b : Expr)
+def tryCloseRing (goal : MVarId) (n Γ a b : Expr)
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM (Option Expr) :=
   goal.withContext do
     let eqFm ← mkAppM ``LeanProofs.ConciseIPRA.Fm.eq #[a, b]
@@ -393,7 +430,7 @@ private def tryAddStuckDef (env : Environment) (t : Expr) :
           if !seen.contains fn then
             set (seen.insert fn, out.push fn)
 
-private partial def collectStuckSubstDefs (e : Expr) : MetaM (Array Name) := do
+partial def collectStuckSubstDefs (e : Expr) : MetaM (Array Name) := do
   let env ← getEnv
   let rec scan (x : Expr) : StateT (NameSet × Array Name) MetaM Unit := do
     let x ← instantiateMVars x
@@ -416,7 +453,7 @@ private partial def collectStuckSubstDefs (e : Expr) : MetaM (Array Name) := do
   let (_, (_, out)) ← (scan e).run ({}, #[])
   return out
 
-private def proveSubstEq (ctxGoal : MVarId) (eqTy : Expr) (errContext : MessageData)
+def proveSubstEq (ctxGoal : MVarId) (eqTy : Expr) (errContext : MessageData)
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Expr :=
   ctxGoal.withContext do
     let st ← saveState
@@ -573,7 +610,7 @@ private structure SlotEntry where
 private structure BuildState where
   slots     : Array SlotEntry := #[]
   unsolved  : Array MVarId := #[]
-  withEqs   : Array (Expr × Expr × Expr) := #[]
+  withEqs   : Array (Expr × Expr × Expr × Array MVarId) := #[]
   n         : Expr
   Γ         : Expr
   goal      : MVarId
@@ -594,13 +631,22 @@ private def findOrAddSlot (lhs rhs pf : Expr) (isHole : Option MVarId := none) :
     unsolved := match isHole with | some m => st.unsolved.push m | none => st.unsolved }
   return idx
 
-private def tryMatchWithPair? (a b lhs rhs pf : Expr) (symm : Bool := false) : MetaM (Option Expr) := do
+private def tryMatchWithPair? (a b lhs rhs pf : Expr) (instMVars : Array MVarId)
+    (symm : Bool := false) : MetaM (Option Expr) := do
   let mctxSt ← Meta.saveState
   let ok ← try
-    if ← isDefEqSafe a lhs then isDefEqSafe b rhs else pure false
+    let lhs0 ← instantiateMVars lhs
+    let rhs0 ← instantiateMVars rhs
+    if lhs0.isMVar && rhs0.isMVar then
+      pure false
+    else if ← isDefEqSafe a lhs then
+      isDefEqSafe b rhs
+    else
+      pure false
   catch _ =>
     pure false
   if ok then
+    synthDeferredInsts instMVars
     let pf' ← instantiateMVars pf
     mctxSt.restore
     if !pf'.hasExprMVar then
@@ -614,19 +660,27 @@ private def tryMatchWithPair? (a b lhs rhs pf : Expr) (symm : Bool := false) : M
 
 private def matchWithEq? (a b : Expr) : BuildM (Option Expr) := do
   let st ← get
-  for (lhs, rhs, pf) in st.withEqs do
-    if let some res ← tryMatchWithPair? a b lhs rhs pf false then
+  for (lhs, rhs, pf, instMVars) in st.withEqs do
+    if let some res ← tryMatchWithPair? a b lhs rhs pf instMVars false then
       return some res
-    if let some res ← tryMatchWithPair? a b rhs lhs pf true then
+    if let some res ← tryMatchWithPair? a b rhs lhs pf instMVars true then
       return some res
   return none
+
+private def canMatchSide (e side : Expr) : MetaM Bool := do
+  let side ← instantiateMVars side
+  if side.isMVar then return false
+  let st ← Meta.saveState
+  let ok ← try isDefEqSafe e side catch _ => pure false
+  st.restore
+  return ok
 
 private partial def hasWithSubterm (e : Expr) : BuildM Bool := do
   let st ← get
   if st.withEqs.isEmpty then return false
   let mut found := false
-  for (lhs, rhs, _) in st.withEqs do
-    if (← withNewMCtxDepth (isDefEqSafe e lhs)) || (← withNewMCtxDepth (isDefEqSafe e rhs)) then
+  for (lhs, rhs, _, _) in st.withEqs do
+    if (← canMatchSide e lhs) || (← canMatchSide e rhs) then
       found := true
       break
   if found then return true
@@ -995,13 +1049,13 @@ def runTransport (goal : MVarId) (rawStx : Term)
   let (rawExpr, srcFm, withEqs) ← goal.withContext do
     let rawExpr ← elabTerm rawStx none
     let srcFm ← checkPrfExpr m!"carried derivation `{rawStx}`" rawExpr n Γ
-    let eqArr : Array (Expr × Expr × Expr) ← match withStx? with
+    let eqArr : Array (Expr × Expr × Expr × Array MVarId) ← match withStx? with
       | none => pure #[]
       | some es => es.getElems.mapM fun eStx => do
-        let eExpr ← elabTerm eStx none
+        let (eExpr, instMVars) ← instantiatePrfRule m!"`with` derivation `{eStx}`" (← elabTerm eStx none)
         let eqFm ← checkPrfExpr m!"`with` derivation `{eStx}`" eExpr n Γ
         let (lhs, rhs) ← parseEqFormula m!"`with` derivation `{eStx}`" eqFm
-        pure (lhs, rhs, eExpr)
+        pure (lhs, rhs, eExpr, instMVars)
     pure (rawExpr, srcFm, eqArr)
   let initSt : BuildState := { withEqs, n, Γ, goal, userLs }
   let (tmpl, finalSt) ← goal.withContext ((diffFm srcFm dstFm).run initSt)
@@ -1041,16 +1095,16 @@ def runCongrBang (goal : MVarId) (withStx? : Option (Syntax.TSepArray `term ",")
     match withStx? with
     | none => pure #[]
     | some es => es.getElems.mapM fun eStx => do
-      let eExpr ← elabTerm eStx none
+      let (eExpr, instMVars) ← instantiatePrfRule m!"`with` derivation `{eStx}`" (← elabTerm eStx none)
       let eqFm ← checkPrfExpr m!"`with` derivation `{eStx}`" eExpr n Γ
       let (l, r) ← parseEqFormula m!"`with` derivation `{eStx}`" eqFm
-      pure (l, r, eExpr)
-  for (l, r, pf) in withEqs do
-    if let some res ← goal.withContext (tryMatchWithPair? lhs rhs l r pf false) then
+      pure (l, r, eExpr, instMVars)
+  for (l, r, pf, instMVars) in withEqs do
+    if let some res ← goal.withContext (tryMatchWithPair? lhs rhs l r pf instMVars false) then
       goal.assign res
       replaceMainGoal []
       return
-    if let some res ← goal.withContext (tryMatchWithPair? lhs rhs r l pf true) then
+    if let some res ← goal.withContext (tryMatchWithPair? lhs rhs r l pf instMVars true) then
       goal.assign res
       replaceMainGoal []
       return
@@ -1278,32 +1332,55 @@ private partial def instTmplWithRepl (n repl : Expr) (others : Array Expr) (t : 
       | .sub s => do pure (some (← instTmplWithRepl n repl others s depth))
     mkAppOptM fn optArgs
 
-def rewriteSingleStep (goal : MVarId) (atHyp? : Option Ident)
-    (rev : Bool) (eqTerm : Term) (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
+inductive RwStepResult where
+  | applied (newFm : Expr)
+  | noMatch (pat tgt : Expr)
+
+def tryRewriteSingleStep (goal : MVarId) (atHyp? : Option Ident)
+    (rev : Bool) (eqTerm : Term) (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) :
+    TacticM RwStepResult := do
   let (_, n, Γ, goalFm) ← parsePrfGoal goal
   let targetFm ← match atHyp? with
     | none => pure goalFm
     | some hypId => goal.withContext do
       let ldecl ← getLocalDeclFromUserName hypId.getId
       checkPrfExpr m!"hypothesis `{hypId.getId}`" ldecl.toExpr n Γ
-  let (eqRaw, patRaw, replRaw) ← goal.withContext do
-    let e ← elabTerm eqTerm none
-    let φ ← checkPrfExpr m!"rewrite rule `{eqTerm}`" e n Γ
-    let (l, r) ← parseEqFormula m!"rewrite rule `{eqTerm}`" φ
-    if rev then pure (e, r, l) else pure (e, l, r)
-  let pat0 ← instantiateMVars patRaw
-  if pat0.isMVar then
-    throwError "ipra_rw: rewrite pattern `{pat0}` cannot be an unconstrained metavariable"
-  let (tmpl, finalSt) ← goal.withContext ((rwGoFm patRaw targetFm).run { n })
+  let (mctxSaved, eqRaw, patRaw, replRaw, instMVars) ← goal.withContext do
+    let mctxSaved ← Meta.saveState
+    try
+      let e0 ← elabTerm eqTerm none
+      let (e, instMVars) ← instantiatePrfRule m!"rewrite rule `{eqTerm}`" e0
+      let φ ← checkPrfExpr m!"rewrite rule `{eqTerm}`" e n Γ
+      let (l, r) ← parseEqFormula m!"rewrite rule `{eqTerm}`" φ
+      let (patRaw, replRaw) := if rev then (r, l) else (l, r)
+      let pat0 ← instantiateMVars patRaw
+      if pat0.isMVar then
+        throwError "ipra_rw: rewrite pattern `{pat0}` cannot be an unconstrained metavariable"
+      pure (mctxSaved, e, patRaw, replRaw, instMVars)
+    catch err =>
+      mctxSaved.restore
+      throw err
+  let (tmpl, finalSt) ← try
+    goal.withContext ((rwGoFm patRaw targetFm).run { n })
+  catch err =>
+    mctxSaved.restore
+    throw err
   if finalSt.foundCount == 0 then
-    throwError "ipra_rw: pattern `{← instantiateMVars patRaw}` not found in `{targetFm}`"
-  let (patInst, replInst, eqInst) ← goal.withContext do
-    let p ← instantiateMVars patRaw
-    let r ← instantiateMVars replRaw
-    let q ← instantiateMVars eqRaw
-    if q.hasExprMVar then
-      throwError "ipra_rw: rewrite rule `{eqTerm}` still has unassigned metavariables after matching `{p}`"
-    pure (p, r, q)
+    let patErr ← goal.withContext (instantiateMVars patRaw)
+    mctxSaved.restore
+    return .noMatch patErr targetFm
+  let (patInst, replInst, eqInst) ← try
+    goal.withContext do
+      synthDeferredInsts instMVars
+      let p ← instantiateMVars patRaw
+      let r ← instantiateMVars replRaw
+      let q ← instantiateMVars eqRaw
+      if q.hasExprMVar then
+        throwError "ipra_rw: rewrite rule `{eqTerm}` still has unassigned metavariables after matching `{p}`"
+      pure (p, r, q)
+  catch err =>
+    mctxSaved.restore
+    throw err
   let k := 1 + finalSt.others.size
   let (φTmpl, newFm, vecExpr, hsTy, hdTy) ← goal.withContext do
     let φTmpl ← materialize k tmpl
@@ -1340,6 +1417,8 @@ def rewriteSingleStep (goal : MVarId) (atHyp? : Option Ident)
       mkAppM ``LeanProofs.IPRA.eqSubstPairs_of_eq #[φTmpl, vecExpr, hsPf, hdPf, newGoal]
     goal.assign proof
     replaceMainGoal [newGoal.mvarId!]
+    let resFm ← newGoal.mvarId!.withContext (instantiateMVars newFm)
+    return .applied resFm
   | some hypId =>
     let (newHypPf, newHypTy, oldFVarId) ← goal.withContext do
       let ldecl ← getLocalDeclFromUserName hypId.getId
@@ -1352,6 +1431,15 @@ def rewriteSingleStep (goal : MVarId) (atHyp? : Option Ident)
     let (_, goal2) ← goal1.intro1P
     let goal3 ← goal2.tryClear oldFVarId
     replaceMainGoal [goal3]
+    let resFm ← goal3.withContext (instantiateMVars newFm)
+    return .applied resFm
+
+def rewriteSingleStep (goal : MVarId) (atHyp? : Option Ident)
+    (rev : Bool) (eqTerm : Term) (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
+  match ← tryRewriteSingleStep goal atHyp? rev eqTerm userLs with
+  | .applied _ => return ()
+  | .noMatch patErr tgt =>
+    throwError "ipra_rw: pattern `{patErr}` not found in `{tgt}`"
 
 def tryAutoCloseAfterRw (bang : Bool) (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
   let gs ← getGoals
@@ -1382,6 +1470,42 @@ def tryAutoCloseAfterRw (bang : Bool) (userLs : Array (TSyntax ``Lean.Parser.Tac
   catch _ =>
     pure ()
 
+def runRewriteFixpoint (bang : Bool) (atHyp? : Option Ident)
+    (rules : Array (Bool × Term)) (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
+  if rules.isEmpty then
+    throwError "ipra_rw*: requires at least one rewrite rule"
+  let goal ← getMainGoal
+  let (_, n, Γ, goalFm) ← parsePrfGoal goal
+  let initFm ← match atHyp? with
+    | none => goal.withContext (instantiateMVars goalFm)
+    | some hypId => goal.withContext do
+      let ldecl ← getLocalDeclFromUserName hypId.getId
+      let hypFm ← checkPrfExpr m!"hypothesis `{hypId.getId}`" ldecl.toExpr n Γ
+      instantiateMVars hypFm
+  let maxSteps := 32
+  let mut visited : Array Expr := #[initFm]
+  let mut steps := 0
+  for _ in [:maxSteps + 1] do
+    let mut matched := false
+    for (rev, termStx) in rules do
+      let curGoal ← getMainGoal
+      match ← tryRewriteSingleStep curGoal atHyp? rev termStx userLs with
+      | .noMatch _ _ => continue
+      | .applied newFm =>
+        if steps >= maxSteps then
+          throwError "ipra_rw*: exceeded maximum iteration limit ({maxSteps}); check for expanding or cyclic rules"
+        if visited.any (· == newFm) then
+          throwError "ipra_rw*: detected rewrite cycle after {steps + 1} step(s) (check for symmetric rules like add_comm)"
+        visited := visited.push newFm
+        steps := steps + 1
+        matched := true
+        break
+    if !matched then break
+  if steps == 0 then
+    throwError "ipra_rw*: no rewrite rule matched"
+  if atHyp?.isNone then
+    tryAutoCloseAfterRw bang userLs
+
 end LeanProofs.IPRA.RewriteTactics
 
 /-! ## Public Tactic Frontend -/
@@ -1411,9 +1535,26 @@ equality goals via `ipra_lc`. -/
 syntax "ipra_rw! " "[" ipraRwRule,* "]" (" at " ident)?
   (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
+/-- `ipra_rw* [r₁, …] (at h)? (using [l₁, …])?`: repeatedly rewrite object-language equalities to
+fixpoint with cycle detection and auto-closing of reflexive goals. -/
+syntax "ipra_rw" "*" " [" ipraRwRule,* "]" (" at " ident)?
+  (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+/-- `ipra_rw!* [r₁, …] (at h)? (using [l₁, …])?`: like `ipra_rw*`, also attempting to close remaining
+equality goals via `ipra_lc`. -/
+syntax "ipra_rw!" "*" " [" ipraRwRule,* "]" (" at " ident)?
+  (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
 section RewriteTacticsFrontend
 
 open Lean Elab Tactic
+
+private def parseRwRules (rs : Syntax.TSepArray `ipraRwRule ",") : TacticM (Array (Bool × Term)) :=
+  rs.getElems.mapM fun
+    | `(ipraRwRule| ← $t:term) => pure (true, t)
+    | `(ipraRwRule| <- $t:term) => pure (true, t)
+    | `(ipraRwRule| $t:term) => pure (false, t)
+    | _ => throwUnsupportedSyntax
 
 elab_rules : tactic
   | `(tactic| ipra_transport $rawStx $[with [$es,*]]? $[using [$ls,*]]?) => do
@@ -1430,12 +1571,7 @@ elab_rules : tactic
     let userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
       | some ls => ls.getElems
       | none => #[]
-    for r in rs.getElems do
-      let (rev, termStx) ← match r with
-        | `(ipraRwRule| ← $t:term) => pure (true, t)
-        | `(ipraRwRule| <- $t:term) => pure (true, t)
-        | `(ipraRwRule| $t:term) => pure (false, t)
-        | _ => throwUnsupportedSyntax
+    for (rev, termStx) in ← parseRwRules rs do
       LeanProofs.IPRA.RewriteTactics.rewriteSingleStep (← getMainGoal) h rev termStx userLs
     if h.isNone then
       LeanProofs.IPRA.RewriteTactics.tryAutoCloseAfterRw false userLs
@@ -1443,14 +1579,19 @@ elab_rules : tactic
     let userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
       | some ls => ls.getElems
       | none => #[]
-    for r in rs.getElems do
-      let (rev, termStx) ← match r with
-        | `(ipraRwRule| ← $t:term) => pure (true, t)
-        | `(ipraRwRule| <- $t:term) => pure (true, t)
-        | `(ipraRwRule| $t:term) => pure (false, t)
-        | _ => throwUnsupportedSyntax
+    for (rev, termStx) in ← parseRwRules rs do
       LeanProofs.IPRA.RewriteTactics.rewriteSingleStep (← getMainGoal) h rev termStx userLs
     if h.isNone then
       LeanProofs.IPRA.RewriteTactics.tryAutoCloseAfterRw true userLs
+  | `(tactic| ipra_rw* [$rs,*] $[at $h:ident]? $[using [$ls,*]]?) => do
+    let userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+      | some ls => ls.getElems
+      | none => #[]
+    LeanProofs.IPRA.RewriteTactics.runRewriteFixpoint false h (← parseRwRules rs) userLs
+  | `(tactic| ipra_rw!* [$rs,*] $[at $h:ident]? $[using [$ls,*]]?) => do
+    let userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+      | some ls => ls.getElems
+      | none => #[]
+    LeanProofs.IPRA.RewriteTactics.runRewriteFixpoint true h (← parseRwRules rs) userLs
 
 end RewriteTacticsFrontend

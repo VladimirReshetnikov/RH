@@ -13,17 +13,20 @@ Standalone positive and negative regression checks covering:
   opaque `ZT` variables); `PTm.app F ![a, b]` and nullary `PTm.app F0 ![]`
   (`subst_vecCons` / `subst_vecEmpty`); nested `⋏`, `⟶`, and preserved `.all`;
   slot deduplication; and structure-parameter predicates (`BallCodes`);
-* `ipra_rw` / `ipra_rw!`: single forward/backward (`←` and `<-`) rewrites,
+* `ipra_rw` / `ipra_rw!` / `ipra_rw*` / `ipra_rw!*`: single forward/backward (`←`
+  and `<-`) rewrites, fixpoint multi-rule rewriting and cycle/step-limit checks,
+  quantified rules without placeholders (`fst_pair`, `snd_pair`, `mul_zero`),
   auto-reflexive close, multi-step chains, `_` pattern matching, rewriting at
-  local hypotheses (`at h`), `ipra_rw!` closing by `ipra_lc`, and rewriting
-  inside `PTm.app F ![...]` and `ZT.eq`;
-* `ipra_congr!`: with explicit equations, with auto-`ipra_lc`, emitting
-  differing children as subgoals, on `PTm.app F ![...]`, on identical terms,
-  and on wrapped definitions with `using [...]`;
+  local hypotheses (`at h`), `ipra_rw!` / `ipra_rw!*` closing by `ipra_lc`, and
+  rewriting inside `PTm.app F ![...]` and `ZT.eq`;
+* `ipra_congr!`: with explicit equations (including quantified rules), with
+  auto-`ipra_lc`, emitting differing children as subgoals, on `PTm.app F ![...]`,
+  on identical terms, and on wrapped definitions with `using [...]`;
 * Negative checks (`fail_if_success`): non-`Prf` goal, wrong context, wrong
   theory, non-`Prf` derivations, non-equality `with`/rewrite rules,
-  incompatible formula heads, missing/unconstrained patterns in `ipra_rw`, and
-  non-equality / mismatched-head goals in `ipra_congr!`.
+  incompatible formula heads, missing/unconstrained patterns and explicit
+  `Prf`/`Prop` binders in `ipra_rw`/`ipra_rw*`, cycle and step-limit detection
+  in `ipra_rw*`, and non-equality / mismatched-head goals in `ipra_congr!`.
 -/
 
 set_option autoImplicit false
@@ -387,5 +390,72 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (k : PTm n) :
   · have hs : ((k ≐ PTm.succ (PTm.pred k)) :: Γ) ⊢[PRAAx]
         k ≐ PTm.succ (PTm.pred k) := Prf.hyp0
     ipra_rw! [hs, pred_succ _]
+
+/-! ## v1.2 regression tests: quantified rules, `with [...]`, and `ipra_rw*` / `ipra_rw!*` -/
+
+private theorem ruleWithPrfHyp {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n)
+    (hp : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] (a + zero) ≐ (b + zero) :=
+  congrAdd hp (.eqRefl _)
+
+private theorem ruleWithPropHyp {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) (k : ℕ)
+    (_hk : 1 ≤ k) : Γ ⊢[PRAAx] (a + zero) ≐ a :=
+  add_zero a
+
+theorem rw_quantified_rules {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n) :
+    Γ ⊢[PRAAx] (fstT (pairT a b) + zero * c + sndT (pairT a c)) ≐ (a + zero + c) := by
+  ipra_rw [fst_pair, snd_pair, zero_mul]
+
+theorem rw_quantified_mul_zero {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) :
+    Γ ⊢[PRAAx] (a + b * zero) ≐ a := by
+  ipra_rw! [mul_zero]
+
+theorem congr_bang_quantified_with {n : ℕ} {Γ : List (Fm PTm n)} (a b c d : PTm n) :
+    Γ ⊢[PRAAx] (fstT (pairT a b) + sndT (pairT c d)) ≐ (a + d) := by
+  ipra_congr! with [fst_pair, snd_pair]
+
+theorem transport_quantified_with {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (raw : Γ ⊢[PRAAx] le (fstT (pairT a b)) c) :
+    Γ ⊢[PRAAx] le a c := by
+  ipra_transport raw with [fst_pair]
+
+theorem rw_star_nested_pairs {n : ℕ} {Γ : List (Fm PTm n)} (a b c d : PTm n) :
+    Γ ⊢[PRAAx] fstT (pairT (sndT (pairT a (fstT (pairT b c)))) d) ≐ b := by
+  ipra_rw* [fst_pair, snd_pair]
+
+theorem rw_star_bang_ring_close {n : ℕ} {Γ : List (Fm PTm n)} (a b c d : PTm n) :
+    Γ ⊢[PRAAx] (two * fstT (pairT a b) + sndT (pairT d (c + zero))) ≐ errorAlias a c := by
+  ipra_rw!* [fst_pair, snd_pair, add_zero] using [errorAlias]
+
+theorem rw_star_at_hyp_multi {n : ℕ} {Γ : List (Fm PTm n)} (a b c d : PTm n)
+    (hr : Γ ⊢[PRAAx] le (fstT (pairT a b) + sndT (pairT c d) + fstT (pairT d a)) (a + d)) :
+    Γ ⊢[PRAAx] le (a + d + d) (a + d) := by
+  ipra_rw* [fst_pair, snd_pair] at hr
+  exact hr
+
+theorem rw_star_backward_chain {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (h1 : Γ ⊢[PRAAx] a ≐ b) (h2 : Γ ⊢[PRAAx] b ≐ c) :
+    Γ ⊢[PRAAx] (c + c) ≐ (a + a) := by
+  ipra_rw* [← h2, ← h1]
+
+theorem rw_star_fast_def_mismatch {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n)
+    (h : Γ ⊢[PRAAx] wrappedAdd2 (PTm.num 16383) a ≐ b) :
+    Γ ⊢[PRAAx] (opaqueF (wrappedAdd2 (PTm.num 16383) a) + fstT (pairT a b)) ≐ (opaqueF b + a) := by
+  ipra_rw* [fst_pair, h]
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n)
+    (hExpand : Γ ⊢[PRAAx] a ≐ (a + zero)) :
+    Γ ⊢[PRAAx] ((a + b) ≐ (b + a)) ⋏ (a ≐ a) := by
+  let _ := hExpand
+  refine .andI ?_ ?_
+  · fail_if_success ipra_rw [Prf.eqRefl]
+    fail_if_success ipra_rw [← mul_zero]
+    fail_if_success ipra_rw [ruleWithPrfHyp]
+    fail_if_success ipra_rw [ruleWithPropHyp]
+    fail_if_success ipra_rw* [add_comm]
+    fail_if_success ipra_rw* [fst_pair]
+    ipra_rw [add_comm a b]
+  · fail_if_success ipra_rw* [hExpand]
+    fail_if_success ipra_rw* [← add_zero]
+    exact .eqRefl a
 
 end LeanProofs.IPRA.Checks.RewriteTacticsTests
