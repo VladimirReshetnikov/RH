@@ -182,7 +182,6 @@ theorem actual_full_grid_lower (p k K z R B A : PTm n)
     (h : Γ ⊢[PRAAx] realSource z R B A) (hK : Γ ⊢[PRAAx] le one K) : Γ ⊢[PRAAx]
     upper (fraction one (num 18)) (fstT (fullEuler p k A R K z B)) (num 5*width k A R) (etaDen k A R*unit p) := by
   let E := etaDen k A R
-  let W := width k A R
   let U := E*unit p
   have den := positive_product _ _ (eta_den_positive (Γ := Γ) k A R) (unit_positive p)
   have raw := GaussianEulerUnitPanelGeometry.actual_euler_unit_panel_split p k A R K z B

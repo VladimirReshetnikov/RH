@@ -100,7 +100,6 @@ private theorem scale_rate (a b c d T H Q : PTm n)
     (exp_input false a b hb).andE₁ (exp_input false c d hd).andE₁
   ipra_enter with [b' := hb, d' := hd, c' := hc, Q' := hQ, ds := h] using [one]
   let s (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
   simpa only [diagonalEnvelope,Syn.shift,s,GaussianBinetBoseExponential.subst_scaleData,PTm.subst_mul,PTm.subst_num] using
     scale_diagonal (var 0) (s a) (s b) (s c) (s d) (s T) (s H) (s Q) b' d' c' Q' ds
 
@@ -140,7 +139,6 @@ theorem inverse_samples_bound (a b E : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb 
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound reciprocalF (reciprocalData a b) E := by
   ipra_enter with [a' := ha, b' := hb, lo := lower] using [one]
   let s (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
   simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,s,GaussianBinetBoseDenominator.subst_reciprocalData] using
     inverse_bound_at (var 0) (s a) (s b) (s E) a' b' lo
 

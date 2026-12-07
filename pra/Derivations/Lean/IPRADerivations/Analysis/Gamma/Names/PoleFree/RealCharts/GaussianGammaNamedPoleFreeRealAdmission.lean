@@ -236,7 +236,6 @@ theorem shifted_back_cross (f : PR 2) (x E : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hr : Γ ⊢[PRAAx] realSamples f x) :
     Γ ⊢[PRAAx] crossEquivalent (shiftF (offsetF f)) f (shiftData (offsetData f x E) (chartIndex f x E)) x := by
   ipra_enter with [h := hf, r := hr]
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
   simpa only [crossEquivalent,GaussianGammaNegativeIntervalNamedGammaNativeDomain.subst_shiftData,
     subst_offsetData,subst_chartIndex,sh,Syn.shift] using

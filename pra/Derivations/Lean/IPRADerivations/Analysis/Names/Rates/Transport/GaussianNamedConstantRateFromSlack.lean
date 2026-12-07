@@ -70,7 +70,6 @@ theorem observation_bound (f : PR 2) (x y A D C p : PTm n)
   apply slack_removal _ _ _ (C+one) (positive_product _ _ hD (unit_positive p))
   ipra_enter with [hF' := hf, hD' := hD, hS' := hs] using [one]
   let sh (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
   simpa only [allSlack,Syn.shift,sh,GaussianRationalMetric.subst_qsub,subst_ap2,
     PTm.subst_add,PTm.subst_mul,GaussianCoefficientNameBounds.subst_unit,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     observation_slack f (sh x) (sh y) (sh A) (sh D) (sh C) (sh p) (var 0) hF' hD' hS'
@@ -93,7 +92,6 @@ theorem independent_rate (f : PR 2) (x y A D C : PTm n)
     Γ ⊢[PRAAx] independentRate f constantF x y A D := by
   ipra_enter with [hF' := hf, hD' := hD, hS' := hs] using [one]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   exact observation_rate f (sh x) (sh y) (sh A) (sh D) (sh C) (var 1) (var 0) hF' hD' hS'
 
 end LeanProofs.IPRA.Analysis.GaussianNamedConstantRateFromSlack

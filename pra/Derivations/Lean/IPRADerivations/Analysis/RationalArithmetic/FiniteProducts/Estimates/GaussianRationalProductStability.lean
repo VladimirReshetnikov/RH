@@ -208,7 +208,6 @@ theorem original_coefficient_cross (S T N D A B : PTm n)
 theorem cross_errors_reverse (F G N A B E : PTm n) (h : Γ ⊢[PRAAx] crossErrors F G N A B E) :
     Γ ⊢[PRAAx] crossErrors G F N A B E := by
   ipra_enter [hin] with [errors := h] using [GaussianPolynomialScaling.subst_crossErrors]
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   exact le_congr (congrMul (.eqRefl _) (GaussianProductStability.difference_norm_symmetric _ _))
     (.eqRefl _) (GaussianPolynomialScaling.cross_error_at _ _ _ _ _ _ (var 0) errors Prf.hyp0)
 

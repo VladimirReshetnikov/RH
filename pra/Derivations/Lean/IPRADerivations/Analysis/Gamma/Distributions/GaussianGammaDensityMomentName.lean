@@ -87,7 +87,6 @@ theorem original_reference_observations (p q z R B A N : PTm n) (h : Γ ⊢[PRAA
     distanceBounded (ap2 nameF p (data z R B A N))
       (ap2 Ref q (GaussianGammaDensityMomentReference.data z R B A N)) (unit p+unit q) (unit p*unit q) := by
   let S := unit (stage p)
-  let O := unit (outer p R)
   let Q := unit q
   have hp := unit_positive (Γ := Γ) p
   have hq := unit_positive (Γ := Γ) q

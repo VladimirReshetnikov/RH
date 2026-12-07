@@ -33,7 +33,6 @@ theorem order_refl (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) :
     Γ ⊢[PRAAx] realOrder f f x x := by
   ipra_enter with [h := hf]
   let X := Syn.shift (Syn.shift x)
-  let Delta := (Γ.map Fm.shift).map Fm.shift
   exact upper_of_radius _ _ _ _
     (scalar_coordinate_distance _ _ _ _ (positive_product _ _ (unit_positive _) (unit_positive _))
       (GaussianNameEquivalence.point_at f X (var 1) (var 0) h))
@@ -71,7 +70,6 @@ theorem add_order (f g h k : PR 2) (x y u v : PTm n)
     Γ ⊢[PRAAx] realOrder (addF f h) (addF g k) (addData x u) (addData y v) := by
   ipra_enter with [ls := left, rs := right]
   let sh (z : PTm n) := Syn.shift (Syn.shift z)
-  let Delta := (Γ.map Fm.shift).map Fm.shift
   simpa only [realOrder,Syn.shift,sh,GaussianNameArithmetic.subst_addData] using
     add_order_at f g h k (sh x) (sh y) (sh u) (sh v) (var 1) (var 0) ls rs
 

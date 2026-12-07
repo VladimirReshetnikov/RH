@@ -129,7 +129,6 @@ theorem head_gap (N a d b : PTm n) : Γ ⊢[PRAAx] headComparison N a d b := by
   let V := denominator N (two*b)
   let X := numerator (succ N) a b
   let Y := numerator (succ N) d b
-  let Z := numerator (succ N) (a+d) (two*b)
   let P := pw (pw two two) (succ N)
   have e := natEq ((denominator_power_scale (Γ := Γ) N b two).eqTrans
     (congrMul (.eqRefl P) (square_power U)))

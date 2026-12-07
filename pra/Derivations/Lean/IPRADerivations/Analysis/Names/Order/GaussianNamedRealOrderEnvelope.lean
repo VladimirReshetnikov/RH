@@ -54,7 +54,6 @@ theorem order_from_envelope (f g : PR 2) (x y K : PTm n)
     Γ ⊢[PRAAx] realOrder f g x y := by
   ipra_enter with [u := hf, v := hg, c := h]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
   let a := fstT (ap2 f p (sh x))

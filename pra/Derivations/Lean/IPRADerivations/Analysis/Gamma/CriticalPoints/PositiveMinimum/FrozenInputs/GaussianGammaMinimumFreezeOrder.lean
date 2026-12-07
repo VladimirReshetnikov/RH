@@ -92,7 +92,6 @@ private theorem axis_from_order (f g : PR 2) (x y A B : PTm n)
   ipra_enter with [hs := h] using [GaussianNamedPositiveExponentialOrder.subst_realOrder,
     GaussianNamedGamma.subst_data]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   have d := real_order_at _ _ _ _ (var 1) (var 0) hs
   have e := upper_congr (coordinate_at f (var 1) (sh x) (sh A)).eqSymm
     (coordinate_at g (var 0) (sh y) (sh B)).eqSymm (.eqRefl _) (.eqRefl _) d
@@ -104,7 +103,6 @@ private theorem order_from_axis (f g : PR 2) (x y A B : PTm n)
   ipra_enter with [hs := h] using [GaussianNamedPositiveExponentialOrder.subst_realOrder,
     GaussianNamedGamma.subst_data]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   have d := real_order_at _ _ _ _ (var 1) (var 0) hs
   have e := upper_congr (coordinate_at f (var 1) (sh x) (sh A))
     (coordinate_at g (var 0) (sh y) (sh B)) (.eqRefl _) (.eqRefl _) d

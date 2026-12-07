@@ -94,7 +94,6 @@ theorem scale_local_budget (x y s H k e R L : PTm n) (hH : Γ ⊢[PRAAx] le one 
       (rootDen H k (succ e) R*unit s) := by
   let D := rootDen H k (succ e) R
   let E := timeDen H k (succ e) R
-  let P := unit s
   have hD := GaussianEulerEtaToOneRootGrid.denominator_positive H k (succ e) R hH
   have hE : Γ ⊢[PRAAx] le one E := GaussianPolynomialPerturbation.power_positive D (succ e) hD
   have hP := unit_positive (Γ := Γ) s

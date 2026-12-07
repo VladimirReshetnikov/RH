@@ -89,7 +89,6 @@ theorem original_comparison (k q r N H z R B a C E T M : PTm n)
       (GaussianEulerUnitSubstitutionDensity.density (GaussianEulerUnitDecayInput.clock k E T) N z B a C E)
       (numerator k q r N H R a C E T M) (denominator k q r N H a C E T M) := by
   let K := count k N a C E T M
-  let L := GaussianEulerUnitKernelCompactName.lipschitz R (disk E T)
   have hM := GaussianEulerUnitSubstitutionLatticeGeometry.denominator_positive _ _ _ _ _ _ _ _ _ _ h
   have hd := GaussianCompactSafeGridComparison.denominator_positive q r K H M hM hH
   have hb := positive_product _ _ (GaussianEulerUnitSubstitutionLatticeRows.anchor_denominator_positive k q N z R B a C E T M h)

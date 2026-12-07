@@ -141,7 +141,6 @@ private theorem panel_norm (F : PR 3) (x s N p q k R J L i : PTm n)
   let S := stepScale p q k
   let P := unit s
   let M := panelWidth i N p q A
-  let W := totalWidth N p q A
   let d := cutData N p q A
   let y := gridData s N p q k R x
   let f := sampleBody F

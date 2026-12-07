@@ -115,7 +115,6 @@ theorem cutoff_rate (N A B : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hB : Γ ⊢[P
     (positive_product _ _ eight_positive hN) (regular A B hB)
     (GaussianNamedFiniteSumFamily.regular rowF rowBody N (inputData A B) (regular_rows N A B hB))
   ipra_enter with [hn := hN, hb := hB]
-  let Δ := Γ.map Fm.shift
   let s (v : PTm n) := Syn.shift v
   simpa only [diagonalEnvelope,Syn.shift,s,finiteData,GaussianNamedFiniteSumFamily.subst_data,subst_inputData,
     PTm.subst_mul,PTm.subst_num,two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using

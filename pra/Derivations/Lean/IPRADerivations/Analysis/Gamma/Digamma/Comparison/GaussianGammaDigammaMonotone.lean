@@ -191,7 +191,6 @@ theorem monotone_at (p q a c b : PTm n) (ha : Γ ⊢[PRAAx] source a b) (hc : Γ
 
 theorem monotone (a c b : PTm n) (ha : Γ ⊢[PRAAx] source a b) (hc : Γ ⊢[PRAAx] source c b)
     (hac : Γ ⊢[PRAAx] le a c) : Γ ⊢[PRAAx] realOrder DF DF (dd a b) (dd c b) := by
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
   ipra_enter with [aa := ha, cc := hc, ac := hac] using [sh]
   simpa only [realOrder,GaussianGammaDigammaNative.subst_data,Syn.shift,sh] using

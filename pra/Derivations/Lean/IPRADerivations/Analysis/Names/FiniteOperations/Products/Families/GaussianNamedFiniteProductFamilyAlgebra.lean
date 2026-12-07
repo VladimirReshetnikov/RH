@@ -40,7 +40,6 @@ theorem multiply_regular (f g : PR 2) (t u : PTm 2) (N x : PTm n)
     (hf : Γ ⊢[PRAAx] regularRows f t N x) (hg : Γ ⊢[PRAAx] regularRows g u N x) :
     Γ ⊢[PRAAx] regularRows (multiplyF f g) (multiplyBody f g t u) N x := by
   ipra_enter [hin] with [hF := hf, hG := hg]
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   simp only [body_at]
   exact multiply_fast f g _ _ (regular_at f t _ _ _ hF Prf.hyp0)
     (regular_at g u _ _ _ hG Prf.hyp0)

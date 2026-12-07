@@ -72,7 +72,6 @@ private theorem late_difference_at (A B D neg R C p : PTm n)
   let u := exponent (one+one) t
   let a := ap2 L t x
   let b := ap2 pointF u y
-  let v := qnegative b
   have ht : Γ ⊢[PRAAx] le p t := le_add_right _ _
   have left := late_at A B D neg C t hl (le_trans hp ht)
   have right := GaussianRadiusExponentialName.bounded_samples_at pointF one y u

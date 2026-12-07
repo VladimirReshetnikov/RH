@@ -39,7 +39,6 @@ local notation "digammaData" => GaussianLogGammaEulerDigammaFractionsCofinal.dat
 private theorem exact_of_zero_rate (F G : PR 2) (x y C : PTm n)
     (h : Γ ⊢[PRAAx] independentRate F G x y (C * zero) one) : Γ ⊢[PRAAx] crossEquivalent F G x y := by
   ipra_enter with [hs := h] using [one]
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   let s (v : PTm n) := Syn.shift (Syn.shift v)
   let p : PTm (n + 1 + 1) := var 1
   let q : PTm (n + 1 + 1) := var 0

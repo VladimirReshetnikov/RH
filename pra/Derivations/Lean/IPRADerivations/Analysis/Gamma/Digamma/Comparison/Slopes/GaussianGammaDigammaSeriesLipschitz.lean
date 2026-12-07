@@ -63,7 +63,6 @@ theorem raw_upper (g a c b N : PTm n)
     upper (fstT (rawValue g c b (succ N))) (fstT (rawValue g a b (succ N)))
       (numerator a c b) (denominator a) := by
   let u := rawValue g a b (succ N)
-  let v := rawValue g c b (succ N)
   let R := numerator a c b
   let D := denominator a
   let P := cap a c b
@@ -85,7 +84,6 @@ theorem finite_name_upper (p a c b N : PTm n)
     (ha : Γ ⊢[PRAAx] le one a) (hac : Γ ⊢[PRAAx] le a c) : Γ ⊢[PRAAx]
     upper (fstT (ap2 nameF p (data c b (succ N)))) (fstT (ap2 nameF p (data a b (succ N))))
       (numerator a c b*unit p+num 6*denominator a) (denominator a*unit p) := by
-  let u := unit p
   let D := denominator a
   let g := ap2 negativeGammaF p (negativeGammaData : PTm n)
   have hu := unit_positive (Γ := Γ) p

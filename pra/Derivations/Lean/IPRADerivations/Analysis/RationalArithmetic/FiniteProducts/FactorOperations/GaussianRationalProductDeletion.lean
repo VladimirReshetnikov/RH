@@ -42,7 +42,6 @@ theorem product_before (t u : PTm 2) (p q x y : PTm n) (h : Γ ⊢[PRAAx] retain
   let b := Syn.shift q
   let v := Syn.shift x
   let w := Syn.shift y
-  let Δ := lt (var 0) a :: Γ.map Fm.shift
   have term := retained_at t u (a+b) a v w (var 0) old (lt_of_lt_of_le hi (le_add_right a b))
   exact (term.eqTrans (congrInst2 t (slot_before a (var 0) hi) (.eqRefl v))).eqSymm
 

@@ -113,7 +113,6 @@ theorem original_quadrature_gamma_error (t p q z R B A N M : PTm n)
     Γ ⊢[PRAAx] distanceBounded (observation (slack t) p z R B A N M)
       (ap2 gammaF q (gammaData z R B A)) (unit t+unit q) (unit t*unit q) := by
   let j := slack t
-  let U := unit j
   have bits : Γ ⊢[PRAAx] GaussianBetaFiniteEulerComparison.source z R B A N :=
     .andI h.andE₁ (.andI h.andE₂ (degree_budgets t R A N hN).andE₁)
   have hU := unit_positive (Γ := Γ) j

@@ -72,7 +72,6 @@ theorem original_coarse_grid_bound (p q C E K T z R B : PTm n)
   let V := unit q
   let M := majorant R
   let H := budget R
-  let D := tailCoefficient R
   have hU := unit_positive (Γ := Γ) p
   have hV := unit_positive (Γ := Γ) q
   have hm := positive_product C K hC hK

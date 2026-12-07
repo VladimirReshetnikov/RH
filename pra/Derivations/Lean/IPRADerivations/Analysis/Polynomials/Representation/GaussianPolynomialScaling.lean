@@ -98,7 +98,6 @@ theorem homogeneous_linearity (C B z D k : PTm n) (hk : Γ ⊢[PRAAx] le k (leng
     · exact .impI (homogeneous_zero C B z D)
     · refine .impI ?_
       let I := prefixLaw (Syn.shift C) (Syn.shift B) (Syn.shift z) (Syn.shift D) (var 0)
-      let Δ := le (succ (var 0)) (length (Syn.shift C)) :: I :: Γ.map Fm.shift
       exact homogeneous_step _ _ _ _ _ (Prf.hyp0 (Ax := PRAAx) (Γ := I :: Γ.map Fm.shift))
         (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
   have rule : Γ ⊢[PRAAx] prefixLaw C B z D k := by

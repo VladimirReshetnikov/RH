@@ -84,7 +84,6 @@ private theorem prefix_succ (f : PR 3) (p N D x i : PTm n) (hD : Γ ⊢[PRAAx] l
     (hr : Γ ⊢[PRAAx] rowLowerAt f p N D x) (previous : Γ ⊢[PRAAx] prefixLaw f p N D x i) :
     Γ ⊢[PRAAx] prefixLaw f p N D x (succ i) := by
   ipra_enter [hi]
-  let Δ := le (succ i) N :: Γ
   have prev := Prf.impE previous.wk (le_of_lt hi)
   have last := row_at f p N D x i hr.wk hi
   have both := product_lower (sample f p i x) (ap3 f p i x) one (denominator D i) one D

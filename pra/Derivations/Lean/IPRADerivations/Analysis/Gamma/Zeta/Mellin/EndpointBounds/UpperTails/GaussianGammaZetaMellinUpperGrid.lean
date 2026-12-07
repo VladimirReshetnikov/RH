@@ -38,7 +38,6 @@ private theorem cell_majorant (i p N z R B a C E : PTm n)
   let x := a*M+C*i
   let y := E*M
   let K := coefficientBound R
-  let t := grid i M a C E
   have hy := positive_product E M hE (positive_product _ _ hC hN)
   have time : Γ ⊢[PRAAx] le y x := le_trans (mul_le_mul_right M ha) (le_add_right _ _)
   have hx := le_trans hy time

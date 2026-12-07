@@ -157,7 +157,6 @@ private theorem equal_rows_resize {A m d i j : PTm n}
     (dim : Γ ⊢[PRAAx] m ≐ d) (h : Γ ⊢[PRAAx] equalRows A m i j) :
     Γ ⊢[PRAAx] equalRows A d i j := by
   ipra_enter [hin] with [read := h] using [subst_equalRows]
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
   exact equal_rows_at _ _ _ _ _ read (lt_congr (.eqRefl _) (Order.shift_eq dim).wk.eqSymm Prf.hyp0)
 
 private theorem swapped_last_repeats (A last i j : PTm n)

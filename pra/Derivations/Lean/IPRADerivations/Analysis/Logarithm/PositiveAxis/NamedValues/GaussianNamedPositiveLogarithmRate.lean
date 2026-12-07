@@ -34,7 +34,6 @@ theorem log_rate (f g : PR 2) (x y E T U A D : PTm n)
     Γ ⊢[PRAAx] independentRate (nameF f) (nameF g) (data x E) (data y E) (E*A) D := by
   ipra_enter with [hs := hf, gs := hg, ds := hD, rs := h] using [one]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   simpa only [independentRate,GaussianNamedPositiveLogarithm.subst_data,sh,Syn.shift,PTm.subst_mul] using
     log_rate_at f g (var 1) (var 0) (sh x) (sh y) (sh E) (sh T) (sh U) (sh A) (sh D) hs gs ds rs
 

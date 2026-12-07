@@ -67,7 +67,6 @@ theorem family_sum_cross (f g : PR 2) (t u : PTm 2) (N x y : PTm n)
     Γ ⊢[PRAAx] crossEquivalent (nameF f t) (nameF g u) (data N x) (data N y) := by
   ipra_enter with [hs := h]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   simpa only [crossEquivalent,Syn.shift,sh,GaussianNamedFiniteSumFamily.subst_data] using
     original_cross_distance f g t u (var 1) (var 0) (sh N) (sh x) (sh y) hs
 

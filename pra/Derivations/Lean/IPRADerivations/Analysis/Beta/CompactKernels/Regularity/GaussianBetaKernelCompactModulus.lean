@@ -70,7 +70,6 @@ theorem row_distance (p q z R B E T a b c d N A D : PTm n)
     (h : Γ ⊢[PRAAx] input z R B E T a b c d A D) (hN : Γ ⊢[PRAAx] le one N) (hTN : Γ ⊢[PRAAx] le T N) : Γ ⊢[PRAAx]
     distanceBounded (row p z B a b N) (row q z B c d N)
       (rateNumerator (lipschitz R E T*A) D p q) (rateDenominator D p q) := by
-  let k := clock p z B a b
   let l := clock q z B c d
   have hD := h.andE₂.andE₂.andE₂.andE₁
   have den := GaussianNamedInverseRate.denominator_positive D p q hD

@@ -114,7 +114,6 @@ private theorem prefix_succ (f g : PR 3) (p q N R E K x y i : PTm n)
     (hd : Γ ⊢[PRAAx] rowDistance f g p q N E K x y) (previous : Γ ⊢[PRAAx] exactPrefixLaw f g p q N R E K x y i) :
     Γ ⊢[PRAAx] exactPrefixLaw f g p q N R E K x y (succ i) := by
   ipra_enter [hi]
-  let Δ := le (succ i) N :: Γ
   have prev := Prf.impE previous.wk (le_of_lt hi)
   have a := row_bound_at f p N R x i hf.wk hi
   have b := row_bound_at g q N R y i hg.wk hi

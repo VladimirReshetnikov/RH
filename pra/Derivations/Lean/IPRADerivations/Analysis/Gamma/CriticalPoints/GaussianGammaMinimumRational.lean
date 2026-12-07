@@ -113,9 +113,7 @@ private theorem transfer_comparison (p q k c d M t : PTm n) (hc : Γ ⊢[PRAAx] 
   let V := targetNumerator k c
   let m := rootMargin k c d M
   let x := lg (lower k) (grid k)
-  let y := lg c d
   let x' := lg A B
-  let y' := lg V B
   have domain := chord_domain k c d M hc hd hM cap
   have xx := cross_symm _ _ _ _ (log_gamma_cross A B (lower k) (grid k) domain.andE₁
     (rational_source k) (rescaled_fraction k d hd))

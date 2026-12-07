@@ -66,7 +66,6 @@ theorem gamma_positive (f : PR 2) (x A : PTm n) (h : Γ ⊢[PRAAx] source f x A)
   refine .andI (GaussianNamedGamma.name_regular f x A h.andE₁) (.andI margin_positive ?_)
   ipra_enter with [hs := h] using [GaussianNamedGammaPositiveLower.subst_source]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
   have lower := original_gamma_positive_lower f q (sh x) (sh A) hs
@@ -92,7 +91,6 @@ private theorem project_rate (f g : PR 2) (x y C D : PTm n) (hD : Γ ⊢[PRAAx] 
     Γ ⊢[PRAAx] independentRate (axisF f) (axisF g) x y C D := by
   ipra_enter with [dh := hD, rh := h] using [one, GaussianNamedInverseRate.subst_independentRate]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
   have raw := rate_at f g (sh x) (sh y) (sh C) (sh D) p q rh

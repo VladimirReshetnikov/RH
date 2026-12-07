@@ -78,7 +78,6 @@ theorem log_sample_error (p N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   let f := ap2 fixedF p N
   let l := ap2 logF p N
   let h := harmonicPoint N
-  let m := ap2 negativeGammaF p (negativeGammaData : PTm n)
   let T := unit p
   let D := N*T
   let r := (GaussianRationalHorner.qzero : PTm n)

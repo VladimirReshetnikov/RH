@@ -115,7 +115,6 @@ private theorem replace_left_log (p a c b D : PTm n)
   let B := neighborDenominator b D
   let U := lg (neighborNumerator a b D) B
   let V := lg c b
-  let W := lg (D*c) B
   have exactLog := gamma_rescale_from (D*c) B c b D hc hD (.eqRefl _) (by unfold B neighborDenominator; ipra_ring)
   have small := GaussianNameEquivalence.cross_diagonal_at p (cross_symm _ _ _ _ exactLog)
   have orig := GaussianNameRingLaws.add_sample_error logGammaF logGammaF U V p (log_gamma_regular _ _ (neighbor_source a b D ha hD))
@@ -134,7 +133,6 @@ private theorem replace_right_log (p a c b D : PTm n)
   let B := neighborDenominator b D
   let U := lg a b
   let V := lg (neighborNumerator c b D) B
-  let W := lg (D*a) B
   have exactLog := gamma_rescale_from (D*a) B a b D ha hD (.eqRefl _) (by unfold B neighborDenominator; ipra_ring)
   have small := GaussianNameEquivalence.cross_diagonal_at p (cross_symm _ _ _ _ exactLog)
   have orig := GaussianNameRingLaws.add_sample_error logGammaF logGammaF U V p (log_gamma_regular _ _ ha)
@@ -237,7 +235,6 @@ theorem log_comparison_at (p q a c b D : PTm n) (ha : Γ ⊢[PRAAx] source a b)
 theorem log_comparison (a c b D : PTm n) (ha : Γ ⊢[PRAAx] source a b)
     (hc : Γ ⊢[PRAAx] source c b) (hac : Γ ⊢[PRAAx] le a c) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] realOrder sumF sumF (innerData a c b D) (outerData a c b D) := by
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
   ipra_enter with [ha' := ha, hc' := hc, ac' := hac, d' := hD] using [sh]
   simpa only [realOrder,sh,Syn.shift,subst_innerData,subst_outerData] using log_comparison_at (var 1) (var 0) _ _ _ _ ha' hc' ac' d'

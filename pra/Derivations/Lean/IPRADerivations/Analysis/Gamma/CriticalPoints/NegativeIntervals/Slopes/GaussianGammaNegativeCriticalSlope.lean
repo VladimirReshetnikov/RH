@@ -87,7 +87,6 @@ private theorem raw_diagonal (p a c b N K : PTm n) (h : Γ ⊢[PRAAx] domain a c
 private theorem diagonal_upper (p a c b N K : PTm n) (h : Γ ⊢[PRAAx] domain a c b K) :
     Γ ⊢[PRAAx] upper (fstT (ap2 nameF p (nameData c b N))) (fstT (ap2 nameF p (nameData a b N)))
       (cap a c N K*unit p+num 8*b) (b*unit p) := by
-  let U := unit p
   have hu := unit_positive (Γ := Γ) p
   have hb := GaussianGammaNegativeCriticalCorrectionSlope.denominator_positive a c b h.andE₁
   have l := scalar_upper _ _ _ _ hu (raw_error p c b N (right_guard a c b h.andE₁))

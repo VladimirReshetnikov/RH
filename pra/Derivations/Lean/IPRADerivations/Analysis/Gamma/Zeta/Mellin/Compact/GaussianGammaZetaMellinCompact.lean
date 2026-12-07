@@ -63,7 +63,6 @@ private theorem power_samples (z R B a b H T : PTm n)
     Γ ⊢[PRAAx] sampleBound powerF (powerData z B a b) (majorant R H T) := by
   ipra_enter with [zs := hz, as' := ha]
   let s (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
   simpa only [sampleBound,Syn.shift,s,GaussianEulerIntegrandName.subst_powerData,
     subst_majorant] using
     original_power_observation (var 0) (s z) (s R) (s B) (s H) (s T) (s a) (s b) zs as'

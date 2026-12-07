@@ -76,7 +76,6 @@ theorem ratio_bounds (a b B j : PTm n) (hs : Γ ⊢[PRAAx] source a b B) (hj : �
   let u := fraction (a*B) (b*j)
   let w := fraction (B*B) j
   let C := constantF
-  let F := productF constantF
   have hb := hs.andE₁.andE₂
   have hd := le_trans hj (le_add_right j B)
   have old := GaussianHarmonicLogarithmName.cross_original (j+B) j (.andI hd hj)

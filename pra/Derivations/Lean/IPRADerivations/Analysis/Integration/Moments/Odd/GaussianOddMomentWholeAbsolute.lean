@@ -63,7 +63,6 @@ theorem finite_absolute_half_error (p N c d : PTm n) (hc : Γ ⊢[PRAAx] le one 
     Γ ⊢[PRAAx] distanceBounded (gridWith (evaluatorF false) p N c d) (gridWith (absF false) p N c d) one (unit p) := by
   let E := lowerDenominator p N c d
   let W := span p N c d
-  let T := upperEndpoint p N c d
   let q := query p N c d
   let U := unit q
   let V := unit p

@@ -60,7 +60,6 @@ theorem scale_local_budget (x y s N p q k R L : PTm n) (hN : Γ ⊢[PRAAx] le on
   let D := rootDenominator N q (succ k) R
   let E := timeDenominator N q (succ k) R
   let P := unit s
-  let S := stepScale p q k
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (unit_positive _) hN
   have hE : Γ ⊢[PRAAx] le one E := GaussianPolynomialPerturbation.power_positive _ _ hD
   have hP : Γ ⊢[PRAAx] le one P := unit_positive s

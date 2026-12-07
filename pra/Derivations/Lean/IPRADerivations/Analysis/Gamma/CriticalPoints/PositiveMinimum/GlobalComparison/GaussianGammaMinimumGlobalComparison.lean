@@ -161,7 +161,6 @@ theorem log_order_of_native (f : PR 2) (x y A C : PTm n)
     (name_regular locationF x one (named_real_source x)) (name_regular f y A hs)
   ipra_enter with [h := hs, nat := hn] using [GaussianNamedGammaPositiveLower.subst_source,
     subst_nativeComparison]
-  let Δ := Γ.map Fm.shift
   let X := Syn.shift x
   let Y := Syn.shift y
   let B := Syn.shift A

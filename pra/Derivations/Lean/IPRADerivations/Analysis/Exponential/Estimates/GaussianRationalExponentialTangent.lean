@@ -73,7 +73,6 @@ theorem negative_fraction_real (N P : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
 
 theorem harmonic_inverse (a j : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hj : Γ ⊢[PRAAx] le one j) :
     Γ ⊢[PRAAx] crossEquivalent H (negativeF H) (hd a j) (negativeData (hd j a)) := by
-  let x := fractionalData one one a j
   let y := fractionalData one one j a
   let z := hd j a
   have fr := fractional_full one a j (le_refl one) (.andI ha hj)

@@ -26,7 +26,6 @@ theorem regular_prefix (f : PR 2) (t : PTm 2) (N M x : PTm n) (hm : Γ ⊢[PRAAx
     (h : Γ ⊢[PRAAx] regularRows f t M x) : Γ ⊢[PRAAx] regularRows f t N x := by
   ipra_enter [hin] with [hs := h, bound := hm]
   let sh (v : PTm n) := Syn.shift v
-  let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
   exact regular_at f t (sh M) (sh x) (var 0) hs (le_trans Prf.hyp0 bound)
 
 theorem family_append_cross (f : PR 2) (t : PTm 2) (N x : PTm n)

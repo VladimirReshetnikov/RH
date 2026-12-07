@@ -43,7 +43,6 @@ theorem positive_diagonal (t z R B a C E T : PTm n)
   let P₁ := GaussianCompactRiemannName.precision t T
   let p := P₀+P₁+t
   let Q := GaussianCompactRiemannName.quadrature GaussianEulerIntegrandName.evaluatorF p N a C E (GaussianEulerIntegrandName.fixedData z B)
-  let Q' := GaussianCompactRiemannName.quadrature GaussianEulerIntegrandName.evaluatorF p N a C E (GaussianEulerIntegrandName.fixedData (shifted z B) B)
   have both := common_sources z R B a C E T h
   have hH : Γ ⊢[PRAAx] le one H := le_trans (le_add_right _ _) (le_add_right _ _)
   have hM : Γ ⊢[PRAAx] le one M := GaussianCompactRiemannName.mesh_positive _ _ _

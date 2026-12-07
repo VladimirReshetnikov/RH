@@ -61,7 +61,6 @@ theorem margin_order (a d : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hd : Γ ⊢[PR
     Γ ⊢[PRAAx] realOrder constantF logF (margin a d) (data (large a d) (small a d)) := by
   let A := small a d
   let C := gap a d
-  let U := large a d
   have h := (GaussianStirlingMultiplicativeBoundsLog.logarithm_rectangles A C (margin_source a d ha hd).andE₂).andE₁
   have e := gap_split (Γ := Γ) a d
   have left := GaussianGammaWeierstrassApproximant.constant_data_cross (margin a d) (fraction C (A+C))

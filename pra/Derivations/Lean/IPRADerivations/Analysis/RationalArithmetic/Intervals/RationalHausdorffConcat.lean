@@ -42,7 +42,6 @@ theorem pointRadius_congr {x x' y y' d A B : PTm n}
     (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ ⊢[PRAAx] y ≐ y')
     (h : Γ ⊢[PRAAx] pointRadius x y d A B) : Γ ⊢[PRAAx] pointRadius x' y' d A B := by
   ipra_enter [hin] with [hxs := hx, hys := hy, hs := h] using [Fm.subst_eq, subst_pointRadius]
-  let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
   exact coordinateRadius_congr hxs hys (pointRadius_at _ _ _ _ _ _ hs Prf.hyp0)
 
 #print axioms pointRadius_congr

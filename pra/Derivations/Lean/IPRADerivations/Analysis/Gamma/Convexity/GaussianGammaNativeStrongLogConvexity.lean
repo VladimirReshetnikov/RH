@@ -96,8 +96,6 @@ theorem shifted_order (a d b r s : PTm n) (ha : Γ ⊢[PRAAx] le one a)
   let z' := barycenter (a+b) (d+b) r s
   let x := logGammaData (a+b) b
   let y := logGammaData (d+b) b
-  let zl := harmonicCenter a d b r s
-  let zg := nativeCenterData a d b r s
   let xa := harmonicData (succ r) a b
   let xd := harmonicData s d b
   let ya := productData logGammaF (succ r) (logGammaData a b)

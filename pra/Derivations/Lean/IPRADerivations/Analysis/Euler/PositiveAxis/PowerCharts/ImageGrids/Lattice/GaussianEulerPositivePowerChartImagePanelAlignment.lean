@@ -31,7 +31,6 @@ private theorem node_clears_corrected (k i e f d h Q S E T a C N J : PTm n)
   let x := data k e f d h Q S E T a C N
   let U := absolute numeratorBody denominatorBody i N x J
   let M := denominator N x J
-  let A := imageNumerator k i e f d h Q S E T a C N
   let D := imageDenominator k i e f d h Q S E T a C N
   let v := GaussianEulerPositivePowerChartImageLattice.nodeIndex numeratorBody denominatorBody i N x J
   have hD := GaussianEulerPositivePowerChartImageCuts.denominator_at (Γ := Γ) k i e f d h Q S E T a C N

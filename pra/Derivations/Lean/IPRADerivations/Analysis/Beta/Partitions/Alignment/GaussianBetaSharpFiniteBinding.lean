@@ -90,7 +90,6 @@ theorem finite_support_comparison (p k A R K z B N : PTm n)
   let E := etaDen k A R
   let U := supportWidth E N
   let X := exteriorWidth k A R N
-  let W := width k A R
   let x := sampleDataBeta z B N
   have hE := eta_den_positive (Γ := Γ) k A R
   have hs := support_width_endpoint E N hE hN
@@ -126,7 +125,6 @@ theorem original_finite_euler (t p q k z R B A N K : PTm n)
   let W := width k A R
   let T := top k A R
   let U := unit t
-  let V := unit q
   have hu := unit_positive (Γ := Γ) t
   have hv := unit_positive (Γ := Γ) q
   have hd := positive_product _ _ hu hv

@@ -145,7 +145,6 @@ theorem square_root_cross (f g : PR 2) (x y : PTm n)
     Γ ⊢[PRAAx] crossEquivalent f (sqrtF g) x y := by
   ipra_enter with [h := hf, af := nf, ag := ng, s := sq]
   let sh := fun t : PTm n => Syn.shift (Syn.shift t)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   exact square_root_at f g (var 1) (var 0) (sh x) (sh y) h af ag s
 
 theorem square_root_unique (f h g : PR 2) (x z y : PTm n)

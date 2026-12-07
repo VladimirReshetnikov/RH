@@ -90,7 +90,6 @@ theorem prefix_distance (initial : PR 2) (m : ℕ) (A B Q p x base cost : PTm n)
     let U := requiredMesh m A B p base
     let R := radius m B cost
     let C := weightedPrimitive m A B
-    let V := prefixAt m A B Q p
     let F := nameF initial m
     let X := nameData m A B x
     have hUp : Γ ⊢[PRAAx] le U Q := le_trans (le_add_right _ _) hQ

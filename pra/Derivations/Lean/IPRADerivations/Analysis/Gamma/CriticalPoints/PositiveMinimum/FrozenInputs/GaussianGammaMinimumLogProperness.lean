@@ -28,7 +28,6 @@ private theorem log_source_enlarge (f : PR 2) (x E T U : PTm n)
     (hu : Γ ⊢[PRAAx] le T U) : Γ ⊢[PRAAx] GaussianNamedPositiveLogarithm.source f x E U := by
   let s (t : PTm n) := Syn.shift t
   let Δ := Γ.map Fm.shift
-  let z := ap2 f (var 0) (s x)
   have h' : Δ ⊢[PRAAx] GaussianNamedPositiveLogarithm.source f (s x) (s E) (s T) := by
     simpa [Δ,Fm.shift,Syn.shift,s] using h.shift
   have hu' : Δ ⊢[PRAAx] le (s T) (s U) := by

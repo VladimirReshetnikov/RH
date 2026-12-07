@@ -238,7 +238,6 @@ theorem product_order_at (p q a c b : PTm n) (ha : Γ ⊢[PRAAx] source a b) (hc
 theorem derivative_product_order (a c b : PTm n) (ha : Γ ⊢[PRAAx] source a b) (hc : Γ ⊢[PRAAx] source c b)
     (hac : Γ ⊢[PRAAx] le a c) :
     Γ ⊢[PRAAx] realOrder leftF rightF (leftData a c b) (rightData a c b) := by
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
   ipra_enter with [aa := ha, cc := hc, ac := hac] using [sh]
   simpa only [realOrder,subst_leftData,subst_rightData,Syn.shift,sh] using product_order_at (var 1) (var 0) _ _ _ aa cc ac

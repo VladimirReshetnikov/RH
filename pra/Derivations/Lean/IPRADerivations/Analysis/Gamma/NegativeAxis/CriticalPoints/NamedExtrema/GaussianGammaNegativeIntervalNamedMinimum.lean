@@ -134,7 +134,6 @@ theorem order_with_margin (f : PR 2) (x E N T m : PTm n) (hs : Γ ⊢[PRAAx] sou
     (GaussianNameArithmetic.add_fast _ _ _ _ (GaussianGammaCanonicalExponent.constant_regular m) reg)
     (name_regular f x E N hs)
   ipra_enter with [h₁ := hs, h₂ := hm] using [GaussianNamedEulerUnitTime.subst_source, subst_marginAvailable]
-  let Δ := Γ.map Fm.shift
   let sh (z : PTm n) := Syn.shift z
   simpa only [envelope,Syn.shift,sh,GaussianNameArithmetic.subst_addData,
     GaussianGammaNegativeIntervalNamedLog.subst_data,GaussianGammaNegativeCriticalEndpoints.subst_mesh,

@@ -37,7 +37,6 @@ theorem sample_at (F G : PR 2) (p b x y : PTm n) :
 theorem select_left (F G : PR 2) (b x y : PTm n) (hb : Γ ⊢[PRAAx] b ≐ zero)
     (hf : Γ ⊢[PRAAx] pointCN F x) : Γ ⊢[PRAAx] crossEquivalent (nameF F G) F (data b x y) x := by
   ipra_enter with [eq := hb, fx := hf]
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   have read := (sample_at F G (var 1) (sh b) (sh x) (sh y)).eqTrans (select_zero _ _ _ eq)
   simpa only [crossEquivalent,Syn.shift,sh,subst_data] using
@@ -46,7 +45,6 @@ theorem select_left (F G : PR 2) (b x y : PTm n) (hb : Γ ⊢[PRAAx] b ≐ zero)
 theorem select_right (F G : PR 2) (b x y : PTm n) (hb : Γ ⊢[PRAAx] b ≐ one)
     (hg : Γ ⊢[PRAAx] pointCN G y) : Γ ⊢[PRAAx] crossEquivalent (nameF F G) G (data b x y) y := by
   ipra_enter with [eq := hb, gy := hg] using [one]
-  let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   have read := (sample_at F G (var 1) (sh b) (sh x) (sh y)).eqTrans (select_one _ _ _ eq)
   simpa only [crossEquivalent,Syn.shift,sh,subst_data] using

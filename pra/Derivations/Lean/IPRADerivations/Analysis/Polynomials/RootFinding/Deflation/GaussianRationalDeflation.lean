@@ -147,7 +147,6 @@ theorem polynomial_invariant (step : PR 3) (C N e f j : PTm n)
     · exact .impI (invariant_zero step C N e f hC.wk hm.wk)
     · refine .impI ?_
       let I := invariant step (Syn.shift C) (Syn.shift N) (Syn.shift e) (Syn.shift f) (var 0)
-      let Δ := le (succ (var 0)) (Syn.shift N) :: I :: Γ.map Fm.shift
       exact invariant_step _ _ _ _ _ _ Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
   have rule : Γ ⊢[PRAAx] invariant step C N e f j := by
     simpa only [subst_invariant,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE j all

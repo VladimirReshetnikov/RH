@@ -55,7 +55,6 @@ theorem difference_norm_symmetric (a b : PTm n) : Γ ⊢[PRAAx]
 theorem coefficient_errors_reverse (F G N δ : PTm n)
     (h : Γ ⊢[PRAAx] coefficientErrors F G N δ) : Γ ⊢[PRAAx] coefficientErrors G F N δ := by
   ipra_enter [hin] with [errors := h] using [GaussianPolynomialPerturbation.subst_coefficientErrors]
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   have point := GaussianPolynomialPerturbation.coefficient_error_at _ _ _ _ (var 0) errors Prf.hyp0
   exact le_congr (difference_norm_symmetric _ _) (.eqRefl _) point
 

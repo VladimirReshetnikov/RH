@@ -50,7 +50,6 @@ theorem global_rates (c : Candidate) (x N p M : PTm n)
   let X := sh x
   let D := divisor X
   let P := sh p
-  let R := radius X
   let i : PTm (n+1) := var 0
   let A := numerator X i
   let K := window x N

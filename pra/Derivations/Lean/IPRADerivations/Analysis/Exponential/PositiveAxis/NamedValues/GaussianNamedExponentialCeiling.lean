@@ -98,7 +98,6 @@ theorem exponential_ceiling_distance (f : PR 2) (R x p t : PTm n)
       (unit p+two*unit t) (unit t*unit p) := by
   intro U V
   let s := data R x
-  let q := observedCeiling (nameF f) s p
   let e := embed (fraction one (unit p))
   let v := ap2 (nameF f) p s
   let ceil := positiveFraction U V

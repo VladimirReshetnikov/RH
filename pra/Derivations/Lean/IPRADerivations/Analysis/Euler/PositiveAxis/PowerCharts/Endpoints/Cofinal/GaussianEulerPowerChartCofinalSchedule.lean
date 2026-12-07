@@ -90,7 +90,6 @@ def imageSource (j s z R B A e f d h L Q S : PTm n) : Fm PTm n :=
 theorem original_scheduled_image_source (j s z R B A e f d h L Q S : PTm n)
     (hs : Γ ⊢[PRAAx] source z R B A e f d h L Q S) : Γ ⊢[PRAAx] imageSource j s z R B A e f d h L Q S := by
   let R' := L*R
-  let B' := B*e
   let A' := Q*A
   let V := cutoffSize j A' R'
   let E := lowerDenominator S V f

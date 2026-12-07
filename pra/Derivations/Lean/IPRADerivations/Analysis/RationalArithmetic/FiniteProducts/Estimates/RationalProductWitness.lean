@@ -155,7 +155,6 @@ theorem selected_minimal (P Q : PTm 2) (N A B x i : PTm n)
 theorem all_large_of_no_success (P Q : PTm 2) (N A B x : PTm n)
     (h : Γ ⊢[PRAAx] le N (selected P Q N A B x)) : Γ ⊢[PRAAx] allLarge P Q N A B x := by
   ipra_enter [hin] with [bound := h] using [subst_le, subst_selected]
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   exact selected_minimal P Q _ _ _ _ _ (lt_of_lt_of_le Prf.hyp0 bound)
 
 /-- The genuine finite product bound forces success of the actual search.
@@ -201,7 +200,6 @@ theorem denominator_product_positive (Q : PTm 2) (N x : PTm n)
   have p : Γ ⊢[PRAAx] product Q N x ≐ succ (pred (product Q N x)) := by
     apply prod_pos_bounded
     ipra_enter [hin] with [guard := h] using [subst_denominatorGuard]
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     have positive := denominator_at Q _ _ _ guard Prf.hyp0
     exact pos_of_eq_succ ((eq_add_of_le positive).eqTrans (by ipra_ring))
   exact le_of_eq_add (d := pred (product Q N x)) (p.eqTrans (by ipra_ring))

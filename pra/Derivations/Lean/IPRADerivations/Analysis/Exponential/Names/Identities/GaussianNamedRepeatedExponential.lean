@@ -54,7 +54,6 @@ theorem repeated_at (f : PR 2) (p N E R x : PTm n) (hf : Γ ⊢[PRAAx] input f R
   let c := expData E one R x
   let F := repeatF g
   let S := majorant E R
-  let A := sampleBudget E N R S zero
   let L := modulus N S one
   let D := rawData N c
   let hp := unit_positive (Γ := Γ) p

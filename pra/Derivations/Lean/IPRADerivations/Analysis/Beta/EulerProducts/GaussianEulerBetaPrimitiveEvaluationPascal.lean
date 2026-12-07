@@ -103,7 +103,6 @@ theorem horner_prefix (z B N t i : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hi : Γ
     · exact .impI (prefix_zero z B N t hB).wk
     · refine .impI ?_
       let IH := prefixLaw (Syn.shift z) (Syn.shift B) (Syn.shift N) (Syn.shift t) (var 0)
-      let Δ := le (succ (var 0)) (Syn.shift N) :: IH :: Γ.map Fm.shift
       exact prefix_step _ _ _ _ _ bs.wk.wk Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
   have rule : Γ ⊢[PRAAx] prefixLaw z B N t i := by
     simpa only [subst_prefixLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE i
