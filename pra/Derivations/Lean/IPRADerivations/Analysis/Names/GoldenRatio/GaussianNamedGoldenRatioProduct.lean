@@ -16,13 +16,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedGoldenRatioProduct
 
 open_ipra
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
-open GaussianNameRingLaws (negativeF negativeData negative_fast zeroF zero_fast zero_at oneF one_fast one_at)
-open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
+open GaussianNameRingLaws (negativeF negativeData negative_fast zeroF zero_fast oneF one_fast)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNamedGammaHalfShift (add_cross constant_sum)
 open GaussianNamedGoldenRatio (onePoint)
 open GaussianNamedGoldenRatioUniqueness (quadratic)
-open GaussianRationalHorner (qzero ofGaussian)
+open GaussianRationalHorner (qzero)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalMetric (qsub)
 open GaussianEuclideanDistanceName (pointCN)

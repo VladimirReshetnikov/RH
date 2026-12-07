@@ -21,7 +21,7 @@ open_ipra
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalCubeMinimum (sample coherence continuity presentedCube)
 open RationalCubeGrid (scale)
-open RationalCubeCoherentMinimizer (near nearAt)
+open RationalCubeCoherentMinimizer (near)
 open RationalPointDistanceVariation (pointNumerator pointDenominator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

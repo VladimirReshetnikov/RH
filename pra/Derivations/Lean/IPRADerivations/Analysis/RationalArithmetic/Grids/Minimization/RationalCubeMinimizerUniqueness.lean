@@ -22,7 +22,7 @@ open_ipra
 open RationalCubeMinimum (coherence continuity presentedCube sample precision)
 open RationalCubeGrid (scale)
 open RationalCubeInfimumName (value data)
-open RationalCubeCoherentMinimizer (point pointName uniqueness schedule near nearAt evaluationIndex)
+open RationalCubeCoherentMinimizer (point pointName uniqueness near nearAt evaluationIndex)
 open RationalCubeInfimumComparison (cubePoints cube_points_at)
 open RationalHausdorff (pointRadius)
 

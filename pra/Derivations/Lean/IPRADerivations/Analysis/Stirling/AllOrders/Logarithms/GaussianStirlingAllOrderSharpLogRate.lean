@@ -20,7 +20,6 @@ open GaussianStirlingAllOrderSharpRadius (absoluteCoefficient radiusNumerator ra
 open GaussianStirlingAllOrderSharpRadiusBridge (cap_exact zero_point even_degree_budget odd_degree_budget)
 open GaussianStirlingAllOrderLogRateTransport (upperPoint lowerPoint)
 open GaussianStirlingAllOrderLogRateFromStrict (positive_log_rate negative_log_rate)
-open GaussianStirlingAllOrderSignedLower (zeroPoint)
 open GaussianStirlingAllOrderSignedParity (even_bracket odd_bracket)
 open GaussianStirlingAllOrderTruncationAlgebra (truncation correction)
 open GaussianStirlingAllOrderTruncationHorner (truncation_even_horner truncation_odd_horner hornerErrorData)

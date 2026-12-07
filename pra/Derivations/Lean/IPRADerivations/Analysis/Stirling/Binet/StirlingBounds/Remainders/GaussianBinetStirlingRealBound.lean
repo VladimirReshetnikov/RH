@@ -16,7 +16,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetStirlingRealBound
 
 open_ipra
 open GaussianGammaCanonicalExponent (constantF)
-open GaussianNameEquivalence (cross_symm)
 open GaussianNamedInverseRate (independentRate)
 open GaussianRationalHorner (positive_product qzero)
 open GaussianRightHalfPlaneLogarithm (source)

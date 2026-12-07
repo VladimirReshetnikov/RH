@@ -51,8 +51,8 @@ open LeanProofs.IPRA.Combinatorics.CatalanGrowth (cat_one)
 open LeanProofs.IPRA.Combinatorics.CatalanSmallPrimes (cat_two cat_three)
 open Syn Matrix
 open scoped Fm
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (num)
 
 section Ring
 

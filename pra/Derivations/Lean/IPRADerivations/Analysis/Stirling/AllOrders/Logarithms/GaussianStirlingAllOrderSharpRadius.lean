@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderSharpRadius
 
 open_ipra
 open BernoulliBounds (zint toZ_zint bden bden_pos)
-open GaussianStirlingAllOrderTruncationCoefficients (sign coefficientNumerator literalCoefficient literalPower literalTerm)
+open GaussianStirlingAllOrderTruncationCoefficients (sign coefficientNumerator literalTerm)
 open GaussianStirlingAllOrderTruncationAlgebra (correction)
 open GaussianStirlingAllOrderSignedLowerAlgebra (orientationCode orientationPoint)
 open GaussianStirlingAllOrderReciprocalWeightError (power)

@@ -42,13 +42,12 @@ namespace LeanProofs.IPRA.Geometry.BoxProduct
 open_ipra
 open LeanProofs.IPRA.Combinatorics.CoefficientLogConcave (sub2 inst2_sub2 inst2_mul inst2_monus
   inst2_ap2)
-open LeanProofs.IPRA.Combinatorics.CatalanPowers (shift_pair shift_succ)
+open LeanProofs.IPRA.Combinatorics.CatalanPowers (shift_pair)
 open LeanProofs.IPRA.Combinatorics.BellTouchardPower (pair_congr le_of_lt_succ)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.LocalFactor (pw_mul_base)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.FiniteAMGM (finite_amgm prod_succ'')
 open LeanProofs.IPRA.Probability.Variance (sum_const_of)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (eq_succ_pred)

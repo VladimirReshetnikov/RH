@@ -14,7 +14,6 @@ open_ipra
 open Common
 open ComplexLogarithmRemainder (normSq)
 open GaussianBarnesCanonicalThirdDerivativePositiveMargin (step)
-open GaussianBarnesCanonicalThirdLogarithmRows (center)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNamedInverseRate (independentRate)
 

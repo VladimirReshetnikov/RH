@@ -192,9 +192,9 @@ theorem pair_count {T x y z x' y' z' : PTm n}
 
 section Height
 
-open LeanProofs.IPRA.Foundations.FiniteAvoidance (aB inst3_aB gB colCount exists_good good
-  good_lt good_at height_candidate)
-open LeanProofs.IPRA.Foundations.BoundedReflection (exB sgB inst2_sgB)
+open LeanProofs.IPRA.Foundations.FiniteAvoidance (aB inst3_aB gB colCount good good_lt good_at
+  height_candidate)
+open LeanProofs.IPRA.Foundations.BoundedReflection (exB inst2_sgB)
 open LeanProofs.IPRA.Signum (sg)
 
 -- The coordinates of the two points of the pair `c`: bodies over `0 = c`, `1 = x`.

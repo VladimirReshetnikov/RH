@@ -30,7 +30,7 @@ open GaussianLogGammaEulerResidualDomain (native)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNameRingLaws (oneF one_fast multiply_associative multiply_one)
-open GaussianRationalHorner (canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents qmul)
+open GaussianRationalHorner (canonical_unique ofGaussian ofGaussian_canonical qmul)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalReciprocal (power power_canonical)
 open GaussianRootAlgebra (equal equal_of_values equal_symm equal_trans re_add im_add re_sub im_sub re_scale im_scale

@@ -41,8 +41,7 @@ open LeanProofs.IPRA.Analysis.Rotation (cosNum sinNum trigDen cayley_remainder)
 open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul')
 open Syn
 open scoped Fm
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

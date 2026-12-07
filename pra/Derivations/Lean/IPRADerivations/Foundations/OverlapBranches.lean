@@ -20,8 +20,8 @@ namespace LeanProofs.IPRA.Foundations.OverlapBranches
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open scoped Fm
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero)
+open LeanProofs.IPRA.PTm (monus)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -28,7 +28,7 @@ open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qsub)
 open GaussianReconstructionRoots (norm_from_distance)
 open GaussianRightHalfPlaneLogarithmIncrementBound (input subst_input)
 open GaussianRightHalfPlaneLogarithmIncrementMargin (smallStep)
-open GaussianRightHalfPlaneLogarithmRelativeStep (denominator numerator mercator_source paid_radius relative radius)
+open GaussianRightHalfPlaneLogarithmRelativeStep (denominator numerator mercator_source paid_radius relative)
 open RationalValueBounds (positive_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

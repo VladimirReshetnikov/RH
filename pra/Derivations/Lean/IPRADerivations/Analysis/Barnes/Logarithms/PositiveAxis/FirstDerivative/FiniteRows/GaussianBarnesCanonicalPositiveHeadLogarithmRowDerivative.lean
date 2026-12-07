@@ -32,8 +32,8 @@ open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_represents)
 open GaussianHarmonicIntegerExponential (originalExponentF)
 open GaussianPositiveRationalLogarithm (data fraction logF)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (canonical canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents
-  qmul positive_product represents_congr)
+open GaussianRationalHorner (canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents qmul
+  positive_product represents_congr)
 open GaussianRationalMetric (distanceBounded qsub qsub_canonical)
 open GaussianRationalNaturalScale (naturalPoint natScale_as_product)
 open GaussianRationalPowerAlgebra (qmul_commutative)

@@ -28,7 +28,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.KolmogorovAssembly
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul' inst2_add')
+open LeanProofs.IPRA.Probability.Expectation (Ew)
 open LeanProofs.IPRA.Probability.Independence (dsum inst3_mul' shift_inst2 sum_scale)
 open LeanProofs.IPRA.Analysis.PowerSums (sum_le)
 

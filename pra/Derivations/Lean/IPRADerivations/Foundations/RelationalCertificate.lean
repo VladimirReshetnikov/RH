@@ -33,7 +33,6 @@ namespace LeanProofs.IPRA.Foundations.RelationalCertificate
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.BoundedDescent (Descent descent_inv terminal)
-open LeanProofs.IPRA.Foundations.BoundedReflection (one_ne_zero)
 
 variable (nx ρ V H P Lc : PTm 1)
 

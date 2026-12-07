@@ -15,14 +15,14 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianLogGammaEulerSampleDigamma
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianLogGammaEulerCommonDenominator
   (admissionBudget commonImag commonReal displacement punctured quotientData radius_from_distance rateBudget sizeBound uniform_source)
 open GaussianNamedRightHalfPlaneSigned (certificate sample sign)
-open GaussianNamedInverseRate (independentRate rate_at rateDenominator rateNumerator)
+open GaussianNamedInverseRate (independentRate)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalValueEquality (commonDen common_den_positive)
+open GaussianRationalValueEquality (commonDen)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

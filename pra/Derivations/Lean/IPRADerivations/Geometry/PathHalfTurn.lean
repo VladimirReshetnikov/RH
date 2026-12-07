@@ -38,10 +38,8 @@ cancellation of the numeral `2` is `Geometry/ConwayAlgebra.cancel_two_nat`.
 namespace LeanProofs.IPRA.Geometry.PathHalfTurn
 
 open_ipra
-open LeanProofs.IPRA.Geometry.PathShoelace (mB inst2_mB jp jm rvB rvB_at
-  J_reverse_plus J_reverse_minus)
-open LeanProofs.IPRA.Combinatorics.CatalanPowers (eqB allEq_elim shift_pair shift_succ shift_zero
-  lt_succ_of_le)
+open LeanProofs.IPRA.Geometry.PathShoelace (mB inst2_mB jp jm rvB J_reverse_plus J_reverse_minus)
+open LeanProofs.IPRA.Combinatorics.CatalanPowers (eqB allEq_elim shift_pair lt_succ_of_le)
 open LeanProofs.IPRA.Foundations.BoundedReflection (allB)
 open LeanProofs.IPRA.Geometry.ConwayAlgebra (cancel_two_nat)
 

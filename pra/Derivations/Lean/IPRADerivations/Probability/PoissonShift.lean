@@ -27,7 +27,6 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.PoissonShift
 
 open_ipra
-open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (fact_pos)
 open LeanProofs.IPRA.Combinatorics.StirlingPowers (ff)
 open LeanProofs.IPRA.Combinatorics.BellDobinski (ff_fact_k)

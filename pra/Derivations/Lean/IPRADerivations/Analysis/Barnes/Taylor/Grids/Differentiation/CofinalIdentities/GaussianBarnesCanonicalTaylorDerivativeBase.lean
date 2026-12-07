@@ -18,14 +18,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalTaylorDerivativeBase
 
 open_ipra
 open ComplexLogarithmRemainder (add bounded_mono normSq oneCode)
-open GaussianBarnesCanonicalHigherRows (previous)
 open GaussianBarnesCanonicalLogCofinal (source)
-open GaussianBarnesCanonicalLogSchedule (initial initial_positive)
+open GaussianBarnesCanonicalLogSchedule (initial_positive)
 open GaussianBarnesCanonicalValueDerivative (input_of_margin stepGain numerator denominator)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianFastValueCut (exponent split_query_budget)
 open GaussianL1 (norm1 norm1_one)
-open GaussianNameEquivalence (cross_symm)
 open GaussianNamedInverseRate (independentRate)
 open GaussianRationalHorner (positive_product)
 

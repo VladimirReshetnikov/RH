@@ -238,7 +238,7 @@ end Split
 
 section NullBlock
 
-open LeanProofs.IPRA.Geometry.MonotileSubstitution (Row4 det4)
+open LeanProofs.IPRA.Geometry.MonotileSubstitution (det4)
 
 local notation "α" => (ZExp.var 0 : ZExp 6)
 local notation "β" => (ZExp.var 1 : ZExp 6)

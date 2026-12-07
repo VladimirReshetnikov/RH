@@ -54,7 +54,7 @@ namespace LeanProofs.IPRA.Foundations.KanFormula
 open_ipra exports
 open LeanProofs.IPRA.Foundations.PresentedCategory
 open LeanProofs.IPRA.Foundations.Adjunction
-open LeanProofs.IPRA.Foundations.SplitEquivalence (idFun idFun_o idFun_m idFun_laws)
+open LeanProofs.IPRA.Foundations.SplitEquivalence (idFun)
 
 /-- A covariant presented family: a functor to sets given by formulas and an action term. -/
 structure CoFam where

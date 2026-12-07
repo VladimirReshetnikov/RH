@@ -33,7 +33,7 @@ open GaussianGammaWeierstrassApproximant (constant_data_cross constant_product_c
 open GaussianNameArithmetic (add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNameRingLaws (multiply_associative multiply_commutative multiply_one oneF one_fast)
-open GaussianRationalHorner (qmul positive_product canonical_unique ofGaussian ofGaussian_represents qmul_represents
+open GaussianRationalHorner (qmul canonical_unique ofGaussian ofGaussian_represents qmul_represents
   qmul_canonical represents_congr)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents natural_product_value)
 open GaussianRationalPowerAlgebra (qmul_commutative)

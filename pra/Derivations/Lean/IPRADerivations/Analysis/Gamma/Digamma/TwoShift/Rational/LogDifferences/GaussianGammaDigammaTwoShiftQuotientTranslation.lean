@@ -23,12 +23,11 @@ open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaDigammaTwoShiftBinding
 open GaussianLogGammaEulerResidualDomain (native)
 open GaussianLogGammaEulerRationalContinuity (response)
-open GaussianNameArithmetic (multiplyData)
 open GaussianNameEquivalence (cross_refl cross_symm)
 open GaussianNamedInverseRate (independentRate)
 open GaussianPositiveRationalLogarithm (fraction logF)
 open GaussianRationalHorner (canonical_unique ofGaussian_represents represents represents_congr positive_product)
-open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical qsub_represents)
+open GaussianRationalMetric (bounded distanceBounded qsub_canonical qsub_represents)
 open GaussianRootAlgebra (sub equal_of_values re_scale im_scale re_one im_one re_sub im_sub)
 open GaussianStirlingGammaLogarithm (arg logGammaF logGammaData log_gamma_regular)
 

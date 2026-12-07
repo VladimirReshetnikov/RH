@@ -24,9 +24,9 @@ open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multip
 open GaussianNamedInverseRate (diagonal_rate)
 open GaussianNamedSmallPerturbationTransport (productClock product_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open GaussianRationalHorner (qzero qadd qmul positive_product)
+open GaussianRationalHorner (qzero qadd positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qmul_zero_left qzero_add qzero_canonical)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qzero_add qzero_canonical)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

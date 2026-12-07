@@ -28,7 +28,7 @@ open GaussianRationalNaturalScale (natScale)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open RationalValueBounds (upper upper_mono upper_congr)
 open SignedDiscreteDerivativeOperators (width divisor)
-open ConciseIPRA.PTm (zero succ)
+open ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.PTm (num)
 open Syn
 open scoped Fm

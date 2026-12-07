@@ -24,7 +24,7 @@ is the least one (bounded search); the candidate starts `n_i` are data of the ap
 namespace LeanProofs.IPRA.Foundations.RationalWindow
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.RiseAlternative (riseB nxB inst2_riseB inst2_nxB nonrise_of_bound)
+open LeanProofs.IPRA.Foundations.RiseAlternative (riseB inst2_riseB inst2_nxB nonrise_of_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

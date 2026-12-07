@@ -23,7 +23,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Geometry.Distinct.AnalyticConicRationalAffine
 
 open_ipra
-open AnalyticConicAffine (read pack6 encode decode read_congr read_pack6_0 read_pack6_1 read_pack6_2 read_pack6_3 read_pack6_4 read_pack6_5)
+open AnalyticConicAffine (read pack6 read_congr read_pack6_0 read_pack6_1 read_pack6_2 read_pack6_3
+  read_pack6_4 read_pack6_5)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize normalize_preserves_value)
 open LeanProofs.IPRA.Analysis.RationalNormalForm (wellFormed normalize_well_formed)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (represents multiply multiply_guard)

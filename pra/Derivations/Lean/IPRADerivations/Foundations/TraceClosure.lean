@@ -25,7 +25,7 @@ A certified trace system is a step `f` with a quantifier-free invariant `R(s, y)
 namespace LeanProofs.IPRA.Foundations.TraceClosure
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.IterationFusion (app1 iter rel rel_congr congrApp1)
+open LeanProofs.IPRA.Foundations.IterationFusion (app1 iter rel rel_congr)
 open LeanProofs.IPRA.Foundations.TraceComposition (Preserved run_invariant)
 
 theorem const_vec {k : ℕ} (t : PTm k) : (fun _ : Fin 1 => t) = (![t] : Fin 1 → PTm k) := by

@@ -25,7 +25,7 @@ namespace LeanProofs.IPRA.Probability.MedianMajority
 
 open_ipra
 open LeanProofs.IPRA.Algebra.CubeRootTwo (sg)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Probability.MedianCounts
 open LeanProofs.IPRA.Probability.MedianSymmetry (shift_pairT')

@@ -26,7 +26,7 @@ in the metatheory, and the selected class is an object-level finite disjunction 
 namespace LeanProofs.IPRA.Combinatorics.RamseyBounds
 
 open_ipra
-open LeanProofs.IPRA.Foundations.IntersectionEnumeration (disjFin disjFin_intro disjFin_imp)
+open LeanProofs.IPRA.Foundations.IntersectionEnumeration (disjFin)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -22,7 +22,6 @@ open GaussianBarnesCanonicalPositiveHeadLogarithmRowDerivative (rowLinear numera
 open GaussianBarnesCanonicalThirdDerivativePositiveMargin (source step)
 open GaussianBarnesCanonicalThirdLogarithmRows (center)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianHarmonicIntegerExponential (originalExponentF)
 open GaussianNamedInverseRate (independentRate)

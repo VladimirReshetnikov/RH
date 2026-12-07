@@ -36,8 +36,7 @@ open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (bounded_iff distanceBounded qsub)
 open GaussianRationalNaturalScale (natScale natScale_as_product natScale_product natScale_represents naturalPoint)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalRoundedPower (multiplication_difference)
-open GaussianRationalSyntheticDivision (qsub_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

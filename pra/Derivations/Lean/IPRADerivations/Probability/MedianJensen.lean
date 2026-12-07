@@ -32,7 +32,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Probability.MedianCounts
 open LeanProofs.IPRA.Probability.MedianSymmetry (shift_pairT')
-open LeanProofs.IPRA.Probability.MedianTransport (shift_inst2)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

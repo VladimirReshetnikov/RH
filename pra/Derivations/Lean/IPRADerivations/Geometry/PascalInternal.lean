@@ -23,8 +23,6 @@ open LeanProofs.IPRA.Geometry.CevaMenelaus (nz zt_cancel)
 open LeanProofs.IPRA.Geometry.DesarguesInternal (nzV axis kernel axis_spec meet)
 open Syn Matrix
 open scoped Fm
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

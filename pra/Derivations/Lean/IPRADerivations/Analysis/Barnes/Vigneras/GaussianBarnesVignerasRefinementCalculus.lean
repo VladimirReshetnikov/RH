@@ -9,7 +9,7 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesVignerasRefinementCalculus
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open GaussianBarnesVignerasCandidateCalculus (Candidate strip tagSource strip_at)
+open GaussianBarnesVignerasCandidateCalculus (Candidate strip strip_at)
 open GaussianBarnesVignerasRefinementChart (scheduled precision strip_bounds)
 open GaussianBarnesVignerasRefinementJet (firstBody secondBody thirdBody radius)
 open GaussianBarnesVignerasRefinementNode (derivativeAt floorAt at_node)

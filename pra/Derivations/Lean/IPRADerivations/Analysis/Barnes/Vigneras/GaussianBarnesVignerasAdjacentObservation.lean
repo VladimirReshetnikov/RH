@@ -11,14 +11,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesVignerasAdjacentObservation
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open Common
-open ComplexLogarithmRemainder (oneCode normSq_one code eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (oneCode normSq_one eval_re_code eval_im_code)
 open GaussianBarnesCanonicalThirdDerivativePositiveMargin (step)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianFastValueCut (exponent query_budget)
 open GaussianNamedInverseRate (independentRate diagonal_rate)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same distance_symmetric)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical qmul positive_product)
+open GaussianRationalHorner (ofGaussian ofGaussian_canonical positive_product)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalNaturalScale (natScale naturalPoint natScale_as_product)
 open GaussianRootAlgebra (equal equal_of_values normSq_equal)

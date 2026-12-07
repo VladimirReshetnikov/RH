@@ -14,7 +14,7 @@ set_option maxHeartbeats 1050000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesVignerasRefinementReadback
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open GaussianBarnesVignerasIntegerPeriod (data input margin bound)
+open GaussianBarnesVignerasIntegerPeriod (data)
 open GaussianBarnesVignerasMeshConstancy (mixed_close positive_chart)
 open GaussianBarnesVignerasRefinementEndpoints (original_projection)
 open GaussianBarnesVignerasRefinementWrap (body numerator observationClock)

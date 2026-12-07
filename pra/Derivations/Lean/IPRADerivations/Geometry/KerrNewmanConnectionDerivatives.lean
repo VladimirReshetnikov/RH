@@ -24,7 +24,7 @@ every commutative ring.
 namespace LeanProofs.IPRA.Geometry.KerrNewmanConnectionDerivatives
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open LeanProofs.IPRA.Geometry.KerrNewmanBase (δr δx Sg sx)
+open LeanProofs.IPRA.Geometry.KerrNewmanBase (δr δx)
 open LeanProofs.IPRA.Geometry.KerrNewmanConnection
 open ZExp
 

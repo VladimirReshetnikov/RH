@@ -15,7 +15,7 @@ open Common
 open ComplexLogarithmRemainder (im normSq eval_im_code)
 open GaussianBarnesCanonicalThirdDerivativePositiveMargin (step shifted_center)
 open GaussianBarnesCanonicalThirdLogarithmRows (center)
-open GaussianNameEquivalence (cross_refl cross_symm)
+open GaussianNameEquivalence (cross_refl)
 open GaussianNamedInverseRate (independentRate)
 open GaussianRationalHorner (positive_product)
 

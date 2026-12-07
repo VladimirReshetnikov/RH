@@ -25,8 +25,8 @@ left inverse `U J(a) = I − q E`:
 namespace LeanProofs.IPRA.Foundations.HenselSystemUniqueness
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.PolynomialRemainder (PE ev dv)
-open LeanProofs.IPRA.Foundations.FilteredTaylor (tq taylor_exact dv_eq zsum toZ_zsum toZ_zero)
+open LeanProofs.IPRA.Analysis.PolynomialRemainder (PE ev)
+open LeanProofs.IPRA.Foundations.FilteredTaylor (tq taylor_exact dv_eq zsum toZ_zsum)
 open LeanProofs.IPRA.Foundations.HenselUniqueness (toZ_ev_congr pw_split)
 open LeanProofs.IPRA.Foundations.HenselSystem (jac kron kron_toZ g jac_delta sum_mul_inverse)
 

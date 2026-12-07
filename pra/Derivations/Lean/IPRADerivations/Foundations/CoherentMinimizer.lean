@@ -32,7 +32,7 @@ The canonical evaluation `f(X) = V` and the uniqueness of the point name are not
 namespace LeanProofs.IPRA.Foundations.CoherentMinimizer
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.ModulusNormalization (mhat index_le modulus_le mhat_mono)
+open LeanProofs.IPRA.Foundations.ModulusNormalization (mhat modulus_le mhat_mono)
 open LeanProofs.IPRA.Probability.Ninther (mn mn_le mn_ge)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 

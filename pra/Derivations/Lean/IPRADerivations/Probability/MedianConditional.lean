@@ -25,7 +25,6 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.MedianConditional
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (Ew)
 open LeanProofs.IPRA.Probability.MedianCounts (subst_data)
 open LeanProofs.IPRA.Probability.MedianWeighted
 open LeanProofs.IPRA.Probability.MedianSymmetry (shift_pairT')

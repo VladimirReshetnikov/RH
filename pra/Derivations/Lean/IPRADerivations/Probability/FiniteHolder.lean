@@ -37,7 +37,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.FiniteHolder
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul' le_zero_of)
+open LeanProofs.IPRA.Probability.Expectation (Ew Wt le_zero_of)
 open LeanProofs.IPRA.Analysis.WeightedAMGM (mult_convex)
 open LeanProofs.IPRA.AnalyticNumberTheory.LocalFactor (pw_mul_base)
 open LeanProofs.IPRA.AnalyticNumberTheory.RSA (pw_mul)

@@ -21,7 +21,6 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.Analysis.GaussianLogGammaEulerDerivativeQuotient
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open ComplexLogarithmRemainder (normSq)
 open GaussianCoefficientNameBounds (bounded_radius_mono_den unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)

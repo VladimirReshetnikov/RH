@@ -32,7 +32,7 @@ open_ipra
 open LeanProofs.IPRA.Combinatorics.Binomial
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (pascal_at binom_zero')
 open LeanProofs.IPRA.Probability.PoissonShift (monus_pred)
-open LeanProofs.IPRA.Foundations.ContractProducts (shift_fstT shift_sndT)
+open LeanProofs.IPRA.Foundations.ContractProducts (shift_fstT)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

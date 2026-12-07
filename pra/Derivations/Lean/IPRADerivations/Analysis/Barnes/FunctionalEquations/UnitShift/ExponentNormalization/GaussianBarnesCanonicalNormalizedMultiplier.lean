@@ -17,7 +17,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalNormalizedMultiplier
 
 open_ipra
 open GaussianBarnesCanonicalBaseProductShift (terminal)
-open GaussianBarnesCanonicalGaussNormalizers (integerLogF integerLogData integerExpData integer_log_exponential factorial_log_exponential)
+open GaussianBarnesCanonicalGaussNormalizers (integerLogF integerLogData integer_log_exponential
+  factorial_log_exponential)
 open GaussianBarnesCanonicalNormalizedExponent (offset offsetF offsetData)
 open GaussianBarnesCanonicalTerminalRemainder (source scaledF scaledData scaled_regular)
 open GaussianEuclideanDistanceName (pointCN)

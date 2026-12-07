@@ -24,7 +24,6 @@ certified in every commutative ring.
 namespace LeanProofs.IPRA.Geometry.KerrNewmanRiemannT
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open LeanProofs.IPRA.Geometry.KerrNewmanBase (δr δx Sg sx)
 open LeanProofs.IPRA.Geometry.KerrNewmanConnection
 open LeanProofs.IPRA.Geometry.KerrNewmanConnectionDerivatives
 open ZExp

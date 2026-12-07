@@ -23,7 +23,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianLogGammaEulerArgumentIncrement (step step_represents subst_step)
+open GaussianLogGammaEulerArgumentIncrement (step step_represents)
 open GaussianLogGammaEulerCofinal (cost)
 open GaussianLogGammaEulerResidualDomain (native)
 open GaussianLogGammaEulerResidualRadius (radius)
@@ -36,7 +36,6 @@ open GaussianNamedLipschitzRate (diagonalEnvelope diagonalNumerator diagonalDeno
 open GaussianRationalHorner (positive_product qmul)
 open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRightHalfPlaneLogarithmIncrementBound (input subst_input)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -49,7 +49,7 @@ open LeanProofs.IPRA.ClockedDescent (subst_QF')
 open LeanProofs.IPRA.Foundations.IterationFusion (rel subst_rel rel_congr)
 open LeanProofs.IPRA.Foundations.LexFuelMonotone (itStep itP itP_zero itP_succ F succ_le)
 open LeanProofs.IPRA.Foundations.LexPotential (itP_congr_count lexgt)
-open LeanProofs.IPRA.Foundations.LexChain (co controlled_lex)
+open LeanProofs.IPRA.Foundations.LexChain (controlled_lex)
 open LeanProofs.IPRA.Foundations.IntersectionEnumeration (maxFin le_maxFin)
 open LeanProofs.IPRA.Probability.UnionUtility (mxF Mx mx_succ mx_upper)
 

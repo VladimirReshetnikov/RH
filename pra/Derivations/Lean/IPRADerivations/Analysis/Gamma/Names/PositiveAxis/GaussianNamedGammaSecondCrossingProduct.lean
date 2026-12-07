@@ -26,7 +26,7 @@ open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameRingLaws (oneF one_fast multiply_one_left multiply_associative multiply_commutative)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_refl)
 open GaussianRationalReciprocal (qone)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
+open GaussianGammaCanonicalExponent (constantF)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianEuclideanDistanceName (pointCN)
 

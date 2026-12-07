@@ -31,12 +31,12 @@ open GaussianNameEquivalence (crossEquivalent cross_at cross_refl cross_trans)
 open GaussianNameRingLaws (oneF one_at one_fast negativeF negativeData negative_fast)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (qadd qzero positive_product ofGaussian ofGaussian_represents ofGaussian_canonical
+open GaussianRationalHorner (qadd positive_product ofGaussian ofGaussian_represents ofGaussian_canonical
   represents_congr canonical_unique qadd_represents qadd_canonical represents_rescale)
 open GaussianRationalMetric (qsub qnegative qnegative_canonical)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qone qzero_add qadd_congr qsub_congr)
-open GaussianRootAlgebra (equal_of_values equal_refl re_add im_add re_scale im_scale)
+open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale)
 open GaussianNamedGammaHalfShift (add_cross)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

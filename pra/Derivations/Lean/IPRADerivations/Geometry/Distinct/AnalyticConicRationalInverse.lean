@@ -21,7 +21,6 @@ open AnalyticConicAffine (read pack6 read_congr read_pack6_0 read_pack6_1 read_p
 open AnalyticConicRationalAffine (numerators denominator record valid coefficient image imageX imageY
   record_numerators record_denominator image_denominator image_x_value image_y_value image_valid)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq)
-open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize normalize_preserves_value)
 open LeanProofs.IPRA.Analysis.RationalNormalForm (normalize_well_formed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -28,7 +28,7 @@ namespace LeanProofs.IPRA.Foundations.RawDemand
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.FiniteStabilization (capped_closure_least)
-open LeanProofs.IPRA.Probability.Ninther (mx mn mn_le mn_ge)
+open LeanProofs.IPRA.Probability.Ninther (mx mn mn_ge)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 

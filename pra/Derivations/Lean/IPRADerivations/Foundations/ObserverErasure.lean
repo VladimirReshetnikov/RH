@@ -45,7 +45,7 @@ namespace LeanProofs.IPRA.Foundations.ObserverErasure
 
 open_ipra exports
 open LeanProofs.IPRA.Search (mu)
-open LeanProofs.IPRA.Foundations.IterationFusion (rel subst_rel)
+open LeanProofs.IPRA.Foundations.IterationFusion (rel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

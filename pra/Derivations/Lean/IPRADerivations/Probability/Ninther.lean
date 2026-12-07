@@ -26,7 +26,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.Ninther
 
 open_ipra
-open LeanProofs.IPRA.Algebra.CubeRootTwo (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Algebra.CubeRootTwo (sg)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

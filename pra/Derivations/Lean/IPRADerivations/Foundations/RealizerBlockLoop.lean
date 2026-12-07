@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Foundations.RealizerBlockLoop
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.RealizerComposition
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length flatMap block prefixSum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

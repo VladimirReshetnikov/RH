@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalDuplicationPeriodicity
 
 open_ipra
 open GaussianBarnesCanonicalHyperfactorial (barnesData barnes_regular)
-open GaussianBarnesCanonicalHyperfactorialBarnesStep (denominatorF denominatorData denominator_step)
+open GaussianBarnesCanonicalHyperfactorialBarnesStep (denominator_step)
 open GaussianBarnesCanonicalHyperfactorialPowerStep (gammaPowerF gammaPowerData gamma_power_regular)
 open GaussianBarnesCanonicalHyperfactorialRecurrence (regroup)
 open GaussianBarnesCanonicalDuplicationShift (half_step gammaPairF gammaPairData)

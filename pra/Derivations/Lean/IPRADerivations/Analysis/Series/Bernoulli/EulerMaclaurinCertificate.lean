@@ -38,8 +38,8 @@ open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open LeanProofs.IPRA.DiophantineNumberTheory.RungeProduct (za D_congr D_neg D_add_le D_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open scoped Fm
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (num monus)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

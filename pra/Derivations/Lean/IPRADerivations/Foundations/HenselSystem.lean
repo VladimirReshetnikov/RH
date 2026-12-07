@@ -28,8 +28,8 @@ Derivative inverses are not recomputed; the only data are `a`, `U`, and the witn
 namespace LeanProofs.IPRA.Foundations.HenselSystem
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.PolynomialRemainder (PE ev dv)
-open LeanProofs.IPRA.Foundations.FilteredTaylor (pd tq ls taylor_exact diff_exact dv_eq zsum toZ_zsum toZ_zero)
+open LeanProofs.IPRA.Analysis.PolynomialRemainder (PE ev)
+open LeanProofs.IPRA.Foundations.FilteredTaylor (pd tq ls taylor_exact diff_exact dv_eq zsum toZ_zsum)
 
 variable {k m : ℕ} {Γ : List (Fm PTm k)}
 

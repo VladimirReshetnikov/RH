@@ -34,8 +34,7 @@ namespace LeanProofs.IPRA.Geometry.RationalCut
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.CoefficientLogConcave (inst2_mul inst2_monus inst2_ap2)
-open LeanProofs.IPRA.Foundations.BoundedReflection (exB wit ex_intro ex_elim ex_least)
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (eq_succ_pred)
+open LeanProofs.IPRA.Foundations.BoundedReflection (wit ex_intro ex_elim ex_least)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

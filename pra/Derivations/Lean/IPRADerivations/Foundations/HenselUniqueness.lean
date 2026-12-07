@@ -24,7 +24,7 @@ For one equation `P : PE 1` over the integers with `F^k = q^k ℤ`, roots modulo
 namespace LeanProofs.IPRA.Foundations.HenselUniqueness
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.PolynomialRemainder (PE ev dv)
+open LeanProofs.IPRA.Analysis.PolynomialRemainder (PE ev)
 open LeanProofs.IPRA.Foundations.FilteredTaylor (pd tq ls taylor_exact diff_exact dv_eq)
 open LeanProofs.IPRA.Foundations.HenselIteration (pt jac)
 open LeanProofs.IPRA.Foundations.FilteredLiftingStep (hensel_unique_ring)

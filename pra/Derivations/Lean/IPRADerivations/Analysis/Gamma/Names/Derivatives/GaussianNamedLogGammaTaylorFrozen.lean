@@ -34,7 +34,6 @@ open GaussianNamedRightHalfPlaneSigned (certificate denominator imagNumerator po
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (canonical_unique positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical qsub_represents)
-open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalValueEquality (commonDen common_den_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

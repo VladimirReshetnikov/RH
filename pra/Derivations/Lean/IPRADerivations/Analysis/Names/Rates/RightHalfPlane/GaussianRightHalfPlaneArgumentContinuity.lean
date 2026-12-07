@@ -26,7 +26,6 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalHorner (positive_product qzero)
 open GaussianRationalMetric (distanceBounded)
 open RationalArithmetic (select_zero select_one)
-open RationalCubeMidpoint (fraction)
 open RationalValueBounds (radius_symmetric)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

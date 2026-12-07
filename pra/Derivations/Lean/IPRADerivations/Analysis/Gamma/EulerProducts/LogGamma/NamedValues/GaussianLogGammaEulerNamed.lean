@@ -22,7 +22,6 @@ open GaussianLogGammaEulerCofinal (canonicalData)
 open GaussianLogGammaEulerCommonDenominator
   (commonReal commonImag common_sources common_arguments common_size continuityRadius
     continuity_radius_from_distance displacement sizeBound)
-open GaussianLogGammaEulerHead (argument)
 open GaussianLogGammaEulerRationalContinuity (local_guard widened_rate)
 open GaussianNameEquivalence (crossEquivalent cross_symm)
 open GaussianNamedInverseRate (independentRate subst_independentRate)

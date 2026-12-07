@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.RationalConvexLipschitzBound
 
 open_ipra
 open RationalArgmin (rationalLE denominator_positive)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (denominatorOf)
 open RationalConvexSecants (naturalNumerator nonnegative scale rescaled_representation
   multiply_natural_representation add_natural_representation compare_same_to_natural)
 open RationalConvexSecantWeights (secant_with_error margin left_width right_width left_margin right_margin displacement)
@@ -40,9 +40,9 @@ open RationalMultiplicativeConvexity (ordinary weighted)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalConvexFiniteModulus (integer_representation)
 open RationalValueBounds (upper cross crossLeft cross_absolute)
-open RationalNestedIntervals (read regular)
-open RationalNestedConvexModulus (presented witnessIndex witnessExponent lower_nonnegative upper_nonnegative)
-open RationalConvexScheduledModulus (threePoints cutoff cutoff_bounds cutoff_le_schedule witnesses_at sourceSchedule)
+open RationalNestedIntervals (read)
+open RationalNestedConvexModulus (witnessExponent lower_nonnegative upper_nonnegative)
+open RationalConvexScheduledModulus (threePoints cutoff_bounds cutoff_le_schedule witnesses_at sourceSchedule)
 open RationalConvexSourceRLC (schedule)
 open RationalIntervalPowerComparison (centerOrder multiplicative_of_center_order)
 open RationalMultiplicativeConvexity (multiplicative_to_ordinary)

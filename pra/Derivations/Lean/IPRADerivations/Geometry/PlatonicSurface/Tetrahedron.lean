@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.Geometry.PlatonicSurface.Tetrahedron
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA LeanProofs.IPRA.Geometry.PlatonicSurface
 open LeanProofs.IPRA.PTm (num monus)
-open LeanProofs.ConciseIPRA.PTm (succ zero)
+open LeanProofs.ConciseIPRA.PTm (succ)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

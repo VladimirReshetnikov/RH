@@ -20,7 +20,6 @@ open GaussianBarnesCanonicalThirdDerivativePositiveMargin (step)
 open GaussianBarnesCanonicalLogSchedule (initial initial_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaDigammaTwoShiftNamedSize (constant_product)
 open GaussianNamedGammaHalfShift (add_cross constant_sum)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
@@ -32,8 +31,8 @@ open GaussianRationalMetric (qsub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open GaussianBarnesCanonicalRelativeLogIncrement (nameF data prefactorF prefactorData correctionF correctionData
-  headF headData prefixF prefixData tailF tailData)
+open GaussianBarnesCanonicalRelativeLogIncrement (nameF data prefactorF prefactorData correctionF
+  correctionData headF prefixF prefixData tailF tailData)
 
 local notation "C₀" => constantF
 local notation "E" => GaussianBarnesCanonicalPrefactorInverse.exponentF
