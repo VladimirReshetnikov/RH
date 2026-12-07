@@ -156,7 +156,6 @@ private theorem split_at_first (p : PTm n) :
       (machin (arctanTail (num 5) one (p+num 4)) (arctanSample (num 239) (p+num 5))) := by
   let b : PTm n := num 5
   let u := arctanTail b one (p+num 4)
-  let v := arctanSample (num 239) (p+num 5)
   let a := naturalPoint (num 16 : PTm n)
   have split : Γ ⊢[PRAAx] arctanSample b (p+num 5) ≐ qadd (arctanSample b one) u :=
     (sum_index_congr arctanBody (by ipra_ring) (.eqRefl b)).eqTrans (prefix_split b one (p+num 4))
