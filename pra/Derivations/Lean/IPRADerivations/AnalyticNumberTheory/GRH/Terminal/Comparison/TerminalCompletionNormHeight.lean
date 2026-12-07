@@ -45,7 +45,6 @@ def normHeightDenominator (T C S m V : PTm n) : PTm n :=
 private theorem denominator_product_positive (T C : PTm n) :
     Γ ⊢[PRAAx] le one (denominatorProduct T C) := by
   let f : PTm 2 := capDenominator (var 1) (var 0)
-  change Γ ⊢[PRAAx] le one (ap2 (prodF f) C T)
   refine prod_one_le_bounded f T C (.allI (.impI ?_))
   simpa only [f, inst2, subst_capDenominator, Syn.subst_var, Matrix.cons_val_one, Matrix.cons_val_zero,
     capDenominator, PTm.subst_succ, subst_sndT, LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry] using Common.one_le_succ (sndT (LeanProofs.IPRA.Foundations.MasterCertificate.entry

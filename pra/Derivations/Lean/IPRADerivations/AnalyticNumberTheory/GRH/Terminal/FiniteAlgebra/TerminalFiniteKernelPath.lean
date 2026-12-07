@@ -124,12 +124,6 @@ theorem read_kernel_path_prefix {K : Type*} [CommRing K] (f : ℂ →+* K)
     have step := read_basis_kernel_matrix f T D (entry W (num m)) (entry W (num (m+1)))
       (entry A (num m)) (kernelPathPrefix T D W A V (num m)) e basis h i
     refine step.trans ?_
-    change (∑ j : Fin (termValue (entry W (num m)) e),
-      readBasisVector f (entry (entry (entry A (num m)) (num i.val)) (num j.val)) D e basis *
-        readBasisVector f (entry (kernelPathPrefix T D W A V (num m)) (num j.val)) D e basis) =
-      ∑ j : Fin (termValue (entry W (num m)) e),
-        readBasisVector f (entry (entry (entry A (num m)) (num i.val)) (num j.val)) D e basis *
-          kernelPathReference f D W A V e basis m j
     exact Finset.sum_congr rfl fun j _ => congrArg
       ((readBasisVector f (entry (entry (entry A (num m)) (num i.val)) (num j.val)) D e basis) * ·) (ih j)
 

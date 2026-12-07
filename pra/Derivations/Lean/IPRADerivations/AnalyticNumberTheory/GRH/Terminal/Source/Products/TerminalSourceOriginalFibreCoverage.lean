@@ -106,7 +106,6 @@ private theorem colour_test_gives_representative (B : CertifiedProfile A) (j : F
       StandardArithmetic.eval_eq Assignment (entry_congr (packed_column_colours B.shape) (.eqRefl x))
     let P : BFm 0 := .not (.eq L R)
     have falseEq : naturalTerms.Holds (formula P) Assignment := by
-      change value L = value R → False
       exact fun h => colourEq (left.symm.trans (h.trans right))
     have empty : (fun i => num (Assignment i) : Fin 0 → PTm 0) = var := by
       funext i

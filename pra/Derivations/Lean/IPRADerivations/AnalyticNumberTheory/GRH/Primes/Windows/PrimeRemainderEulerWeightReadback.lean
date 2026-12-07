@@ -72,7 +72,6 @@ theorem harmonic_log_at_factorial (l t L : PTm n) (ht : Γ ⊢[PRAAx] le one t)
   have sum := natEq (eq_add_of_le (S_mono F hM))
   have upper := natEq (S_denom (le_refl P) hL)
   have lower := natEq (S_denom hM hL)
-  change Γ ⊢[PRAAx] embed (fraction d F) ≐ embed (GammaMeshRobinLogBridge.harmonicLog t M)
   apply embed_congr
   apply RationalFiniteSum.canonical_equal _ _ (ZT.ofNat d) (GammaMeshRobinLogBridge.harmonicNumerator t M) F G
     (RationalNormalForm.normalize_well_formed _ _ (factorial_positive L))

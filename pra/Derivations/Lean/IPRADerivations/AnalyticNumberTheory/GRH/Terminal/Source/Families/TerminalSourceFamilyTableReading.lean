@@ -107,12 +107,6 @@ theorem read_family_table_members (S c : PTm k) (e : Fin k → ℕ) (r v : ℕ)
     have read : termValue (familyAt S (num (r + 1)) c) e = termValue (nextFamily p X (childTable T p)) e :=
       naturalTerms_sound proof e (by simp) ((holds_lt _ _ e).2 hc)
     refine (member_congr _ _ e v read).trans ((read_next_family_members p X (childTable T p) e v).trans ?_)
-    change (∃ b < termValue (interlacingCount p) e, ∃ x,
-      WordMember e (entry (childTable T p) (num b)) x ∧
-        termValue (borderFilling p (entry (interlacingWords p) (num b)) X (num x)) e = v) ↔
-      (∃ b < termValue (interlacingCount p) e, ∃ x,
-        PackedSourceFamily S e r (childAddress p (entry (interlacingWords p) (num b))) x ∧
-          termValue (borderFilling p (entry (interlacingWords p) (num b)) X (num x)) e = v)
     apply exists_congr
     intro b
     apply and_congr_right

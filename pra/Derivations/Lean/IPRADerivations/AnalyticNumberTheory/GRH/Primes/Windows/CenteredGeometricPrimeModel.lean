@@ -190,7 +190,6 @@ theorem original_model_normalized (data : Data) (x z : PTm n)
   have hBT : Γ ⊢[PRAAx] le one (B*T) := positive_product _ _ hCommon hTotient
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hBT hF
   have scale : Γ ⊢[PRAAx] qmul (radiusPoint one (A*D)) (nodeScale data.grid data.horizon x) ≐ U := by
-    change Γ ⊢[PRAAx] qmul (radiusPoint one (A*D)) (radiusPoint A one) ≐ U
     exact (radius_multiply one (A*D) A one (positive_product _ _ hScale hD) (le_refl one)).eqTrans
       ((radius_congr (.eqRefl (one*A))
         ((Common.mul_one_right (A*D)).eqTrans (mul_comm A D))).eqTrans (radius_rescale one D A hD hScale))

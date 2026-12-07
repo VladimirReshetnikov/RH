@@ -131,7 +131,6 @@ private theorem empty_source_spanned (S : SourceShape) (H : PTm 0) :
     have hi : 0 < heightAtCode H j.val := Nat.pos_of_ne_zero positive
     let v := (columnColour S j.val, 0)
     have weight_pos : 0 < sourceWeight S H v := by
-      change 0 < sourceWeight S H (columnColour S j.val, 0)
       rw [source_weight_at]
       have one : (if columnColour S j.val = columnColour S j.val ∧ 0 < heightAtCode H j.val then 1 else 0) = 1 :=
         by simp [hi]

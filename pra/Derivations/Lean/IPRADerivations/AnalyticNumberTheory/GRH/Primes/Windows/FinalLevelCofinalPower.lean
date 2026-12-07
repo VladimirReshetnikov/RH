@@ -173,7 +173,6 @@ private theorem integral_cross (s : Inputs) (x t D P T : PTm 1) :
   have split : Γ ⊢[PRAAx] integralNumerator s x t D T ≐ A*((pw M K*pw T K)*L) :=
     congrMul (.eqRefl A) (congrMul (pw_mul_bases M T K) (.eqRefl L))
   refine (congrMul split (.eqRefl _)).eqTrans ?_
-  change Γ ⊢[PRAAx] (A*((pw M K*pw T K)*L))*(V*pw P K) ≐ C*pw (T*P) K
   refine (show Γ ⊢[PRAAx] (A*((pw M K*pw T K)*L))*(V*pw P K) ≐
     (A*(pw M K*L)*V)*(pw T K*pw P K) by ipra_ring).eqTrans ?_
   exact congrMul (congrMul masked.eqSymm (.eqRefl V)) (pw_mul_bases T P K).eqSymm

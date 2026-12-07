@@ -119,8 +119,6 @@ theorem read_cyclic_value {k : ℕ} (C H j : PTm k) (e : Fin k → ℕ) (ζ : �
   rw [Finset.sum_eq_single_of_mem l hl]
   · have hit : termValue j e * a % (termValue H e + 1) = l := rfl
     rw [if_pos hit]
-    change readGaussian (entry C (num a)) e * ζ ^ l =
-      readGaussian (entry C (num a)) e * (ζ ^ termValue j e) ^ a
     rw [← pow_mul, pow_eq_pow_mod (termValue j e * a) root]
   · intro j' _ miss
     have hf : termValue j e * a % (termValue H e + 1) ≠ j' := Ne.symm miss

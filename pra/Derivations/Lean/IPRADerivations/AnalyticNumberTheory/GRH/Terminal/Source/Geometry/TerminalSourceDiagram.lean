@@ -117,7 +117,6 @@ private theorem raw_label_lt_cap (D j r c : PTm 0) :
   let C := entry D j
   let E := scalarFields (fstT C) 0
   have bound : Γ ⊢[PRAAx] le E D := by
-    change Γ ⊢[PRAAx] le (fstT (fstT C)) D
     exact le_trans (first_projection_le _) (le_trans (first_projection_le _) (entry_le_code D j))
   exact Order.lt_succ_of_le
     (le_trans (entry_le_code (entry E r) c) (le_trans (entry_le_code E r) bound))

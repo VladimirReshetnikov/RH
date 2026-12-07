@@ -71,7 +71,6 @@ private theorem source_floor_paid (s : Inputs) (q : PTm 1) (x : PTm n)
       (mul_le_mul_left two (mul_le_mul_left two cap)))
     exact le_trans source (le_trans cheb grow)
   have meshRead : M = GammaEulerConstantName.mesh p := by
-    change scalarAt (GammaEulerConstantName.mesh (sourceStages s q).log) x = GammaEulerConstantName.mesh p
     exact GammaEulerConstantName.subst_mesh _ _
   have minimum : Γ ⊢[PRAAx] le (floorLogStage grid x (scalarAt s.exponent x)) p := by
     have read : scalarAt (logMinimum s) x = scalarAt s.logMin x+floorLogStage grid x (scalarAt s.exponent x) := by

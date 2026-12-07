@@ -50,9 +50,6 @@ private theorem recursive_succ_members (S : SourceShape) (r : ℕ) (H : PTm 0) (
     exact ⟨b.val, b.isLt, P, hP, rfl⟩
   · rintro ⟨b, hb, P, hP, rfl⟩
     refine ⟨_, ?_, rfl⟩
-    change _ ∈ (List.finRange (value (interlacingCount p))).flatMap
-      (fun b => (recursiveFamily S r (shorterHeights p (branchWord p b))).map
-        (borderFilling p (branchWord p b) (restoredRows S r)))
     exact List.mem_flatMap.mpr ⟨⟨b, hb⟩, by simp, List.mem_map.mpr ⟨P, hP, rfl⟩⟩
 
 private theorem source_child_valid (S : SourceShape) (r : ℕ) (H w : PTm 0) (h : ProfileValid S H) :

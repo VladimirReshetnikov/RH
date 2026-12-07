@@ -106,7 +106,6 @@ theorem read_minor_polynomial (E b m : PTm k) (e : Fin k → ℕ) :
     ((readGaussian_congr e (minor_specialization E b m (horizon E b m) z (horizon_covers E b m))).trans
       (read_scalar_minor E b m z e))
   have he : readGaussian z e = (j : ℂ) := by
-    change readGaussian (naturalPoint (num j : PTm k)) e = (j : ℂ)
     rw [read_naturalPoint,eval_numeral]
   simpa only [he] using eq
 
@@ -123,7 +122,6 @@ theorem read_filling_polynomial (F b d : PTm k) (e : Fin k → ℕ) :
   intro j
   let z : PTm k := naturalPoint (num j)
   have he : readGaussian z e = (j : ℂ) := by
-    change readGaussian (naturalPoint (num j : PTm k)) e = (j : ℂ)
     rw [read_naturalPoint,eval_numeral]
   rw [← he, ← read_evaluate, readGaussian_congr e (filling_polynomial_value F b d z)]
   unfold fillingValue fillingReference

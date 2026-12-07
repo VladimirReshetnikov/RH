@@ -236,7 +236,6 @@ theorem centered_observation_against_name (r s t k u c q d J a g : PTm n)
   let R := GaussianRootSchedule.binaryLength (PrimeRemainderCenteredName.loss a)
   let S := GaussianFastValueCut.exponent (PrimeRemainderCenteredName.loss a) s
   have hpS : Γ ⊢[PRAAx] le (succ p) S := by
-    change Γ ⊢[PRAAx] le (succ (r+R)) (s+(R+two))
     exact le_trans (le_of_eq_add (d := one) (by ipra_ring : Γ ⊢[PRAAx] r+(R+two) ≐ succ (r+R)+one))
       (add_le_add_right (R+two) hrs)
   have mean := observation_against_mean_name p S t k u q d J (PrimeRemainderCenteredName.cube a) g hs hpS ht hk hu

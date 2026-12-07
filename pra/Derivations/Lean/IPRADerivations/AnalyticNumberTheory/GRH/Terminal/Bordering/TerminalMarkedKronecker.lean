@@ -67,7 +67,6 @@ theorem coeff_specialize {R : Type*} [CommSemiring R] {N b : ℕ} (hb : 1 < b)
     {P : MvPolynomial (Fin N) R} (hP : digitsBound b P)
     {d : Fin N →₀ ℕ} (hd : ∀ i : Fin N, d i < b) :
     (specialize b P).coeff (exponent b d) = P.coeff d := by
-  change (Finsupp.mapDomain (exponent b) (AddMonoidAlgebra.coeff P)) (exponent b d) = (AddMonoidAlgebra.coeff P) d
   exact Finsupp.mapDomain_apply' {a : Fin N →₀ ℕ | ∀ i : Fin N, a i < b} (AddMonoidAlgebra.coeff P)
     (fun _ ha => hP _ ha) (exponent_injOn hb) hd
 

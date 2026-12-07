@@ -123,15 +123,12 @@ theorem terminal_free_entry_on_mesh (o : Observation) (U V : PTm 1) (data : Smoo
   have ee : Γ ⊢[PRAAx] x' ≐ x := snd_pair t x
   have ce (f : PTm 1) : Γ ⊢[PRAAx] scalarAt f x' ≐ scalarAt f x := scalar_congr f ee
   have ea : Γ ⊢[PRAAx] scalarAt grid.scale y ≐ a := by
-    change Γ ⊢[PRAAx] scalarAt (packedGrid o.grid).scale y ≐ a
     rw [packed_scale_at]
     exact ce _
   have eS : Γ ⊢[PRAAx] scalarAt grid.denominator y ≐ S := by
-    change Γ ⊢[PRAAx] scalarAt (packedGrid o.grid).denominator y ≐ S
     rw [packed_denominator_at]
     exact ce _
   have eh : Γ ⊢[PRAAx] scalarAt horizon y ≐ scalarAt o.length x := by
-    change Γ ⊢[PRAAx] scalarAt (packedPrimeHinge o.grid o.length).horizon y ≐ scalarAt o.length x
     rw [packed_horizon_at]
     exact ce _
   have readP : scalarAt p y = fstT y := by simp only [p,scalarAt,subst_fstT,Syn.subst_var]

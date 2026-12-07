@@ -127,7 +127,6 @@ theorem real_cutoff_power (p z R B E W b : PTm n)
     let j := GaussianNamedRealOrderTransport.precision (fstT Q) (fstT c) U one
     have paid := GaussianNamedRealOrderTransport.transport_at powerF powerF powerF constantF
       (powerData z B a b) (powerData z B a b) (powerData (reference W) W a b) c p j lhs right ordered
-    change Γ ⊢[PRAAx] upper (fstT Q) (fstT c) (one*unit j+one*U) (U*unit j)
     exact upper_congr (.eqRefl _) (congrFst (constant_at j c)) (by dsimp only [U]; ipra_ring) (.eqRefl _) paid
   have top : Γ ⊢[PRAAx] upper (fstT Q) scalarZero (U+E) (U*E) :=
     upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)

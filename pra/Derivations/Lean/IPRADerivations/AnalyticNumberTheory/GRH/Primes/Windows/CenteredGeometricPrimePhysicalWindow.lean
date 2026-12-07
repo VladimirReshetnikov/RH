@@ -280,7 +280,6 @@ theorem favorable_physical_cutoff (grid : Grid) (horizon : PTm 1) (f g : Data)
     (add_le_add₂ (source_denominator_positive f x hqf) (source_denominator_positive g x hqg))
   have ha' : Γ ⊢[PRAAx] le one a := le_trans (le_succ_self one) ha
   have price : Γ ⊢[PRAAx] le (scalarAt grd.growth x) (Z*C) := by
-    change Γ ⊢[PRAAx] le (scalarAt (withPhysicalGrowth grid f g cf cg).growth x) (Z*C)
     rw [physical_growth_at]
     exact le_refl _
   have read := physical_window_columns grd horizon f g x hf hg

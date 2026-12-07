@@ -69,11 +69,9 @@ private theorem source_rows (s : Inputs) (q : PTm 1)
   let z := centerStage s q
   have hSrc : Γ ⊢[PRAAx] source (scalarAt data.arithmetic.modulus x) (scalarAt data.arithmetic.twist x) := by
     rw [show x = (var 0 : PTm 1) from rfl, scalar_variable, scalar_variable]
-    change Γ ⊢[PRAAx] source q s.twist
     exact hq
   have ha' : Γ ⊢[PRAAx] le one (scalarAt data.grid.scale x) := by
     rw [show x = (var 0 : PTm 1) from rfl, scalar_variable]
-    change Γ ⊢[PRAAx] le one s.geometry.scale
     exact ha
   have hQ' : Γ ⊢[PRAAx] le one (scalarAt Q x) := by
     simpa only [x,scalar_variable] using hQ

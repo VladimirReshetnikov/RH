@@ -174,7 +174,6 @@ theorem marked_label_lt_count (D P d count i j r c : PTm k)
   let R := entry (entry P i) j
   let C := scalarFields (fstT x) 3
   have cap : Γ ⊢[PRAAx] le E D := by
-    change Γ ⊢[PRAAx] le (fstT (fstT x)) D
     exact le_trans (first_projection_le _) (le_trans (first_projection_le _) (entry_le_code D j))
   exact lt_congr (marked_label_at D P d count i j r c hi hj hr hc).eqSymm (.eqRefl _) (Order.lt_succ_of_le
     (le_trans (entry_le_code (entry E (entry R r)) (entry C c))

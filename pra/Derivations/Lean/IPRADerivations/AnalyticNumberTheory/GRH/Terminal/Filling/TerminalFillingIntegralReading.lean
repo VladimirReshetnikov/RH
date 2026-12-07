@@ -156,8 +156,6 @@ theorem marked_integer_right_inverse (F B b d r s : PTm k) (e : Fin k → ℕ) {
       (Q ℤ i).coeff j = 0 := by
     apply Int.cast_injective (α := ℂ)
     rw [Int.cast_zero]
-    change ((specialize (termValue b e) (markingOver ℤ (entry B (num i.val)) d e
-      (labels i))).coeff j : ℂ) = 0
     rw [cast_specialized_coefficient]
     change (Q ℂ i).coeff j = 0
     have ref : bufferPolynomial (fillingPolynomial (entry B (num i.val)) b d) e = Q ℂ i :=
@@ -178,7 +176,6 @@ theorem marked_integer_right_inverse (F B b d r s : PTm k) (e : Fin k → ℕ) {
     simpa only [markedIntegers, coefficientIntegers, Q, cast_specialized_coefficient, Finset.sum_apply, Pi.smul_apply,
       Polynomial.finsetSum_coeff, Polynomial.coeff_smul, Pi.zero_apply, Polynomial.coeff_zero] using entry_zero
   · have zero (i : Fin (termValue s e)) : (Q R i).coeff j = 0 := by
-      change (specialize (termValue b e) (markingOver R (entry B (num i.val)) d e (labels i))).coeff j = 0
       rw [← cast_specialized_coefficient, outside i j (Nat.le_of_not_gt hj), Int.cast_zero]
     simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_smul, zero, smul_zero,
       Finset.sum_const_zero, Polynomial.coeff_zero]

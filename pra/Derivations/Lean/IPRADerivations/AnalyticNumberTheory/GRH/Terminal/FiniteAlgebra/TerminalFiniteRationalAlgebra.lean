@@ -74,9 +74,6 @@ theorem rational_basis_table_at (B : Module.Basis (Fin d) ℚ E) (i j l : Fin d)
   have hj : ([] : List (Fm PTm k)) ⊢[PRAAx] entry (vectorCode Wi) (num j.val) ≐
       rationalBasisVector B (B i * B j) := vector_entry Wi j
   have hij := (entry_congr hi (.eqRefl (num j.val))).eqTrans hj
-  change ([] : List (Fm PTm k)) ⊢[PRAAx]
-    entry (entry (entry (vectorCode W) (num i.val)) (num j.val)) (num l.val) ≐
-      rationalCode (B.repr (B i * B j) l)
   exact (entry_congr hij (.eqRefl (num l.val))).eqTrans (rational_basis_vector_at B (B i * B j) l)
 
 variable {K : Type*} [Field K] [CharZero K]

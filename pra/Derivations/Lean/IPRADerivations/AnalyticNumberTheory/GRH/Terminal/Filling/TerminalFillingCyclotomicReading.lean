@@ -137,7 +137,6 @@ theorem read_coefficient_unit_sample (F B b d r s : PTm k) (e : Fin k → ℕ) {
   let p := specialize (termValue b e) (markingPolynomial (entry B (num i.val)) d e labels)
   have bound : p.natDegree < H+1 := Nat.lt_succ_of_le (marking_specialization_fits F B b d r s e i labels)
   rw [← specialize_eval]
-  change coefficientUnitSample F B b d r s e i j = p.eval (unitNode H j)
   rw [Polynomial.eval_eq_sum_range' bound, ← Fin.sum_univ_eq_sum_range]
   unfold coefficientUnitSample
   apply Finset.sum_congr rfl

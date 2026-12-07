@@ -198,7 +198,6 @@ private theorem collision_at (c : PTm 2) {y Q i j : PTm n}
     (Common.congrEqb (congrInst2 orderB (.eqRefl _) (snd_pair _ _))
       (congrInst2 orderB (fst_pair _ _) (snd_pair _ _)))).eqTrans ?_
   rw [order_at, order_at]
-  change Γ ⊢[PRAAx] sg ci * sg cj * eqb (orderAt y i) (orderAt y j) ≐ zero
   refine .orE (eq_or_ne ci zero) ?_ ?_
   · exact mul_eq_zero_of_left (mul_eq_zero_of_left
       ((Common.congrSg Prf.hyp0).eqTrans sg_zero))
@@ -236,7 +235,6 @@ private theorem range_at (c : PTm 2) {y Q a : PTm n}
     (congrMonus (.eqRefl _) (congrMonus (fst_pair _ _)
       (congrInst2 orderB (.eqRefl _) (snd_pair _ _))))).eqTrans ?_
   rw [order_at]
-  change Γ ⊢[PRAAx] sg ca * monus one (monus (factorial (rowLength y)) (orderAt y a)) ≐ zero
   refine .orE (eq_or_ne ca zero) ?_ ?_
   · exact mul_eq_zero_of_left ((Common.congrSg Prf.hyp0).eqTrans sg_zero)
   have rows := (compatible_at c h.wk ha.wk Prf.hyp0).andE₁
@@ -301,7 +299,6 @@ theorem ordered_row_weight_eq (c w : PTm 2) {y Q : PTm n} (h : Γ ⊢[PRAAx] com
   have weightShift : Syn.shift (rowProduct w Q (rowLength y) (sndT (sndT y))) = W := by
     simp only [W, Q', y', rowProduct, Syn.shift, subst_ap2, subst_pairT, subst_fstT, subst_sndT]
   rw [horizonShift, weightShift]
-  change Δ ⊢[PRAAx] R * sg F ≐ W * sg F
   refine .orE (eq_or_ne F zero) ?_ ?_
   · have off : ((F ≐ zero) :: Δ) ⊢[PRAAx] sg F ≐ zero :=
       (Common.congrSg Prf.hyp0).eqTrans sg_zero

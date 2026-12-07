@@ -121,7 +121,6 @@ private theorem reference_at (data : Observation) (smoothing : SmoothingData) (i
   refine (multiply_body_at _ D i x).eqTrans ?_
   rw [inst2_shiftBody,selected_at]
   let T := naturalPoint (twistedResidue d q t)
-  change Γ ⊢[PRAAx] qmul D (qmul T (observedWeight data t x)) ≐ _
   exact (qmul_associative _ _ _).eqSymm.eqTrans
     ((qmul_congr (scale_as_natural _ _) (.eqRefl _)).eqTrans (qmul_commutative _ _))
 

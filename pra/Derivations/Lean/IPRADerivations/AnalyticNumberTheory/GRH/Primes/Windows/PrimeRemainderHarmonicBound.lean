@@ -69,7 +69,6 @@ private theorem factorial_weight_bound (N M L : PTm n)
         simpa only [P,z,M',L',F,Syn.shift,subst_ap2,PTm.subst_zero] using
           (show Δ ⊢[PRAAx] P from Prf.hyp1)
       have sum := add_le_add₂ ih row
-      change Δ ⊢[PRAAx] le (Lw wt (fact m) z) (m*Syn.shift C)
       exact le_congr (lw_fact_succ wt (var 0) z).eqSymm (succ_mul _ _).eqSymm sum
   simpa only [P,subst_le,subst_ap2,PTm.subst_succ,PTm.subst_zero,subst_pairT,PTm.subst_mul,Syn.subst_var,Syn.inst_zero,
     Syn.subst_inst_shift] using cap

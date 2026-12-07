@@ -714,7 +714,6 @@ private theorem decay_numerator_row (data : Observation) (smoothing : SmoothingD
     simp only [weightedErrorBody,inst2,PTm.subst_mul]
   rw [eq,lam_weight_at,unscaled_error_at]
   refine (congrMul (.eqRefl _) (decay_error_read data i x)).eqTrans ?_
-  change Γ ⊢[PRAAx] (T*L*quo (fact K) i)*(a*i*w) ≐ (a*fact K)*(T*L*w)
   refine .orE (lt_or_eq_of_le (zero_le i)) ?_ ?_
   · let Δ := lt zero i::Γ
     have pos : Δ ⊢[PRAAx] i ≐ succ (pred i) := Common.pos_of_one_le (Prf.hyp0 : Δ ⊢[PRAAx] le one i)

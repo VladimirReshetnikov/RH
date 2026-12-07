@@ -132,8 +132,6 @@ theorem transform_against_named_target
     distance_difference_same F P Y P A zero D hD near (distance_refl_zero P D hD)
   have read := fine_transform_distance a g S j (qsub F P) (qsub Y P) C C (A+zero) zero D
     ha hg hS hD shifted (distance_refl_zero C D hD)
-  change Γ ⊢[PRAAx] distanceBounded (transform (qsub F P) C (physicalPoint a g S j))
-    (transform (qsub Y P) C (physicalPoint a g S j)) (pw a (num 3)*A) D
   exact distance_congr (.eqRefl _) (.eqRefl _)
     (by ipra_ring : Γ ⊢[PRAAx] pw a (num 3)*(A+zero+zero) ≐ pw a (num 3)*A) (.eqRefl D) read
 

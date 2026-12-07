@@ -216,7 +216,6 @@ theorem integer_smoothing_sum_bounds (data : Data) (i x : PTm n)
     let Δ := lt j (succ D) :: Γ.map Fm.shift
     have bounds := integer_smoothing_cell_bounds data u j v hS hi (Common.le_of_lt_succ hj)
     have aRead : Δ ⊢[PRAAx] inst2 a j (pairT u v) ≐ inst3 (hingeMatrix h) u j v := by
-      change Δ ⊢[PRAAx] inst2 (rowB (hingeMatrix h)) j (pairT u v) ≐ _
       rw [inst2_rowB]
       exact congrInst3 (hingeMatrix h) (fst_pair u v) (.eqRefl j) (snd_pair u v)
     have mulRead := congrMul (.eqRefl (D*fact D)) aRead

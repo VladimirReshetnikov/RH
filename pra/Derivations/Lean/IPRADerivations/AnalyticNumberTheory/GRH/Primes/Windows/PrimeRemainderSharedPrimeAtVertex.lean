@@ -93,7 +93,6 @@ theorem configured_prime_at_vertex (data : Data) (Q W demand u pMin fMin LMin l 
   have afterMinimum := guards.andE₂.andE₂.andE₂.andE₂
   have harmonic := afterMinimum.andE₂.andE₂.andE₂.andE₂
   have meshRead : scalarAt g.arithmetic.mesh x = GammaEulerConstantName.mesh p := by
-    change scalarAt (GammaEulerConstantName.mesh s.log) x = GammaEulerConstantName.mesh p
     exact GammaEulerConstantName.subst_mesh _ _
   have near := literal_scaled_mesh_prime_against_finite g U₀ V₀ x Q₀ j T M L₀ k p f (binaryLength D) target
     ha hS scan.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ hQ hi hM hL hk

@@ -74,7 +74,6 @@ theorem prove_marked_full_rank_at_numerals (D P b d count : PTm k) (e : Fin k �
   let H := commonHorizon (increasingPolynomials D d) F b d (retainedFillingCount D d) count
   let R := rank (transpose (coefficientTable F b d count H) count (succ H)) (succ H) count
   change termValue R e = termValue count e at h
-  change ([] : List (Fm PTm 0)) ⊢[PRAAx] Syn.subst (fun i => num (e i)) R ≐ Syn.subst (fun i => num (e i)) count
   exact prove_eq_at_numerals R count e h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalMarkedRankNumerals

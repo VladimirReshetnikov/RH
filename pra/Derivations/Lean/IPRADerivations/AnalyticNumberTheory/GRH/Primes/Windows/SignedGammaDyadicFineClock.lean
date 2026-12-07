@@ -100,7 +100,6 @@ theorem literal_error_at_ratio (a K T L E C H : PTm n)
   have chart : Γ ⊢[PRAAx] le F (P*F) :=
     le_congr (one_mul F) (.eqRefl _) (mul_le_mul_right F (pw_one_le hH _))
   have bound := add_le_add₂ (le_congr (.eqRefl _) scale product) chart
-  change Γ ⊢[PRAAx] le ((linearMassCap A T C*U)*kernelCost T B K+F) (P*(M*U*V+F))
   exact le_congr (.eqRefl _) (mul_add _ _ _).eqSymm bound
 
 private theorem fine_floor_at_ratio (a T L H : PTm n)

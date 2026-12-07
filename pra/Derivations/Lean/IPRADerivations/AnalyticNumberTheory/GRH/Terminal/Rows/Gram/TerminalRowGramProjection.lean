@@ -101,8 +101,6 @@ private theorem point_dot_term (weight a b : PTm n) :
 theorem dot_conjugate (w f g : PTm 2) (b x : PTm n) :
     Γ ⊢[PRAAx] point (dot w f g b x) ≐ dot w g f b x := by
   refine (point_sum _ b x).eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ b x x (.allI (.impI ?_)))
-  change _ ⊢[PRAAx] inst2 (pointBody (dotBody w f g)) (var 0) (Syn.shift x) ≐
-    inst2 (dotBody w g f) (var 0) (Syn.shift x)
   rw [point_body_at, dot_body_at, dot_body_at]
   exact point_dot_term _ _ _
 
@@ -351,7 +349,6 @@ theorem gram_weight_at (w : PTm 2) (A x i j r : PTm n) :
     congr 1
     funext k
     fin_cases k <;> simp [subst_fstT, subst_sndT]
-  change Γ ⊢[PRAAx] inst2 (gramWeight w) r z ≐ inst2 w r x
   rw [read]
   exact congrInst2 w (.eqRefl _) ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
 

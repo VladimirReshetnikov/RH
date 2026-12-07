@@ -50,7 +50,6 @@ private theorem large_base_at_pair (grid : Grid) (horizon : PTm 1) (data : Smoot
   have read : scalarAt (originalHinge grid horizon data).largeBase y =
       pw (succ (scalarAt (packedGrid grid).denominator y)) (pw (scalarAt (packedGrid grid).scale y) (num 3)) := by
     simp only [originalHinge,primeRemainderHinge,primeHinge,packedGrid,scalarAt,pw,PTm.subst_succ,PTm.subst_num,subst_ap2]
-  change Γ ⊢[PRAAx] scalarAt (originalHinge grid horizon data).largeBase y ≐ largeBaseAt grid x
   rw [read,packed_denominator_at,packed_scale_at]
   change Γ ⊢[PRAAx] largeBaseAt grid (sndT y) ≐ largeBaseAt grid x
   ipra_congr (largeBaseAt grid (var 0) : PTm 1) with [snd_pair i x] using [subst_largeBaseAt]

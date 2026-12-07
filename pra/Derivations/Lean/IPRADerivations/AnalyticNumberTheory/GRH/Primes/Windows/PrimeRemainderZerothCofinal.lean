@@ -236,7 +236,6 @@ theorem computed_first_node (grid : Grid) (q d J r cutoffRequest gridRequest nam
     (by simpa only [read,gridCube,gridDen,R] using (le_trans (mul_le_mul_left (b*(H+S)) hu) hPolePay))
     (by simpa only [read,gridCube,gridDen,S] using (le_trans (mul_le_mul_left b hu) hSpaid.andE₂.andE₂.andE₂))
   have slope : scalarAt G.logSlope x = harmonicSlope a S (mesh j) L := by
-    change scalarAt (harmonicSlope a S (mesh j) L) x = harmonicSlope a S (mesh j) L
     exact read _
   have hcTarget : Γ ⊢[PRAAx] le (centerCap z*unit u) target :=
     le_trans (le_add_left _ _) (le_add_right _ _)

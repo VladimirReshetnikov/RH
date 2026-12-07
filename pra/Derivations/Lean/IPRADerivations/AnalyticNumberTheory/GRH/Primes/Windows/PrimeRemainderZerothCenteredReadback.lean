@@ -145,11 +145,9 @@ theorem normalized_centered_readback (data : Data) (x : PTm n)
     rw [readBase]
     exact .eqRefl _
   have numPos : Γ ⊢[PRAAx] positiveMoment data x ≐ P*M+(B*P*C₂*C) := by
-    change Γ ⊢[PRAAx] scale*(P*M+B₀*P*C₂*C₀) ≐ _
     exact (congrMul s1 (congrAdd (.eqRefl _) (congrMul (congrMul (congrMul readB (.eqRefl P))
       (.eqRefl C₂)) const))).eqTrans (one_mul _)
   have numNeg : Γ ⊢[PRAAx] negativeMoment data x ≐ B*(A*L)+(B*P*C₁*C) := by
-    change Γ ⊢[PRAAx] scale*(B₀*(A*L₀+P*C₁*C₀)) ≐ _
     exact (congrMul s1 (congrMul readB (congrAdd (congrMul (.eqRefl A) linear)
       (congrMul (.eqRefl (P*C₁)) const)))).eqTrans ((one_mul _).eqTrans (by ipra_ring))
   have pos := (radius_congr numPos (.eqRefl Q)).eqTrans ((radius_add_same _ _ Q hQ).eqSymm.eqTrans

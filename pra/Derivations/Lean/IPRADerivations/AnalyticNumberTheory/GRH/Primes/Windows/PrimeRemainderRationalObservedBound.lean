@@ -108,8 +108,6 @@ theorem observed_mean_bound (q d c l K b m X C e : PTm n)
     have near := observed_row_bound (Γ := Δ) (Syn.shift q) (Syn.shift d) (Syn.shift c) (Syn.shift l)
       (Syn.shift K) (Syn.shift b) (Syn.shift m) i (binaryLength (Syn.shift C)) (Syn.shift e)
       hb' t hq' prime ho' coprime phase hr'
-    change Δ ⊢[PRAAx] GaussianRationalMetric.distanceBounded (inst2 observedRows i (Syn.shift y))
-      (inst2 constantBody i (Syn.shift qzero)) (Syn.shift J) (Syn.shift (one : PTm n))
     rw [show Syn.shift y = observedInput (Syn.shift q) (Syn.shift d) (Syn.shift c) (Syn.shift l)
       (Syn.shift K) (Syn.shift b) (Syn.shift m) from shift_observed_input q d c l K b m,
       show Syn.shift J = observedCap (Syn.shift C) from shift_observedCap C]

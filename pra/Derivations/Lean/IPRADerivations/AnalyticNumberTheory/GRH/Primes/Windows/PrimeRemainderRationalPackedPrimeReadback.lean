@@ -59,9 +59,6 @@ theorem lifted_scaled_prime (data : Data) (y z : PTm n) :
   have scale : physicalScale g y = physicalScale data x := by
     simp only [physicalScale,g,x,liftSource,liftGrid,scalar_lift_at]
   unfold scaledPrime primeComponent
-  change Γ ⊢[PRAAx] qmul (physicalScale g y)
-      (qmul (radiusPoint one (common g y*fact (scalarAt g.arithmetic.horizon y)))
-        (powerSeries (CenteredGeometricPrimeSource.primeBody g) (scalarAt g.horizon y) y z)) ≐ _
   rw [scale,readN,readC,readL]
   exact qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (lifted_prime_series data N y z))
 

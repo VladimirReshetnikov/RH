@@ -190,7 +190,6 @@ theorem direct_sampled_prefix (data : Observation) (smoothing : SmoothingData) (
   let R := radiusPoint one F
   have hF : Γ ⊢[PRAAx] le one F := positive_product _ _ (GammaEulerMesh.factorial_positive N) (GammaEulerMesh.factorial_positive L)
   have inv : Γ ⊢[PRAAx] qmul R (naturalPoint F) ≐ qone := by
-    change Γ ⊢[PRAAx] qmul (radiusPoint one F) (radiusPoint F one) ≐ qone
     exact (radius_multiply _ _ _ _ hF (le_refl one)).eqTrans
       ((radius_congr (one_mul F) (Common.mul_one_right F)).eqTrans (GaussianRationalTravelScaling.diagonal_point F hF))
   have eq : Γ ⊢[PRAAx] normalizedSample data smoothing x ≐ V :=

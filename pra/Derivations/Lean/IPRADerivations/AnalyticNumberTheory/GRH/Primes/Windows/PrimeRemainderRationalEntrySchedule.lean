@@ -46,7 +46,6 @@ def coarseFloor (A Q T H e : PTm n) : PTm n :=
 private theorem node_gap_cost_mono (A i T : PTm n) (hi : Γ ⊢[PRAAx] le i T) :
     Γ ⊢[PRAAx] le (nodeGapCost A i) (nodeGapCost A T) := by
   let C := num 3*A*A+A
-  change Γ ⊢[PRAAx] le ((i*(i*(two*A)))*(C+A)+i*C) ((T*(T*(two*A)))*(C+A)+T*C)
   exact add_le_add₂ (mul_le_mul_right (C+A) (Common.mul_le_mul hi (mul_le_mul_right (two*A) hi)))
     (mul_le_mul_right C hi)
 
@@ -59,7 +58,6 @@ private theorem negative_cost_mono (A i T : PTm n) (hi : Γ ⊢[PRAAx] le i T) :
   let F := A*A
   have ec : Γ ⊢[PRAAx] le e E := node_gap_cost_mono A i T hi
   have cc : Γ ⊢[PRAAx] le c C := add_le_add_left one (mul_le_mul_left A hi)
-  change Γ ⊢[PRAAx] le (factorCost A c e F) (factorCost A C E F)
   exact add_le_add₂ ec (Common.mul_le_mul cc
     (add_le_add₂ ec (add_le_add_left F (mul_le_mul_left A (add_le_add₂ ec cc)))))
 

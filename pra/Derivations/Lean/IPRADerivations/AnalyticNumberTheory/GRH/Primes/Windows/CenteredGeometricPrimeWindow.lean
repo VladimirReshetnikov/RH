@@ -96,7 +96,6 @@ theorem component_moment_of_matching_parameters (grid : Grid) (horizon : PTm 1)
   have ha : Γ ⊢[PRAAx] scalarAt grid.scale x ≐ scalarAt data.grid.scale x := h.andE₁
   have hs : Γ ⊢[PRAAx] scalarAt grid.denominator x ≐ scalarAt data.grid.denominator x := h.andE₂.andE₁
   have hk : Γ ⊢[PRAAx] scalarAt grid.order x ≐ scalarAt data.grid.order x := h.andE₂.andE₂.andE₁
-  change Γ ⊢[PRAAx] ap2 (sumF p) N x ≐ ap2 (sumF q) N' x
   refine (sum_congr_bounded p q x x N ?_).eqTrans (congrAp2 (sumF q) hn (.eqRefl x))
   ipra_enter [index] with [ha,hs,hk,hn] using [subst_scalarAt, N, N']
   let i : PTm (n+1) := var 0
@@ -113,7 +112,6 @@ theorem component_moment_of_matching_parameters (grid : Grid) (horizon : PTm 1)
       (congrAp2 powF (congrMonus hn (.eqRefl i)) (congrSucc hs))
   have hkernel : Δ ⊢[PRAAx] kernelWeight i S K (weight i S B) ≐ kernelWeight i S' K' (weight i S' B') :=
     congrMul (congrMul (congrAp2 powF hk (.eqRefl i)) (congrAp2 powF hk hs)) hweight
-  change Δ ⊢[PRAAx] inst2 (weighted grid horizon f) i y ≐ inst2 (weighted data.grid data.horizon f) i y
   rw [weighted_at, weighted_at]
   exact congrMul (.eqRefl _) (congrMul (congrAp2 powF hk ha) hkernel)
 

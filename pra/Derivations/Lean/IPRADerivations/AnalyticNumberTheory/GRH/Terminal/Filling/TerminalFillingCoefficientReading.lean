@@ -79,7 +79,6 @@ theorem read_coefficient_table (F b d count H i j : PTm k) (e : Fin k → ℕ)
   have actual := read_eq_of_value_eq e (value ((holds_lt i count e).2 hi) ((holds_le j H e).2 hj))
   have positive : 0 < termValue (length C) e := by
     have size := StandardArithmetic.eval_eq e (filling_polynomial_length (entry F i) b d)
-    change 0 < termValue (length (fillingPolynomial (entry F i) b d)) e
     rw [size,eval_succ]
     exact Nat.succ_pos _
   exact actual.trans (read_buffer_coefficient C j e positive)

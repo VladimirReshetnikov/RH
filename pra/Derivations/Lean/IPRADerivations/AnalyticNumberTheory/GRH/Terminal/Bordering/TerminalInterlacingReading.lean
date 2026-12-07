@@ -89,8 +89,6 @@ theorem source_exponent_listed (p : PTm k) (e : Fin k → ℕ) (γ : ℕ → ℕ
   intro i
   have code : termValue (entry (interlacingWords p) (num r.val)) e = termValue W e := by
     rw [eval_entry, eval_numeral]
-    change RuntimeDeterminantPermutationReading.entryValue (termValue (interlacingWords p) e)
-      (termValue (interlacingPosition p W) e) = _
     rw [← eval_entry]
     exact found.2
   simpa only [wordDigit, code] using digit_matches i

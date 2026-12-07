@@ -124,7 +124,6 @@ theorem shared_scan_payments (grid : Grid) (Q W demand : PTm 1) (x : PTm n)
   have charge : Γ ⊢[PRAAx] le (chargeTarget A M D) target := le_add_right _ _
   have need : Γ ⊢[PRAAx] le p X := le_trans (le_add_left _ _) window.andE₁
   have positive : Γ ⊢[PRAAx] le one (chargeTarget A M D) := by
-    change Γ ⊢[PRAAx] le one (M*A*D+num 4*A*A*D)
     exact le_trans (positive_product _ _ (positive_product _ _
       (positive_product _ _ (Common.one_le_succ (num 3)) hA) hA) hD) (le_add_left _ _)
   have fullPositive : Γ ⊢[PRAAx] le one F := le_trans positive (le_trans charge (le_trans window.andE₁ active))

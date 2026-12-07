@@ -80,8 +80,6 @@ theorem read_target_metric_pairing (f : ℂ →+* K) (G : Matrix (Fin s) (Fin s)
       vector_entry (fun q : Fin c => metricBlockPair T D W U V s q) p
   have oneWeight : readGaussian (inst2 (qone : PTm 2) (num p.val) (blockPairList T D W U V c s)) e = 1 := by
     simp only [inst2, subst_qone, read_qone]
-  change f (readGaussian (inst2 (qone : PTm 2) (num p.val) (blockPairList T D W U V c s)) e) *
-      readBasisVector f (inst2 blockBody (num p.val) (blockPairList T D W U V c s)) D e basis = _
   rw [oneWeight, map_one, _root_.one_mul]
   have block := read_basis_vector_of_value_eq f D e basis (StandardArithmetic.eval_eq e code)
   change readBasisVector f (inst2 blockBody (num p.val) (blockPairList T D W U V c s)) D e basis = _ at block

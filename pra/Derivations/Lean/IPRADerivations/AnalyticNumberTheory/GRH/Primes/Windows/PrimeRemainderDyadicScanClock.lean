@@ -47,7 +47,6 @@ private theorem target_bound (A K W B e Q demand : PTm n)
   have chart := pw_le_pw_exp hQ (le_add_right (succ K) e)
   have extra := le_trans hDemand (mul_le_mul_left B (pw_le_pw_exp hQ (le_add_left e (succ K))))
   have charge := add_le_add₂ (mul_le_mul_left (W*A) chart) (mul_le_mul_left (num 4*A*A) chart)
-  change Γ ⊢[PRAAx] le (W*A*D+num 4*A*A*D+demand) (targetCoefficient A W B*J)
   exact le_congr (.eqRefl _) (by dsimp only [targetCoefficient]; ipra_ring) (add_le_add₂ charge extra)
 
 /-- Read the actual shared scan budget at a dyadic fine denominator. -/

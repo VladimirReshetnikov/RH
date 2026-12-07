@@ -102,8 +102,6 @@ theorem physical_weight_tolerance (grid : Grid) (f g : Data) (b u c : PTm 1) (x 
     Γ ⊢[PRAAx] scalarAt w.multiplier x*(S*Z) ≐ scalarAt w.tolerance x*pw a (succ (scalarAt b x)) := by
   intro w a S Z
   have p := physical_weight_parameters grid f g b u c x
-  change Γ ⊢[PRAAx] scalarAt (withPhysicalWeights grid f g b u c).multiplier x*(S*Z) ≐
-    scalarAt (withPhysicalWeights grid f g b u c).tolerance x*pw a (succ (scalarAt b x))
   rw [p.2.1, p.2.2.2]
   change Γ ⊢[PRAAx]
     (scalarAt u x*sourceDenominator g x*pw a (succ (scalarAt b x)))*(S*Z) ≐

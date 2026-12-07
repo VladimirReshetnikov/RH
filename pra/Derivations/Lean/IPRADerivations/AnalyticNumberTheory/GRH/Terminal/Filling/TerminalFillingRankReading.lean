@@ -44,7 +44,6 @@ theorem common_table_rank (F B b d r s : PTm k) (e : Fin k → ℕ) {L : ℕ}
     termValue (rank (transpose (coefficientTable B b d s H) s (succ H)) (succ H) s) e =
       termValue s e := by
   let H := commonHorizon F B b d r s
-  change termValue (rank (transpose (coefficientTable B b d s H) s (succ H)) (succ H) s) e = _
   apply eval_transpose_rank_eq_of_independent
   have source := common_table_rows_independent F B b d r s e labels radix budget indep
   have width : termValue H e + 1 = termValue (succ H) e := (eval_succ H e).symm

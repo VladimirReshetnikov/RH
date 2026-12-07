@@ -99,7 +99,6 @@ theorem weighted_gram_at (w : PTm 2) (A b N x : PTm n) {i j : PTm n}
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (weightedGram w A b N x) i j ≐ gramEntry w A b x i j := by
   refine (right_map_cell (weightedAdjoint w A b N x) A N b N i j hi hj).eqTrans ?_
-  change Γ ⊢[PRAAx] _ ≐ sum (gramBody w) b (gramData A x i j)
   refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
   let Δ := lt (var 0) (Syn.shift b) :: Γ.map Fm.shift
   have left := scalar_body_at (Γ := Δ) (weightedAdjoint w (Syn.shift A) (Syn.shift b) (Syn.shift N) (Syn.shift x))

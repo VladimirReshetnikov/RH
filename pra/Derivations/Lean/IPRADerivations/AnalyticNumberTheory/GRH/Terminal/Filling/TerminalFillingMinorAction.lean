@@ -83,8 +83,6 @@ private theorem selected_dot (A B P Q b h i j : PTm n)
     Γ ⊢[PRAAx] scalarDot (rowSelectionTable A P h b) (columnSelectionTable B Q b h) b i j ≐
       scalarDot A B b (entry P i) (entry Q j) := by
   have his := hi.shift; have hjs := hj.shift
-  change Γ ⊢[PRAAx] LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum scalarBody b _ ≐
-    LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum scalarBody b _
   refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
   simp [Fm.shift, Syn.shift] at his hjs ⊢
   exact (scalar_body_at _ _ _ _ (var 0)).eqTrans

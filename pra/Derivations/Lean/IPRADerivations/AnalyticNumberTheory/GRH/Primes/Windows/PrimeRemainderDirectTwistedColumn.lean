@@ -272,7 +272,6 @@ theorem normalized_signed_column_comparison (q d p t s : PTm n)
   have hpC : Γ ⊢[PRAAx] le one C := Common.one_le_succ _
   have hpE : Γ ⊢[PRAAx] le one E := unit_positive s
   have inv : Γ ⊢[PRAAx] qmul R (naturalPoint C) ≐ qone := by
-    change Γ ⊢[PRAAx] qmul (radiusPoint one C) (radiusPoint C one) ≐ qone
     exact (radius_multiply _ _ _ _ hpC (le_refl one)).eqTrans
       ((radius_congr (one_mul C) (Common.mul_one_right C)).eqTrans
         (GaussianRationalTravelScaling.diagonal_point C hpC))
