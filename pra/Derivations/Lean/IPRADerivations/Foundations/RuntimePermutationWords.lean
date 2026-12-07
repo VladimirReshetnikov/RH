@@ -18,8 +18,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Foundations.RuntimePermutationWords
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

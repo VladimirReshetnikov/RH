@@ -18,8 +18,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianNameConjugation
 
 open_ipra
 open GaussianRationalConjugation (point point_congr point_canonical point_distance point_add point_mul)
-open GaussianRationalHorner (canonical_unique represents_congr positive_product)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
+open GaussianRationalHorner (canonical_unique positive_product)
+open GaussianRationalL1 (raw_represents raw_den_positive)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianCoefficientNameBounds (unit unit_positive)

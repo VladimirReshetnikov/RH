@@ -18,7 +18,7 @@ open_ipra
 open GaussianRationalHorner (qzero)
 open GaussianRationalRowElimination (pivot shape)
 open GaussianRationalEliminationLoop (matrix history matrix_succ matrix_shape history_previous history_pivot)
-open GaussianRationalPivotSearch (unmarked unmarked_at flag flag_cases selected selected_correct next next_failure
+open GaussianRationalPivotSearch (unmarked unmarked_at flag_cases selected selected_correct next_failure
   failed_unmarked_zero next_pivot_zero)
 open GaussianTranslatedNonconstant (recode_congr recode_eq)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)

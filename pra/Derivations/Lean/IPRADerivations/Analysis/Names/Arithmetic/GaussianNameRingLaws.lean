@@ -22,7 +22,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qadd qmul qzero canonical positive_product)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded distanceBounded qsub)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (qone)
-open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit unit_positive)
 open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (pointCN subst_pointCN)
 open LeanProofs.IPRA.Analysis.GaussianNameEquivalence (crossEquivalent)
 open LeanProofs.IPRA.Analysis.GaussianNameArithmetic

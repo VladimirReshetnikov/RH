@@ -22,7 +22,7 @@ open RationalPolynomialMonicCompanionGaussianEmbedding (normalizedRow normalized
 open RationalPolynomialBuffersGaussianEmbedding (zeros zeros_length leftPad added added_length added_lookup embeddedEntries)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 export GaussianBivariatePolynomialBuffers (pad_tail_index padData addData subst_padData subst_addData)
 

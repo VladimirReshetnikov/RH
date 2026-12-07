@@ -22,11 +22,10 @@ open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qsub qnormSq squaredTolera
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal
   (reciprocal normNumerator inverseNumerator conjugate qone)
 open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
-open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit unit_positive)
 open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (pointCN subst_pointCN)
 open LeanProofs.IPRA.Analysis.GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qsub_congr)
-open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (normSq scale mul)
+open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (scale mul)
 open LeanProofs.IPRA.Analysis.GaussianRootAlgebra (sub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalPolynomialPowerSupport
 
 open_ipra
-open GaussianRationalHorner (qzero qmul)
+open GaussianRationalHorner (qzero)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 open GaussianRationalPolynomialPowers (powerPrefix prefix_succ)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside cauchySum term termBody term_at data)

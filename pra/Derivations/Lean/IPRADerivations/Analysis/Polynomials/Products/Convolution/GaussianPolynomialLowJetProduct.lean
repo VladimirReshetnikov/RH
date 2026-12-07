@@ -20,9 +20,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianPolynomialLowJetProduct
 open_ipra
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPolynomialProduct (product)
-open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside cauchySum termBody data term_at)
+open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside termBody data term_at)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

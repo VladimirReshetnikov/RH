@@ -19,13 +19,12 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.RationalReciprocalPowerName
 
 open_ipra
-open RationalReciprocalPowerTail (reciprocalPower potential tail tail_zero tail_succ tail_canonical
-  add_zero_right finite_conservation sharp_tail tail_nonnegative potential_denominator_positive predecessor_positive)
+open RationalReciprocalPowerTail (potential tail tail_zero tail_succ tail_canonical add_zero_right sharp_tail
+  tail_nonnegative potential_denominator_positive predecessor_positive)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open RationalArgmin (rationalLE)
 open RationalArithmetic (add)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalValueBounds (upper radius upper_mono upper_order_left upper_order_right upper_of_order radius_of_upper)
+open RationalValueBounds (upper radius upper_mono upper_order_left upper_of_order radius_of_upper)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)

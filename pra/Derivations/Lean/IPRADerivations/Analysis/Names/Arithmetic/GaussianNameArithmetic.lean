@@ -22,12 +22,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianNameArithmetic
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qsub bounded distanceBounded)
-open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit unit_positive)
 open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (pointCN subst_pointCN)
 open LeanProofs.IPRA.Analysis.GaussianNameEquivalence (diagonalEquivalent crossEquivalent)
 open LeanProofs.IPRA.Analysis.GaussianRationalL1
   (rawGaussian rawDen raw_represents)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalDistanceOrder (distance_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

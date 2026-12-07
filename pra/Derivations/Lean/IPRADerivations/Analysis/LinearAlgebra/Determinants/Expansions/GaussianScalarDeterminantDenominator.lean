@@ -19,7 +19,7 @@ open_ipra exports
 open GaussianRationalCommonDenominator
   (hasDen subst_hasDen has_den_congr qone_has_den_one qmul_has_den qnegative_has_den
     termsHaveDen sum_has_den product_has_den)
-open GaussianRationalRowElimination (shape subst_shape)
+open GaussianRationalRowElimination (shape)
 open GaussianScalarDeterminant
   (scalarDet scalarSum scalar_leibniz signedBody signedTerm signed_body_at factorBody
     factorData subst_factorData factor_body_at rawProduct)

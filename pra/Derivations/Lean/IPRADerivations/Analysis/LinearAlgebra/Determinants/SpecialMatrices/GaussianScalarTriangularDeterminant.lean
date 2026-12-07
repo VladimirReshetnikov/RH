@@ -28,7 +28,6 @@ open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet rawProduct fa
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
