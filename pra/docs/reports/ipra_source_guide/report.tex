@@ -1,0 +1,118 @@
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[margin=25mm,headheight=16pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-oblique.otf]
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{amsmath,amsthm}
+\usepackage{unicode-math}
+\setmathfont{latinmodern-math.otf}
+\usepackage{graphicx,xcolor,booktabs,longtable,array,tabularx,multirow}
+\usepackage{enumitem}
+\usepackage{fvextra}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage{fancyhdr}
+\definecolor{ink}{HTML}{172C45}
+\definecolor{accent}{HTML}{17677B}
+\definecolor{pale}{HTML}{EEF4F7}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=accent,citecolor=accent,
+ pdftitle={IPRADerivations: Architecture, Mathematical Results, and Proof Construction in iPRA},
+ pdfauthor={OpenAI ChatGPT},pdfsubject={Source-based review at commit 98825ce552715e0932f62d0706fec59bab88826f}}
+\urlstyle{tt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily IPRADerivations: a source guide}
+\fancyhead[R]{\small\sffamily Chapter \thechapter}
+\fancyfoot[C]{\thepage}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\renewcommand{\baselinestretch}{1.04}
+\setlist{topsep=4pt,itemsep=3pt,parsep=1pt,leftmargin=1.7em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{3em}
+\newcommand{\snapshot}{98825ce552715e0932f62d0706fec59bab88826f}
+\newcommand{\baseurl}{https://github.com/VladimirReshetnikov/RH/blob/98825ce552715e0932f62d0706fec59bab88826f/}
+\DeclareRobustCommand{\code}[1]{{\small\ttfamily\expandafter\nolinkurl\expandafter{\detokenize{#1}}}}
+\newcommand{\rsrc}[2]{\unskip\hspace{0.3em}{\footnotesize\href{\baseurl#1\#L#2}{[\nolinkurl{#1}:#2]}}\allowbreak\hspace{0.3em}}
+\newcommand{\isrc}[2]{\unskip\hspace{0.3em}{\footnotesize\href{\baseurl pra/Derivations/Lean/IPRADerivations/#1\#L#2}{[\nolinkurl{#1}:#2]}}\allowbreak\hspace{0.3em}}
+\newcommand{\csrc}[2]{\unskip\hspace{0.3em}{\footnotesize\href{\baseurl pra/ConciseIPRA/Lean/ConciseIPRA/#1\#L#2}{[\nolinkurl{ConciseIPRA/#1}:#2]}}\allowbreak\hspace{0.3em}}
+\newcommand{\ipra}{\mathsf{iPRA}}
+\newcommand{\PRA}{\mathsf{PRA}}
+\newcommand{\PR}{\mathsf{PR}}
+\newcommand{\Der}{\mathsf{Prf}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\vdipra}{\vdash_{\ipra}}
+\newcommand{\monus}{\mathbin{\dotminus}}
+\newcommand{\status}[1]{\textsf{\small #1}}
+\newtheorem{reviewprinciple}{Reading principle}[chapter]
+\newtheorem{example}{Example}[chapter]
+\DefineVerbatimEnvironment{LeanCode}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,frame=leftline,rulecolor=\color{accent},framesep=3mm}
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,frame=leftline,rulecolor=\color{accent},framesep=3mm}
+\begin{document}
+\lefthyphenmin=2
+\righthyphenmin=3
+\begin{titlepage}
+\color{ink}
+{\sffamily\large SOURCE GUIDE \hfill 6 DECEMBER 2026}\par
+\vspace{28mm}
+{\sffamily\bfseries\fontsize{34}{39}\selectfont IPRADerivations}\par
+\vspace{8mm}
+{\sffamily\fontsize{22}{29}\selectfont Architecture, Mathematical Results,\par and Proof Construction in iPRA}\par
+\vspace{15mm}
+{\large A detailed guide to the Lean development in\par VladimirReshetnikov/RH}\par
+\vspace{12mm}
+\rule{\textwidth}{0.6pt}
+\vspace{4mm}
+\textbf{Reviewed source}\par
+\path{pra/Derivations/Lean/IPRADerivations}\par
+\textbf{Pinned commit}\par
+\code{98825ce552715e0932f62d0706fec59bab88826f}\par
+\vfill
+Source analysis and exposition by OpenAI ChatGPT\par
+\vspace{4mm}
+{\small Includes a mathematical result catalogue, worked proof-construction examples, a guide to exact theorem boundaries, and reproducible source inventories.}
+\end{titlepage}
+\pagestyle{plain}
+\pagenumbering{roman}
+\chapter*{Purpose and scope}
+\addcontentsline{toc}{chapter}{Purpose and scope}
+This guide explains how \code{IPRADerivations} builds ordinary intuitionistic primitive recursive arithmetic proofs inside Lean, how its mathematical libraries are organized, and what its principal results actually assert. It follows declarations and their hypotheses, representations and dependencies rather than treating topic names as theorem statements.
+
+The review uses the complete requested source subtree at the commit printed on the title page. All 7,775 Lean files were inventoried; selected foundational mechanisms and mathematical endpoints were read in depth. This is a comprehensive architectural and mathematical survey, not a line-by-line independent audit of more than a million lines. The accompanying electronic indexes provide the full file-level coverage that would be impractical to print.
+
+The source contains explicit \code{Prf PRAAx} derivations, metatheorems that construct or transform derivations, and native Lean mathematics. These forms of evidence are distinguished throughout. A closed derivation of an implication still has its mathematical hypotheses, and a theorem parameterized externally by a program or dimension is not automatically a single arithmetic sentence quantifying over codes of those objects.
+
+\textbf{Verification record.} The repository's declared toolchain is Lean 4.32.0 and its manifest pins Mathlib to \code{81a5d257c8e410db227a6665ed08f64fea08e997}. The review reproduced source counts, import closure, content hashes and a lexical proof-hole scan. Lean and Lake were absent from this review environment, so the library's build and axiom audit were inspected but not independently executed. The report's PDF was compiled and visually inspected. References to repository ``checked'' status describe the supplied declarations and project audit policy; they are not a claim of a fresh full kernel replay by this review.
+
+\textbf{Citation convention.} Source references link to immutable GitHub files at the reviewed commit. Paths beginning with a subject such as \code{Core/} or \code{Analysis/} are relative to the requested \code{IPRADerivations} directory. \code{ConciseIPRA/} references identify the neighboring foundational Lean library. A line number identifies the start of the relevant definition, theorem or explanatory block. The complete commit and SHA-256 manifest accompany the guide.
+
+\tableofcontents
+\clearpage
+\pagestyle{fancy}
+\pagenumbering{arabic}
+\input{chapters/01_orientation.tex}
+\chapter{The embedded calculus and proof-construction methods}
+\label{ch:foundations}
+\input{chapters/02_foundations.tex}
+\chapter{Algebra, arithmetic, combinatorics, geometry and topology}
+\label{ch:discrete}
+\input{chapters/03_discrete.tex}
+\chapter{Represented analysis, analytic number theory and probability}
+\label{ch:analysis}
+\input{chapters/04_analysis.tex}
+\input{chapters/05_workflow.tex}
+\input{chapters/06_assessment.tex}
+\appendix
+\input{chapters/07_reference.tex}
+\end{document}

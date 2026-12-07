@@ -1,0 +1,831 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry,tabularx,array,color,url}
+\geometry{left=0.94in,right=0.94in,top=0.88in,bottom=0.87in}
+\definecolor{inkblue}{rgb}{0.04,0.25,0.35}
+\usepackage[bookmarksnumbered=true,colorlinks=true,linkcolor=inkblue,urlcolor=inkblue,pdftitle={How IPRADerivations proves theorems in iPRA}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.38em plus 0.10em minus 0.04em}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.13}
+\newcommand{\toprule}{\hline}
+\newcommand{\midrule}{\hline}
+\newcommand{\bottomrule}{\hline}
+\newcommand{\id}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\sourcebase}{https://github.com/VladimirReshetnikov/RH/blob/98825ce552715e0932f62d0706fec59bab88826f/}
+\newcommand{\pin}[3]{\href{\sourcebase#1\#L#2-L#3}{\mbox{\scriptsize\sffamily[\csname key:#1\endcsname, #2--#3]}}}
+\newcommand{\src}[3]{\pin{pra/Derivations/Lean/IPRADerivations/#1}{#2}{#3}}
+\newcommand{\concsource}[3]{\pin{pra/ConciseIPRA/Lean/ConciseIPRA/#1.lean}{#2}{#3}}
+\newcommand{\repo}[3]{\pin{#1}{#2}{#3}}
+\setcounter{tocdepth}{1}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/Basic.lean\endcsname{S001}
+\expandafter\def\csname key:pra/Derivations/README.md\endcsname{S002}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Combinatorics/FibonacciGcd.lean\endcsname{S003}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Geometry/DesarguesInternal.lean\endcsname{S004}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/FourSquares.lean\endcsname{S005}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/PellExistence.lean\endcsname{S006}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean\endcsname{S007}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Algebra/CayleyHamiltonGeneral.lean\endcsname{S008}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Polynomials/RootFinding/FundamentalTheorem/RootNames/GaussianRepresentedFTA.lean\endcsname{S009}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Gamma/Integrals/GaussianEulerIntegralGammaIdentification.lean\endcsname{S010}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Combinatorics/RamseySixteen.lean\endcsname{S011}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Combinatorics/RamseySeventeen.lean\endcsname{S012}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Combinatorics/BellTouchard.lean\endcsname{S013}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Geometry/PascalInternal.lean\endcsname{S014}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/MinkowskiCertificate.lean\endcsname{S015}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Topology/BrouwerInterval.lean\endcsname{S016}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Topology/DimensionSchema.lean\endcsname{S017}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Probability/DyadicTheorem.lean\endcsname{S018}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/BackwardDemand.lean\endcsname{S019}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/FiberCompiler.lean\endcsname{S020}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/SieveWindowEndpoint.lean\endcsname{S021}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean\endcsname{S022}
+\expandafter\def\csname key:pra/Derivations/GRH-CLAIMS.md\endcsname{S023}
+\expandafter\def\csname key:lakefile.toml\endcsname{S024}
+\expandafter\def\csname key:lake-manifest.json\endcsname{S025}
+\expandafter\def\csname key:README.md\endcsname{S026}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations.lean\endcsname{S027}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean\endcsname{S028}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/Semiring.lean\endcsname{S029}
+\expandafter\def\csname key:pra/ConciseIPRA/Lean/ConciseIPRA/Deduction.lean\endcsname{S030}
+\expandafter\def\csname key:pra/ConciseIPRA/Lean/ConciseIPRA/PR.lean\endcsname{S031}
+\expandafter\def\csname key:pra/ConciseIPRA/Lean/ConciseIPRA/BiInterpretation.lean\endcsname{S032}
+\expandafter\def\csname key:pra/ConciseIPRA/Lean/ConciseIPRA/Syntax.lean\endcsname{S033}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/Tactic.lean\endcsname{S034}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/Quotient.lean\endcsname{S035}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/Integers.lean\endcsname{S036}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/CertificateTactics.lean\endcsname{S037}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/Definitions.lean\endcsname{S038}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/TermCompiler.lean\endcsname{S039}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/Evaluation.lean\endcsname{S040}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/UniversalEvaluatorObstruction.lean\endcsname{S041}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/EmbeddingBasics.lean\endcsname{S042}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/Pairing.lean\endcsname{S043}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean\endcsname{S044}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/Search.lean\endcsname{S045}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/LeastBoundedWitness.lean\endcsname{S046}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntaxInduction.lean\endcsname{S047}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/StrongInduction.lean\endcsname{S048}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/SetoidInterpretation.lean\endcsname{S049}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/NegativeTranslation.lean\endcsname{S050}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/BinderTactics.lean\endcsname{S051}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/CongruenceTactic.lean\endcsname{S052}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Checks/BinderTacticsTests.lean\endcsname{S053}
+\expandafter\def\csname key:pra/ConciseIPRA/Lean/ConciseIPRA/Semantics.lean\endcsname{S054}
+\expandafter\def\csname key:pra/ConciseIPRA/Lean/ConciseIPRA/NativeBiInterpretation.lean\endcsname{S055}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/LeastEven.lean\endcsname{S056}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/ParameterChangingRecursion.lean\endcsname{S057}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/RealizerGraph.lean\endcsname{S058}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Foundations/FiniteUseSignObstruction.lean\endcsname{S059}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Core/LinearAlgebra.lean\endcsname{S060}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Algebra/LagrangeInversion.lean\endcsname{S061}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Algebra/CubeRootTwo.lean\endcsname{S062}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Geometry/Distances/GaussianEuclideanDistanceName.lean\endcsname{S063}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Names/Arithmetic/GaussianNameEquivalence.lean\endcsname{S064}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Distances/GaussianRationalMetric.lean\endcsname{S065}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianRationalSlackRemoval.lean\endcsname{S066}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianGeneralCoefficientNames.lean\endcsname{S067}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Polynomials/Evaluation/NamedValues/GaussianGeneralPolynomialSamples.lean\endcsname{S068}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Polynomials/RootFinding/FundamentalTheorem/Trajectory/GaussianGeneralFTAInvariant.lean\endcsname{S069}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Polynomials/RootFinding/FundamentalTheorem/RootNames/GaussianGeneralFTARootName.lean\endcsname{S070}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Polynomials/RootFinding/FundamentalTheorem/RootNames/GaussianGeneralFTAName.lean\endcsname{S071}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicApplications.lean\endcsname{S072}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Euler/PositiveAxis/LowerBounds/Powers/GaussianEulerLowerPowerCoefficients.lean\endcsname{S073}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Names/RightHalfPlane/GaussianNamedRightHalfPlane.lean\endcsname{S074}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Euler/Integration/Parameters/GaussianNamedEulerQuadrature.lean\endcsname{S075}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Euler/Integration/Parts/Recurrences/GaussianEulerNamedIntegralIBPRecurrence.lean\endcsname{S076}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Gamma/EulerProducts/Factorials/GaussianGammaFactorialValues.lean\endcsname{S077}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Barnes/FunctionalEquations/IntegerValues/BarnesInteger.lean\endcsname{S078}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Barnes/FunctionalEquations/IntegerValues/GaussianBarnesCanonicalIntegerValues.lean\endcsname{S079}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Gamma/Poles/GaussianGammaPoleSearch.lean\endcsname{S080}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Stirling/Bounds/Multiplicative/GaussianStirlingMultiplicative.lean\endcsname{S081}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Probability/KolmogorovIidGlue.lean\endcsname{S082}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Probability/OptionalStopping.lean\endcsname{S083}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Probability/DominatedConvergence.lean\endcsname{S084}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Probability/MedianOfMedians.lean\endcsname{S085}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Analysis/Quantum/Amplitudes/BornStability.lean\endcsname{S086}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/QuadraticReciprocityGoal.lean\endcsname{S087}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/QuadraticReciprocity.lean\endcsname{S088}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/FermatTwoSquares.lean\endcsname{S089}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/FermatQuartic.lean\endcsname{S090}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/FLTMultiples.lean\endcsname{S091}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/PellAll.lean\endcsname{S092}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/PellIndex.lean\endcsname{S093}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/Primes.lean\endcsname{S094}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Primes/Bertrand/BertrandPostulate.lean\endcsname{S095}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDomination.lean\endcsname{S096}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/PerfectNumbers/EvenPerfectConverse.lean\endcsname{S097}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/Dirichlet.lean\endcsname{S098}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/CfReal.lean\endcsname{S099}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/KhinchinK2.lean\endcsname{S100}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/SiegelPoints.lean\endcsname{S101}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Sieve/Counting/SievePrimesSharp.lean\endcsname{S102}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Primes/Progressions/BrunCounting.lean\endcsname{S103}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/AperyWronskian.lean\endcsname{S104}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/AperyGrowth.lean\endcsname{S105}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/StageInduction.lean\endcsname{S106}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/PsiModulus.lean\endcsname{S107}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/PiModulus.lean\endcsname{S108}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/Hypotheses.lean\endcsname{S109}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/StandardReading.lean\endcsname{S110}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean\endcsname{S111}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/RootCount.lean\endcsname{S112}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/WindowEndpoint.lean\endcsname{S113}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ProgressionEndpoint.lean\endcsname{S114}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/LiteralCharacterNumeralEndpoint.lean\endcsname{S115}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/DiophantineNumberTheory/MinkowskiSlabCertificate.lean\endcsname{S116}
+\expandafter\def\csname key:pra/Derivations/MINKOWSKI-CLAIMS.md\endcsname{S117}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Geometry/KerrNewmanEinstein.lean\endcsname{S118}
+\expandafter\def\csname key:pra/Derivations/PROGRESS.md\endcsname{S119}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Geometry/PlatonicSolids.lean\endcsname{S120}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Combinatorics/Turan.lean\endcsname{S121}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Topology/BrouwerIntervalMain.lean\endcsname{S122}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Topology/ApproximateBrouwer.lean\endcsname{S123}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Topology/CrossingParity.lean\endcsname{S124}
+\expandafter\def\csname key:pra/Derivations/Lean/IPRADerivations/Topology/FiniteSheafTheory.lean\endcsname{S125}
+\expandafter\def\csname key:pra/Derivations/FIBER-CLAIMS.md\endcsname{S126}
+\expandafter\def\csname key:pra/Derivations/FINITE-DEMAND-CLAIMS.md\endcsname{S127}
+\expandafter\def\csname key:pra/Derivations/GAMMA-CLAIMS.md\endcsname{S128}
+\expandafter\def\csname key:pra/Derivations/NUMBER-THEORY-CLAIMS.md\endcsname{S129}
+\begin{document}
+\begin{center}
+{\small\sffamily\color{inkblue} FORMAL ARITHMETIC \quad / \quad SOURCE REVIEW}\\[1.25em]
+{\Huge\bfseries How IPRADerivations proves\\[0.08em] theorems in iPRA}\\[0.8em]
+{\large Structure, proof methods, and mathematical results}\\[0.8em]
+{\small VladimirReshetnikov/RH \quad$\cdot$\quad 6 December 2026}\\[1.1em]
+\end{center}
+\hrule
+\vspace{0.8em}
+\textbf{Abstract.} The IPRADerivations library builds first-order proofs in intuitionistic primitive recursive arithmetic inside Lean. A primitive-recursive program can return a witness, a rational observation, or a certificate; a formal deduction proves a specification for that particular output. We trace this method from elementary arithmetic and bounded reflection through polynomial roots, the prime number theorem, inequalities for random samples, and finite geometric constructions. The central distinction is between a numerical input quantified by iPRA, a fixed Lean parameter that generates a family of proofs, and a mathematical premise that a caller must still prove. The distinction is decisive for understanding the Dirichlet GRH reduction. The census covers every tracked Lean file in the requested subtree. The mathematical review follows selected declarations and proof chains across all subject areas.
+
+{\small\textbf{Source edition.} Commit \href{https://github.com/VladimirReshetnikov/RH/commit/98825ce552715e0932f62d0706fec59bab88826f}{\id{98825ce552715e0932f62d0706fec59bab88826f}}. Blue bracketed references open exact source lines. The source-reference and selected-result tables in the archive are searchable.}
+\tableofcontents
+\clearpage
+% ==== front.tex ====
+\section{What the project proves}
+A reader looking for the mathematical content of this repository can start with a question about a single line of Lean: what type does the last declaration inhabit? In the derivations library one frequently sees
+\[
+                     [\,]\ \vdash_{\mathrm{PRAAx}}\ \varphi .
+\]
+Here $\varphi$ is a finite piece of first-order syntax. The brackets are the empty list of hypotheses. The turnstile denotes an inductively defined relation in Lean. Thus the declaration establishes a fact about formal provability. Unfolding $\varphi$ is necessary to find which number-theoretic inequality, finite search, or observation of a represented object was proved. A statement printed as a closed sequent can itself be an implication with substantial hypotheses. A Lean theorem can also construct a different closed sequent for each polynomial degree or each chosen program. These distinctions explain both the reach of the results and the qualifications in the catalogue below. \src{Core/Basic.lean}{1}{56} \repo{pra/Derivations/README.md}{1}{46}
+
+Consider two outputs from very different parts of the library. The Fibonacci development quantifies over positive indices and proves that the gcd of two Fibonacci numbers is the Fibonacci number at the gcd of the indices. A proof about the common kernel of three projective-coordinate triples takes evidence of nondegeneracy and determinant vanishing and constructs the coordinates of a nonzero common line. The first example calls arithmetic programs by name. In the second, a geometric existence argument has become a numerical construction together with equations certifying its incidence. Both conclusions can be used as ordinary iPRA derivations. \src{Combinatorics/FibonacciGcd.lean}{129}{153} \src{Geometry/DesarguesInternal.lean}{194}{253}
+
+The library takes this approach quite far. It constructs a precision-indexed root observer for a represented polynomial, proves an explicit prime-number-theorem modulus, and turns a uniform arithmetic estimate into its encoded Dirichlet GRH target. The root observer requires effective information about the input coefficients. The prime-number theorem supplies its own modulus. The GRH implication still needs a uniform producer of the analytic estimates. It would give a fundamentally wrong account of the project to list all three solely under the names of the classical theorems. The following chapters give their actual statements, inputs and proof methods.
+
+\subsection{Principal results at a glance}
+\begin{description}
+\item[Number theory.] Four fixed terms give a four-square decomposition of every natural number. There are bounded positive solutions of Pell's equation for nonsquare $D\ge2$, quadratic reciprocity for distinct odd primes, and a primitive-recursive modulus for a scaled prime-number-theorem estimate. \src{DiophantineNumberTheory/FourSquares.lean}{249}{268} \src{DiophantineNumberTheory/PellExistence.lean}{164}{199} \src{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean}{104}{106}
+\item[Algebra and analysis.] Cayley--Hamilton is derived for each externally fixed finite size. For coherent, represented complex polynomial coefficients, a finite witness of nonconstancy suffices to construct a root name whose full Horner value is zero. There is also an identification of the represented improper Euler integral with Gamma under explicit right-half-plane hypotheses. \src{Algebra/CayleyHamiltonGeneral.lean}{75}{100} \src{Analysis/Polynomials/RootFinding/FundamentalTheorem/RootNames/GaussianRepresentedFTA.lean}{154}{171} \src{Analysis/Gamma/Integrals/GaussianEulerIntegralGammaIdentification.lean}{179}{208}
+\item[Discrete mathematics.] The proofs for $16$ and $17$ give the two bounds of $R(3,3,3)=17$ in explicit finite formulations. There are uniform arithmetic proofs of Fibonacci strong divisibility and Touchard's congruence for Bell numbers. \src{Combinatorics/RamseySixteen.lean}{45}{64} \src{Combinatorics/RamseySeventeen.lean}{423}{433} \src{Combinatorics/FibonacciGcd.lean}{129}{153} \src{Combinatorics/BellTouchard.lean}{418}{432}
+\item[Geometry and topology.] Desargues and Pascal yield actual homogeneous coordinates for a line under explicit nondegeneracy hypotheses. Minkowski box certificates give nonzero lattice vectors. The one-dimensional Brouwer algorithm finds a grid point at the first crossing, and an arithmetic dimension theorem rules out a coded map from higher to lower dimension satisfying both modulus contracts. \src{Geometry/PascalInternal.lean}{128}{146} \src{DiophantineNumberTheory/MinkowskiCertificate.lean}{151}{172} \src{Topology/BrouwerInterval.lean}{93}{100} \src{Topology/DimensionSchema.lean}{521}{536}
+\item[Probability and proof theory.] A dyadic maximal estimate controls all sample sizes from $2^K$ up to any finite horizon in a weighted independent experiment. At the proof-system level there are bounded Boolean reflection, induction on reflected bounded observations, and verified compilers for parameter-changing recursion and typed acyclic proof composition. \src{Probability/DyadicTheorem.lean}{158}{187} \src{Foundations/BackwardDemand.lean}{186}{193} \src{Foundations/FiberCompiler.lean}{233}{246}
+\item[Dirichlet GRH.] A closed equivalence relates the arithmetic target to a remaining large-range product estimate. A later report interface reduces it to specific uniform evidence. The iPRA proof of that uniform evidence remains open at this revision. \src{AnalyticNumberTheory/GRH/Primes/Bounds/SieveWindowEndpoint.lean}{22}{51} \src{AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{538}{555} \repo{pra/Derivations/GRH-CLAIMS.md}{2707}{2722}
+\end{description}
+
+\subsection{A map of the checkout}
+The repository root sets the Lean toolchain to \id{v4.32.0}; its manifest resolves Mathlib to \id{81a5d257c8e4} (abbreviated). Lake defines three default libraries, \id{ConciseIPRA}, \id{IPRADerivations} and \id{GRHArticle}. The first supplies the syntax and the deduction relation for this review. The second contains the mathematical derivations. The third is a sibling. There is also a separate GRH development with its own Lake configuration. Conclusions about the arithmetic target in this report refer to the second library. \repo{lakefile.toml}{1}{19} \repo{lake-manifest.json}{1}{14} \repo{README.md}{1}{17}
+
+\begin{center}
+\small\begin{tabularx}{\linewidth}{@{}p{.30\linewidth}X@{}}
+\toprule
+Location or construct & How a proof uses it\\ \midrule
+\id{pra/ConciseIPRA/Lean} & Defines arity-indexed PR syntax, formulas, derivations, and translations to other presentations.\\
+\id{Core} & Supplies object arithmetic, substitution interfaces, induction, bounded search, and conversion between algebraic certificates and derivations.\\
+\id{Foundations} & Builds bounded formula compilers, clocked programs, finite observations, and reusable proof schemes.\\
+Mathematical directories & Choose the representation and prove program equations, verification lemmas, and application endpoints. Shared lemmas are also imported across subjects.\\
+\id{Checks} & Contains the package-wide axiom audit and focused regression modules for the proof tactics.\\
+\id{pra/Derivations/*.md} & Match packet claims with source declarations and record remaining mathematical work. The topic-specific ledgers can be newer than general summaries.\\ \bottomrule
+\end{tabularx}
+\end{center}
+
+An import path and a theorem name serve different purposes. The first follows a directory tree rooted at \id{IPRADerivations}; the second follows the \id{namespace} commands in the file and commonly starts with \id{LeanProofs.IPRA}. A file can be moved under a deeper topic directory without changing its mathematical namespace. For that reason the companion index gives importable module paths and headings, while source references in the text point to declaration lines.
+
+\subsection{Measured structure}
+The census covers every tracked \id{.lean} file below the requested directory at revision \id{98825ce55271}. The adjacent umbrella file is measured separately. Each source file was checked against its Git blob and each explicit header import read from its source text. A physical line includes comments, blanks, declaration headers and proof bodies. These counts measure the size of the implementation; a single mathematical result can occupy dozens of files.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lrrX@{}}
+\toprule Area & Modules & Lines & Typical contents\\ \midrule
+Core & 58 & 9,503 & Syntax-facing arithmetic and certificate tactics\\
+Foundations & 341 & 60,787 & Compilers, coded structures, finite demand\\
+Algebra & 91 & 20,637 & Matrices, polynomial identities, elimination\\
+Analysis & 3,646 & 564,624 & Names, rational operations, roots, special functions\\
+Analytic number theory & 2,981 & 482,964 & PNT, prime arithmetic, analytic reductions\\
+Diophantine number theory & 211 & 34,371 & Descent, integral arithmetic, lattice certificates\\
+Combinatorics & 113 & 20,443 & Graphs, sequences, congruences, counting\\
+Geometry & 155 & 39,202 & Incidence, inequalities, curvature identities\\
+Probability & 97 & 15,722 & Weighted finite sums, deviations, rates\\
+Topology & 79 & 13,910 & Meshes, dimension, finite spaces, chains\\
+Checks & 3 & 626 & Axiom dependencies and tactic examples\\ \midrule
+\textbf{Total} & \textbf{7,775} & \textbf{1,262,789} & Scope excludes the adjacent umbrella\\ \bottomrule
+\end{tabularx}
+\end{center}
+
+The concentration is striking. Analysis and analytic number theory together occupy 6,627 modules, about $85.2\%$ of the total. Under Analysis alone there are 779 modules in Gamma, 476 in Stirling, 447 in Euler, 416 in Polynomials and 405 in Barnes. The GRH subdirectory accounts for 2,615 of the 2,981 analytic-number-theory modules. A file often owns a single comparison between two precision conventions, a finite program's recurrence, or one implication relating successive interfaces. Module totals consequently give very little information about which classical theorem statements have been discharged.
+
+The umbrella imports 7,727 distinct modules directly. Following the header imports reaches 7,772 of the 7,775 local modules, so 45 additional modules enter through dependencies. The three outside that closure are the files in \id{Checks}. In particular the axiom audit imports the umbrella. A reader who wants the audit itself to run can explicitly check its file after building the library. This direction matters when interpreting a build log. \repo{pra/Derivations/Lean/IPRADerivations.lean}{1}{15} \src{Checks/Axioms.lean}{1}{41}
+
+The directory tree is a subject index. The module-level dependencies give a different picture. We counted 19,229 direct edges from one module under the requested directory to another such module, with a further 366 header edges to the umbrella or outside the directory. There are 966 imports from analytic number theory into Analysis modules, and 95 in the reverse direction. For example, a foundation construction of backward demands reuses arithmetic lemmas on truncated subtraction from a number-theoretic module. The two directions at subject level need no cycle at Lean module level. The largest direct reuse counts in the subtree are 192 modules importing \id{Core.BinderTactics} and 150 importing \id{Core.OrderCertificates}. These figures exclude imports from the umbrella and do not count transitive users. \src{Foundations/BackwardDemand.lean}{20}{26}
+
+\subsection{Reading a theorem signature}
+Four questions usually suffice to interpret a result accurately.
+\begin{enumerate}
+\item Where does the turnstile occur? A theorem of the form $D_1\to D_2$, where both $D_i$ are derivability statements, is a rule for constructing proofs. A theorem of the form $[\,]\vdash(A\to B)$ is a proof of an implication in the object logic. The distinction matters whenever the arguments of the former include families of proofs indexed by Lean types.
+\item Which inputs are object variables? An input of type \id{PTm n} is a term with up to $n$ accessible variables. A Lean parameter $d:\mathbb N$ may decide how large a formula is generated. An internal quantifier $\forall d$ over a numerical encoding has a different uniformity claim.
+\item What representation and guards occur? An integer may be a pair of naturals, a probability a ratio of counts, and a real an observer returning rational samples. Shape, positive denominator, apartness and precision guards specify the permissible data. A certificate checker can have a complete correctness proof even when producing a certificate from a classical existence hypothesis is an open problem.
+\item What is returned? Identify the term or PR symbol and the formula it satisfies. A theorem about the actual computed vector can imply an existential via introduction. A proof about a supplied candidate or a declaration that defines a target has a different mathematical role.
+\end{enumerate}
+A formula can use unbounded first-order quantifiers. The restriction to quantifier-free formulas belongs to the induction schema. Much of the library's ingenuity lies in making a usable induction invariant out of a bounded verification problem, then introducing the desired quantifiers after induction. The next section follows this construction down to the deduction rules.
+
+
+% ==== calculus.tex ====
+\section{The formal meaning of an iPRA theorem}
+
+Consider the declaration \id{add_comm}. For any terms $a,b$ and any finite list of hypotheses $\Gamma$, iPRA derives $a+b\doteq b+a$ under $\Gamma$. The terms can contain variables, number-theoretic functions, or expressions from a later application. The result supplies a derivation that can be used under a quantifier, inside another calculation, or on either side of an implication. The parameters describe where its proof can be reused. \src{Core/Semiring.lean}{60}{70}.
+
+The type of such a declaration is a Lean proposition about the inductively defined relation \id{Prf}. Write $\Gamma\vdash_A\varphi$ for \id{Prf A} applied to $\Gamma$ and $\varphi$. The index $A$ selects a family of theory axioms. The logical rules reside in the constructors of \id{Prf}. Setting $A=\mathsf{PRAAx}$ selects the ordinary first-order presentation used by the applications. This family is implemented in the sibling library \id{ConciseIPRA}. Its \id{pra_iff_teq} theorem gives an equivalent presentation in a smaller scalar language, with translations of both the hypotheses and the conclusion. The application files can use ordinary PR symbols directly. \concsource{Deduction}{24}{61}. \concsource{PR}{87}{101}. \concsource{BiInterpretation}{28}{47}.
+
+\subsection{The three indices to watch}
+\begin{enumerate}
+\item A program $f:\mathsf{PR}\,k$ describes a primitive recursive function of arity $k$. The five constructors are zero (arity zero), successor, projection, composition and primitive recursion. For $h=\mathrm{prec}(f,g)$ the recursion variable comes first. With $k$ additional parameters $\vec x$, the step $g$ has arity $k+2$ and its first two arguments are the old index and old value. Thus
+\[
+ h(0,\vec x)=f(\vec x),\qquad h(Sy,\vec x)=g(y,h(y,\vec x),\vec x).
+\]
+Different programs computing the same function may have different syntax. Each expression built by these constructors already belongs to the fixed language. \concsource{PR}{25}{36}.
+\item A term $t:\mathsf{PTm}\,n$ has $n$ available variable slots. It is a variable $i:\mathsf{Fin}\,n$ or an application of a $k$-ary code to a family $\mathsf{Fin}\,k\to\mathsf{PTm}\,n$. Arity errors and out-of-scope indices are type errors. A formula $\mathsf{Fm}\,\mathsf{PTm}\,n$ is made from term equality, falsity, conjunction, disjunction, implication, universal quantification and existential quantification. A quantifier consumes a body over $n+1$ slots. Negation abbreviates implication to falsity. The predicate \id{Fm.QF} tests for the syntactic absence of quantifiers and permits the propositional connectives, including implication. \concsource{PR}{33}{59}. \concsource{Syntax}{102}{145}.
+\item The context $\Gamma$ is a Lean list of formulas over the \emph{same} $n$ slots. Its length and $n$ measure different things. An empty list says there are no undischarged object hypotheses. A scope $n=0$ says the formula is a sentence. For a result of the form $[\,]\vdash\varphi(x,y)$, \id{closeUniv} introduces the binders to produce a sentence. For a result of the form $\Gamma\vdash\varphi$, \id{Prf.impI} can discharge a leading assumption. These operations explain how a module can publish an open rule and its universal closure. \concsource{Deduction}{30}{55}. \src{Core/Tactic.lean}{23}{45}.
+\end{enumerate}
+
+The placement of an outer Lean binder matters. A theorem $\forall f:\mathsf{PR}\,2,\; [\,]\vdash\forall n\,A_f(n)$ is a family of proofs, one per externally supplied program. The object quantifier ranges over numbers. If a theorem takes $h:\Gamma\vdash B$ as an argument, application requires an actual derivation of $B$ in the indicated context. If its conclusion contains the object implication $B\to C$, the implication itself has been derived. The introduction and elimination rules often convert one presentation to the other, provided contexts and scope are tracked.
+
+\subsection{The rules and the arithmetic axiom family}
+
+Natural deduction provides hypothesis lookup, arbitrary term instances of theory axioms, elimination from falsity, the introduction and elimination rules for $\land,\lor,\to,\forall,\exists$, reflexivity, and simultaneous equality substitution. In the last rule a template $B$ is supplied with two substitutions $\sigma,\tau$. For each argument the rule requires a derivation of $\sigma_i\doteq\tau_i$. From these and a derivation of $B[\sigma]$, it constructs one of $B[\tau]$. Formula transport, term congruence, and symmetry and transitivity of provable equality follow. A proof of $a\doteq b$ authorizes replacement through derived congruence or substitution. A Lean equality of two descriptions of the \emph{same syntax} can be rewritten directly in the declaration's type. \concsource{Deduction}{30}{59}. \concsource{Deduction}{188}{213}.
+
+The arithmetic axiom family has seven constructor cases. Projection and composition give their defining equations. Primitive recursion gives separate base and successor equations. The next two cases give $Sx\doteq0\to\bot$ and $Sx\doteq Sy\to x\doteq y$. The last case takes a formula $P(x,\vec u)$ together with evidence of \id{QF}, and gives
+\[
+ P(0,\vec u)\ \longrightarrow\
+ \bigl(\forall x\,[P(x,\vec u)\to P(Sx,\vec u)]\bigr)\ \longrightarrow\
+ \forall x\,P(x,\vec u).
+\]
+The helper \id{PRA.qfInd} obtains the universally quantified conclusion by two implication eliminations. It constructs the step premise by universal and implication introduction. Its base and step may use an ambient context containing quantified statements. Only the formula singled out for induction is checked by \id{QF}. \concsource{PR}{87}{109}. \concsource{PR}{140}{147}.
+
+\subsection{Binding a variable changes the terms in the hypotheses}
+
+The project uses de Bruijn indices, with index zero standing for the most recently introduced variable. If $u$ is a parameter term before introducing $y$, every free variable occurrence in $u$ moves up one slot to form $u^{\uparrow}$. A bound on the new variable is written $y<u^{\uparrow}$ in the enlarged scope. The substitution \id{Syn.inst} removes the bound slot, sending index zero to the supplied term and index $i+1$ to the old variable $i$. The substitution \id{Syn.repl} keeps the scope fixed, sending index zero to its replacement and leaving higher indices alone. This explains the different substitutions in the base and successor clauses of induction. The lifted substitution \id{Syn.up} fixes the new variable and shifts the images of the old variables, preventing capture below a quantifier. \concsource{Syntax}{37}{65}. \concsource{Syntax}{121}{134}.
+
+For universal introduction, a proof of a body in scope $n+1$ uses the shifted hypotheses $\Gamma^{\uparrow}$. For existential elimination, the branch has context $B(y)::\Gamma^{\uparrow}$ and must derive $C^{\uparrow}$. Its conclusion can mention the original parameters while the new witness disappears on leaving the branch. Adding an assumption to $\Gamma$ is a different operation, written \id{wk}. Free-variable substitution and context weakening have a joint proof by induction on the deduction, \id{Prf.substWeaken}. Simultaneous cut, \id{Prf.trans}, replaces assumptions by derivations from another context. \concsource{Deduction}{48}{59}. \concsource{Deduction}{88}{148}.
+
+\section{Building arithmetic from the rules}
+
+\subsection{A proof from a recursive symbol to commutativity}
+
+Addition is represented by a binary PR code. Its base selects the parameter, its step applies successor to the previous result. The familiar equations $0+y\doteq y$ and $Sx+y\doteq S(x+y)$ are theorems. The first chains the base axiom with projection. The second chains the successor axiom with composition and congruence for successor applied to projection. Multiplication uses the same recursion convention with base zero and a step that adds the parameter to the old product. The recursion argument determines which side of an identity will require induction. \src{Core/Basic.lean}{36}{75}. \src{Core/Basic.lean}{206}{239}.
+
+\begin{enumerate}
+\item Derive $x+0\doteq x$ by induction on $x$. The base is $0+0\doteq0$. In the step, $Sx+0\doteq S(x+0)$ follows by the defining equation and $S(x+0)\doteq Sx$ by congruence on the induction hypothesis. The hypothesis is available as \id{Prf.hyp0} in a one-formula context. The open theorem is then instantiated at an arbitrary term $a$. \src{Core/Semiring.lean}{36}{44}.
+\item Derive $x+Sy\doteq S(x+y)$, again by induction on $x$ with $y$ as a parameter. At zero, both sides are provably equal to $Sy$. At $Sx$, expansion on the left gives $S(x+Sy)$, the induction hypothesis gives $S(S(x+y))$, and the expansion of $Sx+y$ read backwards under successor reaches $S(Sx+y)$. \src{Core/Semiring.lean}{46}{58}.
+\item Induct on $x$ in the quantifier-free equation $x+y\doteq y+x$. The base follows from $0+y\doteq y$ and the symmetric form of $y+0\doteq y$. In the step the chain is
+\[
+ Sx+y\ \doteq\ S(x+y)\ \doteq\ S(y+x)\ \doteq\ y+Sx .
+\]
+Its links use the defining equation, congruence on the local hypothesis, and the lemma from the preceding step. The annotation \id{trivial} discharges the Lean proposition that the induction formula is quantifier-free. All three arithmetic links still require their proofs. \src{Core/Semiring.lean}{60}{67}.
+\item The private theorem has empty context and two free slots. \id{inst} substitutes the pair $(a,b)$ and weakens from the empty context to the caller's $\Gamma$. This yields the exported open rule. One may specialize it to variables and take the universal closure when a sentence is desired. Associativity, distributivity, and cancellation reuse the same architecture. For left cancellation, the induction formula is an \emph{implication} of two equations, so the proof of quantifier-freeness records both components. \src{Core/Basic.lean}{158}{176}. \src{Core/Semiring.lean}{69}{85}. \src{Core/Semiring.lean}{196}{215}.
+\end{enumerate}
+
+\subsection{Why a ring calculation can return an object proof}
+
+Fix $\Gamma$ and put $s\sim t$ precisely when $\Gamma\vdash s\doteq t$. Reflexivity, symmetry and transitivity yield a Lean setoid. Congruence makes addition and multiplication on equivalence classes well defined. The previously derived laws prove that $Q(\Gamma)=\mathsf{PTm}\,n/{\sim}$ is a commutative semiring with additive cancellation. Its defining equivalence gives
+\[
+ \Gamma\vdash s\doteq t \quad\Longleftrightarrow\quad [s]_\Gamma=[t]_\Gamma .
+\]
+The forward direction is \id{Q.sound}, the reverse \id{Q.exact}. An arithmetic assumption proved in $\Gamma$ becomes an equation in this semiring. The dependence on $\Gamma$ is essential since local assumptions can identify terms. \src{Core/Quotient.lean}{28}{65}. \src{Core/Quotient.lean}{65}{103}.
+
+The ring of differences $G=\operatorname{Groth}(Q(\Gamma))$ supplies subtraction. Additive cancellation gives an injective map $\iota:Q(\Gamma)\to G$. An integer term \id{ZT} is recorded as two natural terms $(u^+,u^-)$, with intended difference $u^+-u^-$. Integer equality is the object formula $u^+ + v^-\doteq v^+ + u^-$. The map \id{ZT.toZ} associates to the pair its difference in $G$. A proof that two such differences agree in $G$ yields the cross-sum equality in $Q(\Gamma)$ and hence an object derivation via \id{ZT.derive}. \src{Core/Integers.lean}{170}{209}. \src{Core/Integers.lean}{235}{279}.
+
+For example, the identity $(a+b)^2=a^2+2ab+b^2$, with squares understood as products, can be obtained by mapping both sides into $G$, pushing the map through the operations, and normalizing the resulting ring expression. The equality reflects back by injectivity and \id{Q.exact}. The implementation of \id{ipra_ring} tries the integer and natural conversion lemmas, simplifies the mapped syntax and invokes Mathlib's \id{ring}. It is the algebra of \emph{provable} equations that licenses the final step back to arithmetic. \src{Core/Tactic.lean}{47}{65}. \src{Core/Tactic.lean}{75}{89}.
+
+For inequalities, the input can include a certificate describing a difference as a nonnegative combination of known slacks and squares. \id{ipra_zle} checks a nonnegativity proof and a ring equation, with an optional explicit linear combination of hypotheses. \id{ipra_absurd} uses a certificate identifying a nonnegative quantity with $-1$. Such identities can be discovered outside the arithmetic calculus. Applying the certificate lemmas produces a proof with the same explicit $\Gamma$ as its conclusion. \src{Core/CertificateTactics.lean}{3}{22}.
+
+\subsection{Two ways of using primitive recursive evaluation}
+
+Given a term $t$ with $k$ slots, the compiler \id{PTm.toPR} produces a code of arity $k$. A variable becomes a projection, an application becomes composition with the recursively compiled arguments. The proof for variables is projection. In the application case, the composition equation exposes the compiled subterms and congruence replaces them using the induction hypotheses. This gives an object equation for every term substitution $\sigma$,
+\[
+       \Gamma\vdash \mathrm{app}(\mathrm{toPR}(t),\sigma)\doteq t[\sigma].
+\]
+A base expression and step expression can now define a recursive symbol via \id{recDef}, with internal proofs of both recursion equations. The project derives parameterized sums, products, powers, and factorials this way. For $S(N,x)=\sum_{i<N}f(i,x)$ the base is zero and the step adds the body at the old index to the old accumulator. These equations work when $N$ is itself a variable. \src{Core/Definitions.lean}{27}{66}. \src{Core/Definitions.lean}{140}{190}. \src{Foundations/TermCompiler.lean}{33}{55}.
+
+For a ground numerical instance there is a shorter route. \id{PR.ev} evaluates a program by Lean recursion on its syntax, with a nested recursion on a natural input for a primitive recursion node. \id{eval_app} proves that applying the object symbol to numeral inputs yields the numeral of this value. The proof unrolls each finite evaluation with defining axioms and congruence. \id{eval_term} lifts this result to compound terms. Consequently \id{eval_eq} accepts a Lean equality of evaluated values at a given numerical assignment and proves the corresponding equation \emph{at the substituted numerals}. A theorem at a free variable still requires an appropriate uniform derivation. \src{Core/Evaluation.lean}{25}{42}. \src{Core/Evaluation.lean}{58}{103}. \src{Core/Evaluation.lean}{105}{133}.
+
+Given any fixed binary PR symbol $E$, build $d(x)=S(E(x,x))$. For every proposed numerical index $e$, agreement of $E(e,x)$ with $d(x)$ at all $x$ yields $E(e,e)\doteq S(E(e,e))$. iPRA derives the negation of this agreement and the source closes the index binder. Separately, Lean proves that no $E$ enumerates the standard values of all unary PR programs. The first result fixes the program in Lean and binds $e,x$ inside arithmetic. The second quantifies over program syntax and uses \id{PR.ev} in the metatheory. This distinction explains how the project can have an evaluator for the syntax while also proving the diagonal obstruction to an internal universal PR symbol. \src{Foundations/UniversalEvaluatorObstruction.lean}{24}{49}. \src{Foundations/EmbeddingBasics.lean}{33}{55}.
+
+\section{How proofs cross into the arithmetic language}
+
+\subsection{Pairing, bounded search and witness selection}
+
+A piece of mathematical data may have several fields while a function in a recursion has only one available argument for the whole state. The pairing term
+\[
+       p(a,b)=(a+b)^2+a
+\]
+has explicit left inverses. For $z=p(a,b)$ and $s=a+b$, the bounds $s^2\le z<(s+1)^2$ give $\lfloor\sqrt{z}\rfloor=s$. The first projection computes $z\mathbin{\dot-}s^2$, the second $s\mathbin{\dot-}\mathrm{fst}(z)$, where $\dot-$ denotes truncated subtraction. The formal results \id{fst_pair} and \id{snd_pair} derive both projection equations at arbitrary terms. An inverse law on the image suffices for packing a tuple; the construction uses only selected natural numbers as pair codes. Two mutually updated state components can therefore be simulated by one primitive recursion on a pair. This is also why a compiler can add a bound variable to a packed environment at each nested quantifier. \src{Core/Pairing.lean}{169}{204}. \src{Core/Pairing.lean}{306}{344}. \src{Foundations/BoundedSyntax.lean}{74}{97}.
+
+Search furnishes one of the library's most instructive witness programs. Fix a term $f(i,x)$ and a numerical bound $N$. Define $\mu(N,x)$ to be the least $i<N$ for which $f(i,x)=0$, returning $N$ on failure. With $\mathrm{sg}(0)=0$ and $\mathrm{sg}(St)=1$, the update is
+\[
+ \mu(0,x)=0,\qquad
+ \mu(N+1,x)=\mu(N,x)+[\mu(N,x)=N]\cdot\mathrm{sg}(f(N,x)).
+\]
+If a previous witness was found, the bracket vanishes and the old result is retained. If the old search failed and the new point succeeds, the result stays at $N$, now a valid index. If the old search failed and the new point also fails, the new sentinel becomes $N+1$. The endpoint $N=0$ explains the use of a strict bound: zero is exactly the failure sentinel for an empty interval. \src{Core/Search.lean}{31}{55}.
+
+The invariant simultaneously proves $\mu\le N$, $\mu<N\to f(\mu,x)=0$, and $i<\mu\to f(i,x)\ne0$. The last comparison index $i$ stays free during induction, keeping the invariant quantifier-free. \id{search_found} then derives $\mu<N$, acceptance, and $\mu\le i$ from a candidate $i<N$ known to pass. In \id{lt_of_exists}, the candidate may arrive through an actual object existential. Existential elimination introduces its fresh variable into the context, where \id{search_found} can use the local bound and acceptance hypotheses. The conclusion mentions only the canonical term $\mu$ and hence leaves that context legally. Conversely, $\mu<N$ supplies $\mu$ itself to existential introduction. \src{Core/Search.lean}{55}{66}. \src{Core/Search.lean}{115}{141}. \src{Foundations/LeastBoundedWitness.lean}{84}{112}.
+
+The found bit $\mathrm{sg}(N\mathbin{\dot-}\mu)$ is derivably one exactly when the object existential holds. The construction gives a bounded Skolem rule even under an arbitrary precondition $H$: from $\Gamma\vdash H\to\exists i<N\, f(i,x)=0$ obtain $\Gamma\vdash H\to(\mu<N\land f(\mu,x)=0)$. An unbounded existence decision is available \emph{given a derivation} that every successful candidate lies below $N$. This qualification is mathematically important in height-bound and finiteness applications. A related theorem builds a single numerical list of canonical witnesses for a finite family of searches using a separate bound $B(i,x)$ per query. The list theorem identifies the extracted entry, proves it succeeds, and bounds it. \src{Foundations/LeastBoundedWitness.lean}{125}{173}. \src{Foundations/LeastBoundedWitness.lean}{193}{207}. \src{Foundations/LeastBoundedWitness.lean}{223}{242}. \src{Foundations/EmbeddingBasics.lean}{73}{92}.
+
+\subsection{A checked route to bounded induction}
+
+A bounded formula can contain actual quantifiers. Consequently it generally fails the syntactic \id{QF} test. The arity-indexed syntax \id{BFm} permits equality, propositional operations, and quantification with a term bound. Its \id{formula} function translates bounded $\forall$ to $\forall y(y<b^\uparrow\to A)$ and bounded $\exists$ to $\exists y(y<b^\uparrow\land A)$. Independently, \id{compile} recursively constructs a packed formula whose associated arithmetic term evaluates a Boolean bit. Its variable environment consists of projections from the packed input tuple. Entering a binder extends this environment by pairing the new variable with the old code. \id{compile_correct} proves agreement of the two sides, using the object projection equations to relate their variables. In particular the statement seen by the caller uses the \emph{original} variable tuple. \src{Foundations/BoundedSyntax.lean}{25}{60}. \src{Foundations/BoundedSyntax.lean}{74}{97}. \src{Foundations/BoundedSyntax.lean}{216}{245}.
+
+For each fixed $A$ with $n$ variables, the construction yields an $n$-ary PR code $b_A$, together with closed object proofs of
+\[
+ \forall\vec x\,[b_A(\vec x)=1\leftrightarrow A(\vec x)],\qquad
+ \forall\vec x\,[b_A(\vec x)=0\lor b_A(\vec x)=1].
+\]
+The code is generated by external structural recursion on $A$; its bounds and the values of $\vec x$ vary internally at run time. The proof gives object-level decidability for this class of formulas. \src{Foundations/BoundedSyntax.lean}{247}{270}. \src{Foundations/BoundedSyntax.lean}{298}{329}.
+
+To induct on $A(k,\vec x)$, prove the base and the successor step for the intended bounded formula. Use reflection to turn the base into $b_A(0,\vec x)=1$. For the step, reflect $b_A(k,\vec x)=1$ into $A(k,\vec x)$, apply the supplied step, and reflect back to $b_A(Sk,\vec x)=1$. Apply ordinary quantifier-free induction to the single equation asserting that the bit is one. Finally reflect the result back under $\forall k$. The final \id{bounded_induction_closed} is a closed object instance of the bounded induction schema for each specified syntax tree. It permits all bounded scopes in that tree and uses only quantifier-free induction at the arithmetic axiom. \src{Foundations/BoundedSyntaxInduction.lean}{20}{46}. \src{Foundations/BoundedSyntaxInduction.lean}{48}{59}.
+
+There is also a lighter encoding for strong induction when a violation has a natural-valued term $v$. Take $C(N,x)=\sum_{i<N}v(i,x)$. The equation $C(N,x)=0$ records simultaneous vanishing below $N$. Given a uniform proof transforming $C(N,x)=0$ into $v(N,x)=0$, the recurrence $C(N+1,x)=C(N,x)+v(N,x)$ keeps the cumulative violation zero. A zero sum then gives its last term zero. For an inequality $a\le b$, $a\mathbin{\dot-}b$ supplies the violation. The resulting \id{strong_ind} exposes its uniform step across arbitrary scopes and contexts in its Lean type. \src{Foundations/StrongInduction.lean}{7}{25}. \src{Foundations/StrongInduction.lean}{36}{57}.
+
+\subsection{Transporting a proof in a presented structure}
+
+Consider a source deduction about a sort whose elements have numerical names. Different names may denote the same element. The interface \id{SetoidInterpretation.Presentation} specifies a formula $D(x)$ for valid names, a formula $E(x,y)$ for represented equality, and a translation of terms $t\mapsto t^I$ preserving variables and substitution. The required proofs are concrete: closure on valid names, term congruence, reflexivity, symmetry and transitivity on the domain, and derivability of the translated source axioms. Equality may be given by a formula with quantifiers. There is no Boolean-decision assumption in these fields. \src{Foundations/SetoidInterpretation.lean}{49}{107}.
+
+The translation acts on formulas by
+\[
+ (s=t)^I=E(s^I,t^I),\quad
+ (\forall x\,B)^I=\forall x\,(D(x)\to B^I),\quad
+ (\exists x\,B)^I=\exists x\,(D(x)\land B^I).
+\]
+Once a presentation has been provided, a recursion on the source deduction gives
+\[
+ \Gamma\vdash_A C \quad\Longrightarrow\quad
+ \Gamma^I,\;D(x_0),\ldots,D(x_{n-1})\ \vdash_{A'} C^I .
+\]
+Take $A'=\mathsf{PRAAx}$ for an iPRA interpretation. The free-variable guards account for domain validity before any quantifier is introduced. For universal elimination, translated term closure supplies the domain premise for the translated universal. The source Leibniz rule is handled by the proof that equivalent valid names may be substituted throughout a translated formula. This theorem transports an existing first-order source proof when the presentation and axiom obligations have been met. It gives a precise alternative to reconstructing each source step independently. \src{Foundations/SetoidInterpretation.lean}{74}{106}. \src{Foundations/SetoidInterpretation.lean}{214}{255}. \src{Foundations/SetoidInterpretation.lean}{267}{290}.
+
+\subsection{Recovering a fragment of classical reasoning}
+
+A second transport theorem starts with classical PRA as presented in \id{NegativeTranslation.CPRAAx}: the same arithmetic axiom family together with excluded middle for every formula. The atom-preserving negative translation fixes equality and falsity, commutes with conjunction, implication and universal quantification, and acts on the remaining constructors by
+\[
+ (A\lor B)^N=\neg(\neg A^N\land\neg B^N),\qquad
+ (\exists x\,A)^N=\neg\forall x\,\neg A^N.
+\]
+Natural-number equality has an object decision proof. Using this base case, the source derives stability $\neg\neg A^N\to A^N$, decision for each quantifier-free formula, and recovery $A^N\leftrightarrow A$ on that fragment. The translation preserves the class of induction formulas and commutes with substitutions, so induction axioms can be transported as well. \src{Foundations/NegativeTranslation.lean}{32}{70}. \src{Foundations/NegativeTranslation.lean}{91}{100}. \src{Foundations/NegativeTranslation.lean}{124}{150}. \src{Foundations/NegativeTranslation.lean}{169}{195}.
+
+The main translation maps a given classical derivation of $A$ from $\Gamma$ to an iPRA derivation of $A^N$ from $\Gamma^N$. Define the retained class to contain all quantifier-free formulas and to be closed under $\land,\to,\forall$. When every assumption and the conclusion is retained, \id{retained_transfer} gives equivalence of classical and intuitionistic derivability for that sequent. Thus a universally quantified implication between equations may be imported along this route. A positive unbounded existential conclusion generally translates to a negative statement; retaining a named witness requires further information. The source premise throughout is a derivation in the specified classical PRA calculus. \src{Foundations/NegativeTranslation.lean}{189}{246}. \src{Foundations/NegativeTranslation.lean}{263}{290}.
+
+\subsection{Automation, soundness and axiom auditing}
+
+The names in proof scripts correspond to distinct operations. \id{ipra_enter} peels universal binders and named implication premises, shifting previously available derivations across variables and weakening them across assumptions. \id{ipra_elim} instantiates universal theorems and applies supplied premises. \id{ipra_qfind_upto} applies a bounded induction rule for a specified quantifier-free invariant. Its step has both the induction hypothesis and the strict bound on the current index. \id{ipra_congr} uses a term template and a vector of derived equations. Its formula counterpart \id{ipra_eqSubsts} performs simultaneous Leibniz replacement. The two interfaces save work because the later statements reuse the same terms under several binders. The binder and congruence regression suites include examples where an invalid request should fail. \src{Core/BinderTactics.lean}{4}{32}. \src{Core/BinderTactics.lean}{54}{100}. \src{Core/CongruenceTactic.lean}{5}{26}. \src{Checks/BinderTacticsTests.lean}{3}{12}.
+
+Three verification questions have different mathematical answers. First, does a declaration inhabit $\mathsf{Prf}\,\mathsf{PRAAx}\,\Gamma\,A$? Its elaborated Lean proof supplies evidence for that proposition. Second, what does a derivation imply about a model? The sibling theorem \id{TermModel.sound} assumes a substitution-compatible term interpretation, validation of every theory axiom and satisfaction of the context. By induction over the derivation it gives satisfaction of the conclusion at the given assignment. The quantifier clauses in this semantics range over the chosen domain in Lean. Third, which Lean axioms are used to prove the declarations? The project audit imports the umbrella module, identifies constants by their declaring module, computes transitive dependencies via \id{collectAxioms}, and rejects any outside \id{propext}, \id{Quot.sound} and \id{Classical.choice}. This list concerns Lean's metatheory. The constructors of the iPRA axiom family enter at the object axiom rule. Inspecting the allowed list alone does not tell whether a theorem has a mathematical hypothesis such as a height bound, a model-validity obligation, or an input certificate. Those appear in its type. \concsource{Semantics}{12}{31}. \concsource{Semantics}{63}{96}. \src{Checks/Axioms.lean}{15}{42}.
+
+\subsection{Transport to the native scalar presentation}
+The sibling calculus proves an equivalence that applies to all open and closed ordinary iPRA sequents. Writing $I(A)$ for \id{NFm.ofPRA} and $I(\Gamma)$ for its elementwise action on assumptions, the theorem is
+\[
+  (\Gamma\vdash_{\mathrm{PRAAx}}\varphi)\quad\Longleftrightarrow\quad
+           \mathrm{NPrf}\bigl(I(\Gamma), I(\varphi)\bigr).
+\]
+The map on terms and formulas is part of the statement. The proof composes the comparisons through the intermediate equational presentation; there are also theorems on the round trip up to interderivability. Hence the application library can use ordinary arithmetic syntax and a conventional deduction calculus while its ordinary object derivations transfer to the compact native system. A metatheorem about machines or an implication between Lean propositions needs a separate reading before any such transfer can be invoked. \repo{pra/ConciseIPRA/Lean/ConciseIPRA/NativeBiInterpretation.lean}{27}{52}
+
+
+% ==== methods.tex ====
+\section{Compiling finite observations and their proofs}
+\subsection{A least witness with a defined failure value}
+The least-even example is small enough that every part of the specification is visible. Given $a,b$, return the least even $i$ with $a\le i<b$, and return $b$ if the interval has no such element. The upper bound plays two roles. It limits the search, so the program is primitive recursive, and it gives failure a value outside the accepted interval. For example the return values on $[3,7)$, $[5,6)$ and $[8,3)$ are $4,6,3$, respectively. The second and third answers have the same meaning despite the different ways the search failed. \src{Foundations/LeastEven.lean}{24}{56}
+
+The program starts with a bounded formula in two slots encoding $a\le i$ and $\operatorname{par}(i)=0$. A compiler produces a binary PR verifier for this syntax. Its reflection theorem lets the search library move in both directions between an accepted bit and the original predicate. Searching below $b$ produces a numerical term $w$; the remaining work is to prove facts about \emph{that term}. In particular an even member forces success, all earlier candidates satisfying the lower bound are odd, and returning the sentinel is equivalent to the absence of any even member. These facts become a single closed derivation under \id{univ 2}. This is stronger than merely proving decidability of parity or existence on a nonempty even-containing interval. \src{Foundations/LeastEven.lean}{80}{113} \src{Foundations/LeastEven.lean}{127}{175}
+
+\subsection{An inductive invariant for changing precision}
+A recurring analytic difficulty is that a stage that promises accuracy $K$ may require accuracy $D(t,K,x)$ from the preceding stage. A direct induction on the assertion that the approximation is good for every $K$ introduces a quantifier into the invariant. \id{BackwardDemand} solves the scheduling problem before doing the induction. Fix a bounded observation $A$ and a ternary PR demand transformer $D$. For a numerical terminal stage $N$, precision $K$, and persistent data $x$, construct a table of demands $H$ with
+\[
+            H_N=K,\qquad H_t=D(t,H_{t+1},x)\qquad (t<N).
+\]
+The implementation computes this backwards list by forward primitive recursion on the reversed index. Truncated subtraction implements the index $N-t$. Its step equation is used under the necessary $t<N$ guard. The transformer can depend on the stage and need not be monotone in its demand argument. \src{Foundations/BackwardDemand.lean}{35}{46} \src{Foundations/BackwardDemand.lean}{60}{96}
+
+Fix the terminal request. At stage $t$ it suffices to maintain the bit for $A(t,H_t,x)$, guarded by the stage bound. The local transfer contract turns observation at the specific preceding demand into the next observation. Initial validity at $H_0$ is enough. The resulting object theorem closes over $N,K,x$ and explicitly retains the local step and initialization as antecedents. A second theorem universally generalizes after the computation to obtain observational induction. This is how a proof that initially seems to demand induction on a universally quantified property can use quantifier-free induction throughout. \src{Foundations/BackwardDemand.lean}{135}{193} \src{Foundations/BackwardDemand.lean}{209}{241}
+
+The same idea implements a recursion whose parameter changes:
+\[
+\begin{split}
+X(0,K,x)&=b(K,x),\\
+X(N+1,K,x)&=F\bigl(N,K,X(N,D(N,K,x),x),x\bigr).
+\end{split}
+\]
+In ordinary primitive recursion the parameter stays fixed across the recursive call. Here the computation first determines the needed demands, then runs a forward recursion using the precomputed schedule. Two runs, with terminal demands chosen in the two ways occurring in the desired successor equation, must agree for the required prefix. Their coherence is a proved invariant. Finally \id{compiledF} turns the body into a ternary PR symbol. For every external choice of $b,D,F$ the module proves closed equations for that particular symbol with the displayed numerical arguments internal. Thus \emph{changing-parameter recursion} can be used as a derived programming principle without enlarging the grammar of primitive recursion. \src{Foundations/ParameterChangingRecursion.lean}{9}{24} \src{Foundations/ParameterChangingRecursion.lean}{155}{209}
+
+\subsection{Proof composition with residual assumptions}
+The word compiler has a more specific meaning in the FIBER files. In \id{FiberCompiler} a source node has type \id{Program} indexed by a context $\Gamma$ and a target $A$. It can use an input formula, call a primitive rule, combine or bind earlier computations, run a guarded loop, search, branch on a reflected Boolean, or eliminate an existential. A residual node records an obligation the surrounding construction must supply. This is a grammar for a typed acyclic fragment. It is one entry point in an extensive library that also contains many ordinary, individually written Lean proofs. \src{Foundations/FiberCompiler.lean}{90}{132}
+
+A structural recursion computes the residuals. In a bind, residuals of the continuation become implications from the established value formula. In a Boolean branch the zero and one arms acquire different guards. Inside an existential elimination, a residual $R(c)$ depending on the locally chosen witness is exported as $\forall c\,(\varphi(c)\to R(c))$. Otherwise an outer caller would have to justify a formula referring to a variable already out of scope. Universally quantifying this implication places a real demand on a caller: it asks for a producer at each admissible local witness. The rule exposes that demand. \src{Foundations/FiberCompiler.lean}{131}{156}
+
+If $p$ has target $A$, the compilation theorem returns the judgment
+\[
+                  \operatorname{residuals}(p)\mathbin{+\!\!+}\Gamma
+                         \ \vdash_{\mathrm{PRAAx}}\ A .
+\]
+A client that derives every residual and input can cut these derivations into the result. Universal closure instead yields a sentence in which the conjunction of every residual and input implies $A$. Closing the sequent therefore leaves all mathematical obligations visible. The companion metadata are also tied to the syntax: a generated symbol comes from an actual term body and \id{toPR_eq} proves its correctness after substitution. \src{Foundations/FiberCompiler.lean}{233}{258} \src{Foundations/FiberCompiler.lean}{340}{365}
+
+The related \id{RealizerGraph} works with numerical demands, input verifiers, transformations and output observations. Its own source syntax includes composition, products, projections and query-dependent branching. It computes raw PR metadata separately and checks that compiled programs have the specified fields. Its soundness and stability statements carry explicit guards, residuals and verifier assumptions. A user can inspect the reached-branch obligation separately. This construction handles the supported acyclic frontend with the chosen master-certificate convention. Extending it to additional source nodes or cyclic unrolling is separate work in the FIBER ledger. \src{Foundations/RealizerGraph.lean}{3}{16} \src{Foundations/RealizerGraph.lean}{396}{446} \src{Foundations/RealizerGraph.lean}{567}{607}
+
+\subsection{A limit of finite observation}
+Some results explain why a stronger classical-looking interface fails. The exact-sign module formalizes a deterministic machine with internal steps, queries and halting. A rational oracle name for $q$ may return any sequence whose $n$th sample is within $2^{-n}$ of $q$. Suppose a machine computing exact sign halts on the all-zero name. Inspecting the actual finite execution gives a bound beyond all the queried indices. A sufficiently small positive rational and a sufficiently small negative rational each have a valid name with the same queried prefix. The deterministic machine repeats that execution and returns the same answer. \id{no_exact_sign_machine} is a Lean metatheorem about machines and names. Its type uses \id{ComputesExactSign}. A margin or a different output relation is consequently essential in applications that must distinguish signs using only finite data. \src{Foundations/FiniteUseSignObstruction.lean}{6}{23} \src{Foundations/FiniteUseSignObstruction.lean}{155}{185} \src{Foundations/FiniteUseSignObstruction.lean}{234}{239}
+
+
+% ==== analysis.tex ====
+\section{Algebra in the ring of provable integer expressions}
+
+\subsection{Cayley--Hamilton for matrices of every fixed size}
+
+Let $M$ be an $m\times m$ matrix whose entries are signed integer expressions in $n$ free numerical variables. For each $k\le m$ the library builds an integer expression
+\[
+ c_k(M)=(-1)^k\sum_{\substack{S\subseteq\{1,\ldots,m\}\\ |S|=k}}\det M[S,S].
+\]
+Its theorem \id{cayley_hamilton} derives the object formula asserting the entrywise equality
+\[
+                \sum_{k=0}^{m}c_k(M)M^{m-k}=0 .
+\]
+Here $m$ is an external Lean natural number. The theorem generates an iPRA derivation for any such $m$, for arbitrary entries of the appropriate syntax, and in any object context. The conclusion for each $m$ is a finite conjunction of $m^2$ integer equalities. A proof with a single internally quantified matrix dimension would have a different statement. \src{Algebra/CayleyHamiltonGeneral.lean}{24}{49} \src{Core/LinearAlgebra.lean}{125}{155}
+
+Consider $m=2$. The definition gives $c_0=1$, $c_1=-(a+d)$, and $c_2=ad-bc$ for a matrix with rows $(a,b)$ and $(c,d)$. The output proves that each entry of $M^2-(a+d)M+(ad-bc)I$ vanishes. For example, the upper-right entry simplifies to $ab+bd-(a+d)b$. At larger dimensions entrywise expansion would quickly cease to explain why the proof works. The general module instead identifies the characteristic polynomial over an appropriate coefficient ring.
+
+That ring is $\mathrm{Groth}(Q(\Gamma))$. Equality of natural terms in $Q(\Gamma)$ is induced by iPRA-provable equality in context $\Gamma$. The Grothendieck construction interprets formal differences of such terms. Evaluating the syntactic determinant, powers and finite sums in this ring gives the corresponding operations on a matrix. In particular \id{toZ_cfZ} identifies $c_k(M)$ with coefficient $m-k$ of the characteristic polynomial. The final proof uses the ring identity \id{Matrix.aeval_self_charpoly}, expands the evaluation as a sum, and reverses the index. \id{Mat.derive} converts the resulting equality into the specified object derivation. This explains how a Mathlib theorem can appear inside a proof of derivability. The proof applies it to a ring built from provable equality and uses a previously established route back to syntax. \src{Core/Quotient.lean}{24}{47} \src{Core/LinearAlgebra.lean}{184}{192} \src{Algebra/CayleyHamiltonGeneral.lean}{44}{100}
+
+The enumeration of equal-size subsets uses a noncomputable finite-set-to-list operation in the metatheory. It chooses the order of a finite sum, and the evaluation proof uses order-independence. The proof separately treats the case that the syntactic coefficient ring is subsingleton. There all entries already agree. Otherwise the usual nontrivial-ring machinery for the characteristic polynomial applies. These are decisions about constructing the Lean proof, distinct from the axioms in the resulting sequent. \src{Algebra/CayleyHamiltonGeneral.lean}{7}{15} \src{Algebra/CayleyHamiltonGeneral.lean}{78}{96}
+
+\subsection{Coefficient extraction and numerical descent}
+
+In finite Lagrange inversion, assume iPRA derives $G(X)\equiv X\Phi(G(X))\pmod {X^{N+1}}$ for polynomials of integer terms. For externally fixed indices $1\le k\le m\le N$, \id{ipra_power} gives
+\[
+ m[X^m]G(X)^k=k[X^{m-k}]\Phi(X)^m .
+\]
+With a further polynomial $H$, \id{ipra_lb_der} derives
+$m[X^m]H(G(X))=[X^{m-1}]H'(X)\Phi(X)^m$.
+Multiplying by $m$ avoids division in the coefficient ring. The proof interprets the syntactic congruence and reflects the resulting algebraic equality back. Truncation exposes exactly the finite amount of coefficient information needed for a requested coefficient. \src{Algebra/LagrangeInversion.lean}{263}{311}
+
+For a different example take $a^3=2b^3$. The closed formula implies $b=0$ for natural $a,b$. Its parity descent is formalized with quantifier-free induction by defining a counter
+\[
+      T(N)=\sum_{b<N}\sum_{a\le 2b} [\,a^3=2b^3\ \wedge\ b\ne0\,].
+\]
+Every solution satisfies the indicated bound on $a$. A nonzero solution produces another by halving both entries, after parity has forced them both even. The proof uses this smaller solution against the earlier zero count. The induction formula is the equation $T(N)=0$. Uniform vanishing of the count excludes each putative nonzero denominator. Ruling out a rational cube root in this way supplies one ingredient in a classical impossibility problem. Its geometric version additionally requires facts about straightedge-and-compass constructibility. \src{Algebra/CubeRootTwo.lean}{6}{19} \src{Algebra/CubeRootTwo.lean}{66}{98} \src{Algebra/CubeRootTwo.lean}{175}{190}
+
+\section{Analysis through observations at prescribed precision}
+
+\subsection{Equality of complex names}
+
+In the Gaussian name library a fixed two-argument primitive-recursive program $f$ and numerical datum $x$ give observations $f(s,x)$ at precisions $s$. Each observation encodes a Gaussian rational. A Euclidean bound on distance between two observations is an arithmetic predicate on their codes. The metric module squares the radius and compares rational squared norms by cleared integer inequalities. Even a statement about Euclidean distance can therefore be quantifier-free at fixed precision. Write $u_s=2^s$. The formula \id{pointCN} asks for
+\[
+            \forall s,t\quad |f(s,x)-f(t,x)|
+                      \le \frac{u_s+u_t}{u_su_t}.
+\]
+For two programs and their data, \id{crossEquivalent} makes the corresponding comparison between $f(s,x)$ and $g(t,y)$. This expresses equality of values at independently chosen precisions. Different observation programs and different rational samples can represent the same complex value. Fixing the external $f$ produces an arithmetic formula in numerical parameters $s,t,x$. \src{Analysis/Geometry/Distances/GaussianEuclideanDistanceName.lean}{32}{43} \src{Analysis/Names/Arithmetic/GaussianNameEquivalence.lean}{30}{41} \src{Analysis/RationalArithmetic/Distances/GaussianRationalMetric.lean}{4}{15}
+
+The transition from a shared precision to two independent precisions explains much of the machinery. Suppose both names satisfy their coherence formulas, and at every $m$ we have $|f(m,x)-g(m,y)|\le 2/u_m$. For fixed $s,t$, the triangle inequality through the two $m$-samples gives
+\[
+  |f(s,x)-g(t,y)|\le 2^{-s}+2^{-t}+4\cdot 2^{-m}.
+\]
+The conclusion must hold with the exact radius $2^{-s}+2^{-t}$. One explicitly computed $m$ suffices to remove the final slack. For a fixed rational difference $z$ and target $A/B$ with $B\ge1$, clearing denominators in the squared comparison gives two integers. Failure of the exact inequality would separate them by at least one. The code computes a precision from $z,A,B$ and the slack coefficient $C$, so that the error in the squared comparison cannot account for such a gap. The proof of \id{diagonal_cross_at} instantiates this lemma with $C=4$. A limit argument concerning an arbitrary accuracy of approximation has become one arithmetically specified test. \src{Analysis/Names/Arithmetic/GaussianNameEquivalence.lean}{104}{146} \src{Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianRationalSlackRemoval.lean}{28}{35} \src{Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianRationalSlackRemoval.lean}{76}{100}
+
+\subsection{A represented fundamental theorem of algebra}
+
+The general root construction fixes a program $a(i,s,x)$ for the $i$th coefficient sample. Its numerical inputs include a degree upper bound $N$, persistent data $x$, and a finite witness $(k,h)$. The source formula asserts three facts.
+
+\begin{enumerate}
+\item The samples of every coefficient, including indices $0$ and $N$, satisfy fast coherence.
+\item $1\le k\le N$.
+\item The observation of the $k$th coefficient at precision $h+2$ has squared norm at least $(2^{-h})^2$.
+\end{enumerate}
+
+The last clause certifies nonconstancy even when the leading coefficient at index $N$ has no supplied separation. A lemma propagates the finite witness into a lower bound $2^{-(h+1)}$ at sufficiently late samples. At precision $s$, the program stores the actual coefficient observations in descending order, including the entry at $N$. The proof can then follow a changing rational polynomial as its coefficients are observed more accurately. \src{Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianGeneralCoefficientNames.lean}{6}{15} \src{Analysis/Polynomials/Coefficients/NamedCoefficients/GaussianGeneralCoefficientNames.lean}{32}{38} \src{Analysis/Polynomials/Evaluation/NamedValues/GaussianGeneralPolynomialSamples.lean}{34}{55}
+
+The proof has three stages. First, finite descent updates a position and a residual. A single quantifier-free invariant tracks the position bound and the residual bound for the polynomial appropriate to that stage. The proof first bounds the new position. With the point in the certified disk it can bound the effect of coefficient drift on the new residual. Reducing the value of the previous polynomial alone would give insufficient control. Second, geometric displacement estimates control the distance between iterates. A numerical schedule selects an iterate for each requested precision. The resulting program satisfies the two-precision \id{pointCN} condition and a disk bound. Third, the proof identifies the value of the original polynomial at this name by Horner evaluation in the library's own name arithmetic. \src{Analysis/Polynomials/RootFinding/FundamentalTheorem/Trajectory/GaussianGeneralFTAInvariant.lean}{4}{15} \src{Analysis/Polynomials/RootFinding/FundamentalTheorem/Trajectory/GaussianGeneralFTAInvariant.lean}{93}{115} \src{Analysis/Polynomials/RootFinding/FundamentalTheorem/RootNames/GaussianGeneralFTARootName.lean}{213}{237} \src{Analysis/Polynomials/RootFinding/FundamentalTheorem/RootNames/GaussianGeneralFTAName.lean}{95}{105}
+
+The final \id{certificate} records regularity of the root, its disk bound, regularity of each prefix of the Horner evaluation, the zero start, and the recurrence relation at each applicable step. For the full prefix it proves regularity, a pointwise zero bound, and cross-equivalence to the zero name. In particular the computed value sample at precision $t$ has norm at most $2^{-t}$. The handoff between residual control and the represented polynomial is a theorem: \id{value_program_at} identifies the full Horner prefix query with the original polynomial-value query. This identification establishes that the estimate applies to the value one actually wants to compute. \src{Analysis/Polynomials/RootFinding/FundamentalTheorem/RootNames/GaussianRepresentedFTA.lean}{32}{58} \src{Analysis/Polynomials/RootFinding/FundamentalTheorem/RootNames/GaussianRepresentedFTA.lean}{117}{160}
+
+For each fixed $a$, \id{source_represented_fta_closed} closes four numerical variables and discharges the source formula by implication introduction. The output program itself takes $(N,h,x,t)$ and returns the root observation, the Horner-value observation, and the radius. The coefficient index $k$ appears in correctness and is absent from this runtime tuple. The same program serves whichever index establishes nonconstancy. A separate theorem, \id{concrete_monic_approximate_}\allowbreak\id{factorization_closed}, handles a different output problem. For a finite monic Gaussian-rational coefficient list of length $N+1$, $N\ge1$, and $1\le p\le q$, it returns $N$ rational roots of a reconstructed product whose coefficient error is at most $p/q$. The proof supplies the concrete descent rule to the general factorization theorem. The represented single-root and finite approximate factorization results give different information. Exact represented lists of all roots for general named polynomials would require additional reasoning. \src{Analysis/Polynomials/RootFinding/FundamentalTheorem/RootNames/GaussianRepresentedFTA.lean}{162}{181} \src{Analysis/Polynomials/RootFinding/FundamentalTheorem/RootNames/GaussianRepresentedFTA.lean}{207}{225} \src{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicApplications.lean}{88}{119}
+
+\subsection{Gamma from an improper integral}
+
+Euler's integral illustrates the difference between proving an estimate and identifying what it estimates. There are two independently specified evaluators on the right half-plane. One observes an improper quadrature of $u^{z-1}e^{-u}$ and the other observes Gamma. For an encoded Gaussian-rational input with positive denominator, a disk bound, and a certified positive real-part margin, \id{original_Euler_integral_is_Gamma} derives cross-equivalence of the two names. The six-variable closed version compares their values at arbitrary independent observation precisions. The radius and real-part information determine numerical cutoffs and control the errors near zero and infinity. \src{Analysis/Euler/PositiveAxis/LowerBounds/Powers/GaussianEulerLowerPowerCoefficients.lean}{27}{33} \src{Analysis/Gamma/Integrals/GaussianEulerIntegralGammaIdentification.lean}{36}{55} \src{Analysis/Gamma/Integrals/GaussianEulerIntegralGammaIdentification.lean}{179}{208}
+
+At common query $t$, choose a cutoff, then a finite beta degree large enough for that cutoff and the comparison to Gamma. Choose a common mesh and evaluation precision. Denote by $I$ the improper Euler observation, $Q$ its compact reference, $W$ the middle beta sum, $V$ the full beta sum, and $G$ the Gamma observation. The triangle calculation proves
+\[
+ \begin{aligned}
+ |I-Q|&\le2\cdot2^{-t},& |Q-W|&\le2^{-t},\\
+ |W-V|&\le2\cdot2^{-t},& |V-G|&\le2\cdot2^{-t}.
+ \end{aligned}
+\]
+The third inequality includes a finite partition identity and the omitted upper tail. The fourth uses the finite Euler approximant and its comparison to Gamma. The sum $7\cdot2^{-t}$ is the diagonal envelope passed to the equality-of-names proof. The final two-precision bound is $2^{-s}+2^{-t}$. Thus the numerical proof both provides a visible error budget and establishes that the independently defined objects agree. \src{Analysis/Gamma/Integrals/GaussianEulerIntegralGammaIdentification.lean}{57}{85} \src{Analysis/Gamma/Integrals/GaussianEulerIntegralGammaIdentification.lean}{128}{171}
+
+There is a version for a fixed regular complex input name $f(\cdot,x)$. The source condition contains regularity, $A\ge1$, and a certified lower bound $1/A$ on the real part. A sufficiently late sample has positive real part at least $1/(2A)$ and a computed disk bound. The named quadrature evaluates the named integrand on the prescribed grid. For the proof a further precision is chosen to freeze the input to a single rational sample accurately enough for all the grid rows. Comparison to the rational-input theorem then proves equality for the original named quadrature. The integration-by-parts layer transports the recurrence $I(z+1)=zI(z)$ to the shifted and unshifted named improper-integral programs at independent precisions. \src{Analysis/Names/RightHalfPlane/GaussianNamedRightHalfPlane.lean}{5}{14} \src{Analysis/Names/RightHalfPlane/GaussianNamedRightHalfPlane.lean}{36}{43} \src{Analysis/Euler/Integration/Parameters/GaussianNamedEulerQuadrature.lean}{39}{65} \src{Analysis/Euler/Integration/Parameters/GaussianNamedEulerQuadrature.lean}{300}{326} \src{Analysis/Euler/Integration/Parts/Recurrences/GaussianEulerNamedIntegralIBPRecurrence.lean}{29}{50}
+
+\subsection{Factorials, Barnes values and the location of poles}
+
+For $\Gamma(i+1)=i!$, direct induction on the desired statement would require the entire two-precision equality of names as its induction formula. The proof fixes observation precision $p$ and writes $V_{p,i}$ for the sample at the positive-integer argument. It defines
+\[
+ E_0=2,\qquad E_{i+1}=(i+1)E_i+2+(M_i+1),
+ \qquad P_p(i):\quad |V_{p,i}-i!|\le E_i 2^{-p},
+\]
+where $M_i$ is the modulus used in normalizing multiplication of the two names. The constant $2$ comes from the diagonal query of the shift identity. The term $M_i+1$ compares the normalized product sample to the rational product of the underlying samples. The factor $i+1$ propagates the previous factorial error. A triangle inequality gives exactly the recurrence. \src{Analysis/Gamma/EulerProducts/Factorials/GaussianGammaFactorialValues.lean}{33}{42} \src{Analysis/Gamma/EulerProducts/Factorials/GaussianGammaFactorialValues.lean}{163}{197}
+
+The step and base for $P_p$ permit a literal application of \id{PRA.qfInd}. The result is instantiated at $i$, then the proof universally quantifies $p$ to obtain the envelope. For fixed $i$, $E_i$ is independent of $p$. Regularity and the envelope give cross-equivalence between the Gamma evaluator and the constant name of $i!$. The final identity quantifies over arbitrarily accurate observations, although the induction compares just two rationals at one precision. The Barnes $G$ library gives a related argument for its canonical product evaluator. Multiplication at each integer step is by the exact factorial. The resulting name equals the constant name of $G(i+1)=\prod_{j<i}j!$. In this way the recursive integer sequence is proved to describe the values of the evaluator. \src{Analysis/Gamma/EulerProducts/Factorials/GaussianGammaFactorialValues.lean}{199}{217} \src{Analysis/Barnes/FunctionalEquations/IntegerValues/BarnesInteger.lean}{5}{17} \src{Analysis/Barnes/FunctionalEquations/IntegerValues/GaussianBarnesCanonicalIntegerValues.lean}{95}{132}
+
+A third example is the zero set of reciprocal Gamma on encoded rational inputs. For numerator $z$, positive denominator $B$, and the requisite radius certificate $R$, the program searches $0\le k\le 2R$ for a zero of the translated numerator (the input equals $-k$). Its failure value is $2R+1$. On failure every translated Gaussian integer in range has squared norm at least one. Division by $B$ gives a usable separation from the poles. The reciprocal/inverse result yields an apartness witness for the reciprocal-Gamma program, incompatible with its assertion of zero. On success the pole identity gives zero samples as required. The theorem thus obtains a witness even in the direction starting from the universally quantified zero predicate of a name. The rational input domain makes the finite lattice gap available. \src{Analysis/Gamma/Poles/GaussianGammaPoleSearch.lean}{28}{74} \src{Analysis/Gamma/Poles/GaussianGammaPoleSearch.lean}{104}{143} \src{Analysis/Gamma/Poles/GaussianGammaPoleSearch.lean}{145}{162}
+
+The positive-rational Stirling development also identifies the exponential of the logarithmic remainder with the quotient of the Gamma value by the positive Stirling normalization. This equality names the ratio to be estimated. A particular asymptotic bound needs a further estimate on the remainder. The accompanying Gamma claim ledger identifies 62 families in the source packet and calls the packet unfinished. Its discussion of families 4--10 distinguishes the rational pole-search result and the disk estimates from entire analyticity and classification for general named inputs. Domain qualifiers are essential even when the corresponding classical results appear together. \src{Analysis/Stirling/Bounds/Multiplicative/GaussianStirlingMultiplicative.lean}{179}{194}
+
+\section{Probability as arithmetic on weighted finite experiments}
+
+\subsection{A dyadic maximal bound uniform in the horizon}
+
+Fix natural-valued term bodies for weights $w$ and observations $X$ on $M$ outcomes. Write $W=\sum w$, $S=\sum wX$, $Q=\sum wX^2$. The $H$-fold independent product uses $M^H$ outcome codes, total weight $T_H=W^H$, and partial sums $S_n(t)$ on outcome code $t$. For a natural threshold $e$, the bad event is the existence of $2^K\le n\le H$ such that
+\[
+             (2enW)^2\le |WS_n(t)-nS|^2 .
+\]
+Its indicator is one minus a bounded product of complementary indicators. The term $P_{\rm bad}$ sums the product weights times this indicator and gives a mass. Division by $T_H$ turns it into a probability. With $M,W>0$ the object theorem \id{dyadic_slln} proves
+\[
+     e^2W^2 2^K P_{\rm bad} \le (WQ\mathbin{\dot-}S^2)T_H ,
+\]
+where $\dot-$ denotes truncated subtraction. For unscaled values and $e>0$, division gives
+\[
+ \mathbb P\!\left(\exists n\in[2^K,H]:
+       |\overline X_n-\mu|\ge 2e\right)
+    \le \frac{\sigma^2}{e^2 2^K}.
+\]
+Rational thresholds are handled by common scaling. At threshold $2e$ the repository records constant one in place of four in the packet's estimate. For a fixed desired error probability the inequality gives a starting index independent of the finite horizon. The formal statement is a numerical inequality for each $H$ and the prescribed product experiment. \src{Probability/DyadicTheorem.lean}{5}{21} \src{Probability/DyadicTheorem.lean}{45}{60} \src{Probability/DyadicTheorem.lean}{158}{165}
+
+A bad trajectory must cross one of the indicated dyadic block thresholds. Multiplying this pointwise cover inequality by the path weight and summing over codes bounds the bad mass by weighted crossing counts. Finite Fubini exchanges the order of summation between paths and block indices. The column identities give the per-block masses to which the Kolmogorov maximal inequality and geometric sum apply. A final monotonicity and transitivity step proves the cleared estimate. For a measure-theoretic conclusion about a separately specified infinite space, a bridge from its cylinder events to this finite calculation would also be required. \src{Probability/KolmogorovIidGlue.lean}{253}{276} \src{Probability/DyadicTheorem.lean}{148}{187}
+
+\subsection{Further probability and stability results}
+
+\begin{itemize}
+\item \textbf{Bounded optional stopping.} On a finite weighted table, assume $\tau\le N$ at every outcome and the equalities of weighted sums expressing the martingale identity tested against $[\tau>j]$ for $j<N$. The endpoint derives equality of the weighted sums for $M_\tau$ and $M_0$. It telescopes on each outcome, sums the table, applies finite Fubini, and cancels the equal terms. The tested conditional identity is a hypothesis. \src{Probability/OptionalStopping.lean}{252}{278}
+\item \textbf{Dominated convergence with quantitative hypotheses.} The inputs bound a scale-adjusted small-deviation threshold, the probability of exceeding it, and the weighted tail of a dominating function. Truncation divides the error allowance between these quantities. The conclusion is $2^r\sum w|X_n-X|\le s\sum w$, where $s$ is the scale. Uniform inputs for $n\ge N$ give the bound throughout that tail. Choosing $N$ and the truncation level from specified moduli is a composition of programs at the metalevel. \src{Probability/DominatedConvergence.lean}{13}{25} \src{Probability/DominatedConvergence.lean}{58}{86}
+\item \textbf{Cost of median-of-medians selection.} A recurrence for a cost body, including its rounding allowances and the small cases below $154$, implies $T(m)\le20cm$. A strong-induction principle for zero predicates encodes all earlier cases by a zero partial sum. The cost theorem takes the recurrence and small-case estimates as assumptions. \src{Probability/MedianOfMedians.lean}{5}{24} \src{Probability/MedianOfMedians.lean}{115}{130}
+\item \textbf{Stability of a Born weight.} For bounded signed coordinates and coordinate errors at most $e$, the error in the squared amplitude weight is at most $4Me$ when each coordinate is bounded by $M$. After proving both directions of the signed inequality the proof closes ten natural components, two for each signed coordinate and two for the bounds. \src{Analysis/Quantum/Amplitudes/BornStability.lean}{105}{128}
+\end{itemize}
+
+% ==== numbertheory.tex ====
+\section{Number theory through explicit programs}
+
+Some number-theoretic results in this library are close to their customary formulations. Others replace a limiting assertion by a bound on two integers, or reduce an analytic question to outstanding arithmetic proof obligations. Following the witnesses and quantifiers reveals the differences.
+
+\subsection{A complete derivation of the four-square theorem}
+
+Lagrange's theorem has a particularly informative statement. For four fixed primitive-recursive witness terms $W_i$, the project constructs a derivation of
+\[
+       \forall n\quad W_0(n)^2+W_1(n)^2+W_2(n)^2+W_3(n)^2=n.
+\]
+A separate derivation gives $W_i(n)\le n$ for each $i$. The one-line closing declaration \id{lagrange} is the last of four mathematically distinct steps. \src{DiophantineNumberTheory/FourSquares.lean}{249}{268}
+
+\begin{enumerate}
+\item \textbf{Fix the program before proving existence.} Set $B=n+1$ and encode four digits $a,b,c,d$ as $a+B(b+B(c+Bd))$. Search the codes $s<B^4$ for a positive bit asserting that the four extracted digits have squared sum $n$. The recognition bit is \id{R}. The four digits of the bounded witness \id{wit} are \id{Wf}. With $n=0$ the single candidate has all four digits zero. The finite encoding provides a particular term one can put on the left of an equation for every input, even before correctness of the search has been proved. \src{DiophantineNumberTheory/FourSquares.lean}{39}{90}
+
+\item \textbf{Give the bit a two-way mathematical interface.} From any four terms whose squared sum is $n$, each term is at most $n$. One can encode them below $B^4$ and show that their code passes the test. This gives \id{rep_intro}. Conversely, a successful search has a witness satisfying the body. Reading its equality bit yields the desired equation on the four actual outputs (\id{rep_elim}). Euler's four-square identity composes two such representations and sends the resulting witnesses back through the same interface. \src{DiophantineNumberTheory/FourSquares.lean}{92}{132}
+
+\item \textbf{Prove success on primes.} For an odd prime $p$ the seed lemma supplies a representation of a multiple $m_0p$ with $1\le m_0<p$. A second bounded search selects the least positive $m<p$ for which $mp$ is representable. Were this least multiplier greater than one, the descent construction applied to the four extracted coordinates would produce a smaller positive multiplier. Hence $m=1$. The prime $2$ is covered separately. Minimality comes with its search bound $p$ and a seed proving that the search space contains a solution. \src{DiophantineNumberTheory/FourSquares.lean}{141}{195}
+
+\item \textbf{Carry the result from primes to arbitrary integers.} The values $0$ and $1$ have displayed representations. For $N\ge2$, take $p$ to be its least prime factor and $c=\lfloor N/p\rfloor$. Exact division gives $N=pc$ with $c<N$. A zero sum of violation bits below $N$ yields the required bit for $c$. The prime case and product identity now give $R(N)=1$. The derived strong-induction rule runs this argument, after which \id{rep_elim} yields the four-square identity. The prime representation and factorization arguments thus supply the coverage theorem for the same bounded search used in the published formula. \src{DiophantineNumberTheory/FourSquares.lean}{223}{268}
+\end{enumerate}
+
+\subsection{Reciprocity, descent, and Pell solutions}
+
+For distinct odd primes $p,q$, quadratic reciprocity only needs the sign of each Legendre symbol. The project defines $s(p,a)$ as the bit for the bounded formula asserting that no $x<p$ squares to $a$ modulo $p$. Bounded reflection relates this bit to the formula. In a second implementation of the same test, search computes a square-residue bit. The proof of \id{sign_eq} identifies the first bit with one minus the second. Gauss's lemma for the second implementation can therefore be used in the formula for the first. \src{DiophantineNumberTheory/QuadraticReciprocityGoal.lean}{28}{64} \src{DiophantineNumberTheory/QuadraticReciprocity.lean}{52}{96}
+
+Write
+\[
+ S(p,a)=\sum_{i=1}^{\lfloor p/2\rfloor}\left\lfloor\frac{ia}{p}\right\rfloor .
+\]
+Eisenstein's lemma identifies $s(p,q)$ with the parity of $S(p,q)$. The rectangle count gives $S(p,q)+S(q,p)=\lfloor p/2\rfloor\lfloor q/2\rfloor$. The final theorem discharges both applications of Eisenstein's lemma and the rectangle count from the prime, oddness and distinctness assumptions of the sentence. The file ending in \id{Goal} proves that these three ingredients suffice. The later file \id{QuadraticReciprocity} actually supplies them. As an application, the two-square module constructs witnesses for each prime $p=2$ or $p\equiv1\pmod4$, and derives the converse from parity constraints. \src{DiophantineNumberTheory/QuadraticReciprocity.lean}{97}{113} \src{DiophantineNumberTheory/FermatTwoSquares.lean}{96}{120} \src{DiophantineNumberTheory/FermatTwoSquares.lean}{163}{190}
+
+Fermat's quartic theorem gives another realization of descent. From a hypothetical positive solution $x^4+y^4=z^2$, either a common factor reduces the triple, or the coprime parity cases lead to contradiction or to the primitive descent step. The state encodes $(x,y)$ as one number, ordered for descent by the separate coordinate $z$. A bit recognizes a solution and a polynomial in $z$ bounds the paired code. The module supplies the zero case, boundedness and strict reduction required by the generic \id{DescentEx} theorem. It returns a closed universal sentence prohibiting the solution, then obtains FLT for exponent $4$ by substituting a square for the last variable. A separate theorem covers exponents divisible by $4$ through the power laws. \src{DiophantineNumberTheory/FermatQuartic.lean}{6}{18} \src{DiophantineNumberTheory/FermatQuartic.lean}{214}{247} \src{DiophantineNumberTheory/FLTMultiples.lean}{33}{58}
+
+Pell's equation demonstrates the difference between finding an initial solution and classifying solutions relative to a fundamental one. For nonsquare $D\ge2$, define
+\[
+\begin{gathered}
+ C=4D+2,\qquad B=4(D+1),\qquad K=2C^3,\\
+ U=(B+1)^{K+1},\qquad H=4(D+1)^2(U+1)^2 .
+\end{gathered}
+\]
+The derivation \id{pell_existence} yields a bounded existential with $2\le x\le H$, $1\le y\le H$, and $x^2=Dy^2+1$. The source constructs $K+1$ approximants, labels them by sign and magnitude of their nonzero norm and residues of the numerator and denominator, and bounds the labels below $K$. Its pigeonhole lemma supplies the two indices of a collision as terms. Decoding their common label and treating the two norm signs separately produces the required integral unit. The explicit bound $H$ gives a finite region in which to seek an initial solution. \src{DiophantineNumberTheory/PellExistence.lean}{4}{24} \src{DiophantineNumberTheory/PellExistence.lean}{164}{199}
+
+For the classification, supply $(A,B)$ with $A^2=1+DB^2$, $B\ge1$ and the stated minimality among positive solutions. Given $(x,y)$, run the unit-descent machine for $y$ stages. Its state consists of a residual solution $(r,t)$ and an exponent $c$. The invariant records
+\[
+\begin{gathered}
+ x+y\sqrt D=(A+B\sqrt D)^c(r+t\sqrt D),\qquad r^2=1+Dt^2,\\
+ t=0\ \lor\ t+k\le y,\qquad c\le k
+\end{gathered}
+\]
+at stage $k$, written as coordinate equations and inequalities. At $k=y$ the third clause forces $t=0$, so $r=1$. This proves the representation by a power with an explicit exponent $c\le y$. Monotonic growth of the second coordinate of successive powers identifies the exponent uniquely in the positive case. Minimality occurs in a premise of the classification theorem. The clocked induction runs on the quantifier-free description of the state. \src{DiophantineNumberTheory/PellAll.lean}{8}{21} \src{DiophantineNumberTheory/PellAll.lean}{245}{286} \src{DiophantineNumberTheory/PellIndex.lean}{99}{139}
+
+\subsection{Selected further results and their exact scope}
+
+\begin{description}
+\item[Prime search and Bertrand.] Euclid's construction uses the least prime factor of $n!+1$. A bounded search for Bertrand's postulate gives, for $n\ge4$, a prime strictly between $n$ and $2n-2$. The proof splits failure of the search at $882$. A finite certificate handles the lower part, while a central-binomial estimate and a growth bound exclude failure for $n\ge883$. \src{AnalyticNumberTheory/Primes/Elementary/Primes.lean}{122}{175} \src{AnalyticNumberTheory/Primes/Bertrand/BertrandPostulate.lean}{62}{90}
+
+\item[The prime reciprocal sum.] The closed \id{prime_reciprocal} uses $W(k)=2^{2\cdot4^k}$ and asserts that the reciprocal sum over primes up to $W(k)$ exceeds $k$, with both sides multiplied by a common positive denominator. A bound on the reciprocal sum implies an upper bound on the scaled harmonic sum through finite Euler domination. Dyadic growth at the chosen witness contradicts this upper bound. \src{AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDomination.lean}{457}{482}
+
+\item[Even perfect numbers.] For a positive even $N$, $\sigma(N)=2N$ is equivalent to the existence of a Mersenne representation $N=2^a(2^{a+1}-1)$ with $2^{a+1}-1$ prime and $a\ge1$. The constructor uses $a=v_2(N)$ and verifies both the representation and primality of $a+1$. The formula binds $N$ internally, including its positivity and evenness guards. \src{AnalyticNumberTheory/PerfectNumbers/EvenPerfectConverse.lean}{112}{156}
+
+\item[Dirichlet approximation.] For $a\ge0$, $b\ge1$ and $N\ge1$, named programs return $p,q$ with $1\le q\le N$ and $(N+1)|qa-pb|\le b$. The construction compares cells visited by rational residues. In the final sentence successors encode the positive denominator and bound, so the innermost arithmetic formula only needs natural variables. \src{DiophantineNumberTheory/Dirichlet.lean}{4}{12} \src{DiophantineNumberTheory/Dirichlet.lean}{216}{242}
+
+\item[Continued fractions.] Fix a primitive-recursive program for the partial quotients, positive from index one on. The rational convergents at indices $2k+2$ form a name with explicit Cauchy control. For later indices $2\ell+2$ the difference is at most $2^{-2k-2}$. The proof uses determinants and growth of the computed denominators. The final inequality is on cross-products. The program for the partial quotients is a Lean parameter of this theorem family. \src{DiophantineNumberTheory/CfReal.lean}{4}{23} \src{DiophantineNumberTheory/CfReal.lean}{418}{445}
+
+\item[Khinchin's divergence direction.] With a nonincreasing input $\psi(q)=\Psi(q,x)/C$, $C\ge1$, and a supplied program certifying unit mass on tails, the construction covers a fine grid by approximation intervals. At round $j$ it stores the grid size $G_j$ and bits for uncovered cells, with count $\rho_j$. The invariant $16384^j\rho_j\le16383^jG_j$ leads after $T=16384(m+1)$ rounds to $2^{m+1}\rho_T\le G_T$. This controls the complement at requested precision. The explicit hypotheses include the syntax for the numerator and tail-modulus programs and the corresponding object proofs of monotonicity and tail mass. \src{DiophantineNumberTheory/KhinchinK2.lean}{10}{32} \src{DiophantineNumberTheory/KhinchinK2.lean}{162}{210}
+
+\item[Integral points.] For each $m\ge2$, the only integral solutions of $y^2=x^{2m}+x+1$ are $(0,\pm1)$ and $(-1,\pm1)$. The interface splits $x$ into nonnegative and nonpositive cases and uses $|y|$. After the bound on $x$ from the preceding module, it proves $|y|=1$ and checks that the displayed points solve the equation. This specifies the family actually settled under the heading of Siegel's theorem. \src{DiophantineNumberTheory/SiegelPoints.lean}{5}{20} \src{DiophantineNumberTheory/SiegelPoints.lean}{30}{70}
+
+\item[Sieve and recurrence results.] The prime sieve includes an upper bound for primes in a progression by survivors plus the $Z-1$ possible small primes, and a quadratic-form version for weighted sieving. The Brun counting component proves the error bound $|D A(X)-X\rho|\le D\rho$ for residue weights over one period of length $D$. The Ap\'ery development includes a recurrence Wronskian step and the quantitative growth $a_{48+u}\ge32^u$. Each statement has independent content even when the motivating packet seeks a stronger analytic conclusion. \src{AnalyticNumberTheory/Sieve/Counting/SievePrimesSharp.lean}{111}{124} \src{AnalyticNumberTheory/Primes/Progressions/BrunCounting.lean}{110}{133} \src{DiophantineNumberTheory/AperyWronskian.lean}{28}{44} \src{DiophantineNumberTheory/AperyGrowth.lean}{73}{98}
+\end{description}
+
+\subsection{The prime number theorem as a first-order rate}
+
+The culmination of the PNT modulus modules is an internal estimate for $\pi(n)$ with a primitive-recursive modulus. Put
+\[
+ F(n)=(n^2)!,\qquad A(n)=\sum_{n<j\le n^2}\frac{F(n)}{j},\qquad
+ d(a,b)=(a\mathbin{\dot-}b)+(b\mathbin{\dot-}a).
+\]
+All quotients in $A(n)$ are exact. The exported judgment \id{arith_pnt} takes arbitrary terms $k,n$ in an arbitrary context and derivations of $1\le k$ and $N(k)\le n$. Its conclusion is a single arithmetic inequality
+\[
+           k\,d\bigl(\pi(n)A(n),nF(n)\bigr)\le n F(n).
+\]
+Here $N(k)=2^{s_J+131137q^3}$, where $q=5k$ and the index $J$ and stage exponent $s_J$ are primitive-recursive terms. In ordinary arithmetic $A(n)/F(n)=H_{n^2}-H_n$. Integrating $1/x$ between adjacent integer mesh points gives $0\le\log n-(H_{n^2}-H_n)\le1/n$ for $n\ge1$. Thus the rationals approximating the logarithm have the usual external interpretation, while the object formula uses $\pi$, primitive-recursive arithmetic, and order. \src{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean}{4}{20} \src{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean}{44}{53} \src{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean}{104}{106}
+
+A decisive step occurs before the final estimate. The contraction proof improves a relative error bound on successive ranges. The tempting predicate at stage $j$ would quantify over every $n$ above a moving lower threshold. The implementation fixes a final ceiling $X$ and runs the improvement on the finite interval $2^{s_j}\le n\le X$. With $D=2^{20}q^3$ the admissible error levels are $A_j=4D\mathbin{\dot-}3j$. The last stage approaches $2^{20}q^2$. Each stage bounds scaled discrepancies of the finite Chebyshev sum on that interval. The module gives the bounded syntax of the stage predicate, identifies its formula, and calls \id{BoundedSyntaxInduction.induction} on its compiled version. The proof works uniformly in $X$. This retains the quantifier order required for an eventual bound using only the available induction axiom. \src{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/StageInduction.lean}{6}{24} \src{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/StageInduction.lean}{143}{155} \src{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/StageInduction.lean}{192}{216}
+
+A fine mesh $K=(n+1)^4$ gives a bound for a finite weighted prime-power sum $\psi_w$ over a factorial denominator $L!$. Conversion to $\pi$ gives a pair of one-sided bounds. Changing the mesh changes the weight by at most $\lfloor L!/n\rfloor$, and changing the common denominator back to $(n^2)!$ is exact. The last proof combines the two one-sided errors into the distance inequality and cancels a positive constant $5$. Its only public assumptions are the precision guard and the threshold. \src{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/PsiModulus.lean}{4}{18} \src{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/PiModulus.lean}{65}{85} \src{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean}{123}{140}
+
+\subsection{The exact status of the Riemann-hypothesis development}
+
+The name \id{RiemannIPRA.GRH} denotes a particular closed formula. The program for $A_m(y)$ multiplies factors at primes $p\le y$ and powers $p^j\le y$, with exponents supplied by a compiled polynomial root-degree program. Let $b(x)$ be the integer binary logarithm. At the literal parameters $m=d+1$, $n=t+100$ define
+\[
+ D=\big|b(A_m(2n))-2b(A_m(n))\big|,\qquad
+ L=4000(m+1)^4(1+b(2n))^2.
+\]
+The compiled excess tests $D^2\mathbin{\dot-}nL^2=0$. The standard-model theorem \id{grh_reading} says that the formula holds in the defined natural-number term model exactly when this program returns zero for all offsets $d,t$. At general $H$ the allowance uses $1000(m+1)^4(H+2)^2(1+b(2n))^2$. The specialization $H=0$ gives $L$. At the formula level the hierarchy proves the implications $\mathrm{ERH}\to\mathrm{GRH}\to\mathrm{RH}$ by specialization. The interpretation in \id{StandardReading} concerns the actual code on naturals. Relating this formulation to zeros of complex $L$-functions requires additional mathematics. \src{AnalyticNumberTheory/Riemann/Hypotheses.lean}{14}{53} \src{AnalyticNumberTheory/Riemann/StandardReading.lean}{25}{33} \src{AnalyticNumberTheory/Riemann/StandardReading.lean}{53}{69}
+
+\paragraph{A completed algebraic obligation.}
+For a monic polynomial of degree $e$ over $\mathbb F_p$, the lower coefficients are digits of a word $w<p^e$. The project proves that the sum of the degrees of accepted distinct irreducible factors satisfying the degree filter is at most $e$. The computation enumerates monic labels, tests irreducibility and divisibility, and charges a label against the current residual polynomial. A separate survival argument shows that an accepted label still divides the residual when its turn comes. The invariant that the residual degree plus the charged degree equals $e$ bounds the sum. With the input $X^m-1$ the lower word is $p-1$. The theorem \id{factor_word_bound} derives the corresponding guarded formula in three free variables from the empty context. The primality test and input size matter to the statement. For the first prime-power layer the source also gives the exact exponent $\gcd(m,p-1)$. \src{AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{6}{22} \src{AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{226}{253} \src{AnalyticNumberTheory/GRH/Arithmetic/Polynomials/RootCount.lean}{556}{560}
+
+\paragraph{An unconditional equivalence.}
+Let $k=2b(A_m(n))$ and $T=\lfloor\sqrt{nL^2}\rfloor$. The zero excess at $(d,t)$ is equivalent to the half-open integer window
+\[
+       2^{\,k\mathbin{\dot-}T}\le A_m(2n)<2^{\,k+T+1}.
+\]
+The extra $1$ in the upper exponent converts a weak bound on the floor logarithm into a strict bound on the product. Elementary estimates discharge whole ranges. The resulting \id{exact_sieve_window_equiv} is a closed iPRA proof of the equivalence between the original sentence and the sentence requiring this window only above both elementary cutoffs. The reverse implication restores the covered range by a decidable order split. The separate constructor \id{grh_of_sieve_window} accepts a uniform derivation of this remaining arithmetic estimate in two free variables. Its classical-PRA variant uses conservation for the specific quantifier-free premise. \src{AnalyticNumberTheory/GRH/Primes/Progressions/WindowEndpoint.lean}{4}{15} \src{AnalyticNumberTheory/GRH/Primes/Bounds/SieveWindowEndpoint.lean}{22}{51}
+
+\paragraph{Two analytic inequalities that would suffice.}
+Write $P(y;r)$ for the product of primes $p\le y$ satisfying $p\equiv1\bmod r$ and $F_m(y)=\prod_{r\mid m}P(y;r)^{\varphi(r)}$. The proof factors $A_m(y)$ into this first-layer product and higher layers, bounded between $1$ and
+\[
+ E_m(y)=\bigl((y^m)^{b(y)}\bigr)^{\lfloor\sqrt y\rfloor+1}.
+\]
+With $h=\lfloor\sqrt n\rfloor$, the following two inequalities suffice throughout the large range.
+\[
+ \begin{aligned}
+ 2 F_m(2n)E_m(2n)&\le F_m(n)^2\,2^{hL},\\
+ F_m(n)^2 E_m(n)^2&\le F_m(2n)\,2^{hL}.
+ \end{aligned}
+\]
+The declaration \id{grh_of_progression_bounds} takes derivations of these two guarded inequalities as Lean arguments. Internally the proof bounds the product at both cutoffs, transfers both comparisons to the compiled ratio estimates, and applies the earlier reduction. This is a theorem about constructing a derivation: supplying proofs of both arguments would give a proof of the closed sentence. \src{AnalyticNumberTheory/GRH/Primes/Progressions/ProgressionEndpoint.lean}{8}{30} \src{AnalyticNumberTheory/GRH/Primes/Progressions/ProgressionEndpoint.lean}{146}{195}
+
+\paragraph{Report acceptance and the remaining quantifiers.}
+A more specialized interface is \id{grh_of_reports_with_computed_principal}. Under the two range guards it asks for a proof, uniform in the degree and cutoff, that every eligible divisor $q$ of the modulus with $q\le\lfloor\sqrt N\rfloor$ satisfies the remaining report inputs. Those inputs include the computed principal reports and residual character reports at $N$ and $2N$. The body rebuilds the two principal certificates and the two remaining accepted reports. Supplying data for a particular $(d,t)$ has a different type. For example, the numeral endpoint proves the matrix at fixed Lean naturals $d,t$ directly if $t+100<d+1$, and otherwise consumes evidence for the relevant principal and nonprincipal characters at each cutoff. Even a collection of accepted runs on numerals does not supply the object-language proof with free parameters needed by universal introduction. The ledger explicitly records the final obligation F5 as open. Its descriptions of contour bounds, zero-free rectangles, and eventual one-sided estimates explain what mathematical work the reduction has exposed. \src{AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{538}{555} \src{AnalyticNumberTheory/GRH/Certificates/Reports/LiteralCharacterNumeralEndpoint.lean}{24}{50}
+
+\subsection{What the number-theory survey count measures}
+
+The source-claim audit compares the 106 theorem environments of one seven-chapter survey packet with these and other modules. Counting its status rows gives the following reconciliation. The scope is this survey, which reuses derivations originally written for other packets.
+\begin{center}
+\begin{tabular}{lrrr}
+\hline
+Survey chapter & Derived & Partial & Open\\ \hline
+Finite reflection and search &5&0&0\\
+Elementary number theory &22&10&0\\
+Quadratic residues and sums of squares &18&2&2\\
+Diophantine equations and approximation &16&4&0\\
+Analytic number theory &10&3&2\\
+Algebraic and combinatorial number theory &3&3&3\\
+Transcendence &1&1&1\\ \hline
+Total &75&23&8\\ \hline
+\end{tabular}
+\end{center}
+The detail matters for a review of the whole project. The introduction to \id{PROGRESS.md} gives 73 derived, 25 partial and 8 open for this packet. The dedicated \id{NUMBER-THEORY-CLAIMS.md} introduction and its individual rows agree on 75, 23 and 8. For example, the audit distinguishes the proved finite Liouville-name approximants from the open source claim for uniform polynomial separation, and distinguishes an exact sieve prime count from the partially matched inclusion--exclusion claim. The count uses the individual audit rows at the pinned revision. It measures agreement with source statements, separately from the number of Lean declarations.
+
+% ==== geometry.tex ====
+\section{Geometry, combinatorics and topology}
+\subsection{An actual axis for Desargues and Pascal}
+An integer triple represents a homogeneous point or line. A dot product equal to zero is incidence, a cross product is a proposed join or meet, and $[u\,v\,w]$ is the scalar triple product. The ability to expand these polynomials gives the identity at the heart of Desargues' theorem. It does not by itself return the coordinates of an axis. A zero cross product, for example, cannot be used as a line. The construction \id{axis} deals explicitly with this degeneracy. \src{Geometry/DesarguesInternal.lean}{8}{24}
+
+Suppose $u$ is nonzero and $[u\,v\,w]=0$. Try $u\times v$, then $u\times w$. When both vanish, try $(-u_1,u_0,0)$, then the remaining coordinate construction $(u_2,0,0)$. The object proof splits on the finite tests that justify these branches. It produces a nonzero vector orthogonal to all three inputs. The branches are coded into one total expression by numerical selectors; \id{axis_spec} proves correctness under the stated hypotheses. \src{Geometry/DesarguesInternal.lean}{153}{172} \src{Geometry/DesarguesInternal.lean}{194}{253}
+
+For triangles $abc$ and $ABC$ put $j_1=a\times A$, $j_2=b\times B$, $j_3=c\times C$. Let $X,Y,Z$ be the three corresponding side intersections. The ring identity is
+\[
+                [X\,Y\,Z]=[a\,b\,c]\,[A\,B\,C]\,[j_1\,j_2\,j_3].
+\]
+A nonzero centre orthogonal to all three $j_i$ makes the last determinant zero. If $X$ is nonzero, the preceding algorithm now constructs the axis. Conversely, a nonzero line through the three intersections gives a zero on the left. With both triangle determinants nonzero the proof can cancel them using an \emph{object} cancellation lemma. Nonzero $j_1$ permits construction of the centre by the same algorithm. The hypotheses differ in the two directions. Both the determinant computation and the recovery of a usable geometric witness are visible in the proof. \src{Geometry/DesarguesInternal.lean}{259}{303}
+
+Pascal's theorem reuses the common-kernel construction. Map the six points to the six quadratic monomials defining the Veronese matrix. If each point satisfies a specified conic equation, the vector of conic coefficients lies in the kernel of that matrix. A specified nonzero coefficient permits the cofactor identity to force its determinant to vanish. A universal determinant identity gives the collinearity of the three Pascal points. \id{pascal_axis} adds the assumption that the first Pascal point is nonzero and returns an actual common line. This extra hypothesis is precisely the input used by \id{axis_spec}. \src{Geometry/PascalInternal.lean}{96}{127} \src{Geometry/PascalInternal.lean}{128}{146}
+
+\subsection{A lattice point from a rational box certificate}
+The Minkowski development exhibits the difference between verifying a witness-producing geometric argument and producing all of its input data. A fixed membership formula $\Phi$ interprets a numerical vector in the presence of a persistent parameter. A closed theorem then binds the dimension $N$, a box list $B$, and the parameter $x$. Its assumptions include $1\le N$, acceptance of the numerical checker on $(N,B)$, inclusion of the boxes in the body in the specified guarded sense, symmetry, and midpoint closure. The checker produces the count and mesh facts needed by the finite collision argument. The projection of its extractor supplies a signed length-$N$ vector $z$ and an index $j<N$ with $z_j\ne0$. The theorem also proves that the canonical rational embedding of $z$ satisfies $\Phi$. \src{DiophantineNumberTheory/MinkowskiCertificate.lean}{43}{101} \src{DiophantineNumberTheory/MinkowskiCertificate.lean}{151}{191}
+
+For a supplied system of slab inequalities, the repository goes further. An actual program constructs doubled facets and tests the extremal values of linear forms on boxes. The resulting checker gives membership in the decoded slabs for the very vector the extractor returned. This removes inclusion and closure hypotheses a caller would otherwise have had to provide separately. The move from a general symmetric convex body and a physical lattice basis to the requisite finite certificate entails different obligations: finding a mesh, proving the content comparison, and transporting between basis and ambient coordinates. The source ledger credits the rational-box certificate theorem and the bounded collision lemma among six original theorem environments. It keeps four others, including the strict rational-polytope frontend and the full equality case, open. \src{DiophantineNumberTheory/MinkowskiSlabCertificate.lean}{224}{275} \repo{pra/Derivations/MINKOWSKI-CLAIMS.md}{1}{23}
+
+\subsection{Curvature identities and the domain of a representation}
+For the Kerr--Newman metric the library uses algebraic expressions for rational functions and represents equations of fractions by cleared polynomial equations. It works out such intermediate quantities as the Ricci components, contractions in a chosen coframe, and the Maxwell stress tensor. In \id{KerrNewmanEinstein}, for example, \id{einstein_tt}, \id{einstein_tp}, \id{einstein_pp}, \id{einstein_rr}, and \id{einstein_xx} close component equations over sixteen numerical slots for eight signed indeterminates, after the hypotheses \id{knHyps} are introduced. The final proofs call the generic polynomial-implication reflection with specialized algebraic certificates. Their physical interpretation uses the coordinate chart and the nonvanishing denominators on which the rational expressions have the asserted meaning. The precise arithmetic result is the displayed formula between the encoded components. \src{Geometry/KerrNewmanEinstein.lean}{5}{39} \src{Geometry/KerrNewmanEinstein.lean}{315}{375}
+
+There is a useful check on this style of result. The Morley and pentagonal-tiling ledgers contain polynomial implications over encoded integers. A condition such as $2u=1$ or $h^2=3$ has no integer realization. A formally correct implication with such an antecedent cannot be applied to the intended geometric configuration until its quantities are represented in an appropriate scalar system. The progress index specifically identifies this issue. At a different level, the Platonic classification proves that the three numerical equations for incidences and Euler characteristic force five choices of $(p,q)$ for $p,q\ge3$. Here the numerical theorem has genuine realizations; constructing or classifying geometric realizations is a further step. \repo{pra/Derivations/PROGRESS.md}{1304}{1313} \src{Geometry/PlatonicSolids.lean}{5}{17} \src{Geometry/PlatonicSolids.lean}{99}{111}
+
+\subsection{Two finite proofs giving the three-colour triangle Ramsey number}
+For the lower bound on $R(3,3,3)$ take the sixteen vertices to be four-bit words and colour an edge by the class of its nonzero bitwise xor. The classes are
+\[
+ \{1,8,10,12,15\},\qquad \{2,3,7,11,13\},\qquad \{4,5,6,9,14\}.
+\]
+Every edge has exactly one colour; no triangle has all three edges in the same class. The two finite table checks range over \id{Fin 16} in Lean and use \id{decide}. The module then lifts the resulting numeral identities to equations in the object theory. Because the vertex set is externally fixed, this gives a finite family of arithmetic proofs, one for any actual choice of vertices. \src{Combinatorics/RamseySixteen.lean}{30}{65}
+
+The upper bound is a different argument. The input is a family of integer terms indexed by three colours and seventeen vertices. One supplies derivations of symmetry, idempotence of the bits, zero diagonal, and the partition of each off-diagonal entry among the colours. Assume also that every monochromatic triangle product vanishes. The output of \id{ramsey333} under these premises is a derivation of any object formula, hence contradiction. This formulation explicitly refutes a triangle-free colouring. \src{Combinatorics/RamseySeventeen.lean}{423}{433}
+
+Fix a vertex and one colour. Write $x$ for its neighbourhood indicator, $M$ for its degree, and $\rho_u$ for the degrees of one of the other colours restricted to that neighbourhood. Counting triangles in the two remaining colours and summing suitable squares gives, under the triangle-free hypothesis,
+\[
+ M(M-1)(M-5)+3\sum_u\bigl(x_u(M-1-2\rho_u)\bigr)^2=0 .
+\]
+For $M\ge6$ the first summand is strictly positive and every square is nonnegative. Each of the three colour degrees is therefore at most five, yet the degrees at the chosen vertex sum to sixteen. The certificate in the final line combines these incompatible bounds. The proof uses a symbolic bit vector for a neighbourhood and avoids enumerating its six-element subsets. Reading both endpoint files also corrects a stale comment in the lower-bound file which says the upper bound was still to be assembled. \src{Combinatorics/RamseySeventeen.lean}{18}{29} \src{Combinatorics/RamseySeventeen.lean}{298}{322} \src{Combinatorics/RamseySeventeen.lean}{442}{469}
+
+Other combinatorial results use very different parameter conventions. \id{BellTouchard.touchard} takes a prime argument with proof of primality and gives $B_{n+p}\equiv B_{n+1}+B_n\pmod p$ for arbitrary index terms. The proof uses Spivey's identity, prime divisibility of interior binomial coefficients, and Fermat reduction. \id{FibonacciGcd.fib_gcd} packages strong divisibility at positive indices as a single closed arithmetic theorem. In contrast the Tur\'an module uses a fixed finite vertex set: its recursive clique-freeness conditions give the inequality $2re\le(r-1)n^2$. This is the quadratic upper estimate; the exact balanced multipartite edge count includes rounding information. \src{Combinatorics/BellTouchard.lean}{9}{22} \src{Combinatorics/BellTouchard.lean}{418}{432} \src{Combinatorics/FibonacciGcd.lean}{129}{153} \src{Combinatorics/Turan.lean}{5}{22}
+
+\subsection{Brouwer on an interval as a first crossing}
+For a grid of size $N$, freeze a sample program $g(i,x)$, with $x$ carrying its parameters. The endpoint contract $g(N,x)\le N$ ensures that the predicate $g(i,x)\le i$ holds somewhere on the grid. Search for its first occurrence $W$ using the term $(i+1)\mathbin{\dot-}g(i,x)$, which is nonzero exactly when the predicate holds. The search uses exclusive bound $N+1$ to include the last grid point. From the least-witness specification,
+\[
+  W\le N,\qquad g(W,x)\le W,\qquad j<W\ \Longrightarrow\ j<g(j,x).
+\]
+These are direct object-language statements about the same returned index. \src{Topology/BrouwerInterval.lean}{34}{65}
+
+Suppose adjacent observations satisfy $g(i,x)\le g(i+1,x)+E$ for $i<N$. If $W>0$, take $j=W-1$. Minimality gives $W\le g(j,x)$, so $W\le g(W,x)+E$; the case $W=0$ is immediate. Thus the sample residual is bounded by $E$. A separate theorem handles a later sample $g_s$ at the saved grid point. Assume $|g_s-g(W,x)|\le E'$ and both $2^{k+2}E$ and $2^{k+2}E'$ are at most $N$. Then $2^{k+1}|W-g_s|\le N$, expressed as two division-free inequalities in the code. For positive $N$ the normalized residual is at most $2^{-k-1}$. The proof of the later-stage estimate reuses the point produced at the original sampling stage. It never needs to recompute a point depending on the later observation. \src{Topology/BrouwerInterval.lean}{66}{100} \src{Topology/BrouwerIntervalMain.lean}{25}{43}
+
+The higher-dimensional module \id{ApproximateBrouwer} gives a different endpoint: a fully coloured cell with the specified mesh and sample information yields coordinatewise residual bounds. The arithmetic includes the factor $2d/(d+1)$ in the passage from pairwise estimates to a bound on a single coordinate. A proof using this module must produce the cell on the intended input and at the necessary dimension. The interval search illustrates what supplying that missing kind of input looks like in a special case. \src{Topology/ApproximateBrouwer.lean}{7}{32} \src{Topology/ApproximateBrouwer.lean}{165}{190}
+
+\subsection{Dimension, parity and sheaves}
+\id{DimensionSchema} works with coded rational cube inputs, signed rational output coordinates, and fixed programs for the numerators, denominators and continuity modulus. For a source dimension $D=d'+1$ and a fixed lower target dimension $m$, it derives the closed obstruction $\forall a\,(U\to(I(a)\to\bot))$. The forward modulus $U$ makes nearby grid samples close, with a specified evaluation error. The inverse-separation hypothesis $I(a)$ would force source points within $1/2$ whenever outputs are sufficiently close. Applied to opposite faces this gives a separated mesh, while $U$ makes the mesh locally small; the finite obstruction rules out that table. Dimensions and programs are external to the generated formula. Its quantifier over the inverse scale $a$ is internal. The last part of the file derives the corresponding two-direction obstruction for unequal positive dimensions. \src{Topology/DimensionSchema.lean}{8}{36} \src{Topology/DimensionSchema.lean}{521}{557}
+
+The crossing-parity development proves that the parity of the straddles of a chain is determined by its endpoints. A closed chain therefore has even straddle parity. The calculation applies to any numerical height-indicator body via parity and telescoping; realizing all hypotheses of a Jordan separation theorem requires additional geometry. Some finite-topology modules use a different metatheory entirely. For example \id{FiniteSheafTheory} proves that the sheaf gluing test on a finite space can be reduced to the canonical covers by least neighbourhoods. Its definitions and proofs use Lean types of sections and propositions about restrictions. A subject directory can thus contain genuine object proofs, supporting metatheorems, and independent native finite mathematics. \src{Topology/CrossingParity.lean}{7}{23} \src{Topology/FiniteSheafTheory.lean}{1}{25}
+
+
+% ==== reader.tex ====
+\section{Reading the evidence and checking a result}
+The most revealing checks start with the mathematical inputs of a theorem. In the prime number theorem, the final inputs say that a precision is positive and that the integer lies above its proved threshold. In the GRH report reduction, the extra input is a proof for an entire range of numerical parameters. In the Minkowski theorem one supplies a box certificate; its arithmetic correctness theorem computes an actual lattice point from that input. All three can call thoroughly checked arithmetic libraries. The resources a caller must still provide differ by orders of mathematical difficulty.
+
+\subsection{What the claim ledgers count}
+The progress index gives a historical scope of 155 packet entries including the original 115. Its inventory also includes rows for later developments and explanatory records. A packet is a collection of mathematical claims, sometimes accompanied by native code or plans. A single arithmetic result can serve several packets. Conversely, a single source theorem can require syntactic encodings, estimates, programs and final extensionality proofs spread over many directories. There is no sound way to divide a declaration count by a packet count to measure completion. \repo{pra/Derivations/PROGRESS.md}{1304}{1313}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}p{.21\linewidth}X@{}}
+\toprule Ledger & Unit and interpretation\\ \midrule
+FIBER & 20 theorem-style environments, plus additional assertions, implementation phases and 28 appendix targets. Includes external machine theorems as well as internal sequents.\\
+Finite demand & 17 theorem-style environments. Covers observations, backward transfer, aggregate computations, root sets and norm certificates. Individual entries identify representation and producer assumptions.\\
+Minkowski & Six theorem environments. Includes completed certificate extraction and finite pigeonhole, and incomplete geometric producers.\\
+Gamma & 62 families in the source ledger. A family may include different domains, representations and derivative orders. The completed integral identification can coexist with outstanding global claims.\\
+Number-theory survey & 106 environments, individually matched. The dedicated rows give 75 derived, 23 partial and 8 open, as tabulated in the number-theory chapter.\\
+GRH & Obligation and module ledger. The exact target, kernel-checked reductions, numeral instances and uniform analytic obligations have distinct entries.\\ \bottomrule
+\end{tabularx}\end{center}
+\repo{pra/Derivations/FIBER-CLAIMS.md}{3}{25}
+\repo{pra/Derivations/FINITE-DEMAND-CLAIMS.md}{3}{19}
+\repo{pra/Derivations/MINKOWSKI-CLAIMS.md}{3}{15}
+\repo{pra/Derivations/GAMMA-CLAIMS.md}{3}{12}
+\repo{pra/Derivations/NUMBER-THEORY-CLAIMS.md}{3}{16}
+\repo{pra/Derivations/GRH-CLAIMS.md}{3}{25}
+
+One useful consequence of exact translations is that the repository can identify a false or underspecified packet claim. For example, nested shrinking regions can give a regular name for their centres without identifying it with a proposed solution that is only known to lie in the first region. Take the proposed solutions $0$ and $1/8$, and balls centred at zero of radius $2^{-k-2}$. At stage zero both candidates are admitted; eventually the second is excluded. A claim identifying the centre name with that second solution would require membership at the later stages. The progress ledger records this counterexample. It also records why a positive gap between complex clusters still allows rational boxes at tied real coordinates to exchange lexicographic order. Both examples show why representation assumptions belong in the statement of a theorem. \repo{pra/Derivations/PROGRESS.md}{1276}{1303}
+
+\subsection{Trust and reproducibility}
+The package's axiom audit imports the mathematical umbrella, selects constants by their declaring module, and uses Lean's \id{collectAxioms} on each selected constant. It permits \id{propext}, \id{Quot.sound} and \id{Classical.choice}; an unexpected dependency such as \id{sorryAx} makes the audit fail. Individual modules also contain \id{print axioms} commands. An allowance for classical choice in the host makes sense, for example, when arranging a finite family of polynomial coefficients in the syntactic ring. The object rules still determine which derivations can inhabit $\Gamma\vdash_{\mathrm{PRAAx}}A$. An axiom audit checks dependencies, not the fidelity of a translation from a paper. It can accept a well-typed implication from an unsatisfiable premise, or a rule that still needs a difficult external proof. \src{Checks/Axioms.lean}{5}{41}
+
+This review used the pinned sources for the census, dependency walk, mathematical traces and endpoint comparisons. The commit message at this revision records tests of five changed modules, 1,884 jobs for the five targets, and axiom reports for 182 public theorems. These are the maintainer's results for that change. This report does not claim a new full Lean build at the pinned commit. Historical job totals in \id{PROGRESS.md} identify their own base revisions. The document's mathematical scope statements come from the actual declaration types, their definitions, and the line-linked proofs. \repo{pra/Derivations/PROGRESS.md}{1495}{1515}
+
+The following commands reproduce the intended kernel checks from a checkout with the pinned toolchain and dependencies. The selected library can be built without selecting the sibling GRH article as an additional target. The explicit audit command selects the audit even though it is outside the mathematical umbrella's import closure.
+\begin{verbatim}
+git clone https://github.com/VladimirReshetnikov/RH.git
+cd RH
+git checkout 98825ce552715e0932f62d0706fec59bab88826f
+lake build IPRADerivations
+lake env lean pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean
+\end{verbatim}
+For a small entry point, inspect \id{Foundations/LeastEven.lean} and its own axiom reports. For a large proof, follow the identifier used by the closing statement until the shape of the input, the output fields and the invariant are all visible. The large umbrella is convenient for a package-wide check; a direct module import is usually easier for investigating the type of one result.
+
+\subsection{A route through the source}
+\begin{enumerate}
+\item Start with the constructors in \id{ConciseIPRA.PR} and \id{ConciseIPRA.Deduction}. Read the arithmetic lemmas in \id{Core.Basic} and the proof of commutativity in \id{Core.Semiring}. Observe where an equality of Lean expressions changes into an object equation.
+\item Follow a concrete program from its bounded predicate to its final specification in \id{LeastEven}. Compare the general theorem for \id{BFm} and its induction rule. The latter explains why many later proofs can look like induction on a bounded formula.
+\item Compare an externally fixed matrix size in \id{CayleyHamiltonGeneral} with the internal dimension and returned vector in \id{MinkowskiCertificate}. It is the representation of the input that determines which uniformity has actually been achieved.
+\item Follow one analytic pipeline. For Gamma, trace a common-precision comparison through removal of rational slack to equality at two independent precisions. For polynomial roots, trace the construction from coefficient regularity and apartness to the returned observer, then inspect the Horner-value field.
+\item Finish with \id{FinalPNT.arith_pnt} and the retained-character GRH endpoint side by side. Identify every hypothesis needed to call each. This is the fastest way to understand what this library has already internalized and where the next mathematical obligation lies.
+\end{enumerate}
+
+\end{document}
