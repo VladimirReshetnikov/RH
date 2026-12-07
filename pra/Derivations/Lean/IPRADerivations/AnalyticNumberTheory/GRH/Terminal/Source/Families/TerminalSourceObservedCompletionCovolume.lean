@@ -96,7 +96,7 @@ theorem observed_source_completion_covolume (a f g : PR 2) (F c b N k r S R C z 
     have gs := name_regular _ _ _ (stage_input g (succ m) m B w hg (le_succ_self m))
     apply order_from_envelope (completionObserverF a) (multiplyF (expF f) (expF g))
       d (mixedVolumeData f g k r A y B w) two reg (multiply_fast (expF f) (expF g) V W fs gs)
-    refine .allI ?_
+    ipra_enter with [hfs := hf, hgs := hg, frs := fr, grs := gr] using [subst_input, subst_realSamples]
     let Δ := Γ.map Fm.shift
     let sh (v : PTm n) := Syn.shift v
     let p : PTm (n+1) := var 0
@@ -104,10 +104,6 @@ theorem observed_source_completion_covolume (a f g : PR 2) (F c b N k r S R C z 
     let T := mixedVolumeData f g (sh k) (sh r) (sh A) (sh y) (sh B) (sh w)
     let det := scalarDet (weightedGram unitWeight (stackedRows (sh F) X (sh c) (sh b) (sh N) (sh k))
       (sh b*sh c) (sh k) zero) (sh k)
-    have hfs : Δ ⊢[PRAAx] input f (sh A) (sh y) := by simpa only [Δ, sh, Fm.shift, Syn.shift, subst_input] using hf.shift
-    have hgs : Δ ⊢[PRAAx] input g (sh B) (sh w) := by simpa only [Δ, sh, Fm.shift, Syn.shift, subst_input] using hg.shift
-    have frs : Δ ⊢[PRAAx] realSamples f (sh y) := by simpa only [Δ, sh, Fm.shift, Syn.shift, subst_realSamples] using fr.shift
-    have grs : Δ ⊢[PRAAx] realSamples g (sh w) := by simpa only [Δ, sh, Fm.shift, Syn.shift, subst_realSamples] using gr.shift
     have capsAtClock : Δ ⊢[PRAAx] namedCohortCaps f g (sh F) X (sh c) (sh b) (sh N) (sh k) (sh r)
         (sh A) (sh y) (sh B) (sh w) := by
       simpa only [Δ, X, sh, p, Syn.shift, subst_sourceClock] using caps

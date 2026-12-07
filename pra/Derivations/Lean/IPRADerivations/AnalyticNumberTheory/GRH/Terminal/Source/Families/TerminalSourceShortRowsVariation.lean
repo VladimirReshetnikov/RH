@@ -69,7 +69,7 @@ theorem map_cell_bound (F X b N k S R r j : PTm n)
     Γ ⊢[PRAAx] bounded (cell (rightMap F X b N k) r j) (N*(S*R)) one := by
   refine bound_congr (right_map_cell F X b N k r j hr hj).eqSymm (.eqRefl _) (.eqRefl _) ?_
   refine uniform_sum_bound scalarBody N (scalarData F X r j) (S*R) one (le_refl one) ?_
-  refine .allI (.impI ?_)
+  ipra_enter [ha] with [hf' := hf, hx' := hx] using [subst_entriesBounded]
   let a : PTm (n+1) := var 0
   let Δ := lt a (Syn.shift N) :: Γ.map Fm.shift
   let F' := Syn.shift F
@@ -81,11 +81,6 @@ theorem map_cell_bound (F X b N k S R r j : PTm n)
   let R' := Syn.shift R
   let r' := Syn.shift r
   let j' := Syn.shift j
-  have hf' : Δ ⊢[PRAAx] entriesBounded F' b' N' S' := by
-    simpa only [Δ, F', b', N', S', Fm.shift, Syn.shift, subst_entriesBounded] using hf.shift.wk
-  have hx' : Δ ⊢[PRAAx] entriesBounded X' N' k' R' := by
-    simpa only [Δ, X', N', k', R', Fm.shift, Syn.shift, subst_entriesBounded] using hx.shift.wk
-  have ha : Δ ⊢[PRAAx] lt a N' := Prf.hyp0
   have f := entry_bound_at F' b' N' S' r' a hf' (Order.shift_lt hr).wk ha
   have x := entry_bound_at X' N' k' R' a j' hx' ha (Order.shift_lt hj).wk
   simpa only [Δ, a, F', X', b', N', k', S', R', r', j', Syn.shift, subst_scalarData, PTm.subst_mul,
@@ -103,7 +98,8 @@ theorem map_cell_distance (F G X Y b N k S R P C D r j : PTm n)
   refine distance_congr (right_map_cell F X b N k r j hr hj).eqSymm
     (right_map_cell G Y b N k r j hr hj).eqSymm (.eqRefl _) (.eqRefl _) ?_
   refine sum_distance scalarBody scalarBody N (scalarData F X r j) (scalarData G Y r j) (P*R+S*C) D hD ?_
-  refine .allI (.impI ?_)
+  ipra_enter [ha] with [hg' := hg, hx' := hx, hf' := hf, hy' := hy] using [subst_entriesBounded,
+    subst_entriesClose]
   let a : PTm (n+1) := var 0
   let Δ := lt a (Syn.shift N) :: Γ.map Fm.shift
   let F' := Syn.shift F
@@ -120,15 +116,6 @@ theorem map_cell_distance (F G X Y b N k S R P C D r j : PTm n)
   let D' := Syn.shift D
   let r' := Syn.shift r
   let j' := Syn.shift j
-  have hg' : Δ ⊢[PRAAx] entriesBounded G' b' N' S' := by
-    simpa only [Δ, G', b', N', S', Fm.shift, Syn.shift, subst_entriesBounded] using hg.shift.wk
-  have hx' : Δ ⊢[PRAAx] entriesBounded X' N' k' R' := by
-    simpa only [Δ, X', N', k', R', Fm.shift, Syn.shift, subst_entriesBounded] using hx.shift.wk
-  have hf' : Δ ⊢[PRAAx] entriesClose F' G' b' N' P' D' := by
-    simpa only [Δ, F', G', b', N', P', D', Fm.shift, Syn.shift, subst_entriesClose] using hf.shift.wk
-  have hy' : Δ ⊢[PRAAx] entriesClose X' Y' N' k' C' D' := by
-    simpa only [Δ, X', Y', N', k', C', D', Fm.shift, Syn.shift, subst_entriesClose] using hy.shift.wk
-  have ha : Δ ⊢[PRAAx] lt a N' := Prf.hyp0
   have d : Δ ⊢[PRAAx] le one D' := (Order.shift_one_le hD).wk
   have rBound : Δ ⊢[PRAAx] lt r' b' := (Order.shift_lt hr).wk
   have jBound : Δ ⊢[PRAAx] lt j' k' := (Order.shift_lt hj).wk

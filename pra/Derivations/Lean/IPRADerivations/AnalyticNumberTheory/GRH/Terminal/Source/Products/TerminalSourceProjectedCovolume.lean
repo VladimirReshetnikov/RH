@@ -91,7 +91,11 @@ private theorem projected_column_orders (a g K f : PR 2)
        (data (GaussianNameBounds.U (addF K g) (addData u y)) (addData u y)) (singleData k finalRadius finalData)) →
     (Γ ⊢[PRAAx] columnOrders (normName (tables a')) f F c b N k S r v z' finalRadius finalData) := by
   intro a' z' r v d bounds variation finite terminal
-  refine .allI (.impI ?_)
+  ipra_enter [column] with [hg₁ := hg, gr₁ := gr, Kr₁ := Kr, charge₁ := charge,
+    last := terminal] using [subst_realOrder, GaussianPositiveRationalLogarithm.subst_data,
+    TerminalSourceProjectedCoordinates.subst_projectionFactor, PTm.subst_succ, PTm.subst_zero,
+    GaussianRadiusExponentialName.subst_data, subst_singleData, GaussianNameBounds.subst_U,
+    GaussianNameArithmetic.subst_addData]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh k) :: Γ.map Fm.shift
   let j : PTm (n+1) := var 0
@@ -101,19 +105,8 @@ private theorem projected_column_orders (a g K f : PR 2)
   let clock₁ := sourceClock (sh b) (sh c) (sh N) (sh k) (sh S) r₁ v₁
   let d₁ := sourceData (sh F) (sh c) (sh b) (sh N) (sh k) (sh S) r₁ v₁ z₁ j
   let norm := normName (tables a')
-  have column : Δ ⊢[PRAAx] lt j (sh k) := Prf.hyp0
   have hb₁ : Δ ⊢[PRAAx] le one (sh b) := (Order.shift_one_le hb).wk
-  have hg₁ : Δ ⊢[PRAAx] input g (sh radius) (sh y) := by
-    simpa [Δ, sh, Fm.shift, Syn.shift] using hg.shift.wk
-  have gr₁ : Δ ⊢[PRAAx] realSamples g (sh y) := by
-    simpa [Δ, sh, Fm.shift, Syn.shift] using gr.shift.wk
   have hK₁ : Δ ⊢[PRAAx] pointCN K (sh u) := (GaussianEuclideanDistanceName.shift_pointCN hK).wk
-  have Kr₁ : Δ ⊢[PRAAx] realSamples K (sh u) := by
-    simpa [Δ, sh, Fm.shift, Syn.shift] using Kr.shift.wk
-  have charge₁ : Δ ⊢[PRAAx] realOrder logarithm K
-        (GaussianPositiveRationalLogarithm.data (projectionFactor (sh c) (sh q)) one) (sh u) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_realOrder, GaussianPositiveRationalLogarithm.subst_data,
-      TerminalSourceProjectedCoordinates.subst_projectionFactor, PTm.subst_succ, PTm.subst_zero] using charge.shift.wk
   have observed := source_norm_observations a' zero F c b N k S r v z' hb bounds variation
   have reg : Δ ⊢[PRAAx] pointCN norm d₁ := by
     simpa only [Δ, norm, j, d₁, r₁, v₁, z₁, sh, r, v, z', Syn.shift, PTm.subst_add, PTm.subst_mul,
@@ -139,11 +132,6 @@ private theorem projected_column_orders (a g K f : PR 2)
   have first := source_projection_charged_order norm g K (sh F) (sh c) (sh b) (sh N) (sh k) (sh q)
     j (sh radius) d₁ (sh y) (sh E) (sh u) P (Order.shift_one_le hc).wk (Order.shift_one_le hq).wk
     column reg hg₁ gr₁ hK₁ Kr₁ read fin charge₁
-  have last : Δ ⊢[PRAAx] realOrder (exponential (addF K g)) (expF f)
-      (data (GaussianNameBounds.U (addF K g) (addData (sh u) (sh y))) (addData (sh u) (sh y)))
-      (singleData (sh k) (sh finalRadius) (sh finalData)) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_realOrder, GaussianRadiusExponentialName.subst_data, subst_singleData,
-      GaussianNameBounds.subst_U, GaussianNameArithmetic.subst_addData] using terminal.shift.wk
   simpa only [columnOrders, Δ, norm, j, d₁, r₁, v₁, z₁, sh, r, v, z', Syn.shift, PTm.subst_add, PTm.subst_mul,
     TerminalSourceProjectedCoordinateVariation.subst_projectionObserverData] using order_trans _ _ _ _ _ _ first last
 

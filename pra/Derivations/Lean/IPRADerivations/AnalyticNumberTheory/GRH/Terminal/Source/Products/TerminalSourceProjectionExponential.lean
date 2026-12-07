@@ -45,10 +45,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem add_real (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] realSamples f x) (hg : Γ ⊢[PRAAx] realSamples g y) :
     Γ ⊢[PRAAx] realSamples (addF f g) (addData x y) := by
-  refine .allI ?_
+  ipra_enter with [hF := hf, hG := hg]
   let Δ := Γ.map Fm.shift
-  have hF : Δ ⊢[PRAAx] realSamples f (Syn.shift x) := by simpa [Fm.shift, Syn.shift, Δ] using hf.shift
-  have hG : Δ ⊢[PRAAx] realSamples g (Syn.shift y) := by simpa [Fm.shift, Syn.shift, Δ] using hg.shift
   simpa [realSamples, Syn.shift, Δ] using
     GaussianRealExponentialPositiveIncrement.sum_real_at f g (var 0) (Syn.shift x) (Syn.shift y) hF hG
 

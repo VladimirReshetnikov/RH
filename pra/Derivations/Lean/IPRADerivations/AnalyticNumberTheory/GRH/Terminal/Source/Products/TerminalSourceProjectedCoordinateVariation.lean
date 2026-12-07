@@ -125,12 +125,9 @@ private theorem projected_class_bounded (P c N k q R p : PTm n)
 theorem projected_coordinates_bounded (P c N k q R : PTm n)
     (h : Γ ⊢[PRAAx] projectionPacketBounds P c N k q R) :
     Γ ⊢[PRAAx] classEntriesBounded (projectedCoordinates P c N k q) c N k (q*(R*q)) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hp] with [h' := h] using [subst_projectionPacketBounds]
   let sh (v : PTm n) := Syn.shift v
   let Δ := lt (var 0) (sh c) :: Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] projectionPacketBounds (sh P) (sh c) (sh N) (sh k) (sh q) (sh R) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_projectionPacketBounds] using h.shift.wk
-  have hp : Δ ⊢[PRAAx] lt (var 0) (sh c) := Prf.hyp0
   simpa only [Δ, sh, Syn.shift, subst_projectedCoordinates, PTm.subst_mul] using
     projected_class_bounded (sh P) (sh c) (sh N) (sh k) (sh q) (sh R) (var 0)
       (packet_class_bounds _ _ _ _ _ _ _ h' hp) hp
@@ -173,17 +170,11 @@ theorem projected_coordinates_close (P Q c N k q R A B D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hP : Γ ⊢[PRAAx] projectionPacketBounds P c N k q R)
     (hQ : Γ ⊢[PRAAx] projectionPacketBounds Q c N k q R) (h : Γ ⊢[PRAAx] projectionPacketDistances P Q c N k q A B D) :
     Γ ⊢[PRAAx] classEntriesClose (projectedCoordinates P c N k q) (projectedCoordinates Q c N k q) c N k (q*(A*q+R*B)) D := by
-  refine .allI (.impI ?_)
+  ipra_enter [hp] with [hP' := hP, hQ' := hQ, h' := h] using [subst_projectionPacketBounds,
+    subst_projectionPacketDistances]
   let sh (v : PTm n) := Syn.shift v
   let Δ := lt (var 0) (sh c) :: Γ.map Fm.shift
   have d : Δ ⊢[PRAAx] le one (sh D) := (Order.shift_one_le hD).wk
-  have hP' : Δ ⊢[PRAAx] projectionPacketBounds (sh P) (sh c) (sh N) (sh k) (sh q) (sh R) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_projectionPacketBounds] using hP.shift.wk
-  have hQ' : Δ ⊢[PRAAx] projectionPacketBounds (sh Q) (sh c) (sh N) (sh k) (sh q) (sh R) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_projectionPacketBounds] using hQ.shift.wk
-  have h' : Δ ⊢[PRAAx] projectionPacketDistances (sh P) (sh Q) (sh c) (sh N) (sh k) (sh q) (sh A) (sh B) (sh D) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_projectionPacketDistances] using h.shift.wk
-  have hp : Δ ⊢[PRAAx] lt (var 0) (sh c) := Prf.hyp0
   simpa only [Δ, sh, Syn.shift, subst_projectedCoordinates, PTm.subst_mul, PTm.subst_add] using
     projected_class_close (sh P) (sh Q) (sh c) (sh N) (sh k) (sh q) (sh R) (sh A) (sh B) (sh D) (var 0) d
       (packet_class_bounds _ _ _ _ _ _ _ hP' hp) (packet_class_bounds _ _ _ _ _ _ _ hQ' hp)

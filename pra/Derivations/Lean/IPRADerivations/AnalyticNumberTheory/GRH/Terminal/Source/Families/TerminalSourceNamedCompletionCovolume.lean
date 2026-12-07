@@ -85,17 +85,11 @@ theorem named_source_completion_covolume (f g : PR 2) (F X c b N k r R y S z : P
   have gs := name_regular _ _ _ (stage_input g (succ m) m S z hg (le_succ_self m))
   apply order_from_envelope _ _ d (mixedVolumeData f g k r R y S z) (sampleBudget r m R S)
     (constant_regular _) (multiply_fast (expF f) (expF g) V W fs gs)
-  refine .allI ?_
+  ipra_enter with [hfr := hf, hgr := hg, frr := fr, grr := gr, paid := rows] using [subst_input,
+    subst_realSamples, subst_namedCohortCaps]
   let Δ := Γ.map Fm.shift
   let sh (v : PTm n) := Syn.shift v
   let p : PTm (n+1) := var 0
-  have hfr : Δ ⊢[PRAAx] input f (sh R) (sh y) := by simpa only [Δ, sh, Fm.shift, Syn.shift, subst_input] using hf.shift
-  have hgr : Δ ⊢[PRAAx] input g (sh S) (sh z) := by simpa only [Δ, sh, Fm.shift, Syn.shift, subst_input] using hg.shift
-  have frr : Δ ⊢[PRAAx] realSamples f (sh y) := by simpa only [Δ, sh, Fm.shift, Syn.shift, subst_realSamples] using fr.shift
-  have grr : Δ ⊢[PRAAx] realSamples g (sh z) := by simpa only [Δ, sh, Fm.shift, Syn.shift, subst_realSamples] using gr.shift
-  have paid : Δ ⊢[PRAAx] namedCohortCaps f g (sh F) (sh X) (sh c) (sh b) (sh N) (sh k) (sh r)
-      (sh R) (sh y) (sh S) (sh z) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_namedCohortCaps] using rows.shift
   simpa only [d, m, Δ, sh, p, Syn.shift, subst_scalarDet, subst_weightedGram, subst_stackedRows,
     PTm.subst_mul, PTm.subst_monus, PTm.subst_zero, subst_mixedVolumeData, subst_sampleBudget] using
     completion_envelope_at f g p (sh F) (sh X) (sh c) (sh b) (sh N) (sh k) (sh r) (sh R) (sh y) (sh S) (sh z)

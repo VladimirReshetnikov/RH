@@ -95,13 +95,9 @@ theorem marked_trace_laws (D P C i R p w u : PTm k)
     (layout : Γ ⊢[PRAAx] sourceRowLayout (entry (diagramPolynomials D P (columnCount p) C) i) R p w u) :
     Γ ⊢[PRAAx] markingTraceLaws D P C i p w u := by
   unfold markingTraceLaws
-  refine .allI ?_
+  ipra_enter with [layout' := layout] using [subst_sourceRowLayout, subst_diagramPolynomials, subst_entry,
+    TerminalBorderingColumns.subst_columnCount]
   have hi' := Order.shift_lt hi
-  have layout' : Γ.map Fm.shift ⊢[PRAAx] sourceRowLayout
-      (entry (diagramPolynomials (Syn.shift D) (Syn.shift P) (columnCount (Syn.shift p)) (Syn.shift C)) (Syn.shift i))
-      (Syn.shift R) (Syn.shift p) (Syn.shift w) (Syn.shift u) := by
-    simpa only [Fm.shift, Syn.shift, subst_sourceRowLayout, subst_diagramPolynomials, subst_entry,
-      TerminalBorderingColumns.subst_columnCount] using layout.shift
   refine .andI (.impI (.impI ?_)) (.impI ?_)
   · exact marked_degree_top_choices (Syn.shift D) (Syn.shift P) (Syn.shift C) (Syn.shift i) (Syn.shift R)
       (Syn.shift p) (Syn.shift w) (Syn.shift u) (var 0) hi'.wk.wk Prf.hyp0.wk layout'.wk.wk Prf.hyp0
