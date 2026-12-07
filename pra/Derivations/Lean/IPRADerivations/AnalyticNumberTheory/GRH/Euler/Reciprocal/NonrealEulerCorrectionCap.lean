@@ -247,9 +247,7 @@ theorem correction_cap (q m o r p A a b den s : PTm n)
     let B := table p q m o a b zero zero den
     let C := table p q m (squareIndex q o) a b zero zero den
     Γ ⊢[PRAAx] bounded (eulerCombination (correction Q A) (correction Q B) (correction Q C)) (num 3) two := by
-  let Q := q*m
-  let B := table p q m o a b zero zero den
-  let C := table p q m (squareIndex q o) a b zero zero den
+  intro Q B C
   let E : PTm n := localBudget cyclicProductBudget
   apply correction_cap_of_rows Q A B C (unit s) E (unit_positive s) hPay
   unfold correctionRows

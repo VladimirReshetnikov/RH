@@ -168,8 +168,7 @@ theorem retained_anchor_row_distance (q b c K p a i : PTm n)
         (CorrectedCharacterScheduledTail.tableData T q K p a one zero zero one))
       (qmul (entry T (rem (succ i) q)) (inversePower a (succ i)))
       (pw (num 3) (num 8)) (unit K) := by
-  let P := entry (block q) b
-  let T := valueTable (sndT P) q (fstT P) c
+  intro P T
   let r := rem (succ i) q
   have row : Γ ⊢[PRAAx] bounded (entry T r) (pw (num 3) (num 8)) one := by
     simpa only [row_body_at] using row_radius_at rowBody _ _ _ _ r
@@ -198,8 +197,7 @@ theorem raw_against_fold (N q b c K p a : PTm n)
       (CorrectedCharacterScheduledTail.rawFiniteValue N (sndT P) q (fstT P) c K p a one zero zero one)
       (RetainedTaylorAnchorFold.fold T N q a)
       (N*pw (num 3) (num 8)) (unit K) := by
-  let P := entry (block q) b
-  let T := valueTable (sndT P) q (fstT P) c
+  intro P T
   let x := CorrectedCharacterScheduledTail.tableData T q K p a one zero zero one
   let y := RetainedTaylorAnchorFold.data T q a
   refine GaussianRationalRiemannRefinement.sum_distance CorrectedCharacterWeightedTail.body

@@ -128,8 +128,7 @@ theorem shared_orbit_charge_bound_of_center_at_precision (C d B D k : PTm n)
     let a := level D d
     let T := precision D d (coefficientCap C d) k
     Γ ⊢[PRAAx] rationalLE (fstT (orbitMean a T C)) (add B (fraction one (unit k))) := by
-  let a := level D d
-  let T := precision D d (coefficientCap C d) k
+  intro a T
   let x := orbitMean a T C
   let c := evaluate C qzero
   let U := unit k

@@ -56,7 +56,6 @@ abbrev remAt (p d K D A u : PTm k) : PTm k := app divF (Fin.cases u (five p d K 
 theorem subst_remAt {m : Nat} (σ : Fin k → PTm m) (p d K D A u : PTm k) :
     Syn.subst σ (remAt p d K D A u) =
       remAt (Syn.subst σ p) (Syn.subst σ d) (Syn.subst σ K) (Syn.subst σ D) (Syn.subst σ A) (Syn.subst σ u) := by
-  show Syn.subst σ (app divF _) = app divF _
   rw [ConciseIPRA.PTm.subst_app]
   congr 1
   funext i
@@ -121,7 +120,7 @@ theorem rem_high_zero (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) 
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift K) ⟶ P.subst (Syn.repl (succ (var 0))) := by
     simp only [P, R, sh, subst_remAt, coef, rem, quo, pw, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt,
-      subst_ap2, ConciseIPRA.PTm.subst_zero, PTm.subst_add, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
+      subst_ap2, ConciseIPRA.PTm.subst_zero, PTm.subst_add, PTm.subst_monus, 
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     ipra_enter [hin, hjlo, hjN] with [hpΔ := hps.wk]
     let Δ : List (Fm PTm (k + 1)) :=

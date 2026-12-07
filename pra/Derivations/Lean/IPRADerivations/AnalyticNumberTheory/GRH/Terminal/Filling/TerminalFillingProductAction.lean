@@ -816,8 +816,7 @@ theorem compact_identity_minor_at (F d i k : PTm n)
     let u := Foundations.RuntimePermutationWords.digit m w k
     Γ ⊢[PRAAx] inst2 (choiceBody identityFillingTerm) k (choiceData m w F) ≐
       identityMinor (scalarFields (fstT c) 2) (digitRows (dimension c) (height c) u) (height c) := by
-  let m := fillingRadix F d
-  let w := retainedFillingWord F d i
+  intro m w
   have read := choice_body_at (Γ := Γ) identityFillingTerm m w F k
   rw [identity_at] at read
   exact read.eqTrans (select_one _ _ _ (retained_bit_one F d i k hi hk))
@@ -831,8 +830,7 @@ theorem compact_right_minor_at (F d i k : PTm n)
     Γ ⊢[PRAAx] inst2 (choiceBody rightFillingTerm) k (choiceData m w F) ≐
       scalarDet (minorTable (scalarFields (fstT c) 1) (digitRows (dimension c) (height c) u)
         (scalarFields (fstT c) 3) (dimension c) (height c)) (height c) := by
-  let m := fillingRadix F d
-  let w := retainedFillingWord F d i
+  intro m w
   have read := choice_body_at (Γ := Γ) rightFillingTerm m w F k
   rw [right_at] at read
   exact read.eqTrans (select_one _ _ _ (retained_bit_one F d i k hi hk))

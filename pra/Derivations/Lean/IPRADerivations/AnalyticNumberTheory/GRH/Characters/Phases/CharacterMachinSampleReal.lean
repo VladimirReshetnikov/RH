@@ -79,7 +79,6 @@ private theorem arctan_term_axis (b i : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] axis (arctanTerm b i) := by
   unfold arctanTerm
   apply real_point_axis
-  change Γ ⊢[PRAAx] le one (succ (two*i)*pw b (succ (two*i)))
   exact positive_product _ _ (Common.one_le_succ _) (power_positive _ _ hb)
 
 theorem arctan_sample_axis (b p : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
@@ -131,7 +130,6 @@ private theorem arctan_term_zero (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
       ipra_simps
       ring
     · simp only [a,native,eval_im_code]
-  change Γ ⊢[PRAAx] ofGaussian a d ≐ ofGaussian (native (ZT.ofNat one)) b
   exact cleared_input_exact _ _ _ (ofGaussian_canonical _ _ hD) hb
     (represents_congr (.eqRefl _) eq hd (ofGaussian_represents _ _ hD))
 
@@ -164,8 +162,6 @@ private theorem split_at_first (p : PTm n) :
     (sum_index_congr arctanBody (by ipra_ring) (.eqRefl b)).eqTrans (prefix_split b one (p+num 4))
   have terms := (qmul_congr (.eqRefl a) split).eqTrans (qmul_add a (arctanSample b one) u)
   refine (piSample_eq_machin p).eqTrans ?_
-  change Γ ⊢[PRAAx] qadd (qmul a (arctanSample b (p+num 5))) (qmul negativeFour v) ≐
-    qadd center (qadd (qmul a u) (qmul negativeFour v))
   exact (qadd_congr terms (.eqRefl _)).eqTrans
     ((qadd_associative _ _ _).eqTrans (qadd_congr weighted_first_sample (.eqRefl _)))
 

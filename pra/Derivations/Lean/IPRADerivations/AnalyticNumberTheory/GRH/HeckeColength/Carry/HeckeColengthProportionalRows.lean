@@ -94,8 +94,7 @@ private theorem copied_factor_scale (q T D K A m r p s c : PTm k)
     let a := inst2 factorBody c (factorData A m w)
     let b := inst2 factorBody c (factorData (copyResidueRow A m r p) m w)
     Γ ⊢[PRAAx] (((c ≐ j) ⟶ a ≐ productVector q T D K b) ⋏ (neg (c ≐ j) ⟶ a ≐ b)) := by
-  let w := wordCode m s
-  let j := preimage m w r
+  intro w j
   let i := digit m w c
   let B := copyResidueRow A m r p
   have valid := (checker_reflection m w).iffMpr (retained_valid m s hs)

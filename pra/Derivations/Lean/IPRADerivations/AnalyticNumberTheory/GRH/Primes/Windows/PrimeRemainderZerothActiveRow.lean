@@ -179,8 +179,7 @@ theorem active_hinge_against_entries (data : Observation) (r i x : PTm n)
       change Γ ⊢[PRAAx] Y false ≐ PrimeRemainderNegativeEntry.negativeWeight (crossing h y)
         (scalarAt (packedGrid data.grid).denominator y)
         (pw (scalarAt (packedGrid data.grid).scale y) (num 3)) (scalarAt p y) at raw
-      rw [packed_denominator_at, packed_scale_at, p_read] at raw
-      exact raw
+      rwa [packed_denominator_at, packed_scale_at, p_read] at raw
     exact (entry_mask true data i x hi active hSampleOrder).eqTrans weight.eqSymm
   have hU : Γ ⊢[PRAAx] le one U := unit_positive r
   have drop (positive : Bool) : Γ ⊢[PRAAx] distanceBounded (qsub (Y positive) (T positive)) (Y positive) one U := by

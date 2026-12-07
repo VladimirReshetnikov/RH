@@ -76,8 +76,7 @@ private theorem cell_bound (C M S₀ U A x j B N D E : PTm n) (left horizontal :
     let P := A*S₀
     Γ ⊢[PRAAx] distanceBounded (closureCell C M (point x Q j (A*U)) (differential Q horizontal) left)
       qzero (B*E) ((P*D)*N) := by
-  let Q := A*chartDenominator M S₀ left
-  let P := A*S₀
+  intro Q P
   let K := chartDilation M left
   let w := point x Q j (A*U)
   let z := physicalArgument M w left
@@ -118,10 +117,7 @@ theorem horizontal_cell_bound_with_denominator (C J M S₀ U A x B N : PTm n) (l
     let V := A*U
     let j := if top then zero+two*V else zero
     Γ ⊢[PRAAx] distanceBounded (ap3 (rowF left true) x j (closureData C M Q V)) qzero (B*P) ((V*V)*N) := by
-  let Q := A*chartDenominator M S₀ left
-  let P := A*S₀
-  let V := A*U
-  let j := if top then zero+two*V else zero
+  intro Q P V j
   have hp := positive_product _ _ hA hS₀
   have hv := positive_product _ _ hA hU
   have hPP := positive_product _ _ hp hp

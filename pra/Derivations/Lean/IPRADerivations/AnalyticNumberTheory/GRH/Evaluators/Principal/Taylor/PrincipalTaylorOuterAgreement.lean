@@ -55,10 +55,7 @@ private theorem raw_against_paid_prefix (q J s k H B a b tpos tneg den : PTm n)
     let z := centeredQuery J a b tpos tneg den
     Γ ⊢[PRAAx] distanceBounded (rawCorrected H q K P a b tpos tneg den A z)
       (evaluate (table q H (commonClock q J k) A (pred (termCountFor q J k))) z) (prefixCost A) (unit s) := by
-  let A := anchor J
-  let P := inputPrecision s H
-  let K := samplingClock q J k B P b
-  let z := centeredQuery J a b tpos tneg den
+  intro A P K z
   let j := commonClock q J k
   let M := termCountFor q J k
   let d := pred M

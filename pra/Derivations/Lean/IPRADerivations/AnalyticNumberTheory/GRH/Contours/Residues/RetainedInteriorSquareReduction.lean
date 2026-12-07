@@ -129,9 +129,7 @@ private theorem horizontal_pair (J S L U r K c j : PTm n)
     Γ ⊢[PRAAx] qsub (inst2 (segmentBody horizontalF) j (segmentData X Y z))
       (inst2 (segmentBody horizontalF) j (segmentData X (Y+two*K) z)) ≐
       inst2 incrementBody j (incrementData K c) := by
-  let X := squareLower K (centerX J S r)
-  let Y := squareLower K (centerY S U r)
-  let z := squareData J S U r K c
+  intro X Y z
   have bot := (segment_at (Γ := Γ) horizontalF X Y z j).eqTrans
     ((congrAp3 horizontalF (.eqRefl _) (add_zero Y).eqSymm (.eqRefl _)).eqTrans
       ((horizontal_square_at J S L U r K j zero c hS hK hi (.orI₁ (.eqRefl _))).eqTrans (bottom_cell K j c hK)))
@@ -148,9 +146,7 @@ private theorem vertical_pair (J S L U r K c j : PTm n)
     Γ ⊢[PRAAx] qsub (inst2 (segmentBody verticalF) j (segmentData Y (X+two*K) z))
       (inst2 (segmentBody verticalF) j (segmentData Y X z)) ≐
       inst2 incrementBody j (incrementData K c) := by
-  let X := squareLower K (centerX J S r)
-  let Y := squareLower K (centerY S U r)
-  let z := squareData J S U r K c
+  intro X Y z
   have right := (segment_at (Γ := Γ) verticalF Y (X+two*K) z j).eqTrans
     ((vertical_square_at J S L U r K (two*K) j c hS hK hi (.orI₂ (.eqRefl _))).eqTrans (right_cell K j c hK))
   have left := (segment_at (Γ := Γ) verticalF Y X z j).eqTrans
@@ -206,7 +202,6 @@ theorem central_square_reduction (J S L U r K c : PTm n)
   have vr : Γ ⊢[PRAAx] differenceRows v₀ v₀ incrementBody N wr wl h := by
     ipra_enter [hin] with [guard := hi] using [subst_strictInterior]
     let s (t : PTm n) := Syn.shift t
-    let Δ := lt (var 0) (s N) :: Γ.map Fm.shift
     simpa [X,Y,z,N,wr,wl,h,s,v₀,Syn.shift] using
       vertical_pair (s J) (s S) (s L) (s U) (s r) (s K) (s c) (var 0)
         (Order.shift_one_le hS).wk (Order.shift_one_le hK).wk guard

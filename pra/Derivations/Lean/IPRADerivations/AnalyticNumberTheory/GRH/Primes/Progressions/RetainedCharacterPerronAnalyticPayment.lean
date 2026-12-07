@@ -102,10 +102,7 @@ theorem report_pair_analytic_payment_of_principal (N q D T₁ T₂ k₁ k₂ : P
     let B := two*E₂*E₁
     let T := num 39467*reportScale N+num 4*T₁+two*T₂
     Γ ⊢[PRAAx] le (A*F) (B*(succ (count q)*(T*U))) := by
-  let X := two*N
-  let F := fact (harmonicDyadicHorizon X D)
-  let U := harmonicUnit X D
-  let L := reportLT N
+  intro X F U L
   let b := succ (blog X)
   let S := reportScale N
   let h := reportHT N
@@ -200,8 +197,7 @@ theorem report_row_reserves_fit (N : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N) 
     let P₂ := two*S₂+num 3
     let W := num 18*reportScale N
     Γ ⊢[PRAAx] le (num 4*P₁+two*P₂+two*W+W+one) (num 6033*reportScale N) := by
-  let X := two*N
-  let L := reportLT N
+  intro X L
   let b := succ (blog X)
   let S := reportScale N
   let S₁ := succ (isqrt N)*(L*L)

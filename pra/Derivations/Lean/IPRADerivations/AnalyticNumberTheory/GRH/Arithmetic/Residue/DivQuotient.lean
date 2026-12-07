@@ -57,14 +57,12 @@ theorem shf_fullWord (p d D : PTm k) :
 theorem shift_two_le {p : PTm k} (h : Γ ⊢[PRAAx] le (num 2) p) :
     Γ.map Fm.shift ⊢[PRAAx] le (num 2) (Syn.shift p) := by
   have h' := Order.shift_le h
-  rw [show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]] at h'
-  exact h'
+  rwa [show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]] at h'
 
 theorem shift_lt_pw {D p d : PTm k} (h : Γ ⊢[PRAAx] lt D (pw p d)) :
     Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift D) (pw (Syn.shift p) (Syn.shift d)) := by
   have h' := Order.shift_lt h
-  rw [shf_pw] at h'
-  exact h'
+  rwa [shf_pw] at h'
 
 theorem remAt_congr {p p' d d' K K' D D' A A' u u' : PTm k} (hp : Γ ⊢[PRAAx] p ≐ p')
     (hd : Γ ⊢[PRAAx] d ≐ d') (hK : Γ ⊢[PRAAx] K ≐ K') (hD : Γ ⊢[PRAAx] D ≐ D') (hA : Γ ⊢[PRAAx] A ≐ A')

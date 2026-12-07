@@ -76,9 +76,7 @@ private theorem weighted_sum_bound_at_radius (a T X z b : PTm n)
     let N := sampleCount a
     let C : PTm n := embed (fraction (two*(succ b*succ b)) one)
     Γ ⊢[PRAAx] boundBy (sum weightedBody N (weightedData S X z)) (qmul C (sum weightBody N X)) := by
-  let S := samples a T
-  let N := sampleCount a
-  let C : PTm n := embed (fraction (two*(succ b*succ b)) one)
+  intro S N C
   have rows : Γ ⊢[PRAAx] rowBounds weightedBody (multiplyBody weightBody) N
       (weightedData S X z) (pairT C X) := by
     ipra_enter [hin] with [vz := hz] using [subst_bounded, PTm.subst_succ]

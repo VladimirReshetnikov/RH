@@ -83,9 +83,7 @@ theorem two_cutoff_payment (s y h₁ h₂ q D A B T₁ T₂ T : PTm n)
     let C := succ (count q)
     Γ ⊢[PRAAx] le (twoCutoffError s y h₁ h₂ q D r A B*F)
       ((aggregateDenominator s X D r*B)*(C*(T*harmonicUnit X D))) := by
-  let X := two*y
-  let r := orthogonalityClock y D
-  let F := fact (harmonicDyadicHorizon X D)
+  intro X r F
   let U := harmonicUnit X D
   let C := succ (count q)
   let N := finiteRowsNumerator s y h₁ h₂ q D

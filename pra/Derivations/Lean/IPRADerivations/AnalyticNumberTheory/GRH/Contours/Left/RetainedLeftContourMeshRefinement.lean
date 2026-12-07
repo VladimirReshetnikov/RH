@@ -108,8 +108,7 @@ private theorem contribution_exact (p y h J S L U R i : PTm n) :
     let W := weightRows p y h S L U
     Γ ⊢[PRAAx] rootContribution R V W (two*U) i ≐
       qmul (contourStep S) (sum cellBody (two*U) (cellData p y h J S L U (entry R i))) := by
-  let V := queryRows J S L U
-  let W := weightRows p y h S L U
+  intro V W
   let X := cellData p y h J S L U (entry R i)
   let M := two*U
   refine (GaussianRationalFiniteSum.sum_congr_bounded (columnBody rootCell) (multiplyBody cellBody) M
@@ -171,7 +170,6 @@ private theorem cell_distance (p y h J S L U K H r j A B : PTm n)
   let u := reciprocal (qsub (centered J (K*L) (K*S) j (K*U)) r)
   let v := reciprocal (qsub (centered J L S (quo j K) U) r)
   let E := cellDenominator p S A
-  let C := num 12*phaseBudget y h
   let D := errorDenominator p S
   let P := B*B*unit p*unit p
   let X := kernelCost p y h S H
@@ -321,8 +319,7 @@ theorem left_quotient_refines (p y h q ordinal J k S L U K H A B : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (quotientSample p y h q ordinal J k (K*S) (K*L) (K*U)) (quotientSample p y h q ordinal J k S L U)
       (length R*((two*U)*cellCost p y h S H A B)) (S*cellDenominator p S A) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
+  intro T R
   have d := fold_distance p y h J S L U K H R A B hy hh hS hK hL hq hU hylog hYlog hA hB hg
   have hc := left_denominator_guard q ordinal J k S L U A B hS hA hB hs hg
   have hf := left_denominator_guard q ordinal J k (K*S) (K*L) (K*U) A B

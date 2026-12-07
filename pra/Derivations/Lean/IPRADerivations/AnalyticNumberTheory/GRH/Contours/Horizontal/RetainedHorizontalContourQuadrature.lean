@@ -102,8 +102,6 @@ theorem sampled_horizontal_error (p y h S L a b : PTm n) (e : Fin n → ℕ)
         have phase' : ‖(δ : ℂ)*smoothingKernel (termValue y e) Y (termValue h e) ⟨x j,T⟩-
             readGaussian (rowWeight p y h (L+num j) S a b) e‖ ≤ E := by
           simpa only [δ,T,x,l,s,E,Y,Nat.cast_add] using phase
-        change ‖(δ : ℂ)*(smoothingKernel (termValue y e) Y (termValue h e) ⟨x j,T⟩*g (x j))-
-          readGaussian (rowWeight p y h (L+num j) S a b) e*g (x j)‖ ≤ E*B
         rw [← _root_.mul_assoc,← sub_mul,norm_mul]
         exact mul_le_mul phase' (hBound (x j) hm) (norm_nonneg _) (by positivity)
       _ = _ := by rw [Finset.sum_const,Finset.card_range,nsmul_eq_mul]; ring

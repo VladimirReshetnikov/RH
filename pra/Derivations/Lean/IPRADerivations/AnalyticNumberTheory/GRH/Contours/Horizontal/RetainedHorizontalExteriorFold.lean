@@ -306,9 +306,7 @@ theorem horizontal_exterior_fold_of_chart_caps
     let B := RetainedHorizontalContourFold.weightRows p y h S L tpos tneg
     let M := rowCount S L
     Γ ⊢[PRAAx] bounded (exteriorFold J R a V B M top) (M*(K*A)) (D*E) := by
-  let V := queryRows J S L tpos tneg
-  let B := RetainedHorizontalContourFold.weightRows p y h S L tpos tneg
-  let M := rowCount S L
+  intro V B M
   refine exterior_fold_of_row_caps J R a V B M K D A E top hD hE weights (.allI (.impI ?_))
   let sh (t : PTm n) := Syn.shift t
   let j : PTm (n+1) := var 0

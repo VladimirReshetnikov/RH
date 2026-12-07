@@ -248,8 +248,7 @@ theorem sampled_quotient (s q Q ordinal a b tpos tneg den R stride : PTm n)
       (ap2 rawF s (RawCharacterStridedName.data Q (changedIndex q Q ordinal) a b tpos tneg den R stride))
       (qmul (ap2 rawF s (RawCharacterStridedName.data q ordinal a b tpos tneg den R stride)) (chainProduct q m Z))
       (budget q m ordinal a b tpos tneg den R stride) (unit s) := by
-  let m := quo Q q
-  let Z := ChangedLevelNamedFactorTable.table s q m ordinal a b tpos tneg den
+  intro m Z
   let x := data q m ordinal a b tpos tneg den R stride
   let y := ChangedLevelPrimeProduct.chainData q m Z
   have hq := Common.pos_of_one_le h.andE₁

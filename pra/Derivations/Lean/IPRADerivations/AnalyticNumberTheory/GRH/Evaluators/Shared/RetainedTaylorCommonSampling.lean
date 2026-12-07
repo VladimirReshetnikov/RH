@@ -60,8 +60,7 @@ private theorem live_clocks (q J k j : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     let N := cutoff q J s
     Γ ⊢[PRAAx] le (valuePrecision q J s j) (rootClock q J k) ⋏
       le (logStage N j s) (logClock q J k) := by
-  let s := coefficientPrecisionFor q J k
-  let N := cutoff q J s
+  intro s N
   let d := pred (termCountFor q J k)
   have hN := NonprincipalTaylorCoefficientCauchy.cutoff_dyadic_lower q J s zero hq (zero_le s)
   have hp : Γ ⊢[PRAAx] le (pw N j) (pw N d) :=
@@ -140,9 +139,7 @@ theorem scheduled_common_sampling_at_anchor_radius (q b J k v z : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (sum (rowSumBody cell) N (pairT M (exponentialData q b J k z)))
       (evaluate (scheduledTable (sndT T) q (fstT T) J k) z) errorCost (unit v) := by
-  let s := coefficientPrecisionFor q J k
-  let N := cutoff q J s
-  let M := termCountFor q J k
+  intro s N M
   let d := pred M
   let T := entry (block q) b
   let V := valueTable (sndT T) q (fstT T) (rootClock q J k)
@@ -219,9 +216,7 @@ theorem shared_dirichlet_term (q b J k z i : PTm n) :
       qmul (RetainedTaylorAnchorFold.summand V q (anchor J) (succ i))
         (GaussianRationalPolynomialExponential.scalarSum
           (qmul (QuarticTaylorCoefficientProgram.negativeLog (logClock q J k) (succ i)) z) (pred M)) := by
-  let M := termCountFor q J k
-  let T := entry (block q) b
-  let V := valueTable (sndT T) q (fstT T) (rootClock q J k)
+  intro M T V
   have e : Γ ⊢[PRAAx] M ≐ succ (pred M) := Common.pos_of_one_le (termCountFor_positive q J k)
   exact (congrInst2 (rowSumBody cell) (.eqRefl i) (congrPairT e (.eqRefl _))).eqTrans
     (RetainedTaylorFiniteExponential.dirichlet_term V (logClock q J k) q (anchor J) z i (pred M))

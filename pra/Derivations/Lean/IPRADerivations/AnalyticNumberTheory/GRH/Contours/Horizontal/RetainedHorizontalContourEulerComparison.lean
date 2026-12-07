@@ -89,7 +89,6 @@ theorem horizontal_comparison_of_margins {q : ℕ} [NeZero q] {ι : Type*}
   have hz : Continuous z :=
     Complex.equivRealProdCLM.symm.continuous.comp (continuous_id.prodMk continuous_const)
   have hg : Continuous g := by
-    change Continuous (fun x => ∑ i ∈ s, (z x-α i)⁻¹)
     exact continuous_finsetSum s fun i hi =>
       (hz.sub continuous_const).inv₀ (fun x => sub_ne_zero.2 (hno x i hi))
   have hf : ContinuousOn f (Icc c 2) := by

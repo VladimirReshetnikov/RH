@@ -41,8 +41,7 @@ theorem report_scale_guards (n q y : ℕ) (hn : 100 ≤ n) (hq₀ : 0 < q) (hq :
   have hqR₀ : (0 : ℝ) < q := by exact_mod_cast hq₀
   have hs10 : (10 : ℝ) ≤ Real.sqrt y := by
     have hs := Real.sqrt_le_sqrt hyR
-    rw [show (100 : ℝ) = 10^2 by norm_num, Real.sqrt_sq (by norm_num)] at hs
-    exact hs
+    rwa [show (100 : ℝ) = 10^2 by norm_num, Real.sqrt_sq (by norm_num)] at hs
   have hsY : Real.sqrt (y : ℝ) ≤ Real.sqrt (2*(n : ℝ)) :=
     Real.sqrt_le_sqrt (by exact_mod_cast hy₂)
   have hHlo : Real.sqrt (y : ℝ) ≤ (H : ℝ) := Nat.le_ceil _

@@ -115,7 +115,6 @@ theorem read_horizontal_perRootFold (p y h R J S L a b : PTm n) (e : Fin n â†’ â
     have im := congrArg Complex.im hz
     simp only [z,r,Complex.sub_im,Complex.add_im,Complex.natCast_im,_root_.add_zero,Complex.zero_im] at im
     exact hclear i hi (sub_eq_zero.1 im)
-  change readGaussian (perRootFold R V W (rowCount S L)) e = _
   rw [read_perRootFold R V W _ e hne,Finset.sum_comm]
   refine Finset.sum_congr rfl fun j hj => ?_
   have hj' := Finset.mem_range.1 hj

@@ -57,14 +57,7 @@ theorem marked_row_cost_le_report (q J R N a m atop abot A j : PTm n) (top : Boo
     let W := valueRounding R
     Γ ⊢[PRAAx] le (rowTotal J R m W (entry V j) top)
       (rowTotal J R m W (reportPoint J R b (quadratureCount R) i top) top+two*diskCount J R m top) := by
-  let b := findMark q J R atop abot
-  let M := reportHeightDivisions R
-  let S := A*meshDenominator N M
-  let L := A*leftNumerator N M a
-  let U := A*heightNumerator J N M b
-  let V := queryRows J S L (if top then U else zero) (if top then zero else U)
-  let i := coarseIndex N M a A j
-  let W := valueRounding R
+  intro b M S L U V i W
   let z := entry V j
   let v := reportPoint J R b (quadratureCount R) i top
   change Γ ⊢[PRAAx] le (rowTotal J R m W z top) (rowTotal J R m W v top+two*diskCount J R m top)
@@ -183,13 +176,7 @@ theorem marked_rows_cost_le_report (q J R N a m atop abot A : PTm n) (top : Bool
     let Q := quadratureCount R
     Γ ⊢[PRAAx] le (actualRowsCost J R m V (rowCount S L) top)
       ((num 7*(A*two*N))*(sideTotal J R m b Q (valueRounding R) top+Q*(two*diskCount J R m top))) := by
-  let b := findMark q J R atop abot
-  let M := reportHeightDivisions R
-  let S := A*meshDenominator N M
-  let L := A*leftNumerator N M a
-  let U := A*heightNumerator J N M b
-  let V := queryRows J S L (if top then U else zero) (if top then zero else U)
-  let Q := quadratureCount R
+  intro b M S L U V Q
   let T := rowCount S L
   let F := A*two*N
   let D := num 7*F

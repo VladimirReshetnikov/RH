@@ -60,8 +60,7 @@ theorem readLog (x : PTm k) : Γ ⊢[PRAAx] blog x ≐ ap2 logAgg (succ x) x := 
 
 theorem logAgg_zero (x : PTm k) : Γ ⊢[PRAAx] ap2 logAgg zero x ≐ zero := by
   have h := agg_zero_maximum (Γ := Γ) logBody ![x]
-  rw [aggAt_log] at h
-  exact h
+  rwa [aggAt_log] at h
 
 theorem readLogBody (j x : PTm k) :
     Γ ⊢[PRAAx] bodyAt logBody j ![x] ≐ j * leBit (pw (num 2) j) x :=

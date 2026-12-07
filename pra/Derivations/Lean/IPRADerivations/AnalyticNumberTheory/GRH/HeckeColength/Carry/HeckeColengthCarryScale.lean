@@ -223,9 +223,7 @@ private theorem scaled_row_factor_at (P C B K m p s j : PTm k)
     let Y := inst2 factorBody j (factorData B m w)
     Γ ⊢[PRAAx] (((j ≐ t) ⟶ X ≐ productVector (modulus P) (productTable P C) (width P) K Y) ⋏
       (neg (j ≐ t) ⟶ X ≐ Y)) := by
-  let w := wordCode m s
-  let t := preimage m w p
-  let G := scaleResidueRow P C B K m p
+  intro w t G
   let r := digit m w j
   have valid := (checker_reflection m w).iffMpr (retained_valid m s hs)
   have found := preimage_spec m w p (retained_bound m s hs) valid hp

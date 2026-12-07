@@ -72,9 +72,7 @@ theorem selected_average
       ‖(∫ v : ℝ in (y : ℝ)..(termValue Y e : ℝ), finitePrimePowerStep χ (termValue Y e) v)/(H : ℂ)‖ ≤
         (∑ i ∈ crossed s α c 2 (-T) T, ‖K (α i)‖)+
           (‖∫ t in -T..T, phi s α lead 0 ⟨c,t⟩*K ⟨c,t⟩‖+2)/(2*Real.pi) := by
-  let jMax := termValue J e
-  let N := meshDivisions s.card jMax (termValue Y e)
-  let M := horizontalDivisions s.card
+  intro jMax N M
   let P := splitPolynomial s α lead
   let k := precision q J D (rightErrorStage J Y)
   have hk' := read_precision q J D (rightErrorStage J Y) e

@@ -38,8 +38,7 @@ private theorem bin_displacement (J j x S U : PTm n) (top : Bool)
     let p := centered J x S (if top then U else zero) (if top then zero else U)
     Γ ⊢[PRAAx] GaussianRationalHorner.represents (qsub p (binCenter J j top))
       (displacementNumerator x S U j top) D := by
-  let D := num 4*S
-  let p := centered J x S (if top then U else zero) (if top then zero else U)
+  intro D p
   let C := two*j+one
   let a := code ⟨x,S*anchor J⟩ (verticalNumerator U top)
   let b := code ⟨num 4,two*anchor J⟩ (verticalNumerator C top)
@@ -287,11 +286,7 @@ theorem marked_row_center_bound (q J R N a atop abot A j : PTm n) (top : Bool)
     let U := A*heightNumerator J N M b
     let V := queryRows J S L (if top then U else zero) (if top then zero else U)
     Γ ⊢[PRAAx] bounded (qsub (entry V j) (center J top)) (num 233) (num 128) := by
-  let b := findMark q J R atop abot
-  let M := reportHeightDivisions R
-  let S := A*meshDenominator N M
-  let L := A*leftNumerator N M a
-  let U := A*heightNumerator J N M b
+  intro b M S L U
   let tpos := if top then U else zero
   let tneg := if top then zero else U
   have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ hA (positive_product _ _
@@ -381,15 +376,7 @@ theorem marked_horizontal_exterior_degree_bound (p y h q J R N a m atop abot A :
     let W := weightRows p y h S L tpos tneg
     Γ ⊢[PRAAx] bounded (exteriorFold J R m V W (rowCount S L) top)
       (num 60*length R*(pw (y+h) (num 3)+pw y (num 3))) (h*(J*J)) := by
-  let b := findMark q J R atop abot
-  let M := reportHeightDivisions R
-  let S := A*meshDenominator N M
-  let L := A*leftNumerator N M a
-  let U := A*heightNumerator J N M b
-  let tpos := if top then U else zero
-  let tneg := if top then zero else U
-  let V := queryRows J S L tpos tneg
-  let W := weightRows p y h S L tpos tneg
+  intro b M S L U tpos tneg V W
   let T := rowCount S L
   let K := num 3*(pw (y+h) (num 3)+pw y (num 3))
   let D := h*(J*J)

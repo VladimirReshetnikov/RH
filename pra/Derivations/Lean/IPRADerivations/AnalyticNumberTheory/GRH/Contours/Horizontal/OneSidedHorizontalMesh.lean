@@ -141,7 +141,6 @@ theorem select_horizontal_height_with_slack {ι : Type*} (all top bottom : Finse
       have hAi : IntervalIntegrable A volume u (u+1) := hA.intervalIntegrable _ _
       have hBi : IntervalIntegrable (fun t => B (-t)) volume u (u+1) :=
         (hB.comp continuous_neg).intervalIntegrable _ _
-      change (∫ t : ℝ in u..(u+1), A t+B (-t)) ≤ _
       rw [intervalIntegral.integral_add hAi hBi,hb]
       rw [show -u-1+1 = -u by ring] at hmB
       exact (add_le_add hmA.le hmB.le).trans_eq (by ring)

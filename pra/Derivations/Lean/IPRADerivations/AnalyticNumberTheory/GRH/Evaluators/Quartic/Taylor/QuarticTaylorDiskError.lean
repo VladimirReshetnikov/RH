@@ -59,8 +59,7 @@ private theorem source_eval (m J k : PTm n) (e : Fin n → ℕ) (x : ℂ) :
     intro j
     rw [Polynomial.eval_comp,Polynomial.eval_add,Polynomial.eval_X,Polynomial.eval_C]
     have h := QuarticTaylorScheduledTable.read_scheduled m J k (naturalPoint (num j)) e
-    rw [read_evaluate,read_naturalPoint,eval_numeral] at h
-    exact h
+    rwa [read_evaluate,read_naturalPoint,eval_numeral] at h
   rw [he,Polynomial.eval_comp,Polynomial.eval_add,Polynomial.eval_X,Polynomial.eval_C]
 
 private theorem leading_l1_bound (m J k : PTm n) (e : Fin n → ℕ)

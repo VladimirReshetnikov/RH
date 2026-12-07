@@ -93,10 +93,7 @@ theorem report_retained_row_payment (N v q y H X D : PTm n)
     let U := harmonicUnit X D
     Γ ⊢[PRAAx] le ((count q*retainedRowBudget s y (reportHT y) X D)*F)
       (E*(succ (count q)*((num 18*reportScale N)*U))) := by
-  let s := nonprincipalReportObservation v q y H
-  let E := num 64*rowErrorDenominator (clock s) X D
-  let F := fact (harmonicDyadicHorizon X D)
-  let U := harmonicUnit X D
+  intro s E F U
   let S := reportScale N
   let A := retainedRowBudget s y (reportHT y) X D
   have geom := comparator_harmonic_geometry two X D Common.one_le_two hX hD

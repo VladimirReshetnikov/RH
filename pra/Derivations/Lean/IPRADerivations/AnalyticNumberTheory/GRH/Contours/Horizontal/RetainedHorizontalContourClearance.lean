@@ -64,8 +64,7 @@ private theorem gap_norm_sq_le (J x S tpos tneg r : PTm n) :
     let g := GaussianRootAlgebra.sub (scale (rawDen r) z) (scale S (rawGaussian r))
     let d := rootGapNumerator S tpos tneg r
     Γ ⊢[PRAAx] le (d*d) (normSq g) := by
-  let z := code (⟨x,S*anchor J⟩ : ZT n) (⟨tpos,tneg⟩ : ZT n)
-  let g := GaussianRootAlgebra.sub (scale (rawDen r) z) (scale S (rawGaussian r))
+  intro z g
   let p := rawDen r*tpos+S*(im (rawGaussian r)).neg
   let q := rawDen r*tneg+S*(im (rawGaussian r)).pos
   let d := rootGapNumerator S tpos tneg r
@@ -253,7 +252,6 @@ theorem horizontal_denominator_guard (q ordinal J k S L tpos tneg A B : PTm n)
   let s (p : PTm n) := Syn.shift p
   let j : PTm (n+1) := var 0
   let Δ := lt j (rowCount (s S) (s L)) :: Γ.map Fm.shift
-  let T := entry (block (s q)) (s ordinal)
   let V := queryRows (s J) (s S) (s L) (s tpos) (s tneg)
   let z := centered (s J) (s L+j) (s S) (s tpos) (s tneg)
   have hSs : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk

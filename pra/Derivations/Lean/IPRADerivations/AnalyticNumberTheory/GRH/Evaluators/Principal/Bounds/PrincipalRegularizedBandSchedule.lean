@@ -150,8 +150,7 @@ theorem scheduled_band (q H L a b tpos tneg den R d t S A z C B : PTm n)
     Γ ⊢[PRAAx] distanceBounded (rawCorrected (H+q*L) q K p a b tpos tneg den A z)
       (rawCorrected H q K p a b tpos tneg den A z)
       (C*(two*(q*two)*(num 3+S*(num 9*R+two)))+S*defectCost B) (unit t) := by
-  let p := phaseClock H (q*L) a b tpos tneg den B d t
-  let K := rawClock p b
+  intro p K
   exact band_at_later q H L K p a b tpos tneg den R d t S A z C B hq hb hab hd hR hRs ht hL hC hB hs hA hz
     (le_refl p) (le_refl K)
 

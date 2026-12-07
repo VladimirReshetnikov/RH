@@ -53,9 +53,7 @@ theorem rows_with_guards (q J k H B P a b tpos tneg den : PTm n)
     let z := centeredQuery J a b tpos tneg den
     Γ ⊢[PRAAx] weightRows H K P a b tpos tneg den A j d z (num 15) (unit P) ⋏
       weightRows H K P a b tpos tneg den A j (pred d) z (num 15) (unit P) := by
-  let K := samplingClock q J k B P b
-  let A := anchor J
-  let j := commonClock q J k
+  intro K A j
   let M := termCountFor q J k
   let d := pred M
   have one_d : Γ ⊢[PRAAx] le one d :=

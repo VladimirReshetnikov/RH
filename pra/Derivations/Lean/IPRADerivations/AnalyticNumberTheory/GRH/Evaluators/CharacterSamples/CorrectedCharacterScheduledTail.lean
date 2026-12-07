@@ -133,8 +133,7 @@ theorem weighted_window_correction (start N C q h c K p a b tpos tneg den A D : 
     let y := tableData (valueTable C q h c) q K p a b tpos tneg den
     Γ ⊢[PRAAx] distanceBounded (sum (offB body) N (pairT start x)) (sum (offB body) N (pairT start y))
       (N*(num 3*A)) D := by
-  let x := tableData (correctedTable C q h c) q K p a b tpos tneg den
-  let y := tableData (valueTable C q h c) q K p a b tpos tneg den
+  intro x y
   refine GaussianRationalRiemannRefinement.sum_distance (offB body) (offB body) N (pairT start x) (pairT start y) (num 3*A) D hD ?_
   ipra_enter [hin] with [hc := hCycle] using [subst_bounded, cycleSum, GaussianRationalFiniteSum.subst_sum,
     subst_valueTable, PTm.subst_mul]

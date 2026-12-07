@@ -233,9 +233,7 @@ theorem row_weight_error (p y h x S a b : PTm n) (e : Fin n → ℕ)
       readGaussian (rowWeight p y h x S a b) e‖ ≤
       2*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
         ((termValue h e : ℝ)*s*t^2*(2 : ℝ)^(termValue p e)) := by
-  let s := termValue S e
-  let t := imaginaryArgument (termValue a e) (termValue b e) s
-  let z := horizontalPoint (termValue x e) s (termValue a e) (termValue b e)
+  intro s t z
   let D := (termValue h e : ℂ)*z*(z+1)
   let d := (termValue h e : ℝ)*t^2
   have ht₀ : t ≠ 0 := div_ne_zero

@@ -56,8 +56,7 @@ theorem aggAt_quo (j a b : PTm k) : aggAt .maximum quoBody j ![a, b] = app quoAg
 
 theorem quoAgg_zero (a b : PTm k) : Γ ⊢[PRAAx] app quoAgg ![zero, a, b] ≐ zero := by
   have h := agg_zero_maximum (Γ := Γ) quoBody ![a, b]
-  rw [aggAt_quo] at h
-  exact h
+  rwa [aggAt_quo] at h
 
 theorem readQuoBody (j a b : PTm k) :
     Γ ⊢[PRAAx] bodyAt quoBody j ![a, b] ≐ j * leBit (j * b) a :=

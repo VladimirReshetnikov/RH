@@ -196,8 +196,7 @@ theorem horizontal_root_contribution_cost_bound (p y h R J S L tpos tneg W G K D
   let Δ := lt j (sh M) :: Γ.map Fm.shift
   have hj : Δ ⊢[PRAAx] lt j (rowCount (sh S) (sh L)) := by
     have h0 : Δ ⊢[PRAAx] lt j (sh M) := Prf.hyp0
-    rw [show sh M = rowCount (sh S) (sh L) by simp only [sh,M,Syn.shift,subst_rowCount]] at h0
-    exact h0
+    rwa [show sh M = rowCount (sh S) (sh L) by simp only [sh,M,Syn.shift,subst_rowCount]] at h0
   have hi' : Δ ⊢[PRAAx] lt (sh i) (length (sh R)) := by
     simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,subst_length] using hi.shift.wk
   have guard' : Δ ⊢[PRAAx] heightGuard (sh R) (sh S) (sh tpos) (sh tneg) one (sh G) := by
@@ -267,8 +266,7 @@ theorem horizontal_returned_fold_cost_bound (p y h R J S L tpos tneg W G K D : P
   let Δ := lt i (sh (length R)) :: Γ.map Fm.shift
   have hi : Δ ⊢[PRAAx] lt i (length (sh R)) := by
     have h0 : Δ ⊢[PRAAx] lt i (sh (length R)) := Prf.hyp0
-    rw [show sh (length R) = length (sh R) by simp only [sh,Syn.shift,subst_length]] at h0
-    exact h0
+    rwa [show sh (length R) = length (sh R) by simp only [sh,Syn.shift,subst_length]] at h0
   have guard' : Δ ⊢[PRAAx] heightGuard (sh R) (sh S) (sh tpos) (sh tneg) one (sh G) := by
     simpa only [Δ,sh,Fm.shift,Syn.shift,subst_heightGuard,PTm.subst_succ,PTm.subst_zero] using guard.shift.wk
   have weights' : Δ ⊢[PRAAx] weightBounds (weightRows (sh p) (sh y) (sh h) (sh S) (sh L) (sh tpos)
@@ -349,8 +347,7 @@ theorem horizontal_weight_bounds (p y h S J L tpos tneg : PTm n)
   let Δ := lt i (sh (rowCount S L)) :: Γ.map Fm.shift
   have hi : Δ ⊢[PRAAx] lt i (rowCount (sh S) (sh L)) := by
     have h0 : Δ ⊢[PRAAx] lt i (sh (rowCount S L)) := Prf.hyp0
-    rw [show sh (rowCount S L) = rowCount (sh S) (sh L) by simp only [sh,Syn.shift,subst_rowCount]] at h0
-    exact h0
+    rwa [show sh (rowCount S L) = rowCount (sh S) (sh L) by simp only [sh,Syn.shift,subst_rowCount]] at h0
   have hh' : Δ ⊢[PRAAx] le (sh S*sh J) (ad (sh tpos) (sh tneg)) := by
     simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,ad,PTm.subst_mul,PTm.subst_add,PTm.subst_monus] using height.shift.wk
   have cell := horizontal_row_weight_bound (sh p) (sh y) (sh h) (sh L+i) (sh S) (sh J)

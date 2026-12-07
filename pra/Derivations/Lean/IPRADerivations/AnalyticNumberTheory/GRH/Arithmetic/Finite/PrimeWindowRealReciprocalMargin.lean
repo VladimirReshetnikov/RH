@@ -65,8 +65,7 @@ private theorem restrict_margin (M k o Y : PTm n)
     let Q := M*M
     let T := (reciprocalCharacter positiveBody negativeBody).sum Y (pairT Y (pairT Q (pairT P o)))
     Γ ⊢[PRAAx] le (num 3*fact Y+num 8*Q*T.neg) (num 8*Q*T.pos) := by
-  let P := pw M k
-  let Q := M*M
+  intro P Q
   let t := pairT P o
   let u := unitIndex P o
   let v := rem u Q

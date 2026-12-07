@@ -95,8 +95,7 @@ theorem prove_closed_le (X Y : PTm 0) (h : termValue X Fin.elim0 ≤ termValue Y
   have checked := prove_eq_at_numerals _ _ Fin.elim0 eq
   have id : (fun i => num (Fin.elim0 i)) = (var : Fin 0 → PTm 0) := funext fun i => i.elim0
   change ([] : List (Fm PTm 0)) ⊢[PRAAx] (monus X Y ≐ zero).subst _ at checked
-  rw [id, Fm.subst_id] at checked
-  exact checked
+  rwa [id, Fm.subst_id] at checked
 
 /-- The raw numerical comparator inequalities, with the exact cost used for
 the two closed object instances. -/

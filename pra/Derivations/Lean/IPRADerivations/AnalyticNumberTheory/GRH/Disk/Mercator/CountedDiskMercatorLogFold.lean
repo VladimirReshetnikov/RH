@@ -147,9 +147,7 @@ theorem paid_original_log_series (R U k z : PTm n)
     let S := CountedDiskMercatorSchedule.slopes R U
     Γ ⊢[PRAAx] distanceBounded (logSample (observationStage D K) (CountedDiskMercatorNormalization.affineProduct R U z))
       (realTwice (seriesSum S N (degree D K) z)) one (unit k) := by
-  let N := length R+length U
-  let D := CountedDiskMercatorSchedule.denominator U
-  let K := factorPrecision N k
+  intro N D K
   have hD : Γ ⊢[PRAAx] le two D :=
     le_trans (show Γ ⊢[PRAAx] le two (num 225) by ipra_le 223) (le_add_right _ _)
   have hS := CountedDiskMercatorSchedule.slopes_bounded R U hR hU

@@ -102,11 +102,7 @@ theorem monic_product_vector_scale_right (q D F S a A B : PTm k)
     let T := productTable P C
     Γ ⊢[PRAAx] productVector Q T d A (scalarVector Q d a B) ≐
       scalarVector Q d a (productVector Q T d A B) := by
-  let C := monicProductWord q D F
-  let P := rawPacketFromTensor q D C S
-  let Q := modulus P
-  let d := width P
-  let T := productTable P C
+  intro C P Q d T
   let B₁ := scalarVector Q d a B
   have positive : Γ ⊢[PRAAx] le one Q := raw_packet_modulus_positive q D C S hq
   refine (monic_raw_product_vector_comm q D F S A B₁ hq hD).eqTrans

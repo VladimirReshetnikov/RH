@@ -97,8 +97,7 @@ theorem monic_raw_residue_tensor_assoc (q D F S A B C : PTm k)
     let P := rawPacketFromTensor q D tensor S
     let mul := productVector (modulus P) (productTable P tensor) (width P)
     Γ ⊢[PRAAx] mul (mul A B) C ≐ mul A (mul B C) := by
-  let tensor := monicProductWord q D F
-  let P := rawPacketFromTensor q D tensor S
+  intro tensor P
   let q' := modulus P
   let D' := width P
   let T := productTable P tensor

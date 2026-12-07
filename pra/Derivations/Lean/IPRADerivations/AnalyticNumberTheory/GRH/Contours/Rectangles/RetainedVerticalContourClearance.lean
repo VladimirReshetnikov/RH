@@ -58,8 +58,7 @@ private theorem real_gap_norm_sq_le (J x S a b r : PTm n) :
     let g := GaussianRootAlgebra.sub (scale (rawDen r) z) (scale S (rawGaussian r))
     let d := realGapNumerator J x S r
     Γ ⊢[PRAAx] le (d*d) (normSq g) := by
-  let z := code (⟨x,S*anchor J⟩ : ZT n) (⟨a,b⟩ : ZT n)
-  let g := GaussianRootAlgebra.sub (scale (rawDen r) z) (scale S (rawGaussian r))
+  intro z g
   let u := rawDen r*x+S*(re (rawGaussian r)).neg
   let v := rawDen r*(S*anchor J)+S*(re (rawGaussian r)).pos
   let d := realGapNumerator J x S r

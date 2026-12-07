@@ -347,8 +347,7 @@ private theorem retained_rows (q ordinal J k S H : PTm n)
     let V := queryRows J S H
     let P := buffer q ordinal J k
     Γ ⊢[PRAAx] rowsAgree P R V (rowCount S H) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
+  intro T R
   let P := buffer q ordinal J k
   ipra_enter [hin] with [hos := ho, hJs := hJ, hks := hk, hss := hs] using [subst_lt,
     GeneratedExponentTables.subst_count, subst_le, PTm.subst_add, PTm.subst_num, T, Fm.subst_eq,

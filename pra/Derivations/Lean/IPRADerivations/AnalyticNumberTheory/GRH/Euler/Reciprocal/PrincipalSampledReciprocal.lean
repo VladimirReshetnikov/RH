@@ -87,8 +87,7 @@ theorem at_computed_clock (q p a b tp tn den B m : PTm n)
       (qadd (convolution false row x B m (succ m))
         (qmul (unitDirichletRow q K p m a b tp tn den) (radiusPoint (eqb m one) one)))
       (succ m * num 632) (unit p) := by
-  let K := clock p m a b tp tn den
-  let x := data q K p a b tp tn den
+  intro K x
   have near := coefficient_estimate row x B m (succ m) (num 316) (unit p)
     hm hB (le_refl _) (unit_positive p) (products_close q K p a b tp tn den m hq hb hd hm (le_refl _))
   have size : Γ ⊢[PRAAx] succ m*num 316+succ m*num 316 ≐ succ m*num 632 := by ipra_ring

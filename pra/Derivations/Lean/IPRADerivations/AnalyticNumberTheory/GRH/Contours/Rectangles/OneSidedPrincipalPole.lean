@@ -143,8 +143,7 @@ theorem split_principal_smoothing_residues {ι : Type*} (s : Finset ι) (α : ι
     (neg_lt_zero.mpr hT) hT
     (isOpen_lt continuous_const continuous_re) hbox
     (smoothingKernel_right y (y+h) h hy (by linarith) hh) hP
-  rw [smoothingKernel_at_one y h hh] at hform
-  exact hform
+  rwa [smoothingKernel_at_one y h hh] at hform
 
 /-- Removing the average adds the original cutoff error and half the
 smoothing interval to the centered main term. -/

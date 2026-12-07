@@ -104,9 +104,7 @@ theorem scheduled_retained_coefficient_distance (q b J s j u : PTm k)
       (coefficient (correctedTable (sndT T) q (fstT T) t) N (logStage N j s) q (anchor J) j)
       (scheduledExponentCoefficient (sndT T) q (fstT T) J s j)
       (N*pw N j) (pw two u) := by
-  let T := entry (block q) b
-  let t := valuePrecision q J s j
-  let N := cutoff q J s
+  intro T t N
   let D := pw two u
   have hD : Γ ⊢[PRAAx] le one D := unit_positive u
   have hcycle := scheduled_cycle_dyadic q b J s j u hq hb hprec

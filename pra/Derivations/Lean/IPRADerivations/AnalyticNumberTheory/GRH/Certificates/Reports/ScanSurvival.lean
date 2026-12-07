@@ -92,8 +92,7 @@ theorem shift_irred {p e a : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (app Packe
     Γ.map Fm.shift ⊢[PRAAx] le (succ zero)
       (app PacketPolynomial.irred (three (Syn.shift p) (Syn.shift e) (Syn.shift a))) := by
   have h' := Order.shift_le h
-  rw [shf_three, shift_succ'', shf_zero] at h'
-  exact h'
+  rwa [shf_three, shift_succ'', shf_zero] at h'
 
 /-! ## The scan within one degree -/
 

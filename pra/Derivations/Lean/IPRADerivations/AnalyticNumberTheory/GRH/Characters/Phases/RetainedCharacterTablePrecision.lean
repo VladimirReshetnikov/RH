@@ -93,7 +93,6 @@ theorem scheduled_value_refinement (q b J s j t v : PTm k)
       (coefficient (valueTable (sndT T) q (fstT T) t) N (logStage N j s) q (anchor J) j)
       (coefficient (valueTable (sndT T) q (fstT T) p) N (logStage N j s) q (anchor J) j)
       productBudget (unit v) := by
-  let T := entry (block q) b
   let p := valuePrecision q J s j
   let N := cutoff q J s
   let W := N*pw N j
@@ -129,8 +128,7 @@ theorem scheduled_coefficient_refinement (q b J s j t z v : PTm k)
       (coefficient (valueTable (sndT T) q (fstT T) t) N z q (anchor J) j)
       (NonprincipalExponentCoefficient.scheduledExponentCoefficient (sndT T) q (fstT T) J s j)
       (two*pw (num 3) (num 8)+productBudget) (unit v) := by
-  let T := entry (block q) b
-  let N := cutoff q J s
+  intro T N
   let C := valueTable (sndT T) q (fstT T) t
   let R : PTm k := pw (num 3) (num 8)
   have rows := CorrectedCharacterAbel.retained_original_radius q b t (Common.one_le_of_pos hq) hb

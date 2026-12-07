@@ -165,11 +165,7 @@ theorem report_contour (m J L rightHeight D s : PTm n) (e : Fin n → ℕ) (H Y 
           2800*(∑ v ∈ bins jMax, weight H v.1*d v.1) ∧
       (∫ x in (1/4)..2, ‖phi ids α leadingValue 0 ⟨x,T⟩‖)+
         (∫ x in (1/4)..2, ‖phi ids α leadingValue 0 ⟨x,-T⟩‖) ≤ 7200*d jMax := by
-  let k := precision m J D s
-  let R := reportRoots m J k
-  let ids := Finset.range (termValue (length R) e)
-  let α := fun i => readGaussian (entry R (num i)) e
-  let leadingValue := readGaussian (leading m J k) e
+  intro k R ids α leadingValue
   let jMax := termValue J e
   let N := meshDivisions ids.card jMax Y
   let M := horizontalDivisions ids.card

@@ -53,8 +53,7 @@ private theorem coefficient_at_degree (q b J k s j : PTm n)
     let N := termCountFor q J k
     Γ ⊢[PRAAx] GaussianBalancedRadiusSyntax.coefficient (tableAt q b J k s) (pred N) j ≐
       scheduledExponentCoefficient (sndT T) q (fstT T) J s j := by
-  let T := entry (block q) b
-  let N := termCountFor q J k
+  intro T N
   let i := monus N (succ j)
   have form : Γ ⊢[PRAAx] succ i+j ≐ N := (AnalyticNumberTheory.Totatives.split_lt hj).eqSymm
   have hi : Γ ⊢[PRAAx] lt i N := le_congr (.eqRefl _) form (le_add_right (succ i) j)

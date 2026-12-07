@@ -162,11 +162,7 @@ theorem chosen_carry_shear_determinant_at (P C A a n c r l : PTm k)
     let det M := residueDeterminant q T D (unitVector P) M n
     Γ ⊢[PRAAx] entry (det (shearedRow q T D A K n r p)) l ≐
       rem (entry (det A) l + entry (det (rowCorrection q T D A K n r p)) l) q := by
-  let q := modulus P
-  let T := productTable P C
-  let D := width P
-  let p := choosePivot P C (sourceColumn A n c) n
-  let K := cell (carryColumn P C A a n c) r p
+  intro q T D p K
   exact residue_determinant_row_add_at q T D (unitVector P) _ A _ n r l hq hl hr
     (update_addition q T D A K n r p)
 

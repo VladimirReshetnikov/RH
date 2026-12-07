@@ -95,9 +95,7 @@ private theorem sum_term_at (D P b d count H i j u : PTm n)
     let V := fillingGrid (increasingPolynomials D d) b d (retainedFillingCount D d) H
     Γ ⊢[PRAAx] inst2 compactActionBody u (compactActionData A d) ≐
       inst2 GaussianRationalMatrixFiniteSums.scalarBody u (scalarData S V i j) := by
-  let A := evaluatedDiagram D (entry P i) b d (gridPoint j)
-  let S := identityMatrix D P d count
-  let V := fillingGrid (increasingPolynomials D d) b d (retainedFillingCount D d) H
+  intro A S V
   have left := (marked_identity_product D (entry P i) b d (gridPoint j) u hu).eqTrans
     (literal_identity_at D P d count i u hi hu).eqSymm
   have right := (decoded_right_product D (entry P i) b d (gridPoint j) u hv hu).eqTrans

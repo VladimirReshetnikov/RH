@@ -130,8 +130,6 @@ private theorem body_bounded (C q Q : PTm n) (hd : Γ ⊢[PRAAx] liftDigitsBound
         (Syn.shift (succ (totientT Q)))) := by
   refine .allI (.impI ?_)
   rw [liftData,shift_pairT,shift_pairT]
-  change _ ⊢[PRAAx] lt (inst2 liftDigitBody (var 0)
-    (liftData (Syn.shift C) (Syn.shift q) (Syn.shift Q))) _
   exact lt_congr (liftDigitBody_at _ _ _ _).eqSymm (.eqRefl _)
     (.impE hd.allOpen.wk Prf.hyp0)
 

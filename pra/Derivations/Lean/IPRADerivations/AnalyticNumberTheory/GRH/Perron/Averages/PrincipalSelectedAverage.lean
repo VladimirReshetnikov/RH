@@ -70,9 +70,7 @@ theorem selected_centered_average {ι : Type*} [DecidableEq ι]
         ((y : ℝ)+(H : ℝ)/2 : ℝ)‖ ≤
         (∑ i ∈ crossed s α c 2 (-T) T, ‖K (α i)‖)+
           (‖∫ t in -T..T, phi s α lead 1 ⟨c,t⟩*K ⟨c,t⟩‖+2)/(2*Real.pi) := by
-  let jMax := termValue J e
-  let N := meshDivisions s.card jMax (termValue Y e)
-  let M := horizontalDivisions s.card
+  intro jMax N M
   let P := splitPolynomial s α lead
   let k := precision q J D (rightErrorStage J Y)
   have hk : 3 ≤ termValue k e := precision_ge_three q J D (rightErrorStage J Y) e

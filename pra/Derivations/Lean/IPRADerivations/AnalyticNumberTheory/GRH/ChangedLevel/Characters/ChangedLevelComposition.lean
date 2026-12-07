@@ -77,8 +77,6 @@ private theorem step_digit (q M N ordinal r : PTm n)
       (congrMonus d (.eqRefl one)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _))
     have collapse : Δ ⊢[PRAAx] (monus (entry D s) one)*v ≐ e*w :=
       (congrMul exponent (.eqRefl v)).eqTrans ((mul_assoc e u v).eqTrans (congrMul (.eqRefl e) product.wk))
-    change Δ ⊢[PRAAx] (eqb (gcd r N) one * succ (monus (entry D s) one * v)) ≐
-      (eqb (gcd r N) one * succ (e*w))
     exact (congrMul bN (congrSucc collapse)).eqTrans (congrMul bN (.eqRefl _)).eqSymm
   · have bit := eqb_of_ne (Prf.hyp0 : neg (gcd r N ≐ one) :: Γ ⊢[PRAAx] neg (gcd r N ≐ one))
     exact ((congrMul bit (.eqRefl _)).eqTrans (zero_mul _)).eqTrans

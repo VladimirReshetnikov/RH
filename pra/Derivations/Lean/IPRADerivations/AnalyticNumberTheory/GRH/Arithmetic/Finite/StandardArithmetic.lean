@@ -121,7 +121,6 @@ theorem holds_lt {k : Nat} (s t : PTm k) (e : Fin k → Nat) :
 private theorem eval_divmod {k : Nat} (s t : PTm k) (e : Fin k → Nat) (h : 0 < termValue t e) :
     termValue (quo s t) e = termValue s e / termValue t e ∧
       termValue (rem s t) e = termValue s e % termValue t e := by
-  change termValue (ap2 quoF s t) e = _ ∧ termValue (ap2 remF s t) e = _
   rw [eval_ap2, eval_ap2]
   generalize termValue s e = x
   generalize termValue t e = y at h ⊢
