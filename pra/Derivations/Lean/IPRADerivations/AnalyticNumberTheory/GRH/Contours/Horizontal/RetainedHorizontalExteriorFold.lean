@@ -62,7 +62,6 @@ private theorem grid_column (J R a V B M i : PTm n) (top : Bool) :
   let c := monus one (diskBit J R a (entry R i) top)
   let t := naturalPoint c
   refine (column_sum_at (gridBody top) i M X).eqTrans ?_
-  change Γ ⊢[PRAAx] sum (columnBody (gridBody top)) M (pairT i X) ≐ natScale c (sum f M (pairT i Z))
   refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))).eqTrans
     ((sum_multiply f t M (pairT i Z)).eqTrans (natScale_as_product c _).eqSymm)
   let sh (u : PTm n) := Syn.shift u
@@ -87,7 +86,6 @@ private theorem grid_row (J R a V B j : PTm n) (top : Bool) :
   let t := entry B j
   refine (row_sum_at (gridBody top) j (length R) X).eqTrans ?_
   unfold omittedPhysicalPoleSum GaussianRationalBlockSums.maskedPrefix
-  change Γ ⊢[PRAAx] sum (rowBody (gridBody top)) (length R) (pairT j X) ≐ qmul t (sum _ _ _)
   refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))).eqTrans
     (sum_multiply _ t _ _)
   let sh (u : PTm n) := Syn.shift u

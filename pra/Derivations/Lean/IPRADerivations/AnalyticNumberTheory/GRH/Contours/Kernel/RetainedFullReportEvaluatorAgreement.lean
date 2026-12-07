@@ -83,7 +83,6 @@ theorem same_precision (q ordinal J a b tpos tneg den R s : PTm n)
   have eH : Γ ⊢[PRAAx] W ≐ H :=
     congrMul (.eqRefl _) (congrAp2 powF (congrMul (.eqRefl _) eShell) (.eqRefl _))
   have eP : Γ ⊢[PRAAx] p ≐ P := by
-    change Γ ⊢[PRAAx] s+GaussianRootSchedule.binaryLength W ≐ s+GaussianRootSchedule.binaryLength H
     refine congrAdd (.eqRefl _) ?_
     ipra_congr (GaussianRootSchedule.binaryLength (var 0) : PTm 1) with [eH]
   have ePhase : Γ ⊢[PRAAx] phasePrecisionFloor p ≐ phasePrecisionFloor P := congrAdd eP (.eqRefl _)

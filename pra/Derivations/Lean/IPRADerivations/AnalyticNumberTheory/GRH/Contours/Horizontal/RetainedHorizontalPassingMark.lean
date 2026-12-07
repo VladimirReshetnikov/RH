@@ -134,14 +134,8 @@ private theorem accepts_of_slack (q J R a c b : PTm n) (e : Fin n → ℕ)
   rw [hP] at charge
   have chargeLo : d-1/16 ≤ (termValue lo e : ℝ)/termValue B e := by linarith only [charge.2.2.1,charge.2.2.2]
   have chargeHi : (termValue hi e : ℝ)/termValue B e ≤ d+1/16 := by linarith only [charge.2.1,charge.2.2.2]
-  change naturalTerms.Holds (RetainedHorizontalCostBudget.costBudget Q W G B lo hi
-    (diskCount J R a true+diskCount J R c false)
-    (sideTotal J R a b Q W true+sideTotal J R c b Q W false)) e
   apply (cost_budget_iff Q W G B lo hi _ _ e vp wp (Nat.cast_pos.mp charge.1)).2
   simp only [eval_add,Nat.cast_add,read_disk_count]
-  change 7/4*(1700*((termValue hi e : ℝ)/termValue B e)+4)+
-      7*(score a true+score c false)/(4*v*w)+49*(mplus+mminus)*g^2/(16*v) ≤
-    7200*((termValue lo e : ℝ)/termValue B e)
   rw [cost_mesh]
   have pair := _root_.add_le_add (cost_side a true) (cost_side c false)
   simp only [Bool.false_eq_true,if_false,if_true] at pair

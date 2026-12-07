@@ -84,15 +84,11 @@ private theorem displacement_norm (x S U J : PTm n) (top : Bool) :
       simp only [T,ZT.toZ]
       ring
     rw [back,neg_sq,tx]
-    change 𝔞(ad (num 4*x) (num 8*S)*ad (num 4*x) (num 8*S))+
-      𝔞(ad (num 4*U) ((num 4*J+two)*S)*ad (num 4*U) ((num 4*J+two)*S)) = _
     rw [Q.mk_add,map_add]
   · dsimp only [displacementNumerator,if_true]
     rw [normSq_code,rx]
     simp only [if_true]
     rw [tx]
-    change 𝔞(ad (num 4*x) (num 8*S)*ad (num 4*x) (num 8*S))+
-      𝔞(ad (num 4*U) ((num 4*J+two)*S)*ad (num 4*U) ((num 4*J+two)*S)) = _
     rw [Q.mk_add,map_add]
 
 /-- A point in any signed unit bin lies in the radius-233/128 disk about

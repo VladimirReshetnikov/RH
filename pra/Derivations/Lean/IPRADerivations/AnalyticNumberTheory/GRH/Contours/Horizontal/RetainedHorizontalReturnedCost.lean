@@ -514,8 +514,6 @@ theorem returned_fold_disk_partition (J R a V B M : PTm n) (top : Bool) :
   let f := columnSumBody rootCell
   let x := pairT M (foldData R V B)
   let z := maskData J R a x
-  change Γ ⊢[PRAAx] sum f (length R) x ≐
-    qadd (sum (insideBody f top) (length R) z) (sum (outsideBody f top) (length R) z)
   refine (GaussianRationalFiniteSum.sum_congr_bounded f (GaussianRationalFiniteSum.addBody (insideBody f top) (outsideBody f top)) (length R) x z
     (.allI (.impI ?_))).eqTrans (GaussianRationalFiniteSum.sum_add _ _ _ _)
   let sh (u : PTm n) := Syn.shift u
@@ -532,7 +530,6 @@ theorem returned_fold_disk_partition (J R a V B M : PTm n) (top : Bool) :
     have read' : Δ ⊢[PRAAx] q ≐ rootContribution (sh R) (sh V) (sh B) (sh M) i := by
       simpa only [q,f,x,sh,Syn.shift,subst_pairT,subst_foldData,rootContribution] using read
     exact GaussianRationalHorner.canonical_congr read' (sum_canonical _ _ _)
-  change Δ ⊢[PRAAx] q ≐ inst2 (GaussianRationalFiniteSum.addBody (insideBody f top) (outsideBody f top)) i (sh z)
   rw [GaussianRationalFiniteSum.inst2_addBody]
   exact ((natScale_one_canonical q hq).eqSymm.eqTrans
     ((natScale_congr (disk_complement (sh J) (sh R) (sh a) (entry (sh R) i) top).eqSymm (.eqRefl q)).eqTrans
@@ -589,8 +586,6 @@ theorem selected_horizontal_fold_cost_bound
   have col : Δ ⊢[PRAAx] bounded (rootContribution (sh R) (sh V) (sh B) (sh M) i)
       (sh K*c) (sh D*sh W) := by
     simpa only [Δ,c,V,B,M,sh,Syn.shift,subst_queryRows,subst_weightRows,subst_rowCount] using column
-  change Δ ⊢[PRAAx] bounded (inst2 (insideBody (columnSumBody rootCell) top) i (sh x))
-    (sh K*inst2 (insideCostBody top) i (sh z)) (sh (D*W))
   exact bound_congr (sx.eqTrans (natScale_as_product _ _)).eqSymm
     ((by ipra_ring : Δ ⊢[PRAAx] bit*(sh K*c) ≐ sh K*(bit*c)).eqTrans
       (congrMul (.eqRefl _) sz.eqSymm))

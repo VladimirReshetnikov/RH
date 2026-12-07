@@ -203,8 +203,6 @@ private theorem omitted_chart_sum (J R a z : PTm n) (top : Bool) :
   let U := reversedOmitted J R a top
   refine ((filtered_sum K (chartPoleBody top) (length R) p x).eqSymm.eqTrans ?_).eqTrans
     (sum_reverse t N (pairT U z))
-  change Γ ⊢[PRAAx] sum (selectedBody K (chartPoleBody top)) N (filteredData (length R) p x) ≐
-    sum (GaussianRationalFiniteSumReversal.reverseBody t) N (pairT N (pairT U z))
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
   let s (u : PTm n) := Syn.shift u
   let i : PTm (n+1) := var 0
@@ -262,8 +260,6 @@ private def inverseRadius : PTm n := inverse (num 63) (num 32)
 
 private theorem chart_factor (J z r : PTm n) (top : Bool) :
     Γ ⊢[PRAAx] qsub (normalizedRoot J z top) (normalizedRoot J r top) ≐ qmul inverseRadius (qsub z r) := by
-  change Γ ⊢[PRAAx] qsub (qmul inverseRadius (qsub z (center J top)))
-    (qmul inverseRadius (qsub r (center J top))) ≐ qmul inverseRadius (qsub z r)
   refine (GaussianRationalRoundedPower.multiplication_difference _ _ _).eqTrans (qmul_congr (.eqRefl _) ?_)
   exact GaussianNameArithmetic.sum_difference_cancel_right z r (GaussianRationalMetric.qnegative (center J top))
 
@@ -382,7 +378,6 @@ theorem omitted_physical_chart (J R a z G : PTm n) (top : Bool)
   let p := diskData J R a
   let x := pairT p (chartPoleData J R z)
   let y := pairT p (chartPoleData J R (normalizedRoot J z top))
-  change Γ ⊢[PRAAx] sum f N x ≐ qmul inverseRadius (sum g N y)
   refine (GaussianRationalFiniteSum.sum_congr_bounded f (multiplyBody g) N x (pairT inverseRadius y)
     (.allI (.impI ?_))).eqTrans (sum_multiply g inverseRadius N y)
   let s (u : PTm n) := Syn.shift u
