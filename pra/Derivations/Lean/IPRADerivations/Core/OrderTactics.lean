@@ -139,7 +139,7 @@ private def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr) :=
     | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax, n, Γ, φ] =>
       unless ← withNewMCtxDepth (isDefEq ax (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) do
         throwError "expected a `PRAAx` derivation goal, got theory `{ax}`"
-      return (n, Γ, ← instantiateMVars φ)
+      return (n, Γ, ← instantiateMVars (← whnfR φ))
     | _, _ =>
       throwError "expected a `Prf` goal, got `{ty}`"
 
@@ -153,7 +153,7 @@ private def checkPrfExpr? (e n Γ : Expr) : MetaM (Option Expr) := do
       return none
     if !(← withNewMCtxDepth (isDefEq Γ' Γ)) then
       return none
-    return some (← instantiateMVars φ)
+    return some (← instantiateMVars (← whnfR φ))
   | _, _ =>
     return none
 
@@ -167,7 +167,7 @@ private def checkPrfExprStrict (label : MessageData) (e n Γ : Expr) : MetaM Exp
       throwError "{label} has variable arity `{n'}`, expected `{n}`"
     unless ← isDefEq Γ' Γ do
       throwError "{label} has context `{Γ'}`, expected `{Γ}`"
-    return ← instantiateMVars φ
+    return ← instantiateMVars (← whnfR φ)
   | _, _ =>
     throwError "{label} is not an object-language derivation (`Prf`), got `{ty}`"
 
@@ -305,12 +305,80 @@ private def isProtectedHead (fn : Name) : Bool :=
   fn == ``LeanProofs.ConciseIPRA.Syn.var ||
   fn == ``LeanProofs.ConciseIPRA.Syn.subst ||
   fn == ``LeanProofs.ConciseIPRA.Syn.shift ||
+  fn == ``LeanProofs.IPRA.ap1 ||
   fn == ``LeanProofs.IPRA.ap2 ||
+  fn == ``LeanProofs.IPRA.isqrt ||
   fn == ``LeanProofs.IPRA.PTm.monus ||
   fn == ``LeanProofs.IPRA.PTm.pred ||
   fn == ``LeanProofs.IPRA.pw ||
+  fn == ``LeanProofs.IPRA.ZT.ofNat ||
+  fn == ``LeanProofs.IPRA.ZT.natLit ||
+  fn == ``LeanProofs.IPRA.ZT.mk ||
+  fn == ``LeanProofs.IPRA.ZT.sq ||
   fn == ``HAdd.hAdd || fn == ``Add.add || fn == `LeanProofs.IPRA.PTm.add ||
-  fn == ``HMul.hMul || fn == ``Mul.mul || fn == `LeanProofs.IPRA.PTm.mul
+  fn == ``HMul.hMul || fn == ``Mul.mul || fn == `LeanProofs.IPRA.PTm.mul ||
+  fn == ``HSub.hSub || fn == ``Sub.sub || fn == ``Neg.neg
+
+private def isPTmArithHead (e : Expr) : Bool :=
+  matchPTmZero? e || matchPTmOne? e || matchPTmTwo? e ||
+  (matchPTmNum? e).isSome || (matchPTmSucc? e).isSome ||
+  (matchPTmAdd? e).isSome || (matchPTmMul? e).isSome
+
+private def isPTmPosConstHead (e : Expr) : Bool :=
+  matchPTmOne? e || matchPTmTwo? e || (matchPTmNum? e).isSome || (matchPTmSucc? e).isSome
+
+private def isZTArithHead (e : Expr) : Bool :=
+  e.isAppOfArity ``LeanProofs.IPRA.ZT.ofNat 2 ||
+  e.isAppOfArity ``LeanProofs.IPRA.ZT.natLit 2 ||
+  e.isAppOfArity ``LeanProofs.IPRA.ZT.mk 3 ||
+  e.isAppOfArity ``LeanProofs.IPRA.ZT.sq 2 ||
+  (matchPTmAdd? e).isSome ||
+  (matchPTmMul? e).isSome ||
+  (matchPTmBin? ``HSub.hSub ``Sub.sub ``HSub.hSub e).isSome ||
+  e.isAppOfArity ``Neg.neg 3
+
+private partial def unfoldToArith? (unfoldAbbrevs : Bool) (isArith : Expr → Bool)
+    (extraUnfold : NameSet) (e : Expr) (fuel : Nat := 16) : MetaM (Option Expr) := do
+  let mut cur ← instantiateMVars e
+  if isArith cur then
+    return some cur
+  for _ in [:fuel] do
+    let next? ← do
+      if cur.isFVar then
+        let decl ← cur.fvarId!.getDecl
+        if let some v := decl.value? then
+          pure (some (← instantiateMVars v))
+        else
+          pure none
+      else if let some fn := cur.getAppFn.constName? then
+        if !isProtectedHead fn && (extraUnfold.contains fn || (unfoldAbbrevs && (← isReducible fn))) then
+          if let some cur' ← unfoldDefinition? cur then
+            pure (some (← instantiateMVars cur'))
+          else
+            pure none
+        else
+          pure none
+      else
+        pure none
+    let some nxt := next? | return none
+    cur := nxt
+    if isArith cur then
+      return some cur
+  return none
+
+private def extractUnfoldNames (simpLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) :
+    MetaM NameSet := do
+  let mut out : NameSet := {}
+  for ls in simpLs do
+    match ls with
+    | `(Lean.Parser.Tactic.simpLemma| $t:term) =>
+      if t.raw.isIdent then
+        try
+          let c ← resolveGlobalConstNoOverload t
+          out := out.insert c
+        catch _ => pure ()
+    | _ => pure ()
+  return out
 
 private def unfoldOneSafe? (t : Expr) : MetaM (Option Expr) := do
   if t.isFVar then
@@ -360,21 +428,21 @@ private def PosEnv.addFact (env : PosEnv) (pf φ : Expr) : MetaM PosEnv := do
   let mut env := env
   if let some (a, b) := matchLe? φ then
     env := { env with leEdges := env.leEdges.push (a, b, pf) }
+    let aNorm := (← unfoldToArith? true isPTmPosConstHead {} a).getD a
     if let some a' := matchPTmSucc? a then
       env := { env with ltEdges := env.ltEdges.push (a', b, pf) }
-    if matchPTmOne? a then
+    if matchPTmOne? aNorm then
       env ← env.insertPos b pf
-    else if matchPTmTwo? a then
+    else if matchPTmTwo? aNorm then
       let twoPos ← mkAppOptM ``LeanProofs.IPRA.Common.one_le_two #[some env.n, some env.Γ]
       let oneB ← mkAppM ``LeanProofs.IPRA.le_trans #[twoPos, pf]
       env ← env.insertPos b oneB
-    else if let some k := matchPTmNum? a then
+    else if let some k := matchPTmNum? aNorm then
       if k >= 1 then
         let oneNum ← mkAppOptM ``LeanProofs.IPRA.OrderTactics.one_le_num #[some env.n, some env.Γ, some (mkNatLit k), some (← mkNatLe1 k)]
         let oneB ← mkAppM ``LeanProofs.IPRA.le_trans #[oneNum, pf]
         env ← env.insertPos b oneB
-    else if (matchPTmSucc? a).isSome then
-      let a' := (matchPTmSucc? a).get!
+    else if let some a' := matchPTmSucc? aNorm then
       let oneSucc ← mkAppOptM ``LeanProofs.IPRA.Common.one_le_succ #[some env.n, some env.Γ, some a']
       let oneB ← mkAppM ``LeanProofs.IPRA.le_trans #[oneSucc, pf]
       env ← env.insertPos b oneB
@@ -545,7 +613,11 @@ private def runPosTactic (extraTerms : Array Term) (simpLs : Array (TSyntax ``Le
       #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some (mkConst ``LeanProofs.ConciseIPRA.PRAAx),
         some n, some Γ, some (← mkAppM ``LeanProofs.IPRA.le
           #[← mkAppOptM ``LeanProofs.IPRA.one #[some n], targetTerm])]
-    unless ← withTransparency .reducible (isDefEq (← inferType pf) expected) do
+    let pfTy ← inferType pf
+    let ok ←
+      if ← withTransparency .reducible (isDefEq pfTy expected) then pure true
+      else isDefEq pfTy expected
+    unless ok do
       throwError "ipra_pos: internal type mismatch for `{targetTerm}`"
     subGoal.assign pf
     replaceMainGoal []
@@ -662,6 +734,18 @@ private def mulPoly (p q : Poly) : Poly := Id.run do
     acc := addPoly acc sorted
   return acc
 
+private def mulPolyCapped (maxTerms : Nat) (p q : Poly) : Option Poly := Id.run do
+  if p.size * q.size > maxTerms * 4 then
+    return none
+  let mut acc : Poly := #[]
+  for (ma, ca) in p do
+    let scaled := q.map (fun (mb, cb) => (mulMono ma mb, ca * cb))
+    let sorted := scaled.qsort (fun x y => cmpMono x.1 y.1 == .lt)
+    acc := addPoly acc sorted
+    if acc.size > maxTerms then
+      return none
+  return some acc
+
 private structure AtomEntry where
   expr : Expr
   isZT : Bool
@@ -691,7 +775,8 @@ private def polySharesAtoms (p : Poly) (atomSet : Array Bool) : Bool :=
   p.any fun (m, _) =>
     m.isEmpty || m.any fun (idx, _) => idx < atomSet.size && atomSet[idx]!
 
-private partial def parsePTmPoly (t : Expr) (fuel : Nat := 32) : AtomM Poly := do
+private partial def parsePTmPoly (unfoldAbbrevs : Bool) (extraUnfold : NameSet) (t : Expr)
+    (fuel : Nat := 32) (maxTerms : Nat := 128) : AtomM Poly := do
   let t ← instantiateMVars t
   if matchPTmZero? t then
     return #[]
@@ -702,47 +787,69 @@ private partial def parsePTmPoly (t : Expr) (fuel : Nat := 32) : AtomM Poly := d
   if let some k := matchPTmNum? t then
     return polyConst (k : Rat)
   if let some a := matchPTmSucc? t then
-    return addPoly (← parsePTmPoly a fuel) (polyConst 1)
+    return addPoly (← parsePTmPoly unfoldAbbrevs extraUnfold a fuel maxTerms) (polyConst 1)
   if let some (a, b) := matchPTmAdd? t then
-    return addPoly (← parsePTmPoly a fuel) (← parsePTmPoly b fuel)
+    return addPoly (← parsePTmPoly unfoldAbbrevs extraUnfold a fuel maxTerms)
+      (← parsePTmPoly unfoldAbbrevs extraUnfold b fuel maxTerms)
   if let some (a, b) := matchPTmMul? t then
-    return mulPoly (← parsePTmPoly a fuel) (← parsePTmPoly b fuel)
+    let pa ← parsePTmPoly unfoldAbbrevs extraUnfold a fuel maxTerms
+    let pb ← parsePTmPoly unfoldAbbrevs extraUnfold b fuel maxTerms
+    let some prod := mulPolyCapped maxTerms pa pb
+      | throwError "ipra_order: polynomial term limit exceeded"
+    return prod
   if fuel > 0 && t.isFVar then
     let decl ← t.fvarId!.getDecl
     if let some v := decl.value? then
-      return ← parsePTmPoly v (fuel - 1)
+      return ← parsePTmPoly unfoldAbbrevs extraUnfold v (fuel - 1) maxTerms
+  if fuel > 0 then
+    if let some t' ← liftM (unfoldToArith? unfoldAbbrevs isPTmArithHead extraUnfold t (min fuel 16)) then
+      return ← parsePTmPoly unfoldAbbrevs extraUnfold t' (fuel - 1) maxTerms
   let idx ← internAtom t false true
   return polyAtom idx
 
-private partial def parseZTPoly (n : Expr) (expandZT : Bool) (u : Expr) (fuel : Nat := 32) : AtomM Poly := do
+private partial def parseZTPoly (unfoldAbbrevs : Bool) (extraUnfold : NameSet) (n : Expr)
+    (expandZT : Bool) (u : Expr) (fuel : Nat := 32) (maxTerms : Nat := 128) : AtomM Poly := do
   let u ← instantiateMVars u
   if u.isAppOfArity ``LeanProofs.IPRA.ZT.ofNat 2 then
-    return ← parsePTmPoly u.getAppArgs[1]! fuel
+    return ← parsePTmPoly unfoldAbbrevs extraUnfold u.getAppArgs[1]! fuel maxTerms
   if u.isAppOfArity ``LeanProofs.IPRA.ZT.natLit 2 then
     if let some k := natLitOf? u.getAppArgs[1]! then
       return polyConst (k : Rat)
   if u.isAppOfArity ``LeanProofs.IPRA.ZT.mk 3 then
     let a := u.getAppArgs
-    return subPoly (← parsePTmPoly a[1]! fuel) (← parsePTmPoly a[2]! fuel)
+    return subPoly (← parsePTmPoly unfoldAbbrevs extraUnfold a[1]! fuel maxTerms)
+      (← parsePTmPoly unfoldAbbrevs extraUnfold a[2]! fuel maxTerms)
   if u.isAppOfArity ``LeanProofs.IPRA.ZT.sq 2 then
-    let p ← parseZTPoly n expandZT u.getAppArgs[1]! fuel
-    return mulPoly p p
+    let p ← parseZTPoly unfoldAbbrevs extraUnfold n expandZT u.getAppArgs[1]! fuel maxTerms
+    let some prod := mulPolyCapped maxTerms p p
+      | throwError "ipra_order: polynomial term limit exceeded"
+    return prod
   if let some (a, b) := matchPTmAdd? u then
-    return addPoly (← parseZTPoly n expandZT a fuel) (← parseZTPoly n expandZT b fuel)
+    return addPoly (← parseZTPoly unfoldAbbrevs extraUnfold n expandZT a fuel maxTerms)
+      (← parseZTPoly unfoldAbbrevs extraUnfold n expandZT b fuel maxTerms)
   if let some (a, b) := matchPTmMul? u then
-    return mulPoly (← parseZTPoly n expandZT a fuel) (← parseZTPoly n expandZT b fuel)
+    let pa ← parseZTPoly unfoldAbbrevs extraUnfold n expandZT a fuel maxTerms
+    let pb ← parseZTPoly unfoldAbbrevs extraUnfold n expandZT b fuel maxTerms
+    let some prod := mulPolyCapped maxTerms pa pb
+      | throwError "ipra_order: polynomial term limit exceeded"
+    return prod
   if let some (a, b) := matchPTmBin? ``HSub.hSub ``Sub.sub ``HSub.hSub u then
-    return subPoly (← parseZTPoly n expandZT a fuel) (← parseZTPoly n expandZT b fuel)
+    return subPoly (← parseZTPoly unfoldAbbrevs extraUnfold n expandZT a fuel maxTerms)
+      (← parseZTPoly unfoldAbbrevs extraUnfold n expandZT b fuel maxTerms)
   if u.isAppOfArity ``Neg.neg 3 then
-    return negPoly (← parseZTPoly n expandZT u.getAppArgs[2]! fuel)
+    return negPoly (← parseZTPoly unfoldAbbrevs extraUnfold n expandZT u.getAppArgs[2]! fuel maxTerms)
   if fuel > 0 && u.isFVar then
     let decl ← u.fvarId!.getDecl
     if let some v := decl.value? then
-      return ← parseZTPoly n expandZT v (fuel - 1)
+      return ← parseZTPoly unfoldAbbrevs extraUnfold n expandZT v (fuel - 1) maxTerms
+  if fuel > 0 then
+    if let some u' ← liftM (unfoldToArith? unfoldAbbrevs isZTArithHead extraUnfold u (min fuel 16)) then
+      return ← parseZTPoly unfoldAbbrevs extraUnfold n expandZT u' (fuel - 1) maxTerms
   if expandZT then
     let uPos ← liftM (mkAppOptM ``LeanProofs.IPRA.ZT.pos #[some n, some u])
     let uNeg ← liftM (mkAppOptM ``LeanProofs.IPRA.ZT.neg #[some n, some u])
-    return subPoly (← parsePTmPoly uPos fuel) (← parsePTmPoly uNeg fuel)
+    return subPoly (← parsePTmPoly unfoldAbbrevs extraUnfold uPos fuel maxTerms)
+      (← parsePTmPoly unfoldAbbrevs extraUnfold uNeg fuel maxTerms)
   let idx ← internAtom u true false
   return polyAtom idx
 
@@ -977,43 +1084,9 @@ private def closeRingSubgoal (useToZDef : Bool) (eqTerms : Array Expr) (grothTy 
         else
           evalTactic (← `(tactic| linear_combination (norm := ipra_close [$allSimpLs,*]) $eqIdent:term))
 
-private def buildCertAndClose (isZle useToZDef : Bool) (n Γ lhsE rhsE : Expr) (atoms : Array AtomEntry)
-    (target : Poly) (baseSlacks : Array SlackInfo) (baseEqs : Array EqInfo)
+private def tryZeroSlackFastPath (isZle useToZDef : Bool) (n Γ lhsE rhsE : Expr)
+    (atoms : Array AtomEntry) (target : Poly)
     (simpLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Bool := do
-  -- Collect monomials from target
-  let targetMonos := target.map (·.1)
-  -- Generate bounded monomial lifts for slacks & equalities
-  let mut slacks : Array SlackInfo := baseSlacks
-  let mut liftCount := 0
-  for s in baseSlacks do
-    if liftCount >= 64 then break
-    for (ms, _) in s.poly do
-      if liftCount >= 64 then break
-      for tm in targetMonos do
-        if let some quot := divMono? tm ms then
-          if !quot.isEmpty && isNonnegMono atoms quot then
-            let liftedPoly := mulPoly #[(quot, (1 : Rat))] s.poly
-            let dup := slacks.any fun ex => ex.poly == liftedPoly
-            if !dup then
-              slacks := slacks.push { s with poly := liftedPoly, multMono? := some quot }
-              liftCount := liftCount + 1
-              if liftCount >= 64 then break
-  let mut eqs : Array EqInfo := baseEqs
-  let mut eqLiftCount := 0
-  for e in baseEqs do
-    if eqLiftCount >= 32 then break
-    for (me, _) in e.poly do
-      if eqLiftCount >= 32 then break
-      for tm in targetMonos do
-        if let some quot := divMono? tm me then
-          if !quot.isEmpty then
-            let liftedPoly := mulPoly #[(quot, (1 : Rat))] e.poly
-            let dup := eqs.any fun ex => ex.poly == liftedPoly
-            if !dup then
-              eqs := eqs.push { e with poly := liftedPoly, multMono? := some quot }
-              eqLiftCount := eqLiftCount + 1
-              if eqLiftCount >= 32 then break
-  -- Check zero-slack fast path
   if isPolyNonneg atoms target then
     let goal ← getMainGoal
     let fastRes? ← goal.withContext do
@@ -1051,6 +1124,65 @@ private def buildCertAndClose (isZle useToZDef : Bool) (n Γ lhsE rhsE : Expr) (
       applyCombAndAssignNN isZle 1 n Γ lhsE rhsE zE nnE
       closeRingSubgoal useToZDef #[] grothTy simpLs
       return true
+  return false
+
+private def buildCertAndClose (isZle useToZDef : Bool) (n Γ lhsE rhsE : Expr) (atoms : Array AtomEntry)
+    (target : Poly) (baseSlacks : Array SlackInfo) (baseEqs : Array EqInfo)
+    (simpLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Bool := do
+  if ← tryZeroSlackFastPath isZle useToZDef n Γ lhsE rhsE atoms target simpLs then
+    return true
+  let targetMonos := target.map (·.1)
+  let appendUniqueMonos (init : Array Mono) (polys : Array Poly) (cap : Nat) : Array Mono := Id.run do
+    let mut out := init
+    for p in polys do
+      if out.size >= cap then break
+      for (m, _) in p do
+        if out.size >= cap then break
+        if !m.isEmpty && !out.any (· == m) then
+          out := out.push m
+    return out
+  let targetMonosUnique : Array Mono := Id.run do
+    let mut out : Array Mono := #[]
+    for m in targetMonos do
+      if !m.isEmpty && !out.any (· == m) then
+        out := out.push m
+    return out
+  -- Lift equalities first against target (priority 1), baseSlacks (up to 48), and baseEqs (up to 64)
+  let eqSeed1 := appendUniqueMonos targetMonosUnique (baseSlacks.map (·.poly)) 48
+  let eqSeedMonos := appendUniqueMonos eqSeed1 (baseEqs.map (·.poly)) 64
+  let mut eqs : Array EqInfo := baseEqs
+  let mut eqLiftCount := 0
+  for tm in eqSeedMonos do
+    if eqLiftCount >= 48 then break
+    for e in baseEqs do
+      if eqLiftCount >= 48 then break
+      for (me, _) in e.poly do
+        if eqLiftCount >= 48 then break
+        if let some quot := divMono? tm me then
+          if !quot.isEmpty then
+            let liftedPoly := mulPoly #[(quot, (1 : Rat))] e.poly
+            let dup := eqs.any fun ex => ex.poly == liftedPoly
+            if !dup then
+              eqs := eqs.push { e with poly := liftedPoly, multMono? := some quot }
+              eqLiftCount := eqLiftCount + 1
+  -- Lift slacks against target (priority 1), lifted eqs (up to 72), and baseSlacks (up to 84)
+  let slackSeed1 := appendUniqueMonos targetMonosUnique (eqs.map (·.poly)) 72
+  let slackSeedMonos := appendUniqueMonos slackSeed1 (baseSlacks.map (·.poly)) 84
+  let mut slacks : Array SlackInfo := baseSlacks
+  let mut liftCount := 0
+  for tm in slackSeedMonos do
+    if liftCount >= 96 then break
+    for s in baseSlacks do
+      if liftCount >= 96 then break
+      for (ms, _) in s.poly do
+        if liftCount >= 96 then break
+        if let some quot := divMono? tm ms then
+          if !quot.isEmpty && isNonnegMono atoms quot then
+            let liftedPoly := mulPoly #[(quot, (1 : Rat))] s.poly
+            let dup := slacks.any fun ex => ex.poly == liftedPoly
+            if !dup then
+              slacks := slacks.push { s with poly := liftedPoly, multMono? := some quot }
+              liftCount := liftCount + 1
   -- Build full monomial universe
   let mut allMonos : Array Mono := #[]
   let addMonoList (arr : Array Mono) (p : Poly) : Array Mono := Id.run do
@@ -1166,8 +1298,42 @@ private def buildCertAndClose (isZle useToZDef : Bool) (n Γ lhsE rhsE : Expr) (
   closeRingSubgoal useToZDef eqTerms grothTy simpLs
   return true
 
-private def harvestCerts (isZle : Bool) (n Γ : Expr) (withTerms? : Option (Array Term)) :
-    AtomM (Array SlackInfo × Array EqInfo × Bool) := do
+private def parseHypEntry (unfoldAbbrevs : Bool) (extraUnfold : NameSet) (isZle : Bool)
+    (n : Expr) (maxTerms : Nat) (h hφ : Expr) :
+    AtomM (Option SlackInfo × Option EqInfo × Bool) := do
+  let expandZT := !isZle
+  if let some (a, b) := matchLe? hφ then
+    let p := subPoly (← parsePTmPoly unfoldAbbrevs extraUnfold b (maxTerms := maxTerms))
+      (← parsePTmPoly unfoldAbbrevs extraUnfold a (maxTerms := maxTerms))
+    let slE ← liftM (mkAppM ``LeanProofs.IPRA.sl #[h])
+    let nnSl ← liftM (mkAppM ``LeanProofs.IPRA.nn_sl #[h])
+    return (some { poly := p, baseExpr := slE, baseNN := nnSl }, none, false)
+  else if let some (a, b) := matchLt? hφ then
+    let p := subPoly (← parsePTmPoly unfoldAbbrevs extraUnfold b (maxTerms := maxTerms))
+      (addPoly (← parsePTmPoly unfoldAbbrevs extraUnfold a (maxTerms := maxTerms)) (polyConst 1))
+    let slE ← liftM (mkAppM ``LeanProofs.IPRA.sl #[h])
+    let nnSl ← liftM (mkAppM ``LeanProofs.IPRA.nn_sl #[h])
+    return (some { poly := p, baseExpr := slE, baseNN := nnSl }, none, false)
+  else if let some (u, v) := matchZle? hφ then
+    let p := subPoly (← parseZTPoly unfoldAbbrevs extraUnfold n expandZT v (maxTerms := maxTerms))
+      (← parseZTPoly unfoldAbbrevs extraUnfold n expandZT u (maxTerms := maxTerms))
+    let zslE ← liftM (mkAppM ``LeanProofs.IPRA.zsl #[h])
+    let nnZsl ← liftM (mkAppM ``LeanProofs.IPRA.nn_zsl #[h])
+    return (some { poly := p, baseExpr := zslE, baseNN := nnZsl }, none, expandZT)
+  else if let some (a, b) := matchFmEq? hφ then
+    let p := subPoly (← parsePTmPoly unfoldAbbrevs extraUnfold a (maxTerms := maxTerms))
+      (← parsePTmPoly unfoldAbbrevs extraUnfold b (maxTerms := maxTerms))
+    let natEqE ← liftM (mkAppM ``LeanProofs.IPRA.natEq #[h])
+    return (none, some { poly := p, eqExpr := natEqE }, false)
+  else if let some (u, v) := matchZtEq? hφ then
+    let p := subPoly (← parseZTPoly unfoldAbbrevs extraUnfold n expandZT u (maxTerms := maxTerms))
+      (← parseZTPoly unfoldAbbrevs extraUnfold n expandZT v (maxTerms := maxTerms))
+    let zEqE ← liftM (mkAppM ``LeanProofs.IPRA.ZT.toZ_eq #[h])
+    return (none, some { poly := p, eqExpr := zEqE }, expandZT)
+  return (none, none, false)
+
+private def harvestCerts (unfoldAbbrevs : Bool) (extraUnfold : NameSet) (isZle : Bool) (n Γ : Expr)
+    (withTerms? : Option (Array Term)) : AtomM (Array SlackInfo × Array EqInfo × Bool) := do
   let mut rawHyps : Array (Expr × Expr) := #[]
   match withTerms? with
   | some terms =>
@@ -1184,33 +1350,22 @@ private def harvestCerts (isZle : Bool) (n Γ : Expr) (withTerms? : Option (Arra
   let mut slacks : Array SlackInfo := #[]
   let mut eqs : Array EqInfo := #[]
   let mut usedZTBridge : Bool := false
-  let expandZT := !isZle
+  let maxTerms := if withTerms?.isSome then 256 else 64
   for (h, hφ) in rawHyps do
-    if let some (a, b) := matchLe? hφ then
-      let p := subPoly (← parsePTmPoly b) (← parsePTmPoly a)
-      let slE ← liftM (mkAppM ``LeanProofs.IPRA.sl #[h])
-      let nnSl ← liftM (mkAppM ``LeanProofs.IPRA.nn_sl #[h])
-      slacks := slacks.push { poly := p, baseExpr := slE, baseNN := nnSl }
-    else if let some (a, b) := matchLt? hφ then
-      let p := subPoly (← parsePTmPoly b) (addPoly (← parsePTmPoly a) (polyConst 1))
-      let slE ← liftM (mkAppM ``LeanProofs.IPRA.sl #[h])
-      let nnSl ← liftM (mkAppM ``LeanProofs.IPRA.nn_sl #[h])
-      slacks := slacks.push { poly := p, baseExpr := slE, baseNN := nnSl }
-    else if let some (u, v) := matchZle? hφ then
-      let p := subPoly (← parseZTPoly n expandZT v) (← parseZTPoly n expandZT u)
-      let zslE ← liftM (mkAppM ``LeanProofs.IPRA.zsl #[h])
-      let nnZsl ← liftM (mkAppM ``LeanProofs.IPRA.nn_zsl #[h])
-      slacks := slacks.push { poly := p, baseExpr := zslE, baseNN := nnZsl }
-      if expandZT then usedZTBridge := true
-    else if let some (a, b) := matchFmEq? hφ then
-      let p := subPoly (← parsePTmPoly a) (← parsePTmPoly b)
-      let natEqE ← liftM (mkAppM ``LeanProofs.IPRA.natEq #[h])
-      eqs := eqs.push { poly := p, eqExpr := natEqE }
-    else if let some (u, v) := matchZtEq? hφ then
-      let p := subPoly (← parseZTPoly n expandZT u) (← parseZTPoly n expandZT v)
-      let zEqE ← liftM (mkAppM ``LeanProofs.IPRA.ZT.toZ_eq #[h])
-      eqs := eqs.push { poly := p, eqExpr := zEqE }
-      if expandZT then usedZTBridge := true
+    let res? ←
+      if withTerms?.isSome then
+        some <$> parseHypEntry unfoldAbbrevs extraUnfold isZle n maxTerms h hφ
+      else
+        let savedAtoms ← get
+        try
+          some <$> parseHypEntry unfoldAbbrevs extraUnfold isZle n maxTerms h hφ
+        catch _ =>
+          set savedAtoms
+          pure none
+    if let some (s?, e?, ztB) := res? then
+      if let some s := s? then slacks := slacks.push s
+      if let some e := e? then eqs := eqs.push e
+      if ztB then usedZTBridge := true
   return (slacks, eqs, usedZTBridge)
 
 private def filterByConnectedAtoms (target : Poly) (numAtoms : Nat)
@@ -1232,39 +1387,68 @@ private def filterByConnectedAtoms (target : Poly) (numAtoms : Nat)
   let eFilt := eqs.filter (polySharesAtoms ·.poly active)
   return (sFilt, eFilt)
 
+private def parseGoalOnly (unfoldAbbrevs : Bool) (extraUnfold : NameSet) (isZle : Bool)
+    (n φ : Expr) : AtomM (Expr × Expr × Poly) := do
+  if isZle then
+    let some (u, v) := matchZle? φ | throwError "ipra_zle!: expected `zle u v` goal, got `{φ}`"
+    return (u, v, subPoly (← parseZTPoly unfoldAbbrevs extraUnfold n false v (maxTerms := 256))
+      (← parseZTPoly unfoldAbbrevs extraUnfold n false u (maxTerms := 256)))
+  else
+    if let some (a, b) := matchLe? φ then
+      return (a, b, subPoly (← parsePTmPoly unfoldAbbrevs extraUnfold b (maxTerms := 256))
+        (← parsePTmPoly unfoldAbbrevs extraUnfold a (maxTerms := 256)))
+    else if let some (a, b) := matchLt? φ then
+      let succA ← liftM (mkAppOptM ``LeanProofs.ConciseIPRA.PTm.succ #[some n, some a])
+      return (succA, b, subPoly (← parsePTmPoly unfoldAbbrevs extraUnfold b (maxTerms := 256))
+        (addPoly (← parsePTmPoly unfoldAbbrevs extraUnfold a (maxTerms := 256)) (polyConst 1)))
+    else
+      throwError "ipra_le!: expected `le a b` or `lt a b` goal, got `{φ}`"
+
 private def tryCertSolve (isZle : Bool) (withTerms? : Option (Array Term))
     (simpLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Bool := do
   let goals ← getGoals
   let g0 :: rest := goals | return false
   let st ← saveState
   setGoals [g0]
-  try
-    let (n, Γ, φ) ← parsePrfGoal g0
-    let ((lhsE, rhsE, target, slacks, eqs, usedZTBridge), atoms) ← g0.withContext do
-      let action : AtomM (Expr × Expr × Poly × Array SlackInfo × Array EqInfo × Bool) := do
-        let (lhsE, rhsE, tgt) ←
-          if isZle then
-            let some (u, v) := matchZle? φ | throwError "ipra_zle!: expected `zle u v` goal, got `{φ}`"
-            pure (u, v, subPoly (← parseZTPoly n false v) (← parseZTPoly n false u))
-          else
-            if let some (a, b) := matchLe? φ then
-              pure (a, b, subPoly (← parsePTmPoly b) (← parsePTmPoly a))
-            else if let some (a, b) := matchLt? φ then
-              let succA ← liftM (mkAppOptM ``LeanProofs.ConciseIPRA.PTm.succ #[some n, some a])
-              pure (succA, b, subPoly (← parsePTmPoly b) (addPoly (← parsePTmPoly a) (polyConst 1)))
-            else
-              throwError "ipra_le!: expected `le a b` or `lt a b` goal, got `{φ}`"
-        let (slacks, eqs, usedZTBridge) ← harvestCerts isZle n Γ withTerms?
-        return (lhsE, rhsE, tgt, slacks, eqs, usedZTBridge)
-      action.run #[]
-    let (slacksF, eqsF) :=
-      if withTerms?.isSome then (slacks, eqs)
-      else filterByConnectedAtoms target atoms.size slacks eqs
-    let ok ← buildCertAndClose isZle (!isZle && usedZTBridge) n Γ lhsE rhsE atoms target slacksF eqsF simpLs
-    if ok && (← getGoals).isEmpty then
-      setGoals rest
-      return true
-  catch _ => pure ()
+  let runFastStage (unfoldAbbrevs : Bool) : TacticM Bool := do
+    try
+      let (n, Γ, φ) ← parsePrfGoal g0
+      let ((lhsE, rhsE, target), atoms) ← g0.withContext do
+        let extraUnfold ← extractUnfoldNames simpLs
+        (parseGoalOnly unfoldAbbrevs extraUnfold isZle n φ).run #[]
+      let ok ← tryZeroSlackFastPath isZle false n Γ lhsE rhsE atoms target simpLs
+      if ok && (← getGoals).isEmpty then
+        setGoals rest
+        return true
+    catch _ => pure ()
+    restoreState st
+    setGoals [g0]
+    return false
+  let runFullStage (unfoldAbbrevs : Bool) : TacticM Bool := do
+    try
+      let (n, Γ, φ) ← parsePrfGoal g0
+      let ((lhsE, rhsE, target, slacks, eqs, usedZTBridge), atoms) ← g0.withContext do
+        let extraUnfold ← extractUnfoldNames simpLs
+        let action : AtomM (Expr × Expr × Poly × Array SlackInfo × Array EqInfo × Bool) := do
+          let (lhsE, rhsE, tgt) ← parseGoalOnly unfoldAbbrevs extraUnfold isZle n φ
+          let (slacks, eqs, usedZTBridge) ← harvestCerts unfoldAbbrevs extraUnfold isZle n Γ withTerms?
+          return (lhsE, rhsE, tgt, slacks, eqs, usedZTBridge)
+        action.run #[]
+      let (slacksF, eqsF) :=
+        if withTerms?.isSome then (slacks, eqs)
+        else filterByConnectedAtoms target atoms.size slacks eqs
+      let ok ← buildCertAndClose isZle (!isZle && usedZTBridge) n Γ lhsE rhsE atoms target slacksF eqsF simpLs
+      if ok && (← getGoals).isEmpty then
+        setGoals rest
+        return true
+    catch _ => pure ()
+    restoreState st
+    setGoals [g0]
+    return false
+  if ← runFastStage false then return true
+  if ← runFastStage true then return true
+  if ← runFullStage false then return true
+  if ← runFullStage true then return true
   restoreState st
   return false
 

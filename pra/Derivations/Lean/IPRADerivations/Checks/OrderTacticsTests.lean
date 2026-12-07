@@ -34,9 +34,23 @@ private def testUnit {n : ℕ} (s : PTm n) : PTm n := pw two s
 
 private def testShiftInt {n : ℕ} (u : ZT n) : ZT n := u + ZT.natLit 1
 
+private def testCube {n : ℕ} (x : PTm n) : PTm n := x * x * x
+
+private abbrev abNine {n : ℕ} : PTm n := succ (succ (succ (succ (succ (succ (succ two))))))
+
+private abbrev abTen {n : ℕ} : PTm n := succ abNine
+
+private abbrev abK1 {n : ℕ} (k e : PTm n) : PTm n := k + e + abTen
+
+private abbrev abTail {n : ℕ} (a b : PTm n) : Fm PTm n := le a b
+
 private theorem pos_hint_helper {n : ℕ} {Γ : List (Fm PTm n)} (x : PTm n) :
     Γ ⊢[PRAAx] le one (testUnit x) := by
   ipra_pos using [testUnit]
+
+private theorem helper_using_abTen {n : ℕ} {Γ : List (Fm PTm n)} (q : PTm n) :
+    Γ ⊢[PRAAx] le abTen (pw abTen (succ q)) :=
+  le_self_pw abNine q
 
 end Helpers
 
@@ -156,6 +170,38 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a A u v : ZT n)
   refine .andI ?_ ?_
   · ipra_zle! with [h1, h2]
   · ipra_zle! with [h3]
+
+/-! ## `OrderTactics` v1.1 upgrades: semi-reducible `ipra_pos`, `abbrev` unfolding, and eq-seeded lifting -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b x : PTm n)
+    (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) (hx : Γ ⊢[PRAAx] le abTen x) :
+    Γ ⊢[PRAAx] le one (testCube (a * b)) ⋏ le one x := by
+  have _ := ha; have _ := hb; have _ := hx
+  let T := testCube (a * b)
+  refine .andI ?_ ?_
+  · show Γ ⊢[PRAAx] le one T
+    ipra_pos
+  · ipra_pos
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b k e q : PTm n) :
+    Γ ⊢[PRAAx] le two (abTen : PTm n) ⋏
+      (le abNine (abK1 k e) ⋏
+      (abTail a (a + b) ⋏
+      le (PTm.num 10) (pw abTen (succ q)))) := by
+  refine .andI (by ipra_le!) (.andI (by ipra_le!) (.andI (by ipra_le!) ?_))
+  ipra_le! with [helper_using_abTen q]
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (P P' q q' Q : PTm n)
+    (ih : Γ ⊢[PRAAx] le (abNine * P + one) q) (hQ : Γ ⊢[PRAAx] le abTen Q)
+    (eP : Γ ⊢[PRAAx] P' ≐ P * Q + one) (eq : Γ ⊢[PRAAx] q' ≐ Q * q) :
+    Γ ⊢[PRAAx] le (abNine * P' + one) q' := by
+  ipra_le! with [ih, hQ, eP, eq]
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (Pm Pm' qm qm' Q Pk qk qk1 : PTm n)
+    (ih : Γ ⊢[PRAAx] le ((Pm * qk + qk) * qk1) (two * (qm * qk) + Pk * (qm * qk1)))
+    (hQ : Γ ⊢[PRAAx] le two Q) (eP : Γ ⊢[PRAAx] Pm' ≐ Pm * Q + one) (eq : Γ ⊢[PRAAx] qm' ≐ Q * qm) :
+    Γ ⊢[PRAAx] le ((Pm' * qk + qk) * qk1) (two * (qm' * qk) + Pk * (qm' * qk1)) := by
+  ipra_le! with [ih, hQ, eP, eq]
 
 /-! ## Negative checks (`fail_if_success`) -/
 
