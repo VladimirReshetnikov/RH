@@ -17,7 +17,6 @@ open RetainedCharacterDigitProduct (zero_bit)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem digit_positive (a : PTm n) (ha : Γ ⊢[PRAAx] nonzeroT a ≐ one) : Γ ⊢[PRAAx] le one a := by
-  change Γ ⊢[PRAAx] lt zero a
   refine Order.lt_of_le_of_ne (zero_le a) (.impI ?_)
   exact succ_ne_zero (ha.wk.eqSymm.eqTrans (zero_bit (Prf.eqSymm Prf.hyp0)))
 

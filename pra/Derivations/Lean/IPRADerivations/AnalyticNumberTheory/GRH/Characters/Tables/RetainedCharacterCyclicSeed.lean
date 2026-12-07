@@ -78,8 +78,6 @@ theorem identity_subgroup (q : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     have out : Δ ⊢[PRAAx] lt a q' ⋏ gcd a q' ≐ one :=
       .andI (lt_congr eq.eqSymm (.eqRefl _) (rem_lt' hq' one))
         ((congrGcd eq (.eqRefl q')).eqTrans ((gcd_rem hq' one).eqTrans (LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue.gcd_one_left q')))
-    change (member tableBody (Syn.shift (identityTable q)) a :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt a q' ⋏ gcd a q' ≐ one
     simpa only [Δ,q',Syn.shift,subst_identityTable] using out
   have hp : Γ ⊢[PRAAx] RetainedCharacterSubgroupReturn.productClosed tableBody q (identityTable q) := by
     refine .allI (.allI (.impI ?_))

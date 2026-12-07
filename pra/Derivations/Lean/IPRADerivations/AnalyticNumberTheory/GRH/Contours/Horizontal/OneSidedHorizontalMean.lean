@@ -103,7 +103,6 @@ theorem horizontal_mean {ι : Type*} (s : Finset ι) (α : ι → ℂ) (u : ℝ)
   unfold horizontalCost
   rw [intervalIntegral.integral_of_le (show u ≤ u+1 by linarith)]
   simp_rw [intervalIntegral.integral_of_le (show (1/4 : ℝ) ≤ 2 by norm_num), ← integral_Icc_eq_integral_Ioc]
-  change (∫ t in B, ∫ x in A, F ⟨x,t⟩) < _
   rw [← horder]
   exact majorant_area_mean s α u hd hη hroots
 

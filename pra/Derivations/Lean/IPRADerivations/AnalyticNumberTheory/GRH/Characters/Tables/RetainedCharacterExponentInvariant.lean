@@ -67,8 +67,6 @@ theorem next_invariant (q u H W : PTm n)
     have out : Δ ⊢[PRAAx] lt (inst2 tableBody a W') (totientT (sh q)) :=
       lt_congr (next_exp_at (sh q) (sh u) (sh H) (sh W) a ar).eqSymm (.eqRefl _)
         (rem_lt' (phi_pos (Common.pos_shift hq).wk) _)
-    change (member tableBody (sh H₁) a :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (inst2 tableBody a (sh W₁)) (totientT (sh q))
     simpa only [Δ,H',W',H₁,W₁,sh,Syn.shift,subst_next,subst_nextExponents] using out
   have law : Γ ⊢[PRAAx] exponentLaw tableBody tableBody q H₁ W₁ := by
     refine .allI (.allI (.impI ?_))

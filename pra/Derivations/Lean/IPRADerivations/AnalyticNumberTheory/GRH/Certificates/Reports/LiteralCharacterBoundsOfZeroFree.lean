@@ -77,7 +77,6 @@ theorem hasCharacterBounds_of_zero_free (m n : ℕ) (hm : 0 < m) (hmn : m ≤ n)
       exact Nat.le_refl _
     have hχT : χT ≠ 1 := characterAtNumeral_ne_one χ hχ
     have hzT (z : ℂ) (hw : InBox (termValue LT e) (termValue HT e) z) : χT.LFunction z ≠ 0 := by
-      change (characterAtNumeral χ).LFunction z ≠ 0
       rw [characterAtNumeral_LFunction]
       exact (hz q hq y hy).2 χ hχ z (by simpa only [LT,HT,eval_numeral] using hw)
     obtain ⟨C,D,hD,hC,hgrid⟩ := certified_exponent_table_of_zero_free qT hT JT LT HT e χT hχT

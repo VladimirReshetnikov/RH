@@ -61,7 +61,6 @@ theorem phaseInput_add (p h r s : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
   let P := piSample (p+num 3)
   let a := phaseSlope h r
   let b := phaseSlope h s
-  change _ ⊢[PRAAx] qadd (qmul a P) (qmul b P) ≐ qmul (phaseSlope h (r+s)) P
   exact (qadd_congr (qmul_commutative a P) (qmul_commutative b P)).eqTrans
     ((qmul_add P a b).eqSymm.eqTrans
       ((qmul_commutative P (qadd a b)).eqTrans (qmul_congr (phaseSlope_add h r s hh) (.eqRefl P))))
@@ -170,8 +169,6 @@ private theorem phase_slope_scale (h r : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
 
 theorem phaseInput_from_full_turn (p h r : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
     Γ ⊢[PRAAx] qmul (phaseRatio h r) (phaseInput p h h) ≐ phaseInput p h r := by
-  change Γ ⊢[PRAAx] qmul (phaseRatio h r) (qmul (phaseSlope h h) (piSample (p+num 3))) ≐
-    qmul (phaseSlope h r) (piSample (p+num 3))
   exact (GaussianReciprocalHorner.qmul_associative _ _ _).eqSymm.eqTrans
     (qmul_congr (phase_slope_scale h r hh) (.eqRefl _))
 

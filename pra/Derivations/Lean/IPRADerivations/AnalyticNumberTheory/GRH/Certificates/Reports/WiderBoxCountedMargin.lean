@@ -155,7 +155,6 @@ theorem resolution_lt_harnack (q L H : ℕ) (hL : 0 < L) :
   apply Nat.pow_lt_pow_right (by decide)
   unfold precisionExponent WiderBoxMargin.precisionExponent
   apply Nat.add_lt_add_right
-  change β*(13+11*γ) < 96*(k+1)*β
   rw [Nat.mul_comm (96*(k+1)) β]
   exact Nat.mul_lt_mul_of_pos_left hn hβ
 

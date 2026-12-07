@@ -80,7 +80,6 @@ private theorem hasCharacterBounds_at_resolution (resolution : ℕ → ℕ → �
     have hHT : termValue HT e ≤ termValue JT e+8 := by simp only [HT,JT,eval_numeral,H,Nat.le_refl]
     have hχT : χT ≠ 1 := characterAtNumeral_ne_one χ hχ
     have hzT (z : ℂ) (hw : InWiderBox (termValue LT e) (termValue HT e) z) : χT.LFunction z ≠ 0 := by
-      change (characterAtNumeral χ).LFunction z ≠ 0
       rw [characterAtNumeral_LFunction]
       exact (hz q hq y hy).2 χ hχ z (by simpa only [LT,HT,eval_numeral] using hw)
     have hg := nonprincipal_grid C qT hT JT LT HT e χT hχT

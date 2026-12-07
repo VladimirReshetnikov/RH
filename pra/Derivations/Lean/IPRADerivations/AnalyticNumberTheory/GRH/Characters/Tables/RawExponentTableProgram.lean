@@ -91,7 +91,6 @@ theorem read_totientT (q : PTm n) (e : Fin n → ℕ) (hq : 0 < termValue q e) :
         if Q.Coprime i.val then 1 else 0 := by
     have hQ : 0 < termValue (var 1 : PTm 2) ![i.val,Q] := hq
     rw [eval_eqb,eval_gcd _ _ _ hQ]
-    change (if i.val.gcd Q = 1 then 1 else 0) = _
     exact if_congr Nat.coprime_comm rfl rfl
   simp_rw [read_row]
   let f : ℕ → ℕ := fun i => if Q.Coprime i then 1 else 0

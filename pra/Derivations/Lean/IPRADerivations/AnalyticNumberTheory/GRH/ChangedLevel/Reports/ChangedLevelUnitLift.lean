@@ -103,7 +103,6 @@ theorem lift_unit {r q Q : PTm n}
   let s := liftUnit r q Q
   let g := gcd s Q
   have hg := AnalyticNumberTheory.Order.gcd_pos_right (a := s) hQ
-  change Γ ⊢[PRAAx] g ≐ one
   refine .orE (eq_or_ne g one) Prf.hyp0 ?_
   have hn : neg (g ≐ one) :: Γ ⊢[PRAAx] neg (g ≐ one) := Prf.hyp0
   have hg2 := CoprimeModulus.two_le_of_ne (Common.one_le_of_pos hg.wk) hn

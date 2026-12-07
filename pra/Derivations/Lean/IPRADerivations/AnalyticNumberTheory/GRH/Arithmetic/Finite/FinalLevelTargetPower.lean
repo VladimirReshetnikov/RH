@@ -59,7 +59,6 @@ theorem weighted_power_bounds (m f u b w X Y : PTm n)
   have left :
       Γ ⊢[PRAAx] V*pw (pw b m) E ≐ pw b (m*E+C)*Y := by
     refine (congrMul (.eqRefl V) (pw_pow b m E)).eqTrans ?_
-    change Γ ⊢[PRAAx] (pw b C*Y)*pw b (m*E) ≐ pw b (m*E+C)*Y
     exact (show Γ ⊢[PRAAx] (pw b C*Y)*pw b (m*E) ≐ (pw b (m*E)*pw b C)*Y by ipra_ring).eqTrans
       (congrMul (pw_add b (m*E) C).eqSymm (.eqRefl _))
   have weightPos : Γ ⊢[PRAAx] le one (pw b A*pw w B) :=

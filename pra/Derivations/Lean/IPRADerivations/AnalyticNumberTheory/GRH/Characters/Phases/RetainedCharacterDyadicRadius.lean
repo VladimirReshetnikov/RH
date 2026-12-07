@@ -89,9 +89,6 @@ theorem sample_bound (q ordinal c N s : PTm n)
     le_of_lt (RetainedCharacterCycle.packet_exponent_lt q ordinal (rem N q) hq ho (rem_lt' hq N))
   have mask : Γ ⊢[PRAAx] bounded (StandardGaussianFiniteFolds.naturalPoint b) one one :=
     bounded_radius_mono_one (Common.monus_le_self one (eqb d zero)) (natural_point_bounded b)
-  change Γ ⊢[PRAAx] bounded
-    (GaussianRationalHorner.qmul (StandardGaussianFiniteFolds.naturalPoint b) (rootSample c h (monus d one)))
-      (unit s+one) (unit s)
   exact bound_congr (.eqRefl _) (one_mul _) (.eqRefl _)
     (bounded_product_one_left (unit_positive s) mask (root_bound c h (monus d one) s hh hd hc))
 

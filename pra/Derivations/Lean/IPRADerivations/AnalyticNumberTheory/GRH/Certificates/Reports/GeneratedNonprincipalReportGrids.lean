@@ -126,7 +126,6 @@ theorem generated_accepts_of_wider_zero_free (m U N : PTm n) (e : Fin n → ℕ)
   have hn'' : termValue (two*up N) v = 2*termValue N e := by rw [eval_mul,eval_two,hn']
   have h₁ := hnz q hq hqU χ hχ (termValue N e) (Or.inl rfl)
   have h₂ := hnz q hq hqU χ hχ (2*termValue N e) (Or.inr rfl)
-  change naturalTerms.Holds (formula (packetSyntax (up (tables U)) qT iT (up N))) v
   apply (holds_packetSyntax (up (tables U)) qT iT (up N) v).2
   refine ⟨hh,nonprincipalAt_accepts_of_wider_zero_free C qT h (up N) (up N) v χ hχ hh hC ?_,
     nonprincipalAt_accepts_of_wider_zero_free C qT h (up N) (two*up N) v χ hχ hh hC ?_⟩

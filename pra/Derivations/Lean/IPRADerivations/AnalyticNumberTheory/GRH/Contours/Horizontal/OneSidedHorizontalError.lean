@@ -185,7 +185,6 @@ theorem euler_tail_le {y Y h T : ℝ} (hy : 1 ≤ y) (hyY : y ≤ Y)
       ‖smoothingKernel y Y h (w t) * F t‖ ≤ C*t ^ (-2 : ℝ) := by
     have ht0 := hT.trans (mem_Ioi.1 ht)
     have htAbs : t ≤ |(w t).im| := by
-      change t ≤ |sgn*t|
       rw [abs_mul,hsgn,_root_.one_mul,abs_of_pos ht0]
     have hbK := norm_smoothingKernel_le hy hyY hh ht0 (z := w t) (by rfl) htAbs
     rw [norm_mul]

@@ -112,7 +112,6 @@ private theorem cutoff_factorial_budget (B p : ℕ) :
     _ = _ := by rw [← pow_mul]; congr 1; ring
   have htailR : (B : ℝ)^N*2^j ≤ (B : ℝ)^(2*B)*(N.factorial : ℝ) := by exact_mod_cast htail
   have hcapR : (B : ℝ)^(2*B) ≤ 2^(2*B^2) := by exact_mod_cast hcap
-  change (B : ℝ)^N*2^(p+4) ≤ (N.factorial : ℝ)
   apply le_of_mul_le_mul_right _ (by positivity : 0 < (2 : ℝ)^(2*B^2))
   calc
     _ = (B : ℝ)^N*2^j := by

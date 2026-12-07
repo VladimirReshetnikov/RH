@@ -126,7 +126,6 @@ theorem distance_sound {Γ : List (Fm PTm k)} {q r A B : PTm k} (e : Fin k → N
       read_represented_div r w D e (common_representations q r []).2 dp,
       ← sub_div, ← read_integer_difference]
   rw [er, Complex.norm_div, Complex.norm_natCast]
-  change ‖u‖ / d ≤ a / b
   apply (div_le_div_iff₀ dpos bpos).2
   have hn : 0 ≤ ‖u‖ * b := mul_nonneg (norm_nonneg _) bpos.le
   have hd : 0 ≤ a * d := mul_nonneg an dpos.le
@@ -157,7 +156,6 @@ theorem lower_sound {Γ : List (Fm PTm k)} {q A B : PTm k} (e : Fin k → Nat)
     simp only [pow_two, a, b, d]
     exact_mod_cast hs
   rw [read_represented_div q z D e (raw_represents q) dp, Complex.norm_div, Complex.norm_natCast]
-  change a / b ≤ ‖u‖ / d
   apply (div_le_div_iff₀ bpos dpos).2
   have hleft : 0 ≤ a * d := mul_nonneg an dpos.le
   have hright : 0 ≤ ‖u‖ * b := mul_nonneg (norm_nonneg _) bpos.le

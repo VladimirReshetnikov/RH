@@ -94,7 +94,6 @@ private theorem principal_like_digit (q A r : PTm n) (h : Γ ⊢[PRAAx] laws q A
     have oneBit : Δ ⊢[PRAAx] eqb (gcd r q) one ≐ one := Prf.hyp0
     have bitA := supported.wk.eqTrans oneBit
     have ha : Δ ⊢[PRAAx] le one a := by
-      change Δ ⊢[PRAAx] lt zero a
       refine LeanProofs.IPRA.Order.lt_of_le_of_ne (zero_le a) (.impI ?_)
       have hz : ((zero : PTm n) ≐ a) :: Δ ⊢[PRAAx] nonzeroT a ≐ zero := zero_bit (Prf.eqSymm Prf.hyp0)
       exact succ_ne_zero (bitA.wk.eqSymm.eqTrans hz)

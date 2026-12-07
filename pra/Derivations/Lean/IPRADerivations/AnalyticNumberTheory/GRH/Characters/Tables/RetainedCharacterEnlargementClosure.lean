@@ -163,7 +163,6 @@ theorem enlarged_unit_supported (f : PTm 2) (q u H : PTm n)
   have memberA : Δ ⊢[PRAAx] member F D a := Prf.hyp0
   have out := enlarged_unit_at f (sh q) (sh u) (sh H) a
     (shift_two_le q hq).wk (Gcd.shift_coprime hu).wk (subgroup_shift f q H h).wk memberA
-  change (member F (sh (enlargedData q u H)) a :: Γ.map Fm.shift) ⊢[PRAAx] lt a (sh q) ⋏ gcd a (sh q) ≐ one
   simpa only [sh,shift_enlargedData] using out
 
 /-- The computed enlarged subgroup satisfies the same invariant as the old one. -/

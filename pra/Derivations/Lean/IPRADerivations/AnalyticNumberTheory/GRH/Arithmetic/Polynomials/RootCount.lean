@@ -65,7 +65,6 @@ theorem shift_or_eq {a b c d : PTm k} (h : Γ ⊢[PRAAx] (a ≐ b) ⋎ (c ≐ d)
 /-- Congruence of the monic word in its degree. -/
 theorem full_deg_congr {p d d' D : PTm k} (h : Γ ⊢[PRAAx] d ≐ d') :
     Γ ⊢[PRAAx] fullWord p d D ≐ fullWord p d' D := by
-  show Γ ⊢[PRAAx] D + succ zero * pw p d ≐ D + succ zero * pw p d'
   exact congrAdd (.eqRefl D) (congrMul (.eqRefl _) (congrAp2 powF h (.eqRefl p)))
 
 /-- `S(d, w) = Σ_{a<p} divides(p, 1, a, d, w)`: the roots of the monic `(d, w)`. -/

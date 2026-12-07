@@ -44,7 +44,6 @@ theorem norm_prod_sub_prod_le {ι : Type*} (s : Finset ι) (f g : ι → ℂ) {U
     have hG : ‖G‖ ≤ U ^ s.card := norm_product_le s g hhg
     have hFG : ‖F-G‖ ≤ s.card * ε * U ^ s.card := ih hhf hhg hhdiff
     rw [Finset.prod_insert ha, Finset.prod_insert ha, Finset.card_insert_of_notMem ha]
-    change ‖f a*F - g a*G‖ ≤ ((s.card+1 : ℕ) : ℝ) * ε * U ^ (s.card+1)
     rw [show f a*F - g a*G = f a*(F-G) + (f a-g a)*G by ring]
     calc
       _ ≤ ‖f a*(F-G)‖ + ‖(f a-g a)*G‖ := norm_add_le _ _

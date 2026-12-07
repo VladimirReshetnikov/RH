@@ -52,7 +52,6 @@ theorem exists_nonzero_column_minor {r c : ℕ} (B : Matrix (Fin r) (Fin c) ℤ)
       alt.toMultilinearMap.map_sum rows
     _ = 0 := by
       refine Finset.sum_eq_zero fun σ _ => ?_
-      change alt (fun i => U (σ i) i • B.col (σ i)) = 0
       rw [alt.map_smul_univ]
       have hmin : alt (fun i => B.col (σ i)) = 0 := by
         change ((B.submatrix id σ).transpose).det = 0
@@ -133,7 +132,6 @@ theorem exists_bounded_right_inverse {r c : ℕ} (B : Matrix (Fin r) (Fin c) ℤ
       _ = B * (U₀ + δ • Q) := by rw [Matrix.mul_add, Matrix.mul_smul]
       _ = 1 := by rw [decomposition, hU]
   have reduced (i j) : |U₀ i j| ≤ E := by
-    change |U i j % δ| ≤ E
     rw [abs_of_nonneg (Int.emod_nonneg _ δne)]
     exact (Int.emod_lt_abs _ δne).le.trans boundδ
   have boundG (i j) : |G i j| ≤ 1 + (c : ℤ) * (M * E) := by
@@ -151,7 +149,6 @@ theorem exists_bounded_right_inverse {r c : ℕ} (B : Matrix (Fin r) (Fin c) ℤ
   · rw [Matrix.mul_add, ← Matrix.mul_assoc B K, hK, ← Matrix.mul_assoc A A.adjugate,
       Matrix.mul_adjugate, Matrix.smul_mul, Matrix.one_mul, correction]
   · intro i j
-    change |U₀ i j + (K * (A.adjugate * G)) i j| ≤ _
     refine (abs_add_le _ _).trans (add_le_add (reduced i j) ?_)
     simpa only [one_mul] using abs_mul_entry_le K (A.adjugate * G) 1 _ boundedK
       (abs_mul_entry_le A.adjugate G E (1 + (c : ℤ) * (M * E))

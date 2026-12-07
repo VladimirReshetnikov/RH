@@ -78,7 +78,6 @@ theorem exists_exponentTable (q h : PTm k) (e : Fin k → ℕ)
   have hr := StandardArithmetic.eval_eq e (buffer_lookup (Γ := []) cells i hc)
   have hr' : termValue (entry (buffer cells) (num i)) e = row ⟨i,hi⟩ := by
     simpa only [cells,List.getElem_ofFn,eval_numeral] using hr
-  change (termValue (entry (buffer cells) (num i)) e = 0 ∧ _ ) ∨ _
   rw [hr']
   by_cases hu : IsUnit (i : ZMod Q)
   · let j := Classical.choose (exists_root_exponent χ hu)

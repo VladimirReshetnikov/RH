@@ -92,8 +92,6 @@ theorem seed_invariant (q u : PTm n)
     let Δ := member tableBody (cyclicTable q' u') a :: Γ.map Fm.shift
     have ha : Δ ⊢[PRAAx] member tableBody (cyclicTable q' u') a := Prf.hyp0
     have out := seed_bound_at q' u' a (Common.pos_shift hq).wk (Gcd.shift_coprime hu).wk ha
-    change (member tableBody (Syn.shift H) a :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (inst2 tableBody a (Syn.shift W)) (totientT q')
     simpa only [Δ,q',u',H,W,Syn.shift,subst_cyclicTable,subst_seedExponents] using out
   have law : Γ ⊢[PRAAx] exponentLaw tableBody tableBody q H W := by
     refine .allI (.allI (.impI ?_))

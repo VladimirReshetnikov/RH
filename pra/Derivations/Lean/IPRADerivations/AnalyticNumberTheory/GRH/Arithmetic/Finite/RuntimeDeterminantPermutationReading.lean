@@ -183,7 +183,6 @@ theorem retainedPermutation_surjective (m : PTm k) (e : Fin k → ℕ) :
       have pEq : termValue (entry (words m) (position P m)) e = termValue (encode P m) e := pick.2
       unfold wordCode
       rw [eval_entry,eval_numeral]
-      change entryValue (termValue (words m) e) (termValue (position P m) e) = _
       rw [← eval_entry,pEq]
       exact naturalTerms_sound encoded e (by simp) bound
     ext i

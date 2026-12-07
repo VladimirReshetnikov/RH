@@ -70,7 +70,6 @@ theorem phase_input_conjugate (p h r : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
     Γ ⊢[PRAAx] point (phaseInput p h r) ≐ qnegative (phaseInput p h r) := by
   let U := ofGaussian (code (ZT.ofNat zero) (ZT.ofNat (two*r))) h
   let V := piSample (p+num 3)
-  change Γ ⊢[PRAAx] point (qmul U V) ≐ qnegative (qmul U V)
   refine (point_mul U V).eqTrans ((qmul_congr (point_pure _ _ hh) (pi_sample_fixed _)).eqTrans ?_)
   have e : Γ ⊢[PRAAx] qnegative (qmul V U) ≐ qnegative (qmul U V) := by
     ipra_congr (qnegative (var 0) : PTm 1) with [GaussianRationalPowerAlgebra.qmul_commutative V U]

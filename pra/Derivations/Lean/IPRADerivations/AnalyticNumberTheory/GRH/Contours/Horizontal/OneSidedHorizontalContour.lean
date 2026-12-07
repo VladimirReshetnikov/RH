@@ -165,10 +165,8 @@ theorem report_horizontal_phi {n : ℕ} (m J k : PTm n) (e : Fin n → ℕ)
   let top : ℂ := ⟨2,(j : ℝ)+1/2⟩
   let bottom : ℂ := ⟨2,-((j : ℝ)+1/2)⟩
   have ht : |top.im| ≤ (j : ℝ)+1/2 := by
-    change |(j : ℝ)+1/2| ≤ (j : ℝ)+1/2
     rw [abs_of_nonneg (by positivity)]
   have hb : |bottom.im| ≤ (j : ℝ)+1/2 := by
-    change |-((j : ℝ)+1/2)| ≤ (j : ℝ)+1/2
     rw [abs_neg,abs_of_nonneg (by positivity)]
   have hTop := QuarticTaylorDiskError.report_disk_inputs m J k e hm hk j le_rfl top rfl ht
   have hBottom := QuarticTaylorDiskError.report_disk_inputs m J k e hm hk j le_rfl bottom rfl hb

@@ -113,7 +113,6 @@ private theorem read_keep (raw q : PTm n) (e : Fin n → ℕ) (hq : 0 < termValu
   have hNZ : termValue keep v ≠ 0 ↔ termValue keep v = 1 := by
     rcases hCases with h | h <;> simp [h]
   rw [hNZ]
-  change termValue keep v = 1 ↔ _
   rw [← htot]
   exact hb
 
@@ -262,7 +261,6 @@ theorem matches_congr (C C' h h' q : PTm n) (e : Fin n → ℕ)
   intro i hi
   have he : termValue (entry C (num i)) e = termValue (entry C' (num i)) e :=
     eval_eq_single (A := C ≐ C') e hC (entry_congr Prf.hyp0 (.eqRefl _))
-  change (termValue (entry C (num i)) e = 0 ∧ _) ∨ _
   rw [he,hh]
   exact hm i hi
 
