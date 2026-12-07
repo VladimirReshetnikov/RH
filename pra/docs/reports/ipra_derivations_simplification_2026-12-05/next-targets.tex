@@ -1,0 +1,359 @@
+% Companion to guide.tex: next simplification targets for pra/Derivations/Lean/IPRADerivations.
+% Build: latexmk -xelatex next-targets.tex   (XeLaTeX with the DejaVu fonts)
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.88in,headheight=16pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage{xcolor,fancyhdr,enumitem,titlesec,etoolbox}
+\usepackage{fvextra}
+\usepackage{newunicodechar}
+\usepackage[colorlinks=true,linkcolor=teal!55!black,urlcolor=teal!55!black]{hyperref}
+
+\definecolor{ink}{HTML}{172E46}
+\definecolor{accent}{HTML}{007C83}
+\definecolor{muted}{HTML}{536471}
+
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{ink}}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\bfseries\color{ink}}{\thesubsubsection}{0.65em}{}
+\titlespacing*{\subsubsection}{0pt}{1.4em}{0.2em}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{3}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small IPRADerivations: next simplification targets}
+ancyhead[R]{\sffamily\small 6 December 2026}
+\fancyfoot[L]{\sffamily\scriptsize Companion to guide.tex; measured on 6 December 2026}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{3em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\setlist{nosep,leftmargin=1.4em,topsep=0.35em}
+\providecommand{\tightlist}{}
+
+% Tables: left-aligned, small type, ragged paragraph columns.
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{\fill}
+\setlength{\LTpre}{0.6em}
+\setlength{\LTpost}{0.6em}
+\AtBeginEnvironment{longtable}{\small}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newlength{\tblw} % width shared by the paragraph columns of the next table
+
+% Symbols absent from DejaVu Serif / DejaVu Sans Mono, taken from DejaVu Sans.
+\newfontfamily\symtext{DejaVu Sans}
+\newfontfamily\symmono{DejaVu Sans}[Scale=0.82]
+\newcommand{\monosym}[1]{\makebox[\fontcharwd\font`0][c]{\symmono\char#1\relax}}
+\newunicodechar{✔}{{\symtext\char"2714\relax}}
+\newunicodechar{✘}{{\symtext\char"2718\relax}}
+\newunicodechar{⋏}{\monosym{"22CF}}
+\newunicodechar{⟶}{\monosym{"27F6}}
+\newunicodechar{⟹}{\monosym{"27F9}}
+
+% Inline code. \code{...} typesets its argument in the mono font and allows a
+% line break after / . , : _ { and at camel-case boundaries, so long Lean
+% names and paths wrap inside paragraphs and table cells.
+\DeclareRobustCommand{\brk}{\penalty0\relax}
+\ExplSyntaxOn
+\tl_new:N \l__guide_code_tl
+\NewDocumentCommand{\code}{m}
+  {
+    \tl_set:Nn \l__guide_code_tl {#1}
+    \regex_replace_all:nnN { ([/\.,:]) } { \1 \c{brk} } \l__guide_code_tl
+    \regex_replace_all:nnN { \c{_} } { \c{_} \c{brk} } \l__guide_code_tl
+    \regex_replace_all:nnN { \c{\{} } { \c{\{} \c{brk} } \l__guide_code_tl
+    \regex_replace_all:nnN { ([a-z0-9])([A-Z]) } { \1 \c{brk} \2 } \l__guide_code_tl
+    \texttt { \tl_use:N \l__guide_code_tl }
+  }
+\ExplSyntaxOff
+\pdfstringdefDisableCommands{\def\brk{}\def\code#1{#1}}
+
+% Display code.
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,
+  frame=leftline,rulecolor=\color{accent},framesep=8pt}
+
+% Work-package heading: unnumbered, listed in the contents, with a source line.
+\newcommand{\wpheading}[3]{%
+  \subsubsection{#2}\label{#1}%
+  \ifstrempty{#3}{}{{\small\sffamily\color{muted}#3\par}\nopagebreak}}
+
+\renewenvironment{quote}
+  {\list{}{\leftmargin=1.2em\rightmargin=1.2em}\item\relax\color{ink}}
+  {\endlist}
+
+\hypersetup{pdftitle={IPRADerivations: next simplification targets},
+  pdfsubject={Mechanical round, validation method and ranked remaining targets}}
+
+
+\begin{document}
+
+{\sffamily\color{accent}\large SIMPLIFICATION GUIDE: COMPANION\par}
+\vspace{0.08in}
+{\sffamily\bfseries\color{ink}\huge Next targets for \code{IPRADerivations}\par}
+\vspace{0.06in}
+{\sffamily\Large What the mechanical round changed, what is left, and how to validate it cheaply\par}
+\vspace{0.08in}
+{\large 6 December 2026\par}
+\vspace{0.08in}
+\hrule
+\vspace{0.10in}
+
+This note complements \code{guide.tex}. It records a round of mechanical, compile-checked rewrites,
+the method that made them cheap to validate, and a ranked list of what remains. Counts marked
+\emph{measured} come from scripts over the tree at the date above; savings marked \emph{est.} are
+arithmetic on those counts and have not been compiled. Paths are relative to
+\code{pra/Derivations/Lean/IPRADerivations}; \code{GRH/} abbreviates \code{AnalyticNumberTheory/GRH/}.
+
+\section{Where the lines are}
+
+\code{GRH/} has about 2,600 files and 420,000 lines. By role (measured):
+
+\begin{longtable}{@{}L{0.30\textwidth}R{0.14\textwidth}R{0.10\textwidth}L{0.36\textwidth}@{}}
+\toprule
+Role & Lines & Share & Note \\
+\midrule
+Proof bodies & 202,000 & 47\% & 51.7k \code{have}, 40.3k \code{let}, 13.8k \code{exact} \\
+Theorem statements & 64,000 & 15\% & binders 24.8k, \code{let} telescopes 12.4k, conclusions 27.4k \\
+Blank lines & 46,000 & 11\% & \\
+\code{open} lines & 43,600 & 10\% & 36,300 of the form \code{open NS (a b c)} \\
+Comments and docstrings & 28,800 & 7\% & \\
+Other commands, definitions, imports & 40,000 & 10\% & \\
+\bottomrule
+\end{longtable}
+
+Verbatim repetition is rare, so there is no large deduplication left: declarations identical up to
+renaming amount to about 2,000 lines, proofs identical up to renaming to about 700, and only twelve
+pairs of theorems have statements equal up to renaming. The remaining volume is in recurring
+\emph{shapes}: binder scaffolding, positivity side conditions, and statement telescopes.
+
+\section{Validating one file at a time}\label{sec-validate}
+
+Every rewrite in this round was accepted only when the edited module compiled. The rule that keeps
+this cheap:
+
+\begin{itemize}
+\item A \textbf{proof-only} edit to a theorem cannot affect an importer, because importers see only
+  the unchanged statement. So the validation set of such an edit is the one file.
+  The same holds for removing an unused name from an \code{open} list.
+\item An edit that changes a statement or a definition needs the file and the modules that use the
+  changed declarations (find them by name), not the whole import cone.
+\item Compile a single file with \code{lake env lean <file>} from the workspace root. This needs the
+  \code{.olean} of every transitive import to exist, but it does \emph{not} require them to be up to
+  date with unrelated upstream edits.
+\end{itemize}
+
+Three pitfalls cost most of a day and are worth knowing:
+
+\begin{itemize}
+\item \code{lake build} brings a target's whole import closure up to date first. When low-level modules
+  change upstream every few minutes, a high-level target wants thousands of recompilations that have
+  nothing to do with the edit being checked. Prefer the direct compile above.
+\item Lake deletes a module's \code{.olean} when it starts rebuilding it, so an interrupted build leaves
+  holes that make direct compiles fail with \emph{object file does not exist}. Fill them by compiling
+  exactly the missing modules in dependency order with \code{lean <src> -o <olean> -i <ilean>}; for the
+  whole \code{GRH/} closure this was 113 modules, a quarter of an hour, where Lake wanted about 2,900.
+\item On a 14\,GB machine six concurrent \code{lean} processes are the limit; one more fails with
+  \code{std::bad\_alloc} or \emph{failed to read file}. Treat those as transient and retry.
+\end{itemize}
+
+A rewrite driver then has a simple shape: find sites textually, apply all sites of a file, compile
+the result as a temporary sibling file, and on failure retry with the failing sites removed. Accept
+only on zero errors and no new warnings. Nothing outside proof bodies changes, so no further build is
+needed for correctness.
+
+\section{What the mechanical round changed}
+
+\begin{longtable}{@{}L{0.50\textwidth}R{0.14\textwidth}R{0.14\textwidth}@{}}
+\toprule
+Change & Modules & Net lines \\
+\midrule
+Unused names removed from \code{open NS (…)} lists (library-wide) & 2,200 & $-1{,}030$ \\
+Hand-written binder entries converted to \code{ipra\_enter} (\code{GRH/}) & 258 & $-980$ \\
+Proof openings and closings: one \code{intro} for a re-declared telescope, \code{rwa},
+  redundant \code{change} & 179 & $-430$ \\
+\code{Grid.subst\_scalarAt} shared instead of re-proved & 57 & $-370$ \\
+\code{let} lines never used again in their proof & 97 & $-110$ \\
+Sibling theorems sharing one named statement & 3 & $-80$ \\
+Report-input helpers reused in the Perron endpoint & 1 & $-60$ \\
+Unused \code{simp} arguments and needless \code{<;>} & 12 & 0 \\
+\midrule
+Total (36 commits) & & $-3{,}070$ \\
+\bottomrule
+\end{longtable}
+
+Two modules that no longer compiled after an upstream refactor (\code{cost} had been redefined
+through \code{costAtGap} without updating two \code{simp only} lists) were repaired on the way.
+About 200 binder-entry sites were tried and left alone because the rewritten proof did not compile;
+Section~\ref{sec-tactics} explains why and what would recover them.
+
+\section{Ranked targets}
+
+All counts are measured in \code{GRH/}; the library-wide figure is given where it was measured.
+
+\begin{longtable}{@{}L{0.04\textwidth}L{0.34\textwidth}R{0.13\textwidth}R{0.10\textwidth}L{0.27\textwidth}@{}}
+\toprule
+\# & Shape & Sites / files & Est.\ lines & Route \\
+\midrule
+1 & Binder-scope lets after entering a binder: \code{let sh (t : PTm n) := Syn.shift t},
+    \code{let i : PTm (n+1) := var 0}, \code{let Δ := p :: Γ.map Fm.shift} & 1,027 / 597 & 1,500 &
+    new tactic \code{ipra\_scope} \\
+2 & Runs of \code{let x' := Syn.shift x} & 2,050 lines / 323 & 1,000--1,480 & clause of \code{ipra\_scope} \\
+3 & Positivity side facts \code{have h : Γ ⊢ le one X := positive\_product \_ \_ …} & 3,394 / 1,147 &
+    1,400--1,850 & new tactic \code{ipra\_pos} \\
+4 & Hand transports \code{simpa only […] using h.shift.wk} still in manual \code{.allI}/\code{.impI}
+    entries & 231 / 180 & 730 & \code{ipra\_enter} variant (Section~\ref{sec-tactics}) \\
+5 & Manual \code{refine .orE d ?\_ ?\_} with bulleted branches & 631 / 408 & 400--450 &
+    \code{ipra\_branch}, or new \code{ipra\_cases} \\
+6 & Raw \code{qfIndUpTo} set-up & 69 / 63 & 350 & migrate to \code{ipra\_qfind\_upto} + \code{ipra\_step} \\
+7 & \code{simpa […] using h.allE t} then \code{.impE} & 220 & 300 & migrate to \code{ipra\_elim} \\
+8 & \code{apply deriveNat} / \code{ZT.derive}, then \code{simp only}, \code{ipra\_simps}, \code{ring} &
+    269 blocks & 250 & migrate to \code{ipra\_lc} \\
+9 & Read-back simp set \code{\{inst2, subst\_fstT, subst\_sndT, Syn.subst\_var, Matrix.cons\_val\_zero,
+    Matrix.cons\_val\_one\}} & 413 lists / 287 & $\le$ 450 & one named simp macro \\
+10 & Statement sharing (Section~\ref{sec-statements}) & 43 files with 30+ removable lines & 800--1,000 &
+    local macro or \code{Prop} definition \\
+11 & Unreferenced specialisation wrappers (Section~\ref{sec-unreferenced}) & 105 theorems & 1,800 &
+    owner decision \\
+\bottomrule
+\end{longtable}
+
+Rows 1--3 are the largest and all need a small tactic; rows 4--8 are migrations to tactics that exist
+or nearly exist. Outside \code{GRH/} the same shapes are roughly twice as frequent again (for example
+1,440 further transport sites and 1,991 \code{deriveNat} blocks library-wide), and the passes of this
+round were only run on \code{GRH/}: re-running them on the rest of the library is routine work once
+its modules are compiled.
+
+\section{Tactics worth adding}\label{sec-tactics}
+
+Four small additions to \code{Core/BinderTactics.lean} and one new Core module would unlock rows 1--5.
+
+\subsection{\code{ipra\_enter} without goal simplification}
+
+\code{ipra\_enter} ends with one \code{simp [Fm.shift, Syn.shift, …] at locs ⊢}
+(\code{Core/BinderTactics.lean}). Because it also simplifies the goal with the full simp set, a block
+whose closing step is \code{simpa only […] using e} often stops matching after conversion. That, and
+hand-named hypotheses stated in an intermediate context, are the two reasons conversions were
+rejected. A variant (for example \code{ipra\_enter only …}) that drops \code{⊢} and uses \code{simp only}
+gives carried hypotheses the same normal form the hand-written \code{simpa only} produced and leaves
+the goal alone. Of the 231 remaining transport sites, about 115 depend on the goal's form and 87 have
+a hypothesis in an intermediate context; the latter are reachable with two calls (peel the binders
+carrying \code{h}, then enter the implications). \code{ipra\_step} and \code{ipra\_branch} forward to
+\code{ipra\_enter} and would pass the flag through.
+
+\subsection{\code{ipra\_scope}}
+
+\code{ipra\_scope i sh Δ shifting [N, x, y]} would introduce \code{let sh (t : PTm n) := Syn.shift t},
+\code{let i : PTm (n+1) := var 0}, \code{let Δ := ‹the goal's context›} and \code{let N' := Syn.shift N}
+for each listed name; with two index names it binds \code{var 1}, \code{var 0} and a two-fold
+\code{sh}. It reads the context from the main goal, so it belongs next to \code{ipra\_enter}. Not
+covered: 681 of the 2,050 shifted-name lines do not use a primed name and need an explicit
+\code{x₁ := x} form, and some sites state \code{Δ} in a nicer form than the goal's literal context.
+
+\subsection{\code{ipra\_pos}}
+
+A closing tactic for \code{Γ ⊢ le one t} and \code{lt zero t} built on \code{solve\_by\_elim} over a
+label attribute, in the style of \code{ipra\_nonneg} in \code{Core/OrderCertificates.lean}. \code{GRH/}
+uses 273 distinct positivity lemmas 13,375 times; the top twenty cover 88\%. Single-use facts become
+\code{(by ipra\_pos)} at the use site. It needs \code{positive\_product} (now in
+\code{Analysis/Gamma/EulerProducts/CanonicalProducts/GammaCanonicalFactors.lean}) available from Core.
+Not covered: 601 facts with tactic bodies, and bounds derived through \code{le\_trans} from a numeric
+hypothesis.
+
+\subsection{\code{ipra\_cases}}
+
+\code{ipra\_cases d with h₁ | h₂} as a macro for \code{refine Prf.orE d ?\_ ?\_} followed by
+\code{ipra\_branch} on each goal. It removes 405 \code{have h : Δ ⊢ p := Prf.hyp0} lines and the bare
+\code{.wk} suffixes on carried hypotheses; 403 unbulleted sites and 237 postfix \code{.orE} uses are
+out of reach.
+
+\section{Statement-level sharing}\label{sec-statements}
+
+Of the 64,000 statement lines, 18,100 sit in a run of three or more lines that recurs verbatim in
+another statement; 6,900 are second-or-later copies within one file. The removable part is thinly
+spread: only 43 files hold 30 or more such lines.
+
+\begin{longtable}{@{}L{0.30\textwidth}L{0.62\textwidth}@{}}
+\toprule
+Technique & Verdict \\
+\midrule
+\code{Prop} definition for a whole shared statement &
+  Works; used in three files this round. The tactic proof needs \code{unfold Name} before its
+  \code{intro}, because \code{intro} otherwise reduces the \code{let} telescope away. About fifty
+  further same-file pairs differ in at most two lines (est.\ 200 lines), some needing a
+  predicate-valued parameter. \\
+Local unhygienic term macro for a shared \code{let} prefix &
+  The elaborated statement is unchanged, so no proof or caller changes. Net 428 lines over 76
+  families, of which twelve families give ten or more. Untested; pilot once. \\
+\code{Prop} definition for a recurring multi-line hypothesis &
+  Pays only in concentrated files (net 174 lines overall). \\
+Definitions for derived terms &
+  Help only where the intermediates are not reused. Note that \code{nonprincipalRoots} already
+  exists (\code{GRH/Contours/Horizontal/RetainedHorizontalSelectedDiskScorerCap.lean}) while its
+  two-line expansion is restated 78 times. \\
+\code{structure} for a hypothesis block; \code{variable} with \code{include} &
+  Rejected: every proof and caller changes for a net of about 140 lines each. \\
+\bottomrule
+\end{longtable}
+
+Best single-file candidates (est.\ net lines): \code{GRH/Perron/Averages/RetainedPerronMarkedReturnedAverage.lean}
+(a 16-line prefix shared by four theorems, $-40$);
+\code{GRH/Perron/Schedule/RetainedPerronScalarClosureTransfer.lean} (one refinement-floor hypothesis
+written sixteen times, $-37$); \code{GRH/Primes/Windows/CenteredGeometricPrimeConfiguredVertex.lean}
+(two bodies differing in one line, $-27$);
+\code{GRH/Evaluators/Principal/Bounds/RetainedPrincipalReportCenterBound.lean} ($-25$); and
+\code{GRH/Contours/Residues/RetainedNonprincipalMarkedResidue.lean} with
+\code{RetainedPrincipalMarkedResidue.lean} ($-24$ and $-22$).
+
+\section{Unreferenced theorems}\label{sec-unreferenced}
+
+A word-token index over every Lean file of the repository finds 1,058 theorems in \code{GRH/}
+(15,300 lines) that are referenced nowhere except at their declaration. 525 are the last theorem of
+their file and are probably intended endpoints. Of the rest, 486 are proofs of at most four lines
+that only apply another theorem of the same file, and 105 of those have statements of ten or more
+lines (1,800 lines). Removing wrappers changes the public surface of the library, so it needs an
+endpoint whitelist and a decision by the owner; it is the largest single reduction available without
+new tactics. Relatedly, 69 theorems assume a split-status hypothesis that
+\code{split\_success} (\code{GRH/Contours/Horizontal/RetainedHorizontalNonprincipalCenter.lean}) proves
+from hypotheses 37 of them already carry.
+
+\section{Repository-wide conventions}
+
+Two larger reductions were measured and deliberately not applied, because they change conventions
+for every contributor:
+
+\begin{itemize}
+\item \code{set\_option autoImplicit false} appears in about 7,600 files. Setting it once in
+  \code{lakefile.toml} removes those lines; files that do not carry the line today would need
+  \code{set\_option autoImplicit true} to keep their behaviour, and the change rebuilds everything once.
+\item Of the 75,000 names in \code{open NS (…)} lists in \code{GRH/}, 41,600 have a short name that is
+  unique in the library. Exporting those with \code{export\_ipra} would make 16,000 \code{open} lines
+  unnecessary, at the price of a flat exported namespace in which any later declaration with the same
+  short name becomes ambiguous in \code{rw} and \code{simp} lists.
+\end{itemize}
+
+\section{Measured and not worth pursuing}
+
+\begin{itemize}
+\item Private declarations never used in their file: two in \code{GRH/}.
+\item \code{have x := y} followed by \code{exact x}: none.
+\item One-sided \code{le\_congr} with \code{(.eqRefl \_)} padding (3,825 uses) and nested
+  \code{congrMul}/\code{congrAdd} trees (820 lines): converting them changes characters, not lines.
+\item Long \code{simp only} lists that differ only in their first entries: repeated tails cover 320
+  of 4,357 long lists; the read-back subset in row 9 is the larger pattern.
+\item Warnings that come from the alternatives inside \code{ipra\_subst} (\emph{this tactic is never
+  executed}, \emph{done does nothing}) cannot be fixed in client modules.
+\end{itemize}
+
+\end{document}
