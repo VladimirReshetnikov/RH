@@ -18,7 +18,9 @@ This zero-fan-out leaf tactic module extends `Core/BinderTactics` with:
 * `ipra_cases disj as [h₁, h₂] ...` / `ipra_cases disj as h ...`: split `Prf.orE disj` and enter
   both branches cleanly via `ipra_branch`;
 * `ipra_elims h at [t₁, …] (with [p₁, …])? (using [l₁, …])?`: instantiate multiple `.all`
-  binders at `[t₁, …]` and discharge `.imp` premises `[p₁, …]`.
+  binders at `[t₁, …]` and discharge `.imp` premises `[p₁, …]`;
+* `ipra_obtain pat := h (with [c₁, …])? (using [l₁, …])?`: destructure nested conjunctions `⋏`
+  via `Prf.andE₁`/`Prf.andE₂` or unpack an existential `Fm.ex` via `exE_of_all` + `ipra_enter`.
 -/
 
 set_option autoImplicit false
@@ -108,6 +110,14 @@ theorem vecFun_singleton {α : Type*} (x : α) :
     (fun _ : Fin 1 => x) = ![x] := by
   funext i
   exact Subsingleton.elim i 0 ▸ rfl
+
+/-- Convert an existential elimination goal into a universally quantified implication in the outer
+context so `ipra_enter` can shift and weaken carried outer derivations automatically. -/
+theorem exE_of_all {n : ℕ} {Γ : List (Fm PTm n)} {φ : Fm PTm (n + 1)} {ψ : Fm PTm n}
+    (hex : Γ ⊢[PRAAx] Fm.ex φ)
+    (h : Γ ⊢[PRAAx] Fm.all (φ ⟶ Fm.shift ψ)) :
+    Γ ⊢[PRAAx] ψ :=
+  Prf.exE hex ((Prf.allOpen h).wk.impE Prf.hyp0)
 
 /-! ## MetaM Auto-Abstraction Engine -/
 
@@ -651,3 +661,115 @@ elab_rules : tactic
         runSimpa
         let rem ← getGoals
         setGoals (rem ++ orig.drop 1)
+
+/-- Pattern for `ipra_obtain`: identifier, `_` wildcard, or nested tuple `⟨p₁, p₂, …⟩`. -/
+declare_syntax_cat ipraObtainPat
+syntax ident : ipraObtainPat
+syntax "_" : ipraObtainPat
+syntax "⟨" ipraObtainPat,+ "⟩" : ipraObtainPat
+
+/-- `ipra_obtain pat := h (with [c₁, …])? (using [l₁, …])?`:
+destructure nested conjunctions `⋏` via `Prf.andE₁`/`Prf.andE₂` or unpack an existential
+`Fm.ex φ` via `exE_of_all` + `ipra_enter` (optionally also destructuring `φ`). -/
+syntax "ipra_obtain " ipraObtainPat " := " term (" with " "[" ipraCarry,* "]")?
+  (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+section ObtainTactic
+
+open Lean Elab Tactic Meta
+
+private inductive ObtainPat where
+  | wild
+  | ident (stx : Ident)
+  | tuple (elems : Array ObtainPat)
+
+private instance : Inhabited ObtainPat := ⟨.wild⟩
+
+private partial def parseObtainPat : TSyntax `ipraObtainPat → TacticM ObtainPat
+  | `(ipraObtainPat| _) => return .wild
+  | `(ipraObtainPat| $id:ident) => return .ident id
+  | `(ipraObtainPat| ⟨$ps,*⟩) => return .tuple (← ps.getElems.mapM parseObtainPat)
+  | _ => throwUnsupportedSyntax
+
+private def checkPrfFormula (label : MessageData) (e : Expr) : MetaM Expr := do
+  let ty ← instantiateMVars (← whnfR (← inferType e))
+  match ty.getAppFn.constName?, ty.getAppArgs with
+  | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax, _, _, φ] =>
+    unless ← withNewMCtxDepth (isDefEq ax (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) do
+      throwError "{label} has theory `{ax}`, expected `PRAAx`"
+    return φ
+  | _, _ =>
+    throwError "{label} is not an object-language derivation (`Prf`), got `{ty}`"
+
+private partial def destructureAnd (goal : MVarId) (pat : ObtainPat) (curExpr : Expr) :
+    TacticM MVarId := do
+  match pat with
+  | .wild => return goal
+  | .ident id =>
+    goal.withContext do
+      let ty ← instantiateMVars (← inferType curExpr)
+      let g1 ← goal.assert id.getId ty curExpr
+      let (_, g2) ← g1.intro1P
+      return g2
+  | .tuple elems =>
+    if elems.size == 0 then
+      return goal
+    else if elems.size == 1 then
+      destructureAnd goal elems[0]! curExpr
+    else
+      let φ ← goal.withContext (checkPrfFormula m!"conjunction" curExpr)
+      let φHead ← goal.withContext (whnf φ)
+      unless φHead.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.and 4 do
+        throwError "ipra_obtain: expected a conjunction `⋏`, got `{φ}`"
+      let (e1, e2) ← goal.withContext do
+        let e1 ← mkAppM ``LeanProofs.ConciseIPRA.Prf.andE₁ #[curExpr]
+        let e2 ← mkAppM ``LeanProofs.ConciseIPRA.Prf.andE₂ #[curExpr]
+        pure (e1, e2)
+      let gLeft ← destructureAnd goal elems[0]! e1
+      let restPat := if elems.size == 2 then elems[1]! else .tuple (elems.extract 1 elems.size)
+      destructureAnd gLeft restPat e2
+
+elab_rules : tactic
+  | `(tactic| ipra_obtain $patStx := $hStx $[with [$cs,*]]? $[using [$ls,*]]?) => do
+    let pat ← parseObtainPat patStx
+    let mainGoal :: rest ← getGoals | throwNoGoalsToBeSolved
+    let (hExpr, φ) ← mainGoal.withContext do
+      let hExpr ← elabTerm hStx none
+      let φ ← checkPrfFormula m!"source `{hStx}`" hExpr
+      pure (hExpr, φ)
+    let φHead ← mainGoal.withContext (whnf φ)
+    if φHead.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.ex 3 then
+      evalTactic (← `(tactic| refine LeanProofs.IPRA.InductTactics.exE_of_all $hStx ?_))
+      match pat with
+      | .ident id | .tuple #[.ident id] =>
+        evalTactic (← `(tactic| ipra_enter [$id] $[with [$cs,*]]? $[using [$ls,*]]?))
+      | .wild | .tuple #[.wild] =>
+        let hWild := mkIdent `_h
+        evalTactic (← `(tactic| ipra_enter [$hWild] $[with [$cs,*]]? $[using [$ls,*]]?))
+      | _ =>
+        let destPat := match pat with
+          | .tuple #[inner] => inner
+          | _ => pat
+        let bodyId := mkIdent `_ipra_ex_body
+        evalTactic (← `(tactic| ipra_enter [$bodyId] $[with [$cs,*]]? $[using [$ls,*]]?))
+        let g :: rem ← getGoals | return
+        let ldecl ← g.withContext (getLocalDeclFromUserName `_ipra_ex_body)
+        let g2 ← destructureAnd g destPat ldecl.toExpr
+        let g3 ← g2.tryClear ldecl.fvarId
+        setGoals (g3 :: rem)
+    else
+      if cs.isSome then
+        throwError "ipra_obtain: `with [...]` is only used when unpacking an existential `Fm.ex`"
+      if hExpr.isFVar then
+        let g2 ← destructureAnd mainGoal pat hExpr
+        setGoals (g2 :: rest)
+      else
+        let tmpId ← mkFreshUserName `_ipra_obtain_tmp
+        let hTy ← mainGoal.withContext (instantiateMVars (← inferType hExpr))
+        let g1 ← mainGoal.assert tmpId hTy hExpr
+        let (tmpFVar, g2) ← g1.intro1P
+        let g3 ← destructureAnd g2 pat (mkFVar tmpFVar)
+        let g4 ← g3.tryClear tmpFVar
+        setGoals (g4 :: rest)
+
+end ObtainTactic

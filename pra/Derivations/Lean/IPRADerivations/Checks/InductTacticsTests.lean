@@ -209,4 +209,58 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
     · exact (mul_succ _ _).eqTrans ((congrAdd Prf.hyp0 (.eqRefl zero)).eqTrans (add_zero zero))
   · exact add_zero N
 
+/-! ## `ipra_obtain` checks -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c d : PTm n)
+    (h2 : Γ ⊢[PRAAx] (a ≐ b) ⋏ (c ≐ d)) :
+    Γ ⊢[PRAAx] (c ≐ d) ⋏ (a ≐ b) := by
+  ipra_obtain ⟨hab, hcd⟩ := h2
+  exact .andI hcd hab
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c d e f : PTm n)
+    (h3 : Γ ⊢[PRAAx] (a ≐ b) ⋏ ((c ≐ d) ⋏ (e ≐ f)))
+    (hL3 : Γ ⊢[PRAAx] ((a ≐ b) ⋏ (c ≐ d)) ⋏ (e ≐ f)) :
+    Γ ⊢[PRAAx] (e ≐ f) ⋏ (c ≐ d) ⋏ (a ≐ b) := by
+  ipra_obtain ⟨ha, hb, hc⟩ := h3
+  ipra_obtain ⟨⟨_, hb2⟩, _⟩ := hL3
+  exact .andI hc (.andI hb2 ha)
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c d : PTm n)
+    (h1 : Γ ⊢[PRAAx] a ≐ b) (h2 : Γ ⊢[PRAAx] c ≐ d) :
+    Γ ⊢[PRAAx] c ≐ d := by
+  ipra_obtain ⟨_, res⟩ := Prf.andI h1 h2
+  exact res
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N a : PTm n)
+    (hs : Γ ⊢[PRAAx] stepLaw N a) :
+    Γ ⊢[PRAAx] a ≐ a := by
+  ipra_obtain ⟨_, ha⟩ := hs
+  exact ha
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (hc : Γ ⊢[PRAAx] c ≐ c)
+    (hex : Γ ⊢[PRAAx] Fm.ex (Fm.shift (a ≐ b))) :
+    Γ ⊢[PRAAx] (a ≐ b) ⋏ (c ≐ c) := by
+  ipra_obtain ⟨hb⟩ := hex with [hc]
+  exact .andI hb hc
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (hc : Γ ⊢[PRAAx] c ≐ c)
+    (hex : Γ ⊢[PRAAx] Fm.ex ((var 0 ≐ Syn.shift a) ⋏ lt (var 0) (Syn.shift b))) :
+    Γ ⊢[PRAAx] lt a b ⋏ (c ≐ c) := by
+  ipra_obtain ⟨h1, h2⟩ := hex with [hc]
+  exact .andI (lt_congr h1 (.eqRefl _) h2) hc
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (bad : Nat)
+    (hEq : Γ ⊢[PRAAx] a ≐ b)
+    (hPair : Γ ⊢[PRAAx] (a ≐ b) ⋏ (b ≐ a)) :
+    Γ ⊢[PRAAx] (a ≐ b) ⋏ (b ≐ a) := by
+  let _ := bad
+  let _ := hEq
+  fail_if_success ipra_obtain x := bad
+  fail_if_success ipra_obtain ⟨h1, h2⟩ := hEq
+  fail_if_success ipra_obtain ⟨h1, h2, h3⟩ := hPair
+  fail_if_success ipra_obtain ⟨h1, h2⟩ := hPair with [hEq]
+  exact hPair
+
 end LeanProofs.IPRA.Checks.InductTacticsTests

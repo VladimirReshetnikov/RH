@@ -265,6 +265,48 @@ theorem congr_bang_wrapped {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
     Γ ⊢[PRAAx] wrappedAdd a c ≐ wrappedAdd b c := by
   ipra_congr! with [h] using [wrappedAdd]
 
+theorem rw_large_num {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n)
+    (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] (PTm.num 16383 + PTm.succ (PTm.num 16383) + a) ≐
+      (PTm.num 16383 + PTm.succ (PTm.num 16383) + b) := by
+  ipra_rw! [h]
+
+theorem rw_large_num_match {n : ℕ} {Γ : List (Fm PTm n)} (j : PTm n)
+    (h : Γ ⊢[PRAAx] PTm.succ (PTm.num 16383) ≐ j) :
+    Γ ⊢[PRAAx] (PTm.num 16383 + PTm.succ (PTm.num 16383)) ≐ (PTm.num 16383 + j) := by
+  ipra_rw [h]
+
+theorem rw_local_def_folded {n : ℕ} {Γ : List (Fm PTm n)} (a b y z : PTm n)
+    (h : Γ ⊢[PRAAx] a ≐ b)
+    (goalHyp : Γ ⊢[PRAAx] (wrappedAdd b y + wrappedAdd y z) ≐ (wrappedAdd y z + wrappedAdd b y)) :
+    Γ ⊢[PRAAx] (wrappedAdd a y + wrappedAdd y z) ≐ (wrappedAdd y z + wrappedAdd b y) := by
+  ipra_rw [h]
+  exact goalHyp
+
+private def wrappedAdd2 {n : ℕ} (x y : PTm n) : PTm n := wrappedAdd x y + y
+
+theorem rw_nested_local_def_folded {n : ℕ} {Γ : List (Fm PTm n)} (a b y : PTm n)
+    (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] wrappedAdd2 a y ≐ wrappedAdd2 b y := by
+  ipra_rw [h]
+
+private abbrev A2 : PTm 2 := Syn.var 0
+private abbrev B2 : PTm 2 := Syn.var 1
+
+theorem rw_fixed_arity_consts {Γ : List (Fm PTm 2)} (H G : PTm 2)
+    (hA : Γ ⊢[PRAAx] A2 ≐ H)
+    (e : Γ ⊢[PRAAx] (A2 * A2 + B2 * B2) ≐ G) :
+    Γ ⊢[PRAAx] (H * H + B2 * B2) ≐ G := by
+  ipra_rw [hA] at e
+  exact e
+
+theorem transport_shift_vs_subst_with_large_num {n : ℕ} {Γ : List (Fm PTm n)}
+    (x x' : PTm n)
+    (e : List.map Fm.shift Γ ⊢[PRAAx] Syn.subst (fun i => Syn.var i.succ) x ≐ Syn.subst (fun i => Syn.var i.succ) x')
+    (raw : List.map Fm.shift Γ ⊢[PRAAx] le (PTm.num 16383 + Syn.shift x) (PTm.num 16383 + Syn.var 0)) :
+    List.map Fm.shift Γ ⊢[PRAAx] le (PTm.num 16383 + Syn.shift x') (PTm.num 16383 + Syn.var 0) := by
+  ipra_transport raw with [e]
+
 /-! ## Negative checks (`fail_if_success`) -/
 
 private example : (1 : ℕ) = 1 := by

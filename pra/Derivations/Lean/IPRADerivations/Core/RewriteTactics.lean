@@ -1,5 +1,7 @@
+import Lean.Meta.Tactic.Unfold
 import IPRADerivations.Core.CongruenceTactic
 import IPRADerivations.Core.LinearCombination
+import IPRADerivations.Core.Definitions
 
 /-!
 # Template-free rewriting, transport, and congruence tactics
@@ -113,6 +115,25 @@ private def isOpaqueSyntaxHead (fn : Name) : Bool :=
   fn == ``LeanProofs.ConciseIPRA.Syn.var || fn == ``LeanProofs.ConciseIPRA.Syn.subst ||
   fn == ``LeanProofs.ConciseIPRA.Fm.subst || fn == ``LeanProofs.ConciseIPRA.Syn.shift ||
   fn == ``LeanProofs.ConciseIPRA.Fm.shift || fn == ``LeanProofs.IPRA.ZT.subst
+
+private def exprHasUnsafeNum (e : Expr) : Bool :=
+  Option.isSome <| Expr.find? (fun sub =>
+    if sub.isAppOfArity ``LeanProofs.IPRA.PTm.num 2 then
+      match sub.getAppArgs[1]!.nat? with
+      | some v => v >= 16
+      | none => true
+    else
+      false) e
+
+private def isDefEqSafe (a b : Expr) : MetaM Bool := do
+  if a == b then return true
+  let a ← if a.hasExprMVar then instantiateMVars a else pure a
+  let b ← if b.hasExprMVar then instantiateMVars b else pure b
+  if a == b then return true
+  if exprHasUnsafeNum a || exprHasUnsafeNum b then
+    withTransparency .reducible (isDefEq a b)
+  else
+    isDefEq a b
 
 private def classifyExprType (n ty : Expr) : MetaM ArityKind := do
   let ty ← whnfR ty
@@ -237,7 +258,7 @@ private def checkPrfExpr (label : MessageData) (e n Γ : Expr) : MetaM Expr := d
       throwError "{label} has theory `{ax'}`, expected `PRAAx`"
     unless ← isDefEq n' n do
       throwError "{label} has variable arity `{n'}`, expected `{n}`"
-    unless ← isDefEq Γ' Γ do
+    unless ← isDefEqSafe Γ' Γ do
       throwError "{label} has context `{Γ'}`, expected `{Γ}`"
     return φ
   | _, _ =>
@@ -321,6 +342,80 @@ private def tryCloseRing (goal : MVarId) (n Γ a b : Expr)
       restoreState st
       return none
 
+private def isProtectedSubstHead (nm : Name) : Bool :=
+  nm == ``LeanProofs.ConciseIPRA.PTm.zero ||
+  nm == ``LeanProofs.ConciseIPRA.PTm.succ ||
+  nm == ``LeanProofs.ConciseIPRA.PTm.app ||
+  nm == ``LeanProofs.ConciseIPRA.Syn.var ||
+  nm == ``LeanProofs.ConciseIPRA.Syn.subst ||
+  nm == ``LeanProofs.ConciseIPRA.Syn.shift ||
+  nm == ``LeanProofs.ConciseIPRA.Syn.inst ||
+  nm == ``LeanProofs.ConciseIPRA.Syn.repl ||
+  nm == ``LeanProofs.ConciseIPRA.Syn.up ||
+  nm == ``LeanProofs.IPRA.PTm.num ||
+  nm == ``LeanProofs.IPRA.PTm.pred ||
+  nm == ``LeanProofs.IPRA.PTm.monus ||
+  nm == `LeanProofs.IPRA.PTm.add ||
+  nm == `LeanProofs.IPRA.PTm.mul ||
+  nm == ``LeanProofs.IPRA.ap1 ||
+  nm == ``LeanProofs.IPRA.ap2 ||
+  nm == ``LeanProofs.ConciseIPRA.Fm.eq ||
+  nm == ``LeanProofs.ConciseIPRA.Fm.and ||
+  nm == ``LeanProofs.ConciseIPRA.Fm.or ||
+  nm == ``LeanProofs.ConciseIPRA.Fm.imp ||
+  nm == ``LeanProofs.ConciseIPRA.Fm.all ||
+  nm == ``LeanProofs.ConciseIPRA.Fm.ex ||
+  nm == ``LeanProofs.ConciseIPRA.Fm.bot ||
+  nm == ``LeanProofs.ConciseIPRA.Fm.subst ||
+  nm == ``LeanProofs.ConciseIPRA.Fm.shift ||
+  nm == ``LeanProofs.IPRA.ZT.mk ||
+  nm == ``LeanProofs.IPRA.ZT.pos ||
+  nm == ``LeanProofs.IPRA.ZT.neg ||
+  nm == ``LeanProofs.IPRA.ZT.subst ||
+  nm == ``HAdd.hAdd ||
+  nm == ``HMul.hMul ||
+  nm == ``HSub.hSub ||
+  nm == ``Neg.neg ||
+  nm == ``Matrix.vecCons ||
+  nm == ``Matrix.vecEmpty ||
+  nm == ``OfNat.ofNat ||
+  nm == ``Fin.succ ||
+  nm == ``Fin.mk
+
+private def tryAddStuckDef (env : Environment) (t : Expr) :
+    StateT (NameSet × Array Name) MetaM Unit := do
+  let t ← instantiateMVars t
+  if let some fn := t.getAppFn.constName? then
+    if !isProtectedSubstHead fn then
+      if let some (.defnInfo _) := env.find? fn then
+        if !(← Meta.isInstance fn) then
+          let (seen, out) ← get
+          if !seen.contains fn then
+            set (seen.insert fn, out.push fn)
+
+private partial def collectStuckSubstDefs (e : Expr) : MetaM (Array Name) := do
+  let env ← getEnv
+  let rec scan (x : Expr) : StateT (NameSet × Array Name) MetaM Unit := do
+    let x ← instantiateMVars x
+    let fn := x.getAppFn.constName?
+    let args := x.getAppArgs
+    if fn == some ``LeanProofs.ConciseIPRA.Syn.subst && args.size >= 6 then
+      tryAddStuckDef env args[5]!
+    else if fn == some ``LeanProofs.ConciseIPRA.Fm.subst && args.size >= 6 then
+      tryAddStuckDef env args[4]!
+    else if fn == some ``LeanProofs.IPRA.ZT.subst && args.size >= 4 then
+      tryAddStuckDef env args[3]!
+    match x with
+    | .app f a => scan f; scan a
+    | .lam _ t b _ => scan t; scan b
+    | .forallE _ t b _ => scan t; scan b
+    | .letE _ t v b _ => scan t; scan v; scan b
+    | .mdata _ b => scan b
+    | .proj _ _ b => scan b
+    | _ => pure ()
+  let (_, (_, out)) ← (scan e).run ({}, #[])
+  return out
+
 private def proveSubstEq (ctxGoal : MVarId) (eqTy : Expr) (errContext : MessageData)
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Expr :=
   ctxGoal.withContext do
@@ -341,8 +436,13 @@ private def proveSubstEq (ctxGoal : MVarId) (eqTy : Expr) (errContext : MessageD
               LeanProofs.ConciseIPRA.Syn.subst_var,
               LeanProofs.ConciseIPRA.PTm.subst_zero,
               LeanProofs.ConciseIPRA.PTm.subst_succ,
+              LeanProofs.IPRA.PTm.subst_num,
+              LeanProofs.IPRA.PTm.subst_pred,
+              LeanProofs.IPRA.PTm.subst_monus,
               LeanProofs.IPRA.PTm.subst_add,
               LeanProofs.IPRA.PTm.subst_mul,
+              LeanProofs.IPRA.subst_ap1,
+              LeanProofs.IPRA.subst_ap2,
               LeanProofs.ConciseIPRA.Fm.subst_eq]))
           catch _ =>
             pure ()
@@ -390,6 +490,72 @@ private def proveSubstEq (ctxGoal : MVarId) (eqTy : Expr) (errContext : MessageD
           let res ← instantiateMVars m2
           setGoals origGoals
           return res
+      let runAutoSimp : TacticM Unit := do
+        if !(← getGoals).isEmpty then
+          try
+            if userLs.isEmpty then
+              evalTactic (← `(tactic| simp [
+                Matrix.cons_val,
+                LeanProofs.IPRA.RewriteTactics.subst_vecCons,
+                LeanProofs.IPRA.RewriteTactics.subst_vecEmpty,
+                LeanProofs.IPRA.RewriteTactics.vecFun_singleton,
+                LeanProofs.IPRA.RewriteTactics.subst_ztMk]))
+            else
+              evalTactic (← `(tactic| simp [
+                Matrix.cons_val,
+                LeanProofs.IPRA.RewriteTactics.subst_vecCons,
+                LeanProofs.IPRA.RewriteTactics.subst_vecEmpty,
+                LeanProofs.IPRA.RewriteTactics.vecFun_singleton,
+                LeanProofs.IPRA.RewriteTactics.subst_ztMk,
+                $userLs,*]))
+          catch _ =>
+            pure ()
+        if !(← getGoals).isEmpty then
+          try evalTactic (← `(tactic| rfl)) catch _ => pure ()
+      restoreState st
+      let m3 ← mkFreshExprMVar eqTy
+      setGoals [m3.mvarId!]
+      let okAuto ← try
+        withOptions (fun o => o.setBool `linter.unusedSimpArgs false) do
+          runAutoSimp
+          for _ in [:4] do
+            if (← getGoals).isEmpty then break
+            let mut defs : Array Name := #[]
+            let mut seen : NameSet := {}
+            for g in ← getGoals do
+              let ty ← instantiateMVars (← g.getType)
+              for d in ← g.withContext (collectStuckSubstDefs ty) do
+                if !seen.contains d then
+                  seen := seen.insert d
+                  defs := defs.push d
+            if defs.isEmpty then break
+            let mut unfolded := false
+            let mut nextGs : Array MVarId := #[]
+            for g in ← getGoals do
+              let mut curG := g
+              for d in defs do
+                let (changed, curG') ← curG.withContext do
+                  let tgt ← instantiateMVars (← curG.getType)
+                  let res ← Lean.Meta.unfold tgt d
+                  if res.expr != tgt then
+                    let g' ← Lean.Meta.applySimpResultToTarget curG tgt res
+                    pure (true, g')
+                  else
+                    pure (false, curG)
+                if changed then
+                  curG := curG'
+                  unfolded := true
+              nextGs := nextGs.push curG
+            setGoals nextGs.toList
+            if !unfolded then break
+            runAutoSimp
+        pure (← getGoals).isEmpty
+      catch _ =>
+        pure false
+      if okAuto then
+        let res ← instantiateMVars m3
+        setGoals origGoals
+        return res
       restoreState st
       throwError "{errContext}: could not discharge substitution equality `{← instantiateMVars eqTy}` (try adding `subst_*` lemmas or definitions to `using [...]`)"
     catch e =>
@@ -419,8 +585,8 @@ private def findOrAddSlot (lhs rhs pf : Expr) (isHole : Option MVarId := none) :
   let st ← get
   for i in [:st.slots.size] do
     let entry := st.slots[i]!
-    if (← withNewMCtxDepth (isDefEq lhs entry.lhs)) &&
-       (← withNewMCtxDepth (isDefEq rhs entry.rhs)) then
+    if (← withNewMCtxDepth (isDefEqSafe lhs entry.lhs)) &&
+       (← withNewMCtxDepth (isDefEqSafe rhs entry.rhs)) then
       return i
   let idx := st.slots.size
   set { st with
@@ -431,7 +597,7 @@ private def findOrAddSlot (lhs rhs pf : Expr) (isHole : Option MVarId := none) :
 private def tryMatchWithPair? (a b lhs rhs pf : Expr) (symm : Bool := false) : MetaM (Option Expr) := do
   let mctxSt ← Meta.saveState
   let ok ← try
-    if ← isDefEq a lhs then isDefEq b rhs else pure false
+    if ← isDefEqSafe a lhs then isDefEqSafe b rhs else pure false
   catch _ =>
     pure false
   if ok then
@@ -460,7 +626,7 @@ private partial def hasWithSubterm (e : Expr) : BuildM Bool := do
   if st.withEqs.isEmpty then return false
   let mut found := false
   for (lhs, rhs, _) in st.withEqs do
-    if (← withNewMCtxDepth (isDefEq e lhs)) || (← withNewMCtxDepth (isDefEq e rhs)) then
+    if (← withNewMCtxDepth (isDefEqSafe e lhs)) || (← withNewMCtxDepth (isDefEqSafe e rhs)) then
       found := true
       break
   if found then return true
@@ -508,6 +674,7 @@ private def classifyAppPair (e1 e2 : Expr)
   forallBoundedTelescope fnTy (some args1.size) fun params body => do
     if params.size != args1.size then return none
     let arityParam? ← findArityParam? params body
+    let mut hasArityDep := arityParam?.isSome
     let mut depVars : FVarIdSet := {}
     if let some ap := arityParam? then
       depVars := depVars.insert ap
@@ -526,6 +693,7 @@ private def classifyAppPair (e1 e2 : Expr)
         let some tyKind2 ← classifyTypeArg st.n arg2 | return none
         if tyKind != tyKind2 then return none
         depVars := depVars.insert param.fvarId!
+        hasArityDep := true
         match tyKind with
         | .tm => specs := specs.push .tyTm
         | .zt => specs := specs.push .tyZt
@@ -552,16 +720,17 @@ private def classifyAppPair (e1 e2 : Expr)
             specs := specs.push (.sub vecTmpl)
           else
             if hasAnyFVar depVars pDecl.type then return none
-            unless ← withNewMCtxDepth (isDefEq arg1 arg2) do return none
+            unless ← withNewMCtxDepth (isDefEqSafe arg1 arg2) do return none
             specs := specs.push (.fixed arg1)
+    unless hasArityDep do return none
     return some (fnName1, specs)
 
 private def allocPTmHole (a b : Expr) : BuildM Nat := do
   let st ← get
   for i in [:st.slots.size] do
     let entry := st.slots[i]!
-    if (← withNewMCtxDepth (isDefEq a entry.lhs)) &&
-       (← withNewMCtxDepth (isDefEq b entry.rhs)) then
+    if (← withNewMCtxDepth (isDefEqSafe a entry.lhs)) &&
+       (← withNewMCtxDepth (isDefEqSafe b entry.rhs)) then
       return i
   let eqFm ← mkAppM ``LeanProofs.ConciseIPRA.Fm.eq #[a, b]
   let eqTy ← mkAppOptM ``LeanProofs.ConciseIPRA.Prf
@@ -579,7 +748,7 @@ private def allocPTmRefl (a : Expr) : BuildM Nat := do
 
 private def diffTmAtom (a b : Expr) : BuildM Tmpl := do
   let st ← get
-  if ← withNewMCtxDepth (isDefEq a b) then
+  if ← withNewMCtxDepth (isDefEqSafe a b) then
     return .slot (← allocPTmRefl a)
   if let some pf ← matchWithEq? a b then
     return .slot (← findOrAddSlot a b pf)
@@ -739,7 +908,7 @@ mutual
 
 private partial def diffTm (a b : Expr) (allowRingSplit : Bool := false) : BuildM Tmpl := do
   let st ← get
-  if ← withNewMCtxDepth (isDefEq a b) then
+  if ← withNewMCtxDepth (isDefEqSafe a b) then
     if isClosedPTmConst a then
       if let some (fn, specs) ← classifyAppPair a b (diffTm · · allowRingSplit) diffZt diffFm then
         return .app fn specs
@@ -761,7 +930,7 @@ private partial def diffTm (a b : Expr) (allowRingSplit : Bool := false) : Build
         if args1.size == args2.size then
           for i in [:args1.size] do
             if (← classifyExprType st.n (← inferType args1[i]!)) == .tm then
-              if ← withNewMCtxDepth (isDefEq args1[i]! args2[i]!) then
+              if ← withNewMCtxDepth (isDefEqSafe args1[i]! args2[i]!) then
                 hasDefEqRec := true
                 break
         if hasDefEqRec then pure true
@@ -799,7 +968,7 @@ private partial def diffFm (f1 f2 : Expr) : BuildM Tmpl := do
   set checkpoint
   if (f1.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.all 3 && f2.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.all 3) ||
      (f1.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.ex 3 && f2.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.ex 3) then
-    if ← withNewMCtxDepth (isDefEq f1 f2) then
+    if ← withNewMCtxDepth (isDefEqSafe f1 f2) then
       if let some tmpl ← liftM (rearityClosedFm st.n st.n 0 f1) then
         return tmpl
   let f1' := (← unfoldLocalLetOnce? f1).getD f1
@@ -810,7 +979,7 @@ private partial def diffFm (f1 f2 : Expr) : BuildM Tmpl := do
     set checkpoint
     if (f1'.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.all 3 && f2'.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.all 3) ||
        (f1'.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.ex 3 && f2'.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.ex 3) then
-      if ← withNewMCtxDepth (isDefEq f1' f2') then
+      if ← withNewMCtxDepth (isDefEqSafe f1' f2') then
         if let some tmpl ← liftM (rearityClosedFm st.n st.n 0 f1') then
           return tmpl
   throwError "ipra_transport: incompatible formula heads `{f1}` and `{f2}` (try unfolding or adding definitions to `using [...]`)"
@@ -860,7 +1029,7 @@ def runCongrBang (goal : MVarId) (withStx? : Option (Syntax.TSepArray `term ",")
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
   let (_, n, Γ, phi) ← parsePrfGoal goal
   let (lhs, rhs) ← goal.withContext (parseEqFormula m!"goal" phi)
-  if ← goal.withContext (withNewMCtxDepth (isDefEq lhs rhs)) then
+  if ← goal.withContext (withNewMCtxDepth (isDefEqSafe lhs rhs)) then
     let pf ← goal.withContext do
       mkAppOptM ``LeanProofs.ConciseIPRA.Prf.eqRefl
         #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some (mkConst ``LeanProofs.ConciseIPRA.PRAAx),
@@ -921,7 +1090,7 @@ private abbrev RwM := StateRefT RwState MetaM
 private def allocRwOther (e : Expr) : RwM Nat := do
   let st ← get
   for i in [:st.others.size] do
-    if ← withNewMCtxDepth (isDefEq e st.others[i]!) then
+    if ← withNewMCtxDepth (isDefEqSafe e st.others[i]!) then
       return i + 1
   let idx := st.others.size + 1
   set { st with others := st.others.push e }
@@ -931,7 +1100,7 @@ private def matchPatternOnce? (pat sub : Expr) : RwM Bool := do
   let st ← get
   let targetPat := st.matchedPat?.getD pat
   let mctxSt ← Meta.saveState
-  let ok ← try isDefEq sub targetPat catch _ => pure false
+  let ok ← try isDefEqSafe sub targetPat catch _ => pure false
   if ok then
     if st.matchedPat?.isNone then
       set { st with matchedPat? := some (← instantiateMVars pat), foundCount := st.foundCount + 1 }
@@ -971,6 +1140,7 @@ private def rwClassifyApp (e : Expr)
   forallBoundedTelescope fnTy (some args.size) fun params body => do
     if params.size != args.size then return none
     let arityParam? ← findArityParam? params body
+    let mut hasArityDep := arityParam?.isSome
     let mut depVars : FVarIdSet := {}
     if let some ap := arityParam? then
       depVars := depVars.insert ap
@@ -986,6 +1156,7 @@ private def rwClassifyApp (e : Expr)
         specs := specs.push .infer
       else if let some tyKind ← classifyTypeArg st.n arg then
         depVars := depVars.insert param.fvarId!
+        hasArityDep := true
         match tyKind with
         | .tm => specs := specs.push .tyTm
         | .zt => specs := specs.push .tyZt
@@ -1011,6 +1182,7 @@ private def rwClassifyApp (e : Expr)
           else
             if hasAnyFVar depVars pDecl.type then return none
             specs := specs.push (.fixed arg)
+    unless hasArityDep do return none
     return some (.app fnName specs)
 
 private def rwTmLeaf (pat e : Expr) : RwM Tmpl := do
@@ -1025,18 +1197,21 @@ private partial def rwGoTm (pat e : Expr) : RwM Tmpl := do
     return .slot 0
   let ck ← get
   if let some res ← rwClassifyApp e (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
-    return res
+    if (← get).foundCount > ck.foundCount then
+      return res
   set ck
   return .slot (← allocRwOther e)
 
 private partial def rwGoZt (pat e : Expr) : RwM Tmpl := do
   let ck ← get
   if let some res ← rwClassifyApp e (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
-    return res
+    if (← get).foundCount > ck.foundCount then
+      return res
   set ck
   let eW ← whnfR e
   if let some res ← rwClassifyApp eW (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
-    return res
+    if (← get).foundCount > ck.foundCount then
+      return res
   set ck
   let ePos ← mkAppM ``LeanProofs.IPRA.ZT.pos #[e]
   let eNeg ← mkAppM ``LeanProofs.IPRA.ZT.neg #[e]
@@ -1185,7 +1360,7 @@ def tryAutoCloseAfterRw (bang : Bool) (userLs : Array (TSyntax ``Lean.Parser.Tac
   let closedRefl ← try
     let (_, n, Γ, phi) ← parsePrfGoal goal
     let (lhs, rhs) ← goal.withContext (parseEqFormula m!"goal" phi)
-    if ← goal.withContext (withNewMCtxDepth (isDefEq lhs rhs)) then
+    if ← goal.withContext (withNewMCtxDepth (isDefEqSafe lhs rhs)) then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.ConciseIPRA.Prf.eqRefl
           #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some (mkConst ``LeanProofs.ConciseIPRA.PRAAx),
