@@ -1,3 +1,5 @@
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Foundations.HerbrandCapsule
 
 /-!
@@ -57,7 +59,8 @@ ipra_subst observationBound
     BoundedFormulas.subst_up_shift']
 theorem observation_body_at (X : Interface) (c q p : PTm n) : Γ ⊢[PRAAx]
     inst2 (observationBody X) c (pairT q p) ≐ ap3 X.observe c q p := by
-  simpa [observationBody,inst2] using congrAp3 X.observe (.eqRefl c) (fst_pair q p) (snd_pair q p)
+  simp [observationBody, inst2]
+  ipra_rw [fst_pair _ _, snd_pair _ _]
 theorem observation_bound (X : Interface) (c q p : PTm n)
     (hc : Γ ⊢[PRAAx] lt c (ap2 X.bound q p)) : Γ ⊢[PRAAx]
     lt (ap3 X.observe c q p) (observationBound X q p) :=
@@ -79,44 +82,27 @@ theorem verifier_reflection (X : Interface) (v q p : PTm n) : Γ ⊢[PRAAx]
   have e := BoundedSyntax.program_correct (checkerFormula X) ![v,q,p] (Γ := Γ)
   exact (RealizerMasterInterface.eq_one_iff e).iffTrans (by
     simpa only [checker_meaning] using BoundedSyntax.bounded_reflection (Γ := Γ) (checkerFormula X) ![v,q,p])
-theorem raw_image_to_image (X : Interface) (v q p : PTm n) (h : Γ ⊢[PRAAx] rawImage X v q p) :
-    Γ ⊢[PRAAx] image X v q p := by
-  refine .exE h ?_
-  let Δ := (lt (var 0) (ap2 X.bound (Syn.shift q) (Syn.shift p)) ⋏
-    ((ap3 X.verify (var 0) (Syn.shift q) (Syn.shift p) ≐ one) ⋏
-      (Syn.shift v ≐ ap3 X.observe (var 0) (Syn.shift q) (Syn.shift p)))) :: Γ.map Fm.shift
-  have out : Δ ⊢[PRAAx] image X (Syn.shift v) (Syn.shift q) (Syn.shift p) := by
-    apply Prf.exI (var 0)
-    simpa only [Δ,image,valid,Fm.subst_and,Fm.subst_eq,subst_valid,subst_lt,subst_ap2,subst_ap3,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      Prf.andI (Prf.andI (Prf.andE₁ Prf.hyp0) (Prf.andE₁ (Prf.andE₂ (Prf.hyp0 : Δ ⊢[PRAAx] _))))
-        (Prf.andE₂ (Prf.andE₂ (Prf.hyp0 : Δ ⊢[PRAAx] _)))
-  simpa only [Δ,Fm.shift,subst_image,Syn.shift] using out
 theorem image_intro (X : Interface) (c v q p : PTm n) (hc : Γ ⊢[PRAAx] valid X c q p)
     (hv : Γ ⊢[PRAAx] v ≐ ap3 X.observe c q p) : Γ ⊢[PRAAx] image X v q p := by
   apply Prf.exI c
   simpa only [image,Fm.subst_and,Fm.subst_eq,subst_valid,subst_ap3,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.andI hc hv
+theorem raw_image_to_image (X : Interface) (v q p : PTm n) (h : Γ ⊢[PRAAx] rawImage X v q p) :
+    Γ ⊢[PRAAx] image X v q p := by
+  ipra_obtain ⟨hb, hv, ho⟩ := h using [subst_image]
+  exact image_intro X (var 0) _ _ _ (.andI hb hv) ho
 theorem image_bound (X : Interface) (v q p : PTm n) (h : Γ ⊢[PRAAx] image X v q p) :
     Γ ⊢[PRAAx] lt v (observationBound X q p) := by
-  refine .exE h ?_
-  let Δ := (valid X (var 0) (Syn.shift q) (Syn.shift p) ⋏
-    (Syn.shift v ≐ ap3 X.observe (var 0) (Syn.shift q) (Syn.shift p))) :: Γ.map Fm.shift
-  have out : Δ ⊢[PRAAx] lt (Syn.shift v) (observationBound X (Syn.shift q) (Syn.shift p)) :=
-    lt_congr (Prf.andE₂ Prf.hyp0).eqSymm (.eqRefl _)
-      (observation_bound X (var 0) (Syn.shift q) (Syn.shift p) (.andE₁ (.andE₁ Prf.hyp0)))
-  simpa only [Δ,Fm.shift,subst_lt,subst_observationBound,Syn.shift] using out
+  ipra_obtain ⟨⟨hb, _⟩, ho⟩ := h using [subst_observationBound]
+  ipra_rw [ho]
+  exact observation_bound X (var 0) _ _ hb
 theorem image_checked (X : Interface) (v q p : PTm n) (h : Γ ⊢[PRAAx] image X v q p) :
     Γ ⊢[PRAAx] ap3 (output X).verify v q p ≐ one := by
   apply (verifier_reflection X v q p).iffMpr
-  refine .exE h ?_
-  let Δ := (valid X (var 0) (Syn.shift q) (Syn.shift p) ⋏
-    (Syn.shift v ≐ ap3 X.observe (var 0) (Syn.shift q) (Syn.shift p))) :: Γ.map Fm.shift
-  have out : Δ ⊢[PRAAx] rawImage X (Syn.shift v) (Syn.shift q) (Syn.shift p) := by
-    apply Prf.exI (var 0)
-    simpa only [rawImage,Fm.subst_and,Fm.subst_eq,subst_lt,subst_ap2,subst_ap3,
-      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      Prf.andI (Prf.andE₁ (Prf.andE₁ (Prf.hyp0 : Δ ⊢[PRAAx] _)))
-        (Prf.andI (Prf.andE₂ (Prf.andE₁ Prf.hyp0)) (Prf.andE₂ Prf.hyp0))
-  simpa only [Δ,Fm.shift,subst_rawImage,Syn.shift] using out
+  ipra_obtain ⟨⟨hb, hv⟩, ho⟩ := h using [subst_rawImage]
+  apply Prf.exI (var 0)
+  simpa only [rawImage,Fm.subst_and,Fm.subst_eq,subst_lt,subst_ap2,subst_ap3,
+    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
+    Prf.andI hb (Prf.andI hv ho)
 theorem validity (X : Interface) (v q p : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (valid (output X) v q p) (image X v q p) :=
   .andI (.impI (raw_image_to_image X v q p ((verifier_reflection X v q p).iffMp (.andE₂ Prf.hyp0))))
@@ -151,11 +137,9 @@ theorem input_related (X : Interface) (C C' q p : PTm n)
     (master_related_at X h (Order.zero_lt_of_eq_succ (demand_length q)))
 theorem related_values (X : Interface) (v v' q p : PTm n)
     (h : Γ ⊢[PRAAx] ap4 X.related v v' q p ≐ one) : Γ ⊢[PRAAx] related (output X) v v' q p := by
-  have e := congrApp (Γ := Γ) X.related
-    (ts := ![ap3 (output X).observe v q p,ap3 (output X).observe v' q p,q,p]) (us := ![v,v',q,p])
-    (fun i => by fin_cases i; exact output_observation_at X v q p; exact output_observation_at X v' q p
-                 exact .eqRefl _; exact .eqRefl _)
-  exact e.eqTrans h
+  unfold related
+  ipra_rw [output_observation_at X v q p, output_observation_at X v' q p]
+  exact h
 
 /-- This constructor needs no all-valid coherence premise. Its stability
 transports the relation of the actual corresponding input certificates. -/
@@ -186,11 +170,10 @@ theorem program_code (X : Interface) : (program X).code = code X := rfl
 
 theorem empty_input_rejected (X : Interface) (v q p : PTm n)
     (hB : Γ ⊢[PRAAx] ap2 X.bound q p ≐ zero) : Γ ⊢[PRAAx] neg (valid (output X) v q p) := by
-  refine .impI (.exE ((validity X v q p).iffMp Prf.hyp0) ?_)
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] ap2 X.bound (Syn.shift q) (Syn.shift p) ≐ zero := by
-    simpa [Fm.shift,Syn.shift] using hB.shift
-  exact lt_irrefl zero _ (lt_of_le_of_lt (zero_le _)
-    (lt_congr (.eqRefl _) shifted.wk.wk (.andE₁ (.andE₁ Prf.hyp0))))
+  ipra_enter [hv] with [hB]
+  ipra_obtain ⟨⟨hb, _⟩, _⟩ := (validity X v q p).iffMp hv with [hB]
+  ipra_rw [hB] at hb
+  exact lt_irrefl zero _ (lt_of_le_of_lt (zero_le _) hb)
 
 /-- Precisely the original source certificate-independence rule, retaining
 its actual query guard. No output-interface law is supplied. -/
@@ -203,42 +186,24 @@ theorem coherent_with_source (X : Interface) (G : Fm PTm 2) (hX : CoherentOn X G
     (hg : Γ ⊢[PRAAx] queryAt G q p) (hv : Γ ⊢[PRAAx] valid (output X) v q p)
     (hc : Γ ⊢[PRAAx] valid X c q p) :
     Γ ⊢[PRAAx] related (output X) v (ap3 X.observe c q p) q p := by
-  refine .exE ((validity X v q p).iffMp hv) ?_
-  let Δ := (valid X (var 0) (Syn.shift q) (Syn.shift p) ⋏
-    (Syn.shift v ≐ ap3 X.observe (var 0) (Syn.shift q) (Syn.shift p))) :: Γ.map Fm.shift
-  have guard : Γ.map Fm.shift ⊢[PRAAx] queryAt G (Syn.shift q) (Syn.shift p) := by
-    simpa [Fm.shift,Syn.shift] using hg.shift
-  have original : Γ.map Fm.shift ⊢[PRAAx] valid X (Syn.shift c) (Syn.shift q) (Syn.shift p) := by
-    simpa [Fm.shift,Syn.shift] using hc.shift
-  have both := hX (Γ := Δ) (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift p) guard.wk (.andE₁ Prf.hyp0) original.wk
-  have out := related_congr (output X) (Prf.andE₂ (Prf.hyp0 : Δ ⊢[PRAAx] _)).eqSymm (.eqRefl _)
-    (.eqRefl _) (.eqRefl _) (related_values X _ _ _ _ both)
-  simpa only [Δ,Fm.shift,subst_related,subst_ap3,Syn.shift] using out
+  ipra_obtain ⟨hv0, ho⟩ := (validity X v q p).iffMp hv with [hg, hc]
+    using [subst_queryAt, subst_valid, subst_related]
+  exact related_congr (output X) ho.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (related_values X _ _ _ _ (hX (var 0) _ _ _ hg hv0 hc))
 theorem coherent_export (X : Interface) (G : Fm PTm 2) (hX : CoherentOn X G) (v v' q p : PTm n)
     (hg : Γ ⊢[PRAAx] queryAt G q p) (hv : Γ ⊢[PRAAx] valid (output X) v q p)
     (hv' : Γ ⊢[PRAAx] valid (output X) v' q p) : Γ ⊢[PRAAx] related (output X) v v' q p := by
-  refine .exE ((validity X v' q p).iffMp hv') ?_
-  let Δ := (valid X (var 0) (Syn.shift q) (Syn.shift p) ⋏
-    (Syn.shift v' ≐ ap3 X.observe (var 0) (Syn.shift q) (Syn.shift p))) :: Γ.map Fm.shift
-  have guard : Γ.map Fm.shift ⊢[PRAAx] queryAt G (Syn.shift q) (Syn.shift p) := by
-    simpa [Fm.shift,Syn.shift] using hg.shift
-  have value : Γ.map Fm.shift ⊢[PRAAx] valid (output X) (Syn.shift v) (Syn.shift q) (Syn.shift p) := by
-    simpa [Fm.shift,Syn.shift] using hv.shift
-  have mixed := coherent_with_source X G hX (Syn.shift v) (var 0) (Syn.shift q) (Syn.shift p)
-    guard.wk value.wk (Prf.andE₁ (Prf.hyp0 : Δ ⊢[PRAAx] _))
-  have out := related_congr (output X) (.eqRefl _) (Prf.andE₂ (Prf.hyp0 : Δ ⊢[PRAAx] _)).eqSymm
-    (.eqRefl _) (.eqRefl _) mixed
-  simpa only [Δ,Fm.shift,subst_related,Syn.shift] using out
+  ipra_obtain ⟨hv0, ho⟩ := (validity X v' q p).iffMp hv' with [hg, hv]
+    using [subst_queryAt, subst_valid, subst_related]
+  exact related_congr (output X) (.eqRefl _) ho.eqSymm (.eqRefl _) (.eqRefl _)
+    (coherent_with_source X G hX _ (var 0) _ _ hg hv hv0)
 
 theorem exported_totality (X : Interface) (q p : PTm n) (h : Γ ⊢[PRAAx] outputTotal X q p) :
     Γ ⊢[PRAAx] outputTotal (output X) q p := by
-  refine .exE h ?_
-  let Δ := valid X (var 0) (Syn.shift q) (Syn.shift p) :: Γ.map Fm.shift
-  have out : Δ ⊢[PRAAx] outputTotal (output X) (Syn.shift q) (Syn.shift p) := by
-    apply Prf.exI (ap3 X.observe (var 0) (Syn.shift q) (Syn.shift p))
-    simpa only [outputTotal,subst_valid,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      observation_valid X (var 0) (Syn.shift q) (Syn.shift p) (Prf.hyp0 : Δ ⊢[PRAAx] _)
-  simpa only [Δ,Fm.shift,subst_outputTotal,Syn.shift] using out
+  ipra_obtain hc := h using [subst_outputTotal]
+  apply Prf.exI (ap3 X.observe (var 0) _ _)
+  simpa only [outputTotal,subst_valid,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
+    observation_valid X (var 0) _ _ hc
 
 theorem coherent_of_invariant (X : Interface) (G : Fm PTm 2) (h : ObservationInvariant X) :
     CoherentOn X G := fun c c' q p _ hc hc' => h.apply c c' q p hc hc'
@@ -286,13 +251,8 @@ theorem sum_export_valid (q p : PTm n) : Γ ⊢[PRAAx] valid (output sumInput) (
     (observation_valid sumInput q q p (sum_self_valid q p))
 theorem sum_export_unique (v q p : PTm n) (h : Γ ⊢[PRAAx] valid (output sumInput) v q p) :
     Γ ⊢[PRAAx] v ≐ q+p := by
-  refine .exE ((validity sumInput v q p).iffMp h) ?_
-  let Δ := (valid sumInput (var 0) (Syn.shift q) (Syn.shift p) ⋏
-    (Syn.shift v ≐ ap3 sumInput.observe (var 0) (Syn.shift q) (Syn.shift p))) :: Γ.map Fm.shift
-  have c := sum_certificate (Γ := Δ) (var 0) (Syn.shift q) (Syn.shift p) (.andE₁ Prf.hyp0)
-  have out : Δ ⊢[PRAAx] Syn.shift v ≐ Syn.shift q+Syn.shift p :=
-    (Prf.andE₂ Prf.hyp0).eqTrans ((sum_observation_at _ _ _).eqTrans (congrAdd c (.eqRefl _)))
-  simpa only [Δ,Fm.shift,Fm.subst_eq,LeanProofs.IPRA.PTm.subst_add,Syn.shift] using out
+  ipra_obtain ⟨hc, ho⟩ := (validity sumInput v q p).iffMp h using [subst_valid]
+  ipra_rw [ho, sum_observation_at _ _ _, sum_certificate _ _ _ hc]
 theorem sum_output_validity (v q p : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (valid (output sumInput) v q p) (v ≐ q+p) :=
   .andI (.impI (sum_export_unique v q p Prf.hyp0))
@@ -306,12 +266,10 @@ ipra_subst sumMaster
 ipra_subst sumRun
 theorem sum_master_valid (q p : PTm n) : Γ ⊢[PRAAx] masterValid sumInput (demands q) (sumMaster q) p := by
   apply canonical_master
-  refine .allI (.impI ?_)
-  have range : lt (var 0) (length (Syn.shift (demands q))) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) one :=
-    lt_congr (.eqRefl _) (by simpa only [subst_demands,Syn.shift] using (demand_length (Γ := Γ.map Fm.shift) (Syn.shift q)).wk) Prf.hyp0
-  have point := valid_congr sumInput (.eqRefl _) (demand_lookup (Syn.shift q) (var 0) range).eqSymm
-    (.eqRefl _) (sum_self_valid (Syn.shift q) (Syn.shift p))
-  simpa [inst2,subst_demands,Syn.shift] using point
+  ipra_enter [hi] using [subst_demands]
+  ipra_rw [demand_length _] at hi
+  simpa [inst2, subst_demands] using valid_congr sumInput (.eqRefl _)
+    (demand_lookup _ (var 0) hi).eqSymm (.eqRefl _) (sum_self_valid _ _)
 theorem sum_master_entry (q : PTm n) : Γ ⊢[PRAAx] entry (sumMaster q) zero ≐ q := by
   apply MasterCertificate.sequence_decode (var 1)
   exact Order.zero_lt_of_eq_succ (demand_length q)

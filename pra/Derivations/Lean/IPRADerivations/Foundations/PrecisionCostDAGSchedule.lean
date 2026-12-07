@@ -1,7 +1,8 @@
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Foundations.PrecisionCostDAG
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
-import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.BoundedSums
 
 /-!
@@ -79,8 +80,7 @@ theorem fraction_compare (a A b B : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : �
 theorem weight_bound (G N v w : PTm n) (hv : Γ ⊢[PRAAx] lt v N) (hw : Γ ⊢[PRAAx] lt w v) : Γ ⊢[PRAAx]
     rationalLE (weight G v w) (fraction (majorant G N) one) := by
   apply fraction_compare _ _ _ _ (zero_lt_succ _) (le_refl _)
-  exact le_congr (by ipra_ring) (.eqRefl _) (le_trans (numerator_bound G N v w hv hw)
-    (le_congr (one_mul _) (mul_comm _ _) (mul_le_mul_right (majorant G N) (zero_lt_succ _))))
+  ipra_le! with [numerator_bound G N v w hv hw]
 
 theorem entry_body_at (w R : PTm n) : Analysis.RationalFiniteSum.term entryBody w R = entry R w := by simp [entryBody,Analysis.RationalFiniteSum.term,inst2]
 theorem prefix_ext (r R S : PTm n)
@@ -107,9 +107,9 @@ theorem uniform_error_at (N D v : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hv : Γ 
   have value : Γ ⊢[PRAAx] entry (uniformErrors N D) v ≐ pairT one (pred D) := by
     simpa only [uniformErrors,inst2,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.head_cons,Matrix.tail_cons] using
       MasterCertificate.sequence_decode (var 1 : PTm 2) (x := pairT one (pred D)) hv
-  exact (decode_congr (guard.eqTrans value)).eqTrans
-    (fraction_congr (fst_pair _ _) ((congrSucc (snd_pair _ _)).eqTrans (Analysis.RationalIntegerNormalization.positive_form hD).eqSymm))
-
+  unfold localError decodeFraction
+  ipra_rw [guard, value, fst_pair _ _, snd_pair _ _,
+    ← Analysis.RationalIntegerNormalization.positive_form hD]
 
 /-- Every actual weighted predecessor sum is controlled by the actual sum
 of predecessor budgets. Only the pointwise edge bound and derived
@@ -145,15 +145,13 @@ theorem errors_bound_at (Eta N D v : PTm n) (h : Γ ⊢[PRAAx] errorsBound Eta N
     rationalLE (localError Eta v) (fraction one D) := by
   ipra_elim h at v with [hv] using [errorsBound]
 
-theorem base_positive (G N : PTm n) : Γ ⊢[PRAAx] le one (base G N) :=
-  le_of_eq_add (d := majorant G N+one) (by unfold base; ipra_ring)
+theorem base_positive (G N : PTm n) : Γ ⊢[PRAAx] le one (base G N) := by
+  unfold base; ipra_pos
 theorem growth_step (m r : PTm n) : Γ ⊢[PRAAx]
     le (pw (m+two) r+(one+m*pw (m+two) r)) (pw (m+two) (succ r)) := by
-  have hp := Analysis.GaussianFactorBudget.power_positive (Γ := Γ) (m+two) r
-    (le_of_eq_add (d := m+one) (by ipra_ring))
-  have rough : Γ ⊢[PRAAx] le (pw (m+two) r+(one+m*pw (m+two) r)) (pw (m+two) r*(m+two)) := by
-    ipra_le sl hp
-  exact le_congr (.eqRefl _) (pw_succ (m+two) r).eqSymm rough
+  have hp := Analysis.GaussianFactorBudget.power_positive (Γ := Γ) (m+two) r (by ipra_pos)
+  ipra_rw [pw_succ (m+two) r]
+  ipra_le! with [hp]
 
 theorem node_bound_step (G Eta N D r : PTm n) (hr : Γ ⊢[PRAAx] lt r N)
     (_hD : Γ ⊢[PRAAx] le one D) (hEta : Γ ⊢[PRAAx] rationalLE (localError Eta r) (fraction one D))
@@ -186,29 +184,20 @@ conclusion or an incoming global budget recurrence. -/
 theorem total_bound (G Eta N D r : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hEta : Γ ⊢[PRAAx] errorsBound Eta N D) (hr : Γ ⊢[PRAAx] le r N) : Γ ⊢[PRAAx]
     rationalLE (total G Eta r) (fraction (pw (base G N) r) D) := by
-  let P : Fm PTm (n + 1) := rationalLE (total (Syn.shift G) (Syn.shift Eta) (var 0))
-    (fraction (pw (base (Syn.shift G) (Syn.shift N)) (var 0)) (Syn.shift D))
-  have atIndex : Γ ⊢[PRAAx] P.subst (Syn.inst r) := by
-    refine qfIndAtMost hr (le_QF _ _) ?_ ?_
-    · simp only [P, Analysis.RationalArgmin.subst_rationalLE, subst_total, subst_fraction,
-        subst_base, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      exact Analysis.RationalArgmin.rationalLE_congr (total_zero G Eta).eqSymm (.eqRefl _)
-        (fraction_nonnegative _ D hD)
-    · simp only [P, Analysis.RationalArgmin.subst_rationalLE, subst_total, subst_fraction,
-        subst_base, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      ipra_step [ih, hlt] with [hD, hEta] using [P]
-      exact total_bound_step _ _ _ _ (var 0) hlt hD (errors_bound_at _ _ _ _ hEta hlt) ih
-  simpa only [P, Analysis.RationalArgmin.subst_rationalLE, subst_total, subst_fraction,
-    subst_base, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atIndex
+  ipra_induct_upto r using [Analysis.RationalArgmin.subst_rationalLE, subst_total, subst_fraction,
+      subst_base, subst_ap2]
+  · ipra_rw [total_zero G Eta]; exact fraction_nonnegative _ D hD
+  · ipra_step [ih, hlt] with [hD, hEta, hr]
+    have hltN := le_trans hlt hr
+    exact total_bound_step _ _ _ _ (var 0) hltN hD (errors_bound_at _ _ _ _ hEta hltN) ih
 
 /-- The actual uniform local-error list meets the local hypotheses, without
 an input assertion about that list or its values. -/
 theorem uniform_errors_bound (N D : PTm n) (hD : Γ ⊢[PRAAx] le one D) : Γ ⊢[PRAAx]
     errorsBound (uniformErrors N D) N D := by
   ipra_enter [hv] with [hD]
-  exact Analysis.RationalArgmin.rationalLE_congr (uniform_error_at _ _ (var 0) hD hv).eqSymm
-    (.eqRefl _) (Analysis.RationalArgmin.reflexive _)
+  ipra_rw [uniform_error_at _ _ (var 0) hD hv]
+  exact Analysis.RationalArgmin.reflexive _
 
 theorem node_bound (G Eta N D v : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hEta : Γ ⊢[PRAAx] errorsBound Eta N D) (hv : Γ ⊢[PRAAx] lt v N) : Γ ⊢[PRAAx]
@@ -220,25 +209,19 @@ theorem node_bound (G Eta N D v : PTm n) (hD : Γ ⊢[PRAAx] le one D)
       fraction (one+majorant G N*pw (base G N) v) D :=
     (Analysis.RationalAlgebra.add_congr (.eqRefl _) (fraction_scale _ _ _ hD)).eqTrans (fraction_add _ _ _ hD)
   have first := Analysis.RationalArgmin.rationalLE_congr (.eqRefl _) code localBudget
-  have grow : Γ ⊢[PRAAx] le (one+majorant G N*pw (base G N) v) (pw (base G N) (succ v)) := by
-    have g := growth_step (Γ := Γ) (majorant G N) v
-    exact le_trans (le_add_left _ _) g
+  have grow : Γ ⊢[PRAAx] le (one+majorant G N*pw (base G N) v) (pw (base G N) (succ v)) :=
+    le_trans (le_add_left _ _) (growth_step (Γ := Γ) (majorant G N) v)
   have last := Analysis.GaussianFactorBudget.power_monotone_length (base G N) (succ v) N (base_positive _ _) hv
   exact Analysis.RationalArgmin.transitive first (fraction_order _ _ _ hD (le_trans grow last))
 
 /-- Binary-length arithmetic proves the actual dyadic amplification budget. -/
 theorem amplification_budget (G N k : PTm n) : Γ ⊢[PRAAx]
     le (amplification G N*unit k) (unit (precision G N k)) := by
-  have bits := (Analysis.GaussianRootSchedule.binary_length_correct (Γ := Γ) (base G N)).andE₁
-  have powers := pw_le_pw N bits
-  have powerCode : Γ ⊢[PRAAx]
-      pw (pw two (Analysis.GaussianRootSchedule.binaryLength (base G N))) N ≐
-      pw two (N*Analysis.GaussianRootSchedule.binaryLength (base G N)) :=
-    (Analysis.GaussianDescentClockArithmetic.power_composition _ _ _).eqTrans
-      (congrAp2 powF (mul_comm _ _) (.eqRefl _))
-  have h := mul_le_mul_right (unit k) (le_congr (.eqRefl _) powerCode powers)
-  exact le_congr (.eqRefl _)
-    ((mul_comm _ _).eqTrans (pw_add two k (N*Analysis.GaussianRootSchedule.binaryLength (base G N))).eqSymm) h
+  have powers := pw_le_pw N (Analysis.GaussianRootSchedule.binary_length_correct (Γ := Γ) (base G N)).andE₁
+  ipra_rw [Analysis.GaussianDescentClockArithmetic.power_composition _ _ _, mul_comm _ _] at powers
+  unfold amplification unit precision
+  ipra_rw [pw_add two k _]
+  ipra_le! with [powers]
 
 theorem amplification_fraction_bound (G N k : PTm n) : Γ ⊢[PRAAx]
     rationalLE (fraction (amplification G N) (unit (precision G N k))) (fraction one (unit k)) :=
@@ -253,9 +236,9 @@ theorem schedule_lookup (G N k v : PTm n) (hv : Γ ⊢[PRAAx] lt v N) : Γ ⊢[P
     MasterCertificate.sequence_decode (var 1 : PTm 2) (x := precision G N k) hv
 
 theorem scheduled_error_at (G N k v : PTm n) (hv : Γ ⊢[PRAAx] lt v N) : Γ ⊢[PRAAx]
-    localError (scheduledErrors G N k) v ≐ fraction one (unit (entry (schedule G N k) v)) :=
-  (uniform_error_at N _ v (unit_positive _) hv).eqTrans
-    (fraction_congr (.eqRefl _) (congrAp2 powF (schedule_lookup G N k v hv).eqSymm (.eqRefl _)))
+    localError (scheduledErrors G N k) v ≐ fraction one (unit (entry (schedule G N k) v)) := by
+  ipra_rw [schedule_lookup G N k v hv]
+  exact uniform_error_at N _ v (unit_positive _) hv
 
 /-- The requested final error is obtained from the original numerical graph
 alone, by executing the computed precision schedule and budget recursion. -/
@@ -272,9 +255,9 @@ theorem scheduled_node_bound (G N k v : PTm n) (hv : Γ ⊢[PRAAx] lt v N) : Γ 
     (amplification_fraction_bound G N k)
 
 theorem scheduled_budget_bound (G N k v : PTm n) (hv : Γ ⊢[PRAAx] lt v N) : Γ ⊢[PRAAx]
-    rationalLE (entry (scheduledBudgets G N k) v) (fraction one (unit k)) :=
-  Analysis.RationalArgmin.rationalLE_congr (row_lookup G (scheduledErrors G N k) N v hv).eqSymm (.eqRefl _)
-    (scheduled_node_bound G N k v hv)
+    rationalLE (entry (scheduledBudgets G N k) v) (fraction one (unit k)) := by
+  ipra_rw [row_lookup G (scheduledErrors G N k) N v hv]
+  exact scheduled_node_bound G N k v hv
 
 theorem scheduled_budget_nonnegative (G N k v : PTm n) (hv : Γ ⊢[PRAAx] lt v N) : Γ ⊢[PRAAx]
     rationalLE zeroCode (entry (scheduledBudgets G N k) v) :=
@@ -300,9 +283,9 @@ theorem returned_precision (G N k : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (run
 theorem returned_majorant (G N k : PTm n) : Γ ⊢[PRAAx] sndT (sndT (sndT (run G N k))) ≐ majorant G N :=
   (program_at G N k).sndE.sndE.sndE
 theorem returned_budget_bound (G N k v : PTm n) (hv : Γ ⊢[PRAAx] lt v N) : Γ ⊢[PRAAx]
-    rationalLE (entry (fstT (sndT (run G N k))) v) (fraction one (unit k)) :=
-  Analysis.RationalArgmin.rationalLE_congr (entry_congr (returned_budgets G N k).eqSymm (.eqRefl _)) (.eqRefl _)
-    (scheduled_budget_bound G N k v hv)
+    rationalLE (entry (fstT (sndT (run G N k))) v) (fraction one (unit k)) := by
+  ipra_rw [returned_budgets G N k]
+  exact scheduled_budget_bound G N k v hv
 
 theorem actual_safe_schedule_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (lt (var 3) (var 1) ⟶ rationalLE
