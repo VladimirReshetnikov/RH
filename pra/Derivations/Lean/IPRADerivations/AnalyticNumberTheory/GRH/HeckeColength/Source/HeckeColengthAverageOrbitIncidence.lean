@@ -302,15 +302,11 @@ private theorem orbit_incidence_marginal_sum (K d I J A B r : PTm k)
     Γ ⊢[PRAAx] orbitRowMultiplicity K A r ≐
       ap2 (sumF (oB marginalBody)) K (pairT d (marginalData K I J r)) := by
   unfold orbitRowMultiplicity
-  refine sum_congr_bounded exponentMarginalBody (oB marginalBody) _ _ K (.allI (.impI ?_))
+  refine sum_congr_bounded exponentMarginalBody (oB marginalBody) _ _ K ?_
+  ipra_enter [hin] with [hr' := hr, hit := h] using [subst_lt, Fm.subst_eq, subst_orbitIncidenceBit, one,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let s : PTm (k+1) := var 0
   let Δ := lt s (Syn.shift K) :: Γ.map Fm.shift
-  have hr' : Δ ⊢[PRAAx] lt (Syn.shift r) (Syn.shift K) := by
-    simpa only [Δ, Fm.shift, subst_lt, Syn.shift] using hr.shift.wk
-  have hit : Δ ⊢[PRAAx] orbitIncidenceBit (Syn.shift K) (Syn.shift d) (Syn.shift I) (Syn.shift J)
-      (Syn.shift A) (Syn.shift B) ≐ one := by
-    simpa only [Δ, Fm.shift, Fm.subst_eq, Syn.shift, subst_orbitIncidenceBit,
-      one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using h.shift.wk
   have address := Order.mul_add_lt_mul hr' (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift K))
   have part := orbit_incidence_count_at (Syn.shift K) (Syn.shift d) (Syn.shift I) (Syn.shift J)
     (Syn.shift A) (Syn.shift B) (Syn.shift r * Syn.shift K +s) address hit
@@ -329,7 +325,9 @@ private theorem orbit_marginal_column_at (K I J r l : PTm k)
   refine (pB_at marginalBody l K (marginalData K I J r)).eqTrans ?_
   have bridge : Γ ⊢[PRAAx] ap2 (sumF (colB marginalBody)) K (pairT l (marginalData K I J r)) ≐
       ap2 (sumF (dB C)) K (pairT c w) := by
-    refine sum_congr_bounded (colB marginalBody) (dB C) _ _ K (.allI (.impI ?_))
+    refine sum_congr_bounded (colB marginalBody) (dB C) _ _ K ?_
+    ipra_enter [hin] with [hK' := hK, hi' := hi] using [subst_le, one, ConciseIPRA.PTm.subst_zero,
+      ConciseIPRA.PTm.subst_succ, subst_lt, subst_entry]
     let s : PTm (k+1) := var 0
     let Δ := lt s (Syn.shift K) :: Γ.map Fm.shift
     let K' := Syn.shift K
@@ -338,11 +336,6 @@ private theorem orbit_marginal_column_at (K I J r l : PTm k)
     let J' := Syn.shift J
     let r' := Syn.shift r
     let x := marginalData K' I' J' r'
-    have hK' : Δ ⊢[PRAAx] le one K' := by
-      simpa only [Δ, K', Fm.shift, subst_le, Syn.shift, one, ConciseIPRA.PTm.subst_zero,
-        ConciseIPRA.PTm.subst_succ] using hK.shift.wk
-    have hi' : Δ ⊢[PRAAx] lt (entry I' l') K' := by
-      simpa only [Δ, K', I', l', Fm.shift, subst_lt, subst_entry, Syn.shift] using hi.shift.wk
     have left : Δ ⊢[PRAAx] inst2 (colB marginalBody) s (pairT l' x) ≐
         eqb (entry J' l') r' * eqb (entry I' l') s := by
       rw [inst2_colB]
@@ -372,7 +365,9 @@ theorem orbit_incidence_row_multiplicity (K d i j A B r : PTm k)
   have start := orbit_incidence_marginal_sum K d I J A B r hr h
   refine start.eqTrans ((fubini marginalBody K d x).eqTrans ?_)
   unfold assignmentCount
-  refine sum_congr_bounded (pB marginalBody) assignmentHistogramBody _ _ d (.allI (.impI ?_))
+  refine sum_congr_bounded (pB marginalBody) assignmentHistogramBody _ _ d ?_
+  ipra_enter [hin] with [kpos := hK] using [subst_le, one, ConciseIPRA.PTm.subst_zero,
+    ConciseIPRA.PTm.subst_succ]
   let l : PTm (k+1) := var 0
   let Δ := lt l (Syn.shift d) :: Γ.map Fm.shift
   let K' := Syn.shift K
@@ -380,9 +375,6 @@ theorem orbit_incidence_row_multiplicity (K d i j A B r : PTm k)
   let i' := Syn.shift i
   let j' := Syn.shift j
   let r' := Syn.shift r
-  have kpos : Δ ⊢[PRAAx] le one K' := by
-    simpa only [Δ, K', Fm.shift, subst_le, Syn.shift, one, ConciseIPRA.PTm.subst_zero,
-      ConciseIPRA.PTm.subst_succ] using hK.shift.wk
   have atI := residue_word_vector_at K' d' i' l (Prf.hyp0 : Δ ⊢[PRAAx] lt l d')
   have atJ := residue_word_vector_at K' d' j' l (Prf.hyp0 : Δ ⊢[PRAAx] lt l d')
   have liveDigit : Δ ⊢[PRAAx] lt (digit K' i' l) K' :=
