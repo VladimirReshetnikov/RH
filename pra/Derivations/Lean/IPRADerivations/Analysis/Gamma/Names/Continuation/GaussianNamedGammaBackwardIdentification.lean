@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedGammaBackwardIdentification
 
 open_ipra
 open GaussianNamedGammaBackwardShift (source nameF data name_regular)
-open GaussianNamedGammaBackwardFrozen (nativeW nativeZ nativeDen freezeClock accuracy positive_late_input late_anchor)
+open GaussianNamedGammaBackwardFrozen (nativeW nativeZ nativeDen freezeClock positive_late_input late_anchor)
 open GaussianNamedRightHalfPlane (radius)
 open GaussianNameReciprocal (R R_positive)
 open GaussianGammaReciprocalInverse (gammaF gammaData)

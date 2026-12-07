@@ -18,17 +18,16 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianCompletedVandermondeProduct
 
 open_ipra
-open GaussianRationalHorner (qzero qmul canonical canonical_congr evaluate)
+open GaussianRationalHorner (qzero canonical canonical_congr evaluate)
 open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul_congr)
 open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
-open GaussianRationalReciprocal (power)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (delta W weight table table_lookup)
+open GaussianRationalFiberVandermonde (delta W table table_lookup)
 open GaussianRationalMatrixFiniteSums (matrixProduct scalarDot scalarBody scalarData product_lookup scalar_body_at)
 open GaussianScalarDeterminant (scalarDet scalar_det_canonical)
 open GaussianScalarTriangularDeterminant (belowZeros aboveZeros diagonalOnes diagonalProduct)
 open GaussianVandermondeNewtonPolynomials (coefficient polynomial differenceProduct pairProduct)
-open GaussianVandermondeCompletionElimination (eliminator eliminated delta_congr delta_symm cut_unequal)
+open GaussianVandermondeCompletionElimination (eliminator eliminated delta_symm cut_unequal)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)

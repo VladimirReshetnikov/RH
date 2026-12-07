@@ -26,7 +26,7 @@ open GaussianNamedDifferenceRate (rate_parameters_congr self_rate)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedMultiplyRate (leadingNumerator leadingDenominator)
 open GaussianNameEquivalence (crossEquivalent)
-open GaussianRationalHorner (ofGaussian qadd)
+open GaussianRationalHorner (ofGaussian)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalSyntheticDivision (qone qadd_congr)
 

@@ -9,7 +9,7 @@ set_option maxHeartbeats 500000
 namespace LeanProofs.IPRA.Analysis.GaussianRationalEulerDerivative
 
 open_ipra
-open GaussianRationalHorner (horner evaluate hornerF horner_zero horner_succ qzero qadd qmul qmul_canonical)
+open GaussianRationalHorner (horner evaluate hornerF horner_zero horner_succ qadd qmul qmul_canonical)
 open GaussianRationalHornerDerivative (derivativePrefix prefixF prefix_zero prefix_succ)
 open GaussianRationalNaturalScale
   (natScale subst_natScale natScale_as_product natScale_congr natScale_zero natScale_one_canonical natScale_add natScale_product)

@@ -21,13 +21,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianPolynomialColumnCoefficients
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd canonical evaluate)
-open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative qnegative_canonical qsub)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr canonical_coefficient_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative qnegative_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (canonical_coefficient_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalPolynomialBuffers (added added_length added_lookup added_evaluation)
 open LeanProofs.IPRA.Analysis.GaussianRationalCoefficientScaling (scaled scaled_length scaled_lookup)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (tableShape)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

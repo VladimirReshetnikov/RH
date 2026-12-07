@@ -22,13 +22,13 @@ open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaFiniteApproximantName (exponential_input exponentialInputData)
-open GaussianNameArithmetic (addF addData multiplyF multiplyData multiplyModulus)
+open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus)
 open GaussianNameBounds (U sample_bound)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_diagonal_at)
 open GaussianNamedFiniteProductFamily (rowF regularRows regular_at family_product_regular)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same distance_radius_mono_same)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalHorner (qmul qzero)
+open GaussianRationalHorner (qzero)
 open GaussianRationalSyntheticDivision (qone)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

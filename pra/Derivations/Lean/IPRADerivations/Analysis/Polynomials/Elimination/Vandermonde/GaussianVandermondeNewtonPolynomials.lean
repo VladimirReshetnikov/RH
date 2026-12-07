@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianVandermondeNewtonPolynomials
 open_ipra
 open GaussianRationalHorner (qzero qmul canonical canonical_congr evaluate)
 open GaussianRationalMetric (qsub)
-open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul_congr canonicalCoefficients)
+open GaussianRationalSyntheticDivision (qone qzero_canonical qmul_congr canonicalCoefficients)
 open GaussianRationalReconstruction (reconstruct factors factorsF factorData)
 open GaussianRationalFiniteProduct (qprod product_zero product_succ product_canonical)
 open GaussianRationalReciprocal (power)

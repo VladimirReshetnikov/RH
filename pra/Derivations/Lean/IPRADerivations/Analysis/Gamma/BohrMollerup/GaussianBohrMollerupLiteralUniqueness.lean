@@ -27,7 +27,6 @@ open GaussianBohrMollerupPresentation (Presentation argument laws native observe
 open GaussianBohrMollerupPositivePresentation (logarithmPresentation logarithm_argument logarithm_program)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at)
-open GaussianNameArithmetic (addF addData)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianStirlingGammaLogarithm (logGammaF logGammaData log_gamma_regular gammaData)

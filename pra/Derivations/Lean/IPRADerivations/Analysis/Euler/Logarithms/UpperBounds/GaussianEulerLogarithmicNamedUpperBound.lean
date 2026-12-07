@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicNamedUpperBound
 
 open_ipra
 open GaussianEulerLogarithmicIntervalName (nameF data name_at name_regular)
-open GaussianEulerLogarithmicCompactName (evaluatorF fixedData)
+open GaussianEulerLogarithmicCompactName (evaluatorF)
 open GaussianEulerLogarithmicMultiplier (lipschitz)
 open GaussianEulerLogarithmicUpperPointwise (half_reference_bound)
 open GaussianEulerUpperTailPointwise (referenceTop referenceBottom reference_bottom_positive)

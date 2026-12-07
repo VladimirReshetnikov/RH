@@ -26,8 +26,7 @@ open GaussianNameArithmetic (addF addData add_at multiplyF multiplyData multiply
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
 open GaussianRationalHorner (ofGaussian positive_product qadd qadd_canonical qmul qmul_canonical qzero)
-open GaussianRationalMetric (distanceBounded)
-open GaussianRationalReciprocal (power powerF qone)
+open GaussianRationalReciprocal (powerF qone)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qmul_zero_right qone_canonical
   qsub_congr qzero_add qzero_canonical)
 

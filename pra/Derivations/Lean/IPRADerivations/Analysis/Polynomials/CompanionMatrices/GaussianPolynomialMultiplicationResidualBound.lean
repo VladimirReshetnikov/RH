@@ -18,7 +18,7 @@ open GaussianPolynomialMultiplicationMatrix (stage)
 open GaussianPolynomialMultiplicationResidual
   (leadingValue subst_leadingValue correction subst_correction correction_zero correction_succ evaluationWithResidual
     stage_evaluation_with_residual)
-open GaussianRationalHorner (evaluate horner qadd qmul qzero qmul_canonical horner_zero horner_succ)
+open GaussianRationalHorner (evaluate horner qadd qmul qmul_canonical horner_zero horner_succ)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (power bounded_product bound_congr)

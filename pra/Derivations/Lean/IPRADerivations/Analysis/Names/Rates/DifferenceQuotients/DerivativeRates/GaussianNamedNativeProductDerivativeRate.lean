@@ -21,7 +21,7 @@ open_ipra
 open GaussianEuclideanDistanceName (pointCN subst_pointCN)
 open GaussianNameArithmetic (addF addData multiplyF multiplyData multiply_fast)
 open GaussianNameBounds (U)
-open GaussianNameEquivalence (cross_refl cross_symm)
+open GaussianNameEquivalence (cross_refl)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedMultiplyRate (sampleBound)
 open GaussianRationalHorner (positive_product)

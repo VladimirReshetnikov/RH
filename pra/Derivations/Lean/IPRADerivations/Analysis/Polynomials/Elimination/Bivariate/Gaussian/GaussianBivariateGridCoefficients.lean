@@ -17,8 +17,7 @@ open_ipra
 open GaussianPolynomialMonicCompanion (values values_length values_lookup rowShape row_shape_at)
 open GaussianRationalFiniteGridIdentity (gridPoint)
 open GaussianRationalGridCoefficientEquality (gridEqual coefficient_recode_equal)
-open GaussianRationalHorner (canonical canonical_congr evaluate horner_canonical)
-open GaussianRationalSyntheticDivision (canonicalCoefficients canonical_coefficient_at)
+open GaussianRationalHorner (canonical evaluate horner_canonical)
 open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 

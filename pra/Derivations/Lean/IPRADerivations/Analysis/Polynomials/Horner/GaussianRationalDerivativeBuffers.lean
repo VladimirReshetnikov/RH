@@ -9,8 +9,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalDerivativeBuffers
 
 open_ipra
-open GaussianRationalHorner (horner qzero qadd qmul subst_horner subst_qzero subst_qadd)
-open GaussianRationalHornerDerivative (derivativePrefix prefixF evaluate prefix_zero prefix_succ subst_derivativePrefix)
+open GaussianRationalHorner (horner qzero qadd qmul subst_horner subst_qzero)
+open GaussianRationalHornerDerivative (derivativePrefix prefixF evaluate prefix_zero prefix_succ)
 open GaussianRationalLinearProduct (padded_inside horner_ext)
 open GaussianRationalPolynomialBuffers
   (zeros zeros_length zeros_prefix appendZero append_length append_lookup leftPad pad_length pad_leading_prefix pad_tail_prefix

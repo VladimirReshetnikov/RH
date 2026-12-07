@@ -21,7 +21,7 @@ open GaussianBarnesCanonicalLogTail (source row_source)
 open GaussianGammaFiniteApproximantName (exponentialInputData exponential_input)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianNamedFiniteExponentialFold (exponentialBody)
-open GaussianNamedFiniteProductFamilyCongruence (equalRows family_product_cross)
+open GaussianNamedFiniteProductFamilyCongruence (family_product_cross)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "Row" => GaussianBarnesCanonicalLogFactor.nameF

@@ -25,13 +25,13 @@ open GaussianGammaCompactCutoffGeometry
   (ratio ratio_positive lowerWidth lower_endpoint lower_positive middleWidth middle_endpoint middle_positive
     upperWidth upper_positive eta_den_refinement widths_total top_monotone)
 open GaussianGammaEulerHeadShift (shifted)
-open GaussianGammaIntegralCutoffs (etaDen top eta_den_positive top_positive)
+open GaussianGammaIntegralCutoffs (etaDen top eta_den_positive)
 open GaussianGammaZetaMellinCompact (gain compact_input)
 open GaussianGammaZetaMellinGrid (evaluatorF fixedData)
 open GaussianNameEquivalence (crossEquivalent cross_trans)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open GaussianRationalHorner (canonical positive_product qadd qzero)
+open GaussianRationalHorner (canonical qadd qzero)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_congr qzero_add)
 

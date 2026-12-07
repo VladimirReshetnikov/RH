@@ -20,9 +20,9 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianVandermondeNewtonMatrix
 
 open_ipra
-open GaussianRationalHorner (qzero qmul canonical canonical_congr evaluate)
+open GaussianRationalHorner (qzero canonical canonical_congr evaluate)
 open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul_congr)
-open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
+open GaussianTranslatedNonconstant (recode_congr recode_eq)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalFiberVandermonde (table table_length table_row_length table_lookup U U_lookup)
 open GaussianRationalMatrixFiniteSums (matrixProduct scalarDot scalarBody scalarData product_lookup scalar_body_at)
@@ -30,7 +30,7 @@ open GaussianScalarDeterminant (scalarDet scalar_det_canonical)
 open GaussianScalarTriangularDeterminant (belowZeros aboveZeros diagonalOnes diagonalProduct)
 open GaussianVandermondeNewtonPolynomials (polynomial coefficient differenceProduct pairProduct)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

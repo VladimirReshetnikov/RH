@@ -18,13 +18,13 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianModulusAggregateMap
 
 open_ipra
-open RationalHausdorff (pointRadius coordinateRadius pointRadius_at crossNumerator denominatorProduct)
-open RationalSupMetric (numeratorOf denominatorOf rationalNumerator rationalDenominator)
+open RationalHausdorff (pointRadius pointRadius_at crossNumerator denominatorProduct)
+open RationalSupMetric (rationalNumerator rationalDenominator)
 open GaussianRationalHorner (represents scalar_congr scalar_rescale represents_congr positive_product)
 open GaussianRationalMetric (qsub distanceBounded)
-open GaussianRationalL1 (qL1 qL1_represents)
+open GaussianRationalL1 (qL1_represents)
 open GaussianL1 (norm1 abs_scale)
-open GaussianEuclideanDistanceName (fraction fraction_represents)
+open GaussianEuclideanDistanceName (fraction_represents)
 open GaussianEuclideanPointDistance (unit)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)

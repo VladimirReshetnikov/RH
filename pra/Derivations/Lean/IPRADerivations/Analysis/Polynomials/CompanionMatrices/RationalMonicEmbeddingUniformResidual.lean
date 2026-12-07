@@ -12,7 +12,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalMonicEmbeddingUniformResidual
 
 open_ipra
-open GaussianCharacteristicFactorBounds (entryDistances subst_rowDistances)
+open GaussianCharacteristicFactorBounds (entryDistances)
 open GaussianPolynomialMonicCompanion (monicValues)
 open GaussianPolynomialMonicNorm (input subst_input)
 open GaussianPolynomialMultiplicationResidualBound (leadingRows subst_leadingRows)

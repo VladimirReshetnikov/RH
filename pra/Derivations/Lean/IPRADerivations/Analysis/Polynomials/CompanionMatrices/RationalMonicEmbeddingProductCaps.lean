@@ -12,7 +12,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalMonicEmbeddingProductCaps
 
 open_ipra
-open GaussianCharacteristicFactorBounds (entryBounds rowBounds)
+open GaussianCharacteristicFactorBounds (entryBounds)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one)
 open GaussianRationalFiniteUpperProduct (factorsBounded subst_factorsBounded)
 open GaussianScalarListedDiagonal (listBody)

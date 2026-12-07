@@ -14,11 +14,11 @@ open GaussianPolynomialMonicCompanion
     companion specialized_entry rowShape subst_rowShape row_shape_at)
 open GaussianPolynomialMonicHornerReduction
   (advance stage subst_stage stage_zero stage_succ stage_shape zeroRows zero_rows_lookup width)
-open GaussianPolynomialConstantInjection (inject evaluation_before_last evaluation_last_at)
-open GaussianRationalHorner (evaluate horner_canonical qzero qadd)
+open GaussianPolynomialConstantInjection (evaluation_before_last evaluation_last_at)
+open GaussianRationalHorner (evaluate qzero)
 open GaussianRationalMonicReduction
   (remainder remainderNext subst_remainderNext subst_remainder remainder_zero remainder_succ constant)
-open GaussianRationalPolynomialBuffers (zeros zerosBody zeros_lookup zeros_evaluation added_lookup addBody)
+open GaussianRationalPolynomialBuffers (zeros zeros_lookup zeros_evaluation added_lookup)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalMonicReconstruction (constant_congr constant_padded spike_hit spike_miss different_of_lt)
 open GaussianRationalLinearProduct (padded_inside)

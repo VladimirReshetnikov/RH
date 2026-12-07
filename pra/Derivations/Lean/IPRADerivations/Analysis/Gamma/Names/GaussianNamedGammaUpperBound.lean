@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedGammaUpperBound
 
 open_ipra
-open GaussianNamedRightHalfPlane (source threshold radius numerator denominator actual_late_source)
+open GaussianNamedRightHalfPlane (source threshold radius numerator denominator)
 open GaussianNamedHalfPlaneCorrection (correctedNumerator correctedDenominator point original_source point_distance)
 open GaussianNamedGamma (nameF data)
 open GaussianGammaReciprocalInverse (gammaF gammaData)

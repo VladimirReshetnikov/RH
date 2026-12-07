@@ -21,12 +21,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis.GaussianBalancedRadiusSyntax (coefficient numerator)
 open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit unit_positive)
 open LeanProofs.IPRA.Analysis.GaussianGeneralCoefficientNames (generalCN apart)
-open LeanProofs.IPRA.Analysis.GaussianRationalMetric (distanceBounded qnormSq squaredTolerance)
+open LeanProofs.IPRA.Analysis.GaussianRationalMetric (distanceBounded)
 open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (positive_product)
 open LeanProofs.IPRA.Analysis.GaussianRationalDistanceOrder (distance_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

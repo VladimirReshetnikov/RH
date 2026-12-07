@@ -17,7 +17,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedFiniteSumFamilyAdd
 
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianFastValueCut (exponent query_budget)
 open GaussianNamedFiniteProductFamily (regularRows regular_at)
 open GaussianNamedFiniteSumFamily (body data finite nameF term_at sample_at regular)

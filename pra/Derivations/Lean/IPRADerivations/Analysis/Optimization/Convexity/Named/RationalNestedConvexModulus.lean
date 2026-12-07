@@ -15,11 +15,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalNestedConvexModulus
 
 open_ipra
-open RationalArgmin (rationalLE transitive rationalLE_congr)
-open RationalConvexSecants (nonnegative within scale affine)
+open RationalArgmin (transitive rationalLE_congr)
+open RationalConvexSecants (nonnegative within scale)
 open RationalConvexSecantWeights (leftPoint rightPoint displacement leftWidth rightWidth leftRemainder rightRemainder
   left_width right_width)
-open RationalNestedIntervals (read center centerF center_at regular positiveWitness nesting ordered step_at center_of_positive endpoint_regular)
+open RationalNestedIntervals (read centerF center_at regular positiveWitness nesting ordered step_at
+  center_of_positive endpoint_regular)
 open RationalConvexIntervalBounds (centered_secant)
 open RationalMultiplicativeConvexity (multiplicative multiplicative_to_ordinary)
 open RationalCubeMidpoint (fraction)

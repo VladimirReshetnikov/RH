@@ -18,13 +18,13 @@ namespace LeanProofs.IPRA.Analysis.RationalPolynomialMonicHornerQuotientGaussian
 
 open_ipra
 open RationalGaussianEmbedding (embed)
-open RationalPolynomialGaussianEmbedding (embed_congr)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at)
-open RationalPolynomialMonicHornerReductionGaussianEmbedding (width zeroRows data data_fields stage stage_computed_shape input originalValue remainder)
+open RationalPolynomialMonicHornerReductionGaussianEmbedding (width zeroRows data data_fields stage input
+  originalValue remainder)
 open RationalPolynomialConstantInjectionGaussianEmbedding (inject fields)
-open RationalPolynomialYShiftGaussianEmbedding (shiftY shift_shape shift_rows_embedded)
+open RationalPolynomialYShiftGaussianEmbedding (shiftY shift_rows_embedded)
 open RationalPolynomialMultiplicationMatrixGaussianEmbedding (pairedRows paired_rows_congr rowShapeSyntax rowsEmbeddedSyntax)
-open RationalPolynomialMonicCompanionGaussianEmbedding (rowsEmbedded row_embedded_at)
+open RationalPolynomialMonicCompanionGaussianEmbedding (row_embedded_at)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)

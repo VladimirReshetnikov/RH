@@ -20,10 +20,10 @@ open GaussianEulerLogarithmicCutoffSplit (interval_data_congr)
 open GaussianEulerCompactAdditivity (intervalSource)
 open GaussianGammaIntegralCutoffs (tailCoefficient)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (positive_product qadd qzero)
+open GaussianRationalHorner (positive_product qadd)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open GaussianNameEquivalence (crossEquivalent cross_at cross_refl cross_symm cross_to_diagonal cross_trans)
+open GaussianNameEquivalence (crossEquivalent cross_at cross_refl cross_to_diagonal cross_trans)
 open GaussianNameArithmetic (addData addF)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

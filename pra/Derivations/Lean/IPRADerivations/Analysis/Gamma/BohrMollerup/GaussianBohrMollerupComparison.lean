@@ -20,10 +20,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianBohrMollerupComparison
 open_ipra
 open ComplexLogarithmRemainder (scale oneCode)
 open GaussianBohrMollerupChords (base translated base_source translated_source scale_cross rescale_from)
-open GaussianBohrMollerupPeriod (differenceF differenceData difference_regular difference_data_congr)
-open GaussianBohrMollerupPresentation (Presentation argument observe_value laws scaledData)
+open GaussianBohrMollerupPeriod (differenceF differenceData difference_regular)
+open GaussianBohrMollerupPresentation (Presentation argument observe_value laws)
 open GaussianBohrMollerupSqueeze (logData log_regular incrementF incrementData increment_regular)
-open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaCompactCutoffAlignment (cross_data_congr)
 open GaussianGammaEulerRationalLogOrder (add_order order_refl)

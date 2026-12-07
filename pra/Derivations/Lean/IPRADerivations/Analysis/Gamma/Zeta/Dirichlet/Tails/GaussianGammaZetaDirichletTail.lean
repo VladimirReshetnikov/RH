@@ -17,10 +17,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaZetaDirichletTail
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEulerPositiveScalingConstant (inverseF)
-open GaussianGammaEulerHeadShift (shifted)
-open GaussianGammaZetaDirichletRowDecay (block block_positive subst_block)
+open GaussianGammaZetaDirichletRowDecay (block subst_block)
 open GaussianGammaZetaDirichletBlock (value block_succ block_error)
-open GaussianGammaZetaMellinDampedImproper (dirichletBody parameters)
+open GaussianGammaZetaMellinDampedImproper (dirichletBody)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)

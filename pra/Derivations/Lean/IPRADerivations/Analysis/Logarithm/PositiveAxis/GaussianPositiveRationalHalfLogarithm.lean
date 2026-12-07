@@ -19,16 +19,15 @@ namespace LeanProofs.IPRA.Analysis.GaussianPositiveRationalHalfLogarithm
 open_ipra
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianGammaFiniteApproximantName (exponential_input exponentialInputData)
-open GaussianNameArithmetic (addF addData multiplyF multiplyData)
+open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianSignedNameExponentialOrder (realSamples)
 open GaussianPositiveRationalLogarithm (source logF fraction)
 open GaussianNamedBoundedSquareRoot (sqrtF observations square_root_cross)
-open GaussianExponentialRealPart (doubleRealF doubleRealData squareF squareData)
-open GaussianRadiusExponentialName (input)
+open GaussianExponentialRealPart (doubleRealF squareF squareData)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "E" => GaussianRadiusExponentialName.nameF

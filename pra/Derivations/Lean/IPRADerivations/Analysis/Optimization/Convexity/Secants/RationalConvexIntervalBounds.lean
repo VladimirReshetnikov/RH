@@ -17,14 +17,14 @@ namespace LeanProofs.IPRA.Analysis.RationalConvexIntervalBounds
 open_ipra
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters (midpoint)
 open RationalArgmin (rationalLE rationalLE_congr transitive reflexive denominator_positive left)
-open RationalArithmetic (add multiply)
-open RationalSupMetric (denominatorOf numeratorOf)
+open RationalArithmetic (add)
+open RationalSupMetric (denominatorOf)
 open RationalConvexSecants (scale within affine)
 open RationalConvexFiniteModulus (eps power_positive)
 open RationalConvexEndpointBudget (order_of_upper)
 open RationalCubeMidpoint (fraction fraction_represents)
 open GaussianRationalSyntheticBounds (natCode natCode_represents natCode_add add_monotone)
-open RationalAlgebra (add_associative add_commutative add_congr multiply_commutative multiply_congr multiply_add)
+open RationalAlgebra (add_associative add_congr multiply_commutative multiply_congr multiply_add)
 open RationalAlgebra (add_shuffle)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

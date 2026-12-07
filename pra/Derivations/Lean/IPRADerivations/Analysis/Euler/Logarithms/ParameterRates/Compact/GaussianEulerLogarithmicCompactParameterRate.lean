@@ -15,13 +15,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicCompactParameterRate
 
 open_ipra
 open GaussianEulerLogarithmicTaylorGrid (source)
-open GaussianEulerLogarithmicCompactTaylor (point actualLinear parameter_bound shifted_source)
+open GaussianEulerLogarithmicCompactTaylor (point actualLinear shifted_source)
 open GaussianEulerParameterExponentialIncrement (shifted)
 open GaussianEulerLogarithmicParameterIncrement (curvature)
 open GaussianEulerLogarithmicMultiplier (majorant logRadius)
 open GaussianEulerLogarithmicIntervalName (nameF data name_regular)
-open GaussianRationalHorner (qadd qmul ofGaussian positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalHorner (ofGaussian positive_product)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
 

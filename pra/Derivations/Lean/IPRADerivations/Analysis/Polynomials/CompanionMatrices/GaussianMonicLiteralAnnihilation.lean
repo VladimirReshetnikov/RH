@@ -12,13 +12,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianMonicLiteralAnnihilation
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open GaussianRationalHorner (qzero qmul subst_qzero)
+open GaussianRationalHorner (qzero subst_qzero)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalFiberVandermonde
   (fields productData field_at subst_fields subst_productData table table_lookup subst_table)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalMatrixFiniteSums
   (scalarDot scalarBody scalarData subst_scalarData scalar_body_at sum_zero_of_terms)
 open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
@@ -27,8 +26,8 @@ open GaussianPolynomialMonicCompanion (rowShape subst_rowShape values subst_valu
 open GaussianPolynomialMultiplicationMatrix (slot subst_slot stage subst_stage)
 open GaussianMonicCyclicBasis (orbit subst_orbit)
 open GaussianMonicCompanionAction (column column_lookup)
-open GaussianMonicShiftedOrbit (weighted weighted_cell weighted_term_at subst_column)
-open GaussianMonicAnnihilatingMatrix (monicOrbit monic_annihilates_shift)
+open GaussianMonicShiftedOrbit (weighted_cell weighted_term_at subst_column)
+open GaussianMonicAnnihilatingMatrix (monic_annihilates_shift)
 open GaussianMonicOrbitCoordinates (literal_stage_coordinates)
 
 set_option autoImplicit false

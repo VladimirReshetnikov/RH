@@ -16,13 +16,13 @@ namespace LeanProofs.IPRA.Analysis.RationalNestedConvexDistance
 
 open_ipra
 open RationalArgmin (rationalLE rationalLE_congr denominator_positive)
-open RationalSupMetric (denominatorOf numeratorOf)
+open RationalSupMetric (denominatorOf)
 open RationalArithmetic (add represents)
 open RationalValueBounds (upper crossLeft upper_order_left upper_order_right)
 open RationalConvexFiniteModulus (eps power_positive allowance samplePrecision withinModulus)
-open RationalNestedIntervals (read center center_at centerF center_in_interval)
+open RationalNestedIntervals (read center_at centerF center_in_interval)
 open RationalNestedConvexModulus (pointInputs geometry afterWitnesses endpointSecants actual_named_samples
-  witnessIndex witnessFloor witness_floor_bound interior)
+  witnessFloor witness_floor_bound interior)
 open RationalConvexSecantWeights (displacement)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

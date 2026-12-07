@@ -22,9 +22,9 @@ open GaussianNameArithmetic (addF addData add_fast add_equivalent multiplyF
   multiplyData multiply_fast multiplyModulus multiply_equivalent sum_distance)
 open GaussianNameEquivalence (diagonal_refl crossEquivalent cross_refl cross_symm cross_trans cross_to_diagonal)
 open GaussianNameRingLaws (three multiply_sample_error add_sample_error product_right_error
-  equivalent_of_envelope distributive multiply_associative multiply_commutative multiply_one_left)
+  equivalent_of_envelope distributive multiply_associative)
 open GaussianRationalDistanceOrder (distance_triangle_same)
-open GaussianRationalHorner (qadd qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)

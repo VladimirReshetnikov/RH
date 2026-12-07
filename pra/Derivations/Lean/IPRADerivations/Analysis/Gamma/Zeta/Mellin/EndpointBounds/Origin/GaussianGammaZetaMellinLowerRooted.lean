@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaZetaMellinLowerRooted
 
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianCompactRiemannName (mesh precision quadrature sampledModulus)
+open GaussianCompactRiemannName (precision quadrature sampledModulus)
 open GaussianEulerLowerCofinalQuadrature (rootMesh transformed)
 open GaussianEulerLowerPowerCoefficients (source)
 open GaussianEulerLowerTailFiniteBudget (residual scale numerator denominator)
@@ -33,7 +33,7 @@ open GaussianGammaZetaMellinGrid (evaluatorF fixedData sample_at)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalSlackRemoval (slack slack_removal_at)
+open GaussianRationalSlackRemoval (slack_removal_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

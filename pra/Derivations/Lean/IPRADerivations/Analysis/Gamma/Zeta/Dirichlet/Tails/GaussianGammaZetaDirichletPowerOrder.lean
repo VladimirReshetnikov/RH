@@ -18,17 +18,16 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaZetaDirichletPowerOrder
 
 open_ipra
-open GaussianEulerLowerPowerCoefficients (realLower amplification)
-open GaussianEulerLowerPowerOrder (inputF expF leftData leftExpData radius product_input)
+open GaussianEulerLowerPowerCoefficients (amplification)
+open GaussianEulerLowerPowerOrder (inputF leftData radius product_input)
 open GaussianEulerUpperPowerCoefficients (realMultiplier real_multiplier_axis)
 open GaussianEulerUpperPowerCompatibility (squareF squareData)
 open GaussianEulerPositivePowerChart (argument)
 open GaussianEulerIntegrandName (coefficient powerF powerData powerExponentF powerExponentData powerRadius)
 open GaussianGammaEulerHeadShift (shifted)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm)
 open GaussianNamedPositiveExponentialOrder (sampleOrder realOrder)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (ofGaussian qadd)
+open GaussianRationalHorner (ofGaussian)
 open GaussianRationalMetric (bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

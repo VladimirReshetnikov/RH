@@ -8,7 +8,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalMonicScalarRemainderSpecialization
 
 open_ipra
-open GaussianPolynomialMonicCompanion (values values_lookup values_congr subst_values monicValues rowShape row_shape_at subst_rowShape)
+open GaussianPolynomialMonicCompanion (values values_lookup subst_values monicValues rowShape row_shape_at
+  subst_rowShape)
 open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries specialize_stage)
 open GaussianRationalMonicReduction (reducedRemainder)
 open RationalGaussianEmbedding (embed scalarZero subst_embed)

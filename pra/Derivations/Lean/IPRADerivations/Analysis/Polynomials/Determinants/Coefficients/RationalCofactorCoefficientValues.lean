@@ -15,7 +15,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalCofactorCoefficientValues
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open RationalSupMetric (coordinate numeratorOf denominatorOf)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
 open RationalCofactorVector (vector coefficientCode signedCode unsignedEntry positionParity integerPair

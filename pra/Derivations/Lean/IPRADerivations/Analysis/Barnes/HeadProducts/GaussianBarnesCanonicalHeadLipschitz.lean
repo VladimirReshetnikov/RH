@@ -20,12 +20,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalHeadLipschitz
 open_ipra
 open GaussianBarnesCanonicalHead (source body parameters factor_at nameF data regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianNamedInverseRate (independentRate rate_at rateNumerator rateDenominator denominator_positive)
+open GaussianNamedInverseRate (independentRate rate_at denominator_positive)
 open GaussianNamedLipschitzRate (diagonalEnvelope diagonalNumerator diagonalDenominator subst_diagonalNumerator subst_diagonalDenominator)
 open GaussianNamedFiniteProduct (amplification rowBoundsAt rowDistance sample_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (ofGaussian positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)

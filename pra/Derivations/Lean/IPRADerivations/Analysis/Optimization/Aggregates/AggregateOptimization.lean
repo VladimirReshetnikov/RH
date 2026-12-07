@@ -30,7 +30,6 @@ open LeanProofs.IPRA.Analysis.AggregateEquality
 open LeanProofs.IPRA.Analysis.RationalValueBounds
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 

@@ -16,7 +16,7 @@ set_option maxHeartbeats 700000
 namespace LeanProofs.IPRA.Analysis.GaussianNamedUniformRateClosure
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent)

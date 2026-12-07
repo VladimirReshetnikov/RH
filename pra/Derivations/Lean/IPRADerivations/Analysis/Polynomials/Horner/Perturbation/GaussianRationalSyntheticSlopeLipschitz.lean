@@ -23,8 +23,8 @@ open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalSyntheticDivision (quotient quotient_length quotient_lookup)
 open GaussianRationalUniformFirstOrderPolynomial (mass quotient_coefficients)
-open GaussianRationalVariableHornerBudget (denominator denominator_positive variation variation_index_congr variation_succ)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open GaussianRationalVariableHornerBudget (denominator_positive variation variation_index_congr variation_succ)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

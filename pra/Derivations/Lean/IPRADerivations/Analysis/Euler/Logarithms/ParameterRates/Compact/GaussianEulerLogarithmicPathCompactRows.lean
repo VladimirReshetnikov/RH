@@ -20,7 +20,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerLogarithmicPathCompactRows
 open_ipra
 open GaussianEulerLogarithmicPathCompactTaylor (point numerator denominator)
 open GaussianEulerDerivativeParameterPath (increment)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalSyntheticDivision (qsub_congr qmul_congr)

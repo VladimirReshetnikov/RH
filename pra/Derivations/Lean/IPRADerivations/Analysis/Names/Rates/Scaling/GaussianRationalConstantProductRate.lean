@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalConstantProductRate
 
 open_ipra
 open GaussianBoundedConstantProductName (nameF data sample_at clock)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator denominator_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (positive_product qmul)

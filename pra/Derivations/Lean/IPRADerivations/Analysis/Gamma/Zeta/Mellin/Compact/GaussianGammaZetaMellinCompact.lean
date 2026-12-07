@@ -27,7 +27,7 @@ open GaussianGammaZetaMellinGrid (evaluatorF fixedData evaluator_at subst_fixedD
 open GaussianGammaZetaMellinIntegrand (reciprocalF reciprocalData denominatorF denominatorData)
 open GaussianGammaZetaMellinReciprocalRate (reciprocal_samples reciprocal_rate)
 open GaussianGammaZetaMellinStrip (window)
-open GaussianNamedInverseRate (independentRate rate_at)
+open GaussianNamedInverseRate (independentRate)
 open GaussianNamedMultiplyRate (sampleBound)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalMetric (distanceBounded)

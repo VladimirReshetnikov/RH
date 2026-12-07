@@ -27,7 +27,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalVariableHornerBudget (size denominator)
 open GaussianScalarDeterminant (evaluatedTable evaluated_canonical scalar_cell_at)
 open GaussianTranslatedNonconstant (recode_eq)
-open RationalGaussianEmbedding (embed embed_canonical scalarZero subst_embed)
+open RationalGaussianEmbedding (embed embed_canonical scalarZero)
 open RationalMonicScalarNorm (embeddedMatrix subst_embeddedMatrix embedded_matrix_matches_polynomial)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

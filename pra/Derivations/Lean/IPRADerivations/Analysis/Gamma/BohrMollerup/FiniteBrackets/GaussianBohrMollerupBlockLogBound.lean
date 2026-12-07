@@ -22,7 +22,7 @@ open GaussianBohrMollerupBracketEndpoints (rowBody row_at sumData sum_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianFastValueCut (exponent)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianNameArithmetic (multiplyModulus multiplyData)
+open GaussianNameArithmetic (multiplyModulus)
 open GaussianNameEquivalence (cross_refl)
 open GaussianNameRingLaws (multiply_sample_error)
 open GaussianNamedFiniteSumFamily (finite body term_at sample_at)
@@ -35,7 +35,7 @@ open GaussianRationalRiemannRefinement (constantBody constant_sum)
 open GaussianRationalNaturalScale (naturalPoint natScale)
 open GaussianStirlingGammaLogarithm (source)
 open RationalArgmin (rationalLE rationalLE_congr)
-open RationalValueBounds (upper upper_of_order upper_of_radius upper_triangle upper_congr)
+open RationalValueBounds (upper upper_of_order upper_of_radius upper_triangle)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "H" => GaussianHarmonicLogarithmName.nameF

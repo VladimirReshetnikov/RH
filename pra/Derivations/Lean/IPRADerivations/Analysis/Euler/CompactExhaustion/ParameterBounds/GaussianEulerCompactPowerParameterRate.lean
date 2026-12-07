@@ -24,7 +24,7 @@ open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedMultiplyRate (sampleBound leadingNumerator leadingDenominator)
 open GaussianRationalHorner (ofGaussian)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianNamedDifferenceRate (rate_parameters_congr)
 open GaussianNameEquivalence (cross_refl)
 

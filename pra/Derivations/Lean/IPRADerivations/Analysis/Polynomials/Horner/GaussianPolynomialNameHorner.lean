@@ -17,15 +17,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianPolynomialNameHorner
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (horner qzero qadd qmul positive_product)
-open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded distanceBounded)
+open LeanProofs.IPRA.Analysis.GaussianRationalMetric (distanceBounded)
 open LeanProofs.IPRA.Analysis.GaussianGeneralCoefficientNames (generalCN)
-open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (pointCN subst_pointCN)
-open LeanProofs.IPRA.Analysis.GaussianRootApproximationWitness (pointBounds subst_pointBounds)
-open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (pointCN)
+open LeanProofs.IPRA.Analysis.GaussianRootApproximationWitness (pointBounds)
+open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit unit_positive)
 open LeanProofs.IPRA.Analysis.GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open LeanProofs.IPRA.Analysis.GaussianNameEquivalence (crossEquivalent)
-open LeanProofs.IPRA.Analysis.GaussianGeneralPolynomialEvaluation (A C M T subst_T)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Analysis.GaussianGeneralPolynomialEvaluation (A C M T)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

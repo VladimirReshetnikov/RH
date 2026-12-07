@@ -8,7 +8,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalPowerMinusOne
 
 open_ipra
-open GaussianRationalHorner (horner hornerF horner_canonical evaluate qzero qadd qmul qmul_canonical)
+open GaussianRationalHorner (hornerF horner_canonical evaluate qzero qadd qmul)
 open GaussianRationalHornerDerivative (evaluate_constant)
 open GaussianRationalEulerDerivative (eulerCoefficients euler_evaluation euler_length euler_coefficient)
 open GaussianRationalPolynomialBuffers (leftPad pad_length pad_evaluation)
@@ -23,7 +23,7 @@ open GaussianCoefficientL1 (subCoefficients)
 open GaussianRationalMonicCompanion (sub_length)
 open GaussianRationalDerivativeBuffers (pad_derivative)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "derivative" => GaussianRationalHornerDerivative.evaluate

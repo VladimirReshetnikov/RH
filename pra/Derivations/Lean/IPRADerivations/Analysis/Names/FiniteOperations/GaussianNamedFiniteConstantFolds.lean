@@ -20,7 +20,6 @@ open GaussianNameConjugation (equal_samples_cross pointwiseEqual)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNamedFiniteProductFamily (regularRows rowF row_at productData family_product_regular)
 open GaussianRationalFiniteProduct (qprod product_congr_bounded)
-open GaussianRationalFiniteSum (termsEqual)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

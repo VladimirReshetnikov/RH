@@ -20,8 +20,6 @@ open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator shi
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (positive_product qmul)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalRoundedPower (multiplication_difference)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

@@ -23,11 +23,11 @@ open GaussianNamedGammaBackwardShift (source minusOneF minusOneData negativeOne 
   minus_one_at reciprocal_input nameF data)
 open GaussianNamedRightHalfPlane (numerator denominator radius threshold)
 open GaussianEulerNamedShiftInput (clock clock_later)
-open GaussianGammaReciprocalInverse (gammaF gammaData)
+open GaussianGammaReciprocalInverse (gammaF)
 open GaussianNameBounds (U all_samples_bounded)
 open GaussianNameReciprocal (R anchor lower R_positive)
-open GaussianRationalHorner (ofGaussian canonical ofGaussian_represents ofGaussian_canonical
-  canonical_unique qzero qadd qadd_represents qadd_canonical represents_congr positive_product)
+open GaussianRationalHorner (ofGaussian canonical ofGaussian_represents ofGaussian_canonical canonical_unique
+  qzero qadd_represents qadd_canonical represents_congr positive_product)
 open GaussianRationalMetric (bounded qsub_represents)
 open GaussianRationalReciprocal (qone qone_represents_scaled reciprocal bound_congr)
 open ComplexLogarithmRemainder (scale oneCode zeroCode)

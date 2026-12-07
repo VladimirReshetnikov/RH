@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBohrMollerupBracketEnclosure
 
 open_ipra
 open GaussianBohrMollerupBlockChord (source)
-open GaussianBohrMollerupBracketEndpoints (baseF baseData bracketF lowerData upperData endpointData sumData sum_regular)
+open GaussianBohrMollerupBracketEndpoints (bracketF lowerData upperData endpointData sumData sum_regular)
 open GaussianBohrMollerupBracketIncrements (incrementF incrementData boundData)
 open GaussianBohrMollerupChords (base translated base_source translated_source)
 open GaussianBohrMollerupPresentation (Presentation argument laws observe_value)
