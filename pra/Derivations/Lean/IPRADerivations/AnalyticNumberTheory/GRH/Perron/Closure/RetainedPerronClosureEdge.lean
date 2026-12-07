@@ -107,10 +107,8 @@ theorem perron_edge_cell_readback (C h J M S₀ H U A j : PTm n) (left : Bool)
     Γ ⊢[PRAAx] qmul (reciprocal (naturalPoint h))
       (ap3 (rowF left false) j (perronEdgeVertex M S₀ A left) (closureData C M Q (A*U))) ≐
       rightNumeratorCell C h P H i := by
+  intro Q P i
   let K := chartDilation M left
-  let Q := A*chartDenominator M S₀ left
-  let P := A*S₀
-  let i := monus (P*H) (A*U)+j
   let x := perronEdgeNumerator M S₀ A left
   let p := point x Q j (A*U)
   let z := physicalArgument M p left

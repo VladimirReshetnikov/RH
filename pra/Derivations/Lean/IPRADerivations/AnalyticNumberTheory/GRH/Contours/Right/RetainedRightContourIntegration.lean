@@ -78,9 +78,8 @@ theorem quotient_error (p y h q ordinal J k S H U : PTm n) (e : Fin n → ℕ)
     ‖rightIntegral y h q ordinal J k e height -
         readGaussian (quotientSample p y h q ordinal J k S H U) e‖ ≤
       (2*height)*(C.1/s + C.2/(2 : ℝ)^(termValue p e)) := by
-  let s := termValue S e
+  intro s height C
   let u := termValue U e
-  let C := errorNumerators y h q ordinal J k H e
   have hSn : 0 < s := (holds_le _ _ e).1 (naturalTerms_sound hS e valid)
   have hUn : u ≤ termValue S e*termValue H e := by
     have hu := (holds_le _ _ e).1 (naturalTerms_sound hU e valid)

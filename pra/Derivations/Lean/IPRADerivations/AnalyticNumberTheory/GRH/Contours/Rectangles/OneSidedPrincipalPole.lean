@@ -78,7 +78,6 @@ private theorem continuous_phi_zero_on_boundary {ι : Type*}
   have hp : ∀ z : ℂ, phi s α lead 0 z = -(P.derivative.eval z/P.eval z) := by
     intro z
     rw [phi, zero_div, AddZeroClass.add_zero, logDeriv_apply]
-    change -(deriv (fun w => P.eval w) z/P.eval z) = _
     rw [Polynomial.deriv]
   simp only [hp]
   exact (P.derivative.continuous.continuousOn.div P.continuous.continuousOn hP).neg
@@ -166,7 +165,6 @@ theorem principal_unsmoothing_bound {q : ℕ} (χ : DirichletCharacter ℂ q) (y
   have hdiff : ‖S-A‖ ≤ (H : ℝ)*Real.log (y+H : ℕ) := by
     rw [norm_sub_rev]
     exact unsmoothing_bound χ y H hH
-  change ‖S-(y : ℂ)‖ ≤ ‖A-M‖ + (H : ℝ)*Real.log (y+H : ℕ)+(H : ℝ)/2
   rw [hEq]
   linarith only [norm_add_le ((A-M)+(S-A)) (M-y), norm_add_le (A-M) (S-A), hnorm, hdiff]
 

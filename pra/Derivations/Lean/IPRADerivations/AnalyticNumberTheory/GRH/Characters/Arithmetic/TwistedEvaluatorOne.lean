@@ -83,9 +83,8 @@ theorem twisted_one_table_margin {d Q : PTm k}
     let K := realOnePrecision q
     let U := twistedOneTable (realOneCutoff q) d Q K
     Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * q * U.neg) (num 64 * q * U.pos) := by
-  let q := d * Q
+  intro q K
   let N := realOneCutoff q
-  let K := realOnePrecision q
   have hq := rcc_one_le_mod (rcc_prime_one_le hd) hQ (.eqRefl q)
   have h := real_one_table_margin_from_exact quadTwistP quadTwistM hq (twist_bound hd hQ)
     (twist_unit_factorP hd hQ) (twist_unit_factorM hd hQ)

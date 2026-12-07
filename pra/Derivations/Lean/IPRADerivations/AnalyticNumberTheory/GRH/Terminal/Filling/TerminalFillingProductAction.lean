@@ -772,9 +772,8 @@ theorem compact_summand_at (F d i : PTm n) :
     let w := retainedFillingWord F d i
     Γ ⊢[PRAAx] inst2 compactActionBody i (compactActionData F d) ≐
       qmul (choiceProduct identityFillingTerm m d w F) (choiceProduct rightFillingTerm m d w F) := by
-  let m := fillingRadix F d
+  intro m w
   let p := tupleData m d F
-  let w := retainedFillingWord F d i
   exact (LeanProofs.IPRA.Analysis.GaussianRationalBlockSums.selected_body_at wordMask
     (pairedActionSummand identityFillingTerm rightFillingTerm) (pw m d) p p i).eqTrans
       (paired_read identityFillingTerm rightFillingTerm F d m w)

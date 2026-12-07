@@ -179,11 +179,9 @@ theorem index_at_translate (f : PTm 2) (q u H a e : PTm n)
     let j := rem e k
     Γ ⊢[PRAAx] (index f q u H x ≐ j) ⋏
       (representative q u x j ≐ translate q u a (k*quo e k)) ⋏ member f H (representative q u x j) := by
+  intro k x j
   let h := totientT q
-  let k := firstReturn f q u H
   let d := k*quo e k
-  let x := translate q u a e
-  let j := rem e k
   have kpos : Γ ⊢[PRAAx] k ≐ succ (pred k) := Common.succ_pos _
   have div := div_mod_at (x := e) kpos
   have hj : Γ ⊢[PRAAx] le j h := le_trans (le_of_lt div.andE₂) (k_le_totient f q u H hq hu hid hp hc)

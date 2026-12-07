@@ -114,8 +114,6 @@ theorem continuous_phi_left {ι : Type*} (s : Finset ι) (α : ι → ℂ) (lead
   have h : ∀ t : ℝ, phi s α lead 0 (w t) = -(P.derivative.eval (w t)/P.eval (w t)) := by
     intro t
     rw [phi,zero_div,AddZeroClass.add_zero,logDeriv_apply]
-    change -(deriv (fun z => P.eval z) (w t)/P.eval (w t)) =
-      -(P.derivative.eval (w t)/P.eval (w t))
     rw [Polynomial.deriv]
   change Continuous (fun t : ℝ => phi s α lead 0 (w t))
   simp_rw [h]

@@ -488,12 +488,8 @@ theorem principal_outer_window (q J s R k : PTm n) (hq : Γ ⊢[PRAAx] le one q)
       le (P+one+num 4*(B*anchor J)) (pred (termCountFor q J k)) ⋏
       le (unit (num 257*r)) H ⋏
       le (termCountFor q J k*unit s) (unit r) := by
+  intro H B P S r
   let u := scale q J s R
-  let H := shortCutoff q (outerShell q J s R)
-  let B := outerRadius q J s R
-  let P := outerPrecision q J s R
-  let S := coefficientPrecisionFor q J k
-  let r := suffixPrecision q J s R
   let A := anchor J
   let M := termCountFor q J k
   let f := P+one+num 4*(B*A)

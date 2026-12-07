@@ -223,10 +223,8 @@ private theorem row_pair_rules_at (q T D U A m j l s : PTm k)
     Γ ⊢[PRAAx] (lt r (count m) ⋏ (inst2 pairedRankBody r x ≐ s)) ⋏
       (((b ≐ zero) ⋎ (b ≐ one)) ⋏ (inst2 pairedParityBody r x ≐ monus one b)) ⋏
       (rem (inst2 pairedTermBody r x + inst2 pairedTermBody s x) q ≐ zero) := by
-  let x := pairingData q T D U A m j l
+  intro x r b
   let t := rowSwapRank m j s
-  let r := inst2 pairedRankBody s x
-  let b := inst2 pairedParityBody s x
   let a := parity m (wordCode m s)
   have hRank : Γ ⊢[PRAAx] r ≐ t := paired_rank_at q T D U A m j l s
   have hParity : Γ ⊢[PRAAx] b ≐ a := paired_parity_at q T D U A m j l s

@@ -55,11 +55,9 @@ theorem exterior_two_poles_wind (C J S L U Rheight r₀ r₁ F B D P T : PTm n)
       (qadd (poleRectangle J (A*S) (A*L) (A*U) r₀ a)
         (poleRectangle J (A*S) (A*L) (A*U) r₁ b))
       qzero two T := by
-  let A := commonPoleMesh F r₀ r₁
+  intro A a b
   let H := poleHeightCap J S U r₀ r₁
   let Q := poleDenominatorCap S r₀ r₁
-  let a := evaluate C qzero
-  let b := qnegative (evaluate C (qnegative qone))
   have d0 := raw_den_positive (Γ := Γ) r₀
   have d1 := raw_den_positive (Γ := Γ) r₁
   have each (r c d : PTm n) (hd : Γ ⊢[PRAAx] le one d)

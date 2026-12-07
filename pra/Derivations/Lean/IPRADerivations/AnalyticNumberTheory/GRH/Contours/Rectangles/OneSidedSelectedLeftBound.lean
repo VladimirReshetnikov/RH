@@ -71,7 +71,6 @@ theorem integral_phi_le_binCost {ι : Type*} [DecidableEq ι]
   have hd : ‖w t-c‖ ≤ 233/128 := by
     refine unit_bin_distance hc hx.1 (by linarith [hx.2]) ?_
     apply abs_le.2
-    change -(1/2 : ℝ) ≤ t-c.im ∧ t-c.im ≤ 1/2
     rw [hc']
     exact ⟨by linarith [ht.1],by linarith [ht.2]⟩
   exact phi_bounded_by_left_majorant s picked α leading δ c q j hq hRlo hRhi hsub hinside houtside

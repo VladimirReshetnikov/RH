@@ -245,11 +245,9 @@ theorem named_against_first_of_prefix (s q ordinal a b tpos tneg den R stride m 
     Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded
       (ap2 RawCharacterStridedName.nameF s (RawCharacterStridedName.data q ordinal a b tpos tneg den R stride))
       (primeSample q ordinal c K p one a b tpos tneg den) A B := by
+  intro t p c K
   let stage := RawCharacterStridedName.stage s q R stride
   let t := stride*stage
-  let p := RawCharacterPrecision.cutoffClock q t
-  let c := RetainedCharacterDyadicCycle.cycleSamplePrecision q p
-  let K := RawCharacterWeightPrecision.weightClock q t
   let N := q*ComplexQuarticDyadicTail.dyadic t
   let L := monus N m
   let x := prefixData q ordinal c K p a b tpos tneg den

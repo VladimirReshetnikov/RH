@@ -98,11 +98,8 @@ private theorem horizontal_segment_bound (C J M S₀ U A B N : PTm n) (left top 
     let j := if top then zero+two*V else zero
     Γ ⊢[PRAAx] distanceBounded (segment (rowF left true) L j (closureData C M Q V) (rowCount Q L))
       qzero ((M+two)*B*(S₀*S₀)) ((U*U)*N) := by
+  intro Q L V j
   let P := A*S₀
-  let Q := A*chartDenominator M S₀ left
-  let L := A*chartLeft M S₀
-  let V := A*U
-  let j := if top then zero+two*V else zero
   let W := rowCount Q L
   let f := rowF left true
   let d := closureData C M Q V

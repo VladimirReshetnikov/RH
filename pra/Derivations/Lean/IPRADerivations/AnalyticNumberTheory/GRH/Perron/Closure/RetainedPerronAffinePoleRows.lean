@@ -126,10 +126,8 @@ private theorem affine_pole_row (I J M S₀ U A x j c B D : PTm n) (left atZero 
     Γ ⊢[PRAAx] weightedPole (ofGaussian I Q) c (chartPole J M S₀ U left atZero)
       (centered J x Q j (A*U)) ≐
       qmul (qmul (ofGaussian I P) c) (reciprocal (ofGaussian G P)) := by
+  intro Q P G
   let K := chartDilation M left
-  let Q := A*chartDenominator M S₀ left
-  let P := A*S₀
-  let G := poleDisplacementNumerator M S₀ U A x j left atZero
   have hS : Γ ⊢[PRAAx] le one (chartDenominator M S₀ left) := positive_product _ _ hS₀ hK
   have hP := positive_product _ _ hA hS₀
   have q := chart_mesh_factorization (Γ := Γ) M S₀ A left
@@ -255,13 +253,9 @@ theorem perron_edge_pole_row (J M S₀ H U A j c : PTm n) (left atZero : Bool)
     let v := (if atZero then two else num 3)*P
     Γ ⊢[PRAAx] weightedPole (contourStep Q) c (chartPole J M S₀ U left atZero)
       (centered J x Q j (A*U)) ≐ qmul (qmul (contourStep P) c) (reciprocal (point v P i (P*H))) := by
+  intro Q P x i v
   let K := chartDilation M left
-  let Q := A*chartDenominator M S₀ left
-  let P := A*S₀
-  let x := perronEdgeNumerator M S₀ A left
   let G := poleDisplacementNumerator M S₀ U A x j left atZero
-  let i := monus (P*H) (A*U)+j
-  let v := (if atZero then two else num 3)*P
   have hk : Γ ⊢[PRAAx] le one K := by
     have m := le_trans Common.one_le_two hM
     cases left

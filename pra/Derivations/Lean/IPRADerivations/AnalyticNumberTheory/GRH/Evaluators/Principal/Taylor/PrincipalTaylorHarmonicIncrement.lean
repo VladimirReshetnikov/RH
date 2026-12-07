@@ -239,8 +239,7 @@ theorem weighted_quadratic_drop (p z N a j : PTm n)
     Γ ⊢[PRAAx] bounded
       (qmul (radiusPoint (succ N) (pw (succ N) V)) (highPart (jump p z N) (input p z N) (succ j)))
       (num 514*V*V*dropNumerator Q N) (dropDenominator Q N) := by
-  let V := succ a
-  let Q := mesh p
+  intro Q V
   have factor : Γ ⊢[PRAAx] two*blockWidth 127 ≐ (num 514 : PTm n) := by
     change Γ ⊢[PRAAx] two*succ (two*succ (num 127)) ≐ num 514
     ipra_ring

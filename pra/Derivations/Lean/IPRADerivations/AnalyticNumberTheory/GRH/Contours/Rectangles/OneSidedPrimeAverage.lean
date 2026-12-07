@@ -86,7 +86,6 @@ theorem integrable_euler_smoothingKernel {y Y h : ℝ} (hy : 0 < y) (hY : 0 < Y)
     refine (norm_sub_le _ _).trans_eq ?_
     rw [Complex.norm_cpow_eq_rpow_re_of_pos hY,Complex.norm_cpow_eq_rpow_re_of_pos hy,hre]
     norm_num [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-  change ‖smoothingKernel y Y h z‖ ≤ A*(1+t^2)⁻¹
   rw [smoothingKernel,norm_div,norm_mul,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hh,
     _root_.mul_assoc,← _root_.div_eq_mul_inv]
   refine (div_le_div_of_nonneg_right hnum (by positivity)).trans ?_

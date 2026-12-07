@@ -57,10 +57,8 @@ theorem uniform_guard (M k o J f S H i r X : PTm n)
     let V := scheduled P o J f z
     let D := GaussianRationalHornerDerivative.evaluate (tableAt P o J f (coefficientPrecisionFor P J f)) z
     Γ ⊢[PRAAx] lower V one X ⋏ bounded (qmul D (reciprocal V)) X one := by
-  let P := pw M k
+  intro P z V
   let Q := M*M
-  let z := centeredVertex J S H i r
-  let V := scheduled P o J f z
   let A := radiusDenominator M
   let B := logDerivativeCap M
   let E := num 16*Q

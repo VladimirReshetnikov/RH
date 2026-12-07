@@ -129,12 +129,11 @@ private theorem final_branch_membership
     ([] : List (Fm PTm 0)) ⊢[PRAAx]
       (((removed p w x ≐ zero) ⟶ rowAbsent R (heightAt p x) (num n)) ⋏
         ((removed p w x ≐ one) ⟶ entry R (shorterHeight p w x) ≐ num n)) := by
+  intro w p x R
   let p₀ := sourceProfile B.shape n B.heights
-  let p := computedMarkingProfile B n
   let w := branchWord p₀ b
   let j' := j.cast B.columns_eq.symm
   let x : PTm 0 := num j.val
-  let R := entry (computedMarkedGlobalRows B i) x
   let S := membershipSyntax R p w x (num n)
   let Q' := borderFilling p₀ w (restoredRows B.shape n) Q
   let short := value (shorterHeight p₀ w x)

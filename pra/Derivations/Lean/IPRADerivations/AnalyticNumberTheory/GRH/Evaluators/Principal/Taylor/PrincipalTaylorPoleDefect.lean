@@ -120,16 +120,12 @@ private theorem exact_defect (p a z N j : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     let H := highPart (jump p z N) (input p z N) j
     Γ ⊢[PRAAx] defect p a z N j ≐ qadd (qadd (qmul R C) (qmul (qsub F L) (qmul z D)))
       (qmul (bareBoundary A Y) H) := by
-  let A := succ (succ a)
-  let m := succ a
-  let Y := succ N
+  intro A Y m C D
   let b := bareBoundary A Y
   let f := radiusPoint one (pw N A)
   let v := bareBoundary A N
   let l := increment N (mesh p)
   let h := jump p z N
-  let C := coefficient (input p z N) (succ j)
-  let D := coefficient (input p z N) j
   let T := qmul z D
   let F := radiusPoint m (pw N A)
   let L := qmul b l

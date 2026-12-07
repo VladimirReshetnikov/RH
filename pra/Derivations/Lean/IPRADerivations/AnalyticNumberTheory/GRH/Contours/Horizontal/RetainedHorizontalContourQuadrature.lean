@@ -42,13 +42,9 @@ theorem sampled_horizontal_error (p y h S L a b : PTm n) (e : Fin n → ℕ)
       (N : ℝ)*(C/(s : ℝ)^2+
         2*B*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
           ((termValue h e : ℝ)*s*T^2*(2 : ℝ)^(termValue p e))) := by
-  let s := termValue S e
+  intro s left T N Y F
   let l := termValue L e
   let left := (l : ℝ)/s
-  let T := imaginaryArgument (termValue a e) (termValue b e) s
-  let N := termValue (rowCount S L) e
-  let Y := termValue y e+termValue h e
-  let F := fun x => smoothingKernel (termValue y e) Y (termValue h e) ⟨x,T⟩*g x
   let δ : ℝ := 1/s
   let E : ℝ := 2*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
     ((termValue h e : ℝ)*s*T^2*(2 : ℝ)^(termValue p e))

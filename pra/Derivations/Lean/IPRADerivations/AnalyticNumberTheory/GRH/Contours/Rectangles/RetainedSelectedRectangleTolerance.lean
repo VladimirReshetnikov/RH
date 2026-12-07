@@ -56,14 +56,11 @@ theorem selected_residual_paid (v y h q ordinal J k H N M a b A B D : PTm n) (e 
     let U := heightNumerator J (F*N) M b
     let p := samplingPrecision w (samplingNumerator y h q ordinal J k H B D)
     ‖signedResidual p y h q ordinal J k H S L U e‖ ≤ 1/(2 : ℝ)^(termValue v e) := by
+  intro w F S L U
   let T := entry (block q) ordinal
   let R := roots (sndT T) q (fstT T) J k
-  let w := succ v
   let C := meshNumerator y h q ordinal J k H B D
   let F := meshFactor w C
-  let S := meshDenominator (F*N) M
-  let L := leftNumerator (F*N) M (F*a)
-  let U := heightNumerator J (F*N) M b
   let P := samplingNumerator y h q ordinal J k H B D
   let p := samplingPrecision w P
   let t := OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e)

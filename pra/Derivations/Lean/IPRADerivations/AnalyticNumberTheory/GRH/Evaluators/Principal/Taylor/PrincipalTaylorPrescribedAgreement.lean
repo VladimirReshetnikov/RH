@@ -125,7 +125,7 @@ theorem scorer_vertex (q J L s i j : PTm n)
     let z := centeredVertex J S H i j
     Γ ⊢[PRAAx] distanceBounded (sample q J L s i S j (S*H) S z)
       (principalValue q J (prescribedStage q J L) z) one (unit s) := by
-  let H := J+num 8
+  intro H S z
   let D := resolutionT q L H
   let S := denominatorT q L H D
   let k := prescribedStage q J L
@@ -134,7 +134,6 @@ theorem scorer_vertex (q J L s i j : PTm n)
   let P := phasePrecision q J t k
   let K := samplingClock q J k (radius q J t k) P S
   let w := centeredQuery J i S j (S*H) S
-  let z := centeredVertex J S H i j
   have hS := denominator_positive q L H D hq (le_trans (Common.one_le_succ (num 7)) hL) (unit_positive _)
   have left : Γ ⊢[PRAAx] le S (num 32*i) := le_trans (denominator_le_of_active q L H D i hl)
     (mul_le_mul_right i (le_of_eq_add (d := num 30) (by ipra_ring)))

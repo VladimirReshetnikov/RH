@@ -85,11 +85,9 @@ theorem exact_vertex (J z D : PTm n)
     let j := ordinateIndex J z
     Γ ⊢[PRAAx] le one S ⋏ le S (two*i) ⋏ le i (num 4*S) ⋏ le j (two*(S*one)) ⋏
       withinAxis S one i j D ⋏ (centeredVertex J S one i j ≐ z) := by
+  intro S i j
   let a := centeredVertex J one zero one zero
   let x := offset J z
-  let S := denominator J z
-  let i := realIndex J z
-  let j := ordinateIndex J z
   let X := re (rawGaussian x)
   let Y := im (rawGaussian x)
   let g := axisDisplacement S one i j

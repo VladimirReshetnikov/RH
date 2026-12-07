@@ -34,7 +34,6 @@ private theorem inactive_weight (w : PTm 2) (d y : PTm n)
   have no : Δ ⊢[PRAAx] indicator d' ≐ zero := by
     simpa only [Δ,d',Fm.shift,Syn.shift,Fm.subst_eq,subst_indicator,ConciseIPRA.PTm.subst_zero] using off.shift.wk
   have can : Δ ⊢[PRAAx] ppI p (fstT (pairT d' y')) ≐ ppI p d' := congrPpI (.eqRefl _) (fst_pair _ _)
-  change Δ ⊢[PRAAx] isP p * ppI p (fstT (pairT d' y')) * inst2 w p (sndT (pairT d' y')) ≐ zero
   refine (congrMul (congrMul (.eqRefl _) can) (congrInst2 w (.eqRefl _) (snd_pair _ _))).eqTrans ?_
   refine .orE (isP_01 p) ?_ ?_
   · exact mul_eq_zero_of_left (mul_eq_zero_of_left Prf.hyp0)

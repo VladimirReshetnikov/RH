@@ -178,9 +178,7 @@ theorem rectangle_trim (f g : PR 3) (x y u l w r b h t : PTm n) :
           (qadd (rectangle f g X y u w b)
             (qadd (rectangle f g X Y u w h) (rectangle f g X (Y+h) u w t)))
           (rectangle f g (X+w) y u r H)) := by
-  let H := b+(h+t)
-  let X := x+l
-  let Y := y+b
+  intro W H X Y
   have trimX := (rectangle_split_width (Γ := Γ) f g x y u l (w+r) H).eqTrans
     (qadd_congr (.eqRefl _) (rectangle_split_width f g X y u w r H))
   have trimY := (rectangle_split_height (Γ := Γ) f g X y u w b (h+t)).eqTrans

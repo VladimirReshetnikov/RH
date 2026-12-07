@@ -90,12 +90,9 @@ theorem original_product_at_dyadic_schedule (s q ordinal floor tpos tneg den : P
     let K := cutoffClock X floor p tpos tneg den
     Γ ⊢[PRAAx] distanceBounded (originalProduct q ordinal c p K p tpos tneg den X)
       (cutoffDerivative q ordinal c p K p tpos tneg den X) one (unit s) := by
-  let X := cutoff s
+  intro X p c K
   let Y := unit (two*(s+num 5))
   let B := cutoffExponent s
-  let p := precision s
-  let c := p+num 552
-  let K := cutoffClock X floor p tpos tneg den
   let U := unit p
   let S := unit (succ s)
   let A := X*(succ X*(B*sampleCost)+num 9)

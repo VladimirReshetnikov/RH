@@ -153,9 +153,7 @@ theorem vertical_cell_bound_with_denominator (C J M S₀ U A j B N : PTm n) (lef
     let x := farVertex M S₀ A left
     Γ ⊢[PRAAx] distanceBounded (ap3 (rowF left false) j x (closureData C M Q V))
       qzero B ((P*(M*farAbscissa M left false))*N) := by
-  let Q := A*chartDenominator M S₀ left
-  let V := A*U
-  let x := farVertex M S₀ A left
+  intro Q P V x
   let D := M*farAbscissa M left false
   have hD := positive_product _ _ (le_trans Common.one_le_two hM) (far_abscissa_positive M left false hM)
   have b := cell_bound C M S₀ U A x j B N D one left false hM hS₀ hA hN hD (le_refl _) hnum

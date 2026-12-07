@@ -122,10 +122,9 @@ private theorem row_rounding (χ χ' : PTm 2) {N q K t : PTm k}
     let T := ap2 (sumF (reciprocalCharacterBody χ)) N (pairT N (pairT q t))
     let U := ap2 (sumF (tabSerB rwG χ)) N (pairT q (pairT (oneWeightParam K) t))
     Γ ⊢[PRAAx] le (F * U) (D * T) ⋏ le (D * T) (F * U + F * N) := by
+  intro D F
   let names := pairT q (pairT (oneWeightParam K) t)
   let recip := pairT N (pairT q t)
-  let D := pw two K
-  let F := fact N
   have point : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (le (Syn.shift F * inst2 (tabSerB rwG χ) (var 0) (Syn.shift names))
           (Syn.shift D * inst2 (reciprocalCharacterBody χ) (var 0) (Syn.shift recip)) ⋏

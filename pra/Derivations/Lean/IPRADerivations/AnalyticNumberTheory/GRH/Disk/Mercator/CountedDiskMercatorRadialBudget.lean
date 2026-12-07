@@ -40,9 +40,8 @@ theorem endpoint_budget (D k : PTm n) :
     let M := meshCount D k
     let p := observationStage D k
     Γ ⊢[PRAAx] le ((M*comparisonError D k p one M)*unit k) (num 4*comparisonDen M k p) := by
-  let M := meshCount D k
+  intro M p
   let X := num 6*M
-  let p := observationStage D k
   let Q := quadraticBudget D k
   let T := unit k
   let U := unit p

@@ -78,10 +78,9 @@ theorem scheduled_bound (M k o J f S H i r : PTm n)
     let C := tableAt P o J f (coefficientPrecisionFor P J f)
     Γ ⊢[PRAAx] bounded (GaussianRationalHornerDerivative.evaluate C (centeredVertex J S H i r))
       (derivativeCap M) one := by
-  let P := pw M k
+  intro P C
   let Q := M*M
   let B := curvature P J
-  let C := tableAt P o J f (coefficientPrecisionFor P J f)
   let m := succ B
   let T := mesh P J S
   let a := i*m

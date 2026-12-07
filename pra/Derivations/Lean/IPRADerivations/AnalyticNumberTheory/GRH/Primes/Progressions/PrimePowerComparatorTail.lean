@@ -70,8 +70,7 @@ theorem comparator_sandwich (m y : ℕ) (hm : 0 < m) :
     let b := Nat.log 2 y
     let B := (b+1)*m*b*(y.sqrt+1)
     F ≤ comparator m y ∧ comparator m y ≤ F*2^B := by
-  let b := Nat.log 2 y
-  let F := primeLayer m y
+  intro F b
   let H := ∏ pk ∈ higherIndices y, factor m pk
   have split : comparator m y = F*H := by
     rw [comparator_eq_primePowerProduct, show F = _ from (product_at_first m y).symm]

@@ -126,8 +126,6 @@ theorem bin_split_circle_cap (q J j L M : PTm n) (top : Bool)
   have h := bin_split_cap_at (s q) (s J) (s j) (s L) (s M) w top j' q' L'
     (unit_bounded w (Prf.hyp0 : Δ ⊢[PRAAx] canonical w ⋏ qnormSq w ≐ fraction one one).andE₂)
     (Prf.impE hm.allOpen.wk Prf.hyp0)
-  change Δ ⊢[PRAAx] bounded
-    (evaluate (s (principalBinChart q J j (reportSplitStage q J L) top)) w) (s (one+M)) one
   simpa only [s,Syn.shift,subst_principalBinChart,subst_reportSplitStage,PTm.subst_add,one,
     PTm.subst_succ,PTm.subst_zero] using h
 

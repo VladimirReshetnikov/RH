@@ -47,7 +47,6 @@ theorem scale_query_bound (R a v : PTm n)
   let A := radiusNumerator R a
   let B := radiusDenominator R
   have hA : Γ ⊢[PRAAx] le one A := by
-    change Γ ⊢[PRAAx] le one (num 615*L+a+one)
     exact le_add_left _ _
   have h128 : Γ ⊢[PRAAx] le one (num 128 : PTm n) := Common.one_le_succ (num 127)
   have h20 : Γ ⊢[PRAAx] le one (num 20 : PTm n) := Common.one_le_succ (num 19)

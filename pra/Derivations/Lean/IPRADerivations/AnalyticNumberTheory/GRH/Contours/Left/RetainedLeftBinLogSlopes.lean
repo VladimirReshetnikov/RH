@@ -93,10 +93,9 @@ theorem slope_branches_at (c R i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length R)) :
     let s := entry (slopesAt c R) i
     Γ ⊢[PRAAx] (diskBit R c a r ≐ one ⋏ s ≐ point v) ⋎
       (diskBit R c a r ≐ zero ⋏ qmul v s ≐ qone) := by
+  intro a r
   let T := translatedRoots c R
   let t := entry T i
-  let r := entry R i
-  let a := radiusMarkAt c R
   let B := RetainedHorizontalCostDiskMask.diskBit zero T a t true
   let v := displacement zero T a t true
   let s := slope zero T a t true

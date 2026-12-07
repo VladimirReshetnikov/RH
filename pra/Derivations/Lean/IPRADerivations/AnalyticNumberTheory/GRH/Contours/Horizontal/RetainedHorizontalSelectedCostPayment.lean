@@ -36,19 +36,17 @@ theorem report_side_cost_le (q J R a c b : PTm n) (top : Bool)
     let W := valueRounding R
     Γ ⊢[PRAAx] le (chargeDenominator*sideTotal J R m b Q W top)
       (num 4115*Q*W*chargeNumerator q J) := by
+  intro m Q W
   let P : PTm n := chargeDenominator
   let B := denominator q J P
   let L := lowerNumerator q J P
   let U := upperNumerator q J P
   let V := chargeNumerator q J
-  let Q := quadratureCount R
-  let W := valueRounding R
   let G := safetyDenominator R
   let csum := diskCount J R a true+diskCount J R c false
   let t := sideTotal J R a b Q W true
   let d := sideTotal J R c b Q W false
   let T := t+d
-  let m := if top then a else c
   let s := sideTotal J R m b Q W top
   have hB : Γ ⊢[PRAAx] le one B := denominator_positive q J P (Common.one_le_succ (num 15))
   have split : Γ ⊢[PRAAx] le s T := by

@@ -131,13 +131,12 @@ private theorem product_units (M k o r s : PTm n)
     let Q := M*M
     let f := lowDigit M k o
     Γ ⊢[PRAAx] f (rem (r*s) Q) ≐ digitMulT (totientT Q) (f r) (f s) := by
+  intro Q f
   let P := pw M k
-  let Q := M*M
   let H := totientT P
   let L := totientT Q
   let v := quo H L
   let t := rem (r*s) Q
-  let f := lowDigit M k o
   have hM' := le_of_lt hM
   have hP := Common.pos_of_one_le (pw_one_le hM' k)
   have hQ := Common.pos_of_one_le (Common.one_le_mul M M hM' hM')
@@ -167,10 +166,9 @@ theorem product_at (M k o r s : PTm n)
     let Q := M*M
     let f := lowDigit M k o
     Γ ⊢[PRAAx] f (rem (r*s) Q) ≐ digitMulT (totientT Q) (f r) (f s) := by
-  let Q := M*M
+  intro Q f
   let L := totientT Q
   let t := rem (r*s) Q
-  let f := lowDigit M k o
   have hM' := le_of_lt hM
   have hQ := Common.pos_of_one_le (Common.one_le_mul M M hM' hM')
   have ht := (div_mod_at (x := r*s) hQ).andE₂

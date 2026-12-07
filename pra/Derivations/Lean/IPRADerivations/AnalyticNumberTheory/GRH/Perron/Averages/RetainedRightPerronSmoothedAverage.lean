@@ -300,9 +300,8 @@ theorem prime_power_perron_average_mixed_error (p s y h q o S H U Z A D E F : PT
     Γ ⊢[PRAAx] distanceBounded (primePowerPerronFold p s y h q o S H U)
       (qmul (qnegative Z) (sampledAverage s y h q o))
       ((B*A)*(num 64*F)+(B*E)*pred X*(num 64*D)) ((num 64*D)*(num 64*F)) := by
-  let X := dyadic (shell s)
+  intro X B
   let L := pred X
-  let B := num 65*binaryLength X
   let D' := num 64*D
   let F' := num 64*F
   let f := RetainedRightPerronSeparation.coefficientBody

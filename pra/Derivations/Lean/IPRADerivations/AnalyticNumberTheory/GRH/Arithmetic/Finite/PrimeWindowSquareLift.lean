@@ -52,11 +52,10 @@ theorem root_spec (M k u : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     let P := pw M k
     let x := root M k u
     Γ ⊢[PRAAx] lt x P ⋏ (gcd x P ≐ one) ⋏ (rem (x*x) P ≐ rem u P) := by
-  let P := pw M k
+  intro P x
   let U := target M u
   let c := iterate P U k
   let a := candidate M k u
-  let x := root M k u
   have hMpos := Common.pos_of_one_le hM
   have hP := Common.pos_of_one_le (pw_one_le hM k)
   have hM2 := Common.pos_of_one_le (Common.one_le_mul M M hM hM)

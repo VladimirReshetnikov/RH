@@ -60,15 +60,12 @@ theorem scheduled_bounds (M k o J f S H i r : PTm n)
     let V := scheduled P o J f z
     let D := GaussianRationalHornerDerivative.evaluate (tableAt P o J f (coefficientPrecisionFor P J f)) z
     Γ ⊢[PRAAx] lower V one (num 16*(M*M)) ⋏ bounded (qmul D (reciprocal V)) (logDerivativeCap M) one := by
-  let P := pw M k
+  intro P z V D
   let Q := M*M
   let E := num 16*Q
   let B := num 8*Q
-  let z := centeredVertex J S H i r
   let s := observationClock M+derivativePrecision P J S+binaryLength E
   let A := ap2 nameF s (data P o J z)
-  let V := scheduled P o J f z
-  let D := GaussianRationalHornerDerivative.evaluate (tableAt P o J f (coefficientPrecisionFor P J f)) z
   have hM' := le_of_lt hM
   have hP := pw_one_le hM' k
   have hQ := Common.one_le_mul M M hM' hM'

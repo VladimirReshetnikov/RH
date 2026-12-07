@@ -376,16 +376,12 @@ theorem marked_horizontal_returned_fold_bound (p y h q J R atop abot a A W : PTm
     let K := num 3*(pw (y+h) (num 3)+pw y (num 3))
     Γ ⊢[PRAAx] bounded (perRootFold R V B (rowCount S L))
       (K*returnedPoleCost R V (rowCount S L) W (safetyDenominator R)) ((S*(h*(J*J)))*W) := by
+  intro N M S L U tpos tneg
   let b := findMark q J R atop abot
-  let N := reportLeftDivisions R J y h
-  let M := reportHeightDivisions R
   let S₀ := meshDenominator N M
   let U₀ := heightNumerator J N M b
   let S := A*S₀
-  let L := A*leftNumerator N M a
   let U := A*U₀
-  let tpos := if top then U else zero
-  let tneg := if top then zero else U
   let G := safetyDenominator R
   have hS₀ : Γ ⊢[PRAAx] le one S₀ :=
     positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) (left_mesh_positive R J y h))

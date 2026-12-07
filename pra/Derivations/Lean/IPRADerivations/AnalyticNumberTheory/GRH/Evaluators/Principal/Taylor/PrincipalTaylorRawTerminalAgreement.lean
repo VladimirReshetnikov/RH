@@ -118,10 +118,9 @@ theorem against_stage (N q J s R R₀ B k a b tpos tneg den K p : PTm n)
     let z := centeredQuery J a b tpos tneg den
     Γ ⊢[PRAAx] distanceBounded (rawCorrected N q K p a b tpos tneg den A z)
       (principalValue q J k z) (cost q R₀ C B A) (unit s) := by
-  let A := anchor J
+  intro A C z
   let W := monus A one
   let C := W+A
-  let z := centeredQuery J a b tpos tneg den
   let t := startingScale q J s R
   let H := outerCutoff q J s R
   let P := outerPrecision q J s R

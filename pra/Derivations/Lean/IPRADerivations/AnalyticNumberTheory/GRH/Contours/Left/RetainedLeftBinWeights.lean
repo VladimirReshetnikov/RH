@@ -147,7 +147,6 @@ theorem read_weight (J H j : PTm n) (e : Fin n → ℕ) (hi : termValue j e ≤ 
       have eval : (v : ℝ)*P = 2*(D : ℝ) := by
         exact_mod_cast (show v*P = 2*D from by
           simpa only [v, P, D, eval_mul, two, one, StandardArithmetic.eval_succ, eval_zero] using exactEq)
-      change (P : ℝ)/D = weight u v
       rw [weight, if_neg zeroIndex, if_pos below]
       apply (div_eq_div_iff dPos.ne' vpReal.ne').2
       nlinarith
@@ -166,7 +165,6 @@ theorem read_weight (J H j : PTm n) (e : Fin n → ℕ) (hi : termValue j e ≤ 
       have eval : ((v : ℝ)*(v : ℝ))*P = (4*(u : ℝ))*D := by
         exact_mod_cast (show (v*v)*P = (4*u)*D from by
           simpa only [v, u, P, D, eval_mul, eval_numeral] using exactEq)
-      change (P : ℝ)/D = weight u v
       rw [weight, if_neg zeroIndex, if_neg below]
       apply (div_eq_div_iff dPos.ne' (pow_ne_zero _ vpReal.ne')).2
       nlinarith

@@ -42,9 +42,7 @@ theorem twisted_negative_unit {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d)
     let t := quadTwistPar d Q
     Γ ⊢[PRAAx] lt u q ⋏ (gcd u q ≐ one) ⋏
       (inst2 quadTwistP u t ≐ zero) ⋏ (inst2 quadTwistM u t ≐ one) := by
-  let q := d * Q
-  let t := quadTwistPar d Q
-  let u := twistedNegativeUnit d Q
+  intro u q t
   have count := (twist_sumM hp hQ hc).eqTrans
     (congrMul (quad_orth_neg hp ho) (ga_unit_mass Q))
   have countPos := le_congr (.eqRefl _) count.eqSymm

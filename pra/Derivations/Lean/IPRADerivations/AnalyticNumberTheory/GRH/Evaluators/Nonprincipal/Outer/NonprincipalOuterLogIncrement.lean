@@ -299,12 +299,10 @@ theorem scaled_log_common_representations_at (f : ℕ) (N Q a : PTm n) (hN : Γ 
     let H := commonJumpAt f N Q a
     Γ ⊢[PRAAx] represents (scaledLogAt f N Q a) (native (ZT.ofNat A)) D ⋏
       represents (scaledLogAt f (succ N) Q a) (native (ZT.ofNat (A+H))) D := by
+  intro D A H
   let U := Q*succ N
   let V := Q*N
   let F := fact U
-  let A := commonBaseAt f N Q a
-  let H := commonJumpAt f N Q a
-  let D := commonDenominatorAt f N Q
   let C := monus (S V F) (S Q F)
   let w := outerScaleAt (num f) a
   have hf := GammaEulerMesh.factorial_positive (Γ := Γ) U

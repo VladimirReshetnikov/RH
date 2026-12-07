@@ -116,8 +116,7 @@ theorem short_product_at_derivative (u t q ordinal c l p S H j : PTm n)
       (cutoffDerivative q ordinal c l K p j (S*H) S X)
       ((num 867*B)*(unit p*unit l)+(X*rowBudget X B l p)*(num 256*Y))
       ((num 256*Y)*(unit p*unit l)) := by
-  let X := shortCutoff q (num 16*t)
-  let K := cutoffClock X (inputPrecision u X) p j (S*H) S
+  intro X Y B K
   have read := short_prefix_as_dirichlet_head X q ordinal c K p S H j
     src.andE₁ src.andE₂.andE₂.andE₂.andE₂
   exact distance_congr (qmul_congr (.eqRefl _) read.eqSymm) (.eqRefl _) (.eqRefl _) (.eqRefl _)

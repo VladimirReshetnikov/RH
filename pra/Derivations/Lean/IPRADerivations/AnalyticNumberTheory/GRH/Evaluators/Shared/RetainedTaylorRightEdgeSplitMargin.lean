@@ -116,11 +116,10 @@ theorem root_product_at (q ordinal J k w : PTm n)
     Γ ⊢[PRAAx] evaluate (buffer q ordinal J k) w ≐
       GaussianRationalHorner.qmul (NonprincipalExponentTaylorSplit.leading (sndT T) q (fstT T) J k)
         (GaussianRationalReconstruction.product R (length R) w) := by
-  let T := entry (block q) ordinal
+  intro T R
   let C := source (sndT T) q (fstT T) J (succ k)
   let B := horizon q J (succ k)
   let t := splitStage q J k
-  let R := NonprincipalExponentTaylorSplit.roots (sndT T) q (fstT T) J k
   let d := GaussianTaylorSplitCore.degree C B
   have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status C B ≐ one :=
     (GaussianTaylorSplitCore.returned_status C B t).eqSymm.eqTrans hs

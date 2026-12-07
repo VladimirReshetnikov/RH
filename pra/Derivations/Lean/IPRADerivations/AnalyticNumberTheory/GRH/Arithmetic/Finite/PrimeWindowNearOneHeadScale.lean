@@ -48,11 +48,10 @@ theorem head_guards (q R : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     let t := headStage q R
     let H := shortCutoff q t
     Γ ⊢[PRAAx] le R H ⋏ le (two*cost q R) (unit t) ⋏ le H (unit (headLogBudget q R)) := by
+  intro t H
   let C := two*tailConstant R
   let a := binaryLength C
   let b := binaryLength q
-  let t := headStage q R
-  let H := shortCutoff q t
   have stage0 : Γ ⊢[PRAAx] le (a+two*b) t := le_add_right _ _
   have hR : Γ ⊢[PRAAx] le R H := by
     have raw := cofinal_start (start q R) q R one hq (le_refl one)

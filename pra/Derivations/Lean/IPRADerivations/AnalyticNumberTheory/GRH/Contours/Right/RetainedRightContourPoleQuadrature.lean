@@ -133,9 +133,8 @@ theorem kernel_lipschitz (y h : ℕ) (hy : 0 < y) (hh : 0 < h) (t u : ℝ) :
     let Y := y+h
     let K := fun v => smoothingKernel y Y h (eulerPoint v)
     ‖K t-K u‖ ≤ (3*((Y : ℝ)^4+(y : ℝ)^4)/(h : ℝ))*|t-u| := by
-  let Y := y+h
+  intro Y K
   let A := fun v => power Y v-power y v
-  let K := fun v => smoothingKernel y Y h (eulerPoint v)
   have hh' : 0 < (h : ℝ) := by exact_mod_cast hh
   have hY : 0 < Y := Nat.add_pos_left hy _
   have ae (v : ℝ) : K v = (A v*denInverse v)/(h : ℂ) := by
@@ -245,13 +244,8 @@ theorem sampled_window_poles_error {ι : Type*} (p y h S H U : PTm n) (e : Fin n
       (2*(u : ℝ))*(L/(s : ℝ)^2+
         B*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
           (6*(termValue h e : ℝ)*s*(2 : ℝ)^(termValue p e))) := by
+  intro s u T Y B L g F
   let T := (termValue U e : ℝ)/termValue S e
-  let Y := termValue y e+termValue h e
-  let B := (roots.card : ℝ)/η
-  let L := (3*((Y : ℝ)^4+(termValue y e : ℝ)^4)/(termValue h e : ℝ))*B +
-    (Y : ℝ)^2*((roots.card : ℝ)/η^2)
-  let g := poleSum roots α
-  let F := fun t => Complex.I*smoothingKernel (termValue y e) Y (termValue h e) (eulerPoint t)*g t
   have hL : 0 ≤ L := by positivity
   have clear (t : ℝ) (ht : t ∈ Icc (-T) T) :
       ∀ i ∈ roots, η ≤ ‖eulerPoint t-α i‖ :=

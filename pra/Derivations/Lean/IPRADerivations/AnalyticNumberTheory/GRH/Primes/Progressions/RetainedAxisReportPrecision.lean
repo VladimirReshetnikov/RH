@@ -274,10 +274,9 @@ theorem precision_pays_with_slack (q y N k : PTm n)
     let B := two*RetainedNonrealAxisCenter.shift q J J
     Γ ⊢[PRAAx] le (binaryLength (num 8*B)+num 539+k)
       (precisionExponentT q (reportLT N) (J+num 8)) := by
-  let J := reportJT q y
+  intro J B
   let U := size q J
   let v := binaryLength U
-  let B := two*RetainedNonrealAxisCenter.shift q J J
   have lower : Γ ⊢[PRAAx] le (num 61) v := binary_length_ge_of_unit U _ (size_lower q y)
   have upper : Γ ⊢[PRAAx] le (num 8*B) (unit (num 592+v*num 69)) :=
     le_trans (shift_size q J hq) (scaled_unit U v _ _ (binary_length_correct U).andE₁)

@@ -140,8 +140,7 @@ theorem harmonic_progression_enclosures (D y X r : PTm n) (hy : Γ ⊢[PRAAx] le
     let h := harmonicWeight (mesh X D) (denom X D) y r
     let N := retainedCount y
     Γ ⊢[PRAAx] le (U*b) (D*h+U*N) ⋏ le (D*h) (U*b+num 2*U*N) := by
-  let U := harmonicUnit X D
-  let N := retainedCount y
+  intro U b h N
   let zb := pairT D (pairT (cutoffTable y) r)
   let zh := pairT (pairT (mesh X D) (denom X D)) (pairT (cutoffTable y) r)
   have atRow : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]

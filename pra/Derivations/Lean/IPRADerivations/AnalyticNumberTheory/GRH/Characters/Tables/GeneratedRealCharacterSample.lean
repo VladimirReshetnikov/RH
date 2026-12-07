@@ -60,9 +60,8 @@ private theorem raw_sample (q o c N : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pre
     let d := digit q o r
     Γ ⊢[PRAAx] sample q o c N ≐ qmul (naturalPoint (nonzeroT d))
       (rootSample c (totientT q) (monus d one)) := by
-  let r := rem N q
+  intro r d
   let T := entry (block q) o
-  let d := digit q o r
   have de : Γ ⊢[PRAAx] entry (sndT T) r ≐ d := sourceDigit_read q o r ho (rem_lt' hq N)
   have ord : Γ ⊢[PRAAx] fstT T ≐ totientT q :=
     (congrFst (block_entry q o ho)).eqTrans (fst_pair _ _)

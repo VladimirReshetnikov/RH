@@ -54,13 +54,11 @@ theorem retained_horizontal_comparison_on_box_part (q ordinal J k L H D : PTm n)
     ‖horizontalIntegral y h c' t (horizontalPoles s α t)-
       horizontalIntegral y h c' t (horizontalLogDerivative χ t)‖ ≤
       (2-c')*kernelCap y h t*(comparisonCost (termValue q e) (termValue J e) (termValue D e) : ℝ)*ε := by
-  let T := entry (block q) ordinal
+  intro T R s α ε c'
   let C := sndT T
   let ord := fstT T
-  let c' := max c (left (termValue L e))
   let d := termValue D e
   let μ := 1/(2*(d : ℝ))
-  let ε := (1/2 : ℝ)^(termValue k e)
   have hd : (0 : ℝ) < d := Nat.cast_pos.2 hD
   have hμ : 0 < μ := by positivity
   have hε : ε ≤ μ/2 := hsmall.trans_eq (by dsimp only [μ,d]; ring)

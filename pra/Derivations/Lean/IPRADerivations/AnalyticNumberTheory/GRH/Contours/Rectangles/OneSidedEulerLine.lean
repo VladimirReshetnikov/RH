@@ -54,7 +54,6 @@ theorem norm_neg_logDeriv_LFunction_le_two {q : ℕ} [NeZero q]
     ← χ.LSeries_twist_vonMangoldt_eq hRe]
   let f : ℕ → ℂ := ↗χ * ↗Λ
   have hs := χ.LSeriesSummable_twist_vonMangoldt hRe
-  change ‖∑' n : ℕ, LSeries.term f z n‖ ≤ 2
   refine (norm_tsum_le_tsum_norm hs.norm).trans ?_
   have hshift : Summable (fun n : ℕ => ‖LSeries.term f z (n+1)‖) :=
     (summable_nat_add_iff 1).2 hs.norm

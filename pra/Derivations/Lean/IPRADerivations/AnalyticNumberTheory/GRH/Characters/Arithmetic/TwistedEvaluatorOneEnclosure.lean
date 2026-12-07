@@ -55,13 +55,11 @@ private theorem twisted_finer_at_cutoff {d Q : PTm k} (N K r : PTm k)
     let U := twistedOneTable N d Q K
     let V := twistedOneTable N d Q (K + r)
     Γ ⊢[PRAAx] le (signedDistance V (scaleParts S U)) (N + S * N) := by
+  intro S U V
   let q := d * Q
-  let S := pw two r
   let D := pw two K
   let E := pw two (K + r)
   let F := fact N
-  let U := twistedOneTable N d Q K
-  let V := twistedOneTable N d Q (K + r)
   let T := (reciprocalCharacter quadTwistP quadTwistM).sum N (pairT N (pairT q (quadTwistPar d Q)))
   have h := natEq (pw_add (Γ := Γ) two K r)
   have meet := twisted_rounding N K hd hQ
@@ -92,14 +90,11 @@ theorem twisted_one_later_table_enclosure {d Q M : PTm k} (r : PTm k)
     let U := twistedOneTable (realOneCutoff q) d Q K
     let V := twistedOneTable M d Q (K + r)
     Γ ⊢[PRAAx] le (num 64 * q * absd (V.pos + S * U.neg) (V.neg + S * U.pos)) (num 4 * pw two (K + r)) := by
-  let q := d * Q
+  intro q K S U V
   let N := realOneCutoff q
-  let K := realOnePrecision q
-  let S := pw two r
   let E := pw two (K + r)
   let U := twistedOneTable N d Q K
   let A := twistedOneTable N d Q (K + r)
-  let V := twistedOneTable M d Q (K + r)
   let B := num 64 * q
   have hn := real_one_precision q (rcc_one_le_mod (rcc_prime_one_le hd) hQ (.eqRefl q))
   have hDE : Γ ⊢[PRAAx] le (pw two K) E := pw_le_pw_exp Common.one_le_two (le_add_right K r)

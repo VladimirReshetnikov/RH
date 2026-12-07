@@ -64,9 +64,8 @@ private theorem observation_error (N D B : PTm n) :
     Γ ⊢[PRAAx] rationalLE
       (add (fraction (num 4+two*(B+B)) (unit p)) (fraction one (unit (logPrecision N k))))
       (fraction two (num 64)) := by
-  let k := observationClock B
+  intro k p
   let J := logPrecision N k
-  let p := logStage N D k
   let V := unit k
   let E := num 4+two*(B+B)
   have hV := unit_positive (Γ := Γ) k
@@ -97,9 +96,8 @@ theorem pointwise_series_cap (S N D B z : PTm n)
     let k := observationClock B
     let p := logStage N D k
     Γ ⊢[PRAAx] rationalLE (fstT (seriesSum S N (logDegree N D k) z)) (circularCap p B) := by
-  let k := observationClock B
+  intro k p
   let J := logPrecision N k
-  let p := logStage N D k
   let q := CountedDiskAffineLogFold.product S N z
   let y := logSample p q
   let t := seriesSum S N (logDegree N D k) z
@@ -201,10 +199,9 @@ theorem boundary_cap (R U B : PTm n)
     let k := observationClock B
     let p := logStage N (denominator U) k
     Γ ⊢[PRAAx] boundaryCap R U k (circularCap p B) := by
+  intro N k
   let S := slopes R U
-  let N := length R+length U
   let D := denominator U
-  let k := observationClock B
   let d := baseDegree N D k
   let P := CountedDiskMercatorSum.polynomial S N d
   let p := CountedDiskPoissonPolynomialError.precision P d (k+num 4)

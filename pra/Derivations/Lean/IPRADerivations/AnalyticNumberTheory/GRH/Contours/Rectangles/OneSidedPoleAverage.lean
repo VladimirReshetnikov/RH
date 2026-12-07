@@ -247,7 +247,6 @@ theorem left_majorant_mean {ι : Type*} (s : Finset ι) (α : ι → ℂ) (u : �
     exact setIntegral_prod f hfi
   rw [intervalIntegral.integral_of_le (by norm_num)]
   simp_rw [intervalIntegral.integral_of_le (show u ≤ u+1 by linarith), ← integral_Icc_eq_integral_Ioc]
-  change 8*(∫ c in A, ∫ t in B, F ⟨c,t⟩) ≤ _
   rw [← hswap]
   linarith [left_majorant_area_mean s α u hd hη hroots]
 

@@ -72,10 +72,9 @@ private theorem active_ratio (J z : PTm n) (hc : Γ ⊢[PRAAx] canonical z)
     let R := monus (num 4*anchor J) one
     let u := GaussianRationalTravelScaling.ratio R (num 4) z
     Γ ⊢[PRAAx] (qmul u (quarterScale J) ≐ z) ⋏ bounded u one one := by
-  let R := monus (num 4*anchor J) one
+  intro R u
   let v := GaussianRationalTravelScaling.inverse R (num 4)
   let w := radiusPoint R (num 4)
-  let u := GaussianRationalTravelScaling.ratio R (num 4) z
   have h4 : Γ ⊢[PRAAx] le one (num 4 : PTm n) := Common.one_le_succ (num 3)
   have hR : Γ ⊢[PRAAx] le one R := by
     have cut : Γ ⊢[PRAAx] lt one (num 4*anchor J) := le_trans

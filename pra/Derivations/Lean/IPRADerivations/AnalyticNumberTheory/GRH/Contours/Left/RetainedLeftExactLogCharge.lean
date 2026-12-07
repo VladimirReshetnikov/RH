@@ -38,7 +38,6 @@ private theorem harmonic_mesh_at_sixteen (p : PTm n) :
   have read : Γ ⊢[PRAAx] GammaEulerConstantName.unit (clock p) ≐ unit (p+num 7)*num 4 :=
     (congrAp2 powF (by dsimp only [clock]; ipra_ring) (.eqRefl two)).eqTrans
       ((pw_add two (p+num 7) two).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 2)))
-  change Γ ⊢[PRAAx] num 4*GammaEulerConstantName.unit (clock p) ≐ unit (p+num 7)*num 16
   exact (congrMul (.eqRefl _) read).eqTrans (by ipra_ring)
 
 /-- At the exact logarithm clock, the sampled cost of a dyadic power

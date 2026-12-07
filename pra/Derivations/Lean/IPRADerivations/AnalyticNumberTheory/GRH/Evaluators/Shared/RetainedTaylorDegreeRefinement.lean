@@ -87,10 +87,9 @@ theorem low_part (q b J k l s z : PTm n) (hkl : Γ ⊢[PRAAx] le k l) :
     let N := termCountFor q J k
     let M := termCountFor q J l
     Γ ⊢[PRAAx] partialSum (tableAt q b J l s) (pred M) z N ≐ evaluate (tableAt q b J k s) z := by
+  intro N M
   let C := tableAt q b J l s
   let D := tableAt q b J k s
-  let N := termCountFor q J k
-  let M := termCountFor q J l
   have hn : Γ ⊢[PRAAx] N ≐ succ (pred N) := Common.pos_of_one_le (termCountFor_positive q J k)
   have same : Γ ⊢[PRAAx] entriesEqual (terms C (pred M) z) (terms D (pred N) z) N := by
     refine .allI (.impI ?_)

@@ -85,11 +85,10 @@ theorem raw_against_original (q J k V H K t a b tpos tneg den B : PTm n)
     let z := displacement A a b tpos tneg den
     Γ ⊢[PRAAx] distanceBounded (rawCorrected H q K (rowPrecision H A k) a b tpos tneg den A z)
       (principalValue q J k z) (retimingCost A+num 3) (unit (succ k)) := by
-  let A := anchor J
+  intro A z
   let p := rowPrecision H A k
   let j := commonClock q J k
   let d := pred (termCountFor q J k)
-  let z := displacement A a b tpos tneg den
   have done : Γ ⊢[PRAAx] d ≐ succ (pred d) := Common.pos_of_one_le hdegree
   have hd : Γ ⊢[PRAAx] le (succ (pred d)) (succ d) :=
     le_congr done (.eqRefl _) (le_succ_self d)

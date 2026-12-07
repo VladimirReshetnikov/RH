@@ -113,13 +113,9 @@ private theorem base_guards (s : Inputs) (x t : PTm 1)
     Γ ⊢[PRAAx] le (num 62501) a ⋏ le one q ⋏ le one N ⋏ le q N ⋏
       le N (pw (num 9) (pw a (num 4))) ⋏
       le (pw two ((two*classCount s.twist Q b W+two)*W)) b := by
-  let a := (atNear s x t).geometry.scale
-  let N := farCutoff s x t
-  let q := conductor s.leftModulus x
+  intro a q N Q b W
   let d := s.twist
   let Q := progressionModulus s.leftModulus d x
-  let b := cofinalBase s x t
-  let W := windowWidth s x t
   have cuts := cofinal_cutoff_bounds s x t srcF srcG (le_trans (le_add_right _ _) large)
   have aLarge := cuts.andE₁
   have ha := le_trans (Common.one_le_succ (num 62500)) aLarge

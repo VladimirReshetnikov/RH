@@ -56,11 +56,10 @@ theorem reflected_at (c R p w i : PTm n) :
     let z := normalizedQueryAt c R p
     Γ ⊢[PRAAx] inst2 reflectedBody i (reflectedData c R p w) ≐
       natScale (diskBit R c a (entry R i)) (qmul (qmul w (inverseRadiusAt c R)) (exactFactor s z)) := by
-  let a := radiusMarkAt c R
+  intro a s z
   let m := data R c a
   let k := qmul w (inverseRadiusAt c R)
   let S := slopesAt c R
-  let z := normalizedQueryAt c R p
   let t := pairT k (pairT S z)
   let x := pairT m t
   have hm : Γ ⊢[PRAAx] fstT x ≐ m := fst_pair _ _

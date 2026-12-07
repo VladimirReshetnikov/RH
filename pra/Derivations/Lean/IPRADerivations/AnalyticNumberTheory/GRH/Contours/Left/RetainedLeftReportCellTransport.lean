@@ -63,7 +63,6 @@ theorem lower_reflected_report_index (F U k : PTm n) (hk : Γ ⊢[PRAAx] lt k U)
   have split : Γ ⊢[PRAAx] U ≐ j+succ k :=
     (eq_add_of_le hk).eqTrans (add_comm _ _)
   refine .andI (le_of_eq_add (d := k) (split.eqTrans (by ipra_ring))) ?_
-  change Γ ⊢[PRAAx] quo (pred (monus U j)) F ≐ quo k F
   exact congrAp2 quoF
     ((congrPred (Common.monus_monus_of_le (a := succ k) (b := U) hk)).eqTrans (pred_succ k))
     (.eqRefl F)
@@ -77,7 +76,6 @@ theorem upper_shifted_report_index (F U k : PTm n) (hk : Γ ⊢[PRAAx] lt (succ 
   have inside : Γ ⊢[PRAAx] le (succ j) (U+U) :=
     le_congr (add_succ U (succ k)) (.eqRefl _) (add_le_add_left U hk)
   refine .andI (lt_congr (.eqRefl j) (by ipra_ring) inside) (.andI (le_add_right _ _) ?_)
-  change Γ ⊢[PRAAx] quo (pred (monus (U+succ k) U)) F ≐ quo k F
   exact congrAp2 quoF ((congrPred (add_monus' (succ k) U)).eqTrans (pred_succ k)) (.eqRefl F)
 
 /-- Zero is the first report index for either sign convention. -/

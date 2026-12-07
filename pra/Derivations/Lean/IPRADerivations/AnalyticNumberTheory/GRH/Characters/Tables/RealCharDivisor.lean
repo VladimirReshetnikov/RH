@@ -220,11 +220,10 @@ theorem real_power_pairs_nonneg (χp χm : PTm 2) {q t : PTm k}
     let j := i + i
     Γ ⊢[PRAAx] zle (ZT.natLit 0) (b.val j z + b.val (succ j) z) ⋏
       zle (ZT.natLit 0) (b.val (succ j) z + b.val (succ (succ j)) z) := by
+  intro b z j
   let f := realPeriodicBody χp χm
   let v := pairT q t
-  let b := realPowerBody χp χm
   let z := pairT p v
-  let j := i + i
   let x := f.val p v
   let a := f.val (pw p i) v
   let D := LeanProofs.IPRA.Probability.Variance.ad a.pos a.neg *

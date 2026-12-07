@@ -124,10 +124,7 @@ theorem selected_later (v u t y h q ordinal J k H N M a b A B : PTm n)
     let U := heightNumerator J N M b
     Γ ⊢[PRAAx] distanceBounded (value u t y h q ordinal J k H S L U)
       (value r p y h q ordinal J k H S L U) one (unit v) := by
-  let p := phaseClock (succ v) y h q ordinal J k H N M a b A B
-  let S := meshDenominator N M
-  let L := leftNumerator N M a
-  let U := heightNumerator J N M b
+  intro p r S L U
   have hphase := selected_phase_later (succ v) u t y h q ordinal J k H N M a b A B
     hq ho hy hh hJ hN hM hb hA hB hWin hH hk hpt hs hLower hUpper hLeft
   have hpi := value_pi_distance_paid (succ v) u p y h q ordinal J k H S L U hru

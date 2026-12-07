@@ -129,7 +129,6 @@ private theorem squared_norm_test (u W q : PTm n) (e : Fin n → ℕ) :
     (naturalTerms_sound (raw_den_positive (Γ := []) q) e (by simp)))
   rw [reads_le]
   simp only [eval_mul, Nat.cast_mul, read_raw_norm_sq]
-  change w*w*(d*d) ≤ x*x*(d^2*v^2) ↔ w ≤ x*v
   rw [show w*w*(d*d) = w^2*d^2 by ring, show x*x*(d^2*v^2) = (x*v)^2*d^2 by ring,
     mul_le_mul_iff_left₀ (pow_pos hd _)]
   exact sq_le_sq₀ (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _))
@@ -149,14 +148,12 @@ private theorem upper_iff (u G W q : PTm n) (e : Fin n → ℕ)
   have peak : 0 < max v (1/g) := (one_div_pos.mpr hg).trans_le (le_max_right _ _)
   have capped : naturalTerms.Holds (le (W*G) u) e ↔ w ≤ x*(1/g) := by
     rw [reads_le, eval_mul, Nat.cast_mul]
-    change w*g ≤ x ↔ w ≤ x*(1/g)
     rw [mul_one_div]
     exact (le_div_iff₀ hg).symm
   change (naturalTerms.Holds (le (W*G) u) e ∨
     naturalTerms.Holds (le (W*W*(rawDen q*rawDen q)) (u*u*normSq (rawGaussian q))) e) ↔
     (max v (1/g))⁻¹ ≤ x/w
   rw [capped,squared_norm_test]
-  change (w ≤ x*(1/g) ∨ w ≤ x*v) ↔ (max v (1/g))⁻¹ ≤ x/w
   rw [or_comm, ← le_max_iff, ← mul_max_of_nonneg v _ hx, le_div_iff₀ hw,
     ← div_eq_inv_mul, div_le_iff₀ peak]
 
@@ -229,7 +226,6 @@ theorem rounded_cost_error (W G q : PTm n) (e : Fin n → ℕ)
     (naturalTerms_sound (Γ := [upper u G W q]) (rounded_numerator_le W G q u Prf.hyp0) e (by simpa using up))
   have strict := Nat.ceil_lt_add_one (mul_nonneg hcost hw.le)
   change (limit : ℝ) < cost*w+1 at strict
-  change (termValue (roundedNumerator W G q) e : ℝ)/w < cost+1/w
   apply (div_lt_iff₀ hw).2
   have cancel : (cost+1/w)*w = cost*w+1 := by field_simp [hw.ne']
   rw [cancel]

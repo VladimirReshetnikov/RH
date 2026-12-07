@@ -247,12 +247,9 @@ theorem read_retained_quotientFold (p y h q ordinal J k S H U : PTm n) (e : Fin 
     let W := segment (weightRows p y h S H) a N
     readGaussian (quotientFold (buffer q ordinal J k) V W N) e =
       sampledWindow p y h S H U e (retainedPoleSum q ordinal J k e) := by
+  intro a N V W
   let T := entry (block q) ordinal
   let R := roots (sndT T) q (fstT T) J k
-  let a := monus (S*H) U
-  let N := two*U
-  let V := segment (queryRows J S H) a N
-  let W := segment (weightRows p y h S H) a N
   have eq := retained_right_height p y h q ordinal J k S H U hq ho hS hH hk hU hs
   have hSn : 0 < termValue S e := (holds_le _ _ e).1 (naturalTerms_sound hS e valid)
   have hUn : termValue U e ≤ termValue S e*termValue H e := by

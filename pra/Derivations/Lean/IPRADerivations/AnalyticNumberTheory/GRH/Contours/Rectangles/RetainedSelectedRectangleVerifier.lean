@@ -88,17 +88,13 @@ theorem selected_all_fold_error (p y h q ordinal J k H N M a b A B : PTm n) (e :
     let t := OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e)
     let E := errorBudgets y h q ordinal J k H S L U A B e t η
     ‖signedResidual p y h q ordinal J k H S L U e‖ ≤ E.1+E.2/(2 : ℝ)^(termValue p e) := by
+  intro S L U t E
   let T := entry (block q) ordinal
   let R := roots (sndT T) q (fstT T) J k
   let ids := Finset.range (termValue (length R) e)
   let α := fun i => physicalRoot (entry R (num i)) J e
   let c := OneSidedLeftMesh.abscissa (termValue N e) (termValue a e)
-  let t := OneSidedHorizontalMesh.height (termValue J e) (termValue M e) (termValue b e)
-  let S := meshDenominator N M
-  let L := leftNumerator N M a
-  let U := heightNumerator J N M b
   let Y := termValue y e+termValue h e
-  let E := errorBudgets y h q ordinal J k H S L U A B e t η
   let sampleBottom := readGaussian (horizontalSample p y h q ordinal J k S L zero U) e
   let sampleTop := readGaussian (horizontalSample p y h q ordinal J k S L U zero) e
   let sampleRight := readGaussian (RetainedRightContourIntegration.quotientSample p y h q ordinal J k S H U) e

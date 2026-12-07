@@ -225,7 +225,6 @@ theorem read_left_quotient (p y h q ordinal J k S L U H : PTm n) (e : Fin n → 
   have eq : G :: Γ ⊢[PRAAx] quotientFold C V W N ≐ perRootFold R V W N :=
     retained_fold_eq_of_guard q ordinal J k V W N hs.wk (Prf.hyp0 : G :: Γ ⊢[PRAAx] G)
   have fold_read := read_context_eq _ _ e assume eq
-  change readGaussian (quotientFold C V W N) e = _
   rw [fold_read,read_perRootFold R V W N e (fun i hi j hj => sub_ne_zero.1 (by
     rw [diff i j hj]; exact sub_ne_zero.2 (point_ne i j hi))),Finset.sum_comm]
   rw [nval]

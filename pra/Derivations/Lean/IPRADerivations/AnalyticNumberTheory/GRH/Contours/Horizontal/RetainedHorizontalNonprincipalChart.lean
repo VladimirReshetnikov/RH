@@ -157,7 +157,6 @@ theorem bin_split_circle_cap (q ordinal J j k M : PTm n) (top : Bool)
     simpa only [s,Syn.shift,subst_sourceTable] using h
   have h := bin_split_cap_at (s q) (s ordinal) (s J) (s j) (s k) (s M) w top j' q' o' k'
     (unit_bounded w (Prf.hyp0 : Δ ⊢[PRAAx] canonical w ⋏ qnormSq w ≐ fraction one one).andE₂) hs
-  change Δ ⊢[PRAAx] bounded (evaluate (s (nonprincipalBinChart (sndT A) q (fstT A) J j k top)) w) (s (one+M)) one
   simpa only [A,s,Syn.shift,subst_nonprincipalBinChart,subst_entry,subst_block,subst_fstT,subst_sndT,
     PTm.subst_add,one,PTm.subst_succ,PTm.subst_zero] using h
 

@@ -64,15 +64,12 @@ theorem mean_pole_suffix_bound_at (f : ℕ) (q p a z H L j s : PTm n)
     let B₀ := qmul Z (boundaryCoefficient q H p A (succ j))
     Γ ⊢[PRAAx] bounded (qadd (qsub B₁ B₀) (qmul (mean q) (suffix p a z (succ H) L j)))
       ((num 4*blockWidth f)*A*A+num 4*A) (unit s) := by
-  let A := succ (succ a)
+  intro A Z B₁ B₀
   let C := (num 4*blockWidth f)*A*A+num 4*A
   let M := mean q
   let B := boundary p A z (H+L) (succ j)
   let E := boundary p A z H (succ j)
   let T := suffix p a z (succ H) L j
-  let Z := power z (succ j)
-  let B₁ := qmul Z (boundaryCoefficient q (H+L) p A (succ j))
-  let B₀ := qmul Z (boundaryCoefficient q H p A (succ j))
   have hpos := le_trans (unit_positive (Γ := Γ) _) hH
   have w₁ := boundary_readback q p A z (H+L) (succ j) (le_trans hpos (le_add_right _ _))
   have w₀ := boundary_readback q p A z H (succ j) hpos

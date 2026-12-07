@@ -50,7 +50,6 @@ theorem exists_radius {ι : Type*} (s : Finset ι) (α : ι → ℂ) (c : ℂ) :
   have hcard : bad.card < options.card := by
     have hb : bad.card ≤ s.card := Finset.card_image_le
     have ho : options.card = s.card+1 := by
-      change ((Finset.range (s.card+1)).image (radiusChoice s.card)).card = s.card+1
       rw [Finset.card_image_of_injective _ (radius_injective s.card),Finset.card_range]
     omega
   obtain ⟨r,hr,hbad⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard

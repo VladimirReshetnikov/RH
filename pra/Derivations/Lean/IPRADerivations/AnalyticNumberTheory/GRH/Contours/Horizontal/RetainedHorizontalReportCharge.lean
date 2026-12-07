@@ -289,7 +289,6 @@ theorem charge_enclosure (q J P : PTm n) (e : Fin n → ℕ)
   let gap := (harmonic (termValue P e*termValue N e) : ℝ)-harmonic (termValue P e)
   have hN : 0 < termValue N e := by
     have pos : (0 : ℝ) < termValue N e := by
-      change (0 : ℝ) < termValue (chargeArgument q J) e
       rw [read_chargeArgument]
       have hq' : (0 : ℝ) < termValue q e := Nat.cast_pos.mpr hq
       positivity
@@ -321,7 +320,6 @@ theorem charge_enclosure (q J P : PTm n) (e : Fin n → ℕ)
     simp only [B,denominator,eval_mul,Nat.cast_mul,p,f,F]
   have low : lo = p*(f*gap) := by
     simp only [lo,lowerNumerator,eval_mul,Nat.cast_mul,eval_monus]
-    change p*((termValue (S U F) e-termValue (S P F) e : ℕ) : ℝ) = _
     rw [Nat.cast_sub order,gev]
   have high : hi = lo+f := by simp only [hi,upperNumerator,lo,f,F,eval_add,Nat.cast_add]
   have lower : lo/B = gap := by rw [den,low]; field_simp [hp.ne',hf.ne']

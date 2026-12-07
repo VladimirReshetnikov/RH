@@ -101,9 +101,8 @@ theorem exists_rounded_taylor_split (co : ℕ → ℂ) (c : ℂ) (N D M S k : �
       ∀ z, ‖z-c‖ ≤ (S : ℝ) →
         ‖(splitPolynomial Finset.univ (fun i => c+point E (u i) (v i)) (point D u₀ v₀)).eval z -
           (shifted (snap D ∘ co) c N).eval z‖ ≤ 1/(2 : ℝ)^k := by
+  intro E R
   let P := shifted (snap D ∘ co) 0 N
-  let R := D*M+3
-  let E := rootDenominator N D M S k
   have hE : 0 < E := by unfold E rootDenominator; positivity
   have hE' : 0 < (E : ℝ) := by exact_mod_cast hE
   have hEnorm : (2 : ℝ) ≤ E := by

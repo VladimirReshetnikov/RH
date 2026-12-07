@@ -114,7 +114,6 @@ theorem numerator_linear_bound (p y h L S a b C D : PTm n)
       (positive_product _ _ hS hy)) hU
   have phaseGuard : Γ ⊢[PRAAx] le
       (num 8*Foundations.GapDecision.zabs (⟨b,a⟩ : ZT n)) (S*y) := by
-    change Γ ⊢[PRAAx] le (num 8*ad b a) (S*y)
     exact le_congr (congrMul (.eqRefl _) (add_comm _ _)) (.eqRefl _) height
   have phase := sample_base_interval_linear p y h b a S hy hS phaseGuard
   have early : Γ ⊢[PRAAx] le (D*amplitude p c S y) (y*C*U) := by

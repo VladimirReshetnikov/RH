@@ -115,7 +115,6 @@ theorem principal_centered_average_bound
     have hKi := integrable_euler_smoothingKernel hy₀ hY₀ hh₀
     refine (hKi.norm.mul_const 2).mono' (hKc.mul hFc).aestronglyMeasurable ?_
     exact Filter.Eventually.of_forall fun t => by
-      change ‖K (eulerPoint t)*(-deriv F (eulerPoint t)/F (eulerPoint t))‖ ≤ ‖K (eulerPoint t)‖*2
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_left
         (norm_neg_logDeriv_LFunction_le_two (1 : DirichletCharacter ℂ q) (eulerPoint_re t))

@@ -185,10 +185,9 @@ private theorem read_weighted_window_at (f : ℕ) (q H p J j L : PTm n) :
     let Z := power (outerScaleAt (num f) (pred (anchor J))) j
     Γ ⊢[PRAAx] sum (productBody windowBody (weightsAt f)) L (packet q H p J j) ≐
       qmul Z (qsub (coefficient T (H+L) p q (anchor J) j) (coefficient T H p q (anchor J) j)) := by
+  intro T Z
   let g := multiplyBody NonprincipalTaylorCoefficientProgram.body
   let X := scaledDataAt f q p J j
-  let T := centeredTable q
-  let Z := power (outerScaleAt (num f) (pred (anchor J))) j
   have rows : Γ ⊢[PRAAx] termsEqual (productBody windowBody (weightsAt f)) (offB g) L (packet q H p J j) (pairT H X) := by
     refine .allI (.impI ?_)
     let s (z : PTm n) := Syn.shift z

@@ -61,10 +61,9 @@ theorem closure_physical_displacement (J M S₀ U A x j : PTm n) (left atZero : 
     let k := naturalPoint (chartDilation M left)
     Γ ⊢[PRAAx] physicalDisplacement M w left atZero ≐
       qmul k (qsub (centered J x Q j (A*U)) (chartPole J M S₀ U left atZero)) := by
+  intro Q w
   let K := chartDilation M left
-  let Q := A*chartDenominator M S₀ left
   let P := A*S₀
-  let w := point x Q j (A*U)
   let shift := physicalShift M left
   let g := code (ZT.ofNat x) (⟨j,A*U⟩ : ZT n)
   let b := scale shift oneCode

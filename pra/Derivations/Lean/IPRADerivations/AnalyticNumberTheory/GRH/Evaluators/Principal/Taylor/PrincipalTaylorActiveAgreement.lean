@@ -71,14 +71,13 @@ theorem against_prescribed (q J L a b tpos tneg den : PTm n)
     let z := centeredQuery J a b tpos tneg den
     Γ ⊢[PRAAx] distanceBounded (sample q J L a b tpos tneg den z)
       (principalValue q J (samplingPrecisionT D) z) (num 7) (num 16*D) := by
-  let D := resolutionT q L (J+num 8)
+  intro D z
   let k := prescribedStage q J L
   let s := workingPrecision q J k
   let t := activeShell q J s k
   let N := shortCutoff q t
   let B := binaryLength q+two*t
   let C := comparisonCost q (anchor J)
-  let z := centeredQuery J a b tpos tneg den
   have hs := add_le_add_left k (cost_bits q J hq)
   have g := active_guards q J L s hq hL hs
   have hN : Γ ⊢[PRAAx] le one N := Common.one_le_mul _ _ hq (unit_positive _)

@@ -57,10 +57,9 @@ theorem physical_difference (c R p r : PTm n) :
     let a := radiusMarkAt c R
     let ρ := selectedRadius R a
     Γ ⊢[PRAAx] qmul ρ (qadd (normalizedQueryAt c R p) (displacementAt c R a r)) ≐ qsub p r := by
-  let a := radiusMarkAt c R
+  intro a ρ
   let A := radiusNumerator R a
   let B := radiusDenominator R
-  let ρ := selectedRadius R a
   let u := radiusPoint B A
   let z := normalizedQueryAt c R p
   let v := displacementAt c R a r
@@ -91,14 +90,12 @@ theorem outside_reciprocal_at (c R p i H : PTm n) (hi : Γ ⊢[PRAAx] lt i (leng
     let z := normalizedQueryAt c R p
     Γ ⊢[PRAAx] qmul (radiusPoint (radiusDenominator R) (radiusNumerator R a))
       (exactFactor s z) ≐ reciprocal (qsub p (entry R i)) := by
+  intro a s z
   let r := entry R i
-  let a := radiusMarkAt c R
   let A := radiusNumerator R a
   let B := radiusDenominator R
   let ρ := selectedRadius R a
   let u := radiusPoint B A
-  let s := entry (slopesAt c R) i
-  let z := normalizedQueryAt c R p
   let v := displacementAt c R a r
   let f := affine s z
   let t := reciprocal f
@@ -140,11 +137,9 @@ theorem outside_deficit_reciprocal_at (c R p i H : PTm n) (hi : Γ ⊢[PRAAx] lt
     let z := normalizedQueryAt c R p
     Γ ⊢[PRAAx] qmul (radiusPoint (radiusDenominator R) (radiusNumerator R a))
       (qnegative (exactFactor s z)) ≐ qnegative (reciprocal (qsub p (entry R i))) := by
-  let a := radiusMarkAt c R
+  intro a s z
   let u := radiusPoint (radiusDenominator R) (radiusNumerator R a)
   let w := qsub p (entry R i)
-  let s := entry (slopesAt c R) i
-  let z := normalizedQueryAt c R p
   let t := exactFactor s z
   have h := outside_reciprocal_at c R p i H hi hm hz hH hd
   have commute : Γ ⊢[PRAAx] qnegative (qmul t u) ≐ qnegative (reciprocal w) := by
@@ -162,11 +157,10 @@ theorem outside_deficit_reciprocal_from_bin_at (c R p i : PTm n) (hi : Γ ⊢[PR
     let z := normalizedQueryAt c R p
     Γ ⊢[PRAAx] qmul (radiusPoint (radiusDenominator R) (radiusNumerator R a))
       (qnegative (exactFactor s z)) ≐ qnegative (reciprocal (qsub p (entry R i))) := by
+  intro a s z
   let r := entry R i
-  let a := radiusMarkAt c R
   let D := distanceSquareAt c R r
   let S := radiusSquareAt c R a r
-  let z := normalizedQueryAt c R p
   have side : Γ ⊢[PRAAx] le S D := by
     refine .orE (lt_or_le D S) ?_ Prf.hyp0
     have hit : lt D S :: Γ ⊢[PRAAx] diskBit R c a r ≐ one :=
@@ -209,11 +203,10 @@ theorem physical_factor_bound (c R p i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length
     let s := entry (slopesAt c R) i
     let z := normalizedQueryAt c R p
     Γ ⊢[PRAAx] bounded (qmul (radiusPoint (radiusDenominator R) (radiusNumerator R a)) (exactFactor s z)) (num 20) one := by
-  let a := radiusMarkAt c R
+  intro a s z
   let A := radiusNumerator R a
   let B := radiusDenominator R
   let u := radiusPoint B A
-  let z := normalizedQueryAt c R p
   let d : PTm n := num 20
   have hA := radius_numerator_positive (Γ := Γ) R a
   have h2d : Γ ⊢[PRAAx] le two d := le_of_eq_add (d := num 18) (by dsimp only [d]; ipra_ring)
@@ -256,13 +249,11 @@ theorem physical_factor_bound_sharp (c R p i : PTm n) (hi : Γ ⊢[PRAAx] lt i (
     let s := entry (slopesAt c R) i
     let z := normalizedQueryAt c R p
     Γ ⊢[PRAAx] bounded (qmul (radiusPoint (radiusDenominator R) (radiusNumerator R a)) (exactFactor s z)) (num 10) one := by
+  intro a s z
   let L := length R+two
-  let a := radiusMarkAt c R
   let A := radiusNumerator R a
   let B := radiusDenominator R
   let u := radiusPoint B A
-  let s := entry (slopesAt c R) i
-  let z := normalizedQueryAt c R p
   let f := qmul u (exactFactor s z)
   have hd : Γ ⊢[PRAAx] le two (num 19 : PTm n) := le_of_eq_add (d := num 17) (by ipra_ring)
   have h19 := le_trans Common.one_le_two hd

@@ -184,8 +184,6 @@ private theorem crossed_body (d X y : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
   have eq := crossed_indices d' X' i j (Order.shift_one_le (Order.shift_one_le hd)).wk.wk hi
   have left := product_body_at (Γ := Δ) d' X' y' i
   have right := quotient_body_at (Γ := Δ) d' X' y' j
-  change Δ ⊢[PRAAx] Fm.iff (inst2 productBody i (data d' X' y') ≐ j)
-    (inst2 quotientBody j (data d' X' y') ≐ i)
   exact .andI (.impI (right.wk.eqTrans (eq.wk.iffMp (left.wk.eqSymm.eqTrans Prf.hyp0))))
     (.impI (left.wk.eqTrans (eq.wk.iffMpr (right.wk.eqSymm.eqTrans Prf.hyp0))))
 

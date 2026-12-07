@@ -124,9 +124,8 @@ theorem original_log_lower (R U k v C : PTm n)
     let D := denominator U
     let y := logSample (logStage N D k) (affineProduct R U (query v))
     Γ ⊢[PRAAx] rationalLE (twice (lowerValue C)) (add (fstT y) (totalError C N k)) := by
+  intro N D
   let S := slopes R U
-  let N := length R+length U
-  let D := denominator U
   let d := baseDegree N D k
   let P := CountedDiskMercatorSum.polynomial S N d
   let p := CountedDiskPoissonPolynomialError.precision P d (k+num 4)

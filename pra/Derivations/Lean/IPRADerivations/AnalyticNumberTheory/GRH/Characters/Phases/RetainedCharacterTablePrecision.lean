@@ -93,8 +93,7 @@ theorem scheduled_value_refinement (q b J s j t v : PTm k)
       (coefficient (valueTable (sndT T) q (fstT T) t) N (logStage N j s) q (anchor J) j)
       (coefficient (valueTable (sndT T) q (fstT T) p) N (logStage N j s) q (anchor J) j)
       productBudget (unit v) := by
-  let p := valuePrecision q J s j
-  let N := cutoff q J s
+  intro T p N
   let W := N*pw N j
   let l := GaussianRootSchedule.binaryLength W
   let u := l+v

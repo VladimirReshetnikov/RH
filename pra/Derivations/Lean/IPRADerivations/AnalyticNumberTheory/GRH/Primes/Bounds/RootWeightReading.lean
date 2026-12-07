@@ -70,10 +70,9 @@ theorem rootWeight_encloses (K a b n : Nat) (hb : 0 < b) (hn : 0 < n) :
     let w := (weight K a b n : ℝ)
     let D := (2 : ℝ) ^ K
     w / D ≤ (n : ℝ) ^ (-s) ∧ (n : ℝ) ^ (-s) < (w + 1) / D := by
-  let s := (a : ℝ) / (b : ℝ)
+  intro s w D
   let x := (n : ℝ) ^ s
   let w := weight K a b n
-  let D := (2 : ℝ) ^ K
   have hx : 0 < x := Real.rpow_pos_of_pos (by exact_mod_cast hn) _
   have hD : 0 < D := by positivity
   have hspec := weight_spec K a b n hb

@@ -119,9 +119,8 @@ private theorem stride_product_row (q ordinal c K p d a b tpos tneg den i : PTm 
     let u := primeSample q ordinal c K p d a b tpos tneg den
     Γ ⊢[PRAAx] distanceBounded (inst2 (strideBody body) i (pairT d X))
       (inst2 (multiplyBody body) i (pairT u X)) sampleCost (unit p) := by
+  intro X u
   let M := succ i
-  let X := prefixData q ordinal c K p a b tpos tneg den
-  let u := primeSample q ordinal c K p d a b tpos tneg den
   let out := primeSample q ordinal c K p (d*M) a b tpos tneg den
   have hraw := one_product_row q ordinal c K p d M a b tpos tneg den hq hi
     (Common.one_le_of_pos hd) (Common.one_le_succ i) hu hb hden hc hK

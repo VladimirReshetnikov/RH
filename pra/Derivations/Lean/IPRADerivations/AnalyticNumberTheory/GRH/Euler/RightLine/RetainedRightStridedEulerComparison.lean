@@ -59,14 +59,9 @@ theorem raw_strided_against_euler_product (u t q o c p S H j : PTm n)
         (qsub (rawVertex u q o S H (succ j)) (rawVertex u q o S H j)))
       (qnegative (originalProduct q o c p K p j (S*H) S X))
       (((two*S)*stridedComparisonCost q H (num 16))*(E*W)+(A*W+C*E)*unit u) (unit u*(E*W)) := by
-  let M := shortCutoff q (num 16*t)
+  intro M X K Y B U E W
   let r := pred M
   let X := succ r
-  let K := cutoffClock X (inputPrecision u M) p j (S*H) S
-  let Y := shortSide t
-  let U := unit p
-  let E := S*U
-  let W := num 256*Y*(U*U)
   have hS := src.andE₂.andE₂.andE₂.andE₂
   have hY := unit_positive (Γ := Γ) (num 16*t)
   have yy := short_square_bound q t src.andE₁

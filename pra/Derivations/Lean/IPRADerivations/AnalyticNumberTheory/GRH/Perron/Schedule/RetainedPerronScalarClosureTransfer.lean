@@ -173,13 +173,9 @@ theorem left_numerator_window_against_cutoff_at_height (p B N h G V J M S₀ U H
     let W := num 11*unit p+(num 8*E)*T
     Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U))
       (qmul (ap2 fullTurnName t z) (radiusPoint (monus B N) h)) (num 8*K*D+W*(M*P)) (h*((M*P)*D)) := by
-  let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+  intro C A E D W
   let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-  let A := commonClosureRefinement J M S₀ U F
   let f := commonChartInput J M S₀ U F true
-  let E := (num 4*pw B (num 3))*(N+num 11)
-  let D := T*unit p
-  let W := num 11*unit p+(num 8*E)*T
   let Z := ap2 fullTurnName t z
   let a := qsub (naturalPoint B) (naturalPoint N)
   have hm := le_trans Common.one_le_two hM
@@ -286,9 +282,8 @@ theorem right_numerator_window_against_zero_at_height (p B N h G V J M S₀ U H 
     let A := commonClosureRefinement J M S₀ U F
     Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U)) qzero
       (num 8*K*T+num 3*(M*P)) (h*((M*P)*T)) := by
-  let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+  intro C A
   let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-  let A := commonClosureRefinement J M S₀ U F
   let f := commonChartInput J M S₀ U F false
   have hm := le_trans Common.one_le_two hM
   have hUp := le_trans (positive_product _ _ hS₀ hm) hLower
@@ -383,11 +378,8 @@ theorem bounded_left_numerator_window_against_cutoff (p B N h G J M S₀ H F t z
     let W := num 11*unit p+(num 8*E)*T
     Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U))
       (qmul (ap2 fullTurnName t z) (radiusPoint (monus B N) h)) (num 8*K*D+W*M) (h*(M*D)) := by
-  let V := outerSideRadius M H
+  intro U V C A
   let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-  let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-  let U := S₀*M
-  let A := commonClosureRefinement J M S₀ U F
   have hA := (common_payment C d J M S₀ U H T F true hF).andE₁
   have hV : Γ ⊢[PRAAx] le (num 3) V :=
     le_congr (.eqRefl _) (by dsimp only [V,outerSideRadius]; ipra_ring)
@@ -416,11 +408,8 @@ theorem bounded_right_numerator_window_against_zero (p B N h G J M S₀ H F T : 
     let K := two*pw B (num 3)
     Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U)) qzero
       (num 8*K*T+num 3*M) (h*(M*T)) := by
-  let V := outerSideRadius M H
+  intro U V C A
   let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-  let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-  let U := S₀*M
-  let A := commonClosureRefinement J M S₀ U F
   have hA := (common_payment C d J M S₀ U H T F false hF).andE₁
   have caps := closure_numerator_caps p B N G J M H S₀ U A false hB (le_trans hB hBN) hBG hNG
     hM hS₀ hA (mul_le_mul_left S₀ hH) hBN pay

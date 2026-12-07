@@ -114,8 +114,7 @@ theorem against_paid_window (q J s k H B r a b tpos tneg den : PTm n)
     let z := centeredQuery J a b tpos tneg den
     Γ ⊢[PRAAx] distanceBounded (rawCorrected H q K P a b tpos tneg den A z)
       (principalValue q J k z) (comparisonCost q A) (unit s) := by
-  let A := anchor J
-  let z := centeredQuery J a b tpos tneg den
+  intro A P K z
   let j := commonClock q J k
   let M := termCountFor q J k
   let d := pred M
@@ -152,8 +151,7 @@ theorem against_active_window (q J s k H B r a b tpos tneg den : PTm n)
     let z := centeredQuery J a b tpos tneg den
     Γ ⊢[PRAAx] distanceBounded (rawCorrected H q K P a b tpos tneg den A z)
       (evaluate (atSchedule q J k) z) (comparisonCost q A) (unit s) := by
-  let A := anchor J
-  let z := centeredQuery J a b tpos tneg den
+  intro A P K z
   let j := commonClock q J k
   let M := termCountFor q J k
   let d := pred M

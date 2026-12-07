@@ -76,11 +76,10 @@ theorem retained_right_strip (q ordinal J k S H i j : PTm n)
     let R := NonprincipalExponentTaylorSplit.roots (sndT T) q (fstT T) J k
     Γ ⊢[PRAAx] logDerivative (RetainedTaylorRightEdgeSplitMargin.buffer q ordinal J k) z ≐
       rootSum R (length R) z := by
-  let T := entry (block q) ordinal
+  intro T z
   let C := NonprincipalExponentTaylorSplit.source (sndT T) q (fstT T) J (succ k)
   let B := horizon q J (succ k)
   let t := splitStage q J k
-  let z := centeredVertex J S H i j
   have htag : Γ ⊢[PRAAx] status C B ≐ one :=
     (GaussianTaylorSplitCore.returned_status C B t).eqSymm.eqTrans hs
   have hr := RetainedTaylorRightStripSplitMargin.split_lower q ordinal J k S H i j

@@ -240,10 +240,7 @@ theorem harmonic_dyadic_floor_mesh_bounds {M x D L : PTm k}
     let lx := harmonicLogNumerator M x F
     let l2 := harmonicLogNumerator M (num 2) F
     Γ ⊢[PRAAx] le (b * l2) (D * lx + l2) ⋏ le (D * lx) (succ (succ b) * l2) := by
-  let b := blog (pw x D)
-  let F := fact L
-  let lx := harmonicLogNumerator M x F
-  let l2 := harmonicLogNumerator M (num 2) F
+  intro F b lx l2
   have range : Γ ⊢[PRAAx] le (num 2) (pw (num 2) (succ b)) :=
     le_congr (pw_one _) (.eqRefl _) (pw_le_pw_exp le_one_two (Common.one_le_succ b))
   have unit := (harmonic_dyadic_unit_bounds hM (le_trans (mul_le_mul_left M range) hL)).andE₁

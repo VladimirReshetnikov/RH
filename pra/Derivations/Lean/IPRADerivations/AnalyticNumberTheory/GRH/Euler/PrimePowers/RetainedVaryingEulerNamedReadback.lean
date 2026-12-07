@@ -112,11 +112,9 @@ theorem euler_near_named_quotient (s X q o c floor p a b u v den E D : PTm n)
     Γ ⊢[PRAAx] distanceBounded (eulerHead q o c p K p a b u v den X) (quotient U V)
       ((D*errorNumerator X p p E)*unit s+(one*D+M*(D*(two*D)*one))*errorDenominator p p E)
       (errorDenominator p p E*unit s) := by
-  let K := cutoffClock X floor p a b u v den
+  intro K V U
   let L := dirichletHead q o c p K p a b u v den X
   let T := logarithmicHead q o c p K p a b u v den X
-  let V := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den zero)
-  let U := ap2 RawCharacterFractionalLogName.nameF s (RawCharacterFractionalLogName.data q o a b u v den one)
   have hU := unit_positive (Γ := Γ) s
   have hq := hs.andE₁
   have src : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b den :=
