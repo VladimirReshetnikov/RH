@@ -188,13 +188,7 @@ theorem power_regular (L U : PR 3) (q e p s o x : PTm n)
     (ho : Γ ⊢[PRAAx] le (RationalIntervalArithmeticPrecision.offset U q q e p x) o) : Γ ⊢[PRAAx]
     regular (powerArray L) (powerArray U) (powerData q e o) x := by
   unfold regular
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] regular L U (Syn.shift q) (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using h.shift
-  have ps : Γ.map Fm.shift ⊢[PRAAx] positiveWitness L (Syn.shift q) (Syn.shift p) (Syn.shift s) (Syn.shift x) := by
-    simpa [Fm.shift,positiveWitness,RationalConvexFiniteModulus.eps,Syn.shift] using hp.shift
-  have os : Γ.map Fm.shift ⊢[PRAAx] le
-      (RationalIntervalArithmeticPrecision.offset U (Syn.shift q) (Syn.shift q) (Syn.shift e) (Syn.shift p) (Syn.shift x))
-      (Syn.shift o) := by simpa [Fm.shift,Syn.shift] using ho.shift
+  ipra_enter with [hs := h, ps := hp, os := ho] using [positiveWitness, RationalConvexFiniteModulus.eps]
   simpa [Syn.shift] using power_step L U (Syn.shift q) (Syn.shift e) (Syn.shift p) (Syn.shift s) (Syn.shift o)
     (var 0) (Syn.shift x) hs ps os
 
@@ -204,16 +198,8 @@ theorem product_regular (L U : PR 3) (X Y a b p sx sy o x : PTm n)
     (ho : Γ ⊢[PRAAx] le (RationalIntervalArithmeticPrecision.offset U X Y (a+b) p x) o) : Γ ⊢[PRAAx]
     regular (productArray L) (productArray U) (productData X Y a b o) x := by
   unfold regular
-  refine .allI ?_
-  have xs : Γ.map Fm.shift ⊢[PRAAx] regular L U (Syn.shift X) (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using hx.shift
-  have ys : Γ.map Fm.shift ⊢[PRAAx] regular L U (Syn.shift Y) (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using hy.shift
-  have px : Γ.map Fm.shift ⊢[PRAAx] positiveWitness L (Syn.shift X) (Syn.shift p) (Syn.shift sx) (Syn.shift x) := by
-    simpa [Fm.shift,positiveWitness,RationalConvexFiniteModulus.eps,Syn.shift] using hpx.shift
-  have py : Γ.map Fm.shift ⊢[PRAAx] positiveWitness L (Syn.shift Y) (Syn.shift p) (Syn.shift sy) (Syn.shift x) := by
-    simpa [Fm.shift,positiveWitness,RationalConvexFiniteModulus.eps,Syn.shift] using hpy.shift
-  have os : Γ.map Fm.shift ⊢[PRAAx] le
-      (RationalIntervalArithmeticPrecision.offset U (Syn.shift X) (Syn.shift Y) (Syn.shift a+Syn.shift b) (Syn.shift p) (Syn.shift x))
-      (Syn.shift o) := by simpa [Fm.shift,Syn.shift] using ho.shift
+  ipra_enter with [xs := hx, ys := hy, px := hpx, py := hpy, os := ho] using [positiveWitness,
+    RationalConvexFiniteModulus.eps]
   simpa [Syn.shift] using product_step L U (Syn.shift X) (Syn.shift Y) (Syn.shift a) (Syn.shift b) (Syn.shift p)
     (Syn.shift sx) (Syn.shift sy) (Syn.shift o) (var 0) (Syn.shift x) xs ys px py os
 

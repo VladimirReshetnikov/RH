@@ -139,10 +139,7 @@ theorem sharp_distance_residual (step a : PR 3) (point : PR 2) (N Z t x : PTm n)
     (h : Γ ⊢[PRAAx] inputContract step a point N Z x) : Γ ⊢[PRAAx]
     GaussianScalarOrderCut.jointCut (GaussianPolynomialValueName.nameF a point) (GaussianLinearDistanceName.nameF point)
       (GaussianPolynomialValueName.nameData N (Z+one) x) (rhsData step a N Z t x) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] inputContract step a point
-      (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift Z)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianRootAdequacy.subst_inputContract,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h] using [GaussianRootAdequacy.subst_inputContract]
   simpa only [Syn.shift,subst_rhsData,GaussianPolynomialValueName.subst_nameData,PTm.subst_add,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     order_at step a point (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift Z)) (Syn.shift (Syn.shift t))

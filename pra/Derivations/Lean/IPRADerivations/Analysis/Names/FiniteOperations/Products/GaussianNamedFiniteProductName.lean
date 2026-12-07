@@ -171,7 +171,7 @@ theorem cofinal_raw (f g : PR 3) (N R C x y : PTm n)
     (hd : Γ ⊢[PRAAx] cofinalRows f g N C x y) :
     Γ ⊢[PRAAx] GaussianValueNormalizerExtensionality.rawDiagonal (rawF f) (rawF g) (rawData N x) (rawData N y)
       (amplification R N*C) := by
-  refine .allI ?_
+  ipra_enter with [hf' := hf, hg' := hg, hd' := hd]
   let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
   let N' := Syn.shift N
@@ -179,9 +179,6 @@ theorem cofinal_raw (f g : PR 3) (N R C x y : PTm n)
   let C' := Syn.shift C
   let X := Syn.shift x
   let Y := Syn.shift y
-  have hf' : Δ ⊢[PRAAx] rowBounds f N' R' X := by simpa [Δ,N',R',X,Fm.shift,Syn.shift] using hf.shift
-  have hg' : Δ ⊢[PRAAx] rowBounds g N' R' Y := by simpa [Δ,N',R',Y,Fm.shift,Syn.shift] using hg.shift
-  have hd' : Δ ⊢[PRAAx] cofinalRows f g N' C' X Y := by simpa [Δ,N',C',X,Y,Fm.shift,Syn.shift] using hd.shift
   have d := sample_distance f g p p N' R' C' (unit p) X Y (unit_positive p)
     (bounds_at f p N' R' X hf') (bounds_at g p N' R' Y hg') (cofinal_rows_at f g p N' C' X Y hd')
   simpa [GaussianValueNormalizerExtensionality.rawDiagonal,Δ,p,N',R',C',X,Y,Syn.shift] using

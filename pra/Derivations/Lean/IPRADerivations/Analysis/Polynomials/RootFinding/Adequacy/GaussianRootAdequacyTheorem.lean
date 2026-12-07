@@ -75,9 +75,7 @@ theorem estimates_at_stage (step a : PR 3) (point : PR 2) (N Z t x : PTm n)
 theorem all_stage_estimates (step a : PR 3) (point : PR 2) (N Z x : PTm n)
     (h : Γ ⊢[PRAAx] inputContract step a point N Z x) : Γ ⊢[PRAAx]
     .all (stageEstimates step a point (Syn.shift N) (Syn.shift Z) (var 0) (Syn.shift x)) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] inputContract step a point (Syn.shift N) (Syn.shift Z) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRootAdequacy.subst_inputContract,Syn.shift] using h.shift
+  ipra_enter with [hs := h] using [GaussianRootAdequacy.subst_inputContract]
   exact estimates_at_stage step a point (Syn.shift N) (Syn.shift Z) (var 0) (Syn.shift x) hs
 
 theorem all_forward_stages (step a : PR 3) (point : PR 2) (N Z x : PTm n)

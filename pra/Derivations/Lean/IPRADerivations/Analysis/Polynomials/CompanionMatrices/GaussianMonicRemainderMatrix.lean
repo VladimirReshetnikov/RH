@@ -36,7 +36,7 @@ private theorem initial_coordinates (F H m a c N x : PTm n)
     (hH : Γ ⊢[PRAAx] rowShape H (succ N) a) : Γ ⊢[PRAAx]
     stageCoordinates F (remainder F H m a c N) m (width a c (succ N)) c x (succ N)
       (values H (succ N) x) zero := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [mm := hm, ff := hF, hh := hH] using [subst_rowShape, ConciseIPRA.PTm.subst_succ]
   let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
   let F' := Syn.shift F
   let H' := Syn.shift H
@@ -47,11 +47,6 @@ private theorem initial_coordinates (F H m a c N x : PTm n)
   let x' := Syn.shift x
   let R := remainder F' H' m' a' c' N'
   let d := width a' c' (succ N')
-  have mm : Δ ⊢[PRAAx] le one m' := by simpa [Δ,m',Fm.shift,Syn.shift] using hm.shift.wk
-  have ff : Δ ⊢[PRAAx] rowShape F' m' c' := by
-    simpa only [Δ,F',m',c',Fm.shift,Syn.shift,subst_rowShape] using hF.shift.wk
-  have hh : Δ ⊢[PRAAx] rowShape H' (succ N') a' := by
-    simpa only [Δ,H',N',a',Fm.shift,Syn.shift,subst_rowShape,ConciseIPRA.PTm.subst_succ] using hH.shift.wk
   have first := GaussianPolynomialMonicCompanion.values_congr (stage_zero (Γ := Δ) F' R m' d c')
     (.eqRefl m') (.eqRefl x')
   have e := (entry_congr first (.eqRefl (var 0))).eqTrans

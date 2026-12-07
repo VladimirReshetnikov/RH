@@ -178,17 +178,14 @@ private theorem integral_sign (p m w : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
 private theorem integral_word_product (p A m w : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] integralMatrix p A m) : Γ ⊢[PRAAx] integral p (rawProduct A m w) := by
   apply integral_product factorBody p (factorData A m w) m hp
-  refine .allI (.impI ?_)
+  ipra_enter [hj] with [h' := h] using [subst_integralMatrix]
   let p' := Syn.shift p
   let A' := Syn.shift A
   let m' := Syn.shift m
   let w' := Syn.shift w
   let j : PTm (n+1) := var 0
   let Δ := lt j m' :: Γ.map Fm.shift
-  have hj : Δ ⊢[PRAAx] lt j m' := Prf.hyp0
   have hi := digit_bound m' w' j hj
-  have h' : Δ ⊢[PRAAx] integralMatrix p' A' m' := by
-    simpa only [Δ,p',A',m',Fm.shift,subst_integralMatrix,Syn.shift] using h.shift.wk
   have e := integral_congr p' (factor_body_at A' m' w' j) (integral_cell p' A' m' _ _ h' hi hj)
   simpa only [Δ,p',A',m',w',j,Syn.shift,GaussianScalarDeterminant.subst_factorData] using e
 
@@ -197,17 +194,14 @@ denominator, so the determinant has one as well, including at zero. -/
 theorem determinant_integral (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] integralMatrix p A m) : Γ ⊢[PRAAx] integral p (determinant A m) := by
   apply integral_sum signedBody p (pairT A m) (count m) hp
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hp' := hp, h' := h] using [AnalyticNumberTheory.Fermat.subst_prime,
+    subst_integralMatrix]
   let p' := Syn.shift p
   let A' := Syn.shift A
   let m' := Syn.shift m
   let j : PTm (n+1) := var 0
   let w := GaussianPolynomialDeterminant.wordCode m' j
   let Δ := lt j (Syn.shift (count m)) :: Γ.map Fm.shift
-  have hp' : Δ ⊢[PRAAx] prime p' := by
-    simpa only [Δ,p',Fm.shift,AnalyticNumberTheory.Fermat.subst_prime,Syn.shift] using hp.shift.wk
-  have h' : Δ ⊢[PRAAx] integralMatrix p' A' m' := by
-    simpa only [Δ,p',A',m',Fm.shift,subst_integralMatrix,Syn.shift] using h.shift.wk
   have sg := integral_sign p' m' w hp'
   have D := integral_word_product p' A' m' w hp' h'
   have e := integral_congr p' (signed_body_at A' m' j) (integral_multiply p' _ _ hp' sg D)

@@ -54,12 +54,9 @@ theorem frozen_rate (map : RationalMap) (f : PR 2) (s k x M R : PTm n)
     (hf : Γ ⊢[PRAAx] source f x M R) (hk : Γ ⊢[PRAAx] le (clock map s M R) k) :
     Γ ⊢[PRAAx] independentRate (nameF map f) map.evaluator (data x M R) (frozenData map f k x M R)
       one (unit s) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h := hf, late := hk]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  have h : Δ ⊢[PRAAx] source f (sh x) (sh M) (sh R) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift.shift
-  have late : Δ ⊢[PRAAx] le (clock map (sh s) (sh M) (sh R)) (sh k) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hk.shift.shift
   simpa only [independentRate,subst_data,subst_frozenData,GaussianCoefficientNameBounds.subst_unit,
     one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift,sh,Δ] using
     frozen_observations map f (var 1) (var 0) (sh s) (sh k) (sh x) (sh M) (sh R) h late
@@ -71,14 +68,13 @@ theorem equal_of_rational_agreement (map other : RationalMap) (sameDemand : map.
     (f : PR 2) (x M R : PTm n) (hf : Γ ⊢[PRAAx] source f x M R) :
     Γ ⊢[PRAAx] crossEquivalent (nameF map f) (nameF other f) (data x M R) (data x M R) := by
   apply diagonal_to_cross _ _ _ _ (name_regular map f x M R hf) (name_regular other f x M R hf)
-  refine .allI ?_
+  ipra_enter with [hs := hf]
   let Δ := Γ.map Fm.shift
   let s := Syn.shift x
   let A := Syn.shift M
   let B := Syn.shift R
   let p : PTm (n+1) := var 0
   let k := clock map p A B
-  have hs : Δ ⊢[PRAAx] source f s A B := by simpa [Δ,s,A,B,Fm.shift,Syn.shift] using hf.shift
   have otherClock : clock other p A B = k := by simp [k,clock,demandBody,sameDemand]
   have same := agree (ap2 f k s) B (two*A) (late_certificate f s k A B hs (clock_margin map p A B))
   have obs := diagonal_at _ _ _ _ (succ p) (cross_to_diagonal _ _ _ _ same)

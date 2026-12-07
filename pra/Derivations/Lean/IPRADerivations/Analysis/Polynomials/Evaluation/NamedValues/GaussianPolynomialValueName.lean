@@ -149,9 +149,7 @@ theorem normalized_zero_value_at (a : PR 3) (point : PR 2) (N U x k : PTm n)
 
 theorem normalized_zero_to_value_zero (a : PR 3) (point : PR 2) (N U x : PTm n)
     (h : Γ ⊢[PRAAx] normalizedZero a point N U x) : Γ ⊢[PRAAx] valueZero a point N U x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] normalizedZero a point (Syn.shift N) (Syn.shift U) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRootApproximationWitness.subst_normalizedZero,Syn.shift] using h.shift
+  ipra_enter with [hs := h] using [GaussianRootApproximationWitness.subst_normalizedZero]
   exact normalized_zero_value_at a point _ _ _ (var 0) hs
 
 /-- Every original observation has the claimed residual plus an explicitly
@@ -184,17 +182,10 @@ theorem observation_from_value_zero (a : PR 3) (point : PR 2) (N U x s : PTm n)
     (hZero : Γ ⊢[PRAAx] valueZero a point N U x) : Γ ⊢[PRAAx]
     bounded (observation a point N x s) (T a N U x) (unit s) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ (T a N U x+one) (unit_positive s)
-  refine .allI ?_
-  have cn : Γ.map Fm.shift ⊢[PRAAx] CN a (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianCoefficientNameBounds.subst_CN,Syn.shift] using hCN.shift
-  have pc : Γ.map Fm.shift ⊢[PRAAx] pointCN point (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianEuclideanDistanceName.subst_pointCN,Syn.shift] using hPoint.shift
-  have bounds : Γ.map Fm.shift ⊢[PRAAx] pointBounds point (Syn.shift U) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRootApproximationWitness.subst_pointBounds,Syn.shift] using hBounds.shift
-  have u : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift U) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hU.shift
-  have hz : Γ.map Fm.shift ⊢[PRAAx] valueZero a point (Syn.shift N) (Syn.shift U) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_valueZero,Syn.shift] using hZero.shift
+  ipra_enter with [cn := hCN, pc := hPoint, bounds := hBounds, u := hU,
+    hz := hZero] using [GaussianCoefficientNameBounds.subst_CN, GaussianEuclideanDistanceName.subst_pointCN,
+    GaussianRootApproximationWitness.subst_pointBounds, subst_le, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, subst_valueZero]
   simpa only [Syn.shift,subst_observation,GaussianRootApproximationWitness.subst_T,subst_unit,
     PTm.subst_add,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     observation_slack_at a point (Syn.shift N) (Syn.shift U) (Syn.shift x) (Syn.shift s) (var 0) cn pc bounds u hz
@@ -203,17 +194,10 @@ theorem value_zero_to_normalized_zero (a : PR 3) (point : PR 2) (N U x : PTm n)
     (hCN : Γ ⊢[PRAAx] CN a N x) (hPoint : Γ ⊢[PRAAx] pointCN point x)
     (hBounds : Γ ⊢[PRAAx] pointBounds point U x) (hU : Γ ⊢[PRAAx] le one U)
     (hZero : Γ ⊢[PRAAx] valueZero a point N U x) : Γ ⊢[PRAAx] normalizedZero a point N U x := by
-  refine .allI ?_
-  have cn : Γ.map Fm.shift ⊢[PRAAx] CN a (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianCoefficientNameBounds.subst_CN,Syn.shift] using hCN.shift
-  have pc : Γ.map Fm.shift ⊢[PRAAx] pointCN point (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianEuclideanDistanceName.subst_pointCN,Syn.shift] using hPoint.shift
-  have bounds : Γ.map Fm.shift ⊢[PRAAx] pointBounds point (Syn.shift U) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRootApproximationWitness.subst_pointBounds,Syn.shift] using hBounds.shift
-  have u : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift U) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hU.shift
-  have hz : Γ.map Fm.shift ⊢[PRAAx] valueZero a point (Syn.shift N) (Syn.shift U) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_valueZero,Syn.shift] using hZero.shift
+  ipra_enter with [cn := hCN, pc := hPoint, bounds := hBounds, u := hU,
+    hz := hZero] using [GaussianCoefficientNameBounds.subst_CN, GaussianEuclideanDistanceName.subst_pointCN,
+    GaussianRootApproximationWitness.subst_pointBounds, subst_le, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, subst_valueZero]
   exact observation_from_value_zero a point _ _ _ (var 0) cn pc bounds u hz
 
 theorem zero_iff (a : PR 3) (point : PR 2) (N U x : PTm n)
@@ -251,16 +235,10 @@ theorem name_fast (a : PR 3) (point : PR 2) (N U x : PTm n)
     (hCN : Γ ⊢[PRAAx] CN a N x) (hPoint : Γ ⊢[PRAAx] pointCN point x)
     (hBounds : Γ ⊢[PRAAx] pointBounds point U x) (hU : Γ ⊢[PRAAx] le one U) : Γ ⊢[PRAAx]
     pointCN (nameF a point) (nameData N U x) := by
-  refine .allI (.allI ?_)
-  have cn : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] CN a (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianCoefficientNameBounds.subst_CN,Syn.shift] using hCN.shift.shift
-  have pc : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN point (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianEuclideanDistanceName.subst_pointCN,Syn.shift] using hPoint.shift.shift
-  have bounds : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      pointBounds point (Syn.shift (Syn.shift U)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianRootApproximationWitness.subst_pointBounds,Syn.shift] using hBounds.shift.shift
-  have u : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift U)) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hU.shift.shift
+  ipra_enter with [cn := hCN, pc := hPoint, bounds := hBounds,
+    u := hU] using [GaussianCoefficientNameBounds.subst_CN, GaussianEuclideanDistanceName.subst_pointCN,
+    GaussianRootApproximationWitness.subst_pointBounds, subst_le, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero]
   simpa only [Syn.shift,subst_nameData,GaussianEuclideanPointDistance.unit,GaussianCoefficientNameBounds.unit] using
     distance_congr (name_at a point (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift U)) (Syn.shift (Syn.shift x)) (var 1)).eqSymm
       (name_at a point (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift U)) (Syn.shift (Syn.shift x)) (var 0)).eqSymm
@@ -287,9 +265,7 @@ theorem name_zero_to_value_zero (a : PR 3) (point : PR 2) (N U x : PTm n)
 
 theorem value_zero_to_name_zero (a : PR 3) (point : PR 2) (N U x : PTm n)
     (h : Γ ⊢[PRAAx] valueZero a point N U x) : Γ ⊢[PRAAx] nameZero a point N U x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] valueZero a point (Syn.shift N) (Syn.shift U) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_valueZero,Syn.shift] using h.shift
+  ipra_enter with [hs := h] using [subst_valueZero]
   simpa only [Syn.shift,subst_nameData] using
     GaussianRationalReciprocal.bound_congr (name_at a point (Syn.shift N) (Syn.shift U) (Syn.shift x) (var 0)).eqSymm
       (.eqRefl _) (.eqRefl _) (value_zero_at a point _ _ _ (var 0) hs)

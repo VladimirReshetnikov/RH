@@ -82,9 +82,8 @@ private theorem embed_delta (s j : PTm n) : Γ ⊢[PRAAx]
 theorem unit_embedding (N s : PTm n) : Γ ⊢[PRAAx]
     coefficients (unit N s) N ≐ GaussianRationalProperSpanWitness.unit N s := by
   apply sequence_equal coefficientBody GaussianRationalProperSpanWitness.unitBody N (unit N s) s
-  refine .allI (.impI ?_)
+  ipra_enter [hr]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
   have h : Δ ⊢[PRAAx] embed (inst2 unitBody (var 0) (Syn.shift s)) ≐
       inst2 GaussianRationalProperSpanWitness.unitBody (var 0) (Syn.shift s) := embed_delta _ _
   have entry := sequence_decode unitBody (x := Syn.shift s) hr

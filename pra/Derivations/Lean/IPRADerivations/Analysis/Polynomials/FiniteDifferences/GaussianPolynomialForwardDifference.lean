@@ -170,10 +170,8 @@ private theorem padded_head_zero (C N h : PTm n) (hC : Γ ⊢[PRAAx] length C �
 
 private theorem padded_zero_prefix (C N h : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N) :
     Γ ⊢[PRAAx] zeroPrefix (padded C N h) one := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hc := hC]
   let Δ := lt (var 0) one :: Γ.map Fm.shift
-  have hc : Δ ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hC.shift.wk
   have atZero : Δ ⊢[PRAAx] (var 0 : PTm (n+1)) ≐ zero :=
     le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0) (zero_le _)
   have e := (entry_congr (.eqRefl (padded (Syn.shift C) (Syn.shift N) (Syn.shift h))) atZero).eqTrans

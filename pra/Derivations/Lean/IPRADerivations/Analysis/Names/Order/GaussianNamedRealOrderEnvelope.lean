@@ -52,7 +52,7 @@ theorem independent_slack (f g : PR 2) (x y K p q s : PTm n)
 theorem order_from_envelope (f g : PR 2) (x y K : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y) (h : Γ ⊢[PRAAx] envelope f g x y K) :
     Γ ⊢[PRAAx] realOrder f g x y := by
-  refine .allI (.allI ?_)
+  ipra_enter with [u := hf, v := hg, c := h]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let p : PTm (n+2) := var 1
@@ -60,10 +60,6 @@ theorem order_from_envelope (f g : PR 2) (x y K : PTm n)
   let a := fstT (ap2 f p (sh x))
   let b := fstT (ap2 g q (sh y))
   let s := precision a b (unit p*unit q) (sh K+two)
-  have u : Δ ⊢[PRAAx] pointCN f (sh x) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hf.shift.shift
-  have v : Δ ⊢[PRAAx] pointCN g (sh y) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hg.shift.shift
-  have c : Δ ⊢[PRAAx] envelope f g (sh x) (sh y) (sh K) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.shift
   exact remove_upper_slack a b (unit p+unit q) (unit p*unit q) (sh K+two)
     (independent_slack f g (sh x) (sh y) (sh K) p q s u v c)
 

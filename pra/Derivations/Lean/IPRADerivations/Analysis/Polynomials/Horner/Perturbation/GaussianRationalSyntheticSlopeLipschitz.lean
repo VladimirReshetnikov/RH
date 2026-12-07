@@ -102,18 +102,10 @@ private theorem coefficients_rate (C t s N U A E : PTm n)
     (ht : Γ ⊢[PRAAx] bounded t U one) (hs : Γ ⊢[PRAAx] bounded s U one)
     (hE : Γ ⊢[PRAAx] le one E) (hd : Γ ⊢[PRAAx] distanceBounded t s A E) :
     Γ ⊢[PRAAx] coefficientErrors (paddedQuotient C t N) (paddedQuotient C s N) N (valueGain C U*A) E := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [ls := hLen, us := hU, ts := ht, ss := hs, es := hE, ds := hd] using [one]
   let sh (x : PTm n) := Syn.shift x
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh N) :: Γ.map Fm.shift
-  have ls : Δ ⊢[PRAAx] length (sh C) ≐ succ (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hLen.shift.wk
-  have us : Δ ⊢[PRAAx] le one (sh U) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hU.shift.wk
-  have ts : Δ ⊢[PRAAx] bounded (sh t) (sh U) one := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using ht.shift.wk
-  have ss : Δ ⊢[PRAAx] bounded (sh s) (sh U) one := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hs.shift.wk
-  have es : Δ ⊢[PRAAx] le one (sh E) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hE.shift.wk
-  have ds : Δ ⊢[PRAAx] distanceBounded (sh t) (sh s) (sh A) (sh E) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hd.shift.wk
-  have hi : Δ ⊢[PRAAx] lt i (sh N) := Prf.hyp0
   have hk : Δ ⊢[PRAAx] le (succ i) (length (sh C)) :=
     le_trans hi (le_congr (.eqRefl _) ls.eqSymm (le_succ_self (sh N)))
   have pre := prefix_rate (sh C) (sh t) (sh s) (sh U) (sh A) (sh E) (succ i) us ts ss es ds hk

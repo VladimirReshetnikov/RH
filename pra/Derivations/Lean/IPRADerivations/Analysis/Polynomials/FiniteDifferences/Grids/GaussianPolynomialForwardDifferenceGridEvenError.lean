@@ -44,18 +44,10 @@ theorem combined_rows (V W X Y a b K J N A C B : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (ha : Γ ⊢[PRAAx] bounded a K one) (hb : Γ ⊢[PRAAx] bounded b J one)
     (hV : Γ ⊢[PRAAx] rowBound V X N A B) (hW : Γ ⊢[PRAAx] rowBound W Y N C B) :
     Γ ⊢[PRAAx] rowBound (combined V W a b N) (combined X Y a b N) N (K*A+J*C) B := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [bound := hB, a' := ha, b' := hb, v' := hV, w' := hW] using [one]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh N) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (sh N) := Prf.hyp0
-  have bound : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,i,sh,Fm.shift,Syn.shift,one] using hB.shift.wk
-  have a' : Δ ⊢[PRAAx] bounded (sh a) (sh K) one := by simpa [Δ,i,sh,Fm.shift,Syn.shift,one] using ha.shift.wk
-  have b' : Δ ⊢[PRAAx] bounded (sh b) (sh J) one := by simpa [Δ,i,sh,Fm.shift,Syn.shift,one] using hb.shift.wk
-  have v' : Δ ⊢[PRAAx] rowBound (sh V) (sh X) (sh N) (sh A) (sh B) := by
-    simpa [Δ,i,sh,Fm.shift,Syn.shift] using hV.shift.wk
-  have w' : Δ ⊢[PRAAx] rowBound (sh W) (sh Y) (sh N) (sh C) (sh B) := by
-    simpa [Δ,i,sh,Fm.shift,Syn.shift] using hW.shift.wk
   have left := GaussianNamedDifferenceQuotient.scale_distance _ _ _ _ _ _ bound a'
     (row_at (sh V) (sh X) (sh N) (sh A) (sh B) i v' hi)
   have right := GaussianNamedDifferenceQuotient.scale_distance _ _ _ _ _ _ bound b'
@@ -103,9 +95,8 @@ theorem observed_double_congr {V W P Q e h : PTm n}
 
 theorem reflexive_rows (V L D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] rowBound V V L zero D := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [pos := hD] using [one]
   let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
-  have pos : Δ ⊢[PRAAx] le one (Syn.shift D) := by simpa [Δ,Fm.shift,Syn.shift,one] using hD.shift.wk
   simpa [Δ,rowBound,Syn.shift] using
     GaussianRationalPowerDifference.distance_refl_zero (entry (Syn.shift V) (var 0)) (Syn.shift D) pos
 

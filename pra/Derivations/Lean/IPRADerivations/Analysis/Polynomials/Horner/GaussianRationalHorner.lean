@@ -393,10 +393,8 @@ theorem normalized_coefficients_represent (R N D : PTm n) (hD : Γ ⊢[PRAAx] le
       (scaledCoefficients R N D) (pw D N) := by
   simp only [coefficientRepresentations,Syn.shift,GaussianRationalRootProduct.subst_rationalCoefficients,
     subst_scaledCoefficients,subst_ap2]
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [d := hD] using [subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let Δ := lt (var 0) (length (scaledCoefficients (Syn.shift R) (Syn.shift N) (Syn.shift D))) :: Γ.map Fm.shift
-  have d : Δ ⊢[PRAAx] le one (Syn.shift D) := by
-    simpa only [Δ,Fm.shift,subst_le,Syn.shift,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hD.shift.wk
   have index : Δ ⊢[PRAAx] le (var 0) (Syn.shift N) :=
     (succ_monus_succ _ _).eqSymm.eqTrans
       (lt_congr (.eqRefl _) (scaled_coefficients_length _ _ _) Prf.hyp0)

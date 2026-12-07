@@ -94,11 +94,9 @@ theorem observed_distance (f : PR 2) (t : PTm 2) (p q N x : PTm n)
 
 theorem regular (f : PR 2) (t : PTm 2) (N x : PTm n)
     (h : Γ ⊢[PRAAx] regularRows f t N x) : Γ ⊢[PRAAx] pointCN (nameF f t) (data N x) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] regularRows f t (sh N) (sh x) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.shift
   simpa only [pointCN,Syn.shift,sh,subst_data,GaussianEuclideanPointDistance.unit,unit] using observed_distance f t (var 1) (var 0) (sh N) (sh x) hs
 
 theorem actual_regular_family_sum_closed (f : PR 2) (t : PTm 2) :

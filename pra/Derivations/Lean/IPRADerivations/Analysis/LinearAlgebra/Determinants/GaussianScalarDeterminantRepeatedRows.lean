@@ -156,17 +156,15 @@ theorem equal_rows_symm {A m i j : PTm n} (h : Γ ⊢[PRAAx] equalRows A m i j) 
 private theorem equal_rows_resize {A m d i j : PTm n}
     (dim : Γ ⊢[PRAAx] m ≐ d) (h : Γ ⊢[PRAAx] equalRows A m i j) :
     Γ ⊢[PRAAx] equalRows A d i j := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [read := h] using [subst_equalRows]
   let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-  have read : Δ ⊢[PRAAx] equalRows (Syn.shift A) (Syn.shift m) (Syn.shift i) (Syn.shift j) := by
-    simpa only [Fm.shift, Syn.shift, subst_equalRows] using h.shift.wk
   exact equal_rows_at _ _ _ _ _ read (lt_congr (.eqRefl _) (Order.shift_eq dim).wk.eqSymm Prf.hyp0)
 
 private theorem swapped_last_repeats (A last i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i j) (hj : Γ ⊢[PRAAx] lt j (succ last))
     (h : Γ ⊢[PRAAx] equalRows A (succ last) i j) :
     Γ ⊢[PRAAx] repeatedLastRow (swapTable A (succ last) j last) last i := by
-  refine .allI (.impI ?_)
+  ipra_enter [cc] with [read := h] using [PTm.subst_succ, subst_equalRows]
   let a := Syn.shift A
   let l := Syn.shift last
   let r := Syn.shift i
@@ -177,10 +175,7 @@ private theorem swapped_last_repeats (A last i j : PTm n)
   have ss : Δ ⊢[PRAAx] lt s (succ l) := by
     simpa only [Δ, s, l, Syn.shift, PTm.subst_succ] using (Order.shift_lt hj).wk
   have ll : Δ ⊢[PRAAx] lt l (succ l) := le_refl _
-  have cc : Δ ⊢[PRAAx] lt c (succ l) := Prf.hyp0
   have rl : Δ ⊢[PRAAx] lt r l := lt_of_lt_of_le rr ((succ_monus_succ _ _).eqSymm.eqTrans ss)
-  have read : Δ ⊢[PRAAx] equalRows a (succ l) r s := by
-    simpa only [a, l, r, s, Fm.shift, Syn.shift, PTm.subst_succ, subst_equalRows] using h.shift.wk
   have swappedLast := normalized_read_value
     ((swap_cell a (succ l) s l l c ss ll ll cc).eqTrans
       (recode_congr (cell_congr (.eqRefl _) (swap_index_right s l) (.eqRefl _))))

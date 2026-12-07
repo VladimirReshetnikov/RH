@@ -95,9 +95,8 @@ theorem error_step (A B m L w R E j : PTm n)
     (hf : Γ ⊢[PRAAx] factorDifferences A B m L w E)
     (ih : Γ ⊢[PRAAx] errorLaw A B m L w R E j) :
     Γ ⊢[PRAAx] errorLaw A B m L w R E (succ j) := by
-  refine .impI ?_
+  ipra_enter [hJ]
   let Δ := le (succ j) m :: Γ
-  have hJ : Δ ⊢[PRAAx] lt j m := Prf.hyp0
   have hJ' : Δ ⊢[PRAAx] le j m := le_of_lt hJ
   have hd := factor_difference_at A B m L w E j hf.wk hJ
   have he := GaussianRationalL1.nonnegative_of_lower _ _ (coefficient_numerator_nonnegative _) hd

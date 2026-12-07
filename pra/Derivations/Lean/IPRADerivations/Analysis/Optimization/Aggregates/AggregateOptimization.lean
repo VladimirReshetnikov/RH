@@ -831,11 +831,9 @@ theorem negate_evaluator_at (f : PR 3) (q p x : PTm n) :
 theorem negate_map_contract (f : PR 3) (d A B x : PTm n)
     (hmap : Γ ⊢[PRAAx] mapContract f d A B x) :
     Γ ⊢[PRAAx] mapContract (negateEvaluator f) d A B x := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [mapping := hmap]
   let Δ := pointRadius (argument 0 (var 0)) (argument 1 (var 0)) (Syn.shift d)
     (argument 4 (var 0)) (argument 5 (var 0)) :: Γ.map Fm.shift
-  have mapping : Δ ⊢[PRAAx] mapContract f (Syn.shift d) (Syn.shift A) (Syn.shift B) (Syn.shift x) := by
-    simpa [Δ, Fm.shift, Syn.shift] using hmap.shift.wk
   have original := mapContract_at f (Syn.shift d) (Syn.shift A) (Syn.shift B) (Syn.shift x)
     (argument 0 (var 0)) (argument 1 (var 0)) (argument 2 (var 0)) (argument 3 (var 0))
     (argument 4 (var 0)) (argument 5 (var 0)) mapping Prf.hyp0

@@ -63,14 +63,10 @@ theorem interleave (f g h k : PR 2) (x y u v : PTm n)
   apply equivalent_of_envelope _ _ _ _ (num 27)
     (name_regular _ _ _ _ (add_fast _ _ _ _ hf hg) (add_fast _ _ _ _ hh hk))
     (add_fast _ _ _ _ (name_regular _ _ _ _ hf hh) (name_regular _ _ _ _ hg hk))
-  refine .allI ?_
+  ipra_enter with [fs := hf, gs := hg, hs := hh, ks := hk]
   let Δ := Γ.map Fm.shift
   let sh (t : PTm n) := Syn.shift t
   let p : PTm (n+1) := var 0
-  have fs : Δ ⊢[PRAAx] pointCN f (sh x) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift
-  have gs : Δ ⊢[PRAAx] pointCN g (sh y) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hg.shift
-  have hs : Δ ⊢[PRAAx] pointCN h (sh u) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hh.shift
-  have ks : Δ ⊢[PRAAx] pointCN k (sh v) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hk.shift
   have both := through_identity _ _ _ _ _ _ _ (unit_positive p)
     (difference_of_sums_at f g h k p (sh x) (sh y) (sh u) (sh v) fs gs hs ks)
     (sum_of_differences_at f g h k p (sh x) (sh y) (sh u) (sh v) fs gs hs ks)
@@ -87,11 +83,10 @@ theorem constant_difference (a b c : PTm n) (hc : Γ ⊢[PRAAx] qsub a b ≐ c) 
     Γ ⊢[PRAAx] crossEquivalent (Diff constantF constantF) constantF (dd a b) c := by
   apply equivalent_of_envelope _ _ _ _ (num 6)
     (name_regular _ _ _ _ (constant_regular _) (constant_regular _)) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [eq := hc]
   let Δ := Γ.map Fm.shift
   let sh (t : PTm n) := Syn.shift t
   let p : PTm (n+1) := var 0
-  have eq : Δ ⊢[PRAAx] qsub (sh a) (sh b) ≐ sh c := by simpa [Δ,sh,Fm.shift,Syn.shift] using hc.shift
   have read := (GaussianRationalSyntheticDivision.qsub_congr (constant_at p (sh a)) (constant_at p (sh b))).eqTrans
     (eq.eqTrans (constant_at p (sh c)).eqSymm)
   simpa only [Δ,sh,p,Syn.shift,GaussianNamedDifference.subst_data,PTm.subst_num] using

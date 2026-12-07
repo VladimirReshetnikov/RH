@@ -44,11 +44,9 @@ private theorem derived_sample_bound (F G : PR 2) (x y M A N p : PTm n) (hN : Γ
 theorem sample_bound_of_rate (F G : PR 2) (x y M A N : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hM : Γ ⊢[PRAAx] sampleBound G y M) (hr : Γ ⊢[PRAAx] independentRate F G x y A N) :
     Γ ⊢[PRAAx] sampleBound F x (M+A+two) := by
-  refine .allI ?_
+  ipra_enter with [hn := hN, hm := hM] using [one]
   let Δ := Γ.map Fm.shift
   let sh (u : PTm n) := Syn.shift u
-  have hn : Δ ⊢[PRAAx] le one (sh N) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hN.shift
-  have hm : Δ ⊢[PRAAx] sampleBound G (sh y) (sh M) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hM.shift
   have hh : Δ ⊢[PRAAx] independentRate F G (sh x) (sh y) (sh A) (sh N) :=
     by simpa [Δ,sh,Fm.shift,Syn.shift] using hr.shift
   simpa only [sampleBound,Δ,sh,Syn.shift,PTm.subst_add,two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using

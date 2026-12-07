@@ -79,13 +79,9 @@ private theorem tail_sum (P A D r j : PTm n)
       GaussianRationalMatrixFiniteSums.deltaSum tailBody (pred D) r (pairT A j) := by
   unfold GaussianRationalMatrixFiniteSums.deltaSum
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [tailRange] with [size := hD, row := hr] using [Fm.subst_eq, PTm.subst_pred,
+    ConciseIPRA.PTm.subst_succ, subst_lt]
   let Δ := lt (var 0) (pred (Syn.shift D)) :: Γ.map Fm.shift
-  have size : Δ ⊢[PRAAx] Syn.shift D ≐ succ (pred (Syn.shift D)) := by
-    simpa only [Fm.shift,Fm.subst_eq,Syn.shift,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hD.shift.wk
-  have row : Δ ⊢[PRAAx] lt (Syn.shift r) (Syn.shift D) := by
-    simpa only [Fm.shift,Syn.shift,subst_lt] using hr.shift.wk
-  have tailRange : Δ ⊢[PRAAx] lt (var 0) (pred (Syn.shift D)) := Prf.hyp0
   have range : Δ ⊢[PRAAx] lt (succ (var 0)) (Syn.shift D) :=
     lt_congr (.eqRefl _) size.eqSymm ((succ_monus_succ _ _).eqTrans tailRange)
   have e := (scalar_body_at (Γ := Δ) (scalarCompanion (Syn.shift P) (Syn.shift D))

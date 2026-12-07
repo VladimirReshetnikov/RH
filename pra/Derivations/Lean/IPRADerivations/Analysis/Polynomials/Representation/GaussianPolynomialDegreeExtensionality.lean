@@ -74,9 +74,7 @@ theorem padding_raw_diagonal (a : PR 3) (f : PR 2) (N P x y : PTm n)
     (hNP : Γ ⊢[PRAAx] le N P) : Γ ⊢[PRAAx]
     GaussianValueNormalizerExtensionality.rawDiagonal (observationF a f) (observationF (extensionF a) f)
       (observationData N x y) (observationData P (data N x) y) zero := by
-  refine .allI ?_
-  have hn : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift N) (Syn.shift P) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hNP.shift
+  ipra_enter with [hn := hNP] using [subst_le]
   simpa only [Syn.shift,GaussianGeneralPolynomialEvaluation.subst_observationData,
     GaussianPolynomialDegreePadding.subst_data,ConciseIPRA.PTm.subst_zero] using
     GaussianRationalDistanceOrder.distance_congr (.eqRefl _)

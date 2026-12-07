@@ -52,10 +52,8 @@ private theorem original_observations (f : PR 2) (p q x A : PTm n) (hf : Γ ⊢[
 
 theorem original_cross (f : PR 2) (x A : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) :
     Γ ⊢[PRAAx] crossEquivalent f (retimedF f) x (retimedData x A) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := hf]
   let sh (a : PTm n) := Syn.shift (Syn.shift a)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN f (sh x) := by
-    simpa [Fm.shift,Syn.shift,sh] using hf.shift.shift
   simpa only [crossEquivalent,subst_retimedData,Syn.shift,sh] using
     original_observations f (var 1) (var 0) (sh x) (sh A) hs
 

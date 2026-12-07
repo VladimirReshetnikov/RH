@@ -148,9 +148,7 @@ theorem inverse_error_at (P Q I J : PR 2) (x y u v A B D N p q : PTm n)
     distanceBounded (ap2 I p u) (ap2 J q v) (rateNumerator (A*A*D) (B*B*N) p q) (rateDenominator (B*B*N) p q) := by
   have n : Γ ⊢[PRAAx] le one (B*B*N) := positive_product _ _ (positive_product _ _ h.andE₁ h.andE₁) h.andE₂.andE₁
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ (auxiliaryCost P Q I J x y u v A+two) (denominator_positive _ p q n)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input P Q I J (Syn.shift x) (Syn.shift y) (Syn.shift u) (Syn.shift v)
-      (Syn.shift A) (Syn.shift B) (Syn.shift D) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianRationalSlackRemoval.allSlack,GaussianRationalMetric.subst_qsub,subst_ap2,subst_rateNumerator,
     subst_rateDenominator,PTm.subst_mul,PTm.subst_add,subst_auxiliaryCost,Syn.shift,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
@@ -160,10 +158,7 @@ theorem inverse_error_at (P Q I J : PR 2) (x y u v A B D N p q : PTm n)
 theorem inverse_rate (P Q I J : PR 2) (x y u v A B D N : PTm n)
     (h : Γ ⊢[PRAAx] input P Q I J x y u v A B D N) : Γ ⊢[PRAAx]
     independentRate I J u v (A*A*D) (B*B*N) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] input P Q I J (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift y))
-      (Syn.shift (Syn.shift u)) (Syn.shift (Syn.shift v)) (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift B))
-      (Syn.shift (Syn.shift D)) (Syn.shift (Syn.shift N)) := by simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   simpa only [independentRate,Syn.shift,PTm.subst_mul] using inverse_error_at P Q I J
     (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift y)) (Syn.shift (Syn.shift u)) (Syn.shift (Syn.shift v))
     (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift D)) (Syn.shift (Syn.shift N)) (var 1) (var 0) hs

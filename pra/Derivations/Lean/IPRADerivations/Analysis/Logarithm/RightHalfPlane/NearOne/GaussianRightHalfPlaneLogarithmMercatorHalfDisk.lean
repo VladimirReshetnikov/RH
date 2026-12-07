@@ -88,13 +88,9 @@ private theorem late_difference_at (A B D neg R C p : PTm n)
 theorem late_difference (A B D neg R C : PTm n) (h : Γ ⊢[PRAAx] source A B D neg R)
     (hl : Γ ⊢[PRAAx] lateLogBound A B D neg C) :
     Γ ⊢[PRAAx] lateRadius (F L pointF) (X (ld A B D neg) (md (offset A B D neg) R D)) C := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h' := h, l' := hl] using [subst_source, subst_lateLogBound]
   let sh (a : PTm n) := Syn.shift a
   let Δ := le (sh C) (var 0) :: Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] source (sh A) (sh B) (sh D) (sh neg) (sh R) := by
-    simpa only [Fm.shift,Syn.shift,subst_source,sh,Δ] using h.shift.wk
-  have l' : Δ ⊢[PRAAx] lateLogBound (sh A) (sh B) (sh D) (sh neg) (sh C) := by
-    simpa only [Fm.shift,Syn.shift,subst_lateLogBound,sh,Δ] using hl.shift.wk
   simpa only [lateRadius,Syn.shift,GaussianNamedDifference.subst_data,GaussianRightHalfPlaneLogarithm.subst_data,
     GaussianLocalLogarithmName.subst_data,GaussianRightHalfPlaneLogarithmOffset.subst_offset,sh,Δ] using
     late_difference_at (sh A) (sh B) (sh D) (sh neg) (sh R) (sh C) (var 0) h' l' Prf.hyp0
@@ -103,9 +99,7 @@ private theorem composition_constant_cross (w v : PTm n) (h : Γ ⊢[PRAAx] line
     Γ ⊢[PRAAx] crossEquivalent GaussianFiniteLogarithmCompositionName.constantF constantF w v := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (GaussianFiniteLogarithmCompositionName.constant_regular w) (constant_regular v)
-  refine .allI ?_
-  have h' : Γ.map Fm.shift ⊢[PRAAx] linearValue (Syn.shift w) ≐ Syn.shift v := by
-    simpa [Fm.shift,Syn.shift,linearValue] using h.shift
+  ipra_enter with [h' := h] using [linearValue]
   exact (GaussianFiniteLogarithmCompositionName.constant_at (var 0) (Syn.shift w)).eqTrans
     (h'.eqTrans (constant_at (var 0) (Syn.shift v)).eqSymm)
 

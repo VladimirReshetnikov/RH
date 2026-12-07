@@ -161,9 +161,7 @@ theorem original_zero_at (C N k t : PTm n) (h : Γ ⊢[PRAAx] input C N k) : Γ 
     (GaussianCoefficientNameBounds.unit_positive t)).iffMp recoded
 
 theorem original_zero (C N k : PTm n) (h : Γ ⊢[PRAAx] input C N k) : Γ ⊢[PRAAx] originalZero C N k := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift C) (Syn.shift N) (Syn.shift k) := by
-    simpa only [Fm.shift,subst_input,Syn.shift] using h.shift
+  ipra_enter with [hs := h] using [subst_input]
   exact original_zero_at (Syn.shift C) (Syn.shift N) (Syn.shift k) (var 0) hs
 
 theorem concrete_root (C N k : PTm n) (h : Γ ⊢[PRAAx] input C N k) : Γ ⊢[PRAAx]

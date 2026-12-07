@@ -62,10 +62,9 @@ private theorem weighted_agree (F m c x N j W V r : PTm n)
   refine (weighted_cell F m c x N j W r hr).eqTrans (?_ : Γ ⊢[PRAAx] _)
   refine Prf.eqTrans ?_ (weighted_cell F m c x N j V r hr).eqSymm
   unfold scalarDot
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hin] with [hs := h] using [subst_scalarCoefficientsAgree]
   let E := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hs : E ⊢[PRAAx] scalarCoefficientsAgree (Syn.shift W) (Syn.shift V) (Syn.shift N) := by
-    simpa only [E,Fm.shift,Syn.shift,subst_scalarCoefficientsAgree] using h.shift.wk
   have e := coefficient_at (Γ := E) (Syn.shift W) (Syn.shift V) (Syn.shift N) (var 0) hs Prf.hyp0
   have low := weighted_term_at (Γ := E) (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x)
     (Syn.shift N) (Syn.shift j) (Syn.shift W) (Syn.shift r) (var 0) (Order.shift_lt hr).wk Prf.hyp0
@@ -78,19 +77,14 @@ private theorem embedded_values_agree (P Q m w : PTm n)
     (hP : Γ ⊢[PRAAx] rowShape P m w) (hQ : Γ ⊢[PRAAx] rowShape Q m w)
     (hE : Γ ⊢[PRAAx] rowsEmbedded P Q m w) (h0 : Γ ⊢[PRAAx] w ≐ zero) : Γ ⊢[PRAAx]
     scalarCoefficientsAgree (values (embRows P m one) m atZero) (values Q m atZero) m := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [ps := hP, qs := hQ, es := hE, zs := h0] using [subst_rowShape, subst_rowsEmbedded,
+    Fm.subst_eq, ConciseIPRA.PTm.subst_zero]
   let E := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
   let P' := Syn.shift P
   let Q' := Syn.shift Q
   let m' := Syn.shift m
   let w' := Syn.shift w
   let i : PTm (n+1) := var 0
-  have hi : E ⊢[PRAAx] lt i m' := Prf.hyp0
-  have ps : E ⊢[PRAAx] rowShape P' m' w' := by simpa only [E,P',m',w',Fm.shift,Syn.shift,subst_rowShape] using hP.shift.wk
-  have qs : E ⊢[PRAAx] rowShape Q' m' w' := by simpa only [E,Q',m',w',Fm.shift,Syn.shift,subst_rowShape] using hQ.shift.wk
-  have es : E ⊢[PRAAx] rowsEmbedded P' Q' m' w' := by simpa only [E,P',Q',m',w',Fm.shift,Syn.shift,subst_rowsEmbedded] using hE.shift.wk
-  have zs : E ⊢[PRAAx] w' ≐ zero := by
-    simpa only [E,w',Fm.shift,Syn.shift,Fm.subst_eq,ConciseIPRA.PTm.subst_zero] using h0.shift.wk
   have first := RationalBivariateGaussianEmbedding.row_evaluation P' m' zero scalarZero i
     (row_shape_congr (.eqRefl _) (.eqRefl _) zs ps) hi
   have target := RationalPolynomialBuffersGaussianEmbedding.evaluation_transport

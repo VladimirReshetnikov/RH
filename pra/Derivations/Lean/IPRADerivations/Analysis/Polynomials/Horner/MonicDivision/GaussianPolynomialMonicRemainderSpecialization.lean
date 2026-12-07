@@ -32,10 +32,9 @@ theorem sequences_equal_of_entries (f g : PTm 2) (N x y : PTm n)
       entry (Syn.shift (sequence f N x)) (var 0) ≐ entry (Syn.shift (sequence g N y)) (var 0))) :
     Γ ⊢[PRAAx] sequence f N x ≐ sequence g N y := by
   apply sequence_congr_bounded f g N x y
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let i : PTm (n+1) := var 0
   let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (Syn.shift N) := Prf.hyp0
   have row : Δ ⊢[PRAAx] entry (sequence f (Syn.shift N) (Syn.shift x)) i ≐
       entry (sequence g (Syn.shift N) (Syn.shift y)) i := by
     simpa only [Δ, i, Syn.shift, Foundations.MasterCertificate.subst_sequence] using rows.allOpen.wk.impE hi

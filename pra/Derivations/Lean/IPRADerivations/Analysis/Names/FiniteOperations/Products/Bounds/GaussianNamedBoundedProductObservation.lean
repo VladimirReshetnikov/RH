@@ -45,11 +45,7 @@ theorem sample_bound_at (f g : PR 2) (p x y A B : PTm n)
 theorem sample_bounds (f g : PR 2) (x y A B : PTm n)
     (ha : Γ ⊢[PRAAx] pointBounds f A x) (hb : Γ ⊢[PRAAx] pointBounds g B y) : Γ ⊢[PRAAx]
     pointBounds (multiplyF f g) (A*B) (multiplyData f g x y) := by
-  refine .allI ?_
-  have ha' : Γ.map Fm.shift ⊢[PRAAx] pointBounds f (Syn.shift A) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using ha.shift
-  have hb' : Γ.map Fm.shift ⊢[PRAAx] pointBounds g (Syn.shift B) (Syn.shift y) := by
-    simpa [Fm.shift,Syn.shift] using hb.shift
+  ipra_enter with [ha' := ha, hb' := hb]
   simpa [pointBounds,Syn.shift] using sample_bound_at f g (var 0) (Syn.shift x) (Syn.shift y)
     (Syn.shift A) (Syn.shift B) ha' hb'
 

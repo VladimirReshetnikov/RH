@@ -46,7 +46,8 @@ private theorem weighted_identity (F m c x W r : PTm n)
   have h : Γ ⊢[PRAAx] scalarDot (GaussianMonicShiftedOrbit.orbitTable F m c x m zero)
       (column W m) m r zero ≐ deltaSum weightBody m r W := by
     unfold scalarDot deltaSum
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [kk] with [mm := hm, ff := hF] using [subst_rowShape]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let F' := Syn.shift F
     let m' := Syn.shift m
@@ -55,11 +56,7 @@ private theorem weighted_identity (F m c x W r : PTm n)
     let W' := Syn.shift W
     let r' := Syn.shift r
     let k : PTm (n+1) := var 0
-    have mm : Δ ⊢[PRAAx] le one m' := by simpa [Δ,m',Fm.shift,Syn.shift] using hm.shift.wk
-    have ff : Δ ⊢[PRAAx] rowShape F' m' c' := by
-      simpa only [Δ,F',m',c',Fm.shift,Syn.shift,subst_rowShape] using hF.shift.wk
     have rr : Δ ⊢[PRAAx] lt r' m' := (Order.shift_lt hr).wk
-    have kk : Δ ⊢[PRAAx] lt k m' := Prf.hyp0
     have e : Δ ⊢[PRAAx] orbit F' m' c' x' (zero+slot m' k) ≐ orbit F' m' c' x' (slot m' k) := by
       ipra_congr (orbit (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
         with [.eqRefl F',.eqRefl m',.eqRefl c',.eqRefl x',zero_add _]
@@ -154,7 +151,8 @@ private theorem coordinates_step (F G m a c x N W u j r : PTm n)
   let Y := weighted F m c x N (u+j) W
   have dot : Γ ⊢[PRAAx] scalarDot T V m r zero ≐ scalarDot T Y m r zero := by
     unfold scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [hs := h] using [subst_shiftedStageCoordinates]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let F' := Syn.shift F
     let G' := Syn.shift G
@@ -168,8 +166,6 @@ private theorem coordinates_step (F G m a c x N W u j r : PTm n)
     let N' := Syn.shift N
     let W' := Syn.shift W
     let Y' := weighted F' m' c' x' N' (u'+j') W'
-    have hs : Δ ⊢[PRAAx] shiftedStageCoordinates F' G' m' a' c' x' N' W' u' j' := by
-      simpa only [Δ,F',G',m',a',c',x',N',W',u',j',Fm.shift,Syn.shift,subst_shiftedStageCoordinates] using h.shift.wk
     have e := (column_lookup (Γ := Δ) (values (stage F' G' m' a' c' j') m' x') m' (var 0) Prf.hyp0).eqTrans
       (shifted_coordinates_at F' G' m' a' c' x' N' W' u' j' (var 0) hs Prf.hyp0)
     simpa only [Δ,F',G',m',a',c',x',N',W',u',j',V,V',Y,Y',Syn.shift,subst_scalarData,subst_column,
@@ -237,11 +233,8 @@ theorem literal_stage_from_coordinates (F G m a c x N W j r : PTm n)
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     entry (values (stage F G m a c j) m x) r ≐ cell (weighted F m c x N j W) r zero := by
   have initial : Γ ⊢[PRAAx] shiftedStageCoordinates F G m a c x N W zero zero := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [init := hStart] using [subst_stageCoordinates, ConciseIPRA.PTm.subst_zero]
     let E := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have init : E ⊢[PRAAx] stageCoordinates (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a)
-        (Syn.shift c) (Syn.shift x) (Syn.shift N) (Syn.shift W) zero := by
-      simpa only [E,Fm.shift,Syn.shift,subst_stageCoordinates,ConciseIPRA.PTm.subst_zero] using hStart.shift.wk
     simpa only [E,Syn.shift,ConciseIPRA.PTm.subst_zero] using
       (coordinates_at (Γ := E) _ _ _ _ _ _ _ _ zero (var 0) init Prf.hyp0).eqTrans
         (weighted_index _ _ _ _ _ _ (var 0) (zero_add zero).eqSymm)
@@ -274,7 +267,7 @@ theorem weighted_restart (F G m a c x u j r : PTm n)
   let R := stage F G m a c u
   let d := bound a c u
   have initial : Γ ⊢[PRAAx] shiftedStageCoordinates F R m d c x m (values G m x) u zero := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [mm := hm, ff := hF, gg := hG] using [subst_rowShape]
     let E := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let F' := Syn.shift F
     let G' := Syn.shift G
@@ -285,11 +278,6 @@ theorem weighted_restart (F G m a c x u j r : PTm n)
     let u' := Syn.shift u
     let R' := stage F' G' m' a' c' u'
     let d' := bound a' c' u'
-    have mm : E ⊢[PRAAx] le one m' := by simpa [E,m',Fm.shift,Syn.shift] using hm.shift.wk
-    have ff : E ⊢[PRAAx] rowShape F' m' c' := by
-      simpa only [E,F',m',c',Fm.shift,Syn.shift,subst_rowShape] using hF.shift.wk
-    have gg : E ⊢[PRAAx] rowShape G' m' a' := by
-      simpa only [E,G',m',a',Fm.shift,Syn.shift,subst_rowShape] using hG.shift.wk
     have start := GaussianPolynomialMonicCompanion.values_congr (stage_zero (Γ := E) F' R' m' d' c')
       (.eqRefl m') (.eqRefl x')
     have e := (entry_congr start (.eqRefl (var 0))).eqTrans

@@ -151,7 +151,9 @@ theorem multiply_inverse_right_at (F B b N L i j : PTm n)
   let I := rightMap B U N L N
   have selected : Γ ⊢[PRAAx] scalarDot F I N i j ≐ deltaSum rowReader N j (entry F i) := by
     unfold scalarDot deltaSum
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [hs := h] using [Fm.subst_eq, subst_transpose,
+      GaussianRationalRankNullityCriterion.subst_rank]
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     let F' := Syn.shift F
     let B' := Syn.shift B
@@ -160,9 +162,6 @@ theorem multiply_inverse_right_at (F B b N L i j : PTm n)
     let i' := Syn.shift i
     let j' := Syn.shift j
     let I' := rightMap B' (inverse B' N' L') N' L' N'
-    have hs : Δ ⊢[PRAAx] rank (transpose B' N' L') L' N' ≐ N' := by
-      simpa only [Δ,B',N',L',Fm.shift,Fm.subst_eq,Syn.shift,subst_transpose,
-        GaussianRationalRankNullityCriterion.subst_rank] using h.shift.wk
     have he := inverse_cell (Γ := Δ) B' N' L' (var 0) j' hs Prf.hyp0 (Order.shift_lt hj).wk
     have a := scalar_body_at (Γ := Δ) F' I' i' j' (var 0)
     have d := delta_body_at (Γ := Δ) rowReader j' (var 0) (entry F' i')

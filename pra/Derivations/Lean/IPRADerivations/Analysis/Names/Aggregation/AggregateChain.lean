@@ -597,11 +597,9 @@ theorem initial_bound_all (S : PR 2) (s i d x : PTm n)
 theorem support_all (S : PR 2) (s i d x : PTm n)
     (hS : Γ ⊢[PRAAx] nonempty S x) (hR : Γ ⊢[PRAAx] regular S d x)
     (hi : Γ ⊢[PRAAx] lt i (length (sample S s x))) : Γ ⊢[PRAAx] supportAll S s i d x := by
-  refine .allI ?_
+  ipra_enter with [seed := hi] using [subst_lt, Foundations.SequenceComposition.subst_length, subst_sample]
   have ne := shift_nonempty hS
   have reg := shift_regular hR
-  have seed : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift i) (length (sample S (Syn.shift s) (Syn.shift x))) := by
-    simpa only [Fm.shift, subst_lt, Foundations.SequenceComposition.subst_length, subst_sample, Syn.shift] using hi.shift
   exact support_at S (var 0) _ _ _ _ ne reg seed
 
 theorem aggregate_chain (S : PR 2) (s i d x : PTm n)

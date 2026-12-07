@@ -61,10 +61,8 @@ theorem sample_conjugate (f : PR 2) (body : PTm 2) (p r x : PTm n) : Γ ⊢[PRAA
 
 theorem rows_regular (f : PR 2) (body : PTm 2) (r x : PTm n)
     (h : Γ ⊢[PRAAx] regularRows f body r x) : Γ ⊢[PRAAx] regularRows (Conj f) body r x := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h]
   let Δ := lt (var 0) (Syn.shift r) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] regularRows f body (Syn.shift r) (Syn.shift x) := by
-    simpa [Δ,Fm.shift,Syn.shift] using h.shift.wk
   exact GaussianNameConjugation.regular f _
     (regular_at f body (Syn.shift r) (Syn.shift x) (var 0) hs Prf.hyp0)
 

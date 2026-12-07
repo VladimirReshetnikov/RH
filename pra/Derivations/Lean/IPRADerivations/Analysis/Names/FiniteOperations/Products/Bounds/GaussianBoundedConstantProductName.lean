@@ -61,9 +61,7 @@ theorem raw_regularity (f : PR 2) (s t A a x : PTm n) (h : Γ ⊢[PRAAx] input f
 
 theorem raw_name_regular (f : PR 2) (A a x : PTm n) (h : Γ ⊢[PRAAx] input f A a x) : Γ ⊢[PRAAx]
     GaussianFastValueCut.regular (rawF f) A (rawData a x) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] input f (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift a)) (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h]
   have bound := distance_congr (raw_at f (var 1) _ _).eqSymm (raw_at f (var 0) _ _).eqSymm (.eqRefl _) (.eqRefl _)
     (raw_regularity f (var 1) (var 0) _ _ _ hs)
   simpa only [GaussianFastValueCut.regular,Syn.shift,subst_rawData,unit] using bound
@@ -88,8 +86,7 @@ theorem normalized_error (f : PR 2) (p A a x : PTm n) (h : Γ ⊢[PRAAx] input f
 theorem diagonal_envelope (f : PR 2) (A a x : PTm n) (h : Γ ⊢[PRAAx] input f A a x) : Γ ⊢[PRAAx]
     GaussianValueNormalizerExtensionality.rawDiagonal (nameF f) (GaussianNameArithmetic.multiplyF constantF f)
       (data A a x) (GaussianNameArithmetic.multiplyData constantF f a x) (cost f A a x) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input f (Syn.shift A) (Syn.shift a) (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,subst_data,subst_cost,
     GaussianNameArithmetic.subst_multiplyData,sample,unit] using
       normalized_error f (var 0) (Syn.shift A) (Syn.shift a) (Syn.shift x) hs

@@ -33,15 +33,11 @@ local notation "logRadius" => GaussianCompactLogarithmBounds.radius
 theorem sum_axis (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] axisSamples f x) (hg : Γ ⊢[PRAAx] axisSamples g y) :
     Γ ⊢[PRAAx] axisSamples (addF f g) (addData x y) := by
-  refine .allI ?_
+  ipra_enter with [fs := hf, gs := hg] using [GaussianRealNameExponentialInjectivity.subst_axisSamples]
   let Δ := Γ.map Fm.shift
   let x' := Syn.shift x
   let y' := Syn.shift y
   let t : PTm (n+1) := GaussianFastValueCut.exponent two (var 0)
-  have fs : Δ ⊢[PRAAx] axisSamples f x' := by
-    simpa only [Δ,x',Fm.shift,Syn.shift,GaussianRealNameExponentialInjectivity.subst_axisSamples] using hf.shift
-  have gs : Δ ⊢[PRAAx] axisSamples g y' := by
-    simpa only [Δ,y',Fm.shift,Syn.shift,GaussianRealNameExponentialInjectivity.subst_axisSamples] using hg.shift
   have e := (GaussianNameArithmetic.add_at (Γ := Δ) f g x' y' (var 0)).eqTrans
     (GaussianExponentialReference.recode_fixed _ (GaussianRationalHorner.qadd_canonical _ _))
   have ax := RationalGaussianEmbedding.axis_congr e.eqSymm

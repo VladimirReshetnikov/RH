@@ -65,12 +65,11 @@ def scaledDeterminant (S M m L : PTm n) : PTm n := scaled (determinant M m L) (s
 ipra_subst scaledDeterminant
 
 theorem scaled_canonical (C s : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients (scaled C s) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi]
   let C' := Syn.shift C
   let s' := Syn.shift s
   let i : PTm (n + 1) := var 0
   let Δ := lt i (Foundations.SequenceComposition.length (scaled C' s')) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (Foundations.SequenceComposition.length (scaled C' s')) := Prf.hyp0
   have hbound := lt_congr (Prf.eqRefl (Γ := Δ) i) (scaled_length C' s') hi
   have result := scaled_entry_canonical (Γ := Δ) C' s' i hbound
   simpa only [Δ,i,C',s',Syn.shift,subst_scaled] using result

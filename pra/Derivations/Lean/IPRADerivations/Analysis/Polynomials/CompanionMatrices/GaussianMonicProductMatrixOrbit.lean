@@ -213,7 +213,8 @@ theorem source_product_shifted_sum (F G H m a b c x r j : PTm n)
   have d : Γ ⊢[PRAAx] succ p ≐ m := (Common.pos_of_one_le hm).eqSymm
   have left : Γ ⊢[PRAAx] scalarDot V W m r j ≐ scalarDot Z W m zero j := by
     unfold scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [mm := hm, ff := hF, gg := hG] using [subst_rowShape]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let F' := Syn.shift F
     let G' := Syn.shift G
@@ -228,11 +229,6 @@ theorem source_product_shifted_sum (F G H m a b c x r j : PTm n)
     let V' := sourceMatrix F' G' m' a' c' x'
     let W' := sourceMatrix F' H' m' b' c' x'
     let Z' := rightMap (coefficientRow (values G' m' x') m') (orbitGrid F' m' c' x' r') one m' m'
-    have mm : Δ ⊢[PRAAx] le one m' := by simpa [Δ,m',Fm.shift,Syn.shift] using hm.shift.wk
-    have ff : Δ ⊢[PRAAx] rowShape F' m' c' := by
-      simpa only [Δ,F',m',c',Fm.shift,Syn.shift,subst_rowShape] using hF.shift.wk
-    have gg : Δ ⊢[PRAAx] rowShape G' m' a' := by
-      simpa only [Δ,G',m',a',Fm.shift,Syn.shift,subst_rowShape] using hG.shift.wk
     have e := dot_left_row (Γ := Δ) F' G' m' a' c' x' r' (var 0) mm ff gg (Order.shift_lt hr).wk Prf.hyp0
     simpa only [Δ,F',G',H',m',a',b',c',x',r',j',V',W',Z',V,W,Z,A,B,Syn.shift,subst_scalarData,
       subst_sourceMatrix,subst_coefficientRow,subst_values,subst_orbitGrid,subst_rightMap,
@@ -242,7 +238,8 @@ theorem source_product_shifted_sum (F G H m a b c x r j : PTm n)
   have right : Γ ⊢[PRAAx] scalarDot A T m zero j ≐ shiftedSum F m c x j r₀ (values G m x) (values H m x) p p := by
     unfold scalarDot shiftedSum
     refine (sum_index_congr (Γ := Γ) scalarBody d.eqSymm (.eqRefl (scalarData A T zero j))).eqTrans ?_
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [mm := hm, ff := hF, hh := hH] using [subst_rowShape]
     let Δ := lt (var 0) (Syn.shift (succ p)) :: Γ.map Fm.shift
     let F' := Syn.shift F
     let G' := Syn.shift G
@@ -257,16 +254,11 @@ theorem source_product_shifted_sum (F G H m a b c x r j : PTm n)
     let A' := coefficientRow (values G' m' x') m'
     let T' := rightMap (orbitGrid F' m' c' x' r') (sourceMatrix F' H' m' b' c' x') m' m' m'
     let X' := datum F' m' c' x' j' p' (slot m' r') (values G' m' x') (values H' m' x') p'
-    have mm : Δ ⊢[PRAAx] le one m' := by simpa [Δ,m',Fm.shift,Syn.shift] using hm.shift.wk
     have dd : Δ ⊢[PRAAx] succ p' ≐ m' := (Common.pos_of_one_le mm).eqSymm
     have ii : Δ ⊢[PRAAx] lt (var 0) m' := by
       apply lt_congr (.eqRefl _) dd
       simpa only [Δ,p,p',m',Syn.shift,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using
         (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (succ p)))
-    have ff : Δ ⊢[PRAAx] rowShape F' m' c' := by
-      simpa only [Δ,F',m',c',Fm.shift,Syn.shift,subst_rowShape] using hF.shift.wk
-    have hh : Δ ⊢[PRAAx] rowShape H' m' b' := by
-      simpa only [Δ,H',m',b',Fm.shift,Syn.shift,subst_rowShape] using hH.shift.wk
     have e := (dot_right_stage (Γ := Δ) F' H' m' b' c' x' r' (var 0) j' mm ff hh
       (Order.shift_lt hr).wk ii (Order.shift_lt hj).wk).eqTrans
       (with_full_dimension F' m' c' x' j' (slot m' r') (values H' m' x') (var 0) dd)

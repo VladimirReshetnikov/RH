@@ -85,12 +85,9 @@ theorem samples_bounded (A B D neg R K : PTm n)
     (h : Γ ⊢[PRAAx] source A B D neg R) (hK : Γ ⊢[PRAAx] le D (K*A)) :
     Γ ⊢[PRAAx] sampleBound GaussianRightHalfPlaneLogarithm.nameF
       (GaussianRightHalfPlaneLogarithm.data A B D neg) (radius R K) := by
-  refine .allI ?_
+  ipra_enter with [hs := h, hm := hK] using [GaussianLogGammaEulerResidualDomain.subst_source]
   let Δ := Γ.map Fm.shift
   let s (v : PTm n) := Syn.shift v
-  have hs : Δ ⊢[PRAAx] source (s A) (s B) (s D) (s neg) (s R) := by
-    simpa only [Δ,s,Fm.shift,Syn.shift,GaussianLogGammaEulerResidualDomain.subst_source] using h.shift
-  have hm : Δ ⊢[PRAAx] le (s D) (s K*s A) := by simpa [Δ,s,Fm.shift,Syn.shift] using hK.shift
   simpa only [sampleBound,Syn.shift,s,subst_radius,GaussianRightHalfPlaneLogarithm.subst_data] using
     sample_bound (var 0) (s A) (s B) (s D) (s neg) (s R) (s K) hs hm
 

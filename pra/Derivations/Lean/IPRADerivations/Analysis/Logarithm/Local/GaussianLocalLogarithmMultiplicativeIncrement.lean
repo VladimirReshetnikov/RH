@@ -103,12 +103,9 @@ private theorem difference_bound_at (p a A I b B J c C K : PTm n)
 private theorem difference_late (a A I b B J c C K : PTm n)
     (ha : Γ ⊢[PRAAx] source a A I) (hb : Γ ⊢[PRAAx] source b B J) (hc : Γ ⊢[PRAAx] source c C K) :
     Γ ⊢[PRAAx] lateRadius (DF S L) (dd (addData (data a A I) (data b B J)) (data c C K)) zero := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [ha' := ha, hb' := hb, hc' := hc]
   let sh (v : PTm n) := Syn.shift v
   let Δ := le zero (var 0) :: Γ.map Fm.shift
-  have ha' : Δ ⊢[PRAAx] source (sh a) (sh A) (sh I) := by simpa [Δ,sh,Fm.shift,Syn.shift] using ha.shift.wk
-  have hb' : Δ ⊢[PRAAx] source (sh b) (sh B) (sh J) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hb.shift.wk
-  have hc' : Δ ⊢[PRAAx] source (sh c) (sh C) (sh K) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hc.shift.wk
   simpa only [lateRadius,Syn.shift,sh,GaussianNamedDifference.subst_data,GaussianNameArithmetic.subst_addData,
     GaussianLocalLogarithmName.subst_data,ConciseIPRA.PTm.subst_zero] using
     difference_bound_at (var 0) (sh a) (sh A) (sh I) (sh b) (sh B) (sh J) (sh c) (sh C) (sh K) ha' hb' hc'

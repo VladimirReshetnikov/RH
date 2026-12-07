@@ -75,9 +75,7 @@ theorem sample_bound (f : PR 2) (x s : PTm n) (hPoint : Γ ⊢[PRAAx] pointCN f 
 
 theorem all_samples_bounded (f : PR 2) (x : PTm n) (hPoint : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx]
     pointBounds f (U f x) x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianEuclideanDistanceName.subst_pointCN,Syn.shift] using hPoint.shift
+  ipra_enter with [hs := hPoint] using [GaussianEuclideanDistanceName.subst_pointCN]
   simpa only [subst_U,Syn.shift] using sample_bound f (Syn.shift x) (var 0) hs
 
 theorem sample_l1_bound (f : PR 2) (x s : PTm n) (hPoint : Γ ⊢[PRAAx] pointCN f x) : Γ ⊢[PRAAx]

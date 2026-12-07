@@ -59,11 +59,9 @@ def distinctLaw (A R N j k c : PTm n) : Fm PTm n := lt j k ⟶ lt k c ⟶
 ipra_subst distinctLaw
 
 theorem distinct_step (A R N j k c : PTm n) (hOld : Γ ⊢[PRAAx] distinctLaw A R N j k c) : Γ ⊢[PRAAx] distinctLaw A R N j k (succ c) := by
-  refine .impI (.impI (.impI ?_))
+  ipra_enter [hin, hkc, hnz]
   let Δ := neg (entry (history A R N (succ c)) k ≐ zero) :: lt k (succ c) :: lt j k :: Γ
   have hjk : Δ ⊢[PRAAx] lt j k := .hyp (by simp [Δ])
-  have hkc : Δ ⊢[PRAAx] lt k (succ c) := Prf.hyp1
-  have hnz : Δ ⊢[PRAAx] neg (entry (history A R N (succ c)) k ≐ zero) := Prf.hyp0
   refine .orE (lt_succ_cases hkc) ?_ ?_
   · have ej := history_previous (Γ := lt k c :: Δ) A R N c j (lt_of_lt_of_le hjk.wk (le_of_lt Prf.hyp0))
     have ek := history_previous (Γ := lt k c :: Δ) A R N c k Prf.hyp0

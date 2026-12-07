@@ -55,7 +55,7 @@ theorem product_cell_embedding (A B m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
   apply GaussianRationalFiniteSum.sum_congr_bounded columnBody scalarBody m
     (columnData (matrix B m m) (coefficients (entry A i) m) j)
     (scalarData (matrix A m m) (matrix B m m) i j)
-  refine .allI (.impI ?_)
+  ipra_enter [hk]
   let A' := Syn.shift A
   let B' := Syn.shift B
   let m' := Syn.shift m
@@ -63,7 +63,6 @@ theorem product_cell_embedding (A B m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
   let j' := Syn.shift j
   let k : PTm (n+1) := var 0
   let Δ := lt k m' :: Γ.map Fm.shift
-  have hk : Δ ⊢[PRAAx] lt k m' := Prf.hyp0
   have hi' : Δ ⊢[PRAAx] lt i' m' := (Order.shift_lt hi).wk
   have es := (coefficient_lookup (Γ := Δ) (entry A' i') m' k hk).eqTrans
     (matrix_lookup A' m' m' i' k hi' hk).eqSymm

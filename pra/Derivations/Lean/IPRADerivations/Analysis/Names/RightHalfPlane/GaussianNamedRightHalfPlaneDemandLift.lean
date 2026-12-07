@@ -130,14 +130,11 @@ theorem proper (map : RationalMap) (f g : PR 2) (x y M R : PTm n)
     (hf : Γ ⊢[PRAAx] source f x M R) (hg : Γ ⊢[PRAAx] source g y M R)
     (he : Γ ⊢[PRAAx] crossEquivalent f g x y) :
     Γ ⊢[PRAAx] crossEquivalent (nameF map f) (nameF map g) (data x M R) (data y M R) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [left := hf, right := hg, same := he]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
-  have left : Δ ⊢[PRAAx] source f (sh x) (sh M) (sh R) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift.shift
-  have right : Δ ⊢[PRAAx] source g (sh y) (sh M) (sh R) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hg.shift.shift
-  have same : Δ ⊢[PRAAx] crossEquivalent f g (sh x) (sh y) := by simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.shift
   have observation := late_observations map f g p q (clock map p (sh M) (sh R)) (clock map q (sh M) (sh R))
     (sh x) (sh y) (sh M) (sh R) left right same (le_refl _) (le_refl _)
   simpa only [crossEquivalent,subst_data,Syn.shift,sh,p,q,Δ,sample] using

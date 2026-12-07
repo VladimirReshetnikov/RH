@@ -126,17 +126,10 @@ theorem observation_regular (a : PR 3) (point : PR 2) (N U x y : PTm n)
     (hCN : Γ ⊢[PRAAx] generalCN a N x) (hPoint : Γ ⊢[PRAAx] pointCN point y)
     (hBounds : Γ ⊢[PRAAx] pointBounds point U y) (hU : Γ ⊢[PRAAx] le one U) : Γ ⊢[PRAAx]
     GaussianFastValueCut.regular (observationF a point) (T a N U x) (observationData N x y) := by
-  refine .allI (.allI ?_)
-  have cn : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      generalCN a (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianGeneralCoefficientNames.subst_generalCN,Syn.shift] using hCN.shift.shift
-  have pointCN' : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN point (Syn.shift (Syn.shift y)) := by
-    simpa only [Fm.shift,GaussianEuclideanDistanceName.subst_pointCN,Syn.shift] using hPoint.shift.shift
-  have bounds : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      pointBounds point (Syn.shift (Syn.shift U)) (Syn.shift (Syn.shift y)) := by
-    simpa only [Fm.shift,GaussianRootApproximationWitness.subst_pointBounds,Syn.shift] using hBounds.shift.shift
-  have hu : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (Syn.shift (Syn.shift U)) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hU.shift.shift
+  ipra_enter with [cn := hCN, pointCN' := hPoint, bounds := hBounds,
+    hu := hU] using [GaussianGeneralCoefficientNames.subst_generalCN,
+    GaussianEuclideanDistanceName.subst_pointCN, GaussianRootApproximationWitness.subst_pointBounds,
+    subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   have actual := observation_regular_at a point (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift U))
     (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift y)) (var 1) (var 0) cn pointCN' bounds hu
   simpa only [Syn.shift,subst_observationData,subst_T] using distance_congr

@@ -279,11 +279,9 @@ theorem radial_distance (p q A B neg a b sign D H M : PTm n)
     (errorCost A B a b D) p q hM
     (GaussianRightHalfPlaneRadialLogarithm.regular a b D h₂.andE₁.andE₁ h₂.andE₂)
     (GaussianRightHalfPlaneRadialLogarithm.regular A B D h₁.andE₁.andE₁ h₁.andE₂)
-  refine .allI ?_
+  ipra_enter with [hs := h] using [subst_admission]
   let sh (t : PTm n) := Syn.shift t
   let Δ := Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] admission (sh A) (sh B) (sh neg) (sh a) (sh b) (sh sign) (sh D) (sh H) (sh M) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_admission] using h.shift
   simpa only [diagonalEnvelope,sh,Syn.shift,GaussianRightHalfPlaneRadialLogarithm.subst_data,subst_budget,subst_errorCost] using
     diagonal (var 0) (sh A) (sh B) (sh neg) (sh a) (sh b) (sh sign) (sh D) (sh H) (sh M) hs
 

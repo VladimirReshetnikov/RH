@@ -58,9 +58,7 @@ theorem program_zero_at (f : PR 2) (x k : PTm n)
 theorem normalized_zero_to_program_zero (f : PR 2) (L x : PTm n)
     (h : Γ ⊢[PRAAx] normalizedZero f L x) : Γ ⊢[PRAAx]
     programZero (GaussianFastValueCut.nameF f) (GaussianFastValueCut.nameData L x) := by
-  refine .allI ?_
-  have hz : Γ.map Fm.shift ⊢[PRAAx] normalizedZero f (Syn.shift L) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_normalizedZero,Syn.shift] using h.shift
+  ipra_enter with [hz := h] using [subst_normalizedZero]
   simpa only [programZero,Syn.shift,GaussianFastValueCut.subst_nameData] using
     GaussianRationalReciprocal.bound_congr
       (GaussianFastValueCut.name_at f (Syn.shift L) (Syn.shift x) (var 0)).eqSymm
@@ -69,10 +67,7 @@ theorem normalized_zero_to_program_zero (f : PR 2) (L x : PTm n)
 theorem program_zero_to_normalized_zero (f : PR 2) (L x : PTm n)
     (h : Γ ⊢[PRAAx] programZero (GaussianFastValueCut.nameF f)
       (GaussianFastValueCut.nameData L x)) : Γ ⊢[PRAAx] normalizedZero f L x := by
-  refine .allI ?_
-  have hz : Γ.map Fm.shift ⊢[PRAAx] programZero (GaussianFastValueCut.nameF f)
-      (GaussianFastValueCut.nameData (Syn.shift L) (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_programZero,GaussianFastValueCut.subst_nameData,Syn.shift] using h.shift
+  ipra_enter with [hz := h] using [subst_programZero, GaussianFastValueCut.subst_nameData]
   exact GaussianRationalReciprocal.bound_congr
     (GaussianFastValueCut.name_at f (Syn.shift L) (Syn.shift x) (var 0))
     (.eqRefl _) (.eqRefl _) (program_zero_at _ _ (var 0) hz)
@@ -88,11 +83,8 @@ The precision shift depends only on L; no L >= K premise occurs. -/
 theorem raw_envelope_value_zero (f : PR 2) (L x K : PTm n)
     (hReg : Γ ⊢[PRAAx] GaussianFastValueCut.regular f L x)
     (hEnv : Γ ⊢[PRAAx] rawZeroEnvelope f x K) : Γ ⊢[PRAAx] normalizedZero f L x := by
-  refine .allI ?_
-  have reg : Γ.map Fm.shift ⊢[PRAAx] GaussianFastValueCut.regular f (Syn.shift L) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianFastValueCut.subst_regular,Syn.shift] using hReg.shift
-  have env : Γ.map Fm.shift ⊢[PRAAx] rawZeroEnvelope f (Syn.shift x) (Syn.shift K) := by
-    simpa only [Fm.shift,subst_rawZeroEnvelope,Syn.shift] using hEnv.shift
+  ipra_enter with [reg := hReg, env := hEnv] using [GaussianFastValueCut.subst_regular,
+    subst_rawZeroEnvelope]
   exact GaussianRationalReciprocal.bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring)
     (GaussianFastValueCut.value_cut_at f (Syn.shift L) (Syn.shift x) zero one
       (Syn.shift K) (var 0) reg (le_refl one) env)

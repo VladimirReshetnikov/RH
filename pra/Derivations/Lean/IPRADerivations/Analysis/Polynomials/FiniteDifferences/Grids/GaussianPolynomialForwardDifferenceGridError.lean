@@ -49,14 +49,10 @@ private theorem row_congr {V W L A B X Y M C : PTm n} (hV : Γ ⊢[PRAAx] V ≐ 
 
 theorem adjacent_bound (V W L A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h : Γ ⊢[PRAAx] rowBound V W (succ L) A B) :
     Γ ⊢[PRAAx] rowBound (adjacent V L) (adjacent W L) L (A+A) B := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hb := hB, old := h] using [one]
   let a (t : PTm n) := Syn.shift t
   let Δ := lt (var 0) (a L) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
-  have hb : Δ ⊢[PRAAx] le one (a B) := by simpa [Δ,a,one,Fm.shift,Syn.shift] using hB.shift.wk
-  have old : Δ ⊢[PRAAx] rowBound (a V) (a W) (succ (a L)) (a A) (a B) := by
-    simpa [Δ,a,Fm.shift,Syn.shift] using h.shift.wk
-  have hi : Δ ⊢[PRAAx] lt i (a L) := Prf.hyp0
   have hn : Δ ⊢[PRAAx] lt (succ i) (succ (a L)) := (succ_monus_succ _ _).eqTrans hi
   have now := row_at (a V) (a W) (succ (a L)) (a A) (a B) i old (lt_of_lt_of_le hi (le_succ_self _))
   have next := row_at (a V) (a W) (succ (a L)) (a A) (a B) (succ i) old hn

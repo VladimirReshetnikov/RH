@@ -69,10 +69,7 @@ theorem observation_regular_at (step a : PR 3) (point : PR 2) (N Z t x s r : PTm
 theorem raw_regular (step a : PR 3) (point : PR 2) (N Z t x : PTm n)
     (h : Γ ⊢[PRAAx] inputContract step a point N Z x) : Γ ⊢[PRAAx]
     GaussianFastValueCut.regular (rawF step a point) (modulus a N Z x) (data N t x) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] inputContract step a point
-      (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift Z)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianRootAdequacy.subst_inputContract,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h] using [GaussianRootAdequacy.subst_inputContract]
   have actual := observation_regular_at step a point (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift Z))
     (Syn.shift (Syn.shift t)) (Syn.shift (Syn.shift x)) (var 1) (var 0) hs
   simpa only [Syn.shift,subst_data,subst_modulus] using distance_congr
@@ -84,9 +81,7 @@ theorem raw_envelope (step a : PR 3) (point : PR 2) (N Z t x : PTm n)
     (h : Γ ⊢[PRAAx] inputContract step a point N Z x) : Γ ⊢[PRAAx]
     GaussianFastValueCut.rawEnvelope (rawF step a point) (data N t x)
       (two*coefficientConstant N Z) (GaussianRootFiniteEvaluation.denominator a N t x) (cost N Z) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] inputContract step a point (Syn.shift N) (Syn.shift Z) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRootAdequacy.subst_inputContract,Syn.shift] using h.shift
+  ipra_enter with [hs := h] using [GaussianRootAdequacy.subst_inputContract]
   have rd := Prf.andE₁ hs
   have cn := Prf.andE₁ (Prf.andE₂ hs)
   have hn := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ hs))

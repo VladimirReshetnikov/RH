@@ -69,8 +69,7 @@ theorem norm_zero (M m L w R : PTm n) : Γ ⊢[PRAAx] normLaw M m L w R zero := 
 theorem norm_step (M m L w R j : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hf : Γ ⊢[PRAAx] factorBounds M m w R) (ih : Γ ⊢[PRAAx] normLaw M m L w R j) :
     Γ ⊢[PRAAx] normLaw M m L w R (succ j) := by
-  refine .impI ?_
-  have hj : le (succ j) m :: Γ ⊢[PRAAx] lt j m := Prf.hyp0
+  ipra_enter [hj]
   have bounds := factor_at M m w R j hf.wk hj
   have previous := Prf.impE ih.wk (le_trans (le_succ_self j) hj)
   have product := GaussianRationalConvolutionNorm.product_norm (stage M m L w j) (factor M m w j)

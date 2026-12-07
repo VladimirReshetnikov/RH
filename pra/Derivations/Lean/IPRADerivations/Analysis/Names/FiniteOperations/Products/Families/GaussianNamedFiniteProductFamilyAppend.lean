@@ -24,12 +24,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem regular_prefix (f : PR 2) (t : PTm 2) (N M x : PTm n) (hm : Γ ⊢[PRAAx] le N M)
     (h : Γ ⊢[PRAAx] regularRows f t M x) : Γ ⊢[PRAAx] regularRows f t N x := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h, bound := hm]
   let sh (v : PTm n) := Syn.shift v
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] regularRows f t (sh M) (sh x) := by
-    simpa [Fm.shift, Syn.shift, sh, Δ] using h.shift.wk
-  have bound : Δ ⊢[PRAAx] le (sh N) (sh M) := by simpa [Fm.shift, Syn.shift, sh, Δ] using hm.shift.wk
   exact regular_at f t (sh M) (sh x) (var 0) hs (le_trans Prf.hyp0 bound)
 
 theorem family_append_cross (f : PR 2) (t : PTm 2) (N x : PTm n)

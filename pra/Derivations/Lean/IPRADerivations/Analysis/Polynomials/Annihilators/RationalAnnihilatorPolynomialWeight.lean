@@ -37,15 +37,13 @@ private theorem actual_row_equal (a m e L r : PTm n) (hr : Γ ⊢[PRAAx] lt r m)
   apply sequence_equal (GaussianRationalFiberVandermonde.rowBody matrixBody) GaussianAnnihilatorPolynomial.rowBody
     (succ L) (pairT r (polynomial a m e L))
     (GaussianAnnihilatorPolynomial.rowData (coefficients a (count m e L)) m e L (slot m r))
-  refine .allI (.impI ?_)
+  ipra_enter [si] with [ri := hr]
   let a' := Syn.shift a
   let m' := Syn.shift m
   let e' := Syn.shift e
   let L' := Syn.shift L
   let r' := Syn.shift r
   let Δ := lt (var 0) (succ L') :: Γ.map Fm.shift
-  have ri : Δ ⊢[PRAAx] lt r' m' := by simpa [Δ,r',m',Fm.shift,Syn.shift] using hr.shift.wk
-  have si : Δ ⊢[PRAAx] lt (var 0) (succ L') := Prf.hyp0
   have left : Δ ⊢[PRAAx] inst2 (GaussianRationalFiberVandermonde.rowBody matrixBody) (var 0)
       (pairT r' (polynomial a' m' e' L')) ≐ embed (GaussianPolynomialDeterminantTerms.cell (polynomial a' m' e' L') r' (var 0)) := by
     simpa only [matrixBody,RationalGaussianEmbedding.subst_embed,GaussianPolynomialDeterminantTerms.subst_cell,

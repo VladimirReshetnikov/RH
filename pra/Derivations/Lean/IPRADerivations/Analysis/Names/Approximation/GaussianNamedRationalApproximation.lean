@@ -53,9 +53,7 @@ theorem frozen_constant_observations (f : PR 2) (p q x t : PTm n) (h : Γ ⊢[PR
 
 theorem frozen_constant_rate (f : PR 2) (x t : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) :
     Γ ⊢[PRAAx] independentRate f constantF x (recode (ap2 f t x)) one (unit t) := by
-  refine .allI (.allI ?_)
-  have hp : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,Syn.shift,GaussianEuclideanDistanceName.subst_pointCN] using h.shift.shift
+  ipra_enter with [hp := h] using [GaussianEuclideanDistanceName.subst_pointCN]
   simpa only [independentRate,Syn.shift,GaussianFastValueCut.subst_recode,
     subst_ap2,GaussianCoefficientNameBounds.subst_unit,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     frozen_constant_observations f (var 1) (var 0) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift t)) hp

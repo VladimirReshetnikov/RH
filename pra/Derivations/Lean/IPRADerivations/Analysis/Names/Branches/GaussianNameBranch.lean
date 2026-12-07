@@ -36,22 +36,18 @@ theorem sample_at (F G : PR 2) (p b x y : PTm n) :
 
 theorem select_left (F G : PR 2) (b x y : PTm n) (hb : Γ ⊢[PRAAx] b ≐ zero)
     (hf : Γ ⊢[PRAAx] pointCN F x) : Γ ⊢[PRAAx] crossEquivalent (nameF F G) F (data b x y) x := by
-  refine .allI (.allI ?_)
+  ipra_enter with [eq := hb, fx := hf]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  have eq : Δ ⊢[PRAAx] sh b ≐ zero := by simpa [Δ,Fm.shift,Syn.shift,sh] using hb.shift.shift
-  have fx : Δ ⊢[PRAAx] pointCN F (sh x) := by simpa [Δ,Fm.shift,Syn.shift,sh] using hf.shift.shift
   have read := (sample_at F G (var 1) (sh b) (sh x) (sh y)).eqTrans (select_zero _ _ _ eq)
   simpa only [crossEquivalent,Syn.shift,sh,subst_data] using
     distance_congr read.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) (point_at F (sh x) (var 1) (var 0) fx)
 
 theorem select_right (F G : PR 2) (b x y : PTm n) (hb : Γ ⊢[PRAAx] b ≐ one)
     (hg : Γ ⊢[PRAAx] pointCN G y) : Γ ⊢[PRAAx] crossEquivalent (nameF F G) G (data b x y) y := by
-  refine .allI (.allI ?_)
+  ipra_enter with [eq := hb, gy := hg] using [one]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
-  have eq : Δ ⊢[PRAAx] sh b ≐ one := by simpa [Δ,Fm.shift,Syn.shift,sh,one] using hb.shift.shift
-  have gy : Δ ⊢[PRAAx] pointCN G (sh y) := by simpa [Δ,Fm.shift,Syn.shift,sh] using hg.shift.shift
   have read := (sample_at F G (var 1) (sh b) (sh x) (sh y)).eqTrans (select_one _ _ _ eq)
   simpa only [crossEquivalent,Syn.shift,sh,subst_data] using
     distance_congr read.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) (point_at G (sh y) (var 1) (var 0) gy)

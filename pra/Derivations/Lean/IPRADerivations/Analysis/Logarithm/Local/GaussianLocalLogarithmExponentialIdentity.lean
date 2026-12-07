@@ -148,8 +148,7 @@ and the actual checked bounded-name exponential operation. -/
 theorem source_diagonal (z R N : PTm n) (h : Γ ⊢[PRAAx] source z R N) : Γ ⊢[PRAAx]
     diagonalEquivalent (GaussianUnitDiskExponentialName.nameF pointF) GaussianFiniteLogarithmCompositionName.constantF
       (data z R N) (ofGaussian z N) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift z) (Syn.shift R) (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [diagonalEquivalent,exponentialPoint,GaussianUnitDiskExponentialName.sample,
     GaussianFiniteLogarithmCompositionName.constant,GaussianRationalHorner.subst_ofGaussian,
     Syn.shift,GaussianLocalLogarithmName.subst_data] using source_constant_comparison (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift N) hs

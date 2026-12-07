@@ -37,15 +37,13 @@ theorem equal_at (f g : PR 2) (t u : PTm 2) (N x y i : PTm n)
 
 theorem row_rate (f g : PR 2) (t u : PTm 2) (N x y : PTm n) (h : Γ ⊢[PRAAx] equalRows f g t u N x y) :
     Γ ⊢[PRAAx] cofinalRows (rowF f t) (rowF g u) N two x y := by
-  refine .allI (.allI (.impI ?_))
+  ipra_enter [hin] with [hs := h]
   let sh := fun t : PTm n => Syn.shift (Syn.shift t)
   let Δ := lt (var 0) (sh N) :: (Γ.map Fm.shift).map Fm.shift
   let p : PTm (n+2) := var 1
   let i : PTm (n+2) := var 0
   let X := inst2 t i (sh x)
   let Y := inst2 u i (sh y)
-  have hs : Δ ⊢[PRAAx] equalRows f g t u (sh N) (sh x) (sh y) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.shift.wk
   have rate := cross_diagonal_at p (equal_at f g t u (sh N) (sh x) (sh y) i hs Prf.hyp0)
   simpa [cofinalRows,rowDistance,Syn.shift,sh,Δ,p,i,X,Y,two,one] using
     distance_congr (row_at f t p i (sh x)).eqSymm (row_at g u p i (sh y)).eqSymm (.eqRefl _) (.eqRefl _) rate

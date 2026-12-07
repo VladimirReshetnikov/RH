@@ -99,10 +99,8 @@ theorem independent_rate (A B neg a b sign D H J M : PTm n)
   apply GaussianNamedLipschitzRate.independent_rate G G _ _ _ _ (num 9) h.andE₁.andE₁.andE₁.andE₁
     (GaussianRightHalfPlaneLogarithm.regular a b D sign h.andE₁.andE₂.andE₁)
     (GaussianRightHalfPlaneLogarithm.regular A B D neg h.andE₁.andE₁)
-  refine .allI ?_
+  ipra_enter with [hs := h] using [subst_input]
   let s (v : PTm n) := Syn.shift v
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (s A) (s B) (s neg) (s a) (s b) (s sign) (s D) (s H) (s J) (s M) := by
-    simpa only [Fm.shift, Syn.shift, s, subst_input] using h.shift
   simpa only [diagonalEnvelope, Syn.shift, s, PTm.subst_mul, PTm.subst_num, GaussianRightHalfPlaneLogarithm.subst_data]
     using diagonal_at (var 0) (s A) (s B) (s neg) (s a) (s b) (s sign) (s D) (s H) (s J) (s M) hs
 

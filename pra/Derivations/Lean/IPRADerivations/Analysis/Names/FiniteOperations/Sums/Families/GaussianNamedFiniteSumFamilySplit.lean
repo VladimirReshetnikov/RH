@@ -52,12 +52,9 @@ theorem finite_append (f : PR 2) (t : PTm 2) (p N x : PTm n) :
 
 theorem regular_tail (f : PR 2) (t : PTm 2) (N x : PTm n)
     (h : Γ ⊢[PRAAx] regularRows f t (succ N) x) : Γ ⊢[PRAAx] regularRows f (shiftBody t) N x := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hs := h]
   let sh (v : PTm n) := Syn.shift v
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] regularRows f t (succ (sh N)) (sh x) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 0) (sh N) := Prf.hyp0
   have hj : Δ ⊢[PRAAx] lt (succ (var 0)) (succ (sh N)) :=
     le_congr (succ_eq_add_one (succ (var 0))).eqSymm (succ_eq_add_one (sh N)).eqSymm (add_le_add_right one hi)
   rw [inst2_shiftBody]

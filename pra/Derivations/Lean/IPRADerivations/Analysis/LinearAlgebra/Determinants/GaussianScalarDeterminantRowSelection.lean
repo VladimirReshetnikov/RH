@@ -55,15 +55,13 @@ theorem column_at (A j k : PTm n) : Γ ⊢[PRAAx] inst2 originalColumn k (pairT 
 theorem selector_dot (f : PTm 2) (A m x r j : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     scalarDot (selectorTable f m x) A m r j ≐ deltaSum originalColumn m (inst2 f r x) (pairT A j) := by
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hp := hr] using [subst_lt]
   let a := Syn.shift A
   let b := Syn.shift m
   let s := Syn.shift x
   let p := Syn.shift r
   let q := Syn.shift j
   let Δ := lt (var 0) b :: Γ.map Fm.shift
-  have hp : Δ ⊢[PRAAx] lt p b := by simpa only [Δ,p,b,Fm.shift,Syn.shift,subst_lt] using hr.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 0) b := Prf.hyp0
   have actual := scalar_body_at (Γ := Δ) (selectorTable f b s) a p q (var 0)
   have e := qmul_congr (selector_lookup f b s p (var 0) hp hi) (column_at a q (var 0)).eqSymm
   simpa only [Δ,a,b,s,p,q,Syn.shift,subst_pairT,subst_inst2,subst_selectorTable,GaussianRationalMatrixFiniteSums.subst_scalarData] using
@@ -98,12 +96,10 @@ theorem zero_last_term (A m r : PTm n) (hr : Γ ⊢[PRAAx] lt r (count (succ m))
 
 theorem zero_last_determinant (A m : PTm n) (h : Γ ⊢[PRAAx] zeroLastRow A m) : Γ ⊢[PRAAx] scalarDet A (succ m) ≐ qzero := by
   have terms : Γ ⊢[PRAAx] termsEqual signedBody (qzero : PTm 2) (count (succ m)) (pairT A (succ m)) (pairT A (succ m)) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hr] with [hz := h] using [subst_zeroLastRow]
     let a := Syn.shift A
     let b := Syn.shift m
     let Δ := lt (var 0) (count (succ b)) :: Γ.map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt (var 0) (count (succ b)) := Prf.hyp0
-    have hz : Δ ⊢[PRAAx] zeroLastRow a b := by simpa only [Δ,a,b,Fm.shift,Syn.shift,subst_zeroLastRow] using h.shift.wk
     simpa [Δ,a,b,Syn.shift,inst2] using
       (GaussianScalarDeterminant.signed_body_at (Γ := Δ) a (succ b) (var 0)).eqTrans (zero_last_term a b (var 0) hr hz)
   exact (GaussianScalarDeterminant.scalar_leibniz A (succ m)).eqTrans

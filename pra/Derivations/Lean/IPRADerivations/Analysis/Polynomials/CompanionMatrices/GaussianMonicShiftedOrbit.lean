@@ -145,11 +145,9 @@ theorem weighted_succ (F m c x N j W r : PTm n)
   have h0 : Γ ⊢[PRAAx] lt zero one := le_refl one
   have dot : Γ ⊢[PRAAx] scalarDot B C N r zero ≐ scalarDot (rightMap T A m m N) C N r zero := by
     unfold scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [mm := hm, ff := hF] using [GaussianPolynomialMonicCompanion.subst_rowShape]
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have mm : Δ ⊢[PRAAx] le one (Syn.shift m) := by simpa [Δ,Fm.shift,Syn.shift] using hm.shift.wk
-    have ff : Δ ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-      simpa only [Δ,Fm.shift,Syn.shift,GaussianPolynomialMonicCompanion.subst_rowShape] using hF.shift.wk
     have e := orbit_next_cell (Γ := Δ) (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x)
       (Syn.shift N) (Syn.shift j) (Syn.shift r) (var 0) mm ff (Order.shift_lt hr).wk Prf.hyp0
     let m' := Syn.shift m

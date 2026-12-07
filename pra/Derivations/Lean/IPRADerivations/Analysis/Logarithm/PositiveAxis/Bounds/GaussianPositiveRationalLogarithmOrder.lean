@@ -70,8 +70,7 @@ private theorem ordered_harmonic (a c b : PTm n) (ha : Γ ⊢[PRAAx] source a b)
       (GaussianHarmonicLogarithmName.data a b) (GaussianHarmonicLogarithmName.data c b) := by
   apply GaussianNamedRealOrderEnvelope.order_from_envelope _ _ _ _ zero
     (GaussianHarmonicLogarithmName.name_regular _ _ ha) (GaussianHarmonicLogarithmName.name_regular _ _ hc)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift a) (Syn.shift c) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianNamedRealOrderEnvelope.envelope,GaussianHarmonicLogarithmName.subst_data,GaussianHarmonicLogarithmName.sample,Syn.shift,
     ConciseIPRA.PTm.subst_zero] using upper_of_order _ _ zero (unit (var 0))
       (observation_order (var 0) (Syn.shift a) (Syn.shift c) (Syn.shift b) hs)

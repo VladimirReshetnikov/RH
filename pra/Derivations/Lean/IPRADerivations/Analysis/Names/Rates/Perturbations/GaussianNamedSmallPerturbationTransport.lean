@@ -128,13 +128,7 @@ theorem independent_error (H E Q : PR 2) (x y z M A B p q : PTm n)
     (he : Γ ⊢[PRAAx] crossEquivalent Q (GaussianNameArithmetic.multiplyF H E) z (GaussianNameArithmetic.multiplyData H E x y)) : Γ ⊢[PRAAx]
     distanceBounded (ap2 Q p z) (ap2 H q x) (budgetNumerator p q A B M) (budgetDenominator p q B) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ two (denominator_positive p q B hB)
-  refine .allI ?_
-  have bs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using hB.shift
-  have cs : Γ.map Fm.shift ⊢[PRAAx] pointCN H (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using hc.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] prefactorSamples H (Syn.shift x) (Syn.shift M) := by simpa [Fm.shift,Syn.shift] using hH.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] correctionSamples E (Syn.shift y) (Syn.shift A) (Syn.shift B) := by simpa [Fm.shift,Syn.shift] using hE.shift
-  have eq : Γ.map Fm.shift ⊢[PRAAx] crossEquivalent Q (GaussianNameArithmetic.multiplyF H E) (Syn.shift z)
-      (GaussianNameArithmetic.multiplyData H E (Syn.shift x) (Syn.shift y)) := by simpa [Fm.shift,Syn.shift] using he.shift
+  ipra_enter with [bs := hB, cs := hc, hs := hH, es := hE, eq := he]
   simpa only [GaussianRationalSlackRemoval.allSlack,GaussianRationalMetric.subst_qsub,subst_ap2,subst_budgetNumerator,
     subst_budgetDenominator,Syn.shift,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     independent_slack H E Q (Syn.shift x) (Syn.shift y) (Syn.shift z) (Syn.shift M) (Syn.shift A) (Syn.shift B)

@@ -260,13 +260,8 @@ private theorem orbit_lower_sum (F m c x r : PTm n) (hm : Γ ⊢[PRAAx] le one m
   have deltaForm : Γ ⊢[PRAAx] sum lowerBody m (productData F x m c r) ≐ deltaSum coeffBody m r (pairT F x) := by
     unfold deltaSum
     apply GaussianRationalFiniteSum.sum_congr_bounded
-    refine .allI (.impI ?_)
+    ipra_enter [k] with [hm' := hm, hF' := hF, r' := hr]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have hm' : Δ ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hm.shift.wk
-    have hF' : Δ ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-      simpa [Fm.shift,Syn.shift] using hF.shift.wk
-    have r' : Δ ⊢[PRAAx] lt (Syn.shift r) (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hr.shift.wk
-    have k : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
     have read := (orbit_basis (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x)
       (slot (Syn.shift m) (var 0)) (Syn.shift r) hm' hF'
       (GaussianPolynomialMultiplicationMatrix.slot_range _ _ k) r').eqTrans (basis_slot _ _ _ k)

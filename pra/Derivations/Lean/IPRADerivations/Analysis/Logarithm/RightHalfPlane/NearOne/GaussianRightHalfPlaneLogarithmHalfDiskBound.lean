@@ -129,11 +129,10 @@ original native half disk, including its boundary. -/
 theorem coincidence (A B D neg R : PTm n) (h : Γ ⊢[PRAAx] source A B D neg R) :
     Γ ⊢[PRAAx] GaussianNameEquivalence.crossEquivalent L GaussianLocalLogarithmName.pointF
       (GaussianRightHalfPlaneLogarithm.data A B D neg) (GaussianLocalLogarithmName.data (offset A B D neg) R D) := by
-  refine GaussianRightHalfPlaneLogarithmMercatorHalfDisk.coincidence A B D neg R (num 5) h (.allI (.impI ?_))
+  refine GaussianRightHalfPlaneLogarithmMercatorHalfDisk.coincidence A B D neg R (num 5) h ?_
+  ipra_enter [hin] with [h' := h]
   let sh (a : PTm n) := Syn.shift a
   let Δ := le (num 5) (var 0) :: Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] source (sh A) (sh B) (sh D) (sh neg) (sh R) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
   simpa only [lateLogBound,Syn.shift,LeanProofs.IPRA.PTm.subst_num,sh,Δ] using
     sample_bound (var 0) (sh A) (sh B) (sh D) (sh neg) (sh R) h' Prf.hyp0
 

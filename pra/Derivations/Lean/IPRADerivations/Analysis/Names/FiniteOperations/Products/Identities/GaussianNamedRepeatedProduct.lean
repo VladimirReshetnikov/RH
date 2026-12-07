@@ -51,11 +51,9 @@ theorem bound_at (f : PR 2) (p R x : PTm n) (h : Γ ⊢[PRAAx] bounds f R x) :
 
 theorem repeated_row_bounds (f : PR 2) (N R x : PTm n) (h : Γ ⊢[PRAAx] bounds f R x) :
     Γ ⊢[PRAAx] rowBounds (repeatF f) N R x := by
-  refine .allI (.allI (.impI ?_))
+  ipra_enter [hin] with [b := h]
   let sh := fun t : PTm n => Syn.shift (Syn.shift t)
   let Δ := lt (var 0) (sh N) :: (Γ.map Fm.shift).map Fm.shift
-  have b : Δ ⊢[PRAAx] bounds f (sh R) (sh x) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using h.shift.shift.wk
   simpa [rowBounds,rowBoundsAt,Syn.shift,Δ,sh] using
     bound_congr (row_at f (var 1) (var 0) (sh x)).eqSymm (.eqRefl _) (.eqRefl _)
       (bound_at f (var 1) (sh R) (sh x) b)

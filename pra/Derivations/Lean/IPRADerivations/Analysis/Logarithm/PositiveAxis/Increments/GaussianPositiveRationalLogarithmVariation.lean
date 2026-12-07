@@ -104,9 +104,7 @@ theorem diagonal (p a b c d M A D : PTm n) (h : Γ ⊢[PRAAx] input a b c d M A 
 
 theorem diagonal_envelope (a b c d M A D : PTm n) (h : Γ ⊢[PRAAx] input a b c d M A D) : Γ ⊢[PRAAx]
     GaussianNamedLipschitzRate.diagonalEnvelope logF logF (data a b) (data c d) (M*A) D (num 17) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input (Syn.shift a) (Syn.shift b) (Syn.shift c) (Syn.shift d)
-      (Syn.shift M) (Syn.shift A) (Syn.shift D) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [GaussianNamedLipschitzRate.diagonalEnvelope,GaussianNamedLipschitzRate.diagonalNumerator,
     GaussianNamedLipschitzRate.diagonalDenominator,sample,GaussianPositiveRationalLogarithm.subst_data,
     PTm.subst_mul,PTm.subst_num,Syn.shift] using diagonal (var 0) (Syn.shift a) (Syn.shift b) (Syn.shift c) (Syn.shift d)

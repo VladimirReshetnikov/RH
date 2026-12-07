@@ -65,17 +65,13 @@ theorem norm_bound_of_cofinal_embeddings (f : PR 2) (x F G m R A U V J K E : PTm
     (stages : Γ ⊢[PRAAx] embeddingCofinal f x F G m R A U V J K E) :
     Γ ⊢[PRAAx] bounded (embed (norm F G m)) (pw U m) (pw V m) := by
   apply slack_removal _ _ _ (E+productSlack U V K m) (pw_one_le hV m)
-  refine .allI ?_
+  ipra_enter with [h' := h, st := stages] using [GaussianPolynomialMonicNorm.subst_input, PTm.subst_zero,
+    subst_embeddingCofinal]
   let sh (a : PTm n) := Syn.shift a
   let Δ := Γ.map Fm.shift
   let t : PTm (n+1) := var 0
   let L := fstT (ap2 f t (sh x))
   let B := sndT (ap2 f t (sh x))
-  have h' : Δ ⊢[PRAAx] input (sh F) (sh G) (sh m) zero zero := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, GaussianPolynomialMonicNorm.subst_input, PTm.subst_zero] using h.shift
-  have st : Δ ⊢[PRAAx] embeddingCofinal f (sh x) (sh F) (sh G) (sh m) (sh R) (sh A)
-      (sh U) (sh V) (sh J) (sh K) (sh E) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_embeddingCofinal] using stages.shift
   have now := stage_at f (sh x) (sh F) (sh G) (sh m) (sh R) (sh A) (sh U) (sh V) (sh J) (sh K) (sh E) t st
   have near := norm_slack_of_approximate_values (sh F) (sh G) (sh m) L (sh R) (sh A) B (sh U) (sh V)
     (sh J) (sh K) (sh E) t h' now.andE₁ (Order.shift_one_le hR) now.andE₂.andE₁

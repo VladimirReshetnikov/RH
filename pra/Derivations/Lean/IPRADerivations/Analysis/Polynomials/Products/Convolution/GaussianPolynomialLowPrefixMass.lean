@@ -64,10 +64,9 @@ theorem low_prefix_mass (C N d : PTm n) (hLen : Γ ⊢[PRAAx] length C ≐ succ 
   let P := leftPad (polynomial C N d) (monus N d)
   have cmp : Γ ⊢[PRAAx] rationalLE (GaussianCoefficientL1.prefixNorm P (succ N))
       (GaussianCoefficientL1.prefixNorm C (succ N)) := by
-    refine prefix_monotone P C (succ N) (.allI (.impI ?_))
+    refine prefix_monotone P C (succ N) ?_
+    ipra_enter [hin] with [hs := hd] using [subst_le]
     let Δ := lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] le (Syn.shift d) (Syn.shift N) := by
-      simpa only [Δ,Fm.shift,Syn.shift,subst_le] using hd.shift.wk
     simpa only [P,Δ,Syn.shift,GaussianPolynomialLowPrefix.subst_polynomial,
       GaussianRationalPolynomialBuffers.subst_leftPad,LeanProofs.IPRA.PTm.subst_monus,ConciseIPRA.PTm.subst_succ] using
       padded_term_bound (Syn.shift C) (Syn.shift N) (Syn.shift d) (var 0) hs (Prf.hyp0 (Γ := Γ.map Fm.shift))
@@ -78,14 +77,10 @@ theorem low_prefix_mass (C N d : PTm n) (hLen : Γ ⊢[PRAAx] length C ≐ succ 
 
 theorem low_prefix_canonical (C N d : PTm n) (hLen : Γ ⊢[PRAAx] length C ≐ succ N)
     (hCan : Γ ⊢[PRAAx] canonicalCoefficients C) : Γ ⊢[PRAAx] canonicalCoefficients (polynomial C N d) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hsLen := hLen, hsCan := hCan] using [Fm.subst_eq, subst_length,
+    ConciseIPRA.PTm.subst_succ, subst_canonicalCoefficients]
   let E := polynomial (Syn.shift C) (Syn.shift N) (Syn.shift d)
   let Δ := lt (var 0) (length E) :: Γ.map Fm.shift
-  have hsLen : Δ ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by
-    simpa only [Δ,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ] using hLen.shift.wk
-  have hsCan : Δ ⊢[PRAAx] canonicalCoefficients (Syn.shift C) := by
-    simpa only [Δ,Fm.shift,Syn.shift,subst_canonicalCoefficients] using hCan.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 0) (length E) := Prf.hyp0
   have iLe : Δ ⊢[PRAAx] le (var 0) (Syn.shift d) := (succ_monus_succ _ _).eqSymm.eqTrans
     (lt_congr (.eqRefl _) (polynomial_length (Syn.shift C) (Syn.shift N) (Syn.shift d)) hi)
   have inside : Δ ⊢[PRAAx] lt (monus (Syn.shift N) (monus (Syn.shift d) (var 0))) (length (Syn.shift C)) :=

@@ -68,13 +68,9 @@ theorem observation_bound (f : PR 2) (x y A D C p : PTm n)
     (hs : Γ ⊢[PRAAx] sampleSlack f x y A D C) :
     Γ ⊢[PRAAx] distanceBounded (ap2 f p x) y (A*unit p+D) (D*unit p) := by
   apply slack_removal _ _ _ (C+one) (positive_product _ _ hD (unit_positive p))
-  refine .allI ?_
+  ipra_enter with [hF' := hf, hD' := hD, hS' := hs] using [one]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have hF' : Δ ⊢[PRAAx] pointCN f (sh x) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift
-  have hD' : Δ ⊢[PRAAx] le one (sh D) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hD.shift
-  have hS' : Δ ⊢[PRAAx] sampleSlack f (sh x) (sh y) (sh A) (sh D) (sh C) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift
   simpa only [allSlack,Syn.shift,sh,GaussianRationalMetric.subst_qsub,subst_ap2,
     PTm.subst_add,PTm.subst_mul,GaussianCoefficientNameBounds.subst_unit,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     observation_slack f (sh x) (sh y) (sh A) (sh D) (sh C) (sh p) (var 0) hF' hD' hS'
@@ -95,13 +91,9 @@ theorem independent_rate (f : PR 2) (x y A D C : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hD : Γ ⊢[PRAAx] le one D)
     (hs : Γ ⊢[PRAAx] sampleSlack f x y A D C) :
     Γ ⊢[PRAAx] independentRate f constantF x y A D := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hF' := hf, hD' := hD, hS' := hs] using [one]
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hF' : Δ ⊢[PRAAx] pointCN f (sh x) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift.shift
-  have hD' : Δ ⊢[PRAAx] le one (sh D) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hD.shift.shift
-  have hS' : Δ ⊢[PRAAx] sampleSlack f (sh x) (sh y) (sh A) (sh D) (sh C) := by
-    simpa [Δ,sh,Fm.shift,Syn.shift] using hs.shift.shift
   exact observation_rate f (sh x) (sh y) (sh A) (sh D) (sh C) (var 1) (var 0) hF' hD' hS'
 
 end LeanProofs.IPRA.Analysis.GaussianNamedConstantRateFromSlack

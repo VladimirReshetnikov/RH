@@ -43,7 +43,9 @@ private theorem embedded_rows_evaluation (P Q m c z y : PTm n)
   let D := values Q m (embed z)
   have entries : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
       entry (Syn.shift C) (var 0) ≐ entry (Syn.shift D) (var 0)) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi] with [ps := hP, qs := hQ,
+      es := hE] using [GaussianPolynomialMonicCompanion.subst_rowShape,
+      RationalPolynomialMonicCompanionGaussianEmbedding.subst_rowsEmbedded]
     let P' := Syn.shift P
     let Q' := Syn.shift Q
     let m' := Syn.shift m
@@ -51,13 +53,6 @@ private theorem embedded_rows_evaluation (P Q m c z y : PTm n)
     let z' := Syn.shift z
     let i : PTm (n+1) := var 0
     let Δ := lt i m' :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i m' := Prf.hyp0
-    have ps : Δ ⊢[PRAAx] rowShape P' m' c' := by
-      simpa only [Δ,P',m',c',i,Fm.shift,Syn.shift,GaussianPolynomialMonicCompanion.subst_rowShape] using hP.shift.wk
-    have qs : Δ ⊢[PRAAx] rowShape Q' m' c' := by
-      simpa only [Δ,Q',m',c',i,Fm.shift,Syn.shift,GaussianPolynomialMonicCompanion.subst_rowShape] using hQ.shift.wk
-    have es : Δ ⊢[PRAAx] rowsEmbedded P' Q' m' c' := by
-      simpa only [Δ,P',Q',m',c',i,Fm.shift,Syn.shift,RationalPolynomialMonicCompanionGaussianEmbedding.subst_rowsEmbedded] using hE.shift.wk
     have first := RationalBivariateGaussianEmbedding.row_evaluation P' m' c' z' i ps hi
     have second := RationalPolynomialBuffersGaussianEmbedding.evaluation_transport (entry P' i) (entry Q' i)
       (succ c') z' (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _ ps hi)
@@ -179,7 +174,10 @@ theorem norm_multiply_remainder (F G H m R : PTm n) (hm : Γ ⊢[PRAAx] le one m
   let C := productRemainder F G H m
   let F' := embedRows F m one
   have rule : Γ ⊢[PRAAx] productValues (embedRows G m one) (embedRows H m one) (embedRows C m one) m atZero R := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [FL := hF, Rs := hR.andE₂.andE₂] using [Fm.subst_eq,
+      Foundations.SequenceComposition.subst_length, F', GaussianMonicSplitNorm.subst_roots,
+      RationalRowSpanGaussianEmbedding.subst_matrix, RationalGaussianEmbedding.subst_embed,
+      RationalGaussianEmbedding.subst_scalarZero, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
     let F₁ := Syn.shift F
     let G₁ := Syn.shift G
     let H₁ := Syn.shift H
@@ -188,15 +186,9 @@ theorem norm_multiply_remainder (F G H m R : PTm n) (hm : Γ ⊢[PRAAx] le one m
     let i : PTm (n+1) := var 0
     let Δ := lt i m₁ :: Γ.map Fm.shift
     have ms : Δ ⊢[PRAAx] le one m₁ := (Order.shift_one_le hm).wk
-    have FL : Δ ⊢[PRAAx] length F₁ ≐ m₁ := by
-      simpa only [Δ,F₁,m₁,i,Fm.shift,Fm.subst_eq,Syn.shift,Foundations.SequenceComposition.subst_length] using hF.shift.wk
     have FS : Δ ⊢[PRAAx] rowShape F₁ m₁ zero := by
       simpa only [Δ,F₁,m₁,i,Fm.shift,Syn.shift,GaussianPolynomialMonicCompanion.subst_rowShape,ConciseIPRA.PTm.subst_zero]
         using Fs.shift.wk
-    have Rs : Δ ⊢[PRAAx] roots (embedRows F₁ m₁ one) m₁ atZero R₁ := by
-      simpa only [Δ,F',F₁,m₁,R₁,i,Fm.shift,Syn.shift,GaussianMonicSplitNorm.subst_roots,
-        RationalRowSpanGaussianEmbedding.subst_matrix,RationalGaussianEmbedding.subst_embed,RationalGaussianEmbedding.subst_scalarZero,
-        ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using hR.andE₂.andE₂.shift.wk
     have e := product_remainder_evaluation F₁ G₁ H₁ m₁ (entry R₁ i) ms FL FS (root_at _ _ _ _ _ Rs Prf.hyp0)
     simpa only [Δ,F₁,G₁,H₁,m₁,R₁,i,C,Syn.shift,subst_productRemainder,
       RationalRowSpanGaussianEmbedding.subst_matrix,RationalGaussianEmbedding.subst_embed,RationalGaussianEmbedding.subst_scalarZero,

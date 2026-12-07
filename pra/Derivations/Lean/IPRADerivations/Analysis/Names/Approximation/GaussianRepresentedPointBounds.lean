@@ -37,9 +37,7 @@ theorem sample_bound (point : PR 2) (Z x s : PTm n) (h : Γ ⊢[PRAAx] normLE po
 
 theorem uniform_sample_bound (point : PR 2) (Z x : PTm n) (h : Γ ⊢[PRAAx] normLE point Z x) :
     Γ ⊢[PRAAx] pointBounds point (Z+one) x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] normLE point (Syn.shift Z) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_normLE,Syn.shift] using h.shift
+  ipra_enter with [hs := h] using [subst_normLE]
   simpa only [Syn.shift,PTm.subst_add,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     sample_bound point (Syn.shift Z) (Syn.shift x) (var 0) hs
 

@@ -43,8 +43,7 @@ theorem observation_error (F G H K : PR 2) (x y u v D N p q : PTm n)
     (hr : Γ ⊢[PRAAx] crossEquivalent K G v y) : Γ ⊢[PRAAx]
     distanceBounded (ap2 H p u) (ap2 K q v) (rateNumerator D N p q) (rateDenominator N p q) := by
   apply GaussianRationalSlackRemoval.slack_removal _ _ _ (two*two) (denominator_positive N p q hN)
-  refine .allI ?_
-  have ns : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by simpa [Fm.shift,Syn.shift] using hN.shift
+  ipra_enter with [ns := hN]
   have hs := shift_independent_rate h
   have ls := GaussianNameEquivalence.shift_crossEquivalent hl
   have rs := GaussianNameEquivalence.shift_crossEquivalent hr

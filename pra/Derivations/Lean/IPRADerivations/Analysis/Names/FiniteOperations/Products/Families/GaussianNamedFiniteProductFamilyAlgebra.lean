@@ -39,12 +39,8 @@ theorem body_at (f g : PR 2) (t u : PTm 2) (i x : PTm n) :
 theorem multiply_regular (f g : PR 2) (t u : PTm 2) (N x : PTm n)
     (hf : Γ ⊢[PRAAx] regularRows f t N x) (hg : Γ ⊢[PRAAx] regularRows g u N x) :
     Γ ⊢[PRAAx] regularRows (multiplyF f g) (multiplyBody f g t u) N x := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hF := hf, hG := hg]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hF : Δ ⊢[PRAAx] regularRows f t (Syn.shift N) (Syn.shift x) := by
-    simpa [Fm.shift, Syn.shift, Δ] using hf.shift.wk
-  have hG : Δ ⊢[PRAAx] regularRows g u (Syn.shift N) (Syn.shift x) := by
-    simpa [Fm.shift, Syn.shift, Δ] using hg.shift.wk
   simp only [body_at]
   exact multiply_fast f g _ _ (regular_at f t _ _ _ hF Prf.hyp0)
     (regular_at g u _ _ _ hG Prf.hyp0)

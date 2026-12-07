@@ -232,11 +232,9 @@ theorem moving_names_equivalent (U V S T : PR 2) (d x : PTm n)
     (hS : Γ ⊢[PRAAx] nonempty S x) (hT : Γ ⊢[PRAAx] nonempty T x)
     (hUV : Γ ⊢[PRAAx] pointEquivalent U V d x) (hST : Γ ⊢[PRAAx] equivalent S T d x) :
     Γ ⊢[PRAAx] movingEquivalent U V S T d x := by
-  refine .allI ?_
+  ipra_enter with [hp := hUV] using [subst_pointEquivalent]
   have hs := shift_nonempty hS
   have ht := shift_nonempty hT
-  have hp : Γ.map Fm.shift ⊢[PRAAx] pointEquivalent U V (Syn.shift d) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointEquivalent,Syn.shift] using hUV.shift
   have he := shift_equivalent hST
   exact moving_equivalent_at U V S T _ _ _ hs ht hp he
 

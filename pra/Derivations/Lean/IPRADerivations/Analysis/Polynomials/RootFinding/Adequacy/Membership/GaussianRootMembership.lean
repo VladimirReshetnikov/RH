@@ -83,11 +83,8 @@ theorem root_to_stage (step a : PR 3) (point : PR 2) (N U x k : PTm n)
 theorem zero_to_member (step a : PR 3) (point : PR 2) (N U x : PTm n)
     (h : Γ ⊢[PRAAx] inputContract step a point N U x)
     (hZero : Γ ⊢[PRAAx] normalizedZero a point N U x) : Γ ⊢[PRAAx] member step a point N x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] inputContract step a point (Syn.shift N) (Syn.shift U) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_inputContract,Syn.shift] using h.shift
-  have hz : Γ.map Fm.shift ⊢[PRAAx] normalizedZero a point (Syn.shift N) (Syn.shift U) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRootApproximationWitness.subst_normalizedZero,Syn.shift] using hZero.shift
+  ipra_enter with [hs := h, hz := hZero] using [subst_inputContract,
+    GaussianRootApproximationWitness.subst_normalizedZero]
   exact precision_intro _ _ _ _ _ _ _ (root_to_stage step a point (Syn.shift N) (Syn.shift U) (Syn.shift x) (var 0) hs hz)
 
 theorem residual_from_stage (step a : PR 3) (point : PR 2) (N U t s m x : PTm n)
@@ -122,11 +119,7 @@ theorem member_residual_slack (step a : PR 3) (point : PR 2) (N U x s : PTm n)
     (h : Γ ⊢[PRAAx] inputContract step a point N U x)
     (hMember : Γ ⊢[PRAAx] member step a point N x) : Γ ⊢[PRAAx]
     GaussianRationalSlackRemoval.allSlack (residual a point N s x) (T a N U x) (unit s) (slack a N U x) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] inputContract step a point (Syn.shift N) (Syn.shift U) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_inputContract,Syn.shift] using h.shift
-  have hm : Γ.map Fm.shift ⊢[PRAAx] member step a point (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_member,Syn.shift] using hMember.shift
+  ipra_enter with [hs := h, hm := hMember] using [subst_inputContract, subst_member]
   simpa only [GaussianRationalSlackRemoval.slack,Syn.shift,GaussianRootMembershipHit.subst_residual,
     GaussianRootApproximationWitness.subst_T,GaussianCoefficientNameBounds.subst_unit,
     GaussianRootMembershipHit.subst_slack,unit,subst_ap2,
@@ -142,11 +135,7 @@ theorem member_residual_zero (step a : PR 3) (point : PR 2) (N U x s : PTm n)
 theorem member_to_zero (step a : PR 3) (point : PR 2) (N U x : PTm n)
     (h : Γ ⊢[PRAAx] inputContract step a point N U x)
     (hMember : Γ ⊢[PRAAx] member step a point N x) : Γ ⊢[PRAAx] normalizedZero a point N U x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] inputContract step a point (Syn.shift N) (Syn.shift U) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_inputContract,Syn.shift] using h.shift
-  have hm : Γ.map Fm.shift ⊢[PRAAx] member step a point (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_member,Syn.shift] using hMember.shift
+  ipra_enter with [hs := h, hm := hMember] using [subst_inputContract, subst_member]
   exact member_residual_zero step a point (Syn.shift N) (Syn.shift U) (Syn.shift x) (var 0) hs hm
 
 theorem membership_iff_zero (step a : PR 3) (point : PR 2) (N U x : PTm n)

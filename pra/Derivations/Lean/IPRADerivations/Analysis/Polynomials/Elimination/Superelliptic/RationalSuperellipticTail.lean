@@ -87,12 +87,8 @@ private theorem sequence_layout_equal (A B N M x y : PTm n) (p q : PTm 2)
     (ha : Γ ⊢[PRAAx] A ≐ sequence p N x) (hb : Γ ⊢[PRAAx] B ≐ sequence q M y)
     (hn : Γ ⊢[PRAAx] N ≐ M) (he : Γ ⊢[PRAAx] entriesEqual A B N) : Γ ⊢[PRAAx] A ≐ B := by
   have H : Γ ⊢[PRAAx] agree p q N x y := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [sa := ha, sb := hb, same := hn, es := he]
     let D := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have sa : D ⊢[PRAAx] Syn.shift A ≐ sequence p (Syn.shift N) (Syn.shift x) := by simpa [D,Fm.shift,Syn.shift] using ha.shift.wk
-    have sb : D ⊢[PRAAx] Syn.shift B ≐ sequence q (Syn.shift M) (Syn.shift y) := by simpa [D,Fm.shift,Syn.shift] using hb.shift.wk
-    have same : D ⊢[PRAAx] Syn.shift N ≐ Syn.shift M := by simpa [D,Fm.shift,Syn.shift] using hn.shift.wk
-    have es : D ⊢[PRAAx] entriesEqual (Syn.shift A) (Syn.shift B) (Syn.shift N) := by simpa [D,Fm.shift,Syn.shift] using he.shift.wk
     have a := (entry_congr sa (.eqRefl (var 0))).eqTrans (sequence_decode p (x := Syn.shift x) Prf.hyp0)
     have b := (entry_congr sb (.eqRefl (var 0))).eqTrans (sequence_decode q (x := Syn.shift y) (lt_congr (.eqRefl _) same Prf.hyp0))
     exact a.eqSymm.eqTrans ((entry_equal_at _ _ _ _ es Prf.hyp0).eqTrans b)

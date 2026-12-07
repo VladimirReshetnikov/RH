@@ -251,11 +251,8 @@ theorem name_radius (A : PR 3) (mu : PR 2) (d k l x : PTm n) (hc : Γ ⊢[PRAAx]
 
 theorem name_regular (A : PR 3) (mu : PR 2) (d x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) : Γ ⊢[PRAAx] regular (nameF A mu) (data d x) := by
-  refine .allI (.allI ?_)
-  have c : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] coherence A (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_coherence,Syn.shift] using hc.shift.shift
-  have t : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] continuity A mu (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,RationalCubeMinimum.subst_continuity,Syn.shift] using ht.shift.shift
+  ipra_enter with [c := hc, t := ht] using [RationalCubeMinimum.subst_coherence,
+    RationalCubeMinimum.subst_continuity]
   simpa only [Syn.shift,subst_data] using name_radius A mu (Syn.shift (Syn.shift d)) (var 1) (var 0) (Syn.shift (Syn.shift x)) c t
 
 theorem name_canonical (A : PR 3) (mu : PR 2) (d k x : PTm n) : Γ ⊢[PRAAx]

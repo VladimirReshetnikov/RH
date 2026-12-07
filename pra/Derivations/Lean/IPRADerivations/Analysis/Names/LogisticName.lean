@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialRootName
 import IPRADerivations.Probability.Minkowski
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Exact rational logistic iteration of a finite regular name
@@ -586,13 +587,8 @@ theorem globally_regular_output (U : Input) (N A B x : PTm n)
     (hA : Γ ⊢[PRAAx] le A (num 4*B)) (hB : Γ ⊢[PRAAx] le one B)
     (hu : Γ ⊢[PRAAx] globalInput U x) :
     Γ ⊢[PRAAx] .all (finiteValidity U (Syn.shift N) (var 0) (Syn.shift A) (Syn.shift B) (Syn.shift x)) := by
-  refine .allI ?_
-  have a : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift A) (num 4*Syn.shift B) := by
-    simpa only [Fm.shift, subst_le, PTm.subst_mul, PTm.subst_num, Syn.shift] using hA.shift
-  have b : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.shift] using hB.shift
-  have u : Γ.map Fm.shift ⊢[PRAAx] globalInput U (Syn.shift x) := by
-    simpa only [Fm.shift, subst_globalInput, Syn.shift] using hu.shift
+  ipra_enter with [a := hA, b := hB, u := hu] using [subst_le, PTm.subst_mul, PTm.subst_num,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_globalInput]
   exact nonlinear_name_validity U _ _ _ _ _ a b (globalInput_at U u _)
 
 /-- Variables are stage, rational-parameter numerator/denominator, and persistent data. -/

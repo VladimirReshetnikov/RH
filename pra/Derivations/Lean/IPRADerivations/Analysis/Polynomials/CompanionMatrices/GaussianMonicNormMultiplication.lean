@@ -98,7 +98,8 @@ theorem product_remainder_matrix_cell (F G H m a b c x r j : PTm n)
   have dot : Γ ⊢[PRAAx] scalarDot D (column (values U L x) L) L r₀ zero ≐
       scalarDot D (column W L) L r₀ zero := by
     unfold scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [mm := hm, gg := hG, hh := hH] using [subst_rowShape]
     let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
     let F' := Syn.shift F
     let G' := Syn.shift G
@@ -114,11 +115,6 @@ theorem product_remainder_matrix_cell (F G H m a b c x r j : PTm n)
     let L' := succ (p'+p')
     let U' := GaussianBivariatePolynomialProduct.product G' H' p' p' a' b'
     let W' := GaussianRationalPolynomialProduct.product (values G' m' x') (values H' m' x') p' p'
-    have mm : Δ ⊢[PRAAx] le one m' := by simpa [Δ,m',Fm.shift,Syn.shift] using hm.shift.wk
-    have gg : Δ ⊢[PRAAx] rowShape G' m' a' := by
-      simpa only [Δ,G',m',a',Fm.shift,Syn.shift,subst_rowShape] using hG.shift.wk
-    have hh : Δ ⊢[PRAAx] rowShape H' m' b' := by
-      simpa only [Δ,H',m',b',Fm.shift,Syn.shift,subst_rowShape] using hH.shift.wk
     have kk : Δ ⊢[PRAAx] lt (var 0) L' := by
       simpa only [Δ,L,L',p,p',m',Syn.shift,PTm.subst_add,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using
         (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift L))

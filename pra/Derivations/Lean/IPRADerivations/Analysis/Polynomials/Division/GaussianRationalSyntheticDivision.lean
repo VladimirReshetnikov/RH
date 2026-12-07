@@ -315,9 +315,8 @@ theorem canonical_coefficient_at (C i : PTm n) (h : Γ ⊢[PRAAx] canonicalCoeff
   exact .impE rule hi
 
 theorem quotient_canonical (C z N : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients (quotient C z N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [inputRange]
   let Δ := lt (var 0) (length (Syn.shift (quotient C z N))) :: Γ.map Fm.shift
-  have inputRange : Δ ⊢[PRAAx] lt (var 0) (length (Syn.shift (quotient C z N))) := Prf.hyp0
   have range : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
     lt_congr (.eqRefl _) (quotient_length (Syn.shift C) (Syn.shift z) (Syn.shift N))
       (by simpa only [Δ,Syn.shift,subst_quotient] using inputRange)

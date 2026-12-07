@@ -153,12 +153,9 @@ theorem preserve_order (f g : PR 2) (t x y : PTm n) (hf : Γ ⊢[PRAAx] pointCN 
     Γ ⊢[PRAAx] realOrder (productF f) (productF g) (productData f t x) (productData g t y) := by
   apply GaussianNamedRealOrderEnvelope.order_from_envelope (productF f) (productF g) (productData f t x)
     (productData g t y) (cost f t x+t*two+cost g t y) (regular f t x hf) (regular g t y hg)
-  refine .allI ?_
+  ipra_enter with [hF := hf, hG := hg, hO := h]
   let sh (u : PTm n) := Syn.shift u
   let Δ := Γ.map Fm.shift
-  have hF : Δ ⊢[PRAAx] pointCN f (sh x) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift
-  have hG : Δ ⊢[PRAAx] pointCN g (sh y) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hg.shift
-  have hO : Δ ⊢[PRAAx] realOrder f g (sh x) (sh y) := by simpa [Δ,sh,Fm.shift,Syn.shift] using h.shift
   simpa [GaussianNamedRealOrderEnvelope.envelope,Δ,sh,Syn.shift] using
     preserve_at f g (sh t) (sh x) (sh y) (var 0) hF hG hO
 
@@ -167,12 +164,9 @@ theorem reflect_order (f g : PR 2) (t x y : PTm n) (ht : Γ ⊢[PRAAx] le one t)
     (h : Γ ⊢[PRAAx] realOrder (productF f) (productF g) (productData f t x) (productData g t y)) :
     Γ ⊢[PRAAx] realOrder f g x y := by
   apply GaussianNamedRealOrderEnvelope.order_from_envelope f g x y (cost f t x+two+cost g t y) hf hg
-  refine .allI ?_
+  ipra_enter with [hT := ht, hF := hf, hG := hg]
   let sh (u : PTm n) := Syn.shift u
   let Δ := Γ.map Fm.shift
-  have hT : Δ ⊢[PRAAx] le one (sh t) := by simpa [Δ,sh,Fm.shift,Syn.shift] using ht.shift
-  have hF : Δ ⊢[PRAAx] pointCN f (sh x) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift
-  have hG : Δ ⊢[PRAAx] pointCN g (sh y) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hg.shift
   have hO : Δ ⊢[PRAAx] realOrder (productF f) (productF g) (productData f (sh t) (sh x)) (productData g (sh t) (sh y)) :=
     by simpa [Δ,sh,Fm.shift,Syn.shift] using h.shift
   simpa [GaussianNamedRealOrderEnvelope.envelope,Δ,sh,Syn.shift] using

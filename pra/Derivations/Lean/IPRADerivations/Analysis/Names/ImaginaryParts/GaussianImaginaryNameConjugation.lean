@@ -72,12 +72,10 @@ theorem negative_conjugate_cross (f : PR 2) (x : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hi : Γ ⊢[PRAAx] imaginarySamples f x) :
     Γ ⊢[PRAAx] crossEquivalent (negativeF f) (GaussianNameConjugation.nameF f) (negativeData x) x := by
   apply equivalent_of_envelope _ _ _ _ three (negative_fast f x hf) (GaussianNameConjugation.regular f x hf)
-  refine .allI ?_
+  ipra_enter with [hr := hf, hAxis := hi]
   let C := Γ.map Fm.shift
   let y := Syn.shift x
   let p : PTm (n+1) := var 0
-  have hr : C ⊢[PRAAx] pointCN f y := by simpa [Fm.shift, Syn.shift, y, C] using hf.shift
-  have hAxis : C ⊢[PRAAx] imaginarySamples f y := by simpa [Fm.shift, Syn.shift, y, C] using hi.shift
   have e := (qzero_add (qnegative (ap2 f p y)) (qnegative_canonical (Γ := C) _)).eqTrans
     ((negative_point _ (imaginary_at f p y hAxis)).eqTrans (GaussianNameConjugation.sample_at f p y).eqSymm)
   simpa only [Syn.shift, GaussianNameRingLaws.subst_negativeData, three, two, one,

@@ -181,11 +181,9 @@ private theorem late_at (p A B neg a b sign D H J M : PTm n)
 theorem late_difference (A B neg a b sign D H J M : PTm n)
     (h : Γ ⊢[PRAAx] input A B neg a b sign D H J M) :
     Γ ⊢[PRAAx] lateSmall (F correctedF G) (X (correctedData A B neg a b sign D H) (P a b D sign)) (num 288) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h] using [subst_input]
   let sh (x : PTm n) := Syn.shift x
   let Δ := le (num 288) (var 0) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] input (sh A) (sh B) (sh neg) (sh a) (sh b) (sh sign) (sh D) (sh H) (sh J) (sh M) := by
-    simpa only [Fm.shift,Syn.shift,subst_input,Δ,sh] using h.shift.wk
   simpa only [lateSmall,Syn.shift,GaussianNamedDifference.subst_data,GaussianRightHalfPlaneLogarithm.subst_data,
     GaussianRightHalfPlaneLogarithmRelativeExponential.subst_correctedData,LeanProofs.IPRA.PTm.subst_num,Δ,sh] using
     late_at (var 0) (sh A) (sh B) (sh neg) (sh a) (sh b) (sh sign) (sh D) (sh H) (sh J) (sh M)

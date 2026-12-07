@@ -161,9 +161,7 @@ theorem point_at (p a b : PTm n) : Γ ⊢[PRAAx] point p a b ≐ sample p a b :=
 
 theorem name_regular (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] GaussianEuclideanDistanceName.pointCN pointF (inputs a b) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source (Syn.shift (Syn.shift a)) (Syn.shift (Syn.shift b)) := by
-    simpa only [Fm.shift,Syn.shift,subst_source] using h.shift.shift
+  ipra_enter with [hs := h] using [subst_source]
   let A := Syn.shift (Syn.shift a)
   let B := Syn.shift (Syn.shift b)
   have e := distance_congr
@@ -234,9 +232,7 @@ theorem original_difference_name (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] crossEquivalent logDifferenceF pointF (logDifferenceData a b) (inputs a b) := by
   refine GaussianNameRingLaws.equivalent_of_envelope logDifferenceF pointF
     (logDifferenceData a b) (inputs a b) (num 9) (log_difference_name a b h) (name_regular a b h) ?_
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift a) (Syn.shift b) := by
-    simpa only [Fm.shift,Syn.shift,subst_source] using h.shift
+  ipra_enter with [hs := h] using [subst_source]
   have e : Γ.map Fm.shift ⊢[PRAAx] distanceBounded
       (ap2 logDifferenceF (var 0) (logDifferenceData (Syn.shift a) (Syn.shift b)))
       (point (var 0) (Syn.shift a) (Syn.shift b)) (num 9) (unit (var 0)) :=

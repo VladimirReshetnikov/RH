@@ -119,10 +119,8 @@ private theorem vanish_step (F m c x j r : PTm n)
   let W := monicOrbit F m c x j
   have zeroDot : Γ ⊢[PRAAx] scalarDot T W m r zero ≐ qzero := by
     apply sum_zero_of_terms
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h] using [subst_vanish]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] vanish (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x) (Syn.shift j) := by
-      simpa only [Δ,Fm.shift,Syn.shift,subst_vanish] using h.shift.wk
     have e := vanish_at (Γ := Δ) (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x)
       (Syn.shift j) (var 0) hs Prf.hyp0
     let W' := monicOrbit (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x) (Syn.shift j)
@@ -139,11 +137,8 @@ private theorem vanish_all (F m c x j : PTm n)
     rw [← vanish_formula]
     refine LeanProofs.IPRA.Foundations.BoundedSyntaxInduction.induction A ?_ ?_
     · simp only [A,vanish_formula,subst_vanish,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
-      refine .allI (.impI ?_)
+      ipra_enter [hin] with [mm := hm, ff := hF] using [subst_rowShape]
       let E := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-      have mm : E ⊢[PRAAx] le one (Syn.shift m) := by simpa [E,Fm.shift,Syn.shift] using hm.shift.wk
-      have ff : E ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-        simpa only [E,Fm.shift,Syn.shift,subst_rowShape] using hF.shift.wk
       simpa only [E,Syn.shift,subst_monicOrbit,subst_cell,ConciseIPRA.PTm.subst_zero,subst_qzero] using
         (monic_orbit_zero_cell (Γ := E) (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x) (var 0) Prf.hyp0).eqTrans
           (monic_annihilates_cyclic_basis _ _ _ _ _ mm ff Prf.hyp0)
@@ -215,12 +210,8 @@ theorem monic_matrix_annihilates (F m c x W r : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hF : Γ ⊢[PRAAx] rowShape F m c)
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] scalarDot (monicMatrix F m c x) (column W m) m r zero ≐ qzero := by
   apply sum_zero_of_terms
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [mm := hm, ff := hF] using [subst_rowShape]
   let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have mm : Δ ⊢[PRAAx] le one (Syn.shift m) := by
-    simpa [Δ,Fm.shift,Syn.shift] using hm.shift.wk
-  have ff : Δ ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-    simpa only [Δ,Fm.shift,Syn.shift,subst_rowShape] using hF.shift.wk
   have e := monic_matrix_zero (Γ := Δ) (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x)
     (Syn.shift r) (var 0) mm ff (Order.shift_lt hr).wk Prf.hyp0
   simpa only [Δ,Syn.shift,subst_scalarData,subst_monicMatrix,subst_column,

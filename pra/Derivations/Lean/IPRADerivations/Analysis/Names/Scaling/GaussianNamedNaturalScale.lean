@@ -110,11 +110,7 @@ theorem sample_regularity (f : PR 2) (p q E i R x : PTm n) (hf : Γ ⊢[PRAAx] G
   distance_congr (sample_at f p E i x).eqSymm (sample_at f q E i x).eqSymm (.eqRefl _) (.eqRefl _) (value_regularity f p q E i R x hf hi)
 theorem name_regular (f : PR 2) (E i R x : PTm n) (hf : Γ ⊢[PRAAx] GaussianRadiusExponentialName.input f R x)
     (hi : Γ ⊢[PRAAx] le i E) : Γ ⊢[PRAAx] pointCN (nameF f) (data E i x) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] GaussianRadiusExponentialName.input f (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using hf.shift.shift
-  have is : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le (Syn.shift (Syn.shift i)) (Syn.shift (Syn.shift E)) := by
-    simpa [Fm.shift,Syn.shift] using hi.shift.shift
+  ipra_enter with [hs := hf, is := hi]
   simpa only [pointCN,sample,subst_data,Syn.shift,unit,GaussianEuclideanPointDistance.unit] using
     sample_regularity f (var 1) (var 0) (Syn.shift (Syn.shift E)) (Syn.shift (Syn.shift i))
       (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift x)) hs is
@@ -157,9 +153,7 @@ theorem one_observation (f : PR 2) (p q E R x : PTm n) (hf : Γ ⊢[PRAAx] Gauss
 
 theorem one_cross (f : PR 2) (E R x : PTm n) (hf : Γ ⊢[PRAAx] GaussianRadiusExponentialName.input f R x) : Γ ⊢[PRAAx]
     crossEquivalent (nameF f) f (data E one x) x := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] GaussianRadiusExponentialName.input f (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift] using hf.shift.shift
+  ipra_enter with [hs := hf]
   simpa only [crossEquivalent,sample,subst_data,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift,unit,GaussianEuclideanPointDistance.unit] using
     one_observation f (var 1) (var 0) (Syn.shift (Syn.shift E)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift x)) hs
 

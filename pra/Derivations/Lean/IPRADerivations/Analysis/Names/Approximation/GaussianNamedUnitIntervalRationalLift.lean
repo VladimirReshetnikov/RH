@@ -99,14 +99,11 @@ theorem late_observations (R : RationalMap) (f g : PR 2) (p q r t x y E N : PTm 
 theorem proper (R : RationalMap) (f g : PR 2) (x y E N : PTm n)
     (hf : Γ ⊢[PRAAx] source f x E) (hg : Γ ⊢[PRAAx] source g y E) (he : Γ ⊢[PRAAx] crossEquivalent f g x y) :
     Γ ⊢[PRAAx] crossEquivalent (nameF R f) (nameF R g) (data x E N) (data y E N) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := hf, ht := hg, hei := he]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let sh (v : PTm n) := Syn.shift (Syn.shift v)
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
-  have hs : Δ ⊢[PRAAx] source f (sh x) (sh E) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift.shift
-  have ht : Δ ⊢[PRAAx] source g (sh y) (sh E) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hg.shift.shift
-  have hei : Δ ⊢[PRAAx] crossEquivalent f g (sh x) (sh y) := by simpa [Δ,sh,Fm.shift,Syn.shift] using he.shift.shift
   have h := late_observations R f g p q (clock R p (sh E) (sh N)) (clock R q (sh E) (sh N))
     (sh x) (sh y) (sh E) (sh N) hs ht hei (le_refl _) (le_refl _)
   simpa only [crossEquivalent,subst_data,Syn.shift,sh,p,q,Δ] using

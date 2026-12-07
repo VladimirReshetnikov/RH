@@ -77,15 +77,13 @@ theorem difference_uniform_of_degree_bounds (C D N A B : PTm n) (hB : Γ ⊢[PRA
     Γ ⊢[PRAAx] rationalLE (coefficientNorm (subCoefficients C D (succ N)))
       (fraction (succ N*(two*A)) B) := by
   have rows : Γ ⊢[PRAAx] entryBounds (subCoefficients C D (succ N)) (succ N) (fraction (two*A) B) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hb := hB]
     let sh (v : PTm n) := Syn.shift v
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh (succ N)) :: Γ.map Fm.shift
     let e := monus (sh N) i
     have hi : Δ ⊢[PRAAx] lt i (succ (sh N)) := by
       simpa [Δ,sh,Syn.shift] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh (succ N)))
-    have hb : Δ ⊢[PRAAx] le one (sh B) := by
-      simpa [Δ,sh,Fm.shift,Syn.shift] using hB.shift.wk
     have slot := Common.monus_monus_of_le ((succ_monus_succ i (sh N)).eqSymm.eqTrans hi)
     have code := (sub_lookup (sh C) (sh D) (succ (sh N)) i hi).eqTrans
       (qsub_congr (entry_congr (.eqRefl _) slot.eqSymm) (entry_congr (.eqRefl _) slot.eqSymm))

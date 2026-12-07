@@ -41,20 +41,16 @@ theorem distance_at (f g : PR 2) (p q x y A D : PTm n) (hD : Γ ⊢[PRAAx] le on
 
 theorem name_regular (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) :
     Γ ⊢[PRAAx] pointCN (nameF f) x := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h]
   let X := Syn.shift (Syn.shift x)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN f X := by
-    simpa [Fm.shift,Syn.shift,X] using h.shift.shift
   exact distance_at f f (var 1) (var 0) X X _ _ (positive_product _ _ (unit_positive _) (unit_positive _))
     (GaussianNameEquivalence.point_at f X (var 1) (var 0) hs)
 
 theorem cross (f g : PR 2) (x y : PTm n) (h : Γ ⊢[PRAAx] crossEquivalent f g x y) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) (nameF g) x y := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h]
   let X := Syn.shift (Syn.shift x)
   let Y := Syn.shift (Syn.shift y)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] crossEquivalent f g X Y := by
-    simpa [Fm.shift,Syn.shift,X,Y] using h.shift.shift
   exact distance_at f g (var 1) (var 0) X Y _ _ (positive_product _ _ (unit_positive _) (unit_positive _))
     (GaussianNameEquivalence.cross_at f g X Y (var 1) (var 0) hs)
 

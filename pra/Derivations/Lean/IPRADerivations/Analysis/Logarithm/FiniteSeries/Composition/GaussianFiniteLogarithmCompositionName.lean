@@ -77,9 +77,7 @@ theorem sample_regularity (w s t : PTm n) (hw : Γ ⊢[PRAAx] bounded w one two)
       (sample_error s w hw) (distance_symmetric _ _ _ _ (unit_positive t) (sample_error t w hw)))
 
 theorem name_regular (w : PTm n) (hw : Γ ⊢[PRAAx] bounded w one two) : Γ ⊢[PRAAx] pointCN nameF w := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] bounded (Syn.shift (Syn.shift w)) one two := by
-    simpa [Fm.shift,Syn.shift] using hw.shift.shift
+  ipra_enter with [hs := hw]
   simpa only [pointCN,GaussianEuclideanPointDistance.unit,sample,unit,Syn.shift] using
     sample_regularity (Syn.shift (Syn.shift w)) (var 1) (var 0) hs
 
@@ -103,9 +101,7 @@ theorem constant_comparison (w s t : PTm n) (hw : Γ ⊢[PRAAx] bounded w one tw
 
 theorem name_cross_equivalent (w : PTm n) (hw : Γ ⊢[PRAAx] bounded w one two) : Γ ⊢[PRAAx]
     crossEquivalent nameF constantF w w := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] bounded (Syn.shift (Syn.shift w)) one two := by
-    simpa [Fm.shift,Syn.shift] using hw.shift.shift
+  ipra_enter with [hs := hw]
   simpa only [crossEquivalent,sample,constant,Syn.shift] using
     constant_comparison (Syn.shift (Syn.shift w)) (var 1) (var 0) hs
 

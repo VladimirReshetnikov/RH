@@ -31,11 +31,10 @@ theorem ordinary_product (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) 
       (multiplyData constantF f imaginaryPoint x) := by
   apply equivalent_of_envelope _ _ _ _ (multiplyModulus constantF f imaginaryPoint x+one)
     (imaginary_regular f x h) (multiply_fast _ _ _ _ (constant_regular _) h)
-  refine .allI ?_
+  ipra_enter with [hy := h] using [subst_pointCN]
   let Δ := Γ.map Fm.shift
   let y := Syn.shift x
   let p : PTm (n+1) := var 0
-  have hy : Δ ⊢[PRAAx] pointCN f y := by simpa only [Fm.shift,Syn.shift,subst_pointCN,Δ,y] using h.shift
   have e := imaginary_at (Γ := Δ) f p y
   have c := constant_at (Γ := Δ) p imaginaryPoint
   have raw := multiply_sample_error constantF f imaginaryPoint y p (constant_regular _) hy

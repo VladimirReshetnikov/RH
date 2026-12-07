@@ -45,11 +45,9 @@ theorem finite_rate (f g : PR 2) (t u : PTm 2) (p q N x y H D : PTm n)
       (N*rateNumerator H D p q) (rateDenominator D p q) := by
   have each : Γ ⊢[PRAAx] termsDistance (body f t) (body g u) N (pairT p x) (pairT q y)
       (rateNumerator H D p q) (rateDenominator D p q) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h]
     let sh (a : PTm n) := Syn.shift a
     let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] rows f g t u (sh N) (sh x) (sh y) (sh H) (sh D) := by
-      simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
     have e := rate_at f g _ _ (sh H) (sh D) (sh p) (sh q)
       (row_at f g t u (sh N) (sh x) (sh y) (sh H) (sh D) (var 0) hs Prf.hyp0)
     simpa only [Syn.shift,sh,Δ,subst_pairT,GaussianNamedInverseRate.subst_rateNumerator,

@@ -127,11 +127,7 @@ theorem member_raw_slacks (step a : PR 3) (point : PR 2) (N x r : PTm n)
     (h : Γ ⊢[PRAAx] inputContract step a point N x)
     (hMember : Γ ⊢[PRAAx] GaussianRootMembership.member step a point N x) : Γ ⊢[PRAAx]
     GaussianScalarSlackRemoval.allSlack (GaussianRootDistanceCompletion.raw step a point N x r) two (unit r) three := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] inputContract step a point (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_inputContract,Syn.shift] using h.shift
-  have hm : Γ.map Fm.shift ⊢[PRAAx] GaussianRootMembership.member step a point (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRootMembership.subst_member,Syn.shift] using hMember.shift
+  ipra_enter with [hs := h, hm := hMember] using [subst_inputContract, GaussianRootMembership.subst_member]
   simpa only [Syn.shift,GaussianRootDistanceCompletion.subst_raw,subst_unit,subst_three,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     member_raw_slack_at step a point (Syn.shift N) (Syn.shift x) (Syn.shift r) (var 0) hs hm
@@ -164,11 +160,7 @@ theorem member_to_completed_zero (step a : PR 3) (point : PR 2) (N x : PTm n)
     (h : Γ ⊢[PRAAx] inputContract step a point N x)
     (hMember : Γ ⊢[PRAAx] GaussianRootMembership.member step a point N x) : Γ ⊢[PRAAx]
     completedZero step a point N x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] inputContract step a point (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_inputContract,Syn.shift] using h.shift
-  have hm : Γ.map Fm.shift ⊢[PRAAx] GaussianRootMembership.member step a point (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianRootMembership.subst_member,Syn.shift] using hMember.shift
+  ipra_enter with [hs := h, hm := hMember] using [subst_inputContract, GaussianRootMembership.subst_member]
   exact member_to_completed_zero_at step a point (Syn.shift N) (Syn.shift x) (var 0) hs hm
 
 /-- The zero predicate supplies a literal finite observation at the actual
@@ -200,13 +192,8 @@ theorem completed_zero_to_stage (step a : PR 3) (point : PR 2) (N x k : PTm n)
 theorem completed_zero_to_member (step a : PR 3) (point : PR 2) (N x : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hPoint : Γ ⊢[PRAAx] pointCN point x)
     (hZero : Γ ⊢[PRAAx] completedZero step a point N x) : Γ ⊢[PRAAx] GaussianRootMembership.member step a point N x := by
-  refine .allI ?_
-  have hn : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by
-    simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hN.shift
-  have hp : Γ.map Fm.shift ⊢[PRAAx] pointCN point (Syn.shift x) := by
-    simpa only [Fm.shift,GaussianEuclideanDistanceName.subst_pointCN,Syn.shift] using hPoint.shift
-  have hz : Γ.map Fm.shift ⊢[PRAAx] completedZero step a point (Syn.shift N) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_completedZero,Syn.shift] using hZero.shift
+  ipra_enter with [hn := hN, hp := hPoint, hz := hZero] using [subst_le, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, GaussianEuclideanDistanceName.subst_pointCN, subst_completedZero]
   exact GaussianRootMembership.precision_intro _ _ _ _ _ _ _ (completed_zero_to_stage step a point _ _ (var 0) hn hp hz)
 
 theorem member_iff_completed_zero (step a : PR 3) (point : PR 2) (N x : PTm n)

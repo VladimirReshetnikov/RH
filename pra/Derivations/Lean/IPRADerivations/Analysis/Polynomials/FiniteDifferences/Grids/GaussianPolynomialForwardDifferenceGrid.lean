@@ -102,7 +102,8 @@ private theorem samples_congr {C D L M x h : PTm n} (hC : Γ ⊢[PRAAx] C ≐ D)
 
 theorem adjacent_samples (C N h x : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N) :
     Γ ⊢[PRAAx] adjacent (samples C (succ N) x h) N ≐ samples (GaussianPolynomialForwardDifference.difference C N h) N x h := by
-  refine sequence_equal differenceBody sampleBody N _ _ (.allI (.impI ?_))
+  refine sequence_equal differenceBody sampleBody N _ _ ?_
+  ipra_enter [hi] with [shape := hC]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let C' := Syn.shift C
   let N' := Syn.shift N
@@ -111,8 +112,6 @@ theorem adjacent_samples (C N h x : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ
   let i : PTm (n+1) := var 0
   let V := samples C' (succ N') x' h'
   let D := GaussianPolynomialForwardDifference.difference C' N' h'
-  have shape : Δ ⊢[PRAAx] length C' ≐ succ N' := by simpa [Δ,C',N',Fm.shift,Syn.shift] using hC.shift.wk
-  have hi : Δ ⊢[PRAAx] lt i N' := Prf.hyp0
   have next : Δ ⊢[PRAAx] lt (succ i) (succ N') := (succ_monus_succ _ _).eqTrans hi
   have atNow := sample_lookup C' (succ N') x' h' i (lt_of_lt_of_le hi (le_succ_self _))
   have atNext := (sample_lookup C' (succ N') x' h' (succ i) next).eqTrans

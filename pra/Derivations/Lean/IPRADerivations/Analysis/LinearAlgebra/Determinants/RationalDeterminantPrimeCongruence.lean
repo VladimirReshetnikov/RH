@@ -247,7 +247,7 @@ private theorem word_residue (p M k A B m w : PTm n) (hp : Γ ⊢[PRAAx] prime p
     (hM : Γ ⊢[PRAAx] M ≐ pw p k)
     (h : Γ ⊢[PRAAx] matrixModulo p M A B m) : Γ ⊢[PRAAx] sameResidueModulo p M (rawProduct A m w) (rawProduct B m w) := by
   apply product_residue factorBody p M k (factorData A m w) (factorData B m w) m hp hM
-  refine .allI (.impI ?_)
+  ipra_enter [hj] with [h' := h] using [subst_matrixModulo]
   let p' := Syn.shift p
   let M' := Syn.shift M
   let A' := Syn.shift A
@@ -256,10 +256,7 @@ private theorem word_residue (p M k A B m w : PTm n) (hp : Γ ⊢[PRAAx] prime p
   let w' := Syn.shift w
   let j : PTm (n+1) := var 0
   let Δ := lt j m' :: Γ.map Fm.shift
-  have hj : Δ ⊢[PRAAx] lt j m' := Prf.hyp0
   have hi := digit_bound m' w' j hj
-  have h' : Δ ⊢[PRAAx] matrixModulo p' M' A' B' m' := by
-    simpa only [Δ,p',M',A',B',m',Fm.shift,subst_matrixModulo,Syn.shift] using h.shift.wk
   have e := residue_congr p' M' (factor_body_at A' m' w' j) (factor_body_at B' m' w' j)
     (cell_residue p' M' A' B' m' _ _ h' hi hj)
   simpa only [Δ,p',M',A',B',m',w',j,Syn.shift,GaussianScalarDeterminant.subst_factorData] using e
@@ -268,7 +265,8 @@ theorem determinant_residue_modulo (p M k A B m : PTm n) (hp : Γ ⊢[PRAAx] pri
     (hM : Γ ⊢[PRAAx] M ≐ pw p k)
     (h : Γ ⊢[PRAAx] matrixModulo p M A B m) : Γ ⊢[PRAAx] sameResidueModulo p M (determinant A m) (determinant B m) := by
   apply sum_residue signedBody p M k (pairT A m) (pairT B m) (count m) hp hM
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hp' := hp, h' := h, hM' := hM] using [AnalyticNumberTheory.Fermat.subst_prime,
+    subst_matrixModulo, Fm.subst_eq, pw, subst_ap2]
   let p' := Syn.shift p
   let M' := Syn.shift M
   let A' := Syn.shift A
@@ -277,12 +275,6 @@ theorem determinant_residue_modulo (p M k A B m : PTm n) (hp : Γ ⊢[PRAAx] pri
   let j : PTm (n+1) := var 0
   let w := GaussianPolynomialDeterminant.wordCode m' j
   let Δ := lt j (Syn.shift (count m)) :: Γ.map Fm.shift
-  have hp' : Δ ⊢[PRAAx] prime p' := by
-    simpa only [Δ,p',Fm.shift,AnalyticNumberTheory.Fermat.subst_prime,Syn.shift] using hp.shift.wk
-  have h' : Δ ⊢[PRAAx] matrixModulo p' M' A' B' m' := by
-    simpa only [Δ,p',M',A',B',m',Fm.shift,subst_matrixModulo,Syn.shift] using h.shift.wk
-  have hM' : Δ ⊢[PRAAx] M' ≐ pw p' (Syn.shift k) := by
-    simpa only [Δ,p',M',Fm.shift,Fm.subst_eq,Syn.shift,pw,subst_ap2] using hM.shift.wk
   have sg := sign_residue p' M' m' w hp' (modulus_positive hp' hM')
   have D := word_residue p' M' (Syn.shift k) A' B' m' w hp' hM' h'
   have e := residue_congr p' M' (signed_body_at A' m' j) (signed_body_at B' m' j)

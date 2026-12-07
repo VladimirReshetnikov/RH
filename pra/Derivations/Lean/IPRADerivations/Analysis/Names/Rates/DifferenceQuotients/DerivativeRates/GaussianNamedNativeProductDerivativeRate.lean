@@ -38,9 +38,7 @@ def numerator (A C L P M N : PTm n) : PTm n := M*A+P*L+N*C
 
 private theorem sample_bound_regular (F : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN F x) :
     Γ ⊢[PRAAx] sampleBound F x (U F x) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN F (Syn.shift x) := by
-    simpa only [Fm.shift,subst_pointCN,Syn.shift] using hf.shift
+  ipra_enter with [hs := hf] using [subst_pointCN]
   simpa only [sampleBound,Syn.shift,GaussianNameBounds.subst_U] using
     GaussianNameBounds.sample_bound F (Syn.shift x) (var 0) hs
 

@@ -167,7 +167,8 @@ private theorem agreement_step (F H m a c L x j r : PTm n)
   let W := prefixOrbit F H m c j x
   have dot : Γ ⊢[PRAAx] scalarDot T V m r zero ≐ scalarDot T W m r zero := by
     unfold scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [hs := h] using [subst_agreement]
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     let F' := Syn.shift F
     let H' := Syn.shift H
@@ -179,8 +180,6 @@ private theorem agreement_step (F H m a c L x j r : PTm n)
     let j' := Syn.shift j
     let V' := column (values (stage F' H' m' a' c' j') m' x') m'
     let W' := prefixOrbit F' H' m' c' j' x'
-    have hs : Δ ⊢[PRAAx] agreement F' H' m' a' c' L' x' j' := by
-      simpa only [Δ,F',H',m',a',c',L',x',j',Fm.shift,Syn.shift,subst_agreement] using h.shift.wk
     have jj : Δ ⊢[PRAAx] le j' L' := le_trans (le_succ_self _) (Order.shift_lt hj).wk
     have e := (column_lookup (Γ := Δ) (values (stage F' H' m' a' c' j') m' x') m' (var 0) Prf.hyp0).eqTrans
       (agreement_at F' H' m' a' c' L' x' j' (var 0) hs jj Prf.hyp0)

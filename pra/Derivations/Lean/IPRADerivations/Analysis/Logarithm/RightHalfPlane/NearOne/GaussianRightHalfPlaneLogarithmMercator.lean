@@ -84,11 +84,9 @@ private theorem late_difference_at (A B D neg R p : PTm n)
 
 theorem late_difference (A B D neg R : PTm n) (h : Γ ⊢[PRAAx] source A B D neg R) :
     Γ ⊢[PRAAx] lateSmall (F L pointF) (X (dL A B D neg) (dM (offset A B D neg) R D)) (num 8) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h]
   let sh (a : PTm n) := Syn.shift a
   let Δ := le (num 8) (var 0) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh A) (sh B) (sh D) (sh neg) (sh R) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
   simpa only [lateSmall,Syn.shift,GaussianNamedDifference.subst_data,GaussianRightHalfPlaneLogarithm.subst_data,
     GaussianLocalLogarithmName.subst_data,GaussianRightHalfPlaneLogarithmOffset.subst_offset,
     LeanProofs.IPRA.PTm.subst_num,sh,Δ] using
@@ -98,9 +96,7 @@ private theorem composition_constant_cross (w v : PTm n) (h : Γ ⊢[PRAAx] line
     Γ ⊢[PRAAx] crossEquivalent GaussianFiniteLogarithmCompositionName.constantF constantF w v := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (GaussianFiniteLogarithmCompositionName.constant_regular w) (constant_regular v)
-  refine .allI ?_
-  have h' : Γ.map Fm.shift ⊢[PRAAx] linearValue (Syn.shift w) ≐ Syn.shift v := by
-    simpa [Fm.shift,Syn.shift,linearValue] using h.shift
+  ipra_enter with [h' := h] using [linearValue]
   exact (GaussianFiniteLogarithmCompositionName.constant_at (var 0) (Syn.shift w)).eqTrans
     (h'.eqTrans (constant_at (var 0) (Syn.shift v)).eqSymm)
 

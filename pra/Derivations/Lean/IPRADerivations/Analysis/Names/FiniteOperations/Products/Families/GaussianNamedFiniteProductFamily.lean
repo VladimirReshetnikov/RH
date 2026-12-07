@@ -70,11 +70,9 @@ theorem family_bounds (f : PR 2) (t : PTm 2) (N x : PTm n) (h : Γ ⊢[PRAAx] re
 
 theorem family_regular (f : PR 2) (t : PTm 2) (N x : PTm n) (h : Γ ⊢[PRAAx] regularRows f t N x) :
     Γ ⊢[PRAAx] rowRegular (rowF f t) N one x := by
-  refine .allI (.allI (.allI (.impI ?_)))
+  ipra_enter [hin] with [hs := h]
   let sh := fun t : PTm n => Syn.shift (Syn.shift (Syn.shift t))
   let Δ := lt (var 0) (sh N) :: ((Γ.map Fm.shift).map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] regularRows f t (sh N) (sh x) := by
-    simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.shift.shift.wk
   have src := regular_at f t (sh N) (sh x) (var 0) hs Prf.hyp0
   simpa [rowRegular,rowDistance,Syn.shift,sh,Δ,one] using
     distance_congr (row_at f t (var 2) (var 0) (sh x)).eqSymm (row_at f t (var 1) (var 0) (sh x)).eqSymm

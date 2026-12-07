@@ -87,13 +87,7 @@ theorem normalize_program (f : PR 2) (h x k : PTm n) : Γ ⊢[PRAAx]
 theorem normalized_fast (f : PR 2) (M h x : PTm n)
     (hReg : Γ ⊢[PRAAx] regular f M x) (hM : Γ ⊢[PRAAx] le M (unit h)) : Γ ⊢[PRAAx]
     GaussianLinearDistanceName.scalarCN (normalizeF f) (normalizeData h x) := by
-  refine .allI (.allI ?_)
-  have reg : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] regular f
-      (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_regular,Syn.shift] using hReg.shift.shift
-  have budget : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      le (Syn.shift (Syn.shift M)) (unit (Syn.shift (Syn.shift h))) := by
-    simpa only [Fm.shift,subst_le,subst_unit,Syn.shift] using hM.shift.shift
+  ipra_enter with [reg := hReg, budget := hM] using [subst_regular, subst_le, subst_unit]
   simpa only [Syn.shift,subst_normalizeData] using
     RationalValueBounds.radius_congr (normalize_program f (Syn.shift (Syn.shift h)) (Syn.shift (Syn.shift x)) (var 1)).eqSymm
       (normalize_program f (Syn.shift (Syn.shift h)) (Syn.shift (Syn.shift x)) (var 0)).eqSymm
@@ -203,10 +197,7 @@ theorem raw_radius (step a : PR 3) (point : PR 2) (N x t u : PTm n)
 
 theorem raw_regular (step a : PR 3) (point : PR 2) (N x : PTm n)
     (h : Γ ⊢[PRAAx] input step a point N x) : Γ ⊢[PRAAx] regular (rawF step a point) two (data N x) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] input step a point
-      (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_input,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h] using [subst_input]
   have result := raw_radius step a point (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift x)) (var 1) (var 0)
     (Prf.andE₁ hs) (Prf.andE₁ (Prf.andE₂ hs)) (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ hs)))
     (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ hs)))
@@ -322,9 +313,7 @@ theorem raw_stage_upper_closed (step a : PR 3) (point : PR 2) : ([] : List (Fm P
         (distanceSample point (roots step a (var 0) (var 3) (var 1)) (var 1) (var 4))
         (two*unit (var 4)+unit (var 2)) (unit (var 2)*unit (var 4))) := by
   apply closeUniv 5
-  refine .impI (.impI ?_)
-  have h : ([le (var 2) (var 3),input step a point (var 0) (var 1)] : List (Fm PTm 5)) ⊢[PRAAx]
-      input step a point (var 0) (var 1) := Prf.hyp1
+  ipra_enter [h, hin1]
   exact raw_stage_upper _ _ _ _ _ _ _ _ (Prf.andE₁ h) (Prf.andE₁ (Prf.andE₂ h))
     (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ h))) (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h))) Prf.hyp0
 

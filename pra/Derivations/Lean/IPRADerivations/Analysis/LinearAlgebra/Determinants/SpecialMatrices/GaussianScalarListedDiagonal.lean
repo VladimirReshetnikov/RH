@@ -113,13 +113,10 @@ theorem diagonal_product (L m : PTm n) (hL : Γ ⊢[PRAAx] Foundations.SequenceC
     (hC : Γ ⊢[PRAAx] GaussianRationalSyntheticDivision.canonicalCoefficients L) :
     Γ ⊢[PRAAx] diagonalProduct (diagonal L m) m ≐ GaussianRationalFiniteProduct.qprod listBody m L := by
   apply GaussianRationalFiniteProduct.product_congr_bounded
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [lens := hL, cs := hC] using [Foundations.SequenceComposition.subst_length,
+    Fm.subst_eq, GaussianRationalSyntheticDivision.subst_canonicalCoefficients]
   let i : PTm (n+1) := var 0
   let Δ := lt i (Syn.shift m) :: Γ.map Fm.shift
-  have lens : Δ ⊢[PRAAx] Foundations.SequenceComposition.length (Syn.shift L) ≐ Syn.shift m := by
-    simpa only [Δ, i, Fm.shift, Syn.shift, Foundations.SequenceComposition.subst_length, Fm.subst_eq] using hL.shift.wk
-  have cs : Δ ⊢[PRAAx] GaussianRationalSyntheticDivision.canonicalCoefficients (Syn.shift L) := by
-    simpa only [Δ, i, Fm.shift, Syn.shift, GaussianRationalSyntheticDivision.subst_canonicalCoefficients] using hC.shift.wk
   have inList : Δ ⊢[PRAAx] lt i (Foundations.SequenceComposition.length (Syn.shift L)) :=
     lt_congr (.eqRefl _) lens.eqSymm Prf.hyp0
   have eq := (diagonal_at (Γ := Δ) (Syn.shift L) (Syn.shift m) i Prf.hyp0).eqTrans

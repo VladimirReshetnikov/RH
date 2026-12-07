@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.Taylor.GaussianPolynomialPerturbation
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Actual constant coefficient scaling and homogeneous Horner linearity
@@ -128,15 +129,9 @@ theorem scaled_coefficient_errors (F G N A B E : PTm n)
     (hF : Γ ⊢[PRAAx] le (succ N) (length F)) (hG : Γ ⊢[PRAAx] le (succ N) (length G))
     (h : Γ ⊢[PRAAx] crossErrors F G N A B E) : Γ ⊢[PRAAx]
     coefficientErrors (scaled F B) (scaled G B) N (A*E) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [fs := hF, gs := hG, errors := h] using [subst_le, subst_length,
+    ConciseIPRA.PTm.subst_succ, subst_crossErrors]
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have fs : Δ ⊢[PRAAx] le (succ (Syn.shift N)) (length (Syn.shift F)) := by
-    simpa only [Δ,Fm.shift,subst_le,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hF.shift.wk
-  have gs : Δ ⊢[PRAAx] le (succ (Syn.shift N)) (length (Syn.shift G)) := by
-    simpa only [Δ,Fm.shift,subst_le,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hG.shift.wk
-  have errors : Δ ⊢[PRAAx] crossErrors (Syn.shift F) (Syn.shift G) (Syn.shift N)
-      (Syn.shift A) (Syn.shift B) (Syn.shift E) := by
-    simpa only [Δ,Fm.shift,subst_crossErrors,Syn.shift] using h.shift.wk
   have fi : Δ ⊢[PRAAx] lt (succ (var 0)) (length (Syn.shift F)) :=
     lt_of_lt_of_le ((succ_monus_succ (succ (var 0)) (Syn.shift N)).eqTrans Prf.hyp0) fs
   have gi : Δ ⊢[PRAAx] lt (succ (var 0)) (length (Syn.shift G)) :=

@@ -97,15 +97,12 @@ theorem transpose_identity (B U N L : PTm n)
 
 private theorem null_is_zero (A N v : PTm n) (hI : Γ ⊢[PRAAx] identityCells A N)
     (hNull : Γ ⊢[PRAAx] nullRows A N N v) : Γ ⊢[PRAAx] zeroVector v N := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hIs := hI] using [subst_identityCells]
   let A' := Syn.shift A
   let N' := Syn.shift N
   let v' := Syn.shift v
   let i : PTm (n + 1) := var 0
   let Δ := lt i N' :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i N' := Prf.hyp0
-  have hIs : Δ ⊢[PRAAx] identityCells A' N' := by
-    simpa only [Δ,A',N',Fm.shift,Syn.shift,subst_identityCells] using hI.shift.wk
   have hNs : Δ ⊢[PRAAx] nullRows A' N' N' v' := by
     simpa only [Δ,A',N',v',Fm.shift,Syn.shift,GaussianRationalRowElimination.subst_nullRows]
       using hNull.shift.wk

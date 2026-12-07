@@ -61,11 +61,9 @@ private theorem weighted_specialization_at (F G m E r j : PTm n) (h : Γ ⊢[PRA
   let x := scalarData E (embeddedMatrix F G m) r j
   let y := scalarData E (specializedMatrix F G m) r j
   have terms : Γ ⊢[PRAAx] termsEqual scalarBody scalarBody m x y := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := h] using [subst_input, PTm.subst_zero]
     let sh (z : PTm n) := Syn.shift z
     let Δ := lt (var 0) (sh m) :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] input (sh F) (sh G) (sh m) zero zero := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_input, PTm.subst_zero] using h.shift.wk
     have js : Δ ⊢[PRAAx] lt (sh j) (sh m) := (Order.shift_lt hj).wk
     let A := embeddedMatrix (sh F) (sh G) (sh m)
     let B := specializedMatrix (sh F) (sh G) (sh m)

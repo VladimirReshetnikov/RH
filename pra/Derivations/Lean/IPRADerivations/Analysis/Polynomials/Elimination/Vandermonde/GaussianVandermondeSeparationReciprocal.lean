@@ -35,13 +35,10 @@ local notation "length" => Foundations.SequenceComposition.length
 private theorem difference_factors (L B j : PTm n) (h : Γ ⊢[PRAAx] separation L B)
     (hj : Γ ⊢[PRAAx] lt j (length L)) :
     Γ ⊢[PRAAx] factorsLower differenceBody j (differenceData L (entry L j)) B := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h, hjs := hj] using [subst_separation, subst_lt,
+    Foundations.SequenceComposition.subst_length]
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh j) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] separation (sh L) (sh B) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_separation] using h.shift.wk
-  have hjs : Δ ⊢[PRAAx] lt (sh j) (length (sh L)) := by
-    simpa only [Δ, sh, Fm.shift, Syn.shift, subst_lt, Foundations.SequenceComposition.subst_length] using hj.shift.wk
   have oneRow := GaussianRationalSeparatedDeflation.separated_at (sh L) (sh B) (var 0) (sh j) hs hjs Prf.hyp0
   simpa only [Δ, sh, Syn.shift, subst_differenceData, Foundations.MasterCertificate.subst_entry] using
     lower_congr (difference_body_at (sh L) (entry (sh L) (sh j)) (var 0)).eqSymm (.eqRefl _) (.eqRefl _) oneRow
@@ -61,16 +58,12 @@ theorem reciprocal_of_separated_roots (L m B : PTm n)
   let H := pw B m
   let D := pw H m
   have factors : Γ ⊢[PRAAx] factorsLower pairBody m L H := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi] with [ss := sep, hLs := hL] using [subst_separation, Fm.subst_eq,
+      Foundations.SequenceComposition.subst_length]
     let sh (u : PTm n) := Syn.shift u
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh m) :: Γ.map Fm.shift
-    have ss : Δ ⊢[PRAAx] separation (sh L) (sh B) := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, subst_separation] using sep.shift.wk
-    have hLs : Δ ⊢[PRAAx] length (sh L) ≐ sh m := by
-      simpa only [Δ, sh, Fm.shift, Syn.shift, Fm.subst_eq, Foundations.SequenceComposition.subst_length] using hL.shift.wk
     have b : Δ ⊢[PRAAx] le one (sh B) := (Order.shift_one_le hB).wk
-    have hi : Δ ⊢[PRAAx] lt i (sh m) := Prf.hyp0
     have former : Δ ⊢[PRAAx] lower (differenceProduct (sh L) (entry (sh L) i) i) one (pw (sh B) i) :=
       uniform_product_lower differenceBody i (differenceData (sh L) (entry (sh L) i)) (sh B) b
         (difference_factors (sh L) (sh B) i ss (lt_congr (.eqRefl _) hLs.eqSymm hi))

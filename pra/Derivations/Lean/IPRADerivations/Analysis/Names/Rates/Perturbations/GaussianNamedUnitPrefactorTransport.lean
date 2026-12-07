@@ -90,17 +90,8 @@ theorem independent_error (H E Q : PR 2) (x y z A B p q : PTm n)
     Γ ⊢[PRAAx] distanceBounded (ap2 Q p z) (ap2 H q x)
       (budgetNumerator p q A B one) (budgetDenominator p q B) := by
   apply slack_removal _ _ _ (two+num 6*A) (denominator_positive p q B hB)
-  refine .allI ?_
+  ipra_enter with [hs := hH, cs := hc, es := hE, eq := he]
   let s (v : PTm n) := Syn.shift v
-  have hs : Γ.map Fm.shift ⊢[PRAAx] unitPrefactorSamples H (s x) := by
-    simpa [s,Fm.shift,Syn.shift] using hH.shift
-  have cs : Γ.map Fm.shift ⊢[PRAAx] pointCN H (s x) := by
-    simpa [s,Fm.shift,Syn.shift] using hc.shift
-  have es : Γ.map Fm.shift ⊢[PRAAx] correctionSamples E (s y) (s A) (s B) := by
-    simpa [s,Fm.shift,Syn.shift] using hE.shift
-  have eq : Γ.map Fm.shift ⊢[PRAAx] crossEquivalent Q (GaussianNameArithmetic.multiplyF H E) (s z)
-      (GaussianNameArithmetic.multiplyData H E (s x) (s y)) := by
-    simpa [s,Fm.shift,Syn.shift] using he.shift
   simpa only [allSlack,GaussianRationalMetric.subst_qsub,subst_ap2,
     GaussianNamedSmallPerturbationTransport.subst_budgetNumerator,
     GaussianNamedSmallPerturbationTransport.subst_budgetDenominator,s,Syn.shift,PTm.subst_add,PTm.subst_mul,PTm.subst_num,
