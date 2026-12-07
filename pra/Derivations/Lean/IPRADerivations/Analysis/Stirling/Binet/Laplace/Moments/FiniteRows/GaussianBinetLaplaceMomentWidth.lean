@@ -15,14 +15,14 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceMomentWidth
 
 open_ipra
-open GaussianBinetLaplaceIntegrand (cofinalF cofinalData input cofinal_bound)
+open GaussianBinetLaplaceIntegrand (input cofinal_bound)
 open GaussianBinetLaplaceMomentCompact (data weight_bound)
-open GaussianBinetLaplaceMomentFloor (weight clock observation gain fixedData evaluatorF evaluator_at nameF)
+open GaussianBinetLaplaceMomentFloor (clock observation gain fixedData evaluatorF evaluator_at nameF)
 open GaussianBinetLaplaceStrip (source tagNumerator tag_inside)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianCompactRiemannName (grid grid_inside inside sampleBody sampleData sample_body_at quadrature precision mesh)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (qzero positive_product)
+open GaussianRationalHorner (qzero)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product_one)
 open GaussianRationalRiemannRefinement (constantBody leftSum termsDistance)

@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.RationalPhiCoverPrefix
 open_ipra
 open RationalPhiSectionNonzero (curveInput)
 open RationalPhiCoverAssignment (sourceCoverBit)
-open RationalCurvePointsGaussianEmbedding (distinct distinctFrom distinct_at)
+open RationalCurvePointsGaussianEmbedding (distinct distinct_at)
 open RationalSuperellipticNormDegree (pointPowers point_power_at)
 open RationalArgmin (rationalEq rationalEq_congr)
 open GaussianRationalFiberGrouping (abscissa ordinate)

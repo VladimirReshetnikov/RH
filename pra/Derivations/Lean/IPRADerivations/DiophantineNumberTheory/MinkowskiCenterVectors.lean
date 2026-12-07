@@ -27,7 +27,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (integerCode)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open LeanProofs.IPRA.Foundations.SequenceEquality (agree sequence_equal)
+open LeanProofs.IPRA.Foundations.SequenceEquality (sequence_equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

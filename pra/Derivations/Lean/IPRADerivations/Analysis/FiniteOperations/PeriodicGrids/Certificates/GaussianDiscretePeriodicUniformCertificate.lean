@@ -14,7 +14,7 @@ set_option maxHeartbeats 1250000
 namespace LeanProofs.IPRA.Analysis.GaussianDiscretePeriodicUniformCertificate
 
 open_ipra
-open GaussianDiscretePeriodicMetricCertificate (derivative wrapping row)
+open GaussianDiscretePeriodicMetricCertificate (derivative wrapping)
 open GaussianDiscretePeriodicDerivativeSchedule (clock denominator)
 open GaussianDiscretePeriodicGridReadback (sample)
 open GaussianDiscreteDerivativeRounding (latticeScale)

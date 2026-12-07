@@ -15,7 +15,7 @@ set_option maxHeartbeats 1050000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderTruncationHorner
 
 open_ipra
-open GaussianRationalHorner (qzero qadd qmul hornerF)
+open GaussianRationalHorner (qzero qadd hornerF)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qzero_canonical)
 open GaussianReciprocalHorner (qadd_zero_right)
 open GaussianRationalPowerExpansion (partialSum prefix_succ prefix_zero prefix_canonical terms_length power_expansion)

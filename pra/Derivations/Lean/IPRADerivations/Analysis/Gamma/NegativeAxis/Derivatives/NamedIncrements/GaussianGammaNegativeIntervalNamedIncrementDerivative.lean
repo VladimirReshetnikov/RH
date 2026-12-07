@@ -29,7 +29,7 @@ open GaussianGammaNegativeIntervalNamedGammaPoleFreeQuotient (offsetQuotientF of
 open GaussianGammaNegativeIntervalNamedTerminalDerivative (source derivativeF derivativeData terminalF terminalData endpoint_source)
 open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameBounds (U all_samples_bounded)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans)
+open GaussianNameEquivalence (cross_refl cross_trans)
 open GaussianNameRingLaws (multiply_commutative)
 open GaussianNamedGammaSmallIncrementInput (sumData)
 open GaussianNamedInverseRate (independentRate)

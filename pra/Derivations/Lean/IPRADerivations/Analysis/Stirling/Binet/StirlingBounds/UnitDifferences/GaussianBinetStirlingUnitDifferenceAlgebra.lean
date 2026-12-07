@@ -24,7 +24,7 @@ open GaussianRationalHorner
   (qadd qmul represents qadd_represents qmul_represents ofGaussian_represents positive_product canonical_unique represents_congr)
 open GaussianRationalL1 (rawDen rawGaussian raw_represents)
 open GaussianRationalMetric (qsub qnegative qsub_canonical qsub_represents)
-open GaussianRationalSyntheticDivision (qone qadd_congr qsub_congr rescale_to remainingDen remaining_den_positive)
+open GaussianRationalSyntheticDivision (qone qsub_congr rescale_to remainingDen remaining_den_positive)
 open GaussianRootAlgebra (sub equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale re_one im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

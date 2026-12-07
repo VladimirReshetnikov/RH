@@ -17,14 +17,14 @@ namespace LeanProofs.IPRA.Analysis.SignedDiscreteDerivativeBounds
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open SignedDiscreteDerivativeBlock (slice block slice_at source residual residual_bound)
-open SignedDiscreteDerivativeOperators (width divisor delta accumulate delta_at accumulate_at subtract_at)
+open SignedDiscreteDerivativeOperators (width divisor delta delta_at accumulate_at subtract_at)
 open SignedDiscreteThirdDerivativeIdentity (defect)
 open SignedGridStepBounds (subst_val subst_order neg_order neg_value)
 open PeriodicThirdDifferenceConstancy (band band_add band_congr band_neg band_scale subst_band)
 open PolynomialBisection (zle_congr)
 open PowerSums (sum_le)
 open LeanProofs.IPRA.Foundations.FiniteCoverAssignment (constant_sum)
-open ConciseIPRA.PTm (zero succ)
+open ConciseIPRA.PTm (succ)
 open Syn
 open scoped Fm
 

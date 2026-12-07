@@ -24,7 +24,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiMixedRadix
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (natural_divmod positive_form)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (natural_divmod)
 export LeanProofs.IPRA.AnalyticNumberTheory.Euler (rem_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

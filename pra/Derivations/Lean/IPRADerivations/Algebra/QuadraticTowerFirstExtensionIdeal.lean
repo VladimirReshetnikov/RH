@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Algebra.QuadraticTowerFirstExtensionIdeal
 open_ipra
 open LeanProofs.IPRA.Analysis
 open QuadraticTowerArrayCodec (arrayHeight normalized)
-open QuadraticTowerScalarBudget (height growth)
+open QuadraticTowerScalarBudget (growth)
 open QuadraticTowerCoefficientArithmetic (added)
 open QuadraticTowerMultiplicationTable (budget leftHalf rightHalf query)
 open QuadraticTowerMultiplicationHeight (radicandsHeight)

@@ -17,7 +17,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceMomentFloor
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.LocalFactor (pw_mul_base)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianBinetLaplaceRealFloor (floor floorDenominator floor_denominator_positive sample_floor_with_cap numerator_cap)
 open GaussianBinetLaplaceIntegrand (cofinalF cofinalData input meshGain)
 open GaussianBinetLaplaceStrip (Kernel tagNumerator)
@@ -30,7 +29,7 @@ open PolynomialBisection (slack zle_scale_cancel)
 open RationalArgmin (rationalLE)
 open RationalGaussianRealPart (realBody)
 open RationalSupMetric (numeratorOf denominatorOf)
-open RationalValueBounds (upper upper_congr upper_mono)
+open RationalValueBounds (upper upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk _ t)

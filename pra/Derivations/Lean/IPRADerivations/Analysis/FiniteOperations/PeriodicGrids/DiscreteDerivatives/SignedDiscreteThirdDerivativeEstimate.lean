@@ -27,7 +27,7 @@ open SignedDiscreteDerivativeBounds
   (floorOn bandOn floor_at band_at block_floor block_band delta_band defect_band subst_floorOn subst_bandOn)
 open PeriodicThirdDifferenceConstancy (band_congr)
 open PolynomialBisection (zle_add zle_congr)
-open ConciseIPRA.PTm (zero succ)
+open ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.PTm (num)
 open Syn
 open scoped Fm

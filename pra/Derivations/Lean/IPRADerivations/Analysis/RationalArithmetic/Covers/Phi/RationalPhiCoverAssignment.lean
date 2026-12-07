@@ -21,7 +21,7 @@ open_ipra
 open RationalPhiFeatures (dimension features)
 open RationalRowSpanGaussianEmbedding (hasCoefficients)
 open RationalSuperellipticNormDegree (pointPowers point_power_at)
-open RationalCurvePointsGaussianEmbedding (distinct distinctFrom distinct_at)
+open RationalCurvePointsGaussianEmbedding (distinct distinct_at)
 open RationalArgmin (rationalEq rationalEq_congr)
 open GaussianRationalFiberGrouping (abscissa ordinate)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)

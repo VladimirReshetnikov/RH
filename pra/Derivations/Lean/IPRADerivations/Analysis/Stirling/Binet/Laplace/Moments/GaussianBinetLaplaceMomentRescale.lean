@@ -24,7 +24,7 @@ open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianNamedInverseRate (independentRate rate_at rateNumerator rateDenominator)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (qmul qzero positive_product)
-open GaussianRationalMetric (qsub distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qmul_zero_left)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

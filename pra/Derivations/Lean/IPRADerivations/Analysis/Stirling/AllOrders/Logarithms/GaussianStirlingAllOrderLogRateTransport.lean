@@ -18,13 +18,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderLogRateTransport
 
 open_ipra
 open GaussianStirlingAllOrderTruncationHorner (hornerErrorData truncation_even_horner truncation_odd_horner)
-open GaussianStirlingAllOrderTruncationAlgebra (truncation correction)
+open GaussianStirlingAllOrderTruncationAlgebra (truncation)
 open GaussianStirlingAllOrderLogTruncation (errorF)
 open GaussianStirlingGlobalBounds (remainderF remainderData remainder_regular)
 open GaussianStirlingNames (source)
 open GaussianStirlingExpansionFiniteError (logPolynomial)
 open GaussianStirlingAllOrderPanelPartsRows (scalar_order_bound)
-open GaussianEuclideanDistanceName (fraction fraction_order pointCN)
+open GaussianEuclideanDistanceName (fraction fraction_order)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at scalar_coordinate_distance)
 open GaussianSignedNameExponentialOrder (realSamples real_sample_at)

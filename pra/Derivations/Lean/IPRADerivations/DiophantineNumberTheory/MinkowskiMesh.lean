@@ -30,10 +30,10 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiMesh
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry sequence sequence_length sequence_decode subst_entry subst_sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean
   (decode pack computedQuotient computedRemainder)
-open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiResidues (color colorF digit)
+open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiResidues (color)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_up_shift')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

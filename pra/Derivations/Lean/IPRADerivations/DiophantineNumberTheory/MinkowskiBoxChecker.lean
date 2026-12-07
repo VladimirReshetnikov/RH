@@ -22,7 +22,7 @@ open LeanProofs.IPRA.Foundations
 open LeanProofs.IPRA.Foundations.BoundedSyntax
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_entry subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open LeanProofs.IPRA.Analysis.RationalArgmin (left rationalLE)
+open LeanProofs.IPRA.Analysis.RationalArgmin (left)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiRationalBoxes
   (lowerRow upperRow mesh integerBoxes rationalSide rationalSides rationalSeparationAt rationalSeparated rationalDisjoint)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiRationalContent

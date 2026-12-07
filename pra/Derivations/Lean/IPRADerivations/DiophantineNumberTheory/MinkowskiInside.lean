@@ -26,7 +26,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenterVectors
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiWellFormed
   (vectorGuard constructed_guard scalar_guard_congr center_vector_guard)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiRationalBoxes (lowerRow upperRow)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -18,7 +18,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNamedRealDerivative
 
 open_ipra
 open ComplexLogarithmRemainder (re)
-open GaussianCoefficientNameBounds (unit)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaNamedPoleFreeRealAdmission (snapshot negativeChart offsetF offsetData chartIndex)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)

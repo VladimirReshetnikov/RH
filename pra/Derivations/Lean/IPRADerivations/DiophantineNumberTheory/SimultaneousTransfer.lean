@@ -22,7 +22,7 @@ requested approximation with `|α_j − r_j| ≤ 1/(NH)` and `a = A/D` any furth
 namespace LeanProofs.IPRA.DiophantineNumberTheory.SimultaneousTransfer
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.PolynomialRemainder (AbsLe abs_of abs_add abs_mul abs_congr abs_hi abs_lo)
+open LeanProofs.IPRA.Analysis.PolynomialRemainder (AbsLe abs_add abs_mul abs_congr abs_hi abs_lo)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

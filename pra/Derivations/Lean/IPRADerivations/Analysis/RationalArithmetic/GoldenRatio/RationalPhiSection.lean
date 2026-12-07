@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalPhiSection
 
 open_ipra
-open RationalPhiFeatures (dimension equation dot annihilator free)
+open RationalPhiFeatures (dimension dot annihilator free)
 open RationalPhiSectionNonzero (curveInput lineEquations members)
 open RationalPhiSectionZero (nonzero)
 open RationalGaussianEmbedding (embed scalarOne scalarZero embed_equal)

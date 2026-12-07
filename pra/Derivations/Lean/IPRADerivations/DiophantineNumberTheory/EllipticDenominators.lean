@@ -22,8 +22,8 @@ given as `T + u q = a³ + w q`:
 namespace LeanProofs.IPRA.DiophantineNumberTheory.EllipticDenominators
 
 open_ipra exports
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_of_eq' dvd_sub' dvd_add' dvd_mul' gcd_dvd'
-  gcd_greatest' eq_one_of_dvd_one gcd_comm_one coprime_mul dvd_of_sq_dvd_sq dvd_self' pos_of_eq_mul)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_of_eq' dvd_sub' dvd_add' dvd_mul'
+  gcd_dvd' gcd_greatest' eq_one_of_dvd_one gcd_comm_one coprime_mul dvd_of_sq_dvd_sq)
 open LeanProofs.IPRA.DiophantineNumberTheory.ProjectiveNormalize (norm_unique)
 open LeanProofs.IPRA.DiophantineNumberTheory.SignedLine (one_of_gcd_zero)
 open LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize (congrGcd)

@@ -16,9 +16,8 @@ namespace LeanProofs.IPRA.Algebra.QuadraticTowerMultiplicationDistributivity
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open QuadraticTowerCoefficients (width singleton)
 open QuadraticTowerArrayCodec (arrayHeight horizon code normalized)
-open QuadraticTowerCoefficientArithmetic (added equalValues)
+open QuadraticTowerCoefficientArithmetic (added)
 open QuadraticTowerScalarBudget (amp growth)
 open QuadraticTowerMultiplicationTable (lookup budget recipe leftHalf rightHalf)
 open QuadraticTowerMultiplicationHeight (radicandsHeight word cap state)

@@ -20,7 +20,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open QuadraticTowerArrayCodec (arrayHeight)
 open QuadraticTowerScalarBudget (amp)
-open QuadraticTowerCoefficientArithmetic (added negated)
+open QuadraticTowerCoefficientArithmetic (added)
 open QuadraticTowerMultiplicationHeight (radicandsHeight)
 open QuadraticTowerFirstExtensionSign (coefficients radicand)
 open QuadraticTowerFirstExtensionIdeal (left_head right_head query_sign_original native_sign_code_congr)

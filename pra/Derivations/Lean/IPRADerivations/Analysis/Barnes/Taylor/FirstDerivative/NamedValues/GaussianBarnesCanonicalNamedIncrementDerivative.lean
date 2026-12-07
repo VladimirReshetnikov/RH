@@ -25,7 +25,7 @@ open GaussianBarnesCanonicalNamedIncrementEndpoints (nativeClock native_clock_la
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianFastValueCut (exponent)
 open GaussianNameArithmetic (addF addData)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm)
+open GaussianNameEquivalence (crossEquivalent cross_refl)
 open GaussianNamedIncrementChart (baseNumerator stepNumerator denominator step_separated)
 open GaussianNamedIncrementQuotientFrozenRate (differenceCap commonNumerator common_precision_rate late_separated)
 open GaussianNamedInverseRate (independentRate)

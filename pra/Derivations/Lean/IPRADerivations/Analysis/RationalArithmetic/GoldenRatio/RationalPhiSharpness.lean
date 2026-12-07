@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.RationalPhiSharpness
 
 open_ipra
 open RationalConsecutiveFactorProduct (consecutive root consecutive_root consecutive_head consecutive_length)
-open RationalGaussianEmbedding (embed embed_canonical embed_equal embed_multiply embed_zero scalarZero)
+open RationalGaussianEmbedding (embed embed_equal embed_multiply embed_zero scalarZero)
 open RationalPolynomialGaussianEmbedding (embed_congr evaluate hornerF)
 open RationalArgmin (rationalEq rationalEq_congr)
 open RationalPhiSectionNonzero (curveInput)

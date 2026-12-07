@@ -25,7 +25,7 @@ open GaussianNameArithmetic (addF addData)
 open GaussianNameEquivalence (crossEquivalent cross_refl)
 open GaussianNamedDifferenceRate (self_rate rate_parameters_congr)
 open GaussianNamedInverseRate (independentRate)
-open GaussianRationalHorner (ofGaussian positive_product)
+open GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

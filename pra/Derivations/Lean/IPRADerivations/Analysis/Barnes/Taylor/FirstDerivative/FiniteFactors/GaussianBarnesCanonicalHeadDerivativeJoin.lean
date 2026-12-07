@@ -32,7 +32,6 @@ open GaussianNameArithmetic (add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (cross_refl)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedMultiplyRate (sampleBound)
-open GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "Head" => GaussianBarnesCanonicalHead.nameF

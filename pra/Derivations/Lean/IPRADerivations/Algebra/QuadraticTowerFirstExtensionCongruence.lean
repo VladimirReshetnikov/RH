@@ -28,7 +28,6 @@ open QuadraticTowerFirstExtensionSign (coefficients radicand)
 open QuadraticTowerFirstExtensionIdeal (productBound query_sign_original product_coefficients native_sign_code_congr)
 open QuadraticTowerFirstExtensionOrder (first_index second_index coefficients_entries native_difference_congr sign_difference)
 open QuadraticTowerDifferenceIdentities (difference signDifference equivalent less)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

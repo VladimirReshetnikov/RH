@@ -40,7 +40,7 @@ procedures, not statements of iPRA).
 namespace LeanProofs.IPRA.Foundations.ExhaustiveWitness
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.BoundedReflection (exB wit ex_intro ex_elim ex_none)
+open LeanProofs.IPRA.Foundations.BoundedReflection (exB ex_intro ex_elim ex_none)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 

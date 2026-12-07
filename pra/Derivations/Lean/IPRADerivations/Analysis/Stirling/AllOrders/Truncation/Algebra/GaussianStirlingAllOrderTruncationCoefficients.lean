@@ -16,8 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderTruncationCoefficient
 
 open_ipra
 open BernoulliBounds (zint toZ_zint bint bden bden_pos bint_eq)
-open GaussianStirlingAllOrderPanelPartsSolve (ratio inverseHigh coefficient_positive)
-open GaussianStirlingAllOrderPanelPartsDensities (lowScalar)
+open GaussianStirlingAllOrderPanelPartsSolve (ratio coefficient_positive)
 open GaussianStirlingAllOrderPanelDerivative (signedMean meanNumerator degreeProduct)
 open GaussianStirlingAllOrderCenteredBernoulli (factor)
 open GaussianStirlingAllOrderPowerIntegralMeshCells (primitive)
@@ -28,7 +27,6 @@ open GaussianRationalHorner (positive_product)
 open RationalArithmetic (multiply negative represents)
 open RationalRepresentations (represents_multiply represents_negative)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
-open RationalNormalForm (normalize_well_formed)
 open RationalFiniteSum (canonical_equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

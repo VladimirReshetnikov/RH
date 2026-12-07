@@ -22,7 +22,7 @@ open GaussianBarnesCanonicalFiniteTaylorGridObservations (literalGrid observatio
 open GaussianBarnesCanonicalFiniteTaylorNormalizedGridBudget (rowDenominator rowNumeratorWithGains row_denominator_positive)
 open GaussianBarnesCanonicalLogCofinal (source)
 open GaussianBarnesCanonicalWeightedTaylorBallSource (stepDivisor stepDivisor_positive)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianL1 (norm1 norm1_square_le_two_normSq normSq_le_norm1_square)
 open GaussianNamedDifferenceQuotient (inverse)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)

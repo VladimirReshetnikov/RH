@@ -45,7 +45,7 @@ open_ipra exports
 open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.Foundations.IterationFusion
 open LeanProofs.IPRA.Foundations.BoundedDescent
-open LeanProofs.IPRA.Foundations.BoundedReflection (eq_of_eqb one_ne_zero sg_cases)
+open LeanProofs.IPRA.Foundations.BoundedReflection (eq_of_eqb sg_cases)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 

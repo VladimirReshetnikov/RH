@@ -29,7 +29,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiBoxes
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry sequence sequence_length sequence_decode subst_entry subst_sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (decode pack)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

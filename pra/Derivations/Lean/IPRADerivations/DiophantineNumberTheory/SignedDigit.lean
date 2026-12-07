@@ -17,7 +17,7 @@ with sign `[d > B]` and magnitude `d ∸ [d > B] B`, i.e. `d ≤ B` is `+d` and 
 namespace LeanProofs.IPRA.DiophantineNumberTheory.SignedDigit
 
 open_ipra exports
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
 open LeanProofs.IPRA.Combinatorics.FiniteBijection (sg_bit)
 

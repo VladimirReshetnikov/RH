@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiWellFormed
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis LeanProofs.IPRA.Foundations
-open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize integerCode normalize_integer)
+open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (integerCode normalize_integer)
 open LeanProofs.IPRA.Analysis.RationalNormalForm (wellFormed normalize_well_formed)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters
   (center opposite midpoint centerNumerator midpointNumerator midpointDenominator midpoint_denominator_positive)

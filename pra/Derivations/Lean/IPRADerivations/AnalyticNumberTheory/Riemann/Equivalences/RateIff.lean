@@ -24,7 +24,6 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.RateAbel
 open LeanProofs.IPRA.AnalyticNumberTheory.RateShell
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 
 set_option autoImplicit false
 

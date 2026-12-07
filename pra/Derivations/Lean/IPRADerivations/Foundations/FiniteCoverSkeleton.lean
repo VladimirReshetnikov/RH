@@ -40,7 +40,6 @@ namespace LeanProofs.IPRA.Foundations.FiniteCoverSkeleton
 
 open_ipra exports
 open LeanProofs.IPRA.Search (mu search_spec search_minimal search_found)
-open LeanProofs.IPRA.Foundations.BoundedReflection (eqb_cases eq_of_eqb one_ne_zero)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 

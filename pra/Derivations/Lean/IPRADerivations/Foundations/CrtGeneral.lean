@@ -31,8 +31,7 @@ namespace LeanProofs.IPRA.Foundations.CrtGeneral
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcm_pos)
 open LeanProofs.IPRA.Foundations.CrtCoprime (mS m_pos fB rem_down left_zero right_zero)
-open LeanProofs.IPRA.Foundations.CrtLcm (Lc Lc_zero Lc_succ Lc_pos m_dvd_Lc Lc_cong lcm_mono dist_dvd
-  dvd_lcm_left dvd_lcm_right lcm_dvd_of)
+open LeanProofs.IPRA.Foundations.CrtLcm (Lc Lc_zero Lc_succ Lc_pos m_dvd_Lc Lc_cong lcm_mono dist_dvd)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

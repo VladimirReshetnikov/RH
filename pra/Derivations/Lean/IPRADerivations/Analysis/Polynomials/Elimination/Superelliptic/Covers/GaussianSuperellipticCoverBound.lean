@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianSuperellipticCoverBound
 
 open_ipra
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.FiniteCoverAssignment (groupBounds groupSize group_length cover_count)
+open LeanProofs.IPRA.Foundations.FiniteCoverAssignment (groupBounds group_length cover_count)
 open GaussianRationalOriginalSpanRank (proper_subspace_bound)
 open GaussianSuperellipticSubspaceWitness (curveInput points)
 open GaussianSuperellipticCoverMembership

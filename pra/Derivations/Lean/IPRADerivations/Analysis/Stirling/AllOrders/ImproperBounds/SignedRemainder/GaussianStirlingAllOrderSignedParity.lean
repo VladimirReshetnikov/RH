@@ -15,25 +15,15 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderSignedParity
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianGammaEulerRationalLogOrder (add_order order_refl)
-open GaussianGammaStrongLogConvexityAlgebra (add_negative_front)
-open GaussianNameArithmetic (multiplyF multiplyData multiplyRawF multiplyModulus multiply_fast multiply_raw_at multiply_regular
-  addF addData add_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (negativeF negativeData negative_fast negativeRawF negative_raw_at
-  negative_regular oneF one_fast multiply_one_left add_commutative)
-open GaussianNamedGammaHalfShift (add_cross)
-open GaussianNamedPositiveExponentialOrder (realOrder)
-open GaussianNamedRealOrderLinear (negative_order negative_constant)
-open GaussianNamedRealOrderTransport (transport)
-open GaussianRationalHorner (qzero qmul)
-open GaussianRationalMatrixFiniteSums (minusOne negative_as_minusOne)
+open GaussianNameRingLaws (negativeF negativeData oneF)
+open GaussianNamedRealOrderLinear (negative_constant)
+open GaussianRationalHorner (qzero)
+open GaussianRationalMatrixFiniteSums (minusOne)
 open GaussianRationalMetric (qnegative qsub qnegative_canonical)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qzero_add)
+open GaussianRationalSyntheticDivision (qsub_congr qzero_add)
 open GaussianRationalReciprocal (qone)
 open GaussianSignedNameExponentialOrder (constant_equal_cross)
 open GaussianStirlingNames (source)

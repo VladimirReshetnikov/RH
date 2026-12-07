@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Algebra.QuadraticTowerGrowth
 
 open_ipra
-open QuadraticTowerScalarBudget (amp growth growthF growth_zero growth_succ majorant)
+open QuadraticTowerScalarBudget (amp growth growthF growth_zero growth_succ)
 open QuadraticTowerMultiplicationTable (sourceCost budget budget_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 

@@ -27,8 +27,8 @@ open QuadraticRationalEmbedding (oneScalar)
 open QuadraticTowerMultiplicationTable (lookup budget recipe leftHalf rightHalf)
 open QuadraticTowerMultiplicationHeight (radicandsHeight word cap state)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length append entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (append entry_congr)
 open LeanProofs.IPRA.Foundations.SequenceEquality (sequence_equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

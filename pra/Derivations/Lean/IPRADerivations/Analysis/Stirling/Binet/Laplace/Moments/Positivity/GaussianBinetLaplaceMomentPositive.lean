@@ -30,14 +30,14 @@ open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianGammaCompactCutoffAlignment (cross_data_congr)
-open GaussianNameArithmetic (addF addData)
-open GaussianNameEquivalence (crossEquivalent cross_symm cross_refl)
+open GaussianNameArithmetic (addF)
+open GaussianNameEquivalence (cross_symm cross_refl)
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at)
 open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
 open GaussianNamedRealOrderTransport (transport)
 open GaussianRationalHorner (qadd qzero canonical ofGaussian_canonical positive_product)
 open GaussianRationalSyntheticDivision (qzero_add)
-open RationalValueBounds (upper upper_congr upper_mono)
+open RationalValueBounds (upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "F" => GaussianBinetLaplaceMomentFloor.nameF

@@ -26,7 +26,6 @@ open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianL1 (norm1)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedMultiplyRate (sampleBound)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

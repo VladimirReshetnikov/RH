@@ -19,7 +19,6 @@ namespace LeanProofs.IPRA.Analysis.SignedDiscreteThirdDerivativeNormalization
 open_ipra
 open SignedDiscreteDerivativeBlock (source)
 open SignedDiscreteDerivativeOperators (width divisor)
-open SignedDiscreteThirdDerivativeIdentity (coarseThird)
 open SignedDiscreteThirdDerivativeEstimate (window coarse_lower)
 open SignedDiscreteDerivativeBounds (floorOn)
 open SignedCubicTaylorGrid (combination)

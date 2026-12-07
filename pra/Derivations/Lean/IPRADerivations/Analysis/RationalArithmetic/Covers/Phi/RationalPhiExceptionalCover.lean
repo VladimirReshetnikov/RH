@@ -17,14 +17,13 @@ namespace LeanProofs.IPRA.Analysis.RationalPhiExceptionalCover
 open_ipra
 open RationalPhiSectionNonzero (curveInput)
 open RationalPhiCoverAssignment (sourceCoverBit)
-open RationalCurvePointsGaussianEmbedding (distinct distinctFrom distinct_at)
-open RationalSuperellipticNormDegree (pointPowers point_power_at)
+open RationalCurvePointsGaussianEmbedding (distinct distinct_at)
+open RationalSuperellipticNormDegree (pointPowers)
 open RationalArgmin (rationalEq rationalEq_congr)
-open RationalPhiCoverPrefix (extra extra_at)
-open GaussianRationalFiberGrouping (abscissa ordinate)
+open RationalPhiCoverPrefix (extra)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

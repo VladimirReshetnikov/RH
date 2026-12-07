@@ -15,20 +15,19 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderTruncationPower
 
 open_ipra
-open BernoulliBounds (zint toZ_zint bden bden_pos)
-open GaussianStirlingAllOrderTruncationCoefficients (literalCoefficient literalPower literalTerm coefficientNumerator coefficient_value)
+open BernoulliBounds (zint toZ_zint bden_pos)
+open GaussianStirlingAllOrderTruncationCoefficients (literalCoefficient coefficient_value)
 open GaussianStirlingAllOrderTruncationAlgebra (correction)
 open GaussianStirlingAllOrderReciprocalWeightError (power)
 open GaussianStirlingExpansionCoefficients (quoted logCoefficient)
 open GaussianStirlingExpansionFiniteError (query)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents positive_product canonical_unique
-  zero_represents represents_congr qzero qmul)
+open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents canonical_unique zero_represents
+  represents_congr qmul)
 open GaussianRationalSyntheticDivision (qmul_congr qone)
 open RationalGaussianEmbedding (embed embed_multiply embed_from_representation embed_canonical native)
 open RationalGaussianRealPart (embed_congr)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
 open RationalNormalForm (normalize_well_formed)
-open GaussianEuclideanDistanceName (fraction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -18,7 +18,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianRaabeCofinalSchedule
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianFastValueCut (exponent query_budget)
-open GaussianRaabeLogPrimitiveCell (primitive)
 open GaussianRaabeStirlingMesh (biasCost)
 open GaussianRationalHorner (positive_product)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)

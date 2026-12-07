@@ -40,7 +40,7 @@ namespace LeanProofs.IPRA.Foundations.FiniteAvoidance
 open_ipra exports
 open LeanProofs.IPRA.Foundations.BoundedReflection (exB wit ex_cases ex_elim ex_none
   zero_of_compl_ne)
-open LeanProofs.IPRA.Signum (sg sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingExpansionSecondOrder
 open_ipra
 open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
-open GaussianRationalHorner (horner hornerF horner_succ horner_zero horner_canonical qadd qmul qzero)
+open GaussianRationalHorner (horner hornerF horner_succ horner_zero qzero)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qmul_zero_left qzero_add qzero_canonical)
 open GaussianStirlingCubicCell (cube)

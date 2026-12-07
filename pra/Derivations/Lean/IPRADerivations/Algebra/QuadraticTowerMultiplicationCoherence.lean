@@ -22,13 +22,11 @@ namespace LeanProofs.IPRA.Algebra.QuadraticTowerMultiplicationCoherence
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open QuadraticTowerCoefficients (width)
 open QuadraticTowerArrayCodec (arrayHeight code horizon)
 open QuadraticTowerMultiplicationTable (lookup budget)
 open QuadraticTowerMultiplicationHeight (radicandsHeight word)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

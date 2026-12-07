@@ -18,13 +18,12 @@ namespace LeanProofs.IPRA.Algebra.QuadraticTowerOppositeSignCertificate
 
 open_ipra
 open QuadraticTowerArrayCodec (arrayHeight normalized)
-open QuadraticTowerCoefficientArithmetic (added negated added_congr negated_congr)
+open QuadraticTowerCoefficientArithmetic (negated added_congr negated_congr)
 open QuadraticTowerMultiplicationTable (budget leftHalf rightHalf query)
-open QuadraticTowerMultiplicationHeight (radicandsHeight)
 open QuadraticTowerSignRecipe (norm thirdTag firstTag secondTag tagProduct)
 open QuadraticTowerConeTest (lowerFirst lowerSecond lowerRadicand)
 open QuadraticTowerOppositeMultiplier (signedNorm)
-open QuadraticTowerExtensionSign (sourceCap returnedProduct returnedNorm productSign)
+open QuadraticTowerExtensionSign (sourceCap returnedProduct productSign)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

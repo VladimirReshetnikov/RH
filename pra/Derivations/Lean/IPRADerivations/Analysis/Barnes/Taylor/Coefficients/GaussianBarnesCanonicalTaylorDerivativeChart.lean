@@ -17,7 +17,6 @@ set_option maxHeartbeats 1100000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalTaylorDerivativeChart
 
 open_ipra
-open ComplexLogarithmRemainder (scale)
 open GaussianBarnesCanonicalHigherRows (previous)
 open GaussianBarnesCanonicalLogCofinal (source)
 open GaussianCoefficientNameBounds (unit unit_positive)

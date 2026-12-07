@@ -19,10 +19,8 @@ namespace LeanProofs.IPRA.Analysis.RationalPhiAssignedCovers
 open_ipra
 open RationalPhiCoverAssignment (sourceCoverBit)
 open RationalPhiSectionNonzero (curveInput)
-open RationalCurvePointsGaussianEmbedding (distinct distinctFrom distinct_at)
-open RationalSuperellipticNormDegree (pointPowers point_power_at)
-open GaussianRationalFiberGrouping (abscissa ordinate)
-open RationalArgmin (rationalEq rationalEq_congr)
+open RationalCurvePointsGaussianEmbedding (distinct)
+open RationalSuperellipticNormDegree (pointPowers)
 open LeanProofs.IPRA.Foundations.FiniteCoverAssignment
   (cover group group_lookup group_length index_bound indices indices_increasing group_test)
 open LeanProofs.IPRA.Foundations.FiniteCoverGroupBudgets (budgetSum groupBudgets)

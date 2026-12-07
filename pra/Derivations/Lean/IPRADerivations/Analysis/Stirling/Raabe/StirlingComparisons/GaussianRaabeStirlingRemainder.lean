@@ -17,22 +17,20 @@ namespace LeanProofs.IPRA.Analysis.GaussianRaabeStirlingRemainder
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianNameArithmetic (addF addData multiplyModulus multiply_at sum_distance)
+open GaussianNameArithmetic (multiplyModulus multiply_at sum_distance)
 open GaussianNameEquivalence (cross_at cross_symm cross_to_diagonal diagonal_at)
 open GaussianNameRingLaws (add_sample_error three)
-open GaussianNamedInverseRate (rateNumerator rateDenominator)
 open GaussianPositiveRationalLogarithm (fraction sample)
-open GaussianRaabeStirlingCell (elementary elementary_at half)
+open GaussianRaabeStirlingCell (elementary elementary_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_two_errors distance_triangle_same)
 open GaussianRationalHorner (qadd qadd_canonical qmul qmul_canonical qzero positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open GaussianRationalPowerDifference (distance_refl_zero)
-open GaussianRationalReciprocal (bound_congr bounded_negative bounded_sum)
+open GaussianRationalReciprocal (bound_congr bounded_negative)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qmul_congr qzero_add)
 open GaussianStirlingMultiplicativeAlgebra (normalizationF normalizationData normalizationSumF normalizationSumData
   normalization_sum_regular normalization_regular logarithmic_cancellation remainderF remainderData remainder_regular)
-open GaussianStirlingNames (logGammaF logGammaData log_gamma_regular logXF logXData productF productData product_regular)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
+open GaussianStirlingNames (logGammaF logGammaData logXF logXData productF productData product_regular)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk _ t)

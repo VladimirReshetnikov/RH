@@ -25,7 +25,7 @@ open GaussianRationalOriginalSpanRank (properSpan)
 open GaussianRationalRowElimination (shape)
 open GaussianRationalPolynomialDegree (degree)
 open GaussianWeightedMonomialBasis (evaluationVector)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

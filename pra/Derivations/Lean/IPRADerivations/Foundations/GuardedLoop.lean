@@ -19,7 +19,7 @@ guarded invariant.
 namespace LeanProofs.IPRA.Foundations.GuardedLoop
 
 open_ipra exports
-open LeanProofs.IPRA.ClockedDescent (Pat subst_Pat)
+open LeanProofs.IPRA.ClockedDescent (Pat)
 open LeanProofs.IPRA.Foundations.TraceReflection
 
 variable {init : PTm 1} {step : PTm 3} {N : PTm 1} {Inv : Fm PTm 3} {G : Fm PTm 1} {A : Fm PTm 2}

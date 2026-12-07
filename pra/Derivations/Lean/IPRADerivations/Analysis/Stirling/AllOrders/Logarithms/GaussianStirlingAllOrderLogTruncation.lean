@@ -21,10 +21,10 @@ open GaussianStirlingAllOrderTruncationAlgebra (signedScale correction truncatio
 open GaussianStirlingAllOrderPanelPartsNames (constantCap initial derivativeRatio weightedPrimitive fixed_product_distance
   normalized_product_error difference_error)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
-open GaussianRationalHorner (qmul qadd qzero positive_product)
+open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalSyntheticDivision (qsub_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianNameEquivalence (crossEquivalent cross_at)
 open GaussianEuclideanDistanceName (pointCN)

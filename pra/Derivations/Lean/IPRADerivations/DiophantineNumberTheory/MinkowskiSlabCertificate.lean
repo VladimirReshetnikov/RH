@@ -23,11 +23,12 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiSlabCertificate
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.RationalArithmetic (multiply represents multiply_guard multiply_value)
+open LeanProofs.IPRA.Analysis.RationalArithmetic (multiply multiply_guard)
 open LeanProofs.IPRA.Analysis.RationalRepresentations (represents_self represents_multiply)
-open LeanProofs.IPRA.Analysis.RationalAlgebra (multiply_congr positive_product)
-open LeanProofs.IPRA.Analysis.RationalFiniteSum (termwiseEq sum_ext)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry subst_sequence)
+open LeanProofs.IPRA.Analysis.RationalAlgebra (multiply_congr)
+open LeanProofs.IPRA.Analysis.RationalFiniteSum (sum_ext)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode
+  subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiInside
   (double doubleVector double_value double_lookup subst_doubleVector boxContains insideGuarded)

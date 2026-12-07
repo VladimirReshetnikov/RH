@@ -29,7 +29,6 @@ reduces to the smaller modulus; the restriction law is `rem_rem`:
 namespace LeanProofs.IPRA.Foundations.CoherentPresentations
 
 open_ipra exports
-open LeanProofs.IPRA.Probability.ProductPower (rem_shift div_eq')
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}

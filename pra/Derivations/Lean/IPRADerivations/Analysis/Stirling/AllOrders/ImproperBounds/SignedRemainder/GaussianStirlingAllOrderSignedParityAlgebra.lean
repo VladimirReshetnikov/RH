@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderSignedParityAlgebra
 
 open_ipra
-open BernoulliBounds (zint toZ_zint)
+open BernoulliBounds (toZ_zint)
 open GaussianRationalMatrixFiniteSums (minusOne negative_as_minusOne)
 open GaussianRationalMetric (qnegative)
 open GaussianRationalReciprocal (qone)
@@ -23,7 +23,7 @@ open GaussianStirlingAllOrderTruncationAlgebra (correction)
 open GaussianStirlingAllOrderTruncationCoefficients (sign)
 open RationalArithmetic (negative negative_guard)
 open RationalFiniteSum (canonical_equal)
-open RationalGaussianEmbedding (embed embed_canonical scalarOne embed_one embed_negative)
+open RationalGaussianEmbedding (embed_canonical scalarOne embed_one embed_negative)
 open RationalGaussianRealPart (embed_congr)
 open RationalIntegerNormalization (normalize_preserves_value)
 open RationalNormalForm (normalize_well_formed)

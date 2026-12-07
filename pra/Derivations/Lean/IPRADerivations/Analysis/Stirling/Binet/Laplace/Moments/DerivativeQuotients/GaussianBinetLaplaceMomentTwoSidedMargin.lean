@@ -20,7 +20,6 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceMomentTwoSidedMargin
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianBinetLaplaceMomentBackwardQuotient (forwardData)
 open GaussianBinetLaplaceMomentBackwardWindow (lowerData lowerNumerator)
 open GaussianBinetLaplaceMomentForwardQuotient (quotientF quotientData targetF targetData)
@@ -29,7 +28,7 @@ open GaussianBinetLaplaceMomentImproper (nameF data regular)
 open GaussianBinetLaplaceMomentRescale (rational_proper)
 open GaussianDominantPairAlgebra (radiusNumerator)
 open GaussianLogGammaEulerResidualRadius (radius source_of_right_half_plane)
-open GaussianNameEquivalence (cross_refl cross_symm)
+open GaussianNameEquivalence (cross_refl)
 open GaussianNamedInverseRate (independentRate)
 open GaussianRationalHorner (positive_product)
 

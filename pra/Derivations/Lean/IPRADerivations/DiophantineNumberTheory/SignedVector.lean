@@ -154,7 +154,7 @@ end Pairs
 
 section Main
 
-open LeanProofs.IPRA.DiophantineNumberTheory.GcdUnique (sh shift_succ' shift_pred' shift_zero' shift_one')
+open LeanProofs.IPRA.DiophantineNumberTheory.GcdUnique (sh shift_succ' shift_pred' shift_zero')
 
 variable (SV MV SW MW : PTm 2) {N x : PTm k}
 

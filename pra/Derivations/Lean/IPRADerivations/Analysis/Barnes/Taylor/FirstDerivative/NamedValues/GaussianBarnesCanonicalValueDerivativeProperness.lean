@@ -25,7 +25,7 @@ open GaussianBarnesCanonicalValueDerivative (nameF data quotientF quotientData n
 open GaussianBoundedConstantProductName (constantF constant_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
+open GaussianNameArithmetic (multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl)
 open GaussianNamedInverseRate (independentRate)
 open GaussianRationalHorner (ofGaussian positive_product)

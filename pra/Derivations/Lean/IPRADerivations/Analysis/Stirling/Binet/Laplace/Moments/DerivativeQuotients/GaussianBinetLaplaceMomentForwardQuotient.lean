@@ -20,20 +20,20 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceMomentForwardQuotient
 
 open_ipra
 open GaussianBinetLaplaceMomentImproper (nameF data regular sample_canonical)
-open GaussianBinetLaplaceMomentImproperTaylor (higherBound leading linearSample)
+open GaussianBinetLaplaceMomentImproperTaylor (higherBound leading)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_bounded)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameRingLaws (negativeF negativeData negative_fast)
 open GaussianNamedDifferenceQuotient (separated inverse)
 open GaussianNamedInverseRate (independentRate)
-open GaussianNamedLipschitzRate (diagonalEnvelope diagonalNumerator diagonalDenominator)
+open GaussianNamedLipschitzRate (diagonalNumerator diagonalDenominator)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (qadd qmul qzero positive_product)
 open GaussianRationalMetric (qsub qnegative qnegative_canonical bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianReciprocalHorner (qmul_associative qadd_commutative qadd_zero_right qmul_one_right)
+open GaussianReciprocalHorner (qadd_commutative qadd_zero_right qmul_one_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (LeanProofs.IPRA.Q.mk _ t)

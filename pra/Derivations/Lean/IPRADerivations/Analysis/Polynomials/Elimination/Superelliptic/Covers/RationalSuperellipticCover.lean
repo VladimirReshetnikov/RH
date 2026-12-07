@@ -18,14 +18,14 @@ namespace LeanProofs.IPRA.Analysis.RationalSuperellipticCover
 
 open_ipra
 open GaussianWeightedMonomialBasis (count)
-open RationalSuperellipticNormDegree (d pointPowers point_power_at subst_pointPowers)
+open RationalSuperellipticNormDegree (d pointPowers point_power_at)
 open RationalSuperellipticSubspace (curveInput curvePoints properSpan pointMembership)
-open RationalRowSpanGaussianEmbedding (hasCoefficients subst_hasCoefficients)
+open RationalRowSpanGaussianEmbedding (hasCoefficients)
 open RationalWeightedMonomialEvaluation (vector)
-open RationalCurvePointsGaussianEmbedding (distinct distinctFrom distinct_at subst_distinct)
+open RationalCurvePointsGaussianEmbedding (distinct distinct_at)
 open RationalArgmin (rationalEq rationalEq_congr)
-open GaussianRationalFiberGrouping (abscissa ordinate subst_abscissa subst_ordinate)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open GaussianRationalFiberGrouping (abscissa ordinate)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open LeanProofs.IPRA.Foundations.FiniteCoverAssignment
   (hasCover cover groupBounds group_length index_bound indices_increasing group_lookup group_test)

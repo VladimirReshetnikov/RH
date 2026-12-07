@@ -22,11 +22,11 @@ open GaussianBarnesCanonicalHeadRelativeLog (relative numerator denominator radi
 open GaussianBarnesCanonicalHeadRelativeLogMargin (gain relative_bound source_of_small)
 open GaussianBarnesCanonicalHeadPolynomialDerivative (input powerSlope slopeCap linear step_bound)
 open GaussianFiniteLogarithmPolynomial (coefficient)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
+open GaussianGammaCanonicalExponent (constantF)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedDifferenceRate (rate_parameters_congr)
 open GaussianRationalHorner (qadd qmul ofGaussian positive_product)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 

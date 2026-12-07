@@ -18,13 +18,10 @@ namespace LeanProofs.IPRA.Algebra.QuadraticTowerExtensionSign
 
 open_ipra
 open QuadraticTowerArrayCodec (arrayHeight normalized)
-open QuadraticTowerCoefficients (width)
 open QuadraticTowerScalarArrays (zeroArray)
 open QuadraticTowerMultiplicationTable (budget)
-open QuadraticTowerMultiplicationHeight (radicandsHeight)
 open QuadraticTowerScalarBudget (growth)
 open QuadraticTowerOppositeMultiplier (signedNorm)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (append)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

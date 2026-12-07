@@ -16,8 +16,8 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.SquareSplit
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open scoped Fm
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (succ)
+open LeanProofs.IPRA.PTm (pred)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

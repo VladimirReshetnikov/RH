@@ -16,7 +16,7 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.GaussianRaabeUnitStripBound
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianPositiveRationalLogarithm (fraction sample)
 open GaussianRaabeStirlingCell (elementary)
 open GaussianRaabeStirlingRemainder (model constantSample)

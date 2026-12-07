@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Foundations.FiniteCoverGroupBudgets
 
 open_ipra exports
-open FiniteCoverAssignment (cover group groupSize group_length data sizeBody size_at total cardinal_partition)
+open FiniteCoverAssignment (cover group group_length data sizeBody size_at total cardinal_partition)
 open MasterCertificate (entry)
 open SequenceComposition (length)
 

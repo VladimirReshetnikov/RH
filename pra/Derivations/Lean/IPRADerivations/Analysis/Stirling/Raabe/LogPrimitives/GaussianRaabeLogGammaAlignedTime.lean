@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRaabeLogGammaAlignedTime
 
 open_ipra
 open GaussianCoefficientNameBounds (unit)
-open GaussianCompactRiemannName (inside value)
+open GaussianCompactRiemannName (value)
 open GaussianCompactAlignedTime (alignedSamples)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_symm cross_trans)
 open GaussianRaabeUnitGridRecurrence (logGammaEvaluator)

@@ -28,7 +28,7 @@ open GaussianCompactRiemannName
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum sum_multiply)
-open GaussianRationalHorner (qadd qmul positive_product)
+open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalQuadratureAffineRemainder (rowBody rowData row_at weighted_remainder)
 open GaussianRationalReciprocal (bounded_product bound_congr)

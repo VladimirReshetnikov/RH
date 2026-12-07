@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceMomentVariation
 
 open_ipra
 open GaussianBinetLaplaceMomentImproper (nameF data regular sample_canonical)
-open GaussianBinetLaplaceMomentImproperTaylor (observation_taylor_with_cap linearSample)
+open GaussianBinetLaplaceMomentImproperTaylor (observation_taylor_with_cap)
 open GaussianBinetLaplaceMomentMarginBound (marginBound)
 open GaussianBinetLaplaceMomentRescale (rational_proper)
 open GaussianCoefficientNameBounds (unit unit_positive)

@@ -26,12 +26,12 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiSlabLinearity
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open LeanProofs.IPRA.Analysis.RationalArithmetic (multiply negative recode recode_equal)
+open LeanProofs.IPRA.Analysis.RationalArithmetic (negative recode_equal)
 open LeanProofs.IPRA.Analysis.RationalAlgebra
 open LeanProofs.IPRA.Analysis.RationalFiniteSum (term termwiseEq sum_ext)
-open LeanProofs.IPRA.Analysis.RationalSumLinearity (scaledBody scaledSum scaled_term sum_homogeneous)
-open LeanProofs.IPRA.Analysis.RationalSumAdditivity (addedBody addedSum added_term sum_additive)
-open LeanProofs.IPRA.Analysis.RationalArgmin (rationalEq rationalLE rationalLE_congr)
+open LeanProofs.IPRA.Analysis.RationalSumLinearity (scaledBody scaled_term sum_homogeneous)
+open LeanProofs.IPRA.Analysis.RationalSumAdditivity (addedBody added_term sum_additive)
+open LeanProofs.IPRA.Analysis.RationalArgmin (rationalEq rationalLE_congr)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenterVectors
   (oppositeVector midpointVector opposite_lookup midpoint_lookup subst_oppositeVector subst_midpointVector)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters (midpoint)

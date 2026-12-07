@@ -20,7 +20,7 @@ classes: use a sign-and-magnitude tag less than `2C`, and two residue slots each
 namespace LeanProofs.IPRA.DiophantineNumberTheory.PellSequence
 
 open_ipra exports
-open LeanProofs.IPRA.DiophantineNumberTheory.PellApprox (Qv Cv pv qv Q_pos pell_approx)
+open LeanProofs.IPRA.DiophantineNumberTheory.PellApprox (Qv Cv pv qv pell_approx)
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (dmu)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 

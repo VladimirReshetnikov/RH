@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRaabeLogPrimitiveGrid
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianCompactRiemannName (grid quadrature sampleBody sampleData sample_body_at)
-open GaussianPositiveRationalLogarithm (fraction sample)
+open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRaabeLogPrimitiveCell (area primitive subst_primitive)
 open GaussianRaabeUnitGridRecurrence (logEvaluator log_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)

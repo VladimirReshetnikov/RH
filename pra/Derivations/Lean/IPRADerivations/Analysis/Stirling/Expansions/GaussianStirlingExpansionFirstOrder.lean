@@ -24,7 +24,8 @@ open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator den
 open GaussianNamedPositiveExponentialOrder (real_order_at scalar_coordinate_distance)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (canonical ofGaussian ofGaussian_canonical ofGaussian_represents represents_congr
-  represents_rescale canonical_unique positive_product qadd qmul qzero evaluate horner hornerF horner_zero horner_succ)
+  represents_rescale canonical_unique positive_product qadd qmul evaluate horner hornerF horner_zero
+  horner_succ)
 open GaussianRationalMetric (distanceBounded qsub qsub_canonical qsub_represents)
 open GaussianRationalPolynomialExponential (inverseFactorial polynomial_evaluation polynomial_length scalarSum
   scalar_sum_succ scalar_sum_zero)

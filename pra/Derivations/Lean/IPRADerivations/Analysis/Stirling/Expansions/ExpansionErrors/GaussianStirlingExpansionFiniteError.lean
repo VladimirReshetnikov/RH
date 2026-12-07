@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingExpansionFiniteError
 
 open_ipra
-open ComplexLogarithmRemainder (scale normSq oneCode)
+open ComplexLogarithmRemainder (scale oneCode)
 open GaussianCoefficientL1 (coefficientNorm)
 open GaussianRationalHorner (evaluate ofGaussian ofGaussian_represents)
 open GaussianRationalMetric (distanceBounded bounded)

@@ -18,11 +18,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalPhiSectionZero
 
 open_ipra
-open RationalPhiFeatures (dimension polynomial polynomial_length equation features)
+open RationalPhiFeatures (dimension polynomial polynomial_length equation)
 open RationalGaussianEmbedding (embed scalarZero)
 open RationalPolynomialGaussianEmbedding (coefficients coefficient_lookup embed_congr)
-open GaussianRationalHorner (qzero qmul qadd)
-open GaussianRationalFiberGrouping (abscissa ordinate groupCount representative fiberCount partitionTotal xKeyF)
+open GaussianRationalHorner (qzero)
+open GaussianRationalFiberGrouping (abscissa ordinate groupCount representative partitionTotal xKeyF)
 open GaussianRationalCurveFibers (pointDistinct curveZeros)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)

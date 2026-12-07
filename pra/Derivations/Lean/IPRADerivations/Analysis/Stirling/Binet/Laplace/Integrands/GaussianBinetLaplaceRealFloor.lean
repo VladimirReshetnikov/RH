@@ -21,7 +21,7 @@ open GaussianBinetKernelRows (inputData lowerDenominator)
 open GaussianBinetLaplaceDomination (complexClock clock_later kernel_observation_bound)
 open GaussianBinetLaplaceIntegrand (cofinalF cofinalData input product_at)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianEulerIntegrandName (decayF decayData)
+open GaussianEulerIntegrandName (decayF)
 open GaussianPositiveRealArithmetic (positive positive_congr)
 open GaussianRationalDistanceOrder
   (distance_congr distance_radius_mono distance_symmetric distance_triangle_same distance_radius_mono_den)

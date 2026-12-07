@@ -20,10 +20,10 @@ namespace LeanProofs.IPRA.Analysis.RationalHausdorffProduct
 
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalHausdorff
-open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf rationalNumerator rationalDenominator)
+open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf rationalNumerator rationalDenominator)
 open LeanProofs.IPRA.Analysis.RationalHausdorffConcat
   (maximumNumerator maximumDenominator maximum_left_bound maximum_right_bound pointRadius_congr)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry subst_sequence)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition
   (length subst_length entry_congr append subst_append append_length append_left append_right_at)
 open LeanProofs.IPRA.Foundations.FiniteHausdorffConcat (suffix_range)

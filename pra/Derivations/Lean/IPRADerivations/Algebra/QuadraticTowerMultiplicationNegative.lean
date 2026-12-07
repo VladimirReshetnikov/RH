@@ -26,7 +26,7 @@ open QuadraticTowerMultiplicationTable (query budget leftHalf rightHalf)
 open QuadraticTowerMultiplicationHeight (radicandsHeight)
 open QuadraticTowerScalarArrays (zeroArray)
 open QuadraticTowerScalarBudget (amp)
-open QuadraticTowerAdditionLaws (normalized_congr added_associative)
+open QuadraticTowerAdditionLaws (added_associative)
 open QuadraticTowerMultiplicationCommutativity (added_commutative)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 

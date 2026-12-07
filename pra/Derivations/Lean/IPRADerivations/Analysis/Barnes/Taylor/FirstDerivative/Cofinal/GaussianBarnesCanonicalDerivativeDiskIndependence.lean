@@ -16,17 +16,17 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalDerivativeDiskIndependence
 
 open_ipra
-open ComplexLogarithmRemainder (add scale oneCode normSq bounded_mono)
+open ComplexLogarithmRemainder (add scale oneCode bounded_mono)
 open GaussianBarnesCanonicalDerivativeStep (refinement at_refinement)
 open GaussianBarnesCanonicalLogCofinal (source)
 open GaussianBarnesCanonicalLogSchedule (initial_positive)
-open GaussianBarnesCanonicalValueDerivative (input nameF data quotientF quotientData numerator denominator regular)
+open GaussianBarnesCanonicalValueDerivative (input nameF data quotientF quotientData regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameEquivalence (crossEquivalent cross_refl)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
 open GaussianNamedRateComposition (symmetric same_denominator_at)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (ofGaussian positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalSlackRemoval (slack slack_removal_at)
 

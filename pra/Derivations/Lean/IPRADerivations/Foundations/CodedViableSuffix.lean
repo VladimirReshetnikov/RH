@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Foundations.BackwardViability.Instance
 open LeanProofs.IPRA.Foundations.ViableChain
 open LeanProofs.IPRA.Foundations.CodedViableChain (g_values t_values nonzero_of_eq pair_mono)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry stack stack_succ stack_zero)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def remaining (I : Instance) (i p : PTm n) : PTm n := monus (I.h p) i

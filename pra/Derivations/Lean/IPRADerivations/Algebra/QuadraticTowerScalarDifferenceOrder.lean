@@ -22,7 +22,6 @@ open QuadraticTowerCoefficients (width)
 open QuadraticTowerScalarArrays (scalarArray cell)
 open QuadraticTowerScalarBudget (height amp)
 open QuadraticTowerDifferenceIdentities (scalarDifference difference signDifference)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceEquality (sequence_equal)
 open LeanProofs.IPRA.Foundations.BoundedReflection
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one sel_zero)

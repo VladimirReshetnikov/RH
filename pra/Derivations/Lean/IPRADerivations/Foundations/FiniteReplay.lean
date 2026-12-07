@@ -25,7 +25,7 @@ states that the first run actually visits.
 namespace LeanProofs.IPRA.Foundations.FiniteReplay
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.TraceReflection (Run subst_Run run_zero run_succ)
+open LeanProofs.IPRA.Foundations.TraceReflection (Run run_zero run_succ)
 open LeanProofs.IPRA.Foundations.GuardedTrace (guarded_loop_all)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {init : PTm 1} {step₁ step₂ : PTm 3}

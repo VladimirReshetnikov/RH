@@ -28,7 +28,7 @@ system case (matrices) are `Foundations/FilteredLiftingStep`.
 namespace LeanProofs.IPRA.Foundations.HenselIteration
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.PolynomialRemainder (PE ev dv)
+open LeanProofs.IPRA.Analysis.PolynomialRemainder (PE ev)
 open LeanProofs.IPRA.Foundations.FilteredTaylor (pd tq ls taylor_exact diff_exact dv_eq)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}

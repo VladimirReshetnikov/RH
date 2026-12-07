@@ -35,10 +35,9 @@ namespace LeanProofs.IPRA.Foundations.EliminationDegree
 open_ipra exports
 open LeanProofs.IPRA.Permutation (FS rangeAll invAll retAll prod_perm)
 open LeanProofs.IPRA.Combinatorics.Stirling (gle gle_of_le gle_above)
-open LeanProofs.IPRA.Combinatorics.CoefficientLogConcave (inst2_mul inst2_monus inst2_ap2)
-open LeanProofs.IPRA.Combinatorics.CatalanPowers (shift_pair shift_succ)
+open LeanProofs.IPRA.Combinatorics.CoefficientLogConcave (inst2_ap2)
+open LeanProofs.IPRA.Combinatorics.CatalanPowers (shift_pair)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 open LeanProofs.IPRA.Foundations.FiniteAMGM (prod_succ'')
 open LeanProofs.IPRA.Probability.Variance (sum_const_of)
 

@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalHeadRelativeLogMargin
 
 open_ipra
 open GaussianBarnesCanonicalBaseProductShift (powerProduct)
-open GaussianBarnesCanonicalHeadRelativeLog (relative numerator denominator radius source)
+open GaussianBarnesCanonicalHeadRelativeLog (relative source)
 open GaussianBarnesCanonicalHeadPolynomialDerivative (input)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded bounded_iff)

@@ -34,7 +34,7 @@ open_ipra exports
 open LeanProofs.IPRA.Search (mu search_found)
 open LeanProofs.IPRA.Foundations.BackwardViability
 open LeanProofs.IPRA.Foundations.BackwardViability.Instance
-open LeanProofs.IPRA.Foundations.ViableChain (start chain chain_inv chain_edge chain_local subst_V)
+open LeanProofs.IPRA.Foundations.ViableChain (start chain chain_inv chain_edge chain_local)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)} (I : Instance)
 

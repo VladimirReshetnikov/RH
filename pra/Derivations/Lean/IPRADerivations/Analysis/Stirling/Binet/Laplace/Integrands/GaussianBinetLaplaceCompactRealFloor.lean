@@ -16,19 +16,17 @@ set_option maxHeartbeats 900000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceCompactRealFloor
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianBinetLaplaceRealFloor (floor floorDenominator floor_denominator_positive sample_floor)
 open GaussianBinetLaplaceStrip (Kernel evaluatorF nameF data source fixedData evaluator_at tagNumerator tag_inside)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianCompactRiemannName
   (quadrature grid grid_inside sampleBody sampleData sample_body_at precision mesh)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
-open GaussianRationalHorner (positive_product)
 open PolynomialBisection (slack zle_scale_cancel)
 open RationalArgmin (rationalLE)
 open RationalGaussianRealPart (realBody)
 open RationalSupMetric (numeratorOf denominatorOf)
-open RationalValueBounds (upper upper_congr upper_mono)
+open RationalValueBounds (upper upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk _ t)

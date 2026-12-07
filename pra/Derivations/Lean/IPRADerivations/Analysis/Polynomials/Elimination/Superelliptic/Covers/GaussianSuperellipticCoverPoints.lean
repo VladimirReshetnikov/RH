@@ -18,16 +18,16 @@ open_ipra
 open LeanProofs.IPRA.Foundations.FiniteCoverAssignment
   (group indices group_length group_lookup index_bound indices_increasing subst_group)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalCurveFibers (pointDistinct pointDistinctFrom point_distinct_at)
-open GaussianRationalFiberGrouping (abscissa ordinate subst_abscissa subst_ordinate)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianRationalCurveFibers (pointDistinct point_distinct_at)
+open GaussianRationalFiberGrouping (abscissa ordinate)
 open GaussianRationalValueEquality
   (valueEqual subst_valueEqual recode_equal_of_equal_values equal_values_of_recode_equal)
 open GaussianTranslatedNonconstant (recode_congr)
 open GaussianSuperellipticNormDegree (pointPowers point_power_at)
 open GaussianSuperellipticSubspaceWitness (points)
-open GaussianRationalReciprocal (power powerF subst_power)
-open GaussianRationalHorner (evaluate subst_evaluate)
+open GaussianRationalReciprocal (power powerF)
+open GaussianRationalHorner (evaluate)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

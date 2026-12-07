@@ -25,7 +25,7 @@ open GaussianFastValueCut (exponent normalizer query_budget)
 open GaussianNamedInverseRate (independentRate rate_at)
 open GaussianNamedLipschitzRate (diagonalEnvelope diagonalNumerator diagonalDenominator)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (positive_product canonical)
+open GaussianRationalHorner (canonical)
 open GaussianRationalMetric (distanceBounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

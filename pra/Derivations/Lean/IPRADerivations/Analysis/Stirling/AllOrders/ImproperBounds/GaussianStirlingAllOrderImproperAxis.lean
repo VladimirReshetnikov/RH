@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderImproperAxis
 
 open_ipra
 open GaussianStirlingAllOrderImproperName (nameF data raw rawF rawData rate raw_at)
-open GaussianStirlingAllOrderPanelPartsBinding (prefixAt)
 open GaussianStirlingAllOrderLogTruncation (signedF signedData)
 open GaussianStirlingAllOrderTruncationAlgebra (signedScale)
 open GaussianStirlingAllOrderPanelPartsNames (constantCap)
@@ -25,7 +24,7 @@ open GaussianNamedSmallPerturbationTransport (recode_fixed)
 open GaussianNameArithmetic (recode_congr)
 open GaussianRationalHorner (canonical_congr qmul_canonical)
 open GaussianSignedNameExponentialOrder (realSamples)
-open RationalGaussianEmbedding (embed embed_canonical embed_axis axis_congr axis_multiply)
+open RationalGaussianEmbedding (embed_canonical embed_axis axis_congr axis_multiply)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

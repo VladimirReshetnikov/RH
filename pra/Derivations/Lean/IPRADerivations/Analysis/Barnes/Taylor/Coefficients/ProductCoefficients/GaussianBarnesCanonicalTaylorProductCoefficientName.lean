@@ -34,10 +34,8 @@ open GaussianPolynomialExponentialCoefficientVariation (variationBudget)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_from_later_observations)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalSyntheticBounds (natCode)
 open RationalNonnegativePowers (nat_mul_fraction nat_mul_fraction_bound)
 open RationalArgmin (rationalLE rationalLE_congr)
-open RationalArithmetic (multiply)
 open RationalSupMetric (numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

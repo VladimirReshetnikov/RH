@@ -17,7 +17,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Algebra.QuadraticTowerComparisonSymmetry
 
 open_ipra
-open QuadraticTowerArrayCodec (arrayHeight normalized)
+open QuadraticTowerArrayCodec (arrayHeight)
 open QuadraticTowerCoefficientArithmetic (added negated added_congr)
 open QuadraticTowerMultiplicationHeight (radicandsHeight)
 open QuadraticTowerScalarArrays (zeroArray)

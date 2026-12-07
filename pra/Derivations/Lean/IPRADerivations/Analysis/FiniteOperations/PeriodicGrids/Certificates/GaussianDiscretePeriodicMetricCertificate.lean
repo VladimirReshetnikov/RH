@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianDiscretePeriodicMetricCertificate
 
 open_ipra
 open GaussianDiscretePeriodicDerivativeSchedule (padding clock denominator)
-open GaussianDiscreteDerivativeRounding (latticeScale subst_latticeScale)
+open GaussianDiscreteDerivativeRounding (latticeScale)
 open GaussianDiscretePeriodicGridReadback (sample)
 open SignedDiscreteThirdDerivativeEstimate (window)
 open SignedDiscreteDerivativeOperators (width divisor subst_divisor)

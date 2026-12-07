@@ -33,7 +33,7 @@ namespace LeanProofs.IPRA.Foundations.BoundedDescent
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.IterationFusion
-open LeanProofs.IPRA.Foundations.BoundedReflection (eq_of_eqb one_ne_zero)
+open LeanProofs.IPRA.Foundations.BoundedReflection (eq_of_eqb)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 

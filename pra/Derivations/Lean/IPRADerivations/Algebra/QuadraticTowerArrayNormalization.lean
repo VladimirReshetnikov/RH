@@ -26,9 +26,8 @@ open QuadraticTowerArrayCodec
   (arrayHeight normalized normalizeBody normalize_body_at normalized_lookup
     restored decoded digitBody data digit_body_at restored_entry)
 open QuadraticTowerCoefficientArithmetic (equalValues values_at)
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open LeanProofs.IPRA.Foundations.SequenceEquality (agree sequence_equal)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
+open LeanProofs.IPRA.Foundations.SequenceEquality (sequence_equal)
 open LeanProofs.IPRA.Foundations.RealizerComposition
   (slice sliceBody sliceBody_at slice_lookup)
 

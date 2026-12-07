@@ -19,7 +19,6 @@ namespace LeanProofs.IPRA.Algebra.QuadraticTowerSignCoherence
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open QuadraticTowerCoefficients (width)
 open QuadraticTowerArrayCodec (arrayHeight code horizon)
 open QuadraticTowerMultiplicationTable (budget leftHalf rightHalf)
 open QuadraticTowerMultiplicationHeight (radicandsHeight word)

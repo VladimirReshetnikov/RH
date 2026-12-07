@@ -24,8 +24,7 @@ open QuadraticTowerScalarBudget (height)
 open QuadraticTowerMultiplicationTable (budget demandF)
 open QuadraticTowerMultiplicationHeight (cap)
 open QuadraticTowerSignCoherence (state)
-open QuadraticTowerSignRecipe (read firstTag secondTag thirdTag recipe dispatch)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open QuadraticTowerSignRecipe (read firstTag secondTag recipe dispatch)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.BoundedReflection
 

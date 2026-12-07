@@ -18,8 +18,7 @@ namespace LeanProofs.IPRA.Algebra.QuadraticTowerMultiplicationAssociativity
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open QuadraticTowerCoefficients (width singleton)
-open QuadraticTowerArrayCodec (arrayHeight horizon code normalized)
+open QuadraticTowerArrayCodec (arrayHeight horizon code)
 open QuadraticTowerCoefficientArithmetic (added equalValues)
 open QuadraticTowerScalarBudget (amp growth)
 open QuadraticTowerMultiplicationTable (lookup budget recipe leftHalf rightHalf)

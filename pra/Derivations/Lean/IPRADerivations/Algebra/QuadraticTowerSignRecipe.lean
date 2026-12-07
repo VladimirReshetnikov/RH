@@ -22,13 +22,11 @@ namespace LeanProofs.IPRA.Algebra.QuadraticTowerSignRecipe
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open QuadraticTowerCoefficients (width)
 open QuadraticTowerArrayCodec (arrayHeight code horizon)
-open QuadraticTowerScalarBudget (growth amp)
+open QuadraticTowerScalarBudget (growth)
 open QuadraticTowerMultiplicationTable (leftHalf rightHalf budget query)
 open QuadraticTowerMultiplicationHeight (radicandsHeight)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.BoundedReflection
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero sel_cases)
 

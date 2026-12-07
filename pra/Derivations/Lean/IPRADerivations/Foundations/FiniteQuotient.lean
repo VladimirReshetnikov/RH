@@ -38,7 +38,6 @@ the colimit of an arbitrary finite diagram; and the compaction of the representa
 namespace LeanProofs.IPRA.Foundations.FiniteQuotient
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.BoundedReflection (eqb_cases eq_of_eqb one_ne_zero)
 open LeanProofs.IPRA.Foundations.FiniteCoverSkeleton
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
