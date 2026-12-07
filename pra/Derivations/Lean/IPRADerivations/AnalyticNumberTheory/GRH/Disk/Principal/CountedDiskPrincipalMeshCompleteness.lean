@@ -251,7 +251,6 @@ theorem original_vertex_bit (q J L S H i j : PTm n) (e : Fin n → ℕ)
   let C := source q J K
   let c := vertexCenter J S H j
   let z := vertexQuery S i
-  change termValue (certificateBit C c z M B D) e = 1
   apply bit_of_node_tests C c z M B D e
   intro k u hu hn
   exact tested_node_lower q J L S H i j u e hq hL hS hH hj hz₀ hnz hu hn

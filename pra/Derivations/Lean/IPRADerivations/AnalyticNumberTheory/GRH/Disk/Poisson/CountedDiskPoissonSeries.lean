@@ -139,8 +139,6 @@ theorem geometric_error_identity (z m B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 private theorem symmetric_error (a b : PTm n) :
     Γ ⊢[PRAAx] qsub (symmetricValue a) (symmetricValue b) ≐
       qadd (qsub a b) (point (qsub a b)) := by
-  change Γ ⊢[PRAAx] qsub (qadd (qadd a (point a)) (GaussianRationalMetric.qnegative qone))
-      (qadd (qadd b (point b)) (GaussianRationalMetric.qnegative qone)) ≐ _
   exact (sum_difference_cancel_right _ _ _).eqTrans
     ((sum_difference a b (point a) (point b)).eqTrans
       (qadd_congr (.eqRefl _) (point_sub a b).eqSymm))

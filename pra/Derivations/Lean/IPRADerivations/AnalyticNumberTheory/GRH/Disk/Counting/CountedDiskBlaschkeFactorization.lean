@@ -69,8 +69,6 @@ theorem linear_product_factorization (R N z : PTm n)
         using (GaussianRationalMetric.shift_bounded_one hz).wk
     have hsplit := CountedDiskRationalBlaschkeBoundary.factor_mul_denominator a w hroot.andE₂ hz'
     have hpair : Syn.shift x = pairT r w := by simp only [x, r, w, Syn.shift, subst_pairT]
-    change Δ ⊢[PRAAx] inst2 linearBody (var 0) (Syn.shift x) ≐
-      inst2 (multiplyBody factorBody denominatorBody) (var 0) (Syn.shift x)
     rw [hpair, multiply_body_at]
     exact (linear_at r w (var 0)).eqTrans (hsplit.eqSymm.eqTrans
       (qmul_congr (factor_at r w (var 0)) (denominator_at r w (var 0))).eqSymm)

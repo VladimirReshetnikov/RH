@@ -72,7 +72,6 @@ theorem conv_row_original (q ordinal c l K p tpos tneg den m d : PTm n) :
   let L := logWeight l d
   let A := primeSample q ordinal c K p d two one tpos tneg den
   let B := primeSample q ordinal c K p (quo m d) two one tpos tneg den
-  change Γ ⊢[PRAAx] qmul (qmul D L) (qmul A B) ≐ _
   exact (qmul_associative D L (qmul A B)).eqTrans
     (qmul_congr (.eqRefl _) ((qmul_associative L A B).eqSymm.eqTrans
       (qmul_congr (term_as_weighted_dirichlet q ordinal c l K p tpos tneg den d).eqSymm (.eqRefl _))))

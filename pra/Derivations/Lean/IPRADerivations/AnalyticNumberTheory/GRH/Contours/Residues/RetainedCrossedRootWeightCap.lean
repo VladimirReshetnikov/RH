@@ -169,7 +169,6 @@ theorem crossed_root_weight_cap_at_amplitude (K p y h J S X U L H B Bhi r : PTm 
       le_congr (by dsimp only [P,D]; ipra_ring) (by dsimp only [A,D']; ipra_ring)
         (mul_le_mul_left ((unit p+two)*W*(num 8*unit p)*weightDenominator J*F) hPeak.wk)
     refine bounded_radius_mono _ _ D' _ _ hD' (common_denominator_positive p h J hh.wk) ?_ high
-    change Δ ⊢[PRAAx] le ((P*W)*(D*F)) (((A*F)*W+E)*D')
     exact le_trans leading (mul_le_mul_right D' (le_add_right _ E))
 
 theorem crossed_root_weight_cap_at_original_clock (p y h J S X U L H B r : PTm n)

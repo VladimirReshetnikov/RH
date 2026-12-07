@@ -48,7 +48,6 @@ def mass (Z v m : PTm n) : PTm n :=
   RationalArithmetic.multiply (fraction one m) (RationalFiniteSum.sum kernelBody m (kernelData Z v))
 
 private theorem real_one : Γ ⊢[PRAAx] fstT (qone : PTm n) ≐ fraction one one := by
-  change Γ ⊢[PRAAx] fstT (GaussianRationalHorner.ofGaussian ComplexLogarithmRemainder.oneCode one) ≐ fraction one one
   refine (fst_pair _ _).eqTrans ?_
   have h : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl one
   apply RationalFiniteSum.canonical_equal _ _ _ _ _ _

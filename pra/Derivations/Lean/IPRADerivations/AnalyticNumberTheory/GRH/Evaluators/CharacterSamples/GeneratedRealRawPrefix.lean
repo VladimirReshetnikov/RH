@@ -86,7 +86,6 @@ private theorem signed_bound_of_bits (q o r P M : PTm n)
   let b := code (ZT.ofNat (negative (digit q o r))) (ZT.ofNat zero)
   have rep := qsub_represents (Γ := Γ) _ _ a b one (le_refl one)
     (ofGaussian_represents a one (le_refl one)) (ofGaussian_represents b one (le_refl one))
-  change Γ ⊢[PRAAx] bounded (signedPoint q o r) one one
   apply bounded_of_same_denominator (le_refl one) rep
   have norm : 𝔞(normSq (sub a b)) = (𝔞 P-𝔞 M)^2 := by
     simp only [a,b,normSq_eval,re_sub,im_sub,eval_re_code,eval_im_code,ZT.toZ_ofNat,

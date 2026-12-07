@@ -38,7 +38,6 @@ theorem readback (o c : PTm n) (ho : Γ ⊢[PRAAx] lt o (count (num 5))) :
       ipra_congr (valueRow (var 0) (var 1) (var 2) (var 3) : PTm 4)
         with [.eqRefl C,.eqRefl h,.eqRefl c,reduction.eqSymm] using [subst_valueRow]
     rw [row_body_at]
-    change Γ ⊢[PRAAx] entry V r ≐ valueRow C h c (rem r q)
     exact (valueTable_entry C q h c r hi).eqTrans e
   have absent : Γ ⊢[PRAAx] neg (gcd zero q ≐ one) := by
     refine .impI ?_

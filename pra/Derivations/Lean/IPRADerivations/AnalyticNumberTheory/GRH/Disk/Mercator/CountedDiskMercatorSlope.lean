@@ -51,7 +51,6 @@ private theorem slope_zero (d : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
   have qe : Γ ⊢[PRAAx] entry Q j ≐ qone :=
     (quotient_recurrence C qzero d j hj).eqTrans
       ((qadd_congr (qmul_zero_right _) e).eqTrans (qzero_add _ qone_canonical))
-  change Γ ⊢[PRAAx] horner Q qzero (length Q) ≐ qone
   exact (congrAp3 hornerF ((quotient_length C qzero d).eqTrans hds) (.eqRefl _) (.eqRefl _)).eqTrans
     ((horner_succ Q qzero j).eqTrans
       ((qadd_congr (qmul_zero_right _) qe).eqTrans (qzero_add _ qone_canonical)))

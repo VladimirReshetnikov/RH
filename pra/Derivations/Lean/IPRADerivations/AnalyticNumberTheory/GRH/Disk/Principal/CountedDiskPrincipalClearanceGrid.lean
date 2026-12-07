@@ -294,7 +294,6 @@ theorem guard_from_certificate (q J L S H j z B : PTm n)
     exact .botE _ (nonzero.impE (selected_reference_zero (s q) (s J) t' c' i hs'.wk hit.wk))
   have eq : r' = r := congrArg (fun rows => entry rows i) roots.symm
   rw [eq] at sep
-  change Δ ⊢[PRAAx] bounded r (num 14) (num 15) ⋏ lower (qsub (s z) r) one (s B)
   exact .andI hr sep
 
 /-- Verification bit for the original reported chart and its original

@@ -66,7 +66,6 @@ def shortSide (t : PTm n) : PTm n := unit (num 16*t)
 theorem original_short_cutoff_square (q t : PTm n) :
     Γ ⊢[PRAAx] shortCutoff q (num 16*t) ≐ q*(shortSide t*shortSide t) := by
   let v := num 16*t
-  change Γ ⊢[PRAAx] q*pw two (two*v) ≐ q*(unit v*unit v)
   exact congrMul (.eqRefl _) ((congrAp2 powF (show Γ ⊢[PRAAx] two*v ≐ v+v by ipra_ring) (.eqRefl _)).eqTrans
     (pw_add two v v))
 
@@ -79,7 +78,6 @@ theorem short_square_bound (q t : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
 the dyadic power at exponent 32*t. -/
 theorem original_short_cutoff_power (q t : PTm n) :
     Γ ⊢[PRAAx] shortCutoff q (num 16*t) ≐ q*unit (num 32*t) := by
-  change Γ ⊢[PRAAx] q*pw two (two*(num 16*t)) ≐ q*pw two (num 32*t)
   exact congrMul (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _))
 
 /-- An explicit bound on the binary length needed by the row estimates. -/

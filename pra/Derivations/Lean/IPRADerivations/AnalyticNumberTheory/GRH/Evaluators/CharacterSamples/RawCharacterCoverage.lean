@@ -44,12 +44,10 @@ theorem matches_iff_digit_value (raw q h : PTm n) (e : Fin n → ℕ)
       rw [digitValue,if_pos hz]
       exact hχ
     · change 0 < d i at hp
-      change χ (i : ℕ) = digitValue (termValue h e) (d i)
       rw [digitValue,if_neg hp.ne']
       exact hχ
   · intro ht i hi
     have hs : χ (i : ℕ) = digitValue (termValue h e) (d i) := ht i hi
-    change (termValue (entry (rawTable raw q h) (num i)) e = 0 ∧ _) ∨ _
     rw [read_rawTable_digit raw q h e i hi]
     change (d i = 0 ∧ _) ∨ _
     by_cases hd : d i = 0
@@ -92,7 +90,6 @@ theorem exists_accepted_rawTable (q : PTm n) (e : Fin n → ℕ)
   refine ⟨raw,by rwa [read_rawBound,hh],?_⟩
   have ht : TableMatches (rawTable (num raw) q h) q h e χ := by
     intro i hi
-    change (termValue (entry (rawTable (num raw) q h) (num i)) e = 0 ∧ _) ∨ _
     rw [read_rawTable_digit _ _ _ _ _ hi,eval_numeral,hh]
     exact hχr i hi
   exact ⟨(validityBit_iff_exists_matching (num raw) q h e hh₀).2 ⟨χ,hχ,ht⟩,ht⟩

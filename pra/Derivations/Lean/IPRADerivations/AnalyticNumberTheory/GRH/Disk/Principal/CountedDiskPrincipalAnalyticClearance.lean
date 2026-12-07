@@ -215,7 +215,6 @@ theorem original_reference_nonzero (q J L i j r : PTm n) (e : Fin n → ℕ)
   have nx := norm_of_bound y (monus (num 16*QuarticTaylorCoefficientProgram.anchor J) one) (num 16) e
     (by rw [eval_numeral]; decide) (naturalTerms_sound chart e sat)
   have hRadius : ‖z-(A : ℂ)‖ ≤ nearbyRadius (termValue J e) := by
-    change ‖readGaussian y e+(A : ℂ)-(A : ℂ)‖ ≤ _
     rw [add_sub_cancel_right]
     refine nx.trans_eq ?_
     have one_read : termValue (one : PTm n) e = 1 := rfl

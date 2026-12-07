@@ -86,8 +86,6 @@ theorem remainder_mean_bound (P C R d N S m M : PTm n)
       simp only [Syn.shift, subst_pairT]
     have oneEq : Syn.shift (one : PTm n) = one := by
       simp only [Syn.shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-    change Δ ⊢[PRAAx] bounded (inst2 evaluationBody (var 0) (Syn.shift (pairT B S)))
-      (Syn.shift M) (Syn.shift one)
     rw [pairEq, oneEq]
     exact GaussianRationalReciprocal.bound_congr rowEq.eqSymm (.eqRefl _) (.eqRefl _) cap
   exact GaussianRationalDivisionByNatural.average_bound _ M one m hm (le_refl one)

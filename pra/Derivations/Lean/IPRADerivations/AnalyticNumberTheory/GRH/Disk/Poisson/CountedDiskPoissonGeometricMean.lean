@@ -53,7 +53,6 @@ private theorem geometric_term (w z e j : PTm n) : Γ ⊢[PRAAx]
   let P := point (power z j)
   have argument : Γ ⊢[PRAAx] qmul W P ≐ power (qmul w (point z)) j :=
     (qmul_congr (.eqRefl W) (point_power z j)).eqTrans (power_product w (point z) j).eqSymm
-  change Γ ⊢[PRAAx] qmul W (qmul Z P) ≐ _
   exact (qmul_associative W Z P).eqSymm.eqTrans
     ((qmul_congr (qmul_commutative W Z) (.eqRefl P)).eqTrans
       ((qmul_associative Z W P).eqTrans (qmul_congr (.eqRefl Z) argument)))

@@ -122,7 +122,6 @@ theorem prove_comparator_raw_at_numerals (m n₀ : ℕ) (hm : 0 < m) (hn : 100 �
   have hY : termValue Y Fin.elim0 = comparator m n₀ := by
     simpa only [Y, compiledComparator, eval_numeral] using read_cutoff_comparator (num m) (num n₀) Fin.elim0
   have bounds := comparator_raw_bounds m n₀ hm hn h
-  change ([] : List (Fm PTm 0)) ⊢[PRAAx] le (two*X) (pw Y two*pw two B) ⋏ le (pw Y two) (X*pw two B)
   refine .andI (prove_closed_le _ _ ?_) (prove_closed_le _ _ ?_)
   · simpa only [B, eval_mul, eval_pw, eval_two, hX, hY, eval_numeral] using bounds.1
   · simpa only [B, eval_mul, eval_pw, eval_two, hX, hY, eval_numeral] using bounds.2

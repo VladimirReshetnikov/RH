@@ -31,7 +31,6 @@ theorem equal_mesh_error (g : ℝ → ℂ) (a δ L : ℝ) (M : ℕ) (hδ : 0 ≤
     (hg.mono (sub i hi)).intervalIntegrable_of_Icc (mono (Nat.le_succ _))
   have split := intervalIntegral.sum_integral_adjacent_intervals integrable
   rw [start] at split
-  change ‖(∫ t in a..node M, g t) - ∑ i ∈ Finset.range M, (δ : ℂ)*g (node i)‖ ≤ _
   rw [← split, ← Finset.sum_sub_distrib]
   calc
     _ ≤ ∑ i ∈ Finset.range M, ‖(∫ t in node i..node (i+1), g t) - (δ : ℂ)*g (node i)‖ := norm_sum_le _ _
@@ -155,7 +154,6 @@ theorem sampled_window_error (p y h S H U : PTm n) (e : Fin n → ℕ) (g : ℝ 
             ((Complex.I/(s : ℂ))*smoothingKernel (termValue y e) Y (termValue h e) (eulerPoint t))*g t := by
           simp only [δ,F,Complex.ofReal_div,Complex.ofReal_one,Complex.ofReal_natCast]
           ring
-        change ‖(δ : ℂ)*F t - _*g t‖ ≤ _
         rw [ee,← sub_mul,norm_mul]
         exact mul_le_mul row (hBound t hnode) (norm_nonneg _) (by positivity)
       _ = _ := by rw [Finset.sum_const,Finset.card_range,nsmul_eq_mul]; push_cast; ring

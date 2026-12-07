@@ -121,7 +121,6 @@ theorem selected_all_fold_error (p y h q ordinal J k H N M a b A B : PTm n) (e :
   have hsum : ‖F-sampleLeft-K‖ ≤ other+RetainedLeftContourQuadrature.errorBudget p y h S U R e η := by
     rw [show F-sampleLeft-K = (F-analyticLeft-K)+(analyticLeft-sampleLeft) by ring]
     exact (norm_add_le _ _).trans (add_le_add signed lerr)
-  change ‖F-sampleLeft-K‖ ≤ E.1+E.2/(2 : ℝ)^(termValue p e)
   refine hsum.trans_eq ?_
   simp only [other,horizontalBudget,RetainedLeftContourQuadrature.errorBudget,errorBudgets,E,rerr,Y,C,
     div_eq_mul_inv,mul_inv_rev]

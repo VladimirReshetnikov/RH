@@ -47,7 +47,6 @@ theorem query_readback (w : PTm n) (hw : Γ ⊢[PRAAx] canonical w) :
       ((radius_multiply _ _ (num 15) one h210 (le_refl one)).eqTrans
         ((radius_congr (by ipra_ring) (by ipra_ring)).eqTrans
           (GaussianRationalTravelScaling.diagonal_point (num 15*num 14) h210)))
-  change Γ ⊢[PRAAx] qmul r (qmul (qmul a w) s) ≐ w
   exact (qmul_congr (.eqRefl r) (qmul_commutative (qmul a w) s)).eqTrans
     ((qmul_associative r s (qmul a w)).eqSymm.eqTrans
       ((qmul_associative (qmul r s) a w).eqSymm.eqTrans

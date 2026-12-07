@@ -336,7 +336,6 @@ private theorem grid_mesh_paid (q L H D : PTm n)
     have a := Common.mul_le_mul (le_refl (num 8)) hD
     have b := Common.one_le_mul _ _ (Common.one_le_succ (num 262143)) hq
     exact le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul a (Common.mul_le_mul b square))
-  change Γ ⊢[PRAAx] le (num 256*L) (M*(num 16*L))
   exact le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (num 16*L) mult)
 
 private theorem listed_reference_zero (q J L c w k : PTm n)

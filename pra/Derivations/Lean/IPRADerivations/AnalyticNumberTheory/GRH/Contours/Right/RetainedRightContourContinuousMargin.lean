@@ -91,7 +91,6 @@ theorem split_continuous_margin (q ordinal J k H : PTm n) (e : Fin n → ℕ)
   intro P a
   let f := fun t => ‖P.eval (eulerPoint t-a)‖
   have heuler : Continuous eulerPoint := by
-    change Continuous (fun t : ℝ => (2 : ℂ)+(t : ℂ)*Complex.I)
     exact continuous_const.add (Complex.continuous_ofReal.mul continuous_const)
   have hf : Continuous f := (P.continuous.comp (heuler.sub continuous_const)).norm
   apply lower_of_mesh (termValue H e) f hf

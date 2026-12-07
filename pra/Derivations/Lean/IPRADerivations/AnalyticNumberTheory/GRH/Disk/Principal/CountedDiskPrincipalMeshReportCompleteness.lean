@@ -124,7 +124,6 @@ private theorem lifted_vertex_bit (q J L : PTm n) (e : Fin n → ℕ) (i j : ℕ
   have Ld : termValue L' ρ = L₀ := rd L
   have Height : termValue H' ρ = H₀ := by simp only [H',H,H₀,eval_add,eval_numeral,A]
   have Res : termValue D' ρ = D₀ := by
-    change termValue (resolutionT q' L' H') ρ = D₀
     rw [read_resolutionT,Q,Ld,Height]
     exact (read_resolutionT q L H e).symm
   have qpos : 0 < termValue q' ρ := Q ▸ hq
@@ -153,7 +152,6 @@ private theorem grid_bit (q J L : PTm n) (e : Fin n → ℕ)
     termValue (bit (gridSyntax q L H D (leftVertexSyntax q J L)) var) e = 1 := by
   intro H D
   let S := denominatorT q L H D
-  change termValue (bit (gridSyntax q L H D (leftVertexSyntax q J L)) var) e = 1
   apply finite_scan_of_formula q L H D (leftVertexSyntax q J L) e
   intro i j ρ hc hr ha
   let q' := liftGrid q

@@ -38,8 +38,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem zero_head (X q o c K p l a b u v den : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] sum body X (data q o c K p l a b u v den zero) ≐
       shortPrefix X q o c K p a b u v den := by
-  change Γ ⊢[PRAAx] sum body X (data q o c K p l a b u v den zero) ≐
-    sum CorrectedCharacterWeightedTail.body X (prefixData q o c K p a b u v den)
   refine GaussianRationalFiniteSum.sum_congr_bounded RawCharacterFractionalLogWeight.body CorrectedCharacterWeightedTail.body
     X (data q o c K p l a b u v den zero) (prefixData q o c K p a b u v den) (.allI (.impI ?_))
   simp only [Syn.shift,subst_data,subst_prefixData,PTm.subst_zero]

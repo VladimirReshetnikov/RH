@@ -74,7 +74,6 @@ theorem selected_smoothed_average_bound {q : ℕ} [NeZero q] (χ : DirichletChar
     have hKi := integrable_euler_smoothingKernel hy₀ hY₀ hh₀
     refine (hKi.norm.mul_const 2).mono' (hKc.mul hFc).aestronglyMeasurable ?_
     exact Filter.Eventually.of_forall fun t => by
-      change ‖K (eulerPoint t)*(-deriv F (eulerPoint t)/F (eulerPoint t))‖ ≤ ‖K (eulerPoint t)‖*2
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_left (norm_neg_logDeriv_LFunction_le_two χ (eulerPoint_re t)) (norm_nonneg _)
   have hgi : IntervalIntegrable (fun t : ℝ => g (eulerPoint t)) volume (-T) T := by
@@ -91,8 +90,6 @@ theorem selected_smoothed_average_bound {q : ℕ} [NeZero q] (χ : DirichletChar
     change phi ids α lead 0 (eulerPoint t)*K (eulerPoint t) =
       -(P.derivative.eval (eulerPoint t))/P.eval (eulerPoint t)*K (eulerPoint t)
     rw [phi,zero_div,AddZeroClass.add_zero,logDeriv_apply]
-    change -(deriv (fun z => P.eval z) (eulerPoint t)/P.eval (eulerPoint t))*K (eulerPoint t) =
-      -(P.derivative.eval (eulerPoint t))/P.eval (eulerPoint t)*K (eulerPoint t)
     rw [Polynomial.deriv, neg_div]
   have hoth :
       ‖∫ x : ℝ in c..2, g ⟨x,T⟩‖+‖∫ x : ℝ in c..2, g ⟨x,-T⟩‖+

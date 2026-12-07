@@ -200,7 +200,6 @@ theorem mesh_bound (y h q ordinal J k H S L U A B D : PTm n) (e : Fin n → ℕ)
   have Rbound : (2*t)*(slopeR/s) ≤ 14*J₁*Z^4*d*bR^2/s :=
     ((mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right Rs hs.le) (mul_nonneg two_nonneg ht₀)).trans
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ht₂ two_nonneg) right_nonneg)).trans_eq (by ring)
-  change nH*(slopeH (-t)/s^2+slopeH t/s^2)+(2*t)*(slopeR/s)+(2*u)*(slopeL/s^2) ≤ _
   refine (add_le_add (add_le_add Hbound Rbound) Lbound).trans_eq ?_
   simp only [meshNumerator,horizontalNumerator,leftNumeratorBudget,rightNumerator,eval_add,eval_mul,
     eval_succ,eval_pw,eval_zero,eval_numeral,Nat.cast_add,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat,Nat.cast_one,hZ]

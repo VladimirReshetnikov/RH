@@ -197,7 +197,6 @@ using the literal finite Poisson code at this query. -/
 theorem finite_value_halves (z M : PTm n) :
     Γ ⊢[PRAAx] finiteValue z (succ M) ≐ qadd (powerSum z (succ M)) (rowTail z M) := by
   let a := powerSum z (succ M)
-  change Γ ⊢[PRAAx] qadd (qadd a (point a)) (GaussianRationalMetric.qnegative qone) ≐ _
   exact (qadd_associative a (point a) (GaussianRationalMetric.qnegative qone)).eqTrans
     (qadd_congr (.eqRefl a) (row_tail_read z M))
 

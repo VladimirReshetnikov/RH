@@ -208,7 +208,6 @@ theorem refined_selected_mesh_paid (v y h q ordinal J k H N M a b A B D : PTm n)
   have pay := naturalTerms_sound (sampling_precision_power (Γ := []) v C) e (by simp)
   have integer : termValue C e*2^termValue v e ≤ termValue F e := by
     simpa only [F,meshFactor,holds_le,eval_mul,eval_pw,eval_two] using pay
-  change (errorBudgets y h q ordinal J k H S L U A B e t η).1 ≤ _
   refine base.trans ?_
   rw [div_le_div_iff₀ (Nat.cast_pos.2 hS) (by positivity),_root_.one_mul]
   exact_mod_cast integer.trans hScale

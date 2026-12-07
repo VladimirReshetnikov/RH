@@ -149,7 +149,6 @@ theorem kernel_lipschitz (y h : ℕ) (hy : 0 < y) (hh : 0 < h) (t u : ℝ) :
     rw [show (4 : ℕ) = 3+1 from rfl,pow_succ]
     exact le_mul_of_one_le_right (by positivity) (by exact_mod_cast hn)
   have cube_le := add_le_add (hpow Y hY) (hpow y hy)
-  change ‖K t-K u‖ ≤ _
   rw [ae t,ae u,← sub_div,norm_div,Complex.norm_natCast]
   calc
     _ ≤ (‖A t-A u‖*‖denInverse t‖+‖A u‖*‖denInverse t-denInverse u‖)/(h : ℝ) :=

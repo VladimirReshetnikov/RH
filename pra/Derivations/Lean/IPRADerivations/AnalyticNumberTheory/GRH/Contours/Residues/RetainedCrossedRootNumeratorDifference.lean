@@ -55,7 +55,6 @@ theorem numerator_difference_bound (p x d a b y h L B : PTm n) (hd : Γ ⊢[PRAA
     (positive_product _ _ hU hU)
   have hP : Γ ⊢[PRAAx] le one P := positive_product _ _ (positive_product _ _ h8 (positive_product _ _ hd hy)) hU
   have phaseGuard : Γ ⊢[PRAAx] le (num 8*Foundations.GapDecision.zabs (⟨b,a⟩ : ZT n)) (d*y) := by
-    change Γ ⊢[PRAAx] le (num 8*ad b a) (d*y)
     exact le_congr (congrMul (.eqRefl _) (add_comm _ _)) (.eqRefl _) hph
   have phase := sample_base_interval_linear p y h b a d hy hd phaseGuard
   have phaseMagnitude := ComplexPhaseMagnitude.sample_bound (Γ := Γ) p Y b a d (.andI (le_trans hy (le_add_right y h)) hd)
@@ -73,7 +72,6 @@ theorem numerator_difference_bound (p x d a b y h L B : PTm n) (hd : Γ ⊢[PRAA
         ((num 81*B*h*v*(U+two)*U+num 144*d*B*h*y*U)*(num 8*P)) := by
       let slack := (num 81*B*h*v*two*U)*(num 8*P)
       refine le_of_eq_add (d := slack) ?_
-      change Γ ⊢[PRAAx] _ ≐ (num 9*y*B*(h*(num 9*ad b a*U+num 16*(d*y))))*D+slack
       refine (by dsimp only [slack,D,P,stepDenominator]; ipra_ring : Γ ⊢[PRAAx] _ ≐
         (num 9*y*B*(h*(num 9*v*U+num 16*(d*y))))*D+slack).eqTrans ?_
       exact congrAdd (congrMul (congrMul (.eqRefl _) (congrMul (.eqRefl _)

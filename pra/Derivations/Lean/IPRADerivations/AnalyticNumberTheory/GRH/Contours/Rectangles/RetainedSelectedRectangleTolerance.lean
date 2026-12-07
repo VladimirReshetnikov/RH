@@ -93,7 +93,6 @@ theorem selected_residual_paid (v y h q ordinal J k H N M a b A B D : PTm n) (e 
     sampling_bound y h q ordinal J k H S L U A B D e t η hh hS hA₀ hB₀ height.symm hTLo ht.2 hη hηD
   have phase : E.2/(2 : ℝ)^(termValue p e) ≤ 1/(2 : ℝ)^(termValue w e) :=
     sampling_precision_paid w P e E.2 phaseNumerator
-  change ‖signedResidual p y h q ordinal J k H S L U e‖ ≤ _
   exact (model.trans (add_le_add mesh phase)).trans_eq (by dsimp only [w]; rw [eval_succ,pow_succ]; ring)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedSelectedRectangleTolerance

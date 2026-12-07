@@ -90,7 +90,6 @@ theorem residue_fold_dyadic_rounding_at_amplitude (k p r y h q J S X U B R : PTm
     le_congr (.eqRefl _) (by ipra_ring)
       (add_le_add_left V (le_congr (Common.mul_one_right two) (.eqRefl _) (mul_le_mul_left two hV)))
   have e : Γ ⊢[PRAAx] le E ((num 384*pw (y+h) (num 3)+num 144*B*h*y)*V) := by
-    change Γ ⊢[PRAAx] le (num 128*pw (y+h) (num 3)*(V+two)+num 144*B*h*y*V) _
     exact le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right (num 144*B*h*y*V)
       (mul_le_mul_left (num 128*pw (y+h) (num 3)) m))
   have scale : Γ ⊢[PRAAx] le (V*V) F := by

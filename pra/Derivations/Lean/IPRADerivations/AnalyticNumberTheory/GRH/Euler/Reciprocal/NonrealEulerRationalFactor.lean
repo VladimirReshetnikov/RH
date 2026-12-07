@@ -35,12 +35,9 @@ private theorem power_norm_numeral (z : PTm n) (k : ℕ) :
     Γ ⊢[PRAAx] normSq (ComplexLogarithmRemainder.power z (num k)) ≐ pw (normSq z) (num k) := by
   induction k with
   | zero =>
-    change Γ ⊢[PRAAx] normSq (ComplexLogarithmRemainder.power z zero) ≐ pw (normSq z) zero
     exact ((congr_normSq (ComplexLogarithmRemainder.power_zero z)).eqTrans normSq_one).eqTrans
       (pw_zero _).eqSymm
   | succ k ih =>
-    change Γ ⊢[PRAAx] normSq (ComplexLogarithmRemainder.power z (succ (num k))) ≐
-      pw (normSq z) (succ (num k))
     exact (congr_normSq (ComplexLogarithmRemainder.power_succ z (num k))).eqTrans
       ((normSq_mul _ _).eqTrans ((congrMul ih (.eqRefl _)).eqTrans (pw_succ _ _).eqSymm))
 
