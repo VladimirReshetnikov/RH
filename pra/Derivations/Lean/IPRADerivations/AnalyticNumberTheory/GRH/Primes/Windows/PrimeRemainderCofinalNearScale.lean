@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCofinalNearScal
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.DyadicGain (amplitude_absorb)
-open PrimeRemainderAdmissibleRanks (auxiliaryRank nearRank)
+open PrimeRemainderAdmissibleRanks (nearRank)
 open PrimeRemainderAdmissibleScale (chosenNearScale chosen_near_scale_bounds)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderHarmonicBound (remainderDen remainderNeg remainderPos)
@@ -75,7 +75,7 @@ theorem cofinal_guards (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cut
 /-- Once the near cutoff exceeds the explicit floor, the fixed places
 and terminal data give the requested positive-remainder power bound. -/
 theorem cofinal_near_bound (s : Inputs)
-    (n t u c a₀ logB logDen dim level height vp vm gp gm eu el : PTm 1)
+    (n t u c a₀ logB logDen familyRank dim level height vp vm gp gm eu el : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffFloor s t) n)
@@ -84,9 +84,10 @@ theorem cofinal_near_bound (s : Inputs)
     (smallPlaces : Γ ⊢[PRAAx] le c (u*pw a₀ (num 6)))
     (logPositive : Γ ⊢[PRAAx] le one logDen)
     (logBound : Γ ⊢[PRAAx] le logB (pw (atNear s n t).geometry.scale (num 25)*logDen))
-    (hrv : Γ ⊢[PRAAx] le (auxiliaryRank n) dim)
+    (hr : Γ ⊢[PRAAx] le one familyRank)
+    (hrv : Γ ⊢[PRAAx] le familyRank dim)
     (hLevel : Γ ⊢[PRAAx] le (num 5) level)
-    (terminal : Γ ⊢[PRAAx] terminalComparisons (atNear s n t) u c n (nearRank n) logB logDen (auxiliaryRank n)
+    (terminal : Γ ⊢[PRAAx] terminalComparisons (atNear s n t) u c n (nearRank n) logB logDen familyRank
       dim level height vp vm gp gm eu el) :
     let x : PTm 1 := var 0
     let config := atNear s n t
@@ -98,8 +99,8 @@ theorem cofinal_near_bound (s : Inputs)
   intro x config f near D E
   have guards := cofinal_guards s n t large
   exact paired_near_power_bound config u c n a₀ (nearExponent t) t logB logDen
-    dim level height vp vm gp gm eu el srcF srcG guards.andE₂.andE₁ guards.andE₁
+    familyRank dim level height vp vm gp gm eu el srcF srcG guards.andE₂.andE₁ guards.andE₁
     guards.andE₂.andE₂.andE₁ (le_add_left (num 214*t) (num 62501)) hu smallScale smallPlaces
-    guards.andE₂.andE₂.andE₂.andE₁ (le_refl (toleranceExponent t)) logPositive logBound hrv hLevel terminal
+    guards.andE₂.andE₂.andE₂.andE₁ (le_refl (toleranceExponent t)) logPositive logBound hr hrv hLevel terminal
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCofinalNearScale

@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderNearPowerBound
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open PrimeRemainderAdmissibleRanks (admissible_rank_bounds auxiliaryRank nearRank)
+open PrimeRemainderAdmissibleRanks (admissible_rank_bounds nearRank)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderHarmonicBound (remainderDen remainderNeg remainderPos)
 open PrimeRemainderPairScale (pairScaleFloor pair_scale_guards)
@@ -79,10 +79,12 @@ theorem polynomial_loss (a q : PTm v)
 variable {Γ : List (Fm PTm 1)}
 
 /-- The actual positive near remainder has decay exponent
-`-1/2 + 1/(2*t)` in denominator-cleared form. The rank and auxiliary
-rank are the original least-power programs at the near cutoff. -/
+`-1/2 + 1/(2*t)` in denominator-cleared form. The rank that covers the
+square root of the near cutoff is the original least-power program.
+`familyRank` is the number of selected columns in the terminal
+comparison: any positive value up to the target dimension. -/
 theorem paired_near_power_bound (s : Inputs)
-    (u c n a₀ k t logB logDen dim level height vp vm gp gm eu el : PTm 1)
+    (u c n a₀ k t logB logDen familyRank dim level height vp vm gp gm eu el : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (scale : Γ ⊢[PRAAx] le
@@ -97,9 +99,10 @@ theorem paired_near_power_bound (s : Inputs)
     (tolerance : Γ ⊢[PRAAx] le (num 13+(k+two)) s.exponent)
     (logPositive : Γ ⊢[PRAAx] le one logDen)
     (logBound : Γ ⊢[PRAAx] le logB (pw s.geometry.scale (num 25)*logDen))
-    (hrv : Γ ⊢[PRAAx] le (auxiliaryRank n) dim)
+    (hr : Γ ⊢[PRAAx] le one familyRank)
+    (hrv : Γ ⊢[PRAAx] le familyRank dim)
     (hLevel : Γ ⊢[PRAAx] le (num 5) level)
-    (terminal : Γ ⊢[PRAAx] terminalComparisons s u c n (nearRank n) logB logDen (auxiliaryRank n)
+    (terminal : Γ ⊢[PRAAx] terminalComparisons s u c n (nearRank n) logB logDen familyRank
       dim level height vp vm gp gm eu el) :
     let x : PTm 1 := var 0
     let f := originalSource s s.leftModulus
@@ -110,7 +113,7 @@ theorem paired_near_power_bound (s : Inputs)
   intro x f near D E
   let a := s.geometry.scale
   let m := nearRank n
-  let r := auxiliaryRank n
+  let r := familyRank
   let A := remainderPos near x (scalarAt f.centerNeg x)
   let C := remainderNeg near x (scalarAt f.centerPos x)
   let q := scalarAt near.modulus x
@@ -121,7 +124,6 @@ theorem paired_near_power_bound (s : Inputs)
   have ha := le_trans (Common.one_le_succ (num 3)) h4
   have hn := le_trans (pw_one_le ha k) scaleRange.andE₁
   have hm : Γ ⊢[PRAAx] le one m := pw_one_le Common.one_le_two _
-  have hr : Γ ⊢[PRAAx] le one r := pw_one_le (Common.one_le_succ two) _
   have ranks := admissible_rank_bounds n hn
   have square : Γ ⊢[PRAAx] le n (pw m two) :=
     le_congr (.eqRefl _) (Common.pw_two m).eqSymm ranks.andE₁

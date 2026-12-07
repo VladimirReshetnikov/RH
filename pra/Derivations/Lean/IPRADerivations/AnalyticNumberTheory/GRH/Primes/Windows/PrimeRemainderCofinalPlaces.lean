@@ -122,7 +122,39 @@ theorem radix_room (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cutoffW
 
 /-- Use the selected place list from the original field exponent in
 the cofinal remainder comparison. -/
-theorem near_bound_with_computed_places (s : Inputs) (n t M dim height vp vm gp gm eu el : PTm 1)
+theorem near_bound_with_computed_places (s : Inputs)
+    (n t M familyRank dim height vp vm gp gm eu el : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n)
+    (hM : Γ ⊢[PRAAx] le one M)
+    (hr : Γ ⊢[PRAAx] le one familyRank)
+    (hrv : Γ ⊢[PRAAx] le familyRank dim)
+    (terminal : let config := atNear s n t
+      let u := length (fixedPlaces s n t)
+      let c := totalPlaceCount n
+      let N := selectedCutoff config u c
+      let q := conductor s.leftModulus n
+      Γ ⊢[PRAAx] terminalComparisons config u c n (nearRank n) (logNumerator M q N) (logDenominator M N)
+        familyRank dim (weightBase q N) height vp vm gp gm eu el) :
+    let x : PTm 1 := var 0
+    let config := atNear s n t
+    let f := originalSource config s.leftModulus
+    let near := nearSource config n
+    let D := remainderDen near x
+    let E := monus (remainderPos near x (scalarAt f.centerNeg x)) (remainderNeg near x (scalarAt f.centerPos x))
+    Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) := by
+  intro x config f near D E
+  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
+  have ratio := fixed_place_ratio s n t baseLarge (radix_room s n t large)
+  exact near_bound_at_original_scales s n t (length (fixedPlaces s n t)) (totalPlaceCount n)
+    config.geometry.scale M familyRank dim height vp vm gp gm eu el srcF srcG baseLarge ratio.andE₁
+    (le_refl _) ratio.andE₂ hM hr hrv terminal
+
+/-- The earlier form of the comparison: the number of selected columns is
+the auxiliary rank, the least power of three that covers the fifth power
+of the near cutoff. -/
+theorem near_bound_at_auxiliary_rank (s : Inputs) (n t M dim height vp vm gp gm eu el : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n)
@@ -141,12 +173,8 @@ theorem near_bound_with_computed_places (s : Inputs) (n t M dim height vp vm gp 
     let near := nearSource config n
     let D := remainderDen near x
     let E := monus (remainderPos near x (scalarAt f.centerNeg x)) (remainderNeg near x (scalarAt f.centerPos x))
-    Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) := by
-  intro x config f near D E
-  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s n t baseLarge (radix_room s n t large)
-  exact near_bound_at_original_scales s n t (length (fixedPlaces s n t)) (totalPlaceCount n)
-    config.geometry.scale M dim height vp vm gp gm eu el srcF srcG baseLarge ratio.andE₁
-    (le_refl _) ratio.andE₂ hM hrv terminal
+    Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) :=
+  near_bound_with_computed_places s n t M (auxiliaryRank n) dim height vp vm gp gm eu el srcF srcG large hM
+    (pw_one_le (Common.one_le_succ two) _) hrv terminal
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCofinalPlaces

@@ -13,7 +13,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH (blog le_of_pw_two_lt_succ lt_blog
 open PrimeRemainderAdmissibleMultiple (baseExponent cutoffExponent weightBase weight_base_window)
 
 open PrimeRemainderAdmissibleConductor (conductor selected_conductor)
-open PrimeRemainderAdmissibleRanks (auxiliaryRank nearRank place_ratio_payment)
+open PrimeRemainderAdmissibleRanks (nearRank place_ratio_payment)
 open PrimeRemainderAdmissibleScale (near_power_le_far)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalNearScale (atNear cofinal_guards cutoffFloor nearExponent)
@@ -136,7 +136,7 @@ theorem selected_place_weight (s : Inputs) (n t u c a₀ member : PTm 1)
 /-- The cofinal power estimate with the original weight base in its
 rank fraction and the arithmetic logarithm of that same base. -/
 theorem near_bound_at_original_scales (s : Inputs)
-    (n t u c a₀ M dim height vp vm gp gm eu el : PTm 1)
+    (n t u c a₀ M familyRank dim height vp vm gp gm eu el : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffFloor s t) n)
@@ -144,12 +144,13 @@ theorem near_bound_at_original_scales (s : Inputs)
     (smallScale : Γ ⊢[PRAAx] le a₀ (atNear s n t).geometry.scale)
     (smallPlaces : Γ ⊢[PRAAx] le c (u*pw a₀ (num 6)))
     (hM : Γ ⊢[PRAAx] le one M)
-    (hrv : Γ ⊢[PRAAx] le (auxiliaryRank n) dim)
+    (hr : Γ ⊢[PRAAx] le one familyRank)
+    (hrv : Γ ⊢[PRAAx] le familyRank dim)
     (terminal : let config := atNear s n t
       let N := selectedCutoff config u c
       let q := conductor s.leftModulus n
       Γ ⊢[PRAAx] terminalComparisons config u c n (nearRank n) (logNumerator M q N) (logDenominator M N)
-        (auxiliaryRank n) dim (weightBase q N) height vp vm gp gm eu el) :
+        familyRank dim (weightBase q N) height vp vm gp gm eu el) :
     let x : PTm 1 := var 0
     let config := atNear s n t
     let f := originalSource config s.leftModulus
@@ -161,7 +162,7 @@ theorem near_bound_at_original_scales (s : Inputs)
   let N := selectedCutoff config u c
   let b := weightBase (conductor s.leftModulus n) N
   have scales := selected_scale_separation s n t u c a₀ M srcF srcG large hu smallScale smallPlaces hM
-  exact near_bound_at_weight_base s n t u c a₀ M dim b height vp vm gp gm eu el
-    srcF srcG large hu smallScale smallPlaces hM hrv scales.andE₂.andE₂.andE₂.andE₁ terminal
+  exact near_bound_at_weight_base s n t u c a₀ M familyRank dim b height vp vm gp gm eu el
+    srcF srcG large hu smallScale smallPlaces hM hr hrv scales.andE₂.andE₂.andE₂.andE₁ terminal
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderAdmissibleSeparation

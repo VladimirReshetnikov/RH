@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open PrimeRemainderAdmissibleConductor (conductor selected_conductor)
 open PrimeRemainderAdmissibleMultiple (weightBase weightBaseHorizon weight_base_logs weight_base_window)
-open PrimeRemainderAdmissibleRanks (auxiliaryRank nearRank place_ratio_payment)
+open PrimeRemainderAdmissibleRanks (nearRank place_ratio_payment)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalNearScale (atNear cofinal_guards cofinal_near_bound cutoffFloor)
 open PrimeRemainderHarmonicBound (logNum remainderDen remainderNeg remainderPos)
@@ -61,7 +61,7 @@ theorem selected_weight_base (s : Inputs) (n t u c a₀ M q : PTm 1)
 /-- Use the computed weight base and conductor in the power bound
 with the fixed-place and terminal comparison inputs. -/
 theorem near_bound_at_weight_base (s : Inputs)
-    (n t u c a₀ M dim level height vp vm gp gm eu el : PTm 1)
+    (n t u c a₀ M familyRank dim level height vp vm gp gm eu el : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffFloor s t) n)
@@ -69,13 +69,14 @@ theorem near_bound_at_weight_base (s : Inputs)
     (smallScale : Γ ⊢[PRAAx] le a₀ (atNear s n t).geometry.scale)
     (smallPlaces : Γ ⊢[PRAAx] le c (u*pw a₀ (num 6)))
     (hM : Γ ⊢[PRAAx] le one M)
-    (hrv : Γ ⊢[PRAAx] le (auxiliaryRank n) dim)
+    (hr : Γ ⊢[PRAAx] le one familyRank)
+    (hrv : Γ ⊢[PRAAx] le familyRank dim)
     (hLevel : Γ ⊢[PRAAx] le (num 5) level)
     (terminal : let config := atNear s n t
       let N := selectedCutoff config u c
       let q := conductor s.leftModulus n
       Γ ⊢[PRAAx] terminalComparisons config u c n (nearRank n) (logNumerator M q N) (logDenominator M N)
-        (auxiliaryRank n) dim level height vp vm gp gm eu el) :
+        familyRank dim level height vp vm gp gm eu el) :
     let x : PTm 1 := var 0
     let config := atNear s n t
     let f := originalSource config s.leftModulus
@@ -88,8 +89,8 @@ theorem near_bound_at_weight_base (s : Inputs)
   let q := conductor s.leftModulus n
   have hq := selected_conductor s n t u c a₀ srcF srcG large hu smallScale smallPlaces
   have weights := selected_weight_base s n t u c a₀ M q srcF srcG large hu smallScale smallPlaces hM hq.andE₁ hq.andE₂
-  exact cofinal_near_bound s n t u c a₀ (logNumerator M q N) (logDenominator M N) dim level height vp vm gp gm eu el
+  exact cofinal_near_bound s n t u c a₀ (logNumerator M q N) (logDenominator M N) familyRank dim level height vp vm gp gm eu el
     srcF srcG large hu smallScale smallPlaces weights.andE₂.andE₁ weights.andE₂.andE₂.andE₂.andE₂.andE₂
-    hrv hLevel terminal
+    hr hrv hLevel terminal
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCofinalWeightBase
