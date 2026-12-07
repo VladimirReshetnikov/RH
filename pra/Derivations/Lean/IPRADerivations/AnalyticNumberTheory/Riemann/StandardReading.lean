@@ -35,7 +35,7 @@ def packetArgs (d H u v t : Nat) : Fin 5 → Nat :=
 private theorem term_zero {n} (e : Fin n → Nat) : termValue PTm.zero e = 0 := rfl
 private theorem term_one {n} (e : Fin n → Nat) : termValue (PTm.succ PTm.zero) e = 1 := rfl
 
-private theorem holds_atom {n} (f : PR 5) (d H u v t : PTm n) (e : Fin n → Nat) :
+theorem holds_atom {n} (f : PR 5) (d H u v t : PTm n) (e : Fin n → Nat) :
     naturalTerms.Holds (RHHierarchy.atom f d H u v t) e ↔
       PacketLanguage.value f (packetArgs (termValue d e) (termValue H e)
         (termValue u e) (termValue v e) (termValue t e)) = 0 := by
