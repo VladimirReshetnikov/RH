@@ -29,7 +29,7 @@
 \fancyhf{}
 \fancyhead[L]{\sffamily\small IPRADerivations: simplification guide}
 \fancyhead[R]{\sffamily\small 7 December 2026}
-\fancyfoot[L]{\sffamily\scriptsize Reports pinned at 9ec3ee5e98eb; updated at 89a3b966; revision 4}
+\fancyfoot[L]{\sffamily\scriptsize Reports pinned at 9ec3ee5e98eb; updated at 2377726d; revision 5}
 \fancyfoot[R]{\sffamily\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
@@ -111,26 +111,29 @@
 
 Consolidated from six independent agent reviews of
 \code{pra/Derivations/Lean/IPRADerivations}, deduplicated, cross-checked
-against each other, and updated against the live codebase through \code{89a3b966}.
+against each other, and updated against the live codebase through \code{2377726d}.
 
 \begin{longtable}{@{}lL{0.76\linewidth}@{}}
 \toprule
-Compiled on & 5 December 2026; \textbf{Revision 4 updated 7 December 2026} \\
+Compiled on & 5 December 2026; \textbf{Revision 5 updated 7 December 2026} \\
 Reports' baseline & \code{9ec3ee5e98eb} (all six reviews pinned this commit) \\
 Revision 2 baseline & \code{235775e2f} (\code{main}, 51 commits later; IC validated pilots at \code{ac2ae1cc5}) \\
 Revision 3 baseline & \code{d627601f} (\code{main}, 298 commits after \code{235775e2f}; 28 simplification commits, net \code{−6,076} lines) \\
-Current \code{HEAD} & \code{89a3b966} (\code{main}, 56 commits after \code{d627601f} / 354 after \code{235775e2f}, incl.\ 76 simplification commits) \\
-Tree at \code{HEAD} & 7,775 Lean files, 1,259,609 physical lines (was 7,775 / 1,266,520 at \code{d627601f}; 7,437 / 1,226,741 at \code{235775e2f}) \\
+Revision 4 baseline & \code{89a3b966} (\code{main}, 56 commits after \code{d627601f} / 354 after \code{235775e2f}; 76 simplification commits, net \code{−12,988} lines) \\
+Current \code{HEAD} & \code{2377726d} (\code{main}, 30 commits after \code{89a3b966} / 86 after \code{d627601f} / 384 after \code{235775e2f}, incl.\ 101 simplification/infra commits) \\
+Tree at \code{HEAD} & 7,779 Lean files, 1,260,275 physical lines (was 7,775 / 1,259,609 at \code{89a3b966}; \code{+4} new zero-fan-out Core/Checks files adding \code{+2,426} lines offset by \code{−1,760} net client lines across 767 unique files) \\
 Toolchain & Lean 4.32.0, Mathlib \code{v4.32.0} (\code{81a5d257c8e4}) \\
-Revision 4 & Records 48 additional simplification commits since \code{d627601f} (\code{+7,630} / \code{−14,542}, net \code{−6,912}; 76 total since \code{235775e2f}, net \code{−12,988}; direct tree diff \code{d627601f..89a3b966} is \code{−6,911}), marks \hyperref[wp-03]{WP‑03}, \hyperref[wp-05]{WP‑05}, and \code{HeckeColength} \code{subst\_field} complete, expands \hyperref[sec-4-9]{§4.9} pitfalls, refreshes all \hyperref[sec-7]{§7} counts, and adds a zero-fan-out leaf-tactic roadmap and ranked target queue (\hyperref[sec-7-2]{§7.2}) \\
+Revision 5 & Marks the first two \hyperref[sec-7-2]{§7.2} zero-fan-out leaf tactic modules \textbf{{[}L{]} Landed} (\code{Core/RewriteTactics.lean} in \code{44c2be1b}+\code{425ccfd4}; \code{Core/InductTactics.lean} in \code{36892347}), records 25 \code{IPRADerivations/} commits since \code{89a3b966} (H71--H74 netting \code{−664} across 20 files --- with H72--H74 jumping 4.5× to \code{−41.2~L/file} --- plus 18 peer GRH/hygiene commits netting \code{−1,096}), notes companion \code{next-targets.tex}, adds five H72--H74 pitfalls in \hyperref[sec-4-9]{§4.9}, refreshes all \hyperref[sec-7]{§7}/\hyperref[textually-identical-declarations]{§7.1}/\hyperref[sec-7-2]{§7.2} counts, and promotes \code{Core/OrderTactics.lean} (\code{ipra\_pos}, \code{ipra\_le!}, \code{ipra\_zle!}) to the \#1 open zero-fan-out tactic target \\
 \bottomrule
 \end{longtable}
 
 \textbf{What ``updated'' means here.} Revisions 1--2 ran static checks at \code{235775e2f} without a
-local build. Revision~3 compiled and axiom-audited 28 simplification commits at \code{d627601f}. In
-\textbf{Revision~4}, 76 cumulative simplification commits have been compiled and axiom-audited
-on Lean 4.32.0 (\textbf{{[}L{]}}), Core test suites remain active under \code{Checks/}, and every
-occurrence/duplicate count has been recomputed directly from git commit \code{89a3b966} (with Batch~H71 and subsequent commits following after this snapshot; \hyperref[app-c]{Appendix C}).
+local build. Revision~3 compiled and axiom-audited 28 simplification commits at \code{d627601f}. Revision~4
+brought the verified tally to 76 simplification commits at \code{89a3b966}. In \textbf{Revision~5},
+\textbf{101 cumulative simplification/infra commits} have been compiled and axiom-audited on Lean 4.32.0
+(\textbf{{[}L{]}}), Core test suites remain active under \code{Checks/} (now 1,091 test lines across four suites),
+and every file, line, pattern, and duplicate count has been recomputed directly from git commit \code{2377726d}
+(with Batch~H75+ following after this snapshot; \hyperref[app-c]{Appendix C}).
 
 \section*{How to read the evidence tags}\label{how-to-read-the-evidence-tags}
 \addcontentsline{toc}{section}{How to read the evidence tags}
@@ -141,7 +144,7 @@ occurrence/duplicate count has been recomputed directly from git commit \code{89
 \textbf{Tag} & \textbf{Meaning} \\
 \midrule
 \endhead
-\textbf{{[}L{]}} & Landed on \code{main} by \code{89a3b966}; built on Lean 4.32.0 across its changed closure and audited with \code{\#print axioms}. \\
+\textbf{{[}L{]}} & Landed on \code{main} by \code{2377726d}; built on Lean 4.32.0 across its changed closure and audited with \code{\#print axioms}. \\
 \textbf{{[}C{]}} & The reporting agent compiled the \emph{actual changed module(s)} on Lean 4.32.0 and checked axioms. \\
 \textbf{{[}P{]}} & A standalone prototype or copy compiled; the real module was not rebuilt. \\
 \textbf{{[}S{]}} & Source-level proposal with exact replacement text; never elaborated. \\
@@ -165,18 +168,19 @@ rules out most of the tempting large designs:
 \begin{quote}
 The library already has the right architecture --- an explicit object calculus, proof-producing
 tactics (\code{ipra\_subst}, \code{ipra\_congr}, \code{ipra\_ring}/\code{ipra\_lc}/\code{ipra\_le}, \code{ipra\_ind}/\code{ipra\_qfind}),
-and since 5 December \code{Core/BinderTactics}. The work is \textbf{adoption of what exists plus a few
+\code{Core/BinderTactics}, and since Revision~5 the zero-fan-out leaf tactic modules \code{Core/RewriteTactics}
+and \code{Core/InductTactics}. The work is \textbf{adoption of what exists plus a few
 narrow gap-fillers}, not a new proof language. Every proposal keeps \code{Γ ⊢[PRAAx] φ} as the
 statement and changes only how its proof is written.
 \end{quote}
 
-Concretely, the status of the queue at \code{HEAD 89a3b966} (with line figures net of added shared
+Concretely, the status of the queue at \code{HEAD 2377726d} (with line figures net of added shared
 code) is as follows:
 
 \setlength{\tblw}{\dimexpr\linewidth-4.5em-8\tabcolsep\relax}
 \begin{longtable}{@{}lL{0.343\tblw}R{0.224\tblw}L{0.239\tblw}L{0.194\tblw}@{}}
 \toprule
-\textbf{\#} & \textbf{Work package} & \textbf{Measured / est.\ net} & \textbf{Status at \code{89a3b966}} & \textbf{Sources} \\
+\textbf{\#} & \textbf{Work package} & \textbf{Measured / est.\ net} & \textbf{Status at \code{2377726d}} & \textbf{Sources} \\
 \midrule
 \endhead
 \hyperref[wp-01]{WP‑01} & \code{body\_term\_at} + 7 \code{eqCongr1} chains + \code{WP‑06}/\code{WP‑07}a & −244 (in \code{b7abe476}, 11 files) & \textbf{{[}L{]} Done} (\code{b7abe476}) & R1 (+ R3) \\
@@ -186,29 +190,32 @@ code) is as follows:
 \hyperref[wp-05]{WP‑05} & Hoist \code{Grid.subst\_scalarAt} (all 52 clients) & −198 across 52 clients; 0 copies remain & \textbf{{[}L{]} Done} (\code{ccbc70bb}--\code{b01dfdbc}) & R1; extended \\
 \hyperref[wp-06]{WP‑06} & Name character-multiplicativity formulas & incl.\ in \code{b7abe476} & \textbf{{[}L{]} Done} (\code{b7abe476}) & R3 \\
 \hyperref[wp-07]{WP‑07} & \code{ipra\_eqSubst} ×3; shared \code{factor\_positive\_left} & in \code{b7abe476}, \code{162935f3} & \textbf{{[}L{]} Done} & R3 \\
-\hyperref[wp-08]{WP‑08} & Binder-tactic pilots + H34--H70 + GRH sweeps & > −8,800 across waves & \textbf{{[}L{]} 9/10 pilots + H34--H70 + 7 GRH sweeps}; Core \code{SumOrder} open & R1, R3--R6 \\
+\hyperref[wp-08]{WP‑08} & Binder-tactic pilots + H34--H74 + GRH sweeps & > −10,500 client net & \textbf{{[}L{]} 9/10 pilots + H34--H74 + 25 GRH sweeps}; Core \code{SumOrder} open & R1, R3--R6 \\
 \hyperref[wp-09]{WP‑09} & \code{ipra\_congr}: \code{Matrix.cons\_val}, single branch, fix \code{using []} & in \code{f218f04c} & \textbf{{[}L{]} Done} (\code{f218f04c}) & R3 (+ R1, R4--R6) \\
 \hyperref[wp-10]{WP‑10} & Collapse duplicated macro branches in Core & Binder/Congr done & \textbf{{[}L{]} Partial} (4 files open) & R3--R6 \\
 \hyperref[wp-11]{WP‑11} & Harden \code{ipra\_enter}, fix QF default, regression tests & in \code{249eef05} & \textbf{{[}L{]} Done} (\code{249eef05}) & R3--R6 \\
 \hyperref[wp-12]{WP‑12} & One \code{Syn.subst\_up\_shift}; repair \code{Core/Permutation} → \code{Fermat} import & up to −50 (16 copies left) & {[}P{]} Open (fix \hyperref[sec-4-1]{§4.1}) & R3 \\
-\hyperref[wp-13]{WP‑13} & \code{eqSubstPairs} + \code{ipra\_eqSubsts} vector transport & in \code{f218f04c}, \code{9b50c303}--\code{89a3b966} & \textbf{{[}L{]} Landed} (24 / 18 clients; 45 / 20 total) & R1, R4, R6 \\
-\hyperref[wp-14]{WP‑14} & \code{ipra\_branch} entry for \code{Prf.orE} & in \code{249eef05}, \code{9b50c303}--\code{89a3b966} & \textbf{{[}L{]} Landed} (361 / 92 clients; 369 / 94 total) & R4, R6 \\
-\hyperref[wp-15]{WP‑15}+ & Design-level items + \hyperref[sec-7-2]{§7.2} zero-fan-out leaf tactics & unmeasured & {[}D{]} Open & \hyperref[sec-5]{§5} Tier C; \hyperref[sec-7-2]{§7.2} \\
+\hyperref[wp-13]{WP‑13} & \code{eqSubstPairs} + \code{ipra\_eqSubsts} vector transport & in \code{f218f04c}, \code{9b50c303}--\code{2377726d} & \textbf{{[}L{]} Landed} (24 / 18 clients; \code{ipra\_transport} added) & R1, R4, R6 \\
+\hyperref[wp-14]{WP‑14} & \code{ipra\_branch} entry for \code{Prf.orE} & in \code{249eef05}, \code{9b50c303}--\code{2377726d} & \textbf{{[}L{]} Landed} (365 / 93 clients; \code{ipra\_cases} added) & R4, R6 \\
+\hyperref[wp-15]{WP‑15}+ & Design-level items + \hyperref[sec-7-2]{§7.2} zero-fan-out leaf tactics & +2,426 Core/Tests (\code{Rewrite}/\code{Induct}) & \textbf{{[}L{]} 2/5 leaf modules landed}; Tier~C + 4 modules {[}D{]} Open & \hyperref[sec-5]{§5} Tier C; \hyperref[sec-7-2]{§7.2} \\
 \bottomrule
 \end{longtable}
 
 \textbf{Honest sizing.} Between \code{235775e2f} and \code{d627601f}, the first \textbf{28 simplification commits}
 totaled \code{+6,815} insertions and \code{−12,891} deletions (net \textbf{−6,076 lines}), while adding 584 lines
-of Core regression tests (\code{Checks/}) and new \code{GRH/Primes/Windows} modules (\code{+39,779} net tree
-lines overall). Between \code{d627601f} and \code{89a3b966}, \textbf{48 additional simplification/cleanup commits}
-added \code{+7,630} / \code{−14,542} (net \textbf{−6,912 lines}; plus 1 one-line compile fix \code{203df1fb} for
-direct tree diff \code{+7,611} / \code{−14,522}, net \textbf{−6,911 lines} across 1,103 unique files) with
-\textbf{0 new modules added} and \textbf{0 edits} to \code{Core/}, \code{Checks/}, or \code{ConciseIPRA/}, producing a true full-tree shrinkage (\code{1,266,520 → 1,259,609} lines). Combined (\code{235775e2f → 89a3b966}),
-\textbf{76 simplification commits} save \code{+14,445} / \code{−27,433} (net \textbf{−12,988 lines}), completing
-\hyperref[wp-03]{WP‑03} (\code{130c702a}), \hyperref[wp-05]{WP‑05} (\code{b01dfdbc}), elimination of all 24
-\code{HeckeColength} \code{subst\_field} copies (\code{7e113077}), shared \code{Prop}-statement naming
-(\code{14b2ba16}, \code{−82} net across 3 GRH files), 36 H-batches (H34--H70), 7 upstream GRH
-\code{ipra\_enter} sweeps (250 files, \code{−968} net), and unused-\code{open} pruning across 1,873 unique modules.
+of Core regression tests (\code{Checks/}) and new \code{GRH/Primes/Windows} modules. Between \code{d627601f} and
+\code{89a3b966}, \textbf{48 additional simplification/cleanup commits} added \code{+7,630} / \code{−14,542} (net
+\code{−6,912 lines}; direct tree diff \code{−6,911} lines across 1,103 unique files) with \textbf{0 new modules}
+and \textbf{0 edits} to \code{Core/}, \code{Checks/}, or \code{ConciseIPRA/}. Between \code{89a3b966} and
+\code{2377726d}, \textbf{25 \code{IPRADerivations/} commits} (\code{+4,083} / \code{−3,417}) cleanly separate into
+\textbf{+2,426 new zero-fan-out Core/Checks lines} (\code{Core/RewriteTactics} 1,281~L +
+\code{Checks/RewriteTacticsTests} 323~L + \code{Core/InductTactics} 638~L +
+\code{Checks/InductTacticsTests} 184~L; 0 edits to pre-existing \code{Core/} files or \code{IPRADerivations.lean})
+and \textbf{−1,760 net client lines removed} across 767 unique files (\code{−664} in H71--H74 across 20 files,
+and \code{−1,096} in 18 peer GRH/hygiene commits across 750 files), showing a \textbf{4.5× per-file yield jump}
+from H71 (\code{−9.2~L/file}) to H72--H74 (\code{−41.2~L/file}). Combined (\code{235775e2f → 2377726d}),
+\textbf{101 simplification/infra commits} total \code{+18,528} / \code{−30,850} (net \textbf{−12,322 lines}
+incl.\ all \code{+3,010} Core/Checks infra/tests; client-only net savings exceed \code{−14,748 lines}).
 
 \textbf{Historical warning:} keep avoiding the two defective baseline proposals from Revision~2 ---
 R3's duplicate \code{Core/Scope} patch (\hyperref[sec-4-1]{§4.1}) and R5's \code{using []}-forwarding Core
@@ -321,6 +328,11 @@ attributable.
 \code{ipra\_qfind\_at}, \code{ipra\_step}, \code{ipra\_eqSubst};
 \code{branch\_of\_imp}, \code{Prf.hyp2/hyp3/wk2/wk3}; \code{qfIndUpTo\_of\_eq},
 \code{qfInd\_of\_eq} \\
+\code{Core/RewriteTactics} \emph{(zero-fan-out leaf, 1,281~L)} & \code{ipra\_rw}, \code{ipra\_rw!}, \code{ipra\_transport}, \code{ipra\_congr!};
+\code{eqCongrPairs\_of\_eq}, \code{subst\_vecCons}, \code{subst\_vecEmpty}, \code{subst\_ztMk} \\
+\code{Core/InductTactics} \emph{(zero-fan-out leaf, 638~L)} & \code{ipra\_induct}, \code{ipra\_induct\_upto}, \code{ipra\_sum\_congr},
+\code{ipra\_sum\_zero}, \code{ipra\_prod\_congr}, \code{ipra\_cases}, \code{ipra\_elims};
+\code{ztShift}, \code{fmShift\_QF}, \code{up\_two}--\code{up\_five} \\
 \code{Core/Quotient}, \code{Core/Tactic}, \code{Core/LinearCombination},
 \code{Core/IntCertificates}, \code{Core/OrderCertificates},
 \code{Core/CertificateTactics} & \code{Q Γ}, \code{Q.exact}, \code{ipra\_ring}, \code{ipra\_lc},
@@ -331,7 +343,7 @@ attributable.
 \code{Core/SumOrder}, \code{Foundations/ProductSumDomination} & bounded-sum comparison, constant body, weighted pairs \\
 \code{Foundations/RealizerLoop} & \code{Code}, \code{Laws}, \code{fold\_sound}, \code{fold\_stable} \\
 \code{Algebra/QuadraticTowerMultiplicationHeight} & \code{TowerLaw} / \code{PairedTowerLaw} (schema-as-record precedent) \\
-\code{Checks/BinderTacticsTests}, \code{Checks/CongruenceTacticTests} & Core tactic positive and negative regression suites (584 lines total) \\
+\code{Checks/\{BinderTactics,CongruenceTactic,RewriteTactics,InductTactics\}Tests} & Core tactic positive and negative regression suites (1,091 lines total) \\
 \code{Geometry/KerrNewman\{Base,IngoingConnection,Maxwell\}} & \code{kn\_base\_poly}, \code{kn\_ingoing\_poly}, \code{kn\_maxwell\_poly} (shared \code{frac\_poly} derivative suffix macros) \\
 Shared client helpers & \code{GaussianDominantScalarOrder.factor\_positive\_left}, \code{GaussianBinetOscillatoryPanelFactor.polarity\_bit}, \code{Grid.subst\_scalarAt}, \code{ChangedLevelExponentPacketValidity.subst\_changedIndex}, \code{GroupAlgebraEval.gaCharacterMul\{Pos,Neg\}}, \code{RetainedCharacterPerronGRHEndpoint.\{transfer\_report\_inputs, grh\_of\_report\_inputs\}}, \code{HeckeColength} \code{private abbrev field} + \code{subst\_pairVectorField}, shared \code{Prop} statements (\code{ComputedReportResidual}, \code{ScheduledReportResidual}, \code{ScheduledPoleResidual}, \code{ScheduledRootResidual}) \\
 \code{ConciseIPRA/Deduction} & \code{Prf.substWeaken}, \code{Prf.weaken (Γ ⊆ Δ)}, \code{Prf.subst},
@@ -342,15 +354,18 @@ Shared client helpers & \code{GaussianDominantScalarOrder.factor\_positive\_left
 \bottomrule
 \end{longtable}
 
-\textbf{Adoption is already moving.} Between \code{235775e2f} and \code{89a3b966}, 76 simplification commits
-(\code{+14,445} / \code{−27,433}, net \code{−12,988} lines; 48 new since \code{d627601f} netting \code{−6,912}, direct
-diff \code{−6,911}) hardened Core tactics, added \code{ipra\_branch} and \code{ipra\_eqSubsts}, migrated Tier~A,
-H34--H70, and 7 upstream GRH sweeps, landed \hyperref[wp-03]{WP‑03}, eliminated \code{modulus\_shift} and all 24
-\code{HeckeColength} \code{subst\_field} copies, deduplicated \code{subst\_changedIndex}, \code{polarity\_bit}, and
-\code{factor\_positive\_left}, retired all 52 \code{subst\_scalarAt} client copies (0 private copies left), and pruned
-unused \code{open} lists across 1,873 unique modules. Client adoption at \code{89a3b966}: \code{ipra\_enter}
-reached \textbf{1,563 occurrences across 614 files} (\code{1,605 / 616} total), \code{ipra\_branch} \textbf{361 / 92},
-\code{ipra\_elim} \textbf{255 / 136}, and \code{ipra\_le} \textbf{4,999 / 1,540}.
+\textbf{Adoption is already moving.} Between \code{235775e2f} and \code{2377726d}, 101 simplification/infra commits
+(\code{+18,528} / \code{−30,850}, net \code{−12,322} lines incl.\ \code{+3,010} new Core/Checks infra/tests; client-only
+net savings exceed \code{−14,748} lines) hardened Core tactics, landed two zero-fan-out leaf tactic modules
+(\code{Core/RewriteTactics} and \code{Core/InductTactics}), migrated Tier~A, H34--H74, and 25 peer GRH/hygiene
+commits, landed \hyperref[wp-03]{WP‑03}, eliminated \code{modulus\_shift} and all 24 \code{HeckeColength}
+\code{subst\_field} copies, retired all 52 \code{subst\_scalarAt} client copies, and pruned unused \code{open} lists
+across 1,873+ unique modules. Client adoption at \code{2377726d}: \code{ipra\_enter} reached \textbf{1,620
+occurrences across 635 files} (\code{1,669 / 638} total), \code{ipra\_branch} \textbf{365 / 93},
+\code{ipra\_elim} \textbf{265 / 143}, \code{ipra\_le} \textbf{5,012 / 1,546}, \code{ipra\_rw}/\code{ipra\_rw!}
+\textbf{58 / 8} (21/5 + 37/7), \code{ipra\_congr!} \textbf{37 / 9}, \code{ipra\_transport} \textbf{15 / 8},
+\code{ipra\_cases} \textbf{12 / 4}, \code{ipra\_sum\_congr}/\code{zero} \textbf{8 / 3}, and \code{ipra\_induct}
+\textbf{5 / 2}.
 
 \section{Corrections and conflicts found while merging the reports}\label{sec-4}
 
@@ -401,12 +416,12 @@ R5's cleanup would therefore route \textbf{every} list-less \code{ipra\_congr} c
 \code{ipra\_ind\_simp} through the failing path. The correct single-branch form puts fixed rules first
 and uses an optional splice, exactly as R3's congruence patch does (\hyperref[wp-09]{WP‑09}, \hyperref[wp-10]{WP‑10}).
 
-\subsection{Done upstream since the pin (updated at \code{89a3b966})}\label{sec-4-3}
+\subsection{Done upstream since the pin (updated at \code{2377726d})}\label{sec-4-3}
 
 \setlength{\tblw}{\dimexpr\linewidth-0.0em-4\tabcolsep\relax}
 \begin{longtable}{@{}L{0.242\tblw}L{0.314\tblw}L{0.445\tblw}@{}}
 \toprule
-\textbf{Proposed by} & \textbf{Proposal} & \textbf{Status at \code{89a3b966}} \\
+\textbf{Proposed by} & \textbf{Proposal} & \textbf{Status at \code{2377726d}} \\
 \midrule
 \endhead
 R5 §3.1(3), R6 §5.3(2) & \code{ipra\_step}: reject name lists of length ≠ 1, 2 & Done in \code{58cb32628} \\
@@ -420,6 +435,8 @@ R6 \code{pilot\_refactor.py} & Edits to \code{Core/BinderTactics.lean} & Superse
 R2 \hyperref[wp-03]{WP‑03} & Reuse \code{transfer\_report\_inputs} / \code{grh\_of\_report\_inputs} in \code{RetainedCharacterPerronGRHEndpoint} & \textbf{Done in \code{130c702a}} (−60 net lines) \\
 R1 \hyperref[wp-05]{WP‑05} & Hoist \code{Grid.subst\_scalarAt} across all \code{GRH/Primes/Windows} clients & \textbf{Done across all 52 clients} (\code{ccbc70bb}--\code{b01dfdbc}; 0 private copies left) \\
 \hyperref[textually-identical-declarations]{§7.1} & Eliminate 24 private \code{subst\_field} wrappers in \code{HeckeColength} & \textbf{Done in \code{7e113077}} (0 \code{HeckeColength} copies left) \\
+Rev~4 \hyperref[sec-7-2]{§7.2} & Zero-fan-out \code{Core/RewriteTactics} (\code{ipra\_rw}, \code{ipra\_rw!}, \code{ipra\_transport}, \code{ipra\_congr!}) & \textbf{Done in \code{44c2be1b}} + \code{425ccfd4} (\code{Checks/RewriteTacticsTests.lean}; 15 clients in H72--H74) \\
+Rev~4 \hyperref[sec-7-2]{§7.2}, \code{next-targets} & Zero-fan-out \code{Core/InductTactics} (\code{ipra\_induct}, \code{ipra\_induct\_upto}, \code{ipra\_sum\_congr}, \code{ipra\_cases}, \code{ipra\_elims}) & \textbf{Done in \code{36892347}} (\code{Checks/InductTacticsTests.lean}; 5 clients in H74) \\
 \bottomrule
 \end{longtable}
 
@@ -478,10 +495,10 @@ computations are planned. \\
   have now been refactored (\hyperref[wp-02]{WP‑02}), leaving 109 sites in 15 files (76 in Geometry, 33 elsewhere).
 \item
   \textbf{Mesh prefix}: R3 counts the exact 8-line \code{N/M/lo} block 15 times in 10 files (unchanged at
-  \code{89a3b966}). By \code{89a3b966}, the adjacent \code{reportLeftDivisions}/\code{reportHeightDivisions}
-  pair occurs 43 times in 25 files (was 47 / 25 at \code{d627601f}), \code{let S := meshDenominator N M}
-  occurs 50 times in 28 files (was 54 / 28), and the first line (\code{let N := reportLeftDivisions R J y h})
-  occurs 74 times in 44 files (was 78 / 44; each \code{−4} via shared statement naming in \code{14b2ba16}, \hyperref[wp-17]{WP‑17}).
+  \code{2377726d}). By \code{2377726d}, the adjacent \code{reportLeftDivisions}/\code{reportHeightDivisions}
+  pair occurs 41 times in 25 files (was 43 / 25 at \code{89a3b966}), \code{let S := meshDenominator N M}
+  occurs 45 times in 28 files (was 50 / 28), and the first line (\code{let N := reportLeftDivisions R J y h})
+  occurs 72 times in 44 files (was 74 / 44).
 \end{itemize}
 
 \subsection{Smaller notes}\label{sec-4-7}
@@ -489,8 +506,8 @@ computations are planned. \\
 \begin{itemize}
 \item
   Client \code{ipra\_enter} grew from 54 (at the pin) to 141 client sites (158 total at \code{235775e2f}), to
-  640 client sites across 228 files (682 / 230 total at \code{d627601f}), and to \textbf{1,563 client sites across
-  614 files (1,605 / 616 total)} at \code{89a3b966}.
+  640 client sites across 228 files (682 / 230 total at \code{d627601f}), to 1,563 / 614 at \code{89a3b966},
+  and to \textbf{1,620 client sites across 635 files (1,669 / 638 total)} at \code{2377726d}.
 \item
   R3 found that the default QF argument \code{(trivial)} of \code{ipra\_qfind\_at} fails to elaborate on
   \code{sum\_const\_param}; \code{(by trivial)} works (fixed in \code{249eef05}).
@@ -522,7 +539,7 @@ this guide at \code{ac2ae1cc5}, two commits before \code{235775e2f}. Four histor
 
 \subsection{Practical pitfalls observed while landing Tier A/B}\label{sec-4-9}
 
-Compiling the 76 simplification commits through \code{89a3b966} surfaced concrete interaction pitfalls
+Compiling the 101 simplification/infra commits through \code{2377726d} surfaced concrete interaction pitfalls
 that future client migrations should anticipate:
 
 \begin{itemize}
@@ -565,6 +582,40 @@ that future client migrations should anticipate:
   Eliminating two quantifiers around \code{Syn.shift (Syn.shift x)} requires
   \code{simpa [defName, Syn.subst\_subst, Syn.subst\_shift]} rather than \code{Syn.subst\_subst} alone so nested
   shifts cancel completely.
+\item
+  \textbf{Nested \code{Syn.subst (Syn.inst \_) (Syn.subst (Syn.up \_) (Syn.shift \_))} under \code{ipra\_elim}:}
+  When \code{ipra\_enter} or \code{ipra\_sum\_congr} shifts a universally quantified hypothesis \code{h}, it
+  unfolds \code{Syn.shift} and pushes \code{Syn.up} into \code{h}. Calling \code{BinderTactics.ipra\_elim}
+  afterward fails to cancel the nested shift unless
+  \code{using [Syn.subst\_subst, Syn.up\_succ, Syn.subst\_inst\_shift]} is supplied (observed in H74
+  \code{MertensUnique.sum\_cross} and \code{OptionalStopping.optional\_stopping}; cf.\ H72
+  \code{PolynomialRootUniqueness.uniformGuard\_at} needing \code{← Syn.shift\_subst}). A zero-fan-out fix is
+  slated for \code{Core/InductTactics.ipra\_elims}.
+\item
+  \textbf{\code{ipra\_rw} / \code{ipra\_rw!} syntactic matching and \code{le} coercion:}
+  \code{ipra\_rw} matches terms syntactically without unfolding transparent \code{abbrev} heads --- unfold local
+  wrappers with \code{dsimp only [et]} before \code{ipra\_rw! [gb\_above h]} (\code{CatalanAlternating}),
+  \code{dsimp only [G2]} (\code{SampleMedianPmf}), or \code{dsimp only [InvAt, Nm] at h ⊢} before
+  \code{ipra\_transport} (\code{PellGeneral}). Moreover, \code{ipra\_rw} intentionally rejects \code{hl : le a b} as
+  a rewrite rule (negative check in \code{Checks/RewriteTacticsTests.lean:300}); coerce to object equality first
+  (\code{have hm : \_ ⊢[PRAAx] monus a b ≐ zero := hl}).
+\item
+  \textbf{\code{Fin} literal encoding (\code{mkRawNatLit} vs.\ \code{mkNatLit}) in MetaM tactics:}
+  Synthesizing \code{Fin k} indices via \code{OfNat.ofNat} with \code{mkNatLit} double-wraps \code{Nat}
+  literals and breaks \code{Matrix.cons\_val} reduction at slot index \code{≥ 3} (4+ slots). Fixed in
+  \code{425ccfd4} by switching \code{Core/RewriteTactics} to \code{mkRawNatLit} (also adopted in
+  \code{Core/InductTactics.mkVar0}).
+\item
+  \textbf{Local \code{inst2\_*} simp helpers unlock \code{ipra\_congr!} on PR bodies:}
+  Adding one-line \code{private theorem inst2\_*} distributivity lemmas (\code{inst2\_v0}, \code{inst2\_fst1},
+  \code{inst2\_snd1}, \code{inst2\_one}, \code{inst2\_eqb}, \code{inst2\_pair}) collapses manual congruence chains
+  on \code{PR 2} bodies into two-line \code{simp only […]; ipra\_congr! with [fst\_pair \_, snd\_pair \_]} blocks
+  (H72 \code{Geometry/BoxProduct.lean}).
+\item
+  \textbf{\code{ipra\_rw!} algebraic normalization vs.\ named constants:}
+  \code{ipra\_rw!} closes remaining goals via \code{ipra\_lc}, so non-\code{@[ipra\_defs]} constants such as
+  \code{two} or local wrappers need \code{using [two]} (H72
+  \code{PolynomialRootUniqueness.residual\_power\_algebra}).
 \item
   \textbf{\code{ipra\_le} argument typing and \code{ipra\_simps} idempotence:}
   When passing \code{by ipra\_le ...} directly to a polymorphic lemma (e.g.\ \code{S\_mono}), annotate its goal
@@ -789,7 +840,7 @@ Nine of the ten pilots listed below have landed in \code{main} (\code{9b50c303},
 \bottomrule
 \end{longtable}
 
-\textbf{Follow-on binder waves landed through \code{89a3b966}:}
+\textbf{Follow-on waves landed through \code{2377726d}:}
 All six next families flagged in Revision~2 landed by \code{d627601f}
 (\code{Analysis/Series/Basel/BaselCore}, \code{MinkowskiRationalBoxes}, \code{Probability/SampleMedian*},
 \code{Combinatorics/CoefficientLogConcave}, \code{QuarticCharacter}, \code{GaussianRationalMonicReconstruction}),
@@ -801,6 +852,11 @@ Topology, Algebra, and GRH (combining \code{BinderTactics} with \code{Congruence
 \code{OrderCertificates}, and \code{LinearCombination}, and clearing all 24 \code{HeckeColength}
 \code{subst\_field} copies in \code{7e113077}), while \textbf{7 upstream GRH \code{ipra\_enter} sweeps}
 (\code{ffb37283}--\code{a188a871}) migrated 250 additional unique GRH files (\code{−968} net lines).
+Between \code{89a3b966} and \code{2377726d}, \textbf{Batches~H71--H74} (\code{eb500ec8}, \code{ebc4ffcd},
+\code{6e9a18c3}, \code{2377726d}) migrated 20 additional non-GRH files (\code{+792 / −1,456}, net \code{−664};
+H72--H74 jumped to \code{−41.2} net lines/file using the new \code{Core/RewriteTactics} and
+\code{Core/InductTactics} modules), alongside \textbf{18 peer GRH tidy/dead-\code{let}/prune/enter commits}
+(750 unique files, \code{+863 / −1,959}, net \code{−1,096}; cf.\ companion snapshot \code{next-targets.tex}).
 Only \code{Core/SumOrder.sum\_const\_param} remains open from the original ten pilots.
 
 Standing cautions, confirmed across these migrations:
@@ -970,14 +1026,15 @@ together with the tactic frontend \code{ipra\_eqSubsts template with [...] from 
 
 \begin{itemize}
 \item
-  \textbf{Status at \code{89a3b966} {[}L{]}:} Helper theorems and \code{ipra\_eqSubsts} landed in \code{f218f04c}
+  \textbf{Status at \code{2377726d} {[}L{]}:} Helper theorems and \code{ipra\_eqSubsts} landed in \code{f218f04c}
   (\code{Core/CongruenceTactic.lean}, tested in \code{Checks/CongruenceTacticTests.lean}). \code{9b50c303}
   migrated both \code{AggregateOptimization.mapContract\_at} (10-slot transport) and \code{RealizerLoop}.
-  Clients now stand at \textbf{24 calls / 18 files} (\code{45 / 20} including Checks; up from \code{12 / 8}
-  at \code{d627601f}); remaining non-unary \code{Prf.eqSubst} calls dropped from 214 / 187 to \textbf{198 / 174}.
+  Clients now stand at \textbf{24 calls / 18 files} (\code{45 / 20} including Checks); remaining non-unary
+  \code{Prf.eqSubst} calls dropped to \textbf{191 / 169} (was 198 / 174 at \code{89a3b966}), and
+  \code{Core/RewriteTactics.ipra\_transport} now handles template-free multi-equality formula transport.
 \end{itemize}
 
-\wpheading{wp-14}{WP‑14 Branch entry for \code{Prf.orE}}{Landed \textbf{{[}L{]}} in \code{249eef05}, \code{9b50c303}--\code{89a3b966}}
+\wpheading{wp-14}{WP‑14 Branch entry for \code{Prf.orE}}{Landed \textbf{{[}L{]}} in \code{249eef05}, \code{9b50c303}--\code{2377726d}}
 
 Much of the \code{Prf.hyp0} / \code{.wk.wk} boilerplate sits in \code{.orE} branches rather than under binders.
 \code{Core/BinderTactics.lean} now provides \code{branch\_of\_imp} and \code{ipra\_branch p (with [...])? (using [...])?}:
@@ -989,13 +1046,14 @@ theorem branch_of_imp {p q : Fm PTm n} (h : Γ ⊢[PRAAx] p ⟶ q) : p :: Γ ⊢
 
 \begin{itemize}
 \item
-  \textbf{Status at \code{89a3b966} {[}L{]}:} Landed in \code{249eef05}; piloted in \code{9b50c303}
+  \textbf{Status at \code{2377726d} {[}L{]}:} Landed in \code{249eef05}; piloted in \code{9b50c303}
   (\code{RuntimeAdjacentPermutationSwap}, \code{ZeroObject.branches}) and adopted widely across
   \code{QuarticCharacter}, \code{GaussianRationalMonicReconstruction}, \code{SampleMedian*},
-  \code{RetainedCharacter*}, and H34--H70 (\code{347e2a01}--\code{89a3b966}). Clients now have
-  \textbf{361 \code{ipra\_branch} calls in 92 files} (\code{369 / 94} total, more than 3× the 108 / 20 count
-  at \code{d627601f}); see \hyperref[sec-4-9]{§4.9} for \code{have}-type annotations on dotted \code{.impI}
-  inside branches.
+  \code{RetainedCharacter*}, and H34--H74 (\code{347e2a01}--\code{2377726d}). Clients now have
+  \textbf{365 \code{ipra\_branch} calls in 93 files} (\code{377 / 96} total), while
+  \code{Core/InductTactics.ipra\_cases} now wraps \code{refine .orE} + dual \code{ipra\_branch} in one step
+  (12 client calls in 4 files); see \hyperref[sec-4-9]{§4.9} for \code{have}-type annotations on dotted
+  \code{.impI} inside branches.
 \item
   Existential elimination (\code{Prf.exE}) remains separate because it extends the context arity and shifts
   the conclusion.
@@ -1079,10 +1137,10 @@ let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
 let S := meshDenominator N M
 \end{Code}
 
-now occurs (as the \code{reportLeftDivisions}/\code{reportHeightDivisions} pair) \textbf{43 times in 25 modules}
-at \code{89a3b966} (was 47 / 25 at \code{d627601f}; the exact 8-line block remains 15 / 10);
-\code{let S := meshDenominator N M} occurs 50 times in 28 files, and the first
-line still occurs \textbf{74 times in 44 files} (each \code{−4} via \code{14b2ba16}). Introduce a transparent record and one constructor
+now occurs (as the \code{reportLeftDivisions}/\code{reportHeightDivisions} pair) \textbf{41 times in 25 modules}
+at \code{2377726d} (was 43 / 25 at \code{89a3b966}; the exact 8-line block remains 15 / 10);
+\code{let S := meshDenominator N M} occurs 45 times in 28 files (was 50 / 28), and the first
+line still occurs \textbf{72 times in 44 files} (was 74 / 44; see \hyperref[sec-4-6]{§4.6}). Introduce a transparent record and one constructor
 \code{computedMesh …} from \textbf{all} original inputs (including section-level \code{mask}, \code{chargeBody},
 \code{chargeDenominator}), with projection equations by \code{rfl} and a componentwise substitution law
 (\code{ipra\_subst} does not generate record transport today --- that is real work).
@@ -1210,36 +1268,41 @@ scaffolding. \\
 
 \section{Suggested order}\label{sec-6}
 
-Seventy-six simplification commits between \code{235775e2f} and \code{89a3b966} (\code{+14,445} / \code{−27,433},
-net \code{−12,988} lines) have completed Tier~A's \hyperref[wp-01]{WP‑01}, the 23 main files of
+Across 101 simplification/infra commits between \code{235775e2f} and \code{2377726d} (\code{+18,528} / \code{−30,850},
+net \code{−12,322} lines incl.\ \code{+3,010} new Core/Checks infra/tests; client-only net savings exceed
+\code{−14,748} lines), work has completed Tier~A's \hyperref[wp-01]{WP‑01}, the 23 main files of
 \hyperref[wp-02]{WP‑02}, \hyperref[wp-03]{WP‑03}, \hyperref[wp-05]{WP‑05}, \hyperref[wp-06]{WP‑06},
 \hyperref[wp-07]{WP‑07}, all nine non-Core pilots of \hyperref[wp-08]{WP‑08}, elimination of all 24
 \code{HeckeColength} \code{subst\_field} copies, Tier~B's \code{BinderTactics}/\code{CongruenceTactic} upgrades
 (\hyperref[wp-09]{WP‑09}, \hyperref[wp-11]{WP‑11}, \hyperref[wp-13]{WP‑13}, \hyperref[wp-14]{WP‑14}, partial
-\hyperref[wp-10]{WP‑10}), 36 H-batches (H34--H70), 7 upstream GRH sweeps, 1,873 unused-\code{open} prunings,
-and shared \code{Prop}-statement naming (\code{14b2ba16}). For the remaining open work:
+\hyperref[wp-10]{WP‑10}), \textbf{2/5 \hyperref[sec-7-2]{§7.2} zero-fan-out leaf tactic modules}
+(\code{Core/RewriteTactics} and \code{Core/InductTactics}), 40 H-batches (H34--H74, with H72--H74 lifting
+per-file yield 4.5× to \code{−41.2} net lines/file), 25 peer GRH/hygiene sweeps (see also companion snapshot
+\code{next-targets.tex}), 1,873+ unused-\code{open} prunings, and shared \code{Prop}-statement naming
+(\code{14b2ba16}). For the remaining open work:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \item
-  \textbf{Low-fan-out high-yield batches and remaining duplicate tails:}
-  retire the 35 remaining non-\code{HeckeColength} \code{subst\_field} copies (\code{GRH/Euler} 15,
-  \code{GRH/Evaluators} 11, \code{GRH/Perron} 5, \code{GRH/Contours} 2, \code{GRH/ChangedLevel} 1,
-  \code{GRH/Primes} 1) via \code{7e113077}'s \code{private abbrev field} recipe; convert remaining
-  \hyperref[textually-identical-declarations]{§7.1} duplicate families (\code{prefix\_error}, \code{widen},
-  \code{weight\_nonneg}); replay shared \code{Prop}-statement naming (\code{14b2ba16}); run combined
-  \code{BinderTactics} + \code{OrderCertificates} + \code{IntCertificates} + \code{CongruenceTactic} +
-  \code{LinearCombination} batches over the ranked non-GRH pure-leaf/low-fan-out target queue
-  (\hyperref[sec-7-2]{§7.2}) and the GRH \code{ipra\_le} order-chain backlog (6,269 \code{le\_congr} and
-  6,095 \code{le\_trans} vs.\ only 668 \code{ipra\_le} calls in GRH); and prune mechanical hygiene debt
-  (4,236 unused identifiers in \code{open (…)}, 383 identical \code{local notation} lines).
+  \textbf{Batch H75--H76 pure-leaf derivations + small \code{InductTactics} polish:}
+  apply a small zero-fan-out polish to \code{Core/InductTactics.lean} (Pattern~A \code{ipra\_elims}
+  nested-shift fix + \code{ipra\_sum\_le} macro, affecting only 6 importers) and run Batches~H75--H76 over
+  the freshly scouted \code{0/0}-fan-out non-GRH pure leaves (\code{Foundations/FiniteCoequalizer},
+  \code{EulerPiSeries}, \code{TreeDescent}, \code{GenerationDescent}, \code{LucasPrime},
+  \code{FilteredFixedPoint}, \code{BarnesProducts}, \code{MertensLcm}, \code{CfTail},
+  \code{GaussianDeflationResidualPolynomial}) exercising \code{ipra\_induct}, \code{ipra\_induct\_upto},
+  \code{ipra\_sum\_congr}, \code{ipra\_cases}, and \code{Core/RewriteTactics}.
 \item
-  \textbf{Zero-fan-out opt-in leaf \code{Core/} tactics (\hyperref[sec-7-2]{§7.2}):}
-  pilot the five high-ROI next-wave tactic families (\code{Core/RewriteTactics.lean},
-  \code{Core/InductTactics.lean}, \code{Core/EvalTactics.lean}, \code{Core/AlgebraTactics.lean},
-  \code{Core/LogicTactics.lean}) as brand-new leaf modules with \textbf{0 immediate downstream rebuild
-  fan-out} (versus 4,382--7,672 rebuilds for editing hot \code{Core/} modules), each paired with its own
-  positive/negative regression suite under \code{Checks/}.
+  \textbf{Next zero-fan-out leaf \code{Core/} tactics (\hyperref[sec-7-2]{§7.2}) + duplicate/GRH backlogs:}
+  implement \textbf{\code{Core/OrderTactics.lean}} (\code{ipra\_pos}, \code{ipra\_le!}, \code{ipra\_zle!}) +
+  \code{Checks/OrderTacticsTests.lean} as the 3rd zero-fan-out leaf module targeting the 33,157 non-GRH order
+  lines + 19,000+ GRH order calls, followed by \code{Core/EvalTactics}, \code{Core/AlgebraTactics}, and
+  \code{Core/LogicTactics}; in parallel, retire the 35 remaining non-\code{HeckeColength} \code{subst\_field}
+  copies (\code{GRH/Euler} 15, \code{GRH/Evaluators} 11, \code{GRH/Perron} 5, \code{GRH/Contours} 2,
+  \code{GRH/ChangedLevel} 1, \code{GRH/Primes} 1) via \code{7e113077}'s \code{private abbrev field} recipe,
+  convert remaining \hyperref[textually-identical-declarations]{§7.1} duplicates (\code{prefix\_error},
+  \code{widen}, \code{weight\_nonneg}), replay shared \code{Prop}-statement naming (\code{14b2ba16}), and
+  prune mechanical hygiene debt (unused identifiers in \code{open (…)}, redundant \code{local notation} lines).
 \item
   \textbf{Remaining \code{frac\_poly} tail (\hyperref[wp-02]{WP‑02}):} decide whether the remaining 109 calls
   across 15 files (76 in 8 Geometry files such as \code{KerrNewmanAtlas}, \code{KerrNewmanEinstein}, and
@@ -1259,14 +1322,14 @@ and shared \code{Prop}-statement naming (\code{14b2ba16}). For the remaining ope
   full-tree \code{lake build IPRADerivations} and \code{lake build IPRADerivations.Checks.Axioms}.
 \end{enumerate}
 
-With \hyperref[wp-05]{WP‑05} closed (0 private copies) and 0 new modules added between \code{d627601f} and
-\code{89a3b966}, rebase churn has eased; nevertheless, prefer stable/low-fan-out subgraphs or small
+With \hyperref[wp-05]{WP‑05} closed (0 private copies) and zero edits to pre-existing \code{Core/} modules between
+\code{d627601f} and \code{2377726d}, rebase churn has eased; nevertheless, prefer stable/low-fan-out subgraphs or small
 five-file batches, and keep hot Core edits isolated from client cleanups.
 
-\section{\texorpdfstring{Where the same patterns still occur (HEAD \code{89a3b966})}{Where the same patterns still occur (HEAD 89a3b966)}}\label{sec-7}
+\section{\texorpdfstring{Where the same patterns still occur (HEAD \code{2377726d})}{Where the same patterns still occur (HEAD 2377726d)}}\label{sec-7}
 
 Lexical counts over client code under \code{IPRADerivations} excluding \code{Core/} and \code{Checks/}
-(comments not masked; treat as ±1 \%; figures in parentheses show \code{d627601f} baselines where
+(comments not masked; treat as ±1 \%; figures in parentheses show \code{89a3b966} baselines where
 changed). Candidate finders only.
 
 \setlength{\tblw}{\dimexpr\linewidth-0.0em-4\tabcolsep\relax}
@@ -1275,21 +1338,24 @@ changed). Candidate finders only.
 \textbf{Pattern} & \textbf{Occurrences / files (clients)} & \textbf{Points at} \\
 \midrule
 \endhead
-\code{ipra\_enter} & 1,563 / 614 (was 640 / 228) & adoption so far (1,605 / 616 with Core/Checks) \\
-\code{ipra\_elim} / \code{ipra\_step} / \code{ipra\_eqSubst} & 255 / 136 · 96 / 72 · 46 / 31 (was 121/68 · 30/27 · 38/23) & adoption so far \\
-\code{ipra\_branch} / \code{ipra\_eqSubsts} & 361 / 92 · 24 / 18 (was 108/20 · 12/8) & adoption so far (369/94 and 45/20 with Core/Checks) \\
-\code{ipra\_qfind\_upto} / \code{ipra\_qfind\_at} & 60 / 52 · 76 / 45 (was 28/27 · 26/18) & adoption so far \\
-\code{ipra\_congr} & 2,592 / 1,371 (was 2,550 / 1,351) & adoption so far \\
-\code{ipra\_le} / \code{ipra\_lc} & 4,999 / 1,540 · 2,778 / 816 (was 4,829/1,504 · 2,768/814) & \code{OrderCertificates} and \code{LinearCombination} adoption \\
-raw \code{qfIndUpTo} & 120 / 112 (was 136 / 124) & \code{ipra\_qfind\_upto} \\
-raw \code{PRA.qfInd} & 127 / 110 (was 149 / 124) & \code{ipra\_qfind\_at} (e.g.\ \code{prefix\_error}, 12 copies in Barnes/Gamma; 24 total) \\
-\code{Prf.eqSubst1} & 62 / 54 (was 63 / 55) & \code{ipra\_eqSubst} (\hyperref[wp-07]{WP‑07}a) \\
-\code{Prf.eqSubst} (vector) & 198 / 174 (was 214 / 187) & \hyperref[wp-13]{WP‑13} (\code{ipra\_eqSubsts}) \\
-\code{eqCongr1} & 118 / 79 (unchanged) & \hyperref[wp-01]{WP‑01} (\code{ipra\_congr}) \\
-\code{.wk} chains ≥ 3 & 1,153 / 345 (was 1,223 / 364) & \code{ipra\_enter}, \hyperref[wp-14]{WP‑14}; 1,111 / 345 distinct chains \\
-\code{.shift.shift…} on a proof & 931 / 443 (was 1,055 / 474) & \code{ipra\_enter … with [...]}; 907 / 443 distinct chains \\
-\code{refine .allI} & 3,130 / 1,945 (was 3,684 / 2,188) & \code{ipra\_enter} (many are fine as they are) \\
-\code{.andE₂} chains ≥ 4 & 843 / 385 (was 837 / 383) & \hyperref[wp-04]{WP‑04}, \hyperref[wp-15]{WP‑15}; 817 / 385 distinct chains \\
+\code{ipra\_enter} & 1,620 / 635 (was 1,563 / 614) & adoption so far (1,669 / 638 with Core/Checks) \\
+\code{ipra\_elim} / \code{ipra\_step} / \code{ipra\_eqSubst} & 265 / 143 · 103 / 76 · 46 / 31 (was 255/136 · 96/72 · 46/31) & adoption so far \\
+\code{ipra\_branch} / \code{ipra\_eqSubsts} & 365 / 93 · 24 / 18 (was 361/92 · 24/18) & adoption so far (377/96 and 45/20 with Core/Checks) \\
+\code{ipra\_qfind\_upto} / \code{ipra\_qfind\_at} & 61 / 53 · 76 / 45 (was 60/52 · 76/45) & adoption so far \\
+\code{ipra\_congr} & 2,588 / 1,369 (was 2,592 / 1,371) & adoption so far \\
+\code{ipra\_le} / \code{ipra\_lc} & 5,012 / 1,546 · 2,785 / 816 (was 4,999/1,540 · 2,778/816) & \code{OrderCertificates} and \code{LinearCombination} adoption \\
+\code{ipra\_rw} / \code{ipra\_rw!} / \code{ipra\_congr!} / \code{ipra\_transport} & 21/5 · 37/7 · 37/9 · 15/8 (new) & \code{Core/RewriteTactics} adoption in H72--H74 \\
+\code{ipra\_cases} / \code{ipra\_sum\_congr} / \code{ipra\_sum\_zero} / \code{ipra\_induct} & 12/4 · 7/3 · 1/1 · 5/2 (new) & \code{Core/InductTactics} adoption in H74 \\
+raw \code{qfIndUpTo} & 120 / 112 (unchanged) & \code{ipra\_qfind\_upto} \\
+raw \code{PRA.qfInd} & 126 / 109 (was 127 / 110) & \code{ipra\_qfind\_at} / \code{ipra\_induct} (\code{prefix\_error}, 12 in Barnes/Gamma; 24 total) \\
+\code{Prf.eqSubst1} & 62 / 54 (unchanged) & \code{ipra\_eqSubst} (\hyperref[wp-07]{WP‑07}a) \\
+\code{Prf.eqSubst} (vector) & 191 / 169 (was 198 / 174) & \hyperref[wp-13]{WP‑13} (\code{ipra\_eqSubsts}) / \code{ipra\_transport} \\
+\code{eqCongr1} & 117 / 78 (was 118 / 79) & \hyperref[wp-01]{WP‑01} (\code{ipra\_congr}) \\
+\code{.wk} chains ≥ 3 & 1,150 / 343 (was 1,153 / 345) & \code{ipra\_enter}, \hyperref[wp-14]{WP‑14}; 1,108 / 343 distinct chains \\
+\code{.shift.shift…} on a proof & 919 / 437 (was 931 / 443) & \code{ipra\_enter … with [...]}; 895 / 437 distinct chains \\
+\code{refine .allI} & 3,102 / 1,932 (was 3,130 / 1,945) & \code{ipra\_enter} (many are fine as they are) \\
+\code{.andE₂} chains ≥ 4 & 850 / 387 (was 843 / 385) & \hyperref[wp-04]{WP‑04}, \hyperref[wp-15]{WP‑15}; 824 / 387 distinct chains \\
+\code{sum\_congr\_bounded} / \code{sum\_zero\_of\_bounded} / \code{prod\_congr\_bounded} / \code{refine .orE} & 1,386/670 · 92/70 · 56/31 · 3,311/1,487 & \code{Core/InductTactics} (\code{ipra\_sum\_congr}/\code{zero}/\code{prod\_congr}, \code{ipra\_cases}) \\
 \code{ZT.toZ\_eq} with a projection & 115 / 50 (unchanged) & \hyperref[wp-04]{WP‑04} \\
 manual \code{subst\_*} by \code{fin\_cases i <;> rfl} & 79 / 62 (unchanged; 73 / 56 in \code{subst\_*}) & \code{ipra\_subst} (\hyperref[wp-20]{WP‑20}) \\
 \code{frac\_poly} & 109 / 15 (unchanged) & \hyperref[wp-02]{WP‑02} tail (76 in 8 Geometry files; 33 elsewhere) \\
@@ -1306,7 +1372,7 @@ S = #Syn.shift + #.wk + 3·#.allI + 5·#qfIndUpTo + 2·#(simpa only)
 \subsection{Textually identical declarations}\label{textually-identical-declarations}
 
 A baseline scan at \code{235775e2f} found 103 duplicate groups (≈ 780 lines). Six families in the shortlist below
-have now been wholly or partially deduplicated/eliminated; remaining counts were refreshed at \code{89a3b966}.
+have now been wholly or partially deduplicated/eliminated; remaining counts were refreshed at \code{2377726d}.
 \textbf{Identical text is not identical meaning} --- many refer to same-named module-local definitions ---
 so each group needs a look:
 
@@ -1325,21 +1391,26 @@ so each group needs a look:
 \code{program\_at} (\code{toPR\_eq} readback one-liner) & 423 total & \code{Analysis/Polynomials} (133), \code{RationalArithmetic} (79), \code{Gamma} (37), \ldots{} & Target for \code{Core/EvalTactics.ipra\_eval} (\hyperref[sec-7-2]{§7.2}) \\
 \code{widen} & 10 priv (11 total) & \code{Analysis/Barnes} & \code{source} is defined per module --- check whether they refer to
 one definition \\
-\code{weight\_nonneg} / \code{weight\_nonnegative} & 8 priv (11 total) & \code{GRH/Contours} (5), \code{GRH/Evaluators} (3) & Host-level lemma; hoist next to \code{weight} if it is one definition \\
+\code{weight\_nonneg} / \code{weight\_nonnegative} & 9 priv (11 total; was 8 priv) & \code{GRH/Contours} (5), \code{GRH/Evaluators} (3) & Host-level lemma; hoist next to \code{weight} if it is one definition (see also refreshed \hyperref[sec-4-6]{§4.6}/\hyperref[wp-17]{WP‑17} mesh prefix counts: 72/44, 41/25, 45/28) \\
 \code{modulus\_shift} & 0 (was 5/6) & \code{GRH/\{Arithmetic/Residue,Characters/Tables\}} & \textbf{Eliminated} in \code{d627601f} via \code{ipra\_enter} and \code{ipra\_branch} \\
 \code{polarity\_bit} & 1 public (was 4) & \code{Analysis/Stirling/Binet/Oscillatory} & \textbf{Deduplicated} in \code{162935f3} (\code{GaussianBinetOscillatoryPanelFactor}) \\
 \code{subst\_changedIndex} & 1 public (was 4/7) & \code{GRH/ChangedLevel}, \code{PrimeWindowRealCharacterLevel} & \textbf{Deduplicated} in \code{d627601f} (\code{ChangedLevelExponentPacketValidity}) \\
 \code{factor\_positive\_left} / \code{left\_factor\_positive} & 1 public (was 2) & \code{GaussianDominantScalarOrder} & \textbf{Deduplicated} in \code{162935f3} (\hyperref[wp-07]{WP‑07}b) \\
-\code{prefix\_error} & 12 (24 total) & \code{Analysis/Barnes}, \code{Analysis/Gamma} & \code{ipra\_qfind\_at} \\
+\code{prefix\_error} & 12 (24 total) & \code{Analysis/Barnes}, \code{Analysis/Gamma} & \code{ipra\_qfind\_at} / \code{ipra\_induct} \\
 \code{subst\_up\_shift*} & 16 (6 priv + 10 pub; was 17) & Client derivations (\code{UniformMinimum.up\_shift} dropped in \code{6fca3c94}) & Alias/remove after \hyperref[wp-12]{WP‑12} moves \code{Syn.subst\_up\_shift} to \code{ConciseIPRA/Syntax.lean} \\
 \bottomrule
 \end{longtable}
 
-\subsection{\texorpdfstring{Next-wave zero-fan-out leaf tactics and ranked target queue (\code{89a3b966})}{Next-wave zero-fan-out leaf tactics and ranked target queue (89a3b966)}}\label{sec-7-2}
+\subsection{\texorpdfstring{Next-wave zero-fan-out leaf tactics and ranked target queue (\code{2377726d})}{Next-wave zero-fan-out leaf tactics and ranked target queue (2377726d)}}\label{sec-7-2}
 
-\textbf{All new tactic modules described below are {[}D{]} design proposals} backed by a full-tree census at
-\code{89a3b966} (not yet implemented). Extending existing \code{Core/} tactic files carries steep rebuild costs
-across the 7,775-file import DAG: \code{Core/Basic} (7,672 transitive dependents), \code{Core/Header} (7,655),
+Two of the five zero-fan-out leaf tactic modules proposed at \code{89a3b966} have now \textbf{landed {[}L{]}}
+(\code{Core/RewriteTactics.lean} and \code{Core/InductTactics.lean}), while the remaining leaf modules below stay
+\textbf{{[}D{]}} design proposals backed by the full-tree census refreshed at \code{2377726d}. Companion snapshot
+\code{next-targets.tex} (6~December~2026) records the peer GRH mechanical cleanup round (\code{−3,070} lines
+across 36 commits); its proposed \code{ipra\_cases} has since landed inside \code{Core/InductTactics.lean}, and its
+\code{ipra\_pos} aligns with the newly promoted \#1 open leaf module \code{Core/OrderTactics.lean}.
+Extending existing \code{Core/} tactic files carries steep rebuild costs
+across the 7,779-file import DAG: \code{Core/Basic} (7,672 transitive dependents), \code{Core/Header} (7,655),
 \code{Core/Tactic} (7,647), \code{Core/SubstCommand} (7,520), \code{Core/InductionTactic} (7,477),
 \code{Core/LinearCombination} (7,460), \code{Core/OrderCertificates} (7,227), \code{Core/CongruenceTactic} (6,392),
 \code{Core/BinderTactics} (6,263), \code{Core/IntCertificates} (5,417), and \code{Core/CertificateTactics} (4,382).
@@ -1349,42 +1420,68 @@ downstream rebuilds} and enables incremental adoption without invalidating warm 
 \setlength{\tblw}{\dimexpr\linewidth-0.0em-4\tabcolsep\relax}
 \begin{longtable}{@{}L{0.315\tblw}L{0.495\tblw}R{0.190\tblw}@{}}
 \toprule
-\textbf{Leaf module \& proposed tactics {[}D{]}} & \textbf{Verified corpus headroom at \code{89a3b966}} & \textbf{Est.\ removable} \\
+\textbf{Leaf module \& tactics} & \textbf{Verified corpus headroom / status at \code{2377726d}} & \textbf{Est.\ / status} \\
 \midrule
 \endhead
-\code{Core/RewriteTactics.lean} (\code{ipra\_rw}, \code{ipra\_transport}, \code{ipra\_congr!}) & 59,529 \code{*\_congr} (6,353 files); 68,106 \code{.eqRefl} (6,346 files); 21,526 multi-line congruence blocks (51,452 lines); 8,776 multi-line \code{.eqTrans} chains (22,952 lines) & 25,000--40,000 L \\
-\code{Core/InductTactics.lean} (\code{ipra\_induct}, \code{ipra\_sum\_congr}, \code{ipra\_elims}) & 1,407 \code{sum\_congr\_bounded} (681 files); 3,930 \code{Γ.map Fm.shift} \code{have}s (1,631 files); 504 \code{ipra\_qfind}+\code{allE} blocks; 348 raw \code{qfInd*}; 1,756 \code{allE} (1,112 files) & 10,000--16,000 L \\
-\code{Core/EvalTactics.lean} (\code{ipra\_eval}, \code{(private)? ipra\_subst!}, \code{subst\_zle}) & 1,091 \code{toPR\_eq} (767 files); 2,586 \code{Matrix.cons\_val} \code{simp}/\code{simpa} blocks (1,424 files); 2,211 manual \code{subst\_*} (946 files, 10,084 lines; 559 missing \code{@[simp]}) & 10,000--15,000 L \\
-\code{Core/AlgebraTactics.lean} (\code{ipra\_ring\_rw}, \code{ipra\_le\_rw}, \code{ipra\_le\_cancel}, \code{ipra\_zle\_of\_le}, \code{ipra\_values}) & 11,221 \code{natEq} (1,659 files); 1,205 \code{equal\_of\_values} (508 files); 1,077 \code{le\_of\_eq\_add (d := zero) (by ipra\_ring)}; 262 multi-line representation-order blocks (1,889 lines) & 6,000--10,000 L \\
-\code{Core/LogicTactics.lean} (\code{ipra\_obtain}, \code{ipra\_cases}, \code{ipra\_and}, \code{ipra\_close\_univ}) & 10,963 chained \code{.andE} (2,088 files); 1,686 multi-line \code{andE} blocks (4,554 lines); 3,388 \code{refine .orE} (1,514 files); 8,164 \code{closeUniv}/\code{closeAll} (3,292 files) & 4,500--7,500 L \\
+\code{Core/RewriteTactics.lean} (\code{ipra\_rw}, \code{ipra\_rw!}, \code{ipra\_transport}, \code{ipra\_congr!}) &
+1,281~L + 323~L tests (\code{44c2be1b}, \code{425ccfd4}); piloted across 15 leaf clients (H72--H74, 16 direct importers); huge \code{*\_congr}/\code{.eqRefl}/\code{.eqTrans} headroom remains &
+\textbf{{[}L{]} Landed} \\
+\code{Core/InductTactics.lean} (\code{ipra\_induct}, \code{ipra\_induct\_upto}, \code{ipra\_sum\_congr}, \code{ipra\_sum\_zero}, \code{ipra\_prod\_congr}, \code{ipra\_cases}, \code{ipra\_elims}) &
+638~L + 184~L tests (\code{36892347}); piloted in H74 (6 direct importers); 1,386 \code{sum\_congr\_bounded} (670 files), 3,311 \code{refine .orE} (1,487 files), 504 \code{ipra\_qfind}+\code{allE}, 246 raw \code{qfInd*} headroom &
+\textbf{{[}L{]} Landed} \\
+\code{Core/OrderTactics.lean} (\code{ipra\_pos}, \code{ipra\_le!}, \code{ipra\_zle!}) \textbf{{[}D{]} (\#1 open)} &
+33,157 non-GRH order lines / 4,023 files (5,756 multi-line blocks; 9,656 \code{positive\_product} / 1,957 files; 7,603 \code{le\_congr} / 2,338; 6,216 \code{le\_trans} / 2,101; 7,346 add/mul mono / 2,036) + 19,000+ GRH order calls (3,160 \code{positive\_product}; 6,269 \code{le\_congr}; 6,095 \code{le\_trans}) &
+12,000--20,000~L \\
+\code{Core/EvalTactics.lean} (\code{ipra\_eval}, \code{(private)? ipra\_subst!}, \code{subst\_zle}) \textbf{{[}D{]}} &
+1,014 non-GRH \code{toPR\_eq} (703 files); 2,317 \code{simp [inst2/3]} (977 files); 1,693 manual \code{subst\_*} (676 files) plus GRH \code{Matrix.cons\_val} / \code{program\_at} blocks &
+10,000--15,000~L \\
+\code{Core/AlgebraTactics.lean} (auto-\code{ipra\_lc!}, \code{ipra\_values}) \textbf{{[}D{]}} &
+10,333 non-GRH \code{natEq} (1,430 files) + 761 GRH; 904 \code{equal\_of\_values} (378 files) + 301 GRH; 3,317 manual \code{ZT.toZ\_*} (619 files); 1,164 \code{ZT.derive} (438 files) &
+6,000--10,000~L \\
+\code{Core/LogicTactics.lean} (\code{ipra\_obtain}, \code{ipra\_and}, \code{ipra\_close\_univ}) \textbf{{[}D{]}} &
+10,117 chained \code{.andE} (1,522 non-GRH files); 8,052 \code{closeUniv} (3,207 non-GRH files) (note: \code{ipra\_cases} already landed in \code{Core/InductTactics}) &
+4,000--6,500~L \\
 \bottomrule
 \end{longtable}
 
-In addition, mechanical hygiene cleanup offers ≈ 3,500--4,500 removable lines (4,236 unused identifiers in
-\code{open (…)} across 1,838 files including 607 completely dead lines; 383 identical \code{local notation}
-declarations alongside \code{open\_ipra}; 393 files not yet using \code{open\_ipra}; 1,133 modules carrying
-\code{linter.unusedSimpArgs false}), bringing total next-wave headroom across the 1.26M-line corpus to
-roughly 60,000--95,000 lines.
+In addition, mechanical hygiene cleanup offers ≈ 3,000--4,000 removable lines (unused \code{open} identifiers,
+identical \code{local notation} declarations alongside \code{open\_ipra}, files not yet using \code{open\_ipra},
+and modules carrying \code{linter.unusedSimpArgs false}), bringing remaining next-wave headroom across the
+1.26M-line corpus to roughly 55,000--90,000 lines.
 
-\textbf{Ranked client target queue at \code{89a3b966}} (for existing \code{BinderTactics} /
-\code{OrderCertificates} / \code{CongruenceTactic} / \code{IntCertificates} / \code{LinearCombination}):
+\textbf{Ranked client target queue at \code{2377726d}} (H72 \code{ebc4ffcd} completed all five Rev~4 pure-leaf
+targets at \code{−251} net: \code{BoxProduct}, \code{PolynomialRootUniqueness},
+\code{GaussianOffDominantMagnitudeSum}, \code{GaussianMonicLiteralAnnihilation}, and
+\code{MinkowskiSlabCertificate}; H73 \code{6e9a18c3} completed 5 leaf targets incl.\
+\code{RationalMonicSplitPlaceComparison} at \code{−192} net; H74 \code{2377726d} completed
+\code{MertensUnique}, \code{OptionalStopping}, \code{CatalanAlternating}, \code{PellGeneral}, and
+\code{PowerResidueGrowth} at \code{−175} net):
 \begin{itemize}
 \item
-  \textbf{Pure-leaf non-GRH batch (\code{0/0} fan-out; est.\ ≈ 412--498 net lines):}
-  \code{Geometry/BoxProduct.lean},
-  \code{Analysis/Polynomials/RootFinding/RealRoots/PolynomialRootUniqueness.lean},
-  \code{Analysis/Polynomials/RootFinding/DominantTerms/OffDominantTerms/GaussianOffDominantMagnitudeSum.lean},
-  \code{Analysis/Polynomials/CompanionMatrices/GaussianMonicLiteralAnnihilation.lean}, and
-  \code{DiophantineNumberTheory/MinkowskiSlabCertificate.lean}.
+  \textbf{Batch H75 untouched pure-leaf non-GRH targets (\code{0/0} fan-out; est.\ ≈ \code{−330} net lines):}
+  \code{Foundations/FiniteCoequalizer.lean} (394~L),
+  \code{Analysis/Trigonometry/Pi/EulerPiSeries.lean} (312~L),
+  \code{Foundations/TreeDescent.lean} (232~L),
+  \code{Foundations/GenerationDescent.lean} (243~L), and
+  \code{Combinatorics/LucasPrime.lean} (237~L).
+\item
+  \textbf{Batch H76 untouched pure-leaf follow-ons (\code{0/0} fan-out; est.\ ≈ \code{−240} net lines):}
+  \code{Foundations/FilteredFixedPoint.lean} (135~L),
+  \code{Analysis/Barnes/FunctionalEquations/IntegerValues/BarnesProducts.lean} (165~L),
+  \code{AnalyticNumberTheory/ArithmeticFunctions/Mobius/MertensLcm.lean} (176~L),
+  \code{DiophantineNumberTheory/CfTail.lean} (254~L), and
+  \code{Analysis/Polynomials/RootFinding/Deflation/GaussianDeflationResidualPolynomial.lean} (211~L).
 \item
   \textbf{Low-fan-out follow-ons (≤ 4 transitive dependents):}
   \code{Topology/DimensionSchema.lean}, \code{DiophantineNumberTheory/SignedVector.lean},
   \code{Analysis/LinearAlgebra/Determinants/RationalDeterminantPrimeCongruence.lean},
   \code{Geometry/TetraShadow.lean}, \code{Probability/CharacteristicDerivative.lean},
   \code{Analysis/Polynomials/CompanionMatrices/GaussianMonicNormMultiplication.lean},
-  \code{Analysis/Polynomials/CompanionMatrices/RationalMonicSplitPlaceComparison.lean},
   \code{Analysis/Stirling/Binet/SecondFormula/WeightedSine/Schedules/GaussianBinetSecondEarlySchedule.lean},
-  \code{Foundations/RealizerLoop.lean}, and \code{Foundations/CodedChainRefinement.lean}.
+  \code{Foundations/RealizerLoop.lean}, and \code{Foundations/CodedChainRefinement.lean}
+  (plus 1--2 importer non-GRH giants \code{Combinatorics/StirlingInclusion.lean},
+  \code{Probability/MedianL1.lean}, \code{Analysis/Stirling/Wallis/WallisFinite.lean},
+  \code{Topology/Sperner2D.lean}, and \code{Analysis/Series/Basel/BaselFinite.lean}).
 \item
   \textbf{Deliberate medium/high-fan-out non-GRH targets:}
   \code{Foundations/DemandClosure.lean} (fan-out 6 / 5,932),
@@ -1394,9 +1491,10 @@ roughly 60,000--95,000 lines.
   and \code{Analysis/Exponential/FiniteSeries/Products/GaussianScalarExponentialProductTail.lean} (13 / 4,170).
 \item
   \textbf{Separate GRH order-chain backlog:}
-  GRH holds only 668 \code{ipra\_le} calls against 6,269 \code{le\_congr} and 6,095 \code{le\_trans} sites,
+  GRH still holds only 668 \code{ipra\_le} calls against 6,269 \code{le\_congr} and 6,095 \code{le\_trans} sites,
   led by \code{AnalyticNumberTheory/GRH/Evaluators/Shared/RetainedLocalComparisonSchedule.lean},
-  \code{PrincipalTaylorPrescribedBudget.lean}, and \code{RetainedPrincipalFiniteEulerSchedule.lean}.
+  \code{PrincipalTaylorPrescribedBudget.lean}, and \code{RetainedPrincipalFiniteEulerSchedule.lean}
+  (strong candidate once \code{Core/OrderTactics} lands).
 \end{itemize}
 
 \appendix
@@ -1526,12 +1624,24 @@ Verified by reading and static recomputation without a Lean build: patch applica
   \textbf{Recomputed directly from git commit \code{89a3b966}:} Full-tree Lean file and physical-line totals (7,775 files, 1,259,609 lines), refreshed \hyperref[sec-7]{§7} pattern counts and \hyperref[textually-identical-declarations]{§7.1} duplicate counts (excl.\ in-progress Batch~H71+), full 7,775-file import-DAG reverse-dependency fan-out counts for \code{Core/} modules, and the full-tree idiom census and ranked target queue (\hyperref[sec-7-2]{§7.2}).
 \end{itemize}
 
+\textbf{Revision 5 verification (at \code{2377726d}, 7 December 2026):}
+\begin{itemize}
+\item
+  \textbf{Compiled and axiom-audited on Lean 4.32.0:} 25 additional \code{IPRADerivations/} commits since \code{89a3b966} (\code{+4,083} / \code{−3,417}; direct tree diff \code{+4,081} / \code{−3,415}, net \code{+666} across 771 unique files):
+  3 zero-fan-out Core/Checks commits (\code{44c2be1b} \code{Core/RewriteTactics} 1,281~L + \code{Checks/RewriteTacticsTests} 323~L, 33 theorems; \code{425ccfd4} \code{mkRawNatLit} fix; \code{36892347} \code{Core/InductTactics} 638~L + \code{Checks/InductTacticsTests} 184~L, 21 theorems; total \code{+2,426} net infra/tests, 0 edits to pre-existing \code{Core/} files or \code{IPRADerivations.lean}),
+  4 non-GRH H-batches H71--H74 (\code{eb500ec8}, \code{ebc4ffcd}, \code{6e9a18c3}, \code{2377726d}: 20 unique files, \code{+792} / \code{−1,456}, net \code{−664}; H72--H74 averaged \code{−41.2} lines/file, with 83 + 142 + 198 + 132 exported theorems audited with \code{NON\_STD=0}),
+  and 18 peer GRH/hygiene commits (750 unique files, \code{+863} / \code{−1,959}, net \code{−1,096}).
+  Client-only net diff \code{89a3b966..2377726d} is \code{−1,760} lines across 767 unique files; cumulative since \code{235775e2f}, 101 simplification/infra commits total \code{+18,528} / \code{−30,850} (net \code{−12,322} incl.\ all \code{+3,010} Core/Checks infra/tests; client-only net savings exceed \code{−14,748} lines).
+\item
+  \textbf{Recomputed directly at \code{2377726d}:} Full-tree Lean file and physical-line totals (7,779 files, 1,260,275 lines: \code{Core/} 60 / 11,422; \code{Checks/} 5 / 1,133; \code{AnalyticNumberTheory/GRH/} 2,615 / 418,470; non-GRH clients 5,099 / 829,250), refreshed \hyperref[sec-7]{§7} and \hyperref[textually-identical-declarations]{§7.1} counts, refreshed non-GRH leaf target rankings (\hyperref[sec-7-2]{§7.2}), and the Patterns~A--E headroom audit across all 5,099 non-GRH client files.
+\end{itemize}
+
 \textbf{Still not verified / open:}
 \begin{itemize}
 \item
-  No single combined \code{lake build IPRADerivations} and \code{lake build IPRADerivations.Checks.Axioms} run was re-executed end-to-end at \code{89a3b966} (each landed commit built and audited its own changed modules and dependent test closures).
+  No single combined \code{lake build IPRADerivations} and \code{lake build IPRADerivations.Checks.Axioms} run was re-executed end-to-end at \code{2377726d} (each landed commit built and audited its own changed modules and dependent test closures).
 \item
-  Open items remain uncompiled against \code{main}: \hyperref[wp-04]{WP‑04}, the corrected \hyperref[wp-12]{WP‑12}, the four untouched macro modules in \hyperref[wp-10]{WP‑10}, \hyperref[wp-08]{WP‑08}'s single remaining Core item (\code{Core/SumOrder.sum\_const\_param}), all Tier~C designs (\hyperref[wp-15]{WP‑15}--\hyperref[wp-22]{WP‑22}), and the \hyperref[sec-7-2]{§7.2} zero-fan-out leaf-tactic designs (\textbf{{[}D{]}}, unimplemented).
+  Open items remain uncompiled against \code{main}: \hyperref[wp-04]{WP‑04}, the corrected \hyperref[wp-12]{WP‑12}, the four untouched macro modules in \hyperref[wp-10]{WP‑10}, \hyperref[wp-08]{WP‑08}'s single remaining Core item (\code{Core/SumOrder.sum\_const\_param}), all Tier~C designs (\hyperref[wp-15]{WP‑15}--\hyperref[wp-22]{WP‑22}), and the remaining open \hyperref[sec-7-2]{§7.2} zero-fan-out leaf-tactic designs (\code{Core/OrderTactics}, \code{Core/EvalTactics}, \code{Core/AlgebraTactics}, \code{Core/LogicTactics} remain \textbf{{[}D{]}}, while \code{Core/RewriteTactics} and \code{Core/InductTactics} are now \textbf{{[}L{]}}).
 \end{itemize}
 
 \end{document}
