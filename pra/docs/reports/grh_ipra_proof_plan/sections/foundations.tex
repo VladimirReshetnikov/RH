@@ -1,0 +1,173 @@
+\section{The foundational route: construct the required arithmetic derivation}
+\label{sec:foundations-route}
+
+The most economical foundational strategy is to continue the project's existing finite arithmetic reconstruction. Its proof language, bounded formula compiler, arithmetic certificate methods, and precision scheduling principles already address the main ways in which a finite quantitative argument can be expressed in iPRA. The missing mathematical work should be written against these interfaces. Rebuilding the foundations, or attempting a general translation of the entire upstream Lean development, would enlarge the task without supplying the particular uniform estimates required by the GRH endpoint.
+
+This recommendation concerns the \emph{form} of the completion proof. It does not predict that every remaining analytic argument admits the necessary primitive recursive bounds. Establishing those bounds and proving their correctness in the restricted arithmetic are part of the research. The appropriate question for each proposed lemma is: what actual object derivation will the lemma contribute, with which numerical variables, bounds, and hypotheses?
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{247}{331}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BackwardDemand.lean}{157}{193}
+
+\subsection{The proof object and the role of the host metatheory}
+
+The project's intended final result has the precise Lean type
+\begin{verbatim}
+Prf PRAAx [] RiemannIPRA.GRH
+\end{verbatim}
+Here the empty list is the empty \emph{object-theory} context, and the conclusion is a finite formula of arity zero. The relation \code{Prf} is an inductive proposition in Lean. It contains the rules of intuitionistic natural deduction with equality: hypothesis use, term instances of theory axioms, falsity elimination, introductions and eliminations for the connectives and quantifiers, equality reflexivity, and simultaneous equality substitution. This definition is the boundary that determines what counts as an iPRA derivation.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Deduction.lean}{26}{61}
+
+There are three separate sorts of statement that must remain distinct throughout the completion work. An ordinary Lean theorem may assert a mathematical fact about natural or complex numbers. Another Lean theorem may assert that a formula is derivable in the embedded arithmetic. A third may turn derivations of specified premises into a derivation of a conclusion. All are valid forms of mathematical progress, but only the second, with the exact closed target and all mathematical assumptions discharged, completes the requested internal theorem. The third describes a receiver for work that remains to be supplied.
+
+Even an empty-context object theorem can still be conditional. A proof of
+\[
+ [\,]\vdash_{\mathsf{PRAAx}}\forall x\,\bigl(G(x)\to A(x)\bigr)
+\]
+leaves the intended use dependent on a proof of \(G\). Similarly, a Lean declaration accepting \(h:[\,]\vdash G\) as an argument has not provided \(h\). The final assembly should therefore inspect both the outer Lean arguments and the object formula itself. Closing a context by implication introduction makes a dependency explicit; it does not prove that dependency.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Deduction.lean}{44}{59}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/FiberCompiler.lean}{359}{365}
+
+The presence of classical reasoning or quotient types in the \emph{host} proof does not automatically introduce classical logic into the embedded arithmetic. The existing quotient-reflection method illustrates why. The quotient \(Q(\Gamma)\) identifies two terms exactly when their equality is derivable from \(\Gamma\). Its semiring operations are justified by already established arithmetic derivations. The theorem \code{Q.exact} turns equality of the two corresponding quotient elements back into the original provability relation. A ring calculation takes place in an algebra built from provable equalities, and the checked reflection theorem returns an object derivation. This is a legitimate reuse of the host algebra library, with the trust boundary visible in the types.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Quotient.lean}{28}{47}
+\src{pra/Derivations/Lean/IPRADerivations/Core/Quotient.lean}{65}{97}
+
+For this reason the plan should retain \code{ipra_ring}, \code{ipra_lc}, the order-certificate tactics, and the integer difference-ring interfaces. A polynomial identity or a decomposition into nonnegative slacks may be discovered with powerful external algebra. Its use in the final proof is justified by the object derivation produced by the certificate interface. There is no need to ban such discovery methods or to replace every ring normalization with a manually written deduction tree. What must not be introduced is a rule asserting that arbitrary standard-model truth implies object provability.
+\src{pra/Derivations/Lean/IPRADerivations/Core/CertificateTactics.lean}{3}{22}
+\src{pra/Derivations/Lean/IPRADerivations/Core/Evaluation.lean}{113}{133}
+
+\subsection{Fixed primitive recursive programs and internal numerical variables}
+
+The language has an explicit inductive syntax \code{PR k} for programs of arity \(k\). Its constructors are zero, successor, projection, composition, and primitive recursion. A term \code{PTm n} is a variable from \(\mathsf{Fin}\,n\) or an application of such a program to a finite family of terms. The function symbol is thus backed by a primitive recursive definition, rather than supplied as an arbitrary total function with an informal computability assertion.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/PR.lean}{25}{36}
+
+The parameters that occur in the final report must remain numerical inputs of these fixed programs. In particular, a theorem uniform in conductor, character index, cutoff, approximation precision, or contour height must use object variables for those parameters wherever its consumer expects them. An outer Lean parameter selecting a syntax tree is a different kind of uniformity. For example,
+\[
+ \forall f:\mathsf{PR}\,3,\quad [\,]\vdash\forall x\,A_f(x)
+\]
+is a family of derivations, one for each externally specified program. It is not an object sentence that quantifies over every program and evaluates that program through a universal total arithmetic function.
+
+This distinction is a design constraint already formalized in the repository. The universal-evaluator obstruction constructs a diagonal against each proposed binary PR evaluator. The metatheorem states that no such fixed program enumerates the standard values of all unary PR programs; a companion object theorem closes the numerical index binder for the particular diagonal construction. Thus a generic internal evaluator for arbitrary unbounded source programs is the wrong foundation for the translation. The useful alternatives are to compile the finitely many algorithms in the required dependency slice to fixed symbols, or to interpret a restricted source fragment with an explicit clock whose adequacy is separately proved.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/UniversalEvaluatorObstruction.lean}{32}{49}
+
+For every newly needed algorithm, its implementation contract should contain its actual term body, arity, argument order, defining equations, total behavior on malformed inputs, and the bounds under which it is used. A theorem such as ``the search is effective'' is insufficient. One needs the PR bound and its proof. The existing \code{PTm.toPR} compilation and generated-symbol correctness theorem already support this discipline: the generated symbol is built from a body, and its value at arbitrary object terms is proved equal to the substituted body.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/FiberCompiler.lean}{248}{258}
+
+\subsection{The uniformity gap between numeral proofs and a universal theorem}
+
+Numeral evaluation is an important verification aid, but it has a precise scope. The theorem \code{eval_app} proves that a fixed PR symbol at numeral arguments equals the numeral of its evaluated value. The theorem \code{eval_eq} converts equality of two evaluated values at a numerical assignment into an object equation after substituting those numerals. This is an excellent mechanism for fixed test cases, finite certificates, and verified small tables.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Evaluation.lean}{84}{116}
+
+The target GRH formula requires a single proof with quantified numerical parameters. Even a Lean theorem producing an object proof for every externally given pair of naturals does not, merely by its shape, supply that universal object derivation. Universal introduction requires a proof with a free object variable and the correctly shifted context. The deduction calculus has this constructor; it has no rule collecting infinitely many numeral instances. Accordingly, the completion plan must demand the open-term theorem used by the endpoint, not only an unbounded collection of successful numeral checks.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Deduction.lean}{48}{55}
+
+This is particularly relevant when a standard-model analytic theorem shows that each scheduled report check accepts. Such a theorem may combine with numeral completeness to yield each instantiated arithmetic proof. The remaining task is still to internalize the analytic argument uniformly. The internal proof must explain why the same fixed program accepts at arbitrary object values, using the available arithmetic axioms and derived rules. It cannot recover that explanation by applying standard-model soundness backwards.
+
+The GRH-specific signed-bound adapter gives a clean example of the required interface. It asks for empty-context derivations of two formulas with two free variables and then introduces the two universal binders. Its proof is already in place. The completion work must supply arguments of exactly that kind, or of one of the more specialized later interfaces that have been proved to feed it.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/SignedEndpoint.lean}{64}{75}
+
+\subsection{Bounded invariants without strengthening the induction schema}
+
+The arithmetic axioms allow induction only on formulas certified by \code{Fm.QF}. The final formulas may contain arbitrary first-order quantifiers; the restriction is on the formula used as an induction invariant. This distinction is essential when converting a proof about lists, grids, or approximants. Writing an apparently finite argument in Lean does not by itself ensure that the embedded induction instance is quantifier-free.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/PR.lean}{87}{101}
+
+The project already contains the appropriate bridge for bounded assertions. Its arity-indexed syntax \code{BFm n} permits term equality, propositional connectives, and quantifiers whose ranges have explicit term bounds. The interpretation of a bounded universal is the ordinary object formula
+\[
+ \forall y\,\bigl(y<b\to A(y)\bigr),
+\]
+with the correct variable shift in the bound. An independent compiler constructs the bit that decides the fixed bounded syntax. The reflection theorem relates that bit to the \emph{original} formula and variables, rather than only to an auxiliary packed representation.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{25}{60}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{247}{270}
+
+For a fixed bounded formula \(A(k,\vec x)\), let \(b_A(k,\vec x)\) be its compiled Boolean program. To prove induction for \(A\), the implementation proves the base and successor clauses for the intended assertion, reflects them into clauses for
+\[
+                      b_A(k,\vec x)=1,
+\]
+uses QF induction on this equation, and reflects the result back. The resulting bounded induction rule is itself derived from the original axiom family. It does not add bounded induction as an unverified extension. The source syntax is fixed; its loop index, bounds, and other numerical parameters remain internal.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntaxInduction.lean}{22}{59}
+
+This method should be the default for a finite root-list invariant, a check over all grid cells, a coefficient table, or a character enumeration. For each such task, write down the bounded invariant before optimizing its proof. If the proposed invariant contains an unbounded assertion about all later accuracies or all future approximants, either replace it with the one finite observation needed by the caller or use the demand-scheduling construction below. A named predicate does not become quantifier-free merely because its definition is hidden behind an abbreviation.
+
+A useful alternative handles strong-induction arguments through nonnegative violation sums. If \(v(i,x)\) measures the failure at index \(i\), the equation
+\[
+                      \sum_{i<N}v(i,x)=0
+\]
+records all earlier vanishing conditions in one arithmetic term. A uniform step proving \(v(N,x)=0\) from this equation gives the next cumulative zero equation, and ordinary induction finishes the argument. The repository's \code{strong_ind} exposes precisely this contract across arbitrary term scopes and contexts. Truncated subtraction supplies a natural violation term for an inequality.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/StrongInduction.lean}{38}{57}
+
+\subsection{Search, selection, and the proof that a certificate exists}
+
+A bounded search program is already available, with a specified failure value. It returns the least passing candidate below the given bound, or the bound itself if none passes. Its correctness theorem distinguishes acceptance from the sentinel and proves an equivalence between the found bit and the bounded existential statement. Neither the definition nor its correctness theorem asserts that the existential is true in a particular application.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/LeastBoundedWitness.lean}{150}{170}
+
+Every proposed certificate-producing task should consequently separate four obligations: define a PR bound; define the bounded verifier; derive existence of a passing candidate below that bound; and prove that the actual selected candidate has the required properties. The third obligation is often the mathematics that the final endpoint still needs. It may be a lower-margin theorem, an exclusion estimate, a finite averaging argument, or a degree bound. Defining the search while retaining its success as a hypothesis does not reduce the difficulty of that obligation.
+
+For a contour selector, for example, the contract should identify the literal finite set of rational candidate heights, its enumeration, the bad-candidate count or total charge, and the strict inequality guaranteeing a good choice. The output specification must refer to the height returned by the selector. An abstract existence theorem about some contour is useful only after the bound and its connection to this enumeration have been proved. The same principle applies to a successful polynomial split, a nonzero minor, a retained character packet, or a denominator that certifies a grid margin.
+
+These programs must have total definitions even outside their intended guards. The proof can restrict their useful behavior to positive denominators, admissible moduli, or valid character codes. Keeping the failure branch explicit makes it possible to state and prove exactly where the selector succeeds, and prevents a partial computation from being hidden in a supposedly total PR symbol.
+
+\subsection{A reusable workflow for a finite analytic certificate}
+
+A representative remaining proof obligation has the form: at every valid input \(x\), the scheduled approximation passes all prescribed finite tests. The following workflow gives a concrete implementation template.
+
+First, freeze the program and its input coding. Define the cutoff, mesh, truncation length, denominator, and precision as fixed PR functions of \(x\) and the requested accuracy \(K\). Reuse the existing rational and Gaussian rational representations and their congruence laws. The output being verified should be the actual returned list, table, or sampled value.
+
+Second, state the guards and tests as bounded formulas. If all grid cells must pass, give the exact numerical cell bound and a formula for the indexed sample. Prove the indexing and lookup equations separately. This allows later proof steps to concern the intended mathematical quantities while still referring to the original codes.
+
+Third, identify the error reserve. Express each analytic comparison as a rational bound on actual finite samples, and give a PR demand that makes its contribution fit the designated part of the reserve. Derive positive denominators, range conditions, and precision inequalities before using division, cancellation, or reciprocal estimates. An eventual-error theorem without a usable rate does not supply this stage.
+
+Fourth, prove the local transition and the initial invariant. Use QF or compiled bounded induction for the finite fold. If the previous stage must be known at a different precision, use backward demands. If a candidate is selected by search, prove a bounded success theorem and then apply the search correctness interface.
+
+Fifth, derive the accepted bit for the literal verifier and package the result at the exact consumer type. Only after the open-term theorem is complete should universal closure be applied. Record any remaining premise as a residual rather than burying it in an auxiliary definition.
+
+The existing compiler can help organize this workflow. A \code{FiberCompiler.Program} has explicit input, residual, primitive, fold, search, branch, and witness-scope nodes. Its output theorem has precisely its computed residual list followed by its input context. The residual-discharge theorem is simultaneous cut with proofs supplied by the caller. This is a useful accounting tool, although converting all existing direct proofs into this frontend is unnecessary.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/FiberCompiler.lean}{90}{154}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/FiberCompiler.lean}{233}{246}
+
+Witness-local obligations need particular care. The compiler exports a residual depending on an existentially introduced witness as a universally quantified implication from that witness's specification. It does not let an out-of-scope witness escape into an outer formula. The finishing proof must supply the producer demanded by this implication; merely sealing the witness scope leaves that producer requirement intact.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/FiberCompiler.lean}{131}{154}
+
+\subsection{Precision changes should be compiled before induction}
+
+Suppose the local argument proves that observation at stage \(t\), at demand \(D(t,k,x)\), suffices for observation at stage \(t+1\), at demand \(k\). An induction on ``the stage is correct at every accuracy'' would introduce the wrong kind of invariant. The available solution fixes the final request \((N,K,x)\) and computes a demand table backwards:
+\[
+ H_N=K,\qquad H_t=D(t,H_{t+1},x)\quad(t<N).
+\]
+The implementation is ordinary forward primitive recursion on reversed indices. Its terminal and step equations are object equalities, and it requires no monotonicity assumption on \(D\).
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BackwardDemand.lean}{35}{68}
+
+The induction now maintains only the bit for the observation at stage \(t\) and demand \(H_t\). Initial validity at \(H_0\), together with the proved local-step contract, gives the final observation at \(K\). The theorem \code{observational_induction} introduces the all-stage and all-precision quantifiers after the finite transfer. It does not use their conjunction as an induction predicate.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BackwardDemand.lean}{157}{193}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BackwardDemand.lean}{221}{241}
+
+The related parameter-changing recursion compiler is available when the \emph{computation}, as well as the proof, needs the preceding stage at a changed parameter. It constructs a fixed PR symbol satisfying the required base and successor equations. Those equations are proved for the actual generated program, and the closed successor theorem has no assumed schedule-correctness premise.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/ParameterChangingRecursion.lean}{155}{211}
+
+For the GRH work this permits a systematic treatment of repeated approximation, contour subdivision, coefficient elimination, and nested error transfer. A work package should state the local demand transformer and prove the one-step comparison before composing a long calculation. This makes both primitive recursiveness and the final error allowance visible. It also prevents a proof from obtaining a uniform rate only through a host-level choice of some sufficiently large stage.
+
+\subsection{Classical PRA is a usable route; arbitrary PA or Lean is a different input}
+
+The project already proves the logical transfer needed for its universal arithmetic target. The explicit classical theory \code{CPRAAx} extends the same arithmetic presentation by classical excluded middle. The atom-preserving negative translation carries a derivation in that theory to an iPRA derivation of its translation. Quantifier-free conclusions are recoverable, and a larger retained class is closed under conjunction, implication, and universal quantification.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/NegativeTranslation.lean}{189}{243}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/NegativeTranslation.lean}{283}{290}
+
+The exact GRH sentence is unchanged by this translation. Accordingly, \code{grh_of_classical} already converts a closed CPRA derivation of the target, while \code{grh_of_classical_signed_bounds} converts the two classical-PRA quantifier-free estimates. There is no remaining task to invent an intuitionistic adapter for this interface. Selected difficult \emph{finite} arguments can therefore be developed in CPRA and translated when their hypotheses and conclusion lie in the supported class.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/SignedEndpoint.lean}{77}{92}
+
+The restriction to classical \emph{primitive recursive} arithmetic is substantive. A theorem of PA may use induction on formulas outside this axiom family. A theorem of the host Lean development may use still stronger mathematical constructions. The universal arithmetic form of its conclusion does not identify the strength of its proof. Negative translation removes a logical difference after the source theory has been fixed; it does not automatically lower stronger induction, comprehension, or existence principles to iPRA. A route through a conservative weak system would need an actual proof in that system and the applicable conservation theorem for this precise target. The current ledger records that route as a separate open obligation.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/PR.lean}{87}{101}
+\src{pra/Derivations/GRH-CLAIMS.md}{2720}{2721}
+
+Choice should be treated by the same type-based discipline. Host choice used to organize a finite algebraic proof is not itself an object axiom. A chosen analytic witness used to define a required numerical program, however, needs an explicit representation and PR construction before it can serve the finite arithmetic endpoint. If the goal is only a negative or universal assertion, some classical choices can disappear under a suitable translation. If the endpoint consumes an actual certificate, their witness-producing content must be supplied.
+
+One must also avoid requiring exact executable trichotomy for arbitrary real names. The repository proves a finite-query obstruction to exact sign, even for rational limits represented by arbitrary rapid names. The useful interfaces are rational tests with paid slack, apartness certificates, and bounded searches with success proofs. This obstruction constrains the implementation of analytic case distinctions; it does not prohibit a logical proof of an appropriately formulated nonvanishing assertion.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/FiniteUseSignObstruction.lean}{231}{237}
+
+\subsection{Native scalar transfer and portable replay}
+
+The small native calculus is already connected to the ordinary arithmetic presentation. The theorem \code{pra_iff_native} states that an ordinary sequent is derivable exactly when its translated sequent is derivable by \code{NPrf}. The translation acts on both the hypotheses and the conclusion, and the surrounding development proves the relevant round trips. Once the exact closed GRH derivation exists, this theorem supplies its abstract transfer to the native scalar presentation.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/NativeBiInterpretation.lean}{28}{62}
+
+An executable portable certificate remains a separate engineering deliverable. An implication between Prop-valued provability predicates is not a serializer, and the current derivation relation should not be described as a JSON tree that can simply be evaluated. A portable pipeline needs a fixed syntax encoding, rule identifiers, scope and substitution conventions, a checker specification, and a proved connection between accepted certificates and the intended object judgment. Shared subproofs can be represented by an acyclic dependency graph, provided the checker validates each reference and its exact sequent.
+
+A practical approach is to add a Type-valued certificate format beside the present calculus, prove checker soundness, and teach selected proof-producing routines to emit certificates together with their Lean correctness proofs. For quotient-reflected arithmetic, explicit polynomial identities and nonnegative slack certificates provide a better output format than attempting to turn an arbitrary quotient proof directly into a deduction tree. The checker must validate the object rules and defining equations; it must not silently replace them with an oracle for standard-model truth.
+
+This work can proceed in parallel after its interface is fixed, but it should not be placed ahead of the missing uniform analytic producers. A completed kernel-checked theorem of the exact embedded type is already the principal mathematical achievement. Independent replay strengthens the deliverable and reduces reliance on a large host environment; it does not substitute for the mathematical obligations, and its absence should not be confused with a missing proof of an arithmetic lemma.

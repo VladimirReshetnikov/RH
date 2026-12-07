@@ -1,0 +1,212 @@
+\subsection{A separate algebraicity gate before finite height bookkeeping}
+\label{sec:height-algebraicity-gate}
+
+The finite lower-covolume plan needs one additional mathematical gate. In the
+source, a coefficient-field presentation is not always available before the
+height argument begins. The definition \code{HeightLe c y} asserts the
+existence of a common nonzero \emph{complex} multiplier $H$, an archimedean
+bound $\alpha$, and signed local bounds $e(p)$. It requires bounds for every
+automorphism of $\mathbb C$ and every isomorphism
+$\mathbb C\simeq\overline{\mathbb Q}_p$, together with an eventual bound on
+the finite prime sums. Its definition does not supply a polynomial for $H$
+or a degree bound.
+\src{grh/Lean/grh/src/New/Reduction/Lattices/Heights.lean}{29}{45}
+
+The theorem \code{HeightLe.nonneg_of_one} then extracts algebraicity from
+the uniform $2$-adic bound by
+\code{isAlgebraic_of_norm_complexToCp_le}. Only \emph{after} that step does
+it form the field $\mathbb Q(H)$, take the nonzero rational norm
+$q_H=N_{\mathbb Q(H)/\mathbb Q}(H)$, and invoke the rational product formula.
+The final finite cutoff exceeds both the numerator and denominator of this
+norm and the threshold already present in the height hypothesis.
+\src{grh/Lean/grh/src/New/Reduction/Lattices/Heights.lean}{180}{210}
+
+Consequently, replacing ``all places'' by a bounded list is not by itself a
+translation of this proof. The finite implementation must justify how the
+actual global scalar acquires a bounded algebraic presentation, or explain
+how the desired terminal inequality can be derived without that presentation.
+This is a proof-design question, rather than a coding convention.
+
+\paragraph{Two acceptable forms of the gate.}
+The positive route should produce a finite coefficient presentation with
+explicit degree and coefficient bounds, a distinguished scalar, and an exact
+identification with the multiplier or determinant ratio consumed by the
+source lower bound. It should provide a nonzero norm witness, exact rational
+numerator and denominator data, a support bound, and the embedding estimates
+needed for the archimedean cost. In a quotient algebra, a nonzero element need
+not have nonzero norm; verify the required invertibility or multiplication-
+determinant witness, or prove that the presentation is a field. General monic
+quotient algebras and companion matrices remain suitable representations.
+There is no reason to require a splitting into Gaussian-rational roots.
+
+The alternative is a specifically stated elimination theorem. It may use
+finite supplied witnesses and internal existential reasoning to establish the
+same signed terminal inequality without exporting a canonical coefficient
+field or global multiplier. This is a valid reduction of scope only when its
+proof removes the all-embedding premise and retains the required coefficients
+of the main amount, local gains and error unit. Giving an opaque record a
+field named \code{heightCorrect} would leave that premise unchanged.
+
+The acceptance test for either route is an object derivation at the
+\emph{actual} source parameters that can feed
+\code{TerminalLongFormBudget.lower_volume_of_height_and_index}. It must
+produce the required sharp height input, not merely positivity of some
+unrelated determinant. The current lower-volume theorem remains a consumer
+of that input.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalLongFormBudget.lean}{20}{64}
+
+\paragraph{One global scalar, with complete local support.}
+The product-formula computation must concern one presented scalar, or several
+scalars placed in one justified common extension with exact norm identities.
+Local certificates with independently chosen multipliers cannot be multiplied
+as if they concerned the same global object. The finite support proof must
+cover omitted places and preserve the source's gain signs, denominator
+contributions, and valuation normalizations. Use exact norm identities to
+account for residue degrees and any ramification normalization, rather than
+guessing a uniform weight for every listed local factor.
+
+The source's rational product formula is already explicitly finite: a cutoff
+beyond the rational numerator and denominator covers all contributing primes.
+This gives the final arithmetic model once the scalar and its norm have been
+identified. It does not produce the earlier scalar or a bound on its degree.
+Likewise, \code{exists_isRegularFamily} supplies twists for every
+prime--isomorphism pair; restricting that family to finite support is useful
+only after proving that the restriction suffices for the same global norm and
+the same determinant chain.
+\src{grh/Lean/grh/src/New/Reduction/Lattices/Heights.lean}{47}{65}
+\src{grh/Lean/grh/src/New/Congruences/FitTwistsExist.lean}{517}{535}
+\src{grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean}{86}{128}
+
+\subsection{Use the exact finite source helpers, with their present strength}
+\label{sec:finite-source-helpers}
+
+Several later standalone source modules already isolate mathematical
+interfaces better suited to finite reconstruction. Their conclusions are
+ordinary Lean results, and some still use abstract finite types, complex
+coefficients or local integral rings. They are specifications and reusable
+source lemmas, not automatically \code{Prf PRAAx} derivations.
+
+\paragraph{Support and an integer exponent cap.}
+The module \code{ProjectedIndexArithmetic} proves
+\code{New.Data.mem_indexCertificatePrimes_iff_bounded}, which
+characterizes the original support by the level prime and an explicit
+off-level test. The latter retains primality, the cutoff
+$p<\code{natX}_1$, the nonsplit character value, the two failed divisibility
+tests $m\nmid p-1$ and $m\nmid p+1$, and the odd-order condition on
+$-p$ modulo $q_0$. The same module proves that the bounded scan
+$p<N_{\rm level}+1+\code{natX}_1$ contains the entire support. The symbol
+$N_{\rm level}$ here is the source level prime, not the report cutoff $N$.
+\src{grh/Lean/grh/src/New/Reduction/ProjectedIndexArithmetic.lean}{20}{42}
+\src{grh/Lean/grh/src/New/Reduction/ProjectedIndexArithmetic.lean}{83}{101}
+
+\code{EffectiveProjectedIndex} replaces the real-logarithm floor by the
+natural cap
+\[
+ B=f a\,\dim(\mathrm{Source})
+      \bigl(\lfloor\log_2\code{natB}\rfloor+1\bigr)^2,
+ \qquad
+ e(p)=\begin{cases}
+ mf\,\code{natB}\,\dim(\mathrm{Source}),&p=N_{\rm level},\\
+ \lfloor B/p\rfloor,&p\ne N_{\rm level}.
+ \end{cases}
+\]
+It proves domination of the original exponent and pays the logarithm of
+$\prod p^{e(p)}$ within the original source-dimension error budget. Thus a
+finite port should implement this precise natural expression and its source
+identification; it need not implement a new exact floor of a real logarithm.
+The cardinalities and dimensions must still be tied to their actual coded
+families.
+\src{grh/Lean/grh/src/New/Reduction/EffectiveProjectedIndex.lean}{24}{34}
+\src{grh/Lean/grh/src/New/Reduction/EffectiveProjectedIndex.lean}{56}{67}
+\src{grh/Lean/grh/src/New/Reduction/EffectiveProjectedIndex.lean}{90}{114}
+
+\paragraph{The carrying matrix and the omitted-prime theorem.}
+\code{ProjectedIndexCertificate} retains the actual local matrix $u$ acting
+on the original projected source columns, its determinant divisibility
+$\det u\mid p^e$, and its exact target-lattice membership conclusion with the
+rounded gain. \code{FiniteTargetIndex} proves that outside the support the
+identity matrix satisfies the same scaled integrality condition, then
+assembles the local certificates into the target index bound.
+\src{grh/Lean/grh/src/New/Reduction/ProjectedIndexCertificate.lean}{22}{32}
+\src{grh/Lean/grh/src/New/Reduction/FiniteTargetIndex.lean}{19}{44}
+
+These helpers do not yet reduce all local data to a finite numerical table:
+their local certificate hypothesis still ranges over every isomorphism above
+a supported rational prime, with entries in \code{ι.integers}. The remaining
+port must give exact coefficient codes and a proved reduction to the finite
+local information needed by the norm certificate. Floating-point or rational
+approximation of a complex matrix cannot replace exact divisibility.
+
+\paragraph{Coordinates of the actual source forms.}
+\code{ThetaCoordinateExpansion} expresses the lifted projected source
+coordinates as finite sums at the original class representatives.
+\code{ThetaKernelExpansion} further expands the actual weak chain into
+finite class paths and translation support while retaining the branching
+matrix and normalization scalar. These equalities are the appropriate
+starting points for source readback; an abstract isomorphic vector space
+would still require a normalization bridge. The internal port needs bounded
+enumerations, coefficient encodings, complete quotient readbacks and
+denominator bounds for these actual sums.
+\src{grh/Lean/grh/src/New/Reduction/ThetaCoordinateExpansion.lean}{27}{45}
+\src{grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean}{23}{47}
+\src{grh/Lean/grh/src/New/Reduction/ThetaKernelExpansion.lean}{49}{59}
+
+All six modules just named are outside the lexical module-import closure of
+the inspected standalone \code{Main}. Their use in the plan therefore adds
+explicit standalone build targets; a successful build of \code{Main} alone
+does not validate these later helpers. Keep this module-level coverage check
+separate from a declaration-level axiom audit and from compilation of their
+future object-theory counterparts.
+
+\subsection{Keep existence scope and conductor uniformity explicit}
+\label{sec:existence-conductor-scope}
+
+\paragraph{An internal existential need not be a global selector.}
+iPRA's first-order language permits quantified conclusions. Its restriction
+is that the formula used by the induction axiom is quantifier-free. The
+deduction relation already has existential introduction and elimination;
+the latter permits a witness to be used under its specification and removed
+when the conclusion no longer depends on it.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/PR.lean}{87}{101}
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Deduction.lean}{48}{57}
+
+Accordingly, every \emph{executed bounded search} needs a PR bound and a
+uniform success proof. This does not imply that every existential statement
+must first acquire a canonical PR witness function. A genuinely internal
+existence derivation may suffice, with the witness kept in its legitimate
+scope. The compiler's \code{sealProducer} operation makes the associated
+obligation explicit: a residual depending on the witness is exported as a
+universally quantified implication from its specification. Sealing the scope
+does not discharge that residual. Nor does a host Lean existence theorem
+become an internal existence derivation merely because the desired witness
+is finite.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/FiberCompiler.lean}{130}{153}
+
+\paragraph{The prime tower is uniform in its exponent, not automatically its base.}
+The source prime-window theorem fixes $M,A$ with $4\mid M$ and then proves,
+for sufficiently large $W$, prime existence uniformly over exponents $k>1$
+and windows satisfying $M^k\le W^A$ and $W\le U\le W^A$. Its real-character
+reduction to modulus $M^2$ removes dependence on the tower exponent from the
+near-one obstruction. The proof still takes a common neighborhood over the
+finite character family modulo the \emph{fixed} base square.
+\src{grh/Lean/grh/src/Lib/Analytic/Primes.lean}{85}{126}
+\src{grh/Lean/grh/src/Lib/Analytic/Primes.lean}{129}{166}
+\src{grh/Lean/grh/src/Lib/Analytic/Primes.lean}{377}{399}
+
+The internal source application may have a base determined by a free object
+conductor. Thus the external quantifier pattern
+$\forall M,A\;\exists W_0\;\forall W\ge W_0\cdots$ does not by itself provide
+a PR threshold $W_0(M,A)$ or an iPRA derivation of that existence statement.
+The principal-level work package must supply one of those legitimate forms,
+with every near-one margin and finite-character bound tracked uniformly in
+the actual base. If an internal existential threshold suffices for the later
+contradiction, it may remain scoped there; if the literal prime-window scan
+reads a computed bound, its numerical adequacy must be proved.
+
+The direct consumer is the displayed \code{allAvailable} premise in
+\code{principal_norm_at_cofinal_base}, for its computed progression modulus,
+cofinal base, window width and class count. Discharge that exact premise
+without using the unfinished GRH estimate. The separate good quadratic-twist
+theorem used for zero exclusion has its own density and coverage obligations
+and cannot be substituted for this principal-level supply theorem.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel.lean}{137}{151}

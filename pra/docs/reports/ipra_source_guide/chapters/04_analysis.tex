@@ -1,0 +1,347 @@
+\section{How analysis becomes first-order arithmetic}
+\label{sec:analytic-representation}
+
+The analysis library is best understood as a theory of explicitly represented values and certified finite computations. Its mathematical vocabulary includes Gamma functions, logarithms, complex polynomials, integral approximations, and asymptotic estimates. Its object language nevertheless continues to speak about natural numbers, primitive-recursive function symbols, and first-order formulas. The connection is made by coding rational data, constructing observation programs, and proving arithmetic contracts for their observations. This organization explains both the considerable power of the library and the large number of small modules needed to support apparently familiar theorems. The topic organization is documented in the Analysis directory guide.\isrc{Analysis/README.md}{1}
+
+An analytic theorem usually has several layers. A finite calculation establishes a denominator-cleared identity or inequality. A primitive-recursive program implements the required observations, finite sums, or searches. A regularity theorem supplies an explicit accuracy contract. A comparison theorem transports that contract to another presentation. Finally, a closed object sentence states the desired implication for the numerical data and observation precisions. In the strongest completed applications, the construction is tied throughout to the actual programs, including their normalization and decoding operations. The concrete monic factorization endpoint and the literal Bohr--Mollerup uniqueness endpoint are especially clear examples.\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicApplications.lean}{5}\isrc{Analysis/Gamma/BohrMollerup/GaussianBohrMollerupLiteralUniqueness.lean}{5}
+
+\subsection{Programs, data, and the location of quantifiers}
+
+A typical observation program has Lean type \code{PR 2}. One argument is a requested precision and the other is numerical data describing the represented object. The program is fixed at the metalevel, while its data and precision can be terms containing object-language variables. Thus a theorem parameterized by \code{f : PR 2} is a family of iPRA proofs, one for each such program. It is not a first-order sentence quantifying over arbitrary functions. This distinction remains useful even when the parameterized theorem has a closed object conclusion: the formula it returns is closed after the program has been selected. The definitions of \code{pointCN}, \code{crossEquivalent}, and the Bohr--Mollerup \code{Presentation} display this separation directly.\isrc{Analysis/Geometry/Distances/GaussianEuclideanDistanceName.lean}{36}\isrc{Analysis/Names/Arithmetic/GaussianNameEquivalence.lean}{32}\isrc{Analysis/Gamma/BohrMollerup/GaussianBohrMollerupPresentation.lean}{31}
+
+A second distinction concerns numerical parameters. In a theorem written with \code{m : Nat}, the order or dimension is a Lean parameter. In a theorem written with \code{m : PTm n}, it is an object term, and therefore can be a variable of the arithmetic formula. Both forms are valuable. The all-order Stirling development supplies a proof family for each externally fixed expansion order. The concrete monic factorization theorem takes the degree as an object term. These should not be described as having the same kind of uniformity.\isrc{Analysis/Stirling/AllOrders/ImproperBounds/SignedRemainder/GaussianStirlingAllOrderSignedBounds.lean}{37}\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicApplications.lean}{113}
+
+A third distinction concerns the kind of theorem being proved. A conclusion of the form \code{Gamma |- [PRAAx] phi}, in the library's notation, is an object derivation. A conclusion about Lean's ordinary natural numbers, real numbers, complex numbers, or topological convergence is a metatheorem or interpretation theorem. Both are checked by Lean, but only the former directly certifies iPRA derivability. The GRH development uses both kinds, so this classification is essential when reading its results.\isrc{AnalyticNumberTheory/GRH/Primes/Progressions/LiteralRatioBudget.lean}{5}\isrc{AnalyticNumberTheory/GRH/Primes/Bounds/RootWeightReading.lean}{6}
+
+\subsection{Exact rational and Gaussian arithmetic}
+
+Gaussian rationals are represented by two canonical scalar rational codes. The real and imaginary components can have independently reduced denominators. The implementation computes addition, negation, multiplication, and normalization on these codes; it does not simply introduce an abstract field and assume that an evaluator agrees with it. The metric layer explicitly relates the normalized operations to their denominator-cleared integer meanings.\isrc{Analysis/RationalArithmetic/Distances/GaussianRationalMetric.lean}{5}
+
+For a Gaussian-rational code \(z\), the program \code{qnormSq} computes the sum of the squares of its two scalar components. The formula \code{bounded z A B} compares this value with the normalized rational \((A/B)^2\). Under the positive-denominator guards, its intended reading is
+\[
+ |z|\leq \frac{A}{B}.
+\]
+The definition \code{distanceBounded z w A B} applies the same comparison to the actual computed difference \code{qsub z w}. This use of squared norms avoids introducing a real square-root operation merely to state the fundamental error bounds.\isrc{Analysis/RationalArithmetic/Distances/GaussianRationalMetric.lean}{36}
+
+The representation proofs are substantial. A normalized output denominator can differ from the denominators of either input. The comparison-to-cleared direction must show that the actual normalization preserves the rational value, multiply by the decoded positive denominators, and cancel only factors whose positivity has been established. The converse reconstructs a rational-order derivation from the cleared inequality and the representation facts. As a result, later analytic modules can pass between readable rational inequalities and integer certificates without treating the passage as an unproved convention.\isrc{Analysis/RationalArithmetic/Distances/GaussianRationalMetric.lean}{96}\isrc{Analysis/RationalArithmetic/Distances/GaussianRationalMetric.lean}{110}
+
+This practice is visible across the library: an expression can be normalized for computation, expanded into numerator and denominator data for an estimate, and transported back to the original expression. Retaining the identity of the original program is a recurring concern. A proof about some convenient rational approximation is not yet a proof about the approximation routine actually returned by a public theorem.
+
+\subsection{Regular names and equality of represented values}
+
+A regular name gives a rational observation at every precision. The Gaussian contract \code{pointCN point x} states, in the object language, that observations at precisions \(s,t\) have distance at most
+\[
+ 2^{-s}+2^{-t}.
+\]
+The two precisions are universally quantified in the object formula. Their dyadic denominators are represented by primitive-recursive power terms, and the comparison is expressed by the finite squared-norm predicate just described.\isrc{Analysis/Geometry/Distances/GaussianEuclideanDistanceName.lean}{36}
+
+The library distinguishes two ways to compare names. The diagonal relation compares the two programs at the same precision \(m\), with tolerance \(2\cdot2^{-m}\). The cross relation compares them at independent precisions \(s,t\), with tolerance \(2^{-s}+2^{-t}\). Regularity lets the library upgrade diagonal comparison to cross comparison. This is necessary when one construction requires extra guard bits, another uses a different truncation cutoff, and a third has been normalized or rescaled. An analytic identity should remain meaningful after those choices differ.\isrc{Analysis/Names/Arithmetic/GaussianNameEquivalence.lean}{32}\isrc{Analysis/Names/Arithmetic/GaussianNameEquivalence.lean}{125}
+
+The equality being established is therefore equality of represented values. It generally does not mean that the program codes are equal, that the data encodings are equal, or that the finite samples coincide. The equivalence laws, their transitivity, and transport of the zero predicate are themselves proved in the object calculus. Their closed forms provide reusable interfaces to later function identities and root tests.\isrc{Analysis/Names/Arithmetic/GaussianNameEquivalence.lean}{195}\isrc{Analysis/Names/Arithmetic/GaussianNameEquivalence.lean}{258}
+
+\subsection{Replacing limiting arguments by finite precision arguments}
+
+A recurring proof pattern removes an arbitrarily small error from a fixed rational comparison. Suppose a rational inequality fails. After clearing denominators, the failure has a positive integral gap. A sufficiently large dyadic denominator then makes the proposed slack smaller than that gap, contradicting an available estimate. The elementary version \code{archimedean_le} says that
+\[
+ D<P,\qquad Pa\leq Pb+D
+ \quad\Longrightarrow\quad a\leq b.
+\]
+It is an ordinary iPRA derivation about natural terms. This is the arithmetic core of several arguments that a conventional presentation would express by taking a limit.\isrc{Probability/RegularNames.lean}{32}
+
+A different but related pattern constructs the required precision in advance. If a finite operation has error bounded by a Lipschitz term plus two evaluation errors, and its Lipschitz constant is at most \(2^h\), then the schedule
+\[
+ y_k=F_{k+2}(x_{k+h+2})
+\]
+leaves enough budget to prove regularity of the output. The simple finite form appears in \code{extend_regular}. Large analysis modules repeat this idea with more detailed schedules: a finite head, an infinite-tail surrogate, denominator growth, rounding, and input perturbation each receive an explicit allowance.\isrc{Probability/RegularNames.lean}{42}
+
+This account also explains the role of domain hypotheses. Inversion needs a quantitative separation from zero, not merely an informal assertion that a value is nonzero. Gamma evaluation on a disk needs bounds and pole guards. A logarithm chart needs an admissible domain and an accuracy schedule. Such hypotheses are useful mathematical information: they supply exactly the finite resources needed to compute the next observations. The Gamma reciprocal construction illustrates this dependence through its actual computed reciprocal height and bounded inverse.\isrc{Analysis/Gamma/FunctionalEquations/ReciprocalGamma/GaussianGammaReciprocalInverse.lean}{109}\isrc{Analysis/Gamma/FunctionalEquations/ReciprocalGamma/GaussianGammaReciprocalInverse.lean}{207}
+
+\section{Analytic number theory and explicit arithmetic asymptotics}
+\label{sec:analytic-number-theory-results}
+
+The analytic-number-theory library contains several kinds of achievement. Elementary congruences and arithmetic-function identities are proved directly. Finite sums and products support quantitative growth theorems. A large elementary chain yields an explicit arithmetic prime number theorem. Separately, the Riemann and GRH developments encode target sentences, establish equivalences and reductions, and formalize substantial portions of their proposed analytic proof infrastructure. These categories should remain distinct when listing the main results.\rsrc{pra/Derivations/NUMBER-THEORY-CLAIMS.md}{117}\rsrc{pra/Derivations/GRH-CLAIMS.md}{1}
+
+\subsection{The arithmetic prime number theorem}
+
+One of the clearest major endpoints is \code{FinalPNT.arith_pnt}. Put
+\[
+ F(n)=(n^2)!,\qquad
+ A(n)=\sum_{j=n+1}^{n^2}\frac{F(n)}j,
+ \qquad
+ \operatorname{dist}(a,b)=(a\mathbin{\dot{-}}b)+(b\mathbin{\dot{-}}a).
+\]
+All quotients in \(A(n)\) are exact because of the factorial denominator. The prime count is an actual primitive-recursive count based on the verified primality test. The theorem derives
+\[
+ k\geq1\ \wedge\ n\geq N(k)
+ \quad\Longrightarrow\quad
+ k\operatorname{dist}\bigl(\pi(n)A(n),nF(n)\bigr)\leq nF(n)
+\]
+for object terms \(k,n\). Its hypotheses and conclusion are arithmetic formulas, and its proof returns an iPRA derivation.\isrc{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean}{44}\isrc{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean}{105}
+
+The conventional reading is transparent after division by the positive factorial:
+\[
+ \left|\pi(n)\bigl(H_{n^2}-H_n\bigr)-n\right|\leq\frac nk.
+\]
+The harmonic difference serves as a rational logarithm approximation. The source therefore presents a quantitative arithmetic version of the prime number theorem, rather than placing an expression involving an actual real logarithm in the object language. This explicit form records the finite information needed to recover the familiar asymptotic reading.\isrc{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean}{6}
+
+The threshold is not an unspecified existential witness. With the auxiliary positive parameter \(q=5k\), it has the form
+\[
+ N(k)=2^{s_J+131137q^3},
+\]
+where the stage index \(J\) and stage exponent \(s_J\) are defined by explicit primitive-recursive operations. In the implementation \code{pk k} is the predecessor of \(5k\), and the other functions are arranged to use its successor. The exact term \code{Nk} is defined before the final proof. The size of this bound is less significant here than its verified arithmetic construction and its uniform role in the theorem.\isrc{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean}{49}
+
+The proof is built through finite divisor convolutions, Selberg symmetry, harmonic estimates, block deficits, contraction, stage advancement, and transitions among Chebyshev-type counting functions. The final module is a short assembly compared with that infrastructure. It invokes a prime-counting modulus at one mesh, changes to the target harmonic mesh, changes the common denominator to \((n^2)!\), and closes the remaining inequalities with verified algebraic certificates. The denominator changes are exact identities; only the mesh change consumes an error allowance.\isrc{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean}{18}\isrc{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/FinalPNT.lean}{95}
+
+\subsubsection{Why the stage induction is legitimate in iPRA}
+
+The important foundational point is not merely that the estimates are finite. A tempting proof would induct on a stage assertion saying that the desired inequality holds for every integer beyond the current threshold. That assertion contains an unbounded universal quantifier and cannot simply be used as a quantifier-free induction formula. The implementation instead fixes an arbitrary final ceiling \(X\). Its stage condition checks only the finite interval between the current threshold and \(X\). The bounded formula is compiled into a Boolean condition, and quantifier-free induction is applied to that condition.\isrc{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/StageInduction.lean}{5}
+
+Concretely, the levels descend from \(4D\) by steps of three, where \(D=2^{20}q^3\), to a prescribed minimum of order \(2^{20}q^2\). The stage exponents are generated by a primitive recursion. At each stage the relevant block inequalities and size conditions are proved, then the bounded stage formula is advanced. Since the ceiling \(X\) was arbitrary, it can ultimately be chosen to include the particular target integer. This realizes the mathematical induction argument without adding induction for an unbounded formula.\isrc{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/StageInduction.lean}{16}\isrc{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/StageInduction.lean}{44}\isrc{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/StageInduction.lean}{106}
+
+This is a useful model for embedding other asymptotic arguments. First identify the finite information required at a chosen target. Then carry that finite information through a primitive-recursive schedule and a bounded predicate. Only after the induction is finished should one recover the desired arbitrary-target statement. The source explicitly identifies this adjustment as part of the proof design.
+
+There is also a useful warning in the nearby files. \code{DyadicModulus} verifies arithmetic conversions involving proposed analytic moduli, but its module comment says that the analytic estimates themselves are not formalized there. The completed \code{FinalPNT.arith_pnt} should therefore be cited by its own precise endpoint rather than conflated with every PNT-related research packet.\isrc{AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicModulus.lean}{5}
+
+\subsection{Divergence of reciprocal primes with an explicit witness}
+
+The reciprocal-prime theorem gives a simpler example of replacing an infinite statement by a finite quantitative one. For every natural \(k\), the library constructs
+\[
+ W(k)=2^{2\cdot4^k}
+\]
+and proves
+\[
+ \sum_{\substack{p\leq W(k)\\p\ \mathrm{prime}}}\frac1p>k.
+\]
+The actual object formula clears the denominator, comparing \code{k * ProdP (Wit k)} with \code{NumP (Wit k)}. The theorem \code{prime_reciprocal_at} is uniform in the object term \(k\), and \code{prime_reciprocal} closes it into an empty-context universal sentence.\isrc{AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDomination.lean}{465}\isrc{AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDomination.lean}{481}
+
+The implementation adapts the mathematical proof instead of mechanically transcribing it. Its source packet uses a factor-vector injection. The Lean construction inducts over primes on a smooth-number part of the harmonic sum. At a single new prime, divisibility separates terms already smooth from multiples of that prime; a verified reindexing of those multiples supplies the crucial inequality. Iteration gives the finite Euler domination estimate.\isrc{AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDomination.lean}{12}\isrc{AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDomination.lean}{360}\isrc{AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDomination.lean}{410}
+
+If the reciprocal-prime sum were at most \(k\), a finite product estimate would bound the harmonic sum by \(4^k\). The explicitly chosen dyadic cutoff has harmonic sum too large for that bound. The concluding proof uses the decidable order of natural terms and a positive factorial cancellation; it does not quantify over an infinite series. The theorem is strong enough to express divergence because it returns a uniform explicit witness for every requested lower bound.\isrc{AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDomination.lean}{434}\isrc{AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/EulerDomination.lean}{457}
+
+\subsection{A catalogue of further number-theory endpoints}
+
+The following results are particularly useful landmarks. Each has an actual object-derivation endpoint; the accompanying qualification describes its formal scope.
+
+\begin{description}
+\item[Fermat's little theorem.]
+The closed theorem \code{Fermat.fermat} states the prime-modulus congruence. The proof proceeds through divisibility of binomial coefficients, the prime-modulus binomial identity, and induction on the base. This is a direct finite algebraic route.\isrc{AnalyticNumberTheory/ModularArithmetic/Fermat.lean}{5}\isrc{AnalyticNumberTheory/ModularArithmetic/Fermat.lean}{160}
+
+\item[Euler's theorem.]
+The closed theorem \code{Euler.euler} gives the usual congruence for a positive modulus and a coprime input. Multiplication by the input permutes the residues with an explicit Bezout inverse; invariance of the finite product and cancellation yield the result.\isrc{AnalyticNumberTheory/ModularArithmetic/Euler.lean}{5}\isrc{AnalyticNumberTheory/ModularArithmetic/Euler.lean}{419}
+
+\item[Totient and M\"obius arithmetic.]
+The prime-power totient formula is a closed universal theorem. M\"obius values are represented by positive and negative indicator parts, and the divisor cancellation identity is derived by splitting off a prime factor and reindexing. This signed-pair representation makes convolution identities arithmetic equalities over naturals.\isrc{AnalyticNumberTheory/ArithmeticFunctions/Totient/Totient.lean}{228}\isrc{AnalyticNumberTheory/ArithmeticFunctions/Mobius/Mobius.lean}{5}\isrc{AnalyticNumberTheory/ArithmeticFunctions/Mobius/Mobius.lean}{476}
+
+\item[The Euclid--Euler characterization of even perfect numbers.]
+The theorem \code{euclid_euler_closed} establishes the characterization, while \code{certified_even_perfect_witness_closed} records the actual selected valuation witness. The forward proof writes the even number using its verified power-of-two valuation and proves that the odd cofactor has the required Mersenne form.\isrc{AnalyticNumberTheory/PerfectNumbers/EvenPerfectConverse.lean}{5}\isrc{AnalyticNumberTheory/PerfectNumbers/EvenPerfectConverse.lean}{137}
+
+\item[Explicit primes in both odd classes modulo four.]
+The selected primes exceed any requested lower bound, with factorial-based upper bounds. The class-one construction uses the least prime factor of \((N!)^2+1\). The class-three construction searches the prime divisors of \(4N!-1\), using a strong-induction argument already reduced to the permitted arithmetic machinery.\isrc{AnalyticNumberTheory/Primes/Elementary/PrimesModFour.lean}{4}\isrc{AnalyticNumberTheory/Primes/Elementary/PrimesModFour.lean}{106}\isrc{AnalyticNumberTheory/Primes/Elementary/PrimesModFour.lean}{301}
+
+\item[Chebyshev bounds.]
+The dyadic estimates have a completely integral presentation. For positive \(K\), the lower and upper results combine to give
+\(2^{K-1}\leq K\pi(2^K)\leq6\cdot2^K\).
+Their arguments use finite prime products, valuations, binomial coefficients, and powers of two.\isrc{AnalyticNumberTheory/Primes/Counting/ChebyshevPi.lean}{172}\isrc{AnalyticNumberTheory/Primes/Counting/ChebyshevUpper.lean}{164}
+
+\item[Legendre's sieve and exact prime counting.]
+The signed M\"obius divisor sum counts integers coprime to a modulus. At the integer square root of the cutoff, the survivors are exactly one and the primes above that square root. The resulting theorem gives the exact prime-counting identity, including the adjustment for the smaller primes.\isrc{AnalyticNumberTheory/Sieve/Counting/LegendreSieve.lean}{123}\isrc{AnalyticNumberTheory/Sieve/Counting/SieveSurvivors.lean}{242}\isrc{AnalyticNumberTheory/Sieve/Counting/SieveSurvivors.lean}{252}
+
+\item[Finite zeta tails.]
+For internal integer exponent \(s\geq2\) and \(M\geq N\geq1\), the theorem \code{zeta_tail_fact} proves the factorial-cleared version of
+\[
+ \sum_{j=N+1}^{M}\frac1{j^s}\leq N^{1-s}-M^{1-s}.
+\]
+A pointwise rational inequality telescopes, while the factorial power proves exactness of the necessary quotients.\isrc{AnalyticNumberTheory/Zeta/ZetaTail.lean}{7}\isrc{AnalyticNumberTheory/Zeta/ZetaTail.lean}{219}
+\end{description}
+
+This catalogue should not be read as completion of every packet named in the same directories. The number-theory source-claim audit records open or partial statements concerning some Euler-product errors, represented zeta constructions, and additional assemblies. Its value is that it distinguishes a derived identity from the broader mathematical programme to which the identity contributes.\rsrc{pra/Derivations/NUMBER-THEORY-CLAIMS.md}{117}
+
+\section{A worked construction: monic approximate factorization}
+\label{sec:monic-factorization}
+
+The polynomial development illustrates the project's transition from a mathematical contract to a verified concrete implementation. The generic descent clock accepts a primitive-recursive step program. It proves that if the step contracts the actual squared residual on canonical rational points, then a computed finite number of iterations yields a point with the requested residual bound. This theorem is genuinely conditional on a local descent contract. A later monic construction proves that contract for a particular program and supplies it to the generic result.\isrc{Analysis/Polynomials/RootFinding/Descent/GaussianDescentClock.lean}{5}\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicRD.lean}{5}
+
+\subsection{The generic finite descent clock}
+
+A step takes the degree, the coefficient-list code, and the current Gaussian-rational point. The actual Horner evaluator computes the polynomial value. Every step output is canonically recoded. The iteration is itself a primitive recursion starting at the coded zero point, with explicit zero and successor equations. The local condition compares the actual squared residual before and after a step. It is not a postulated assertion that an exact root exists.\isrc{Analysis/Polynomials/RootFinding/Descent/GaussianDescentClock.lean}{56}\isrc{Analysis/Polynomials/RootFinding/Descent/GaussianDescentClock.lean}{70}
+
+The global argument maintains a finite decay inequality through the iteration. A primitive-recursive clock is then chosen large enough to make the residual at most the requested rational tolerance. The output predicate \code{result C z e f} states both canonicality of the returned point and the original metric bound \(|P_C(z)|\leq e/f\). Thus the theorem describes the output of the literal computation, including its representation, rather than merely the existence of a point somewhere in a metric completion.\isrc{Analysis/Polynomials/RootFinding/Descent/GaussianDescentClock.lean}{167}\isrc{Analysis/Polynomials/RootFinding/Descent/GaussianDescentClock.lean}{246}\isrc{Analysis/Polynomials/RootFinding/Descent/GaussianDescentClock.lean}{263}
+
+\subsection{Discharging the descent premise}
+
+The monic implementation uses a translated dominant-term displacement. If the residual is already zero, the branch returns zero displacement. Otherwise the constructed positive-residual branch satisfies the required contraction. The theorem \code{monic_rd} combines these branches into the uniform object-language contract for the fixed program. Its closed version has no residual, phase, approximate-root, or descent premise.\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicRD.lean}{29}\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicRD.lean}{60}\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicRD.lean}{80}
+
+This is an important reading habit for the project. An early generic module can still describe a missing input while a later instantiation supplies that input. Conversely, a polished-looking endpoint can remain conditional if no such instantiation exists. Here the later source explicitly supplies \code{GaussianMonicRD.monic_rd} to the generic factorization theorem, so the local descent requirement has been discharged in the concrete monic application.\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicApplications.lean}{81}
+
+\subsection{From one approximate root to a whole approximate product}
+
+Synthetic division removes one returned approximate root at a time. The coefficient error of the final reconstructed product must then be controlled. The implementation does not assume that error recurrence. It proves the genuine one-step error theorem for the actual quotient and root programs, multiplies each stage by a precomputed weight, and runs a backward quantifier-free induction. The terminal constant polynomial has zero error. The prefix products of factors of the form \(2A_j+5\) allocate enough budget for all earlier stages.\isrc{Analysis/Polynomials/RootFinding/Reconstruction/GaussianApproximateFactorization.lean}{5}\isrc{Analysis/Polynomials/RootFinding/Reconstruction/GaussianApproximateFactorization.lean}{36}
+
+The final theorem is strong in a concrete computational sense. For a coded monic polynomial of positive degree \(N\) and a rational tolerance \(0<p/q\leq1\), the returned list has exactly \(N\) entries. The returned product polynomial has \(N+1\) coefficients, and the coefficient \(\ell^1\) norm \(\sum_i (|\operatorname{Re}\Delta c_i|+|\operatorname{Im}\Delta c_i|)\) of its difference from the original polynomial is at most \(p/q\). This is the norm implemented in the coefficient module.\isrc{Analysis/Polynomials/Coefficients/Norms/GaussianCoefficientL1.lean}{5} Separate theorems identify evaluation of that polynomial with the actual product of the returned linear factors. The coefficients, degree, and precision are object-language data.\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicApplications.lean}{70}\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicApplications.lean}{98}
+
+The principal closed results are \code{concrete_monic_approximate_root_closed}, \code{concrete_monic_approximate_factorization_closed}, and \code{concrete_returned_factorization_closed}. The root theorem asserts a small residual; the factorization theorem asserts a small coefficient error for the returned product. Neither should be paraphrased as saying that each rational output is an exact root. Their content is the finite, uniform approximation theorem actually suitable for primitive-recursive arithmetic.\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicApplications.lean}{107}\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicApplications.lean}{113}\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicApplications.lean}{120}
+
+\section{Gamma functions, uniqueness, and Stirling estimates}
+\label{sec:gamma-results}
+
+The special-function development is one of the largest parts of the library. Its implementation starts from finite Euler heads, canonical series tails, rational or Gaussian normalization, and actual exponential observations. It then proves regularity, cofinal convergence, independence from auxiliary radius choices, functional equations, and explicit bounds. The Gamma source audit keeps 62 families of claims in scope and expressly records that the whole packet is unfinished. That status is compatible with many substantial completed endpoints.\rsrc{pra/Derivations/GAMMA-CLAIMS.md}{1}
+
+\subsection{A pole-free Gamma evaluator and its recurrence}
+
+The reciprocal construction is especially instructive. A rational reciprocal of a finite Euler head and an exponential of a canonical exponent supply a bounded inverse on a certified disk. The head-separation bound and the pole guard give an explicit reciprocal height. The actual \code{gammaF} program is then defined by applying the generic reciprocal-name construction to the canonical reciprocal-Gamma program. The results prove regularity, multiplicative inverse identities, and observation bounds on the specified domain.\isrc{Analysis/Gamma/FunctionalEquations/ReciprocalGamma/GaussianGammaReciprocalInverse.lean}{6}\isrc{Analysis/Gamma/FunctionalEquations/ReciprocalGamma/GaussianGammaReciprocalInverse.lean}{207}\isrc{Analysis/Gamma/FunctionalEquations/ReciprocalGamma/GaussianGammaReciprocalInverse.lean}{259}
+
+The next step obtains the familiar shift relation. The original reciprocal-Gamma identity is inverted on the certified pole-free domain. The terminal encoding may have its own disk radius and pole guard, so the proof must transport equality through the separate names and their data. The theorem \code{actual_original_pole_free_Gamma_one_shift_closed} closes this relation at the level of the actual programs.\isrc{Analysis/Gamma/FunctionalEquations/Recurrence/GaussianGammaNativeShiftRecurrence.lean}{6}\isrc{Analysis/Gamma/FunctionalEquations/Recurrence/GaussianGammaNativeShiftRecurrence.lean}{116}
+
+The phrase ``pole-free'' is substantive. An inversion theorem needs quantitative evidence from which an observation precision can be computed. The construction cannot erase a pole guard and treat every code as denoting an admissible nonzero value. Keeping these guards visible is what lets the mathematical identity drive a verified evaluator.
+
+\subsection{Bohr--Mollerup uniqueness, from finite brackets to actual names}
+
+The older \code{BohrMollerupUniqueness} module isolates the finite arithmetic of the uniqueness proof. It proves the iterated recurrence, Bernoulli inequalities, quantitative injectivity of positive powers, and the conversion of a shrinking bracket width into a distance estimate. Its comment explicitly limits its claim: the regular-name interpretation and real-domain corollary are not derived there.\isrc{Analysis/Gamma/BohrMollerup/BohrMollerupUniqueness.lean}{6}
+
+The later literal uniqueness development completes a represented positive-rational comparison. A \code{Presentation} contains a fixed observation program and an argument-data term. The formula \code{laws P} packages normalization, regular real-valued observations, the logarithmic unit-step recurrence, invariance under positive rational rescaling, and convexity. These are object-language premises, not informal properties attached to a Lean structure. The program remains fixed while rational numerators, denominators, and other numerical bounds remain object variables.\isrc{Analysis/Gamma/BohrMollerup/GaussianBohrMollerupPresentation.lean}{31}\isrc{Analysis/Gamma/BohrMollerup/GaussianBohrMollerupPresentation.lean}{39}\isrc{Analysis/Gamma/BohrMollerup/GaussianBohrMollerupPresentation.lean}{69}
+
+Two admissible presentations use the same literal dyadic bracket cutoff,
+\[
+ n=1+B^2\,2^{p+2}.
+\]
+Their difference is bounded by the actual width of the common bracket. The width estimate gives a dyadic error; finite rational slack removal then proves one presentation is at most the other. Reversing the roles and applying the represented-order antisymmetry theorem yields cross-equivalence of the original names. The theorem \code{actual_literal_Bohr_Mollerup_uniqueness_closed} expresses this complete comparison.\isrc{Analysis/Gamma/BohrMollerup/GaussianBohrMollerupLiteralUniqueness.lean}{5}\isrc{Analysis/Gamma/BohrMollerup/GaussianBohrMollerupLiteralUniqueness.lean}{120}
+
+The positive-Gamma corollary begins with a positive candidate program whose logarithm presentation satisfies those laws. The proved uniqueness identifies its logarithm with the native log-Gamma name. The actual exponential operation transports that equality, and the two recovery identities return to the original candidate and Gamma programs. This yields \code{actual_literal_Bohr_Mollerup_positive_gamma_uniqueness_closed}.\isrc{Analysis/Gamma/BohrMollerup/GaussianBohrMollerupLiteralUniqueness.lean}{134}\isrc{Analysis/Gamma/BohrMollerup/GaussianBohrMollerupLiteralUniqueness.lean}{158}
+
+The exact qualification matters. This is a uniqueness theorem for fixed primitive-recursive presentations on the represented positive-rational domain, with explicit regularity, recurrence, rescaling, convexity, and positive-logarithm source conditions. Its strength is that the conclusion compares actual programs. It does not assert unrestricted object quantification over all functions from the positive reals to themselves.
+
+\subsection{Robbins bounds and all-order Stirling control}
+
+The Stirling development distinguishes finite difference identities, telescoping estimates, regular names, the identified constant, and the final remainder bounds. In the Robbins module the finite lower telescope retains a positive margin. Its final rational endpoint tends to zero along the same cofinal sequence used for the original Stirling limit. The identified constant then makes the lower and upper inequalities statements about the original integer remainder. The closed integer endpoint is \code{actual_integer_Robbins_bounds_closed}.\isrc{Analysis/Stirling/Robbins/GaussianStirlingRobbins.lean}{6}\isrc{Analysis/Stirling/Robbins/GaussianStirlingRobbins.lean}{141}\isrc{Analysis/Stirling/Robbins/GaussianStirlingRobbins.lean}{149}
+
+At every fixed expansion order, the all-order development gives a strict two-sided bound for the log-Stirling truncation error. Orient the error by the sign of its first omitted term. The resulting actual name is strictly above zero and strictly below the corresponding oriented term. This sharp statement is the endpoint of \code{GaussianStirlingAllOrderSignedBounds}. Its formula uses represented strict order, the literal truncation error program, and the literal cap.\isrc{Analysis/Stirling/AllOrders/ImproperBounds/SignedRemainder/GaussianStirlingAllOrderSignedBounds.lean}{5}\isrc{Analysis/Stirling/AllOrders/ImproperBounds/SignedRemainder/GaussianStirlingAllOrderSignedBounds.lean}{37}
+
+The order \(m\) in that theorem is external. Each fixed \(m\) produces a closed iPRA derivation uniform in the positive-rational argument and observation data. The next layer computes an integer coefficient bound at a fixed order \(d\), matches the literal correction sum to an actual Horner polynomial, and pays the exponential error to obtain a multiplicative approximation. The theorem \code{actual_all_order_multiplicative_approximation_closed} specifies the original returned approximation and error code under its size guards.\isrc{Analysis/Stirling/AllOrders/Logarithms/GaussianStirlingAllOrderSharpLogRate.lean}{5}\isrc{Analysis/Stirling/AllOrders/Logarithms/GaussianStirlingAllOrderSharpLogRate.lean}{130}\isrc{Analysis/Stirling/AllOrders/Logarithms/GaussianStirlingAllOrderSharpLogRate.lean}{153}
+
+This is a particularly useful example of retaining a classical estimate in a constructive form. The coefficients, parity case, named remainder, normalized quotient, evaluation program, and error budget all meet at the final theorem. The result is not only a symbolic asymptotic expansion but a specification of a finite approximation procedure, for each fixed order.
+
+\subsection{How to read the surrounding special-function catalogue}
+
+The Analysis directory also includes Barnes products and their functional equations, Beta constructions, Euler quadrature and integration by parts, elementary transcendental evaluators, sine products, Taylor coefficients, and explicit continuity or tail estimates. The directory guide makes these families navigable. Their module names should be treated as topics, while the theorem statements identify the actual completed claims.\isrc{Analysis/README.md}{18}
+
+For example, the reflection-transfer module states that an instance of the literal sine-product identification implies the cleared Gamma-sine reflection identity. Its \code{productIdentification} premise is explicit. The quotient version additionally uses the certified reciprocal and apartness information. These are real verified transfer results, but they should not be silently described as an unconditional full reflection theorem merely because the file is named Reflection. One must follow the concrete theorem that supplies the remaining identification, or retain the premise in the stated result.\isrc{Analysis/Gamma/FunctionalEquations/Reflection/GaussianGammaReflectionSineTransfer.lean}{5}\isrc{Analysis/Gamma/FunctionalEquations/Reflection/GaussianGammaReflectionSineTransfer.lean}{40}\isrc{Analysis/Gamma/FunctionalEquations/Reflection/GaussianGammaReflectionQuotient.lean}{114}
+
+\section{Probability as certified finite arithmetic}
+\label{sec:probability-results}
+
+The probability library begins with a finite law whose outcomes \(i<N\) have natural weights \(w_i\). Its total weight and unnormalized expectation are
+\[
+ W=\sum_{i<N}w_i,\qquad E_w(X)=\sum_{i<N}w_iX_i.
+\]
+When \(W>0\), the ordinary expectation is read externally as \(E_w(X)/W\). The object theorems retain the common denominator and state cross-multiplied identities. This immediately accommodates linearity, monotonicity, normalization of indicators, and basic inequalities without introducing a measure space inside the object theory.\isrc{Probability/Expectation.lean}{5}\isrc{Probability/Expectation.lean}{45}
+
+\subsection{A small complete example: Markov's inequality}
+
+For natural observations, the threshold indicator is an actual arithmetic term,
+\[
+ [X\geq a]=1\mathbin{\dot{-}}(a\mathbin{\dot{-}}X).
+\]
+The library proves its two cases using the decidable order on natural terms. If \(X<a\), the indicator is zero. If \(a\leq X\), it is one. Either way,
+\[
+ aw[X\geq a]\leq wX.
+\]
+Summing the pointwise inequality produces \code{markov}. Replacing \(X\) by a squared deviation gives the power-Markov form \code{chebyshev}. The pointwise case split, finite summation, and algebraic readback all produce ordinary object derivations.\isrc{Probability/Expectation.lean}{98}\isrc{Probability/Expectation.lean}{112}\isrc{Probability/Expectation.lean}{140}
+
+This example reveals the general embedding method without the notation of a larger application. The event becomes a Boolean term. The random variable becomes a syntactic body. Expectation becomes a bounded sum. The proof of the inequality uses already-derived arithmetic order and sum rules. The mathematical interpretation is recovered by dividing by a proved positive total weight outside the displayed object formula.
+
+\subsection{The weak law and Monte Carlo moments}
+
+The product-law modules code \(r\)-tuples of outcomes as bounded natural numbers and compute their weights and sample sums by primitive recursion. Let
+\[
+ S=\sum_iw_iX_i,\quad Q=\sum_iw_iX_i^2,\quad T=W^r,
+ \quad D=|WS_r-rS|.
+\]
+The theorem \code{weak_law} derives the denominator-cleared inequality
+\[
+ C^2\sum_t P_r(t)[D(t)\geq C]+rTS^2\leq rTWQ.
+\]
+For positive sample size and threshold, its familiar reading is the Chebyshev bound for the sample mean. The proof obtains the exact product-law moments, proves the cleared deviation identity, applies the finite Chebyshev theorem, and cancels the positive product mass.\isrc{Probability/WeakLaw.lean}{7}\isrc{Probability/WeakLaw.lean}{154}
+
+The same file proves the Monte Carlo frequency identities for an indicator-valued observable: unbiasedness and the exact variance \(p(1-p)/r\). These are arithmetic identities about the literal finite product law. They do not require a general measure-theoretic theorem about independent random variables as an external axiom.\isrc{Probability/WeakLaw.lean}{13}\isrc{Probability/WeakLaw.lean}{46}
+
+\subsection{Maximal inequalities and finite-horizon strong-law control}
+
+The Kolmogorov chain builds a first-crossing indicator, decomposes a product sample into its past and future blocks, and proves the future increment has zero weighted mean. The crossing condition controls the past square, while independence eliminates the cross term. Reassembling these finite identities yields the maximal inequality with the variance of the sum. The endpoint \code{kolmogorov_variance} states this for the actual iid product law.\isrc{Probability/KolmogorovIid.lean}{6}\isrc{Probability/KolmogorovVariance.lean}{5}\isrc{Probability/KolmogorovVariance.lean}{131}
+
+The dyadic strong-law theorem is then a uniform finite-horizon estimate. For a supplied horizon \(H\), it considers the event that some \(n\) between \(2^K\) and \(H\) has sample-mean deviation at least twice the selected threshold. In the module's cleared scaling, the conclusion is
+\[
+ e^2W^2 2^K\,P_{\mathrm{bad}}
+ \leq (WQ\mathbin{\dot{-}}S^2)W^H.
+\]
+The finite theorem improves the packet's displayed constant four to one. Its proof covers the bad event by dyadic crossing blocks, exchanges the outcome and block sums by finite Fubini, and applies the geometric union bound.\isrc{Probability/DyadicTheorem.lean}{5}\isrc{Probability/DyadicTheorem.lean}{161}
+
+The horizon is an object variable, so this is not a collection of separately checked numerical experiments. It is a uniform bound over every finite horizon. Its exact status nevertheless remains a finite-horizon estimate. A completed almost-sure theorem for arbitrary random variables on a completed probability space would require additional representation and assembly results; it should not be inferred from the title ``strong law'' alone.
+
+\subsection{Bounded optional stopping}
+
+The bounded optional-stopping module proves a finite weighted expectation identity. Its data consist of a natural-valued process, a finite outcome table, and a stopping rule bounded by \(N\). It assumes the martingale identity restricted to the stopping event at each \(j<N\). Measurability enters through this explicit hypothesis, which can be supplied from the conditional-averaging development.\isrc{Probability/OptionalStopping.lean}{5}\isrc{Probability/OptionalStopping.lean}{254}
+
+The proof starts with the stopped telescoping identity. An invariant at \(\min(N,\tau)\) avoids any unbounded stopping argument. Terms with opposite signs are placed on opposite sides, making the identity an equality between natural sums. After summation over outcomes, finite Fubini exchanges the time and outcome indices. The restricted martingale hypotheses identify the two double sums, leaving the expectation at the stopping time equal to the initial expectation. This is an unusually readable example of how a familiar probabilistic proof can be retained almost intact after its objects are made finite and explicit.\isrc{Probability/OptionalStopping.lean}{16}\isrc{Probability/OptionalStopping.lean}{173}\isrc{Probability/OptionalStopping.lean}{254}
+
+\subsection{Effective convergence and the boundary of completed probability}
+
+The dominated-convergence module formalizes the quantitative arithmetic of a standard truncation proof. It assumes a dominating table, an integrability-tail bound, and a convergence-in-probability bound. The threshold contribution, the rare-event contribution, and the large-value tail are allocated fractions of the desired error. The theorem \code{dct_modulus} is uniform in the chosen cutoffs and proves an explicit \(L^1\) error estimate for all indices beyond the supplied stage. Selecting those stages from primitive-recursive moduli is described as metalevel composition.\isrc{Probability/DominatedConvergence.lean}{5}\isrc{Probability/DominatedConvergence.lean}{74}
+
+Other modules prove the finite estimates needed to extend expectation to names. The inequality \(|I(x)-I(y)|\leq I|x-y|\) transports regularity, and bounded Lipschitz tests are controlled by a capped metric. The conditional-averaging module proves finite tower and contraction laws. The martingale-rate module gives the block-cleared form of \(\|CX-X\|_1\leq2\|X-x\|_1\) for a coarse-measurable approximation \(x\). These are the finite ingredients of a represented probability theory.\isrc{Probability/RepresentedExpectation.lean}{5}\isrc{Probability/RepresentedExpectation.lean}{39}\isrc{Probability/MartingaleRate.lean}{5}\isrc{Probability/MartingaleRate.lean}{58}
+
+The progress ledger identifies additional assemblies still required, including some completed-name order and linearity results, passage of the martingale estimate to names, and parts of the coherent realization and distribution programme. Likewise, \code{BinomialLaw} is linked to a central-limit packet but proves finite moments; it expressly says that Berry--Esseen bounds and local theorems are not formalized. The appropriate main-results list therefore includes the actual moments, weak law, maximal inequality, finite-horizon dyadic estimate, bounded stopping theorem, and effective convergence estimates, without claiming a completed general central limit theorem.\rsrc{pra/Derivations/PROGRESS.md}{1328}\isrc{Probability/BinomialLaw.lean}{7}
+
+\section{The GRH programme: target, reductions, and remaining premise}
+\label{sec:grh-current-boundary}
+
+The GRH directory is a major research programme inside the project. It contains both object-level arithmetic derivations and Lean theorems interpreting concrete programs in ordinary analysis. Its status is most accurately described through the literal target sentence and the types of its strongest receiver theorems. The top of the GRH ledger describes an early progression-bound reduction; the source now contains later, more refined report-based reductions. Those refinements are significant, but they still take a uniform remaining premise.\rsrc{pra/Derivations/GRH-CLAIMS.md}{28}\isrc{AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{539}
+
+\subsection{The sentence actually being targeted}
+
+\code{RiemannIPRA.GRH} is a closed arithmetic formula. The construction first compiles a prime product, its binary logarithm, a dyadic difference, an explicit allowance, and a truncated excess. The GRH sentence universally quantifies a degree offset and a starting offset and asserts that this excess is zero with the other input fields fixed. With \(m=d+1\) and \(n=t+100\), its intended numerical form compares the square of a dyadic binary-log gap with \(n\) times the square of the allowance. Every operation is implemented by a primitive-recursive program.\isrc{AnalyticNumberTheory/Riemann/Hypotheses.lean}{15}\isrc{AnalyticNumberTheory/Riemann/Hypotheses.lean}{33}
+
+The standard-reading theorem identifies the meaning of this exact compiled formula in the natural-number model. Its own module comment explicitly says that it does not interpret complex analysis or choose zeros. The theorem \code{grh_reading} is therefore a precise arithmetical readback result, not by itself an equivalence with an arbitrary familiar complex-analytic formulation of Dirichlet GRH. Such a connection requires the separate mathematical identifications relevant to the chosen criterion.\isrc{AnalyticNumberTheory/Riemann/StandardReading.lean}{9}\isrc{AnalyticNumberTheory/Riemann/StandardReading.lean}{61}
+
+The library also derives specialization implications \(\mathrm{ERH}\Rightarrow\mathrm{GRH}\Rightarrow\mathrm{RH}\), and equivalences between the arithmetic sentences and their no-counterexample forms. Those are useful formal results about the chosen sentences. An equivalence to a no-counterexample formula should not be mistaken for a proof that no counterexample exists.\isrc{AnalyticNumberTheory/Riemann/Hypotheses.lean}{46}\isrc{AnalyticNumberTheory/Riemann/RiemannIPRA.lean}{27}
+
+\subsection{The arithmetic reduction already achieved}
+
+The compiler's finite aggregates and tests are related to the reusable arithmetic library. Polynomial coefficient words are decoded, monic division is implemented, finite-field factor budgets are derived, and the resulting degree estimates bound the compiled prime product. Elementary ranges are discharged by product and sieve estimates. Higher prime-power layers are bounded and assigned explicit allowances. The remaining differences can then be expressed through canonical dyadic or harmonic weighted tables. These transformations retain the literal target program rather than replacing it with an unspecified idealization.\rsrc{pra/Derivations/GRH-CLAIMS.md}{30}\rsrc{pra/Derivations/GRH-CLAIMS.md}{2707}
+
+The simple progression-bound receiver is already mathematically informative. It shows how suitable forward and backward estimates for prime products in residue classes would imply the final arithmetic sentence. Later receivers refine the task to small-divisor harmonic comparisons and then to acceptance of concrete principal and nonprincipal reports at two cutoffs. Each successful reduction removes an interface mismatch: floors, higher layers, divisor weights, truncation, or observation error.\isrc{AnalyticNumberTheory/GRH/Primes/Progressions/LiteralRatioBudget.lean}{163}\isrc{AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronReportEndpoint.lean}{120}\isrc{AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{79}
+
+The analytic infrastructure behind those reports is extensive. It includes character tables and phases, rational-root weights, Taylor coefficient programs, counted polynomial disks, explicit grids, contour comparisons, finite Mercator sums, Poisson and Harnack estimates, principal corrections, and retained nonprincipal rows. The relevant formal claim is always determined by the theorem signature. Some results provide actual iPRA inequalities or acceptance bits; others explain the standard analytic meaning of the samplers or prove standard-model estimates. The obligation ledger records both kinds and the remaining transitions.\rsrc{pra/Derivations/GRH-CLAIMS.md}{69}\rsrc{pra/Derivations/GRH-CLAIMS.md}{2707}
+
+\subsection{Standard-model interpretation is a separate contribution}
+
+\code{RootWeightReading} offers a clear example. It proves that the exact natural-number evaluation of the root-weight term encloses a real power and that the corresponding rounded sums converge to a Dirichlet \(L\)-function under the stated hypotheses. These are Lean theorems involving ordinary real or complex analysis. Their purpose is to identify what the actual arithmetic program computes.\isrc{AnalyticNumberTheory/GRH/Primes/Bounds/RootWeightReading.lean}{6}\isrc{AnalyticNumberTheory/GRH/Primes/Bounds/RootWeightReading.lean}{68}\isrc{AnalyticNumberTheory/GRH/Primes/Bounds/RootWeightReading.lean}{178}
+
+Similarly, \code{QuarticTableReading.standardSample_tendsto_LFunction_positive} identifies the actual normalized quartic sampler with the standard \(L\)-function on the positive real axis, including the conditionally convergent range under its prime-modulus and positivity hypotheses. This is a substantial interpretation theorem. It is not a term of \code{Prf PRAAx} asserting the corresponding unbounded analytic statement.\isrc{AnalyticNumberTheory/GRH/Evaluators/Quartic/QuarticTableReading.lean}{8}\isrc{AnalyticNumberTheory/GRH/Evaluators/Quartic/QuarticTableReading.lean}{160}
+
+A soundness theorem runs from an object derivation to truth in a model. It does not run backward from arbitrary standard-model truth to object provability. The distinction matters whenever semantic estimates are used to motivate the remaining arithmetic certificate obligations. Proving that an evaluated program has a desired property at every supplied standard numeral is also not automatically the same as constructing one uniform open iPRA derivation that establishes the property for its free variables.
+
+\subsection{The strongest inspected report receiver remains conditional}
+
+At the first report level, \code{acceptedReports N q} conjoins two principal clearance bits and two retained nonprincipal report-acceptance predicates, one pair at each cutoff. The theorem \code{grh_of_shifted_report_certificates} takes an iPRA derivation establishing these reports uniformly for every eligible small divisor in the large analytic range. It then returns a closed iPRA derivation of \code{RiemannIPRA.GRH}. The input is a proof in the object calculus, not simply a Lean proposition saying that the reports are true.\isrc{AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{73}
+
+The same file successively narrows the outstanding inputs by using verified right strips, pole collars, real-axis estimates, small-modulus bands, widened ordinate bands, and stronger principal tests. The last inspected theorem is
+\code{grh_of_reports_with_computed_principal}. It takes a derivation with the following schematic shape:
+\[
+ \begin{split}
+ \varnothing\vdash_{\mathrm{iPRA}}\;&
+ (\mathsf{largeRange}\wedge\mathsf{sieveLargeRange})\ \longrightarrow\\
+ &\forall q\,\bigl(q\mid m\longrightarrow q\leq\lfloor\sqrt N\rfloor
+ \longrightarrow\mathsf{Remaining}(N,q)\bigr),
+ \end{split}
+\]
+and returns
+\(\varnothing\vdash_{\mathrm{iPRA}}\text{\code{RiemannIPRA.GRH}}\).
+Here \(\mathsf{Remaining}\) is the literal formula \code{remainingReportInputsWithComputedPrincipal}. It still requires both computed principal report predicates and the two retained nonprincipal predicates outside the widened small-ordinate band.\isrc{AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{539}\isrc{AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{545}
+
+The proof of the receiver uses its supplied argument to derive the required reports and calls the already-verified transfer. It does not construct that argument. This is the precise remaining boundary of the inspected endpoint. The GRH ledger likewise keeps open obligations for uniform acceptance and related analytic inputs. Consequently, the reviewed snapshot supports the claim that a large, increasingly concrete reduction has been formalized inside iPRA; it does not support the claim that this library already contains an unconditional iPRA proof of the target GRH sentence.\rsrc{pra/Derivations/GRH-CLAIMS.md}{2707}
+
+\subsection{What this teaches about the project's method}
+
+The most useful comparison is with monic factorization. In both developments, a generic receiver consumes a mathematical contract. The monic factorization chain supplies a concrete program and proves the required contract, allowing a theorem with only the original input guards. The GRH chain has discharged many parts of its report contracts and sharply reduced the remaining work, but the final uniform report premise is still present. Looking at that premise gives a more reliable account of progress than counting modules, reading file titles, or examining the conclusion alone.\isrc{Analysis/Polynomials/RootFinding/Descent/Monic/GaussianMonicApplications.lean}{81}\isrc{AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{545}
+
+Across the completed and incomplete applications, the approach is consistent: identify exact finite data, compile the computation into primitive recursion, establish the arithmetic interface, express finite correctness as an object formula, and assemble its derivation using only the available induction and logic. The major results in this chapter show several successful endpoints of that method. The remaining GRH predicate shows how the same method can make an unfinished research programme unusually precise and reviewable.

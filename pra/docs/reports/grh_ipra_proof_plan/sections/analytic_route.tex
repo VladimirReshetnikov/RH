@@ -1,0 +1,197 @@
+\section{Retaining the quantitative structure of the analytic proof}
+
+The most promising route is to continue the existing finite reconstruction of the source argument, using its exact intermediate inequalities as interfaces. The repository already contains much more than an arithmetic encoding of the final sentence: it has finite versions of the signed cutoff argument, explicit scale selectors, a comparison on one named covolume, and a conditional one-sided prime-remainder estimate. The remaining work is concentrated in producing the original mathematical data and proving that they satisfy these interfaces uniformly. This section distinguishes those existing receivers from the source-specific theorems needed to instantiate them.
+
+The source result has a definite scope. The analytic development treats Dirichlet $L$-functions for every positive modulus and every Dirichlet character, including imprimitive characters. Its half-plane statement excludes the principal-character pole at $s=1$; its critical-strip statement concerns zeros with $0<\operatorname{Re}s<1$. It does not claim the generalized Riemann hypothesis for every automorphic $L$-function. The automorphic and arithmetic-geometric constructions occur inside the proof of the Dirichlet estimate. The precise statements are isolated from the proof in \code{Statements.lean}, and the five final theorems in \code{Main.lean} use \code{New.grh} and reflection or normalization lemmas.\src{grh/Lean/grh/src/Statements.lean}{3}{16}\src{grh/Lean/grh/src/Main.lean}{4}{22}
+
+\subsection{The source reduction and the quantities that must survive translation}
+
+For the source quadratic character $\chi_d$, write the smoothed prime remainder schematically as
+\[
+R_q(x)=
+\sum_{\substack{n\le x\\n\equiv1\pmod q}}
+\Lambda(n)(1-\chi_d(n))\left(\frac1n-\frac1x\right)
+-\frac{\log x}{\varphi(q)}-c_q.
+\]
+Here $c_q$ is the real part at one of the explicitly defined averaged logarithmic derivative. The source definition and its stated interpretation are given together.\src{grh/Lean/grh/src/New/Reduction/Zeros/PrimeError.lean}{43}{65}
+The source central comparison bounds a weighted remainder by
+\begin{equation}
+m\,\mathrm{totalRemainder}\le 11fa(\log b)^4.
+\label{eq:analytic-source-star}
+\end{equation}
+Its exact interpretation in terms of the near and far cutoffs is
+\begin{equation}
+R_q(x)-R_q(x_1)+cR_1(x_1)
+\le 11\varphi(q)c\frac{(\log b)^4}{m},
+\qquad c=\frac{|\Phi_a|}{|\Phi_b|}.
+\label{eq:analytic-signed-far}
+\end{equation}
+The declarations \code{star_inequality} and \code{Data.signed_primeRemainder_bound} implement these two steps. The latter is elementary algebra once the original fields and their cardinality identities have been supplied.\src{grh/Lean/grh/src/New/Reduction/MainInequality.lean}{80}{146}\src{grh/Lean/grh/src/New/Reduction/OneSidedBound.lean}{36}{52}
+
+The order of choices is essential. First choose the near scale and the place data, thereby fixing $c$. Then choose a favorable far cutoff for the signed expression $R_q(x_1)-cR_1(x_1)$. The source theorem \code{eventually_exists_fixed_ratio} explicitly supplies the same place ratio for every far logarithmic cutoff in the allowed window. The subsequent signed-window theorem chooses one of those cutoffs. Choosing the places after observing a favorable cutoff would reverse the quantifiers; separately making each far remainder small would require a stronger estimate.\src{grh/Lean/grh/src/New/Reduction/OneSidedBound.lean}{54}{83}\src{grh/Lean/grh/src/New/Reduction/Zeros/PrimeCutoff.lean}{47}{64}
+
+The determinant argument has three substantive inputs. Theorem A provides short integral source forms and bounds the index of their projected images. Theorem B finds a sufficiently inexpensive family of translates whose images span almost the entire target. Theorem C gives a lower bound for the covolume of independent integral target forms. The source then compares the upper and lower estimates for the \emph{same} lifted family. Its main amount and rounded local gains cancel, while the rank fraction converts a loss of ten units per target dimension into the final constant eleven.\src{grh/Lean/grh/src/New/Reduction/MainInequality.lean}{28}{65}
+
+This is a useful guide to the finite implementation. Generic Hadamard inequalities, rank algorithms, determinant multiplicativity, or product formulas are necessary components, but none individually supplies the missing source comparison. The eventual construction must preserve the exact family, coefficient field, local normalization, and common covolume through both bounds. Otherwise the scalar cancellation cannot be applied, even if every separate estimate is correct.
+
+The source architecture also explains why the one-sided estimate alone is not the whole GRH proof. After obtaining the estimate, \code{New.grh} changes the original modulus to $18480q$, chooses an exponent strictly between $1/2$ and the real part of an alleged zero, applies a separate one-sided zero-exclusion criterion, and removes the finite Euler factors introduced by changing level. The criterion itself first chooses an auxiliary quadratic twist with no zeros in a bounded-height half-strip and then applies a Landau argument to the transformed remainder. Those operations need finite quantitative counterparts as well.\src{grh/Lean/grh/src/New/Reduction/OneSidedBound.lean}{228}{258}\src{grh/Lean/grh/src/New/Reduction/Zeros/Criterion.lean}{37}{91}
+
+\subsection{The shared signed cutoff is already a strong object-level component}
+
+In the analytic source, the favorable-cutoff assertion has the form
+\[
+\forall A\ge A_0\;\forall c\in[0,A^6]\;
+\exists v\in[A,A^2],\qquad
+R_q(e^v)-cR_1(e^v)\le A^{-b}.
+\]
+The threshold is uniform over the permitted coefficients $c$. The general source lemma uses a Gamma kernel of order $b+16$, a positive central mass, and a single polynomial majorant for both tails. Its proof is expressed through analytic germs, differentiated Laplace integrals, and eventual estimates.\src{grh/Lean/grh/src/New/Reduction/Zeros/PrimeCutoff.lean}{48}{64}\src{grh/Lean/grh/src/Lib/Analytic/SignedLaplaceCutoff.lean}{168}{236}
+
+The iPRA development has already replaced a large part of that mechanism by exact finite moments and explicit clocks. A particularly important endpoint is \code{PrimeRemainderPairedIntegerWindow.paired_integer_window}. It receives the two original source predicates, an explicit physical-scale bound, a positive denominator $u$, and the weight inequality
+\[
+c\,q\le u\,a^{12}.
+\]
+It returns an object derivation of \code{integerWindow} at one computed ordinary integer cutoff for both sources. The preliminary theorem \code{integer_window_from_rows} accepts projected chart rows; the final theorem discharges those rows through \code{paired_projected_rows}. A completion plan should therefore reuse this endpoint instead of commissioning another general formalization of the Gamma-window proof.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderPairedIntegerWindow.lean}{135}{223}
+
+The apparent source hypotheses here are concrete arithmetic conditions. The formula \code{PrimeRemainderCenterName.source q d} states $q\ge1$, primality of $d$, oddness of $d$, and $\gcd(q,d)=1$. It is not an assumed GRH estimate or an unnamed analytic nonvanishing certificate. This matters when classifying the current progress: the paired window is substantially more than a generic conditional statement about two unknown functions. It operates on the repository's original configured finite source programs.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCenterName.lean}{30}{33}
+
+The scale architecture is equally significant. \code{SignedGammaPhysicalWindowClock} separates a leading-coefficient cost, which fixes a sufficient physical scale, from an error cost paid by a later fine clock. Its fine clock also includes any independently requested lower bound. This avoids a frequent circularity in finite analytic reconstructions: choosing a physical scale using a coefficient estimate whose own precision budget already depends on the scale that is being chosen. The implementation explicitly says that neither relevant budget uses the coarse denominator, and the theorem proves the cleared payment inequality.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/SignedGammaPhysicalWindowClock.lean}{3}{5}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/SignedGammaPhysicalWindowClock.lean}{17}{69}
+
+The remaining integration obligation is to preserve these choices when constructing the determinant data. The near source, the two far sources, their stored centers, and their smoothing denominators must be the literal ones returned by the paired construction. A comparison established for a separately rounded logarithm or independently chosen far cutoff should be transported by a proved error bound before entering the terminal theorem. Reusing a variable name is not enough to establish that identity.
+
+\subsection{The fixed places and admissible scales have concrete producers}
+
+The current arithmetic code already realizes several source existence arguments by bounded searches. \code{nearRank x} is the least dyadic rank whose square covers $x$. \code{auxiliaryRank x} is the least power of three covering $x^5$. \code{fieldExponent x} has the required relation to the dyadic rank. The theorem \code{admissible_rank_bounds} proves, in the object calculus,
+\[
+x\le m^2\le4x,\qquad x^5\le r\le3x^5,
+\qquad 2^s=m^{22}.
+\]
+These are explicit programs with proved bounds, rather than host-level existential selections.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleRanks.lean}{73}{104}
+
+The Behrend construction likewise has a literal selected place list. \code{selected_place_count} proves its count payment and radix bound; \code{selected_place_member} reads its entries as actual unit markings in the prescribed residue class; \code{selected_places_distinct} proves distinctness. The useful output for the signed window is \code{selected_place_ratio}, which proves positivity of the list length $U$ and an inequality $C\le UW^6$. A separate theorem \code{place_ratio_payment} combines this with a modulus bound to obtain the exact $cq\le ua^{12}$ condition used by the paired window.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Finite/BehrendSelectedOriginalPlaces.lean}{22}{90}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleRanks.lean}{116}{127}
+
+The cofinal wrappers retain the actual list and its count as \code{fixedPlaces} and \code{totalPlaceCount}; the sparsity wrapper applies the original signed prime-ratio condition to that same list. These are the components needed to respect the source's quantifier order. The proposed assembly should freeze their codes before invoking the far-cutoff selector, and should pass those codes unchanged into the source geometry and local divisibility estimates.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPlaces.lean}{32}{88}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPlaceSparsity.lean}{108}{140}
+
+An instructive partial producer is \code{principal_norm_at_cofinal_base}. It already discharges the size, congruence, and norm-construction guards for a principal level on the selected cofinal scales. Its remaining distribution input is visible in the theorem signature:
+\[
+\code{allAvailable}\;Q\;b\;W\;\code{classCount}(\cdots).
+\]
+The subsequent \code{cofinal_window_range} proves that the exact windows lie between explicit integer-power endpoints. Thus the outstanding task is not to find an unspecified prime somewhere in a progression; it is to prove this particular bounded supply statement for the literal windows used by the principal-level constructor.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel.lean}{137}{189}
+
+The analytic source gives a narrower and more suitable route than invoking an undifferentiated effective Siegel--Walfisz theorem. Its \code{exists_prime_modEq_one_log_mem} concerns moduli $M^k$ with fixed $4\mid M$, under a polynomial bound in the logarithmic window scale. Real characters modulo $M^k$ descend to the fixed modulus $M^2$. A fixed-modulus lower bound near one then controls that whole tower; nonreal characters are handled by the zero-free region and Newman's contour method. This fixed-base dependence must remain explicit in the finite theorem.\src{grh/Lean/grh/src/Lib/Analytic/Primes.lean}{4}{25}\src{grh/Lean/grh/src/Lib/Analytic/Primes.lean}{85}{166}\src{grh/Lean/grh/src/Lib/Analytic/Primes.lean}{377}{400}
+
+The proposed next step is to connect the existing real-character, near-one, and nonreal Newman estimates to \code{allAvailable}, with a single primitive recursive threshold covering every requested window index. This proof must remain independent of the GRH endpoint being constructed. Using the desired square-root prime-distribution bound to supply these levels would create a circular dependency.
+
+\subsection{The terminal comparison should be the main integration target}
+
+The natural-number comparison in \code{TerminalSignedComparison} keeps positive and negative parts of the volume and gain separate. In a mathematical notation corresponding to its arguments, the two inputs are
+\begin{align*}
+v_+ +rt+2rg_-&\le v_-+rH+rs+rU+2rg_+ +e_u,\\
+dH+2rg_+ +v_-&\le v_+ +9dU+2rg_- +e_l.
+\end{align*}
+Here $r$ is the number of selected independent columns, $d$ is the target dimension, $H$ is the common main amount, and $U$ is the common loss unit. The theorem cancels the shared quantities and derives $t\le s+11U$ from positivity, $r\le d$, the exact near-full-rank inequality, and the explicit reserve
+\[
+10(e_u+e_l)\le rU.
+\]
+The code proves this entirely through object arithmetic.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalSignedComparison.lean}{19}{83}
+
+A better interface for analytic data is \code{main_inequality_of_named_covolume}. It receives a lower exponential-order bound and an upper exponential-order bound on the same fixed \code{PR 2} name $f$, at the same input $x$, with a common positive denominator $D$. It reflects the order through the signed exponential and feeds the resulting integer inequalities to the preceding comparison. Consequently the implementation need not approximate the logarithm of a possibly small determinant directly. What it must prove is that both estimates concern the same represented scalar.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalNamedCovolumeComparison.lean}{32}{83}
+
+The short side already has useful adapters. \code{short_volume_order_of_class_caps} derives the named upper bound from class-wise original coordinate caps, an integral filling table, a cleared loss inequality, and the source exponent budget. \code{terminal_volumes_of_staged_short_covolume} then combines a staged short-form estimate with a lower estimate on the same named covolume. The latter lower estimate remains an argument of the theorem; this adapter does not make it disappear.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalStagedShortCovolumeComparison.lean}{128}{160}
+
+For the near/far application, the most useful single completion target is the existing formula \code{PrimeRemainderPairedNearBound.terminalComparisons}. It expands the actual selected far cutoff, the original source centers and smoothing denominators, and the cleared near/far quantities. It then conjoins the exact rank fraction, the rounding reserve, and the two volume bounds. The theorem \code{paired_near_bound} combines that formula with the paired integer window. This is a concrete, reviewable boundary for the remaining source construction.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderPairedNearBound.lean}{49}{115}
+
+The recommended milestone is therefore a new uniform producer theorem whose conclusion is this literal \code{terminalComparisons} formula, specialized to the canonical near data and the actual selected far cutoff. Its assumptions should be only the intended arithmetic admissibility guards. A theorem producing an existentially chosen matrix with unspecified volume bounds would leave the central identification unresolved. The producer should expose enough intermediate equations to show that its common determinant is the one used by the source shortness, rank, local index, and height estimates.
+
+\subsection{An early interface audit: two different meanings of rank}
+
+There is a specific assembly issue worth resolving before completing the expensive source producers. The generic theorem \code{paired_near_bound} keeps the selected column count $r$ separate from the target dimension. The later theorem \code{paired_near_power_bound}, however, supplies \code{auxiliaryRank n} in that column-count position. Its signature assumes \code{auxiliaryRank n <= dim}, and its \code{terminalComparisons} hypothesis uses that same value as the first terminal rank. The cofinal wrappers retain this specialization.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderNearPowerBound.lean}{84}{114}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalNearScale.lean}{77}{103}
+
+In the analytic source, the power-of-three quantity of size $x^5$ is the rank of a unitary space. The number of independent selected target forms is a different variable, obtained by choosing a basis of the span of translated images. It is near the dimension of the space of target forms. That target dimension is defined as \code{Module.finrank} of \code{D.targetForms}; the source main inequality does not identify it or its nearly full-rank selected family with the unitary-space rank.\src{grh/Lean/grh/src/New/UpperBound/Objects/Rows.lean}{295}{300}\src{grh/Lean/grh/src/New/Reduction/MainInequality.lean}{89}{110}
+
+This observation is a potential assembly mismatch, not a logical counterexample to the current theorem. A conditional theorem can be correct while imposing a premise that the intended source construction does not naturally satisfy. A different finite model or a specially selected invariant subspace might eventually justify the specialization. No such identification was found in the reviewed route, and it should not be silently assumed.
+
+Restricting to an arbitrary subfamily of the desired size would not by itself settle the issue. The terminal rank fraction still compares that subfamily with the full target dimension, while the lower-volume inequality charges the full target dimension times the main amount. Replacing the target by a smaller invariant subspace could be a mathematical alternative, but would require corresponding restriction theorems for the source projections, translate-count estimate, local index, auxiliary completion, and determinant-chain height. Those are additional proof obligations, not consequences of a finite matrix having a selectable subset of columns. The early audit should decide between a proved specialization of this kind and the generic-rank interface before downstream code depends on either choice.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalSignedComparison.lean}{38}{46}\src{grh/Lean/grh/src/New/Reduction/MainInequality.lean}{127}{144}
+
+The simplest proposed repair is to generalize the power and cofinal wrappers by keeping a separate \code{familyRank} parameter:
+\begin{quote}
+\code{familyRank : PTm 1}, with object proofs of
+\code{le one familyRank} and \code{le familyRank dim},
+and with \code{terminalComparisons} receiving \code{familyRank} in its column-count position.
+\end{quote}
+The source geometric parameter \code{auxiliaryRank n} can remain in the data construction where its power-of-three and size properties are needed. The selected column count should come from the literal independent-row list produced by the finite version of Theorem B.
+
+The inspected proof suggests that this generalization is local. Its power estimate uses the dyadic \code{nearRank} to cover the square root of the near cutoff. It uses the selected rank only for positivity and the application of \code{paired_rank_bound}; that preceding theorem is already generic in $r$. The current derivation of positivity from a power of three can be replaced by the explicit \code{familyRank} positivity hypothesis. The proposed change should be compiled and then traced through the computed-place and weight-base wrappers. It should be accepted only after the final parameter map distinguishes the source space rank, target dimension, selected family size, and number of lifts.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderNearPowerBound.lean}{120}{149}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderPairedRankBound.lean}{40}{67}
+
+\subsection{Producing Theorems A and B on the original finite data}
+
+Theorem A has two outputs that should remain separate until their common data have been identified. Its shortness statement says that integral source forms with controlled lifted norms span the source. Its index statement bounds the local integral lattice cost of the actual projected family. The source proof obtains shortness through the composite lift and seesaw identity, then pays the projection and translate cost. The index proof groups the selected images by translates and adds their local costs.\src{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}{183}{213}\src{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}{294}{303}
+
+For a finite reconstruction, the following objects must be linked by exact readback equations: the original symbolic source products; their compiled coefficient table at a common horizon; the chosen integral source family; the finite coordinate observations of its lifts; the projected columns; and the Gram determinant constructed from those columns. A proof about a conveniently equivalent table is useful only after an object-level equation or a quantitative transport theorem relates it to the original one.
+
+The current source-family work offers a promising route through a recursive basis construction. Its recursive products have semantic independence and conditional spanning theorems. The finite certificate machinery can verify integer right-inverse and forward-expansion equations and then derive the required rank and coordinate facts. The key completion task is to establish the recursive source basis and its certificate success uniformly at open parameters. Numeral-instance proofs and semantic independence guide that proof, but cannot replace it.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalRecursiveSourceProducts.lean}{156}{239}
+
+A suitable proof invariant should state the current row and column shape, the decreasing geometric profile, the common coefficient horizon, the exact leading-coefficient reduction, and the two integer expansion equations. Branches should be indexed by the already computed interlacing enumeration. The induction then proves both coverage and independence while preserving the original variable labels. The resulting theorem should supply the actual coefficient certificate accepted by the existing program; introducing a new abstract basis type without connecting its coefficients would defer the same problem.
+
+Theorem B adds a different quantitative obligation. It requires enough translates to capture a fraction at least $1-(2x_1^2b+1)^{-1}$ of the target dimension while charging at most $3\log b$ source dimensions per target dimension. A theorem proving only positive rank or full span by an arbitrarily large translate set is insufficient, because the selected family also determines the index cost. The source obtains the two estimates together from its spread/second-moment argument.\src{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}{309}{345}
+
+The finite plan should construct the candidate translates, their literal matrices, and a bounded independent-row selection. It must then prove the weighted filling or second-moment estimate that pays both the rank deficit and the translate count. A greedy algorithm is a reasonable implementation candidate, but its quantitative analysis has to reproduce these simultaneous guarantees. At the terminal interface, its output should include the actual selected row list, its positive length, its bound by the target dimension, the exact cleared rank fraction, and the local index charge for that list.
+
+The shortness and rank teams can work independently only after agreeing on this common data representation. In particular, neither should choose a private row ordering, normalization, or coefficient field. A shared row producer with explicit transport lemmas is preferable to proving two mathematically equivalent but syntactically disconnected versions of the source family.
+
+\subsection{Producing Theorem C: sharp height on one common covolume}
+
+The lower-bound branch is likely to contain the most substantial remaining mathematics. In the source, \code{integral_forms_long} completes the selected independent family to a basis using auxiliary forms, chooses a suitable twist at each local place, bounds inverse determinant ratios, and applies a global height comparison. Its needed twist family comes through \code{exists_hasSmallRatios_heightLe_liftDeterminant_div}, which invokes \code{exists_isRegularFamily}. A finite product formula alone does not supply those twists or their quantitative denominator control.\src{grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean}{86}{128}\src{grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean}{132}{179}\src{grh/Lean/grh/src/New/Congruences/FitTwistsExist.lean}{517}{535}
+
+The correct finite target should ask for only the local places that can contribute to the actual represented numerator, denominator, and relevant discriminants or resultants. That finite reduction can avoid constructing an infinite family indexed by every embedding into every $p$-adic closure. However, the support reduction itself must be proved: all omitted places must have zero charge, and every retained place must carry its residue degree, ramification factor, and denominator contribution. The same coefficient-field norm must occur in the local valuation calculations and in the archimedean determinant bound.
+
+On the finite-presentation route, decompose the lower-bound work into explicit source obligations: generate the coefficient-field presentation; bound its finite support; produce the local basis or splitting tables with their inverse equations; construct the good twists and their required powers; prove the local denominator and ratio estimates; establish the sharp archimedean embedding-product bound; and assemble the signed weighted sum. This division makes it possible to tell whether a new finite-algebra lemma actually removes an assumption from the final height theorem. The alternative elimination gate below must instead produce the same sharp terminal input.
+
+A crucial restriction is to retain general monic quotient algebras. The source coefficient field is not generally split over the Gaussian rationals. Proving a norm identity only when all roots are explicitly Gaussian rational would not cover that field. The existing companion-matrix route is appropriate because it represents multiplication and norms for arbitrary monic defining polynomials. Approximate complex embeddings may be used for archimedean estimates, provided their residuals, separation, and change-of-basis errors are quantitatively certified. Exact rational splitting should not be imposed merely to simplify the interface.
+
+Sharpness matters as much as existence. A common root-radius bound may show that every conjugate is finite, but its resulting norm estimate can be much larger than the source budget. The lower height bound is useful only if the main amount and local gains retain the coefficients that cancel against the upper estimate. The proposed acceptance criterion is therefore a derivation of the actual terminal height inequality with the prescribed loss unit, not a general positive lower bound for a nonzero determinant.
+
+Once that source-specific height statement exists, the final arithmetic charging is already available. \code{TerminalLongFormBudget.lower_volume_of_height_and_index} combines the exact rank fraction, auxiliary completion cost, index payment, and level payment to produce the lower-volume row. The theorem exposes the height statement as a hypothesis; that is the point at which the newly constructed local-to-global estimate must enter.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalLongFormBudget.lean}{20}{64}
+
+\input{sections/height_and_scope}
+
+\subsection{From the central estimate to quantitative zero exclusion}
+
+After the terminal comparison has been produced, the existing finite machinery reaches a one-sided power estimate. \code{PrimeRemainderCofinalNearScale} defines an explicit exponent
+\[
+k(t)=62501+214t
+\]
+and a primitive recursive cutoff floor of the form $2^{k(t)\,\mathrm{cost}}$. Its conditional endpoint proves
+\begin{equation}
+n^tE^{2t}\le D^{2t}n,
+\label{eq:analytic-finite-epsilon}
+\end{equation}
+where $E$ is the positive part of the original centered numerator and $D$ is its original denominator. For $t\ge1$, the standard reading is $E/D\le n^{-1/2+1/(2t)}$. The theorem still requires the terminal comparison and several explicit size guards. It is a strong assembly result, but not an unconditional derivation of the one-sided estimate.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalNearScale.lean}{26}{49}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalNearScale.lean}{75}{103}
+
+One must not remove the slack in \eqref{eq:analytic-finite-epsilon} by letting $t$ tend to infinity at a fixed $n$. The cutoff floor also depends on $t$, so the hypotheses may cease to hold. The source uses the family of positive-slack estimates to rule out an alleged zero with real part greater than $1/2$. The planned arithmetic route then obtains its square-root/log-squared consequence by finite zero exclusion, exact root and sample margins, and the existing Perron and weighted-window receiver described above. An alternative route would need a proof strong enough for that exact bound. The finite completion needs this logical separation.
+
+The analytic auxiliary-prime step is also quantitative in a nontrivial way. The source proves that bad primes, whose quadratic twists possess a zero in a specified half-strip, have a power-saving count. It compares that bound with divergence of a weighted progression-prime sum to find a good prime. Its final statement requires nonvanishing for every original character throughout the entire bounded-height region, rather than at finitely many preselected sample points.\src{grh/Lean/grh/src/Lib/Analytic/QuadraticTwist.lean}{680}{687}\src{grh/Lean/grh/src/Lib/Analytic/QuadraticTwist.lean}{758}{804}
+
+The proposed finite output should be a bounded zero-exclusion or rectangle certificate for a requested rational distance from the critical line and a requested height. There are two acceptable implementation styles. One can prove that a literal bounded search for a good auxiliary prime and its certificates succeeds below an explicit primitive recursive cap. Alternatively, one can internalize a finite contradiction argument that avoids constructing a global good-prime object. In either case, the zero-detection inequalities, finite density estimate, coverage of all characters, and common precision budget have to be object theorems.
+
+The principal pole, real-character case, nonreal-character case, and changed-level Euler factors should remain separate interfaces until their formulas have been identified. A certificate that handles only real or quartic characters is a valuable test, but does not discharge the all-character endpoint. Likewise, a successful finite sample test becomes a zero-free rectangle only after the between-sample variation and evaluator-tail bounds have been paid.
+
+The eventual output should feed the counted-disk and rectangle calculations, then the Perron and weighted-window receivers already present in the project. Their finite cutoffs and half-open interval conventions should be preserved exactly. The one-sided source argument and the final two-sided dyadic prime-product endpoint serve different purposes; combining them requires the quantitative bridge, not simply a renaming of the remainder estimate.
+
+The acceptance test for this bridge should be stated before implementing its analytic details. For arbitrary admissible original modulus, character code, rational separation, height, and precision, the theorem must construct or derive the receiver's exact bounded certificate using only previously proved arithmetic guards. A visible unresolved zero-free rectangle, auxiliary-twist existence statement, contour remainder, or evaluator-tail hypothesis still marks a conditional result. The bound on every search must be represented by a fixed primitive recursive program, and the proof that it succeeds must retain the original open parameters. A small numerical instance can check the encoding, but the milestone is the object-level uniform theorem. This contract also gives a clean failure signal: if the available density or compactness argument does not yield the required bound, the mathematics must be strengthened before more certificate adapters are added.
+
+\subsection{Uniformity obligations that should accompany every source theorem}
+
+The main risk in the remaining translation is an unnoticed change in quantifier order or mathematical strength. Each proposed producer should carry a short dependency specification: which input numbers it receives; which bound is already fixed; which finite choices it makes; and which later precision requests may vary without changing those choices. This specification should be checked against the theorem signature and the primitive recursive program, rather than left in prose alone.
+
+First, host-language parameters such as \code{f : PR 2} are program-code parameters of the Lean theorem. They are not automatically an object-language universal primitive recursive evaluator. The final construction should specialize to actual fixed compiled programs. If a varying program syntax must be interpreted internally, use an explicitly fuel-bounded interpreter and prove its adequacy at that fuel; an unrestricted total evaluator for all primitive recursive programs is not itself primitive recursive.
+
+Second, a finite object shown to exist by ambient choice does not automatically have a primitive recursive size bound or an iPRA existence proof. A bounded search program is only half of the construction. Its success theorem must show that a passing witness occurs below the stated bound, at arbitrary object parameters. Proving acceptance after substituting each fixed tuple of numerals does not yield a proof of the universal sentence.
+
+Third, precision must be uniform over the exact finite demand. When a determinant uses all rows of a table, a pointwise approximation theorem for each row needs a common maximum or a precomputed bound. When the source fixes a place ratio before choosing a far cutoff, the bound used to choose that ratio must remain independent of the later cutoff. When several names are combined, their observations need a proved common schedule and a readback to the original arithmetic programs.
+
+Fourth, exact rank and integrality require their own certificates. A small numerical residual does not establish full rank without an apartness margin. Complex linear independence does not give an integer right inverse. The source basis argument should preserve all-ring independence and integer spanning until the precise integer witness equations are obtained. Subsequent numerical approximations should be applied to those certified coordinates, not used as a replacement for the integral structure.
+
+Fifth, common-object identity should be treated as a proof obligation. Both determinant bounds must name the same scalar and the same selected family. The local valuation computation must use the same norm as the archimedean estimate. The signed-window cancellation must use the same ordinary cutoff and center. These identifications are often technically easier than the surrounding mathematics, but they are exactly where a long development can accidentally prove two disconnected halves.
+
+Finally, ordinary classical reasoning in Lean can be used to establish a theorem about an iPRA derivation, but it cannot silently become an extra rule inside that derivation. The source's reliance on choice, integrals, compactness, and eventual bounds is not by itself an obstacle; it identifies the pieces that must be replaced by finite data and uniform estimates. There is no generic theorem lowering an arbitrary CIC proof to iPRA. The credible route is the one already visible in this repository: preserve the source's cancellation structure, construct finite certificates with proved bounds, eliminate the precise hypotheses of existing receivers, and finish with the literal first-order judgment.
+

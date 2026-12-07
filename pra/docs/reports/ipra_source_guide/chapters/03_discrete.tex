@@ -1,0 +1,330 @@
+\section{Algebra, discrete mathematics, geometry, and topology}
+\label{sec:discrete-portfolio}
+
+The part of the library surveyed in this chapter is substantial in its own right. At the reviewed revision, the five subject directories contain 649 Lean modules: 91 in Algebra, 113 in Combinatorics, 211 in DiophantineNumberTheory, 155 in Geometry including its subdirectories, and 79 in Topology. This chapter is a guided selection of their principal results and proof patterns. It does not claim that every proof in those modules has been independently reconstructed. The statements below were checked against the actual definitions and theorem signatures of the selected endpoints, with their mathematical interpretation checked against the surrounding source commentary.
+
+The common namespace prefix is \code{LeanProofs.IPRA}; identifiers below usually omit this prefix, and omit the subject directory when the surrounding subsection makes it clear. The accompanying machine-readable catalogue records the full qualified identifiers and links each selected theorem to the pinned source revision.
+
+There are four useful distinctions when reading this portfolio. A closed object theorem has a conclusion of the form \code{([] : List (Fm PTm 0)) ⊢[PRAAx] φ}. An open object theorem is a reusable derivation rule whose hypotheses and conclusion are themselves object derivations. A theorem scheme produces an object derivation for each fixed Lean parameter, such as a matrix size or dimension. A native Lean theorem may establish useful mathematics, or a fact about a proof construction, without producing an object derivation. These categories describe different interfaces; they should remain visible in any catalogue of the results.
+
+An especially important distinction is between a numerical variable inside an object formula and a natural-number parameter of the Lean function that constructs its proof. The size of a matrix in the Cayley--Hamilton development is external. The modulus and sequence index in the Bell periodicity theorem are internal. The dimension in the complete Minkowski certificate theorem is also internal, although its arbitrary membership formula is an external parameter. The finite Sperner theorem is again a scheme in the dimension. Each of these arrangements is mathematically meaningful, but they give different uniformity guarantees.\isrc{Algebra/CayleyHamiltonGeneral.lean}{83}\isrc{Combinatorics/BellPeriodExists.lean}{225}\isrc{DiophantineNumberTheory/MinkowskiCertificate.lean}{154}\isrc{Topology/SpernerCube.lean}{818}
+
+\subsection{Algebra: from identities to object derivations}
+
+\subsubsection{Cayley--Hamilton as a worked example of algebraic transport}
+
+The matrix development is one of the clearest demonstrations of how the project uses established Lean mathematics while retaining an iPRA conclusion. For each fixed matrix size $m$, the entries of a matrix are signed object terms, represented by \code{ZT}. The determinant is an explicit syntactic expression. Matrix addition, multiplication, powers, and equality are likewise represented on the object side. The target is therefore a genuine formula about arbitrary integer entries, rather than an assertion merely about one evaluated numerical matrix.\isrc{Algebra/CayleyHamilton.lean}{4}\isrc{Algebra/CayleyHamiltonGeneral.lean}{24}
+
+The general characteristic coefficients are defined by principal minors:
+\[
+ c_k(A)=(-1)^k\sum_{\substack{S\subseteq\{1,\ldots,m\}\\|S|=k}}
+                 \det A[S,S].
+\]
+The definition \code{cfZ} builds an integer term for this expression. The target \code{chZ} is the matrix of terms
+\[
+              \sum_{k=0}^{m}c_k(A)A^{m-k}.
+\]
+Both the minor enumeration and the sum over $k$ are finite constructions in Lean at the externally fixed size $m$. The enumeration of finite subsets uses a noncomputably chosen list order, but the value of the resulting finite sum is independent of that order. This particular source definition should consequently be understood as a theorem-producing construction, not advertised as an extracted executable determinant routine at a numerical input dimension.\isrc{Algebra/CayleyHamiltonGeneral.lean}{35}\isrc{Algebra/CayleyHamiltonGeneral.lean}{45}\isrc{Algebra/CayleyHamiltonGeneral.lean}{78}
+
+The proof moves through a sequence of verified interfaces:
+
+\begin{enumerate}
+\item Evaluate the signed terms in the ring \code{Groth (Q Γ)}, where \code{Q Γ} is the quotient of natural terms by equality derivable from the object context $\Gamma$.
+\item Prove that syntactic determinant, multiplication, powers, sums, and characteristic coefficients evaluate to the corresponding mathematical operations in that ring.
+\item Apply the general commutative-ring Cayley--Hamilton theorem, \code{Matrix.aeval_self_charpoly}, to the interpreted matrix.
+\item Use \code{Mat.derive} to turn equality in this ring back into the object matrix-equality derivation.
+\end{enumerate}
+
+The public result is
+\[
+ \Gamma\vdash_{\mathrm{iPRA}}
+       \sum_{k=0}^{m}c_k(A)A^{m-k}=0.
+\]
+Its actual identifier is \code{Algebra.CayleyHamiltonGeneral.cayley_hamilton}. The crucial point is the choice of interpretation: equality in \code{Q Γ} records provable equality. The proof is not an application of the invalid general inference that every true arithmetic statement is provable in iPRA. Rather, it applies a theorem about arbitrary commutative rings to a ring whose equality was deliberately built out of the object derivability relation. The theorem's proof even handles the degenerate case where this ring is subsingleton before using the nontrivial-ring characteristic-polynomial API.\isrc{Algebra/CayleyHamiltonGeneral.lean}{83}
+
+This pattern recurs throughout the project. A complicated piece of ordinary mathematics becomes reusable when it is stated for a sufficiently general algebraic structure. The library first proves that the structure of provable terms has the required laws. It can then use a theorem about all such structures, and finally transport its conclusion back. The price is that all assumptions of the external theorem must be justified for the term structure. One cannot silently treat \code{Groth (Q Γ)} as an integral domain, an ordered field, or a characteristic-zero field merely because ordinary integers have those properties.
+
+The surrounding matrix results include cofactor expansions along arbitrary rows and columns, both adjugate identities
+\[
+                  A\operatorname{adj}(A)
+             =\operatorname{adj}(A)A=(\det A)I,
+\]
+and a constructive inverse statement: a supplied integer-term witness $u\det A=1$ gives the two-sided inverse $u\operatorname{adj}(A)$. Conversely, a supplied right inverse gives a determinant unit witness. Determinant multiplicativity, multilinearity, transpose invariance, and similarity identities belong to the same fixed-size family. The hypotheses describe algebraic certificates or object proofs of them; they are not hidden appeals to nonsingularity over an unspecified field.\isrc{Algebra/AdjugateInverse.lean}{47}\isrc{Algebra/AdjugateInverse.lean}{63}\isrc{Algebra/AdjugateInverse.lean}{71}\isrc{Algebra/DeterminantLaws.lean}{4}
+
+There is also a newer operational matrix strand under Analysis. \code{GaussianRationalCharacteristicPolynomial} constructs the actual characteristic polynomial $\det(XI-A)$ for a numerical matrix size and proves its length, monicity, evaluation, and returned-program laws. \code{GaussianMonicAnnihilatingMatrix} proves that the given monic polynomial annihilates its companion action, with the dimension and coefficient data internal. These results complement the fixed-size general Cayley--Hamilton theorem. The inspected companion theorem concerns that particular constructed companion; its signature should not be silently enlarged to an arbitrary encoded matrix.\isrc{Analysis/Polynomials/CompanionMatrices/GaussianRationalCharacteristicPolynomial.lean}{218}\isrc{Analysis/Polynomials/CompanionMatrices/GaussianMonicAnnihilatingMatrix.lean}{232}
+
+\subsubsection{Truncated series and Lagrange inversion}
+
+The formal-series development uses a finite representation throughout. A \code{ZPoly} is a list of signed coefficient terms. Its operations include addition, scalar multiplication, multiplication, composition, and multiplication by $X$. The map \code{toP} interprets these syntactic coefficient lists as polynomials over \code{Groth (Q Γ)}. Congruence modulo $X^r$ is an object formula consisting of the relevant coefficient equalities, with proved transport in both directions between this formula and polynomial divisibility.\isrc{Algebra/TruncatedSeries.lean}{4}\isrc{Algebra/TruncatedSeries.lean}{106}
+
+For a fixed truncation order $N$, the iteration
+\[
+ G^{(0)}=0,\qquad G^{(j+1)}=X\Phi(G^{(j)})
+\]
+stabilizes modulo $X^{N+1}$ after $N+1$ steps. The essential lemma says that congruence modulo $X^r$ improves to congruence modulo $X^{r+1}$ under the map $G\mapsto X\Phi(G)$. The module constructs the finite fixed point and proves its uniqueness at that truncation.\isrc{Algebra/TruncatedSeries.lean}{127}\isrc{Algebra/TruncatedSeries.lean}{145}\isrc{Algebra/TruncatedSeries.lean}{165}
+
+\code{Algebra.LagrangeInversion} then supplies the denominator-cleared Lagrange--B\"urmann identities. For $1\leq k\leq r\leq N$,
+\[
+ r[X^r]G^k=k[W^{r-k}]\Phi(W)^r,
+\]
+and, for a polynomial $H$,
+\[
+ r[X^r]H(G)=[W^{r-1}]H'(W)\Phi(W)^r.
+\]
+The object endpoints are \code{ipra_power}, \code{ipra_basic}, \code{ipra_lb_der}, and \code{ipra_lb_alt}. Their actual arguments include an object proof of the truncated fixed-point equation. Their coefficient indices and truncation order are external natural-number parameters.\isrc{Algebra/LagrangeInversion.lean}{290}\isrc{Algebra/LagrangeInversion.lean}{298}\isrc{Algebra/LagrangeInversion.lean}{306}\isrc{Algebra/LagrangeInversion.lean}{314}
+
+The proof architecture is instructive because an intermediate cancellation is justified first over a characteristic-zero domain with generic indeterminate coefficients. Polynomial evaluation then transports the resulting identity to every commutative ring, including the ring of provable integer terms. This avoids assuming a domain property for that last ring. The result demonstrates finite formal-series mathematics inside the object calculus; it is not a theorem about the analytic convergence of an infinite power series.
+
+\subsubsection{Irrationality, quintics, and quadratic extensions}
+
+Two small impossibility results illustrate the descent machinery. \code{CubeRootTwo.no_rational_cube_root_of_two} proves the denominator-cleared fact that $a^3=2b^3$ forces $b=0$. The proof identifies parity constraints, halves a nontrivial solution, and invokes the library's quantifier-free descent framework. \code{TrisectionCubic.nonneg_root} and \code{nonpos_root} treat both signs in the rational-root obstruction for $X^3-3X-1$. These are arithmetic irrationality results. The geometric conclusions about compass-and-straightedge constructibility require the separate bridge from constructible numbers to algebraic degree; that bridge should not be inferred from the cubic filenames alone.\isrc{Algebra/CubeRootTwo.lean}{187}\isrc{Algebra/TrisectionCubic.lean}{157}\isrc{Algebra/TrisectionCubic.lean}{229}
+
+The Bring-quintic family develops exact polynomial certificates and their ordered consequences. A representative identity is
+\[
+12(x^4+x^3y+x^2y^2+xy^3+y^4)
+ =3(2x^2+xy)^2+(3xy+2y^2)^2+8y^4.
+\]
+Together with the factorization of $y^5-x^5$, it proves monotonicity and residual estimates for the quintic expression after common denominators have been cleared. Other modules verify the depressed-quintic substitution, a discriminant vanishing certificate at a common root of a polynomial and its derivative, the four-resolvent root identity, and the cleared Cockle--Harley differential resolvent. These are substantial exact algebraic pieces. A polynomial identity involving derivative numerators is a different endpoint from the existence of an analytic solution branch; the source describes this separation explicitly.\isrc{Algebra/Quintic.lean}{4}\isrc{Algebra/BringMonotone.lean}{4}\isrc{Algebra/QuinticCertificates.lean}{4}\isrc{Algebra/BringDifferential.lean}{4}
+
+The quadratic-extension and quadratic-tower modules provide a second, more operational algebraic strand. They work with actual numerical codes for rational coefficient arrays, normalize those codes, implement multiplication by finite tables, establish bounds for intermediate coefficients, and compare answers computed using different sufficient budgets. Recent modules distinguish scalar embedding, zero-radicand projection, sign dispatch, the order structure of one extension, and operations at arbitrary numerical tower depth. This is a useful example of the difference between constructing a total program and proving every part of its intended mathematical meaning. The source of \code{QuadraticTowerFirstExtensionOrder} explicitly confines its ordered-quotient interpretation to the first extension. The representation-invariance results for a nonnegative rational radicand likewise describe one rational ground stage. Those proved slices should be reported as such, alongside the independently proved arbitrary-depth multiplication and sign-table properties.\isrc{Algebra/QuadraticTowerMultiplicationCoherence.lean}{4}\isrc{Algebra/QuadraticTowerMultiplicationHeight.lean}{4}\isrc{Algebra/QuadraticTowerFirstExtensionOrder.lean}{4}\isrc{Algebra/QuadraticRationalRepresentationInvariance.lean}{4}
+
+\subsection{Combinatorics: finite counting made arithmetical}
+
+\subsubsection{Sequences, recurrences, and exact identities}
+
+Much of the combinatorics directory develops primitive recursive sequences with variable indices in the object theory. The binomial theorem is stated using an internally bounded sum,
+\[
+             \sum_{k=0}^{m}\binom{m}{k}a^k=(a+1)^m,
+\]
+and proved by the Pascal recurrence and a shift of summation indices. The summand receives several numerical parameters through a pair code. This elementary-looking engineering detail is characteristic of the project: a finite sum is an actual primitive recursive function with its defining equations, not a metalanguage summation notation whose length changes invisibly.\isrc{Combinatorics/BinomialTheorem.lean}{4}\isrc{Combinatorics/BinomialTheorem.lean}{157}
+
+The Catalan development proves exact divisibility and recurrence formulas, including
+\[
+ (n+1)C_n=\binom{2n}{n},\qquad
+ (n+2)C_{n+1}=2(2n+1)C_n,
+\]
+and the cleared finite-tail identity
+\[
+ \sum_{n<M}C_n4^{M-n}+2\binom{2M}{M}=2\cdot4^M.
+\]
+The sequence is defined using a quotient, and the proof establishes that this quotient is exact. Positive factors such as factorials and $n+1$ are cancelled using already derived object arithmetic. The result therefore includes the divisibility information that would be lost if one simply imported a rational closed form.\isrc{Combinatorics/Catalan.lean}{4}
+
+For Fibonacci numbers the library proves addition identities, Cassini and d'Ocagne identities, and strong divisibility:
+\[
+           \gcd(F_m,F_n)=F_{\gcd(m,n)}\qquad(m,n\geq1).
+\]
+The argument uses coprimality of consecutive Fibonacci numbers, B\'ezout arithmetic, divisibility, and the addition law. These are genuine variable-index arithmetic derivations, as shown by \code{FibonacciGcd.fib_gcd_at} and its closed counterpart \code{fib_gcd}.\isrc{Combinatorics/FibonacciGcd.lean}{80}\isrc{Combinatorics/FibonacciGcd.lean}{129}\isrc{Combinatorics/FibonacciGcd.lean}{152}
+
+Bell-number results include the relation with Stirling numbers, Spivey's identity, Touchard's congruence
+\[
+                 B_{n+p}\equiv B_{n+1}+B_n\pmod p
+\]
+for prime $p$, and several periodicity theorems. The proof of Touchard's congruence passes through factorial divisibility, Stirling recurrences, Fermat's congruence, and finite sums. This is an instructive instance in which a familiar combinatorial congruence is reconstructed through the arithmetic infrastructure rather than through a set-theoretic action on all partitions.\isrc{Combinatorics/BellTouchard.lean}{4}\isrc{Combinatorics/BellTouchard.lean}{421}
+
+\subsubsection{A finite-state proof of Bell periodicity}
+
+The theorem for all moduli is particularly well suited to iPRA. For $m\geq1$, form the length-$m$ state
+\[
+             v_n=(B_n,\ldots,B_{n+m-1})\bmod m
+\]
+and encode it as a base-$m$ numeral. There are fewer than or equal to $m^m$ possible state codes. The code is a primitive recursive term, and its range bound is an object theorem. The finite pigeonhole procedure produces actual terms $a(m)$ and $b(m)$ with
+\[
+               a(m)<b(m)\leq m^m,\qquad v_{a(m)}=v_{b(m)}.
+\]
+The constructed period is $T(m)=b(m)-a(m)$.\isrc{Combinatorics/BellPeriodExists.lean}{145}\isrc{Combinatorics/BellPeriodExists.lean}{164}
+
+The subtle point is pure periodicity from the beginning. A repeated state in a general finite-state process gives only eventual periodicity. Here the library separately proves a backwards window argument, \code{BellWindowBackward.window_back}, so the collision yields $v_{T(m)}=v_0$. A forward recurrence then propagates the equality to every index. The public object derivations establish
+\[
+   1\leq T(m)\leq m^m,
+       \qquad B_{T(m)+n}\equiv B_n\pmod m.
+\]
+Since every positive number at most $m^m$ divides $(m^m)!$, the source also closes the single explicit period formula
+\[
+             B_{n+(m^m)!}\equiv B_n\pmod m.
+\]
+The endpoint \code{BellPeriodExists.bell_uniform_period_closed} quantifies internally over the positive modulus and the sequence index. This is not just an informal observation that a finite-state proof ought to fit in weak arithmetic: the state code, the first collision, the backward propagation, and the final period are connected by object derivations.\isrc{Combinatorics/BellPeriodExists.lean}{179}\isrc{Combinatorics/BellPeriodExists.lean}{188}\isrc{Combinatorics/BellPeriodExists.lean}{208}\isrc{Combinatorics/BellPeriodExists.lean}{225}
+
+\subsubsection{Graph inequalities and Ramsey numbers}
+
+The graph modules often encode a graph of a fixed Lean-indexed size as a matrix of signed integer terms. Bit equations $a_{uv}^2=a_{uv}$ express the $0/1$ condition. Symmetry and support equations supply the graph structure. Combinatorial double counting becomes an equality of finite sums in the ring of provable terms; inequalities become nonnegative combinations of squares and previously derived slacks.
+
+The Tur\'an development proves the bound
+\[
+                     r\,2e\leq(r-1)n^2
+\]
+for a graph with no $(r+1)$-clique. In the implementation $r=\rho+1$, and clique-freeness is supplied recursively through neighborhood graphs. Both the graph size and $\rho$ are external parameters of a proof-producing scheme. The induction on $\rho$ happens in Lean. Each induction step supplies an object derivation, using sums of neighborhood estimates, common-neighbor identities, a Cauchy--Schwarz slack, and justified cancellation of an edge-count factor. The precise endpoint is the quadratic upper bound, rather than the floor-sensitive exact Tur\'an number together with all equality cases.\isrc{Combinatorics/Turan.lean}{4}\isrc{Combinatorics/Turan.lean}{196}\isrc{Combinatorics/Turan.lean}{251}
+
+Two exact small Ramsey thresholds receive more concrete treatment. \code{RamseyTriangle.ramsey33} derives a monochromatic triangle in a two-coloring of $K_6$, using Goodman's counting identity and an object-level finite disjunction; \code{RamseyPentagon.pentagon} verifies the triangle-free two-coloring on five vertices. \code{RamseySeventeen.ramsey333} refutes a triangle-free three-coloring of $K_{17}$. The latter keeps a neighborhood as a bit vector and uses a sum-of-squares form of Goodman's identity, avoiding a large enumeration of six-element subsets. \code{RamseySixteen.greenwood_gleason} verifies the corresponding explicit three-coloring on sixteen vertices. The upper and lower results give the expected exact triangle thresholds in these finite encodings.\isrc{Combinatorics/RamseyTriangle.lean}{158}\isrc{Combinatorics/RamseyPentagon.lean}{58}\isrc{Combinatorics/RamseySeventeen.lean}{425}\isrc{Combinatorics/RamseySixteen.lean}{59}
+
+The design-theoretic example is Fisher's inequality. For a fixed finite incidence matrix with the specified bit, row-sum, column-sum, and pair-incidence equations, \code{FisherInequality.fisher} derives that the number of blocks is at least the number of points. Its proof examines intersection sizes with a distinguished block, applies finite Cauchy--Schwarz, and cancels a positive factor after establishing positivity in the object theory. The method is different from an informal rank argument but leads to the same numerical conclusion under the recorded design hypotheses.\isrc{Combinatorics/FisherInequality.lean}{4}\isrc{Combinatorics/FisherInequality.lean}{114}
+
+Other modules deliberately expose only the counting part of a larger theorem. \code{HallCondition} proves necessity of Hall's condition and the incidence count for regular bipartite graphs. \code{CodingBounds} proves packing, covering, Singleton-style injection, and perfect-partition inequalities from the corresponding incidence-table contracts. \code{SpernerBound} derives a Sperner estimate from an LYM inequality or a supplied order-incidence table. \code{OrbitCounting} proves the numerical orbit--stabilizer and orbit-counting identities from fiber-size and orbit-partition contracts. These are useful reusable object theorems. Their hypotheses should not be suppressed when describing the larger combinatorial claims: constructing a matching, identifying the actual Hamming-ball volume, or deriving the group-theoretic fiber bijections is a separate part of those source arguments.\isrc{Combinatorics/HallCondition.lean}{4}\isrc{Combinatorics/CodingBounds.lean}{4}\isrc{Combinatorics/SpernerBound.lean}{4}\isrc{Combinatorics/OrbitCounting.lean}{4}
+
+\subsection{Diophantine number theory: witnesses, descent, and finite bounds}
+
+\subsubsection{The witnessed four-square theorem}
+
+\code{DiophantineNumberTheory.FourSquares.lagrange} is a particularly strong and easily stated endpoint:
+\[
+        \forall n\quad W_0(n)^2+W_1(n)^2+W_2(n)^2+W_3(n)^2=n.
+\]
+Here the $W_i$ are actual primitive recursive terms. The accompanying theorem \code{witness_le} gives $W_i(n)\leq n$. The final closed sentence displays the computed witnesses rather than existentially quantifying over an unspecified representation.\isrc{DiophantineNumberTheory/FourSquares.lean}{256}\isrc{DiophantineNumberTheory/FourSquares.lean}{267}
+
+The witnesses have a simple uniform definition. Encode four candidate numbers by their digits in base $n+1$. Search the interval
+\[
+                       0\leq c<(n+1)^4
+\]
+for the least code whose four digits have sum of squares $n$. The functions $W_i(n)$ are those digits of the returned code. A bounded search is total even if it fails, so totality of the program is easy. The substantive theorem is that the search always succeeds. The module separates the two directions cleanly: \code{rep_intro} converts any representation into a successful-search bit, and \code{rep_elim} converts that bit into the equation for the actual selected digits.\isrc{DiophantineNumberTheory/FourSquares.lean}{46}\isrc{DiophantineNumberTheory/FourSquares.lean}{73}\isrc{DiophantineNumberTheory/FourSquares.lean}{95}\isrc{DiophantineNumberTheory/FourSquares.lean}{109}
+
+The proof of success proceeds in three mathematical stages. First, Euler's four-square identity shows that representable numbers are closed under multiplication. Second, every prime is representable. For an odd prime $p$, a finite seed construction supplies a multiplier $m_0$ with $1\leq m_0<p$ for which $m_0p$ is represented. The proof chooses, by bounded search, the least positive multiplier below $p$ with that property. A descent theorem would replace any such multiplier at least two by a smaller one. Leastness therefore forces the multiplier to be one. The prime two is treated directly.\isrc{DiophantineNumberTheory/FourSquares.lean}{128}\isrc{DiophantineNumberTheory/FourSquares.lean}{136}\isrc{DiophantineNumberTheory/FourSquares.lean}{152}\isrc{DiophantineNumberTheory/FourSquares.lean}{188}
+
+Third, the proof passes from primes to all natural numbers using the least prime factor. If $n\geq2$, write $n=\ell(n)c$ with $c<n$. The prime factor is represented by the preceding result, the cofactor by the induction hypothesis, and the multiplication identity supplies a representation of $n$. The induction is implemented using the zero sum of a primitive recursive violation bit over earlier indices. Thus the apparently strong assertion ``all smaller numbers are representable'' is available through a quantifier-free invariant. The final theorem \code{rep_all} says that the representation search bit equals one for every input.\isrc{DiophantineNumberTheory/FourSquares.lean}{202}\isrc{DiophantineNumberTheory/FourSquares.lean}{223}\isrc{DiophantineNumberTheory/FourSquares.lean}{248}
+
+This example brings together much of the project. It uses numerical coding, bounded reflection, an explicit witness program, arithmetic identities, prime-factor infrastructure, finite descent, a derived strong-induction interface, and a closed object sentence. It also illustrates a valuable distinction between proof structure and witness computation. The proof uses descent to establish existence, but the final witness functions use a simple bounded search. The theorem does not claim an efficient four-square algorithm; the bound $(n+1)^4$ is a numerical search bound, and its cost is not polynomial in the binary input length.
+
+\subsubsection{Quadratic reciprocity and two squares}
+
+The reciprocity development deliberately isolates the goal from the proof of its ingredients. \code{QuadraticReciprocityGoal} defines a bounded formula saying that $a$ is not a square modulo $p$:
+\[
+       \neg\exists x<p\quad x^2\equiv a\pmod p.
+\]
+The bounded-formula compiler produces its primitive recursive sign bit $s(p,a)$. A closed reflection theorem identifies this bit with the formula. With
+\[
+        F(p,a)=\sum_{i<\lfloor p/2\rfloor}
+                      \left\lfloor\frac{(i+1)a}{p}\right\rfloor,
+\]
+the two key intermediate statements are Eisenstein's parity identity $s(p,a)=\operatorname{par}(F(p,a))$ and the lattice count
+\[
+          F(p,q)+F(q,p)=\lfloor p/2\rfloor\lfloor q/2\rfloor.
+\]
+The goal module proves how those statements imply the desired law. The separate \code{QuadraticReciprocity} module proves the ingredients under the distinct-odd-prime hypotheses and supplies the closed object theorem
+\[
+ \operatorname{par}\bigl(s(p,q)+s(q,p)\bigr)
+       =\operatorname{par}\bigl(\lfloor p/2\rfloor\lfloor q/2\rfloor\bigr).
+\]
+For distinct odd primes this is the usual product law for Legendre symbols.\isrc{DiophantineNumberTheory/QuadraticReciprocityGoal.lean}{31}\isrc{DiophantineNumberTheory/QuadraticReciprocityGoal.lean}{46}\isrc{DiophantineNumberTheory/QuadraticReciprocityGoal.lean}{69}\isrc{DiophantineNumberTheory/QuadraticReciprocity.lean}{88}\isrc{DiophantineNumberTheory/QuadraticReciprocity.lean}{111}
+
+The first supplementary law and square-root extraction from a successful residue test appear in \code{QuadraticSupplements}; the second supplementary law appears in \code{SecondSupplement.two_law}. This is a place where reading only a single module's introductory comment would understate the current library. A comment listing results not proved ``here'' is local to that module; related modules may supply them.\isrc{DiophantineNumberTheory/QuadraticSupplements.lean}{65}\isrc{DiophantineNumberTheory/QuadraticSupplements.lean}{78}\isrc{DiophantineNumberTheory/SecondSupplement.lean}{159}
+
+Fermat's two-square theorem has explicit witnesses as well. For a prime $p$, the forward theorem constructs $A(p),B(p)$ with $A(p)^2+B(p)^2=p$ under the disjunction $p=2$ or $p\equiv1\pmod4$. The converse is universally quantified over a supplied representation. The root of $-1$ modulo $p$ is obtained by a bounded residue search, and a finite grid argument converts it to a two-square representation. The published pair is not claimed to have the stronger sorted-witness convention of some source manuscripts; the exact algebraic representation is the endpoint.\isrc{DiophantineNumberTheory/FermatTwoSquares.lean}{52}\isrc{DiophantineNumberTheory/FermatTwoSquares.lean}{102}\isrc{DiophantineNumberTheory/FermatTwoSquares.lean}{184}
+
+\subsubsection{Fermat's quartic and Pell equations}
+
+\code{FermatQuartic.fermat_quartic} closes the statement that no positive $x,y$ satisfy
+\[
+                         x^4+y^4=z^2,
+\]
+and \code{flt4} gives the fourth-power corollary. The proof first normalizes a solution by the gcd when necessary, handles the parity alternatives, and constructs a smaller solution in the remaining primitive case. The descent is encoded by a bit on the paired code of $(x,y)$ and the final coordinate $z$, together with an explicit bound for the pair code. The final invocation is of \code{DescentEx}, whose step may produce existentially supplied smaller witnesses. This is finite arithmetical descent under quantifier-free induction, rather than an appeal to a completed infinite sequence or to an unrestricted least-counterexample principle.\isrc{DiophantineNumberTheory/FermatQuartic.lean}{77}\isrc{DiophantineNumberTheory/FermatQuartic.lean}{99}\isrc{DiophantineNumberTheory/FermatQuartic.lean}{223}\isrc{DiophantineNumberTheory/FermatQuartic.lean}{230}
+
+For Pell's equation the library contains both existence and structural results. \code{PellExistence.pell_existence} proves bounded existence of $x,y$ satisfying $x^2-Dy^2=1$ when $D\geq2$ is not a square. The explicit bound in the module is obtained from
+\[
+ C=4D+2,\quad B=4(D+1),\quad K=2C^3,\quad
+ U=(B+1)^{K+1},\quad H=4(D+1)^2(U+1)^2,
+\]
+with $2\leq x\leq H$ and $1\leq y\leq H$. A bounded collection of approximate solutions is classified by norm sign, norm magnitude, and residue data. A pigeonhole collision then gives the Pell solution. Every bound involved is a primitive recursive term.\isrc{DiophantineNumberTheory/PellExistence.lean}{4}\isrc{DiophantineNumberTheory/PellExistence.lean}{165}
+
+\code{PellAll.pell_all_at} and \code{pell_all} prove that, given a fundamental positive unit with the stated minimality property, every nonnegative norm-one solution is a power of that unit. The exponent is an explicitly computed term bounded by the supplied $y$ coordinate. A state machine maintains a residual solution and exponent counter, takes a unit-descent step while the residual second coordinate is positive, and otherwise remains stationary. The invariant reconstructs the original solution from the current unit power and residual; a decreasing-rank estimate guarantees that $y$ stages suffice.\isrc{DiophantineNumberTheory/PellAll.lean}{4}\isrc{DiophantineNumberTheory/PellAll.lean}{206}\isrc{DiophantineNumberTheory/PellAll.lean}{245}
+
+For $x^2-Dy^2=N$ with $N\ne0$, \code{PellGeneral} proves a finite-seed description conditional on a supplied positive norm-one unit $(A,B)$. Writing $K=|N|$, the residual seed has $t\leq AK$ and $r\leq DAK+K$. Both signs of $N$ are treated. The converse reconstructs solutions by multiplying seeds by powers of the unit. This supplies the mathematical basis for a finite decision procedure once the required unit and guards have been supplied or constructed. The finite-seed theorem itself should be described with that input contract, rather than as an unqualified statement that the named module independently constructs every prerequisite.\isrc{DiophantineNumberTheory/PellGeneral.lean}{4}\isrc{DiophantineNumberTheory/PellGeneral.lean}{268}\isrc{DiophantineNumberTheory/PellGeneral.lean}{289}
+
+\subsubsection{Minkowski's theorem as an actual certificate extractor}
+
+The Minkowski family is the most useful contrast with the fixed-dimensional algebraic schemes. Its central theorem is a formula scheme in an arbitrary fixed membership formula $\Phi$, but its dimension $N$, rational-box list $B$, and persistent numerical parameter $x$ are all variables of the object sentence. The executable core is a fixed primitive recursive function of arity two. Its result retains two cell indices, a signed integer vector, and a searched nonzero coordinate.\isrc{DiophantineNumberTheory/MinkowskiCertificate.lean}{4}\isrc{DiophantineNumberTheory/MinkowskiCertificate.lean}{38}
+
+The complete endpoint \code{certificate_closed} has five input contracts: positive dimension; acceptance by the original numerical box checker; the guarded \code{Inside} property connecting the certified boxes to $\Phi$; guarded symmetry of $\Phi$; and guarded midpoint closure. Its output refers to the actual vector and coordinate returned by the program. It proves that the vector has the correct stored length, that the coordinate lies within that length, that the decoded coordinate is nonzero, that the canonical rational embedding is well formed, and that this embedded vector satisfies $\Phi$. The theorem does not take output membership, a successful collision, or a nonzero output as premises.\isrc{DiophantineNumberTheory/MinkowskiCertificate.lean}{82}\isrc{DiophantineNumberTheory/MinkowskiCertificate.lean}{120}\isrc{DiophantineNumberTheory/MinkowskiCertificate.lean}{154}
+
+The architecture can be understood in five stages.
+
+\begin{enumerate}
+\item The numerical checker validates the encoded rational-box data, including positive sides, separating axes, and the rational content threshold. A reflection theorem connects checker acceptance to the intended object formula.
+\item The implementation constructs a common mesh and integer boxes from the actual rational data. Product and sum inductions prove the exact relation between rational content and the number of enumerated cells. The count threshold required for pigeonhole is a conclusion of these calculations.
+\item A mixed-radix residue encoding colors the enumerated cells. The bounded collision program returns two distinct cells with the same residue data. Division and remainder identities produce a signed vector $z$ from their difference, together with an actual nonzero coordinate.
+\item The centers of the two selected cells are shown to lie in their original rational boxes. The guarded \code{Inside} contract therefore supplies their membership in $\Phi$.
+\item Symmetry and midpoint closure, combined with literal normalization and cancellation equations for the actual center codes, imply membership of the canonical integer embedding of $z$.
+\end{enumerate}
+
+Canonical representations matter here because $\Phi$ is an arbitrary object formula. One cannot replace its input by a differently encoded rational vector merely because an external semantic argument says they have the same value. The library proves the necessary canonical-code equalities and well-formedness guards. That is a stronger and more precise interface than assuming that every possible membership formula is automatically extensional in the intended rational-value semantics.\isrc{DiophantineNumberTheory/MinkowskiCertificate.lean}{63}\isrc{DiophantineNumberTheory/MinkowskiCertificate.lean}{125}\rsrc{pra/Derivations/MINKOWSKI-CLAIMS.md}{1}
+
+The same module supplies an existential version and separate theorems identifying the output projection terms with fixed primitive recursive symbols. Thus a reader can follow both the logical theorem and the actual program whose answer it certifies. The supplied-row slab specialization goes further in a specific direction: the slab checker derives the required containment, symmetry, and midpoint contracts from numerical inequalities. Nevertheless, the claim audit separates this completed certificate result from the still unfinished geometric frontends for arbitrary rational polytopes, the full volume/enlargement theorem, and the represented-real weak-sign reduction. The certificate theorem is already a genuine uniform result; completing those other frontends would expand the class of source inputs to which it can be applied.\isrc{DiophantineNumberTheory/MinkowskiCertificate.lean}{169}\isrc{DiophantineNumberTheory/MinkowskiCertificate.lean}{176}\isrc{DiophantineNumberTheory/MinkowskiSlabCertificate.lean}{4}\rsrc{pra/Derivations/MINKOWSKI-CLAIMS.md}{1}
+
+\subsubsection{Other finite and quantitative number-theoretic results}
+
+The Diophantine directory also develops rational approximation, continued fractions, finite Khinchin estimates, height-bounded enumeration, special integral-point families, and Ap\'ery-related arithmetic. Their exact finite interfaces are often the most informative way to present them. For example, \code{KhinchinConvergence.khinchin_convergent} bounds the size of a finite union of rational approximation intervals on an explicit factorial grid. A supplied bound on the finite tail sum of the approximation function yields a bound $2^{-m}$ for every finite initial portion of the tail cover. This is an effective finite null-cover statement; the statement does not quantify over a measure space of arbitrary real points.\isrc{DiophantineNumberTheory/KhinchinConvergence.lean}{4}\isrc{DiophantineNumberTheory/KhinchinConvergence.lean}{335}
+
+\code{NorthcottLocus} supplies a sound, duplicate-free, complete list of primitive bounded-coordinate codes satisfying a supplied primitive recursive locus test. Global completeness for a rational-point problem requires a height bound that places every desired point in the search box. \code{Siegel} and \code{SiegelPoints} instead handle a particular explicit family, $y^2=x^{2m}+x+1$ with $m\geq1$, by placing a hypothetical square strictly between consecutive squares. These are concrete finite arithmetic results, and their names should not be expanded into a proof of an unrestricted general theorem on rational or integral points.\isrc{DiophantineNumberTheory/NorthcottLocus.lean}{4}\isrc{DiophantineNumberTheory/Siegel.lean}{4}\isrc{DiophantineNumberTheory/SiegelPoints.lean}{30}
+
+\subsection{Geometry: exact certificates and geometric interpretation}
+
+\subsubsection{Coordinates, determinants, and constructive witnesses}
+
+The geometry directory uses signed integer terms, homogeneous coordinates, rational codes, and explicit polynomial relations to represent the finite part of Euclidean and projective reasoning. Clearing denominators turns coordinate calculations into equations that can be checked by the algebraic certificate machinery. Geometric side conditions are retained when they are needed for cancellation, nondegeneracy, or division.
+
+\code{CevaMenelaus} is a particularly concrete example. For barycentric side points
+\[
+ D=(0,d_B,d_C),\quad E=(e_A,0,e_C),\quad F=(f_A,f_B,0),
+\]
+the appropriate determinant is derived syntactically. Under the Ceva product relation, the proof exhibits the homogeneous point
+\[
+                    P=(e_A d_C,d_B e_C,d_C e_C)
+\]
+and verifies the three incidence equations. Menelaus is represented by the determinant of $D,E,F$ and an explicit joining line. Carnot's conic theorem is reduced to a binary-quadratic root-product identity and then assembled into forward and converse algebraic statements. These results supply actual witness coordinates and incidence equations. Interpreting a homogeneous triple as a projective point additionally requires its nonzero condition; a coordinate identity alone does not remove that geometric obligation.\isrc{Geometry/CevaMenelaus.lean}{111}\isrc{Geometry/CevaMenelaus.lean}{117}\isrc{Geometry/CevaMenelaus.lean}{130}\isrc{Geometry/CevaMenelaus.lean}{210}\isrc{Geometry/CevaMenelaus.lean}{245}
+
+Other exact-coordinate modules cover circle powers, chord and tangent identities, triangle centers and congruence, affine and projective incidence, spherical trigonometric identities, rotations, and regular-solid coordinates. The newer \code{Geometry.Distinct} files also construct actual coded affine pullbacks of conics. Their rational versions retain the denominators of the input conic, affine map, and point, then prove covariance of the normalized rational evaluation. The inverse-map module derives roundtrips for the actual coordinate programs under the appropriate determinant guard. That operational layer is stronger than merely proving a formal substitution identity.\isrc{Geometry/CirclePower.lean}{85}\isrc{Geometry/Distinct/AnalyticConicAffine.lean}{4}\isrc{Geometry/Distinct/AnalyticConicRationalAffine.lean}{4}\isrc{Geometry/Distinct/AnalyticConicRationalInverse.lean}{4}
+
+\subsubsection{Morley and Helly: why the intermediate contracts matter}
+
+The Morley files are valuable examples of exact algebraic progress toward a geometric theorem. The trisector identity is verified after replacing sines and cosines by unit-pair variables and imposing the relevant polynomial equations. \code{MorleyCertificate} derives the cosine-law bracket identity, angle-sum algebra, sixty-degree identities, and the determinant form of the sine law. Its own scope statement explains that assembling these into equality of the three Morley-side squares still needs nonzero cancellation certificates and the coding layer of the proposed checker. The correct catalogue entry is therefore the exact Morley identities and certificate components, with the remaining assembly stated explicitly.\isrc{Geometry/Morley.lean}{4}\isrc{Geometry/MorleyCertificate.lean}{4}
+
+The Helly family builds Radon-style witnesses from affine dependence coefficients. Positive and negative parts have the same total mass and moments. A half-space containing all but one of the input points also contains the homogeneous Radon numerator, because one of the two coefficient signs omits the specified point. \code{HellyPlane.helly_plane_four} supplies the four-point planar case in this homogeneous form, while \code{HellySpace.helly_space_five} uses signed tetrahedral volumes for the five-point spatial case. The modules explicitly distinguish the half-space inequalities from positivity of the total mass, division by that mass, and the gluing construction for larger families.\isrc{Geometry/HellyPlane.lean}{4}\isrc{Geometry/HellySpace.lean}{4}
+
+This is more than a caution about labels. It explains the method. A classical theorem is divided into algebraic dependencies, nondegeneracy guarantees, explicit constructors, and a final assembled conclusion. The algebraic components can be reused even before the full geometric frontend has been completed. They also make the remaining proof obligations sharply identifiable.
+
+\subsubsection{Inequality certificates and surface geometry}
+
+The inequality machinery is used to turn geometric estimates into exact nonnegativity proofs. In the space-worm modules, a footprint estimate is checked by expressing the difference between the desired sides as a sum of nonnegative products of the input slacks. Another width estimate uses a finite polynomial certificate found by linear programming and then checked exactly in the object calculus. The numerical search that discovers a certificate need not be trusted: the finished polynomial relation and its positivity justification are the proof input.\isrc{Geometry/SpaceWorm.lean}{4}\isrc{Geometry/SpaceWorm.lean}{46}\isrc{Geometry/SpaceWorm.lean}{55}
+
+The isoperimetric modules similarly derive Cauchy--Schwarz and determinant bounds, selected cap-union inequalities, and arithmetic components of polyhedral arguments. \code{RationalBrunnMinkowski} proves the numerical induction step combining volume bounds after a proposed cut; its source distinguishes that arithmetic step from constructing the geometric cut and proving the recursive box decomposition. Surface-distance modules supply exact unfolding equalities, strip-budget inequalities, finite minima, square-root search specifications, and mesh-transfer estimates. For example, \code{CuboidGeodesicAlgebra} verifies equality of the competing unfolded lengths in the boundary-balancing regime. Such an equality is a key part of a diameter calculation, but it does not by itself establish that the proposed routes exhaust all shortest paths.\isrc{Geometry/IsoperimetricInequalities.lean}{4}\isrc{Geometry/RationalBrunnMinkowski.lean}{4}\isrc{Geometry/CuboidGeodesicAlgebra.lean}{4}\isrc{Geometry/Hyperbox/FiniteMinimum.lean}{1}\isrc{Geometry/Oloid/DistanceMesh.lean}{1}
+
+\subsubsection{Kerr--Newman calculations as arithmetic identities}
+
+An unusually extensive geometry strand develops rational tensor calculations for the Kerr--Newman family. It represents metric coefficients, connections, curvature expressions, electromagnetic components, coordinate changes, and their derivatives through formal rational expressions. The Einstein--Maxwell module derives the scalar-curvature formula, trace-freeness of the stress tensor, and componentwise agreement of the Ricci and stress expressions under the specified radial equations. The atlas module checks stereographic-coordinate identities, the null coframe, the flat-background pullback, and the Kerr--Schild decomposition.\isrc{Geometry/KerrNewmanEinstein.lean}{4}\isrc{Geometry/KerrNewmanAtlas.lean}{4}
+
+The exact logical form is essential: each result is a denominator-cleared fraction identity certified over the ring framework and closed as an iPRA sentence. Reading it as equality of rational functions uses the nonvanishing denominators of the chosen chart. The arithmetic certificates do not themselves quantify over smooth Lorentzian manifolds or solve global analytic questions about spacetime. This illustrates how broad mathematical material can enter weak arithmetic through its explicit finite symbolic calculations, while leaving its geometric interpretation as a separately stated layer.\isrc{Geometry/KerrNewmanEinstein.lean}{347}\isrc{Geometry/KerrNewmanEinstein.lean}{371}
+
+\subsection{Topology: finite obstructions, approximations, and native support}
+
+\subsubsection{Sperner's lemma and the finite dimension obstruction}
+
+The Sperner development starts with one-dimensional path parity, passes through an internally variable two-dimensional grid, and culminates in a fixed-dimension cubical theorem scheme. In \code{SpernerCube}, grid points are packed coordinate lists with canonical-repacking and coordinate-bound guards. A labeling is represented by a term in the point code, allowed to read the grid size and a persistent parameter from the packed base. The hypotheses express the exact range and boundary restrictions for admissibility.\isrc{Topology/Sperner.lean}{4}\isrc{Topology/Sperner2D.lean}{4}\isrc{Topology/SpernerCube.lean}{4}
+
+The conclusion says that the count of fully labeled Kuhn simplices is odd. The proof pairs interior faces, uses a sign or parity cancellation, telescopes the remaining boundary contributions, eliminates inadmissible faces, and reduces the one surviving face to the lower-dimensional count. The recursion on dimension is a Lean recursion producing an iPRA proof at each dimension. The grid size and the persistent parameter remain quantified inside the resulting object sentence. This distinction is visible directly in \code{sperner_parity}, whose first argument is a Lean natural number, and \code{sperner_cube}, whose conclusion universally closes two numerical variables.\isrc{Topology/SpernerCube.lean}{778}\isrc{Topology/SpernerCube.lean}{802}\isrc{Topology/SpernerCube.lean}{818}
+
+\code{DimensionObstruction} uses this theorem to refute a finite table from a $D$-dimensional grid to $m<D$ coordinates when opposite faces are sufficiently separated while every simplex has sufficiently small oscillation. An occupancy labeling is admissible, so the number of full simplices must be odd. The small-oscillation and separation hypotheses imply that no simplex is full, so the same count is zero. The result \code{dimension_obstruction} is a closed object sentence for each fixed pair of dimensions and fixed table-term family. It is a finite arithmetic obstruction from which an appropriately represented invariance-of-dimension theorem can be developed. Its actual conclusion should be preserved when explaining its relation to the classical topological theorem.\isrc{Topology/DimensionObstruction.lean}{4}\isrc{Topology/DimensionObstruction.lean}{173}\isrc{Topology/DimensionObstruction.lean}{273}\isrc{Topology/DimensionObstruction.lean}{301}
+
+\subsubsection{Approximate fixed points and quantitative contracts}
+
+The Brouwer files show how a topological existence argument can be replaced by a finite approximate witness with a precise error contract. In dimension one, a bounded search finds the first change in a grid labeling. The adjacent cell yields the candidate fixed point. \code{BrouwerIntervalMain.main_interval} then transfers the coarse-stage residual to any supplied later approximation, provided the cell oscillation and approximation-stage error satisfy the explicit bounds. When the grid denominator is positive, the normalized-coordinate reading gives a residual at most $2^{-k-1}$; the formal endpoint itself is stated after clearing denominators. The witness was selected at the earlier stage and is not recomputed after the later sample is supplied.\isrc{Topology/SpernerWitness.lean}{4}\isrc{Topology/BrouwerIntervalMain.lean}{29}
+
+There is a small but informative interface detail: the precision $k$ of this particular theorem is an external Lean natural-number parameter, while the grid size and samples are object terms. Its oscillation condition is supplied as a reusable family of object derivations. The theorem returns two object inequalities expressing the two sides of the absolute-error bound. These details make the result straightforward to apply correctly and prevent it from being mistaken for an unrestricted exact fixed-point sentence.
+
+The higher-dimensional \code{ApproximateBrouwer} module verifies the finite steps from a fully colored cell to residual bounds, including the tie rule, transport between vertices, and the averaging bound using zero total residual. The hairy-ball modules similarly derive correction, modulus, and grid-rounding estimates. Their usefulness lies in those explicit estimates and interfaces. A general topological conclusion needs the appropriate combinatorial witness construction and representation contracts to be connected to them.\isrc{Topology/ApproximateBrouwer.lean}{4}\isrc{Topology/HairyBallSearch.lean}{4}
+
+\subsubsection{Native finite mathematics remains visible as native mathematics}
+
+The topology directory also contains ordinary Lean mathematics. This is a deliberate reason to inspect signatures rather than infer a theorem's logical status from its directory. \code{FiniteSheafTheory} defines a finite-space interface with designated open sets closed under intersections and least neighborhoods using finite sets of points, but allows presheaf sections in arbitrary Lean types and covers indexed by arbitrary types. Its theorem \code{canonical_iff_sheaf} proves that unique gluing on canonical least-neighborhood covers is equivalent to unique gluing on all covers. The module also proves locality, restriction, stalkwise injectivity and surjectivity, and subsheaf results. These statements are native Lean propositions; their conclusions are not \code{Prf PRAAx} judgments. Some proofs use \code{Classical.choose} to select sections or covering indices in the metatheory.\isrc{Topology/FiniteSheafTheory.lean}{33}\isrc{Topology/FiniteSheafTheory.lean}{59}\isrc{Topology/FiniteSheafTheory.lean}{133}
+
+Likewise, \code{RationalHomology.betti} proves the rank identity
+\[
+             \dim H_k+\operatorname{rank}d_k
+                +\operatorname{rank}d_{k+1}=\dim C_k
+\]
+using native finite-dimensional linear algebra over a field. Other theorems establish induced homology maps, invariance under supplied chain-homotopy equivalences, collapse consequences, and Betti counts for polygonal presentations. These are meaningful formal mathematical results in the library, but the inspected endpoints do not themselves turn arbitrary encoded chain-complex data into an ordinary iPRA correctness theorem.\isrc{Topology/RationalHomology.lean}{32}\isrc{Topology/RationalHomology.lean}{51}\isrc{Topology/RationalHomology.lean}{106}
+
+There are also generic finite identities, such as the simplicial boundary-square and prism identities, proved for arbitrary additive evaluations. Such theorems can support algebraic interpretations, including evaluations in provable-term structures, when the relevant adapter is supplied. Their generality is useful, but their immediate logical type must still be distinguished from a closed object formula. The library's mixed organization therefore reflects a proof-development ecosystem: object arithmetic, theorem-producing constructions, reusable generic mathematics, and interfaces between them coexist under a common namespace.\isrc{Topology/BoundarySquare.lean}{69}\isrc{Topology/PrismIdentity.lean}{69}
+
+\subsection{What this portfolio teaches about the embedding method}
+
+The selected subjects reveal several recurring ways of turning mathematics into iPRA derivations. Polynomial identities are interpreted in the algebra of provable terms and transported back through a verified derivation interface. Inequalities are justified by explicit nonnegative certificates, with cancellation conditions proved rather than assumed. Bounded combinatorial quantifiers are compiled to characteristic functions or zero violation sums, enabling quantifier-free induction. Existence statements are sharpened to specifications of actual bounded-search programs. Descent is implemented either by a bounded least witness or by a fuelled state machine with a decreasing numerical rank. Geometry and analysis are approached through exact coordinates, rational approximations, finite grids, and explicitly guarded semantic interfaces.
+
+The most successful examples complete every stage: the four-square module connects its actual search program to a closed theorem; Bell periodicity connects its actual finite-state collision to an internally quantified congruence; the Minkowski certificate connects checker acceptance to the returned nonzero integer vector and its membership. Other modules intentionally preserve intermediate achievements, such as a geometric identity or a conditional counting inequality. A comprehensive guide should show both kinds of progress. The former demonstrate complete theorem embeddings; the latter explain how a large mathematical argument is being decomposed into reusable, independently checkable arithmetic parts.
+

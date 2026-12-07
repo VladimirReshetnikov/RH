@@ -1,0 +1,136 @@
+\chapter{How to work with the library}
+\label{ch:workflow}
+
+\section{A practical reading strategy}
+
+The project rewards reading from an endpoint backwards. A filename gives a topic, a module comment gives the intended interpretation, and the final public theorem gives the formal claim. Begin with the theorem's type, identify its formula constructors and numerical programs, and then inspect the lemmas supplying its hypotheses. This is usually more informative than reading thousands of imports in their printed order.
+
+For a mathematical result, record five pieces of information before following the proof. First, identify the result's logical form: an object sequent, a metatheorem about such sequents, or an ordinary Lean proposition. Second, identify every externally fixed parameter, including a program, dimension or formula. Third, distinguish numerical inputs from encoded tables and observations. Fourth, list all assumptions, including those hidden inside a \code{source}, \code{valid}, \code{admissible} or \code{remainingInputs} definition. Finally, inspect how the output is connected to the original input: direct equality, equality after decoding, field-value equality, a rational error bound, or a separately proved standard interpretation.
+
+The last point matters because much of the recent code is concerned with representation fidelity. A certificate that describes some convenient replacement object is weaker than one that preserves the actual supplied list, original coefficient buffer, original matrix or actual sample program. A recurrent pattern in the source is to expose both an abstract algebraic fact and a theorem that the returned primitive recursive code represents that fact for the original data. These companion theorems are often the decisive step from a useful mathematical observation to a reusable arithmetic endpoint. The finite-demand ledger discusses this boundary explicitly; see \rsrc{pra/Derivations/FINITE-DEMAND-CLAIMS.md}{9} and its source-construction entries.
+
+\subsection{Three useful reading routes}
+
+\textbf{For a logician.} Start with \code{ConciseIPRA/Syntax.lean}, \code{ConciseIPRA/Deduction.lean} and \code{ConciseIPRA/PR.lean}. Then read \code{Core/Basic}, \code{Core/Quotient}, \code{Core/Integers}, bounded-syntax reflection, negative translation and the contract/realizer interfaces. The key questions are which induction schema is admitted, how substitution and cut are justified, and where an external family is converted into a numerical object theorem. See \csrc{PR.lean}{1}.
+
+\textbf{For a mathematician.} Start with one familiar substantial theorem and its exact formulation. Four squares shows explicit witness production and bounded search. Cayley--Hamilton shows algebraic reflection through the syntax quotient. The arithmetic PNT shows how a classical asymptotic statement becomes a quantified finite inequality with a primitive recursive threshold. The monic polynomial applications show how an approximate factorization theorem is assembled from actual Gaussian rational programs. Return to the corresponding infrastructure only when the proof demands it.
+
+\textbf{For a Lean contributor.} Begin with \code{Core/Header}, \code{Core/SubstCommand}, \code{Core/CongruenceTactic}, \code{Core/InductionTactic} and \code{Core/BinderTactics}. Read the regression suites because they show accepted syntax, context-lifting behavior and failure cases. Next study a small module close to the intended mathematical application, copying its representation conventions and substitution interface before attempting a large theorem. A short proof that uses the wrong numerical representation is less useful than a slightly longer proof at the library's actual published interface.
+
+\section{The stages of a new theorem}
+
+\subsection{Choose an exact statement before choosing tactics}
+
+A suitable project theorem usually begins with a precise numerical assertion. For a polynomial identity, decide whether the coefficients and dimension are fixed in the metatheory or read from a numerical buffer. For an existence theorem, decide whether the output is a witness program or an existential formula, and identify a primitive recursive search bound. For an analytic theorem, identify the observations, error representation, precision convention, domain guard and rate of convergence. These choices determine what must be proved.
+
+An informal phrase such as ``the function is continuous'' is not yet an iPRA formula. A formal target might instead assert that two named observations are within a specified rational error whenever an explicitly computed precision and separation condition hold. Likewise, ``a matrix with \(r\) columns has rank below \(r\)'' might be represented by an actual pivot count, by a nonzero null vector, or by the properness of a coded row span. The conversions between these representations can themselves be major results. The report's analysis case studies show several such conversions.
+
+It is useful to draft a mathematical interface of the form
+\[
+ \operatorname{InputGuard}(x)
+ \ \Longrightarrow\
+ \operatorname{OutputProperty}\bigl(x,F(x)\bigr),
+\]
+where \(F\) is the actual proposed primitive recursive program. For a certificate consumer, include the certificate as an explicit argument and keep \(\operatorname{Valid}(x,c)\) visible. For a proof-construction theorem, specify which derivations are inputs. This prevents a theorem about a convenient surrogate from being mistaken for a theorem about the desired original object.
+
+\subsection{Define the program and its equations}
+
+The numerical functions are introduced using the ordinary PR syntax and its definitional machinery. Open terms can be compiled into symbols with \code{PTm.toPR}; recursion constructions have object-level base and step equations. Finite sums, products, powers, factorials and coded sequence operations are built in this manner. Their equations are derived in the same proof system that will be used by clients. See \isrc{Core/Definitions.lean}{1}.
+
+This is different from merely defining a Lean function and announcing that it is primitive recursive. The source supplies a syntactic PR program that can occur in object terms, plus the formal equations needed to reason about it. The standard evaluation map is useful for explaining what the program computes, but the application proof ordinarily uses its object equations and previously derived arithmetic laws.
+
+For a fixed external formula or program, structural recursion in Lean can generate suitable syntax. For a numerical input encoding a variable-length table, the object program must compute the required access, search or fold uniformly. A correct proof should make this distinction visible in its types. The impossibility of a primitive recursive universal evaluator for all unary PR programs is itself formalized in the project, so the framework intentionally avoids treating arbitrary program evaluation as a single unrestricted PR operation. See \isrc{Foundations/UniversalEvaluatorObstruction.lean}{34}.
+
+\subsection{Install the syntax interface}
+
+Almost every reusable defined term needs a substitution lemma. Without it, entering a binder or carrying an induction hypothesis leaves formulas expressed as large raw substitutions that are hard to match to the intended statement. The command \code{ipra_subst} generates the appropriate lemma for terms, signed terms and formulas, while retaining non-syntactic parameters. This is an elaborator that creates and proves a Lean theorem; it is not an extra axiom of iPRA. See \isrc{Core/SubstCommand.lean}{6} and \isrc{Core/SubstCommand.lean}{89}.
+
+Congruence is a second part of this interface. If a term is a function of several object terms, derive that equal arguments give equal results, and expose the corresponding formula transport when needed. \code{ipra_congr} and \code{ipra_eqSubsts} assemble vectors of derived equations and invoke the established equality rules. They are useful because the representation often contains many simultaneous parameters. Their behavior is supported by positive tests at large arities and negative tests for malformed argument lists. See \isrc{Core/CongruenceTactic.lean}{6} and \isrc{Checks/CongruenceTacticTests.lean}{1}.
+
+The commands \code{open_ipra} and \code{open_ipra exports} normalize the common namespace and notation setup. \code{export_ipra} supplies short aliases for deliberately shared helpers. These commands reduce administrative code while leaving the derivation itself unchanged. They are especially helpful when a subject library has many small files that all use the same formula, term and certificate conventions. See \isrc{Core/Header.lean}{6}.
+
+\subsection{Choose an invariant with the permitted logical strength}
+
+Quantifier-free induction is the primitive induction mechanism. A familiar informal invariant can contain a bounded universal quantifier over a table prefix. The project handles that situation by compiling the bounded formula into a Boolean program and proving the equivalence inside iPRA. Induction is then applied to a quantifier-free equation asserting the Boolean result, and the invariant is read back through the proved equivalence. This supplies a derived bounded-induction interface for each fixed bounded syntax tree, without adding unrestricted first-order induction. See \isrc{Foundations/BoundedSyntax.lean}{259} and \isrc{Foundations/BoundedSyntaxInduction.lean}{22}.
+
+For loops, an alternative is to design a quantifier-free state invariant directly. The state may contain a packed tuple of counters, partial results, error budgets and retained original data. The clock is a numerical bound; the step function is a PR program. The invariant proves what the state means after every bounded number of steps. Descent arguments fit this style: a rank drops while the invariant persists, making a sufficiently long bad run impossible. The important work is choosing an invariant that both expresses the intended semantics and fits the permitted induction mechanism.
+
+There is no requirement that every intermediate statement of the entire proof be quantifier-free. The restriction applies to the induction schema. Intuitionistic natural deduction still permits the usual first-order connectives and quantifiers, and quantifier-free or bounded invariants can establish theorems with quantified conclusions. Confusing these two levels would make the project's range look much smaller than it is.
+
+\subsection{Use the right arithmetic proof route}
+
+The project offers several complementary routes:
+
+\begin{enumerate}
+\item Direct equations and induction are appropriate for definitions, searches, finite folds and witnesses whose computational behavior matters.
+\item Polynomial identities can be proved in the quotient of terms by derivable equality and reflected back. The \code{ipra_ring} family automates a common case.
+\item Polynomial consequences of known equations use linear-combination certificates. The coefficients and residual identity are checked in the appropriate ring.
+\item Inequalities use explicitly certified nonnegative expressions, often built from slack terms and squares. A claimed order conclusion must be supported by an identity and a nonnegativity proof, not just an informal appeal to real arithmetic.
+\item Finite concrete tables can be justified by checked metatheoretic computations and a proven bridge to the corresponding object numerals. This route is appropriate for a fixed finite instance; it does not supply a uniform theorem for free.
+\end{enumerate}
+
+The order-certificate tactics expose these obligations. For example, \code{ipra_zle} checks that the target difference is a nonnegative certificate modulo supplied polynomial equations, and \code{ipra_absurd} uses a certified nonnegative expression equal to \(-1\). The tactic \code{ipra_cast} has a more specialized role: it transfers a proved equality between ordinary natural numerals to syntactic integer terms whose interpretations are those casts. See \isrc{Core/CertificateTactics.lean}{6} and \isrc{Core/CertificateTactics.lean}{33}.
+
+\subsection{Manage binders explicitly, with checked automation}
+
+In the embedded syntax, opening a universal binder introduces a new de Bruijn variable and shifts old terms. Adding a local object assumption weakens the context. A Lean hypothesis holding an outer derivation must be transformed accordingly before it can be used in the new context. The source formerly exposed many chains of \code{shift} and \code{wk}; the current binder tactics package those transformations.
+
+\code{ipra_enter} opens leading universal and implication layers and carries named derivations into the resulting context. Its stopping behavior is precise: an omitted or empty list of premise names peels leading universal layers, whereas a nonempty list stops after its last named implication. \code{ipra_elim} performs the converse use of quantified hypotheses by instantiation and premise discharge. The induction adapters \code{ipra_qfind_upto}, \code{ipra_qfind_at} and \code{ipra_step} expose base and step obligations with normalized substitutions. \code{ipra_branch} helps carry outer derivations into a case branch. See \isrc{Core/BinderTactics.lean}{18}.
+
+These tactics should be understood as proof-writing conveniences with formal adapters underneath. Their regression tests include incorrect context and arity inputs, duplicate names, wrong premise counts and a non-quantifier-free induction example that must fail. The negative checks are useful documentation because they make the intended boundary visible. See \isrc{Checks/BinderTacticsTests.lean}{1}.
+
+\subsection{Compose local results and expose a stable endpoint}
+
+Large applications often have a finite boundary of assumptions supplied by other modules. The contract calculus makes that boundary explicit. A contract from a list \(A\) to a formula \(\varphi\) says that any context deriving all members of \(A\) also derives \(\varphi\). Its equivalence to a sequent, substitution laws, composition and residual discharge follow from the logical calculus and simultaneous cut. See \isrc{Foundations/OpenContracts.lean}{14}.
+
+This provides a disciplined way to develop a large proof incrementally. A module can prove the consumer while another constructs a missing certificate. When the producer is finished, cut removes the corresponding residual assumption. Until then, the theorem remains useful with that assumption visible. The project also has richer typed realizer programs with actual query, verification and observation fields. These constructions should be read through the exact code and proof fields they package; the old \code{ProofSchedule} abstraction, for example, is a proposition about derivations and explicitly leaves graph elaboration outside its theorem. See \isrc{Foundations/ProofSchedule.lean}{24} and the realizer discussion in Chapter~\ref{ch:foundations}.
+
+An endpoint should preserve the original representation and expose its final quantifiers. A context-polymorphic theorem is often convenient for reuse, while a universally closed corollary makes the exact claimed sentence easy to inspect. Both are preferable to a theorem whose only public meaning is hidden in a deeply nested implementation definition. The best existing modules supply a formula definition, object helpers at arbitrary terms, and a clearly named closed theorem or proof-construction endpoint.
+
+\section{The audit machinery and its exact scope}
+
+\subsection{What the axiom audit checks}
+
+\code{Checks/Axioms.lean} imports the umbrella module, obtains the Lean environment, and collects the constants whose defining modules have the \code{IPRADerivations} prefix. For each it runs Lean's \code{collectAxioms}; the allowed list contains only \code{propext}, \code{Quot.sound} and \code{Classical.choice}. Any dependency outside this list causes an error naming offending declarations. This automatically follows dependencies of the imported declarations rather than maintaining a manual list of theorem names. See \isrc{Checks/Axioms.lean}{15}.
+
+Two consequences deserve emphasis. First, a public theorem depending on a placeholder axiom would be rejected when this audit is successfully built. Second, the three permitted axioms belong to Lean's metatheory. They are not additional constructors in \code{PRAAx}. An object theorem whose construction uses quotient soundness or a classical finite choice still has the same declared arithmetic axiom family. The foundational definitions, reflection bridges and actual theorem type explain that relationship; the audit alone does not prove it.
+
+The audit also does not judge whether a statement expresses the informal mathematical theorem one intended. A fully kernel-checked theorem can have an overly strong premise, concern a finite surrogate, or merely describe a representation. Source-claim review must therefore accompany axiom checking. The claim ledgers explicitly ask for exact statements, original data and remaining obligations, which is a valuable complement to the formal audit.
+
+The reviewed umbrella reaches all 7,772 non-check modules. It does not import the axiom-audit file itself or either regression suite. For a reproducible review, explicitly build the axiom-audit target and both regression targets, rather than assuming that importing the umbrella also executes them. Their current filenames are \code{Checks/Axioms.lean}, \code{Checks/BinderTacticsTests.lean} and \code{Checks/CongruenceTacticTests.lean}.
+
+\subsection{What was independently checked in this review}
+
+The checkout was pinned to the exact commit on the title page. Every tracked Lean file under the requested path was present: 7,775 tracked and 7,775 local files. The review made no changes to the repository checkout. Each source file was hashed, its direct imports indexed, and its explicit declarations scanned with comments and strings masked. The resulting artifacts make the scope reproducible.
+
+The lexical scan found no \code{sorry}, \code{sorryAx}, \code{native_decide} or \code{implemented_by} tokens outside comments and strings in this subtree, and no explicit axiom declaration matched the scan. Five occurrences of \code{admit} were inspected individually. They are a local hypothesis named \code{admit} and uses of that hypothesis in two analytic files, not uses of an admission tactic. The raw occurrences remain in the artifact so that the conclusion is transparent. These are source observations, not a replacement for the kernel audit.
+
+The declaration index intentionally remains a lexical index. It records a module, local declaration name, kind, starting line, excerpt of the signature, and an evidence hint indicating whether an object judgment occurs in the signature. That hint is not a theorem-status classifier: a metatheorem can mention \code{Prf}, and a declaration's full namespace may be determined by several surrounding namespace commands. The guide's mathematical classifications come from reading the selected statements, not from trusting the hint.
+
+Lean and Lake were not available in the environment used to prepare this guide, and no independent full build was run. The source reports and audit implementation are valuable evidence of the project's intended validation policy, but they should be kept distinct from a fresh build receipt. A new independent verifier can use the commands below with the pinned toolchain and manifest.
+
+\section{Reproducing a focused Lean check}
+
+Use a checkout at the pinned commit. The repository's root configuration names Lean 4.32.0 and Mathlib version \code{v4.32.0}; the manifest fixes the latter to the exact commit recorded in the front matter. Preserve the manifest while reproducing the snapshot. Updating dependencies before reproducing it changes the question being checked. See \rsrc{lean-toolchain}{1}, \rsrc{lakefile.toml}{1} and \rsrc{lake-manifest.json}{1}.
+
+From the root of a prepared checkout, the primary project command is:
+\begin{Code}
+lake build IPRADerivations
+\end{Code}
+
+For the explicitly separate review targets, use:
+\begin{Code}
+lake build +IPRADerivations.Checks.Axioms
+lake build +IPRADerivations.Checks.BinderTacticsTests
+lake build +IPRADerivations.Checks.CongruenceTacticTests
+\end{Code}
+
+A theorem-focused review can first compile the module containing the desired endpoint. A small separate Lean file can import that module, use \code{#check} to expose its type, and run \code{#print axioms} on the fully qualified theorem name. Read the source definitions behind every hypothesis as part of the same review. A clean axiom report does not remove a theorem parameter that asks for an unproved analytic bound.
+
+The supplied \code{scripts/inspect_endpoints.lean} is such an inspection file for a small set of principal declarations whose full names were confirmed in the source. It was prepared as a reproducibility aid and was not compiled in this environment. It is deliberately outside the source repository and does not modify the library. The README gives the exact command for running it from a suitable pinned checkout.
+
+To reproduce the source inventory, which requires Python rather than Lean, run:
+\begin{Code}
+python3 scripts/inventory.py /path/to/RH --out reproduced_inventory
+\end{Code}
+The script reads the checkout and writes fresh inventory files. Its JSON summary records the commit it actually scanned. Comparing that commit and the SHA-256 manifest with the delivered artifacts distinguishes a reproduction of this review from a scan of a newer revision.

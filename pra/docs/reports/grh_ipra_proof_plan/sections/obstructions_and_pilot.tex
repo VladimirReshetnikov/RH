@@ -1,0 +1,100 @@
+\section{Quantitative gates and implementation pilots}
+\label{sec:additional-gates}
+
+The following additions isolate ways in which a plausible finite construction can miss its consumer. They strengthen the development tests without adding new assumptions to the final target. The obstruction below concerns one proposed margin estimate; the other items specify work still required to instantiate existing receivers.
+
+\subsection{A precise obstruction to coarse product-to-minimum caps}
+
+At the original modulus, \code{RetainedReportVertexMinimum.minimumAt_of_product} has three substantive inputs: \code{hD}, asserting $D\ge1$; \code{hprod}, asserting the stored product margin and factor caps; and \code{hpay}, asserting
+\begin{equation}
+ B^2 P^c\le D^2(2A)^2T^c,
+ \qquad c=\operatorname{count}(q)=\varphi(q)-1.
+ \label{eq:coarse-cap-payment}
+\end{equation}
+Here $A,B,P,T$ are positive integer parameters. The squared product margin is at least $(2A/B)^2$ and the squared factor cap is $P/T$. The generated count includes every retained nonprincipal slot; an internal theorem identifies the count plus one with the totient at every positive modulus.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedReportVertexMinimum.lean}{131}{162}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/RetainedCharacterCardinality.lean}{318}{335}
+
+\paragraph{Scoped obstruction.}
+No strategy requiring \eqref{eq:coarse-cap-payment} with $P/T\ge2$ and $A/B\le1$ can cover the entire eligible range at the existing counted resolution. To see this, let $q=m$ run through primes and choose $N=q^8$. For sufficiently large $q$,
+\[
+ N>250000(q+1)^6,\qquad
+ N>361(q+1)^7(1+\lfloor\log_2(2N)\rfloor)^4,
+\]
+and $q\mid m$, $q\le\lfloor\sqrt N\rfloor$. At either cutoff $y=N,2N$, put $L=1+\lfloor\log_2(2N)\rfloor$, $h=\lceil\sqrt y\rceil$ and
+\[
+\begin{aligned}
+ J&=h+10+10^6(q+20)^2(y+h+1)^3,\\
+ H&=J+8,\qquad U=256(q+1)(H+8)^2,\\
+ D&=2^{1+\ell(2U)[13+11\ell(128L)]},
+ \qquad \ell(z)=\lceil\log_2 z\rceil.
+\end{aligned}
+\]
+Thus $\log_2D=O(\log q\log\log q)$, whereas $c=q-2$. The proposed caps would force $2^{q-2}\le4D^2$, which eventually fails. These are the literal scale formulas, including the base $N$ at the doubled cutoff.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Rectangles/OneSidedReportScaleTerms.lean}{29}{45}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Certificates/CountedGridResolutionTerm.lean}{26}{37}
+
+For the eligible example $q=2^{61}-1$, the left exponent is $2{,}305{,}843{,}009{,}213{,}693{,}949$; the two right exponents $\log_2(4D^2)$ are $1{,}240{,}600$ and $1{,}242{,}868$. The accompanying exact-integer diagnostic checks these numbers without constructing the large powers. This rules out the stated coarse payment. It does not rule out individual-character estimates, correlated caps, a product lower bound compensating the number of factors, or the harmonic and exact-window routes. Before substantial work on a product producer, record its actual value of
+\[
+ c\log(P/T)-2\log(2A/B)
+\]
+and compare it with $2\log D$ on this growing-modulus family.
+
+\subsection{Runtime dimensions and bounds for witness construction}
+
+A host-level family indexed by a Lean natural number and a single primitive-recursive program taking that number as an input are different interfaces. For example, \code{TerminalThetaKernelSums.read_theta_kernel_coordinate} uses static shape indices $g,c,x$ and proves a semantic reading of the resulting table. If one of those dimensions depends on the original degree or cutoff, the uniform port needs a packed table with runtime lengths, bounded lookup and summation, followed by an agreement proof with the static reading. The entry labels, coefficient order and multiplication table must remain those of the source construction.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalThetaKernelSums.lean}{65}{90}
+
+For the proposed witness-construction route, distinguish a bound on the mathematical witness, its encoded size, and the execution bound for producing it. A finite matrix with bounded dimensions still needs coefficient and denominator bounds before its code has a bound. A bounded search over codes needs a proof that an accepted code occurs in that range. A timeout returning a default supplies a total program but does not prove that it succeeds. Extremely large primitive-recursive bounds are acceptable at the first logical milestone; polynomial running time is not required by the target. Conversely, a finite witness obtained by unrestricted host choice does not acquire a primitive-recursive bound merely because its verifier is executable.
+
+The first table milestone should therefore deliver one fixed program, the runtime shape and coefficient bounds, a bounded validity formula, and a derivation of that formula with the original numerical parameters free. Keep these requirements specific to the chosen construction: the final object theorem need not serialize a proof code or implement an all-purpose evaluator. Existing semantic readings and an independently executable certificate checker remain distinct deliverables.
+
+\subsection{Local residue arithmetic must use the correct coefficient ring}
+
+The native theorem \code{smith_projection_of_paid_residue_factorization} accepts an actual matrix $B$, matrices $G,N'$, a column permutation $\sigma$, and exponents $E_i\le e$. It requires both factor determinants to be units modulo $p^{e+1}$ and the exact residue identity
+\[
+ GB_\sigma\equiv\operatorname{diag}(p^{E_i})N'\pmod {p^{e+1}}.
+\]
+Its named hypotheses \code{proper} and \code{uniformizer} require that $p$ be a nonunit and divide \emph{every} nonunit of the coefficient ring. These are substantive hypotheses.\src{grh/Lean/grh/src/New/Reduction/Lattices/ColengthSmithResidueFactorization.lean}{129}{153}
+
+In a ramified valuation ring containing a nonunit $\pi$ with $\pi^2=p$, the rational prime $p$ does not divide $\pi$. Such a ring cannot be supplied to this theorem with that choice of uniformizer. Either certify descent of the original coefficients to a suitable ring in which $p$ is a uniformizer, or formulate the residue computation using $\pi$ and pay for the ramification index in every valuation, precision and colength conversion. The extra power in $p^{e+1}$ also matters: reduction modulo $p^e$ cannot distinguish valuation exactly $e$ from a larger valuation.
+
+A useful pilot fixes one original local matrix, including its coefficient basis, selected columns and level normalization. Its acceptance result identifies the emitted residue entries with that matrix, verifies the two unit certificates and the residue product, and derives the intended projection-membership statement under justified ring hypotheses. To obtain the global lower-height estimate, add the summed-exponent budget, the quotient carrier and support control at every relevant place. Performing the calculation on a separately chosen finite matrix validates the algebraic routine but leaves this source identification open.
+
+\subsection{Preserve the rounding reserve in the signed determinant comparison}
+
+The internal scalar receiver retains more information than the coarser zero-error presentation of the ordinary argument. With target dimension $v$, selected rank $r$, and common natural codes for the signed volume and gain, \code{TerminalSignedComparison.retained} gives
+\[
+ rt+vH\le rs+rH+rU+9vU+e_u+e_l.
+\]
+Its theorem \code{main_inequality} assumes
+\[
+ 1\le r\le v,\qquad 10v\le11r,
+ \qquad 10(e_u+e_l)\le rU,
+\]
+and concludes $t\le s+11U$. Indeed $(r-v)H\le0$, while
+\[
+ rU+9vU\le\frac{109}{10}rU,
+ \qquad e_u+e_l\le\frac1{10}rU.
+\]
+The remaining tenth pays for both outward-rounded volume rows. All denominators have already been cleared into one positive common scale.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalSignedComparison.lean}{19}{85}
+
+The ordinary zero-error calculation can simplify $rU+9vU$ to $10vU$ and recover the constant eleven using the rank bound. That simplification hides the reserve needed by the rounded implementation. Keep the retained expression until both errors have been paid. A convincing source pilot supplies \code{hu}, \code{hl}, \code{hcard} and \code{herror} for the same labelled columns, signed volume, gain and scale; the existing scalar theorem then performs the cancellation. Producing each bound on a different family cannot satisfy this interface.
+
+\subsection{One finite continuation step and one certified pole test}
+
+A finite continuation pilot can be developed alongside the cofinal route. The archived paper gives a particularly explicit clock. For rational $w>0$, put $\rho=w/8$ and suppose a germ $H_*$ has a certified cap $B\ge1$ on a radius-$8w$ disk about $x$. For desired accuracy $2^{-k}$, $k\ge1$, define
+\[
+\begin{aligned}
+ T(j)&=2j+\ell(5(B+1))+5,\quad t=T^{\circ9}(k),\\
+ L'&=\max\{L_{\min},1,\lceil(t+\ell(B+1)+3)/\rho\rceil\},\\
+ J&=\lceil8wL'\rceil+\ell(B+1)+4,\quad
+ p=\max\{t+3,4(J+1)+3\}.
+\end{aligned}
+\]
+If $H_L(s)=\int_0^L g(v)e^{-sv}\,dv$, the paper assumes $L\ge L'$, positivity of $g$ throughout $[0,L]$, and accuracy $2^{-p}$ on the radius-$2\rho$ initial disk. It concludes a cap $4(B+1)$ on $\Re s\ge x-2w$ and accuracy $2^{-k}$ on the radius-$2\rho$ disk about $x-w$. This is a paper-level specification for a finite rational implementation.\src{pra/docs/archived/grh_ipra_translation/chapters/analytic.tex}{1793}{1849}
+
+The current object theorem \code{PrimeRemainderPositiveLaplaceFiniteStep.finite_positive_step} already proves a narrower finite-quadrature step. Its explicit inputs are \code{hMN}, \code{hw}, \code{ha}, \code{weightRadius}, \code{argumentBound}, the precision payment $4J\le p$, and \code{cauchyCaps}. Its outputs are a shifted-prefix cap $2(B+1)$ and a unit bound for every later scalar Taylor truncation $J+k$. Those conclusions should be reused; the complete disk agreement and its application to the actual source density still require additional proofs.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderPositiveLaplaceFiniteStep.lean}{69}{90}
+
+The pilot should first supply these hypotheses for one explicitly generated positive quadrature family with variable cutoff, then establish the disk comparison with outward errors. For iteration, compute requested accuracies backwards before proving the forward bounded invariant. The existing \code{BackwardDemand.transfer} consumes exactly an initial observation at that computed demand and a local transfer law.\src{pra/Derivations/Lean/IPRADerivations/Foundations/BackwardDemand.lean}{134}{162}
+
+For the source application, freeze the rational allowance $C$, the enlarged box, the twist margin and the point-one collar before computing the finite horizon $V$. Then prove positivity of the actual density, such as $g(v)=Ce^{\beta v}-e^vR(e^v)$, throughout $[0,V]$. Enlarging $C$ afterwards can enlarge $V$ and reopens the premise. A successful scalar clock calculation alone does not establish that positivity.
+
+A complementary pole test should start with a \emph{certified} rational box strictly to the right of $\beta>1/2$, a character identifier, boundary separation and a positive zero-count or winding contribution for the actual regularized evaluator. Treat the already covered point-one collar separately, so that the tested box avoids the singular denominator at $1$. Choose one auxiliary prime whose twisted factors are separated on the same enlarged box. Derive the finite transform identity, preserve its centering at one, and budget every error below the certified contribution before invoking a finite contradiction. The native criterion's residue is the sum of untwisted vanishing orders divided by $\varphi(q)s(1-s)$; the common twist makes the twisted orders vanish.\src{grh/Lean/grh/src/New/Reduction/Zeros/Criterion.lean}{37}{84}
+
+The first acceptance result may remain conditional on those explicitly coded analytic inputs, but it must be an object implication at variable box and accuracy parameters. A second acceptance result must supply the inputs for a genuinely required family. A small evaluated sample, an assumed complex zero, or a numerical failure to find one does not provide the finite bad-box witness. This staged test isolates the exact analytic bridge without treating qualitative nonvanishing as a quantitative report floor.

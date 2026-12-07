@@ -1,0 +1,153 @@
+\section{A concrete integration pilot for the original reports}
+\label{sec:report-integration-pilot}
+
+This work order adds an executable-scale diagnostic and four local proof goals to the report frontier already described. Its purpose is to settle binder order, shared clocks, branch eligibility, and paid margins before the general source theorem is integrated. The new producer lemmas described here are proposed work. The numerical diagnostic checks the published schedule only; it does not verify a report or prove an instance of GRH.
+
+\subsection{Split the producer into four proofs in one object context}
+
+Keep the two free object variables $d_0,t$, with $m=d_0+1$ and $N=t+100$, and write $\mathcal A$ for the conjunction of the two original large-range guards. After entering the divisor binder, the three-variable terms are
+\[
+ q=\code{var 0},\qquad
+ N'=\code{Syn.shift}(\code{cutoffTm}(\code{var 0})),\qquad
+ m'=\code{Syn.shift}(\code{degreeTm}(\code{var 1})).
+\]
+The unshifted terms in the last two expressions have scope two. The local context, in the order needed for implication introduction, is
+\[
+ \Delta=[\,q\le\operatorname{isqrt}(N'),\ q\mid m',\
+              \operatorname{shift}(\mathcal A)\,].
+\]
+A useful conditional adapter takes exactly the following four object derivations:
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Goal & Conclusion in context $\Delta$ \\
+\midrule
+P$_N$ & \code{computedPowerReport q N' N'} \\
+P$_{2N}$ & \code{computedPowerReport q N' (two*N')} \\
+R$_N$ & \code{remainingOutsideWideOrdinate N' N' q} \\
+R$_{2N}$ & \code{remainingOutsideWideOrdinate N' (two*N') q} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The principal and retained argument orders differ. Their common base is $N'$ in all four rows. The adapter conjoins the principal pair and retained pair in the receiver's literal association, discharges the square-root and divisor hypotheses, introduces $q$, and discharges $\mathcal A$. It then calls \code{grh_of_reports_with_computed_principal}. This exposes four independently assignable proof goals while keeping the final uniformity and context discipline explicit. The adapter remains conditional until those arguments are constructed; its short body is an integration check, not evidence that the four proofs are easy.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{479}{495}
+
+A producer that establishes the original certificate bits directly should use the earlier \code{grh_of_shifted_report_certificates} interface. Here ``original certificate bits'' means exactly the two \code{leftCertificateBit} equations and two retained ordinal-report equations in \code{acceptedReports}. In particular, \code{ReportGridAcceptance.principalAt=1} is a different, weaker endpoint for the present integration purpose. The geometric residuals imply the required original bits; the reverse implication is not needed. A producer may bypass the stronger residual only after proving the literal bits, or after implementing and checking a different harmonic-bound receiver for its actual conclusion. Record which interface the pilot meets.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{71}{101}
+
+\subsection{An exact schedule diagnostic with a nonvacuous outer guard}
+
+Use $N=2^{80}$ and $m=q=7$ as an inexpensive check of the parameter map. The divisor and square-root guards hold, and both elementary-range inequalities are strict in the required direction. Modulus seven lies outside the seven-modulus widened retained-band dispatch. These facts make it a useful diagnostic of the intended branch, although the eligibility of any particular vertex or root still needs its own proof.
+
+Let $c_2(v)=\lceil\log_2v\rceil$ for positive integers $v$. The following calculation uses only integer square roots, multiplication, exponentiation by small exponents, and bit lengths:
+\begin{align*}
+ L&=\operatorname{strictBinaryLength}(2N)=82,\\
+ h_y&=\lceil\sqrt y\rceil,\qquad
+ J_y=h_y+10+10^6(q+20)^2(y+h_y+1)^3,\\
+ H_y&=J_y+8,\qquad M_y=256(q+1)(H_y+8)^2,\\
+ \beta_y&=c_2(2M_y),\qquad \gamma=c_2(128L)=14,\\
+ E_y&=\beta_y(13+11\gamma),\qquad
+ D_y=2^{E_y+1}.
+\end{align*}
+These are the current height and counted-resolution terms, interpreted at the diagnostic inputs.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Rectangles/OneSidedReportScaleTerms.lean}{29}{44}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Certificates/CountedGridResolutionTerm.lean}{27}{48}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Evaluation & $L$ & $\beta_y$ & Counted exponent $E_y$ & Earlier exponent $96L\beta_y$ \\
+\midrule
+$y=N$ & 82 & 551 & 92,017 & 4,337,472 \\
+$y=2N$ & 82 & 557 & 93,019 & 4,384,704 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The report at $2N$ still uses $L=82$. Replacing that base by $2N$ would change the logarithmic scale and the statement being checked. The table is small because it records exponents rather than constructing $D_y$, the mesh, or any character sample. The accompanying schedule diagnostic reproduces these integers exactly and records that both outer range guards pass. It has no model of the analytic function and makes no assertion about a remaining vertex's minimum.
+
+The comparison also gives a decisive budget test. A lower bound $2^{-96L\beta_y}$ alone cannot imply the required reference bound $2^{-E_y}=2/D_y$. The source proves the strict comparison of these resolutions for every positive $L$, so this is a general interface issue, illustrated by the diagnostic rather than inferred from two examples. The counted route pays $13\beta_y$ bits for the zero-free remainder and at most $11\beta_y\gamma$ bits for the nearby factors. An extra loss of one bit per root would add up to $11\beta_y$ bits and must be paid explicitly; it cannot be hidden in the final one-bit sampling reserve.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxCountedMargin.lean}{95}{132}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxCountedMargin.lean}{141}{160}
+
+This test should not be used to reject a source theorem merely because its first extracted positive margin is tiny. Such a margin may suffice to exclude zeros on the required wider rectangle; the existing majorant and right-line anchor can then support the stronger counted estimate. The remaining work should be stated at the specific root-clearance and source-alignment boundaries below; several original-stage remainder and circle-cap compositions already exist.
+
+\subsection{Narrow the remainder and cap tasks to the actual remaining inputs}
+
+The principal remainder loss is already paid internally. In
+\code{CountedDiskPrincipalRemainderUpperTransfer.report_remainder_lower}, the input is the literal remainder polynomial with its normalization, root-radius and outside-root facts, center lower bound $1/16$, and original unit-circle cap. The result is the margin $2^{-13\beta}$ at the active query. Its finite exponent calculation is
+\[
+ 4+\mathsf{normExponent}(\beta+7)=12\beta+89\le13\beta.
+\]
+The report schedule itself gives $\beta\ge102$, more than the required $89$. This is an existing object proof with displayed hypotheses, so a broad instruction to formalize the principal Harnack remainder from scratch would overstate the remaining work.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalNormBudget.lean}{46}{85}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalRemainderUpperTransfer.lean}{43}{71}
+
+The specialized theorem \code{CountedDiskPrincipalActualRemainder.actual_raw_margin} applies this to the returned polynomial and proves a magnitude floor $23/(16D)$ for the actual principal sample at an active vertex, assuming the literal \code{rootGuard} and \code{unitCircleCap}. For that original vertex route, the cap is itself supplied by \code{CountedDiskPrincipalUniformBoundary.circle_cap}; the acceptance theorem already combines it with the raw margin and the right-strip bound. Uniform left-root clearance is therefore the outstanding input to that scorer-acceptance theorem. It is not yet the complete input contract of the final retained harmonic receiver. The numerator $23$ and the paid circle cap discharge neither the root guard nor the further interface obligation below.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalActualRemainder.lean}{135}{164}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalUniformBoundary.lean}{149}{174}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalAcceptance.lean}{59}{93}
+
+\paragraph{Preserve the original-certificate gate.}
+The source provides \code{root_clearance_of_bit}, followed by \code{report_accepts_of_root_clearance}; these arrows do not establish the reverse implication needed to replace \code{leftCertificateBit} by scorer acceptance. The original bit reflects a stronger assertion: every eligible signed mesh point in an enlarged clearance neighborhood has a source-polynomial magnitude floor $3/E$, where $E$ is \code{clearanceDenominator}. A selected-root distance bound alone is not that mesh-wide source estimate. The existing harmonic receiver still requires both original bits, and its principal contour proof uses their source certificates to bound every actual crossed occurrence at the prescribed cutoff.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalGridCertificate.lean}{47}{109}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalClearanceGrid.lean}{57}{90}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedPrincipalMarkedCut.lean}{458}{517}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronReportEndpoint.lean}{120}{150}
+
+The safest current completion route is to prove the four displayed residuals and retain \code{computed_power_two_cutoff_certificates}, which returns exactly the two required principal bits. If a source method instead delivers only \code{leftRootClearance}, introduce a separate, proposed work package. Either strengthen its conclusion to the original mesh-wide floors and reflect the actual bit, or prove a clearance-based crossed-root cutoff and propagate it through the principal center bound, joint average, two-cutoff aggregate, and harmonic receiver. For the second option, give an explicit finite index placing the normalized crossed-root occurrence in the selected list, preserve the strict rounding margin against \code{rootGuard}, and prove the same numerical bound in the same object context. The existing marked-cut proof is a template, not an already implemented clearance-only theorem. The package is accepted only when the final receiver type-checks with the producer's literal conclusion; a proof of \code{principalAt=1} alone does not close it.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalAllModuliRealReport.lean}{433}{440}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedPrincipalMarkedCut.lean}{360}{441}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Bounds/RetainedPrincipalReportCenterBound.lean}{237}{294}
+
+This result concerns the sample at the actual vertex. A different route through \code{computedPowerReport} or \code{nodeFloor} tests eligible signed chart samples, including points displaced from that vertex. An application of the vertex theorem to all those samples needs the exact geometric inclusion, normalization, stage, and error transport. The existing vertex result removes the original remainder task; it does not automatically prove every alternate chart-node producer.
+
+The nonprincipal horizontal branch is similarly advanced. For a live generated ordinal, $j\le J$, and split stage $k\ge550$, \code{RetainedNonprincipalCircleCap.actual_bin_circle_cap} proves the unit-circle cap
+\[
+ 200q(j+8)^2
+\]
+for the actual returned bin polynomial, with either ordinate sign and the full split height $J$ unchanged. The same module combines that cap with the center lower bound in \code{actual_bin_norm_bounds}. Its \code{actual_nonprincipal_mark} proves that the original radius and height search returns an eligible mark within its prescribed bound. These are uniform object results; successful marking should not remain listed as an unsolved generic search obligation.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Horizontal/RetainedNonprincipalCircleCap.lean}{221}{249}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Horizontal/RetainedNonprincipalCircleCap.lean}{259}{282}
+
+The remaining retained task is narrower and still substantive: connect these signed bin polynomials, their root-clearance information, and the appropriate counted-margin payment to the original stored-vertex array at \code{samplingPrecisionT D}. A bin-circle upper cap alone provides no positive lower floor at an interior vertex. Preserve the ordinal-to-slot map, physical point, full versus local height, polynomial identity, and observation stage in this transfer. The implementation ledger should therefore separate already proved cap and marking theorems from the open root exclusion and bin-to-stored-vertex alignment. These distinctions materially reduce the scope of broad remainder tasks without weakening the final report requirement.
+
+\subsection{Keep the principal payment separate from the retained payment}
+
+The retained diagnostic has a transparent target: a reference magnitude at least $2/D_y$ and total sample error at most $1/D_y$ leave the stored magnitude at least $1/D_y$, hence the squared-norm floor. The principal selected-root interface uses different terms. It requires the actual split status to pass, a live index in the returned root list, and the original chart point associated with that selected root. Conditional on the root being close to the queried vertex, its source-margin premise is
+\[
+\begin{gathered}
+ V=\mathsf{principalValue}\bigl(q,J,\mathsf{prescribedStage}(q,J,L),
+                         \mathsf{chartPoint}(c,r)\bigr),\\
+ \mathsf{lower}\bigl(V,2,\mathsf{clearanceDenominator}(q,J,L)\bigr).
+\end{gathered}
+\]
+The existing reference comparison costs one unit at that clearance denominator. Its positive remainder excludes an exact root of the reference polynomial and proves the demanded separation. A lower bound at the grid center alone does not supply this premise: prove inclusion of the displaced point in the certified region or pay its displacement through a derivative cap on the entire relevant segment.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalSourceClearance.lean}{54}{65}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalSourceClearance.lean}{69}{94}
+
+The raw principal path has another stated floor and another existing error bridge. It starts from \code{nodeFloor} for the literal corrected raw sample; the comparator then produces the source-polynomial margin needed by the acceptance proof. Its denominator and its numerator reserve must be read from that path. A direct substitution of the retained $D_y$ or of the selected-root numerator two would erase information that those lemmas use. The pilot should record the exact formula proved, the actual stage of its sample, the comparison lemma applied, and the residual numerator after error.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalRawReport.lean}{44}{83}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalMeshComparator.lean}{247}{269}
+
+The computed prime-power reduction also leaves genuine principal work. Its nested outside-region tests still lead to the preceding near-real residual, and that residual retains its own scalar center comparison. Recognizing a prime-power modulus does not prove all off-axis source margins. Preserve those tests when specifying the pilot; dropping them can produce an apparently unconditional statement about a different finite report.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalAllModuliRealReport.lean}{386}{396}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalNearRealReport.lean}{42}{72}
+
+\subsection{A pilot should remove a genuine residual assumption}
+
+The first retained pilot should prove a local margin with conductor, base cutoff, evaluation cutoff, ordinal, and grid coordinates as object terms. Its context should include the actual active-column bounds and outside-region tests. For a chosen family of cells, prove separately that this context describes a nonempty surviving region. At a numerical diagnostic, check those guards before presenting any successful implication. A false antecedent or an empty retained block is a useful boundary case, but does not demonstrate progress on the remaining analytic estimate.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedStrictLeftReport.lean}{99}{109}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedStrictLeftReport.lean}{150}{158}
+
+The corresponding principal pilot should fix the original chart conventions and prove one source-to-sample or displaced-root transport theorem for free inputs. A complete all-cutoff principal proof at modulus one would already close the ordinary RH specialization after restoring the elementary ranges; it is a major mathematical milestone, not a preliminary arithmetic test. More suitable early outputs are a nontrivial eligible subregion, an exact displacement payment, or a uniform theorem matching the actual generated slot to its character, including induced characters and finite Euler corrections.
+
+A failed stored lower bound likewise is not a zero witness. The value may be small and nonzero, or the approximation may be too coarse. A contradiction proof must derive failure of a precisely stated finite obstruction condition from that decidable comparison and then contradict an independently proved source estimate. It must not infer an analytic zero solely from a failing sample. This is the point at which the producer's quantitative theorem, rather than the verifier's syntax, carries the mathematical burden.
+
+Finally, turn the local theorem into the bounded scan using one fixed bounded formula. A useful invariant states that every eligible cell and live ordinal in the processed prefix satisfies the literal floor, retaining the common base, source normalization, and sample clocks. Encode this invariant as \code{BFm}; reflect it to its actual Boolean bit, prove the base and successor steps at free inputs, and apply \code{BoundedSyntaxInduction.induction_at}. The syntax stays fixed while all numerical bounds remain object variables. The subsequent universal introductions then close the four rows of the first subsection. Repeated numeral evaluations do not provide this step.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{247}{269}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntaxInduction.lean}{22}{46}
+
+The acceptance record for this pilot should contain the four fully elaborated goal types, the selected route from local inequalities to the exact original certificate bits (or a newly proved replacement harmonic receiver), the exact schedule table, the proved nonvacuity conditions for any diagnostic, and the name of the consumer premise actually discharged. The report-schedule script belongs beside that record as arithmetic evidence only. The decisive artifact remains the new free-variable object derivation.

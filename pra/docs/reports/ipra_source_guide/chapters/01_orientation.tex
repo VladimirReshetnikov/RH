@@ -1,0 +1,151 @@
+\chapter{What the project is building}
+\label{ch:orientation}
+
+\section{The central achievement: mathematics as an object derivation}
+
+The organizing goal of this project is to make mathematical arguments inhabit a precise, weak, first-order proof system. Lean is the language in which the system and its proof constructions are formalized. The resulting mathematical endpoint is ordinarily an assertion of derivability in intuitionistic primitive recursive arithmetic, abbreviated iPRA. A typical closed endpoint has the shape
+\[
+  \Der(\mathsf{PRAAx},[\,],\varphi),
+\]
+written in the sources as
+\begin{LeanCode}
+([] : List (Fm PTm 0)) ⊢[PRAAx] φ
+\end{LeanCode}
+Here \code{φ} is an explicitly constructed first-order sentence, not an arbitrary Lean proposition. This distinction is essential to understanding the project. The target formula has its own syntax, its own notion of substitution, and its own logical inference rules. A Lean proof that an ordinary natural-number identity holds is useful only when a justified construction connects it to this object judgment.
+
+The repository's own description now explicitly distinguishes these object derivations from externally stated proof-generator and obstruction theorems. The guide follows that distinction. The principal namespaces are \code{LeanProofs.ConciseIPRA}, which supplies the calculus, and \code{LeanProofs.IPRA}, which contains the arithmetic and mathematical development. The module name \code{IPRADerivations} is the Lake library name; a module's filesystem path need not match the full namespace of every declaration inside it. See \rsrc{pra/Derivations/README.md}{11} and \isrc{Core/Header.lean}{16}.
+
+The theory has the numerical natural numbers as its intended domain. It includes a function symbol for each primitive recursive definition, the corresponding defining equations, successor axioms and induction for quantifier-free formulas. It uses intuitionistic natural deduction with equality. Larger mathematical objects are represented by finite numerical data, fixed syntactic constructions, rational or Gaussian rational observations, or interfaces with explicit finite verification conditions. The common pattern is to identify the finite arithmetic content needed for a result, define programs computing that content, and derive the needed equations and inequalities in the embedded calculus.
+
+This is a productive middle ground between two familiar styles of formal mathematics. One can work close to the object calculus when induction and witnesses matter. One can also use high-level Lean algebra on carefully constructed quotients of syntax and then reflect the result back into the calculus. What makes the approach coherent is that both routes return the same kind of object derivability judgment. The reflection route is justified by the definition of the quotient and its proven arithmetic structure, not by a general principle that every true statement of ordinary mathematics is derivable in iPRA. The detailed construction is developed in Chapter~\ref{ch:foundations}.
+
+\section{Four distinctions to retain while reading}
+
+\subsection{A proof in Lean and an iPRA proof represented in Lean}
+
+Consider the schematic declarations
+\begin{LeanCode}
+theorem semantic_identity : ordinaryLeanProposition := ...
+theorem internal_identity : Γ ⊢[PRAAx] objectFormula := ...
+\end{LeanCode}
+The first is a theorem of Lean about the chosen mathematical objects. The second establishes derivability in the explicitly encoded calculus. Both can be valuable, but their role differs. Some files in the project deliberately contain native Lean mathematics: finite sheaf and homology constructions, and representation obstructions are clear examples. The presence of such a module under \code{IPRADerivations} does not silently turn its propositions into arithmetic sentences. For representative examples, see \isrc{Foundations/FiniteUseSignObstruction.lean}{12}, \isrc{Topology/FiniteSheafTheory.lean}{1}, and \isrc{Topology/RationalHomology.lean}{1}.
+
+\subsection{A theorem with hypotheses and a theorem supplying them}
+
+A derivation of
+\[
+  \forall x\,\forall c\,
+  \bigl(\operatorname{Valid}(x,c)\longrightarrow \operatorname{Conclusion}(x,c)\bigr)
+\]
+may be completely finished as a certificate theorem. It says that the particular checker and the particular output construction have the specified relationship. To deduce an unconditional assertion about every admissible input \(x\), one must also supply the certificate \(c\), or derive its existence under the intended input conditions. The work of checking a certificate and the work of constructing one have different mathematical content.
+
+The project addresses this distinction directly in its claim ledgers. For example, its Minkowski certificate theorem has a complete rational-box input representation and an actual primitive recursive extractor. Other source claims concerning a full volume frontend and equality cases remain unfinished. The GRH development also contains substantial completed arithmetic and report-consumption theorems while its final unconditional derivability judgment remains open. Neither case is well described by simply writing ``Minkowski proved'' or ``GRH proved.'' See \rsrc{pra/Derivations/MINKOWSKI-CLAIMS.md}{5} and \rsrc{pra/Derivations/GRH-CLAIMS.md}{2707}.
+
+\subsection{An external family and an internally quantified variable}
+
+A declaration with a parameter \code{m : Nat} in Lean may construct, for every fixed \(m\), an iPRA formula and a proof of it. This is a family of derivations indexed in the metatheory. It differs from a single first-order formula whose variable ranges over encoded dimensions inside iPRA. The latter requires numerical coding of the data, uniform access programs, shape conditions and induction over those encodings.
+
+This distinction appears concretely in the general Cayley--Hamilton development. It proves the matrix identity for every externally fixed finite size using matrices of syntactic integer terms. The actual matrix entries remain arbitrary terms in the object theory, but the dimension indexes a Lean type. In contrast, the Minkowski extractor and many later Gaussian matrix programs have genuine numerical dimension and table inputs in their object formulas. Each formulation has a legitimate use; the signatures determine which one a result provides. See \isrc{Algebra/CayleyHamiltonGeneral.lean}{24} and \isrc{DiophantineNumberTheory/MinkowskiCertificate.lean}{154}.
+
+\subsection{Arithmetic meaning and the usual mathematical interpretation}
+
+An explicit formula about rational samples, factorial-scaled sums or finite prime products is already a substantial mathematical statement. Its relationship to an ordinary theorem about real or complex functions is a further issue. For a familiar arithmetic statement, the interpretation may be elementary. For a complicated proposed encoding, the connection can require a separate analytic theorem.
+
+The project's \code{RiemannIPRA.GRH} illustrates this particularly clearly. The standard-reading module interprets the sentence as a universal assertion that an explicit primitive recursive excess vanishes. Its documentation expressly excludes an interpretation of complex analysis or zeros, and its theorem \code{grh_reading} states the arithmetic reading. A complete discussion must keep that reading separate from both a closed proof of the sentence and a proof of equivalence to the usual assertion about Dirichlet \(L\)-functions. See \isrc{AnalyticNumberTheory/Riemann/StandardReading.lean}{9} and \isrc{AnalyticNumberTheory/Riemann/StandardReading.lean}{61}.
+
+\section{The scale and shape of the source}
+
+The following inventory is reproducible from the accompanying \code{scripts/inventory.py}. It counts all \code{*.lean} files recursively below the exact requested directory. It excludes the neighboring \code{ConciseIPRA} library, the top-level umbrella file, research packets and other parts of the RH repository. Physical lines include comments and blank lines. The declaration count later in this section is lexical and is not a count of distinct mathematical achievements.
+
+\begin{longtable}{@{}lrrr@{}}
+\caption{Requested source subtree at the pinned commit.}\label{tab:areas}\\
+\toprule Area & Lean files & Physical lines & Theorem/lemma declarations\\
+\midrule\endfirsthead
+\toprule Area & Lean files & Physical lines & Theorem/lemma declarations\\
+\midrule\endhead
+Algebra & 91 & 20,637 & 2,588\\
+Analysis & 3,646 & 564,624 & 40,831\\
+AnalyticNumberTheory & 2,981 & 482,964 & 22,798\\
+Checks & 3 & 626 & 24\\
+Combinatorics & 113 & 20,443 & 1,614\\
+Core & 58 & 9,503 & 830\\
+DiophantineNumberTheory & 211 & 34,371 & 2,493\\
+Foundations & 341 & 60,787 & 4,895\\
+Geometry & 155 & 39,202 & 3,310\\
+Probability & 97 & 15,722 & 1,108\\
+Topology & 79 & 13,910 & 1,000\\
+\midrule
+\textbf{Total} & \textbf{7,775} & \textbf{1,262,789} & \textbf{81,491}\\
+\bottomrule
+\end{longtable}
+
+The files contain 72,650,541 UTF-8 bytes. The scan finds 115,525 explicit declarations in the selected categories and 996,058 nonblank lines after comments and strings have been masked. Private helper theorems, substitution lemmas, wrappers and semantic theorems all contribute to those figures. Commands such as \code{ipra_subst} can generate declarations that do not appear as a literal \code{theorem} keyword. Consequently, these figures describe source organization and volume; they are not Lean environment counts and should not be promoted to a claim of 81,491 independent mathematical theorems.
+
+Analysis and analytic number theory account for about 85.2\% of the files and 83.0\% of physical lines. The 2,615-module GRH subtree alone is larger than all the other major subject areas except Analysis. This explains why a small set of older overview examples cannot describe the current development. The present guide gives a layered map, detailed case studies and selected principal results, with an electronic inventory for the full breadth.
+
+The root umbrella file has 7,727 explicit import statements. Following imports within the requested subtree reaches 7,772 modules. The remaining three are the axiom audit and two tactic regression files. Thus the umbrella's mathematical import closure covers every non-\code{Checks} Lean module in the requested subtree. This source-graph fact was verified against all tracked files, not inferred from a few directory listings. Its significance for the audit command is discussed in Chapter~\ref{ch:workflow}.
+
+\section{The project in its surrounding repository}
+
+\begin{longtable}{@{}p{0.29\textwidth}p{0.65\textwidth}@{}}
+\toprule Location & Role and relationship to the requested project\\
+\midrule\endfirsthead
+\toprule Location & Role and relationship to the requested project\\
+\midrule\endhead
+\code{pra/ConciseIPRA/Lean} & Defines scoped syntax, natural deduction, ordinary iPRA and alternative compact calculi. Its transfer theorems connect the ordinary calculus to the native scalar presentation.\\
+\code{pra/Derivations/Lean} & The mathematical library under review. The root \code{IPRADerivations.lean} file collects its mathematical modules.\\
+\code{pra/Derivations/*.md} & The main module guide and claim-level progress ledgers. They identify source packets, exact achieved scopes and remaining obligations.\\
+\code{pra/docs/proofs} & Historical research packets: papers, reference calculations and proposed formalizations. Their delivery status is distinct from current Lean implementation status.\\
+\code{pra/docs/grh_ipra_translation} & A separate research report and continuation artifacts motivating the large GRH translation development. It is not itself the final closed iPRA derivation.\\
+\code{pra/Bridge} & Translation to and from the Foundation-based arithmetic used by other ProveIt developments. This bridge has a different build context and should not be confused with the scalar native calculus.\\
+\code{grh/Lean/grh} & A separate standalone GRH development with its own Lake project and toolchain. Its proof status is not established by reviewing the present subtree.\\
+\bottomrule
+\end{longtable}
+
+The root RH Lake configuration declares \code{ConciseIPRA}, \code{IPRADerivations} and \code{GRHArticle}. The repository README separately identifies the standalone GRH project and says that \code{IPRABridge} builds in the ProveIt workspace. The iPRA unification plan recommends ordinary \code{Prf PRAAx} as the shared interface for portable new arithmetic results, while retaining Foundation for consumers that require its model theory and exact published sentences. See \rsrc{lakefile.toml}{1}, \rsrc{README.md}{9}, and \rsrc{pra/UNIFICATION-PLAN.md}{11}.
+
+\section{An architectural map}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,
+ box/.style={draw=accent,fill=pale,rounded corners=2pt,align=center,text width=64mm,inner sep=7pt,font=\small},
+ wide/.style={box,text width=140mm},arr/.style={->,thick,draw=accent}]
+\node[wide] (syntax) at (0,0) {\textbf{ConciseIPRA}\par Scoped terms and formulas; \code{Prf PRAAx}; logical rules and substitutions};
+\node[box] (arith) at (-3.8,-2.2) {\textbf{Core arithmetic}\par Defining equations, QF induction, order, search, finite sums, coding};
+\node[box] (quot) at (3.8,-2.2) {\textbf{Syntactic algebra}\par Provable-equality quotient, ring of differences, polynomial and order certificates};
+\node[wide] (found) at (0,-4.5) {\textbf{Foundations}\par Bounded Boolean compilation, traces, contracts, realizers, finite demand and observation transport};
+\node[box] (disc) at (-3.8,-6.8) {\textbf{Discrete mathematics}\par Algebra, arithmetic, combinatorics, geometry, finite topology};
+\node[box] (analysis) at (3.8,-6.8) {\textbf{Represented analysis}\par Rational observations, explicit rates, analytic arithmetic and probability};
+\node[wide] (end) at (0,-9.1) {\textbf{Exact endpoints}\par Closed object derivations; fixed families; certificate theorems; explicit remaining premises};
+\draw[arr] (syntax.south) -- (arith.north);
+\draw[arr] (syntax.south) -- (quot.north);
+\draw[arr] (arith.south) -- (found.north);
+\draw[arr] (quot.south) -- (found.north);
+\draw[arr] (found.south) -- (disc.north);
+\draw[arr] (found.south) -- (analysis.north);
+\draw[arr] (disc.south) -- (end.north);
+\draw[arr] (analysis.south) -- (end.north);
+\end{tikzpicture}
+\caption{A conceptual map of the principal construction routes. This is a reading map, not the literal import graph. Algebraic modules can use Core directly; individual subject proofs combine several routes. Lean and Mathlib provide the metatheory throughout.}
+\end{figure}
+
+\code{Core} is small compared with the subject libraries, but it carries the essential reusable abstractions. Its 58 files include arithmetic, quotient constructions, sums and products, bounded search, descent, arithmetic certificates and syntax-management tactics. \code{Foundations} adds more structured ways to package finite computations and derivations. The mathematical directories then instantiate and extend this machinery with exact encodings appropriate to their subjects.
+
+The import graph reinforces this reading. The most frequently directly imported local module in the snapshot is \code{Core.BinderTactics}, with 192 incoming import statements, followed by \code{Core.OrderCertificates}, with 150. Named-observation rate and difference modules are also prominent shared dependencies. These figures measure direct syntactic imports, not transitive mathematical importance: a foundational theorem can be crucial while normally arriving through another module. The full edges are supplied in \code{artifacts/import_edges.csv}.
+
+\section{A classification used by the result catalogue}
+
+Throughout the guide, ``main result'' means a mathematically significant endpoint or a reusable proof-construction theorem. Its status should be read in the following vocabulary.
+
+\begin{description}[style=nextline]
+\item[Object derivation.] The conclusion explicitly belongs to \code{Prf PRAAx}. Ordinary assumptions such as primality, positivity or separation are part of the mathematical theorem and should be retained in its explanation.
+\item[Closed object theorem.] The context is empty and the formula is closed. The formula may still be an implication. Empty context does not remove hypotheses written inside that implication.
+\item[Fixed-family derivation.] A Lean parameter fixes a finite dimension, a term, a formula or a primitive recursive program; the result gives an object derivation for each such choice. The parameter is not an object numerical variable unless separately encoded.
+\item[Certificate theorem.] An actual finite checker and its data imply the mathematical output property. Its completeness as an application depends on what certificate or producer the source theorem promises.
+\item[Proof-construction metatheorem.] A Lean statement constructs or transforms derivability judgments. Cut, contract composition, bounded-syntax compilation and negative translation are examples. Some are effective syntax operations; a general theorem stated in \code{Prop} need not be an executable serialized proof exporter.
+\item[Native Lean theorem.] The result is a proposition about ordinary Lean objects. It may justify a representation or impossibility boundary without being an iPRA object sentence.
+\item[Open application obligation.] A required producer, representation comparison or derivation has not been supplied at the reviewed snapshot. Completed conditional consumers remain useful, but do not discharge that obligation.
+\end{description}
+
+These categories are descriptive rather than disjoint. A fixed-family theorem can be a closed certificate theorem, and an object proof can be exposed both as a context-polymorphic helper and as a universally closed sentence. The important task is to make the quantifiers and dependencies visible.

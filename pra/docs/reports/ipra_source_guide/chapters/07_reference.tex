@@ -1,0 +1,85 @@
+\chapter{Reference tables and the electronic companion}
+\label{ch:reference}
+
+\section{Notation and source vocabulary}
+
+\begin{longtable}{@{}p{0.27\textwidth}p{0.66\textwidth}@{}}
+\toprule Notation or name & Meaning in this development\\
+\midrule\endfirsthead
+\toprule Notation or name & Meaning in this development\\
+\midrule\endhead
+\code{PR k} & Syntax of a primitive recursive function symbol with \(k\) numerical arguments. A fixed value of this Lean type supplies an object-language program symbol.\\
+\code{PTm n} & Object terms whose variables lie in a context of size \(n\); numerical variables are represented by finite indices.\\
+\code{Fm PTm n} & First-order formulas over those terms, with \(n\) free-variable positions. The formula constructors are distinct from Lean's own connectives.\\
+\code{Γ ⊢[PRAAx] φ} & Derivability in ordinary embedded iPRA under the finite list of object assumptions \(\Gamma\).\\
+\code{PRAAx} & Defining equations for PR symbols, successor separation and injectivity, and quantifier-free induction.\\
+\code{Prf} & An inductive proposition describing scoped natural-deduction derivability. It is not, by itself, a serialized proof file format.\\
+\code{Syn.subst}, \code{shift}, \code{inst} & Capture-avoiding substitution, lifting under an added variable, and instantiation. These operations explain much of the administrative proof code.\\
+\code{Q Γ} & Terms modulo equality derivable under \(\Gamma\), with the arithmetic structure supplied by object derivations.\\
+\code{ZT n} & Syntactic signed-integer terms represented through natural parts; their object equality is expressed by cross-sum equality.\\
+\code{Groth (Q Γ)} & The ring of differences used to prove and reflect signed polynomial identities. It need not be an integral domain in an arbitrary context.\\
+\code{allN}, \code{univ} & Helpers for universally closing formulas and derivations over their finite variable context.\\
+\code{monus} & Truncated subtraction on natural terms, written mathematically as \(a\monus b=\max(a-b,0)\).\\
+\code{QF} & The quantifier-free syntactic property required by the primitive induction schema. Bounded formulas are handled through a proved Boolean compilation.\\
+\code{BFm n} & A fixed arity-indexed bounded formula syntax, used by the bounded Boolean compiler.\\
+\code{bit}, \code{bitF} & A compiled bounded-formula test, exposed respectively as a term and a PR function symbol in the relevant modules.\\
+Regular name & An explicit numerical observation presentation with an error/regularity condition; no object-language sort of arbitrary completed reals is added.\\
+Certificate & Finite encoded data with an actual checker. Its acceptance is a premise unless a producer theorem supplies it.\\
+Residual & A still-required boundary assumption of a composed proof or contract, removable when a matching derivation is supplied.\\
+Standard reading & An interpretation of the syntax in ordinary mathematical objects, usually the natural-number model. It is separate from object derivability and from further analytic equivalences.\\
+\bottomrule
+\end{longtable}
+
+\section{Subtopics in the two largest areas}
+
+The counts below are recursive file counts at the pinned revision. A topic can support several other areas, so this table describes filesystem organization rather than disjoint mathematical subject matter. The declarations inside a file can use a namespace retained from an earlier organizational layout.
+
+\input{chapters/topic_tables.tex}
+
+\section{A short source map for the core ideas}
+
+\begin{longtable}{@{}p{0.35\textwidth}p{0.58\textwidth}@{}}
+\toprule Question & First source to inspect\\
+\midrule\endfirsthead
+\toprule Question & First source to inspect\\
+\midrule\endhead
+What exactly is ordinary iPRA? & \csrc{PR.lean}{1}; follow its import into deduction and scoped syntax.\\
+What is a derivability judgment? & \csrc{Deduction.lean}{1}.\\
+How does the quotient reflect a proof? & \isrc{Core/Quotient.lean}{1} and \isrc{Core/Integers.lean}{1}.\\
+How are open terms and recursions compiled? & \isrc{Core/Definitions.lean}{1}.\\
+How does a polynomial inequality become a derivation? & \isrc{Core/OrderCertificates.lean}{1} and \isrc{Core/CertificateTactics.lean}{1}.\\
+How are bounded quantifiers handled? & \isrc{Foundations/BoundedSyntax.lean}{1} and \isrc{Foundations/BoundedSyntaxInduction.lean}{1}.\\
+What makes a loop argument finitary? & \isrc{Foundations/GuardedLoop.lean}{1} and \isrc{Core/ClockedDescent.lean}{1}.\\
+How are local obligations composed? & \isrc{Foundations/OpenContracts.lean}{1} and \isrc{Foundations/ProofSchedule.lean}{1}.\\
+What numerical interface does a realizer contain? & \isrc{Foundations/RealizerComposition.lean}{1} and \isrc{Foundations/RealizerGraph.lean}{1}.\\
+Which axioms may proof declarations use? & \isrc{Checks/Axioms.lean}{1}.\\
+Where is the exact open GRH boundary? & \rsrc{pra/Derivations/GRH-CLAIMS.md}{2707} and the report receiver discussed in Chapter~\ref{ch:analysis}.\\
+How are ordinary proofs transferred to the compact native calculus? & \csrc{NativeBiInterpretation.lean}{1}.\\
+\bottomrule
+\end{longtable}
+
+\section{Files supplied with this guide}
+
+\begin{description}[style=nextline]
+\item[\code{report.pdf} and \code{report.tex}] The complete compiled guide and its main editable LaTeX source. The chapter sources are in \code{chapters/}. The document is built with XeLaTeX and uses standard LaTeX packages and Latin Modern fonts.
+\item[\code{artifacts/module_inventory.csv}] One row for every requested Lean file, including its path, module name, area, subtopic, sizes, lexical declaration counts, direct imports, module documentation, content hash and pinned URL.
+\item[\code{artifacts/declaration_index.csv}] A lexical index of explicit declarations, including private helpers and native Lean material. It records local names and signature excerpts; it is not an elaborated Lean environment dump.
+\item[\code{artifacts/import_edges.csv}] Every direct import extracted from the requested source files. It supports further dependency browsing and can be joined to the module table.
+\item[\code{artifacts/inventory_summary.json}] The aggregate statistics, source snapshot, toolchain and dependency manifest, umbrella closure result and lexical scan summary.
+\item[\code{artifacts/source_sha256.txt}] SHA-256 hashes of the 7,775 inventoried source files, in repository-relative paths.
+\item[\code{artifacts/source_scan_flags.csv}] All flagged lexical occurrences retained by the scan. The five \code{admit} occurrences are explained in Chapter~\ref{ch:workflow} and the validation notes.
+\item[Curated result catalogues] Machine-readable selected theorem records with exact identifiers, mathematical scopes, status qualifications and immutable source links. These supplement the narrative catalogues rather than replacing them.
+\item[\code{scripts/inventory.py}] The source scanner used to produce the inventories. It requires only Python's standard library and a readable Git checkout.
+\item[\code{scripts/inspect_endpoints.lean}] A small, unexecuted-in-this-review inspection file for printing selected theorem types and axiom dependencies in a prepared Lean checkout.
+\item[\code{README.md}, \code{VALIDATION.md} and \code{snapshot.json}] Build and reproduction instructions, the distinction between completed review checks and unrun Lean checks, and concise source provenance.
+\end{description}
+
+The archive deliberately contains the review and its reproducibility artifacts rather than another full copy of the source repository. The immutable source links, commit pin and file hashes identify exactly what was reviewed. The CSV files can be opened in a spreadsheet, searched as text, or processed with a short Python script.
+
+\section{How to use the indexes responsibly}
+
+The module table is the best entry point for finding a topic or implementation family. Search its documentation column for a mathematical phrase, then follow the corresponding pinned source link. The declaration table narrows the search to a name or a term in a signature. The import table helps follow supporting modules once an endpoint has been identified.
+
+The source index cannot answer every semantic question automatically. A row containing \code{Prf} may describe a premise rather than a produced theorem. An empty context in the conclusion may follow from a strong Lean proof parameter. A type synonym can hide a formula's actual assumptions. Conversely, a relatively small theorem can close a large mathematical obligation by connecting two already established representations. The reliable workflow is to use the indexes to locate sources and the exact source type to assess the result.
+
+For a later revision, rerun the inventory script and keep the old and new commit pins. The difference in file counts measures growth; the difference in endpoint assumptions measures mathematical progress. The second is usually the more informative comparison.

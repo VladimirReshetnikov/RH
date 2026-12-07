@@ -1,0 +1,65 @@
+\section{Validation, acceptance gates, and reporting progress}
+\label{sec:validation}
+
+\subsection{Validation should follow the mathematical boundary}
+
+The project needs more than a successful build, and it does not need a large collection of low-value tests. The useful checks correspond to the real risks: the target could have changed, a conditional premise could remain, a numerical instance could be mistaken for uniformity, a program could read the wrong source data, or a proof could depend on an unintended axiom. Each check should resolve one of these risks.
+
+The minimum mathematical acceptance record contains the full elaborated type of the final arithmetic theorem; the expansion of the target formula and its arithmetic matrix; the statement of the independent analytic target; and the full types of the interpretation and final composition theorems. It should identify every imported final theorem that could create circularity. A report that prints only a friendly alias such as \code{GRH} is insufficient to verify the meaning of the result.
+
+\subsection{Source and type checks at each milestone}
+
+When a producer is added, compile its module and the immediate consumer that it is intended to instantiate. Confirm that the complete proof-valued argument has disappeared from the assembled theorem's public type. Search for new assumptions in both Lean arguments and object antecedents. If a theorem was generalized to a new rank parameter or schedule, verify the intended old specialization and the actual new use; recompiling unrelated libraries repeatedly adds little evidence.
+
+For every numerical algorithm, read the actual codec and branch conditions. A success flag, row index, or modulus parameter should be tied to its original source object by a proved equation. Review boundary cases where arithmetic totalization can mask a mistake: zero denominators, empty character blocks, a zero-length table, a search sentinel, natural truncated subtraction, and a strict inequality replaced by a weak one. Existing proofs of those cases should be reused.
+
+The accompanying audit script can be rerun after source changes. It strips nested comments and strings, inventories files and imports, and reports selected lexical trust tokens. This helps locate changes and potential holes; it is not a parser and cannot certify a proof. Its module-import closure is only an upper bound on actual theorem dependencies. The example of five local hypotheses named \code{admit} in this checkout demonstrates why lexical matches require inspection rather than automatic classification.
+
+\subsection{Axiom reporting and kernel replay}
+
+After a build, run \code{#print axioms} on the final arithmetic theorem and the semantic theorem, and retain the output. The conventional Lean metatheory axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound} have a different role from \code{PRAAx}, which is the explicit object-theory axiom predicate. The expected host axiom set must be documented. Any \code{sorryAx}, custom assumption, or native-evaluation axiom should be investigated before accepting the release.
+
+Lean's official validation guidance distinguishes successful elaboration, transitive axiom reporting, and replay of compiled declarations. It also emphasizes that proof validity and correctness of the intended statement are different questions. Follow the checker appropriate to the pinned toolchain; do not assume that commands for a newer Lean version work unchanged on the root project's older version.\footnote{Lean Language Reference, \emph{Validating a Lean Proof}, \url{https://lean-lang.org/doc/reference/latest/ValidatingProofs/}; and \emph{Axioms}, \url{https://lean-lang.org/doc/reference/latest/Axioms/}.}
+
+The final replay should cover the actual dependency closure of the completed declaration, not a sample of convenient modules. The standalone source README reports independent checks of an upstream edition; those are useful provenance, but they are not fresh checks of the completed iPRA theorem. Publish the new checker version, command, input revision, and outcome. A failed replay is a validation issue to resolve, not a reason to relabel the theorem as checked through another unrelated proof.
+
+\subsection{Useful finite examples}
+
+Finite examples are valuable where they test an encoding boundary. Suitable examples include a prime-power modulus and a non-prime-power modulus in the computed principal dispatch; a modulus with no retained nonprincipal character; a nonempty retained block at its first live ordinal; adjacent active grid columns; a source diagram whose shortening has an empty branch; and a signed-window example in which selecting separate cutoffs would fail the intended cancellation.
+
+These should be small exact-arithmetic demonstrations. They can verify argument order, shifted variables, branch selection, signs, and certificate serialization. They should not be advertised as evidence that a universal estimate holds because many cases pass. The proof of uniformity is the object derivation, and no fixed amount of computation supplies its universal introduction rule.
+
+The report's companion arithmetic script checks a more limited set of explanatory facts: the divisor identity underlying character orthogonality, binary-floor dyadic loss, a higher-prime-power counting bound, and exact finite illustrations of terminal cancellation and the rank reserve. These are sanity checks for the exposition. They do not enumerate Dirichlet characters, evaluate the repository's entire prime-product program, check Lean proofs, or establish GRH.
+
+\subsection{A risk register with concrete responses}
+
+\begin{longtable}{P{0.22\textwidth}P{0.32\textwidth}P{0.38\textwidth}}
+\toprule
+Risk & How it becomes visible & Required response \\
+\midrule\endfirsthead
+\toprule Risk & How it becomes visible & Required response \\
+\midrule\endhead
+Numeral uniformity gap & Producer concludes a substituted closed formula, while consumer expects open terms & Prove a bounded invariant and a uniform object theorem; keep numeral reflection as a test aid. \\
+Rank specialization mismatch & Source family size is not the value inserted by the cofinal wrapper & Prove the specialization or generalize the wrapper with an independent selected-family rank. \\
+Different determinants & Upper and lower estimates refer to different normalized tables or fields & Add exact source identities and use one named squared covolume. \\
+Circular prime supply & An auxiliary-prime theorem imports the unfinished GRH estimate & Replace it by the unconditional fixed-base window argument or another independently proved supply theorem. \\
+Missing quantitative margin & Proof yields nonvanishing but no bound fitting the stored floor & Establish counted-root and variation estimates, including all approximation losses. \\
+Threshold depends on slack & A limit argument fixes $n$ while increasing the exponent parameter & Use a finite zero-exclusion contradiction with a chosen positive separation and its computed threshold. \\
+Character-count loss & Product-to-minimum inequality grows faster than the literal grid budget & Prefer per-character margins or prove a sharper product payment before implementation. \\
+Weaker source height & A valid bound destroys the main-term cancellation & Rework the source estimate; a coarser bound may not reach the same terminal theorem. \\
+Changed observation schedule & New stages no longer satisfy original phase/factorial allowances & Use the lower-level observation receiver and reprove its complete payment contract. \\
+Unproved semantic equivalence & Only the program reading or an unspecified big-$O$ converse is available & Prove the forward implication independently and compile the exact zero-free-box/numeral/soundness converse; preserve both offsets and the principal-pole case. \\
+Hidden theory strength & A host induction or choice is used as an object rule without a derivation & Replace it with bounded reflection, an explicit PR construction, or a formal conservation transformation. \\
+Build evidence drift & Logs describe another commit or another toolchain & Rebuild and replay the actual final snapshot; retain precise provenance. \\
+\bottomrule
+\end{longtable}
+
+The mathematical risks in this table should not be converted into promises that each will be resolved by routine coding. In particular, source-specific height estimates and quantitative finite zero exclusion may require new proof design. A useful unsuccessful milestone still identifies a concrete bound or inference that the current method does not supply. That is substantially more informative than accumulating additional conditional wrappers.
+
+\subsection{What to publish when the proof closes}
+
+The release should contain the final source revision, both dependency manifests, the closed arithmetic theorem, the independent semantic implication, the final expanded statements, build logs, axiom reports, and independent replay evidence. Include a short statement explaining whether the result proves only the forward interpretation or also the exact biconditional with the arithmetic formulation. If the final proof reaches a revised sufficient receiver, document its proof back to the original target.
+
+A separate native certificate is worthwhile if practical replay outside Lean is a project objective. The existing native bi-interpretation establishes a theorem about transport of derivability. It does not automatically serialize a Prop-valued Lean derivation into an executable trace. Treat extraction, trace compression, checker compatibility, and replay as their own engineering deliverable, and retain the Lean proof as the completed arithmetic result while that work proceeds.
+
+For ongoing progress reports, use statements such as ``the original source marking search is now proved to succeed uniformly'' or ``the principal residual floor is now derived from the finite wider-box certificate with the prescribed clock.'' Such statements name the formerly missing assumption and the exact new result. Avoid a numerical percentage of completion unless a carefully defined finite obligation set genuinely justifies it.

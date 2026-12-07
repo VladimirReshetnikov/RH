@@ -1,0 +1,40 @@
+\section*{Executive recommendation}
+\addcontentsline{toc}{section}{Executive recommendation}
+
+\textbf{The strongest practical route is to finish the existing finite arithmetic development at its actual residual interfaces.} The repository already contains the object logic, a large arithmetic and finite-analysis library, exact reductions of the submitted GRH sentence, finite contour and evaluator machinery, a shared-cutoff prime-window selector, and a conditional cofinal prime-remainder estimate. A new general compiler from Lean mathematics into iPRA would add an unnecessary foundational research project. The mathematical work that remains is more specific: produce the uniform arithmetic certificates needed by the existing receivers, while preserving the source proof's common determinant, selected rank, signed cutoff, and quantitative losses.
+
+The exact final interface to freeze is
+\code{RetainedCharacterPerronGRHEndpoint.grh_of_reports_with_computed_principal}. It consumes one derivation with two free numerical variables and returns
+\[
+  \code{Prf PRAAx [] RiemannIPRA.GRH}.
+\]
+Under the two existing large-range guards, the input says that every divisor $q$ of $m=d+1$ with $q\le\lfloor\sqrt N\rfloor$, $N=t+100$, satisfies four residual report obligations: the computed principal report at $N$ and $2N$, and the retained nonprincipal report at the same two cutoffs. Earlier receivers, rounding transfers, higher-prime-power allowances, and restoration of the elementary ranges are already downstream of this interface.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{472}{495}
+
+This small interface does not imply that little mathematics remains. The residual reports express uniform quantitative nonvanishing in precisely the region where the source proof must supply the substantive argument. More accepted numeral reports, more wrappers around open assumptions, or more simplification of already proved transport lemmas would not by themselves close the final judgment.
+
+\subsection*{The recommended critical path}
+
+\begin{enumerate}
+\item \textbf{Freeze and typecheck the target and the remaining input.} Pin the exact formulas, toolchains, report parameters, character enumeration, and source identities. Establish a single current obligation registry that records the complete hypotheses of each producer and consumer.
+\item \textbf{Resolve the terminal rank interface early.} The source's geometric rank and its selected independent-family size have different roles. The cofinal wrappers currently specialize a terminal rank argument to an auxiliary-rank term. Determine whether the original source construction supplies that specialization; otherwise generalize the wrapper while preserving the existing proof. Treat this as an interface question, not as a refutation of the conditional theorem.
+\item \textbf{Internalize the actual source algebra uniformly.} Promote the available fixed-diagram source-basis and search-success results to derivations over coded dimensions and diagrams. Complete the local short-column, translated-family rank, and long-form completion producers on one shared source object.
+\item \textbf{Prove lower and upper bounds on the same named squared covolume.} Match the rank fraction, local denominators, global height, center, and rounding errors in the literal \code{terminalComparisons} formula. The existing same-covolume comparison then supplies the terminal inequality; the paired-window and cofinal machinery transport it to the near remainder.
+\item \textbf{Turn the cofinal bound into finite quantitative zero exclusion.} Preserve the source's fixed-ratio quantifier order. Prove a bounded pole/zero contradiction and an explicit lower-margin extraction theorem. The positive exponent slack in the current cofinal estimate must be handled by this argument; it cannot simply be set to zero.
+\item \textbf{Pay the original principal and retained thresholds.} Prove the residual principal raw-sample lower bounds and the retained squared-norm lower bounds at the prescribed stages and resolution. If an original schedule cannot absorb the proved losses, first establish a revised downstream receiver for the new schedule.
+\item \textbf{Close the existing receiver and certify its meaning.} Assemble the uniform report input, apply the endpoint, audit the resulting declaration, and separately prove that the literal arithmetic sentence implies the usual Dirichlet GRH. The report gives a concrete Mellin-transform route that uses the already available first-layer root count and higher-layer bounds.
+\end{enumerate}
+
+\subsection*{What should count as completion}
+
+Three deliverables have different logical roles. The \emph{arithmetic theorem} is a closed, hypothesis-free derivation in \code{Prf PRAAx} of the literal target. The \emph{interpretation theorem} relates that target's standard-model meaning to nontrivial zeros of Dirichlet $L$-functions. The \emph{validation record} fixes the source, statement, dependency closure, and kernel checks. The existing \code{grh_reading} theorem supplies an exact interpretation of the arithmetic program on natural numbers; it explicitly does not supply the complex-analysis interpretation.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/StandardReading.lean}{9}{10}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/StandardReading.lean}{56}{64}
+
+The project should therefore publish two theorem names with explicit roles: a closed arithmetic derivation and a semantic implication into an independently stated analytic GRH. A full biconditional is desirable. The amendment from D5 gives a concrete reverse route through the already available zero-free-box and numeral endpoints, followed by standard-model soundness. Those endpoints preserve the exact allowance. The new semantic adapter must still be implemented and checked, but a separate reconstruction of an external explicit-formula constant need not be on its critical path.
+
+\subsection*{What this review establishes}
+
+At the pinned snapshot, the audited GRH subtree contains 2,615 Lean files and 419,381 physical lines; the standalone analytic source contains 953 Lean files and 481,501 physical lines. These are reproducible inventory measurements, not percentages of a proof completed. The audit stripped nested comments and strings before scanning trust-related tokens. It found no \code{sorry}, \code{sorryAx}, \code{native_decide}, or \code{axiom} token in the three audited source scopes. Five \code{admit} occurrences in the broader derivation library are ordinary local hypothesis names with explicit proofs, not tactic holes. This source-level observation is useful, but it is not a substitute for elaboration or an axiom report.
+
+The plan is deliberately milestone-based. No credible completion date follows from file counts or the number of residual arguments. The finite algebra and interface work is reasonably decomposable; the common-covolume producers and the finite zero-exclusion-to-margin argument remain the main mathematical risks. Every proposed milestone below ends in a named proof obligation or a precise acceptance condition, so progress can be measured by discharged assumptions rather than by additional code volume.

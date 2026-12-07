@@ -1,0 +1,275 @@
+\section{The formal architecture: Lean proves that iPRA proves a formula}
+\label{sec:embedding}
+
+The central achievement of this library is the systematic construction of derivability judgments for an explicitly defined first-order arithmetic. A typical theorem does not merely assert an arithmetic fact about Lean's natural numbers. Its conclusion has the shape
+\[
+  \Gamma\vdash[\mathrm{PRAAx}]\varphi,
+\]
+where \(\Gamma\) is a list of encoded formulas, \(\varphi\) is another encoded formula, and the turnstile denotes an inductively defined intuitionistic proof judgment. Lean checks that this judgment follows from the specified rules and axioms. The mathematical content therefore has three distinct levels: an intended mathematical statement; an arithmetic encoding of that statement; and a Lean proof that the encoding is derivable in the chosen object theory. Keeping these levels separate is essential to understanding both the strength and the limits of the project. \csrc{Deduction.lean}{28}\csrc{PR.lean}{87}
+
+The foundational dependency is \code{ConciseIPRA}. It supplies the term language, formulas, deduction system, and arithmetic axioms. \code{IPRADerivations} builds a substantial mathematical library over that interface. In particular, the object judgment \code{Prf} is declared in Lean's sort \code{Prop}. Its constructors describe valid inference steps, and its inhabitants establish derivability. This is a formal proof representation within Lean; it is not, by its declaration alone, an executable datatype of serialized proof trees. Questions about extraction, external certificates, or independent replay must be addressed by the separate export and checking infrastructure. \csrc{Deduction.lean}{30}
+
+The host and object theories need not have the same strength. Lean's type theory, quotients, and imported algebraic infrastructure can be used to prove facts about the encoded deduction system. Their use must be assessed at the metatheoretic level: the resulting theorem asserts that the specified judgment is inhabited, while the constructors of \code{PRAAx} still determine the arithmetic axioms available within that judgment. The reflection developments below make the relevant bridge explicit. They do not treat an imported mathematical theorem as a new object axiom. \csrc{PR.lean}{87}\isrc{Core/Quotient.lean}{28}
+
+\subsection{Scoped syntax and the discipline of binders}
+
+The generic syntax interface \code{Syn} uses a family \(T(n)\) of terms with exactly \(n\) available variables. A variable is indexed by \code{Fin n}, so an out-of-scope variable cannot be constructed through the ordinary interface. A simultaneous substitution maps each of the \(n\) source variables to a term over \(m\) target variables, and transforms a \(T(n)\) term into a \(T(m)\) term. The interface requires the usual variable, identity, and composition laws. These laws make subsequent metatheorems independent of the particular primitive-recursive term language. \csrc{Syntax.lean}{20}
+
+The representation uses de Bruijn indices. When a new variable is introduced, it occupies index \(0\), and existing variables move to their successor indices. The operation \code{shift} performs this movement; \code{up} lifts a substitution through a binder; \code{inst} substitutes a term for the newest variable and removes the corresponding binder; and \code{repl} replaces that variable without reducing the ambient arity. The distinction between the last two operations matters in induction: the base case removes the induction variable, while the successor case replaces it with its successor in the same ambient scope. \csrc{Syntax.lean}{38}\csrc{Syntax.lean}{42}\csrc{Syntax.lean}{46}\csrc{Syntax.lean}{62}
+
+Formulas are also indexed by their number of free variables. The constructors are equality, falsity, conjunction, disjunction, implication, universal quantification, and existential quantification. The body of a quantified formula has one additional available variable. Formula substitution recursively uses the lifted substitution under quantifiers, which makes capture avoidance an explicit part of the implementation. Negation and equivalence can then be represented using implication, falsity, and conjunction. \csrc{Syntax.lean}{101}\csrc{Syntax.lean}{120}\csrc{Syntax.lean}{134}
+
+The predicate \code{Fm.QF} means that a formula contains no quantifier constructors. It allows conjunction, disjunction, and implication, as well as equality and falsity. Consequently, a quantifier-free induction invariant need not be a single equation. It may be a structured propositional combination of arithmetic statements. This flexibility is used in arithmetic case splits, bounded search invariants, and invariants whose different conjuncts express bounds, correctness, and minimality. \csrc{Syntax.lean}{136}\isrc{Core/Search.lean}{55}
+
+\subsection{A small natural-deduction interface}
+
+A theory is represented as a predicate saying which open formulas are axioms. The proof judgment includes assumptions, arbitrary substitution instances of axioms, falsity elimination, the intuitionistic introduction and elimination rules for the logical connectives, equality reflexivity, and simultaneous equality substitution. The universal introduction rule requires a proof under the shifted context, expressing the freshness condition through the types. Existential elimination similarly shifts the surrounding context and conclusion while temporarily adding the instantiated witness formula. These details make the familiar side conditions of first-order logic checkable structural facts. \csrc{Deduction.lean}{28}\csrc{Deduction.lean}{32}\csrc{Deduction.lean}{48}\csrc{Deduction.lean}{54}
+
+Useful structural operations are proved from these constructors. Weakening, substitution, and shifting are derivability-preserving operations. The theorem \code{Prf.trans} is simultaneous cut: if \(\Gamma\) derives \(\varphi\), and a second context \(\Delta\) derives every formula in \(\Gamma\), then \(\Delta\) derives \(\varphi\). Equality symmetry, transitivity, and congruence are likewise derived helpers. Later modules can therefore assemble local arguments using a small, reusable interface rather than rebuild raw natural-deduction trees on every occasion. \csrc{Deduction.lean}{90}\csrc{Deduction.lean}{125}\csrc{Deduction.lean}{141}\csrc{Deduction.lean}{191}
+
+Three common theorem shapes should be distinguished. A theorem \(\Gamma\vdash\varphi\) is conditional on object-level premises. A theorem \([]\vdash\varphi\) can still have free variables in its encoded syntax, making it an open theorem valid under arbitrary substitutions. A theorem \([]\vdash\forall\vec{x}\,\varphi\) is closed as an object-language formula. The closing helpers \code{closeAll} and \code{closeUniv} implement the final passage by repeated universal introduction. Empty context, zero free variables, and absence of residual conditions are separate properties. \isrc{Core/Tactic.lean}{23}\isrc{Core/Tactic.lean}{35}
+
+\subsection{Primitive-recursive arithmetic and its induction boundary}
+
+The datatype \code{PR k} represents primitive-recursive function symbols of arity \(k\). Its constructors are zero, successor, projections, composition, and primitive recursion. For a recursive symbol, the recursion argument comes first; the step function receives the previous index, the previous value, and the unchanged parameters. Terms are variables or applications of these symbols to correctly sized vectors of terms. Thus a function's primitiveness and arity are exposed in its construction. \csrc{PR.lean}{25}\csrc{PR.lean}{33}
+
+The arithmetic theory \code{PRAAx} contains the projection and composition equations, the zero and successor equations for primitive recursion, the successor-not-zero and successor-injectivity axioms, and induction for quantifier-free formulas. In mathematical notation, the induction schema has the form
+\[
+ \varphi(0,\vec{x})\ \longrightarrow\
+ \bigl(\forall y\,(\varphi(y,\vec{x})\longrightarrow
+                         \varphi(Sy,\vec{x}))\bigr)\
+ \longrightarrow\ \forall y\,\varphi(y,\vec{x}),
+ \qquad \varphi\ \text{quantifier-free}.
+\]
+The restriction is on the induction matrix. It does not forbid quantified hypotheses in the surrounding context or quantified conclusions obtained by logical rules. The derived helper \code{PRA.qfInd} expresses the convenient proof pattern: prove the base case in \(\Gamma\), prove the successor case under the induction hypothesis and shifted \(\Gamma\), and conclude the universal statement. \csrc{PR.lean}{87}\csrc{PR.lean}{143}
+
+There is an external soundness development. \code{TermModel.sound} interprets terms in a model, formulas as Lean propositions, and derivations as valid implications from satisfied assumptions, provided the theory's axioms are valid in that interpretation. Its direction is from object derivability to semantic validity. The project does not use this generic theorem as a converse principle turning an arbitrary true Lean proposition into an iPRA proof. \csrc{Semantics.lean}{13}\csrc{Semantics.lean}{24}\csrc{Semantics.lean}{64}
+
+The foundational package also connects this ordinary first-order presentation with its native presentation. The theorems \code{native_iff_pra} and \code{pra_iff_native} compare derivability after the specified translations, and the round-trip results establish the corresponding object-level equivalences. These are translations between precisely defined calculi. They explain why the application library can work with a convenient ordinary presentation while retaining a formal bridge to the alternative foundational presentation; they do not themselves state that every application theorem has been exported as an independently replayable file. \csrc{NativeBiInterpretation.lean}{28}\csrc{NativeBiInterpretation.lean}{35}\csrc{NativeBiInterpretation.lean}{47}
+
+\section{Building mathematical notation from primitive-recursive symbols}
+
+\subsection{Definitions are accompanied by object equations}
+
+The arithmetic notation in \code{Core} denotes encoded terms. Addition, multiplication, predecessor, and truncated subtraction are introduced through primitive-recursive symbols. Truncated subtraction is oriented so that the symbol recurses on the subtrahend. The familiar infix notation then hides the underlying applications without changing their meaning. The first layer of arithmetic theorems proves the corresponding defining equations as iPRA derivations. \isrc{Core/Basic.lean}{39}\isrc{Core/Basic.lean}{63}\isrc{Core/Basic.lean}{215}
+
+Two kinds of equality appear throughout the source and should not be confused. A substitution lemma such as \code{subst_add} is a Lean equality between two syntax trees: substituting into an encoded sum produces the sum of the substituted terms. A theorem such as \code{succ_add} has a derivability judgment as its type and establishes an arithmetic equation inside iPRA. The former normalizes representations; the latter contributes a mathematical inference in the target theory. Both are necessary for readable scripts. \isrc{Core/Basic.lean}{80}\isrc{Core/Basic.lean}{218}
+
+There is a direct compiler from a fixed arithmetic term to a primitive-recursive function symbol. Variables compile to projections and applications compile to composition. \code{toPR_eq} proves that applying the resulting symbol agrees, in iPRA, with substitution into the source term. The \code{recDef} helper uses this compilation to accept a base term and a step term as the specification of a new recursive symbol, with derived zero and successor equations. \code{Foundations.TermCompiler} exposes a similar compiler correctness interface for transporting equations. This is a particularly effective way to keep explicit programs and proof-facing notation synchronized. \isrc{Core/Definitions.lean}{29}\isrc{Core/Definitions.lean}{43}\isrc{Foundations/TermCompiler.lean}{35}\isrc{Foundations/TermCompiler.lean}{42}
+
+\subsection{Worked example: the right identity of addition}
+
+The proof that \(x+0=x\) is small enough to expose the entire method. Addition is defined by recursion on its first argument, so \(0+y=y\) and \(Sx+y=S(x+y)\) are immediate derived instances of the recursive equations. The right-identity law requires induction. The private theorem \code{add_zero₀} first proves the open equation with one free variable and no premises. Its invariant is the equality \(x+0=x\), which is quantifier-free. \isrc{Core/Semiring.lean}{38}\isrc{Core/Basic.lean}{215}
+
+The base case is \(0+0=0\). In the successor case, the context contains \(x+0=x\). The recursive equation gives \(Sx+0=S(x+0)\); congruence transports the induction hypothesis through successor to obtain \(S(x+0)=Sx\); equality transitivity finishes the step. The generic induction helper constructs the required object derivation. Finally, \code{inst} substitutes any encoded term \(a\) for the free variable and weakens into any context \(\Gamma\), yielding \(\Gamma\vdash a+0=a\). The public theorem therefore works at arbitrary arity and under arbitrary assumptions, without redoing induction. \isrc{Core/Basic.lean}{157}\isrc{Core/Basic.lean}{167}\isrc{Core/Semiring.lean}{43}
+
+Associativity, commutativity, and the remaining semiring laws follow the same broad pattern: establish a carefully scoped open theorem using the restricted induction rule, then instantiate it through a convenient public interface. This foundational work is what later permits algebraic automation. The commutative semiring structure used by that automation is supported by these derivations. \isrc{Core/Semiring.lean}{46}\isrc{Core/Semiring.lean}{60}\isrc{Core/Semiring.lean}{72}
+
+\subsection{Order, Boolean tests, and numeric encodings}
+
+Natural-number order is represented by truncated subtraction:
+\[
+  a\le b\quad:\!\!\equiv\quad a\mathbin{\dotminus}b=0,
+  \qquad
+  a<b\quad:\!\!\equiv\quad S(a)\le b.
+\]
+This choice keeps basic order assertions quantifier-free. The library proves bridges to additive witnesses, including an equation \(b=a+d\) implying \(a\le b\), and \(a\le b\) implying \(b=a+(b\mathbin{\dotminus}a)\). Such bridges connect order reasoning to polynomial identities and nonnegative witnesses. Arithmetic equality is also proved decidable inside the object theory. Using those particular decidability theorems in a proof is compatible with the intuitionistic deduction system. \isrc{Core/Order.lean}{32}\isrc{Core/Order.lean}{80}\isrc{Core/Order.lean}{227}
+
+Finite data structures are represented numerically. The pairing development defines a primitive-recursive square-root search and proves its characteristic inequalities, then uses
+\[
+ \operatorname{pair}(a,b)=(a+b)^2+a.
+\]
+The first projection subtracts the square of the computed square root, and the second subtracts that projection from the root. The projection theorems on paired inputs provide the property needed for nested records, stacks, sequences, and simultaneous recursion. The encoding does not require every natural number to be a canonical pair code: its operations are total numerical functions, and decoding laws are proved for the relevant constructors. The same module introduces an equality bit, with derivations connecting equality and disequality to its values. \isrc{Core/Pairing.lean}{5}\isrc{Core/Pairing.lean}{38}\isrc{Core/Pairing.lean}{65}
+
+
+\section{Algebraic reflection through a quotient by provable equality}
+
+\subsection{Why ordinary algebraic tactics can establish object derivations}
+
+The most distinctive bridge between Lean's mathematical automation and the object theory is \code{Core.Quotient}. For a fixed context \(\Gamma\), it equips encoded terms with the equivalence relation
+\[
+ s\sim_\Gamma t\quad\Longleftrightarrow\quad
+       \Gamma\vdash[\mathrm{PRAAx}]s=t,
+\]
+and forms the quotient \(Q(\Gamma)\). The crucial fact is the definition of the equivalence relation: two classes are equal exactly when the original terms are provably equal under that context. The functions \code{Q.sound} and \code{Q.exact} provide the two directions. This is a quotient by derivability, rather than evaluation in the standard natural numbers. \isrc{Core/Quotient.lean}{28}\isrc{Core/Quotient.lean}{41}
+
+Addition and multiplication descend to the quotient because the object theory proves their congruence laws. The already established arithmetic derivations supply the commutative semiring laws, and additive cancellation supplies the cancellative structure. Consequently, a Lean equality established using these algebraic structures can be reflected back to an object equality by \code{Q.exact}. The construction makes a broad algebraic interface available without adding a ring tactic or an algebraic oracle as an object inference rule. \isrc{Core/Quotient.lean}{52}\isrc{Core/Quotient.lean}{65}\isrc{Core/Quotient.lean}{91}
+
+Signed arithmetic is layered over this construction. An encoded integer term \code{ZT} is a pair of natural-number terms, interpreted as their difference. Addition is componentwise; negation swaps components; multiplication uses the usual difference-of-products expansion. Equality of encoded integers is the natural-number equation
+\[
+ (u^+,u^-)=(v^+,v^-)
+ \quad:\!\!\equiv\quad
+ u^++v^-=v^++u^-.
+\]
+Thus the target language still has one natural-number sort. Integer notation describes an encoding inside it. \isrc{Core/Integers.lean}{183}\isrc{Core/Integers.lean}{191}\isrc{Core/Integers.lean}{207}
+
+On the Lean side, the library forms the Grothendieck ring of the cancellative semiring \(Q(\Gamma)\). The natural embedding into that ring is injective. An encoded integer term is interpreted as the difference of the embedded classes of its two components. \code{ZT.derive} then converts equality in this ring into a derivation of the encoded integer equality. The natural-number counterpart \code{deriveNat} obtains ordinary encoded equations. The tactic \code{ipra_ring} selects the appropriate bridge, normalizes the interpretation, and invokes algebraic normalization in the resulting commutative ring. Every stage ends in an inhabitant of the original object proof judgment. \isrc{Core/Integers.lean}{35}\isrc{Core/Integers.lean}{161}\isrc{Core/Integers.lean}{170}\isrc{Core/Integers.lean}{237}\isrc{Core/Integers.lean}{269}\isrc{Core/Tactic.lean}{50}
+
+The context-indexed quotient also explains how assumptions participate in algebraic automation. A premise already available as an object equation gives an equality in the quotient associated with that context. Polynomial identities and linear combinations can then use it. Nevertheless, this ring is supplied as a commutative ring, not as an integral domain or a field. A cancellation step requiring a nonzero factor must be justified using the project's separate arithmetic results and hypotheses. Universal polynomial identities and consequences obtained from polynomial combinations fit directly into the generic ring interface. \isrc{Core/Quotient.lean}{28}\isrc{Core/PolynomialImplications.lean}{153}
+
+\subsection{A compiler for polynomial implications}
+
+\code{Core.PolynomialImplications} packages this argument at the level of an explicit finite polynomial syntax \code{ZExp}. Expressions contain variables, natural literals, addition, multiplication, and negation. A certificate is an ordinary Lean proof that, in every commutative ring and under every valuation, a list of polynomial equations implies a target equation. This is a deliberately algebraic contract: it specifies exactly which use of the host mathematical library is being transferred. \isrc{Core/PolynomialImplications.lean}{45}\isrc{Core/PolynomialImplications.lean}{76}\isrc{Core/PolynomialImplications.lean}{105}
+
+Each signed variable is translated into a positive and a negative natural component. A source expression over \(k\) signed variables therefore yields an object-language statement over \(2k\) natural variables. The theorem \code{derive_imp_open} introduces the encoded equation premises and instantiates the ring certificate in the Grothendieck ring associated with the current proof context. The theorem \code{derive_imp} closes the resulting implication universally. Its conclusion is an actual iPRA theorem for the denominator-free, pair-encoded polynomial implication. The construction is reusable for large identities because the local algebra is delegated to Lean while the bridge to derivability is proved once. \isrc{Core/PolynomialImplications.lean}{118}\isrc{Core/PolynomialImplications.lean}{141}\isrc{Core/PolynomialImplications.lean}{153}\isrc{Core/PolynomialImplications.lean}{179}
+
+\subsection{Inequality certificates as represented nonnegative quantities}
+
+Order certificates extend the same idea beyond equations. A ring element is called \code{Nonneg} when there exists an encoded natural term representing it under the natural embedding. This is a concrete representability condition. The library proves closure under zero, one, addition, multiplication, natural literals, and powers. These results build a positive cone out of expressions already known to come from natural terms. \isrc{Core/OrderCertificates.lean}{42}\isrc{Core/OrderCertificates.lean}{44}
+
+For an object proof \(h:a\le b\), the slack \code{sl h} is the ring difference \(b-a\). The order-to-additive-witness theorem identifies it with the natural term \(b\mathbin{\dotminus}a\), establishing its nonnegativity. To prove another inequality, it is enough to exhibit its difference as an algebraic combination of such slacks and other nonnegative expressions. The bridge \code{le_of_comb} checks the ring identity and reflects the resulting nonnegativity back to the encoded order relation. \isrc{Core/OrderCertificates.lean}{72}\isrc{Core/OrderCertificates.lean}{78}\isrc{Core/OrderCertificates.lean}{85}\isrc{Core/OrderCertificates.lean}{93}
+
+For example, transitivity \(a\le b\le c\Rightarrow a\le c\) is witnessed by the identity
+\[
+ c-a=(b-a)+(c-b).
+\]
+The two summands are represented nonnegative slacks. Product inequalities similarly decompose the target difference into sums and products of known nonnegative expressions. The tactic \code{ipra_le} asks the author for the useful certificate expression, verifies the algebra with ring normalization or linear combinations, and proves its nonnegativity compositionally. Related tactics handle signed inequalities and contradictions obtained when a represented nonnegative quantity equals \(-1\). This is proof-producing certificate checking with explicit algebraic content. \isrc{Core/OrderCertificates.lean}{118}\isrc{Core/OrderCertificates.lean}{151}\isrc{Core/CertificateTactics.lean}{64}
+
+\subsection{Ground evaluation has a separate role}
+
+\code{Core.Evaluation} defines the ordinary value of a primitive-recursive symbol and of a term. Its correctness theorems show, for numeral arguments, that object evaluation agrees with the numeral denoting this value. The recursive case is justified by the encoded recursion equations and metatheoretic induction on the numerical input. Hence a computation showing that two specified ground terms have the same value can produce an object equation for those terms. The helpers \code{eval_closed} and \code{eval_ground} expose this route for closed arithmetic. \isrc{Core/Evaluation.lean}{26}\isrc{Core/Evaluation.lean}{59}\isrc{Core/Evaluation.lean}{85}\isrc{Core/Evaluation.lean}{114}
+
+This route establishes numeral instances. A uniform theorem with free variables still needs an object derivation, such as induction, reflection through a proved algebraic structure, or one of the other compilation theorems. The distinction is fundamental: a Lean computation on a particular input, a semantic theorem about all inputs, and an iPRA derivation of a universally quantified formula have different types and use different bridges.
+
+\section{Making substantial mathematics fit quantifier-free induction}
+
+\subsection{Move quantification into parameters or finite computations}
+
+The library repeatedly redesigns a proof invariant so that the actual induction matrix remains quantifier-free. One technique is to keep parameters free while inducting on another variable. A second is to place quantified information in the surrounding context and use it at individual indices in the induction step. A third is to summarize a bounded collection of facts by a primitive-recursive computation, such as a finite sum or a Boolean checker. These are constructive proof transformations: the necessary equations, bounds, and decoding properties are established inside the object theory. \isrc{Core/Basic.lean}{167}\isrc{Core/BoundedSums.lean}{29}\isrc{Core/BoundedSums.lean}{138}
+
+The bounded-induction helpers in \code{Core.BoundedSums} illustrate the first two techniques. They derive induction up to a bound \(N\) from quantifier-free induction, using a matrix of the form \(i\le N\longrightarrow P(i)\). The bound and other parameters remain available, and the step is needed only below the bound. The exported variants conclude a universally bounded assertion or the invariant at a chosen endpoint. The derived rule does not change the underlying induction schema. \isrc{Core/BoundedSums.lean}{29}\isrc{Core/BoundedSums.lean}{47}\isrc{Core/BoundedSums.lean}{57}
+
+A particularly useful encoding is
+\[
+ \sum_{i<N} f(i)=0.
+\]
+Because every summand is a natural number, this equation carries bounded universal information: every indicated summand is zero. Conversely, a bounded universal hypothesis that all summands vanish lets the library prove that the sum is zero. The proof proceeds by an equation-valued induction invariant even when its input hypothesis is quantified. Finite sums therefore serve simultaneously as ordinary arithmetic objects and as compact encodings of finite collections of assertions. \isrc{Core/BoundedSums.lean}{125}\isrc{Core/BoundedSums.lean}{138}
+
+\subsection{Worked example: infinite descent through a zero-count invariant}
+
+\code{Core.Descent} is a representative adaptation of a classical mathematical proof pattern to this restricted arithmetic. The input is a Boolean-valued characteristic term \(\chi(a,b)\), a bound \(\beta(b)\), and a descent construction. Its hypothesis record contains object derivations establishing the Boolean values, absence of a solution with second coordinate zero, a bound on the first coordinate of a solution, and the fact that a solution yields another solution with a strictly smaller second coordinate. The hypotheses are thus already formulated in the target proof system. \isrc{Core/Descent.lean}{55}
+
+The proof defines a finite count
+\[
+ T(N)=\sum_{b<N}\ \sum_{a<\beta(b)}\chi(a,b).
+\]
+The induction invariant is simply \(T(N)=0\). It is an equation between primitive-recursive terms and therefore meets the quantifier-free requirement. At the successor step, suppose the new row contained a solution. The descent hypothesis supplies a solution with smaller second coordinate. Its first coordinate satisfies the supplied bound, so it occurs in the previously counted region. The equation \(T(N)=0\) forces its characteristic value to be zero, contradicting the value that expresses a solution. Thus every term in the new row vanishes, and the next count is zero. \isrc{Core/Descent.lean}{42}\isrc{Core/Descent.lean}{78}\isrc{Core/Descent.lean}{87}\isrc{Core/Descent.lean}{99}
+
+Once all finite counts vanish, any alleged solution can be included below an appropriate bound and contradicted. The theorem \code{descent} exposes that conclusion. The mathematical idea remains descent, but the object proof is organized around a primitive-recursive finite count and quantifier-free induction. Application files supply the domain-specific characteristic function, size bound, and descent map. The generic engine supplies the proof that those data exclude solutions. \isrc{Core/Descent.lean}{117}\isrc{Core/Descent.lean}{121}
+
+\subsection{Bounded search supplies explicit witnesses}
+
+The finite-search development defines a primitive-recursive least-search function: it returns the least \(i<N\) for which \(f(i,\vec{x})=0\), and returns \(N\) if there is no such index. A single quantifier-free invariant simultaneously expresses the current bound, correctness when a value has been found, and exclusion of earlier indices. An additional index is treated as a free parameter in the minimality component. The subsequent universal assertions are obtained by logical closure. \isrc{Core/Search.lean}{36}\isrc{Core/Search.lean}{55}\isrc{Core/Search.lean}{63}
+
+The resulting theorems prove the search specification, minimality, and successful recovery when a bounded candidate is known to exist. This is a source of constructive bounded choice: an existential premise can be replaced by a specified primitive-recursive term together with bounds and a verification proof. The witness is a defined program, and the proof records why it works. \isrc{Core/Search.lean}{115}\isrc{Core/Search.lean}{124}\isrc{Core/Search.lean}{129}
+
+\subsection{Compiling bounded formulas to Boolean programs}
+
+The bounded-formula developments make the third invariant technique systematic. \code{Foundations.BoundedFormulas} first provides a packed-parameter language \code{BF}, with arithmetic equality, Boolean connectives, and bounded universal and existential quantifiers. A formula is interpreted both as an object formula and as a primitive-recursive Boolean term. Bounded quantification is implemented by finite computations. The reflection theorem \code{bf_reflect} proves, inside iPRA, that the formula holds exactly when its bit equals one. Related theorems give the Boolean cases, decidability of the formula, and a bounded witness chosen by the search machinery. \isrc{Foundations/BoundedFormulas.lean}{40}\isrc{Foundations/BoundedFormulas.lean}{60}\isrc{Foundations/BoundedFormulas.lean}{263}\isrc{Foundations/BoundedFormulas.lean}{276}
+
+\code{Foundations.BoundedSyntax} adds a more convenient scoped frontend \code{BFm n}. Its formulas use the ordinary \(n\)-variable term language, and a bounded quantifier's body has \(n+1\) variables. The frontend includes implication as well as conjunction, disjunction, and negation. Its literal formula interpretation retains the source's bounded quantifier structure. Compilation packs a valuation into nested numeric pairs and translates each binder using an explicit extension of the packed environment. \isrc{Foundations/BoundedSyntax.lean}{26}\isrc{Foundations/BoundedSyntax.lean}{40}\isrc{Foundations/BoundedSyntax.lean}{75}\isrc{Foundations/BoundedSyntax.lean}{90}
+
+The compiler correctness theorem proves that decoding the packed environment gives the same object formula as substituting into the source frontend formula. The later reflection theorem then relates the frontend formula directly to its Boolean term. Finally, \code{bitF} compiles that term to a genuine \code{PR n} symbol, and \code{program_correct} proves the agreement. The closed interface therefore presents a source formula, an actual primitive-recursive checker, and an object proof relating them. The binder and packing equalities are part of the formal proof, rather than assumptions about an external encoding convention. \isrc{Foundations/BoundedSyntax.lean}{195}\isrc{Foundations/BoundedSyntax.lean}{248}\isrc{Foundations/BoundedSyntax.lean}{259}\isrc{Foundations/BoundedSyntax.lean}{303}\isrc{Foundations/BoundedSyntax.lean}{308}
+
+The next module derives induction for each fixed formula of this bounded frontend. Given proofs of its base and successor cases, it reflects those proofs into the equation saying that the compiled bit is one, applies quantifier-free induction to that equation, and reflects the conclusion back. The source formula can contain bounded quantifiers, yet the sole arithmetic induction instance used by the construction has an equation as its matrix. This gives an especially clear account of how a richer proof-facing language can be supported by the smaller target theory. \isrc{Foundations/BoundedSyntaxInduction.lean}{22}\isrc{Foundations/BoundedSyntaxInduction.lean}{36}\isrc{Foundations/BoundedSyntaxInduction.lean}{56}
+
+\subsection{The boundary between a fixed compiler and a universal evaluator}
+
+The formula and term compilers recurse externally over a fixed finite syntax tree supplied to Lean. They construct an individual primitive-recursive symbol and prove its correctness. Numerical inputs, bounds, and encoded finite data can then vary internally. This distinction between externally fixed syntax and internally varying data explains why the constructions do not require a primitive-recursive evaluator for all primitive-recursive programs. \isrc{Foundations/BoundedSyntax.lean}{4}\isrc{Foundations/TermCompiler.lean}{35}
+
+The repository makes this boundary explicit in \code{UniversalEvaluatorObstruction}. It proves externally that no binary primitive-recursive function \(E\) can represent every unary primitive-recursive function by choosing a numerical code:
+\[
+ \neg\bigl(\forall f\in\mathrm{PR}_1\
+      \exists e\ \forall x,\ E(e,x)=f(x)\bigr).
+\]
+The diagonal program computes \(E(x,x)+1\). A separate theorem supplies an object-level diagonal obstruction for each fixed candidate symbol \(E\). The semantic impossibility result and the object diagonal schema have different types, but express the same architectural constraint at their respective levels. The project uses specialized compilation, bounded verification, and explicit program constructors within that constraint. \isrc{Foundations/UniversalEvaluatorObstruction.lean}{25}\isrc{Foundations/UniversalEvaluatorObstruction.lean}{34}\isrc{Foundations/UniversalEvaluatorObstruction.lean}{43}\isrc{Foundations/UniversalEvaluatorObstruction.lean}{47}
+
+
+\section{From local proof obligations to composed programs}
+
+\subsection{Open contracts are structural reasoning about sequents}
+
+The contract infrastructure provides a disciplined way to compose conditional mathematical arguments. An open contract from premises \(A\) to conclusion \(\varphi\) says that, for any context \(\Delta\), proofs of all members of \(A\) in \(\Delta\) yield a proof of \(\varphi\) in \(\Delta\). The theorem \code{contract_iff_sequent} identifies this interface with the ordinary sequent \(A\vdash\varphi\). Identity, pairing, binding, weakening, and substitution follow from the structural properties of the deduction system. A contract is therefore a reusable interface for object derivations. \isrc{Foundations/OpenContracts.lean}{37}\isrc{Foundations/OpenContracts.lean}{48}\isrc{Foundations/OpenContracts.lean}{54}
+
+Composition substitutes proofs of local premises into downstream proofs, ultimately using cut. The discharge theorems make the treatment of assumptions explicit. If every required premise has a closed proof, the final result can be closed. If only some premises have been proved, the others remain as residual assumptions. This distinction matters in the many application packets that provide a theorem conditional on a structural, numerical, analytic, or finite-verification contract. The construction preserves that contract until an actual derivation discharges it. \isrc{Foundations/OpenContracts.lean}{93}\isrc{Foundations/OpenContracts.lean}{99}\isrc{Foundations/OpenContracts.lean}{110}\isrc{Foundations/OpenContracts.lean}{115}
+
+\code{ProofSchedule} formalizes a related sequential proof pattern. A schedule is either a terminal derivation or a local derivation followed by a schedule in which its conclusion is available. The compilation theorem removes the intermediate assumptions by implication introduction and elimination. A separate \code{Steps} predicate describes an already ordered list whose entries follow from the boundary premises and earlier entries. This module is a metatheorem about composition of supplied proofs. Its \code{Schedule} lives in \code{Prop}, and its documentation explicitly places source-graph elaboration, topological sorting, and register allocation outside that formalization. \isrc{Foundations/ProofSchedule.lean}{24}\isrc{Foundations/ProofSchedule.lean}{36}\isrc{Foundations/ProofSchedule.lean}{42}\isrc{Foundations/ProofSchedule.lean}{48}
+
+\subsection{Trace reflection compiles a finite loop argument}
+
+\code{TraceReflection} gives a generic proof rule for an explicitly bounded computation. The user supplies a primitive-recursive initial state, a step function, a fuel term, a quantifier-free invariant, a guard, and a desired postcondition. The state after \(i\) steps is the primitive-recursive term \code{Run}. The proof obligations establish the invariant initially under the guard, its preservation by one step under the same guard, and the desired postcondition from the invariant at the fuel value. These obligations are themselves object derivations. \isrc{Foundations/TraceReflection.lean}{30}\isrc{Foundations/TraceReflection.lean}{33}\isrc{Foundations/TraceReflection.lean}{67}
+
+The theorem \code{trace_at} proves the postcondition at the actual final state. It uses quantifier-free induction on the invariant along the run, then instantiates the resulting universal formula at the given fuel. The guard may be a richer formula because it stays outside the induction matrix. The closed version proves
+\[
+ \forall u\,\bigl(G(u)\longrightarrow
+        A(\operatorname{Run}(\operatorname{fuel}(u),u),u)\bigr).
+\]
+This is a precise finite-loop compilation theorem: the bound, transition, and invariant are supplied, and their relationship to the requested conclusion is checked. The further \code{loop_compile} theorem exposes the same pattern directly as a conditional derivability rule. \isrc{Foundations/TraceReflection.lean}{87}\isrc{Foundations/TraceReflection.lean}{121}\isrc{Foundations/TraceReflection.lean}{130}
+
+\subsection{Master certificates package finitely many witnesses}
+
+The master-certificate layer represents a finite family of witnesses as one natural number. It first defines a primitive-recursive stack and a sequence constructor, together with length and indexed-entry operations. Decoding the sequence at an index below its length returns the corresponding value. These equations justify using a single numerical code in place of a finite tuple of certificates. \isrc{Foundations/MasterCertificate.lean}{59}\isrc{Foundations/MasterCertificate.lean}{86}\isrc{Foundations/MasterCertificate.lean}{133}
+
+For a bounded formula specifying acceptable certificates, bounded search selects a witness for each query. The master term collects those choices. A pointwise bounded-existence hypothesis then implies validity of the collected master, and the closed theorem retains that totality hypothesis as the antecedent. The result does more than assert that some aggregate exists: it identifies a primitive-recursive aggregate and proves its componentwise properties. Its use still depends on the stated existence and verification premises. \isrc{Foundations/MasterCertificate.lean}{146}\isrc{Foundations/MasterCertificate.lean}{173}\isrc{Foundations/MasterCertificate.lean}{178}\isrc{Foundations/MasterCertificate.lean}{197}\isrc{Foundations/MasterCertificate.lean}{214}
+
+\subsection{Realizers combine explicit programs with local proof obligations}
+
+\code{RealizerComposition} develops a more structured interface for certificate-consuming and certificate-producing computations. An \code{Interface} contains primitive-recursive programs for queries, certificate bounds, verification, observation, and a relation on observations. Validity means that a certificate is below its bound and that its verifier returns one. Relatedness is another explicitly specified checker equation. The relation can express equivalence or a query-dependent quantitative stability condition; the interface does not silently impose a particular semantic interpretation. \isrc{Foundations/RealizerComposition.lean}{72}\isrc{Foundations/RealizerComposition.lean}{79}
+
+A \code{Realizer X Y} contains a demand program, a transformation program, a guard formula, a list of residual formulas, and two local object proofs. Its demand program produces the finite list of input queries required for an output query. Its transformation program consumes a master of certificates for those queries. The soundness field proves that a valid input master yields a valid output certificate under the guard and residuals. The stability field proves that related valid input masters yield related outputs under the same conditions. These are literal sequents whose contexts display the assumptions. \isrc{Foundations/RealizerComposition.lean}{422}
+
+The master convention is itself arithmetized. A master must have the correct encoded length, each decoded component must be valid for its associated demand, and the complete code must satisfy a canonical numerical bound. The latter is built from a sequence of the component bounds. The proof of \code{canonical_master} derives aggregate validity from pointwise validity and the sequence encoding properties. Consequently, composition has an actual bounded numerical object to manipulate. \isrc{Foundations/RealizerComposition.lean}{100}\isrc{Foundations/RealizerComposition.lean}{107}\isrc{Foundations/RealizerComposition.lean}{138}
+
+Sequential composition constructs new demand and transformation programs and derives their global soundness and stability from the local fields. The composite guard includes the downstream guard and the appropriately specialized upstream guards at demanded queries. The residual list similarly combines the downstream residuals with the required upstream instances. The constructor \code{compose} packages these actual programs, formulas, and derived proofs. The source distinguishes the local obligations supplied by primitive operations from the global correctness obtained by composition. \isrc{Foundations/RealizerComposition.lean}{629}\isrc{Foundations/RealizerComposition.lean}{636}\isrc{Foundations/RealizerComposition.lean}{683}\isrc{Foundations/RealizerComposition.lean}{696}\isrc{Foundations/RealizerComposition.lean}{733}
+
+The sealing theorem gives a useful logical consequence: input totality, together with the guard and residual contracts, yields output totality. The development also defines concrete bound, verifier, and observation symbols and proves their connection to the corresponding formulas. Thus the realizer framework joins three ingredients that should be assessed separately: explicit primitive-recursive computation, local object-level correctness obligations, and generic theorems composing or closing those obligations. \isrc{Foundations/RealizerComposition.lean}{763}\isrc{Foundations/RealizerComposition.lean}{794}\isrc{Foundations/RealizerComposition.lean}{845}\isrc{Foundations/RealizerComposition.lean}{910}
+
+\subsection{The typed realizer graph is an actual compiler}
+
+The newer \code{RealizerGraph} layer goes beyond the proof schedule described above. Its \code{Program X Y} is an inductive datatype in \code{Type}, indexed by source and destination interfaces. Constructors cover primitive operations, sequential composition, fanout, projections, and Boolean branching. The indices require compatible interfaces at construction time. Primitive nodes carry their raw program data and the local soundness and stability obligations. \isrc{Foundations/RealizerGraph.lean}{30}\isrc{Foundations/RealizerGraph.lean}{41}\isrc{Foundations/RealizerGraph.lean}{335}
+
+Two recursive functions inspect this syntax. \code{Program.code} computes raw demand, transformation, guard, and residual metadata. \code{Program.compile} constructs a checked realizer using the composition operations. The theorem \code{compile_code} proves that the metadata of the compiled realizer agrees with the independently computed raw metadata. Subsequent theorems expose verifier correctness, soundness, stability, and sealing for the source program. This is a formal compiler for a specified typed acyclic language. Its scope is determined by those constructors and their proved implementations. \isrc{Foundations/RealizerGraph.lean}{344}\isrc{Foundations/RealizerGraph.lean}{352}\isrc{Foundations/RealizerGraph.lean}{362}\isrc{Foundations/RealizerGraph.lean}{423}\isrc{Foundations/RealizerGraph.lean}{469}
+
+\code{RealizerMasterInterface} supplies a concrete bridge from masters back into this interface language. It defines an interface whose validity checker is the master-validity bit, whose bound is the actual master bound, and whose relation checker compiles the bounded componentwise relation. It proves the validity and relation correspondences and constructs a realizer with an identity transformation and derived correctness fields. This is useful evidence that the framework can provide substantive primitive nodes from its own arithmetic and reflection results, rather than merely repackage an externally assumed global theorem. \isrc{Foundations/RealizerMasterInterface.lean}{27}\isrc{Foundations/RealizerMasterInterface.lean}{36}\isrc{Foundations/RealizerMasterInterface.lean}{61}\isrc{Foundations/RealizerMasterInterface.lean}{77}\isrc{Foundations/RealizerMasterInterface.lean}{101}
+
+\section{Further routes from familiar mathematics to arithmetic derivations}
+
+\subsection{A proved transfer from classical PRA}
+
+The project provides a negative translation for a precisely defined classical extension of its arithmetic. \code{CPRAAx} adds instances of excluded middle to \code{PRAAx}. The translation preserves equality, falsity, conjunction, implication, and universal quantification; it translates disjunction and existence through negation. Equality can be left atomic because the object arithmetic already proves the necessary stability properties. The theorem \code{proof_translation} transforms a derivation in this classical source theory into an iPRA derivation of the translated conclusion under translated premises. \isrc{Foundations/NegativeTranslation.lean}{33}\isrc{Foundations/NegativeTranslation.lean}{96}\isrc{Foundations/NegativeTranslation.lean}{169}\isrc{Foundations/NegativeTranslation.lean}{189}
+
+For a retained fragment, translation is unnecessary in the final statement. That fragment includes quantifier-free formulas and is closed under conjunction, implication, and universal quantification. The development proves equivalence between a retained formula and its translation, then obtains \code{retained_transfer} for derivations whose premises and conclusion are retained. This gives a formal explanation for transferring some classical PRA arguments while preserving their arithmetic conclusion. The source calculus and the retained-formula conditions are part of the theorem; it is not a transfer principle for arbitrary Lean propositions or for arithmetic with unrestricted induction. \isrc{Foundations/NegativeTranslation.lean}{231}\isrc{Foundations/NegativeTranslation.lean}{239}\isrc{Foundations/NegativeTranslation.lean}{246}\isrc{Foundations/NegativeTranslation.lean}{284}
+
+\subsection{Quantitative analysis becomes finite arithmetic}
+
+The analysis-oriented foundations use explicit numerical inequalities, finite iteration, and cleared denominators. In \code{AbstractAnalysisEngine}, a contraction ratio is represented by natural parameters with \(b=a+d\); the gap is encoded by \(d\). A recurrence such as
+\[
+  b\,e_{j+1}\le a\,e_j+b\,\eta
+\]
+supports an explicitly scaled estimate
+\[
+  b^j d\,e_j\le d\,a^jR+b^{j+1}\eta,
+\]
+subject to the theorem's initial and recurrence premises. The proof uses an inequality-valued quantifier-free invariant, while the recurrence is supplied as a quantified hypothesis and instantiated as needed. The arithmetic statement can be read as a rational estimate after its scaling parameters and relevant positivity conditions are established. \isrc{Foundations/AbstractAnalysisEngine.lean}{9}\isrc{Foundations/AbstractAnalysisEngine.lean}{68}
+
+Additional theorems supply explicit clocks that make the contraction error sufficiently small, Bernoulli-type inequalities, and a separation argument that turns arbitrarily fine scaled bounds into an ordinary inequality. These are finite, quantitative replacements for informal asymptotic steps. The clock formulas are part of the output, so an application has a numerical iteration bound to use in its primitive-recursive computation. Their hypotheses, including gap and scale conditions where required, remain visible in the object statements. \isrc{Foundations/AbstractAnalysisEngine.lean}{42}\isrc{Foundations/AbstractAnalysisEngine.lean}{131}\isrc{Foundations/AbstractAnalysisEngine.lean}{137}\isrc{Foundations/AbstractAnalysisEngine.lean}{145}
+
+\code{ApproximateWitness} complements this with finite optimization. A primitive-recursive procedure computes an attaining index in a nonempty finite candidate range, and bounded search chooses the first index meeting the minimum test. Application-level coverage, modulus, and approximation-error bounds are explicit input premises. This approach is appropriate when the intended mathematics can be reduced to a finite grid, a rational error budget, and a verified numerical selection rule. The generic layer supplies the selection mechanism and its proof; the application supplies the link between the finite candidates and its intended mathematical objects. \isrc{Foundations/ApproximateWitness.lean}{5}\isrc{Foundations/ApproximateWitness.lean}{28}\isrc{Foundations/ApproximateWitness.lean}{103}\isrc{Foundations/ApproximateWitness.lean}{111}
+
+\subsection{Formal differentiation is an algebraic encoding}
+
+The word \emph{derivation} has a second mathematical meaning in \code{Foundations.FormalDerivation}. This module defines differentiation of polynomial syntax and a formal fraction syntax with numerator and denominator polynomials. The derivative operation uses formal algebraic rules, and equality of fractions is encoded by clearing denominators. Its product, sum, and quotient rule results are obtained as object polynomial implications through the earlier ring-reflection interface. \isrc{Foundations/FormalDerivation.lean}{37}\isrc{Foundations/FormalDerivation.lean}{65}\isrc{Foundations/FormalDerivation.lean}{85}\isrc{Foundations/FormalDerivation.lean}{186}
+
+The module explicitly states that it does not introduce evaluation as functions or limits. Its conclusions are formal, denominator-cleared identities. Interpreting those identities as statements about analytic derivatives requires a separate interpretation with the relevant hypotheses, including nonvanishing denominators when fractions are read as values. This is a useful illustration of the project's general practice: substantial algebraic content can be embedded in natural-number arithmetic while the exact encoded formulation determines what has been proved. \isrc{Foundations/FormalDerivation.lean}{24}\isrc{Foundations/FormalDerivation.lean}{89}\isrc{Foundations/FormalDerivation.lean}{192}\isrc{Foundations/FormalDerivation.lean}{198}
+
+\section{How to read a proof in this library}
+
+An effective reading order begins with the theorem's type. Identify its encoded conclusion, the free-variable arity, its context or implication antecedents, and any supplied proof records. Then inspect the definitions that give the formulas mathematical meaning. A theorem about a checker bit, a pair of natural terms, a scaled recurrence, or a formal fraction is most informative when read together with the proved bridge to its intended interpretation. Names and comments are useful navigation aids; the full type establishes whether the result is a closed theorem, an open theorem schema, a conditional reduction, a computation-correctness theorem, or a metatheoretic construction.
+
+The proof bodies usually follow one of the routes already described. Direct arithmetic arguments use defining equations, congruence, and quantifier-free induction. Polynomial arguments use the quotient by provability and ring reflection. Inequalities provide nonnegative certificates. Finite combinatorial or computational arguments use sums, bounded search, Boolean reflection, or trace invariants. Larger assemblies connect local derivations through contracts, schedules, or typed realizer programs. Some arguments enter through the proved classical translation. These mechanisms share the same target judgment and can be combined.
+
+The custom commands and tactics remove recurring representation work. \code{open_ipra} opens the intended namespaces and notation. \code{ipra_subst} generates substitution lemmas for defined terms and formulas. Congruence and equality-substitution tactics package the corresponding derived proof rules. The induction tactics select the appropriate scoped induction helper and normalize the substitutions in its base and step goals. Binder tactics introduce universal and implication layers while shifting previously available derivations into the new context. The implementation of \code{ipra_enter}, for example, checks that carried proofs have the appropriate theory, scope, and context before applying the actual introduction rules. \isrc{Core/Header.lean}{58}\isrc{Core/SubstCommand.lean}{37}\isrc{Core/CongruenceTactic.lean}{46}\isrc{Core/InductionTactic.lean}{65}\isrc{Core/BinderTactics.lean}{162}\isrc{Core/BinderTactics.lean}{200}
+
+These conveniences preserve the distinction between operations on syntax and reasoning in the object theory. Normalizing a substitution is a Lean computation or equality proof about representations. Introducing an implication, instantiating a universal formula, using an arithmetic equation, or applying induction must produce the corresponding derivability judgment. Algebraic tactics cross that boundary through explicit reflection theorems. Higher-level compilers cross it through correctness theorems whose local obligations remain typed object proofs.
+
+The resulting workflow can be described concretely. First choose natural-number encodings and primitive-recursive programs. Prove their defining and decoding equations. Express the desired assertion as a scoped formula with its actual premises. Select an invariant or a certificate format suitable for quantifier-free induction and the available reflection machinery. Establish the local mathematical obligations, compose them with proved structural rules, instantiate at the desired terms, discharge the premises for which proofs are available, and universally close the result when appropriate. The final artifact at this level is a Lean-checked assertion that the specified iPRA calculus derives that specified arithmetic formula.

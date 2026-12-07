@@ -1,0 +1,80 @@
+\chapter{What the development establishes and what remains}
+\label{ch:assessment}
+
+\section{The strongest general lesson}
+
+The most significant feature of \code{IPRADerivations} is the combination of a stable weak arithmetic target with several different proof-construction techniques. Direct symbolic derivations, quotient algebra, Boolean compilation, bounded recursion, finite certificates and represented-analysis rates all communicate through ordinary \code{Prf PRAAx}. This allows a theorem about explicit computation to reuse algebra proved at a more abstract level, while still exposing a first-order arithmetic conclusion.
+
+The resulting mathematical range is broad. The arithmetic library supports familiar exact results such as quadratic reciprocity and four squares. The algebraic library transfers substantial universal algebra, including Cayley--Hamilton for each fixed finite size. The combinatorial library develops actual numerical sequences and identities. The analytic library contains a quantitative arithmetic PNT and explicit divergence estimates, together with extensive machinery for rational and Gaussian arithmetic, polynomial root approximation, special-function observations and probability. These examples are significant because their object statements and witnesses are explicit; their importance does not depend on inflating module counts or assigning the broadest possible textbook name to a partial result.
+
+The core intellectual move is to ask what finite data and quantitative information an argument actually needs. An algebraic proof needs equations in a syntactic algebra. A search argument needs a finite range and an invariant. An analytic estimate needs observations, a radius and a precision schedule. A certificate consumer needs a checker and a proof that the checked facts suffice. Organizing those needs explicitly is what makes a large part of ordinary mathematical reasoning accessible in a theory with only quantifier-free induction.
+
+\section{A consolidated selection of principal results}
+
+The detailed catalogues and sources appear in Chapters~\ref{ch:foundations}--\ref{ch:analysis}. The following table gives a compact orientation to their mathematical significance and exact formulation. It is a selection, not a count of all declarations.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.67\textwidth}@{}}
+\toprule Result or method & Form supplied by the reviewed development\\
+\midrule\endfirsthead
+\toprule Result or method & Form supplied by the reviewed development\\
+\midrule\endhead
+Arithmetic and order & Reusable object derivations of semiring laws, order, monus, division, gcd, B\'ezout, pairing, search, finite sums and products. These support later witness programs.\\
+Algebraic reflection & A quotient by provable equality and its ring of differences support sound return from algebraic identities to object derivations. Polynomial and order certificates automate common instances.\\
+Bounded-formula compilation & A fixed arity-indexed bounded formula is compiled into an actual PR bit program with an internally proved interpretation; bounded induction is derived from QF induction on that bit.\\
+Contracts and realizers & Structural proof composition, residual discharge, finite observation interfaces and typed program composition with explicit programs and proof fields.\\
+Cayley--Hamilton & An iPRA derivation for every fixed matrix size and arbitrary syntactic integer entries; characteristic coefficients are represented explicitly by principal-minor expressions.\\
+Four squares & A closed object theorem with explicit bounded-search witness terms whose four squares sum to the input.\\
+Quadratic reciprocity & The reciprocity law and supplements in arithmetic encodings of residues and signs, under the appropriate prime and parity conditions.\\
+Two squares and quartic Fermat & Exact arithmetic results with explicit primality, representation or nonzero conditions; the quartic result does not assert the full general Fermat theorem.\\
+Combinatorial sequences & Factorials, binomial/Catalan/Fibonacci/Bell families, with a concrete uniform Bell-period endpoint among the stronger numerical results.\\
+Minkowski certificate & An actual PR extractor from checked rational-box data, with numerical dimension internal and formula-specific membership assumptions retained; the full volume frontend remains a separate obligation.\\
+Geometric identities & Coordinate and signed-polynomial derivations for classical geometry, with incidence, orientation, denominator or nondegeneracy guards as required by the represented theorem.\\
+Finite topology & Sperner and dimension-obstruction schemes, coded finite results and approximate statements; native sheaf and homology support is identified separately.\\
+Arithmetic PNT & A uniform first-order inequality for factorial-scaled harmonic logarithms and prime counts, with an explicit PR threshold \(N(k)\).\\
+Reciprocal-prime divergence & A closed denominator-cleared lower bound exceeding any requested integer threshold at an explicit cutoff.\\
+Monic approximate factorization & Concrete Gaussian rational programs for approximate roots and factor lists, with root residual and coefficient-error bounds, exact returned-product evaluation, and a derived local descent contract.\\
+Gamma and Bohr--Mollerup & Explicit named observations, domain guards and recurrence estimates; literal uniqueness for fixed PR presentations satisfying the specified normalization, recurrence and convexity interface.\\
+Stirling and Robbins & Integer-scaled and rational estimates with explicit errors; all-order families keep expansion order and numerical arguments at their stated logical levels.\\
+Finite probability & Markov/Chebyshev, moments, weak-law and maximal estimates, finite-horizon strong-law control, bounded stopping and effective convergence statements. These do not amount to a blanket completion of all central-limit packet claims.\\
+GRH reduction & Extensive literal arithmetic, character, report and contour infrastructure, plus conditional derivation constructors for the arithmetic target. The uniform remaining report premise and final unconditional target are not supplied.\\
+\bottomrule
+\end{longtable}
+
+\section{Why precise boundaries strengthen the account}
+
+The project's own ledgers are unusually explicit about incomplete source claims. This is an advantage for a reader who wants to build on the work. A theorem that consumes a certificate is a reusable result even before every application can construct the certificate. A representation comparison can be essential infrastructure even before a famous endpoint is closed. A native obstruction theorem can justify why a proposed interface cannot work, while remaining separate from the object arithmetic development.
+
+The main risk for a summary is to erase these distinctions. Four common errors would give a misleading picture of the project:
+
+\begin{enumerate}
+\item Treating a closed implication as though its antecedent had already been proved in every intended case.
+\item Treating a family indexed by a Lean dimension or program as a single internally quantified arithmetic theorem about all encoded inputs.
+\item Treating a checked representation or finite approximation as an already established equivalence to the usual infinitary formulation.
+\item Treating a topic's many completed helper modules as proof that every theorem in its original research packet is finished.
+\end{enumerate}
+
+The guide avoids these errors by retaining hypotheses and by following selected results down to their input and output representations. The source itself supplies examples of the distinction: the Minkowski ledger separates two completed source environments from four unfinished ones, the Gamma ledger keeps all 62 source families in scope while describing the packet as unfinished, and the GRH ledger marks the final closed arithmetic judgment open. See \rsrc{pra/Derivations/MINKOWSKI-CLAIMS.md}{5}, \rsrc{pra/Derivations/GAMMA-CLAIMS.md}{3}, and \rsrc{pra/Derivations/GRH-CLAIMS.md}{2720}.
+
+\section{Reading progress documents as evolving indexes}
+
+The source guides are large working documents, and some opening summaries lag behind later additions. At this exact snapshot, the number-theory claim audit reports 75 derived environments, 23 partial and 8 open, whereas the short cross-reference in \code{PROGRESS.md} still says 73 derived and 25 partial. The total source scope is 106 in both places. This is a reason to prefer the detailed current statement and the actual theorem type when assessing an individual claim; it is not a mathematical contradiction. See \rsrc{pra/Derivations/NUMBER-THEORY-CLAIMS.md}{3} and \rsrc{pra/Derivations/PROGRESS.md}{20}.
+
+Similarly, the opening ``strongest endpoint'' paragraph of the GRH ledger names an earlier progression-bound reduction, while the source contains later report receivers with more explicit computed data. The guide describes the strongest endpoint that was actually inspected rather than repeating an introductory superlative. Its remaining premise is still visible in the theorem's type. The older parent overview's small portfolio of examples is also best read as historical orientation rather than a census of the current mathematical library.
+
+For practical use, begin with a source-claim ledger to discover the intended target, follow its links into the implementing files, inspect newer neighboring endpoint modules, and record the pinned revision. The accompanying inventory provides path and declaration searches without relying on a moving GitHub branch.
+
+\section{The main remaining mathematical directions}
+
+Several directions stand out from the actual boundaries in the reviewed sources.
+
+\textbf{Complete producers for existing consumers.} The most consequential remaining tasks often concern a specific missing producer: an analytic report, a volume certificate, a quantitative margin, or an original-input representation comparison. These tasks have more definite acceptance criteria than a broad request to ``formalize the topic.'' A producer should return data accepted by the actual consumer and prove the relevant guards from the intended original hypotheses.
+
+\textbf{Make uniformity explicit.} When a fixed-family theorem is sufficient, its statement should say so. When an application needs numerical dimension, variable-length input or runtime formula data, the corresponding coding and uniform program must be supplied. Some of the later matrix, norm and Minkowski constructions already show how much additional work this requires and why it can be valuable.
+
+\textbf{Separate observation theorems from interpretation theorems.} The analysis library has powerful finite observation contracts. Connecting them to standard semantic functions, or connecting an arithmetic target to a conventional analytic conjecture, should remain an explicit result with its own hypotheses and source references. This provides a clear route for independent mathematical review.
+
+\textbf{Retain the actual data throughout proof composition.} The recent sources repeatedly prove that the output uses the original matrix, buffer, point list or observation program. Preserving that property when composing modules keeps the final theorem meaningful to clients and prevents a proof from silently shifting to a substitute representation whose relation to the input is only assumed.
+
+\textbf{Develop export and replay as a distinct engineering objective.} The ordinary derivability relation is an inductive proposition, and several compact presentations have formal transfer theorems. A practical standalone proof exporter, a serialized certificate format and a small independent replay implementation require additional explicit work. They should be documented separately from the mathematical fact that a derivation exists or can be transported to another calculus. Some typed realizer components already expose concrete program syntax; that is a useful foundation, but does not make every proof in the full library an automatically exported certificate.
+
+These directions preserve the project's central strength: mathematical claims are tied to a precise arithmetic representation and to an explicit derivability interface. Progress is clearest when a new theorem closes a documented obligation at that exact interface.
