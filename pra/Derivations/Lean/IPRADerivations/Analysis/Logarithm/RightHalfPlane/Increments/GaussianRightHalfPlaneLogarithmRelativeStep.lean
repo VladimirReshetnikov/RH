@@ -18,7 +18,7 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.Analysis.GaussianRightHalfPlaneLogarithmRelativeStep
 
 open_ipra
-open ComplexLogarithmRemainder (normSq normSq_eval normSq_scale scale mul add oneCode)
+open ComplexLogarithmRemainder (normSq normSq_scale scale mul add)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianFiniteLogarithmCompositionTail (linearValue)
 open GaussianLogGammaEulerResidualDomain (native)
@@ -29,9 +29,9 @@ open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represen
   qmul qmul_canonical qmul_represents qadd_canonical qadd_represents
   canonical_unique positive_product represents_rescale represents_congr)
 open GaussianRationalMetric (distanceBounded qsub qsub_represents qsub_canonical)
-open GaussianRationalReciprocal (conjugate norm_conjugate qone qone_represents_scaled re_conjugate im_conjugate)
-open GaussianRootAlgebra (sub equal equal_of_values equal_refl normSq_equal
-  re_add im_add re_mul im_mul re_sub im_sub re_scale im_scale re_one im_one)
+open GaussianRationalReciprocal (conjugate norm_conjugate qone qone_represents_scaled)
+open GaussianRootAlgebra (sub equal equal_of_values equal_refl normSq_equal re_add im_add re_mul im_mul
+  re_sub im_sub re_scale im_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (cancel_pos)
 

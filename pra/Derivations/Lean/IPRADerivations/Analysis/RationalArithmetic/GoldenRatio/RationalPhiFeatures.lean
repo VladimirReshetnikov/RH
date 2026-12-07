@@ -18,8 +18,8 @@ namespace LeanProofs.IPRA.Analysis.RationalPhiFeatures
 open_ipra
 open RationalGaussianEmbedding (embed scalarZero scalarOne)
 open RationalPolynomialGaussianEmbedding (coefficients coefficient_lookup embed_congr evaluate)
-open RationalScalarPowerGaussianEmbedding (power powerF power_embedding)
-open GaussianRationalHorner (qmul qadd qzero)
+open RationalScalarPowerGaussianEmbedding (power power_embedding)
+open GaussianRationalHorner (qmul qadd)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)

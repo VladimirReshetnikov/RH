@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianMonicEvaluationResidual
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qzero qmul qadd evaluate horner horner_zero horner_succ horner_canonical)
+open GaussianRationalHorner (qmul qadd evaluate horner horner_zero horner_succ horner_canonical)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qmul_zero_right qzero_add)
 open GaussianRationalSyntheticCoefficientValues (qadd_sub_recode)
 open GaussianRationalMetric (bounded distanceBounded qsub)

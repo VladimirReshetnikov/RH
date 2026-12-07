@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalHighYNormBound
 
 open_ipra
-open RationalPolynomialMonicHornerReductionGaussianEmbedding (input width originalValue returned_evaluation)
+open RationalPolynomialMonicHornerReductionGaussianEmbedding (input width returned_evaluation)
 open RationalCurvePointsGaussianEmbedding (distinct curveZeros functionZeros curve_at function_at)
 open RationalPolynomialMonicNorm (norm finite_zero_bound_of_nonzero)
 open RationalPolynomialNonvanishing (nonzeroCoefficients)

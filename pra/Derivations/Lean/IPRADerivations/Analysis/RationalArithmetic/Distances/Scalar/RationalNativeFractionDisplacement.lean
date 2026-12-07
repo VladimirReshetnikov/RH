@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.RationalNativeFractionDisplacement
 
 open_ipra
 open GaussianEuclideanDistanceName (fraction fraction_represents)
-open RationalSupMetric (denominatorOf numeratorOf)
+open RationalSupMetric (denominatorOf)
 open RationalValueBounds (upper radius crossLeft positive_cancel upper_of_radius radius_symmetric)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_mul ad_le_of)

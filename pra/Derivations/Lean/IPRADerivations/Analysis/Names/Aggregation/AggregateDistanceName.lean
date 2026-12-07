@@ -26,7 +26,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.AggregateEquality
 open LeanProofs.IPRA.Analysis.AggregateOptimization (pointRegular pointRegular_at subst_pointRegular)
 open LeanProofs.IPRA.Analysis.RationalPointDistanceVariation (scalarCode variation_radius)
-open LeanProofs.IPRA.Analysis.RationalHausdorff (pointRadius originalClose)
+open LeanProofs.IPRA.Analysis.RationalHausdorff (pointRadius)
 open LeanProofs.IPRA.Analysis.RationalValueBounds (radius radius_congr radius_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 

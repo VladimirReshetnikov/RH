@@ -20,7 +20,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.AggregateImageOptimization
 
 open_ipra
-open AggregateEquality (sample unit nonempty regular)
+open AggregateEquality (sample unit nonempty)
 open AggregateOptimization (evaluate pointRegular supportZero)
 open AggregateApproximateImage (data clock nameF)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)

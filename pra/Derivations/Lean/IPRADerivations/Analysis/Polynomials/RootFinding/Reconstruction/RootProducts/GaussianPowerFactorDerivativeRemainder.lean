@@ -12,7 +12,7 @@ open GaussianPowerFactorDerivativeProduct
   (derivativeProductQuotient derivative_product_quotient_length derivative_product_evaluation subst_derivativeProductQuotient)
 open GaussianPowerFactorMonicQuotient (cofactor cofactor_length zeroRemainder subst_cofactor subst_zeroRemainder)
 open GaussianRationalEulerDerivative (eulerCoefficients euler_length subst_eulerCoefficients)
-open GaussianRationalHorner (evaluate canonical canonical_congr)
+open GaussianRationalHorner (canonical canonical_congr)
 open GaussianRationalMonicProductRemainder
   (productDecomposition reducedProductRemainder reduced_product_coefficients)
 open GaussianRationalMonicReduction

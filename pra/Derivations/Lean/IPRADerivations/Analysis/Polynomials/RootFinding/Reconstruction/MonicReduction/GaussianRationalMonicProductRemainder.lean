@@ -8,7 +8,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalMonicProductRemainder
 
 open_ipra
-open GaussianRationalHorner (evaluate horner_canonical qadd qmul subst_evaluate subst_qadd subst_qmul)
+open GaussianRationalHorner (evaluate qadd qmul subst_evaluate subst_qadd subst_qmul)
 open GaussianRationalMetric (qsub)
 open GaussianRationalMonicCompanion (sub_length difference_evaluation)
 open GaussianRationalMonicRemainderUniqueness (sameDecomposition remainder_coefficients_unique_lengths)

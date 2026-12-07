@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianScaledLowerRootQuadrature
 open_ipra
 open GaussianEulerLowerTailRootGrid (rootDenominator rootNumerator timeNumerator timeDenominator)
 open GaussianEulerLowerTailPartition (cutF cutData offset offset_at panelWidth totalWidth root_right_guard
-  uniform_panel_width grouped_original_quadrature subst_panelWidth)
+  uniform_panel_width grouped_original_quadrature)
 open GaussianEulerLowerTailRowBound (stepScale right_width)
 open GaussianCompactRiemannName (sampleBody sampleData quadrature sample_body_at)
 open GaussianUniformFiniteSumBound (summandsBounded uniform_sum_bound)

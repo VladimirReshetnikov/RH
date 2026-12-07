@@ -24,7 +24,7 @@ open AggregateOptimization (pointRegular pointRegular_at)
 open AggregateApproximateImage (mapContract map_at data clock)
 open AggregateApproximatePointMap (pointF mapped point_at)
 open RationalHausdorff (pointRadius)
-open RationalPointDistanceVariation (pointNumerator pointDenominator point_bound_of_radius point_radius_of_bound)
+open RationalPointDistanceVariation (pointDenominator point_bound_of_radius point_radius_of_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

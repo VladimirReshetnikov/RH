@@ -31,9 +31,9 @@ namespace LeanProofs.IPRA.Analysis.RationalHausdorffImage
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalSupMetric (metricF)
 open LeanProofs.IPRA.Analysis.RationalHausdorff
-open LeanProofs.IPRA.Foundations.FiniteHausdorff (distance subst_distance)
+open LeanProofs.IPRA.Foundations.FiniteHausdorff (distance)
 open LeanProofs.IPRA.Foundations.FiniteHausdorffOperations (mapList map_length map_lookup subst_mapList)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 

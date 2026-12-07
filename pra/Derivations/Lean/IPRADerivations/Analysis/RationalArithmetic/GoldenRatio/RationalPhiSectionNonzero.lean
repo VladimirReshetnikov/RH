@@ -23,7 +23,7 @@ open GaussianRationalSyntheticDivision (qsub_congr)
 open RationalCurvePointsGaussianEmbedding (distinct distinct_at)
 open RationalSuperellipticNormDegree (pointPowers point_power_at)
 open RationalPhiFeatures (dimension annihilator equation features)
-open RationalSectionCollapse (nonzero line curve)
+open RationalSectionCollapse (nonzero line)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 

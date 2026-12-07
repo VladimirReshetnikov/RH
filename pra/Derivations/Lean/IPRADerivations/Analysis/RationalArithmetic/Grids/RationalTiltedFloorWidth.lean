@@ -16,11 +16,11 @@ namespace LeanProofs.IPRA.Analysis.RationalTiltedFloorWidth
 
 open_ipra
 open GaussianEulerUnitSubstitutionTiltedNodes (tilt tiltNumerator tilt_represents)
-open RationalNonnegativeFloor (index quantized quantized_below quantized_upper_error)
+open RationalNonnegativeFloor (index quantized_below quantized_upper_error)
 open RationalConvexSecants (nonnegative)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (denominatorOf)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
-open RationalValueBounds (upper radius)
+open RationalValueBounds (radius)
 open GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

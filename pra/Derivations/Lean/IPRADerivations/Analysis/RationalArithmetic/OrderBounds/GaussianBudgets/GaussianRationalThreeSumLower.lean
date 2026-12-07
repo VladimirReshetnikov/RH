@@ -21,7 +21,7 @@ open GaussianRationalMetric (distanceBounded)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open ComplexLogarithmRemainder (re)
 open RationalGaussianEmbedding (scalarZero scalar_zero_represents)
-open RationalValueBounds (upper upper_triangle upper_of_radius upper_mono upper_congr)
+open RationalValueBounds (upper upper_triangle upper_of_radius upper_mono)
 open RationalRepresentedUpper (to_signed from_signed)
 open GaussianCoefficientNameBounds (unit unit_positive)
 

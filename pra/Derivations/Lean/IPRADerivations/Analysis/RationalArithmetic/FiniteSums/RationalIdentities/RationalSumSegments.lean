@@ -14,11 +14,10 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalSumSegments
 
 open_ipra
-open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalFiniteProduct (offset_at)
 open RationalAlgebra (add_congr add_associative)
 open RationalArithmetic (add)
-open RationalFiniteSum (sum term sum_at sumCodeF sum_well_formed subst_sum)
+open RationalFiniteSum (sum term sum_at sumCodeF sum_well_formed)
 open RationalReciprocalPowerTail (add_zero_right zero_fraction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

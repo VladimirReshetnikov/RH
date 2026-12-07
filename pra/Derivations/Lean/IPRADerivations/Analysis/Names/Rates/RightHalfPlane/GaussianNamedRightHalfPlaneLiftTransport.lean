@@ -15,7 +15,8 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.Analysis.GaussianNamedRightHalfPlaneLiftTransport
 
 open_ipra
-open GaussianNamedRightHalfPlaneLift (RationalMap source clock nameF data frozenData late_certificate clock_margin sample_at)
+open GaussianNamedRightHalfPlaneLift (RationalMap source clock nameF data late_certificate clock_margin
+  sample_at)
 open GaussianNamedRightHalfPlaneSigned (certificate)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_symm)
 open GaussianCoefficientNameBounds (unit unit_positive)

@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalProductChain
 open_ipra
 open GaussianRationalFiniteProduct (qprod)
 open GaussianRationalHorner (qmul canonical)
-open GaussianRationalMetric (distanceBounded bounded subst_distanceBounded subst_bounded)
+open GaussianRationalMetric (distanceBounded bounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalReciprocal (bound_congr)
 

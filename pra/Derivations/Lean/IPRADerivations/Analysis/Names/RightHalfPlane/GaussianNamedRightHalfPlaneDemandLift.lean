@@ -21,7 +21,7 @@ open LeanProofs.IPRA.Foundations.FiniteQueryDemand (finiteMaximum finiteMaximum_
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNamedRightHalfPlane (threshold)
-open GaussianNamedRightHalfPlaneLift (source data late_certificate subst_source subst_data)
+open GaussianNamedRightHalfPlaneLift (source data late_certificate subst_data)
 open GaussianNamedRightHalfPlaneSigned (certificate point point_distance)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_refl cross_symm)
 open GaussianNamedInverseRate (independentRate rate_at)

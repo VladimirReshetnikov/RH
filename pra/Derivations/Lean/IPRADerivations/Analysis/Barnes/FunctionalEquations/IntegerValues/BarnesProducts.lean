@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.BarnesProducts
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Analysis.BarnesInteger (barnes barnes_zero barnes_succ barnes_pos)
+open LeanProofs.IPRA.Analysis.BarnesInteger (barnes barnes_succ barnes_pos)
 open LeanProofs.IPRA.Analysis.Pochhammer (poch poch_zero poch_succ)
 open LeanProofs.IPRA.Combinatorics.Binomial (quo_of_eq)
 

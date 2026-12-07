@@ -17,9 +17,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedRightHalfPlaneDemandComparison
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianNamedRightHalfPlaneLift (source data late_certificate subst_source subst_data)
+open GaussianNamedRightHalfPlaneLift (source data late_certificate subst_data)
 open GaussianNamedRightHalfPlaneDemandLift (RationalMap demandBody clock frozenData sample nameF
-  subst_clock subst_frozenData sample_at clock_margin clock_demand late_rate name_regular)
+  subst_frozenData sample_at clock_margin clock_demand late_rate name_regular)
 open GaussianNamedRightHalfPlaneSigned (certificate)
 open GaussianNameEquivalence (crossEquivalent diagonalEquivalent diagonal_to_cross
   cross_to_diagonal diagonal_at cross_refl)

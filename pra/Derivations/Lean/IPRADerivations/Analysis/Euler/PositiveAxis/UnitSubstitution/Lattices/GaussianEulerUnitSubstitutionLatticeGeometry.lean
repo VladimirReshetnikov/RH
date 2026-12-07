@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitSubstitutionLatticeGeometry
 
 open_ipra
-open GaussianEulerUnitSubstitutionFloorCuts (absoluteF cut cutF data original_absolute_at original_at relativeCut)
+open GaussianEulerUnitSubstitutionFloorCuts (absoluteF cut cutF data original_absolute_at original_at)
 open GaussianEulerUnitDecayInput (compactDenominator clock)
 open GaussianPartitionedFiniteSumDistance (blockLength)
 open GaussianCoefficientNameBounds (unit)

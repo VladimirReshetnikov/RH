@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerUnitSubstitutionFloorWidths
 
 open_ipra
-open GaussianEulerUnitSubstitutionFloorCuts (cut source node node_below)
+open GaussianEulerUnitSubstitutionFloorCuts (cut source node_below)
 open GaussianEulerUnitSubstitutionTiltedNodes (reverseNode correctedNode)
 open GaussianEulerUnitDecayInput (clock)
 open RationalNonnegativeFloor (index)

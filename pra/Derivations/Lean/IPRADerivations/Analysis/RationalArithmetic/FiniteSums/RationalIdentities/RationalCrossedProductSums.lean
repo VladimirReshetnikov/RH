@@ -19,12 +19,11 @@ open GaussianEuclideanDistanceName (fraction subst_fraction)
 open RationalAlgebra (add_congr add_associative add_commutative multiply_congr multiply_commutative
   multiply_add multiply_associative)
 open RationalArgmin (rationalLE rationalLE_congr subst_rationalLE)
-open RationalArithmetic (add add_guard multiply multiply_guard subst_add subst_multiply)
+open RationalArithmetic (add add_guard multiply subst_add subst_multiply)
 open RationalFiniteSum (term sum termwiseLE sum_monotone subst_term subst_sum)
-open RationalNormalForm (wellFormed)
 open RationalSumAdditivity (addedBody addedSum added_term sum_additive)
 open RationalSumConstants (constantBody term_constant sum_constant)
-open RationalSumLinearity (scaledBody scaledSum scaled_term sum_homogeneous)
+open RationalSumLinearity (scaledBody scaled_term sum_homogeneous)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

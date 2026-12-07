@@ -31,7 +31,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GridIntegral
 
 open_ipra
-open LeanProofs.IPRA.Analysis.RiemannRefinement (fine_succ fine_zero shift_le')
+open LeanProofs.IPRA.Analysis.RiemannRefinement (fine_succ fine_zero)
 open LeanProofs.IPRA.Foundations.AuxiliaryEnvelope (sum_le_const)
 open LeanProofs.IPRA.BlockSum (qr_block)
 

@@ -18,11 +18,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaZetaNamedInput
 
 open_ipra
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (addF addData add_fast)
-open GaussianNameConjugation (equal_samples_cross pointwiseEqual)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (zeroF zero_fast zero_at add_associative add_zero)
+open GaussianNameRingLaws (zeroF zero_fast add_associative add_zero)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianNamedRightHalfPlane (marginPoint)
 open GaussianRationalHorner (qadd qzero ofGaussian_canonical)

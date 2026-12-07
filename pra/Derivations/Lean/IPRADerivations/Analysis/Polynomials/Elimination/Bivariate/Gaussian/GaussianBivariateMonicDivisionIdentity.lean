@@ -28,7 +28,6 @@ open GaussianPolynomialMonicHornerQuotient (quotient quotient_stored qvalue rval
 open GaussianPolynomialMultiplicationMatrix (stored stored_congr)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at values values_congr evaluation_congr)
 open GaussianRationalFiniteGridIdentity (gridPoint)
-open GaussianRationalGridCoefficientEquality (gridEqual)
 open GaussianRationalHorner (canonical evaluate qadd qmul)
 open GaussianRationalSyntheticDivision
   (canonicalCoefficients subst_canonicalCoefficients canonical_coefficient_at qadd_congr qmul_congr)

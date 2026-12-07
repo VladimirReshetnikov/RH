@@ -20,7 +20,7 @@ open GaussianRationalFiniteSumReversal (data reverseBody reverse_body_at first_a
 open RationalAlgebra (add_congr add_associative add_commutative)
 open RationalArithmetic (add add_guard)
 open RationalArgmin (rationalEq_congr)
-open RationalFiniteSum (term sum termwiseEq sum_ext subst_sum)
+open RationalFiniteSum (term sum termwiseEq sum_ext)
 open RationalReciprocalPowerTail (add_zero_right zero_fraction)
 open RationalSumSegments (sum_congr split)
 

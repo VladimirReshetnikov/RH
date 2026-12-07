@@ -21,7 +21,6 @@ namespace LeanProofs.IPRA.Analysis.DyadicCauchy
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_tri subst_zabs)
-open LeanProofs.IPRA.Probability.MedianWeighted (ad_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

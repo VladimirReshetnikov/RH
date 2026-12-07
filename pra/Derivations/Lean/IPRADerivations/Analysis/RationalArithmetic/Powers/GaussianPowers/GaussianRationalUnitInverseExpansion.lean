@@ -24,7 +24,6 @@ open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalReciprocal
   (qone_represents_scaled bounded_product bounded_difference bounded_sum bound_congr)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
-open ComplexLogarithmRemainder (oneCode scale)
 open GaussianRootAlgebra (equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale re_one im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

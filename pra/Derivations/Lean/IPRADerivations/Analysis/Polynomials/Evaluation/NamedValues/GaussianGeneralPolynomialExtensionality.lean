@@ -22,7 +22,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded distanceBounded)
 open LeanProofs.IPRA.Analysis.GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
-open LeanProofs.IPRA.Analysis.GaussianGeneralCoefficientNames (generalCN)
 open LeanProofs.IPRA.Analysis.GaussianGeneralPolynomialEvaluation (observation observationF observationData T)
 open LeanProofs.IPRA.Analysis.GaussianNameEquivalence (diagonalEquivalent crossEquivalent)
 open LeanProofs.IPRA.Analysis.GaussianRootApproximationWitness (pointBounds)

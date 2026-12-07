@@ -25,7 +25,6 @@ open GaussianPositiveRationalLogarithm (logF data sample name_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNamedPositiveExponentialOrder (scalar_coordinate_distance)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalSyntheticBounds (natCode natCode_represents)
 open RationalValueBounds (upper upper_of_radius upper_triangle)
 

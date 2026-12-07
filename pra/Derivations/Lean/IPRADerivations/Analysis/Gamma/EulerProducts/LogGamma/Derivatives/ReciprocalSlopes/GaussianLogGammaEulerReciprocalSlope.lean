@@ -19,7 +19,7 @@ set_option maxHeartbeats 400000
 namespace LeanProofs.IPRA.Analysis.GaussianLogGammaEulerReciprocalSlope
 
 open_ipra
-open ComplexLogarithmRemainder (re im normSq normSq_scale normSq_one oneCode scale)
+open ComplexLogarithmRemainder (normSq normSq_scale normSq_one oneCode scale)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianLogGammaEulerHead (argument)
