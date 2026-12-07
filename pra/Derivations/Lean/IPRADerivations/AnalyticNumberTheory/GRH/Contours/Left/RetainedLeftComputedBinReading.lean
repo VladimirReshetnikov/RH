@@ -126,7 +126,6 @@ theorem read_report_real_guard (R J x S : PTm n) (e : Fin n → ℕ)
     apply (div_le_div_iff₀ (Nat.cast_pos.mpr hG) (Nat.cast_pos.mpr hD)).2
     rw [_root_.one_mul,_root_.mul_comm (termValue L e : ℝ)]
     exact_mod_cast order
-  rw [(read_report_divisions R J zero zero e).2.2,read_real_gap J x S r e hS] at cut
-  exact cut
+  rwa [(read_report_divisions R J zero zero e).2.2,read_real_gap J x S r e hS] at cut
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftComputedBinReading

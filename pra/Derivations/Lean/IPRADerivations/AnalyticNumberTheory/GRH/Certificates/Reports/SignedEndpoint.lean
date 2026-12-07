@@ -81,8 +81,7 @@ theorem trN_GRH : Foundations.NegativeTranslation.trN RiemannIPRA.GRH = RiemannI
 theorem grh_of_classical (h : ([] : List (Fm PTm 0)) ⊢[CPRAAx] RiemannIPRA.GRH) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.GRH := by
   have t := proof_translation h
-  rw [trN_GRH] at t
-  exact t
+  rwa [trN_GRH] at t
 
 /-- Classical-PRA derivations of the two signed bounds give the closed iPRA judgment. -/
 theorem grh_of_classical_signed_bounds

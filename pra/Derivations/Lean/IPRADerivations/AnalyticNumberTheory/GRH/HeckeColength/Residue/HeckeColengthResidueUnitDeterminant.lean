@@ -71,9 +71,8 @@ theorem read_residue_unit_word_eq {K : Type*} [CommRing K] {P : PTm k} {e : Fin 
     (residueUnitWord P C)) (num l.val)) e : ZMod (termValue (modulus P) e))).val =
     ((termValue (entry (residueWordVector (modulus P) (width P) U) (num l.val)) e :
       ZMod (termValue (modulus P) e))).val at h
-  rw [read_residue_word_vector_at _ _ _ e (by omega), read_residue_word_vector_at _ _ _ e (by omega),
+  rwa [read_residue_word_vector_at _ _ _ e (by omega), read_residue_word_vector_at _ _ _ e (by omega),
     ZMod.val_cast_of_lt (Nat.mod_lt _ (by omega)), ZMod.val_cast_of_lt (Nat.mod_lt _ (by omega))] at h
-  exact h
 
 /-- The computed unit has precisely the old bounded native residue
 value. Substituting it before the raw matrix and determinant folds

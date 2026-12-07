@@ -138,8 +138,7 @@ theorem leading_source_border (S : SourceShape) (r : ℕ) (H P : PTm 0)
   change HasLeadingTerm (rowExpansion r (∏ j : Fin (value (columnCount p)),
     prefixMinor R (fun i : Fin (heightValue p assignment j.val) => rowAt Q j.val i.val))) _
     (∏ j : Fin (value (columnCount p)), prefixMinor R (T j)) at coefficient
-  rw [above, below] at coefficient
-  exact coefficient
+  rwa [above, below] at coefficient
 
 abbrev FamilyMember (S : SourceShape) (n : ℕ) (H : PTm 0) :=
   {P : PTm 0 // P ∈ recursiveFamily S n H}

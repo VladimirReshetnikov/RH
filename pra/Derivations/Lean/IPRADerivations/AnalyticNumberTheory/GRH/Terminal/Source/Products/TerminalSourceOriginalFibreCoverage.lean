@@ -98,8 +98,7 @@ private theorem colour_test_gives_representative (B : CertifiedProfile A) (j : F
       exact congrArg Fin.val (A.enumeration.apply_symm_apply a)
     have same : ([] : List (Fm PTm 0)) ⊢[PRAAx] entry (entry U x) (num q.val) ≐ g := by
       have rowProof := source_fibre_row_at A j' q
-      rw [source] at rowProof
-      exact rowProof
+      rwa [source] at rowProof
     exact .impI (fibre_representative_of_entry (entry U x) (dimension (entry D x)) g (num q.val) hq same).wk
   · have left : value L = rowColour B.shape a.val :=
       StandardArithmetic.eval_eq Assignment (entry_congr (packed_row_colours B.shape) (.eqRefl g))

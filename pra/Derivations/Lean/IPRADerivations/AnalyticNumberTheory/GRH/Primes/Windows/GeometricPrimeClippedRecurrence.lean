@@ -56,8 +56,7 @@ theorem clipped_moment_bound (grid : Grid) (endRow p : PTm 1) (x P : PTm n)
     change Γ ⊢[PRAAx]
       le (P*(monus As (B s)*suffix s)) (P*(B s*low s+As*inst2 (v s) zero x)) ⋏
       le (P*(B s*low s+As*inst2 (v s) zero x)) (P*(monus As (B s)*suffix s)+As*(num 9*pw As N)) at e
-    rw [show As = A from readA s] at e
-    exact e
+    rwa [show As = A from readA s] at e
   have bases : Γ ⊢[PRAAx] le (scalarAt h.smallBase x) (scalarAt h.largeBase x) := by
     simp only [h,primeHinge,scalarAt,subst_ap2,PTm.subst_num,PTm.subst_succ]
     exact pw_le_pw _ (le_succ_self _)

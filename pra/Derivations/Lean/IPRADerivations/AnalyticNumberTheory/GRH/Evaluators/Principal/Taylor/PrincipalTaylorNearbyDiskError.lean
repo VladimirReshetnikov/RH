@@ -183,8 +183,7 @@ theorem report_error (q J k : PTm n) (e : Fin n → ℕ)
   have hlen : termValue (succ B) e = N := by
     have hl := (StandardArithmetic.eval_eq e (source_length (Γ := []) q J (succ k))).symm.trans
       (StandardArithmetic.eval_eq e (PrincipalTaylorScheduledTable.scheduled_length (Γ := []) q J (succ k)))
-    rw [QuarticTaylorBudgets.read_termCountFor, eval_succ] at hl
-    exact hl
+    rwa [QuarticTaylorBudgets.read_termCountFor, eval_succ] at hl
   have hdeg : termValue (succ (GaussianTaylorSplitCore.degree S B)) e ≤ N := by
     have hd := (holds_le _ _ e).1 (naturalTerms_sound
       (GaussianRationalPolynomialDegree.degree_le (Γ := []) S B) e (by simp))

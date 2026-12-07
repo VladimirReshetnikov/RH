@@ -120,8 +120,7 @@ theorem computedCoefficient_error (m J s j : ℕ) (hm : Nat.Prime (4*m+1)) :
   have hcost : 2^s*(N*j*N^j) ≤ 2^p := by
     have h := (holds_le _ _ e).1 (naturalTerms_sound
       (log_stage_budget (Γ := []) N₀ (var 3) (var 2)) e (by simp))
-    rw [logCost,eval_mul,eval_mul,eval_mul,eval_pw,eval_pw,eval_pw,eval_two,hN] at h
-    exact h
+    rwa [logCost,eval_mul,eval_mul,eval_mul,eval_pw,eval_pw,eval_pw,eval_two,hN] at h
   have hcost' : (2 : ℝ)^s*((N : ℝ)*(j : ℝ)*(N : ℝ)^j) ≤ (2 : ℝ)^p := by exact_mod_cast hcost
   have hread : computedCoefficient m J s j = standardCoefficient N p m J j := by
     unfold computedCoefficient

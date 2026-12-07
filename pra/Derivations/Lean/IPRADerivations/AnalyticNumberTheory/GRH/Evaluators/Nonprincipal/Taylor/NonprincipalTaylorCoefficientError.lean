@@ -90,8 +90,7 @@ theorem scheduled_coefficient_error (C q J s j : PTm k) (e : Fin k → ℕ)
     rfl
   have hcost : 2^s'*(N*j'*N^j') ≤ 2^p := by
     have h := (holds_le _ _ e).1 (naturalTerms_sound (log_stage_budget (Γ := []) N₀ j s) e (by simp))
-    rw [logCost,eval_mul,eval_mul,eval_mul,eval_pw,eval_pw,eval_pw,eval_two] at h
-    exact h
+    rwa [logCost,eval_mul,eval_mul,eval_mul,eval_pw,eval_pw,eval_pw,eval_two] at h
   have hcost' : (2 : ℝ)^s'*((N : ℝ)*(j' : ℝ)*(N : ℝ)^j') ≤ (2 : ℝ)^p := by exact_mod_cast hcost
   have hlog : ‖finiteHarmonic g N p (anchor J') j'-prefixCoefficient g (anchor J') N j'‖ ≤
       1/(2 : ℝ)^(s'+2) := by
@@ -102,16 +101,14 @@ theorem scheduled_coefficient_error (C q J s j : PTm k) (e : Fin k → ℕ)
   have hb : N*N^j' ≤ 2^b := by
     have h := (holds_le _ _ e).1 (naturalTerms_sound (Γ := [])
       (GaussianRootSchedule.binary_length_correct (N₀*pw N₀ j)).andE₁ e (by simp))
-    rw [eval_mul,eval_pw,eval_pw,eval_two] at h
-    exact h
+    rwa [eval_mul,eval_pw,eval_pw,eval_two] at h
   have hb' : (N : ℝ)*(N : ℝ)^j' ≤ (2 : ℝ)^b := by exact_mod_cast hb
   have hv : v = s'+2+b := by unfold v valuePrecision; rw [eval_add,eval_add,eval_two]
   have hδ : ∀ i < N, ‖f (i+1)-g (i+1)‖ ≤ 1/(2 : ℝ)^v := by
     intro i _
     have h := hrows ((i+1)%q') (Nat.mod_lt _ hq)
     change ‖readGaussian (entry C (num ((i+1)%q'))) e-χ (((i+1)%q' : ℕ) : ZMod q')‖ ≤ _ at h
-    rw [ZMod.natCast_mod] at h
-    exact h
+    rwa [ZMod.natCast_mod] at h
   have hval : ‖finiteHarmonic f N p (anchor J') j'-finiteHarmonic g N p (anchor J') j'‖ ≤
       1/(2 : ℝ)^(s'+2) := by
     refine (finite_row_error f g N p (anchor J') j' (by positivity) hδ).trans ?_

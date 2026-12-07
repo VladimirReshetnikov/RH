@@ -65,8 +65,7 @@ theorem bits_le_closed (M X : PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) X) :
 theorem shift_lt_mul {a b c : PTm k} (h : Γ ⊢[PRAAx] lt a (b * c)) :
     Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift a) (Syn.shift b * Syn.shift c) := by
   have h' := Order.shift_lt h
-  rw [show Syn.shift (b * c) = Syn.shift b * Syn.shift c by simp only [Syn.shift, PTm.subst_mul]] at h'
-  exact h'
+  rwa [show Syn.shift (b * c) = Syn.shift b * Syn.shift c by simp only [Syn.shift, PTm.subst_mul]] at h'
 
 /-- A compiled product over `N` indices whose factors are at most `C ≥ 1`, and at most `1` from the
 index `S` on, is at most `C^S`. -/

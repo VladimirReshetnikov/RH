@@ -65,7 +65,6 @@ theorem read_paid_smith_exponent_budget (p D S A n H W : PTm k) (ν : Fin k → 
   have read : termValue x ν = termValue (smithExponentPrefixSum P C p cap A n U n) ν :=
     naturalTerms_sound (smith_emitted_sum_eq_register P C p cap A n U n (le_refl n)) ν trueΓ
   have h := (holds_le x H ν).1 (naturalTerms_sound bound ν trueΓ)
-  rw [read, read_exponent_total] at h
-  exact h
+  rwa [read, read_exponent_total] at h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSmithPaidExponentReading

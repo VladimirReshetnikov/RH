@@ -134,8 +134,7 @@ theorem active_entry_against_observed (grid : Grid) (horizon U V : PTm 1) (data 
   have hJ : Γ ⊢[PRAAx] distanceBounded J qone one D := by
     have near : Γ ⊢[PRAAx] distanceBounded qone J A (succ S) := by
       dsimp only at hJ0
-      rw [readT] at hJ0
-      exact hJ0
+      rwa [readT] at hJ0
     exact distance_symmetric _ _ _ _ hD (distance_radius_mono _ _ _ _ _ _ (Common.one_le_succ S) hD
       (le_congr (.eqRefl _) (one_mul _).eqSymm pay) near)
   have signed := signed_entry_against_observation Z Y J F b m one one one two D hD hB (power_canonical _ _)

@@ -264,8 +264,7 @@ theorem signed_cost_budget_sound (J R a c b Q W B dlo dhi : PTm n) (e : Fin n �
         (termValue (roundedNumerator W (safetyDenominator R)
           (qsub (reportPoint J R b Q (num i) top) (entry R (num j)))) e : ℝ)/termValue W e) +
       q*(((points mark top).card : ℝ)/η^2)*δ^2 at h
-    rw [← read_sum,step,mesh] at h
-    exact h
+    rwa [← read_sum,step,mesh] at h
   have pair := _root_.add_le_add (side a true) (side c false)
   have paid := read_cost_budget Q W (safetyDenominator R) B dlo dhi
     (diskCount J R a true+diskCount J R c false)

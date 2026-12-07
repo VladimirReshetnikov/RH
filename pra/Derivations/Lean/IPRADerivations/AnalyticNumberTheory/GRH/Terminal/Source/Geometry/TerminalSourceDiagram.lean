@@ -131,7 +131,6 @@ theorem source_pair_lt_cap (A : PrefixDiagram Row Colour n m colour colourAt)
   have h := naturalTerms_sound (raw_label_lt_cap (Γ := []) (sourceDiagramCode A) (num j.val)
     (num r.val) (num c.val)) Assignment (by simp)
   have less := (holds_lt _ _ Assignment).1 h
-  rw [StandardArithmetic.eval_eq Assignment (coded_label_at A j r c)] at less
-  exact less
+  rwa [StandardArithmetic.eval_eq Assignment (coded_label_at A j r c)] at less
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceDiagram

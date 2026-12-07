@@ -68,8 +68,7 @@ private theorem full_word_polynomial (p d W : PTm k) (e : Fin k → ℕ)
   ext i
   rw [residue_word_polynomial_coeff_of_bound _ _ _ _ (by omega) (full_word_bound p d W e hp hW)]
   have h := read_full_monic_coefficient p d W e hp (by rw [eval_pw]; exact hW) i
-  rw [read_coef _ _ _ _ (by omega), eval_numeral] at h
-  exact h
+  rwa [read_coef _ _ _ _ (by omega), eval_numeral] at h
 
 private theorem monic_word_product_at (p a A b B d : PTm k) (e : Fin k → ℕ)
     (hp : 1 < termValue p e)

@@ -221,8 +221,7 @@ theorem original_principal_acceptance (q N y : PTm n) (e : Fin n → ℕ)
 private theorem prove_closed_one (t : PTm 0) (h : termValue t Fin.elim0 = 1) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] t ≐ one := by
   have read := LeanProofs.IPRA.eval_closed t
-  rw [← TerminalMarkedRankNumerals.term_value_eq_ev t Fin.elim0,h] at read
-  exact read
+  rwa [← TerminalMarkedRankNumerals.term_value_eq_ev t Fin.elim0,h] at read
 
 /-- For each closed choice of report inputs the semantic completeness
 theorem yields an actual iPRA derivation of its signed certificate. -/

@@ -69,8 +69,7 @@ def crossingBit (J S L U r : PTm n) : PTm n := bit crossingTemplate ![J,S,L,U,r]
 theorem crossing_bit_iff (J S L U r : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (crossingBit J S L U r ≐ one) (formula (crossingSyntax J S L U r)) := by
   have h := bounded_reflection (Γ := Γ) crossingTemplate ![J,S,L,U,r]
-  rw [← formula_subst,crossingTemplate,subst_crossingSyntax] at h
-  exact h
+  rwa [← formula_subst,crossingTemplate,subst_crossingSyntax] at h
 
 theorem crossing_bit_cases (J S L U r : PTm n) :
     Γ ⊢[PRAAx] (crossingBit J S L U r ≐ zero) ⋎ (crossingBit J S L U r ≐ one) :=

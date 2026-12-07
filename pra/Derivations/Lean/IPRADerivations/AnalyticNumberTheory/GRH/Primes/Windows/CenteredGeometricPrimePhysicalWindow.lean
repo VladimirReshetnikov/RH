@@ -203,14 +203,12 @@ theorem physical_window_growth (grid : Grid) (horizon : PTm 1) (f g : Data) (cf 
     have raw := Prf.impE (Prf.allOpen fGrid).wk hi
     change Δ ⊢[PRAAx] le (s*(inst2 (sourcePos f) i y+inst2 (sourceNeg f) i y))
       (Zf*((num 17+Syn.shift (scalarAt cf x))*R)) at raw
-    rw [show Syn.shift (scalarAt cf x) = F from subst_scalarAt _ _ _] at raw
-    exact raw
+    rwa [show Syn.shift (scalarAt cf x) = F from subst_scalarAt _ _ _] at raw
   have gCap : Δ ⊢[PRAAx] le (s*(inst2 (sourcePos g) i y+inst2 (sourceNeg g) i y)) (Zg*((num 17+G)*R)) := by
     have raw := Prf.impE (Prf.allOpen gGrid).wk hi
     change Δ ⊢[PRAAx] le (s*(inst2 (sourcePos g) i y+inst2 (sourceNeg g) i y))
       (Zg*((num 17+Syn.shift (scalarAt cg x))*R)) at raw
-    rw [show Syn.shift (scalarAt cg x) = G from subst_scalarAt _ _ _] at raw
-    exact raw
+    rwa [show Syn.shift (scalarAt cg x) = G from subst_scalarAt _ _ _] at raw
   have fPay : Δ ⊢[PRAAx] le (Zf*((num 17+F)*R)) ((Zf+Zg)*(C*R)) :=
     Common.mul_le_mul (le_add_right _ _) (mul_le_mul_right R (le_add_right _ _))
   have gPay : Δ ⊢[PRAAx] le (Zg*((num 17+G)*R)) ((Zf+Zg)*(C*R)) :=

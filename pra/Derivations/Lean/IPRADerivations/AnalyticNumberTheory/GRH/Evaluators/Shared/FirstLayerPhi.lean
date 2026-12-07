@@ -105,14 +105,12 @@ theorem shf_bit (p : PTm k) : Syn.shift (sg (ap1 primeCode p)) = sg (ap1 primeCo
 theorem shift_bit_zero {p : PTm k} (h : Γ ⊢[PRAAx] sg (ap1 primeCode p) ≐ zero) :
     Γ.map Fm.shift ⊢[PRAAx] sg (ap1 primeCode (Syn.shift p)) ≐ zero := by
   have h' := Order.shift_eq h
-  rw [shf_bit, shf_zero] at h'
-  exact h'
+  rwa [shf_bit, shf_zero] at h'
 
 theorem shift_bit_one {p : PTm k} (h : Γ ⊢[PRAAx] sg (ap1 primeCode p) ≐ succ zero) :
     Γ.map Fm.shift ⊢[PRAAx] sg (ap1 primeCode (Syn.shift p)) ≐ succ zero := by
   have h' := Order.shift_eq h
-  rw [shf_bit, shift_succ'', shf_zero] at h'
-  exact h'
+  rwa [shf_bit, shift_succ'', shf_zero] at h'
 
 /-! ## Exchanging two products -/
 

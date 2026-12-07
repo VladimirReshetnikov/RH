@@ -398,8 +398,7 @@ theorem qc_shift_one : Syn.shift (one : PTm k) = one := by
 theorem qc_shift_odd {p : PTm k} (h : Γ ⊢[PRAAx] par p ≐ one) :
     Γ.map Fm.shift ⊢[PRAAx] par (Syn.shift p) ≐ one := by
   have s : Γ.map Fm.shift ⊢[PRAAx] Syn.shift (par p) ≐ Syn.shift (one : PTm k) := Order.shift_eq h
-  rw [qc_shift_par, qc_shift_one] at s
-  exact s
+  rwa [qc_shift_par, qc_shift_one] at s
 
 /-- Multiplicativity of the positive part of the quadratic character modulo an odd prime `p`. -/
 theorem quad_mulP {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one) :

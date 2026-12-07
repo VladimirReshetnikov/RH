@@ -110,8 +110,7 @@ theorem nonprincipalTable_entry (C q h s Q S H i j N : PTm n)
   have he : Fin.cases N (![C,q,h,s,S,H,i,j] : Fin 8 → PTm n) = ![N,C,q,h,s,S,H,i,j] := by
     funext a
     fin_cases a <;> rfl
-  rw [he,nonprincipalRow,subst_sample] at hp
-  exact hp
+  rwa [he,nonprincipalRow,subst_sample] at hp
 
 /-- Open-term object readback of a principal table entry. -/
 theorem principalTable_entry (q s Q S H i j N : PTm n)
@@ -122,8 +121,7 @@ theorem principalTable_entry (q s Q S H i j N : PTm n)
   have he : Fin.cases N (![q,s,S,H,i,j] : Fin 6 → PTm n) = ![N,q,s,S,H,i,j] := by
     funext a
     fin_cases a <;> rfl
-  rw [he,principalRow,subst_principalSample] at h
-  exact h
+  rwa [he,principalRow,subst_principalSample] at h
 
 /-- The data source is the actual packet at the supplied retained index. -/
 def retainedTable (q a s Q S H i j : PTm n) : PTm n :=

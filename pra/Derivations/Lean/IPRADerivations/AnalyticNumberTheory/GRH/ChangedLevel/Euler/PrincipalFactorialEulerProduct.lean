@@ -56,8 +56,7 @@ theorem correction_eq (q m K p a b tp tn den : PTm n) (hq : Γ ⊢[PRAAx] le one
   have eq : Δ ⊢[PRAAx] isP d*eqb (rem (sh q) d) zero ≐ one := by
     have h : Δ ⊢[PRAAx] mask d (sh q) ≐ one := Prf.hyp0
     unfold mask at h
-    rw [inst2_e] at h
-    exact h
+    rwa [inst2_e] at h
   have hi : Δ ⊢[PRAAx] isP d ≐ one := (isP_01 d).orE
     (succ_ne_zero' _ (eq.wk.eqSymm.eqTrans (mul_eq_zero_of_left Prf.hyp0))) Prf.hyp0
   have bit := (((congrMul hi (.eqRefl _)).eqTrans (one_mul _)).eqSymm.eqTrans eq)

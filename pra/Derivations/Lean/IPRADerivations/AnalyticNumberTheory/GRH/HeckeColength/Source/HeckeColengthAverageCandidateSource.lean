@@ -167,8 +167,7 @@ theorem average_orbit_candidate_matches_integer (p K d a r t c n w : PTm k) (e :
     rw [show M i j = (termValue (cell G (entry rows (num i.val)) (entry cols (num j.val))) e : F) from rfl, value]
     simp only [A, decodedPaddedOrbitMinor, paddedOrbitMinorFromLabels, paddedOrbitCell, RingHom.mapMatrix_apply, Matrix.map_apply, Nat.cast_ite, Nat.cast_zero,
       Nat.cast_one, apply_ite (Int.castRingHom F), map_zero, map_one, rows, cols, rowRead, columnRead]
-  rw [same, ← RingHom.map_det] at read
-  exact read
+  rwa [same, ← RingHom.map_det] at read
 
 /-- The literal zero test is exactly divisibility of the corresponding
 original padded integer minor at the common working modulus. -/

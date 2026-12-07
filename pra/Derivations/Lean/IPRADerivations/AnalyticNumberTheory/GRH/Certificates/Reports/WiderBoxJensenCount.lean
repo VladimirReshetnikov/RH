@@ -33,9 +33,8 @@ theorem count_le (f : ℂ → ℂ) {M : ℝ} (β : ℕ)
     (norm_pos_iff.mp hF) (by simpa only [abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 15/8)] using hbound)
   have hN' : ((∑ᶠ z, divisor f (closedBall 0 (7/4)) z : ℤ) : ℝ) ≤
       Real.log (M/‖f 0‖)/Real.log (15/14) := by
-    rw [abs_of_pos (by norm_num : (0 : ℝ) < 7/4),
+    rwa [abs_of_pos (by norm_num : (0 : ℝ) < 7/4),
       show (15/8 : ℝ) / (7/4) = 15/14 by norm_num] at hN
-    exact hN
   have hF' : 0 < M/‖f 0‖ := div_pos (zero_lt_one.trans_le hM) hF
   have hquot : M/‖f 0‖ ≤ 2*M := by
     apply (div_le_iff₀ hF).2

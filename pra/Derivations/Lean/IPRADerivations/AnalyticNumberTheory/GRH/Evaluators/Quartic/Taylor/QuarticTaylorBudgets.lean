@@ -112,8 +112,7 @@ private theorem read_binaryLength_minimal (x : PTm n) (e : Fin n → ℕ)
     binary_length_minimal x u Prf.hyp0
   have h := naturalTerms_sound proof e (by simpa using hu)
   change (naturalTerms.Holds (le x (pw two u)) e → False) at h
-  rw [holds_le,eval_pw,eval_two,show termValue u e = i from eval_numeral i e] at h
-  exact h
+  rwa [holds_le,eval_pw,eval_two,show termValue u e = i from eval_numeral i e] at h
 
 /-- The bounded binary search reads back the ceiling of the base-two logarithm. -/
 theorem read_binaryLength (x : PTm n) (e : Fin n → ℕ) :

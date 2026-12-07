@@ -86,8 +86,7 @@ private theorem phase_samples_close {p q n tpos tneg den : Nat} (hn : 0 < n) (hp
   rw [readPhase_terms, readPhase_terms, show termValue (one : PTm 6) e = 1 from rfl, Nat.cast_one] at bound
   change ‖observedPhase q n tpos tneg den - observedPhase p n tpos tneg den‖ ≤
       1 / (termValue (unit P) e : ℝ) at bound
-  rw [unit, eval_pw, eval_two, Nat.cast_pow, Nat.cast_ofNat] at bound
-  exact bound
+  rwa [unit, eval_pw, eval_two, Nat.cast_pow, Nat.cast_ofNat] at bound
 
 /-- The object comparison with every later phase sample bounds the distance
 to its named standard limit. -/

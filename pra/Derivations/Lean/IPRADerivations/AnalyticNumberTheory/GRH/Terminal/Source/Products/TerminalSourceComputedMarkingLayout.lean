@@ -85,8 +85,7 @@ theorem computed_marking_height (B : CertifiedProfile A) (r : ℕ) (j : Fin m) :
   have same : j'.cast B.columns_eq = j := Fin.ext rfl
   have heightValue : termValue (entry B.heights (num j.val)) Assignment = A.heights j := by
     have h := B.height_eq j'
-    rw [same] at h
-    exact h
+    rwa [same] at h
   have proof : ([] : List (Fm PTm 0)) ⊢[PRAAx] entry B.heights (num j.val) ≐ num (A.heights j) := by
     have h := prove_eq_at_numerals (entry B.heights (num j.val)) (num (A.heights j)) Assignment
       (heightValue.trans (eval_numeral _ _).symm)

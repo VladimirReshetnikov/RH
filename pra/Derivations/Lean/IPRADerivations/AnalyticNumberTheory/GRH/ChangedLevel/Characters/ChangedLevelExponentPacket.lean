@@ -192,8 +192,7 @@ private theorem read_liftRaw_encode (C q Q : PTm n) (e : Fin n → ℕ) :
   have hr := weighted_digit_body_at (Γ := []) liftDigitBody (num i.val) (liftData C q Q) (succ (totientT Q))
   have h := StandardArithmetic.eval_eq e
     (hr.eqTrans (congrMul (liftDigitBody_at C q Q (num i.val)) (.eqRefl _)))
-  rw [eval_inst2,eval_numeral,eval_mul,eval_pw,eval_succ,eval_numeral] at h
-  exact h
+  rwa [eval_inst2,eval_numeral,eval_mul,eval_pw,eval_succ,eval_numeral] at h
 
 /-- The computed vector has the full target width and decodes to the
 calculated digits whenever each digit fits in the target radix. -/

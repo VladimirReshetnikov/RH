@@ -132,8 +132,7 @@ theorem distance_through_orders (s q o a b u v den floor X Y p t k : PTm n)
   have lowerOrders : Δ ⊢[PRAAx] termsDistance eulerHeadBody eulerHeadBody j left right A (unit (sh s)) := by
     have previous : Δ ⊢[PRAAx] I := Prf.hyp0
     unfold I at previous
-    rw [readX,readY,readE] at previous
-    exact previous
+    rwa [readX,readY,readE] at previous
   have head : Δ ⊢[PRAAx] distanceBounded (eulerHead j (sh X) (sh p) x') (eulerHead j (sh Y) (sh t) y')
       (stepError (sh b) j A) (unit (sh s)) :=
     distance_at_order (sh s) (sh q) (sh o) (sh a) (sh b) (sh u) (sh v) (sh den) (sh floor)

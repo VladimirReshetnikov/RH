@@ -142,8 +142,7 @@ theorem quotient_witness_sound {K : Type*} [CommRing K] {P : PTm k} {e : Fin k �
       readResidueVector φ (scaledUnit P a) (width P) basis := by
     unfold readResidueVector
     simp_rw [coordinates]
-  rw [product_vector_reads_mul φ _ _ _ _ hq basis hTable, read_scaled_unit φ a hq basis hUnit] at products
-  exact products
+  rwa [product_vector_reads_mul φ _ _ _ _ hq basis hTable, read_scaled_unit φ a hq basis hUnit] at products
 
 /-- Completeness for an assigned candidate uses independence of the
 basis over the finite scalar ring. Both computed coordinate vectors

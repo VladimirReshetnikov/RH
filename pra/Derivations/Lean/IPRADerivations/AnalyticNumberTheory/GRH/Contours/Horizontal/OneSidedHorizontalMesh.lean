@@ -219,8 +219,7 @@ theorem select_horizontal_height_with_slack {ι : Type*} (all top bottom : Finse
     · simpa [g] using hdist (true,j) (by simp [S,hj])
     · have hf' := hdist (false,j) (by simp [S,hj])
       change η < |height u N i-(-(α j).im)| at hf'
-      rw [show height u N i-(-(α j).im) = -(-height u N i-(α j).im) by ring,abs_neg] at hf'
-      exact hf'
+      rwa [show height u N i-(-(α j).im) = -(-height u N i-(α j).im) by ring,abs_neg] at hf'
   · change F (height u N i) ≤ 6304*d
     rw [← hr]
     change f (abscissa N i) ≤ _

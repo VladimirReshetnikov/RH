@@ -52,8 +52,7 @@ theorem prove_packed_payment_at_numerals (Q T d A B b U : PTm 0)
     simpa only [xd, yd, X, Y, Z, readResidueVector, Algebra.smul_def] using paid
   have digitEq : xd = yd := by
     have same := congrArg (fun x : K => ⇑(basis.repr x)) linear
-    rw [Module.Basis.repr_sum_self, Module.Basis.repr_sum_self] at same
-    exact same
+    rwa [Module.Basis.repr_sum_self, Module.Basis.repr_sum_self] at same
   have natEq (i : Fin (termValue d closedAssignment)) :
       termValue (entry X (num i.val)) closedAssignment = termValue (entry Y (num i.val)) closedAssignment := by
     let j : PTm 0 := num i.val

@@ -120,8 +120,7 @@ private theorem accepts_of_slack (q J R a c b : PTm n) (e : Fin n → ℕ)
           (qsub (reportPoint J R b Q (num i) top) (entry R (num j)))) e : ℝ)/termValue W e) ≤
       horizontalCost (points mark top) α d η (if top then T else -T)+
         v*(((points mark top).card : ℝ)/η^2)*δ^2+(7/4)*(((points mark top).card : ℝ)/w) at h
-    rw [← read_sum,step,mesh] at h
-    exact h
+    rwa [← read_sum,step,mesh] at h
   have ca : mplus ≤ n0 := by
     exact Nat.cast_le.mpr (show (picked J R a true e).card ≤ n0 from
       (Finset.card_le_card (picked_subset J R a true e)).trans_eq (Finset.card_range _))

@@ -67,8 +67,7 @@ private theorem eval_series (C : PTm 2) (N K d Q : PTm k) (e : Fin k → Nat)
   have shiftZ : Syn.shift (pairT (d*Q) (pairT (oneWeightParam K) (quadTwistPar d Q))) =
       pairT (d'*Q') (pairT (oneWeightParam K') (quadTwistPar d' Q')) := by
     simp only [d', Q', K', shift_pairT, oneWeightParam, rcc_shift_mul, sh1]
-  rw [← shiftZ, eval_inst2, eval_var, eval_shift] at r
-  exact r
+  rwa [← shiftZ, eval_inst2, eval_var, eval_shift] at r
 
 /-- Read the divided difference of the two actual evaluator parts. -/
 noncomputable def readTable (N d Q K : PTm k) (e : Fin k → Nat) : ℂ :=

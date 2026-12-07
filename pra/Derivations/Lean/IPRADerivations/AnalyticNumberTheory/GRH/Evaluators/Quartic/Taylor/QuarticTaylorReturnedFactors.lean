@@ -48,8 +48,7 @@ theorem buffer_eq_of_horner {C D : PTm n} (e : Fin n → ℕ)
   apply polynomial_eq_of_nat_evaluation
   intro j
   have hu := h (naturalPoint (num j))
-  rw [read_evaluate,read_evaluate,read_naturalPoint,eval_numeral] at hu
-  exact hu
+  rwa [read_evaluate,read_evaluate,read_naturalPoint,eval_numeral] at hu
 
 private theorem read_factors_prefix (R N y : PTm n) (e : Fin n → ℕ) (m : ℕ) :
     readGaussian (factors R N y (num m)) e =

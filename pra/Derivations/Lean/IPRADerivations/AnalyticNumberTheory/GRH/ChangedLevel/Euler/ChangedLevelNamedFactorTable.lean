@@ -92,8 +92,7 @@ theorem table_entry (s q m ordinal a b tpos tneg den p : PTm n)
   have e : Fin.cases p xs = ![p,s,q,ordinal,a,b,tpos,tneg,den] := by
     funext j
     fin_cases j <;> rfl
-  rw [e,row,subst_stored] at read
-  exact read
+  rwa [e,row,subst_stored] at read
 
 theorem named_sample_canonical (s q ordinal p a b tpos tneg den : PTm n) :
     Γ ⊢[PRAAx] canonical (namedSample s q ordinal p a b tpos tneg den) :=

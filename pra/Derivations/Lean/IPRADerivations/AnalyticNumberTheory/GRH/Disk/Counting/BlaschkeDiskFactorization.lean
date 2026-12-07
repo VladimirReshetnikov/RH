@@ -220,8 +220,7 @@ theorem exists_bounded_zero_free_remainder {F : ℂ → ℂ} {r R M : ℝ} (hr :
       intro a ha
       rw [norm_pow, norm_factor_on_sphere (haBall ha) hw', one_pow]
     have hFw := hM w hw'
-    rw [he w (sphere_subset_closedBall hw'), norm_mul, hb, one_mul] at hFw
-    exact hFw
+    rwa [he w (sphere_subset_closedBall hw'), norm_mul, hb, one_mul] at hFw
   · intro z hz
     have hzR : z ∈ closedBall (0 : ℂ) R := closedBall_subset_closedBall hrR.le hz
     have hPnz : P z ≠ 0 := by

@@ -203,8 +203,7 @@ theorem residue_eq (m p : PTm k) (hm : Γ ⊢[PRAAx] le (succ zero) m) (hp : Γ 
     readAgg .total "i" resBody (readVar _ _)
   have hp' : (Γ.map Fm.shift) ⊢[PRAAx] le (num 2) (Syn.shift p) := by
     have h := Order.shift_le hp
-    rw [show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]] at h
-    exact h
+    rwa [show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]] at h
   have hf : (Γ.map Fm.shift) ⊢[PRAAx]
       bodyAt resBody (succ (var 0)) (fun i => Syn.shift (e5 i)) ≐ zero :=
     (readResBody _ _).eqTrans (res_term_succ (fun i => Syn.shift (e5 i)) (var 0)

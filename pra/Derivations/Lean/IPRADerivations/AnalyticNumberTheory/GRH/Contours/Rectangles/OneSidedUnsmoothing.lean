@@ -112,8 +112,7 @@ theorem unsmoothing_bound {q : ℕ} (χ : DirichletCharacter ℂ q) (y H : ℕ) 
     intro v hv
     rw [uIoc_of_le (by exact_mod_cast hyY)] at hv
     exact norm_primePowerStep_sub_le χ y H ⟨hv.1.le,hv.2⟩
-  rw [hlen,abs_of_pos hh] at hb
-  exact hb
+  rwa [hlen,abs_of_pos hh] at hb
 
 /-- Numerical closure of the quartic nonprincipal budget after both
 contour charges and both unit errors have been paid. -/
@@ -137,8 +136,7 @@ theorem unsmoothing_6500 {q : ℕ} (χ : DirichletCharacter ℂ q) (y H L : ℕ)
   have hy' : (100 : ℝ) ≤ y := by exact_mod_cast hy
   have hS : (10 : ℝ) ≤ Real.sqrt y := by
     have hs := Real.sqrt_le_sqrt hy'
-    rw [show (100 : ℝ) = 10^2 by norm_num, Real.sqrt_sq (by norm_num)] at hs
-    exact hs
+    rwa [show (100 : ℝ) = 10^2 by norm_num, Real.sqrt_sq (by norm_num)] at hs
   have hg : (H : ℝ)*Real.log (y+H : ℕ) ≤ (11/10)*Real.sqrt y*(L : ℝ) :=
     mul_le_mul hsmall hlog (Real.log_natCast_nonneg _) (by positivity)
   have hmult : (11/10 : ℝ)*Real.sqrt y*(L : ℝ) ≤

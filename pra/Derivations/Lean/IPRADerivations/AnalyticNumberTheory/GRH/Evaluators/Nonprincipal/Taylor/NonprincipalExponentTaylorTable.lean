@@ -132,7 +132,6 @@ theorem computedApproximant_error (C q h J k : PTm n) (e : Fin n → ℕ)
   intro j
   let s := coefficientPrecisionFor q J k
   have hs := scheduledExponentCoefficient_error C q h J s (num j) e χ hχ hh hc
-  rw [← read_coefficient_at C q h J s e j,read_coefficientPrecisionFor,eval_numeral] at hs
-  exact hs
+  rwa [← read_coefficient_at C q h J s e j,read_coefficientPrecisionFor,eval_numeral] at hs
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalExponentTaylorTable

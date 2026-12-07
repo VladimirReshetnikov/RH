@@ -52,8 +52,7 @@ theorem computedCoefficient_error (q J s j : ℕ) (hq : Nat.Prime q) (hq₂ : q 
   have hcost : 2^s*(N*j*N^j) ≤ 2^p := by
     have h := (holds_le _ _ e).1 (naturalTerms_sound
       (log_stage_budget (Γ := []) N₀ (var 3) (var 2)) e (by simp))
-    rw [logCost,eval_mul,eval_mul,eval_mul,eval_pw,eval_pw,eval_pw,eval_two,hN] at h
-    exact h
+    rwa [logCost,eval_mul,eval_mul,eval_mul,eval_pw,eval_pw,eval_pw,eval_two,hN] at h
   have hcost' : (2 : ℝ)^s*((N : ℝ)*(j : ℝ)*(N : ℝ)^j) ≤ (2 : ℝ)^p := by exact_mod_cast hcost
   have hread : computedCoefficient q J s j =
       ∑ i ∈ Finset.range N, (χ (i+1 : ℕ)/(((i+1 : ℕ) : ℂ)^(anchor J)*(j.factorial : ℂ))) *
@@ -61,8 +60,7 @@ theorem computedCoefficient_error (q J s j : ℕ) (hq : Nat.Prime q) (hq₂ : q 
     have h := read_scheduled (var 0 : PTm 4) (var 1) (var 2) (var 3) e
       (show Nat.Prime (termValue (var 0 : PTm 4) e) from hq)
     dsimp only at h
-    rw [hN] at h
-    exact h
+    rwa [hN] at h
   have hfinite : ‖computedCoefficient q J s j-prefixCoefficient (χ ·) (anchor J) N j‖ ≤
       1/(2 : ℝ)^(s+1) := by
     rw [hread]

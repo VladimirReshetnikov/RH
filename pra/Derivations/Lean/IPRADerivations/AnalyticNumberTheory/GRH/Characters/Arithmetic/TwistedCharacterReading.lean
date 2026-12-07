@@ -161,8 +161,7 @@ private theorem residue_nonunit {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1) 
     have he := naturalTerms_sound h e sem
     change termValue (inst2 C X (quadTwistPar D P)) e =
       termValue (eqb (gcd X (D*P)) one * inst2 C X (quadTwistPar D P)) e at he
-    rw [eval_mul, hzero, Nat.zero_mul, eval_coefficient] at he
-    exact he
+    rwa [eval_mul, hzero, Nat.zero_mul, eval_coefficient] at he
   simp [residueValue, hunit _ (mzb_twistP_unit dPos QPos), hunit _ (mzb_twistM_unit dPos QPos)]
 
 /-- The Mathlib Dirichlet character whose values are the actual signed

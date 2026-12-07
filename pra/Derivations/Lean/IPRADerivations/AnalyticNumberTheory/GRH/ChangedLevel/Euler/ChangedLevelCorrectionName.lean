@@ -85,8 +85,7 @@ theorem factor_data_at (q m ordinal a b tpos tneg den p : PTm n) :
     fin_cases j <;> rfl
   rw [e] at read
   dsimp only [row] at read
-  rw [subst_factorData] at read
-  exact read
+  rwa [subst_factorData] at read
 
 theorem factor_sample_at (s q m ordinal a b tpos tneg den p : PTm n) :
     Γ ⊢[PRAAx] ap2 factorF s (factorData q m ordinal a b tpos tneg den p) ≐

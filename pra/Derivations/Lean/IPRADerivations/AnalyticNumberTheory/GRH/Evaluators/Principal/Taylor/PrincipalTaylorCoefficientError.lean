@@ -43,8 +43,7 @@ private theorem read_head_error (q J s j : PTm k) (e : Fin k → ℕ) (hq : 0 < 
   let i := termValue j e
   have hcost : 2^d*(N*i*N^i) ≤ 2^p := by
     have h := (holds_le _ _ e).1 (naturalTerms_sound (log_stage_budget (Γ := []) T j b) e (by simp))
-    rw [logCost,eval_mul,eval_mul,eval_mul,eval_pw,eval_pw,eval_pw,eval_two] at h
-    exact h
+    rwa [logCost,eval_mul,eval_mul,eval_mul,eval_pw,eval_pw,eval_pw,eval_two] at h
   have hcost' : (2 : ℝ)^d*((N : ℝ)*(i : ℝ)*(N : ℝ)^i) ≤ (2 : ℝ)^p := by exact_mod_cast hcost
   rw [read_headApprox q J s j e hq]
   let χ := (1 : DirichletCharacter ℂ (termValue q e))
@@ -100,8 +99,7 @@ theorem computedCoefficient_error (q J s j : ℕ) [NeZero q] :
   let V := fun i : PTm 4 => readGaussian (headApprox q₀ J₀ s₀ i) e
   have hc (i : PTm 4) : ‖V i-C (termValue i e)‖ ≤ 1/(2 : ℝ)^(b+1) := by
     have h := read_head_error q₀ J₀ s₀ i e hq
-    rw [hN] at h
-    exact h
+    rwa [hN] at h
   have hread : computedCoefficient q J s j =
       ((a : ℂ)-1)*V j₀+(if j = 0 then 0 else V (monus j₀ one)) := by
     exact read_scheduled q₀ J₀ s₀ j₀ e

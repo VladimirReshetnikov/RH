@@ -104,8 +104,7 @@ theorem phi_budget_of_computed_score (q J H R N a : PTm n) (e : Fin n → ℕ) (
   have sep (i : ℕ) (hi : i ∈ ids) : η ≤ |x-(α i).re| := by
     have clear := read_report_real_guard R J (leftNumerator N M a) (meshDenominator N M) e mesh.1 hguard i
       (Finset.mem_range.1 hi)
-    rw [mesh.2.1] at clear
-    exact clear
+    rwa [mesh.2.1] at clear
   have binary (top : Bool) (j : ℕ) (hj : j ≤ jMax) (i : ℕ) (_hi : i < termValue (length R) e) :
       termValue (inst2 mask (num i) (entry (p top) (num j))) e = 0 ∨
         termValue (inst2 mask (num i) (entry (p top) (num j))) e = 1 :=

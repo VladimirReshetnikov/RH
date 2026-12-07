@@ -169,8 +169,7 @@ theorem holds_prime_of_prime {k : Nat} (p : PTm k) (e : Fin k → Nat) (hp : Nat
   intro d hd hdp hz
   have h₂ : 2 ≤ d := by
     have h := (holds_le _ _ (Fin.cases d e)).1 hd
-    rw [eval_two, eval_var] at h
-    exact h
+    rwa [eval_two, eval_var] at h
   have hlt := (holds_lt _ _ (Fin.cases d e)).1 hdp
   rw [eval_shift, eval_var] at hlt
   change d < termValue p e at hlt

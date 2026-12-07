@@ -234,8 +234,7 @@ theorem read_exponential_error (N s S H i j : PTm n) (e : Fin n → ℕ)
     simpa only [vertexRadius,eval_mul,eval_add,eval_numeral] using hb.2
   have hCut : ‖readGaussian (exponential N s S H i j) e-Complex.exp v‖ ≤ (1/2 : ℝ)^(p+3) := by
     have h := read_scalar_cutoff_error _ (N*vertexRadius H) s e hBound
-    rw [norm_sub_rev] at h
-    exact h
+    rwa [norm_sub_rev] at h
   change ‖readGaussian (exponential N s S H i j) e-(termValue N e : ℂ)^(-z)‖ ≤ _
   rw [exponent_eq_cpow hN]
   refine (norm_sub_le_norm_sub_add_norm_sub _ (Complex.exp v) _).trans ?_
@@ -262,8 +261,7 @@ theorem sample_error (C q h s N S H i j : PTm n) (e : Fin n → ℕ)
   have hA : ‖A-W‖ ≤ (1/2 : ℝ)^(p+2) := by
     have hs : termValue (s+two) e = p+2 := eval_add _ _ _
     have he := read_character_error C q h (s+two) N e hq hh χ hc
-    rw [hs] at he
-    exact he
+    rwa [hs] at he
   have hB : ‖B-E‖ ≤ (1/2 : ℝ)^(p+2) := read_exponential_error N s S H i j e hN hS hi hj
   have hE : ‖E‖ ≤ 1 := (congrArg norm (exponent_eq_cpow hN z)).le.trans
     (norm_exp_negative_log_le_one hN (vertex_bounds hS hi hj).1)

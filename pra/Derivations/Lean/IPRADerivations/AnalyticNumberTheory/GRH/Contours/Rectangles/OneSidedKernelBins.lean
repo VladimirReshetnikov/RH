@@ -22,8 +22,7 @@ private theorem smoothing_ratio {y h : ℝ} (hy : 100 ≤ y) (hh : 0 < h)
   have hy0 : 0 < y := by linarith
   have hr : (10 : ℝ) ≤ Real.sqrt y := by
     have h := Real.sqrt_le_sqrt hy
-    rw [show (100 : ℝ) = (10 : ℝ)^2 by norm_num,Real.sqrt_sq (by norm_num)] at h
-    exact h
+    rwa [show (100 : ℝ) = (10 : ℝ)^2 by norm_num,Real.sqrt_sq (by norm_num)] at h
   have hdiv : (11/10 : ℝ) ≤ Real.sqrt y/8 := by linarith
   have hmul := mul_le_mul_of_nonneg_right hdiv (Real.sqrt_nonneg y)
   have hs : h ≤ y/8 := by nlinarith only [hmul,hsmall,Real.sq_sqrt hy0.le]

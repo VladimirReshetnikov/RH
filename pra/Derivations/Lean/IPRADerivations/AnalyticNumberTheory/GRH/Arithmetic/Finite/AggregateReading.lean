@@ -169,14 +169,12 @@ private abbrev powEqF : Fm PTm 2 := ap2 powAux (var 0) (var 1) ≐ ap2 powF (var
 
 private theorem powAux_zero (x : PTm k) : Γ ⊢[PRAAx] ap2 powAux zero x ≐ succ zero := by
   have h := powerZero (Γ := Γ) x
-  rw [pair_vec] at h
-  exact h
+  rwa [pair_vec] at h
 
 private theorem powAux_succ (u x : PTm k) :
     Γ ⊢[PRAAx] ap2 powAux (succ u) x ≐ ap2 powAux u x * x := by
   have h := powerSucc (Γ := Γ) u x
-  rw [pair_vec, pair_vec] at h
-  exact h
+  rwa [pair_vec, pair_vec] at h
 
 private theorem pow_eq₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] powEqF := by
   ipra_ind [subst_ap2]
