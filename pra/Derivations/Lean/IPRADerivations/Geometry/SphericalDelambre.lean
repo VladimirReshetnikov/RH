@@ -28,8 +28,6 @@ the square of (7.3), cancelling `1 + cos c ≠ 0` (and `1 − cos c ≠ 0` for (
 `1 − cos C ≠ 0`. The nonnegative square roots and the other quotient forms are not formalized.
 -/
 
-set_option linter.unusedSimpArgs false
-
 namespace LeanProofs.IPRA.Geometry.SphericalDelambre
 
 open_ipra
@@ -90,37 +88,25 @@ theorem laws_toZ (h : Laws cA sA cB sB cC sC ca sa cb sb cc sc Γ) :
 theorem delambre1 (h : Laws cA sA cB sB cC sC ca sa cb sb cc sc Γ) :
     Γ ⊢[PRAAx] ZT.eq ((ZT.natLit 1 - (cA * cB - sA * sB)) * (ZT.natLit 1 + cc))
       ((ZT.natLit 1 + (ca * cb + sa * sb)) * (ZT.natLit 1 + cC)) := by
-  obtain ⟨a, b, c, d, e⟩ := laws_toZ h
-  refine ZT.derive ?_
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_one]
-  exact d1R a b c d e
+  obtain ⟨a, b, c, d, e⟩ := laws_toZ h; ipra_lc d1R a b c d e
 
 /-- The square of (7.2). -/
 theorem delambre2 (h : Laws cA sA cB sB cC sC ca sa cb sb cc sc Γ) :
     Γ ⊢[PRAAx] ZT.eq ((ZT.natLit 1 - (cA * cB + sA * sB)) * (ZT.natLit 1 - cc))
       ((ZT.natLit 1 - (ca * cb + sa * sb)) * (ZT.natLit 1 + cC)) := by
-  obtain ⟨a, b, c, d, e⟩ := laws_toZ h
-  refine ZT.derive ?_
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_one]
-  exact d2R a b c d e
+  obtain ⟨a, b, c, d, e⟩ := laws_toZ h; ipra_lc d2R a b c d e
 
 /-- The square of (7.3). -/
 theorem delambre3 (h : Laws cA sA cB sB cC sC ca sa cb sb cc sc Γ) :
     Γ ⊢[PRAAx] ZT.eq ((ZT.natLit 1 + (cA * cB - sA * sB)) * (ZT.natLit 1 + cc))
       ((ZT.natLit 1 + (ca * cb - sa * sb)) * (ZT.natLit 1 - cC)) := by
-  obtain ⟨a, b, c, d, e⟩ := laws_toZ h
-  refine ZT.derive ?_
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_one]
-  exact d3R a b c d e
+  obtain ⟨a, b, c, d, e⟩ := laws_toZ h; ipra_lc d3R a b c d e
 
 /-- The square of (7.4). -/
 theorem delambre4 (h : Laws cA sA cB sB cC sC ca sa cb sb cc sc Γ) :
     Γ ⊢[PRAAx] ZT.eq ((ZT.natLit 1 + (cA * cB + sA * sB)) * (ZT.natLit 1 - cc))
       ((ZT.natLit 1 - (ca * cb - sa * sb)) * (ZT.natLit 1 - cC)) := by
-  obtain ⟨a, b, c, d, e⟩ := laws_toZ h
-  refine ZT.derive ?_
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_one]
-  exact d4R a b c d e
+  obtain ⟨a, b, c, d, e⟩ := laws_toZ h; ipra_lc d4R a b c d e
 
 end Terms
 
@@ -136,45 +122,33 @@ variable {cA sA cB sB cC sC ca sa cb sb cc sc : ZT n}
 given `1 + cos c ≠ 0`. -/
 theorem napier1 (h : Laws cA sA cB sB cC sC ca sa cb sb cc sc Γ) (hc : Γ ⊢[PRAAx] nz (ZT.natLit 1 + cc)) :
     Γ ⊢[PRAAx] ZT.eq ((ZT.natLit 1 - (cA * cB - sA * sB)) * (ZT.natLit 1 + (ca * cb - sa * sb)) * (ZT.natLit 1 - cC))
-      ((ZT.natLit 1 + (cA * cB - sA * sB)) * (ZT.natLit 1 + (ca * cb + sa * sb)) * (ZT.natLit 1 + cC)) := by
-  have d₁ := ZT.toZ_eq (delambre1 h); have d₃ := ZT.toZ_eq (delambre3 h)
-  refine zt_cancel hc (ZT.derive ?_)
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_one] at d₁ d₃ ⊢
-  linear_combination
-    (1 + (ZT.toZ Γ ca * ZT.toZ Γ cb - ZT.toZ Γ sa * ZT.toZ Γ sb)) * (1 - ZT.toZ Γ cC) * d₁ -
-    (1 + (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * (1 + ZT.toZ Γ cC) * d₃
+      ((ZT.natLit 1 + (cA * cB - sA * sB)) * (ZT.natLit 1 + (ca * cb + sa * sb)) * (ZT.natLit 1 + cC)) :=
+  zt_cancel hc (by
+    ipra_lc (1 + (ZT.toZ Γ ca * ZT.toZ Γ cb - ZT.toZ Γ sa * ZT.toZ Γ sb)) * (1 - ZT.toZ Γ cC) * ZT.toZ_eq (delambre1 h) -
+      (1 + (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * (1 + ZT.toZ Γ cC) * ZT.toZ_eq (delambre3 h))
 
 /-- (7.12) squared: `(1 − cos(A−B))(1 − cos(a+b))(1 − cos C) = (1 + cos(A−B))(1 − cos(a−b))(1 + cos C)`,
 given `1 − cos c ≠ 0`. -/
 theorem napier2 (h : Laws cA sA cB sB cC sC ca sa cb sb cc sc Γ) (hc : Γ ⊢[PRAAx] nz (ZT.natLit 1 - cc)) :
     Γ ⊢[PRAAx] ZT.eq ((ZT.natLit 1 - (cA * cB + sA * sB)) * (ZT.natLit 1 - (ca * cb - sa * sb)) * (ZT.natLit 1 - cC))
-      ((ZT.natLit 1 + (cA * cB + sA * sB)) * (ZT.natLit 1 - (ca * cb + sa * sb)) * (ZT.natLit 1 + cC)) := by
-  have d₂ := ZT.toZ_eq (delambre2 h); have d₄ := ZT.toZ_eq (delambre4 h)
-  refine zt_cancel hc (ZT.derive ?_)
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_one] at d₂ d₄ ⊢
-  linear_combination
-    (1 - (ZT.toZ Γ ca * ZT.toZ Γ cb - ZT.toZ Γ sa * ZT.toZ Γ sb)) * (1 - ZT.toZ Γ cC) * d₂ -
-    (1 - (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * (1 + ZT.toZ Γ cC) * d₄
+      ((ZT.natLit 1 + (cA * cB + sA * sB)) * (ZT.natLit 1 - (ca * cb + sa * sb)) * (ZT.natLit 1 + cC)) :=
+  zt_cancel hc (by
+    ipra_lc (1 - (ZT.toZ Γ ca * ZT.toZ Γ cb - ZT.toZ Γ sa * ZT.toZ Γ sb)) * (1 - ZT.toZ Γ cC) * ZT.toZ_eq (delambre2 h) -
+      (1 - (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * (1 + ZT.toZ Γ cC) * ZT.toZ_eq (delambre4 h))
 
 /-- (7.13) squared: `(1 − cos(a+b))(1 + cos(A+B))(1 + cos c) = (1 + cos(a+b))(1 + cos(A−B))(1 − cos c)`. -/
 theorem napier3 (h : Laws cA sA cB sB cC sC ca sa cb sb cc sc Γ) :
     Γ ⊢[PRAAx] ZT.eq ((ZT.natLit 1 - (ca * cb - sa * sb)) * (ZT.natLit 1 + (cA * cB - sA * sB)) * (ZT.natLit 1 + cc))
       ((ZT.natLit 1 + (ca * cb - sa * sb)) * (ZT.natLit 1 + (cA * cB + sA * sB)) * (ZT.natLit 1 - cc)) := by
-  have d₃ := ZT.toZ_eq (delambre3 h); have d₄ := ZT.toZ_eq (delambre4 h)
-  refine ZT.derive ?_
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_one] at d₃ d₄ ⊢
-  linear_combination (1 - (ZT.toZ Γ ca * ZT.toZ Γ cb - ZT.toZ Γ sa * ZT.toZ Γ sb)) * d₃ -
-    (1 + (ZT.toZ Γ ca * ZT.toZ Γ cb - ZT.toZ Γ sa * ZT.toZ Γ sb)) * d₄
+  ipra_lc (1 - (ZT.toZ Γ ca * ZT.toZ Γ cb - ZT.toZ Γ sa * ZT.toZ Γ sb)) * ZT.toZ_eq (delambre3 h) -
+    (1 + (ZT.toZ Γ ca * ZT.toZ Γ cb - ZT.toZ Γ sa * ZT.toZ Γ sb)) * ZT.toZ_eq (delambre4 h)
 
 /-- (7.14) squared: `(1 − cos(a−b))(1 − cos(A+B))(1 + cos c) = (1 + cos(a−b))(1 − cos(A−B))(1 − cos c)`. -/
 theorem napier4 (h : Laws cA sA cB sB cC sC ca sa cb sb cc sc Γ) :
     Γ ⊢[PRAAx] ZT.eq ((ZT.natLit 1 - (ca * cb + sa * sb)) * (ZT.natLit 1 - (cA * cB - sA * sB)) * (ZT.natLit 1 + cc))
       ((ZT.natLit 1 + (ca * cb + sa * sb)) * (ZT.natLit 1 - (cA * cB + sA * sB)) * (ZT.natLit 1 - cc)) := by
-  have d₁ := ZT.toZ_eq (delambre1 h); have d₂ := ZT.toZ_eq (delambre2 h)
-  refine ZT.derive ?_
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_one] at d₁ d₂ ⊢
-  linear_combination (1 - (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * d₁ -
-    (1 + (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * d₂
+  ipra_lc (1 - (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * ZT.toZ_eq (delambre1 h) -
+    (1 + (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * ZT.toZ_eq (delambre2 h)
 
 /-- `cor:tangent-law`, (7.15) squared and cleared: with `tan²(x/2) = (1 − cos x)/(1 + cos x)`,
 `tan²((A−B)/2) tan²((a+b)/2) = tan²((A+B)/2) tan²((a−b)/2)`, i.e.
@@ -185,13 +159,12 @@ theorem tangent_law (h : Laws cA sA cB sB cC sC ca sa cb sb cc sc Γ) (hc₁ : �
     Γ ⊢[PRAAx] ZT.eq ((ZT.natLit 1 - (cA * cB + sA * sB)) * (ZT.natLit 1 + (cA * cB - sA * sB)) *
         (ZT.natLit 1 + (ca * cb + sa * sb)) * (ZT.natLit 1 - (ca * cb - sa * sb)))
       ((ZT.natLit 1 + (cA * cB + sA * sB)) * (ZT.natLit 1 - (cA * cB - sA * sB)) *
-        (ZT.natLit 1 - (ca * cb + sa * sb)) * (ZT.natLit 1 + (ca * cb - sa * sb))) := by
-  have n₁ := ZT.toZ_eq (napier1 h hc₁); have n₂ := ZT.toZ_eq (napier2 h hc₂)
-  refine zt_cancel hC (ZT.derive ?_)
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_one] at n₁ n₂ ⊢
-  linear_combination
-    (1 + (ZT.toZ Γ cA * ZT.toZ Γ cB - ZT.toZ Γ sA * ZT.toZ Γ sB)) * (1 + (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * n₂ -
-    (1 + (ZT.toZ Γ cA * ZT.toZ Γ cB + ZT.toZ Γ sA * ZT.toZ Γ sB)) * (1 - (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * n₁
+        (ZT.natLit 1 - (ca * cb + sa * sb)) * (ZT.natLit 1 + (ca * cb - sa * sb))) :=
+  zt_cancel hC (by
+    ipra_lc (1 + (ZT.toZ Γ cA * ZT.toZ Γ cB - ZT.toZ Γ sA * ZT.toZ Γ sB)) *
+        (1 + (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * ZT.toZ_eq (napier2 h hc₂) -
+      (1 + (ZT.toZ Γ cA * ZT.toZ Γ cB + ZT.toZ Γ sA * ZT.toZ Γ sB)) *
+        (1 - (ZT.toZ Γ ca * ZT.toZ Γ cb + ZT.toZ Γ sa * ZT.toZ Γ sb)) * ZT.toZ_eq (napier1 h hc₁))
 
 end Napier
 

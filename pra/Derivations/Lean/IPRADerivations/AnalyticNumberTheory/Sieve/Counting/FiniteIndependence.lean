@@ -1,3 +1,7 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.AnalyticNumberTheory.Sieve.Counting.SievePeriod
 import IPRADerivations.Core.BlockSum
 
@@ -44,19 +48,14 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `T(N; b) = #{k < N : gcd(k, b) = 1}`. -/
 abbrev Tot (N b : PTm n) : PTm n := ap2 (sumF totBody) N b
 
-theorem tp_zero (b : PTm n) : Γ ⊢[PRAAx] Tot (zero + b) b ≐ Tot zero b + phi b :=
-  (congrAp2 (sumF totBody) (zero_add b) (.eqRefl _)).eqTrans
-    ((zero_add _).eqSymm.eqTrans (congrAdd (sum_zero totBody b).eqSymm (.eqRefl _)))
+theorem tp_zero (b : PTm n) : Γ ⊢[PRAAx] Tot (zero + b) b ≐ Tot zero b + phi b := by
+  ipra_rw! [zero_add, sum_zero]
 
 theorem tp_succ {x b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (ih : Γ ⊢[PRAAx] Tot (x + b) b ≐ Tot x b + phi b) :
     Γ ⊢[PRAAx] Tot (succ x + b) b ≐ Tot (succ x) b + phi b := by
-  have e1 : Γ ⊢[PRAAx] Tot (succ x + b) b ≐ Tot (succ (x + b)) b :=
-    congrAp2 (sumF totBody) (succ_add x b) (.eqRefl _)
-  have s1 := sum_succ' (Γ := Γ) totBody (x + b) b
-  have s2 := sum_succ' (Γ := Γ) totBody x b
-  rw [inst2_tot] at s1 s2
-  exact e1.eqTrans (step_alg s1 s2 ih (cop_period hb x))
+  dsimp only [Tot] at ih ⊢
+  ipra_rw [succ_add x b, sum_succ', sum_succ', ih]; simp only [inst2_tot]; ipra_rw! [cop_period hb x]
 
 /-- Variables: `0 = x`, `1 = b`. -/
 abbrev tpF : Fm PTm 2 :=
@@ -77,12 +76,12 @@ theorem blk_alg {U' U ph c : PTm n} (a : Γ ⊢[PRAAx] U' ≐ U + ph) (ih : Γ �
     Γ ⊢[PRAAx] U' ≐ succ c * ph := by
   ipra_lc natEq a + natEq ih
 
-theorem tb_zero (b : PTm n) : Γ ⊢[PRAAx] Tot (b * zero) b ≐ zero * phi b :=
-  (congrAp2 (sumF totBody) (mul_zero b) (.eqRefl _)).eqTrans ((sum_zero totBody b).eqTrans (zero_mul _).eqSymm)
+theorem tb_zero (b : PTm n) : Γ ⊢[PRAAx] Tot (b * zero) b ≐ zero * phi b := by
+  ipra_rw! [mul_zero, sum_zero, zero_mul]
 
 theorem tb_succ {c b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
-    (ih : Γ ⊢[PRAAx] Tot (b * c) b ≐ c * phi b) : Γ ⊢[PRAAx] Tot (b * succ c) b ≐ succ c * phi b :=
-  blk_alg ((congrAp2 (sumF totBody) (mul_succ_alg b c) (.eqRefl _)).eqTrans (tot_period hb (b * c))) ih
+    (ih : Γ ⊢[PRAAx] Tot (b * c) b ≐ c * phi b) : Γ ⊢[PRAAx] Tot (b * succ c) b ≐ succ c * phi b := by
+  ipra_rw [mul_succ_alg, tot_period hb, ih]; ipra_ring
 
 /-- Variables: `0 = c`, `1 = b`. -/
 abbrev tbF : Fm PTm 2 :=
@@ -91,13 +90,9 @@ abbrev tbF : Fm PTm 2 :=
 /-- `#{k < b c : gcd(k, b) = 1} = c φ(b)` for `b ≥ 1`. -/
 theorem tot_blocks {b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (c : PTm n) :
     Γ ⊢[PRAAx] Tot (b * c) b ≐ c * phi b := by
-  refine (congrAp2 (sumF totBody) (mul_comm b c) (.eqRefl _)).eqTrans ((BlockSum.block_sum totBody c b b).eqTrans ?_)
-  refine (sum_congr_bounded _ (var 1 : PTm 2) (pairT b b) (phi b) c (.allI (.impI ?_))).eqTrans
-    (sum_const_param c (phi b))
-  rw [shift_pairT]
-  refine (BlockSum.blk_at totBody _ _ _).eqTrans ((totient_tail (shift_pos hb).wk (mul_comm _ _) _).eqTrans ?_)
-  simp [inst2, phi, Syn.shift]
-  exact .eqRefl _
+  ipra_rw [mul_comm b c, BlockSum.block_sum, ← sum_const_param c (phi b)]
+  ipra_sum_congr [_hi] with [hb]
+  ipra_rw [BlockSum.blk_at, totient_tail hb (mul_comm _ _)]
 
 theorem tb_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] tbF :=
   .impI (tot_blocks Prf.hyp0 (var 0))
@@ -112,6 +107,7 @@ theorem cM_mul {a : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (M : PTm n) 
 theorem cop_mul_bit {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (hc : Γ ⊢[PRAAx] gcd a b ≐ one) (k : PTm n) :
     Γ ⊢[PRAAx] eqb (gcd (a * k) b) one ≐ eqb (gcd k b) one := by
+  have _ := ha
   exact GcdFiber.eqb_iff (.impI (CoprimeModulus.cop_of_mul hb.wk Prf.hyp0))
     (.impI (CoprimeModulus.cop_mul hb.wk hc.wk Prf.hyp0))
 
@@ -122,54 +118,39 @@ abbrev evB : PTm 2 := eqb (rem (var 0) (fstT (var 1))) zero * eqb (gcd (var 0) (
 
 theorem ev_at (m a b : PTm n) :
     Γ ⊢[PRAAx] inst2 evB m (pairT a b) ≐ eqb (rem m a) zero * eqb (gcd m b) one := by
-  have e : inst2 evB m (pairT a b) =
-      eqb (rem m (fstT (pairT a b))) zero * eqb (gcd m (sndT (pairT a b))) one := by
-    ipra_ind_simp [inst2, subst_eqb, subst_ex2, subst_ap2, subst_fstT, subst_sndT, Matrix.cons_val_zero,
-      Matrix.cons_val_one]
-  rw [e]
-  exact congrMul (congrEqb' (congrAp2 remF (.eqRefl _) (fst_pair a b)) (.eqRefl _))
-    (congrEqb' (congrGcd (.eqRefl _) (snd_pair a b)) (.eqRefl _))
+  ipra_eval [evB]
 
 theorem ri_at (m a b : PTm n) :
     Γ ⊢[PRAAx] inst2 (riB totBody) m (pairT a b) ≐ eqb (rem m a) zero * eqb (gcd (quo m a) b) one := by
-  rw [inst2_riB, inst2_tot]
-  exact congrMul (congrEqb' (congrAp2 remF (.eqRefl _) (fst_pair a b)) (.eqRefl _))
-    (congrEqb' (congrGcd (congrAp2 quoF (.eqRefl _) (fst_pair a b)) (snd_pair a b)) (.eqRefl _))
+  rw [inst2_riB, inst2_tot]; ipra_pair_simp
 
 /-- At each `m`: `[a ∣ m][gcd(m, b) = 1] = [a ∣ m][gcd(m/a, b) = 1]`. -/
 theorem ev_pt {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (hc : Γ ⊢[PRAAx] gcd a b ≐ one) (m : PTm n) :
     Γ ⊢[PRAAx] inst2 evB m (pairT a b) ≐ inst2 (riB totBody) m (pairT a b) := by
-  refine (ev_at m a b).eqTrans (.eqTrans ?_ (ri_at m a b).eqSymm)
-  refine .orE (eq_or_ne (rem m a) zero) ?_ ?_
-  · have hd : ((rem m a ≐ zero) :: Γ) ⊢[PRAAx] dvd a m := Prf.hyp0
-    have e := eq_of_dvd' ha.wk hd
-    exact congrMul (.eqRefl _)
-      ((congrEqb' (congrGcd e (.eqRefl _)) (.eqRefl _)).eqTrans (cop_mul_bit ha.wk hb.wk hc.wk (quo m a)))
-  · have hn : (neg (rem m a ≐ zero) :: Γ) ⊢[PRAAx] neg (rem m a ≐ zero) := Prf.hyp0
-    exact (zero_mul_l (eqb_of_ne hn) _).eqTrans (zero_mul_l (eqb_of_ne hn) _).eqSymm
+  ipra_rw [ev_at, ri_at]
+  ipra_cases (eq_or_ne (rem m a) zero) as [hd, hn] with [ha, hb, hc]
+  · exact congrMul (.eqRefl _)
+      ((congrEqb' (congrGcd (eq_of_dvd' ha hd) (.eqRefl _)) (.eqRefl _)).eqTrans (cop_mul_bit ha hb hc (quo m a)))
+  · ipra_rw! [eqb_of_ne hn]
 
 /-- **The joint count**: `#{m < a b c : a ∣ m, gcd(m, b) = 1} = c φ(b)`. -/
 theorem joint_count {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (hc : Γ ⊢[PRAAx] gcd a b ≐ one) (c : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF evB) (a * (b * c)) (pairT a b) ≐ c * phi b := by
-  have ha' := shift_pos ha
-  have hb' := shift_pos hb
   have hc' := shift_cop hc
   have s : Γ ⊢[PRAAx] ap2 (sumF evB) (a * (b * c)) (pairT a b) ≐
       ap2 (sumF (riB totBody)) (a * (b * c)) (pairT a b) := by
-    refine sum_congr_bounded evB (riB totBody) (pairT a b) (pairT a b) (a * (b * c)) (.allI (.impI ?_))
-    rw [shift_pairT]
-    exact ev_pt ha'.wk hb'.wk hc'.wk _
-  exact s.eqTrans ((reindex_eq totBody (a * (b * c)) ha).eqTrans
-    ((congrAp2 (sumF totBody) (cM_mul ha (b * c)) (.eqRefl _)).eqTrans (tot_blocks hb c)))
+    ipra_sum_congr [_hi] with [ha, hb]
+    exact ev_pt ha hb hc'.wk _
+  ipra_rw [s, reindex_eq totBody (a * (b * c)) ha, cM_mul ha, tot_blocks hb c]
 
 alias comm_alg := LeanProofs.IPRA.DiophantineNumberTheory.GaussProduct.shuffle
 
 /-- `#{m < a b c : gcd(m, b) = 1} = a c φ(b)`. -/
 theorem coprime_count {b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (a c : PTm n) :
-    Γ ⊢[PRAAx] Tot (a * (b * c)) b ≐ (a * c) * phi b :=
-  (congrAp2 (sumF totBody) (comm_alg a b c) (.eqRefl _)).eqTrans (tot_blocks hb (a * c))
+    Γ ⊢[PRAAx] Tot (a * (b * c)) b ≐ (a * c) * phi b := by
+  ipra_rw [comm_alg a b c]; exact tot_blocks hb (a * c)
 
 theorem ind_alg {J N A B a b c ph : PTm n} (hJ : Γ ⊢[PRAAx] J ≐ c * ph) (hN : Γ ⊢[PRAAx] N ≐ a * (b * c))
     (hA : Γ ⊢[PRAAx] A ≐ b * c) (hB : Γ ⊢[PRAAx] B ≐ (a * c) * ph) : Γ ⊢[PRAAx] J * N ≐ A * B := by

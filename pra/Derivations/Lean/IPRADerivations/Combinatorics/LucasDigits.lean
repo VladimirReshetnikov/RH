@@ -1,3 +1,7 @@
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Combinatorics.LucasStep
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvolutionAssoc
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
@@ -24,8 +28,6 @@ The digit `i` of `N` in base `p` is `⌊N/p^i⌋ mod p`, and the product over th
 
 The coefficients are the guarded `gb` of `Combinatorics/Vandermonde`, zero when the lower index exceeds the upper.
 -/
-
-set_option linter.unusedSimpArgs false
 
 namespace LeanProofs.IPRA.Combinatorics.LucasDigits
 
@@ -66,10 +68,7 @@ theorem inst2_dg (i y : PTm n) :
 
 theorem dg_at (i p N K : PTm n) :
     Γ ⊢[PRAAx] inst2 dgB i (Y p N K) ≐ gb (rem (quo N (pw p i)) p) (rem (quo K (pw p i)) p) := by
-  rw [inst2_dg]
-  exact congrGb
-    (congrAp2 remF (congrAp2 quoF (Y_N p N K) (congrPw (Y_p p N K) (.eqRefl _))) (Y_p p N K))
-    (congrAp2 remF (congrAp2 quoF (Y_K p N K) (congrPw (Y_p p N K) (.eqRefl _))) (Y_p p N K))
+  ipra_eval [dgB]
 
 /-- `D_L(N, K) = ∏_{i < L} C(⌊N/p^i⌋ mod p, ⌊K/p^i⌋ mod p)`. -/
 abbrev DP (p L N K : PTm n) : PTm n := ap2 (prodF dgB) L (Y p N K)
@@ -83,9 +82,7 @@ theorem base_alg {G G' D : PTm n} (hD : Γ ⊢[PRAAx] D ≐ one) (hG : Γ ⊢[PR
 theorem lucas_base (p N K : PTm n) :
     Γ ⊢[PRAAx] rem (gb N K) p ≐
       rem (DP p zero N K * gb (quo N (pw p zero)) (quo K (pw p zero))) p := by
-  have q1 : ∀ X : PTm n, Γ ⊢[PRAAx] quo X (pw p zero) ≐ X := fun X =>
-    (congrAp2 quoF (.eqRefl _) (pw_zero p)).eqTrans (AnalyticNumberTheory.RSA.quo_one X)
-  exact congrAp2 remF (base_alg (prod_zero dgB (Y p N K)) (congrGb (q1 N) (q1 K))) (.eqRefl _)
+  ipra_rw [prod_zero dgB _, pw_zero p, AnalyticNumberTheory.RSA.quo_one N, AnalyticNumberTheory.RSA.quo_one K, one_mul]
 
 theorem step_alg {X G D P' G' : PTm n} (hP : Γ ⊢[PRAAx] P' ≐ X * D) (hG : Γ ⊢[PRAAx] G' ≐ G) :
     Γ ⊢[PRAAx] X * (G * D) ≐ P' * G' := by
@@ -97,14 +94,10 @@ theorem lucas_succ {p L N K : PTm n} (hp : Γ ⊢[PRAAx] prime p)
       rem (DP p (succ L) N K * gb (quo N (pw p (succ L))) (quo K (pw p (succ L)))) p := by
   have ppos := prime_eq_succ_pred hp
   have wpos := pw_pos' ppos L
-  have ls := lucas_step hp (quo N (pw p L)) (quo K (pw p L))
-  have s1 := rem_mul_congr2 ppos (.eqRefl (rem (DP p L N K) p)) ls
-  have qq : ∀ X : PTm n, Γ ⊢[PRAAx] quo (quo X (pw p L)) p ≐ quo X (pw p (succ L)) := fun X =>
-    (quo_quo wpos ppos).eqTrans (congrAp2 quoF (.eqRefl _) (pw_succ p L).eqSymm)
-  have eP : Γ ⊢[PRAAx] DP p (succ L) N K ≐
-      DP p L N K * gb (rem (quo N (pw p L)) p) (rem (quo K (pw p L)) p) :=
-    (Foundations.MixedRadix.prod_succ' dgB L (Y p N K)).eqTrans (congrMul (.eqRefl _) (dg_at L p N K))
-  exact ih.eqTrans (s1.eqTrans (congrAp2 remF (step_alg eP (congrGb (qq N) (qq K)).eqSymm) (.eqRefl _)))
+  have s1 := rem_mul_congr2 ppos (.eqRefl (rem (DP p L N K) p)) (lucas_step hp (quo N (pw p L)) (quo K (pw p L)))
+  ipra_rw [ih, s1, Foundations.MixedRadix.prod_succ' dgB L (Y p N K), dg_at,
+    quo_quo wpos ppos, quo_quo wpos ppos, ← pw_succ p L]
+  exact congrAp2 remF (by ipra_ring) (.eqRefl _)
 
 /-! ## The induction on the length -/
 
@@ -124,12 +117,7 @@ theorem inst2_st (L y : PTm n) :
 theorem st_at (L p N K : PTm n) :
     Γ ⊢[PRAAx] inst2 stB L (Y p N K) ≐
       eqb (rem (gb N K) p) (rem (DP p L N K * gb (quo N (pw p L)) (quo K (pw p L))) p) := by
-  rw [inst2_st]
-  exact AnalyticNumberTheory.Euler.congrEqb
-    (congrAp2 remF (congrGb (Y_N p N K) (Y_K p N K)) (Y_p p N K))
-    (congrAp2 remF (congrMul (.eqRefl _)
-      (congrGb (congrAp2 quoF (Y_N p N K) (congrPw (Y_p p N K) (.eqRefl _)))
-        (congrAp2 quoF (Y_K p N K) (congrPw (Y_p p N K) (.eqRefl _))))) (Y_p p N K))
+  ipra_eval [stB]
 
 theorem st_zero (p N K : PTm n) : Γ ⊢[PRAAx] inst2 stB zero (Y p N K) ≐ one :=
   (st_at zero p N K).eqTrans (eqb_of_eq (lucas_base p N K))
@@ -143,15 +131,10 @@ theorem st_succ {p L N K : PTm n} (hp : Γ ⊢[PRAAx] prime p)
 `C(N, K) ≡ D_L(N, K) · C(⌊N/p^L⌋, ⌊K/p^L⌋) (mod p)`. -/
 theorem lucas_digits {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (L N K : PTm n) :
     Γ ⊢[PRAAx] rem (gb N K) p ≐ rem (DP p L N K * gb (quo N (pw p L)) (quo K (pw p L))) p := by
-  have sY : Syn.shift (Y p N K) = Y (Syn.shift p) (Syn.shift N) (Syn.shift K) := by simp [Syn.shift]
-  have hall : Γ ⊢[PRAAx] Fm.all (inst2 stB (var 0) (Syn.shift (Y p N K)) ≐ one) := by
-    ipra_qfind [subst_inst2]
+  have h2 : Γ ⊢[PRAAx] inst2 stB L (Y p N K) ≐ one := by
+    ipra_induct L using [subst_inst2, shift_pairT]
     · exact st_zero p N K
-    · rw [sY]
-      exact st_succ (prime_shift hp).wk Prf.hyp0
-  have h2 := Prf.allE L hall
-  simp only [Fm.subst_eq, subst_inst2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h2
+    · exact st_succ (prime_shift hp).wk Prf.hyp0
   exact eq_of_eqb ((st_at L p N K).eqSymm.eqTrans h2)
 
 /-! ## Lucas's congruence -/
@@ -168,19 +151,13 @@ theorem last_alg {D G : PTm n} (hG : Γ ⊢[PRAAx] G ≐ one) : Γ ⊢[PRAAx] D 
 theorem lucas {p L N K : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hN : Γ ⊢[PRAAx] lt N (pw p L))
     (hK : Γ ⊢[PRAAx] lt K (pw p L)) : Γ ⊢[PRAAx] rem (gb N K) p ≐ rem (DP p L N K) p := by
   have wpos := pw_pos' (prime_eq_succ_pred hp) L
-  have g1 : Γ ⊢[PRAAx] gb (quo N (pw p L)) (quo K (pw p L)) ≐ one :=
-    (congrGb (quo_small wpos hN) (quo_small wpos hK)).eqTrans (gb_zero zero)
-  exact (lucas_digits hp L N K).eqTrans (congrAp2 remF (last_alg g1) (.eqRefl _))
+  ipra_rw [lucas_digits hp L N K, quo_small wpos hN, quo_small wpos hK, last_alg (gb_zero zero)]
 
 /-- The length `N + K` always suffices. -/
 theorem lucas_self {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N K : PTm n) :
     Γ ⊢[PRAAx] rem (gb N K) p ≐ rem (DP p (N + K) N K) p := by
   have hp2 : Γ ⊢[PRAAx] le two p := by have h := hp; unfold prime at h; exact Prf.andE₁ h
   have l := lt_pw hp2 (N + K)
-  have lN : Γ ⊢[PRAAx] lt N (pw p (N + K)) :=
-    le_trans ((succ_monus_succ _ _).eqTrans (le_add_right N K)) l
-  have lK : Γ ⊢[PRAAx] lt K (pw p (N + K)) :=
-    le_trans ((succ_monus_succ _ _).eqTrans (le_congr (.eqRefl _) (add_comm K N) (le_add_right K N))) l
-  exact lucas hp lN lK
+  exact lucas hp (by ipra_le! with [l]) (by ipra_le! with [l])
 
 end LeanProofs.IPRA.Combinatorics.LucasDigits
