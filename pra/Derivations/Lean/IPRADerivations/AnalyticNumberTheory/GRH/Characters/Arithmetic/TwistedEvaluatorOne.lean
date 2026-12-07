@@ -105,8 +105,7 @@ theorem twisted_one_table_tail {d Q M : PTm k}
     let U := twistedOneTable (realOneCutoff q) d Q K
     let V := twistedOneTable M d Q K
     Γ ⊢[PRAAx] le (num 64 * q * absd (V.pos + U.neg) (V.neg + U.pos)) (two * pw two K) := by
-  let q := d * Q
-  let K := realOnePrecision q
+  intro q K
   exact le_trans (mul_le_mul_left (num 64 * q) (twist_eval_cauchy hd ho hQ hc K one one hM))
     (real_one_tail_budget q K)
 

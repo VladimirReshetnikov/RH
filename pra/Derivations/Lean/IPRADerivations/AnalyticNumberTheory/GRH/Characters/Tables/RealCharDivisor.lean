@@ -370,8 +370,7 @@ theorem real_power_factor_bounds (χp χm : PTm 2) {q t : PTm k}
     let z := pairT p (pairT q t)
     Γ ⊢[PRAAx] zle (ZT.natLit 0) (b.sum (succ e) z) ⋏
       ((par e ≐ zero) ⟶ zle (ZT.natLit 1) (b.sum (succ e) z)) := by
-  let b := realPowerBody χp χm
-  let z := pairT p (pairT q t)
+  intro b z
   let halfE := half e
   have atEven := real_power_prefix_bounds χp χm hmul honeP honeM p halfE hb
   have atOdd := real_power_prefix_bounds χp χm hmul honeP honeM p (succ halfE) hb

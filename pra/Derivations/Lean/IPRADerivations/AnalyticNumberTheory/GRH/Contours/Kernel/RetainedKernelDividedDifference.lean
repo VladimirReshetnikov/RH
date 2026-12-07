@@ -150,13 +150,7 @@ theorem sampled_divided_difference (p y h x S a b X T A B M E : PTm n)
     let g := reciprocal (qsub z w)
     Γ ⊢[PRAAx] qmul (qsub (kernel p y h x S a b) (kernel p y h X T A B)) g ≐
       qadd (qmul (qmul (qsub u v) g) dz) (qmul v (qnegative (qmul (qmul dz (slope h z w)) dw))) := by
-  let z := point x S a b
-  let w := point X T A B
-  let u := numerator p y h x S a b
-  let v := numerator p y h X T A B
-  let dz := reciprocal (denominator h z)
-  let dw := reciprocal (denominator h w)
-  let g := reciprocal (qsub z w)
+  intro z w u v dz dw g
   have at_z : Γ ⊢[PRAAx] kernel p y h x S a b ≐ qmul u dz := by
     change Γ ⊢[PRAAx] qmul u (reciprocal (kernelDenominator h x S a b)) ≐ qmul u dz
     have e := denominator_at (Γ := Γ) h x S a b hS

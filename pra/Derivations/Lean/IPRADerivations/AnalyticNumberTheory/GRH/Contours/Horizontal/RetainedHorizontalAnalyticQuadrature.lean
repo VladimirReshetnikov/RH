@@ -78,8 +78,7 @@ theorem horizontal_quotient_error_of_clearance_payment
       (N : ℝ)*(C/(s : ℝ)^2+
         2*P*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
           ((termValue h e : ℝ)*s*t^2*(2 : ℝ)^(termValue p e))) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
+  intro T R
   let t := imaginaryArgument (termValue a e) (termValue b e) (termValue S e)
   let c := (termValue L e : ℝ)/termValue S e
   let η := (termValue A e : ℝ)/termValue B e

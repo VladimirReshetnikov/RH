@@ -78,9 +78,7 @@ theorem cross_vertex (M k o J S H i r : PTm n)
     let j := lowOrdinal M k o
     Γ ⊢[PRAAx] crossEquivalent nameF nameF
       (data P o J (centeredVertex J S H i r)) (data Q j zero (centeredVertex zero S H i r)) := by
-  let P := pw M k
-  let Q := M*M
-  let j := lowOrdinal M k o
+  intro P Q j
   let X := data P o J (centeredVertex J S H i r)
   let Y := data Q j zero (centeredVertex zero S H i r)
   let U := rawData P o i S r (S*H) S H

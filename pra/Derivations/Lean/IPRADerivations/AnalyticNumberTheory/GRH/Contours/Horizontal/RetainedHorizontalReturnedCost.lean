@@ -87,8 +87,7 @@ theorem horizontal_cell_cost_bound (p y h R J S L tpos tneg W G K D j i : PTm n)
     let B := weightRows p y h S L tpos tneg
     Γ ⊢[PRAAx] bounded (inst3 rootCell j i (foldData R V B))
       (K*roundedNumerator W G (qsub (entry V j) (entry R i))) (D*W) := by
-  let V := queryRows J S L tpos tneg
-  let B := weightRows p y h S L tpos tneg
+  intro V B
   let q := qsub (entry V j) (entry R i)
   have read := qsub_congr (query_lookup J S L tpos tneg j hj) (.eqRefl (entry R i))
   have gap : Γ ⊢[PRAAx] lower q one G :=
@@ -187,9 +186,7 @@ theorem horizontal_root_contribution_cost_bound (p y h R J S L tpos tneg W G K D
     let B := weightRows p y h S L tpos tneg
     let M := rowCount S L
     Γ ⊢[PRAAx] bounded (rootContribution R V B M i) (K*returnedColumnCost R V i M W G) (D*W) := by
-  let V := queryRows J S L tpos tneg
-  let B := weightRows p y h S L tpos tneg
-  let M := rowCount S L
+  intro V B M
   let x := pairT i (foldData R V B)
   let z := columnCostData V (entry R i) W G
   refine sum_cost_bound (columnBody rootCell) columnCostBody M x z K (D*W)
@@ -260,9 +257,7 @@ theorem horizontal_returned_fold_cost_bound (p y h R J S L tpos tneg W G K D : P
     let B := weightRows p y h S L tpos tneg
     let M := rowCount S L
     Γ ⊢[PRAAx] bounded (perRootFold R V B M) (K*returnedPoleCost R V M W G) (D*W) := by
-  let V := queryRows J S L tpos tneg
-  let B := weightRows p y h S L tpos tneg
-  let M := rowCount S L
+  intro V B M
   let x := pairT M (foldData R V B)
   let z := totalCostData R V M W G
   refine sum_cost_bound (columnSumBody rootCell) totalCostBody (length R) x z K (D*W)
@@ -560,9 +555,7 @@ theorem selected_horizontal_fold_cost_bound
     let M := rowCount S L
     Γ ⊢[PRAAx] bounded (selectedFold J R a V B M top)
       (K*selectedPoleCost J R a V M W G top) (D*W) := by
-  let V := queryRows J S L tpos tneg
-  let B := weightRows p y h S L tpos tneg
-  let M := rowCount S L
+  intro V B M
   let x := maskData J R a (pairT M (foldData R V B))
   let z := maskData J R a (totalCostData R V M W G)
   refine sum_cost_bound (insideBody (columnSumBody rootCell) top) (insideCostBody top)
@@ -666,8 +659,7 @@ theorem rounded_pole_report_cell_variation (R q r : PTm n)
     let W := RetainedHorizontalPassingMark.valueRounding R
     let G := safetyDenominator R
     Γ ⊢[PRAAx] le (roundedNumerator W G q) (roundedNumerator W G r+two) := by
-  let W := RetainedHorizontalPassingMark.valueRounding R
-  let G := safetyDenominator R
+  intro W G
   let Q := RetainedHorizontalPassingMark.quadratureCount R
   have hW : Γ ⊢[PRAAx] le one W := Common.one_le_succ _
   have hG := safety_positive (Γ := Γ) R

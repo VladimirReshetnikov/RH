@@ -176,8 +176,7 @@ theorem exponent_mul_at_powers (q u a b : PTm n)
     let x := unitPower q u a
     let y := unitPower q u b
     Γ ⊢[PRAAx] exponent q u (rem (x*y) q) ≐ rem (exponent q u x+exponent q u y) (totientT q) := by
-  let x := unitPower q u a
-  let y := unitPower q u b
+  intro x y
   let s := step q u
   let h := totientT q
   have atProduct : Γ ⊢[PRAAx] rem (x*y) q ≐ unitPower q u (a+b) :=

@@ -161,10 +161,7 @@ theorem read_horizontal_fold_of_true_guard (p y h q ordinal J k S L tpos tneg A 
     let W := weightRows p y h S L tpos tneg
     readGaussian (quotientFold (buffer q ordinal J k) V W (rowCount S L)) e =
       readGaussian (perRootFold R V W (rowCount S L)) e := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
-  let V := queryRows J S L tpos tneg
-  let W := weightRows p y h S L tpos tneg
+  intro T R V W
   let a := quotientFold (buffer q ordinal J k) V W (rowCount S L)
   let b := perRootFold R V W (rowCount S L)
   let G := heightGuard R S tpos tneg A B

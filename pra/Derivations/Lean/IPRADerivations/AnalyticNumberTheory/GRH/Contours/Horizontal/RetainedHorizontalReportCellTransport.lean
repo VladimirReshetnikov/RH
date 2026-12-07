@@ -242,14 +242,7 @@ theorem actual_report_cell (J R N a b A j : PTm n) (top : Bool)
     let δ := fineIndex N M a A j
     Γ ⊢[PRAAx] lt i (quadratureCount R) ⋏
       (lt δ (num 7*F) ⋏ entry V j ≐ finePoint J R b i F δ top) := by
-  let M := reportHeightDivisions R
-  let F := A*two*N
-  let S := A*meshDenominator N M
-  let L := A*leftNumerator N M a
-  let U := A*heightNumerator J N M b
-  let V := queryRows J S L (if top then U else zero) (if top then zero else U)
-  let i := coarseIndex N M a A j
-  let δ := fineIndex N M a A j
+  intro M F S L U V i δ
   let e := cellOffset M a A j
   let D := num 7*F
   have hF : Γ ⊢[PRAAx] le one F := positive_product _ _ (positive_product _ _ hA (le_succ_self one)) hN
@@ -296,8 +289,7 @@ theorem marked_actual_pole_cost_le_report (q J R N a atop abot A j k : PTm n) (t
     Γ ⊢[PRAAx] lt i (quadratureCount R) ⋏
       le (roundedNumerator W G (qsub (entry V j) r))
         (roundedNumerator W G (qsub (reportPoint J R b (quadratureCount R) i top) r)+two) := by
-  let b := findMark q J R atop abot
-  let M := reportHeightDivisions R
+  intro b M
   let F := A*two*N
   let i := coarseIndex N M a A j
   let δ := fineIndex N M a A j

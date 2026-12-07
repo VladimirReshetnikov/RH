@@ -105,8 +105,7 @@ private theorem split_cell (c R V T j i : PTm n) (hi : Γ ⊢[PRAAx] lt i (lengt
     Γ ⊢[PRAAx] inst2 (multiplyBody exactBody) i (pairT k (pairT S z)) ≐
       qadd (inst2 reflectedBody i (reflectedData c R p w))
         (natScale (inst2 (complement mask) i (data R c a)) (inst3 rootCell j i (foldData R V T))) := by
-  let p := entry V j
-  let w := entry T j
+  intro p w
   let u := inverseRadiusAt c R
   let k := qmul w u
   let a := radiusMarkAt c R
@@ -159,9 +158,7 @@ theorem weighted_affine_row_split (c R V T j : PTm n)
     let z := normalizedQueryAt c R p
     Γ ⊢[PRAAx] qmul w (qmul u (exactSum S (length R) z)) ≐
       qadd (reflectedWeightedRow c R p w) (maskedWeightedRow (complement mask) R V T j (data R c (radiusMarkAt c R))) := by
-  let p := entry V j
-  let w := entry T j
-  let u := inverseRadiusAt c R
+  intro p w u
   let k := qmul w u
   let m := data R c (radiusMarkAt c R)
   let X := pairT (slopesAt c R) (normalizedQueryAt c R p)
@@ -208,9 +205,7 @@ theorem signed_weighted_affine_row_split (c R V T j : PTm n)
     Γ ⊢[PRAAx] qmul w (qmul u (qnegative (exactSum S (length R) z))) ≐
       qnegative (qadd (reflectedWeightedRow c R p w)
         (maskedWeightedRow (complement mask) R V T j (data R c (radiusMarkAt c R)))) := by
-  let p := entry V j
-  let w := entry T j
-  let u := inverseRadiusAt c R
+  intro p w u
   let F := exactSum (slopesAt c R) (length R) (normalizedQueryAt c R p)
   have split := weighted_affine_row_split c R V T j hp
   have neg : Γ ⊢[PRAAx] qnegative (qmul w (qmul u F)) ≐

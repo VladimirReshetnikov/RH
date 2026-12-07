@@ -184,9 +184,7 @@ theorem read_left_quotient (p y h q ordinal J k S L U H : PTm n) (e : Fin n → 
     readGaussian (quotientSample p y h q ordinal J k S L U) e =
       ∑ j ∈ Finset.range (2*termValue U e), readGaussian (rowWeight p y h S L U (num j)) e *
         leftPoleSum R J e c (windowNode (termValue S e) (termValue U e) j) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
-  let c := (termValue L e : ℝ)/termValue S e
+  intro T R c
   let A := (QuarticTaylorApproximation.anchor (termValue J e) : ℂ)
   let α := fun i => physicalRoot (entry R (num i)) J e
   let C := buffer q ordinal J k

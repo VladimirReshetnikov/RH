@@ -39,8 +39,7 @@ theorem cell_error (C N z w V S A B : PTm n)
     let Δ := qsub w z
     Γ ⊢[PRAAx] distanceBounded (qsub (evaluate P w) (evaluate P z)) (qmul Δ (evaluate C z))
       (errorConstant C N V) (S*S) := by
-  let P := primitive C N
-  let Δ := qsub w z
+  intro P Δ
   have endpoint := add_sub_right z w hw
   have w' := bound_congr endpoint.eqSymm (.eqRefl _) (.eqRefl _) hwV
   have d := first_order_bound P z Δ (succ N) V one S (primitive_length C N) hV hz w' hS step

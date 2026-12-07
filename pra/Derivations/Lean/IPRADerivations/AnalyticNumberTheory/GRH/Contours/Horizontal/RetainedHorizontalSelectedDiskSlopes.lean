@@ -150,8 +150,7 @@ theorem computed_slope_bound (J R i : PTm n) (top : Bool)
     let r := entry R i
     let B := slopeDenominator J R a r top
     Γ ⊢[PRAAx] bounded (slope J R a r top) (pred B) B := by
-  let a := radiusMark J R top
-  let r := entry R i
+  intro a r
   refine .orE (radius_mark_partition_at J R i top hi) ?_ ?_
   · let F := diskBit J R a r top ≐ one ⋏ lt (clearedDistanceSquare J R r top) (clearedRadiusSquare J R a r top)
     have fs : F :: Γ ⊢[PRAAx] F := Prf.hyp0

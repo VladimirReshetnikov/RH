@@ -38,8 +38,7 @@ theorem center_norm_le (J R i : PTm n) (top : Bool) (hi : Γ ⊢[PRAAx] lt i (le
     let a := radiusMark J R top
     let r := entry R i
     Γ ⊢[PRAAx] rationalLE (qnormSq (displacement J R a r top)) (qnormSq (centerFactor J R a r top)) := by
-  let a := radiusMark J R top
-  let r := entry R i
+  intro a r
   let v := displacement J R a r top
   let t := centerFactor J R a r top
   refine .orE (radius_mark_partition_at J R i top hi) ?_ ?_
@@ -73,8 +72,7 @@ theorem boundary_norm (J R i ξ : PTm n) (top : Bool) (hi : Γ ⊢[PRAAx] lt i (
     let r := entry R i
     Γ ⊢[PRAAx] qnormSq (qadd ξ (displacement J R a r top)) ≐
       qnormSq (qmul (centerFactor J R a r top) (affine (slope J R a r top) ξ)) := by
-  let a := radiusMark J R top
-  let r := entry R i
+  intro a r
   let v := displacement J R a r top
   let t := centerFactor J R a r top
   let s := slope J R a r top

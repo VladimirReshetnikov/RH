@@ -46,9 +46,7 @@ private theorem floor_cross (K i N : PTm k) (hi : Γ ⊢[PRAAx] lt i N) :
     let W := rootWeight K one one (succ i)
     let H := quo F (succ i)
     Γ ⊢[PRAAx] le (F * W) (D * H) ⋏ le (D * H) (F * W + F) := by
-  let D := pw two K
-  let F := fact N
-  let W := rootWeight K one one (succ i)
+  intro D F W
   let n := succ i
   let H := quo F n
   let R := quo D n
@@ -219,10 +217,7 @@ theorem real_one_table_rounding (χp χm : PTm 2) {N q K t : PTm k}
     let F := fact N
     let D := pw two K
     Γ ⊢[PRAAx] le (absd (F * U.pos + D * T.neg) (D * T.pos + F * U.neg)) (F * N) := by
-  let T := (reciprocalCharacter χp χm).sum N (pairT N (pairT q t))
-  let U := realOneTable χp χm N q K t
-  let F := fact N
-  let D := pw two K
+  intro T U F D
   let A := F * U.pos + D * T.neg
   let B := D * T.pos + F * U.neg
   have hswap : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶

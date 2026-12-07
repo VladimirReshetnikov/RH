@@ -122,8 +122,7 @@ theorem computed_nonprincipal_left_mark (q ordinal J H k y h : PTm n)
     let a := findMark A x J R N B
     Γ ⊢[PRAAx] le a N ⋏ (realGuard R J (leftNumerator N (reportHeightDivisions R) a)
       (meshDenominator N (reportHeightDivisions R)) one (safetyDenominator R) ⋏ le (inst2 A a x) B) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
+  intro T R
   let aTop := radiusTable J R true
   let aBot := radiusTable J R false
   exact find_mark_of_native_count_caps mask q J H R y h (dataTable J R aTop true) (dataTable J R aBot false) hq

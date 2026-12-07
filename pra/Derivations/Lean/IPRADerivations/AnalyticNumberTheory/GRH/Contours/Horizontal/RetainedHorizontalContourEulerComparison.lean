@@ -241,10 +241,7 @@ theorem retained_horizontal_comparison_of_margin (q ordinal J k : PTm n) (e : Fi
     ‖horizontalIntegral y h c t (horizontalPoles s α t)-
       horizontalIntegral y h c t (horizontalLogDerivative χ t)‖ ≤
       (2-c)*kernelCap y h t*(512*ε/μ+2*(derivativeCap (termValue q e) (termValue J e) : ℝ)*ε/μ^2) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
-  let s := Finset.range (termValue (length R) e)
-  let α := fun i => readGaussian (entry R (num i)) e+(anchor (termValue J e) : ℂ)
+  intro T R s α
   let lead := readGaussian (leading (sndT T) q (fstT T) J k) e
   have clear (i : ℕ) (hi : i ∈ s) : η ≤ |t-(α i).im| := by
     simpa only [α,Complex.add_im,Complex.natCast_im,_root_.add_zero] using hsep i (Finset.mem_range.1 hi)
@@ -278,12 +275,7 @@ theorem retained_horizontal_comparison_of_clearance_payment (q ordinal J k : PTm
     ‖horizontalIntegral y h c t (horizontalPoles s α t)-
       horizontalIntegral y h c t (horizontalLogDerivative χ t)‖ ≤
       (2-c)*kernelCap y h t*(512*ε/μ+2*(derivativeCap (termValue q e) (termValue J e) : ℝ)*ε/μ^2) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
-  let s := Finset.range (termValue (length R) e)
-  let α := fun i => readGaussian (entry R (num i)) e+(anchor (termValue J e) : ℂ)
-  let lead := readGaussian (leading (sndT T) q (fstT T) J k) e
-  let ε := (1/2 : ℝ)^(termValue k e)
+  intro T R s α lead ε
   have clear (i : ℕ) (hi : i ∈ s) : η ≤ |t-(α i).im| := by
     simpa only [α,Complex.add_im,Complex.natCast_im,_root_.add_zero] using hsep i (Finset.mem_range.1 hi)
   have pay : ε < ‖lead‖*η^s.card := by simpa only [s,Finset.card_range] using hpay

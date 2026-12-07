@@ -72,15 +72,7 @@ theorem marked_horizontal_sharp_exterior_bound (p y h q J R N a atop abot A : PT
     let W := weightRows p y h S L tpos tneg
     Γ ⊢[PRAAx] bounded (exteriorFold J R (radiusMark J R top) V W (rowCount S L) top)
       (num 5100*chargeNumerator q J*(pw (y+h) (num 3)+pw y (num 3))) (chargeDenominator*(h*(J*J))) := by
-  let b := findMark q J R atop abot
-  let M := reportHeightDivisions R
-  let S := A*meshDenominator N M
-  let L := A*leftNumerator N M a
-  let U := A*heightNumerator J N M b
-  let tpos := if top then U else zero
-  let tneg := if top then zero else U
-  let V := queryRows J S L tpos tneg
-  let W := weightRows p y h S L tpos tneg
+  intro b M S L U tpos tneg V W
   let T := rowCount S L
   let K := num 3*(pw (y+h) (num 3)+pw y (num 3))
   let E := h*(J*J)

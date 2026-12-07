@@ -122,8 +122,7 @@ theorem extended_exponent_mul_at_translates (f t : PTm 2) (q u H W a b i j : PTm
     let y := translate q u b j
     Γ ⊢[PRAAx] extendedExponent f t q u H W (rem (x*y) q) ≐
       rem (extendedExponent f t q u H W x+extendedExponent f t q u H W y) (totientT q) := by
-  let x := translate q u a i
-  let y := translate q u b j
+  intro x y
   let h := totientT q
   let w := generatorExponent f t q u H W
   let A := inst2 t a W

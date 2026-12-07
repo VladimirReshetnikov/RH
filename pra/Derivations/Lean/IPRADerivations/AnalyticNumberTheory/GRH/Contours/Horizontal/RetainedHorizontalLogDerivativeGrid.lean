@@ -96,10 +96,7 @@ private theorem observation_power_sum (ξ d z c j : PTm n)
     let f := qmul (qadd x (point x)) (point ξ)
     let v := GaussianRationalPowerExpansion.data (squareTable d) (d+d) w
     Γ ⊢[PRAAx] observation ξ d z c j ≐ sum (multiplyBody termBody) (succ (d+d)) (pairT f v) := by
-  let w := argument ξ z
-  let x := qmul c (power ξ j)
-  let f := qmul (qadd x (point x)) (point ξ)
-  let v := GaussianRationalPowerExpansion.data (squareTable d) (d+d) w
+  intro w x f v
   let V := evaluate (squareTable d) w
   let R := projection x
   let U := radiusPoint (two : PTm n) one
@@ -167,8 +164,7 @@ theorem orbit_by_degree (a T d z c j : PTm n) :
     let S := samples a T
     let N := sampleCount a
     Γ ⊢[PRAAx] sum orbitBody N (data S d z c j) ≐ columnFirst gridBody N (succ (d+d)) (data S d z c j) := by
-  let S := samples a T
-  let N := sampleCount a
+  intro S N
   let M := succ (d+d)
   have read : Γ ⊢[PRAAx] sum orbitBody N (data S d z c j) ≐ rowFirst gridBody N M (data S d z c j) := by
     refine GaussianRationalFiniteSum.sum_congr_bounded orbitBody (rowSumBody gridBody) _ _ _ (.allI (.impI ?_))

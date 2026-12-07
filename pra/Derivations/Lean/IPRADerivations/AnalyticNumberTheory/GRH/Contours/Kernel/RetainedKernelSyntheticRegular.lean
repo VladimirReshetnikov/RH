@@ -85,10 +85,7 @@ theorem kernel_regular_against_quotient (p K B V H y h x S a b X T A D G E : PTm
     Γ ⊢[PRAAx] distanceBounded (qmul (qsub (kernel K y h x S a b) (kernel K y h X T A D))
       (reciprocal (qsub z w))) (evaluate (quotient C w N) z)
       (num 166*E*phaseBudget y h) (G*unit p) := by
-  let z := point x S a b
-  let w := point X T A D
-  let C := buffer p B V H y h
-  let N := degree p B V H
+  intro z w C N
   let g := reciprocal (qsub z w)
   let u := qsub (kernel K y h x S a b) (kernel K y h X T A D)
   let v := qsub (evaluate C z) (evaluate C w)

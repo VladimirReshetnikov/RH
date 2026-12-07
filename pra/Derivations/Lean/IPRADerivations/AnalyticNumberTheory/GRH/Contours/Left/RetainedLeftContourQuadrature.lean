@@ -78,8 +78,7 @@ theorem left_quotient_error (p y h q ordinal J k S L U H : PTm n) (e : Fin n →
     let height := (termValue U e : ℝ)/termValue S e
     ‖leftIntegral (termValue y e) (termValue h e) ids α c height-
       readGaussian (quotientSample p y h q ordinal J k S L U) e‖ ≤ errorBudget p y h S U R e η := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
+  intro T R
   let s := termValue S e
   let u := termValue U e
   let c := (termValue L e : ℝ)/s

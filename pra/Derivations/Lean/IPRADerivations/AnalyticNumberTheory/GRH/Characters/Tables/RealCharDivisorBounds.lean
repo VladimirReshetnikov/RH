@@ -223,8 +223,7 @@ theorem real_char_divisor_bounds (χp χm : PTm 2) {q t : PTm k}
     let b := realCharDivisorBody χp χm
     let z := pairT q t
     Γ ⊢[PRAAx] zle (ZT.natLit 0) (b.val n z) ⋏ zle (ZT.natLit 1) (b.val (n * n) z) := by
-  let b := realCharDivisorBody χp χm
-  let z := pairT q t
+  intro b z
   let P : Fm PTm (k + 1) := ap2 (sumF (divisorViol b)) (var 0) (Syn.shift z) ≐ zero
   have hmul := real_periodic_mul χp χm hq hp hm
   have hmulD := real_char_divisor_multiplicative χp χm hq hp hm honeP honeM

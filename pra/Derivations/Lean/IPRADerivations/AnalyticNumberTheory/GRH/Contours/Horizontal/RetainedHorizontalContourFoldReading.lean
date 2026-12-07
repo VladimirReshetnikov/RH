@@ -96,8 +96,7 @@ theorem read_horizontal_perRootFold (p y h R J S L a b : PTm n) (e : Fin n → �
     let W := weightRows p y h S L a b
     readGaussian (perRootFold R V W (rowCount S L)) e =
       sampledHorizontal p y h S L a b e (horizontalPoleSum R J a b S e) := by
-  let V := queryRows J S L a b
-  let W := weightRows p y h S L a b
+  intro V W
   let t := imaginaryArgument (termValue a e) (termValue b e) (termValue S e)
   let A := QuarticTaylorApproximation.anchor (termValue J e)
   let r := fun i => readGaussian (entry R (num i)) e+(A : ℂ)
@@ -155,8 +154,7 @@ theorem read_retained_horizontal_quotientFold (p y h q ordinal J k S L a b A B :
     let W := weightRows p y h S L a b
     readGaussian (quotientFold (buffer q ordinal J k) V W (rowCount S L)) e =
       sampledHorizontal p y h S L a b e (horizontalPoleSum R J a b S e) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
+  intro T R
   have hs' : 0 < termValue S e := (holds_le _ _ e).1 (naturalTerms_sound hS e valid)
   have ha' : 0 < termValue A e := (holds_le _ _ e).1 (naturalTerms_sound hA e valid)
   have hb' : 0 < termValue B e := (holds_le _ _ e).1 (naturalTerms_sound hB e valid)

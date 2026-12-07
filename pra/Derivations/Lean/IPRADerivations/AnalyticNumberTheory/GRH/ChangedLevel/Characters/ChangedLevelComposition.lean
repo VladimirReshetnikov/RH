@@ -56,8 +56,7 @@ private theorem step_digit (q M N ordinal r : PTm n)
     let C := sndT (entry (block q) ordinal)
     let D := sndT (entry (block M) (changedIndex q M ordinal))
     Γ ⊢[PRAAx] liftDigit D M N r ≐ liftDigit C q N r := by
-  let C := sndT (entry (block q) ordinal)
-  let D := sndT (entry (block M) (changedIndex q M ordinal))
+  intro C D
   let s := rem r M
   let e := monus (entry C (rem r q)) one
   let u := quo (totientT M) (totientT q)

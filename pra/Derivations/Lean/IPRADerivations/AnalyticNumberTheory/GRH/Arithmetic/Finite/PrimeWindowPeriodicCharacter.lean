@@ -44,8 +44,7 @@ theorem periodic_digit (M k o x : PTm n) (hM : Γ ⊢[PRAAx] le one M) (h4 : Γ 
     let P := pw M k
     let Q := M*M
     Γ ⊢[PRAAx] digit P o (rem x P) ≐ digit P o (rem x Q) := by
-  let P := pw M k
-  let Q := M*M
+  intro P Q
   have hP := Common.pos_of_one_le (pw_one_le hM k)
   have hQ := Common.pos_of_one_le (Common.one_le_mul M M hM hM)
   have hdiv := quotient_divides M k hM hk
@@ -66,8 +65,7 @@ theorem signed_rows (M k o x : PTm n) (hM : Γ ⊢[PRAAx] le one M) (h4 : Γ ⊢
     let t := pairT P o
     Γ ⊢[PRAAx] (inst2 positiveBody (rem x P) t ≐ inst2 positiveBody (rem x Q) t) ⋏
       (inst2 negativeBody (rem x P) t ≐ inst2 negativeBody (rem x Q) t) := by
-  let P := pw M k
-  let Q := M*M
+  intro P Q
   have e := periodic_digit M k o x hM h4 hk ho h
   exact .andI ((positive_at P o (rem x P)).eqTrans
       ((positive_congr e).eqTrans (positive_at P o (rem x Q)).eqSymm))

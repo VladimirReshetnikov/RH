@@ -34,9 +34,7 @@ private theorem induced_digit (M k o r : PTm n) (hM : Γ ⊢[PRAAx] le two M) (h
     let Q := M*M
     let j := lowOrdinal M k o
     Γ ⊢[PRAAx] digit P o r ≐ digit P (changedIndex Q P j) r := by
-  let P := pw M k
-  let Q := M*M
-  let j := lowOrdinal M k o
+  intro P Q j
   let l := changedIndex Q P j
   let C := sndT (entry (block Q) j)
   let s := rem r Q

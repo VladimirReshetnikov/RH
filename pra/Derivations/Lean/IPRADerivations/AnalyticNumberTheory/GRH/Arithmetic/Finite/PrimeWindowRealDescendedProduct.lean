@@ -205,8 +205,7 @@ theorem negative_witness (M k o : PTm n)
     let Q := M*M
     let w := rem (unitIndex P o) Q
     Γ ⊢[PRAAx] lt w Q ⋏ lt one (lowDigit M k o w) := by
-  let P := pw M k
-  let Q := M*M
+  intro P Q
   let u := unitIndex P o
   let w := rem u Q
   have hM' := le_of_lt hM

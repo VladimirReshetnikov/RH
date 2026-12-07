@@ -243,9 +243,7 @@ theorem sampled_horizontal_poles_error (p y h R J S L a b : PTm n) (e : Fin n �
       (N : ℝ)*(C/(s : ℝ)^2+
         2*P*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
           ((termValue h e : ℝ)*s*t^2*(2 : ℝ)^(termValue p e))) := by
-  let s := termValue S e
-  let left := (termValue L e : ℝ)/s
-  let t := imaginaryArgument (termValue a e) (termValue b e) s
+  intro s left t
   let Y := termValue y e+termValue h e
   let K := fun x => smoothingKernel (termValue y e) Y (termValue h e) ⟨x,t⟩
   let g := horizontalPoleSum R J a b S e
@@ -313,8 +311,7 @@ theorem horizontal_quotient_error (p y h q ordinal J k S L a b A B : PTm n) (e :
       (N : ℝ)*(C/(s : ℝ)^2+
         2*P*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
           ((termValue h e : ℝ)*s*t^2*(2 : ℝ)^(termValue p e))) := by
-  let T := entry (block q) ordinal
-  let R := roots (sndT T) q (fstT T) J k
+  intro T R
   let η := (termValue A e : ℝ)/termValue B e
   have hs' : 0 < termValue S e := (holds_le _ _ e).1 (naturalTerms_sound hS e valid)
   have ha' : 0 < termValue A e := (holds_le _ _ e).1 (naturalTerms_sound hA e valid)

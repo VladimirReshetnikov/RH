@@ -81,9 +81,7 @@ theorem active_embedding (q Q K L H D i j : PTm n)
     let T := denominatorT Q L H D
     Γ ⊢[PRAAx] le (firstT Q L H D) (i*m) ⋏ le (i*m) (num 4*T) ⋏ le (j*m) (two*(T*H)) ⋏
       centeredVertex K S H i j ≐ centeredVertex K T H (i*m) (j*m) := by
-  let m := quo Q q
-  let S := denominatorT q L H D
-  let T := denominatorT Q L H D
+  intro m S T
   have hqp := Common.pos_of_one_le hq
   have hm : Γ ⊢[PRAAx] le one m :=
     (ChangedLevelPrimeChain.quotient_endpoints q Q hqp (Common.pos_of_one_le hQ) hd).andE₁

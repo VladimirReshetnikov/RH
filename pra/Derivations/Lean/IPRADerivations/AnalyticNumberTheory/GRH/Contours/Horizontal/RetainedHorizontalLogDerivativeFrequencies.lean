@@ -83,8 +83,7 @@ theorem twice_real_atoms (ξ z c b j e : PTm n) :
     Γ ⊢[PRAAx] qmul (qadd X (point X)) Y ≐ qadd
       (qmul (qmul c (qmul b (power z e))) (mixedPower ξ j (succ e)))
       (qmul (qmul (point c) (qmul b (power z e))) (mixedPower ξ zero (j+succ e))) := by
-  let X := qmul c (power ξ j)
-  let Y := qmul b (shiftedKernelPower ξ z e)
+  intro X Y
   exact (qmul_commutative _ Y).eqTrans
     ((GaussianRationalCoefficientScaling.qmul_add Y X (point X)).eqTrans
       (qadd_congr ((qmul_commutative Y X).eqTrans (ordinary_atom ξ z c b j e))
